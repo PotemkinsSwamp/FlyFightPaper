@@ -83,13 +83,33 @@ function TreasureMap.new(playerGui, api)
 	-- show, so the ribbon's end is always under the plane.
 	local trail = {}
 	for name, p in Layout.pieces do
-		if p.s then table.insert(trail, { s = p.s, image = piece(name) }) end
+		if p.s then
+			local image = piece(name)
+			-- ponytail: the pieces' see-through pixels are black on the sheet, so smooth scaling drew a dark line at every
+			-- join; sharp scaling doesn't mix them in. Bleed the ribbon's colour outward in path_map.py at the next rebuild.
+			image.ResampleMode = Enum.ResamplerMode.Pixelated
+			table.insert(trail, { s = p.s, image = image })
+		end
+	end
+	-- Words as the concept writes them: plain dark crayon, a little heavy, no cream edge or shadow (the rest of the game's
+	-- lettering, PaperUI.crayon, has both; in Play 2026-11-28 that read blurry beside the concept).
+	local function ink(name, text, x, y, w, h, size, align)
+		local label = Instance.new("TextLabel")
+		label.Name, label.Text, label.BackgroundTransparency, label.ZIndex = name, text, 1, 3
+		label.Position, label.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(w, h)
+		label.FontFace, label.TextSize, label.TextColor3, label.TextXAlignment = PaperUI.font, size, PaperUI.INK, align
+		local heavy = Instance.new("UIStroke")
+		heavy.Color, heavy.LineJoinMode, heavy.Thickness, heavy.Parent = PaperUI.INK, Enum.LineJoinMode.Round, size * 0.022, label
+		label:GetPropertyChangedSignal("TextSize"):Connect(function() heavy.Thickness = label.TextSize * 0.022 end)
+		label.Parent = sheet
+		return label
 	end
 	-- Words as wide as the concept's lettering: the size at which Kalam fills `across` sheet pixels (the lines of one
-	-- label share the smaller size).
-	local function sizeWords(labels, across, biggest)
+	-- label share the smaller size). The concept's words fit their labels, so words this wide do too (the layout's fifth
+	-- number, a biggest size guessed from a stand-in font, made them a quarter too small in Play and is not used).
+	local function sizeWords(labels, across)
 		task.spawn(function()
-			local size = biggest or math.huge -- (biggest: the letter size that still leaves room in the label)
+			local size = math.huge
 			for i, label in labels do
 				local params = Instance.new("GetTextBoundsParams")
 				params.Text, params.Font, params.Size, params.Width = label.Text, label.FontFace, 100, 100000
@@ -107,15 +127,14 @@ function TreasureMap.new(playerGui, api)
 		local button = piece(name, nil, "ImageButton")
 		button.AutoButtonColor = false
 		-- The words sit in the middle of their label with even room round them (Alan 2026-11-28: they poked out of the
-		-- landmarks' labels); the layout gives each line's centre, width and biggest letter size.
-		local lines, across, biggest = {}, {}, nil
+		-- landmarks' labels); the layout gives each line's centre and width.
+		local lines, across = {}, {}
 		for i, line in TreasureMap.words(box) do
-			local cx, cy, inkH, inkW, cap = table.unpack(Layout.words[name][i])
-			local w = PaperUI.loud(PaperUI.words(sheet, name .. "Words" .. i, line, cx - 170, cy - inkH / 2 - 6, 340, inkH + 12, inkH))
-			w.TextXAlignment, w.ZIndex = Enum.TextXAlignment.Center, 3
-			lines[i], across[i], biggest = w, inkW, cap
+			local cx, cy, inkH, inkW = table.unpack(Layout.words[name][i])
+			lines[i] = ink(name .. "Words" .. i, line, cx - 170, cy - inkH / 2 - 6, 340, inkH + 12, inkH, Enum.TextXAlignment.Center)
+			across[i] = inkW
 		end
-		sizeWords(lines, across, biggest)
+		sizeWords(lines, across)
 		local cross = at(Layout.path.stops[box + 1]) -- where the path crosses this stop
 		local marks = MARKS[box] or { STAR, TICK }
 		local star = piece("star")
@@ -135,8 +154,7 @@ function TreasureMap.new(playerGui, api)
 	local plane = piece("plane")
 	plane.AnchorPoint = Vector2.new(0.5, 0.5)
 	-- "Next stop in 4:12" is 412 sheet pixels wide in the concept, ending at x 1626.
-	local nextStop = PaperUI.loud(PaperUI.words(sheet, "NextStop", "Next stop in 4:12", 1060, 104, 566, 56, 50))
-	nextStop.TextXAlignment, nextStop.ZIndex = Enum.TextXAlignment.Right, 3
+	local nextStop = ink("NextStop", "Next stop in 4:12", 1060, 104, 566, 56, 50, Enum.TextXAlignment.Right)
 	PaperUI.fitWords(nextStop, 566) -- (the longer "Come back tomorrow" line gets smaller to fit)
 	sizeWords({ nextStop }, { 412 })
 
