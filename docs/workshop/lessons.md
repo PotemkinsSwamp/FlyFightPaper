@@ -410,6 +410,7 @@ mistake would be easy to make twice.
   that I had passed twice.
 
 ## Studio and the place file
+- **New PC (2026-11-28):** the Claude app can start with a short PATH (no Python, git or Codex) until it is restarted; git refused the folder (owned by the old PC's user) until `git config --global --add safe.directory D:/FlyFightPaper`; the Studio MCP starter `%LOCALAPPDATA%\Roblox\mcp.bat` lived on the old C drive (Studio's Assistant > ... > Manage MCP Servers > Enable Studio as MCP server writes a new one); the desktop app has no `/mcp`, so a server that failed at session start needs a new session. `FlyFightPaper-WORKING.rbxlx` lags: the live work is the cloud place plus Rojo.
 - **Edit-mode MCP `require` returns the module it loaded first**, even after Rojo synced new source. To test a fresh copy,
   clone the ModuleScript into the same folder under a new name, require that, destroy it (rewrite its own
   `WaitForChild` names if it requires a module that also changed).
