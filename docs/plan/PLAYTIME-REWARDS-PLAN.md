@@ -44,8 +44,15 @@ chest**. When the chart is full: "Come back tomorrow for a new chart."
   **In Studio (2026-11-28):** the six sheets are uploaded (his go) and the screen runs in Play behind **Dev: treasure
   map** (picture: `.planning/playtime/treasure-map-concept-vs-studio.jpg`). The changing words are Kalam Bold in plain
   dark ink, each as wide as the concept's lettering, without the game's cream edge and shadow (the concept has none).
-  The plane sits partly over a stop's picture at the start and end of each short leg: a question for the movement
-  step. The pop-in and the growing trail are still to be shown to him moving.
+  **How it moves (Alan 2026-11-28, [decision](../decisions/2026-11-28-treasure-map-moves.md); video
+  `.planning/playtime/treasure-map-moving.mp4`):** the stops pop in from Start to the chest once the map's pictures are
+  drawn; the ribbon grows with the plane at its tip from where it was last seen (Start, the first time in a visit) to
+  where play has got, in 0.5 to 1.8 s, a star landing on each stop it reaches; a stop with a prize waiting hops and
+  shakes every 1.7 s; a press squashes it; taking stamps the tick on, jolts the stop, throws six gold bits, plays the
+  coin and lifts the prize's words off it; a stop that isn't ready shakes its head; **Collect all** (the Missions'
+  green strip, bottom right, only while a prize waits) takes them one after another, never the chest. The plane flies
+  behind the stops' pictures (my call). Waiting for his look in Play. The chest cannot be opened yet: its "Pick one!"
+  screen is next.
   Codex's cut-outs are in `assets/ui/playtime/concept/` (its two whole-picture layers there are position guides only,
   not screen art); the first set in `assets/ui/playtime/raw/` was a restyle and is not the look. No change to the
   approved look without asking him first.
