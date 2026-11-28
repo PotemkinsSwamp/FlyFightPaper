@@ -199,6 +199,11 @@ function DevTools.start(menu)
 	playtimeButton.Name, playtimeButton.Position, playtimeButton.Text, playtimeButton.Parent =
 		"Playtime", UDim2.new(1, -10, 1, -298), "Dev: +7.5 min playtime", switchGui
 	playtimeButton.Activated:Connect(function() Root:WaitForChild("RoundAction"):FireServer("devPlaytime") end)
+	-- The Treasure Map itself (its menu strip is still to be designed from a concept).
+	local mapButton = switch:Clone()
+	mapButton.Name, mapButton.Position, mapButton.Text, mapButton.Parent =
+		"TreasureMap", UDim2.new(1, -10, 1, -346), "Dev: treasure map", switchGui
+	mapButton.Activated:Connect(function() if menu then menu.show("playtime") end end)
 	-- DevScreen "screen" or "screen:page" (e.g. "hangar:customize" opens the binder).
 	player:GetAttributeChangedSignal("DevScreen"):Connect(function()
 		local screen, page = string.match(player:GetAttribute("DevScreen") or "", "^([^:]+):?(.*)$")

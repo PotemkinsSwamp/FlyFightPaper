@@ -12,6 +12,7 @@ local PauseScreen=require(script.Parent.PauseScreen)
 local ShopScreen=require(script.Parent.ShopScreen)
 local EmoteShop=require(script.Parent.EmoteShop)
 local MissionsScreen=require(script.Parent.MissionsScreen)
+local TreasureMap=require(script.Parent.TreasureMap)
 local WaitScreen=require(script.Parent.WaitScreen)
 local PaperUI=require(script.Parent.PaperUI)
 local Unlock=require(script.Parent.UnlockMoment)
@@ -99,7 +100,12 @@ function Menu.start()
   swap=function(list,index)action:FireServer("missionSwap",{list=list,index=index})end,
   swapPrice=function(missions,list,index)return require(Root.Shared.Missions).swapPrice(missions,list,index)end,
   back=function()home()end})
- local paper={home=board,settings=settingsScreen,hangar=hangarScreen,pause=pauseScreen,shop=shopScreen,emotes=emoteScreen,queued=waitScreen,missions=missionsScreen}
+ -- The Treasure Map (playtime). The chest's choice is its next screen; until then the chest does nothing.
+ local mapScreen=TreasureMap.new(gui.Parent,{
+  take=function(box)action:FireServer("takePlaytime",box)end,
+  chest=function()end,
+  back=function()home()end})
+ local paper={home=board,settings=settingsScreen,hangar=hangarScreen,pause=pauseScreen,shop=shopScreen,emotes=emoteScreen,queued=waitScreen,missions=missionsScreen,playtime=mapScreen}
  Unlock.start({
   seen=function(level)action:FireServer("unlocksSeen",level)end,
   seenLevel=function()return state.profile and state.profile.unlocksSeen or 0 end,

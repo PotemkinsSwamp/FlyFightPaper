@@ -229,4 +229,9 @@ return {
 		-- in the middle; the TV's glass is see-through.
 		room = { "rbxassetid://90973429640497", "rbxassetid://71827894121466", "rbxassetid://125478539564992", "rbxassetid://88088186441683" },
 	},
+	-- The Treasure Map, cut from Alan's approved concept (.planning/playtime/cut_map.py, pack_map.py): the blue sheet as
+	-- 2x2 tiles and every other piece packed on two sheets (TreasureMapLayout says where each sits).
+	playtime = {
+		map = { sheets = { "", "" }, tiles = { "", "", "", "" } },
+	},
 }

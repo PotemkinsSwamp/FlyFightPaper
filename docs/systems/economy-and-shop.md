@@ -353,6 +353,8 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | `src/shared/EconomyRules.luau` | Points to Paper and XP, bonuses, levels, purchases |
 | `src/shared/CommerceRules.luau` | Shop products and 2x passes |
 | `src/shared/PlaytimeRules.luau` | Daily playtime boxes, claim rules and treasure chest prizes |
+| `src/client/TreasureMap.luau` | The Treasure Map screen (playtime): the concept's pieces put back in place, prize words in Kalam, teal line and paper plane for today's play, stars and ticks, tap a stop to take it; Studio **Dev: treasure map** opens it |
+| `src/client/TreasureMapLayout.luau` | Where every Treasure Map piece sits and its spot on the upload sheets; made by `.planning/playtime/pack_map.py` (after `cut_map.py` and `path_map.py` cut the concept) |
 | `src/shared/Missions.luau` | Generates daily and weekly missions and handles progress, claims, swaps and rollover. Tests are in `tests/unit/Missions.spec.luau`. |
 | `src/shared/LooksRules.luau` | Skin and Trail chest pools, duplicate values, wearing and bot cosmetics ([skins plan](../plan/SKINS-PLAN.md)) |
 | `src/client/EmoteShop.luau` | The Emotes page: the box TV your character plays an emote on, the Leader and Runner-up cards, Paper and Robux buttons, Use ([plan and what is built](../plan/EMOTE-SHOP-PLAN.md)) |
