@@ -18,6 +18,11 @@ It came from the Treasure Map: a first assembly swapped in loaded shop art, turn
 concept did not have. Alan: "that looks a lot different from the concept images so no to that, make it look exactly
 like the concept image or dont do it at all."
 
+**Added 2026-11-28 (Alan):** step 2's pieces are drawn again by Codex, each alone on a see-through sheet ("why didnt you
+just have codex make the same assets but on a sheet you could easily cut them from"); a script cutting the concept
+itself gave "poorly cropped assets". The concept still gives every position and size. Recipe:
+[lessons](../workshop/lessons.md).
+
 ## Why
 The concept is what he approved. Pieces keep the screen flexible (things can move, light up, be counted) while the
 look stays the approved one; swapping art is fine only when nobody could tell.

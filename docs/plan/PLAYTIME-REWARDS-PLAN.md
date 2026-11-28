@@ -34,6 +34,14 @@ chest**. When the chart is full: "Come back tomorrow for a new chart."
   The way to do it ([decision](../decisions/2026-11-25-concept-to-screen.md)): break `map-c.png` and `chest-open.png`
   into 2D pieces; use art the game already has only where nobody would notice the difference; make every other piece
   from the concept as drawn; put them together in Studio at the concept's positions and compare with the concept.
+  **How the pieces are made (Alan 2026-11-28):** Codex draws the same items again, each alone and whole on a see-through
+  cut-out sheet (`assets/ui/playtime/sheets/`); cutting the concept itself by script left ragged edges and smudges
+  ("poorly cropped assets"). The concept gives every place and size; the blue sheet keeps the concept's own paper and
+  dashes; the teal ribbon is the concept's own crayon ribbon laid along the trail (`.planning/playtime/cut_map.py`,
+  `path_map.py`, `pack_map.py`; check picture `.planning/playtime/treasure-map-concept-vs-rebuilt.jpg`: "it actually looks
+  pretty good"). Words sit centred inside their labels with room round them (his one fault: the landmarks' two lines
+  poked out). One paper-stack circle and one star-clock circle serve all such stops. Not uploaded, not yet in Studio;
+  the pop-in and the growing trail are still to be shown to him moving.
   Codex's cut-outs are in `assets/ui/playtime/concept/` (its two whole-picture layers there are position guides only,
   not screen art); the first set in `assets/ui/playtime/raw/` was a restyle and is not the look. No change to the
   approved look without asking him first.
