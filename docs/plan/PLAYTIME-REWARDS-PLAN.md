@@ -40,8 +40,12 @@ chest**. When the chart is full: "Come back tomorrow for a new chart."
   dashes; the teal ribbon is the concept's own crayon ribbon laid along the trail (`.planning/playtime/cut_map.py`,
   `path_map.py`, `pack_map.py`; check picture `.planning/playtime/treasure-map-concept-vs-rebuilt.jpg`: "it actually looks
   pretty good"). Words sit centred inside their labels with room round them (his one fault: the landmarks' two lines
-  poked out). One paper-stack circle and one star-clock circle serve all such stops. Not uploaded, not yet in Studio;
-  the pop-in and the growing trail are still to be shown to him moving.
+  poked out). One paper-stack circle and one star-clock circle serve all such stops.
+  **In Studio (2026-11-28):** the six sheets are uploaded (his go) and the screen runs in Play behind **Dev: treasure
+  map** (picture: `.planning/playtime/treasure-map-concept-vs-studio.jpg`). The changing words are Kalam Bold in plain
+  dark ink, each as wide as the concept's lettering, without the game's cream edge and shadow (the concept has none).
+  The plane sits partly over a stop's picture at the start and end of each short leg: a question for the movement
+  step. The pop-in and the growing trail are still to be shown to him moving.
   Codex's cut-outs are in `assets/ui/playtime/concept/` (its two whole-picture layers there are position guides only,
   not screen art); the first set in `assets/ui/playtime/raw/` was a restyle and is not the look. No change to the
   approved look without asking him first.

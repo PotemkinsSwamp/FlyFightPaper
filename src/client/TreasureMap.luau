@@ -16,6 +16,9 @@ local Layout = require(script.Parent.TreasureMapLayout)
 local TreasureMap = {}
 
 local BOX_SECONDS = Economy.box_seconds
+-- ponytail: the layout's word widths (.planning/playtime/words.json) are about 8% narrower than the concept's lettering
+-- (both measured on a Play capture, 2026-11-28). Correct words.json at the next rebuild of the layout and drop this.
+local WORD_WIDTH = 1.08
 local LANDMARK = { [4] = true, [8] = true, [12] = true, [16] = true } -- the half-hour stops say their time too
 -- Star (reached) and tick (taken) beside each stop's icon, from the concept's row 3: offsets from where the path
 -- crosses the stop. The landmarks carry them beside their pictures.
@@ -132,7 +135,7 @@ function TreasureMap.new(playerGui, api)
 		for i, line in TreasureMap.words(box) do
 			local cx, cy, inkH, inkW = table.unpack(Layout.words[name][i])
 			lines[i] = ink(name .. "Words" .. i, line, cx - 170, cy - inkH / 2 - 6, 340, inkH + 12, inkH, Enum.TextXAlignment.Center)
-			across[i] = inkW
+			across[i] = inkW * WORD_WIDTH
 		end
 		sizeWords(lines, across)
 		local cross = at(Layout.path.stops[box + 1]) -- where the path crosses this stop

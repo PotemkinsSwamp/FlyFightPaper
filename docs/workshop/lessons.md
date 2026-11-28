@@ -411,6 +411,16 @@ mistake would be easy to make twice.
 
 ## Studio and the place file
 - **A concept's pieces come from Codex on cut-out sheets, not from a script cutting the concept** (Treasure Map, 2026-11-28). Cutting `map-c.png` by colour left ragged edges, ghost letters where words were painted out and smudges where one item hid another (Alan: "poorly cropped assets ... visual discrepencies", then "why didnt you just have codex make the same assets but on a sheet you could easily cut them from"). What worked: per sheet, the concept plus 3x close-ups of each item, "draw the SAME items, each alone and complete, on a fully TRANSPARENT background, 40 px apart, no shadows" (briefs: `.planning/playtime/codex-sheet-*.txt`); 4 to 6 items a 1536 x 1024 sheet; labels asked for blank; the concept still gives every position and size (`.planning/playtime/cut_map.py`). About 65,000-75,000 Codex tokens a sheet. Check each sheet: one came back with words left on a label that was asked blank (its first pass had it right).
+- **A concept screen's first Play shows what a preview can't** (Treasure Map, 2026-11-28). Three things the Python preview
+  hid: (1) **letter sizes**: Roblox's `TextSize` is the line's height, not the letters' (Kalam Bold at 39 is about 30 px
+  of ink), so a biggest size guessed from a stand-in font made every word a quarter too small; size words in Play from
+  `TextService:GetTextBoundsAsync` against the concept's ink width and nothing else. (2) **The game's cream-edged crayon
+  lettering reads blurry beside a concept drawn in plain ink**: the map's words are a plain label with one ink-coloured
+  `UIStroke` (0.022 x size). (3) **Pieces cut out of one picture and laid edge to edge show a dark line at every join**
+  when their see-through pixels are black: smooth scaling mixes the black in. Cure in the game: `ResampleMode =
+  Pixelated` on those pieces; cure in the tool (next rebuild): spread the piece's colour into its see-through pixels.
+  Compare with the concept in same-scale strips, concept above and Studio below, not by eye on the whole screen.
+- **The upload tool needs the free `requests` Python package** (`python -m pip install requests`; missing on the new PC).
 - **Codex cannot run commands or save files on the new PC** (2026-11-28): every `codex exec` shell call fails with `CryptUnprotectData failed: 2148073483`, so picture jobs finish but save nothing. The pictures are in `%USERPROFILE%\.codex\generated_images\<session id>\` (session id at the top of the log; newest file = final pass): copy them in by hand. Code jobs (tests, Blender) will not work until this is fixed.
 - **New PC (2026-11-28):** the Claude app can start with a short PATH (no Python, git or Codex) until it is restarted; git refused the folder (owned by the old PC's user) until `git config --global --add safe.directory D:/FlyFightPaper`; the Studio MCP starter `%LOCALAPPDATA%\Roblox\mcp.bat` lived on the old C drive (Studio's Assistant > ... > Manage MCP Servers > Enable Studio as MCP server writes a new one); the desktop app has no `/mcp`, so a server that failed at session start needs a new session. `FlyFightPaper-WORKING.rbxlx` lags: the live work is the cloud place plus Rojo.
 - **Edit-mode MCP `require` returns the module it loaded first**, even after Rojo synced new source. To test a fresh copy,
@@ -798,7 +808,10 @@ pm-global`), which was 0.159.2 while his
 - **Plane meshes before the paper retexture have no UV layout** (2026-10-18): no material, texture or skin can show on
   them; a textured part means a new mesh upload (with UVs) plus its maps, swapped in by MeshId.
 - **No desktop control** (mouse and keyboard) unless truly necessary or Alan asks; say why first. Anything that
-  needs a real click (Rojo Connect, Ctrl+S) goes to Alan as a request.
+  needs a real click (Rojo Connect, Ctrl+S) goes to Alan as a request. "You have my permission to do it yourself"
+  (2026-11-28, for an upload and a Studio restart) is not a yes to desktop control: I asked for the screen grant, which
+  hid his open windows while he worked (Alan: "dont take control of my computer while im on it"). While he is at the
+  PC: the command line and Studio's own link only, and no mouse nudge (his screen is awake).
 - **Commands for Alan are PowerShell:** `cd D:\FlyFightPaper; ...` with `;`, never `&&`.
 - **Show layouts before uploading.** Town layouts get a preview picture and Alan's OK first
   ([decision](../decisions/2026-10-09-town-planning-rules.md)).
