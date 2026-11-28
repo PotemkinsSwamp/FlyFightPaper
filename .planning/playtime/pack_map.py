@@ -41,7 +41,7 @@ for b, x, y, w, h, name in packer.rect_list():
     sheets[b].paste(Image.open(SRC / f"{name}.png"), (x + PAD, y + PAD))
     p = pieces[name]
     layout["pieces"][name] = {"sheet": b + 1, "rx": x + PAD, "ry": y + PAD, "w": p["w"], "h": p["h"], "x": p["x"],
-                              "y": p["y"], "z": p["z"], **({"way": p["way"]} if "way" in p else {})}
+                              "y": p["y"], "z": p["z"], **({"s": p["s"]} if "s" in p else {})}
 assert len(layout["pieces"]) == len(pieces), "a piece did not fit"
 for b, im in sheets.items():
     used = im.getbbox()
@@ -55,13 +55,9 @@ for i in range(4):
     check.paste(t, (0, 0), t)
     check.save(SRC / f"_check-tile-{i + 1}.png")
 layout["path"] = json.load(open(SRC / "path.json"))
-# Where the concept wrote each stop's words (centre and line height), in walking order; the game writes them in Kalam.
-layout["words"] = {
-    "stop01": [[517, 880, 42]], "stop02": [[736, 878, 40]], "stop03": [[962, 880, 42]], "stop04": [[1200, 868, 38], [1210, 909, 42]],
-    "stop05": [[1468, 882, 44]], "stop06": [[1531, 597, 40]], "stop07": [[1272, 596, 42]], "stop08": [[965, 596, 38], [969, 637, 42]],
-    "stop09": [[693, 596, 40]], "stop10": [[432, 596, 40]], "stop11": [[424, 359, 40]], "stop12": [[656, 357, 36], [661, 392, 38]],
-    "stop13": [[899, 362, 42]], "stop14": [[1105, 358, 40]], "stop15": [[1318, 359, 42]], "stop16": [[1553, 363, 44]],
-}
+# Where the concept wrote each stop's words (centre x, centre y, ink height, ink width), in reading order; the game
+# writes them in Kalam at that width.
+layout["words"] = json.load(open(SRC / "words.json"))
 layout["plane_heading"] = -36  # the plane picture points this way (degrees, screen y down), measured on map-c.png
 json.dump(layout, open(OUT / "map-layout.json", "w"), indent=1)
 # The same layout for the game, as a module the Treasure Map screen reads.

@@ -1,0 +1,9 @@
+Use your image generation / image editing tool. Save PNG files in D:/FlyFightPaper/assets/ui/playtime/sheets/ with exactly the names below. Do not edit any other file. Do not open Roblox Studio.
+
+The attached picture is map-empty.png, the approved "Treasure Map" screen of a kids' paper-plane game (1920x1080). The owner approved this exact picture. Make two edited copies. In both, everything not listed must stay THE SAME PICTURE, UNCHANGED: the light blue paper sheet with its torn edge, its paper texture, the tape at the top, the cork board, the frame, crayons, globe and ruler around it, same positions, same colours.
+
+A. map-blank.png (1920x1080, opaque): the same picture with every item taken off the blue sheet, leaving plain light blue paper where they were: the title "Treasure Map" and its green line, the red X button, all sixteen stops (paper circles, the bridge, the island, the lighthouse, the chest and its red X) with all their labels, the Start flag, and the words "A new map every day." with their green lines. KEEP the dashed dark blue trail and make it complete: one unbroken row of dashes along exactly the same line, running through the places where the items were, from where the Start flag stood to where the chest stood. No shadows left behind where items were.
+
+B. map-teal.png (1920x1080, opaque): exactly the same as A, except the whole trail is drawn as the solid teal ribbon (the flat cut-paper ribbon, about 22 pixels wide, colour close to RGB 2, 140, 150, with its soft shadow) instead of dashes, following exactly the same line from start to end.
+
+When done, list the files you saved and anything you could not keep exactly the same.

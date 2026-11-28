@@ -1,0 +1,11 @@
+Use your image generation / image editing tool. Save PNG files in D:/FlyFightPaper/assets/ui/playtime/sheets/ with exactly the names below. Do not edit any other file. Do not open Roblox Studio.
+
+The first attached picture is map-c.png, the approved "Treasure Map" screen of a kids' paper-plane game. The owner approved this exact picture. The other attached pictures are close-ups (3x) cut from it, one per item. The job: draw the SAME items again as game sprites, each one alone and complete, on a fully TRANSPARENT background, so they can be cut out cleanly. Every item must be THE SAME DRAWING as in the picture: same shapes, same crayon and cut-paper look, same colours, same outlines, same proportions, same angle. Do not redesign, restyle, tidy or add anything. No drop shadows, no blue paper, no cork, nothing behind the items. Leave at least 40 pixels of empty transparent space between items and around the edges; items must not touch or overlap. Draw each item as large as the layout allows, with crisp clean edges.
+
+Save ONE picture: sheet-landmarks.png, 1536x1024, transparent background, holding these four items in a 2 x 2 layout:
+1. (close-up bridge.png) The yellow ruler bridge with its two grey stone feet, the two small pieces of tape at its top corners and the blue wavy water under it. WITHOUT the cream label under it and without the dashed line: where the label covered the water, finish the water's wavy lines the same way.
+2. (close-up island.png) The sandy island with the pink eraser, two palm trees, green bushes, the two small tape pieces at its sides and the blue wavy water under it. WITHOUT the cream label: finish the water where the label covered it.
+3. (close-up lighthouse.png) The yellow pencil lighthouse on grey rocks with the green bush, the small tape piece, the orange shine lines, the small red clock and the small stack of paper beside it, and the blue wavy water. WITHOUT the cream label: finish the water where the label covered it.
+4. (close-up chest-x.png) Only the big red tape X (two crossed strips of red tape with torn ends), complete, WITHOUT the chest and without the label: where the chest covered the X, continue the two red strips so they cross in the middle.
+
+When done, say which file you saved and anything you could not keep the same.

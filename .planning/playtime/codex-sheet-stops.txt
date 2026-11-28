@@ -1,0 +1,12 @@
+Use your image generation / image editing tool. Save PNG files in D:/FlyFightPaper/assets/ui/playtime/sheets/ with exactly the names below. Do not edit any other file. Do not open Roblox Studio.
+
+The first attached picture is map-c.png, the approved "Treasure Map" screen of a kids' paper-plane game. The owner approved this exact picture. The other attached pictures are close-ups (3x) cut from it, one per item. The job: draw the SAME items again as game sprites, each one alone and complete, on a fully TRANSPARENT background, so they can be cut out cleanly. Every item must be THE SAME DRAWING as in the picture: same shapes, same crayon and cut-paper look, same colours, same outlines, same proportions, same angle. Do not redesign, restyle, tidy or add anything. No drop shadows, no blue paper, no cork, nothing behind the items. Leave at least 40 pixels of empty transparent space between items and around the edges; items must not touch or overlap. Draw each item as large as the layout allows, with crisp clean edges.
+
+Save ONE picture: sheet-stops.png, 1536x1024, transparent background, holding these five items:
+1. (close-up stop-paper.png) The round torn cream paper circle with the drawing of three stacked paper sheets on it. Only the circle: WITHOUT the label under it and without the dashed line. Where the label covered the bottom of the circle, finish the circle's torn round edge.
+2. (close-up stop-clock.png) The round torn cream paper circle with the drawing of the gold star, the red alarm clock and the orange shine lines. Only the circle, WITHOUT the label and the dashed line; finish the circle's round edge at the bottom.
+3. A blank label: the wide torn cream paper strip that the words "200 Paper" are written on in stop-paper.png, same shape and paper, with NO words on it (plain cream paper).
+4. A taller blank label: the torn cream paper strip that holds two lines of words in bridge.png ("1 h 30 / 30 min 2x XP"), same shape and paper, with NO words on it.
+5. (close-up start.png) The Start flag: the wooden pole with its round top, the red flag, the green grass and the cream label with the word "Start" exactly as lettered. Without the dashed line.
+
+When done, say which file you saved and anything you could not keep the same.

@@ -1,0 +1,14 @@
+Use your image generation / image editing tool. Save PNG files in D:/FlyFightPaper/assets/ui/playtime/sheets/ with exactly the names below. Do not edit any other file. Do not open Roblox Studio.
+
+The first attached picture is map-c.png, the approved "Treasure Map" screen of a kids' paper-plane game. The owner approved this exact picture. The other attached pictures are close-ups (3x) cut from it, one per item. The job: draw the SAME items again as game sprites, each one alone and complete, on a fully TRANSPARENT background, so they can be cut out cleanly. Every item must be THE SAME DRAWING as in the picture: same shapes, same crayon and cut-paper look, same colours, same outlines, same proportions, same angle. Do not redesign, restyle, tidy or add anything. No drop shadows, no blue paper, no cork, nothing behind the items. Leave at least 40 pixels of empty transparent space between items and around the edges; items must not touch or overlap. Draw each item as large as the layout allows, with crisp clean edges.
+
+Save ONE picture: sheet-words.png, 1536x1024, transparent background, holding these six items:
+1. (close-up title.png) The hand-lettered title "Treasure Map" with the green crayon line under it, exactly as lettered (same letter shapes, black crayon).
+2. (close-up close.png) The square red paper close button with the white X outlined in black.
+3. (close-up footer.png) The words "A new map every day." exactly as lettered, with the short green crayon line on each side of it.
+4. (close-up star-tick.png) One gold star sticker with its thin white sticker edge.
+5. (close-up star-tick.png) One green tick with its thin white sticker edge.
+6. (close-up plane.png) The white folded paper airplane, at the same angle.
+Items 4, 5 and 6 are small in the picture: draw them big here (each about 300 pixels across) with clean sharp detail, same design.
+
+When done, say which file you saved and anything you could not keep the same.

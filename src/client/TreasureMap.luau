@@ -1,10 +1,12 @@
 -- The Treasure Map (the playtime chart; docs/plan/PLAYTIME-REWARDS-PLAN.md, "The look"). Built from Alan's approved
--- concept (.planning/playtime/map-c.png) by his rule (docs/decisions/2026-11-25-concept-to-screen.md): the concept cut
--- into its pieces, each put back where the concept draws it (TreasureMapLayout, made by .planning/playtime/pack_map.py).
--- Playing walks the path: the teal line and the paper plane show how far today's play has got, a gold star marks a stop
+-- concept (.planning/playtime/map-c.png) by his rule (docs/decisions/2026-11-25-concept-to-screen.md): the concept's
+-- pieces, drawn again clean by Codex on cut-out sheets, each put where the concept draws it (TreasureMapLayout, made by
+-- .planning/playtime/pack_map.py).
+-- Playing walks the trail: the teal ribbon and the paper plane show how far today's play has got, a gold star marks a stop
 -- reached, a tick a stop taken. Tap a starred stop to take its prize; the chest on the X takes the chest's choice.
 -- The counting and the prizes are the server's (RoundRuntime, HangarService, shared/PlaytimeRules); this only draws them.
 local TweenService = game:GetService("TweenService")
+local TextService = game:GetService("TextService")
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
 local Rules = require(Root.Shared.PlaytimeRules)
@@ -70,45 +72,32 @@ function TreasureMap.new(playerGui, api)
 	end
 	for i, t in Layout.tiles do
 		local tile = Instance.new("ImageLabel")
-		tile.Name, tile.BackgroundTransparency, tile.Image, tile.ZIndex = "Sheet" .. i, 1, ids.tiles[i] or "", 1
+		tile.Name, tile.BackgroundTransparency, tile.Image, tile.ZIndex = "Sheet" .. i, 1, ids.tiles[i] or "", 0
 		tile.Position, tile.Size, tile.Parent = UDim2.fromOffset(t.x, t.y), UDim2.fromOffset(t.w, t.h), sheet
 	end
 	for _, name in { "title", "footer", "start" } do piece(name) end
 	local close = piece("close", nil, "ImageButton")
 	close.Activated:Connect(function() api.back() end)
 
-	-- The path walked so far: one teal leg per stop, each in a clip that opens the way the leg runs (the two curves
-	-- open along their bottom first, then upwards).
-	local legs = {}
-	for k = 1, Rules.BOX_COUNT do
-		local p = Layout.pieces[string.format("leg%02d", k)]
-		local clip = Instance.new("Frame")
-		clip.Name, clip.BackgroundTransparency, clip.ClipsDescendants, clip.ZIndex = "Leg" .. k, 1, true, 1
-		clip.Parent = sheet
-		local image = piece(string.format("leg%02d", k), clip)
-		legs[k] = { clip = clip, image = image, p = p }
+	-- The trail walked so far: the teal ribbon lies along the whole trail in short pieces; the ones behind the plane
+	-- show, so the ribbon's end is always under the plane.
+	local trail = {}
+	for name, p in Layout.pieces do
+		if p.s then table.insert(trail, { s = p.s, image = piece(name) }) end
 	end
-	local function showLeg(k, f) -- f: 0 hidden .. 1 whole
-		local leg = legs[k]
-		local p, clip, image = leg.p, leg.clip, leg.image
-		local x, y, w, h = p.x, p.y, p.w, p.h
-		if f >= 1 then -- whole
-		elseif p.way == "right" then w = p.w * f
-		elseif p.way == "left" then x, w = p.x + p.w * (1 - f), p.w * f
-		else -- a curve up the side: along its bottom first (a third of the way), then up
-			local along = math.clamp(f / 0.35, 0, 1)
-			local up = math.clamp((f - 0.35) / 0.65, 0, 1)
-			local band = 60
-			local right = k == 6 -- the right-hand curve starts at its left end; the left-hand one at its right end
-			w = band + (p.w - band) * along
-			x = right and p.x or p.x + p.w - w
-			if up > 0 then w, x = p.w, p.x end
-			h = band + (p.h - band) * up
-			y = p.y + p.h - h
-		end
-		clip.Visible = f > 0
-		clip.Position, clip.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(w, h)
-		image.Position = UDim2.fromOffset(p.x - x, p.y - y)
+	-- Words as wide as the concept's lettering: the size at which Kalam fills `across` sheet pixels (the lines of one
+	-- label share the smaller size).
+	local function sizeWords(labels, across)
+		task.spawn(function()
+			local size = math.huge
+			for i, label in labels do
+				local params = Instance.new("GetTextBoundsParams")
+				params.Text, params.Font, params.Size, params.Width = label.Text, label.FontFace, 100, 100000
+				local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
+				if ok and bounds.X > 0 then size = math.min(size, 100 * across[i] / bounds.X) end
+			end
+			if size < math.huge then for _, label in labels do label.TextSize = math.floor(size) end end
+		end)
 	end
 
 	-- The stops: the concept's icon and label, the prize written on the label, a star and a tick to show.
@@ -117,11 +106,14 @@ function TreasureMap.new(playerGui, api)
 		local name = string.format("stop%02d", box)
 		local button = piece(name, nil, "ImageButton")
 		button.AutoButtonColor = false
+		local lines, across = {}, {}
 		for i, line in TreasureMap.words(box) do
-			local spot = Layout.words[name][i]
-			local w = PaperUI.loud(PaperUI.words(sheet, name .. "Words" .. i, line, spot[1] - 160, spot[2] - spot[3] / 2 - 4, 320, spot[3] + 8, math.floor(spot[3] * 1.05)))
+			local cx, cy, inkH, inkW = table.unpack(Layout.words[name][i])
+			local w = PaperUI.loud(PaperUI.words(sheet, name .. "Words" .. i, line, cx - 170, cy - inkH / 2 - 6, 340, inkH + 12, inkH))
 			w.TextXAlignment, w.ZIndex = Enum.TextXAlignment.Center, 3
+			lines[i], across[i] = w, inkW
 		end
+		sizeWords(lines, across)
 		local cross = at(Layout.path.stops[box + 1]) -- where the path crosses this stop
 		local marks = MARKS[box] or { STAR, TICK }
 		local star = piece("star")
@@ -140,8 +132,11 @@ function TreasureMap.new(playerGui, api)
 	local bounce
 	local plane = piece("plane")
 	plane.AnchorPoint = Vector2.new(0.5, 0.5)
-	local nextStop = PaperUI.loud(PaperUI.words(sheet, "NextStop", "", 1060, 104, 566, 56, 50))
+	-- "Next stop in 4:12" is 412 sheet pixels wide in the concept, ending at x 1626.
+	local nextStop = PaperUI.loud(PaperUI.words(sheet, "NextStop", "Next stop in 4:12", 1060, 104, 566, 56, 50))
 	nextStop.TextXAlignment, nextStop.ZIndex = Enum.TextXAlignment.Right, 3
+	PaperUI.fitWords(nextStop, 566) -- (the longer "Come back tomorrow" line gets smaller to fit)
+	sizeWords({ nextStop }, { 412 })
 
 	function self.update(player)
 		local seconds = (player:GetAttribute("PlaytimeSeconds") or 0) + (player:GetAttribute("PlaytimePending") or 0)
@@ -151,12 +146,13 @@ function TreasureMap.new(playerGui, api)
 			stop.star.Visible = box <= earned
 			stop.tick.Visible = Rules.isTaken(chart, box)
 		end
-		-- the teal line up to the plane; the plane on its way to the next stop, never sitting on a stop's picture
+		-- the plane on its way to the next stop (never sitting on a stop's picture), the teal ribbon behind it
 		local f = (chart.seconds % BOX_SECONDS) / BOX_SECONDS
-		for k = 1, Rules.BOX_COUNT do showLeg(k, k <= earned and 1 or k == earned + 1 and f or 0) end
 		local s0, s1 = Layout.path.stops[math.min(earned, Rules.BOX_COUNT) + 1], Layout.path.stops[math.min(earned + 1, Rules.BOX_COUNT) + 1]
 		local room = math.min(70, (s1 - s0) / 3)
-		local spot, heading = at(earned >= Rules.BOX_COUNT and s1 or (s0 + room + (s1 - s0 - 2 * room) * f))
+		local along = earned >= Rules.BOX_COUNT and s1 or (s0 + room + (s1 - s0 - 2 * room) * f)
+		local spot, heading = at(along)
+		for _, part in trail do part.image.Visible = part.s <= along end
 		plane.Visible = earned < Rules.BOX_COUNT
 		plane.Position = UDim2.fromOffset(spot.X, spot.Y)
 		plane.Rotation = heading - Layout.plane_heading
