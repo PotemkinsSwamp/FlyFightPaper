@@ -4,7 +4,7 @@ on a sheet you could easily cut them from"), each put at the place and size the 
     python .planning/playtime/cut_map.py      (then path_map.py, pack_map.py)
 
 Sheets (assets/ui/playtime/sheets/, see-through backgrounds): sheet-landmarks, sheet-stops (+ sheet-stops-first for
-the blank small label), sheet-words, map-blank (the blue sheet with nothing on it); the chest is
+the blank small label), sheet-words; the chest is
 assets/ui/playtime/concept/chest-closed.png. The concept (assets/ui/playtime/concept/map-empty.png, pixel-identical to
 map-c.png outside row 3) gives every position and size, and its own blue paper and dashed trail stay as drawn: only
 the places where items sat are filled from Codex's blank sheet.
@@ -206,7 +206,8 @@ for box_n, (point, texts) in STOPS.items():
         else:
             picture = fit_width(SPR[kind], px0, px1, py0)
     save(name, [picture, label], z=2)  # the label lies over the bottom of its picture, as in the concept
-    words[name] = [[t[0] + t[2] / 2, t[1] + t[3] / 2, t[3], t[2]] for t in texts]  # centre x, centre y, ink height, ink width
+    # centre x, centre y, ink height, ink width (the boxes were found with a 7 x 25 smear: 24 px too wide, 6 too tall)
+    words[name] = [[t[0] + t[2] / 2, t[1] + t[3] / 2, t[3] - 6, t[2] - 24] for t in texts]
     report.append((name, "label", (lx0, ly0, lx1 - lx0, ly1 - ly0), "picture", (picture[1], picture[2], picture[0].shape[1], picture[0].shape[0])))
 
 save("title", [fit_box(SPR["title"], box_of(item_at(500, 130)))], z=2, shadow=False)
@@ -214,7 +215,24 @@ save("close", [fit_box(SPR["close"], box_of(item_at(1690, 130)))], z=2)
 save("start", [fit_box(SPR["start"], box_of(item_at(320, 860)))], z=2)
 foot = np.zeros((H, W), bool)
 foot[955:1035, 500:1400] = item[955:1035, 500:1400] > 0
-save("footer", [fit_box(SPR["footer"], box_of(foot))], z=2, shadow=False)
+# The footer's words and its two green lines each go to their own place (Codex spaced them differently).
+def parts_across(im):  # the green line, the dark words, the green line
+    h = cv2.cvtColor(im[..., :3], cv2.COLOR_BGR2HSV)
+    green = ((h[..., 0] >= 35) & (h[..., 0] <= 85) & (h[..., 1] > 80) & (im[..., 3] > 100)).sum(0) > 2
+    xs = np.where(green)[0]
+    mid = im.shape[1] // 2
+    cut1, cut2 = xs[xs < mid].max() + 4, xs[xs > mid].min() - 4
+    out = []
+    for part in (im[:, :cut1], im[:, cut1:cut2], im[:, cut2:]):
+        x0, y0, x1, y1 = box_of(part[..., 3] > 24)
+        out.append(part[y0:y1, x0:x1])
+    return out
+left, text, right = parts_across(SPR["footer"])
+fm = foot.astype(np.uint8)
+nn, ll, ss, _ = cv2.connectedComponentsWithStats(cv2.dilate(fm, np.ones((9, 25), np.uint8)))
+boxes = sorted(box_of((ll == i) & foot) for i in range(1, nn) if ss[i][4] > 300)
+save("footer", [fit_box(left, boxes[0]), fit_box(text, (boxes[1][0], min(b[1] for b in boxes[1:-1]), boxes[-2][2], max(b[3] for b in boxes[1:-1]))),
+                fit_box(right, boxes[-1])], z=2, shadow=False)
 
 # The chest, the star, the tick and the plane: their boxes from the concept (map-c shows the last three on row 3).
 Chsv = cv2.cvtColor(C, cv2.COLOR_BGR2HSV)
@@ -236,28 +254,8 @@ save("star", [fit_box(SPR["star"], grow(c_box((440, 795, 515, 865), lambda h: (h
 save("tick", [fit_box(SPR["tick"], grow(c_box((530, 775, 595, 840), lambda h: (h[..., 0] >= 35) & (h[..., 0] <= 85) & (h[..., 1] > 80)), 3))], z=5)
 save("plane", [fit_box(SPR["plane"], c_box((1575, 700, 1700, 810), lambda h: (h[..., 1] < 45) & (h[..., 2] > 120)))], z=5)
 
-# ---- 3. The blue sheet --------------------------------------------------------------------------------------------
-# The concept's own paper, torn edge, tape and dashes; where items (and their shadows) sat, Codex's blank sheet.
-blank = cv2.resize(cv2.imread(str(SHEETS / "map-blank.png")), (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32)
-holes = cv2.dilate(item, np.ones((31, 31), np.uint8))
-holes[5:115, 770:1160] = 0  # the tape stays the concept's
-soft = cv2.GaussianBlur(holes.astype(np.float32), (0, 0), 4)[..., None]
-plain = E.astype(np.float32) * (1 - soft) + blank * soft
-# The dashes that ran through those places (up to each item's edge) go back on, from the concept's own pixels.
-paper_c, dash_c = np.array([233, 213, 178], np.float32), np.array([150, 114, 96], np.float32)
-dashy = ((hsv[..., 0] >= 100) & (hsv[..., 0] <= 116) & (hsv[..., 1] > 45) & (hsv[..., 2] < 175) & (item == 0) & (inner == 1)).astype(np.uint8)
-dashy = cv2.morphologyEx(dashy, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-nn, ll, ss, _ = cv2.connectedComponentsWithStats(dashy)
-dashy = np.isin(ll, [i for i in range(1, nn) if 25 <= ss[i][4] <= 400]).astype(np.uint8)
-near = cv2.dilate(dashy, np.ones((5, 5), np.uint8)) > 0
-alpha = np.clip(((paper_c - E.astype(np.float32)) / (paper_c - dash_c)).mean(2), 0, 1) * near
-alpha = (alpha * soft[..., 0])[..., None]  # only where the paper was replaced
-plain = plain * (1 - alpha) + dash_c * alpha
-rgba = np.dstack([np.clip(plain, 0, 255).astype(np.uint8), sheet * 255])
-bx0, by0, bx1, by1 = box_of(sheet > 0)
-cv2.imwrite(str(OUT / "sheet.png"), rgba[by0:by1, bx0:bx1])
-pieces["sheet"] = {"x": bx0, "y": by0, "w": bx1 - bx0, "h": by1 - by0, "z": 0}
-
+# ---- 3. The blue sheet is made in path_map.py (it needs the trail's line); it gets these masks ---------------------
+np.savez_compressed(OUT / "masks.npz", sheet=sheet, inner=inner, item=item)
 json.dump(pieces, open(OUT / "pieces.json", "w"), indent=1)
 json.dump(words, open(OUT / "words.json", "w"), indent=1)
 for r in report:
