@@ -177,6 +177,8 @@ for box_n, (point, texts) in STOPS.items():
     mask = item_at(*point)
     lx0, ly0, lx1, ly1 = label_box(mask, texts)
     name = f"stop{box_n:02d}"
+    if len(texts) > 1:  # two lines need room (Alan 2026-11-28: the words poked out): a little more paper, downwards
+        ly0, ly1 = ly0 - 2, ly1 + 10
     label = sized3(SPR["label2" if len(texts) > 1 else "label1"], lx1 - lx0, ly1 - ly0), lx0, ly0
     above = mask.copy()
     # the picture above the label: clear of the label's rounded top corners, except where the picture's water is
@@ -206,8 +208,13 @@ for box_n, (point, texts) in STOPS.items():
         else:
             picture = fit_width(SPR[kind], px0, px1, py0)
     save(name, [picture, label], z=2)  # the label lies over the bottom of its picture, as in the concept
-    # centre x, centre y, ink height, ink width (the boxes were found with a 7 x 25 smear: 24 px too wide, 6 too tall)
-    words[name] = [[t[0] + t[2] / 2, t[1] + t[3] / 2, t[3] - 6, t[2] - 24] for t in texts]
+    # The words sit in the middle of their label with even room round them (Alan 2026-11-28), as wide as the concept
+    # letters them where that fits: centre x, centre y, ink height, ink width, biggest letter size.
+    # (The ink boxes were found with a 7 x 25 smear: 24 px too wide, 6 too tall.)
+    lines = len(texts)
+    step = min(40, (ly1 - ly0 - 14) / lines)
+    words[name] = [[(lx0 + lx1) / 2, (ly0 + ly1) / 2 + (i - (lines - 1) / 2) * step, t[3] - 6,
+                    min(t[2] - 24, lx1 - lx0 - 44), round((ly1 - ly0 - 14) / (lines * 1.15))] for i, t in enumerate(texts)]
     report.append((name, "label", (lx0, ly0, lx1 - lx0, ly1 - ly0), "picture", (picture[1], picture[2], picture[0].shape[1], picture[0].shape[0])))
 
 save("title", [fit_box(SPR["title"], box_of(item_at(500, 130)))], z=2, shadow=False)

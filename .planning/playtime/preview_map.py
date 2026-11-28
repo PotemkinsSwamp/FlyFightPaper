@@ -46,15 +46,16 @@ for name in sorted(k for k in pieces if k.startswith("trail")):
 for name in ["title", "footer", "start", "close"] + [f"stop{i:02d}" for i in range(1, 17)] + ["chest"]:
     put(name)
 d = ImageDraw.Draw(out)
-def write(text, cx, cy, ink_w, anchor="mm"):
-    # the size at which the words are as wide as the concept's lettering (the game does the same)
-    f = ImageFont.truetype(FONT, 100)
-    f = ImageFont.truetype(FONT, round(100 * ink_w / d.textlength(text, font=f)))
-    d.text((cx, cy), text, font=f, fill=INK, anchor=anchor, stroke_width=1, stroke_fill=INK)
+def size_for(text, ink_w):  # the size at which the words are as wide as the concept's lettering (the game does the same)
+    return 100 * ink_w / d.textlength(text, font=ImageFont.truetype(FONT, 100))
+def write(text, cx, cy, size, anchor="mm"):
+    d.text((cx, cy), text, font=ImageFont.truetype(FONT, round(size)), fill=INK, anchor=anchor, stroke_width=1, stroke_fill=INK)
 for i in range(1, 17):
-    for line, (cx, cy, h, w) in zip(LINES[i], words[f"stop{i:02d}"]):
-        write(line, cx, cy, w)
-write("Next stop in 4:12", 1626, 132, 412, anchor="rm")
+    spots = words[f"stop{i:02d}"]
+    size = min(min(size_for(line, w), cap) for line, (_, _, _, w, cap) in zip(LINES[i], spots))  # one label, one size
+    for line, (cx, cy, h, w, cap) in zip(LINES[i], spots):
+        write(line, cx, cy, size)
+write("Next stop in 4:12", 1626, 132, size_for("Next stop in 4:12", 412), anchor="rm")
 STAR, TICK = (-38, 27), (45, 10)
 MARKS = {4: ((52, 25), (96, 2))}
 for i in range(1, earned + 1):

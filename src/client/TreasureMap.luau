@@ -87,9 +87,9 @@ function TreasureMap.new(playerGui, api)
 	end
 	-- Words as wide as the concept's lettering: the size at which Kalam fills `across` sheet pixels (the lines of one
 	-- label share the smaller size).
-	local function sizeWords(labels, across)
+	local function sizeWords(labels, across, biggest)
 		task.spawn(function()
-			local size = math.huge
+			local size = biggest or math.huge -- (biggest: the letter size that still leaves room in the label)
 			for i, label in labels do
 				local params = Instance.new("GetTextBoundsParams")
 				params.Text, params.Font, params.Size, params.Width = label.Text, label.FontFace, 100, 100000
@@ -106,14 +106,16 @@ function TreasureMap.new(playerGui, api)
 		local name = string.format("stop%02d", box)
 		local button = piece(name, nil, "ImageButton")
 		button.AutoButtonColor = false
-		local lines, across = {}, {}
+		-- The words sit in the middle of their label with even room round them (Alan 2026-11-28: they poked out of the
+		-- landmarks' labels); the layout gives each line's centre, width and biggest letter size.
+		local lines, across, biggest = {}, {}, nil
 		for i, line in TreasureMap.words(box) do
-			local cx, cy, inkH, inkW = table.unpack(Layout.words[name][i])
+			local cx, cy, inkH, inkW, cap = table.unpack(Layout.words[name][i])
 			local w = PaperUI.loud(PaperUI.words(sheet, name .. "Words" .. i, line, cx - 170, cy - inkH / 2 - 6, 340, inkH + 12, inkH))
 			w.TextXAlignment, w.ZIndex = Enum.TextXAlignment.Center, 3
-			lines[i], across[i] = w, inkW
+			lines[i], across[i], biggest = w, inkW, cap
 		end
-		sizeWords(lines, across)
+		sizeWords(lines, across, biggest)
 		local cross = at(Layout.path.stops[box + 1]) -- where the path crosses this stop
 		local marks = MARKS[box] or { STAR, TICK }
 		local star = piece("star")
