@@ -1,0 +1,24 @@
+{
+  "path": "operations/c5ff6e1e-76ce-45f6-8635-2b2a50daaa7f",
+  "operationId": "c5ff6e1e-76ce-45f6-8635-2b2a50daaa7f",
+  "done": true,
+  "response": {
+    "path": "assets/94759942539158",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-11-28T23:14:56.831Z",
+    "assetId": "94759942539158",
+    "displayName": "FFP treasure map-2",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

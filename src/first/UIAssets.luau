@@ -232,6 +232,7 @@ return {
 	-- The Treasure Map, cut from Alan's approved concept (.planning/playtime/cut_map.py, pack_map.py): the blue sheet as
 	-- 2x2 tiles and every other piece packed on two sheets (TreasureMapLayout says where each sits).
 	playtime = {
-		map = { sheets = { "", "" }, tiles = { "", "", "", "" } },
+		map = { sheets = { "rbxassetid://130567204321242", "rbxassetid://94759942539158" },
+			tiles = { "rbxassetid://122588639790930", "rbxassetid://113566291003064", "rbxassetid://77176013249575", "rbxassetid://78435864773525" } },
 	},
 }
