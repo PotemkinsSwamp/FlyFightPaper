@@ -84,7 +84,11 @@ inside the lid and the wheel stands in the dip. Claude's calls in it, for Alan t
   Rewards strip's hopping "!".
 - **Collect all must take everything** ("misses sometimes"): fixed, [how](../playtests/2026-11-28-treasure-map-in-studio.md).
 - **Phone button sizes are next** (his pick over leaving phones for later): the four strips under the stats card are
-  about 73 x 19 points on a phone and the "?" 23; a picture of the main menu on a phone with bigger strips for his OK
+  64 x 16 points on a phone and the "?" 23; a picture of the main menu on a phone with bigger strips for his OK
   first, the PC layout left as it is ([sizes](../playtests/2026-11-28-treasure-map-in-studio.md)).
+- **The phone's four strips: "yes, build it only for mobile"** to
+  [the picture](../../.planning/playtime/phone-main-menu-big-strips.jpg): on a phone-size screen Shop, Missions, Emotes
+  and Rewards are one column of big strips under the stats card and the photo is not shown; a PC and a tablet keep the
+  approved board.
 
 How it is built: [playtime plan](../plan/PLAYTIME-REWARDS-PLAN.md) ("The look"); code `src/client/TreasureMap.luau`.

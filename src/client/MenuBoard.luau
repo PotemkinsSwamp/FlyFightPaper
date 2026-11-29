@@ -59,16 +59,26 @@ function Board.new(playerGui, actions)
 	-- Shop, Missions, Emotes, Rewards: four small strips two by two under the stats card and centred on it (its middle
 	-- is x 1650), Shop and Missions reaching a little past its left edge and clear of the paper plane (Alan 2026-11-28;
 	-- they were three 200 x 54 strips in one column). 180 x 46 is the strip's own shape.
+	-- Phones (Alan 2026-11-28, .planning/playtime/phone-main-menu-big-strips.jpg): 64 x 16 points there, their tap areas
+	-- over each other. So one column of 420 x 107 strips under the card in the last number's order, 137 apart (46-point
+	-- taps that never overlap on an iPhone-size screen), words 72 like Hangar's share of its strip; the photo gives up
+	-- its place. A PC and a tablet keep the two by two.
 	for _, s in {
-		{ "Shop", Art.strip.yellow, 1466, 481, 3 }, { "Emotes", Art.strip.green, 1654, 481, -2 },
-		{ "Missions", Art.strip.blue, 1466, 537, 3 }, { "Rewards", Art.strip.red, 1654, 537, -2 },
+		{ "Shop", Art.strip.yellow, 1466, 481, 3, 1 }, { "Emotes", Art.strip.green, 1654, 481, -2, 3 },
+		{ "Missions", Art.strip.blue, 1466, 537, 3, 2 }, { "Rewards", Art.strip.red, 1654, 537, -2, 4 },
 	} do
-		local name, art, x, y, tilt = table.unpack(s)
+		local name, art, x, y, tilt, row = table.unpack(s)
 		local action = actions[string.lower(name)]
-		if action then table.insert(pieces, button(buttons, name, art, name, x, y, 180, 46, tilt, action, 28)) end
+		if action then
+			local strip = button(buttons, name, art, name, x, y, 180, 46, tilt, action, 28)
+			table.insert(pieces, strip)
+			PaperUI.phone(strip, { Size = UDim2.fromOffset(420, 107), Position = UDim2.fromOffset(1676, 443 + row * 137) })
+			PaperUI.phone(strip.Label, { TextSize = 72 })
+		end
 	end
+	PaperUI.phone(pieces[3], { Visible = false }) -- the photo
 	-- Rewards opens the Treasure Map; a red "!" hops on it while a prize waits there.
-	if actions.rewards then TreasureMap.notify(buttons.Rewards, 30, 44) end
+	if actions.rewards then TreasureMap.notify(buttons.Rewards, 30, 64) end
 	-- Prestige (docs/systems/economy-and-shop.md): a button on the stats card at max level, then a confirm sheet that
 	-- says what goes and what stays; holding the button for two seconds confirms, so it can't happen by accident.
 	local prestigeButton = button(card, "Prestige", Art.strip.red, "Prestige", 60, 400, 250, 56, -2, function() end, 32)

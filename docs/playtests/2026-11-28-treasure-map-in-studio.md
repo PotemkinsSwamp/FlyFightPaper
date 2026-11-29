@@ -44,5 +44,17 @@ Screens: the main menu, the Treasure Map (filled) and "Pick one!". Pictures: `.p
 | iPad 10th (1180 x 820) | Both screens fit; on "Pick one!" the whole chest shows (the screen is taller than the sheet), its bottom edge at the screen's. |
 | 1920 x 1080 | "Pick one!" is the approved picture. |
 Not checked: a real phone, touch itself, the opening in motion at these sizes, the desk's Rewards strip, sound.
-Open: the phone's small buttons (the four strips first).
+The point sizes in this table are about 14% too big (my sum was wrong): the strips are really 64 x 16 points on the
+iPhone, and their 46-point tap areas lay over each other (rows 20 points apart), so a tap on one could open another.
+
+## The main menu's strips on a phone (built later that night, his yes to the picture)
+Shop, Missions, Emotes and Rewards are one column under the stats card on a phone-size screen; the photo is not shown
+there. Measured from the real code drawn in Edit at each size (no Play run yet):
+| Size | Strips | Tap area | Words |
+|---|---|---|---|
+| iPhone 17 Pro | 148 x 38 points | 46 tall each, none over another | 25 points |
+| Samsung Galaxy A06 | 131 x 33 | 46 tall, neighbours share 2-3 points in the gap | 23 |
+| iPad 10th, PC window | the two by two, as before | | |
+Left: Rewards is about 12 points above the screen's bottom and its "!" covers its right tack. Not seen: in Play, by
+Alan. Open: the "?" on "Pick one!", the map's X, Collect all.
 

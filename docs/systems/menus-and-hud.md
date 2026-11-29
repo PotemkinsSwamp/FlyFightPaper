@@ -83,7 +83,9 @@ help line were ~13 points, now taller cards with ~17-point words; the results ca
 Phones (2026-10-24, seen in Studio's Device Simulator, not yet on a real phone): every paper screen has phone sizes
 (`PaperUI.phone`, a screen under 540 points tall; a PC keeps exactly what was drawn). Menu backgrounds reach past a
 phone's notch and crop from the bottom (titles stay whole); buttons stay in the safe area. Desk strips, lesson notes,
-tips, the round end and the vote sit below Roblox's top bar (the Menu button).
+tips, the round end and the vote sit below Roblox's top bar (the Menu button). The main menu on a phone (Alan
+2026-11-28): Shop, Missions, Emotes and Rewards are one column of finger-sized strips under the stats card and the
+photo is not shown ([sizes](../playtests/2026-11-28-treasure-map-in-studio.md)); not yet seen in Play.
 Results card = a school report card (Alan 2026-11-11, [plan](../plan/REPORT-CARD-PLAN.md)): six rows (places 1-5
 and your own, yellow highlighter) in a printed table with a red-pen grade per pilot (`MatchRules.grade`: 1st A+, top
 quarter A, top half B, the rest C, from the place shown; team rounds by points across both teams), the top right box
