@@ -43,12 +43,10 @@ local definitions={
  -- The chest's rattle before it opens (Alan 2026-11-29: "make the rattle wood too", then of a long rattle recording
  -- "not in sync with the actual rattle movement"): one short wood knock, played by PickOne each time the lid bumps.
  -- The opening knock of Pro Sound Effects "Wood Lattice Hit Rattle Med Impact 1" (the loudest of those measured).
- -- Until Alan picks by ear ("i need to test the other ones"), "Dev: open chest" cycles three knocks and the three long
- -- rattles (delete those not picked and the cycling): knocks "Wood Lattice Hit Rattle Med Impact 1" (its opening hit),
- -- "Wooden Chest Open Close Cedar Box 5" (the chest's own latch knock, 0.5 s in) and "Wood Lattice Heavy Rattle 6"
- -- (its first hit); long rattles "Wood Lattice Heavy Rattle" 7 and 4 and the whole of "... Hit Rattle Med Impact 1".
- chestKnock1={9120924745,1,.5,.18},chestKnock2={9120873624,1,.8,.22,start=.5},chestKnock3={9120921325,1,.6,.18,start=.18},
- chestRattle1={9120921513,1,.6,.9,start=.25},chestRattle2={9120921318,1,.6,.9,start=.5},chestRattle3={9120924745,1,.6,.9},
+ -- Alan by ear: "stuck between knock 1 and 2" (of three knocks and three long rattles), so "Dev: open chest" steps
+ -- through 1, 2 and the two taking turns (delete what is not picked, and the stepping): "Wood Lattice Hit Rattle Med
+ -- Impact 1" (its opening hit) and "Wooden Chest Open Close Cedar Box 5" (the chest's own latch knock, 0.5 s in).
+ chestKnock1={9120924745,1,.5,.18},chestKnock2={9120873624,1,.8,.22,start=.5},
  -- The Range's row-picker plate going down: the paperclip's metal ting, higher.
  plate={9116163687,1.6,.5,.5},
  -- The Aiming lesson's slow motion going on and off: the eraser's whoosh, low and slow, then high and quick.
@@ -114,6 +112,11 @@ local pool,available,busy,spots={},{},{},{}
 local function id(definition)
  return type(definition[1])=="number" and "rbxassetid://"..definition[1] or "rbxasset://sounds/"..definition[1]
 end
+-- A moment with its own sounds (a gift, the unlock backpack, a chest opening) turns the music right down while it is
+-- up and lets it back after (Alan 2026-11-13, and 2026-11-29: "the music needs to dim out for all animations and come
+-- back after"). `who` names the moment: the music stays down until every moment that asked has let go.
+local quietBy={}
+function Audio.quiet(who,on) quietBy[who]=on or nil;Root:SetAttribute("MusicQuiet",next(quietBy)~=nil) end
 function Audio.seconds(name) local definition=definitions[name];return definition and (definition[4] or .22) or 0 end -- how long `name` plays
 -- `group` (any table, optional): Audio.hush(group) stops its sounds early (the emote shop's TV, switched to another emote).
 function Audio.hush(group) for sound,token in busy do if token.group==group then sound:Stop() end end end

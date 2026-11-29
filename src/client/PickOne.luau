@@ -26,8 +26,8 @@ local Audio = require(script.Parent.Audio)
 local Layout = require(script.Parent.PickOneLayout)
 local MapLayout = require(script.Parent.TreasureMapLayout)
 local PickOne = {}
--- Which rattle the chest plays, until Alan picks: 1 to 3 a wood knock on each lid bump (Audio chestKnockN), 4 to 6 one
--- long rattle recording (chestRattle1 to 3). "Dev: open chest" steps through them.
+-- Which wood knock the lid's bumps play, until Alan picks: 1 or 2 (Audio chestKnockN), or 3 for the two taking turns.
+-- "Dev: open chest" steps through them.
 PickOne.rattle = 1
 
 local ART = Assets.playtime.pick
@@ -278,6 +278,7 @@ function PickOne.new(playerGui, api)
 		stage = "shut"
 		serial += 1
 		cover.Visible = false
+		Audio.quiet("pick", false)
 		if loop then loop:Disconnect(); loop = nil end
 		for _, coin in coins do coin.gui:Destroy() end
 		table.clear(coins)
@@ -422,6 +423,7 @@ function PickOne.new(playerGui, api)
 		chest.Position, chest.Rotation, chestM.scale.Scale = chestM.rest + UDim2.fromOffset(0, UNDER), 0, 1
 		dim.BackgroundTransparency = 1
 		cover.Visible = true
+		Audio.quiet("pick", true) -- the music turns right down while the chest is up and comes back after (Alan 2026-11-29)
 		TweenService:Create(dim, TweenInfo.new(0.3), { BackgroundTransparency = 0.45 }):Play()
 		loop = RunService.RenderStepped:Connect(function(dt)
 			for i = #coins, 1, -1 do
@@ -444,16 +446,16 @@ function PickOne.new(playerGui, api)
 		rise.Completed:Wait()
 		-- it rattles: the lid bumps, with a wood knock at each bump, loudest in the middle where it shakes hardest
 		-- (Alan 2026-11-29: one long rattle recording was "not in sync with the actual rattle movement")
-		local started, bumped = os.clock(), false
-		if PickOne.rattle > 3 then Audio.play("chestRattle" .. PickOne.rattle - 3) end
+		local started, bumped, bumps = os.clock(), false, 0
 		while mine == serial and os.clock() - started < 0.9 do
 			local t = (os.clock() - started) / 0.9
 			local shake = math.sin(t * math.pi * 9)
 			chest.Rotation = shake * (quiet and 0.8 or 4) * math.sin(t * math.pi)
 			local up = shake > 0.55
 			pose(up and "half" or "closed")
-			if up and not bumped and PickOne.rattle <= 3 then
-				local knock = Audio.play("chestKnock" .. PickOne.rattle)
+			if up and not bumped then
+				bumps += 1
+				local knock = Audio.play("chestKnock" .. (PickOne.rattle == 3 and 2 - bumps % 2 or PickOne.rattle))
 				if knock then knock.Volume *= 0.45 + 0.55 * math.sin(t * math.pi) end
 			end
 			bumped = up

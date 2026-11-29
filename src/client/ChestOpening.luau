@@ -80,6 +80,7 @@ local function showPrize(request)
 	end
 	local stage = frame(sheet,"OpeningStage",1)
 	stage.Size, cover.Visible = UDim2.fromScale(1,1), true
+	Audio.quiet("chest", true) -- the music turns right down under the opening and comes back after (Alan 2026-11-29)
 	local chest, item = request.chest, request.item
 	local art = Artwork.rig(stage, chest)
 	local quiet = Root:GetAttribute("ReducedShake")
@@ -137,6 +138,7 @@ local function showPrize(request)
 		tallyConnection:Disconnect()
 		stage:Destroy()
 		cover.Visible=false
+		Audio.quiet("chest", false)
 		local callback=if wear then request.onWear else request.onClose
 		if callback then task.spawn(callback,item) end
 		active=false

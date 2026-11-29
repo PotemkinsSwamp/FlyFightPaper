@@ -107,7 +107,11 @@ inside the lid and the wheel stands in the dip. Claude's calls in it, for Alan t
   rattle movement of the chest": a long recording cannot follow the shaking, so the rattle is now one short wood knock
   played each time the lid bumps (five in 0.9 s, loudest in the middle); the three candidates and the cycling went, then came back at his word ("i need to test the other ones"):
   **Dev: open chest** now steps through six rattles, three knocks on each bump and the three long recordings; his pick
-  pending.
+  pending. Then: "im stuck between knock 1 and 2": the button now steps through 1, 2 and the two taking turns.
+- **The music under animations** (2026-11-29): "the music needs to dim out for all animations and come back after".
+  Built on the gift moment's dimmer (the music at a tenth while a moment is up, half a second down and back): now
+  also the whole of "Pick one!" (opening, wheel, prize) and every chest's opening. Claude's call: the map's own quick
+  stamps and the stars landing do not dim it.
 - **The line above Play** ("Racing Stripe is yours!" after a sticker chest): "It doesn't go away. It just stays ... that
   doesn't need to happen." Fixed: a reply to another screen is cleared when you come back to the main menu.
 

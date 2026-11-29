@@ -346,7 +346,7 @@ function GiftMoment.start(api)
 	-- The board's plane is pinned: ours takes its place (same spot, same size) and the moment starts.
 	local function begin()
 		started, heard = os.clock(), 0
-		Root:SetAttribute("MusicQuiet", true)
+		Audio.quiet("gift", true)
 		local at, size, pinAt = board.plane.Position, board.plane.Size, board.pin.Position
 		home, planeSize, pinHome = Vector2.new(at.X.Offset, at.Y.Offset), Vector2.new(size.X.Offset, size.Y.Offset), Vector2.new(pinAt.X.Offset, pinAt.Y.Offset)
 		-- { x, y, size }: off the pin the way its nose points, right, round the top of a loop, at you, up and away.
@@ -366,7 +366,7 @@ function GiftMoment.start(api)
 	end
 	local function finish()
 		playing, filming, cover.Visible = false, false, false
-		Root:SetAttribute("MusicQuiet", false)
+		Audio.quiet("gift", false)
 		board.plane.Visible, board.pin.Visible = true, true
 		GiftMoment.offer()
 	end
