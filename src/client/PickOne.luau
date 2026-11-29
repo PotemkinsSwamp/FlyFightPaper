@@ -156,6 +156,11 @@ function PickOne.new(playerGui, api)
 	end
 	local corner = Vector2.new(W.x, W.y)
 	local pencil = piece("pencil", nil, wheel, corner)
+	-- Where the pencil's tip points on the plate, in degrees clockwise from the top: the concept draws the pencil a
+	-- little right of the middle, and the slice under the TIP is the prize (Alan 2026-11-28: "if the tip of the pencil
+	-- lands on something, that's the actual reward that's given").
+	local tip = Layout.pieces.pencil
+	local POINTER = math.deg(math.atan2(tip.x + tip.w / 2 - (W.x + W.w / 2), W.y + W.w / 2 - (tip.y + tip.h)))
 	piece("pin", nil, wheel, corner)
 
 	-- The two sure prizes: a note each, its prize written on it.
@@ -329,14 +334,16 @@ function PickOne.new(playerGui, api)
 			tuck(m)
 		end
 		for _, m in { spin, closeM, askM } do tuck(m) end -- (the wheel keeps its size: bigger, its pencil ran into the title)
-		-- The face turns until the pencil (at the top) points into the slice the server rolled.
-		local target = (slice.from + slice.to) / 2 + (math.random() - 0.5) * (slice.to - slice.from) * 0.7
-		local from, to = face.Rotation, -(target % 360) - 360 * SPIN_TURNS
+		-- The face turns until the pencil's tip is inside the slice the server rolled, clear of its edges.
+		-- (a thin slice gets its dead middle: the 2% one is only about 20 sheet pixels wide under the tip)
+		local wide = slice.to - slice.from
+		local target = (slice.from + slice.to) / 2 + (math.random() - 0.5) * wide * (wide < 12 and 0 or 0.5)
+		local from, to = face.Rotation, POINTER - (target % 360) - 360 * SPIN_TURNS
 		local started, under, tickAt, kick = os.clock(), nil, 0, 0
 		while mine == serial do
 			local t = math.min(1, (os.clock() - started) / SPIN_SECONDS)
 			face.Rotation = from + (to - from) * (1 - (1 - t) ^ 4)
-			local at = (-face.Rotation - slices[1].from) % 360 + slices[1].from
+			local at = (POINTER - face.Rotation - slices[1].from) % 360 + slices[1].from
 			local now = nil
 			for i, s in slices do if at >= s.from and at < s.to then now = i end end
 			if now ~= under then -- a slice's edge passes the pencil: a tick, and the pencil flicks

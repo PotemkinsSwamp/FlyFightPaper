@@ -1,7 +1,7 @@
 # The Treasure Map moves: ready stops hop and shake, taking a prize is felt, Collect all
 
 **Decided:** 2026-11-28 (Alan)  
-**Status:** in force; the movement is built and approved ("movement is good"); the Rewards button and the chest's opening are not built
+**Status:** in force; the movement is approved ("movement is good"); the Rewards strips, the chest's opening and "Pick one!" are built; his bigger, wider chest with the prizes inside it is not
 
 ## Decision
 Alan saw the map standing still in Studio beside his concept and said what it lacks: "when one is ready, it needs to
@@ -49,5 +49,20 @@ on each stop reached): "those next things need to happen as well".
   showing the top 3/4th of the chest meaning the bottom 1/4th is off screen and everything is coming out of the chest."
 - **A side prize is tapped, then taken:** tapping a note lifts it and shows a green Take strip under it; Take confirms
   (his pick of three: this, Take strips always shown, or one tap takes it). The screen otherwise matches the concept.
+
+## His look at the first build (Alan, same evening, on the Studio video; the chest change is NOT built)
+"Everything looks good. It's just the things I pointed out":
+- **The pencil's tip is the truth:** "make sure that the tip of the pencil ... when it spins, where it lands. If the tip
+  of the pencil lands on something, that's the actual reward that's given. Because I can see it like the pencil tip
+  being somewhere that looks like it's on something, and then it not counting that reward." (Fixed the same evening:
+  the wheel stops with the drawn tip inside the won slice, clear of its edges; before, the code aimed at the plate's
+  top centre while the pencil is drawn 14 pixels right of it.)
+- **The chest: a lot larger and wider, mounds of coins, the prizes inside it:** "it also needs to look more like a
+  wooden chest that's been open ... the chest should be larger ... a lot larger. And you would see like mounds of it,
+  and in the mounds you would have the rewards ... the treasure chest should be wider, larger ... on the sides, there
+  should be more mound, but it divots in the middle. And there's less. I want it to look more 3D. And the prizes are
+  inside of the chest."
+- **The wheel's little chest pictures stay:** he saw the Sticker chest's picture is not the game's real Sticker chest
+  and thought of redrawing the real chests through Codex, then: "Just leave them. It's fine."
 
 How it is built: [playtime plan](../plan/PLAYTIME-REWARDS-PLAN.md) ("The look"); code `src/client/TreasureMap.luau`.

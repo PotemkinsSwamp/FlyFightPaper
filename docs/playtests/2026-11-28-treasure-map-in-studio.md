@@ -18,3 +18,11 @@ The map ran in Play from Codex's cut-out pieces, compared with his concept in
 
 Not said: anything about the plane flying behind the stops, the place of Collect all, or the sounds (my calls; he played with
 them in).
+
+## The chest's opening and "Pick one!" (evening, from the Studio video `.planning/playtime/pick-one-in-studio.mp4`)
+- "Everything looks good. It's just the things I pointed out." His words are in the
+  [decision](../decisions/2026-11-28-treasure-map-moves.md): the pencil's tip must be on the prize that is given
+  (fixed), and the chest should be a lot larger and wider, look like an opened wooden chest in 3D, with mounds of coins
+  at the sides, a dip in the middle, and the prizes sitting inside it (not built). The wheel's chest pictures stay.
+- Not said by him: the Rewards strips' places, the Take strip, the prize sheet, sound (my runs were muted).
+
