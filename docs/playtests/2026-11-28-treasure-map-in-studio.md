@@ -73,3 +73,9 @@ button has (`PaperUI.tapArea`). Collect all needed nothing: it is a paper button
 - **"Pick one!" in Play at iPhone size:** the opening runs, the sticky-note "?" is 48 points and clear of the wheel; the
   new chest sounds are found by the sound player (the run was muted: Alan's ears).
 - Not checked in this run: the line above Play clearing on the way back to the main menu (needs a click).
+
+## Alan's word after his own Play (2026-11-29)
+After the menu loaded again (a cleanup of Claude's had removed `HangarTrailPreview` from Studio: he "was just looking at
+the street"; put back, [lesson](../workshop/lessons.md)), and with the map at the desk, the chest's sounds and the music
+dip in: "ok I think thats done now." No item was called out as wrong. Not named one by one by him: the desk's strips at
+phone size, the line above Play clearing, Collect all's stamps, the pencil tip, Open now.
