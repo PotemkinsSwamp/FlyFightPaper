@@ -99,7 +99,8 @@ inside the lid and the wheel stands in the dip. Claude's calls in it, for Alan t
 - **The chest's sound** (2026-11-29, after hearing it): "it should sound more like a wooden chest opening and metal coins
   being thrown out, also give me a dev button to open the treasure chest". Offered three licensed candidates each by ear in Play; his pick: "lid 2, coins 3" (Pro Sound Effects
   "Wooden Chest Open Close Cedar Box 1" and "Coin Throws 1"; `src/client/Audio.luau`). **Dev: open chest** (F8) plays
-  the opening from any menu screen. The rattle before it still uses the paper rustle.
+  the opening from any menu screen. Then: "make the rattle wood too": three wood rattle candidates
+  on the same button ("rattle 1" to "rattle 3"), his pick pending.
 - **The line above Play** ("Racing Stripe is yours!" after a sticker chest): "It doesn't go away. It just stays ... that
   doesn't need to happen." Fixed: a reply to another screen is cleared when you come back to the main menu.
 

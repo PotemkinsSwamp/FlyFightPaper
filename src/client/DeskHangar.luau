@@ -305,8 +305,10 @@ function DeskHangar.new(playerGui, api)
 	local rewards = button(left, "Rewards", Assets.hangar.buttonGreen, "Rewards", 226, 490, 300, 96, 1, function()
 		require(script.Parent.MenuController).show("playtime", true)
 	end, 36)
-	-- (Position is a strip's centre: on a phone the strips sit under the bigger phone switch.)
-	PaperUI.phone(rewards, { Size = UDim2.fromOffset(340, 140), Position = UDim2.fromOffset(376, 548) })
+	-- (Position is a strip's centre. On a phone the three strips are 148 apart, a 46-point tap each that never
+	-- overlaps the next: 100 apart, the bottom of Switch and of Rewards pressed the strip below; measured in Play
+	-- on an iPhone 2026-11-29.)
+	PaperUI.phone(rewards, { Size = UDim2.fromOffset(340, 140), Position = UDim2.fromOffset(376, 596) })
 	PaperUI.phone(rewards.Label, { TextSize = 46 })
 	require(script.Parent.TreasureMap).notify(rewards, 44, 64)
 	-- Missions at a glance (Alan 2026-11-18): under Rewards, a strip that drops down a list of your missions and
@@ -318,12 +320,12 @@ function DeskHangar.new(playerGui, api)
 	local missionsStrip = button(left, "Missions", Assets.unlock.buttonCream, "Missions", 226, 580, 300, 96, -1, function()
 		missionsList.toggle()
 	end, 36)
-	PaperUI.phone(missionsStrip, { Size = UDim2.fromOffset(340, 140), Position = UDim2.fromOffset(376, 648) })
+	PaperUI.phone(missionsStrip, { Size = UDim2.fromOffset(340, 140), Position = UDim2.fromOffset(376, 744) })
 	PaperUI.phone(missionsStrip.Label, { TextSize = 46 })
 	missionsList = require(script.Parent.MissionsDropdown).new(left, missionsStrip, 232, 671, 1060, function()
 		api.round:FireServer("profile")
 	end)
-	PaperUI.phone(missionsList.panel, { Position = UDim2.fromOffset(232, 696) })
+	PaperUI.phone(missionsList.panel, { Position = UDim2.fromOffset(232, 792) })
 	-- A preset picked in the Hangar shows here too.
 	Players.LocalPlayer:GetAttributeChangedSignal("SelectedClass"):Connect(function()
 		if not flipping and (Players.LocalPlayer:GetAttribute("SelectedClass") ~= nil) ~= onPresets then setBoard(not onPresets) end

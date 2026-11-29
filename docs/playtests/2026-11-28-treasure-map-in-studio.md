@@ -62,3 +62,14 @@ The other small ones, phones only (built, compiles, not yet run in Play): the "?
 (a 20-point disc before; measured in Edit at iPhone size) and it, the map's X and the X on "Pick one!" (37 x 34) each get the 46-point tap area every paper
 button has (`PaperUI.tapArea`). Collect all needed nothing: it is a paper button, so its 124 x 34 strip already had one.
 
+## The desk's strips on a phone, and the tests (Claude's muted Play run, 2026-11-29, Alan's go)
+- **Tests:** 810 of 810 pass (54 suites), after the Collect all change and everything since.
+- **The desk at iPhone size** (the left group draws at 0.311 there): Switch, Rewards and Missions were 106 x 44 point
+  boxes only 31 points apart, so each box covered the top of the next and the bottom of Switch and of Rewards pressed
+  the strip below. Now 148 sheet pixels apart on a phone (46 points): no box overlaps
+  ([before and after](../../.planning/playtime/desk-phone-strips-before-after.jpg); the after was shown by moving the
+  built strips in Play, the code change itself is not yet run). The missions list starts 96 pixels lower there, so
+  less of it shows at once (it scrolls): not yet looked at.
+- **"Pick one!" in Play at iPhone size:** the opening runs, the sticky-note "?" is 48 points and clear of the wheel; the
+  new chest sounds are found by the sound player (the run was muted: Alan's ears).
+- Not checked in this run: the line above Play clearing on the way back to the main menu (needs a click).
