@@ -247,15 +247,15 @@ function TreasureMap.new(playerGui, api)
 	local nextStop = ink("NextStop", "Next stop in 4:12", 1060, 104, 566, 56, 50, Enum.TextXAlignment.Right)
 	PaperUI.fitWords(nextStop, 566) -- (the longer "Come back tomorrow" line gets smaller to fit)
 	sizeWords({ nextStop }, { 412 })
-	-- Collect all (Alan 2026-11-28): every prize waiting, one after another. The Missions' green Claim strip; it shows
-	-- only while something waits. The chest is not one of them (it asks for a choice).
+	-- Collect all (Alan 2026-11-28): every prize waiting, stamped one after another. The Missions' green Claim strip; it
+	-- shows only while something waits. The chest is not one of them (it asks for a choice). One word to the server,
+	-- which takes every stop reached: a take sent per stop ran into its click budget and some were dropped.
 	local collecting = false
 	local collect = PaperUI.button(sheet, "CollectAll", Assets.hangar.buttonGreen, "Collect all", 1400, 938, 350, 96, -1, function()
 		if collecting then return end
 		collecting = true
-		for box = 1, Rules.BOX_COUNT - 1 do
-			if stops[box].ready then api.take(box); task.wait(0.12) end
-		end
+		api.takeAll()
+		task.wait(1.5)
 		collecting = false
 	end, 50)
 	collect.ZIndex, collect.Visible = 4, false
@@ -321,6 +321,7 @@ function TreasureMap.new(playerGui, api)
 		down:Play()
 	end
 
+	local stampAt = 0 -- several taken at once (Collect all) are stamped one after another
 	function self.update(player)
 		local seconds = (player:GetAttribute("PlaytimeSeconds") or 0) + (player:GetAttribute("PlaytimePending") or 0)
 		local chart = { day = 0, seconds = math.min(seconds, Rules.CAP), taken = player:GetAttribute("PlaytimeTaken") or 0 }
@@ -331,7 +332,9 @@ function TreasureMap.new(playerGui, api)
 			if taken ~= stop.taken then
 				stop.taken = taken
 				if taken and stop.starred and cover.Visible then
-					stamp(box, stop)
+					stampAt = math.max(stampAt, os.clock())
+					task.delay(stampAt - os.clock(), stamp, box, stop)
+					stampAt += 0.12
 				else
 					stop.tick.gui.Visible, stop.tick.gui.ImageTransparency, stop.tick.scale.Scale = taken and stop.starred == true, 0, 1
 				end

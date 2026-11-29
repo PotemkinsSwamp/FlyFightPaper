@@ -204,7 +204,8 @@ function DevTools.start(menu)
 	fillButton.Name, fillButton.Position, fillButton.Text, fillButton.Parent =
 		"PlaytimeFill", UDim2.new(1, -10, 1, -346), "Dev: fill the treasure map", switchGui
 	fillButton.Activated:Connect(function()
-		for _ = 1, 16 do Root:WaitForChild("RoundAction"):FireServer("devPlaytime"); task.wait(0.15) end
+		-- (0.3 s apart: the server's click budget lets six quick ones through, then one per 0.25 s, and drops the rest)
+		for _ = 1, 16 do Root:WaitForChild("RoundAction"):FireServer("devPlaytime"); task.wait(0.3) end
 	end)
 	-- DevScreen "screen" or "screen:page" (e.g. "hangar:customize" opens the binder).
 	player:GetAttributeChangedSignal("DevScreen"):Connect(function()

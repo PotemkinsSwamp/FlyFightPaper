@@ -26,3 +26,11 @@ them in).
   at the sides, a dip in the middle, and the prizes sitting inside it (not built). The wheel's chest pictures stay.
 - Not said by him: the Rewards strips' places, the Take strip, the prize sheet, sound (my runs were muted).
 
+## The bigger chest in Studio (that night)
+- **"the collect all misses sometimes and doesnt collect everything."** Cause: Collect all sent one take per stop,
+  0.12 s apart, and the server's click budget (six quick actions, then one per 0.25 s) dropped the rest without a
+  word. Measured in Play: 13 of 15 taken the old way. Fixed: Collect all is one action (`takePlaytimeAll`); the server
+  takes every stop reached, and the map stamps them one after another. Measured: 15 of 15, the chest left alone.
+  **Dev: fill the treasure map** had the same fault (16 presses 0.15 s apart) and now spaces them 0.3 s.
+- Not said yet: the bigger chest itself, the opening at its size, the pencil's tip, Open now.
+

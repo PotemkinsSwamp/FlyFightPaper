@@ -365,6 +365,22 @@ function Service:handle(player,action,value)
    if result.chest then table.insert(parts,Looks.chest(result.chest).name.."! Open it under Chests") end
    self:message(player,table.concat(parts," + ").."!")
   end)
+ elseif action=="takePlaytimeAll" and value==nil then
+  -- Collect all, as ONE action: sent prize by prize, the click budget (a burst of 6, then one per 0.25 s) dropped
+  -- every prize after about the sixth (Alan 2026-11-28: "misses sometimes"). The chest is left: it asks for a choice.
+  local day=self.profiles:playtimeDay(player);if not day then return end
+  local chart=Playtime.forDay(profile.playtime,day);if not chart then return end
+  local left,taken=0,0
+  for box=1,Playtime.BOX_COUNT-1 do
+   if Playtime.canTake(chart,box) then
+    left+=1
+    self:enqueue(player,{kind="playtimeBox",day=day,box=box},function(ok)
+     left-=1;if ok then taken+=1 end
+     if left>0 then return end
+     self:message(player,taken==0 and "Those prizes could not be taken. Try again shortly." or taken==1 and "Prize collected!" or taken.." prizes collected!")
+    end)
+   end
+  end
  elseif action=="buyProduct" and type(value)=="string" then
   if CommerceRules.giftBase(value) then self:message(player,"That can't be gifted.");return end
   if value=="starter_pack" and CommerceRules.starterPackEnds(profile,self.unix())==0 then self:message(player,"The starter pack has ended.");return end

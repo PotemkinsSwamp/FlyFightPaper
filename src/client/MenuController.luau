@@ -105,7 +105,7 @@ function Menu.start()
  -- "paper", "boosts" or "spin". A chest won on the wheel can be opened at once (the earned chest, as the binder opens it).
  -- Opened from a Rewards strip (the main menu's or the desk's): its X goes back to where it was opened.
  local mapScreen=TreasureMap.new(gui.Parent,{
-  take=function(box)action:FireServer("takePlaytime",box)end,
+  take=function(box)action:FireServer("takePlaytime",box)end,takeAll=function()action:FireServer("takePlaytimeAll")end,
   openChest=function(id)
    local wallet=state.profile and state.profile.chests
    if wallet then action:FireServer("openChest",{chest=id,opened=wallet.opened,source="earned"}) end
