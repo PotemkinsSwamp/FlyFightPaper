@@ -26,9 +26,6 @@ local Audio = require(script.Parent.Audio)
 local Layout = require(script.Parent.PickOneLayout)
 local MapLayout = require(script.Parent.TreasureMapLayout)
 local PickOne = {}
--- Which metal latch clink goes with the wood knock on each lid bump, until Alan picks (Audio chestMetalN).
--- "Dev: open chest" steps through them.
-PickOne.metal = 1
 
 local ART = Assets.playtime.pick
 local POP = TweenInfo.new(0.42, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
@@ -454,7 +451,7 @@ function PickOne.new(playerGui, api)
 			local up = shake > 0.55
 			pose(up and "half" or "closed")
 			if up and not bumped then -- wood, and the metal latch on it
-				for _, name in { "chestKnock", "chestMetal" .. PickOne.metal } do
+				for _, name in { "chestKnock", "chestMetal" } do
 					local knock = Audio.play(name)
 					if knock then knock.Volume *= 0.45 + 0.55 * math.sin(t * math.pi) end
 				end

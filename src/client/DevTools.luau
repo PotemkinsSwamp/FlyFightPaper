@@ -212,16 +212,13 @@ function DevTools.start(menu)
 	local chestButton = switch:Clone()
 	chestButton.Name, chestButton.Position, chestButton.Text, chestButton.Parent =
 		"OpenChest", UDim2.new(1, -10, 1, -394), "Dev: open chest", switchGui
-	local devChest, metal = nil, 0 -- (each press: the next of three metal latch clinks, until Alan picks; see PickOne.metal)
+	local devChest
 	chestButton.Activated:Connect(function()
 		local PickOne = require(script.Parent.PickOne)
 		devChest = devChest or PickOne.new(player:WaitForChild("PlayerGui"), {
 			take = function(choice) Root:WaitForChild("RoundAction"):FireServer("takePlaytime", choice) end,
 			openChest = function() end,
 		})
-		metal = metal % 3 + 1
-		PickOne.metal = metal
-		chestButton.Text = "Dev: open chest (metal " .. metal .. ")"
 		devChest.shut()
 		devChest.open()
 	end)

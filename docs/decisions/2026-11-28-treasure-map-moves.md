@@ -109,8 +109,8 @@ inside the lid and the wheel stands in the dip. Claude's calls in it, for Alan t
   **Dev: open chest** now steps through six rattles, three knocks on each bump and the three long recordings; his pick
   pending. Then: "im stuck between knock 1 and 2": the button now steps through 1, 2 and the two taking turns. His pick: "knock one but its missing something, like
   the sound of metal creaking because theres also metal on the chest so the latch would also be making a sound": a
-  metal latch clink now plays with each wood knock, three candidates on the button ("metal 1" to "metal 3"), his
-  pick pending.
+  metal latch clink now plays with each wood knock, his pick of three by ear: "metal 1" (Pro Sound Effects
+  "Metal Latches 1"). The rattle is settled: the wood knock and the latch clink on each of the lid's bumps.
 - **The music under animations** (2026-11-29): "the music needs to dim out for all animations and come back after".
   Built on the gift moment's dimmer (the music at a tenth while a moment is up, half a second down and back): now
   also the whole of "Pick one!" (opening, wheel, prize) and every chest's opening. Claude's call: the map's own quick
