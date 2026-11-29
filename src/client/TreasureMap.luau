@@ -140,6 +140,7 @@ function TreasureMap.new(playerGui, api)
 	for _, name in { "title", "footer", "start" } do piece(name) end
 	local close = piece("close", nil, "ImageButton")
 	close.Activated:Connect(function() api.back() end)
+	PaperUI.tapArea(close).Activated:Connect(function() api.back() end) -- 37 x 34 points on a phone: a 46-point tap
 
 	-- The trail walked so far: the teal ribbon lies along the whole trail in short pieces; the ones behind the plane
 	-- show, so the ribbon's end is always under the plane.

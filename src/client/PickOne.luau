@@ -203,6 +203,8 @@ function PickOne.new(playerGui, api)
 	local ring = Instance.new("UIStroke")
 	ring.Color, ring.Thickness, ring.ApplyStrokeMode, ring.Parent = PaperUI.INK, 3, Enum.ApplyStrokeMode.Border, ask
 	local askM = held(ask)
+	-- Phones (Alan 2026-11-28: a bigger "?"): 20 points across there; 100 is 35, and its tap area makes it 46.
+	PaperUI.phone(ask, { Size = UDim2.fromOffset(100, 100), TextSize = 86 })
 	local chances = PaperUI.image(sheet, "ChanceList", Assets.shop.tabCream, 610, 242, 700, 595)
 	chances.ZIndex, chances.Visible = 9, false
 	PaperUI.ink(chances, "Title", "Spin chances", 0, 46, 700, 64, 62)
@@ -373,8 +375,12 @@ function PickOne.new(playerGui, api)
 		throwCoins(14)
 		show(result)
 	end)
-	close.Activated:Connect(leave)
-	ask.Activated:Connect(function() if stage == "pick" then showChances(true) end end)
+	local function askChances() if stage == "pick" then showChances(true) end end
+	-- (tapArea: a phone's 46-point tap around a smaller button, as on every paper button)
+	for button, action in { [close] = leave, [ask] = askChances } do
+		button.Activated:Connect(action)
+		PaperUI.tapArea(button).Activated:Connect(action)
+	end
 	done = PaperUI.button(prize, "Done", Assets.hangar.buttonGreen, "Done", 345, 280, 380, 116, -1, leave, 64)
 	openNow = PaperUI.button(prize, "OpenNow", Assets.hangar.buttonGreen, "Open now", 170, 280, 400, 116, -1, function()
 		api.openChest(openNow:GetAttribute("Chest"))

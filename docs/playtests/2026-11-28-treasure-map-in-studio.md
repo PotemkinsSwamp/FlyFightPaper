@@ -56,5 +56,9 @@ there. Measured from the real code drawn in Edit at each size (no Play run yet):
 | Samsung Galaxy A06 | 131 x 33 | 46 tall, neighbours share 2-3 points in the gap | 23 |
 | iPad 10th, PC window | the two by two, as before | | |
 Left: Rewards is about 12 points above the screen's bottom and its "!" covers its right tack. Not seen: in Play, by
-Alan. Open: the "?" on "Pick one!", the map's X, Collect all.
+Alan.
+
+The other small ones, phones only (built, compiles, not yet run in Play): the "?" on "Pick one!" is drawn 35 points
+across (20 before) and it, the map's X and the X on "Pick one!" (37 x 34) each get the 46-point tap area every paper
+button has (`PaperUI.tapArea`). Collect all needed nothing: it is a paper button, so its 124 x 34 strip already had one.
 
