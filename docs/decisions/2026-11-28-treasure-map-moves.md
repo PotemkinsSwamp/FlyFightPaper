@@ -1,7 +1,7 @@
 # The Treasure Map moves: ready stops hop and shake, taking a prize is felt, Collect all
 
 **Decided:** 2026-11-28 (Alan)  
-**Status:** in force; the movement is approved ("movement is good"); the Rewards strips, the chest's opening and "Pick one!" are built, and so is his bigger, wider chest with the prizes inside it (his yes to its picture; not yet tried by him)
+**Status:** in force; the movement is approved ("movement is good"); the Rewards strips, the chest's opening and "Pick one!" are built, and so is his bigger, wider chest with the prizes inside it ("bigger chest is fine", tried in Studio); no in-match "prize ready" note; phone button sizes next
 
 ## Decision
 Alan saw the map standing still in Studio beside his concept and said what it lacks: "when one is ready, it needs to
@@ -65,7 +65,7 @@ on each stop reached): "those next things need to happen as well".
 - **The wheel's little chest pictures stay:** he saw the Sticker chest's picture is not the game's real Sticker chest
   and thought of redrawing the real chests through Codex, then: "Just leave them. It's fine."
 
-## The bigger chest: his yes to the picture (Alan, that night; built, not yet tried by him)
+## The bigger chest: his yes to the picture (Alan, that night; built; tried: "bigger chest is fine")
 Shown [one picture of the whole screen](../../.planning/playtime/pick-one-wide-chest.jpg) with what was not perfect
 listed first, he said "yes". What it is: a wide open wooden chest nearly as wide as the screen (wider than the notebook
 paper), its lid tipped back, tall coin mounds at both ends and a low dip in the middle; the two notes sit on the mounds
@@ -76,5 +76,15 @@ inside the lid and the wheel stands in the dip. Claude's calls in it, for Alan t
 - **Each note has a dark shadow** under it: pale paper against gold had no brightness step.
 - **About 71% of the chest shows** (his rule was three quarters); the light rays lie on the open lid at 60%.
 - **The coins beside the old chest are gone** (the chest fills the width); the half-open chest shows coin tops in its gap.
+
+## After trying it (Alan, the same night)
+- **"bigger chest is fine."**
+- **No in-match "prize ready" note.** Offered a small paper note near the top for about 4 seconds when a stop is reached
+  in a match; his "no prize ready noted" was asked back and he chose "Don't build it". A waiting prize is found from the
+  Rewards strip's hopping "!".
+- **Collect all must take everything** ("misses sometimes"): fixed, [how](../playtests/2026-11-28-treasure-map-in-studio.md).
+- **Phone button sizes are next** (his pick over leaving phones for later): the four strips under the stats card are
+  about 73 x 19 points on a phone and the "?" 23; a picture of the main menu on a phone with bigger strips for his OK
+  first, the PC layout left as it is ([sizes](../playtests/2026-11-28-treasure-map-in-studio.md)).
 
 How it is built: [playtime plan](../plan/PLAYTIME-REWARDS-PLAN.md) ("The look"); code `src/client/TreasureMap.luau`.

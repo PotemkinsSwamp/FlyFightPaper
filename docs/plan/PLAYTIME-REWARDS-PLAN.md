@@ -74,7 +74,9 @@ chest**. When the chart is full: "Come back tomorrow for a new chart."
   Codex sheets in `assets/ui/playtime/sheets/` (the "Pick one!" pieces, the coins, the chest closed and half open,
   the chest open and full of coins, the blank notebook paper), cut and packed by `cut_pick.py` and `pack_pick.py`;
   ten pictures uploaded, six of them again for the wide chest (two sheets, the open chest's halves, closed, half
-  open; three Codex drawings, about 111,000 Codex tokens). Not built: the in-match "prize ready" note. Not checked: phone size, a 16:9 window, the
+  open; three Codex drawings, about 111,000 Codex tokens). The in-match "prize ready" note is not to be built (Alan 2026-11-28). Collect all is one server action
+  (`takePlaytimeAll`). Phone, tablet and 16:9 sizes checked in Studio's emulator: all fits; the main menu's four strips
+  and the "?" are too small to tap on a phone (next: [decision](../decisions/2026-11-28-treasure-map-moves.md)). Not checked: the
   Open now on a won chest, sound (runs were muted). Run in Play: Spin twice (3,000 Paper; a Blue Ribbon chest) and
   Take once (Paper went 3,000 to 6,000). One reviewer pass; fixed from it: the wheel keeps its size in the spin, the
   prize sheet stands alone; left: wheel words small on a small window, "?" sits alone, no chest picture on the prize sheet.

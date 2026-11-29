@@ -32,5 +32,17 @@ them in).
   word. Measured in Play: 13 of 15 taken the old way. Fixed: Collect all is one action (`takePlaytimeAll`); the server
   takes every stop reached, and the map stamps them one after another. Measured: 15 of 15, the chest left alone.
   **Dev: fill the treasure map** had the same fault (16 presses 0.15 s apart) and now spaces them 0.3 s.
-- Not said yet: the bigger chest itself, the opening at its size, the pencil's tip, Open now.
+- **"bigger chest is fine"** (after trying it in Studio). Not said: the pencil's tip, Open now, the stamps one after
+  another.
+
+## Phone, tablet and 16:9 sizes (my check that night, his go; Studio's device emulator, in Play)
+Screens: the main menu, the Treasure Map (filled) and "Pick one!". Pictures: `.planning/playtime/sizes-*.jpg`.
+| Size | What I saw |
+|---|---|
+| iPhone 17 Pro (874 x 402) | Everything is on the screen; nothing overlaps. Too small to tap: the four strips under the stats card (Shop, Missions, Emotes, Rewards) are about 73 x 19 points each (a finger needs about 44); the "?" on "Pick one!" is 23 points. Borderline: the map's X (43 x 40), Collect all (144 x 39). Fine: Spin!, the stops, the chest. |
+| Samsung Galaxy A06 (800 x 360, the smallest phone) | The same, a little smaller: strips about 64 x 16, "?" 20, X 36 x 34. |
+| iPad 10th (1180 x 820) | Both screens fit; on "Pick one!" the whole chest shows (the screen is taller than the sheet), its bottom edge at the screen's. |
+| 1920 x 1080 | "Pick one!" is the approved picture. |
+Not checked: a real phone, touch itself, the opening in motion at these sizes, the desk's Rewards strip, sound.
+Open: the phone's small buttons (the four strips first).
 
