@@ -58,7 +58,7 @@ there. Measured from the real code drawn in Edit at each size (no Play run yet):
 Left: Rewards is about 12 points above the screen's bottom and its "!" covers its right tack. Not seen: in Play, by
 Alan.
 
-The other small ones, phones only (built, compiles, not yet run in Play): the "?" on "Pick one!" is drawn 35 points
-across (20 before) and it, the map's X and the X on "Pick one!" (37 x 34) each get the 46-point tap area every paper
+The other small ones, phones only (built, compiles, not yet run in Play): the "?" on "Pick one!" is a sticky note 48 x 50 points
+(a 20-point disc before; measured in Edit at iPhone size) and it, the map's X and the X on "Pick one!" (37 x 34) each get the 46-point tap area every paper
 button has (`PaperUI.tapArea`). Collect all needed nothing: it is a paper button, so its 124 x 34 strip already had one.
 

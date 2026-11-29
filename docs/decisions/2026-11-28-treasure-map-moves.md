@@ -92,8 +92,10 @@ inside the lid and the wheel stands in the dip. Claude's calls in it, for Alan t
   approved board.
 - **The "?" on "Pick one!"** (after seeing it in Play): "I don't like where the little question mark indicator is ... a very
   bad spot. I think it should be the top right of, not on it but near it, the spin wheel. And it should ... fit the
-  theme of everything else, and also not be too in your face ... kind of in the background." Built: a pencil-grey "?"
-  in a thin pencil ring up and right of the wheel, on the notebook paper, no cream disc (my design; not yet seen by him).
+  theme of everything else, and also not be too in your face ... kind of in the background." First try, a pencil-grey "?"
+  in a thin drawn ring up and right of the wheel: "the ? still does not match the design of everything around it" (a
+  computer-drawn circle among painted paper). Now [a small taped sticky note](../../.planning/playtime/pick-one-question-note.jpg)
+  with an ink "?", the game's own sticky-note art, in the same spot (my design; shown to him as a picture).
 - **The line above Play** ("Racing Stripe is yours!" after a sticker chest): "It doesn't go away. It just stays ... that
   doesn't need to happen." Fixed: a reply to another screen is cleared when you come back to the main menu.
 
