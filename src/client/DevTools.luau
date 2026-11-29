@@ -207,6 +207,25 @@ function DevTools.start(menu)
 		-- (0.3 s apart: the server's click budget lets six quick ones through, then one per 0.25 s, and drops the rest)
 		for _ = 1, 16 do Root:WaitForChild("RoundAction"):FireServer("devPlaytime"); task.wait(0.3) end
 	end)
+	-- The chest's opening on its own, whatever the map says (Alan 2026-11-29), with the next of its three candidate
+	-- sounds on each press. A prize is given only if the map's chest really is ready (fill the map first); Open now on
+	-- a won chest only closes here.
+	local chestButton = switch:Clone()
+	chestButton.Name, chestButton.Position, chestButton.Text, chestButton.Parent =
+		"OpenChest", UDim2.new(1, -10, 1, -394), "Dev: open chest", switchGui
+	local devChest, chestSounds = nil, 0
+	chestButton.Activated:Connect(function()
+		local PickOne = require(script.Parent.PickOne)
+		devChest = devChest or PickOne.new(player:WaitForChild("PlayerGui"), {
+			take = function(choice) Root:WaitForChild("RoundAction"):FireServer("takePlaytime", choice) end,
+			openChest = function() end,
+		})
+		chestSounds = chestSounds % 3 + 1
+		PickOne.sounds = chestSounds
+		chestButton.Text = "Dev: open chest (sounds " .. chestSounds .. ")"
+		devChest.shut()
+		devChest.open()
+	end)
 	-- DevScreen "screen" or "screen:page" (e.g. "hangar:customize" opens the binder).
 	player:GetAttributeChangedSignal("DevScreen"):Connect(function()
 		local screen, page = string.match(player:GetAttribute("DevScreen") or "", "^([^:]+):?(.*)$")

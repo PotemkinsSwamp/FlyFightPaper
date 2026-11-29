@@ -96,6 +96,11 @@ inside the lid and the wheel stands in the dip. Claude's calls in it, for Alan t
   in a thin drawn ring up and right of the wheel: "the ? still does not match the design of everything around it" (a
   computer-drawn circle among painted paper). Now [a small taped sticky note](../../.planning/playtime/pick-one-question-note.jpg)
   with an ink "?", the game's own sticky-note art, in the same spot. His answer to the picture: "its fine lets move on".
+- **The chest's sound** (2026-11-29, after hearing it): "it should sound more like a wooden chest opening and metal coins
+  being thrown out, also give me a dev button to open the treasure chest". Built: three licensed candidates each for the
+  wooden lid and the thrown coins (names and ids in `src/client/Audio.luau`), and **Dev: open chest** (F8), which plays
+  the opening with the next set on each press; his pick by number is pending. The rattle before it still uses the
+  paper rustle.
 - **The line above Play** ("Racing Stripe is yours!" after a sticker chest): "It doesn't go away. It just stays ... that
   doesn't need to happen." Fixed: a reply to another screen is cleared when you come back to the main menu.
 

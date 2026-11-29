@@ -34,6 +34,12 @@ local definitions={
  -- out (Alan: "you have to rustle and find it and pull it out"): Pro Sound Effects "Paper Tear Tear Heavy Paper Bag
  -- Slow Rustle 2" (his pick by ear), and the Popper's balloon pop, higher and soft.
  shine={9116420445,1,.5,5.2},rustle={9125724963,1,.45,.75},pop={9113263758,1.5,.35,.3},
+ -- The treasure chest bursting open (PickOne; Alan 2026-11-29: "more like a wooden chest opening and metal coins
+ -- being thrown out"): three candidates each for his pick by ear, cycled by "Dev: open the chest" (delete the two
+ -- not picked and the cycling). Pro Sound Effects "Wooden Chest Open Close Cedar Box" 9, 1, 2 (the first second:
+ -- the open, before the close) and "Coin Throws" 3, 2, 1 (several coins on concrete).
+ chestOpen1={9120873789,1,.7,1},chestOpen2={9120873380,1,.7,1},chestOpen3={9120872602,1,.7,1.1},
+ coinBurst1={9113849651,1,.6,1.4},coinBurst2={9113849583,1,.6,2.2},coinBurst3={9113849579,1,.6,2},
  -- The Range's row-picker plate going down: the paperclip's metal ting, higher.
  plate={9116163687,1.6,.5,.5},
  -- The Aiming lesson's slow motion going on and off: the eraser's whoosh, low and slow, then high and quick.
