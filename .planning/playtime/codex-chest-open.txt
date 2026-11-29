@@ -1,0 +1,13 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The first attached picture, sheet-chest.png, shows the treasure chest of a kids' paper-plane game in two poses (closed, half open), drawn in wax crayon: dark brown crayon outlines, brown wooden planks, warm yellow-gold bands and corner straps with lighter scribbled highlights, a gold lock plate with a dark keyhole, seen in three-quarter view from the front-left and a little above. The second picture, sheet-coins.png, shows the game's gold coins in the same crayon style (a heaped pile, single coins). The third picture, chest-open.png, is a small blurry drawing of the same chest FULLY OPEN, for the pose of the lid only.
+
+Draw ONE new sprite: THE SAME CHEST, fully open and FULL OF GOLD COINS.
+- The box (the lower part) is THE SAME DRAWING as the box of the half-open chest in sheet-chest.png: same shape, same view, same planks, bands, rivets, lock plate and colours.
+- The lid is thrown fully open, tilted back as in chest-open.png: you see the dark wood inside of the lid, standing up behind the box on its two small gold hinges.
+- The box is filled to overflowing with a heaped mound of the gold coins from sheet-coins.png, the same coins in the same crayon style: the mound rises well above the box's rim (about half the height of the box above it), highest in the middle, and a few coins hang over the front rim. The coins are plain: one inner rim line, no letters, numbers, symbols, faces or stars.
+- Same crayon look as sheet-chest.png, crisp clean edges, no blur, no coloured fringe. No sparkles, no glow, no light rays, no drop shadow, no ground, no loose coins around the chest.
+
+One picture, 1024x1024, fully TRANSPARENT background, the chest alone and complete, as large as fits with at least 40 pixels of empty transparent space all round.
+
+When done, say in one line that the picture is generated and anything you could not keep the same.

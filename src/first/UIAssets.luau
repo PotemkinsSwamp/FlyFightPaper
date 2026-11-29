@@ -234,5 +234,9 @@ return {
 	playtime = {
 		map = { sheets = { "rbxassetid://130567204321242", "rbxassetid://94759942539158" },
 			tiles = { "rbxassetid://122588639790930", "rbxassetid://113566291003064", "rbxassetid://77176013249575", "rbxassetid://78435864773525" } },
+		-- "Pick one!" (the chest's choice): assets/ui/playtime/ready/pick-*.png, places in client/PickOneLayout.
+		pick = { sheets = { "rbxassetid://123988223197342" }, wheel = "rbxassetid://126353519382424", rays = "rbxassetid://108102923532684",
+			chest = { closed = "rbxassetid://116049745580894", half = "rbxassetid://126490393463780", open = "rbxassetid://90916956048752" },
+			tiles = { "rbxassetid://92528135351294", "rbxassetid://139731555516873", "rbxassetid://110617567829085", "rbxassetid://134761342712218" } },
 	},
 }

@@ -199,6 +199,13 @@ function DevTools.start(menu)
 	playtimeButton.Name, playtimeButton.Position, playtimeButton.Text, playtimeButton.Parent =
 		"Playtime", UDim2.new(1, -10, 1, -298), "Dev: +7.5 min playtime", switchGui
 	playtimeButton.Activated:Connect(function() Root:WaitForChild("RoundAction"):FireServer("devPlaytime") end)
+	-- The whole map at once (16 stops), so the chest on the X can be opened.
+	local fillButton = switch:Clone()
+	fillButton.Name, fillButton.Position, fillButton.Text, fillButton.Parent =
+		"PlaytimeFill", UDim2.new(1, -10, 1, -346), "Dev: fill the treasure map", switchGui
+	fillButton.Activated:Connect(function()
+		for _ = 1, 16 do Root:WaitForChild("RoundAction"):FireServer("devPlaytime"); task.wait(0.15) end
+	end)
 	-- DevScreen "screen" or "screen:page" (e.g. "hangar:customize" opens the binder).
 	player:GetAttributeChangedSignal("DevScreen"):Connect(function()
 		local screen, page = string.match(player:GetAttribute("DevScreen") or "", "^([^:]+):?(.*)$")

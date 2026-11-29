@@ -3,7 +3,8 @@
 -- pieces, drawn again clean by Codex on cut-out sheets, each put where the concept draws it (TreasureMapLayout, made by
 -- .planning/playtime/pack_map.py).
 -- Playing walks the trail: the teal ribbon and the paper plane show how far today's play has got, a gold star marks a stop
--- reached, a tick a stop taken. Tap a starred stop to take its prize; the chest on the X takes the chest's choice.
+-- reached, a tick a stop taken. Tap a starred stop to take its prize; the chest on the X opens the chest's choice
+-- (PickOne).
 -- How it moves (Alan 2026-11-28): the stops pop in when the map opens; the ribbon grows with the plane at its tip from
 -- where it was last seen to where play has got, a star landing on each stop it reaches; a stop with a prize to take hops
 -- and shakes; taking it stamps the tick on with a jolt, a coin sound and the prize's words rising off it.
@@ -18,6 +19,7 @@ local Economy = require(Root.Generated.Economy).playtime
 local PaperUI = require(script.Parent.PaperUI)
 local Audio = require(script.Parent.Audio)
 local Layout = require(script.Parent.TreasureMapLayout)
+local PickOne = require(script.Parent.PickOne)
 local TreasureMap = {}
 
 local BOX_SECONDS = Economy.box_seconds
@@ -37,10 +39,7 @@ local function clock(seconds)
 	seconds = math.max(0, math.ceil(seconds))
 	return string.format("%d:%02d", seconds // 60, seconds % 60)
 end
-local function length(seconds) -- 1800 -> "30 min", 3600 -> "1 h", 5400 -> "1 h 30"
-	local h, m = seconds // 3600, (seconds % 3600) // 60
-	return h == 0 and (m .. " min") or m == 0 and (h .. " h") or (h .. " h " .. m)
-end
+local length = PickOne.length -- 1800 -> "30 min", 3600 -> "1 h", 5400 -> "1 h 30"
 function TreasureMap.words(box) -- the lines written on a stop's label, as the concept writes them
 	local prize, lines = Rules.prize(box), {}
 	if LANDMARK[box] then table.insert(lines, length(box * BOX_SECONDS)) end
@@ -157,15 +156,7 @@ function TreasureMap.new(playerGui, api)
 	-- Words as the concept writes them: plain dark crayon, a little heavy, no cream edge or shadow (the rest of the game's
 	-- lettering, PaperUI.crayon, has both; in Play 2026-11-28 that read blurry beside the concept).
 	local function ink(name, text, x, y, w, h, size, align, parent)
-		local label = Instance.new("TextLabel")
-		label.Name, label.Text, label.BackgroundTransparency, label.ZIndex = name, text, 1, 3
-		label.Position, label.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(w, h)
-		label.FontFace, label.TextSize, label.TextColor3, label.TextXAlignment = PaperUI.font, size, PaperUI.INK, align
-		local heavy = Instance.new("UIStroke")
-		heavy.Color, heavy.LineJoinMode, heavy.Thickness, heavy.Parent = PaperUI.INK, Enum.LineJoinMode.Round, size * 0.022, label
-		label:GetPropertyChangedSignal("TextSize"):Connect(function() heavy.Thickness = label.TextSize * 0.022 end)
-		label.Parent = parent or sheet
-		return label
+		return PaperUI.ink(parent or sheet, name, text, x, y, w, h, size, align)
 	end
 	-- Words as wide as the concept's lettering: the size at which Kalam fills `across` sheet pixels (the lines of one
 	-- label share the smaller size). The concept's words fit their labels, so words this wide do too (the layout's fifth
@@ -186,8 +177,28 @@ function TreasureMap.new(playerGui, api)
 	-- The stops: the concept's icon and label, the prize written on the label, a star and a tick to show. Each stop's
 	-- pieces sit in one group, so they pop, hop and squash together.
 	local stops, chest = {}, nil
+	-- The chest's choice ("Pick one!") plays over the dimmed map. A ready chest that is tapped leaves its X with a hop
+	-- and drops out of the bottom of the screen; it comes back up big there (PickOne), and is back on its X when that
+	-- screen goes, chosen or not.
+	local pick = PickOne.new(playerGui, { take = api.take, openChest = api.openChest })
+	local away = false
 	local function pressChest()
-		if chest.ready then api.chest() else chest.shakeAt = os.clock() end
+		if away then return end
+		if not chest.ready then chest.shakeAt = os.clock(); return end
+		away = true
+		local up = TweenService:Create(chest.gui, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ Position = chest.rest - UDim2.fromOffset(0, 50) })
+		up:Play()
+		up.Completed:Wait()
+		local down = TweenService:Create(chest.gui, TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+			{ Position = UDim2.fromOffset(chest.rest.X.Offset - 90, PaperUI.H + 260), Rotation = -22 })
+		down:Play()
+		down.Completed:Wait()
+		pick.open(function()
+			chest.gui.Position, chest.gui.Rotation, chest.hop, chest.turn = chest.rest, 0, 0, 0
+			away = false
+			pop(chest)
+		end)
 	end
 	for box = 1, Rules.BOX_COUNT do
 		local name = string.format("stop%02d", box)
@@ -272,6 +283,7 @@ function TreasureMap.new(playerGui, api)
 		end
 		local last = stops[Rules.BOX_COUNT]
 		chest.ready = last.starred == true and not last.taken
+		if chest.ready then pick.warm() end
 		collect.Visible = waiting
 	end
 	-- Taking a prize: the tick comes down like a rubber stamp, the stop jolts, gold bits fly and the prize's words rise.
@@ -349,7 +361,7 @@ function TreasureMap.new(playerGui, api)
 	local running
 	cover:GetPropertyChangedSignal("Visible"):Connect(function()
 		if running then running:Disconnect(); running = nil end
-		if not cover.Visible then return end
+		if not cover.Visible then pick.shut(); return end
 		for _, m in order do m.scale.Scale = 0 end
 		holdUntil, nextStop.Visible = math.huge, false
 		task.spawn(function()
@@ -373,7 +385,7 @@ function TreasureMap.new(playerGui, api)
 				draw()
 			end
 			for box, stop in stops do sway(stop, now, box * 0.13) end
-			sway(chest, now, 0)
+			if not away then sway(chest, now, 0) end
 		end)
 	end)
 	-- Counted time arrives every second while the player is playing: keep the map moving while it shows.

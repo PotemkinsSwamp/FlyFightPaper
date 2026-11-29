@@ -187,6 +187,21 @@ function PaperUI.loud(label)
 	return label
 end
 
+-- Words as the playtime concepts write them (the Treasure Map, "Pick one!"): plain dark crayon, a little heavy, with no
+-- cream edge or shadow (in Play 2026-11-28 the game's own lettering read blurry beside the concept).
+function PaperUI.ink(parent, name, text, x, y, w, h, size, align)
+	local label = Instance.new("TextLabel")
+	label.Name, label.Text, label.BackgroundTransparency, label.ZIndex = name, text, 1, 3
+	label.Position, label.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(w, h)
+	label.FontFace, label.TextSize, label.TextColor3 = PaperUI.font, size, PaperUI.INK
+	label.TextXAlignment = align or Enum.TextXAlignment.Center
+	local heavy = Instance.new("UIStroke")
+	heavy.Color, heavy.LineJoinMode, heavy.Thickness, heavy.Parent = PaperUI.INK, Enum.LineJoinMode.Round, size * 0.022, label
+	label:GetPropertyChangedSignal("TextSize"):Connect(function() heavy.Thickness = label.TextSize * 0.022 end)
+	label.Parent = parent
+	return label
+end
+
 -- Light letters over mixed paper or artwork need a black edge around the actual crayon fill.
 function PaperUI.blackOutline(label)
 	label:SetAttribute("BlackOutline", true)

@@ -1,0 +1,24 @@
+{
+  "path": "operations/42e89d22-0f57-46e8-a7ba-fe3b099302dc",
+  "operationId": "42e89d22-0f57-46e8-a7ba-fe3b099302dc",
+  "done": true,
+  "response": {
+    "path": "assets/110617567829085",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-11-29T01:36:59.286Z",
+    "assetId": "110617567829085",
+    "displayName": "FFP pick-tile-3",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

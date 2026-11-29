@@ -52,12 +52,27 @@ chest**. When the chart is full: "Come back tomorrow for a new chart."
   coin and lifts the prize's words off it; a stop that isn't ready shakes its head; **Collect all** (the Missions'
   green strip, bottom right, only while a prize waits) takes them one after another, never the chest. The plane flies
   behind the stops' pictures (my call). His look in Play: "movement is good". The chest cannot be opened yet.
-  **Built 2026-11-28, not yet looked at by Alan:** the Rewards strips (main menu: Shop and Missions left, Emotes and Rewards right, 180 x 46 each, centred on the stats card; desk: green, between the switch and Missions, the missions list drawn at 82% so all of it still shows; the red "!" hops while a prize waits; the map's X returns to where it was opened).
-  **Next to build (his calls, same decision):** a **Rewards** strip with a notifier when a prize waits: in the hangar
-  between Switch to presets and Missions (Missions moves down and may shrink), on the main menu as the fourth small
-  strip, two by two under the stats card and centred on it, clear of the paper plane; then the chest's opening (off
-  the X, down out of the bottom, back up big, rattle, the lid bursts with coins, piles of coins inside, the three
-  choices pop out) and the "Pick one!" screen. This replaces the "Playtime strip" in "What the player sees" above.
+  **The Rewards strips (built 2026-11-28):** main menu: Shop and Missions left, Emotes and Rewards right, 180 x 46 each,
+  two by two under the stats card and centred on it; desk: green, between the switch and Missions, the missions list
+  drawn at 82% so all of it still shows. A red "!" hops on a Rewards strip while a prize waits; the map's X goes back
+  to where it was opened. Not yet looked at by Alan on a picture of mine (he was in the Play when they went in).
+  **The chest's opening and "Pick one!" (built 2026-11-28; `src/client/PickOne.luau`; video
+  `.planning/playtime/pick-one-in-studio.mp4`):** his calls that evening ([decision](../decisions/2026-11-28-treasure-map-moves.md)):
+  one chest, the map's wooden one; not squished, its bottom quarter off the screen, everything coming out of it; a side
+  prize is tapped, then taken with a Take strip. The ready chest hops off its X and drops out of the bottom; the map
+  dims; the chest comes up big, rattles and bursts open on piles of coins, coins flying; the notebook paper and the
+  light come in and the yellow note (3,000 Paper), the wheel and the cream note (the boost pair) pop out of it, then
+  the title, Spin!, the X and a "?" (the exact chances). Spin! drops the notes back in and turns the wheel about 4 s
+  onto the slice the server rolled, the pencil ticking; the prize shows alone on a plain yellow sheet with Done (a won
+  chest: Open now or Later; the chests' ruled prize paper doubled the notebook's margin line, so it is not used). Closing before choosing puts the chest back on its X. The wheel's face is drawn by
+  `.planning/playtime/wheel_face.py` from `config/economy.json`: each slice exactly as wide as its chance, pictures
+  from the concept, names written live where the slice has room, the 2% slice's chest on the plate's rim. Pieces:
+  Codex sheets in `assets/ui/playtime/sheets/` (the "Pick one!" pieces, the coins, the chest closed and half open,
+  the chest open and full of coins, the blank notebook paper), cut and packed by `cut_pick.py` and `pack_pick.py`;
+  ten pictures uploaded. Not built: the in-match "prize ready" note. Not checked: phone size, a 16:9 window, the
+  Open now on a won chest, sound (runs were muted). Run in Play: Spin twice (3,000 Paper; a Blue Ribbon chest) and
+  Take once (Paper went 3,000 to 6,000). One reviewer pass; fixed from it: the wheel keeps its size in the spin, the
+  prize sheet stands alone; left: wheel words small on a small window, "?" sits alone, no chest picture on the prize sheet.
   Codex's cut-outs are in `assets/ui/playtime/concept/` (its two whole-picture layers there are position guides only,
   not screen art); the first set in `assets/ui/playtime/raw/` was a restyle and is not the look. No change to the
   approved look without asking him first.

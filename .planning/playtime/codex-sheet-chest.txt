@@ -1,0 +1,9 @@
+Use your image generation / image editing tool. Save PNG files in D:/FlyFightPaper/assets/ui/playtime/sheets/ with exactly the names below. Do not edit any other file. Do not open Roblox Studio.
+
+The attached pictures chest-closed.png and chest-half.png are two poses of the treasure chest of a kids' paper-plane game, drawn in wax crayon: dark brown crayon outlines, brown wooden planks, warm yellow-gold bands and corner straps with lighter scribbled highlights, a gold lock plate with a dark keyhole. They are small drawings that were blown up, so they are blurry. The third picture, chest-x.png, shows the same chest on the game's Treasure Map, for the crayon style. The job: draw the SAME two poses again, sharp and clean, as large game sprites. Each must be THE SAME DRAWING as its attached pose: the same chest, same shapes, same three-quarter view from the front-left and a little above, same proportions, same colours, same crayon look, same planks, bands, rivets and lock. Do not redesign, restyle or add anything. Crisp clean crayon edges, no blur, no coloured fringe around the outline. No drop shadows, no ground, no glow, no sparkles.
+
+Save ONE picture: sheet-chest.png, 1536x1024, fully TRANSPARENT background, holding these two items side by side, each alone and complete, at least 40 pixels of empty transparent space between them and around the edges, each as large as the layout allows (about 700 pixels wide), both drawn at exactly the same scale so the chest's box is the same size in both:
+1. (chest-closed.png) The chest closed: the rounded lid shut on the box.
+2. (chest-half.png) The chest half open: the lid lifted and tilted back, dark empty wood inside.
+
+When done, say which file you saved and anything you could not keep the same.

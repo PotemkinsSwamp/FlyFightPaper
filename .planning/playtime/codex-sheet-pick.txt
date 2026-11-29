@@ -1,0 +1,11 @@
+Use your image generation / image editing tool. Save PNG files in D:/FlyFightPaper/assets/ui/playtime/sheets/ with exactly the names below. Do not edit any other file. Do not open Roblox Studio.
+
+The first attached picture is chest-open.png, the approved "Pick one!" screen of a kids' paper-plane game. The owner approved this exact picture. The other attached pictures are close-ups (3x) cut from it, one per item. The job: draw the SAME items again as game sprites, each one alone and complete, on a fully TRANSPARENT background, so they can be cut out cleanly. Every item must be THE SAME DRAWING as in the picture: same shapes, same crayon and cut-paper look, same colours, same outlines, same proportions, same angle. Do not redesign, restyle, tidy or add anything. No drop shadows, no notebook paper, no cork, no yellow glow or light rays, nothing behind the items. Leave at least 40 pixels of empty transparent space between items and around the edges; items must not touch or overlap. Draw each item as large as the layout allows, with crisp clean edges.
+
+Save ONE picture: sheet-pick.png, 1536x1024, transparent background, holding these four items:
+1. (close-up pick-title.png) The title: the words "Pick one!" exactly as lettered in dark crayon, with the short yellow shine dashes on both sides and the yellow crayon line under the words. Nothing else (no pencil, no tape, no plate).
+2. (close-up pick-note-yellow.png) The yellow sticky note with its piece of tape on top, the drawing of the stack of paper sheets and the yellow shine dashes beside it. WITHOUT the words: where "3,000 Paper" is written, leave plain yellow paper. Finish the note's edges where the plate or the light rays covered them.
+3. (close-up pick-note-cream.png) The cream note with its piece of tape on top, the red wall clock and the yellow shine dashes beside it. WITHOUT the words: where "1 h 2x Paper + 1 h 2x XP" is written, leave plain cream paper. Finish the note's edges.
+4. (close-up pick-spin.png) The green torn-paper strip with the word "Spin!" exactly as lettered and its two pieces of tape at the top corners. WITHOUT the chest, the glow or the plate behind it: finish the strip's torn edge all the way round.
+
+When done, say which file you saved and anything you could not keep the same.

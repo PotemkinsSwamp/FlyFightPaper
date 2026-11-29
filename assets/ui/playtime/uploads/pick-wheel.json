@@ -1,0 +1,24 @@
+{
+  "path": "operations/ebadf7f7-88c7-438a-85aa-4c0637ca806a",
+  "operationId": "ebadf7f7-88c7-438a-85aa-4c0637ca806a",
+  "done": true,
+  "response": {
+    "path": "assets/126353519382424",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-11-29T01:36:31.074Z",
+    "assetId": "126353519382424",
+    "displayName": "FFP pick-wheel",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

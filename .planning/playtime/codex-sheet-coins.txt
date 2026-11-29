@@ -1,0 +1,10 @@
+Use your image generation / image editing tool. Save PNG files in D:/FlyFightPaper/assets/ui/playtime/sheets/ with exactly the names below. Do not edit any other file. Do not open Roblox Studio.
+
+The first attached picture is chest-open.png: the treasure chest of a kids' paper-plane game, drawn in wax crayon (dark brown crayon outlines, brown wood, warm yellow-gold bands with lighter scribbled highlights). The second picture is chest-x.png, the same chest on the game's Treasure Map, for the style. The job: draw gold coins for this chest IN EXACTLY THE SAME CRAYON STYLE: the same dark brown crayon outline, the same yellow-gold crayon fill as the chest's bands, lighter yellow scribble highlights, orange-brown crayon shading. They must look drawn by the same hand as the chest. Plain coins: a round coin with one inner rim line and NOTHING else on it: no letters, no numbers, no symbols, no faces, no stars. No sparkles, no glow, no light rays, no drop shadows, no ground. Do NOT draw the chest.
+
+Save ONE picture: sheet-coins.png, 1536x1024, fully TRANSPARENT background, each item alone and complete, at least 40 pixels of empty transparent space between items and around the edges, crisp clean edges:
+1. A big heaped pile of gold coins, about 880 pixels wide and 430 pixels tall, seen from a little above (the same viewing angle as looking into the open chest): a rounded mound, highest in the middle, made of many overlapping coins lying at different tilts, a few standing on edge. Its bottom edge is a rough straight line of coins (it will be hidden behind the chest's front wall).
+2. Six single coins, each about 150 pixels across, each at a different angle: one seen flat face-on (a circle), one tilted back (a wide oval), one tilted further (a narrow oval showing its thick edge), one almost edge-on (a thin sliver with its ridged edge), one turned 45 degrees to the left, one turned 45 degrees to the right.
+3. A small spill of five or six coins lying flat and overlapping, about 360 pixels wide and 150 tall.
+
+When done, say which file you saved and anything you could not do.

@@ -1,0 +1,7 @@
+Use your image generation / image editing tool. Save PNG files in D:/FlyFightPaper/assets/ui/playtime/sheets/ with exactly the names below. Do not edit any other file. Do not open Roblox Studio.
+
+The attached picture is chest-open.png, the approved "Pick one!" screen of a kids' paper-plane game (1920x1080). The owner approved this exact picture. Make one edited copy. Everything not listed must stay THE SAME PICTURE, UNCHANGED: the cream ruled notebook sheet with its torn edges, its punched holes down the left side, its red margin line and pale blue ruled lines, its paper texture, the piece of tape at the top, the cork board, the wooden frame, the crayons, globe and ruler around it: same positions, same colours.
+
+pick-blank.png (1920x1080, opaque): the same picture with every item taken off the notebook sheet, leaving plain ruled notebook paper where they were: the title "Pick one!" with its yellow dashes and line, the red X button, the paper-plate wheel with its pencil and gold pin, the yellow note and the cream note with their tape, drawings and words, the treasure chest, the green "Spin!" strip, and ALL the yellow glow and light rays. Where they were, continue the pale blue ruled lines, the red margin line and the paper texture evenly, and finish the sheet's torn bottom edge where the chest covered it. No shadows, glow or yellow tint left behind.
+
+When done, say which file you saved and anything you could not keep exactly the same.

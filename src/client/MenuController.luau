@@ -101,11 +101,15 @@ function Menu.start()
   swap=function(list,index)action:FireServer("missionSwap",{list=list,index=index})end,
   swapPrice=function(missions,list,index)return require(Root.Shared.Missions).swapPrice(missions,list,index)end,
   back=function()home()end})
- -- The Treasure Map (playtime). The chest's choice is its next screen; until then the chest does nothing.
+ -- The Treasure Map (playtime) and, over it, its chest's choice (PickOne): take a stop's number, or the chest's
+ -- "paper", "boosts" or "spin". A chest won on the wheel can be opened at once (the earned chest, as the binder opens it).
  -- Opened from a Rewards strip (the main menu's or the desk's): its X goes back to where it was opened.
  local mapScreen=TreasureMap.new(gui.Parent,{
   take=function(box)action:FireServer("takePlaytime",box)end,
-  chest=function()end,
+  openChest=function(id)
+   local wallet=state.profile and state.profile.chests
+   if wallet then action:FireServer("openChest",{chest=id,opened=wallet.opened,source="earned"}) end
+  end,
   back=function()if state.fromDesk then home();overlay(false) else home() end end})
  local paper={home=board,settings=settingsScreen,hangar=hangarScreen,pause=pauseScreen,shop=shopScreen,emotes=emoteScreen,queued=waitScreen,missions=missionsScreen,playtime=mapScreen}
  Unlock.start({

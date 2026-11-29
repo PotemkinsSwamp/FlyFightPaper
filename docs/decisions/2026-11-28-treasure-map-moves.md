@@ -42,4 +42,12 @@ on each stop reached): "those next things need to happen as well".
   it is the choices: the 3000 paper, the wheel, and the boost pair." Needs coin pictures (Codex) and the chest's poses
   uploaded.
 
+## The chest and "Pick one!" (Alan, that evening; not built)
+- **One chest, the wooden one.** The map's X has the wooden chest with yellow bands and the "Pick one!" concept draws a
+  blue-fronted one; asked which, he picked the wooden chest (the map stays as approved).
+- **The chest on "Pick one!" is not squished:** "that concept image makes the chest squished but it needs to only be
+  showing the top 3/4th of the chest meaning the bottom 1/4th is off screen and everything is coming out of the chest."
+- **A side prize is tapped, then taken:** tapping a note lifts it and shows a green Take strip under it; Take confirms
+  (his pick of three: this, Take strips always shown, or one tap takes it). The screen otherwise matches the concept.
+
 How it is built: [playtime plan](../plan/PLAYTIME-REWARDS-PLAN.md) ("The look"); code `src/client/TreasureMap.luau`.
