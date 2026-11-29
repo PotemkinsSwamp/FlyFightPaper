@@ -2,7 +2,7 @@ local Root=game.ReplicatedStorage.FlyFightPaper
 local Lines=require(Root:WaitForChild("Shared"):WaitForChild("Lines"))
 local Sounds=game:GetService("SoundService")
 local Audio={}
--- {sound, playback speed, volume, seconds to play (default .22)}. A number is a Creator Store sound, mostly Pro
+-- {sound, playback speed, volume, seconds to play (default .22), start = seconds into the recording to begin at}. A number is a Creator Store sound, mostly Pro
 -- Sound Effects (licensed for Roblox): paperclip "Key Dings Metal Clinking 11", staple "Air Stapler Gun 2", pellet
 -- "Blowgun Chuff", eraser "Magic Zoom Up Sharp Tubular Whoosh 8", near miss "Whooshes Fast Wipes 3", death "Paper
 -- Packet Unfolding Crumpled Sheets 4", start a school bell, purchase "Coin Collect 2", finish "Pealess Whistle Fox 40 4",
@@ -36,12 +36,15 @@ local definitions={
  shine={9116420445,1,.5,5.2},rustle={9125724963,1,.45,.75},pop={9113263758,1.5,.35,.3},
  -- The treasure chest bursting open (PickOne; Alan 2026-11-29: "more like a wooden chest opening and metal coins
  -- being thrown out"): his picks of three each by ear in Play ("lid 2, coins 3"). Pro Sound Effects "Wooden Chest
- -- Open Close Cedar Box 1" (the first second: the open, before the close) and "Coin Throws 1" (several coins on concrete).
- chestOpen={9120873380,1,.7,1},coinBurst={9113849579,1,.6,2},
+ -- Open Close Cedar Box 1" and "Coin Throws 1" (several coins on concrete). The lid's recording is very quiet and
+ -- its one knock comes 0.7 s in (measured with PlaybackLoudness: it peaks at 18 where the coin ding peaks at 200;
+ -- Alan: "i cant even hear the chest"), so it plays from 0.55 s at volume 4.
+ chestOpen={9120873380,1,4,.7,start=.55},coinBurst={9113849579,1,.6,2},
  -- The chest's rattle before it opens (Alan 2026-11-29: "make the rattle wood too"): three candidates for his pick
- -- by ear, cycled by "Dev: open chest" (delete the two not picked and the cycling). Pro Sound Effects "Shutter Bangs
- -- Rattle Shaking Wood Hits" 8 and 4, "Wood Lattice Heavy Rattle 4"; the rattle lasts 0.9 s.
- chestRattle1={9119126848,1,.6,.9},chestRattle2={9120921318,1,.6,.9},chestRattle3={9119126475,1,.6,.9},
+ -- by ear, cycled by "Dev: open chest" (delete the two not picked and the cycling). Pro Sound Effects "Wood Lattice
+ -- Heavy Rattle" 7 and 4 and "Wood Lattice Hit Rattle Med Impact 1", each from where it gets loud (the first three
+ -- tried were near silent: measured peaks of 5, against 130 to 180 for these); the rattle lasts 0.9 s.
+ chestRattle1={9120921513,1,.6,.9,start=.25},chestRattle2={9120921318,1,.6,.9,start=.5},chestRattle3={9120924745,1,.6,.9},
  -- The Range's row-picker plate going down: the paperclip's metal ting, higher.
  plate={9116163687,1.6,.5,.5},
  -- The Aiming lesson's slow motion going on and off: the eraser's whoosh, low and slow, then high and quick.
@@ -124,6 +127,11 @@ function Audio.play(name,position,reach,group)
  if position then spot.WorldPosition=position;spot.Parent=workspace.Terrain;sound.Parent=spot else sound.Parent=Sounds end
  sound.SoundId=id(definition);sound.PlaybackSpeed=definition[2];sound.Volume=definition[3]*(Root:GetAttribute("SoundVolume") or 1)
  local token={group=group};busy[sound]=token;sound:Play()
+ if definition.start then -- (a recording whose sound comes late; one still loading takes its place once it has loaded)
+  if sound.IsLoaded then sound.TimePosition=definition.start else
+   local loaded;loaded=sound.Loaded:Connect(function()loaded:Disconnect();if busy[sound]==token then sound.TimePosition=definition.start end end)
+  end
+ end
  task.delay(definition[4] or .22,function()if busy[sound]==token then sound:Stop();busy[sound]=nil;table.insert(available,sound) end end)
  return sound -- (to fade it early; it goes back in the pool by itself)
 end

@@ -100,7 +100,10 @@ inside the lid and the wheel stands in the dip. Claude's calls in it, for Alan t
   being thrown out, also give me a dev button to open the treasure chest". Offered three licensed candidates each by ear in Play; his pick: "lid 2, coins 3" (Pro Sound Effects
   "Wooden Chest Open Close Cedar Box 1" and "Coin Throws 1"; `src/client/Audio.luau`). **Dev: open chest** (F8) plays
   the opening from any menu screen. Then: "make the rattle wood too": three wood rattle candidates
-  on the same button ("rattle 1" to "rattle 3"), his pick pending.
+  on the same button ("rattle 1" to "rattle 3"), his pick pending. "i cant even hear the chest its way to quiet
+  the coins sound is fine": measured, the lid recording peaks about ten times lower than the coin ding and its knock
+  comes 0.7 s in, and two of the three rattles were near silent. The lid now plays from its knock at volume 4, and the
+  rattles are three loud ones (`src/client/Audio.luau`).
 - **The line above Play** ("Racing Stripe is yours!" after a sticker chest): "It doesn't go away. It just stays ... that
   doesn't need to happen." Fixed: a reply to another screen is cleared when you come back to the main menu.
 
