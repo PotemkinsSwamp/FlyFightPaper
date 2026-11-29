@@ -11,11 +11,14 @@ backlog ([release picks](../decisions/2026-11-29-release-picks.md)).
 come from their Roblox pages, their live event listing and Roblox's public numbers, read on 2026-11-29. Anything about
 how Wings Fight plays beyond its own words is a guess, and says "probably". Our facts come from our docs and code. The
 reasons lean on the [player psychology research](PLAYER-PSYCHOLOGY-RESEARCH-2026-11-28.md) (codes P1 to P20). None of
-that research was tested on Roblox.
+that research was tested on Roblox. Alan then recorded one visit to Wings Fight; what it showed is on the
+[teardown](WINGS-FIGHT-TEARDOWN-2026-11-29.md) page and replaces the guesses here.
 
 ## The short answer
-- **On rewards we are already ahead.** We have daily gifts, missions, a 2-hour treasure map, chests that show their
-  odds, skins in four rarities and the winners' stand. Wings Fight's page offers less of all that.
+- **On rewards we are about level, not ahead** (corrected after Alan's recording; see the
+  [teardown](WINGS-FIGHT-TEARDOWN-2026-11-29.md)). Inside the game they have a 7-day calendar ending in a plane,
+  play-time gifts ending in a jet, a 100-level season pass with a paid row, earned crates with their odds shown, and
+  ranks. We have missions, gifting, building your own plane and the winners' stand, which they don't.
 - **We're behind in five places.** We have no store page yet, so nobody can find us. We have no big shared moment
   like their boss. Other players can't see you getting stronger. There's nothing to bring friends in. And there's no
   habit of shipping something new every week or two.
