@@ -4,6 +4,9 @@ What Fly Fight Paper has and lacks for hooking players, set beside **Wings Fight
 Alan named, with **Tiny Skies** as a second check. It's for Alan to pick what to build next. Nothing here gets built
 before he picks. Back to [HOME](../HOME.md).
 
+**Alan's picks (2026-11-29):** ranks, friends and reminders get built; the boss, Most Wanted and power-ups go to the
+backlog ([release picks](../decisions/2026-11-29-release-picks.md)).
+
 **How it was made, and its limits.** Neither game was played, because that needs control of the desktop. Their facts
 come from their Roblox pages, their live event listing and Roblox's public numbers, read on 2026-11-29. Anything about
 how Wings Fight plays beyond its own words is a guess, and says "probably". Our facts come from our docs and code. The

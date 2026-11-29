@@ -25,7 +25,12 @@ and a stage.
   on a key while flying, sold and earned like the other emotes. After the winners' circle redo and the kid emotes.
 - **Ranks instead of levels** (Alan 2026-11-25): "we're a little too far off the money as far as being a dogfight game";
   arcade dogfight games usually have ranks, so the level system becomes ranks with our own theme. It should help the
-  later prestige system. Backlog only.
+  later prestige system. Picked 2026-11-29 as "ranks you can see" ([release picks](../decisions/2026-11-29-release-picks.md)).
+- **A boss on a timer, maybe** (Alan 2026-11-29, from the [release analysis](../research/RELEASE-ANALYSIS-2026-11-29.md)):
+  something huge everyone fights together, top 5 rewarded. It doesn't fit rounds and modes; an endless match would
+  lose the winners' circle.
+- **Power-up mode** (Alan 2026-11-29): a crazy kind of team deathmatch with boxes, like Mario Kart, that give
+  power-ups, crazy weapons and abilities. A mode, not pickups across the game; maybe not at launch.
 - **Look back** (Alan 2026-11-25): a key that turns the view backwards for a moment, to see whether someone is
   chasing you and to time a dodge.
 - **Redo the part models, boosters first** (Alan 2026-11-12): the booster models don't read as what they do, and
@@ -36,7 +41,8 @@ and a stage.
 - **Daily and weekly missions** (Alan 2026-11-12): small goals that reset each day and each week, with a reward
   for finishing them. Decided 2026-11-18, not built: [missions decision](../decisions/2026-11-18-daily-and-weekly-missions.md).
 - **Skill bonuses** (Alan 2026-11-12): a few extra points for moments that show skill, e.g. folding someone by
-  ramming them and surviving it (no bonus if you go down too). Small, named in the score pop-up.
+  ramming them and surviving it (no bonus if you go down too). Small, named in the score pop-up. **Most Wanted** goes
+  here too (Alan 2026-11-29): the leader wears a WANTED tag and folding them pays extra, beside revenge and the long shot.
 - **Treasure chest for buyers** (Alan 2026-11-13): like the class treasure box at school, but earned by buying:
   after a number of purchases you get to pick something from a chest (e.g. 10,000 Paper), the prizes growing the more
   you've bought, a goal players can see. Not a punch card and never framed as "good" for spending. Check first that
