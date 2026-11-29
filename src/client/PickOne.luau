@@ -26,7 +26,6 @@ local Audio = require(script.Parent.Audio)
 local Layout = require(script.Parent.PickOneLayout)
 local MapLayout = require(script.Parent.TreasureMapLayout)
 local PickOne = {}
-PickOne.rattle = 1 -- which of the three candidate rattles plays (Audio chestRattleN): Alan's pick pending
 
 local ART = Assets.playtime.pick
 local POP = TweenInfo.new(0.42, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
@@ -440,14 +439,20 @@ function PickOne.new(playerGui, api)
 		local rise = TweenService:Create(chest, TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = chestM.rest })
 		rise:Play()
 		rise.Completed:Wait()
-		-- it rattles: the lid bumps
-		Audio.play("chestRattle" .. PickOne.rattle)
-		local started = os.clock()
+		-- it rattles: the lid bumps, with a wood knock at each bump, loudest in the middle where it shakes hardest
+		-- (Alan 2026-11-29: one long rattle recording was "not in sync with the actual rattle movement")
+		local started, bumped = os.clock(), false
 		while mine == serial and os.clock() - started < 0.9 do
 			local t = (os.clock() - started) / 0.9
 			local shake = math.sin(t * math.pi * 9)
 			chest.Rotation = shake * (quiet and 0.8 or 4) * math.sin(t * math.pi)
-			pose(shake > 0.55 and "half" or "closed")
+			local up = shake > 0.55
+			pose(up and "half" or "closed")
+			if up and not bumped then
+				local knock = Audio.play("chestKnock")
+				if knock then knock.Volume *= 0.45 + 0.55 * math.sin(t * math.pi) end
+			end
+			bumped = up
 			RunService.RenderStepped:Wait()
 		end
 		if mine ~= serial then return end

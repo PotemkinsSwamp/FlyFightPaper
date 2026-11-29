@@ -40,11 +40,10 @@ local definitions={
  -- its one knock comes 0.7 s in (measured with PlaybackLoudness: it peaks at 18 where the coin ding peaks at 200;
  -- Alan: "i cant even hear the chest"), so it plays from 0.55 s at volume 4.
  chestOpen={9120873380,1,4,.7,start=.55},coinBurst={9113849579,1,.6,2},
- -- The chest's rattle before it opens (Alan 2026-11-29: "make the rattle wood too"): three candidates for his pick
- -- by ear, cycled by "Dev: open chest" (delete the two not picked and the cycling). Pro Sound Effects "Wood Lattice
- -- Heavy Rattle" 7 and 4 and "Wood Lattice Hit Rattle Med Impact 1", each from where it gets loud (the first three
- -- tried were near silent: measured peaks of 5, against 130 to 180 for these); the rattle lasts 0.9 s.
- chestRattle1={9120921513,1,.6,.9,start=.25},chestRattle2={9120921318,1,.6,.9,start=.5},chestRattle3={9120924745,1,.6,.9},
+ -- The chest's rattle before it opens (Alan 2026-11-29: "make the rattle wood too", then of a long rattle recording
+ -- "not in sync with the actual rattle movement"): one short wood knock, played by PickOne each time the lid bumps.
+ -- The opening knock of Pro Sound Effects "Wood Lattice Hit Rattle Med Impact 1" (the loudest of those measured).
+ chestKnock={9120924745,1,.5,.18},
  -- The Range's row-picker plate going down: the paperclip's metal ting, higher.
  plate={9116163687,1.6,.5,.5},
  -- The Aiming lesson's slow motion going on and off: the eraser's whoosh, low and slow, then high and quick.
