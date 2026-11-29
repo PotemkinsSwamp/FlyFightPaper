@@ -51,8 +51,12 @@ chest**. When the chart is full: "Come back tomorrow for a new chart."
   shakes every 1.7 s; a press squashes it; taking stamps the tick on, jolts the stop, throws six gold bits, plays the
   coin and lifts the prize's words off it; a stop that isn't ready shakes its head; **Collect all** (the Missions'
   green strip, bottom right, only while a prize waits) takes them one after another, never the chest. The plane flies
-  behind the stops' pictures (my call). Waiting for his look in Play. The chest cannot be opened yet: its "Pick one!"
-  screen is next.
+  behind the stops' pictures (my call). His look in Play: "movement is good". The chest cannot be opened yet.
+  **Next to build (his calls, same decision):** a **Rewards** strip with a notifier when a prize waits: in the hangar
+  between Switch to presets and Missions (Missions moves down and may shrink), on the main menu as the fourth small
+  strip, two by two under the stats card and centred on it, clear of the paper plane; then the chest's opening (off
+  the X, down out of the bottom, back up big, rattle, the lid bursts with coins, piles of coins inside, the three
+  choices pop out) and the "Pick one!" screen. This replaces the "Playtime strip" in "What the player sees" above.
   Codex's cut-outs are in `assets/ui/playtime/concept/` (its two whole-picture layers there are position guides only,
   not screen art); the first set in `assets/ui/playtime/raw/` was a restyle and is not the look. No change to the
   approved look without asking him first.
