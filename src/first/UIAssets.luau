@@ -233,7 +233,10 @@ return {
 	-- 2x2 tiles and every other piece packed on two sheets (TreasureMapLayout says where each sits).
 	playtime = {
 		map = { sheets = { "rbxassetid://130567204321242", "rbxassetid://94759942539158" },
-			tiles = { "rbxassetid://122588639790930", "rbxassetid://113566291003064", "rbxassetid://77176013249575", "rbxassetid://78435864773525" } },
+			tiles = { "rbxassetid://122588639790930", "rbxassetid://113566291003064", "rbxassetid://77176013249575", "rbxassetid://78435864773525" },
+			-- The same sheet on its own, no cork round it and no tape (.planning/playtime/cut_sheet.py): the map over the
+			-- live game at the desk (assets/ui/playtime/ready/map-float-tile-*.png).
+			floatTiles = { "rbxassetid://132013333470089", "rbxassetid://121630549888208", "rbxassetid://74597328684849", "rbxassetid://124745523418207" } },
 		-- "Pick one!" (the chest's choice): assets/ui/playtime/ready/pick-*.png, places in client/PickOneLayout.
 		pick = { sheets = { "rbxassetid://87521661536486", "rbxassetid://76042717627207" }, wheel = "rbxassetid://126353519382424", rays = "rbxassetid://108102923532684",
 			chest = { closed = { "rbxassetid://134011744607570" }, half = { "rbxassetid://75879732596947" },

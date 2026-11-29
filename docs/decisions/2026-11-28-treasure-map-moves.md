@@ -118,4 +118,13 @@ inside the lid and the wheel stands in the dip. Claude's calls in it, for Alan t
 - **The line above Play** ("Racing Stripe is yours!" after a sticker chest): "It doesn't go away. It just stays ... that
   doesn't need to happen." Fixed: a reply to another screen is cleared when you come back to the main menu.
 
+## At the desk: only the map, over the live game (Alan, 2026-11-29)
+"When you're in game and you press rewards, it should only pop up the treasure map ... overlaid your desk. So you can
+still see behind the desk, it's still everything going on ... when you're in your hangar, no piece of tape, just the
+map." Built: opened from the desk's Rewards strip, the map has no board behind it and no dimming, and its sheet is
+drawn from a cut-out of the same picture with the cork round it and the tape gone
+(`.planning/playtime/cut_sheet.py`, four new uploads). From the main menu it is unchanged. Not yet seen by him.
+- Claude's calls: the chest's "Pick one!" over it is unchanged (it dims what is behind it, as on the main menu); taps
+  beside the map still reach the desk's own buttons.
+
 How it is built: [playtime plan](../plan/PLAYTIME-REWARDS-PLAN.md) ("The look"); code `src/client/TreasureMap.luau`.

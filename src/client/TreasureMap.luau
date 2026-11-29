@@ -132,10 +132,21 @@ function TreasureMap.new(playerGui, api)
 		button.MouseButton1Up:Connect(function() press(m, 1) end)
 		button.MouseLeave:Connect(function() press(m, 1) end)
 	end
+	local tiles = {}
 	for i, t in Layout.tiles do
 		local tile = Instance.new("ImageLabel")
 		tile.Name, tile.BackgroundTransparency, tile.Image, tile.ZIndex = "Sheet" .. i, 1, ids.tiles[i] or "", 0
 		tile.Position, tile.Size, tile.Parent = UDim2.fromOffset(t.x, t.y), UDim2.fromOffset(t.w, t.h), sheet
+		tiles[i] = tile
+	end
+	-- At the desk in a match (Alan 2026-11-29): only the map, over the live game. No board behind it, no dimming, and
+	-- the sheet's own picture without the cork round it or the tape ("no piece of tape, just the map"). Called before
+	-- the map is shown.
+	function self.float(on)
+		cover.BackgroundTransparency = on and 1 or 0
+		local board = cover:FindFirstChild("Backdrop")
+		if board then board.Visible = not on end
+		for i, tile in tiles do tile.Image = (on and ids.floatTiles or ids.tiles)[i] or "" end
 	end
 	for _, name in { "title", "footer", "start" } do piece(name) end
 	local close = piece("close", nil, "ImageButton")

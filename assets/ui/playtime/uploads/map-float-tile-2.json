@@ -1,0 +1,24 @@
+{
+  "path": "operations/b61dcba0-f9ae-4312-a301-1b5c08d64ecc",
+  "operationId": "b61dcba0-f9ae-4312-a301-1b5c08d64ecc",
+  "done": true,
+  "response": {
+    "path": "assets/121630549888208",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-11-29T06:21:39.911Z",
+    "assetId": "121630549888208",
+    "displayName": "FFP treasure map-float-tile-2",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

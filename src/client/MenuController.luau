@@ -144,6 +144,7 @@ render=function()
   local current=open and paper[key]
   local under=key=="pause" and state.under and paper[state.under] -- stays as it was, under the pause menu
   for _,screen in pairs(paper) do if screen~=current and screen~=under then screen.frame.Visible=false end end
+  if current==mapScreen then mapScreen.float(state.fromDesk==true) end -- from the desk: just the map, over the live game
   if current then current.update(player,state.profile,snap);current.frame.Visible=true end
   -- Things unlocked and not yet opened: the backpack when the main menu shows (Alan 2026-11-11: not the in-match menu).
   if current and key=="home" and #Unlock.waiting(state.profile)>0 and not Tutorial.arriving then Unlock.offer(state.profile) end
