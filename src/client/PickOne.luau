@@ -26,7 +26,6 @@ local Audio = require(script.Parent.Audio)
 local Layout = require(script.Parent.PickOneLayout)
 local MapLayout = require(script.Parent.TreasureMapLayout)
 local PickOne = {}
-PickOne.sounds = 1 -- which of the three candidate sounds the opening plays (Audio chestOpenN, coinBurstN): Alan's pick pending
 
 local ART = Assets.playtime.pick
 local POP = TweenInfo.new(0.42, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
@@ -456,8 +455,8 @@ function PickOne.new(playerGui, api)
 		pose("open")
 		chestM.scale.Scale = 1.12
 		TweenService:Create(chestM.scale, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-		Audio.play("chestOpen" .. PickOne.sounds) -- the wooden lid, and metal coins thrown out
-		Audio.play("coinBurst" .. PickOne.sounds)
+		Audio.play("chestOpen") -- the wooden lid, and metal coins thrown out
+		Audio.play("coinBurst")
 		throwCoins(quiet and 8 or 30)
 		for _, tile in tiles do fade(tile, 0, 0.25) end
 		fade(rays, LIGHT, 0.45)
