@@ -90,5 +90,11 @@ inside the lid and the wheel stands in the dip. Claude's calls in it, for Alan t
   [the picture](../../.planning/playtime/phone-main-menu-big-strips.jpg): on a phone-size screen Shop, Missions, Emotes
   and Rewards are one column of big strips under the stats card and the photo is not shown; a PC and a tablet keep the
   approved board.
+- **The "?" on "Pick one!"** (after seeing it in Play): "I don't like where the little question mark indicator is ... a very
+  bad spot. I think it should be the top right of, not on it but near it, the spin wheel. And it should ... fit the
+  theme of everything else, and also not be too in your face ... kind of in the background." Built: a pencil-grey "?"
+  in a thin pencil ring up and right of the wheel, on the notebook paper, no cream disc (my design; not yet seen by him).
+- **The line above Play** ("Racing Stripe is yours!" after a sticker chest): "It doesn't go away. It just stays ... that
+  doesn't need to happen." Fixed: a reply to another screen is cleared when you come back to the main menu.
 
 How it is built: [playtime plan](../plan/PLAYTIME-REWARDS-PLAN.md) ("The look"); code `src/client/TreasureMap.luau`.

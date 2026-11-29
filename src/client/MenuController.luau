@@ -43,6 +43,9 @@ function Menu.start()
   if render then render() end
  end
  local function home()
+  -- A reply to the screen being left (a chest's "Racing Stripe is yours!") is not news for the board: it stayed above
+  -- Play until the next reply (Alan 2026-11-28). The board's own replies (Play's room messages) arrive while it shows.
+  if state.screen~="home" then player:SetAttribute("MenuMessage",nil) end
   state.screen,state.under="home",nil;state.fromDesk=false;render()
  end
  local board=Board.new(gui.Parent,{

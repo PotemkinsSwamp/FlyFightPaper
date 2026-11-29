@@ -85,7 +85,9 @@ Phones (2026-10-24, seen in Studio's Device Simulator, not yet on a real phone):
 phone's notch and crop from the bottom (titles stay whole); buttons stay in the safe area. Desk strips, lesson notes,
 tips, the round end and the vote sit below Roblox's top bar (the Menu button). The main menu on a phone (Alan
 2026-11-28): Shop, Missions, Emotes and Rewards are one column of finger-sized strips under the stats card and the
-photo is not shown ([sizes](../playtests/2026-11-28-treasure-map-in-studio.md)); not yet seen in Play.
+photo is not shown ([sizes](../playtests/2026-11-28-treasure-map-in-studio.md)); not yet seen in Play. The line above
+Play shows the server's reply (`MenuMessage`, one slot shared by every menu screen): coming back to the main menu
+clears it, so a chest's "... is yours!" no longer stays there (Alan 2026-11-28); Play's own room messages still show.
 Results card = a school report card (Alan 2026-11-11, [plan](../plan/REPORT-CARD-PLAN.md)): six rows (places 1-5
 and your own, yellow highlighter) in a printed table with a red-pen grade per pilot (`MatchRules.grade`: 1st A+, top
 quarter A, top half B, the rest C, from the place shown; team rounds by points across both teams), the top right box

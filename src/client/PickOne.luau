@@ -194,14 +194,17 @@ function PickOne.new(playerGui, api)
 	local close = picture("Close", { sheet = 1, rx = x.rx, ry = x.ry, rw = x.w, rh = x.h, w = x.w, h = x.h, z = 6 }, "ImageButton")
 	close.Image, close.Position = Assets.playtime.map.sheets[x.sheet], UDim2.fromOffset(1594 + x.w / 2, 79 + x.h / 2)
 	local closeM = held(close)
-	-- "?": the wheel's exact chances (the slices show them by size; Alan 2026-11-25).
+	-- "?": the wheel's exact chances (the slices show them by size; Alan 2026-11-25). A pencil note in the margin up
+	-- and right of the wheel, near it but not on it: graphite on the notebook paper, no disc, so it is there without
+	-- shouting (Alan 2026-11-28: the cream disc down on the coins was in a bad spot and too loud).
+	local GRAPHITE = Color3.fromRGB(120, 112, 108)
 	local ask = Instance.new("TextButton")
-	ask.Name, ask.Text, ask.FontFace, ask.TextSize, ask.TextColor3 = "Chances", "?", PaperUI.font, 50, PaperUI.INK
-	ask.BackgroundColor3, ask.AutoButtonColor, ask.AnchorPoint = Color3.fromRGB(252, 246, 234), false, Vector2.new(0.5, 0.5)
-	ask.Size, ask.Position, ask.ZIndex, ask.Parent = UDim2.fromOffset(58, 58), UDim2.fromOffset(686, 778), 6, sheet
+	ask.Name, ask.Text, ask.FontFace, ask.TextSize, ask.TextColor3 = "Chances", "?", PaperUI.font, 50, GRAPHITE
+	ask.BackgroundTransparency, ask.AutoButtonColor, ask.AnchorPoint, ask.Rotation = 1, false, Vector2.new(0.5, 0.5), 8
+	ask.Size, ask.Position, ask.ZIndex, ask.Parent = UDim2.fromOffset(58, 58), UDim2.fromOffset(1280, 279), 6, sheet
 	Instance.new("UICorner", ask).CornerRadius = UDim.new(0.5, 0)
 	local ring = Instance.new("UIStroke")
-	ring.Color, ring.Thickness, ring.ApplyStrokeMode, ring.Parent = PaperUI.INK, 3, Enum.ApplyStrokeMode.Border, ask
+	ring.Color, ring.Thickness, ring.ApplyStrokeMode, ring.Parent = GRAPHITE, 3, Enum.ApplyStrokeMode.Border, ask
 	local askM = held(ask)
 	-- Phones (Alan 2026-11-28: a bigger "?"): 20 points across there; 100 is 35, and its tap area makes it 46.
 	PaperUI.phone(ask, { Size = UDim2.fromOffset(100, 100), TextSize = 86 })
