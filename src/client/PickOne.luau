@@ -26,6 +26,9 @@ local Audio = require(script.Parent.Audio)
 local Layout = require(script.Parent.PickOneLayout)
 local MapLayout = require(script.Parent.TreasureMapLayout)
 local PickOne = {}
+-- Which rattle the chest plays, until Alan picks: 1 to 3 a wood knock on each lid bump (Audio chestKnockN), 4 to 6 one
+-- long rattle recording (chestRattle1 to 3). "Dev: open chest" steps through them.
+PickOne.rattle = 1
 
 local ART = Assets.playtime.pick
 local POP = TweenInfo.new(0.42, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
@@ -442,14 +445,15 @@ function PickOne.new(playerGui, api)
 		-- it rattles: the lid bumps, with a wood knock at each bump, loudest in the middle where it shakes hardest
 		-- (Alan 2026-11-29: one long rattle recording was "not in sync with the actual rattle movement")
 		local started, bumped = os.clock(), false
+		if PickOne.rattle > 3 then Audio.play("chestRattle" .. PickOne.rattle - 3) end
 		while mine == serial and os.clock() - started < 0.9 do
 			local t = (os.clock() - started) / 0.9
 			local shake = math.sin(t * math.pi * 9)
 			chest.Rotation = shake * (quiet and 0.8 or 4) * math.sin(t * math.pi)
 			local up = shake > 0.55
 			pose(up and "half" or "closed")
-			if up and not bumped then
-				local knock = Audio.play("chestKnock")
+			if up and not bumped and PickOne.rattle <= 3 then
+				local knock = Audio.play("chestKnock" .. PickOne.rattle)
 				if knock then knock.Volume *= 0.45 + 0.55 * math.sin(t * math.pi) end
 			end
 			bumped = up

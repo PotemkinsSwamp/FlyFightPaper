@@ -105,7 +105,9 @@ inside the lid and the wheel stands in the dip. Claude's calls in it, for Alan t
   comes 0.7 s in, and two of the three rattles were near silent. The lid now plays from its knock at volume 4, and the
   rattles are three loud ones (`src/client/Audio.luau`). Of those: "the rattle is not in sync with the actual
   rattle movement of the chest": a long recording cannot follow the shaking, so the rattle is now one short wood knock
-  played each time the lid bumps (five in 0.9 s, loudest in the middle); the three candidates and the cycling are gone.
+  played each time the lid bumps (five in 0.9 s, loudest in the middle); the three candidates and the cycling went, then came back at his word ("i need to test the other ones"):
+  **Dev: open chest** now steps through six rattles, three knocks on each bump and the three long recordings; his pick
+  pending.
 - **The line above Play** ("Racing Stripe is yours!" after a sticker chest): "It doesn't go away. It just stays ... that
   doesn't need to happen." Fixed: a reply to another screen is cleared when you come back to the main menu.
 
