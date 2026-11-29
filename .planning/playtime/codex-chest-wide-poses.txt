@@ -1,0 +1,13 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The first attached picture, chest-wide.png, is the wide wooden treasure chest of a kids' paper-plane game, wide open and full of gold coins, drawn in wax crayon: dark brown crayon outlines, warm brown planks, thin yellow-gold bands, a gold lock plate with a dark keyhole, seen from straight in front and a little above. The second picture, sheet-chest.png, shows the game's small chest in two poses (closed, half open): use it only for how the lid looks when shut and when half open.
+
+Draw ONE sheet with TWO poses of THE SAME WIDE CHEST as chest-wide.png, one above the other, both the same size, both centred, a clear empty gap of at least 40 pixels between them:
+- TOP: the chest CLOSED. The box is the same drawing as chest-wide.png's box: same long shape, same view, same planks, thin gold rim band, corner straps, rivets and lock plate in the middle. The lid is shut down on it: a long, low, rounded barrel lid of the same warm brown planks running left to right, with a thin gold band along its front edge and a gold strap near each end, its rounded wooden end pieces showing at the left and right. No coins show.
+- BOTTOM: the same chest HALF OPEN. The same box. The same lid lifted at the front on its hinges at the back, about as far open as the half-open small chest: under it a dark warm-brown gap along the whole width, and in the gap the tops of a few gold coins just showing above the rim at the left and right ends. No coins outside the chest.
+- Each chest is complete, down to its bottom edge, and about 1050 pixels wide.
+- Same wax-crayon look as chest-wide.png: crayon strokes, dark brown crayon outlines, lighter crayon highlights on top edges. Crisp clean edges, no blur, no coloured fringe, no halo. No sparkles, no glow, no light rays, no drop shadow, no ground, no words, letters, numbers or symbols anywhere. Coins are plain: one inner rim line.
+
+One picture, 1536x1024 (landscape), fully TRANSPARENT background, at least 40 pixels of empty transparent space all round.
+
+When done, say in one line that the picture is generated and anything you could not keep the same.
