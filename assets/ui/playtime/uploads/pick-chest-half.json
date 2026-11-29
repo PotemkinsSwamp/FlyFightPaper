@@ -1,12 +1,12 @@
 {
-  "path": "operations/0b8b408a-e5ba-41b8-9954-4e745e5a10f8",
-  "operationId": "0b8b408a-e5ba-41b8-9954-4e745e5a10f8",
+  "path": "operations/c766a0d7-9539-4f05-a2fd-d181dcda6628",
+  "operationId": "c766a0d7-9539-4f05-a2fd-d181dcda6628",
   "done": true,
   "response": {
-    "path": "assets/126490393463780",
+    "path": "assets/75879732596947",
     "revisionId": "1",
-    "revisionCreateTime": "2026-11-29T01:36:42.308Z",
-    "assetId": "126490393463780",
+    "revisionCreateTime": "2026-11-29T02:16:06.276Z",
+    "assetId": "75879732596947",
     "displayName": "FFP pick-chest-half",
     "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
     "assetType": "Image",

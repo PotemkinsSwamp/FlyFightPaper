@@ -59,7 +59,11 @@ chest**. When the chart is full: "Come back tomorrow for a new chart."
   **The chest's opening and "Pick one!" (built 2026-11-28; `src/client/PickOne.luau`; video
   `.planning/playtime/pick-one-in-studio.mp4`):** his calls that evening ([decision](../decisions/2026-11-28-treasure-map-moves.md)):
   one chest, the map's wooden one; not squished, its bottom quarter off the screen, everything coming out of it; a side
-  prize is tapped, then taken with a Take strip. The ready chest hops off its X and drops out of the bottom; the map
+  prize is tapped, then taken with a Take strip. **The wide chest (built that night, his yes to
+  [its picture](../../.planning/playtime/pick-one-wide-chest.jpg); [in Studio](../../.planning/playtime/pick-one-wide-chest-in-studio.jpg)):**
+  nearly as wide as the screen, lid tipped back, coin mounds at both ends, a dip in the middle; the notes sit on the
+  mounds 40 lower than the concept with a baked shadow, and `pack_pick.py` cuts the chest's own whole coins out again
+  to draw in front of the notes' feet (never over their words); the open chest is two half pictures. The ready chest hops off its X and drops out of the bottom; the map
   dims; the chest comes up big, rattles and bursts open on piles of coins, coins flying; the notebook paper and the
   light come in and the yellow note (3,000 Paper), the wheel and the cream note (the boost pair) pop out of it, then
   the title, Spin!, the X and a "?" (the exact chances). Spin! drops the notes back in and turns the wheel about 4 s
@@ -69,7 +73,8 @@ chest**. When the chart is full: "Come back tomorrow for a new chart."
   from the concept, names written live where the slice has room, the 2% slice's chest on the plate's rim. Pieces:
   Codex sheets in `assets/ui/playtime/sheets/` (the "Pick one!" pieces, the coins, the chest closed and half open,
   the chest open and full of coins, the blank notebook paper), cut and packed by `cut_pick.py` and `pack_pick.py`;
-  ten pictures uploaded. Not built: the in-match "prize ready" note. Not checked: phone size, a 16:9 window, the
+  ten pictures uploaded, six of them again for the wide chest (two sheets, the open chest's halves, closed, half
+  open; three Codex drawings, about 111,000 Codex tokens). Not built: the in-match "prize ready" note. Not checked: phone size, a 16:9 window, the
   Open now on a won chest, sound (runs were muted). Run in Play: Spin twice (3,000 Paper; a Blue Ribbon chest) and
   Take once (Paper went 3,000 to 6,000). One reviewer pass; fixed from it: the wheel keeps its size in the spin, the
   prize sheet stands alone; left: wheel words small on a small window, "?" sits alone, no chest picture on the prize sheet.

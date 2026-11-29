@@ -1,13 +1,13 @@
 {
-  "path": "operations/f48c5da8-79f4-4861-9fd4-7e945ae9e388",
-  "operationId": "f48c5da8-79f4-4861-9fd4-7e945ae9e388",
+  "path": "operations/f3e15fac-27d1-4d98-abe3-4996081b4cf8",
+  "operationId": "f3e15fac-27d1-4d98-abe3-4996081b4cf8",
   "done": true,
   "response": {
-    "path": "assets/90916956048752",
+    "path": "assets/113078538295922",
     "revisionId": "1",
-    "revisionCreateTime": "2026-11-29T01:36:45.841Z",
-    "assetId": "90916956048752",
-    "displayName": "FFP pick-chest-open",
+    "revisionCreateTime": "2026-11-29T02:15:57.412Z",
+    "assetId": "113078538295922",
+    "displayName": "FFP pick-chest-open-1",
     "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
     "assetType": "Image",
     "creationContext": {

@@ -1,7 +1,7 @@
 # The Treasure Map moves: ready stops hop and shake, taking a prize is felt, Collect all
 
 **Decided:** 2026-11-28 (Alan)  
-**Status:** in force; the movement is approved ("movement is good"); the Rewards strips, the chest's opening and "Pick one!" are built; his bigger, wider chest with the prizes inside it is not
+**Status:** in force; the movement is approved ("movement is good"); the Rewards strips, the chest's opening and "Pick one!" are built, and so is his bigger, wider chest with the prizes inside it (his yes to its picture; not yet tried by him)
 
 ## Decision
 Alan saw the map standing still in Studio beside his concept and said what it lacks: "when one is ready, it needs to
@@ -50,7 +50,7 @@ on each stop reached): "those next things need to happen as well".
 - **A side prize is tapped, then taken:** tapping a note lifts it and shows a green Take strip under it; Take confirms
   (his pick of three: this, Take strips always shown, or one tap takes it). The screen otherwise matches the concept.
 
-## His look at the first build (Alan, same evening, on the Studio video; the chest change is NOT built)
+## His look at the first build (Alan, same evening, on the Studio video)
 "Everything looks good. It's just the things I pointed out":
 - **The pencil's tip is the truth:** "make sure that the tip of the pencil ... when it spins, where it lands. If the tip
   of the pencil lands on something, that's the actual reward that's given. Because I can see it like the pencil tip
@@ -64,5 +64,17 @@ on each stop reached): "those next things need to happen as well".
   inside of the chest."
 - **The wheel's little chest pictures stay:** he saw the Sticker chest's picture is not the game's real Sticker chest
   and thought of redrawing the real chests through Codex, then: "Just leave them. It's fine."
+
+## The bigger chest: his yes to the picture (Alan, that night; built, not yet tried by him)
+Shown [one picture of the whole screen](../../.planning/playtime/pick-one-wide-chest.jpg) with what was not perfect
+listed first, he said "yes". What it is: a wide open wooden chest nearly as wide as the screen (wider than the notebook
+paper), its lid tipped back, tall coin mounds at both ends and a low dip in the middle; the two notes sit on the mounds
+inside the lid and the wheel stands in the dip. Claude's calls in it, for Alan to reverse:
+- **The notes sit 40 pixels lower than the concept**, on the mounds, and only their bottom corners go behind coins:
+  their words are close to their bottom edge, so more coins would cover words. Deeper needs taller notes (a change to
+  the approved note art: his call, not taken up).
+- **Each note has a dark shadow** under it: pale paper against gold had no brightness step.
+- **About 71% of the chest shows** (his rule was three quarters); the light rays lie on the open lid at 60%.
+- **The coins beside the old chest are gone** (the chest fills the width); the half-open chest shows coin tops in its gap.
 
 How it is built: [playtime plan](../plan/PLAYTIME-REWARDS-PLAN.md) ("The look"); code `src/client/TreasureMap.luau`.

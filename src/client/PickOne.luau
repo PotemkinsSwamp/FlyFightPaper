@@ -1,8 +1,10 @@
 -- "Pick one!": the treasure chest's opening and the choice inside it (docs/plan/PLAYTIME-REWARDS-PLAN.md, "The look").
 -- Built from Alan's approved concept (.planning/playtime/chest-open.png) the way the Treasure Map is: the concept's
 -- pieces drawn again clean by Codex, each put where the concept draws it (PickOneLayout, made by
--- .planning/playtime/pack_pick.py). His changes (2026-11-28): the map's wooden chest, not squished, its bottom quarter
--- off the screen, and everything comes out of it; a side prize is tapped, then taken with a Take strip.
+-- .planning/playtime/pack_pick.py). His changes (2026-11-28): a wide open wooden chest nearly as wide as the screen,
+-- coin mounds at its ends and a dip in the middle, about its bottom quarter off the screen, the three prizes sitting in
+-- it (the notes on the mounds, their feet behind the chest's front coins; the wheel in the dip); a side prize is
+-- tapped, then taken with a Take strip.
 -- How it plays: the map dims; the chest comes up big from under the screen, rattles, and its lid bursts open on piles
 -- of coins, coins flying; the notebook paper and the light come in behind and the three choices pop out of the chest:
 -- 3,000 Paper, the wheel, the boost pair. Spin! drops the side prizes back in and turns the wheel for about four
@@ -33,6 +35,7 @@ local SPIN_SECONDS, SPIN_TURNS = 4.2, 6
 local UNDER = 760 -- how far below its resting place the chest waits, out of sight
 local WIDER, TALLER = 1.07, 1.03
 local KEPT = 0.99 -- a picture nothing draws is dropped by the engine: "hidden" ones stay drawn, all but see-through
+local LIGHT = 0.4 -- the rays lie on the open lid, behind the prizes: this see-through
 
 function PickOne.length(seconds) -- 1800 -> "30 min", 3600 -> "1 h", 5400 -> "1 h 30"
 	local h, m = seconds // 3600, (seconds % 3600) // 60
@@ -108,27 +111,34 @@ function PickOne.new(playerGui, api)
 		tiles[i] = tile
 	end
 	local rays = Instance.new("ImageLabel")
-	rays.Name, rays.BackgroundTransparency, rays.Image, rays.ZIndex = "Rays", 1, ART.rays, 2
+	rays.Name, rays.BackgroundTransparency, rays.Image, rays.ZIndex = "Rays", 1, ART.rays, 3
 	rays.Position, rays.Size, rays.Parent = UDim2.fromOffset(Layout.rays.x, Layout.rays.y), UDim2.fromOffset(Layout.rays.w, Layout.rays.w), sheet
 
 	-- The chest: three poses standing on one spot (the middle of its box's bottom edge, below the screen's).
+	-- A pose wider than one picture can hold comes as halves side by side (`tiles`).
 	local C = Layout.chest
 	local chest = Instance.new("Frame")
-	chest.Name, chest.BackgroundTransparency, chest.Size, chest.ZIndex = "Chest", 1, UDim2.fromOffset(0, 0), 3
+	chest.Name, chest.BackgroundTransparency, chest.Size, chest.ZIndex = "Chest", 1, UDim2.fromOffset(0, 0), 2
 	chest.Position, chest.Parent = UDim2.fromOffset(C.x, C.foot), sheet
 	local chestM = held(chest)
 	local poses = {}
 	for _, name in { "closed", "half", "open" } do
 		local c = C[name]
-		local pose = Instance.new("ImageLabel")
-		pose.Name, pose.BackgroundTransparency, pose.Image = name, 1, ART.chest[name]
-		pose.Position, pose.Size, pose.Parent = UDim2.fromOffset(-c.ax, -c.h), UDim2.fromOffset(c.w, c.h), chest
-		poses[name] = pose
+		poses[name] = {}
+		for i, t in c.tiles or { { x = 0, w = c.w } } do
+			local pose = Instance.new("ImageLabel")
+			pose.Name, pose.BackgroundTransparency, pose.Image = name .. i, 1, ART.chest[name][i]
+			pose.Position, pose.Size, pose.Parent = UDim2.fromOffset(t.x - c.ax, -c.h), UDim2.fromOffset(t.w, c.h), chest
+			poses[name][i] = pose
+		end
 	end
 	local function pose(shown)
-		for name, gui in poses do gui.ImageTransparency = name == shown and 0 or KEPT end
+		for name, guis in poses do
+			for _, gui in guis do gui.ImageTransparency = name == shown and 0 or KEPT end
+		end
 	end
-	local spill = piece("coin-spill")
+	-- The open chest's own coins again, in front of the notes' feet: the notes sit in the mounds.
+	local frontCoins = { piece("coins-left").gui, piece("coins-right").gui }
 
 	-- The wheel: the plate's face turns; the pencil and the gold pin stay.
 	local W = Layout.wheel
@@ -174,9 +184,10 @@ function PickOne.new(playerGui, api)
 		return m
 	end
 	local sure = Economy.chest
-	local paperNote = note("note-yellow", "paper", PaperUI.commas(sure.paper.paper) .. " Paper", 456, 612, 80, 276)
+	local drop = Layout.noteDrop -- (the notes sit lower than the concept's, on the coin mounds)
+	local paperNote = note("note-yellow", "paper", PaperUI.commas(sure.paper.paper) .. " Paper", 456, 612 + drop, 80, 276)
 	local boostNote = note("note-cream", "boosts",
-		length(sure.boosts.paper_seconds) .. " 2x Paper +\n" .. length(sure.boosts.xp_seconds) .. " 2x XP", 1478, 607, 76, 322)
+		length(sure.boosts.paper_seconds) .. " 2x Paper +\n" .. length(sure.boosts.xp_seconds) .. " 2x XP", 1478, 607 + drop, 76, 322)
 	local title, spin = piece("title"), piece("spin", "ImageButton")
 	-- The map's own red X, where the concept puts it.
 	local x = MapLayout.pieces.close
@@ -223,7 +234,7 @@ function PickOne.new(playerGui, api)
 	local function throwCoins(count)
 		for _ = 1, count do
 			local gui = picture("Coin", Layout.pieces["coin" .. math.random(1, 6)])
-			local coin = { gui = gui, x = C.x + math.random(-170, 170), y = Layout.mouth - 40,
+			local coin = { gui = gui, x = C.x + math.random(-620, 620), y = Layout.mouth - 40,
 				vx = math.random(-560, 560), vy = -math.random(900, 1650), turn = math.random(-420, 420) }
 			gui.Position = UDim2.fromOffset(coin.x, coin.y)
 			table.insert(coins, coin)
@@ -249,7 +260,7 @@ function PickOne.new(playerGui, api)
 		TweenService:Create(dim, TweenInfo.new(0.3), { BackgroundTransparency = 1 }):Play()
 		for _, tile in tiles do fade(tile, KEPT, 0.25) end
 		fade(rays, KEPT, 0.25)
-		fade(spill.gui, KEPT, 0.25)
+		for _, gui in frontCoins do gui.ImageTransparency = KEPT end
 		task.wait(0.32)
 		self.shut()
 	end
@@ -320,7 +331,7 @@ function PickOne.new(playerGui, api)
 		throwCoins(12)
 		show(result)
 	end, 56)
-	take.ZIndex, take.Visible = 6, false
+	take.ZIndex, take.Visible = 7, false -- (over the coins in front of the notes)
 	for _, m in { paperNote, boostNote } do m.gui.Activated:Connect(function() choose(m) end) end
 	spin.gui.Activated:Connect(function()
 		local result = claim("spin")
@@ -377,8 +388,8 @@ function PickOne.new(playerGui, api)
 		if warmed then return end
 		warmed = true
 		task.spawn(function()
-			pcall(ContentProvider.PreloadAsync, ContentProvider, { ART.chest.closed, ART.chest.half, ART.chest.open, ART.wheel,
-				ART.rays, ART.sheets[1], table.unpack(ART.tiles) })
+			pcall(ContentProvider.PreloadAsync, ContentProvider, { ART.chest.closed[1], ART.chest.half[1], ART.chest.open[1],
+				ART.chest.open[2], ART.wheel, ART.rays, ART.sheets[1], ART.sheets[2], table.unpack(ART.tiles) })
 		end)
 	end
 
@@ -391,7 +402,8 @@ function PickOne.new(playerGui, api)
 		local quiet = Root:GetAttribute("ReducedShake")
 		for _, m in popped do m.scale.Scale = 0; m.gui.Position = m.rest end
 		for _, tile in tiles do tile.ImageTransparency = KEPT end
-		rays.ImageTransparency, spill.gui.ImageTransparency, face.Rotation, wheelM.scale.Scale = KEPT, KEPT, 0, 0
+		rays.ImageTransparency, face.Rotation, wheelM.scale.Scale = KEPT, 0, 0
+		for _, gui in frontCoins do gui.ImageTransparency = KEPT end
 		take.Visible = false
 		showChances(false)
 		pose("closed")
@@ -412,7 +424,7 @@ function PickOne.new(playerGui, api)
 			end
 		end)
 		local since = os.clock() -- (the chest's picture: warm() asked for it when the map showed the chest ready)
-		while not poses.closed.IsLoaded and os.clock() - since < 0.6 do task.wait() end
+		while not poses.closed[1].IsLoaded and os.clock() - since < 0.6 do task.wait() end
 		if mine ~= serial then return end
 		-- up from under the screen, big
 		local rise = TweenService:Create(chest, TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = chestM.rest })
@@ -438,10 +450,13 @@ function PickOne.new(playerGui, api)
 		Audio.play("purchase")
 		throwCoins(quiet and 8 or 30)
 		for _, tile in tiles do fade(tile, 0, 0.25) end
-		fade(rays, 0, 0.45)
-		fade(spill.gui, 0, 0.45)
+		fade(rays, LIGHT, 0.45)
 		task.wait(0.25)
 		if mine ~= serial then return end
+		task.delay(0.2, function() -- (once the chest has settled from its burst: they lie exactly on its own coins)
+			if mine ~= serial then return end
+			for _, gui in frontCoins do gui.ImageTransparency = 0 end
+		end)
 		-- the three choices pop out of the chest
 		for i, m in { paperNote, wheelM, boostNote } do
 			task.delay(0.1 * (i - 1), function()

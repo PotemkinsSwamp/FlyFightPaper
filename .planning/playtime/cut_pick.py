@@ -42,8 +42,7 @@ cut("sheet-pick.png", "title", (0, 0, 1536, 212))
 cut("sheet-pick.png", "note-yellow", (0, 212, 745, 765))
 cut("sheet-pick.png", "note-cream", (745, 212, 1536, 765))
 cut("sheet-pick.png", "spin", (0, 765, 1536, 1024))
-# sheet-coins.png: the pile (kept for the open chest's brief), the spill, six single coins left to right.
-cut("sheet-coins.png", "coin-spill", (1020, 0, 1536, 560))
+# sheet-coins.png: six single coins left to right (its pile and spill were for the small chest).
 coins = Image.open(SHEETS / "sheet-coins.png").convert("RGBA").crop((0, 620, 1536, 1024))
 alpha = (np.array(clean(coins))[..., 3] > 0).astype(np.uint8)
 n, _, stats, _ = cv2.connectedComponentsWithStats(alpha, 8)
@@ -52,11 +51,25 @@ assert len(found) == 6, f"{len(found)} single coins found"
 for i, s in enumerate(found):
     x, y, w, h = int(s[0]), int(s[1]), int(s[2]), int(s[3])
     cut("sheet-coins.png", f"coin{i + 1}", (x - 4, 620 + y - 4, x + w + 4, 620 + y + h + 4))
-# sheet-chest.png: closed, half open. chest-open-coins.png: fully open, full of coins.
-cut("sheet-chest.png", "chest-closed", (0, 0, 765, 1024))
-cut("sheet-chest.png", "chest-half", (765, 0, 1536, 1024))
-if (SHEETS / "chest-open-coins.png").exists():
-    cut("chest-open-coins.png", "chest-open", (0, 0, 4096, 4096))
+
+
+def chests(sheet, names):
+    """The wide chest's drawings on a sheet, top to bottom, each without the faint brown haze Codex leaves round it."""
+    a = np.array(Image.open(SHEETS / sheet).convert("RGBA"))
+    a[a[..., 3] < 40] = 0
+    n, labels, stats, _ = cv2.connectedComponentsWithStats((a[..., 3] > 0).astype(np.uint8), 8)
+    big = sorted(sorted(range(1, n), key=lambda i: -stats[i, cv2.CC_STAT_AREA])[:len(names)], key=lambda i: stats[i, cv2.CC_STAT_TOP])
+    for name, i in zip(names, big):
+        x, y, w, h = (int(v) for v in stats[i][:4])
+        one = a[y:y + h, x:x + w].copy()
+        one[labels[y:y + h, x:x + w] != i] = 0
+        Image.fromarray(one).save(OUT / f"{name}.png")
+        print(name, (w, h))
+
+
+# The wide wooden chest (Alan 2026-11-28): open and full of coins; closed and half open for its opening.
+chests("chest-wide.png", ["chest-open"])
+chests("chest-wide-poses.png", ["chest-closed", "chest-half"])
 
 # The notebook paper: the blank concept at screen size, the cork and the room cut away (the game draws its own board).
 blank = Image.open(SHEETS / "pick-blank.png").convert("RGB").resize((1920, 1080), Image.LANCZOS)
