@@ -1,0 +1,14 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The first attached picture, chest-open-coins.png, is the treasure chest of a kids' paper-plane game, open and full of gold coins, drawn in wax crayon: dark brown crayon outlines, brown wooden planks, warm yellow-gold bands and corner straps with lighter scribbled highlights, a gold lock plate with a dark keyhole. The second picture, sheet-coins.png, shows the game's gold coins in the same crayon style. The third picture, chest-wide-guide.png, is a flat diagram of the NEW chest's layout: shapes and proportions only, not its look.
+
+Draw ONE new sprite: A MUCH WIDER, BIGGER TREASURE CHEST OF THE SAME KIND, wide open, seen from straight in front and a little above so you look down into it. Follow the layout of chest-wide-guide.png:
+- A long, wide wooden box (about three and a half times as wide as its front is tall), the same wood, planks, yellow-gold bands, corner straps, rivets and lock plate as chest-open-coins.png. The lock plate is in the middle of the front rim band. The whole box is drawn, down to its bottom edge.
+- The lid is thrown open and stands up behind the box, leaning back, as wide as the box: you see the wooden inside of the lid (planks, a gold band round its edge), its top edge gently arched.
+- The box is full of the gold coins from sheet-coins.png, the same coins in the same crayon style. The coins are heaped into TWO TALL MOUNDS, one at the left end and one at the right end of the box, each rising well above the box's rim in front of the lid. Between them, in the middle third of the box, the coins lie LOW: a wide shallow dip, only just above the front rim, like a valley between two hills. A few coins hang over the front rim. The coins are plain: one inner rim line, no letters, numbers, symbols, faces or stars.
+- It must look solid and three-dimensional while staying a child's wax-crayon drawing: the box has real depth (you see the thickness of its rim and the inside back wall above the dip), darker crayon shading inside the lid, in the corners and between the coins, lighter crayon highlights on the top edges, the bands and the coins facing up. Still crayon strokes and dark brown crayon outlines, never smooth airbrush or a 3D render.
+- Crisp clean edges, no blur, no coloured fringe. No sparkles, no glow, no light rays, no drop shadow, no ground, no loose coins around the chest, no words anywhere.
+
+One picture, 1536x1024 (landscape), fully TRANSPARENT background, the chest alone and complete, as large as fits with at least 40 pixels of empty transparent space all round.
+
+When done, say in one line that the picture is generated and anything you could not keep the same.
