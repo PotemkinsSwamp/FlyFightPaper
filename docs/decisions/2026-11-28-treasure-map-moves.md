@@ -24,4 +24,18 @@ on each stop reached): "those next things need to happen as well".
   the concept picture.
 - Sounds are ones the game already has: the soft ding as a star lands, the coin as a prize is taken.
 
+## The door to it, and the chest's opening (Alan, later the same day; not built)
+- **Its button is not called "chest", "map" or "treasure map"**: "they're not going to understand what it is ... it needs
+  to be something that's most obviously it's the time rewards." The name is his pick (asked; Tower Defense Simulator
+  calls its own "Playtime Rewards").
+- **In the hangar:** "I would move missions down, and I would put it between missions and switch to presets"; Missions
+  may get smaller. (Claude had offered a button on the screen's left edge; not taken.)
+- **On the main menu:** "move shop and missions over to the left, just a little bit past the piece of paper, still under
+  it, not touching the paper airplane, and then emotes and whatever this is called next to it. But they have to be
+  centered in line with the status paper above it": two strips by two under the stats card.
+- **The chest opens like a treasure chest, not with sparkles:** it leaves the X, drops out of the bottom, comes back up
+  big, rattles, and "open up with like coins being thrown out ... there's like piles of coins, and then popping out from
+  it is the choices: the 3000 paper, the wheel, and the boost pair." Needs coin pictures (Codex) and the chest's poses
+  uploaded.
+
 How it is built: [playtime plan](../plan/PLAYTIME-REWARDS-PLAN.md) ("The look"); code `src/client/TreasureMap.luau`.
