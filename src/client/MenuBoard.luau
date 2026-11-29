@@ -4,13 +4,14 @@ local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local UIAssets = require(Root.Shared.UIAssets)
 local Art = UIAssets.mainmenu
 local PaperUI = require(script.Parent.PaperUI)
+local TreasureMap = require(script.Parent.TreasureMap)
 local Economy = require(Root.Shared.EconomyRules)
 local EconomyConfig = require(Root.Generated.Economy)
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 local HOLD_SECONDS = 2
 local Board = {}
 
--- actions = { play, hangar, settings, tutorial, prestige, shop (Studio only, may be nil), missions, emotes }
+-- actions = { play, hangar, settings, tutorial, prestige, shop (Studio only, may be nil), missions, emotes, rewards }
 function Board.new(playerGui, actions)
 	local cover, sheet = PaperUI.screen(playerGui, "MenuBoard", Art.bg)
 	local image, button = PaperUI.image, PaperUI.button
@@ -55,17 +56,19 @@ function Board.new(playerGui, actions)
 	table.insert(pieces, button(buttons, "Tutorial", Art.strip.red, "Training", 715, 870, 490, 120, 0.5, actions.tutorial))
 	-- A small phone draws the sheet at a third: 130 tall is a 46-point tap there (ScreenCheck asks 44).
 	for _, name in { "Hangar", "Settings", "Tutorial" } do PaperUI.phone(buttons[name], { Size = UDim2.fromOffset(500, 130) }) end
-	-- Shop, Missions, Emotes: three small strips between the stats card and the photo (Alan 2026-11-25: Shop and
-	-- Missions smaller, Emotes under them; they were 250 x 70, 74 apart).
-	if actions.shop then
-		table.insert(pieces, button(buttons, "Shop", Art.strip.yellow, "Shop", 1555, 477, 200, 54, 4, actions.shop, 28))
+	-- Shop, Missions, Emotes, Rewards: four small strips two by two under the stats card and centred on it (its middle
+	-- is x 1650), Shop and Missions reaching a little past its left edge and clear of the paper plane (Alan 2026-11-28;
+	-- they were three 200 x 54 strips in one column). 180 x 46 is the strip's own shape.
+	for _, s in {
+		{ "Shop", Art.strip.yellow, 1466, 481, 3 }, { "Emotes", Art.strip.green, 1654, 481, -2 },
+		{ "Missions", Art.strip.blue, 1466, 537, 3 }, { "Rewards", Art.strip.red, 1654, 537, -2 },
+	} do
+		local name, art, x, y, tilt = table.unpack(s)
+		local action = actions[string.lower(name)]
+		if action then table.insert(pieces, button(buttons, name, art, name, x, y, 180, 46, tilt, action, 28)) end
 	end
-	if actions.missions then
-		table.insert(pieces, button(buttons, "Missions", Art.strip.blue, "Missions", 1555, 533, 200, 54, 3, actions.missions, 28))
-	end
-	if actions.emotes then
-		table.insert(pieces, button(buttons, "Emotes", Art.strip.green, "Emotes", 1555, 589, 200, 54, 4, actions.emotes, 28))
-	end
+	-- Rewards opens the Treasure Map; a red "!" hops on it while a prize waits there.
+	if actions.rewards then TreasureMap.notify(buttons.Rewards, 30, 44) end
 	-- Prestige (docs/systems/economy-and-shop.md): a button on the stats card at max level, then a confirm sheet that
 	-- says what goes and what stays; holding the button for two seconds confirms, so it can't happen by accident.
 	local prestigeButton = button(card, "Prestige", Art.strip.red, "Prestige", 60, 400, 250, 56, -2, function() end, 32)

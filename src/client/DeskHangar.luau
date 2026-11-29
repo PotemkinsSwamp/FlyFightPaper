@@ -300,22 +300,30 @@ function DeskHangar.new(playerGui, api)
 	end, 34)
 	PaperUI.phone(switch, { Size = UDim2.fromOffset(340, 140) })
 	PaperUI.phone(switch.Label, { TextSize = 46 })
-	-- Missions at a glance (Alan 2026-11-18): right under the switch, a strip that drops down a list of your missions and
+	-- Rewards (Alan 2026-11-28): between the switch and Missions. Opens the Treasure Map over the desk; a red "!" hops on
+	-- it while a prize waits there. Green, the colour of the map's Collect all and the Missions' Claim.
+	local rewards = button(left, "Rewards", Assets.hangar.buttonGreen, "Rewards", 226, 490, 300, 96, 1, function()
+		require(script.Parent.MenuController).show("playtime", true)
+	end, 36)
+	-- (Position is a strip's centre: on a phone the strips sit under the bigger phone switch.)
+	PaperUI.phone(rewards, { Size = UDim2.fromOffset(340, 140), Position = UDim2.fromOffset(376, 548) })
+	PaperUI.phone(rewards.Label, { TextSize = 46 })
+	require(script.Parent.TreasureMap).notify(rewards, 44, 64)
+	-- Missions at a glance (Alan 2026-11-18): under Rewards, a strip that drops down a list of your missions and
 	-- their progress (MissionsDropdown); tap it again to fold it. Cream, so it doesn't read as the orange switch. The list
 	-- starts at the strips' left edge, clear of the cork (Alan: it touched the loadouts' cork).
 	local missionsList
-	-- Measured on the art's visible edges (Fit pictures leave clear margins): a sliver of about 10 between the switch and
-	-- the strip, about 6 between the strip and the list (Alan 2026-11-18: close, just a sliver).
-	local missionsStrip = button(left, "Missions", Assets.unlock.buttonCream, "Missions", 226, 490, 300, 96, 1, function()
+	-- Measured on the art's visible edges (Fit pictures leave clear margins): a sliver of about 10 between strips,
+	-- about 6 between the strip and the list (Alan 2026-11-18: close, just a sliver).
+	local missionsStrip = button(left, "Missions", Assets.unlock.buttonCream, "Missions", 226, 580, 300, 96, -1, function()
 		missionsList.toggle()
 	end, 36)
-	-- (Position is the strip's centre: on a phone it sits under the bigger phone switch.)
-	PaperUI.phone(missionsStrip, { Size = UDim2.fromOffset(340, 140), Position = UDim2.fromOffset(376, 548) })
+	PaperUI.phone(missionsStrip, { Size = UDim2.fromOffset(340, 140), Position = UDim2.fromOffset(376, 648) })
 	PaperUI.phone(missionsStrip.Label, { TextSize = 46 })
-	missionsList = require(script.Parent.MissionsDropdown).new(left, missionsStrip, 232, 581, 1060, function()
+	missionsList = require(script.Parent.MissionsDropdown).new(left, missionsStrip, 232, 671, 1060, function()
 		api.round:FireServer("profile")
 	end)
-	PaperUI.phone(missionsList.panel, { Position = UDim2.fromOffset(232, 596) })
+	PaperUI.phone(missionsList.panel, { Position = UDim2.fromOffset(232, 696) })
 	-- A preset picked in the Hangar shows here too.
 	Players.LocalPlayer:GetAttributeChangedSignal("SelectedClass"):Connect(function()
 		if not flipping and (Players.LocalPlayer:GetAttribute("SelectedClass") ~= nil) ~= onPresets then setBoard(not onPresets) end

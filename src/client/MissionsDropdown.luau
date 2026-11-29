@@ -32,23 +32,21 @@ end
 function Dropdown.new(parent, strip, x, top, bottom, refresh)
 	local ui = Widgets.new()
 	local open, tab, missions = false, "daily", nil
+	-- A PC has no scroll bar, so when the room under the strip is shorter than the paper (Rewards sits above Missions
+	-- since 2026-11-28) the whole list is drawn smaller: the paper keeps its shape and all of it shows.
+	local k = math.min(1, (bottom - top) / (SIZES.pc.w * PAPER))
+	local function small(n) return math.floor(n * k) end
+	local pc = { w = small(SIZES.pc.w), head = small(SIZES.pc.head), text = small(SIZES.pc.text),
+		tab = { small(SIZES.pc.tab[1]), small(SIZES.pc.tab[2]), small(SIZES.pc.tab[3]) } }
 	local panel = Instance.new("ScrollingFrame")
-	panel.Name, panel.Position, panel.Size, panel.Active = "MissionsDropdown", UDim2.fromOffset(x, top), UDim2.fromOffset(SIZES.pc.w, 0), true
+	panel.Name, panel.Position, panel.Size, panel.Active = "MissionsDropdown", UDim2.fromOffset(x, top), UDim2.fromOffset(pc.w, 0), true
 	panel.BackgroundTransparency, panel.BorderSizePixel = 1, 0
 	panel.ScrollBarThickness, panel.ScrollingDirection = 0, Enum.ScrollingDirection.Y -- no scroll bar (Alan 2026-11-18); a phone still drags it
 	panel.ElasticBehavior, panel.Visible, panel.ZIndex, panel.Parent = Enum.ElasticBehavior.Never, false, 5, parent
 	-- A red "!" on the strip's corner while a mission is waiting to be claimed (a shape and a word, not colour alone).
-	local flag = Instance.new("Frame")
-	flag.Name, flag.Size, flag.Position, flag.AnchorPoint = "Ready", UDim2.fromOffset(44, 44), UDim2.new(1, -6, 0, 6), Vector2.new(0.5, 0.5)
-	flag.BackgroundColor3, flag.BorderSizePixel, flag.Visible, flag.ZIndex, flag.Parent = Color3.fromRGB(214, 60, 52), 0, false, 4, strip
-	Instance.new("UICorner", flag).CornerRadius = UDim.new(0.5, 0)
-	local flagEdge = Instance.new("UIStroke"); flagEdge.Color, flagEdge.Thickness, flagEdge.Parent = Color3.fromRGB(255, 244, 228), 3, flag
-	local bang = PaperUI.words(flag, "Bang", "!", 0, -2, 44, 44, 36)
-	bang.TextXAlignment, bang.TextColor3 = Enum.TextXAlignment.Center, Color3.fromRGB(255, 255, 255)
-	PaperUI.phone(flag, { Size = UDim2.fromOffset(64, 64) })
-	PaperUI.phone(bang, { Size = UDim2.fromOffset(64, 64), TextSize = 52 })
+	local flag = PaperUI.bang(strip, 44, 64)
 
-	local S = SIZES.pc
+	local S = pc
 	local function tall() return math.floor(S.w * PAPER) end
 	local function shown() return math.min(tall(), bottom - panel.Position.Y.Offset) end
 	-- One mission: its goal (up to two lines) sitting right on the level bar, with its count beside the bar; the room
@@ -63,7 +61,7 @@ function Dropdown.new(parent, strip, x, top, bottom, refresh)
 		ui.words(panel, name .. "Count", fraction >= 1 and "Done!" or words, 24 + barW + 14, barY - 10, S.w - barW - 62, barH + 20, S.text)
 	end
 	local function draw()
-		S = PaperUI.isPhone() and SIZES.phone or SIZES.pc
+		S = PaperUI.isPhone() and SIZES.phone or pc
 		ui.begin()
 		flag.Visible = ready(missions)
 		local paper = ui.image(panel, "Paper", Assets.shop.tabCream, 0, 0, S.w, tall())

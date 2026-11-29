@@ -54,6 +54,7 @@ function Menu.start()
   shop=function()Menu.show("shop")end,
   missions=function()Menu.show("missions")end,
   emotes=function()Menu.show("emotes")end, -- the Emotes page (docs/plan/EMOTE-SHOP-PLAN.md)
+  rewards=function()Menu.show("playtime")end, -- the Treasure Map
  })
  local settingsScreen=SettingsScreen.new(gui.Parent,{
   save=function(settings)action:FireServer("settings",settings);Options.apply(settings)end,
@@ -101,10 +102,11 @@ function Menu.start()
   swapPrice=function(missions,list,index)return require(Root.Shared.Missions).swapPrice(missions,list,index)end,
   back=function()home()end})
  -- The Treasure Map (playtime). The chest's choice is its next screen; until then the chest does nothing.
+ -- Opened from a Rewards strip (the main menu's or the desk's): its X goes back to where it was opened.
  local mapScreen=TreasureMap.new(gui.Parent,{
   take=function(box)action:FireServer("takePlaytime",box)end,
   chest=function()end,
-  back=function()home()end})
+  back=function()if state.fromDesk then home();overlay(false) else home() end end})
  local paper={home=board,settings=settingsScreen,hangar=hangarScreen,pause=pauseScreen,shop=shopScreen,emotes=emoteScreen,queued=waitScreen,missions=missionsScreen,playtime=mapScreen}
  Unlock.start({
   seen=function(level)action:FireServer("unlocksSeen",level)end,

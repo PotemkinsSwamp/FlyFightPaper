@@ -316,6 +316,21 @@ function PaperUI.button(parent, name, id, label, x, y, w, h, rotation, callback,
 	return button
 end
 
+-- A red "!" on a button's top right corner: something behind it is waiting (a shape and a mark, not colour alone).
+-- Hidden until the caller shows it. size, phoneSize: its width in sheet pixels on a PC and on a phone.
+function PaperUI.bang(strip, size, phoneSize)
+	local flag = Instance.new("Frame")
+	flag.Name, flag.Size, flag.Position, flag.AnchorPoint = "Ready", UDim2.fromOffset(size, size), UDim2.new(1, -6, 0, 6), Vector2.new(0.5, 0.5)
+	flag.BackgroundColor3, flag.BorderSizePixel, flag.Visible, flag.ZIndex, flag.Parent = Color3.fromRGB(214, 60, 52), 0, false, 4, strip
+	Instance.new("UICorner", flag).CornerRadius = UDim.new(0.5, 0)
+	local edge = Instance.new("UIStroke"); edge.Color, edge.Thickness, edge.Parent = Color3.fromRGB(255, 244, 228), 3, flag
+	local bang = PaperUI.words(flag, "Bang", "!", 0, -2, size, size, math.floor(size * 0.82))
+	bang.TextXAlignment, bang.TextColor3 = Enum.TextXAlignment.Center, Color3.fromRGB(255, 255, 255)
+	PaperUI.phone(flag, { Size = UDim2.fromOffset(phoneSize, phoneSize) })
+	PaperUI.phone(bang, { Size = UDim2.fromOffset(phoneSize, phoneSize), TextSize = math.floor(phoneSize * 0.82) })
+	return flag
+end
+
 -- Every time the cover is shown, the named pieces pop onto the sheet one after another.
 -- Puts the crayon arrow just outside a box (screen pixels, low and high corners), on the side facing `from`, pointing
 -- in at it. `s` is the screen's scale. Used by the Range's notes and the Match Tips.

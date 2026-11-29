@@ -353,7 +353,7 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | `src/shared/EconomyRules.luau` | Points to Paper and XP, bonuses, levels, purchases |
 | `src/shared/CommerceRules.luau` | Shop products and 2x passes |
 | `src/shared/PlaytimeRules.luau` | Daily playtime boxes, claim rules and treasure chest prizes |
-| `src/client/TreasureMap.luau` | The Treasure Map screen (playtime): the concept's pieces put back in place, prize words in Kalam, the teal ribbon growing with the paper plane, stars landing, ready stops hopping, a stamped tick on a take, Collect all; Studio **Dev: treasure map** opens it |
+| `src/client/TreasureMap.luau` | The Treasure Map screen (playtime): the concept's pieces put back in place, prize words in Kalam, the teal ribbon growing with the paper plane, stars landing, ready stops hopping, a stamped tick on a take, Collect all; `TreasureMap.notify` puts the hopping red "!" on a **Rewards** strip while a prize waits. Opened by the Rewards strips on the main menu (`MenuBoard.luau`) and the desk (`DeskHangar.luau`); its X goes back to where it was opened |
 | `src/client/TreasureMapLayout.luau` | Where every Treasure Map piece sits and its spot on the upload sheets; made by `.planning/playtime/pack_map.py` (after `cut_map.py` and `path_map.py` cut the concept) |
 | `src/shared/Missions.luau` | Generates daily and weekly missions and handles progress, claims, swaps and rollover. Tests are in `tests/unit/Missions.spec.luau`. |
 | `src/shared/LooksRules.luau` | Skin and Trail chest pools, duplicate values, wearing and bot cosmetics ([skins plan](../plan/SKINS-PLAN.md)) |

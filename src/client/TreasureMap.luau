@@ -50,6 +50,21 @@ function TreasureMap.words(box) -- the lines written on a stop's label, as the c
 	return lines
 end
 
+-- The map's door is a "Rewards" strip (Alan 2026-11-28): this puts the red "!" on one, shown only while a prize waits
+-- on the map, hopping the way a ready stop does so the eye finds it.
+function TreasureMap.notify(strip, size, phoneSize)
+	local player = game:GetService("Players").LocalPlayer
+	local flag = PaperUI.bang(strip, size, phoneSize)
+	local hop = TweenService:Create(flag, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, -1, true),
+		{ Position = flag.Position - UDim2.fromOffset(0, size * 0.3) })
+	local function show()
+		flag.Visible = (player:GetAttribute("PlaytimeReady") or 0) > 0
+		if flag.Visible then hop:Play() else hop:Cancel() end
+	end
+	player:GetAttributeChangedSignal("PlaytimeReady"):Connect(show)
+	show()
+end
+
 -- Where the plane is: `along` sheet pixels down the path, and which way the path runs there.
 local path = Layout.path
 local function at(along)

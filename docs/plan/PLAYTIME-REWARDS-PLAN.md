@@ -52,6 +52,7 @@ chest**. When the chart is full: "Come back tomorrow for a new chart."
   coin and lifts the prize's words off it; a stop that isn't ready shakes its head; **Collect all** (the Missions'
   green strip, bottom right, only while a prize waits) takes them one after another, never the chest. The plane flies
   behind the stops' pictures (my call). His look in Play: "movement is good". The chest cannot be opened yet.
+  **Built 2026-11-28, not yet looked at by Alan:** the Rewards strips (main menu: Shop and Missions left, Emotes and Rewards right, 180 x 46 each, centred on the stats card; desk: green, between the switch and Missions, the missions list drawn at 82% so all of it still shows; the red "!" hops while a prize waits; the map's X returns to where it was opened).
   **Next to build (his calls, same decision):** a **Rewards** strip with a notifier when a prize waits: in the hangar
   between Switch to presets and Missions (Missions moves down and may shrink), on the main menu as the fourth small
   strip, two by two under the stats card and centred on it, clear of the paper plane; then the chest's opening (off
