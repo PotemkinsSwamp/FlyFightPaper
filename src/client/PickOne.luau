@@ -26,6 +26,7 @@ local Audio = require(script.Parent.Audio)
 local Layout = require(script.Parent.PickOneLayout)
 local MapLayout = require(script.Parent.TreasureMapLayout)
 local PickOne = {}
+PickOne.rattle = 1 -- which of the three candidate rattles plays (Audio chestRattleN): Alan's pick pending
 
 local ART = Assets.playtime.pick
 local POP = TweenInfo.new(0.42, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
@@ -440,7 +441,7 @@ function PickOne.new(playerGui, api)
 		rise:Play()
 		rise.Completed:Wait()
 		-- it rattles: the lid bumps
-		Audio.play("rustle")
+		Audio.play("chestRattle" .. PickOne.rattle)
 		local started = os.clock()
 		while mine == serial and os.clock() - started < 0.9 do
 			local t = (os.clock() - started) / 0.9

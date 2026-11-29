@@ -212,13 +212,16 @@ function DevTools.start(menu)
 	local chestButton = switch:Clone()
 	chestButton.Name, chestButton.Position, chestButton.Text, chestButton.Parent =
 		"OpenChest", UDim2.new(1, -10, 1, -394), "Dev: open chest", switchGui
-	local devChest
+	local devChest, rattle = nil, 0 -- (each press: the next of the three candidate wood rattles, until Alan picks)
 	chestButton.Activated:Connect(function()
 		local PickOne = require(script.Parent.PickOne)
 		devChest = devChest or PickOne.new(player:WaitForChild("PlayerGui"), {
 			take = function(choice) Root:WaitForChild("RoundAction"):FireServer("takePlaytime", choice) end,
 			openChest = function() end,
 		})
+		rattle = rattle % 3 + 1
+		PickOne.rattle = rattle
+		chestButton.Text = "Dev: open chest (rattle " .. rattle .. ")"
 		devChest.shut()
 		devChest.open()
 	end)

@@ -38,6 +38,10 @@ local definitions={
  -- being thrown out"): his picks of three each by ear in Play ("lid 2, coins 3"). Pro Sound Effects "Wooden Chest
  -- Open Close Cedar Box 1" (the first second: the open, before the close) and "Coin Throws 1" (several coins on concrete).
  chestOpen={9120873380,1,.7,1},coinBurst={9113849579,1,.6,2},
+ -- The chest's rattle before it opens (Alan 2026-11-29: "make the rattle wood too"): three candidates for his pick
+ -- by ear, cycled by "Dev: open chest" (delete the two not picked and the cycling). Pro Sound Effects "Shutter Bangs
+ -- Rattle Shaking Wood Hits" 8 and 4, "Wood Lattice Heavy Rattle 4"; the rattle lasts 0.9 s.
+ chestRattle1={9119126848,1,.6,.9},chestRattle2={9120921318,1,.6,.9},chestRattle3={9119126475,1,.6,.9},
  -- The Range's row-picker plate going down: the paperclip's metal ting, higher.
  plate={9116163687,1.6,.5,.5},
  -- The Aiming lesson's slow motion going on and off: the eraser's whoosh, low and slow, then high and quick.
