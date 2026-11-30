@@ -4,7 +4,9 @@
 **Status:** in force; being built
 
 ## Decision
-- **An Invite friends button** on the main menu and at the desk, opening Roblox's own invite window. Hidden where
+- **An Invite friends button** on the main menu and at the desk, opening Roblox's own invite window. Main menu (Alan's
+  pick of three): a pinned note in place of the bottom-left crayon drawing, "Bring a friend! A chest for each friend who
+  plays", an Invite strip and 5 small chests that fill in as friends join. Desk: one more strip under Missions. Hidden where
   Roblox says the player can't invite. The invite's notification keeps Roblox's default words for now (Alan: "I don't
   know how important it is").
 - **Invite gifts.** A new player who came through a friend's invite gets a **Paper chest** once they finish their first
