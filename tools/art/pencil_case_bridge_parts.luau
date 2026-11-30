@@ -16,7 +16,7 @@ local CREAM, GLASS, INK = Color3.fromRGB(246, 224, 177), Color3.fromRGB(0, 22, 1
 local PAGE = Color3.fromRGB(236, 228, 205) -- the books' page edges: whiter than the cream frames
 local BOARD = Color3.fromRGB(180, 138, 99) -- the tan board under each leg (matched in town: browner than the pavement)
 local JOINT = Color3.fromRGB(90, 78, 66) -- the shadowed crease between two books
-local ZIP = Color3.fromRGB(205, 205, 210) -- zipper and pull
+local ZIP = Color3.fromRGB(205, 205, 210) -- zipper slider and pull (the strip itself is darker, as today's)
 
 -- an upright box from two x ends in any order (the -X leg is the +X one mirrored)
 local function bx(m, name, xa, xb, y0, y1, z0, z1, c, kind)
@@ -34,6 +34,9 @@ end
 -- page edges showing on the outer side inside a raised cover lip
 local Z0, Z1 = -24.9, 13.4 -- back and front faces of the books
 local BOOKS = { { 5, 28.5, GREEN, 0 }, { 28.5, 50.5, YELLOW, 39 }, { 50.5, 73.5, BLUE, 61.5 }, { 73.5, 95.5, RED, 84.5 } }
+-- inner-face panels by leg (-1 left, 1 right) and book (1 green .. 4 red): left = tan on blue, pages on yellow;
+-- right = red on blue, navy on yellow (review 2026-11-30); matched in town in one step (they sit in the legs' shade)
+local INNER = { [-1] = { nil, PAGE, Color3.fromRGB(138, 108, 117) }, [1] = { nil, Color3.fromRGB(4, 36, 81), Color3.fromRGB(188, 6, 6) } }
 for _, sx in ipairs({ -1, 1 }) do
 	local leg = K.module(sx > 0 and "LegRight" or "LegLeft")
 	local X = function(x) return sx * x end
@@ -51,6 +54,8 @@ for _, sx in ipairs({ -1, 1 }) do
 			bx(leg, "Band", X(s[1]), X(s[2]), y0, y1, Z1, Z1 + 0.2, CREAM)
 			bx(leg, "Band", X(s[1]), X(s[2]), y0, y1, Z0 - 0.2, Z0, CREAM)
 		end
+		local inner = INNER[sx][i] -- today's inner faces (seen flying under) carry a panel inside the cover rim on two books
+		if inner then bx(leg, "InnerPanel", X(51.3), X(51.5), y0 + 2, y1 - 2, Z0 + 2, Z1 - 2, inner) end
 		if wy > 0 then
 			window(leg, K.front(X(71.5), wy, Z1), 12, 15, 1.8, 1.5)
 			window(leg, K.back(X(71.5), wy, Z0), 12, 15, 1.8, 1.5)
@@ -100,7 +105,7 @@ end
 for _, x in ipairs({ -49.5, -2, 48.5 }) do window(case, K.front(x, 115.2, CZ1), 20, 19, 2.4, 0.8) end
 for _, x in ipairs({ -51.5, -2, 48.5 }) do window(case, K.back(x, 115.2, CZ0), 20, 19, 2.4, 0.8) end
 -- zipper along the top, its slider near the right end and the pull tab hanging down the front, leaning out
-K.box(case, "Zipper", -80, 80, CY1 - 0.4, CY1 + 0.5, -4, 4, ZIP)
+K.box(case, "Zipper", -80, 80, CY1 - 0.4, CY1 + 0.5, -4, 4, Color3.fromRGB(120, 120, 125))
 K.box(case, "ZipLine", -80, 80, CY1 + 0.5, CY1 + 0.6, -0.3, 0.3, INK)
 K.box(case, "Slider", 72.5, 79.5, CY1 - 3, CY1 + 1.8, -2, 9, ZIP)
 local tab = CFrame.new(76, 131.5, 15.2) * CFrame.Angles(math.rad(-33), 0, 0)
