@@ -11,8 +11,9 @@ K.start("NewBannerTower", PLACE)
 -- Colours matched on screen in town (same camera, today's vs new, scaled per channel, two steps). Started from the
 -- clock tower's cream, glass and ruler and the brick water tower's toy red and blue; this building's own pictures read
 -- a little more orange on the kraft walls, darker toy blue, a darker banner green than K.C's, and 5-10% brighter cream,
--- ruler yellow and toy red. Glass, toy yellow and green are as started (within 5%).
-local CARD, CREAM, GLASS = Color3.fromRGB(218, 158, 96), Color3.fromRGB(219, 203, 164), Color3.fromRGB(0, 64, 156)
+-- ruler yellow and toy red, and navy glass (the clock tower's read ~40% light, batch 4 review). Toy yellow and green are
+-- as started (within 5%).
+local CARD, CREAM, GLASS = Color3.fromRGB(218, 158, 96), Color3.fromRGB(219, 203, 164), Color3.fromRGB(0, 45, 147)
 local RED, BLUE, YELLOW, GREEN = Color3.fromRGB(212, 24, 16), Color3.fromRGB(8, 74, 172), K.C.yellow, K.C.green
 local RULER, TICK = Color3.fromRGB(226, 188, 4), Color3.fromRGB(70, 50, 20)
 local BANNER, DOOR, PLATE = Color3.fromRGB(21, 117, 35), Color3.fromRGB(207, 44, 28), Color3.fromRGB(190, 125, 66)
@@ -92,14 +93,14 @@ post(27.5, 35.7, 17.3, 24.7, { { U1, T1 + 0.4, BLUE } })
 post(-35.7, -27.5, -36.7, -28.7, { { U1, T1 + 0.4, YELLOW } })
 post(27.5, 35.7, -36.7, -28.7, { { U1, T1 + 0.4, GREEN } })
 
--- Yellow ruler bands round the top of the ground block and the upper floor, a dark tick every 3 studs hanging from
+-- Yellow ruler bands round the top of the ground block and the upper floor, a dark tick every 3 studs (4 on the back and sides, the same in town) hanging from
 -- the top edge (every third one long); no ticks behind the banner or the corner posts
 local rulers = K.module("Rulers")
 local function ruler(x, zf, zb, y0, y1, runs)
 	K.box(rulers, "Ruler", -x, x, y0, y1, zb, zf, RULER)
 	for _, r in ipairs(runs) do -- face, from, to (along the face)
 		local n = 0
-		for u = r[2] + 1.5, r[3] - 1, 3 do
+		for u = r[2] + 1.5, r[3] - 1, r[4] or 3 do
 			local len = n % 3 == 0 and 5.5 or 2.8
 			local p = Vector3.new(0.4, len, 0.1)
 			local cf
@@ -112,14 +113,21 @@ local function ruler(x, zf, zb, y0, y1, runs)
 	end
 end
 ruler(GX + 0.6, GZF + 1, GZB - 0.6, 96.2, G1 - 0.2, { { "front", -55.5, -24.5 }, { "front", 24.5, 55.5 },
-	{ "back", -55.5, 55.5 }, { "left", -42.7, 29.7 }, { "right", -42.7, 29.7 } })
-ruler(UX + 1, UZF + 1, UZB - 2, 139.2, U1 - 0.2, { { "front", -42.5, 42.5 }, { "back", -42.5, 42.5 },
-	{ "left", -36.7, 25.3 }, { "right", -36.7, 25.3 } })
+	{ "back", -55.5, 55.5, 4 }, { "left", -42.7, 29.7, 4 }, { "right", -42.7, 29.7, 4 } })
+ruler(UX + 1, UZF + 1, UZB - 2, 139.2, U1 - 0.2, { { "front", -42.5, 42.5 }, { "back", -42.5, 42.5, 4 },
+	{ "left", -36.7, 25.3, 4 }, { "right", -36.7, 25.3, 4 } })
 
 -- Windows: cream frames 1.5 out with blue glass. Ground floor: two a row at the front (with a cream bar down the
 -- middle, as today's), three a row on the sides, four at the back; upper floor: 2 / 2 / 3; topper: 2 / 1 / 2
 local win = K.module("Windows")
 local function w(cf, wd, h, border) return K.window(win, cf, wd, h, CREAM, GLASS, border, 1.5) end
+-- upper floor and topper panes: today's painted shine, the upper-left half of the pane a lighter blue (a thin wedge,
+-- its square corner top-left, laid on the pane)
+local SHINE = Color3.fromRGB(20, 115, 190)
+local function ws(cf, wd, h)
+	w(cf, wd, h, 2.2)
+	K.part(win, "Shine", Vector3.new(0.2, h - 4.4, wd - 4.4), cf * CFrame.fromMatrix(Vector3.new(0, 0, 1.88), Vector3.new(0, 0, -1), Vector3.new(0, -1, 0)), SHINE, nil, nil, "WedgePart")
+end
 for _, y in ipairs({ 38.2, 75.2 }) do
 	local h = y < 50 and 22 or 24
 	for _, x in ipairs({ -40.5, 40.5 }) do
@@ -133,12 +141,12 @@ for _, r in ipairs({ { 35.7, 23 }, { 75.2, 24 } }) do
 	end
 	for _, x in ipairs({ -40, -13, 13, 40 }) do w(K.back(x, r[1], GZB), 19, r[2], 2.6) end
 end
-for _, x in ipairs({ -30, 30 }) do w(K.front(x, 119.6, UZF), 15, 19, 2.2) end
-for _, z in ipairs({ -20.7, 11.3 }) do w(K.left(-UX, 120.6, z), 16, 21, 2.2); w(K.right(UX, 120.6, z), 16, 21, 2.2) end
-for _, x in ipairs({ -27.5, 2, 28 }) do w(K.back(x, 120.6, UZB), 17, 21, 2.2) end
-for _, x in ipairs({ -12.5, 11.5 }) do w(K.front(x, 160.7, TZF), 14, 15, 2.2) end
-w(K.left(-TX, 161.2, -5.5), 14, 17, 2.2); w(K.right(TX, 161.2, -5.5), 14, 17, 2.2)
-for _, x in ipairs({ -11.5, 12 }) do w(K.back(x, 160.7, TZB), 14.5, 15, 2.2) end
+for _, x in ipairs({ -30, 30 }) do ws(K.front(x, 119.6, UZF), 15, 19) end
+for _, z in ipairs({ -20.7, 11.3 }) do ws(K.left(-UX, 120.6, z), 16, 21); ws(K.right(UX, 120.6, z), 16, 21) end
+for _, x in ipairs({ -27.5, 2, 28 }) do ws(K.back(x, 120.6, UZB), 17, 21) end
+for _, x in ipairs({ -12.5, 11.5 }) do ws(K.front(x, 160.7, TZF), 14, 15) end
+ws(K.left(-TX, 161.2, -5.5), 14, 17); ws(K.right(TX, 161.2, -5.5), 14, 17)
+for _, x in ipairs({ -11.5, 12 }) do ws(K.back(x, 160.7, TZB), 14.5, 15) end
 
 -- Door: red double door in a cream frame between two kraft pilasters (cream blocks at the post-band heights);
 -- three toy-brick steps (blue, yellow, red) with their studs
@@ -175,7 +183,8 @@ local banner = K.module("Banner")
 K.part(banner, "Rod", Vector3.new(50, 3, 3), CFrame.new(0, 134.7, 38.7), CREAM, "smooth", K.Cyl)
 for _, sx in ipairs({ -1, 1 }) do
 	K.part(banner, "RodEnd", Vector3.new(3.8, 3.8, 3.8), CFrame.new(sx * 25.5, 134.7, 38.7), CREAM, nil, K.Ball)
-	K.box(banner, "Hanger", sx * 19.5 - 1, sx * 19.5 + 1, 135.5, 139.2, UZF + 1, 38.5, CREAM)
+	local a, b = Vector3.new(sx * 23.5, 135.5, 38.9), Vector3.new(sx * 19.5, 139.4, UZF + 1.2) -- a rope up to the ruler's foot
+	K.part(banner, "Rope", Vector3.new((b - a).Magnitude, 0.8, 0.8), CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.pi / 2, 0), CREAM, nil, K.Cyl)
 end
 local BF = CFrame.new(0, 134.7, 38.7) * CFrame.Angles(math.rad(-3), 0, 0) -- top of the cloth at the rod; y down the cloth
 local function cloth(name, size, cf, c, class) return K.part(banner, name, size, BF * cf, c, nil, nil, class) end
