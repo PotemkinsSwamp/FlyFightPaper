@@ -9,14 +9,14 @@
 local PLACE = CFrame.new(6800, 0.6, 3600)
 K.start("NewPencilPillarTower", PLACE)
 
--- Colours matched on screen in town (same camera, today's vs new, scaled per channel). Card and cream are K.C's (within
--- 6%). Today's pencil paint reads brighter than K.C's: red 11% and blue 10-20% lighter, green bluer, yellow more golden.
--- Its own: the dark window glass (today's reads near black, not K.C's blue) and the pencil wood (a little darker than the
--- pencil cup's, matched on the pencil feet in town).
+-- Colours matched on screen in town (same camera, today's vs new, scaled per channel) and the batch review. Card and
+-- cream are K.C's (within 6%). Today's pencil paint reads brighter than K.C's: red ~35% and blue 10-20% lighter, green
+-- bluer, yellow more golden. Its own: the dark window glass (today's reads near black, not K.C's blue) and the pencil
+-- wood (paler and yellower than the pencil cup's, as today's tips and feet read).
 local CARD, CREAM, INK = K.C.card, K.C.cream, K.C.ink
-local RED, BLUE = Color3.fromRGB(165, 22, 12), Color3.fromRGB(8, 101, 178)
+local RED, BLUE = Color3.fromRGB(195, 26, 14), Color3.fromRGB(8, 101, 178)
 local YELLOW, GREEN = Color3.fromRGB(227, 195, 30), Color3.fromRGB(25, 138, 80)
-local GLASS, WOOD = Color3.fromRGB(4, 24, 46), Color3.fromRGB(211, 177, 143)
+local GLASS, WOOD = Color3.fromRGB(4, 24, 46), Color3.fromRGB(240, 195, 130)
 
 local W, PITCH, FLOORS = 28, 46.5, 7 -- box half-width, storey height
 local TOP = PITCH * FLOORS + 0.3 -- the roof board's top
@@ -64,29 +64,10 @@ for _, c in ipairs({
 	end
 end
 
--- The sharpened tips on the roof: hexagon points (each face a triangle of two thin wedges, like today's faceted
--- tips), wood, with a black point a hair proud over the top 4.2
-local function tri(m, a, b, c, col) -- a flat triangle a-b-c from two wedges
-	local ab, ac, bc = b - a, c - a, c - b
-	if ab:Dot(ab) > ac:Dot(ac) and ab:Dot(ab) > bc:Dot(bc) then a, c = c, a elseif ac:Dot(ac) > bc:Dot(bc) then a, b = b, a end
-	ab, ac, bc = b - a, c - a, c - b
-	local right = ac:Cross(ab).Unit
-	local up = bc:Cross(right).Unit
-	local back = bc.Unit
-	local h = math.abs(ab:Dot(up))
-	K.part(m, "Tip", Vector3.new(0.2, h, math.abs(ab:Dot(back))), CFrame.fromMatrix((a + b) / 2, right, up, back), col, nil, nil, "WedgePart")
-	K.part(m, "Tip", Vector3.new(0.2, h, math.abs(ac:Dot(back))), CFrame.fromMatrix((a + c) / 2, -right, up, -back), col, nil, nil, "WedgePart")
-end
-local R0, LEAD = 2 * A / math.sqrt(3), 4.2
+-- The sharpened tips on the roof: the kit's six-sided pencil point (faces of thin wedges, like today's faceted tips),
+-- wood, with the black lead over the top 4.2
 for _, x in ipairs({ -PC, PC }) do for _, z in ipairs({ -PC, PC }) do
-	-- the wood point stops a hair under the black one, so the black covers it right to the top
-	for _, c in ipairs({ { TOP, R0, WOOD, 344.85 }, { 345 - LEAD, R0 * LEAD / (345 - TOP) + 0.25, INK, 345 } }) do
-		local y, apex = c[1], Vector3.new(x, c[4], z)
-		for i = 0, 5 do
-			local a0, a1 = math.pi / 2 + i * math.pi / 3, math.pi / 2 + (i + 1) * math.pi / 3
-			tri(pencils, Vector3.new(x + c[2] * math.cos(a0), y, z + c[2] * math.sin(a0)), Vector3.new(x + c[2] * math.cos(a1), y, z + c[2] * math.sin(a1)), apex, c[3])
-		end
-	end
+	K.pencilTip(pencils, CFrame.new(x, TOP, z), 2 * A / math.sqrt(3), 345 - TOP, WOOD, INK, 4.2)
 end end
 
 -- Windows: one a wall a storey (none over the door), blue frames 2 thick standing 1.5 out, dark glass, a blue cross
@@ -110,7 +91,7 @@ for _, f in ipairs({ { -8.4, -6.9, 11, 41.5 }, { 6.9, 8.4, 11, 41.5 }, { -6.9, 6
 end
 K.box(door, "Door", -6.9, 6.9, 11, 40, W, W + 0.5, RED)
 for _, p in ipairs({ { 14, 24 }, { 28, 38 } }) do K.box(door, "Panel", -5.1, 5.1, p[1], p[2], W + 0.5, W + 1, RED) end
-K.part(door, "Knob", Vector3.new(1.5, 1.5, 1.5), CFrame.new(4.25, 26, W + 1.25), YELLOW, nil, K.Ball)
+K.part(door, "Knob", Vector3.new(3, 3, 3), CFrame.new(4.25, 26, W + 1.2), YELLOW, nil, K.Ball) -- bigger than today's 1.5 so it reads
 K.box(door, "Step", -10.1, 10.1, 0, 3.6, W, 38.5, BLUE)
 K.box(door, "Step", -9.1, 9.1, 3.6, 7.4, W, 36, YELLOW)
 K.box(door, "Step", -8.1, 8.1, 7.4, 11, W, 34, GREEN)

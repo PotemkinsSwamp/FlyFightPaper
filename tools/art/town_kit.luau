@@ -154,3 +154,27 @@ function K.pyramid(m, x, z, hw, y0, y1, color, kind)
 		K.part(m, "RoofSlope", Vector3.new(d, h, d), rot * CFrame.new(top + d / 2, yc, top + d / 2) * CFrame.Angles(0, math.pi / 2, 0), color, kind, nil, "CornerWedgePart")
 	end
 end
+
+-- a sharpened six-sided pencil point standing on baseCF (its centre; the point goes up +Y, corners at the frame's +-Z,
+-- as a 3-box hexagon body): each face a triangle of two thin wedges, the lead a hair proud over the top leadHeight
+function K.pencilTip(m, baseCF, radius, height, woodColor, leadColor, leadHeight)
+	local function tri(a, b, c, col) -- a flat triangle a-b-c (in baseCF) from two wedges
+		local ab, ac, bc = b - a, c - a, c - b
+		if ab:Dot(ab) > ac:Dot(ac) and ab:Dot(ab) > bc:Dot(bc) then a, c = c, a elseif ac:Dot(ac) > bc:Dot(bc) then a, b = b, a end
+		ab, ac, bc = b - a, c - a, c - b
+		local right = ac:Cross(ab).Unit
+		local up = bc:Cross(right).Unit
+		local back = bc.Unit
+		local h = math.abs(ab:Dot(up))
+		K.part(m, "Tip", Vector3.new(0.2, h, math.abs(ab:Dot(back))), baseCF * CFrame.fromMatrix((a + b) / 2, right, up, back), col, nil, nil, "WedgePart")
+		K.part(m, "Tip", Vector3.new(0.2, h, math.abs(ac:Dot(back))), baseCF * CFrame.fromMatrix((a + c) / 2, -right, up, -back), col, nil, nil, "WedgePart")
+	end
+	-- the wood point stops a hair under the lead's, so the lead covers it right to the top
+	for _, c in ipairs({ { 0, radius, woodColor, height - 0.15 }, { height - leadHeight, radius * leadHeight / height + 0.25, leadColor, height } }) do
+		local y, r, apex = c[1], c[2], Vector3.new(0, c[4], 0)
+		for i = 0, 5 do
+			local a0, a1 = math.pi / 2 + i * math.pi / 3, math.pi / 2 + (i + 1) * math.pi / 3
+			tri(Vector3.new(r * math.cos(a0), y, r * math.sin(a0)), Vector3.new(r * math.cos(a1), y, r * math.sin(a1)), apex, c[3])
+		end
+	end
+end
