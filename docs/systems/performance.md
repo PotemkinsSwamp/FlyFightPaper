@@ -102,6 +102,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `tools/art/milk_carton_tower_parts.luau` | Town rebuild batch 1: the milk carton tower from parts (170); its door faces -Z in the build frame |
 | `tools/art/brick_water_tower_parts.luau` | Town rebuild batch 1: the brick water tower from parts (317); tank roof of stacked discs (no cone shape yet) |
 | `tools/art/monorail_station_south_parts.luau` | Town rebuild batch 1: monorail station south from parts (227); solid tin with the track tunnel open (ray-checked), replaces its invisible walls |
+| `tools/art/book_stack_garden_parts.luau` | Town rebuild: the book-stack garden (eight flat books, spines out, rounded spine edges) from parts (236) |
 | `tools/art/town_measure.luau` | Copies today's building to a compare spot and ray-scans one wall a ray per stud |
 | `tools/art/town_depth.py` | Draws the wall scans as depth pictures (windows, ledges, rings show as shades) |
 | `tools/art/town_features.py` | Reads one wall scan as numbers: wall depth, outline bands, every window and ledge |
