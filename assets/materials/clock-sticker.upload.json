@@ -1,0 +1,24 @@
+{
+  "path": "operations/1069d537-ebc9-46c0-a021-8491f1ba4920",
+  "operationId": "1069d537-ebc9-46c0-a021-8491f1ba4920",
+  "done": true,
+  "response": {
+    "path": "assets/93448090798359",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-11-30T04:50:34.876Z",
+    "assetId": "93448090798359",
+    "displayName": "FFP material 4",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

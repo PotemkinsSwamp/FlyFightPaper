@@ -5,6 +5,10 @@ The game should run at a steady 60 frames per second with 12 planes in the match
 Play should start in seconds, not minutes.
 
 ## Where it stands (2026-11-29)
+**Parts-rebuild pilot (2026-11-30, waiting on Alan's go / no-go):** the bell tower rebuilt from 417 plain parts with
+shared materials: 166 files -> 4 of its own (arch shape used x4, bell, roof tip, clock sticker) + 5 shared by the
+whole town (`assets/materials/`, all Approved). Old and new side by side: `.planning/bell-tower-pilot/old-vs-new.jpg`;
+in Studio under `Workspace.PilotCompare` (not saved). Lost: the ribbed cardboard inside the arches.
 **Phone fresh join v1170 (Alan, 2026-11-29): 2 min 10 s, the main menu at 97 s.** Since October every screen's
 pictures (~275, was ~46) had to arrive before the menu, and after 30 s the server's fallback sent the town's ~2,900
 files, which jumped the line. Fixed in code (not yet on a phone; Alan republishes and joins):
@@ -85,6 +89,8 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `src/first/LoadingFirst.client.luau` | Runs before the game arrives (ReplicatedFirst): asks for the loading screen's pictures and font, all at once; the screen shows when they are in |
 | `src/client/Options.luau` | Graphics quality setting |
 | `src/server/Bootstrap.server.luau` | Server frame-time readout in Studio |
+| `tools/art/make_materials.py` | Parts-rebuild pilot: cuts the shared town materials (cardboard grain and crinkle, cut edge, clock sticker, metal) from today's bell-tower pictures into `assets/materials/` |
+| `tools/art/bell_tower_parts.luau` | Parts-rebuild pilot: builds the bell tower from plain parts + the shared materials beside a copy of today's (paste into Studio's command bar, Edit) |
 
 ## Tuning numbers
 None in config; graphics options are in Settings.
