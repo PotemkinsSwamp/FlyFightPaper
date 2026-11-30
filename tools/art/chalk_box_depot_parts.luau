@@ -27,10 +27,9 @@ end
 -- wave row 2.5 tall, waves 1.25 apart) as today's; the ledge's finer "thin" tile blurred to plain brown here
 local function corrugated(m, x0, x1, z0, z1, y0, y1)
 	local t, W = 0.2, Color3.new(1, 1, 1)
-	K.box(m, "Corrugated", x0, x1, y0, y1, z1, z1 + t, W, "edge")
-	K.box(m, "Corrugated", x0, x1, y0, y1, z0 - t, z0, W, "edge")
-	K.box(m, "Corrugated", x1, x1 + t, y0, y1, z0, z1, W, "edge")
-	K.box(m, "Corrugated", x0 - t, x0, y0, y1, z0, z1, W, "edge")
+	for _, b in ipairs({ { x0, x1, z1, z1 + t }, { x0, x1, z0 - t, z0 }, { x1, x1 + t, z0, z1 }, { x0 - t, x0, z0, z1 } }) do
+		K.box(m, "Corrugated", b[1], b[2], y0, y1, b[3], b[4], W, "edge").Transparency = 0.45 -- the card shows through: a light wavy line (batch 6 review)
+	end
 end
 
 -- The body: a thin corrugated card plate, the kraft box on it (x +-47, z -30..24), its top 3 below the tray (open
@@ -52,7 +51,7 @@ for _, z in ipairs({ 13, -13 }) do
 	window(K.right(47, 24, z), 22, 26, 3)
 	window(K.left(-47, 24, z), 22, 26, 3)
 end
-for _, x in ipairs({ -35.5, -21, 21, 35.5 }) do window(K.front(x, 21, ZF), 13, 24, 1.5) end
+for _, x in ipairs({ -35.5, -21, 21, 35.5 }) do window(K.front(x, 21, ZF), 13, 24, 2.25) end -- frames as thick as today's (review)
 
 -- Door: cream frame, red double door with small dark panes, a blue two-pane transom over it; a red toy-brick step
 -- on a pale slab
@@ -61,7 +60,7 @@ K.box(door, "DoorFrame", -10, 10, 8, 41, ZF, ZF + 1.4, CREAM)
 for _, s in ipairs({ -1, 1 }) do
 	K.box(door, "Door", math.min(s * 0.1, s * 9), math.max(s * 0.1, s * 9), 8, 29, ZF + 1.4, ZF + 1.6, RED)
 	K.box(door, "DoorPane", math.min(s * 2.5, s * 6.5), math.max(s * 2.5, s * 6.5), 22, 26.5, ZF + 1.6, ZF + 1.7, DARK)
-	K.box(door, "Transom", math.min(s * 0.5, s * 9), math.max(s * 0.5, s * 9), 32, 40, ZF + 1.4, ZF + 1.6, GLASS)
+	K.box(door, "Transom", math.min(s * 0.8, s * 8.5), math.max(s * 0.8, s * 8.5), 33, 39.5, ZF + 1.4, ZF + 1.6, GLASS)
 end
 K.box(door, "Slab", -12, 12, 3, 5, ZF, 34.5, SLAB)
 K.brick(door, 0, 5, 28.5, 18, 3, 9, RED, 4, 2)
@@ -80,7 +79,7 @@ K.box(roof, "TrayRim", -50.4, 50.4, 52, 60, 23, 35, CARD, "smooth")
 K.box(roof, "TrayRim", -50.4, 50.4, 52, 60, -35, -29, CARD, "smooth")
 K.box(roof, "TrayRim", -50.4, -44, 52, 60, -29, 23, CARD, "smooth")
 K.box(roof, "TrayRim", 44, 50.4, 52, 60, -29, 23, CARD, "smooth")
-corrugated(roof, -50.4, 50.4, -35, 35, 57.5, 59.95)
+corrugated(roof, -50.4, 50.4, -35, 35, 58.75, 59.95) -- a thin wavy line at the top of the rim, as today's
 for _, c in ipairs({ { -38, "white" }, { -23, "red" }, { -8, "teal" }, { 8, "yellow" }, { 23, "green" }, { 38, "white" } }) do
 	chalk(roof, "Chalk", Vector3.new(36, 9.5, 9.5), CFrame.new(c[1], 54.8, -3) * K.OUT, CHALK[c[2]])
 end
