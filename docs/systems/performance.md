@@ -128,6 +128,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `tools/art/pencil_case_hall_parts.luau` | Town rebuild: the pencil-case hall (rounded blue case, zipper, open trough with an eraser and pencils on top) from parts (274) |
 | `tools/art/glue_tower_parts.luau` | Town rebuild: the glue tower (rounded white bottle, blue label, framed windows, orange cap from discs) from parts (384) |
 | `tools/art/paint_palette_school_parts.luau` | Town rebuild: the paint-palette school (two-floor school, teal columns; the palette keeps today's shape in plain wood, paint blobs as discs) from parts (235) |
+| `tools/art/tape_dispenser_depot_parts.luau` | Town rebuild: the tape dispenser depot (red dispenser body with garage doors, cutter teeth, closed tape roll from cylinders) from parts (150) |
 | `tools/art/town_measure.luau` | Copies today's building to a compare spot and ray-scans one wall a ray per stud |
 | `tools/art/town_depth.py` | Draws the wall scans as depth pictures (windows, ledges, rings show as shades) |
 | `tools/art/town_features.py` | Reads one wall scan as numbers: wall depth, outline bands, every window and ledge |
