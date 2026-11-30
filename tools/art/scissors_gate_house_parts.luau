@@ -17,7 +17,10 @@ local CARD, EDGE = Color3.fromRGB(214, 150, 92), Color3.fromRGB(198, 138, 76)
 local CREAM, GLASS, LOOPGLASS = Color3.fromRGB(223, 207, 163), Color3.fromRGB(4, 69, 173), Color3.fromRGB(5, 95, 176)
 local ROOF, DOOR, BLUE = Color3.fromRGB(8, 103, 217), Color3.fromRGB(8, 89, 186), Color3.fromRGB(8, 74, 156)
 local YELLOW, RED, SILVER = Color3.fromRGB(229, 194, 24), Color3.fromRGB(205, 16, 12), Color3.fromRGB(176, 175, 172)
+local TAPE = Color3.fromRGB(201, 186, 147) -- corner tape 10% under CREAM: full cream read as stone quoins (review)
+local GLINT = Color3.fromRGB(110, 170, 230) -- one light streak across each loop's glass, as today's
 local function deco(p) p.CanCollide = false; return p end
+local function plastic(p) p.Material = Enum.Material.Plastic; return p end -- the red toy: SmoothPlastic shone like a balloon
 local function dark(c, k) return Color3.new(c.R * k, c.G * k, c.B * k) end
 local function rotZ(x, y, z, deg) return CFrame.new(x, y, z) * CFrame.Angles(0, 0, math.rad(deg)) end
 
@@ -49,8 +52,8 @@ local tape = K.module("Tape")
 local function wrap(xo, zo, sx, sz, y0, y1, w, t) -- corner at (xo, zo); the faces looking +-x and +-z
 	local zA, zB = zo - sz * (w - 0.2), zo + sz * 0.2
 	local xA, xB = xo - sx * (w - 0.2), xo + sx * 0.2
-	deco(K.box(tape, "Tape", math.min(xo, xo + sx * t), math.max(xo, xo + sx * t), y0, y1, math.min(zA, zB), math.max(zA, zB), CREAM))
-	deco(K.box(tape, "Tape", math.min(xA, xB), math.max(xA, xB), y0, y1, math.min(zo, zo + sz * t), math.max(zo, zo + sz * t), CREAM))
+	deco(K.box(tape, "Tape", math.min(xo, xo + sx * t), math.max(xo, xo + sx * t), y0, y1, math.min(zA, zB), math.max(zA, zB), TAPE))
+	deco(K.box(tape, "Tape", math.min(xA, xB), math.max(xA, xB), y0, y1, math.min(zo, zo + sz * t), math.max(zo, zo + sz * t), TAPE))
 end
 for _, s in ipairs(posts) do
 	local xo, zo = s[1] * 47.2, s[2] > 0 and 29.6 or -45.1
@@ -68,7 +71,7 @@ for _, s in ipairs(posts) do
 	wrap(xo, zo, s[1], s[2], TOP - 0.1, RTOP + 0.3, 7, 0.3)
 	local x0, z0 = xo - s[1] * 7.8, zo - s[2] * 7.8
 	deco(K.box(tape, "Tape", math.min(x0, xo + s[1] * 0.3), math.max(x0, xo + s[1] * 0.3), RTOP, RTOP + 0.35,
-		math.min(z0, zo + s[2] * 0.3), math.max(z0, zo + s[2] * 0.3), CREAM))
+		math.min(z0, zo + s[2] * 0.3), math.max(z0, zo + s[2] * 0.3), TAPE))
 end
 
 -- WINDOWS: thick cream frames, blue glass, a cream cross; two a floor on every side (front 17 wide, sides 19, back 20)
@@ -109,18 +112,29 @@ for _, p in ipairs(door:GetChildren()) do if p.Name == "Stud" then deco(p) end e
 -- cream tape across each, the round pivot, a silver diamond behind it and the red shanks up to the kept handles
 local sc = K.module("Scissors")
 local BZ0, BZ1 = Z1, 32.4 -- blades stand 3.8 out of the wall
+local BEVEL, BLADETAPE = Color3.fromRGB(120, 120, 118), Color3.fromRGB(200, 191, 168)
 K.part(sc, "Blade", Vector3.new(9, 60.4, BZ1 - BZ0), rotZ(-18.69, 41.53, (BZ0 + BZ1) / 2, -25.9), SILVER)
 K.part(sc, "Blade", Vector3.new(9, 60.7, BZ1 - BZ0), rotZ(17.0, 41.54, (BZ0 + BZ1) / 2, 26.6), SILVER)
-deco(K.part(sc, "BladeTape", Vector3.new(12, 5, 0.3), rotZ(-14.5, 49.8, BZ1 + 0.15, -25.9), CREAM))
-deco(K.part(sc, "BladeTape", Vector3.new(12, 5, 0.3), rotZ(14.2, 47.2, BZ1 + 0.15, 26.6), CREAM))
+-- the bevel: a darker strip down each blade's inner edge (toward the door)
+deco(K.part(sc, "Bevel", Vector3.new(1.2, 60.4, BZ1 - BZ0 + 0.2), rotZ(-18.69, 41.53, (BZ0 + BZ1) / 2 + 0.1, -25.9) * CFrame.new(3.9, 0, 0), BEVEL))
+deco(K.part(sc, "Bevel", Vector3.new(1.2, 60.7, BZ1 - BZ0 + 0.2), rotZ(17.0, 41.54, (BZ0 + BZ1) / 2 + 0.1, 26.6) * CFrame.new(-3.9, 0, 0), BEVEL))
+-- today's blade tapes are faint, near the blade colour: halfway from cream to the grey
+deco(K.part(sc, "BladeTape", Vector3.new(12, 5, 0.3), rotZ(-14.5, 49.8, BZ1 + 0.35, -25.9), BLADETAPE))
+deco(K.part(sc, "BladeTape", Vector3.new(12, 5, 0.3), rotZ(14.2, 47.2, BZ1 + 0.35, 26.6), BLADETAPE))
 deco(K.part(sc, "Tang", Vector3.new(11, 11, 3.4), rotZ(-0.5, 66.5, 31.3, 45), SILVER))
 K.part(sc, "Pivot", Vector3.new(2, 13, 13), CFrame.new(-0.8, 66, 33.4) * K.OUT, SILVER, nil, K.Cyl)
 deco(K.part(sc, "PivotCap", Vector3.new(1.3, 8.5, 8.5), CFrame.new(-0.6, 66.3, 35.05) * K.OUT, dark(SILVER, 1.06), nil, K.Cyl))
-K.part(sc, "Shank", Vector3.new(11, 10.6, 4.4), rotZ(-12.75, 74.75, 31.8, 9), RED)
-K.part(sc, "Shank", Vector3.new(11, 10.7, 4.4), rotZ(12, 74.75, 31.8, -11.9), RED)
+plastic(K.part(sc, "Shank", Vector3.new(11, 10.6, 4.4), rotZ(-12.75, 74.75, 31.8, 9), RED))
+plastic(K.part(sc, "Shank", Vector3.new(11, 10.7, 4.4), rotZ(12, 74.75, 31.8, -11.9), RED))
+-- under each shank a red wedge tapering down to a point tucked behind the pivot disc, as today's: right angle at the
+-- shank's inner bottom corner, the point straight below it, the far corner at its outer bottom corner
+plastic(K.part(sc, "ShankTip", Vector3.new(4.4, 6.9, 10.8), CFrame.fromMatrix(Vector3.new(-11.9, 66.95, 31.8),
+	Vector3.new(0, 0, 1), Vector3.new(0, -1, 0), Vector3.new(1, 0, 0)), RED, nil, nil, "WedgePart"))
+plastic(K.part(sc, "ShankTip", Vector3.new(4.4, 7.1, 11.3), CFrame.fromMatrix(Vector3.new(10.65, 67.05, 31.8),
+	Vector3.new(0, 0, -1), Vector3.new(0, -1, 0), Vector3.new(-1, 0, 0)), RED, nil, nil, "WedgePart"))
 
 -- Handles: today's topper piece (the two loops and their roof, which the new roof covers), stripped of its pictures,
--- plain red. Its glass and cream rims become plain parts: an oval (box + two round ends) through each loop, cream under
+-- plain red Plastic. Its glass and cream rims become plain parts: an oval (box + two round ends) through each loop, cream under
 -- blue, standing just proud of the loop's recesses on both faces (front 32-33, back 26-27) and under its red faces
 -- (front 33.5-34, back 25.5); a cream tape over the front half of each loop's outer edge
 local handles = K.module("Handles")
@@ -133,7 +147,7 @@ for _, p in ipairs(workspace.Arena.CityToys:GetChildren()) do
 		end
 		q.TextureID = ""
 		q.CFrame = PLACE * TOWN:Inverse() * p.CFrame
-		q.Name = "Handles"; q.Color = RED; q.Material = Enum.Material.SmoothPlastic; q.MaterialVariant = ""
+		q.Name = "Handles"; q.Color = RED; q.Material = Enum.Material.Plastic; q.MaterialVariant = ""
 		q.Parent = handles
 	end
 end
@@ -148,6 +162,9 @@ end
 for _, l in ipairs({ { -20.3, 98, 4, 33.05 }, { 21.4, 98.3, -5, 33.45 } }) do
 	oval("Rim", l[1], l[2], 16.5, 27, 25.95, l[4], l[3], CREAM)
 	oval("Glass", l[1], l[2], 10.5, 21, 25.75, l[4] + 0.2, l[3], LOOPGLASS)
+	-- the streak rising to the right across the glass, a little above its middle
+	deco(K.part(handles, "Glint", Vector3.new(11, 1.2, 0.1), CFrame.new(l[1], l[2], l[4] + 0.25) * CFrame.Angles(0, 0, math.rad(l[3]))
+		* CFrame.new(0.8, 2, 0) * CFrame.Angles(0, 0, math.pi / 4), GLINT))
 end
 deco(K.box(handles, "LoopTape", -36.2, -32.4, 98, 103.5, 29.5, 33.8, CREAM))
 deco(K.box(handles, "LoopTape", 32.6, 37.0, 97, 102.5, 29.5, 34.3, CREAM))
