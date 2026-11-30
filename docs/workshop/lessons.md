@@ -52,6 +52,11 @@ mistake would be easy to make twice.
 - **Studio Play frame rate read from a tool is capped when Studio isn't the window in front** (2026-11-30): RenderStepped
   counted 15 fps in the menu, over the town, with all shading hidden and with all 12,965 rebuilt parts hidden; Stats
   CPU ~60 ms either way. Measure with Studio in front (ask Alan) or on a published build, never from a background run.
+  **Live reading while Alan plays** (2026-11-30): he cannot type and fly at once, so don't ask him to call out spots.
+  One `execute_luau` on the Client starts a RenderStepped recorder that keeps half-second bins (frames, slowest frame,
+  `Stats` render times, draw calls, camera spot, his plane's `State`) in `_G`; a background PowerShell logs the front
+  window (`GetForegroundWindow`) every 0.25 s. He plays, types "done"; read `_G`, keep only bins with Studio in front,
+  sort by plane state (DESK = hangar, FLYING = match).
 - **Team Create shuts down after big bursts** (2026-11-30): the shared session's server closed the place three times
   ("The server has shut down", code 288; nothing in the local log) a minute or two after thousands of changes at once
   (10,000 parts moved; 2,800 preview Textures added and removed twice). The same 12,800 changes in steps of 250 with
