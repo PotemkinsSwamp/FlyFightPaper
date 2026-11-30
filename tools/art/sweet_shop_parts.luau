@@ -247,9 +247,10 @@ for i = 0, 9 do
 	deco(K.part(roof, "Flag", Vector3.new(0.2, h, w / 2), CFrame.fromMatrix(Vector3.new(xc + w / 4, top - h / 2, -22), -Vector3.zAxis, -Vector3.yAxis), col, nil, nil, "WedgePart"))
 end
 
--- LOLLIPOP: today's topper piece (the round disc on two little legs and a stand), stripped of its pictures, plain cream.
--- The red swirl is plain parts on both faces: six arms curving clockwise from the centre out (thin boxes a
--- stud long along each arm, leaning back with the face; they stop a stud short of the rim, where it rounds off), and the stand gets a wooden board over it.
+-- LOLLIPOP: today's topper piece (the round disc on two little legs and a stand) with today's own swirl picture shrunk
+-- to 256 px (gaps between its islands filled: tools/art/fill_gaps.py --uv), instead of its 1024 pictures; the stand gets
+-- a wooden board over it. (Plain-part swirls read as shards at an angle and stopped short of the rim.)
+local LOLLY_PICTURE = "rbxassetid://126146937790914" -- assets/models/sweet-shop/lollipop-256.png (.upload.json)
 local lolly = K.module("Lollipop")
 local TOWN = CFrame.new(-869.0, 0.6, -74.9) * CFrame.Angles(0, -math.rad(-180) + math.pi, 0)
 for _, p in ipairs(workspace.Arena.CityToys:GetChildren()) do
@@ -258,60 +259,12 @@ for _, p in ipairs(workspace.Arena.CityToys:GetChildren()) do
 		for _, c in ipairs(q:GetDescendants()) do
 			if c:IsA("SurfaceAppearance") or c:IsA("Decal") or c:IsA("Texture") then c:Destroy() end
 		end
-		q.TextureID = ""
+		q.TextureID = LOLLY_PICTURE
 		q.CFrame = PLACE * TOWN:Inverse() * p.CFrame
 		q.Name = "Lollipop"; q.Color = LOLLY; q.Material = Enum.Material.Plastic; q.MaterialVariant = ""
 		q.Parent = lolly
 	end
 end
 K.box(lolly, "Stand", -2.8, 12.3, 67, 69.8, -0.8, 14, WOOD, "wood")
-local CX, CY, RF = 8.6, 88.75, 15.6
-local RMAX, WF = 16.4, 0.95 -- no corner near the rim (17: corners past ~16.5 showed outside it as red slivers); arm width (red as wide as cream, measured on a straight shot)
--- the band's angle (degrees) at f = r / RF, measured on a straight shot of today's: it curves hard near the middle and
--- straightens towards the rim, about 110 degrees clockwise in all
-local function theta(f) return 91.5 - 173.3 * f + 66.7 * f * f end
-local function dtheta(r) return math.rad(math.abs(-173.3 + 133.4 * r / RF)) / RF end -- turn per stud outwards
--- each face is flat to r 11, leans back 0.27 a stud to r 16, then rounds off over the rim (scan of today's disc)
-local function slope(r, side) return side * (r <= 11 and 0 or r <= 16 and -0.27 or -1.9) end
-local function zFace(r, side)
-	local d = 0.27 * math.clamp(r - 11, 0, 5) + 1.9 * math.max(0, r - 16)
-	return side > 0 and 7 - d or 0.6 + d * 0.93
-end
-local function normal(r, radial, side) return (Vector3.new(0, 0, side) - radial * slope(r, side) * side).Unit end
-local RS = { 0.5, 2 }
-for r = 3, 16 do table.insert(RS, r) end
-table.insert(RS, 16.3) -- past this the rim rounds off too fast: a flat piece there stood out like a flag
-for k = 0, 5 do
-	for _, side in ipairs({ 1, -1 }) do
-		-- both faces swirl clockwise outwards as seen from their own side (the back one is the front's mirror image)
-		local function at(r)
-			local t = math.rad(side > 0 and theta(r / RF) or 180 - theta(r / RF)) + k * math.rad(60)
-			local radial = Vector3.new(math.cos(t), math.sin(t), 0)
-			return Vector3.new(CX + r * math.cos(t), CY + r * math.sin(t) * 0.96, zFace(r, side)) + normal(r, radial, side) * (side > 0 and 0.6 or 0.7) -- clear of the disc's relief
-		end
-		for i = 1, #RS - 1 do
-			local a, b, rm = at(RS[i]), at(RS[i + 1]), (RS[i] + RS[i + 1]) / 2
-			-- an arm is 1/12 of the turn wide measured across it (narrower where it runs round, not out)
-			local w = WF * 2 * math.pi * rm / 12 * math.cos(math.atan(rm * dtheta(rm)))
-			local along = (b - a).Unit
-			local radial = Vector3.new((a.X + b.X) / 2 - CX, (a.Y + b.Y) / 2 - CY, 0).Unit
-			-- the width stays across the face (a gentle lean even near the rim, or a piece running down the rim turns edge-on)
-			local across = normal(math.min(rm, 15), radial, side):Cross(along).Unit
-			local s0, s1 = -0.3, (b - a).Magnitude + (i < #RS - 1 and 0.3 or 0) -- along the arm from a, 0.6 overlap
-			local function worst(e)
-				local m = 0
-				for _, sa in ipairs({ -1, 1 }) do
-					local c = a + along * e + across * sa * w / 2
-					m = math.max(m, Vector3.new(c.X - CX, (c.Y - CY) / 0.96, 0).Magnitude)
-				end
-				return m
-			end
-			while s1 > s0 + 0.5 and worst(s1) > RMAX do s1 -= 0.2 end
-			local p = K.part(lolly, "Swirl", Vector3.new(w, 0.2, s1 - s0), CFrame.fromMatrix(a + along * (s0 + s1) / 2, across, along:Cross(across)), RED)
-			p.Material = Enum.Material.Plastic
-		end
-	end
-end
-for _, p in ipairs(lolly:GetChildren()) do if p.Name == "Swirl" then deco(p) end end
 
 return K.finish()

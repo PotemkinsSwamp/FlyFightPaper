@@ -1,0 +1,24 @@
+{
+  "path": "operations/e40f4264-6f06-46c9-997c-123207d82902",
+  "operationId": "e40f4264-6f06-46c9-997c-123207d82902",
+  "done": true,
+  "response": {
+    "path": "assets/126146937790914",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-11-30T17:46:06.314Z",
+    "assetId": "126146937790914",
+    "displayName": "FFP lollipop 256",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}
