@@ -237,3 +237,11 @@ Steps 1-3: $0 (code, place settings, a few tiny uploads). Step 4: Codex on Alan'
   menus 6.6, planes 9.0, town arrived (Skip) 10.0, bar at 50% ~8 s. The rest is Roblox's own line of ~3,000 town
   files: 3,003 -> 64 between ~10 and ~45 s (v368 drained the same ~3,000 in ~25 s, so its speed varies join to join).
   Our queue no longer adds time; 30 s needs fewer or smaller town files at join.
+- 2026-11-30: phone join v1232: loading screen gone at 9.8 s, but ~800 files still waited after it (other screens
+  38.9, done 43.4) and the in-game menus were blurry ~30 s; the training board never sharpened (Alan). Changed (Alan's
+  go): no "free line" wait (1.0 s); phones send the town once the main menu's pictures are in, not the in-game ones too
+  (1.7 s); the in-game screens' 12 files drawn faintly for the whole visit (the engine throws away undrawn preloads);
+  the town's shapes asked for before the town is sent (server `TownShapeIds`); behind the menu only the hangar and
+  small screens (shop, emote shop, playtime map and training range load when opened: 124 files out of the line); the
+  bar follows only what the screen waits for (menus 40%, town arriving 10%, shapes 50%). Alan's Studio Play: menus 2.0,
+  shapes 3.5 (old 4.0), done 8.4. Next: Alan publishes, phone join (not cold; the log shows each step).

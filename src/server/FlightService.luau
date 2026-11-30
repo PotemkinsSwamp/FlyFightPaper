@@ -49,6 +49,13 @@ function Service.new()
   local hex=item:IsA("MeshPart") and colours[item.Name]
   if hex then item.Color=Color3.fromHex(hex) end
  end end
+ -- Every town shape's id, so a client asks for the shapes the moment its menu is in, ahead of the town and its
+ -- pictures (client/Loading; Alan's phone v1232: the shapes took 3.4 s of the 9.8, sharing the line with the pictures).
+ local shapeIds,seenShape={},{}
+ for _,model in self.town do for _,item in model:GetDescendants() do
+  if item:IsA("MeshPart") and item.MeshId~="" and not seenShape[item.MeshId] then seenShape[item.MeshId]=true;table.insert(shapeIds,item.MeshId) end
+ end end
+ Root:SetAttribute("TownShapeIds",table.concat(shapeIds," "))
  Players.PlayerAdded:Connect(function(player) task.delay(30,function() self:sendTown(player) end) end)
  self.planes=Instance.new("Folder");self.planes.Name="Planes";self.planes.Parent=workspace
  self.template=SS:WaitForChild("Assets"):WaitForChild("PaperPlane")

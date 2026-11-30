@@ -99,17 +99,7 @@ local function run()
 	local first = game.ReplicatedFirst.FlyFightPaper
 	lap(string.format("loading screen (queue %s, slowest %s%s)", tostring(first:GetAttribute("QueueAtStart")), tostring(first:GetAttribute("ArtSlowest")),
 		artFailed > 0 and (", " .. artFailed .. " failed") or ""))
-	-- A free line for the loading screen's own pictures (phone v364: they "arrived" in 1.3 s, yet the whole screen stayed
-	-- blurry until 35 s, as if the full-size pictures waited behind the menus): nothing else starts until the phone has
-	-- nothing waiting to download, 6 s at most.
-	local freeFrom, peak = os.clock(), 0
-	task.wait(0.5) -- (the screen draws and asks for its pictures)
-	while os.clock() - freeFrom < 6 do
-		peak = math.max(peak, Content.RequestQueueSize)
-		if Content.RequestQueueSize == 0 then break end
-		task.wait(0.1)
-	end
-	lap(string.format("free line (waiting %d)", peak))
+	-- (No "free line" wait here any more: it didn't help on phone v367, and cost phone v1232 a full second.)
 	-- Only the main menu's pictures before you get in (Alan 2026-11-29: phone v1170 waited 97 s for the menu, because
 	-- every screen's pictures, ~275, had to arrive first, and after 30 s the town's ~2,900 files jumped the line).
 	-- Then what playing needs (HUD, in-match menus, phone buttons), then the town; every other screen's pictures keep
@@ -117,7 +107,11 @@ local function run()
 	-- the plane pieces go in as the things themselves.
 	local MENU = { "mainmenu", "results" }
 	local PLAY = { "hud", "ingame", "deskMenu", "touch" }
-	local WORLD = { "range", "targets" }
+	-- Behind the menu, in this order: the hangar (where players go next), then the small screens a player meets soon.
+	-- Every other screen (shop, emote shop, playtime map, the training range) fetches its own pictures when opened
+	-- (Alan 2026-11-30: ~800 files still waited in line after the loading screen, keeping the in-game menus blurry
+	-- ~30 s; 124 of them were for screens nobody had opened yet).
+	local SOON = { "hangar", "hangarShelf", "tutorial", "unlock", "trainingboard", "settings" }
 	-- Pictures go in on picture labels: PreloadAsync doesn't fetch id text (see first/LoadingFirst).
 	local function image(id) local label = Instance.new("ImageLabel"); label.Image = id; return label end
 	-- A piece packed into a menu sheet (first/UISheets) loads as its sheet.
@@ -155,7 +149,7 @@ local function run()
 			end
 		end
 	end
-	local menus, play, world, screens = {}, {}, {}, {}
+	local menus, play, screens = {}, {}, {}
 	for _, name in MENU do walk(UIAssets[name], menus) end
 	-- The main menu's pictures stay drawn until the menu is up, like the loading screen's (first/LoadingFirst: the
 	-- engine throws away preloaded pictures nothing draws).
@@ -167,8 +161,7 @@ local function run()
 		end
 	end
 	for _, name in PLAY do walk(UIAssets[name], play) end
-	for _, name in WORLD do walk(UIAssets[name], world) end
-	walk(UIAssets, screens) -- every other screen (shop, hangar, map, emotes...), behind the menu
+	for _, name in SOON do walk(UIAssets[name], screens) end
 	local town, shapes = {}, {}
 	local function collect(parent)
 		-- Skin looks load when a plane wears one, not at join (Alan's phone v1170: ~1,800 of them were asked for).
@@ -186,7 +179,9 @@ local function run()
 	-- `limit` s per request at most: a few plane pieces kept in ReplicatedStorage never report back (2 s), and now and
 	-- then a town group of 40 doesn't either (real PC v328: 48 s on one; 12 s now). Each would hold a slot for good; it
 	-- keeps loading on its own. A part's time is logged when its last request is back; one never finished shows "cut"
-	-- (3 minutes in all, or nothing back for 45 s). The bar: menus its first 40%, the training range to 50%, the town the rest.
+	-- (3 minutes in all, or nothing back for 45 s). The bar follows only what the loading screen waits for (Alan
+	-- 2026-11-30: it didn't show the real loading): the menu's pictures 40%, the town arriving 10%, its shapes 50%, so
+	-- it's full as the screen closes. The rest loads on behind and has no share.
 	local queue, nextJob, running, closed, failures = {}, 1, 0, false, 0
 	-- The load recorder (server LoadLog): this join's times so far, read later in Studio.
 	local function report()
@@ -235,12 +230,11 @@ local function run()
 		end
 		running -= 1
 	end
-	local menuPart = add("menus", menus, 1, 8, 0.25)
-	local playPart = add("play screens", play, 1, 8, 0.1)
+	local menuPart = add("menus", menus, 1, 8, 0.4)
+	add("play screens", play, 1, 8, 0)
 	local playJobs = #queue
-	-- The other screens and the training range keep the line busy while the town's parts come in.
-	add("other screens", screens, 1, 8, 0.1)
-	add("range", world, 1, 8, 0.05)
+	-- The hangar and the small screens keep the line busy while the town's parts come in.
+	add("other screens", screens, 1, 8, 0)
 	-- The loading screen stays until Play is ready: the main menu's pictures and the town's shapes are in (Alan
 	-- 2026-11-29: "I don't like that the menu pops up before the load is finished"). Other screens and the town's
 	-- pictures go on behind; pictures sharpen as you play.
@@ -253,15 +247,30 @@ local function run()
 	local touch = game:GetService("UserInputService").TouchEnabled
 	running = touch and 3 or 8
 	for _ = 1, running do task.spawn(worker) end
-	-- The server sends the town (streaming, docs/plan/LOAD-PLAN.md step 1) once the menu's and playing's pictures are
-	-- in (phones) or asked for (PC), so its ~2,900 files never queue in front of them (v358 waited: menus 35.5 s;
-	-- v361/v364 overlapped: 50.0/48.5 s).
-	while (if touch then playPart.done < playPart.total or menuPart.done < menuPart.total else nextJob <= playJobs) and os.clock() < stopAt do task.wait(0.05) end
+	-- The server sends the town (streaming, docs/plan/LOAD-PLAN.md step 1) once the main menu's pictures are in (phones)
+	-- or playing's are asked for (PC), so its files never queue in front of them (v358 waited: menus 35.5 s; v361/v364
+	-- overlapped: 50.0/48.5 s). Phones no longer wait for playing's pictures too (v1232: 1.7 s of the 9.8).
+	while (if touch then menuPart.done < menuPart.total else nextJob <= playJobs) and os.clock() < stopAt do task.wait(0.05) end
+	-- Playing's pictures (HUD, in-match menus, phone buttons: 12 files) all drawn now, almost see-through and near their
+	-- real size, for the whole visit: drawn, the engine asks for them all at once, ahead of the town's files, at full
+	-- size, and keeps them (it throws away a preloaded picture nothing draws, and a phone fetches one only as sharp as
+	-- it's drawn: lessons). Alan's phone v1232: they had been fetched again, small first, when the HUD first showed,
+	-- behind ~800 town files: in-game menus blurry for ~30 s.
+	-- ponytail: kept drawn for good (12 faint labels); drop each once its screen has shown, if they ever cost frames.
+	local keepPlay = Instance.new("ScreenGui")
+	keepPlay.Name, keepPlay.ResetOnSpawn, keepPlay.DisplayOrder = "KeepDrawnPlay", false, -10
+	for _, label in play do
+		if label:IsA("ImageLabel") then
+			label.Size, label.BackgroundTransparency, label.ImageTransparency = UDim2.fromScale(0.5, 0.5), 1, 0.99
+			label.Parent = keepPlay
+		end
+	end
+	keepPlay.Parent = Players.LocalPlayer.PlayerGui
 	-- The plane pieces just before the town is sent, all asked for at once (phone v390: one at a time after the town,
 	-- they waited behind its ~2,000 files and took 10 s at the end). Asked together, they sit in Roblox's line ahead of
 	-- the town's files. A few kept in ReplicatedStorage never report back, so the part counts as in after 20 s at most.
 	collect(Root:WaitForChild("Assets"))
-	local planePart = { name = "planes", total = math.max(#town, 1), done = 0, span = 0.05 }
+	local planePart = { name = "planes", total = math.max(#town, 1), done = 0, span = 0 }
 	table.insert(parts, planePart)
 	running += 1
 	for _, item in town do
@@ -282,8 +291,22 @@ local function run()
 		lap("planes")
 		running -= 1
 	end)
+	-- The town's shapes asked for now, ahead of the town and its pictures (server FlightService: TownShapeIds; Alan's
+	-- phone v1232: they took 3.4 s of the 9.8, sharing the line with the town's pictures). The check below, once the
+	-- town is in, still decides when they're all here; this only puts them first in line.
+	for id in string.gmatch(Root:GetAttribute("TownShapeIds") or "", "%S+") do
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshId = id
+		task.spawn(pcall, Content.PreloadAsync, Content, { mesh })
+	end
+	local arrivePart = { name = "town arriving", total = 1, done = 0, span = 0.1 }
+	local shapePart = { name = "town shapes", total = 1, done = 0, span = 0.5 }
+	table.insert(parts, arrivePart)
+	table.insert(parts, shapePart)
 	Root:WaitForChild("RoundAction"):FireServer("sendTown")
 	Loading.waitTown()
+	arrivePart.done = 1
+	progress()
 	lap("town arrived")
 	-- The town's shapes, asked for here so we know when they're in (GetAssetFetchStatus said "None" for 613 of 747
 	-- shapes Studio was already drawing). Each goes in as a childless copy of one piece per shape, so only the shape
@@ -302,14 +325,20 @@ local function run()
 			end
 		end
 		local lastBack = os.clock()
+		shapePart.total = math.max(#copies, 1)
 		for _, copy in copies do
-			task.spawn(function() pcall(Content.PreloadAsync, Content, { copy }); back += 1; lastBack = os.clock() end)
+			task.spawn(function()
+				pcall(Content.PreloadAsync, Content, { copy }); back += 1; lastBack = os.clock()
+				shapePart.done = math.min(back, shapePart.total); progress()
+			end)
 		end
 		-- Done when all are back, or 98% are and nothing has come back for 5 s (phone v1174: 3 of 747 never reported
 		-- back and held Play for the whole 45 s).
 		local since = os.clock()
 		while back < #copies and not (back >= #copies * 0.98 and os.clock() - lastBack > 5) and os.clock() - since < SHAPES_WAIT do task.wait(0.1) end
 		for _, copy in copies do copy:Destroy() end
+		shapePart.done = shapePart.total
+		progress()
 		shapesDone = true
 		lap(string.format("town shapes (%d of %d)", back, #copies))
 		report() -- the times so far: the whole load can outlast a short visit on a phone (Alan 2026-11-29: no record)
@@ -317,7 +346,7 @@ local function run()
 	-- The town's own pictures: Roblox fetches every piece's shape and maps by itself as the town arrives (phone v368:
 	-- ~3,000 files waiting, all in by 33 s), so asking for them again only re-checked them (15 s more). Its share of
 	-- the bar follows Roblox's line instead, done once the line stays (nearly) empty for a second.
-	local townPart = { name = "town pictures", total = 1, done = 0, span = 0.45 }
+	local townPart = { name = "town pictures", total = 1, done = 0, span = 0 }
 	table.insert(parts, townPart)
 	running += 1
 	task.spawn(function()
