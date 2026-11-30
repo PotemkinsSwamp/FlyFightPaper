@@ -15,10 +15,10 @@ K.start("NewBookStackLookout", PLACE)
 -- glass, so it has its own. The house's red and blue are the water tower's toy-brick colours (within 5%).
 local RED, YELLOW = Color3.fromRGB(206, 24, 16), Color3.fromRGB(218, 165, 24)
 local GREEN, BLUE = Color3.fromRGB(26, 88, 40), Color3.fromRGB(28, 66, 155)
-local CREAM, GLASS = Color3.fromRGB(245, 226, 182), Color3.fromRGB(0, 73, 155) -- window frames, panes
-local GLINT = Color3.fromRGB(150, 190, 240) -- the light streak across each pane
-local PAGE = Color3.fromRGB(250, 248, 228) -- page edges
-local LINE = PAGE:Lerp(Color3.new(), 0.12) -- thin page lines on the page edges
+local CREAM, GLASS = Color3.fromRGB(255, 248, 224), Color3.fromRGB(0, 73, 155) -- window frames (lighter than the pages), panes
+local GLINT = Color3.fromRGB(110, 165, 235) -- one thin light streak across each pane (batch 2 review)
+local PAGE = Color3.fromRGB(240, 234, 208) -- page edges
+local LINE = PAGE:Lerp(Color3.new(), 0.065) -- thin page lines on the page edges, a shade darker
 -- its own: the ruler and its tick marks (no K.C colour is wood). The ruler is plain plastic: in the shared wood
 -- material it read 25% too dark in town even at full colour. The lookout house is bright toy brick.
 local WOOD, TICK, NOTCH = Color3.fromRGB(240, 160, 80), Color3.fromRGB(92, 56, 28), Color3.fromRGB(170, 110, 55)
@@ -58,7 +58,7 @@ local win = K.module("Windows")
 local function window(m, cf, w, h, frame, glass, border, proud)
 	K.window(m, cf, w, h, frame, glass, border, proud)
 	local l = (math.min(w, h) - 2 * border) * 1.41 - 1.5 -- corner to corner, inside the pane
-	deco(K.part(m, "Glint", Vector3.new(l, 3, 0.1), cf * CFrame.new(0, 0, proud + 0.35) * CFrame.Angles(0, 0, math.pi / 4), GLINT))
+	deco(K.part(m, "Glint", Vector3.new(l, 1.2, 0.1), cf * CFrame.new(0, 0, proud + 0.35) * CFrame.Angles(0, 0, math.pi / 4), GLINT))
 end
 for _, y in ipairs({ 12.5, 33, 56, 77.5, 99.5, 122 }) do
 	for _, x in ipairs({ -28, 24 }) do window(win, K.front(x, y, ZF - 0.1), 14, 13.5, CREAM, GLASS, 2.5, 1.6) end
@@ -83,9 +83,10 @@ K.box(door, "Step", -17, 12.5, 0, 5, 20, 41.5, K.C.blue)
 -- dark tick
 local ruler = K.module("Ruler")
 K.box(ruler, "Ruler", -61, 61, 134, 143, -41.4, 28.5, WOOD)
+deco(K.box(ruler, "FrontSkin", -61, 61, 134, 143, 28.5, 28.6, WOOD:Lerp(Color3.new(), 0.12))) -- today's front reads darker
 for i = 0, 48 do
 	local x, long = -57 + i * 19 / 8, i % 8 == 0
-	deco(K.box(ruler, "Tick", x - 0.22, x + 0.22, long and 137 or 140.5, 143.08, long and 22 or 25.5, 28.58, long and TICK or NOTCH))
+	deco(K.box(ruler, "Tick", x - 0.22, x + 0.22, long and 137 or 140.5, 143.08, long and 22 or 25.5, 28.68, long and TICK or NOTCH))
 end
 
 -- The lookout house: red brick walls with darker course lines and staggered joints (bricks 6.5 x 3, as today's), a
