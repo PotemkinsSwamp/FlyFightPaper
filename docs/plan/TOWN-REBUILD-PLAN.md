@@ -73,6 +73,9 @@ scissors gate house 40 (1), glue tower 39, tape dispenser depot 39 (1), paint-pa
 **Batch 6, the small ones** (~151 -> 1): ruler-stilt tower 25, pencil-tin tower 25, sticky-note tower 24, log-cabin
 tower 24 (logs = wood cylinders), chalk-box depot 18, block arch 18 (arch shape: 1), shoebox hall 17.
 
+**Shading pass, after all six batches are in town** (Alan, 2026-11-30): the rebuilt buildings lack the soft painted
+shading today's pictures carry. One shared way for the whole town, planned as a how-it-works note for Alan's OK first.
+
 Later, only if a phone join still waits: cars, lamps, trees and the playground (~270 files), then the rug (284).
 
 ## Keeping the game working throughout
