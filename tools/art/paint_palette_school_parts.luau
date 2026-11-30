@@ -116,7 +116,7 @@ K.box(roof, "Tape", -3, 3.5, 69, 69.12, 27.8, 33.1, CREAM) -- the front tape's e
 local pal = K.module("Palette")
 local TOWN = CFrame.new(868.8, 0.6, 448.1) * CFrame.Angles(0, -math.rad(90) + math.pi, 0)
 local AZ, S = -6.89, 0.975
-for _, p in workspace.Arena.CityToys:GetChildren() do
+for _, p in (game.ServerStorage:FindFirstChild("TownOld") and game.ServerStorage.TownOld:FindFirstChild("paint-palette-school") or workspace.Arena.CityToys):GetChildren() do
 	if p:IsA("MeshPart") and p.Name == "paint-palette-school/7-roof" and not p:GetAttribute("Rebuilt") then
 		local q = p:Clone()
 		for _, c in q:GetDescendants() do

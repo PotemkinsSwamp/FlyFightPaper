@@ -150,7 +150,7 @@ for _, p in ipairs(tape:GetChildren()) do p.CanCollide = false end
 -- The egg carton: today's shape kept (no plain part makes the cups; today the lid's top and all 15 cups are one
 -- shape), stripped of its pictures, plain pulp cardboard.
 local B = CFrame.new(-640.3, 0.6, 559.6) -- today's centre; yaw -180 leaves no turn
-for _, p in workspace.Arena.CityToys:GetChildren() do
+for _, p in (game.ServerStorage:FindFirstChild("TownOld") and game.ServerStorage.TownOld:FindFirstChild("egg-carton-market") or workspace.Arena.CityToys):GetChildren() do
 	if p:IsA("MeshPart") and p.Name == "egg-carton-market/8-topper" and not p:GetAttribute("Rebuilt") then
 		local q = p:Clone()
 		for _, c in q:GetDescendants() do

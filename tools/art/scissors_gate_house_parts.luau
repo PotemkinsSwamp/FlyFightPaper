@@ -139,7 +139,7 @@ plastic(K.part(sc, "ShankTip", Vector3.new(4.4, 7.1, 11.3), CFrame.fromMatrix(Ve
 -- (front 33.5-34, back 25.5); a cream tape over the front half of each loop's outer edge
 local handles = K.module("Handles")
 local TOWN = CFrame.new(-870.9, 0.6, 98.6) * CFrame.Angles(0, -math.rad(-90) + math.pi, 0)
-for _, p in ipairs(workspace.Arena.CityToys:GetChildren()) do
+for _, p in ipairs((game.ServerStorage:FindFirstChild("TownOld") and game.ServerStorage.TownOld:FindFirstChild("scissors-gate-house") or workspace.Arena.CityToys):GetChildren()) do
 	if p:IsA("MeshPart") and p.Name == "scissors-gate-house/8-topper" and not p:GetAttribute("Rebuilt") then
 		local q = p:Clone()
 		for _, c in ipairs(q:GetDescendants()) do

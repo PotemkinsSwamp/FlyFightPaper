@@ -66,7 +66,7 @@ K.box(door, "Step", -13, 15, 0, 6, Z1, 38.8, BLUE).Material = Enum.Material.Plas
 local puff = K.module("Puff")
 local TOWN = CFrame.new(-82.3, 0.6, -212.9) * CFrame.Angles(0, -math.rad(90) + math.pi, 0)
 local AXIS, S = Vector3.new(0.55, 0, -8.25), 0.95
-for _, p in workspace.Arena.CityToys:GetChildren() do
+for _, p in (game.ServerStorage:FindFirstChild("TownOld") and game.ServerStorage.TownOld:FindFirstChild("tissue-box-tower") or workspace.Arena.CityToys):GetChildren() do
 	if p:IsA("MeshPart") and p.Name:find("^tissue%-box%-tower/%d+%-topper") and not p:GetAttribute("Rebuilt") then
 		local q = p:Clone()
 		for _, c in q:GetDescendants() do

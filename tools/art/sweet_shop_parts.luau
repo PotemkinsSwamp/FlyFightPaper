@@ -253,7 +253,7 @@ end
 local LOLLY_PICTURE = "rbxassetid://126146937790914" -- assets/models/sweet-shop/lollipop-256.png (.upload.json)
 local lolly = K.module("Lollipop")
 local TOWN = CFrame.new(-869.0, 0.6, -74.9) * CFrame.Angles(0, -math.rad(-180) + math.pi, 0)
-for _, p in ipairs(workspace.Arena.CityToys:GetChildren()) do
+for _, p in ipairs((game.ServerStorage:FindFirstChild("TownOld") and game.ServerStorage.TownOld:FindFirstChild("sweet-shop") or workspace.Arena.CityToys):GetChildren()) do
 	if p:IsA("MeshPart") and p.Name == "sweet-shop/8-topper" and not p:GetAttribute("Rebuilt") then
 		local q = p:Clone()
 		for _, c in ipairs(q:GetDescendants()) do
