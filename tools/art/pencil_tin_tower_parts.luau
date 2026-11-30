@@ -55,8 +55,10 @@ for _, y in ipairs({ R, H - R }) do
 		end
 	end
 end
--- the silver rolled rim round the front face (it stands clear of the rounded edges, as today's)
-loop(tin, "Rim", CFrame.new(0, H / 2, D + 0.7), 49.2, 79.2, 9, 0.8, 3, SILVER)
+-- the silver rolled rim round the front face, lying on the rounded edge 6 in from the flat front (where that edge's
+-- surface is at z = D - R + sqrt(R^2 - 6^2)), so it touches the tin all round and clears the windows (Alan
+-- 2026-11-30: today's rim floats in front of the rounding, the old model's fault)
+loop(tin, "Rim", CFrame.new(0, H / 2, D - R + math.sqrt(R * R - 36) + 0.3), HX + 6, H / 2 - R + 6, 6, 0.8, 3, SILVER)
 
 -- Windows: cream frames standing 1.5 proud with tin-blue glass and a cream cross
 local win = K.module("Windows")

@@ -44,20 +44,21 @@ deco(K.box(win, "Pane", WX0 + 3, WX1 - 3, WY0 + 3, WY1 - 3, Z1, Z1 + 0.5, GLASS)
 deco(K.box(win, "Cross", -105.5, -103.5, WY0 + 3, WY1 - 3, Z1, Z1 + 2, BLUE))
 deco(K.box(win, "Cross", WX0 + 3, WX1 - 3, 47, 49, Z1, Z1 + 2, BLUE))
 
--- Door on the red block's front: wood frame 28 x 53 standing 1.5 out, red plank door 0.5 out with three dark joints,
--- a yellow knob, two wooden steps (lower 32 wide and 11 deep, upper 28 wide and 8 deep, 3 tall each)
+-- Door on the red block's front at the town's usual door size (Alan 2026-11-30: today's is twice the others; the town's
+-- doors average ~16 x 25): wood frame 22 x 28 standing 1.5 out, red plank door 16 x 25 0.5 out with three dark joints,
+-- a yellow knob, two wooden steps (lower 26 wide and 9 deep, upper 22 wide and 6 deep, 3 tall each)
 local door = K.module("Door")
-deco(K.box(door, "Frame", 91, 94, 6, 59, Z1, Z1 + 1.5, WOOD, "wood"))
-deco(K.box(door, "Frame", 116, 119, 6, 59, Z1, Z1 + 1.5, WOOD, "wood"))
-deco(K.box(door, "Frame", 94, 116, 56, 59, Z1, Z1 + 1.5, WOOD, "wood"))
-deco(K.box(door, "Door", 94, 116, 6, 56, Z1, Z1 + 0.5, RED))
+deco(K.box(door, "Frame", 94, 97, 6, 34, Z1, Z1 + 1.5, WOOD, "wood"))
+deco(K.box(door, "Frame", 113, 116, 6, 34, Z1, Z1 + 1.5, WOOD, "wood"))
+deco(K.box(door, "Frame", 97, 113, 31, 34, Z1, Z1 + 1.5, WOOD, "wood"))
+deco(K.box(door, "Door", 97, 113, 6, 31, Z1, Z1 + 0.5, RED))
 for k = 1, 3 do
-	local x = 94 + k * 22 / 4
-	deco(K.box(door, "Joint", x - 0.2, x + 0.2, 8, 54, Z1 + 0.5, Z1 + 0.6, dark(RED, 0.6)))
+	local x = 97 + k * 16 / 4
+	deco(K.box(door, "Joint", x - 0.2, x + 0.2, 7.5, 29.5, Z1 + 0.5, Z1 + 0.6, dark(RED, 0.6)))
 end
-deco(K.part(door, "Knob", Vector3.new(3, 3, 3), CFrame.new(112, 31, Z1 + 1), KNOB, nil, K.Ball))
-K.box(door, "Step", 89, 121, 0, 3, Z1, Z1 + 11, WOOD, "wood")
-K.box(door, "Step", 91, 119, 3, 6, Z1, Z1 + 8, WOOD, "wood")
+deco(K.part(door, "Knob", Vector3.new(2.5, 2.5, 2.5), CFrame.new(110.5, 18, Z1 + 1), KNOB, nil, K.Ball))
+K.box(door, "Step", 92, 118, 0, 3, Z1, Z1 + 9, WOOD, "wood")
+K.box(door, "Step", 94, 116, 3, 6, Z1, Z1 + 6, WOOD, "wood")
 
 -- The arch: between the outside half-ellipse (130 x 64) and the opening's (80 x 30.5), both round (0, 96); segment i
 -- runs from angle t0 to t1 on both curves. Each four-sided slab is two triangles, each triangle two wedges (as

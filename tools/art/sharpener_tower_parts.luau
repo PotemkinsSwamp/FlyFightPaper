@@ -19,7 +19,8 @@ local RED, YELLOW, BLUE = Color3.fromRGB(225, 22, 12), Color3.fromRGB(232, 172, 
 -- its own: the sharpener's metal (light edges, darker blade plate and slot), the light tape, pencil wood, and the
 -- shavings' orange wood and orange-red painted edge
 local METAL, EDGE = Color3.fromRGB(124, 122, 127), Color3.fromRGB(160, 160, 165)
-local PLATE, SLOT = Color3.fromRGB(170, 168, 165), Color3.fromRGB(60, 60, 64) -- the blade reads silver, lighter than the body
+local SLOT = Color3.fromRGB(40, 40, 44)
+local STEEL, EDGE_STEEL, SCREW = Color3.fromRGB(178, 182, 188), Color3.fromRGB(222, 226, 232), Color3.fromRGB(140, 144, 150) -- the blade on Roblox metal, lighter than the body
 local TAPE, WOOD = Color3.fromRGB(226, 210, 172), Color3.fromRGB(228, 160, 90) -- the pencil cup's tip wood (batch 3 review)
 local BAND, GLINT = Color3.fromRGB(245, 205, 140), Color3.fromRGB(100, 155, 230) -- the pale card under the corrugated edge
 local SHAVE, SHAVE_EDGE = Color3.fromRGB(240, 165, 85), Color3.fromRGB(250, 60, 25)
@@ -101,18 +102,20 @@ local function frustum(m, X0, X1, Z0, Z1, x0, x1, z0, z1, y0, y1, color, kind)
 end
 frustum(sh, SX0, SX1, SZ0, HZ1, TX0, TX1, TZ0, TZ1, HIP_Y, TOP_Y, METAL, "metal")
 
--- The blade on the front slope: light frame, silver plate, a thin dark slot along its top edge, the screw on the left
+-- The blade on the front slope, as on a real pencil sharpener (Alan 2026-11-30: today's square plate does not read as
+-- a blade): a narrow steel strip across the slope, its ground cutting edge a brighter line along the top, the dark
+-- slot the shavings come out of right above that edge, and one screw holding the blade's right end
 local blade = K.module("Blade")
 local A = math.atan(SLOPE)
 local function onSlope(x, y, out) -- a frame on the front slope at (x, y), +Z out of the slope
 	return CFrame.new(x, y, SZ1 - (y - FRONT_Y) * SLOPE) * CFrame.Angles(-A, 0, 0) * CFrame.new(0, 0, out)
 end
-local len = (136 - 104) / math.cos(A)
-K.part(blade, "BladeFrame", Vector3.new(34, len, 0.6), onSlope(-3, 120, 0.3), EDGE, "metal")
-K.part(blade, "Blade", Vector3.new(30, len - 4, 0.6), onSlope(-3, 120, 0.6), PLATE, "metal")
-K.part(blade, "Slot", Vector3.new(26, 2, 0.6), onSlope(-3, 133, 0.8), SLOT, "metal")
-K.part(blade, "Screw", Vector3.new(1, 6.5, 6.5), onSlope(-12, 122, 1.2) * K.OUT, EDGE, "metal", K.Cyl)
-K.part(blade, "ScrewSlot", Vector3.new(5, 0.8, 0.4), onSlope(-12, 122, 1.8), SLOT)
+local c = math.cos(A)
+K.part(blade, "Blade", Vector3.new(32, 9 / c, 0.6), onSlope(-1, 121.5, 0.3), STEEL, "steel")
+K.part(blade, "Edge", Vector3.new(32, 1.4 / c, 0.7), onSlope(-1, 126.3, 0.35), EDGE_STEEL, "steel")
+K.part(blade, "Slot", Vector3.new(30, 2.4 / c, 0.3), onSlope(-1, 128.3, 0.15), SLOT)
+K.part(blade, "Screw", Vector3.new(1.2, 5, 5), onSlope(10.5, 121.5, 0.9) * K.OUT, SCREW, "steel", K.Cyl)
+K.part(blade, "ScrewSlot", Vector3.new(3.8, 0.7, 0.3), onSlope(10.5, 121.5, 1.55) * CFrame.Angles(0, 0, math.rad(35)), SLOT)
 
 -- Windows: 2 x 3 on every wall, cream frames as thick as today's (2.5), 1 proud, a light streak across each pane
 local win = K.module("Windows")

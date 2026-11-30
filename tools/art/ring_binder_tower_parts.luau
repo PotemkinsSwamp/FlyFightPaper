@@ -16,7 +16,7 @@ K.start("NewRingBinderTower", PLACE)
 -- binder's teal-navy, its teal glass and the silver rings are its own (no K.C colour is near them).
 local COVER, FRAME = Color3.fromRGB(4, 76, 133), Color3.fromRGB(6, 80, 138)
 local PAGE, SILL = Color3.fromRGB(240, 222, 168), Color3.fromRGB(240, 212, 150)
-local GLASS, RING = Color3.fromRGB(80, 165, 187), Color3.fromRGB(200, 205, 210)
+local GLASS, RING = Color3.fromRGB(80, 165, 187), Color3.fromRGB(160, 164, 170) -- steel grey on Roblox metal (Alan 2026-11-30: the pale silver read as plastic)
 local DOOR, PANEL = Color3.fromRGB(215, 32, 20), Color3.fromRGB(185, 12, 8)
 -- step bricks: today's red is the door's (K.C.red read 25% dark), its blue and green lighter and bluer than K.C's
 local RED, BLUE, YELLOW, GREEN = DOOR, Color3.fromRGB(8, 105, 171), K.C.yellow, Color3.fromRGB(21, 140, 85)
@@ -74,22 +74,22 @@ local rings = K.module("Rings")
 local TUBE, N = 4.5, 24
 local function tube(a, b) -- a cylinder from a to b (and a ball at b)
 	local d = b - a
-	K.part(rings, "Tube", Vector3.new(d.Magnitude, TUBE, TUBE), CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.pi / 2, 0), RING, "metal", K.Cyl)
-	K.part(rings, "Joint", Vector3.new(TUBE, TUBE, TUBE), CFrame.new(b), RING, "metal", K.Ball)
+	K.part(rings, "Tube", Vector3.new(d.Magnitude, TUBE, TUBE), CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.pi / 2, 0), RING, "steel", K.Cyl)
+	K.part(rings, "Joint", Vector3.new(TUBE, TUBE, TUBE), CFrame.new(b), RING, "steel", K.Ball)
 end
 for _, x in ipairs({ -29.7, 30.3 }) do
 	local function at(t) return Vector3.new(x, 270 + 27.5 * math.sin(t), 42.5 * math.cos(t)) end
 	local t0, t1 = math.rad(-58), math.rad(238)
 	local prev = Vector3.new(x, 243, 17)
-	K.part(rings, "Joint", Vector3.new(TUBE, TUBE, TUBE), CFrame.new(prev), RING, "metal", K.Ball)
+	K.part(rings, "Joint", Vector3.new(TUBE, TUBE, TUBE), CFrame.new(prev), RING, "steel", K.Ball)
 	for i = 0, N do
 		local p = at(t0 + (t1 - t0) * i / N)
 		tube(prev, p); prev = p
 	end
 	tube(prev, Vector3.new(x, 243, -17))
 	for _, z in ipairs({ -17, 17 }) do
-		K.box(rings, "Foot", x - 6.5, x + 6.5, TOP + 2, 242, z - 6, z + 6, RING, "metal")
-		K.box(rings, "Foot", x - 5, x + 5, 242, 243, z - 4.5, z + 4.5, RING, "metal")
+		K.box(rings, "Foot", x - 6.5, x + 6.5, TOP + 2, 242, z - 6, z + 6, RING, "steel")
+		K.box(rings, "Foot", x - 5, x + 5, 242, 243, z - 4.5, z + 4.5, RING, "steel")
 	end
 end
 

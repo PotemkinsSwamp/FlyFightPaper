@@ -127,42 +127,36 @@ for _, sx in ipairs({ -1, 1 }) do
 		deco(sbox(pl, "Tab", sx, 89, 97, 0, 9.5, z0, z1, CREAM))
 	end
 end
-twoBrick(pl, 104, 0, 36.8, 1, 1, 13, 12, BLUE, YELLOW)
+twoBrick(pl, 104, 0, 36.8, 1, 1, 13, 12, BLUE)
 twoBrick(pl, -104, 0, 36.8, -1, 1, 13, 12, RED)
-twoBrick(pl, 104, 0, -36.8, 1, -1, 13, 12, GREEN, BLUE)
+twoBrick(pl, 104, 0, -36.8, 1, -1, 13, 12, GREEN)
 twoBrick(pl, -104, 0, -36.8, -1, -1, 13, 12, RED)
 
 -- Toy-brick columns up the outer corners: a skin on the front/back face (9 wide) and one on the side (5 wide), soft
--- darker joints every brick; the +X front corner's side alternates red and yellow, the +X back side turns green on top
+-- darker joints every brick; one colour per column on every face (Alan 2026-11-30: today's columns that change colour
+-- round the corner were the old model's fault)
 local col = K.module("Columns")
 local BR = (225 - 9.5) / 9 -- nine bricks from the plinth to the roof bricks
-local function column(sx, sz, cFace, cSide, sideList)
+local function column(sx, sz, cFace, cSide)
 	local fz0, fz1 = table.unpack(zr(sz, TZ, TZ + 0.8))
 	local sz0, sz1 = table.unpack(zr(sz, TZ - 4.5, TZ + 0.8))
 	sbox(col, "Column", sx, 95.5, X1 + 0.8, 9.5, 225, fz0, fz1, cFace)
-	local wrap = cSide == cFace and not sideList -- one colour round the corner: one joint box wraps both skins
+	local wrap = cSide == cFace -- one colour round the corner: one joint box wraps both skins
 	for k = 1, 8 do
 		local y = 9.5 + k * BR
 		if wrap then deco(sbox(col, "Joint", sx, 95.5, X1 + 0.9, y - 0.3, y + 0.3, zr(sz, TZ - 4.5, TZ + 0.9), dark(cFace, 0.6)))
 		else deco(sbox(col, "Joint", sx, 95.5, X1 + 0.8, y - 0.3, y + 0.3, zr(sz, TZ + 0.8, TZ + 0.9), dark(cFace, 0.6))) end
 	end
-	if sideList then -- one colour a brick
-		for k = 1, 9 do
-			local y0 = 9.5 + (k - 1) * BR
-			sbox(col, "Column", sx, X1, X1 + 0.8, y0, y0 + BR - 0.5, sz0, sz1, sideList[(k - 1) % #sideList + 1])
-		end
-	else
-		sbox(col, "Column", sx, X1, X1 + 0.8, 9.5, 225, sz0, sz1, cSide)
-		for k = 1, wrap and 0 or 8 do
-			local y = 9.5 + k * BR
-			deco(sbox(col, "Joint", sx, X1 + 0.8, X1 + 0.9, y - 0.3, y + 0.3, sz0, sz1, dark(cSide, 0.6)))
-		end
+	sbox(col, "Column", sx, X1, X1 + 0.8, 9.5, 225, sz0, sz1, cSide)
+	for k = 1, wrap and 0 or 8 do
+		local y = 9.5 + k * BR
+		deco(sbox(col, "Joint", sx, X1 + 0.8, X1 + 0.9, y - 0.3, y + 0.3, sz0, sz1, dark(cSide, 0.6)))
 	end
 end
 column(-1, 1, RED, RED)
-column(1, 1, BLUE, nil, { RED, YELLOW })
-column(1, -1, GREEN, nil, { YELLOW, YELLOW, YELLOW, YELLOW, YELLOW, YELLOW, YELLOW, GREEN, GREEN })
-column(-1, -1, YELLOW, RED)
+column(1, 1, BLUE, BLUE)
+column(1, -1, GREEN, GREEN)
+column(-1, -1, YELLOW, YELLOW)
 
 -- Roof: a toy brick on each tower corner (sitting on the rim, 10 tall), flag poles on cream discs, swallowtail flags
 local roof = K.module("Roof")

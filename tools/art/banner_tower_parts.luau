@@ -43,52 +43,43 @@ for _, sx in ipairs({ -1, 1 }) do
 end
 
 -- Toy-brick corner posts. Each section is a stack of bricks ~9 tall (fewer and taller than today's ~6, lessons: thin
--- joints read as dotted lines from afar), drawn as one box with soft darker joint rings; a colour skin on the x-facing
--- side where today's is two-coloured; the top section carries 2 x 2 studs. Ground posts have cream bands, upper posts
--- a cream block.
+-- joints read as dotted lines from afar), drawn as one box with soft darker joint rings; the top section carries 2 x 2
+-- studs. Ground posts have cream bands, upper posts a cream block. One brick colour per post on every face, brick all
+-- the way up (Alan 2026-11-30: today's two-coloured posts and half-cardboard upper fronts were the old model's faults).
 local posts = K.module("CornerPosts")
 local function post(x0, x1, z0, z1, sections)
-	local sx = x0 + x1 > 0 and 1 or -1
-	local xo = sx > 0 and x1 or x0
 	for i, s in ipairs(sections) do
-		local y0, y1, c, side = s[1], s[2], s[3], s[4]
+		local y0, y1, c = s[1], s[2], s[3]
 		if i == #sections then
 			K.brick(posts, (x0 + x1) / 2, y0, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, c)
 		else
-			K.box(posts, "Post", x0, x1, y0, y1, z0, z1, c, c == CARD and "smooth" or nil) -- kraft columns wear the walls' cardboard
-		end
-		if side then -- skin on the outer x face
-			K.box(posts, "PostSide", math.min(xo, xo + sx * 0.3), math.max(xo, xo + sx * 0.3), y0, y1, z0, z1, side)
+			K.box(posts, "Post", x0, x1, y0, y1, z0, z1, c)
 		end
 		if c ~= CREAM then
 			local n = math.max(1, math.round((y1 - y0) / 9))
 			for k = 1, n - 1 do
 				local y = y0 + k * (y1 - y0) / n
 				deco(K.box(posts, "Joint", x0 - 0.1, x1 + 0.1, y - 0.2, y + 0.2, z0 - 0.1, z1 + 0.1, c:Lerp(Color3.new(), 0.25)))
-				if side then
-					local xs = xo + sx * 0.3
-					deco(K.box(posts, "Joint", math.min(xs, xs + sx * 0.1), math.max(xs, xs + sx * 0.1), y - 0.2, y + 0.2, z0, z1, side:Lerp(Color3.new(), 0.25)))
-				end
 			end
 		end
 	end
 end
 -- corners: front-left, front-right, back-left, back-right
-local function ground(c, lowSide)
-	return { { G0, 47, c, lowSide }, { 47, 56, CREAM }, { 56, 86.5, c }, { 86.5, 96, CREAM }, { 96, G1 + 0.5, c } } -- top above the ruler band
+local function ground(c)
+	return { { G0, 47, c }, { 47, 56, CREAM }, { 56, 86.5, c }, { 86.5, 96, CREAM }, { 96, G1 + 0.5, c } } -- top above the ruler band
 end
 post(-65, -55.5, 29.7, 38.7, ground(RED))
-post(55.5, 65, 29.7, 38.7, ground(BLUE, YELLOW))
+post(55.5, 65, 29.7, 38.7, ground(BLUE))
 post(-65, -55.5, -51.2, -42.7, ground(YELLOW))
 post(55.5, 65, -51.2, -42.7, ground(GREEN))
-local function upper(c, brick, side, brickSide)
-	return { { G1, 131, c, side }, { 131, 139, CREAM }, { 139, 152.2, brick, brickSide } }
+local function upper(c)
+	return { { G1, 131, c }, { 131, 139, CREAM }, { 139, 152.2, c } }
 end
-post(-51, -42.5, 25.3, 33.2, upper(CARD, RED))
-post(42.5, 51, 25.3, 33.2, upper(CARD, BLUE, RED, RED))
-post(-51, -42.5, -44.7, -36.7, upper(YELLOW, YELLOW))
-post(42.5, 51, -44.7, -36.7, upper(GREEN, GREEN))
-post(-35.7, -27.5, 17.3, 24.7, { { U1, T1 + 0.4, YELLOW, BLUE } })
+post(-51, -42.5, 25.3, 33.2, upper(RED))
+post(42.5, 51, 25.3, 33.2, upper(BLUE))
+post(-51, -42.5, -44.7, -36.7, upper(YELLOW))
+post(42.5, 51, -44.7, -36.7, upper(GREEN))
+post(-35.7, -27.5, 17.3, 24.7, { { U1, T1 + 0.4, YELLOW } })
 post(27.5, 35.7, 17.3, 24.7, { { U1, T1 + 0.4, BLUE } })
 post(-35.7, -27.5, -36.7, -28.7, { { U1, T1 + 0.4, YELLOW } })
 post(27.5, 35.7, -36.7, -28.7, { { U1, T1 + 0.4, GREEN } })

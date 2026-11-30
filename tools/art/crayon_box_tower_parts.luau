@@ -94,8 +94,8 @@ end
 K.part(door, "Knob", Vector3.new(3, 3, 3), K.front(5.6, 24.2, ZF + 1.4), YELLOW, nil, K.Ball)
 
 -- Toy bricks on the corners: at the foot (15 square, out past both walls) and round the top (14 square, out 2).
--- Front-right is two-coloured as today: at the foot blue on the front and green on the side, at the top green with a
--- blue top.
+-- One colour per brick on every face (Alan 2026-11-30: today's front-right bricks, blue on the front and green on the
+-- side, were the old model's fault).
 local bricks = K.module("Bricks")
 local CORNERS = { { -1, 1, RED }, { 1, 1, PRINT }, { 1, -1, PRINT }, { -1, -1, YELLOW } }
 for _, c in ipairs(CORNERS) do
@@ -103,16 +103,6 @@ for _, c in ipairs(CORNERS) do
 	K.brick(bricks, sx * 42.95, 0, ZC + sz * 41.5, 15, 13, 15, c[3])
 	K.brick(bricks, sx * 41.8, 136.5, ZC + sz * 40, 14, 11.5, 14, c[3])
 end
-local function recolour(x, y0, y1, z0, z1, color) -- studs of the front-right bricks
-	for _, p in ipairs(bricks:GetChildren()) do
-		local q = K.PLACE:PointToObjectSpace(p.Position)
-		if p.Name == "Stud" and q.X > x and q.Y > y0 and q.Y < y1 and q.Z > z0 and q.Z < z1 then p.Color = color end
-	end
-end
-K.part(bricks, "Face", Vector3.new(15.2, 13, 0.3), K.front(42.95, 6.5, ZC + 49.15), BLUE)
-recolour(30, 10, 20, ZC + 41.5, 60, BLUE)
-K.part(bricks, "Top", Vector3.new(14.2, 0.3, 14.2), CFrame.new(41.8, 148.1, ZC + 40), BLUE)
-recolour(30, 140, 160, 0, 60, BLUE)
 
 -- Four crayons standing in the lid: body, two black bands under the tip, a tip of shrinking discs and a round nub.
 -- x, z, top, colour (front-left red, front-right blue, back-left yellow, back-right green)

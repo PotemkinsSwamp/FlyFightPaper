@@ -36,6 +36,7 @@ local KIND = {
 	paper = { Enum.Material.Fabric, "FFP Paper" }, edge = { Enum.Material.Cardboard, "FFP Edge" },
 	thin = { Enum.Material.Cardboard, "FFP Edge Thin" }, metal = { Enum.Material.Metal, "FFP Metal" },
 	wood = { Enum.Material.Wood, "FFP Wood" },
+	steel = { Enum.Material.Metal, "" }, -- Roblox's own metal: reads as metal in the classroom light (binder rings)
 }
 
 -- Colours already matched on screen in town (clock tower, notebook, abacus, brick water tower, 2026-11-30). Start a
