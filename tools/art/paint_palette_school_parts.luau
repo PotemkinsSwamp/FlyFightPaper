@@ -16,7 +16,7 @@ local YELLOW, RED, TEAL = Color3.fromRGB(236, 169, 10), Color3.fromRGB(235, 38, 
 local CREAM, GLASS, GLINT = Color3.fromRGB(238, 224, 175), Color3.fromRGB(0, 36, 190), Color3.fromRGB(40, 120, 215)
 local DOOR, KNOB = Color3.fromRGB(10, 62, 160), Color3.fromRGB(240, 190, 30)
 local SBLUE, SYELLOW, SRED = Color3.fromRGB(10, 60, 190), Color3.fromRGB(240, 176, 20), Color3.fromRGB(215, 20, 12)
-local WOOD, DECK, HANDLE = Color3.fromRGB(250, 172, 88), Color3.fromRGB(195, 115, 68), Color3.fromRGB(150, 90, 50)
+local WOOD, DECK, HANDLE = Color3.fromRGB(250, 172, 88), Color3.fromRGB(180, 105, 62), Color3.fromRGB(150, 90, 50)
 local FERRULE, HOLE, BAND = Color3.fromRGB(235, 235, 228), Color3.fromRGB(70, 45, 25), Color3.fromRGB(150, 100, 60)
 local PAINT = { red = Color3.fromRGB(225, 15, 15), yellow = Color3.fromRGB(245, 205, 0), blue = Color3.fromRGB(0, 68, 200),
 	green = Color3.fromRGB(0, 118, 38), purple = Color3.fromRGB(105, 25, 150) }
@@ -131,24 +131,42 @@ for _, p in workspace.Arena.CityToys:GetChildren() do
 		q.Parent = pal
 	end
 end
--- Paint blobs over the palette's own bumps: round lobes, each a wide disc and a narrower one on it (a soft edge), tilted
--- with the palette (its top: y = 75.51 - 0.0569 z, today's frame). Lobes fitted to today's height map: x, z, radius,
--- top over the palette.
+-- Paint blobs over the palette's own bumps (tilted with the palette, its top: y = 75.51 - 0.0569 z, today's frame), as
+-- tall as those bumps so no wood shows through (halving them would leave 76-84% of each bump bare): round base lobes to
+-- 3/4 of the top, a narrower top step fitted to where today's bump rises higher, and a near-white shine streak on each
+-- blob, as today's glossy paint. Lobes fitted to today's height map: x, z, radius, top.
 local TILT = math.atan(0.0569 / S)
-local function onPalette(x, z, r, y0, y1, color, name) -- a disc from y0 to y1 over the palette at today's (x, z)
+local function onPalette(x, z, r, y0, y1, color, name, shape) -- a disc (or ball) from y0 to y1 over the palette at today's (x, z)
 	local y = 75.51 + 0.0005 * x - 0.0569 * z
-	return plastic(K.part(pal, name, Vector3.new(y1 - y0, 2 * r * S, 2 * r * S),
-		CFrame.new(x * S, y + (y0 + y1) / 2, AZ + (z - AZ) * S) * CFrame.Angles(TILT, 0, 0) * K.UP, color, nil, K.Cyl))
+	local size = shape and Vector3.new(2 * r, 2 * r, 2 * r) or Vector3.new(y1 - y0, 2 * r * S, 2 * r * S)
+	return plastic(K.part(pal, name, size,
+		CFrame.new(x * S, y + (y0 + y1) / 2, AZ + (z - AZ) * S) * CFrame.Angles(TILT, 0, 0) * K.UP, color, nil, shape or K.Cyl))
 end
+local SHINE = Color3.fromRGB(248, 248, 244)
+local TOPS = { yellow = 2.97, blue = 2.67, green = 3.19, red = 3.73, purple = 3.27 }
 for _, b in ipairs({
-	{ "yellow", -13.5, -21.5, 11.0, 2.97 }, { "yellow", -14.5, -15.5, 7.5, 2.97 },
-	{ "blue", 13.5, -21.5, 10.0, 2.67 }, { "blue", 9.5, -17.5, 7.5, 2.67 }, { "blue", 15.5, -28.5, 5.5, 2.67 },
-	{ "green", 30.5, -5.5, 10.0, 3.19 }, { "green", 22.5, -2.5, 5.5, 3.19 },
-	{ "red", -30.5, 2.5, 11.0, 3.73 }, { "red", -29.5, 14.5, 8.0, 3.73 }, { "red", -29.5, -4.5, 8.0, 3.73 },
-	{ "purple", 26.5, 15.5, 9.5, 3.27 },
+	{ "yellow", -13.5, -21.5, 11.0 }, { "yellow", -14.5, -15.5, 7.5 },
+	{ "blue", 13.5, -21.5, 10.0 }, { "blue", 9.5, -17.5, 7.5 }, { "blue", 15.5, -28.5, 5.5 },
+	{ "green", 30.5, -5.5, 10.0 }, { "green", 22.5, -2.5, 5.5 },
+	{ "red", -30.5, 2.5, 11.0 }, { "red", -29.5, 14.5, 8.0 }, { "red", -29.5, -4.5, 8.0 },
+	{ "purple", 26.5, 15.5, 9.5 },
+}) do onPalette(b[2], b[3], b[4], -0.5, 0.75 * TOPS[b[1]], PAINT[b[1]], "Paint") end
+for _, b in ipairs({
+	{ "yellow", -14.5, -18.5, 7.0 }, { "yellow", -8.5, -23.5, 2.5 },
+	{ "blue", 13.5, -20.5, 7.5 }, { "blue", 7.5, -17.5, 3.5 }, { "blue", 14.5, -25.5, 4.5 },
+	{ "green", 30.5, -5.5, 7.5 }, { "green", 22.5, -2.5, 3.5 }, { "green", 32.5, -4.5, 5.5 },
+	{ "red", -30.5, 4.5, 8.5 }, { "red", -29.5, -1.5, 6.0 }, { "red", -30.5, 10.5, 5.5 },
+	{ "purple", 26.5, 14.5, 6.0 }, { "purple", 21.5, 16.5, 3.5 }, { "purple", 30.5, 15.5, 3.5 },
 }) do
-	onPalette(b[2], b[3], b[4], -0.5, b[5] - 0.9, PAINT[b[1]], "Paint")
-	onPalette(b[2], b[3], b[4] - 1.3, b[5] - 1, b[5], PAINT[b[1]], "Paint")
+	local t = TOPS[b[1]]
+	onPalette(b[2], b[3], b[4], 0.75 * t - 0.05, t, PAINT[b[1]], "Paint")
+end
+-- one shine per blob: a thin near-white streak along the back of its biggest top lobe (balls read as dice pips)
+for _, b in ipairs({ { "yellow", -14.5, -18.5, 7.0 }, { "blue", 13.5, -20.5, 7.5 }, { "green", 30.5, -5.5, 7.5 },
+	{ "red", -30.5, 4.5, 8.5 }, { "purple", 26.5, 14.5, 6.0 } }) do
+	local x, z, r = b[2], b[3] - 0.5 * b[4], b[4]
+	local y = 75.51 + 0.0005 * x - 0.0569 * z + TOPS[b[1]] + 0.06
+	plastic(K.part(pal, "Shine", Vector3.new(0.9 * r * S, 0.12, 1.3 * S), CFrame.new(x * S, y, AZ + (z - AZ) * S) * CFrame.Angles(TILT, 0, 0), SHINE)).Transparency = 0.15
 end
 onPalette(-6.5, 14, 7.75, -1.4, 0.12, CREAM, "ThumbHole") -- the cream circle in the thumb hole
 
@@ -170,6 +188,14 @@ for _, b in ipairs({ { -38.26, -37.75, -1, 0.115, 0.227, PAINT.red, -43.3, -33.3
 	K.part(brushes, "Tip", Vector3.new(7.9, 7.9, 7.9), tip * CFrame.new(0, 3, 0), b[6], nil, K.Ball)
 	for _, d in ipairs({ { 5.5, 6.3, 5.3 }, { 6.3, 7, 4.3 }, { 7, 7.7, 3.3 }, { 7.7, 8.4, 2.4 }, { 8.4, 9, 1.5 }, { 9, 9.5, 0.7 } }) do
 		K.part(brushes, "Tip", Vector3.new(d[2] - d[1], d[3], d[3]), tip * CFrame.new(0, (d[1] + d[2]) / 2, 0) * K.UP, b[6], nil, K.Cyl)
+	end
+end
+
+-- Plastic, not SmoothPlastic, on the small pieces with tops and curves (window sills, door frame, knob, steps, brush
+-- tips): SmoothPlastic mirrors the classroom and reads pale on top (review 5)
+for _, m in ipairs({ win, door, brushes }) do
+	for _, p in ipairs(m:GetDescendants()) do
+		if p:IsA("BasePart") and p.Material == Enum.Material.SmoothPlastic then p.Material = Enum.Material.Plastic end
 	end
 end
 
