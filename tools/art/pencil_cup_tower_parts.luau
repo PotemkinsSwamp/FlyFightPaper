@@ -4,8 +4,8 @@
 -- Workspace.PilotCompare.NewPencilCupTower at PLACE, door facing +Z. Sizes measured in Studio from today's tower (a ray
 -- every stud on each wall and one straight down every stud, 2026-11-30): an open kraft box 100 x 91 x 111 with its
 -- floor inside at 93, corner tape, a 3 x 3 window grid on every wall, the door, the blue toy-brick step, the toy-brick
--- band round the middle (studs facing out) and five pencils standing in the box (hexagons of 3 boxes; the sharpened
--- tips are stacked shrinking discs: no cone shape exists yet).
+-- band round the middle (studs facing out) and five pencils standing in the box (hexagons of 3 boxes, the kit's
+-- hexagon point with the paint running up each face in a point). Batch 3 review applied (rim band, pencil tips).
 local PLACE = CFrame.new(6800, 0.6, 2900)
 K.start("NewPencilCupTower", PLACE)
 
@@ -16,9 +16,11 @@ local CARD, CREAM, GLASS = Color3.fromRGB(230, 150, 82), K.C.cream, Color3.fromR
 local RED, YELLOW = Color3.fromRGB(255, 20, 12), K.C.yellow
 local GREEN, BLUE = Color3.fromRGB(15, 122, 55), Color3.fromRGB(6, 64, 204)
 -- its own: orange (bricks and a pencil; no K.C orange), the light corner tape and door (halfway between kraft and
--- cream, as today's reads), pencil wood, the box's dark inside
+-- cream, as today's reads), the pale card under the see-through rim, pencil wood (the review's warm tan, shared with
+-- the sharpener), the box's dark inside
 local ORANGE = Color3.fromRGB(250, 108, 14)
-local TAPE, WOOD, INSIDE = Color3.fromRGB(209, 165, 137), Color3.fromRGB(240, 196, 155), Color3.fromRGB(82, 54, 34)
+local TAPE, RIM = Color3.fromRGB(209, 165, 137), Color3.fromRGB(240, 215, 170)
+local WOOD, INSIDE = Color3.fromRGB(228, 160, 90), Color3.fromRGB(82, 54, 34)
 
 local X0, X1, Z0, Z1, TOP, FLOOR, W = -50, 50, -50.6, 40.6, 111, 93, 5 -- the box; W = wall thickness
 
@@ -38,8 +40,10 @@ for _, s in ipairs({ { X0, X1, Z1 - W - 0.3, Z1 }, { X0, X1, Z0, Z0 + W + 0.3 },
 	{ X1 - W - 0.3, X1, Z0 + W + 0.3, Z1 - W - 0.3 } }) do
 	local long = s[2] - s[1] > s[4] - s[3] -- the side strips turn 90 degrees so the flutes run along every rim
 	local len, wid = math.max(s[2] - s[1], s[4] - s[3]), math.min(s[2] - s[1], s[4] - s[3])
-	K.part(box, "Corrugated", Vector3.new(len, 0.2, wid), CFrame.new((s[1] + s[2]) / 2, TOP + 0.1, (s[3] + s[4]) / 2)
-		* CFrame.Angles(0, long and 0 or math.pi / 2, 0), Color3.new(1, 1, 1), "edge")
+	local cf = CFrame.new((s[1] + s[2]) / 2, TOP, (s[3] + s[4]) / 2) * CFrame.Angles(0, long and 0 or math.pi / 2, 0)
+	-- pale card under the kit's edge picture, half see-through (solid, its dark-backed picture read as a dark line)
+	K.part(box, "RimCard", Vector3.new(len, 0.1, wid), cf * CFrame.new(0, 0.05, 0), RIM, "smooth")
+	K.part(box, "Corrugated", Vector3.new(len, 0.2, wid), cf * CFrame.new(0, 0.2, 0), Color3.new(1, 1, 1), "edge").Transparency = 0.45
 end
 
 -- Light tape over each vertical corner, at the top and the foot, on both faces (10 wide)
@@ -106,9 +110,22 @@ for _, f in ipairs({
 end
 
 -- Five pencils standing on the floor inside: hexagon bodies (flats facing the sides, 18 across), then the sharpened
--- tip, 26 tall: wood discs, then the black lead (the top 10) (2-stud steps read as a cone from a distance). x, z, tip height.
+-- tip, 26 tall (the kit's hexagon point, black lead on the top 20%), with the body's paint running up each face of the
+-- tip in a thin triangle a third of the way. x, z, tip height.
 local pencils = K.module("Pencils")
-local A, R, CONE, STEP = 9, 18 / math.sqrt(3), 26, 2
+local A, R, CONE = 9, 18 / math.sqrt(3), 26
+-- ponytail: the kit's flat-triangle maker is local to K.pencilTip, so the paint points use this copy of it
+local function tri(m, cf, a, b, c, col)
+	local ab, ac, bc = b - a, c - a, c - b
+	if ab:Dot(ab) > ac:Dot(ac) and ab:Dot(ab) > bc:Dot(bc) then a, c = c, a elseif ac:Dot(ac) > bc:Dot(bc) then a, b = b, a end
+	ab, ac, bc = b - a, c - a, c - b
+	local right = ac:Cross(ab).Unit
+	local up = bc:Cross(right).Unit
+	local back = bc.Unit
+	local h = math.abs(ab:Dot(up))
+	K.part(m, "Paint", Vector3.new(0.2, h, math.abs(ab:Dot(back))), cf * CFrame.fromMatrix((a + b) / 2, right, up, back), col, nil, nil, "WedgePart")
+	K.part(m, "Paint", Vector3.new(0.2, h, math.abs(ac:Dot(back))), cf * CFrame.fromMatrix((a + c) / 2, -right, up, -back), col, nil, nil, "WedgePart")
+end
 for _, p in ipairs({
 	{ -4.5, -25, 185, RED }, { 19, -23, 178, ORANGE }, { -25, -3, 156, BLUE }, { -1, -3, 156, YELLOW }, { 23, -2, 152, GREEN },
 }) do
@@ -117,10 +134,17 @@ for _, p in ipairs({
 	for k = 0, 2 do
 		K.part(pencils, "Body", Vector3.new(2 * A, yb - FLOOR, R), CFrame.new(x, (FLOOR + yb) / 2, z) * CFrame.Angles(0, k * math.pi / 3, 0), col)
 	end
-	for k = 1, CONE / STEP do
-		local mid = STEP * (k - 0.5)
-		local r = math.max(0.3, (A + 0.2) * (1 - mid / CONE))
-		K.part(pencils, "Tip", Vector3.new(STEP, 2 * r, 2 * r), CFrame.new(x, yb + mid, z) * K.UP, mid < 16 and WOOD or K.C.ink, nil, K.Cyl)
+	local base = CFrame.new(x, yb, z)
+	K.pencilTip(pencils, base, R, CONE, WOOD, K.C.ink, CONE * 0.2)
+	local apex = Vector3.new(0, CONE, 0)
+	for i = 0, 5 do -- same corners as the kit's point (corners at +-Z)
+		local a0, a1 = math.pi / 2 + i * math.pi / 3, math.pi / 2 + (i + 1) * math.pi / 3
+		local c0, c1 = Vector3.new(R * math.cos(a0), 0, R * math.sin(a0)), Vector3.new(R * math.cos(a1), 0, R * math.sin(a1))
+		local mid = (c0 + c1) / 2
+		local n = (c1 - c0):Cross(apex - c0).Unit
+		if n:Dot(mid) < 0 then n = -n end
+		local o = n * 0.12 -- just proud of the wood face
+		tri(pencils, base, c0 + o, c1 + o, mid + (apex - mid) / 3 + o, col)
 	end
 end
 
