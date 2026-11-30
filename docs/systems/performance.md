@@ -126,6 +126,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `tools/art/ring_binder_tower_parts.luau` | Town rebuild: the ring-binder tower (binder on end, page block, spine windows; the rings kept open, ray-checked) from parts (248) |
 | `tools/art/scissors_gate_house_parts.luau` | Town rebuild: the scissors gate house (kraft house, blades as an A over the door; the handles keep today's shape, plain red) from parts (178) |
 | `tools/art/pencil_case_hall_parts.luau` | Town rebuild: the pencil-case hall (rounded blue case, zipper, open trough with an eraser and pencils on top) from parts (274) |
+| `tools/art/glue_tower_parts.luau` | Town rebuild: the glue tower (rounded white bottle, blue label, framed windows, orange cap from discs) from parts (384) |
 | `tools/art/town_measure.luau` | Copies today's building to a compare spot and ray-scans one wall a ray per stud |
 | `tools/art/town_depth.py` | Draws the wall scans as depth pictures (windows, ledges, rings show as shades) |
 | `tools/art/town_features.py` | Reads one wall scan as numbers: wall depth, outline bands, every window and ledge |
