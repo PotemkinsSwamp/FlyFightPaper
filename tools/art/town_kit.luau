@@ -33,6 +33,14 @@ local KIND = {
 	wood = { Enum.Material.Wood, "FFP Wood" },
 }
 
+-- Colours already matched on screen in town (clock tower, notebook, abacus, 2026-11-30). Start a building with these;
+-- one same-camera shot old vs new then tells if its own pictures need a nudge (scale per channel, lessons.md).
+K.C = {
+	card = Color3.fromRGB(211, 160, 104), cream = Color3.fromRGB(205, 185, 143), glass = Color3.fromRGB(5, 52, 133),
+	red = Color3.fromRGB(144, 10, 8), blue = Color3.fromRGB(8, 68, 105), yellow = Color3.fromRGB(167, 126, 24),
+	green = Color3.fromRGB(21, 92, 37), ink = Color3.fromRGB(28, 24, 20),
+}
+
 K.Cyl, K.Ball = Enum.PartType.Cylinder, Enum.PartType.Ball
 K.UP = CFrame.Angles(0, 0, math.pi / 2) -- a cylinder's axis X -> Y
 K.OUT = CFrame.Angles(0, -math.pi / 2, 0) -- a cylinder's axis X -> +Z (a disc on a wall facing out)

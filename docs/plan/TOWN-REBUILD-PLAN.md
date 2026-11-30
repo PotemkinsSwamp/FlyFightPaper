@@ -91,9 +91,10 @@ Later, only if a phone join still waits: cars, lamps, trees and the playground (
 Each batch's old-beside-new pictures; each new shared shape's upload (preview first); each place save; publish (Alan).
 
 ## Cost
-No Codex. Per batch: my session time, one independent review of the pictures on Opus (~160k tokens, as for the
-pilots), and a bots-only match in the background (almost free). Uploads are free. About one batch a session: six or
-seven sessions in all. The plumbing script in step 0 can go to Sonnet once it is fully specified.
+No Codex. One helper agent per building, up to three at once, ~150k tokens each (~7-8M for the 41 left;
+[decision](../decisions/2026-11-30-town-rebuild-helpers.md)). Per batch: one independent review of the pictures on
+Opus (~160k tokens, as for the pilots) and a bots-only match in the background (almost free). Uploads are free. The
+real cost per building is written here after the first helper batch.
 
 ## Status
 Approved by Alan 2026-11-30 (order, step 0, batch 1, place save). **Step 0 done:** the three pilots stand in town (`tools/art/town_swap.luau`; today's pieces in `ServerStorage.TownOld`), the town is now kept from the place by `tools/save_place.py`, saved to Roblox v1192. The plumbing was smaller than planned: no parts-list files, the place is the town's copy. **Batch 1 in progress:** clock tower (399 parts) and notebook tower (498 parts; spiral from metal rods, no ring upload) built and colour-matched in town; milk carton, brick water, monorail south next, then one review pass and Alan's look. Parts run higher than the ~300 guessed (windows on all sides): the frame-rate check matters.
