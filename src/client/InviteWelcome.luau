@@ -26,7 +26,8 @@ local function chest(parent, name)
 		local tape = PaperUI.image(box, "Tape" .. i, Assets.ingame.tapeLabel, 238 - 150, 222 - 21, 300, 41, turn)
 		tape.ScaleType = Enum.ScaleType.Stretch
 	end
-	local tag = PaperUI.image(box, "Tag", Assets.tutorial.tag, 10, 300, 300, 108, 5)
+	PaperUI.image(box, "Pin", Assets.hud.pinRed, 176, 44, 44, 44) -- pinned to the board like the drawings
+	local tag = PaperUI.image(box, "Tag", Assets.tutorial.tag, 50, 300, 300, 108, 4) -- (under the chest, centred)
 	tag.ScaleType, tag.SliceCenter, tag.SliceScale = Enum.ScaleType.Slice, TAG_SLICE, 0.45
 	local from = PaperUI.loud(PaperUI.words(tag, "From", "", 0, 14, 300, 44, 38))
 	local left = PaperUI.words(tag, "Left", "1 whole match opens it", 0, 56, 300, 36, 30)
@@ -34,8 +35,13 @@ local function chest(parent, name)
 	return box, tag, from, left
 end
 
--- The tag grows to its words (words never shrink: design-theory 3.3).
+-- The tag grows to its words (words never shrink: design-theory 3.3); bigger words on a phone, where the board is drawn
+-- at about a third (40 is about 14 points there).
 local function fitTag(tag, from, left)
+	local phone = PaperUI.isPhone()
+	local a, b, h = phone and 48 or 38, phone and 40 or 30, phone and 130 or 108
+	from.TextSize, left.TextSize = a, b
+	from.Position, left.Position = UDim2.fromOffset(0, phone and 16 or 14), UDim2.fromOffset(0, phone and 70 or 56)
 	task.spawn(function()
 		local width = 0
 		for _, w in { from, left } do
@@ -45,8 +51,8 @@ local function fitTag(tag, from, left)
 			if ok then width = math.max(width, bounds.X) end
 		end
 		width = math.max(300, width + 90)
-		tag.Size = UDim2.fromOffset(width, 108)
-		for _, w in { from, left } do w.Size = UDim2.fromOffset(width, w.Size.Y.Offset) end
+		tag.Size = UDim2.fromOffset(width, h)
+		from.Size, left.Size = UDim2.fromOffset(width, a + 8), UDim2.fromOffset(width, b + 8)
 	end)
 end
 
@@ -72,8 +78,16 @@ function InviteWelcome.start(board)
 	line.TextWrapped = true
 	for _, w in { title, line } do w.TextXAlignment = Enum.TextXAlignment.Center end
 	local big, bigTag, bigFrom, bigLeft = chest(sheet, "Chest")
-	local HOME = UDim2.fromOffset(1560, 720)
-	big.Position, big.Rotation, big.UIScale.Scale = HOME, 4, 1.05
+	-- Phones: the note bigger (words 53 to 74) and the chest beside it, clear of it.
+	local noteScale = Instance.new("UIScale")
+	noteScale.Parent = note
+	local home, homeScale
+	PaperUI.onPhone(function(phone)
+		noteScale.Scale, note.Position = phone and 1.15 or 1, phone and UDim2.fromOffset(735, 797) or UDim2.fromOffset(755, 773.5)
+		home, homeScale = phone and UDim2.fromOffset(1690, 690) or UDim2.fromOffset(1560, 720), phone and 0.95 or 1.05
+		fitTag(pinnedTag, pinnedFrom, pinnedLeft); fitTag(bigTag, bigFrom, bigLeft)
+	end)
+	big.Position, big.Rotation, big.UIScale.Scale = home, 4, homeScale
 
 	local showing = false
 	local function close(fly)
@@ -109,7 +123,7 @@ function InviteWelcome.start(board)
 	local function show()
 		if showing or type(player:GetAttribute("InviteChest")) ~= "string" then return end
 		showing = true
-		big.Position, big.Rotation, big.UIScale.Scale = HOME, 4, 1.05
+		big.Position, big.Rotation, big.UIScale.Scale = home, 4, homeScale
 		note.Visible, cover.BackgroundTransparency, cover.Visible = true, 0.45, true
 		refresh()
 	end
