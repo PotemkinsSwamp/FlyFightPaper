@@ -108,6 +108,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `tools/art/book_stack_spire_parts.luau` | Town rebuild: the book-stack spire (eight books, turret, six-sided wedge roof) from parts (264) |
 | `tools/art/porthole_book_tower_parts.luau` | Town rebuild: the porthole book tower (ten books, round windows, the fly-through porthole kept open, ray-checked) from parts (344) |
 | `tools/art/book_stack_lookout_parts.luau` | Town rebuild: the book-stack lookout (six books, ruler board, red brick lookout house) from parts (297) |
+| `tools/art/pencil_cup_tower_parts.luau` | Town rebuild: the pencil-cup tower (open kraft box, five hexagon pencils with disc-stack tips) from parts (249) |
 | `tools/art/town_measure.luau` | Copies today's building to a compare spot and ray-scans one wall a ray per stud |
 | `tools/art/town_depth.py` | Draws the wall scans as depth pictures (windows, ledges, rings show as shades) |
 | `tools/art/town_features.py` | Reads one wall scan as numbers: wall depth, outline bands, every window and ledge |
