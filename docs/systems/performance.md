@@ -89,8 +89,9 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `src/first/LoadingFirst.client.luau` | Runs before the game arrives (ReplicatedFirst): asks for the loading screen's pictures and font, all at once; the screen shows when they are in |
 | `src/client/Options.luau` | Graphics quality setting |
 | `src/server/Bootstrap.server.luau` | Server frame-time readout in Studio |
-| `tools/art/make_materials.py` | Parts-rebuild pilot: cuts the shared town materials (cardboard grain and crinkle, cut edge, clock sticker, metal) from today's bell-tower pictures into `assets/materials/` |
+| `tools/art/make_materials.py` | Parts-rebuild pilot: cuts the shared town materials (cardboard grain and crinkle, cut edge, clock sticker, metal) from today's bell-tower pictures, and wood from today's abacus frame, into `assets/materials/` |
 | `tools/art/bell_tower_parts.luau` | Parts-rebuild pilot: builds the bell tower from plain parts + the shared materials beside a copy of today's (paste into Studio's command bar, Edit) |
+| `tools/art/abacus_hall_parts.luau` | Parts-rebuild pilot 2: the abacus hall from plain parts (beads are squashed built-in balls) + shared cardboard, edge and wood, colours matched in town |
 
 ## Tuning numbers
 None in config; graphics options are in Settings.

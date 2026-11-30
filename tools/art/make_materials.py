@@ -79,4 +79,18 @@ Image.fromarray(a).resize((512, 512), Image.LANCZOS).save(f"{OUT}\\clock-sticker
 Image.new("L", (4, 4), 255).save(f"{OUT}\\metal-metalness.png")
 Image.new("L", (4, 4), 36).save(f"{OUT}\\metal-roughness.png")
 
+# 6. Wood (abacus frame; any wooden building): today's only grain strip, a beam face at 8 px per stud. Strips are
+# stacked shifted and flipped so the rows don't line up, then made seamless; mean 0.8 so the part colour tints it.
+w = np.asarray(Image.open(r"D:\FlyFightPaper\assets\models\abacus-hall\parts\5-open-wood-abacus-frame-color.png")
+               .convert("RGB").crop((16, 924, 784, 1020)), dtype=np.float64)  # 768 x 96
+rows = []
+for i, shift in enumerate((0, 411, 157, 620, 289, 530, 88, 702)):  # uneven, so knots don't line up
+    s = np.roll(w, shift, axis=1)
+    rows.append(s[::-1] if i % 2 else s)
+wood = np.concatenate(rows, 0)  # 768 x 768 = 96 x 96 studs
+wmean = wood.reshape(-1, 3).mean(0)
+wood = seamless(wood / wmean * 0.8 * 255)
+Image.fromarray(np.clip(wood, 0, 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS).save(f"{OUT}\\wood-color.png")
+print("wood mean", wmean.round(1), "part colour", np.clip(wmean / 0.8, 0, 255).round(0), "studs per tile 96")
+
 print("files", sorted(f for f in os.listdir(OUT) if f.endswith(".png")))
