@@ -196,5 +196,6 @@ render=function()
  Root:GetAttributeChangedSignal("LensCovered"):Connect(render)
  render();action:FireServer("profile")
  task.spawn(function()while gui.Parent do task.wait(3);action:FireServer("profile") end end)
+ Hangar.warmSkins(function()return state.profile end)
 end
 return Menu

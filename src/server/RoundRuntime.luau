@@ -49,6 +49,10 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   if type(action)~="string" then return end
   if action=="sendTown" then self.flight:sendTown(player);return end
   if action=="loadTimes" then LoadLog.save(player,value);return end
+  if action=="skinsAhead" then -- the skins' background load times (client Hangar.warmSkins), once per visit
+   if type(value)=="string" and not player:GetAttribute("SkinsLogged") then player:SetAttribute("SkinsLogged",true);LoadLog.note(player,"skins ahead "..value) end
+   return
+  end
   if action=="here" then self.playtimeTouch[player]=os.clock();return end -- the player pressed, moved or tapped something
   if action=="mapReady" then
    if player:GetAttribute("ClassroomLoaded") then return end

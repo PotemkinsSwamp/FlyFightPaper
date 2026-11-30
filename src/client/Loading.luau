@@ -425,6 +425,7 @@ function Loading.run()
 		local ok, problem = pcall(run)
 		if not ok then warn("Loading stopped early: " .. tostring(problem)) end
 		finished = true
+		Loading.finished = true -- (Hangar.warmSkins starts after this)
 		-- The other screens keep loading behind the menu (Alan 2026-11-29), drawn faintly here until they're all in.
 		local keep = Players.LocalPlayer.PlayerGui:FindFirstChild("KeepDrawn")
 		if keep then keep:Destroy() end

@@ -64,6 +64,83 @@ local STAT_COLOURS = {
 }
 Hangar.STAT_COLOURS = STAT_COLOURS -- the desk's quick menu tints its rows the same
 
+-- What a plane photo fetches before it shows: its visible parts and their looks.
+local function photoAssets(model)
+	local assets = {}
+	for _, part in model.Appearance:GetChildren() do
+		if part:IsA("BasePart") and not part:GetAttribute("SkinHidden") then
+			table.insert(assets, part)
+			for _, child in part:GetDescendants() do
+				if child:IsA("SurfaceAppearance") or child:IsA("Decal") then table.insert(assets, child) end
+			end
+		end
+	end
+	return assets
+end
+
+-- Skins load ahead (Alan 2026-11-30, docs/decisions/2026-11-30-skins-load-ahead.md): once the join's loading is done,
+-- each skin's photo is built out of sight on the build you fly, one at a time, exactly as a click builds it, so a later
+-- click is one quick switch (crane and dragon took ~30 s from a click). Dragon and crane first, then the other shape
+-- skins, then the hangar's order. It keeps going in matches: one small plane drawn faintly (a look's packs stream only
+-- while drawn), then a pause. Its times go to the load log (LoadLog.note) for phone checks.
+local WARM_DRAWN, WARM_GAP = 3, 5 -- seconds each skin stays drawn, and the pause before the next
+local warming = false
+function Hangar.warmSkins(getProfile)
+	if warming then return end
+	warming = true
+	local player = game.Players.LocalPlayer
+	local function getLoadout() -- the build you fly (the server's rule: your class's build, else your picked build)
+		local class, presets = player:GetAttribute("SelectedClass"), getProfile() and getProfile().presets
+		if class then return Catalog:classLoadout(class, 50) end
+		local build = presets and presets[player:GetAttribute("SelectedPreset") or 1]
+		return build and build.loadout
+	end
+	local Loading = require(script.Parent.Loading)
+	local SkinFit = require(Root.Shared.SkinFit)
+	local skins = require(Root.Shared.LooksRules).config().skins
+	local rank, order = {}, {}
+	for i, skin in skins do
+		rank[skin.id] = if skin.id == "dragon" or skin.id == "origami_crane" then i elseif SkinFit.shapes[skin.id] then 100 + i else 200 + i
+		table.insert(order, skin.id)
+	end
+	table.sort(order, function(a, b) return rank[a] < rank[b] end)
+	task.spawn(function()
+		while not (Loading.finished and getLoadout()) do task.wait(1) end
+		local gui = Instance.new("ScreenGui")
+		gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "SkinsAhead", false, -10
+		gui.Parent = player.PlayerGui
+		local times, started = {}, os.clock()
+		for _, id in order do
+			local loadout = getLoadout()
+			local view = Instance.new("ViewportFrame")
+			-- About the hangar photo's size: a phone fetches a look only as sharp as it's drawn.
+			view.Size, view.Position, view.ImageTransparency, view.BackgroundTransparency, view.Interactable = UDim2.fromScale(0.45, 0.6), UDim2.fromScale(0.3, 0.2), 0.995, 1, false
+			local world = Instance.new("WorldModel")
+			world.Parent = view
+			local model = Instance.new("Model")
+			model.Parent = world
+			local camera = Instance.new("Camera")
+			camera.Parent, view.CurrentCamera = view, camera
+			view.Parent = gui
+			local asked = os.clock()
+			local ok = pcall(function()
+				if not (Aircraft.build(model, Builder.new(Catalog, loadout).candidate, Catalog, true) and PlaneLooks.dressPreview(model, id)) then error("not built") end
+				local center, size = model:GetBoundingBox()
+				camera.CFrame = CFrame.lookAt(center.Position + Vector3.new(1, 0.8, 1).Unit * size.Magnitude, center.Position)
+				ContentProvider:PreloadAsync(photoAssets(model))
+			end)
+			table.insert(times, string.format("%s %s", id, if ok then string.format("%.1f", os.clock() - asked) else "failed"))
+			task.wait(WARM_DRAWN)
+			view:Destroy()
+			task.wait(WARM_GAP)
+		end
+		gui:Destroy()
+		local line = string.format("%d in %.0f s: %s", #order, os.clock() - started, table.concat(times, ", "))
+		print("FlyFightPaper skins ahead: " .. line)
+		Root.RoundAction:FireServer("skinsAhead", line)
+	end)
+end
+
 -- api = { action = RoundAction remote, back(), flown() (after Save & fly), fly(loadout) (Studio only) }
 function Hangar.new(playerGui, api)
 	local cover, sheet = PaperUI.screen(playerGui, "HangarScreen", Shelf.bg)
@@ -463,15 +540,7 @@ function Hangar.new(playerGui, api)
 					if pending ~= view or not built then return false end
 					if skin and not PlaneLooks.dressPreview(model, skin) then return false end
 					if pending ~= view or not model.Parent then return false end
-					local assets = {}
-					for _, part in model.Appearance:GetChildren() do
-						if part:IsA("BasePart") and not part:GetAttribute("SkinHidden") then
-							table.insert(assets, part)
-							for _, child in part:GetDescendants() do
-								if child:IsA("SurfaceAppearance") or child:IsA("Decal") then table.insert(assets, child) end
-							end
-						end
-					end
+					local assets = photoAssets(model)
 					local fetched = #assets > 0
 					ContentProvider:PreloadAsync(assets, function(asset, status)
 						if status ~= Enum.AssetFetchStatus.Success then

@@ -175,7 +175,7 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/client/MenuBoard.luau` | Bulletin-board main menu |
 | `src/client/MissionsDropdown.luau` | The desk's Missions strip under "Switch to presets" and Rewards: a drop-down on see-through tracing paper of your missions and progress with a Daily/Weekly switch, a red "!" while one waits to be claimed; tap again to fold (view only); on a PC the list is drawn smaller when the room under the strip is shorter than its paper (82% since Rewards sits above it) |
 | `src/client/MissionsScreen.luau` | The Missions sheet from the main menu: Daily and Weekly tabs, a construction-paper card per mission coloured by difficulty, with goal, progress and reward, Claim and Swap beside it ([missions decision](../decisions/2026-11-18-daily-and-weekly-missions.md)) |
-| `src/client/Hangar.luau`, `src/client/DeskHangar.luau` | Main-menu and in-game hangar |
+| `src/client/Hangar.luau`, `src/client/DeskHangar.luau` | Main-menu and in-game hangar; `Hangar.warmSkins` loads every skin's photo ahead in the background ([performance](performance.md)) |
 | `src/client/SettingsScreen.luau`, `src/client/Options.luau` | Settings screen and applying settings |
 | `src/client/PauseScreen.luau` | In-match clipboard menu |
 | `src/client/RoundEnd.luau` | Round end in the room: "Pencils down!", the winners' cutscene with the results card, vote card (1/2/3), next round's name |

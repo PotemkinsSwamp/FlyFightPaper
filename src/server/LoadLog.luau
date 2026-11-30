@@ -33,7 +33,7 @@ end
 -- A room move (Matchmaking): where the player was sent, or why it failed. Not from Studio (its tests route fakes).
 function LoadLog.note(player,text)
  if game:GetService("RunService"):IsStudio() then return end
- add({at=os.time(),user=player.UserId,place=game.PlaceVersion,room=game.ReplicatedStorage.FlyFightPaper:GetAttribute("RoomClass"),note=tostring(text):sub(1,300)})
+ add({at=os.time(),user=player.UserId,place=game.PlaceVersion,room=game.ReplicatedStorage.FlyFightPaper:GetAttribute("RoomClass"),note=tostring(text):sub(1,600)})
 end
 
 -- Newest first, one line per join.

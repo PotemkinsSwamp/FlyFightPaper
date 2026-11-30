@@ -573,6 +573,9 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   players see the pack. Re-make the missing ones slowly (new SurfaceAppearance, 10 every 25 s). Scripts can't read
   `TexturePack`, but `SerializationService:SerializeInstancesAsync` of the SurfaceAppearance shows it
   ("TexturePack" then the id), so packs can be checked and collected without saving the place.
+- **Skin looks' packs live only in the place (2026-11-30).** All 1,771 `SkinLooks` carry packs Studio made, but
+  `tools/art/skin_looks.py` writes none, so a place rebuilt from `default.project.json` (or a re-made skin-looks file)
+  starts without them and Studio asks for ~1,800 packs at once (429s). Collect them first (the check above) or re-make slowly.
 - **Rojo live sync sometimes can't set MeshIds.** After syncing new mesh parts, check each `MeshId` is not empty
   in Studio before judging; rebuild with `save_place.py` only if they arrive empty. The sync can take a few seconds.
 - **Studio only draws when it is in front.** Behind other windows, screenshots time out, frame code

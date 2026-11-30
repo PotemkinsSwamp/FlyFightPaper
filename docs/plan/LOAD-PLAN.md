@@ -261,3 +261,8 @@ Steps 1-3: $0 (code, place settings, a few tiny uploads). Step 4: Codex on Alan'
   Training's and the plane pieces follow once they're in, then the other doors. Still to know: Play's pictures are big
   files (menu sheets made for 1080-tall screens), so on a phone they take seconds even first in line; smaller sheets
   of just the pieces Play shows would be the next lever.
+- 2026-11-30 (night): skins load ahead (Alan: crane, then dragon, ~30 s each from a click). Every skin look already had
+  its texture pack in the place (1,771 of 1,771), so nothing was made. Now, after the join's loading, each skin's hangar
+  photo is built out of sight on your build, the way a click builds it (shape meshes, piece meshes, pictures, drawn faintly
+  3 s so its packs stream), one skin then a 5 s pause, dragon and crane first; it keeps going in matches. The phone's
+  times land in the load log as a `skins ahead` note. Next: Alan publishes; phone check: crane then dragon quick.
