@@ -5,7 +5,7 @@ The game should run at a steady 60 frames per second with 12 planes in the match
 Play should start in seconds, not minutes.
 
 ## Where it stands (2026-11-30)
-**Town rebuild, step 0 done (2026-11-30;** [plan](../plan/TOWN-REBUILD-PLAN.md)**):** the bell tower, abacus hall and stacking-cup tower now stand in the town as plain parts (851 parts in; 56 old pieces moved to `ServerStorage.TownOld`, not sent to players). The town is now made in the place itself: `tools/save_place.py` keeps the place's `CityToys` instead of the older repo file. Saved to Roblox (v1192). Next: batch 1.
+**Town rebuild, step 0 done (2026-11-30;** [plan](../plan/TOWN-REBUILD-PLAN.md)**):** the bell tower, abacus hall and stacking-cup tower now stand in the town as plain parts (851 parts in; 56 old pieces moved to `ServerStorage.TownOld`, not sent to players). The town is now made in the place itself: `tools/save_place.py` keeps the place's `CityToys` instead of the older repo file. Saved to Roblox (v1194, after moving the bell tower's old clock faces and hands out). Batch 1: clock tower and notebook tower built and colour-matched in town (Studio only, `Workspace.PilotCompare`); milk carton, brick water and monorail south next.
 **Pilots 2 and 3: go (Alan, 2026-11-30;** [decision](../decisions/2026-11-30-cup-and-abacus-pilots-go.md)**):** abacus hall 24 files -> 0 of its own (126 parts, shared cardboard/edge/wood); stacking-cup tower 16 -> 1 (one sloped cup shape x5, 316 parts). Colours matched on screen in town. In Studio only (`Workspace.PilotCompare`, not saved); nothing in town replaced yet. Next: the town plan.
 **Parts-rebuild pilot (2026-11-30, waiting on Alan's go / no-go):** the bell tower rebuilt from 409 plain parts with
 shared materials: 166 files -> 4 of its own (arch shape used x4, bell, roof tip, clock sticker) + 5 shared by the
@@ -96,6 +96,13 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `tools/art/abacus_hall_parts.luau` | Parts-rebuild pilot 2: the abacus hall from plain parts (beads are squashed built-in balls) + shared cardboard, edge and wood, colours matched in town |
 | `tools/art/cup_tower_parts.luau` | Parts-rebuild pilot 3: the stacking-cup tower from one sloped cup shape used 5 times (in-memory preview until uploaded) + plain-part windows, door and steps that follow the cup's slope |
 | `tools/art/town_swap.luau` | Puts a rebuilt building into the town in place of today's pieces (loose parts named `<building>/...`, old pieces to `ServerStorage.TownOld`), or puts today's back; prints old and new bounds to check the fit |
+| `tools/art/town_kit.luau` | Shared pieces for rebuilt town buildings (shared materials, windows, ledges with the cut edge, toy bricks, corner tape, clocks, pyramid roofs); put in front of a building's script |
+| `tools/art/clock_tower_parts.luau` | Town rebuild batch 1: the clock tower from parts (399), measured from today's, colours matched in town |
+| `tools/art/notebook_tower_parts.luau` | Town rebuild batch 1: the notebook tower from parts (498): ruled paper, spiral of metal rods with ball bends |
+| `tools/art/town_measure.luau` | Copies today's building to a compare spot and ray-scans one wall a ray per stud |
+| `tools/art/town_depth.py` | Draws the wall scans as depth pictures (windows, ledges, rings show as shades) |
+| `tools/art/town_features.py` | Reads one wall scan as numbers: wall depth, outline bands, every window and ledge |
+| `tools/art/town_preview.luau` | Shows a rebuilt building at its town spot with today's hidden (nothing saved), or puts today's back |
 | `tools/art/cup_shape.py` | Blender script: that one sloped cup shape as `assets/models/stacking-cup-tower/cup-shape.fbx` for upload |
 
 ## Tuning numbers
