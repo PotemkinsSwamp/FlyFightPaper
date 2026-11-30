@@ -36,7 +36,10 @@ Alan read the [Wings Fight teardown](../research/WINGS-FIGHT-TEARDOWN-2026-11-29
 - **Winners' stand (idea, how-it-works note first):** under each winner's name tag, a small link that feels natural
   ("check it out" or similar) opens the Emotes screen on that emote, to watch it and buy it if you like it.
 - **Loading:** Alan asked whether sub-10-second joins are possible with what we have, and whether to do the speed
-  work now (and keep it up) rather than at the end and redo things. Answered in chat; his call pending.
+  work now (and keep it up) rather than at the end and redo things. His call: "do all 3" (menu first, town never ahead,
+  real colours before pictures). After his phone join (~50 s): **no menu before the load is finished** (one loading
+  screen until Play is ready), and the town's ~3,000 files are the wall, so rebuilding the buildings from Roblox parts
+  while keeping their look is to be discussed (a one-building pilot proposed).
 
 ## Why
 Roblox shows a new game to more people only if the first players stay and come back, so staying and coming back come

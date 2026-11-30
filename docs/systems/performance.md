@@ -8,8 +8,10 @@ Play should start in seconds, not minutes.
 **Phone fresh join v1170 (Alan, 2026-11-29): 2 min 10 s, the main menu at 97 s.** Since October every screen's
 pictures (~275, was ~46) had to arrive before the menu, and after 30 s the server's fallback sent the town's ~2,900
 files, which jumped the line. Fixed in code (not yet on a phone; Alan republishes and joins):
-- The loading screen waits only for the main menu's own pictures (`mainmenu`, `results`) and closes by itself (no
-  Skip). Then what playing needs (HUD, in-match menus, phone buttons), then the town; every other screen loads behind.
+- Phone v1174 (Alan, files partly kept from earlier joins): menu 2.4 s, town arrived 6.6, but its ~3,800 files took
+  ~45 s and 3 of 747 shapes never reported back (Play held the full 45 s). Alan: no menu before the load is finished,
+  so the loading screen now stays until Play is ready (menu pictures and town shapes in; shapes done at 98% once none
+  has come back for 5 s), with no Skip. Real fix: fewer town files (clock-tower pilot proposed, parts + our own materials). Then what playing needs (HUD, in-match menus, phone buttons), then the town; every other screen loads behind.
 - The ~1,800 skin looks (`Assets/SkinLooks`) are no longer asked for at join; a skin loads when a plane wears one.
 - Play, Fly and Training wait for every town shape (45 s at most; logged as "town shapes"), so no building is ever
   invisible; pictures sharpen while you play. The shapes are asked for by the loading code itself, one childless copy

@@ -241,9 +241,11 @@ local function run()
 	-- The other screens and the training range keep the line busy while the town's parts come in.
 	add("other screens", screens, 1, 8, 0.1)
 	add("range", world, 1, 8, 0.05)
-	-- The loading screen goes as soon as the main menu's own pictures are in (Alan 2026-11-29); the rest goes on behind.
+	-- The loading screen stays until Play is ready: the main menu's pictures and the town's shapes are in (Alan
+	-- 2026-11-29: "I don't like that the menu pops up before the load is finished"). Other screens and the town's
+	-- pictures go on behind; pictures sharpen as you play.
 	task.spawn(function()
-		while menuPart.done < menuPart.total and os.clock() < stopAt do task.wait(0.05) end
+		while (menuPart.done < menuPart.total or not shapesDone) and os.clock() < stopAt do task.wait(0.05) end
 		menuReady = true
 	end)
 	-- Phones 3 at a time: phone v361 at 8 took the menus 50 s (v358 at 3: 35.5 s); a phone unpacks each menu picture
@@ -299,11 +301,14 @@ local function run()
 				end
 			end
 		end
+		local lastBack = os.clock()
 		for _, copy in copies do
-			task.spawn(function() pcall(Content.PreloadAsync, Content, { copy }); back += 1 end)
+			task.spawn(function() pcall(Content.PreloadAsync, Content, { copy }); back += 1; lastBack = os.clock() end)
 		end
+		-- Done when all are back, or 98% are and nothing has come back for 5 s (phone v1174: 3 of 747 never reported
+		-- back and held Play for the whole 45 s).
 		local since = os.clock()
-		while back < #copies and os.clock() - since < SHAPES_WAIT do task.wait(0.1) end
+		while back < #copies and not (back >= #copies * 0.98 and os.clock() - lastBack > 5) and os.clock() - since < SHAPES_WAIT do task.wait(0.1) end
 		for _, copy in copies do copy:Destroy() end
 		shapesDone = true
 		lap(string.format("town shapes (%d of %d)", back, #copies))
