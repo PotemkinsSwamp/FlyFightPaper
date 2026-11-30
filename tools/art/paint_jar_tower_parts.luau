@@ -13,7 +13,8 @@ K.start("NewPaintJarTower", PLACE)
 -- blue are their own (K.C's red and blue are the darker painted ones); yellow is K.C's made a little more golden
 -- (green 0.9: today's jar reads warmer in town).
 local YELLOW, BLUE, RED = Color3.fromRGB(234, 190, 24), Color3.fromRGB(10, 52, 190), Color3.fromRGB(203, 28, 18)
-local CREAM, GLASS = K.C.cream, K.C.glass
+local CREAM = K.C.cream
+local GLASS = Color3.fromRGB(4, 40, 88) -- today's navy panes: K.C.glass read ~30% lighter and bluer here (review; checked in town)
 local GREEN = Color3.fromRGB(12, 80, 30) -- the step plate is a deep toy green (K.C.green read ~2x too bright in town)
 local DOOR, KNOB = Color3.fromRGB(200, 24, 20), Color3.fromRGB(240, 200, 30)
 
@@ -81,6 +82,7 @@ local function window(deg, y, left, right)
 		g.Reflectance = 0.12
 		onWall(win, "Bar", deg, s, y, 8.15, 1.3, 2.5, CREAM)
 	end
+	onWall(win, "Bar", deg, 0, y, 1.3, 13.6, 2.5, CREAM) -- the upright of the cream cross, as thick as the crossbar
 end
 for i, j in ipairs(JARS) do
 	for _, w in ipairs(SIDES) do
@@ -104,18 +106,18 @@ for x = -16, 16, 4 do stud(door, x, 3, 47.3, 2.4, GREEN) end
 for _, x in ipairs({ -16, 16 }) do for _, z in ipairs({ 43.3, 39.4 }) do stud(door, x, 3, z, 2.4, GREEN) end end
 K.brick(door, 0.5, 3.05, 41.2, 27, 3, 6.4, RED, 7, 1)
 
--- Paint drips hanging from the lids: a V of two wedges spreading under the lid edge, a run down the wall and a fat
--- round drop at its end
+-- Paint drips hanging from the lids: a flattened blob on the lid edge, a run that thins (two cylinders, sunk so they
+-- show about 8 then 6.5 wide) and a fat round drop: fat at the lid, tapering to a teardrop, as today's
 local drips = K.module("Drips")
 local DRIPS = { { RED, 25, 151.5, 129 }, { RED, 47, 151.5, 133 }, { BLUE, 35, 95.5, 79 }, { YELLOW, 38, 42.5, 29.5 } }
 for _, d in ipairs(DRIPS) do
 	local col, deg, top, low = d[1], d[2], d[3], d[4]
-	for _, side in ipairs({ -1, 1 }) do -- WedgePart is high at +Z: turned so that side stands on the drip's centre line
-		local c = wallCF(deg + math.deg(side * 3 / R), top - 5, R + 0.1)
-		K.part(drips, "Spread", Vector3.new(2.2, 10, 6), CFrame.fromMatrix(c.Position, -side * c.ZVector, -c.YVector), col, nil, nil, "WedgePart")
-	end
-	K.part(drips, "Run", Vector3.new(top - 7 - low, 5.6, 5.6), wallCF(deg, (top - 7 + low) / 2, R + 0.3) * K.UP, col, nil, K.Cyl)
-	K.part(drips, "Drop", Vector3.new(7.2, 7.2, 7.2), wallCF(deg, low, R + 1.4), col, nil, K.Ball)
+	local pool = K.part(drips, "Pool", Vector3.new(12, 5, 3), wallCF(deg, top - 1.5, R + 1.2), col)
+	local sm = Instance.new("SpecialMesh"); sm.MeshType = Enum.MeshType.Sphere; sm.Parent = pool -- built-in shape, no file
+	local mid = (top - 2 + low) / 2
+	K.part(drips, "Run", Vector3.new(top - 2 - mid, 9, 9), wallCF(deg, (top - 2 + mid) / 2, R - 2.2) * K.UP, col, nil, K.Cyl)
+	K.part(drips, "Run", Vector3.new(mid - low, 7, 7), wallCF(deg, (mid + low) / 2, R - 1.2) * K.UP, col, nil, K.Cyl)
+	K.part(drips, "Drop", Vector3.new(8, 8, 8), wallCF(deg, low, R - 0.5), col, nil, K.Ball)
 end
 
 -- Cream tape at each jar's top and bottom edge, four spots round (two overlapping pieces, a little crooked)
