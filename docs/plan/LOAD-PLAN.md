@@ -254,3 +254,10 @@ Steps 1-3: $0 (code, place settings, a few tiny uploads). Step 4: Codex on Alan'
   shop, emote shop and playtime map when opened. The Training board's pieces are ordinary pictures now (first/MenuArt
   and tools/ui_sheets.py lists; a 3D-drawn title stayed soft on the phone). The main menu stays 3D-drawn (Alan: ordinary
   pictures would cost an estimated +2-4 s). Next: Alan publishes, phone join.
+- 2026-11-30 (evening): phone v1235: menus 2.4, town shapes 6.9 (screen gone at 7.0), Play's and Training's
+  pictures together 11.4, other screens 29.4. Alan: better, but at the desk the quick stats, Health/Lift bars were
+  blurry. Cause: the desk menu (DeskHangar) and flying display (FlightHUD) use pieces of the hangar, shelf and unlock
+  sets, which were in the late group (29 s). Now those pieces go with Play's, and Play's pictures go alone first;
+  Training's and the plane pieces follow once they're in, then the other doors. Still to know: Play's pictures are big
+  files (menu sheets made for 1080-tall screens), so on a phone they take seconds even first in line; smaller sheets
+  of just the pieces Play shows would be the next lever.

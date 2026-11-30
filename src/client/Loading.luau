@@ -109,7 +109,13 @@ local function run()
 	-- the things themselves.
 	local MENU = { "mainmenu", "results" }
 	local MENU_EXTRA = { pin = UIAssets.hud.pinRed, giftNote = UIAssets.ingame.stickyWide } -- (on the main menu too)
-	local NEXT = { "hud", "ingame", "deskMenu", "touch", "trainingboard", "tutorial" }
+	local NEXT = { "hud", "ingame", "deskMenu", "touch" }
+	-- Pieces of other sets that Play's screens show (phone v1235: these came at 29 s, blurry at the desk): the desk menu's
+	-- stats sheet, bars and buttons (DeskHangar), the flying display's bars (FlightHUD).
+	local Shelf = UIAssets.hangarShelf
+	local NEXT_EXTRA = { UIAssets.hangar.bar, UIAssets.hangar.buttonGreen, UIAssets.unlock.buttonCream, Shelf.statsPaper,
+		Shelf.statBox, Shelf.statBoxEmpty, Shelf.statLabel, Shelf.outline, Shelf.buttonOrange }
+	local TRAIN = { "trainingboard", "tutorial" }
 	local SOON = { "hangar", "hangarShelf", "settings", "unlock", "range", "targets" }
 	-- Pictures go in on picture labels: PreloadAsync doesn't fetch id text (see first/LoadingFirst).
 	local function image(id) local label = Instance.new("ImageLabel"); label.Image = id; return label end
@@ -149,7 +155,7 @@ local function run()
 			end
 		end
 	end
-	local menus, play, screens = {}, {}, {}
+	local menus, play, training, screens = {}, {}, {}, {}
 	for _, name in MENU do walk(UIAssets[name], menus) end
 	walk(MENU_EXTRA, menus)
 	-- The main menu's pictures stay drawn until the menu is up, like the loading screen's (first/LoadingFirst: the
@@ -161,7 +167,9 @@ local function run()
 			show[label] = label
 		end
 	end
-	for _, name in NEXT do walk(UIAssets[name], play, name == "trainingboard" or name == "tutorial") end
+	for _, name in NEXT do walk(UIAssets[name], play, true) end
+	walk(NEXT_EXTRA, play, true)
+	for _, name in TRAIN do walk(UIAssets[name], training, true) end
 	for _, name in SOON do walk(UIAssets[name], screens) end
 	local town, shapes = {}, {}
 	local function collect(parent)
@@ -263,66 +271,72 @@ local function run()
 		mesh.MeshId = id
 		task.spawn(pcall, Content.PreloadAsync, Content, { mesh })
 	end
-	-- The next tap's pictures (Play's HUD, in-match menus and phone buttons; the Training board and tutorial) all drawn
-	-- now, almost see-through and near their real size, and kept drawn for the whole visit: the engine throws away a
-	-- preloaded picture nothing draws, and a phone fetches one only as sharp as it's drawn (lessons). Phone v1232: they
-	-- were fetched again, small first, when the HUD first showed, behind ~800 town files (in-game menus blurry ~30 s);
-	-- v1234: asked in the same moment as the plane pieces and shapes, they still came last (8.4 s, menu up at 4.9).
-	-- ponytail: kept drawn for good (~20 faint labels); drop each once its screen has shown, if they ever cost frames.
+	-- The next tap's pictures, Play's first (desk menu, flying display, in-match menus, phone buttons), then the Training
+	-- board's with the plane pieces, then the other doors (`nextIn`). Each stage asked for all at once, drawn almost
+	-- see-through near real size and kept drawn for the whole visit: the engine throws away a preloaded picture nothing
+	-- draws, and a phone fetches one only as sharp as it's drawn (lessons). Phone v1232: fetched again, small first, when
+	-- the HUD first showed (in-game menus blurry ~30 s); v1235: Play's and Training's together took 9 s after the menu's
+	-- (big picture files), so Play's now go alone first.
+	-- ponytail: kept drawn for good (~25 faint labels); drop each once its screen has shown, if they ever cost frames.
 	local keepPlay = Instance.new("ScreenGui")
 	keepPlay.Name, keepPlay.ResetOnSpawn, keepPlay.DisplayOrder = "KeepDrawnPlay", false, -10
-	for _, item in play do
-		if show[item] then -- a board or a 3D card: drawn until the whole load is done, like the menus'
-			if keepDrawn and keepDrawn.Parent then show[item].Parent = keepDrawn end
-		elseif item:IsA("ImageLabel") then
-			item.Size, item.BackgroundTransparency, item.ImageTransparency = UDim2.fromScale(0.5, 0.5), 1, 0.99
-			item.Parent = keepPlay
-		end
-	end
 	keepPlay.Parent = Players.LocalPlayer.PlayerGui
-	local nextPart = { name = "play + training", total = math.max(#play, 1), done = 0, span = 0 }
-	table.insert(parts, nextPart)
-	running += 1
-	for _, item in play do
-		task.spawn(function()
-			pcall(Content.PreloadAsync, Content, { item }, function(_, fetch)
-				if fetch ~= Enum.AssetFetchStatus.Success then failures += 1 end
+	local function askAll(items, name, after)
+		for _, item in items do
+			if show[item] then -- a board or a 3D card: drawn until the whole load is done, like the menus'
+				if keepDrawn and keepDrawn.Parent then show[item].Parent = keepDrawn end
+			elseif item:IsA("ImageLabel") then
+				item.Size, item.BackgroundTransparency, item.ImageTransparency = UDim2.fromScale(0.5, 0.5), 1, 0.99
+				item.Parent = keepPlay
+			end
+		end
+		local part = { name = name, total = math.max(#items, 1), done = 0, span = 0 }
+		table.insert(parts, part)
+		running += 1
+		for _, item in items do
+			task.spawn(function()
+				pcall(Content.PreloadAsync, Content, { item }, function(_, fetch)
+					if fetch ~= Enum.AssetFetchStatus.Success then failures += 1 end
+				end)
+				part.done += 1; heard = os.clock()
 			end)
-			nextPart.done += 1; heard = os.clock()
+		end
+		task.spawn(function()
+			local since = os.clock()
+			while part.done < #items and os.clock() - since < 20 do task.wait(0.1) end
+			part.done = part.total
+			lap(name)
+			after()
+			running -= 1
 		end)
 	end
-	task.spawn(function()
-		local since = os.clock()
-		while nextPart.done < #play and os.clock() - since < 20 do task.wait(0.1) end
-		nextPart.done = nextPart.total
-		lap(nextPart.name)
-		nextIn = true
-		running -= 1
-	end)
-	-- The plane pieces just before the town is sent, all asked for at once (phone v390: one at a time after the town,
-	-- they waited behind its ~2,000 files and took 10 s at the end). Asked together, they sit in Roblox's line ahead of
-	-- the town's files. A few kept in ReplicatedStorage never report back, so the part counts as in after 20 s at most.
-	collect(Root:WaitForChild("Assets"))
-	local planePart = { name = "planes", total = math.max(#town, 1), done = 0, span = 0 }
-	table.insert(parts, planePart)
-	running += 1
-	for _, item in town do
-		task.spawn(function()
-			pcall(Content.PreloadAsync, Content, { item }, function(_, fetch)
-				if fetch ~= Enum.AssetFetchStatus.Success then failures += 1 end
+	-- The plane pieces, all asked for at once (phone v390: one at a time after the town, they waited behind its ~2,000
+	-- files and took 10 s). A few kept in ReplicatedStorage never report back, so the part counts as in after 20 s at most.
+	local function askPlanes()
+		collect(Root:WaitForChild("Assets"))
+		local planePart = { name = "planes", total = math.max(#town, 1), done = 0, span = 0 }
+		table.insert(parts, planePart)
+		running += 1
+		for _, item in town do
+			task.spawn(function()
+				pcall(Content.PreloadAsync, Content, { item }, function(_, fetch)
+					if fetch ~= Enum.AssetFetchStatus.Success then failures += 1 end
+				end)
+				if planePart.done < planePart.total then planePart.done += 1 end
+				heard = os.clock()
 			end)
-			if planePart.done < planePart.total then planePart.done += 1 end
-			heard = os.clock()
-			progress()
+		end
+		task.spawn(function()
+			local since = os.clock()
+			while planePart.done < #town and os.clock() - since < 20 do task.wait(0.1) end
+			planePart.done = planePart.total
+			lap("planes")
+			running -= 1
 		end)
 	end
-	task.spawn(function()
-		local since = os.clock()
-		while planePart.done < #town and os.clock() - since < 20 do task.wait(0.1) end
-		planePart.done = planePart.total
-		progress()
-		lap("planes")
-		running -= 1
+	askAll(play, "play screens", function()
+		askAll(training, "training", function() nextIn = true end)
+		askPlanes()
 	end)
 	local arrivePart = { name = "town arriving", total = 1, done = 0, span = 0.1 }
 	local shapePart = { name = "town shapes", total = 1, done = 0, span = 0.5 }
