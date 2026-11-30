@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-11-30 Phone join v1232: under 10 s; menus blurry for ~30 s after; the training board never sharp](2026-11-30-phone-join-v1232.md)
 - [2026-11-30 Live frame rate after the town rebuild: 60 in the hangar, over the town and in a 12-plane match; one 0.35 s freeze](2026-11-30-live-frame-rate-hangar-town-match.md)
 - [2026-11-28 The Treasure Map in Studio: it needed movement, a felt click and Collect all; then "movement is good"](2026-11-28-treasure-map-in-studio.md)
 - [2026-11-25 Bots in the town, before/after video: "looks good", no Play look needed](2026-11-25-bots-in-the-town-video.md)
