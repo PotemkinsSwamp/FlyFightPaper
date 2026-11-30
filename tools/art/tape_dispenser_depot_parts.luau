@@ -86,11 +86,15 @@ sq(K.back(1.6, 4.6, -58.8), 8.5, 8.8)
 
 -- Windows: cream frames, blue glass; four on each side and on the back
 local win = K.module("Windows")
-for _, z in ipairs({ 22.2, 1.3, -19.4, -41 }) do
-	K.window(win, K.right(X1, 22.75, z), 15, 14.5, CREAM, GLASS, 2, 1.2)
-	K.window(win, K.left(X0, 22.75, z), 15, 14.5, CREAM, GLASS, 2, 1.2)
+local function window(cf, w, h) -- with today's light streak across the glass, lower left to upper right
+	K.window(win, cf, w, h, CREAM, GLASS, 2, 1.2)
+	K.part(win, "Glint", Vector3.new(11.5, 1.8, 0.1), cf * CFrame.new(0, 0, 1.5) * CFrame.Angles(0, 0, math.pi / 4), GLASS:Lerp(Color3.new(1, 1, 1), 0.35))
 end
-for _, x in ipairs({ 27.5, 10, -10, -27.5 }) do K.window(win, K.back(x, 22.9, Z0), 14, 14.4, CREAM, GLASS, 2, 1.2) end
+for _, z in ipairs({ 22.2, 1.3, -19.4, -41 }) do
+	window(K.right(X1, 22.75, z), 15, 14.5)
+	window(K.left(X0, 22.75, z), 15, 14.5)
+end
+for _, x in ipairs({ 27.5, 10, -10, -27.5 }) do window(K.back(x, 22.9, Z0), 14, 14.4) end
 
 -- Front: two blue garage doors (little white-framed windows, panel lines) and a small door on toy-brick steps
 local door = K.module("Doors")
@@ -103,7 +107,7 @@ for _, d in ipairs({ { -31.9, -1.5, 3 }, { 0.6, 24.6, 2 } }) do
 		local w = (wx1 - wx0) / n
 		K.window(door, K.front(wx0 + (i - 0.5) * w, 24.2, PANE), w, 6.4, WHITE, GLASS, 0.8, 0.4)
 	end
-	for _, y in ipairs({ 9.8, 14.8 }) do K.box(door, "PanelLine", x0 + 2.2, x1 - 2.2, y - 0.35, y + 0.35, PANE, PANE + 0.15, DOOR_BLUE:Lerp(Color3.new(), 0.35)) end
+	for _, y in ipairs({ 9.8, 14.8 }) do K.box(door, "PanelLine", x0 + 2.2, x1 - 2.2, y - 0.35, y + 0.35, PANE, PANE + 0.15, DOOR_BLUE:Lerp(Color3.new(), 0.1)) end
 end
 K.window(door, K.front(32.3, 20.4, Z1), 15.4, 20.4, CREAM, DOOR_BLUE, 2.2, 1.2)
 K.window(door, K.front(33.5, 21, PANE), 5, 8, CREAM, GLASS, 0.9, 0.4)
@@ -126,8 +130,9 @@ end
 
 -- The tab in front of the roll: a red tent (front slope up to a ridge against the roll), a tape square on its slope
 local tab = K.module("Tab")
-K.part(tab, "Tab", Vector3.new(24, 17, 10), CFrame.new(-10.5, TOP + 8.5, 9) * CFrame.Angles(0, math.pi, 0), RED, nil, nil, "WedgePart")
-K.part(tab, "Tab", Vector3.new(24, 17, 4), CFrame.new(-10.5, TOP + 8.5, 2), RED, nil, nil, "WedgePart") -- its back slope, into the roll
+local TAB_RED = RED:Lerp(Color3.new(), 0.12) -- its lit slope read salmon at the walls' red
+K.part(tab, "Tab", Vector3.new(24, 17, 10), CFrame.new(-10.5, TOP + 8.5, 9) * CFrame.Angles(0, math.pi, 0), TAB_RED, nil, nil, "WedgePart")
+K.part(tab, "Tab", Vector3.new(24, 17, 4), CFrame.new(-10.5, TOP + 8.5, 2), TAB_RED, nil, nil, "WedgePart") -- its back slope, into the roll
 local up = Vector3.new(0, 17, -10).Unit
 local tn = Vector3.xAxis:Cross(up)
 K.part(tab, "Tape", Vector3.new(8.5, 8, 0.25), CFrame.fromMatrix(Vector3.new(-18.2, TOP, 14) + up * 6 + tn * 0.12, Vector3.xAxis, up, tn), TAPE)
@@ -138,13 +143,21 @@ local function disc(name, x0, x1, r, color)
 	return K.part(roll, name, Vector3.new(x1 - x0, 2 * r, 2 * r), CFrame.new((x0 + x1) / 2, AY, AZ), color, nil, K.Cyl)
 end
 disc("Roll", -15, 37, 29, ROLL)
-disc("Roll", -37.1, -15, 24.5, ROLL)
+disc("Roll", -37.1, -15, 24.5, Color3.fromRGB(236, 205, 140)) -- the thin end reads a touch yellower in town
+disc("Groove", -15.3, -15, 26, Color3.fromRGB(200, 175, 125)) -- the dark ring at the step between them
 disc("RollEnd", -38.3, -37.1, 20.5, ROLL:Lerp(Color3.new(1, 1, 1), 0.15))
 for _, e in ipairs({ { 37, 1 }, { -38.3, -1 } }) do
 	local x, s = e[1], e[2]
 	disc("Core", math.min(x, x + s * 0.3), math.max(x, x + s * 0.3), 9.6, ROLL:Lerp(Color3.new(1, 1, 1), 0.35))
 	disc("Hub", math.min(x, x + s * 0.5), math.max(x, x + s * 0.5), 8.4, HUB)
 	K.part(roll, "Glint", Vector3.new(0.1, 12.6, 2.8), CFrame.new(x + s * 0.55, AY, AZ) * CFrame.Angles(s * math.pi / 4, 0, 0), HUB:Lerp(Color3.new(1, 1, 1), 0.35))
+end
+
+-- plain Plastic, not SmoothPlastic, on the top, the tab and the roll: SmoothPlastic's shine washed the lit slopes pale
+for _, m in ipairs({ body, cut, tab, roll }) do
+	for _, p in ipairs(m:GetDescendants()) do
+		if p:IsA("BasePart") and p.Material == Enum.Material.SmoothPlastic then p.Material = Enum.Material.Plastic end
+	end
 end
 
 return K.finish()
