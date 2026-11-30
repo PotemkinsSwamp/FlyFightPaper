@@ -5,7 +5,7 @@ The game should run at a steady 60 frames per second with 12 planes in the match
 Play should start in seconds, not minutes.
 
 ## Where it stands (2026-11-29)
-**Parts-rebuild pilot (2026-11-30, waiting on Alan's go / no-go):** the bell tower rebuilt from 417 plain parts with
+**Parts-rebuild pilot (2026-11-30, waiting on Alan's go / no-go):** the bell tower rebuilt from 409 plain parts with
 shared materials: 166 files -> 4 of its own (arch shape used x4, bell, roof tip, clock sticker) + 5 shared by the
 whole town (`assets/materials/`, all Approved). Old and new side by side: `.planning/bell-tower-pilot/old-vs-new.jpg`;
 in Studio under `Workspace.PilotCompare` (not saved). Lost: the ribbed cardboard inside the arches.

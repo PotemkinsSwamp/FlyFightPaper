@@ -27,7 +27,7 @@ variant("FFP Metal", Enum.Material.Metal, 4, { MetalnessMap = ID.metal, Roughnes
 local RED, BLUE, GREEN = Color3.fromRGB(220, 30, 28), Color3.fromRGB(12, 104, 202), Color3.fromRGB(18, 141, 64)
 local YELLOW, GOLD = Color3.fromRGB(240, 172, 16), Color3.fromRGB(250, 201, 62)
 local CARD, ROOF = Color3.fromRGB(239, 181, 115), Color3.fromRGB(22, 86, 177) -- roof: its map colour (judged in town)
-local TAPE, JOINT = Color3.fromRGB(226, 200, 163), Color3.fromRGB(150, 95, 8)
+local TAPE, JOINT = Color3.fromRGB(226, 200, 163), Color3.fromRGB(196, 130, 10) -- soft joint: a dark one reads dotted far off
 local Cyl = Enum.PartType.Cylinder
 local UP = CFrame.Angles(0, 0, math.pi / 2) -- cylinder axis X -> Y
 
@@ -143,12 +143,12 @@ for k = 0, 3 do
 	end
 end
 
--- Belfry: six yellow bricks per post with a dark recessed joint between; today's bell shape in shared gold
+-- Belfry: four yellow bricks per post (today's joints every 19.6) with a recessed joint between; bell in shared gold
 local belfry = module("Belfry")
 for k = 0, 3 do
 	local rot = CFrame.Angles(0, k * math.pi / 2, 0)
 	part(belfry, "PostCore", Vector3.new(29.6, 78.4, 29.6), rot * CFrame.new(59.5, 336.6 + 39.2, 59.5), JOINT)
-	for i = 0, 5 do part(belfry, "PostBrick", Vector3.new(30.4, 12.6, 30.4), rot * CFrame.new(59.5, 336.6 + i * 13.07 + 6.53, 59.5), YELLOW) end
+	for i = 0, 3 do part(belfry, "PostBrick", Vector3.new(30.4, 19.1, 30.4), rot * CFrame.new(59.5, 336.6 + i * 19.6 + 9.8, 59.5), YELLOW) end
 end
 local bell, bcf = reuse(belfry, "bell-tower/38-bell", "Bell", "metal", GOLD)
 bell.CFrame = CFrame.new(ORIGIN) * bcf
