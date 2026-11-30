@@ -29,6 +29,7 @@ otherwise.
 - [Controls plan](plan/CONTROLS-PLAN.md): move your phone buttons, then change your PC keys (ideas and talk first)
 - [Phone aim options](plan/PHONE-AIM-OPTIONS.md): staying on a tail on a phone (research, waiting on Alan)
 - [Load plan](plan/LOAD-PLAN.md): fast joins on a phone, same look (ideas and talk first)
+- [Town rebuild plan](plan/TOWN-REBUILD-PLAN.md): the town's buildings from plain parts, biggest savings first (waiting on Alan)
 - [Unlock moment plan](plan/UNLOCK-PLAN.md): the backpack that opens when you level up (ideas and talk first)
 - [Winners' circle and emotes plan](plan/WINNERS-CIRCLE-PLAN.md): the round-end scene redo and the emotes to sell by place (talking it through)
 - [Emote shop plan](plan/EMOTE-SHOP-PLAN.md): buy and equip the emotes in one menu, your character on a box TV (how it works approved 2026-11-24; prices open)
