@@ -54,11 +54,23 @@ for _, sx in ipairs({ -1, 1 }) do
 	a0, a1 = x(44, 86.9); K.box(body, "LegLid", a0, a1, 97, 100, -36, 36, CARD, "smooth")
 	a0, a1 = x(31, 88.2); K.box(body, "Wing", a0, a1, 120, 162, -35, 35, CARD, "smooth")
 end
-K.ledge(body, -90, 90, 100, 104, -37, 37, CARD, 3, 102) -- the cut edge reads about 3 tall today
+K.ledge(body, -90, 90, 100, 104, -37, 37, CARD, 1.4, 102)
 K.box(body, "LowerBox", -89.9, 89.9, 104, 120, -35, 35, CARD, "smooth")
 K.box(body, "TopBand", -89.9, 89.9, 162, 166, -35, 35, CARD, "smooth")
-K.ledge(body, -90, 90, 166, 169.3, -37, 37, CARD, 2.4, 167.9)
-for _, p in ipairs(body:GetChildren()) do if p.Name == "Corrugated" then deco(p) end end
+K.ledge(body, -90, 90, 166, 169.3, -37, 37, CARD, 1.4, 168.5)
+-- the cut edge: today the lip's and lid's faces read as light speckled tan, lighter than the wall. The edge picture is
+-- dark-backed, so over plain card it read as a dark line (measured in town): a thin light-tan skin on each face, the
+-- white edge picture mostly see-through over it (a faint wave)
+local EDGE = Color3.fromRGB(242, 185, 121) -- today's band / wall on screen (1.05, 1.10, 1.22) on CARD
+for _, b in ipairs({ { 100, 104 }, { 166, 169.3 } }) do
+	for _, s in ipairs({ -1, 1 }) do
+		deco(K.box(body, "EdgeFace", -90, 90, b[1], b[2], s > 0 and 37 or -37.05, s > 0 and 37.05 or -37, EDGE, "smooth"))
+		deco(K.box(body, "EdgeFace", s > 0 and 90 or -90.05, s > 0 and 90.05 or -90, b[1], b[2], -37, 37, EDGE, "smooth"))
+	end
+end
+for _, p in ipairs(body:GetChildren()) do
+	if p.Name == "Corrugated" then deco(p).Transparency = 0.75 end -- 0.45 still read as a dark line in town
+end
 
 -- FACES: everything below is built for the front (z = 35) and turned half round for the back
 local trims = K.module("Trims")
@@ -80,7 +92,7 @@ for _, R in ipairs(ROT) do
 			-- the same band on the leg's outer side at -X, wrapping the corner (the turn adds the +X one)
 			if sx < 0 then
 				trim(trims, "Band", R, -86.5, -85, b[1], b[2], -36, 36, b[3])
-				for k = 0, 13 do studX(trims, R, -86.5, (b[1] + b[2]) / 2, -32.5 + 5 * k, -1, 2, b[3]) end
+				for k = 0, 9 do studX(trims, R, -86.5, (b[1] + b[2]) / 2, -31.5 + 7 * k, -1, 2, b[3]) end -- 7 apart on long rows (5 today): same from town
 			end
 		end
 	end
@@ -118,9 +130,9 @@ for _, R in ipairs(ROT) do
 	end
 	trim(trims, "TunnelFoot", R, -35, 35, 116, 120, 35, 36, YELLOW)
 	trim(trims, "TunnelTop", R, -35, 35, 162, 166, 35, 36, BLUE)
-	for k = 0, 13 do
-		studZ(trims, R, -32.5 + 5 * k, 118, 36, 2, YELLOW)
-		studZ(trims, R, -32.5 + 5 * k, 164, 36, 2, BLUE)
+	for k = 0, 9 do -- 7 apart on the long rows (5 today): same from town
+		studZ(trims, R, -31.5 + 7 * k, 118, 36, 2, YELLOW)
+		studZ(trims, R, -31.5 + 7 * k, 164, 36, 2, BLUE)
 	end
 	-- the side (x = -88.2 for this turn): one three-pane window on the wing
 	window(trims, R, CFrame.new(-88.2, 140, 0) * CFrame.Angles(0, -math.pi / 2, 0), 33, 24, 3, 3, 3)
