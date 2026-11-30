@@ -1287,6 +1287,17 @@ Back to [HOME](../HOME.md)
   material instead of its own pictures: a MeshPart wears a MaterialVariant fine.
 - **WedgePart is high at +Z; CornerWedgePart's peak is its (+X, -Z) top corner.** A flat-topped roof = centre block +
   4 wedges + 4 corner wedges.
+- **Match colours by measuring on screen in town, kind by kind** (abacus pilot): today's painted pictures read much
+  darker and richer in the classroom light than plain parts in the same paint (walls 30-60% darker per channel),
+  though outdoors they matched. Sample the same spots in same-camera shots of old and new, scale each part colour by
+  old/new, measure again and solve once more (screen = a * colour^g per channel): two steps landed within ~5%.
+- **Preview a new shape before uploading it:** `AssetService:CreateEditableMesh` + `CreateMeshPartAsync(Content.fromObject(em))`
+  makes a working MeshPart in Studio Edit from vertices alone; Alan saw the whole cup tower before any upload.
+- **Never run Blender's "Recalculate Outside" on a shape made of separate pieces** (cup shape: lip, wall and caps on
+  their own vertices for hard edges): it turned the walls inside out and the first upload showed the cup's inside.
+  Wind the faces outward yourself and check: re-import the FBX and count side faces whose normal points away from the
+  axis.
+- **A part's top level with another part's top flickers** (abacus toy step on the plinth): lift one by 0.05-0.1.
 - **Judge colours in town, not under the open sky**: the old roof read navy outdoors and bright blue in the
   classroom; darkening it to match outdoors made it wrong in town. Thin dark joints between parts read as dotted
   lines from far away: use fewer, taller bricks with a soft joint colour.

@@ -37,11 +37,14 @@ for f, s in zip(me.polygons, smooth):
     f.use_smooth = s
 obj = bpy.data.objects.new("cup", me)
 bpy.context.collection.objects.link(obj)
-# outward normals: Blender recalculates from the closed shell
+# faces are already wound outward (rings run anticlockwise seen from above); Blender's "recalculate" flips the
+# separate wall/lip/cap pieces the wrong way, so it is not used
 bpy.context.view_layer.objects.active = obj; obj.select_set(True)
-bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
-bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode="OBJECT")
 bpy.ops.export_scene.fbx(filepath=OUT, use_selection=True, object_types={"MESH"}, apply_unit_scale=False,
                          global_scale=1, axis_forward="-Z", axis_up="Y", bake_space_transform=False,
                          mesh_smooth_type="OFF", add_leaf_bones=False, bake_anim=False)
+out = sum(1 for f in me.polygons if abs(f.normal.z) < .9 and f.normal.x * f.center.x + f.normal.y * f.center.y > 0)
+side = sum(1 for f in me.polygons if abs(f.normal.z) < .9)
+up = [f.normal.z for f in me.polygons if abs(f.normal.z) > .9]
+print("outward side faces", out, "of", side, "| cap normals z", [round(z) for z in up])
 print("cup shape", len(verts), "vertices,", len(faces), "faces ->", OUT)

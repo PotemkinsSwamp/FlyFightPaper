@@ -5,6 +5,7 @@ The game should run at a steady 60 frames per second with 12 planes in the match
 Play should start in seconds, not minutes.
 
 ## Where it stands (2026-11-29)
+**Pilots 2 and 3: go (Alan, 2026-11-30;** [decision](../decisions/2026-11-30-cup-and-abacus-pilots-go.md)**):** abacus hall 24 files -> 0 of its own (126 parts, shared cardboard/edge/wood); stacking-cup tower 16 -> 1 (one sloped cup shape x5, 316 parts). Colours matched on screen in town. In Studio only (`Workspace.PilotCompare`, not saved); nothing in town replaced yet. Next: the town plan.
 **Parts-rebuild pilot (2026-11-30, waiting on Alan's go / no-go):** the bell tower rebuilt from 409 plain parts with
 shared materials: 166 files -> 4 of its own (arch shape used x4, bell, roof tip, clock sticker) + 5 shared by the
 whole town (`assets/materials/`, all Approved). Old and new side by side: `.planning/bell-tower-pilot/old-vs-new.jpg`;

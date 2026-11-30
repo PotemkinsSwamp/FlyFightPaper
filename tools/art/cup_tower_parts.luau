@@ -4,10 +4,10 @@
 -- pictures (16 files -> 1). Paste into Studio's command bar (Edit) or run through execute_luau.
 -- Builds Workspace.PilotCompare.NewCupTower at PLACE. Sizes are today's (tools/art/blocks.py stacking_cup_tower()).
 -- Blender (x, y, z) -> here (x, z, -y): the door faces +Z, ground at Y = 0.
--- CUP_MESH = "" makes the cup in memory (EditableMesh: Studio preview only, nothing uploaded); after upload, put the
--- uploaded mesh id here and the same cup comes from that file.
+-- CUP_MESH = "" makes the cup in memory (EditableMesh: a Studio-only preview, nothing uploaded); otherwise the
+-- uploaded shape (Alan approved both pilots and the upload, 2026-11-30).
 local PLACE = CFrame.new(3800, 0.6, 0)
-local CUP_MESH = ""
+local CUP_MESH = "rbxassetid://89358057168661" -- assets/models/stacking-cup-tower/cup-shape.upload.json (model 129830107689940)
 
 local AS = game:GetService("AssetService")
 
