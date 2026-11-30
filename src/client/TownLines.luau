@@ -1,11 +1,14 @@
 -- Soft pencil edges on the rebuilt town (Alan 2026-11-30, the look pass): a thin line round every big block of a
 -- rebuilt building, in a darker shade of the piece's own colour; light pieces (yellow, cream, kraft) get a lighter,
--- more see-through line. Drawn on this client only, so nothing extra downloads; off on Low graphics.
+-- more see-through line. Drawn on this client only, so nothing extra downloads; off on Low graphics. Only buildings
+-- near the camera show them: Roblox stops drawing far parts when the frame rate drops, but never these lines, so far
+-- ones were left as wire ghosts (Alan, first Play).
 local Root = game.ReplicatedStorage.FlyFightPaper
 
+local RANGE = 450 -- studs from the camera to a building's middle; past this it shows no lines
 local TownLines = {}
 
--- the line for one piece, parented to `parent` (the piece itself in game; a local folder for Studio previews)
+-- the line for one piece, parented to `parent` (the piece itself in game; a local folder for Studio previews, shown)
 function TownLines.draw(p, parent)
 	if not parent and p:FindFirstChild("TownLine") then return end
 	if not (p.ClassName == "Part" and p.Shape == Enum.PartType.Block and p:GetAttribute("Rebuilt") and p.Transparency < 0.5) then return end
@@ -25,25 +28,45 @@ function TownLines.draw(p, parent)
 	else
 		box.Color3, box.Transparency, box.LineThickness = Color3.fromHSV(h, math.min(1, s * 1.05 + 0.1), v * 0.5), 0.55, thick
 	end
-	box.Visible = Root:GetAttribute("Quality") ~= "Low"
+	box.Visible = parent ~= nil -- in game the range check in start() turns it on
 	box.Parent = parent or p
 	return box
 end
 
 function TownLines.start()
 	local toys = workspace:WaitForChild("Arena"):WaitForChild("CityToys")
-	toys.ChildAdded:Connect(function(p) TownLines.draw(p) end) -- pieces streaming in
-	for i, p in ipairs(toys:GetChildren()) do
-		TownLines.draw(p)
-		if i % 500 == 0 then task.wait() end -- spread ~9,000 lines over a few frames
+	local buildings = {} -- building name -> { boxes, sum of piece positions, count, shown }
+	local function add(p)
+		local box = TownLines.draw(p)
+		if not box then return end
+		local b = p:GetAttribute("Rebuilt")
+		local g = buildings[b] or { boxes = {}, sum = Vector3.zero, n = 0, shown = false }
+		buildings[b] = g
+		table.insert(g.boxes, box)
+		g.sum += p.Position
+		g.n += 1
+		box.Visible = g.shown
 	end
-	Root:GetAttributeChangedSignal("Quality"):Connect(function()
+	toys.ChildAdded:Connect(add) -- pieces streaming in
+	for i, p in ipairs(toys:GetChildren()) do
+		add(p)
+		if i % 500 == 0 then task.wait() end -- spread the ~3,000 lines over a few frames
+	end
+	-- twice a second: lines on for buildings within RANGE (and not on Low graphics), off for the rest
+	while true do
+		local cam = workspace.CurrentCamera.CFrame.Position
 		local on = Root:GetAttribute("Quality") ~= "Low"
-		for _, p in ipairs(toys:GetChildren()) do
-			local box = p:FindFirstChild("TownLine")
-			if box then box.Visible = on end
+		for _, g in pairs(buildings) do
+			local show = on and (g.sum / g.n - cam).Magnitude < RANGE
+			if show ~= g.shown then
+				g.shown = show
+				for _, box in ipairs(g.boxes) do
+					if box.Parent then box.Visible = show end
+				end
+			end
 		end
-	end)
+		task.wait(0.5)
+	end
 end
 
 return TownLines
