@@ -93,6 +93,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `tools/art/bell_tower_parts.luau` | Parts-rebuild pilot: builds the bell tower from plain parts + the shared materials beside a copy of today's (paste into Studio's command bar, Edit) |
 | `tools/art/abacus_hall_parts.luau` | Parts-rebuild pilot 2: the abacus hall from plain parts (beads are squashed built-in balls) + shared cardboard, edge and wood, colours matched in town |
 | `tools/art/cup_tower_parts.luau` | Parts-rebuild pilot 3: the stacking-cup tower from one sloped cup shape used 5 times (in-memory preview until uploaded) + plain-part windows, door and steps that follow the cup's slope |
+| `tools/art/cup_shape.py` | Blender script: that one sloped cup shape as `assets/models/stacking-cup-tower/cup-shape.fbx` for upload |
 
 ## Tuning numbers
 None in config; graphics options are in Settings.
