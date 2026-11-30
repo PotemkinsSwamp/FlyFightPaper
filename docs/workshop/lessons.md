@@ -47,6 +47,11 @@ mistake would be easy to make twice.
   worst one, not the test kid. `Workspace.Retargeting` (Default, Disabled, Enabled) changed nothing in Play.
 
 ## Uploads and Roblox moderation
+- **Team Create shuts down after big bursts** (2026-11-30): the shared session's server closed the place three times
+  ("The server has shut down", code 288; nothing in the local log) a minute or two after thousands of changes at once
+  (10,000 parts moved; 2,800 preview Textures added and removed twice). The same 12,800 changes in steps of 250 with
+  3 s pauses went through. Previews stay off the shared session: clones under `workspace.CurrentCamera` (Archivable
+  off), originals hidden with `LocalTransparencyModifier`, adornments in `CoreGui`.
 - **Uploads fail with CERTIFICATE_VERIFY_FAILED when Norton checks web traffic** (2026-11-30): Norton puts its own
   certificate on secure connections and Python's list doesn't have it. Join Python's list (`certifi.where()`) and
   `C:\ProgramData\Norton\Antivirus\wscert.pem` into one file in the temp folder and run the upload with

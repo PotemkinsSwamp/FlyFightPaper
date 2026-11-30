@@ -1,0 +1,24 @@
+{
+  "path": "operations/c70a15c2-1fea-4c87-9ed6-26c5819c7920",
+  "operationId": "c70a15c2-1fea-4c87-9ed6-26c5819c7920",
+  "done": true,
+  "response": {
+    "path": "assets/82909803347787",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-11-30T18:58:02Z",
+    "assetId": "82909803347787",
+    "displayName": "FFP carton color",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

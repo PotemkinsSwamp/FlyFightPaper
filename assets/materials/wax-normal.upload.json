@@ -1,0 +1,24 @@
+{
+  "path": "operations/d44c1432-34e0-45f3-8af3-b47a501c8937",
+  "operationId": "d44c1432-34e0-45f3-8af3-b47a501c8937",
+  "done": true,
+  "response": {
+    "path": "assets/107938402346234",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-11-30T18:58:20.429Z",
+    "assetId": "107938402346234",
+    "displayName": "FFP wax normal",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

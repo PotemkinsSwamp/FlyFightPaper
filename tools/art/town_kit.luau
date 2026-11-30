@@ -15,6 +15,11 @@ K.ID = { -- assets/materials/*.upload.json (all Approved)
 	-- the town's cardboard (2026-11-30, Alan's OK): tools/art/kraft_pictures.py, today's kraft speckle + its bumps,
 	-- and the soft darker-edge shading K.shade puts on big side walls
 	kraft = "rbxassetid://82035279914505", kraftNormal = "rbxassetid://109458590367756", shade = "rbxassetid://97979011377989",
+	-- the town's other materials (2026-11-30, Alan's OK after a three-building trial): tools/art/material_pictures.py
+	pages = "rbxassetid://114832764171818", pagesNormal = "rbxassetid://99282047508152",
+	cloth = "rbxassetid://127577912108013", clothNormal = "rbxassetid://95623308418592",
+	carton = "rbxassetid://82909803347787", cartonNormal = "rbxassetid://92398581844170",
+	wax = "rbxassetid://92516842856415", waxNormal = "rbxassetid://107938402346234",
 }
 local function variant(name, base, tile, maps, pattern)
 	local v = MS:FindFirstChild(name) or Instance.new("MaterialVariant")
@@ -31,6 +36,11 @@ variant("FFP Edge", Enum.Material.Cardboard, 10, { ColorMap = K.ID.edge })
 variant("FFP Edge Thin", Enum.Material.Cardboard, 4.4, { ColorMap = K.ID.edge })
 variant("FFP Metal", Enum.Material.Metal, 4, { MetalnessMap = K.ID.metal, RoughnessMap = K.ID.rough })
 variant("FFP Wood", Enum.Material.Wood, 96, { ColorMap = K.ID.wood })
+-- on SmoothPlastic, as the trial: book page edges, book cloth, printed carton, crayon wax (tools/art/town_materials.luau)
+variant("FFP Pages", Enum.Material.SmoothPlastic, 32, { ColorMap = K.ID.pages, NormalMap = K.ID.pagesNormal })
+variant("FFP Cloth", Enum.Material.SmoothPlastic, 64, { ColorMap = K.ID.cloth, NormalMap = K.ID.clothNormal })
+variant("FFP Carton", Enum.Material.SmoothPlastic, 40, { ColorMap = K.ID.carton, NormalMap = K.ID.cartonNormal })
+variant("FFP Wax", Enum.Material.SmoothPlastic, 30, { ColorMap = K.ID.wax, NormalMap = K.ID.waxNormal })
 local KIND = {
 	card = { Enum.Material.Cardboard, "FFP Cardboard" }, smooth = { Enum.Material.Cardboard, "FFP Cardboard Smooth" },
 	paper = { Enum.Material.Fabric, "FFP Paper" }, edge = { Enum.Material.Cardboard, "FFP Edge" },
@@ -66,21 +76,27 @@ function K.start(name, place)
 	K.holder = holder
 	return K.root
 end
--- soft shading: the shared darker-edge picture on the side walls of every upright cardboard box with a face of at
+-- soft shading: the shared darker-edge picture on the side walls of every upright box (cardboard, the town's other
+-- materials, toy plastic) with a face of at
 -- least 8 x 8 studs (darkest at the foot, then the top; never on roofs). Also run on rebuilt buildings already in town.
-function K.shade(root)
+local SHADED = { ["FFP Cardboard"] = true, ["FFP Cardboard Smooth"] = true, ["FFP Pages"] = true, ["FFP Cloth"] = true,
+	["FFP Carton"] = true, ["FFP Wax"] = true }
+function K.shadePart(p)
 	local n = 0
-	for _, p in ipairs(root:GetDescendants()) do
-		if p.ClassName == "Part" and p.Shape == Enum.PartType.Block and p.CFrame.UpVector.Y > 0.99
-			and (p.MaterialVariant == "FFP Cardboard" or p.MaterialVariant == "FFP Cardboard Smooth") and p.Size.Y >= 8
-			and not p:FindFirstChild("Shade") then
-			for _, f in ipairs({ { Enum.NormalId.Front, p.Size.X }, { Enum.NormalId.Back, p.Size.X }, { Enum.NormalId.Left, p.Size.Z }, { Enum.NormalId.Right, p.Size.Z } }) do
-				if f[2] >= 8 then
-					local d = Instance.new("Decal"); d.Name = "Shade"; d.Texture = K.ID.shade; d.Face = f[1]; d.Parent = p; n += 1
-				end
+	if p.ClassName == "Part" and p.Shape == Enum.PartType.Block and p.CFrame.UpVector.Y > 0.99
+		and (SHADED[p.MaterialVariant] or p.Material == Enum.Material.Plastic) and p.Size.Y >= 8
+		and not p:FindFirstChild("Shade") then
+		for _, f in ipairs({ { Enum.NormalId.Front, p.Size.X }, { Enum.NormalId.Back, p.Size.X }, { Enum.NormalId.Left, p.Size.Z }, { Enum.NormalId.Right, p.Size.Z } }) do
+			if f[2] >= 8 then
+				local d = Instance.new("Decal"); d.Name = "Shade"; d.Texture = K.ID.shade; d.Face = f[1]; d.Parent = p; n += 1
 			end
 		end
 	end
+	return n
+end
+function K.shade(root)
+	local n = 0
+	for _, p in ipairs(root:GetDescendants()) do n += K.shadePart(p) end
 	return n
 end
 function K.finish()
