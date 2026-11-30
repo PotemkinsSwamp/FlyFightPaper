@@ -10,16 +10,16 @@
 local PLACE = CFrame.new(5700, 0.6, 2200)
 K.start("NewBookStackGarden", PLACE)
 
--- Colours matched on screen in town (same camera, today's vs new, scaled per channel). Yellow is K.C's (within 5%); the
--- book cloth's red, green and blue, the cream and the glass read 10-40% off with K.C's, so they have their own.
-local RED, YELLOW = Color3.fromRGB(166, 24, 16), K.C.yellow
+-- Colours matched on screen in town (same camera, today's vs new, scaled per channel): the book cloth's red, green and
+-- blue, the cream and the glass read 10-40% off with K.C's, so they have their own; yellow warmed after review.
+local RED, YELLOW = Color3.fromRGB(166, 24, 16), Color3.fromRGB(235, 180, 15) -- review: K.C yellow read a touch lemon
 local GREEN, BLUE = Color3.fromRGB(26, 90, 40), Color3.fromRGB(28, 59, 131) -- darker cloth than the toy bricks
 local BRICK = Color3.fromRGB(35, 101, 24) -- the green toy bricks on the roof
-local CREAM, GLASS = Color3.fromRGB(215, 202, 172), Color3.fromRGB(0, 46, 160) -- window and door frames
-local GLINT = Color3.fromRGB(120, 170, 235) -- the light shine across each pane
+local CREAM, GLASS = Color3.fromRGB(234, 224, 197), Color3.fromRGB(0, 46, 160) -- frames: a little lighter than the pages
+local GLINT = Color3.fromRGB(90, 145, 225) -- one thin light-blue shine across each pane
 local CARD = Color3.fromRGB(211, 160, 120)
-local PAGE = Color3.fromRGB(228, 216, 189) -- page edges: lighter than the frames
-local LINE = PAGE:Lerp(Color3.new(), 0.12) -- thin page lines on the page edges
+local PAGE = Color3.fromRGB(228, 216, 189) -- page edges, plain plastic
+local LINE = PAGE:Lerp(Color3.new(), 0.065) -- faint page lines: today's page sides read as plain paper
 local function deco(p) p.CanCollide = false; return p end
 
 -- Plan: pages x +-48, z -52.5..31; covers stand 2 out on the sides and 1 at the back (x +-50, z -53.5..33.8); the spine
@@ -36,7 +36,7 @@ local function book(name, y0, y1, col, zf, rb, rt, cb, ct)
 	if ct > 0 then K.box(m, "Cover", -CX, CX, y1 - ct, y1, CZ0, CZ1, col) end
 	-- page lines on the page edges (back and both sides), CanCollide false
 	local p0, p1 = y0 + cb, y1 - ct
-	local n = math.max(1, math.floor((p1 - p0) / 6))
+	local n = math.min(3, math.max(1, math.floor((p1 - p0) / 8))) -- 2-3 a book
 	for i = 1, n do
 		local y = p0 + i * (p1 - p0) / (n + 1)
 		deco(K.box(m, "PageLine", -PX - 0.08, PX + 0.08, y - 0.15, y + 0.15, PZ0 - 0.08, PZ1 - 0.5, LINE))
@@ -70,8 +70,8 @@ for _, b in ipairs(books) do book(b[1], b[2], b[3], b[4], ZF, 9, 9, 2.75, 2.75) 
 local win = K.module("Windows")
 local function window(cf, w, h)
 	K.window(win, cf, w, h, CREAM, GLASS, 3)
-	local l = (math.min(w, h) - 6) * 1.41 - 2.1 -- corner to corner, inside the pane
-	deco(K.part(win, "Glint", Vector3.new(l, 1.8, 0.1), cf * CFrame.new(0, 0, 1.95) * CFrame.Angles(0, 0, math.pi / 4), GLINT))
+	local l = ((math.min(w, h) - 6) * 1.41 - 2.1) * 0.75 -- inside the pane
+	deco(K.part(win, "Glint", Vector3.new(l, 0.8, 0.1), cf * CFrame.new(0, 0, 1.95) * CFrame.Angles(0, 0, math.pi / 4), GLINT))
 end
 for _, y in ipairs({ 52.4, 78.4, 104.4, 129.4, 155.4, 180.4 }) do
 	for _, x in ipairs({ -21.5, 21.5 }) do window(K.front(x, y, ZF - 0.7), 15, 13) end
