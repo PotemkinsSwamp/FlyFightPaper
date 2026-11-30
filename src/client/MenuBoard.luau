@@ -5,6 +5,8 @@ local UIAssets = require(Root.Shared.UIAssets)
 local Art = UIAssets.mainmenu
 local PaperUI = require(script.Parent.PaperUI)
 local TreasureMap = require(script.Parent.TreasureMap)
+local InviteFriends = require(script.Parent.InviteFriends)
+local ChestArtwork = require(script.Parent.ChestArtwork)
 local Economy = require(Root.Shared.EconomyRules)
 local EconomyConfig = require(Root.Generated.Economy)
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
@@ -127,6 +129,38 @@ function Board.new(playerGui, actions)
 		confirm.Visible = true
 	end)
 
+	-- Bring a friend (Alan 2026-11-30, his pick of three: docs/decisions/2026-11-30-bring-friends.md): a pinned note in the
+	-- bottom-left drawing's place: what you get, the chests you get (inviter_chests, each filling in as a friend you
+	-- invited opens theirs) and an Invite strip (Roblox's invite window). Where Roblox says you can't invite, the drawing.
+	local inviteNote = image(sheet, "InviteNote", UIAssets.range.tag, 175, 600, 430, 441, 3)
+	-- (under the paper's own pin)
+	local inviteTitle = PaperUI.loud(PaperUI.words(inviteNote, "Title", "Bring a friend!", 30, 92, 370, 52, 46))
+	local inviteLine = PaperUI.words(inviteNote, "Line", "A chest for each friend who plays", 30, 146, 370, 40, 30)
+	for _, w in { inviteTitle, inviteLine } do w.TextXAlignment = Enum.TextXAlignment.Center end
+	local inviteChests = {}
+	for i, kind in EconomyConfig.friends.inviter_chests do
+		inviteChests[i] = ChestArtwork.picture(image(inviteNote, "Chest" .. i, "", 40 + (i - 1) * 72, 200, 70, 70), { id = kind })
+	end
+	local inviteButton = button(inviteNote, "Invite", Art.strip.green, "Invite", 25, 290, 380, 90, -1, InviteFriends.invite, 56)
+	-- Phones (the board drawn at about a third): the note bigger, the title, the chests and a 44-point strip;
+	-- the chests say the line, so it goes.
+	local inviteScale = Instance.new("UIScale")
+	inviteScale.Parent = inviteNote
+	PaperUI.onPhone(function(phone) inviteScale.Scale = phone and 1.15 or 1 end)
+	PaperUI.phone(inviteNote, { Position = UDim2.fromOffset(390, 838) })
+	PaperUI.phone(inviteTitle, { TextSize = 60, Position = UDim2.fromOffset(20, 92), Size = UDim2.fromOffset(390, 68) })
+	PaperUI.phone(inviteLine, { Visible = false })
+	for i, c in inviteChests do PaperUI.phone(c, { Size = UDim2.fromOffset(72, 72), Position = UDim2.fromOffset(71 + (i - 1) * 72, 214) }) end
+	PaperUI.phone(inviteButton, { Size = UDim2.fromOffset(380, 105), Position = UDim2.fromOffset(215, 328) })
+	PaperUI.phone(inviteButton.Label, { TextSize = 64 })
+	inviteNote.Visible = false
+	task.spawn(function()
+		-- Studio can't send invites; it shows the note anyway so it can be checked there.
+		local can = InviteFriends.canInvite() or game:GetService("RunService"):IsStudio()
+		inviteNote.Visible, pieces[2].Visible = can, not can
+	end)
+	table.insert(pieces, inviteNote)
+
 	PaperUI.popIn(cover, pieces)
 	-- Each time the board shows, the plane flies in to its spot and only then is pinned (Alan 2026-10-17): a pushpin
 	-- pops in on its nose (the plane picture has no pin of its own).
@@ -152,6 +186,9 @@ function Board.new(playerGui, actions)
 			player:GetAttribute("Paper") or 0, s.eliminations or 0, s.wins or 0, s.matches or 0)
 		levelBar.set(profile and profile.xp or 0)
 		shown.profile = profile
+		-- Each chest in colour once that many invited friends have opened theirs; the rest pale until then.
+		local thanked = profile and profile.friends and profile.friends.thanked or 0
+		for i, c in inviteChests do c.ImageTransparency, c.ImageColor3 = i <= thanked and 0 or 0.45, i <= thanked and Color3.new(1, 1, 1) or Color3.fromRGB(170, 170, 170) end
 		local level = Economy.levelForXP(math.floor((profile and profile.xp or 0) * 1000))
 		prestigeButton.Visible = level == EconomyConfig.level_cap
 			and (player:GetAttribute("Prestige") or 0) < (EconomyConfig.prestige_max or 10)

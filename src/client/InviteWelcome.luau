@@ -24,13 +24,13 @@ local function chest(parent, name)
 	-- Two strips of masking tape across the clasp: it's shut until the match is played.
 	for i, turn in { -32, 38 } do
 		local tape = PaperUI.image(box, "Tape" .. i, Assets.ingame.tapeLabel, 238 - 150, 222 - 21, 300, 41, turn)
-		tape.ScaleType = Enum.ScaleType.Stretch
+		tape.ScaleType, tape.ImageColor3 = Enum.ScaleType.Stretch, Color3.fromRGB(225, 205, 165) -- (darker than the chest's paper)
 	end
 	PaperUI.image(box, "Pin", Assets.hud.pinRed, 176, 44, 44, 44) -- pinned to the board like the drawings
 	local tag = PaperUI.image(box, "Tag", Assets.tutorial.tag, 50, 300, 300, 108, 4) -- (under the chest, centred)
 	tag.ScaleType, tag.SliceCenter, tag.SliceScale = Enum.ScaleType.Slice, TAG_SLICE, 0.45
 	local from = PaperUI.loud(PaperUI.words(tag, "From", "", 0, 14, 300, 44, 38))
-	local left = PaperUI.words(tag, "Left", "1 whole match opens it", 0, 56, 300, 36, 30)
+	local left = PaperUI.words(tag, "Left", "One match opens it", 0, 56, 300, 36, 38) -- (not "1": it reads as "I" in this hand)
 	for _, w in { from, left } do w.TextXAlignment = Enum.TextXAlignment.Center end
 	return box, tag, from, left
 end
@@ -39,9 +39,9 @@ end
 -- at about a third (40 is about 14 points there).
 local function fitTag(tag, from, left)
 	local phone = PaperUI.isPhone()
-	local a, b, h = phone and 48 or 38, phone and 40 or 30, phone and 130 or 108
+	local a, b, h = phone and 48 or 38, phone and 48 or 38, phone and 140 or 116
 	from.TextSize, left.TextSize = a, b
-	from.Position, left.Position = UDim2.fromOffset(0, phone and 16 or 14), UDim2.fromOffset(0, phone and 70 or 56)
+	from.Position, left.Position = UDim2.fromOffset(0, phone and 14 or 12), UDim2.fromOffset(0, phone and 72 or 58)
 	task.spawn(function()
 		local width = 0
 		for _, w in { from, left } do
@@ -62,29 +62,39 @@ function InviteWelcome.start(board)
 	-- On the board, in the drawing's place.
 	local pinned, pinnedTag, pinnedFrom, pinnedLeft = chest(drawing.Parent, "InviteChest")
 	pinned.Position, pinned.Rotation, pinned.UIScale.Scale = drawing.Position, drawing.Rotation, 0.95
+	PaperUI.phone(pinned, { Position = drawing.Position - UDim2.fromOffset(0, 45) }) -- (its phone tag is taller: clear of the invite note)
 	local again = Instance.new("TextButton")
 	again.Name, again.Text, again.BackgroundTransparency, again.Size, again.Parent = "Again", "", 1, UDim2.fromScale(1, 1), pinned
 
 	-- The note, over the board.
 	local cover, sheet = PaperUI.screen(player:WaitForChild("PlayerGui"), "InviteWelcome", {})
 	cover.Parent.DisplayOrder = 11 -- (over the board, under nothing else)
-	local note = PaperUI.image(sheet, "Note", Assets.ingame.stickyWide, 150, 560, 1210, 427)
-	local face = PaperUI.image(note, "Face", "", 62, 142, 170, 170)
+	-- The sticky note sliced so it can be taller than its picture without stretching its tape or peeled corner.
+	local note = PaperUI.image(sheet, "Note", Assets.ingame.stickyWide, 150, 570, 1210, 470)
+	note.ScaleType, note.SliceCenter, note.SliceScale = Enum.ScaleType.Slice, Rect.new(120, 120, 880, 280), 1210 / 1024
+	local face = PaperUI.image(note, "Face", "", 62, 192, 170, 170)
 	local round = Instance.new("UICorner")
 	round.CornerRadius, round.Parent = UDim.new(0.5, 0), face
 	face.BackgroundColor3, face.BackgroundTransparency = Color3.fromRGB(240, 225, 208), 0
-	local title = PaperUI.loud(PaperUI.words(note, "Title", "", 250, 128, 900, 70, 64))
-	local line = PaperUI.words(note, "Line", "Fly and fight one whole match to open your chest!", 250, 200, 900, 104, 46)
+	local title = PaperUI.loud(PaperUI.words(note, "Title", "", 250, 137, 900, 70, 64))
+	-- (Alan's approved words, 2026-11-30)
+	local line = PaperUI.words(note, "Line", "Fly and fight one whole match and this is yours!", 250, 210, 900, 104, 46)
 	line.TextWrapped = true
 	for _, w in { title, line } do w.TextXAlignment = Enum.TextXAlignment.Center end
 	local big, bigTag, bigFrom, bigLeft = chest(sheet, "Chest")
-	-- Phones: the note bigger (words 53 to 74) and the chest beside it, clear of it.
+	-- PC: the chest on the right, its pin clear of the strips' words. Phones (the board drawn at about a third): words
+	-- about 1.5 times the PC ones (title 92, line 66, button 73), the note taller, and the chest on the clear cork at
+	-- the top left where the drawing was (hidden while the note is up), right by its pin.
 	local noteScale = Instance.new("UIScale")
 	noteScale.Parent = note
+	PaperUI.phone(note, { Size = UDim2.fromOffset(1210, 560), Position = UDim2.fromOffset(960, 766) })
+	PaperUI.phone(face, { Size = UDim2.fromOffset(200, 200), Position = UDim2.fromOffset(152, 329) })
+	PaperUI.phone(title, { TextSize = 84, Position = UDim2.fromOffset(250, 150), Size = UDim2.fromOffset(900, 90) })
+	PaperUI.phone(line, { TextSize = 60, Position = UDim2.fromOffset(250, 240), Size = UDim2.fromOffset(900, 140) })
 	local home, homeScale
 	PaperUI.onPhone(function(phone)
-		noteScale.Scale, note.Position = phone and 1.15 or 1, phone and UDim2.fromOffset(735, 797) or UDim2.fromOffset(755, 773.5)
-		home, homeScale = phone and UDim2.fromOffset(1690, 690) or UDim2.fromOffset(1560, 720), phone and 0.95 or 1.05
+		noteScale.Scale = phone and 1.1 or 1
+		home, homeScale = phone and UDim2.fromOffset(300, 230) or UDim2.fromOffset(1580, 770), phone and 0.95 or 1.05
 		fitTag(pinnedTag, pinnedFrom, pinnedLeft); fitTag(bigTag, bigFrom, bigLeft)
 	end)
 	big.Position, big.Rotation, big.UIScale.Scale = home, 4, homeScale
@@ -105,8 +115,10 @@ function InviteWelcome.start(board)
 		shrink.Completed:Wait()
 		cover.Visible = false
 	end
-	local go = PaperUI.button(note, "Go", Assets.mainmenu.strip.green, "Let's fly!", 540, 312, 330, 96, -1, function() close(true) end, 50)
+	local go = PaperUI.button(note, "Go", Assets.mainmenu.strip.green, "Let's fly!", 540, 328, 330, 96, -1, function() close(true) end, 50)
 	go.ZIndex = note.ZIndex + 1
+	PaperUI.phone(go, { Size = UDim2.fromOffset(420, 120), Position = UDim2.fromOffset(690, 448) })
+	PaperUI.phone(go.Label, { TextSize = 66 })
 
 	local function refresh()
 		local name = player:GetAttribute("InviteChest")
@@ -124,7 +136,7 @@ function InviteWelcome.start(board)
 		if showing or type(player:GetAttribute("InviteChest")) ~= "string" then return end
 		showing = true
 		big.Position, big.Rotation, big.UIScale.Scale = home, 4, homeScale
-		note.Visible, cover.BackgroundTransparency, cover.Visible = true, 0.45, true
+		note.Visible, cover.BackgroundTransparency, cover.Visible = true, 0.3, true -- (darker than usual: the board recedes)
 		refresh()
 	end
 	again.Activated:Connect(show)

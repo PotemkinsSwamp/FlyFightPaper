@@ -326,6 +326,14 @@ function DeskHangar.new(playerGui, api)
 		api.round:FireServer("profile")
 	end)
 	PaperUI.phone(missionsList.panel, { Position = UDim2.fromOffset(232, 792) })
+	-- Invite friends (Alan 2026-11-30, docs/decisions/2026-11-30-bring-friends.md): under Missions, Roblox's invite
+	-- window. The cream strip tinted sky blue, a colour of its own. Hidden where Roblox says you can't invite (Studio
+	-- shows it so it can be checked). The Missions list drops down over it.
+	local invite = button(left, "Invite", Assets.unlock.buttonCream, "Invite friends", 226, 670, 300, 96, 1, require(script.Parent.InviteFriends).invite, 36)
+	invite.ImageColor3, invite.Visible = Color3.fromRGB(165, 205, 255), false
+	PaperUI.phone(invite, { Size = UDim2.fromOffset(340, 140), Position = UDim2.fromOffset(376, 892) })
+	PaperUI.phone(invite.Label, { TextSize = 46 })
+	task.spawn(function() invite.Visible = require(script.Parent.InviteFriends).canInvite() or game:GetService("RunService"):IsStudio() end)
 	-- A preset picked in the Hangar shows here too.
 	Players.LocalPlayer:GetAttributeChangedSignal("SelectedClass"):Connect(function()
 		if not flipping and (Players.LocalPlayer:GetAttribute("SelectedClass") ~= nil) ~= onPresets then setBoard(not onPresets) end
