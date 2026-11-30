@@ -9,12 +9,12 @@
 local PLACE = CFrame.new(3500, 0.6, 7800)
 K.start("NewPencilTinTower", PLACE)
 
--- Colours matched on screen in town (same camera, today's vs new, scaled per channel): the toy bricks and door red
--- from K.C; the tin's own enamel blue, its glass a shade deeper with no shine (today's reads like the wall), its silver
+-- Colours matched on screen in town (same camera, today's vs new, scaled per channel): the toy yellow from K.C; the
+-- door and step red and the step blue brighter than K.C's (they read 15-20% too dark, batch 6 review); the tin's own enamel blue, its glass a shade deeper with no shine (today's reads like the wall), its silver
 -- rim and hinge, the lid's cool grey inner face, and a window cream a little less blue than K.C's.
 local TIN, GLASS = Color3.fromRGB(22, 96, 160), Color3.fromRGB(18, 88, 150)
 local SILVER, LID_IN = Color3.fromRGB(165, 176, 170), Color3.fromRGB(140, 146, 140)
-local CREAM, RED, YELLOW, BLUE = Color3.fromRGB(209, 185, 126), K.C.red, K.C.yellow, K.C.blue
+local CREAM, RED, YELLOW, BLUE = Color3.fromRGB(209, 185, 126), Color3.fromRGB(198, 32, 24), K.C.yellow, Color3.fromRGB(8, 105, 170)
 local KNOB = Color3.fromRGB(226, 180, 20)
 
 -- a rounded rectangle of round tube (radius t) in the XY plane of base: half-sizes hw, hh, corner radius r,
