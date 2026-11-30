@@ -97,10 +97,10 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `tools/art/cup_tower_parts.luau` | Parts-rebuild pilot 3: the stacking-cup tower from one sloped cup shape used 5 times (in-memory preview until uploaded) + plain-part windows, door and steps that follow the cup's slope |
 | `tools/art/town_swap.luau` | Puts a rebuilt building into the town in place of today's pieces (loose parts named `<building>/...`, old pieces to `ServerStorage.TownOld`), or puts today's back; prints old and new bounds to check the fit |
 | `tools/art/town_kit.luau` | Shared pieces for rebuilt town buildings (shared materials, windows, ledges with the cut edge, toy bricks, corner tape, clocks, pyramid roofs); put in front of a building's script |
-| `tools/art/clock_tower_parts.luau` | Town rebuild batch 1: the clock tower from parts (399), measured from today's, colours matched in town |
-| `tools/art/notebook_tower_parts.luau` | Town rebuild batch 1: the notebook tower from parts (498): ruled paper, spiral of metal rods with ball bends |
+| `tools/art/clock_tower_parts.luau` | Town rebuild batch 1: the clock tower from parts (426), measured from today's, colours matched in town |
+| `tools/art/notebook_tower_parts.luau` | Town rebuild batch 1: the notebook tower from parts (521): ruled paper, spiral of metal rods with ball bends |
 | `tools/art/milk_carton_tower_parts.luau` | Town rebuild batch 1: the milk carton tower from parts (170); its door faces -Z in the build frame |
-| `tools/art/brick_water_tower_parts.luau` | Town rebuild batch 1: the brick water tower from parts (295); tank roof of stacked discs (no cone shape yet) |
+| `tools/art/brick_water_tower_parts.luau` | Town rebuild batch 1: the brick water tower from parts (317); tank roof of stacked discs (no cone shape yet) |
 | `tools/art/monorail_station_south_parts.luau` | Town rebuild batch 1: monorail station south from parts (227); solid tin with the track tunnel open (ray-checked), replaces its invisible walls |
 | `tools/art/town_measure.luau` | Copies today's building to a compare spot and ray-scans one wall a ray per stud |
 | `tools/art/town_depth.py` | Draws the wall scans as depth pictures (windows, ledges, rings show as shades) |

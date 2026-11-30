@@ -33,12 +33,13 @@ local KIND = {
 	wood = { Enum.Material.Wood, "FFP Wood" },
 }
 
--- Colours already matched on screen in town (clock tower, notebook, abacus, 2026-11-30). Start a building with these;
--- one same-camera shot old vs new then tells if its own pictures need a nudge (scale per channel, lessons.md).
+-- Colours already matched on screen in town (clock tower, notebook, abacus, brick water tower, 2026-11-30). Start a
+-- building with these; one same-camera shot old vs new then tells if its own pictures need a nudge (scale per channel,
+-- lessons.md). Toy-brick blue, yellow and green are the brick water tower's (the first set read 30-45% too dark).
 K.C = {
 	card = Color3.fromRGB(211, 160, 104), cream = Color3.fromRGB(205, 185, 143), glass = Color3.fromRGB(5, 52, 133),
-	red = Color3.fromRGB(144, 10, 8), blue = Color3.fromRGB(8, 68, 105), yellow = Color3.fromRGB(167, 126, 24),
-	green = Color3.fromRGB(21, 92, 37), ink = Color3.fromRGB(28, 24, 20),
+	red = Color3.fromRGB(144, 10, 8), blue = Color3.fromRGB(8, 84, 162), yellow = Color3.fromRGB(227, 209, 24),
+	green = Color3.fromRGB(21, 136, 42), ink = Color3.fromRGB(28, 24, 20),
 }
 
 K.Cyl, K.Ball = Enum.PartType.Cylinder, Enum.PartType.Ball
@@ -98,7 +99,7 @@ function K.brick(m, x, y0, z, w, h, d, color, columns, rows)
 	local s = math.min(w / columns, d / rows) * 0.62
 	for i = 1, columns do for j = 1, rows do
 		local sx, sz = x - w / 2 + (i - 0.5) * w / columns, z - d / 2 + (j - 0.5) * d / rows
-		K.part(m, "Stud", Vector3.new(s * 0.3, s, s), CFrame.new(sx, y0 + h + s * 0.15, sz) * K.UP, color, nil, K.Cyl)
+		K.part(m, "Stud", Vector3.new(s * 0.5, s, s), CFrame.new(sx, y0 + h + s * 0.25, sz) * K.UP, color, nil, K.Cyl) -- half as tall as wide, as today's
 	end end
 end
 

@@ -35,6 +35,10 @@ for i, f in ipairs(floors) do
 	local m = K.module(f[1] .. "Floor")
 	local col, x0, x1, z0, z1, y0, y1, r1 = f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9]
 	K.box(m, "Walls", x0, x1, y0, y1, z0, z1, col)
+	-- brick courses: a thin darker ring every ~5.5 studs (flat walls read as plain plastic slabs; review 2026-11-30)
+	for y = y0 + 5.5, y1 - 2, 5.5 do
+		K.box(m, "Course", x0 - 0.1, x1 + 0.1, y - 0.2, y + 0.2, z0 - 0.1, z1 + 0.1, col:Lerp(Color3.new(), 0.25)).CanCollide = false
+	end
 	if i > 1 then K.box(m, "Joint", x0 + 2, x1 - 2, floors[i - 1][9], y0, z0 + 2, z1 - 2, col) end
 	local a0, a1, b0, b1 = RX0, RX1, RZ0, RZ1
 	if i == 4 then a0, a1, b0, b1 = -34.5, 36, -40, 27 end -- the top band stands out less

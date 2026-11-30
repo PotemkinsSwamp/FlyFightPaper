@@ -9,8 +9,7 @@ K.start("NewNotebookTower", PLACE)
 local CARD, CREAM = Color3.fromRGB(211, 160, 104), Color3.fromRGB(214, 194, 150) -- kraft as the clock tower (matched in town)
 local PAPER, LINE, MARGIN = Color3.fromRGB(210, 198, 205), Color3.fromRGB(140, 165, 215), Color3.fromRGB(205, 45, 45)
 local GLASS, DOOR, WIRE = Color3.fromRGB(10, 40, 110), Color3.fromRGB(190, 20, 20), Color3.fromRGB(172, 170, 168)
-local RED, BLUE = Color3.fromRGB(144, 10, 8), Color3.fromRGB(8, 68, 105)
-local YELLOW, GREEN = Color3.fromRGB(167, 126, 24), Color3.fromRGB(21, 92, 37)
+local RED, BLUE, YELLOW, GREEN = Color3.fromRGB(203, 28, 18), K.C.blue, K.C.yellow, K.C.green -- the brick water tower's red (review: 20-30% dark)
 
 local X0, X1, Z0, Z1, TOP = -66.5, 74.9, -70.5, 54.5, 249 -- the paper block
 
@@ -25,20 +24,20 @@ for y = 12, TOP - 4, 6.5 do
 end
 K.box(body, "Margin", -45.4, -44.6, 0, TOP, Z1, Z1 + 0.12, MARGIN)
 
--- Top: a corrugated cardboard band, the kraft lid, tape on its corners, a toy brick on each top corner
+-- Top: a thin corrugated cardboard band (no lid), tape folded over its corners, a toy brick right on each top corner
 local top = K.module("Top")
-K.ledge(top, X0 - 3.5, X1 + 3.5, TOP, 257, Z0 - 3.5, Z1 + 3.5, CARD, 6, 253)
-K.box(top, "Lid", X0, X1, 257, 264, Z0, Z1, CARD, "smooth")
-K.tape(top, X0, X1, Z0, Z1, 240, CREAM)
-K.brick(top, X0 + 9, 264, Z1 - 9, 16, 8, 16, RED)
-K.brick(top, X1 - 9, 264, Z1 - 9, 16, 8, 16, BLUE)
-K.brick(top, X1 - 9, 264, Z0 + 9, 16, 8, 16, YELLOW)
-K.brick(top, X0 + 9, 264, Z0 + 9, 16, 8, 16, GREEN)
--- big toy bricks at the foot of each corner
-K.brick(body, X0 + 8, 0, Z1 - 8, 24, 21, 24, RED)
-K.brick(body, X1 - 8, 0, Z1 - 8, 24, 21, 24, BLUE)
-K.brick(body, X1 - 8, 0, Z0 + 8, 24, 21, 24, YELLOW)
-K.brick(body, X0 + 8, 0, Z0 + 8, 24, 21, 24, GREEN)
+K.ledge(top, X0 - 1.5, X1 + 1.5, TOP, 257, Z0 - 1.5, Z1 + 1.5, CARD, 6, 253)
+K.tape(top, X0 - 1.5, X1 + 1.5, Z0 - 1.5, Z1 + 1.5, 251, CREAM)
+K.brick(top, X0 + 3, 257, Z1 - 3, 22, 10, 22, RED) -- the big one at the front catches the eye
+K.brick(top, X1 - 3, 257, Z1 - 3, 16, 8, 16, BLUE)
+K.brick(top, X1 - 3, 257, Z0 + 3, 16, 8, 16, GREEN)
+K.brick(top, X0 + 3, 257, Z0 + 3, 16, 8, 16, YELLOW)
+-- big toy bricks at the foot of each corner, standing out past the corner; tape over the corners above them
+K.brick(body, X0 + 4, 0, Z1 - 4, 24, 21, 24, RED)
+K.brick(body, X1 - 4, 0, Z1 - 4, 24, 21, 24, BLUE)
+K.brick(body, X1 - 4, 0, Z0 + 4, 24, 21, 24, BLUE)
+K.brick(body, X0 + 4, 0, Z0 + 4, 24, 21, 24, GREEN)
+K.tape(body, X0, X1, Z0, Z1, 25, CREAM)
 
 -- Windows: cream frames, dark glass. Front: three a floor over a door floor; sides: two a floor, top two floors.
 local win = K.module("Windows")
@@ -59,9 +58,9 @@ local door = K.module("Door")
 K.part(door, "DoorFrame", Vector3.new(25, 37, 1.2), K.front(10, 40.5, Z1 + 0.6), CREAM)
 K.part(door, "Door", Vector3.new(19, 33, 1.6), K.front(10, 39.5, Z1 + 0.8), DOOR)
 K.part(door, "Knob", Vector3.new(2.2, 2.2, 2.2), K.front(16, 39, Z1 + 2), YELLOW, nil, K.Ball)
-K.brick(door, 10, 0, Z1 + 6, 30, 7, 12, BLUE, 4, 2)
-K.brick(door, 10, 7, Z1 + 4.5, 24, 7, 9, YELLOW, 3, 2)
-K.brick(door, 10, 14, Z1 + 3, 18, 8, 6, RED, 2, 1)
+K.brick(door, 10, 0, Z1 + 9, 36, 7, 18, BLUE, 4, 2)
+K.brick(door, 10, 7, Z1 + 7.5, 30, 7, 15, YELLOW, 4, 2)
+K.brick(door, 10, 14, Z1 + 6, 26, 8, 12, RED, 4, 2) -- a big red 2 x 4 brick, as wide as the door frame
 
 -- The spiral: ten wire loops round the front-left corner (only the bits outside the paper are built)
 local spiral = K.module("Spiral")

@@ -93,8 +93,9 @@ Each batch's old-beside-new pictures; each new shared shape's upload (preview fi
 ## Cost
 No Codex. One helper agent per building, up to three at once, ~150k tokens each (~7-8M for the 41 left;
 [decision](../decisions/2026-11-30-town-rebuild-helpers.md)). Per batch: one independent review of the pictures on
-Opus (~160k tokens, as for the pilots) and a bots-only match in the background (almost free). Uploads are free. The
-real cost per building is written here after the first helper batch.
+Opus (~160k tokens, as for the pilots) and a bots-only match in the background (almost free). Uploads are free.
+**Real cost, first helper batch (2026-11-30):** milk carton 271k, brick water 281k, monorail south 347k tokens, about
+300k a building, twice the guess: ~12M for the 41 left, plus ~1M of reviews. Each took ~25 minutes side by side.
 
 ## Status
 Approved by Alan 2026-11-30 (order, step 0, batch 1, place save). **Step 0 done:** the three pilots stand in town (`tools/art/town_swap.luau`; today's pieces in `ServerStorage.TownOld`), the town is now kept from the place by `tools/save_place.py`, saved to Roblox v1192. The plumbing was smaller than planned: no parts-list files, the place is the town's copy. **Batch 1 in progress:** clock tower (399 parts) and notebook tower (498 parts; spiral from metal rods, no ring upload) built and colour-matched in town; milk carton, brick water, monorail south next, then one review pass and Alan's look. Parts run higher than the ~300 guessed (windows on all sides): the frame-rate check matters.
