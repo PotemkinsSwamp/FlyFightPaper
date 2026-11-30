@@ -120,6 +120,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `tools/art/monorail_station_north_parts.luau` | Town rebuild: monorail station north (cardboard legs and top box, toy-brick trims; tunnel and road kept open, ray-checked) from parts (524) |
 | `tools/art/banner_tower_parts.luau` | Town rebuild: the banner tower (three stepped kraft boxes, toy-brick corner posts, ruler bands, green banner) from parts (511) |
 | `tools/art/juice_carton_tower_parts.luau` | Town rebuild: the juice-carton tower (two cartons, a juice box with its straw on top) from parts (79) |
+| `tools/art/pencil_case_bridge_parts.luau` | Town rebuild: the pencil-case bridge (book-stack legs, rounded blue case; the opening under it kept open, ray-checked) from parts (266) |
 | `tools/art/town_measure.luau` | Copies today's building to a compare spot and ray-scans one wall a ray per stud |
 | `tools/art/town_depth.py` | Draws the wall scans as depth pictures (windows, ledges, rings show as shades) |
 | `tools/art/town_features.py` | Reads one wall scan as numbers: wall depth, outline bands, every window and ledge |
