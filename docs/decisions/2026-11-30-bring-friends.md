@@ -25,6 +25,20 @@
   makes the group, the game moves to it. His call, later (it costs Robux to create a group, and our runtime-loaded
   models would need re-uploading under the group).
 
+## Edge cases (Alan, 2026-11-30, later)
+- **The friends' 10% counts live:** each piece of Paper earned during a match gets +10% for every friend in the match
+  at that moment (Paper is paid as you play); when a friend leaves, their 10% stops. The end-of-match bonus gets it for
+  the friends still there. (Fallback if live counting can't work: the whole match, and the next match without them has none.)
+- **Friendships made mid-session don't count until one of you rejoins** (Alan: "you shouldn't be able to just add people
+  randomly and get extra points"). Friends are checked when a player arrives in a server, never again.
+- **No time limit** on an invite: it counts whenever they join through it (Roblox's invite link never expires), as long as
+  they had never finished a match before.
+- **Fake accounts: allowed** (Alan: "let them. That's how much they love the game"). The cap of 5 stays.
+- **The first match must be a real one** (the player actually flew and fought: the beginner rooms' "qualified" test), and
+  the game tells them so.
+- **A welcome note for an invited player** on their first arrival: who invited them and how to get their gift (play one
+  real match). New screen piece: its look goes to Alan first.
+
 ## Why
 "Bring friends" is a standard Roblox thing (Alan, release picks), and every invite is a player we didn't have to find.
 The research's strong finding is that "your friends fly this" pulls harder than "everyone does"; invite rewards and
