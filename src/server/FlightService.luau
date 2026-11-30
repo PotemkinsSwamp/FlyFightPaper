@@ -42,6 +42,13 @@ function Service.new()
  self.town={self.room,workspace:FindFirstChild("CityRug")}
  for _,model in self.town do model.ModelStreamingMode=Enum.ModelStreamingMode.PersistentPerPlayer end
  local rug=self.town[2];if rug then NativeAssets.mark(rug) end
+ -- Each piece in about its real colour, so a phone shows colour, not grey, until its pictures arrive (Alan 2026-11-29);
+ -- the pictures cover it once in (every colour map is opaque). Measured from the maps: config/town-colours.json.
+ local colours=require(Root.Generated.TownColours).colours
+ for _,model in self.town do for _,item in model:GetDescendants() do
+  local hex=item:IsA("MeshPart") and colours[item.Name]
+  if hex then item.Color=Color3.fromHex(hex) end
+ end end
  Players.PlayerAdded:Connect(function(player) task.delay(30,function() self:sendTown(player) end) end)
  self.planes=Instance.new("Folder");self.planes.Name="Planes";self.planes.Parent=workspace
  self.template=SS:WaitForChild("Assets"):WaitForChild("PaperPlane")

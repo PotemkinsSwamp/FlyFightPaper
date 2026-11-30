@@ -20,7 +20,7 @@ suggestion: **Take**, **Adapt** (take the idea, change the form), **Skip**, **As
 | A4 | The daily gift pops up by itself on joining | Rewards strip with a red "!" | **Take:** on a returning visit, the gift opens by itself when one is waiting |
 | A5 | Back in the air 1.7-2.6 s after dying | 4 s respawn wait | **Ask:** shorten to about 2.5 s, or keep 4 s for the fold card |
 | A6 | Spawn bubble that pops when you fire, or after about 4 s | Spawn protection exists | **Skip** unless your play says otherwise |
-| A7 | Loading: almost none (simple Roblox parts, almost no files to download) | Last measured (Oct-Nov): a phone's first join reaches the menu in about 7 s, can play at about 10 s, everything sharp at about 49 s; a repeat join about 4 s. Not measured since the skins, trails and emotes. ("Up to 3 minutes" is only the loading screen's time limit.) | **Open:** now or last (Alan asked 2026-11-29) |
+| A7 | Loading: almost none (simple Roblox parts, almost no files to download) | Alan's phone 2026-11-29: menu at 97 s, all 2 min 10 s | **Decided (Alan: "do all 3"):** menu first, town never ahead, shapes before Play, real colours before pictures; built, [performance](../systems/performance.md); the bigger town rework only if the next phone join is still slow |
 | A8 | — | Nothing counted | **Decided:** Roblox's step counter (join, tutorial, first take-off, first fold, end of round 1) |
 
 ## B. Inside the round

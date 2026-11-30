@@ -4,8 +4,21 @@
 The game should run at a steady 60 frames per second with 12 planes in the match, with no buildings popping in, and
 Play should start in seconds, not minutes.
 
-## Where it stands (2026-11-07)
-**Phone joins v495 (2026-11-07):** town arrived 3.8 s and 4.3 s, after v493 took 38-41 s because 510 rug toys carried
+## Where it stands (2026-11-29)
+**Phone fresh join v1170 (Alan, 2026-11-29): 2 min 10 s, the main menu at 97 s.** Since October every screen's
+pictures (~275, was ~46) had to arrive before the menu, and after 30 s the server's fallback sent the town's ~2,900
+files, which jumped the line. Fixed in code (not yet on a phone; Alan republishes and joins):
+- The loading screen waits only for the main menu's own pictures (`mainmenu`, `results`) and closes by itself (no
+  Skip). Then what playing needs (HUD, in-match menus, phone buttons), then the town; every other screen loads behind.
+- The ~1,800 skin looks (`Assets/SkinLooks`) are no longer asked for at join; a skin loads when a plane wears one.
+- Play, Fly and Training wait for every town shape (`Loading.shapesIn`, 45 s at most; logged as "town shapes"), so no
+  building is ever invisible; pictures sharpen while you play.
+- Before its pictures arrive, each town piece shows its own average colour instead of grey
+  (`config/town-colours.json`, measured from the colour maps without their black padding; the server paints it at
+  start). Checked in Studio: the finished look is unchanged (0.17/255 mean difference); without pictures the rug
+  shows plain coloured patches.
+
+**Earlier (2026-11-07), phone joins v495:** town arrived 3.8 s and 4.3 s, after v493 took 38-41 s because 510 rug toys carried
 exact collision shapes (now plain boxes or fitted blocks; [lesson](../workshop/lessons.md)). The second join waited
 ~25 s more for Roblox's own line of town pictures (371 files), the first had them cached; Skip works during that wait.
 
@@ -62,7 +75,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 |---|---|
 | `src/client/DevTools.luau` | Studio only: Alan's dev buttons (bottom right, hidden until F8: level account or everything unlocked, gift, skin, trail, missions), Shift+F8 photo viewpoints, F6 live camera, F9 performance overlay, F7 test autopilot (`DevAutopilot` routes: `loop`, `hug`; through the ceiling ducts `duct`, `fan`, `branch`) |
 | `src/shared/NativeAssets.luau` | Counts map assets so loading knows when it is done |
-| `src/client/Loading.luau` | Loading screen: every menu's pictures, then asks for the town; Skip once the town's parts are in; then range, planes and town pictures; `Loading.town` holds Play until the town's parts are in |
+| `src/client/Loading.luau` | Loading screen: the main menu's pictures, then closes by itself; then playing's pictures, the plane pieces (not skin looks) and the town; other screens and the range behind; `Loading.town` holds Play until the town's parts and shapes are in |
 | `src/server/LoadLog.luau` | Load recorder: each join's load times, device and room kind, plus room moves (Matchmaking), newest 50 kept in a DataStore; read in Studio with `require(game.ServerScriptService.FlyFightPaper.LoadLog).recent()` (Server VM, during Play) |
 | `src/first/LoadingFirst.client.luau` | Runs before the game arrives (ReplicatedFirst): asks for the loading screen's pictures and font, all at once; the screen shows when they are in |
 | `src/client/Options.luau` | Graphics quality setting |

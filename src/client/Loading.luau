@@ -9,15 +9,19 @@ local UIAssets = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)
 local Loading = {}
 
-local cover, status, fill, skip, skipNote, shownAt
-local skipped, townReady = false, false
+local cover, status, fill, skipNote, shownAt
+local menuReady, townReady = false, false
+-- Play waits until every town shape is on the phone (Alan 2026-11-29: blurry then sharp is fine, invisible is not),
+-- this long at most after the town arrives. ponytail: a shape Roblox never asks for counts as missing until then.
+local SHAPES_WAIT = 45
+local shapeIds
 local LINES = {
 	"The other pilots are setting up the classroom...", "Colouring in the pages...", "Folding paper planes...",
 	"Sharpening the pencils...", "Drawing the roads on the rug...", "Taping the town together...",
 	"Winding up the toy train...", "Hanging the paper chains...", "Filling the paint jars...",
 	"Stacking the books into towers...", "Practising loop-the-loops...", "Picking the best paper...",
 }
-local FIRST_NOTE, PLAY_NOTE = "The first load is the longest. Next time it's much faster!", "You can play now! Grey buildings fill in as you fly."
+local FIRST_NOTE = "The first load is the longest. Next time it's much faster!"
 
 -- Called first thing on join so the player never sees the bare room while the game connects.
 function Loading.show()
@@ -35,11 +39,7 @@ function Loading.show()
 	fill = image(card, "Fill", results.xpFill, 95, 205, 1, 80)
 	fill.AnchorPoint, fill.Position, fill.ScaleType = Vector2.new(0, 0.5), UDim2.fromOffset(95, 245), Enum.ScaleType.Stretch
 	image(card, "Frame", results.xpFrame, 80, 190, 640, 110).ScaleType = Enum.ScaleType.Stretch
-	-- Once the main menu's pictures are in, you can go in while the rest keeps loading (Alan 2026-10-25).
-	skip = PaperUI.button(sheet, "Skip", menu.strip.green, "Skip", 780, 920, 360, 110, -1, function() skipped = true end, 48)
-	skip.Visible = false
-	-- Under the bar from the start (Alan 2026-10-28): only a phone's first join is slow (v402 49 s, a rejoin ~16 s).
-	-- Once Skip shows, it takes turns with the note that you can play while the town paints in.
+	-- Under the bar from the start (Alan 2026-10-28): only a phone's first join is slow.
 	skipNote = words(card, "SkipNote", FIRST_NOTE, 100, 295, 600, 70, 34)
 	skipNote.TextWrapped, skipNote.TextXAlignment = true, Enum.TextXAlignment.Center
 	-- While loading, the plane keeps flying across nose first (Alan 2026-10-17), turned 24 degrees to its climb. No pin:
@@ -110,14 +110,13 @@ local function run()
 		task.wait(0.1)
 	end
 	lap(string.format("free line (waiting %d)", peak))
-	-- Everything the game shows, before you get in (Alan 2026-10-25: on a phone the game let him in long before the
-	-- menus' paper and the town arrived): the menus' pictures first, then the town. PreloadAsync rejects mesh ids
-	-- given as text and scripts can't read a SurfaceAppearance's maps, so the town goes in as the things themselves
-	-- (MeshParts, SurfaceAppearances, decals) and PreloadAsync fetches what each one draws.
-	-- In the order a player meets them (Alan 2026-10-25): the main menu (with its level bar and pin), then training
-	-- (a new player's first stop), the hangar, settings and the in-game screens. Skip only once all of those and the
-	-- town's parts are in; then the world's own pictures: the training range, then the town.
-	local MENUS = { "mainmenu", "results", "tutorial", "trainingboard", "hangar", "settings", "ingame", "hud", "deskMenu", "hangarShelf" }
+	-- Only the main menu's pictures before you get in (Alan 2026-11-29: phone v1170 waited 97 s for the menu, because
+	-- every screen's pictures, ~275, had to arrive first, and after 30 s the town's ~2,900 files jumped the line).
+	-- Then what playing needs (HUD, in-match menus, phone buttons), then the town; every other screen's pictures keep
+	-- loading behind the menu (a screen opened sooner fetches its own). PreloadAsync rejects mesh ids given as text, so
+	-- the plane pieces go in as the things themselves.
+	local MENU = { "mainmenu", "results" }
+	local PLAY = { "hud", "ingame", "deskMenu", "touch" }
 	local WORLD = { "range", "targets" }
 	-- Pictures go in on picture labels: PreloadAsync doesn't fetch id text (see first/LoadingFirst).
 	local function image(id) local label = Instance.new("ImageLabel"); label.Image = id; return label end
@@ -156,25 +155,26 @@ local function run()
 			end
 		end
 	end
-	local menus, world = {}, {}
-	for _, name in MENUS do
-		walk(UIAssets[name], menus)
-		-- The main menu's pictures (mainmenu, results) stay drawn until the menu is up, like the loading screen's
-		-- (first/LoadingFirst: the engine throws away preloaded pictures nothing draws).
-		local keep = name == "results" and Players.LocalPlayer.PlayerGui:FindFirstChild("KeepDrawn")
-		if keep then
-			for _, label in menus do
-				if not label:IsA("ImageLabel") then continue end -- (boards and 3D cards: drawn when their turn comes)
-				label.Size, label.BackgroundTransparency, label.ImageTransparency = UDim2.fromScale(0.5, 0.5), 1, 0.99 -- (real size: see first/LoadingFirst)
-				show[label] = label
-			end
+	local menus, play, world, screens = {}, {}, {}, {}
+	for _, name in MENU do walk(UIAssets[name], menus) end
+	-- The main menu's pictures stay drawn until the menu is up, like the loading screen's (first/LoadingFirst: the
+	-- engine throws away preloaded pictures nothing draws).
+	if keepDrawn then
+		for _, label in menus do
+			if not label:IsA("ImageLabel") then continue end -- (boards and 3D cards: drawn when their turn comes)
+			label.Size, label.BackgroundTransparency, label.ImageTransparency = UDim2.fromScale(0.5, 0.5), 1, 0.99 -- (real size: see first/LoadingFirst)
+			show[label] = label
 		end
 	end
+	for _, name in PLAY do walk(UIAssets[name], play) end
 	for _, name in WORLD do walk(UIAssets[name], world) end
-	walk(UIAssets, menus) -- any screen not listed above still loads before Skip
+	walk(UIAssets, screens) -- every other screen (shop, hangar, map, emotes...), behind the menu
 	local town, shapes = {}, {}
 	local function collect(parent)
+		-- Skin looks load when a plane wears one, not at join (Alan's phone v1170: ~1,800 of them were asked for).
+		local skins = parent:FindFirstChild("SkinLooks")
 		for _, item in parent:GetDescendants() do
+			if skins and item:IsDescendantOf(skins) then continue end
 			if item:IsA("MeshPart") then
 				local key = item.MeshId .. "|" .. item.TextureID -- one part per shape (toys repeat a lot)
 				if not shapes[key] then shapes[key] = true; table.insert(town, item) end
@@ -228,20 +228,26 @@ local function run()
 		end
 		running -= 1
 	end
-	local menuPart = add("menus", menus, 1, 8, 0.4)
-	local menuJobs = #queue
-	-- The training range's pictures keep the line busy while the town's parts come in.
-	add("range", world, 1, 8, 0.1)
+	local menuPart = add("menus", menus, 1, 8, 0.25)
+	local playPart = add("play screens", play, 1, 8, 0.1)
+	local playJobs = #queue
+	-- The other screens and the training range keep the line busy while the town's parts come in.
+	add("other screens", screens, 1, 8, 0.1)
+	add("range", world, 1, 8, 0.05)
+	-- The loading screen goes as soon as the main menu's own pictures are in (Alan 2026-11-29); the rest goes on behind.
+	task.spawn(function()
+		while menuPart.done < menuPart.total and os.clock() < stopAt do task.wait(0.05) end
+		menuReady = true
+	end)
 	-- Phones 3 at a time: phone v361 at 8 took the menus 50 s (v358 at 3: 35.5 s); a phone unpacks each menu picture
 	-- itself, and more at once only makes them all wait (as with the town's groups).
 	local touch = game:GetService("UserInputService").TouchEnabled
 	running = touch and 3 or 8
 	for _ = 1, running do task.spawn(worker) end
-	-- The server sends the town (streaming, docs/plan/LOAD-PLAN.md step 1) once every menu picture has been asked for, so
-	-- its parts don't queue in front of the menus but arrive while the last ones finish. Phones wait for the menus to be
-	-- in: the engine fetches whatever town it draws by itself, and on a phone that crowd held the menus back (v358 waited:
-	-- menus 35.5 s; v361/v364 overlapped: 50.0/48.5 s).
-	while (if touch then menuPart.done < menuPart.total else nextJob <= menuJobs) and os.clock() < stopAt do task.wait(0.05) end
+	-- The server sends the town (streaming, docs/plan/LOAD-PLAN.md step 1) once the menu's and playing's pictures are
+	-- in (phones) or asked for (PC), so its ~2,900 files never queue in front of them (v358 waited: menus 35.5 s;
+	-- v361/v364 overlapped: 50.0/48.5 s).
+	while (if touch then playPart.done < playPart.total or menuPart.done < menuPart.total else nextJob <= playJobs) and os.clock() < stopAt do task.wait(0.05) end
 	-- The plane pieces just before the town is sent, all asked for at once (phone v390: one at a time after the town,
 	-- they waited behind its ~2,000 files and took 10 s at the end). Asked together, they sit in Roblox's line ahead of
 	-- the town's files. A few kept in ReplicatedStorage never report back, so the part counts as in after 20 s at most.
@@ -270,13 +276,10 @@ local function run()
 	Root:WaitForChild("RoundAction"):FireServer("sendTown")
 	Loading.waitTown()
 	lap("town arrived")
-	-- Skip once the menus and the town's parts are in: the game plays, and buildings still without their pictures fill
-	-- in while you fly.
-	while menuPart.done < menuPart.total and os.clock() < stopAt do task.wait(0.05) end
-	skip.Visible = true
-	task.spawn(function() -- the two notes take turns, 5 s each, "you can play" first
-		local mine, n = cover, 0
-		while mine.Parent do skipNote.Text = if n % 2 == 0 then PLAY_NOTE else FIRST_NOTE; n += 1; task.wait(5) end
+	task.spawn(function()
+		local since = os.clock()
+		while not Loading.shapesIn() and os.clock() - since < SHAPES_WAIT do task.wait(0.25) end
+		lap(string.format("town shapes (%d not in)", #shapeIds))
 	end)
 	-- The town's own pictures: Roblox fetches every piece's shape and maps by itself as the town arrives (phone v368:
 	-- ~3,000 files waiting, all in by 33 s), so asking for them again only re-checked them (15 s more). Its share of
@@ -326,8 +329,8 @@ function Loading.run()
 		if not ok then warn("Loading stopped early: " .. tostring(problem)) end
 		finished = true
 	end)
-	while not finished and not skipped do task.wait(0.1) end
-	if skipped and not finished then workspace:SetAttribute("LoadSkippedAt", os.clock() - (game.ReplicatedFirst.FlyFightPaper:GetAttribute("FirstAt") or shownAt)) end
+	while not finished and not menuReady do task.wait(0.1) end
+	if not finished then workspace:SetAttribute("LoadSkippedAt", os.clock() - (game.ReplicatedFirst.FlyFightPaper:GetAttribute("FirstAt") or shownAt)) end
 	cover.Parent:Destroy()
 	-- The menu is up and draws its own pictures now (see first/LoadingFirst).
 	local keep = Players.LocalPlayer.PlayerGui:FindFirstChild("KeepDrawn")
@@ -347,12 +350,34 @@ end
 -- Bootstrap calls this once everything that needs the town has started.
 function Loading.ready() townReady = true end
 
--- Play, Fly and Training wait for the town if it isn't here yet (a fast Skip on a slow phone): the loading screen
--- comes back until it is, then the action goes ahead.
+-- Every town shape (not yet its pictures) is downloaded. Before its pictures arrive a piece shows in its own colour
+-- (server: config/town-colours.json), then sharpens; without its shape it would be invisible.
+function Loading.shapesIn()
+	if not shapeIds then
+		shapeIds = {}
+		local seen = {}
+		for _, model in { workspace:FindFirstChild("Arena"), workspace:FindFirstChild("CityRug") } do
+			for _, item in model and model:GetDescendants() or {} do
+				if item:IsA("MeshPart") and item.MeshId ~= "" and not seen[item.MeshId] then seen[item.MeshId] = true; table.insert(shapeIds, item.MeshId) end
+			end
+		end
+	end
+	while #shapeIds > 0 do
+		local fetch = Content:GetAssetFetchStatus(shapeIds[#shapeIds])
+		if fetch == Enum.AssetFetchStatus.None or fetch == Enum.AssetFetchStatus.Loading then return false end
+		shapeIds[#shapeIds] = nil -- in (or failed for good): never checked again
+	end
+	return true
+end
+
+-- Play, Fly and Training wait for the town's parts and shapes if they aren't here yet (a slow phone): the loading
+-- screen comes back until they are (shapes: SHAPES_WAIT s at most), then the action goes ahead.
 function Loading.town(action)
-	if not townReady then
+	if not townReady or not Loading.shapesIn() then
 		Loading.show()
 		while not townReady do task.wait(0.1) end
+		local since = os.clock()
+		while not Loading.shapesIn() and os.clock() - since < SHAPES_WAIT do task.wait(0.25) end
 		cover.Parent:Destroy()
 	end
 	action()
