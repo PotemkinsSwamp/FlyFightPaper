@@ -11,8 +11,11 @@ files, which jumped the line. Fixed in code (not yet on a phone; Alan republishe
 - The loading screen waits only for the main menu's own pictures (`mainmenu`, `results`) and closes by itself (no
   Skip). Then what playing needs (HUD, in-match menus, phone buttons), then the town; every other screen loads behind.
 - The ~1,800 skin looks (`Assets/SkinLooks`) are no longer asked for at join; a skin loads when a plane wears one.
-- Play, Fly and Training wait for every town shape (`Loading.shapesIn`, 45 s at most; logged as "town shapes"), so no
-  building is ever invisible; pictures sharpen while you play.
+- Play, Fly and Training wait for every town shape (45 s at most; logged as "town shapes"), so no building is ever
+  invisible; pictures sharpen while you play. The shapes are asked for by the loading code itself, one childless copy
+  per shape (Roblox's fetch status said "None" for 613 of 747 shapes Studio was drawing; groups of 40 stalled).
+  Studio Play 2026-11-29: menu 3.1 s, shapes 5.0, other screens 8.4, done 10.4; Play reaches the desk. The other
+  screens stay faintly drawn (KeepDrawn) until the whole load is done, or their loading stopped.
 - Before its pictures arrive, each town piece shows its own average colour instead of grey
   (`config/town-colours.json`, measured from the colour maps without their black padding; the server paints it at
   start). Checked in Studio: the finished look is unchanged (0.17/255 mean difference); without pictures the rug

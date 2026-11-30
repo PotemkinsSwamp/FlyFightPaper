@@ -12,9 +12,9 @@ local Loading = {}
 local cover, status, fill, skipNote, shownAt
 local menuReady, townReady = false, false
 -- Play waits until every town shape is on the phone (Alan 2026-11-29: blurry then sharp is fine, invisible is not),
--- this long at most after the town arrives. ponytail: a shape Roblox never asks for counts as missing until then.
+-- this long at most after the town arrives.
 local SHAPES_WAIT = 45
-local shapeIds
+local shapesDone = false
 local LINES = {
 	"The other pilots are setting up the classroom...", "Colouring in the pages...", "Folding paper planes...",
 	"Sharpening the pencils...", "Drawing the roads on the rug...", "Taping the town together...",
@@ -207,7 +207,7 @@ local function run()
 			else
 				nextJob += 1
 				for _, item in job.batch do
-					if show[item] then show[item].Parent = keepDrawn end
+					if show[item] and keepDrawn and keepDrawn.Parent then show[item].Parent = keepDrawn end
 				end
 				local back = false
 				task.spawn(function()
@@ -276,10 +276,30 @@ local function run()
 	Root:WaitForChild("RoundAction"):FireServer("sendTown")
 	Loading.waitTown()
 	lap("town arrived")
+	-- The town's shapes, asked for here so we know when they're in (GetAssetFetchStatus said "None" for 613 of 747
+	-- shapes Studio was already drawing). Each goes in as a childless copy of one piece per shape, so only the shape
+	-- is asked for, not its pictures. All asked for at once, one per request, like the plane pieces (groups of 40 stalled
+	-- 12 s each in Studio, single ones never did).
 	task.spawn(function()
+		local copies, seen, back = {}, {}, 0
+		for _, model in { workspace:FindFirstChild("Arena"), workspace:FindFirstChild("CityRug") } do
+			for _, item in model and model:GetDescendants() or {} do
+				if item:IsA("MeshPart") and item.MeshId ~= "" and not seen[item.MeshId] then
+					seen[item.MeshId] = true
+					local copy = item:Clone()
+					copy:ClearAllChildren()
+					table.insert(copies, copy)
+				end
+			end
+		end
+		for _, copy in copies do
+			task.spawn(function() pcall(Content.PreloadAsync, Content, { copy }); back += 1 end)
+		end
 		local since = os.clock()
-		while not Loading.shapesIn() and os.clock() - since < SHAPES_WAIT do task.wait(0.25) end
-		lap(string.format("town shapes (%d not in)", #shapeIds))
+		while back < #copies and os.clock() - since < SHAPES_WAIT do task.wait(0.1) end
+		for _, copy in copies do copy:Destroy() end
+		shapesDone = true
+		lap(string.format("town shapes (%d of %d)", back, #copies))
 	end)
 	-- The town's own pictures: Roblox fetches every piece's shape and maps by itself as the town arrives (phone v368:
 	-- ~3,000 files waiting, all in by 33 s), so asking for them again only re-checked them (15 s more). Its share of
@@ -328,13 +348,13 @@ function Loading.run()
 		local ok, problem = pcall(run)
 		if not ok then warn("Loading stopped early: " .. tostring(problem)) end
 		finished = true
+		-- The other screens keep loading behind the menu (Alan 2026-11-29), drawn faintly here until they're all in.
+		local keep = Players.LocalPlayer.PlayerGui:FindFirstChild("KeepDrawn")
+		if keep then keep:Destroy() end
 	end)
 	while not finished and not menuReady do task.wait(0.1) end
 	if not finished then workspace:SetAttribute("LoadSkippedAt", os.clock() - (game.ReplicatedFirst.FlyFightPaper:GetAttribute("FirstAt") or shownAt)) end
 	cover.Parent:Destroy()
-	-- The menu is up and draws its own pictures now (see first/LoadingFirst).
-	local keep = Players.LocalPlayer.PlayerGui:FindFirstChild("KeepDrawn")
-	if keep then task.delay(5, keep.Destroy, keep) end
 end
 
 -- The town's parts (not yet their pictures) are all on this phone: the room, the rug and the plane pieces.
@@ -350,34 +370,16 @@ end
 -- Bootstrap calls this once everything that needs the town has started.
 function Loading.ready() townReady = true end
 
--- Every town shape (not yet its pictures) is downloaded. Before its pictures arrive a piece shows in its own colour
--- (server: config/town-colours.json), then sharpens; without its shape it would be invisible.
-function Loading.shapesIn()
-	if not shapeIds then
-		shapeIds = {}
-		local seen = {}
-		for _, model in { workspace:FindFirstChild("Arena"), workspace:FindFirstChild("CityRug") } do
-			for _, item in model and model:GetDescendants() or {} do
-				if item:IsA("MeshPart") and item.MeshId ~= "" and not seen[item.MeshId] then seen[item.MeshId] = true; table.insert(shapeIds, item.MeshId) end
-			end
-		end
-	end
-	while #shapeIds > 0 do
-		local fetch = Content:GetAssetFetchStatus(shapeIds[#shapeIds])
-		if fetch == Enum.AssetFetchStatus.None or fetch == Enum.AssetFetchStatus.Loading then return false end
-		shapeIds[#shapeIds] = nil -- in (or failed for good): never checked again
-	end
-	return true
-end
-
 -- Play, Fly and Training wait for the town's parts and shapes if they aren't here yet (a slow phone): the loading
--- screen comes back until they are (shapes: SHAPES_WAIT s at most), then the action goes ahead.
+-- screen comes back until they are (shapes: SHAPES_WAIT s at most), then the action goes ahead. Before its pictures
+-- arrive a piece shows in its own colour (server: config/town-colours.json), then sharpens; without its shape it
+-- would be invisible.
 function Loading.town(action)
-	if not townReady or not Loading.shapesIn() then
+	if not townReady or not shapesDone then
 		Loading.show()
 		while not townReady do task.wait(0.1) end
 		local since = os.clock()
-		while not Loading.shapesIn() and os.clock() - since < SHAPES_WAIT do task.wait(0.25) end
+		while not shapesDone and os.clock() - since < SHAPES_WAIT do task.wait(0.25) end
 		cover.Parent:Destroy()
 	end
 	action()
