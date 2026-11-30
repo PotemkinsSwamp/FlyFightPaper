@@ -30,7 +30,8 @@ Alan looked at the review page (all 38 old-beside-new pictures). No batch goes i
 - **Book page edges stay cream.** The porthole book tower's pages round the hole and on its back were painted the cover's
   blue (old model's fault): pages are page colour everywhere.
 - **Sharpener tower looks like the original model:** a big blade plate standing up the slope with the screw on its left
-  and the slit (with the cutting edge) up its right side; its grey parts get a metallic sheen.
+  and the slit (with the cutting edge) up its right side, the blade area 20% narrower than first rebuilt; its grey
+  parts get a metallic sheen.
 - **Shavings are left as they are** ("we'll just leave it"): no shared curl shape for now.
 
 ## Why

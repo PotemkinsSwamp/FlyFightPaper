@@ -113,12 +113,12 @@ end
 local function slab(name, x0, x1, y0, y1, out, t, color, kind) -- a plate on the slope, x0..x1 across, y0..y1 high
 	return K.part(blade, name, Vector3.new(x1 - x0, (y1 - y0) / math.cos(A), t), onSlope((x0 + x1) / 2, (y0 + y1) / 2, out), color, kind)
 end
-slab("BladeFrame", -20, 16, 104, 137, 0.3, 0.6, EDGE, "steel")
-slab("Blade", -18, 10.5, 106, 135, 0.6, 0.6, STEEL, "steel")
-slab("Edge", 10.5, 11.8, 106, 135, 0.6, 0.6, EDGE_STEEL, "steel")
-slab("Slot", 11.8, 14.5, 106, 135, 0.65, 0.6, SLOT)
-K.part(blade, "Screw", Vector3.new(1.2, 6.5, 6.5), onSlope(-8, 121, 1.2) * K.OUT, SCREW, "steel", K.Cyl)
-K.part(blade, "ScrewSlot", Vector3.new(5, 0.8, 0.3), onSlope(-8, 121, 1.85), SLOT)
+slab("BladeFrame", -16.4, 12.4, 104, 137, 0.3, 0.6, EDGE, "steel") -- 20% narrower than first built (Alan 2026-11-30)
+slab("Blade", -14.8, 8, 106, 135, 0.6, 0.6, STEEL, "steel")
+slab("Edge", 8, 9, 106, 135, 0.6, 0.6, EDGE_STEEL, "steel")
+slab("Slot", 9, 11.2, 106, 135, 0.65, 0.6, SLOT)
+K.part(blade, "Screw", Vector3.new(1.2, 6.5, 6.5), onSlope(-6.5, 121, 1.2) * K.OUT, SCREW, "steel", K.Cyl)
+K.part(blade, "ScrewSlot", Vector3.new(5, 0.8, 0.3), onSlope(-6.5, 121, 1.85), SLOT)
 
 -- Windows: 2 x 3 on every wall, cream frames as thick as today's (2.5), 1 proud, a light streak across each pane
 local win = K.module("Windows")
