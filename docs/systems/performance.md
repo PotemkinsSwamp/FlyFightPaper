@@ -105,6 +105,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `tools/art/book_stack_garden_parts.luau` | Town rebuild: the book-stack garden (eight flat books, spines out, rounded spine edges) from parts (236) |
 | `tools/art/open_book_hall_parts.luau` | Town rebuild: the open-book hall (a hardback lying open like a tent, page fans at both ends) from parts (118) |
 | `tools/art/book_apartments_parts.luau` | Town rebuild: the book apartments (four flat books on a plinth, ribbon bookmark, roof garden) from parts (270) |
+| `tools/art/book_stack_spire_parts.luau` | Town rebuild: the book-stack spire (eight books, turret, six-sided wedge roof) from parts (264) |
 | `tools/art/town_measure.luau` | Copies today's building to a compare spot and ray-scans one wall a ray per stud |
 | `tools/art/town_depth.py` | Draws the wall scans as depth pictures (windows, ledges, rings show as shades) |
 | `tools/art/town_features.py` | Reads one wall scan as numbers: wall depth, outline bands, every window and ledge |
