@@ -15,6 +15,10 @@ local LOG, ENDS, ROOF = Color3.fromRGB(241, 170, 99), Color3.fromRGB(255, 194, 1
 local CREAM, GLASS = Color3.fromRGB(211, 196, 156), Color3.fromRGB(16, 98, 164)
 local DOOR, GROOVE, KNOB = Color3.fromRGB(195, 30, 20), Color3.fromRGB(115, 14, 9), K.C.yellow
 local function deco(p) p.CanCollide = false; return p end
+-- corrugated cut edges: today's read as a light edge. The kit's white "thin" strip (also at Transparency 0.45, batch 6
+-- review) still read as a dark brown line in town: its fluted picture averages dark. A plain light kraft strip instead.
+local EDGE = Color3.fromRGB(240, 200, 135) -- warm kraft, as today's cut edge
+local function cut(p) p.Color = EDGE; p.Material = Enum.Material.Cardboard; p.MaterialVariant = "FFP Cardboard Smooth"; return deco(p) end
 local R, FZ, SX = 5.65, 23.5, 28.5 -- log radius (a hair over 5.5: touching logs showed sky through the seam), front/back log centre plane, side log centre plane
 local ALONG_Z = CFrame.Angles(0, math.pi / 2, 0) -- a cylinder's axis X -> Z
 
@@ -45,13 +49,16 @@ local roof = K.module("Roof")
 local RIDGE, EAVE, HW, D, T = 200.3, 153.4, 40.5, 70.7, 1.5
 local th = math.atan2(RIDGE - EAVE, HW)
 local L = math.sqrt(HW * HW + (RIDGE - EAVE) ^ 2)
+local TUCK = 0.25
 for _, s in ipairs({ -1, 1 }) do
-	local tilt = CFrame.new(s * HW / 2, (RIDGE + EAVE) / 2, 0) * CFrame.Angles(0, 0, -s * th) * CFrame.new(0, -T / 2, 0)
-	K.part(roof, "RoofSlope", Vector3.new(L, T, D), tilt, ROOF, "card")
+	-- each slab stops 0.25 short of the ridge: at full length its inner top corner poked through the other slab as a
+	-- pale line along the ridge (review); shorter, both corners tuck under and the crease reads plain
+	local tilt = CFrame.new(s * HW / 2, (RIDGE + EAVE) / 2, 0) * CFrame.Angles(0, 0, -s * th) * CFrame.new(s * TUCK / 2, -T / 2, 0)
+	K.part(roof, "RoofSlope", Vector3.new(L - TUCK, T, D), tilt, ROOF, "card")
 	for _, z in ipairs({ -D / 2 - 0.1, D / 2 + 0.1 }) do
-		deco(K.part(roof, "Corrugated", Vector3.new(L, T, 0.2), tilt * CFrame.new(0, 0, z), Color3.new(1, 1, 1), "thin"))
+		cut(K.part(roof, "Corrugated", Vector3.new(L - TUCK, T, 0.2), tilt * CFrame.new(0, 0, z), EDGE, "thin"))
 	end
-	deco(K.part(roof, "Corrugated", Vector3.new(0.2, T, D), tilt * CFrame.new(s * (L / 2 + 0.1), 0, 0), Color3.new(1, 1, 1), "thin"))
+	cut(K.part(roof, "Corrugated", Vector3.new(0.2, T, D), tilt * CFrame.new(s * ((L - TUCK) / 2 + 0.1), 0, 0), EDGE, "thin"))
 end
 
 -- GABLES: a log-coloured triangle filling each end under the roof, three logs in front of it, each as long as fits
