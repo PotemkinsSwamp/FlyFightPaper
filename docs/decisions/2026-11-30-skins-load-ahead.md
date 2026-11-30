@@ -1,7 +1,7 @@
 # Skins load ahead: bundles made ahead, then a slow background trickle, matches included
 
 **Decided:** 2026-11-30 (Alan)  
-**Status:** in force; built 2026-11-30 (bundles: all 1,771 already existed; trickle: `Hangar.warmSkins`), waiting on Alan's phone check
+**Status:** in force; built 2026-11-30 (bundles: all 1,771 already existed; trickle: `Hangar.warmSkins`); Alan: "I think it's fine" (2026-11-30)
 
 ## Decision
 Alan, after the loading work ("optimization is done, it loads really fast now"): in the hangar a skin takes up to a
