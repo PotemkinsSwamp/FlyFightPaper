@@ -9,7 +9,8 @@ local MenuArt = {}
 
 -- (tools/ui_sheets.py has the same list)
 local MENU_GUIS = { LoadingClassroom = true, KeepDrawn = true, MenuBoard = true, SettingsScreen = true, HangarScreen = true,
-	ShopScreen = true, WaitScreen = true, TrainingBoard = true, RoundEnd = true, MissionsScreen = true }
+	ShopScreen = true, WaitScreen = true, RoundEnd = true, MissionsScreen = true }
+-- (Not the Training board: on Alan's phone its 3D-drawn title never came sharp, 2026-11-30; ordinary pictures there.)
 local FOV = 20
 local watched = setmetatable({}, { __mode = "k" }) -- labels whose colour/fade the card follows (copies need their own)
 

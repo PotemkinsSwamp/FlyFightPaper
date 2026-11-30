@@ -245,3 +245,12 @@ Steps 1-3: $0 (code, place settings, a few tiny uploads). Step 4: Codex on Alan'
   small screens (shop, emote shop, playtime map and training range load when opened: 124 files out of the line); the
   bar follows only what the screen waits for (menus 40%, town arriving 10%, shapes 50%). Alan's Studio Play: menus 2.0,
   shapes 3.5 (old 4.0), done 8.4. Next: Alan publishes, phone join (not cold; the log shows each step).
+- 2026-11-30 (later): phone v1234 (not cold): loading screen gone at 4.9 s (v1232 9.8), done 20.0 (43.4); but the
+  in-game pictures came last (8.4 s: asked in the same moment as the plane pieces and shapes) and some main-menu
+  pieces were soft a few seconds; the Training board's title still never sharp. Alan's first-impression order: what a
+  player sees first loads first (menu in when the screen goes, ~4 s; the next likely tap, Play or Training, ~2 s later).
+  Now: main menu (+ the plane's pin and the gift note) -> town shapes -> Play's and the Training board's pictures, all
+  at once and kept drawn -> plane pieces -> town; hangar, settings, unlock and the training range only after those;
+  shop, emote shop and playtime map when opened. The Training board's pieces are ordinary pictures now (first/MenuArt
+  and tools/ui_sheets.py lists; a 3D-drawn title stayed soft on the phone). The main menu stays 3D-drawn (Alan: ordinary
+  pictures would cost an estimated +2-4 s). Next: Alan publishes, phone join.

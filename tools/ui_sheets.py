@@ -30,7 +30,7 @@ SIZE, PAD, ROOM = 1024, 8, 1.0
 MENUS = ("mainmenu", "results", "tutorial", "trainingboard", "hangar", "settings", "ingame", "hud", "deskMenu", "hangarShelf")
 FIRST = {"mainmenu/title", "mainmenu/plane", "results/xp-card", "results/xp-bar-fill", "results/xp-bar-frame"}  # loading screen
 MENU_GUIS = {"LoadingClassroom", "KeepDrawn", "MenuBoard", "SettingsScreen", "HangarScreen", "ShopScreen", "WaitScreen",
-             "TrainingBoard", "RoundEnd", "MissionsScreen"}  # (first/MenuArt has the same list)
+             "RoundEnd", "MissionsScreen"}  # (first/MenuArt has the same list)
 FLY_BLOCKS = {"ingame", "hud", "deskMenu", "tutorial"}
 ALONE = {"ingame/tape-label", "hangarshelf/outline", "tutorial/frame-box", "tutorial/tag", "tutorial/dash"}  # 9-slice, Beam
 
