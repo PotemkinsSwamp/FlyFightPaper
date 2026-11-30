@@ -128,3 +128,4 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-11-30: [Town rebuild: order, step 0 and batch 1 approved](2026-11-30-town-rebuild-order.md)
 - 2026-11-30: [Town rebuild: one helper agent per building](2026-11-30-town-rebuild-helpers.md)
 - 2026-11-30: [Town rebuild: shading pass after all buildings are in](2026-11-30-town-shading-pass-last.md)
+- 2026-11-30: [Town rebuild: Alan's look at the 38 rebuilt buildings](2026-11-30-town-rebuild-look-review.md)
