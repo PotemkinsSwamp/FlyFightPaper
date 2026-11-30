@@ -7,7 +7,7 @@
 -- corrugated floor bands, two windows a floor with a white cross, a red door with toy-brick steps front and back, toy
 -- brick columns up the outer corners (two colours where today has them), bricks on the roof corners, flag poles; the
 -- bridge between them (deck 191.5, yellow ruler parapets, five windows a side) over a round arch (springs at 104,
--- crown 146, sides x +-42) made of 12 turned blocks round the opening, its corrugated edge on both faces.
+-- crown 146, sides x +-42) made of 8 turned blocks round the opening, its corrugated edge on both faces.
 -- Collision: walls, bridge, arch, plinths, steps, bricks, poles and flags solid; trims (bands, tabs, joints, window
 -- crosses, ruler ticks, arch edge) CanCollide false. Nothing stands in the arch (x -42.2..42.2 under 104, the circle
 -- above): a ray grid through it (2 studs, along Z, respecting CanCollide) is as open as today's or more, 2026-11-30.
@@ -16,14 +16,15 @@ K.start("NewGatewayTowers", PLACE)
 
 -- Colours: K.C, except where today's gateway read different on screen in town (same camera, today's vs new, scaled per
 -- channel): its card is a little more orange, its glass brighter blue, its red brighter (as the milk carton's) and its
--- green darker. Today's corrugated bands read as thin dark lines: here 2.4-tall strips of the thin edge material tinted
--- dark (white edge material read paler than the walls from afar, its fine waves averaging out).
+-- green darker. Corrugated strips (bands, plinth and ledge edges, the arch edge): the coarse edge picture in white at
+-- Transparency 0.45 over the card (batch 4 review rule 1): today's read as a broken wave a little darker than the wall.
 local C = K.C
 local CREAM, BLUE, YELLOW, INK = C.cream, C.blue, C.yellow, C.ink
 local CARD, GLASS = Color3.fromRGB(219, 155, 95), Color3.fromRGB(0, 56, 213)
 local RED, GREEN = Color3.fromRGB(220, 22, 10), Color3.fromRGB(18, 118, 45)
 local DOOR = RED
-local EDGE = Color3.fromRGB(150, 120, 90) -- corrugated strips (thin edge material, tinted)
+local EDGE = Color3.fromRGB(200, 165, 125) -- corrugated strips, lightly tinted (white read only ~11% darker than
+                                           -- the wall in town; today's ~20-25%), made see-through at the end
 local function deco(p) p.CanCollide = false; return p end
 local function dark(c, k) return Color3.new(c.R * k, c.G * k, c.B * k) end
 -- a box mirrored to the tower on side sx (x0, x1 given for the +X tower)
@@ -48,10 +49,10 @@ for _, sx in ipairs({ -1, 1 }) do
 	sbox(tw, "Rim", sx, X1 - 5, X1, ROOF, TOP, -TZ + 5, TZ - 5, CARD, "card")
 	sbox(tw, "Rim", sx, X0, X0 + 5, ROOF, TOP, -TZ + 5, TZ - 5, CARD, "card")
 	for _, y in ipairs(BANDS) do
-		deco(sbox(tw, "Band", sx, X0, X1, y - 1.2, y + 1.2, TZ, TZ + 0.15, EDGE, "thin"))
-		deco(sbox(tw, "Band", sx, X0, X1, y - 1.2, y + 1.2, -TZ - 0.15, -TZ, EDGE, "thin"))
-		deco(sbox(tw, "Band", sx, X1, X1 + 0.15, y - 1.2, y + 1.2, -TZ, TZ, EDGE, "thin"))
-		deco(sbox(tw, "Band", sx, X0 - 0.15, X0, y - 1.2, y + 1.2, -TZ, TZ, EDGE, "thin"))
+		deco(sbox(tw, "Band", sx, X0, X1, y - 2.25, y + 2.25, TZ, TZ + 0.15, EDGE, "edge"))
+		deco(sbox(tw, "Band", sx, X0, X1, y - 2.25, y + 2.25, -TZ - 0.15, -TZ, EDGE, "edge"))
+		deco(sbox(tw, "Band", sx, X1, X1 + 0.15, y - 2.25, y + 2.25, -TZ, TZ, EDGE, "edge"))
+		deco(sbox(tw, "Band", sx, X0 - 0.15, X0, y - 2.25, y + 2.25, -TZ, TZ, EDGE, "edge"))
 	end
 	for _, sz in ipairs({ -1, 1 }) do
 		local z0, z1 = table.unpack(zr(sz, TZ, TZ + 1))
@@ -116,10 +117,10 @@ end
 for _, sx in ipairs({ -1, 1 }) do
 	local x0, x1 = math.min(sx * 42, sx * 107.6), math.max(sx * 42, sx * 107.6)
 	K.box(pl, "Plinth", x0, x1, 0, 9.5, -43.3, 43.3, CARD, "smooth")
-	deco(K.box(pl, "Corrugated", x0, x1, 1, 3.4, 43.3, 43.5, EDGE, "thin"))
-	deco(K.box(pl, "Corrugated", x0, x1, 1, 3.4, -43.5, -43.3, EDGE, "thin"))
-	deco(sbox(pl, "Corrugated", sx, 107.6, 107.8, 1, 3.4, -43.3, 43.3, EDGE, "thin"))
-	deco(sbox(pl, "Corrugated", sx, 41.8, 42, 1, 3.4, -43.3, 43.3, EDGE, "thin"))
+	deco(K.box(pl, "Corrugated", x0, x1, 1, 3.4, 43.3, 43.5, EDGE, "edge"))
+	deco(K.box(pl, "Corrugated", x0, x1, 1, 3.4, -43.5, -43.3, EDGE, "edge"))
+	deco(sbox(pl, "Corrugated", sx, 107.6, 107.8, 1, 3.4, -43.3, 43.3, EDGE, "edge"))
+	deco(sbox(pl, "Corrugated", sx, 41.8, 42, 1, 3.4, -43.3, 43.3, EDGE, "edge"))
 	for _, sz in ipairs({ -1, 1 }) do
 		local z0, z1 = table.unpack(zr(sz, 43.3, 43.8))
 		deco(sbox(pl, "Tab", sx, 42, 50, 0, 9.5, z0, z1, CREAM))
@@ -139,9 +140,11 @@ local function column(sx, sz, cFace, cSide, sideList)
 	local fz0, fz1 = table.unpack(zr(sz, TZ, TZ + 0.8))
 	local sz0, sz1 = table.unpack(zr(sz, TZ - 4.5, TZ + 0.8))
 	sbox(col, "Column", sx, 95.5, X1 + 0.8, 9.5, 225, fz0, fz1, cFace)
+	local wrap = cSide == cFace and not sideList -- one colour round the corner: one joint box wraps both skins
 	for k = 1, 8 do
 		local y = 9.5 + k * BR
-		deco(sbox(col, "Joint", sx, 95.5, X1 + 0.8, y - 0.3, y + 0.3, zr(sz, TZ + 0.8, TZ + 0.9), dark(cFace, 0.6)))
+		if wrap then deco(sbox(col, "Joint", sx, 95.5, X1 + 0.9, y - 0.3, y + 0.3, zr(sz, TZ - 4.5, TZ + 0.9), dark(cFace, 0.6)))
+		else deco(sbox(col, "Joint", sx, 95.5, X1 + 0.8, y - 0.3, y + 0.3, zr(sz, TZ + 0.8, TZ + 0.9), dark(cFace, 0.6))) end
 	end
 	if sideList then -- one colour a brick
 		for k = 1, 9 do
@@ -150,7 +153,7 @@ local function column(sx, sz, cFace, cSide, sideList)
 		end
 	else
 		sbox(col, "Column", sx, X1, X1 + 0.8, 9.5, 225, sz0, sz1, cSide)
-		for k = 1, 8 do
+		for k = 1, wrap and 0 or 8 do
 			local y = 9.5 + k * BR
 			deco(sbox(col, "Joint", sx, X1 + 0.8, X1 + 0.9, y - 0.3, y + 0.3, sz0, sz1, dark(cSide, 0.6)))
 		end
@@ -199,8 +202,8 @@ local br = K.module("Bridge")
 K.box(br, "Bridge", -X0, X0, 146, 191.5, -18.8, 18.8, CARD, "card")
 K.box(br, "Ledge", -X0, X0, 182.5, 185, -26.8, 26.8, CARD, "smooth")
 for _, sz in ipairs({ -1, 1 }) do
-	deco(box(br, "Band", -X0, X0, 147, 149.4, zr(sz, 18.8, 19), EDGE, "thin"))
-	deco(box(br, "Corrugated", -X0, X0, 183, 184.5, zr(sz, 26.8, 27), EDGE, "thin"))
+	deco(box(br, "Band", -X0, X0, 146, 150.5, zr(sz, 18.8, 19), EDGE, "edge"))
+	deco(box(br, "Corrugated", -X0, X0, 183, 184.5, zr(sz, 26.8, 27), EDGE, "edge"))
 	for i = -2, 2 do
 		local cf = sz > 0 and K.front(i * 15.7, 167.5, 18.8) or K.back(i * 15.7, 167.5, -18.8)
 		K.window(br, cf, 12.5, 17, CREAM, GLASS, 2.5, 0.8)
@@ -216,7 +219,7 @@ for _, sz in ipairs({ -1, 1 }) do
 	end
 end
 
--- The arch: piers on the plinths, then 12 card blocks turned round the opening (each 15 degrees, inner face on the
+-- The arch: piers on the plinths, then 8 card blocks turned round the opening (each 22.5 degrees, inner face on the
 -- circle, wide enough to close the gaps outside it; their outer ends hide in the towers and the bridge body), the
 -- corrugated edge round the opening and down the piers on both faces (today's thin floor sheet under the arch lies
 -- on the rug and barely shows: left out)
@@ -225,9 +228,9 @@ local R, YC, D = 42, 104, 16.8
 for _, sx in ipairs({ -1, 1 }) do
 	sbox(arch, "Pier", sx, 42.2, X0 + 0.5, 9.5, YC, -D, D, CARD, "card")
 	sbox(arch, "PierFoot", sx, 42.2, X0, 9.5, 26.5, -20.3, 20.3, CARD, "smooth")
-	for _, sz in ipairs({ -1, 1 }) do deco(sbox(arch, "Edge", sx, 42.2, 45, 26.5, YC, zr(sz, D, D + 0.2), EDGE, "thin")) end
+	for _, sz in ipairs({ -1, 1 }) do deco(sbox(arch, "Edge", sx, 42.2, 43.7, 26.5, YC, zr(sz, D, D + 0.2), EDGE, "edge")) end
 end
-local N, L = 12, 24
+local N, L = 8, 24
 local half = math.pi / N / 2 -- half a segment's angle
 for i = 0, N - 1 do
 	local th = (i + 0.5) * math.pi / N
@@ -236,9 +239,12 @@ for i = 0, N - 1 do
 	local p = Vector3.new(0, YC, 0) + u * (R + L / 2)
 	K.part(arch, "Arch", Vector3.new(L, 2 * (R + L) * math.tan(half), 2 * D), CFrame.new(p) * rot, CARD, "card")
 	for _, sz in ipairs({ -1, 1 }) do
-		local q = Vector3.new(0, YC, 0) + u * (R + 1.5)
-		deco(K.part(arch, "Edge", Vector3.new(3, 2 * (R + 3) * math.tan(half), 0.2), CFrame.new(q.X, q.Y, sz * (D + 0.1)) * rot, EDGE, "thin"))
+		local q = Vector3.new(0, YC, 0) + u * (R + 0.75)
+		deco(K.part(arch, "Edge", Vector3.new(1.5, 2 * (R + 1.5) * math.tan(half), 0.2), CFrame.new(q.X, q.Y, sz * (D + 0.1)) * rot, EDGE, "edge"))
 	end
 end
 
+for _, p in ipairs(K.root:GetDescendants()) do
+	if p:IsA("BasePart") and (p.Name == "Band" or p.Name == "Corrugated" or p.Name == "Edge") then p.Transparency = 0.45 end
+end
 return K.finish()
