@@ -124,6 +124,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `tools/art/gateway_towers_parts.luau` | Town rebuild: the gateway towers (two card towers, a bridge with ruler parapets; the arch kept open, ray-checked) from parts (573) |
 | `tools/art/jenga_tower_parts.luau` | Town rebuild: the jenga tower (15 layers of wood blocks with darker cut ends, slid blocks, windows) from parts (167) |
 | `tools/art/ring_binder_tower_parts.luau` | Town rebuild: the ring-binder tower (binder on end, page block, spine windows; the rings kept open, ray-checked) from parts (248) |
+| `tools/art/scissors_gate_house_parts.luau` | Town rebuild: the scissors gate house (kraft house, blades as an A over the door; the handles keep today's shape, plain red) from parts (178) |
 | `tools/art/town_measure.luau` | Copies today's building to a compare spot and ray-scans one wall a ray per stud |
 | `tools/art/town_depth.py` | Draws the wall scans as depth pictures (windows, ledges, rings show as shades) |
 | `tools/art/town_features.py` | Reads one wall scan as numbers: wall depth, outline bands, every window and ledge |
