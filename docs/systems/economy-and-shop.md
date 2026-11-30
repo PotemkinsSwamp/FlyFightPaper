@@ -279,7 +279,11 @@ when live commerce is eventually authorized [P8]. Do not invent a dollars-per-Ro
   player is, written on every advertise). Their tutorial offer comes there.
 - **Group:** `group_id` 0 = off. `InviteFriends.joinGroup` opens Roblox's join window; the server checks membership
   (`RoundRuntime:checkGroup`, on join and on `groupJoined`) and pays `groupReward` once.
-- **Not done yet:** the Invite note on the main menu (Alan picked a pinned note in place of the bottom-left drawing) and an Invite strip under Missions at the desk; a live invite test (needs the game reachable). Tests: 818 passing (2026-11-30).
+- **Invite buttons:** on the main menu a pinned note in the bottom-left drawing's place (`MenuBoard`: "Bring a friend! A
+  chest for each friend who plays", the 5 `inviter_chests`, pale until `profile.friends.thanked` reaches each, and an
+  Invite strip); at the desk an "Invite friends" strip under Missions (`DeskHangar`). Both call `InviteFriends.invite` and
+  show only where `InviteFriends.canInvite()` (and in Studio, for checking).
+- **Not done yet:** a live invite test with two real friend accounts (needs the game reachable). Tests: 818 passing (2026-11-30).
 
 ### Friend gifts
 The [decision](../decisions/2026-11-13-gift-a-friend.md) lists giftable items and product limits. Their separate

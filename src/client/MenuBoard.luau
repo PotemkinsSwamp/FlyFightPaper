@@ -138,20 +138,20 @@ function Board.new(playerGui, actions)
 	local inviteLine = PaperUI.words(inviteNote, "Line", "A chest for each friend who plays", 30, 146, 370, 40, 30)
 	for _, w in { inviteTitle, inviteLine } do w.TextXAlignment = Enum.TextXAlignment.Center end
 	local inviteChests = {}
-	for i, kind in EconomyConfig.friends.inviter_chests do
-		inviteChests[i] = ChestArtwork.picture(image(inviteNote, "Chest" .. i, "", 40 + (i - 1) * 72, 200, 70, 70), { id = kind })
+	for i in EconomyConfig.friends.inviter_chests do
+		inviteChests[i] = image(inviteNote, "Chest" .. i, "", 40 + (i - 1) * 72, 200, 70, 70)
 	end
 	local inviteButton = button(inviteNote, "Invite", Art.strip.green, "Invite", 25, 290, 380, 90, -1, InviteFriends.invite, 56)
 	-- Phones (the board drawn at about a third): the note bigger, the title, the chests and a 44-point strip;
-	-- the chests say the line, so it goes.
+	-- the line shorter.
 	local inviteScale = Instance.new("UIScale")
 	inviteScale.Parent = inviteNote
 	PaperUI.onPhone(function(phone) inviteScale.Scale = phone and 1.15 or 1 end)
-	PaperUI.phone(inviteNote, { Position = UDim2.fromOffset(390, 838) })
-	PaperUI.phone(inviteTitle, { TextSize = 60, Position = UDim2.fromOffset(20, 92), Size = UDim2.fromOffset(390, 68) })
-	PaperUI.phone(inviteLine, { Visible = false })
-	for i, c in inviteChests do PaperUI.phone(c, { Size = UDim2.fromOffset(72, 72), Position = UDim2.fromOffset(71 + (i - 1) * 72, 214) }) end
-	PaperUI.phone(inviteButton, { Size = UDim2.fromOffset(380, 105), Position = UDim2.fromOffset(215, 328) })
+	PaperUI.phone(inviteNote, { Position = UDim2.fromOffset(390, 818) })
+	PaperUI.phone(inviteTitle, { TextSize = 60, Position = UDim2.fromOffset(20, 90), Size = UDim2.fromOffset(390, 68) })
+	PaperUI.phone(inviteLine, { Text = "A chest per friend", TextSize = 44, Position = UDim2.fromOffset(20, 158), Size = UDim2.fromOffset(390, 50) })
+	for i, c in inviteChests do PaperUI.phone(c, { Size = UDim2.fromOffset(72, 72), Position = UDim2.fromOffset(71 + (i - 1) * 72, 256) }) end
+	PaperUI.phone(inviteButton, { Size = UDim2.fromOffset(380, 100), Position = UDim2.fromOffset(215, 350) })
 	PaperUI.phone(inviteButton.Label, { TextSize = 64 })
 	inviteNote.Visible = false
 	task.spawn(function()
@@ -186,9 +186,13 @@ function Board.new(playerGui, actions)
 			player:GetAttribute("Paper") or 0, s.eliminations or 0, s.wins or 0, s.matches or 0)
 		levelBar.set(profile and profile.xp or 0)
 		shown.profile = profile
-		-- Each chest in colour once that many invited friends have opened theirs; the rest pale until then.
+		-- Each chest in its own colours once that many invited friends have opened theirs; until then a plain grey chest
+		-- shape (the Paper chest's picture, greyed), so a filled one stands out.
 		local thanked = profile and profile.friends and profile.friends.thanked or 0
-		for i, c in inviteChests do c.ImageTransparency, c.ImageColor3 = i <= thanked and 0 or 0.45, i <= thanked and Color3.new(1, 1, 1) or Color3.fromRGB(170, 170, 170) end
+		for i, c in inviteChests do
+			ChestArtwork.picture(c, { id = i <= thanked and EconomyConfig.friends.inviter_chests[i] or "paper" })
+			c.ImageColor3, c.ImageTransparency = i <= thanked and Color3.new(1, 1, 1) or Color3.fromRGB(125, 125, 125), i <= thanked and 0 or 0.35
+		end
 		local level = Economy.levelForXP(math.floor((profile and profile.xp or 0) * 1000))
 		prestigeButton.Visible = level == EconomyConfig.level_cap
 			and (player:GetAttribute("Prestige") or 0) < (EconomyConfig.prestige_max or 10)

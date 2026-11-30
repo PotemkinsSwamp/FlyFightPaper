@@ -72,29 +72,26 @@ function InviteWelcome.start(board)
 	-- The sticky note sliced so it can be taller than its picture without stretching its tape or peeled corner.
 	local note = PaperUI.image(sheet, "Note", Assets.ingame.stickyWide, 150, 570, 1210, 470)
 	note.ScaleType, note.SliceCenter, note.SliceScale = Enum.ScaleType.Slice, Rect.new(120, 120, 880, 280), 1210 / 1024
-	local face = PaperUI.image(note, "Face", "", 62, 192, 170, 170)
+	local face = PaperUI.image(note, "Face", "", 165, 192, 170, 170) -- (face and words centred as one: even room each side)
 	local round = Instance.new("UICorner")
 	round.CornerRadius, round.Parent = UDim.new(0.5, 0), face
 	face.BackgroundColor3, face.BackgroundTransparency = Color3.fromRGB(240, 225, 208), 0
-	local title = PaperUI.loud(PaperUI.words(note, "Title", "", 250, 137, 900, 70, 64))
+	local title = PaperUI.loud(PaperUI.words(note, "Title", "", 365, 137, 680, 70, 64))
 	-- (Alan's approved words, 2026-11-30)
-	local line = PaperUI.words(note, "Line", "Fly and fight one whole match and this is yours!", 250, 210, 900, 104, 46)
+	local line = PaperUI.words(note, "Line", "Fly and fight one whole match and this is yours!", 365, 210, 680, 104, 46)
 	line.TextWrapped = true
 	for _, w in { title, line } do w.TextXAlignment = Enum.TextXAlignment.Center end
+	PaperUI.fitWords(title, function() return title.Size.X.Offset end) -- (only a very long name gets smaller)
 	local big, bigTag, bigFrom, bigLeft = chest(sheet, "Chest")
 	-- PC: the chest on the right, its pin clear of the strips' words. Phones (the board drawn at about a third): words
-	-- about 1.5 times the PC ones (title 92, line 66, button 73), the note taller, and the chest on the clear cork at
-	-- the top left where the drawing was (hidden while the note is up), right by its pin.
-	local noteScale = Instance.new("UIScale")
-	noteScale.Parent = note
-	PaperUI.phone(note, { Size = UDim2.fromOffset(1210, 560), Position = UDim2.fromOffset(960, 766) })
-	PaperUI.phone(face, { Size = UDim2.fromOffset(200, 200), Position = UDim2.fromOffset(152, 329) })
-	PaperUI.phone(title, { TextSize = 84, Position = UDim2.fromOffset(250, 150), Size = UDim2.fromOffset(900, 90) })
-	PaperUI.phone(line, { TextSize = 60, Position = UDim2.fromOffset(250, 240), Size = UDim2.fromOffset(900, 140) })
+	-- about 1.5 times the PC ones (title 92, line 66 on two lines, button 72), the note taller, the chest beside it.
+	PaperUI.phone(note, { Size = UDim2.fromOffset(1210, 570), Position = UDim2.fromOffset(700, 765) })
+	PaperUI.phone(face, { Size = UDim2.fromOffset(200, 200), Position = UDim2.fromOffset(150, 340) })
+	PaperUI.phone(title, { TextSize = 92, Position = UDim2.fromOffset(270, 140), Size = UDim2.fromOffset(900, 96) })
+	PaperUI.phone(line, { TextSize = 66, Position = UDim2.fromOffset(420, 238), Size = UDim2.fromOffset(600, 150) }) -- (breaks after "match")
 	local home, homeScale
 	PaperUI.onPhone(function(phone)
-		noteScale.Scale = phone and 1.1 or 1
-		home, homeScale = phone and UDim2.fromOffset(300, 230) or UDim2.fromOffset(1580, 770), phone and 0.95 or 1.05
+		home, homeScale = phone and UDim2.fromOffset(1565, 690) or UDim2.fromOffset(1580, 770), phone and 0.85 or 1.05
 		fitTag(pinnedTag, pinnedFrom, pinnedLeft); fitTag(bigTag, bigFrom, bigLeft)
 	end)
 	big.Position, big.Rotation, big.UIScale.Scale = home, 4, homeScale
@@ -117,8 +114,8 @@ function InviteWelcome.start(board)
 	end
 	local go = PaperUI.button(note, "Go", Assets.mainmenu.strip.green, "Let's fly!", 540, 328, 330, 96, -1, function() close(true) end, 50)
 	go.ZIndex = note.ZIndex + 1
-	PaperUI.phone(go, { Size = UDim2.fromOffset(420, 120), Position = UDim2.fromOffset(690, 448) })
-	PaperUI.phone(go.Label, { TextSize = 66 })
+	PaperUI.phone(go, { Size = UDim2.fromOffset(420, 120), Position = UDim2.fromOffset(705, 455) })
+	PaperUI.phone(go.Label, { TextSize = 72 })
 
 	local function refresh()
 		local name = player:GetAttribute("InviteChest")
@@ -130,7 +127,6 @@ function InviteWelcome.start(board)
 		for _, w in { pinnedFrom, bigFrom } do w.Text = "From " .. name end
 		fitTag(pinnedTag, pinnedFrom, pinnedLeft); fitTag(bigTag, bigFrom, bigLeft)
 		face.Image = type(id) == "number" and "rbxthumb://type=AvatarHeadShot&id=" .. id .. "&w=150&h=150" or ""
-		PaperUI.fitWords(title, 900) -- (only a very long name gets smaller)
 	end
 	local function show()
 		if showing or type(player:GetAttribute("InviteChest")) ~= "string" then return end
