@@ -13,10 +13,12 @@ local function add(entry)
  end)
 end
 
--- From the client, once per player: {times=string, device=string, skipped=number?, failures=number?, health=string?}.
+-- From the client, twice per player at most (once the town's shapes are in, then when everything is):
+-- {times=string, device=string, skipped=number?, failures=number?, health=string?}.
 function LoadLog.save(player,report)
- if type(report)~="table" or player:GetAttribute("LoadLogged") then return end
- player:SetAttribute("LoadLogged",true)
+ local sent=player:GetAttribute("LoadLogged") or 0
+ if type(report)~="table" or type(sent)~="number" or sent>=2 then return end
+ player:SetAttribute("LoadLogged",sent+1)
  local entry={at=os.time(),user=player.UserId,place=game.PlaceVersion,
   room=game.ReplicatedStorage.FlyFightPaper:GetAttribute("RoomClass"), -- public / tutorial / rookie / regular (Matchmaking)
   noStreaming=not workspace.StreamingEnabled or nil, -- (v367: off by mistake, so phones got the whole town at once)

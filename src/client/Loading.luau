@@ -188,6 +188,13 @@ local function run()
 	-- keeps loading on its own. A part's time is logged when its last request is back; one never finished shows "cut"
 	-- (3 minutes in all, or nothing back for 45 s). The bar: menus its first 40%, the training range to 50%, the town the rest.
 	local queue, nextJob, running, closed, failures = {}, 1, 0, false, 0
+	-- The load recorder (server LoadLog): this join's times so far, read later in Studio.
+	local function report()
+		local view = workspace.CurrentCamera.ViewportSize
+		Root.RoundAction:FireServer("loadTimes", { times = workspace:GetAttribute("LoadTimes"), skipped = workspace:GetAttribute("LoadSkippedAt"),
+			failures = failures, health = table.concat(health, " "), device = string.format("%s%s %dx%d", require(script.Parent.ScreenFit).kind(),
+				game:GetService("UserInputService").TouchEnabled and " touch" or "", view.X, view.Y) })
+	end
 	local stopAt, heard = os.clock() + 180, os.clock()
 	local function add(name, items, size, limit, span)
 		local part = { name = name, total = #items, done = 0, span = span }
@@ -300,6 +307,7 @@ local function run()
 		for _, copy in copies do copy:Destroy() end
 		shapesDone = true
 		lap(string.format("town shapes (%d of %d)", back, #copies))
+		report() -- the times so far: the whole load can outlast a short visit on a phone (Alan 2026-11-29: no record)
 	end)
 	-- The town's own pictures: Roblox fetches every piece's shape and maps by itself as the town arrives (phone v368:
 	-- ~3,000 files waiting, all in by 33 s), so asking for them again only re-checked them (15 s more). Its share of
@@ -332,11 +340,7 @@ local function run()
 	lap("done")
 	done = true
 	print("FlyFightPaper load times (seconds): " .. workspace:GetAttribute("LoadTimes")) -- readable on a phone: type /console in chat
-	-- The load recorder (server LoadLog): this join's times, read later in Studio.
-	local view = workspace.CurrentCamera.ViewportSize
-	Root.RoundAction:FireServer("loadTimes", { times = workspace:GetAttribute("LoadTimes"), skipped = workspace:GetAttribute("LoadSkippedAt"),
-		failures = failures, health = table.concat(health, " "), device = string.format("%s%s %dx%d", require(script.Parent.ScreenFit).kind(),
-			game:GetService("UserInputService").TouchEnabled and " touch" or "", view.X, view.Y) })
+	report()
 end
 
 function Loading.run()
