@@ -47,6 +47,8 @@ mistake would be easy to make twice.
   worst one, not the test kid. `Workspace.Retargeting` (Default, Disabled, Enabled) changed nothing in Play.
 
 ## Uploads and Roblox moderation
+- **Far room not drawn (blue sky past the desk hangar): check the player's graphics setting first** (2026-11-30): it was
+  Alan's own Roblox graphics quality, not the town; at low quality Roblox draws a shorter distance.
 - **Studio Play frame rate read from a tool is capped when Studio isn't the window in front** (2026-11-30): RenderStepped
   counted 15 fps in the menu, over the town, with all shading hidden and with all 12,965 rebuilt parts hidden; Stats
   CPU ~60 ms either way. Measure with Studio in front (ask Alan) or on a published build, never from a background run.
