@@ -19,18 +19,21 @@ local RED, YELLOW, BLUE = Color3.fromRGB(225, 22, 12), Color3.fromRGB(232, 172, 
 -- its own: the sharpener's metal (light edges, darker blade plate and slot), the light tape, pencil wood, and the
 -- shavings' orange wood and orange-red painted edge
 local METAL, EDGE = Color3.fromRGB(124, 122, 127), Color3.fromRGB(160, 160, 165)
-local PLATE, SLOT = Color3.fromRGB(93, 92, 91), Color3.fromRGB(60, 60, 64)
-local TAPE, WOOD = Color3.fromRGB(226, 210, 172), Color3.fromRGB(240, 196, 155)
+local PLATE, SLOT = Color3.fromRGB(170, 168, 165), Color3.fromRGB(60, 60, 64) -- the blade reads silver, lighter than the body
+local TAPE, WOOD = Color3.fromRGB(226, 210, 172), Color3.fromRGB(228, 160, 90) -- the pencil cup's tip wood (batch 3 review)
+local BAND, GLINT = Color3.fromRGB(245, 205, 140), Color3.fromRGB(100, 155, 230) -- the pale card under the corrugated edge
 local SHAVE, SHAVE_EDGE = Color3.fromRGB(240, 165, 85), Color3.fromRGB(250, 60, 25)
 
 -- The box: kraft walls, the corrugated cut edge round the top of the walls and on the rim, light tape at the top corners
 local BX0, BX1, BZ0, BZ1, BTOP = -34.3, 33.4, -29.5, 32.4, 40
 local box = K.module("Box")
 K.box(box, "Walls", BX0, BX1, 0, BTOP, BZ0, BZ1, CARD, "smooth")
-K.box(box, "Rim", BX0, BX1, BTOP, BTOP + 0.2, BZ0, BZ1, Color3.new(1, 1, 1), "edge")
-local t = 0.2
-for _, s in ipairs({ { BX0, BX1, BZ1, BZ1 + t }, { BX0, BX1, BZ0 - t, BZ0 }, { BX1, BX1 + t, BZ0, BZ1 }, { BX0 - t, BX0, BZ0, BZ1 } }) do
-	K.box(box, "Corrugated", s[1], s[2], BTOP - 3.5, BTOP, s[3], s[4], Color3.new(1, 1, 1), "thin")
+-- the kit's edge picture is dark-backed: half see-through over a pale card band and top, so the rim reads light tan
+K.box(box, "Band", BX0 - 0.1, BX1 + 0.1, BTOP - 3.5, BTOP + 0.05, BZ0 - 0.1, BZ1 + 0.1, BAND, "smooth")
+K.box(box, "Rim", BX0, BX1, BTOP + 0.05, BTOP + 0.25, BZ0, BZ1, Color3.new(1, 1, 1), "edge").Transparency = 0.45
+local t, o = 0.2, 0.1
+for _, s in ipairs({ { BX0, BX1, BZ1 + o, BZ1 + o + t }, { BX0, BX1, BZ0 - o - t, BZ0 - o }, { BX1 + o, BX1 + o + t, BZ0, BZ1 }, { BX0 - o - t, BX0 - o, BZ0, BZ1 } }) do
+	K.box(box, "Corrugated", s[1], s[2], BTOP - 3.5, BTOP, s[3], s[4], Color3.new(1, 1, 1), "thin").Transparency = 0.45
 end
 K.tape(box, BX0, BX1, BZ0, BZ1, 30.5, TAPE)
 
@@ -98,7 +101,7 @@ local function frustum(m, X0, X1, Z0, Z1, x0, x1, z0, z1, y0, y1, color, kind)
 end
 frustum(sh, SX0, SX1, SZ0, HZ1, TX0, TX1, TZ0, TZ1, HIP_Y, TOP_Y, METAL, "metal")
 
--- The blade on the front slope: light frame, darker plate, the dark slot down its right side, the screw on the left
+-- The blade on the front slope: light frame, silver plate, a thin dark slot along its top edge, the screw on the left
 local blade = K.module("Blade")
 local A = math.atan(SLOPE)
 local function onSlope(x, y, out) -- a frame on the front slope at (x, y), +Z out of the slope
@@ -107,11 +110,11 @@ end
 local len = (136 - 104) / math.cos(A)
 K.part(blade, "BladeFrame", Vector3.new(34, len, 0.6), onSlope(-3, 120, 0.3), EDGE, "metal")
 K.part(blade, "Blade", Vector3.new(30, len - 4, 0.6), onSlope(-3, 120, 0.6), PLATE, "metal")
-K.part(blade, "Slot", Vector3.new(6, len - 4, 0.6), onSlope(7, 120, 0.8), SLOT, "metal")
+K.part(blade, "Slot", Vector3.new(26, 2, 0.6), onSlope(-3, 133, 0.8), SLOT, "metal")
 K.part(blade, "Screw", Vector3.new(1, 6.5, 6.5), onSlope(-12, 122, 1.2) * K.OUT, EDGE, "metal", K.Cyl)
 K.part(blade, "ScrewSlot", Vector3.new(5, 0.8, 0.4), onSlope(-12, 122, 1.8), SLOT)
 
--- Windows: 2 x 3 on every wall, cream frames as thick as today's (2.5), 1 proud
+-- Windows: 2 x 3 on every wall, cream frames as thick as today's (2.5), 1 proud, a light streak across each pane
 local win = K.module("Windows")
 local XS, ZS, ROWS = { -11.95, 11.05 }, { -7.6, 11.4 }, { 50.5, 71, 90.5 }
 for _, f in ipairs({ { K.front, SZ1, XS, 18 }, { K.back, SZ0, XS, 18 }, { K.right, SX1, ZS, 15 }, { K.left, SX0, ZS, 15 } }) do
@@ -119,63 +122,77 @@ for _, f in ipairs({ { K.front, SZ1, XS, 18 }, { K.back, SZ0, XS, 18 }, { K.righ
 		for _, u in ipairs(f[3]) do
 			local cf = (f[1] == K.front or f[1] == K.back) and f[1](u, y, f[2]) or f[1](f[2], y, u)
 			K.window(win, cf, f[4], 13.5, CREAM, GLASS, 2.5, 1)
+			K.part(win, "Glint", Vector3.new(10.5, 1.2, 0.1), cf * CFrame.new(0, 0, 1.35) * CFrame.Angles(0, 0, math.pi / 4), GLINT).CanCollide = false
 		end
 	end
 end
 
--- The square collar on top and the yellow pencil standing in it: hexagon body (14 across the flats), the sharpened tip
--- 21 tall as shrinking discs: yellow paint up its first 9 (the sharpened scallops read yellow), wood, the black lead
+-- The square collar on top and the yellow pencil standing in it: hexagon body (14 across the flats), the shared
+-- six-sided point 21 tall (wood, the black lead on its top 20%), and the yellow paint running up each face in a point
 local pencil = K.module("Pencil")
 local PX, PZ = -0.55, -0.15
 K.box(pencil, "Collar", -9.7, 8.6, TOP_Y - 0.5, 143, -9.7, 8.5, METAL, "metal")
-local PA, PB, TIP, STEP = 7, 14 / math.sqrt(3), 159, 2.1
+local PA, PB, TIP, CONE = 7, 14 / math.sqrt(3), 159, 21
 for k = 0, 2 do
 	K.part(pencil, "Body", Vector3.new(2 * PA, TIP - 143 + 0.5, PB), CFrame.new(PX, (143 + TIP) / 2 - 0.25, PZ) * CFrame.Angles(0, k * math.pi / 3, 0), YELLOW)
 end
-for k = 1, 10 do
-	local mid = STEP * (k - 0.5)
-	local r = math.max(0.3, (PA + 0.3) * (1 - mid / 21))
-	K.part(pencil, "Tip", Vector3.new(STEP, 2 * r, 2 * r), CFrame.new(PX, TIP + mid, PZ) * K.UP, mid < 9 and YELLOW or mid < 15 and WOOD or K.C.ink, nil, K.Cyl)
+local base = CFrame.new(PX, TIP, PZ)
+K.pencilTip(pencil, base, PB, CONE, WOOD, K.C.ink, CONE * 0.2)
+local function tri(a, b, c, col) -- a flat triangle a-b-c (in base) from two thin wedges, as the kit's point
+	local ab, ac, bc = b - a, c - a, c - b
+	if ab:Dot(ab) > ac:Dot(ac) and ab:Dot(ab) > bc:Dot(bc) then a, c = c, a elseif ac:Dot(ac) > bc:Dot(bc) then a, b = b, a end
+	ab, ac, bc = b - a, c - a, c - b
+	local right = ac:Cross(ab).Unit
+	local up, back = bc:Cross(right).Unit, bc.Unit
+	local h = math.abs(ab:Dot(up))
+	K.part(pencil, "Paint", Vector3.new(0.2, h, math.abs(ab:Dot(back))), base * CFrame.fromMatrix((a + b) / 2, right, up, back), col, nil, nil, "WedgePart")
+	K.part(pencil, "Paint", Vector3.new(0.2, h, math.abs(ac:Dot(back))), base * CFrame.fromMatrix((a + c) / 2, -right, up, -back), col, nil, nil, "WedgePart")
+end
+for i = 0, 5 do -- one paint point on each face, a third of the way up
+	local a0, a1 = math.pi / 2 + i * math.pi / 3, math.pi / 2 + (i + 1) * math.pi / 3
+	local c0, c1 = Vector3.new(PB * math.cos(a0), 0, PB * math.sin(a0)), Vector3.new(PB * math.cos(a1), 0, PB * math.sin(a1))
+	local apex = Vector3.new(0, CONE, 0)
+	local n = (c1 - c0):Cross(apex - c0).Unit
+	if n:Dot(c0 + c1) < 0 then n = -n end
+	tri(c0 + n * 0.2, c1 + n * 0.2, (c0 + c1) / 2 + (apex - (c0 + c1) / 2) / 3 + n * 0.2, YELLOW)
 end
 
--- Pencil shavings in two rings round the foot (none in front of the steps): each an orange wood disc with a slightly
--- bigger orange-red disc through its middle (the painted edge shows as a rim on both sides), standing on the floor,
--- leaning out and turned to and fro so the rings read as one ruffle. The rings follow the box at `off` studs out with
--- rounded corners; a disc every `sp` studs along them. The outer ring stops short of the front (`front`: degrees each
--- side of +Z left out) so the shavings stay inside today's plot, as today's do.
+-- Pencil shavings piled round the foot (none in front of the steps): each an orange wood disc with a slightly bigger
+-- orange-red disc through its middle (the painted edge shows as a thin rim), half sunk into the floor and leaning back
+-- against the box, turned to and fro so the pile reads ruffled; bigger, steeper ones climb the corners. A disc every 8 studs
+-- along a ring that follows the box with rounded corners (its top touches the wall). Low sunk balls fill the floor
+-- under them so no ground shows.
 local shav = K.module("Shavings")
 local CX, CZ, HX, HZ = (BX0 + BX1) / 2, (BZ0 + BZ1) / 2, (BX1 - BX0) / 2, (BZ1 - BZ0) / 2
-local function ring(off, sp, D, tilt, phase, turn, front)
-	local arc = math.pi / 2 * off
-	local segs = { -- start, along, outward angle (0 = +Z) for the 4 sides; the arcs between them turn round a corner
-		{ Vector3.new(CX - HX, 0, CZ + HZ + off), Vector3.xAxis, 2 * HX, 0, Vector3.new(CX + HX, 0, CZ + HZ) },
-		{ Vector3.new(CX + HX + off, 0, CZ + HZ), -Vector3.zAxis, 2 * HZ, 90, Vector3.new(CX + HX, 0, CZ - HZ) },
-		{ Vector3.new(CX + HX, 0, CZ - HZ - off), -Vector3.xAxis, 2 * HX, 180, Vector3.new(CX - HX, 0, CZ - HZ) },
-		{ Vector3.new(CX - HX - off, 0, CZ - HZ), Vector3.zAxis, 2 * HZ, 270, Vector3.new(CX - HX, 0, CZ + HZ) },
-	}
-	local n = 0
-	for _, g in ipairs(segs) do
-		local total = g[3] + arc
-		for t = phase * sp, total - 0.01, sp do
-			local pos, ang
-			if t <= g[3] then pos, ang = g[1] + g[2] * t, g[4]
-			else
-				ang = g[4] + 90 * (t - g[3]) / arc
-				pos = g[5] + Vector3.new(math.sin(math.rad(ang)), 0, math.cos(math.rad(ang))) * off
-			end
-			local steps = g[4] == 0 and t <= g[3] and pos.X > -24 and pos.X < 18
-			if not steps and (ang % 360 >= front and ang % 360 <= 360 - front) then
-				n += 1
-				local d = D * (n % 3 == 0 and 1.1 or n % 3 == 1 and 0.92 or 1)
-				local cf = CFrame.new(pos.X, d * 0.3, pos.Z) * CFrame.Angles(0, math.rad(ang + (n % 2 == 0 and turn or -turn)), 0)
-					* CFrame.Angles(math.rad(tilt), 0, 0) * K.OUT
-				K.part(shav, "Shaving", Vector3.new(2.6, d, d), cf, SHAVE, "smooth", K.Cyl)
-				K.part(shav, "ShavingEdge", Vector3.new(1.6, d + 2, d + 2), cf, SHAVE_EDGE, nil, K.Cyl)
-			end
+local D, TILT, SP, TURN = 24, 50, 8, 35
+local OFF = D / 2 * math.sin(math.rad(TILT))
+local arc = math.pi / 2 * OFF
+local n = 0
+for _, g in ipairs({ -- start, along, outward angle (0 = +Z) for the 4 sides; the arcs after them turn round a corner
+	{ Vector3.new(CX - HX, 0, CZ + HZ + OFF), Vector3.xAxis, 2 * HX, 0, Vector3.new(CX + HX, 0, CZ + HZ) },
+	{ Vector3.new(CX + HX + OFF, 0, CZ + HZ), -Vector3.zAxis, 2 * HZ, 90, Vector3.new(CX + HX, 0, CZ - HZ) },
+	{ Vector3.new(CX + HX, 0, CZ - HZ - OFF), -Vector3.xAxis, 2 * HX, 180, Vector3.new(CX - HX, 0, CZ - HZ) },
+	{ Vector3.new(CX - HX - OFF, 0, CZ - HZ), Vector3.zAxis, 2 * HZ, 270, Vector3.new(CX - HX, 0, CZ + HZ) },
+}) do
+	for t = SP / 2, g[3] + arc - 0.01, SP do
+		local pos, ang, corner = g[1] + g[2] * t, g[4], t > g[3] - 4
+		if t > g[3] then
+			ang = g[4] + 90 * (t - g[3]) / arc
+			pos = g[5] + Vector3.new(math.sin(math.rad(ang)), 0, math.cos(math.rad(ang))) * OFF
+		end
+		if not (g[4] == 0 and t <= g[3] and pos.X > -24 and pos.X < 18) then -- the steps
+			n += 1
+			local d = D * (corner and 1.35 or n % 3 == 0 and 1.08 or n % 3 == 1 and 0.92 or 1)
+			local cf = CFrame.new(pos.X, d * 0.1, pos.Z) * CFrame.Angles(0, math.rad(ang + (n % 2 == 0 and 1 or -1) * (corner and 15 or TURN)), 0)
+				* CFrame.Angles(math.rad(corner and -35 or -TILT), 0, 0) * K.OUT
+			K.part(shav, "Shaving", Vector3.new(2.6, d, d), cf, SHAVE, "smooth", K.Cyl)
+			K.part(shav, "ShavingEdge", Vector3.new(1.6, d + 1, d + 1), cf, SHAVE_EDGE, nil, K.Cyl)
 		end
 	end
 end
-ring(3, 11, 24, 6, 0.5, 28, 0)
-ring(11, 14, 22, 18, 0, -28, 30)
+for _, b in ipairs({ { BX1 + 5, BZ1 + 4 }, { BX0 - 5, BZ1 + 4 }, { BX1 + 5, BZ0 - 5 }, { BX0 - 5, BZ0 - 5 },
+	{ BX1 + 6, CZ }, { BX0 - 6, CZ }, { CX + 17, BZ0 - 6 }, { CX - 17, BZ0 - 6 } }) do -- under the discs, 3 high
+	K.part(shav, "Pile", Vector3.new(24, 24, 24), CFrame.new(b[1], -9, b[2]), SHAVE, "smooth", K.Ball)
+end
 
 return K.finish()
