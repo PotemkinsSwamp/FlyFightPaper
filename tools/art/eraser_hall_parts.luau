@@ -14,13 +14,13 @@ K.start("NewEraserHall", PLACE)
 -- Colours sampled on screen at the compare spot, then matched in town (same camera, today's vs new, scaled per
 -- channel, two steps): today's pink is a soft rose, its blue a mid blue, its cream whiter than the frames of other
 -- halls; the dome's wood is pale (the wood picture darkens it, so its colour is lighter than it reads)
-local PINK, BLUE = Color3.fromRGB(226, 91, 119), Color3.fromRGB(4, 76, 167)
+local PINK, BLUE = Color3.fromRGB(226, 91, 119), Color3.fromRGB(4, 86, 174)
 local CREAM, TAPE = Color3.fromRGB(228, 199, 172), Color3.fromRGB(230, 200, 172)
 local GLASS, GLINT = Color3.fromRGB(0, 85, 182), Color3.fromRGB(80, 168, 220)
 local DOOR, PANEL = Color3.fromRGB(2, 60, 144), Color3.fromRGB(2, 48, 120)
 local RED, YELLOW, RING = Color3.fromRGB(206, 16, 24), Color3.fromRGB(229, 163, 6), Color3.fromRGB(7, 95, 164)
 local WOOD, DOME, LINE = Color3.fromRGB(235, 185, 100), Color3.fromRGB(245, 175, 113), Color3.fromRGB(225, 30, 25)
-local GROOVE = Color3.fromRGB(176, 112, 52) -- the darker lines between the dome's shavings
+local GROOVE = Color3.fromRGB(225, 161, 104) -- the faint lines between the dome's shavings (8% darker than the dome)
 
 -- THE ERASER: x +-47.2, z -54..29.9, 57 tall, edges rounded r 2.5 (the top edges and the four upright ones); blue up to
 -- y 24, pink above
@@ -156,7 +156,7 @@ for _, x in ipairs({ -15.5, 15.5 }) do
 end
 
 -- THE TOY ON TOP: a cream disc, the dome (a ball centred inside the hall so only its cap shows: base radius 24.5 at
--- y 61.5, top 77.9, as today's), a wooden knob, two red wavy lines (12 waves at the foot, 11 half way up), darker
+-- y 61.5, top 77.9, as today's), a wooden knob, two red wavy lines (12 waves a fifth of the way up, 11 half way up), darker
 -- grooves between the shavings and a ring of nine red dots round the knob, all laid on the ball's surface
 local top = K.module("Topper")
 local DC = Vector3.new(-0.8, 51.4, -8.5) -- the ball's centre
@@ -190,9 +190,9 @@ local function grooves(waves, y0, y1)
 		K.part(top, "Groove", Vector3.new((p1 - p0).Magnitude, 0.8, 0.6), CFrame.fromMatrix((p0 + p1) / 2, t, (nrm - t * nrm:Dot(t)).Unit), GROOVE)
 	end
 end
-wave(60.6, 1.1, 12, 6)
+wave(62.6, 1.1, 12, 6) -- a fifth of the way up, as today's
 wave(69.8, 1.3, 11, 6)
-grooves(12, 61.7, 68.4)
+grooves(12, 63.7, 68.4)
 grooves(11, 71.1, 76.2)
 for i = 0, 8 do
 	K.part(top, "RedDot", Vector3.new(1.1, 1.1, 1.1), CFrame.new(onDome(77.0, i / 9 * 2 * math.pi)), LINE, nil, K.Ball)
