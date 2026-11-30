@@ -55,8 +55,10 @@ K.box(door, "DoorFrame", -10, 12, 35, 39, Z1, Z1 + 1, CREAM)
 for _, x in ipairs({ -10, 12 }) do K.part(door, "DoorFrame", Vector3.new(1, 6, 6), K.front(x, 36, Z1 + 0.5) * K.OUT, CREAM, nil, K.Cyl) end
 K.box(door, "Door", -9, 11, 12, 35, Z1, Z1 + 0.3, RED)
 K.part(door, "Knob", Vector3.new(1, 4.5, 4.5), K.front(4, 20.5, Z1 + 0.6) * K.OUT, YELLOW, nil, K.Cyl)
-K.box(door, "Step", -10, 11, 6, 12, Z1, 30.8, YELLOW)
-K.box(door, "Step", -13, 15, 0, 6, Z1, 38.8, BLUE)
+-- the steps are Plastic, not SmoothPlastic: in town a smooth top mirrors the cream classroom and the blue one read pale
+-- lavender (screen ~(126,131,153) against today's dark blue); Plastic halves that, fronts unchanged
+K.box(door, "Step", -10, 11, 6, 12, Z1, 30.8, YELLOW).Material = Enum.Material.Plastic
+K.box(door, "Step", -13, 15, 0, 6, Z1, 38.8, BLUE).Material = Enum.Material.Plastic
 
 -- Puff: today's four tissue pieces (they also carry the top 38 studs of the box walls and its lid, which the new walls
 -- and top cover), stripped of their pictures, plain white, pulled in 5% round the box centre so their walls sit
