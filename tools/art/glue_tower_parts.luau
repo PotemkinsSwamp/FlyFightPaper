@@ -3,11 +3,10 @@
 -- their own pictures. Run after tools/art/town_kit.luau (see its header). Builds Workspace.PilotCompare.NewGlueTower at
 -- PLACE in the same frame as today's copy from tools/art/town_measure.luau (door facing +Z). Sizes from a ray every
 -- stud on each wall of today's tower (2026-11-30): the white bottle (x +-37.4, z -28.6..19.6, top at 86; corners round
--- r 5 in plan, shoulders r 12 at the sides and r 7 front and back), the blue label band with its yellow stripes and
+-- r 5 in plan, shoulders r 10: today's are r 12 at the sides and r 7 front and back), the blue label band with its yellow stripes and
 -- sign, 19 windows with brown frames sunk 2 deep, the door under a striped awning, toy-brick steps and corner bricks,
 -- two glue drips, and the orange cap. The cap is plain parts for now (a shared cone may replace it later): a 24-sided
--- ridged base and 16-sided neck (boxes turned round, their facets read as the ridges) under a nozzle of nine stacked
--- shrinking discs.
+-- base and 16-sided neck (boxes turned round, a darker rib down each face) under a six-sided nozzle (K.pencilTip).
 local PLACE = CFrame.new(3500, 0.6, 6400)
 K.start("NewGlueTower", PLACE)
 
@@ -17,14 +16,15 @@ local GREEN = K.C.green
 local BLUE, YELLOW = Color3.fromRGB(4, 68, 164), Color3.fromRGB(238, 205, 24) -- label band, sign, awning, toy bricks
 local GLASS = Color3.fromRGB(10, 54, 113)
 local WHITE = Color3.fromRGB(240, 228, 204) -- the glue bottle
-local ORANGE = Color3.fromRGB(255, 95, 24) -- the cap
-local FRAME = Color3.fromRGB(214, 147, 98) -- brown card window frames (the card texture darkens it)
+local ORANGE = Color3.fromRGB(250, 68, 20) -- the cap (red-orange, as today's)
+local FRAME = Color3.fromRGB(175, 120, 85) -- chocolate-brown card window frames
 local DOOR, DOOR_FRAME = Color3.fromRGB(228, 153, 77), Color3.fromRGB(170, 112, 62)
 local CREAM, TAPE = Color3.fromRGB(224, 200, 177), Color3.fromRGB(168, 168, 172) -- awning stripes and tabs; grey tape
 local BRICK_RED = Color3.fromRGB(208, 40, 22) -- the top step and the back corner bricks read bright red today
 
 local X, ZF, ZB, TOP = 37.4, 19.6, -28.6, 86 -- the bottle's walls and top
-local RC, RS, RF = 5, 12, 7 -- corner radius in plan; shoulder radius at the sides and at front/back
+local RC, RS, RF = 5, 10, 10 -- corner radius in plan; shoulder radius at the sides and at front/back (one, so a
+-- single ball closes each top corner; today's are r 12 and r 7, which left a lump where they met: review 5)
 local ZC = (ZF + ZB) / 2
 local CX, CZ = 0, -4.1 -- the cap's axis
 
@@ -37,35 +37,21 @@ local function rrect(m, name, hx, z0, z1, r, y0, y1, color, kind)
 	end end
 end
 
--- The bottle: a rounded box. Walls with round corners (posts), then the shoulders: a long cylinder along each top
--- edge (r 12 at the sides, r 7 front and back) and a slab on top. Each top corner is a ball on its post and a chain of
--- four smaller balls joined by rods along the line where the two shoulders meet (placed to touch both, so none pokes
--- out; checked against the measured shape a quarter stud apart)
+-- The bottle: a rounded box. Walls with round corners (posts, r 5 as today's), then the shoulders: a long cylinder
+-- along each top edge, a slab on top and one ball closing each top corner (where the tighter r 5 post meets the
+-- r 10 ball a thin crescent of the post's top shows, at most 2 studs: a small ball there read as a knob)
 local body = K.module("Bottle")
 local PX = X - RC -- the corner posts' axes are at x +-PX
 K.box(body, "Wall", -X, X, 0, TOP - RS, ZB + RC, ZF - RC, WHITE)
 K.box(body, "Wall", -PX, PX, 0, TOP - RF, ZB, ZF, WHITE)
 K.box(body, "Top", -(X - RS), X - RS, TOP - RS, TOP, ZB + RF, ZF - RF, WHITE)
-local YP, RB = TOP - 11, 3.5 -- post height; the small corner balls
 for _, s in ipairs({ -1, 1 }) do
-	K.part(body, "SideShoulder", Vector3.new(ZF - ZB - 2 * RC, 2 * RS, 2 * RS), CFrame.new(s * (X - RS), TOP - RS, ZC) * CFrame.Angles(0, math.pi / 2, 0), WHITE, nil, K.Cyl)
-	K.part(body, "FrontShoulder", Vector3.new(2 * (X - RS + 3), 2 * RF, 2 * RF), CFrame.new(0, TOP - RF, s > 0 and ZF - RF or ZB + RF), WHITE, nil, K.Cyl)
+	K.part(body, "SideShoulder", Vector3.new(ZF - ZB - 2 * RF, 2 * RS, 2 * RS), CFrame.new(s * (X - RS), TOP - RS, ZC) * CFrame.Angles(0, math.pi / 2, 0), WHITE, nil, K.Cyl)
+	K.part(body, "FrontShoulder", Vector3.new(2 * (X - RS), 2 * RF, 2 * RF), CFrame.new(0, TOP - RF, s > 0 and ZF - RF or ZB + RF), WHITE, nil, K.Cyl)
 	for _, t in ipairs({ 1, -1 }) do -- front, back
 		local function at(x, y, dz) return CFrame.new(s * x, y, t > 0 and ZF - dz or ZB + dz) end -- dz in from the wall
-		K.part(body, "Post", Vector3.new(YP, 2 * RC, 2 * RC), at(PX, YP / 2, RC) * K.UP, WHITE, nil, K.Cyl)
-		K.part(body, "Corner", Vector3.new(2 * RC, 2 * RC, 2 * RC), at(PX, YP, RC), WHITE, nil, K.Ball)
-		local prev
-		for _, deg in ipairs({ 0, 25, 50, 75 }) do
-			local a = math.rad(deg)
-			local y, dz = TOP - RF + (RF - RB) * math.sin(a), RF - (RF - RB) * math.cos(a)
-			local x = X - RS + math.sqrt((RS - RB) ^ 2 - (y - (TOP - RS)) ^ 2)
-			local c = at(x, y, dz).Position
-			K.part(body, "Corner", Vector3.new(2 * RB, 2 * RB, 2 * RB), CFrame.new(c), WHITE, nil, K.Ball)
-			if prev then -- a rod between neighbours smooths the balls into one rounded edge
-				K.part(body, "Corner", Vector3.new((c - prev).Magnitude, 2 * RB, 2 * RB), CFrame.lookAt((c + prev) / 2, c) * CFrame.Angles(0, math.pi / 2, 0), WHITE, nil, K.Cyl)
-			end
-			prev = c
-		end
+		K.part(body, "Post", Vector3.new(TOP - RS, 2 * RC, 2 * RC), at(PX, (TOP - RS) / 2, RC) * K.UP, WHITE, nil, K.Cyl)
+		K.part(body, "Corner", Vector3.new(2 * RS, 2 * RS, 2 * RS), at(X - RS, TOP - RS, RF), WHITE, nil, K.Ball)
 	end
 end
 
@@ -177,14 +163,18 @@ for _, dr in ipairs({ { -25.4, 2.2, 75.5 }, { -29.6, 1.7, 76.5 } }) do
 end
 
 -- The cap: a white collar on the bottle, the orange cap's flange and ridged base, three steps in, the ridged neck, and
--- the nozzle of stacked shrinking discs
+-- the six-sided nozzle
 local cap = K.module("Cap")
 local function disc(name, r, y0, y1, color)
 	K.part(cap, name, Vector3.new(y1 - y0, 2 * r, 2 * r), CFrame.new(CX, (y0 + y1) / 2, CZ) * K.UP, color, nil, K.Cyl)
 end
-local function ridged(name, r, sides, y0, y1) -- a prism of `sides` faces (r = to the faces): sides/2 boxes turned round
-	for k = 0, sides / 2 - 1 do
-		K.part(cap, name, Vector3.new(2 * r * math.tan(math.pi / sides), y1 - y0, 2 * r), CFrame.new(CX, (y0 + y1) / 2, CZ) * CFrame.Angles(0, k * 2 * math.pi / sides, 0), ORANGE)
+local RIB = ORANGE:Lerp(Color3.new(), 0.2)
+local function ridged(name, r, sides, y0, y1) -- a prism of `sides` faces (r = to the faces): sides/2 boxes turned round,
+	-- and a darker rib standing 0.6 proud down the middle of each face
+	for k = 0, sides - 1 do
+		local turn = CFrame.new(CX, (y0 + y1) / 2, CZ) * CFrame.Angles(0, k * 2 * math.pi / sides, 0)
+		if k < sides / 2 then K.part(cap, name, Vector3.new(2 * r * math.tan(math.pi / sides), y1 - y0, 2 * r), turn, ORANGE) end
+		K.part(cap, "Rib", Vector3.new(0.8, y1 - y0, 1.2), turn * CFrame.new(0, 0, r), RIB)
 	end
 end
 disc("Collar", 17.5, TOP - 1, 89, WHITE)
@@ -193,7 +183,11 @@ ridged("Base", 14.3, 24, 91, 102)
 disc("Step", 12.5, 102, 103, ORANGE); disc("Step", 11.5, 103, 104, ORANGE); disc("Step", 9.6, 104, 105, ORANGE)
 ridged("Neck", 8.3, 16, 105, 113)
 disc("Step", 7.5, 113, 115, ORANGE)
-for k = 1, 9 do disc("Nozzle", 6.3 - (k - 1) * 0.5, 115 + (k - 1) * 1.05, 115 + k * 1.05 + 0.05, ORANGE) end
-K.part(cap, "Tip", Vector3.new(3.2, 3.2, 3.2), CFrame.new(CX, 123.6, CZ), ORANGE, nil, K.Ball)
+K.pencilTip(cap, CFrame.new(CX, 115, CZ), 6.6, 10, ORANGE, ORANGE, 2) -- the nozzle: a six-sided point, all orange
+
+-- Plastic, not SmoothPlastic, on the curved and up-facing faces (review 5: SmoothPlastic shines like a balloon close up)
+for _, p in K.root:GetDescendants() do
+	if p:IsA("BasePart") and p.Material == Enum.Material.SmoothPlastic then p.Material = Enum.Material.Plastic end
+end
 
 return K.finish()
