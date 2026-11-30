@@ -16,7 +16,7 @@ K.start("NewTubeTower", PLACE)
 local CARD, CREAM, GLASS = Color3.fromRGB(211, 137, 80), K.C.cream, K.C.glass
 local RED, BLUE, YELLOW, GREEN = Color3.fromRGB(195, 8, 6), Color3.fromRGB(6, 75, 154), Color3.fromRGB(250, 195, 16), K.C.green
 local ORANGE = Color3.fromRGB(205, 40, 6)
-local WHITE = Color3.new(1, 1, 1)
+local WHITE, GLINT = Color3.new(1, 1, 1), Color3.fromRGB(110, 165, 235)
 
 -- The eight-sided plan: sides x = +-W, front/back z = Z0 +- H, corners cut C (both ways). Faces: outward angle,
 -- centre and half-length (g = 0 is the wall); g pushes a face out (ledges, rim).
@@ -64,9 +64,10 @@ local function slab(m, name, y0, y1, g, color, kind)
 		K.part(m, name, Vector3.new(y1 - y0, L, L), CFrame.fromMatrix(pos, Y:Cross(Zv), Y, Zv), color, kind, nil, "WedgePart")
 	end
 end
--- the corrugated cut edge showing in a strip along every face of a band
+-- the corrugated cut edge showing in a strip along every face of a band, half see-through over pale card (the edge
+-- picture is dark-backed: solid it reads as a dark line; today's bands read lighter than the wall, review 3)
 local function strips(m, g, yc, h)
-	for f = 1, 8 do K.part(m, "Corrugated", Vector3.new(faceLen(f, g), h, 0.2), onFace(f, 0, yc, g + 0.1), WHITE, "edge") end
+	for f = 1, 8 do K.part(m, "Corrugated", Vector3.new(faceLen(f, g), h, 0.2), onFace(f, 0, yc, g + 0.1), WHITE, "edge").Transparency = 0.45 end
 end
 local function atCorner(k, inward, y, still)
 	local c = CORNERS[k]; local p = c.p - c.b * inward + (still and Vector3.zero or c.shift)
@@ -77,12 +78,14 @@ end
 local body = K.module("Body")
 slab(body, "Walls", 10, 297, 0, CARD, "smooth")
 slab(body, "Plinth", 0, 10, 1.5, CARD, "smooth")
+local PALE = CARD:Lerp(CREAM, 0.5)
 local LEDGES = { { 68, 75 }, { 141, 148 }, { 217, 224 } }
 for _, l in ipairs(LEDGES) do
-	slab(body, "Ledge", l[1], l[2], 2.5, CARD:Lerp(CREAM, 0.5), "smooth") -- a pale band, the corrugation showing in its middle
+	slab(body, "Ledge", l[1], l[2], 2.5, PALE, "smooth") -- a pale band, the corrugation showing in its middle
 	strips(body, 2.5, (l[1] + l[2]) / 2, 4)
 end
-strips(body, 0, 294, 5) -- under the rim the corrugated edge sits flush with the wall
+slab(body, "RimBand", 291.5, 296.5, 0.1, PALE, "smooth") -- under the rim the corrugated edge sits (nearly) flush
+strips(body, 0.1, 294, 5)
 for k = 1, 8 do -- cream brackets under every ledge and the rim, a little proud of the band
 	for _, l in ipairs(LEDGES) do K.part(body, "Bracket", Vector3.new(16, l[2] - l[1] + 11, 16), atCorner(k, 5, (l[1] - 11 + l[2]) / 2), CREAM) end
 	K.part(body, "Bracket", Vector3.new(16, 16, 16), atCorner(k, 5, 289), CREAM)
@@ -90,20 +93,27 @@ for k = 1, 8 do -- cream brackets under every ledge and the rim, a little proud 
 	K.part(body, "DeckTab", Vector3.new(13, 0.4, 13), atCorner(k, 19, 297.3, true), CREAM)
 end
 -- the deck: a paler kraft border inside the rim (the rim's inner side), as today's
-for f = 1, 8 do K.part(body, "DeckEdge", Vector3.new(faceLen(f, -14), 0.3, 8), onFace(f, 0, 297.15, -14), CARD:Lerp(CREAM, 0.5), "smooth") end
+for f = 1, 8 do K.part(body, "DeckEdge", Vector3.new(faceLen(f, -14), 0.3, 8), onFace(f, 0, 297.15, -14), PALE, "smooth") end
 
 -- Corner columns: round toy-brick columns on a foot brick, a faint joint every 12 studs (15% darker: today's are faint)
 local COL = { YELLOW, BLUE, GREEN, GREEN, YELLOW, YELLOW, YELLOW, RED } -- front-right corner first, going round to the right
 local cols = K.module("Columns")
 for k = 1, 8 do
-	local col = COL[k]
-	K.part(cols, "FootBrick", Vector3.new(16, 17, 16), atCorner(k, 5, 8.5), col)
-	K.part(cols, "Column", Vector3.new(280, 14, 14), atCorner(k, 5, 157) * K.UP, col, nil, K.Cyl)
+	-- the front-right side column is green on the ground floor and blue above the first ledge, as today's
+	local col, low = COL[k], k == 2 and GREEN or COL[k]
+	K.part(cols, "FootBrick", Vector3.new(17, 17, 17), atCorner(k, 5, 8.5), low)
+	if low == col then
+		K.part(cols, "Column", Vector3.new(280, 14, 14), atCorner(k, 5, 157) * K.UP, col, nil, K.Cyl)
+	else
+		K.part(cols, "Column", Vector3.new(53, 14, 14), atCorner(k, 5, 43.5) * K.UP, low, nil, K.Cyl)
+		K.part(cols, "Column", Vector3.new(227, 14, 14), atCorner(k, 5, 183.5) * K.UP, col, nil, K.Cyl)
+	end
 	for y = 29, 280, 12 do
 		local hidden = false
 		for _, l in ipairs(LEDGES) do if y > l[1] - 12 and y < l[2] + 2 then hidden = true end end
 		if not hidden then
-			K.part(cols, "Joint", Vector3.new(0.4, 14.3, 14.3), atCorner(k, 5, y) * K.UP, col:Lerp(Color3.new(), 0.15), nil, K.Cyl).CanCollide = false
+			local c = y < 70 and low or col
+			K.part(cols, "Joint", Vector3.new(0.4, 14.3, 14.3), atCorner(k, 5, y) * K.UP, c:Lerp(Color3.new(), 0.15), nil, K.Cyl).CanCollide = false
 		end
 	end
 end
@@ -118,7 +128,10 @@ for f = 1, 8 do
 	local narrow = f % 2 == 0
 	for i, y in ipairs({ 38.5, 110, 182.5, 257 }) do
 		if i > 1 or f == 3 or f == 5 or f == 7 then
-			K.window(win, onFace(f, 0, y, 0), narrow and 19 or 24, 40, CREAM, GLASS, 4.5, 1.5)
+			local cf, w = onFace(f, 0, y, 0), narrow and 19 or 24
+			K.window(win, cf, w, 40, CREAM, GLASS, 4.5, 1.5)
+			-- one light streak across the pane, as today's glass shows (review 3)
+			K.part(win, "Glint", Vector3.new((w - 9) * 1.41 - 1.5, 1.2, 0.1), cf * CFrame.new(0, 0, 1.85) * CFrame.Angles(0, 0, math.pi / 4), GLINT).CanCollide = false
 		end
 	end
 end
@@ -140,7 +153,7 @@ local function step(y0, y1, z0, z1, zs, d, color)
 end
 step(0, 9, 64, 82, 78, 7, BLUE)
 step(9, 17, 62, 74, 71, 6, YELLOW)
-step(17, 23, 60, 67, 63.5, 5.5, RED)
+step(17, 26, 60, 67, 63.5, 5.5, RED) -- tall enough to read above the yellow studs (review 3)
 
 -- Rim: a ring of studded toy bricks, one colour a face (the left side half orange-red, half yellow; the back's yellow
 -- end is the corner brick wrapping round), on the brackets. Split faces: { colour, from, to } along the face (-0.5..0.5).
