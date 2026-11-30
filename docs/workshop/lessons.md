@@ -1297,6 +1297,10 @@ Back to [HOME](../HOME.md)
   their own vertices for hard edges): it turned the walls inside out and the first upload showed the cup's inside.
   Wind the faces outward yourself and check: re-import the FBX and count side faces whose normal points away from the
   axis.
+- **A building can own pieces not named after it** (town rebuild step 0): the bell tower's clock faces and hands are
+  `clock-face`/`clock-hour`/`clock-minute`, so swapping only `bell-tower/...` left the old faces 1 stud in front of
+  the new ones and two sets of hands. `tools/art/town_swap.luau` takes such kinds in `ALSO`, and keeps names code
+  looks up (`KEEP`: TowerClock turns parts named exactly `clock-hour`/`clock-minute`).
 - **A part's top level with another part's top flickers** (abacus toy step on the plinth): lift one by 0.05-0.1.
 - **Judge colours in town, not under the open sky**: the old roof read navy outdoors and bright blue in the
   classroom; darkening it to match outdoors made it wrong in town. Thin dark joints between parts read as dotted

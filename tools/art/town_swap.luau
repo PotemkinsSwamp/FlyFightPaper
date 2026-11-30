@@ -12,6 +12,11 @@ local BUILDING = "abacus-hall"
 local BUILT = workspace.PilotCompare.NewAbacusHall
 local TO_TOWN = CFrame.new()
 local BACK = false
+-- Other piece kinds that are part of this building though not named after it (the bell tower's clock faces and
+-- hands): stashed too when they stand inside its footprint.
+local ALSO = {}
+-- Names code looks up, kept as they are (src/client/TowerClock.luau turns parts named exactly these).
+local KEEP = { ["clock-hour"] = true, ["clock-minute"] = true }
 
 local toys = workspace.Arena.CityToys
 local old = game:GetService("ServerStorage"):FindFirstChild("TownOld") or Instance.new("Folder")
@@ -31,15 +36,24 @@ end
 local function pieces(rebuilt)
 	local out = {}
 	for _, p in toys:GetChildren() do
-		if p:IsA("BasePart") and p.Name:sub(1, #BUILDING + 1) == BUILDING .. "/" and (p:GetAttribute("Rebuilt") == true) == rebuilt then
+		if p:IsA("BasePart") and p.Name:sub(1, #BUILDING + 1) == BUILDING .. "/" and (p:GetAttribute("Rebuilt") ~= nil) == rebuilt then
 			table.insert(out, p)
+		end
+	end
+	if not rebuilt and #out > 0 and #ALSO > 0 then
+		local lo, hi = box(out)
+		for _, p in toys:GetChildren() do
+			local inside = p.Position.X > lo.X and p.Position.X < hi.X and p.Position.Z > lo.Z and p.Position.Z < hi.Z
+			if p:IsA("BasePart") and table.find(ALSO, p.Name) and inside and not p:GetAttribute("Rebuilt") then table.insert(out, p) end
 		end
 	end
 	return out
 end
 
 if BACK then
-	for _, p in pieces(true) do p:Destroy() end
+	for _, p in toys:GetChildren() do
+		if p:GetAttribute("Rebuilt") == BUILDING then p:Destroy() end
+	end
 	for _, p in stash:GetChildren() do p.Parent = toys end
 	return BUILDING .. ": today's pieces are back"
 end
@@ -47,16 +61,16 @@ end
 local today = pieces(false)
 assert(#today > 0 or #stash:GetChildren() > 0, "no pieces named " .. BUILDING .. "/ in CityToys")
 local oldLo, oldHi = box(#today > 0 and today or stash:GetChildren())
-for _, p in pieces(true) do p:Destroy() end -- a re-run replaces the earlier rebuilt copy
+for _, p in toys:GetChildren() do if p:GetAttribute("Rebuilt") == BUILDING then p:Destroy() end end -- a re-run replaces the earlier copy
 local added, n = {}, 0
 for _, p in BUILT:GetDescendants() do
 	if p:IsA("BasePart") then
 		n += 1
 		local q = p:Clone()
-		q.Name = string.format("%s/%s-%s", BUILDING, p.Parent.Name, p.Name)
+		q.Name = KEEP[p.Name] and p.Name or string.format("%s/%s-%s", BUILDING, p.Parent.Name, p.Name)
 		q.CFrame = TO_TOWN * p.CFrame
 		q.Anchored = true; q.CanTouch = false
-		q:SetAttribute("Rebuilt", true)
+		q:SetAttribute("Rebuilt", BUILDING) -- which building it belongs to (kept names have no prefix)
 		q.Parent = toys
 		table.insert(added, q)
 	end
