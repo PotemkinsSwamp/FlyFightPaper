@@ -10,7 +10,7 @@ Rules logic (damage, economy, rewards, build legality, saving) has unit tests in
 require(game.ServerStorage.FlyFightPaperTests.unit.TestRunner).run()
 ```
 
-Run in Play, not Edit (Edit can reuse stale cached modules and report false failures). Last count: 810 passing, 0 failing, 54 suites (2026-11-30, in Alan's Play).
+Run in Play, not Edit (Edit can reuse stale cached modules and report false failures). Last count: 816 passing, 0 failing, 55 suites (2026-11-30, Claude's muted Play).
 
 | Folder | What it covers |
 |---|---|
