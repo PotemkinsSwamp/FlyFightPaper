@@ -133,6 +133,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `tools/art/stapler_offices_parts.luau` | Town rebuild: the stapler offices (kraft offices with yellow ledges, stapler on top from plain parts) from parts (202) |
 | `tools/art/pencil_tin_tower_parts.luau` | Town rebuild: the pencil-tin tower (rounded blue tin, silver rim, tilted lid canopy) from parts (143) |
 | `tools/art/ruler_stilt_tower_parts.luau` | Town rebuild: the ruler-stilt tower (three kraft rooms on four ruler stilts; the opening between them kept open, ray-checked) from parts (343) |
+| `tools/art/sweet_shop_parts.luau` | Town rebuild: the sweet shop (shop front with display window; the lollipop keeps today's shape, plain cream, red swirl from thin boxes) from parts (438) |
 | `tools/art/town_measure.luau` | Copies today's building to a compare spot and ray-scans one wall a ray per stud |
 | `tools/art/town_depth.py` | Draws the wall scans as depth pictures (windows, ledges, rings show as shades) |
 | `tools/art/town_features.py` | Reads one wall scan as numbers: wall depth, outline bands, every window and ledge |
