@@ -1305,7 +1305,7 @@ Back to [HOME](../HOME.md)
 - **Judge colours in town, not under the open sky**: the old roof read navy outdoors and bright blue in the
   classroom; darkening it to match outdoors made it wrong in town. Thin dark joints between parts read as dotted
   lines from far away: use fewer, taller bricks with a soft joint colour.
-- **Helpers in parallel (overnight run, 2026-12-01):** five helper agents at once, one building each, share one Studio
+- **Helpers in parallel (overnight run, 2026-11-30):** five helper agents at once, one building each, share one Studio
   through a screenshot turn (an atomic `mkdir` lock); execute_luau runs side by side fine. ~300k tokens a building plus
   ~50k a review-fix round; 43 buildings in ~6 hours. Each helper gets its own compare spot, its own
   `TownPreview-<name>` model, and puts the town back to "old" before giving the turn back.

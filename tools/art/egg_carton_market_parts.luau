@@ -2,7 +2,7 @@
 -- Town rebuild batch 5: the egg-carton market from plain parts + the shared kit, instead of 8 sculpted pieces with
 -- their own pictures. Run after tools/art/town_kit.luau (see its header). Builds Workspace.PilotCompare.NewEggCartonMarket
 -- at PLACE in the same frame as today's copy from tools/art/town_measure.luau (door facing +Z). Sizes from a ray every
--- stud on each wall, a top-down height map and straight-on shots of each side (2026-12-01): a cardboard box with four
+-- stud on each wall, a top-down height map and straight-on shots of each side (2026-11-30): a cardboard box with four
 -- cream shop fronts (blue windows, a red, blue, yellow and green door, striped awnings, a toy plate step askew at each
 -- door), toy-brick stacks on the corners, double windows on the back, two windows a side, cream tape, and on the lid
 -- today's egg carton (15 cups; kept: no plain part makes the cups, and today they are all one shape).

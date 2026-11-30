@@ -48,7 +48,7 @@ for _, b in ipairs(BOOKS) do
 	local m = K.module(b[1] .. "Book")
 	local col, y0, y1, y2, y3, x0, x1 = b[2], b[3], b[4], b[5], b[6], b[7], b[8]
 	K.box(m, "Pages", x0, x1, y1, y2, PZ0, PZ1, PAGES)
-	-- page edges: three faint lines round the block (more read as house siding; review 2026-12-01)
+	-- page edges: three faint lines round the block (more read as house siding; review 2026-11-30)
 	for k = 1, 3 do
 		local y = y1 + k * (y2 - y1) / 4
 		deco(K.box(m, "PageLine", x0 - 0.1, x1 + 0.1, y - 0.15, y + 0.15, PZ0 - 0.1, PZ1 + 0.1, dark(PAGES, 0.94)))

@@ -3,7 +3,7 @@
 -- their own pictures. Run after tools/art/town_kit.luau (see its header). Builds Workspace.PilotCompare.NewPaintPaletteSchool
 -- at PLACE in the same frame as today's copy from tools/art/town_measure.luau (door facing +Z). Sizes from a ray every
 -- stud on each wall, a top-down height map of the roof, ray profiles of the two brushes and straight-on shots of each
--- side (2026-12-01): a two-floor box (yellow ground floor, red upper floor, the right side's ground floor teal) with
+-- side (2026-11-30): a two-floor box (yellow ground floor, red upper floor, the right side's ground floor teal) with
 -- teal corner columns, cream corner tape, three corrugated bands, cream-framed windows, a blue door on toy-brick steps,
 -- and on the wooden roof today's palette (kept: no plain part makes it) with paint blobs and two brushes in holders.
 local PLACE = CFrame.new(5700, 0.6, 6400)
