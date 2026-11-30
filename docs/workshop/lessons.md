@@ -1256,3 +1256,18 @@ Back to [HOME](../HOME.md)
   Play).
 - **A flat-colour page reads as unfinished to Alan even as a first build** ("You kind of just did it in like SVG").
   Line up the pictures before the first look of a new page, or tell him before he opens it that it is shapes only.
+
+## Phone loading (Alan's phone joins, 2026-11-29)
+- **Read the phone's own log before quoting a load time.** `LoadTimes` in the DataStore (read from Studio Edit with
+  `GetDataStore("LoadTimes"):GetAsync("recent")`, no Play needed) keeps the newest 50 joins; `place` is the server's
+  version (0 = Studio). A join that shows the old version ran on a server started before the publish: publish, then
+  Restart servers. "Up to 3 minutes" was the loading screen's limit, not a measurement.
+- **`ContentProvider:GetAssetFetchStatus` says `None` for assets the engine fetched by itself** (613 of 747 town
+  shapes Studio was drawing). Only what you asked for with `PreloadAsync` is tracked: ask for it yourself.
+- **`PreloadAsync` on groups of 40 stalled 12 s each in Studio; one item per call never did.** On a phone 3 of 747
+  single calls never came back at all: finish at 98% once nothing has come back for 5 s.
+- **A picture's average colour must skip its black padding** (30-88% of a town colour map is black atlas padding):
+  count only pixels with R+G+B >= 24, or every building comes out far too dark.
+- **Anything that loads behind an open menu must not draw into the loading screen's holder after it is destroyed**
+  (Studio Play: "Parent property of Board is locked" killed the loaders). And a recorder that reports only at the end
+  of a long load misses short phone visits: report at the moment you can play, then again at the end.
