@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- 2026-11-30: [Skins load ahead: bundles made ahead, then a slow background trickle (matches included); friends after](2026-11-30-skins-load-ahead.md)
 - 2026-11-29: [Beta release direction: stay first, beta with ads, tutorial after match 1-2, combo chain, season pass after beta](2026-11-29-beta-release-direction.md)
 - 2026-11-29: [Release picks: ranks you can see, bring friends, come-back reminders](2026-11-29-release-picks.md)
 - 2026-11-28: [The Treasure Map moves: ready stops hop and shake, taking a prize is felt, Collect all](2026-11-28-treasure-map-moves.md)

@@ -57,6 +57,13 @@ mistake would be easy to make twice.
   `Stats` render times, draw calls, camera spot, his plane's `State`) in `_G`; a background PowerShell logs the front
   window (`GetForegroundWindow`) every 0.25 s. He plays, types "done"; read `_G`, keep only bins with Studio in front,
   sort by plane state (DESK = hangar, FLYING = match).
+- **Load lists come from what each screen draws, not from picture-set names** (2026-11-30): the desk menu (`DeskHangar`)
+  and flying display (`FlightHUD`) borrow `hangar.bar`, `hangar.buttonGreen`, `unlock.buttonCream` and six `hangarShelf`
+  stats pieces; the main menu borrows `hud.pinRed`. Moving the hangar sets later left Play's stats and bars blurry
+  (phone v1235: in at 29 s). Before moving a set in `client/Loading.luau`, grep the screen's modules for every
+  `<alias>.<set>.<piece>` they use. Asking for files "all at once" does not put big PNG sheets ahead on a phone: Play's
+  and Training's ~20 sheets still took 9 s after the menu's (v1235); order by stage instead, smallest needs first.
+  Alan's phone tests are warm joins (no reinstalls): compare `LoadLog` step times, not totals.
 - **Team Create shuts down after big bursts** (2026-11-30): the shared session's server closed the place three times
   ("The server has shut down", code 288; nothing in the local log) a minute or two after thousands of changes at once
   (10,000 parts moved; 2,800 preview Textures added and removed twice). The same 12,800 changes in steps of 250 with
