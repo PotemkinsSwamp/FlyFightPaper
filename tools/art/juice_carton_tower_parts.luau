@@ -88,24 +88,25 @@ for _, e in ipairs({ { -65.6, BX0, -65.75 }, { BX1, 62.6, 62.75 } }) do
 end
 
 -- The bendy straw: a cream collar on the top near the right end, a white straw leaning up, bent over toward +X,
--- red rings for its stripes and a red tip
+-- two thin red stripes running along each length (one on each side seen from the front) and an open end showing red inside
 local straw = K.module("Straw")
 K.part(straw, "Collar", Vector3.new(4, 16, 16), CFrame.new(30.6, 236, 4.1) * K.UP, CREAM, nil, K.Cyl)
-local function seg(p, q, d)
+local D = 6.5
+local function seg(p, q)
 	local len = (q - p).Magnitude
 	local cf = CFrame.lookAt((p + q) / 2, q) * CFrame.Angles(0, math.pi / 2, 0) -- the cylinder's X axis along p -> q
-	K.part(straw, "Straw", Vector3.new(len, d, d), cf, STRAW, nil, K.Cyl)
+	K.part(straw, "Straw", Vector3.new(len, D, D), cf, STRAW, nil, K.Cyl)
+	for _, sy in ipairs({ -1, 1 }) do -- local Y lies across the straw in the front view, local Z faces the front: the two
+		-- stripes sit left and right of the front-facing middle (+-37 degrees), so both show from the front and at 45, as today's
+		K.part(straw, "Stripe", Vector3.new(len, 0.6, 0.6), cf * CFrame.new(0, sy * (D / 2 - 0.1) * 0.6, (D / 2 - 0.1) * 0.8), RED, nil, K.Cyl)
+	end
 	return cf, len
 end
 local A, B, C = Vector3.new(31.8, 236, 3.3), Vector3.new(36.4, 253.5, 3.6), Vector3.new(63.8, 257.5, 8.6)
-local cfA, lenA = seg(A, B, 5)
-local cfB, lenB = seg(B, C, 5)
-K.part(straw, "Bend", Vector3.new(5, 5, 5), CFrame.new(B), STRAW, nil, K.Ball)
-for _, s in ipairs({ { cfA, lenA, { -0.3, 0, 0.3 } }, { cfB, lenB, { -0.3, -0.05, 0.2, 0.42 } } }) do
-	for _, f in ipairs(s[3]) do
-		K.part(straw, "Stripe", Vector3.new(0.6, 5.3, 5.3), s[1] * CFrame.new(f * s[2], 0, 0), RED, nil, K.Cyl)
-	end
-end
-K.part(straw, "Tip", Vector3.new(0.8, 5.3, 5.3), cfB * CFrame.new(lenB / 2, 0, 0), RED, nil, K.Cyl)
+seg(A, B)
+local cfB, lenB = seg(B, C)
+K.part(straw, "Bend", Vector3.new(D, D, D), CFrame.new(B), STRAW, nil, K.Ball)
+K.part(straw, "Tip", Vector3.new(0.8, D - 2, D - 2), cfB * CFrame.new(lenB / 2 - 0.35, 0, 0), RED, nil, K.Cyl) -- just shows past the
+-- white end (a solid straw hides a disc sunk inside it), so a white rim rings the red: the end reads open
 
 return K.finish()
