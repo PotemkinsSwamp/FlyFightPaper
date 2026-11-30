@@ -125,7 +125,15 @@ def main():
             if reference.text and reference.text != "null":
                 reference.text = prefix + reference.text
         old_arena = child(child(original.getroot(), "Workspace"), "Arena")
+        # The town (CityToys) is now made in the place itself (rebuilt buildings, hand edits; town rebuild plan
+        # 2026-11-30), so the working file's copy wins over the older assets/models/city-toys-v4.rbxmx.
+        # ponytail: always kept; delete these lines to rebuild the town from the repo file again.
+        saved_town = child(old_arena, "CityToys") if old_arena is not None else None
         merge(original.getroot(), generated, project["tree"])
+        if saved_town is not None:
+            new_arena = child(child(original.getroot(), "Workspace"), "Arena")
+            new_arena.remove(child(new_arena, "CityToys"))
+            new_arena.append(saved_town)
         if "Arena" in project["tree"].get("Workspace", {}):
             workspace = child(original.getroot(), "Workspace")
             for obsolete_name in ("GreyboxRoom", "FlyFightPaperEditorPreview"):

@@ -96,4 +96,4 @@ pilots), and a bots-only match in the background (almost free). Uploads are free
 seven sessions in all. The plumbing script in step 0 can go to Sonnet once it is fully specified.
 
 ## Status
-Draft, waiting on Alan's OK of the order, step 0 and batch 1.
+Approved by Alan 2026-11-30 (order, step 0, batch 1, place save). **Step 0 done:** the three pilots stand in town (`tools/art/town_swap.luau`; today's pieces in `ServerStorage.TownOld`), the town is now kept from the place by `tools/save_place.py`, saved to Roblox v1192. The plumbing was smaller than planned: no parts-list files, the place is the town's copy. Next: batch 1.

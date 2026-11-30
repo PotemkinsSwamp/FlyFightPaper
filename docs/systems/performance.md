@@ -4,7 +4,8 @@
 The game should run at a steady 60 frames per second with 12 planes in the match, with no buildings popping in, and
 Play should start in seconds, not minutes.
 
-## Where it stands (2026-11-29)
+## Where it stands (2026-11-30)
+**Town rebuild, step 0 done (2026-11-30;** [plan](../plan/TOWN-REBUILD-PLAN.md)**):** the bell tower, abacus hall and stacking-cup tower now stand in the town as plain parts (851 parts in; 56 old pieces moved to `ServerStorage.TownOld`, not sent to players). The town is now made in the place itself: `tools/save_place.py` keeps the place's `CityToys` instead of the older repo file. Saved to Roblox (v1192). Next: batch 1.
 **Pilots 2 and 3: go (Alan, 2026-11-30;** [decision](../decisions/2026-11-30-cup-and-abacus-pilots-go.md)**):** abacus hall 24 files -> 0 of its own (126 parts, shared cardboard/edge/wood); stacking-cup tower 16 -> 1 (one sloped cup shape x5, 316 parts). Colours matched on screen in town. In Studio only (`Workspace.PilotCompare`, not saved); nothing in town replaced yet. Next: the town plan.
 **Parts-rebuild pilot (2026-11-30, waiting on Alan's go / no-go):** the bell tower rebuilt from 409 plain parts with
 shared materials: 166 files -> 4 of its own (arch shape used x4, bell, roof tip, clock sticker) + 5 shared by the
@@ -94,6 +95,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `tools/art/bell_tower_parts.luau` | Parts-rebuild pilot: builds the bell tower from plain parts + the shared materials beside a copy of today's (paste into Studio's command bar, Edit) |
 | `tools/art/abacus_hall_parts.luau` | Parts-rebuild pilot 2: the abacus hall from plain parts (beads are squashed built-in balls) + shared cardboard, edge and wood, colours matched in town |
 | `tools/art/cup_tower_parts.luau` | Parts-rebuild pilot 3: the stacking-cup tower from one sloped cup shape used 5 times (in-memory preview until uploaded) + plain-part windows, door and steps that follow the cup's slope |
+| `tools/art/town_swap.luau` | Puts a rebuilt building into the town in place of today's pieces (loose parts named `<building>/...`, old pieces to `ServerStorage.TownOld`), or puts today's back; prints old and new bounds to check the fit |
 | `tools/art/cup_shape.py` | Blender script: that one sloped cup shape as `assets/models/stacking-cup-tower/cup-shape.fbx` for upload |
 
 ## Tuning numbers
