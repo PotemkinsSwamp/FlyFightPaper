@@ -676,19 +676,18 @@ function Runtime:queueSettlement()
    -- final bonus (so a 2x boost doubles it too). The report card shows the friends and their share.
    local friends=0
    for _,other in ipairs(r.result.participants) do
-    if other~=row and other.controllerType=="human" and other.present and self.friendPairs[row.userId..":"..other.userId] then friends+=1 end
+    if other~=row and other.controllerType=="human" and other.present and (self.friendPairs or {})[row.userId..":"..other.userId] then friends+=1 end
    end
-   row.friends=math.min(friends,Economy.friends.max_friends)
-   row.friendPaper=EconomyRules.friendBonusPaper(row.contribution*Economy.paper_per_point+row.finalPaper,friends)
-   row.finalPaper+=row.friendPaper
+   self.friendCounts=self.friendCounts or {};self.friendCounts[row.key]=math.min(friends,Economy.friends.max_friends)
+   local finalPaper=row.finalPaper+EconomyRules.friendBonusPaper(row.contribution*Economy.paper_per_point+row.finalPaper,friends)
    -- A player a friend invited gets their invite chest once their first match is done (ProfileService keeps it once).
    local invited=row.present and Players:GetPlayerByUserId(row.userId)
    local profile=invited and self.profiles:view(invited)
    if profile and profile.friends and profile.friends.invitedBy>0 and not profile.friends.gifted then
     self:reward(row.userId,r.id..":invite:"..row.key,{kind="inviteGift"})
    end
-   if row.finalPaper>0 or row.finalXP>0 then self:reward(row.userId,r.id..":bonus:"..row.key,{kind="finalBonus",finalPaper=row.finalPaper,finalXP=row.finalXP},r.endedAt,function(input)
-    rewards[row.key]={paper=row.finalPaper*input.multipliers.paper,xp=row.finalXP*input.multipliers.xp,missed=input.multipliers.paper==1 and row.finalPaper or 0}
+   if finalPaper>0 or row.finalXP>0 then self:reward(row.userId,r.id..":bonus:"..row.key,{kind="finalBonus",finalPaper=finalPaper,finalXP=row.finalXP},r.endedAt,function(input)
+    rewards[row.key]={paper=finalPaper*input.multipliers.paper,xp=row.finalXP*input.multipliers.xp,missed=input.multipliers.paper==1 and finalPaper or 0}
    end) else rewards[row.key]={paper=0,xp=0,missed=0} end
    if row.qualified then self:reward(row.userId,r.id..":qualification:"..row.key,{kind="qualification",matchId=r.id,activeSeconds=row.activeSeconds,events=row.qualifyingEvents}) end
    local ok,summary=pcall(self.missionSummary,self,row,r)
@@ -787,7 +786,7 @@ function Runtime:step(dt)
    for _,private in ipairs(self.engine.round.result.participants) do
     if public.actorId==private.actorId then
      local totals=self:matchTotals(private)
-     copy.paper=totals.paper;copy.missedPaper=totals.missedPaper;copy.xp=totals.xp;copy.friends=private.friends
+     copy.paper=totals.paper;copy.missedPaper=totals.missedPaper;copy.xp=totals.xp;copy.friends=self.friendCounts and self.friendCounts[private.key]
     end
    end
    table.insert(result.participants,copy)

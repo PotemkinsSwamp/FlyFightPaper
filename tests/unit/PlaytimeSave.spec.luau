@@ -194,7 +194,7 @@ function Spec.run()
   local old=assert(Schema.copy(f.profile.Data))
   old.schemaVersion=17;old.playtime=nil;old.paperMilli=123456;old.dailyGift={next=7,lastDay=START_DAY}
   local before=Schema.canonical(old)
-  local expected=assert(Schema.copy(old));expected.schemaVersion=18;expected.playtime={day=-1,seconds=0,taken=0}
+  local expected=assert(Schema.copy(old));expected.schemaVersion=Schema.VERSION;expected.playtime={day=-1,seconds=0,taken=0} -- (later steps run too)
   local migrated=assert(Schema.migrate(Schema.freeze(old),f.catalog))
   assert(Schema.canonical(migrated)==Schema.canonical(expected) and Schema.canonical(old)==before)
   assert(Schema.canonical(assert(Schema.migrate(migrated,f.catalog)))==Schema.canonical(migrated))
