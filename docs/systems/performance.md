@@ -138,6 +138,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `tools/art/egg_carton_market_parts.luau` | Town rebuild: the egg-carton market (pale card box, four shop fronts with striped awnings; the cups keep today's one shape, plain pulp colour) from parts (299) |
 | `tools/art/chalk_box_depot_parts.luau` | Town rebuild: the chalk-box depot (kraft box, chalk-stick columns, roof tray of chalk) from parts (88) |
 | `tools/art/block_arch_parts.luau` | Town rebuild: the block arch (two toy-block piers, flattened arch from wedge slabs; opening kept open, ray-checked) from parts (87) |
+| `tools/art/log_cabin_tower_parts.luau` | Town rebuild: the log-cabin tower (crossed wood-cylinder logs with cut ends, cardboard roof) from parts (232) |
 | `tools/art/town_measure.luau` | Copies today's building to a compare spot and ray-scans one wall a ray per stud |
 | `tools/art/town_depth.py` | Draws the wall scans as depth pictures (windows, ledges, rings show as shades) |
 | `tools/art/town_features.py` | Reads one wall scan as numbers: wall depth, outline bands, every window and ledge |
