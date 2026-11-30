@@ -116,6 +116,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `tools/art/pencil_pillar_tower_parts.luau` | Town rebuild: the pencil-pillar tower (seven kraft storeys, hexagon pencils at the corners, wedge tips) from parts (389) |
 | `tools/art/tissue_box_tower_parts.luau` | Town rebuild: the tissue-box tower (three colour blocks, rounded windows; the tissue puff keeps today's 4 shapes, plain white) from parts (160) |
 | `tools/art/sharpener_tower_parts.luau` | Town rebuild: the sharpener tower (kraft box, metal sharpener with wedge top, pencil, shavings as tilted discs) from parts (215) |
+| `tools/art/cereal_box_tower_parts.luau` | Town rebuild: the cereal-box tower (kraft box at its odd angle, four open flaps, framed windows) from parts (340) |
 | `tools/art/town_measure.luau` | Copies today's building to a compare spot and ray-scans one wall a ray per stud |
 | `tools/art/town_depth.py` | Draws the wall scans as depth pictures (windows, ledges, rings show as shades) |
 | `tools/art/town_features.py` | Reads one wall scan as numbers: wall depth, outline bands, every window and ledge |
