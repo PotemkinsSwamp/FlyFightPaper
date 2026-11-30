@@ -1305,3 +1305,20 @@ Back to [HOME](../HOME.md)
 - **Judge colours in town, not under the open sky**: the old roof read navy outdoors and bright blue in the
   classroom; darkening it to match outdoors made it wrong in town. Thin dark joints between parts read as dotted
   lines from far away: use fewer, taller bricks with a soft joint colour.
+- **Helpers in parallel (overnight run, 2026-12-01):** five helper agents at once, one building each, share one Studio
+  through a screenshot turn (an atomic `mkdir` lock); execute_luau runs side by side fine. ~300k tokens a building plus
+  ~50k a review-fix round; 43 buildings in ~6 hours. Each helper gets its own compare spot, its own
+  `TownPreview-<name>` model, and puts the town back to "old" before giving the turn back.
+- **Studio stops drawing when Windows sleeps the display** (screenshots time out). A display-required hold did not
+  bring it back once off; a one-pixel mouse nudge while a turn is held did. Alan: nudge only while a picture is taken,
+  screen off otherwise. `screen_capture` wants a `capture_id` of letters, digits and underscores (hyphens timed out).
+- **The town's brightness swings between turns** (same camera, 2x): compare old and new only from shots taken back
+  to back in one turn, checking a neighbouring building reads the same in both.
+- **SmoothPlastic mirrors the cream classroom on up-facing faces** (a blue step read lavender, a red tab salmon):
+  `Enum.Material.Plastic` fixes it.
+- **The kit's corrugated edge pictures read as a dark band from afar**: a white strip at Transparency 0.45 over pale
+  card, or plain light kraft where even that reads dark.
+- **A kept MeshPart must not keep today's piece name**: `FlightService` repaints MeshParts by name from TownColours.
+  Scripts that clone a kept piece from the town must read it from `ServerStorage.TownOld` after the swap.
+- **Ray scans see collision hulls, not the look**: hollows (a cutter, a back dip) read filled; take those from the
+  piece's vertices or pictures. Openings players fly through are proved with a ray grid, new vs old.

@@ -1,7 +1,7 @@
 # Town rebuild: one helper agent per building
 
 **Decided:** 2026-11-30 (Alan)  
-**Status:** in force from batch 1's last three buildings
+**Status:** in force from batch 1's last three buildings; five at a time, queued overnight (Alan, 2026-11-30 night)
 
 ## Decision
 To finish the town rebuild faster, each building goes to its own helper agent, up to three at once, about 150k tokens
