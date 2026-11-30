@@ -18,7 +18,10 @@ def ring(r, z):
     verts.extend((r * math.cos(i * 2 * math.pi / N), r * math.sin(i * 2 * math.pi / N), z - H0 / 2) for i in range(N))
     return start
 rings = [ring(r, z) for r, z in prof]
-for a, b in zip(rings, rings[1:]):  # smooth sides
+rings.insert(14, ring(*prof[13]))  # the wall starts on its own copy of the lip's last ring: a hard edge, no dark crease
+for j, (a, b) in enumerate(zip(rings, rings[1:])):  # smooth sides
+    if j == 13:
+        continue
     for i in range(N):
         k = (i + 1) % N
         faces.append((a + i, a + k, b + k, b + i)); smooth.append(True)

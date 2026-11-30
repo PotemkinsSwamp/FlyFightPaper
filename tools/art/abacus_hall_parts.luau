@@ -17,7 +17,7 @@ end
 variant("FFP Wood", Enum.Material.Wood, 96, { ColorMap = "rbxassetid://94160362562233" })
 variant("FFP Edge Thin", Enum.Material.Cardboard, 4.4, { ColorMap = "rbxassetid://126508990249036" })
 -- today's abacus cardboard is smooth kraft: the shared cardboard picture without its crinkle bumps (no new file)
-variant("FFP Cardboard Smooth", Enum.Material.Cardboard, 30, { ColorMap = "rbxassetid://134180236305773" })
+variant("FFP Cardboard Smooth", Enum.Material.Cardboard, 12, { ColorMap = "rbxassetid://134180236305773" })
 
 -- Colours matched to today's pieces on screen in town (Edit, classroom light; today's painted pictures read darker
 -- and richer there than the plain paint colours in blocks.py, so each kind was matched in two measured steps).
@@ -93,8 +93,8 @@ for _, h in ipairs({ { -56, "LeftHouse" }, { 56, "RightHouse" } }) do
 	part(m, "DoorPanel", Vector3.new(8.25, 7.44, 0.35), d * CFrame.new(0, -6, 0.72), col)
 	part(m, "DoorPanel", Vector3.new(8.25, 8.16, 0.35), d * CFrame.new(0, 5.28, 0.72), col)
 	part(m, "Knob", Vector3.new(1.43, 1.43, 1.43), d * CFrame.new(3.3, 0, 1.3), KNOB, nil, Enum.PartType.Ball)
-	part(m, "Step", Vector3.new(16, 3, 7), CFrame.new(x, 1.5, 31), step)
-	for i = -1, 1 do part(m, "Stud", Vector3.new(0.8, 2.77, 2.77), CFrame.new(x + i * 16 / 3, 3.4, 31) * UP, step, nil, Cyl) end
+	part(m, "Step", Vector3.new(16, 3.1, 7), CFrame.new(x, 1.55, 31), step) -- top just above the plinth: no flicker
+	for i = -1, 1 do part(m, "Stud", Vector3.new(0.8, 2.77, 2.77), CFrame.new(x + i * 16 / 3, 3.5, 31) * UP, step, nil, Cyl) end
 	for _, s in ipairs({ -1, 1 }) do for _, y in ipairs({ 4, 23, 46 }) do
 		part(m, "Tape", Vector3.new(3.5, 4, 0.2), CFrame.new(x + s * 12.25, y, 27.2), CREAM)
 	end end

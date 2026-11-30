@@ -27,6 +27,7 @@ local function cupTemplate()
 	if CUP_MESH ~= "" then return AS:CreateMeshPartAsync(Content.fromUri(CUP_MESH), opt) end
 	local em, N = AS:CreateEditableMesh(), 72
 	local prof, rings = profile(), {}
+	table.insert(prof, 15, prof[14]) -- same point twice: lip and wall don't share normals (no dark crease)
 	for j, pt in ipairs(prof) do
 		rings[j] = {}
 		for i = 0, N - 1 do
@@ -35,6 +36,7 @@ local function cupTemplate()
 		end
 	end
 	for j = 1, #prof - 1 do -- smooth sides: shared vertices
+		if j == 14 then continue end
 		for i = 0, N - 1 do
 			local k = (i + 1) % N
 			em:AddTriangle(rings[j][i], rings[j + 1][i], rings[j + 1][k])
@@ -48,7 +50,7 @@ local function cupTemplate()
 		for i = 0, N - 1 do local a = i * 2 * math.pi / N; ring[i] = em:AddVertex(Vector3.new(r * math.cos(a), cap[2], r * math.sin(a))) end
 		for i = 0, N - 1 do
 			local k = (i + 1) % N
-			if cap[3] > 0 then em:AddTriangle(c, ring[i], ring[k]) else em:AddTriangle(c, ring[k], ring[i]) end
+			if cap[3] > 0 then em:AddTriangle(c, ring[k], ring[i]) else em:AddTriangle(c, ring[i], ring[k]) end
 		end
 	end
 	return AS:CreateMeshPartAsync(Content.fromObject(em), opt)
@@ -90,13 +92,15 @@ local function onCup(m, name, c, deg, x, z, w, h, out, thick, color, segs)
 	local phi = math.atan(q.sx * (R0 - 1.6 - T0 - 0.3) / (H0 - 6.2) / q.sy) -- the wall leans in by this
 	segs = segs or 1
 	for s = 1, segs do
-		local th = math.rad(deg) + (x - w / 2 + (s - 0.5) * w / segs) / r
+		local extra = segs > 1 and 0.25 or 0
+		local cx = x - w / 2 + (s - 0.5) * w / segs
+		if segs > 1 and s == 1 then cx += extra / 2 elseif segs > 1 and s == segs then cx -= extra / 2 end
+		local th = math.rad(deg) + cx / r
 		local n0 = Vector3.new(math.sin(th), 0, math.cos(th))
 		local right = Vector3.new(math.cos(th), 0, -math.sin(th))
 		local up = Vector3.yAxis * math.cos(phi) - n0 * math.sin(phi)
 		local nrm = n0 * math.cos(phi) + Vector3.yAxis * math.sin(phi)
 		local pos = Vector3.new(0, q.base + z, 0) + n0 * r + nrm * out
-		local extra = segs > 1 and 0.25 or 0
 		part(m, name, Vector3.new(w / segs + extra, h, thick), CFrame.fromMatrix(pos, right, up, nrm), color)
 	end
 end
@@ -105,9 +109,10 @@ end
 local function window(m, c, deg, z, w, h)
 	local t = math.max(1, math.min(w, h) * 0.105)
 	onCup(m, "Pane", c, deg, 0, z, w - 2 * t + 0.6, h - 2 * t + 0.6, 0.32, 0.35, GLASS, 3) -- tucks under the frame
+	for _, p in ipairs(m:GetChildren()) do if p.Name == "Pane" then p.Reflectance = 0.12 end end
 	for _, s in ipairs({ -1, 1 }) do
 		onCup(m, "Frame", c, deg, s * (w - t) / 2, z, t, h, 0.95, 1.5, CREAM)
-		onCup(m, "Frame", c, deg, 0, z + s * (h - t) / 2, w - 2 * t + 0.2, t, 0.95, 1.5, CREAM, 5)
+		onCup(m, "Frame", c, deg, 0, z + s * (h - t) / 2, w, t, 0.95, 1.5, CREAM, 5)
 	end
 end
 
