@@ -12,10 +12,11 @@ local PLACE = CFrame.new(6800, 0.6, 6400)
 K.start("NewSweetShop", PLACE)
 
 -- Colours: started from the scissors gate house next door, then matched on screen in town (same camera, today's vs
--- new, scaled per channel): today's kraft reads lighter (walls 1.15x), its roof deck and base paler still (they face up
--- into the classroom light), its band and chimneys a deeper blue, its reds brighter; the lollipop a warm cream
-local CARD, CREAM = Color3.fromRGB(246, 173, 97), Color3.fromRGB(223, 207, 163)
-local DECK, BASE = Color3.fromRGB(255, 189, 105), Color3.fromRGB(238, 184, 136)
+-- new, scaled per channel; review 5): today's kraft a warm orange like its neighbours', its roof deck paler (it faces up
+-- into the classroom light), its base a warm wood brown, its band and chimneys a deeper blue, its reds brighter; the
+-- lollipop a warm cream. Up-facing and big round faces are Plastic (SmoothPlastic shines like a balloon).
+local CARD, CREAM = Color3.fromRGB(242, 166, 84), Color3.fromRGB(223, 207, 163)
+local DECK, BASE = Color3.fromRGB(255, 189, 105), Color3.fromRGB(228, 168, 110)
 local RED, BLUE, YELLOW, GREEN = Color3.fromRGB(240, 16, 14), K.C.blue, Color3.fromRGB(229, 194, 24), K.C.green
 local DEEPBLUE, LOLLY = Color3.fromRGB(6, 74, 124), Color3.fromRGB(232, 215, 176)
 local PALE = Color3.fromRGB(245, 192, 135) -- the quoins and pale bricks: only a little lighter than the walls
@@ -28,7 +29,7 @@ local function decoAll(m) for _, p in ipairs(m:GetDescendants()) do if p:IsA("Ba
 -- THE SHOP: walls x -41.9..35.5, back z -24.3; ground floor front z 18.9 (y 3..42), upper floor front z 17.9 (y 44.5..64)
 local X0, X1, ZB, ZF1, ZF2 = -41.9, 35.5, -24.3, 18.9, 17.9
 local body = K.module("Body")
-K.box(body, "Base", -47.4, 39.5, 0, 3, -31.3, 28.4, BASE)
+K.box(body, "Base", -47.4, 39.5, 0, 3, -31.3, 28.4, BASE).Material = Enum.Material.Plastic
 -- ground floor round the open shop window (x -35..11, y 8.5..29, 19 deep)
 K.box(body, "Walls", X0, -35, 3, 42, ZB, ZF1, CARD, "smooth")
 K.box(body, "Walls", 11, X1, 3, 42, ZB, ZF1, CARD, "smooth")
@@ -77,7 +78,8 @@ K.box(shop, "Frame", -37, 30.5, 29, 30.5, ZF1, ZF1 + 1, CREAM)
 K.box(shop, "Frame", 28.5, 30.5, 3, 30.5, ZF1, ZF1 + 1, CREAM)
 K.box(shop, "Door", 14.5, 28.5, 3, 29, ZF1, ZF1 + 0.4, RED)
 K.box(shop, "DoorWindow", 17, 26, 14, 26.5, ZF1 + 0.4, ZF1 + 0.55, INSIDE)
-K.box(shop, "Mat", -31, 7, 3, 3.15, ZF1 + 1.2, 26, Color3.fromRGB(205, 30, 24)) -- the red mat in front of the window
+local mat = K.box(shop, "Mat", -36, 12, 3, 3.15, ZF1 + 1.2, 28.2, Color3.fromRGB(205, 30, 24)) -- the red mat: a wide faded smear
+mat.Transparency, mat.Material = 0.25, Enum.Material.Plastic
 decoAll(shop)
 
 -- the window display: a table with a three-tier cake and little cakes, a shelf of boxes at the back, tins and boxes on
@@ -130,7 +132,9 @@ end
 -- right side, over the ground-floor window: 5 stripes z -6..-24.6
 awning(K.right(X1, 0, 0), 6, 24.6, 5, 35.5, 0.3, 6, 31.5, 1.6, 2.1)
 decoAll(awn)
-for _, p in ipairs(awn:GetChildren()) do if p.Name == "Awning" or p.Name == "AwningBar" then p.CanCollide = true end end
+for _, p in ipairs(awn:GetChildren()) do
+	if p.Name == "Awning" or p.Name == "AwningBar" then p.CanCollide = true; p.Material = Enum.Material.Plastic end
+end
 
 -- WINDOWS: arched upper windows (cream frame, the room inside, a cream cross) on red flower boxes; plants at the front
 -- and back. Rectangular ground-floor windows on the sides.
@@ -175,12 +179,19 @@ K.brick(br, -40.75, 3, 18.45, 7.5, 5, 8.9, BLUE, 2, 2); K.brick(br, -40.75, 8, 1
 K.brick(br, 34.25, 3, 18.2, 6.5, 5, 10.4, YELLOW, 2, 2); K.brick(br, 34.25, 8, 16, 4.5, 2.5, 5, BLUE, 1, 2)
 K.brick(br, -41.2, 3, -23.4, 6.4, 5, 6.8, GREEN, 2, 2); K.brick(br, -41.2, 8, -23.4, 4.5, 2.5, 4.5, BLUE, 1, 1)
 K.brick(br, 33.75, 3, -24, 7.5, 5, 6, GREEN, 2, 1); K.brick(br, 33.75, 8, -23.2, 4.5, 2.5, 4.5, BLUE, 1, 1)
-local band = { { -40.5, 17.2, -1, 1, YELLOW }, { 33.65, 17.7, 1, 1, RED }, { 33.65, -22.75, 1, -1, nil }, { -40.5, -22.75, -1, -1, YELLOW } }
-for _, b in ipairs(band) do
+-- the front two: a small blue block with a thin green plate and a brick on top, one yellow knob on its front (today's);
+-- the back two: a green brick with yellow knobs
+for _, b in ipairs({ { -40.5, YELLOW }, { 34.2, RED } }) do
+	K.brick(br, b[1], 39.5, 17.5, 4.8, 4.5, 5, BLUE, 1, 1)
+	K.box(br, "Plate", b[1] - 2.5, b[1] + 2.5, 44, 44.8, 14.9, 20.1, GREEN)
+	K.brick(br, b[1], 44.8, 17.5, 4, 2.5, 4, b[2], 2, 1)
+	K.part(br, "Knob", Vector3.new(0.6, 2.2, 2.2), CFrame.new(b[1], 41.75, 20.3) * K.OUT, YELLOW, nil, K.Cyl)
+end
+for _, b in ipairs({ { 33.65, -22.75, 1, nil }, { -40.5, -22.75, -1, YELLOW } }) do
 	K.brick(br, b[1], 38.5, b[2], 6.3, 6, 6.6, GREEN, 2, 2)
-	if b[5] then K.brick(br, b[1], 44.5, b[2], 4.6, 3, 4.6, b[5], 2, 1) end
-	K.part(br, "Knob", Vector3.new(0.6, 2.6, 2.6), CFrame.new(b[1] + b[3] * 3.45, 41.5, b[2]) * CFrame.Angles(0, 0, 0), YELLOW, nil, K.Cyl)
-	K.part(br, "Knob", Vector3.new(0.6, 2.6, 2.6), CFrame.new(b[1], 41.5, b[2] + b[4] * 3.6) * K.OUT, YELLOW, nil, K.Cyl)
+	if b[4] then K.brick(br, b[1], 44.5, b[2], 4.6, 3, 4.6, b[4], 2, 1) end
+	K.part(br, "Knob", Vector3.new(0.6, 2.6, 2.6), CFrame.new(b[1] + b[3] * 3.45, 41.5, b[2]), YELLOW, nil, K.Cyl)
+	K.part(br, "Knob", Vector3.new(0.6, 2.6, 2.6), CFrame.new(b[1], 41.5, b[2] - 3.6) * K.OUT, YELLOW, nil, K.Cyl)
 end
 K.brick(br, -39.75, 67, 16.75, 7, 4, 7.5, GREEN, 2, 2)
 K.brick(br, 32.75, 67, 16.75, 7.5, 4, 7.5, GREEN, 2, 2)
@@ -237,8 +248,8 @@ for i = 0, 9 do
 end
 
 -- LOLLIPOP: today's topper piece (the round disc on two little legs and a stand), stripped of its pictures, plain cream.
--- The red swirl is plain parts on both faces: six arms turning 105 degrees clockwise from the centre out (thin boxes
--- along each arm, leaning with the disc's rounded edge), and the stand gets a wooden board over it.
+-- The red swirl is plain parts on both faces: six arms curving clockwise from the centre out (thin boxes a
+-- stud long along each arm, leaning back with the face; they stop a stud short of the rim, where it rounds off), and the stand gets a wooden board over it.
 local lolly = K.module("Lollipop")
 local TOWN = CFrame.new(-869.0, 0.6, -74.9) * CFrame.Angles(0, -math.rad(-180) + math.pi, 0)
 for _, p in ipairs(workspace.Arena.CityToys:GetChildren()) do
@@ -249,38 +260,44 @@ for _, p in ipairs(workspace.Arena.CityToys:GetChildren()) do
 		end
 		q.TextureID = ""
 		q.CFrame = PLACE * TOWN:Inverse() * p.CFrame
-		q.Name = "Lollipop"; q.Color = LOLLY; q.Material = Enum.Material.SmoothPlastic; q.MaterialVariant = ""
+		q.Name = "Lollipop"; q.Color = LOLLY; q.Material = Enum.Material.Plastic; q.MaterialVariant = ""
 		q.Parent = lolly
 	end
 end
 K.box(lolly, "Stand", -2.8, 12.3, 67, 69.8, -0.8, 14, WOOD, "wood")
-local CX, CY, R, TURN = 8.6, 88.75, 16.5, math.rad(105)
-local RMAX = 16.6 -- the disc's edge is at 17: no corner goes past this
--- each face is flat to r 11, then leans back 0.27 a stud to r 16 and rounds off fast (scan of today's disc)
+local CX, CY, RF = 8.6, 88.75, 15.6
+local RMAX, WF = 16.4, 0.95 -- no corner near the rim (17: corners past ~16.5 showed outside it as red slivers); arm width (red as wide as cream, measured on a straight shot)
+-- the band's angle (degrees) at f = r / RF, measured on a straight shot of today's: it curves hard near the middle and
+-- straightens towards the rim, about 110 degrees clockwise in all
+local function theta(f) return 91.5 - 173.3 * f + 66.7 * f * f end
+local function dtheta(r) return math.rad(math.abs(-173.3 + 133.4 * r / RF)) / RF end -- turn per stud outwards
+-- each face is flat to r 11, leans back 0.27 a stud to r 16, then rounds off over the rim (scan of today's disc)
+local function slope(r, side) return side * (r <= 11 and 0 or r <= 16 and -0.27 or -1.9) end
 local function zFace(r, side)
-	local d = 0.27 * math.clamp(r - 11, 0, 5) + 1.0 * math.max(0, r - 16)
-	return side > 0 and 7 - d + 0.35 or 0.6 + d * 0.93 - 0.5
+	local d = 0.27 * math.clamp(r - 11, 0, 5) + 1.9 * math.max(0, r - 16)
+	return side > 0 and 7 - d or 0.6 + d * 0.93
 end
-local RS = { 0.5, 2.5, 4.5, 6.5, 8.5, 10.5, 12.3, 14.1, 15.9 }
+local function normal(r, radial, side) return (Vector3.new(0, 0, side) - radial * slope(r, side) * side).Unit end
+local RS = { 0.5, 2 }
+for r = 3, 16 do table.insert(RS, r) end
+table.insert(RS, 16.3) -- past this the rim rounds off too fast: a flat piece there stood out like a flag
 for k = 0, 5 do
 	for _, side in ipairs({ 1, -1 }) do
-		-- both faces swirl clockwise outwards as seen from their own side (the back one is today's mirror image)
+		-- both faces swirl clockwise outwards as seen from their own side (the back one is the front's mirror image)
 		local function at(r)
-			local t = side > 0 and math.rad(71) - TURN * r / R or math.rad(109) + TURN * r / R
-			return Vector3.new(CX + r * math.cos(t + k * math.rad(60)), CY + r * math.sin(t + k * math.rad(60)) * 0.96, zFace(r, side))
+			local t = math.rad(side > 0 and theta(r / RF) or 180 - theta(r / RF)) + k * math.rad(60)
+			local radial = Vector3.new(math.cos(t), math.sin(t), 0)
+			return Vector3.new(CX + r * math.cos(t), CY + r * math.sin(t) * 0.96, zFace(r, side)) + normal(r, radial, side) * (side > 0 and 0.6 or 0.7) -- clear of the disc's relief
 		end
 		for i = 1, #RS - 1 do
 			local a, b, rm = at(RS[i]), at(RS[i + 1]), (RS[i] + RS[i + 1]) / 2
-			-- an arm is 1/12 of the turn wide (measured across it), widened a little: today's red reads bolder in town, and
-			-- more so towards the rim, where the straight pieces cut the curve short (checked on a straight shot)
-			local w = (rm < 10 and 1.08 or 1.2) * 2 * math.pi * rm / 12 * math.cos(math.atan(rm * TURN / R))
+			-- an arm is 1/12 of the turn wide measured across it (narrower where it runs round, not out)
+			local w = WF * 2 * math.pi * rm / 12 * math.cos(math.atan(rm * dtheta(rm)))
 			local along = (b - a).Unit
 			local radial = Vector3.new((a.X + b.X) / 2 - CX, (a.Y + b.Y) / 2 - CY, 0).Unit
-			local tilt = (zFace(rm + 0.5, side) - zFace(rm - 0.5, side)) -- dz per stud outwards
-			local n = (Vector3.new(0, 0, side) - radial * tilt * side).Unit -- the face's normal, leaning out on the edge
-			local across = n:Cross(along).Unit
-			local s0, s1 = i > 1 and -0.3 or 0, (b - a).Magnitude + (i < #RS - 1 and 0.3 or 0) -- along the arm from a
-			-- the last piece is cut short until its corners stay inside RMAX
+			-- the width stays across the face (a gentle lean even near the rim, or a piece running down the rim turns edge-on)
+			local across = normal(math.min(rm, 15), radial, side):Cross(along).Unit
+			local s0, s1 = -0.3, (b - a).Magnitude + (i < #RS - 1 and 0.3 or 0) -- along the arm from a, 0.6 overlap
 			local function worst(e)
 				local m = 0
 				for _, sa in ipairs({ -1, 1 }) do
@@ -290,7 +307,8 @@ for k = 0, 5 do
 				return m
 			end
 			while s1 > s0 + 0.5 and worst(s1) > RMAX do s1 -= 0.2 end
-			K.part(lolly, "Swirl", Vector3.new(w, 0.2, s1 - s0), CFrame.fromMatrix(a + along * (s0 + s1) / 2, across, along:Cross(across)), RED)
+			local p = K.part(lolly, "Swirl", Vector3.new(w, 0.2, s1 - s0), CFrame.fromMatrix(a + along * (s0 + s1) / 2, across, along:Cross(across)), RED)
+			p.Material = Enum.Material.Plastic
 		end
 	end
 end
