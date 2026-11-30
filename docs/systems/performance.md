@@ -136,6 +136,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `tools/art/sweet_shop_parts.luau` | Town rebuild: the sweet shop (shop front with display window; the lollipop keeps today's shape, plain cream, red swirl from thin boxes) from parts (438) |
 | `tools/art/sticky_note_tower_parts.luau` | Town rebuild: the sticky-note tower (six turned sticky-note pads with sheet lines, framed windows) from parts (368) |
 | `tools/art/egg_carton_market_parts.luau` | Town rebuild: the egg-carton market (pale card box, four shop fronts with striped awnings; the cups keep today's one shape, plain pulp colour) from parts (299) |
+| `tools/art/chalk_box_depot_parts.luau` | Town rebuild: the chalk-box depot (kraft box, chalk-stick columns, roof tray of chalk) from parts (88) |
 | `tools/art/town_measure.luau` | Copies today's building to a compare spot and ray-scans one wall a ray per stud |
 | `tools/art/town_depth.py` | Draws the wall scans as depth pictures (windows, ledges, rings show as shades) |
 | `tools/art/town_features.py` | Reads one wall scan as numbers: wall depth, outline bands, every window and ledge |
