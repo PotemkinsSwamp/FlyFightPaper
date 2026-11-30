@@ -5,7 +5,7 @@
 -- on each wall of today's building (2026-11-30): a kraft card box (x +-42.6, z -37.5..26, up to 111) with three yellow
 -- ledges, cream tape squares on every corner, 35 two-pane windows, a blue door on three toy-brick steps, a corrugated cut
 -- edge round the top, and a black stapler on the roof. The stapler is plain parts too: a base with a round nose, the
--- silver magazine under a sloping arm (three slabs with rounded top edges), the hinge end cap and the white hinge discs.
+-- silver magazine under a sloping arm (three slabs with rounded top edges), the round hinge drum and the white hinge discs.
 local PLACE = CFrame.new(4600, 0.6, 7100)
 K.start("NewStaplerOffices", PLACE)
 
@@ -15,6 +15,7 @@ K.start("NewStaplerOffices", PLACE)
 local CARD, CREAM, GLASS = Color3.fromRGB(210, 138, 85), Color3.fromRGB(224, 200, 152), Color3.fromRGB(0, 85, 205)
 local YELLOW, RED, BLUE = Color3.fromRGB(234, 195, 34), Color3.fromRGB(178, 18, 10), Color3.fromRGB(10, 93, 193)
 local DOOR = BLUE
+local GLINT = Color3.fromRGB(110, 170, 240) -- one light streak across each window's glass
 -- the stapler: glossy black plastic, a light silver magazine and white hinge discs and end panel
 local BLACK, SILVER, WHITE = Color3.fromRGB(24, 24, 26), Color3.fromRGB(205, 205, 210), Color3.fromRGB(235, 235, 230)
 local function deco(p) p.CanCollide = false; return p end
@@ -46,6 +47,7 @@ local win = K.module("Windows")
 local function window(cf, h)
 	K.window(win, cf, 17, h, CREAM, GLASS, 2, 0.6)
 	K.part(win, "Mullion", Vector3.new(1, h - 4, 0.2), cf * CFrame.new(0, 0, 0.95), CREAM)
+	K.part(win, "Glint", Vector3.new(9, 1, 0.1), cf * CFrame.new(-0.5, 0.5, 0.9) * CFrame.Angles(0, 0, math.pi / 4), GLINT) -- the light streak today's glass has (review 5)
 end
 local FLOORS = { { 14.5, 15 }, { 41, 16 }, { 69, 16 }, { 96, 16 } } -- centre y, height
 for i, f in ipairs(FLOORS) do
@@ -110,15 +112,21 @@ K.part(st, "Nose", Vector3.new(W - 2 * R, 12, 12), CFrame.new(-28.6, 134, ZM) * 
 for _, s in ipairs({ -1, 1 }) do
 	K.part(st, "Nose", Vector3.new(R, 10, 10), CFrame.new(-29.6, 132, ZM + s * (W - R) / 2) * K.OUT, BLACK, nil, K.Cyl)
 end
--- the hinge end: a black cap, its two side posts standing 1 out round a white panel
-K.box(st, "EndCap", 31, 36.6, 116, 125, ZS0, ZS1, BLACK)
-for _, z in ipairs({ { ZS0, -12.5 }, { 0.5, ZS1 } }) do K.box(st, "EndCap", 36.6, 37.6, 116, 125, z[1], z[2], BLACK) end
-deco(K.box(st, "EndPanel", 36.6, 36.9, 117.5, 123.5, -11.5, -0.5, WHITE))
+-- the hinge end: a round black drum lying across the stapler, as tall as the end; a light grey drum inside it, 1 in
+-- from each side and pushed out toward the end, so only a pale crescent shows round its end (review 5)
+K.part(st, "EndDrum", Vector3.new(W, 9, 9), CFrame.new(33.1, 120.5, ZM) * K.OUT, BLACK, nil, K.Cyl)
+K.part(st, "EndCrescent", Vector3.new(W - 2, 7.2, 7.2), CFrame.new(34.9, 120.5, ZM) * K.OUT, SILVER, nil, K.Cyl)
 -- the hinge pin: a black boss with a white disc on each side (the back one stands further out)
 local HX, HY = 30, 120
 K.part(st, "Hinge", Vector3.new(1, 9.5, 9.5), CFrame.new(HX, HY, ZS1 + 0.5) * K.OUT, BLACK, nil, K.Cyl)
 deco(K.part(st, "HingeDisc", Vector3.new(0.3, 7.5, 7.5), CFrame.new(HX, HY, ZS1 + 1.15) * K.OUT, WHITE, nil, K.Cyl))
 K.part(st, "Hinge", Vector3.new(3, 9.5, 9.5), CFrame.new(HX, HY, ZS0 - 1.5) * K.OUT, BLACK, nil, K.Cyl)
 deco(K.part(st, "HingeDisc", Vector3.new(0.3, 4.5, 4.5), CFrame.new(HX, HY, ZS0 - 3.15) * K.OUT, WHITE, nil, K.Cyl))
+-- matt plastic on the stapler's big curved faces and the bricks' tops: SmoothPlastic shines like a balloon (review 5)
+for _, m in ipairs({ st, door }) do
+	for _, p in ipairs(m:GetDescendants()) do
+		if p:IsA("BasePart") and p.Material == Enum.Material.SmoothPlastic then p.Material = Enum.Material.Plastic end
+	end
+end
 
 return K.finish()
