@@ -85,9 +85,9 @@ do
 	deco(K.part(ribbon, "Ribbon", Vector3.new(0.8, len - 4, RZ1 - RZ0), CFrame.new(xo - math.cos(SLOPE) * 0.3, ym + math.sin(SLOPE) * 0.3, (RZ0 + RZ1) / 2) * CFrame.Angles(0, 0, -SLOPE), RIBBON))
 	for _, deg in ipairs({ -45, -15, 15 }) do -- round the spine top
 		local a = math.rad(deg)
-		-- a darker red: these face the sky and glare reads them salmon pink (review). Still pinkish on top: the kit's matte
-		-- cardboard read the same, Roblox fabric read dark brown (2026-12-01)
-		deco(K.part(ribbon, "Ribbon", Vector3.new(SR * 0.55, 0.8, RZ1 - RZ0), CFrame.new(CX + math.sin(a) * (SR + 0.3), SY + math.cos(a) * (SR + 0.3), (RZ0 + RZ1) / 2) * CFrame.Angles(0, 0, -a), Color3.fromRGB(150, 5, 5)))
+		-- Plastic, not SmoothPlastic: these face up and SmoothPlastic mirrors the cream classroom, so they read salmon pink
+		-- (review; a darker red, the kit's cardboard and Roblox fabric did not fix it)
+		deco(K.part(ribbon, "Ribbon", Vector3.new(SR * 0.55, 0.8, RZ1 - RZ0), CFrame.new(CX + math.sin(a) * (SR + 0.3), SY + math.cos(a) * (SR + 0.3), (RZ0 + RZ1) / 2) * CFrame.Angles(0, 0, -a), RIBBON)).Material = Enum.Material.Plastic
 	end
 	K.box(ribbon, "RibbonEnd", CX - 91.9 + 0.65 * 6 - 1, CX - 91.9 + 0.65 * 6 + 5, 0, 12, RZ0 - 1, RZ1 + 4, RIBBON)
 end
