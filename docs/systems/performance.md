@@ -113,6 +113,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `tools/art/paint_jar_tower_parts.luau` | Town rebuild: the paint-jar tower (three stacked jars with ribbed screw lids, drips, curved windows) from parts (307) |
 | `tools/art/tube_tower_parts.luau` | Town rebuild: the tube tower (eight-sided body, round toy-brick corner columns, studded rim) from parts (391) |
 | `tools/art/tape_roll_tower_parts.luau` | Town rebuild: the tape-roll tower (kraft box, tape roll as a ring of boxes with its fly-through hole kept open, ray-checked) from parts (221) |
+| `tools/art/pencil_pillar_tower_parts.luau` | Town rebuild: the pencil-pillar tower (seven kraft storeys, hexagon pencils at the corners, wedge tips) from parts (389) |
 | `tools/art/town_measure.luau` | Copies today's building to a compare spot and ray-scans one wall a ray per stud |
 | `tools/art/town_depth.py` | Draws the wall scans as depth pictures (windows, ledges, rings show as shades) |
 | `tools/art/town_features.py` | Reads one wall scan as numbers: wall depth, outline bands, every window and ledge |
