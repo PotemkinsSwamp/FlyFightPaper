@@ -21,20 +21,19 @@ local RED, BLUE, YELLOW, GREEN = DOOR, Color3.fromRGB(8, 102, 168), Color3.fromR
 local TRIM, RULER, TICK = Color3.fromRGB(211, 166, 104), Color3.fromRGB(237, 198, 134), Color3.fromRGB(70, 56, 36)
 local function deco(p) p.CanCollide = false; p.CastShadow = false; return p end
 
--- A box room: kraft walls 68 x 68 from y0 to y1, a 76 x 76 lid lidH tall on top with the corrugated edge as a thin
--- dark strip round its middle (today's reads as a kraft band with a dotted line; the kit's white ledge strip either
--- vanished or darkened the whole band), and cream tape over the lid's four corners on the front and back edges,
--- folded 6 onto the top
+-- A box room: kraft walls 68 x 68 from y0 to y1, a 76 x 76 lid lidH tall on top with the corrugated edge showing on
+-- its sides (a 3-tall white edge strip, half see-through so the card shows: today's reads as a light band with a faint
+-- dotted line, batch 6 review), and cream tape over the lid's four corners on the front and back edges, folded 6 onto
+-- the top
 local function room(name, y0, y1, lidH)
 	local m = K.module(name)
 	K.box(m, "Walls", -34, 34, y0, y1, -34, 34, CARD, "smooth")
 	local top = y1 + lidH
 	K.box(m, "Lid", -38, 38, y1, top, -38, 38, CARD, "smooth")
-	local a, b, t, line = y1 + lidH / 2 - 0.3, y1 + lidH / 2 + 0.3, 0.2, CARD:Lerp(Color3.new(), 0.35)
-	deco(K.box(m, "Corrugated", -38, 38, a, b, 38, 38 + t, line, "thin"))
-	deco(K.box(m, "Corrugated", -38, 38, a, b, -38 - t, -38, line, "thin"))
-	deco(K.box(m, "Corrugated", 38, 38 + t, a, b, -38, 38, line, "thin"))
-	deco(K.box(m, "Corrugated", -38 - t, -38, a, b, -38, 38, line, "thin"))
+	local a, b, t, white = y1 + lidH / 2 - 1.5, y1 + lidH / 2 + 1.5, 0.1, Color3.new(1, 1, 1)
+	for _, e in ipairs({ { -38, 38, 38, 38 + t }, { -38, 38, -38 - t, -38 }, { 38, 38 + t, -38, 38 }, { -38 - t, -38, -38, 38 } }) do
+		deco(K.box(m, "Corrugated", e[1], e[2], a, b, e[3], e[4], white, "thin")).Transparency = 0.45
+	end
 	for _, x in ipairs({ -32, 32 }) do
 		for _, s in ipairs({ -1, 1 }) do
 			deco(K.box(m, "Tape", x - 2, x + 2, y1, top, s > 0 and 38.2 or -38.45, s > 0 and 38.45 or -38.2, CREAM))
