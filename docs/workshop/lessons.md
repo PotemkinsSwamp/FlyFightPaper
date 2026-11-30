@@ -1271,3 +1271,22 @@ Back to [HOME](../HOME.md)
 - **Anything that loads behind an open menu must not draw into the loading screen's holder after it is destroyed**
   (Studio Play: "Parent property of Board is locked" killed the loaders). And a recorder that reports only at the end
   of a long load misses short phone visits: report at the moment you can play, then again at the end.
+
+## Rebuilding a building from parts (bell tower pilot, 2026-11-30)
+- **A MaterialVariant shows only uploaded pictures.** In Studio, `rbxasset://` local files and EditableImages
+  (`ColorMapContent`) both left the part grey or flat cream; a Decal with a local `rbxasset://` file does show. So a
+  material preview needs its pictures uploaded (contact sheet + Alan's go first). Freshly uploaded pictures still
+  "Reviewing" already drew in Studio; read the final verdict before relying on them.
+- **Norton antivirus breaks Python's HTTPS to Roblox on the new PC** ("CERTIFICATE_VERIFY_FAILED"): Norton re-signs
+  the traffic with `C:\ProgramData\Norton\Antivirus\wscert.pem`. For the one command, point `REQUESTS_CA_BUNDLE` at a
+  file holding certifi's bundle plus that certificate; change no setting.
+- **Measure today's building in Studio, not from its Blender report**: Alan hand-arranged the in-game bell tower (a
+  second clock box, 529 tall instead of 430). Piece bounds plus horizontal rays every stud (`workspace:Raycast` on a
+  copy) give every ledge, band and joint height.
+- **Reuse a symmetric shape turned four times** (the arch quarter x4 = one file) and give a kept shape a shared
+  material instead of its own pictures: a MeshPart wears a MaterialVariant fine.
+- **WedgePart is high at +Z; CornerWedgePart's peak is its (+X, -Z) top corner.** A flat-topped roof = centre block +
+  4 wedges + 4 corner wedges.
+- **Judge colours in town, not under the open sky**: the old roof read navy outdoors and bright blue in the
+  classroom; darkening it to match outdoors made it wrong in town. Thin dark joints between parts read as dotted
+  lines from far away: use fewer, taller bricks with a soft joint colour.
