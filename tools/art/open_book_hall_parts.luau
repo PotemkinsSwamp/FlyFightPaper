@@ -15,10 +15,12 @@ K.start("NewOpenBookHall", PLACE)
 -- cover's deep blue and the middle step a more orange yellow, as today's.
 local COVER, PAGE, GLASS = Color3.fromRGB(2, 42, 155), Color3.fromRGB(215, 198, 175), Color3.fromRGB(0, 81, 178)
 local DOOR, RIBBON = Color3.fromRGB(240, 10, 10), Color3.fromRGB(190, 8, 8)
-local RED, BLUE, YELLOW, CREAM = DOOR, Color3.fromRGB(3, 36, 152), Color3.fromRGB(232, 182, 30), K.C.cream
+local RED, BLUE, YELLOW = DOOR, Color3.fromRGB(3, 36, 152), Color3.fromRGB(232, 182, 30)
 local function deco(p) p.CanCollide = false; return p end
 local function dark(c, k) return Color3.new(c.R * k, c.G * k, c.B * k) end
-local LINE = dark(PAGE, 0.9) -- the gaps between pages: soft, not black (lessons: dark joints read as dotted lines)
+local LINE = dark(PAGE, 0.935) -- one page gap a side: today's page fans read as plain paper (batch 2 review)
+local FRAME = Color3.fromRGB(240, 225, 195) -- window and door frames, lighter than the pages (review)
+local GLINT = Color3.fromRGB(100, 155, 230) -- today's panes show one light streak
 
 local CX = 1 -- the book's middle line (today's hall is 1 stud off its origin)
 local SLOPE = math.rad(33)
@@ -40,7 +42,7 @@ local SY, SR = 124, 12
 K.part(book, "Spine", Vector3.new(ZF - ZB, 2 * SR, 2 * SR), CFrame.new(CX, SY, (ZF + ZB) / 2) * K.OUT, COVER, nil, K.Cyl)
 
 -- Pages: a cream block between the covers (two wedges, apex at y 133) with a fan on each end. Bands of pages near the
--- covers stand out from the end wall (measured per degree from the apex); thin darker lines fan out every 2.5 degrees.
+-- covers stand out from the end wall (measured per degree from the apex); one thin darker line a side.
 local PY = 133
 local HB = 0.65 * PY -- half base on the ground
 local pages = K.module("Pages")
@@ -68,10 +70,8 @@ for _, e in ipairs({ { "front", 1 }, { "back", -1 } }) do
 			local width = PY * (math.tan(a0) - math.tan(a1)) * math.cos((a0 + a1) / 2)
 			ray(s, (b[1] + b[2]) / 2, width, w - dir * 0.5, w + dir * (dir > 0 and b[3] or b[4]), PAGE, "PageBand")
 		end
-		for deg = 2.5, 32.5, 2.5 do
-			local z = w + dir * standout(deg - 0.01, dir < 0)
-			deco(ray(s, deg, 0.5, z - dir * 0.2, z + dir * 0.15, LINE, "PageLine"))
-		end
+		local z = w + dir * standout(12, dir < 0) -- 12 degrees: clear of the upper window, behind the door frame
+		deco(ray(s, 12, 0.3, z - dir * 0.2, z + dir * 0.15, LINE, "PageLine"))
 	end
 end
 
@@ -85,7 +85,9 @@ do
 	deco(K.part(ribbon, "Ribbon", Vector3.new(0.8, len - 4, RZ1 - RZ0), CFrame.new(xo - math.cos(SLOPE) * 0.3, ym + math.sin(SLOPE) * 0.3, (RZ0 + RZ1) / 2) * CFrame.Angles(0, 0, -SLOPE), RIBBON))
 	for _, deg in ipairs({ -45, -15, 15 }) do -- round the spine top
 		local a = math.rad(deg)
-		deco(K.part(ribbon, "Ribbon", Vector3.new(SR * 0.55, 0.8, RZ1 - RZ0), CFrame.new(CX + math.sin(a) * (SR + 0.3), SY + math.cos(a) * (SR + 0.3), (RZ0 + RZ1) / 2) * CFrame.Angles(0, 0, -a), RIBBON))
+		-- a darker red: these face the sky and glare reads them salmon pink (review). Still pinkish on top: the kit's matte
+		-- cardboard read the same, Roblox fabric read dark brown (2026-12-01)
+		deco(K.part(ribbon, "Ribbon", Vector3.new(SR * 0.55, 0.8, RZ1 - RZ0), CFrame.new(CX + math.sin(a) * (SR + 0.3), SY + math.cos(a) * (SR + 0.3), (RZ0 + RZ1) / 2) * CFrame.Angles(0, 0, -a), Color3.fromRGB(150, 5, 5)))
 	end
 	K.box(ribbon, "RibbonEnd", CX - 91.9 + 0.65 * 6 - 1, CX - 91.9 + 0.65 * 6 + 5, 0, 12, RZ0 - 1, RZ1 + 4, RIBBON)
 end
@@ -99,20 +101,21 @@ local function studs(m, x0, x1, n, y, z, color)
 		deco(K.part(m, "Stud", Vector3.new(1.8, 3.5, 3.5), CFrame.new(x0 + (i - 0.5) * d, y + 0.9, z) * K.UP, color, nil, K.Cyl))
 	end
 end
-deco(K.box(front, "DoorFrame", -13, 16.5, 18, 64.5, FW - 0.3, FW + 1.5, CREAM)) -- a thin frame, as today's
-deco(K.box(front, "Door", -11.5, 15, 18, 63, FW + 1.5, FW + 1.8, DOOR))
+deco(K.box(front, "DoorFrame", -13, 16.5, 18, 64.5, FW - 0.3, FW + 1.5, FRAME)) -- 3 wide each side and on top
+deco(K.box(front, "Door", -10, 13.5, 18, 61.5, FW + 1.5, FW + 1.8, DOOR))
 deco(K.part(front, "Knob", Vector3.new(2.4, 2.4, 2.4), CFrame.new(10.5, 39, FW + 2.4), YELLOW, nil, K.Ball))
 K.box(front, "Step", -21.5, 24.5, 0, 6, FW - 0.3, 96.8, BLUE); studs(front, -21.5, 24.5, 8, 6, 94.3, BLUE)
 K.box(front, "Step", -21.5, 24.5, 6, 12, FW - 0.3, 91.8, YELLOW); studs(front, -21.5, 24.5, 8, 12, 89.3, YELLOW)
 K.box(front, "Step", -15.5, 20.5, 12, 18, FW - 0.3, 87.8, RED); studs(front, -15.5, 20.5, 6, 18, 85.3, RED)
-for _, w in ipairs({ { -25.5, 43.25 }, { 26, 43.25 }, { 1, 81 } }) do
-	K.window(front, K.front(w[1], w[2], FW), 16, 18.5, CREAM, GLASS, 2, 2)
+-- a window with a frame 3 wide and one light streak across the pane ("/", kept inside it)
+local function window(m, cf)
+	K.window(m, cf, 16, 18.5, FRAME, GLASS, 3, 2)
+	deco(K.part(m, "Glint", Vector3.new(1, 8, 0.2), cf * CFrame.new(0, 0, 2.35) * CFrame.Angles(0, 0, math.rad(-40)), GLINT))
 end
+for _, w in ipairs({ { -25.5, 43.25 }, { 26, 43.25 }, { 1, 81 } }) do window(front, K.front(w[1], w[2], FW)) end
 -- Back: three windows, the same frames
 local back = K.module("Back")
-for _, w in ipairs({ { 23.5, 43.25 }, { -23, 43.25 }, { 1.5, 81.25 } }) do
-	K.window(back, K.back(w[1], w[2], zw.back), 16, 18.5, CREAM, GLASS, 2, 2)
-end
+for _, w in ipairs({ { 23.5, 43.25 }, { -23, 43.25 }, { 1.5, 81.25 } }) do window(back, K.back(w[1], w[2], zw.back)) end
 for _, m in ipairs({ front, back }) do
 	for _, p in ipairs(m:GetChildren()) do if p.Name == "Frame" or p.Name == "Pane" then deco(p) end end
 end
