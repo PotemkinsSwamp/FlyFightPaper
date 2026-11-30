@@ -14,13 +14,13 @@ suggestion: **Take**, **Adapt** (take the idea, change the form), **Skip**, **As
 ## A. The first minutes
 | # | Theirs | Ours | My lean |
 |---|---|---|---|
-| A1 | No tutorial question; you learn by flying | "Want a quick tutorial?" on the first join | **Decided:** offer it after match 1 or 2 |
-| A2 | You land on the hangar menu; one big TO BATTLE button; flying 0.5 s later | Main menu with many strips; never timed | **Take:** first visit goes straight into a match at your desk (see A3); later visits land on the menu |
-| A3 | (how players find the menu) | In-match Menu button; desk strips for Rewards and Missions | **Adapt:** a few first-match tips, then at the end of round 1 one sticky note pointing at the Menu button |
+| A1 | No tutorial question; you learn by flying | "Want a quick tutorial?" on the first join | **Decided:** offer it after the first round |
+| A2 | You land on the hangar menu; one big TO BATTLE button; flying 0.5 s later | Main menu with many strips; never timed | **Decided:** keep the main menu (everyone knows what Play means, and it lets players explore) |
+| A3 | (how players find the menu) | In-match Menu button; desk strips for Rewards and Missions | Not needed: the menu stays |
 | A4 | The daily gift pops up by itself on joining | Rewards strip with a red "!" | **Take:** on a returning visit, the gift opens by itself when one is waiting |
 | A5 | Back in the air 1.7-2.6 s after dying | 4 s respawn wait | **Ask:** shorten to about 2.5 s, or keep 4 s for the fold card |
 | A6 | Spawn bubble that pops when you fire, or after about 4 s | Spawn protection exists | **Skip** unless your play says otherwise |
-| A7 | Loading: almost none | Up to 3 minutes on a slow phone | **Decided:** last, in the final speed pass |
+| A7 | Loading: almost none (simple Roblox parts, almost no files to download) | Last measured (Oct-Nov): a phone's first join reaches the menu in about 7 s, can play at about 10 s, everything sharp at about 49 s; a repeat join about 4 s. Not measured since the skins, trails and emotes. ("Up to 3 minutes" is only the loading screen's time limit.) | **Open:** now or last (Alan asked 2026-11-29) |
 | A8 | — | Nothing counted | **Decided:** Roblox's step counter (join, tutorial, first take-off, first fold, end of round 1) |
 
 ## B. Inside the round
@@ -31,7 +31,7 @@ suggestion: **Take**, **Adapt** (take the idea, change the form), **Skip**, **As
 | B3 | Survival bonus about every 30 s | None | **Skip** (goes with B2) |
 | B4 | Kill credit is generous: the last pilot who hit you gets it even if you crash | Last hitter gets credit in some cases | **Take:** check a crash after a hit always credits the hitter |
 | B5 | Kill feed marks your own rows: gold fold, red death, blue assist; pictures of both planes | Kill feed with words | **Take** (small) |
-| B6 | Kill cam swings to who got you, with their distance and health | Fold note says how it happened; fold card | **Ask:** a 1-2 s look at who folded you |
+| B6 | Kill cam swings to who got you, with their distance and health | Fold note says how it happened; fold card | **Decided:** a short moment showing the plane that folded you; goes with F6 |
 | B7 | Warnings with live distance ("MISSILE! 347 m") | INCOMING!, LOCKED ON! | **Skip** |
 | B8 | Reward words land on top of your own plane (hard to read) | Pop-ups | **Take** the lesson: keep ours beside the plane with a calm patch |
 | B9 | Most Wanted bounty | Revenge, streak, first-fold bonuses | **Decided:** backlog, with skill bonuses |
@@ -79,7 +79,8 @@ suggestion: **Take**, **Adapt** (take the idea, change the form), **Skip**, **As
 | F3 | Roblox's "Plus" members see 20% lower prices | Not in our price research | **Take:** check before setting prices |
 | F4 | Packs are worth 40 s to 2 h of play | Ours 19 min to 8.5 h (very generous) | **Ask** in the money talk |
 | F5 | Very cheap first buys (20-25 R$) | 10 R$ boost, 99 R$ starter pack | Fine as is |
-| F6 | Nothing sold in a fight, on death or on results | Fold card sells the part that folded you; report card sells Double this match | **Ask:** the emotional-moment question |
+| F6 | Nothing sold in a fight or on death, but you die to paid planes and see them (Alan bought a strong plane, about 600 R$, after dying to strong planes again and again) | Fold card sells the part that folded you, only when it's a paid part you don't own | **Decided (idea, needs its how-it-works note):** the fold card shows everything the folder had: weapon, skin (the card's paper drawn like that skin) and trail, each with its buy option |
+| F6b | — | Winners' stand shows the winners' emotes | **Decided (idea, needs its how-it-works note):** under each winner's name tag, a small natural-feeling link ("check it out") that opens the Emotes screen on that emote, to watch it and buy it |
 | F7 | Selling stronger planes | Never: skill plus trade-offs | **Skip** |
 | F8 | Their products have no picture in Roblox's buy box | — | **Take:** every product gets a picture |
 | F9 | — | Shop built, switched off, no products on Roblox | **Decided:** needed for the beta |

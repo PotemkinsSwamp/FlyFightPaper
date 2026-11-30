@@ -25,6 +25,19 @@ Alan read the [Wings Fight teardown](../research/WINGS-FIGHT-TEARDOWN-2026-11-29
   STATE, and turn it all into one [release backlog](../plan/RELEASE-BACKLOG.md), grouped so similar work is done
   together.
 
+## Later the same day
+- **The main menu stays** (Alan changed his mind about skipping it): "everyone knows what play means", and the menu
+  lets players explore. The tutorial is offered **after the first round**.
+- **Why Alan bought in Wings Fight:** a strong plane, about 600 R$, because he kept getting downed by strong planes.
+  Seeing what beat you, at the moment it beat you, is what sold it.
+- **Fold card, bigger (idea, how-it-works note first):** a short moment that shows the plane that folded you, like
+  their kill cam, then the fold card names everything it had: the weapon, the skin (the card's paper drawn in that
+  skin's look) and the trail, each with a way to get it. No extra lives, ever.
+- **Winners' stand (idea, how-it-works note first):** under each winner's name tag, a small link that feels natural
+  ("check it out" or similar) opens the Emotes screen on that emote, to watch it and buy it if you like it.
+- **Loading:** Alan asked whether sub-10-second joins are possible with what we have, and whether to do the speed
+  work now (and keep it up) rather than at the end and redo things. Answered in chat; his call pending.
+
 ## Why
 Roblox shows a new game to more people only if the first players stay and come back, so staying and coming back come
 first. The store page and loading speed matter as much, but both are last-step jobs. A beta with ads gets real
