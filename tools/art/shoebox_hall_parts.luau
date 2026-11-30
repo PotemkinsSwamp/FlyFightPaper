@@ -17,16 +17,18 @@ local YELLOW, GREEN = Color3.fromRGB(220, 171, 24), Color3.fromRGB(21, 150, 80)
 local DOOR, POST = Color3.fromRGB(177, 30, 22), Color3.fromRGB(238, 206, 150)
 local WHITE = Color3.new(1, 1, 1) -- corrugated cut edges ("thin" kind, as K.ledge)
 local function deco(p) p.CanCollide = false; return p end
+-- a corrugated cut edge: white "thin" strip, half see-through so the card shows (solid it read as a dark line)
+local function edge(p) p.Transparency = 0.45; return deco(p) end
 
 -- The box: walls x -58.35..57.95 (as today's, a hair off centre), z -31.1..31, 36 tall; a corrugated cut edge round
 -- its top; a cream tape strip down each front corner
 local XL, XR, ZB, ZF, TOP = -58.35, 57.95, -31.1, 31.0, 36
 local body = K.module("Body")
 K.box(body, "Box", XL, XR, 0, TOP, ZB, ZF, CARD, "smooth")
-deco(K.box(body, "Corrugated", XL, XR, TOP - 1.1, TOP, ZF, ZF + 0.2, WHITE, "thin"))
-deco(K.box(body, "Corrugated", XL, XR, TOP - 1.1, TOP, ZB - 0.2, ZB, WHITE, "thin"))
-deco(K.box(body, "Corrugated", XR, XR + 0.2, TOP - 1.1, TOP, ZB, ZF, WHITE, "thin"))
-deco(K.box(body, "Corrugated", XL - 0.2, XL, TOP - 1.1, TOP, ZB, ZF, WHITE, "thin"))
+edge(K.box(body, "Corrugated", XL, XR, TOP - 1.1, TOP, ZF, ZF + 0.2, WHITE, "thin"))
+edge(K.box(body, "Corrugated", XL, XR, TOP - 1.1, TOP, ZB - 0.2, ZB, WHITE, "thin"))
+edge(K.box(body, "Corrugated", XR, XR + 0.2, TOP - 1.1, TOP, ZB, ZF, WHITE, "thin"))
+edge(K.box(body, "Corrugated", XL - 0.2, XL, TOP - 1.1, TOP, ZB, ZF, WHITE, "thin"))
 deco(K.box(body, "Tape", XL, XL + 3, 0.5, TOP - 1.1, ZF, ZF + 0.15, CREAM))
 deco(K.box(body, "Tape", XR - 3, XR, 0.5, TOP - 1.1, ZF, ZF + 0.15, CREAM))
 
@@ -45,7 +47,7 @@ local RZ, RY = 16.3, 55 -- the ridge
 slab("LidBack", -35.1, 49, RZ, RY, 60)
 local front, frontL = slab("LidAwning", RZ, RY, 35.1, 46.7, 60)
 K.box(lid, "LidBackSkirt", -59.6, 59.6, 39.8, 48.8, -35.1, -33.9, CARD, "smooth")
-deco(K.part(lid, "Corrugated", Vector3.new(120, 1.2, 0.2), front * CFrame.new(0, 0, frontL / 2 + 0.1), WHITE, "thin"))
+edge(K.part(lid, "Corrugated", Vector3.new(120, 1.2, 0.2), front * CFrame.new(0, 0, frontL / 2 + 0.1), WHITE, "thin"))
 -- a right-angled card triangle 1.3 thick in the side plane at x: legs along z (z0..z1) and y (y0..y1), its right
 -- angle at (zr, yr), one of the corners (a WedgePart has it at +Z, -Y)
 local ROT = { [true] = { [true] = CFrame.new(), [false] = CFrame.Angles(0, 0, math.pi) },
@@ -97,12 +99,12 @@ K.brick(steps, -2, 0, 35.5, 22.5, 3, 8.5, GREEN, 4, 2)
 K.brick(steps, -2.25, 3.9, 34.75, 15, 3, 4, RED, 3, 1)
 
 -- The awning's posts: a rolled-paper post on a yellow and a blue toy brick at each front corner (today's paper twist
--- is painted on: a plain light post here)
+-- is painted on: a plain light post here), on the back half of the brick so its top ends under the awning (y 45.6)
 local posts = K.module("Posts")
 for _, x in ipairs({ -56, 56 }) do
 	K.box(posts, "Brick", x - 3.25, x + 3.25, 0, 4, 33.75, 40.25, YELLOW)
 	K.brick(posts, x, 4, 37, 6.5, 3.8, 6.5, BLUE)
-	K.part(posts, "Post", Vector3.new(38.7, 2.4, 2.4), CFrame.new(x, 7.8 + 38.7 / 2, 37) * K.UP, POST, "smooth", K.Cyl)
+	K.part(posts, "Post", Vector3.new(37.8, 2.4, 2.4), CFrame.new(x, 7.8 + 37.8 / 2, 34.5) * K.UP, POST, "smooth", K.Cyl)
 end
 
 -- On each side wall by the front: a red and a blue block one above the other, a yellow one at the foot
