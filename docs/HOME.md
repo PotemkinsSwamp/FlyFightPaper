@@ -19,6 +19,7 @@ otherwise.
 ## The plan
 - [Milestones](plan/MILESTONES.md): stages, quality bars and Alan's ★ gates.
 - [Ideas not yet planned](plan/IDEAS.md)
+- [Release backlog](plan/RELEASE-BACKLOG.md): everything before the beta, every Wings Fight idea with a lean, being decided with Alan
 - [Tutorial plan](plan/TUTORIAL-PLAN.md) (draft, waiting on Alan)
 - [Hangar plan](plan/HANGAR-PLAN.md) (draft, waiting on Alan)
 - [Touch plan](plan/TOUCH-PLAN.md): phones and tablets (approved 2026-10-23)

@@ -1,0 +1,114 @@
+# Release backlog (being decided with Alan)
+
+Everything to do before the beta, in one place. Built from the
+[Wings Fight teardown](../research/WINGS-FIGHT-TEARDOWN-2026-11-29.md) (every idea in it, not just its summary) and
+Alan's [beta direction](../decisions/2026-11-29-beta-release-direction.md). Next, the unchecked pile from
+[STATE](../../state/STATE.md) gets added, then everything is grouped so similar work is done together. Nothing here
+gets built before Alan's yes, and every new mechanic or number gets a how-it-works note first. Back to
+[HOME](../HOME.md).
+
+**How to read it.** "Theirs" is what the recording showed. "Ours" is the game today. "My lean" is Claude's
+suggestion: **Take**, **Adapt** (take the idea, change the form), **Skip**, **Ask** (Alan's call, no lean), or
+**Decided** (Alan already said).
+
+## A. The first minutes
+| # | Theirs | Ours | My lean |
+|---|---|---|---|
+| A1 | No tutorial question; you learn by flying | "Want a quick tutorial?" on the first join | **Decided:** offer it after match 1 or 2 |
+| A2 | You land on the hangar menu; one big TO BATTLE button; flying 0.5 s later | Main menu with many strips; never timed | **Take:** first visit goes straight into a match at your desk (see A3); later visits land on the menu |
+| A3 | (how players find the menu) | In-match Menu button; desk strips for Rewards and Missions | **Adapt:** a few first-match tips, then at the end of round 1 one sticky note pointing at the Menu button |
+| A4 | The daily gift pops up by itself on joining | Rewards strip with a red "!" | **Take:** on a returning visit, the gift opens by itself when one is waiting |
+| A5 | Back in the air 1.7-2.6 s after dying | 4 s respawn wait | **Ask:** shorten to about 2.5 s, or keep 4 s for the fold card |
+| A6 | Spawn bubble that pops when you fire, or after about 4 s | Spawn protection exists | **Skip** unless your play says otherwise |
+| A7 | Loading: almost none | Up to 3 minutes on a slow phone | **Decided:** last, in the final speed pass |
+| A8 | — | Nothing counted | **Decided:** Roblox's step counter (join, tutorial, first take-off, first fold, end of round 1) |
+
+## B. Inside the round
+| # | Theirs | Ours | My lean |
+|---|---|---|---|
+| B1 | Combo chain: rewards within about 4 s chain into "xN" and pay a bonus when it ends (5% a step, up to 25%) | "+100 FOLD" pop-ups | **Decided:** take it |
+| B2 | Every named hit pays a little (HIT, SET AFIRE...) | Points for folds and assists | **Decided:** skip |
+| B3 | Survival bonus about every 30 s | None | **Skip** (goes with B2) |
+| B4 | Kill credit is generous: the last pilot who hit you gets it even if you crash | Last hitter gets credit in some cases | **Take:** check a crash after a hit always credits the hitter |
+| B5 | Kill feed marks your own rows: gold fold, red death, blue assist; pictures of both planes | Kill feed with words | **Take** (small) |
+| B6 | Kill cam swings to who got you, with their distance and health | Fold note says how it happened; fold card | **Ask:** a 1-2 s look at who folded you |
+| B7 | Warnings with live distance ("MISSILE! 347 m") | INCOMING!, LOCKED ON! | **Skip** |
+| B8 | Reward words land on top of your own plane (hard to read) | Pop-ups | **Take** the lesson: keep ours beside the plane with a calm patch |
+| B9 | Most Wanted bounty | Revenge, streak, first-fold bonuses | **Decided:** backlog, with skill bonuses |
+| B10 | Pickups on light beams; power-ups | Speed bolts | **Decided:** backlog, as a power-up mode |
+| B11 | Ships and a boss that pay big | — | **Decided:** boss in the backlog as a maybe |
+
+## C. End of the round
+| # | Theirs | Ours | My lean |
+|---|---|---|---|
+| C1 | Results list where every coin came from (kills, streak, hits, combo, rank-up) | Report card with grades and Paper | **Take:** a "where your Paper came from" list on the report card |
+| C2 | Rows tick in one by one, numbers count up, coins fly to the wallet | Star slam, confetti | **Take** the count-up and flying Paper |
+| C3 | Clicking early jumps to the totals instead of hiding them | — | **Take** (small) |
+| C4 | Results name the next unlock and "3 crates to open" | Level bar with next unlock | **Take:** also show what's waiting (chest, mission, map stop) |
+| C5 | Roblox's "Notify Me" box covered the rewards | — | **Take** the lesson: nothing pops over a count-up |
+
+## D. Ranks and progress
+| # | Theirs | Ours | My lean |
+|---|---|---|---|
+| D1 | Military ranks; the badge by every name (scoreboard, kill feed, card) | Levels 1-50, seen only by you | **Decided:** ranks you can see |
+| D2 | One title covers several ranks ("Lieutenant: ranks 9-11") | — | **Take** with D1; titles are Alan's |
+| D3 | PROMOTED! screen: badge, title, +900 coins, next unlock, all at once | Unlock backpack | **Adapt:** our backpack becomes the rank-up moment |
+| D4 | Every rank-up pays coins; a free boost pair every 5 ranks | Levels pay nothing, they open parts | **Ask** (new numbers) |
+| D5 | "Next unlock" panel as a checklist with ticks | Level bar with next unlock | **Adapt:** a sticky note with crayon ticks |
+| D6 | "Compare with yours": green and red pieces on each stat bar | Hangar stats | **Take** if ours lacks it |
+| D7 | Camos earned by folds with one plane (25 kills = bronze) | Skins from chests and the shop | **Ask:** kill-count looks, later |
+| D8 | XP bar and its number disagree | — | **Take** the lesson only |
+
+## E. Coming back
+| # | Theirs | Ours | My lean |
+|---|---|---|---|
+| E1 | — | — | **Decided:** come-back reminders |
+| E2 | Group join reward; "you keep it even if you leave" | Gift a friend | **Decided:** bring friends (group, invite, flying-together bonus) |
+| E3 | Reward for liking the game | — | **Skip:** probably against Roblox's rules |
+| E4 | A Roblox Events listing with "Notify Me" and "[BOSS]" in the title | — | **Take** at beta launch: free, run by Roblox |
+| E5 | Big update 24 days after launch | No update plan | **Take:** something new every week or two after the beta |
+| E6 | Missed day restarts the streak, no rescue | Same | **Take:** a way to rescue one missed day |
+| E7 | Daily row ends on a double-width big-prize card | Chests on days 7, 14, 21, 28 | **Adapt:** draw the day-7 chest bigger |
+| E8 | Play-time gifts reset every time you join | Ours keep the day's progress | **Skip** (ours is better) |
+
+## F. Money (its own talk with Alan)
+| # | Theirs | Ours | My lean |
+|---|---|---|---|
+| F1 | Season pass, about 400 R$, pays back every level already reached | None | **Decided:** after the beta launch |
+| F2 | Pack bonuses climb +15% to +70% | Smallest to biggest pack +32%; first buy doubles | **Ask** in the money talk |
+| F3 | Roblox's "Plus" members see 20% lower prices | Not in our price research | **Take:** check before setting prices |
+| F4 | Packs are worth 40 s to 2 h of play | Ours 19 min to 8.5 h (very generous) | **Ask** in the money talk |
+| F5 | Very cheap first buys (20-25 R$) | 10 R$ boost, 99 R$ starter pack | Fine as is |
+| F6 | Nothing sold in a fight, on death or on results | Fold card sells the part that folded you; report card sells Double this match | **Ask:** the emotional-moment question |
+| F7 | Selling stronger planes | Never: skill plus trade-offs | **Skip** |
+| F8 | Their products have no picture in Roblox's buy box | — | **Take:** every product gets a picture |
+| F9 | — | Shop built, switched off, no products on Roblox | **Decided:** needed for the beta |
+
+## G. Screens and look
+| # | Theirs | Ours | My lean |
+|---|---|---|---|
+| G1 | One popup layout everywhere: title, one line of "how it works", X top right, big button bottom right | Several layouts | **Adapt:** one paper-and-tape layout for every reward screen |
+| G2 | One job per colour: gold spend, green free, red fight, blue XP, grey locked | Partly | **Take** into our design rules |
+| G3 | Buttons change state with a reason ("Claimed today", "Unlock this plane first") | Partly | **Take** |
+| G4 | Popups pop (94% → 101% → 100% in a quarter second) | Varies | **Take** |
+| G5 | Red number badges on everything waiting | Red "!" on Rewards | **Adapt:** fewer at once than their five |
+| G6 | Something shines every second | Some | **Skip:** two or three moving things a screen |
+| G7 | Small faint narrow capitals; dark sheets for good news | Paper and crayon | **Skip:** ours is better |
+
+## H. Art and sound
+| # | Theirs | Ours | My lean |
+|---|---|---|---|
+| H1 | One surface rule on everything, like one LEGO set | Paper and crayon on most things | **Take:** effects, debris and pickups in the paper look too |
+| H2 | Death muffles high sounds until you respawn | — | **Take** (small) |
+| H3 | Hit sounds rise in pitch as hits chain | — | **Take** with the combo chain |
+| H4 | One short open sound on every reward screen | Varies | **Adapt:** shorter than their 2.6 s, never cut off |
+| H5 | No music | Music | **Skip** (keep ours) |
+| H6 | Roblox Highlight outline on big targets | — | **Ask** when a big target exists |
+| H7 | Studio's AI block builder for models | Blender | **Adapt:** quick rough stand-ins for sizing only |
+
+## I. Fairness and running the beta
+| # | Theirs | Ours | My lean |
+|---|---|---|---|
+| I1 | Bots tagged BOT on the scoreboard only | No tag (our rule) | **Ask** |
+| I2 | A cheat video already exists | Server checks flight and hits | **Take:** a plan to remove obvious cheaters |
+| I3 | Voice chat on | — | **Ask** |
