@@ -366,17 +366,32 @@ function Runtime:firstJoin(player)
   if type(data)=="table" and type(data.lesson)=="string" then player:SetAttribute("StartLesson",data.lesson) end
   return
  end
- if type(data)=="table" and data.tutorialSeen then return end
  task.spawn(function()
   local deadline=os.clock()+30
   while player.Parent and not self.profiles:view(player) and os.clock()<deadline do task.wait(.5) end
   local profile=self.profiles:view(player)
+  if profile then self:inviteChest(player,by,profile) end -- (first: its note comes before the tutorial question)
+  if type(data)=="table" and data.tutorialSeen then return end
   -- Never in Studio (Alan 2026-11-12: he's done it; Studio saves nothing, so it asked every Play). To see the offer
   -- there, set the player attribute OfferTutorial to true.
   -- An invited new player whose friend is in another room is asked there, after Play takes them to the friend (Alan
   -- 2026-11-30: "send them straight to their friend, and then it asks them").
   if by and not Players:GetPlayerByUserId(by) then return end
   if profile and not Run:IsStudio() and self.matchmaking.needsTutorial(profile) and not player:GetAttribute("InMatch") then player:SetAttribute("OfferTutorial",true) end
+ end)
+end
+-- An invited player's chest on the main menu (Alan 2026-11-30, pick B; client InviteWelcome): while it waits for their
+-- first real match, InviteChest = the friend's name and InviteFace = their id (ProfileRuntime clears them when the chest
+-- arrives); Welcome = show the note once, here with the friend (or after Play has taken them to the friend).
+function Runtime:inviteChest(player,by,profile)
+ local f,new=profile.friends,profile.statistics.matches==0
+ local from=f and not f.gifted and (f.invitedBy>0 and f.invitedBy or new and by) -- (this join's inviteJoin may not be saved yet)
+ if not from then return end
+ if new and not (by and not Players:GetPlayerByUserId(by)) then player:SetAttribute("Welcome",true) end
+ player:SetAttribute("InviteFace",from)
+ task.spawn(function()
+  local ok,name=pcall(Players.GetNameFromUserIdAsync,Players,from)
+  if player.Parent then player:SetAttribute("InviteChest",ok and name or "Your friend") end
  end)
 end
 -- The group's join reward (Alan 2026-11-30): a chest once for a member, checked on join and when the client says the

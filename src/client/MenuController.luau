@@ -17,6 +17,7 @@ local WaitScreen=require(script.Parent.WaitScreen)
 local PaperUI=require(script.Parent.PaperUI)
 local Unlock=require(script.Parent.UnlockMoment)
 local GiftMoment=require(script.Parent.GiftMoment)
+local InviteWelcome=require(script.Parent.InviteWelcome)
 local ChestOpening=require(script.Parent.ChestOpening)
 local Looks=require(Root.Shared.LooksRules)
 local PlaneLooks=require(script.Parent.PlaneLooks)
@@ -120,6 +121,7 @@ function Menu.start()
   seenLevel=function()return state.profile and state.profile.unlocksSeen or 0 end,
   open=function(slot)Menu.show("hangar",false,slot and "customize",slot)end, -- Put it on / See it: that part's tab
  })
+ InviteWelcome.start(board)
  GiftMoment.start({seen=function(n)action:FireServer("giftSeen",n)end,board=board,
   openChest=function(id)local wallet=state.profile and state.profile.chests;if id and wallet then action:FireServer("openChest",{chest=id,opened=wallet.opened,source="earned"}) end end})
  -- Open a menu screen directly (the desk's Customize button, the menu buttons, Studio photo mode).
@@ -150,7 +152,8 @@ render=function()
   -- Things unlocked and not yet opened: the backpack when the main menu shows (Alan 2026-11-11: not the in-match menu).
   if current and key=="home" and #Unlock.waiting(state.profile)>0 and not Tutorial.arriving then Unlock.offer(state.profile) end
   -- A friend's gift: the plane brings it when the main menu shows (after the backpack).
-  if current and key=="home" and not Tutorial.arriving and not Unlock.playing() then GiftMoment.offer() end
+  -- A friend's invite: the welcome note first (once), then the gifts.
+  if current and key=="home" and not Tutorial.arriving and not Unlock.playing() then InviteWelcome.offer();if not InviteWelcome.showing() then GiftMoment.offer() end end
  end
  -- Menu.pause: the Menu button's job, also for the Range's crosshair-as-cursor (RangeBoard).
  function Menu.pause() state.screen="home";overlay(true) end

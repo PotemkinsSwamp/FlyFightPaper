@@ -269,11 +269,17 @@ when live commerce is eventually authorized [P8]. Do not invent a dollars-per-Ro
   gift plane ("X invited you!") and opens at Thanks. Opening it returns `thank` (ProfileService `openChest`), and
   HangarService queues `inviteReward` for the inviter (offline too, by message): chests in `inviter_chests` order, each
   friend once, up to 5, arriving as "Thanks for inviting X!".
+- **Welcome note (Alan's pick B):** while the chest waits, `RoundRuntime:inviteChest` sets the player attributes
+  `InviteChest` (friend's name) and `InviteFace` (their id), cleared by ProfileRuntime when `InviteGift` pays; `Welcome`
+  for a new player with the friend here. `InviteWelcome` pins the Paper chest, taped shut with a "From Sam / 1 whole
+  match opens it" tag, in the main menu's top-left drawing's place (tap it to see the note again), and once shows a
+  sticky note ("Sam invited you!", the friend's face, "Let's fly!") with the chest big beside it, which then flies to its
+  pin. The tutorial question waits for it (`Tutorial`, on `Welcome`).
 - **Rooms:** an invited beginner goes to the inviter's room (`Matchmaking:admit`, `MatchmakingAdapter:find` reads where each
   player is, written on every advertise). Their tutorial offer comes there.
 - **Group:** `group_id` 0 = off. `InviteFriends.joinGroup` opens Roblox's join window; the server checks membership
   (`RoundRuntime:checkGroup`, on join and on `groupJoined`) and pays `groupReward` once.
-- **Not done yet:** the welcome note for an invited player; the Invite note on the main menu (Alan picked a pinned note in place of the bottom-left drawing) and an Invite strip under Missions at the desk; a live invite test (needs the game reachable). Tests: 818 passing (2026-11-30).
+- **Not done yet:** the Invite note on the main menu (Alan picked a pinned note in place of the bottom-left drawing) and an Invite strip under Missions at the desk; a live invite test (needs the game reachable). Tests: 818 passing (2026-11-30).
 
 ### Friend gifts
 The [decision](../decisions/2026-11-13-gift-a-friend.md) lists giftable items and product limits. Their separate
@@ -388,6 +394,7 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | `src/client/ShopScreen.luau` | Shop cards and tabs, chest families, daily gift row, starter pack, Paper packs, boost and gift buttons. |
 | `src/server/CommerceService.luau` | Real Roblox purchases: receipts, pass checks, buy prompts (off) |
 | `src/client/InviteFriends.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): Roblox's invite window and group join window |
+| `src/client/InviteWelcome.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): an invited player's taped-shut chest on the main menu board and their one-time welcome note |
 | `src/client/GiftMoment.luau` | [A friend's gift arriving](#the-gift-arriving) over the main menu: the board's plane leaves its pin and flies over, the box falls in, Open it!, each Thanks! brings the next gift out, the plane is pinned again (Alan's story 2026-11-13); Studio `DevGiftMoment` / `DevGiftTime` |
 | `tests/unit/CommerceService.spec.luau` | Receipts paid once, saved before granted; passes; prompts; late starter bundles |
 | `tests/unit/Emotes.spec.luau` | Emote IDs, kinds, tier prices, defaults and pure rules |

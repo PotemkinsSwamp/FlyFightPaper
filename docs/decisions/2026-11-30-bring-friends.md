@@ -39,6 +39,11 @@
 - **A welcome note for an invited player** on their first arrival: who invited them and how to get their gift (play one
   real match). New screen piece: its look goes to Alan first.
 
+- **The welcome note's look (Alan picked B of three):** the sticky note ("Sam invited you!", the friend's face, "Let's
+  fly!") with the real Paper chest beside it, taped shut with a "From Sam" tag; after the note the chest stays pinned on
+  the main menu board until the first real match, then the gift plane opens it as before. (A was the note alone; C the
+  gift plane right away, which would play the big moment twice.)
+
 ## Why
 "Bring friends" is a standard Roblox thing (Alan, release picks), and every invite is a player we didn't have to find.
 The research's strong finding is that "your friends fly this" pulls harder than "everyone does"; invite rewards and

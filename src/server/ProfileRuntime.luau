@@ -229,6 +229,7 @@ function Runtime:process(e)
  local value=result.status=="ok" and result.value
  if value and value.chest and (value.type=="InviteGift" or value.type=="InviteReward" or value.type=="GroupReward") then
   local about=value.type=="InviteGift" and value.by or value.type=="InviteReward" and value.friend or nil
+  if value.type=="InviteGift" then e.player:SetAttribute("InviteChest",nil);e.player:SetAttribute("InviteFace",nil) end -- (off the menu board: InviteWelcome)
   task.spawn(function()
    local ok,name=false,nil
    if about then ok,name=pcall(Players.GetNameFromUserIdAsync,Players,about) end

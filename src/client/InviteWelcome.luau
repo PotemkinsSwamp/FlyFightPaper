@@ -1,0 +1,129 @@
+-- A friend's invite chest waiting (Alan 2026-11-30, pick B: docs/decisions/2026-11-30-bring-friends.md). While it
+-- waits for the player's first real match it sits taped shut on the main menu board, in the top-left drawing's place,
+-- with a "From Sam" tag; tapping it shows the note again. On their first arrival a sticky note says who invited them and
+-- how to open it, with the chest big beside it; "Let's fly!" sends the chest to its spot on the board, then the tutorial
+-- question comes (Tutorial waits for Welcome to clear). When it's earned, the gift plane brings it (GiftMoment).
+-- The server sets the player attributes InviteChest (the friend's name), InviteFace (their user id) and Welcome
+-- (RoundRuntime:inviteChest). Studio: set them on your player in Play to see it.
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
+local Assets = require(Root.Shared.UIAssets)
+local PaperUI = require(script.Parent.PaperUI)
+local ChestArtwork = require(script.Parent.ChestArtwork)
+local InviteWelcome = {}
+local TAG_SLICE = Rect.new(96, 40, 416, 120) -- tutorial tag.png (512x160), as Tutorial slices it
+
+-- The taped-shut chest with its tag, drawn in a 400 x 400 box (UIScale sizes it): returns the box and its tag words.
+local function chest(parent, name)
+	local box = Instance.new("Frame")
+	box.Name, box.BackgroundTransparency, box.AnchorPoint, box.Size, box.Parent = name, 1, Vector2.new(0.5, 0.5), UDim2.fromOffset(400, 400), parent
+	local scale = Instance.new("UIScale")
+	scale.Parent = box
+	ChestArtwork.picture(PaperUI.image(box, "Chest", "", 0, 0, 400, 400), { id = "paper" })
+	-- Two strips of masking tape across the clasp: it's shut until the match is played.
+	for i, turn in { -32, 38 } do
+		local tape = PaperUI.image(box, "Tape" .. i, Assets.ingame.tapeLabel, 238 - 150, 222 - 21, 300, 41, turn)
+		tape.ScaleType = Enum.ScaleType.Stretch
+	end
+	local tag = PaperUI.image(box, "Tag", Assets.tutorial.tag, 10, 300, 300, 108, 5)
+	tag.ScaleType, tag.SliceCenter, tag.SliceScale = Enum.ScaleType.Slice, TAG_SLICE, 0.45
+	local from = PaperUI.loud(PaperUI.words(tag, "From", "", 0, 14, 300, 44, 38))
+	local left = PaperUI.words(tag, "Left", "1 whole match opens it", 0, 56, 300, 36, 30)
+	for _, w in { from, left } do w.TextXAlignment = Enum.TextXAlignment.Center end
+	return box, tag, from, left
+end
+
+-- The tag grows to its words (words never shrink: design-theory 3.3).
+local function fitTag(tag, from, left)
+	task.spawn(function()
+		local width = 0
+		for _, w in { from, left } do
+			local params = Instance.new("GetTextBoundsParams")
+			params.Text, params.Font, params.Size, params.Width = w.Text, w.FontFace, w.TextSize, 100000
+			local ok, bounds = pcall(game:GetService("TextService").GetTextBoundsAsync, game:GetService("TextService"), params)
+			if ok then width = math.max(width, bounds.X) end
+		end
+		width = math.max(300, width + 90)
+		tag.Size = UDim2.fromOffset(width, 108)
+		for _, w in { from, left } do w.Size = UDim2.fromOffset(width, w.Size.Y.Offset) end
+	end)
+end
+
+function InviteWelcome.start(board)
+	local player = Players.LocalPlayer
+	local drawing = board.frame:FindFirstChild("Drawing1", true)
+	-- On the board, in the drawing's place.
+	local pinned, pinnedTag, pinnedFrom, pinnedLeft = chest(drawing.Parent, "InviteChest")
+	pinned.Position, pinned.Rotation, pinned.UIScale.Scale = drawing.Position, drawing.Rotation, 0.95
+	local again = Instance.new("TextButton")
+	again.Name, again.Text, again.BackgroundTransparency, again.Size, again.Parent = "Again", "", 1, UDim2.fromScale(1, 1), pinned
+
+	-- The note, over the board.
+	local cover, sheet = PaperUI.screen(player:WaitForChild("PlayerGui"), "InviteWelcome", {})
+	cover.Parent.DisplayOrder = 11 -- (over the board, under nothing else)
+	local note = PaperUI.image(sheet, "Note", Assets.ingame.stickyWide, 150, 560, 1210, 427)
+	local face = PaperUI.image(note, "Face", "", 62, 142, 170, 170)
+	local round = Instance.new("UICorner")
+	round.CornerRadius, round.Parent = UDim.new(0.5, 0), face
+	face.BackgroundColor3, face.BackgroundTransparency = Color3.fromRGB(240, 225, 208), 0
+	local title = PaperUI.loud(PaperUI.words(note, "Title", "", 250, 128, 900, 70, 64))
+	local line = PaperUI.words(note, "Line", "Fly and fight one whole match to open your chest!", 250, 200, 900, 104, 46)
+	line.TextWrapped = true
+	for _, w in { title, line } do w.TextXAlignment = Enum.TextXAlignment.Center end
+	local big, bigTag, bigFrom, bigLeft = chest(sheet, "Chest")
+	local HOME = UDim2.fromOffset(1560, 720)
+	big.Position, big.Rotation, big.UIScale.Scale = HOME, 4, 1.05
+
+	local showing = false
+	local function close(fly)
+		if not showing then return end
+		showing = false
+		player:SetAttribute("Welcome", nil) -- (on this screen only: Tutorial asks its question now)
+		note.Visible = false
+		if not fly then cover.Visible = false; return end
+		-- The chest flies to its place on the board, getting smaller, then the board's own one takes over.
+		local info = TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+		cover.BackgroundTransparency = 1
+		TweenService:Create(big, info, { Position = pinned.Position, Rotation = pinned.Rotation }):Play()
+		local shrink = TweenService:Create(big.UIScale, info, { Scale = pinned.UIScale.Scale })
+		shrink:Play()
+		shrink.Completed:Wait()
+		cover.Visible = false
+	end
+	local go = PaperUI.button(note, "Go", Assets.mainmenu.strip.green, "Let's fly!", 540, 312, 330, 96, -1, function() close(true) end, 50)
+	go.ZIndex = note.ZIndex + 1
+
+	local function refresh()
+		local name = player:GetAttribute("InviteChest")
+		local id = player:GetAttribute("InviteFace")
+		pinned.Visible = type(name) == "string" and not showing
+		drawing.Visible = not pinned.Visible and not showing
+		if type(name) ~= "string" then close(false); return end
+		title.Text = name .. " invited you!"
+		for _, w in { pinnedFrom, bigFrom } do w.Text = "From " .. name end
+		fitTag(pinnedTag, pinnedFrom, pinnedLeft); fitTag(bigTag, bigFrom, bigLeft)
+		face.Image = type(id) == "number" and "rbxthumb://type=AvatarHeadShot&id=" .. id .. "&w=150&h=150" or ""
+		PaperUI.fitWords(title, 900) -- (only a very long name gets smaller)
+	end
+	local function show()
+		if showing or type(player:GetAttribute("InviteChest")) ~= "string" then return end
+		showing = true
+		big.Position, big.Rotation, big.UIScale.Scale = HOME, 4, 1.05
+		note.Visible, cover.BackgroundTransparency, cover.Visible = true, 0.45, true
+		refresh()
+	end
+	again.Activated:Connect(show)
+	-- MenuController calls this when the main menu shows: the note, once, if the server asked (Welcome).
+	function InviteWelcome.offer()
+		if player:GetAttribute("Welcome") and board.frame.Visible then show() end
+	end
+	-- (the name comes a moment after Welcome: the server asks Roblox for it)
+	for _, key in { "InviteChest", "InviteFace" } do player:GetAttributeChangedSignal(key):Connect(function() refresh(); InviteWelcome.offer() end) end
+	refresh()
+	function InviteWelcome.showing() return showing end
+	-- (pinned.Visible follows showing: hide the board's chest while the big one is up, show it after it lands)
+	cover:GetPropertyChangedSignal("Visible"):Connect(refresh)
+end
+
+return InviteWelcome

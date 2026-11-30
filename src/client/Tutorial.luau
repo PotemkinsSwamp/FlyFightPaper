@@ -109,9 +109,9 @@ function Tutorial.start(getPlane)
  local tagText=PaperUI.words(tag,"Text","",0,0,300,76,36);tagText.Size=UDim2.fromScale(1,1);tagText.TextXAlignment=Enum.TextXAlignment.Center
 
  -- The goal note: sticky note near the top, lesson and step, the instruction, the key picture, the count.
- local note=Instance.new("ImageLabel");note.Name="Note";note.Image=Art.ingame.stickyNote;note.ScaleType=Enum.ScaleType.Stretch;note.BackgroundTransparency=1
+ local note=Instance.new("ImageLabel");note.Name="Note";note.Image=Art.ingame.stickyWide;note.ScaleType=Enum.ScaleType.Fit;note.BackgroundTransparency=1
  -- The note sits just under where a match's clock would be (Alan 2026-10-19: higher, so INCOMING fits under it).
- note.AnchorPoint=Vector2.new(.5,0);note.Position=UDim2.fromScale(.5,.05);note.Size=UDim2.fromOffset(620,230);note.Rotation=-1;note.Visible=false;note.Parent=gui -- just under the top strip, out of the middle of the view
+ note.AnchorPoint=Vector2.new(.5,0);note.Position=UDim2.fromScale(.5,.05);note.Size=UDim2.fromOffset(740,261);note.Rotation=-1;note.Visible=false;note.Parent=gui -- just under the top strip, out of the middle of the view
  local scale=Instance.new("UIScale");scale.Parent=note
  -- In the top middle's column (ScreenFit): under the top row (Menu button, match strip) and any news note.
  local ScreenFit=require(script.Parent.ScreenFit)
@@ -122,17 +122,19 @@ function Tutorial.start(getPlane)
   return UDim2.new(.5,x,0,y)
  end
  ScreenFit.watch(function() note.Position=noteTop() end)
- local title=PaperUI.words(note,"Title","",40,24,540,34,24);title.TextColor3=Color3.fromRGB(150,60,40)
- local text=PaperUI.words(note,"Text","",40,58,440,96,30);text.TextWrapped=true;text.TextYAlignment=Enum.TextYAlignment.Top
- local key=PaperUI.words(note,"Key","",490,64,100,48,26);key.TextXAlignment=Enum.TextXAlignment.Center;key.BackgroundTransparency=0;key.BackgroundColor3=Color3.fromRGB(250,250,245)
+ -- Everything on the note's paper at its own shape (740 x 261): the title left of the tape, the buttons above the
+ -- bottom edge, clear of the peeled corner (Alan 2026-11-09: nothing hangs off its paper).
+ local title=PaperUI.words(note,"Title","",30,48,270,28,24);title.TextColor3=Color3.fromRGB(150,60,40)
+ local text=PaperUI.words(note,"Text","",30,82,500,80,30);text.TextWrapped=true;text.TextYAlignment=Enum.TextYAlignment.Top
+ local key=PaperUI.words(note,"Key","",556,86,100,44,26);key.TextXAlignment=Enum.TextXAlignment.Center;key.BackgroundTransparency=0;key.BackgroundColor3=Color3.fromRGB(250,250,245)
  Instance.new("UICorner",key).CornerRadius=UDim.new(0,8);local keyStroke=Instance.new("UIStroke");keyStroke.Thickness=3;keyStroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Border;keyStroke.Parent=key
- local tick=PaperUI.words(note,"Tick","Done!",470,112,130,50,38);tick.TextColor3=Color3.fromRGB(40,150,60);tick.Visible=false
- local hint=PaperUI.words(note,"Hint","",40,150,540,30,22);hint.TextColor3=Color3.fromRGB(90,90,100)
- local gotIt=PaperUI.button(note,"GotIt",Art.mainmenu.strip.green or Art.mainmenu.strip.red,"Got it  [Space]",40,176,240,48,1,function() Tutorial.gotIt=true end,24)
+ local tick=PaperUI.words(note,"Tick","Done!",540,134,104,40,34);tick.TextColor3=Color3.fromRGB(40,150,60);tick.Visible=false
+ local hint=PaperUI.words(note,"Hint","",30,166,600,24,22);hint.TextColor3=Color3.fromRGB(90,90,100)
+ local gotIt=PaperUI.button(note,"GotIt",Art.mainmenu.strip.green or Art.mainmenu.strip.red,"Got it  [Space]",30,196,172,44,1,function() Tutorial.gotIt=true end,24)
  -- While the world is held for reading, a bar along the button drains to empty, then it lets go.
  local readBar=Instance.new("Frame");readBar.Name="ReadBar";readBar.BorderSizePixel=0;readBar.BackgroundColor3=Color3.fromRGB(35,35,35)
  readBar.BackgroundTransparency=.3;readBar.AnchorPoint=Vector2.new(0,1);readBar.Position=UDim2.new(0,8,1,-5);readBar.ZIndex=gotIt.ZIndex+2;readBar.Visible=false;readBar.Parent=gotIt
- local skip=PaperUI.button(note,"Skip",Art.mainmenu.strip.red,"Skip  [K]",330,176,250,48,-1,function() end,24) -- works like K: see skipPress
+ local skip=PaperUI.button(note,"Skip",Art.mainmenu.strip.red,"Skip  [K]",300,196,172,44,-1,function() end,24) -- works like K: see skipPress
  local skipFill=Instance.new("Frame");skipFill.BackgroundColor3=Color3.new(1,1,1);skipFill.BackgroundTransparency=.5;skipFill.BorderSizePixel=0;skipFill.Size=UDim2.fromScale(0,1);skipFill.Parent=skip
  -- The note's shapes: drawn for a PC; on a phone (Alan 2026-10-28: the words were too small and the note covered the
  -- middle of the view) "wide" and short at the top or bottom, or "tall" at a side (ScreenFit.dodger moves it out of the
@@ -145,10 +147,10 @@ function Tutorial.start(getPlane)
  local function button(x,y,w,h) return at(x+w/2,y+h/2,w,h) end -- (buttons sit by their middle)
  local SHAPES={
   -- (Buttons 96 tall: a 44-point tap at a phone's scale, ScreenCheck.)
-  wide={note={Size=UDim2.fromOffset(860,200)},title=with(at(30,14,460,32),{TextSize=30}),hint=with(at(30,14,460,32),{TextSize=28}),
+  wide={note={Size=UDim2.fromOffset(860,200),Image=Art.ingame.stickyNote,ScaleType=Enum.ScaleType.Stretch},title=with(at(30,14,460,32),{TextSize=30}),hint=with(at(30,14,460,32),{TextSize=28}),
    text=with(at(30,48,610,144),{TextScaled=true}),key=with(at(500,8,130,38),{TextSize=26}),tick=with(at(480,150,150,44),{TextSize=36}),
    gotIt=button(660,4,180,96),gotItLabel={TextSize=30},skip=button(660,102,180,96),skipLabel={TextScaled=true}},
-  tall={note={Size=UDim2.fromOffset(560,400)},title=with(at(30,20,500,34),{TextSize=30}),hint=with(at(30,20,500,34),{TextSize=28}),
+  tall={note={Size=UDim2.fromOffset(560,400),Image=Art.ingame.stickyNote,ScaleType=Enum.ScaleType.Stretch},title=with(at(30,20,500,34),{TextSize=30}),hint=with(at(30,20,500,34),{TextSize=28}),
    text=with(at(30,58,500,182),{TextScaled=true}),key=with(at(30,246,110,46),{TextSize=28}),tick=with(at(160,242,130,52),{TextSize=40}),
    gotIt=button(30,298,240,96),gotItLabel={TextSize=32},skip=button(290,298,240,96),skipLabel={TextScaled=true}},
  }
@@ -162,57 +164,80 @@ function Tutorial.start(getPlane)
  local function showHint(words) hint.Text=words;title.Visible=words=="" or not PaperUI.isPhone() end
 
  -- A short card in the middle: lesson finished or skipped, and how to come back (Alan: always tell them).
- local card=Instance.new("ImageLabel");card.Image=Art.ingame.stickyNote;card.ScaleType=Enum.ScaleType.Stretch;card.BackgroundTransparency=1
- card.AnchorPoint=Vector2.new(.5,.5);card.Position=UDim2.fromScale(.5,.45);card.Size=UDim2.fromOffset(620,260);card.Visible=false;card.Parent=gui
+ -- The wide sticky note at its own shape (1024 x 361; paper 16-95% down, under the tape from 37-70% across down to 31%,
+ -- the peeled corner right of 88% and below 62%). Everything sits on the paper, clear of the tape and the corner
+ -- (Alan 2026-11-09). Phones: a bigger note for bigger words and taps.
+ local CARD={pc={w=840,h=296,title={90,96,660,46,40},text={90,144,660,64,26},stay=118,buttonY=240,buttonH=58,buttonX={285,555},one=420,size=28,x={754,58,48}},
+  phone={w=1000,h=352,title={90,112,820,48,44},text={90,162,820,88,32},stay=150,buttonY=292,buttonH=72,buttonX={330,670},one=500,size=36,x={900,70,64}}}
+ local function cardLayout() return CARD[PaperUI.isPhone() and "phone" or "pc"] end
+ local card=Instance.new("ImageLabel");card.Image=Art.ingame.stickyWide;card.ScaleType=Enum.ScaleType.Fit;card.BackgroundTransparency=1
+ card.AnchorPoint=Vector2.new(.5,.5);card.Position=UDim2.fromScale(.5,.45);card.Size=UDim2.fromOffset(CARD.pc.w,CARD.pc.h);card.Visible=false;card.Parent=gui
  local cardScale=scale:Clone();cardScale.Parent=card
  ScreenFit.watch(function()cardScale.Scale=ScreenFit.scale(ScreenFit.NOTE) end)
- local cardTitle=PaperUI.words(card,"Title","",40,30,540,56,44);cardTitle.TextXAlignment=Enum.TextXAlignment.Center
- local cardText=PaperUI.words(card,"Text","You can replay any lesson: Menu > Training.",40,96,540,60,26);cardText.TextWrapped=true;cardText.TextXAlignment=Enum.TextXAlignment.Center
+ local t,x=CARD.pc.title,CARD.pc.text
+ local cardTitle=PaperUI.loud(PaperUI.words(card,"Title","",t[1],t[2],t[3],t[4],t[5]));cardTitle.TextXAlignment=Enum.TextXAlignment.Center
+ local cardText=PaperUI.words(card,"Text","You can replay any lesson: Menu > Training.",x[1],x[2],x[3],x[4],x[5]);cardText.TextWrapped=true;cardText.TextXAlignment=Enum.TextXAlignment.Center
+ -- A strip button on the card, placed by its middle (mid) on the buttons' row, at the main menu strips' own shape.
+ local function cardButton(parent,name,colour,label,mid,turn,callback)
+  local l=cardLayout();local w=l.buttonH*3.9
+  return PaperUI.button(parent,name,Art.mainmenu.strip[colour] or Art.mainmenu.strip.red,label,mid-w/2,l.buttonY-l.buttonH/2,w,l.buttonH,turn,callback,l.size)
+ end
  -- The end card holds the plane still so the mouse can click (finish); either button lets it go first.
- local matchButton=PaperUI.button(card,"Play",Art.mainmenu.strip.green or Art.mainmenu.strip.red,"Go to a match",160,170,300,60,-1,function()
+ local matchButton=cardButton(card,"Play","green","Go to a match",CARD.pc.buttonX[1],-1,function()
   card.Visible=false;Root.RoundAction:FireServer("lesson",{freeze=false});Root.RoundAction:FireServer("practiceDone")
- end,30)
+ end)
  -- The lessons run in order (Flight School, Combat School, Hangar Tour): the next one is a click away.
- local nextButton=PaperUI.button(card,"Next",Art.mainmenu.strip.green or Art.mainmenu.strip.red,"Next lesson",320,170,280,60,1,function()
+ local nextButton=cardButton(card,"Next","green","Next lesson",CARD.pc.buttonX[2],1,function()
   card.Visible=false;Root.RoundAction:FireServer("lesson",{freeze=false});if Tutorial.nextKey then Tutorial.begin(Tutorial.nextKey) end
- end,30)
+ end)
  -- A card with no buttons (the Hangar Tour's, in the Range) closes on a click or Space (Alan 2026-10-22), or by itself.
  local dismiss=Instance.new("TextButton");dismiss.Name="Dismiss";dismiss.Text="";dismiss.BackgroundTransparency=1;dismiss.Size=UDim2.fromScale(1,1);dismiss.ZIndex=5;dismiss.Visible=false;dismiss.Parent=card
  dismiss.Activated:Connect(function() card.Visible=false end)
  card:GetPropertyChangedSignal("Visible"):Connect(function() Root:SetAttribute("TutorialCard",card.Visible) end) -- (the Range's notes wait for it)
  -- ...and shows a green Close too (Alan 2026-10-28: "(tap to close)" in the words was easy to miss).
- local closeButton=PaperUI.button(card,"Close",Art.mainmenu.strip.green or Art.mainmenu.strip.red,"",310,200,300,60,1,function() card.Visible=false end,30)
+ local closeButton=cardButton(card,"Close","green","",CARD.pc.one,1,function() card.Visible=false end)
  Options.gotItLabel(closeButton.Label,"Close")
  -- This screen stacks by global layers, so its word and tap area go up with it (Alan's phone run 2026-10-28: on layer 1
  -- the word sat under the button, a blank paper).
  closeButton.ZIndex=6;closeButton.Label.ZIndex=6;closeButton.Hit.ZIndex=6;closeButton.Visible=false
- PaperUI.phone(closeButton,{Position=UDim2.fromOffset(310,260),Size=UDim2.fromOffset(300,96)});PaperUI.phone(closeButton.Label,{TextSize=36})
  Input.InputBegan:Connect(function(input,processed) if not processed and card.Visible and dismiss.Visible and input.KeyCode==Options.keys.gotIt then card.Visible=false end end)
 
  -- A question card (Alan 2026-10-19): which lesson (the Tutorial button), or, the first time in the game, would
  -- you like the tutorial (most games ask once, can be skipped in one click, and say where to find it again).
- local ask=card:Clone();ask.Name="Ask";ask.Parent=gui;ask.Visible=false
+ -- Lower than the end card: on the main menu it sat over the title (Alan 2026-11-09: nothing overlaps).
+ local ask=card:Clone();ask.Name="Ask";ask.Position=UDim2.fromScale(.5,.52);ask.Parent=gui;ask.Visible=false
  for _,child in ask:GetChildren() do if child:IsA("GuiButton") then child:Destroy() end end
+ -- A copy's words lose their crayon look's link to their text (it kept showing the end card's line): drawn again.
+ for _,label in {ask.Title,ask.Text} do
+  for _,copy in label:GetChildren() do if copy.Name:match("^Crayon") then copy:Destroy() end end
+  PaperUI.crayon(label)
+ end
  workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()ask.UIScale.Scale=scale.Scale end)
  -- Phones: the cards' small line was about 13 points, their buttons 30 tall (Alan 2026-10-28: make mobile good): a
- -- taller card with 48-point taps (ScreenCheck asks 44).
- for _,piece in {card,ask} do
-  PaperUI.phone(piece,{Size=UDim2.fromOffset(620,340)})
-  PaperUI.phone(piece.Text,{Position=UDim2.fromOffset(30,84),Size=UDim2.fromOffset(560,100),TextSize=32})
+ -- bigger card with bigger words and taps (ScreenCheck asks 44).
+ local function cardPlace(button,mid)
+  local l=cardLayout();local w=l.buttonH*3.9
+  PaperUI.set(button,{Position=UDim2.fromOffset(mid,l.buttonY),Size=UDim2.fromOffset(w,l.buttonH)});button.Label.TextSize=l.size
  end
- PaperUI.phone(nextButton,{Position=UDim2.fromOffset(460,260),Size=UDim2.fromOffset(280,96)});PaperUI.phone(nextButton.Label,{TextSize=36})
- PaperUI.phone(matchButton,{Size=UDim2.fromOffset(300,96)});PaperUI.phone(matchButton.Label,{TextSize=36})
+ PaperUI.onPhone(function(phone)
+  local l=CARD[phone and "phone" or "pc"]
+  for _,piece in {card,ask} do
+   piece.Size=UDim2.fromOffset(l.w,l.h)
+   piece.Title.Position,piece.Title.Size,piece.Title.TextSize=UDim2.fromOffset(l.title[1],l.title[2]),UDim2.fromOffset(l.title[3],l.title[4]),l.title[5]
+   piece.Text.Position,piece.Text.Size,piece.Text.TextSize=UDim2.fromOffset(l.text[1],l.text[2]),UDim2.fromOffset(l.text[3],l.text[4]),l.text[5]
+  end
+  cardPlace(matchButton,l.buttonX[1]);cardPlace(nextButton,l.buttonX[2]);cardPlace(closeButton,l.one)
+ end)
  local choices={}
  local function choose(title,words,options)
   ask.Title.Text,ask.Text.Text=title,words
   for _,button in choices do button:Destroy() end;table.clear(choices)
+  local l=cardLayout()
   for i,option in options do
-   local x=#options==1 and 160 or (i==1 and 20 or 320)
-   local phone=PaperUI.isPhone()
-   table.insert(choices,PaperUI.button(ask,"Choice"..i,Art.mainmenu.strip[option[3] or "green"] or Art.mainmenu.strip.red,option[1],x,phone and 212 or 170,280,phone and 96 or 60,i==1 and -1 or 1,function() ask.Visible=false;option[2]() end,phone and 36 or 28))
+   table.insert(choices,cardButton(ask,"Choice"..i,option[3] or "green",option[1],#options==1 and l.one or l.buttonX[i],i==1 and -1 or 1,function() ask.Visible=false;option[2]() end))
   end
-  local phone=PaperUI.isPhone()
-  local close=PaperUI.button(ask,"Close",Art.mainmenu.strip.red,"X",phone and 524 or 560,phone and 4 or 10,phone and 92 or 50,phone and 92 or 50,0,function() ask.Visible=false end,phone and 40 or 28)
+  -- The X: a little square of red torn paper in the note's top right corner, on the paper.
+  local close=PaperUI.button(ask,"Close",Art.mainmenu.boxRed,"X",l.x[1],l.x[2],l.x[3],l.x[3],2,function() ask.Visible=false end,math.floor(l.x[3]*0.6))
   table.insert(choices,close)
   ask.Visible=true
  end
@@ -256,12 +281,13 @@ function Tutorial.start(getPlane)
   boardCover.Visible=true
  end
  local function offer()
-  if not player:GetAttribute("OfferTutorial") or Tutorial.active then return end
+  -- (a friend's welcome note goes first: InviteWelcome clears Welcome when it closes)
+  if not player:GetAttribute("OfferTutorial") or Tutorial.active or player:GetAttribute("Welcome") then return end
   player:SetAttribute("OfferTutorial",nil)
   choose("Welcome, pilot!","Want a quick tutorial? Learn to fly and fight in about 5 minutes. (Later: Menu > Training.)",
    {{"Yes, teach me!",function() Tutorial.begin("flight") end},{"No thanks",function() end,"red"}})
  end
- player:GetAttributeChangedSignal("OfferTutorial"):Connect(offer);task.defer(offer)
+ player:GetAttributeChangedSignal("OfferTutorial"):Connect(offer);player:GetAttributeChangedSignal("Welcome"):Connect(offer);task.defer(offer)
 
  -- Slow motion (the Aiming lesson, Alan 2026-10-19): the server slows the plane and targets; this screen shows it.
  -- Colours soften and cool, the music slows, a whoosh, and a crayon tag says so. Off again with a quick whoosh.
@@ -581,13 +607,14 @@ function Tutorial.start(getPlane)
   cardText.Text=Tutorial.lesson.doneText or "You can replay any lesson: Menu > Training."
   Tutorial.nextKey=Tutorial.lesson.next
   nextButton.Visible=Tutorial.nextKey~=nil;nextButton.Label.Text=Tutorial.nextKey and "Next: "..Lessons[Tutorial.nextKey].name or ""
-  PaperUI.set(matchButton,{Position=UDim2.fromOffset(Tutorial.nextKey and 170 or 310,PaperUI.isPhone() and 260 or 200)}) -- buttons sit by their middle
+  local l=cardLayout()
+  cardPlace(matchButton,Tutorial.nextKey and l.buttonX[1] or l.one)
   card.Visible=true
   -- The Hangar Tour ends in the Range, which carries on as the Range (lesson.stay). The mouse aims there, so the card
   -- has no buttons and goes by itself.
   local stay=Tutorial.lesson.stay
   matchButton.Visible,dismiss.Visible,closeButton.Visible=stay==nil,stay~=nil,stay~=nil
-  cardText.Size=UDim2.fromOffset(540,stay and 150 or 60) -- no buttons: a longer end line gets their room
+  cardText.Size=UDim2.fromOffset(l.text[3],stay and l.stay or l.text[4]) -- no buttons: a longer end line gets their room
   if stay then nextButton.Visible=false;Tutorial.begin(stay,true);task.delay(7,function() card.Visible=false end);return end
   -- Finished or skipped in the air: everything holds still and the mouse is free to pick a button (Alan 2026-10-22).
   -- (A skip used to go straight on to a match, so "Next: Hangar Tour" opened a match: Alan's phone run 2026-10-28.)
