@@ -71,8 +71,8 @@ for _, p in ipairs(grooves:GetChildren()) do p.CanCollide = false end
 -- Shops: a cream panel (proud 1) round two recessed blue windows and the door; striped awning; a toy plate step askew
 local shops = K.module("Shops")
 -- shop centre, colour, step yaw, awning centre and width (today's awnings sit a little right; the green one runs to
--- the corner bricks), the colour of the awning's right end cap (today's green awning has a red one)
-local SHOPS = { { -49.3, RED, -14, -47.6, 28 }, { -16, BLUE, 9, -14.6, 28 }, { 16, YELLOW, -8, 16.2, 29.3 }, { 49.3, GREEN, 4, 52.9, 32.8, RED } }
+-- the corner bricks, stopping short of them), the colour of the awning's right end cap (today's green awning has a red one)
+local SHOPS = { { -49.3, RED, -14, -47.6, 28 }, { -16, BLUE, 9, -14.6, 28 }, { 16, YELLOW, -8, 16.2, 29.3 }, { 49.3, GREEN, 4, 51.4, 29.8, RED } }
 for _, s in ipairs(SHOPS) do
 	local c, col = s[1], s[2]
 	local function panel(u0, u1, y0, y1) flat(shops, "Panel", "front", c + u0, c + u1, y0, y1, 1, 1, CREAM) end
@@ -82,22 +82,21 @@ for _, s in ipairs(SHOPS) do
 	for _, u in ipairs({ -8.75, 8.75 }) do flat(shops, "Pane", "front", c + u - 4.15, c + u + 4.15, 7.4, 20.3, 0.5, 0.5, GLASS).Reflectance = 0.12 end
 	flat(shops, "Door", "front", c - 3.3, c + 3.3, 0, 20.3, 1.2, 1.2, col)
 	K.part(shops, "Knob", Vector3.new(0.6, 1.6, 1.6), K.front(c + 1.9, 10, Z1 + 1.5) * K.OUT, CREAM, nil, K.Cyl)
-	-- awning (chunky, as today's): a cream slope with coloured stripes, a round tube along its front edge and a round
-	-- scallop hanging under every stripe, 7 stripes starting and ending in the shop's colour
+	-- awning (chunky, as today's): a cream slope with coloured stripes and a straight round tube along its front edge
+	-- (window and door tops show under it), 7 stripes starting and ending in the shop's colour
 	local aw = K.module("Awning")
 	aw.Parent = shops
 	local ac, W, n = s[4], s[5], 7
-	local slope = CFrame.new(ac, 27.75, 42.65) * CFrame.Angles(0.6055, 0, 0) -- from (y 30, z 39.4) down to (y 25.5, z 45.9)
+	local slope = CFrame.new(ac, 29.25, 42.65) * CFrame.Angles(0.6055, 0, 0) -- from (y 31.5, z 39.4) down to (y 27, z 45.9)
 	K.part(aw, "Awning", Vector3.new(W, 0.5, 7.9), slope, CREAM)
 	for i = 1, n do
 		local x, sw = ac - W / 2 + (i - 0.5) * W / n, W / n
 		local sc = (i % 2 == 1) and col or CREAM
 		if i % 2 == 1 then K.part(aw, "Stripe", Vector3.new(sw, 0.6, 7.95), slope * CFrame.new(x - ac, 0, 0), col) end
-		K.part(aw, "Tube", Vector3.new(sw, 3.4, 3.4), CFrame.new(x, 24.4, 45.2), sc, nil, K.Cyl)
-		K.part(aw, "Scallop", Vector3.new(0.5, sw * 0.95, sw * 0.95), CFrame.new(x, 23.6, 45.2) * K.OUT, sc, nil, K.Cyl)
+		K.part(aw, "Tube", Vector3.new(sw, 3.4, 3.4), CFrame.new(x, 25.9, 45.2), sc, nil, K.Cyl)
 	end
 	for _, e in ipairs({ { -1, col }, { 1, s[6] or col } }) do -- closed triangular ends
-		K.part(aw, "End", Vector3.new(0.5, 4.5, 6.5), CFrame.new(ac + e[1] * (W / 2 - 0.25), 27.75, 42.65) * CFrame.Angles(0, math.pi, 0), e[2], nil, nil, "WedgePart")
+		K.part(aw, "End", Vector3.new(0.5, 4.5, 6.5), CFrame.new(ac + e[1] * (W / 2 - 0.25), 29.25, 42.65) * CFrame.Angles(0, math.pi, 0), e[2], nil, nil, "WedgePart")
 	end
 	for _, p in ipairs(aw:GetChildren()) do plastic(p) end
 	-- step: a 4 x 2 toy plate lying askew in front of the door
@@ -118,7 +117,9 @@ for _, sx in ipairs({ -1, 1 }) do for _, sz in ipairs({ -1, 1 }) do
 	K.box(corners, "Core", xa + 0.4, xb - 0.4, 5, TOP, za + 0.4, zb - 0.4, JOINT)
 	local h = (TOP - 5) / #BRICKS
 	for i, col in ipairs(BRICKS) do
-		plastic(K.box(corners, "Brick", xa, xb, 5 + (i - 1) * h + 0.12, 5 + i * h - 0.12, za, zb, col))
+		-- no joint between two same-colour bricks (the dark gap there read as a dotted line)
+		local g0, g1 = (BRICKS[i - 1] == col) and 0 or 0.12, (BRICKS[i + 1] == col) and 0 or 0.12
+		plastic(K.box(corners, "Brick", xa, xb, 5 + (i - 1) * h + g0, 5 + i * h - g1, za, zb, col))
 	end
 end end
 
@@ -133,7 +134,7 @@ local function strap(face, u, s, k)
 	local tilt = math.atan2(b.Z - a.Z, b.Y - a.Y) -- lean of the strap from upright, into the lid
 	K.part(tape, "Tape", Vector3.new(6, len, 0.3), faces[face](u, mid.Y) * CFrame.new(0, 0, mid.Z) * CFrame.Angles(tilt, 0, 0), CREAM)
 	flat(tape, "Tape", face, u - 3, u + 3, 33.2, 35.6, 3.2, 0.4, CREAM) -- on the lip
-	flat(tape, "Tape", face, u - 3, u + 3, 43.95, 44.2, -0.4, 1.5, CREAM) -- folded onto the rim
+	plastic(flat(tape, "Tape", face, u - 3, u + 3, 43.95, 44.2, -0.4, 1.5, CREAM)) -- folded onto the rim (up-facing: Plastic)
 end
 for _, face in ipairs({ "front", "back" }) do for _, u in ipairs({ -58, 0, 58 }) do strap(face, u, face == "front" and 1.53 or 1.41, 0.255) end end
 for _, face in ipairs({ "left", "right" }) do
