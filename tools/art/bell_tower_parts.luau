@@ -18,7 +18,8 @@ local function variant(name, base, studsPerTile, maps)
 	for k, f in pairs(maps) do v[k] = f end
 	v.Parent = MS
 end
-variant("FFP Cardboard", Enum.Material.Cardboard, 45, { ColorMap = ID.color, NormalMap = ID.normal })
+-- the town's cardboard since 2026-11-30 (as tools/art/town_kit.luau)
+variant("FFP Cardboard", Enum.Material.Cardboard, 45, { ColorMap = "rbxassetid://82035279914505", NormalMap = "rbxassetid://109458590367756", MaterialPattern = Enum.MaterialPattern.Organic })
 variant("FFP Paper", Enum.Material.Fabric, 60, { ColorMap = ID.color, NormalMap = ID.normal }) -- same crinkle, bigger
 variant("FFP Edge", Enum.Material.Cardboard, 10, { ColorMap = ID.edge })
 variant("FFP Metal", Enum.Material.Metal, 4, { MetalnessMap = ID.metal, RoughnessMap = ID.rough })

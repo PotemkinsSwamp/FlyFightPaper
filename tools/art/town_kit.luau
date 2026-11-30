@@ -12,15 +12,20 @@ K.ID = { -- assets/materials/*.upload.json (all Approved)
 	card = "rbxassetid://134180236305773", normal = "rbxassetid://112473835063260", edge = "rbxassetid://126508990249036",
 	metal = "rbxassetid://91284591249180", rough = "rbxassetid://87488713775060", clock = "rbxassetid://93448090798359",
 	wood = "rbxassetid://94160362562233",
+	-- the town's cardboard (2026-11-30, Alan's OK): tools/art/kraft_pictures.py, today's kraft speckle + its bumps,
+	-- and the soft darker-edge shading K.shade puts on big side walls
+	kraft = "rbxassetid://82035279914505", kraftNormal = "rbxassetid://109458590367756", shade = "rbxassetid://97979011377989",
 }
-local function variant(name, base, tile, maps)
+local function variant(name, base, tile, maps, pattern)
 	local v = MS:FindFirstChild(name) or Instance.new("MaterialVariant")
 	v.Name = name; v.BaseMaterial = base; v.StudsPerTile = tile
+	v.MaterialPattern = pattern or Enum.MaterialPattern.Regular
 	for k, f in pairs(maps) do v[k] = f end
 	v.Parent = MS
 end
-variant("FFP Cardboard", Enum.Material.Cardboard, 45, { ColorMap = K.ID.card, NormalMap = K.ID.normal })
-variant("FFP Cardboard Smooth", Enum.Material.Cardboard, 12, { ColorMap = K.ID.card })
+-- Organic: Roblox varies the repeat so it can't be spotted on big walls
+variant("FFP Cardboard", Enum.Material.Cardboard, 45, { ColorMap = K.ID.kraft, NormalMap = K.ID.kraftNormal }, Enum.MaterialPattern.Organic)
+variant("FFP Cardboard Smooth", Enum.Material.Cardboard, 45, { ColorMap = K.ID.kraft, NormalMap = "" }, Enum.MaterialPattern.Organic)
 variant("FFP Paper", Enum.Material.Fabric, 60, { ColorMap = K.ID.card, NormalMap = K.ID.normal })
 variant("FFP Edge", Enum.Material.Cardboard, 10, { ColorMap = K.ID.edge })
 variant("FFP Edge Thin", Enum.Material.Cardboard, 4.4, { ColorMap = K.ID.edge })
@@ -60,7 +65,25 @@ function K.start(name, place)
 	K.holder = holder
 	return K.root
 end
+-- soft shading: the shared darker-edge picture on the side walls of every upright cardboard box with a face of at
+-- least 8 x 8 studs (darkest at the foot, then the top; never on roofs). Also run on rebuilt buildings already in town.
+function K.shade(root)
+	local n = 0
+	for _, p in ipairs(root:GetDescendants()) do
+		if p.ClassName == "Part" and p.Shape == Enum.PartType.Block and p.CFrame.UpVector.Y > 0.99
+			and (p.MaterialVariant == "FFP Cardboard" or p.MaterialVariant == "FFP Cardboard Smooth") and p.Size.Y >= 8
+			and not p:FindFirstChild("Shade") then
+			for _, f in ipairs({ { Enum.NormalId.Front, p.Size.X }, { Enum.NormalId.Back, p.Size.X }, { Enum.NormalId.Left, p.Size.Z }, { Enum.NormalId.Right, p.Size.Z } }) do
+				if f[2] >= 8 then
+					local d = Instance.new("Decal"); d.Name = "Shade"; d.Texture = K.ID.shade; d.Face = f[1]; d.Parent = p; n += 1
+				end
+			end
+		end
+	end
+	return n
+end
 function K.finish()
+	K.shade(K.root)
 	K.root.Parent = K.holder
 	local n = 0
 	for _, p in ipairs(K.root:GetDescendants()) do if p:IsA("BasePart") then n += 1 end end

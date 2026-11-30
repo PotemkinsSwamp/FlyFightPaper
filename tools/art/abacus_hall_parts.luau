@@ -16,8 +16,8 @@ end
 -- assets/materials/*.upload.json; the thin edge reuses the edge picture at a smaller tile (no new file)
 variant("FFP Wood", Enum.Material.Wood, 96, { ColorMap = "rbxassetid://94160362562233" })
 variant("FFP Edge Thin", Enum.Material.Cardboard, 4.4, { ColorMap = "rbxassetid://126508990249036" })
--- today's abacus cardboard is smooth kraft: the shared cardboard picture without its crinkle bumps (no new file)
-variant("FFP Cardboard Smooth", Enum.Material.Cardboard, 12, { ColorMap = "rbxassetid://134180236305773" })
+-- smooth kraft: the town's cardboard picture without its bumps (as tools/art/town_kit.luau, since 2026-11-30)
+variant("FFP Cardboard Smooth", Enum.Material.Cardboard, 45, { ColorMap = "rbxassetid://82035279914505", NormalMap = "", MaterialPattern = Enum.MaterialPattern.Organic })
 
 -- Colours matched to today's pieces on screen in town (Edit, classroom light; today's painted pictures read darker
 -- and richer there than the plain paint colours in blocks.py, so each kind was matched in two measured steps).
