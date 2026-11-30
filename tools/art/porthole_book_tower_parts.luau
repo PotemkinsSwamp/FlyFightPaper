@@ -69,10 +69,7 @@ end
 for i, b in ipairs(BOOKS) do
 	if i == 5 or i == 6 then
 		book(b[1], b[2], b[3], -XC, -XM); book(b[1], b[2], b[3], XM, XC)
-		-- today's back of both porthole books is painted blue over the pages (the sides stay cream)
-		for _, s in ipairs({ -1, 1 }) do
-			deco(K.box(books, "BackPaint", s > 0 and XM or -XP, s > 0 and XP or -XM, b[1] + CT, b[2] - CT, ZP - 0.15, ZP + 0.5, BLUE))
-		end
+		-- pages stay cream all round (Alan 2026-11-30: today's blue paint over the pages was the old model's fault)
 	else book(b[1], b[2], b[3], -XC, XC) end
 end
 
@@ -104,7 +101,7 @@ end
 table.insert(back, 211.5)
 strips(back, function(a, b, x0, x1)
 	local cover = (a < 153.2) or (a >= 176.2 and b <= 184.8) or (a >= 207.2)
-	K.box(hole, cover and "Cover" or "Pages", x0, x1, a, b, cover and ZB or ZP, ZW, cover and colourAt(a + 0.1) or BLUE) -- pages painted blue
+	K.box(hole, cover and "Cover" or "Pages", x0, x1, a, b, cover and ZB or ZP, ZW, cover and colourAt(a + 0.1) or PAGE)
 end)
 -- front layer: the spine, its front at the rounded spine's height at the strip's middle
 local front = {}

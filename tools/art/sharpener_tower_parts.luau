@@ -18,7 +18,7 @@ local CARD, CREAM, GLASS = Color3.fromRGB(236, 166, 66), K.C.cream, Color3.fromR
 local RED, YELLOW, BLUE = Color3.fromRGB(225, 22, 12), Color3.fromRGB(232, 172, 20), Color3.fromRGB(8, 86, 186)
 -- its own: the sharpener's metal (light edges, darker blade plate and slot), the light tape, pencil wood, and the
 -- shavings' orange wood and orange-red painted edge
-local METAL, EDGE = Color3.fromRGB(124, 122, 127), Color3.fromRGB(160, 160, 165)
+local METAL, EDGE = Color3.fromRGB(158, 158, 164), Color3.fromRGB(190, 190, 196) -- on Roblox metal for its sheen (Alan 2026-11-30)
 local SLOT = Color3.fromRGB(40, 40, 44)
 local STEEL, EDGE_STEEL, SCREW = Color3.fromRGB(178, 182, 188), Color3.fromRGB(222, 226, 232), Color3.fromRGB(140, 144, 150) -- the blade on Roblox metal, lighter than the body
 local TAPE, WOOD = Color3.fromRGB(226, 210, 172), Color3.fromRGB(228, 160, 90) -- the pencil cup's tip wood (batch 3 review)
@@ -63,18 +63,18 @@ local TX0, TX1, TZ0, TZ1 = -23.3, 22.2, -14.4, 10.8 -- the flat top
 local SLOPE = (SZ1 - TZ1) / (TOP_Y - FRONT_Y) -- the front slope's run per stud of rise
 local HZ1 = SZ1 - (HIP_Y - FRONT_Y) * SLOPE -- the front slope's z at 125
 local sh = K.module("Sharpener")
-K.box(sh, "Body", SX0, SX1, BTOP, FRONT_Y, SZ0 + C, SZ1 - C, METAL, "metal")
-K.box(sh, "Body", SX0 + C, SX1 - C, BTOP, FRONT_Y, SZ0, SZ1, METAL, "metal")
-K.box(sh, "Body", SX0, SX1, FRONT_Y, HIP_Y, SZ0 + C, HZ1, METAL, "metal")
-K.box(sh, "Body", SX0 + C, SX1 - C, FRONT_Y, HIP_Y, SZ0, HZ1, METAL, "metal")
+K.box(sh, "Body", SX0, SX1, BTOP, FRONT_Y, SZ0 + C, SZ1 - C, METAL, "steel")
+K.box(sh, "Body", SX0 + C, SX1 - C, BTOP, FRONT_Y, SZ0, SZ1, METAL, "steel")
+K.box(sh, "Body", SX0, SX1, FRONT_Y, HIP_Y, SZ0 + C, HZ1, METAL, "steel")
+K.box(sh, "Body", SX0 + C, SX1 - C, FRONT_Y, HIP_Y, SZ0, HZ1, METAL, "steel")
 local d = C * math.sqrt(2)
 for _, e in ipairs({ { SX1, SZ1, FRONT_Y }, { SX0, SZ1, FRONT_Y }, { SX1, SZ0, HIP_Y }, { SX0, SZ0, HIP_Y } }) do
 	local sx, sz = e[1] > 0 and 1 or -1, e[2] > 0 and 1 or -1
 	local mid = Vector3.new(e[1] - sx * C / 2, 0, e[2] - sz * C / 2) - Vector3.new(sx, 0, sz).Unit * 0.9
-	K.part(sh, "Edge", Vector3.new(d, e[3] - BTOP, 1.8), CFrame.new(mid.X, (BTOP + e[3]) / 2, mid.Z) * CFrame.Angles(0, sx * sz > 0 and math.pi / 4 or -math.pi / 4, 0), EDGE, "metal")
+	K.part(sh, "Edge", Vector3.new(d, e[3] - BTOP, 1.8), CFrame.new(mid.X, (BTOP + e[3]) / 2, mid.Z) * CFrame.Angles(0, sx * sz > 0 and math.pi / 4 or -math.pi / 4, 0), EDGE, "steel")
 end
 -- the lower front slope (WedgePart: high at +Z, so turned to face the front)
-K.part(sh, "Slope", Vector3.new(SX1 - SX0, HIP_Y - FRONT_Y, SZ1 - HZ1), CFrame.new((SX0 + SX1) / 2, (FRONT_Y + HIP_Y) / 2, (HZ1 + SZ1) / 2) * CFrame.Angles(0, math.pi, 0), METAL, "metal", nil, "WedgePart")
+K.part(sh, "Slope", Vector3.new(SX1 - SX0, HIP_Y - FRONT_Y, SZ1 - HZ1), CFrame.new((SX0 + SX1) / 2, (FRONT_Y + HIP_Y) / 2, (HZ1 + SZ1) / 2) * CFrame.Angles(0, math.pi, 0), METAL, "steel", nil, "WedgePart")
 -- the top from 125 to 139: centre block, a wedge on each side, a corner wedge in each corner (runs differ per side)
 local function frustum(m, X0, X1, Z0, Z1, x0, x1, z0, z1, y0, y1, color, kind)
 	local h, yc = y1 - y0, (y0 + y1) / 2
@@ -100,22 +100,25 @@ local function frustum(m, X0, X1, Z0, Z1, x0, x1, z0, z1, y0, y1, color, kind)
 		end
 	end
 end
-frustum(sh, SX0, SX1, SZ0, HZ1, TX0, TX1, TZ0, TZ1, HIP_Y, TOP_Y, METAL, "metal")
+frustum(sh, SX0, SX1, SZ0, HZ1, TX0, TX1, TZ0, TZ1, HIP_Y, TOP_Y, METAL, "steel")
 
--- The blade on the front slope, as on a real pencil sharpener (Alan 2026-11-30: today's square plate does not read as
--- a blade): a narrow steel strip across the slope, its ground cutting edge a brighter line along the top, the dark
--- slot the shavings come out of right above that edge, and one screw holding the blade's right end
+-- The blade on the front slope, as today's but the right way round (Alan 2026-11-30): a big steel plate filling most
+-- of the slope in a light frame, held by one screw on its left; its cutting edge runs up the right side, a bright line,
+-- with the dark slit the shavings fall through right beside it
 local blade = K.module("Blade")
 local A = math.atan(SLOPE)
 local function onSlope(x, y, out) -- a frame on the front slope at (x, y), +Z out of the slope
 	return CFrame.new(x, y, SZ1 - (y - FRONT_Y) * SLOPE) * CFrame.Angles(-A, 0, 0) * CFrame.new(0, 0, out)
 end
-local c = math.cos(A)
-K.part(blade, "Blade", Vector3.new(32, 9 / c, 0.6), onSlope(-1, 121.5, 0.3), STEEL, "steel")
-K.part(blade, "Edge", Vector3.new(32, 1.4 / c, 0.7), onSlope(-1, 126.3, 0.35), EDGE_STEEL, "steel")
-K.part(blade, "Slot", Vector3.new(30, 2.4 / c, 0.3), onSlope(-1, 128.3, 0.15), SLOT)
-K.part(blade, "Screw", Vector3.new(1.2, 5, 5), onSlope(10.5, 121.5, 0.9) * K.OUT, SCREW, "steel", K.Cyl)
-K.part(blade, "ScrewSlot", Vector3.new(3.8, 0.7, 0.3), onSlope(10.5, 121.5, 1.55) * CFrame.Angles(0, 0, math.rad(35)), SLOT)
+local function slab(name, x0, x1, y0, y1, out, t, color, kind) -- a plate on the slope, x0..x1 across, y0..y1 high
+	return K.part(blade, name, Vector3.new(x1 - x0, (y1 - y0) / math.cos(A), t), onSlope((x0 + x1) / 2, (y0 + y1) / 2, out), color, kind)
+end
+slab("BladeFrame", -20, 16, 104, 137, 0.3, 0.6, EDGE, "steel")
+slab("Blade", -18, 10.5, 106, 135, 0.6, 0.6, STEEL, "steel")
+slab("Edge", 10.5, 11.8, 106, 135, 0.6, 0.6, EDGE_STEEL, "steel")
+slab("Slot", 11.8, 14.5, 106, 135, 0.65, 0.6, SLOT)
+K.part(blade, "Screw", Vector3.new(1.2, 6.5, 6.5), onSlope(-8, 121, 1.2) * K.OUT, SCREW, "steel", K.Cyl)
+K.part(blade, "ScrewSlot", Vector3.new(5, 0.8, 0.3), onSlope(-8, 121, 1.85), SLOT)
 
 -- Windows: 2 x 3 on every wall, cream frames as thick as today's (2.5), 1 proud, a light streak across each pane
 local win = K.module("Windows")
@@ -134,7 +137,7 @@ end
 -- six-sided point 21 tall (wood, the black lead on its top 20%), and the yellow paint running up each face in a point
 local pencil = K.module("Pencil")
 local PX, PZ = -0.55, -0.15
-K.box(pencil, "Collar", -9.7, 8.6, TOP_Y - 0.5, 143, -9.7, 8.5, METAL, "metal")
+K.box(pencil, "Collar", -9.7, 8.6, TOP_Y - 0.5, 143, -9.7, 8.5, METAL, "steel")
 local PA, PB, TIP, CONE = 7, 14 / math.sqrt(3), 159, 21
 for k = 0, 2 do
 	K.part(pencil, "Body", Vector3.new(2 * PA, TIP - 143 + 0.5, PB), CFrame.new(PX, (143 + TIP) / 2 - 0.25, PZ) * CFrame.Angles(0, k * math.pi / 3, 0), YELLOW)
