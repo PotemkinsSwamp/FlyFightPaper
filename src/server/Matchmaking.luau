@@ -69,11 +69,11 @@ function Service:failed(player,message)
   end)
  end
 end
-local function transferPlayer(self,player,class,message)
+local function transferPlayer(self,player,class,message,fixed) -- fixed: a known room (a friend's), else the platform picks one
  local transfer={};self.transfers[player]=transfer;player:SetAttribute("Routing",true);player:SetAttribute("MenuMessage",message)
  task.spawn(function()
   local now=self.now or os.clock;local deadline=now()+TRANSFER_TIMEOUT
-  local ok,destination=pcall(function()return self.platform:destination(class)end)
+  local ok,destination=pcall(function()return fixed or self.platform:destination(class)end)
   if self.transfers[player]~=transfer then return end
   if not ok then LoadLog.note(player,"no room for "..class..": "..tostring(destination));self:failed(player);return end
   LoadLog.note(player,"moving to "..class)
@@ -100,6 +100,18 @@ function Service:admit(player)
  local profile=self.profiles:view(player);if not profile or self.transfers[player] then return false end
  if self.loading or self.unavailable then player:SetAttribute("MenuMessage","Room matching is unavailable. Stay in the menu and try Play again shortly.");return false end
  local class=Service.classFor(profile)
+ -- Invited by a friend (Alan 2026-11-30): a beginner who came through a friend's invite flies with that friend, in this
+ -- room or theirs, whatever either one's level (no tutorial or first match needed).
+ local by=class=="rookie" and type(profile.friends)=="table" and profile.friends.invitedBy or 0
+ if by>0 and self.class~="tutorial" then
+  if (self.playerHere or function(id)return game:GetService("Players"):GetPlayerByUserId(id)~=nil end)(by) then return true end
+  if not self.mock then
+   self.checking=self.checking or {};if self.checking[player] then return false end
+   self.checking[player]=true;local found,row=pcall(function()return self.platform:find(by)end);self.checking[player]=nil
+   if not player.Parent or self.transfers[player] then return false end
+   if found and row then transferPlayer(self,player,row.class,"Flying to your friend. Saving before the transfer.",row);return false end
+  end
+ end
  if not self.class then self.class=class end
  if class==self.class then return true end
  -- The friend lookup yields: hold the player so a second Play press can't start a second transfer meanwhile.

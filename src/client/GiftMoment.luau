@@ -19,6 +19,8 @@ local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)
 local ShopScreen = require(script.Parent.ShopScreen)
+local ChestArtwork = require(script.Parent.ChestArtwork)
+local Looks = require(Root.Shared.LooksRules)
 local Audio = require(script.Parent.Audio)
 local GiftMoment = {}
 
@@ -191,7 +193,10 @@ function GiftMoment.start(api)
 		if not taps.open then
 			if t > LAND + 0.4 then taps.open = t end
 		elseif t > (taps.thanks[#taps.thanks] or taps.open) + RISE + 0.5 then
-			if not gifts[#gifts].pretend then seenHere += 1; api.seen(1) end
+			local shown = gifts[#gifts]
+			if not shown.pretend then seenHere += 1; api.seen(1) end
+			-- A friend's invite chest opens at Thanks (Alan 2026-11-30: the friend who invited is thanked once it's opened).
+			if not shown.pretend and shown.why == "invite" and api.openChest then api.openChest(string.match(shown.key, "^chest:(.+)$")) end
 			local more = nextGift()
 			if more then table.insert(gifts, more); table.insert(taps.thanks, t) else taps.bye = t end
 		end
@@ -279,7 +284,12 @@ function GiftMoment.start(api)
 		local gift = gifts[index]
 		item.Visible = gift ~= nil and (leave or 0) < 1
 		if item.Visible then
-			if shownItem ~= index then shownItem = index; item.Image = (ShopScreen.itemLook(gift.key)) end
+			if shownItem ~= index then
+				shownItem = index
+				local chest = Looks.chest(string.match(gift.key, "^chest:(.+)$") or "")
+				if chest then ChestArtwork.picture(item, chest)
+				else item.ImageRectOffset, item.ImageRectSize, item.Image = Vector2.zero, Vector2.zero, (ShopScreen.itemLook(gift.key)) end
+			end
 			local up = leave and 1 or back(rising / 0.5)
 			local size = ITEM * lerp(0.25, 1, up) * (1 + 0.6 * (leave or 0))
 			place(item, SPOT_X, lerp(BOX_Y - 10, SPOT_Y, up) + 8 * math.sin(t * 2.6) * (rising >= 0 and smooth(rising) or 1), size, size)
@@ -313,7 +323,9 @@ function GiftMoment.start(api)
 			said = says
 			local shown = gifts[who]
 			local _, what = ShopScreen.itemLook(shown.key)
-			title.Text = "A gift from " .. tostring(shown.from) .. "!"
+			-- Invite and group chests (ProfileRuntime) say why they came.
+			title.Text = shown.why == "invite" and tostring(shown.from) .. " invited you!" or shown.why == "thanks" and "Thanks for inviting " .. tostring(shown.from) .. "!"
+				or shown.why == "group" and "Thanks for joining our group!" or "A gift from " .. tostring(shown.from) .. "!"
 			amount.Text = out and what or "What's inside?"
 			button.Label.Text = who == 1 and not out and "Open it!" or "Thanks!"
 		end

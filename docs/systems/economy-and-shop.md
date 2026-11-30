@@ -106,7 +106,7 @@ The free daily gift allows one claim per UTC day. Each week starts with 100 Pape
 **Playtime chart** ([plan](../plan/PLAYTIME-REWARDS-PLAN.md); the look, a treasure map, runs in Studio behind **Dev: treasure map** and moves, 2026-11-28: Alan "movement is good"; its Rewards button and the chest's opening are not built, [decision](../decisions/2026-11-28-treasure-map-moves.md)): 16 boxes over 2 hours of play a day, one every 7½ minutes (`playtime` in `config/economy.json`), the last a treasure chest that pays 3,000 Paper, the 1 h 2x Paper + 1 h 2x XP pair, or a spin of the wheel ([decision](../decisions/2026-11-25-playtime-chest.md)). `RoundRuntime` counts every second a player is in the game (menus, building, matches) while they have pressed, moved or tapped something in the last 2 minutes: the client sends a "here" note on input, at most every 20 s (`Bootstrap.client.luau`). Counted time is saved (`playtimeAdd`) every 30 s and at a box's time; up to 30 s is lost when a player quits. An auto-clicker passes as a player, as in any Roblox game. The chart's day is the day the session started (`ProfileRuntime` `playtimeDay`), so it never resets mid-session. The menu takes a box with the `takePlaytime` action (a box number, or the chest's "paper", "boosts" or "spin"); the server draws the wheel. Player attributes for the screen: `PlaytimeSeconds`, `PlaytimeTaken` (one bit a box), `PlaytimeReady`, `PlaytimePending` (counted, not yet saved), `PlaytimeStickers` (goes up when a box is reached) and `PlaytimePrize` (the last prize, JSON). Studio: **Dev: +7.5 min playtime** adds one box's time. Checked in Studio Play from the menu (adding time, taking boxes, refusals, a spin; nothing counted before a touch, 40 s counted in the menu after one).
 
 ## Levels and purchases
-XP to advance level L: 200+40*(L-1), initial cap50. Maintain cumulative earned XP even at cap for statistics;
+XP to advance level L: the curve in [Rules](#rules-progression-and-purchases) (it replaced 200+40*(L-1)), initial cap 50. Maintain cumulative earned XP even at cap for statistics;
 no implied future level or refund. Unlock requires both current level and Paper balance, validated together.
 Bought Paper never grants levels. An owned weapon permits multiple legal mounted copies. Loadout legality
 is validated again at spawn/service; client UI validation alone is insufficient.
@@ -254,6 +254,23 @@ explain no additional multiplier or automatic refund, and resolve already-in-fli
 benefits because a player previously spent more. Native price display must use actual platform product info
 when live commerce is eventually authorized [P8]. Do not invent a dollars-per-Robux conversion.
 
+### Bring friends (2026-11-30, being built)
+[Decision](../decisions/2026-11-30-bring-friends.md). Rules and numbers: `config/economy.json` `friends`.
+- **Friends' Paper bonus:** `RoundRuntime:queueSettlement` counts each player's Roblox friends among the humans present
+  (pairs asked once as players arrive, `friendPairs`) and adds `EconomyRules.friendBonusPaper` (10% of the match's 1x
+  Paper per friend, up to 5) to the final bonus, so a 2x boost doubles it; the report card says "N friends +N0%".
+- **Invites:** `InviteFriends.invite` opens Roblox's invite window (launch data = the inviter's id). `RoundRuntime:firstJoin`
+  reads `ReferredByPlayerId` (or that launch data) and queues `inviteJoin`; the save keeps it only for a new player
+  (`profile.friends.invitedBy`). After their first match `inviteGift` puts a Paper chest in their stock; it arrives on the
+  gift plane ("X invited you!") and opens at Thanks. Opening it returns `thank` (ProfileService `openChest`), and
+  HangarService queues `inviteReward` for the inviter (offline too, by message): chests in `inviter_chests` order, each
+  friend once, up to 5, arriving as "Thanks for inviting X!".
+- **Rooms:** an invited beginner goes to the inviter's room (`Matchmaking:admit`, `MatchmakingAdapter:find` reads where each
+  player is, written on every advertise). Their tutorial offer comes there.
+- **Group:** `group_id` 0 = off. `InviteFriends.joinGroup` opens Roblox's join window; the server checks membership
+  (`RoundRuntime:checkGroup`, on join and on `groupJoined`) and pays `groupReward` once.
+- **Not done yet:** the Invite and Group buttons' places on the main menu and desk (Alan's pick), a Studio test run.
+
 ### Friend gifts
 The [decision](../decisions/2026-11-13-gift-a-friend.md) lists giftable items and product limits. Their separate
 developer-product keys are `gift_` plus the base item key; `CommerceRules.giftBase` and `giftable` enforce the list.
@@ -366,6 +383,7 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | `src/server/HangarService.luau` | Buying parts, buying and wearing emotes, the practice shop |
 | `src/client/ShopScreen.luau` | Shop cards and tabs, chest families, daily gift row, starter pack, Paper packs, boost and gift buttons. |
 | `src/server/CommerceService.luau` | Real Roblox purchases: receipts, pass checks, buy prompts (off) |
+| `src/client/InviteFriends.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): Roblox's invite window and group join window |
 | `src/client/GiftMoment.luau` | [A friend's gift arriving](#the-gift-arriving) over the main menu: the board's plane leaves its pin and flies over, the box falls in, Open it!, each Thanks! brings the next gift out, the plane is pinned again (Alan's story 2026-11-13); Studio `DevGiftMoment` / `DevGiftTime` |
 | `tests/unit/CommerceService.spec.luau` | Receipts paid once, saved before granted; passes; prompts; late starter bundles |
 | `tests/unit/Emotes.spec.luau` | Emote IDs, kinds, tier prices, defaults and pure rules |

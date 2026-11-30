@@ -319,4 +319,11 @@ function EconomyRules.addPurchasedPaper(profile, wholePaper, operationID)
 		paperMilli = amountMilli, purchasedPaperMilli = amountMilli, earnedPaperMilli = 0, xpMilli = 0 })
 end
 
+-- Flying with friends (Alan 2026-11-30): a share of the match's Paper per Roblox friend in it, up to max_friends.
+function EconomyRules.friendBonusPaper(basePaper, friends)
+	local config = DefaultEconomy.friends
+	if type(basePaper) ~= "number" or type(friends) ~= "number" or basePaper ~= basePaper or friends ~= friends or basePaper <= 0 or friends <= 0 then return 0 end
+	return math.floor(basePaper * config.paper_per_friend * math.min(math.floor(friends), config.max_friends) + 1e-9) -- (0.1 is inexact)
+end
+
 return table.freeze(EconomyRules)

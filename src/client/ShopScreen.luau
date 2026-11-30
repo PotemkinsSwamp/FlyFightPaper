@@ -80,6 +80,8 @@ function ShopScreen.itemLook(key)
 			return xp and Art.iconClockStar or Art.iconClockPaper, duration(product.amount) .. " of 2x " .. (xp and "XP" or "Paper")
 		end
 	end
+	local chest = require(Root.Shared.LooksRules).chest(string.match(key, "^chest:(.+)$") or "") -- invite and group gifts
+	if chest then return Art.iconGiftBox, chest.name end
 	return Art.iconGiftBox, "A gift"
 end
 -- A Roblox player's head picture (their avatar, on a see-through background).

@@ -6,7 +6,8 @@ local Config=require(game.ReplicatedStorage.FlyFightPaper.Generated.Server).rout
 local Gameplay=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay)
 local Adapter={};Adapter.__index=Adapter
 function Adapter.new()
- return setmetatable({index=Memory:GetSortedMap("PPD_DEV_room_index"),maps={rookie=Memory:GetSortedMap("PPD_DEV_rookie_rooms"),regular=Memory:GetSortedMap("PPD_DEV_regular_rooms")}},Adapter)
+ return setmetatable({index=Memory:GetSortedMap("PPD_DEV_room_index"),maps={rookie=Memory:GetSortedMap("PPD_DEV_rookie_rooms"),regular=Memory:GetSortedMap("PPD_DEV_regular_rooms")},
+  where=Memory:GetHashMap("PPD_DEV_player_rooms")},Adapter)
 end
 function Adapter:currentClass()
  local privateServerId=self.privateServerId or game.PrivateServerId
@@ -22,6 +23,17 @@ function Adapter:advertise(class)
  local key=game.PrivateServerId~="" and game.PrivateServerId or game.JobId
  self.maps[class]:SetAsync(key,row,Config.entry_ttl_seconds,row.count)
  if game.PrivateServerId~="" then self.index:SetAsync(key,row,Config.entry_ttl_seconds,row.count) end
+ -- Where each player is, so a friend they invited can be sent to them (find, below; Alan 2026-11-30).
+ local here=table.clone(row);here.roomId=key
+ for _,player in Players:GetPlayers() do if self.where then self.where:SetAsync(tostring(player.UserId),here,Config.entry_ttl_seconds) end end
+end
+-- The room a player is in (from its last advertise), or nil if unknown, stale, full or this one.
+function Adapter:find(userId)
+ local row=self.where:GetAsync(tostring(userId))
+ if type(row)~="table" or (row.class~="rookie" and row.class~="regular") or type(row.updatedAt)~="number" or os.time()-row.updatedAt>=Config.entry_fresh_seconds then return nil end
+ if type(row.count)=="number" and row.count>=Gameplay.world.maximum_actors then return nil end
+ if row.roomId==game.PrivateServerId or row.roomId==game.JobId then return nil end
+ return row
 end
 -- A closing room crosses itself off its list, so nobody is sent to a room that is gone (Alan's phone run
 -- 2026-10-28: left the public room, the tutorial sent him back to it 22 s later, "GameEnded" twice).

@@ -229,6 +229,8 @@ function Service:handle(player,action,value)
   self:enqueue(player,{kind="openChest",chest=value.chest,opened=value.opened,source=value.source},function(ok,result)
    if ok and result and result.type=="ChestOpened" then
     self:message(player,result.refund>0 and ("Duplicate! You received "..result.refund.." Paper.") or Looks.item(result.skin).name.." is yours!")
+    -- Opened the chest a friend's invite brought (Alan 2026-11-30): that friend's thank-you chest (RoundRuntime wires `reward`).
+    if result.thank and self.reward then self.reward(result.thank,"invite:thanks:"..player.UserId,{kind="inviteReward",friend=player.UserId}) end
    elseif result=="stale_chest" then
     if self.onAnswer then self.onAnswer(player) end
    else

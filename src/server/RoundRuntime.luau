@@ -115,10 +115,25 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   elseif action=="profile" then
    -- Not in the click budget (the client refreshes every 3 s), but at most once a second per player.
    if os.clock()-(player:GetAttribute("LastProfileAt") or -math.huge)>=1 then player:SetAttribute("LastProfileAt",os.clock());self:sendProfile(player) end
+  elseif action=="groupJoined" then -- the client's join prompt said yes: check and pay (at most every 10 s)
+   if os.clock()-(player:GetAttribute("GroupCheckedAt") or -math.huge)>=10 then player:SetAttribute("GroupCheckedAt",os.clock());self:checkGroup(player) end
   elseif action=="vote" and type(value)=="string" then self:castVote(player,value)
   else self.hangar:handle(player,action,value) end
  end)
  Players.PlayerRemoving:Connect(function(player) self.joined[player]=nil end)
+ -- Who is a Roblox friend of whom here (the friends' Paper bonus, Alan 2026-11-30), asked once per pair as players
+ -- arrive: IsFriendsWith waits on the web, too slow for the moment a match settles. ponytail: pairs kept for the server's life.
+ self.friendPairs={}
+ local function meet(player)
+  for _,other in Players:GetPlayers() do
+   if other~=player then task.spawn(function()
+    local ok,yes=pcall(player.IsFriendsWith,player,other.UserId)
+    if ok and yes then self.friendPairs[player.UserId..":"..other.UserId]=true;self.friendPairs[other.UserId..":"..player.UserId]=true end
+   end) end
+  end
+ end
+ Players.PlayerAdded:Connect(meet);for _,player in Players:GetPlayers() do meet(player) end
+ self.hangar.reward=function(...) self:reward(...) end -- (an opened invite chest thanks the inviter: HangarService)
  flight.onRemoved=function(p) if self.engine.phase=="ACTIVE" then self.engine:withdraw(p.id) end end
  combat.onDamage=function(attacker,victim,amount,at,weapon)
   self:combatEvent("weaponDamage",victim,{attacker=attacker.identity,amount=amount},at)
@@ -322,7 +337,14 @@ end
 -- A brand-new player is asked once the classroom and their save have loaded whether they'd like the tutorial (Alan
 -- 2026-10-19: ask, like most games, don't send them). In a tutorial room: which lesson they picked on the way in.
 function Runtime:firstJoin(player)
- local data=player:GetJoinData().TeleportData
+ local join=player:GetJoinData()
+ local data=join.TeleportData
+ -- Came through a friend's invite (Alan 2026-11-30): Roblox names the inviter (our own invites also carry their id as
+ -- launch data). ProfileService keeps it only for a new player.
+ local by=join.ReferredByPlayerId
+ if type(by)~="number" or by<1 then by=tonumber(join.LaunchData) end
+ if by and by>=1 and by%1==0 and by~=player.UserId then self:reward(player.UserId,"invite:join:"..player.UserId,{kind="inviteJoin",by=by}) else by=nil end
+ self:checkGroup(player)
  if self:tutorialRoom() then
   if type(data)=="table" and type(data.lesson)=="string" then player:SetAttribute("StartLesson",data.lesson) end
   return
@@ -334,7 +356,24 @@ function Runtime:firstJoin(player)
   local profile=self.profiles:view(player)
   -- Never in Studio (Alan 2026-11-12: he's done it; Studio saves nothing, so it asked every Play). To see the offer
   -- there, set the player attribute OfferTutorial to true.
+  -- An invited new player whose friend is in another room is asked there, after Play takes them to the friend (Alan
+  -- 2026-11-30: "send them straight to their friend, and then it asks them").
+  if by and not Players:GetPlayerByUserId(by) then return end
   if profile and not Run:IsStudio() and self.matchmaking.needsTutorial(profile) and not player:GetAttribute("InMatch") then player:SetAttribute("OfferTutorial",true) end
+ end)
+end
+-- The group's join reward (Alan 2026-11-30): a chest once for a member, checked on join and when the client says the
+-- player just joined. Off while config economy friends.group_id is 0 (no group yet).
+function Runtime:checkGroup(player)
+ local group=Economy.friends.group_id
+ if group==0 then return end
+ task.spawn(function()
+  local ok,member=pcall(player.IsInGroupAsync,player,group)
+  if not (ok and member and player.Parent) then return end
+  local deadline=os.clock()+30
+  while player.Parent and not self.profiles:view(player) and os.clock()<deadline do task.wait(.5) end
+  local profile=self.profiles:view(player)
+  if profile and profile.friends and not profile.friends.group then self:reward(player.UserId,"group:"..player.UserId,{kind="groupReward"}) end
  end)
 end
 -- What a lesson step asks the server for (docs/systems/tutorial.md), all at once or a piece at a time:
@@ -633,6 +672,21 @@ function Runtime:queueSettlement()
  for _,row in ipairs(r.result.participants) do
   if row.controllerType=="human" and not self.settledRows[row.key] then
    local rewards=self.finalRewards
+   -- Flying with friends (Alan 2026-11-30): +10% of the match's Paper per Roblox friend in it, up to 5, paid with the
+   -- final bonus (so a 2x boost doubles it too). The report card shows the friends and their share.
+   local friends=0
+   for _,other in ipairs(r.result.participants) do
+    if other~=row and other.controllerType=="human" and other.present and self.friendPairs[row.userId..":"..other.userId] then friends+=1 end
+   end
+   row.friends=math.min(friends,Economy.friends.max_friends)
+   row.friendPaper=EconomyRules.friendBonusPaper(row.contribution*Economy.paper_per_point+row.finalPaper,friends)
+   row.finalPaper+=row.friendPaper
+   -- A player a friend invited gets their invite chest once their first match is done (ProfileService keeps it once).
+   local invited=row.present and Players:GetPlayerByUserId(row.userId)
+   local profile=invited and self.profiles:view(invited)
+   if profile and profile.friends and profile.friends.invitedBy>0 and not profile.friends.gifted then
+    self:reward(row.userId,r.id..":invite:"..row.key,{kind="inviteGift"})
+   end
    if row.finalPaper>0 or row.finalXP>0 then self:reward(row.userId,r.id..":bonus:"..row.key,{kind="finalBonus",finalPaper=row.finalPaper,finalXP=row.finalXP},r.endedAt,function(input)
     rewards[row.key]={paper=row.finalPaper*input.multipliers.paper,xp=row.finalXP*input.multipliers.xp,missed=input.multipliers.paper==1 and row.finalPaper or 0}
    end) else rewards[row.key]={paper=0,xp=0,missed=0} end
@@ -667,7 +721,8 @@ function Runtime:sendProfile(player)
   local boost=self.profiles.service:liveBoostView(e.account)
   self.profileView:FireClient(player,{paper=math.floor(profile.paperMilli/1000),xp=math.floor(profile.xpMilli/1000),ownership=profile.ownership,looks=profile.looks,chests=profile.chests,dailyGift=profile.dailyGift,
    missions=self:liveMissions(player,profile.missions),chestPaperAllowed=self.profiles.service:chestPaperAllowed(e.account,player),
-   presets=profile.presets,rangePresets=profile.rangePresets,settings=profile.settings,lessons=profile.lessons,unlocksSeen=profile.unlocksSeen,qualification=profile.qualification,statistics=profile.statistics,boosts=boost.status=="ok" and boost.value.boosts or profile.boosts,mock=self.profiles.mock})
+   presets=profile.presets,rangePresets=profile.rangePresets,settings=profile.settings,lessons=profile.lessons,unlocksSeen=profile.unlocksSeen,qualification=profile.qualification,statistics=profile.statistics,boosts=boost.status=="ok" and boost.value.boosts or profile.boosts,mock=self.profiles.mock,
+   friends=profile.friends and {thanked=#profile.friends.rewarded,group=profile.friends.group} or nil})
  end
 end
 function Runtime:matchTotals(row)
@@ -732,7 +787,7 @@ function Runtime:step(dt)
    for _,private in ipairs(self.engine.round.result.participants) do
     if public.actorId==private.actorId then
      local totals=self:matchTotals(private)
-     copy.paper=totals.paper;copy.missedPaper=totals.missedPaper;copy.xp=totals.xp
+     copy.paper=totals.paper;copy.missedPaper=totals.missedPaper;copy.xp=totals.xp;copy.friends=private.friends
     end
    end
    table.insert(result.participants,copy)

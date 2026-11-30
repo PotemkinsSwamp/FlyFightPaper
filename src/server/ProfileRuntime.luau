@@ -17,7 +17,7 @@ local Playtime=require(Root.Shared.PlaytimeRules)
 local Gameplay=require(Root.Generated.Gameplay)
 local Config=require(Root.Generated.Server).profiles
 local Runtime={};Runtime.__index=Runtime
-local rewardKinds={contribution=true,finalBonus=true,qualification=true,statistics=true}
+local rewardKinds={contribution=true,finalBonus=true,qualification=true,statistics=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true}
 function Runtime.new(catalog)
  ProfileStore.SetConstant("AUTO_SAVE_PERIOD",Config.auto_save_seconds)
  ProfileStore.SetConstant("START_SESSION_TIMEOUT",Config.load_timeout_seconds)
@@ -224,6 +224,18 @@ function Runtime:process(e)
  table.remove(e.queue,1);e.failures=0
  if result.status=="ok" and result.value.type=="GiftReceived" then
   e.giftInbox=e.giftInbox or {};table.insert(e.giftInbox,{from=result.value.from,key=result.value.key})
+ end
+ -- Invite and group chests arrive like gifts (client GiftMoment, Alan 2026-11-30): the chest, who it's about, and why.
+ local value=result.status=="ok" and result.value
+ if value and value.chest and (value.type=="InviteGift" or value.type=="InviteReward" or value.type=="GroupReward") then
+  local about=value.type=="InviteGift" and value.by or value.type=="InviteReward" and value.friend or nil
+  task.spawn(function()
+   local ok,name=false,nil
+   if about then ok,name=pcall(Players.GetNameFromUserIdAsync,Players,about) end
+   e.giftInbox=e.giftInbox or {}
+   table.insert(e.giftInbox,{from=ok and name or "",key="chest:"..value.chest,why=value.type=="InviteGift" and "invite" or value.type=="InviteReward" and "thanks" or "group",count=value.count})
+   if not e.closing then pcall(self.update,self,e) end
+  end)
  end
  -- Start indexing the saved prize while the chest opens. Group rapid openings into one save.
  if result.status=="ok" and result.value.type=="ChestOpened" and not self.mock and not e.chestSavePending then

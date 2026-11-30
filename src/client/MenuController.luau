@@ -120,7 +120,8 @@ function Menu.start()
   seenLevel=function()return state.profile and state.profile.unlocksSeen or 0 end,
   open=function(slot)Menu.show("hangar",false,slot and "customize",slot)end, -- Put it on / See it: that part's tab
  })
- GiftMoment.start({seen=function(n)action:FireServer("giftSeen",n)end,board=board})
+ GiftMoment.start({seen=function(n)action:FireServer("giftSeen",n)end,board=board,
+  openChest=function(id)local wallet=state.profile and state.profile.chests;if id and wallet then action:FireServer("openChest",{chest=id,opened=wallet.opened,source="earned"}) end end})
  -- Open a menu screen directly (the desk's Customize button, the menu buttons, Studio photo mode).
  -- page: which Hangar page to open on ("customize" = the binder).
  -- slot: a Customize tab to open on (the unlock card's Put it on / See it).
