@@ -92,6 +92,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `src/client/Options.luau` | Graphics quality setting |
 | `src/server/Bootstrap.server.luau` | Server frame-time readout in Studio |
 | `tools/art/make_materials.py` | Parts-rebuild pilot: cuts the shared town materials (cardboard grain and crinkle, cut edge, clock sticker, metal) from today's bell-tower pictures, and wood from today's abacus frame, into `assets/materials/` |
+| `tools/art/kraft_pictures.py` | The town's shared cardboard (2026-11-30): a tiling kraft picture cut from today's monorail-station kraft (speckle + soft blotches, average kept at 203), its bump picture, and the soft darker-edge shading Decal `K.shade` puts on big cardboard walls (`python tools/art/kraft_pictures.py <repo> <outdir>`) |
 | `tools/art/bell_tower_parts.luau` | Parts-rebuild pilot: builds the bell tower from plain parts + the shared materials beside a copy of today's (paste into Studio's command bar, Edit) |
 | `tools/art/abacus_hall_parts.luau` | Parts-rebuild pilot 2: the abacus hall from plain parts (beads are squashed built-in balls) + shared cardboard, edge and wood, colours matched in town |
 | `tools/art/cup_tower_parts.luau` | Parts-rebuild pilot 3: the stacking-cup tower from one sloped cup shape used 5 times (in-memory preview until uploaded) + plain-part windows, door and steps that follow the cup's slope |

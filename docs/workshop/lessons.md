@@ -1318,6 +1318,14 @@ Back to [HOME](../HOME.md)
   `Enum.Material.Plastic` fixes it.
 - **The kit's corrugated edge pictures read as a dark band from afar**: a white strip at Transparency 0.45 over pale
   card, or plain light kraft where even that reads dark.
+- **Preview a MaterialVariant's colour picture without uploading** (cardboard look, 2026-11-30): a `Texture` per face
+  with the local `rbxasset://` file, `StudsPerTileU/V` as the variant's and `Color3` = the part's colour multiplies
+  exactly as the variant does (bumps can't be previewed). A Texture or Decal draws over glass set flush in the wall
+  (the cereal box's panes vanished): judge glass on the uploaded material. Keep a new shared picture's average equal
+  to the old one's (203 of 255) and every colour already matched in town stays matched (measured within 3%).
+- **Metal that reads as metal** (binder rings, sharpener, 2026-11-30): a pale grey (200) on the shared metal looked
+  like white plastic; Roblox's own `Metal` material in steel grey (160) shows a highlight along curves. On flat faces
+  it reads satin, and `Reflectance` 0.3 made no visible change at the compare spot.
 - **A kept MeshPart must not keep today's piece name**: `FlightService` repaints MeshParts by name from TownColours.
   Scripts that clone a kept piece from the town must read it from `ServerStorage.TownOld` after the swap.
 - **Ray scans see collision hulls, not the look**: hollows (a cutter, a back dip) read filled; take those from the
