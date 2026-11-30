@@ -265,6 +265,47 @@ function Spec.run()
   for _,item in pairs(runtime.rewardQueue.players[1].items)do item.nextTry=0 end
   runtime.rewardQueue:step();assert(next(runtime.rewardQueue.players)==nil)
  end)
+ -- Bring friends, edge cases (Alan 2026-11-30, docs/decisions/2026-11-30-bring-friends.md).
+ test("friends' 10% counts live: a friend who leaves halfway stops counting, and the leaver still gets theirs",function()
+  local Economy=require(game.ReplicatedStorage.FlyFightPaper.Generated.Economy)
+  local f=MatchSpec.fixture();f:join("a");f:join("b");f:join("c");f:join("victim",true)
+  local bonuses,earned={},{}
+  local runtime=setmetatable({engine=f.m,earningCursor=0,earnedTotals={},finalRewards={},settledRows={},
+   friendPairs={["1:2"]=true,["2:1"]=true,["1:3"]=true,["3:1"]=true}},Runtime) -- a is friends with b and with c
+  function runtime:reward(userId,source,input,_,accepted)
+   if input.kind=="contribution" then earned[userId]=(earned[userId] or 0)+input.points
+   elseif input.kind=="finalBonus" then bonuses[userId]=input.finalPaper;accepted({multipliers={paper=1,xp=1}}) end
+  end
+  function runtime:scorePopup() end
+  f:event("lifeEnded","a","victim");f:newLife("victim");f:event("lifeEnded","c","victim");f:newLife("victim")
+  runtime:earnings()
+  local aBoth,cWith=earned[1],earned[3] -- a earned with 2 friends here; c with 1 (a)
+  assert(f.m:withdraw("c"))
+  f:event("lifeEnded","a","victim")
+  runtime:earnings()
+  local aOne=earned[1]-aBoth -- with only b left
+  assert(aBoth>0 and aOne>0 and cWith>0)
+  local rate=Economy.paper_per_point
+  MatchSpec.near(runtime.friendPaper[f:identity("a").actorId],aBoth*rate*2+aOne*rate)
+  f:timer();runtime:queueSettlement()
+  local a=MatchSpec.row(f,"a")
+  assert(bonuses[1]==a.finalPaper+math.floor((aBoth*rate*2+aOne*rate+a.finalPaper*1)*0.1+1e-9))
+  assert(bonuses[3]==math.floor(cWith*rate*0.1+1e-9)) -- c left: no end bonus, but the live 10% is paid
+  assert(runtime.friendCounts.a.count==2 and runtime.friendCounts.c.count==1 and runtime.friendCounts.b.count==1)
+ end)
+ test("the invite gift needs a real first match; an idle one waits and says so",function()
+  local rows={}
+  for i,qualified in {true,false} do
+   rows[i]={controllerType="human",userId=i,key=tostring(i),actorId=tostring(i),present=true,qualified=qualified,kills=0,assists=0,deaths=0,
+    damage=0,contribution=0,activeSeconds=0,targetPoints=0,zoneEvents=0,bestStreak=0,finalPaper=0,finalXP=0}
+  end
+  local gifts={}
+  local runtime=setmetatable({engine={round={id="test",mode="FFA",result={participants=rows}}},settledRows={},finalRewards={},earnedTotals={}},Runtime)
+  function runtime:profileOf() return {friends={invitedBy=99,gifted=false}} end
+  function runtime:reward(userId,_,input) if input.kind=="inviteGift" then gifts[userId]=true end end
+  runtime:queueSettlement()
+  assert(gifts[1] and not gifts[2] and runtime.giftWaiting["2"] and not runtime.giftWaiting["1"])
+ end)
  return result
 end
 return Spec

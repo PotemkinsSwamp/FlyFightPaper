@@ -425,9 +425,10 @@ function RoundEnd.start()
 			it.pocket.Visible = mine
 			-- "(2x)" when 2x Paper paid part of it (Alan 2026-11-12 couldn't tell whether his 2x had worked)
 			local doubled = mine and (state.mine.paper or 0) > (state.mine.missedPaper or state.mine.paper or 0)
-			-- Flying with friends (Alan 2026-11-30): +10% Paper per Roblox friend in the match, beside the Paper.
+			-- Flying with friends (Alan 2026-11-30): +10% Paper per Roblox friend while they were in the match (counted live),
+			-- beside the Paper: the friends who counted and the Paper they added.
 			local friends = mine and state.mine.friends or 0
-			local extra = (doubled and "2x" or "") .. (doubled and friends > 0 and ", " or "") .. (friends > 0 and string.format("%d friend%s +%d%%", friends, friends == 1 and "" or "s", friends * 10) or "")
+			local extra = (doubled and "2x" or "") .. (doubled and friends > 0 and ", " or "") .. (friends > 0 and string.format("%d friend%s +%d", friends, friends == 1 and "" or "s", state.mine.friendPaper or 0) or "")
 			it.earned.Text = mine and string.format("+%d Paper%s   +%d XP", state.mine.paper or 0, extra ~= "" and " (" .. extra .. ")" or "", state.mine.xp or 0) or ""
 			if teamId then
 				-- (both scores are in the cards' top boxes, side by side)
@@ -440,6 +441,8 @@ function RoundEnd.start()
 				note(it, list[1] and "Top of the class: " .. (list[1] == state.mine and "you" or list[1].displayName) .. "!" or "", false)
 				fillRows(it, list, function(p) return p.place end, gradeOf)
 			end
+			-- An invited player's match that wasn't a real one (Alan 2026-11-30): their invite gift waits, and the note says why.
+			if mine and state.mine.giftWaiting then note(it, "Fly and fight a whole match for your gift!", false) end
 		end
 		local paper, xp = state.mine and state.mine.paper or 0, state.mine and state.mine.xp or 0
 		local price, worthRobux = CommerceRules.matchDoublePrice(paper)

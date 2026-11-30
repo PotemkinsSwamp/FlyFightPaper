@@ -256,12 +256,16 @@ when live commerce is eventually authorized [P8]. Do not invent a dollars-per-Ro
 
 ### Bring friends (2026-11-30, being built)
 [Decision](../decisions/2026-11-30-bring-friends.md). Rules and numbers: `config/economy.json` `friends`.
-- **Friends' Paper bonus:** `RoundRuntime:queueSettlement` counts each player's Roblox friends among the humans present
-  (pairs asked once as players arrive, `friendPairs`) and adds `EconomyRules.friendBonusPaper` (10% of the match's 1x
-  Paper per friend, up to 5) to the final bonus, so a 2x boost doubles it; the report card says "N friends +N0%".
+- **Friends' Paper bonus (counted live):** pairs are asked once as players arrive (`friendPairs`; a friendship made
+  mid-session counts after a rejoin). `RoundRuntime:earnings` gives each piece of Paper +10% per friend in the match at
+  that moment (`friendsHere`, up to 5), kept at 1x in `friendPaper`; `queueSettlement` adds the end bonus's 10% for
+  friends still there and pays it all with the final bonus (`EconomyRules.friendBonusPaper`), so a 2x boost doubles it and
+  a player who left gets theirs. The report card says "N friends +P" (the friends who counted, the Paper they added).
 - **Invites:** `InviteFriends.invite` opens Roblox's invite window (launch data = the inviter's id). `RoundRuntime:firstJoin`
   reads `ReferredByPlayerId` (or that launch data) and queues `inviteJoin`; the save keeps it only for a new player
-  (`profile.friends.invitedBy`). After their first match `inviteGift` puts a Paper chest in their stock; it arrives on the
+  (`profile.friends.invitedBy`). After their first real match (`qualified`: flew and fought) `inviteGift` puts a Paper
+  chest in their stock; after an idle one the report card's teacher's note says "Fly and fight a whole match for your
+  gift!" (`giftWaiting`). The chest arrives on the
   gift plane ("X invited you!") and opens at Thanks. Opening it returns `thank` (ProfileService `openChest`), and
   HangarService queues `inviteReward` for the inviter (offline too, by message): chests in `inviter_chests` order, each
   friend once, up to 5, arriving as "Thanks for inviting X!".
@@ -269,7 +273,7 @@ when live commerce is eventually authorized [P8]. Do not invent a dollars-per-Ro
   player is, written on every advertise). Their tutorial offer comes there.
 - **Group:** `group_id` 0 = off. `InviteFriends.joinGroup` opens Roblox's join window; the server checks membership
   (`RoundRuntime:checkGroup`, on join and on `groupJoined`) and pays `groupReward` once.
-- **Not done yet:** the Invite note on the main menu (Alan picked a pinned note in place of the bottom-left drawing) and an Invite strip under Missions at the desk; a live invite test (needs the game reachable). Tests: 816 passing (2026-11-30).
+- **Not done yet:** the welcome note for an invited player; the Invite note on the main menu (Alan picked a pinned note in place of the bottom-left drawing) and an Invite strip under Missions at the desk; a live invite test (needs the game reachable). Tests: 818 passing (2026-11-30).
 
 ### Friend gifts
 The [decision](../decisions/2026-11-13-gift-a-friend.md) lists giftable items and product limits. Their separate

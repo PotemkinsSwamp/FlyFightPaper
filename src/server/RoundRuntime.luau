@@ -261,6 +261,16 @@ function Runtime:scorePopup(row)
  local player=Players:GetPlayerByUserId(row.userId)
  if player then Root.CombatEvents:FireClient(player,{{kind="score",reason=row.kind,points=row.points}}) end
 end
+-- How many of this player's Roblox friends are in the match right now (up to 5); seen = who counted, by user id.
+function Runtime:friendsHere(list,userId,seen)
+ local n=0
+ for _,other in pairs(list) do
+  if other.controllerType=="human" and other.present and other.userId~=userId and self.friendPairs and self.friendPairs[userId..":"..tostring(other.userId)] then
+   n+=1;if seen then seen[other.userId]=true end
+  end
+ end
+ return math.min(n,Economy.friends.max_friends)
+end
 function Runtime:earnings()
  local r=self.engine.round;if not r then return end
  for _,p in pairs(r.participants) do
@@ -274,6 +284,12 @@ function Runtime:earnings()
  while self.earningCursor<#r.earnings do
   local event=r.earnings[self.earningCursor+1]
   if event.controllerType=="human" then
+   -- Flying with friends counts live (Alan 2026-11-30): this Paper's +10% per friend in the match at this moment,
+   -- kept at 1x and paid with the final bonus (validMultiplier allows only 1 or 2, so it can't ride the event).
+   self.friendPaper=self.friendPaper or {};self.friendsSeen=self.friendsSeen or {}
+   local seen=self.friendsSeen[event.actorId] or {};self.friendsSeen[event.actorId]=seen
+   local friends=self:friendsHere(r.participants,event.userId,seen)
+   if friends>0 then self.friendPaper[event.actorId]=(self.friendPaper[event.actorId] or 0)+event.points*Economy.paper_per_point*friends end
    local totals=self.earnedTotals
    self:reward(event.userId,event.factId,{kind="contribution",points=event.points},event.at,function(input)
     local total=totals[event.actorId] or {paper=0,xp=0,missed=0};totals[event.actorId]=total
@@ -301,6 +317,7 @@ function Runtime:begin(mode)
  assert(self.engine:startRound(mode or "FFA"))
  if self.onBegin then self.onBegin() end
  self.sequence=0;self.earningCursor=0;self.finished=false;self.settled=false;self.earnedTotals={};self.finalRewards={};self.settledRows={};self.missionStats={}
+ self.friendPaper={};self.friendsSeen={};self.friendCounts={};self.giftWaiting={}
  self.startShots=self.combat.totalFired;self.startHits=self.combat.totalHits
  -- Rounds never stop (Alan 2026-10-17): planes already in the room carry on into this round.
  self.flight.records={};self.flight.active=true;self.bots.enabled=true;self.combat.enabled=true
@@ -667,27 +684,31 @@ function Runtime:flushPlaytime(player)
   end
  end)
 end
+function Runtime:profileOf(userId) local player=Players:GetPlayerByUserId(userId);return player and self.profiles:view(player) end
 function Runtime:queueSettlement()
  local r=self.engine.round
  for _,row in ipairs(r.result.participants) do
   if row.controllerType=="human" and not self.settledRows[row.key] then
    local rewards=self.finalRewards
-   -- Flying with friends (Alan 2026-11-30): +10% of the match's Paper per Roblox friend in it, up to 5, paid with the
-   -- final bonus (so a 2x boost doubles it too). The report card shows the friends and their share.
-   local friends=0
-   for _,other in ipairs(r.result.participants) do
-    if other~=row and other.controllerType=="human" and other.present and (self.friendPairs or {})[row.userId..":"..other.userId] then friends+=1 end
-   end
-   self.friendCounts=self.friendCounts or {};self.friendCounts[row.key]=math.min(friends,Economy.friends.max_friends)
-   local finalPaper=row.finalPaper+EconomyRules.friendBonusPaper(row.contribution*Economy.paper_per_point+row.finalPaper,friends)
-   -- A player a friend invited gets their invite chest once their first match is done (ProfileService keeps it once).
-   local invited=row.present and Players:GetPlayerByUserId(row.userId)
-   local profile=invited and self.profiles:view(invited)
+   -- Flying with friends (Alan 2026-11-30): the +10%s gathered live (earnings) plus the end bonus's for the friends
+   -- still here, paid with the final bonus (so a 2x boost doubles it; a player who left gets theirs too).
+   -- (friendPaper already counts each friend, so friendBonusPaper takes it as one friend's worth.)
+   local seen=self.friendsSeen and self.friendsSeen[row.actorId] or {}
+   local atEnd=row.present and self:friendsHere(r.result.participants,row.userId,seen) or 0
+   local bonus=EconomyRules.friendBonusPaper((self.friendPaper and self.friendPaper[row.actorId] or 0)+row.finalPaper*atEnd,1)
+   local counted=0;for _ in pairs(seen) do counted+=1 end
+   self.friendCounts=self.friendCounts or {};self.friendCounts[row.key]=counted>0 and {count=counted,paper=bonus} or nil
+   local finalPaper=row.finalPaper+bonus
+   -- A player a friend invited gets their invite chest after their first real match: flew and fought (the beginner
+   -- rooms' "qualified" test, Alan 2026-11-30). An idle one tells them so on the report card (giftWaiting).
+   local profile=row.present and self:profileOf(row.userId)
    if profile and profile.friends and profile.friends.invitedBy>0 and not profile.friends.gifted then
-    self:reward(row.userId,r.id..":invite:"..row.key,{kind="inviteGift"})
+    if row.qualified then self:reward(row.userId,r.id..":invite:"..row.key,{kind="inviteGift"})
+    else self.giftWaiting=self.giftWaiting or {};self.giftWaiting[row.key]=true end
    end
    if finalPaper>0 or row.finalXP>0 then self:reward(row.userId,r.id..":bonus:"..row.key,{kind="finalBonus",finalPaper=finalPaper,finalXP=row.finalXP},r.endedAt,function(input)
     rewards[row.key]={paper=finalPaper*input.multipliers.paper,xp=row.finalXP*input.multipliers.xp,missed=input.multipliers.paper==1 and finalPaper or 0}
+    if self.friendCounts[row.key] then self.friendCounts[row.key].paper=bonus*input.multipliers.paper end
    end) else rewards[row.key]={paper=0,xp=0,missed=0} end
    if row.qualified then self:reward(row.userId,r.id..":qualification:"..row.key,{kind="qualification",matchId=r.id,activeSeconds=row.activeSeconds,events=row.qualifyingEvents}) end
    local ok,summary=pcall(self.missionSummary,self,row,r)
@@ -786,7 +807,8 @@ function Runtime:step(dt)
    for _,private in ipairs(self.engine.round.result.participants) do
     if public.actorId==private.actorId then
      local totals=self:matchTotals(private)
-     copy.paper=totals.paper;copy.missedPaper=totals.missedPaper;copy.xp=totals.xp;copy.friends=self.friendCounts and self.friendCounts[private.key]
+     copy.paper=totals.paper;copy.missedPaper=totals.missedPaper;copy.xp=totals.xp;local friends=self.friendCounts and self.friendCounts[private.key]
+     copy.friends=friends and friends.count;copy.friendPaper=friends and math.floor(friends.paper);copy.giftWaiting=self.giftWaiting and self.giftWaiting[private.key]
     end
    end
    table.insert(result.participants,copy)
