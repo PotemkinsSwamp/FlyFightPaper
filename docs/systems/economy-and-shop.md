@@ -289,7 +289,7 @@ when live commerce is eventually authorized [P8]. Do not invent a dollars-per-Ro
 - **Friends tag (Alan 2026-11-30):** a cream paper scrap with a crayon smiley and the friends' bonus, "0%" to "+50%"
   (`FriendsTag`, from the player attribute `FriendsHere` that `RoundRuntime:friendsTag` keeps: friends flying in the match
   with them, or before they fly, friends in the server). PC: in Roblox's top bar right of the Menu strip's place, 132 x 46
-  points. Phone (100 x 38): top-right on the main menu, bottom-right at the desk, bottom-left while flying. Shown on the
+  points. Phone (100 x 38; 84 x 32 on the main menu, tucked 4 points from the top-right corner above the stats card, its tap grown to 44): top-right on the main menu, bottom-right at the desk, bottom-left while flying, where it fades to 70% see-through (Alan). Shown on the
   main menu and in a match with no menu open; a tap opens Roblox's invite window on the menu and at the desk, nothing while
   flying (it takes no touches there). Hidden in the tutorial room and the winners' moment.
 - **Not done yet:** a live invite test with two real friend accounts (needs the game reachable). Tests: 818 passing (2026-11-30).
