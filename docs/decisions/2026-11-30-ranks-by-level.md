@@ -19,6 +19,17 @@
 - **The badge pictures (Alan, same night):** not plain crayon, "because we have to imagine they still have to look good
   when they're small": a mix of crayon and paper, "like it was made in arts and crafts" (cut and glued paper shapes,
   crayon touches). One picture per rank; Alan sees them before any upload.
+- **The badge look, settled (Alan, 2026-11-30 night):** on a first set of round paper discs he sent a small military
+  emblem as the target, "something cool looking like this, layered, multiple points". Each badge is now a layered
+  cut-paper emblem: a pointed star at the back (4 points for Creased and Folded, then 5, 6, 8, and a 12-point crimson
+  burst for Thunderbird and Phoenix), the rank's folded shape on top, laurels from Swift up (gold for the top two).
+  Alan on that set: "those look good". After the real-size preview (name tag, kill feed, stats card) he picked
+  **B: a thin cream die-cut edge** round every badge, so it keeps its outline over a dark plane ("lets do B"), and
+  said go to upload. Uploaded at 256 px (Roblox shrinks 256 as cleanly as 128 at 20-60 px): pictures and upload ids in
+  `assets/ui/ranks/`; work files, previews and briefs in `.planning/ranks/`.
+- **Swift and Hawk held back (Claude, 2026-11-30):** their blue six-point star reads as a Star of David; after the
+  two image-checker bans ([lessons](../workshop/lessons.md#uploads-and-roblox-moderation)) those two wait for a redraw
+  with a 7-point star (Alan's yes asked).
 - **Claude's calls, in STATE's "Decisions to review":** the player's own screens keep the level number beside the rank
   ("Hawk · Level 27": unlocks still go by level); matches per player per day get counted (Roblox's free analytics)
   before the ranks go in, so there is a before.
