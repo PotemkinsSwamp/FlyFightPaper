@@ -8,6 +8,7 @@ local LEVEL_CAP = require(Root.Generated.Economy).level_cap
 local PRESTIGE_MAX = require(Root.Generated.Economy).prestige_max or 10
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 local PaperUI = require(script.Parent.PaperUI)
+local Ranks = require(Root.Shared.Ranks)
 
 local LevelBar = {}
 
@@ -22,7 +23,8 @@ local function nextUnlock(level)
 	return best
 end
 
-function LevelBar.new(parent, x, y, w, t, inline)
+-- rankGoal: the last line names the next rank ("Next rank: Glider in 3 levels", the report card) instead of the next unlock.
+function LevelBar.new(parent, x, y, w, t, inline, rankGoal)
 	local words = PaperUI.words
 	local barX, barY, barW, barH = x, y + t * 1.3, w, t * 1.7
 	local level = words(parent, "Level", "", x, y, w * 0.45, t * 1.2, t * 1.1)
@@ -35,6 +37,15 @@ function LevelBar.new(parent, x, y, w, t, inline)
 		unlock.Position, unlock.Size = UDim2.fromOffset(barX + barW + t * 0.6, y), UDim2.fromOffset(w - barW - t * 5, barH)
 	end
 	count.TextXAlignment, unlock.TextTruncate = Enum.TextXAlignment.Right, Enum.TextTruncate.AtEnd
+	-- Your rank badge just after "Level 12" (shared/Ranks; Alan saw it on the stats card 2026-11-30): the level's words
+	-- size to their text so the badge follows them.
+	level.AutomaticSize, level.Size = Enum.AutomaticSize.X, UDim2.fromOffset(0, level.Size.Y.Offset)
+	local badge = Ranks.badge(1, 0)
+	badge.AnchorPoint, badge.Position, badge.Size = Vector2.new(0, 0.5), UDim2.new(1, t * 0.35, 0.5, t * 0.1), UDim2.fromOffset(t * 1.6, t * 1.6)
+	badge.Parent = level
+	-- The frame keeps its own long thin shape (its picture is 799 x 79), centred where the bar was laid out.
+	local thin = math.min(barH, barW * 79 / 799)
+	barY, barH = barY + (barH - thin) / 2, thin
 	local frame = PaperUI.image(parent, "XPFrame", Art.xpFrame, barX, barY, barW, barH)
 	frame.ScaleType = Enum.ScaleType.Stretch
 	local fillW, fillH = barW - barW * 0.04, barH * 0.66
@@ -60,11 +71,16 @@ function LevelBar.new(parent, x, y, w, t, inline)
 		at = at or 1
 		local capped = at == LEVEL_CAP
 		level.Text = "Level " .. at
+		Ranks.set(badge, at, prestige)
 		count.Text = capped and "max level" or string.format("%d / %d XP", (into or 0) // 1000, (need or 0) // 1000)
 		fill.Size = UDim2.fromOffset(fillW * (capped and 1 or need and need > 0 and math.clamp(into / need, 0, 1) or 0), fillH)
 		local part = nextUnlock(at)
 		unlock.Text = part and string.format("Next: %s at level %d", part.name, part.min_level)
 			or capped and prestige < PRESTIGE_MAX and "Prestige ready!" or "Everything unlocked!"
+		local nextRank, gap = Ranks.next(at)
+		if rankGoal and nextRank then
+			unlock.Text = string.format("Next rank: %s in %d level%s", nextRank, gap, gap == 1 and "" or "s")
+		end
 	end
 	function self.show(on) for _, piece in self.pieces do piece.Visible = on and (piece ~= count or not inline) and (piece ~= star or ranked) end end
 	return self

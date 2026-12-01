@@ -14,6 +14,7 @@ local RAM_PASS_STUDS,RAM_PASS_SECONDS=2.5,.1
 local Landing=require(Root.Shared.ServiceRules)
 local Catalog=require(Root.Shared.Catalog)
 local Lines=require(Root.Shared.Lines)
+local Ranks=require(Root.Shared.Ranks)
 -- For messages set every tick (scraping, waiting): keep the line already showing instead of picking a new one each tick.
 local function say(p,set) if not Lines.is(set,p.model:GetAttribute("Message") or "") then p.model:SetAttribute("Message",Lines.pick(set)) end end
 local Gameplay=require(Root.Generated.Gameplay)
@@ -175,12 +176,20 @@ function Service:add(player,options)
   local dev=Run:IsStudio() and typeof(player)=="Instance" and player:GetAttribute("DevSkin") -- the Studio "Dev: skin" button (HangarService "devSkin"; test players are tables)
   if type(dev)=="string" then p.skin=dev~="" and dev or nil end
  else p.skin,p.trail=Looks.botLooks(p.tier,function(n) return math.random(n) end) end
+ if not player then p.level,p.prestige=Ranks.botLevel(p.tier,tonumber(id:match("%d+$")) or #id) end -- the same bot keeps its rank (shared/Ranks)
  self.records[id]=self.records[id] or self:newRecord(p)
  self.pilots[key]=p;self.byId[id]=p;self:build(p)
  return p
 end
+-- A pilot's rank: a player's own Level and Prestige (ProfileRuntime sets them), a bot's from its skill (add).
+function Service:rank(p)
+ local player=p.player
+ if typeof(player)=="Instance" then return player:GetAttribute("Level") or 1,player:GetAttribute("Prestige") or 0 end
+ return p.level or 1,p.prestige or 0
+end
 function Service:newRecord(p)
- return {name=p.name,kind=p.kind,tier=p.kind=="bot" and p.tier or nil,shots=0,hits=0,kills=0,assists=0,deaths=0,weaponDeaths=0,collisionDeaths=0,damage=0,points=0}
+ local level,prestige=self:rank(p)
+ return {level=level,prestige=prestige,name=p.name,kind=p.kind,tier=p.kind=="bot" and p.tier or nil,shots=0,hits=0,kills=0,assists=0,deaths=0,weaponDeaths=0,collisionDeaths=0,damage=0,points=0}
 end
 -- Rounds never stop (Alan 2026-10-17, docs/decisions/2026-10-17-rounds-never-stop.md). A new round starts where
 -- everyone is: a clean record, full health (wear gone), Lift and boost.
@@ -237,7 +246,10 @@ function Service:build(p)
  local orientation=Instance.new("AlignOrientation");orientation.Name="NoseOrientation";orientation.Attachment0=attachment;orientation.Mode=Enum.OrientationAlignmentMode.OneAttachment
  orientation.Responsiveness=Gameplay.flight.orientation_response;orientation.MaxTorque=1e6;orientation.MaxAngularVelocity=math.rad(p.stats.turn)*Gameplay.flight.orientation_angular_headroom;orientation.Enabled=false;orientation.Parent=body
  local label=Instance.new("BillboardGui");label.Name="PilotName";label.Size=UDim2.fromOffset(180,26);label.StudsOffset=Vector3.new(0,5,0);label.MaxDistance=800;label.AlwaysOnTop=false;label.Parent=body
- local text=Instance.new("TextLabel");text.Size=UDim2.fromScale(1,1);text.BackgroundTransparency=1;text.Text=p.name;text.TextColor3=color;text.TextStrokeTransparency=.3;text.Font=Enum.Font.GothamMedium;text.TextSize=14;text.Parent=label
+ local text=Instance.new("TextLabel");text.AutomaticSize=Enum.AutomaticSize.X;text.Size=UDim2.fromScale(0,1);text.AnchorPoint=Vector2.new(.5,.5);text.Position=UDim2.new(.5,11,.5,0)
+ text.BackgroundTransparency=1;text.Text=p.name;text.TextColor3=color;text.TextStrokeTransparency=.3;text.Font=Enum.Font.GothamMedium;text.TextSize=14;text.Parent=label
+ -- The rank badge sits just before the name (a child of the name, so hiding the name hides it too; RoundRuntime refreshes it each life).
+ local badge=Ranks.badge(self:rank(p));badge.AnchorPoint=Vector2.new(1,.5);badge.Size=UDim2.fromOffset(20,20);badge.Position=UDim2.new(0,-2,.5,0);badge.Parent=text
  p.hangar=Landing.hangar(p.home,Desk)
  model.Parent=self.planes;model:PivotTo(p.hangar)
  p.model,p.body,p.drive,p.orientation=model,body,drive,orientation

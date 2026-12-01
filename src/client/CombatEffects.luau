@@ -9,6 +9,8 @@ local Rules=require(Root.Shared.CombatRules)
 local Config=require(Root.Generated.Gameplay).combat
 local Aircraft=require(Root.Shared.Aircraft)
 local Lines=require(Root.Shared.Lines)
+local Ranks=require(Root.Shared.Ranks)
+local PaperUI=require(script.Parent.PaperUI)
 local Audio=require(script.Parent.Audio)
 local Motion=require(script.Parent.WeaponMotion)
 local FlightState=require(script.Parent.FlightController).state
@@ -107,6 +109,40 @@ function Effects.start(getPlane)
   if puffs>0 then a.Puff:Emit(puffs) end
  end
  local feed,feedAt,fading={},0,{}
+ -- A kill-feed line in a row of words and rank badges (shared/Ranks), a badge just before each name; the slip's own Words
+ -- keep the plain line unseen (FlightHUD reads it for the pin colour). A line too long for the slip shrinks to fit.
+ local function drawLine(slip,parts,clear)
+  local old=slip:FindFirstChild("Line");if old then old:Destroy() end
+  if not parts then return {} end
+  local row=Instance.new("Frame");row.Name="Line";row.BackgroundTransparency=1
+  row.Position,row.Size,row.ZIndex=UDim2.fromScale(.11,.16),UDim2.fromScale(.82,.74),slip.Words.ZIndex
+  local layout=Instance.new("UIListLayout");layout.FillDirection=Enum.FillDirection.Horizontal;layout.SortOrder=Enum.SortOrder.LayoutOrder
+  layout.HorizontalAlignment,layout.VerticalAlignment,layout.Parent=Enum.HorizontalAlignment.Center,Enum.VerticalAlignment.Center,row
+  local size,pieces=25,{}
+  local function sized()
+   for _,piece in pieces do
+    if piece:IsA("TextLabel") then piece.TextSize=size else piece.Size=UDim2.fromOffset(math.round(size*1.4),math.round(size*1.28)) end
+   end
+  end
+  for k,part in parts do
+   local piece
+   if type(part)=="string" then
+    piece=PaperUI.loud(PaperUI.words(row,"Words"..k,part,0,0,0,0,size));piece.TextColor3=slip.Words.TextColor3
+    piece.AutomaticSize,piece.Size,piece.TextTransparency=Enum.AutomaticSize.X,UDim2.fromScale(0,1),clear
+   else
+    piece=Ranks.badge(part.level,part.prestige);piece.ImageTransparency=clear;piece.Parent=row
+    for _,star in piece:GetChildren() do star.ImageTransparency=clear end
+   end
+   piece.LayoutOrder,piece.ZIndex=k,row.ZIndex;table.insert(pieces,piece)
+  end
+  sized();row.Parent=slip
+  local function fit()
+   local room,need=row.AbsoluteSize.X,layout.AbsoluteContentSize.X
+   if size==25 and room>0 and need>room then size=math.max(12,math.floor(25*room/need));sized() end
+  end
+  layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit);task.defer(fit)
+  return pieces
+ end
  local myId=tostring(Players.LocalPlayer.UserId)
  -- Damage direction: a red bar on a ring around the screen centre, on the side the shot came from.
  local function incoming(gui,attackerId)
@@ -154,15 +190,32 @@ function Effects.start(getPlane)
    -- Lesson crashes and leaving a lesson never reach the kill feed (Alan: they carried into the next match).
    -- The list fills from the top down, newest at the bottom (Alan 2026-10-29); four slips, the oldest drops off the top.
    if event.practice then return end
-   table.insert(feed,Lines.death(event.how or {kind=event.cause=="weapon" and "weapon" or "crash"},event.victimId==myId and "you" or event.victim,event.killer and (event.killerId==myId and "you" or event.killer)))
+   -- The names go in as marks ( victim,  killer) so each gets its badge; your own name stays "you", with no badge.
+   local victim=event.victimId==myId and "you" or event.victim and ""
+   local killer=event.killer and (event.killerId==myId and "you" or "")
+   local raw=Lines.death(event.how or {kind=event.cause=="weapon" and "weapon" or "crash"},victim,killer)
+   local parts,at={},1
+   while true do
+    local mark=raw:find("[]",at)
+    local words=raw:sub(at,(mark or 0)-1)
+    if words~="" then table.insert(parts,words) end
+    if not mark then break end
+    local isVictim=raw:sub(mark,mark)==""
+    local level=isVictim and event.victimLevel or not isVictim and event.killerLevel
+    if level then table.insert(parts,{level=level,prestige=isVictim and event.victimPrestige or event.killerPrestige}) end
+    table.insert(parts,(isVictim and event.victim or event.killer) or "")
+    at=mark+1
+   end
+   table.insert(feed,{text=raw:gsub("",event.victim or ""):gsub("",event.killer or ""),parts=parts})
    while #feed>4 do table.remove(feed,1) end
    -- One notebook slip per line (FlightHUD makes Slip1..4), on FlightHUD's MatchInfo layer, which stays up at the desk too.
    local info=Players.LocalPlayer.PlayerGui:FindFirstChild("MatchInfo");local slips=info and info:FindFirstChild("KillFeed")
    if not slips then return end
    local function paint(i,clear)
     local slip=slips:FindFirstChild("Slip"..i);if not slip then return end
-    slip.Visible=feed[i]~=nil;slip.Words.Text=feed[i] or ""
-    for _,piece in {slip,slip.Pin} do piece.ImageTransparency=clear end;slip.Words.TextTransparency=clear
+    slip.Visible=feed[i]~=nil;slip.Words.Text=feed[i] and feed[i].text or "";slip.Words.TextTransparency=1
+    for _,piece in {slip,slip.Pin} do piece.ImageTransparency=clear end
+    drawLine(slip,feed[i] and feed[i].parts,clear)
    end
    for _,tween in fading do tween:Cancel() end;table.clear(fading)
    for i=1,4 do paint(i,0) end
@@ -172,8 +225,12 @@ function Effects.start(getPlane)
     for i=1,#feed do
      if feedAt~=at then return end
      local slip=slips:FindFirstChild("Slip"..i)
-     for piece,goal in slip and {[slip]={ImageTransparency=1},[slip.Pin]={ImageTransparency=1},[slip.Words]={TextTransparency=1}} or {} do
-      local tween=Tween:Create(piece,TweenInfo.new(.6),goal);table.insert(fading,tween);tween:Play()
+     local line=slip and slip:FindFirstChild("Line")
+     for _,piece in slip and {slip,slip.Pin,table.unpack(line and line:GetDescendants() or {})} or {} do
+      local goal=piece:IsA("TextLabel") and {TextTransparency=1} or piece:IsA("ImageLabel") and {ImageTransparency=1}
+      if goal and piece.Parent and not piece.Parent:IsA("TextLabel") then -- (a word's own shadow and edge copies follow it)
+       local tween=Tween:Create(piece,TweenInfo.new(.6),goal);table.insert(fading,tween);tween:Play()
+      end
      end
      task.wait(.25)
     end

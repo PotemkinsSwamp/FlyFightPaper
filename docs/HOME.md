@@ -55,6 +55,7 @@ otherwise.
 | [Escapes](systems/escapes.md) | Chalk-eraser cloud, ceiling ducts |
 | [Monorail](systems/monorail.md) | The new town's toy train: route, speed, it kills on contact |
 | [Economy and shop](systems/economy-and-shop.md) | Paper, XP, levels, prices, the (switched-off) shop |
+| [Ranks](systems/ranks.md) | Ten fold-rank badges by level, prestige stars, bots' ranks |
 | [Saving](systems/saving.md) | Keeping player progress safely |
 | [Menus and HUD](systems/menus-and-hud.md) | Every screen and what's on it while flying |
 | [Sound and effects](systems/sound-and-effects.md) | Weapon sounds, whoosh, music, visual effects |

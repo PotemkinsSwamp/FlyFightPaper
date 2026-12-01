@@ -12,6 +12,7 @@ local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
 local Art = Assets.unlock
 local Economy = require(Root.Shared.EconomyRules)
+local Ranks = require(Root.Shared.Ranks)
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 local Aircraft = require(Root.Shared.Aircraft)
 local PaperUI = require(script.Parent.PaperUI)
@@ -520,6 +521,10 @@ function Unlock.start(api)
 	line1.TextXAlignment, line2.TextXAlignment = Enum.TextXAlignment.Center, Enum.TextXAlignment.Center
 	PaperUI.fitWords(line1, 570); PaperUI.fitWords(line2, 570)
 	cardTop.ZIndex, cardBottom.ZIndex, noteTape.ZIndex, noteTitle.ZIndex, bits[1].ZIndex, bits[2].ZIndex = 1, 1, 2, 3, 4, 4
+	-- Every fifth level the note is a rank-up (shared/Ranks): the new badge stuck on the card's top right.
+	local noteBadge = Ranks.badge(1, 0)
+	noteBadge.Position, noteBadge.Size, noteBadge.Rotation, noteBadge.ZIndex = UDim2.fromOffset(440, 12), UDim2.fromOffset(92, 92), 6, 4
+	noteBadge.Parent = inner
 	-- The unfold: the part below the fold shows shaded while it swings down to face you, and keeps a faint crease.
 	local FOLDED = 104 -- the fold: what shows while it flies (the title tape and the card's top)
 	local shade = Instance.new("Frame")
@@ -552,11 +557,18 @@ function Unlock.start(api)
 	end
 
 	local function levelNote(newLevel, unlocked)
-		noteTitle.Text = "LEVEL " .. newLevel .. "!"
-		local any = #unlocked > 0
+		local rankUp = Ranks.isRankUp(newLevel)
+		noteTitle.Text = rankUp and "RANK UP!" or "LEVEL " .. newLevel .. "!"
+		local any = #unlocked > 0 or rankUp
 		for _, piece in { cardTop, cardBottom, line1, line2, bits[1], bits[2], shade, crease } do piece.Visible = any end
+		noteBadge.Visible = rankUp
 		line1.Text = #unlocked == 1 and "You unlocked something new!" or ("You unlocked " .. #unlocked .. " new things!")
 		line2.Text = #unlocked == 1 and "See it in the main menu." or "See them in the main menu."
+		if rankUp then
+			Ranks.set(noteBadge, newLevel, player:GetAttribute("Prestige"))
+			line1.Text = "Level " .. newLevel .. ": you're a " .. Ranks.name(newLevel) .. " now!"
+			line2.Text = #unlocked > 0 and "New things unlocked too: see the main menu." or "Your new badge shows by your name."
+		end
 		noteHeight, noteAt, popped = any and 196 or 110, os.clock(), false
 		noteGui.Enabled = true
 		Audio.play("ding")

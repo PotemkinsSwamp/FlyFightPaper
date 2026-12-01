@@ -118,6 +118,10 @@ return {
 		xpFrame = "rbxassetid://87963878165241",
 		xpFill = "rbxassetid://86284438244594",
 	},
+	-- Rank badges, Creased to Phoenix in order (assets/ui/ranks/, docs/decisions/2026-11-30-ranks-by-level.md; shared/Ranks).
+	ranks = { "rbxassetid://132574252628800", "rbxassetid://135208728997569", "rbxassetid://100798239152223",
+		"rbxassetid://121045011281392", "rbxassetid://110327279699187", "rbxassetid://109176123240687", "rbxassetid://73440315665423",
+		"rbxassetid://111225741482964", "rbxassetid://114071302121730", "rbxassetid://93180014113597" },
 	-- The Hangar Range (assets/ui/range/; concept range-stage-view-2). Uploaded by Alan 2026-10-19; stage placed by RangeStage.
 	range = {
 		backdrop = "rbxassetid://94046304178728", board = "rbxassetid://97516109717403", bushes = "rbxassetid://134471401038099",

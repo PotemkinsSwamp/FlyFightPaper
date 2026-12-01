@@ -9,6 +9,7 @@ local MatchRules = require(Root.Shared.MatchRules)
 local Lines = require(Root.Shared.Lines)
 local Rounds = require(Root.Generated.Gameplay).rounds
 local UIArt = require(Root.Shared.UIAssets)
+local Ranks = require(Root.Shared.Ranks)
 local PaperUI = require(script.Parent.PaperUI)
 local Cutscene = require(script.Parent.WinnersCutscene)
 local WinnersSound = require(script.Parent.WinnersSound)
@@ -106,6 +107,12 @@ function RoundEnd.start()
 				return style(cell(page, key .. i, "", COLS[k] + 4, y + 6, COLS[k + 1] - COLS[k] - 8, ROW_PITCH - 12, size, k ~= 2, phoneSize), nil, INK)
 			end
 			local row = { highlight = highlight, place = at(1, "Place", 30, 38), name = at(2, "Name", 30, 38), numbers = {} }
+			-- The pupil's rank badge before the name (shared/Ranks); the name moves over to make room.
+			row.badge = Ranks.badge(1, 0)
+			row.badge.Position, row.badge.Size, row.badge.ZIndex = UDim2.fromOffset(COLS[2] + 2, y + 13), UDim2.fromOffset(32, 32), row.name.ZIndex
+			row.badge.Visible, row.badge.Parent = false, page
+			row.name.Position = row.name.Position + UDim2.fromOffset(34, 0)
+			row.name.Size = row.name.Size - UDim2.fromOffset(34, 0)
 			for k, column in NUMBERS do row.numbers[column[2]] = at(k + 2, column[1], 30, 40) end
 			row.ring = ring(page, "GradeRing" .. i, COLS[7] + 5, y + 7, COLS[8] - COLS[7] - 10, ROW_PITCH - 14)
 			row.grade = style(at(7, "Grade", 38, 44), nil, RED_PEN)
@@ -119,7 +126,7 @@ function RoundEnd.start()
 		it.star.Rotation = -12
 		it.pocket = style(cell(page, "PocketLabel", "Your pocket money:", 46, noteY + 62, 246, 40, 24, false, 28), PRINTED, NAVY)
 		it.earned = style(cell(page, "Earned", "", 296, noteY + 58, 338, 46, 34, false, 38), nil, INK)
-		it.xpBar = LevelBar.new(page, 64, noteY + 112, 556, 34)
+		it.xpBar = LevelBar.new(page, 64, noteY + 112, 556, 34, false, true)
 		PaperUI.phone(page.Level, { TextSize = 44, Size = UDim2.fromOffset(250, 41) })
 		PaperUI.phone(page.XPCount, { TextSize = 36 })
 		PaperUI.phone(page.NextUnlock, { TextSize = 36 })
@@ -328,6 +335,8 @@ function RoundEnd.start()
 			-- A phone's Tab page is small: a long name would shrink too far to read, so it's cut short instead.
 			if state.live and PaperUI.isPhone() and utf8.len(name) and utf8.len(name) > 11 then cut = utf8.offset(name, 11) end
 			row.name.Text = cut and name:sub(1, cut - 1) .. ".." or name
+			row.badge.Visible = p ~= nil and p.level ~= nil
+			if row.badge.Visible then Ranks.set(row.badge, p.level, p.prestige) end
 			for key, label in row.numbers do label.Text = p and tostring(math.floor(p[key] or 0)) or "" end
 			row.grade.Text = p and gradeOf and gradeOf(p) or ""
 			row.ring.Visible = row.grade.Text == "A+"

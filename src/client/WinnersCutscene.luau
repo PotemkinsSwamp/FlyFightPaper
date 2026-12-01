@@ -12,6 +12,7 @@ local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Gameplay = require(Root.Generated.Gameplay)
 local Rounds, Avatars = Gameplay.rounds, Gameplay.avatar_display
 local UIArt = require(Root.Shared.UIAssets).mainmenu
+local Ranks = require(Root.Shared.Ranks)
 local PaperUI = require(script.Parent.PaperUI)
 local Audio = require(script.Parent.Audio)
 
@@ -1744,9 +1745,22 @@ local function makePlates(rows)
 			label.FontFace, label.TextColor3 = PaperUI.font, color
 			if outline then local stroke = Instance.new("UIStroke"); stroke.Thickness, stroke.Parent = 2.5, label end
 			label.Parent = plate
+			return label
 		end
 		words(PLACES[place], 0.06, 0.4, COLORS[place], true)
-		words(row.displayName, 0.44, 0.28, PaperUI.INK)
+		local name = words(row.displayName, 0.44, 0.28, PaperUI.INK)
+		-- The winner's rank badge just before the name (shared/Ranks): the name takes the plate's right part, the badge
+		-- follows the drawn words' left edge.
+		if row.level then
+			name.Position, name.Size = UDim2.fromScale(0.2, 0.44), UDim2.fromScale(0.7, 0.28)
+			local badge = Ranks.badge(row.level, row.prestige)
+			badge.AnchorPoint, badge.Size, badge.Parent = Vector2.new(1, 0.5), UDim2.fromOffset(36, 36), name
+			local function follow()
+				local wide = name.AbsoluteSize.X > 0 and name.TextBounds.X / name.AbsoluteSize.X or 1
+				badge.Position = UDim2.new(0.5 - wide / 2, -4, 0.5, 0)
+			end
+			name:GetPropertyChangedSignal("TextBounds"):Connect(follow); follow()
+		end
 		words(string.format("%d pts", math.floor(row.contribution or 0)), 0.7, 0.22, PaperUI.INK)
 		plate.Parent = gui
 		plates[place] = { frame = plate, scale = size }

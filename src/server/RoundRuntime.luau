@@ -20,6 +20,7 @@ local Loadouts=require(Root.Shared.WeaponLoadouts)
 local Schema=require(Root.Shared.ProfileSchema)
 local Missions=require(Root.Shared.Missions)
 local Playtime=require(Root.Shared.PlaytimeRules)
+local Ranks=require(Root.Shared.Ranks)
 local WALL_GRACE_SECONDS=2 -- ponytail: a fixed grace; move to config/gameplay.json if it needs tuning
 local Runtime={};Runtime.__index=Runtime
 function Runtime.new(flight,combat,bots,profiles,commerce)
@@ -235,6 +236,8 @@ function Runtime:bind(p)
  assert(self.engine:lifeStarted(p.identity))
  p.model:SetAttribute("Team",p.team or "")
  local text=p.body.PilotName:FindFirstChildOfClass("TextLabel")
+ local level,prestige=self.flight:rank(p);local badge=text:FindFirstChild("RankBadge")
+ if badge then Ranks.set(badge,level,prestige) end
  if p.team then
   text.Text=(p.team=="team:1" and "[■] " or "[●] ")..p.name
   text.TextColor3=p.team=="team:1" and Color3.fromRGB(255,120,110) or Color3.fromRGB(110,170,255)
@@ -837,6 +840,9 @@ function Runtime:step(dt)
   if self.engine.phase=="READY" and self.settled and next(self.joined) then self:begin(Root:GetAttribute("DevMode") or self.engine.nextMode or "FFA") end
  end
  local snapshot=table.clone(self.engine:publicSnapshot())
+ -- Every row carries its pilot's rank badge (shared/Ranks), from the flight record kept for the round.
+ local function ranked(row) local record=self.flight.records[row.actorId];if record then row.level,row.prestige=record.level,record.prestige end end
+ for _,row in ipairs(snapshot.pilots or {}) do ranked(row) end
  if self.engine.phase=="VOTE" then self.rings:update(snapshot.voteTotals or {}) end
  snapshot.endsAt=self.engine.round and self.engine.round.endsAt;snapshot.serverTime=os.clock()
  if self.engine.round and self.engine.round.result then
@@ -850,6 +856,7 @@ function Runtime:step(dt)
      copy.friends=friends and friends.count;copy.friendPaper=friends and math.floor(friends.paper);copy.giftWaiting=self.giftWaiting and self.giftWaiting[private.key]
     end
    end
+   ranked(copy)
    table.insert(result.participants,copy)
   end
   snapshot.result=result

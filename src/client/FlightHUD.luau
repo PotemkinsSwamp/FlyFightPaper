@@ -251,10 +251,10 @@ function HUD.start(getPlane, action)
 	for _, piece in { capture, status, threat, lockInfo } do Instance.new("UIScale", piece).Name = "Fit" end -- shrinks it into a small phone's gap
 	-- Top right: the last four knock-downs, oldest on top, one torn notebook slip each (CombatEffects fills and fades them), pinned with a
 	-- blue pin when the line is about you and a red one otherwise.
-	local feed = panel("KillFeed", Vector2.new(1, 0), UDim2.new(1, -16, 0, 10), UDim2.fromOffset(450, 240))
+	local feed = panel("KillFeed", Vector2.new(1, 0), UDim2.new(1, -16, 0, 10), UDim2.fromOffset(530, 240))
 	ScreenFit.atSide(feed)
 	for i = 1, 4 do
-		local slip = note(feed, "Slip" .. i, UIArt.hud.slip, 450, 54, (i - 1) * 58, 26)
+		local slip = note(feed, "Slip" .. i, UIArt.hud.slip, 530, 54, (i - 1) * 58, 26) -- 530 (was 450): room for two rank badges at the same word size
 		slip.Words.UIPadding.PaddingLeft = UDim.new(0.11, 0)
 		local pin = PaperUI.image(slip, "Pin", UIArt.hud.pinRed, 14, -6, 30, 30)
 		slip.Words:GetPropertyChangedSignal("Text"):Connect(function()
