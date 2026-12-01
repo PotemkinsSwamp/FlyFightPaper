@@ -20,3 +20,5 @@ Alan played in Studio after the ranks went in (late on 2026-11-30): chat, a matc
   still showed while it opened (the fold's dark shade), so the shade is gone.
 - The winners' scene hides the kept-drawn pictures while it runs (`WinnersCutscene`).
 - Alan's look after a Play restart (2026-12-01), both fixes: "both are good now".
+- The rest of the playtest the same day (badges over planes, kill feed, report card, winners' plates, Folded-by card,
+  the eraser's lock strip): "all of that is fine. it looks good".
