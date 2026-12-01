@@ -222,6 +222,16 @@ function DevTools.start(menu)
 		devChest.shut()
 		devChest.open()
 	end)
+	-- Alan's ranks playtest (2026-11-30): each press shows the next rank's "RANK UP!" level-up note (5, 10 ... 45, then
+	-- round again). Only the note: nothing is saved or unlocked.
+	local rankButton = switch:Clone()
+	rankButton.Name, rankButton.Position, rankButton.Text, rankButton.Parent =
+		"RankUp", UDim2.new(1, -10, 1, -442), "Dev: rank up", switchGui
+	local rankTurn = 0
+	rankButton.Activated:Connect(function()
+		rankTurn = rankTurn % 9 + 1
+		Root:SetAttribute("DevLevelNote", rankTurn * 5)
+	end)
 	-- DevScreen "screen" or "screen:page" (e.g. "hangar:customize" opens the binder).
 	player:GetAttributeChangedSignal("DevScreen"):Connect(function()
 		local screen, page = string.match(player:GetAttribute("DevScreen") or "", "^([^:]+):?(.*)$")
