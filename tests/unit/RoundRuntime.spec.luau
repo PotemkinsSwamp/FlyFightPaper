@@ -306,6 +306,11 @@ function Spec.run()
   runtime:queueSettlement()
   assert(gifts[1] and not gifts[2] and runtime.giftWaiting["2"] and not runtime.giftWaiting["1"])
  end)
+ test("first minutes count only first-time steps: 1-5 before any finished match, 6 and 7 at the first two",function()
+  local step=Runtime.firstMinutesStep
+  assert(step(1,0)=="Joined" and step(5,0)=="First fold" and step(6,0)=="First match finished" and step(7,1)=="Second match finished")
+  assert(step(1,1)==nil and step(3,4)==nil and step(6,1)==nil and step(7,0)==nil and step(8,2)==nil and step(1,nil)==nil)
+ end)
  return result
 end
 return Spec

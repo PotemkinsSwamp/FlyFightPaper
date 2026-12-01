@@ -367,6 +367,18 @@ match completion, return visits, earned-versus-bought Paper, refold drain, produ
 complaints when available. Do not count bot activity as human retention or sales. Research informs hypotheses;
 conversion and profitability require first-party evidence and actual receipts/costs.
 
+**Counted today** (Roblox's free analytics, `RoundRuntime`; recorded only in the published game, never in Studio;
+charts fill about a day after the first event; bots never count):
+- **A new player's first minutes** (Alan 2026-11-30): the onboarding funnel, Creator Dashboard > the game > Analytics >
+  Funnels. Steps: 1 Joined, 2 Classroom loaded, 3 Pressed Play, 4 Took off, 5 First fold, 6 First match finished,
+  7 Second match finished. Only first-time milestones count (a player with a finished match never counts in steps
+  1-5); the tutorial room never counts. The drop between two steps shows where new players quit (1 to 2 is the
+  loading screen). Step numbers never change meaning: a new step goes on the end.
+- **TutorialStarted** (custom event, field `Lesson - flight` etc.): a player with no finished match starts a lesson.
+  Its users against step 1's show how many new players take the tutorial.
+- **MatchFinished** (custom event, field `Mode - FFA` etc.): every human still in a match at its end; matches per
+  player per day ([ranks decision](../decisions/2026-11-30-ranks-by-level.md)).
+
 ## Rules (progression and purchases)
 *Moved word for word from the old rulebook (GAME_SPEC.md section 8).*
 

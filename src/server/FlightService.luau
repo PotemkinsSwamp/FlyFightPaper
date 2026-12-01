@@ -103,7 +103,7 @@ function Service.new()
   end
   if action=="crashed" then self:crashed(p,value);return end
   local now=workspace:GetServerTimeNow();if now-p.lastAction<0.35 then return end;p.lastAction=now
-  if action=="launch" and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then self:launch(p)
+  if action=="launch" and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then self:launch(p);if self.onLaunch then self.onLaunch(player) end
   elseif action=="fresh" and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then self:destroy(p,{kind="fresh"},"fresh")
   elseif action=="loadout" and player:GetAttribute("Dev")==true and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then
    -- Dev test flights (Studio, or the owner's account live): a desk picker name or a whole hangar build, with every part unlocked.

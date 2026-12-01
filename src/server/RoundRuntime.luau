@@ -133,10 +133,16 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     if ok and yes then self.friendPairs[player.UserId..":"..other.UserId]=true;self.friendPairs[other.UserId..":"..player.UserId]=true end
    end) end
   end
+  task.spawn(function() -- first minutes, step 1 (the save loads in a moment)
+   local deadline=os.clock()+30
+   while player.Parent and not self.profiles:view(player) and os.clock()<deadline do task.wait(.5) end
+   if player.Parent then self:firstMinutes(player,1) end
+  end)
  end
  Players.PlayerAdded:Connect(meet);for _,player in Players:GetPlayers() do meet(player) end
  self.hangar.reward=function(...) self:reward(...) end -- (an opened invite chest thanks the inviter: HangarService)
  flight.onRemoved=function(p) if self.engine.phase=="ACTIVE" then self.engine:withdraw(p.id) end end
+ flight.onLaunch=function(player) self:firstMinutes(player,4) end
  combat.onDamage=function(attacker,victim,amount,at,weapon)
   self:combatEvent("weaponDamage",victim,{attacker=attacker.identity,amount=amount},at)
   self:gearCount(attacker,weapon,"damage",amount)
@@ -165,6 +171,8 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
  self:combatEvent("lifeEnded",victim,{killer=killer and identity(killer),assists=identities,far=far or nil,reason=cause=="fresh" and "fresh_plane" or cause})
  local function lastWeapon(id) for i=#history,1,-1 do if history[i].attacker==id then return history[i].weapon end end end
  if killer then self:gearCount(self.flight.byId[killer],lastWeapon(killer),"folds",1) end
+ local folder=killer and self.flight.byId[killer]
+ if folder and typeof(folder.player)=="Instance" then self:firstMinutes(folder.player,5) end
  for _,id in ipairs(assists) do self:gearCount(self.flight.byId[id],lastWeapon(id),"assists",1) end
 end
 -- Mission counters the match engine doesn't keep: speed boosts and what each piece of gear did
@@ -372,6 +380,19 @@ end
 function Runtime:tutorialRoom()
  return self.matchmaking:isTutorialRoom() or (Run:IsStudio() and Root:GetAttribute("DevTutorialRoom")==true)
 end
+-- A new player's first minutes (Alan 2026-11-30; the release analysis's "count the first minutes"): Roblox's onboarding
+-- funnel, Creator Dashboard > Analytics > Funnels. Only first-time milestones count: steps 1-5 before any finished
+-- match, 6 and 7 as the first and second matches finish. Never in a tutorial room. Players see nothing.
+local FIRST_MINUTES={"Joined","Classroom loaded","Pressed Play","Took off","First fold","First match finished","Second match finished"}
+function Runtime.firstMinutesStep(step,matches)
+ return matches==math.max(step-6,0) and FIRST_MINUTES[step] or nil
+end
+function Runtime:firstMinutes(player,step,matches)
+ local profile=matches==nil and self.profiles:view(player)
+ local name=Runtime.firstMinutesStep(step,matches or profile and profile.statistics and profile.statistics.matches)
+ -- pcall: analytics must never stop the game
+ if name and not self:tutorialRoom() then pcall(Analytics.LogOnboardingFunnelStepEvent,Analytics,player,step,name) end
+end
 -- A brand-new player is asked once the classroom and their save have loaded whether they'd like the tutorial (Alan
 -- 2026-10-19: ask, like most games, don't send them). In a tutorial room: which lesson they picked on the way in.
 function Runtime:firstJoin(player)
@@ -391,6 +412,7 @@ function Runtime:firstJoin(player)
   local deadline=os.clock()+30
   while player.Parent and not self.profiles:view(player) and os.clock()<deadline do task.wait(.5) end
   local profile=self.profiles:view(player)
+  if profile then self:firstMinutes(player,2,profile.statistics.matches) end
   if profile then self:inviteChest(player,by,profile) end -- (first: its note comes before the tutorial question)
   if type(data)=="table" and data.tutorialSeen then return end
   -- Never in Studio (Alan 2026-11-12: he's done it; Studio saves nothing, so it asked every Play). To see the offer
@@ -595,6 +617,10 @@ function Runtime:rangeStage()
 end
 function Runtime:practice(player,lesson)
  if not player:GetAttribute("ClassroomLoaded") or not self.profiles:view(player) then return end
+ -- How many new players take the tutorial (the first-minutes count's yes/no): Creator Dashboard > Analytics > Custom.
+ if not self:tutorialRoom() and self.profiles:view(player).statistics.matches==0 then
+  pcall(Analytics.LogCustomEvent,Analytics,player,"TutorialStarted",1,{[Enum.AnalyticsCustomFieldKeys.CustomField01.Name]="Lesson - "..tostring(lesson)})
+ end
  if self.flight.pilots[player] then self:withdraw(player) end
  -- Replaying the tutorial from a match room opens a private room for it (live). Studio can't move players between
  -- servers, so this room becomes the tutorial room instead: the match pauses where it is and every bot leaves.
@@ -632,6 +658,7 @@ end
 function Runtime:join(player)
  if not player:GetAttribute("ClassroomLoaded") then player:SetAttribute("MenuMessage","The classroom is still loading.");return end
  if not self.profiles:view(player) then return end
+ self:firstMinutes(player,3)
  if not self.matchmaking:admit(player) then return end
  self.joined[player]=true;player:SetAttribute("InMatch",true)
  -- Studio test hook: ReplicatedStorage.FlyFightPaper's DevMode attribute ("TDM"/"CONTROL") picks the first round's mode.
@@ -760,6 +787,7 @@ function Runtime:queueSettlement()
    -- user each day. pcall: an analytics hiccup must never stop a match's rewards.
    local finisher=row.present and Players:GetPlayerByUserId(row.userId)
    if finisher then pcall(Analytics.LogCustomEvent,Analytics,finisher,"MatchFinished",1,{[Enum.AnalyticsCustomFieldKeys.CustomField01.Name]="Mode - "..tostring(r.mode)}) end
+   if finisher and profile and profile.statistics then self:firstMinutes(finisher,profile.statistics.matches+6,profile.statistics.matches) end
    self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",deltas={matches=row.present and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills,deaths=row.deaths},missions=summary,devMission=devMission},nil,nil,function(input)
     if not input.missions then return end
     local contribution=earned and earned[row.actorId]
