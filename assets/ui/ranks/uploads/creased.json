@@ -1,0 +1,24 @@
+{
+  "path": "operations/26e383fb-058c-424c-be66-9d44541a77b1",
+  "operationId": "26e383fb-058c-424c-be66-9d44541a77b1",
+  "done": true,
+  "response": {
+    "path": "assets/132574252628800",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-01T03:11:01.803Z",
+    "assetId": "132574252628800",
+    "displayName": "FlyFightPaper ranks creased",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

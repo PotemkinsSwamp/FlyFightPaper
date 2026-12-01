@@ -1,0 +1,24 @@
+{
+  "path": "operations/a49818de-fe4d-408b-8aee-5e3780629012",
+  "operationId": "a49818de-fe4d-408b-8aee-5e3780629012",
+  "done": true,
+  "response": {
+    "path": "assets/111225741482964",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-01T03:11:07.051Z",
+    "assetId": "111225741482964",
+    "displayName": "FlyFightPaper ranks eagle",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

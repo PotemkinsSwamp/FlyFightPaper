@@ -1,0 +1,24 @@
+{
+  "path": "operations/f68916d9-43ff-42c5-98a6-453e477944c6",
+  "operationId": "f68916d9-43ff-42c5-98a6-453e477944c6",
+  "done": true,
+  "response": {
+    "path": "assets/114071302121730",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-01T03:11:20.366Z",
+    "assetId": "114071302121730",
+    "displayName": "FlyFightPaper ranks thunderbird",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}
