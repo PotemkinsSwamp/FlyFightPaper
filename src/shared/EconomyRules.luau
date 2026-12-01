@@ -326,4 +326,12 @@ function EconomyRules.friendBonusPaper(basePaper, friends)
 	return math.floor(basePaper * config.paper_per_friend * math.min(math.floor(friends), config.max_friends) + 1e-9) -- (0.1 is inexact)
 end
 
+-- Inviter chests repeat forever (Alan 2026-11-30): the n-th friend who opened their gift pays inviter_chests[k], k
+-- climbing 1..5 and starting over; 0 = nobody yet. Also how many of the invite note's chests show filled (a full
+-- round stays full until the next friend).
+function EconomyRules.inviterChestIndex(n)
+	if type(n) ~= "number" or n ~= n or n < 1 then return 0 end
+	return (math.floor(n) - 1) % #DefaultEconomy.friends.inviter_chests + 1
+end
+
 return table.freeze(EconomyRules)

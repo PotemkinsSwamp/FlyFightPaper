@@ -49,13 +49,27 @@ function Spec.run()
   f:value({kind="inviteGift"});f.profile.Data.chests.stock.paper=1
   assert(f:value({kind="openChest",chest="paper",opened=1,source="earned"}).thank==nil)
  end)
- test("the inviter's chests climb paper, paper, sticker, sticker, blue ribbon, each friend once",function()
-  local f=fixture();local got={}
-  for _,friend in ipairs({11,12,12,13,14,15,16}) do table.insert(got,f:value({kind="inviteReward",friend=friend}).chest or "-") end
-  assert(table.concat(got,",")=="paper,paper,-,sticker,sticker,blue_ribbon,-",table.concat(got,","))
+ test("the inviter's chests climb paper, paper, sticker, sticker, blue ribbon and start over, each friend once",function()
+  -- friends 1-12 (12 asked twice, 14 again in the second round): the note fills 1-5 and starts over with friend 6
+  local f=fixture();local got,filled={},{}
+  for _,friend in ipairs({1,2,2,3,4,5,6,7,8,9,10,4,11,12}) do
+   table.insert(got,f:value({kind="inviteReward",friend=friend}).chest or "-")
+   table.insert(filled,Economy.inviterChestIndex(#f.profile.Data.friends.rewarded))
+  end
+  assert(table.concat(got,",")=="paper,paper,-,sticker,sticker,blue_ribbon,paper,paper,sticker,sticker,blue_ribbon,-,paper,paper",table.concat(got,","))
+  assert(table.concat(filled,",")=="1,2,2,3,4,5,1,2,3,4,5,5,1,2",table.concat(filled,","))
   local stock=f.profile.Data.chests.stock
-  assert(stock.paper==2 and stock.sticker==2 and stock.blue_ribbon==1 and #f.profile.Data.friends.rewarded==5)
+  assert(stock.paper==6 and stock.sticker==4 and stock.blue_ribbon==2 and #f.profile.Data.friends.rewarded==12)
+  assert(Economy.inviterChestIndex(0)==0 and Economy.inviterChestIndex(0/0)==0 and Economy.inviterChestIndex(nil)==0)
   assert(f:apply({kind="inviteReward",friend=-3}).status=="error")
+  assert(Schema.validate(f.profile.Data,f.catalog))
+ end)
+ test("the thanked-friends list stops at its cap so the save can't grow without end",function()
+  local f=fixture();local r=f.profile.Data.friends.rewarded
+  for i=1,Schema.MAX_INVITED_FRIENDS do r[i]=1000+i end
+  assert(Schema.validate(f.profile.Data,f.catalog))
+  assert(f:value({kind="inviteReward",friend=5}).chest==nil and #r==Schema.MAX_INVITED_FRIENDS)
+  table.insert(r,9);assert(Schema.validate(f.profile.Data,f.catalog)==nil)
  end)
  test("the group chest comes once",function()
   local f=fixture()

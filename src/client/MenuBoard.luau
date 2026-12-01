@@ -187,8 +187,9 @@ function Board.new(playerGui, actions)
 		levelBar.set(profile and profile.xp or 0)
 		shown.profile = profile
 		-- Each chest in its own colours once that many invited friends have opened theirs; until then a plain grey chest
-		-- shape (the Paper chest's picture, greyed), so a filled one stands out.
-		local thanked = profile and profile.friends and profile.friends.thanked or 0
+		-- shape (the Paper chest's picture, greyed), so a filled one stands out. The chests repeat (Alan 2026-11-30): the
+		-- note shows this round's, a full round staying full until the next friend starts the next.
+		local thanked = Economy.inviterChestIndex(profile and profile.friends and profile.friends.thanked or 0)
 		for i, c in inviteChests do
 			ChestArtwork.picture(c, { id = i <= thanked and EconomyConfig.friends.inviter_chests[i] or "paper" })
 			c.ImageColor3, c.ImageTransparency = i <= thanked and Color3.new(1, 1, 1) or Color3.fromRGB(125, 125, 125), i <= thanked and 0 or 0.35

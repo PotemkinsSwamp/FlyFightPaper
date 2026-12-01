@@ -44,7 +44,7 @@ return JSONTypes.map({
     ["damage_engagement_idle_seconds"] = 5,
     ["damage_engagement_min_actual_damage"] = 30,
     ["friends"] = JSONTypes.map({
-        ["_comment"] = "Bring friends (Alan 2026-11-30, docs/decisions/2026-11-30-bring-friends.md): +10% of the match's Paper per Roblox friend in it, up to 5; an invited new player gets invitee_chest after their first match; the inviter gets inviter_chests[n] for the n-th friend who opened it, up to 5; joining the group pays group_chest once (group_id 0 = no group yet: switched off).",
+        ["_comment"] = "Bring friends (Alan 2026-11-30, docs/decisions/2026-11-30-bring-friends.md): +10% of the match's Paper per Roblox friend in it, up to 5; an invited new player gets invitee_chest after their first match; the inviter gets inviter_chests in order for each friend who opened it, starting over after the last (forever, each friend once); joining the group pays group_chest once (group_id 0 = no group yet: switched off).",
         ["group_chest"] = "sticker",
         ["group_id"] = 0,
         ["invitee_chest"] = "paper",

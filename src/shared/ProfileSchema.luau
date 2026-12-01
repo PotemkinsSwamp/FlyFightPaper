@@ -11,7 +11,11 @@ local Gameplay = require(script.Parent.Parent.Generated.Gameplay)
 local TouchLayout = require(script.Parent.TouchLayout)
 local KeyBinds = require(script.Parent.KeyBinds)
 local Schema = { VERSION = 19, MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
-	MAX_DEPTH = Config.schema.max_depth, MAX_OPERATION_ID = Config.schema.max_id_bytes }
+	MAX_DEPTH = Config.schema.max_depth, MAX_OPERATION_ID = Config.schema.max_id_bytes,
+	-- ponytail: the thanked-friends list keeps every id so each friend pays once; 200 (40 rounds of chests, Roblox's
+	-- old friend limit) keeps it ~10 KB and 200 entries of the save's caps. Past it no more inviter chests; a count +
+	-- recent ids if anyone ever gets there.
+	MAX_INVITED_FRIENDS = 200 }
 local function integer(n) return type(n) == "number" and n == n and n >= 0 and n <= Economy.MAX_SAFE_INTEGER and n % 1 == 0 end
 Schema.integer = integer
 -- Lessons a save can tick (the Training board). Adding one later only widens this list: no migration.
@@ -110,7 +114,7 @@ local function emptyChests()
 		opened = 0, lastSkin = "", lastChest = "", lastRefund = 0 }
 end
 -- Bring friends (Alan 2026-11-30): who invited this player (0 = nobody), their invite chest given and opened, the
--- friends this player invited who were thanked (ordered, at most #inviter_chests), the group's chest taken.
+-- friends this player invited who were thanked (ordered, at most MAX_INVITED_FRIENDS), the group's chest taken.
 local function emptyFriends()
 	return { invitedBy = 0, gifted = false, thanked = false, rewarded = {}, group = false }
 end
@@ -212,7 +216,7 @@ function Schema.validate(record, catalog)
 		assert(p.dailyGift.lastDay==-1 or integer(p.dailyGift.lastDay), "invalid_daily_gift_day")
 		exact(p.friends, {invitedBy=1,gifted=1,thanked=1,rewarded=1,group=1})
 		assert(integer(p.friends.invitedBy) and p.friends.invitedBy>=0 and type(p.friends.gifted)=="boolean" and type(p.friends.thanked)=="boolean" and type(p.friends.group)=="boolean","invalid_friends")
-		assert(type(p.friends.rewarded)=="table" and #p.friends.rewarded<=#EconomyConfig.friends.inviter_chests,"invalid_friends_rewarded")
+		assert(type(p.friends.rewarded)=="table" and #p.friends.rewarded<=Schema.MAX_INVITED_FRIENDS,"invalid_friends_rewarded")
 		local thanked={}
 		for i,id in pairs(p.friends.rewarded) do
 			assert(integer(i) and i>=1 and i<=#p.friends.rewarded and integer(id) and id>0 and not thanked[id],"invalid_friends_rewarded")

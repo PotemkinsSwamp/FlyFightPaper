@@ -591,11 +591,11 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		result={type="InviteJoined",by=p.friends.invitedBy}
 	elseif op.kind=="inviteGift" or op.kind=="inviteReward" or op.kind=="groupReward" then
 		-- One chest each: the invited player's after their first match, the inviter's for each friend who opened theirs
-		-- (inviter_chests in order, each friend once), the group's once.
+		-- (inviter_chests in order, starting over after the last, each friend once), the group's once.
 		local f,friends,chest=p.friends,EconomyConfig.friends,nil
 		if op.kind=="inviteGift" and f.invitedBy>0 and not f.gifted then chest=friends.invitee_chest;f.gifted=true
-		elseif op.kind=="inviteReward" and not table.find(f.rewarded,op.friend) and #f.rewarded<#friends.inviter_chests then
-			chest=friends.inviter_chests[#f.rewarded+1];table.insert(f.rewarded,op.friend)
+		elseif op.kind=="inviteReward" and not table.find(f.rewarded,op.friend) and #f.rewarded<Schema.MAX_INVITED_FRIENDS then
+			table.insert(f.rewarded,op.friend);chest=friends.inviter_chests[Economy.inviterChestIndex(#f.rewarded)]
 		elseif op.kind=="groupReward" and not f.group then chest=friends.group_chest;f.group=true end
 		if chest then local paid,err=payGiftReward(p,v,{chest=chest},op.id);if not paid then return nil,err end end
 		result=op.kind=="inviteGift" and {type="InviteGift",chest=chest,by=f.invitedBy}

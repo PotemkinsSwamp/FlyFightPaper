@@ -267,8 +267,10 @@ when live commerce is eventually authorized [P8]. Do not invent a dollars-per-Ro
   chest in their stock; after an idle one the report card's teacher's note says "Fly and fight a whole match for your
   gift!" (`giftWaiting`). The chest arrives on the
   gift plane ("X invited you!") and opens at Thanks. Opening it returns `thank` (ProfileService `openChest`), and
-  HangarService queues `inviteReward` for the inviter (offline too, by message): chests in `inviter_chests` order, each
-  friend once, up to 5, arriving as "Thanks for inviting X!".
+  HangarService queues `inviteReward` for the inviter (offline too, by message): chests in `inviter_chests` order, starting over
+  after the 5th (forever, Alan 2026-11-30; `EconomyRules.inviterChestIndex`), each friend once, arriving as "Thanks for
+  inviting X!". The thanked list keeps every friend's id, capped at `ProfileSchema.MAX_INVITED_FRIENDS` (200 = 40 rounds)
+  so the save can't grow without end.
 - **Welcome note (Alan's pick B):** while the chest waits, `RoundRuntime:inviteChest` sets the player attributes
   `InviteChest` (friend's name) and `InviteFace` (their id), cleared by ProfileRuntime when `InviteGift` pays; `Welcome`
   for a new player with the friend here. `InviteWelcome` pins the Paper chest, taped shut with a "From Sam / 1 whole
@@ -280,7 +282,8 @@ when live commerce is eventually authorized [P8]. Do not invent a dollars-per-Ro
 - **Group:** `group_id` 0 = off. `InviteFriends.joinGroup` opens Roblox's join window; the server checks membership
   (`RoundRuntime:checkGroup`, on join and on `groupJoined`) and pays `groupReward` once.
 - **Invite buttons:** on the main menu a pinned note in the bottom-left drawing's place (`MenuBoard`: "Bring a friend! A
-  chest for each friend who plays", the 5 `inviter_chests`, pale until `profile.friends.thanked` reaches each, and an
+  chest for each friend who plays", the 5 `inviter_chests` of the current round, pale until that round reaches each (a full round stays full until the
+  next friend), and an
   Invite strip); at the desk an "Invite friends" strip under Missions (`DeskHangar`). Both call `InviteFriends.invite` and
   show only where `InviteFriends.canInvite()` (and in Studio, for checking).
 - **Not done yet:** a live invite test with two real friend accounts (needs the game reachable). Tests: 818 passing (2026-11-30).
