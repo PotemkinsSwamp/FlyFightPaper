@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-11-30 Ranks first look: chat words good; the rank-up note see-through in a match; "replay any lesson" smudge in the dark](2026-11-30-ranks-first-look.md)
 - [2026-11-30 Friends live with a real friend: the tag read +10%; the paid Paper not confirmed on screen](2026-11-30-friends-live-with-a-friend.md)
 - [2026-11-30 Phone join v1232: under 10 s; menus blurry for ~30 s after; the training board never sharp](2026-11-30-phone-join-v1232.md)
 - [2026-11-30 Live frame rate after the town rebuild: 60 in the hangar, over the town and in a 12-plane match; one 0.35 s freeze](2026-11-30-live-frame-rate-hangar-town-match.md)

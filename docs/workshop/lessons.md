@@ -439,6 +439,14 @@ mistake would be easy to make twice.
   that I had passed twice.
 
 ## Studio and the place file
+- **A CanvasGroup can draw its pictures see-through in a match** (the level-up note, 2026-11-30). The same note drew
+  solid on the main menu; in a match its index card showed the loadout picture through it, while a plain ImageLabel of
+  the same picture drew solid. Roblox says a CanvasGroup goes blank past its memory cap and only flattens under Sibling
+  ZIndexBehavior (switching to Sibling didn't help). Don't use CanvasGroup for game UI; grow a plain frame instead.
+- **The 99%-see-through kept-drawn pictures show in a dark scene** (winners' scene, 2026-11-30). `KeepDrawn` and
+  `KeepDrawnPlay` sit over the 3D world; in a lit room 1% is invisible, against a black room the Training picture's
+  words read. Any new dark or black scene hides them while it runs (`WinnersCutscene.keptDrawn`). A faint shape only in
+  the dark: check these first, and ask Alan what words he sees before guessing.
 - **The place's TextChatService.ChatVersion still reads LegacyChatService, yet Play runs the new chat** (rank words in
   chat, 2026-11-30). `TextChatService.OnIncomingMessage` worked in Alan's Play without touching the setting, which
   scripts can't write anyway. Don't ask Alan to change it. Custom chat prefixes end when Roblox makes

@@ -525,22 +525,20 @@ function Unlock.start(api)
 	local noteBadge = Ranks.badge(1, 0)
 	noteBadge.Position, noteBadge.Size, noteBadge.Rotation, noteBadge.ZIndex = UDim2.fromOffset(440, 12), UDim2.fromOffset(92, 92), 6, 4
 	noteBadge.Parent = inner
-	-- The unfold: the part below the fold shows shaded while it swings down to face you, and keeps a faint crease.
+	-- The unfold: the part below the fold swings down to face you and keeps a faint crease. (No dark shade on it while it
+	-- opens: Alan 2026-11-30 saw a grey box.)
 	local FOLDED = 104 -- the fold: what shows while it flies (the title tape and the card's top)
-	local shade = Instance.new("Frame")
-	shade.Name, shade.BorderSizePixel, shade.BackgroundColor3, shade.ZIndex = "Shade", 0, Color3.fromRGB(60, 45, 30), 6
-	shade.Position, shade.Size, shade.Parent = UDim2.fromOffset(10, FOLDED), UDim2.fromOffset(620, 96), inner
 	local crease = Instance.new("Frame")
 	crease.Name, crease.BorderSizePixel, crease.BackgroundColor3, crease.BackgroundTransparency = "Crease", 0, Color3.fromRGB(90, 70, 50), 0.82
 	crease.Position, crease.Size, crease.ZIndex, crease.Parent = UDim2.fromOffset(14, FOLDED), UDim2.fromOffset(612, 2), 5, inner
-	-- The part below the fold grows down from it, the card and its shade stretching; its words show once it's down.
+	-- The part below the fold grows down from it, the card stretching; its words show once it's down.
 	-- (A CanvasGroup clipped it before, but in a match Roblox drew that group's card see-through: Alan 2026-11-30.)
 	local LOWER = 92
 	local lower = Instance.new("Frame")
 	lower.Name, lower.BackgroundTransparency, lower.Position, lower.Size, lower.Parent = "Lower", 1, UDim2.fromOffset(0, FOLDED), UDim2.fromOffset(640, LOWER), inner
 	local lowerWords = Instance.new("Frame")
 	lowerWords.Name, lowerWords.BackgroundTransparency, lowerWords.Parent = "Words", 1, inner
-	for _, piece in { cardBottom, shade, crease } do
+	for _, piece in { cardBottom, crease } do
 		local at, size = piece.Position, piece.Size
 		piece.Parent, piece.Position = lower, UDim2.new(0, at.X.Offset, (at.Y.Offset - FOLDED) / LOWER, 0)
 		if piece ~= crease then piece.Size = UDim2.new(0, size.X.Offset, size.Y.Offset / LOWER, 0) end
@@ -573,7 +571,7 @@ function Unlock.start(api)
 		local rankUp = Ranks.isRankUp(newLevel)
 		noteTitle.Text = rankUp and "RANK UP!" or "LEVEL " .. newLevel .. "!"
 		local any = #unlocked > 0 or rankUp
-		for _, piece in { cardTop, cardBottom, line1, line2, bits[1], bits[2], shade, crease } do piece.Visible = any end
+		for _, piece in { cardTop, cardBottom, line1, line2, bits[1], bits[2], crease } do piece.Visible = any end
 		noteBadge.Visible = rankUp
 		line1.Text = #unlocked == 1 and "You unlocked something new!" or ("You unlocked " .. #unlocked .. " new things!")
 		line2.Text = #unlocked == 1 and "See it in the main menu." or "See them in the main menu."
@@ -614,7 +612,6 @@ function Unlock.start(api)
 		noteScale.Scale, note.Rotation = s, TILT - 18 * fly
 		lower.Size, lower.Visible, lowerWords.Visible = UDim2.fromOffset(640, (noteHeight - folded) * open), open > 0.02, open > 0.9
 		note.Position = UDim2.fromOffset(x - fly * (x + 640 * s + 40), y)
-		shade.BackgroundTransparency = math.clamp(0.25 + open * 0.75, 0, 1) -- dark while it faces away, clear once flat
 		if t >= OPEN - 0.25 and not popped then popped = true; burst() end
 	end)
 
