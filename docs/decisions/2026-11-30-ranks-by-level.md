@@ -29,7 +29,8 @@
   `assets/ui/ranks/`; work files, previews and briefs in `.planning/ranks/`.
 - **Swift and Hawk held back (Claude, 2026-11-30):** their blue six-point star reads as a Star of David; after the
   two image-checker bans ([lessons](../workshop/lessons.md#uploads-and-roblox-moderation)) those two wait for a redraw
-  with a 7-point star (Alan's yes asked).
+  with a 7-point star. Alan picked the 7-point star (over a 6-point burst or uploading as they are); he sees the two
+  redrawn badges before their upload.
 - **Claude's calls, in STATE's "Decisions to review":** the player's own screens keep the level number beside the rank
   ("Hawk · Level 27": unlocks still go by level); matches per player per day get counted (Roblox's free analytics)
   before the ranks go in, so there is a before. **Built 2026-11-30:** each human still in a match at its end logs a
