@@ -266,7 +266,7 @@ Ground rules
 |---|---|---|
 | Starter pack (once per player): 1,500 Paper + 1 trail + 30 min 2x XP | 99 | Cheap first purchase is the hardest step |
 | Paper packs: re-scaled 2026-11-11 ([shop prices plan](../plan/SHOP-PRICES-PLAN.md)) | 99 / 299 / 799 | Bonus grows with size |
-| 2x XP or 2x Paper for 15 / 30 / 60 / 180 / 300 min | 25 / 45 / 79 / 199 / 299 | 5 h nearly the pass price |
+| 2x XP or 2x Paper for 15 / 30 / 60 / 180 / 300 min: re-priced 2026-11-12 ([shop prices plan](../plan/SHOP-PRICES-PLAN.md)) | 10 / 15 / 25 / 69 / 99 | Was 25 / 45 / 79 / 199 / 299 |
 | Permanent 2x XP / 2x Paper | 1,499 / 999 | Alan: permanent costs a lot, XP the most |
 | Early part unlock: replaced 2026-11-11 by the [shop prices plan](../plan/SHOP-PRICES-PLAN.md) | 49-1,699 | Its Paper price at the big pack's rate |
 | Body bundle: one body and its matching parts unlocked early | about 699 | Alan: no unlock-everything button |
