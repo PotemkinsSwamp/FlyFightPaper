@@ -14,6 +14,7 @@ return {
 		card = "rbxassetid://89622531819348",
 		-- One white construction-paper card cut neatly with scissors, tinted per difficulty (MissionsScreen; Alan 2026-11-18).
 		cardWhite = "rbxassetid://84680888117475",
+		smiley = "rbxassetid://130277026116469", -- the friends tag's crayon smiley (Codex drawing, Alan's go 2026-11-30)
 		drawing1 = "rbxassetid://87353912097125",
 		drawing2 = "rbxassetid://84778693355255",
 		photo = "rbxassetid://83093020395376",

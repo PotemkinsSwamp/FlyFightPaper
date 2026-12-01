@@ -36,6 +36,7 @@ function Menu.start()
  dock();GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(dock)
  require(script.Parent.ScreenFit).inRow(openButton) -- the top row: notes stack under it
  local state={screen="home",snapshot=nil,profile=nil,overlay=false,lastPhase=nil}
+ require(script.Parent.FriendsTag).start(player.PlayerGui,function()return state.tagWhere end) -- (where: set by render)
  local render
  local function overlay(open)
   state.overlay=open
@@ -145,6 +146,8 @@ render=function()
   -- Which paper screen shows: waiting for a desk, round results, the in-match clipboard, or the chosen screen.
   local key=queued and "queued" or state.screen=="home" and (inMatch and "pause") or state.screen
   local current=open and paper[key]
+  -- The friends tag shows on the main menu and in a match with no menu open (the desk, flying).
+  state.tagWhere=current and key=="home" and not inMatch and "menu" or inMatch and not open and "match" or nil
   local under=key=="pause" and state.under and paper[state.under] -- stays as it was, under the pause menu
   for _,screen in pairs(paper) do if screen~=current and screen~=under then screen.frame.Visible=false end end
   if current==mapScreen then mapScreen.float(state.fromDesk==true) end -- from the desk: just the map, over the live game

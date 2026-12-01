@@ -1,0 +1,24 @@
+{
+  "path": "operations/10baba9d-7d9a-412e-b0ac-92cab0632eee",
+  "operationId": "10baba9d-7d9a-412e-b0ac-92cab0632eee",
+  "done": true,
+  "response": {
+    "path": "assets/130277026116469",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-01T00:55:42.948Z",
+    "assetId": "130277026116469",
+    "displayName": "FlyFightPaper mainmenu smiley",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

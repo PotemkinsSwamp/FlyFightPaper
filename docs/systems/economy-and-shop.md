@@ -286,6 +286,12 @@ when live commerce is eventually authorized [P8]. Do not invent a dollars-per-Ro
   (x1.15 PC, x1.65 phone), lists the 3 steps, each friend's chest in order, "After 5 it starts again.", the friends' +10%,
   Invite and an X to turn it back); at the desk an "Invite friends" strip under Missions (`DeskHangar`). Both call `InviteFriends.invite` and
   show only where `InviteFriends.canInvite()` (and in Studio, for checking).
+- **Friends tag (Alan 2026-11-30):** a cream paper scrap with a crayon smiley and the friends' bonus, "0%" to "+50%"
+  (`FriendsTag`, from the player attribute `FriendsHere` that `RoundRuntime:friendsTag` keeps: friends flying in the match
+  with them, or before they fly, friends in the server). PC: in Roblox's top bar right of the Menu strip's place, 132 x 46
+  points. Phone (100 x 38): top-right on the main menu, bottom-right at the desk, bottom-left while flying. Shown on the
+  main menu and in a match with no menu open; a tap opens Roblox's invite window on the menu and at the desk, nothing while
+  flying (it takes no touches there). Hidden in the tutorial room and the winners' moment.
 - **Not done yet:** a live invite test with two real friend accounts (needs the game reachable). Tests: 818 passing (2026-11-30).
 
 ### Friend gifts
@@ -402,6 +408,7 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | `src/server/CommerceService.luau` | Real Roblox purchases: receipts, pass checks, buy prompts (off) |
 | `src/client/InviteFriends.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): Roblox's invite window and group join window |
 | `src/client/InviteWelcome.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): an invited player's taped-shut chest on the main menu board and their one-time welcome note |
+| `src/client/FriendsTag.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): the friends tag (crayon smiley and the friends' bonus, 0% to +50%), in one spot per screen; a tap invites on the menu and at the desk |
 | `src/client/GiftMoment.luau` | [A friend's gift arriving](#the-gift-arriving) over the main menu: the board's plane leaves its pin and flies over, the box falls in, Open it!, each Thanks! brings the next gift out, the plane is pinned again (Alan's story 2026-11-13); Studio `DevGiftMoment` / `DevGiftTime` |
 | `tests/unit/CommerceService.spec.luau` | Receipts paid once, saved before granted; passes; prompts; late starter bundles |
 | `tests/unit/Emotes.spec.luau` | Emote IDs, kinds, tier prices, defaults and pure rules |
