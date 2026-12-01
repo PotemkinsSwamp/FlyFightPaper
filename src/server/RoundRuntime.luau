@@ -2,6 +2,7 @@
 local Players=game:GetService("Players")
 local Run=game:GetService("RunService")
 local Http=game:GetService("HttpService")
+local Analytics=game:GetService("AnalyticsService")
 local Root=game.ReplicatedStorage.FlyFightPaper
 local Match=require(script.Parent.MatchService)
 local MatchRules=require(game.ReplicatedStorage.FlyFightPaper.Shared.MatchRules)
@@ -751,6 +752,11 @@ function Runtime:queueSettlement()
    local devPlayer=Run:IsStudio() and Players:GetPlayerByUserId(row.userId)
    local devMission=devPlayer and devPlayer:GetAttribute("DevMissionNextMatch")==true or nil
    if devMission then devPlayer:SetAttribute("DevMissionNextMatch",nil) end
+   -- Matches per player per day, counted before ranks go in (docs/decisions/2026-11-30-ranks-by-level.md): the same
+   -- rule as the matches statistic below. Creator Dashboard > Analytics > Custom shows its count, users and average per
+   -- user each day. pcall: an analytics hiccup must never stop a match's rewards.
+   local finisher=row.present and Players:GetPlayerByUserId(row.userId)
+   if finisher then pcall(Analytics.LogCustomEvent,Analytics,finisher,"MatchFinished",1,{[Enum.AnalyticsCustomFieldKeys.CustomField01.Name]="Mode - "..tostring(r.mode)}) end
    self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",deltas={matches=row.present and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills,deaths=row.deaths},missions=summary,devMission=devMission},nil,nil,function(input)
     if not input.missions then return end
     local contribution=earned and earned[row.actorId]

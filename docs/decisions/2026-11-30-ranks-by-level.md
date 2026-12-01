@@ -32,7 +32,10 @@
   with a 7-point star (Alan's yes asked).
 - **Claude's calls, in STATE's "Decisions to review":** the player's own screens keep the level number beside the rank
   ("Hawk · Level 27": unlocks still go by level); matches per player per day get counted (Roblox's free analytics)
-  before the ranks go in, so there is a before.
+  before the ranks go in, so there is a before. **Built 2026-11-30:** each human still in a match at its end logs a
+  `MatchFinished` custom event (field: the mode) in `RoundRuntime:queueSettlement`, the same rule as the matches
+  statistic; read it in Creator Dashboard > Analytics > Custom (count, users, average per user, per day). It starts
+  counting once Alan publishes.
 
 ## Why
 By level, new players see progress fast (Folded in ~3 matches) and the next rank is always near: people speed up as
