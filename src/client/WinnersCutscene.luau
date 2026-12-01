@@ -1834,15 +1834,24 @@ local function kickSoft(flown)
 	return (1 / (1 - (1 - KICK_NEAR) * come) - 1) / (1 / KICK_NEAR - 1) * (1 - math.clamp((flown - KICK_FLIGHT - KICK_STUCK) / 0.45, 0, 1))
 end
 
+-- The pictures Loading keeps drawn 99% see-through so they stay loaded (KeepDrawn, KeepDrawnPlay) show faintly in the
+-- dark room (Alan 2026-11-30: a smudge with "replay any lesson" in it), so they're hidden while the scene runs.
+local function keptDrawn(on)
+	for _, name in { "KeepDrawn", "KeepDrawnPlay" } do
+		local gui = Players.LocalPlayer.PlayerGui:FindFirstChild(name)
+		if gui then gui.Enabled = on end
+	end
+end
 function Cutscene.play(winners, onStage, seed)
 	Cutscene.stop()
+	keptDrawn(false)
 	Cutscene.tv.stop() -- the emote shop's TV gives the camera back
 	Cutscene.choose(winners, seed)
 	firstSoundAt = nil
 	local room = workspace:FindFirstChild("Arena")
 	local desks = {}
 	for i, name in Rounds.winner_desks do desks[i] = room and room:FindFirstChild(name) end
-	if not room or #desks < 3 then return end
+	if not room or #desks < 3 then keptDrawn(true); return end
 	local camera = workspace.CurrentCamera
 	-- Square on to the row: straight out from the desks towards the room, the row running across the screen.
 	local row = flat(desks[3].Position - desks[2].Position).Unit
@@ -2123,6 +2132,7 @@ function Cutscene.stop()
 	if not active then return end
 	local state = active
 	active = nil
+	keptDrawn(true)
 	RunService:UnbindFromRenderStep("WinnersCutscene")
 	for _, w in state.winners do if w.extra and w.extra.made.stop then w.extra.made.stop(w.extra.st) end end -- a pipeline emote's own clean-up
 	if state.set then state.set:Destroy() end

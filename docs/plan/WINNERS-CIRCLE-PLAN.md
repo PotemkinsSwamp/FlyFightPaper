@@ -10,7 +10,7 @@ About 15 seconds, the same every match:
 2. The winners are already up, each on a stack of books on their desk: 1st's tallest, 3rd's lowest.
    **The books are always there** (Alan 2026-11-19), so emotes can sit on them or kick them over.
 3. Spotlights snap on in order (3rd, 2nd, 1st), each with its paper name plate. The song starts on 1st's light.
-   **Smudge (Alan 2026-11-30):** a faint oval over the back wall behind a tall winner is the spotlight cone's wide bottom (the light stands further back than the winner). His pick: sink the cone bottoms behind the desks so the beam above looks the same; before/after pictures to him first. Not built yet.
+   **Smudge (Alan 2026-11-30):** in the dark room a faint oval and the words "replay any lesson" showed: the menu pictures Loading keeps drawn 99% see-through so they stay loaded (not the spotlight cone, Claude's first wrong guess). Fixed: `WinnersCutscene` hides `KeepDrawn` and `KeepDrawnPlay` while the scene runs; not yet seen by Alan.
 4. Everyone plays their own emote. The camera moves in on 1st for theirs, then pulls back to all three; 2nd and 3rd's
    emotes loop the whole time.
 5. The class reacts when 1st's light comes on: paper balls arc in from desks where players sit, starting off screen,
