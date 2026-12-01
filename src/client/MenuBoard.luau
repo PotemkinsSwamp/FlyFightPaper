@@ -20,7 +20,7 @@ function Board.new(playerGui, actions)
 	local pieces = {
 		image(sheet, "Drawing1", Art.drawing1, 105, 180, 390, 400, -4),
 		image(sheet, "Drawing2", Art.drawing2, 165, 610, 450, 380, 3),
-		image(sheet, "Photo", Art.photo, 1270, 610, 560, 420, 2),
+		image(sheet, "Photo", Art.photo, 1290, 610, 520, 390, 2), -- (a little smaller: the friends tag sits under it)
 		image(sheet, "Title", Art.title, 450, 105, 1010, 340, -1),
 	}
 	-- The stats card drawn at 80% (Alan 2026-11-18: its words fit comfortably), its top kept under the alphabet strip,
@@ -64,7 +64,8 @@ function Board.new(playerGui, actions)
 	-- Phones (Alan 2026-11-28, .planning/playtime/phone-main-menu-big-strips.jpg): 64 x 16 points there, their tap areas
 	-- over each other. So one column of 420 x 107 strips under the card in the last number's order, 137 apart (46-point
 	-- taps that never overlap on an iPhone-size screen), words 72 like Hangar's share of its strip; the photo gives up
-	-- its place. A PC and a tablet keep the two by two.
+	-- its place. A PC and a tablet keep the two by two. Then a little smaller, 380 x 96 and 122 apart (44-point taps
+	-- that meet on an iPhone-size screen), so the friends tag fits under them (Alan 2026-11-30).
 	for _, s in {
 		{ "Shop", Art.strip.yellow, 1466, 481, 3, 1 }, { "Emotes", Art.strip.green, 1654, 481, -2, 3 },
 		{ "Missions", Art.strip.blue, 1466, 537, 3, 2 }, { "Rewards", Art.strip.red, 1654, 537, -2, 4 },
@@ -74,10 +75,15 @@ function Board.new(playerGui, actions)
 		if action then
 			local strip = button(buttons, name, art, name, x, y, 180, 46, tilt, action, 28)
 			table.insert(pieces, strip)
-			PaperUI.phone(strip, { Size = UDim2.fromOffset(420, 107), Position = UDim2.fromOffset(1676, 443 + row * 137) })
-			PaperUI.phone(strip.Label, { TextSize = 72 })
+			PaperUI.phone(strip, { Size = UDim2.fromOffset(380, 96), Position = UDim2.fromOffset(1676, 448 + row * 122) })
+			PaperUI.phone(strip.Label, { TextSize = 64 })
 		end
 	end
+	-- The friends tag (FriendsTag, Alan 2026-11-30): under the photo on a PC, under the strips on a phone.
+	local friendsTag = require(script.Parent.FriendsTag).new(sheet)
+	friendsTag.Size, friendsTag.Position, friendsTag.Rotation = UDim2.fromOffset(150, 52), UDim2.fromOffset(1550, 1040), -1
+	PaperUI.phone(friendsTag, { Size = UDim2.fromOffset(240, 84), Position = UDim2.fromOffset(1676, 1032) })
+	table.insert(pieces, friendsTag)
 	PaperUI.phone(pieces[3], { Visible = false }) -- the photo
 	-- Rewards opens the Treasure Map; a red "!" hops on it while a prize waits there.
 	if actions.rewards then TreasureMap.notify(buttons.Rewards, 30, 64) end
