@@ -33,7 +33,7 @@
   randomly and get extra points"). Friends are checked when a player arrives in a server, never again.
 - **No time limit** on an invite: it counts whenever they join through it (Roblox's invite link never expires), as long as
   they had never finished a match before.
-- **Fake accounts: allowed** (Alan: "let them. That's how much they love the game"). The cap of 5 stays.
+- **Fake accounts: allowed** (Alan: "let them. That's how much they love the game"). The cap of 5 stays (later replaced: the chests repeat after 5, below).
 - **The first match must be a real one** (the player actually flew and fought: the beginner rooms' "qualified" test), and
   the game tells them so.
 - **A welcome note for an invited player** on their first arrival: who invited them and how to get their gift (play one
@@ -43,6 +43,19 @@
   fly!") with the real Paper chest beside it, taped shut with a "From Sam" tag; after the note the chest stays pinned on
   the main menu board until the first real match, then the gift plane opens it as before. (A was the note alone; C the
   gift plane right away, which would play the big moment twice.)
+
+- **After seeing the built pieces (Alan, 2026-11-30, night):** "Okay", then:
+  - **A player with no invite sees the crayon drawing, not the chest** (already so: the chest shows only while an invite
+    gift waits).
+  - **Inviter chests repeat forever:** friend 6 starts again at Paper (Paper, Paper, Sticker, Sticker, Blue Ribbon, then
+    again), each friend once; replaces "the cap of 5 stays". Alan chose this over a stop at 10 or 20 knowing fake
+    accounts could farm it (each must play a whole real match and open its chest).
+  - **A "See how it works" button on the invite note** opens a screen in the game's paper style that explains it all:
+    you invite a friend, they play one full match and get their gift, once they open it you get yours; what each friend
+    pays (the 5-chest round), that it starts again after 5, and the friends' +10% in a match.
+  - **Not just for kids** (Alan, on the screen's look): "you are catering too much to kids because of the theme when
+    plenty of teenagers and adults play roblox as well." The screen keeps the paper theme but reads plainly; its look
+    goes to Alan before it's final.
 
 ## Why
 "Bring friends" is a standard Roblox thing (Alan, release picks), and every invite is a player we didn't have to find.
