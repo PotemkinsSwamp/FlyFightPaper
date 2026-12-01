@@ -68,8 +68,9 @@ function Spec.run()
   local f=fixture();local r=f.profile.Data.friends.rewarded
   for i=1,Schema.MAX_INVITED_FRIENDS do r[i]=1000+i end
   assert(Schema.validate(f.profile.Data,f.catalog))
-  assert(f:value({kind="inviteReward",friend=5}).chest==nil and #r==Schema.MAX_INVITED_FRIENDS)
-  table.insert(r,9);assert(Schema.validate(f.profile.Data,f.catalog)==nil)
+  assert(f:value({kind="inviteReward",friend=5}).chest==nil and #f.profile.Data.friends.rewarded==Schema.MAX_INVITED_FRIENDS)
+  local over=Schema.copy(f.profile.Data);table.insert(over.friends.rewarded,9) -- (the save is a new table after each change)
+  assert(Schema.validate(over,f.catalog)==nil)
  end)
  test("the group chest comes once",function()
   local f=fixture()
