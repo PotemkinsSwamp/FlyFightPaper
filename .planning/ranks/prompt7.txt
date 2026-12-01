@@ -1,0 +1,16 @@
+Use your image generation tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The two attached pictures, 05-swift.png and 06-hawk.png, are rank emblems for a paper-plane game, made like arts-and-crafts: cut construction paper layers glued flat, thick dark brown-black crayon outlines, crayon fold lines. The owner has approved them. They will be shown as small as 20 pixels.
+
+Redraw BOTH of them, changing ONE thing only: the deep blue star behind each bird. Today it has 6 points and looks like two triangles laid over each other. Make it a star with SEVEN points:
+- one single solid star shape cut from one piece of paper (NOT two triangles, NOT overlapping shapes);
+- seven equal, sharp points, evenly spaced, one point straight up;
+- the same deep blue paper, the same size, the same outline thickness as today.
+
+Everything else stays EXACTLY as it is in each picture: the bird (Swift: the sky-blue swift-shaped paper plane with long swept-back wings, nose up; Hawk: the sky-blue hawk with wings spread wide and flat, head up), its fold lines, the sky-blue laurel branches with 3 fat leaves per side tucked behind the star's lower points, the colours, the paper texture, the overall size.
+
+Lay the two out side by side in one row, Swift on the left and Hawk on the right, the same size, with a wide empty gap between them (they must not touch). No words, no numbers, no letters, no extra stars, no sparkles, no glow, no drop shadows, no haze, no background, no ground.
+
+One picture, 1536x1024, fully TRANSPARENT background, both emblems whole and complete with at least 60 pixels of empty transparent space around each one.
+
+When done, say in one line that the picture is generated and anything you could not do as asked.
