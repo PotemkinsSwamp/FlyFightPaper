@@ -10,8 +10,10 @@ sits after "Level 12" on the main menu's stats card and the report card; the rep
 rank from their skill.
 
 ## Where it stands (2026-11-30)
-Built, not yet played: Swift and Hawk redrawn with a 7-point star and all ten badges uploaded; the code below is in,
-waiting on a Play check (PC and phone) and Alan's look. The ruling, the badge look and why:
+Built and checked in a muted Studio Play at PC size (822 tests pass): name tags, kill feed (badges, prestige stars,
+"you" lines), report card rows, its note and next-rank line, winners' plates, the stats card. Not yet seen in Play:
+the Folded-by card, "RANK UP!", the lock strip, phone sizes. All ten badges uploaded (Swift and Hawk with a 7-point
+star). Not built: rank words in Roblox's chat (Alan's pick). Waiting on Alan's playtest. The ruling, the badge look and why:
 [ranks decision](../decisions/2026-11-30-ranks-by-level.md).
 
 ## Rules

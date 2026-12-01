@@ -1129,6 +1129,17 @@ Back to [HOME](../HOME.md)
   and Eevee's "Shadow buffer full" lines are harmless: send the output to a log and read only the last lines.
 
 ## Scripted Play tests (2026-11-16, the skins and trails check)
+- **A client module `require`d from the Studio link is a second copy with its own state** (2026-11-30, ranks): calling
+  `Loading.town(...)` from `execute_luau` showed a fresh loading screen that never heard the town was ready, so Play
+  looked stuck and Alan stopped it. To join a match from a script, fire `RoundAction:FireServer("join")` directly.
+- **The match engine's public rows are frozen** (`MatchService:publicSnapshot`, 2026-11-30): writing a field into one
+  errors on every server step and the round news never reaches players (stuck on loading). Decorate `table.clone`s.
+  The unit tests passed (their stand-in flight has no records), so a server change to the round loop needs a Play join.
+- **Edit keeps a module's old copy after Rojo syncs it** (2026-11-30): a spec run in Edit saw `UIAssets.ranks` as nil.
+  Check with `require(module:Clone())`, and run specs in Play on the Server.
+- **Words with `AutomaticSize` X do not shrink back after their `TextSize` drops** (2026-11-30, kill feed with
+  badges): long lines kept gaps. Measure each piece with `TextService:GetTextBoundsAsync` and set its width
+  (`src/client/NameLine.luau`).
 - **A bot match's "crashes" include rams** (2026-11-25): every collision death counts, and the rammer quirk flies into
   hurt planes on purpose. Read the CRASHES line (each crash says RAM or the part hit, with the bot's skill, style and
   plane) before blaming the town: of 27 crashes in five matches, 20 were rams.
