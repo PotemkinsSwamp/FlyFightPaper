@@ -271,6 +271,23 @@ function Runtime:friendsHere(list,userId,seen)
  end
  return math.min(n,Economy.friends.max_friends)
 end
+-- The friends tag (Alan 2026-11-30, FriendsTag): attribute FriendsHere, 0-5, the friends counting toward this player's
+-- Paper: flying in the match with them (exactly the bonus), or before they fly, the friends in this server.
+function Runtime:friendsTag()
+ local r=self.engine.round
+ local flying={}
+ if r then for _,p in pairs(r.participants) do if p.controllerType=="human" and p.present then flying[p.userId]=true end end end
+ local all=Players:GetPlayers()
+ for _,player in ipairs(all) do
+  local n=0
+  if flying[player.UserId] then n=self:friendsHere(r.participants,player.UserId)
+  elseif self.friendPairs then
+   for _,other in ipairs(all) do if other~=player and self.friendPairs[player.UserId..":"..other.UserId] then n+=1 end end
+   n=math.min(n,Economy.friends.max_friends)
+  end
+  if player:GetAttribute("FriendsHere")~=n then player:SetAttribute("FriendsHere",n) end
+ end
+end
 function Runtime:earnings()
  local r=self.engine.round;if not r then return end
  for _,p in pairs(r.participants) do
@@ -781,6 +798,7 @@ function Runtime:step(dt)
  self.clock+=dt;if self.clock<ServerConfig.round.step_seconds then return end;self.clock%=ServerConfig.round.step_seconds
  Root:SetAttribute("TutorialRoom",self:tutorialRoom())
  for _,player in ipairs(Players:GetPlayers()) do self:countPlaytime(player,ServerConfig.round.step_seconds) end
+ self:friendsTag()
  -- The tutorial room has no match: the round engine waits (Studio's stand-in room resumes its paused match after).
  for _,p in pairs(self.flight.pilots) do if p.pin and p.player and p.model:GetAttribute("State")=="FLYING" then self:rangeTargets(p.player,p) end end
  if self.flight.tutorialRoom then return end
