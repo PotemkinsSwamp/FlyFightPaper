@@ -63,6 +63,12 @@
   grows as it turns. Alan looked at it himself: "It looks fine... that works" (no picture round needed).
 - **Inviter chests: the thanked-friends list stops at 200** (40 rounds) so the save can't grow without end; told to Alan.
 
+- **The friends tag (Alan, same night):** a crayon smiley and the friends' bonus ("0%" to "+50%"). Where: on a PC beside
+  the Menu strip in a match and under the photo on the main menu (the photo a little smaller); on a phone under the
+  right-hand strips on the main menu (they're a little smaller), bottom-right at the desk, bottom-left while flying ("we
+  don't want it overlapping with things"). A tap invites on the menu and at the desk, never in flight, where it fades
+  almost out. Invites from it count for the gift like any other. Alan: "ok its good".
+
 ## Why
 "Bring friends" is a standard Roblox thing (Alan, release picks), and every invite is a player we didn't have to find.
 The research's strong finding is that "your friends fly this" pulls harder than "everyone does"; invite rewards and
