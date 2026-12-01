@@ -1,0 +1,24 @@
+{
+  "path": "operations/04c6a244-216d-4516-a9a3-3a236d06ba10",
+  "operationId": "04c6a244-216d-4516-a9a3-3a236d06ba10",
+  "done": true,
+  "response": {
+    "path": "assets/109176123240687",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-01T03:25:23.527Z",
+    "assetId": "109176123240687",
+    "displayName": "FlyFightPaper ranks hawk",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}
