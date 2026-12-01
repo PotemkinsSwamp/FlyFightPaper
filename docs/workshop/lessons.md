@@ -439,6 +439,10 @@ mistake would be easy to make twice.
   that I had passed twice.
 
 ## Studio and the place file
+- **The place's TextChatService.ChatVersion still reads LegacyChatService, yet Play runs the new chat** (rank words in
+  chat, 2026-11-30). `TextChatService.OnIncomingMessage` worked in Alan's Play without touching the setting, which
+  scripts can't write anyway. Don't ask Alan to change it. Custom chat prefixes end when Roblox makes
+  platform-integrated chat compulsory (May 2027).
 - **A concept's pieces come from Codex on cut-out sheets, not from a script cutting the concept** (Treasure Map, 2026-11-28). Cutting `map-c.png` by colour left ragged edges, ghost letters where words were painted out and smudges where one item hid another (Alan: "poorly cropped assets ... visual discrepencies", then "why didnt you just have codex make the same assets but on a sheet you could easily cut them from"). What worked: per sheet, the concept plus 3x close-ups of each item, "draw the SAME items, each alone and complete, on a fully TRANSPARENT background, 40 px apart, no shadows" (briefs: `.planning/playtime/codex-sheet-*.txt`); 4 to 6 items a 1536 x 1024 sheet; labels asked for blank; the concept still gives every position and size (`.planning/playtime/cut_map.py`). About 65,000-75,000 Codex tokens a sheet. Check each sheet: one came back with words left on a label that was asked blank (its first pass had it right).
 - **A concept screen's first Play shows what a preview can't** (Treasure Map, 2026-11-28). Three things the Python preview
   hid: (1) **letter sizes**: Roblox's `TextSize` is the line's height, not the letters' (Kalam Bold at 39 is about 30 px

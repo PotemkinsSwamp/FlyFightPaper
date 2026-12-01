@@ -14,8 +14,7 @@ rank from their skill. Roblox's chat can't show pictures, so a chat line starts 
 Built and checked in a muted Studio Play at PC size (822 tests pass): name tags, kill feed (badges, prestige stars,
 "you" lines), report card rows, its note and next-rank line, winners' plates, the stats card. Not yet seen in Play:
 the Folded-by card, "RANK UP!", the lock strip, phone sizes. All ten badges uploaded (Swift and Hawk with a 7-point
-star). Rank words in Roblox's chat built 2026-11-30, not yet seen in Play (the place's chat setting still says the old
-chat system; if no rank word shows, set TextChatService > ChatVersion to TextChatService in Studio). Roblox will make
+star). Rank words in Roblox's chat built 2026-11-30; Alan saw them in Play: "looks like its good". Roblox will make
 its platform-integrated chat compulsory in May 2027, and that drops custom chat prefixes, so the chat words stop
 then (the badges elsewhere are unaffected). Waiting on Alan's playtest. The ruling, the badge look and why:
 [ranks decision](../decisions/2026-11-30-ranks-by-level.md).
