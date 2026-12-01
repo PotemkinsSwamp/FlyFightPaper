@@ -460,6 +460,10 @@ pm-global` (the Codex app's own are in `WindowsApps`).
 - **A menu picture at phone size with no Play run** (2026-11-28): in Edit, set the device, clone the screen's module beside the real one (so `script.Parent` works), swap any `LocalPlayer` use out of the clone's `Source`, `require` it and build into `StarterGui`; show the cover, put each piece back to its resting size (the pop-in shrinks them, tweens do not run), `screen_capture`, then destroy the gui and the clone. Scaling mode Fit to window gives a sharp picture (put the mode back after). A layout tried by setting sizes on the built pieces misleads: a button's word room and tap area follow its resting size, which only `PaperUI.set`/`phone` update; patch the clone's code instead. A picture for Alan's OK only; looks code is still proven in Play.
 - **In the game's crayon hand a "1" reads as a capital I** (2026-11-30 review: "1 whole match opens it" read "I whole
   match"): write numbers under 10 as words ("One match opens it") in short labels.
+- **The phone main menu has no free corner** (2026-11-30, friends tag; three rounds with Alan): top-left is Roblox's
+  buttons, top-right the alphabet strip, bottom-right the Rewards strip, bottom-left the invite note. A new menu piece
+  goes into the board's own layout (`MenuBoard`, sheet units, with a `PaperUI.phone` spot) and its neighbours shrink
+  to make room; a floating corner piece lands on something. Look at a phone-size screenshot before picking the spot.
 - **A popup on the main menu needs its own phone sizes** (2026-11-30, welcome note): the board is drawn at about a third
   on a phone, so words there need about 1.5 times their PC size (the menu's phone strips use 46-72); check with the
   `DevPhone` attribute on `ReplicatedStorage.FlyFightPaper` in Play. A sticky note that must grow taller uses

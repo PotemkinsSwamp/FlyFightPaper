@@ -11,7 +11,7 @@
 - **By level, not skill or prestige** (Alan: "We could do it by level"). XP, level pace and unlocks don't change.
 - **Prestige shows as stars on the badge** (Alan: "we'll add prestige as stars on the badge"): a Phoenix who prestiged
   twice wears the Phoenix badge with two gold stars.
-- From the note, not objected to: each rank a small crayon badge of its folded shape, its paper climbing white, green,
+- From the note, not objected to: each rank a small badge of its folded shape, its paper climbing white, green,
   blue, purple, gold; the badge before the name over the plane, in the kill feed, on the report card rows and the
   winners' stand; the level-up note becomes "RANK UP!" every fifth level; the report card shows "Next rank: X in N
   levels"; bots get ranks from their skill. Badge pictures go to Alan before any upload.
