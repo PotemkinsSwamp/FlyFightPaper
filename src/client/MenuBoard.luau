@@ -132,27 +132,96 @@ function Board.new(playerGui, actions)
 	-- Bring a friend (Alan 2026-11-30, his pick of three: docs/decisions/2026-11-30-bring-friends.md): a pinned note in the
 	-- bottom-left drawing's place: what you get, the chests you get (inviter_chests, each filling in as a friend you
 	-- invited opens theirs) and an Invite strip (Roblox's invite window). Where Roblox says you can't invite, the drawing.
+	-- Tapping the note (or its "See how it works" strip, in the old line's place) flips it over (Alan's pick C): the back,
+	-- drawn bigger so its words read on a phone, says how it works, with Invite at the bottom and an X to turn it back.
 	local inviteNote = image(sheet, "InviteNote", UIAssets.range.tag, 175, 600, 430, 441, 3)
+	inviteNote.ScaleType = Enum.ScaleType.Stretch -- (squashed by the flip; both sides keep the art's own shape, 998 x 1024)
+	local flip -- (below)
+	local function side(name, w, h)
+		local frame = Instance.new("Frame")
+		frame.Name, frame.BackgroundTransparency, frame.Size, frame.Parent = name, 1, UDim2.fromOffset(w, h), inviteNote
+		local catch = Instance.new("TextButton") -- the whole side flips it; its strips sit on top
+		catch.Name, catch.Text, catch.BackgroundTransparency, catch.Size, catch.Parent = "Flip", "", 1, UDim2.fromScale(1, 1), frame
+		catch.Activated:Connect(function() flip() end)
+		return frame
+	end
+	local front = side("Front", 430, 441)
 	-- (under the paper's own pin)
-	local inviteTitle = PaperUI.loud(PaperUI.words(inviteNote, "Title", "Bring a friend!", 30, 92, 370, 52, 46))
-	local inviteLine = PaperUI.words(inviteNote, "Line", "A chest for each friend who plays", 30, 146, 370, 40, 30)
-	for _, w in { inviteTitle, inviteLine } do w.TextXAlignment = Enum.TextXAlignment.Center end
+	local inviteTitle = PaperUI.loud(PaperUI.words(front, "Title", "Bring a friend!", 30, 92, 370, 52, 46))
+	inviteTitle.TextXAlignment = Enum.TextXAlignment.Center
+	local howButton = button(front, "HowItWorks", Art.strip.blue, "See how it works", 55, 146, 320, 48, -1, function() flip() end, 28)
 	local inviteChests = {}
 	for i in EconomyConfig.friends.inviter_chests do
-		inviteChests[i] = image(inviteNote, "Chest" .. i, "", 40 + (i - 1) * 72, 200, 70, 70)
+		inviteChests[i] = image(front, "Chest" .. i, "", 40 + (i - 1) * 72, 200, 70, 70)
 	end
-	local inviteButton = button(inviteNote, "Invite", Art.strip.green, "Invite", 25, 290, 380, 90, -1, InviteFriends.invite, 56)
+	local inviteButton = button(front, "Invite", Art.strip.green, "Invite", 25, 290, 380, 90, -1, InviteFriends.invite, 56)
+	-- The back: the steps, each friend's chest in order (in their colours), that it starts again, the friends' +10%.
+	local BACK_W, BACK_H = 600, 615
+	local back = side("Back", BACK_W, BACK_H)
+	back.Visible = false
+	local backTitle = PaperUI.loud(PaperUI.words(back, "Title", "How it works", 40, 108, 520, 50, 44))
+	local steps = PaperUI.words(back, "Steps", "1. Invite a friend who's new to the game\n2. They play one whole match"
+		.. "\n3. They open their gift chest, you get yours", 55, 164, 490, 108, 28)
+	steps.TextYAlignment, steps.TextWrapped = Enum.TextYAlignment.Top, true
+	local chestsLine = PaperUI.words(back, "ChestsLine", "Each friend gives you the next chest:", 40, 276, 520, 34, 28)
+	local chestCount = #EconomyConfig.friends.inviter_chests
+	for i, id in EconomyConfig.friends.inviter_chests do
+		ChestArtwork.picture(image(back, "Chest" .. i, "", (BACK_W - chestCount * 86 + 22) / 2 + (i - 1) * 86, 314, 64, 64), { id = id })
+	end
+	local again = PaperUI.words(back, "Again", "After 5 it starts again.", 40, 384, 520, 34, 28)
+	local together = PaperUI.words(back, "Together", "Friends in your match: +10% Paper each (up to 5)", 60, 424, 480, 66, 28)
+	together.TextWrapped = true
+	for _, w in { backTitle, chestsLine, again, together } do w.TextXAlignment = Enum.TextXAlignment.Center end
+	button(back, "Invite", Art.strip.green, "Invite", 120, 496, 360, 84, -1, InviteFriends.invite, 52)
+	button(back, "Close", Art.boxRed, "X", 498, 66, 54, 54, 2, function() flip() end, 34)
 	-- Phones (the board drawn at about a third): the note bigger, the title, the chests and a 44-point strip;
-	-- the line shorter.
+	-- the back bigger still (its words come out at about 17 points on a phone).
 	local inviteScale = Instance.new("UIScale")
 	inviteScale.Parent = inviteNote
 	PaperUI.onPhone(function(phone) inviteScale.Scale = phone and 1.15 or 1 end)
 	PaperUI.phone(inviteNote, { Position = UDim2.fromOffset(390, 818) })
 	PaperUI.phone(inviteTitle, { TextSize = 60, Position = UDim2.fromOffset(20, 90), Size = UDim2.fromOffset(390, 68) })
-	PaperUI.phone(inviteLine, { Text = "A chest per friend", TextSize = 44, Position = UDim2.fromOffset(20, 158), Size = UDim2.fromOffset(390, 50) })
+	PaperUI.phone(howButton, { Size = UDim2.fromOffset(340, 58), Position = UDim2.fromOffset(215, 189) })
+	PaperUI.phone(howButton.Label, { TextSize = 38 })
 	for i, c in inviteChests do PaperUI.phone(c, { Size = UDim2.fromOffset(72, 72), Position = UDim2.fromOffset(71 + (i - 1) * 72, 256) }) end
 	PaperUI.phone(inviteButton, { Size = UDim2.fromOffset(380, 100), Position = UDim2.fromOffset(215, 350) })
 	PaperUI.phone(inviteButton.Label, { TextSize = 64 })
+	-- The flip: the note squashes to an edge, then opens out as the other side (grown and moved up on the back), and
+	-- taps just after it are ignored (a second tap would land on the new side: design-theory 2.6).
+	local flipped, busy = false, false
+	local function place(toBack) -- where each side rests: size, centre, tilt, scale
+		local phone = PaperUI.isPhone()
+		return toBack and UDim2.fromOffset(BACK_W, BACK_H) or UDim2.fromOffset(430, 441),
+			toBack and (phone and UDim2.fromOffset(520, 540) or UDim2.fromOffset(400, 560)) or UDim2.fromOffset(390, phone and 818 or 820.5),
+			toBack and -1 or 3, toBack and (phone and 1.65 or 1.15) or (phone and 1.15 or 1)
+	end
+	local function show(toBack)
+		flipped, front.Visible, back.Visible = toBack, not toBack, toBack
+		local size, position, rotation, scale = place(toBack)
+		inviteNote.Size, inviteNote.Position, inviteNote.Rotation, inviteScale.Scale = size, position, rotation, scale
+	end
+	flip = function()
+		if busy then return end
+		busy = true
+		local toBack = not flipped
+		front.Visible, back.Visible = false, false
+		local squash = TweenService:Create(inviteNote, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+			{ Size = UDim2.fromOffset(0, inviteNote.Size.Y.Offset) })
+		squash:Play()
+		squash.Completed:Wait()
+		local size, position, rotation, scale = place(toBack)
+		inviteNote.Size = UDim2.fromOffset(0, size.Y.Offset)
+		local open = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		TweenService:Create(inviteNote, open, { Size = size, Position = position, Rotation = rotation }):Play()
+		local grow = TweenService:Create(inviteScale, open, { Scale = scale })
+		grow:Play()
+		grow.Completed:Wait()
+		show(toBack)
+		task.delay(0.3, function() busy = false end)
+	end
+	-- Back to the front whenever the board hides or the screen changes size.
+	cover:GetPropertyChangedSignal("Visible"):Connect(function() if not cover.Visible then show(false) end end)
+	PaperUI.onPhone(function() show(false) end)
 	inviteNote.Visible = false
 	task.spawn(function()
 		-- Studio can't send invites; it shows the note anyway so it can be checked there.

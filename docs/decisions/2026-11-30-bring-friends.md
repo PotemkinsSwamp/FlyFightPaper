@@ -57,6 +57,12 @@
     plenty of teenagers and adults play roblox as well." The screen keeps the paper theme but reads plainly; its look
     goes to Alan before it's final.
 
+- **The "See how it works" look (Alan picked C of three, later that night):** the invite note itself flips over
+  ("I like the idea of the invite note flipping over, like the whole note"), Invite still at the bottom, words big
+  enough on phones. Built: a blue "See how it works" strip in the small line's place, the whole note tappable; the back
+  grows as it turns. Alan looked at it himself: "It looks fine... that works" (no picture round needed).
+- **Inviter chests: the thanked-friends list stops at 200** (40 rounds) so the save can't grow without end; told to Alan.
+
 ## Why
 "Bring friends" is a standard Roblox thing (Alan, release picks), and every invite is a player we didn't have to find.
 The research's strong finding is that "your friends fly this" pulls harder than "everyone does"; invite rewards and
