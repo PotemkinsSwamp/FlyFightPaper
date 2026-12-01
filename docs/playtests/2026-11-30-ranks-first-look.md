@@ -17,5 +17,6 @@ Alan played in Studio after the ranks went in (late on 2026-11-30): chat, a matc
 
 ## What changed because of it
 - The note is a plain frame; the part below the fold grows down from it (`UnlockMoment`). Alan's restart: the grey box
-  still showed while it opened (the fold's dark shade), so the shade is gone. Not yet seen by Alan since.
-- The winners' scene hides the kept-drawn pictures while it runs (`WinnersCutscene`). Not yet seen by Alan.
+  still showed while it opened (the fold's dark shade), so the shade is gone.
+- The winners' scene hides the kept-drawn pictures while it runs (`WinnersCutscene`).
+- Alan's look after a Play restart (2026-12-01), both fixes: "both are good now".

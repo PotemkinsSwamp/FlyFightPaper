@@ -10,13 +10,13 @@ sits after "Level 12" on the main menu's stats card and the report card; the rep
 rank from their skill. Roblox's chat can't show pictures, so a chat line starts with the rank as a coloured word:
 "[Dart] itsfinn: gg", the word in its badge's main colour.
 
-## Where it stands (2026-11-30)
+## Where it stands (2026-12-01)
 Built and checked in a muted Studio Play at PC size (822 tests pass): name tags, kill feed (badges, prestige stars,
 "you" lines), report card rows, its note and next-rank line, winners' plates, the stats card. Not yet seen in Play:
-the Folded-by card, "RANK UP!", the lock strip, phone sizes. All ten badges uploaded (Swift and Hawk with a 7-point
+the Folded-by card, the lock strip, phone sizes. All ten badges uploaded (Swift and Hawk with a 7-point
 star). Rank words in Roblox's chat built 2026-11-30; Alan saw them in Play: "looks like its good". Roblox will make
 its platform-integrated chat compulsory in May 2027, and that drops custom chat prefixes, so the chat words stop
-then (the badges elsewhere are unaffected). Alan's first look (2026-11-30, [playtest](../playtests/2026-11-30-ranks-first-look.md)): the "RANK UP!" note drew see-through in a match; fixed (a plain frame), not yet seen by him. **Dev: rank up** (F8, Studio) shows each rank's note without saving anything. Rest of his playtest still to come. The ruling, the badge look and why:
+then (the badges elsewhere are unaffected). Alan's first look (2026-11-30, [playtest](../playtests/2026-11-30-ranks-first-look.md)): the "RANK UP!" note drew see-through in a match; fixed (a plain frame, no grey shade); Alan 2026-12-01: "both are good now". **Dev: rank up** (F8, Studio) shows each rank's note without saving anything. Rest of his playtest still to come. The ruling, the badge look and why:
 [ranks decision](../decisions/2026-11-30-ranks-by-level.md).
 
 ## Rules
