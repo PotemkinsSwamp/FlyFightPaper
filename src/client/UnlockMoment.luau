@@ -498,7 +498,7 @@ function Unlock.start(api)
 	local noteGui = Instance.new("ScreenGui")
 	noteGui.Name, noteGui.IgnoreGuiInset, noteGui.ResetOnSpawn, noteGui.DisplayOrder, noteGui.Enabled = "LevelUpNote", true, false, 7, false
 	noteGui.Parent = playerGui
-	local note = Instance.new("CanvasGroup") -- clips the unfold
+	local note = Instance.new("Frame")
 	note.Name, note.BackgroundTransparency, note.Size = "Note", 1, UDim2.fromOffset(640, 196)
 	note.Parent = noteGui
 	local noteScale = Instance.new("UIScale")
@@ -533,6 +533,19 @@ function Unlock.start(api)
 	local crease = Instance.new("Frame")
 	crease.Name, crease.BorderSizePixel, crease.BackgroundColor3, crease.BackgroundTransparency = "Crease", 0, Color3.fromRGB(90, 70, 50), 0.82
 	crease.Position, crease.Size, crease.ZIndex, crease.Parent = UDim2.fromOffset(14, FOLDED), UDim2.fromOffset(612, 2), 5, inner
+	-- The part below the fold grows down from it, the card and its shade stretching; its words show once it's down.
+	-- (A CanvasGroup clipped it before, but in a match Roblox drew that group's card see-through: Alan 2026-11-30.)
+	local LOWER = 92
+	local lower = Instance.new("Frame")
+	lower.Name, lower.BackgroundTransparency, lower.Position, lower.Size, lower.Parent = "Lower", 1, UDim2.fromOffset(0, FOLDED), UDim2.fromOffset(640, LOWER), inner
+	local lowerWords = Instance.new("Frame")
+	lowerWords.Name, lowerWords.BackgroundTransparency, lowerWords.Parent = "Words", 1, inner
+	for _, piece in { cardBottom, shade, crease } do
+		local at, size = piece.Position, piece.Size
+		piece.Parent, piece.Position = lower, UDim2.new(0, at.X.Offset, (at.Y.Offset - FOLDED) / LOWER, 0)
+		if piece ~= crease then piece.Size = UDim2.new(0, size.X.Offset, size.Y.Offset / LOWER, 0) end
+	end
+	line1.Parent, line2.Parent = lowerWords, lowerWords
 	local confetti = Instance.new("Frame")
 	confetti.Name, confetti.BackgroundTransparency, confetti.Size, confetti.ZIndex, confetti.Parent = "Confetti", 1, UDim2.fromScale(1, 1), 2, noteGui
 	local COLOURS = { Color3.fromRGB(230, 60, 50), Color3.fromRGB(40, 110, 220), Color3.fromRGB(250, 200, 30), Color3.fromRGB(60, 170, 70), Color3.fromRGB(240, 130, 30), Color3.fromRGB(170, 80, 200) }
@@ -599,7 +612,7 @@ function Unlock.start(api)
 			* (1 - ease((t - leave) / FOLD, Enum.EasingStyle.Quad, Enum.EasingDirection.In))
 		local folded = math.min(FOLDED, noteHeight)
 		noteScale.Scale, note.Rotation = s, TILT - 18 * fly
-		note.Size = UDim2.fromOffset(640, folded + (noteHeight - folded) * open)
+		lower.Size, lower.Visible, lowerWords.Visible = UDim2.fromOffset(640, (noteHeight - folded) * open), open > 0.02, open > 0.9
 		note.Position = UDim2.fromOffset(x - fly * (x + 640 * s + 40), y)
 		shade.BackgroundTransparency = math.clamp(0.25 + open * 0.75, 0, 1) -- dark while it faces away, clear once flat
 		if t >= OPEN - 0.25 and not popped then popped = true; burst() end
