@@ -4,6 +4,9 @@ local UIAssets = require(script.Parent.UIAssets)
 local Ranks = {}
 
 Ranks.NAMES = { "Creased", "Folded", "Dart", "Glider", "Swift", "Hawk", "Falcon", "Eagle", "Thunderbird", "Phoenix" }
+-- Each badge's main colour, for the rank word in Roblox's chat (measured off the badges, dark greens and purples
+-- lifted so they read on the dark chat window).
+Ranks.COLOURS = { "E4E4E4", "FCE4E4", "6CC46C", "CCFC84", "3C9CE4", "9CE4FC", "B070E0", "CCB4FC", "FCCC3C", "FC7C1C" }
 
 -- Levels 1-4 Creased, 5-9 Folded ... 45-50 Phoenix.
 function Ranks.of(level)

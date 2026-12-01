@@ -18,6 +18,19 @@ if game:GetService("RunService"):IsStudio() and workspace:GetAttribute("DevMute"
  game.DescendantAdded:Connect(function(d) pcall(hush,d) end)
 end
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
+-- Rank words in Roblox's chat (Alan 2026-11-30): "[Dart] itsfinn: gg", the word in its badge's colour. Chat can't
+-- show pictures. ponytail: Roblox drops custom chat prefixes once its platform-integrated chat is required (May 2027).
+do
+ local Ranks = require(Root:WaitForChild("Shared"):WaitForChild("Ranks"))
+ game:GetService("TextChatService").OnIncomingMessage = function(message)
+  local player = message.TextSource and Players:GetPlayerByUserId(message.TextSource.UserId)
+  local level = player and player:GetAttribute("Level")
+  if not level then return end
+  local properties = Instance.new("TextChatMessageProperties")
+  properties.PrefixText = string.format('<font color="#%s">[%s]</font> %s', Ranks.COLOURS[Ranks.of(level)], Ranks.name(level), message.PrefixText)
+  return properties
+ end
+end
 require(script.Parent.Loading).show()
 local loadingEvents={Root:WaitForChild("RoundView").OnClientEvent:Connect(function()end),Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function()end),Root:WaitForChild("CombatCosmetics").OnClientEvent:Connect(function()end)}
 local Loading = require(script.Parent.Loading)

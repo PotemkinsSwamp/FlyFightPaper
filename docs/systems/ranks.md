@@ -7,13 +7,17 @@ the round-winner banner, the winners' name plates, the "Folded by X's" card and 
 Falcon, Eagle, Thunderbird, Phoenix (45-50). Each prestige adds a gold star along the badge's foot. Your own badge
 sits after "Level 12" on the main menu's stats card and the report card; the report card's last line says
 "Next rank: Glider in 3 levels". Every fifth level the level-up note says "RANK UP!" with the new badge. Bots wear a
-rank from their skill.
+rank from their skill. Roblox's chat can't show pictures, so a chat line starts with the rank as a coloured word:
+"[Dart] itsfinn: gg", the word in its badge's main colour.
 
 ## Where it stands (2026-11-30)
 Built and checked in a muted Studio Play at PC size (822 tests pass): name tags, kill feed (badges, prestige stars,
 "you" lines), report card rows, its note and next-rank line, winners' plates, the stats card. Not yet seen in Play:
 the Folded-by card, "RANK UP!", the lock strip, phone sizes. All ten badges uploaded (Swift and Hawk with a 7-point
-star). Not built: rank words in Roblox's chat (Alan's pick). Waiting on Alan's playtest. The ruling, the badge look and why:
+star). Rank words in Roblox's chat built 2026-11-30, not yet seen in Play (the place's chat setting still says the old
+chat system; if no rank word shows, set TextChatService > ChatVersion to TextChatService in Studio). Roblox will make
+its platform-integrated chat compulsory in May 2027, and that drops custom chat prefixes, so the chat words stop
+then (the badges elsewhere are unaffected). Waiting on Alan's playtest. The ruling, the badge look and why:
 [ranks decision](../decisions/2026-11-30-ranks-by-level.md).
 
 ## Rules
@@ -33,6 +37,7 @@ star). Not built: rank words in Roblox's chat (Alan's pick). Waiting on Alan's p
 | `src/server/FlightService.luau` | Bots' levels at `add` (`Ranks.pilot` reads any pilot's), the badge in the `PilotName` billboard |
 | `src/server/RoundRuntime.luau` | Refreshes the name-tag badge each life; adds `level`/`prestige` to the roster and results rows |
 | `src/server/CombatService.luau` | Death events carry both pilots' ranks for the kill feed |
+| `src/client/Bootstrap.client.luau` | Rank words in Roblox's chat (`TextChatService.OnIncomingMessage`); colours are `Ranks.COLOURS` |
 | `src/client/NameLine.luau` | Draws a line that names pilots as words and badges (measured, shrinks to fit) |
 | `src/client/CombatEffects.luau` | Kill-feed lines through NameLine (slips 530 wide in `FlightHUD`) |
 | `src/client/FlightHUD.luau`, `src/client/FoldOffer.luau` | The lock strip's target and the "Folded by X's" card (the server sends `LockLevel`) |
