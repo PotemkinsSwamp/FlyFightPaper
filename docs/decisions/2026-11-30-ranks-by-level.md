@@ -33,6 +33,12 @@
   redrawn badges before their upload. **Done 2026-11-30:** Codex redrew only the star (seven points, none at the
   bottom); a reviewer found no symbol; Alan saw all ten at real size ("looks fine to me") and both were uploaded, so
   all ten ids are in `assets/ui/ranks/uploads/`.
+- **Built 2026-11-30, and Alan's rulings that night:** bots' ranks "spread, like real players" (rookies levels 1-14,
+  veterans 10-34, aces 30-50, one ace in four with 1-2 prestige stars); "the ranks need to be everywhere there is a
+  name" (so also the teacher's note, the winner banner, the Folded-by card and the lock strip:
+  [ranks](../systems/ranks.md)); the report card's last line keeps "Next rank: X in N levels" in place of the next
+  unlock (the main menu card still shows the unlock); Roblox's chat, which can't show pictures, gets the rank as
+  coloured words before the name ("[Dart] itsfinn: gg", not built yet).
 - **Claude's calls, in STATE's "Decisions to review":** the player's own screens keep the level number beside the rank
   ("Hawk · Level 27": unlocks still go by level); matches per player per day get counted (Roblox's free analytics)
   before the ranks go in, so there is a before. **Built 2026-11-30:** each human still in a match at its end logs a
