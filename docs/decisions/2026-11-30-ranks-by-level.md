@@ -16,6 +16,13 @@
   winners' stand; the level-up note becomes "RANK UP!" every fifth level; the report card shows "Next rank: X in N
   levels"; bots get ranks from their skill. Badge pictures go to Alan before any upload.
 
+- **The badge pictures (Alan, same night):** not plain crayon, "because we have to imagine they still have to look good
+  when they're small": a mix of crayon and paper, "like it was made in arts and crafts" (cut and glued paper shapes,
+  crayon touches). One picture per rank; Alan sees them before any upload.
+- **Claude's calls, in STATE's "Decisions to review":** the player's own screens keep the level number beside the rank
+  ("Hawk · Level 27": unlocks still go by level); matches per player per day get counted (Roblox's free analytics)
+  before the ranks go in, so there is a before.
+
 ## Why
 By level, new players see progress fast (Folded in ~3 matches) and the next rank is always near: people speed up as
 a goal gets close (P10, medium). A skill rating would drop ranks on a loss and park the bottom players at Creased
