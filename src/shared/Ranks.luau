@@ -19,6 +19,14 @@ function Ranks.next(level)
 	return Ranks.NAMES[index + 1], index * 5 - math.floor(level or 1)
 end
 
+-- A pilot's level and prestige: a player's own Level and Prestige attributes (ProfileRuntime sets them), a bot's from its
+-- skill (FlightService:add sets p.level and p.prestige).
+function Ranks.pilot(p)
+	local player = p and p.player
+	if typeof(player) == "Instance" then return player:GetAttribute("Level") or 1, player:GetAttribute("Prestige") or 0 end
+	return p and p.level or 1, p and p.prestige or 0
+end
+
 -- Bots wear a rank from their skill (Alan 2026-11-30, "spread, like real players"): rookies 1-14, veterans 10-34, aces
 -- 30-50 and one ace in four has 1-2 prestige stars. Same seed, same rank, so a bot keeps it all match.
 local BOT_LEVELS = { rookie = { 1, 14 }, experienced = { 10, 34 }, ace = { 30, 50 } }

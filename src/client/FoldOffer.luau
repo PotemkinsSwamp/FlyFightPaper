@@ -6,6 +6,7 @@
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Players = game:GetService("Players")
 local PaperUI = require(script.Parent.PaperUI)
+local NameLine = require(script.Parent.NameLine)
 local Unlock = require(script.Parent.UnlockMoment)
 local Customize = require(script.Parent.HangarCustomize) -- (a part's Robux price)
 local Assets = require(Root.Shared.UIAssets)
@@ -36,8 +37,8 @@ function FoldOffer.new(playerGui)
 		return label
 	end
 	local self = {}
-	-- part: the Catalog part that folded you; killer: its pilot's name.
-	function self.show(part, killer)
+	-- part: the Catalog part that folded you; killer: its pilot's name, level and prestige (for the rank badge).
+	function self.show(part, killer, level, prestige)
 		if seen[part.id] or owned[part.id] then return end
 		local item
 		for _, each in Unlock.items(0, 999) do if each.part.id == part.id then item = each end end
@@ -69,7 +70,8 @@ function FoldOffer.new(playerGui)
 		end)
 		-- Down the middle (Alan 2026-11-12: the buy button in the middle of your view, not off to the right): who, what,
 		-- when and how much, then the buttons.
-		words(card, "Tag", "Folded by " .. killer .. "'s", 320, 10, 840, 52, 40, WHITE, 3)
+		local tag = words(card, "Tag", "Folded by " .. killer .. "'s", 320, 10, 840, 52, 40, WHITE, 3)
+		if level then NameLine.draw(tag, NameLine.parts("Folded by \1's", { ["\1"] = { killer, level, prestige } }), 840 * 0.96) end
 		words(card, "Name", part.name, 320, 58, 840, 84, 74, YELLOW, 5)
 		local short = part.paper_price - paper
 		words(card, "Line", (level < part.min_level and "Unlocks at level " .. part.min_level .. "  -  " or "")

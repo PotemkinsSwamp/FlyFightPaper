@@ -236,7 +236,7 @@ function Runtime:bind(p)
  assert(self.engine:lifeStarted(p.identity))
  p.model:SetAttribute("Team",p.team or "")
  local text=p.body.PilotName:FindFirstChildOfClass("TextLabel")
- local level,prestige=self.flight:rank(p);local badge=text:FindFirstChild("RankBadge")
+ local level,prestige=Ranks.pilot(p);local badge=text:FindFirstChild("RankBadge")
  if badge then Ranks.set(badge,level,prestige) end
  if p.team then
   text.Text=(p.team=="team:1" and "[■] " or "[●] ")..p.name
@@ -841,8 +841,8 @@ function Runtime:step(dt)
  end
  local snapshot=table.clone(self.engine:publicSnapshot())
  -- Every row carries its pilot's rank badge (shared/Ranks), from the flight record kept for the round.
- local function ranked(row) local record=self.flight.records[row.actorId];if record then row.level,row.prestige=record.level,record.prestige end end
- for _,row in ipairs(snapshot.pilots or {}) do ranked(row) end
+ local function ranked(row) local record=self.flight.records and self.flight.records[row.actorId];if record then row.level,row.prestige=record.level,record.prestige end end
+ local pilots={};for i,row in ipairs(snapshot.pilots or {}) do pilots[i]=table.clone(row);ranked(pilots[i]) end;snapshot.pilots=pilots -- (the engine's rows are frozen)
  if self.engine.phase=="VOTE" then self.rings:update(snapshot.voteTotals or {}) end
  snapshot.endsAt=self.engine.round and self.engine.round.endsAt;snapshot.serverTime=os.clock()
  if self.engine.round and self.engine.round.result then

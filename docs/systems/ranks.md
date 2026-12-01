@@ -1,8 +1,9 @@
 # Ranks
 
 ## What the player sees
-A small cut-paper badge before every pilot's name: over the planes, in the kill feed, on the report card rows and on
-the winners' name plates. Ten ranks, one per five levels: Creased (levels 1-4), Folded, Dart, Glider, Swift, Hawk,
+A small cut-paper badge before every pilot's name, wherever a name shows (Alan 2026-11-30: "the ranks need to be
+everywhere there is a name"): over the planes, the kill feed, the report card rows and its "Top of the class" note,
+the round-winner banner, the winners' name plates, the "Folded by X's" card and your eraser's lock strip. Ten ranks, one per five levels: Creased (levels 1-4), Folded, Dart, Glider, Swift, Hawk,
 Falcon, Eagle, Thunderbird, Phoenix (45-50). Each prestige adds a gold star along the badge's foot. Your own badge
 sits after "Level 12" on the main menu's stats card and the report card; the report card's last line says
 "Next rank: Glider in 3 levels". Every fifth level the level-up note says "RANK UP!" with the new badge. Bots wear a
@@ -27,11 +28,13 @@ waiting on a Play check (PC and phone) and Alan's look. The ruling, the badge lo
 |---|---|
 | `src/shared/Ranks.luau` | Names, rank from level, next rank, bot levels, the badge picture with prestige stars |
 | `src/first/UIAssets.luau` (`ranks`) | The ten badge pictures in order (sources and upload records in `assets/ui/ranks/`) |
-| `src/server/FlightService.luau` | Bots' levels at `add`, `rank(p)`, the badge in the `PilotName` billboard |
+| `src/server/FlightService.luau` | Bots' levels at `add` (`Ranks.pilot` reads any pilot's), the badge in the `PilotName` billboard |
 | `src/server/RoundRuntime.luau` | Refreshes the name-tag badge each life; adds `level`/`prestige` to the roster and results rows |
 | `src/server/CombatService.luau` | Death events carry both pilots' ranks for the kill feed |
-| `src/client/CombatEffects.luau` | Kill-feed lines as words and badges in a row (slips 530 wide in `FlightHUD`) |
-| `src/client/RoundEnd.luau`, `src/client/LevelBar.luau` | Report card rows; your badge after "Level N"; the next-rank line |
+| `src/client/NameLine.luau` | Draws a line that names pilots as words and badges (measured, shrinks to fit) |
+| `src/client/CombatEffects.luau` | Kill-feed lines through NameLine (slips 530 wide in `FlightHUD`) |
+| `src/client/FlightHUD.luau`, `src/client/FoldOffer.luau` | The lock strip's target and the "Folded by X's" card (the server sends `LockLevel`) |
+| `src/client/RoundEnd.luau`, `src/client/LevelBar.luau` | Report card rows, its note and the winner banner; your badge after "Level N"; the next-rank line |
 | `src/client/WinnersCutscene.luau` | The badge before each winner's name on the plates |
 | `src/client/UnlockMoment.luau` | "RANK UP!" level-up note |
 | `tests/unit/Ranks.spec.luau` | Rank per level, next rank, bot spans, stars |

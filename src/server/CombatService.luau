@@ -3,6 +3,7 @@ local Run=game:GetService("RunService")
 local Root=RS.FlyFightPaper
 local Rules=require(Root.Shared.CombatRules)
 local Lines=require(Root.Shared.Lines)
+local Ranks=require(Root.Shared.Ranks)
 local FlightRules=require(Root.Shared.FlightRules)
 local Config=require(Root.Generated.Gameplay).combat
 local PaperSigns=require(Root.Generated.Gameplay).world.paper_targets
@@ -236,6 +237,7 @@ function Service:lock(p,info,now)
  if info.lockPilot~=candidate then info.lockPilot=candidate;info.lockAt=now end
  local progress=candidate and math.clamp((now-info.lockAt)/Config.eraser_lock_seconds,0,1) or 0
  p.model:SetAttribute("LockProgress",progress);p.model:SetAttribute("LockName",candidate and candidate.name or "")
+ local lockLevel,lockPrestige=Ranks.pilot(candidate);p.model:SetAttribute("LockLevel",candidate and lockLevel or nil);p.model:SetAttribute("LockPrestige",candidate and lockPrestige or nil)
  p.model:SetAttribute("LockTarget",candidate and candidate.id or "")
  -- The target is told while it is being locked (quiet warning) and once the lock is complete (loud warning).
  if candidate then candidate.model:SetAttribute(progress>=1 and "IncomingLockUntil" or "LockingUntil",now+.25) end
@@ -393,7 +395,7 @@ function Service:death(p,cause)
  if self.onDeath then self.onDeath(p,cause,killer,assists,info and info.history or {},damage,total,finisher,far) end
  for _,shot in pairs(self.shots) do if shot.owner==p.id then self:finish(shot) end end
  if info then info.held={false,false};info.history={} end
- local victimLevel,victimPrestige=self.flight:rank(p);local killerRecord=killer and self.flight.records[killer]
+ local victimLevel,victimPrestige=Ranks.pilot(p);local killerRecord=killer and self.flight.records[killer]
  self:emit({kind="death",victim=p.name,victimId=p.id,victimLevel=victimLevel,victimPrestige=victimPrestige,killer=killerRecord and killerRecord.name or nil,killerId=killer,killerLevel=killerRecord and killerRecord.level,killerPrestige=killerRecord and killerRecord.prestige,cause=cause,how=p.deathHow,position=p.body.Position,practice=p.practice or p.foeOf and how.kind=="left" or nil})
 end
 -- Earliest plane on a shot's path this step, tested where each target was when the shooter saw it.

@@ -181,14 +181,8 @@ function Service:add(player,options)
  self.pilots[key]=p;self.byId[id]=p;self:build(p)
  return p
 end
--- A pilot's rank: a player's own Level and Prestige (ProfileRuntime sets them), a bot's from its skill (add).
-function Service:rank(p)
- local player=p.player
- if typeof(player)=="Instance" then return player:GetAttribute("Level") or 1,player:GetAttribute("Prestige") or 0 end
- return p.level or 1,p.prestige or 0
-end
 function Service:newRecord(p)
- local level,prestige=self:rank(p)
+ local level,prestige=Ranks.pilot(p)
  return {level=level,prestige=prestige,name=p.name,kind=p.kind,tier=p.kind=="bot" and p.tier or nil,shots=0,hits=0,kills=0,assists=0,deaths=0,weaponDeaths=0,collisionDeaths=0,damage=0,points=0}
 end
 -- Rounds never stop (Alan 2026-10-17, docs/decisions/2026-10-17-rounds-never-stop.md). A new round starts where
@@ -249,7 +243,7 @@ function Service:build(p)
  local text=Instance.new("TextLabel");text.AutomaticSize=Enum.AutomaticSize.X;text.Size=UDim2.fromScale(0,1);text.AnchorPoint=Vector2.new(.5,.5);text.Position=UDim2.new(.5,11,.5,0)
  text.BackgroundTransparency=1;text.Text=p.name;text.TextColor3=color;text.TextStrokeTransparency=.3;text.Font=Enum.Font.GothamMedium;text.TextSize=14;text.Parent=label
  -- The rank badge sits just before the name (a child of the name, so hiding the name hides it too; RoundRuntime refreshes it each life).
- local badge=Ranks.badge(self:rank(p));badge.AnchorPoint=Vector2.new(1,.5);badge.Size=UDim2.fromOffset(20,20);badge.Position=UDim2.new(0,-2,.5,0);badge.Parent=text
+ local badge=Ranks.badge(Ranks.pilot(p));badge.AnchorPoint=Vector2.new(1,.5);badge.Size=UDim2.fromOffset(20,20);badge.Position=UDim2.new(0,-2,.5,0);badge.Parent=text
  p.hangar=Landing.hangar(p.home,Desk)
  model.Parent=self.planes;model:PivotTo(p.hangar)
  p.model,p.body,p.drive,p.orientation=model,body,drive,orientation

@@ -165,6 +165,7 @@ function HUD.start(getPlane, action)
 	-- laid out for 1080p and scaled to the screen height, so the HUD keeps the same share of any screen.
 	local ScreenFit = require(script.Parent.ScreenFit)
 	local PaperUI = require(script.Parent.PaperUI)
+	local NameLine = require(script.Parent.NameLine)
 	local UIArt = require(Root.Shared.UIAssets)
 	local function panel(name, anchor, position, size)
 		local frame = Instance.new("Frame")
@@ -219,7 +220,7 @@ function HUD.start(getPlane, action)
 				and event.killerId ~= event.victimId and event.how and Catalog:get(event.how.weapon or "")
 			if part and not owned[part.id] then
 				Players.LocalPlayer:SetAttribute("FoldGoal", part.id) -- the shop's Featured card picks it up (this client only)
-				foldOffer.show(part, event.killer)
+				foldOffer.show(part, event.killer, event.killerLevel, event.killerPrestige)
 			end
 		end
 	end)
@@ -231,6 +232,7 @@ function HUD.start(getPlane, action)
 	local subCap = Instance.new("UITextSizeConstraint")
 	subCap.MaxTextSize, subCap.Parent = 28, sub
 	local lockInfo = note(top, "LockInfo", UIArt.hud.notebook, 640, 62, 158, 32)
+	local lockLine -- the lock strip's last line with a name in it (NameLine redraws only on a change)
 	-- Airspace Control: a notebook strip under the round strip: red cells | who holds the zone | blue cells, each
 	-- side filling toward the control target (whole cells). The notes below it move down to make room.
 	local capture = note(top, "Capture", UIArt.hud.notebook, 640, 70, 84, 30)
@@ -887,10 +889,16 @@ function HUD.start(getPlane, action)
 		if lesson then threat.Size = UDim2.fromOffset(450, 149) end
 		local target=plane:GetAttribute("LockName") or ""
 		local mine=os.clock()-(Players.LocalPlayer:GetAttribute("EraserAwayAt") or -9)<1.2 and "ERASER AWAY"
-			or progress>=1 and string.format("LOCKED: %s  (%s)",target,eraserButton)
-			or progress>0 and string.format("Locking %d%%: %s  (hold %s)",math.floor(progress*100),target,eraserButton) or nil
-		lockInfo.Visible, lockInfo.Words.Text = headline==nil and mine~=nil, mine or ""
+			or progress>=1 and string.format("LOCKED: \1  (%s)",eraserButton)
+			or progress>0 and string.format("Locking %d%%: \1  (hold %s)",math.floor(progress*100),eraserButton) or nil
+		lockInfo.Visible, lockInfo.Words.Text = headline==nil and mine~=nil, mine and mine:gsub("\1",function() return target end) or ""
 		lockInfo.Words.TextColor3 = progress>=1 and Color3.fromRGB(200, 40, 20) or PaperUI.INK
+		-- The target's rank badge before its name (NameLine), redrawn only when the line changes.
+		local marked=mine and plane:GetAttribute("LockLevel") and mine:find("\1") and mine or nil
+		if marked~=lockLine then
+			lockLine=marked
+			NameLine.draw(lockInfo.Words,marked and NameLine.parts(marked,{["\1"]={target,plane:GetAttribute("LockLevel"),plane:GetAttribute("LockPrestige")}}),640*.86)
+		end
 	end)
 end
 return HUD

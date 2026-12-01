@@ -10,6 +10,7 @@ local Lines = require(Root.Shared.Lines)
 local Rounds = require(Root.Generated.Gameplay).rounds
 local UIArt = require(Root.Shared.UIAssets)
 local Ranks = require(Root.Shared.Ranks)
+local NameLine = require(script.Parent.NameLine)
 local PaperUI = require(script.Parent.PaperUI)
 local Cutscene = require(script.Parent.WinnersCutscene)
 local WinnersSound = require(script.Parent.WinnersSound)
@@ -355,6 +356,7 @@ function RoundEnd.start()
 	local function note(it, text, star)
 		it.note.Text, it.star.Visible = text, star
 		it.note.Size = UDim2.fromOffset(star and 300 or 388, 44)
+		NameLine.draw(it.note, nil, 0)
 	end
 	local function layOut(name, count)
 		for k, spot in LAYOUT[name == "live" and PaperUI.isPhone() and "livePhone" or name] do
@@ -448,6 +450,9 @@ function RoundEnd.start()
 				fillRows(it, team, function(_, line) return line end, gradeOf) -- places inside the team
 			else
 				note(it, list[1] and "Top of the class: " .. (list[1] == state.mine and "you" or list[1].displayName) .. "!" or "", false)
+				if list[1] and list[1] ~= state.mine and list[1].level then -- the top pupil's rank badge before the name
+					NameLine.draw(it.note, NameLine.parts("Top of the class: \1!", { ["\1"] = { list[1].displayName, list[1].level, list[1].prestige } }), it.note.Size.X.Offset)
+				end
 				fillRows(it, list, function(p) return p.place end, gradeOf)
 			end
 			-- An invited player's match that wasn't a real one (Alan 2026-11-30): their invite gift waits, and the note says why.
@@ -551,6 +556,9 @@ function RoundEnd.start()
 		if result.draw then return "It's a tie!" end
 		if result.winningTeam then return result.winningTeam == "team:1" and "Red team wins!" or "Blue team wins!" end
 		local first = MatchRules.winners(result)[1]
+		if first and first.displayName ~= player.DisplayName and first.level then -- the winner's rank badge before the name
+			return first.displayName .. " wins the round!", NameLine.parts("\1 wins the round!", { ["\1"] = { first.displayName, first.level, first.prestige } })
+		end
 		return first and (first.displayName == player.DisplayName and "You win the round!" or first.displayName .. " wins the round!") or "Round over"
 	end
 
@@ -594,7 +602,9 @@ function RoundEnd.start()
 		cover.Visible = true
 		if snap.phase == "RESULTS" then
 			fillResults(snap)
-			headline.Text, subline.Text = "Pencils down!", winnerLine(snap)
+			local line, parts = winnerLine(snap)
+			headline.Text, subline.Text = "Pencils down!", line
+			NameLine.draw(subline, parts, 720)
 			show(state.stage == "banner" and banner or state.stage == "card" and card or nil)
 		elseif snap.phase == "VOTE" then
 			local totals, mine = snap.voteTotals or {}, player:GetAttribute("Vote")
@@ -605,6 +615,7 @@ function RoundEnd.start()
 			voteHelp.Text = mine and "Vote counted! Fly through another ring to change it." or "Fly through a ring to vote, or press 1, 2 or 3. Nothing can hurt you now."
 			show(vote)
 		elseif snap.phase == "COUNTDOWN" then
+			NameLine.draw(subline, nil, 0)
 			headline.Text, subline.Text = Lines.stable("nextRound", snap.matchId and #snap.matchId or 0, modeName(Root:GetAttribute("DevMode") or snap.nextMode)), "Get ready to fight!" -- DevMode: Studio's mode buttons win over the vote
 			show(banner)
 		end
