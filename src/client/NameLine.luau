@@ -71,7 +71,7 @@ function NameLine.draw(label, parts, room, clear)
 			if type(part) == "string" then
 				piece = PaperUI.words(row, "Words" .. k, (part:gsub(" ", NBSP)), 0, 0, 0, 0, s)
 				piece.FontFace, piece.TextColor3, piece.TextXAlignment = label.FontFace, label.TextColor3, Enum.TextXAlignment.Left
-				piece.Size, piece.TextTransparency = UDim2.new(0, math.ceil(widths[k] * s) + 2, 1, 0), clear
+				piece.Size, piece.TextTransparency = UDim2.new(0, widths[k] * s, 1, 0), clear
 				for _, key in { "Loud", "BlackOutline" } do piece:SetAttribute(key, label:GetAttribute(key)) end
 				for _, stroke in strokes do local copy = stroke:Clone(); copy.Enabled = true; copy.Parent = piece end
 			else
