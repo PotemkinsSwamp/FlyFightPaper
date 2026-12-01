@@ -86,6 +86,9 @@ mistake would be easy to make twice.
   ban, and Alan's account is the only upload route (no alt accounts: that would be ban evasion). Before ANY upload,
   make a contact sheet of every colour, normal and roughness map and look for symbols, hand signs, text or body
   shapes. Run `tools/art/fill_gaps.py` on hero pieces with shapes on black. Upload slowly.
+  Badges and emblems too (2026-11-30, rank badges): a regular six-point star (two triangles) reads as a Star of
+  David, so Swift and Hawk were held and redrawn with 7 points; 8-point stars with narrow points, single lightning
+  bolts and laurels passed the look.
 - **An FBX uploaded with `--model` is a Model asset, not a mesh.** Its id as a MeshId fails to load (invisible
   parts; the Classic paper sample, 2026-10-18). Read the inner MeshPart's MeshId in Studio with `LoadAsset`
   (`tools/art/upload_paper.py lua`, `tools/town_toys.py`) and use that.
@@ -458,6 +461,14 @@ pm-global` (the Codex app's own are in `WindowsApps`).
 - **Clean up a Studio preview by exact name, never by a pattern** (2026-11-29): a tidy-up that destroyed every module whose name ended in "Preview" also took the game's own `HangarTrailPreview` out of Studio; the menu then failed to load and Alan was left looking at the street. The file on disk was untouched: moving it away and back made Rojo put the module back. Name the clone something no real file can match (`ClaudeTemp...`) and destroy that one name; afterwards compare the folder's child count with the files on disk.
 - **Measure a sound before offering it** (2026-11-29): library recordings differ in loudness by ten times or more and many start with silence; three "wood rattle" picks peaked at 5 where the coin ding peaks at 200, and Alan heard nothing. In Play (Client), put each candidate in a `SoundGroup` with `Volume = 0`, play it and sample `PlaybackLoudness` each frame: it reads the recording's own loudness in silence. Pick ones that are loud inside the moment's length, begin at the loud part (`start` in an `Audio.luau` definition) and set the volume from the numbers.
 - **A menu picture at phone size with no Play run** (2026-11-28): in Edit, set the device, clone the screen's module beside the real one (so `script.Parent` works), swap any `LocalPlayer` use out of the clone's `Source`, `require` it and build into `StarterGui`; show the cover, put each piece back to its resting size (the pop-in shrinks them, tweens do not run), `screen_capture`, then destroy the gui and the clone. Scaling mode Fit to window gives a sharp picture (put the mode back after). A layout tried by setting sizes on the built pieces misleads: a button's word room and tap area follow its resting size, which only `PaperUI.set`/`phone` update; patch the clone's code instead. A picture for Alan's OK only; looks code is still proven in Play.
+- **A new picture at real size in the game, no upload and one short Play** (2026-11-30, rank badges): take Play
+  screenshots with the device simulator on `hd_1080` (captures come back 1:1; Studio's own window shrinks them ~0.88).
+  For pieces that need the game's own words and paper (kill-feed slips), build them in Edit in a `StarterGui`
+  ScreenGui with the real `PaperUI` and `UIAssets`, the new pictures copied into Studio's
+  `%LOCALAPPDATA%\Roblox\Versions\<running version>\content	extures\` and shown as `rbxasset://textures/...` (a
+  changed file needs a new name: Studio keeps the old one), capture once on black and once on white, and take
+  alpha = 1 - (white - black)/255 to lay them onto the Play shots (`.planning/ranks/compose.py`). Delete the gui,
+  stop the simulator and the copied files after. Roblox shrinks a 256 px picture as cleanly as a 128 one at 20-60 px.
 - **In the game's crayon hand a "1" reads as a capital I** (2026-11-30 review: "1 whole match opens it" read "I whole
   match"): write numbers under 10 as words ("One match opens it") in short labels.
 - **The phone main menu has no free corner** (2026-11-30, friends tag; three rounds with Alan): top-left is Roblox's
