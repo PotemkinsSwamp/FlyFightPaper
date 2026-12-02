@@ -495,7 +495,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 			result.resource=reward.xp_seconds and "xp" or reward.paper_seconds and "paper" or nil
 		end
 	elseif op.kind=="tally" then
-		p.tallyMarks=math.min(EconomyConfig.tally.max_marks,p.tallyMarks+op.add)
+		p.tallyMarks=math.clamp(p.tallyMarks+op.add,0,EconomyConfig.tally.max_marks)
 		result={type="TallyMarked",marks=p.tallyMarks}
 	elseif op.kind=="seen" then
 		p.seenAt=math.max(p.seenAt,op.at)
@@ -716,7 +716,8 @@ function Service:apply(account,input)
   if (op.played~=nil and op.played~=true) or (op.choice~=nil and op.choice~="save" and op.choice~="drop") then return outcome("error","invalid_operation") end
  elseif op.kind=="tally" then
   for key in pairs(op) do if key~="kind" and key~="id" and key~="add" and key~="rewardSource" then return outcome("error","invalid_operation") end end
-  if op.add~=1 and op.add~=2 then return outcome("error","invalid_operation") end
+  -- 1 or 2 a match; minus the most rubs them all out (Studio's dev button; leaving 15 minutes does it at join).
+  if op.add~=1 and op.add~=2 and op.add~=-EconomyConfig.tally.max_marks then return outcome("error","invalid_operation") end
  elseif op.kind=="seen" then
   for key in pairs(op) do if key~="kind" and key~="id" and key~="at" then return outcome("error","invalid_operation") end end
   if not (Schema.integer(op.at) and op.at>=0) then return outcome("error","invalid_operation") end

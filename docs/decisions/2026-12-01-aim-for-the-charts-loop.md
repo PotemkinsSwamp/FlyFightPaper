@@ -80,6 +80,18 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
   all 20 marks drawn there faint, each filling in as it is earned, with the Paper boost % beside them.
 - **On the desk, the marks are only for others to see:** etched on the front of the hangar, not on the desk top.
 
+**Ninth round (2026-12-02, after trying the gift page):**
+- **The daily gift opens on joining, not after a played match** ("every other Roblox game does"): it pops up at the
+  main menu once a day and Claim opens it. Joining counts as a day played for Roblox's ranking either way; playtime is
+  what the map and tally marks are for. The report card's "Day N gift" line went with the match rule.
+- **The gift page is too plain** ("just a piece of notebook paper"): it needs its own theme from our art, as the
+  Treasure Map has, and must show what playing every day leads to, big (day 28's Golden Star chest). Concepts first.
+- **Desk tally marks: carved into the desk top on the pilot's left of the runway** (looking out of the hangar), not on
+  the hangar; only the marks held; scratched in at rough angles, not neat. The report card keeps all 20 faint.
+- **Dev buttons for everything that takes hours** (tally marks, the next day); the in-match end buttons count as a
+  properly played match in Studio.
+- **How tally marks work must be explained in the game** (place to be proposed).
+
 ## Why
 Being on the charts is what brings players; a game that holds players online and brings them back climbs them.
 

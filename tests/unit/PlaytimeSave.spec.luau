@@ -88,6 +88,8 @@ function Spec.run()
   for _=1,10 do f:apply({kind="tally",add=2}) end
   assert(f.profile.Data.tallyMarks==20)
   assert(f:apply({kind="tally",add=3}).code=="invalid_operation" and f:apply({kind="seen",at=-1}).code=="invalid_operation")
+  assert(f:apply({kind="tally",add=-1}).code=="invalid_operation") -- only all of them rub out (Studio's dev button)
+  assert(f:apply({kind="tally",add=-20}).value.marks==0)
   f.now+=50
   assert(f:apply({kind="seen",at=f.now}).status=="ok" and f.profile.Data.seenAt==f.now)
   local away=fixture({setup=function(p)p.tallyMarks=5;p.seenAt=START_DAY*DAY+100-901 end})

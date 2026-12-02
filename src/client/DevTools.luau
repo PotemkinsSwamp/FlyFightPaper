@@ -233,6 +233,14 @@ function DevTools.start(menu)
 		Root:SetAttribute("DevLevelNote", rankTurn * 5)
 	end)
 	-- DevScreen "screen" or "screen:page" (e.g. "hangar:customize" opens the binder).
+	-- Tally marks and the daily gift without hours of play (Alan 2026-12-02). The red "end" buttons in a match count
+	-- as a properly played match for you in Studio (RoundRuntime), so the report card's marks can be seen at once.
+	for index, dev in { { "TallyOne", "Dev: +1 tally mark", "devTally", 1 }, { "TallyAll", "Dev: 20 tally marks", "devTally", 20 },
+		{ "TallyRub", "Dev: rub out tally marks", "devTally", 0 }, { "NextDay", "Dev: next day (daily gift)", "devNextDay" } } do
+		local button = switch:Clone()
+		button.Name, button.Position, button.Text, button.Parent = dev[1], UDim2.new(1, -10, 1, -442 - index * 48), dev[2], switchGui
+		button.Activated:Connect(function() Root:WaitForChild("RoundAction"):FireServer(dev[3], dev[4]) end)
+	end
 	player:GetAttributeChangedSignal("DevScreen"):Connect(function()
 		local screen, page = string.match(player:GetAttribute("DevScreen") or "", "^([^:]+):?(.*)$")
 		if menu and screen then menu.show(screen, false, page ~= "" and page or nil) end

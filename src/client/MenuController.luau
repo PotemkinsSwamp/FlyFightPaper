@@ -14,7 +14,7 @@ local EmoteShop=require(script.Parent.EmoteShop)
 local MissionsScreen=require(script.Parent.MissionsScreen)
 local TreasureMap=require(script.Parent.TreasureMap)
 local DailyGiftScreen=require(script.Parent.DailyGiftScreen)
-local CommerceRules=require(Root.Shared.CommerceRules)
+local Clock=require(Root.Shared.DevClock)
 local WaitScreen=require(script.Parent.WaitScreen)
 local PaperUI=require(script.Parent.PaperUI)
 local Unlock=require(script.Parent.UnlockMoment)
@@ -123,6 +123,7 @@ function Menu.start()
  -- join for missed days, back to the main menu. Save and No thanks are the server's answer about the missed days.
  local giftScreen=DailyGiftScreen.new(gui.Parent,{
   back=function()if state.giftFrom then Menu.show(state.giftFrom,state.fromDesk) else home() end end,
+  claim=function()action:FireServer("claimDailyGift","claim")end,
   save=function()action:FireServer("claimDailyGift","save")end,
   drop=function()action:FireServer("claimDailyGift","drop")end})
  local paper={home=board,settings=settingsScreen,hangar=hangarScreen,pause=pauseScreen,shop=shopScreen,emotes=emoteScreen,queued=waitScreen,missions=missionsScreen,playtime=mapScreen,gift=giftScreen}
@@ -189,10 +190,12 @@ render=function()
  Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
   local previous=state.profile and state.profile.chests
   state.profile=profile;Options.apply(profile.settings)
-  -- Missed days waiting on an answer: the gift page opens with its "save your streak?" note, once a visit, at the menu.
-  if not state.giftAsked and state.screen=="home" and not state.overlay and not player:GetAttribute("InMatch") and not Tutorial.arriving
-   and profile.dailyGift and CommerceRules.giftSaveCost(profile.dailyGift,math.floor(workspace:GetServerTimeNow()/86400)) then
-   state.giftAsked=true;Menu.show("gift")
+  -- Today's gift not opened yet (Alan 2026-12-02: it pops up on joining, as in other games): the gift page opens once a
+  -- day at the main menu, with its "save your streak?" note when missed days wait.
+  local today=Clock.now()//86400
+  if state.giftAsked~=today and state.screen=="home" and not state.overlay and not player:GetAttribute("InMatch") and not Tutorial.arriving
+   and profile.dailyGift and profile.dailyGift.lastDay<today then
+   state.giftAsked=today;Menu.show("gift")
   end
   local wallet=profile.chests
   if previous and wallet and wallet.opened>previous.opened then

@@ -26,8 +26,9 @@ or hangar, not the plane or the name; prestige may raise it later. No code until
    playtime only to 60 minutes a day, so a second visit the same day adds little; what staying feeds is the
    players-online count (Top Playing Now, the number on our tile). Marks that last all day would make leaving free and
    take away the reason to stay. The daily gift is what brings players back each day.
-6. **Where the marks live:** the report card's top-right box, and etched on the front of the player's hangar at their
-   [desk](../systems/desks-and-service.md), where others see them (Alan 2026-12-02). Pictures for his OK before building.
+6. **Where the marks live:** the report card's top-right box (built 2026-12-02), and carved into the player's
+   [desk](../systems/desks-and-service.md) on the pilot's left of the runway, only the marks held, scratched in at rough
+   angles (Alan 2026-12-02: not on the hangar; the first picture was too neat). Where the game explains them: to propose.
 
 ## The numbers
 - A match pays about 430 Paper before the jar ([pacing](../systems/economy-and-shop.md)), so a mark is about 4 Paper a

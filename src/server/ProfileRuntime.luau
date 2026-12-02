@@ -27,7 +27,7 @@ function Runtime.new(catalog)
  local store=ProfileStore.New(Config.data_store,Schema.defaults(catalog))
  local mock=Run:IsStudio()
  local self=setmetatable({catalog=catalog,entries={},mock=mock,stopping=false,store=mock and store.Mock or store},Runtime)
- self.service=Profile.new({catalog=catalog,mock=mock})
+ self.service=Profile.new({catalog=catalog,mock=mock,unix=require(Root.Shared.DevClock).unix})
  self.cosmeticOwners=CosmeticOwners.new(Config.data_store,mock)
  if not mock then self.cosmeticOwners:startBackfill(Config.data_store) end
  ProfileStore.OnError:Connect(function(_,storeName,key)

@@ -2,12 +2,13 @@
 -- week's seven days as construction-paper cards (opened ones ticked, today's yellow, the chest day drawn bigger),
 -- what today's gift needs or what tomorrow brings, the time left today, the free save and what a missed day costs.
 -- "Save your streak?" is a note over it when missed days wait on an answer: the row it would save stays in view behind.
--- The gift itself opens on the server at a played match's end (shared/CommerceRules giftAfter); this only draws it.
+-- Claim (or Save / No thanks) asks the server to open today's gift (HangarService claimDailyGift); this only draws it.
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
 local Looks = require(Root.Shared.LooksRules)
 local Rules = require(Root.Shared.CommerceRules)
 local Economy = require(Root.Generated.Economy)
+local Clock = require(Root.Shared.DevClock)
 local PaperUI = require(script.Parent.PaperUI)
 local Widgets = require(script.Parent.HangarWidgets)
 local Artwork = require(script.Parent.ChestArtwork)
@@ -43,7 +44,7 @@ local function icon(reward)
 	return reward.paper < 500 and Art.iconPaperSmall or Art.iconPaperPile
 end
 
--- api = { back(), save(), drop() }
+-- api = { back(), claim(), save(), drop() }
 function DailyGiftScreen.new(playerGui, api)
 	local cover, sheet = PaperUI.screen(playerGui, "DailyGiftScreen", Assets.mainmenu.bg)
 	local ui = Widgets.new()
@@ -107,10 +108,13 @@ function DailyGiftScreen.new(playerGui, api)
 			else
 				-- What today needs, or what tomorrow brings: the one big line under the row.
 				local nextDay = day + 1 > #GIFT.rewards and GIFT.loop_from_day or day + 1
-				local line = opened and ("Back tomorrow for Day " .. nextDay .. ": " .. table.concat(DailyGiftScreen.lines(Rules.dailyGiftReward(nextDay)), " "))
-					or "Play a match to open today's gift!"
-				local status = PaperUI.loud(ui.words(layer, "Status", line, LEFT, TOP + CARD_H + 36, 1356, 76, 60))
-				status.TextXAlignment = Enum.TextXAlignment.Center
+				local line = "Back tomorrow for Day " .. nextDay .. ": " .. table.concat(DailyGiftScreen.lines(Rules.dailyGiftReward(nextDay)), " ")
+				if opened then
+					local status = PaperUI.loud(ui.words(layer, "Status", line, LEFT, TOP + CARD_H + 36, 1356, 76, 60))
+					status.TextXAlignment = Enum.TextXAlignment.Center
+				else -- today's gift, opened by a press (Alan 2026-12-02: on joining, as other games do)
+					ui.button(layer, "Claim", Assets.hangar.buttonGreen, "Claim!", LEFT + 468, TOP + CARD_H + 22, 420, 104, -1, function() api.claim() end, 64)
+				end
 				-- The free save and what a missed day costs (the prestige ladder's row).
 				local waits = gift.freeSaveDay - today
 				local save = waits <= 0 and "Free streak save ready: it covers one missed day."
@@ -165,7 +169,7 @@ function DailyGiftScreen.new(playerGui, api)
 	function self.update(player, profile)
 		message = player:GetAttribute("MenuMessage") or ""
 		if not (profile and profile.dailyGift) then return end
-		local now = workspace:GetServerTimeNow()
+		local now = Clock.now()
 		self.show({ gift = profile.dailyGift, today = now // 86400, prestige = player:GetAttribute("Prestige") or 0, now = now })
 	end
 	-- The clock ticks while the page shows (a new day redraws the row with it).
@@ -173,7 +177,7 @@ function DailyGiftScreen.new(playerGui, api)
 		while cover.Parent do
 			task.wait(1)
 			if cover.Visible and state then
-				state.now = workspace:GetServerTimeNow()
+				state.now = Clock.now()
 				state.today = state.now // 86400
 				draw()
 			end

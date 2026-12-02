@@ -470,11 +470,15 @@ function Spec.run()
   end
   local hangar=Hangar.new({catalog=f.catalog},profiles,nil,{unix=function()return f.now end})
   hangar:handle(f.player,"claimDailyGift",{day=999999,paper=999999})
-  assert(#inputs==0 and f.player.attributes.MenuMessage=="Play a match to open today's gift.")
+  assert(#inputs==0 and f.player.attributes.MenuMessage==nil)
   hangar:handle(f.player,"claimDailyGift","drop")
-  assert(inputs[1].kind=="dailyGift" and inputs[1].day==20000 and inputs[1].choice=="drop" and inputs[1].paper==nil)
+  assert(inputs[1].kind=="dailyGift" and inputs[1].day==20000 and inputs[1].choice=="drop" and inputs[1].played==true and inputs[1].paper==nil)
   assert(f.player.attributes.MenuMessage=="Your streak is safe.")
-  assert(f:claim().status=="ok");f.now+=2*DAY;f:claim() -- day 1 opened, then a missed day
+  hangar:handle(f.player,"claimDailyGift","claim") -- (Alan 2026-12-02: opened on joining, by a press)
+  assert(inputs[2].choice==nil and inputs[2].played==true and f.player.attributes.MenuMessage=="Gift claimed: +200 Paper.")
+  hangar:handle(f.player,"claimDailyGift","claim")
+  assert(f.player.attributes.MenuMessage=="Today's gift is already open. Back tomorrow!")
+  f.now+=2*DAY;f:claim() -- a missed day
   hangar:handle(f.player,"claimDailyGift","save")
   assert(f.player.attributes.MenuMessage=="Gift claimed: +250 Paper.")
  end)

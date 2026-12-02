@@ -46,7 +46,7 @@ function TallyMarks.new(parent, x, y, w, h, gapX, gapY, columns, colour, carved)
 		for i, set in pieces do
 			for _, piece in set do piece.BackgroundTransparency = i <= marks and 0 or faint end
 		end
-	end
+	end, pieces -- (pieces[i]: mark i's frames, for a caller that fills one in)
 end
 
 return TallyMarks

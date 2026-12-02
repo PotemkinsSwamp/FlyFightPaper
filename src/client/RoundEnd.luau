@@ -17,22 +17,15 @@ local WinnersSound = require(script.Parent.WinnersSound)
 local LevelBar = require(script.Parent.LevelBar)
 local CommerceRules = require(Root.Shared.CommerceRules)
 local JarRules = require(Root.Generated.Economy).paper_jar
+local TALLY_MAX = require(Root.Generated.Economy).tally.max_marks
+local TallyMarks = require(Root.Shared.TallyMarks)
+local TweenService = game:GetService("TweenService")
 
 local MODES = { { "FFA", "Free-for-all", "blue" }, { "TDM", "Team dogfight", "pink" }, { "CONTROL", "Airspace Control", "green" } }
 local KEYS = { [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3 }
 local PLACES = { "1st", "2nd", "3rd" } -- then "4th".."12th" (ponytail: a room holds 12; 21st and up would need more)
 
 local RoundEnd = {}
-
--- The day's gift, on the report card of the match that opened it (RoundRuntime's DailyGiftOpened): "Day 3 gift: +400 Paper".
-local function giftLine(matchId)
-	local ok, g = pcall(function() return game:GetService("HttpService"):JSONDecode(Players.LocalPlayer:GetAttribute("DailyGiftOpened") or "") end)
-	if not ok or type(g) ~= "table" or g.matchId ~= matchId then return nil end
-	local what = g.chest and (require(Root.Shared.LooksRules).chest(g.chest).name:gsub(" Treasure Chest$", " chest"))
-		or g.paper and "+" .. PaperUI.commas(g.paper) .. " Paper"
-		or string.format("+%d min 2x %s", g.seconds // 60, g.resource == "xp" and "XP" or "Paper")
-	return "Day " .. g.day .. " gift: " .. what
-end
 
 local function modeName(code)
 	for _, mode in MODES do if mode[1] == code then return mode[2] end end
@@ -80,6 +73,7 @@ function RoundEnd.start()
 	local NUMBERS = { { "Folds", "kills" }, { "Assists", "assists" }, { "Crashes", "deaths" }, { "Pts", "contribution" } }
 	local ROWS, ROW_TOP, ROW_PITCH = 6, 236, 58
 	local NAVY, INK, RED_PEN = Color3.fromRGB(38, 58, 116), Color3.fromRGB(28, 48, 120), Color3.fromRGB(200, 38, 38)
+	local PENCIL, FAINT = Color3.fromRGB(64, 64, 72), 0.85 -- tally marks held, and the faint ones still to earn
 	-- Printed words in a typewriter face, heads in round print, the teacher's note in red pen; names and numbers ink.
 	local PRINTED, HEADS, PEN = Font.fromEnum(Enum.Font.SpecialElite), Font.fromEnum(Enum.Font.FredokaOne), Font.fromEnum(Enum.Font.IndieFlower)
 	local function style(label, font, colour)
@@ -105,6 +99,11 @@ function RoundEnd.start()
 		it.boxLabel = style(cell(page, "BoxLabel", "", 504, 52, 132, 30, 21, true, 26), PRINTED, NAVY)
 		it.boxRing = ring(page, "BoxRing", 512, 88, 116, 78)
 		it.boxValue = style(cell(page, "BoxValue", "", 520, 92, 100, 70, 60, true, 60), nil, RED_PEN)
+		-- Your card's box holds your tally marks instead (Alan 2026-12-02, docs/plan/TALLY-MARKS-PLAN.md): all 20 faint, the
+		-- ones you hold in pencil, the Paper they add in red pen.
+		it.tallyLabel = style(cell(page, "TallyLabel", "Tally marks", 510, 54, 120, 26, 19, true, 24), PRINTED, NAVY)
+		it.tallySet, it.tallyPieces = TallyMarks.new(page, 513, 86, 50, 24, 14, 6, 2, PENCIL)
+		it.tallyPaper = style(cell(page, "TallyPaper", "", 504, 140, 132, 28, 29, true, 32), PEN, RED_PEN)
 		for k, head in { "", "Pupil", "Folds", "Assists", "Crashes", "Pts", "Grade" } do
 			if head ~= "" then
 				style(cell(page, "Head" .. head, head, COLS[k] + 5, ROW_TOP - 40, COLS[k + 1] - COLS[k] - 10, 34, 24, head ~= "Pupil", 28), HEADS, NAVY)
@@ -358,9 +357,33 @@ function RoundEnd.start()
 	-- (a team dogfight counts folds, Airspace Control zone points), else your place, circled.
 	local function heading(it, snap, teamId, live, yourPlace)
 		it.term.Text = "Term: " .. modeName(snap.mode) .. (teamId and ", " .. TEAM_NAMES[teamId] or "") .. (live and " (so far)" or "")
+		-- Your card (free-for-all the first, team rounds your team's) shows your tally marks; the other team's its score.
+		local mine = state.mine ~= nil and (teamId == nil and it == pages[1] or teamId ~= nil and state.mine.teamId == teamId)
+		it.boxLabel.Visible, it.tallyLabel.Visible, it.tallyPaper.Visible = not mine, mine, mine
 		it.boxLabel.Text = teamId and "Team score" or "Your place"
-		it.boxValue.Text = teamId and tostring(math.floor(snap.teams[teamId] or 0)) or yourPlace and placeWord(yourPlace) or ""
-		it.boxRing.Visible = not teamId and yourPlace ~= nil
+		it.boxValue.Text = mine and "" or teamId and tostring(math.floor(snap.teams[teamId] or 0)) or yourPlace and placeWord(yourPlace) or ""
+		it.boxRing.Visible = not mine and not teamId and yourPlace ~= nil
+		local held = player:GetAttribute("TallyMarks") or 0
+		local tally = mine and (not live and state.mine.tally or { marks = held, added = 0 }) or nil
+		if not tally then it.tallySet(0, 1); return end
+		-- The marks this match paid with, then (results, once a match) the new ones filling in and the percent going up.
+		local before, after = tally.marks, math.min(TALLY_MAX, tally.marks + (tally.added or 0))
+		local key = not live and snap.matchId
+		if key and state.tallyShown == key then return end -- (drawn, or filling in, for this match already)
+		state.tallyShown = key or state.tallyShown
+		it.tallySet(key and before or after, FAINT)
+		it.tallyPaper.Text = "+" .. (key and before or after) .. "% Paper"
+		if not key or after == before then return end
+		task.spawn(function() -- (a moment after the card is on screen: it can come after the winners' scene)
+			local waited = 0
+			while not (card.Visible and it.page.Visible) and waited < 40 do waited += task.wait(0.1) end
+			task.wait(0.8)
+			for i = before + 1, after do
+				for _, piece in it.tallyPieces[i] do TweenService:Create(piece, TweenInfo.new(0.35), { BackgroundTransparency = 0 }):Play() end
+				task.wait(0.4)
+			end
+			it.tallyPaper.Text = "+" .. after .. "% Paper"
+		end)
 	end
 	-- The teacher's note and gold star (results only; the note is shorter beside the star).
 	local function note(it, text, star)
@@ -454,7 +477,10 @@ function RoundEnd.start()
 			if teamId then
 				-- (both scores are in the cards' top boxes, side by side)
 				local won = not result.draw and result.winningTeam == teamId
-				note(it, result.draw and "A tie! Well flown, everyone." or won and TEAM_NAMES[teamId] .. " wins!" or "Good try, " .. TEAM_NAMES[teamId] .. "!", won)
+				-- Your card's box holds your tally marks, so its note gives the score (the other card's box still shows theirs).
+				local other = teamId == "team:1" and "team:2" or "team:1"
+				local score = mine and string.format(" %d to %d", math.floor(snap.teams[teamId] or 0), math.floor(snap.teams[other] or 0)) or ""
+				note(it, (result.draw and (mine and "A tie!" or "A tie! Well flown, everyone.") or won and TEAM_NAMES[teamId] .. " wins!" or "Good try, " .. TEAM_NAMES[teamId] .. "!") .. score, won)
 				local team = {}
 				for _, p in list do if p.teamId == teamId then table.insert(team, p) end end
 				fillRows(it, team, function(_, line) return line end, gradeOf) -- places inside the team
@@ -467,8 +493,6 @@ function RoundEnd.start()
 			end
 			-- An invited player's match that wasn't a real one (Alan 2026-11-30): their invite gift waits, and the note says why.
 			if mine and state.mine.giftWaiting then note(it, "Fly and fight a whole match for your gift!", false) end
-			local gift = mine and giftLine(snap.matchId)
-			if gift then note(it, gift, false) end
 		end
 		local paper, xp = state.mine and state.mine.paper or 0, state.mine and state.mine.xp or 0
 		local price, worthRobux = CommerceRules.matchDoublePrice(paper)
@@ -643,7 +667,6 @@ function RoundEnd.start()
 	end)
 	player:GetAttributeChangedSignal("Vote"):Connect(function() if state.snap then update(state.snap) end end)
 	player:GetAttributeChangedSignal("MatchDoubled"):Connect(function() if state.snap then update(state.snap) end end)
-	player:GetAttributeChangedSignal("DailyGiftOpened"):Connect(function() if state.snap and state.snap.phase == "RESULTS" then update(state.snap) end end)
 	player:GetAttributeChangedSignal("PaperJar"):Connect(function() if state.snap and state.snap.phase == "RESULTS" then update(state.snap) end end)
 	Root:GetAttributeChangedSignal("StandingsOpen"):Connect(function() if state.snap then update(state.snap) end end)
 	Input.InputBegan:Connect(function(input, processed)

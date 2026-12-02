@@ -27,8 +27,14 @@ the menus open the page) and the wheel redrawn to the real chances (uploaded). *
 opens the page (its X goes back to the map); missed days open it with the note once a visit at the main menu; Save and
 No thanks send `claimDailyGift`, and the server's answer shows in red on the note; the Shop's old gift row is gone; the
 report card's teacher's note says "Day 3 gift: +300 Paper" on the match that opened it (`DailyGiftOpened` carries the
-match id). Compiled and previewed in Edit; Alan's Play look next. Next: the tally marks in the report card's place box
-and on the hangar's front ([decision](../decisions/2026-12-01-aim-for-the-charts-loop.md)).
+match id). **Changed the same day** (ninth round of the [decision](../decisions/2026-12-01-aim-for-the-charts-loop.md)):
+the gift opens on joining. The page pops up at the main menu once a day (`MenuController`, `DevClock` day) and Claim
+sends `claimDailyGift` "claim"; Save / No thanks open today's too (all send `played`). The match-end opening and the
+report card's gift line are gone. The page's look is to be redone (concepts first). **Tally marks on the report card
+built:** your card's top box shows all 20 faint, the ones held in pencil and "+N% Paper"; new marks fill in a moment
+after the card shows; in team rounds your card's note gives the score. **Studio dev buttons** (F8 column): +1 / 20 /
+rub out tally marks (`devTally`), next day (`devNextDay`, `DevDays` on the shared folder moves `DevClock`); the
+in-match "end" buttons count as a properly played match for the presser (`devFull`, `MatchService`).
 
 The Shop and Hangar share the chest prize list and the opening animation. The Shop keeps the player in its own window. Light lettering, including the white Paper price on a disabled purchase, has a black outline.
 
@@ -417,7 +423,8 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | `src/shared/EconomyRules.luau` | Points to Paper and XP, bonuses, levels, purchases |
 | `src/shared/CommerceRules.luau` | Shop products and 2x passes |
 | `src/shared/PlaytimeRules.luau` | Playtime map stops, claims, starting over and treasure chest prizes |
-| `src/shared/TallyMarks.luau` | Draws the 20 tally marks (four bundles of five, the fifth across) as thin tilted strokes: pencil on the report card's top box, carved into the desk beside the runway (shadow edge and lit lip). Pictures `.planning/tally-marks/` wait on Alan; not wired yet |
+| `src/shared/TallyMarks.luau` | Draws the 20 tally marks (four bundles of five, the fifth across) as thin tilted strokes, returns `set(marks, faint)` and each mark's frames: pencil on the report card's top box (`RoundEnd`); carved into the desk beside the runway (shadow edge and lit lip; picture `.planning/tally-marks/`, to be made rougher, not wired yet) |
+| `src/shared/DevClock.luau` | The game's day clock: `unix()` (server) and `now()` (client). In Studio the shared folder's `DevDays` attribute moves it on whole days ("Dev: next day") |
 | `src/client/TreasureMap.luau` | The Treasure Map screen (playtime): the concept's pieces put back in place, prize words in Kalam, the teal ribbon growing with the paper plane, stars landing, ready stops hopping, a stamped tick on a take, Collect all (one word to the server, `takePlaytimeAll`, which takes every stop reached; the ticks are stamped one after another); `TreasureMap.notify` puts the hopping red "!" on a **Rewards** strip while a prize waits. Opened by the Rewards strips on the main menu (`MenuBoard.luau`) and the desk (`DeskHangar.luau`); its X goes back to where it was opened Opened from the desk it floats over the live game (`float`): no board, no dimming, the sheet cut out without cork or tape (`.planning/playtime/cut_sheet.py`). |
 | `src/client/TreasureMapLayout.luau` | Where every Treasure Map piece sits and its spot on the upload sheets; made by `.planning/playtime/pack_map.py` (after `cut_map.py` and `path_map.py` cut the concept) |
 | `src/client/PickOne.luau` | "Pick one!", the treasure chest's choice, over the dimmed map: the wide wooden chest (nearly as wide as the screen) comes up from under it (about its bottom quarter stays off it), rattles and bursts open on two mounds of coins, coins flying; the notebook paper and light come in and 3,000 Paper, the wheel and the boost pair pop out and sit in it (the notes on the mounds, their feet behind the chest's front coins; the wheel in the dip). A side note is tapped, then taken with a Take strip; Spin! turns the wheel about 4 s onto the slice the server rolled, the pencil ticking; the prize shows alone on a plain yellow sheet (a won chest: Open now or Later); "?" lists the exact chances |

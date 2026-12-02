@@ -15,12 +15,10 @@ on the [playtime rewards plan](PLAYTIME-REWARDS-PLAN.md).
 - **You only have to join.** Alan wants it earned by playing.
 
 ## What the player sees
-1. **Today's gift opens after the day's first properly played match.** The game says only "Play a match to open
-   today's gift". Behind it is the check the game already uses for the match-finish bonus: at least 2 minutes active
-   and 3 real fight moments (a fold, an assist, real damage or zone time; targets and props don't count). A player
-   who sits idle or leaves early gets nothing and the gift stays waiting. The rule is never shown.
-2. **It lands on the report card** of that match as its own line ("Day 3 gift: +400 Paper"); a chest goes to the
-   earned chests as today.
+1. **Today's gift opens on joining** (Alan 2026-12-02, [decision](../decisions/2026-12-01-aim-for-the-charts-loop.md),
+   ninth round; it was "after a properly played match"): the gift page pops up at the main menu once a day and Claim
+   opens it (with the "save your streak?" note first when missed days wait).
+2. **A chest goes to the earned chests;** Paper and boosts are paid at once.
 3. **Rewards shows the week's row:** today's gift (waiting or opened), the streak, tomorrow's gift, the week's chest.
    It moves out of the Shop. A picture comes for Alan's OK before it's built (design-theory first). The
    [release backlog](RELEASE-BACKLOG.md)'s lean E7 (the chest day drawn bigger) fits here.

@@ -39,7 +39,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  self.missionsFinished=Instance.new("RemoteEvent");self.missionsFinished.Name="MissionsFinished";self.missionsFinished.Parent=Root
  profiles.onMissionsFinished=function(player,finished) self.missionsFinished:FireClient(player,finished) end
  self.action=Instance.new("RemoteEvent");self.action.Name="RoundAction";self.action.Parent=Root
- self.hangar=require(script.Parent.HangarService).new(flight,profiles,commerce)
+ self.hangar=require(script.Parent.HangarService).new(flight,profiles,commerce,{unix=require(Root.Shared.DevClock).unix})
  self.hangar.onAnswer=function(player) self:sendProfile(player) end
  flight.selectedLoadout=function(player)
   local profile=profiles:view(player)
@@ -86,6 +86,10 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   elseif action=="endMatch" and player:GetAttribute("Dev")==true then
    -- Dev test button: end the running round now; the next mode is left as it was. Between rounds (Alan 2026-11-21: no
    -- waiting for the next one to start) `step` skips what is left of the break and ends the next round as it starts.
+   -- Studio: the presser's match counts as a properly played one (tally marks, missions), so it can be tried at once.
+   local pilot=Run:IsStudio() and flight.pilots[player]
+   local entry=pilot and self.engine.round and self.engine.round.participants[pilot.id]
+   if entry then entry.devFull=true end
    if self.engine.phase=="ACTIVE" then self.engine:_close(self.engine:_clock(),"dev_end")
    elseif self.engine.round and self.engine.phase~="ENDING" and next(self.joined) then self.devEnd=true end
   elseif action=="practice" then self:practice(player,value)
@@ -772,16 +776,6 @@ function Runtime:queueSettlement()
    local add=EconomyRules.tallyAdd(table.find(r.result.participants,row),#r.result.participants,row.completion==true)
    self.tallyCounts=self.tallyCounts or {};self.tallyCounts[row.key]={marks=marks,paper=tally,added=add}
    if add>0 then self:reward(row.userId,r.id..":tally:"..row.key,{kind="tally",add=add}) end
-   -- The daily gift opens with the day's first properly played match (docs/plan/DAILY-GIFT-PLAN.md).
-   if row.completion and row.present then
-    local player=Players:GetPlayerByUserId(row.userId)
-    if player then self.profiles:enqueue(player,{kind="dailyGift",day=math.floor(os.time()/86400),played=true},nil,function(ok,result)
-     if ok and type(result)=="table" and result.type=="DailyGiftClaimed" then
-      local shown=table.clone(result);shown.matchId=r.id -- (the report card of this match shows it)
-      player:SetAttribute("DailyGiftOpened",Http:JSONEncode(shown))
-     end
-    end) end
-   end
    local finalPaper=row.finalPaper+bonus+tally
    -- A player a friend invited gets their invite chest after their first real match: flew and fought (the beginner
    -- rooms' "qualified" test, Alan 2026-11-30). An idle one tells them so on the report card (giftWaiting).

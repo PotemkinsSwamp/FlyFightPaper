@@ -585,7 +585,7 @@ function Match:_end(at, reason)
         local row = MathUtil.copy(p)
         row.sample, row.activityUntil, row.eligibleIntervals, row.activityIntervals = nil, nil, nil, nil
         local eligible = p.present and not p.forfeited
-            and Rules.qualified(p, e.completion_min_active_seconds, e.completion_min_qualifying_events)
+            and (p.devFull or Rules.qualified(p, e.completion_min_active_seconds, e.completion_min_qualifying_events)) -- (devFull: Studio's end button, RoundRuntime)
         -- Alan 2026-11-07: a full match always pays something, so a struggling new player never leaves with nothing.
         -- Still needs real flying time: a plane left idle at the desk earns no XP.
         local stayed = p.present and not p.forfeited and p.activeSeconds >= e.completion_min_active_seconds

@@ -331,6 +331,14 @@ function Service:handle(player,action,value)
   -- RoundRuntime reads and clears this at the player's next match end: that match finishes one daily mission.
   player:SetAttribute("DevMissionNextMatch",true)
   self:message(player,"Your next match will finish a mission.")
+ elseif action=="devTally" and (value==0 or value==1 or value==20) and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
+  -- Studio only (Alan 2026-12-02: no two hours of matches to try them): +1 tally mark, all 20, or rub them out (0).
+  if value==0 then self:enqueue(player,{kind="tally",add=-EconomyConfig.tally.max_marks})
+  else for _=1,value==1 and 1 or 10 do self:enqueue(player,{kind="tally",add=value==1 and 1 or 2}) end end
+ elseif action=="devNextDay" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
+  -- Studio only: the game's clock jumps a day (shared/DevClock), for the daily gift, missed days and new missions.
+  Root:SetAttribute("DevDays",(Root:GetAttribute("DevDays") or 0)+1)
+  self:message(player,"Studio clock: "..Root:GetAttribute("DevDays").." day(s) ahead.")
  elseif action=="devPlaytime" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   -- Studio only: one box's worth of playtime, so the treasure map can be tried without playing for it.
   local day=self.profiles:playtimeMap(player);if not day then return end
@@ -339,13 +347,13 @@ function Service:handle(player,action,value)
    self:message(player,ok and "Playtime added." or "Playtime could not be added.")
   end)
  elseif action=="claimDailyGift" then
-  -- The gift opens with the day's first properly played match (RoundRuntime). Here only the answer about missed days:
-  -- "save" or "drop" (docs/plan/DAILY-GIFT-PLAN.md). The client supplies no date or reward.
-  if value~="save" and value~="drop" then self:message(player,"Play a match to open today's gift.");return end
-  self:enqueue(player,{kind="dailyGift",day=math.floor(self.unix()/86400),choice=value},function(ok,result)
+  -- The gift opens on joining (Alan 2026-12-02): Claim on the page that pops up, or Save / No thanks, the answer about
+  -- missed days, which opens today's too (docs/plan/DAILY-GIFT-PLAN.md). The client supplies no date or reward.
+  if value~="claim" and value~="save" and value~="drop" then return end
+  self:enqueue(player,{kind="dailyGift",day=math.floor(self.unix()/86400),choice=value~="claim" and value or nil,played=true},function(ok,result)
    if not ok then
     self:message(player,result=="robux_needed" and "Saving these days takes Robux (coming soon)." or result=="nothing_missed" and "Your streak is safe." or "That didn't work. Try again shortly.")
-   elseif result.type=="DailyGiftWaiting" then self:message(player,value=="save" and "Streak saved! Play a match to open today's gift." or "Back to day "..result.day..". Play a match to open today's gift.")
+   elseif result.type=="DailyGiftWaiting" then self:message(player,"Today's gift is already open. Back tomorrow!")
    elseif result.chest then self:message(player,Looks.chest(result.chest).name.." earned! Open it under Chests.")
    elseif result.paper then self:message(player,"Gift claimed: +"..result.paper.." Paper.")
    else self:message(player,"Gift claimed: "..string.format("%d",result.seconds/60).." minutes of 2x "..(result.resource=="xp" and "XP" or "Paper")..".") end
