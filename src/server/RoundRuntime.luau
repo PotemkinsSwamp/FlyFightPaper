@@ -747,7 +747,8 @@ function Runtime:flushPlaytime(player)
  if whole<1 then return end
  self.playtimePending[player]=pending-whole
  player:SetAttribute("PlaytimePending",math.floor(pending-whole))
- self.profiles:enqueue(player,{kind="playtimeAdd",day=day,seconds=whole},nil,function(ok,result)
+ -- `at`: the save's last-seen time moves on while playing, so a server crash (no leaving) is not "15 minutes away".
+ self.profiles:enqueue(player,{kind="playtimeAdd",day=day,seconds=whole,at=require(Root.Shared.DevClock).unix()},nil,function(ok,result)
   if ok and type(result)=="table" and #result.earned>0 then
    player:SetAttribute("PlaytimeStickers",(player:GetAttribute("PlaytimeStickers") or 0)+#result.earned)
   end
@@ -786,7 +787,7 @@ function Runtime:queueSettlement()
    if finalPaper>0 or row.finalXP>0 then self:reward(row.userId,r.id..":bonus:"..row.key,{kind="finalBonus",finalPaper=finalPaper,finalXP=row.finalXP},r.endedAt,function(input)
     rewards[row.key]={paper=finalPaper*input.multipliers.paper,xp=row.finalXP*input.multipliers.xp,missed=input.multipliers.paper==1 and finalPaper or 0}
     if self.friendCounts[row.key] then self.friendCounts[row.key].paper=bonus*input.multipliers.paper end
-    self.tallyCounts[row.key].paper=tally*input.multipliers.paper
+    if self.tallyCounts[row.key] then self.tallyCounts[row.key].paper=tally*input.multipliers.paper end
    end) else rewards[row.key]={paper=0,xp=0,missed=0} end
    if row.qualified then self:reward(row.userId,r.id..":qualification:"..row.key,{kind="qualification",matchId=r.id,activeSeconds=row.activeSeconds,events=row.qualifyingEvents}) end
    local ok,summary=pcall(self.missionSummary,self,row,r)

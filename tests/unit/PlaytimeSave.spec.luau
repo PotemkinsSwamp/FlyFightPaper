@@ -92,6 +92,8 @@ function Spec.run()
   assert(f:apply({kind="tally",add=-20}).value.marks==0)
   f.now+=50
   assert(f:apply({kind="seen",at=f.now}).status=="ok" and f.profile.Data.seenAt==f.now)
+  -- Playing time moves it on too, so a server crash (no leaving) doesn't count as away.
+  assert(f:apply({kind="playtimeAdd",day=START_DAY,seconds=30,at=f.now+30}).status=="ok" and f.profile.Data.seenAt==f.now+30)
   local away=fixture({setup=function(p)p.tallyMarks=5;p.seenAt=START_DAY*DAY+100-901 end})
   assert(away.profile.Data.tallyMarks==0)
  end)
