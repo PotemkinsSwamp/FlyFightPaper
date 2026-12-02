@@ -103,6 +103,11 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
   comes in and draws over it, "you see the stroke happening, and then it's done".
 - **It moves like the Treasure Map:** things bounce and move now and then for liveliness; the Golden Star chest's star
   bounces and moves and its rays pulse, to pull the eye to it.
+- **The old page's lines "Next free streak save in N days" and "Miss a day without saving it: back to Day N" are left out:**
+  the calendar has no spot for them and the "Save your streak?" note says both when a day is missed.
+- **Built from the concept, then two notes on it:** the paper must look layered (each piece a sheet laid on the one
+  under it), sharper with more contrast, and Claim bigger with lettering like the concept's. Done with shadows under
+  every paper piece, pieces packed 1.5x and sharpened, and "Claim!" drawn as art; uploaded with his go.
 - **How the game explains tally marks (Alan's design):** on a player's first game only, when the report card is up,
   the game dims everything else and holds the report card; an arrow points at the tally box and explains what tally
   marks are and how they work. Every game after: a small "?" in the box's bottom-right corner, and a click anywhere on

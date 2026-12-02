@@ -1021,6 +1021,12 @@ Back to [HOME](../HOME.md)
 - **Preview a picture in Studio without uploading (2026-11-09):** copy the PNG into the running Studio's
   `%LOCALAPPDATA%\Roblox\Versions\<version>\content\textures\<folder>\` and use `rbxasset://textures/<folder>/<file>.png`
   (loads in Play; Studio only; delete the folder after). Find the version from the RobloxStudioBeta process path.
+- **Studio keeps a local preview picture once loaded** (2026-12-02, Gift Calendar): a changed PNG copied over the same
+  `content	extures\...` name still showed the old one; copy each new version under a new name. In an Edit preview,
+  `require` caches UIAssets too: clone it into the preview copy and `gsub` its ids to the local paths.
+- **A paper screen built from cut pieces looks drawn-on until each piece casts a shadow** (2026-12-02, Alan: "layers
+  on top of layers"): a black copy of the piece one layer down, offset a few pixels, at about 0.7 transparency (two
+  copies for a softer edge), plus packing pieces at 1.5x with a little contrast and sharpening, matched the concept.
 - **Measure stretch (2026-11-09):** in Play, for every shown ImageLabel/ImageButton compare its AbsoluteSize shape with its
   ImageRectSize shape (the menu sheets set it): `(w/h) / (rectW/rectH)` off by more than 10% is a stretched picture.
   Open screens with the `DevScreen` player attribute. 2026-11-09 menus: 60 of 151 off; worst the Customize part cards
