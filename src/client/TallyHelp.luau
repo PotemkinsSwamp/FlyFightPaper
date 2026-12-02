@@ -1,8 +1,9 @@
 -- How tally marks work (Alan's design, 2026-12-02; docs/plan/TALLY-MARKS-PLAN.md). On an account's first report card
--- the rest of the screen dims, your card moves to where the note and arrow fit beside it (RoundEnd), the tutorial's
--- crayon frame rings its tally box and the arrow points at it from the note. After that a "?" is written in the box's
+-- the rest of the screen dims, the tutorial's crayon frame rings your card's tally box, the arrow beside it points at
+-- it, and the note sits in the room beside the card (the card never moves: Alan 2026-12-02). After that a "?" is written in the box's
 -- corner and a tap anywhere on the box shows the same note in the middle of the screen. Only Got it puts it away.
 -- Pieces the game already has: the welcome note's sticky note and green strip, the tutorial's frame and arrow.
+local TextService = game:GetService("TextService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Art = require(Root.Shared.UIAssets)
 local Economy = require(Root.Generated.Economy)
@@ -19,8 +20,8 @@ TallyHelp.LINES = {
 }
 -- Sheet pixels. PC: words as the welcome note's; phones (the sheet drawn at about a third): about 1.4 times bigger.
 local SIZES = {
-	pc = { w = 1000, h = 660, title = 66, line = 44, pitch = 62, top = 112, button = { 300, 96, 50 } },
-	phone = { w = 1200, h = 800, title = 92, line = 60, pitch = 82, top = 124, button = { 380, 120, 66 } },
+	pc = { w = 1000, title = 66, line = 44, pitch = 62, top = 112, button = { 300, 96, 50 } },
+	phone = { w = 1200, title = 92, line = 60, pitch = 82, top = 124, button = { 380, 120, 66 } },
 }
 local DIM = Color3.fromRGB(20, 14, 8)
 
@@ -70,7 +71,7 @@ function TallyHelp.new(playerGui)
 	local lines = {}
 	for i, text in TallyHelp.LINES do
 		lines[i] = PaperUI.words(note, "Line" .. i, text, 0, 0, 10, 10, 44)
-		lines[i].TextXAlignment = Enum.TextXAlignment.Center
+		lines[i].TextXAlignment, lines[i].TextWrapped = Enum.TextXAlignment.Center, true
 	end
 	local function hide()
 		if not self.showing then return end
@@ -80,28 +81,41 @@ function TallyHelp.new(playerGui)
 		if told then told() end
 	end
 	local gotIt = PaperUI.button(note, "GotIt", Art.mainmenu.strip.green, "Got it!", 0, 0, 300, 96, -1, hide, 50)
-	local function shape()
-		local s = SIZES[PaperUI.isPhone() and "phone" or "pc"]
-		note.Size, note.SliceScale = UDim2.fromOffset(s.w, s.h), s.w / 1024
-		title.Position, title.Size, title.TextSize = UDim2.fromOffset(0, s.top), UDim2.fromOffset(s.w, s.title + 10), s.title
-		for i, label in lines do
-			label.Position = UDim2.fromOffset(30, s.top + s.title + 24 + (i - 1) * s.pitch)
-			label.Size, label.TextSize = UDim2.fromOffset(s.w - 60, s.pitch), s.line
+	-- The words laid out on a note `w` wide: a line too long for it goes onto two and the paper grows taller (words
+	-- never shrink). Returns the note's height. (Yields: measures the words.)
+	local function shape(s, w)
+		local function measure(text, width)
+			local params = Instance.new("GetTextBoundsParams")
+			params.Text, params.Font, params.Size, params.Width = text, PaperUI.font, s.line, width
+			local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
+			return ok and bounds.Y or 0
+		end
+		title.Position, title.Size, title.TextSize = UDim2.fromOffset(0, s.top), UDim2.fromOffset(w, s.title + 10), s.title
+		local y = s.top + s.title + 24
+		for _, label in lines do
+			local one = measure(label.Text, 1e5)
+			local rows = one > 0 and math.max(1, math.round(measure(label.Text, w - 60) / one)) or 1
+			local high = s.pitch + (rows - 1) * one
+			label.Position, label.Size, label.TextSize = UDim2.fromOffset(30, y), UDim2.fromOffset(w - 60, high), s.line
+			y += high
 		end
 		local b = s.button
-		PaperUI.set(gotIt, { Size = UDim2.fromOffset(b[1], b[2]), Position = UDim2.fromOffset(s.w / 2, s.h - 76 - b[2] / 2) })
+		local h = y + 30 + b[2] + 76
+		note.Size, note.SliceScale = UDim2.fromOffset(w, h), s.w / 1024
+		PaperUI.set(gotIt, { Size = UDim2.fromOffset(b[1], b[2]), Position = UDim2.fromOffset(w / 2, h - 76 - b[2] / 2) })
 		gotIt.Label.TextSize = b[3]
-		return s
+		return h
 	end
 
 	-- around: nil = the note in the middle over a full dim; or { card = { low, high }, box = { low, high } } in sheet
-	-- pixels: the card stays lit, the frame rings the box, the note goes where it fits beside the card, the arrow between.
+	-- pixels: the card stays lit where it is, the frame rings the box with the arrow beside it, over the card, pointing
+	-- at it from the note's side; the note in the room beside the card, on the side with more, as wide as fits there.
 	function self.show(around, closed)
-		local s = shape()
 		onClosed, self.showing = closed, true
-		frame.Visible, arrow.Visible = around ~= nil, around ~= nil
-		lit = nil
+		frame.Visible, arrow.Visible, lit = around ~= nil, around ~= nil, nil
+		local s = SIZES[PaperUI.isPhone() and "phone" or "pc"]
 		if not around then
+			shape(s, s.w)
 			note.Position = UDim2.fromOffset(PaperUI.W / 2, PaperUI.H / 2)
 		else
 			local low, high = around.card[1], around.card[2]
@@ -109,13 +123,13 @@ function TallyHelp.new(playerGui)
 			-- the frame's band lies on the box's printed edge; a little less on the left, where "REPORT CARD" ends
 			local fLow, fHigh = around.box[1] - Vector2.new(10, 18), around.box[2] + Vector2.new(18, 18)
 			frame.Position, frame.Size = UDim2.fromOffset((fLow.X + fHigh.X) / 2, (fLow.Y + fHigh.Y) / 2), UDim2.fromOffset(fHigh.X - fLow.X, fHigh.Y - fLow.Y)
-			-- the note on whichever side of the card has more room, its edge an arrow's length from the frame
 			local right = PaperUI.W - high.X > low.X
-			local x = right and math.min(PaperUI.W - 30 - s.w / 2, fHigh.X + 160 + s.w / 2) or math.max(30 + s.w / 2, fLow.X - 160 - s.w / 2)
-			local y = math.clamp((fLow.Y + fHigh.Y) / 2 + s.h / 2 - 140, 30 + s.h / 2, PaperUI.H - 30 - s.h / 2)
+			local w = math.min(s.w, (right and PaperUI.W - high.X or low.X) - 50)
+			local h = shape(s, w)
+			local x = right and high.X + 20 + w / 2 or low.X - 20 - w / 2
+			local y = math.clamp((fLow.Y + fHigh.Y) / 2 + h / 2 - 140, 30 + h / 2, PaperUI.H - 30 - h / 2)
 			note.Position = UDim2.fromOffset(x, y)
-			local edge = x + (right and -1 or 1) * s.w / 2
-			PaperUI.pointArrow(arrow, Vector2.new(edge, (fLow.Y + fHigh.Y) / 2 + 20), fLow, fHigh, 1)
+			PaperUI.pointArrow(arrow, Vector2.new(x, (fLow.Y + fHigh.Y) / 2), fLow, fHigh, 1)
 		end
 		cover.Visible, dim.Enabled = true, true
 		shade()

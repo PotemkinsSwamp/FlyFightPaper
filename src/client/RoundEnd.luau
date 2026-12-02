@@ -400,15 +400,12 @@ function RoundEnd.start()
 		it.note.Size = UDim2.fromOffset(star and 300 or 388, 44)
 		NameLine.draw(it.note, nil, 0)
 	end
-	-- Your card's spot (centre x, y, scale) while the first game's tally help is up: the left edge, so the note fits to
-	-- its right without covering it (Alan 2026-12-02: things go where they fit); smaller on a phone, whose note is bigger.
-	local HELP_AT = { pc = { 380, 490, 1 }, phone = { 278, 355, 0.7 } }
 	local function layOut(name, count)
 		for k, spot in LAYOUT[name == "live" and PaperUI.isPhone() and "livePhone" or name] do
 			local page = pages[k].page
 			page.Position, page.Fit.Scale, page.Rotation = UDim2.fromOffset(spot[1], spot[2]), spot[3], spot[4]
 		end
-		pages[1].page.Visible, pages[2].page.Visible = true, count > 1
+		pages[2].page.Visible = count > 1
 	end
 	-- Tab's live standings (Alan 2026-11-06): every pilot, best first, from the same round news as the score strip, so
 	-- it keeps up by itself. A free-for-all fills page 1 then page 2; a team round has a page per team. No grades yet.
@@ -505,12 +502,6 @@ function RoundEnd.start()
 			end
 			-- An invited player's match that wasn't a real one (Alan 2026-11-30): their invite gift waits, and the note says why.
 			if mine and state.mine.giftWaiting then note(it, "Fly and fight a whole match for your gift!", false) end
-		end
-		if state.helping then -- the first game's tally help: your card alone, where the note and arrow fit beside it
-			local spot = HELP_AT[PaperUI.isPhone() and "phone" or "pc"]
-			for k, it in pages do it.page.Visible = k == state.minePage end
-			local page = pages[state.minePage].page
-			page.Position, page.Fit.Scale, page.Rotation = UDim2.fromOffset(spot[1], spot[2]), spot[3], 0
 		end
 		local paper, xp = state.mine and state.mine.paper or 0, state.mine and state.mine.xp or 0
 		local price, worthRobux = CommerceRules.matchDoublePrice(paper)
@@ -675,12 +666,20 @@ function RoundEnd.start()
 			headline.Text, subline.Text = "Pencils down!", line
 			NameLine.draw(subline, parts, 720)
 			show(state.stage == "banner" and banner or state.stage == "card" and card or nil)
-			if first then
-				local spot = HELP_AT[PaperUI.isPhone() and "phone" or "pc"]
-				local s, low = spot[3], Vector2.new(spot[1], spot[2]) - Vector2.new(340, 450) * spot[3]
-				local under = (offer.Visible or jarRow.Visible) and 1030 or 910 -- (the Double button and jar under the card stay lit)
-				help.show({ card = { low - Vector2.new(12, 12), low + Vector2.new(692, under) * s },
-					box = { low + Vector2.new(503, 43) * s, low + Vector2.new(644, 166) * s } }, function()
+			if first then -- your card where it is (Alan 2026-12-02: it never moves for the help), in sheet pixels
+				local page = pages[state.minePage].page
+				local scale, turn = page.Fit.Scale, math.rad(page.Rotation)
+				local function at(x, y) -- a page pixel on the sheet (pages turn about their middle)
+					local off = Vector2.new(x - 340, y - 450) * scale
+					return Vector2.new(page.Position.X.Offset, page.Position.Y.Offset)
+						+ Vector2.new(off.X * math.cos(turn) - off.Y * math.sin(turn), off.X * math.sin(turn) + off.Y * math.cos(turn))
+				end
+				local under = (offer.Visible or jarRow.Visible) and 1030 or 910 -- (the Double button and jar under it stay lit)
+				local corners = { at(-12, -12), at(692, -12), at(-12, under), at(692, under) }
+				local low, high = corners[1], corners[1]
+				for _, c in corners do low, high = low:Min(c), high:Max(c) end
+				local box, half = at(573.5, 104.5), Vector2.new(70.5, 61.5) * scale
+				help.show({ card = { low, high }, box = { box - half, box + half } }, function()
 					state.helping = false
 					if state.snap then update(state.snap) end
 				end)
