@@ -1,0 +1,13 @@
+Use your image generation / image editing tool only. The pictures you generate are collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. Two generated pictures are the whole job.
+
+Attached: c-1.png and c-2.png, two concept pictures of a daily gift screen ("Gift Shelf") for a paper-plane game; treasure-map.jpg is the approved screen whose crayon look they follow; chests.png shows the game's chests exactly. Redraw BOTH pictures keeping the layout, the big Golden Star chest and every word the same, with only these fixes:
+1. The cubby shelf is made of light painted cardboard in pale cream and pale sky blue (never brown), so it does not look muddy on the cork board.
+2. All waiting presents (days 11 to 27, except the chest days) are wrapped the same calm way: white lined notebook paper with a ribbon in their week's colour (week 2 blue, week 3 purple, week 4 orange). Only today's present (day 10) keeps the bright red-and-white stripes and big red bow: it is the one loud thing in the rows.
+3. Future boost days (13, 17, 20, 24, 27) are wrapped presents too, not opened boxes; their tag shows the clock picture and words.
+4. Day 16's label reads "650 Paper".
+5. "Claim!" becomes a big green paper button taped on at the bottom centre of the shelf, between the two bottom lines of words, fully on the shelf (move those lines left and right to make room). Remove the small Claim tag under day 10.
+6. Every label sits fully inside its cubby with even room; "Blue Ribbon chest" on two lines, not squeezed; day numbers on the cubby's front edge strip, not across the presents.
+7. The Sticker chest is red like in chests.png.
+8. Presents, paper stacks, stars and the popped clock are drawn in flat crayon and paper like the Treasure Map's pictures, not shiny 3D.
+9. Second picture only: the bursting present stays inside its own cubby and the prize jumps up in front without covering day 9's prize or day 17's label.
+Generate the screen first (from c-1.png), then the claim moment (from c-2.png). When done, say in one line that both pictures are generated and anything you could not keep the same.

@@ -1,0 +1,14 @@
+
+THE THEME: "Gift Chain" (that is the title). A kid's paper chain, the classroom countdown craft, hung across one big calm sheet of pale yellow construction paper with torn edges.
+- The chain hangs in four gentle swoops, one per week, one under the other, each swoop hung from two red push pins at its ends. Each link is a loop of a construction-paper strip; each week's links are their own colour (green, blue, purple, orange).
+- Under each link hangs a small white paper tag on a short string with its day number and its tiny prize picture and label.
+- Claimed days 1 to 9: closed links, and a shiny gold star sticker on their tags.
+- Today, day 10: its strip is not closed yet: a loose curled strip waiting at the end of the chain, with a red "Today!" tag and a soft warm glow round it. The "Claim!" button is taped just below it.
+- Days 11 to 27: links drawn as dotted pencil outlines (not made yet) with their tags drawn normally, so every prize is readable.
+- At the end of each of the first three swoops, the week's chest hangs from the chain on a string: the Paper chest (day 7), the Sticker chest (day 14), the Blue Ribbon chest (day 21), each a little bigger.
+- The chain ends at the bottom-right corner with the Golden Star chest hanging from the last link, drawn BIG, with "Day 28" and "Golden Star chest" on a tag, gold star stickers round it.
+
+PICTURE 1 (generate first): the screen as described, 16:9.
+PICTURE 2 (generate second): the same screen at the claim moment, 16:9. A big red stapler swoops in and staples today's strip shut into a loop with a snap (paper motion lines, a little "snap" burst of lines, no word), the new link joins the chain, and the prize drops out of the loop and bounces up toward the viewer, big, in front of the chain: the alarm clock with the gold star, with the label "30 min 2x XP" on a cream patch, small paper confetti around it. The "Claim!" button is gone. Everything else the same.
+
+When done, say in one line that both pictures are generated and anything you could not keep the same.

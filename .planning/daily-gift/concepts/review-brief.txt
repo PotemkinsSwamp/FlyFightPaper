@@ -1,0 +1,19 @@
+You are an independent visual reviewer for a Roblox game (paper planes in a classroom; players are kids, teens and adults, many on phones). Look only at the pictures; judge them hard. Do not edit any files.
+
+Pictures in D:/FlyFightPaper/.planning/daily-gift/concepts/ :
+- a-1.png, a-2.png: concept A "Gift Calendar" (the screen, then its claim moment)
+- b-1.png, b-2.png: concept B "Gift Chain"
+- c-1.png, c-2.png: concept C "Gift Shelf"
+References in refs/: menu-board.jpg (the main menu the screen pops up over), treasure-map.jpg (the approved themed screen whose craft look and lettering these must match), chests.png (the four chests as they must look: notebook-paper = Paper chest, red stickers = Sticker chest, teal + blue rosette = Blue Ribbon chest, yellow + navy + gold star = Golden Star chest). The rejected old page: ../1-gift-waiting.jpg.
+
+What the owner asked for (his words in quotes): the old page was "just a piece of notebook paper"; the new one needs its own theme from the game's art, the way the Treasure Map has one; all 28 days visible; day 28's Golden Star chest shown big; plain words on what coming back every day leads to; a claim moment that moves. His house rules: every word sits inside the paper under it, centred with even room; every piece of paper sits fully on its parent paper with no overlaps; hand-made crayon and paper look, never glossy or generic Roblox; familiar layouts; plain words.
+
+The 28 days must read, in order: 1 200 Paper, 2 250 Paper, 3 15 min 2x XP, 4 300 Paper, 5 350 Paper, 6 15 min 2x Paper, 7 Paper chest, 8 400 Paper, 9 450 Paper, 10 30 min 2x XP (today, waiting), 11 500 Paper, 12 550 Paper, 13 30 min 2x Paper, 14 Sticker chest, 15 600 Paper, 16 650 Paper, 17 45 min 2x XP, 18 700 Paper, 19 750 Paper, 20 45 min 2x Paper, 21 Blue Ribbon chest, 22 800 Paper, 23 850 Paper, 24 60 min 2x XP, 25 900 Paper, 26 950 Paper, 27 60 min 2x Paper, 28 Golden Star chest. Days 1-9 shown claimed. Other words: the title, "Day 10 of 28", "New gift in 7:12:05", a red X, "Every day's gift is bigger than the last.", "18 days to the Golden Star chest!", a "Claim!" button.
+
+For EACH concept give:
+1. Faults (must fix before the owner sees it): misspelt or wrong words, wrong or missing days/prizes (check all 28), wrong chests, words not fitting their paper, overlaps, anything glossy/3D/plastic, anything unreadable at 1920x1080 or that would be unreadable on a phone.
+2. Trade-offs (not faults; the owner decides).
+3. Design checks: what the eye sees first (should be today's gift and the Golden Star chest), claimed vs waiting vs future readable without colour alone, muted ground with one saturated focus, no muddy brown/olive.
+4. Does the claim-moment picture clearly show movement and match its screen?
+5. How hard it would be to rebuild as separate 2D pieces in a game screen (each door/link/present a separate piece).
+End with a one-line ranking of the three and why. Keep the whole answer under 600 words.

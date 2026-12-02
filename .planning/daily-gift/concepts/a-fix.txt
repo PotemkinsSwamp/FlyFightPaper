@@ -1,0 +1,8 @@
+Use your image generation / image editing tool only. The pictures you generate are collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. Two generated pictures are the whole job.
+
+Attached: a-1.png and a-2.png, two concept pictures of a daily gift screen ("Gift Calendar") for a paper-plane game; treasure-map.jpg is the approved screen whose crayon look they follow; chests.png shows the game's chests. Redraw BOTH pictures keeping everything else exactly the same (layout, colours, every word and label), with only these fixes:
+1. Today (day 10) must show its prize before it is claimed: under the wrapped present, a cream label "30 min 2x XP" with the tiny alarm-clock-and-star picture, like the other days.
+2. The "Claim!" button becomes a big green paper button taped on at the bottom centre of the calendar, between the two bottom lines of words, fully on the paper (move the two lines left and right to make room). Remove the small Claim tag under day 10.
+3. All gold stars (on claimed days and round the day-28 chest) are flat crayon-drawn gold star stickers like the Treasure Map's, not shiny 3D stars.
+4. Second picture only: day 10's door swings open inside its own square (it must not cover day 9), and the prize springs out of the door on a paper spring, as now. The popped alarm clock is drawn in the same flat crayon style as the small clocks, not a shiny 3D clock.
+Generate the screen first (from a-1.png), then the claim moment (from a-2.png). When done, say in one line that both pictures are generated and anything you could not keep the same.

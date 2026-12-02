@@ -1,0 +1,13 @@
+
+THE THEME: "Gift Calendar" (that is the title). A big hand-made wall calendar made of light construction paper, like a teacher's classroom calendar, with 28 little paper doors cut into it like an Advent calendar.
+- Four rows, one per week, labelled "Week 1" to "Week 4" at the left; seven doors per row for days 1-27 (day 28 is separate, see below). Each row's paper is its own soft colour (pale green, pale blue, pale lilac, pale orange).
+- Each closed door shows its day number big, and below it on a plain paper patch its tiny prize picture and label.
+- Claimed days 1 to 9: the door is folded open on its paper hinge, the prize picture shows inside, and a shiny gold star sticker sits on it.
+- Today, day 10: its door is still closed, a little raised, tied with a red ribbon bow, with a small "Today!" tag and a soft warm glow round it. The "Claim!" button is taped just below it.
+- Days 11 to 27: closed doors.
+- Day 28: not in the rows. A big tall door on the right side of the calendar, as tall as all four rows, standing open, with the Golden Star chest drawn BIG inside, "Day 28" above it, and "Golden Star chest" on a patch under it, gold star stickers round it.
+
+PICTURE 1 (generate first): the screen as described, 16:9.
+PICTURE 2 (generate second): the same screen at the claim moment, 16:9. Day 10's door has just swung wide open on its hinge (paper motion lines), and the prize pops out of it toward the viewer, big, in front of the calendar: the alarm clock with the gold star, with the label "30 min 2x XP" on a cream patch, small paper confetti around it; a gold star sticker is being slapped onto the open door. The "Claim!" button is gone. Everything else the same.
+
+When done, say in one line that both pictures are generated and anything you could not keep the same.

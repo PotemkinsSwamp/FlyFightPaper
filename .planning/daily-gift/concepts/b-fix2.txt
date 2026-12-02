@@ -1,0 +1,11 @@
+Use your image generation / image editing tool only. The pictures you generate are collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. Two generated pictures are the whole job.
+
+Attached: b-1.png and b-2.png, two concept pictures of a daily gift screen ("Gift Chain") for a paper-plane game; treasure-map.jpg is the approved screen whose crayon look they follow; chests.png shows the game's chests. Redraw BOTH pictures keeping the layout, the chain, the big Golden Star chest and every word the same, with only these fixes:
+1. The big sheet behind the chain becomes calm pale cream paper (not bright yellow), so the gold chest and today stand out.
+2. Today (day 10): its tag is bright red-and-white (a red border and a red "Today!" sticker fully on the tag, not hanging off it), clearly the one loud thing in the rows.
+3. "Claim!" sits fully on the paper, at the bottom centre, as a big green paper button taped on.
+4. "Day 10 of 28" sits clearly below the title's green underline, not on it.
+5. The tags are a little wider so "15 min 2x Paper", "30 min 2x Paper", "45 min 2x Paper", "60 min 2x Paper" and "Blue Ribbon chest" have even room, in the same lettering as the other labels (never squeezed or thinner). If needed, write them on two lines.
+6. Push pins, the stapler and the popped clock are drawn in flat crayon and paper, like the Treasure Map's pictures, not glossy plastic.
+7. Second picture only: every tag must be present and correct, in order: Day 11 "500 Paper", Day 12 "550 Paper", Day 13 "30 min 2x Paper", Day 14 "Sticker chest" (the stapler sits above the chain, not over tags). The flying prize card stays fully on the paper and does not cover the bottom line of words.
+Generate the screen first (from b-1.png), then the claim moment (from b-2.png). When done, say in one line that both pictures are generated and anything you could not keep the same.

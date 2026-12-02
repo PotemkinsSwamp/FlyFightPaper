@@ -1,0 +1,11 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Attached: b-1-fixed.png, a daily gift screen ("Gift Chain") for a paper-plane game; b-2-second.png, an earlier draft of its claim moment (use it only for the idea of the stapler and the flying prize; its tags are wrong).
+
+Draw ONE picture: THE SAME SCREEN as b-1-fixed.png at the moment the player has just pressed "Claim!". Keep every tag, word, colour and the big Golden Star chest exactly as in b-1-fixed.png, with only these changes:
+- A red paper stapler, drawn in flat crayon and paper (not glossy plastic), is pressing down on the chain link just above Day 10's tag, stapling it shut with a snap: short black motion lines round it. It must not cover any tag's words.
+- Out of Day 10's link, the prize drops and bounces up toward the viewer, big, in front of rows 3 and 4 between Day 16 and Day 19: the alarm clock with the gold star, drawn in the same flat crayon style as the small clocks, with "30 min 2x XP" on a cream paper patch, small paper confetti round it, curved motion lines from Day 10's tag down to it. It stays fully on the cream paper and does not cover the bottom line of words.
+- The "Claim!" button is gone (the two bottom lines of words stay).
+- Day 10's tag now has a gold star sticker on it like days 1 to 9.
+
+When done, say in one line that the picture is generated and anything you could not keep the same.

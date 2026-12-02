@@ -1,0 +1,22 @@
+Use your image generation tool only. The pictures you generate are collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. Two generated pictures are the whole job.
+
+These are concept pictures for one menu screen of a Roblox game about paper airplanes in a classroom, played by kids, teens and adults. Everything looks hand-made by a kid with construction paper, crayon, tape and stickers: never glossy, plastic or 3D-rendered. Attached:
+1. menu-board.jpg: our main menu's cork bulletin board with window light. The new screen pops up over it: draw this board behind, slightly dimmed, with the screen floating big in front (about 85% of the picture's width).
+2. treasure-map.jpg: our approved "Treasure Map" screen. Copy its craft look and lettering exactly: bold hand-drawn crayon letters with a dark outline, short labels on plain cream paper patches, the round paper stops with tiny prize pictures (a little stack of paper sheets = Paper; an alarm clock with a gold star = 2x XP; an alarm clock with a paper stack = 2x Paper), the red square X close button.
+3. chests.png: our four prize chests, drawn exactly like this wherever a chest appears: notebook-paper chest = "Paper chest", red sticker chest = "Sticker chest", teal chest with a blue ribbon rosette = "Blue Ribbon chest", yellow and navy chest with a gold star = "Golden Star chest".
+
+THE SCREEN: the daily gift. It pops up once a day when the player joins. There are 28 days; every day's gift is bigger than the one before, and day 28 is the Golden Star chest. In this picture the player is on Day 10: days 1 to 9 are already claimed, day 10 is waiting to be claimed today, days 11 to 28 are still to come.
+
+All 28 days must be visible, each with its day number and its prize (tiny prize picture + label), in this order:
+Week 1: 1 "200 Paper", 2 "250 Paper", 3 "15 min 2x XP", 4 "300 Paper", 5 "350 Paper", 6 "15 min 2x Paper", 7 "Paper chest"
+Week 2: 8 "400 Paper", 9 "450 Paper", 10 "30 min 2x XP", 11 "500 Paper", 12 "550 Paper", 13 "30 min 2x Paper", 14 "Sticker chest"
+Week 3: 15 "600 Paper", 16 "650 Paper", 17 "45 min 2x XP", 18 "700 Paper", 19 "750 Paper", 20 "45 min 2x Paper", 21 "Blue Ribbon chest"
+Week 4: 22 "800 Paper", 23 "850 Paper", 24 "60 min 2x XP", 25 "900 Paper", 26 "950 Paper", 27 "60 min 2x Paper", 28 "Golden Star chest"
+The chests on days 7, 14 and 21 are drawn a little bigger each week. Day 28's Golden Star chest is drawn BIG, the biggest thing on the screen, so everyone sees what coming back every day leads to.
+
+Other words on the screen, spelled exactly like this, nothing else:
+- the title (given below), top-left; under it, smaller: "Day 10 of 28"
+- top-right: "New gift in 7:12:05" and the red square X close button
+- along the bottom: "Every day's gift is bigger than the last." and "18 days to the Golden Star chest!"
+- a big green paper button taped on near today's gift or at the bottom centre: "Claim!"
+Words must be easy to read: short labels on plain paper patches, never over busy drawing.

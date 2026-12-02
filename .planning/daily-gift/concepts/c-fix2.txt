@@ -1,0 +1,13 @@
+Use your image generation / image editing tool only. The pictures you generate are collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. Two generated pictures are the whole job.
+
+Attached: c-1-fix1.png, a daily gift screen ("Gift Shelf") for a paper-plane game; c-2-fix1.png, a later draft of the same screen. Keep the look of c-1-fix1.png exactly (pale cream and sky-blue cubbies, notebook-paper presents with week-coloured ribbons, every label and word, the big Golden Star chest, the Claim! button).
+
+PICTURE 1 (generate first): c-1-fix1.png with ONE change: days 13, 17, 20, 24 and 27 (the future boost days) are wrapped presents like their row neighbours (notebook paper, the week's ribbon colour: day 13 blue, days 17 and 20 purple, days 24 and 27 orange), not loose clocks; their label at the top of the cubby keeps its words and gets the tiny alarm-clock picture beside them, as days 13, 20, 24 and 27 have in c-2-fix1.png. Nothing else changes.
+
+PICTURE 2 (generate second): the same screen as picture 1 at the moment the player has just pressed "Claim!":
+- Today's present (day 10) bursts open inside its own cubby: the red bow flies up and off, the red-and-white striped wrapping tears away in a few big paper pieces flying outward, curved paper motion lines.
+- The prize jumps up out of it toward the viewer, BIG (about three cubbies wide), floating in front of the shelf over days 10, 11, 17 and 18: the alarm clock with the gold star in flat crayon style, with "30 min 2x XP" on a cream paper patch under it, small paper confetti round it. It must not cover day 9's cubby or the Golden Star chest.
+- The "Claim!" button is gone (the two bottom lines of words stay).
+- Every other cubby exactly as in picture 1.
+
+When done, say in one line that both pictures are generated and anything you could not keep the same.
