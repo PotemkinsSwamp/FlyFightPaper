@@ -45,6 +45,12 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
   is too much next to every other Paper bonus; losing one to a single bad match "kind of sucks"; five matches is only
   40 minutes. The aim: keep people for hours "without doing scope creep or adding too many features".
 
+## Fifth round (2026-12-01)
+- **Playtime map: 1 hour, then it starts over** (play 2 hours, get it twice), not 2 hours; smaller prizes; Golden Star
+  odds even 1 in 200 is too high: it's the way to Legendary and Mythical skins and "supposed to be hard to come by".
+- **Tally marks: yes** (instead of flames). 1% Paper a mark, up to 20%, then it stays at 20%. Prestige could raise it
+  later. Not on the plane (skins hide it) and too big by the name at 20 marks: maybe on the player's desk or hangar.
+
 ## Why
 Being on the charts is what brings players; a game that holds players online and brings them back climbs them.
 

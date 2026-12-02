@@ -59,22 +59,17 @@ to game out with a prestige review (prestige today gives a gold star and keeps P
 The 28 days match Roblox's own window: Home ranks a game by how many days each player plays on day 1, days 2-7 and
 days 8-28 ([discovery research](../research/ROBLOX-DISCOVERY-2026-12-01.md)).
 
-## The playtime map (2 hours, a 15-minute grace: Alan, 2026-12-01)
-**Decided:** stays 2 hours (Alan first said 3, then kept 2). Like other games (Wings Fight, Roblox's own kit) the
-chart **starts over each time you join and its prizes can be won again**; leave and come back within 15 minutes and it
-carries on. So the prizes get smaller. The treasure at the end stays (it may shrink a little); its wheel keeps the
-Blue Ribbon and Golden Star chests, at much lower odds (Alan).
+## The playtime map (1 hour, round and round: Alan, 2026-12-01)
+**Decided:** the chart is **1 hour** and **starts over after each hour** (play 2 hours, get it twice) and each time you
+join; a 15-minute grace period so a dropped connection costs nothing. Smaller prizes. The treasure stays (it may
+shrink); its wheel keeps the Blue Ribbon and Golden Star chests at much lower odds: a Golden Star chest (12,000 Paper
+or 539 R$, the way to Legendary and Mythical skins) must be hard to come by.
 
-**Proposed numbers (Alan's OK):**
-- Boxes: every Paper box halved (100, 100, 150, 150, 400, 200, 200, 250, 250 become 50, 50, 75, 75, 200, 100, 100,
-  125, 125): 900 Paper a chart instead of 1,800. The boosts stay (four 5-minute 2x XP, 15 minutes 2x Paper, 30
-  minutes 2x XP).
-- The treasure: the sure Paper side 3,000 becomes 2,000; the sure boost side 1 h + 1 h becomes 30 min + 30 min.
-- Its wheel (chance in 100, today -> proposed): 3,000 Paper 30 -> 2,000 Paper 35; boost pair 27 -> 30; Sticker chest
-  25 -> 27; 5,000 Paper 10 -> 3,500 Paper 5.5; **Blue Ribbon chest 6 -> 2; Golden Star chest 2 -> 0.5.** **Open:** today time adds up over the day (leave and come back,
-your stars stay; idle 2 minutes stops the clock). Options: as today; the first hour adds up over the day and hours
-2-3 count only unbroken play (away more than 15 minutes and the clock goes back to the start of that hour; prizes
-taken stay taken, none paid twice); or all of it unbroken.
+**How many big chests a day** (Alan's question): 1,000 players playing 2 hours each = 2,000 finished hours a day; if
+every one spins the wheel: today's odds (2 and 6 in 100) give 40 Golden Star and 120 Blue Ribbon chests a day; 1 in
+200 and 2 in 100 give 10 and 40; **1 in 1,000 and 1 in 200 (my pick) give 2 and 10.** Realistically far fewer reach an
+hour (the median player plays about 17 minutes a day): if 1 in 10 does, 100 spins a day, so one Golden Star chest about
+every 10 days. **Next:** the full numbers for the hour's boxes, the treasure and the wheel, for Alan's OK.
 
 ### Earlier: waits on the research pass
 Alan's question: is there any value in the map going past an hour, when Roblox's Home counts playtime only to 60

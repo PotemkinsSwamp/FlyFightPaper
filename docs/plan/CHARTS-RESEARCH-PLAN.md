@@ -76,7 +76,10 @@ Ranked by how much each should move us. "Roblox's rule" = published by Roblox; "
      in the game. Roblox disconnects after 20 minutes idle; whether idle time counts for Home isn't published, but
      players online always count for Top Playing Now.
    - **Alan (2026-12-01): plane mastery (a part's mark grows with minutes flown) and a streak that grows while you
-     stay alive: both liked; still needed: something that carries from match to match.**
+     stay alive: both liked; still needed: something that carries from match to match.** **Answer (Alan,
+     2026-12-01): tally marks:** a pencil tally for each properly played match (two for a top 3), 1% Paper each up to
+     20%, where it stays; leaving more than 15 minutes rubs them out; shown on the desk or hangar, not the plane;
+     prestige may raise it later. How-it-works note with numbers first.
    - **Alan (2026-12-01): a and c may be one thing, if it fits a dogfight shooter (design pass); d yes, plus surprise
      events (a chance-based mode such as a giant paper warship).**
    - d. *A weekly live event at a fixed time* (the hits' admin events): e.g. the backlog's boss, Saturdays (when Home
