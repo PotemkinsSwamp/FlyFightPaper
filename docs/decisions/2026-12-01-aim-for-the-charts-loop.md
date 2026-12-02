@@ -128,6 +128,10 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
   marks, the Paper stack, the red alarm clock); and it **stays up until Got it or a tap on the report card** (the card's
   buttons still work; the card is held on screen until then, even after the results end). **Approved** ("it looks
   good to me", 2026-12-02).
+- **Desk carving picked (2026-12-02,
+  [pictures](../../.planning/tally-marks/4-desk-carving.jpg)):** "cut look in the 2x2 block": the marks scratched in as
+  cuts (a shadow line inside, a lit lip), two bundles a row as on the report card, about three times the old size;
+  not the bolder dark strokes, which read better from across the room but looked like sticks.
 - **The Treasure Map chest's Spin works in Play** after the freeze fix ("the wheel spins, everything's fine with it",
   2026-12-02).
 

@@ -179,6 +179,7 @@ function Service:add(player,options)
  if not player then p.level,p.prestige=Ranks.botLevel(p.tier,tonumber(id:match("%d+$")) or #id) end -- the same bot keeps its rank (shared/Ranks)
  self.records[id]=self.records[id] or self:newRecord(p)
  self.pilots[key]=p;self.byId[id]=p;self:build(p)
+ if typeof(player)=="Instance" then player:SetAttribute("Desk",desk.Name) end -- whose desk carries their tally marks (client DeskTally)
  return p
 end
 function Service:newRecord(p)
@@ -315,6 +316,7 @@ end
 function Service:remove(p,cause)
  if p.model:GetAttribute("State")~="DESTROYED" then self:destroy(p,{kind="left"},cause) end
  p.model:Destroy();self.pilots[p.key]=nil;self.byId[p.id]=nil;self.seats[p.seat]=nil
+ if typeof(p.player)=="Instance" and p.player:GetAttribute("Desk")==self.desks[p.seat].Name then p.player:SetAttribute("Desk",nil) end
  if self.onRemoved then self.onRemoved(p) end
  -- A lesson's targets and Pal go with their player.
  for _,other in pairs(self.pilots) do if other.foeOf==p.id then self:remove(other,cause) end end

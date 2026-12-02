@@ -5,6 +5,9 @@ Every pilot has a desk. You launch from it and can fly back to land: Lift and Bo
 the preview shows it; **Edit build** opens the full hangar on it; a full refold flies it.
 
 ## Where it stands
+**Tally marks carved in the desk top (built 2026-12-02, Alan's pick of the cut look in a 2x2 block):** each player's
+held marks (none for bots) are scratched into their desk on the pilot's left of the runway beside the hangar, seen by
+everyone; picture `.planning/tally-marks/4-desk-carving.jpg`, rules on the [tally marks plan](../plan/TALLY-MARKS-PLAN.md).
 **Changing planes (Alan 2026-11-06):** a plane that hasn't flown this life swaps to the picked loadout or preset at once
 and free, at a match's start and after every respawn (`ServiceRules.freeSwap`); hangar safety doesn't top up. Once it has
 flown, the pick waits for a fold, Fresh plane or Full refold, and the game says so.
@@ -88,6 +91,7 @@ A free fresh plane ends the life/streak and respawns normally. Streak has no esc
 | `src/shared/ServiceRules.luau` | Repair math, protection, landing ring and takeoff path |
 | `src/client/DeskHangar.luau` | The desk quick menu (pieces round the screen edges) |
 | `src/client/DeskPieces.luau` | Landing rings and runway lights |
+| `src/client/DeskTally.luau` | Carves each player's tally marks into their desk (player attributes `Desk`, set by `FlightService`, and `TallyMarks`) |
 
 ## Tuning numbers
 `config/gameplay.json` `service`; refold price in `config/economy.json` `full_refold_cost_paper`.
