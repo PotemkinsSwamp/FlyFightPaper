@@ -108,6 +108,12 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
 - **Built from the concept, then two notes on it:** the paper must look layered (each piece a sheet laid on the one
   under it), sharper with more contrast, and Claim bigger with lettering like the concept's. Done with shadows under
   every paper piece, pieces packed 1.5x and sharpened, and "Claim!" drawn as art; uploaded with his go.
+- **Second notes on the built page (same day):** it is an **overlay**: it pops up over the menu or map that opened it,
+  nothing behind removed (like the map over the game). **Tapping today's day claims it** as well as Claim ("they're
+  going to click the thing that's moving"). **No flat paper edges anywhere** ("you're not going to get a flat edge if
+  you cut a piece of paper"; stretched plates and hard shadows looked "like an index tab"): plates torn on every side,
+  each different, never stretched. **Lettering: our usual white with a dark edge** (his pick over Fredoka, Balsamiq,
+  Patrick Hand; dark-only Kalam "looks like dry erase marker"). Clock and bottom notes bigger. Pictures uploaded (v3).
 - **How the game explains tally marks (Alan's design):** on a player's first game only, when the report card is up,
   the game dims everything else and holds the report card; an arrow points at the tally box and explains what tally
   marks are and how they work. Every game after: a small "?" in the box's bottom-right corner, and a click anywhere on
