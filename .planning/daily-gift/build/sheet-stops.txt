@@ -1,0 +1,11 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The first attached picture, sheet.png, is the approved "Gift Calendar" screen of a paper-plane game. The owner approved this exact picture. The other attached pictures are 3x close-ups cut from it. The job: draw the SAME items again as game sprites so they can be cut out cleanly. Every item must be THE SAME DRAWING as in the picture: same shapes, same crayon and torn-paper look, same colours, same outlines, same proportions, same angle. Do not redesign, restyle, tidy or add anything. No drop shadows, nothing behind the items.
+
+The fourth attached picture, stop2x-done.png, is a sprite already drawn from this screen (the 2x Paper day): the round torn cream paper stop with its picture and the blank torn cream label plate under it. Draw two more stops in EXACTLY that sprite's style, size, paper, outline and proportions (same circle size, same plate size and shape), so the three look like one set.
+
+Draw ONE picture, 1536x1024, fully TRANSPARENT background, holding these three items, each alone and complete, at least 40 pixels apart and from the edges, as large as the layout allows:
+1. (close-up paperstop.png, day 22's kind) The round torn cream paper stop with the drawing of the stack of paper sheets, WITH the blank torn cream label plate under it, NO words and no day number.
+2. (close-up xpstop.png) The round torn cream paper stop with the red alarm clock, the gold star and the orange shine lines, WITH the blank torn cream label plate under it, NO words and no day number.
+3. (close-up chestday.png) The blank torn cream label plate alone (the one under the chest on day 14), the same shape and size as the plates under the stops, NO words.
+When done, say in one line that the picture is generated and anything you could not keep the same.

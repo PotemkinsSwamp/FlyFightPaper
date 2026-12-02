@@ -1,8 +1,14 @@
--- The daily gift's week (docs/plan/DAILY-GIFT-PLAN.md), on Rewards: the Missions' notebook paper over the board, the
--- week's seven days as construction-paper cards (opened ones ticked, today's yellow, the chest day drawn bigger),
--- what today's gift needs or what tomorrow brings, the time left today, the free save and what a missed day costs.
--- "Save your streak?" is a note over it when missed days wait on an answer: the row it would save stays in view behind.
+-- The daily gift as a Gift Calendar (docs/plan/DAILY-GIFT-PLAN.md; Alan's concept assets/ui/dailygift/concept/calendar.png,
+-- tenth round of docs/decisions/2026-12-01-aim-for-the-charts-loop.md): torn blue paper, a strip per week, all 28 days'
+-- prizes in view, day 28's Golden Star chest big on the right. The concept's pieces were drawn again by Codex on cut-out
+-- sheets (.planning/daily-gift/build) and sit where the concept draws them (GiftCalendarLayout).
+-- How it moves (Alan 2026-12-02): the days pop in week by week; today hops and shakes until claimed, as a ready stop on
+-- the Treasure Map does; the Golden Star chest's star bobs and its rays pulse. Claim pops today's day up and settles it,
+-- then a red crayon scratches it out stroke by stroke, "like you're recording your progress"; claimed days stay
+-- scratched out. "Save your streak?" is a note over it when missed days wait on an answer.
 -- Claim (or Save / No thanks) asks the server to open today's gift (HangarService claimDailyGift); this only draws it.
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
 local Looks = require(Root.Shared.LooksRules)
@@ -11,134 +17,322 @@ local Economy = require(Root.Generated.Economy)
 local Clock = require(Root.Shared.DevClock)
 local PaperUI = require(script.Parent.PaperUI)
 local Widgets = require(script.Parent.HangarWidgets)
-local Artwork = require(script.Parent.ChestArtwork)
-local Art = Assets.shop
+local Audio = require(script.Parent.Audio)
+local Layout = require(script.Parent.GiftCalendarLayout)
 local DailyGiftScreen = {}
 
 local GIFT = Economy.daily_gift
--- Card paper: the Missions' white construction paper, tinted. Calm cream for days to come, the Missions' yellow for
--- today (the one loud thing, and it says "Today"), greyed and ticked for days opened (the Save button keeps green).
-local CREAM, YELLOW, DONE = Color3.fromRGB(255, 244, 222), Color3.fromRGB(255, 215, 13), Color3.fromRGB(226, 222, 208)
--- Sheet pixels: between the paper's red margin (x 297) and its right edge, as the Missions sheet.
-local LEFT, TOP, CARD_W, CHEST_W, CARD_H, GAP = 357, 262, 166, 240, 390, 20
-local LEVEL = -1.3 -- the notebook picture's ruled lines run downhill; turned back level (MissionsScreen)
+local DAYS = 28
+-- Screen spots (1920 x 1080), measured off the concept and moved onto the paper's own strips.
+local STRIPS = { { top = 216, h = 183 }, { top = 399, h = 191 }, { top = 590, h = 174 }, { top = 764, h = 155 } }
+local COLS = { 343, 508, 669, 829, 986, 1142, 1304 }
+local COLS4 = { 365, 538, 714, 890, 1065, 1240 } -- the last week has six days on its strip (day 28 is the panel)
+local STOP_W, STOP_H = 116, 132
+local TAPES = { Color3.fromRGB(150, 214, 96), Color3.fromRGB(110, 178, 236), Color3.fromRGB(184, 140, 232), Color3.fromRGB(246, 164, 96) }
+local CHEST = Vector2.new(1583, 559) -- the Golden Star chest's middle
+local STICKERS = { Vector2.new(1451, 371), Vector2.new(1716, 364), Vector2.new(1435, 845), Vector2.new(1715, 859) }
 
 local function clock(seconds)
 	seconds = math.max(0, math.floor(seconds))
 	return string.format("%d:%02d:%02d", seconds // 3600, seconds % 3600 // 60, seconds % 60)
 end
--- A day's gift in two lines, as the wheel writes its prizes: "450" / "Paper", "30 min" / "2x XP", "Sticker" / "chest".
+-- A day's prize as the concept writes it: "200 Paper" on one line, a boost or a chest on two.
 function DailyGiftScreen.lines(reward)
 	if reward.chest then return { (Looks.chest(reward.chest).name:gsub(" Treasure Chest$", "")), "chest" } end
-	if reward.paper then return { PaperUI.commas(reward.paper), "Paper" } end
+	if reward.paper then return { PaperUI.commas(reward.paper) .. " Paper" } end
 	return { (reward.xp_seconds or reward.paper_seconds) // 60 .. " min", reward.xp_seconds and "2x XP" or "2x Paper" }
 end
--- The wide card picture cut into nine (Reviewer 2026-12-02: stretched tall, its edges smeared into grey bands): its
--- cut edges keep their size, only the plain middle stretches.
-local function paperCard(image)
-	image.ScaleType, image.SliceCenter, image.SliceScale = Enum.ScaleType.Slice, Rect.new(30, 30, 974, 124), 0.5
-	return image
-end
-local function icon(reward)
-	if reward.xp_seconds then return Art.iconClockStar elseif reward.paper_seconds then return Art.iconClockPaper end
-	return reward.paper < 500 and Art.iconPaperSmall or Art.iconPaperPile
+local function stopPiece(reward)
+	if reward.xp_seconds then return "xpstop" elseif reward.paper_seconds then return "stop2x" end
+	return "paperstop"
 end
 
 -- api = { back(), claim(), save(), drop() }
 function DailyGiftScreen.new(playerGui, api)
 	local cover, sheet = PaperUI.screen(playerGui, "DailyGiftScreen", Assets.mainmenu.bg)
+	local ids = Assets.dailygift
 	local ui = Widgets.new()
 	local self = { frame = cover }
 	local state -- { gift, today, prestige, now }
 	local message = "" -- the server's answer to Save / No thanks (MenuMessage), shown on the note
 
-	local function card(layer, day, reward, x, w, look)
-		local name = "Day" .. day
-		local paper = ui.image(layer, name, Assets.mainmenu.cardWhite, x, TOP, w, CARD_H, (day % 3 - 1) * 0.8)
-		paperCard(paper).ZIndex = 1
-		local done = look == "done" or look == "openedToday"
-		paper.ImageColor3 = look == "today" and YELLOW or done and DONE or CREAM
-		local title = PaperUI.loud(ui.words(layer, name .. "Title", (look == "today" or look == "openedToday") and "Today" or "Day " .. day, x, TOP + 30, w, 54, 44))
-		title.TextXAlignment, title.ZIndex = Enum.TextXAlignment.Center, 2
-		local size = reward.chest and 210 or 150
-		local picture = ui.image(layer, name .. "Picture", reward.chest and Assets.hangarShelf.chestAtlas or icon(reward),
-			x + (w - size) / 2, TOP + 178 - size / 2, size, size)
-		picture.ZIndex = 3
-		if reward.chest then
-			Artwork.picture(picture, Looks.chest(reward.chest))
-			local rays = ui.image(layer, name .. "Rays", Art.rays, x + w / 2 - 95, TOP + 178 - 95, 190, 190)
-			rays.ZIndex, rays.ImageTransparency = 2, 0.35
-		end
-		picture.ImageTransparency = done and 0.55 or 0
-		local lines = DailyGiftScreen.lines(reward)
-		for i, line in lines do
-			local words = PaperUI.loud(ui.words(layer, name .. "Gift" .. i, line, x, TOP + 270 + (i - 1) * 50, w, 54, 44))
-			words.TextXAlignment, words.ZIndex = Enum.TextXAlignment.Center, 2
-		end
-		local tick = ui.image(layer, name .. "Tick", Assets.trainingboard.tick, x + w / 2 - 60, TOP + 126, 120, 106)
-		tick.Visible, tick.ZIndex = done, 4
+	-- One piece from the upload sheet, drawn at x, y (its top-left) and w, h (default: its packed size).
+	local function piece(name, parent, x, y, w, h, class)
+		local p = Layout.pieces[name]
+		local label = Instance.new(class or "ImageLabel")
+		label.Name, label.BackgroundTransparency, label.Image = name, 1, ids.sheets[p.sheet] or ""
+		label.ImageRectOffset, label.ImageRectSize = Vector2.new(p.rx, p.ry), Vector2.new(p.w, p.h)
+		label.Position, label.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(w or p.w, h or p.h)
+		label.Parent = parent or sheet
+		return label
+	end
+	-- A torn plate stretched to w across: its torn ends keep their size, the plain middle stretches.
+	local function plate(name, parent, cx, cy, w, h)
+		local p = Layout.pieces[name]
+		local image = piece(name, parent, cx - w / 2, cy - h / 2, w, h)
+		local edge = math.floor(p.h * 0.45)
+		image.ScaleType, image.SliceCenter, image.SliceScale = Enum.ScaleType.Slice, Rect.new(edge, 4, p.w - edge, p.h - 4), h / p.h
+		return image
+	end
+	local function ink(parent, name, text, cx, cy, w, size)
+		local label = PaperUI.ink(parent, name, text, cx - w / 2, cy - size * 0.7, w, size * 1.4, size)
+		label.ZIndex = 4
+		return label
+	end
+	for i, t in Layout.tiles do
+		local tile = Instance.new("ImageLabel")
+		tile.Name, tile.BackgroundTransparency, tile.Image, tile.ZIndex = "Paper" .. i, 1, ids.tiles[i] or "", 0
+		tile.Position, tile.Size, tile.Parent = UDim2.fromOffset(t.x, t.y), UDim2.fromOffset(t.w, t.h), sheet
 	end
 
-	local function draw()
-		ui.begin()
-		local paper = ui.image(sheet, "GiftSheet", Assets.hangarShelf.statsWide, 102, 13, 1716, 1054, LEVEL)
-		paper.ScaleType = Enum.ScaleType.Stretch
-		local layer = ui.instance(sheet, "GiftLayer", "Frame")
-		layer.BackgroundTransparency, layer.Size, layer.ZIndex = 1, UDim2.fromOffset(PaperUI.W, PaperUI.H), 2
-		PaperUI.loud(ui.words(layer, "Title", "Daily gift", LEFT, 84, 420, 86, 66))
-		ui.button(layer, "Close", Assets.mainmenu.boxRed, "X", 1633, 144, 87, 87, 1, function() api.back() end, 50)
-		if state then
-			local gift, today = state.gift, state.today
-			local opened = gift.lastDay == today
-			local day = Rules.dailyGiftDay(gift, today) -- today's day of the row (opened or not)
-			local first = (day - 1) // 7 * 7 + 1
-			-- The streak and the week, under the title: what's been put in (P9) and how far the chest is (P10).
-			PaperUI.loud(ui.words(layer, "Streak", string.format("Day %d  ·  Week %d of 4", day, (first - 1) // 7 + 1), LEFT, 176, 600, 60, 46))
-			local timer = ui.words(layer, "Timer", "New gift in " .. clock((today + 1) * 86400 - state.now), 990, 182, 620, 48, 36)
-			timer.TextXAlignment = Enum.TextXAlignment.Right
-			local x = LEFT
-			for d = first, first + 6 do
-				local reward = Rules.dailyGiftReward(d)
-				local w = reward.chest and CHEST_W or CARD_W
-				card(layer, d, reward, x, w, d < day and "done" or d == day and (opened and "openedToday" or "today") or "ahead")
-				x += w + GAP
+	-- The top line: the title, the day, the clock and the X.
+	local title = Layout.pieces.title and piece("title", sheet, 438 - Layout.pieces.title.w / 2, 145 - Layout.pieces.title.h / 2)
+	if not title then ink(sheet, "Title", "Gift Calendar", 438, 140, 520, 72) end
+	plate("daypatch", sheet, 870, 151, 308, 72)
+	local dayWords = ink(sheet, "DayOf", "", 870, 151, 290, 44)
+	local timer = PaperUI.ink(sheet, "Timer", "", 1040, 122, 568, 56, 44, Enum.TextXAlignment.Right)
+	local close = PaperUI.button(sheet, "Close", Assets.mainmenu.boxRed, "X", 1644, 114, 78, 72, 1, function() api.back() end, 46)
+	PaperUI.tapArea(close).Activated:Connect(function() api.back() end) -- a bigger tap on a phone
+
+	-- The week patches, each with its strip's tape.
+	for w, strip in STRIPS do
+		local cy = strip.top + strip.h / 2 - 6
+		piece("week", sheet, 208 - 52, cy - 59, 104, 118).ZIndex = 1
+		local tape = piece("tape", sheet, 202 - 29, cy - 59 - 18, 58, 36)
+		tape.ImageColor3, tape.ZIndex = TAPES[w], 2
+		ink(sheet, "WeekWord" .. w, "Week", 208, cy - 20, 100, 34)
+		ink(sheet, "WeekNumber" .. w, tostring(w), 208, cy + 26, 100, 52)
+	end
+
+	-- The days. Each sits in one group (its number, stop or chest, words, crayon scratch-out), so it pops, hops and
+	-- squashes as one. The scratch-out sits in a frame that clips it, so it can be drawn in from the top.
+	local days, order = {}, {}
+	local function scratchFrame(group, d, cx, cy, w, h)
+		local clip = Instance.new("Frame")
+		clip.Name, clip.BackgroundTransparency, clip.ClipsDescendants, clip.ZIndex = "Scratch", 1, true, 5
+		clip.Position, clip.Size, clip.Visible, clip.Parent = UDim2.fromOffset(cx - w / 2, cy - h / 2), UDim2.fromOffset(w, h), false, group
+		piece("scratch" .. (d % 3 + 1), clip, 0, 0, w, h).ZIndex = 5
+		return clip
+	end
+	for d = 1, DAYS - 1 do
+		local week = (d - 1) // 7 + 1
+		local strip = STRIPS[week]
+		local cx = (week == 4 and COLS4 or COLS)[(d - 1) % 7 + 1]
+		local group = Instance.new("Frame")
+		group.Name, group.BackgroundTransparency, group.ZIndex = "Day" .. d, 1, 3
+		group.Position, group.Size, group.Parent = UDim2.fromOffset(cx - 75, strip.top - 4), UDim2.fromOffset(150, STOP_H + 36), sheet
+		local reward = Rules.dailyGiftReward(d)
+		local lines = DailyGiftScreen.lines(reward)
+		local circle -- the picture's middle, in the group
+		if reward.chest then
+			local size = 84 + week * 8
+			local p = Layout.pieces["chest-" .. ({ "paper", "sticker", "ribbon" })[week]]
+			local w = size * p.w / p.h
+			piece("chest-" .. ({ "paper", "sticker", "ribbon" })[week], group, 75 - w / 2, 80 - size / 2 + 4, w, size).ZIndex = 2
+			plate("chestplate", group, 75, 80 + size / 2 + 26, 118, 52).ZIndex = 1
+			for i, line in lines do ink(group, "Words" .. i, line, 75, 80 + size / 2 + 26 + (i - 1.5) * 24, 116, 24) end
+			circle = Vector2.new(75, 80)
+		else
+			piece(stopPiece(reward), group, 75 - STOP_W / 2, 30, STOP_W, STOP_H).ZIndex = 1
+			local below = 30 + STOP_H * 0.8 -- the label plate's middle
+			for i, line in lines do
+				ink(group, "Words" .. i, line, 75, #lines == 1 and below or below + (i - 1.5) * 25, 112, #lines == 1 and 27 or 24)
 			end
-			if Rules.giftSaveCost(gift, today) then
-				self.saveNote(layer, day)
-			else
-				-- What today needs, or what tomorrow brings: the one big line under the row.
-				local nextDay = day + 1 > #GIFT.rewards and GIFT.loop_from_day or day + 1
-				local line = "Back tomorrow for Day " .. nextDay .. ": " .. table.concat(DailyGiftScreen.lines(Rules.dailyGiftReward(nextDay)), " ")
-				if opened then
-					local status = PaperUI.loud(ui.words(layer, "Status", line, LEFT, TOP + CARD_H + 36, 1356, 76, 60))
-					status.TextXAlignment = Enum.TextXAlignment.Center
-				else -- today's gift, opened by a press (Alan 2026-12-02: on joining, as other games do)
-					ui.button(layer, "Claim", Assets.hangar.buttonGreen, "Claim!", LEFT + 468, TOP + CARD_H + 22, 420, 104, -1, function() api.claim() end, 64)
-				end
-				-- The free save and what a missed day costs (the prestige ladder's row).
-				local waits = gift.freeSaveDay - today
-				local save = waits <= 0 and "Free streak save ready: it covers one missed day."
-					or ("Next free streak save in " .. waits .. (waits == 1 and " day." or " days."))
-				local back = math.max(1, day - Rules.giftLadder(state.prestige).back_days)
-				for i, text in { save, "Miss a day without saving it: back to Day " .. back .. "." } do
-					ui.words(layer, i == 1 and "FreeSave" or "Missed", text, LEFT, 800 + (i - 1) * 68, 1356, 56, 46).TextXAlignment = Enum.TextXAlignment.Center
-				end
-			end
+			circle = Vector2.new(75, 30 + STOP_H * 0.31)
 		end
+		plate("number", group, 75, 18, 62, 44).ZIndex = 3
+		ink(group, "Number", tostring(d), 75, 18, 60, 36)
+		local m = PaperUI.mover(group)
+		local entry = { m = m, reward = reward, circle = circle, scratch = scratchFrame(group, d, circle.X, circle.Y, 127, 99) }
+		days[d], order[#order + 1] = entry, m
+	end
+	-- Day 28: the panel's Golden Star chest, big, with its rays and stickers round it and its words above and below.
+	plate("day28", sheet, 1586, 298, 277, 85)
+	ink(sheet, "Day28", "Day 28", 1586, 298, 260, 56)
+	plate("chestlabel", sheet, 1584, 815, 309, 126)
+	ink(sheet, "Chest28a", "Golden Star", 1584, 792, 290, 46)
+	ink(sheet, "Chest28b", "chest", 1584, 840, 290, 46)
+	-- The rays: five above the chest and five below, as the concept fans them (spots from the Codex sheet, halved).
+	local RAYS = { { -100, -28, -38 }, { -52, -50, -18 }, { 0, -58, 0 }, { 52, -50, 18 }, { 100, -28, 38 },
+		{ -100, 20, 38 }, { -52, 40, 18 }, { 0, 46, 0 }, { 52, 40, -18 }, { 100, 20, -38 } }
+	local rays = {}
+	for i, r in RAYS do
+		local p = Layout.pieces["ray" .. i]
+		local y = i <= 5 and 394 + r[2] * 0.5 or 724 + r[2] * 0.45
+		local ray = piece("ray" .. i, sheet, CHEST.X + r[1] - p.w / 2, y - p.h / 2)
+		ray.ZIndex = 2
+		rays[i] = PaperUI.mover(ray)
+	end
+	local stickers = {}
+	for i, at in STICKERS do
+		local p = Layout.pieces.sticker
+		local s = piece("sticker", sheet, at.X - p.w / 2, at.Y - p.h / 2)
+		s.ZIndex = 2
+		stickers[i] = PaperUI.mover(s)
+	end
+	local chestGroup = Instance.new("Frame")
+	chestGroup.Name, chestGroup.BackgroundTransparency, chestGroup.ZIndex = "Day28", 1, 3
+	local cp = Layout.pieces.chest
+	chestGroup.Position, chestGroup.Size, chestGroup.Parent = UDim2.fromOffset(CHEST.X - cp.w / 2, CHEST.Y - cp.h / 2), UDim2.fromOffset(cp.w, cp.h), sheet
+	piece("chest", chestGroup, 0, 0).ZIndex = 1
+	local sp = Layout.pieces.star
+	local star = PaperUI.mover(piece("star", chestGroup, CHEST.X + 32 - sp.w / 2 - (CHEST.X - cp.w / 2), CHEST.Y - 13 - sp.h / 2 - (CHEST.Y - cp.h / 2)))
+	star.gui.ZIndex = 2
+	local chestM = PaperUI.mover(chestGroup)
+	days[DAYS] = { m = chestM, reward = Rules.dailyGiftReward(DAYS), circle = Vector2.new(cp.w / 2, cp.h / 2),
+		scratch = scratchFrame(chestGroup, DAYS, cp.w / 2, cp.h / 2, 300, 234) }
+	order[#order + 1] = chestM
+
+	-- Today: a soft warm glow behind its picture and the red "Today!" tag on its corner.
+	local glow = Instance.new("Frame")
+	glow.Name, glow.BackgroundTransparency, glow.Size, glow.AnchorPoint, glow.ZIndex = "Glow", 1, UDim2.fromOffset(0, 0), Vector2.new(0.5, 0.5), 1
+	for i, f in { 1, 0.8, 0.62 } do
+		local ring = Instance.new("Frame")
+		ring.AnchorPoint, ring.Position, ring.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(170 * f, 170 * f)
+		ring.BackgroundColor3, ring.BackgroundTransparency, ring.BorderSizePixel, ring.ZIndex = Color3.fromRGB(255, 226, 110), 0.72, 0, 1
+		Instance.new("UICorner", ring).CornerRadius = UDim.new(0.5, 0)
+		ring.Parent = glow
+	end
+	local tag = PaperUI.mover(piece("today", sheet, 0, 0))
+	tag.gui.ZIndex, tag.gui.Rotation = 6, -6
+
+	-- The bottom line: what coming back leads to, and Claim between.
+	plate("bottom", sheet, 524, 963, 540, 62)
+	ink(sheet, "Bigger", "Every day's gift is bigger than the last.", 524, 963, 520, 31)
+	plate("bottom", sheet, 1348, 963, 540, 62)
+	local toGo = ink(sheet, "ToGo", "", 1348, 963, 520, 31)
+	local claiming = false
+	local claimButton = piece("claim", sheet, 927 - 120, 964 - 46, 240, 92, "ImageButton")
+	claimButton.ZIndex = 3
+	ink(claimButton, "Word", "Claim!", 120, 44, 220, 54)
+	local claimM = PaperUI.mover(claimButton)
+	PaperUI.pressable(claimM, claimButton)
+	claimButton.Activated:Connect(function()
+		if claiming then return end
+		claiming = true
+		api.claim()
+		task.delay(4, function() claiming = false end) -- (no answer: let it be pressed again)
+	end)
+	local tomorrow = ink(sheet, "Tomorrow", "See you tomorrow!", 927, 964, 300, 36)
+
+	-- The crayon that scratches today's day out (Alan 2026-12-02: "you see the stroke happening, and then it's done").
+	local crayon = piece("crayon", sheet, 0, 0)
+	crayon.ZIndex, crayon.Visible, crayon.AnchorPoint = 7, false, Vector2.new(0, 1) -- held by its tip (bottom-left)
+	local function scratchOut(entry, done)
+		local clip, m = entry.scratch, entry.m
+		local full = clip.Size
+		clip.Size, clip.Visible = UDim2.fromOffset(full.X.Offset, 0), true
+		local group = m.gui
+		local function at(fx, fy) -- a point of the scratch-out, on the sheet
+			local origin = group.AbsolutePosition - sheet.AbsolutePosition
+			local scale = sheet.AbsoluteSize.X / PaperUI.W
+			return Vector2.new(origin.X / scale + clip.Position.X.Offset + fx * full.X.Offset, origin.Y / scale + clip.Position.Y.Offset + fy * full.Y.Offset)
+		end
+		local start = at(1.1, -0.4)
+		crayon.Position, crayon.Visible = UDim2.fromOffset(start.X, start.Y), true
+		local first = at(0, 0)
+		local come = TweenService:Create(crayon, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(first.X, first.Y) })
+		come:Play()
+		come.Completed:Wait()
+		local t0, SPAN = os.clock(), 0.75
+		while true do
+			local f = math.min(1, (os.clock() - t0) / SPAN)
+			clip.Size = UDim2.fromOffset(full.X.Offset, full.Y.Offset * f)
+			local tip = at(0.5 - 0.5 * math.cos(f * math.pi * 9), f) -- back and forth, working down
+			crayon.Position = UDim2.fromOffset(tip.X, tip.Y)
+			if f >= 1 then break end
+			RunService.RenderStepped:Wait()
+		end
+		Audio.play("ding")
+		local away = TweenService:Create(crayon, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+			{ Position = crayon.Position + UDim2.fromOffset(90, -120) })
+		away:Play()
+		away.Completed:Wait()
+		crayon.Visible = false
+		if done then done() end
+	end
+	-- Claiming: today's day pops up big, its prize's words rise off it, it settles, then the crayon scratches it out.
+	local animating = false
+	local function celebrate(entry)
+		animating = true
+		local m = entry.m
+		m.ready = false
+		Audio.play("purchase")
+		TweenService:Create(m.scale, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.35 }):Play()
+		TweenService:Create(tag.scale, TweenInfo.new(0.2), { Scale = 0 }):Play()
+		local lines = DailyGiftScreen.lines(entry.reward)
+		local rest = m.rest
+		local got = ink(sheet, "Got", "+" .. table.concat(lines, " "), rest.X.Offset, rest.Y.Offset - 110, 420, 40)
+		got.ZIndex = 8
+		local fade = TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		TweenService:Create(got, TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = got.Position - UDim2.fromOffset(0, 40) }):Play()
+		TweenService:Create(got, fade, { TextTransparency = 1 }):Play()
+		TweenService:Create(got:FindFirstChildOfClass("UIStroke"), fade, { Transparency = 1 }):Play()
+		task.delay(1.05, got.Destroy, got)
+		task.wait(0.45)
+		local settle = TweenService:Create(m.scale, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 })
+		settle:Play()
+		settle.Completed:Wait()
+		glow.Visible = false
+		scratchOut(entry, function() animating = false; self.redraw() end)
+	end
+
+	-- Draws the state: which days are scratched out, today's glow and tag, the words.
+	local wasOpen
+	function self.redraw()
+		if not state then return end
+		local gift, today = state.gift, state.today
+		local opened = gift.lastDay == today
+		local day = math.clamp(Rules.dailyGiftDay(gift, today), 1, DAYS)
+		local saving = Rules.giftSaveCost(gift, today) ~= nil
+		local justClaimed = opened and wasOpen == false and claiming and cover.Visible
+		wasOpen = opened
+		for d, entry in days do
+			local done = d < day or (d == day and opened)
+			if not (justClaimed and d == day) and not (animating and d == day) then
+				entry.scratch.Visible = done
+			end
+			entry.m.ready = d == day and not opened and not saving
+		end
+		local todayEntry = days[day]
+		local spot = todayEntry.m.rest
+		glow.Parent = sheet
+		glow.Position = UDim2.fromOffset(spot.X.Offset - todayEntry.m.gui.Size.X.Offset / 2 + todayEntry.circle.X, spot.Y.Offset - todayEntry.m.gui.Size.Y.Offset / 2 + todayEntry.circle.Y)
+		glow.Visible = not opened and not animating
+		local corner = day == DAYS and Vector2.new(1586 + 120, 298 - 30) or Vector2.new(spot.X.Offset + 66, spot.Y.Offset - todayEntry.m.gui.Size.Y.Offset / 2 + 4)
+		tag.rest = UDim2.fromOffset(corner.X, corner.Y)
+		tag.gui.Position, tag.gui.Visible = tag.rest, not opened
+		if not opened and not animating then tag.scale.Scale = 1 end
+		dayWords.Text = "Day " .. day .. " of " .. DAYS
+		local left = DAYS - day
+		toGo.Text = left > 0 and (left .. (left == 1 and " day" or " days") .. " to the Golden Star chest!")
+			or (opened and "You got the Golden Star chest!" or "Today: the Golden Star chest!")
+		claimButton.Visible = not opened and not saving
+		tomorrow.Visible = opened and not animating
+		if justClaimed then claiming = false; task.spawn(celebrate, todayEntry) end
+		-- The note, redrawn with the state.
+		ui.begin()
+		if saving then self.saveNote(sheet, day) end
 		ui.finish()
 	end
+	function self.tick()
+		if state then timer.Text = "New gift in " .. clock((state.today + 1) * 86400 - state.now) end
+	end
 
-	-- "Save your streak?" (Alan 2026-12-01: up to 7 missed days, all or none): a note under the row it would save, so the
-	-- streak and the week's chest stay in view (P2: a streak holds by what you'd lose). Real price, a plain "No thanks".
+	-- "Save your streak?" (Alan 2026-12-01: up to 7 missed days, all or none): a note over the calendar's lower weeks, so
+	-- the streak and the Golden Star chest stay in view (P2: a streak holds by what you'd lose). Real price, a plain
+	-- "No thanks".
+	local LEFT = 300
 	function self.saveNote(layer, day)
 		local gift, today = state.gift, state.today
 		local missed = Rules.giftMissed(gift, today)
 		local paid, free = Rules.giftSaveCost(gift, today)
-		local paper = paperCard(ui.image(layer, "SaveNote", Assets.mainmenu.cardWhite, LEFT, 668, 1356, 292, 0.6))
-		paper.ZIndex, paper.ImageColor3 = 1, Color3.fromRGB(255, 236, 200)
+		local paper = ui.image(layer, "SaveNote", Assets.mainmenu.cardWhite, LEFT, 668, 1356, 292, 0.6)
+		paper.ScaleType, paper.SliceCenter, paper.SliceScale = Enum.ScaleType.Slice, Rect.new(30, 30, 974, 124), 0.5
+		paper.ZIndex, paper.ImageColor3 = 8, Color3.fromRGB(255, 236, 200)
 		local function line(name, text, y, size)
 			local words = ui.words(layer, name, text, LEFT + 50, y, 760, size + 18, size)
-			words.ZIndex = 2
+			words.ZIndex = 9
 			return words
 		end
 		PaperUI.loud(line("NoteMissed", "You missed " .. missed .. (missed == 1 and " day!" or " days!"), 690, 62))
@@ -149,21 +343,24 @@ function DailyGiftScreen.new(playerGui, api)
 		local cost, each = paid * GIFT.save_robux_per_day, GIFT.save_robux_per_day
 		local right = LEFT + 1356 - 60 - 500
 		if paid == 0 then
-			ui.button(layer, "Save", Assets.hangar.buttonGreen, "Save for free", right, 696, 500, 104, -1, function() api.save() end, 56).ZIndex = 3
+			ui.button(layer, "Save", Assets.hangar.buttonGreen, "Save for free", right, 696, 500, 104, -1, function() api.save() end, 56).ZIndex = 10
 		else
-			ui.robuxButton(layer, "Save", right, 696, 500, 104, "Save", cost, 56, function() api.save() end).ZIndex = 3
+			ui.robuxButton(layer, "Save", right, 696, 500, 104, "Save", cost, 56, function() api.save() end).ZIndex = 10
 		end
 		local sum = free == 1 and (paid == 0 and "Your free streak save covers it" or string.format("1 day free + %d x %d Robux", paid, each))
 			or string.format("%d days x %d Robux", paid, each)
 		local words = ui.words(layer, "Sum", sum, right - 20, 806, 540, 44, 34)
-		words.TextXAlignment, words.ZIndex = Enum.TextXAlignment.Center, 2
-		ui.button(layer, "Drop", Assets.unlock.buttonCream, "No thanks", right + 70, 856, 360, 86, 1, function() api.drop() end, 44).ZIndex = 3
+		words.TextXAlignment, words.ZIndex = Enum.TextXAlignment.Center, 9
+		ui.button(layer, "Drop", Assets.unlock.buttonCream, "No thanks", right + 70, 856, 360, 86, 1, function() api.drop() end, 44).ZIndex = 10
 	end
 
 	-- state = { gift = profile.dailyGift, today = UTC day, prestige, now = server time }
 	function self.show(newState)
+		local newDay = state and newState.today ~= state.today
 		state = newState
-		draw()
+		if newDay then wasOpen = nil end
+		self.redraw()
+		self.tick()
 	end
 	-- MenuController's redraw: the gift from the profile, the day and the clock from the server's time.
 	function self.update(player, profile)
@@ -172,18 +369,37 @@ function DailyGiftScreen.new(playerGui, api)
 		local now = Clock.now()
 		self.show({ gift = profile.dailyGift, today = now // 86400, prestige = player:GetAttribute("Prestige") or 0, now = now })
 	end
-	-- The clock ticks while the page shows (a new day redraws the row with it).
-	task.spawn(function()
-		while cover.Parent do
-			task.wait(1)
-			if cover.Visible and state then
-				state.now = Clock.now()
-				state.today = state.now // 86400
-				draw()
+
+	-- While the page shows: the days pop in week by week, then today hops, the star bobs, the rays pulse, the stickers
+	-- twinkle; the clock ticks (a new day redraws the calendar).
+	local running
+	cover:GetPropertyChangedSignal("Visible"):Connect(function()
+		if running then running:Disconnect(); running = nil end
+		if not cover.Visible then return end
+		for _, m in order do m.scale.Scale = 0 end
+		for i, m in order do task.delay(0.025 * i, function() TweenService:Create(m.scale, PaperUI.POP, { Scale = 1 }):Play() end) end
+		local last = 0
+		running = RunService.RenderStepped:Connect(function()
+			local now = os.clock()
+			for d, entry in days do PaperUI.sway(entry.m, now, d * 0.13) end
+			star.gui.Position = star.rest - UDim2.fromOffset(0, math.abs(math.sin(now * 2.4)) * 12)
+			star.gui.Rotation = math.sin(now * 1.7) * 9
+			for i, ray in rays do
+				local f = 0.5 + 0.5 * math.sin(now * 3 + i * 0.63)
+				ray.scale.Scale, ray.gui.ImageTransparency = 0.85 + 0.3 * f, 0.35 * (1 - f)
 			end
-		end
+			for i, s in stickers do
+				s.gui.Rotation = math.sin(now * 1.3 + i * 1.7) * 12
+				s.scale.Scale = 1 + 0.08 * math.sin(now * 2.1 + i)
+			end
+			if now - last >= 1 and state then
+				last = now
+				state.now = Clock.now()
+				if state.now // 86400 ~= state.today then self.update(game:GetService("Players").LocalPlayer, { dailyGift = state.gift }) end
+				self.tick()
+			end
+		end)
 	end)
-	draw()
 	return self
 end
 

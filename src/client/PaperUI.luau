@@ -374,6 +374,47 @@ function PaperUI.popIn(cover, pieces)
 	end)
 end
 
+-- Pieces that move like the Treasure Map's (Alan 2026-11-28): held by their middle, with a scale of their own, so they
+-- pop in, hop, shake and squash. Used by the Treasure Map and the Gift Calendar.
+PaperUI.POP = TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+function PaperUI.mover(gui)
+	gui.AnchorPoint = Vector2.new(0.5, 0.5)
+	gui.Position += UDim2.fromOffset(gui.Size.X.Offset / 2, gui.Size.Y.Offset / 2)
+	local scale = Instance.new("UIScale")
+	scale.Parent = gui
+	return { gui = gui, scale = scale, rest = gui.Position, hop = 0, turn = 0, shakeAt = -1 }
+end
+function PaperUI.pop(m)
+	m.gui.Visible, m.scale.Scale = true, 0
+	TweenService:Create(m.scale, PaperUI.POP, { Scale = 1 }):Play()
+end
+-- Squashes a little under the finger, back on release.
+function PaperUI.pressable(m, button)
+	local press = TweenInfo.new(0.08, Enum.EasingStyle.Quad)
+	button.AutoButtonColor = false
+	button.MouseButton1Down:Connect(function() TweenService:Create(m.scale, press, { Scale = 0.92 }):Play() end)
+	for _, up in { button.MouseButton1Up, button.MouseLeave } do
+		up:Connect(function() TweenService:Create(m.scale, press, { Scale = 1 }):Play() end)
+	end
+end
+-- Call every frame: a hop, then a shake on landing, every 1.7 s while `m.ready`; a short head-shake after `m.shakeAt`.
+function PaperUI.sway(m, now, phase)
+	local hop, turn = 0, 0
+	if m.ready then
+		local t = (now + phase) % 1.7
+		if t < 0.35 then
+			hop = math.sin(math.pi * t / 0.35) * 14
+		elseif t < 0.7 then
+			local f = (t - 0.35) / 0.35
+			turn = math.sin(f * math.pi * 5) * 4 * (1 - f)
+		end
+	end
+	local since = now - m.shakeAt
+	if since < 0.3 then turn += math.sin(since * 42) * 7 * (1 - since / 0.3) end
+	if hop ~= m.hop then m.hop = hop; m.gui.Position = m.rest - UDim2.fromOffset(0, hop) end
+	if turn ~= m.turn then m.turn = turn; m.gui.Rotation = turn end
+end
+
 -- A green strip with words, Roblox's own Robux symbol and a price, centred: "Unlock now (R) 49" (Hangar), "2x Paper (R) 79"
 -- (report card).
 -- A soft shadow under a picture instead of a backing circle (Alan 2026-11-12, docs/workshop/design-examples.md):

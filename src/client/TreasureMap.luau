@@ -32,8 +32,7 @@ local LANDMARK = { [4] = true, [8] = true, [12] = true, [16] = true } -- every f
 local STAR, TICK = Vector2.new(-38, 27), Vector2.new(45, 10)
 local MARKS = { [4] = { Vector2.new(52, 25), Vector2.new(96, 2) }, [8] = { Vector2.new(-125, 42), Vector2.new(125, 42) },
 	[12] = { Vector2.new(-100, 32), Vector2.new(100, 28) }, [16] = { Vector2.new(-72, 50), Vector2.new(72, 50) } }
-local POP = TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-local PRESS = TweenInfo.new(0.08, Enum.EasingStyle.Quad)
+local POP = PaperUI.POP
 
 local function clock(seconds)
 	seconds = math.max(0, math.ceil(seconds))
@@ -79,24 +78,6 @@ local function at(along)
 	return Vector2.new(table.unpack(points[1])), 0
 end
 
--- A hop, then a shake on landing, every 1.7 s while a piece has something to take; a short head-shake when told to.
-local function sway(m, now, phase)
-	local hop, turn = 0, 0
-	if m.ready then
-		local t = (now + phase) % 1.7
-		if t < 0.35 then
-			hop = math.sin(math.pi * t / 0.35) * 14
-		elseif t < 0.7 then
-			local f = (t - 0.35) / 0.35
-			turn = math.sin(f * math.pi * 5) * 4 * (1 - f)
-		end
-	end
-	local since = now - m.shakeAt
-	if since < 0.3 then turn += math.sin(since * 42) * 7 * (1 - since / 0.3) end
-	if hop ~= m.hop then m.hop = hop; m.gui.Position = m.rest - UDim2.fromOffset(0, hop) end
-	if turn ~= m.turn then m.turn = turn; m.gui.Rotation = turn end
-end
-
 function TreasureMap.new(playerGui, api)
 	local cover, sheet = PaperUI.screen(playerGui, "TreasureMap", Assets.mainmenu.bg)
 	local ids = Assets.playtime.map
@@ -113,25 +94,7 @@ function TreasureMap.new(playerGui, api)
 		label.Parent = parent or sheet
 		return label
 	end
-	-- A piece that moves (pops in, hops, squashes): held by its middle, with a scale of its own.
-	local function mover(gui)
-		gui.AnchorPoint = Vector2.new(0.5, 0.5)
-		gui.Position += UDim2.fromOffset(gui.Size.X.Offset / 2, gui.Size.Y.Offset / 2)
-		local scale = Instance.new("UIScale")
-		scale.Parent = gui
-		return { gui = gui, scale = scale, rest = gui.Position, hop = 0, turn = 0, shakeAt = -1 }
-	end
-	local function pop(m)
-		m.gui.Visible, m.scale.Scale = true, 0
-		TweenService:Create(m.scale, POP, { Scale = 1 }):Play()
-	end
-	local function press(m, to) TweenService:Create(m.scale, PRESS, { Scale = to }):Play() end
-	local function pressable(m, button)
-		button.AutoButtonColor = false
-		button.MouseButton1Down:Connect(function() press(m, 0.92) end)
-		button.MouseButton1Up:Connect(function() press(m, 1) end)
-		button.MouseLeave:Connect(function() press(m, 1) end)
-	end
+	local mover, pop, pressable, sway = PaperUI.mover, PaperUI.pop, PaperUI.pressable, PaperUI.sway
 	local tiles = {}
 	for i, t in Layout.tiles do
 		local tile = Instance.new("ImageLabel")

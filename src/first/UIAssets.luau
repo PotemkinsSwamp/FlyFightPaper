@@ -234,6 +234,12 @@ return {
 		-- in the middle; the TV's glass is see-through.
 		room = { "rbxassetid://90973429640497", "rbxassetid://71827894121466", "rbxassetid://125478539564992", "rbxassetid://88088186441683" },
 	},
+	-- The Gift Calendar (the daily gift), cut from Alan's approved concept (.planning/daily-gift/build/pack.py):
+	-- the paper as two tiles and every other piece on one sheet (client/GiftCalendarLayout says where each sits).
+	-- ponytail: Studio-only rbxasset paths for the preview before upload (docs/workshop/lessons.md, "Preview a picture
+	-- in Studio without uploading"); swap for the uploaded ids once Alan OKs the upload.
+	dailygift = { sheets = { "rbxasset://textures/dailygift/gift-1.png" },
+		tiles = { "rbxasset://textures/dailygift/gift-tile-1.png", "rbxasset://textures/dailygift/gift-tile-2.png" } },
 	-- The Treasure Map, cut from Alan's approved concept (.planning/playtime/cut_map.py, pack_map.py): the blue sheet as
 	-- 2x2 tiles and every other piece packed on two sheets (TreasureMapLayout says where each sits).
 	playtime = {

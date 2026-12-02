@@ -1,0 +1,14 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The first attached picture, sheet.png, is the approved "Gift Calendar" screen of a paper-plane game. The owner approved this exact picture. The other attached pictures are 3x close-ups cut from it. The job: draw the SAME items again as game sprites so they can be cut out cleanly. Every item must be THE SAME DRAWING as in the picture: same shapes, same crayon and torn-paper look, same colours, same outlines, same proportions, same angle. Do not redesign, restyle, tidy or add anything. No drop shadows, nothing behind the items.
+
+Draw ONE picture, 1536x1024, fully TRANSPARENT background, holding these blank torn cream paper plates, each alone and complete, with NO words, letters or numbers on any of them (plain cream paper), at least 40 pixels apart and from the edges, as large as the layout allows:
+1. (close-up number.png) the small day-number patch.
+2. (close-up week.png) the "Week" patch WITHOUT its tape and without words.
+3. (close-up week.png) the little strip of green tape on top of the Week patch, alone.
+4. (close-up day28.png) the "Day 28" plate.
+5. (close-up chestlabel.png) the "Golden Star chest" plate (two lines tall), without the stars on it.
+6. (close-up bottomline.png) the long plate under "Every day's gift is bigger than the last."
+7. (close-up daypatch.png) the "Day 10 of 28" plate.
+8. (close-up claim.png) the green torn paper "Claim!" button with its two pieces of tape, with NO word on it.
+When done, say in one line that the picture is generated and anything you could not keep the same.

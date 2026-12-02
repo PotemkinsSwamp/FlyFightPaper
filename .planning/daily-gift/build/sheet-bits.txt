@@ -1,0 +1,10 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The first attached picture, sheet.png, is the approved "Gift Calendar" screen of a paper-plane game. The owner approved this exact picture. The other attached pictures are 3x close-ups cut from it. The job: draw the SAME items again as game sprites so they can be cut out cleanly. Every item must be THE SAME DRAWING as in the picture: same shapes, same crayon and torn-paper look, same colours, same outlines, same proportions, same angle. Do not redesign, restyle, tidy or add anything. No drop shadows, nothing behind the items.
+
+Draw ONE picture, 1536x1024, fully TRANSPARENT background, holding these items, each alone and complete, at least 40 pixels apart and from the edges, as large as the layout allows:
+1-3. (close-ups scratch1.png, scratch2.png, scratch3.png) Three thick red wax crayon scratch-outs, the same heavy back-and-forth red crayon strokes as on days 1 to 9, each a little different. ONLY the red crayon strokes: no paper circle, no picture, no label under them.
+4. A red wax crayon, the drawing tool that made them: a whole fat kid's crayon with its paper wrapper, red wax, a worn rounded tip, drawn in the same crayon-and-paper style, lying at 45 degrees with the tip pointing down-left.
+5. (close-up today.png) The red "Today!" tag alone, with the word "Today!" lettered exactly as in the close-up.
+6. (close-up paper2x.png) The round torn cream paper stop with the red alarm clock, the orange shine lines and the stack of paper sheets, WITH the blank torn cream label plate under it, exactly as drawn, but with NO words on the label (plain cream paper) and no day number.
+When done, say in one line that the picture is generated and anything you could not keep the same.
