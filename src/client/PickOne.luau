@@ -30,7 +30,6 @@ local PickOne = {}
 local ART = Assets.playtime.pick
 local POP = TweenInfo.new(0.42, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local QUICK = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-local CHEST_BIT = bit32.lshift(1, Rules.BOX_COUNT - 1)
 local SPIN_SECONDS, SPIN_TURNS = 4.2, 6
 local UNDER = 760 -- how far below its resting place the chest waits, out of sight
 local WIDER, TALLER = 1.07, 1.03
@@ -188,6 +187,7 @@ function PickOne.new(playerGui, api)
 	local boostNote = note("note-cream", "boosts",
 		length(sure.boosts.paper_seconds) .. " 2x Paper +\n" .. length(sure.boosts.xp_seconds) .. " 2x XP", 1478, 607 + drop, 76, 322)
 	local title, spin = piece("title"), piece("spin", "ImageButton")
+	title.gui.ZIndex = wheel.ZIndex - 1 -- behind the wheel, so the pencil draws over "Pick one!" as in the concept (Alan 2026-12-02)
 	-- The map's own red X, where the concept puts it.
 	local x = MapLayout.pieces.close
 	local close = picture("Close", { sheet = 1, rx = x.rx, ry = x.ry, rw = x.w, rh = x.h, w = x.w, h = x.h, z = 6 }, "ImageButton")
@@ -296,20 +296,18 @@ function PickOne.new(playerGui, api)
 			Audio.play("service")
 		end
 	end
-	-- Asks the server for the chest's prize and waits for its word: the chest ticked off, and what was won.
+	-- Asks the server for the chest's prize and waits for its word: a new prize, the chest's. (Not the chest ticked off on
+	-- the map: taking it starts a new map with nothing ticked, so that never came and Spin froze; Play 2026-12-02.)
 	local function claim(choice)
 		if stage ~= "pick" then return nil end
 		stage = "busy"
-		local before, asked, seen = player:GetAttribute("PlaytimePrize"), os.clock(), nil
+		local before, asked = player:GetAttribute("PlaytimePrize"), os.clock()
 		api.take(choice)
 		while os.clock() - asked < 6 do
-			if bit32.btest(player:GetAttribute("PlaytimeTaken") or 0, CHEST_BIT) then
-				seen = seen or os.clock()
-				local now = player:GetAttribute("PlaytimePrize")
-				if now ~= before or os.clock() - seen > 1 then -- (the same prize as last time leaves the words unchanged)
-					local ok, result = pcall(HttpService.JSONDecode, HttpService, now or "")
-					if ok and type(result) == "table" and result.box == Rules.BOX_COUNT then return result end
-				end
+			local now = player:GetAttribute("PlaytimePrize")
+			if now ~= before then -- (the server stamps every prize, so even the same prize twice is a change)
+				local ok, result = pcall(HttpService.JSONDecode, HttpService, now)
+				if ok and type(result) == "table" and result.box == Rules.BOX_COUNT then return result end
 			end
 			task.wait(0.05)
 			if stage ~= "busy" then return nil end

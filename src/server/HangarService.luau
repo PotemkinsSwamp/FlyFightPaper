@@ -377,7 +377,10 @@ function Service:handle(player,action,value)
      or result=="stale_day" and "A new map has started." or "That prize could not be taken. Try again shortly.")
     return
    end
-   player:SetAttribute("PlaytimePrize",Http:JSONEncode(result)) -- the map and the wheel show what was won
+   -- The map and the wheel show what was won. `at` makes every prize a change, even the same prize twice: the chest's
+   -- screen waits for this to change (the treasure starts a new map, so there is no ticked-off chest to wait for).
+   local shown=table.clone(result);shown.at=os.clock()
+   player:SetAttribute("PlaytimePrize",Http:JSONEncode(shown))
    local parts={}
    if result.paper then table.insert(parts,"+"..result.paper.." Paper") end
    if result.paperSeconds then table.insert(parts,string.format("%d",result.paperSeconds/60).." min 2x Paper") end
