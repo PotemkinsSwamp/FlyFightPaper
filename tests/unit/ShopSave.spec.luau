@@ -91,10 +91,11 @@ function Spec.run()
  test("schema 8 migration adds shop defaults and preserves the entire old save without mutating it",function()
   local f=fixture();local old=assert(Schema.copy(f.profile.Data))
   old.schemaVersion=8;old.dailyGift=nil;old.starterPack=nil;old.firstBuys=nil;old.buysToday=nil;old.paperJarMilli=nil;old.playtime=nil
+  old.seenAt=nil;old.tallyMarks=nil
   old.paperMilli=123456;old.receiptIds.old_receipt=true;old.extensions={keep="old data"}
   local before=Schema.canonical(old);local migrated=assert(Schema.migrate(old,f.catalog))
   local expected=assert(Schema.copy(old));expected.schemaVersion=Schema.VERSION
-  expected.dailyGift={next=1,lastDay=-1};expected.starterPack={offeredAt=0,bought=false}
+  expected.dailyGift={next=1,lastDay=-1,playedDay=-1,freeSaveDay=0};expected.seenAt=0;expected.tallyMarks=0;expected.starterPack={offeredAt=0,bought=false}
   expected.firstBuys={};expected.buysToday={day=-1,count=0};expected.paperJarMilli=0
   expected.playtime={day=-1,seconds=0,taken=0}
   assert(Schema.canonical(migrated)==Schema.canonical(expected) and Schema.canonical(old)==before)
@@ -103,7 +104,7 @@ function Spec.run()
  test("shop schema fields reject missing unknown malformed and out-of-range values",function()
   local f=fixture()
   local changes={
-   function(p)p.dailyGift=nil end,function(p)p.dailyGift.next=0 end,function(p)p.dailyGift.next=29 end,
+   function(p)p.dailyGift=nil end,function(p)p.dailyGift.next=0 end,function(p)p.dailyGift.next=30 end,
    function(p)p.dailyGift.next=1.5 end,function(p)p.dailyGift.lastDay=-2 end,function(p)p.dailyGift.lastDay=1.5 end,
    function(p)p.dailyGift.extra=true end,function(p)p.dailyGift.next="1" end,
    function(p)p.starterPack=nil end,function(p)p.starterPack.offeredAt=-1 end,function(p)p.starterPack.offeredAt=1.5 end,
@@ -123,10 +124,12 @@ function Spec.run()
  test("schema 9 migration adds an empty jar and preserves the old save without mutating it",function()
   local f=fixture();assert(f.profile.Data.paperJarMilli==0 and f.player.attributes.PaperJar==0)
   local old=assert(Schema.copy(f.profile.Data));old.schemaVersion=9;old.paperJarMilli=nil;old.playtime=nil
+  old.dailyGift={next=1,lastDay=-1};old.seenAt=nil;old.tallyMarks=nil -- (as saved before schema 20)
   old.paperMilli=123456;old.firstBuys.paper_pack_1500=true;old.extensions={keep="old data"}
   local before=Schema.canonical(old);local expected=assert(Schema.copy(old))
   expected.schemaVersion=Schema.VERSION;expected.paperJarMilli=0
   expected.playtime={day=-1,seconds=0,taken=0}
+  expected.dailyGift={next=1,lastDay=-1,playedDay=-1,freeSaveDay=0};expected.seenAt=0;expected.tallyMarks=0
   local migrated=assert(Schema.migrate(Schema.freeze(old),f.catalog))
   assert(Schema.canonical(migrated)==Schema.canonical(expected) and Schema.canonical(old)==before)
   assert(Schema.canonical(assert(Schema.migrate(migrated,f.catalog)))==Schema.canonical(migrated))

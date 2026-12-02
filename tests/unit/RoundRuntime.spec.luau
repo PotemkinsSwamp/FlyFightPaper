@@ -16,12 +16,15 @@ function Spec.run()
    settledRows={},finalRewards={},earnedTotals={["1"]={boostPaper=25}}},Runtime)
   function runtime:reward(id,source,input,_,accepted,beforeSend)
    if input.kind=="finalBonus" then accepted({multipliers={paper=2,xp=1}});return end
+   if input.kind=="tally" then assert(not paid[source]);paid[source]=input;return end -- tally marks (2026-12-01)
    assert(input.kind=="statistics" and not paid[source])
    beforeSend(input)
    paid[source]=input.missions
   end
   runtime:queueSettlement()
   runtime:queueSettlement()
+  -- A properly played match in the top half draws two marks; one that wasn't properly played, none.
+  assert(paid["test:tally:1"].add==2 and paid["test:tally:2"]==nil and runtime.tallyCounts["1"].added==2)
   local first,second=paid["test:stats:1"],paid["test:stats:2"]
   local rate=require(game.ReplicatedStorage.FlyFightPaper.Generated.Economy).paper_per_point
   assert(first.completedAt==1795000000 and first.eligible and first.paper==math.floor(100*rate+25+20))

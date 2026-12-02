@@ -370,7 +370,7 @@ function Runtime:view(player,refreshMissions)
  return current.status=="ok" and current.value or nil
 end
 function Runtime:playtimeMap(player) -- the map's number for new playtime operations (the treasure starts the next)
- local e=self.entries[player];return e and e.loaded and math.max(e.playtimeMap,e.snapshot.playtime.day) or nil
+ local e=self.entries[player];return e and e.loaded and math.max(e.playtimeMap or -1,e.snapshot.playtime.day) or nil
 end
 function Runtime:playerForUserId(id)
  for player,e in pairs(self.entries) do if player.UserId==id and e.loaded and not e.closing then return player end end

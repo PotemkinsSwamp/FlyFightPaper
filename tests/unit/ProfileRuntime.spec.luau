@@ -147,8 +147,9 @@ function Spec.run()
  end)
  test("an autosave completing after EndSession cannot confirm the final write",function()
   local runtime,player,profile,store=savingFixture();local entry=runtime.entries[player]
-  local data=assert(Schema.copy(profile.Data));store.saved.autosave={Data=data,Session={JobId="source"}}
   runtime:release(player);waitFor(function()return entry.closing and not profile:IsActive() end)
+  -- (copied after release: leaving saves the leaving time, so the final write is the newer version)
+  local data=assert(Schema.copy(profile.Data));store.saved.autosave={Data=data,Session={JobId="source"}}
   profile.OnAfterSave:Fire(data)
   assert(runtime.entries[player]==entry and runtime.service.sessions[entry.account] and not player.kicked)
   profile.KeyInfo={Version="final"};store.saved.final={Data=data};profile.OnAfterSave:Fire(data)
