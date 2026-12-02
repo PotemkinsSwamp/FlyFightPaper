@@ -126,7 +126,8 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
   over the card, pointing at the box (it doesn't need to reach the note). **After his first Play look:** the note was
   "too bland and large": now as small as its words, with a little drawing per line (his pick of four: pencil tally
   marks, the Paper stack, the red alarm clock); and it **stays up until Got it or a tap on the report card** (the card's
-  buttons still work; the card is held on screen until then, even after the results end). His next Play look pending.
+  buttons still work; the card is held on screen until then, even after the results end). **Approved** ("it looks
+  good to me", 2026-12-02).
 
 ## Why
 Being on the charts is what brings players; a game that holds players online and brings them back climbs them.
