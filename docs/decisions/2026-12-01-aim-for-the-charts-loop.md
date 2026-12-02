@@ -53,6 +53,17 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
 - **The map's wheel: Golden Star chest 1 in 200, Blue Ribbon chest 2 in 100** (Alan, after the chests-a-day sums;
   was 2 and 6 in 100).
 
+## Sixth round (2026-12-01, on the numbers notes)
+- **The missed-day rule upgrades with prestige** ([daily gift plan](../plan/DAILY-GIFT-PLAN.md)); "back one week" must
+  mean 7 days, not to the start of an earlier week.
+- **Map times even:** no 3¾ or 11¼ minutes; it can run a little past an hour, or be rebuilt with fewer stops.
+- **The treasure's boost side 30 minutes, not 15** (a "stark drop-off" from the old hour); the sure Paper and the
+  wheel's big Paper rise to match.
+- **Tally marks' second mark: top half (or 2/3 or 3/4) of the match's scoreboard, not top 3**, and by your own place,
+  so a good player on a losing team isn't punished. Whether marks should last all day: asked, not decided.
+- **The friends' bonus must not be gameable** (friends who already play grouping up; strangers friending for it): its
+  own problem. Play a lot = reward generously: it's what holds a game on the charts.
+
 ## Why
 Being on the charts is what brings players; a game that holds players online and brings them back climbs them.
 

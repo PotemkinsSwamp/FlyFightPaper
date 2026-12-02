@@ -27,47 +27,53 @@ sections after them describe the 2-hour map built in Studio, which they replace 
 - **An earned prize is never lost** (replaces "lost at the day's end"; the map no longer cares about the day): small
   prizes not taken when the map starts over are added for you; the treasure waits on its X. The next map starts when
   the treasure is opened, and the time played meanwhile still counts toward it (up to one more hour).
-- **The approved look stays:** the same 16 stops, now one every 3¾ minutes, a landmark (★) every 15 minutes, the
-  treasure at the hour. The stops' times are written live ("15 min", "30 min"...), so no picture changes. Only the
-  wheel's face changes (slice sizes follow the odds; redrawn by `wheel_face.py`, one upload: preview first, Alan's go).
+- **Even times (Alan, 2026-12-01: 3¾ and 11¼ minutes "I don't like those numbers"; a rebuild is fine if it makes more
+  sense).** My lean: **12 stops, one every 5 minutes**, a landmark (★) at 15, 30 and 45 minutes, the treasure at the
+  hour. The map's stops are placed again along the same path with the same pictures (a picture for Alan's OK first;
+  about half a session). Without a rebuild: the drawn 16 stops every 4 minutes puts the treasure at 64 minutes, so a
+  1-hour player misses it. The stops' times are written live. The wheel's face is redrawn by `wheel_face.py` (slice
+  sizes follow the odds): one upload, preview first, Alan's go.
 
 **The stops** (Paper a match: about 550 with the jar, about 4,000 an hour; [pacing](../systems/economy-and-shop.md))
 
-| Quarter hour | 3¾ min | 7½ min | 11¼ min | ★ the quarter |
-|---|---|---|---|---|
-| 0:00-0:15 | 25 Paper | 5 min 2x XP | 25 Paper | **100 Paper** |
-| 0:15-0:30 | 25 Paper | 5 min 2x XP | 25 Paper | **5 min 2x Paper** |
-| 0:30-0:45 | 50 Paper | 5 min 2x XP | 50 Paper | **150 Paper** |
-| 0:45-1:00 | 50 Paper | 5 min 2x XP | 50 Paper | **Treasure** |
+| Quarter hour | 5 min | 10 min | ★ 15 min |
+|---|---|---|---|
+| 0-15 | 50 Paper | 5 min 2x XP | **100 Paper** |
+| 15-30 | 50 Paper | 5 min 2x XP | **5 min 2x Paper** |
+| 30-45 | 75 Paper | 5 min 2x XP | **150 Paper** |
+| 45-60 | 75 Paper | 5 min 2x XP | **Treasure** |
 
-An hour's stops: 550 Paper, 20 minutes 2x XP, 5 minutes 2x Paper (about 330 Paper if played).
+An hour's stops: 500 Paper, 20 minutes 2x XP, 5 minutes 2x Paper (about 330 Paper if played).
 
-**The treasure** (same opening and "Pick one!", smaller): `[ 1,000 Paper ]  [ Spin! ]  [ 15 min 2x Paper + 15 min 2x XP ]`
-(was 3,000 Paper and 1 hour + 1 hour; a third of it).
+**The treasure** (same opening and "Pick one!"): `[ 2,000 Paper ]  [ Spin! ]  [ 30 min 2x Paper + 30 min 2x XP ]`
+(Alan: 15 minutes was "a stark drop-off" from today's hour; 30 minutes, and the Paper side to match. Was 3,000 Paper
+and 1 hour + 1 hour.) With both passes the boost side pays 2,000 Paper.
 
 | Wheel prize | Was | Now | A player opening one treasure a day gets it about |
 |---|---|---|---|
-| 1,000 Paper (was 3,000) | 30% | 45% | 1 day in 2 |
-| 15 min 2x Paper + 15 min 2x XP (was 1 h + 1 h) | 27% | 35% | 1 day in 3 |
-| 2,000 Paper (was 5,000) | 10% | 10% | once in 10 days |
+| 2,000 Paper (was 3,000) | 30% | 45% | 1 day in 2 |
+| 30 min 2x Paper + 30 min 2x XP (was 1 h + 1 h) | 27% | 35% | 1 day in 3 |
+| 4,000 Paper (was 5,000) | 10% | 10% | once in 10 days |
 | Sticker chest | 25% | 7.5% | once in 13 days |
 | Blue Ribbon chest | 6% | **2% (Alan)** | once in 50 days |
 | Golden Star chest | 2% | **0.5%, 1 in 200 (Alan)** | once in 200 days |
 
-A spin averages about 1,400 Paper (was 3,900), a little above the sure prizes, so most players spin. Per 1,000
+A spin averages about 2,400 Paper (was 3,900), a little above the sure prizes, so most players spin. Per 1,000
 treasures opened: 5 Golden Star, 20 Blue Ribbon and 75 Sticker chests.
 
 **What a player gets, old map and new** (Paper and what the boosts and chests are worth in Paper)
 
 | Plays in a day | Today's 2-hour map | The 1-hour map |
 |---|---|---|
-| 15 minutes (the median player: 17) | 100 Paper, 5 min 2x XP | 150 Paper, 5 min 2x XP (reaches the first ★) |
-| 1 hour | about 1,900 | about 2,300 (the treasure now comes in the first hour) |
-| 2 hours | about 6,700 | about 4,600 |
-| 3 hours | about 6,700 (done at 2 hours) | about 6,900 |
+| 17 minutes (the median player) | 100 Paper, 5 min 2x XP | 150 Paper, 5 min 2x XP (reaches the first ★) |
+| 1 hour | about 1,900 | about 3,200 (the treasure now comes at the hour) |
+| 2 hours | about 6,700 | about 6,400 |
+| 3 hours | about 6,700 (done at 2 hours) | about 9,600 |
 
-So a 1-hour player gets a little more than today and a 2-hour player a third less; past that every hour pays the same
-(+57% on top of the matches, against Wings Fight's +1% and a jet: still the generous one).
+About the same per hour as today's map (+80% on top of the matches), but every hour, as long as they play (Alan: reward
+long play generously, it's what holds us on the charts). Wings Fight adds about 1% and a jet. If it's too much, the
+levers are the 2,000 slice's odds and the stops' Paper. Owning every part (167,400 Paper) takes about 20 hours with the
+map every hour, about 36 without it.
 
 **Why it should work**
 - *The moment:* between matches, deciding whether to play one more. *The feeling:* "the next thing is close".
@@ -84,7 +90,8 @@ treasures opened per player (not counted today: the build's first step); Paper p
 lengthen or pack buys drop.
 
 **Building it (after Alan's OK):** `config/economy.json` (stops, treasure, wheel); the server's start-over, grace and
-never-lost rules, each a tested function; the wheel face redrawn and uploaded (his go). About one session; one upload.
+never-lost rules, each a tested function; the 12 stops placed again (picture first); the wheel face redrawn and
+uploaded (his go). About one and a half sessions; one upload.
 
 ## What the player sees
 A **sticker chart** for today, like the ones on a classroom wall: a row of boxes for each hour, each box with its time

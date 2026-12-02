@@ -32,9 +32,20 @@ on the [playtime rewards plan](PLAYTIME-REWARDS-PLAN.md).
    have one fixed price each, so it takes 7 products (25 to 175 R$), one buy box, not seven.
    **The free save:** every player starts with one; once used, the next comes 14 days later; never more than one
    waiting.
-   **Not saved (said no, or missed 8 days or more): back one week,** to the first day of the week before the one you
-   were in, never below day 1. On day 20 (week 3), a miss puts you on day 8. The note says so before you choose. My
-   lean, from Alan's "not back to day 1"; a prestige perk that softens it waits for the prestige review.
+   **Not saved (said no, or missed 8 days or more): how far back depends on prestige** (Alan: upgradable through
+   prestige, "we need more reasons to prestige"). Counted in days, never below day 1; the note says where you'd land
+   before you choose.
+
+   | Prestige rank | A miss you don't save sends you back | Day 20 becomes | Free save every |
+   |---|---|---|---|
+   | none | to day 1 (as today) | day 1 | 14 days |
+   | 1 | 21 days | day 1 | 14 days |
+   | 2 | 14 days | day 6 | 14 days |
+   | 3 | 7 days | day 13 | 14 days |
+   | 5 | 7 days | day 13 | 10 days |
+   | 10 | 7 days | day 13 | 7 days |
+
+   Ranks in between keep the row above them. The prestige sheet lists it with the rank's other prizes.
 5. **When "today" ends is shown:** the day turns over at UTC midnight (7 pm on the US east coast), so the row shows
    "New gift in 3:12:05". With a paid save, a player must never lose a day they thought they still had.
 
