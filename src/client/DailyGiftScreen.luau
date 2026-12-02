@@ -51,6 +51,11 @@ end
 function DailyGiftScreen.new(playerGui, api)
 	local cover, sheet = PaperUI.screen(playerGui, "DailyGiftScreen", {}, true) -- an overlay (Alan 2026-12-02): the menu stays behind
 	cover.Parent.DisplayOrder = 11
+	-- It catches every tap, so the menu's buttons behind can't be pressed through it; only its X goes back (Alan
+	-- 2026-12-02: he hit Settings and Training through the overlay).
+	local blocker = Instance.new("TextButton")
+	blocker.Name, blocker.Text, blocker.BackgroundTransparency, blocker.AutoButtonColor = "Blocker", "", 1, false
+	blocker.Size, blocker.ZIndex, blocker.Parent = UDim2.fromScale(1, 1), 0, cover
 	local ids = Assets.dailygift
 	local ui = Widgets.new()
 	local self = { frame = cover }
