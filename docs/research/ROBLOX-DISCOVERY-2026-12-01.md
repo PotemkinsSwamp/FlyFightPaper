@@ -52,11 +52,11 @@ changes every reward, the reminders and the group. Facts below are Roblox's own 
 - Outside guesses, unconfirmed: Trending weighs small games by how fast they grow, big ones by how much.
 
 ## What it means for us (Claude's reading; Alan decides)
-1. **The thumbnail and title come first, not last.** Play-through rate is a top signal and a custom thumbnail is
-   required. (Alan's 2026-11-29 order put the store page last.)
-2. **The first three minutes.** Leaving in under 1 minute or 1-3 minutes counts against us. A phone takes about 45 s
-   to load today; a player who quits during loading probably counts as a bounce (a guess: Roblox doesn't say when
-   the clock starts). The first-minutes funnel we built will show where they leave.
+1. **The thumbnail and title:** play-through rate is a top signal and a custom thumbnail is required. They still come
+   last (Alan, 2026-12-01: the pictures show what's in the game, and the game isn't finished; nothing waits on them).
+2. **The first three minutes.** Leaving in under 1 minute or 1-3 minutes counts against us, so the first three
+   minutes have to hook. Loading isn't the problem any more (Alan's phone: 3-4 seconds, 2026-12-01); what the player
+   meets in those minutes is. The first-minutes funnel we built will show where they leave.
 3. **Days, not hours.** Days played in each window is a top signal; playtime past 60 minutes a day counts for
    nothing. So: the daily gift's 28 days match Roblox's 28-day window exactly; the playtime map's first hour is the
    part that helps, its second hour only helps the economy; reminders bring players back on more days.

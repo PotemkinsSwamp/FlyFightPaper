@@ -1344,6 +1344,9 @@ Back to [HOME](../HOME.md)
 - **Anything that loads behind an open menu must not draw into the loading screen's holder after it is destroyed**
   (Studio Play: "Parent property of Board is locked" killed the loaders). And a recorder that reports only at the end
   of a long load misses short phone visits: report at the moment you can play, then again at the end.
+- **When a number changes, delete the old one everywhere in the same edit** (2026-12-01). STATE kept "still ~45 s on a
+  phone" from 11-29 next to Alan's later "it loads really fast now" (no number), and Claude quoted the old 45 s to
+  him; his phone loads in 3-4 s. Record the new number when it's said, and read `LoadTimes` before quoting one.
 
 ## Rebuilding a building from parts (bell tower pilot, 2026-11-30)
 - **A MaterialVariant shows only uploaded pictures.** In Studio, `rbxasset://` local files and EditableImages

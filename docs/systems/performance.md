@@ -13,6 +13,8 @@ Play should start in seconds, not minutes.
 shared materials: 166 files -> 4 of its own (arch shape used x4, bell, roof tip, clock sticker) + 5 shared by the
 whole town (`assets/materials/`, all Approved). Old and new side by side: `.planning/bell-tower-pilot/old-vs-new.jpg`;
 in Studio under `Workspace.PilotCompare` (not saved). Lost: the ribbed cardboard inside the arches.
+**Now (Alan, 2026-12-01): his phone loads in 3-4 seconds** (after the town rebuild cut the town's files; he said "it loads
+really fast now" on 2026-11-30). The numbers below are the history.
 **Phone fresh join v1170 (Alan, 2026-11-29): 2 min 10 s, the main menu at 97 s.** Since October every screen's
 pictures (~275, was ~46) had to arrive before the menu, and after 30 s the server's fallback sent the town's ~2,900
 files, which jumped the line. Fixed in code (not yet on a phone; Alan republishes and joins):
