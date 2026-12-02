@@ -160,6 +160,7 @@ render=function()
   -- The floating friends tag shows in a match with no menu open (the desk, flying); the board has its own.
   state.tagWhere=inMatch and not open and "match" or nil
   local under=key=="pause" and state.under and paper[state.under] -- stays as it was, under the pause menu
+   or key=="gift" and paper[state.giftFrom or "home"] -- the Gift Calendar pops up over the menu or map it came from (Alan 2026-12-02)
   for _,screen in pairs(paper) do if screen~=current and screen~=under then screen.frame.Visible=false end end
   if current==mapScreen then mapScreen.float(state.fromDesk==true) end -- from the desk: just the map, over the live game
   if current then current.update(player,state.profile,snap);current.frame.Visible=true end

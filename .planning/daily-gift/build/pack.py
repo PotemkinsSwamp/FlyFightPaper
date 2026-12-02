@@ -31,11 +31,13 @@ def crisp(im, contrast=1.12, sharp=1.6):
     return out
 # ("w", n) or ("h", n): the piece's width or height on screen.
 SIZES = {
-    "paperstop": ("h", 141), "xpstop": ("h", 141), "stop2x": ("h", 141), "chestplate": ("h", 55),
+    "paperstop": ("h", 141), "xpstop": ("h", 141), "stop2x": ("h", 141),
     "chest-paper": ("h", 104), "chest-sticker": ("h", 104), "chest-ribbon": ("h", 104),
     "scratch1": ("w", 127), "scratch2": ("w", 127), "scratch3": ("w", 127), "crayon": ("h", 96), "today": ("w", 96),
-    "week": ("h", 118), "tape": ("w", 58), "number": ("h", 44), "daypatch": ("h", 72), "day28": ("h", 85),
-    "chestlabel": ("h", 126), "bottom": ("h", 62), "claim": ("h", 92), "chest": ("w", 325), "star": ("w", 126),
+    "tape": ("w", 58), "claim": ("h", 92),
+    # hand-torn plates, torn on every side (Alan 2026-12-02: no flat "index tab" edges), drawn at their own shape
+    "torn1": ("h", 46), "torn2": ("h", 46), "torn3": ("h", 46), "torn4": ("h", 66), "torn5": ("h", 66), "torn6": ("h", 76),
+    "torn7": ("h", 88), "torn8": ("h", 128), "torn9": ("h", 58), "torn10": ("h", 120), "chest": ("w", 325), "star": ("w", 126),
     "sticker": ("w", 53), "title": ("w", 470), "claimword": ("w", 200),
     **{f"ray{i}": ("scale", 0.5) for i in range(1, 11)},
 }

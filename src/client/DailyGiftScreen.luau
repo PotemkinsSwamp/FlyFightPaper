@@ -49,7 +49,8 @@ end
 
 -- api = { back(), claim(), save(), drop() }
 function DailyGiftScreen.new(playerGui, api)
-	local cover, sheet = PaperUI.screen(playerGui, "DailyGiftScreen", Assets.mainmenu.bg)
+	local cover, sheet = PaperUI.screen(playerGui, "DailyGiftScreen", {}, true) -- an overlay (Alan 2026-12-02): the menu stays behind
+	cover.Parent.DisplayOrder = 11
 	local ids = Assets.dailygift
 	local ui = Widgets.new()
 	local self = { frame = cover }
@@ -66,35 +67,44 @@ function DailyGiftScreen.new(playerGui, api)
 		label.Parent = parent or sheet
 		return label
 	end
-	-- A torn plate stretched to w across: its torn ends keep their size, the plain middle stretches.
-	local function plate(name, parent, cx, cy, w, h)
+	-- A hand-torn plate at its own shape (never stretched: stretching flattened its torn edge into an "index tab", Alan
+	-- 2026-12-02), h tall, turned a little so no two sit alike.
+	local turns = 0
+	local function plate(name, parent, cx, cy, h)
 		local p = Layout.pieces[name]
+		local w = h * p.w / p.h
 		local image = piece(name, parent, cx - w / 2, cy - h / 2, w, h)
-		local edge = math.floor(p.ph * 0.45)
-		image.ScaleType, image.SliceCenter, image.SliceScale = Enum.ScaleType.Slice, Rect.new(edge, 4, p.pw - edge, p.ph - 4), h / p.ph
+		turns += 1
+		image.Rotation = ((turns * 7) % 5 - 2) * 0.8
 		return image
 	end
 	-- A soft dark copy of a piece just below and right of it, one layer down: the piece looks laid on the paper under it
 	-- (Alan 2026-12-02: "the pieces of paper are layered on each other").
+	-- Three faint copies stepping out, so the shadow's edge is soft (one hard copy drew a straight dark line under each
+	-- plate: "like an index tab", Alan 2026-12-02). shadowsOf[piece] keeps them, to hide with it.
+	local shadowsOf = {}
 	local function shadow(image, depth, z)
 		depth, image.ZIndex = depth or 5, z or image.ZIndex
-		for i, f in { 1, 0.55 } do
+		local copies = {}
+		for i = 1, 3 do
 			local copy = image:Clone()
 			copy:ClearAllChildren()
-			copy.Name, copy.ImageColor3, copy.ImageTransparency = image.Name .. "Shadow" .. i, Color3.new(0, 0, 0), i == 1 and 0.78 or 0.62
-			copy.Position, copy.ZIndex = image.Position + UDim2.fromOffset(depth * f * 0.6, depth * f), math.max(0, image.ZIndex - 1)
+			copy.Name, copy.ImageColor3, copy.ImageTransparency = image.Name .. "Shadow" .. i, Color3.new(0, 0, 0), 0.86
+			copy.Position, copy.ZIndex = image.Position + UDim2.fromOffset(depth * i / 3 * 0.7, depth * i / 3), math.max(0, image.ZIndex - 1)
 			if copy:IsA("GuiButton") then copy.Active, copy.AutoButtonColor = false, false end
 			copy.Parent = image.Parent
+			copies[i] = copy
 		end
+		shadowsOf[image] = copies
 		return image
 	end
 	local function ink(parent, name, text, cx, cy, w, size)
 		local label = PaperUI.ink(parent, name, text, cx - w / 2, cy - size * 0.7, w, size * 1.4, size)
-		label.ZIndex = 4
-		-- heavier, as the concept letters (its crayon words are bold and dark)
-		local heavy = label:FindFirstChildOfClass("UIStroke")
-		heavy.Thickness = size * 0.03
-		label:GetPropertyChangedSignal("TextSize"):Connect(function() heavy.Thickness = label.TextSize * 0.03 end)
+		label.ZIndex, label.TextColor3 = 4, Color3.new(1, 1, 1)
+		-- the game's usual lettering: white with a dark edge (Alan 2026-12-02: dark-only "looks like dry erase marker")
+		local edge = label:FindFirstChildOfClass("UIStroke")
+		edge.Thickness = math.max(2, size * 0.08)
+		label:GetPropertyChangedSignal("TextSize"):Connect(function() edge.Thickness = math.max(2, label.TextSize * 0.08) end)
 		return label
 	end
 	for i, t in Layout.tiles do
@@ -119,9 +129,11 @@ function DailyGiftScreen.new(playerGui, api)
 	local title = Layout.pieces.title and piece("title", sheet, 438 - Layout.pieces.title.w / 2, 145 - Layout.pieces.title.h / 2)
 	if title then title.ZIndex = 3 end
 	if not title then ink(sheet, "Title", "Gift Calendar", 438, 140, 520, 72) end
-	shadow(plate("daypatch", sheet, 870, 151, 308, 72), nil, 3)
+	shadow(plate("torn6", sheet, 870, 151, 78), nil, 3)
 	local dayWords = ink(sheet, "DayOf", "", 870, 151, 296, 52)
-	local timer = PaperUI.ink(sheet, "Timer", "", 1000, 114, 612, 72, 54, Enum.TextXAlignment.Right)
+	local timer = PaperUI.ink(sheet, "Timer", "", 960, 106, 652, 86, 66, Enum.TextXAlignment.Right)
+	timer.TextColor3 = Color3.new(1, 1, 1)
+	timer:FindFirstChildOfClass("UIStroke").Thickness = 5
 	local close = PaperUI.button(sheet, "Close", Assets.mainmenu.boxRed, "", 1636, 106, 94, 88, 1, function() api.back() end, 46)
 	close.ZIndex = 4
 	local cross = PaperUI.ink(close, "X", "X", 0, 0, 94, 88, 62)
@@ -132,7 +144,7 @@ function DailyGiftScreen.new(playerGui, api)
 	-- The week patches, each with its strip's tape.
 	for w, strip in STRIPS do
 		local cy = strip.top + strip.h / 2 - 6
-		local patch = piece("week", sheet, 208 - 52, cy - 59, 104, 118)
+		local patch = plate("torn10", sheet, 208, cy, 120)
 		patch.ZIndex = 3
 		shadow(patch)
 		local tape = piece("tape", sheet, 202 - 29, cy - 59 - 18, 58, 36)
@@ -143,6 +155,21 @@ function DailyGiftScreen.new(playerGui, api)
 
 	-- The days. Each sits in one group (its number, stop or chest, words, crayon scratch-out), so it pops, hops and
 	-- squashes as one. The scratch-out sits in a frame that clips it, so it can be drawn in from the top.
+	-- Claiming: the Claim button, or a tap on today's day itself (Alan 2026-12-02: players "click the thing that's moving").
+	local claiming = false
+	local function claim()
+		if claiming then return end
+		claiming = true
+		api.claim()
+		task.delay(4, function() claiming = false end) -- (no answer: let it be pressed again)
+	end
+	local function tappable(m, group)
+		local hit = Instance.new("TextButton")
+		hit.Name, hit.Text, hit.BackgroundTransparency, hit.ZIndex = "Tap", "", 1, 9
+		hit.Size, hit.Parent = UDim2.fromScale(1, 1), group
+		PaperUI.pressable(m, hit)
+		hit.Activated:Connect(function() if m.ready then claim() else m.shakeAt = os.clock() end end)
+	end
 	local days, order = {}, {}
 	local function scratchFrame(group, d, cx, cy, w, h)
 		local clip = Instance.new("Frame")
@@ -168,7 +195,7 @@ function DailyGiftScreen.new(playerGui, api)
 			local chest = piece("chest-" .. ({ "paper", "sticker", "ribbon" })[week], group, 75 - w / 2, 80 - size / 2 + 4, w, size)
 			chest.ZIndex = 3
 			shadow(chest, 4)
-			local under = plate("chestplate", group, 75, 80 + size / 2 + 24, 122, 56)
+			local under = plate("torn9", group, 75, 80 + size / 2 + 24, 58)
 			under.ZIndex = 2
 			shadow(under, 4)
 			for i, line in lines do ink(group, "Words" .. i, line, 75, 80 + size / 2 + 24 + (i - 1.5) * 25, 120, 27) end
@@ -183,18 +210,19 @@ function DailyGiftScreen.new(playerGui, api)
 			end
 			circle = Vector2.new(75, 30 + STOP_H * 0.3)
 		end
-		local number = plate("number", group, 75, 18, 62, 44)
+		local number = plate("torn" .. (d % 3 + 1), group, 75, 18, 46)
 		number.ZIndex = 4
 		shadow(number, 3)
 		ink(group, "Number", tostring(d), 75, 18, 60, 40).ZIndex = 5
 		local m = PaperUI.mover(group)
+		tappable(m, group)
 		local entry = { m = m, reward = reward, circle = circle, scratch = scratchFrame(group, d, circle.X, circle.Y, 104, 78) }
 		days[d], order[#order + 1] = entry, m
 	end
 	-- Day 28: the panel's Golden Star chest, big, with its rays and stickers round it and its words above and below.
-	shadow(plate("day28", sheet, 1586, 298, 277, 85), nil, 3)
+	shadow(plate("torn7", sheet, 1586, 298, 90), nil, 3)
 	ink(sheet, "Day28", "Day 28", 1586, 298, 260, 68)
-	shadow(plate("chestlabel", sheet, 1584, 815, 309, 126), nil, 3)
+	shadow(plate("torn8", sheet, 1584, 815, 128), nil, 3)
 	ink(sheet, "Chest28a", "Golden Star", 1584, 789, 296, 54)
 	ink(sheet, "Chest28b", "chest", 1584, 842, 296, 54)
 	-- The rays: five above the chest and five below, as the concept fans them (spots from the Codex sheet, halved).
@@ -224,6 +252,7 @@ function DailyGiftScreen.new(playerGui, api)
 	local star = PaperUI.mover(piece("star", chestGroup, CHEST.X + 32 - sp.w / 2 - (CHEST.X - cp.w / 2), CHEST.Y - 13 - sp.h / 2 - (CHEST.Y - cp.h / 2)))
 	star.gui.ZIndex = 2
 	local chestM = PaperUI.mover(chestGroup)
+	tappable(chestM, chestGroup)
 	days[DAYS] = { m = chestM, reward = Rules.dailyGiftReward(DAYS), circle = Vector2.new(cp.w / 2, cp.h / 2),
 		scratch = scratchFrame(chestGroup, DAYS, cp.w / 2, cp.h / 2, 300, 234) }
 	order[#order + 1] = chestM
@@ -242,11 +271,11 @@ function DailyGiftScreen.new(playerGui, api)
 	tag.gui.ZIndex, tag.gui.Rotation = 6, -6
 
 	-- The bottom line: what coming back leads to, and Claim between.
-	shadow(plate("bottom", sheet, 524, 963, 580, 66), nil, 3)
-	ink(sheet, "Bigger", "Every day's gift is bigger than the last.", 524, 963, 540, 36)
-	shadow(plate("bottom", sheet, 1348, 963, 580, 66), nil, 3)
-	local toGo = ink(sheet, "ToGo", "", 1348, 963, 540, 36)
-	local claiming = false
+	local LEFT_NOTE, RIGHT_NOTE = 468, 1392 -- the long torn strips either side of Claim
+	shadow(plate("torn4", sheet, LEFT_NOTE, 963, 68), nil, 3)
+	ink(sheet, "Bigger", "Every day's gift is bigger than the last.", LEFT_NOTE, 963, 580, 39)
+	shadow(plate("torn5", sheet, RIGHT_NOTE, 963, 68), nil, 3)
+	local toGo = ink(sheet, "ToGo", "", RIGHT_NOTE, 963, 580, 39)
 	local claimButton = piece("claim", sheet, 927 - 150, 958 - 58, 300, 116, "ImageButton")
 	claimButton.ZIndex = 4
 	shadow(claimButton, 6)
@@ -258,13 +287,9 @@ function DailyGiftScreen.new(playerGui, api)
 	end
 	local claimM = PaperUI.mover(claimButton)
 	PaperUI.pressable(claimM, claimButton)
-	claimButton.Activated:Connect(function()
-		if claiming then return end
-		claiming = true
-		api.claim()
-		task.delay(4, function() claiming = false end) -- (no answer: let it be pressed again)
-	end)
-	local tomorrow = ink(sheet, "Tomorrow", "See you tomorrow!", 927, 964, 300, 36)
+	claimButton.Activated:Connect(claim)
+	local tomorrowPaper = shadow(plate("torn6", sheet, 927, 962, 80), nil, 3)
+	local tomorrow = ink(sheet, "Tomorrow", "See you tomorrow!", 927, 962, 300, 36)
 
 	-- The crayon that scratches today's day out (Alan 2026-12-02: "you see the stroke happening, and then it's done").
 	local crayon = piece("crayon", sheet, 0, 0)
@@ -359,7 +384,10 @@ function DailyGiftScreen.new(playerGui, api)
 		toGo.Text = left > 0 and (left .. (left == 1 and " day" or " days") .. " to the Golden Star chest!")
 			or (opened and "You got the Golden Star chest!" or "Today: the Golden Star chest!")
 		claimButton.Visible = not opened and not saving
+		for _, copy in shadowsOf[claimButton] do copy.Visible = claimButton.Visible end -- (its shadow stayed behind: Alan's grey blob)
 		tomorrow.Visible = opened and not animating
+		tomorrowPaper.Visible = tomorrow.Visible
+		for _, copy in shadowsOf[tomorrowPaper] do copy.Visible = tomorrow.Visible end
 		if justClaimed then claiming = false; task.spawn(celebrate, todayEntry) end
 		-- The note, redrawn with the state.
 		ui.begin()

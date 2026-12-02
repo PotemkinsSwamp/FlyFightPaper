@@ -1,0 +1,15 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The first attached picture, sheet.png, is the approved "Gift Calendar" screen of a paper-plane game. The owner approved this exact picture. The other attached pictures are 3x close-ups cut from it. The job: draw the SAME items again as game sprites so they can be cut out cleanly. Every item must be THE SAME DRAWING as in the picture: same shapes, same crayon and torn-paper look, same colours, same outlines, same proportions, same angle. Do not redesign, restyle, tidy or add anything. No drop shadows, nothing behind the items.
+
+Alan (the owner) does not like the paper plates we have: their edges look flat and cut straight, "like an index tab", and they all look the same. In the close-ups (patchA-D) the plates are rough, torn cream paper with a lighter fibrous torn rim and an uneven outline.
+
+Draw ONE picture, 1536x1024, fully TRANSPARENT background, holding these blank cream paper patches (the same cream colour and crumpled paper texture as the close-ups), with NO words, letters or numbers on any of them, at least 40 pixels apart and from the edges, as large as the layout allows. EVERY patch is torn by hand on ALL sides: an irregular, wobbly outline with a lighter fibrous torn rim all the way round, little bites and bumps, slightly uneven thickness; NO straight edge and NO flat side anywhere, top, bottom, left or right; each patch a different shape, a little lopsided, like scraps a kid tore from a sheet:
+1-3. three small patches, each about 1.5 times as wide as tall (for day numbers).
+4-5. two long thin strips, each about 9 times as wide as tall (for a line of words).
+6. one wide patch about 4 times as wide as tall.
+7. one patch about 3 times as wide as tall.
+8. one patch about 2.3 times as wide as tall.
+9. one patch about 2.2 times as wide as tall.
+10. one patch a little taller than wide.
+When done, say in one line that the picture is generated and anything you could not keep the same.
