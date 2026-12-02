@@ -1,0 +1,11 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Attached: a-1-fixed.png, a concept picture of a daily gift screen ("Gift Calendar") for a paper-plane game; treasure-map.jpg, the approved screen whose round paper stops it reuses.
+
+Redraw a-1-fixed.png keeping EVERYTHING the same (the torn blue paper, the four pastel week strips, the "Week 1"-"Week 4" patches, the day numbers, every prize picture and label, the big Day 28 panel with the Golden Star chest, the title, "Day 10 of 28", "New gift in 7:12:05", the red X, the two bottom lines and the big green "Claim!" button), with only these changes:
+1. NO DOORS anywhere. Every day, 1 to 27, is the same round cream paper stop with its prize picture and its label under it, exactly like days 11 to 27 already are (and like the stops in treasure-map.jpg).
+2. Claimed days 1 to 9 are crossed off like days on a real calendar: a loose zigzag scribble of dark blue-grey crayon drawn across the whole stop, the picture and label still faintly visible underneath. No gold stars on the days (the stars round the Day 28 chest stay).
+3. Today, day 10: NO wrapped present. It is the same round stop with the alarm clock and gold star and the label "30 min 2x XP", drawn a little bigger than the others, with a soft warm yellow glow round it and a small red "Today!" tag beside its number. It is the one loud thing in the rows.
+4. Days 11 to 27 stay plain, as now.
+
+When done, say in one line that the picture is generated and anything you could not keep the same.

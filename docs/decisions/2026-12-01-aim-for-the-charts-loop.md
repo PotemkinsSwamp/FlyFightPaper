@@ -92,6 +92,14 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
   properly played match in Studio.
 - **How tally marks work must be explained in the game** (place to be proposed).
 
+**Tenth round (2026-12-02, on the three gift page concepts,
+[pictures](../../.planning/daily-gift/concepts/gift-page-concepts.jpg)):**
+- **The Gift Calendar's look and structure** (all 28 days' prizes in view, day 28 big on the right) **without doors
+  and without a wrapped present on today**: doors and presents hide what's behind them, and the page is about seeing
+  every reward. The paper chain (a string that must animate well) and the gift shelf were "too many assets".
+- **Claiming:** no spring. Today's day pops up, grows a little and settles back, then a crayon scribble crosses it off,
+  "like you're recording your progress".
+
 ## Why
 Being on the charts is what brings players; a game that holds players online and brings them back climbs them.
 

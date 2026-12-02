@@ -18,6 +18,9 @@ on the [playtime rewards plan](PLAYTIME-REWARDS-PLAN.md).
 1. **Today's gift opens on joining** (Alan 2026-12-02, [decision](../decisions/2026-12-01-aim-for-the-charts-loop.md),
    ninth round; it was "after a properly played match"): the gift page pops up at the main menu once a day and Claim
    opens it (with the "save your streak?" note first when missed days wait).
+   **The page is a Gift Calendar** (Alan 2026-12-02, tenth round): torn blue paper, four week strips, all 28 days'
+   prizes on the Treasure Map's round stops, day 28's Golden Star chest big on the right; claimed days crossed off with
+   a crayon scribble; Claim pops today's stop up, settles it and scribbles it off. No doors, no wrapped presents.
 2. **A chest goes to the earned chests;** Paper and boosts are paid at once.
 3. **Rewards shows the week's row:** today's gift (waiting or opened), the streak, tomorrow's gift, the week's chest.
    It moves out of the Shop. A picture comes for Alan's OK before it's built (design-theory first). The
