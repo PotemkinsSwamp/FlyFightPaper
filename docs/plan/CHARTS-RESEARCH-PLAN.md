@@ -1,6 +1,6 @@
 # Charts research plan
 
-**Status:** go from Alan, running (2026-12-01; [decision](../decisions/2026-12-01-aim-for-the-charts-loop.md)). Alan: "being on the charts is what gets you players"; the first pass
+**Status:** research done 2026-12-01 (phases 1-3 below), waiting on Alan's picks; chart tracker running (go: [decision](../decisions/2026-12-01-aim-for-the-charts-loop.md)). Alan: "being on the charts is what gets you players"; the first pass
 ([discovery research](../research/ROBLOX-DISCOVERY-2026-12-01.md)) said how Roblox ranks games, not how a game gets
 there, and wasn't thorough enough. This pass comes before the calendar and playtime map are finished
 ([daily gift plan](DAILY-GIFT-PLAN.md)); the first three minutes come after them.
@@ -50,6 +50,46 @@ A ranked list for Alan: each signal, what in our game feeds it (calendar, playti
 minutes, reminders, group, launch), the change, how sure we are, and the number to watch in Creator Analytics.
 It answers his open questions: is there value in the playtime map past an hour (players online count for Top
 Playing Now; Top Trending counts time spent); the calendar after day 28; what the first three minutes need.
+
+## Results: what we change (2026-12-01; Alan's picks)
+Facts: [how Roblox picks games](../research/ROBLOX-DISCOVERY-2026-12-01.md), [how the hits climbed](../research/CHARTS-HITS-2026-12-01.md).
+Ranked by how much each should move us. "Roblox's rule" = published by Roblox; "opinion" = Claude's reading.
+
+1. **Launch is a one-time 28-day window.** Up-and-Coming takes only games "published within the last 28 days sorted
+   by user growth" (Roblox's rule); our game is still private, so it hasn't started. That it starts on going public is
+   our reading (a game made in February is on it today). So: stay private until the launch version is ready, then
+   land everything on day 1 (calendar, first three minutes, reminders, an event, thumbnails, the Standout Games
+   application) and grow week over week, which is also what Top Trending ranks. **Alan's call:** when the game goes
+   public, and whether the beta is that launch or stays private for testers.
+2. **Days played** (a top Home signal, and Top Revisited): the 28-day calendar and its saved days, reminders (13+,
+   one a day), weekly updates (Grow a Garden's maker), an update note at most every three days. In progress.
+3. **The first three minutes** (leaving inside one or three minutes counts against us): Roblox's own advice is fun
+   fast, the essentials taught, goals on screen, a moment of joy, a starter gift. Next after the calendars (Alan).
+4. **A loop that keeps players online and brings them back** (Alan's aim; the hits share these; all opinion for our
+   game, ideas to pick from):
+   - a. *Something that grows while you're away* (Grow a Garden's key, its maker says): e.g. a Paper press at your
+     desk that fills over hours up to a cap, so players come back a few times a day to empty it. Feeds play days,
+     sessions per player and Creator Rewards (paid when we're a spender's first game of the day). Fits the classroom.
+   - b. *Something you can lose to other players* (the steal games' tension): e.g. Paper you carry in a match drops
+     when you're folded, part of it to the one who folded you; or the backlog's Most Wanted bounty. Strongest pull in
+     the hits, but it can sting new players.
+   - c. *Progress while online, even idle* (Steal An Egg's treadmill): something that slowly improves while you're
+     in the game. Roblox disconnects after 20 minutes idle; whether idle time counts for Home isn't published, but
+     players online always count for Top Playing Now.
+   - d. *A weekly live event at a fixed time* (the hits' admin events): e.g. the backlog's boss, Saturdays (when Home
+     traffic peaks), listed as a Roblox Event with Notify Me (a Trending Events chart needs 1,000 sign-ups).
+5. **The playtime map past an hour:** the first hour feeds Home's ranking; past an hour only the players-online count
+   (Top Playing Now and the number on our tile). So keep rewards past an hour, cheaper per hour: the "stretch the
+   second hour" lean now has its reason.
+6. **Friends on purpose** (a Home signal and the Fun with Friends chart): bring friends is built; days with friends
+   who joined through a join, invite or private server count.
+7. **Spend days:** small repeat buys already exist (10 R$ boosts, the 25 R$ saved day).
+8. **Clicks:** thumbnails stay last (Alan), but at launch 3-5 of them so Roblox tests them against each other (+8.5%
+   on average); no giveaway titles. Apply to Standout Games then: "shooter" is a genre Roblox says it lacks.
+9. **Paid players:** Alan's money, his call. Ads players don't count for Home's ranking but are daily players for
+   Up-and-Coming and Trending; Roblox advises getting next-day returns into the usual band (about 12-19%) first.
+10. **Account:** Creator Rewards' 35% share on new players needs an ID-verified account: the new account (at the end)
+   should be verified.
 
 ## Cost
 - In this session: web-reading helpers for single pages and Claude's own reading of pictures. About 25-35 pages:

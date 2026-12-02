@@ -34,7 +34,7 @@ otherwise.
 - [Winners' circle and emotes plan](plan/WINNERS-CIRCLE-PLAN.md): the round-end scene redo and the emotes to sell by place (talking it through)
 - [Emote shop plan](plan/EMOTE-SHOP-PLAN.md): buy and equip the emotes in one menu, your character on a box TV (how it works approved 2026-11-24; prices open)
 - [Bots in the town plan](plan/BOTS-IN-TOWN-PLAN.md): bots fly through the streets and holes, follow and hide, and stop crashing (approved 2026-11-25)
-- [Charts research plan](plan/CHARTS-RESEARCH-PLAN.md): the full pass on how Roblox picks games, then what moves those numbers, then what we change (waiting on Alan's go)
+- [Charts research plan](plan/CHARTS-RESEARCH-PLAN.md): the full pass on how Roblox picks games, then what moves those numbers, then what we change (research done; waiting on Alan's picks)
 - [Daily gift plan](plan/DAILY-GIFT-PLAN.md): the daily gift earned by a played match, bigger, shown on Rewards (how it works, waiting on Alan)
 - [Come-back reminders plan](plan/COMEBACK-REMINDERS-PLAN.md): a phone note the next day when the daily gift is waiting (how it works, waiting on Alan)
 - [Playtime rewards plan](plan/PLAYTIME-REWARDS-PLAN.md): a daily sticker chart for time played, a treasure chest at 2 hours (how it works, waiting on Alan)
@@ -94,6 +94,7 @@ otherwise.
 ## Research
 - [Audit 2026-10-07](research/AUDIT-2026-10-07.md): every problem found after the failed overnight build.
 - [Touch aim research 2026-10-23](research/TOUCH-AIM-RESEARCH-2026-10-23.md): how games give phone and controller players aim help, tuning numbers to start from, and how we'll measure it.
+- [How the hits climbed 2026-12-01](research/CHARTS-HITS-2026-12-01.md): Steal An Egg, Steal a Brainrot, Grow a Garden and autumn 2026's fastest new games: what held and grew them.
 - [How Roblox picks games 2026-12-01](research/ROBLOX-DISCOVERY-2026-12-01.md): Home's Recommended For You signals (days played, 60-minute playtime cap, bounce, co-play, spend days) and what each chart measures.
 - [Daily and playtime rewards 2026-12-01](research/DAILY-AND-PLAYTIME-REWARDS-2026-12-01.md): our 28-day gift and playtime map next to Wings Fight and Adopt Me; what saving a missed day costs elsewhere.
 - [Tutorial research 2026-10-18](research/TUTORIAL-RESEARCH-2026-10-18.md): how most games teach new players.
