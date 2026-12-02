@@ -61,7 +61,7 @@ function DailyGiftScreen.new(playerGui, api)
 		local p = Layout.pieces[name]
 		local label = Instance.new(class or "ImageLabel")
 		label.Name, label.BackgroundTransparency, label.Image = name, 1, ids.sheets[p.sheet] or ""
-		label.ImageRectOffset, label.ImageRectSize = Vector2.new(p.rx, p.ry), Vector2.new(p.w, p.h)
+		label.ImageRectOffset, label.ImageRectSize = Vector2.new(p.rx, p.ry), Vector2.new(p.pw, p.ph)
 		label.Position, label.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(w or p.w, h or p.h)
 		label.Parent = parent or sheet
 		return label
@@ -70,19 +70,38 @@ function DailyGiftScreen.new(playerGui, api)
 	local function plate(name, parent, cx, cy, w, h)
 		local p = Layout.pieces[name]
 		local image = piece(name, parent, cx - w / 2, cy - h / 2, w, h)
-		local edge = math.floor(p.h * 0.45)
-		image.ScaleType, image.SliceCenter, image.SliceScale = Enum.ScaleType.Slice, Rect.new(edge, 4, p.w - edge, p.h - 4), h / p.h
+		local edge = math.floor(p.ph * 0.45)
+		image.ScaleType, image.SliceCenter, image.SliceScale = Enum.ScaleType.Slice, Rect.new(edge, 4, p.pw - edge, p.ph - 4), h / p.ph
+		return image
+	end
+	-- A soft dark copy of a piece just below and right of it, one layer down: the piece looks laid on the paper under it
+	-- (Alan 2026-12-02: "the pieces of paper are layered on each other").
+	local function shadow(image, depth, z)
+		depth, image.ZIndex = depth or 5, z or image.ZIndex
+		for i, f in { 1, 0.55 } do
+			local copy = image:Clone()
+			copy:ClearAllChildren()
+			copy.Name, copy.ImageColor3, copy.ImageTransparency = image.Name .. "Shadow" .. i, Color3.new(0, 0, 0), i == 1 and 0.78 or 0.62
+			copy.Position, copy.ZIndex = image.Position + UDim2.fromOffset(depth * f * 0.6, depth * f), math.max(0, image.ZIndex - 1)
+			if copy:IsA("GuiButton") then copy.Active, copy.AutoButtonColor = false, false end
+			copy.Parent = image.Parent
+		end
 		return image
 	end
 	local function ink(parent, name, text, cx, cy, w, size)
 		local label = PaperUI.ink(parent, name, text, cx - w / 2, cy - size * 0.7, w, size * 1.4, size)
 		label.ZIndex = 4
+		-- heavier, as the concept letters (its crayon words are bold and dark)
+		local heavy = label:FindFirstChildOfClass("UIStroke")
+		heavy.Thickness = size * 0.03
+		label:GetPropertyChangedSignal("TextSize"):Connect(function() heavy.Thickness = label.TextSize * 0.03 end)
 		return label
 	end
 	for i, t in Layout.tiles do
 		local tile = Instance.new("ImageLabel")
-		tile.Name, tile.BackgroundTransparency, tile.Image, tile.ZIndex = "Paper" .. i, 1, ids.tiles[i] or "", 0
+		tile.Name, tile.BackgroundTransparency, tile.Image, tile.ZIndex = "Paper" .. i, 1, ids.tiles[i] or "", 1
 		tile.Position, tile.Size, tile.Parent = UDim2.fromOffset(t.x, t.y), UDim2.fromOffset(t.w, t.h), sheet
+		shadow(tile, 12)
 	end
 
 	for i, x in { 168, 1754 } do -- the concept's yellow push pins at the paper's top corners
@@ -98,11 +117,13 @@ function DailyGiftScreen.new(playerGui, api)
 	end
 	-- The top line: the title, the day, the clock and the X.
 	local title = Layout.pieces.title and piece("title", sheet, 438 - Layout.pieces.title.w / 2, 145 - Layout.pieces.title.h / 2)
+	if title then title.ZIndex = 3 end
 	if not title then ink(sheet, "Title", "Gift Calendar", 438, 140, 520, 72) end
-	plate("daypatch", sheet, 870, 151, 308, 72)
+	shadow(plate("daypatch", sheet, 870, 151, 308, 72), nil, 3)
 	local dayWords = ink(sheet, "DayOf", "", 870, 151, 296, 52)
 	local timer = PaperUI.ink(sheet, "Timer", "", 1000, 114, 612, 72, 54, Enum.TextXAlignment.Right)
 	local close = PaperUI.button(sheet, "Close", Assets.mainmenu.boxRed, "", 1636, 106, 94, 88, 1, function() api.back() end, 46)
+	close.ZIndex = 4
 	local cross = PaperUI.ink(close, "X", "X", 0, 0, 94, 88, 62)
 	cross.TextColor3, cross.ZIndex = Color3.fromRGB(255, 255, 255), 5
 	cross:FindFirstChildOfClass("UIStroke").Color, cross:FindFirstChildOfClass("UIStroke").Thickness = PaperUI.INK, 3
@@ -111,9 +132,11 @@ function DailyGiftScreen.new(playerGui, api)
 	-- The week patches, each with its strip's tape.
 	for w, strip in STRIPS do
 		local cy = strip.top + strip.h / 2 - 6
-		piece("week", sheet, 208 - 52, cy - 59, 104, 118).ZIndex = 1
+		local patch = piece("week", sheet, 208 - 52, cy - 59, 104, 118)
+		patch.ZIndex = 3
+		shadow(patch)
 		local tape = piece("tape", sheet, 202 - 29, cy - 59 - 18, 58, 36)
-		tape.ImageColor3, tape.ZIndex = TAPES[w], 2
+		tape.ImageColor3, tape.ZIndex = TAPES[w], 5
 		ink(sheet, "WeekWord" .. w, "Week", 208, cy - 22, 100, 38)
 		ink(sheet, "WeekNumber" .. w, tostring(w), 208, cy + 28, 100, 60)
 	end
@@ -142,28 +165,36 @@ function DailyGiftScreen.new(playerGui, api)
 			local size = 72 + week * 6
 			local p = Layout.pieces["chest-" .. ({ "paper", "sticker", "ribbon" })[week]]
 			local w = size * p.w / p.h
-			piece("chest-" .. ({ "paper", "sticker", "ribbon" })[week], group, 75 - w / 2, 80 - size / 2 + 4, w, size).ZIndex = 2
-			plate("chestplate", group, 75, 80 + size / 2 + 24, 122, 56).ZIndex = 1
+			local chest = piece("chest-" .. ({ "paper", "sticker", "ribbon" })[week], group, 75 - w / 2, 80 - size / 2 + 4, w, size)
+			chest.ZIndex = 3
+			shadow(chest, 4)
+			local under = plate("chestplate", group, 75, 80 + size / 2 + 24, 122, 56)
+			under.ZIndex = 2
+			shadow(under, 4)
 			for i, line in lines do ink(group, "Words" .. i, line, 75, 80 + size / 2 + 24 + (i - 1.5) * 25, 120, 27) end
 			circle = Vector2.new(75, 80)
 		else
-			piece(stopPiece(reward), group, 75 - STOP_W / 2, 30, STOP_W, STOP_H).ZIndex = 1
+			local stop = piece(stopPiece(reward), group, 75 - STOP_W / 2, 30, STOP_W, STOP_H)
+			stop.ZIndex = 2
+			shadow(stop, 4)
 			local below = 30 + STOP_H * 0.8 -- the label plate's middle
 			for i, line in lines do
 				ink(group, "Words" .. i, line, 75, #lines == 1 and below or below + (i - 1.5) * 26, 116, 30)
 			end
 			circle = Vector2.new(75, 30 + STOP_H * 0.3)
 		end
-		plate("number", group, 75, 18, 62, 44).ZIndex = 3
-		ink(group, "Number", tostring(d), 75, 18, 60, 40)
+		local number = plate("number", group, 75, 18, 62, 44)
+		number.ZIndex = 4
+		shadow(number, 3)
+		ink(group, "Number", tostring(d), 75, 18, 60, 40).ZIndex = 5
 		local m = PaperUI.mover(group)
 		local entry = { m = m, reward = reward, circle = circle, scratch = scratchFrame(group, d, circle.X, circle.Y, 104, 78) }
 		days[d], order[#order + 1] = entry, m
 	end
 	-- Day 28: the panel's Golden Star chest, big, with its rays and stickers round it and its words above and below.
-	plate("day28", sheet, 1586, 298, 277, 85)
+	shadow(plate("day28", sheet, 1586, 298, 277, 85), nil, 3)
 	ink(sheet, "Day28", "Day 28", 1586, 298, 260, 68)
-	plate("chestlabel", sheet, 1584, 815, 309, 126)
+	shadow(plate("chestlabel", sheet, 1584, 815, 309, 126), nil, 3)
 	ink(sheet, "Chest28a", "Golden Star", 1584, 789, 296, 54)
 	ink(sheet, "Chest28b", "chest", 1584, 842, 296, 54)
 	-- The rays: five above the chest and five below, as the concept fans them (spots from the Codex sheet, halved).
@@ -181,14 +212,14 @@ function DailyGiftScreen.new(playerGui, api)
 	for i, at in STICKERS do
 		local p = Layout.pieces.sticker
 		local s = piece("sticker", sheet, at.X - p.w / 2, at.Y - p.h / 2)
-		s.ZIndex = 2
+		s.ZIndex = 4 -- on top of the plates, as the concept sticks them
 		stickers[i] = PaperUI.mover(s)
 	end
 	local chestGroup = Instance.new("Frame")
 	chestGroup.Name, chestGroup.BackgroundTransparency, chestGroup.ZIndex = "Day28", 1, 3
 	local cp = Layout.pieces.chest
 	chestGroup.Position, chestGroup.Size, chestGroup.Parent = UDim2.fromOffset(CHEST.X - cp.w / 2, CHEST.Y - cp.h / 2), UDim2.fromOffset(cp.w, cp.h), sheet
-	piece("chest", chestGroup, 0, 0).ZIndex = 1
+	shadow(piece("chest", chestGroup, 0, 0), 8, 1)
 	local sp = Layout.pieces.star
 	local star = PaperUI.mover(piece("star", chestGroup, CHEST.X + 32 - sp.w / 2 - (CHEST.X - cp.w / 2), CHEST.Y - 13 - sp.h / 2 - (CHEST.Y - cp.h / 2)))
 	star.gui.ZIndex = 2
@@ -199,11 +230,11 @@ function DailyGiftScreen.new(playerGui, api)
 
 	-- Today: a soft warm glow behind its picture and the red "Today!" tag on its corner.
 	local glow = Instance.new("Frame")
-	glow.Name, glow.BackgroundTransparency, glow.Size, glow.AnchorPoint, glow.ZIndex = "Glow", 1, UDim2.fromOffset(0, 0), Vector2.new(0.5, 0.5), 1
+	glow.Name, glow.BackgroundTransparency, glow.Size, glow.AnchorPoint, glow.ZIndex = "Glow", 1, UDim2.fromOffset(0, 0), Vector2.new(0.5, 0.5), 2
 	for i, f in { 1, 0.84, 0.7 } do
 		local ring = Instance.new("Frame")
 		ring.AnchorPoint, ring.Position, ring.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(170 * f, 170 * f)
-		ring.BackgroundColor3, ring.BackgroundTransparency, ring.BorderSizePixel, ring.ZIndex = Color3.fromRGB(255, 222, 96), ({ 0.62, 0.35, 0.08 })[i], 0, 1
+		ring.BackgroundColor3, ring.BackgroundTransparency, ring.BorderSizePixel, ring.ZIndex = Color3.fromRGB(255, 222, 96), ({ 0.62, 0.35, 0.08 })[i], 0, 2
 		Instance.new("UICorner", ring).CornerRadius = UDim.new(0.5, 0)
 		ring.Parent = glow
 	end
@@ -211,14 +242,20 @@ function DailyGiftScreen.new(playerGui, api)
 	tag.gui.ZIndex, tag.gui.Rotation = 6, -6
 
 	-- The bottom line: what coming back leads to, and Claim between.
-	plate("bottom", sheet, 524, 963, 580, 66)
+	shadow(plate("bottom", sheet, 524, 963, 580, 66), nil, 3)
 	ink(sheet, "Bigger", "Every day's gift is bigger than the last.", 524, 963, 540, 36)
-	plate("bottom", sheet, 1348, 963, 580, 66)
+	shadow(plate("bottom", sheet, 1348, 963, 580, 66), nil, 3)
 	local toGo = ink(sheet, "ToGo", "", 1348, 963, 540, 36)
 	local claiming = false
-	local claimButton = piece("claim", sheet, 927 - 120, 964 - 46, 240, 92, "ImageButton")
-	claimButton.ZIndex = 3
-	ink(claimButton, "Word", "Claim!", 120, 44, 220, 64)
+	local claimButton = piece("claim", sheet, 927 - 150, 958 - 58, 300, 116, "ImageButton")
+	claimButton.ZIndex = 4
+	shadow(claimButton, 6)
+	if Layout.pieces.claimword then
+		local cw = Layout.pieces.claimword
+		piece("claimword", claimButton, 150 - cw.w / 2, 60 - cw.h / 2).ZIndex = 5
+	else
+		ink(claimButton, "Word", "Claim!", 150, 56, 270, 74)
+	end
 	local claimM = PaperUI.mover(claimButton)
 	PaperUI.pressable(claimM, claimButton)
 	claimButton.Activated:Connect(function()

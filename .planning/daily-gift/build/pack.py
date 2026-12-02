@@ -11,7 +11,7 @@ from pathlib import Path
 import json
 
 import rectpack
-from PIL import Image
+from PIL import Image, ImageEnhance
 
 ROOT = Path(__file__).resolve().parents[3]
 SRC = Path(__file__).parent / "pieces"
@@ -19,6 +19,16 @@ OUT = ROOT / "assets/ui/dailygift/ready"
 OUT.mkdir(parents=True, exist_ok=True)
 PAD, SIZE = 6, 1024
 PAPER_AT = (124, 70)
+RES = 1.5  # pieces are packed 1.5x their 1080p size, so they stay sharp on big screens (Alan 2026-12-02: "sharpness")
+
+
+def crisp(im, contrast=1.12, sharp=1.6):
+    """More contrast and a sharper edge, as the concept has; the see-through edge is kept."""
+    alpha = im.getchannel("A")
+    rgb = ImageEnhance.Sharpness(ImageEnhance.Color(ImageEnhance.Contrast(im.convert("RGB")).enhance(contrast)).enhance(1.06)).enhance(sharp)
+    out = rgb.convert("RGBA")
+    out.putalpha(alpha)
+    return out
 # ("w", n) or ("h", n): the piece's width or height on screen.
 SIZES = {
     "paperstop": ("h", 141), "xpstop": ("h", 141), "stop2x": ("h", 141), "chestplate": ("h", 55),
@@ -26,7 +36,7 @@ SIZES = {
     "scratch1": ("w", 127), "scratch2": ("w", 127), "scratch3": ("w", 127), "crayon": ("h", 96), "today": ("w", 96),
     "week": ("h", 118), "tape": ("w", 58), "number": ("h", 44), "daypatch": ("h", 72), "day28": ("h", 85),
     "chestlabel": ("h", 126), "bottom": ("h", 62), "claim": ("h", 92), "chest": ("w", 325), "star": ("w", 126),
-    "sticker": ("w", 53), "title": ("w", 470),
+    "sticker": ("w", 53), "title": ("w", 470), "claimword": ("w", 200),
     **{f"ray{i}": ("scale", 0.5) for i in range(1, 11)},
 }
 
@@ -34,7 +44,7 @@ layout = {"tiles": [], "pieces": {}}
 paper = Image.open(Path(__file__).parent / "sheets/sheet-paper.png").convert("RGBA")
 half = (paper.width + 1) // 2
 for i in range(2):
-    tile = paper.crop((i * half, 0, min(paper.width, (i + 1) * half), paper.height))
+    tile = crisp(paper.crop((i * half, 0, min(paper.width, (i + 1) * half), paper.height)), 1.08, 1.3)
     tile.save(OUT / f"gift-tile-{i + 1}.png")
     layout["tiles"].append({"x": PAPER_AT[0] + i * half, "y": PAPER_AT[1], "w": tile.width, "h": tile.height})
 
@@ -45,16 +55,16 @@ for name, (kind, n) in SIZES.items():
         print("missing", name)
         continue
     im = Image.open(path).convert("RGBA")
-    f = n if kind == "scale" else n / (im.width if kind == "w" else im.height)
+    f = (n if kind == "scale" else n / (im.width if kind == "w" else im.height)) * RES
     if name == "tape":  # white tape, tinted per week in the game
         grey = im.convert("L").point(lambda v: min(255, int(v * 1.35)))
         im = Image.merge("RGBA", (grey, grey, grey, im.getchannel("A")))
-    images[name] = im.resize((max(1, round(im.width * f)), max(1, round(im.height * f))), Image.LANCZOS)
+    images[name] = crisp(im.resize((max(1, round(im.width * f)), max(1, round(im.height * f))), Image.LANCZOS))
 
 packer = rectpack.newPacker(rotation=False)
 for name, im in images.items():
     packer.add_rect(im.width + 2 * PAD, im.height + 2 * PAD, rid=name)
-for _ in range(3):
+for _ in range(4):
     packer.add_bin(SIZE, SIZE)
 packer.pack()
 sheets = {}
@@ -62,7 +72,9 @@ for b, x, y, w, h, name in packer.rect_list():
     sheets.setdefault(b, Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0)))
     im = images[name]
     sheets[b].alpha_composite(im, (x + PAD, y + PAD))
-    layout["pieces"][name] = {"sheet": b + 1, "rx": x + PAD, "ry": y + PAD, "w": im.width, "h": im.height}
+    # pw, ph: its size on the sheet; w, h: its size on the 1080p screen
+    layout["pieces"][name] = {"sheet": b + 1, "rx": x + PAD, "ry": y + PAD, "pw": im.width, "ph": im.height,
+                              "w": round(im.width / RES), "h": round(im.height / RES)}
 assert len(layout["pieces"]) == len(images), "some pieces did not fit"
 for b, sheet in sheets.items():
     sheet.save(OUT / f"gift-{b + 1}.png")
