@@ -1,6 +1,6 @@
 # Tally marks plan
 
-**Status:** how it works with every number, waiting on Alan's OK (2026-12-01). The idea is his
+**Status:** approved 2026-12-01 (top half, the 15 minutes, the friends' stacking allowed); being built. The idea is his
 ([decision](../decisions/2026-12-01-aim-for-the-charts-loop.md), fifth round): a pencil mark per properly played match
 (two for a top 3; now the top half), 1% Paper each up to 20%, where it stays; leaving more than 15 minutes rubs them out; shown on the desk
 or hangar, not the plane or the name; prestige may raise it later. No code until he OKs.
@@ -36,9 +36,9 @@ or hangar, not the plane or the name; prestige may raise it later. No code until
 - **Time to 20 marks:** matches are the same length for everyone; only the second mark changes it. An average player
   is in the top half about every other match: about 14 matches, **about 2 hours**. Always in the top half: 10 matches,
   about 1½ hours; never: 20 matches, about 2¾ hours. The bonus is fullest for the player who stays.
-- **Stacked with friends:** a player with 5 friends and 20 marks gets +70%. Alan wants the friends' bonus kept from
-  being gamed (friends who already play grouping up for it); that is its own note, next to the
-  [bring friends decision](../decisions/2026-11-30-bring-friends.md), after these numbers.
+- **Stacked with friends: allowed** (Alan, 2026-12-01). +70% needs 5 friends playing together for about 2 hours ("if
+  anybody does that, they deserve it"), and Roblox ranks games where friends play together, so friends grouping up for
+  the bonus helps us ([bring friends](../decisions/2026-11-30-bring-friends.md)).
 
 ## Why it should work
 - *The moment:* the report card, choosing between one more match and leaving. *The feeling:* "I've built this up; leaving

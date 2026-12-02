@@ -64,6 +64,14 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
 - **The friends' bonus must not be gameable** (friends who already play grouping up; strangers friending for it): its
   own problem. Play a lot = reward generously: it's what holds a game on the charts.
 
+## Seventh round (2026-12-01): the numbers approved
+- **Calendar:** the 28 days, the prestige table for missed days and free saves, the loop from day 15 ([plan](../plan/DAILY-GIFT-PLAN.md)).
+- **Map:** the drawn 16 stops, one every 4 minutes, the treasure at 64 minutes; the treasure and wheel as proposed
+  ([plan](../plan/PLAYTIME-REWARDS-PLAN.md)). **Times in minutes only** ("60 min", "64 min"), never hours.
+- **Tally marks:** top half, 15 minutes away rubs them out ([plan](../plan/TALLY-MARKS-PLAN.md)).
+- **The friends' bonus stays as it is,** stacking included: friends grouping up for it is what Roblox's friends charts
+  reward.
+
 ## Why
 Being on the charts is what brings players; a game that holds players online and brings them back climbs them.
 

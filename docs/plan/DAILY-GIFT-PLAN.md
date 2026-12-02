@@ -1,6 +1,6 @@
 # Daily gift plan
 
-**Status:** fourth draft, every number in, waiting on Alan's OK (2026-12-01). Earned by a match, the 25 R$ save (up
+**Status:** approved 2026-12-01 (the 28 days, the prestige table, the loop from day 15); being built. Earned by a match, the 25 R$ save (up
 to 7 days) and a free save about every 2 weeks are his ([decision](../decisions/2026-12-01-daily-gift-direction.md));
 the 28 days' table, what an unsaved miss does and what comes after day 28 wait on his OK. No code until then. Comes
 before the [come-back reminders](COMEBACK-REMINDERS-PLAN.md), which point at this gift. The playtime map's numbers are
@@ -57,10 +57,10 @@ each Paper day is 50 more than the last, each boost is longer than the one befor
 |---|---|---|---|---|
 | 1st | 200 Paper | 400 Paper | 600 Paper | 800 Paper |
 | 2nd | 250 Paper | 450 Paper | 650 Paper | 850 Paper |
-| 3rd | 15 min 2x XP | 30 min 2x XP | 45 min 2x XP | 1 h 2x XP |
+| 3rd | 15 min 2x XP | 30 min 2x XP | 45 min 2x XP | 60 min 2x XP |
 | 4th | 300 Paper | 500 Paper | 700 Paper | 900 Paper |
 | 5th | 350 Paper | 550 Paper | 750 Paper | 950 Paper |
-| 6th | 15 min 2x Paper | 30 min 2x Paper | 45 min 2x Paper | 1 h 2x Paper |
+| 6th | 15 min 2x Paper | 30 min 2x Paper | 45 min 2x Paper | 60 min 2x Paper |
 | 7th | Paper chest | Sticker chest | Blue Ribbon chest | Golden Star chest |
 | Paper | 1,100 | 1,900 | 2,700 | 3,500 |
 
