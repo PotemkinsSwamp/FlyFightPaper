@@ -85,13 +85,27 @@ function DailyGiftScreen.new(playerGui, api)
 		tile.Position, tile.Size, tile.Parent = UDim2.fromOffset(t.x, t.y), UDim2.fromOffset(t.w, t.h), sheet
 	end
 
+	for i, x in { 168, 1754 } do -- the concept's yellow push pins at the paper's top corners
+		local pin = Instance.new("Frame")
+		pin.Name, pin.AnchorPoint, pin.Position, pin.Size = "Pin" .. i, Vector2.new(0.5, 0.5), UDim2.fromOffset(x, 112), UDim2.fromOffset(34, 34)
+		pin.BackgroundColor3, pin.BorderSizePixel, pin.ZIndex, pin.Parent = Color3.fromRGB(242, 196, 46), 0, 2, sheet
+		Instance.new("UICorner", pin).CornerRadius = UDim.new(0.5, 0)
+		local edge = Instance.new("UIStroke"); edge.Color, edge.Thickness, edge.Parent = Color3.fromRGB(150, 104, 20), 2, pin
+		local shine = Instance.new("Frame")
+		shine.Position, shine.Size, shine.BackgroundColor3, shine.BackgroundTransparency, shine.BorderSizePixel, shine.ZIndex = UDim2.fromOffset(8, 6), UDim2.fromOffset(10, 8), Color3.new(1, 1, 1), 0.2, 0, 3
+		Instance.new("UICorner", shine).CornerRadius = UDim.new(0.5, 0)
+		shine.Parent = pin
+	end
 	-- The top line: the title, the day, the clock and the X.
 	local title = Layout.pieces.title and piece("title", sheet, 438 - Layout.pieces.title.w / 2, 145 - Layout.pieces.title.h / 2)
 	if not title then ink(sheet, "Title", "Gift Calendar", 438, 140, 520, 72) end
 	plate("daypatch", sheet, 870, 151, 308, 72)
-	local dayWords = ink(sheet, "DayOf", "", 870, 151, 290, 44)
-	local timer = PaperUI.ink(sheet, "Timer", "", 1040, 122, 568, 56, 44, Enum.TextXAlignment.Right)
-	local close = PaperUI.button(sheet, "Close", Assets.mainmenu.boxRed, "X", 1644, 114, 78, 72, 1, function() api.back() end, 46)
+	local dayWords = ink(sheet, "DayOf", "", 870, 151, 296, 52)
+	local timer = PaperUI.ink(sheet, "Timer", "", 1000, 114, 612, 72, 54, Enum.TextXAlignment.Right)
+	local close = PaperUI.button(sheet, "Close", Assets.mainmenu.boxRed, "", 1636, 106, 94, 88, 1, function() api.back() end, 46)
+	local cross = PaperUI.ink(close, "X", "X", 0, 0, 94, 88, 62)
+	cross.TextColor3, cross.ZIndex = Color3.fromRGB(255, 255, 255), 5
+	cross:FindFirstChildOfClass("UIStroke").Color, cross:FindFirstChildOfClass("UIStroke").Thickness = PaperUI.INK, 3
 	PaperUI.tapArea(close).Activated:Connect(function() api.back() end) -- a bigger tap on a phone
 
 	-- The week patches, each with its strip's tape.
@@ -100,8 +114,8 @@ function DailyGiftScreen.new(playerGui, api)
 		piece("week", sheet, 208 - 52, cy - 59, 104, 118).ZIndex = 1
 		local tape = piece("tape", sheet, 202 - 29, cy - 59 - 18, 58, 36)
 		tape.ImageColor3, tape.ZIndex = TAPES[w], 2
-		ink(sheet, "WeekWord" .. w, "Week", 208, cy - 20, 100, 34)
-		ink(sheet, "WeekNumber" .. w, tostring(w), 208, cy + 26, 100, 52)
+		ink(sheet, "WeekWord" .. w, "Week", 208, cy - 22, 100, 38)
+		ink(sheet, "WeekNumber" .. w, tostring(w), 208, cy + 28, 100, 60)
 	end
 
 	-- The days. Each sits in one group (its number, stop or chest, words, crayon scratch-out), so it pops, hops and
@@ -125,33 +139,33 @@ function DailyGiftScreen.new(playerGui, api)
 		local lines = DailyGiftScreen.lines(reward)
 		local circle -- the picture's middle, in the group
 		if reward.chest then
-			local size = 84 + week * 8
+			local size = 72 + week * 6
 			local p = Layout.pieces["chest-" .. ({ "paper", "sticker", "ribbon" })[week]]
 			local w = size * p.w / p.h
 			piece("chest-" .. ({ "paper", "sticker", "ribbon" })[week], group, 75 - w / 2, 80 - size / 2 + 4, w, size).ZIndex = 2
-			plate("chestplate", group, 75, 80 + size / 2 + 26, 118, 52).ZIndex = 1
-			for i, line in lines do ink(group, "Words" .. i, line, 75, 80 + size / 2 + 26 + (i - 1.5) * 24, 116, 24) end
+			plate("chestplate", group, 75, 80 + size / 2 + 24, 122, 56).ZIndex = 1
+			for i, line in lines do ink(group, "Words" .. i, line, 75, 80 + size / 2 + 24 + (i - 1.5) * 25, 120, 27) end
 			circle = Vector2.new(75, 80)
 		else
 			piece(stopPiece(reward), group, 75 - STOP_W / 2, 30, STOP_W, STOP_H).ZIndex = 1
 			local below = 30 + STOP_H * 0.8 -- the label plate's middle
 			for i, line in lines do
-				ink(group, "Words" .. i, line, 75, #lines == 1 and below or below + (i - 1.5) * 25, 112, #lines == 1 and 27 or 24)
+				ink(group, "Words" .. i, line, 75, #lines == 1 and below or below + (i - 1.5) * 26, 116, 30)
 			end
-			circle = Vector2.new(75, 30 + STOP_H * 0.31)
+			circle = Vector2.new(75, 30 + STOP_H * 0.3)
 		end
 		plate("number", group, 75, 18, 62, 44).ZIndex = 3
-		ink(group, "Number", tostring(d), 75, 18, 60, 36)
+		ink(group, "Number", tostring(d), 75, 18, 60, 40)
 		local m = PaperUI.mover(group)
-		local entry = { m = m, reward = reward, circle = circle, scratch = scratchFrame(group, d, circle.X, circle.Y, 127, 99) }
+		local entry = { m = m, reward = reward, circle = circle, scratch = scratchFrame(group, d, circle.X, circle.Y, 104, 78) }
 		days[d], order[#order + 1] = entry, m
 	end
 	-- Day 28: the panel's Golden Star chest, big, with its rays and stickers round it and its words above and below.
 	plate("day28", sheet, 1586, 298, 277, 85)
-	ink(sheet, "Day28", "Day 28", 1586, 298, 260, 56)
+	ink(sheet, "Day28", "Day 28", 1586, 298, 260, 68)
 	plate("chestlabel", sheet, 1584, 815, 309, 126)
-	ink(sheet, "Chest28a", "Golden Star", 1584, 792, 290, 46)
-	ink(sheet, "Chest28b", "chest", 1584, 840, 290, 46)
+	ink(sheet, "Chest28a", "Golden Star", 1584, 789, 296, 54)
+	ink(sheet, "Chest28b", "chest", 1584, 842, 296, 54)
 	-- The rays: five above the chest and five below, as the concept fans them (spots from the Codex sheet, halved).
 	local RAYS = { { -100, -28, -38 }, { -52, -50, -18 }, { 0, -58, 0 }, { 52, -50, 18 }, { 100, -28, 38 },
 		{ -100, 20, 38 }, { -52, 40, 18 }, { 0, 46, 0 }, { 52, 40, -18 }, { 100, 20, -38 } }
@@ -186,25 +200,25 @@ function DailyGiftScreen.new(playerGui, api)
 	-- Today: a soft warm glow behind its picture and the red "Today!" tag on its corner.
 	local glow = Instance.new("Frame")
 	glow.Name, glow.BackgroundTransparency, glow.Size, glow.AnchorPoint, glow.ZIndex = "Glow", 1, UDim2.fromOffset(0, 0), Vector2.new(0.5, 0.5), 1
-	for i, f in { 1, 0.8, 0.62 } do
+	for i, f in { 1, 0.84, 0.7 } do
 		local ring = Instance.new("Frame")
 		ring.AnchorPoint, ring.Position, ring.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(170 * f, 170 * f)
-		ring.BackgroundColor3, ring.BackgroundTransparency, ring.BorderSizePixel, ring.ZIndex = Color3.fromRGB(255, 226, 110), 0.72, 0, 1
+		ring.BackgroundColor3, ring.BackgroundTransparency, ring.BorderSizePixel, ring.ZIndex = Color3.fromRGB(255, 222, 96), ({ 0.62, 0.35, 0.08 })[i], 0, 1
 		Instance.new("UICorner", ring).CornerRadius = UDim.new(0.5, 0)
 		ring.Parent = glow
 	end
-	local tag = PaperUI.mover(piece("today", sheet, 0, 0))
+	local tag = PaperUI.mover(piece("today", sheet, 0, 0, 84, 84 * Layout.pieces.today.h / Layout.pieces.today.w))
 	tag.gui.ZIndex, tag.gui.Rotation = 6, -6
 
 	-- The bottom line: what coming back leads to, and Claim between.
-	plate("bottom", sheet, 524, 963, 540, 62)
-	ink(sheet, "Bigger", "Every day's gift is bigger than the last.", 524, 963, 520, 31)
-	plate("bottom", sheet, 1348, 963, 540, 62)
-	local toGo = ink(sheet, "ToGo", "", 1348, 963, 520, 31)
+	plate("bottom", sheet, 524, 963, 580, 66)
+	ink(sheet, "Bigger", "Every day's gift is bigger than the last.", 524, 963, 540, 36)
+	plate("bottom", sheet, 1348, 963, 580, 66)
+	local toGo = ink(sheet, "ToGo", "", 1348, 963, 540, 36)
 	local claiming = false
 	local claimButton = piece("claim", sheet, 927 - 120, 964 - 46, 240, 92, "ImageButton")
 	claimButton.ZIndex = 3
-	ink(claimButton, "Word", "Claim!", 120, 44, 220, 54)
+	ink(claimButton, "Word", "Claim!", 120, 44, 220, 64)
 	local claimM = PaperUI.mover(claimButton)
 	PaperUI.pressable(claimM, claimButton)
 	claimButton.Activated:Connect(function()
@@ -299,7 +313,7 @@ function DailyGiftScreen.new(playerGui, api)
 		glow.Parent = sheet
 		glow.Position = UDim2.fromOffset(spot.X.Offset - todayEntry.m.gui.Size.X.Offset / 2 + todayEntry.circle.X, spot.Y.Offset - todayEntry.m.gui.Size.Y.Offset / 2 + todayEntry.circle.Y)
 		glow.Visible = not opened and not animating
-		local corner = day == DAYS and Vector2.new(1586 + 120, 298 - 30) or Vector2.new(spot.X.Offset + 66, spot.Y.Offset - todayEntry.m.gui.Size.Y.Offset / 2 + 4)
+		local corner = day == DAYS and Vector2.new(1586 + 120, 298 - 30) or Vector2.new(spot.X.Offset + 70, spot.Y.Offset - todayEntry.m.gui.Size.Y.Offset / 2 + 36)
 		tag.rest = UDim2.fromOffset(corner.X, corner.Y)
 		tag.gui.Position, tag.gui.Visible = tag.rest, not opened
 		if not opened and not animating then tag.scale.Scale = 1 end
