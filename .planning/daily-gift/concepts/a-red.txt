@@ -1,0 +1,7 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Attached: calendar-blue.png, a concept picture of a daily gift screen ("Gift Calendar") for a paper-plane game.
+
+Redraw it keeping EVERYTHING the same (layout, colours, every word, label, picture and the big Golden Star chest) with only one change: the cross-offs on claimed days 1 to 9. Instead of the thin blue-grey zigzags, each claimed day is scratched out with a THICK RED WAX CRAYON: a bold, heavy scribble of back-and-forth strokes, about as wide as a fat crayon tip, with the waxy grainy texture of real crayon and paper showing through in the gaps, covering the round stop's picture (the label under it may stay partly readable). It should look like a kid quickly and firmly scratched the day out. Same scribble style on every claimed day, each slightly different. Today (day 10) and days 11 to 27 stay untouched.
+
+When done, say in one line that the picture is generated and anything you could not keep the same.

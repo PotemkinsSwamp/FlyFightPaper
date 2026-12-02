@@ -99,6 +99,14 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
   every reward. The paper chain (a string that must animate well) and the gift shelf were "too many assets".
 - **Claiming:** no spring. Today's day pops up, grows a little and settles back, then a crayon scribble crosses it off,
   "like you're recording your progress".
+- **The cross-off is a thick red crayon scratch-out, animated:** after today's prize pops up and settles, a crayon
+  comes in and draws over it, "you see the stroke happening, and then it's done".
+- **It moves like the Treasure Map:** things bounce and move now and then for liveliness; the Golden Star chest's star
+  bounces and moves and its rays pulse, to pull the eye to it.
+- **How the game explains tally marks (Alan's design):** on a player's first game only, when the report card is up,
+  the game dims everything else and holds the report card; an arrow points at the tally box and explains what tally
+  marks are and how they work. Every game after: a small "?" in the box's bottom-right corner, and a click anywhere on
+  the box pops a note in the middle of the screen saying what tallies are, how they work and what they give you.
 
 ## Why
 Being on the charts is what brings players; a game that holds players online and brings them back climbs them.
