@@ -20,7 +20,13 @@ The old weekly three-match Sticker chest has retired. Three matches can now come
 
 Buying with Paper pays for an immediate opening. A Robux purchase delivers an unopened chest of the exact family and tier bought. The direct Robux prices are about 10% below the normal cost of the same Paper at the largest pack's rate. The first-buy Paper bonus can change that comparison. The server checks paid-random-item eligibility for paid openings and purchases, including the starter pack. Earned openings remain available if the check fails or the account is restricted. Real checkout is switched off. [Roblox paid random item guidance](https://create.roblox.com/docs/production/monetization/paid-random-items).
 
-## Where it stands (2026-11-18)
+## Where it stands (2026-11-18; daily gift screens 2026-12-02)
+**Daily gift, map and wheel screens (2026-12-02):** Alan approved the daily gift page and its "save your streak?" note
+(`DailyGiftScreen`, pictures `.planning/daily-gift/`), the cream "Daily gift" button on the Treasure Map (hidden until
+the menus open the page) and the wheel redrawn to the real chances (uploaded). Next: open the page from Rewards and the
+save note on join, then the tally marks in the report card's place box and on the hangar's front
+([decision](../decisions/2026-12-01-aim-for-the-charts-loop.md)).
+
 The Shop and Hangar share the chest prize list and the opening animation. The Shop keeps the player in its own window. Light lettering, including the white Paper price on a disabled purchase, has a black outline.
 
 **Gift a friend** is built to the [approved gift rules](../decisions/2026-11-13-gift-a-friend.md) (Studio only until

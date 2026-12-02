@@ -682,7 +682,12 @@ pm-global` (the Codex app's own are in `WindowsApps`).
 - **`TextScaled` stops at 100 px:** on a big SurfaceGui canvas words stay small; lower `PixelsPerStud` so the box is
   under 100 px tall. Kalam pads its letters, so text boxes need to be bigger than the words look.
 - **Edit-mode previews of new modules:** Edit caches `require`, so clone the module and point its requires at clones
-  (UIAssets, TrainingCourse) to preview a builder without Play.
+  (UIAssets, TrainingCourse) to preview a builder without Play. **A whole menu screen, no Play** (2026-12-02, daily
+  gift page and Treasure Map): clone `StarterPlayerScripts.FlyFightPaper` into ServerStorage (drop its scripts),
+  require the clone's screen module with `game.StarterGui` as its PlayerGui and show its cover; Edit captures draw it,
+  cork board included, at Studio's window size. A screen that reads `Players.LocalPlayer` gets a stand-in table
+  (`GetAttribute`, `GetAttributeChangedSignal`) swapped into the clone's Source with `gsub`. Pictures load a moment
+  after building: wait 2 s before the capture. Delete the screens and the clone after.
 - **A drawn stand-in needs a matching hitbox (2026-10-19):** the Range draws each target as a flat card, but hits were
   tested against the hidden plane under it (HitShapes), seen side-on as a thin edge, so long shots never landed. If
   the picture isn't the model, give the hit test the picture's shape.

@@ -1,8 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current beta handoff](handoff-2026-12-01-beta-lane-rewards-server-built.md)
+[Current beta handoff](handoff-2026-12-02-beta-lane-reward-screens-approved.md)
 
-START HERE: get onto Roblox's charts and stay there. The calendar, 64-minute map and tally marks are approved and built on the server (836/836 tests); next: pictures for Alan's OK of their screens (gift row + save note, tally line + desk marks, the wheel's new slices). Chart tracker saves daily until 2026-12-15.
+START HERE: get onto Roblox's charts and stay there. Alan approved the daily gift page, its save note, the map's "Daily gift" button and the redrawn wheel (uploaded); next: wire the page in (map button, save note on join, report-card gift line), then tally pictures (report card's place box, hangar front). Chart tracker saves daily until 2026-12-15.
+
+Previous: [handoff-2026-12-01-beta-lane-rewards-server-built.md](handoff-2026-12-01-beta-lane-rewards-server-built.md)
 
 [Previous beta handoff](handoff-2026-12-01-beta-lane-charts-research-rewards-direction.md) (charts research; rewards direction).
 
