@@ -64,7 +64,8 @@ Ranked by how much each should move us. "Roblox's rule" = published by Roblox; "
 2. **Days played** (a top Home signal, and Top Revisited): the 28-day calendar and its saved days, reminders (13+,
    one a day), weekly updates (Grow a Garden's maker), an update note at most every three days. In progress.
 3. **The first three minutes** (leaving inside one or three minutes counts against us): Roblox's own advice is fun
-   fast, the essentials taught, goals on screen, a moment of joy, a starter gift. Next after the calendars (Alan).
+   fast, the essentials taught, goals on screen, a moment of joy, a starter gift. Next after the calendars (Alan);
+   [how-it-works note](FIRST-MINUTES-PLAN.md), waiting on Alan.
 4. **A loop that keeps players online and brings them back** (Alan's aim; the hits share these; all opinion for our
    game, ideas to pick from):
    - a. *Something that grows while you're away* (Grow a Garden's key, its maker says): e.g. a Paper press at your
