@@ -59,8 +59,8 @@ Ranked by how much each should move us. "Roblox's rule" = published by Roblox; "
    by user growth" (Roblox's rule); our game is still private, so it hasn't started. That it starts on going public is
    our reading (a game made in February is on it today). So: stay private until the launch version is ready, then
    land everything on day 1 (calendar, first three minutes, reminders, an event, thumbnails, the Standout Games
-   application) and grow week over week, which is also what Top Trending ranks. **Alan's call:** when the game goes
-   public, and whether the beta is that launch or stays private for testers.
+   application) and grow week over week, which is also what Top Trending ranks. **Alan (2026-12-01): private until
+   the launch version is ready.**
 2. **Days played** (a top Home signal, and Top Revisited): the 28-day calendar and its saved days, reminders (13+,
    one a day), weekly updates (Grow a Garden's maker), an update note at most every three days. In progress.
 3. **The first three minutes** (leaving inside one or three minutes counts against us): Roblox's own advice is fun
@@ -75,13 +75,14 @@ Ranked by how much each should move us. "Roblox's rule" = published by Roblox; "
    - c. *Progress while online, even idle* (Steal An Egg's treadmill): something that slowly improves while you're
      in the game. Roblox disconnects after 20 minutes idle; whether idle time counts for Home isn't published, but
      players online always count for Top Playing Now.
+   - **Alan (2026-12-01): plane mastery (a part's mark grows with minutes flown) and a streak that grows while you
+     stay alive: both liked; still needed: something that carries from match to match.**
    - **Alan (2026-12-01): a and c may be one thing, if it fits a dogfight shooter (design pass); d yes, plus surprise
      events (a chance-based mode such as a giant paper warship).**
    - d. *A weekly live event at a fixed time* (the hits' admin events): e.g. the backlog's boss, Saturdays (when Home
      traffic peaks), listed as a Roblox Event with Notify Me (a Trending Events chart needs 1,000 sign-ups).
 5. **The playtime map past an hour:** the first hour feeds Home's ranking; past an hour only the players-online count
-   (Top Playing Now and the number on our tile). So keep rewards past an hour, cheaper per hour: the "stretch the
-   second hour" lean now has its reason.
+   (Top Playing Now and the number on our tile). Alan: stays 2 hours, with a 15-minute grace.
 6. **Friends on purpose** (a Home signal and the Fun with Friends chart): bring friends is built; days with friends
    who joined through a join, invite or private server count.
 7. **Spend days:** small repeat buys already exist (10 R$ boosts, the 25 R$ saved day).

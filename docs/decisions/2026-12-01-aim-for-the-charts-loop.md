@@ -28,6 +28,15 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
 - **The playtime map runs 3 hours, not 2**, to reward continuous play. Open: what leaving and coming back the same
   day does to it.
 
+## Third round (2026-12-01)
+- **The game stays private until the launch version is ready** (going public starts Roblox's one-time 28-day
+  Up-and-Coming window).
+- **The playtime map stays 2 hours** (reverses "3 hours" above). Do what other games do, plus a 15-minute grace
+  period so a dropped connection costs nothing.
+- **Plane mastery: liked. A streak that grows while you stay alive: liked and should be done,** but it lasts one
+  match ("as soon as the 8 minutes up, it does nothing to keep somebody playing"): we still need something that
+  carries from game to game.
+
 ## Why
 Being on the charts is what brings players; a game that holds players online and brings them back climbs them.
 
