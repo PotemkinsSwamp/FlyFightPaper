@@ -21,6 +21,12 @@
 - **How Roblox picks games for Home and the charts comes first** ("being on the charts is what gets you players"):
   it changes the playtime map, all rewards, the reminders and the group
   ([research](../research/ROBLOX-DISCOVERY-2026-12-01.md)).
+- **Third round (2026-12-01):** save up to 7 missed days in a row with Robux (25 R$ each; the free save covers one).
+  After day 28 or a long miss, not back to day 1: maybe week 3, or a prestige perk that only drops you back a week
+  (to game out with a prestige review). Is the playtime map worth anything past an hour? Answer it first. The store
+  page stays last (it shows a finished game's features). The first three minutes come right after the calendars.
+  The charts plan must be a full research pass, current information only: how Roblox decides, then consumer
+  behaviour and marketing, then what we change ([plan](../plan/CHARTS-RESEARCH-PLAN.md)).
 - **Anything needing the new Roblox account waits until the end,** once the game stops getting new features: the new
   account, the group, moving the game into it. Alan will make the account then.
 

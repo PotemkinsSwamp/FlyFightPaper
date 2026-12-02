@@ -23,12 +23,13 @@ and the map change wait on his OK. No code until then. Comes before the
 3. **Rewards shows the week's row:** today's gift (waiting or opened), the streak, tomorrow's gift, the week's chest.
    It moves out of the Shop. A picture comes for Alan's OK before it's built (design-theory first). The
    [release backlog](RELEASE-BACKLOG.md)'s lean E7 (the chest day drawn bigger) fits here.
-4. **A missed day can be saved** (Alan). The next time the player comes in after a miss, a note asks "You missed a
-   day. Save your 12-day streak?" Free once every 14 days (Alan's lean: "maybe once every 2 weeks"), otherwise
-   25 R$ a missed day, flat (Alan). The saved streak goes on; the missed day's gift isn't paid (my lean: Robux never
-   buys Paper this way). **More than one missed day (Alan's call):** my lean is up to 3 missed days can be saved at
-   25 R$ each (the free save pays for one of them), "Save your 12-day streak: 3 days, 75 R$"; 4 or more and the row
-   starts over. Or simpler: only a single missed day can be saved.
+4. **Missed days can be saved, up to 7 in a row** (Alan, 2026-12-01). The next time the player comes in, a note asks
+   to save the streak: each missed day costs 25 R$, flat; one free save every 14 days (Alan's lean) pays for one of
+   them. Example: played day 1, back on day 6 (missed days 2-5): "You missed 4 days. Save your streak? 1 free + 3 x
+   25 R$ = 75 R$". The most is 7 missed days (175 R$, 150 with the free one). Missed 8 or more: the row falls back
+   (see after day 28). The saved streak goes on; the missed days' gifts aren't paid (my lean: Robux never buys Paper
+   this way). Roblox products have one fixed price each, so it takes 7 products (25 to 175 R$), one buy box, not
+   seven.
 5. **When "today" ends is shown:** the day turns over at UTC midnight (7 pm on the US east coast), so the row shows
    "New gift in 3:12:05". With a paid save, a player must never lose a day they thought they still had.
 
@@ -49,13 +50,20 @@ each Paper day is 50 more than the last, each boost is longer than the one befor
 
 Over 28 days: 9,200 Paper (today 3,200), boosts from 15 minutes to an hour, and the same four chests (worth 22,500
 Paper at shop prices). By day 20 a player has 750 Paper a day and the Golden Star chest a week away to lose: worth
-25 R$ to save. **After day 28 (Alan's call):** start over at day 1 as today, or (my lean) stay on week 4's gifts with
-the chests going round again, so the most loyal players never drop back to 200 Paper.
+25 R$ to save. **After day 28 and after a long miss (Alan's ideas, not settled):** don't drop back to day 1; perhaps go round again
+from week 3. Or tie it to prestige ("we need more reasons to prestige"): e.g. after a first prestige, or after two
+weeks without a miss, a missed week puts you back one week instead of to day 1. No other game was found doing this;
+to game out with a prestige review (prestige today gives a gold star and keeps Paper, cosmetics and passes:
+[prestige](../systems/economy-and-shop.md#prestige)).
 
 The 28 days match Roblox's own window: Home ranks a game by how many days each player plays on day 1, days 2-7 and
 days 8-28 ([discovery research](../research/ROBLOX-DISCOVERY-2026-12-01.md)).
 
-## The playtime map (Alan's call, after the discovery research)
+## The playtime map (waits on the research pass)
+Alan's question: is there any value in the map going past an hour, when Roblox's Home counts playtime only to 60
+minutes a day? Quick facts so far: Top Playing Now counts players online right now, so longer sessions raise it; Top
+Trending counts time spent over two weeks (whether that has a cap isn't published). The
+[research plan](CHARTS-RESEARCH-PLAN.md) answers it before the map changes.
 It pays 1,800 Paper, four boosts and a chest (worth about 3,900 Paper on average) by 2 hours, a stop every 7.5 minutes:
 about 80% on top of what two hours of matches pay; Wings Fight's play-time gifts add about 1% and a jet. Roblox counts
 playtime only up to **60 minutes a player a day**, so the map's first hour helps the game's ranking and its second
