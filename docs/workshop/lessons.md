@@ -439,6 +439,11 @@ mistake would be easy to make twice.
   that I had passed twice.
 
 ## Studio and the place file
+- **A new SurfaceGui can stay blank in an Edit capture** (desk carving, 2026-12-02): built in one call, its frames
+  often didn't draw in the next `screen_capture`. Poke it in a separate call (toggle `Enabled`, set each frame's colour
+  again), then capture; sometimes a second capture is needed.
+- **The RoundRuntime specs settle matches with no planes** (2026-12-02): their runtime has no `flight` (or no `byId`), so
+  new settlement code that reads `self.flight` needs a guard, or 3 specs fail at that line in Play.
 - **A CanvasGroup can draw its pictures see-through in a match** (the level-up note, 2026-11-30). The same note drew
   solid on the main menu; in a match its index card showed the loadout picture through it, while a plain ImageLabel of
   the same picture drew solid. Roblox says a CanvasGroup goes blank past its memory cap and only flattens under Sibling
