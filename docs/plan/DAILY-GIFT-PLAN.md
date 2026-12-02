@@ -1,6 +1,6 @@
 # Daily gift plan
 
-**Status:** how it works, second draft after the research pass, waiting on Alan (2026-12-01). Earned by a match and
+**Status:** how it works, third draft after the reward and discovery research, waiting on Alan (2026-12-01). Earned by a match and
 one free saved day are his ([decision](../decisions/2026-12-01-daily-gift-direction.md)); the numbers, the save's price
 and the map change wait on his OK. No code until then. Comes before the
 [come-back reminders](COMEBACK-REMINDERS-PLAN.md), which point at this gift.
@@ -23,45 +23,45 @@ and the map change wait on his OK. No code until then. Comes before the
 3. **Rewards shows the week's row:** today's gift (waiting or opened), the streak, tomorrow's gift, the week's chest.
    It moves out of the Shop. A picture comes for Alan's OK before it's built (design-theory first). The
    [release backlog](RELEASE-BACKLOG.md)'s lean E7 (the chest day drawn bigger) fits here.
-4. **A missed day can be saved** (Alan). The next time the player comes in after missing one day, a note asks "You
-   missed a day. Save your 12-day streak?" The first save is free; after that it costs Robux. The saved streak goes
-   on; the missed day's gift isn't paid (my lean: Robux never buys Paper this way). Two or more missed days: the row
-   starts over (my lean).
+4. **A missed day can be saved** (Alan). The next time the player comes in after a miss, a note asks "You missed a
+   day. Save your 12-day streak?" Free once every 14 days (Alan's lean: "maybe once every 2 weeks"), otherwise
+   25 R$ a missed day, flat (Alan). The saved streak goes on; the missed day's gift isn't paid (my lean: Robux never
+   buys Paper this way). **More than one missed day (Alan's call):** my lean is up to 3 missed days can be saved at
+   25 R$ each (the free save pays for one of them), "Save your 12-day streak: 3 days, 75 R$"; 4 or more and the row
+   starts over. Or simpler: only a single missed day can be saved.
+5. **When "today" ends is shown:** the day turns over at UTC midnight (7 pm on the US east coast), so the row shows
+   "New gift in 3:12:05". With a paid save, a player must never lose a day they thought they still had.
 
-## The 28 days (proposed; Alan's call)
-Every Paper day climbs a step each week, so a player who comes every day gets more each week. Today the same week
-repeats four times (100, 150, 15 min 2x XP, 250, 300, 15 min 2x Paper, chest).
+## The 28 days (second draft; Alan's call)
+Alan: day 8 can't pay less than day 5 ("what's the point?"). So every kind of gift climbs and never steps back:
+each Paper day is 50 more than the last, each boost is longer than the one before, each chest is bigger.
 
 | Day of the week | Week 1 (days 1-7) | Week 2 (8-14) | Week 3 (15-21) | Week 4 (22-28) |
 |---|---|---|---|---|
-| 1st | 200 Paper | 300 Paper | 400 Paper | 500 Paper |
-| 2nd | 250 Paper | 350 Paper | 450 Paper | 550 Paper |
-| 3rd | 15 min 2x XP | 30 min 2x XP | 30 min 2x XP | 1 h 2x XP |
-| 4th | 300 Paper | 400 Paper | 500 Paper | 600 Paper |
-| 5th | 350 Paper | 450 Paper | 550 Paper | 650 Paper |
-| 6th | 15 min 2x Paper | 30 min 2x Paper | 30 min 2x Paper | 1 h 2x Paper |
+| 1st | 200 Paper | 400 Paper | 600 Paper | 800 Paper |
+| 2nd | 250 Paper | 450 Paper | 650 Paper | 850 Paper |
+| 3rd | 15 min 2x XP | 30 min 2x XP | 45 min 2x XP | 1 h 2x XP |
+| 4th | 300 Paper | 500 Paper | 700 Paper | 900 Paper |
+| 5th | 350 Paper | 550 Paper | 750 Paper | 950 Paper |
+| 6th | 15 min 2x Paper | 30 min 2x Paper | 45 min 2x Paper | 1 h 2x Paper |
 | 7th | Paper chest | Sticker chest | Blue Ribbon chest | Golden Star chest |
-| Paper | 1,100 | 1,500 | 1,900 | 2,300 |
+| Paper | 1,100 | 1,900 | 2,700 | 3,500 |
 
-Over 28 days: 6,800 Paper (today 3,200), longer boosts, and the same four chests (worth 22,500 Paper at shop
-prices). If it still feels small, the one knob is to double every Paper number (13,600). **After day 28 (Alan's call):**
-start over at week 1 as today, or (my lean) stay on week 4's amounts with the chests going round again, so the most
-loyal players never drop back to 200 Paper.
+Over 28 days: 9,200 Paper (today 3,200), boosts from 15 minutes to an hour, and the same four chests (worth 22,500
+Paper at shop prices). By day 20 a player has 750 Paper a day and the Golden Star chest a week away to lose: worth
+25 R$ to save. **After day 28 (Alan's call):** start over at day 1 as today, or (my lean) stay on week 4's gifts with
+the chests going round again, so the most loyal players never drop back to 200 Paper.
 
-## Saving a missed day: the price (Alan's call)
-Others: Snapchat does exactly this (first save free, then about $0.99); Wings Fight's Skip Day is 25 R$; Adopt Me's
-subscription stops resets ([research](../research/DAILY-AND-PLAYTIME-REWARDS-2026-12-01.md)). A player pays about
-1.25 cents a Robux.
-- **Flat 25 R$** (about 31 cents), Wings Fight's price. My lean: easy to understand.
-- **Climbing with what's at stake:** 25 R$ under day 7, 49 R$ (about 61 cents) for days 7-20, 79 R$ (about 99
-  cents, Snapchat's price) from day 21.
-- Also his call: the free save once ever (his words), or once every 28 days.
+The 28 days match Roblox's own window: Home ranks a game by how many days each player plays on day 1, days 2-7 and
+days 8-28 ([discovery research](../research/ROBLOX-DISCOVERY-2026-12-01.md)).
 
-## The playtime map (Alan's call)
+## The playtime map (Alan's call, after the discovery research)
 It pays 1,800 Paper, four boosts and a chest (worth about 3,900 Paper on average) by 2 hours, a stop every 7.5 minutes:
-about 80% on top of what two hours of matches pay; Wings Fight's play-time gifts add about 1% and a jet.
-- **My lean: stretch only the second hour.** Stops 1-8 stay every 7.5 minutes (what most players ever see: the median
-  player plays about 17 minutes a day); stops 9-16 come every 15 minutes, so the chest lands at 3 hours. Same prizes,
+about 80% on top of what two hours of matches pay; Wings Fight's play-time gifts add about 1% and a jet. Roblox counts
+playtime only up to **60 minutes a player a day**, so the map's first hour helps the game's ranking and its second
+hour only helps the economy.
+- **My lean: stretch only the second hour.** Stops 1-8 stay every 7.5 minutes (the first hour; the median player
+  plays about 17 minutes a day); stops 9-16 come every 15 minutes, so the chest lands at 3 hours. Same prizes,
   about a third less free value an hour for long players.
 - Or halve the boxes' Paper and keep 2 hours (900 Paper; the first proposal, before Alan chose "Bigger").
 - Or keep it.
@@ -72,8 +72,9 @@ about 80% on top of what two hours of matches pay; Wings Fight's play-time gifts
   gift, and grows to the chest.
 - **Best prize last** (P10, the coffee-card study: people speed up near the end): a chest every 7th day, the biggest
   on day 28, and every week paying more than the last.
-- **Roblox ranks games by days played** (day 1, days 2-7, days 8-28), not hours, so value moves from one long day (the
-  map) to many days (the gift). Opinion built on that fact.
+- **Roblox ranks games by days played** (day 1, days 2-7, days 8-28) and counts playtime only to 60 minutes a day,
+  so value moves from one long day (the map) to many days (the gift)
+  ([discovery research](../research/ROBLOX-DISCOVERY-2026-12-01.md)).
 - Built on what exists: the gift row's saving and the match-finish check; no new daily system.
 - Opinion, not research: tying the gift to a match plays better than a log-in gift. It turns "come back" into "come
   back and fly", which is the habit we want.

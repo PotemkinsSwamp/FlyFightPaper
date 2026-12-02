@@ -14,6 +14,13 @@
 - **No A or B yet:** a research and analysis pass first, comparing ours with Wings Fight: the 28-day gift, and whether
   the playtime map's 2 hours is the right time or should be longer. Alan: reward long play, give a fair amount of
   earnable Paper, but "not just give it away"; there must still be a reason to buy Paper.
+- **Later the same day, after the research pass:** a saved day costs **25 R$, flat**; the free save is not once ever
+  but comes back, "maybe once every 2 weeks" (once a week "seems too fast"); what happens when several days are
+  missed is still open. The 28 days must climb as the player sees them: day 8 can't pay less than day 5 ("what's the
+  point?"). Not simply doubled: more progressive.
+- **How Roblox picks games for Home and the charts comes first** ("being on the charts is what gets you players"):
+  it changes the playtime map, all rewards, the reminders and the group
+  ([research](../research/ROBLOX-DISCOVERY-2026-12-01.md)).
 - **Anything needing the new Roblox account waits until the end,** once the game stops getting new features: the new
   account, the group, moving the game into it. Alan will make the account then.
 
