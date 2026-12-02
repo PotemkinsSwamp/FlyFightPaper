@@ -15,8 +15,9 @@ or hangar, not the plane or the name; prestige may raise it later. No code until
    moments.
 2. **Each mark is +1% Paper from matches,** up to 20 marks (+20%): four bundles of five, the fifth stroke crossing the
    four. At 20 it stays at 20; more matches add nothing more until prestige raises it (a later review).
-3. **The report card shows it every match:** "Tally marks: 7, +7% Paper", then the new mark is drawn on and it says
-   "Next match: +8%". A match pays with the marks you had when it started.
+3. **The report card shows it every match, in the top-right box that showed your place** (Alan 2026-12-02,
+   [decision](../decisions/2026-12-01-aim-for-the-charts-loop.md)): all 20 marks drawn faint, the ones you have filled
+   in, with "+7% Paper"; the new mark fills in and it reads "+8%". A match pays with the marks you had when it started.
 4. **Nothing in a match takes a mark away:** not a loss, not being folded, not a match that failed the check (it just
    draws none). Alan: losing them to one bad match "kind of sucks".
 5. **Leaving the game for more than 15 minutes rubs them all out;** back within 15 minutes and they're still there (the
@@ -25,8 +26,8 @@ or hangar, not the plane or the name; prestige may raise it later. No code until
    playtime only to 60 minutes a day, so a second visit the same day adds little; what staying feeds is the
    players-online count (Top Playing Now, the number on our tile). Marks that last all day would make leaving free and
    take away the reason to stay. The daily gift is what brings players back each day.
-6. **Where the marks live:** the report card line, and drawn on the player's [desk](../systems/desks-and-service.md)
-   (and the hangar). How they look: a picture for Alan's OK before it's built (design-theory first).
+6. **Where the marks live:** the report card's top-right box, and etched on the front of the player's hangar at their
+   [desk](../systems/desks-and-service.md), where others see them (Alan 2026-12-02). Pictures for his OK before building.
 
 ## The numbers
 - A match pays about 430 Paper before the jar ([pacing](../systems/economy-and-shop.md)), so a mark is about 4 Paper a

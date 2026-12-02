@@ -148,7 +148,13 @@ function TreasureMap.new(playerGui, api)
 		if board then board.Visible = not on end
 		for i, tile in tiles do tile.Image = (on and ids.floatTiles or ids.tiles)[i] or "" end
 	end
-	for _, name in { "title", "footer", "start" } do piece(name) end
+	for _, name in { "title", "start" } do piece(name) end
+	-- The concept's footer ("A new map every day.") went with the daily map (the map starts over at the treasure, Alan
+	-- 2026-12-01); its place holds the daily gift's door (docs/plan/DAILY-GIFT-PLAN.md): the taped cream button, quieter than
+	-- Collect all (the map's own action), on its line and centred on the map.
+	local giftDoor = PaperUI.button(sheet, "DailyGift", Assets.unlock.buttonCream, "Daily gift", 794, 938, 350, 96, 1,
+		function() if api.gift then api.gift() end end, 50)
+	giftDoor.ZIndex, giftDoor.Visible = 4, api.gift ~= nil -- (shown once MenuController opens the gift page with it)
 	local close = piece("close", nil, "ImageButton")
 	close.Activated:Connect(function() api.back() end)
 	PaperUI.tapArea(close).Activated:Connect(function() api.back() end) -- 37 x 34 points on a phone: a 46-point tap
@@ -225,12 +231,14 @@ function TreasureMap.new(playerGui, api)
 		pressable(stop, button)
 		-- The words sit in the middle of their label with even room round them (Alan 2026-11-28: they poked out of the
 		-- landmarks' labels); the layout gives each line's centre and width.
+		-- A line at least three letters' height wide: the concept's "1 h" and "2 h" are now "32 min" and "64 min"
+		-- (minutes only, Alan 2026-12-01), and sized to "1 h" they were tiny (Edit 2026-12-02). Every other line is wider.
 		local lines, across = {}, {}
 		for i, line in TreasureMap.words(box) do
 			local cx, cy, inkH, inkW = table.unpack(Layout.words[name][i])
 			lines[i] = ink(name .. "Words" .. i, line, cx - 170 - from.X, cy - inkH / 2 - 6 - from.Y, 340, inkH + 12, inkH,
 				Enum.TextXAlignment.Center, group)
-			lines[i].ZIndex, across[i] = 2, inkW * WORD_WIDTH
+			lines[i].ZIndex, across[i] = 2, math.max(inkW, 3 * inkH) * WORD_WIDTH
 		end
 		sizeWords(lines, across)
 		local cross = at(Layout.path.stops[box + 1]) - from -- where the path crosses this stop

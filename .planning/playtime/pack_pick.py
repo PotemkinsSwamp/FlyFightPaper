@@ -178,9 +178,14 @@ def over(im, x, y, w=None, h=None):
     back.alpha_composite(layer)
 
 
-def words(lines, cx, cy, size, gap=1.12):
+def words(lines, cx, cy, size, gap=1.12, across=None):
     d = ImageDraw.Draw(back)
     font = ImageFont.truetype(FONT, size)
+    if across:  # as the game's PaperUI.fitWords: the widest line no wider than `across`
+        wide = max(d.textlength(line, font=font) for line in lines)
+        if wide > across:
+            size = int(size * across / wide)
+            font = ImageFont.truetype(FONT, size)
     top = cy - (len(lines) - 1) * size * gap / 2
     for i, line in enumerate(lines):
         d.text((cx, top + i * size * gap), line, font=font, fill=INK, anchor="mm", stroke_width=1, stroke_fill=INK)
@@ -199,11 +204,11 @@ for name in ("note-yellow", "note-cream", "coins-left", "coins-right", "title", 
     over(big, x, y, w, h)
 close = Image.open(ROOT / ".planning/playtime/pieces/close.png")
 over(close, 1594, 79)
-words(["3,000 Paper"], 456, 612 + NOTE_DROP, 52)
-words(["1 h 2x Paper +", "1 h 2x XP"], 1478, 607 + NOTE_DROP, 50)
+words(["2,000 Paper"], 456, 612 + NOTE_DROP, 52, across=276)
+words(["30 min 2x Paper +", "30 min 2x XP"], 1478, 607 + NOTE_DROP, 50, across=322)
 # The wheel's words, upright at rest, toward the rim of the slices wide enough for them.
 import math
-NAMES = [["3,000", "Paper"], ["1 h 2x Paper", "+ 1 h 2x XP"], ["Sticker", "chest"], ["5,000", "Paper"], None, None]
+NAMES = [["2,000", "Paper"], ["30 min 2x Paper", "+ 30 min 2x XP"], ["Sticker", "chest"], ["4,000", "Paper"], None, None]  # (config order)
 for s, lines in zip(layout["wheel"]["slices"]["slices"], NAMES):
     if s["words"] and lines:
         a = math.radians((s["from"] + s["to"]) / 2)

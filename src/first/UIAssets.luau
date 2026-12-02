@@ -243,7 +243,7 @@ return {
 			-- live game at the desk (assets/ui/playtime/ready/map-float-tile-*.png).
 			floatTiles = { "rbxassetid://132013333470089", "rbxassetid://121630549888208", "rbxassetid://74597328684849", "rbxassetid://124745523418207" } },
 		-- "Pick one!" (the chest's choice): assets/ui/playtime/ready/pick-*.png, places in client/PickOneLayout.
-		pick = { sheets = { "rbxassetid://87521661536486", "rbxassetid://76042717627207" }, wheel = "rbxassetid://126353519382424", rays = "rbxassetid://108102923532684",
+		pick = { sheets = { "rbxassetid://87521661536486", "rbxassetid://76042717627207" }, wheel = "rbxassetid://103666941718225", rays = "rbxassetid://108102923532684",
 			chest = { closed = { "rbxassetid://134011744607570" }, half = { "rbxassetid://75879732596947" },
 				open = { "rbxassetid://113078538295922", "rbxassetid://102126065118960" } }, -- (the wide chest: two halves)
 			tiles = { "rbxassetid://92528135351294", "rbxassetid://139731555516873", "rbxassetid://110617567829085", "rbxassetid://134761342712218" } },

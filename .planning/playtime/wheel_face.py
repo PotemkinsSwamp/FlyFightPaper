@@ -74,7 +74,11 @@ icons = []
 for e in wheel:
     sweep = 360 * e["weight"] / total
     k = kind(e["prize"])
-    colour = colours[(e["prize"].get("paper", 0), k)]
+    # Paper slices take the concept's colours by size (smaller Paper = the concept's 3,000), whatever the amounts now.
+    paper = e["prize"].get("paper", 0)
+    if paper:
+        paper = (3000, 5000)[sorted(p["prize"]["paper"] for p in wheel if "paper" in p["prize"]).index(paper)]
+    colour = colours[(paper, k)]
     mask = Image.new("L", (SIZE, SIZE), 0)
     # PIL measures from 3 o'clock, clockwise; ours from 12 o'clock.
     ImageDraw.Draw(mask).pieslice(box, start - 90, start + sweep - 90, fill=255)
@@ -87,7 +91,7 @@ for e in wheel:
     words = None
     if sweep >= 60:
         icon_r, icon_w, words = 0.36, 0.38, 0.73
-    elif sweep >= 30:
+    elif sweep >= 25:
         icon_r, icon_w, words = 0.46, min(0.30, chord(0.46) * 1.05), 0.78
     elif sweep >= 15:
         icon_r, icon_w = 0.66, 0.27
@@ -104,6 +108,14 @@ for e in wheel:
     a = math.radians(edge)
     draw.line((C, C, C + DISC_R * math.sin(a), C - DISC_R * math.cos(a)), fill=(252, 246, 234, 255), width=5 * SS)
     edge += 360 * e["weight"] / total
+
+# Two rim pictures side by side (the two rarest chests, slices of a few degrees each) would overlap: the wider slice's
+# picture moves in from the rim, a little smaller, so each stays on its own slice (reviewer 2026-12-02: fanned apart,
+# the Blue Ribbon chest sat on the 4,000 Paper slice).
+for i in range(len(icons) - 1):
+    (n1, m1, r1, w1), (n2, m2, r2, w2) = icons[i], icons[i + 1]
+    if r1 == r2 == DISC_R:
+        icons[i] = (n1, m1, 0.74 * DISC_R, 0.22 * DISC_R)
 
 for name, mid, r, w in icons:
     icon = Image.open(CONCEPT / f"{name}.png").convert("RGBA")

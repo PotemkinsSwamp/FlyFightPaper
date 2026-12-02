@@ -72,6 +72,14 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
 - **The friends' bonus stays as it is,** stacking included: friends grouping up for it is what Roblox's friends charts
   reward.
 
+**Eighth round (2026-12-02, on the screen pictures):**
+- **Daily gift page and "save your streak?" note OK as pictured** (`.planning/daily-gift/1-3`): a page on Rewards opened
+  by a cream "Daily gift" button where the map's old footer was; the clock reads "New gift in 7:12:05".
+- **Wheel OK** with slices as wide as the real chances (the 0.5% Golden Star slice a hairline); uploaded.
+- **Tally marks on the report card take the "Your place" box** (Alan: your place is readable in the table already):
+  all 20 marks drawn there faint, each filling in as it is earned, with the Paper boost % beside them.
+- **On the desk, the marks are only for others to see:** etched on the front of the hangar, not on the desk top.
+
 ## Why
 Being on the charts is what brings players; a game that holds players online and brings them back climbs them.
 
