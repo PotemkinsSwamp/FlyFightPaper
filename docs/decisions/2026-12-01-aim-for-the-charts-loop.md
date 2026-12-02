@@ -128,6 +128,8 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
   marks, the Paper stack, the red alarm clock); and it **stays up until Got it or a tap on the report card** (the card's
   buttons still work; the card is held on screen until then, even after the results end). **Approved** ("it looks
   good to me", 2026-12-02).
+- **The Treasure Map chest's Spin works in Play** after the freeze fix ("the wheel spins, everything's fine with it",
+  2026-12-02).
 
 ## Why
 Being on the charts is what brings players; a game that holds players online and brings them back climbs them.
