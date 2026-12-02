@@ -38,7 +38,7 @@ otherwise.
 - [Daily gift plan](plan/DAILY-GIFT-PLAN.md): the daily gift earned by a played match, bigger, shown on Rewards (how it works, waiting on Alan)
 - [Come-back reminders plan](plan/COMEBACK-REMINDERS-PLAN.md): a phone note the next day when the daily gift is waiting (how it works, waiting on Alan)
 - [Playtime rewards plan](plan/PLAYTIME-REWARDS-PLAN.md): the treasure map for time played; built at 2 hours, a 1-hour map that starts over proposed (numbers waiting on Alan)
-- [First three minutes plan](plan/FIRST-MINUTES-PLAN.md): what a new player meets in their first one and three minutes, and four changes (waiting on Alan)
+- [First three minutes plan](plan/FIRST-MINUTES-PLAN.md): what a new player meets in their first one and three minutes, and on hold until the research is read (Alan)
 - [Tally marks plan](plan/TALLY-MARKS-PLAN.md): a pencil mark per properly played match, +1% Paper each up to 20%, rubbed out after 15 minutes away (numbers waiting on Alan)
 - [Report card plan](plan/REPORT-CARD-PLAN.md): the round's results on a school report card (built 2026-11-11)
 - [Gift a friend plan](plan/GIFT-PLAN.md): buy a Paper pack or boost for a Roblox friend (approved 2026-11-13, being built)
@@ -99,6 +99,7 @@ otherwise.
 - [How the hits climbed 2026-12-01](research/CHARTS-HITS-2026-12-01.md): Steal An Egg, Steal a Brainrot, Grow a Garden and autumn 2026's fastest new games: what held and grew them.
 - [How Roblox picks games 2026-12-01](research/ROBLOX-DISCOVERY-2026-12-01.md): Home's Recommended For You signals (days played, 60-minute playtime cap, bounce, co-play, spend days) and what each chart measures.
 - [Daily and playtime rewards 2026-12-01](research/DAILY-AND-PLAYTIME-REWARDS-2026-12-01.md): our 28-day gift and playtime map next to Wings Fight and Adopt Me; what saving a missed day costs elsewhere.
+- [First minutes research 2026-12-02](research/FIRST-MINUTES-RESEARCH-2026-12-02.md): what keeps a new player past the first one and three minutes; beginners' rooms at the door with Roblox's custom matchmaking.
 - [Tutorial research 2026-10-18](research/TUTORIAL-RESEARCH-2026-10-18.md): how most games teach new players.
 - [Range and hangar research 2026-10-19](research/RANGE-HANGAR-RESEARCH-2026-10-19.md): how other games do practice ranges, moving targets, difficulty and hangar onboarding.
 - [Pricing research 2026-10-18](research/PRICING-RESEARCH-2026-10-18.md): what Roblox games charge, and our draft price ladder.

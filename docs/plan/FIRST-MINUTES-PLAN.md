@@ -2,7 +2,10 @@
 Charts pick 3 ([charts plan](CHARTS-RESEARCH-PLAN.md#results-what-we-change-2026-12-01-alans-picks)): Roblox counts a
 player who leaves inside one minute, or inside three, against us
 ([how Roblox picks games](../research/ROBLOX-DISCOVERY-2026-12-01.md)). Its advice: fun fast, the essentials taught,
-goals on screen, a moment of joy, a starter gift. **Status: how-it-works note, waiting on Alan's OK. Nothing built.**
+goals on screen, a moment of joy, a starter gift. **Status: on hold, nothing built.** Alan (2026-12-02) didn't OK the four changes below: he wants research first,
+leans to putting a new player straight into the game with the teaching done while playing, and asks why a new player
+can't start in a beginners' room instead of being moved. [Research](../research/FIRST-MINUTES-RESEARCH-2026-12-02.md)
+done; the changes get rewritten from it after he reads it.
 
 ## What a new player meets today (read from the code; the tutorial question never shows in Studio, so not seen together)
 **0-60 s.** The loading screen, then the main menu. Two things open at the same moment: the Gift Calendar (day 1,
