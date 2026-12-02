@@ -688,6 +688,13 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   cork board included, at Studio's window size. A screen that reads `Players.LocalPlayer` gets a stand-in table
   (`GetAttribute`, `GetAttributeChangedSignal`) swapped into the clone's Source with `gsub`. Pictures load a moment
   after building: wait 2 s before the capture. Delete the screens and the clone after.
+- **A SurfaceGui on a part's Top face lays its canvas width along the part's Z** (2026-12-02, desk tally marks): a
+  96 x 22 stud strip drew only its first bundle. Make the long side the part's Z and turn it -90 degrees about Y
+  (`desk.CFrame * CFrame.new(...) * CFrame.Angles(0, math.rad(-90), 0)`): the canvas then reads left to right with its
+  top toward the desk's LookVector (the pilot's forward). Check the order on a top-down capture.
+- **Edit previews are drawn at Studio's window size, not 1080p** (2026-12-02): the 1920 x 1080 sheet came out at about
+  0.75 (an 801-pixel-tall view), so a reviewer measured 19-point words as 15. Tell a reviewer the real size (the
+  report card is 680 x 900 at full size on 1080p) or measure in code.
 - **A drawn stand-in needs a matching hitbox (2026-10-19):** the Range draws each target as a flat card, but hits were
   tested against the hidden plane under it (HitShapes), seen side-on as a thin edge, so long shots never landed. If
   the picture isn't the model, give the hit test the picture's shape.
