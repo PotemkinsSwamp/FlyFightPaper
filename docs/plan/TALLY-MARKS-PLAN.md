@@ -1,0 +1,51 @@
+# Tally marks plan
+
+**Status:** how it works with every number, waiting on Alan's OK (2026-12-01). The idea is his
+([decision](../decisions/2026-12-01-aim-for-the-charts-loop.md), fifth round): a pencil mark per properly played match
+(two for a top 3), 1% Paper each up to 20%, where it stays; leaving more than 15 minutes rubs them out; shown on the desk
+or hangar, not the plane or the name; prestige may raise it later. No code until he OKs.
+
+## What the player sees
+1. **A properly played match draws a pencil mark;** finishing 1st, 2nd or 3rd draws two. "Properly played" is the
+   check the match-finish bonus already uses, never shown: at least 2 minutes active and 3 real fight moments.
+2. **Each mark is +1% Paper from matches,** up to 20 marks (+20%): four bundles of five, the fifth stroke crossing the
+   four. At 20 it stays at 20; more matches add nothing more until prestige raises it (a later review).
+3. **The report card shows it every match:** "Tally marks: 7, +7% Paper", then the new mark is drawn on and it says
+   "Next match: +8%". A match pays with the marks you had when it started.
+4. **Nothing in a match takes a mark away:** not a loss, not being folded, not a match that failed the check (it just
+   draws none). Alan: losing them to one bad match "kind of sucks".
+5. **Leaving the game for more than 15 minutes rubs them all out;** back within 15 minutes and they're still there (the
+   same 15 minutes as the [playtime map](PLAYTIME-REWARDS-PLAN.md)). Under the marks: "Away 15 minutes rubs them out."
+6. **Where the marks live:** the report card line, and drawn on the player's [desk](../systems/desks-and-service.md)
+   (and the hangar). How they look: a picture for Alan's OK before it's built (design-theory first).
+
+## The numbers
+- A match pays about 430 Paper before the jar ([pacing](../systems/economy-and-shop.md)), so a mark is about 4 Paper a
+  match; 20 marks about 86 more a match, about 600 more an hour.
+- It adds to the friends' bonus (+10% a friend, up to +50%): up to +70% together. A 2x Paper boost doubles it, as it
+  does the friends' bonus. Paper only, not XP; not the daily gift or the map.
+- **Time to 20 marks:** an average player finishes top 3 about 1 match in 4, so about 16 matches, **about 2¼ hours**;
+  a strong player about 1½ hours. That is the point: the bonus is fullest for the player who stays.
+
+## Why it should work
+- *The moment:* the report card, choosing between one more match and leaving. *The feeling:* "I've built this up; leaving
+  throws it away."
+- A streak holds players by what they would lose (P2, medium for games): the marks grow, so leaving costs more the
+  longer you stay. Show what's put in (P9, medium): the marks are the player's record of the session.
+- Built on what exists: a match bonus line on the report card and the friends' bonus code (`EconomyRules`). Not a
+  second streak: the fold streak lasts one life; this one carries across matches.
+- Opinion, not research: that it lengthens sessions in a shooter. Hence the number below.
+
+## How we'll know
+Matches per session and session length (not counted today: the build's first step, so there's a before); marks held
+when players leave. Rethink if sessions don't lengthen, or if most players leave with fewer than 5 marks.
+
+## Building it (after Alan's OK)
+- Server: marks and the time the player left saved with the profile; the bonus as one function next to the friends'
+  bonus, with unit tests; numbers in `config/economy.json`.
+- Client: the report-card line; the desk drawing (picture first).
+- Cost: about half a session plus the picture; no uploads unless the drawing needs a new piece (preview first).
+
+## Related
+[Playtime rewards](PLAYTIME-REWARDS-PLAN.md) · [Daily gift](DAILY-GIFT-PLAN.md) ·
+[Charts research](CHARTS-RESEARCH-PLAN.md) · [Economy and shop](../systems/economy-and-shop.md)

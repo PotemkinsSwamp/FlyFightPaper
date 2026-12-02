@@ -1,9 +1,10 @@
 # Daily gift plan
 
-**Status:** how it works, third draft after the reward and discovery research, waiting on Alan (2026-12-01). Earned by a match and
-one free saved day are his ([decision](../decisions/2026-12-01-daily-gift-direction.md)); the numbers, the save's price
-and the map change wait on his OK. No code until then. Comes before the
-[come-back reminders](COMEBACK-REMINDERS-PLAN.md), which point at this gift.
+**Status:** fourth draft, every number in, waiting on Alan's OK (2026-12-01). Earned by a match, the 25 R$ save (up
+to 7 days) and a free save about every 2 weeks are his ([decision](../decisions/2026-12-01-daily-gift-direction.md));
+the 28 days' table, what an unsaved miss does and what comes after day 28 wait on his OK. No code until then. Comes
+before the [come-back reminders](COMEBACK-REMINDERS-PLAN.md), which point at this gift. The playtime map's numbers are
+on the [playtime rewards plan](PLAYTIME-REWARDS-PLAN.md).
 
 ## What's wrong today
 - **Nobody in the live game can reach it.** The gift row sits only in the Shop, and the Shop button shows only in
@@ -26,14 +27,18 @@ and the map change wait on his OK. No code until then. Comes before the
 4. **Missed days can be saved, up to 7 in a row** (Alan, 2026-12-01). The next time the player comes in, a note asks
    to save the streak: each missed day costs 25 R$, flat; one free save every 14 days (Alan's lean) pays for one of
    them. Example: played day 1, back on day 6 (missed days 2-5): "You missed 4 days. Save your streak? 1 free + 3 x
-   25 R$ = 75 R$". The most is 7 missed days (175 R$, 150 with the free one). Missed 8 or more: the row falls back
-   (see after day 28). The saved streak goes on; the missed days' gifts aren't paid (my lean: Robux never buys Paper
-   this way). Roblox products have one fixed price each, so it takes 7 products (25 to 175 R$), one buy box, not
-   seven.
+   25 R$ = 75 R$". The most is 7 missed days (175 R$, 150 with the free one). All the missed days or none. The saved
+   streak goes on; the missed days' gifts aren't paid (my lean: Robux never buys Paper this way). Roblox products
+   have one fixed price each, so it takes 7 products (25 to 175 R$), one buy box, not seven.
+   **The free save:** every player starts with one; once used, the next comes 14 days later; never more than one
+   waiting.
+   **Not saved (said no, or missed 8 days or more): back one week,** to the first day of the week before the one you
+   were in, never below day 1. On day 20 (week 3), a miss puts you on day 8. The note says so before you choose. My
+   lean, from Alan's "not back to day 1"; a prestige perk that softens it waits for the prestige review.
 5. **When "today" ends is shown:** the day turns over at UTC midnight (7 pm on the US east coast), so the row shows
    "New gift in 3:12:05". With a paid save, a player must never lose a day they thought they still had.
 
-## The 28 days (second draft; Alan's call)
+## The 28 days (third draft; Alan's call)
 Alan: day 8 can't pay less than day 5 ("what's the point?"). So every kind of gift climbs and never steps back:
 each Paper day is 50 more than the last, each boost is longer than the one before, each chest is bigger.
 
@@ -50,42 +55,17 @@ each Paper day is 50 more than the last, each boost is longer than the one befor
 
 Over 28 days: 9,200 Paper (today 3,200), boosts from 15 minutes to an hour, and the same four chests (worth 22,500
 Paper at shop prices). By day 20 a player has 750 Paper a day and the Golden Star chest a week away to lose: worth
-25 R$ to save. **After day 28 and after a long miss (Alan's ideas, not settled):** don't drop back to day 1; perhaps go round again
-from week 3. Or tie it to prestige ("we need more reasons to prestige"): e.g. after a first prestige, or after two
-weeks without a miss, a missed week puts you back one week instead of to day 1. No other game was found doing this;
-to game out with a prestige review (prestige today gives a gold star and keeps Paper, cosmetics and passes:
-[prestige](../systems/economy-and-shop.md#prestige)).
+25 R$ to save. Pass owners get Paper for a boost their pass already covers, at the map's rate (2,000 Paper an hour:
+500 for 15 minutes up to 2,000 for an hour).
+
+**After day 28 (my lean, Alan's own idea):** the row goes round weeks 3 and 4 again (day 29 pays as day 15), for as
+long as the player keeps coming. A player who never misses then gets a Blue Ribbon chest and a Golden Star chest every
+2 weeks; that is the reward for coming every day, and still far rarer than one a day. Or round weeks 2 to 4 (a Golden
+Star chest every 3 weeks). A prestige perk ("we need more reasons to prestige") waits for the prestige review
+(prestige today: [prestige](../systems/economy-and-shop.md#prestige)).
 
 The 28 days match Roblox's own window: Home ranks a game by how many days each player plays on day 1, days 2-7 and
 days 8-28 ([discovery research](../research/ROBLOX-DISCOVERY-2026-12-01.md)).
-
-## The playtime map (1 hour, round and round: Alan, 2026-12-01)
-**Decided:** the chart is **1 hour** and **starts over after each hour** (play 2 hours, get it twice) and each time you
-join; a 15-minute grace period so a dropped connection costs nothing. Smaller prizes. The treasure stays (it may
-shrink); its wheel keeps the Blue Ribbon and Golden Star chests at much lower odds: a Golden Star chest (12,000 Paper
-or 539 R$, the way to Legendary and Mythical skins) must be hard to come by.
-
-**How many big chests a day** (Alan's question): 1,000 players playing 2 hours each = 2,000 finished hours a day; if
-every one spins the wheel: today's odds (2 and 6 in 100) give 40 Golden Star and 120 Blue Ribbon chests a day; 1 in
-200 and 2 in 100 give 10 and 40; 1 in 1,000 and 1 in 200 (Claude's pick) give 2 and 10. **Alan (2026-12-01): Golden Star
-1 in 200, Blue Ribbon 2 in 100.** Realistically far fewer reach an
-hour (the median player plays about 17 minutes a day): if 1 in 10 does, 100 spins a day, so one Golden Star chest about
-every 10 days. **Next:** the full numbers for the hour's boxes, the treasure and the wheel, for Alan's OK.
-
-### Earlier: waits on the research pass
-Alan's question: is there any value in the map going past an hour, when Roblox's Home counts playtime only to 60
-minutes a day? Quick facts so far: Top Playing Now counts players online right now, so longer sessions raise it; Top
-Trending counts time spent over two weeks (whether that has a cap isn't published). The
-[research plan](CHARTS-RESEARCH-PLAN.md) answers it before the map changes.
-It pays 1,800 Paper, four boosts and a chest (worth about 3,900 Paper on average) by 2 hours, a stop every 7.5 minutes:
-about 80% on top of what two hours of matches pay; Wings Fight's play-time gifts add about 1% and a jet. Roblox counts
-playtime only up to **60 minutes a player a day**, so the map's first hour helps the game's ranking and its second
-hour only helps the economy.
-- **My lean: stretch only the second hour.** Stops 1-8 stay every 7.5 minutes (the first hour; the median player
-  plays about 17 minutes a day); stops 9-16 come every 15 minutes, so the chest lands at 3 hours. Same prizes,
-  about a third less free value an hour for long players.
-- Or halve the boxes' Paper and keep 2 hours (900 Paper; the first proposal, before Alan chose "Bigger").
-- Or keep it.
 
 ## Why it should work
 - **The moment:** the first visit of the day. **The feeling we want:** "playing today paid me, and tomorrow pays more".
@@ -111,8 +91,8 @@ hour only helps the economy.
 ## Building it (after Alan's OK)
 - Server: the gift opens at match end when the existing finish check passes and today's gift is unopened (one
   function with unit tests); new numbers in `config/economy.json`.
-- Server: the saved day (free once, then a Robux product made in the Creator Dashboard: Alan's step, like the other
-  products); the map's new stop times.
+- Server: the saved day (the free one every 14 days, then 7 Robux products made in the Creator Dashboard: Alan's step,
+  like the other products); the week-back rule; the loop after day 28.
 - Client: the report-card line; the week's row on Rewards and the save note (pictures first).
 - Cost: about one session of Claude's time; no uploads, no Codex.
 

@@ -13,6 +13,79 @@ boxes from 5 minutes to a chest at 2 hours.)
 
 **Settled (Alan 2026-11-25):** "chest at 4 hours", then the same day "4 hours is a bit excessive ... we drop it down to 2. We just fit everything back into 2 hours": the same 16 boxes, one every 7½ minutes ([decision](../decisions/2026-11-25-playtime-chart-two-hours.md)); prices shown are always real ([decision](../decisions/2026-11-25-real-prices-only.md)). The look: he likes the treasure map idea (concept pictures in progress).
 
+**Changed (Alan 2026-12-01, [decision](../decisions/2026-12-01-aim-for-the-charts-loop.md)):** a 1-hour map that starts
+over, smaller prizes, wheel odds Golden Star 1 in 200 and Blue Ribbon 2 in 100. The numbers below wait on his OK; the
+sections after them describe the 2-hour map built in Studio, which they replace once he OKs.
+
+## The 1-hour map (proposed 2026-12-01, waiting on Alan)
+**Rules**
+- **One hour, then it starts over:** play 3 hours, fill it 3 times. The same map and prizes every hour (my lean: one
+  map players learn; the open question from the handoff).
+- **Starts over each join, with a 15-minute grace:** leave and come back within 15 minutes and it carries on (a dropped
+  connection costs nothing); away longer and it starts at Start. The same 15 minutes as the [tally marks](TALLY-MARKS-PLAN.md).
+- **What counts stays:** all time in the game; 2 minutes without a press, move or tap stops the clock.
+- **An earned prize is never lost** (replaces "lost at the day's end"; the map no longer cares about the day): small
+  prizes not taken when the map starts over are added for you; the treasure waits on its X. The next map starts when
+  the treasure is opened, and the time played meanwhile still counts toward it (up to one more hour).
+- **The approved look stays:** the same 16 stops, now one every 3¾ minutes, a landmark (★) every 15 minutes, the
+  treasure at the hour. The stops' times are written live ("15 min", "30 min"...), so no picture changes. Only the
+  wheel's face changes (slice sizes follow the odds; redrawn by `wheel_face.py`, one upload: preview first, Alan's go).
+
+**The stops** (Paper a match: about 550 with the jar, about 4,000 an hour; [pacing](../systems/economy-and-shop.md))
+
+| Quarter hour | 3¾ min | 7½ min | 11¼ min | ★ the quarter |
+|---|---|---|---|---|
+| 0:00-0:15 | 25 Paper | 5 min 2x XP | 25 Paper | **100 Paper** |
+| 0:15-0:30 | 25 Paper | 5 min 2x XP | 25 Paper | **5 min 2x Paper** |
+| 0:30-0:45 | 50 Paper | 5 min 2x XP | 50 Paper | **150 Paper** |
+| 0:45-1:00 | 50 Paper | 5 min 2x XP | 50 Paper | **Treasure** |
+
+An hour's stops: 550 Paper, 20 minutes 2x XP, 5 minutes 2x Paper (about 330 Paper if played).
+
+**The treasure** (same opening and "Pick one!", smaller): `[ 1,000 Paper ]  [ Spin! ]  [ 15 min 2x Paper + 15 min 2x XP ]`
+(was 3,000 Paper and 1 hour + 1 hour; a third of it).
+
+| Wheel prize | Was | Now | A player opening one treasure a day gets it about |
+|---|---|---|---|
+| 1,000 Paper (was 3,000) | 30% | 45% | 1 day in 2 |
+| 15 min 2x Paper + 15 min 2x XP (was 1 h + 1 h) | 27% | 35% | 1 day in 3 |
+| 2,000 Paper (was 5,000) | 10% | 10% | once in 10 days |
+| Sticker chest | 25% | 7.5% | once in 13 days |
+| Blue Ribbon chest | 6% | **2% (Alan)** | once in 50 days |
+| Golden Star chest | 2% | **0.5%, 1 in 200 (Alan)** | once in 200 days |
+
+A spin averages about 1,400 Paper (was 3,900), a little above the sure prizes, so most players spin. Per 1,000
+treasures opened: 5 Golden Star, 20 Blue Ribbon and 75 Sticker chests.
+
+**What a player gets, old map and new** (Paper and what the boosts and chests are worth in Paper)
+
+| Plays in a day | Today's 2-hour map | The 1-hour map |
+|---|---|---|
+| 15 minutes (the median player: 17) | 100 Paper, 5 min 2x XP | 150 Paper, 5 min 2x XP (reaches the first ★) |
+| 1 hour | about 1,900 | about 2,300 (the treasure now comes in the first hour) |
+| 2 hours | about 6,700 | about 4,600 |
+| 3 hours | about 6,700 (done at 2 hours) | about 6,900 |
+
+So a 1-hour player gets a little more than today and a 2-hour player a third less; past that every hour pays the same
+(+57% on top of the matches, against Wings Fight's +1% and a jet: still the generous one).
+
+**Why it should work**
+- *The moment:* between matches, deciding whether to play one more. *The feeling:* "the next thing is close".
+- An end always near (P10, medium: people speed up near a goal): a ★ every 15 minutes, a treasure every hour. The
+  median player's day now reaches a ★.
+- The wheel (P1, medium): opening is exciting; that it brings players back is unproven. The player chooses (Take or
+  Spin), which P1 says matters.
+- Roblox counts playtime for Home only to 60 minutes a day; past that only the players-online count (Top Playing Now
+  and our tile's number) moves, which is what a map that starts over is for
+  ([discovery research](../research/ROBLOX-DISCOVERY-2026-12-01.md)).
+
+**How we'll know:** session length (Roblox's dashboard, once public); the share of sessions past 1 and 2 hours and
+treasures opened per player (not counted today: the build's first step); Paper pack buys. Rethink if sessions don't
+lengthen or pack buys drop.
+
+**Building it (after Alan's OK):** `config/economy.json` (stops, treasure, wheel); the server's start-over, grace and
+never-lost rules, each a tested function; the wheel face redrawn and uploaded (his go). About one session; one upload.
+
 ## What the player sees
 A **sticker chart** for today, like the ones on a classroom wall: a row of boxes for each hour, each box with its time
 and its prize. Playing fills the chart; when a box's time is reached it gets a gold star sticker and a "!" shows on its
