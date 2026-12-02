@@ -13,6 +13,8 @@ local ShopScreen=require(script.Parent.ShopScreen)
 local EmoteShop=require(script.Parent.EmoteShop)
 local MissionsScreen=require(script.Parent.MissionsScreen)
 local TreasureMap=require(script.Parent.TreasureMap)
+local DailyGiftScreen=require(script.Parent.DailyGiftScreen)
+local CommerceRules=require(Root.Shared.CommerceRules)
 local WaitScreen=require(script.Parent.WaitScreen)
 local PaperUI=require(script.Parent.PaperUI)
 local Unlock=require(script.Parent.UnlockMoment)
@@ -96,7 +98,7 @@ function Menu.start()
   tutorial=function()Tutorial.choose(function()overlay(false)end)end, -- the Training board
   leave=function()if not Tutorial.quit() then action:FireServer("withdraw",true) end;overlay(false);home()end,
  })
- local shopScreen=ShopScreen.new(gui.Parent,{action=action,buy=function(key)action:FireServer("mockProduct",key)end,claimGift=function()action:FireServer("claimDailyGift")end,
+ local shopScreen=ShopScreen.new(gui.Parent,{action=action,buy=function(key)action:FireServer("mockProduct",key)end,
   back=function()home()end})
  -- Buying and putting on the winners' emotes (opened from the main menu, under Missions).
  local emoteScreen=EmoteShop.new(gui.Parent,{action=action,buy=function(key)action:FireServer("mockProduct",key)end,back=function()home()end})
@@ -115,8 +117,15 @@ function Menu.start()
    local wallet=state.profile and state.profile.chests
    if wallet then action:FireServer("openChest",{chest=id,opened=wallet.opened,source="earned"}) end
   end,
+  gift=function()state.giftFrom="playtime";Menu.show("gift",state.fromDesk)end, -- the map's "Daily gift" button
   back=function()if state.fromDesk then home();overlay(false) else home() end end})
- local paper={home=board,settings=settingsScreen,hangar=hangarScreen,pause=pauseScreen,shop=shopScreen,emotes=emoteScreen,queued=waitScreen,missions=missionsScreen,playtime=mapScreen}
+ -- The daily gift's week (docs/plan/DAILY-GIFT-PLAN.md): from the map's button its X goes back to the map; opened on
+ -- join for missed days, back to the main menu. Save and No thanks are the server's answer about the missed days.
+ local giftScreen=DailyGiftScreen.new(gui.Parent,{
+  back=function()if state.giftFrom then Menu.show(state.giftFrom,state.fromDesk) else home() end end,
+  save=function()action:FireServer("claimDailyGift","save")end,
+  drop=function()action:FireServer("claimDailyGift","drop")end})
+ local paper={home=board,settings=settingsScreen,hangar=hangarScreen,pause=pauseScreen,shop=shopScreen,emotes=emoteScreen,queued=waitScreen,missions=missionsScreen,playtime=mapScreen,gift=giftScreen}
  Unlock.start({
   seen=function(level)action:FireServer("unlocksSeen",level)end,
   seenLevel=function()return state.profile and state.profile.unlocksSeen or 0 end,
@@ -132,7 +141,8 @@ function Menu.start()
   if player:GetAttribute("InMatch") and not state.overlay then overlay(true) end
   state.under=nil
   if screen=="hangar" then hangarScreen.open(page,slot) end
-  if screen=="missions" and state.screen~="missions" then player:SetAttribute("MenuMessage",nil) end
+  if (screen=="missions" or screen=="gift") and state.screen~=screen then player:SetAttribute("MenuMessage",nil) end
+  if screen~="gift" then state.giftFrom=nil end
   state.screen=screen;state.fromDesk=fromDesk==true;action:FireServer("profile");render()
   if screen=="shop" and page then shopScreen.jump(page) end -- page: a shop section ("Paper") or card ("PaperJar")
  end
@@ -179,6 +189,11 @@ render=function()
  Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
   local previous=state.profile and state.profile.chests
   state.profile=profile;Options.apply(profile.settings)
+  -- Missed days waiting on an answer: the gift page opens with its "save your streak?" note, once a visit, at the menu.
+  if not state.giftAsked and state.screen=="home" and not state.overlay and not player:GetAttribute("InMatch") and not Tutorial.arriving
+   and profile.dailyGift and CommerceRules.giftSaveCost(profile.dailyGift,math.floor(workspace:GetServerTimeNow()/86400)) then
+   state.giftAsked=true;Menu.show("gift")
+  end
   local wallet=profile.chests
   if previous and wallet and wallet.opened>previous.opened then
    local item,chest=Looks.item(wallet.lastSkin),Looks.chest(wallet.lastChest)

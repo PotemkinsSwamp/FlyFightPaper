@@ -776,7 +776,10 @@ function Runtime:queueSettlement()
    if row.completion and row.present then
     local player=Players:GetPlayerByUserId(row.userId)
     if player then self.profiles:enqueue(player,{kind="dailyGift",day=math.floor(os.time()/86400),played=true},nil,function(ok,result)
-     if ok and type(result)=="table" and result.type=="DailyGiftClaimed" then player:SetAttribute("DailyGiftOpened",Http:JSONEncode(result)) end
+     if ok and type(result)=="table" and result.type=="DailyGiftClaimed" then
+      local shown=table.clone(result);shown.matchId=r.id -- (the report card of this match shows it)
+      player:SetAttribute("DailyGiftOpened",Http:JSONEncode(shown))
+     end
     end) end
    end
    local finalPaper=row.finalPaper+bonus+tally

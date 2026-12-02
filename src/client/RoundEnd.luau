@@ -24,6 +24,16 @@ local PLACES = { "1st", "2nd", "3rd" } -- then "4th".."12th" (ponytail: a room h
 
 local RoundEnd = {}
 
+-- The day's gift, on the report card of the match that opened it (RoundRuntime's DailyGiftOpened): "Day 3 gift: +400 Paper".
+local function giftLine(matchId)
+	local ok, g = pcall(function() return game:GetService("HttpService"):JSONDecode(Players.LocalPlayer:GetAttribute("DailyGiftOpened") or "") end)
+	if not ok or type(g) ~= "table" or g.matchId ~= matchId then return nil end
+	local what = g.chest and (require(Root.Shared.LooksRules).chest(g.chest).name:gsub(" Treasure Chest$", " chest"))
+		or g.paper and "+" .. PaperUI.commas(g.paper) .. " Paper"
+		or string.format("+%d min 2x %s", g.seconds // 60, g.resource == "xp" and "XP" or "Paper")
+	return "Day " .. g.day .. " gift: " .. what
+end
+
 local function modeName(code)
 	for _, mode in MODES do if mode[1] == code then return mode[2] end end
 	return tostring(code)
@@ -457,6 +467,8 @@ function RoundEnd.start()
 			end
 			-- An invited player's match that wasn't a real one (Alan 2026-11-30): their invite gift waits, and the note says why.
 			if mine and state.mine.giftWaiting then note(it, "Fly and fight a whole match for your gift!", false) end
+			local gift = mine and giftLine(snap.matchId)
+			if gift then note(it, gift, false) end
 		end
 		local paper, xp = state.mine and state.mine.paper or 0, state.mine and state.mine.xp or 0
 		local price, worthRobux = CommerceRules.matchDoublePrice(paper)
@@ -631,6 +643,7 @@ function RoundEnd.start()
 	end)
 	player:GetAttributeChangedSignal("Vote"):Connect(function() if state.snap then update(state.snap) end end)
 	player:GetAttributeChangedSignal("MatchDoubled"):Connect(function() if state.snap then update(state.snap) end end)
+	player:GetAttributeChangedSignal("DailyGiftOpened"):Connect(function() if state.snap and state.snap.phase == "RESULTS" then update(state.snap) end end)
 	player:GetAttributeChangedSignal("PaperJar"):Connect(function() if state.snap and state.snap.phase == "RESULTS" then update(state.snap) end end)
 	Root:GetAttributeChangedSignal("StandingsOpen"):Connect(function() if state.snap then update(state.snap) end end)
 	Input.InputBegan:Connect(function(input, processed)

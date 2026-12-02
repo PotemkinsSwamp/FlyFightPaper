@@ -49,6 +49,7 @@ function DailyGiftScreen.new(playerGui, api)
 	local ui = Widgets.new()
 	local self = { frame = cover }
 	local state -- { gift, today, prestige, now }
+	local message = "" -- the server's answer to Save / No thanks (MenuMessage), shown on the note
 
 	local function card(layer, day, reward, x, w, look)
 		local name = "Day" .. day
@@ -140,6 +141,7 @@ function DailyGiftScreen.new(playerGui, api)
 		line("NoteAsk", "Save your streak and keep Day " .. day .. "?", 772, 46)
 		local dropped = Rules.giftDropped(gift, today, state.prestige)
 		line("NoteLose", "If not, you go back to Day " .. (dropped and Rules.dailyGiftDay(dropped, today) or 1) .. ".", 834, 46)
+		if message ~= "" then line("NoteMessage", message, 896, 38).TextColor3 = Color3.fromRGB(190, 30, 30) end -- the server's answer
 		local cost, each = paid * GIFT.save_robux_per_day, GIFT.save_robux_per_day
 		local right = LEFT + 1356 - 60 - 500
 		if paid == 0 then
@@ -159,6 +161,24 @@ function DailyGiftScreen.new(playerGui, api)
 		state = newState
 		draw()
 	end
+	-- MenuController's redraw: the gift from the profile, the day and the clock from the server's time.
+	function self.update(player, profile)
+		message = player:GetAttribute("MenuMessage") or ""
+		if not (profile and profile.dailyGift) then return end
+		local now = workspace:GetServerTimeNow()
+		self.show({ gift = profile.dailyGift, today = now // 86400, prestige = player:GetAttribute("Prestige") or 0, now = now })
+	end
+	-- The clock ticks while the page shows (a new day redraws the row with it).
+	task.spawn(function()
+		while cover.Parent do
+			task.wait(1)
+			if cover.Visible and state then
+				state.now = workspace:GetServerTimeNow()
+				state.today = state.now // 86400
+				draw()
+			end
+		end
+	end)
 	draw()
 	return self
 end

@@ -17,7 +17,6 @@ local Chests = require(script.Parent.HangarChests)
 local ChestOpening = require(script.Parent.ChestOpening)
 local Widgets = require(script.Parent.HangarWidgets)
 local Looks = require(Root.Shared.LooksRules)
-local CommerceRules = require(Root.Shared.CommerceRules)
 local ShopScreen = {}
 
 local K = PaperUI.W / 1672 -- concept pixels -> sheet units
@@ -42,7 +41,6 @@ local BADGE = { paper_pack_15000 = "Good Value", paper_pack_40000 = "Most Value"
 -- Pictures grow with the amount: small, stack (5,000 and the 7,500 decoy), pile, box (the 40,000 anchor).
 local PACK_ICON = { paper_pack_1500 = "iconPaperSmall", paper_pack_5000 = "iconStack", paper_pack_7500 = "iconStack",
 	paper_pack_15000 = "iconPaperPile", paper_pack_40000 = "iconPaperBox" }
-local DAILY = require(Root.Generated.Economy).daily_gift -- the 7-day gift row (nil until its save rules are in)
 local JAR = require(Root.Generated.Economy).paper_jar -- share, cap_paper, min_break_paper
 -- The jar drawings (empty, and the same jar full): where the paper sits, as shares of the picture's height from its top.
 local JAR_BOTTOM, JAR_TOP = 0.97, 0.2
@@ -636,84 +634,6 @@ function ShopScreen.new(playerGui, api)
 		return y + 380
 	end
 
-	-- "100 Paper" / "15 min 2x XP"
-	local function giftWords(reward, base)
-		if reward.chest then return (Looks.chest(base).name:gsub(" Treasure Chest$", " chest")) end
-		if reward.paper then return commas(reward.paper) .. " Paper" end
-		local seconds = reward.xp_seconds or reward.paper_seconds
-		return math.floor(seconds / 60) .. " min 2x " .. (reward.xp_seconds and "XP" or "Paper")
-	end
-	local function giftIcon(reward, day)
-		if day == 7 then return Art.iconGiftBox end
-		if reward.xp_seconds then return Art.iconClockStar elseif reward.paper_seconds then return Art.iconClockPaper end
-		return reward.paper <= 150 and Art.iconPaperSmall or Art.iconPaperPile
-	end
-
-	-- The free daily gift (docs/plan/SHOP-MONEY-PLAN.md): today's gift and Claim on the card, the week's 7 gifts in a
-	-- row under it (claimed ones ticked). A missed UTC day restarts the four-week calendar.
-	local function freeGift(y)
-		heading(y, "FREE GIFT")
-		local player = game.Players.LocalPlayer
-		local rewards = DAILY and DAILY.rewards
-		local today = now() // 86400
-		local gift = lastProfile and lastProfile.dailyGift
-		local day = gift and CommerceRules.dailyGiftDay(gift, today) or player:GetAttribute("DailyGiftNext") or 1
-		local ready = gift and gift.lastDay ~= today or (not gift and player:GetAttribute("DailyGiftReady") ~= false)
-		local week = math.ceil(day / 7)
-		local base = rewards and rewards[week * 7].chest -- the 28 days (docs/plan/DAILY-GIFT-PLAN.md): the week's chest
-		local weekday = (day - 1) % 7 + 1
-		local cx, cy = 175 - 118, y + 48
-		local card = Instance.new("Frame")
-		card.Name, card.BackgroundTransparency, card.Position, card.Size = "FreeGift", 1, UDim2.fromOffset(cx * K, cy * K), UDim2.fromOffset(1160 * K, 120 * K)
-		card.Parent = content
-		pic(card, "PaperL", Art.cardFree[1], 0, 0, 582, 120)
-		pic(card, "PaperR", Art.cardFree[2], 580, 0, 1160, 120)
-		ticks(card, 60, 15, 110, 80, -90, 0.5)
-		move(fit(pic(card, "Box", Art.iconGiftBox, 125, -8, 285, 122)), "bob", 0.8)
-		say(card, "Line1", "Free daily gift", 300, 8, 700, 55, 42, { loud = true })
-		say(card, "Line2", rewards and ((ready and "Today: " or "Claimed: ") .. giftWords(rewards[day],base)) or "Today: 150 Paper", 300, 55, 700, 102, 42, { loud = true })
-		ticks(card, 690, 25, 740, 90, 90, 1.4)
-		if ready then
-			local claim = press(card, "Claim", Art.claimGreen, 820, 15, 1115, 107, function()
-				if rewards then api.claimGift() else preview("The daily gift's saving comes next.") end
-			end)
-			say(claim, "Words", "Claim!", 0, 0, 295, 92, 64, { loud = true })
-			move(claim, "pulse")
-		else -- the time to the next gift, on the dark label the starter pack's timer uses
-			pic(card, "WaitPaper", Art.labelDark, 820, 22, 1115, 100)
-			local wait = say(card, "Wait", "", 820, 22, 1115, 100, 40, { color = WHITE })
-			move(wait, "timer", 0, { ends = (now() // 86400 + 1) * 86400, short = true }) -- the next gift: UTC midnight, as on the server
-		end
-		if not rewards then return y + 165 end
-		-- The week: 7 squares on the board under the card.
-		local top = y + 48 + 132
-		for d = 1, 7 do
-			local reward = rewards[(week - 1) * 7 + d]
-			local x0 = 57 + (d - 1) * 166
-			local square = pic(content, "Day" .. d, Art.itemSquare, x0, top, x0 + 156, top + 168)
-			say(square, "Day", "Day " .. ((week-1)*7+d), 0, 6, 156, 42, 28, { loud = true })
-			backing(square, 32, 40, 124, 120)
-			local icon = fit(pic(square, "Icon", giftIcon(reward, d), 30, 44, 126, 116))
-			if reward.chest then ChestOpening.picture(icon, Looks.chest(base)) end
-			move(icon, "bob", d * 0.5)
-			say(square, "Gift", giftWords(reward,base), 6, 118, 150, 160, 24, { loud = true })
-			if d < weekday or (d == weekday and not ready) then -- claimed this week: faded, with a green crayon tick
-				square.ImageTransparency = 0.35
-				for _, stroke in { { 0.36, 0.62, 0.25, 45 }, { 0.6, 0.5, 0.55, -55 } } do
-					local line = Instance.new("Frame")
-					line.Name, line.AnchorPoint, line.BorderSizePixel = "Tick", Vector2.new(0.5, 0.5), 0
-					line.Position, line.Size = UDim2.fromScale(stroke[1], stroke[2]), UDim2.new(stroke[3], 0, 0, 12 * K)
-					line.Rotation, line.BackgroundColor3, line.ZIndex = stroke[4], Color3.fromRGB(40, 160, 60), 3
-					Instance.new("UICorner", line).CornerRadius = UDim.new(0.5, 0)
-					line.Parent = square
-				end
-			elseif d == weekday and ready then
-				move(square, "pulse")
-			end
-		end
-		return top + 168 + 20
-	end
-
 	-- A part's 3D picture, still at its kind's best angle, bobbing (as the starter pack's items).
 	local function partView(parent, item, x, y, w, h, phase)
 		move(still(parent, item, x * K, y * K, w * K, h * K), "bob", phase)
@@ -1008,9 +928,9 @@ function ShopScreen.new(playerGui, api)
 		for _, chest in Looks.config().chests do table.insert(purchased, paidStock[chest.id] or 0) end
 		local key = game:GetService("HttpService"):JSONEncode({ boosts.permanentXP, boosts.permanentPaper, count,
 			me:GetAttribute("Paper"), me:GetAttribute("Level"), me:GetAttribute("FoldGoal"), now() // 86400, profile and profile.chestPaperAllowed == true,
-			stock.paper or 0, stock.sticker or 0, stock.blue_ribbon or 0, stock.golden_star or 0, purchased, profile and profile.dailyGift and profile.dailyGift.lastDay,
+			stock.paper or 0, stock.sticker or 0, stock.blue_ribbon or 0, stock.golden_star or 0, purchased,
 			math.floor((boosts.xpSeconds or 0) / 60), math.floor((boosts.paperSeconds or 0) / 60),
-			me:GetAttribute("DailyGiftNext"), me:GetAttribute("DailyGiftReady"), me:GetAttribute("StarterPackEnds"), me:GetAttribute("FirstBuysUsed"), me:GetAttribute("PaperJar"), giftFor and giftFor.id })
+			me:GetAttribute("StarterPackEnds"), me:GetAttribute("FirstBuysUsed"), me:GetAttribute("PaperJar"), giftFor and giftFor.id })
 		if key == shown then return end
 		shown = key
 		for _, child in content:GetChildren() do child:Destroy() end
@@ -1023,7 +943,6 @@ function ShopScreen.new(playerGui, api)
 		elseif PREVIEW then
 			y = nextPart(y, owned)
 		end
-		y = freeGift(y)
 		if PREVIEW then y = todaysParts(y, owned) end
 		sections.Chests = y * K
 		y = chestSection(y)
@@ -1051,8 +970,8 @@ function ShopScreen.new(playerGui, api)
 		giftFor, friendWords.Text = nil, "Gift a friend"
 		self.update(me, lastProfile)
 	end
-	-- The server's gift, starter pack and first-buy answers arrive as attributes: redraw when one changes.
-	local WATCHED = { DailyGiftNext = true, DailyGiftReady = true, StarterPackEnds = true, FirstBuysUsed = true, PaperJar = true }
+	-- The server's starter pack and first-buy answers arrive as attributes: redraw when one changes.
+	local WATCHED = { StarterPackEnds = true, FirstBuysUsed = true, PaperJar = true }
 	game.Players.LocalPlayer.AttributeChanged:Connect(function(name)
 		if WATCHED[name] and cover.Visible then self.update(game.Players.LocalPlayer, lastProfile) end
 	end)
