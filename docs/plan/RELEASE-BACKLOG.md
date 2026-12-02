@@ -67,7 +67,7 @@ suggestion: **Take**, **Adapt** (take the idea, change the form), **Skip**, **As
 | E3 | Reward for liking the game | — | **Skip:** probably against Roblox's rules |
 | E4 | A Roblox Events listing with "Notify Me" and "[BOSS]" in the title | — | **Take** at beta launch: free, run by Roblox |
 | E5 | Big update 24 days after launch | No update plan | **Take:** something new every week or two after the beta |
-| E6 | Missed day restarts the streak, no rescue | Same | **Take:** a way to rescue one missed day |
+| E6 | Missed day restarts the streak, no rescue | Same | **Decided:** one missed day saved free, then Robux (price to discuss) |
 | E7 | Daily row ends on a double-width big-prize card | Chests on days 7, 14, 21, 28 | **Adapt:** draw the day-7 chest bigger |
 | E8 | Play-time gifts reset every time you join | Ours keep the day's progress | **Skip** (ours is better) |
 
@@ -78,7 +78,8 @@ Settings; the group's owner accepts; Roblox makes the game private and closes it
 No privacy setting hides a group's owner or a member's groups (a Feb 2026 forum request asks for one). So the clean
 route is a new Roblox account that owns the group, the game moved into it, and the work done from the new account.
 To check before moving: animations (and maybe sounds) uploaded by Alan's account may not play in a group's game until
-re-uploaded under the group; the upload key in `.env` would be remade for the group. Not decided.
+re-uploaded under the group; the upload key in `.env` would be remade for the group. **Alan (2026-12-01): wait until
+the end,** once the game stops getting features ([decision](../decisions/2026-12-01-daily-gift-direction.md)).
 
 ## F. Money (its own talk with Alan)
 | # | Theirs | Ours | My lean |
