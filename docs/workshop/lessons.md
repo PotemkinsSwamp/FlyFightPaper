@@ -1409,3 +1409,5 @@ Back to [HOME](../HOME.md)
   Scripts that clone a kept piece from the town must read it from `ServerStorage.TownOld` after the swap.
 - **Ray scans see collision hulls, not the look**: hollows (a cutter, a back dip) read filled; take those from the
   piece's vertices or pictures. Openings players fly through are proved with a ray grid, new vs old.
+
+- **Rule tests in Edit, 2026-12-01:** `SkinFit.spec` never finishes in Edit (the run hangs and leaves the real folders renamed `FlyFightPaper_real`: rename them back by hand), so skip it there along with ProfileRuntime, RewardQueue, RoundRuntime, ProfilePersistence and ShopSave (Play only). Write the current suite's name to a workspace attribute before each `require` so a hang names itself. `tools/studio_push.py` wants the full path with `game.` and brackets for spec names: `game.ServerStorage.FlyFightPaperTests.unit["Playtime.spec"]`; it cannot create a new script (make the ModuleScript first). `Schema.integer` rejects negatives: a "never" day of -1 needs `x==-1 or integer(x)`.
