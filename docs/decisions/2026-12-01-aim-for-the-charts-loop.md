@@ -114,6 +114,8 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
   you cut a piece of paper"; stretched plates and hard shadows looked "like an index tab"): plates torn on every side,
   each different, never stretched. **Lettering: our usual white with a dark edge** (his pick over Fredoka, Balsamiq,
   Patrick Hand; dark-only Kalam "looks like dry erase marker"). Clock and bottom notes bigger. Pictures uploaded (v3).
+- **Taps must not reach the menu behind the overlay; only its X goes back.** Fixed, then **the Gift Calendar approved in
+  Play** ("works, approved", 2026-12-02).
 - **How the game explains tally marks (Alan's design):** on a player's first game only, when the report card is up,
   the game dims everything else and holds the report card; an arrow points at the tally box and explains what tally
   marks are and how they work. Every game after: a small "?" in the box's bottom-right corner, and a click anywhere on
