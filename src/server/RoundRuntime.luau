@@ -814,7 +814,7 @@ function Runtime:queueSettlement()
    self.settledRows[row.key]=true
   elseif row.controllerType=="bot" and not self.settledRows[row.key] then
    -- A match bot's desk marks grow by the players' rule (FlightService; Alan 2026-12-02): desk only, nothing paid.
-   local p=self.flight.byId[row.actorId]
+   local p=self.flight and self.flight.byId and self.flight.byId[row.actorId] -- (a match settled without planes, as in tests: none)
    if p and p.tallyMarks then
     local add=EconomyRules.tallyAdd(table.find(r.result.participants,row),#r.result.participants,row.completion==true)
     p.tallyMarks=math.min(Economy.tally.max_marks,p.tallyMarks+add)
