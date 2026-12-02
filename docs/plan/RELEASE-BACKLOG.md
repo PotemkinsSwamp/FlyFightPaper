@@ -71,6 +71,15 @@ suggestion: **Take**, **Adapt** (take the idea, change the form), **Skip**, **As
 | E7 | Daily row ends on a double-width big-prize card | Chests on days 7, 14, 21, 28 | **Adapt:** draw the day-7 chest bigger |
 | E8 | Play-time gifts reset every time you join | Ours keep the day's progress | **Skip** (ours is better) |
 
+**E2's group and Alan's privacy (2026-12-01):** Alan doesn't want the group on his personal account (it shows his
+real name). What we found: a game can move from a person to a group for free in Creator Hub (the game > Configure >
+Settings; the group's owner accepts; Roblox makes the game private and closes its servers during the move;
+[Roblox docs](https://create.roblox.com/docs/projects/experience-ownership-transfer)). Making a group costs 100 Robux.
+No privacy setting hides a group's owner or a member's groups (a Feb 2026 forum request asks for one). So the clean
+route is a new Roblox account that owns the group, the game moved into it, and the work done from the new account.
+To check before moving: animations (and maybe sounds) uploaded by Alan's account may not play in a group's game until
+re-uploaded under the group; the upload key in `.env` would be remade for the group. Not decided.
+
 ## F. Money (its own talk with Alan)
 | # | Theirs | Ours | My lean |
 |---|---|---|---|
