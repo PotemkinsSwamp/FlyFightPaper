@@ -15,6 +15,19 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
 - **Go:** the full [charts research](../plan/CHARTS-RESEARCH-PLAN.md), and the chart-tracking script (Roblox's public
   chart lists saved once a day for two weeks).
 
+## Second round (2026-12-01, after the research results)
+- **No losing things to other players** (no stealing, no Paper dropped when folded): "there's no overlap" with our
+  game. The principle is what matters: something that psychologically keeps people playing and coming back; the steal
+  games build on a negative trait (losing hurts; making someone else lose feels good, "almost like an addiction").
+- **Progress just by being in the game: yes, but it must fit a dogfight shooter.** A desk Paper press and "improves
+  while you're in the game" can be one thing, but not if it bends the genre: "we can push the boundary and do
+  something unique, but it has to work within its field". Needs a design pass.
+- **A weekly live event: yes** (like other games' admin events). **Surprise events too:** a mode that can switch on by
+  chance, known to everyone, with a prize worth it; e.g. a giant paper warship, free-for-all: most damage wins a
+  chest, or last one holding it wins ([ideas](../plan/IDEAS.md)).
+- **The playtime map runs 3 hours, not 2**, to reward continuous play. Open: what leaving and coming back the same
+  day does to it.
+
 ## Why
 Being on the charts is what brings players; a game that holds players online and brings them back climbs them.
 

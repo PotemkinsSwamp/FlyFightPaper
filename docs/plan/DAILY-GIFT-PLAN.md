@@ -59,7 +59,13 @@ to game out with a prestige review (prestige today gives a gold star and keeps P
 The 28 days match Roblox's own window: Home ranks a game by how many days each player plays on day 1, days 2-7 and
 days 8-28 ([discovery research](../research/ROBLOX-DISCOVERY-2026-12-01.md)).
 
-## The playtime map (waits on the research pass)
+## The playtime map (3 hours: Alan, 2026-12-01)
+**Decided:** 3 hours long, to reward continuous play. **Open:** today time adds up over the day (leave and come back,
+your stars stay; idle 2 minutes stops the clock). Options: as today; the first hour adds up over the day and hours
+2-3 count only unbroken play (away more than 15 minutes and the clock goes back to the start of that hour; prizes
+taken stay taken, none paid twice); or all of it unbroken.
+
+### Earlier: waits on the research pass
 Alan's question: is there any value in the map going past an hour, when Roblox's Home counts playtime only to 60
 minutes a day? Quick facts so far: Top Playing Now counts players online right now, so longer sessions raise it; Top
 Trending counts time spent over two weeks (whether that has a cap isn't published). The

@@ -70,12 +70,13 @@ Ranked by how much each should move us. "Roblox's rule" = published by Roblox; "
    - a. *Something that grows while you're away* (Grow a Garden's key, its maker says): e.g. a Paper press at your
      desk that fills over hours up to a cap, so players come back a few times a day to empty it. Feeds play days,
      sessions per player and Creator Rewards (paid when we're a spender's first game of the day). Fits the classroom.
-   - b. *Something you can lose to other players* (the steal games' tension): e.g. Paper you carry in a match drops
-     when you're folded, part of it to the one who folded you; or the backlog's Most Wanted bounty. Strongest pull in
-     the hits, but it can sting new players.
+   - b. *Something you can lose to other players:* **no** (Alan: no overlap with our game; keep only the principle
+     of a strong psychological pull).
    - c. *Progress while online, even idle* (Steal An Egg's treadmill): something that slowly improves while you're
      in the game. Roblox disconnects after 20 minutes idle; whether idle time counts for Home isn't published, but
      players online always count for Top Playing Now.
+   - **Alan (2026-12-01): a and c may be one thing, if it fits a dogfight shooter (design pass); d yes, plus surprise
+     events (a chance-based mode such as a giant paper warship).**
    - d. *A weekly live event at a fixed time* (the hits' admin events): e.g. the backlog's boss, Saturdays (when Home
      traffic peaks), listed as a Roblox Event with Notify Me (a Trending Events chart needs 1,000 sign-ups).
 5. **The playtime map past an hour:** the first hour feeds Home's ranking; past an hour only the players-online count

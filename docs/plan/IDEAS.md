@@ -28,7 +28,10 @@ and a stage.
   later prestige system. Picked 2026-11-29 as "ranks you can see" ([release picks](../decisions/2026-11-29-release-picks.md)).
 - **A boss on a timer, maybe** (Alan 2026-11-29, from the [release analysis](../research/RELEASE-ANALYSIS-2026-11-29.md)):
   something huge everyone fights together, top 5 rewarded. It doesn't fit rounds and modes; an endless match would
-  lose the winners' circle.
+  lose the winners' circle. **Grown into surprise events** (Alan 2026-12-01, [decision](../decisions/2026-12-01-aim-for-the-charts-loop.md)):
+  a mode that can switch on by chance mid-session, which everyone knows can happen, with a prize worth chasing: e.g.
+  a giant paper warship, free-for-all, either the most damage to it wins a chest, or the last one holding it wins
+  (like capture the flag). Plus a weekly live event at a fixed time, like other games' admin events.
 - **Power-up mode** (Alan 2026-11-29): a crazy kind of team deathmatch with boxes, like Mario Kart, that give
   power-ups, crazy weapons and abilities. A mode, not pickups across the game; maybe not at launch.
 - **Look back** (Alan 2026-11-25): a key that turns the view backwards for a moment, to see whether someone is
