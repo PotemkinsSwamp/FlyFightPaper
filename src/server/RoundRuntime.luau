@@ -812,6 +812,15 @@ function Runtime:queueSettlement()
     input.missions.paper=math.floor(basePaper+boostPaper+finalBoost)
    end)
    self.settledRows[row.key]=true
+  elseif row.controllerType=="bot" and not self.settledRows[row.key] then
+   -- A match bot's desk marks grow by the players' rule (FlightService; Alan 2026-12-02): desk only, nothing paid.
+   local p=self.flight.byId[row.actorId]
+   if p and p.tallyMarks then
+    local add=EconomyRules.tallyAdd(table.find(r.result.participants,row),#r.result.participants,row.completion==true)
+    p.tallyMarks=math.min(Economy.tally.max_marks,p.tallyMarks+add)
+    self.flight.desks[p.seat]:SetAttribute("TallyMarks",p.tallyMarks)
+   end
+   self.settledRows[row.key]=true
   end
  end
  -- Handed off for independent retries. A failed player cannot freeze the intermission.

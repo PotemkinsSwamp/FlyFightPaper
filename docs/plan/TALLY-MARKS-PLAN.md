@@ -29,7 +29,9 @@ or hangar, not the plane or the name; prestige may raise it later. No code until
 6. **Where the marks live:** the report card's top-right box (built 2026-12-02), and carved into the player's
    [desk](../systems/desks-and-service.md) on the pilot's left of the runway, only the marks held, scratched in at rough
    angles (Alan 2026-12-02: not on the hangar; the first picture was too neat). Built 2026-12-02 (`DeskTally`): his pick, cut
-   into the wood, two bundles a row like the report card's box. How the game explains them: on the report card (decision note, tenth round; built 2026-12-02 as `TallyHelp`).
+   into the wood, two bundles a row like the report card's box; approved in Play. **Bots carry marks too** so they look
+   like real players (Alan 2026-12-02): a third of match bots sit down with none, the rest 1 to 19 (about half 5 or
+   fewer, 1 in 7 at 15 or more), then they earn like players; desk only, nothing paid (`config/economy.json` `tally`). How the game explains them: on the report card (decision note, tenth round; built 2026-12-02 as `TallyHelp`).
 
 ## The numbers
 - A match pays about 430 Paper before the jar ([pacing](../systems/economy-and-shop.md)), so a mark is about 4 Paper a

@@ -210,7 +210,7 @@ function Service:fill()
    local k=self.mixedCount;self.mixedCount+=1
    local tier=MIXED_SKILLS[k%3+1];local loadout,build=Builds.pick(tier,k//3+1)
    self.mixed["bot-mix:"..k]=k
-   if not self.flight:add(nil,{id="bot-mix:"..k,name="Mix "..(k+1),tier=tier,loadout=loadout,loadoutName=build}) then break end
+   if not self.flight:add(nil,{id="bot-mix:"..k,name="Mix "..(k+1),tier=tier,loadout=loadout,loadoutName=build,tally=true}) then break end
    count+=1
   end
   return
@@ -239,7 +239,7 @@ function Service:fill()
    pick=self.devPicks[tier]
   end
   local loadout,build=Builds.pick(tier,pick)
-  local p=self.flight:add(nil,{id=row.actorKey,name=row.displayName,tier=tier,loadout=loadout,loadoutName=build})
+  local p=self.flight:add(nil,{id=row.actorKey,name=row.displayName,tier=tier,loadout=loadout,loadoutName=build,tally=true})
   if not p then break end
   if p.tier=="experienced" and p.team and not workspace:GetAttribute("DevBotTier") then
    local experienced=0;for _,other in pairs(self.flight.pilots) do if other.team==p.team and other.tier=="experienced" then experienced+=1 end end

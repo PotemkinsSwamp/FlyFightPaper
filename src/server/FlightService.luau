@@ -22,6 +22,7 @@ local Desk=Gameplay.service
 local Loadouts=require(Root.Shared.WeaponLoadouts)
 local Aircraft=require(Root.Shared.Aircraft)
 local Looks=require(Root.Shared.LooksRules)
+local EconomyRules=require(Root.Shared.EconomyRules)
 local Roster=require(Root.Shared.BotRosterRules)
 local HitShapes=require(script.Parent.HitShapes)
 local SkinFit=require(Root.Shared.SkinFit)
@@ -179,7 +180,13 @@ function Service:add(player,options)
  if not player then p.level,p.prestige=Ranks.botLevel(p.tier,tonumber(id:match("%d+$")) or #id) end -- the same bot keeps its rank (shared/Ranks)
  self.records[id]=self.records[id] or self:newRecord(p)
  self.pilots[key]=p;self.byId[id]=p;self:build(p)
- if typeof(player)=="Instance" then player:SetAttribute("Desk",desk.Name) end -- whose desk carries their tally marks (client DeskTally)
+ -- The desk shows its pilot's tally marks to everyone (client DeskTally): a player's own, as they change; a match bot's
+ -- made up as it sits down and earned at each match's end like a player's (RoundRuntime; Alan 2026-12-02: so bots look
+ -- like real players; desk only, nothing paid).
+ if typeof(player)=="Instance" then
+  local function mirror() desk:SetAttribute("TallyMarks",player:GetAttribute("TallyMarks") or 0) end
+  p.tallyWatch=player:GetAttributeChangedSignal("TallyMarks"):Connect(mirror);mirror()
+ elseif options.tally then p.tallyMarks=EconomyRules.botTallyStart(math.random(),math.random());desk:SetAttribute("TallyMarks",p.tallyMarks) end
  return p
 end
 function Service:newRecord(p)
@@ -316,7 +323,8 @@ end
 function Service:remove(p,cause)
  if p.model:GetAttribute("State")~="DESTROYED" then self:destroy(p,{kind="left"},cause) end
  p.model:Destroy();self.pilots[p.key]=nil;self.byId[p.id]=nil;self.seats[p.seat]=nil
- if typeof(p.player)=="Instance" and p.player:GetAttribute("Desk")==self.desks[p.seat].Name then p.player:SetAttribute("Desk",nil) end
+ if p.tallyWatch then p.tallyWatch:Disconnect() end
+ self.desks[p.seat]:SetAttribute("TallyMarks",nil)
  if self.onRemoved then self.onRemoved(p) end
  -- A lesson's targets and Pal go with their player.
  for _,other in pairs(self.pilots) do if other.foeOf==p.id then self:remove(other,cause) end end

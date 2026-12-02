@@ -91,6 +91,12 @@ function Spec.run()
 		assert(EconomyRules.tallyAdd(5, 11, true) == 2 and EconomyRules.tallyAdd(6, 11, true) == 1)
 		assert(EconomyRules.tallyAdd(1, 12, false) == 0 and EconomyRules.tallyAdd(nil, 12, true) == 1)
 	end)
+	test("bots sit down with tally marks like players who have been on a while", function()
+		assert(EconomyRules.botTallyStart(0, 0.9) == 0 and EconomyRules.botTallyStart(0.32, 0.9) == 0) -- a third have none
+		assert(EconomyRules.botTallyStart(0.5, 0) == 1 and EconomyRules.botTallyStart(0.5, 0.999999) == 19) -- the rest 1 to 19
+		assert(EconomyRules.botTallyStart(0.5, 0.5) == 5) -- half of them 5 or fewer
+		assert(EconomyRules.botTallyStart(0.5, 0.86) == 15 and EconomyRules.botTallyStart(0.5, 0.85) == 14) -- 1 in 7 at 15 or more
+	end)
 	return result
 end
 

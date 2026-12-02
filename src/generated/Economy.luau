@@ -319,7 +319,10 @@ return JSONTypes.map({
     ["status"] = "initial tuning, not measured retention or demand",
     ["stayed_xp"] = 60,
     ["tally"] = JSONTypes.map({
+        ["_bots"] = "Bots carry marks on their desks to look like real players (Alan 2026-12-02): bot_none_share of them sit down with none; the rest with 1 to bot_start_max, small numbers most often (1 + 19 r squared: about half 5 or fewer, 1 in 7 at 15 or more); then they earn like players. Desk only, nothing paid.",
         ["_comment"] = "docs/plan/TALLY-MARKS-PLAN.md (Alan 2026-12-01): a mark per properly played match, two in the top half of the match's scoreboard; each mark adds paper_per_mark of the match's Paper, up to max_marks; away_seconds away rubs them out.",
+        ["bot_none_share"] = 0.33,
+        ["bot_start_max"] = 19,
         ["max_marks"] = 20,
         ["paper_per_mark"] = 0.01,
         ["top_fraction"] = 0.5,

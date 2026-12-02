@@ -133,7 +133,9 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
   cuts (a shadow line inside, a lit lip), two bundles a row as on the report card, about three times the old size;
   not the bolder dark strokes, which read better from across the room but looked like sticks.
 - **Desk carving approved in Play** ("the tallys look good", 2026-12-02). **Bots get tally marks too**, "just so they
-  look like real players" (how many: a note for his OK first).
+  look like real players". His OK on the numbers ("go with those numbers"): a third of match bots sit down with none,
+  the rest 1 to 19, small numbers most often (about half 5 or fewer, 1 in 7 at 15 or more); then they earn by the
+  players' rule (one a match, two in the top half, up to 20); a bot keeps them while it sits at its desk; desk only.
 - **The Treasure Map chest's Spin works in Play** after the freeze fix ("the wheel spins, everything's fine with it",
   2026-12-02).
 

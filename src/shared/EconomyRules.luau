@@ -338,6 +338,14 @@ function EconomyRules.tallyAdd(place, count, completed)
 	return place <= count * DefaultEconomy.tally.top_fraction and 2 or 1
 end
 
+-- A bot's marks when it sits down (Alan 2026-12-02: bots carry marks so they look like real players; desk only): a
+-- share sit down with none, the rest 1 to bot_start_max, small numbers most often. none, spread: two numbers in [0, 1).
+function EconomyRules.botTallyStart(none, spread)
+	local tally = DefaultEconomy.tally
+	if none < tally.bot_none_share then return 0 end
+	return math.min(tally.bot_start_max, 1 + math.floor(tally.bot_start_max * spread * spread))
+end
+
 -- Inviter chests repeat forever (Alan 2026-11-30): the n-th friend who opened their gift pays inviter_chests[k], k
 -- climbing 1..5 and starting over; 0 = nobody yet. Also how many of the invite note's chests show filled (a full
 -- round stays full until the next friend).
