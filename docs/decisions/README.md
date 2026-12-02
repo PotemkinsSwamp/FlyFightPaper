@@ -134,3 +134,4 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-11-30: [Town rebuild: Alan's look at the 38 rebuilt buildings](2026-11-30-town-rebuild-look-review.md)
 - 2026-11-30: [Town look pass: a material for every piece, soft pencil edges, soft wall shading](2026-11-30-town-look-pass.md)
 - 2026-12-01: [Daily gift: earned by a played match, one free saved day, numbers after a research pass; the new account waits](2026-12-01-daily-gift-direction.md)
+- 2026-12-01: [Aim for the charts: a loop that keeps players online; research go](2026-12-01-aim-for-the-charts-loop.md)

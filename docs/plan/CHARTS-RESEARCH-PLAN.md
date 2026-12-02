@@ -1,6 +1,6 @@
 # Charts research plan
 
-**Status:** plan for Alan's go (2026-12-01). Alan: "being on the charts is what gets you players"; the first pass
+**Status:** go from Alan, running (2026-12-01; [decision](../decisions/2026-12-01-aim-for-the-charts-loop.md)). Alan: "being on the charts is what gets you players"; the first pass
 ([discovery research](../research/ROBLOX-DISCOVERY-2026-12-01.md)) said how Roblox ranks games, not how a game gets
 there, and wasn't thorough enough. This pass comes before the calendar and playtime map are finished
 ([daily gift plan](DAILY-GIFT-PLAN.md)); the first three minutes come after them.
@@ -37,7 +37,10 @@ there, and wasn't thorough enough. This pass comes before the calendar and playt
 2. **The first three minutes:** what holds a new player for one and three minutes, from game research and the top
    games' openings.
 3. **Days played:** calendars, streaks, reminders, timed events, weekly updates: what has evidence.
-4. **Friends on purpose, spend days, clicks:** what gets friends playing together, small repeat buys, and thumbnails
+4. **Loops that keep players online** (Alan's aim, from Steal an Egg at ~500,000 online): what makes a loop hold
+   people (losing things to others, a progression treadmill), idle play (does it count for charts and Home; Roblox's
+   idle kick; its rules), and the player count on the tile as a draw. Steal an Egg is a case study.
+5. **Friends on purpose, spend days, clicks:** what gets friends playing together, small repeat buys, and thumbnails
    and titles clicked (with Roblox's giveaway-title penalty in mind).
 - Builds on what we have: [player psychology](../research/PLAYER-PSYCHOLOGY-RESEARCH-2026-11-28.md),
   [release analysis](../research/RELEASE-ANALYSIS-2026-11-29.md), [Wings Fight teardown](../research/WINGS-FIGHT-TEARDOWN-2026-11-29.md).
@@ -52,8 +55,12 @@ Playing Now; Top Trending counts time spent); the calendar after day 28; what th
 - In this session: web-reading helpers for single pages and Claude's own reading of pictures. About 25-35 pages:
   roughly 1 million tokens, about 1% of a week's use (the 41-helper video teardown was ~19 million, 18%). No Codex,
   no Studio, no uploads, no money.
-- Optional, Alan's go: a small script that saves Roblox's public chart lists once a day for two weeks, to see how
-  fast games enter and leave Up-and-Coming and Top Revisited. Free; it needs this PC on and a daily run.
+- **The chart tracker (Alan's go, running):** `tools/chart_snapshot.py` saves every chart Roblox lists (26 lists: Top
+  Trending, Up-and-Coming, Top Revisited, Top Earning, Top Rated, the genre charts...) for PC and phone, all countries
+  and the US, with each game's place, players online, created date, visits and favourites, from Roblox's public lists
+  (no key, no account). One file a day in `.planning/charts/` (about 1.2 MB), first on 2026-12-01; it stops after
+  2026-12-15. The Claude app runs it daily at 6 pm (scheduled task "FlyFightPaper: save Roblox charts"; a missed day
+  runs when the app next opens). Shows how fast games enter, climb and leave each chart.
 
 ## Related
 [Discovery research](../research/ROBLOX-DISCOVERY-2026-12-01.md) · [Daily gift plan](DAILY-GIFT-PLAN.md) ·
