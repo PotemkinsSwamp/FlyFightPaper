@@ -236,9 +236,9 @@ return {
 	},
 	-- The Gift Calendar (the daily gift), cut from Alan's approved concept (.planning/daily-gift/build/pack.py):
 	-- the paper as two tiles and every other piece on one sheet (client/GiftCalendarLayout says where each sits).
-	-- Uploaded 2026-12-02 with Alan's go (assets/ui/dailygift/uploads/*-v2.json: layered and sharper, his notes).
-	dailygift = { sheets = { "rbxassetid://133389736540353", "rbxassetid://82222375956557" },
-		tiles = { "rbxassetid://121338670202447", "rbxassetid://134205925689436" } },
+	-- Uploaded 2026-12-02 with Alan's go (assets/ui/dailygift/uploads/*-v3.json: torn plates, his notes).
+	dailygift = { sheets = { "rbxassetid://94030709900303", "rbxassetid://101173400393271" },
+		tiles = { "rbxassetid://101157675449389", "rbxassetid://90711245226641" } },
 	-- The Treasure Map, cut from Alan's approved concept (.planning/playtime/cut_map.py, pack_map.py): the blue sheet as
 	-- 2x2 tiles and every other piece packed on two sheets (TreasureMapLayout says where each sits).
 	playtime = {
