@@ -1027,6 +1027,12 @@ Back to [HOME](../HOME.md)
 - **A paper screen built from cut pieces looks drawn-on until each piece casts a shadow** (2026-12-02, Alan: "layers
   on top of layers"): a black copy of the piece one layer down, offset a few pixels, at about 0.7 transparency (two
   copies for a softer edge), plus packing pieces at 1.5x with a little contrast and sharpening, matched the concept.
+- **An overlay screen must catch every tap** (2026-12-02, Gift Calendar): a see-through cover lets taps reach the menu's
+  buttons behind it (Alan hit Settings and Training). A full-screen transparent `TextButton` at the cover's bottom
+  ZIndex eats them; the overlay's own buttons sit above it. Give the overlay's ScreenGui a higher `DisplayOrder`.
+- **Never stretch torn paper** (2026-12-02): a 9-slice plate stretched sideways turns its torn edge into a straight
+  line ("like an index tab"). Draw plates at their own shape; `.planning/daily-gift/build/roughen.py` tears a
+  Codex plate's too-even edge into an irregular one with a light fibrous rim (keep the tear small: 2.5-5 px).
 - **Measure stretch (2026-11-09):** in Play, for every shown ImageLabel/ImageButton compare its AbsoluteSize shape with its
   ImageRectSize shape (the menu sheets set it): `(w/h) / (rectW/rectH)` off by more than 10% is a stretched picture.
   Open screens with the `DevScreen` player attribute. 2026-11-09 menus: 60 of 151 off; worst the Customize part cards
