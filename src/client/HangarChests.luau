@@ -349,16 +349,17 @@ local function progressPage(ctx, sheet)
 	local ui = ctx.ui
 	backButton(ctx, sheet, 160)
 	center(PaperUI.loud(ui.words(sheet, "GoalsTitle", "Earn treasure chests", 448, 132, 829, 76, 53)))
-	center(ui.words(sheet, "GoalsNote", "Claim your free gift each day in the Shop.", 216, 232, 1237, 59, 40))
+	center(ui.words(sheet, "GoalsNote", "Play a match each day to open your free gift.", 216, 232, 1237, 59, 40))
 	local streak = ctx.profile.dailyGift
-	for i, base in Daily.chests do
+	for i = 1, #Daily.rewards // 7 do -- the chest closing each week of the 28 days
+		local base = Daily.rewards[i * 7].chest
 		local y = 316 + (i - 1) * 85
 		chestPicture(ui, sheet, Looks.chest(base), 196, y, 132, 82, base.."Picture")
 		ui.words(sheet, base.."Rule", "Day " .. i * 7, 381, y + 10, 350, 62, 40)
 		PaperUI.loud(ui.words(sheet, base.."Reward", Chests.baseName(Looks.chest(base)) .. " chest", 800, y + 10, 570, 62, 43))
 	end
 	local day = streak and Rules.dailyGiftDay(streak, math.floor(workspace:GetServerTimeNow()/86400)) or 1
-	center(ui.words(sheet, "Streak", "Day " .. day .. " of 28. Missing a daily claim restarts the streak.", 190, 666, 1289, 62, 37))
+	center(ui.words(sheet, "Streak", "Day " .. day .. " of 28. A missed day can be saved.", 190, 666, 1289, 62, 37))
 	center(ui.words(sheet, "Mission", "Daily and weekly missions earn chests too. Open Missions from the main menu.", 115, 761, 1440, 70, 38))
 end
 

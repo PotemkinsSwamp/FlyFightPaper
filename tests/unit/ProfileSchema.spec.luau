@@ -55,10 +55,11 @@ function Spec.run()
 	test("schema 16 adds two free emote picks and preserves every old field",function()
 		local old=fresh();old.schemaVersion=16;old.emotes=nil;old.playtime=nil
 		old.paperMilli=123456;old.looks.owned.confetti=true;old.looks.trail="confetti"
-		old.dailyGift={next=6,lastDay=20700};old.receiptIds.earlier=true
+		old.dailyGift={next=6,lastDay=20700};old.receiptIds.earlier=true;old.seenAt=nil;old.tallyMarks=nil
 		local before=Schema.canonical(old)
 		local expected=assert(Schema.copy(old));expected.schemaVersion=Schema.VERSION
 		expected.emotes={owned={},leader="ToyPilot",runnerUp="GoodGame"}
+		expected.dailyGift={next=6,lastDay=20700,playedDay=-1,freeSaveDay=0};expected.seenAt=0;expected.tallyMarks=0
 		expected.playtime={day=-1,seconds=0,taken=0}
 		local migrated=assert(Schema.migrate(Schema.freeze(old),catalog))
 		assert(Schema.canonical(migrated)==Schema.canonical(expected) and Schema.canonical(old)==before)
@@ -74,7 +75,7 @@ function Spec.run()
 			function(p) p.playtime.day=1.5 end,
 			function(p) p.playtime.seconds=nil end,
 			function(p) p.playtime.seconds=-1 end,
-			function(p) p.playtime.seconds=Playtime.CAP+1 end,
+			function(p) p.playtime.seconds=Playtime.CARRY+1 end, -- (one more map can wait past the treasure)
 			function(p) p.playtime.seconds=1.5 end,
 			function(p) p.playtime.taken=nil end,
 			function(p) p.playtime.taken=-1 end,
@@ -84,7 +85,7 @@ function Spec.run()
 		}) do
 			local p=fresh();change(p);assert(not Schema.validate(p,catalog))
 		end
-		local p=fresh();p.playtime={day=0,seconds=Playtime.CAP,taken=65535}
+		local p=fresh();p.playtime={day=0,seconds=Playtime.CARRY,taken=65535}
 		assert(Schema.validate(p,catalog))
 	end)
 	test("emote saves require a paid ownership set and valid picks for both slots",function()

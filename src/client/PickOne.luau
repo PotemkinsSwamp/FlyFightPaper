@@ -37,9 +37,8 @@ local WIDER, TALLER = 1.07, 1.03
 local KEPT = 0.99 -- a picture nothing draws is dropped by the engine: "hidden" ones stay drawn, all but see-through
 local LIGHT = 0.4 -- the rays lie on the open lid, behind the prizes: this see-through
 
-function PickOne.length(seconds) -- 1800 -> "30 min", 3600 -> "1 h", 5400 -> "1 h 30"
-	local h, m = seconds // 3600, (seconds % 3600) // 60
-	return h == 0 and (m .. " min") or m == 0 and (h .. " h") or (h .. " h " .. m)
+function PickOne.length(seconds) -- in minutes only, never hours (Alan 2026-12-01): 1800 -> "30 min", 3840 -> "64 min"
+	return (seconds // 60) .. " min"
 end
 local length = PickOne.length
 -- A prize's name as the wheel writes it, in lines (a config prize: paper, a boost pair, or a chest).

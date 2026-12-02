@@ -62,41 +62,56 @@
     "group_chest": "sticker"
   },
   "daily_gift": {
+    "_comment": "docs/plan/DAILY-GIFT-PLAN.md (Alan 2026-12-01): one gift a UTC day, opened by the day's first properly played match; 28 days that climb, then round from loop_from_day. A missed day can be saved (free every free_save_days, else save_robux_per_day each, up to max_saved_days); a miss not saved moves the row back back_days (never below day 1). The ladder row used is the last one whose rank is at most the player's prestige.",
     "rewards": [
-      {"paper": 100},
-      {"paper": 150},
-      {"xp_seconds": 900},
-      {"paper": 250},
-      {"paper": 300},
-      {"paper_seconds": 900},
-      {"chest": true}
+      {"paper": 200}, {"paper": 250}, {"xp_seconds": 900}, {"paper": 300}, {"paper": 350}, {"paper_seconds": 900}, {"chest": "paper"},
+      {"paper": 400}, {"paper": 450}, {"xp_seconds": 1800}, {"paper": 500}, {"paper": 550}, {"paper_seconds": 1800}, {"chest": "sticker"},
+      {"paper": 600}, {"paper": 650}, {"xp_seconds": 2700}, {"paper": 700}, {"paper": 750}, {"paper_seconds": 2700}, {"chest": "blue_ribbon"},
+      {"paper": 800}, {"paper": 850}, {"xp_seconds": 3600}, {"paper": 900}, {"paper": 950}, {"paper_seconds": 3600}, {"chest": "golden_star"}
     ],
-    "chests": ["paper", "sticker", "blue_ribbon", "golden_star"],
-    "boost_covered_paper": 500
+    "loop_from_day": 15,
+    "save_robux_per_day": 25,
+    "max_saved_days": 7,
+    "prestige_ladder": [
+      {"rank": 0, "back_days": 28, "free_save_days": 14},
+      {"rank": 1, "back_days": 21, "free_save_days": 14},
+      {"rank": 2, "back_days": 14, "free_save_days": 14},
+      {"rank": 3, "back_days": 7, "free_save_days": 14},
+      {"rank": 5, "back_days": 7, "free_save_days": 10},
+      {"rank": 10, "back_days": 7, "free_save_days": 7}
+    ]
   },
   "playtime": {
-    "box_seconds": 450,
+    "_comment": "docs/plan/PLAYTIME-REWARDS-PLAN.md (Alan 2026-12-01): 16 stops every 4 minutes, the treasure at 64; the map starts over when the treasure is opened, or on a join after away_seconds away with no treasure waiting.",
+    "box_seconds": 240,
     "idle_seconds": 120,
     "max_add_seconds": 600,
     "boost_covered_paper_per_hour": 2000,
     "boxes": [
-      {"paper": 100}, {"xp_seconds": 300}, {"paper": 100}, {"paper_seconds": 900},
-      {"paper": 150}, {"xp_seconds": 300}, {"paper": 150}, {"paper": 400},
-      {"paper": 200}, {"xp_seconds": 300}, {"paper": 200}, {"xp_seconds": 1800},
-      {"paper": 250}, {"xp_seconds": 300}, {"paper": 250}, {"chest": true}
+      {"paper": 25}, {"xp_seconds": 300}, {"paper": 25}, {"paper": 100},
+      {"paper": 25}, {"xp_seconds": 300}, {"paper": 25}, {"paper_seconds": 300},
+      {"paper": 50}, {"xp_seconds": 300}, {"paper": 50}, {"paper": 150},
+      {"paper": 50}, {"xp_seconds": 300}, {"paper": 50}, {"chest": true}
     ],
     "chest": {
-      "paper": {"paper": 3000},
-      "boosts": {"paper_seconds": 3600, "xp_seconds": 3600},
+      "paper": {"paper": 2000},
+      "boosts": {"paper_seconds": 1800, "xp_seconds": 1800},
       "wheel": [
-        {"weight": 30, "prize": {"paper": 3000}},
-        {"weight": 27, "prize": {"paper_seconds": 3600, "xp_seconds": 3600}},
-        {"weight": 25, "prize": {"chest": "sticker"}},
-        {"weight": 10, "prize": {"paper": 5000}},
-        {"weight": 6, "prize": {"chest": "blue_ribbon"}},
-        {"weight": 2, "prize": {"chest": "golden_star"}}
+        {"weight": 90, "prize": {"paper": 2000}},
+        {"weight": 70, "prize": {"paper_seconds": 1800, "xp_seconds": 1800}},
+        {"weight": 15, "prize": {"chest": "sticker"}},
+        {"weight": 20, "prize": {"paper": 4000}},
+        {"weight": 4, "prize": {"chest": "blue_ribbon"}},
+        {"weight": 1, "prize": {"chest": "golden_star"}}
       ]
     }
+  },
+  "away_seconds": 900,
+  "tally": {
+    "_comment": "docs/plan/TALLY-MARKS-PLAN.md (Alan 2026-12-01): a mark per properly played match, two in the top half of the match's scoreboard; each mark adds paper_per_mark of the match's Paper, up to max_marks; away_seconds away rubs them out.",
+    "paper_per_mark": 0.01,
+    "max_marks": 20,
+    "top_fraction": 0.5
   },
   "starter_pack": {
     "chest": "paper",

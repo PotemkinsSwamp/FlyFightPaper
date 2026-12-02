@@ -54,15 +54,59 @@ function Rules.isMatchDoubleKey(key)
     local offer=type(key)=="string" and expected[key]
     return offer and offer.benefit=="match_double" or false
 end
--- The saved next slot ranges from 1 to 28. The six ordinary gifts repeat each week.
-function Rules.dailyGiftDay(gift, today)
-	if today == gift.lastDay then return (gift.next - 2) % 28 + 1 end
-	if gift.lastDay >= 0 and today > gift.lastDay + 1 then return 1 end
-	return gift.next
+-- The daily gift (Alan 2026-12-01, docs/plan/DAILY-GIFT-PLAN.md). gift = {next, lastDay, playedDay, freeSaveDay}:
+-- next = the row's day paid next (1-28; 29 = round again from loop_from_day, so the day just opened stays readable); lastDay = the UTC day the streak is good through (a gift opened, or missed days
+-- saved or dropped); playedDay = the last UTC day with a properly played match; freeSaveDay = the first day a free save is
+-- there. Pure functions: each returns a new table.
+local Gift = EconomyConfig.daily_gift
+local function giftWith(gift, changes)
+	local copy = { next = gift.next, lastDay = gift.lastDay, playedDay = gift.playedDay, freeSaveDay = gift.freeSaveDay }
+	for k, v in pairs(changes) do copy[k] = v end
+	return copy
+end
+local function upcoming(gift) return gift.next > #Gift.rewards and Gift.loop_from_day or gift.next end
+function Rules.giftLadder(prestige) -- the prestige ladder's row: the last one whose rank is at most the player's
+	local row = Gift.prestige_ladder[1]
+	for _, entry in ipairs(Gift.prestige_ladder) do if entry.rank <= (prestige or 0) then row = entry end end
+	return row
+end
+function Rules.giftMissed(gift, today) -- missed days waiting on an answer; none while there's nothing to lose (day 1)
+	if gift.lastDay < 0 or upcoming(gift) == 1 then return 0 end
+	return math.max(0, today - gift.lastDay - 1)
 end
 function Rules.dailyGiftReward(day)
-	if day % 7 == 0 then return {chest=EconomyConfig.daily_gift.chests[day/7]} end
-	return EconomyConfig.daily_gift.rewards[(day-1)%7+1]
+	return Gift.rewards[day]
+end
+function Rules.dailyGiftDay(gift, today) -- the row's day to show: today's once it's opened, else the next one
+	if today == gift.lastDay then return gift.next - 1 end
+	return upcoming(gift)
+end
+-- Missed days that can be saved: (paid days, 1 if the free save covers one). nil when nothing waits or too many missed.
+function Rules.giftSaveCost(gift, today)
+	local missed = Rules.giftMissed(gift, today)
+	if missed < 1 or missed > Gift.max_saved_days then return nil end
+	local free = today >= gift.freeSaveDay and 1 or 0
+	return missed - free, free
+end
+function Rules.giftSaved(gift, today, prestige)
+	local _, free = Rules.giftSaveCost(gift, today)
+	if not free then return nil end
+	return giftWith(gift, { lastDay = today - 1,
+		freeSaveDay = free == 1 and today + Rules.giftLadder(prestige).free_save_days or gift.freeSaveDay })
+end
+function Rules.giftDropped(gift, today, prestige) -- missed days not saved: back back_days, never below day 1
+	if Rules.giftMissed(gift, today) == 0 then return nil end
+	return giftWith(gift, { next = math.max(1, upcoming(gift) - Rules.giftLadder(prestige).back_days), lastDay = today - 1 })
+end
+-- After a properly played match (played) or an answer about missed days: the gift opens if today's hasn't, a proper
+-- match was played today and no missed days wait on an answer. More than max_saved_days missed can't be saved: dropped.
+-- Returns the new gift and the reward (nil when it doesn't open).
+function Rules.giftAfter(gift, today, played, prestige)
+	if played then gift = giftWith(gift, { playedDay = today }) end
+	if Rules.giftMissed(gift, today) > 0 and not Rules.giftSaveCost(gift, today) then gift = Rules.giftDropped(gift, today, prestige) end
+	if gift.lastDay >= today or gift.playedDay ~= today or Rules.giftMissed(gift, today) > 0 then return gift, nil end
+	local day = upcoming(gift)
+	return giftWith(gift, { next = day + 1, lastDay = today }), Gift.rewards[day]
 end
 function Rules.starterPackEnds(profile,now)
     local pack=profile.starterPack

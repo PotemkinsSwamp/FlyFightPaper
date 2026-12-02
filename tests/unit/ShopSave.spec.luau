@@ -40,7 +40,7 @@ local function fixture(options)
   local offer=assert(Commerce.catalog(require(Root.Generated.Commerce))).byKey[key]
   return self:apply({kind="receipt",receiptId=id or "receipt/"..key,grant=Commerce.operation(assert(offer))})
  end
- function f:claim(day)return self:apply({kind="dailyGift",day=day or math.floor(self.now/DAY)})end
+ function f:claim(day)return self:apply({kind="dailyGift",day=day or math.floor(self.now/DAY),played=true})end -- a properly played match
  function f:rejoin()
   assert(self.profile:EndSession());self.service:detach("user")
   self.profile=Fake.new(self.profile.LastSavedData)
@@ -259,54 +259,54 @@ function Spec.run()
  end)
  test("daily gift claims pay once per UTC day and a repeated operation returns its original result",function()
   local f=fixture();local first,op=f:claim()
-  assert(first.status=="ok" and first.value.type=="DailyGiftClaimed" and first.value.paper==100,first.code)
+  assert(first.status=="ok" and first.value.type=="DailyGiftClaimed" and first.value.paper==200,first.code)
   local after=Schema.canonical(f.profile.Data)
   local retry=f.service:apply("user",op)
-  assert(retry.status=="ok" and retry.value.paper==100 and Schema.canonical(f.profile.Data)==after)
+  assert(retry.status=="ok" and retry.value.paper==200 and Schema.canonical(f.profile.Data)==after)
   local again=f:claim()
-  assert(again.status=="error" and again.code=="daily_gift_claimed" and Schema.canonical(f.profile.Data)==after)
+  assert(again.status=="ok" and again.value.type=="DailyGiftWaiting" and f.profile.Data.paperMilli==200000)
   assert(f.profile.Data.dailyGift.next==2 and f.profile.Data.dailyGift.lastDay==20000)
-  assert(f.profile.Data.paperMilli==100000 and f.profile.Data.earnedPaperMilli==100000 and f.profile.Data.purchasedPaperMilli==0)
+  assert(f.profile.Data.paperMilli==200000 and f.profile.Data.earnedPaperMilli==200000 and f.profile.Data.purchasedPaperMilli==0)
   assert(f.player.attributes.DailyGiftNext==1 and not f.player.attributes.DailyGiftReady)
   assert(f.player.attributes.DailyGiftSecondsLeft==DAY-100 and f.player.attributes.BuysToday==0)
  end)
- test("the next UTC day is claimable at midnight and a missed day restarts the month",function()
+ test("the next UTC day is claimable at midnight and too many missed days drop the row back",function()
   local f=fixture();assert(f:claim().status=="ok")
   f.now=20001*DAY;f.runtime:update(f.entry)
   assert(f.player.attributes.DailyGiftReady and f.player.attributes.DailyGiftSecondsLeft==0 and f.player.attributes.DailyGiftNext==2)
-  assert(f:claim().value.paper==150 and f.profile.Data.dailyGift.next==3)
-  f.now+=20*DAY
-  assert(f:claim().value.paper==100 and f.profile.Data.dailyGift.next==2)
+  assert(f:claim().value.paper==250 and f.profile.Data.dailyGift.next==3)
+  f.now+=20*DAY -- 19 missed: more than 7 can't be saved, so the row goes back (to day 1 without prestige)
+  assert(f:claim().value.paper==200 and f.profile.Data.dailyGift.next==2)
   assert(f.profile.Data.boosts.xpSeconds==0)
  end)
- test("four consecutive weeks award each choice of chest once and the following day restarts",function()
+ test("four consecutive weeks award each choice of chest once and the following day goes round from day 15",function()
   local f=fixture()
   local milestones={[7]="paper",[14]="sticker",[21]="blue_ribbon",[28]="golden_star"}
   for day=1,28 do
    local claimed=f:claim()
    assert(claimed.status=="ok" and claimed.value.chest==milestones[day],claimed.code)
-   assert(f:claim().code=="daily_gift_claimed" and f.profile.Data.dailyGift.next==day%28+1)
+   assert(f:claim().value.type=="DailyGiftWaiting" and f.profile.Data.dailyGift.next==day+1)
    if milestones[day] then
     assert(f.profile.Data.chests.stock[milestones[day]]==1)
     f:rejoin()
    end
    f.now+=DAY
   end
-  assert(f.profile.Data.paperMilli==3200000 and f.profile.Data.earnedPaperMilli==3200000)
-  assert(f.profile.Data.boosts.xpSeconds==3600 and f.profile.Data.boosts.paperSeconds==3600)
+  assert(f.profile.Data.paperMilli==9200000 and f.profile.Data.earnedPaperMilli==9200000)
+  assert(f.profile.Data.boosts.xpSeconds==9000 and f.profile.Data.boosts.paperSeconds==9000)
   assert(next(f.profile.Data.receiptIds)==nil and f.player.attributes.BuysToday==0)
-  assert(f:claim().value.paper==100 and f.profile.Data.dailyGift.next==2)
+  assert(f:claim().value.paper==600 and f.profile.Data.dailyGift.next==16)
  end)
  test("daily Paper is earned Paper at a fixed amount despite active or permanent boosts",function()
   for _,permanent in ipairs({false,true}) do
    local f=fixture({setup=function(p)p.boosts.paperSeconds=900;p.boosts.permanentPaper=permanent end})
    assert(f:claim().status=="ok")
-   assert(f.profile.Data.paperMilli==100000 and f.profile.Data.earnedPaperMilli==100000 and f.profile.Data.purchasedPaperMilli==0)
+   assert(f.profile.Data.paperMilli==200000 and f.profile.Data.earnedPaperMilli==200000 and f.profile.Data.purchasedPaperMilli==0)
    assert(f.profile.Data.boosts.paperSeconds==900)
   end
  end)
  test("daily timed gifts extend the shared clock and permanent coverage gives earned Paper instead",function()
-  local worth=EconomyConfig.daily_gift.boost_covered_paper
+  local worth=math.floor(EconomyConfig.playtime.boost_covered_paper_per_hour*900/3600) -- the playtime map's rate
   for _,resource in ipairs({"xp","paper"}) do
    for _,permanent in ipairs({false,true}) do
     local field=resource=="xp" and "xpSeconds" or "paperSeconds"
@@ -412,7 +412,7 @@ function Spec.run()
  test("failed grants roll back the entire bundle first-buy flag receipt count and boost preview",function()
   for _,kind in ipairs({"starterPack","purchasedPaper","dailyGift"}) do
    local f=fixture({setup=function(p)p.paperMilli=Economy.MAX_SAFE_INTEGER end})
-   local input=kind=="dailyGift" and {kind=kind,day=20000} or {kind="receipt",receiptId="overflow",grant=kind=="starterPack" and {kind=kind} or {kind=kind,wholePaper=1500,packKey="paper_pack_1500"}}
+   local input=kind=="dailyGift" and {kind=kind,day=20000,played=true} or {kind="receipt",receiptId="overflow",grant=kind=="starterPack" and {kind=kind} or {kind=kind,wholePaper=1500,packKey="paper_pack_1500"}}
    local before=Schema.canonical(f.profile.Data);local clock=f.service.sessions.user.clock
    assert(f:apply(input).status=="error" and Schema.canonical(f.profile.Data)==before)
    assert(f.service.sessions.user.clock==clock and clock.state.xpSeconds==0 and clock.revision==0)
@@ -458,7 +458,7 @@ function Spec.run()
    assert(f:apply(input).code=="studio_only" and Schema.canonical(f.profile.Data)==before)
   end
  end)
- test("Hangar daily claims use server time ignore client reward data and report actual grants",function()
+ test("Hangar gift answers use server time, ignore client reward data and report the result",function()
   local f=fixture();local inputs={}
   local profiles={view=function()return f.service:view("user").value end}
   function profiles:enqueue(_,input,_,callback)
@@ -467,12 +467,13 @@ function Spec.run()
   end
   local hangar=Hangar.new({catalog=f.catalog},profiles,nil,{unix=function()return f.now end})
   hangar:handle(f.player,"claimDailyGift",{day=999999,paper=999999})
-  assert(inputs[1].kind=="dailyGift" and inputs[1].day==20000 and inputs[1].paper==nil)
-  assert(f.player.attributes.MenuMessage=="Gift claimed: +100 Paper.")
-  hangar:handle(f.player,"claimDailyGift");assert(f.player.attributes.MenuMessage=="Already claimed today. Come back tomorrow.")
-  f.now+=DAY;hangar:handle(f.player,"claimDailyGift")
-  f.now+=DAY;hangar:handle(f.player,"claimDailyGift")
-  assert(f.player.attributes.MenuMessage=="Gift claimed: 15 minutes of 2x XP.")
+  assert(#inputs==0 and f.player.attributes.MenuMessage=="Play a match to open today's gift.")
+  hangar:handle(f.player,"claimDailyGift","drop")
+  assert(inputs[1].kind=="dailyGift" and inputs[1].day==20000 and inputs[1].choice=="drop" and inputs[1].paper==nil)
+  assert(f.player.attributes.MenuMessage=="Your streak is safe.")
+  assert(f:claim().status=="ok");f.now+=2*DAY;f:claim() -- day 1 opened, then a missed day
+  hangar:handle(f.player,"claimDailyGift","save")
+  assert(f.player.attributes.MenuMessage=="Gift claimed: +250 Paper.")
  end)
  test("Hangar accepts only mission slots and reports the saved result and swap shortfall",function()
   local f=fixture()

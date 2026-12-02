@@ -1,0 +1,97 @@
+-- The daily gift's 28 days and missed days (docs/plan/DAILY-GIFT-PLAN.md) and tally marks
+-- (docs/plan/TALLY-MARKS-PLAN.md), Alan 2026-12-01.
+local Root = game.ReplicatedStorage.FlyFightPaper
+local Rules = require(Root.Shared.CommerceRules)
+local EconomyRules = require(Root.Shared.EconomyRules)
+local Gift = require(Root.Generated.Economy).daily_gift
+local Suite = require(script.Parent.Parent.fixtures.Suite)
+local Spec = {}
+local TODAY = 20000
+
+local function gift(next, lastDay, playedDay, freeSaveDay)
+	return table.freeze({ next = next, lastDay = lastDay, playedDay = playedDay or -1, freeSaveDay = freeSaveDay or 0 })
+end
+
+function Spec.run()
+	local result, test = Suite.new()
+	test("the 28 days climb: every kind of gift pays more each week, chests on days 7, 14, 21 and 28", function()
+		assert(#Gift.rewards == 28)
+		local paper, lastPaper, lastXP, lastBoost = 0, 0, 0, 0
+		for day, reward in ipairs(Gift.rewards) do
+			if reward.paper then assert(reward.paper > lastPaper); lastPaper = reward.paper; paper += reward.paper end
+			if reward.xp_seconds then assert(reward.xp_seconds > lastXP); lastXP = reward.xp_seconds end
+			if reward.paper_seconds then assert(reward.paper_seconds > lastBoost); lastBoost = reward.paper_seconds end
+			assert((reward.chest ~= nil) == (day % 7 == 0))
+		end
+		assert(paper == 9200 and Gift.rewards[1].paper == 200 and Gift.rewards[27].paper_seconds == 3600)
+		for week, chest in ipairs({ "paper", "sticker", "blue_ribbon", "golden_star" }) do assert(Gift.rewards[week * 7].chest == chest) end
+	end)
+	test("a properly played match opens today's gift once; no match, no gift", function()
+		local fresh = gift(1, -1)
+		local waiting, none = Rules.giftAfter(fresh, TODAY, false, 0)
+		assert(none == nil and waiting.next == 1 and waiting.playedDay == -1)
+		local opened, reward = Rules.giftAfter(fresh, TODAY, true, 0)
+		assert(reward.paper == 200 and opened.next == 2 and opened.lastDay == TODAY and opened.playedDay == TODAY)
+		assert(Rules.dailyGiftDay(opened, TODAY) == 1 and Rules.dailyGiftDay(opened, TODAY + 1) == 2)
+		local again, second = Rules.giftAfter(opened, TODAY, true, 0)
+		assert(second == nil and again.next == 2)
+		local tomorrow, next = Rules.giftAfter(opened, TODAY + 1, true, 0)
+		assert(next.paper == 250 and tomorrow.next == 3)
+	end)
+	test("after day 28 the row goes round from day 15", function()
+		local opened, reward = Rules.giftAfter(gift(28, TODAY - 1), TODAY, true, 0)
+		assert(reward.chest == "golden_star" and opened.next == 29 and Rules.dailyGiftDay(opened, TODAY) == 28)
+		assert(Rules.dailyGiftDay(opened, TODAY + 1) == 15)
+		local looped, again = Rules.giftAfter(opened, TODAY + 1, true, 0)
+		assert(again.paper == Gift.rewards[15].paper and looped.next == 16)
+	end)
+	test("missed days wait on an answer: the free save covers one, the rest need Robux", function()
+		local missedTwo = gift(10, TODAY - 3)
+		assert(Rules.giftMissed(missedTwo, TODAY) == 2)
+		local waits, none = Rules.giftAfter(missedTwo, TODAY, true, 0)
+		assert(none == nil and waits.playedDay == TODAY and waits.next == 10)
+		local paid, free = Rules.giftSaveCost(missedTwo, TODAY)
+		assert(paid == 1 and free == 1)
+		local noFree = gift(10, TODAY - 3, -1, TODAY + 1)
+		paid, free = Rules.giftSaveCost(noFree, TODAY)
+		assert(paid == 2 and free == 0)
+		assert(Rules.giftSaveCost(gift(10, TODAY - 9), TODAY) == nil) -- 8 missed: too many to save
+		assert(Rules.giftMissed(gift(1, TODAY - 5), TODAY) == 0) -- on day 1 there's nothing to lose
+		assert(Rules.giftMissed(gift(10, -1), TODAY) == 0)
+	end)
+	test("a saved day keeps the row and starts the free save's wait, shorter with prestige", function()
+		local missedOne = gift(10, TODAY - 2, TODAY)
+		local saved = Rules.giftSaved(missedOne, TODAY, 0)
+		assert(saved.next == 10 and saved.lastDay == TODAY - 1 and saved.freeSaveDay == TODAY + 14)
+		local _, reward = Rules.giftAfter(saved, TODAY, false, 0)
+		assert(reward == Gift.rewards[10])
+		for prestige, wait in pairs({ [4] = 14, [5] = 10, [9] = 10, [10] = 7 }) do
+			assert(Rules.giftSaved(missedOne, TODAY, prestige).freeSaveDay == TODAY + wait)
+		end
+		assert(Rules.giftSaved(gift(10, TODAY - 1), TODAY, 0) == nil) -- nothing missed
+	end)
+	test("a miss not saved moves the row back by the prestige ladder, never below day 1", function()
+		for prestige, day in pairs({ [0] = 1, [1] = 1, [2] = 6, [3] = 13, [7] = 13 }) do
+			local dropped = Rules.giftDropped(gift(20, TODAY - 2), TODAY, prestige)
+			assert(dropped.next == day and dropped.lastDay == TODAY - 1)
+		end
+		assert(Rules.giftDropped(gift(29, TODAY - 2), TODAY, 3).next == 8) -- round again: day 15 back 7
+		-- 8 missed can't be saved: the next match drops the row and opens that day's gift.
+		local opened, reward = Rules.giftAfter(gift(20, TODAY - 9), TODAY, true, 3)
+		assert(opened.next == 14 and opened.lastDay == TODAY and reward == Gift.rewards[13])
+	end)
+	test("tally marks add 1% of the match's Paper each, up to 20", function()
+		assert(EconomyRules.tallyBonusPaper(400, 7) == 28 and EconomyRules.tallyBonusPaper(400, 25) == 80)
+		assert(EconomyRules.tallyBonusPaper(400, 0) == 0 and EconomyRules.tallyBonusPaper(0, 5) == 0)
+		assert(EconomyRules.tallyBonusPaper(0 / 0, 5) == 0 and EconomyRules.tallyBonusPaper(400, nil) == 0)
+	end)
+	test("a properly played match draws a mark, two in the top half of the scoreboard", function()
+		assert(EconomyRules.tallyAdd(1, 12, true) == 2 and EconomyRules.tallyAdd(6, 12, true) == 2)
+		assert(EconomyRules.tallyAdd(7, 12, true) == 1 and EconomyRules.tallyAdd(12, 12, true) == 1)
+		assert(EconomyRules.tallyAdd(5, 11, true) == 2 and EconomyRules.tallyAdd(6, 11, true) == 1)
+		assert(EconomyRules.tallyAdd(1, 12, false) == 0 and EconomyRules.tallyAdd(nil, 12, true) == 1)
+	end)
+	return result
+end
+
+return Spec

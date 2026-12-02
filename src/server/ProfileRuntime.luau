@@ -17,7 +17,7 @@ local Playtime=require(Root.Shared.PlaytimeRules)
 local Gameplay=require(Root.Generated.Gameplay)
 local Config=require(Root.Generated.Server).profiles
 local Runtime={};Runtime.__index=Runtime
-local rewardKinds={contribution=true,finalBonus=true,qualification=true,statistics=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true}
+local rewardKinds={tally=true,contribution=true,finalBonus=true,qualification=true,statistics=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true}
 function Runtime.new(catalog)
  ProfileStore.SetConstant("AUTO_SAVE_PERIOD",Config.auto_save_seconds)
  ProfileStore.SetConstant("START_SESSION_TIMEOUT",Config.load_timeout_seconds)
@@ -43,7 +43,7 @@ function Runtime.new(catalog)
  Players.PlayerRemoving:Connect(function(player)
   -- Later removal callbacks may still award a valid contribution. Drain them before ending.
   local e=self.entries[player]
-  if e then self:rememberRewardMultipliers(player,e);e.leaving=true;e.releaseAt=os.clock();self.service:setProducerConnected(e.account,false) end
+  if e then self:seen(player);self:rememberRewardMultipliers(player,e);e.leaving=true;e.releaseAt=os.clock();self.service:setProducerConnected(e.account,false) end
  end)
  for _,player in Players:GetPlayers() do self:load(player) end
  game:BindToClose(function()
@@ -55,9 +55,13 @@ function Runtime.new(catalog)
  end)
  return self
 end
+function Runtime:seen(player) -- the leaving time, for the 15 minutes away (tally marks, playtime map)
+ local now=self.service.unix()
+ if Schema.integer(now) and now>0 then self:enqueue(player,{kind="seen",at=now}) end
+end
 function Runtime:release(player)
  local e=self.entries[player]
- if e then self:rememberRewardMultipliers(player,e);e.leaving=true;e.releaseAt=0;self.service:setProducerConnected(e.account,false) end
+ if e then self:seen(player);self:rememberRewardMultipliers(player,e);e.leaving=true;e.releaseAt=0;self.service:setProducerConnected(e.account,false) end
 end
 function Runtime:rememberRewardMultipliers(player,e)
  local capture=self.service:producerCapture(e.account)
@@ -127,9 +131,17 @@ function Runtime:load(player)
    self:devAccount(e,not (typeof(player)=="Instance" and workspace:GetAttribute("DevAccountLevel")))
    attached=self.service:view(e.account)
   end
-  -- The playtime chart's day is the day this session started: it never resets mid-session.
-  e.playtimeDay=math.floor(self.service.unix()/86400)
   e.loaded=true;e.snapshot=attached.value;e.lastSavedVersion=profile.LastSavedData and profile.LastSavedData.version or -1
+  -- The playtime map (Alan 2026-12-01): after away_seconds away it starts over, unless its treasure waits; the stops
+  -- already earned on the old map are taken for the player first (an earned prize is never lost).
+  local map=attached.value.playtime
+  e.playtimeMap=map.day
+  if Playtime.startsOver(map,self.service:awaySeconds(e.account) or 0) then
+   for box=1,Playtime.BOX_COUNT-1 do
+    if Playtime.canTake(map,box) then self:enqueue(player,{kind="playtimeBox",day=map.day,box=box}) end
+   end
+   e.playtimeMap=map.day+1
+  end
   if self.cosmeticOwners then self.cosmeticOwners:observe(e,attached.value) end
   profile.OnSave:Connect(function()
    self:flush(e)
@@ -325,14 +337,23 @@ function Runtime:update(e)
  e.player:SetAttribute("EmoteRunnerUp",Emotes.worn(emotes,"runner_up"))
  e.player:SetAttribute("Graduated",e.snapshot.qualification.count>=Gameplay.bots.rookie_qualifying_matches)
  local now=self.service.unix();local day=math.floor(now/86400)
- local ready=day>e.snapshot.dailyGift.lastDay
- local giftDay=Commerce.dailyGiftDay(e.snapshot.dailyGift,day)
+ -- The daily gift (docs/plan/DAILY-GIFT-PLAN.md): Ready = today's isn't opened yet (a played match opens it); Missed =
+ -- missed days waiting on an answer; SavePaid = Robux days to save them (none when they can't be saved), SaveFree = the
+ -- free save covers one.
+ local gift=e.snapshot.dailyGift
+ local ready=day>gift.lastDay
+ local giftDay=Commerce.dailyGiftDay(gift,day)
+ local paidDays,free=Commerce.giftSaveCost(gift,day)
  e.player:SetAttribute("DailyGiftNext",(giftDay-1)%7+1)
  e.player:SetAttribute("DailyGiftStreakDay",giftDay)
  e.player:SetAttribute("DailyGiftReady",ready)
  e.player:SetAttribute("DailyGiftSecondsLeft",ready and 0 or 86400-now%86400)
+ e.player:SetAttribute("DailyGiftMissed",Commerce.giftMissed(gift,day))
+ e.player:SetAttribute("DailyGiftSavePaid",paidDays)
+ e.player:SetAttribute("DailyGiftSaveFree",free==1)
+ e.player:SetAttribute("TallyMarks",e.snapshot.tallyMarks)
  e.player:SetAttribute("StarterPackEnds",Commerce.starterPackEnds(e.snapshot,now))
- local chart=Playtime.forDay(e.snapshot.playtime,e.playtimeDay or day) or Playtime.fresh(day)
+ local chart=Playtime.forDay(e.snapshot.playtime,self:playtimeMap(e.player) or e.snapshot.playtime.day) or e.snapshot.playtime
  e.player:SetAttribute("PlaytimeSeconds",chart.seconds)
  e.player:SetAttribute("PlaytimeTaken",chart.taken)
  e.player:SetAttribute("PlaytimeReady",Playtime.ready(chart))
@@ -348,8 +369,8 @@ function Runtime:view(player,refreshMissions)
  local current=self.service:view(e.account,refreshMissions)
  return current.status=="ok" and current.value or nil
 end
-function Runtime:playtimeDay(player)
- local e=self.entries[player];return e and e.loaded and e.playtimeDay or nil
+function Runtime:playtimeMap(player) -- the map's number for new playtime operations (the treasure starts the next)
+ local e=self.entries[player];return e and e.loaded and math.max(e.playtimeMap,e.snapshot.playtime.day) or nil
 end
 function Runtime:playerForUserId(id)
  for player,e in pairs(self.entries) do if player.UserId==id and e.loaded and not e.closing then return player end end

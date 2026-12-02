@@ -10,7 +10,7 @@ local Config = require(script.Parent.Parent.Generated.Server)
 local Gameplay = require(script.Parent.Parent.Generated.Gameplay)
 local TouchLayout = require(script.Parent.TouchLayout)
 local KeyBinds = require(script.Parent.KeyBinds)
-local Schema = { VERSION = 19, MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
+local Schema = { VERSION = 20, MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
 	MAX_DEPTH = Config.schema.max_depth, MAX_OPERATION_ID = Config.schema.max_id_bytes,
 	-- ponytail: the thanked-friends list keeps every id so each friend pays once; 200 (40 rounds of chests, Roblox's
 	-- old friend limit) keeps it ~10 KB and 200 entries of the save's caps. Past it no more inviter chests; a count +
@@ -140,7 +140,7 @@ function Schema.defaults(catalog)
 		looks = { owned = {}, skin = "", trail = "" }, emotes = emptyEmotes(), chests = emptyChests(), missions = Missions.defaults(),
 		presets = {}, rangePresets = {}, rangeSlot = 1, settings = { music = 1, sound = 1, sensitivity = 1, reducedShake = false, quality = "High", crosshairColor = "blue", crosshairSize = "Medium", matchTips = true, autoFire = true, speedMatch = true },
 		qualification = { count = 0, history = {} }, boosts = { paperSeconds = 0, xpSeconds = 0, permanentPaper = false, permanentXP = false },
-		dailyGift = { next = 1, lastDay = -1 }, playtime = Playtime.fresh(-1), starterPack = { offeredAt = 0, bought = false }, firstBuys = {}, buysToday = { day = -1, count = 0 }, doubleLocks = {},
+		dailyGift = { next = 1, lastDay = -1, playedDay = -1, freeSaveDay = 0 }, playtime = Playtime.fresh(-1), seenAt = 0, tallyMarks = 0, starterPack = { offeredAt = 0, bought = false }, firstBuys = {}, buysToday = { day = -1, count = 0 }, doubleLocks = {},
 		statistics = { matches = 0, wins = 0, eliminations = 0, deaths = 0 }, operationIds = {}, operationSessions = {}, receiptIds = {}, giftIds = {}, lessons = {}, friends = emptyFriends() }
 	for i = 1, Gameplay.menus.saved_loadouts do
 		p.presets[i] = { name = "Loadout " .. i, loadout = catalog:starterLoadout() }
@@ -152,7 +152,7 @@ function Schema.validate(record, catalog)
 	local p, err = Schema.copy(record); if not p then return nil, err end
 	local ok, message = pcall(function()
 		exact(p, { schemaVersion=1, version=1, generation=1, lease=0, paperMilli=1, earnedPaperMilli=1, purchasedPaperMilli=1, paperJarMilli=1,
-			xpMilli=1, prestige=1, unlocksSeen=1, ownership=1, looks=1, emotes=1, chests=1, missions=1, presets=1, rangePresets=1, rangeSlot=1, settings=1, qualification=1, boosts=1, dailyGift=1, playtime=1, starterPack=1, firstBuys=1, buysToday=1, doubleLocks=1, statistics=1, operationIds=1, operationSessions=1, receiptIds=1, giftIds=1, lessons=1, friends=1, extensions=0, refolds=0 })
+			xpMilli=1, prestige=1, unlocksSeen=1, ownership=1, looks=1, emotes=1, chests=1, missions=1, presets=1, rangePresets=1, rangeSlot=1, settings=1, qualification=1, boosts=1, dailyGift=1, playtime=1, seenAt=1, tallyMarks=1, starterPack=1, firstBuys=1, buysToday=1, doubleLocks=1, statistics=1, operationIds=1, operationSessions=1, receiptIds=1, giftIds=1, lessons=1, friends=1, extensions=0, refolds=0 })
 		assert(p.schemaVersion == Schema.VERSION, "unsupported_schema")
 		assert(integer(p.version) and integer(p.generation), "invalid_version")
 		assert(integer(p.prestige) and p.prestige<=EconomyConfig.prestige_max, "invalid_prestige")
@@ -211,9 +211,13 @@ function Schema.validate(record, catalog)
 		exact(p.boosts, {paperSeconds=1,xpSeconds=1,permanentPaper=1,permanentXP=1})
 		for _, k in ipairs({"paperSeconds","xpSeconds"}) do assert(type(p.boosts[k])=="number" and p.boosts[k]>=0, "invalid_seconds") end
 		assert(type(p.boosts.permanentPaper)=="boolean" and type(p.boosts.permanentXP)=="boolean", "invalid_flags")
-		exact(p.dailyGift, {next=1,lastDay=1})
-		assert(integer(p.dailyGift.next) and p.dailyGift.next>=1 and p.dailyGift.next<=28, "invalid_daily_gift_next")
-		assert(p.dailyGift.lastDay==-1 or integer(p.dailyGift.lastDay), "invalid_daily_gift_day")
+		exact(p.dailyGift, {next=1,lastDay=1,playedDay=1,freeSaveDay=1})
+		assert(integer(p.dailyGift.next) and p.dailyGift.next>=1 and p.dailyGift.next<=#EconomyConfig.daily_gift.rewards+1, "invalid_daily_gift_next")
+		for _, k in ipairs({"lastDay","playedDay"}) do assert(p.dailyGift[k]==-1 or integer(p.dailyGift[k]), "invalid_daily_gift_day") end
+		assert(integer(p.dailyGift.freeSaveDay) and p.dailyGift.freeSaveDay>=0, "invalid_daily_gift_day")
+		-- Away more than away_seconds rubs the tally marks out and starts the playtime map over (Alan 2026-12-01).
+		assert(integer(p.seenAt) and p.seenAt>=0, "invalid_seen_at")
+		assert(integer(p.tallyMarks) and p.tallyMarks>=0 and p.tallyMarks<=EconomyConfig.tally.max_marks, "invalid_tally_marks")
 		exact(p.friends, {invitedBy=1,gifted=1,thanked=1,rewarded=1,group=1})
 		assert(integer(p.friends.invitedBy) and p.friends.invitedBy>=0 and type(p.friends.gifted)=="boolean" and type(p.friends.thanked)=="boolean" and type(p.friends.group)=="boolean","invalid_friends")
 		assert(type(p.friends.rewarded)=="table" and #p.friends.rewarded<=Schema.MAX_INVITED_FRIENDS,"invalid_friends_rewarded")
@@ -224,7 +228,7 @@ function Schema.validate(record, catalog)
 		end
 		exact(p.playtime, {day=1,seconds=1,taken=1})
 		assert(p.playtime.day==-1 or integer(p.playtime.day), "invalid_playtime_day")
-		assert(integer(p.playtime.seconds) and p.playtime.seconds<=Playtime.CAP, "invalid_playtime_seconds")
+		assert(integer(p.playtime.seconds) and p.playtime.seconds<=Playtime.CARRY, "invalid_playtime_seconds")
 		assert(integer(p.playtime.taken) and p.playtime.taken<=bit32.lshift(1,Playtime.BOX_COUNT)-1, "invalid_playtime_taken")
 		exact(p.starterPack, {offeredAt=1,bought=1})
 		assert(integer(p.starterPack.offeredAt) and type(p.starterPack.bought)=="boolean", "invalid_starter_pack")
@@ -361,6 +365,11 @@ function Schema.migrate(record, catalog)
 	if p.schemaVersion==18 then
 		p.friends=emptyFriends()
 		p.schemaVersion=19
+	end
+	if p.schemaVersion==19 then
+		if type(p.dailyGift)~="table" then return nil,"missing_table" end
+		p.dailyGift.playedDay=-1;p.dailyGift.freeSaveDay=0;p.seenAt=0;p.tallyMarks=0
+		p.schemaVersion=20
 	end
 	if p.schemaVersion==Schema.VERSION and type(p.emotes)=="table" then
 		p.emotes.leader=Emotes.worn(p.emotes,"leader")

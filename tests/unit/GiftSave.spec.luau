@@ -98,8 +98,10 @@ function Spec.run()
  end)
  test("schema 11 migrates gift ids without mutating an old save or its purchase history",function()
   local f=fixture();local old=assert(Schema.copy(f.profile.Data));old.schemaVersion=11;old.giftIds=nil
+  old.dailyGift={next=1,lastDay=-1};old.seenAt=nil;old.tallyMarks=nil -- (as saved before schema 20)
   old.receiptIds.old=true;old.firstBuys.paper_pack_5000=true;old.boosts.xpSeconds=17;old.extensions={keep="old"}
   local before=Schema.canonical(old);local expected=assert(Schema.copy(old));expected.schemaVersion=Schema.VERSION;expected.giftIds={}
+  expected.dailyGift={next=1,lastDay=-1,playedDay=-1,freeSaveDay=0};expected.seenAt=0;expected.tallyMarks=0
   assert(Schema.canonical(assert(Schema.migrate(Schema.freeze(old),f.catalog)))==Schema.canonical(expected))
   assert(Schema.canonical(old)==before and not Schema.validate(old,f.catalog))
  end)

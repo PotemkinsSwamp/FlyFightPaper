@@ -88,6 +88,15 @@ function Service:attach(account,profile,availability)
    data.paperMilli+=intent.costMilli
   end
  end
+ -- Away more than away_seconds (Alan 2026-12-01): the tally marks rub out here; the playtime map starts over in the
+ -- runtime (its earned stops are paid first), which reads the away time from the session.
+ local now=self.unix()
+ local away=0
+ if Schema.integer(now) and now>0 then
+  away=now-data.seenAt
+  if away>EconomyConfig.away_seconds then data.tallyMarks=0 end
+  data.seenAt=math.max(data.seenAt,now)
+ end
  if data.generation>=Economy.MAX_SAFE_INTEGER then return outcome("error","generation_overflow") end
  data.refolds={};data.generation+=1
  local token=self:operationID()
@@ -95,9 +104,12 @@ function Service:attach(account,profile,availability)
  if #data.operationSessions>Config.session_id_history then data.operationIds[table.remove(data.operationSessions,1)]=nil end
  local connected=availability.connected==true;local mapLoaded=availability.mapLoaded==true
  self.sessions[account]={profile=profile,token=token,sequence=0,connected=connected,mapLoaded=mapLoaded,
-  clock=BoostClock.new(data.boosts,self.mono(),connected and mapLoaded,{historyLimit=Config.boost_history_limit}),results={},resultOrder={}}
+  clock=BoostClock.new(data.boosts,self.mono(),connected and mapLoaded,{historyLimit=Config.boost_history_limit}),results={},resultOrder={},away=away}
  profile.Data=data
  return self:view(account)
+end
+function Service:awaySeconds(account) -- how long the player was away before this session (huge for a first join)
+ local s=self:_session(account);return s and s.away or nil
 end
 function Service:_session(account)
  local s=self.sessions[account]
@@ -189,14 +201,22 @@ function Service:detach(account)
  self.sessions[account]=nil
 end
 local function safeAdd(a,b) if not Schema.integer(b) or a>Economy.MAX_SAFE_INTEGER-b then return nil end; return a+b end
-local function giftReward(p,day)
- if not Schema.integer(day) then return nil,"invalid_daily_gift_day" end
- if day<=p.dailyGift.lastDay then return nil,"daily_gift_claimed" end
- local reward=Commerce.dailyGiftReward(Commerce.dailyGiftDay(p.dailyGift,day))
- if (reward.xp_seconds and p.boosts.permanentXP) or (reward.paper_seconds and p.boosts.permanentPaper) then
-  return {paper=EconomyConfig.daily_gift.boost_covered_paper}
- end
- return reward
+-- The daily gift after a properly played match (played) or an answer about missed days (choice "save" or "drop"): its
+-- next state and the reward, nil when it doesn't open (docs/plan/DAILY-GIFT-PLAN.md). A pass owner's covered boost pays
+-- Paper at the playtime map's rate.
+local function giftOutcome(p,op)
+ if not Schema.integer(op.day) then return nil,nil,"invalid_daily_gift_day" end
+ local gift=p.dailyGift
+ if op.day<gift.lastDay or op.day<gift.playedDay then return nil,nil,"stale_gift_day" end
+ if op.choice=="save" then
+  local paidDays=Commerce.giftSaveCost(gift,op.day)
+  -- ponytail: only the free save so far; paid days (7 Robux products, 25-175 R$) come with their Creator Dashboard ids.
+  if paidDays and paidDays>0 then return nil,nil,"robux_needed" end
+  gift=Commerce.giftSaved(gift,op.day,p.prestige)
+ elseif op.choice=="drop" then gift=Commerce.giftDropped(gift,op.day,p.prestige) end
+ if not gift then return nil,nil,"nothing_missed" end
+ local reward;gift,reward=Commerce.giftAfter(gift,op.day,op.played==true,p.prestige)
+ return gift,reward and Playtime.covered(reward,p.boosts.permanentPaper,p.boosts.permanentXP)
 end
 local function playtimeReward(p,op,roll)
  local reward,wheelIndex
@@ -466,16 +486,26 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		p.doubleLocks[op.key]=nil
 		result={type="MatchDoubled",paper=paper,xp=amountXP,matchId=lock and lock.matchId or nil}
 	elseif op.kind=="dailyGift" then
-		local reward,why=giftReward(p,op.day);if not reward then return nil,why end
-		local paid,err=payGiftReward(p,v,reward,op.id);if not paid then return nil,err end
-		p.dailyGift.next=Commerce.dailyGiftDay(p.dailyGift,op.day)%28+1
-		p.dailyGift.lastDay=op.day
-		result={type="DailyGiftClaimed",chest=reward.chest,paper=reward.paper,seconds=reward.xp_seconds or reward.paper_seconds,
-			resource=reward.xp_seconds and "xp" or reward.paper_seconds and "paper" or nil}
+		local gift,reward,why=giftOutcome(p,op);if not gift then return nil,why end
+		if reward then local paid,err=payGiftReward(p,v,reward,op.id);if not paid then return nil,err end end
+		p.dailyGift=gift
+		result={type=reward and "DailyGiftClaimed" or "DailyGiftWaiting",day=Commerce.dailyGiftDay(gift,op.day),missed=Commerce.giftMissed(gift,op.day)}
+		if reward then
+			result.chest,result.paper,result.seconds=reward.chest,reward.paper,reward.xp_seconds or reward.paper_seconds
+			result.resource=reward.xp_seconds and "xp" or reward.paper_seconds and "paper" or nil
+		end
+	elseif op.kind=="tally" then
+		p.tallyMarks=math.min(EconomyConfig.tally.max_marks,p.tallyMarks+op.add)
+		result={type="TallyMarked",marks=p.tallyMarks}
+	elseif op.kind=="seen" then
+		p.seenAt=math.max(p.seenAt,op.at)
+		result={type="Seen"}
 	elseif op.kind=="playtimeAdd" then
-		local state,why=Playtime.forDay(p.playtime,op.day);if not state then return nil,why end
+		-- Time queued under a map that has since ended (the treasure was opened) counts toward the current one.
+		local state=Playtime.forDay(p.playtime,op.day) or p.playtime
 		local added,earned=Playtime.add(state,op.seconds);if not added then return nil,earned end
 		p.playtime=added
+		if op.at then p.seenAt=math.max(p.seenAt,op.at) end
 		result={type="PlaytimeAdded",seconds=added.seconds,earned=earned}
 	elseif op.kind=="playtimeBox" then
 		local reward,wheelIndex=playtimeReward(p,op,playtimeClaim.roll);if not reward then return nil,wheelIndex end
@@ -617,7 +647,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 	if not result then return nil,"unsupported_operation" end
 	return assert(Schema.copy(result))
 end
-local allowed={paidChest=true,receipt=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
+local allowed={tally=true,seen=true,paidChest=true,receipt=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
  qualification=true,purchasedPaper=true,boostIntent=true,statistics=true,missionClaim=true,missionSwap=true,devFinishMissions=true,refoldIntent=true,lookPurchase=true,lookWear=true,openChest=true,
  emotePurchase=true,emoteWear=true,emoteUnlock=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,
  refoldDeliver=true,refoldCancel=true,refoldRetire=true,refoldRefund=true,refoldApplied=true}
@@ -629,7 +659,7 @@ local function appliedOutcome(value,replayed)
  applied.replayed=replayed
  return applied
 end
-local rewardKinds={contribution=true,finalBonus=true,qualification=true,statistics=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true}
+local rewardKinds={tally=true,contribution=true,finalBonus=true,qualification=true,statistics=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true}
 function Service:apply(account,input)
  local s=self:_session(account);if not s then return outcome("retry","profile_unavailable") end
  local op=Schema.copyOperation(input)
@@ -676,10 +706,20 @@ function Service:apply(account,input)
   if s.profile.Data.boosts[op.resource=="xp" and "permanentXP" or "permanentPaper"] then intent=nil
   else intent={kind="boostIntent",resource=op.resource,action="permanent"} end
  elseif op.kind=="playtimeAdd" or op.kind=="playtimeBox" then
-  local fields=if op.kind=="playtimeAdd" then {kind=true,id=true,day=true,seconds=true}
+  local fields=if op.kind=="playtimeAdd" then {kind=true,id=true,day=true,seconds=true,at=true}
    else {kind=true,id=true,day=true,box=true,choice=true}
   for field in pairs(op) do if not fields[field] then return outcome("error","invalid_operation") end end
   if not Schema.integer(op.day) then return outcome("error","invalid_playtime_day") end
+  if op.at~=nil and not (Schema.integer(op.at) and op.at>=0) then return outcome("error","invalid_operation") end
+ elseif op.kind=="dailyGift" then
+  for key in pairs(op) do if key~="kind" and key~="id" and key~="day" and key~="played" and key~="choice" then return outcome("error","invalid_operation") end end
+  if (op.played~=nil and op.played~=true) or (op.choice~=nil and op.choice~="save" and op.choice~="drop") then return outcome("error","invalid_operation") end
+ elseif op.kind=="tally" then
+  for key in pairs(op) do if key~="kind" and key~="id" and key~="add" and key~="rewardSource" then return outcome("error","invalid_operation") end end
+  if op.add~=1 and op.add~=2 then return outcome("error","invalid_operation") end
+ elseif op.kind=="seen" then
+  for key in pairs(op) do if key~="kind" and key~="id" and key~="at" then return outcome("error","invalid_operation") end end
+  if not (Schema.integer(op.at) and op.at>=0) then return outcome("error","invalid_operation") end
  elseif op.kind=="inviteJoin" or op.kind=="inviteReward" or op.kind=="inviteGift" or op.kind=="groupReward" then
   local field=op.kind=="inviteJoin" and "by" or op.kind=="inviteReward" and "friend" or nil
   for key in pairs(op) do if key~="kind" and key~="id" and key~="rewardSource" and key~=field then return outcome("error","invalid_operation") end end
@@ -713,7 +753,7 @@ function Service:apply(account,input)
  -- installed until the entire profile (including money, ownership and IDs) validates.
  local timedReward,playtimeClaim
  if intent and intent.kind=="dailyGift" then
-  local reward,err=giftReward(s.profile.Data,op.day);if not reward then return outcome("error",err) end
+  local gift,reward,err=giftOutcome(s.profile.Data,op);if not gift then return outcome("error",err) end
   timedReward=reward
  elseif op.kind=="playtimeBox" then
   local p=s.profile.Data

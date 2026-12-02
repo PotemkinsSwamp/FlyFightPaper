@@ -333,30 +333,40 @@ function Service:handle(player,action,value)
   self:message(player,"Your next match will finish a mission.")
  elseif action=="devPlaytime" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   -- Studio only: one box's worth of playtime, so the treasure map can be tried without playing for it.
-  local day=self.profiles:playtimeDay(player);if not day then return end
+  local day=self.profiles:playtimeMap(player);if not day then return end
   self:enqueue(player,{kind="playtimeAdd",day=day,seconds=EconomyConfig.playtime.box_seconds},function(ok,result)
    if ok and #result.earned>0 then player:SetAttribute("PlaytimeStickers",(player:GetAttribute("PlaytimeStickers") or 0)+#result.earned) end
    self:message(player,ok and "Playtime added." or "Playtime could not be added.")
   end)
  elseif action=="claimDailyGift" then
-  -- The client supplies no date or reward. Queued claims re-check the saved day.
-  self:enqueue(player,{kind="dailyGift",day=math.floor(self.unix()/86400)},function(ok,result)
+  -- The gift opens with the day's first properly played match (RoundRuntime). Here only the answer about missed days:
+  -- "save" or "drop" (docs/plan/DAILY-GIFT-PLAN.md). The client supplies no date or reward.
+  if value~="save" and value~="drop" then self:message(player,"Play a match to open today's gift.");return end
+  self:enqueue(player,{kind="dailyGift",day=math.floor(self.unix()/86400),choice=value},function(ok,result)
    if not ok then
-    self:message(player,result=="daily_gift_claimed" and "Already claimed today. Come back tomorrow." or "Gift could not be claimed. Try again shortly.")
+    self:message(player,result=="robux_needed" and "Saving these days takes Robux (coming soon)." or result=="nothing_missed" and "Your streak is safe." or "That didn't work. Try again shortly.")
+   elseif result.type=="DailyGiftWaiting" then self:message(player,value=="save" and "Streak saved! Play a match to open today's gift." or "Back to day "..result.day..". Play a match to open today's gift.")
    elseif result.chest then self:message(player,Looks.chest(result.chest).name.." earned! Open it under Chests.")
    elseif result.paper then self:message(player,"Gift claimed: +"..result.paper.." Paper.")
    else self:message(player,"Gift claimed: "..string.format("%d",result.seconds/60).." minutes of 2x "..(result.resource=="xp" and "XP" or "Paper")..".") end
   end)
  elseif action=="takePlaytime" then
-  -- A box number 1-15, or the chest's choice. The server supplies the chart's day and the wheel's roll.
+  -- A box number 1-15, or the chest's choice. The server supplies the map's number and the wheel's roll.
   local box,choice=value,nil
   if value=="paper" or value=="boosts" or value=="spin" then box,choice=Playtime.BOX_COUNT,value end
-  local day=self.profiles:playtimeDay(player)
+  local day=self.profiles:playtimeMap(player)
   if not Schema.integer(box) or not day then return end
+  if box==Playtime.BOX_COUNT then
+   -- The treasure starts the next map, so the stops still waiting are taken first (queued before it, in order).
+   local chart=Playtime.forDay(profile.playtime,day)
+   for stop=1,Playtime.BOX_COUNT-1 do
+    if chart and Playtime.canTake(chart,stop) then self:enqueue(player,{kind="playtimeBox",day=day,box=stop}) end
+   end
+  end
   self:enqueue(player,{kind="playtimeBox",day=day,box=box,choice=choice},function(ok,result)
    if not ok then
     self:message(player,result=="taken" and "Already taken." or result=="not_earned" and "Keep playing to reach this one."
-     or result=="stale_day" and "A new map is ready. Rejoin to start it." or "That prize could not be taken. Try again shortly.")
+     or result=="stale_day" and "A new map has started." or "That prize could not be taken. Try again shortly.")
     return
    end
    player:SetAttribute("PlaytimePrize",Http:JSONEncode(result)) -- the map and the wheel show what was won
@@ -370,7 +380,7 @@ function Service:handle(player,action,value)
  elseif action=="takePlaytimeAll" and value==nil then
   -- Collect all, as ONE action: sent prize by prize, the click budget (a burst of 6, then one per 0.25 s) dropped
   -- every prize after about the sixth (Alan 2026-11-28: "misses sometimes"). The chest is left: it asks for a choice.
-  local day=self.profiles:playtimeDay(player);if not day then return end
+  local day=self.profiles:playtimeMap(player);if not day then return end
   local chart=Playtime.forDay(profile.playtime,day);if not chart then return end
   local left,taken=0,0
   for box=1,Playtime.BOX_COUNT-1 do

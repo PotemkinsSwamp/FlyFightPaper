@@ -660,7 +660,7 @@ function ShopScreen.new(playerGui, api)
 		local day = gift and CommerceRules.dailyGiftDay(gift, today) or player:GetAttribute("DailyGiftNext") or 1
 		local ready = gift and gift.lastDay ~= today or (not gift and player:GetAttribute("DailyGiftReady") ~= false)
 		local week = math.ceil(day / 7)
-		local base = DAILY.chests[week]
+		local base = rewards and rewards[week * 7].chest -- the 28 days (docs/plan/DAILY-GIFT-PLAN.md): the week's chest
 		local weekday = (day - 1) % 7 + 1
 		local cx, cy = 175 - 118, y + 48
 		local card = Instance.new("Frame")
@@ -671,7 +671,7 @@ function ShopScreen.new(playerGui, api)
 		ticks(card, 60, 15, 110, 80, -90, 0.5)
 		move(fit(pic(card, "Box", Art.iconGiftBox, 125, -8, 285, 122)), "bob", 0.8)
 		say(card, "Line1", "Free daily gift", 300, 8, 700, 55, 42, { loud = true })
-		say(card, "Line2", rewards and ((ready and "Today: " or "Claimed: ") .. giftWords(rewards[weekday],base)) or "Today: 150 Paper", 300, 55, 700, 102, 42, { loud = true })
+		say(card, "Line2", rewards and ((ready and "Today: " or "Claimed: ") .. giftWords(rewards[day],base)) or "Today: 150 Paper", 300, 55, 700, 102, 42, { loud = true })
 		ticks(card, 690, 25, 740, 90, 90, 1.4)
 		if ready then
 			local claim = press(card, "Claim", Art.claimGreen, 820, 15, 1115, 107, function()
@@ -687,7 +687,8 @@ function ShopScreen.new(playerGui, api)
 		if not rewards then return y + 165 end
 		-- The week: 7 squares on the board under the card.
 		local top = y + 48 + 132
-		for d, reward in rewards do
+		for d = 1, 7 do
+			local reward = rewards[(week - 1) * 7 + d]
 			local x0 = 57 + (d - 1) * 166
 			local square = pic(content, "Day" .. d, Art.itemSquare, x0, top, x0 + 156, top + 168)
 			say(square, "Day", "Day " .. ((week-1)*7+d), 0, 6, 156, 42, 28, { loud = true })

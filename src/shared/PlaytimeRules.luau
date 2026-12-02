@@ -1,9 +1,13 @@
-local Config = require(script.Parent.Parent.Generated.Economy).playtime
+local Economy = require(script.Parent.Parent.Generated.Economy)
+local Config = Economy.playtime
 local MathUtil = require(script.Parent.MathUtil)
 
+-- The map starts over (Alan 2026-12-01, docs/plan/PLAYTIME-REWARDS-PLAN.md). `day` is the map's number: it was the UTC
+-- day while there was one chart a day, and a new map is the next number, so saves needed no change. Time played past
+-- the treasure counts toward the next map, up to one more map (CARRY).
 local BOX_COUNT = 16
 local CAP = BOX_COUNT * Config.box_seconds
-local Rules = { BOX_COUNT = BOX_COUNT, CAP = CAP }
+local Rules = { BOX_COUNT = BOX_COUNT, CAP = CAP, CARRY = 2 * CAP }
 
 local wheelWeight = 0
 for _, entry in ipairs(Config.chest.wheel) do
@@ -26,7 +30,7 @@ end
 
 function Rules.add(state, seconds)
 	if not MathUtil.isInteger(seconds, 1, Config.max_add_seconds) then return nil, "invalid_seconds" end
-	local total = math.min(CAP, state.seconds + seconds)
+	local total = math.min(Rules.CARRY, state.seconds + seconds)
 	local newlyEarned = {}
 	for box = Rules.earned(state.seconds) + 1, Rules.earned(total) do
 		table.insert(newlyEarned, box)
@@ -42,13 +46,22 @@ function Rules.canTake(state, box)
 	if not MathUtil.isInteger(box, 1, BOX_COUNT) then return false, "invalid_box" end
 	if box > Rules.earned(state.seconds) then return false, "not_earned" end
 	if Rules.isTaken(state, box) then return false, "taken" end
+	-- An earned prize is never lost: the treasure, which starts the next map, waits until the stops before it are taken.
+	if box == BOX_COUNT and state.taken ~= bit32.lshift(1, BOX_COUNT - 1) - 1 then return false, "stops_waiting" end
 	return true
 end
 
 function Rules.take(state, box)
 	local ok, reason = Rules.canTake(state, box)
 	if not ok then return nil, reason end
+	if box == BOX_COUNT then return { day = state.day + 1, seconds = state.seconds - CAP, taken = 0 } end
 	return { day = state.day, seconds = state.seconds, taken = bit32.bor(state.taken, bit32.lshift(1, box - 1)) }
+end
+
+-- On a join: after more than away_seconds away the map starts over, unless its treasure is waiting (then the next map
+-- starts when it's opened). The stops already earned on the old map are taken for the player first (the caller).
+function Rules.startsOver(state, awaySeconds)
+	return awaySeconds > Economy.away_seconds and Rules.earned(state.seconds) < BOX_COUNT
 end
 
 function Rules.ready(state)

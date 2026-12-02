@@ -28,7 +28,7 @@ function Spec.run()
  test("a v18 save gains empty friends and validates",function()
   local f=fixture();local old=Schema.copy(f.profile.Data);old.friends=nil;old.schemaVersion=18
   local p=assert(Schema.migrate(old,f.catalog))
-  assert(p.schemaVersion==19 and p.friends.invitedBy==0 and #p.friends.rewarded==0 and p.friends.group==false)
+  assert(p.schemaVersion==Schema.VERSION and p.friends.invitedBy==0 and #p.friends.rewarded==0 and p.friends.group==false)
  end)
  test("an inviter is kept once, and only for a new player",function()
   local f=fixture()

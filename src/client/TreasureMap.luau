@@ -26,7 +26,7 @@ local BOX_SECONDS = Economy.box_seconds
 -- ponytail: the layout's word widths (.planning/playtime/words.json) are about 8% narrower than the concept's lettering
 -- (both measured on a Play capture, 2026-11-28). Correct words.json at the next rebuild of the layout and drop this.
 local WORD_WIDTH = 1.08
-local LANDMARK = { [4] = true, [8] = true, [12] = true, [16] = true } -- the half-hour stops say their time too
+local LANDMARK = { [4] = true, [8] = true, [12] = true, [16] = true } -- every fourth stop says its time too
 -- Star (reached) and tick (taken) beside each stop's icon, from the concept's row 3: offsets from where the path
 -- crosses the stop. The landmarks carry them beside their pictures.
 local STAR, TICK = Vector2.new(-38, 27), Vector2.new(45, 10)
@@ -39,7 +39,7 @@ local function clock(seconds)
 	seconds = math.max(0, math.ceil(seconds))
 	return string.format("%d:%02d", seconds // 60, seconds % 60)
 end
-local length = PickOne.length -- 1800 -> "30 min", 3600 -> "1 h", 5400 -> "1 h 30"
+local length = PickOne.length -- 960 -> "16 min", 3840 -> "64 min"
 function TreasureMap.words(box) -- the lines written on a stop's label, as the concept writes them
 	local prize, lines = Rules.prize(box), {}
 	if LANDMARK[box] then table.insert(lines, length(box * BOX_SECONDS)) end
@@ -257,7 +257,7 @@ function TreasureMap.new(playerGui, api)
 	plane.AnchorPoint, plane.ZIndex = Vector2.new(0.5, 0.5), 2 -- over the ribbon, behind the stops' pictures
 	-- "Next stop in 4:12" is 412 sheet pixels wide in the concept, ending at x 1626.
 	local nextStop = ink("NextStop", "Next stop in 4:12", 1060, 104, 566, 56, 50, Enum.TextXAlignment.Right)
-	PaperUI.fitWords(nextStop, 566) -- (the longer "Come back tomorrow" line gets smaller to fit)
+	PaperUI.fitWords(nextStop, 566) -- (the longer "Open the treasure" line gets smaller to fit)
 	sizeWords({ nextStop }, { 412 })
 	-- Collect all (Alan 2026-11-28): every prize waiting, stamped one after another. The Missions' green Claim strip; it
 	-- shows only while something waits. The chest is not one of them (it asks for a choice). One word to the server,
@@ -362,7 +362,7 @@ function TreasureMap.new(playerGui, api)
 		plane.Visible = earned < Rules.BOX_COUNT
 		draw()
 		local box, toGo = Rules.nextBox(chart)
-		nextStop.Text = box and ("Next stop in " .. clock(toGo)) or "Come back tomorrow for a new map."
+		nextStop.Text = box and ("Next stop in " .. clock(toGo)) or "Open the treasure to start a new map."
 	end
 	function self.open() end
 	-- While the map shows: the stops pop on one after another, Start to the chest, then the trail catches up.

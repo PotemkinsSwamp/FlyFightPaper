@@ -326,6 +326,18 @@ function EconomyRules.friendBonusPaper(basePaper, friends)
 	return math.floor(basePaper * config.paper_per_friend * math.min(math.floor(friends), config.max_friends) + 1e-9) -- (0.1 is inexact)
 end
 
+-- Tally marks (Alan 2026-12-01, docs/plan/TALLY-MARKS-PLAN.md): each mark adds paper_per_mark of the match's Paper.
+function EconomyRules.tallyBonusPaper(basePaper, marks)
+	local config = DefaultEconomy.tally
+	if type(basePaper) ~= "number" or type(marks) ~= "number" or basePaper ~= basePaper or marks ~= marks or basePaper <= 0 or marks <= 0 then return 0 end
+	return math.floor(basePaper * config.paper_per_mark * math.min(math.floor(marks), config.max_marks) + 1e-9)
+end
+-- Marks a match draws: none unless properly played (completed), two in the top half of the scoreboard (place 1 = best).
+function EconomyRules.tallyAdd(place, count, completed)
+	if not completed or type(place) ~= "number" or type(count) ~= "number" or place < 1 or count < 1 then return completed and 1 or 0 end
+	return place <= count * DefaultEconomy.tally.top_fraction and 2 or 1
+end
+
 -- Inviter chests repeat forever (Alan 2026-11-30): the n-th friend who opened their gift pays inviter_chests[k], k
 -- climbing 1..5 and starting over; 0 = nobody yet. Also how many of the invite note's chests show filled (a full
 -- round stays full until the next friend).

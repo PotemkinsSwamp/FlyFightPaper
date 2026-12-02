@@ -346,7 +346,7 @@ function Runtime:begin(mode)
  assert(self.engine:startRound(mode or "FFA"))
  if self.onBegin then self.onBegin() end
  self.sequence=0;self.earningCursor=0;self.finished=false;self.settled=false;self.earnedTotals={};self.finalRewards={};self.settledRows={};self.missionStats={}
- self.friendPaper={};self.friendsSeen={};self.friendCounts={};self.giftWaiting={}
+ self.friendPaper={};self.friendsSeen={};self.friendCounts={};self.giftWaiting={};self.tallyCounts={}
  self.startShots=self.combat.totalFired;self.startHits=self.combat.totalHits
  -- Rounds never stop (Alan 2026-10-17): planes already in the room carry on into this round.
  self.flight.records={};self.flight.active=true;self.bots.enabled=true;self.combat.enabled=true
@@ -725,18 +725,20 @@ end
 function Runtime:countPlaytime(player,dt)
  local touched=self.playtimeTouch[player]
  if not touched or not Playtime.counts(true,os.clock()-touched) then return end
- local _,toGo=Playtime.nextBox({seconds=player:GetAttribute("PlaytimeSeconds") or Playtime.CAP})
- if not toGo then return end -- the chart is full (or the profile isn't loaded yet)
+ local seconds=player:GetAttribute("PlaytimeSeconds")
+ -- Past the treasure the time counts toward the next map, up to one whole map.
+ if not seconds or seconds>=Playtime.CARRY then return end -- not loaded yet, or a whole next map is already waiting
+ local _,toGo=Playtime.nextBox({seconds=seconds})
  local pending=(self.playtimePending[player] or 0)+dt
  self.playtimePending[player]=pending
  local whole=math.floor(pending)
  if whole~=player:GetAttribute("PlaytimePending") then player:SetAttribute("PlaytimePending",whole) end
- if whole>=30 or whole>=toGo then self:flushPlaytime(player) end
+ if whole>=30 or (toGo and whole>=toGo) then self:flushPlaytime(player) end
 end
 function Runtime:flushPlaytime(player)
  local pending=self.playtimePending[player];if not pending then return end
  local whole=math.min(math.floor(pending),Economy.playtime.max_add_seconds)
- local day=self.profiles:playtimeDay(player)
+ local day=self.profiles:playtimeMap(player)
  if not player.Parent or not day then self.playtimePending[player]=nil;return end
  if whole<1 then return end
  self.playtimePending[player]=pending-whole
@@ -761,10 +763,25 @@ function Runtime:queueSettlement()
    local bonus=EconomyRules.friendBonusPaper((self.friendPaper and self.friendPaper[row.actorId] or 0)+row.finalPaper*atEnd,1)
    local counted=0;for _ in pairs(seen) do counted+=1 end
    self.friendCounts=self.friendCounts or {};self.friendCounts[row.key]=counted>0 and {count=counted,paper=bonus} or nil
-   local finalPaper=row.finalPaper+bonus
+   local profile=row.present and self:profileOf(row.userId)
+   -- Tally marks (Alan 2026-12-01, docs/plan/TALLY-MARKS-PLAN.md): the marks held when the match ended add their share
+   -- of the match's Paper, paid with the final bonus like the friends' (a 2x boost doubles it); then a properly played
+   -- match draws one more, two in the top half of the scoreboard (participants come in scoreboard order).
+   local marks=profile and profile.tallyMarks or 0
+   local tally=EconomyRules.tallyBonusPaper(row.contribution*Economy.paper_per_point+row.finalPaper,marks)
+   local add=EconomyRules.tallyAdd(table.find(r.result.participants,row),#r.result.participants,row.completion==true)
+   self.tallyCounts=self.tallyCounts or {};self.tallyCounts[row.key]={marks=marks,paper=tally,added=add}
+   if add>0 then self:reward(row.userId,r.id..":tally:"..row.key,{kind="tally",add=add}) end
+   -- The daily gift opens with the day's first properly played match (docs/plan/DAILY-GIFT-PLAN.md).
+   if row.completion and row.present then
+    local player=Players:GetPlayerByUserId(row.userId)
+    if player then self.profiles:enqueue(player,{kind="dailyGift",day=math.floor(os.time()/86400),played=true},nil,function(ok,result)
+     if ok and type(result)=="table" and result.type=="DailyGiftClaimed" then player:SetAttribute("DailyGiftOpened",Http:JSONEncode(result)) end
+    end) end
+   end
+   local finalPaper=row.finalPaper+bonus+tally
    -- A player a friend invited gets their invite chest after their first real match: flew and fought (the beginner
    -- rooms' "qualified" test, Alan 2026-11-30). An idle one tells them so on the report card (giftWaiting).
-   local profile=row.present and self:profileOf(row.userId)
    if profile and profile.friends and profile.friends.invitedBy>0 and not profile.friends.gifted then
     if row.qualified then self:reward(row.userId,r.id..":invite:"..row.key,{kind="inviteGift"})
     else self.giftWaiting=self.giftWaiting or {};self.giftWaiting[row.key]=true end
@@ -772,6 +789,7 @@ function Runtime:queueSettlement()
    if finalPaper>0 or row.finalXP>0 then self:reward(row.userId,r.id..":bonus:"..row.key,{kind="finalBonus",finalPaper=finalPaper,finalXP=row.finalXP},r.endedAt,function(input)
     rewards[row.key]={paper=finalPaper*input.multipliers.paper,xp=row.finalXP*input.multipliers.xp,missed=input.multipliers.paper==1 and finalPaper or 0}
     if self.friendCounts[row.key] then self.friendCounts[row.key].paper=bonus*input.multipliers.paper end
+    self.tallyCounts[row.key].paper=tally*input.multipliers.paper
    end) else rewards[row.key]={paper=0,xp=0,missed=0} end
    if row.qualified then self:reward(row.userId,r.id..":qualification:"..row.key,{kind="qualification",matchId=r.id,activeSeconds=row.activeSeconds,events=row.qualifyingEvents}) end
    local ok,summary=pcall(self.missionSummary,self,row,r)
@@ -882,6 +900,7 @@ function Runtime:step(dt)
      local totals=self:matchTotals(private)
      copy.paper=totals.paper;copy.missedPaper=totals.missedPaper;copy.xp=totals.xp;local friends=self.friendCounts and self.friendCounts[private.key]
      copy.friends=friends and friends.count;copy.friendPaper=friends and math.floor(friends.paper);copy.giftWaiting=self.giftWaiting and self.giftWaiting[private.key]
+     local tally=self.tallyCounts and self.tallyCounts[private.key];copy.tally=tally and {marks=tally.marks,paper=math.floor(tally.paper),added=tally.added}
     end
    end
    ranked(copy)
