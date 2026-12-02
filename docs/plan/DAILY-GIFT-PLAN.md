@@ -60,8 +60,18 @@ The 28 days match Roblox's own window: Home ranks a game by how many days each p
 days 8-28 ([discovery research](../research/ROBLOX-DISCOVERY-2026-12-01.md)).
 
 ## The playtime map (2 hours, a 15-minute grace: Alan, 2026-12-01)
-**Decided:** stays 2 hours (Alan first said 3, then kept 2); do what other games do; a 15-minute grace period so a
-dropped connection costs nothing. **Open:** today time adds up over the day (leave and come back,
+**Decided:** stays 2 hours (Alan first said 3, then kept 2). Like other games (Wings Fight, Roblox's own kit) the
+chart **starts over each time you join and its prizes can be won again**; leave and come back within 15 minutes and it
+carries on. So the prizes get smaller. The treasure at the end stays (it may shrink a little); its wheel keeps the
+Blue Ribbon and Golden Star chests, at much lower odds (Alan).
+
+**Proposed numbers (Alan's OK):**
+- Boxes: every Paper box halved (100, 100, 150, 150, 400, 200, 200, 250, 250 become 50, 50, 75, 75, 200, 100, 100,
+  125, 125): 900 Paper a chart instead of 1,800. The boosts stay (four 5-minute 2x XP, 15 minutes 2x Paper, 30
+  minutes 2x XP).
+- The treasure: the sure Paper side 3,000 becomes 2,000; the sure boost side 1 h + 1 h becomes 30 min + 30 min.
+- Its wheel (chance in 100, today -> proposed): 3,000 Paper 30 -> 2,000 Paper 35; boost pair 27 -> 30; Sticker chest
+  25 -> 27; 5,000 Paper 10 -> 3,500 Paper 5.5; **Blue Ribbon chest 6 -> 2; Golden Star chest 2 -> 0.5.** **Open:** today time adds up over the day (leave and come back,
 your stars stay; idle 2 minutes stops the clock). Options: as today; the first hour adds up over the day and hours
 2-3 count only unbroken play (away more than 15 minutes and the clock goes back to the start of that hour; prizes
 taken stay taken, none paid twice); or all of it unbroken.

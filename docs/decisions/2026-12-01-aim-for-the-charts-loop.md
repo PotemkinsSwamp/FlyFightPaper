@@ -37,6 +37,14 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
   match ("as soon as the 8 minutes up, it does nothing to keep somebody playing"): we still need something that
   carries from game to game.
 
+## Fourth round (2026-12-01)
+- **Playtime map like the others:** starts over each join, prizes can be won again, 15-minute grace, smaller prizes.
+  Keep the final treasure (it may shrink); its wheel keeps the Blue Ribbon and Golden Star chests, but "we should
+  reduce the chance by a lot".
+- **A streak that carries from match to match: liked in concept, needs refining.** A flame isn't on theme; +10% each
+  is too much next to every other Paper bonus; losing one to a single bad match "kind of sucks"; five matches is only
+  40 minutes. The aim: keep people for hours "without doing scope creep or adding too many features".
+
 ## Why
 Being on the charts is what brings players; a game that holds players online and brings them back climbs them.
 
