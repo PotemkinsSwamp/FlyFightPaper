@@ -692,6 +692,11 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   96 x 22 stud strip drew only its first bundle. Make the long side the part's Z and turn it -90 degrees about Y
   (`desk.CFrame * CFrame.new(...) * CFrame.Angles(0, math.rad(-90), 0)`): the canvas then reads left to right with its
   top toward the desk's LookVector (the pilot's forward). Check the order on a top-down capture.
+- **A see-through dim in an Edit preview may not draw** (2026-12-02, tally help): a 4000-thick UIStroke spotlight
+  under a scaled sheet, panels below a sibling sheet, and panels in their own ScreenGui all showed nothing in Edit
+  captures until a property was changed after creating them; the same panels dimmed fine in Alan's Play. Judge a dim in
+  Play, or change its colour once before the capture. The tally help's dim is four TextButton panels round the card in
+  their own ScreenGui (DisplayOrder 7) under the note's (8): the card stays lit and its own buttons keep working.
 - **Edit previews are drawn at Studio's window size, not 1080p** (2026-12-02): the 1920 x 1080 sheet came out at about
   0.75 (an 801-pixel-tall view), so a reviewer measured 19-point words as 15. Tell a reviewer the real size (the
   report card is 680 x 900 at full size on 1080p) or measure in code.
