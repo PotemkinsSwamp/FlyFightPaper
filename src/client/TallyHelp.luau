@@ -1,12 +1,16 @@
--- How tally marks work (Alan's design, 2026-12-02; docs/plan/TALLY-MARKS-PLAN.md). On an account's first report card
--- the rest of the screen dims, the tutorial's crayon frame rings your card's tally box, the arrow beside it points at
--- it, and the note sits in the room beside the card (the card never moves: Alan 2026-12-02). After that a "?" is written in the box's
--- corner and a tap anywhere on the box shows the same note in the middle of the screen. Only Got it puts it away.
--- Pieces the game already has: the welcome note's sticky note and green strip, the tutorial's frame and arrow.
+-- How tally marks work (Alan's design, 2026-12-02; docs/plan/TALLY-MARKS-PLAN.md). A note in the room beside your
+-- report card, which stays where it is, lit, while the rest of the screen dims (the card never moves: Alan
+-- 2026-12-02). On an account's first report card the tutorial's crayon frame also rings the card's tally box, with the
+-- arrow beside it pointing at it; after that a "?" is written in the box's corner and a tap on the box shows the note.
+-- It stays up until Got it or a tap on the report card (RoundEnd holds the card for it; taps on the dim do nothing).
+-- Each line has a little drawing (Alan's pick 2026-12-02: "too bland" without): pencil tally marks, the game's Paper,
+-- the red alarm clock. Pieces the game already has: the welcome note's sticky note and green strip, the tutorial's
+-- frame and arrow, the shop's icons.
 local TextService = game:GetService("TextService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Art = require(Root.Shared.UIAssets)
 local Economy = require(Root.Generated.Economy)
+local TallyMarks = require(Root.Shared.TallyMarks)
 local PaperUI = require(script.Parent.PaperUI)
 local TallyHelp = {}
 
@@ -18,38 +22,33 @@ TallyHelp.LINES = {
 	string.format("Every mark: %d%% more Paper (up to %d%%).", TALLY.paper_per_mark * 100, TALLY.paper_per_mark * TALLY.max_marks * 100),
 	string.format("Leave for %d minutes and you lose them.", Economy.away_seconds // 60),
 }
--- Sheet pixels. PC: words as the welcome note's; phones (the sheet drawn at about a third): about 1.4 times bigger.
+-- Sheet pixels. The note is as wide as its longest line needs (Alan 2026-12-02: the first one was "too large").
+-- Phones (the sheet drawn at about a third): about 1.5 times bigger.
 local SIZES = {
-	pc = { w = 1000, title = 66, line = 44, pitch = 62, top = 112, button = { 300, 96, 50 } },
-	phone = { w = 1200, title = 92, line = 60, pitch = 82, top = 124, button = { 380, 120, 66 } },
+	pc = { title = 58, line = 36, pitch = 56, icon = 50, pad = 54, top = 92, button = { 240, 80, 42 } },
+	phone = { title = 86, line = 54, pitch = 80, icon = 72, pad = 64, top = 112, button = { 340, 112, 60 } },
 }
-local DIM = Color3.fromRGB(20, 14, 8)
+local DIM, PENCIL = Color3.fromRGB(20, 14, 8), Color3.fromRGB(64, 64, 72)
 
 function TallyHelp.new(playerGui)
-	-- Two layers: the dim (and a wall that catches every tap but Got it: memory "overlays catch taps") under the note's.
-	-- The first time the dim is four panels round your card, so it stays lit. (In one layer a dim under the note's
-	-- sheet drew nothing, nor did the tutorial's one-frame spotlight, a 4000-wide outline: Edit 2026-12-02.)
+	-- Two layers, the dim under the note's. The dim is four panels round the card, so it stays lit and its own buttons
+	-- still work; the panels catch taps on everything else. (A dim under the note's sheet in its own layer drew
+	-- nothing, nor did the tutorial's one-frame spotlight, a 4000-wide outline: Edit 2026-12-02.)
 	local dim = Instance.new("ScreenGui")
 	dim.Name, dim.IgnoreGuiInset, dim.ResetOnSpawn, dim.Enabled = "TallyHelpDim", true, false, false
 	dim.ScreenInsets, dim.DisplayOrder, dim.Parent = Enum.ScreenInsets.None, 7, playerGui -- over the report card (6)
 	local shades, lit = {}, nil
 	for i = 1, 4 do
-		local shade = Instance.new("Frame")
-		shade.Name, shade.BackgroundColor3, shade.BackgroundTransparency, shade.BorderSizePixel = "Shade" .. i, DIM, 0.45, 0
-		shade.Parent, shades[i] = dim, shade
+		local shade = Instance.new("TextButton")
+		shade.Name, shade.Text, shade.AutoButtonColor, shade.BorderSizePixel = "Shade" .. i, "", false, 0
+		shade.BackgroundColor3, shade.BackgroundTransparency, shade.Parent = DIM, 0.45, dim
+		shades[i] = shade
 	end
-	local wall = Instance.new("TextButton")
-	wall.Name, wall.Text, wall.AutoButtonColor, wall.BackgroundTransparency = "Wall", "", false, 1
-	wall.Size, wall.Parent = UDim2.fromScale(1, 1), dim
 	local cover, sheet = PaperUI.screen(playerGui, "TallyHelp", {})
 	cover.Parent.DisplayOrder, cover.BackgroundTransparency = 8, 1 -- over the dim, under the menus
 	local self, onClosed = { showing = false }, nil
 	local function shade()
-		if not lit then -- the note in the middle: all dim
-			shades[1].Position, shades[1].Size = UDim2.new(), UDim2.fromScale(1, 1)
-			for i = 2, 4 do shades[i].Size = UDim2.new() end
-			return
-		end
+		if not lit then return end
 		local scale = sheet.AbsoluteSize.X / PaperUI.W
 		local a = sheet.AbsolutePosition - cover.AbsolutePosition + lit[1] * scale
 		local b = sheet.AbsolutePosition - cover.AbsolutePosition + lit[2] * scale
@@ -66,71 +65,94 @@ function TallyHelp.new(playerGui)
 
 	local note = PaperUI.image(sheet, "Note", Art.ingame.stickyWide, 0, 0, 10, 10)
 	note.ScaleType, note.SliceCenter = Enum.ScaleType.Slice, Rect.new(120, 120, 880, 280) -- (tape and peeled corner keep their shape)
-	local title = PaperUI.loud(PaperUI.words(note, "Title", "Tally marks", 0, 0, 10, 10, 66))
+	local title = PaperUI.loud(PaperUI.words(note, "Title", "Tally marks", 0, 0, 10, 10, 58))
 	title.TextXAlignment = Enum.TextXAlignment.Center
+	-- Each line: its drawing in a square on the left, its words beside it.
 	local lines = {}
 	for i, text in TallyHelp.LINES do
-		lines[i] = PaperUI.words(note, "Line" .. i, text, 0, 0, 10, 10, 44)
-		lines[i].TextXAlignment, lines[i].TextWrapped = Enum.TextXAlignment.Center, true
+		local label = PaperUI.words(note, "Line" .. i, text, 0, 0, 10, 10, 36)
+		label.TextWrapped = true
+		local icon = Instance.new("Frame")
+		icon.Name, icon.BackgroundTransparency, icon.Parent = "Icon" .. i, 1, note
+		lines[i] = { label = label, icon = icon }
+	end
+	-- 1 mark and 2 marks, in pencil (the box's own strokes); the 20-stroke set with the rest hidden.
+	local function marks(icon, held)
+		local box = Instance.new("Frame")
+		box.Name, box.BackgroundTransparency, box.Size, box.Parent = "Marks", 1, UDim2.fromOffset(50, 50), icon
+		local scale = Instance.new("UIScale")
+		scale.Parent = box
+		local set = TallyMarks.new(box, held == 1 and 18 or 12.5, 0, 50, 50, 0, 0, 4, PENCIL) -- (moved over: centred in the square)
+		set(held, 1)
+		return scale
+	end
+	local markScales = { marks(lines[1].icon, 1), marks(lines[2].icon, 2) }
+	for i, id in { [3] = Art.shop.iconPaperSmall, [4] = Art.shop.tabClock } do
+		local picture = Instance.new("ImageLabel")
+		picture.Name, picture.BackgroundTransparency, picture.Image, picture.ScaleType = "Picture", 1, id, Enum.ScaleType.Fit
+		picture.Size, picture.Parent = UDim2.fromScale(1, 1), lines[i].icon
 	end
 	local function hide()
 		if not self.showing then return end
-		self.showing, cover.Visible, dim.Enabled = false, false, false
+		self.showing, cover.Visible, dim.Enabled, lit = false, false, false, nil
 		local told = onClosed
 		onClosed = nil
 		if told then told() end
 	end
-	local gotIt = PaperUI.button(note, "GotIt", Art.mainmenu.strip.green, "Got it!", 0, 0, 300, 96, -1, hide, 50)
-	-- The words laid out on a note `w` wide: a line too long for it goes onto two and the paper grows taller (words
-	-- never shrink). Returns the note's height. (Yields: measures the words.)
-	local function shape(s, w)
+	local gotIt = PaperUI.button(note, "GotIt", Art.mainmenu.strip.green, "Got it!", 0, 0, 240, 80, -1, hide, 42)
+
+	-- The words laid out on a note no wider than `room`: as wide as the longest line needs; a line too long for the
+	-- room goes onto two and the paper grows taller (words never shrink). Returns its size. (Yields: measures words.)
+	local function shape(s, room)
 		local function measure(text, width)
 			local params = Instance.new("GetTextBoundsParams")
 			params.Text, params.Font, params.Size, params.Width = text, PaperUI.font, s.line, width
 			local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
-			return ok and bounds.Y or 0
+			return ok and bounds or Vector2.new(width, s.line)
 		end
-		title.Position, title.Size, title.TextSize = UDim2.fromOffset(0, s.top), UDim2.fromOffset(w, s.title + 10), s.title
-		local y = s.top + s.title + 24
-		for _, label in lines do
-			local one = measure(label.Text, 1e5)
-			local rows = one > 0 and math.max(1, math.round(measure(label.Text, w - 60) / one)) or 1
+		local widest = 0
+		for _, line in lines do widest = math.max(widest, measure(line.label.Text, 1e5).X) end
+		local w = math.min(room, math.ceil(widest) + 16 + s.icon + 20 + 2 * s.pad)
+		local words = w - 2 * s.pad - s.icon - 20
+		title.Position, title.Size, title.TextSize = UDim2.fromOffset(0, s.top), UDim2.fromOffset(w, s.title + 8), s.title
+		local y = s.top + s.title + 20
+		for i, line in lines do
+			local one = measure(line.label.Text, 1e5).Y
+			local rows = math.max(1, math.round(measure(line.label.Text, words).Y / one))
 			local high = s.pitch + (rows - 1) * one
-			label.Position, label.Size, label.TextSize = UDim2.fromOffset(30, y), UDim2.fromOffset(w - 60, high), s.line
+			line.label.Position, line.label.Size = UDim2.fromOffset(s.pad + s.icon + 20, y), UDim2.fromOffset(words, high)
+			line.label.TextSize = s.line
+			line.icon.Position = UDim2.fromOffset(s.pad, y + (high - s.icon) / 2)
+			line.icon.Size = UDim2.fromOffset(s.icon, s.icon)
+			if markScales[i] then markScales[i].Scale = s.icon / 50 end
 			y += high
 		end
 		local b = s.button
-		local h = y + 30 + b[2] + 76
-		note.Size, note.SliceScale = UDim2.fromOffset(w, h), s.w / 1024
-		PaperUI.set(gotIt, { Size = UDim2.fromOffset(b[1], b[2]), Position = UDim2.fromOffset(w / 2, h - 76 - b[2] / 2) })
+		local h = y + 24 + b[2] + 60
+		note.Size, note.SliceScale = UDim2.fromOffset(w, h), math.min(1, w / 1024)
+		PaperUI.set(gotIt, { Size = UDim2.fromOffset(b[1], b[2]), Position = UDim2.fromOffset(w / 2, h - 60 - b[2] / 2) })
 		gotIt.Label.TextSize = b[3]
-		return h
+		return Vector2.new(w, h)
 	end
 
-	-- around: nil = the note in the middle over a full dim; or { card = { low, high }, box = { low, high } } in sheet
-	-- pixels: the card stays lit where it is, the frame rings the box with the arrow beside it, over the card, pointing
-	-- at it from the note's side; the note in the room beside the card, on the side with more, as wide as fits there.
-	function self.show(around, closed)
+	-- around = { card = { low, high }, box = { low, high } } in sheet pixels: the card stays lit where it is; the note
+	-- goes in the room beside it, on the side with more. first: the frame rings the box and the arrow beside it, over
+	-- the card, points at it. closed(): called when it goes.
+	function self.show(around, first, closed)
 		onClosed, self.showing = closed, true
-		frame.Visible, arrow.Visible, lit = around ~= nil, around ~= nil, nil
+		frame.Visible, arrow.Visible = first == true, first == true
 		local s = SIZES[PaperUI.isPhone() and "phone" or "pc"]
-		if not around then
-			shape(s, s.w)
-			note.Position = UDim2.fromOffset(PaperUI.W / 2, PaperUI.H / 2)
-		else
-			local low, high = around.card[1], around.card[2]
-			lit = { low, high }
-			-- the frame's band lies on the box's printed edge; a little less on the left, where "REPORT CARD" ends
-			local fLow, fHigh = around.box[1] - Vector2.new(10, 18), around.box[2] + Vector2.new(18, 18)
-			frame.Position, frame.Size = UDim2.fromOffset((fLow.X + fHigh.X) / 2, (fLow.Y + fHigh.Y) / 2), UDim2.fromOffset(fHigh.X - fLow.X, fHigh.Y - fLow.Y)
-			local right = PaperUI.W - high.X > low.X
-			local w = math.min(s.w, (right and PaperUI.W - high.X or low.X) - 50)
-			local h = shape(s, w)
-			local x = right and high.X + 20 + w / 2 or low.X - 20 - w / 2
-			local y = math.clamp((fLow.Y + fHigh.Y) / 2 + h / 2 - 140, 30 + h / 2, PaperUI.H - 30 - h / 2)
-			note.Position = UDim2.fromOffset(x, y)
-			PaperUI.pointArrow(arrow, Vector2.new(x, (fLow.Y + fHigh.Y) / 2), fLow, fHigh, 1)
-		end
+		local low, high = around.card[1], around.card[2]
+		lit = { low, high }
+		-- the frame's band lies on the box's printed edge; a little less on the left, where "REPORT CARD" ends
+		local fLow, fHigh = around.box[1] - Vector2.new(10, 18), around.box[2] + Vector2.new(18, 18)
+		frame.Position, frame.Size = UDim2.fromOffset((fLow.X + fHigh.X) / 2, (fLow.Y + fHigh.Y) / 2), UDim2.fromOffset(fHigh.X - fLow.X, fHigh.Y - fLow.Y)
+		local right = PaperUI.W - high.X > low.X
+		local size = shape(s, (right and PaperUI.W - high.X or low.X) - 60)
+		local x = right and high.X + 30 + size.X / 2 or low.X - 30 - size.X / 2
+		local y = math.clamp((fLow.Y + fHigh.Y) / 2 + size.Y / 2 - 140, 30 + size.Y / 2, PaperUI.H - 30 - size.Y / 2)
+		note.Position = UDim2.fromOffset(x, y)
+		PaperUI.pointArrow(arrow, Vector2.new(x, (fLow.Y + fHigh.Y) / 2), fLow, fHigh, 1)
 		cover.Visible, dim.Enabled = true, true
 		shade()
 	end

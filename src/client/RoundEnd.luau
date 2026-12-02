@@ -39,7 +39,7 @@ function RoundEnd.start()
 	cover.Parent.DisplayOrder = 6 -- under the menus, over the flight HUD
 	cover.Active = false
 	local words, image, button = PaperUI.words, PaperUI.image, PaperUI.button
-	local help = TallyHelp.new(player.PlayerGui)
+	local help, showHelp = TallyHelp.new(player.PlayerGui), nil -- (showHelp: below, where your card is known)
 
 	-- Top banner: a notebook strip with big crayon words and a smaller line under it.
 	local banner = image(sheet, "Banner", UIArt.hud.notebook, 560, 40, 800, 150)
@@ -94,6 +94,11 @@ function RoundEnd.start()
 		local fit = Instance.new("UIScale")
 		fit.Name, fit.Parent = "Fit", page
 		local it = { page = page, rows = {} }
+		-- A tap on the card puts the tally help away; its buttons still do their own job (Alan 2026-12-02).
+		local paperHit = Instance.new("TextButton")
+		paperHit.Name, paperHit.Text, paperHit.BackgroundTransparency, paperHit.Size = "PaperHit", "", 1, UDim2.fromScale(1, 1)
+		paperHit.Parent = page
+		paperHit.Activated:Connect(function() help.hide() end)
 		style(cell(page, "School", "PAPER FLIGHT 101", 150, 52, 330, 34, 26, false, 30), PRINTED, NAVY)
 		style(cell(page, "Title", "REPORT CARD", 150, 84, 330, 62, 56, false, 56), HEADS, NAVY)
 		it.term = style(cell(page, "Term", "", 150, 146, 330, 30, 22, false, 28), PRINTED, NAVY)
@@ -111,7 +116,7 @@ function RoundEnd.start()
 		it.tallyHit = Instance.new("TextButton")
 		it.tallyHit.Name, it.tallyHit.Text, it.tallyHit.BackgroundTransparency = "TallyHit", "", 1
 		it.tallyHit.Position, it.tallyHit.Size, it.tallyHit.Parent = UDim2.fromOffset(500, 40), UDim2.fromOffset(148, 130), page
-		it.tallyHit.Activated:Connect(function() if not help.showing then help.show(nil) end end)
+		it.tallyHit.Activated:Connect(function() if help.showing then help.hide() else showHelp(false) end end)
 		for k, head in { "", "Pupil", "Folds", "Assists", "Crashes", "Pts", "Grade" } do
 			if head ~= "" then
 				style(cell(page, "Head" .. head, head, COLS[k] + 5, ROW_TOP - 40, COLS[k + 1] - COLS[k] - 10, 34, 24, head ~= "Pupil", 28), HEADS, NAVY)
@@ -159,6 +164,7 @@ function RoundEnd.start()
 	-- amounts when you press; a "Worth N R$!" sticker pops in with a bounce and keeps gently pulsing.
 	local pressedFor, pressedAt, offerMatch, offerEnds = nil, 0, nil, 0
 	local function pressDouble()
+		help.hide()
 		if pressedFor == offerMatch or player:GetAttribute("MatchDoubled") == offerMatch then return end
 		pressedFor, pressedAt = offerMatch, os.clock()
 		Root.RoundAction:FireServer("doubleMatch")
@@ -254,6 +260,7 @@ function RoundEnd.start()
 	local amountPop = Instance.new("UIScale")
 	amountPop.Parent = jarAmount
 	local jarButton = button(jarRow, "SeeJar", UIArt.mainmenu.strip.green, "See your jar", 0, 130, 200, 56, 2, function()
+		help.hide()
 		require(script.Parent.MenuController).show("shop", false, "PaperJar")
 	end, 28)
 	local jarPulse = Instance.new("UIScale")
@@ -617,9 +624,29 @@ function RoundEnd.start()
 	end
 
 	local update
+	-- The tally help beside your card where it is (Alan 2026-12-02: the card never moves for it), in sheet pixels.
+	function showHelp(first)
+		local page = pages[state.minePage].page
+		local scale, turn = page.Fit.Scale, math.rad(page.Rotation)
+		local function at(x, y) -- a page pixel on the sheet (pages turn about their middle)
+			local off = Vector2.new(x - 340, y - 450) * scale
+			return Vector2.new(page.Position.X.Offset, page.Position.Y.Offset)
+				+ Vector2.new(off.X * math.cos(turn) - off.Y * math.sin(turn), off.X * math.sin(turn) + off.Y * math.cos(turn))
+		end
+		local under = (offer.Visible or jarRow.Visible) and 1030 or 910 -- (the Double button and jar under it stay lit)
+		local corners = { at(-12, -12), at(692, -12), at(-12, under), at(692, under) }
+		local low, high = corners[1], corners[1]
+		for _, c in corners do low, high = low:Min(c), high:Max(c) end
+		local box, half = at(573.5, 104.5), Vector2.new(70.5, 61.5) * scale
+		help.show({ card = { low, high }, box = { box - half, box + half } }, first, function()
+			state.helping = false
+			if state.snap then update(state.snap) end
+		end)
+	end
 	function update(snap)
 		state.snap = snap
-		if snap.phase ~= "RESULTS" and help.showing then help.hide() end -- (the results are over: the note goes with them)
+		-- The report card stays up under the tally help until it's put away (Alan 2026-12-02); putting it away shows this.
+		if help.showing and snap.phase ~= "RESULTS" then return end
 		local inMatch = player:GetAttribute("InMatch")
 		if snap.phase ~= state.phase then
 			state.phase = snap.phase
@@ -666,24 +693,7 @@ function RoundEnd.start()
 			headline.Text, subline.Text = "Pencils down!", line
 			NameLine.draw(subline, parts, 720)
 			show(state.stage == "banner" and banner or state.stage == "card" and card or nil)
-			if first then -- your card where it is (Alan 2026-12-02: it never moves for the help), in sheet pixels
-				local page = pages[state.minePage].page
-				local scale, turn = page.Fit.Scale, math.rad(page.Rotation)
-				local function at(x, y) -- a page pixel on the sheet (pages turn about their middle)
-					local off = Vector2.new(x - 340, y - 450) * scale
-					return Vector2.new(page.Position.X.Offset, page.Position.Y.Offset)
-						+ Vector2.new(off.X * math.cos(turn) - off.Y * math.sin(turn), off.X * math.sin(turn) + off.Y * math.cos(turn))
-				end
-				local under = (offer.Visible or jarRow.Visible) and 1030 or 910 -- (the Double button and jar under it stay lit)
-				local corners = { at(-12, -12), at(692, -12), at(-12, under), at(692, under) }
-				local low, high = corners[1], corners[1]
-				for _, c in corners do low, high = low:Min(c), high:Max(c) end
-				local box, half = at(573.5, 104.5), Vector2.new(70.5, 61.5) * scale
-				help.show({ card = { low, high }, box = { box - half, box + half } }, function()
-					state.helping = false
-					if state.snap then update(state.snap) end
-				end)
-			end
+			if first then showHelp(true) end
 		elseif snap.phase == "VOTE" then
 			local totals, mine = snap.voteTotals or {}, player:GetAttribute("Vote")
 			for i, mode in MODES do

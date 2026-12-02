@@ -123,7 +123,10 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
 - **Tally help picture, his notes (2026-12-02):** the "?" is just written in the box's corner, not on a sticky note,
   and small is fine; the note says "and you lose them", not "rub out"; things go where they fit, nothing important
   covered. Then: **the report card never moves** for it: the note goes in the room beside the card and the arrow sits
-  over the card, pointing at the box (it doesn't need to reach the note). Built (`TallyHelp`); his Play look next.
+  over the card, pointing at the box (it doesn't need to reach the note). **After his first Play look:** the note was
+  "too bland and large": now as small as its words, with a little drawing per line (his pick of four: pencil tally
+  marks, the Paper stack, the red alarm clock); and it **stays up until Got it or a tap on the report card** (the card's
+  buttons still work; the card is held on screen until then, even after the results end). His next Play look pending.
 
 ## Why
 Being on the charts is what brings players; a game that holds players online and brings them back climbs them.
