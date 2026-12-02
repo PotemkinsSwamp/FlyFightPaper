@@ -120,6 +120,10 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
   the game dims everything else and holds the report card; an arrow points at the tally box and explains what tally
   marks are and how they work. Every game after: a small "?" in the box's bottom-right corner, and a click anywhere on
   the box pops a note in the middle of the screen saying what tallies are, how they work and what they give you.
+- **Tally help picture, his notes (2026-12-02):** the "?" is just written in the box's corner, not on a sticky note,
+  and small is fine; the note says "and you lose them", not "rub out"; the card goes wherever it fits so nothing
+  important is covered, as things move on devices (the first game slides it to the left edge, the note beside it).
+  Built (`TallyHelp`); his Play look next.
 
 ## Why
 Being on the charts is what brings players; a game that holds players online and brings them back climbs them.

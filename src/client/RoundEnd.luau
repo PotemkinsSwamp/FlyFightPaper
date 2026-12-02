@@ -19,6 +19,7 @@ local CommerceRules = require(Root.Shared.CommerceRules)
 local JarRules = require(Root.Generated.Economy).paper_jar
 local TALLY_MAX = require(Root.Generated.Economy).tally.max_marks
 local TallyMarks = require(Root.Shared.TallyMarks)
+local TallyHelp = require(script.Parent.TallyHelp)
 local TweenService = game:GetService("TweenService")
 
 local MODES = { { "FFA", "Free-for-all", "blue" }, { "TDM", "Team dogfight", "pink" }, { "CONTROL", "Airspace Control", "green" } }
@@ -38,6 +39,7 @@ function RoundEnd.start()
 	cover.Parent.DisplayOrder = 6 -- under the menus, over the flight HUD
 	cover.Active = false
 	local words, image, button = PaperUI.words, PaperUI.image, PaperUI.button
+	local help = TallyHelp.new(player.PlayerGui)
 
 	-- Top banner: a notebook strip with big crayon words and a smaller line under it.
 	local banner = image(sheet, "Banner", UIArt.hud.notebook, 560, 40, 800, 150)
@@ -103,7 +105,13 @@ function RoundEnd.start()
 		-- ones you hold in pencil, the Paper they add in red pen.
 		it.tallyLabel = style(cell(page, "TallyLabel", "Tally marks", 510, 54, 120, 26, 19, true, 24), PRINTED, NAVY)
 		it.tallySet, it.tallyPieces = TallyMarks.new(page, 513, 86, 50, 24, 14, 6, 2, PENCIL)
-		it.tallyPaper = style(cell(page, "TallyPaper", "", 504, 140, 132, 28, 29, true, 32), PEN, RED_PEN)
+		it.tallyPaper = style(cell(page, "TallyPaper", "", 498, 140, 118, 28, 29, true, 32), PEN, RED_PEN) -- (left of the "?")
+		-- After the first game's help (TallyHelp): a "?" written in the box's corner, and the whole box opens the note.
+		it.tallyAsk = style(cell(page, "TallyAsk", "?", 616, 134, 26, 34, 32, true, 36), PEN, NAVY)
+		it.tallyHit = Instance.new("TextButton")
+		it.tallyHit.Name, it.tallyHit.Text, it.tallyHit.BackgroundTransparency = "TallyHit", "", 1
+		it.tallyHit.Position, it.tallyHit.Size, it.tallyHit.Parent = UDim2.fromOffset(500, 40), UDim2.fromOffset(148, 130), page
+		it.tallyHit.Activated:Connect(function() if not help.showing then help.show(nil) end end)
 		for k, head in { "", "Pupil", "Folds", "Assists", "Crashes", "Pts", "Grade" } do
 			if head ~= "" then
 				style(cell(page, "Head" .. head, head, COLS[k] + 5, ROW_TOP - 40, COLS[k + 1] - COLS[k] - 10, 34, 24, head ~= "Pupil", 28), HEADS, NAVY)
@@ -360,6 +368,7 @@ function RoundEnd.start()
 		-- Your card (free-for-all the first, team rounds your team's) shows your tally marks; the other team's its score.
 		local mine = state.mine ~= nil and (teamId == nil and it == pages[1] or teamId ~= nil and state.mine.teamId == teamId)
 		it.boxLabel.Visible, it.tallyLabel.Visible, it.tallyPaper.Visible = not mine, mine, mine
+		it.tallyAsk.Visible, it.tallyHit.Visible = mine and not live, mine and not live
 		it.boxLabel.Text = teamId and "Team score" or "Your place"
 		it.boxValue.Text = mine and "" or teamId and tostring(math.floor(snap.teams[teamId] or 0)) or yourPlace and placeWord(yourPlace) or ""
 		it.boxRing.Visible = not mine and not teamId and yourPlace ~= nil
@@ -391,12 +400,15 @@ function RoundEnd.start()
 		it.note.Size = UDim2.fromOffset(star and 300 or 388, 44)
 		NameLine.draw(it.note, nil, 0)
 	end
+	-- Your card's spot (centre x, y, scale) while the first game's tally help is up: the left edge, so the note fits to
+	-- its right without covering it (Alan 2026-12-02: things go where they fit); smaller on a phone, whose note is bigger.
+	local HELP_AT = { pc = { 380, 490, 1 }, phone = { 278, 355, 0.7 } }
 	local function layOut(name, count)
 		for k, spot in LAYOUT[name == "live" and PaperUI.isPhone() and "livePhone" or name] do
 			local page = pages[k].page
 			page.Position, page.Fit.Scale, page.Rotation = UDim2.fromOffset(spot[1], spot[2]), spot[3], spot[4]
 		end
-		pages[2].page.Visible = count > 1
+		pages[1].page.Visible, pages[2].page.Visible = true, count > 1
 	end
 	-- Tab's live standings (Alan 2026-11-06): every pilot, best first, from the same round news as the score strip, so
 	-- it keeps up by itself. A free-for-all fills page 1 then page 2; a team round has a page per team. No grades yet.
@@ -494,6 +506,12 @@ function RoundEnd.start()
 			-- An invited player's match that wasn't a real one (Alan 2026-11-30): their invite gift waits, and the note says why.
 			if mine and state.mine.giftWaiting then note(it, "Fly and fight a whole match for your gift!", false) end
 		end
+		if state.helping then -- the first game's tally help: your card alone, where the note and arrow fit beside it
+			local spot = HELP_AT[PaperUI.isPhone() and "phone" or "pc"]
+			for k, it in pages do it.page.Visible = k == state.minePage end
+			local page = pages[state.minePage].page
+			page.Position, page.Fit.Scale, page.Rotation = UDim2.fromOffset(spot[1], spot[2]), spot[3], 0
+		end
 		local paper, xp = state.mine and state.mine.paper or 0, state.mine and state.mine.xp or 0
 		local price, worthRobux = CommerceRules.matchDoublePrice(paper)
 		offerMatch = snap.matchId or true
@@ -585,7 +603,16 @@ function RoundEnd.start()
 		local t = shown and math.clamp((since - 0.5) / 1.5, 0, 1) or 0
 		xpBar.set(before + (after - before) * (1 - (1 - t) ^ 2))
 	end)
-	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile) state.profileXP = profile.xp end)
+	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
+		state.profileXP = profile.xp
+		if type(profile.lessons) == "table" then state.lessons = profile.lessons end
+	end)
+	-- The first game's tally help, once per account (saved like a Match Tip; the dev "tips again" button shows it again).
+	local function wantsHelp()
+		local known = Root:GetAttribute("DevTipsAgain") and {} or state.lessons
+		return not state.helpSeen and not state.live and state.mine ~= nil and known ~= nil and known.tipTally ~= true
+	end
+	Root:GetAttributeChangedSignal("DevTipsAgain"):Connect(function() state.helpSeen = nil end)
 
 	local function winnerLine(snap)
 		local result = snap.result or {}
@@ -601,6 +628,7 @@ function RoundEnd.start()
 	local update
 	function update(snap)
 		state.snap = snap
+		if snap.phase ~= "RESULTS" and help.showing then help.hide() end -- (the results are over: the note goes with them)
 		local inMatch = player:GetAttribute("InMatch")
 		if snap.phase ~= state.phase then
 			state.phase = snap.phase
@@ -637,11 +665,26 @@ function RoundEnd.start()
 		end
 		cover.Visible = true
 		if snap.phase == "RESULTS" then
+			local first = state.stage == "card" and not state.helping and wantsHelp()
+			if first then
+				state.helping, state.helpSeen = true, true
+				Root.RoundAction:FireServer("lessonDone", "tipTally")
+			end
 			fillResults(snap)
 			local line, parts = winnerLine(snap)
 			headline.Text, subline.Text = "Pencils down!", line
 			NameLine.draw(subline, parts, 720)
 			show(state.stage == "banner" and banner or state.stage == "card" and card or nil)
+			if first then
+				local spot = HELP_AT[PaperUI.isPhone() and "phone" or "pc"]
+				local s, low = spot[3], Vector2.new(spot[1], spot[2]) - Vector2.new(340, 450) * spot[3]
+				local under = (offer.Visible or jarRow.Visible) and 1030 or 910 -- (the Double button and jar under the card stay lit)
+				help.show({ card = { low - Vector2.new(12, 12), low + Vector2.new(692, under) * s },
+					box = { low + Vector2.new(503, 43) * s, low + Vector2.new(644, 166) * s } }, function()
+					state.helping = false
+					if state.snap then update(state.snap) end
+				end)
+			end
 		elseif snap.phase == "VOTE" then
 			local totals, mine = snap.voteTotals or {}, player:GetAttribute("Vote")
 			for i, mode in MODES do

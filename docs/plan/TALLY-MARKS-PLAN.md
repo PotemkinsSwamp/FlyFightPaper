@@ -28,7 +28,7 @@ or hangar, not the plane or the name; prestige may raise it later. No code until
    take away the reason to stay. The daily gift is what brings players back each day.
 6. **Where the marks live:** the report card's top-right box (built 2026-12-02), and carved into the player's
    [desk](../systems/desks-and-service.md) on the pilot's left of the runway, only the marks held, scratched in at rough
-   angles (Alan 2026-12-02: not on the hangar; the first picture was too neat). Where the game explains them: to propose.
+   angles (Alan 2026-12-02: not on the hangar; the first picture was too neat). How the game explains them: on the report card (decision note, tenth round; built 2026-12-02 as `TallyHelp`).
 
 ## The numbers
 - A match pays about 430 Paper before the jar ([pacing](../systems/economy-and-shop.md)), so a mark is about 4 Paper a
