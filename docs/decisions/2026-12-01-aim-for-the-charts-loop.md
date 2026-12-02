@@ -50,6 +50,8 @@ is. A lot of games on Roblox are literally just designed to stay on the charts",
   odds even 1 in 200 is too high: it's the way to Legendary and Mythical skins and "supposed to be hard to come by".
 - **Tally marks: yes** (instead of flames). 1% Paper a mark, up to 20%, then it stays at 20%. Prestige could raise it
   later. Not on the plane (skins hide it) and too big by the name at 20 marks: maybe on the player's desk or hangar.
+- **The map's wheel: Golden Star chest 1 in 200, Blue Ribbon chest 2 in 100** (Alan, after the chests-a-day sums;
+  was 2 and 6 in 100).
 
 ## Why
 Being on the charts is what brings players; a game that holds players online and brings them back climbs them.

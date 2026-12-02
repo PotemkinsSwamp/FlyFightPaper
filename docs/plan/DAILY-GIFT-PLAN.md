@@ -67,7 +67,8 @@ or 539 R$, the way to Legendary and Mythical skins) must be hard to come by.
 
 **How many big chests a day** (Alan's question): 1,000 players playing 2 hours each = 2,000 finished hours a day; if
 every one spins the wheel: today's odds (2 and 6 in 100) give 40 Golden Star and 120 Blue Ribbon chests a day; 1 in
-200 and 2 in 100 give 10 and 40; **1 in 1,000 and 1 in 200 (my pick) give 2 and 10.** Realistically far fewer reach an
+200 and 2 in 100 give 10 and 40; 1 in 1,000 and 1 in 200 (Claude's pick) give 2 and 10. **Alan (2026-12-01): Golden Star
+1 in 200, Blue Ribbon 2 in 100.** Realistically far fewer reach an
 hour (the median player plays about 17 minutes a day): if 1 in 10 does, 100 spins a day, so one Golden Star chest about
 every 10 days. **Next:** the full numbers for the hour's boxes, the treasure and the wheel, for Alan's OK.
 
