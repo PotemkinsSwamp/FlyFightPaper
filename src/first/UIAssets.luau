@@ -236,10 +236,9 @@ return {
 	},
 	-- The Gift Calendar (the daily gift), cut from Alan's approved concept (.planning/daily-gift/build/pack.py):
 	-- the paper as two tiles and every other piece on one sheet (client/GiftCalendarLayout says where each sits).
-	-- ponytail: Studio-only rbxasset paths for the preview before upload (docs/workshop/lessons.md, "Preview a picture
-	-- in Studio without uploading"); swap for the uploaded ids once Alan OKs the upload.
-	dailygift = { sheets = { "rbxasset://textures/dailygift/gift-1.png" },
-		tiles = { "rbxasset://textures/dailygift/gift-tile-1.png", "rbxasset://textures/dailygift/gift-tile-2.png" } },
+	-- Uploaded 2026-12-02 with Alan's go (assets/ui/dailygift/uploads/).
+	dailygift = { sheets = { "rbxassetid://89844494340142" },
+		tiles = { "rbxassetid://117135270281105", "rbxassetid://132731558709506" } },
 	-- The Treasure Map, cut from Alan's approved concept (.planning/playtime/cut_map.py, pack_map.py): the blue sheet as
 	-- 2x2 tiles and every other piece packed on two sheets (TreasureMapLayout says where each sits).
 	playtime = {

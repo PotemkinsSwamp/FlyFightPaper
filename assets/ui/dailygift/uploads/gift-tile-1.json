@@ -1,0 +1,24 @@
+{
+  "path": "operations/e5bf5b99-2997-4de6-8bb4-85a846de48b5",
+  "operationId": "e5bf5b99-2997-4de6-8bb4-85a846de48b5",
+  "done": true,
+  "response": {
+    "path": "assets/117135270281105",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-02T06:58:34.537Z",
+    "assetId": "117135270281105",
+    "displayName": "FFP daily gift gift-tile-1",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}
