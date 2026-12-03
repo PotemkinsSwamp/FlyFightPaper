@@ -7,7 +7,8 @@
 -- check() the numbers. The body: _G.LAUNCH_BODY = { outfit = id } or { user = id }, plus plain = true for the plain
 -- body wearing their head, hair, hats and clothes; none: a plain blocky test kid. Also in it: desk = "DeskSouth2",
 -- speed = the plane's speed (110), pieces = false (no door pieces: what the game shows when they won't load) or
--- "cut" (cut off the hangar's mesh here instead of loading the uploaded pieces).
+-- "cut" (cut off the hangar's mesh here instead of loading the uploaded pieces), real = true (frame(clock) takes
+-- real seconds, as the game plays it, for a video at the game's pace).
 local LEAD = 0.3 -- seconds of the desk view before the throw starts
 local VIEW = { back = 24, up = 6, ahead = 60, fov = 72 } -- the chase camera at the desk (ChaseCamera.VIEW)
 local SIT = "rbxassetid://2506281703" -- Roblox's R15 sit, held at 0.2 s (src/server/AvatarService.luau)
@@ -159,6 +160,7 @@ end
 -- `clock`: the moves' own second plus the lead (stills are asked for by the moves' seconds).
 function E.frame(clock)
 	local t = math.max(clock - LEAD, 0)
+	if body.real then t = Moves.clock(t) end
 	scene.frame(t, realNow(t))
 	task.wait(0.05)
 	return "ok"
