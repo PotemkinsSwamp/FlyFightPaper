@@ -38,7 +38,7 @@ otherwise.
 - [Daily gift plan](plan/DAILY-GIFT-PLAN.md): the daily gift earned by a played match, bigger, shown on Rewards (how it works, waiting on Alan)
 - [Come-back reminders plan](plan/COMEBACK-REMINDERS-PLAN.md): a phone note the next day when the daily gift is waiting (how it works, waiting on Alan)
 - [Playtime rewards plan](plan/PLAYTIME-REWARDS-PLAN.md): the treasure map for time played; built at 2 hours, a 1-hour map that starts over proposed (numbers waiting on Alan)
-- [First three minutes plan](plan/FIRST-MINUTES-PLAN.md): what a new player meets in their first one and three minutes, and second note, straight into the game with hints you can ignore (waiting on Alan)
+- [First three minutes plan](plan/FIRST-MINUTES-PLAN.md): what a new player meets in their first one and three minutes, and third note: arrows to Play, presets and LAUNCH, hints while flying, the throw and fold cam (waiting on Alan)
 - [Tally marks plan](plan/TALLY-MARKS-PLAN.md): a pencil mark per properly played match, +1% Paper each up to 20%, rubbed out after 15 minutes away (numbers waiting on Alan)
 - [Report card plan](plan/REPORT-CARD-PLAN.md): the round's results on a school report card (built 2026-11-11)
 - [Gift a friend plan](plan/GIFT-PLAN.md): buy a Paper pack or boost for a Roblox friend (approved 2026-11-13, being built)
