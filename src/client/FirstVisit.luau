@@ -168,8 +168,9 @@ function FirstVisit.goal(getPlane)
 	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder, gui.Enabled = "FirstGoal", true, false, 6, false
 	gui.Parent = player:WaitForChild("PlayerGui")
 	local note = PaperUI.image(gui, "Note", Art.ingame.stickyWide, 0, 0, 10, 10, -2)
-	note.ScaleType, note.SliceCenter = Enum.ScaleType.Slice, Rect.new(120, 120, 880, 280)
-	local title = PaperUI.loud(PaperUI.words(note, "Title", "Goal", 0, 0, 10, 10, 28))
+	-- (the tape stays whole in the left part of the slice: only plain paper right of it stretches)
+	note.ScaleType, note.SliceCenter = Enum.ScaleType.Slice, Rect.new(760, 120, 880, 280)
+	local title = PaperUI.loud(PaperUI.words(note, "Title", "Goal", 0, 0, 10, 10, 34))
 	title.TextColor3 = Color3.fromRGB(150, 60, 40) -- (the match tip's title colour)
 	local words = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(note, "Words", "", 0, 0, 10, 10, GOAL_WORDS)))
 	words.TextColor3 = Color3.new(1, 1, 1)
@@ -187,7 +188,7 @@ function FirstVisit.goal(getPlane)
 		end
 	end)
 
-	local step, tickedAt, snapshot, shown = 1, nil, {}, false
+	local step, tickedAt, snapshot, shown, slide = 1, nil, {}, false, 0
 	local function tickIt()
 		if tickedAt then return end
 		tickedAt, tickPop.Scale = os.clock(), 0
@@ -210,7 +211,7 @@ function FirstVisit.goal(getPlane)
 
 	RunService.RenderStepped:Connect(function()
 		if tickedAt and os.clock() - tickedAt >= HOLD then
-			step, tickedAt = step + 1, nil
+			step, tickedAt, slide = step + 1, nil, 0
 			if step > #GOALS then studioFirst = false end
 			shown = false -- (the next goal pops in)
 		end
@@ -230,14 +231,17 @@ function FirstVisit.goal(getPlane)
 		end
 		local s = ScreenFit.scale(ScreenFit.NOTE)
 		local measured = sizes[step] or Vector2.new(GOAL_WORDS * 8, GOAL_WORDS * 1.35)
-		local size = Vector2.new(GOAL_PAD + measured.X + 16 + TICK.X + GOAL_PAD, GOAL_TOP + measured.Y + GOAL_BOTTOM) * s
-		note.Size, note.SliceScale = UDim2.fromOffset(size.X, size.Y), 0.5 * s
-		-- "Goal" left of the tape; the goal under it; the tick after the words.
-		title.Position, title.Size, title.TextSize = UDim2.fromOffset(GOAL_PAD * s, 26 * s), UDim2.fromOffset(150 * s, 36 * s), math.floor(28 * s)
+		local width = math.max(GOAL_PAD + measured.X + 16 + TICK.X + GOAL_PAD, (760 + 144) * 0.4) -- (no narrower than the slice's ends)
+		local size = Vector2.new(width, GOAL_TOP + measured.Y + GOAL_BOTTOM) * s
+		note.Size, note.SliceScale = UDim2.fromOffset(size.X, size.Y), 0.4 * s
+		-- "Goal" left of the tape; the goal under it, centred; when the tick lands the words slide left to make room.
+		title.Position, title.Size, title.TextSize = UDim2.fromOffset(GOAL_PAD * s, 20 * s), UDim2.fromOffset(150 * s, 44 * s), math.floor(34 * s)
 		words.Text, words.TextSize = GOALS[step], math.floor(GOAL_WORDS * s)
-		words.Position, words.Size = UDim2.fromOffset(GOAL_PAD * s, GOAL_TOP * s), UDim2.fromOffset(measured.X * s, measured.Y * s)
+		slide += ((tickedAt and 1 or 0) - slide) * math.min(1, 12 / 60)
+		local left = (width - measured.X) / 2 - slide * (16 + TICK.X) / 2
+		words.Position, words.Size = UDim2.fromOffset(left * s, GOAL_TOP * s), UDim2.fromOffset(measured.X * s, measured.Y * s)
 		tick.Visible = tickedAt ~= nil
-		tick.Position = UDim2.fromOffset((GOAL_PAD + measured.X + 16 + TICK.X / 2) * s, (GOAL_TOP + measured.Y / 2) * s)
+		tick.Position = UDim2.fromOffset((left + measured.X + 16 + TICK.X / 2) * s, (GOAL_TOP + measured.Y / 2) * s)
 		tick.Size = UDim2.fromOffset(TICK.X * s, TICK.Y * s)
 		local x, y = ScreenFit.topLeft(gui, size)
 		note.Position = UDim2.fromOffset(x + size.X / 2, y + size.Y / 2)

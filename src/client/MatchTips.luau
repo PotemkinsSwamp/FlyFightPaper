@@ -23,9 +23,9 @@ local TEAM_NAMES = { ["team:1"] = "Red", ["team:2"] = "Blue" }
 -- Hints (docs/plan/FIRST-MINUTES-PLAN.md piece 4, Alan 2026-12-02): a hint goes after 8 s or once done; the enemy hint
 -- comes after 10 s with no enemy plane on screen.
 local HINT_SECONDS, ENEMY_WAIT = 8, 10
-local FANS = {} -- the floor fans' updrafts (the middle of each column of air)
+local FANS = {} -- the floor fans (the bottom of each column of air, where the fan itself stands)
 for _, fan in Gameplay.world.fans do
-	if fan.kind == "upward" then table.insert(FANS, Vector3.new(fan.center[1], fan.center[2], fan.center[3])) end
+	if fan.kind == "upward" then table.insert(FANS, Vector3.new(fan.center[1], fan.center[2] - fan.halfsize[2] + 30, fan.center[3])) end
 end
 
 -- In priority order. when(c) = this tip fits right now; skip = a lesson that already taught it; point = what the
@@ -83,9 +83,15 @@ function Tips.start(getPlane)
 	local gotIt = PaperUI.button(note, "GotIt", Art.mainmenu.strip.green or Art.mainmenu.strip.red, "", 22, 154, 156, 40, 1, function() shownFor = SHOW_SECONDS end, 22)
 	Options.gotItLabel(gotIt.Label, "Got it")
 	note.Activated:Connect(function() shownFor = SHOW_SECONDS end)
+	-- A hint's arrow is the first visit's size with a soft dark edge behind it (it must show on a light wall or a yellow
+	-- tower), and the lessons' crayon ring breathes round the thing when it's on screen.
+	local halo = PaperUI.image(gui, "ArrowEdge", Art.tutorial.arrow, 0, 0, 150, 94)
+	halo.ImageColor3, halo.ImageTransparency, halo.ZIndex = Color3.new(0, 0, 0), 0.3, 1
+	local ring = PaperUI.image(gui, "Ring", Art.tutorial.frameRing, 0, 0, 10, 10)
 	local arrow = PaperUI.image(gui, "Arrow", Art.tutorial.arrow, 0, 0, 120, 75)
-	local arrowScale = Instance.new("UIScale")
-	arrowScale.Parent = arrow
+	arrow.ZIndex = 2
+	local arrowScale, haloScale = Instance.new("UIScale"), Instance.new("UIScale")
+	arrowScale.Parent, haloScale.Parent = arrow, halo
 	local dodge = ScreenFit.dodger(note) -- out of the fight's way (Alan 2026-10-28)
 
 	local lessons, profileLoaded, seen = {}, false, {}
@@ -134,11 +140,17 @@ function Tips.start(getPlane)
 		local rel = workspace.CurrentCamera.CFrame:PointToObjectSpace(world)
 		local way = Vector2.new(rel.X, -rel.Y)
 		way = way.Magnitude > 1e-3 and way.Unit or Vector2.new(0, 1)
-		-- On an oval just inside the screen's edge: it hugs the middle of each side and keeps out of the corners, where
-		-- the flight HUD sits (Lift and Health, the weapons, the menu, the kill feed).
-		local middle = gui.AbsoluteSize / 2
-		local room = middle - Vector2.new(80, 110) * s
-		local at = middle + way / math.sqrt((way.X / room.X) ^ 2 + (way.Y / room.Y) ^ 2)
+		-- At the screen's edge, out of the corners where the flight HUD sits (the menu and kill feed up top, Lift and
+		-- Health and the weapons along the bottom): the sides' middle band, the bottom's middle third, and for "up" under
+		-- the match tip's note.
+		local screen = gui.AbsoluteSize
+		local middle = screen / 2
+		local x0, x1, y0, y1 = 80 * s, screen.X - 80 * s, screen.Y * 0.33, screen.Y - 70 * s
+		local reach = math.min(way.X > 1e-3 and (x1 - middle.X) / way.X or way.X < -1e-3 and (x0 - middle.X) / way.X or math.huge,
+			way.Y > 1e-3 and (y1 - middle.Y) / way.Y or way.Y < -1e-3 and (y0 - middle.Y) / way.Y or math.huge)
+		local at = middle + way * reach
+		if at.X <= x0 + 1 or at.X >= x1 - 1 then at = Vector2.new(at.X, math.clamp(at.Y, y0, screen.Y * 0.75))
+		else at = Vector2.new(math.clamp(at.X, screen.X / 3, screen.X * 2 / 3), at.Y) end
 		arrow.Position, arrow.Rotation = UDim2.fromOffset(at.X, at.Y), math.deg(math.atan2(way.Y, way.X))
 	end
 
@@ -218,10 +230,17 @@ function Tips.start(getPlane)
 		if current.point then low, high = pointAt(current.point) end
 		local target = current.target and targetOf(c, current.target)
 		local offScreen = false
+		ring.Visible = false
 		if target then
 			local point, onScreen = camera:WorldToViewportPoint(target)
-			local box = Vector2.new(40, 40) * s
-			if onScreen then low, high = Vector2.new(point.X, point.Y) - box, Vector2.new(point.X, point.Y) + box else offScreen = true end
+			local box = Vector2.new(55, 55) * s
+			if onScreen then
+				low, high = Vector2.new(point.X, point.Y) - box, Vector2.new(point.X, point.Y) + box
+				local round = 110 * s * (1 + 0.06 * math.sin(now * 5.5))
+				ring.Visible, ring.Position, ring.Size = true, UDim2.fromOffset(point.X, point.Y), UDim2.fromOffset(round, round)
+			else
+				offScreen = true
+			end
 		end
 		local boxes = c.flying and ScreenFit.matters(plane) or {} -- at the desk it stays home (its buttons)
 		table.insert(boxes, { low, high })
@@ -232,6 +251,7 @@ function Tips.start(getPlane)
 		words.Size = UDim2.fromOffset(504, gotIt.Visible and 68 or 88) -- (above Got it on a PC)
 		note.Position, note.Rotation = UDim2.fromOffset(px, py), turn
 		arrow.Visible = low ~= nil or offScreen
+		arrow.Size = current.hint and UDim2.fromOffset(150, 94) or UDim2.fromOffset(120, 75)
 		if low then PaperUI.pointArrow(arrow, note.AbsolutePosition - gui.AbsolutePosition + note.AbsoluteSize / 2, low, high, s)
 		elseif offScreen then edgeArrow(target, s) end
 		if current.hint and arrow.Visible then -- (a hint's arrow nudges the way it points, like the first visit's)
@@ -239,6 +259,8 @@ function Tips.start(getPlane)
 			local nudge = Vector2.new(math.cos(way), math.sin(way)) * (8 * s * math.sin(now * 6))
 			arrow.Position += UDim2.fromOffset(nudge.X, nudge.Y)
 		end
+		halo.Visible = current.hint == true and arrow.Visible
+		halo.Position, halo.Rotation, halo.Size, haloScale.Scale = arrow.Position, arrow.Rotation, UDim2.fromOffset(150 * 1.14, 94 * 1.2), s
 	end)
 end
 
