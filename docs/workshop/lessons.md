@@ -439,6 +439,13 @@ mistake would be easy to make twice.
   that I had passed twice.
 
 ## Studio and the place file
+- **Studio Edit caches `require` across MCP calls** (2026-12-03): a spec re-run after a Rojo sync still tests the old
+  module. For fresh code, clone the module beside itself, `require` the clone, and run the spec through `loadstring`
+  with a `require` that hands back the clone (`script` set to the real spec). Team Create collaborators count in
+  `Players:GetPlayers()` in Edit, so code that loops over players meets test Folders too: guard with `IsA("Player")`.
+- **Roblox's custom matchmaking can't open a room** (2026-12-03): it only scores public servers that already have space
+  and starts a new one only when all are full; reserved servers are never matched to. To keep groups apart (beginners'
+  rooms) the game must move players itself; do it on arrival, while the loading screen is still up.
 - **A new SurfaceGui can stay blank in an Edit capture** (desk carving, 2026-12-02): built in one call, its frames
   often didn't draw in the next `screen_capture`. Poke it in a separate call (toggle `Enabled`, set each frame's colour
   again), then capture; sometimes a second capture is needed.
