@@ -1,0 +1,24 @@
+{
+  "path": "operations/976ab8af-9ad6-4947-b1cc-cf5327e578bb",
+  "operationId": "976ab8af-9ad6-4947-b1cc-cf5327e578bb",
+  "done": true,
+  "response": {
+    "path": "assets/122711230717873",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-03T06:35:38.684Z",
+    "assetId": "122711230717873",
+    "displayName": "FFP sound launch throw slam",
+    "description": "FlyFightPaper sound effect.",
+    "assetType": "Audio",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

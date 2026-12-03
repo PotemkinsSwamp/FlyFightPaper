@@ -17,11 +17,18 @@ The children are heard only while you're out flying in a match: not at the desk,
 Stage 7 sounds are in, including every sound note from the 2026-10-13 playtest. Waiting on Alan's ears for the
 final loudness balance. Death looks wait on his eyes.
 
-**The launch throw's sounds (2026-12-02, first picks, not yet heard by Alan):** the music cuts out in a quarter of a
-second for the throw and comes back after; a flap as the hangar's doors open, a whip-like grab, a whoosh on the
-pull-back, a thud as it slams to its stop, and the throw's big whoosh: sounds already in the game, re-pitched
-(`throwDoors`, `throwGrab`, `throwPull`, `throwSlam`, `throwGo` in `src/client/Audio.luau`; played by
-`src/client/LaunchThrow.luau`). [What Alan asked for](../playtests/2026-12-02-launch-throw-first-play.md).
+**The launch throw's sounds (Alan's own, 2026-12-03; not yet heard in Play):** the music fades out for the throw and
+swells back after. Five sounds Alan made and cut to the picture himself, at his timing (seconds after LAUNCH,
+`Moves.EVENTS` in `src/shared/LaunchThrowMoves.luau`): paper flaps on the click, the grab at 0.45 as the arm shoots
+in, a bass thump at 0.85 as the hand closes, silence through the pull-back, the slam at 2.0 (a reversed door slam
+with the bass thump under it, peaks together, mixed into one file), the long throw at 2.44. All at one loudness, as
+in his edit (`throwDoors`, `throwGrab`, `throwThump`, `throwSlam`, `throwGo` in `src/client/Audio.luau`; played by
+`src/client/LaunchThrow.luau`; files, Roblox's upload answers in `assets/audio/launch-throw/`; his originals and his
+edited video in `.planning/launch-throw/sounds/alan-2026-12-03/`). **Licence, open:** four were made on Mirelo's free
+plan, which its terms keep to non-commercial use with a visible credit to Mirelo; fine while the game is private,
+and before any public release Alan either buys Mirelo credits (that unlocks commercial use) or the four are
+replaced. The reversed door slam is Pixabay's (free for games). The library sounds tried before (dev buttons) are
+gone. [What Alan asked for](../playtests/2026-12-02-launch-throw-first-play.md).
 
 ## Rules
 The sound brief is in [Art direction](../vision/ART_DIRECTION.md) ("Audio and effects"). Only licensed sounds from

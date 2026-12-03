@@ -103,14 +103,12 @@ local definitions={
  -- click"): Pro Sound Effects "Television Switch 11" (a channel knob's click) and, on switching on, a short soft
  -- burst of "Television Static On Change Stations Constant 1". His pick of three by ear in Play (2026-11-25).
  tvOn={9119973132,1,.6,.6,after={"tvStatic",.05}},tvOff={9119973132,1,.6,.6},tvStatic={9126097386,1,.2,.45},
- -- The launch throw (LaunchThrow; Alan 2026-12-02): the hangar's doors flapping open, a dramatic grab, the pull-back,
- -- a slam as it stops, the throw. His picks of three by ear in Play (Dev buttons, 2026-12-03), all Pro Sound Effects:
- -- doors "Paper Movement Cu Handling Grabs Flips Waving" (2 of 3); the grab "Wood Whoosh Slicing Air Quick Swings 4"
- -- (offered for the pull-back: "3 of pull-back used for grab"); the throw "Whoosh Heavy Punches 1" (1 of 3). The
- -- pull-back and the slam are still stand-ins: none of the first three each fitted, more candidates are on the Dev
- -- buttons. Loudness here is Claude's guess: in Studio the Dev buttons level each sound by measuring it (DevTools).
- throwDoors={9125723307,1,1,.7},throwGrab={9120972321,1,1.3,.5},throwGo={9120728815,1,1,.67},
- throwPull={9125356690,1.5,.45,.75},throwSlam={122025266957849,.6,2.6,.4,after={"throwSlamBoom",0}},throwSlamBoom={"impact_explosion_03.mp3",.8,.7,.6},
+ -- The launch throw (LaunchThrow; Alan 2026-12-02): the hangar's doors flapping open, the grab, a thump as the hand
+ -- closes, a slam as the pull-back stops, the throw.
+ -- Alan's own five (2026-12-03): made in Mirelo and cut to the picture by him, the slam a reversed door slam (Pixabay)
+ -- with a bass thump under it, peaks together; uploads in assets/audio/launch-throw/. All at one loudness, as in his edit.
+ throwDoors={81186567941047,1,1,.4},throwGrab={117586983950368,1,1,.4},throwThump={127327180429385,1,1,.4},
+ throwSlam={122711230717873,1,1,.56},throwGo={136093407363531,1,1,3},
  ggClap={9114772106,1,1.6,.9},napPop={9113263758,1.8,1.5,.3},napSnore={9113861981,1,1.4,2.2},fold={9125724963,1.4,1.4,.5},
 }
 -- Sounds with a position are heard from that spot in the room (3D: louder and on that side when it's near you);
@@ -125,7 +123,6 @@ end
 -- back after"). `who` names the moment: the music stays down until every moment that asked has let go.
 local quietBy={}
 function Audio.quiet(who,on) quietBy[who]=on or nil;Root:SetAttribute("MusicQuiet",next(quietBy)~=nil) end
-function Audio.define(name,definition) definitions[name]=definition end -- (Studio's sound try-outs: DevTools)
 function Audio.seconds(name) local definition=definitions[name];return definition and (definition[4] or .22) or 0 end -- how long `name` plays
 -- `group` (any table, optional): Audio.hush(group) stops its sounds early (the emote shop's TV, switched to another emote).
 function Audio.hush(group) for sound,token in busy do if token.group==group then sound:Stop() end end end

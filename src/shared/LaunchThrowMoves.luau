@@ -489,6 +489,7 @@ function Moves.new(rig, stage)
 	return self
 end
 
-Moves.EVENTS = { doors = Moves.seconds(0.06), grab = Moves.seconds(Moves.GRAB), pull = Moves.seconds(0.8), slam = Moves.seconds(1.3),
-	throw = Moves.seconds(1.64) }
+-- Alan's own timing, read off his edit of the throw's clip (2026-12-03): the flap on the click, the grab as the arm
+-- shoots in, a bass thump as the hand closes, silence through the pull-back, the slam, then the long throw.
+Moves.EVENTS = { doors = 0.02, grab = 0.45, thump = 0.85, slam = 2.0, throw = 2.44 }
 return Moves

@@ -1,0 +1,24 @@
+{
+  "path": "operations/81884428-1ec8-40f0-8840-71028528c78d",
+  "operationId": "81884428-1ec8-40f0-8840-71028528c78d",
+  "done": true,
+  "response": {
+    "path": "assets/127327180429385",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-03T06:35:35.913Z",
+    "assetId": "127327180429385",
+    "displayName": "FFP sound launch throw thump",
+    "description": "FlyFightPaper sound effect.",
+    "assetType": "Audio",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

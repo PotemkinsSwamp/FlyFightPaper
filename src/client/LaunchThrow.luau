@@ -18,9 +18,9 @@ local AvatarLook = require(Root.Shared.AvatarLook)
 local Throw = {}
 Throw.Moves = require(Root.Shared.LaunchThrowMoves) -- (a field so the Edit preview can hand in a freshly loaded copy)
 Throw.play = nil -- plays one of the game's sounds by name (Audio.play, handed in by Throw.start; none in the Edit preview)
--- The throw's sounds (Audio's names), each at its moment (Moves.EVENTS): the doors flap open, the hand whips onto
--- the plane, the pull-back rushes, slams to its stop, and the throw goes.
-local SOUNDS = { doors = "throwDoors", grab = "throwGrab", pull = "throwPull", slam = "throwSlam", throw = "throwGo" }
+-- The throw's sounds (Audio's names), each at its moment (Moves.EVENTS): the doors flap open, the arm shoots in,
+-- a thump as the hand closes on the plane, the slam at the pull-back's stop, and the throw goes.
+local SOUNDS = { doors = "throwDoors", grab = "throwGrab", thump = "throwThump", slam = "throwSlam", throw = "throwGo" }
 -- The hangar cut in three (the shell without its back; the back's left and right halves, which swing open). Each
 -- piece keeps the whole hangar's box, so it takes the hangar's own size, place and picture (tools/art/hangar_doors.py;
 -- uploaded 2026-12-02 as model 101974544364990). If they won't load, the hangar hides while the lens is inside it.

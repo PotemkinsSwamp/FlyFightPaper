@@ -1,0 +1,24 @@
+{
+  "path": "operations/81eca78c-7759-48e8-9d28-cb644e58a12f",
+  "operationId": "81eca78c-7759-48e8-9d28-cb644e58a12f",
+  "done": true,
+  "response": {
+    "path": "assets/81186567941047",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-03T06:35:30.832Z",
+    "assetId": "81186567941047",
+    "displayName": "FFP sound launch throw doors",
+    "description": "FlyFightPaper sound effect.",
+    "assetType": "Audio",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}
