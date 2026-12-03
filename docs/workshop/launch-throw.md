@@ -160,8 +160,16 @@ desk, chair and hangar. Videos (1280x720, real speed and `-half`, plus `side-by-
   chair's back: the back is hidden for those frames (a copy of the chair without it is shown); the game would need
   the same.
 - **Short arms lunge.** Bodies with short arms (36 studs against the plain body's 45) can't reach the plane from the
-  seat: they slide forward and lean in until they do, and their head goes into the hangar's opening. The dog avatar
-  (Alan's, 23-stud arms) can't reach at all, so it was left out.
+  seat: they slide forward and lean in until they do, and their head goes into the hangar's opening. Alan's own dog
+  body (23-stud arms) can't reach at all: like the hit game Alan showed, it plays on the plain body wearing his own
+  dog head, hats and clothes (Alan, 2026-12-02); its big head makes the scaled body smaller (36-stud arms).
+- **Hats and hair sit by their attachments.** A kid built outside the running world never has its accessory welds
+  solved, so each hat or hair item still lies where it was made; the first videos took that spot and lost almost all
+  of them (every body looked stripped). Each item now sits where its attachment meets the body part's matching one
+  (`HatAttachment` to `HatAttachment`), as Roblox fits them. With them back, big hair and ears filled the picture
+  where the lens passes the head (the yank, behind the shoulder), so a hat or hair item fades see-through while it
+  sits between the lens and the plane or right in front of the lens, as Roblox's own camera fades what blocks it
+  (Invisicam); the game would need the same.
 - **Numbers per body** (`_G.EMOTE.check()`; the plain body is the same on all three, 45 studs of arm, about 3
   studs into the chair's back at the shoulder pad):
 
@@ -171,6 +179,7 @@ desk, chair and hangar. Videos (1280x720, real speed and `-half`, plus `side-by-
   | sleepyfrog, own (middle) | 36 | x3.2 (slides forward) | 0.7 | 7.9 (stops lower, nearer the shoulder) |
   | itsella, own (tallest) | 36 | x3.05 (slides forward) | 0 | 0.4 |
   | any of them, plain | 45 | x1.1 | 0 | 0 |
+  | Alan, plain + dog head | 36 | x1.7 | 0 | 0 |
 - **Reviewer's pass** (an independent agent on all six videos, 2026-12-02). Fixed: the grab didn't read (the hand only
   grazed the wing's tip: the fingers now go well over the wing's edge); the yank was four unrelated views in 0.3 s
   (now one move, carried round the plane's left side and up over it, to behind the shoulder); the plane hidden between

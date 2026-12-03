@@ -73,15 +73,18 @@ for _, j in kid:GetDescendants() do
 		joints[j.Attachment1.Parent.Name] = { parent = j.Attachment0.Parent.Name, c0 = j.Attachment0.CFrame, c1 = j.Attachment1.CFrame }
 	end
 end
--- Hats and hair ride on their body part: kept where they sit and moved with it every frame.
+-- Hats and hair ride on their body part, moved with it every frame. Where they sit comes from their matching
+-- attachments (the hat's and the head's "HatAttachment"), as Roblox fits them: outside the running world their welds
+-- are never solved, so the handles still lie where they were made.
 local riders = {}
 for _, handle in kid:GetDescendants() do
 	if handle:IsA("BasePart") and handle.Parent:IsA("Accessory") then
-		for _, weld in handle:GetChildren() do
-			local other = (weld:IsA("JointInstance") or weld:IsA("WeldConstraint")) and (weld.Part0 == handle and weld.Part1 or weld.Part0)
-				or weld:IsA("RigidConstraint") and weld.Attachment1 and weld.Attachment1.Parent
-			if other and other ~= handle and other.Parent == kid then
-				riders[handle] = { part = other, at = other.CFrame:ToObjectSpace(handle.CFrame) }
+		for _, mine in handle:GetChildren() do
+			if mine:IsA("Attachment") then
+				for _, part in kid:GetChildren() do
+					local theirs = part:IsA("BasePart") and part:FindFirstChild(mine.Name)
+					if theirs and theirs:IsA("Attachment") then riders[handle] = { part = part, at = theirs.CFrame * mine.CFrame:Inverse(), was = handle.Transparency } end
+				end
 			end
 		end
 	end
@@ -631,6 +634,30 @@ end
 
 local hidden = { [chairMesh] = chairMesh.Transparency } -- part -> its own transparency, for anything hidden from the lens
 
+-- A hat or hair that blocks the lens's view of the plane fades, as Roblox's own camera fades what blocks its view
+-- (Invisicam): one that the line from the lens to the plane passes through, or one right in front of the lens.
+local function blocks(part, from, to)
+	local a, b = part.CFrame:PointToObjectSpace(from), part.CFrame:PointToObjectSpace(to)
+	local half, t0, t1 = part.Size / 2 + Vector3.one * 2, 0, 1
+	for _, axis in { "X", "Y", "Z" } do
+		local d = b[axis] - a[axis]
+		if math.abs(d) < 1e-6 then
+			if math.abs(a[axis]) > half[axis] then return false end
+		else
+			local u, v = (-half[axis] - a[axis]) / d, (half[axis] - a[axis]) / d
+			t0, t1 = math.max(t0, math.min(u, v)), math.min(t1, math.max(u, v))
+			if t0 > t1 then return false end
+		end
+	end
+	return true
+end
+local function fadeAt(view, target)
+	for handle, r in riders do
+		local near = (handle.Position - view.Position).Magnitude < handle.Size.Magnitude / 2 + 12
+		handle.Transparency = (near or blocks(handle, view.Position, target)) and math.max(r.was, 0.8) or r.was
+	end
+end
+
 kid.Parent = made
 made.Parent = workspace
 hangar.Transparency = 1
@@ -650,6 +677,7 @@ function E.frame(clock)
 	for _, d in doors do d.part.Transparency = 0 end
 	local view, fov = cameraAt(t)
 	roofAt(view)
+	fadeAt(view, plane:GetPivot().Position)
 	local inBack = local_(view.Position).Z > BACKREST - 4
 	chairMesh.Transparency, backless.Transparency = inBack and 1 or hidden[chairMesh], inBack and 0 or 1
 	streaksAt(t, view, fov)
@@ -663,6 +691,7 @@ end
 function E.peek(t, from, to, fov)
 	E.frame(t + LEAD)
 	for _, d in doors do d.part.Transparency = 1 end
+	for handle, r in riders do handle.Transparency = r.was end
 	chairMesh.Transparency, backless.Transparency = hidden[chairMesh], 1
 	camera.FieldOfView = fov or 50
 	camera.CFrame = CFrame.lookAt(from, to)
