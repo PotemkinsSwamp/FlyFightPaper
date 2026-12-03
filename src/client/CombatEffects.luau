@@ -336,7 +336,8 @@ function Effects.start(getPlane)
     root.BoostTrail.Enabled=flying and (plane:GetAttribute("Boosting") or (plane:GetAttribute("BoostSpeedFactor") or 1)>1)
     -- A light-blue bubble while the plane can't be hurt (takeoff and the launch protection).
     local state=plane:GetAttribute("State")
-    domes[plane]=plane:GetAttribute("Protected") and (flying or state=="TAKEOFF") and (domes[plane] or dome(plane)) or nil
+    -- (not round a plane hidden for its launch throw: InHand, LaunchThrow)
+    domes[plane]=plane:GetAttribute("Protected") and not plane:GetAttribute("InHand") and (flying or state=="TAKEOFF") and (domes[plane] or dome(plane)) or nil
    end
   end
   for plane,part in pairs(domePool) do if domes[plane]~=part then part.Parent=nil;domePool[plane]=nil;table.insert(spareDomes,part) end end

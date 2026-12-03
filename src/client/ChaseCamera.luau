@@ -14,6 +14,8 @@ local RANGE_DISTANCE, RANGE_HEIGHT, RANGE_TILT = 22, 8, math.rad(4)
 local POSITION_RESPONSE, ROTATION_RESPONSE = 9, 16
 local BASE_FOV, MAX_EXTRA_FOV, FOV_RESPONSE = 72, 12, 4
 local SHAKE_ON_HIT, SHAKE_ON_NEAR_MISS, SHAKE_DECAY = 0.6, 0.3, 3
+-- Where the lens sits behind a plane flying level, for the launch throw's camera to start from and end in.
+Camera.VIEW = { back = DISTANCE, up = HEIGHT, ahead = LOOK_AHEAD, fov = BASE_FOV }
 
 local function smooth(rate, dt)
 	return 1 - math.exp(-rate * dt)

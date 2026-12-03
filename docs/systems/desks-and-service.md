@@ -5,6 +5,15 @@ Every pilot has a desk. You launch from it and can fly back to land: Lift and Bo
 the preview shows it; **Edit build** opens the full hangar on it; a full refold flies it.
 
 ## Where it stands
+**The launch throw (built 2026-12-02, waiting for Alan's look in Play):** pressing LAUNCH (or Enter) at your own desk,
+your kid reaches into the hangar's open back, grabs the plane, winds up and throws it down the runway, and the camera
+rides the plane into the chase view ([shot card and log](../workshop/launch-throw.md)). It plays on your own screen
+only, over the game's own takeoff, which starts on the click as before: your real plane rolls out hidden while a copy
+is in the kid's hand; the copy flies onto the real plane's path and the real one shows again once they meet, so you
+get the controls when you always did (through the ring). Bots and other players see the old takeoff. The kid on
+screen is a stand-in: your own body when its arm reaches the plane, else Roblox's plain body wearing your head, hair,
+hats and clothes. A click, tap, Space or Enter skips it; Settings > Launch throw turns it off. No throw from a
+friend's desk or a spare pad (your kid isn't there), in the lesson rooms, or before your kid has sat down.
 **Tally marks carved in the desk top (built 2026-12-02, Alan's pick of the cut look in a 2x2 block):** each player's
 held marks are scratched into their desk on the pilot's left of the runway beside the hangar, seen by everyone; approved
 in Play. Match bots carry marks too so they look like real players (Alan 2026-12-02): a third sit down with none, the
@@ -92,6 +101,8 @@ A free fresh plane ends the life/streak and respawns normally. Streak has no esc
 | `src/shared/ServiceRules.luau` | Repair math, protection, landing ring and takeoff path |
 | `src/client/DeskHangar.luau` | The desk quick menu (pieces round the screen edges) |
 | `src/client/DeskPieces.luau` | Landing rings and runway lights |
+| `src/client/LaunchThrow.luau` | The launch throw on your own screen: the stand-in kid, the plane's copy, the hangar's doors, the camera; hides the real kid, plane and hangar meanwhile; skip and the Settings switch |
+| `src/shared/LaunchThrowMoves.luau` | The throw's moves as numbers: every joint's turn, the plane in the hand, the lens and its distance from the head, the thrown plane's path onto the real one |
 | `src/client/DeskTally.luau` | Carves each desk's tally marks (the desk's `TallyMarks` attribute: its player's marks, or a match bot's; kept by `FlightService`, bots' grown at a match's end in `RoundRuntime`) |
 
 ## Tuning numbers
