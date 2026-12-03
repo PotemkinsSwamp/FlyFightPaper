@@ -17,6 +17,12 @@ The children are heard only while you're out flying in a match: not at the desk,
 Stage 7 sounds are in, including every sound note from the 2026-10-13 playtest. Waiting on Alan's ears for the
 final loudness balance. Death looks wait on his eyes.
 
+**The launch throw's sounds (2026-12-02, first picks, not yet heard by Alan):** the music cuts out in a quarter of a
+second for the throw and comes back after; a flap as the hangar's doors open, a whip-like grab, a whoosh on the
+pull-back, a thud as it slams to its stop, and the throw's big whoosh: sounds already in the game, re-pitched
+(`throwDoors`, `throwGrab`, `throwPull`, `throwSlam`, `throwGo` in `src/client/Audio.luau`; played by
+`src/client/LaunchThrow.luau`). [What Alan asked for](../playtests/2026-12-02-launch-throw-first-play.md).
+
 ## Rules
 The sound brief is in [Art direction](../vision/ART_DIRECTION.md) ("Audio and effects"). Only licensed sounds from
 Roblox's free audio library or the Creator Store. Music: a shuffled playlist of free APM tracks in menus and matches

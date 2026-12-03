@@ -17,6 +17,10 @@ local AvatarLook = require(Root.Shared.AvatarLook)
 
 local Throw = {}
 Throw.Moves = require(Root.Shared.LaunchThrowMoves) -- (a field so the Edit preview can hand in a freshly loaded copy)
+Throw.play = nil -- plays one of the game's sounds by name (Audio.play, handed in by Throw.start; none in the Edit preview)
+-- The throw's sounds (Audio's names), each at its moment (Moves.EVENTS): the doors flap open, the hand whips onto
+-- the plane, the pull-back rushes, slams to its stop, and the throw goes.
+local SOUNDS = { doors = "throwDoors", grab = "throwGrab", pull = "throwPull", slam = "throwSlam", throw = "throwGo" }
 -- The hangar cut in three (the shell without its back; the back's left and right halves, which swing open). Each
 -- piece keeps the whole hangar's box, so it takes the hangar's own size, place and picture (tools/art/hangar_doors.py;
 -- uploaded 2026-12-02 as model 101974544364990). If they won't load, the hangar hides while the lens is inside it.
@@ -155,7 +159,7 @@ function Throw.moves(double, stage, planeSize, view)
 		backrest = at(stage.chairMesh.CFrame * Vector3.new(0, 0, stage.chairMesh.Size.Z * CHAIR_BACK)).Z,
 		opening = at(stage.hangar.CFrame * Vector3.new(0, 0, stage.hangar.Size.Z / 2)).Z,
 		leftRest = at(desk.Position + Vector3.new(0, desk.Size.Y / 2 + 5, 0) - flat(spot.LookVector) * (desk.Size.Z / 2 + 5)) + Vector3.new(-28, 0, 0),
-		behind = BEHIND, view = view,
+		behind = BEHIND, view = view, shake = not Root:GetAttribute("ReducedShake"),
 	})
 end
 
@@ -276,15 +280,41 @@ function Throw.scene(stage, double, moves, plane, pieces, kid)
 		end
 	end
 	local cframes = table.create(#double.parts)
-	-- The release, for the ride after it: the plane as it leaves the hand, and the lens beside it.
+	-- The release, for the ride after it: the plane as it leaves the hand, and where the lens is then.
 	local released, startLens
 	do
-		local _, held, lens = moves.frame(Moves.RELEASE - 1e-3)
-		released = rootAt * held
-		local level = CFrame.lookAt(released.Position, released.Position + released.LookVector * Vector3.new(1, 0.3, 1))
-		startLens = level:ToObjectSpace(rootAt * lens)
+		local _, held, lens = moves.frame(Moves.RELEASE - 1e-3, math.huge)
+		released, startLens = rootAt * held, rootAt * lens
 	end
 	local forward = flat(stage.spot.LookVector)
+	-- The throw's wind: loose sheets of paper blown off the desk beside the runway, and a puff of dust at the hangar's
+	-- mouth (Alan 2026-12-02). Each sheet has its own start, push and spin; they fall slowly and fade.
+	local sheets = {}
+	do
+		local rng = Random.new(11)
+		local top = stage.desk.Position.Y + stage.desk.Size.Y / 2 + 0.3
+		for i = 1, 14 do
+			local sheet = Instance.new("Part")
+			sheet.Name, sheet.Anchored, sheet.CanCollide, sheet.CanQuery, sheet.CanTouch = "Sheet", true, false, false, false
+			sheet.Material, sheet.Color, sheet.Size, sheet.Transparency = Enum.Material.SmoothPlastic, Color3.fromRGB(246, 243, 230), Vector3.new(7, 0.1, 9), 1
+			sheet.Parent = folder
+			local side = i % 2 == 0 and 1 or -1
+			local from = stage.spot * Vector3.new(side * rng:NextNumber(22, 75), 0, -rng:NextNumber(15, 110))
+			sheets[i] = { part = sheet, from = Vector3.new(from.X, top, from.Z), turn = CFrame.Angles(0, rng:NextNumber(0, 6), 0),
+				push = forward * rng:NextNumber(50, 130) + stage.spot.RightVector * side * rng:NextNumber(8, 45) + Vector3.yAxis * rng:NextNumber(28, 70),
+				spin = Vector3.new(rng:NextNumber(-7, 7), rng:NextNumber(-4, 4), rng:NextNumber(-7, 7)), wait = rng:NextNumber(0, 0.18) }
+		end
+	end
+	local dust = Instance.new("Part")
+	dust.Name, dust.Anchored, dust.CanCollide, dust.CanQuery, dust.CanTouch, dust.Transparency = "Dust", true, false, false, false, 1
+	dust.Size, dust.CFrame = Vector3.new(60, 1, 20), CFrame.lookAt(hangar.Position - Vector3.yAxis * (hangar.Size.Y / 2 - 2) + forward * (hangar.Size.Z / 2 + 6), hangar.Position + forward * 400)
+	local puff = Instance.new("ParticleEmitter")
+	puff.Rate, puff.Lifetime, puff.Speed, puff.SpreadAngle = 0, NumberRange.new(0.5, 0.9), NumberRange.new(40, 90), Vector2.new(25, 12)
+	puff.Size = NumberSequence.new(5, 14)
+	puff.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1) })
+	puff.Color, puff.Drag, puff.EmissionDirection = ColorSequence.new(Color3.fromRGB(240, 232, 215)), 3, Enum.NormalId.Front
+	puff.Parent, dust.Parent = dust, folder
+	local lastNow = -1
 	local roofTop = hangar.Position.Y + hangar.Size.Y / 2 + plane:GetExtentsSize().Y + 3
 	local root = double.model:FindFirstChild("HumanoidRootPart")
 	if root then root.CFrame = rootAt end
@@ -293,8 +323,27 @@ function Throw.scene(stage, double, moves, plane, pieces, kid)
 	folder.Parent = workspace
 
 	local scene = { released = released }
-	function scene.frame(t, real)
-		local at, held, lens, fov = moves.frame(t)
+	-- `now`: real seconds since LAUNCH (the moves' second `t` runs slower before the release).
+	function scene.frame(t, real, now)
+		now = now or Moves.seconds(t)
+		local at, held, lens, fov = moves.frame(t, now)
+		for name, when in Moves.EVENTS do
+			if Throw.play and lastNow < when and now >= when then Throw.play(SOUNDS[name]) end
+		end
+		if lastNow < Moves.RELEASE_AT and now >= Moves.RELEASE_AT and now - lastNow < 0.5 then puff:Emit(26) end
+		lastNow = now
+		local sinceThrow = now - Moves.RELEASE_AT
+		for _, sheet in sheets do
+			local age = sinceThrow - sheet.wait
+			if age <= 0 or age > 1.7 then
+				sheet.part.Transparency = 1
+			else
+				local slowed = (1 - math.exp(-age * 1.6)) / 1.6 -- the push dies away in the air
+				sheet.part.CFrame = CFrame.new(sheet.from + sheet.push * slowed - Vector3.yAxis * 14 * age * age) * sheet.turn
+					* CFrame.Angles(sheet.spin.X * age, sheet.spin.Y * age, sheet.spin.Z * age)
+				sheet.part.Transparency = math.clamp((age - 1.2) / 0.5, 0, 1)
+			end
+		end
 		for i, part in double.parts do cframes[i] = rootAt * at[part.Name] end
 		workspace:BulkMoveTo(double.parts, cframes, MOVE)
 		for handle, r in double.riders do handle.CFrame = r.part.CFrame * r.at end
@@ -330,7 +379,8 @@ function Throw.scene(stage, double, moves, plane, pieces, kid)
 		-- A hat or hair that blocks the lens's view of the plane fades, as Roblox's own camera fades what blocks it.
 		for handle, rider in double.riders do
 			local near = (handle.Position - view.Position).Magnitude < handle.Size.Magnitude / 2 + 12
-			handle.Transparency = (near or blocks(handle, view.Position, planeAt.Position)) and math.max(rider.was, 0.8) or rider.was
+			-- (only up to the wind-up: on the throw the lens is well behind the kid, who would just look bald)
+			handle.Transparency = (near or t < 1.62 and blocks(handle, view.Position, planeAt.Position)) and math.max(rider.was, 0.8) or rider.was
 		end
 		local strength = Moves.streaks(t)
 		local halfH = math.tan(math.rad(fov) / 2)
@@ -465,14 +515,14 @@ function Throw.launch(fire)
 		if flying and not flyingAt then flyingAt = now end
 		local total = math.max((rolling or firedAt or fireAt) + takeoff - Moves.RELEASE_AT, 0.5)
 		local hurry = flyingAt and now > Moves.RELEASE_AT and math.clamp((now - math.max(flyingAt, Moves.RELEASE_AT)) / 0.3, 0, 1) or 0
-		local settled = scene.frame(t, { cf = body.CFrame, chase = camera.CFrame, fov = camera.FieldOfView, total = total, hurry = hurry })
+		local settled = scene.frame(t, { cf = body.CFrame, chase = camera.CFrame, fov = camera.FieldOfView, total = total, hurry = hurry }, now)
 		if settled and (flying or now > Moves.RELEASE_AT + total + 1.5) then finish() end
 	end)
 end
 
--- getPlane() returns your plane model; view = the chase camera's numbers (ChaseCamera.VIEW).
-function Throw.start(plane, view)
-	getPlane, chaseView = plane, view
+-- getPlane() returns your plane model; view = the chase camera's numbers (ChaseCamera.VIEW); play = Audio.play.
+function Throw.start(plane, view, play)
+	getPlane, chaseView, Throw.play = plane, view, play
 	task.spawn(function()
 		while true do
 			task.wait(0.5)

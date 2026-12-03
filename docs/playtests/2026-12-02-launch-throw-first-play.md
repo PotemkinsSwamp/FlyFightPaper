@@ -22,6 +22,18 @@ Alan pressed LAUNCH at his desk in Studio Play right after the throw went into t
 - Pace: every beat but the throw itself plays about 1.6 times slower: 2.8 s from the click to the release (was 1.75).
   The launch is sent late enough that the takeoff ends about a second after the release, so fast planes wait a moment.
 - The desk menu goes on the same frame as the click.
-- Drama (sounds, effects): options put to Alan; nothing built until he picks.
+- Drama: ten options put to Alan. **His picks** (same night): the music gone during the throw, fast ("we just don't
+  want the music to be around when the animation happens"); a paper flap as the doors open; a grab sound, "not soft
+  ... almost sounds like a whip"; a whoosh on the pull-back and the big whoosh of the throw; "dramatic pauses as
+  well, like slams" (the pull-back should "hit like a dramatic pause and slam and then throw"); papers and dust blown
+  off the desk; the free hand pointing down the runway; the follow-through kept in the picture. Not picked: the white
+  streak with a camera kick, the crayon word.
+- **Built from those picks (not yet seen or heard by Alan):** the music fades out in a quarter of a second and comes
+  back after; five sounds at their moments, first picks from sounds already in the game, re-pitched (`throwDoors`,
+  `throwGrab`, `throwPull`, `throwSlam`, `throwGo` in `Audio.luau`); a beat held on the grab, and the pull-back stops
+  dead by the ear with a knock on the lens and a punch-in, then hangs for 0.7 s before the throw (2.9 s from the click
+  to the release now); 14 loose sheets and a dust puff blown down the desk at the release; the lens stays behind the
+  kid through the throw and for a quarter of a second after, watching the arm come over, then gives chase. The free
+  hand already pointed down the runway in the wind-up.
 
 Back to [playtests](README.md)

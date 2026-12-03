@@ -103,6 +103,12 @@ local definitions={
  -- click"): Pro Sound Effects "Television Switch 11" (a channel knob's click) and, on switching on, a short soft
  -- burst of "Television Static On Change Stations Constant 1". His pick of three by ear in Play (2026-11-25).
  tvOn={9119973132,1,.6,.6,after={"tvStatic",.05}},tvOff={9119973132,1,.6,.6},tvStatic={9126097386,1,.2,.45},
+ -- The launch throw (LaunchThrow; Alan 2026-12-02: a paper flap as the hangar's doors open, a grab "that almost
+ -- sounds like a whip", a whoosh on the pull-back, a slam as it stops, the big whoosh of the throw). First picks from
+ -- sounds already in the game, re-pitched; not yet heard by him: the card flap low, the zip-by high and short, the
+ -- airy pass-by, Book Kicker's thud low, the eraser's whoosh with the zip-by under it. Loud: the music is off then.
+ throwDoors={99441125733451,.8,1.2,.34},throwGrab={9120989898,2.3,1.4,.22},throwPull={9125356690,1.5,1,.75},
+ throwSlam={122025266957849,.75,1.8,.3},throwGo={9125648149,1.15,1.6,.8,after={"throwZip",.04}},throwZip={9120989898,.85,1.3,.6},
  ggClap={9114772106,1,1.6,.9},napPop={9113263758,1.8,1.5,.3},napSnore={9113861981,1,1.4,2.2},fold={9125724963,1.4,1.4,.5},
 }
 -- Sounds with a position are heard from that spot in the room (3D: louder and on that side when it's near you);
@@ -202,15 +208,18 @@ function Audio.start(getPlane)
  -- The winners' moment has its own sound (WinnersSound): the match music fades out over its banner and comes back after.
  local function volumes()
   local winners=Root:GetAttribute("WinnersMoment")==true
+  -- The launch throw (LaunchThrow sets Cutscene): the music is gone within a quarter of a second, and comes back
+  -- after (Alan 2026-12-02: "we just don't want the music to be around when the animation happens").
+  local throwing=not winners and Root:GetAttribute("Cutscene")==true
   game:GetService("TweenService"):Create(ambience,glide,{Volume=(inClassroom() and .08 or 0)*(Root:GetAttribute("SoundVolume") or 1)}):Play()
   -- A moment over the menu (a gift arriving, the unlock backpack) turns the music right down, like the dimmed board
   -- behind it (Alan 2026-11-13), so its own sounds are heard.
   local quiet=Root:GetAttribute("MusicQuiet")==true
-  game:GetService("TweenService"):Create(music,winners and TweenInfo.new(1.2) or quiet and TweenInfo.new(.5) or glide,{Volume=(winners and 0 or inLesson() and .067 or .2)*(quiet and .1 or 1)*(Root:GetAttribute("MusicVolume") or 1)}):Play()
+  game:GetService("TweenService"):Create(music,throwing and TweenInfo.new(.25) or winners and TweenInfo.new(1.2) or quiet and TweenInfo.new(.5) or glide,{Volume=((winners or throwing) and 0 or inLesson() and .067 or .2)*(quiet and .1 or 1)*(Root:GetAttribute("MusicVolume") or 1)}):Play()
  end
  Root:GetAttributeChangedSignal("MusicQuiet"):Connect(volumes)
  Root:GetAttributeChangedSignal("MusicVolume"):Connect(volumes);Root:GetAttributeChangedSignal("SoundVolume"):Connect(volumes)
- Root:GetAttributeChangedSignal("WinnersMoment"):Connect(volumes)
+ Root:GetAttributeChangedSignal("WinnersMoment"):Connect(volumes);Root:GetAttributeChangedSignal("Cutscene"):Connect(volumes)
  Root:GetAttributeChangedSignal("TutorialOpen"):Connect(function() nextTrack();volumes() end)
  volumes();nextTrack()
  task.spawn(function() local was;while true do task.wait(.25);local now=inClassroom();if now~=was then was=now;volumes() end end end)

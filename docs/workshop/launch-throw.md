@@ -230,6 +230,11 @@ and the code are on the [desks page](../systems/desks-and-service.md). How it di
   the release); the launch is sent so that the takeoff ends about a second after the release (at 0.4 s for a
   110-speed plane, at once for a slow one, up to 1.5 s for the fastest), so you get the controls up to a second later
   than before.
+- **Drama, Alan's picks** (same playtest note): held beats in the pace itself (`PACE` in the moves: the grab, and the
+  pull-back's dead stop by the ear), knocks on the lens in real time (off with Reduced shake), sounds fired as the
+  real clock passes `Moves.EVENTS`, the music off while `Cutscene` is set (`Audio.luau`), loose sheets and dust at the
+  release, and the lens behind the kid until a quarter of a second after the release (`Moves.HOLD`), then the chase
+  with the speed streaks. Release at 2.93 s. The sounds are stand-ins from the game's own, waiting for his ear.
 - **Alan's avatar:** on 2026-12-02 at about 22:30 his avatar was a plain body with a cap and sunglasses, no dog
   (read from Roblox); the dog case could not be re-checked.
 - **Not done:** no sound of its own (the takeoff's sounds play); other players and bots don't see the throw.

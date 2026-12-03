@@ -8,8 +8,11 @@ local Moves = {}
 Moves.GRAB, Moves.RELEASE = 0.6, 1.75 -- on the moves' own clock: the hand closes on the plane; the plane leaves the hand
 -- The moves' clock against real seconds since LAUNCH: every beat but the throw itself plays slower than it was keyed
 -- (Alan 2026-12-02, first Play: "way too fast ... dramatic and fast paced, but not that quick"). { real, moves' }.
-local PACE = { { 0, 0 }, { 0.6, 0.4 }, { 1.3, 0.8 }, { 2.1, 1.3 }, { 2.6, 1.6 }, { 2.78, 1.75 } }
+-- With dramatic stops (Alan, same day: "dramatic pauses ... slams"): a beat held on the grab, and the pull-back
+-- slams to a stop by the ear and hangs there before the throw.
+local PACE = { { 0, 0 }, { 0.6, 0.4 }, { 0.95, 0.6 }, { 1.1, 0.62 }, { 1.35, 0.8 }, { 2.05, 1.3 }, { 2.45, 1.34 }, { 2.75, 1.6 }, { 2.93, 1.75 } }
 Moves.RELEASE_AT = PACE[#PACE][1] -- real seconds from LAUNCH to the release; after it the clocks run together
+Moves.HOLD = 0.25 -- seconds the lens stays behind the kid after the release, watching the follow-through, before it gives chase
 
 local rad = math.rad
 local FWD, BACK, RIGHT, UP = -Vector3.zAxis, Vector3.zAxis, Vector3.xAxis, Vector3.yAxis
@@ -67,10 +70,13 @@ function Moves.doors(t)
 	local u = between(t, 0.06, 0.34)
 	return u <= 0 and 0 or 1 + 2.5 * (u - 1) ^ 3 + 1.5 * (u - 1) ^ 2
 end
--- How strong the speed streaks at the picture's edges are (0 to 1): on the throw.
+-- How strong the speed streaks at the picture's edges are (0 to 1): as the lens gives chase after the throw.
 function Moves.streaks(t)
-	return between(t, 1.6, 1.66) * (1 - between(t, 1.9, 2.1))
+	local u = t - Moves.RELEASE - Moves.HOLD
+	return between(u, 0, 0.06) * (1 - between(u, 0.4, 0.65))
 end
+-- The moments that get a sound, in real seconds after LAUNCH (set below from the pace).
+Moves.EVENTS = {}
 -- The thrown plane, `u` seconds after it left the hand (world frames): it leaves `released` fast and closes on the
 -- real plane (`real`, rolling out under the game's own takeoff, which ends `total` seconds after the release), then
 -- flies with it. Along the runway it catches up within half a second; its height and sideways gap melt away over the
@@ -93,15 +99,14 @@ function Moves.thrown(u, total, released, real, forward, roofTop, hurry)
 	end
 	return CFrame.new(p) * released.Rotation:Lerp(real.Rotation, eased(u / 0.15)), off
 end
--- The lens after the release: carried with the thrown plane from where it was at the release (`start`, in the
--- plane's level frame), settling into the chase view (`chase`, the game's own camera for the real plane, moved over
--- to the thrown one by `off`). Returns the lens and how far the settling has come (0 to 1).
+-- The lens after the release: it stays where it was behind the kid (`start`, a world CFrame) for a beat, turning to
+-- watch the plane shoot away over the follow-through, then gives chase and settles into the chase view (`chase`, the
+-- game's own camera for the real plane, moved over to the thrown one by `off`). Returns the lens and how far the
+-- settling has come (0 to 1).
 function Moves.ride(u, start, thrown, chase, off)
-	local settle = eased(u / 0.55)
-	local level = CFrame.lookAt(thrown.Position, thrown.Position + thrown.LookVector * Vector3.new(1, 0.3, 1))
-	local swell = 18 * math.sin(math.min(u / 0.55, 1) * math.pi) * math.exp(-u * 2) -- the plane pulls ahead, then the lens catches up
-	local carried = level * start * CFrame.new(0, 0, swell)
-	return carried:Lerp(chase + off, settle), settle
+	local settle = eased((u - Moves.HOLD) / 0.55)
+	local watching = start.Rotation:Lerp(CFrame.lookAt(start.Position, thrown.Position).Rotation, eased(u / 0.2) * 0.6)
+	return (CFrame.new(start.Position) * watching):Lerp(chase + off, settle), settle
 end
 
 -- rig: joints = { [part name] = { parent = name, c0 = CFrame, c1 = CFrame } } (an R15 body's joints), sizes =
@@ -383,14 +388,22 @@ function Moves.new(rig, stage)
 	local OVER = EAR_PLANE + RIGHT * 0.1 * ARM + UP * (0.8 * ARM + 0.6 * HEAD_REACH) + BACK * (0.6 * ARM + 0.9 * HEAD_REACH)
 	OVER = Vector3.new(OVER.X, OVER.Y, math.min(OVER.Z, BEHIND))
 	local OVER_LOOK = EAR_PLANE + FWD * 80 - UP * 40
+	-- (the lens stays behind the kid through the throw, so the arm coming over and the follow-through are in the
+	-- picture: Alan 2026-12-02; it gives chase after, Moves.ride)
 	local LENS = { -- time, lens; before 1.3 the yank, carried round the plane
 		{ 1.3, OVER },
 		{ 1.6, OVER + (OVER_LOOK - OVER).Unit * 8 },
-		{ 1.68, OVER:Lerp(RELEASED + UP * 0.4 * ARM + BACK * 0.35 * ARM, 0.5) + UP * 0.2 * ARM },
-		{ RELEASE, RELEASED - RIGHT * 0.45 * ARM + UP * 0.35 * ARM + BACK * 0.35 * ARM }, -- over the head, the arm on the right
+		{ RELEASE, OVER + (OVER_LOOK - OVER).Unit * 4 + UP * 0.1 * ARM },
 	}
-	local AIMS = { { 1.3, OVER_LOOK }, { 1.6, OVER_LOOK }, { 1.68, planeAt(1.68).Position + FWD * 80 }, { RELEASE, RELEASED + FWD * 60 } }
-	local FOVS = { { 0.8, 80 }, { 0.97, 88 }, { 1.3, 72 }, { 1.6, 66 }, { RELEASE, 88 } }
+	local AIMS = { { 1.3, OVER_LOOK }, { 1.6, OVER_LOOK }, { RELEASE, RELEASED + FWD * 70 - UP * 10 } }
+	local FOVS = { { 0.8, 80 }, { 0.97, 88 }, { 1.3, 72 }, { 1.6, 66 }, { RELEASE, 80 } }
+	-- A knock on the lens, `since` real seconds ago: at the grab, and harder as the pull-back slams to its stop.
+	local SHAKE = stage.shake ~= false
+	local function knock(since, size)
+		if not SHAKE or since < 0 or since > 0.6 then return CFrame.identity end
+		return CFrame.new(Vector3.new(math.sin(since * 190), math.cos(since * 150), 0) * size * math.exp(-since * 14))
+	end
+	local GRAB_AT, SLAM_AT = Moves.seconds(Moves.GRAB), Moves.seconds(1.3)
 	-- The yank (0.8 to 1.3): carried with the plane, the lens swings round its left side and up over it, from facing
 	-- the kid in the opening to behind the shoulder; one smooth move at about the same distance from the plane.
 	local function aroundPlane(d) -- turn round the plane (orbit's psi), height angle, distance
@@ -398,7 +411,7 @@ function Moves.new(rig, stage)
 	end
 	local YANK_A = { aroundPlane(FRONT:Lerp(FACE, 0.08) - planeAt(0.8).Position) }
 	local YANK_B = { aroundPlane(OVER - EAR_PLANE) }
-	local function cameraAt(t, at, plane)
+	local function cameraAt(t, at, plane, now)
 		if t <= 0 then return CFrame.lookAt(P0 + BACK * VIEW.back + UP * VIEW.up, P0 + FWD * VIEW.ahead), VIEW.fov end
 		local head = at.Head.Position
 		if t < 0.4 then -- swing round inside the hangar, round the plane's left side
@@ -407,11 +420,9 @@ function Moves.new(rig, stage)
 			local aim = (P0 + FWD * VIEW.ahead):Lerp(FACE, eased((t - 0.05) / 0.3))
 			return CFrame.lookAt(clear(p, head), aim), VIEW.fov + (80 - VIEW.fov) * s
 		end
-		if t < 0.8 then -- the face in the opening, the hand shooting in; a small shake at the grab
+		if t < 0.8 then -- the face in the opening, the hand shooting in; a knock on the lens at the grab
 			local p = FRONT:Lerp(FACE, 0.08 * eased(between(t, 0.4, 0.8)))
-			local u = t - GRAB
-			local shake = u > 0 and Vector3.new(math.sin(u * 190), math.cos(u * 150), 0) * 0.9 * math.exp(-u * 18) or Vector3.zero
-			return CFrame.lookAt(clear(p, head), FACE) * CFrame.new(shake), 80
+			return CFrame.lookAt(clear(p, head), FACE) * knock(now - GRAB_AT, 1.2), 80
 		end
 		if t < 1.3 then
 			local s = eased(between(t, 0.8, 1.3))
@@ -423,22 +434,22 @@ function Moves.new(rig, stage)
 			local aim = s < 0.5 and FACE:Lerp(centre, eased(s / 0.5)) or centre:Lerp(OVER_LOOK, eased((s - 0.5) / 0.5))
 			return CFrame.lookAt(clear(lens, head), aim), keyed(FOVS, t)
 		end
-		-- (on the throw the lens rushes forward over the head, which drops out of the picture: no keeping clear then,
-		-- or the lens would be pushed on ahead of the plane)
+		-- the pull-back slams to its stop: a hard knock and the picture punches in for a moment
 		local tt = math.min(t, RELEASE)
-		local share = 1 - eased(between(tt, 1.6, 1.72))
-		local lens = spline(LENS, tt)
-		return CFrame.lookAt(share > 0.01 and clear(lens, head, share) or lens, spline(AIMS, tt)), keyed(FOVS, tt)
+		local since = now - SLAM_AT
+		local punch = (SHAKE and since >= 0) and 7 * math.exp(-since * 9) or 0
+		return CFrame.lookAt(clear(keyed(LENS, tt), head), keyed(AIMS, tt)) * knock(since, 2.2), keyed(FOVS, tt) - punch
 	end
 
 	local OPENING = stage.opening or P0.Z + 35
 	local self = { reach = reachScale, arm = ARM, grip = GRIP, clear = CLEAR, build = build, pose = pose }
 	-- One picture of the throw at its second `t` (up to the release; after it the kid's follow-through): where every
 	-- part is, where the plane is (nil once thrown), the lens and its field of view.
-	function self.frame(t)
+	-- `now`: the real seconds since LAUNCH, for the knocks on the lens (worked out from `t` when not given).
+	function self.frame(t, now)
 		local turn, plane, short = pose(t)
 		local at = build(turn)
-		local lens, fov = cameraAt(t, at, plane or REST)
+		local lens, fov = cameraAt(t, at, plane or REST, now or Moves.seconds(t))
 		return at, plane, lens, fov, short
 	end
 	-- Is the lens inside or behind the chair's back (it is hidden then)?
@@ -478,4 +489,6 @@ function Moves.new(rig, stage)
 	return self
 end
 
+Moves.EVENTS = { doors = Moves.seconds(0.06), grab = Moves.seconds(Moves.GRAB), pull = Moves.seconds(0.8), slam = Moves.seconds(1.3),
+	throw = Moves.seconds(1.64) }
 return Moves

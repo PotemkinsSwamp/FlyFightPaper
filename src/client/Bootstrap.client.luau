@@ -77,7 +77,7 @@ for _, model in ipairs(planes:GetChildren()) do attach(model) end
 Camera.start(function() return plane end)
 -- LAUNCH (the desk's button or Enter) goes through the launch throw, which sends it on and plays over the takeoff.
 local Throw = require(script.Parent.LaunchThrow)
-Throw.start(function() return plane end, Camera.VIEW)
+Throw.start(function() return plane end, Camera.VIEW, require(script.Parent.Audio).play)
 HUD.start(function() return plane end, function(name,value)
  if name=="launch" then Throw.launch(function() action:FireServer("launch") end) else action:FireServer(name,value) end
 end)
