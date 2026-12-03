@@ -11,8 +11,13 @@ final build is done on Fable 5.2.
   50 tall, 70 deep. Its back (the chair's side) is closed today; the runway runs from its front to the landing ring
   past the desk's front edge.
 - The plane is small next to it: 8 x 7 studs before its body's visual scale (about 2.2), so about 18 long.
-- No avatar sits at a desk today (`CharacterAutoLoads` is off; avatars are only built for the winners' moment), so
-  the throw builds the player's own kid at the chair, the way `WinnersCutscene` builds the winners.
+- **Every pilot's kid already sits in their chair** (`AvatarService:assign` on every spawn, players and bots: the
+  avatar scaled to 140 studs standing, seated by Roblox's sit pose, hips on the seat). I first wrote that no kid sits
+  there: wrong, I had only looked for Roblox's own characters (`CharacterAutoLoads` is off). **Why a player never sees
+  their own kid** (Alan 2026-12-02: a tester said so; read from the code, not yet seen in Play): at the desk the chase
+  camera sits 24 studs behind the plane and 6 up (`ChaseCamera`), inside the hangar's back, looking down the runway;
+  the kid sits about 70 studs behind it, so always behind the camera. The throw is the fix: it starts over the kid's
+  shoulder.
 - Decorations have CanQuery off: raycasts miss them; measure from part sizes or pictures.
 
 ## Shot card (my timings; full version, about 1.5 s to the release)
@@ -35,7 +40,11 @@ up and then launch it, throw it"; the tool takes the user's words as they are). 
 by itself** (`rbxassetid://121282415931551`, private; I didn't know it would). Result: 18 s on its own standing test
 figure (Roblox's new jointed rig, no Motor6Ds), a long crouch with both hands low, then both hands up; no one-handed
 reach into anything and no overhand throw. Weak as it stands; a fair try gives it the shot card's words (Alan's OK
-to use them as the prompt). Clip kept at `ServerStorage.RBX_ASSISTANT_ANIMGEN` until the bake-off ends (not saved).
+to use them as the prompt). **Second try, the shot card's steps** (uploaded too: `rbxassetid://139372844524671`,
+private): 24 s; read from its hand and head positions, not yet watched: it sits nearly still for about 15 s, then
+leans forward with the right hand out (the reach) and lifts the right arm high and forward near 22 s. No pinch, no
+hold by the ear, no snap. Both clips kept at `ServerStorage.RBX_ASSISTANT_ANIMGEN` (and its test figure at
+`Workspace.Rig`) until the bake-off ends; delete both before any place save.
 
 ## Method 2: from a reference video (prompt for Alan's Gemini run)
 > One continuous 12-second shot, fixed camera, no cuts. A simple smooth grey mannequin child sits on a small school
@@ -54,6 +63,11 @@ to use them as the prompt). Clip kept at `ServerStorage.RBX_ASSISTANT_ANIMGEN` u
 > 7 to 9 s: follow-through: the right arm stays stretched forward, pointing after the plane, the body leaning
 > forward; the plane glides away out of frame. 9 to 12 s: holds the pointing pose, then sits back. The feeling:
 > eager and excited to fly: quick, confident, a little showy.
+
+**Result** (Gemini API, `tools/gemini_video.py`, 360p, about $0.28): `.planning/launch-throw/gemini-1.mp4`. A good
+reference: it reaches into the tunnel's open end at 3-5 s, pinches and slides the plane out, holds it by the right ear
+(5.5-6.5 s, longer than the card), throws at about 6.5-7 s and points after it to about 9.5 s; the left hand stays on
+the desk. The tunnel is drawn as a whole cylinder, which doesn't matter for the arm. Next: turn it into an animation.
 
 ## Method 3: hand-made with reach-for-the-target joints
 Key poses from the shot card; the right hand is placed on the plane (in the hangar, then by the ear, then at the
