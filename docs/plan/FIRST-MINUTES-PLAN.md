@@ -2,7 +2,7 @@
 Charts pick 3 ([charts plan](CHARTS-RESEARCH-PLAN.md#results-what-we-change-2026-12-01-alans-picks)): Roblox counts a
 player who leaves inside one minute, or inside three, against us
 ([how Roblox picks games](../research/ROBLOX-DISCOVERY-2026-12-01.md)). Its advice: fun fast, the essentials taught,
-goals on screen, a moment of joy, a starter gift. **Status: fourth note; the three lively moments OK'd (Alan 2026-12-02), the rest waiting on his OK. Nothing built.**
+goals on screen, a moment of joy, a starter gift. **Status: approved (Alan 2026-12-02, [decision](../decisions/2026-12-02-first-visit-guided.md)); the throw's bake-off under way. Nothing built.**
 The first note's four changes were not OK'd (Alan 2026-12-02: research first). This one follows his direction (the menu
 first with arrows to Play, presets and LAUNCH; teaching while flying with hints you can ignore; lively moments like
 the new hits' first actions; a choice after the first match) and the
