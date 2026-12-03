@@ -309,10 +309,10 @@ local GRIP
 do
 	local hand = kid.RightHand.Size
 	local x, y = Vector3.yAxis, Vector3.xAxis -- the hand's +Y (to the wrist) out to the plane's right, its +X up
-	local at = Vector3.new(planeSize.X / 2 + hand.Y * 0.45, hand.X / 2 - planeSize.Y / 2, planeLength / 2 - 2)
+	local at = Vector3.new(planeSize.X / 2 - 3 + hand.Y * 0.5, hand.X / 2 - planeSize.Y / 2 - 1, planeLength / 2 - 2) -- the fingers well over the wing's edge
 	GRIP = CFrame.fromMatrix(at, x, y, x:Cross(y)):Inverse() -- plane = hand * GRIP
 end
-local GRIP_UP = GRIP:Inverse().Position.Y -- the hand's middle above the plane's
+local GRIP_AT = GRIP:Inverse().Position -- the hand's middle from the plane's (out to its right, up)
 local HAND_AT_GRAB = REST * GRIP:Inverse()
 
 -- The reach in: lean the grab pose further until the wrist gets to the plane (MOST of the arm at most).
@@ -336,7 +336,7 @@ local function headAt(t) return build(POSES[t]).Head end
 local headSize = kid.Head.Size
 local HAND_R = math.max(kid.RightHand.Size.X, kid.RightHand.Size.Y, kid.RightHand.Size.Z) * 0.55 -- the hand's reach round its middle
 local EAR = headAt(1.3).Position -- the plane level with the ear and clear of the head, the hand outside it
-	+ Vector3.new(headSize.X * 0.5 + planeSize.X + kid.RightHand.Size.Y * 0.45 + 4, headSize.Y * 0.1 + GRIP_UP, 0)
+	+ Vector3.new(headSize.X * 0.5 + 4 + planeSize.X / 2 + GRIP_AT.X, headSize.Y * 0.1 + GRIP_AT.Y, 0)
 EAR = Vector3.new(EAR.X, EAR.Y, math.min(EAR.Z, BACKREST - HAND_R))
 do -- a short arm: the spot pulled in towards the shoulder until the hand gets there
 	local s = shoulderOf(POSES[1.3], "Right")
@@ -450,6 +450,8 @@ local function flight(t)
 	local u = t - RELEASE
 	local dir = (spot.LookVector + Vector3.new(0, 0.08, 0)).Unit
 	local p = thrownFrom.Position + dir * (130 * u + 230 / 6 * (1 - math.exp(-6 * u))) - Vector3.new(0, 14 * u * u, 0)
+	local roofTop = hangar.Position.Y + hangar.Size.Y / 2 + planeSize.Y + 3 -- a low release still clears the hangar's roof
+	p += Vector3.new(0, math.max(0, roofTop - thrownFrom.Position.Y) * eased(u / 0.15), 0)
 	local heading = CFrame.lookAt(Vector3.zero, dir)
 	return CFrame.new(p) * thrownFrom.Rotation:Lerp(heading, eased(u / 0.15))
 end
@@ -514,7 +516,7 @@ do
 		local s = Instance.new("Part")
 		s.Name, s.Anchored, s.CanCollide, s.CanQuery, s.CanTouch, s.CastShadow = "LaunchPreviewStreak", true, false, false, false, false
 		s.Material, s.Color = Enum.Material.Neon, Color3.new(1, 1, 1)
-		s.Size = Vector3.new(0.05, 0.05, rng:NextNumber(5, 12))
+		s.Size = Vector3.new(0.14, 0.14, rng:NextNumber(6, 14))
 		s.Transparency = 1
 		s.Parent = made
 		local angle = (i / 30) * math.pi * 2 + rng:NextNumber(-0.1, 0.1)
@@ -528,7 +530,7 @@ local function streaksAt(t, view, fov)
 		local depth = 8 + ((s.depth - (t - 1.6) * 6) % 1) * 22 -- flows towards the lens
 		local p = Vector3.new(math.cos(s.angle) * halfH * 16 / 9 * s.out, math.sin(s.angle) * halfH * s.out, -1) * depth
 		s.part.CFrame = view * CFrame.lookAt(p, p * 1.5)
-		s.part.Transparency = 1 - 0.75 * strength
+		s.part.Transparency = 1 - 0.9 * strength
 	end
 end
 
@@ -553,16 +555,11 @@ local function planeWorld(t)
 end
 local EAR_PLANE, RELEASED = planeWorld(1.3).Position, planeWorld(RELEASE - 1e-3).Position
 local HIPS_BACK = 55 -- the lens stays this far behind the hips at most (the chalkboard)
-local OVER = EAR_PLANE + RIGHT * 0.15 * ARM + UP * 0.6 * ARM + BACK * 0.8 * ARM -- above and behind the plane by the ear
+local OVER = EAR_PLANE + RIGHT * 0.1 * ARM + UP * 0.8 * ARM + BACK * 0.6 * ARM -- above and behind the plane by the ear, looking down past the head
 OVER -= BACK * math.max((OVER - hips):Dot(BACK) - HIPS_BACK, 0)
-local OVER_LOOK = EAR_PLANE + FWD * 120 - UP * 38
+local OVER_LOOK = EAR_PLANE + FWD * 80 - UP * 40
 local PATH = { -- time, lens, what it looks at
-	{ 0.8, FRONT, FACE },
-	{ 0.88, P0 + RIGHT * 7 + UP * 36 + BACK * 8, planeWorld(0.88).Position },
-	{ 0.97, P0 + RIGHT * 14 + UP * 85 + BACK * 30, planeWorld(0.97).Position },
-	{ 1.08, EAR_PLANE + RIGHT * 0.8 * ARM + UP * 1.6 * ARM + BACK * 0.2 * ARM, planeWorld(1.08).Position },
-	{ 1.19, OVER + UP * 0.25 * ARM + RIGHT * 0.1 * ARM, planeWorld(1.19).Position + FWD * 40 },
-	{ 1.3, OVER, OVER_LOOK },
+	{ 1.3, OVER, OVER_LOOK }, -- before it the yank, carried round the plane (yankAt)
 	{ 1.6, OVER + (OVER_LOOK - OVER).Unit * 8, OVER_LOOK },
 	{ 1.68, OVER:Lerp(RELEASED + UP * 0.4 * ARM + BACK * 0.35 * ARM, 0.5) + UP * 0.2 * ARM, planeWorld(1.68).Position + FWD * 80 },
 	{ RELEASE, RELEASED - RIGHT * 0.45 * ARM + UP * 0.35 * ARM + BACK * 0.35 * ARM, RELEASED + FWD * 60 }, -- over the head, the arm on the right
@@ -579,6 +576,23 @@ local function fovAt(t)
 end
 local function levelOf(cf) return CFrame.lookAt(cf.Position, cf.Position + cf.LookVector * Vector3.new(1, 0.3, 1)) end
 local START = levelOf(flight(RELEASE)):PointToObjectSpace(PATH[#PATH][2])
+-- The yank (0.8 to 1.3): carried with the plane, the lens swings round its left side and up over it, from facing the
+-- kid in the opening to behind the shoulder; one smooth move at about the same distance from the plane.
+local function aroundPlane(d) -- turn round the plane (orbit's psi), height angle, distance
+	return math.atan2(-d:Dot(RIGHT), d:Dot(BACK)), math.asin(math.clamp(d.Unit:Dot(UP), -1, 1)), d.Magnitude
+end
+local YANK_A = { aroundPlane(FRONT:Lerp(FACE, 0.08) - planeWorld(0.8).Position) }
+local YANK_B = { aroundPlane(OVER - EAR_PLANE) }
+local function yankAt(t)
+	local s = eased(between(t, 0.8, 1.3))
+	local at = planeWorld(t).Position
+	local psi = YANK_A[1] + (YANK_B[1] - YANK_A[1]) * s
+	local el = YANK_A[2] + (YANK_B[2] - YANK_A[2]) * s + rad(45) * math.sin(math.pi * s)
+	local r = YANK_A[3] + (YANK_B[3] - YANK_A[3]) * s + 8 * math.sin(math.pi * s)
+	local lens = at + ((BACK * math.cos(psi) - RIGHT * math.sin(psi)) * math.cos(el) + UP * math.sin(el)) * r
+	local aim = s < 0.5 and FACE:Lerp(at, eased(s / 0.5)) or at:Lerp(OVER_LOOK, eased((s - 0.5) / 0.5))
+	return CFrame.lookAt(lens, aim)
+end
 local function cameraAt(t)
 	if t <= 0 then return DESK_VIEW, CHASE.fov end
 	if t < 0.4 then -- swing round inside the hangar, round the plane's left side
@@ -593,6 +607,7 @@ local function cameraAt(t)
 		local shake = u > 0 and Vector3.new(math.sin(u * 190), math.cos(u * 150), 0) * 0.9 * math.exp(-u * 18) or Vector3.zero
 		return CFrame.lookAt(p, FACE) * CFrame.new(shake), 80
 	end
+	if t < 1.3 then return yankAt(t), fovAt(t) end
 	if t < RELEASE then
 		return CFrame.lookAt(spline(LENS, t), spline(AIMS, t)), fovAt(t)
 	end

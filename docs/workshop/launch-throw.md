@@ -162,6 +162,24 @@ desk, chair and hangar. Videos (1280x720, real speed and `-half`, plus `side-by-
 - **Short arms lunge.** Bodies with short arms (36 studs against the plain body's 45) can't reach the plane from the
   seat: they slide forward and lean in until they do, and their head goes into the hangar's opening. The dog avatar
   (Alan's, 23-stud arms) can't reach at all, so it was left out.
+- **Numbers per body** (`_G.EMOTE.check()`; the plain body is the same on all three, 45 studs of arm, about 3
+  studs into the chair's back at the shoulder pad):
+
+  | Body | Arm | Lean in | Hand to plane at the grab | Hand off its ear spot |
+  |---|---|---|---|---|
+  | mxya, own (shortest) | 62 | x0.8 | 0 | 0 |
+  | sleepyfrog, own (middle) | 36 | x3.2 (slides forward) | 0.7 | 7.9 (stops lower, nearer the shoulder) |
+  | itsella, own (tallest) | 36 | x3.05 (slides forward) | 0 | 0.4 |
+  | any of them, plain | 45 | x1.1 | 0 | 0 |
+- **Reviewer's pass** (an independent agent on all six videos, 2026-12-02). Fixed: the grab didn't read (the hand only
+  grazed the wing's tip: the fingers now go well over the wing's edge); the yank was four unrelated views in 0.3 s
+  (now one move, carried round the plane's left side and up over it, to behind the shoulder); the plane hidden between
+  the head and the hand in the held beat (the lens now higher, looking down past the head); a low release slid along
+  the hangar's roof (the throw now rises clear of it); faint speed streaks (thicker). Not fixed, for Alan:
+  sleepyfrog's big paper back accessory sweeps through the hangar and the picture (on the plain body it doesn't fit
+  and floats); a plain body's blocky arm fills a third of the picture at the grab; mxya's own face hides behind the
+  opening's top edge; the lift off the seat and the follow-through happen off screen (the camera has gone with the
+  plane).
 
 ## Comparing
 Each clip on three avatar bodies (bot outfits: the shortest, the tallest and a middle one) at DeskNorth3, the same
