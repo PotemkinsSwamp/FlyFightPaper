@@ -2,7 +2,7 @@
 Charts pick 3 ([charts plan](CHARTS-RESEARCH-PLAN.md#results-what-we-change-2026-12-01-alans-picks)): Roblox counts a
 player who leaves inside one minute, or inside three, against us
 ([how Roblox picks games](../research/ROBLOX-DISCOVERY-2026-12-01.md)). Its advice: fun fast, the essentials taught,
-goals on screen, a moment of joy, a starter gift. **Status: third note, waiting on Alan's OK. Nothing built.**
+goals on screen, a moment of joy, a starter gift. **Status: fourth note; the three lively moments OK'd (Alan 2026-12-02), the rest waiting on his OK. Nothing built.**
 The first note's four changes were not OK'd (Alan 2026-12-02: research first). This one follows his direction (the menu
 first with arrows to Play, presets and LAUNCH; teaching while flying with hints you can ignore; lively moments like
 the new hits' first actions; a choice after the first match) and the
@@ -42,16 +42,17 @@ real match starts around minute 4 to 6.
    Today's other tips stay as they are. Each hint shows until the player has done the thing once.
 5. **One goal on screen in the first match**, the main goal only: "Fold a plane", then "Finish the match", with a tick
    as each is done (F2: goals that serve the main goal keep players; side goals lose them).
-6. **Lively moments** (F3; and what the new hits do with the first thing you do, Alan). Three ideas; pick which get a
-   3D preview first:
-   - **The throw.** LAUNCH today sends the plane off the desk with no throw. Instead your kid at the desk winds back
-     and throws the plane down the runway; the camera rides behind it as it leaves the hand, a whoosh, then you fly.
-     About 1.5 seconds; the first launch full, later ones quicker. The first thing every player does, and the most
-     paper-plane thing there is. Builds on the Camera Flick emote's hand grip and throw.
+6. **Lively moments** (F3; and what the new hits do with the first thing you do). **Alan 2026-12-02: all three yes,
+   as below.**
+   - **The throw.** Today LAUNCH sends the plane off the desk with no throw. Instead, the back of the desk hangar opens
+     (so it makes sense how the plane gets out), your kid leans down, reaches in, grabs the plane, lifts it and throws
+     it down the runway; the camera rides behind it as it leaves the hand, then you fly. A click or tap skips it at
+     any point (you launch at once), and Settings has a switch to turn it off (my pick: both). It has to look really
+     good on every avatar body, so the way it's made is tested first (below). Built on Fable 5.2 (Alan).
    - **The fold cam** (Alan's idea). When you're folded, the camera swings to the plane that got you: it does a short
      flourish (a loop or a victory roll), its name and rank badge beside it, about 2 seconds, inside today's 4-second
-     wait before your desk. Only on your screen. That plane then wears a small "got you" mark; folding it back gives
-     a "Revenge!" stamp: a goal straight away.
+     wait before your desk. Only on your screen. No mark on that plane (Alan); folding it back already pays revenge
+     points (25, `economy.json`).
    - **The first fold.** A bigger burst of paper shreds, half a second of slow motion, a "FIRST FOLD!" stamp slapped
      on, the points flying to your score. Later folds keep a smaller version of the burst.
 7. **The end of the first match is the moment of joy** (F5): the report card as today (level 2 and its unlock), then
@@ -59,13 +60,26 @@ real match starts around minute 4 to 6.
    **"What next?" card**: Keep playing / Learn more (the Training board) / Main menu (hangar, shop, the rest). Ignore
    it and it goes when the next round starts.
 
+## How the throw gets made (test first; Alan: our emote way may not be good enough)
+Our emotes came from Gemini reference videos traced or generated and fitted by script
+([emote making](../workshop/emote-making.md)): several rounds each, and real avatars broke what looked right on the test
+kid. A throw also has to meet the plane exactly in the hand. So a bake-off before building: the same reach-grab-throw
+made three ways, each recorded on three different avatar bodies, side by side for Alan to pick:
+- **Roblox's own AI**: Studio's animation generator, from a written description (Roblox's tool, in our Studio link).
+- **From a reference video**: a Gemini video of the move (Alan runs it, as before) turned into an animation by a
+  video-to-motion tool (Roblox's own Live Animation Creator first; it's free).
+- **Hand-made with reach-for-the-target joints** in Blender or Studio's Animation Editor (the hand is placed on the
+  plane and the arm follows), the way game animators do object pickups.
+Plus Roblox's Adaptive Animation, so one clip fits odd avatar bodies. Third-party paid AI tools: not used (no spending).
+
 ## Your calls
-- OK on the plan, or drop pieces. Numbers: the hint time (8 s) and the enemy wait (10 s).
-- Piece 3: Fighter as the first plane? Piece 6: which moments get a 3D preview first (all three, or some).
-- The first fold: a Paper gift too, and how much (or none).
+- OK on pieces 1-5 and 7 as written, or drop pieces. Numbers: the hint time (8 s) and the enemy wait (10 s).
+- Piece 3: Fighter as the first plane? The first fold: a Paper gift too, and how much (or none)?
 - "What next?": are those three the right choices (by "explore", did you mean the main menu, or free flying)?
-- Pictures before building: the edge arrow, the stamp, the "What next?" card (from the lessons' end card), the goal
-  note (from the match tip); the throw and fold cam as short videos. Uploads (the throw's animation) after your OK.
+- The throw: the bake-off first (cost below), and your go on the hangar's opening back (a change to an approved look:
+  a preview first).
+- Pictures before building: the edge arrow, the stamp, the "What next?" card, the goal note; the throw and fold cam
+  as short videos. Uploads (animations, pictures) after your OK on a preview.
 - Your one step: the custom matchmaking setting is in the Creator Dashboard (your login); I'll write the clicks.
 
 ## How we'll know
