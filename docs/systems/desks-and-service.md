@@ -5,6 +5,7 @@ Every pilot has a desk. You launch from it and can fly back to land: Lift and Bo
 the preview shows it; **Edit build** opens the full hangar on it; a full refold flies it.
 
 ## Where it stands
+**Known fault (Alan 2026-12-03, not fixed):** during the launch throw your real plane can still be seen partly going down the runway beside the thrown one.
 **The launch throw (built 2026-12-02, waiting for Alan's look in Play):** pressing LAUNCH (or Enter) at your own desk,
 your kid reaches into the hangar's open back, grabs the plane, winds up and throws it down the runway, and the camera
 rides the plane into the chase view ([shot card and log](../workshop/launch-throw.md)); 2.8 s from the click to the

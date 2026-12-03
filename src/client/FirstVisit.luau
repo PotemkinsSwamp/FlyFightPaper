@@ -25,7 +25,8 @@ local desk -- DeskHangar's pieces (FirstVisit.desk)
 local STEPS = {
 	play = { text = "Press Play\nto fly!", turn = 4, place = function(low, high, size, s)
 		return Vector2.new(high.X + 130 * s, low.Y - 26 * s - size.Y / 2) end },
-	switch = { text = "Press Switch to presets to pick a plane.", turn = -2, place = function(low, high, size, s)
+	-- (why presets: planes built for you, with weapons you don't own yet; your own loadouts work too: Alan 2026-12-03)
+	switch = { text = "Presets let you try weapons you don't own yet.", turn = -2, place = function(low, high, size, s)
 		return Vector2.new(high.X + GAP * s + size.X / 2, (low.Y + high.Y) / 2 - 10 * s) end },
 	-- (right of the strips beside the cork, so it never covers one)
 	fighter = { text = "Pick a plane. Fighter is a good first one.", turn = 2, place = function(low, high, size, s, origin)
