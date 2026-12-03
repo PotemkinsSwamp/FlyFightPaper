@@ -339,6 +339,10 @@ function DeskHangar.new(playerGui, api)
 		if not flipping and (Players.LocalPlayer:GetAttribute("SelectedClass") ~= nil) ~= onPresets then setBoard(not onPresets) end
 	end)
 	PaperUI.popIn(cover, { buttons.Repair, buttons.Fresh, buttons.Refold, customize, launch })
+	-- A first visit's arrows (FirstVisit): Switch to presets, then Fighter's photo, then LAUNCH.
+	local fighter
+	for i, class in classes do if class.id == "fighter" then fighter = presetBoard:FindFirstChild("BuildPhoto" .. i) end end
+	require(script.Parent.FirstVisit).desk({ cover = cover, switch = switch, presets = presetBoard, fighter = fighter, launch = launch })
 	Players.LocalPlayer:GetAttributeChangedSignal("SelectedPreset"):Connect(function()
 		preset = Players.LocalPlayer:GetAttribute("SelectedPreset") or 1
 	end)

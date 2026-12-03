@@ -241,6 +241,11 @@ function DevTools.start(menu)
 		button.Name, button.Position, button.Text, button.Parent = dev[1], UDim2.new(1, -10, 1, -442 - index * 48), dev[2], switchGui
 		button.Activated:Connect(function() Root:WaitForChild("RoundAction"):FireServer(dev[3], dev[4]) end)
 	end
+	-- A brand-new account's first visit (Alan 2026-12-02; Studio saves nothing, so it never shows by itself): the arrow at
+	-- Play, then the desk's three, until LAUNCH. On the main menu, or at the desk.
+	local firstVisit = switch:Clone()
+	firstVisit.Name, firstVisit.Position, firstVisit.Text, firstVisit.Parent = "FirstVisit", UDim2.new(1, -10, 1, -682), "Dev: first visit", switchGui
+	firstVisit.Activated:Connect(function() Root:SetAttribute("DevFirstVisit", true) end)
 	player:GetAttributeChangedSignal("DevScreen"):Connect(function()
 		local screen, page = string.match(player:GetAttribute("DevScreen") or "", "^([^:]+):?(.*)$")
 		if menu and screen then menu.show(screen, false, page ~= "" and page or nil) end

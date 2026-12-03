@@ -23,9 +23,15 @@ local InviteWelcome=require(script.Parent.InviteWelcome)
 local ChestOpening=require(script.Parent.ChestOpening)
 local Looks=require(Root.Shared.LooksRules)
 local PlaneLooks=require(script.Parent.PlaneLooks)
+local FirstVisit=require(script.Parent.FirstVisit)
 local Menu={}
 function Menu.start()
  local player=Players.LocalPlayer
+ FirstVisit.start(player:WaitForChild("PlayerGui"))
+ -- Moved here by Play (another room for your level, or your friend's): Play goes on by itself, so you land at your desk,
+ -- not the menu (first visit piece 2's back-up, Alan 2026-12-02).
+ local ok,arrival=pcall(function() return game:GetService("TeleportService"):GetLocalPlayerTeleportData() end)
+ local autoPlay=ok and type(arrival)=="table" and arrival.play==true
  local action=Root:WaitForChild("RoundAction")
  local gui=Instance.new("ScreenGui");gui.Name="GameMenu";gui.DisplayOrder=6;gui.IgnoreGuiInset=true;gui.ResetOnSpawn=false;gui.Parent=player:WaitForChild("PlayerGui")
  local openButton=PaperUI.button(gui,"OpenMenu",require(Root.Shared.UIAssets).mainmenu.strip.yellow,"Menu",16,64,180,46,-2,function()end,28) -- 46 tall: a thumb-sized tap (44+); 180 wide: the strip's own shape
@@ -122,7 +128,7 @@ function Menu.start()
  -- The daily gift's week (docs/plan/DAILY-GIFT-PLAN.md): from the map's button its X goes back to the map; opened on
  -- join for missed days, back to the main menu. Save and No thanks are the server's answer about the missed days.
  local giftScreen=DailyGiftScreen.new(gui.Parent,{
-  back=function()if state.giftFrom then Menu.show(state.giftFrom,state.fromDesk) else home() end end,
+  back=function()if state.giftFrom then Menu.show(state.giftFrom,state.fromDesk) elseif state.fromDesk then home();overlay(false) else home() end end,
   claim=function()action:FireServer("claimDailyGift","claim")end,
   save=function()action:FireServer("claimDailyGift","save")end,
   drop=function()action:FireServer("claimDailyGift","drop")end})
@@ -160,10 +166,12 @@ render=function()
   -- The floating friends tag shows in a match with no menu open (the desk, flying); the board has its own.
   state.tagWhere=inMatch and not open and "match" or nil
   local under=key=="pause" and state.under and paper[state.under] -- stays as it was, under the pause menu
-   or key=="gift" and paper[state.giftFrom or "home"] -- the Gift Calendar pops up over the menu or map it came from (Alan 2026-12-02)
+   -- The Gift Calendar pops up over the menu or map it came from (Alan 2026-12-02); after a first match, over the game.
+   or key=="gift" and (state.giftFrom and paper[state.giftFrom] or not state.fromDesk and paper.home)
   for _,screen in pairs(paper) do if screen~=current and screen~=under then screen.frame.Visible=false end end
   if current==mapScreen then mapScreen.float(state.fromDesk==true) end -- from the desk: just the map, over the live game
   if current then current.update(player,state.profile,snap);current.frame.Visible=true end
+  FirstVisit.atMenu=current==board -- the arrow at Play shows only with nothing over the main menu
   -- Things unlocked and not yet opened: the backpack when the main menu shows (Alan 2026-11-11: not the in-match menu).
   if current and key=="home" and #Unlock.waiting(state.profile)>0 and not Tutorial.arriving then Unlock.offer(state.profile) end
   -- A friend's gift: the plane brings it when the main menu shows (after the backpack).
@@ -194,9 +202,11 @@ render=function()
   -- Today's gift not opened yet (Alan 2026-12-02: it pops up on joining, as in other games): the gift page opens once a
   -- day at the main menu, with its "save your streak?" note when missed days wait.
   local today=Clock.now()//86400
+  -- A first visit holds it back until the first match's report card has been read (RoundEnd's CardRead, below): nothing
+  -- beside the main goal before then (FIRST-MINUTES-PLAN piece 7, F2). A move from Play doesn't ask again either.
   if state.giftAsked~=today and state.screen=="home" and not state.overlay and not player:GetAttribute("InMatch") and not Tutorial.arriving
-   and profile.dailyGift and profile.dailyGift.lastDay<today then
-   state.giftAsked=today;Menu.show("gift")
+   and profile.dailyGift and profile.dailyGift.lastDay<today and not autoPlay then
+   if FirstVisit.isNew() then state.giftHeld=true else state.giftAsked=today;Menu.show("gift") end
   end
   local wallet=profile.chests
   if previous and wallet and wallet.opened>previous.opened then
@@ -211,6 +221,17 @@ render=function()
   end
   render() -- screens skip the redraw themselves when nothing they show changed
  end)
+ -- The first match's report card has been read (RoundEnd sets CardRead): the Gift Calendar held back on a first visit
+ -- pops up now, over the game (FIRST-MINUTES-PLAN piece 7: report card, then the gift).
+ Root:GetAttributeChangedSignal("CardRead"):Connect(function()
+  if not state.giftHeld or not Root:GetAttribute("CardRead") then return end
+  state.giftHeld=nil
+  task.delay(3,function() -- (a moment to read the card)
+   local today,gift=Clock.now()//86400,state.profile and state.profile.dailyGift
+   if gift and gift.lastDay<today and player:GetAttribute("InMatch") then state.giftFrom,state.giftAsked=nil,today;Menu.show("gift",true) end
+  end)
+ end)
+ if autoPlay then task.defer(function() Loading.town(function()action:FireServer("join")end) end) end
  player:GetAttributeChangedSignal("InMatch"):Connect(function()if player:GetAttribute("InMatch") then Tutorial.arriving=false end;state.screen="home";state.overlay=false;Root:SetAttribute("OverlayOpen",false);render()end)
  -- (never stuck without a menu: if the lesson hasn't started in 20 s, the menu shows after all)
  if Tutorial.arriving then task.delay(20,function() if Tutorial.arriving then Tutorial.arriving=false;render() end end) end

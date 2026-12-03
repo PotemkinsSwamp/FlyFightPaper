@@ -694,6 +694,8 @@ function RoundEnd.start()
 			NameLine.draw(subline, parts, 720)
 			show(state.stage == "banner" and banner or state.stage == "card" and card or nil)
 			if first then showHelp(true) end
+			-- Your card is up and its help put away: a first visit's held Gift Calendar comes next (MenuController).
+			if state.stage == "card" and not state.helping and inMatch then Root:SetAttribute("CardRead", snap.matchId or true) end
 		elseif snap.phase == "VOTE" then
 			local totals, mine = snap.voteTotals or {}, player:GetAttribute("Vote")
 			for i, mode in MODES do

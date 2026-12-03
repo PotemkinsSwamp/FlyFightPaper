@@ -397,8 +397,9 @@ function Runtime:firstMinutes(player,step,matches)
  -- pcall: analytics must never stop the game
  if name and not self:tutorialRoom() then pcall(Analytics.LogOnboardingFunnelStepEvent,Analytics,player,step,name) end
 end
--- A brand-new player is asked once the classroom and their save have loaded whether they'd like the tutorial (Alan
--- 2026-10-19: ask, like most games, don't send them). In a tutorial room: which lesson they picked on the way in.
+-- Once a player's save has loaded: the first-minutes count, an invited player's chest, and this room's class for
+-- Roblox's matchmaking. No tutorial question any more (Alan 2026-12-02: a first visit is guided by arrows on the
+-- player's own screen, FirstVisit). In a tutorial room: which lesson they picked on the way in.
 function Runtime:firstJoin(player)
  local join=player:GetJoinData()
  local data=join.TeleportData
@@ -417,14 +418,8 @@ function Runtime:firstJoin(player)
   while player.Parent and not self.profiles:view(player) and os.clock()<deadline do task.wait(.5) end
   local profile=self.profiles:view(player)
   if profile then self:firstMinutes(player,2,profile.statistics.matches) end
-  if profile then self:inviteChest(player,by,profile) end -- (first: its note comes before the tutorial question)
-  if type(data)=="table" and data.tutorialSeen then return end
-  -- Never in Studio (Alan 2026-11-12: he's done it; Studio saves nothing, so it asked every Play). To see the offer
-  -- there, set the player attribute OfferTutorial to true.
-  -- An invited new player whose friend is in another room is asked there, after Play takes them to the friend (Alan
-  -- 2026-11-30: "send them straight to their friend, and then it asks them").
-  if by and not Players:GetPlayerByUserId(by) then return end
-  if profile and not Run:IsStudio() and self.matchmaking.needsTutorial(profile) and not player:GetAttribute("InMatch") then player:SetAttribute("OfferTutorial",true) end
+  if profile then self:inviteChest(player,by,profile) end
+  self.matchmaking:arrived(player)
  end)
 end
 -- An invited player's chest on the main menu (Alan 2026-11-30, pick B; client InviteWelcome): while it waits for their

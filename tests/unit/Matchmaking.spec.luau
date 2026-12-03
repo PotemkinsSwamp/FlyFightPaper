@@ -11,19 +11,12 @@ function Spec.run()
   assert(Matching.classFor({qualification={count=4},xpMilli=999999999})=="rookie")
   assert(Matching.classFor({qualification={count=5}})=="regular")
  end)
- test("the tutorial is needed only before both the first match and first qualification",function()
-  local newProfile={statistics={matches=0},qualification={count=0}}
-  assert(Matching.needsTutorial(newProfile)==true and Matching.classFor(newProfile)=="rookie")
-  assert(Matching.needsTutorial(nil)==false)
-  for _,profile in ipairs({{},
-   {statistics={matches=1},qualification={count=0}},
-   {statistics={matches=0},qualification={count=1}},
-   {statistics={matches=5},qualification={count=5}},
-   {statistics={matches=0}},
-   {qualification={count=0}},
-   {statistics={},qualification={}},
-   {statistics={matches=0},qualification={count=0},lessons={flight=true}},
-  }) do assert(Matching.needsTutorial(profile)==false) end
+ test("Studio keeps its class to itself: nothing is told to Roblox's matchmaking or written for it",function()
+  local p,profile=player(5)
+  local rooms=Matching.new({view=function()return profile end},{mock=true})
+  rooms:arrived(p);assert(rooms.class==nil,"a mock room is classed by Play, as before")
+  rooms:remember(p);assert(next(rooms.remembered)==nil)
+  rooms:setClass("regular");assert(rooms.class=="regular");p:Destroy()
  end)
  test("only a tutorial server identifies itself as a tutorial room",function()
   local rooms=Matching.new({},{mock=true})
@@ -88,8 +81,9 @@ function Spec.run()
   local p,profile=player(5);local disconnected=false;local sent=false;local order={}
   local entry={account="test"};local profiles={entries={[p]=entry},view=function()return profile end,
    release=function(_,who)assert(who==p);entry.leaving=true;entry.releaseAt=0;disconnected=true;table.insert(order,"pause")end}
-  local platform={destination=function()return {class="regular"}end,send=function()
+  local platform={destination=function()return {class="regular"}end,send=function(_,_,_,_,data)
    assert(profiles.entries[p]==nil and disconnected);sent=true;table.insert(order,"send")
+   assert(type(data)=="table" and data.play==true,"a move from Play goes on to the desk in the next room")
   end}
   local rooms=setmetatable({profiles=profiles,platform=platform,mock=false,class="rookie",transfers={}},Matching)
   assert(not rooms:admit(p));assert(not rooms:admit(p))

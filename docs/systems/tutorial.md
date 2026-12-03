@@ -5,7 +5,32 @@ A new player's first join goes straight into a guided lesson in an empty copy of
 fans, landing), shooting paper targets, then a fight with one enemy, then what every part of the HUD means, the
 hangar, each weapon, and how building a plane works. It can be skipped and replayed, and never pays rewards.
 
-## Where it stands (2026-10-22)
+## Where it stands (2026-12-03)
+**First visit: guided, not asked (built 2026-12-03, not yet seen in Play; Alan's plan
+[first three minutes](../plan/FIRST-MINUTES-PLAN.md) pieces 1-3, [decision](../decisions/2026-12-02-first-visit-guided.md)).**
+The "Welcome, pilot! Want a quick tutorial?" question is gone (it replaced Alan's 2026-10-19 rule "ask, like most
+games"); lessons stay on the Training board. A brand-new account (no match played) is led instead (`FirstVisit`): the
+lessons' crayon frame breathes round the one thing to press, the crayon arrow sits beside it, and one line on a sticky
+note (white letters, dark edge) sits in the free space beside it; nothing dims or moves. Main menu: Play ("Press Play
+to fly!"); at the desk: Switch to presets, then Fighter ("Pick a plane. Fighter is a good first one."), then LAUNCH.
+LAUNCH (or Enter) at any point ends it, saved as `tipFirstVisit` with `tipDesk`; Match Tips wait while it shows. On a
+first visit the Gift Calendar is held back until the first match's report card has been read (3 s after it, over the
+game). Studio saves nothing, so there it shows only after **Dev: first visit** (F8 column).
+**Beginners' rooms from the door (built 2026-12-03; needs Alan's Creator Dashboard setup, below).** Roblox's custom
+matchmaking scores the public rooms before a player arrives: each room tells Roblox its class (server attribute
+`RoomClass`, set when its first player's save loads or at its first Play), and a regular player's class is written to
+the `MatchClass` data store (key = user id, value `{class="regular"}`; no key = rookie). **Limit (Roblox's own):** it
+only chooses among public rooms with space and opens a new room only when all are full, so with no beginners' room
+open a beginner still lands in a regular one and Play still moves them; that move (and a move to a friend) now goes
+straight on to the desk in the next room (teleport data `{play=true}`), never back to the menu. Only testable published.
+Alan's setup (Creator Dashboard > the game > Configurations > Custom matchmaking; labels from Roblox's docs, the form may
+differ a little):
+1. Attributes tab > Create Attribute > Server Attribute: name `RoomClass`, type string, default `none`. Save Changes.
+2. Create Attribute > Player Attribute: name `PlayerClass`, type string, default `rookie`; Data Store Settings: data
+   store `MatchClass`, key template `{UserId}`, value path `class`, scope left as global. Save Changes.
+3. Configuration tab > Create Configuration (any name) > Add Custom Signal: server, categorical, attribute `RoomClass`,
+   compared with the joining player's `PlayerClass`; weight 12 (Friends stays 15, so friends still come first).
+   Save Configuration, pick the place, Save Configuration again. Preview and Test shows which room a player would get.
 **Phone-size check 2026-11-05 (Device Simulator, 733 x 392), steps skipped one by one, not played through:** every note in Flight School,
 Combat School, the Hangar Tour and the Range fits and says phone words; the eraser plane starts about 1,080 studs off. Fixed: the Range's
 notes stopped after note 2 (notes 3, 4 and 7 looked for the wrong or edge-touching button); they also wait for the Hangar Tour's end card.
@@ -65,9 +90,8 @@ notes one at a time, each with the lessons' crayon arrow just outside what it ex
 Menu, Hangar; over the Hangar, its Back button, note bottom right; the Menu button), then the last note, "The Range is
 yours... to leave, press Menu, then Leave", at the Menu button (six in all); a note goes when you use its thing or press Space ("Got it"), K ("Skip all") ends them,
 no timer, no shooting; never during a lesson or under a menu; seen once (saved as
-`lessons.rangeNotes`, no tick on the board). **Its own room works:** a brand-new player (no matches played) is asked once the
-classroom has loaded, "Welcome, pilot! Want a quick tutorial?" (Yes / No thanks, and where to find it later; Alan
-2026-10-19: ask, like most games). Yes, or the Training button (named Tutorial until Alan 2026-10-20; it first asks "Which lesson?": Flight School or
+`lessons.rangeNotes`, no tick on the board). **Its own room works:** (until 2026-12-03 a brand-new player was asked
+"Welcome, pilot! Want a quick tutorial?"; now led by the first visit's arrows, above.) The Training button (named Tutorial until Alan 2026-10-20; it first asks "Which lesson?": Flight School or
 Combat School), opens a fresh private server of the same place that nobody else can join, carrying the lesson picked. The room has no match, no clock, no bots and no rewards; the lesson starts by itself.
 Finishing or skipping sends the player to a normal room for their level, tagged "tutorial seen" so that room doesn't
 send them straight back. A player who leaves before playing a match sees it again on their next visit.
@@ -80,7 +104,7 @@ Lessons follow the agreed [tutorial plan](../plan/TUTORIAL-PLAN.md). **Flight Sc
 `training-board-c.png`): Flight School, Combat School, Hangar Tour and the Range, each a pinned sheet with a Play strip;
 a lesson gets a tick and Replay once finished (saved on the account: the end card sends `lessonDone`, the server
 ticks it only in the tutorial room). From a match, Play first asks "Leave this match?"
-(the lesson runs on another server). The welcome question goes only to a player with no matches and no ticks, and never in Studio (Alan 2026-11-12; set the player attribute `OfferTutorial` to see it there). The
+(the lesson runs on another server). The
 Training Room has no time limit (Alan 2026-10-19: people leave, or Roblox kicks them for being idle).
 **The Hangar Range** (built 2026-10-19; Alan has played each step; last layout not yet seen in Play;
 decisions: [stage and picker](../decisions/2026-10-19-range-row-picker-and-aim-pick.md),
@@ -205,9 +229,10 @@ air, the gun range sent, and how far and where each passed the nearest enemy's c
 | `tests/unit/RangeAccuracy.spec.luau` | Fires ~3,700 shots dead on the lead ring at every Range target, row, difficulty and steady weapon; all must hit |
 | `src/client/RangeNotes.luau` | The Range's first-visit sticky notes and their arrows |
 | `src/client/MatchTips.luau` | Match Tips: the one-line notes in your first real matches, each shown once |
+| `src/client/FirstVisit.luau` | A brand-new account's first visit: the crayon frame, arrow and one-line note at Play, then the desk's Switch to presets, Fighter and LAUNCH |
 | `src/client/RangeBoard.luau` | The Range's controls: the crosshair as cursor, the menu dropping and pulling up, score card, rings, keys 1-5 |
 | `src/server/RoundRuntime.luau` | Tutorial room: no rounds or bots; first-join routing; practice flights |
-| `src/server/Matchmaking.luau` | Sends a player to a fresh private tutorial room and back |
+| `src/server/Matchmaking.luau` | Sends a player to a fresh private tutorial room and back; tells Roblox's matchmaking each room's class and writes down regulars |
 | `src/server/MatchmakingAdapter.luau` | Reserves tutorial rooms; never lists them; carries the lesson picked |
 | `src/server/CombatService.luau` | Practice pilots are nobody's enemy except their lesson's; a Pal can't fold you; slow Pal erasers |
 | `src/server/BotService.luau` | The Pals' brain: wandering, when they turn on you and shoot |

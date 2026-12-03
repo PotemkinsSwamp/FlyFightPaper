@@ -56,7 +56,7 @@ function Adapter:destination(class)
  if class~="tutorial" then self.maps[class]:SetAsync(id,row,Config.entry_ttl_seconds,0) end
  return row
 end
-function Adapter:send(player,destination,canSend)
+function Adapter:send(player,destination,canSend,data) -- data: teleport data for a match room ({play=true}: Matchmaking)
  local row=table.clone(destination);row.updatedAt=os.time()
  local key=row.roomId or row.jobId
  if row.accessCode then self.index:SetAsync(key,row,Config.entry_ttl_seconds,row.count) end
@@ -66,7 +66,8 @@ function Adapter:send(player,destination,canSend)
  -- Leaving a tutorial room: the next room must not send this still-new player straight back to it.
  if self.row and self.row.class=="tutorial" then options:SetTeleportData({tutorialSeen=true})
  -- Going to one: the lesson the player picked (Flight School or Combat School) opens there.
- elseif row.class=="tutorial" then options:SetTeleportData({lesson=player:GetAttribute("WantLesson")}) end
+ elseif row.class=="tutorial" then options:SetTeleportData({lesson=player:GetAttribute("WantLesson")})
+ elseif data then options:SetTeleportData(data) end
  assert(not canSend or canSend(),"Room transfer cancelled or timed out")
  local teleport=self.teleport or Teleport;teleport:TeleportAsync(game.PlaceId,{player},options)
 end

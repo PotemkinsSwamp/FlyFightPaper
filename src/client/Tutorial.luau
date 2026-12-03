@@ -25,7 +25,8 @@ local Tutorial={active=false}
 -- (Alan 2026-10-28: the menu and its song showed for 1.5 s first). MenuController keeps the menu shut meanwhile.
 do
  local ok,data=pcall(function() return game:GetService("TeleportService"):GetLocalPlayerTeleportData() end)
- Tutorial.arriving=ok and type(data)=="table" and not data.tutorialSeen
+ -- (a move from Play carries {play=true} instead: MenuController presses Play for it)
+ Tutorial.arriving=ok and type(data)=="table" and not data.tutorialSeen and not data.play
  Tutorial.arrivingLesson=Tutorial.arriving and data.lesson or nil
 end
 local HINT_SECONDS=10
@@ -280,14 +281,6 @@ function Tutorial.start(getPlane)
   for key,card in cards do local done=Lessons[key]~=nil and Tutorial.lessons[key]==true;card.tick.Visible=done;card.button.Label.Text=done and "Replay" or "Play" end
   boardCover.Visible=true
  end
- local function offer()
-  -- (a friend's welcome note goes first: InviteWelcome clears Welcome when it closes)
-  if not player:GetAttribute("OfferTutorial") or Tutorial.active or player:GetAttribute("Welcome") then return end
-  player:SetAttribute("OfferTutorial",nil)
-  choose("Welcome, pilot!","Want a quick tutorial? Learn to fly and fight in about 5 minutes. (Later: Menu > Training.)",
-   {{"Yes, teach me!",function() Tutorial.begin("flight") end},{"No thanks",function() end,"red"}})
- end
- player:GetAttributeChangedSignal("OfferTutorial"):Connect(offer);player:GetAttributeChangedSignal("Welcome"):Connect(offer);task.defer(offer)
 
  -- Slow motion (the Aiming lesson, Alan 2026-10-19): the server slows the plane and targets; this screen shows it.
  -- Colours soften and cool, the music slows, a whoosh, and a crayon tag says so. Off again with a quick whoosh.

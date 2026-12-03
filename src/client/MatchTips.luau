@@ -46,21 +46,22 @@ function Tips.start(getPlane)
 	-- The tutorial's sticky note, smaller: one line and Got it. Just under the match strip, clear of the middle of the view.
 	-- (A button: on a phone, tapping the note is its Got it; a 44-point button wouldn't fit on it.)
 	local note = Instance.new("ImageButton")
-	note.Name, note.Image, note.ScaleType, note.BackgroundTransparency, note.AutoButtonColor = "Note", Art.ingame.stickyNote, Enum.ScaleType.Stretch, 1, false
-	note.AnchorPoint, note.Position, note.Size, note.Rotation, note.Parent = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 130), UDim2.fromOffset(560, 140), 1, gui
+	note.Name, note.Image, note.ScaleType, note.BackgroundTransparency, note.AutoButtonColor = "Note", Art.ingame.stickyWide, Enum.ScaleType.Fit, 1, false
+	note.AnchorPoint, note.Position, note.Size, note.Rotation, note.Parent = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 130), UDim2.fromOffset(600, 212), 1, gui
 	local scale = Instance.new("UIScale")
 	scale.Parent = note
 	ScreenFit.inColumn(note, 5, true) -- on a phone it stays up top (Alan 2026-10-24: not in the middle of the view)
 	-- The words fill the note (Alan 2026-10-29: about 4 times bigger, too small to read on a phone): as big as fits,
 	-- on as many lines as the tip needs (a short tip fills it on one big line). On a PC Got it hangs off the note's bottom right corner, under the words.
-	local title = PaperUI.loud(PaperUI.words(note, "Title", "Match tip", 28, 2, 320, 48, 46))
+	-- Everything on the note's paper (Alan 2026-11-09): the title left of the tape, Got it above the bottom edge.
+	local title = PaperUI.loud(PaperUI.words(note, "Title", "Match tip", 22, 38, 226, 28, 26))
 	title.TextColor3 = Color3.fromRGB(150, 60, 40)
-	local words = PaperUI.words(note, "Text", "", 28, 46, 504, 88, 88)
+	local words = PaperUI.words(note, "Text", "", 22, 68, 560, 80, 88)
 	words.TextYAlignment, words.TextScaled, words.TextWrapped = Enum.TextYAlignment.Top, true, true
 	local most = Instance.new("UITextSizeConstraint")
 	most.MaxTextSize, most.Parent = 88, words
 	local current, shownFor, lastEnded = nil, 0, -math.huge
-	local gotIt = PaperUI.button(note, "GotIt", Art.mainmenu.strip.green or Art.mainmenu.strip.red, "", 330, 116, 200, 40, 1, function() shownFor = SHOW_SECONDS end, 22)
+	local gotIt = PaperUI.button(note, "GotIt", Art.mainmenu.strip.green or Art.mainmenu.strip.red, "", 22, 154, 156, 40, 1, function() shownFor = SHOW_SECONDS end, 22)
 	Options.gotItLabel(gotIt.Label, "Got it")
 	note.Activated:Connect(function() shownFor = SHOW_SECONDS end)
 	local arrow = PaperUI.image(gui, "Arrow", Art.tutorial.arrow, 0, 0, 120, 75)
@@ -109,9 +110,11 @@ function Tips.start(getPlane)
 		-- A real match only: not the Range, a lesson, the tutorial's own room, a menu, photo mode or the winners' show.
 		local inMatch = plane ~= nil and plane.Parent ~= nil and player:GetAttribute("InMatch") == true and plane:GetAttribute("Pinned") == nil
 			and not Root:GetAttribute("TutorialOpen") and not Root:GetAttribute("TutorialRoom")
-		-- (and not over the tutorial's own question, "Welcome, pilot!")
+		-- (and not over the tutorial's own questions, "Leave this match?")
 		local tutorial = player.PlayerGui:FindFirstChild("Tutorial")
 		local asking = tutorial ~= nil and tutorial:FindFirstChild("Ask") ~= nil and tutorial.Ask.Visible
+		local guided = player.PlayerGui:FindFirstChild("FirstVisit") -- (a first visit's arrows at the desk say it already)
+		asking = asking or guided ~= nil and guided.Enabled
 		local hidden = not inMatch or asking or (snapshot.phase ~= "ACTIVE" and snapshot.phase ~= nil) or Root:GetAttribute("OverlayOpen") or Root:GetAttribute("PhotoMode") or Root:GetAttribute("Cutscene")
 		if hidden or Root:GetAttribute("MatchTips") == false or not profileLoaded then gui.Enabled = false; return end
 		local state = plane:GetAttribute("State")

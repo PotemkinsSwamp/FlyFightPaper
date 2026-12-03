@@ -79,7 +79,7 @@ Camera.start(function() return plane end)
 local Throw = require(script.Parent.LaunchThrow)
 Throw.start(function() return plane end, Camera.VIEW, require(script.Parent.Audio).play)
 HUD.start(function() return plane end, function(name,value)
- if name=="launch" then Throw.launch(function() action:FireServer("launch") end) else action:FireServer(name,value) end
+ if name=="launch" then require(script.Parent.FirstVisit).launched();Throw.launch(function() action:FireServer("launch") end) else action:FireServer(name,value) end
 end)
 local effects=require(script.Parent.CombatEffects).start(function() return plane end)
 require(script.Parent.Spitballs).start(function() return plane end)
