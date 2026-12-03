@@ -17,5 +17,7 @@
   fold. Alan: the new hits have "really strong animations the first thing you do"; but animations are "really
   annoying" after a few times, hence the skip.
 - **The throw must look really good:** a bake-off of three ways to make it first; the final build on Fable 5.2.
-- "Yes to the rest" (the hint and enemy times as written). Still open: a Paper gift on the first fold; what
-  "explore" means on the "What next?" card.
+- "Yes to the rest" (the hint and enemy times as written).
+- **Answered 2026-12-03:** the first fold pays a **Paper gift of 100** (Claude's pick; Alan: "we can do a paper gift, I
+  don't see why not"), flying into the Paper count with the stamp. The "What next?" card is **Keep playing / Learn more
+  / Main menu**; free flying is just Keep playing (Alan).
