@@ -224,6 +224,65 @@ function DevTools.start(menu)
 	end)
 	-- Alan's ranks playtest (2026-11-30): each press shows the next rank's "RANK UP!" level-up note (5, 10 ... 45, then
 	-- round again). Only the note: nothing is saved or unlocked.
+	-- The launch throw's sounds, picked by ear (Alan 2026-12-02; docs/playtests/2026-12-02-launch-throw-first-play.md):
+	-- a second column, one button a moment. Each click steps to that moment's next candidate (Pro Sound Effects, in
+	-- Roblox's licensed library), plays it alone and says which; the next LAUNCH uses it. A candidate is levelled the
+	-- first time it comes up: played once in silence to find how loud the recording is and where its sound starts
+	-- (library recordings differ tenfold), and its numbers go to the Output for baking into Audio.luau once picked.
+	-- To delete, with the candidates not picked, when he has chosen.
+	do
+		local Audio = require(script.Parent.Audio)
+		local quietly = Instance.new("SoundGroup")
+		quietly.Name, quietly.Volume, quietly.Parent = "DevMeasure", 0, game:GetService("SoundService")
+		local moments = { -- name in Audio, how loud against the others, candidates { id, what was recorded }
+			{ "Doors", "throwDoors", 0.7, { { 9113819190, "Cloth Flap 1" }, { 9125723307, "Paper Movement Grabs Flips" }, { 99441125733451, "our card flap" } } },
+			{ "Grab", "throwGrab", 1.4, { { 9114520589, "Football Catch 1" }, { 9113730389, "Catch Ball 2" }, { 9125390950, "Big Plastic Bag Grabs Hard Impacts" } } },
+			{ "Pull", "throwPull", 0.45, { { 9125805579, "Rising Whoosh Hissing Build Up" }, { 9126283592, "Wood Swish Ruler Whoosh" }, { 9120972321, "Wood Whoosh Slicing Air 4" } } },
+			{ "Slam", "throwSlam", 2, { { 9113535217, "Body Slam Low End Thump 2" }, { 9120960025, "Wood Slam Board On Concrete Wall 1" }, { 9117969687, "Punch Kit Beefy Hit 2" } } },
+			{ "Throw", "throwGo", 0.9, { { 9120728815, "Whoosh Heavy Punches 1" }, { 9126229255, "Whoosh By Fast Airy Whipping" }, { 9126228631, "Whoosh Back Zoom Swoosh" } } },
+		}
+		local function levelled(candidate, weight)
+			if candidate.definition then return candidate.definition end
+			local sound = Instance.new("Sound")
+			sound.SoundId, sound.SoundGroup, sound.Parent = "rbxassetid://" .. candidate[1], quietly, quietly
+			local waited = os.clock()
+			while not sound.IsLoaded and os.clock() - waited < 5 do task.wait() end
+			sound:Play()
+			local samples, peak = {}, 1
+			local began = os.clock()
+			while os.clock() - began < math.min(sound.TimeLength, 2) + 0.05 do
+				local loud = sound.PlaybackLoudness
+				table.insert(samples, { sound.TimePosition, loud })
+				peak = math.max(peak, loud)
+				task.wait()
+			end
+			local start, finish = 0, sound.TimeLength
+			for _, sample in samples do if sample[2] > peak * 0.12 then start = math.max(0, sample[1] - 0.03); break end end
+			for i = #samples, 1, -1 do if samples[i][2] > peak * 0.08 then finish = samples[i][1] + 0.05; break end end
+			sound:Destroy()
+			local volume = math.clamp(260 / peak, 0.15, 5) * weight
+			candidate.definition = { candidate[1], 1, volume, math.clamp(finish - start, 0.15, 1.6), start = start }
+			print(string.format("throw sound %s (%d): peak %.0f, volume %.2f, from %.2f s for %.2f s", candidate[2], candidate[1], peak, volume, start, finish - start))
+			return candidate.definition
+		end
+		for row, moment in moments do
+			local label, name, weight, candidates = table.unpack(moment)
+			local button = switch:Clone()
+			button.Name, button.Position, button.Text, button.TextSize, button.Parent =
+				"Throw" .. label, UDim2.new(1, -250, 1, -10 - (row - 1) * 48), "Dev: throw " .. label:lower() .. ": as it is", 13, switchGui
+			button.Size = UDim2.fromOffset(400, 40) -- (room for the recording's name)
+			local index, busy = 0, false
+			button.Activated:Connect(function()
+				if busy then return end
+				busy = true
+				index = index % #candidates + 1
+				Audio.define(name, levelled(candidates[index], weight))
+				Audio.play(name)
+				button.Text = string.format("Dev: throw %s %d: %s", label:lower(), index, candidates[index][2])
+				busy = false
+			end)
+		end
+	end
 	local rankButton = switch:Clone()
 	rankButton.Name, rankButton.Position, rankButton.Text, rankButton.Parent =
 		"RankUp", UDim2.new(1, -10, 1, -442), "Dev: rank up", switchGui

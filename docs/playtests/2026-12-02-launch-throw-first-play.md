@@ -36,4 +36,13 @@ Alan pressed LAUNCH at his desk in Studio Play right after the throw went into t
   kid through the throw and for a quarter of a second after, watching the arm come over, then gives chase. The free
   hand already pointed down the runway in the wind-up.
 
+## Second Play (same night): the sounds miss
+Alan: the grab "is not an actual whip sound. It's the sound of a grab, a dramatic grab"; "the whoosh sound is too
+strong"; "not enough slamming, enough dramatism"; "the music doesn't fade back in ... it feels like the music just
+turns on and off". Changed: the music fades out in 0.4 s and swells back over 2 s; a second guess at the sounds
+(quieter whooshes, a hand-slap grab, a heavier slam). Then, as guessing had failed twice, **three candidates for each
+of the five sounds behind dev buttons** (F8, second column from the right: Dev: throw doors / grab / pull / slam /
+throw; each click plays the next candidate alone and says its name, and the next LAUNCH uses it; all Pro Sound
+Effects from Roblox's licensed library, levelled by the button itself). Waiting for his picks by number.
+
 Back to [playtests](README.md)

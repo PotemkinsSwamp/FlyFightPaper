@@ -127,6 +127,7 @@ end
 -- back after"). `who` names the moment: the music stays down until every moment that asked has let go.
 local quietBy={}
 function Audio.quiet(who,on) quietBy[who]=on or nil;Root:SetAttribute("MusicQuiet",next(quietBy)~=nil) end
+function Audio.define(name,definition) definitions[name]=definition end -- (Studio's sound try-outs: DevTools)
 function Audio.seconds(name) local definition=definitions[name];return definition and (definition[4] or .22) or 0 end -- how long `name` plays
 -- `group` (any table, optional): Audio.hush(group) stops its sounds early (the emote shop's TV, switched to another emote).
 function Audio.hush(group) for sound,token in busy do if token.group==group then sound:Stop() end end end
