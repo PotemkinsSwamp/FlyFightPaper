@@ -138,9 +138,30 @@ can judge the drama before anything is built, and one with a fixed camera for th
   The release is still small (no lunge off the seat) and the plane flies off backwards. Filmed from the left side,
   not the right. Usable for the reach and the wind-up, not the throw.
 
-## Method 3: hand-made with reach-for-the-target joints
+## Method 3: hand-made with reach-for-the-target joints (2026-12-02)
 Key poses from the shot card; the right hand is placed on the plane (in the hangar, then by the ear, then at the
-release) and the arm's two joints are solved to reach it, so the grip holds on any body. Not started.
+release) and the arm's two joints are solved to reach it, so the grip holds on any body. Built as a preview in
+Studio's Edit (no Play, no upload, nothing saved): `tools/launch_throw_preview.lua` ([tools](tools.md)), on the real
+desk, chair and hangar. Videos (1280x720, real speed and `-half`, plus `side-by-side-half.mp4`):
+`.planning/launch-throw/build/` (not in git).
+- **How it is built.** The kid is made and seated exactly as `AvatarService` does (140 studs standing, Roblox's sit
+  at 0.2 s). The hips and chest are keyed by angles (lean in, twist back, explode forward and up off the seat); each
+  arm reaches a target with two joints (the elbow pointed by a pole); the head looks at the plane, then down the
+  runway. The plane is held in the real hand from the grab to the release (it never floats where an arm falls
+  short). The hangar's back is cut off its mesh in two doors that swing open (an editable copy; the real hangar is
+  hidden meanwhile). Speed streaks are thin white lines at the picture's edges on the throw.
+- **The grip had to change.** A blocky hand is a 27-stud square plate, bigger than the 17-stud plane: holding the
+  tail from behind, the hand hid the whole plane from the over-the-shoulder camera. The hand now holds the plane's
+  right side by the tail, fingers pointing in; from behind the hand is edge on and the plane sits between the head
+  and the hand.
+- **The chair's back is tall** (to y 200, above the kid's head; its front face about 30 studs behind the hips). A
+  pitcher's big twist puts the shoulder and hand through it, so the twist is smaller (about 27 degrees) and the hand
+  stops beside the ear, in front of it: not "far back past the ear". The over-the-shoulder camera sits inside the
+  chair's back: the back is hidden for those frames (a copy of the chair without it is shown); the game would need
+  the same.
+- **Short arms lunge.** Bodies with short arms (36 studs against the plain body's 45) can't reach the plane from the
+  seat: they slide forward and lean in until they do, and their head goes into the hangar's opening. The dog avatar
+  (Alan's, 23-stud arms) can't reach at all, so it was left out.
 
 ## Comparing
 Each clip on three avatar bodies (bot outfits: the shortest, the tallest and a middle one) at DeskNorth3, the same
