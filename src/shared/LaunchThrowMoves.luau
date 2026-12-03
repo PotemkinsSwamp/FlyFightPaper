@@ -68,7 +68,7 @@ function Moves.thrown(u, total, released, real, forward, roofTop, hurry)
 	local off = along * (1 - burst) + (gap - along) * (1 - settle)
 	local p = real.Position + off
 	if roofTop then
-		local lift = UP * math.max(0, roofTop - p.Y) * eased(u / 0.1) * (1 - eased(between(u, 0.3, 0.7)))
+		local lift = UP * math.max(0, roofTop - p.Y) * eased(u / 0.1) * (1 - eased(between(u, 0.3, 0.7))) * (1 - (hurry or 0))
 		p += lift
 		off += lift
 	end

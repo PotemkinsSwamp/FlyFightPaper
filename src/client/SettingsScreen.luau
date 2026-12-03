@@ -25,8 +25,7 @@ function SettingsScreen.new(playerGui, api)
 	-- A pencil on a ruler. Drag the pencil (or click the ruler); the value saves when the mouse is released.
 	local function slider(key, label, y, lo, hi, step, show, minLabel, maxLabel)
 		words(sheet, key .. "Label", label, 285, y - 72, 520, 60, 52)
-		local ruler = image(sheet, key .. "Ruler", Art.ruler, 280, y, 510, 72)
-		ruler.ScaleType = Enum.ScaleType.Stretch
+		local ruler = image(sheet, key .. "Ruler", Art.ruler, 280, y, 510, 72) -- (the ruler keeps its own thin shape)
 		local pencil = Instance.new("ImageButton")
 		pencil.Name, pencil.Image, pencil.BackgroundTransparency, pencil.AnchorPoint = key .. "Pencil", Art.pencil, 1, Vector2.new(0.5, 0.5)
 		pencil.Size, pencil.ScaleType, pencil.ZIndex, pencil.Parent = UDim2.fromOffset(150, 52), Enum.ScaleType.Fit, 3, sheet
@@ -196,6 +195,20 @@ function SettingsScreen.new(playerGui, api)
 		matchLabel.Visible, match.Visible = Touch.active(), Touch.active()
 		match.Image, match.Label.Text = settings.speedMatch and Art.tabGreen or Art.tabOff, settings.speedMatch and "On" or "Off"
 	end
+	-- The kid's throw when you press LAUNCH (LaunchThrow): one tab, tap to switch. It takes the corner the device
+	-- leaves free: beside the crosshair sizes on a PC (a phone has Auto-fire there), the Controls corner on a phone
+	-- (which has no keys to set).
+	local throwLabel = words(sheet, "LaunchThrowLabel", "Launch throw", 1640, 468, 320, 60, 52)
+	local throw = PaperUI.button(sheet, "LaunchThrow", Art.tabOff, "On", 1640, 540, 185, 82, 0,
+		function() settings.launchThrow = not settings.launchThrow; refresh.launchThrow(); save() end, 40)
+	PaperUI.phone(throw, { Size = UDim2.fromOffset(185, 104) })
+	PaperUI.phone(throw.Label, { TextSize = 48 })
+	refresh.launchThrow = function()
+		local x, y = 1640, 468
+		if Touch.active() then x, y = 1775, 262 end
+		throwLabel.Position, throw.Position = UDim2.fromOffset(x, y), UDim2.fromOffset(x + 185 / 2, y + 72 + 82 / 2)
+		throw.Image, throw.Label.Text = settings.launchThrow and Art.tabGreen or Art.tabOff, settings.launchThrow and "On" or "Off"
+	end
 	refresh.crosshairSize = (function(base)
 		return function()
 			base()
@@ -205,9 +218,10 @@ function SettingsScreen.new(playerGui, api)
 	end)(refresh.crosshairSize)
 
 	-- Red like every Back (Alan 2026-10-28: green, it looked like the tabs beside it).
-	local back = PaperUI.button(sheet, "Back", require(Root.Shared.UIAssets).range.stripRed, "Back", 1640, 930, 200, 90, 3, api.back, 48)
-	PaperUI.phone(back, { Position = UDim2.fromOffset(1730, 960), Size = UDim2.fromOffset(260, 120) })
-	PaperUI.phone(back.Label, { TextSize = 60 })
+	-- At the strip's own shape, under the Graphics row (Alan 2026-11-09: it sat over the High tab).
+	local back = PaperUI.button(sheet, "Back", require(Root.Shared.UIAssets).range.stripRed, "Back", 1590, 985, 300, 66, 3, api.back, 44)
+	PaperUI.phone(back, { Position = UDim2.fromOffset(1740, 1012), Size = UDim2.fromOffset(330, 73) })
+	PaperUI.phone(back.Label, { TextSize = 48 })
 
 	local self = { frame = cover }
 	function self.update(_, profile)
@@ -219,6 +233,7 @@ function SettingsScreen.new(playerGui, api)
 		settings.matchTips = settings.matchTips ~= false
 		settings.autoFire = settings.autoFire ~= false
 		settings.speedMatch = settings.speedMatch ~= false
+		settings.launchThrow = settings.launchThrow ~= false
 		for _, fn in refresh do fn() end
 	end
 	return self
