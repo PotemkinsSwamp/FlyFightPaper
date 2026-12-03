@@ -6,12 +6,12 @@ fans, landing), shooting paper targets, then a fight with one enemy, then what e
 hangar, each weapon, and how building a plane works. It can be skipped and replayed, and never pays rewards.
 
 ## Where it stands (2026-12-03)
-**First visit: guided, not asked (built 2026-12-03, not yet seen in Play; Alan's plan
+**First visit: guided, not asked (built 2026-12-03; seen in Claude's Play run at 2177 x 824, all four steps fit, [pictures](../../.planning/first-visit/first-visit-steps.jpg); not yet tried by Alan or at phone size; Alan's plan
 [first three minutes](../plan/FIRST-MINUTES-PLAN.md) pieces 1-3, [decision](../decisions/2026-12-02-first-visit-guided.md)).**
 The "Welcome, pilot! Want a quick tutorial?" question is gone (it replaced Alan's 2026-10-19 rule "ask, like most
 games"); lessons stay on the Training board. A brand-new account (no match played) is led instead (`FirstVisit`): the
 lessons' crayon frame breathes round the one thing to press, the crayon arrow sits beside it, and one line on a sticky
-note (white letters, dark edge) sits in the free space beside it; nothing dims or moves. Main menu: Play ("Press Play
+note (white letters, dark edge) sits in the free space, each placed by hand and a little turned (Alan 2026-12-03: on the menu up by the title's star, the arrow coming down at Play, "so it doesn't look so rigid"); nothing dims or moves. Main menu: Play ("Press Play
 to fly!"); at the desk: Switch to presets, then Fighter ("Pick a plane. Fighter is a good first one."), then LAUNCH.
 LAUNCH (or Enter) at any point ends it, saved as `tipFirstVisit` with `tipDesk`; Match Tips wait while it shows. On a
 first visit the Gift Calendar is held back until the first match's report card has been read (3 s after it, over the

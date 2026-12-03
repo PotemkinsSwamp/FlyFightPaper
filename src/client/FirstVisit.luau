@@ -14,16 +14,27 @@ local PaperUI = require(script.Parent.PaperUI)
 local ScreenFit = require(script.Parent.ScreenFit)
 local FirstVisit = { atMenu = false }
 
--- Each step's line and the side of its button the note goes on (the free space there).
-local STEPS = {
-	play = { text = "Press Play to fly!", side = "left" },
-	switch = { text = "Press Switch to presets to pick a plane.", side = "right" },
-	fighter = { text = "Pick a plane. Fighter is a good first one.", side = "right" },
-	launch = { text = "Press LAUNCH to fly!", side = "up" },
-}
 local WORDS, PAD, TOP, BOTTOM = 44, 54, 70, 44 -- at 1080p: letters, the note's side margins, under its tape, its bottom
+local GAP = 70 + 75 + 34 -- at 1080p: a note beside its button stays clear of the arrow between them
 
 local desk -- DeskHangar's pieces (FirstVisit.desk)
+
+-- Each step's words, where its note sits (its middle, from the button's box low-high, the note's size and the screen's
+-- scale s) and its tilt. Placed by hand, a little turned, so it doesn't look rigid (Alan 2026-12-03: the menu's note up
+-- by the title's star, the arrow coming down at Play).
+local STEPS = {
+	play = { text = "Press Play\nto fly!", turn = 4, place = function(low, high, size, s)
+		return Vector2.new(high.X + 130 * s, low.Y - 26 * s - size.Y / 2) end },
+	switch = { text = "Press Switch to presets to pick a plane.", turn = -2, place = function(low, high, size, s)
+		return Vector2.new(high.X + GAP * s + size.X / 2, (low.Y + high.Y) / 2 - 10 * s) end },
+	-- (right of the strips beside the cork, so it never covers one)
+	fighter = { text = "Pick a plane. Fighter is a good first one.", turn = 2, place = function(low, high, size, s, origin)
+		local strips = desk.switch.AbsolutePosition.X - origin.X + desk.switch.AbsoluteSize.X
+		return Vector2.new(math.max(high.X + GAP * s, strips + 40 * s) + size.X / 2, (low.Y + high.Y) / 2 + 30 * s) end }, -- (under the stats sheet)
+	-- (its ring hugs the green paper, inside the button's box, clear of the hangar note's words above it)
+	launch = { text = "Press LAUNCH to fly!", turn = -3, room = Vector2.new(-26, 0), place = function(low, high, size, s)
+		return Vector2.new(low.X - 30 * s - size.X / 2, low.Y - 10 * s - size.Y / 2) end },
+}
 local profile, done = nil, false
 
 local function isNew()
@@ -57,19 +68,19 @@ function FirstVisit.start(playerGui)
 	local arrow = PaperUI.image(gui, "Arrow", Art.tutorial.arrow, 0, 0, 150, 94)
 	local note = PaperUI.image(gui, "Note", Art.ingame.stickyWide, 0, 0, 10, 10, -1.5)
 	note.ScaleType, note.SliceCenter = Enum.ScaleType.Slice, Rect.new(120, 120, 880, 280) -- (tape and peeled corner keep their shape)
-	-- The game's usual white letters with a dark edge (Alan 2026-12-02), on one line.
+	-- The game's usual white letters with a dark edge (Alan 2026-12-02).
 	local words = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(note, "Words", "", 0, 0, 10, 10, WORDS)))
 	words.TextColor3, words.TextXAlignment = Color3.new(1, 1, 1), Enum.TextXAlignment.Center
 	for _, piece in { frame, arrow, note, words } do piece.AnchorPoint = Vector2.new(0.5, 0.5) end
 
-	-- Each line's width at 1080p, measured once (it never changes).
+	-- Each step's words measured at 1080p, once (they never change).
 	local widths = {}
 	task.spawn(function()
 		for key, step in STEPS do
 			local params = Instance.new("GetTextBoundsParams")
 			params.Text, params.Font, params.Size, params.Width = step.text, PaperUI.font, WORDS, 1e5
 			local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
-			widths[key] = ok and bounds.X or #step.text * WORDS * 0.5
+			widths[key] = ok and bounds or Vector2.new(#step.text * WORDS * 0.5, WORDS * 1.35)
 		end
 	end)
 
@@ -88,20 +99,20 @@ function FirstVisit.start(playerGui)
 		local high = low + target.AbsoluteSize
 		local t = os.clock()
 		-- The ring: round the button with a little room, breathing and wobbling to catch the eye (the lessons' look).
-		local room, breathe = Vector2.new(22, 22) * s, 1 + 0.035 * math.sin(t * 5.5)
+		local room, breathe = (STEPS[key].room or Vector2.new(22, 22)) * s, 1 + 0.035 * math.sin(t * 5.5)
 		local box = (high - low + room * 2) * breathe
 		frame.Position, frame.Size = UDim2.fromOffset((low.X + high.X) / 2, (low.Y + high.Y) / 2), UDim2.fromOffset(box.X, box.Y)
 		frame.Rotation, frame.SliceScale = 0.8 * math.sin(t * 2.3), 0.45 * s
-		-- The note: as wide as its line, in the free space on its side, its near edge clear of the arrow.
+		-- The note: as big as its words, where its step puts it, a little turned.
 		local step = STEPS[key]
-		local size = Vector2.new(widths[key] + PAD * 2, TOP + WORDS * 1.35 + BOTTOM) * s
-		note.Size, note.SliceScale = UDim2.fromOffset(size.X, size.Y), 0.5 * s -- (the tape's corner stays above the words)
-		words.Size, words.Position = UDim2.fromOffset(size.X - PAD * 2 * s, WORDS * 1.35 * s), UDim2.fromOffset(size.X / 2, (TOP + WORDS * 0.675) * s)
+		words.Text = step.text
+		local measured = widths[key]
+		local size = Vector2.new(measured.X + PAD * 2, TOP + measured.Y + BOTTOM) * s
+		note.Size, note.SliceScale, note.Rotation = UDim2.fromOffset(size.X, size.Y), 0.5 * s, step.turn -- (the tape's corner stays above the words)
+		words.Size, words.Position = UDim2.fromOffset(size.X - PAD * 2 * s, measured.Y * s), UDim2.fromOffset(size.X / 2, (TOP + measured.Y / 2) * s)
 		words.TextSize = math.floor(WORDS * s)
-		local gap, middle = (70 + 75 + 34) * s, (low + high) / 2
-		local at = step.side == "left" and Vector2.new(low.X - gap - size.X / 2, middle.Y)
-			or step.side == "right" and Vector2.new(high.X + gap + size.X / 2, middle.Y)
-			or Vector2.new(middle.X, low.Y - gap - size.Y / 2)
+		local middle = (low + high) / 2
+		local at = step.place(low, high, size, s, origin)
 		local screen = gui.AbsoluteSize
 		at = Vector2.new(math.clamp(at.X, size.X / 2 + 12, screen.X - size.X / 2 - 12), math.clamp(at.Y, size.Y / 2 + 12, screen.Y - size.Y / 2 - 12))
 		note.Position = UDim2.fromOffset(at.X, at.Y)
