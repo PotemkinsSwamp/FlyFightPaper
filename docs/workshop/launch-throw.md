@@ -190,6 +190,43 @@ desk, chair and hangar. Videos (1280x720, real speed and `-half`, plus `side-by-
   opening's top edge; the lift off the seat and the follow-through happen off screen (the camera has gone with the
   plane).
 
+## In the game (2026-12-02, Fable 5.2)
+Alan after the last videos: "make the camera stay farther from the head build the animation into the game and i can
+test it by playing the game no need to send and render videos anymore"
+([decision](../decisions/2026-12-02-launch-throw-in-the-game.md)). Method 3 is the one built; what the player sees
+and the code are on the [desks page](../systems/desks-and-service.md). How it differs from the preview:
+- **One set of moves, three users.** The poses and the camera are numbers only (`src/shared/LaunchThrowMoves.luau`),
+  run by the game (`src/client/LaunchThrow.luau`), by the Edit preview (`tools/launch_throw_preview.lua`, which now
+  loads the game's code instead of carrying its own) and by tests. The port gave the preview's own numbers back
+  (plain body: reach x1.10, arm 45.1, grab and ear 0, 2.8 studs into the chair's back at the shoulder).
+- **A show over the real takeoff, on your screen only.** The server's takeoff is untouched and starts on the click:
+  moving the real plane by hand would snap back the moment the server takes it. So the real plane rolls out hidden
+  (`LocalTransparencyModifier`, as `PlaneDeaths` hides a dying plane; its safety bubble is switched off by a local
+  `InHand` mark) and a copy of its look is held and thrown. After the release the copy flies relative to the real
+  plane: the gap along the runway closes in half a second (fast off the hand, about 300 studs a second easing to the
+  plane's own speed), height and sideways melt away until the takeoff ends, so it glides down onto the real plane's
+  climb through the ring and never drops onto the runway. Measured on a 110-speed plane: 54 studs up over the hangar,
+  14 over the desk's front edge, on the real path from 3.0 s. You get the controls when the takeoff ends, as before
+  (3.4 s after the click at speed 110; the throw adds nothing).
+- **The stand-in kid.** Posed part by part as in the preview, so no animation clip and nothing uploaded: a copy of
+  your seated kid with its joints taken out, or the plain body made on your own machine from your avatar when your
+  arms need more than 1.3 times the plain body's lean to reach (the preview's numbers: plain 1.1, long arms 0.8,
+  short-armed bodies 3.0 and more). The chair pose is read off the real kid's joints.
+- **The camera keeps clear of the head.** A distance from the head's middle that grows with the head (2.4 times its
+  reach plus 8 studs: 55 studs for a plain head); nearer than twice that, the lens is eased outward, never under the
+  hangar's floor or into the wall behind (62 studs of room: the wall is 85 behind the seat, the chalkboard about 70).
+  The behind-the-shoulder spot itself is further up and back for a bigger head. Only on the throw (1.6 to 1.72 s)
+  is it let go: the lens rushes forward over the head, which has dropped out of the picture; kept on, it pushed
+  the lens out ahead of the plane.
+- **The hangar's doors need three small models.** Cutting a mesh while the game runs needs an experience setting we
+  don't use, so the hangar is cut ahead (`tools/art/hangar_doors.py`: the shell without its back, the back's two
+  halves; each keeps the hangar's picture spots and, by two pin-point triangles, the whole hangar's box, so the game
+  gives it the hangar's own size, place and picture). **Not uploaded yet (Alan's go):** until then the hangar hides
+  while the lens is inside it and no doors show. The chair hides whole while the lens is in its tall back.
+- **Alan's avatar:** on 2026-12-02 at about 22:30 his avatar was a plain body with a cap and sunglasses, no dog
+  (read from Roblox); the dog case could not be re-checked.
+- **Not done:** no sound of its own (the takeoff's sounds play); other players and bots don't see the throw.
+
 ## Comparing
 Each clip on three avatar bodies (bot outfits: the shortest, the tallest and a middle one) at DeskNorth3, the same
 camera, side by side; a reviewer's pass, then Alan.
