@@ -234,12 +234,17 @@ function DevTools.start(menu)
 		local Audio = require(script.Parent.Audio)
 		local quietly = Instance.new("SoundGroup")
 		quietly.Name, quietly.Volume, quietly.Parent = "DevMeasure", 0, game:GetService("SoundService")
+		-- Round 1 (2026-12-03): doors 2 of 3, the throw 1 of 3, the grab took the pull-back's third; none fitted the
+		-- pull-back or the slam. Round 2: five new ones each for those two. The picked three have one entry each: it
+		-- is levelled and put in when Play starts, so the throw plays them at a measured loudness in Studio.
 		local moments = { -- name in Audio, how loud against the others, candidates { id, what was recorded }
-			{ "Doors", "throwDoors", 0.7, { { 9113819190, "Cloth Flap 1" }, { 9125723307, "Paper Movement Grabs Flips" }, { 99441125733451, "our card flap" } } },
-			{ "Grab", "throwGrab", 1.4, { { 9114520589, "Football Catch 1" }, { 9113730389, "Catch Ball 2" }, { 9125390950, "Big Plastic Bag Grabs Hard Impacts" } } },
-			{ "Pull", "throwPull", 0.45, { { 9125805579, "Rising Whoosh Hissing Build Up" }, { 9126283592, "Wood Swish Ruler Whoosh" }, { 9120972321, "Wood Whoosh Slicing Air 4" } } },
-			{ "Slam", "throwSlam", 2, { { 9113535217, "Body Slam Low End Thump 2" }, { 9120960025, "Wood Slam Board On Concrete Wall 1" }, { 9117969687, "Punch Kit Beefy Hit 2" } } },
-			{ "Throw", "throwGo", 0.9, { { 9120728815, "Whoosh Heavy Punches 1" }, { 9126229255, "Whoosh By Fast Airy Whipping" }, { 9126228631, "Whoosh Back Zoom Swoosh" } } },
+			{ "Doors", "throwDoors", 0.7, { { 9125723307, "Paper Movement Grabs Flips (picked)" } } },
+			{ "Grab", "throwGrab", 1.4, { { 9120972321, "Wood Whoosh Slicing Air 4 (picked)" } } },
+			{ "Pull", "throwPull", 0.6, { { 9118745348, "Rubber Stretch 10" }, { 9125407239, "Bow Stretches Wood Creaking" }, { 9118158081, "Reversed Whoosh Hissing Burst 1" },
+				{ 9119707097, "Swish Suck Reversed Swoosh Impact 1" }, { 9120768247, "Wind Suck Backwards Build Up 4" } } },
+			{ "Slam", "throwSlam", 2, { { 9116329674, "Low Impacts 1" }, { 9126087850, "Synth Whomp Boomy 1" }, { 9113551983, "Boom Thump Rattling Impacts 4" },
+				{ 9114081009, "Dinosaur Footsteps Boomy Thumps 22" }, { 9117982781, "Pyro Explosion 3" } } },
+			{ "Throw", "throwGo", 0.9, { { 9120728815, "Whoosh Heavy Punches 1 (picked)" } } },
 		}
 		local function levelled(candidate, weight)
 			if candidate.definition then return candidate.definition end
@@ -272,6 +277,11 @@ function DevTools.start(menu)
 				"Throw" .. label, UDim2.new(1, -250, 1, -10 - (row - 1) * 48), "Dev: throw " .. label:lower() .. ": as it is", 13, switchGui
 			button.Size = UDim2.fromOffset(400, 40) -- (room for the recording's name)
 			local index, busy = 0, false
+			if #candidates == 1 then -- picked: in from the start
+				index = 1
+				button.Text = string.format("Dev: throw %s: %s", label:lower(), candidates[1][2])
+				task.spawn(function() Audio.define(name, levelled(candidates[1], weight)) end)
+			end
 			button.Activated:Connect(function()
 				if busy then return end
 				busy = true

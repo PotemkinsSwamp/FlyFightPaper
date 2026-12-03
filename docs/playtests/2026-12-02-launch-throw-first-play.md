@@ -43,6 +43,10 @@ turns on and off". Changed: the music fades out in 0.4 s and swells back over 2 
 (quieter whooshes, a hand-slap grab, a heavier slam). Then, as guessing had failed twice, **three candidates for each
 of the five sounds behind dev buttons** (F8, second column from the right: Dev: throw doors / grab / pull / slam /
 throw; each click plays the next candidate alone and says its name, and the next LAUNCH uses it; all Pro Sound
-Effects from Roblox's licensed library, levelled by the button itself). Waiting for his picks by number.
+Effects from Roblox's licensed library, levelled by the button itself).
+**His picks, round 1:** doors 2 (Paper Movement Grabs Flips); the grab = the pull-back's third (Wood Whoosh Slicing
+Air 4); the throw 1 (Whoosh Heavy Punches 1); "none" for the pull-back and for the slam; "try looking for free open
+source non roblox SFX too". The three picks are in `Audio.luau`; five new library candidates each for the pull-back
+and the slam are on the buttons; outside sounds wait for his yes to each download and upload.
 
 Back to [playtests](README.md)

@@ -103,16 +103,14 @@ local definitions={
  -- click"): Pro Sound Effects "Television Switch 11" (a channel knob's click) and, on switching on, a short soft
  -- burst of "Television Static On Change Stations Constant 1". His pick of three by ear in Play (2026-11-25).
  tvOn={9119973132,1,.6,.6,after={"tvStatic",.05}},tvOff={9119973132,1,.6,.6},tvStatic={9126097386,1,.2,.45},
- -- The launch throw (LaunchThrow; Alan 2026-12-02: a paper flap as the hangar's doors open, a grab "that almost
- -- sounds like a whip", a whoosh on the pull-back, a slam as it stops, the big whoosh of the throw). First picks from
- -- sounds already in the game, re-pitched; not yet heard by him: the card flap low, the zip-by high and short, the
- -- airy pass-by, Book Kicker's thud low, the eraser's whoosh with the zip-by under it. Loud: the music is off then.
- -- After his second Play (same night: the grab "not an actual whip sound ... a dramatic grab", "the whoosh sound is
- -- too strong", "not enough slamming"): the grab is Camera Flick's hand slap, low, with a short paper rustle; both
- -- whooshes much quieter; the slam louder and lower with a boom under it. Still stand-ins until he picks by ear.
- throwDoors={99441125733451,.8,1.2,.34},throwGrab={9114771792,.8,1.8,.35,after={"throwGrabPaper",0}},throwGrabPaper={9125724963,1.6,.7,.2},
+ -- The launch throw (LaunchThrow; Alan 2026-12-02): the hangar's doors flapping open, a dramatic grab, the pull-back,
+ -- a slam as it stops, the throw. His picks of three by ear in Play (Dev buttons, 2026-12-03), all Pro Sound Effects:
+ -- doors "Paper Movement Cu Handling Grabs Flips Waving" (2 of 3); the grab "Wood Whoosh Slicing Air Quick Swings 4"
+ -- (offered for the pull-back: "3 of pull-back used for grab"); the throw "Whoosh Heavy Punches 1" (1 of 3). The
+ -- pull-back and the slam are still stand-ins: none of the first three each fitted, more candidates are on the Dev
+ -- buttons. Loudness here is Claude's guess: in Studio the Dev buttons level each sound by measuring it (DevTools).
+ throwDoors={9125723307,1,1,.7},throwGrab={9120972321,1,1.3,.5},throwGo={9120728815,1,1,.67},
  throwPull={9125356690,1.5,.45,.75},throwSlam={122025266957849,.6,2.6,.4,after={"throwSlamBoom",0}},throwSlamBoom={"impact_explosion_03.mp3",.8,.7,.6},
- throwGo={9125648149,1.15,.8,.8,after={"throwZip",.04}},throwZip={9120989898,.85,.6,.6},
  ggClap={9114772106,1,1.6,.9},napPop={9113263758,1.8,1.5,.3},napSnore={9113861981,1,1.4,2.2},fold={9125724963,1.4,1.4,.5},
 }
 -- Sounds with a position are heard from that spot in the room (3D: louder and on that side when it's near you);
