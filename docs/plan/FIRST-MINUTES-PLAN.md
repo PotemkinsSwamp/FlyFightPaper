@@ -48,7 +48,7 @@ real match starts around minute 4 to 6.
      (so it makes sense how the plane gets out), your kid leans down, reaches in, grabs the plane, lifts it and throws
      it down the runway; the camera rides behind it as it leaves the hand, then you fly. A click or tap skips it at
      any point (you launch at once), and Settings has a switch to turn it off (my pick: both). It has to look really
-     good on every avatar body, so the way it's made is tested first (below). Built on Fable 5.2 (Alan).
+     good on every avatar body, so the way it's made is tested first (below; [log](../workshop/launch-throw.md)). Built on Fable 5.2 (Alan).
    - **The fold cam** (Alan's idea). When you're folded, the camera swings to the plane that got you: it does a short
      flourish (a loop or a victory roll), its name and rank badge beside it, about 2 seconds, inside today's 4-second
      wait before your desk. Only on your screen. No mark on that plane (Alan); folding it back already pays revenge
