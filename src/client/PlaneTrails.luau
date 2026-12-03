@@ -351,7 +351,7 @@ local function step(dt)
 		local w = worn[plane]
 		if (w and w.id) ~= id then dress(plane, id); w = worn[plane] end
 		local root = w and plane:FindFirstChild("Root")
-		if root and plane:GetAttribute("State") == "FLYING" then
+		if root and plane:GetAttribute("State") == "FLYING" and not plane:GetAttribute("InHand") then -- (InHand: LaunchThrow)
 			local tail = root.CFrame * tailOffset(w, plane, root, now)
 			if w.last and ((tail - w.last).Magnitude > 60 or dt > 0.3) then
 				stopEffect(w)

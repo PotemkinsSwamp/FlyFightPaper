@@ -439,6 +439,10 @@ mistake would be easy to make twice.
   that I had passed twice.
 
 ## Studio and the place file
+- **Hiding a plane on one screen misses what's drawn beside it** (launch throw, 2026-12-03): setting
+  LocalTransparencyModifier on the plane's parts leaves the guns' moving pieces (`WeaponMotion` copies in
+  `workspace.WeaponMotion`) and the trail (`PlaneTrails`) showing, and setting it back to 0 uncovers the parts a shape
+  skin hides (`SkinHidden`). Set the plane's `InHand` attribute (those modules hide with it) and keep `SkinHidden` at 1.
 - **Studio Edit caches `require` across MCP calls** (2026-12-03): a spec re-run after a Rojo sync still tests the old
   module. For fresh code, clone the module beside itself, `require` the clone, and run the spec through `loadstring`
   with a `require` that hands back the clone (`script` set to the real spec). Team Create collaborators count in

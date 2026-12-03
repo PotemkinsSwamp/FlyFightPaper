@@ -5,7 +5,10 @@ Every pilot has a desk. You launch from it and can fly back to land: Lift and Bo
 the preview shows it; **Edit build** opens the full hangar on it; a full refold flies it.
 
 ## Where it stands
-**Known fault (Alan 2026-12-03, not fixed):** during the launch throw your real plane can still be seen partly going down the runway beside the thrown one.
+**Fault fixed (2026-12-03; Alan in Play: "its good"):** during the throw the real plane's moving gun pieces
+went down the runway beside the thrown one (drawn apart from the plane, so the hide missed them; the trail too), and
+after the throw a shape skin's hidden body showed again. While the plane carries `InHand` they now hide with it
+(`WeaponMotion`, `PlaneTrails`), and the throw's un-hide leaves a skin's hidden parts hidden.
 **The launch throw (built 2026-12-02, waiting for Alan's look in Play):** pressing LAUNCH (or Enter) at your own desk,
 your kid reaches into the hangar's open back, grabs the plane, winds up and throws it down the runway, and the camera
 rides the plane into the chase view ([shot card and log](../workshop/launch-throw.md)); 2.8 s from the click to the

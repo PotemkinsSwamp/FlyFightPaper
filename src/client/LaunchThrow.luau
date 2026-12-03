@@ -222,9 +222,11 @@ function Throw.hangarPieces(hangar)
 	return out
 end
 
-local function show(item, hidden) -- hides or shows a real model or part on this screen only
+-- hides or shows a real model or part on this screen only. A part a shape skin covers (SkinShapes) stays hidden.
+-- The guns' moving pieces and the trail are drawn apart from the plane: they hide on its InHand (WeaponMotion, PlaneTrails).
+local function show(item, hidden)
 	for _, d in item:GetDescendants() do
-		if d:IsA("BasePart") or d:IsA("Decal") or d:IsA("Texture") then d.LocalTransparencyModifier = hidden and 1 or 0
+		if d:IsA("BasePart") or d:IsA("Decal") or d:IsA("Texture") then d.LocalTransparencyModifier = (hidden or d:GetAttribute("SkinHidden")) and 1 or 0
 		elseif d:IsA("BillboardGui") then d.Enabled = not hidden end
 	end
 	if item:IsA("BasePart") then item.LocalTransparencyModifier = hidden and 1 or 0 end

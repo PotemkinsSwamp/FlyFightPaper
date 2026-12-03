@@ -123,7 +123,9 @@ function Motion.start()
 			local body = model:FindFirstChild("Root")
 			local entry = body and track(model)
 			if not entry then continue end
-			local shown = SHOWN[model:GetAttribute("State")] and not Deaths.dying(model)
+			-- (InHand: the plane is hidden for its launch throw, LaunchThrow; its moved copies hide with it)
+			local hidden = Deaths.dying(model) or model:GetAttribute("InHand")
+			local shown = SHOWN[model:GetAttribute("State")] and not hidden
 			local appearance = model:FindFirstChild("Appearance")
 			for _, piece in ipairs(entry.pieces) do
 				-- Under a shape skin the gun is drawn moved (SkinShapes' "SkinMount1-pellet" copy) and the real piece stays
@@ -131,7 +133,7 @@ function Motion.start()
 				local skin = appearance and appearance:FindFirstChild("Skin" .. piece.original.Name)
 				local still = skin or piece.original
 				-- Drawn by the copy while flying; the welded original shows again in the hangar (its preview copies it).
-				local hideOriginal = shown and 1 or (Deaths.dying(model) and 1 or 0)
+				local hideOriginal = (shown or hidden) and 1 or 0
 				if still.LocalTransparencyModifier ~= hideOriginal then still.LocalTransparencyModifier = hideOriginal end
 				local relative = shown and pose(entry, piece, now, dt)
 				piece.copy.LocalTransparencyModifier = relative and 0 or 1
