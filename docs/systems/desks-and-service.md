@@ -7,10 +7,11 @@ the preview shows it; **Edit build** opens the full hangar on it; a full refold 
 ## Where it stands
 **The launch throw (built 2026-12-02, waiting for Alan's look in Play):** pressing LAUNCH (or Enter) at your own desk,
 your kid reaches into the hangar's open back, grabs the plane, winds up and throws it down the runway, and the camera
-rides the plane into the chase view ([shot card and log](../workshop/launch-throw.md)). It plays on your own screen
-only, over the game's own takeoff, which starts on the click as before: your real plane rolls out hidden while a copy
-is in the kid's hand; the copy flies onto the real plane's path and the real one shows again once they meet, so you
-get the controls when you always did (through the ring). Bots and other players see the old takeoff. The kid on
+rides the plane into the chase view ([shot card and log](../workshop/launch-throw.md)); 2.8 s from the click to the
+release. It plays on your own screen only, over the game's own takeoff: your real plane rolls out hidden while a copy
+is in the kid's hand; the copy flies onto the real plane's path and the real one shows again once they meet. The
+launch is sent so the takeoff ends about a second after the release: you get the controls through the ring as
+always, up to a second later than without the throw. Bots and other players see the old takeoff. The kid on
 screen is a stand-in: your own body when its arm reaches the plane, else Roblox's plain body wearing your head, hair,
 hats and clothes. A click, tap, Space or Enter skips it; Settings > Launch throw turns it off. No throw from a
 friend's desk or a spare pad (your kid isn't there), in the lesson rooms, or before your kid has sat down.

@@ -1,0 +1,24 @@
+{
+  "path": "operations/f02d5a02-6602-4eac-9065-532b78d9fd89",
+  "operationId": "f02d5a02-6602-4eac-9065-532b78d9fd89",
+  "done": true,
+  "response": {
+    "path": "assets/101974544364990",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-03T03:58:36.960Z",
+    "assetId": "101974544364990",
+    "displayName": "FFP desk hangar doors",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Model",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Approved"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

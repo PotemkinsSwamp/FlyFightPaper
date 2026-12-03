@@ -206,8 +206,7 @@ and the code are on the [desks page](../systems/desks-and-service.md). How it di
   plane: the gap along the runway closes in half a second (fast off the hand, about 300 studs a second easing to the
   plane's own speed), height and sideways melt away until the takeoff ends, so it glides down onto the real plane's
   climb through the ring and never drops onto the runway. Measured on a 110-speed plane: 54 studs up over the hangar,
-  14 over the desk's front edge, on the real path from 3.0 s. You get the controls when the takeoff ends, as before
-  (3.4 s after the click at speed 110; the throw adds nothing).
+  14 over the desk's front edge, on the real path from 3.0 s. You get the controls when the takeoff ends.
 - **The stand-in kid.** Posed part by part as in the preview, so no animation clip and nothing uploaded: a copy of
   your seated kid with its joints taken out, or the plain body made on your own machine from your avatar when your
   arms need more than 1.3 times the plain body's lean to reach (the preview's numbers: plain 1.1, long arms 0.8,
@@ -221,8 +220,16 @@ and the code are on the [desks page](../systems/desks-and-service.md). How it di
 - **The hangar's doors need three small models.** Cutting a mesh while the game runs needs an experience setting we
   don't use, so the hangar is cut ahead (`tools/art/hangar_doors.py`: the shell without its back, the back's two
   halves; each keeps the hangar's picture spots and, by two pin-point triangles, the whole hangar's box, so the game
-  gives it the hangar's own size, place and picture). **Not uploaded yet (Alan's go):** until then the hangar hides
-  while the lens is inside it and no doors show. The chair hides whole while the lens is in its tall back.
+  gives it the hangar's own size, place and picture). Uploaded on Alan's yes (model 101974544364990, Approved; each
+  piece compared triangle by triangle with the hangar's mesh: same places, picture spots and normals, no turn). If
+  they won't load, the hangar hides while the lens is inside it. The chair hides whole while the lens is in its tall
+  back.
+- **After Alan's first Play** ([playtest](../playtests/2026-12-02-launch-throw-first-play.md)): only the arm goes into
+  the hangar (the kid slides forward, turns the right shoulder in and down, hardly leans; the head's front stays at
+  the opening); every beat but the throw itself plays about 1.6 times slower (`Moves.clock`: 2.8 s from the click to
+  the release); the launch is sent so that the takeoff ends about a second after the release (at 0.4 s for a
+  110-speed plane, at once for a slow one, up to 1.5 s for the fastest), so you get the controls up to a second later
+  than before.
 - **Alan's avatar:** on 2026-12-02 at about 22:30 his avatar was a plain body with a cap and sunglasses, no dog
   (read from Roblox); the dog case could not be re-checked.
 - **Not done:** no sound of its own (the takeoff's sounds play); other players and bots don't see the throw.

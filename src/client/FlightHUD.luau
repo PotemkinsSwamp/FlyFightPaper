@@ -740,6 +740,7 @@ function HUD.start(getPlane, action)
 		end
 	end)
 	local update, noteAt = 0, 0
+	Root:GetAttributeChangedSignal("Cutscene"):Connect(function() update = 1 end) -- (the launch throw: the desk menu goes on the same frame)
 	RunService.RenderStepped:Connect(function(dt)
 		update += dt
 		if update < 0.1 then return end

@@ -5,7 +5,11 @@
 -- moves run in the game (src/client/LaunchThrow.luau), in Studio's Edit (tools/launch_throw_preview.lua) and in tests.
 -- Everything is in the kid's root frame: forward (down the runway) -Z, the kid's right +X, up +Y.
 local Moves = {}
-Moves.GRAB, Moves.RELEASE = 0.6, 1.75 -- seconds after LAUNCH: the hand closes on the plane; the plane leaves the hand
+Moves.GRAB, Moves.RELEASE = 0.6, 1.75 -- on the moves' own clock: the hand closes on the plane; the plane leaves the hand
+-- The moves' clock against real seconds since LAUNCH: every beat but the throw itself plays slower than it was keyed
+-- (Alan 2026-12-02, first Play: "way too fast ... dramatic and fast paced, but not that quick"). { real, moves' }.
+local PACE = { { 0, 0 }, { 0.6, 0.4 }, { 1.3, 0.8 }, { 2.1, 1.3 }, { 2.6, 1.6 }, { 2.78, 1.75 } }
+Moves.RELEASE_AT = PACE[#PACE][1] -- real seconds from LAUNCH to the release; after it the clocks run together
 
 local rad = math.rad
 local FWD, BACK, RIGHT, UP = -Vector3.zAxis, Vector3.zAxis, Vector3.xAxis, Vector3.yAxis
@@ -43,6 +47,21 @@ local function keyed(keys, t)
 	return a[2]:Lerp(b[2], s)
 end
 
+-- The moves' second at `seconds` real seconds after LAUNCH, and back.
+function Moves.clock(seconds)
+	for i = 2, #PACE do
+		local a, b = PACE[i - 1], PACE[i]
+		if seconds <= b[1] then return a[2] + (b[2] - a[2]) * math.max(seconds - a[1], 0) / (b[1] - a[1]) end
+	end
+	return Moves.RELEASE + seconds - Moves.RELEASE_AT
+end
+function Moves.seconds(t)
+	for i = 2, #PACE do
+		local a, b = PACE[i - 1], PACE[i]
+		if t <= b[2] then return a[1] + (b[1] - a[1]) * math.max(t - a[2], 0) / (b[2] - a[2]) end
+	end
+	return Moves.RELEASE_AT + t - Moves.RELEASE
+end
 -- The hangar's two back doors: how far open (0 shut, 1 open, a small overshoot on the way).
 function Moves.doors(t)
 	local u = between(t, 0.06, 0.34)
@@ -89,7 +108,8 @@ end
 --   { [part name] = Vector3 }, seated = { [part name] = CFrame } (each joint's turn in the chair).
 -- stage, in the root frame: rest (CFrame, the plane on the hangar's floor), plane (Vector3, its size), hips (Vector3,
 --   the seat point under the kid), backrest (Z of the chair back's front face), leftRest (Vector3, the left hand's
---   spot on the desk's back edge), behind (studs of free room behind the hips for the lens), headReach (studs from
+--   spot on the desk's back edge), opening (Z of the hangar's open back: the head stays this side of it), behind
+--   (studs of free room behind the hips for the lens), headReach (studs from
 --   the head's middle to the far end of its hats and hair), view = { back, up, ahead, fov } (the chase camera).
 function Moves.new(rig, stage)
 	local joints, sizes, seated = rig.joints, rig.sizes, {}
@@ -171,11 +191,14 @@ function Moves.new(rig, stage)
 	-- The body's keys: hips slid forward and lifted (studs) and tipped forward, the chest leaning forward, twisted
 	-- (right shoulder back) and tipped to the right (degrees). `reach` marks the keys the reach scale stretches: found
 	-- per body so the hand gets to the plane (below).
+	-- The reach in (to 0.8): only the arm goes into the hangar (Alan 2026-12-02: "you only see the arm reach in ...
+	-- slightly peeking inside"). The kid slides forward a little and turns the right shoulder in and down, the chest
+	-- hardly leaning, so the head stays outside the opening.
 	local KEYS = {
 		{ t = 0, fwd = 0, up = 0, tip = 0, lean = 0, twist = 0, side = 0 },
-		{ t = 0.38, fwd = 6, up = 1, tip = 8, lean = 28, twist = -6, side = 0, reach = 0.6 },
-		{ t = 0.6, fwd = 12, up = 2, tip = 14, lean = 46, twist = -18, side = -4, reach = 1 },
-		{ t = 0.8, fwd = 12, up = 2, tip = 14, lean = 46, twist = -18, side = -4, reach = 1 },
+		{ t = 0.38, fwd = 6, up = 1, tip = 5, lean = 12, twist = -22, side = 6, reach = 0.6 },
+		{ t = 0.6, fwd = 12, up = 2, tip = 8, lean = 20, twist = -50, side = 16, reach = 1 },
+		{ t = 0.8, fwd = 12, up = 2, tip = 8, lean = 20, twist = -50, side = 16, reach = 1 },
 		{ t = 1.3, fwd = 0, up = 0, tip = -4, lean = -6, twist = 26, side = -6 }, -- the chair's back stops a bigger twist
 		{ t = 1.6, fwd = -1, up = 0, tip = -4, lean = -6, twist = 27, side = -7 },
 		{ t = 1.75, fwd = 20, up = 14, tip = 22, lean = 30, twist = -26, side = 4 },
@@ -197,7 +220,7 @@ function Moves.new(rig, stage)
 				out[k] = ka + (kb - ka) * s
 			end
 		end
-		out.lean, out.tip, out.twist = math.min(out.lean, 70), math.min(out.tip, 30), math.max(out.twist, -35) -- a short arm slides the hips further instead
+		out.lean, out.tip, out.twist, out.side = math.min(out.lean, 40), math.min(out.tip, 30), math.max(out.twist, -65), math.min(out.side, 24) -- a short arm slides the hips further instead
 		return out
 	end
 	local THIGH = (restAt.RightLowerLeg.Position - restAt.RightUpperLeg.Position).Magnitude * 2
@@ -408,6 +431,7 @@ function Moves.new(rig, stage)
 		return CFrame.lookAt(share > 0.01 and clear(lens, head, share) or lens, spline(AIMS, tt)), keyed(FOVS, tt)
 	end
 
+	local OPENING = stage.opening or P0.Z + 35
 	local self = { reach = reachScale, arm = ARM, grip = GRIP, clear = CLEAR, build = build, pose = pose }
 	-- One picture of the throw at its second `t` (up to the release; after it the kid's follow-through): where every
 	-- part is, where the plane is (nil once thrown), the lens and its field of view.
@@ -422,11 +446,13 @@ function Moves.new(rig, stage)
 	-- Numbers for checking a body: how far the right hand stays from its targets, how near the lens comes to the head
 	-- (in CLEARs: 1 or more is clear) and how deep the kid goes into the chair's back.
 	function self.check()
-		local out = { reach = reachScale, arm = ARM, short = 0, shortAt = 0, nearest = math.huge, nearestAt = 0, deepest = -math.huge, deepestAt = 0, deepestPart = "" }
+		local out = { reach = reachScale, arm = ARM, short = 0, shortAt = 0, nearest = math.huge, nearestAt = 0, deepest = -math.huge, deepestAt = 0, deepestPart = "",
+			headIn = -math.huge } -- how far the head's front goes into the hangar past its opening (under 0: it stays outside)
 		for n = 0, 92 do
 			local t = n / 40
 			local at, _, lens, _, short = self.frame(t)
 			if short > out.short then out.short, out.shortAt = short, t end
+			if t <= 1 then out.headIn = math.max(out.headIn, OPENING - (at.Head.Position.Z - headSize.Z / 2)) end
 			if t >= 0.2 and t <= RELEASE then
 				local near = (lens.Position - at.Head.Position).Magnitude / CLEAR
 				if near < out.nearest then out.nearest, out.nearestAt = near, t end

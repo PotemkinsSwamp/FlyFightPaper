@@ -1,12 +1,13 @@
 -- The launch throw in Studio's Edit, without Play (docs/workshop/launch-throw.md): runs the game's own throw
 -- (src/client/LaunchThrow.luau, src/shared/LaunchThrowMoves.luau, loaded fresh each run) on DeskNorth3 with a
--- stand-in for everything the running game supplies: a kid built here, Roblox's sit read from its clip, the hangar's
--- doors cut off its mesh (the game uses the uploaded cut), and the real plane's takeoff worked out from the rules.
+-- stand-in for everything the running game supplies: a kid built here, Roblox's sit read from its clip, and the real
+-- plane's takeoff worked out from the rules.
 -- For checking poses and the camera by stills; nothing is saved, clean() removes every piece.
 -- _G.EMOTE.frame(clock) draws one frame (as tools/emote_preview.py asks), peek(t, from, to) a still from the side,
 -- check() the numbers. The body: _G.LAUNCH_BODY = { outfit = id } or { user = id }, plus plain = true for the plain
 -- body wearing their head, hair, hats and clothes; none: a plain blocky test kid. Also in it: desk = "DeskSouth2",
--- speed = the plane's speed (110), pieces = false (no door pieces: what the game shows before the cut is uploaded).
+-- speed = the plane's speed (110), pieces = false (no door pieces: what the game shows when they won't load) or
+-- "cut" (cut off the hangar's mesh here instead of loading the uploaded pieces).
 local LEAD = 0.3 -- seconds of the desk view before the throw starts
 local VIEW = { back = 24, up = 6, ahead = 60, fov = 72 } -- the chase camera at the desk (ChaseCamera.VIEW)
 local SIT = "rbxassetid://2506281703" -- Roblox's R15 sit, held at 0.2 s (src/server/AvatarService.luau)
@@ -112,8 +113,8 @@ local function realAt(tau)
 	return from * CFrame.new(0, 0, -SPEED * tau)
 end
 
--- The hangar's doors, cut off its mesh here (Edit may; the game loads the uploaded cut instead): the shell without
--- its back plate, and the plate's two halves. Corners left behind keep each piece the hangar's own box.
+-- The hangar's doors: the uploaded cut as the game loads it, or (pieces = "cut") cut off its mesh here: the shell
+-- without its back plate and the plate's two halves; corners left behind keep each piece the hangar's own box.
 local made = {}
 local function cutCopy(part, keep)
 	local mesh = AssetService:CreateEditableMeshAsync(Content.fromUri(part.MeshId))
@@ -129,7 +130,7 @@ local function cutCopy(part, keep)
 	return piece
 end
 local pieces
-if body.pieces ~= false then
+if body.pieces == "cut" then
 	pieces = {}
 	for _, key in { "shell", "left", "right" } do
 		pieces[key] = cutCopy(hangar, function(a, b, c)
@@ -139,17 +140,23 @@ if body.pieces ~= false then
 			return (not plate and "shell" or xc < 0 and "left" or "right") == key
 		end)
 	end
+elseif body.pieces ~= false then
+	pieces = Throw.hangarPieces(hangar) -- the uploaded cut, as the game loads it
+	for _, piece in pieces or {} do table.insert(made, piece) end
 end
 
 local moves = Throw.moves(double, stage, planeSize, VIEW)
 local scene = Throw.scene(stage, double, moves, copy, pieces, nil)
 E.reach = moves.reach
-local function realNow(t)
-	local cf = realAt(math.max(t, 0))
+local FIRE = math.max(0, Moves.RELEASE_AT + 1 - TAKEOFF) -- when the game sends the launch (LaunchThrow's FLIGHT)
+local function realNow(t) -- `t`: the moves' own second
+	local now = Moves.seconds(t)
+	local cf = realAt(math.max(now - FIRE, 0))
 	local focus = cf.Position + Vector3.yAxis * 2
 	return { cf = cf, chase = CFrame.lookAt(focus - cf.LookVector * VIEW.back + Vector3.yAxis * VIEW.up, focus + cf.LookVector * VIEW.ahead), fov = VIEW.fov,
-		total = math.max(TAKEOFF - Moves.RELEASE, 0.5), hurry = math.clamp((t - TAKEOFF) / 0.3, 0, 1) }
+		total = math.max(FIRE + TAKEOFF - Moves.RELEASE_AT, 0.5), hurry = math.clamp((now - FIRE - TAKEOFF) / 0.3, 0, 1) }
 end
+-- `clock`: the moves' own second plus the lead (stills are asked for by the moves' seconds).
 function E.frame(clock)
 	local t = math.max(clock - LEAD, 0)
 	scene.frame(t, realNow(t))
@@ -168,8 +175,8 @@ function E.peek(t, from, to, fov)
 end
 function E.check()
 	local n = moves.check()
-	return string.format("reach x%.2f; arm %.1f studs; right hand short of its target at most %.2f studs (t=%.2f); hand to plane grip at the grab %.2f; hand off its ear spot at the wind-up %.2f; lens nearest the head %.2f of its clear distance (%.0f studs; t=%.2f); deepest into the chair's back %.1f studs (%s, t=%.2f); head %s; takeoff %.2f s",
-		n.reach, n.arm, n.short, n.shortAt, n.grabGap, n.earGap, n.nearest, moves.clear, n.nearestAt, n.deepest, n.deepestPart, n.deepestAt, tostring(double.rig.sizes.Head), TAKEOFF)
+	return string.format("reach x%.2f; arm %.1f studs; right hand short of its target at most %.2f studs (t=%.2f); hand to plane grip at the grab %.2f; hand off its ear spot at the wind-up %.2f; lens nearest the head %.2f of its clear distance (%.0f studs; t=%.2f); deepest into the chair's back %.1f studs (%s, t=%.2f); head's front past the hangar's opening %.1f studs (head %.0f deep); takeoff %.2f s, launch sent at %.2f s, release at %.2f s",
+		n.reach, n.arm, n.short, n.shortAt, n.grabGap, n.earGap, n.nearest, moves.clear, n.nearestAt, n.deepest, n.deepestPart, n.deepestAt, n.headIn, double.rig.sizes.Head.Z, TAKEOFF, FIRE, Moves.RELEASE_AT)
 end
 function E.clean()
 	scene.stop()

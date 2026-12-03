@@ -18,10 +18,11 @@ local AvatarLook = require(Root.Shared.AvatarLook)
 local Throw = {}
 Throw.Moves = require(Root.Shared.LaunchThrowMoves) -- (a field so the Edit preview can hand in a freshly loaded copy)
 -- The hangar cut in three (the shell without its back; the back's left and right halves, which swing open). Each
--- piece keeps the whole hangar's box, so it takes the hangar's own size, place and picture. nil until uploaded: the
--- hangar then just hides while the lens is inside it.
-Throw.HANGAR_PIECES = nil -- { shell = "rbxassetid://...", left = "rbxassetid://...", right = "rbxassetid://..." }
+-- piece keeps the whole hangar's box, so it takes the hangar's own size, place and picture (tools/art/hangar_doors.py;
+-- uploaded 2026-12-02 as model 101974544364990). If they won't load, the hangar hides while the lens is inside it.
+Throw.HANGAR_PIECES = { shell = "rbxassetid://129759715823910", left = "rbxassetid://136423419701853", right = "rbxassetid://84523065150489" }
 local OWN_REACH = 1.3 -- your own body plays the throw when it needs to lean in no further than this (1 = the plain body's lean)
+local FLIGHT = 1 -- the thrown plane has at least this long to fly onto the real one's path: the launch waits for it
 local CHAIR_BACK = 0.2768 -- the front face of the school chair's back, from its middle, as a share of its depth
 local BEHIND = 62 -- studs of free room behind the kid's hips for the lens (the chalkboard hangs about 70 behind)
 local DOOR_SWING = math.rad(112)
@@ -152,6 +153,7 @@ function Throw.moves(double, stage, planeSize, view)
 	return Throw.Moves.new(double.rig, {
 		rest = CFrame.new(at(spot.Position)), plane = planeSize, hips = at(stage.hips),
 		backrest = at(stage.chairMesh.CFrame * Vector3.new(0, 0, stage.chairMesh.Size.Z * CHAIR_BACK)).Z,
+		opening = at(stage.hangar.CFrame * Vector3.new(0, 0, stage.hangar.Size.Z / 2)).Z,
 		leftRest = at(desk.Position + Vector3.new(0, desk.Size.Y / 2 + 5, 0) - flat(spot.LookVector) * (desk.Size.Z / 2 + 5)) + Vector3.new(-28, 0, 0),
 		behind = BEHIND, view = view,
 	})
@@ -408,16 +410,18 @@ local function prepare()
 	ready = { kid = kid, stage = stage, double = double }
 end
 
--- LAUNCH: `fire` sends the launch to the server, as before; the throw plays over the takeoff when everything is ready.
+-- LAUNCH: `fire` sends the launch to the server. With no throw to play it goes at once, as before. With one, it goes
+-- when the takeoff it starts will end about a second after the plane leaves the hand (at once for a slow plane, up to
+-- a second and a half in for the fastest), so the thrown copy has time to fly onto the real plane's path.
 function Throw.launch(fire)
-	fire()
+	if playing then return end -- (Enter during the throw: the skip below takes it)
 	local plane = getPlane and getPlane()
 	local body = plane and plane:FindFirstChild("Root")
-	if playing or not ready or not body or Root:GetAttribute("LaunchThrow") == false or plane:GetAttribute("State") ~= "DESK"
-		or not ready.kid.Parent or (ready.stage.spot.Position - body.Position).Magnitude > 1 then return end
+	local copy, size
+	if ready and body and Root:GetAttribute("LaunchThrow") ~= false and plane:GetAttribute("State") == "DESK"
+		and ready.kid.Parent and (ready.stage.spot.Position - body.Position).Magnitude <= 1 then copy, size = Throw.planeCopy(plane) end
+	if not copy then fire(); return end
 	local stage, double = ready.stage, ready.double
-	local copy, size = Throw.planeCopy(plane)
-	if not copy then return end
 	local Moves = Throw.Moves
 	local moves = Throw.moves(double, stage, size, chaseView)
 	local scene = Throw.scene(stage, double, moves, copy, Throw.hangarPieces(stage.hangar), ready.kid)
@@ -428,10 +432,12 @@ function Throw.launch(fire)
 	local takeoff = 0
 	for _, leg in Rules.takeoff(body.CFrame * CFrame.new(0, 0, -Gameplay.service.hangar_back_studs), Gameplay.service, plane:GetAttribute("Speed") or 100) do takeoff += leg.seconds end
 	local started, rolling, asked, flyingAt = os.clock(), nil, false, nil
+	local fireAt, firedAt = math.max(0, Moves.RELEASE_AT + FLIGHT - takeoff), nil
 	local skip
 	local function finish()
 		if not playing then return end
 		playing = false
+		if not firedAt then fire() end -- skipped before the launch went: it goes now
 		RunService:UnbindFromRenderStep("LaunchThrow")
 		skip:Disconnect()
 		scene.stop()
@@ -445,20 +451,22 @@ function Throw.launch(fire)
 	end)
 	-- After the chase camera (Camera + 1) and the mouse lock (+ 2): this frame's chase view is already in the camera.
 	RunService:BindToRenderStep("LaunchThrow", Enum.RenderPriority.Camera.Value + 3, function()
-		local t = os.clock() - started
+		local now = os.clock() - started -- real seconds since the click
+		local t = Moves.clock(now) -- the moves' own second
 		local state = plane.Parent and body.Parent and plane:GetAttribute("State")
-		if state == "TAKEOFF" and not rolling then rolling = os.clock() end
-		-- The server can drop a launch sent too soon after another action: ask once more, and give up at the release.
-		if state == "DESK" and t > 0.4 and not asked then asked = true; fire() end
-		if not state or state == "DESTROYED" or state == "LANDING" or (state == "DESK" and t >= Moves.RELEASE) then finish(); return end
+		if not firedAt and now >= fireAt then firedAt = now; fire() end
+		if state == "TAKEOFF" and not rolling then rolling = now end
+		-- The server can drop a launch sent too soon after another action: ask once more, then give up.
+		if state == "DESK" and firedAt and now - firedAt > 0.45 and not asked then asked = true; fire() end
+		if not state or state == "DESTROYED" or state == "LANDING" or (state == "DESK" and firedAt and now - firedAt > 1.2) then finish(); return end
 		show(plane, true)
 		local camera = workspace.CurrentCamera
 		local flying = state == "FLYING"
-		if flying and not flyingAt then flyingAt = os.clock() end
-		local total = math.max((rolling or os.clock()) + takeoff - started - Moves.RELEASE, 0.5)
-		local hurry = flyingAt and t > Moves.RELEASE and math.clamp((os.clock() - math.max(flyingAt, started + Moves.RELEASE)) / 0.3, 0, 1) or 0
+		if flying and not flyingAt then flyingAt = now end
+		local total = math.max((rolling or firedAt or fireAt) + takeoff - Moves.RELEASE_AT, 0.5)
+		local hurry = flyingAt and now > Moves.RELEASE_AT and math.clamp((now - math.max(flyingAt, Moves.RELEASE_AT)) / 0.3, 0, 1) or 0
 		local settled = scene.frame(t, { cf = body.CFrame, chase = camera.CFrame, fov = camera.FieldOfView, total = total, hurry = hurry })
-		if settled and (flying or t > Moves.RELEASE + total + 1.5) then finish() end
+		if settled and (flying or now > Moves.RELEASE_AT + total + 1.5) then finish() end
 	end)
 end
 

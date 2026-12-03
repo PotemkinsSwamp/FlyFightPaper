@@ -26,11 +26,11 @@ local function rig(arm)
 	return { joints = joints, seated = seated, sizes = { Head = Vector3.one * 33, RightHand = Vector3.new(12, 9, 12), RightUpperArm = Vector3.new(12, 22, 12),
 		UpperTorso = Vector3.new(55, 40, 25), LowerTorso = Vector3.new(50, 12, 25) } }
 end
--- The desk as the game measures it from the kid's root: the plane 64 studs ahead of the seat point and 20 above it,
--- the chair's back 29 behind it.
+-- The desk as the game measures it from the kid's root (Arena.DeskNorth3): the plane 96 studs ahead of the seat point
+-- and 20 above it, the hangar's opening 61 ahead, the desk's back edge 55 ahead, the chair's back 29 behind.
 local function stage()
-	return { rest = CFrame.new(0, 3.8, -64), plane = Vector3.new(15, 4, 17), hips = Vector3.new(0, -16, 0), backrest = 29,
-		leftRest = Vector3.new(-28, 6, -23), behind = 62, view = { back = 24, up = 6, ahead = 60, fov = 72 } }
+	return { rest = CFrame.new(0, 3.8, -96), plane = Vector3.new(15, 4, 17), hips = Vector3.new(0, -16, 0), backrest = 29, opening = -61,
+		leftRest = Vector3.new(-28, 6, -55), behind = 62, view = { back = 24, up = 6, ahead = 60, fov = 72 } }
 end
 
 function Spec.run()
@@ -85,6 +85,21 @@ function Spec.run()
 	end)
 	test("LT5 the doors are shut on the click and open before the hand comes in", function()
 		assert(Moves.doors(0) == 0 and math.abs(Moves.doors(0.38) - 1) < 1e-6 and Moves.streaks(1.0) == 0 and Moves.streaks(1.75) == 1)
+	end)
+	test("LT6 the slowed clock runs from the click to the release without a jump, and back", function()
+		assert(Moves.clock(0) == 0 and math.abs(Moves.clock(Moves.RELEASE_AT) - Moves.RELEASE) < 1e-9)
+		assert(Moves.RELEASE_AT > Moves.RELEASE * 1.4, "the throw plays slower than it was keyed")
+		local last = -1
+		for n = 0, 80 do
+			local now = n / 20
+			local t = Moves.clock(now)
+			assert(t > last and math.abs(Moves.seconds(t) - now) < 1e-6, "clock at " .. now)
+			last = t
+		end
+		assert(math.abs(Moves.clock(Moves.RELEASE_AT + 0.5) - (Moves.RELEASE + 0.5)) < 1e-9, "after the release the clocks run together")
+	end)
+	test("LT7 only the arm goes into the hangar: the head stays at its opening", function()
+		assert(Moves.new(rig(1), stage()).check().headIn < 4)
 	end)
 	return result
 end
