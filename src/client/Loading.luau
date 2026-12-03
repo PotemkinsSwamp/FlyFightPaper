@@ -432,7 +432,22 @@ function Loading.run()
 	end)
 	while not finished and not menuReady do task.wait(0.1) end
 	if not finished then workspace:SetAttribute("LoadSkippedAt", os.clock() - (game.ReplicatedFirst.FlyFightPaper:GetAttribute("FirstAt") or shownAt)) end
+	while Loading.isMoving do task.wait(0.1) end -- (moved to another room meanwhile: the screen stays up through it)
 	cover.Parent:Destroy()
+end
+
+-- A room move (Matchmaking sets Routing; Alan 2026-12-03): the loading screen stays up, or comes back, while the save is
+-- handed over, and Roblox shows it through the move too, so a moved player sees one loading screen, never the menu or
+-- Roblox's own screen in between. A move that fails takes back the screen it put up.
+local movingScreen
+function Loading.moving(on)
+	Loading.isMoving = on
+	if on then
+		if not (cover and cover.Parent and cover.Parent.Parent) then Loading.show(); movingScreen = cover.Parent end
+		pcall(function() game:GetService("TeleportService"):SetTeleportGui(cover.Parent) end)
+	elseif movingScreen then
+		movingScreen:Destroy(); movingScreen = nil
+	end
 end
 
 -- The town's parts (not yet their pictures) are all on this phone: the room, the rug and the plane pieces.

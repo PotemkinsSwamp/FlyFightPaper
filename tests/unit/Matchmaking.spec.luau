@@ -11,12 +11,10 @@ function Spec.run()
   assert(Matching.classFor({qualification={count=4},xpMilli=999999999})=="rookie")
   assert(Matching.classFor({qualification={count=5}})=="regular")
  end)
- test("Studio keeps its class to itself: nothing is told to Roblox's matchmaking or written for it",function()
+ test("Studio never moves anyone on arrival (it can't change rooms)",function()
   local p,profile=player(5)
   local rooms=Matching.new({view=function()return profile end},{mock=true})
-  rooms:arrived(p);assert(rooms.class==nil,"a mock room is classed by Play, as before")
-  rooms:remember(p);assert(next(rooms.remembered)==nil)
-  rooms:setClass("regular");assert(rooms.class=="regular");p:Destroy()
+  rooms:arrived(p);assert(rooms.class==nil and next(rooms.transfers)==nil and p:GetAttribute("Routing")==nil);p:Destroy()
  end)
  test("only a tutorial server identifies itself as a tutorial room",function()
   local rooms=Matching.new({},{mock=true})
@@ -53,16 +51,36 @@ function Spec.run()
   local rooms=Matching.new({view=function()return profile end},{mock=true})
   assert(rooms:admit(p) and rooms.class=="regular");p:Destroy()
  end)
- test("a beginner joins a friend's regular room only after one qualifying match",function()
-  local a,pa=player(5);local b,pb=player(0);local c,pc=player(1);local d,pd=player(1)
-  local view={[a]=pa,[b]=pb,[c]=pc,[d]=pd}
+ test("a friend in the room keeps anyone there, a brand-new beginner included (Alan 2026-12-03)",function()
+  local a,pa=player(5);local b,pb=player(0);local d,pd=player(1);local e,pe=player(5)
+  local view={[a]=pa,[b]=pb,[d]=pd,[e]=pe}
   local rooms=Matching.new({view=function(_,p)return view[p] end},{mock=true,friendHere=function(p)return p~=d end})
   assert(rooms:admit(a) and rooms.class=="regular")
-  assert(not rooms:admit(b),"a brand-new friend still starts in a beginners' room")
-  assert(rooms:admit(c),"one finished match lets the friend in")
+  assert(rooms:admit(b),"a brand-new player stays with their friend")
   assert(not rooms:admit(d),"no friend here: beginners stay apart")
-  assert(Matching.friendCanStay(pc,true) and not Matching.friendCanStay(pa,true))
-  a:Destroy();b:Destroy();c:Destroy();d:Destroy()
+  rooms.class="rookie";assert(rooms:admit(e),"a regular stays with a beginner friend too")
+  a:Destroy();b:Destroy();d:Destroy();e:Destroy()
+ end)
+ test("on arrival a player is moved during loading only when the room isn't theirs and no friend keeps them",function()
+  for _,case in ipairs({
+   {count=5,friend=false,room="rookie",want="regular"},{count=0,friend=false,room="rookie",want=nil},
+   {count=5,friend=true,room="rookie",want=nil},{count=0,friend=false,room="regular",want="rookie"},
+   {count=0,friend=false,room="tutorial",want=nil},{count=5,follow=42,room="rookie",want="friend"},
+  }) do
+   local p,profile=player(case.count);local sent
+   local profiles={entries={[p]={}},view=function()return profile end}
+   profiles.release=function()profiles.entries[p]=nil end
+   local platform={find=function(_,id)assert(id==42);return {class="regular",roomId="friend-room"} end,
+    destination=function(_,class)return {class=class}end,send=function(_,_,row,_,data)
+     sent=row.roomId=="friend-room" and "friend" or row.class
+     assert(data==nil,"an arrival move goes to the menu, not straight to the desk")
+    end}
+   local rooms=setmetatable({profiles=profiles,platform=platform,mock=false,class=case.room,transfers={},
+    friendHere=function()return case.friend==true end,following=function()return case.follow or 0 end,playerHere=function()return false end},Matching)
+   rooms:arrived(p);task.wait(.15)
+   assert(sent==case.want,string.format("count %d in a %s room: wanted %s, got %s",case.count,case.room,tostring(case.want),tostring(sent)))
+   p:Destroy()
+  end
  end)
  test("a second Play press during the friend lookup can't start a second transfer",function()
   local a,pa=player(5);local b,pb=player(0);local view={[a]=pa,[b]=pb};local release=false

@@ -32,6 +32,8 @@ do
  end
 end
 require(script.Parent.Loading).show()
+-- A room move, even one made while this first loading screen is up: one loading screen through it (Loading.moving).
+Players.LocalPlayer:GetAttributeChangedSignal("Routing"):Connect(function() require(script.Parent.Loading).moving(Players.LocalPlayer:GetAttribute("Routing")==true) end)
 local loadingEvents={Root:WaitForChild("RoundView").OnClientEvent:Connect(function()end),Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function()end),Root:WaitForChild("CombatCosmetics").OnClientEvent:Connect(function()end)}
 local Loading = require(script.Parent.Loading)
 Loading.run()

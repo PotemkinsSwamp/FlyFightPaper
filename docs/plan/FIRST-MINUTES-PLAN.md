@@ -2,7 +2,7 @@
 Charts pick 3 ([charts plan](CHARTS-RESEARCH-PLAN.md#results-what-we-change-2026-12-01-alans-picks)): Roblox counts a
 player who leaves inside one minute, or inside three, against us
 ([how Roblox picks games](../research/ROBLOX-DISCOVERY-2026-12-01.md)). Its advice: fun fast, the essentials taught,
-goals on screen, a moment of joy, a starter gift. **Status: approved (Alan 2026-12-02, [decision](../decisions/2026-12-02-first-visit-guided.md)); the throw is built and approved in Play with Alan's own sounds (2026-12-03, [notes](../playtests/2026-12-02-launch-throw-first-play.md)); pieces 1-3 built 2026-12-03, not yet seen in Play (piece 2 waits on Alan's Creator Dashboard setup: [tutorial](../systems/tutorial.md)). The rest not built.**
+goals on screen, a moment of joy, a starter gift. **Status: approved (Alan 2026-12-02, [decision](../decisions/2026-12-02-first-visit-guided.md)); the throw is built and approved in Play with Alan's own sounds (2026-12-03, [notes](../playtests/2026-12-02-launch-throw-first-play.md)); pieces 1-3 built 2026-12-03, not yet seen in Play (piece 2 only testable published: [tutorial](../systems/tutorial.md)). The rest not built.**
 The first note's four changes were not OK'd (Alan 2026-12-02: research first). This one follows his direction (the menu
 first with arrows to Play, presets and LAUNCH; teaching while flying with hints you can ignore; lively moments like
 the new hits' first actions; a choice after the first match) and the
@@ -28,8 +28,9 @@ real match starts around minute 4 to 6.
    no Gift Calendar yet (piece 7). The lessons' crayon arrow and glow on Play, one line: "Press Play to fly!". (Play
    still waits for the town to load; the arrow can't skip that.)
 2. **A beginners' room from the door.** Roblox's custom matchmaking sends a new player to a beginners' room as they
-   join, so no room move and no second loading screen (F6). **Found when building (2026-12-03):** Roblox only picks
-   among public rooms with space, so this works only while a beginners' room is open; otherwise the back-up below. Back-up if it misfires: a move lands them at their desk,
+   join, so no room move and no second loading screen (F6). **Changed 2026-12-03 (Alan,
+   [decision](../decisions/2026-12-03-beginners-rooms-and-friends-first.md)):** Roblox's matchmaking can't open a
+   beginners' room, so every public room is one and anyone else moves during their first loading screen; friends first. Back-up if it misfires: a move lands them at their desk,
    not the menu, and never asks anything twice.
 3. **At the desk, three arrows:** at "Switch to presets"; then at one preset ("Pick a plane. Fighter is a good first
    one": my pick, the all-rounder with two Pellet guns and a Thumbtack; Fighter, Striker and Scout are open at level 1);

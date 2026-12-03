@@ -89,8 +89,9 @@ this counter. Early graduation is disabled in the seed; optional later evidence-
 for first candidate. Persist graduation server-side; old clients cannot claim rookie state.
 
 A human who joins never waits for a bot to die or land: a bot leaves at once (dead, then parked, then one nobody
-is fighting, then any; [decision](../decisions/2026-10-17-real-players-join-instantly.md)). A beginner with
-`friend_join_matches` qualifying matches may stay in a friend's regular room.
+is fighting, then any; [decision](../decisions/2026-10-17-real-players-join-instantly.md)). A player with a
+friend in the room stays there, whatever either one's level (Alan 2026-12-03,
+[decision](../decisions/2026-12-03-beginners-rooms-and-friends-first.md)); every public room is a beginners' room.
 
 Production matching must isolate rookies from established players. Initial implementation: each combat server
 hosts one eligibility class, with a small server-side routing adapter for compatible server/queue selection.

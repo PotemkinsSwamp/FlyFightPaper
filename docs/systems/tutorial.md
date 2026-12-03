@@ -16,21 +16,15 @@ to fly!"); at the desk: Switch to presets, then Fighter ("Pick a plane. Fighter 
 LAUNCH (or Enter) at any point ends it, saved as `tipFirstVisit` with `tipDesk`; Match Tips wait while it shows. On a
 first visit the Gift Calendar is held back until the first match's report card has been read (3 s after it, over the
 game). Studio saves nothing, so there it shows only after **Dev: first visit** (F8 column).
-**Beginners' rooms from the door (built 2026-12-03; needs Alan's Creator Dashboard setup, below).** Roblox's custom
-matchmaking scores the public rooms before a player arrives: each room tells Roblox its class (server attribute
-`RoomClass`, set when its first player's save loads or at its first Play), and a regular player's class is written to
-the `MatchClass` data store (key = user id, value `{class="regular"}`; no key = rookie). **Limit (Roblox's own):** it
-only chooses among public rooms with space and opens a new room only when all are full, so with no beginners' room
-open a beginner still lands in a regular one and Play still moves them; that move (and a move to a friend) now goes
-straight on to the desk in the next room (teleport data `{play=true}`), never back to the menu. Only testable published.
-Alan's setup (Creator Dashboard > the game > Configurations > Custom matchmaking; labels from Roblox's docs, the form may
-differ a little):
-1. Attributes tab > Create Attribute > Server Attribute: name `RoomClass`, type string, default `none`. Save Changes.
-2. Create Attribute > Player Attribute: name `PlayerClass`, type string, default `rookie`; Data Store Settings: data
-   store `MatchClass`, key template `{UserId}`, value path `class`, scope left as global. Save Changes.
-3. Configuration tab > Create Configuration (any name) > Add Custom Signal: server, categorical, attribute `RoomClass`,
-   compared with the joining player's `PlayerClass`; weight 12 (Friends stays 15, so friends still come first).
-   Save Configuration, pick the place, Save Configuration again. Preview and Test shows which room a player would get.
+**Beginners' rooms from the door (built 2026-12-03, only testable published;
+[decision](../decisions/2026-12-03-beginners-rooms-and-friends-first.md)).** Every public room is a beginners' room,
+so a new player never moves. Once a save loads (`Matchmaking:arrived`), anyone else goes to a room of their class
+(regular rooms are private rooms; the adapter's lists find one with space) while their first loading screen is still up,
+and Roblox shows the same screen through the move (`Loading.moving`): one longer loading screen, never the menu in
+between. A player with a friend in the room stays, whatever either one's level; one who followed a friend in (Roblox's
+Join) or came by a beginner's invite goes to that friend. Play still checks (`admit`) as the back-up; a move from Play
+lands at the desk in the next room (teleport data `{play=true}`). Roblox's custom matchmaking isn't used: it only picks
+among open public rooms and can't open a beginners' room.
 **Phone-size check 2026-11-05 (Device Simulator, 733 x 392), steps skipped one by one, not played through:** every note in Flight School,
 Combat School, the Hangar Tour and the Range fits and says phone words; the eraser plane starts about 1,080 studs off. Fixed: the Range's
 notes stopped after note 2 (notes 3, 4 and 7 looked for the wrong or edge-touching button); they also wait for the Hangar Tour's end card.
@@ -232,7 +226,7 @@ air, the gun range sent, and how far and where each passed the nearest enemy's c
 | `src/client/FirstVisit.luau` | A brand-new account's first visit: the crayon frame, arrow and one-line note at Play, then the desk's Switch to presets, Fighter and LAUNCH |
 | `src/client/RangeBoard.luau` | The Range's controls: the crosshair as cursor, the menu dropping and pulling up, score card, rings, keys 1-5 |
 | `src/server/RoundRuntime.luau` | Tutorial room: no rounds or bots; first-join routing; practice flights |
-| `src/server/Matchmaking.luau` | Sends a player to a fresh private tutorial room and back; tells Roblox's matchmaking each room's class and writes down regulars |
+| `src/server/Matchmaking.luau` | Rooms by level: moves a non-beginner out of a public (beginners') room on arrival, friends first; tutorial rooms and back |
 | `src/server/MatchmakingAdapter.luau` | Reserves tutorial rooms; never lists them; carries the lesson picked |
 | `src/server/CombatService.luau` | Practice pilots are nobody's enemy except their lesson's; a Pal can't fold you; slow Pal erasers |
 | `src/server/BotService.luau` | The Pals' brain: wandering, when they turn on you and shoot |
