@@ -49,4 +49,10 @@ Air 4); the throw 1 (Whoosh Heavy Punches 1); "none" for the pull-back and for t
 source non roblox SFX too". The three picks are in `Audio.luau`; five new library candidates each for the pull-back
 and the slam are on the buttons; outside sounds wait for his yes to each download and upload.
 
+**2026-12-03, his own sounds, approved.** Alan made five sounds himself (Mirelo; a reversed door slam from Pixabay)
+and cut them to a silent clip of the throw; their timing was read off his edit and they went in as they were
+([what plays when](../systems/sound-and-effects.md)). In Play: **"it's good. Let's move on from this"**: the launch
+throw is done. His note on the route: Mirelo "was a pain and took a long time i wouldnt go this route again".
+Left open, not asked for: Mirelo's free-plan licence before a public release (same page).
+
 Back to [playtests](README.md)

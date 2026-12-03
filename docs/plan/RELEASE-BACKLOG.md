@@ -116,6 +116,7 @@ the end,** once the game stops getting features ([decision](../decisions/2026-12
 | H5 | No music | Music | **Skip** (keep ours) |
 | H6 | Roblox Highlight outline on big targets | — | **Ask** when a big target exists |
 | H7 | Studio's AI block builder for models | Blender | **Adapt:** quick rough stand-ins for sizing only |
+| H8 | — (Alan's own, 2026-12-03) | The kids at the desks sit still, "lifeless like dolls" | **Decided (backlog, later):** room liveliness: each seated kid gets idle moves (looking around, doodling on the desk, drawing a picture), seen as you fly past; a how-it-works note first |
 
 ## I. Fairness and running the beta
 | # | Theirs | Ours | My lean |
