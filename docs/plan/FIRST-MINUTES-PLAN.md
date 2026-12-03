@@ -67,7 +67,7 @@ kid. A throw also has to meet the plane exactly in the hand. So a bake-off befor
 made three ways, each recorded on three different avatar bodies, side by side for Alan to pick:
 - **Roblox's own AI**: Studio's animation generator, from a written description (Roblox's tool, in our Studio link).
 - **From a reference video**: a Gemini video of the move (Alan runs it, as before) turned into an animation by a
-  video-to-motion tool (Roblox's own Live Animation Creator first; it's free).
+  video-to-motion tool (Roblox's own video-to-animation first, if it's still offered: it launched in 2022 and is unchecked).
 - **Hand-made with reach-for-the-target joints** in Blender or Studio's Animation Editor (the hand is placed on the
   plane and the arm follows), the way game animators do object pickups.
 Plus Roblox's Adaptive Animation, so one clip fits odd avatar bodies. Third-party paid AI tools: not used (no spending).
