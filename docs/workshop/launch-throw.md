@@ -14,7 +14,8 @@ final build is done on Fable 5.2.
 - **Every pilot's kid already sits in their chair** (`AvatarService:assign` on every spawn, players and bots: the
   avatar scaled to 140 studs standing, seated by Roblox's sit pose, hips on the seat). I first wrote that no kid sits
   there: wrong, I had only looked for Roblox's own characters (`CharacterAutoLoads` is off). **Why a player never sees
-  their own kid** (Alan 2026-12-02: a tester said so; read from the code, not yet seen in Play): at the desk the chase
+  their own kid** (Alan 2026-12-02: a tester said so; checked in Play the same day: the kid sat 66 studs behind the desk camera and 30
+  above it; pictures `.planning/launch-throw/desk-view-now.jpg`, `kid-behind-the-camera.jpg`): at the desk the chase
   camera sits 24 studs behind the plane and 6 up (`ChaseCamera`), inside the hangar's back, looking down the runway;
   the kid sits about 70 studs behind it, so always behind the camera. The throw is the fix: it starts over the kid's
   shoulder.
@@ -127,6 +128,15 @@ can judge the drama before anything is built, and one with a fixed camera for th
 > releasing the plane forward and a little up, the left arm pulling in. 9.3 to 12 s: big follow-through: leaning far
 > over the desk, the right arm stretched far forward, pointing after the plane as it glides out of frame. 12 to 15 s:
 > drops back onto the seat, pleased. The feeling: dramatic and powerful, not gentle.
+
+**Second round's results** (Alan's go; $0.70; `.planning/launch-throw/gemini-2a-camera.mp4`, `gemini-2b-body.mp4`):
+- *A, the camera:* the drama is there: the face and hand coming at you from inside the tunnel, the over-the-shoulder
+  hold, speed streaks on the throw, then riding behind the plane. The props go wrong: from about 5 s the kid holds
+  the tunnel, not the plane, and the tunnel flies off with it. Good for judging the camera only; in the game the
+  props are ours, so that can't happen.
+- *B, the body:* bigger than round one: a real pitcher's wind-up with the left arm pointing ahead (about 4.5-8.5 s).
+  The release is still small (no lunge off the seat) and the plane flies off backwards. Filmed from the left side,
+  not the right. Usable for the reach and the wind-up, not the throw.
 
 ## Method 3: hand-made with reach-for-the-target joints
 Key poses from the shot card; the right hand is placed on the plane (in the hangar, then by the ear, then at the
