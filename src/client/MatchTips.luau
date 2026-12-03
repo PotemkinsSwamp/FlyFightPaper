@@ -15,18 +15,33 @@ local Touch = require(script.Parent.TouchControls)
 local Options = require(script.Parent.Options)
 local FlightState = require(script.Parent.FlightController).state
 local Zone = require(script.Parent.ControlZone).state
+local Gameplay = require(Root.Generated.Gameplay)
 local Tips = {}
 
 local SHOW_SECONDS, GAP_SECONDS, RECENT_SECONDS = 6, 20, 8 -- on screen; between tips; how long an event (a fold, a scrape) stays tip-worthy
 local TEAM_NAMES = { ["team:1"] = "Red", ["team:2"] = "Blue" }
+-- Hints (docs/plan/FIRST-MINUTES-PLAN.md piece 4, Alan 2026-12-02): a hint goes after 8 s or once done; the enemy hint
+-- comes after 10 s with no enemy plane on screen.
+local HINT_SECONDS, ENEMY_WAIT = 8, 10
+local FANS = {} -- the floor fans' updrafts (the middle of each column of air)
+for _, fan in Gameplay.world.fans do
+	if fan.kind == "upward" then table.insert(FANS, Vector3.new(fan.center[1], fan.center[2], fan.center[3])) end
+end
 
 -- In priority order. when(c) = this tip fits right now; skip = a lesson that already taught it; point = what the
 -- arrow points at ("lift" bar or the "zone"), if anything.
+-- A hint (hint = true) is shown again (at most every GAP_SECONDS, not held back by other tips) until the player has
+-- done(c) the thing once; only then is it saved. Its arrow points at a place in the town (target): on screen at it, off
+-- screen from the screen's edge the way to turn. Hints replace the old Lift tip (tipLift, kept in saves).
 local TIPS = {
 	{ key = "tipEdge", text = "Stay out there too long and your plane unfolds. Turn back!", when = function(c)
 		return c.flying and Lines.is("turnBack", c.plane:GetAttribute("Message") or "") end },
-	{ key = "tipLift", skip = "flight", text = "Lift is low: land at your desk or fly through a fan.", point = "lift", when = function(c)
-		return c.flying and (c.plane:GetAttribute("Lift") or 1) / (c.plane:GetAttribute("LiftMax") or 90) < 0.25 end },
+	{ key = "tipRefill", skip = "flight", hint = true, text = "Land at your desk to refill and repair.", target = "home",
+		when = function(c) return c.flying and c.home ~= nil and (c.torn or c.lowLift and not c.fanNearer) end,
+		done = function(c) return c.state == "LANDING" end },
+	{ key = "tipFan", skip = "flight", hint = true, text = "Fly through the fan for Lift.", target = "fan",
+		when = function(c) return c.flying and c.lowLift and c.fanNearer end,
+		done = function(c) return c.flying and (c.plane:GetAttribute("Updraft") or 0) > 0 end },
 	{ key = "tipFolded", skip = "combat", text = "Folded! You'll be back at your desk in a moment.", when = function(c) return c.state == "DESTROYED" end },
 	{ key = "tipFold", text = "Folded one! Every fold is points.", when = function(c) return c.recent(c.foldedAt) end },
 	{ key = "tipWall", text = "Scrapes tear your paper. Turn early.", when = function(c) return c.flying and c.recent(FlightState.scrapedAt) end },
@@ -34,6 +49,10 @@ local TIPS = {
 	{ key = "tipTeam", text = function(c) return "You're on " .. TEAM_NAMES[c.plane:GetAttribute("Team")] .. ". Blue outlines are your team: fold the orange ones." end,
 		when = function(c) return c.flying and c.mode == "TDM" and TEAM_NAMES[c.plane:GetAttribute("Team")] ~= nil end },
 	{ key = "tipFfa", text = "Fold enemy planes for points. Most points wins.", when = function(c) return c.flying and c.mode == "FFA" end },
+	-- (done = a first fold: by then they know how to find one)
+	{ key = "tipEnemy", hint = true, text = "Enemy planes are this way!", target = "enemy",
+		when = function(c) return c.flying and c.enemy ~= nil and c.unseenFor >= ENEMY_WAIT end,
+		done = function(c) return c.foldedAt ~= nil end },
 	{ key = "tipDesk", skip = "flight", text = "Your desk: change your loadout here, then LAUNCH.", when = function(c) return c.state == "DESK" end },
 }
 
@@ -73,11 +92,13 @@ function Tips.start(getPlane)
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
 		if type(profile) == "table" and type(profile.lessons) == "table" then profileLoaded, lessons = true, profile.lessons end
 	end)
-	-- Dev "tips again" button (FlightHUD's dev panel): every tip shows again this session, seen or not.
-	Root:GetAttributeChangedSignal("DevTipsAgain"):Connect(function() seen = {} end)
+	local foldedAt
+	-- Dev "tips again" button (FlightHUD's dev panel): every tip and hint shows again this session, seen or not.
+	Root:GetAttributeChangedSignal("DevTipsAgain"):Connect(function() seen, foldedAt = {}, nil end)
 	local snapshot = {}
 	Root:WaitForChild("RoundView").OnClientEvent:Connect(function(s) if type(s) == "table" then snapshot = s end end)
-	local foldedAt
+	local planes = workspace:WaitForChild("Planes")
+	local home, lastSeen, lastShown = nil, os.clock(), {} -- where the plane sat at its desk; an enemy last on screen; each hint last shown
 	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
 		for _, event in ipairs(events) do
 			if event.kind == "death" and event.killerId == myId and event.victimId ~= myId and not event.practice then foldedAt = os.clock() end
@@ -104,9 +125,26 @@ function Tips.start(getPlane)
 		end
 		return nil
 	end
+	-- A hint's place in the town, by its target.
+	local function targetOf(c, what)
+		return what == "home" and c.home or what == "fan" and c.fan or what == "enemy" and c.enemy or nil
+	end
+	-- Off screen: the arrow at the screen's edge, pointing the way to turn (the side the place is on, seen from the camera).
+	local function edgeArrow(world, s)
+		local rel = workspace.CurrentCamera.CFrame:PointToObjectSpace(world)
+		local way = Vector2.new(rel.X, -rel.Y)
+		way = way.Magnitude > 1e-3 and way.Unit or Vector2.new(0, 1)
+		local middle = gui.AbsoluteSize / 2
+		local room = middle - Vector2.new(90, 90) * s
+		local reach = math.min(room.X / math.max(math.abs(way.X), 1e-3), room.Y / math.max(math.abs(way.Y), 1e-3))
+		local at = middle + way * reach
+		arrow.Position, arrow.Rotation = UDim2.fromOffset(at.X, at.Y), math.deg(math.atan2(way.Y, way.X))
+	end
 
 	RunService.RenderStepped:Connect(function(dt)
 		local plane = getPlane()
+		-- Your desk: where your plane sits before LAUNCH (every plane starts there; noted even while tips are hidden).
+		if plane and plane.Parent and plane:GetAttribute("State") == "DESK" and plane.PrimaryPart then home = plane.PrimaryPart.Position end
 		-- A real match only: not the Range, a lesson, the tutorial's own room, a menu, photo mode or the winners' show.
 		local inMatch = plane ~= nil and plane.Parent ~= nil and player:GetAttribute("InMatch") == true and plane:GetAttribute("Pinned") == nil
 			and not Root:GetAttribute("TutorialOpen") and not Root:GetAttribute("TutorialRoom")
@@ -116,17 +154,54 @@ function Tips.start(getPlane)
 		local guided = player.PlayerGui:FindFirstChild("FirstVisit") -- (a first visit's arrows at the desk say it already)
 		asking = asking or guided ~= nil and guided.Enabled
 		local hidden = not inMatch or asking or (snapshot.phase ~= "ACTIVE" and snapshot.phase ~= nil) or Root:GetAttribute("OverlayOpen") or Root:GetAttribute("PhotoMode") or Root:GetAttribute("Cutscene")
-		if hidden or Root:GetAttribute("MatchTips") == false or not profileLoaded then gui.Enabled = false; return end
+		if hidden or Root:GetAttribute("MatchTips") == false or not profileLoaded then gui.Enabled, lastSeen = false, os.clock(); return end
 		local state = plane:GetAttribute("State")
+		local now, body, camera = os.clock(), plane.PrimaryPart, workspace.CurrentCamera
 		local c = { plane = plane, state = state, flying = state == "FLYING", mode = snapshot.mode, phase = snapshot.phase, foldedAt = foldedAt, recent = recent }
-		if current and shownFor >= SHOW_SECONDS then current, lastEnded = nil, os.clock() end
-		if not current and os.clock() - lastEnded >= GAP_SECONDS then
+		-- What the hints need: your desk, Lift and paper, the nearest fan and enemy.
+		c.home = home
+		c.lowLift = (plane:GetAttribute("Lift") or 1) / (plane:GetAttribute("LiftMax") or 90) < 0.25
+		c.torn = (plane:GetAttribute("Health") or 0) < (plane:GetAttribute("MaxHealth") or 1) * 0.3 -- (the HUD's red edge)
+		if body then
+			local best = math.huge
+			for _, at in FANS do
+				if (at - body.Position).Magnitude < best then c.fan, best = at, (at - body.Position).Magnitude end
+			end
+			c.fanNearer = c.fan ~= nil and (home == nil or best < (home - body.Position).Magnitude) -- (else the desk)
+			local team, seenOne = plane:GetAttribute("Team") or "", false
+			best = math.huge
+			for _, other in planes:GetChildren() do
+				local part = other ~= plane and other:GetAttribute("State") == "FLYING" and (team == "" or other:GetAttribute("Team") ~= team) and other.PrimaryPart
+				if part then
+					local _, onScreen = camera:WorldToViewportPoint(part.Position)
+					seenOne = seenOne or onScreen
+					if (part.Position - body.Position).Magnitude < best then c.enemy, best = part.Position, (part.Position - body.Position).Magnitude end
+				end
+			end
+			if seenOne or not c.flying then lastSeen = now end -- ponytail: on screen counts as seen, even behind a wall
+		end
+		c.unseenFor = now - lastSeen
+		local known = Root:GetAttribute("DevTipsAgain") and {} or lessons
+		-- A hint whose thing is done is saved, and goes if it's showing.
+		for _, tip in TIPS do
+			if tip.done and not seen[tip.key] and known[tip.key] ~= true and tip.done(c) then
+				seen[tip.key] = true
+				Root.RoundAction:FireServer("lessonDone", tip.key)
+			end
+		end
+		if current and (shownFor >= (current.hint and HINT_SECONDS or SHOW_SECONDS) or current.hint and seen[current.key]) then
+			lastShown[current.key], current, lastEnded = now, nil, now
+		end
+		if not current then
 			for _, tip in TIPS do
-				local known = Root:GetAttribute("DevTipsAgain") and {} or lessons
-				if not seen[tip.key] and known[tip.key] ~= true and not (tip.skip and known[tip.skip] == true) and tip.when(c) then
-					current, shownFor, seen[tip.key] = tip, 0, true
+				local ready = if tip.hint then now - (lastShown[tip.key] or -math.huge) >= GAP_SECONDS else now - lastEnded >= GAP_SECONDS
+				if ready and not seen[tip.key] and known[tip.key] ~= true and not (tip.skip and known[tip.skip] == true) and tip.when(c) then
+					current, shownFor = tip, 0
 					words.Text = type(tip.text) == "function" and tip.text(c) or tip.text
-					Root.RoundAction:FireServer("lessonDone", tip.key)
+					if not tip.hint then
+						seen[tip.key] = true
+						Root.RoundAction:FireServer("lessonDone", tip.key)
+					end
 					break
 				end
 			end
@@ -140,6 +215,13 @@ function Tips.start(getPlane)
 		local x, y, fit = ScreenFit.place(note, s)
 		local low, high = nil, nil
 		if current.point then low, high = pointAt(current.point) end
+		local target = current.target and targetOf(c, current.target)
+		local offScreen = false
+		if target then
+			local point, onScreen = camera:WorldToViewportPoint(target)
+			local box = Vector2.new(40, 40) * s
+			if onScreen then low, high = Vector2.new(point.X, point.Y) - box, Vector2.new(point.X, point.Y) + box else offScreen = true end
+		end
 		local boxes = c.flying and ScreenFit.matters(plane) or {} -- at the desk it stays home (its buttons)
 		table.insert(boxes, { low, high })
 		local size = Vector2.new(note.Size.X.Offset, note.Size.Y.Offset) * s
@@ -148,8 +230,14 @@ function Tips.start(getPlane)
 		gotIt.Visible = not Touch.active()
 		words.Size = UDim2.fromOffset(504, gotIt.Visible and 68 or 88) -- (above Got it on a PC)
 		note.Position, note.Rotation = UDim2.fromOffset(px, py), turn
-		arrow.Visible = low ~= nil
-		if low then PaperUI.pointArrow(arrow, note.AbsolutePosition - gui.AbsolutePosition + note.AbsoluteSize / 2, low, high, s) end
+		arrow.Visible = low ~= nil or offScreen
+		if low then PaperUI.pointArrow(arrow, note.AbsolutePosition - gui.AbsolutePosition + note.AbsoluteSize / 2, low, high, s)
+		elseif offScreen then edgeArrow(target, s) end
+		if current.hint and arrow.Visible then -- (a hint's arrow nudges the way it points, like the first visit's)
+			local way = math.rad(arrow.Rotation)
+			local nudge = Vector2.new(math.cos(way), math.sin(way)) * (8 * s * math.sin(now * 6))
+			arrow.Position += UDim2.fromOffset(nudge.X, nudge.Y)
+		end
 	end)
 end
 

@@ -8,6 +8,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TextService = game:GetService("TextService")
+local TweenService = game:GetService("TweenService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Art = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)
@@ -37,6 +38,7 @@ local STEPS = {
 		return Vector2.new(low.X - 30 * s - size.X / 2, low.Y - 10 * s - size.Y / 2) end },
 }
 local profile, done = nil, false
+local studioFirst = false -- Studio: LAUNCH after the dev button starts a first match (its goal note)
 
 local function isNew()
 	if done then return false end
@@ -135,7 +137,7 @@ end
 -- LAUNCH was pressed (the desk's button or Enter): the first visit is over.
 function FirstVisit.launched()
 	if not isNew() then return end
-	done = true
+	done, studioFirst = true, true
 	Root:SetAttribute("DevFirstVisit", nil)
 	if RunService:IsStudio() then return end
 	Root.RoundAction:FireServer("lessonDone", "tipFirstVisit")
@@ -144,5 +146,102 @@ end
 
 -- Still new (MenuController holds the Gift Calendar back until the first match is over).
 FirstVisit.isNew = isNew
+
+-- Piece 5 (Alan 2026-12-02): one goal on screen in the first match, the main goal only: "Fold a plane", then "Finish the
+-- match", a crayon tick slapped on as each is done (a match that ends first ticks "Finish the match"). A sticky note in
+-- the top left (ScreenFit.topLeft) while you're out of the desk in a running round. First match = no match finished
+-- yet; Studio saves nothing, so there it's the match after the dev button's LAUNCH.
+local GOALS = { "Fold a plane", "Finish the match" }
+local GOAL_WORDS, GOAL_PAD, GOAL_TOP, GOAL_BOTTOM = 40, 44, 74, 40 -- at 1080p: letters, side margins, under the title, bottom
+local TICK, HOLD = Vector2.new(56, 51), 2 -- the tick's size at 1080p; seconds it shows before the next goal (or the end)
+
+local function firstMatch()
+	if RunService:IsStudio() then return studioFirst end
+	local stats = profile and profile.statistics
+	return type(stats) == "table" and stats.matches == 0
+end
+
+function FirstVisit.goal(getPlane)
+	local player = Players.LocalPlayer
+	local myId = tostring(player.UserId)
+	local gui = Instance.new("ScreenGui")
+	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder, gui.Enabled = "FirstGoal", true, false, 6, false
+	gui.Parent = player:WaitForChild("PlayerGui")
+	local note = PaperUI.image(gui, "Note", Art.ingame.stickyWide, 0, 0, 10, 10, -2)
+	note.ScaleType, note.SliceCenter = Enum.ScaleType.Slice, Rect.new(120, 120, 880, 280)
+	local title = PaperUI.loud(PaperUI.words(note, "Title", "Goal", 0, 0, 10, 10, 28))
+	title.TextColor3 = Color3.fromRGB(150, 60, 40) -- (the match tip's title colour)
+	local words = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(note, "Words", "", 0, 0, 10, 10, GOAL_WORDS)))
+	words.TextColor3 = Color3.new(1, 1, 1)
+	local tick = PaperUI.image(note, "Tick", Art.trainingboard.tick, 0, 0, 10, 10, -6)
+	local tickPop, notePop = Instance.new("UIScale"), Instance.new("UIScale")
+	tickPop.Parent, notePop.Parent = tick, note
+	-- Both goals measured once; the note fits the longer, so it never changes size.
+	local measured = Vector2.new(GOAL_WORDS * 8, GOAL_WORDS * 1.35)
+	task.spawn(function()
+		local most = Vector2.zero
+		for _, text in GOALS do
+			local params = Instance.new("GetTextBoundsParams")
+			params.Text, params.Font, params.Size, params.Width = text, PaperUI.font, GOAL_WORDS, 1e5
+			local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
+			if not ok then return end
+			most = most:Max(bounds)
+		end
+		measured = most
+	end)
+
+	local step, tickedAt, snapshot, shown = 1, nil, {}, false
+	local function tickIt()
+		if tickedAt then return end
+		tickedAt, tickPop.Scale = os.clock(), 0
+		TweenService:Create(tickPop, PaperUI.POP, { Scale = 1 }):Play()
+	end
+	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
+		for _, event in ipairs(events) do
+			if step == 1 and event.kind == "death" and event.killerId == myId and event.victimId ~= myId and not event.practice then tickIt() end
+		end
+	end)
+	Root:WaitForChild("RoundView").OnClientEvent:Connect(function(view)
+		if type(view) ~= "table" then return end
+		-- The round ended with you in it: the match is finished.
+		if view.phase == "ENDING" and snapshot.phase == "ACTIVE" and step <= 2 and firstMatch() and player:GetAttribute("InMatch") then
+			step, tickedAt = 2, nil
+			tickIt()
+		end
+		snapshot = view
+	end)
+
+	RunService.RenderStepped:Connect(function()
+		if tickedAt and os.clock() - tickedAt >= HOLD then
+			step, tickedAt = step + 1, nil
+			if step > #GOALS then studioFirst = false end
+			shown = false -- (the next goal pops in)
+		end
+		local plane = getPlane()
+		local state = plane and plane.Parent and plane:GetAttribute("State")
+		local show = step <= #GOALS and state ~= nil and state ~= "DESK" and firstMatch() and player:GetAttribute("InMatch") == true
+			and plane:GetAttribute("Pinned") == nil and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("TutorialOpen")
+			and (snapshot.phase == "ACTIVE" or snapshot.phase == "ENDING" and tickedAt ~= nil)
+			and not Root:GetAttribute("OverlayOpen") and not Root:GetAttribute("PhotoMode") and not Root:GetAttribute("Cutscene")
+		gui.Enabled = show
+		if not show then shown = false; return end
+		if not shown then
+			shown, notePop.Scale = true, 0.6
+			TweenService:Create(notePop, PaperUI.POP, { Scale = 1 }):Play()
+		end
+		local s = ScreenFit.scale(ScreenFit.NOTE)
+		local size = Vector2.new(GOAL_PAD + measured.X + 16 + TICK.X + GOAL_PAD, GOAL_TOP + measured.Y + GOAL_BOTTOM) * s
+		note.Size, note.SliceScale = UDim2.fromOffset(size.X, size.Y), 0.5 * s
+		-- "Goal" left of the tape; the goal under it; the tick after the words.
+		title.Position, title.Size, title.TextSize = UDim2.fromOffset(GOAL_PAD * s, 26 * s), UDim2.fromOffset(150 * s, 36 * s), math.floor(28 * s)
+		words.Text, words.TextSize = GOALS[step], math.floor(GOAL_WORDS * s)
+		words.Position, words.Size = UDim2.fromOffset(GOAL_PAD * s, GOAL_TOP * s), UDim2.fromOffset(measured.X * s, measured.Y * s)
+		tick.Visible = tickedAt ~= nil
+		tick.Position = UDim2.fromOffset((GOAL_PAD + measured.X + 16 + TICK.X / 2) * s, (GOAL_TOP + measured.Y / 2) * s)
+		tick.Size = UDim2.fromOffset(TICK.X * s, TICK.Y * s)
+		local x, y = ScreenFit.topLeft(gui, size)
+		note.Position = UDim2.fromOffset(x + size.X / 2, y + size.Y / 2)
+	end)
+end
 
 return FirstVisit

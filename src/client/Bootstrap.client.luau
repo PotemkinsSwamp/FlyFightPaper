@@ -90,6 +90,7 @@ require(script.Parent.TouchControls).start(function() return plane end)
 require(script.Parent.Audio).start(function()return plane end)
 require(script.Parent.Tutorial).start(function()return plane end)
 require(script.Parent.MatchTips).start(function()return plane end)
+require(script.Parent.FirstVisit).goal(function()return plane end)
 require(script.Parent.DevTools).start(Menu)
 -- Playtime chart: tell the server the player is here (any key, click, mouse move or touch), at most every 20 s.
 -- With no note for 2 minutes the server stops counting playtime (docs/plan/PLAYTIME-REWARDS-PLAN.md).
