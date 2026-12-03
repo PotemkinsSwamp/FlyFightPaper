@@ -46,7 +46,9 @@ real match starts around minute 4 to 6.
    as below.**
    - **The throw.** Today LAUNCH sends the plane off the desk with no throw. Instead, the back of the desk hangar opens
      (so it makes sense how the plane gets out), your kid leans down, reaches in, grabs the plane, lifts it and throws
-     it down the runway; the camera rides behind it as it leaves the hand, then you fly. A click or tap skips it at
+     it down the runway. **Dramatic, not soft** (Alan 2026-12-02, after showing a hit game's throw): the camera watches
+     the grab from inside the hangar, is carried over the kid's shoulder for a big wind-up, rides the plane out, then
+     zooms into the chase view and you fly. A click or tap skips it at
      any point (you launch at once), and Settings has a switch to turn it off (my pick: both). It has to look really
      good on every avatar body, so the way it's made is tested first (below; [log](../workshop/launch-throw.md)). Built on Fable 5.2 (Alan).
    - **The fold cam** (Alan's idea). When you're folded, the camera swings to the plane that got you: it does a short

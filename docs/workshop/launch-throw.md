@@ -20,19 +20,40 @@ final build is done on Fable 5.2.
   shoulder.
 - Decorations have CanQuery off: raycasts miss them; measure from part sizes or pictures.
 
-## Shot card (my timings; full version, about 1.5 s to the release)
-The kid's feeling: eager to fly. Quick, confident, a little showy.
+## What makes a hit's throw dramatic (Alan's recording, 2026-12-02)
+Alan showed Throw Food for Animals' throw (his own Studio-free recording, 25 s; frames read at 15 a second) and
+called our first reference video "very soft". What theirs does, beat by beat; a reference for the drama, not a look
+to copy:
+- **The camera does most of it.** From the over-the-shoulder aim view it cuts to low and close in front of the
+  character, wide lens, the body filling the screen; it swings round them during the wind-up; at the release it whips
+  off after the food with a white streak behind it, then rides behind the food down the course.
+- **A big body move:** crouch, twist, throwing arm far back, then a whole-body lunge. About 0.75 s from the cut to
+  the release.
+- **Then a new point of view:** the landing is seen from the ground, the animal coming in to grab the food, with a
+  rising count and a reveal.
+- **They swap the body:** the thrower is a plain blocky body still wearing the player's hat and shirt (Alan: "they
+  couldn't make that animation work with any model").
 
-| Time | The kid | The plane | The camera |
+## Shot card (Alan's staging, 2026-12-02; full version, about 1.8 s to the release)
+Alan: "you see your character reach in, grab it, pull it back, the camera moves behind the shoulder ... your
+perspective is the paper airplane ... it's moving as it's being thrown. It throws, and then the camera zooms in and
+then you take the perspective of the plane and you're flying." The kid's feeling: power, like a pitcher. My picks,
+his to change: the first camera sits inside the hangar looking out at the kid (the plane's own view, as theirs takes
+the animal's), and the kid lifts off the seat on the throw.
+
+| Time | What you see (the camera) | The kid | The plane |
 |---|---|---|---|
-| 0 to 0.3 | Sits up, hands on the desk either side of the hangar; the hangar's back swings open | In the hangar, nose to the runway | Low over the kid's right shoulder |
-| 0.3 to 0.7 | Leans forward and down, right hand into the open back | | |
-| 0.7 to 0.9 | Pinches the plane under the wings, slides it back out | In the hand | |
-| 0.9 to 1.3 | Sits up tall, plane beside the right ear, nose forward, elbow back; a short hold at the top | | |
-| 1.3 to 1.5 | Throws forward and a little up, over the hangar, down the runway | Leaves the hand at about 1.45 | Leaves the kid with the plane, riding behind it |
-| 1.5 to 1.9 | Follow-through: arm out, pointing after the plane, leaning forward | Flying | Then you fly |
+| 0 to 0.4 | Swings round inside the hangar to face its back as it flips open: the kid's face looms in the opening. Low, wide lens | Leans in, eyes on the plane | In the hangar |
+| 0.4 to 0.8 | The kid's hand shoots in at you and grabs; a small shake | Lunges, hand deep in, pinches it | Grabbed |
+| 0.8 to 1.3 | Carried with the plane: yanked back out and up to just behind the throwing shoulder; the plane in front of you, the runway ahead | Pulls it far back past the ear, elbow high, body twisted, leaning back | In the hand, nose to the runway |
+| 1.3 to 1.6 | A held beat, slowly pushing in | Coiled at the top | |
+| 1.6 to 1.8 | Rushes forward with the plane, speed streaks | Explodes forward, lifts off the seat, arm whips over; lets go at about 1.75 | Leaves the hand |
+| 1.8 to 2.3 | Zooms in behind the plane into the chase view | Follow-through, pointing after it, at the edge of the picture | You fly |
 
-A click or tap skips it at any point; Settings can turn it off.
+A click or tap skips it at any point; Settings can turn it off. Bodies: Alan is open to a swap like theirs if odd
+bodies break it, but on 2026-11-21 he ruled out a plain body on the winners' stand ("people won't see their character
+model", [decision](../decisions/2026-11-21-plane-stays-in-the-hand.md)). So the bake-off tries both: the player's own
+body, and a plain one wearing their head, hair, hats and clothes; he picks.
 
 ## Method 1: Roblox's own generator (2026-12-02)
 `generate_animation` (the Studio link) with Alan's own words ("reach in and grab it, kind of move down ... pick it
@@ -67,7 +88,45 @@ hold by the ear, no snap. Both clips kept at `ServerStorage.RBX_ASSISTANT_ANIMGE
 **Result** (Gemini API, `tools/gemini_video.py`, 360p, about $0.28): `.planning/launch-throw/gemini-1.mp4`. A good
 reference: it reaches into the tunnel's open end at 3-5 s, pinches and slides the plane out, holds it by the right ear
 (5.5-6.5 s, longer than the card), throws at about 6.5-7 s and points after it to about 9.5 s; the left hand stays on
-the desk. The tunnel is drawn as a whole cylinder, which doesn't matter for the arm. Next: turn it into an animation.
+the desk. The tunnel is drawn as a whole cylinder, which doesn't matter for the arm. **Alan: too soft; it has to
+be dramatic** (above). Not used.
+
+**Second round (waiting on Alan's go; 360p, about 35 cents each).** Two videos: one with the moving camera, so Alan
+can judge the drama before anything is built, and one with a fixed camera for the body, to build from.
+
+*A. The camera (15 s):*
+> One continuous 15-second cinematic shot, no cuts; the camera moves. A simple smooth grey mannequin child sits on a
+> small school chair at a plain light-wood school desk in a big bright classroom. On the desk, right in front of the
+> child, lies a white paper tunnel shaped like half a cylinder lying on its side, about one and a half times as wide as
+> the child's shoulders and as tall as the child's forearm is long, open at both ends; one open end faces the child.
+> Inside it sits a small white folded paper airplane, about two-thirds as long as the child's forearm, nose pointing
+> away from the child. Hard rules: only the child's right hand touches the plane; the plane stays the same folded
+> paper airplane and never changes shape; the child stays at the desk. 0 to 3 s: the camera sits low inside the
+> tunnel beside the plane, wide lens, looking back out through the open end at the child; the child leans in, face
+> filling the opening, eager. 3 to 4.5 s: the child's right hand shoots into the tunnel straight at the camera and
+> pinches the plane under the wings; a small camera shake on the grab. 4.5 to 7.5 s: the camera is carried with the
+> plane: yanked back out of the tunnel and swung up and round to just behind and above the child's right shoulder, so
+> the plane sits in the lower front of the picture and the long desk stretches ahead; the child pulls the plane far
+> back past the right ear, elbow high, torso twisted, leaning back, coiled like a baseball pitcher. 7.5 to 9 s: a held
+> beat at the top, the camera slowly pushing in, tense. 9 to 10 s: the throw: the child explodes forward, lifting off
+> the seat, the whole upper body lunging over the desk, the right arm whipping over the top; the camera rushes forward
+> with the plane as it leaves the hand, white speed streaks at the edges of the picture. 10 to 15 s: the camera closes
+> in right behind the gliding plane and follows it as it soars off the front of the desk and across the classroom;
+> behind it, the child's arm stretched out, pointing after it, slides out of the picture. The feeling: dramatic,
+> explosive, powerful: a big wind-up and a mighty throw.
+
+*B. The body (15 s; the camera as the first video's, fixed):*
+> One continuous 15-second shot, fixed camera, no cuts. [The first video's set, camera, tunnel and plane, word for
+> word.] Hard rules: only the child's right hand touches the plane; the plane stays the same folded paper airplane and
+> never changes shape. 0 to 2 s: sits upright, eager, hands on the desk either side of the tunnel, looking at the
+> plane. 2 to 3.5 s: lunges forward and down and drives the right hand deep into the open end of the tunnel.
+> 3.5 to 4.5 s: pinches the plane's body under the wings and yanks it back out. 4.5 to 7 s: a big wind-up like a
+> baseball pitcher: pulls the plane far back past the right ear, elbow high, torso twisted to the right, leaning back,
+> the left arm pointing straight ahead down the desk. 7 to 8.5 s: holds, coiled and tense. 8.5 to 9.3 s: explodes:
+> lifts up off the seat, the whole upper body lunging forward over the desk, the right arm whipping over the top and
+> releasing the plane forward and a little up, the left arm pulling in. 9.3 to 12 s: big follow-through: leaning far
+> over the desk, the right arm stretched far forward, pointing after the plane as it glides out of frame. 12 to 15 s:
+> drops back onto the seat, pleased. The feeling: dramatic and powerful, not gentle.
 
 ## Method 3: hand-made with reach-for-the-target joints
 Key poses from the shot card; the right hand is placed on the plane (in the hangar, then by the ear, then at the
