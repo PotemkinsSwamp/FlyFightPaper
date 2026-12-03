@@ -16,6 +16,19 @@ to fly!"); at the desk: Switch to presets, then Fighter ("Pick a plane. Fighter 
 LAUNCH (or Enter) at any point ends it, saved as `tipFirstVisit` with `tipDesk`; Match Tips wait while it shows. On a
 first visit the Gift Calendar is held back until the first match's report card has been read (3 s after it, over the
 game). Studio saves nothing, so there it shows only after **Dev: first visit** (F8 column).
+**Hints while flying and one goal (built 2026-12-03, pieces 4-5; seen in Claude's Play run at 2177 x 824,
+[hints](../../.planning/first-minutes/hints-play.jpg), [goal note](../../.planning/first-minutes/goal-note-play.jpg); not
+yet OK'd by Alan or seen at phone size).** Three hints use the match tip's note plus the lessons' crayon arrow, which
+points at the thing, or from an oval just inside the screen's edge (clear of the HUD's corners) the way to turn when it's
+off screen, nudging that way: Lift under a quarter with a fan nearer than your desk, "Fly through the fan for Lift."
+(`tipFan`); badly torn (under 30%, the HUD's red edge) or low Lift with the desk nearer, "Land at your desk to refill and
+repair." (`tipRefill`, the arrow at where your plane sat before LAUNCH); no enemy on screen for 10 s, "Enemy planes are
+this way!" (`tipEnemy`, the nearest flying enemy). Each goes after 8 s or once done, comes back at most every 20 s (not
+held back by other tips) and is saved only when done: through a fan, landing, a first fold. They replace the low-Lift
+tip (`tipLift`, kept in saves) and are skipped after Flight School (fan and desk). In the first match (no match
+finished; Studio: after the dev button's LAUNCH) a sticky note in the top left (`FirstVisit.goal`, white letters) says
+"Goal: Fold a plane", then "Finish the match"; the green crayon tick pops on as each is done (a round that ends first
+ticks "Finish the match"), and the last tick shows over the start of the winners' "Pencils down!".
 **Beginners' rooms from the door (built 2026-12-03, only testable published;
 [decision](../decisions/2026-12-03-beginners-rooms-and-friends-first.md)).** Every public room is a beginners' room,
 so a new player never moves. Once a save loads (`Matchmaking:arrived`), anyone else goes to a room of their class
@@ -222,8 +235,8 @@ air, the gun range sent, and how far and where each passed the nearest enemy's c
 | `src/server/RangeStage.luau` | The Range's puppet-theatre stage built from the painted pieces, measured from the concept; its controls (row plates, score card, Reset, Menu note, the menu on strings) |
 | `tests/unit/RangeAccuracy.spec.luau` | Fires ~3,700 shots dead on the lead ring at every Range target, row, difficulty and steady weapon; all must hit |
 | `src/client/RangeNotes.luau` | The Range's first-visit sticky notes and their arrows |
-| `src/client/MatchTips.luau` | Match Tips: the one-line notes in your first real matches, each shown once |
-| `src/client/FirstVisit.luau` | A brand-new account's first visit: the crayon frame, arrow and one-line note at Play, then the desk's Switch to presets, Fighter and LAUNCH |
+| `src/client/MatchTips.luau` | Match Tips: the one-line notes in your first real matches, each shown once; the hints with an arrow to the nearest fan, your desk or an enemy, until done once |
+| `src/client/FirstVisit.luau` | A brand-new account's first visit: the crayon frame, arrow and one-line note at Play, then the desk's Switch to presets, Fighter and LAUNCH; the first match's goal note |
 | `src/client/RangeBoard.luau` | The Range's controls: the crosshair as cursor, the menu dropping and pulling up, score card, rings, keys 1-5 |
 | `src/server/RoundRuntime.luau` | Tutorial room: no rounds or bots; first-join routing; practice flights |
 | `src/server/Matchmaking.luau` | Rooms by level: moves a non-beginner out of a public (beginners') room on arrival, friends first; tutorial rooms and back |

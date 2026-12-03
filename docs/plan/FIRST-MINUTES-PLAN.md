@@ -2,7 +2,7 @@
 Charts pick 3 ([charts plan](CHARTS-RESEARCH-PLAN.md#results-what-we-change-2026-12-01-alans-picks)): Roblox counts a
 player who leaves inside one minute, or inside three, against us
 ([how Roblox picks games](../research/ROBLOX-DISCOVERY-2026-12-01.md)). Its advice: fun fast, the essentials taught,
-goals on screen, a moment of joy, a starter gift. **Status: approved (Alan 2026-12-02, [decision](../decisions/2026-12-02-first-visit-guided.md)); the throw is built and approved in Play with Alan's own sounds (2026-12-03, [notes](../playtests/2026-12-02-launch-throw-first-play.md)); pieces 1-3 built and OK'd 2026-12-03 (piece 2 only testable published: [tutorial](../systems/tutorial.md)); the throw's double-plane fault fixed (Alan: "its good"). Next: pieces 4-5, pictures first. The rest not built.**
+goals on screen, a moment of joy, a starter gift. **Status: approved (Alan 2026-12-02, [decision](../decisions/2026-12-02-first-visit-guided.md)); the throw is built and approved in Play with Alan's own sounds (2026-12-03, [notes](../playtests/2026-12-02-launch-throw-first-play.md)); pieces 1-3 built and OK'd 2026-12-03 (piece 2 only testable published: [tutorial](../systems/tutorial.md)); the throw's double-plane fault fixed (Alan: "its good"). Pieces 4-5 built 2026-12-03, Play pictures to Alan ([tutorial](../systems/tutorial.md)). The rest not built.**
 The first note's four changes were not OK'd (Alan 2026-12-02: research first). This one follows his direction (the menu
 first with arrows to Play, presets and LAUNCH; teaching while flying with hints you can ignore; lively moments like
 the new hits' first actions; a choice after the first match) and the

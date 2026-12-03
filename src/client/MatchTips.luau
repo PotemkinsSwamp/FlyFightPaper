@@ -134,10 +134,11 @@ function Tips.start(getPlane)
 		local rel = workspace.CurrentCamera.CFrame:PointToObjectSpace(world)
 		local way = Vector2.new(rel.X, -rel.Y)
 		way = way.Magnitude > 1e-3 and way.Unit or Vector2.new(0, 1)
+		-- On an oval just inside the screen's edge: it hugs the middle of each side and keeps out of the corners, where
+		-- the flight HUD sits (Lift and Health, the weapons, the menu, the kill feed).
 		local middle = gui.AbsoluteSize / 2
-		local room = middle - Vector2.new(90, 90) * s
-		local reach = math.min(room.X / math.max(math.abs(way.X), 1e-3), room.Y / math.max(math.abs(way.Y), 1e-3))
-		local at = middle + way * reach
+		local room = middle - Vector2.new(80, 110) * s
+		local at = middle + way / math.sqrt((way.X / room.X) ^ 2 + (way.Y / room.Y) ^ 2)
 		arrow.Position, arrow.Rotation = UDim2.fromOffset(at.X, at.Y), math.deg(math.atan2(way.Y, way.X))
 	end
 

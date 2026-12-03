@@ -176,18 +176,15 @@ function FirstVisit.goal(getPlane)
 	local tick = PaperUI.image(note, "Tick", Art.trainingboard.tick, 0, 0, 10, 10, -6)
 	local tickPop, notePop = Instance.new("UIScale"), Instance.new("UIScale")
 	tickPop.Parent, notePop.Parent = tick, note
-	-- Both goals measured once; the note fits the longer, so it never changes size.
-	local measured = Vector2.new(GOAL_WORDS * 8, GOAL_WORDS * 1.35)
+	-- Each goal's words measured once; the note fits them (each goal pops in on its own note).
+	local sizes = {}
 	task.spawn(function()
-		local most = Vector2.zero
-		for _, text in GOALS do
+		for i, text in GOALS do
 			local params = Instance.new("GetTextBoundsParams")
 			params.Text, params.Font, params.Size, params.Width = text, PaperUI.font, GOAL_WORDS, 1e5
 			local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
-			if not ok then return end
-			most = most:Max(bounds)
+			sizes[i] = ok and bounds or Vector2.new(#text * GOAL_WORDS * 0.5, GOAL_WORDS * 1.35)
 		end
-		measured = most
 	end)
 
 	local step, tickedAt, snapshot, shown = 1, nil, {}, false
@@ -203,8 +200,8 @@ function FirstVisit.goal(getPlane)
 	end)
 	Root:WaitForChild("RoundView").OnClientEvent:Connect(function(view)
 		if type(view) ~= "table" then return end
-		-- The round ended with you in it: the match is finished.
-		if view.phase == "ENDING" and snapshot.phase == "ACTIVE" and step <= 2 and firstMatch() and player:GetAttribute("InMatch") then
+		-- The round ended with you in it (its short ENDING may not reach us): the match is finished.
+		if view.phase ~= "ACTIVE" and snapshot.phase == "ACTIVE" and step <= 2 and firstMatch() and player:GetAttribute("InMatch") then
 			step, tickedAt = 2, nil
 			tickIt()
 		end
@@ -219,10 +216,12 @@ function FirstVisit.goal(getPlane)
 		end
 		local plane = getPlane()
 		local state = plane and plane.Parent and plane:GetAttribute("State")
-		local show = step <= #GOALS and state ~= nil and state ~= "DESK" and firstMatch() and player:GetAttribute("InMatch") == true
+		-- (the last tick shows over the first moments of the winners' cutscene, wherever your plane is)
+		local finished = step == #GOALS and tickedAt ~= nil
+		local show = step <= #GOALS and state ~= nil and (state ~= "DESK" or finished) and firstMatch() and player:GetAttribute("InMatch") == true
 			and plane:GetAttribute("Pinned") == nil and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("TutorialOpen")
-			and (snapshot.phase == "ACTIVE" or snapshot.phase == "ENDING" and tickedAt ~= nil)
-			and not Root:GetAttribute("OverlayOpen") and not Root:GetAttribute("PhotoMode") and not Root:GetAttribute("Cutscene")
+			and (snapshot.phase == "ACTIVE" or finished)
+			and not Root:GetAttribute("OverlayOpen") and not Root:GetAttribute("PhotoMode") and (finished or not Root:GetAttribute("Cutscene"))
 		gui.Enabled = show
 		if not show then shown = false; return end
 		if not shown then
@@ -230,6 +229,7 @@ function FirstVisit.goal(getPlane)
 			TweenService:Create(notePop, PaperUI.POP, { Scale = 1 }):Play()
 		end
 		local s = ScreenFit.scale(ScreenFit.NOTE)
+		local measured = sizes[step] or Vector2.new(GOAL_WORDS * 8, GOAL_WORDS * 1.35)
 		local size = Vector2.new(GOAL_PAD + measured.X + 16 + TICK.X + GOAL_PAD, GOAL_TOP + measured.Y + GOAL_BOTTOM) * s
 		note.Size, note.SliceScale = UDim2.fromOffset(size.X, size.Y), 0.5 * s
 		-- "Goal" left of the tape; the goal under it; the tick after the words.
