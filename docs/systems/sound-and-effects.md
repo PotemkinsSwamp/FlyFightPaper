@@ -17,17 +17,15 @@ The children are heard only while you're out flying in a match: not at the desk,
 Stage 7 sounds are in, including every sound note from the 2026-10-13 playtest. Waiting on Alan's ears for the
 final loudness balance. Death looks wait on his eyes.
 
-**The launch throw's sounds (Alan's own, 2026-12-03; not yet heard in Play):** the music fades out for the throw and
+**The launch throw's sounds (Alan's own, 2026-12-03; heard in Play: "it sounded fine"):** the music fades out for the throw and
 swells back after. Five sounds Alan made and cut to the picture himself, at his timing (seconds after LAUNCH,
 `Moves.EVENTS` in `src/shared/LaunchThrowMoves.luau`): paper flaps on the click, the grab at 0.45 as the arm shoots
 in, a bass thump at 0.85 as the hand closes, silence through the pull-back, the slam at 2.0 (a reversed door slam
 with the bass thump under it, peaks together, mixed into one file), the long throw at 2.44. All at one loudness, as
 in his edit (`throwDoors`, `throwGrab`, `throwThump`, `throwSlam`, `throwGo` in `src/client/Audio.luau`; played by
 `src/client/LaunchThrow.luau`; files, Roblox's upload answers in `assets/audio/launch-throw/`; his originals and his
-edited video in `.planning/launch-throw/sounds/alan-2026-12-03/`). **Licence, open:** four were made on Mirelo's free
-plan, which its terms keep to non-commercial use with a visible credit to Mirelo; fine while the game is private,
-and before any public release Alan either buys Mirelo credits (that unlocks commercial use) or the four are
-replaced. The reversed door slam is Pixabay's (free for games). The library sounds tried before (dev buttons) are
+edited video in `.planning/launch-throw/sounds/alan-2026-12-03/`). **Licence:** some were made in Mirelo, where Alan has bought credits (that is what allows commercial use in
+its terms); the reversed door slam is Pixabay's (free for games). The library sounds tried before (dev buttons) are
 gone. [What Alan asked for](../playtests/2026-12-02-launch-throw-first-play.md).
 
 ## Rules

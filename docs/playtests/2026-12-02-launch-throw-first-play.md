@@ -53,6 +53,7 @@ and the slam are on the buttons; outside sounds wait for his yes to each downloa
 and cut them to a silent clip of the throw; their timing was read off his edit and they went in as they were
 ([what plays when](../systems/sound-and-effects.md)). In Play: **"it's good. Let's move on from this"**: the launch
 throw is done. His note on the route: Mirelo "was a pain and took a long time i wouldnt go this route again".
-Left open, not asked for: Mirelo's free-plan licence before a public release (same page).
+Later the same day: the sounds "sounded fine"; with Settings > Launch throw Off there was no throw, as meant.
+The licence is settled: Alan bought Mirelo credits, and not all five came from Mirelo.
 
 Back to [playtests](README.md)
