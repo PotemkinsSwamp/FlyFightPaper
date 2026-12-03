@@ -107,8 +107,12 @@ local definitions={
  -- sounds like a whip", a whoosh on the pull-back, a slam as it stops, the big whoosh of the throw). First picks from
  -- sounds already in the game, re-pitched; not yet heard by him: the card flap low, the zip-by high and short, the
  -- airy pass-by, Book Kicker's thud low, the eraser's whoosh with the zip-by under it. Loud: the music is off then.
- throwDoors={99441125733451,.8,1.2,.34},throwGrab={9120989898,2.3,1.4,.22},throwPull={9125356690,1.5,1,.75},
- throwSlam={122025266957849,.75,1.8,.3},throwGo={9125648149,1.15,1.6,.8,after={"throwZip",.04}},throwZip={9120989898,.85,1.3,.6},
+ -- After his second Play (same night: the grab "not an actual whip sound ... a dramatic grab", "the whoosh sound is
+ -- too strong", "not enough slamming"): the grab is Camera Flick's hand slap, low, with a short paper rustle; both
+ -- whooshes much quieter; the slam louder and lower with a boom under it. Still stand-ins until he picks by ear.
+ throwDoors={99441125733451,.8,1.2,.34},throwGrab={9114771792,.8,1.8,.35,after={"throwGrabPaper",0}},throwGrabPaper={9125724963,1.6,.7,.2},
+ throwPull={9125356690,1.5,.45,.75},throwSlam={122025266957849,.6,2.6,.4,after={"throwSlamBoom",0}},throwSlamBoom={"impact_explosion_03.mp3",.8,.7,.6},
+ throwGo={9125648149,1.15,.8,.8,after={"throwZip",.04}},throwZip={9120989898,.85,.6,.6},
  ggClap={9114772106,1,1.6,.9},napPop={9113263758,1.8,1.5,.3},napSnore={9113861981,1,1.4,2.2},fold={9125724963,1.4,1.4,.5},
 }
 -- Sounds with a position are heard from that spot in the room (3D: louder and on that side when it's near you);
@@ -206,16 +210,19 @@ function Audio.start(getPlane)
    and plane:GetAttribute("Pinned")==nil and not inLesson() and not Root:GetAttribute("OverlayOpen")
  end
  -- The winners' moment has its own sound (WinnersSound): the match music fades out over its banner and comes back after.
+ local wasThrowing=false
  local function volumes()
   local winners=Root:GetAttribute("WinnersMoment")==true
-  -- The launch throw (LaunchThrow sets Cutscene): the music is gone within a quarter of a second, and comes back
-  -- after (Alan 2026-12-02: "we just don't want the music to be around when the animation happens").
+  -- The launch throw (LaunchThrow sets Cutscene): the music fades out in under half a second and swells back over
+  -- two seconds after (Alan 2026-12-02: "we just don't want the music to be around when the animation happens";
+  -- then, of a quarter-second cut both ways: "it feels like the music just turns on and off").
   local throwing=not winners and Root:GetAttribute("Cutscene")==true
+  local back=wasThrowing and not throwing;wasThrowing=throwing
   game:GetService("TweenService"):Create(ambience,glide,{Volume=(inClassroom() and .08 or 0)*(Root:GetAttribute("SoundVolume") or 1)}):Play()
   -- A moment over the menu (a gift arriving, the unlock backpack) turns the music right down, like the dimmed board
   -- behind it (Alan 2026-11-13), so its own sounds are heard.
   local quiet=Root:GetAttribute("MusicQuiet")==true
-  game:GetService("TweenService"):Create(music,throwing and TweenInfo.new(.25) or winners and TweenInfo.new(1.2) or quiet and TweenInfo.new(.5) or glide,{Volume=((winners or throwing) and 0 or inLesson() and .067 or .2)*(quiet and .1 or 1)*(Root:GetAttribute("MusicVolume") or 1)}):Play()
+  game:GetService("TweenService"):Create(music,throwing and TweenInfo.new(.4,Enum.EasingStyle.Sine,Enum.EasingDirection.Out) or back and TweenInfo.new(2,Enum.EasingStyle.Sine,Enum.EasingDirection.In) or winners and TweenInfo.new(1.2) or quiet and TweenInfo.new(.5) or glide,{Volume=((winners or throwing) and 0 or inLesson() and .067 or .2)*(quiet and .1 or 1)*(Root:GetAttribute("MusicVolume") or 1)}):Play()
  end
  Root:GetAttributeChangedSignal("MusicQuiet"):Connect(volumes)
  Root:GetAttributeChangedSignal("MusicVolume"):Connect(volumes);Root:GetAttributeChangedSignal("SoundVolume"):Connect(volumes)
