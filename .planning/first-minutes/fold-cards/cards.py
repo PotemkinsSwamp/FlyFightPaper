@@ -114,6 +114,9 @@ def put(picture, piece, x, y, turn=0, shadow=0):
 LOOKS = __import__("json").load(open(ROOT / "config/looks.json"))
 PLATE = Image.open(ROOT / "assets/ui/hangarshelf/ready/stat-label.png").convert("RGBA")  # torn white paper, 3.5:1
 BROWN = (206, 150, 104)
+# The plates as the game draws them (src/client/FoldCam.luau KIND, NAME, SMALL): top (the name's: its middle), width,
+# letter size. Alan 2026-12-04: the words bigger.
+KIND, NAME, SMALL = (16, 150, 30), (100, 262, 40), 33
 OWN = ROOT / ".planning/skins"
 
 
@@ -180,9 +183,9 @@ def look_card(texture, kind, name, flip):
     """A skin's or trail's card, 350x192 as the fold cam shows it: the printed paper, and on top two small plates
     (what it is, then its name), centred, leaving most of the print showing (Alan's sketch)."""
     card = bake(texture, flip).resize((350, 192), Image.LANCZOS)
-    top, low = plate(kind, 124, 24, flip), plate(name, 216, 31, not flip, least=27)
-    put(card, top, (350 - top.width) / 2, 22, turn=(-1.5 if flip else 1.5), shadow=3)
-    put(card, low, (350 - low.width) / 2, 98 - low.height / 2, turn=(1.2 if flip else -1.2), shadow=3)
+    top, low = plate(kind, KIND[1], KIND[2], flip), plate(name, NAME[1], NAME[2], not flip, least=SMALL)
+    put(card, top, (350 - top.width) / 2, KIND[0], turn=(-1.5 if flip else 1.5), shadow=3)
+    put(card, low, (350 - low.width) / 2, NAME[0] - low.height / 2, turn=(1.2 if flip else -1.2), shadow=3)
     return card
 
 
@@ -225,20 +228,25 @@ def in_box():
 
 
 def pack():
-    """The 41 prints without plates (the game draws those), 18 a sheet (3 x 6 cells of 341x170, the card's shape a
-    little squashed; the box stretches it to 350x192), skins then trails in config order: pack-1..3.png for upload."""
+    """The 41 prints without plates (the game draws those), 15 a sheet (3 x 5 cells of 341x187 every 341x204: the
+    card's own shape at the size the box shows it, so it is not blown up and stays crisp), skins then trails in config
+    order: pack-1..3.png for upload."""
     prints = [bake(skin_print(s["id"]), i % 2 == 1) for i, s in enumerate(LOOKS["skins"])]
     prints += [bake(trail_print(i), i % 2 == 0) for i in range(len(LOOKS["trails"]))]
-    for n in range(0, len(prints), 18):
+    for n in range(0, len(prints), 15):
         out = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
-        for k, one in enumerate(prints[n:n + 18]): out.paste(one.resize((341, 170), Image.LANCZOS), (k % 3 * 341, k // 3 * 170))
-        out.save(HERE / f"pack-{n // 18 + 1}.png")
+        for k, one in enumerate(prints[n:n + 15]): out.paste(one.resize((341, 187), Image.LANCZOS), (k % 3 * 341, k // 3 * 204))
+        out.save(HERE / f"pack-{n // 15 + 1}.png")
         ground = Image.new("RGBA", out.size, (98, 122, 148, 255)); ground.alpha_composite(out)
-        ground.convert("RGB").save(HERE / f"pack-{n // 18 + 1}-look.jpg", quality=90)
+        ground.convert("RGB").save(HERE / f"pack-{n // 15 + 1}-look.jpg", quality=90)
 
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["pack"]: pack()
+    if sys.argv[1:2] == ["plates"]:  # the plate colour options, all 41 cards each
+        for tag, colour in (("kraft", BROWN), ("walnut", (122, 82, 54)), ("charcoal", (58, 54, 52))):
+            BROWN = colour
+            page(skin_cards() + [None] + trail_cards(), HERE / f"plates-{tag}.jpg", cols=6)
     if sys.argv[1:2] == ["skins"]: page(skin_cards(), HERE / "skin-cards.jpg")
     if sys.argv[1:2] == ["trails"]: page(trail_cards(), HERE / "trail-cards.jpg")
     if sys.argv[1:2] == ["all"]: page(skin_cards() + [None] + trail_cards(), HERE / "all-cards.jpg", cols=6)

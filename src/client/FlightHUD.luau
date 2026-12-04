@@ -756,7 +756,11 @@ function HUD.start(getPlane, action)
 			foldOffer.step(plane:GetAttribute("State"),Root:GetAttribute("OverlayOpen")==true or Root:GetAttribute("PhotoMode")==true or (roundEnd~=nil and roundEnd.Cover.Visible))
 		end
 		picker.Visible=inHangar and desk.sheet.Visible and Players.LocalPlayer:GetAttribute("Dev")==true and Players.LocalPlayer:GetAttribute("DevShown")==true -- Studio, or the owner's account live (server-set); F8 shows it (DevTools)
-		gui.Enabled=shown and not inHangar and not Root:GetAttribute("WinnersMoment") -- (the report card's row sits where the weapon slip is)
+		-- The fold cam: only the match strip and the kill feed stay over the shot (Alan 2026-12-04: no Lift, Health,
+		-- weapons or news note; its box says what happens next).
+		local foldCam=Players.LocalPlayer.PlayerGui:FindFirstChild("FoldCam")
+		local watching=foldCam~=nil and foldCam.Enabled
+		gui.Enabled=shown and not inHangar and not Root:GetAttribute("WinnersMoment") and not watching -- (the report card's row sits where the weapon slip is)
 		matchInfo.Enabled=shown
 		-- The match strip is centred unless that runs into the Menu button: then just right of its real edge (phones).
 		-- The kill feed starts level with the match strip, four slips, on a phone too (Alan 2026-10-29); at the desk too.
@@ -771,7 +775,7 @@ function HUD.start(getPlane, action)
 			piece.Position, piece.Fit.Scale = UDim2.new(0.5, x, 0, y), fit
 		end
 		-- At the desk only the match strip shows up top: the desk's own note carries the news.
-		if inHangar then status.Visible, threat.Visible, lockInfo.Visible = false, false, false end
+		if inHangar or watching then status.Visible, threat.Visible, lockInfo.Visible = false, false, false end
 		if not gui.Enabled then return end
 		-- Outline other planes so they read at range: orange for enemies, blue for teammates.
 		for _, other in ipairs(planes:GetChildren()) do

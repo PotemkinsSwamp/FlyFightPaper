@@ -47,16 +47,23 @@ local LEAD = math.rad(4) -- the folder sits this far off the middle of the pictu
 -- on two small brown plates (Alan's sketch, 2026-12-04; docs/decisions/2026-12-04-fold-cam-cards-printed-pictures.md).
 -- Skins and trails have no direct sale yet: no button.
 local BOX_AT, POP = 0.15, 0.25 -- seconds after the camera arrives; its pop-in
-local BOX_W, BOX_H = 1168, 468
+local BOX_W, BOX_H = 1168, 466
 local SIDE, MIDDLE, GAP, ROW = Vector2.new(350, 192), Vector2.new(420, 192), 24, 192 -- the cards' sizes; the row's bottom edge
 local UNDER = 198 -- where the weapon's Buy (or "You have it") starts, under its card
+local BUY = Vector2.new(400, 100) -- its strip (the strip's own shape, never stretched; Alan 2026-12-04: bigger words)
+-- Under it one line, the rank then the name (Alan 2026-12-04: the rank in front of the name, not a line of its own),
+-- then "Tap to refold" on a paper that darkens from light to deep green over the wait before you may refold (a
+-- reload: no numbers, the colour counts it). Deeper than the Buy's green, which means "buy".
+local WHO, AGAIN = 304, 368 -- their tops
+local WAITING, READY = Color3.fromRGB(214, 240, 206), Color3.fromRGB(34, 96, 52)
 local WHITE, YELLOW = Color3.new(1, 1, 1), Color3.fromRGB(255, 222, 40)
 -- The printed cards. The prints: sheets of 18 cells (3 x 6 of 341 x 170), skins then trails in the config's order
 -- (.planning/first-minutes/fold-cards/cards.py pack). The plates: the Hangar's white label paper in plain brown, its
--- own shape (never stretched): what it is, then the name; a long name drops to SMALL, then its plate grows.
+-- own shape (never stretched): what it is, then the name; a long name drops to SMALL, then its plate grows (Alan
+-- 2026-12-04: bigger words; the sizes match cards.py's KIND, NAME, SMALL).
 local CELL, PER, ACROSS = Vector2.new(341, 170), 18, 3
 local BROWN, PLATE = Color3.fromRGB(206, 150, 104), 313 / 90
-local KIND, NAME, SMALL, EDGE = { 22, 124, 24 }, { 98, 216, 31 }, 27, 44 -- top (the name's: middle), width, letters; paper kept round the words
+local KIND, NAME, SMALL, EDGE = { 16, 150, 30 }, { 100, 262, 40 }, 33, 44 -- top (the name's: middle), width, letters; paper kept round the words
 
 local FoldCam = {}
 local planes = workspace:WaitForChild("Planes")
@@ -101,18 +108,21 @@ function FoldCam.start(getPlane)
 		label.TextColor3, label.TextXAlignment = colour, Enum.TextXAlignment.Center
 		return label
 	end
-	local name = floating("Name", "", 290, 74, 68, YELLOW)
-	local rank = floating("Rank", "", 364, 46, 42, WHITE)
-	local again = floating("Refold", "Tap to refold", 414, 52, 48, WHITE)
+	local name = floating("Name", "", WHO, 62, 56, YELLOW)
+	local AGAIN_W = 340
+	local againPaper = PaperUI.image(box, "RefoldPaper", Assets.hangarShelf.statLabel, (BOX_W - AGAIN_W) / 2, AGAIN, AGAIN_W, AGAIN_W / PLATE)
+	againPaper.ScaleType = Enum.ScaleType.Stretch -- (sized to its own shape)
+	local again = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(againPaper, "Refold", "Tap to refold", 0, 0, AGAIN_W, AGAIN_W / PLATE, 44)))
+	again.Size, again.TextColor3, again.TextXAlignment = UDim2.fromScale(1, 1), WHITE, Enum.TextXAlignment.Center
 	-- One rarity card, its bottom on the row's line: a line saying what it is, the thing's name under it as big as
 	-- fits (the binder's cards scale their names the same way). `left`: room kept for a picture. Returns card and name.
 	local function card(key, x, size, what, left)
 		local paper = PaperUI.image(box, key, Assets.hangar.cardWide, x, ROW - size.Y, size.X, size.Y)
 		local across = size.X * 0.8 - left
-		local kind = PaperUI.loud(PaperUI.words(paper, "Kind", what, size.X * 0.1 + left, size.Y * 0.1, across, size.Y * 0.24, math.round(size.Y * 0.2)))
+		local kind = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(paper, "Kind", what, size.X * 0.1 + left, size.Y * 0.08, across, size.Y * 0.26, math.round(size.Y * 0.22))))
 		local label = PaperUI.loud(PaperUI.words(paper, "Name", "", size.X * 0.1 + left, size.Y * 0.34, across, size.Y * 0.54, 56))
 		kind.TextXAlignment, label.TextXAlignment, label.TextWrapped, label.TextScaled = Enum.TextXAlignment.Center, Enum.TextXAlignment.Center, true, true
-		kind.TextTransparency = 0.3 -- (the quieter of the two)
+		kind.TextColor3 = WHITE -- (white with the dark edge: Alan 2026-12-04)
 		local most = Instance.new("UITextSizeConstraint")
 		most.MaxTextSize, most.MinTextSize, most.Parent = 56, 22, label
 		return paper, label
@@ -162,8 +172,7 @@ function FoldCam.start(getPlane)
 		for _, thing in made do thing:Destroy() end
 		table.clear(made)
 		name.Text = who[1] or ""
-		NameLine.draw(rank, who[2] and { { level = who[2], prestige = who[3] }, " " .. Ranks.name(who[2]) } or nil, BOX_W)
-		rank.Visible = who[2] ~= nil
+		NameLine.draw(name, who[2] and { { level = who[2], prestige = who[3] }, { text = " " .. Ranks.name(who[2]) .. "  ", colour = WHITE }, who[1] or "" } or nil, BOX_W)
 		for _, look in { { skinCard, skinName, "Skin", "Plain paper" }, { trailCard, trailName, "Trail", "No trail" } } do
 			local item = Looks.item(folder:GetAttribute(look[3]) or "")
 			local cell = item and order[item.id]
@@ -184,10 +193,10 @@ function FoldCam.start(getPlane)
 		table.insert(made, frame)
 		-- Its Buy, under its card: Paper when you have the level and the Paper (a second tap confirms), else Robux
 		-- (Roblox asks). Yours already: it says so. Free gear comes with its level: nothing.
-		local x, y, w, h = SIDE.X + GAP + (MIDDLE.X - 340) / 2, UNDER, 340, 85 -- (the strip's own shape: never stretched)
+		local x, y, w, h = SIDE.X + GAP + (MIDDLE.X - BUY.X) / 2, UNDER, BUY.X, BUY.Y
 		local part, me = item.part, Players.LocalPlayer
 		local function words(parent, text)
-			local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(parent, "Words", text, 0, 0, w, h, 34)))
+			local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(parent, "Words", text, 0, 0, w, h, 44)))
 			label.TextColor3, label.TextXAlignment = WHITE, Enum.TextXAlignment.Center
 			PaperUI.fitWords(label, w * 0.86)
 			return label
@@ -196,19 +205,19 @@ function FoldCam.start(getPlane)
 		-- (free gear comes with its level: no sale)
 		local say = (owned[part.id] or item.free and level >= part.min_level) and "You have it" or item.free and "Yours at level " .. part.min_level
 		if say then
-			local line = floating("Have", say, y + 16, 54, 38, WHITE)
-			line.Position, line.Size = UDim2.fromOffset(x, y + 16), UDim2.fromOffset(w, 54)
+			local line = floating("Have", say, y + 20, 60, 42, WHITE)
+			line.Position, line.Size = UDim2.fromOffset(x, y + 20), UDim2.fromOffset(w, 60)
 			table.insert(made, line)
 		elseif not item.free and level >= part.min_level and (me:GetAttribute("Paper") or 0) >= part.paper_price then
 			local sure, label = 0, nil
 			local buy = PaperUI.button(box, "Buy", Assets.mainmenu.strip.green, "", x, y, w, h, -1, function()
 				if os.clock() - sure < 3 then round:FireServer("purchasePart", part.id); label.Text = "Bought!"; return end
 				sure, label.Text = os.clock(), "Tap again to buy"
-			end, 34)
+			end, 44)
 			label = words(buy, "Buy: " .. PaperUI.commas(part.paper_price) .. " Paper")
 			table.insert(made, buy)
 		elseif not item.free then
-			table.insert(made, PaperUI.robuxButton(box, "Buy", x, y, w, h, "Buy now", Customize.unlockRobux(part.paper_price), 34,
+			table.insert(made, PaperUI.robuxButton(box, "Buy", x, y, w, h, "Buy now", Customize.unlockRobux(part.paper_price), 44,
 				function() round:FireServer("buyProduct", "part_" .. part.id) end))
 		end
 	end
@@ -346,12 +355,17 @@ function FoldCam.start(getPlane)
 		focus.FocusDistance, focus.InFocusRadius = (camera.CFrame.Position - at).Magnitude, long * 1.2
 		focus.FarIntensity, focus.NearIntensity, focus.Enabled = BLUR_FAR * sharp, BLUR_NEAR * sharp, true
 
-		-- The box: pops in as the camera lands; "Tap to refold" once the usual wait is over (the server's word).
+		-- The box: pops in as the camera lands. "Tap to refold": its paper darkens over the usual wait (the server's word
+		-- on when it ends); the words are faint until then (an early tap is remembered all the same).
 		local view = camera.ViewportSize
 		pop.Scale = math.min(view.Y / 1080, view.X / (BOX_W + 40)) * outBack((ride - BOX_AT) / POP)
 		gui.Enabled = ride > BOX_AT
 		local from = mine and mine:GetAttribute("RefoldAt")
-		again.Visible = if mine then from ~= nil and workspace:GetServerTimeNow() >= from else t >= Gameplay.combat.respawn_seconds
+		local wait = Gameplay.combat.respawn_seconds
+		local left = if mine then (from and from - workspace:GetServerTimeNow() or wait) else wait - t
+		local done = math.clamp(1 - left / wait, 0, 1)
+		againPaper.ImageColor3 = WAITING:Lerp(READY, done)
+		again.TextTransparency = done >= 1 and 0 or 0.55
 	end)
 end
 

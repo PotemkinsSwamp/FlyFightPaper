@@ -27,7 +27,8 @@ function NameLine.parts(text, marks)
 	return parts
 end
 
--- parts: strings and { level, prestige } badges in reading order; nil clears the row and shows the label's own words.
+-- parts: strings, { text, colour } words in a colour of their own, and { level, prestige } badges, in reading order;
+-- nil clears the row and shows the label's own words.
 -- room: the line's width in the label's own units. clear: the pieces' transparency (the kill feed fades them).
 function NameLine.draw(label, parts, room, clear)
 	clear = clear or 0
@@ -52,8 +53,10 @@ function NameLine.draw(label, parts, room, clear)
 	local cap = label:FindFirstChildOfClass("UITextSizeConstraint")
 	local size = label.TextScaled and cap and cap.MaxTextSize or label.TextSize
 	task.spawn(function()
-		local widths, total = {}, 0
+		parts = table.clone(parts)
+		local widths, total, colours = {}, 0, {}
 		for k, part in parts do
+			if type(part) == "table" and part.text then parts[k], colours[k] = part.text, part.colour; part = part.text end
 			if type(part) == "string" then
 				local params = Instance.new("GetTextBoundsParams")
 				params.Text, params.Font, params.Size, params.Width = part:gsub(" ", NBSP), label.FontFace, size, 100000
@@ -70,7 +73,7 @@ function NameLine.draw(label, parts, room, clear)
 			local piece
 			if type(part) == "string" then
 				piece = PaperUI.words(row, "Words" .. k, (part:gsub(" ", NBSP)), 0, 0, 0, 0, s)
-				piece.FontFace, piece.TextColor3, piece.TextXAlignment = label.FontFace, label.TextColor3, Enum.TextXAlignment.Left
+				piece.FontFace, piece.TextColor3, piece.TextXAlignment = label.FontFace, colours[k] or label.TextColor3, Enum.TextXAlignment.Left
 				piece.Size, piece.TextTransparency = UDim2.new(0, widths[k] * s, 1, 0), clear
 				for _, key in { "Loud", "BlackOutline" } do piece:SetAttribute(key, label:GetAttribute(key)) end
 				for _, stroke in strokes do local copy = stroke:Clone(); copy.Enabled = true; copy.Parent = piece end
