@@ -1489,3 +1489,15 @@ Back to [HOME](../HOME.md)
   bar, so a button docked in the top bar (the Menu strip, a sheet's X up there) cannot be tapped in a test; check its wiring
   in code and have Alan tap it. A phone button's `Hit` tap area takes the taps: its action must be the button's callback,
   not a separate `Activated` hookup (the phone Menu strip "just gave feedback").
+
+## Planes where they are now (dead reckoning, 2026-12-04)
+- **Roblox draws other players' and bots' planes late:** with the 4G network preset, 24 studs on average (worst 41)
+  behind where the server had them; with no lag 0.18 s (weapons page). Server checks of anything that touches another
+  plane disagree with screens by that much unless every side uses the same present-time pose (shared/PlaneSync).
+- **Measure the gap on the client, not by eye:** record each frame where a plane is drawn (a BindToRenderStep at
+  priority Last+1) and compare with the server's stamped samples at their own times. Reading `Root.Position` "before"
+  our draw (priority -1) shows our last write, not Roblox's copy: unbind the drawing to measure the old way.
+- **Compare a new pose with the drawn plane at the moment it was drawn**, not at the event's time: at 15 frames a second
+  the plane moves 7 studs between frames, and easing that "gap" in pulled every plane back 3-4 studs.
+- **Studio throttles an unfocused window** (about 15 frames a second, positions updating in bursts): readings taken
+  then are wrong. Run `tools/keep_screen_awake.ps1` and measure in a Play Claude started.

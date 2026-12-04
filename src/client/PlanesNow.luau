@@ -15,7 +15,7 @@ function Now.start(getPlane)
 	local planes = workspace:WaitForChild("Planes")
 	local poses, stream = Root:WaitForChild("PlanePose"), Root:WaitForChild("PlaneNow")
 	local me = tostring(Players.LocalPlayer.UserId)
-	-- life -> {model, at, cf, v, w, drawn, shift (Vector3), twist (CFrame)}
+	-- life -> {model, at, cf, v, w, drawn, drawnAt, shift (Vector3), twist (CFrame)}
 	local tracks = {}
 	local function modelFor(life)
 		for _, model in ipairs(planes:GetChildren()) do
@@ -31,13 +31,14 @@ function Now.start(getPlane)
 				if not model or model.Name == me then continue end
 				local body = model:FindFirstChild("Root")
 				-- Eased in from Roblox's copy, so the first pose doesn't make the plane jump ahead.
-				track = { model = model, shift = Vector3.zero, twist = CFrame.identity, drawn = body and body.CFrame }
+				track = { model = model, shift = Vector3.zero, twist = CFrame.identity, drawn = body and body.CFrame, drawnAt = now }
 				tracks[s.life] = track
 			end
 			if s.at < (track.at or -math.huge) then continue end -- an older pose arriving late
-			local fresh = Sync.predict(s.cf, s.v, s.w, now - s.at)
 			if track.drawn then
-				-- Keep drawing from where the plane is on screen: the gap closes over EASE_SECONDS.
+				-- Keep drawing from where the plane is on screen: the gap closes over EASE_SECONDS. Compared at the moment
+				-- it was drawn, not now: at 15 frames a second the plane moves 7 studs between frames.
+				local fresh = Sync.predict(s.cf, s.v, s.w, (track.drawnAt or now) - s.at)
 				track.shift = track.drawn.Position - fresh.Position
 				track.twist = track.drawn.Rotation * fresh.Rotation:Inverse()
 				if track.shift.Magnitude > SNAP_STUDS then track.shift, track.twist = Vector3.zero, CFrame.identity end
@@ -60,7 +61,7 @@ function Now.start(getPlane)
 			track.shift *= ease
 			track.twist = CFrame.identity:Lerp(track.twist, ease)
 			local at = Sync.predict(track.cf, track.v, track.w, now - track.at)
-			track.drawn = CFrame.new(at.Position + track.shift) * (track.twist * at.Rotation)
+			track.drawn, track.drawnAt = CFrame.new(at.Position + track.shift) * (track.twist * at.Rotation), now
 			body.CFrame = track.drawn
 		end
 	end)

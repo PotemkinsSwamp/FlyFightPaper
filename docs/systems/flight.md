@@ -8,7 +8,10 @@ You point the mouse where you want to go and the plane flies itself there, banki
 0.18 s+ late (about 20 studs), so two pilots saw each other in different places. Now each player's client sends its
 own plane's pose stamped on the server clock, 20 a second; the server sends every flying plane's latest stamped pose
 to everyone; each screen flies those poses on along speed and turn to the present (dead reckoning). The server judges
-plane collisions and shots from the same present-time poses ([damage and deaths](damage-and-deaths.md)).
+plane collisions and shots from the same present-time poses ([damage and deaths](damage-and-deaths.md)). Measured in
+Studio Play with Roblox's 4G preset (about 135 ms round trip): bots drawn 0.7 studs from where they really were on
+average (9 in 10 within 1.5, worst 5.5), against 24 (worst 41) with Roblox's own copy; a player's plane as others draw
+it 0.3 (worst 3.3). The guess alone is off about 0.3 studs 0.1 s ahead. Not yet tried on a real phone.
 Works and approved in play. A scrape knocks the nose and aim away from the surface and wobbles the plane (2026-10-18,
 waits on Alan's feel check; rule in [damage and deaths](damage-and-deaths.md)). Boost now pushes along the nose even with no Lift. Open: Toilet Roll body jitter (Alan 2026-11-14: in a match the whole plane shakes back and forth; only that body; not reproduced yet). Ruled out in Studio Play 2026-11-14 (scripted flights, chasing bots and side-to-side steps): the turning motor overshooting (the two big bodies are ~6x harder to turn and hit its 1e6 torque cap, but the nose followed its target with no back-and-forth), health dipping (the camera shakes on every drop; none), crash shapes bigger than the drawn plane (exact, same as the look), the drive pushing off-centre. Next: a read-only recorder while Alan flies it.
 Fixed 2026-11-18: a 0-second frame (Studio) made every takeoff's speed infinite, so all planes taking off were deleted

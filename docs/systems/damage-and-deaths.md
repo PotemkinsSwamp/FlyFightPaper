@@ -21,8 +21,8 @@ guessed straight flight, six server steps (now one step of real movement). The b
 planes 0.18 s+ late (about 20 studs) and the server saw each player's plane a moment late too, so screens and server
 disagreed. Now every plane is judged and drawn where it is now (dead reckoning, [flight](flight.md)): the server poses
 each plane from its pilot's own stamped pose, and both planes' exact shapes are tested the way a shot is
-(`HitShapes.touch`). Which pieces met decides graze or solid (Alan 2026-12-04, Rules). Tests pass in Edit; not yet
-measured in Play with phone lag.
+(`HitShapes.touch`). Which pieces met decides graze or solid (Alan 2026-12-04, Rules). Tests pass in Edit; positions
+measured in Play with 4G lag within about a stud ([flight](flight.md)); a collision itself not yet watched in Play.
 
 ## Rules
 - **Scrape or crash by angle** ([decision](../decisions/2026-10-18-scrapes-wobble.md)): touching a building, the
