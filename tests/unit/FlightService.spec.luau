@@ -123,6 +123,29 @@ function Spec.run()
   a,b=run(70,70,100);assert(a==70 and b==70,"equal health: both destroyed")
   a,b=run(50,80,5);assert(a==12 and b==12,"slow brush: both lose a little: "..a..","..b)
  end)
+ test("two paper wings that crossed between checks touched; a pass that stayed clear did not",function()
+  local holder=Instance.new("Folder");holder.Parent=workspace
+  local function plane(position)
+   local m=Instance.new("Folder");m.Parent=holder
+   local colliders=Instance.new("Folder");colliders.Name="Colliders";colliders.Parent=m
+   local wing=Instance.new("Part");wing.Anchored=true;wing.CanCollide=false;wing.CanQuery=true;wing.Size=Vector3.new(13.6,.2,6.1)
+   wing.Position=position;wing.Parent=colliders
+   return {model=m}
+  end
+  local other=OverlapParams.new();other.FilterType=Enum.RaycastFilterType.Include
+  local otherCast=RaycastParams.new();otherCast.FilterType=Enum.RaycastFilterType.Include
+  local f=setmetatable({other=other,otherCast=otherCast},Flight)
+  -- Head-on at 250 studs/s with b climbing 40 past a: 6 studs apart sideways, a frame (1/60 s) after the wings met
+  -- b is 0.67 studs higher and 4 studs further on, so the sheets no longer overlap at this instant.
+  local a,b=plane(Vector3.new(0,5000,0)),plane(Vector3.new(6,5000+40/60,-250/60))
+  local sweep=Vector3.new(0,40,-250)/60 -- b against a over that frame
+  assert(not f:touching(a,b),"this instant alone misses the crossing")
+  assert(f:touching(a,b,sweep),"the swept wings crossed")
+  local clear=plane(Vector3.new(6,5003,-250/60)) -- the same pass 3 studs higher: never met
+  assert(not f:touching(a,clear,sweep),"a pass that stayed clear is no touch")
+  assert(f:touching(a,plane(Vector3.new(3,5000.05,0))),"overlapping now still counts with no sweep")
+  holder:Destroy()
+ end)
  return result
 end
 return Spec

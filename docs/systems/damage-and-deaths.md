@@ -8,6 +8,14 @@ Walls judged by angle (built 2026-10-18, waits on Alan's check): in Play a 15 de
 wobbled (8 health over 2 s of grinding), 45 degrees crashed; bots in a 2-minute match died only to weapons. Works. Death looks (shreds, paper ball, team colours) wait on Alan's eyes. Bot-vs-bot rams never land.
 2026-10-20: a shot whose box already overlaps a plane where a server step starts now hits (a Blockcast alone skipped
 it; `tests/unit/HitShapes.spec.luau` fails without the fix). Not yet seen in a match.
+2026-12-03: planes flew through each other with no damage (Alan's Studio Play). Cause: the wings are paper 0.2 studs
+thick, and the server only asked "are the shapes overlapping right now?" once a frame. Two planes crossing with any
+climb between them are inside each other for less than a frame. Measured in Edit with two real wings passing head-on at
+250 studs/s and 6 studs apart sideways: with 40 studs/s of climb between them the old check caught 59 of 100 passes at 60
+checks a second and 19 of 100 at 20; with 80 of climb 29 and 9. The exact shapes are now also swept back along the last
+0.1 s of straight flight (Roblox `Shapecast`): 99-100 of 100 in every case. Not yet checked in a Play run or for its
+server cost. Not the cause: no boost condition, and wall scrapes don't block plane hits. Still possible on top: what a
+pilot sees lags the server a little, so a near-miss on screen can be a touch on the server and the other way round.
 
 ## Rules
 - **Scrape or crash by angle** ([decision](../decisions/2026-10-18-scrapes-wobble.md)): touching a building, the
@@ -34,9 +42,10 @@ thresholds: under 15 normal studs/s no damage; 15–45 scale 0–25% original ma
 100% by 95. Use a 0.6-second contact damage gate and push away from the surface to prevent repeated overlap
 callbacks deleting the plane. Tune based on observed forgiveness, not just formula output.
 
-Planes pass through each other (no bounce); the server decides when their exact shapes touch, or when their centres
-passed within 2.5 studs between two checks (`FlightRules.closestPass`, so a fast head-on pass is never missed; Alan
-2026-11-07). A slow brush costs each 10% of original max health. A real ram (relative speed `combat.ram_closing_speed`
+Planes pass through each other (no bounce); the server decides when their exact shapes touch, swept along the last
+0.1 s of straight relative flight so thin wings crossing between checks count (`FlightService:touching`, 2026-12-03),
+or when their centres passed within 2.5 studs in that time (`FlightRules.closestPass`, so a fast head-on pass is never
+missed; Alan 2026-11-07). A plane in its 3 s of launch protection takes nothing from a ram (the other plane still does). A slow brush costs each 10% of original max health. A real ram (relative speed `combat.ram_closing_speed`
 or more) folds the plane with less health
 and the other loses that much plus `combat.ram_extra_health`, always keeping 1; equal health folds both (Alan
 2026-11-06). Teammates, practice flights and lesson targets never ram. Ramming alone earns no elimination; a recent eligible weapon attacker may still

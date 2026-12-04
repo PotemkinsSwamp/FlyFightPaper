@@ -69,6 +69,7 @@ function Service.new()
  self.overlap=OverlapParams.new();self.overlap.FilterType=Enum.RaycastFilterType.Include;self.overlap.FilterDescendantsInstances={self.room};self.overlap.RespectCanCollide=true
  self.single=RaycastParams.new();self.single.FilterType=Enum.RaycastFilterType.Include
  self.other=OverlapParams.new();self.other.FilterType=Enum.RaycastFilterType.Include
+ self.otherCast=RaycastParams.new();self.otherCast.FilterType=Enum.RaycastFilterType.Include
  self.regions=OverlapParams.new();self.regions.FilterType=Enum.RaycastFilterType.Include;self.regions.FilterDescendantsInstances={self.planes}
  self.boundsCF,self.boundsSize=self.room:GetBoundingBox()
  if self.room.Name=="Arena" then self.boundsSize=Vector3.new(Gameplay.world.width_studs,Gameplay.world.height_studs,Gameplay.world.depth_studs);self.boundsCF=CFrame.new(0,Gameplay.world.height_studs/2,0) end
@@ -529,11 +530,17 @@ function Service:contact(p)
  local travel=(p.previousVelocity and p.previousVelocity.Magnitude>1) and p.previousVelocity.Unit or p.body.CFrame.LookVector
  return Rules.contact(p.model,travel,self.overlap,self.single)
 end
-function Service:touching(a,b)
+-- `sweep`: how far b moved against a since the last check. Paper wings are 0.2 studs thick, so two planes crossing with
+-- any climb between them are inside each other for less than a frame and a check of this instant alone missed most such
+-- passes (Alan 2026-12-03: "i keep clipping through enemy planes"). a's exact shapes are also cast back along that path.
+function Service:touching(a,b,sweep)
  local colliders=b.model:FindFirstChild("Colliders");local mine=a.model:FindFirstChild("Colliders")
  if not colliders or not mine then return false end
- self.other.FilterDescendantsInstances={colliders}
- for _,piece in ipairs(mine:GetChildren()) do if #workspace:GetPartsInPart(piece,self.other)>0 then return true end end
+ self.other.FilterDescendantsInstances={colliders};self.otherCast.FilterDescendantsInstances={colliders}
+ local cast=sweep and sweep.Magnitude>.01
+ for _,piece in ipairs(mine:GetChildren()) do
+  if #workspace:GetPartsInPart(piece,self.other)>0 or cast and workspace:Shapecast(piece,sweep,self.otherCast) then return true end
+ end
  return false
 end
 -- Two planes' exact shapes meet. A brush costs both a little; a real ram folds the plane with less health and the
@@ -744,13 +751,16 @@ function Service:step(dt)
    if now-p.lastContact>.6 then
     -- Near enough by distance, then the exact shapes decide. (Root is a thin 8 x 1.2 x 10 slab: waiting for two Roots
     -- to overlap meant planes flew through each other, Alan 2026-11-06.)
-    -- ponytail: every pair, every step; 12 planes is 66 distance checks. Overlap only, no sweep (see above).
+    -- ponytail: every pair, every step; 12 planes is 66 distance checks. Exact shapes swept along the last
+    -- RAM_PASS_SECONDS of straight relative flight (touching), only for pairs already this near.
     for _,q in pairs(self.pilots) do
      -- A lesson's targets and Pals never ram their player (Alan: a Pal can't fold you); nor do practice flights or teammates.
      if q~=p and not (p.foeOf or q.foeOf or p.practice or q.practice) and not (p.team and p.team==q.team) and q.model:GetAttribute("State")=="FLYING" and now-q.lastContact>.6
-      and (q.body.Position-p.body.Position).Magnitude<RAM_NEAR_STUDS and (self:touching(p,q)
-       or Rules.closestPass(q.body.Position-p.body.Position,q.body.AssemblyLinearVelocity-p.body.AssemblyLinearVelocity,RAM_PASS_SECONDS)<RAM_PASS_STUDS) then
-      self:ram(p,q,now);break
+      and (q.body.Position-p.body.Position).Magnitude<RAM_NEAR_STUDS then
+      local relative=q.body.AssemblyLinearVelocity-p.body.AssemblyLinearVelocity
+      if self:touching(p,q,relative*RAM_PASS_SECONDS) or Rules.closestPass(q.body.Position-p.body.Position,relative,RAM_PASS_SECONDS)<RAM_PASS_STUDS then
+       self:ram(p,q,now);break
+      end
      end
     end
    end
