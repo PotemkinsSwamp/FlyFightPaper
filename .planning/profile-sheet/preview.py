@@ -24,7 +24,7 @@ def put(base, name_or_img, x, y, w=None):
     base.alpha_composite(img, (round(x - pad), round(y - pad)))
     return img.width - 2 * pad, img.height - 2 * pad
 
-def cutout(base, text, center, size, ink=INK, reach_left=0):
+def cutout(base, text, center, size, ink=INK, reach_left=0, thick=0.2, band=0.0):
     """A name cut out of cream paper round its letters (Alan 2026-12-04; reviewer: blockier, torn): the letters' thick
     outline (about 20% of letter height, 35% at the word's ends), the dips between letters filled, a torn edge 3-5%
     rough, a faint darker rim, a soft shadow; ink words on top. reach_left: the patch runs on left (behind a badge)."""
@@ -38,11 +38,11 @@ def cutout(base, text, center, size, ink=INK, reach_left=0):
     letter_h = b - t
     layer = Image.new("L", base.size, 0)
     ld = ImageDraw.Draw(layer)
-    ld.text((x, y), text, font=font, fill=255, stroke_width=round(letter_h * 0.2), stroke_fill=255)
+    ld.text((x, y), text, font=font, fill=255, stroke_width=round(letter_h * thick), stroke_fill=255)
     # fill the dips between letters (close), and run on past the ends
     m = layer.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15))
     ends = Image.new("L", base.size, 0)
-    ImageDraw.Draw(ends).rounded_rectangle((x + l - letter_h * 0.35 - reach_left, y + t + letter_h * 0.12, x + r + letter_h * 0.35, y + b - letter_h * 0.1), radius=letter_h * 0.3, fill=255)
+    ImageDraw.Draw(ends).rounded_rectangle((x + l - letter_h * 0.35 - reach_left, y + t + letter_h * (0.12 - band), x + r + letter_h * 0.35, y + b - letter_h * (0.1 - band)), radius=letter_h * 0.3, fill=255)
     m = Image.fromarray(np.maximum(np.array(m), np.array(ends)))
     # torn edge: noise on the soft edge, then a hard cut
     soft = np.array(m.filter(ImageFilter.GaussianBlur(letter_h * 0.04))).astype(float)
@@ -50,16 +50,16 @@ def cutout(base, text, center, size, ink=INK, reach_left=0):
     noise = np.array(Image.fromarray(((noise - noise.min()) / np.ptp(noise) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))).astype(float) - 128
     cut = (soft + noise * 2.2 > 128).astype(np.uint8) * 255
     mask = Image.fromarray(cut)
-    rim = np.array(mask).astype(float) - np.array(mask.filter(ImageFilter.MinFilter(3))).astype(float)
+    rim = np.array(mask).astype(float) - np.array(mask.filter(ImageFilter.MinFilter(5))).astype(float)
     shadow = Image.new("RGBA", base.size, (40, 28, 18, 0))
-    sm = np.array(mask.filter(ImageFilter.GaussianBlur(3))).astype(float) * 0.5
+    sm = np.array(mask.filter(ImageFilter.GaussianBlur(2.5))).astype(float) * 0.62
     shadow.putalpha(Image.fromarray(np.roll(np.roll(sm, 4, 0), 2, 1).astype(np.uint8)))
     base.alpha_composite(shadow)
     paper = np.zeros((*cut.shape, 4), np.uint8)
     tone = rng.normal(0, 3, cut.shape)
-    paper[:, :, 0] = np.clip(250 - rim * 0.12 + tone, 0, 255)
-    paper[:, :, 1] = np.clip(243 - rim * 0.14 + tone, 0, 255)
-    paper[:, :, 2] = np.clip(228 - rim * 0.18 + tone, 0, 255)
+    paper[:, :, 0] = np.clip(250 - rim * 0.16 + tone, 0, 255)
+    paper[:, :, 1] = np.clip(243 - rim * 0.24 + tone, 0, 255)
+    paper[:, :, 2] = np.clip(228 - rim * 0.32 + tone, 0, 255)
     paper[:, :, 3] = cut
     base.alpha_composite(Image.fromarray(paper))
     ImageDraw.Draw(base).text((x, y), text, font=font, fill=ink, stroke_width=max(1, round(size * 0.035)), stroke_fill=ink)
@@ -87,37 +87,35 @@ def words(d, text, box, size, align="center", loud=True):
 W, H = 880, 1090
 out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 ox, oy = 50, 50
+ca = np.array(P["card"]).astype(float); ca[:, :, :3] *= np.array([142 / 146, 175 / 191, 197 / 216]); P["card"] = Image.fromarray(np.clip(ca, 0, 255).round().astype(np.uint8))
 put(out, "card", ox, oy)
 # Photo: sky, the player's picture (the concept's own here; the game uses Roblox's head shot), the frame, the clip.
 frame = P["photoFrame"]
 fx, fy = ox + 40, oy + 33
-put(out, P["clip"].rotate(8, resample=Image.BICUBIC, expand=True), ox + 62, oy - 34)  # behind the photo: only the loop shows
 fa = np.array(frame)[:, :, 3] == 0
 lab, n = ndimage.label(fa)
 holes = [s for s in ndimage.find_objects(lab) if s[0].start > 0 and s[1].start > 0 and s[0].stop < frame.height and s[1].stop < frame.width]
 win = max(holes, key=lambda s: (s[0].stop - s[0].start) * (s[1].stop - s[1].start))
 wx, wy = fx - SHADOW + win[1].start, fy - SHADOW + win[0].start
 ww, wh = win[1].stop - win[1].start, win[0].stop - win[0].start
-put(out, P["sky"].resize((ww + 16, wh + 16)), wx - 8, wy - 8)  # our sky fills the window and runs under the frame
-concept = Image.open("id-crop-3x.png").convert("RGBA")
-face = concept.crop((150, 150, 452, 482)).resize((ww + 16, wh + 16))  # (stand-in avatar; the game: Roblox's head shot)
-fa_face = np.array(face.convert("RGB")).astype(int)
-sky_blue = (fa_face[:, :, 2] > fa_face[:, :, 0] + 40) & (fa_face[:, :, 2] > 150)
-sky_blue[: round((190 - 150) / 332 * (wh + 16)), : round((220 - 150) / 302 * (ww + 16))] = True  # (the concept's own clip: painted out)
-out.paste(face, (wx - 8, wy - 8), Image.fromarray(np.where(sky_blue, 0, 255).astype(np.uint8)))
+put(out, P["sky"].resize((ww + 40, wh + 40)), wx - 20, wy - 20)  # our sky fills the window and runs under the frame
 put(out, "photoFrame", fx, fy)
+clip = P["clip"].resize((round(P["clip"].width * 0.68), round(P["clip"].height * 0.68)), Image.LANCZOS)
+ca = np.array(clip).astype(float); g = ca[:, :, :3].mean(2, keepdims=True); ca[:, :, :3] = g * 0.85 + ca[:, :, :3] * 0.15
+clip = Image.fromarray(ca.round().astype(np.uint8)).rotate(8, resample=Image.BICUBIC, expand=True)
+put(out, clip, ox + 62, oy - 12)  # over the photo's corner, as the concept
 d = ImageDraw.Draw(out)
 # Name and rank: cut out of paper round their letters (no plates), each centred in the room right of the photo.
 AREA = (ox + 322, ox + 722)
 cutout(out, "Pilotkid", ((AREA[0] + AREA[1]) / 2, oy + 104), 100)
-font = ImageFont.truetype(FONT, 84)
+font = ImageFont.truetype(FONT, 92)
 l, t, r, b = font.getbbox("Dart")
-BADGE, GAP = 160, 10
-group = BADGE + GAP + (r - l) + round(84 * 0.12) * 2
+BADGE, GAP = 160, -8
+group = BADGE + GAP + (r - l) + round(92 * 0.12) * 2
 gx = (AREA[0] + AREA[1]) / 2 - group / 2
 mid = oy + 236
 DART_AT = None
-cutout(out, "Dart", (gx + BADGE + GAP + round(84 * 0.12) + (r - l) / 2, mid + 8), 84, reach_left=BADGE * 0.55)
+cutout(out, "Dart", (gx + BADGE + GAP + round(92 * 0.12) + (r - l) / 2, mid + 8), 92, reach_left=BADGE * 0.55, thick=0.3, band=0.22)
 put(out, badge, gx, mid + 4 - BADGE * badge.height / badge.width / 2, BADGE)
 # Level: the panel; Level and XP; the bar in three layers (cream inside, green crayon, black outline on top).
 put(out, P["levelPanel"].resize((P["levelPanel"].width, round(P["levelPanel"].height * 1.1))), ox + 40 - SHADOW, oy + 318 - SHADOW)
@@ -141,15 +139,16 @@ for x, y, plate, icon, iw, num, label in spots:
     img = P[icon].resize((iw, round(P[icon].height * iw / P[icon].width)), Image.LANCZOS)
     put(out, img, ox + x + 12, oy + y + (ph - img.height) / 2)
     left = ox + x + 12 + iw + 4
-    words(d, num, (left, oy + y + 8, ox + x + pw - 10, oy + y + 86), 80)
+    words(d, num, (left, oy + y + 10, ox + x + pw - 10, oy + y + 86), 72)
     words(d, label, (left, oy + y + 84, ox + x + pw - 10, oy + y + ph - 8), LABEL, loud=False)
 # My profile, and the pins.
 STRIP_W = 460
-strip = P["profileStrip"].resize((STRIP_W + 2 * SHADOW, round(P["profileStrip"].height * (STRIP_W + 2 * SHADOW) / P["profileStrip"].width)))
+strip = P["profileStrip"].point(lambda v: v).resize((STRIP_W + 2 * SHADOW, round(P["profileStrip"].height * (STRIP_W + 2 * SHADOW) / P["profileStrip"].width)))
+sa = np.array(strip).astype(float); sa[:, :, :3] = sa[:, :, :3] * 0.72 + 255 * 0.28; strip = Image.fromarray(sa.round().astype(np.uint8))
 sx = ox + (760 - STRIP_W) / 2
 put(out, strip, sx - SHADOW, oy + 862 - SHADOW)
 sh = strip.height - 2 * SHADOW
-words(d, "My profile", (sx + 64, oy + 862 + 10, sx + STRIP_W - 64, oy + 862 + sh - 10), 46)
+words(d, "My profile", (sx + 64, oy + 862 + 8, sx + STRIP_W - 64, oy + 862 + sh - 8), 52)
 put(out, pin, sx + 14, oy + 862 + sh / 2 - 20, 40)
 put(out, pin, sx + STRIP_W - 54, oy + 862 + sh / 2 - 20, 40)
 put(out, pin, ox + 365, oy - 22, 52)
