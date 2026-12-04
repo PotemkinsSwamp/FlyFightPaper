@@ -63,6 +63,16 @@ end
 -- The unlocked thing in 3D: the whole plane for a preset, otherwise the plane's pieces of that one part.
 local KEEP = { body = "body", nose = "nose", wings = "wings", tail = "tail", weapons = "Mount1", boost = "Booster" }
 local function view(parent, item, x, y, w, h)
+	-- A weapon is a drawn picture, not its Blender model (Alan 2026-12-04: the models "look stupid" here). Same box, a
+	-- turn that does nothing, a stand-in size.
+	local drawn = item.kind == "weapons" and Assets.weapons[item.part.id]
+	if drawn then
+		local image = Instance.new("ImageLabel")
+		image.Name, image.BackgroundTransparency, image.Image, image.ScaleType = "Item", 1, drawn, Enum.ScaleType.Fit
+		image.Size, image.AnchorPoint, image.Position = UDim2.fromOffset(w, h), Vector2.new(0.5, 0.5), UDim2.fromOffset(x + w / 2, y + h / 2)
+		image.Parent = parent
+		return image, function() end, Vector3.one
+	end
 	local frame = Instance.new("ViewportFrame")
 	frame.Name, frame.BackgroundTransparency, frame.Size = "Item", 1, UDim2.fromOffset(w, h)
 	frame.AnchorPoint, frame.Position = Vector2.new(0.5, 0.5), UDim2.fromOffset(x + w / 2, y + h / 2)

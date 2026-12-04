@@ -142,3 +142,4 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-12-03: [Fold cam: no victory roll, "Tap to refold" up to 10 s, and a card with the weapon, skin and trail](2026-12-03-fold-cam-no-roll-tap-to-refold-and-the-card.md)
 - 2026-12-04: [Fold cam cards: a printed picture that stands for the skin or trail, words on two small plates, Buy under the card](2026-12-04-fold-cam-cards-printed-pictures.md)
 - 2026-12-04: [One small dev menu in the corner, sorted into categories](2026-12-04-one-dev-menu.md)
+- 2026-12-04: [Weapons off the plane are crayon pictures, not their 3D models](2026-12-04-weapon-pictures-off-the-plane.md)

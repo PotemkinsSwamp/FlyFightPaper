@@ -55,6 +55,10 @@ return {
 	-- The fold cam's printed skin and trail cards (.planning/first-minutes/fold-cards/cards.py pack): sheets of 15 prints
 	-- at the box's own size, skins then trails in config/looks.json's order. Uploaded 2026-12-04.
 	foldCards = { "rbxassetid://108025259584016", "rbxassetid://130250872653724", "rbxassetid://90949785753532" },
+	-- Each weapon drawn in crayon by Codex from its game model (.planning/weapon-pictures/; ready pieces in assets/ui/weapons/), shown instead of the model in
+	-- the fold cam's Weapon card, the backpack and the shop (UnlockMoment's view). A weapon not listed keeps its model.
+	weapons = { pellet = "rbxassetid://81719908097336", popper = "rbxassetid://103653471923097", staple = "rbxassetid://118333230187923", thumbtack = "rbxassetid://103311053686904",
+		spitball = "rbxassetid://120997031844552", rubber = "rbxassetid://139256420827842", paperclip = "rbxassetid://113743870644489", crayon = "rbxassetid://102048621975664", eraser = "rbxassetid://116593433234752", pencil = "rbxassetid://80052952754948" }, -- assets/ui/weapons/ (uploaded 2026-12-04, Alan's go)
 	-- Hangar cubby shelf and Customize binder (assets/ui/hangarshelf/; concepts hangar-shelf-screen, hangar-customize-b).
 	-- Uploaded 2026-10-21; white pieces (shelfTab, indexTab, statLabel, statBox, statBoxEmpty) are tinted in the game.
 	hangarShelf = {

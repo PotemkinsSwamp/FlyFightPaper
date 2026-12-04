@@ -1,0 +1,24 @@
+{
+  "path": "operations/73847b3e-97fa-4a31-88e2-f0bc73b6e31f",
+  "operationId": "73847b3e-97fa-4a31-88e2-f0bc73b6e31f",
+  "done": true,
+  "response": {
+    "path": "assets/113743870644489",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-04T07:54:19.325Z",
+    "assetId": "113743870644489",
+    "displayName": "FFP weapon paperclip",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

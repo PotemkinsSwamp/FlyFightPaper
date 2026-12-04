@@ -1,0 +1,24 @@
+{
+  "path": "operations/f8183bde-41e1-499c-8c08-7ee05190e26a",
+  "operationId": "f8183bde-41e1-499c-8c08-7ee05190e26a",
+  "done": true,
+  "response": {
+    "path": "assets/103311053686904",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-04T07:54:10.578Z",
+    "assetId": "103311053686904",
+    "displayName": "FFP weapon thumbtack",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

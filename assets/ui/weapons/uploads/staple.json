@@ -1,0 +1,24 @@
+{
+  "path": "operations/a5b5ba34-1bdb-46fe-875a-c948d15932a5",
+  "operationId": "a5b5ba34-1bdb-46fe-875a-c948d15932a5",
+  "done": true,
+  "response": {
+    "path": "assets/118333230187923",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-04T07:54:07.984Z",
+    "assetId": "118333230187923",
+    "displayName": "FFP weapon staple",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

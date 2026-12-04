@@ -1,0 +1,24 @@
+{
+  "path": "operations/6b071fff-ac0e-49ce-be07-0ad7cd8171d3",
+  "operationId": "6b071fff-ac0e-49ce-be07-0ad7cd8171d3",
+  "done": true,
+  "response": {
+    "path": "assets/102048621975664",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-04T07:54:21.902Z",
+    "assetId": "102048621975664",
+    "displayName": "FFP weapon crayon",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

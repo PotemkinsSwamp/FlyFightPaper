@@ -1,0 +1,24 @@
+{
+  "path": "operations/21a2831e-3323-4532-aa32-2d553e9ee53a",
+  "operationId": "21a2831e-3323-4532-aa32-2d553e9ee53a",
+  "done": true,
+  "response": {
+    "path": "assets/120997031844552",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-04T07:54:13.459Z",
+    "assetId": "120997031844552",
+    "displayName": "FFP weapon spitball",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

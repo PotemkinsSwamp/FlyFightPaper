@@ -4,6 +4,7 @@
 Ten weapon families made of school supplies: paper pellets, the Point Popper (a pencil-lead tube that sprays leads), staples, thumbtacks, the Stubby Crayon (a slow, heavy hit), rubber bands, spitballs (they stick and weigh you down), paperclips (a fast "railgun"), guided erasers (slow homing missiles) and pencils (huge, slow, deadly). Left and right mouse fire the two weapon types on your plane. Every weapon fires the instant you click.
 
 ## Where it stands (2026-11-07)
+**Pictures (2026-12-04):** off the plane (fold cam card, backpack, shop) each weapon is a crayon picture drawn from its model, not the model; on the plane it stays the model ([decision](../decisions/2026-12-04-weapon-pictures-off-the-plane.md)).
 Shots now fall in an arc past their range (2026-11-07, tests pass; Alan's feel check to come). The Point Popper,
 Thumbtack, Stubby Crayon and Spitball Straw are in with their own models (2026-11-07: Codex concept renders Alan picked,
 built in Blender by `tools/art/weapons.py`, uploaded; waiting on Alan's look in Play): a clear tube of pencil leads on an
