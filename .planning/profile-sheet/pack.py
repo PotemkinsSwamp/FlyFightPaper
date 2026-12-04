@@ -57,13 +57,6 @@ lp[:, :, 3] = np.minimum(lp[:, :, 3], 255) * np.where(lp[:, :, 3] > 0, 1, 0)
 lp[:, :, 3] = np.where(lp[:, :, 3] > 0, np.maximum(lp[:, :, 3] * 0.85, 0), 0)
 pieces["levelPanel"] = Image.fromarray(lp.round().astype(np.uint8))
 
-# "My profile" in soft crayon orange (Alan 2026-12-04: the lavender sat too close to the blue card): the strip's own
-# light and texture, coloured orange.
-st = np.array(pieces["profileStrip"]).astype(float)
-lum = (st[:, :, :3] @ [0.299, 0.587, 0.114]) / 255
-st[:, :, :3] = np.clip(np.array([250, 160, 60])[None, None, :] * (0.55 + 0.5 * lum[:, :, None]), 0, 255)
-pieces["profileStrip"] = Image.fromarray(st.round().astype(np.uint8))
-
 # The bar's black outline as its own layer, so the green crayon goes between the cream inside and the outline and
 # never shows over the line (Alan 2026-12-04). Outline = the dark crayon pixels of the empty bar.
 from PIL import ImageFilter

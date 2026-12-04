@@ -24,6 +24,47 @@ def put(base, name_or_img, x, y, w=None):
     base.alpha_composite(img, (round(x - pad), round(y - pad)))
     return img.width - 2 * pad, img.height - 2 * pad
 
+def cutout(base, text, center, size, ink=INK, reach_left=0):
+    """A name cut out of cream paper round its letters (Alan 2026-12-04; reviewer: blockier, torn): the letters' thick
+    outline (about 20% of letter height, 35% at the word's ends), the dips between letters filled, a torn edge 3-5%
+    rough, a faint darker rim, a soft shadow; ink words on top. reach_left: the patch runs on left (behind a badge)."""
+    from PIL import ImageFilter
+    import math
+    rng = np.random.default_rng(len(text) * 7 + size)
+    font = ImageFont.truetype(FONT, size)
+    l, t, r, b = font.getbbox(text)
+    cx, cy = center
+    x, y = cx - (r + l) / 2, cy - (b + t) / 2
+    letter_h = b - t
+    layer = Image.new("L", base.size, 0)
+    ld = ImageDraw.Draw(layer)
+    ld.text((x, y), text, font=font, fill=255, stroke_width=round(letter_h * 0.2), stroke_fill=255)
+    # fill the dips between letters (close), and run on past the ends
+    m = layer.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15))
+    ends = Image.new("L", base.size, 0)
+    ImageDraw.Draw(ends).rounded_rectangle((x + l - letter_h * 0.35 - reach_left, y + t + letter_h * 0.12, x + r + letter_h * 0.35, y + b - letter_h * 0.1), radius=letter_h * 0.3, fill=255)
+    m = Image.fromarray(np.maximum(np.array(m), np.array(ends)))
+    # torn edge: noise on the soft edge, then a hard cut
+    soft = np.array(m.filter(ImageFilter.GaussianBlur(letter_h * 0.04))).astype(float)
+    noise = rng.normal(0, 1, soft.shape)
+    noise = np.array(Image.fromarray(((noise - noise.min()) / np.ptp(noise) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))).astype(float) - 128
+    cut = (soft + noise * 2.2 > 128).astype(np.uint8) * 255
+    mask = Image.fromarray(cut)
+    rim = np.array(mask).astype(float) - np.array(mask.filter(ImageFilter.MinFilter(3))).astype(float)
+    shadow = Image.new("RGBA", base.size, (40, 28, 18, 0))
+    sm = np.array(mask.filter(ImageFilter.GaussianBlur(3))).astype(float) * 0.5
+    shadow.putalpha(Image.fromarray(np.roll(np.roll(sm, 4, 0), 2, 1).astype(np.uint8)))
+    base.alpha_composite(shadow)
+    paper = np.zeros((*cut.shape, 4), np.uint8)
+    tone = rng.normal(0, 3, cut.shape)
+    paper[:, :, 0] = np.clip(250 - rim * 0.12 + tone, 0, 255)
+    paper[:, :, 1] = np.clip(243 - rim * 0.14 + tone, 0, 255)
+    paper[:, :, 2] = np.clip(228 - rim * 0.18 + tone, 0, 255)
+    paper[:, :, 3] = cut
+    base.alpha_composite(Image.fromarray(paper))
+    ImageDraw.Draw(base).text((x, y), text, font=font, fill=ink, stroke_width=max(1, round(size * 0.035)), stroke_fill=ink)
+    return r - l
+
 def words(d, text, box, size, align="center", loud=True):
     """Words that keep inside their box: as big as `size`, smaller only when the box is too narrow (the game's
     TextScaled with a size cap does the same)."""
@@ -50,27 +91,34 @@ put(out, "card", ox, oy)
 # Photo: sky, the player's picture (the concept's own here; the game uses Roblox's head shot), the frame, the clip.
 frame = P["photoFrame"]
 fx, fy = ox + 40, oy + 33
-fw, fh = frame.width - 2 * SHADOW, frame.height - 2 * SHADOW
-pw_, ph_ = round(fw * 0.86), round(fh * 0.86)  # the print almost fills its frame (concept: a thin cream border)
-photo = P["sky"].resize((pw_, ph_))
+put(out, P["clip"].rotate(8, resample=Image.BICUBIC, expand=True), ox + 62, oy - 34)  # behind the photo: only the loop shows
+fa = np.array(frame)[:, :, 3] == 0
+lab, n = ndimage.label(fa)
+holes = [s for s in ndimage.find_objects(lab) if s[0].start > 0 and s[1].start > 0 and s[0].stop < frame.height and s[1].stop < frame.width]
+win = max(holes, key=lambda s: (s[0].stop - s[0].start) * (s[1].stop - s[1].start))
+wx, wy = fx - SHADOW + win[1].start, fy - SHADOW + win[0].start
+ww, wh = win[1].stop - win[1].start, win[0].stop - win[0].start
+put(out, P["sky"].resize((ww + 16, wh + 16)), wx - 8, wy - 8)  # our sky fills the window and runs under the frame
 concept = Image.open("id-crop-3x.png").convert("RGBA")
-face = concept.crop((140, 140, 480, 500)).resize((pw_, ph_))
+face = concept.crop((150, 150, 452, 482)).resize((ww + 16, wh + 16))  # (stand-in avatar; the game: Roblox's head shot)
 fa_face = np.array(face.convert("RGB")).astype(int)
 sky_blue = (fa_face[:, :, 2] > fa_face[:, :, 0] + 40) & (fa_face[:, :, 2] > 150)
-photo.paste(face, (0, 0), Image.fromarray(np.where(sky_blue, 0, 255).astype(np.uint8)))
-mount = frame.copy()
-mount.alpha_composite(photo, (SHADOW + (fw - pw_) // 2, SHADOW + (fh - ph_) // 2))
-mount = mount.rotate(2, resample=Image.BICUBIC, expand=False)
-put(out, mount, fx - SHADOW, fy - SHADOW)
-put(out, P["clip"].rotate(8, resample=Image.BICUBIC, expand=True), ox + 36, oy - 46)  # (no shadow: it doubled the thin wire)
+sky_blue[: round((190 - 150) / 332 * (wh + 16)), : round((220 - 150) / 302 * (ww + 16))] = True  # (the concept's own clip: painted out)
+out.paste(face, (wx - 8, wy - 8), Image.fromarray(np.where(sky_blue, 0, 255).astype(np.uint8)))
+put(out, "photoFrame", fx, fy)
 d = ImageDraw.Draw(out)
-# Name: a plate as a layer, the name big and bold on it.
-put(out, "namePlate", ox + 330, oy + 52)
-words(d, "Pilotkid", (ox + 350, oy + 52, ox + 690, oy + 148), 96)
-# Rank: our badge big at the plate's left, over its edge (a sticker), the rank name beside it.
-put(out, P["rankPlate"].resize((round(P["rankPlate"].width * 0.82), round(P["rankPlate"].height * 0.82))), ox + 398 - SHADOW, oy + 182 - SHADOW)
-put(out, badge, ox + 340, oy + 158, 158)
-words(d, "Dart", (ox + 505, oy + 186, ox + 705, oy + 262), 86)
+# Name and rank: cut out of paper round their letters (no plates), each centred in the room right of the photo.
+AREA = (ox + 322, ox + 722)
+cutout(out, "Pilotkid", ((AREA[0] + AREA[1]) / 2, oy + 104), 100)
+font = ImageFont.truetype(FONT, 84)
+l, t, r, b = font.getbbox("Dart")
+BADGE, GAP = 160, 10
+group = BADGE + GAP + (r - l) + round(84 * 0.12) * 2
+gx = (AREA[0] + AREA[1]) / 2 - group / 2
+mid = oy + 236
+DART_AT = None
+cutout(out, "Dart", (gx + BADGE + GAP + round(84 * 0.12) + (r - l) / 2, mid + 8), 84, reach_left=BADGE * 0.55)
+put(out, badge, gx, mid + 4 - BADGE * badge.height / badge.width / 2, BADGE)
 # Level: the panel; Level and XP; the bar in three layers (cream inside, green crayon, black outline on top).
 put(out, P["levelPanel"].resize((P["levelPanel"].width, round(P["levelPanel"].height * 1.1))), ox + 40 - SHADOW, oy + 318 - SHADOW)
 words(d, "Level 12", (ox + 66, oy + 328, ox + 330, oy + 394), 58, "left", loud=False)
@@ -96,10 +144,14 @@ for x, y, plate, icon, iw, num, label in spots:
     words(d, num, (left, oy + y + 8, ox + x + pw - 10, oy + y + 86), 80)
     words(d, label, (left, oy + y + 84, ox + x + pw - 10, oy + y + ph - 8), LABEL, loud=False)
 # My profile, and the pins.
-put(out, "profileStrip", ox + 117, oy + 858)
-words(d, "My profile", (ox + 175, oy + 858, ox + 600, oy + 940), 64)
-put(out, pin, ox + 133, oy + 880, 40)
-put(out, pin, ox + 600, oy + 880, 40)
+STRIP_W = 460
+strip = P["profileStrip"].resize((STRIP_W + 2 * SHADOW, round(P["profileStrip"].height * (STRIP_W + 2 * SHADOW) / P["profileStrip"].width)))
+sx = ox + (760 - STRIP_W) / 2
+put(out, strip, sx - SHADOW, oy + 862 - SHADOW)
+sh = strip.height - 2 * SHADOW
+words(d, "My profile", (sx + 64, oy + 862 + 10, sx + STRIP_W - 64, oy + 862 + sh - 10), 46)
+put(out, pin, sx + 14, oy + 862 + sh / 2 - 20, 40)
+put(out, pin, sx + STRIP_W - 54, oy + 862 + sh / 2 - 20, 40)
 put(out, pin, ox + 365, oy - 22, 52)
 out.save("assembled.png")
 bars = Image.new("RGBA", (760, 300), (140, 180, 205, 255))
