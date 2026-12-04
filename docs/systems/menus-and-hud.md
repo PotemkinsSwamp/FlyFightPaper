@@ -66,7 +66,7 @@ name, the level it unlocks at and its Paper price, then the buttons: Buy with Pa
 you have the level and the Paper, else one big Buy now. A red corner button closes it and says why: "Not now" when you
 could buy it already (Alan 2026-11-12, was a red X), else "Wait for level N" / "Save N more Paper". Free gear (0 Paper,
 yours at its level, no Robux product) never gets the card (Alan was offered the Thumbtack Shooter he had). It shows on
-the fold screen (after a [fold cam](tutorial.md), half a second after the desk appears: Claude 2026-12-03, for Alan to OK) and stays at the desk; its red button, LAUNCH, a menu over the desk, the report card or owning the part
+the fold screen (only for a fold with no [fold cam](tutorial.md): with one, the fold cam's box carries the weapon and its Buy, Alan 2026-12-03) and stays at the desk; its red button, LAUNCH, a menu over the desk, the report card or owning the part
 put it away. Once per part a session; not in practice. That part also becomes the shop's
 Featured card (`FoldGoal`, this client only). Built 2026-11-12, not yet seen in Play (it replaced a line on the top
 note, which Alan found too easy to miss).

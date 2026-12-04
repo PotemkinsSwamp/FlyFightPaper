@@ -60,7 +60,7 @@ Validate simultaneous last hits using authoritative ordering, not client timesta
 
 Warn near bounds; guide toward room interior for a short recoverable grace interval. Persistent escape causes
 ordinary destruction, not teleport to a safe base. Collision and paper-shred effects contain no gore or damage
-to human figures. Respawn delay starts at four seconds; a player may instead remain in main menu.
+to human figures. Respawn delay starts at four seconds (a player watching the [fold cam](tutorial.md) may stay up to ten, or tap to come back from four); a player may instead remain in main menu.
 
 ## Code
 | File | What it does |
