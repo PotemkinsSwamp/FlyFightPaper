@@ -11,7 +11,7 @@ target through a hole (`hole_follow_chance`, 90/70/45/20%); cruising picks low p
 (`patrol_low_chance`) and a bot that loses a low target searches low; a scrape or getting nowhere for 2 s climbs it to
 open air to plan again; each bot has its own route habits. Bots are low over the town about a quarter of the time; real
 town crashes about 1.3 a match (most bot-match "crashes" are rams, the rammer quirk). Alan approved it from a
-before/after video (2026-11-25). Dev panel **ace bots**: every bot a veteran or an ace (Studio).
+before/after video (2026-11-25). Dev menu: **High-level bots** fills the lobby with Regulars, Veterans and Aces; **ace bots** (Old, Studio) every bot a veteran or an ace.
 Bots fly at their plane's full top speed, like a player ([decision](../decisions/2026-11-07-bots-fly-full-speed.md)); skill
 changes how hard they turn and pitch (`turn_factor`) and how they brake.
 **Planes** ([decision](../decisions/2026-11-08-unlock-ladder-and-bot-builds.md)): rookies fly the level-1 presets (Fighter,

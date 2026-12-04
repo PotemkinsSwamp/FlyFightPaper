@@ -92,6 +92,29 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    if entry then entry.devFull=true end
    if self.engine.phase=="ACTIVE" then self.engine:_close(self.engine:_clock(),"dev_end")
    elseif self.engine.round and self.engine.phase~="ENDING" and next(self.joined) then self.devEnd=true end
+  elseif action=="devFoldMe" and player:GetAttribute("Dev")==true then
+   -- Dev menu "Fold cam" (Alan 2026-12-04): a real fold by the nearest flying enemy bot, through the normal hit, so
+   -- the fold cam runs exactly as in a match. From the desk the plane launches first and is folded once it flies.
+   local me=flight.pilots[player];if not me or me.devFold then return end
+   me.devFold=true
+   task.spawn(function()
+    if me.model:GetAttribute("State")=="DESK" then flight:launch(me) end
+    local deadline=os.clock()+15
+    while me.model:GetAttribute("State")~="FLYING" and os.clock()<deadline do task.wait(0.2) end
+    me.devFold=nil
+    if me.model:GetAttribute("State")~="FLYING" then return end
+    local bot,best
+    for _,other in pairs(flight.pilots) do
+     if other.kind=="bot" and other.model:GetAttribute("State")=="FLYING" and combat:enemy(other,me) then
+      local far=(other.body.Position-me.body.Position).Magnitude
+      if not best or far<best then bot,best=other,far end
+     end
+    end
+    if not bot then return end
+    local weapon;for _,mount in bot.loadout.weapon_mounts or {} do weapon=weapon or mount or nil end
+    me.spawnProtectionUntil=0 -- dev only: the fresh launch's safety would block the hit
+    combat:hit(bot,me,me.model:GetAttribute("Health"),workspace:GetServerTimeNow(),nil,weapon)
+   end)
   elseif action=="practice" then self:practice(player,value)
   elseif action=="lesson" then self:lesson(player,value)
   elseif action=="range" and type(value)=="string" then self:rangeAction(player,value)

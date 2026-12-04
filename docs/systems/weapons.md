@@ -93,9 +93,7 @@ clears them, and a new plane starts clean. While stuck, each one soaks the paper
 `combat.spitball_soak_damage` (1) a second (Alan 2026-11-08: one launcher hitting every shot does 6 + 5 = 11 a
 second, the weakest gun but comparable; a fully soaked plane takes up to 60 more without a fan), as its shooter's damage toward the fold, shedding a few paper scraps but no
 hit marker (`CombatService:soak`), so a soaked pilot heads for a fan. Every plane shows a wet paper blob on itself per spitball, and your own
-screen gets a splatter per spitball that slides off when they go (client `Spitballs`). No HUD counter (Alan 2026-11-07). The desk's
-"spitball hunters" dev button sends four bots with two spitball guns each after you; the "spitball" picker button gives you
-the same plane.
+screen gets a splatter per spitball that slides off when they go (client `Spitballs`). No HUD counter (Alan 2026-11-07).
 
 Thumbtack damage falls with distance the same way: full to 100 studs, half at 300, a quarter at 500. The Hangar card
 says which way a weapon's damage goes.
@@ -109,7 +107,7 @@ A paperclip aimed at you glints (`ClipGlint.luau`; Alan 2026-11-06): the enemy i
 clear view, and their nose has stayed within `gun_assist_deg` of hitting you for `combat.glint_hold_seconds`. In view, a
 bright flash on their plane; out of view, a reddish glint spread along the bottom of the screen, leaning to
 their side. No sound and no picture file. In Studio the attribute `DevGlint` on `ReplicatedStorage.FlyFightPaper` makes
-every enemy glint, to judge the look; `DevGlintPeak` there sets the red glint's strength live. The desk's "clip hunters" dev button sends three paperclip-only bots after you.
+every enemy glint, to judge the look; `DevGlintPeak` there sets the red glint's strength live.
 
 A quick click on a burst weapon stays held until the burst's last round is out, so every round leaves on a fresh aim
 (CombatController). Before 2026-11-06 the later rounds of a tapped burst flew along the plain nose. The lead ring

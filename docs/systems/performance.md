@@ -88,7 +88,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 ## Code
 | File | What it does |
 |---|---|
-| `src/client/DevTools.luau` | Studio only: Alan's dev buttons (bottom right, hidden until F8: level account or everything unlocked, gift, skin, trail, missions), Shift+F8 photo viewpoints, F6 live camera, F9 performance overlay, F7 test autopilot (`DevAutopilot` routes: `loop`, `hug`; through the ceiling ducts `duct`, `fan`, `branch`) |
+| `src/client/DevTools.luau` | Alan's dev menu (bottom-right Dev button, [menus and HUD](menus-and-hud.md); Studio and the owner live); Studio only: Shift+F8 photo viewpoints, F6 live camera, F9 performance overlay, F7 test autopilot (`DevAutopilot` routes: `loop`, `hug`; through the ceiling ducts `duct`, `fan`, `branch`) |
 | `src/shared/NativeAssets.luau` | Counts map assets so loading knows when it is done |
 | `src/client/Loading.luau` | Loading screen: the main menu's pictures, then closes by itself; then playing's pictures, the plane pieces (not skin looks) and the town; other screens and the range behind; `Loading.town` holds Play until the town's parts and shapes are in |
 | `src/server/LoadLog.luau` | Load recorder: each join's load times, device and room kind, plus room moves (Matchmaking), newest 50 kept in a DataStore; read in Studio with `require(game.ServerScriptService.FlyFightPaper.LoadLog).recent()` (Server VM, during Play) |

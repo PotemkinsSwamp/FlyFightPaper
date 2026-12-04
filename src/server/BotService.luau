@@ -128,7 +128,7 @@ function Service:palAmbush(p,victim,now)
  if wall then offset=offset.Unit*math.max(8,wall.Distance-4) end
  self.combat:launch(p,mount,now,victim,frame.Position+offset)
 end
-local MIXED_SKILLS={"rookie","regular","experienced"}
+local MIXED_SKILLS={"regular","experienced","ace"} -- the dev menu's "High-level bots": Regular, Veteran, Ace
 local RING_STUDS=1000 -- the player's targeting ring shows on enemies this close (FlightHUD)
 local function aimError(direction,b,now)
  local drift=math.sin(now*.8+b.seed)*b.error
@@ -202,9 +202,9 @@ function Service.new(flight,combat)
  Service.active=self;return self
 end
 function Service:fill()
- if self.flight.active==false or self.flight.eraserDuel or self.flight.tutorialRoom then return end
+ if self.flight.active==false or self.flight.tutorialRoom then return end
  local count=0;for _ in pairs(self.flight.pilots) do count+=1 end
- -- Studio "mixed bots" test mode skips the roster rules: every build, skill, personality and quirk in turn.
+ -- The dev menu's "High-level bots" skips the roster rules: Regular, Veteran and Ace in turn, with every build.
  if self.flight.mixedBots then
   while count<12 do
    local k=self.mixedCount;self.mixedCount+=1
@@ -290,7 +290,7 @@ end
 -- behind them (Alan's note 17, 2026-10-13: no eyes in the back of their head, even up close).
 function Service:sees(p,other)
  local delta=other.body.Position-p.body.Position
- if delta.Magnitude>900 and not self.flight.eraserDuel then return false end
+ if delta.Magnitude>900 then return false end
  if p.body.CFrame.LookVector:Dot(delta.Unit)<.5 then return false end
  return self.combat:visible(p.body.Position,other.body.Position)
 end
@@ -580,8 +580,6 @@ function Service:decide(p,b,now)
      or self.routes:pick(b.random,b.random:NextNumber()<Config.bots.patrol_low_chance+b.lowBias*.5)
    end
    b.goal=b.patrol
-   -- Studio eraser practice: the hunter always knows where you are.
-   if self.flight.eraserDuel then for _,other in pairs(self.flight.pilots) do if other.kind=="human" and self.combat:targetable(other,now) then b.goal=other.body.Position end end end
   end
  end
  -- A Pal ignores the rest of the brain: it only runs, so it is easy to find and shoot.

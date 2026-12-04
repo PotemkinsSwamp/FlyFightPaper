@@ -1,5 +1,5 @@
--- Studio-only checks. F8: show or hide the dev buttons (hidden at start, Alan 2026-11-18: they covered the phone test).
--- Shift+F8: photo mode (cycle 8 fixed viewpoints), F6: back to the live camera.
+-- Alan's dev menu (DevTools.menu): a small "Dev" button bottom right, for the player the server marks Dev (Studio, or
+-- the owner's own account live); F8 hides or shows it. Studio-only checks: Shift+F8: photo mode (cycle 8 fixed viewpoints), F6: back to the live camera.
 -- F9: performance overlay. F7: test autopilot that flies a loop of the room with no mouse.
 local Players = game:GetService("Players")
 local Input = game:GetService("UserInputService")
@@ -39,15 +39,189 @@ DevTools.routes = {
 		Vector3.new(380, 698, 740), Vector3.new(1060, 698, 740), Vector3.new(1060, 698, -20), Vector3.new(1060, 470, -200), Vector3.new(700, 350, -100) },
 }
 
-function DevTools.start(menu)
-	-- F8: show or hide every dev button, the corner switch and the hangar's dev panel (FlightHUD) together; hidden at start
-	-- (Alan 2026-11-18: they covered the phone test). Wherever the server marks the player Dev (Studio, or the owner live).
+-- Alan's dev menu (2026-12-04): one small "Dev" button in the bottom-right corner opens a list of categories; a
+-- category shows only its own buttons. Plain coded buttons (Alan: no art for a dev tool), phone-sized rows. Every
+-- request it sends is checked on the server against the player's server-set Dev mark; `studio` rows need Studio's
+-- pretend save (the server refuses them live), so they are left out of a live server's menu.
+local ROW, WIDTH, GAP = 48, 300, 4
+function DevTools.menu()
 	local player = Players.LocalPlayer
-	Input.InputBegan:Connect(function(input, processed)
-		if not processed and input.KeyCode == Enum.KeyCode.F8 and not Input:IsKeyDown(Enum.KeyCode.LeftShift) and player:GetAttribute("Dev") then
-			player:SetAttribute("DevShown", not player:GetAttribute("DevShown"))
+	local studio = RunService:IsStudio()
+	local function round(action, value) Root:WaitForChild("RoundAction"):FireServer(action, value) end
+	local Looks = require(Root.Shared.LooksRules)
+	local skinTurn, trailTurn, rankTurn, chest = 0, 0, 0, nil
+	local trailIds = {}
+	for id in require(Root.Generated.Trails).trails do table.insert(trailIds, id) end
+	table.sort(trailIds)
+	local CATEGORIES = {
+		{ "Match", {
+			{ "Fold cam (a bot folds you)", function() round("devFoldMe") end, close = true },
+			{ "End match now", function()
+				Root:SetAttribute("DevFirstEmote", nil); Root:SetAttribute("DevRunnerUp", nil)
+				round("endMatch")
+			end },
+			{ "Next: free-for-all", function() round("devMode", "FFA") end },
+			{ "Next: team match", function() round("devMode", "TDM") end },
+			{ "Next: airspace", function() round("devMode", "CONTROL") end },
+			{ "Airspace: next zone spot", function() round("devMode", "NEXTSPOT") end },
+		} },
+		{ "Bots", {
+			-- Regulars, Veterans and Aces only, every build (BotService MIXED_SKILLS).
+			{ "High-level bots", function() Root:WaitForChild("FlightAction"):FireServer("mixedBots") end },
+		} },
+		{ "Account", {
+			{ function()
+				return player:GetAttribute("DevAll") == false and "Account: level " .. (player:GetAttribute("Level") or "?")
+					or "Account: everything unlocked"
+			end, function() round("devAll") end, studio = true },
+			-- The next rank's "RANK UP!" note (5, 10 ... 45, then round again); nothing saved.
+			{ "Rank up note", function() rankTurn = rankTurn % 9 + 1; Root:SetAttribute("DevLevelNote", rankTurn * 5) end, studio = true },
+			-- A brand-new account's first visit: the arrow at Play, then the desk's three, until LAUNCH.
+			{ "First visit", function() Root:SetAttribute("DevFirstVisit", true) end, studio = true, close = true },
+		} },
+		{ "Looks", {
+			-- Each skin with a picture or a shape on your own plane in turn, unsaved; the server wears it too.
+			{ function()
+				local id = player:GetAttribute("DevSkin")
+				local item = Looks.item(id)
+				return "Skin: " .. (item and item.name or id == "" and "plain" or "yours")
+			end, function()
+				local list, SkinShapes = {}, require(script.Parent.SkinShapes)
+				for _, skin in Looks.config().skins do
+					if Looks.item(skin.id).picture or SkinShapes.has(skin.id) then table.insert(list, skin.id) end
+				end
+				table.insert(list, "")
+				skinTurn = skinTurn % #list + 1
+				require(script.Parent.PlaneLooks).setDevSkin(list[skinTurn])
+				round("devSkin", list[skinTurn])
+			end, studio = true },
+			-- Every plane wears each drawn trail in turn, then each its own again; unsaved.
+			{ function()
+				local item = Looks.item(player:GetAttribute("DevTrail"))
+				return "Trail: " .. (item and item.name or "each its own")
+			end, function()
+				trailTurn = (trailTurn + 1) % (#trailIds + 1)
+				player:SetAttribute("DevTrail", trailIds[trailTurn])
+			end, studio = true },
+		} },
+		{ "Rewards", {
+			{ "+1 tally mark", function() round("devTally", 1) end, studio = true },
+			{ "20 tally marks", function() round("devTally", 20) end, studio = true },
+			{ "Rub out tally marks", function() round("devTally", 0) end, studio = true },
+			{ "Next day (daily gift)", function() round("devNextDay") end, studio = true },
+			-- One treasure map stop's worth of match time (the map is 2 hours long).
+			{ "+7.5 min playtime", function() round("devPlaytime") end, studio = true },
+			-- All 16 stops, 0.3 s apart (the server's click budget drops quicker ones).
+			{ "Fill the treasure map", function()
+				for _ = 1, 16 do round("devPlaytime"); task.wait(0.3) end
+			end, studio = true },
+			-- The chest opening, whatever the map says; a prize only if the chest really is ready.
+			{ "Open chest", function()
+				chest = chest or require(script.Parent.PickOne).new(player:WaitForChild("PlayerGui"), {
+					take = function(choice) round("takePlaytime", choice) end,
+					openChest = function() end,
+				})
+				chest.shut()
+				chest.open()
+			end, close = true },
+			-- Two pretend gifts from pretend friends, shown at the main menu (only here; nothing is given).
+			{ "Send me a gift", function() require(script.Parent.GiftMoment).pretend("xp_boost_60m,paper_pack_5000") end, close = true },
+		} },
+		{ "Missions", {
+			{ "Finish missions", function() round("devFinishMissions") end, studio = true },
+			-- The next match you finish also finishes one daily mission (the report card's tick, the real way).
+			{ function()
+				return player:GetAttribute("DevMissionNextMatch") and "Mission next match (set)" or "Mission next match"
+			end, function() round("devMissionNextMatch") end, studio = true },
+		} },
+		-- Kept in case Alan wants them back (2026-12-04).
+		{ "Old", {
+			-- Every bot a Veteran, one in four an Ace (DevBotTier ace_mix); "High-level bots" covers this now.
+			{ "Ace bots", function() Root:WaitForChild("FlightAction"):FireServer("aceBots") end, studio = true },
+		} },
+	}
+	-- Only the rows that work here; a category with none is left out.
+	local categories = {}
+	for _, category in CATEGORIES do
+		local rows = {}
+		for _, row in category[2] do if studio or not row.studio then table.insert(rows, row) end end
+		if #rows > 0 then table.insert(categories, { name = category[1], rows = rows }) end
+	end
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.DisplayOrder = "DevMenu", false, true, 95
+	gui.Parent = player:WaitForChild("PlayerGui")
+	local function button(parent, text, colour)
+		local b = Instance.new("TextButton")
+		b.BackgroundColor3, b.TextColor3, b.Font, b.TextSize, b.TextWrapped = colour, Color3.new(1, 1, 1), Enum.Font.GothamBold, 18, true
+		b.AutoButtonColor, b.Text, b.Parent = true, text, parent
+		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+		return b
+	end
+	local BROWN, BLUE, OPEN = Color3.fromRGB(45, 32, 26), Color3.fromRGB(40, 60, 100), Color3.fromRGB(90, 60, 30)
+	local corner = button(gui, "Dev", BROWN)
+	corner.Name, corner.AnchorPoint, corner.Position, corner.Size = "Dev", Vector2.new(1, 1), UDim2.fromScale(1, 1), UDim2.fromOffset(64, ROW)
+	local list = Instance.new("ScrollingFrame")
+	list.Name, list.AnchorPoint, list.Position, list.Visible = "List", Vector2.new(1, 1), UDim2.new(1, -4, 1, -ROW - 6), false
+	list.BackgroundColor3, list.BackgroundTransparency, list.BorderSizePixel = Color3.fromRGB(20, 15, 12), 0.2, 0
+	list.ScrollBarThickness, list.CanvasSize, list.AutomaticCanvasSize = 6, UDim2.new(), Enum.AutomaticSize.Y
+	list.Parent = gui
+	Instance.new("UICorner", list).CornerRadius = UDim.new(0, 10)
+	local layout = Instance.new("UIListLayout")
+	layout.Padding, layout.SortOrder, layout.Parent = UDim.new(0, GAP), Enum.SortOrder.LayoutOrder, list
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop, pad.PaddingBottom, pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 6), UDim.new(0, 6), UDim.new(0, 6), UDim.new(0, 12)
+	pad.Parent = list
+
+	local open -- the category showing, or nil for the list of categories
+	local function draw()
+		for _, child in list:GetChildren() do if child:IsA("TextButton") then child:Destroy() end end
+		local rows = {}
+		if open then
+			table.insert(rows, { text = "< " .. open.name, colour = OPEN, press = function() open = nil end })
+			for _, row in open.rows do
+				table.insert(rows, { text = type(row[1]) == "function" and row[1]() or row[1], colour = BROWN, press = function()
+					if row.close then list.Visible = false end
+					task.spawn(row[2])
+				end })
+			end
+		else
+			for _, category in categories do
+				table.insert(rows, { text = category.name .. "  >", colour = BLUE, press = function() open = category end })
+			end
 		end
+		for index, row in rows do
+			local b = button(list, row.text, row.colour)
+			b.LayoutOrder, b.Size = index, UDim2.new(1, 0, 0, ROW)
+			b.Activated:Connect(function()
+				row.press()
+				if list.Visible then draw(); task.delay(0.4, function() if list.Visible then draw() end end) end -- labels that follow the server
+			end)
+		end
+		local tall = #rows * (ROW + GAP) - GAP + 12
+		list.Size = UDim2.fromOffset(WIDTH, math.min(tall, workspace.CurrentCamera.ViewportSize.Y - ROW - 20))
+	end
+	corner.Activated:Connect(function()
+		list.Visible = not list.Visible
+		if list.Visible then draw() end
 	end)
+	-- F8 hides or shows the whole dev menu (a clean screen for pictures and phone tests).
+	Input.InputBegan:Connect(function(input, processed)
+		if not processed and input.KeyCode == Enum.KeyCode.F8 and not Input:IsKeyDown(Enum.KeyCode.LeftShift) then gui.Enabled = not gui.Enabled end
+	end)
+end
+
+function DevTools.start(menu)
+	-- The dev menu only for a player the server marked Dev (Studio, or the owner's own account live).
+	local player = Players.LocalPlayer
+	if player:GetAttribute("Dev") then
+		DevTools.menu()
+	else
+		local wait
+		wait = player:GetAttributeChangedSignal("Dev"):Connect(function()
+			if player:GetAttribute("Dev") then wait:Disconnect(); DevTools.menu() end
+		end)
+	end
 	if not RunService:IsStudio() then return end
 	local camera = workspace.CurrentCamera
 	local view = 0
@@ -118,136 +292,8 @@ function DevTools.start(menu)
 	-- Studio MCP commands run in a separate Lua VM, so they drive these tools through player attributes.
 	player:GetAttributeChangedSignal("DevView"):Connect(function() DevTools.setView(player:GetAttribute("DevView") or 0) end)
 
-	-- Alan's dev switch (2026-11-12): bottom right, shown with F8, Studio only (the server checks too): his level
-	-- account (workspace DevAccountLevel, default 12) <-> everything unlocked, to look at any part in the Hangar.
-	local switchGui = Instance.new("ScreenGui")
-	switchGui.Name, switchGui.ResetOnSpawn, switchGui.IgnoreGuiInset, switchGui.DisplayOrder = "DevSwitch", false, true, 90
-	switchGui.Parent = player.PlayerGui
-	local switch = Instance.new("TextButton")
-	switch.Name, switch.AnchorPoint, switch.Position, switch.Size = "Switch", Vector2.new(1, 1), UDim2.new(1, -10, 1, -10), UDim2.fromOffset(230, 40)
-	switch.BackgroundColor3, switch.TextColor3, switch.Font, switch.TextSize = Color3.fromRGB(45, 32, 26), Color3.new(1, 1, 1), Enum.Font.GothamBold, 15
-	switch.AutoButtonColor, switch.Parent = true, switchGui
-	Instance.new("UICorner", switch).CornerRadius = UDim.new(0, 10)
-	local function label()
-		switchGui.Enabled = player:GetAttribute("DevShown") == true and player:GetAttribute("Dev") == true and player:GetAttribute("DevAll") ~= nil
-		switch.Text = player:GetAttribute("DevAll") == false and "Dev: level " .. (player:GetAttribute("Level") or "?") .. " account" or "Dev: everything unlocked"
-	end
-	for _, key in { "Dev", "DevAll", "Level", "DevShown" } do player:GetAttributeChangedSignal(key):Connect(label) end
-	label()
-	switch.Activated:Connect(function() Root:WaitForChild("RoundAction"):FireServer("devAll") end)
-	-- Above it (Alan 2026-11-13, to see and hear a gift arrive): two pretend gifts from pretend friends, on the main menu.
-	local gift = switch:Clone()
-	gift.Name, gift.Position, gift.Text, gift.Parent = "Gift", UDim2.new(1, -10, 1, -58), "Dev: send me a gift", switchGui
-	gift.Activated:Connect(function()
-		local now = require(script.Parent.GiftMoment).pretend("xp_boost_60m,paper_pack_5000")
-		gift.Text = now and "Dev: send me a gift" or "Gift waits at the main menu"
-		task.delay(3, function() gift.Text = "Dev: send me a gift" end)
-	end)
-	-- Above that (Alan 2026-11-13, skins test): wear each skin that has a picture or a shape (the crane, the Dragon) on your
-	-- own plane, unsaved; the server wears it too, so a shape skin's hits and crashes follow it (HangarService "devSkin").
-	local skinButton = switch:Clone()
-	skinButton.Name, skinButton.Position, skinButton.Text, skinButton.Parent = "Skin", UDim2.new(1, -10, 1, -106), "Dev: skin: yours", switchGui
-	local Looks = require(Root.Shared.LooksRules)
-	player:GetAttributeChangedSignal("DevSkin"):Connect(function()
-		local id = player:GetAttribute("DevSkin")
-		local item = Looks.item(id)
-		skinButton.Text = "Dev: skin: " .. (item and item.name or id == "" and "plain" or "yours")
-	end)
-	local skinTurn = 0
-	skinButton.Activated:Connect(function()
-		local list = {}
-		local SkinShapes = require(script.Parent.SkinShapes)
-		for _, skin in Looks.config().skins do
-			if Looks.item(skin.id).picture or SkinShapes.has(skin.id) then table.insert(list, skin.id) end
-		end
-		table.insert(list, "")
-		skinTurn = skinTurn % #list + 1
-		require(script.Parent.PlaneLooks).setDevSkin(list[skinTurn])
-		Root:WaitForChild("RoundAction"):FireServer("devSkin", list[skinTurn])
-	end)
-	-- Above that (Alan 2026-11-16, trails test): every plane on this screen wears each drawn trail in turn, unsaved.
-	local trailButton = switch:Clone()
-	trailButton.Name, trailButton.Position, trailButton.Text, trailButton.TextSize, trailButton.Parent = "Trail", UDim2.new(1, -10, 1, -154), "Dev: trail: each its own", 14, switchGui
-	local trailTurn, trailIds = 0, {}
-	for id in require(Root.Generated.Trails).trails do table.insert(trailIds, id) end
-	table.sort(trailIds)
-	player:GetAttributeChangedSignal("DevTrail"):Connect(function()
-		local item = Looks.item(player:GetAttribute("DevTrail"))
-		trailButton.Text = "Dev: trail: " .. (item and item.name or "each its own")
-	end)
-	trailButton.Activated:Connect(function()
-		trailTurn = (trailTurn + 1) % (#trailIds + 1)
-		local id = trailIds[trailTurn]
-		player:SetAttribute("DevTrail", id)
-	end)
-	local missionsButton = switch:Clone()
-	missionsButton.Name, missionsButton.Position, missionsButton.Text, missionsButton.Parent =
-		"Missions", UDim2.new(1, -10, 1, -202), "Dev: finish missions", switchGui
-	missionsButton.Activated:Connect(function() Root:WaitForChild("RoundAction"):FireServer("devFinishMissions") end)
-	-- The next match you finish also finishes one daily mission, so the report card shows its tick slip through the real
-	-- match-end path (Alan 2026-11-18). One press, one mission; the button says when one is waiting.
-	local nextButton = switch:Clone()
-	nextButton.Name, nextButton.Position, nextButton.Parent = "MissionNextMatch", UDim2.new(1, -10, 1, -250), switchGui
-	local function nextText()
-		nextButton.Text = player:GetAttribute("DevMissionNextMatch") and "Dev: mission next match (set)" or "Dev: mission next match"
-	end
-	nextText()
-	player:GetAttributeChangedSignal("DevMissionNextMatch"):Connect(nextText)
-	nextButton.Activated:Connect(function() Root:WaitForChild("RoundAction"):FireServer("devMissionNextMatch") end)
-	-- One treasure map stop's worth of match time per press (the map is 2 hours long).
-	local playtimeButton = switch:Clone()
-	playtimeButton.Name, playtimeButton.Position, playtimeButton.Text, playtimeButton.Parent =
-		"Playtime", UDim2.new(1, -10, 1, -298), "Dev: +7.5 min playtime", switchGui
-	playtimeButton.Activated:Connect(function() Root:WaitForChild("RoundAction"):FireServer("devPlaytime") end)
-	-- The whole map at once (16 stops), so the chest on the X can be opened.
-	local fillButton = switch:Clone()
-	fillButton.Name, fillButton.Position, fillButton.Text, fillButton.Parent =
-		"PlaytimeFill", UDim2.new(1, -10, 1, -346), "Dev: fill the treasure map", switchGui
-	fillButton.Activated:Connect(function()
-		-- (0.3 s apart: the server's click budget lets six quick ones through, then one per 0.25 s, and drops the rest)
-		for _ = 1, 16 do Root:WaitForChild("RoundAction"):FireServer("devPlaytime"); task.wait(0.3) end
-	end)
-	-- The chest's opening on its own, whatever the map says (Alan 2026-11-29). A prize is given only if the map's
-	-- chest really is ready (fill the map first); Open now on a won chest only closes here.
-	local chestButton = switch:Clone()
-	chestButton.Name, chestButton.Position, chestButton.Text, chestButton.Parent =
-		"OpenChest", UDim2.new(1, -10, 1, -394), "Dev: open chest", switchGui
-	local devChest
-	chestButton.Activated:Connect(function()
-		local PickOne = require(script.Parent.PickOne)
-		devChest = devChest or PickOne.new(player:WaitForChild("PlayerGui"), {
-			take = function(choice) Root:WaitForChild("RoundAction"):FireServer("takePlaytime", choice) end,
-			openChest = function() end,
-		})
-		devChest.shut()
-		devChest.open()
-	end)
-	-- Alan's ranks playtest (2026-11-30): each press shows the next rank's "RANK UP!" level-up note (5, 10 ... 45, then
-	-- round again). Only the note: nothing is saved or unlocked.
-	local rankButton = switch:Clone()
-	rankButton.Name, rankButton.Position, rankButton.Text, rankButton.Parent =
-		"RankUp", UDim2.new(1, -10, 1, -442), "Dev: rank up", switchGui
-	local rankTurn = 0
-	rankButton.Activated:Connect(function()
-		rankTurn = rankTurn % 9 + 1
-		Root:SetAttribute("DevLevelNote", rankTurn * 5)
-	end)
-	-- DevScreen "screen" or "screen:page" (e.g. "hangar:customize" opens the binder).
-	-- Tally marks and the daily gift without hours of play (Alan 2026-12-02). The red "end" buttons in a match count
-	-- as a properly played match for you in Studio (RoundRuntime), so the report card's marks can be seen at once.
-	for index, dev in { { "TallyOne", "Dev: +1 tally mark", "devTally", 1 }, { "TallyAll", "Dev: 20 tally marks", "devTally", 20 },
-		{ "TallyRub", "Dev: rub out tally marks", "devTally", 0 }, { "NextDay", "Dev: next day (daily gift)", "devNextDay" } } do
-		local button = switch:Clone()
-		button.Name, button.Position, button.Text, button.Parent = dev[1], UDim2.new(1, -10, 1, -442 - index * 48), dev[2], switchGui
-		button.Activated:Connect(function() Root:WaitForChild("RoundAction"):FireServer(dev[3], dev[4]) end)
-	end
-	-- A brand-new account's first visit (Alan 2026-12-02; Studio saves nothing, so it never shows by itself): the arrow at
-	-- Play, then the desk's three, until LAUNCH. On the main menu, or at the desk.
-	local firstVisit = switch:Clone()
-	firstVisit.Name, firstVisit.Position, firstVisit.Text, firstVisit.Parent = "FirstVisit", UDim2.new(1, -10, 1, -682), "Dev: first visit", switchGui
-	firstVisit.Activated:Connect(function() Root:SetAttribute("DevFirstVisit", true) end)
-	-- The fold cam without being folded (Alan 2026-12-03, to look at its camera work): on the nearest flying plane.
-	-- (DevFoldCam: the same from Claude's test runs, on the pilot named, or the nearest for "".)
+	-- The fold cam without being folded, for Claude's test runs only (DevFoldCam: on the pilot named, or the nearest for
+	-- ""). Alan's menu button is a real fold instead (DevTools.menu).
 	local function foldCam(named)
 		local mine = workspace.Planes:FindFirstChild(tostring(player.UserId))
 		local from = mine and mine:FindFirstChild("Root") and mine.Root.Position or workspace.CurrentCamera.CFrame.Position
@@ -263,9 +309,6 @@ function DevTools.start(menu)
 		for _, each in require(script.Parent.UnlockMoment).items(0, 999) do if each.kind == "weapons" and not each.free then weapon = weapon or each.part.id end end
 		if pick then require(script.Parent.FoldCam).show(pick, { pick:GetAttribute("DisplayName"), player:GetAttribute("Level") or 1, 0 }, nil, weapon) end
 	end
-	local foldCamButton = switch:Clone()
-	foldCamButton.Name, foldCamButton.Position, foldCamButton.Text, foldCamButton.Parent = "FoldCam", UDim2.new(1, -10, 1, -730), "Dev: fold cam", switchGui
-	foldCamButton.Activated:Connect(function() foldCam() end)
 	player:GetAttributeChangedSignal("DevFoldCam"):Connect(function()
 		if player:GetAttribute("DevFoldCam") then foldCam(player:GetAttribute("DevFoldCam")) end
 	end)

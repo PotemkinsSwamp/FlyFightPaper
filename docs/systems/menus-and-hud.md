@@ -101,8 +101,14 @@ didn't show it: in a free-for-all "your page" was the hidden page 2, so the note
 seen in Play (only the put-together preview). Match tips: the words fill the sticky note, as big as fits. Seen in Studio
 Play at phone size 2026-10-29.
 Dev mode: in Studio, and on the game owner's own account in live servers (server-set `Dev` attribute,
-[decision](../decisions/2026-10-29-dev-mode-on-alans-account.md)), the desk shows the dev panel (modes, end match,
-weapons, bots, "tips again"); every other account sees nothing and the server refuses its dev requests.
+[decision](../decisions/2026-10-29-dev-mode-on-alans-account.md)), a small "Dev" button in the bottom-right corner opens
+the **dev menu** (`DevTools.menu`, [decision](../decisions/2026-12-04-one-dev-menu.md); F8 hides or shows it): categories
+Match (fold cam = a real fold by the nearest enemy bot, `devFoldMe`; end match now; next mode; next Airspace spot), Bots
+(High-level bots: Regulars, Veterans and Aces), Account (level account or everything unlocked, rank-up note, first
+visit), Looks (skin, trail), Rewards (tally marks, next day, playtime, treasure map, open chest, a pretend gift),
+Missions and Old (ace bots). Rows needing Studio's pretend save are left out live. Every other account gets no menu, and
+the server refuses its dev requests (it checks its own `Dev` mark). The desk's old dev panel code in `FlightHUD` never
+shows now (it waited on the retired `DevShown`).
 Top of the screen (screen fit step 2, every screen): one row (Roblox's bar, the Menu button, the match strip, which
 moves right of the Menu button when centred would hit it), then one column under it in a fixed order: Airspace
 capture strip, news note, lesson or Range note, warning or lock note, match tip; each sits under the real bottom of

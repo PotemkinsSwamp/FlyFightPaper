@@ -117,28 +117,14 @@ function Service.new()
    local loadout=type(value)=="string" and Loadouts.make(self.catalog,value) or type(value)=="table" and self.catalog:validateLoadout(value,nil,50) and value
    if loadout then p.testLoadout=loadout;p.loadoutName=type(value)=="string" and value or "test build";self:replace(p) end
   elseif action=="mixedBots" and player:GetAttribute("Dev")==true then
-   -- Dev test: replace every bot with an even mix of all builds, skills, personalities and quirks.
-   self.eraserDuel=false;self.mixedBots=(self.mixedBots or 0)+1
+   -- Dev menu "High-level bots" (Alan 2026-12-04): every bot a Regular, Veteran or Ace in turn, every build, personality and quirk.
+   self.mixedBots=(self.mixedBots or 0)+1
    for _,bot in pairs(self.pilots) do if bot.kind=="bot" then self:remove(bot,"vacancy") end end
   elseif action=="aceBots" and player:GetAttribute("Dev")==true and Run:IsStudio() then
    -- Dev test (bots in the town): every bot a veteran or an ace, as in the measuring matches (DevBotTier ace_mix).
-   self.eraserDuel=false;self.mixedBots=nil;workspace:SetAttribute("DevBotTier","ace_mix")
+   self.mixedBots=nil;workspace:SetAttribute("DevBotTier","ace_mix")
    for _,bot in pairs(self.pilots) do if bot.kind=="bot" then self:remove(bot,"vacancy") end end
    self.refillBots=true
-  elseif (action=="eraserBots" or action=="clipBots" or action=="spitBots") and player:GetAttribute("Dev")==true then
-   -- Dev practice: enemy bots hunt you (one with only an eraser, three with paperclips to see the glint, or four with
-   -- spitballs to feel them stick); the other bots leave (until Play stops).
-   self.eraserDuel=true
-   local choice=({clipBots="paperclip_only",spitBots="spitball"})[action] or "eraser_only"
-   local keep=({clipBots=3,spitBots=4})[action] or 1
-   for _,bot in pairs(self.pilots) do if bot.kind=="bot" then
-    if keep==0 then self:remove(bot,"vacancy")
-    else
-     keep-=1
-     bot.team=nil;bot.testLoadout=Loadouts.make(self.catalog,choice);bot.loadoutName=choice
-     if bot.model:GetAttribute("State")=="DESK" then self:replace(bot) else self:destroy(bot,{kind="fresh"},"fresh") end
-    end
-   end end
   end
  end)
  Players.PlayerRemoving:Connect(function(player) local p=self.pilots[player];if p then self:remove(p,"departure") end end)
@@ -168,7 +154,7 @@ function Service:add(player,options)
    actors=self:rosterActors(),pendingHumanQueue={{userKey=id,arrivalOrder=0}},botIdentitySerial=1})
   local other=plan and plan.releaseProposal and self.byId[plan.releaseProposal.actorKey]
   -- Studio test modes skip the roster rules: any bot gives up its desk.
-  if not other and (self.mixedBots or self.eraserDuel) then for _,bot in pairs(self.pilots) do if bot.kind=="bot" then other=bot;break end end end
+  if not other and self.mixedBots then for _,bot in pairs(self.pilots) do if bot.kind=="bot" then other=bot;break end end end
   if other then self:remove(other,"vacancy");seat=self:seat() end
  end
  if not seat then return nil end

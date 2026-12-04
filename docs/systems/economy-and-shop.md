@@ -32,7 +32,7 @@ the gift opens on joining. The page pops up at the main menu once a day (`MenuCo
 sends `claimDailyGift` "claim"; Save / No thanks open today's too (all send `played`). The match-end opening and the
 report card's gift line are gone. The page's look is to be redone (concepts first). **Tally marks on the report card
 built:** your card's top box shows all 20 faint, the ones held in pencil and "+N% Paper"; new marks fill in a moment
-after the card shows; in team rounds your card's note gives the score. **Studio dev buttons** (F8 column): +1 / 20 /
+after the card shows; in team rounds your card's note gives the score. **Studio dev menu** (Rewards): +1 / 20 /
 rub out tally marks (`devTally`), next day (`devNextDay`, `DevDays` on the shared folder moves `DevClock`); the
 in-match "end" buttons count as a properly played match for the presser (`devFull`, `MatchService`).
 
