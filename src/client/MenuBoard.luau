@@ -20,24 +20,14 @@ function Board.new(playerGui, actions)
 	local pieces = {
 		image(sheet, "Drawing1", Art.drawing1, 105, 180, 390, 400, -4),
 		image(sheet, "Drawing2", Art.drawing2, 165, 610, 450, 380, 3),
-		image(sheet, "Photo", Art.photo, 1290, 610, 520, 390, 2), -- (a little smaller: the friends tag sits under it)
 		image(sheet, "Title", Art.title, 450, 105, 1010, 340, -1),
 	}
-	-- The stats card drawn at 80% (Alan 2026-11-18: its words fit comfortably), its top kept under the alphabet strip,
-	-- so Shop and Missions stack under it above the photo (measured on the real art: 15, 15 and 25 sheet pixels apart).
-	local CARD_SCALE = 0.8
-	local card = image(sheet, "StatsCard", Art.card, 1465, 63, 370, 470, 3)
-	local cardScale = Instance.new("UIScale")
-	cardScale.Scale, cardScale.Parent = CARD_SCALE, card
-	local stats = PaperUI.words(card, "Stats", "", 70, 70, 290, 380, 44)
-	stats.TextYAlignment, stats.LineHeight = Enum.TextYAlignment.Top, 1.15
-	table.insert(pieces, card)
-	local levelBar = require(script.Parent.LevelBar).new(card, 56, 282, 280, 27)
-	-- Phones: the level words were 8-10 points (then 12-13 on a small phone: 40 is 14 points there, ScreenCheck); these
-	-- sizes are before the card's 80%, so they still come out at 40.
-	PaperUI.phone(card.Level, { TextSize = 50, Size = UDim2.fromOffset(200, 43) })
-	PaperUI.phone(card.XPCount, { TextSize = 50 })
-	PaperUI.phone(card.NextUnlock, { TextSize = 50 })
+	-- The quick profile card, the "student ID" (Alan 2026-12-04, ProfileCard), in the stats note's place; a little lower
+	-- than the note was (room under the alphabet strip, level with the drawing on the left), the same on PC and phone.
+	-- The classroom photo gives up its place on a PC too (it already did on a phone): the strips sit under the card.
+	local CARD_X, CARD_Y = 1460, 215
+	local card = require(script.Parent.ProfileCard).new(sheet, CARD_X, CARD_Y)
+	table.insert(pieces, card.frame)
 
 	local buttons = Instance.new("Frame")
 	buttons.Name, buttons.BackgroundTransparency, buttons.Size = "Buttons", 1, UDim2.fromOffset(PaperUI.W, PaperUI.H)
@@ -58,41 +48,33 @@ function Board.new(playerGui, actions)
 	table.insert(pieces, button(buttons, "Tutorial", Art.strip.red, "Training", 715, 870, 490, 120, 0.5, actions.tutorial))
 	-- A small phone draws the sheet at a third: 130 tall is a 46-point tap there (ScreenCheck asks 44).
 	for _, name in { "Hangar", "Settings", "Tutorial" } do PaperUI.phone(buttons[name], { Size = UDim2.fromOffset(500, 130) }) end
-	-- Shop, Missions, Emotes, Rewards: four small strips two by two under the stats card and centred on it (its middle
-	-- is x 1650), Shop and Missions reaching a little past its left edge and clear of the paper plane (Alan 2026-11-28;
-	-- they were three 200 x 54 strips in one column). 180 x 46 is the strip's own shape.
-	-- Phones (Alan 2026-11-28, .planning/playtime/phone-main-menu-big-strips.jpg): 64 x 16 points there, their tap areas
-	-- over each other. So one column of 420 x 107 strips under the card in the last number's order, 137 apart (46-point
-	-- taps that never overlap on an iPhone-size screen), words 72 like Hangar's share of its strip; the photo gives up
-	-- its place. A PC and a tablet keep the two by two. Then a little smaller, 380 x 96 and 122 apart (44-point taps
-	-- that meet on an iPhone-size screen), so the friends tag fits under them (Alan 2026-11-30).
+	-- Shop, Missions, Emotes, Rewards: four strips two by two under the profile card, as wide as the card together
+	-- (Alan's sketch 2026-12-04; before, a phone had one column of big strips). The art keeps its own 180 x 46 shape in
+	-- the box; the box is a little taller to take taps.
+	local STRIP_W, STRIP_H, STRIP_Y = 186, 60, CARD_Y + 492 + 10
 	for _, s in {
-		{ "Shop", Art.strip.yellow, 1466, 481, 3, 1 }, { "Emotes", Art.strip.green, 1654, 481, -2, 3 },
-		{ "Missions", Art.strip.blue, 1466, 537, 3, 2 }, { "Rewards", Art.strip.red, 1654, 537, -2, 4 },
+		{ "Shop", Art.strip.yellow, 0, 0, 2 }, { "Emotes", Art.strip.green, 1, 0, -2 },
+		{ "Missions", Art.strip.blue, 0, 1, 2 }, { "Rewards", Art.strip.red, 1, 1, -2 },
 	} do
-		local name, art, x, y, tilt, row = table.unpack(s)
+		local name, art, col, row, tilt = table.unpack(s)
 		local action = actions[string.lower(name)]
 		if action then
-			local strip = button(buttons, name, art, name, x, y, 180, 46, tilt, action, 28)
+			local strip = button(buttons, name, art, name, CARD_X + col * (STRIP_W + 8), STRIP_Y + row * (STRIP_H + 2), STRIP_W, STRIP_H, tilt, action, 30)
 			table.insert(pieces, strip)
-			PaperUI.phone(strip, { Size = UDim2.fromOffset(380, 96), Position = UDim2.fromOffset(1676, 448 + row * 122) })
-			PaperUI.phone(strip.Label, { TextSize = 64 })
+			PaperUI.phone(strip.Label, { TextSize = 40 })
 		end
 	end
-	-- The friends tag (FriendsTag, Alan 2026-11-30): under the photo on a PC, under the strips on a phone.
+	-- The friends tag (FriendsTag, Alan 2026-11-30): under the strips (bigger on a phone).
 	local friendsTag = require(script.Parent.FriendsTag).new(sheet)
-	friendsTag.Size, friendsTag.Position, friendsTag.Rotation = UDim2.fromOffset(150, 52), UDim2.fromOffset(1550, 1040), -1
-	PaperUI.phone(friendsTag, { Size = UDim2.fromOffset(240, 84), Position = UDim2.fromOffset(1676, 1032) })
+	friendsTag.Size, friendsTag.Position, friendsTag.Rotation = UDim2.fromOffset(150, 52), UDim2.fromOffset(CARD_X + 190, STRIP_Y + 2 * (STRIP_H + 2) + 34), -1
+	PaperUI.phone(friendsTag, { Size = UDim2.fromOffset(240, 84), Position = UDim2.fromOffset(CARD_X + 190, STRIP_Y + 2 * (STRIP_H + 2) + 50) })
 	table.insert(pieces, friendsTag)
-	PaperUI.phone(pieces[3], { Visible = false }) -- the photo
 	-- Rewards opens the Treasure Map; a red "!" hops on it while a prize waits there.
 	if actions.rewards then TreasureMap.notify(buttons.Rewards, 30, 64) end
 	-- Prestige (docs/systems/economy-and-shop.md): a button on the stats card at max level, then a confirm sheet that
 	-- says what goes and what stays; holding the button for two seconds confirms, so it can't happen by accident.
-	local prestigeButton = button(card, "Prestige", Art.strip.red, "Prestige", 60, 400, 250, 56, -2, function() end, 32)
-	-- a finger-sized strip on a phone (44+ points on a small one; sizes before the card's 80%)
-	PaperUI.phone(prestigeButton, { Size = UDim2.fromOffset(375, 160) })
-	PaperUI.phone(prestigeButton.Label, { TextSize = 52 })
+	-- (on the card, in the "My profile" strip's place)
+	local prestigeButton = button(card.frame, "Prestige", Art.strip.red, "Prestige", 80, 425, 220, 56, -2, function() end, 32)
 	local confirm = Instance.new("Frame")
 	confirm.Name, confirm.BackgroundColor3, confirm.BackgroundTransparency = "PrestigeConfirm", Color3.fromRGB(20, 14, 8), 0.45
 	confirm.Size, confirm.Visible, confirm.ZIndex, confirm.Parent = UDim2.fromOffset(PaperUI.W, PaperUI.H), false, 5, sheet
@@ -256,10 +238,7 @@ function Board.new(playerGui, actions)
 
 	local self = { frame = cover, plane = plane, pin = pin } -- (plane, pin: the gift moment flies this plane, GiftMoment)
 	function self.update(player, profile)
-		local s = profile and profile.statistics or {}
-		stats.Text = string.format("Paper %d\nPlanes downed %d\nWins %d\nMatches %d",
-			player:GetAttribute("Paper") or 0, s.eliminations or 0, s.wins or 0, s.matches or 0)
-		levelBar.set(profile and profile.xp or 0)
+		card.update(profile)
 		shown.profile = profile
 		-- Each chest in its own colours once that many invited friends have opened theirs; until then a plain grey chest
 		-- shape (the Paper chest's picture, greyed), so a filled one stands out. The chests repeat (Alan 2026-11-30): the
@@ -273,6 +252,7 @@ function Board.new(playerGui, actions)
 		prestigeButton.Visible = level == EconomyConfig.level_cap
 			and (player:GetAttribute("Prestige") or 0) < (EconomyConfig.prestige_max or 10)
 		if not prestigeButton.Visible then confirm.Visible = false end
+		for _, piece in card.strip do piece.Visible = not prestigeButton.Visible end
 		local routing = player:GetAttribute("Routing") == true
 		moving.Text = player:GetAttribute("MenuMessage") or ""
 		if routing then play.Label.Text = "Starting..." elseif os.clock() - pressedAt >= 3 then play.Label.Text = "Play" end

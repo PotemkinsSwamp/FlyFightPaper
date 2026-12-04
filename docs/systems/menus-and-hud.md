@@ -88,8 +88,14 @@ Featured card (`FoldGoal`, this client only). Built 2026-11-12, not yet seen in 
 note, which Alan found too easy to miss).
 Main-menu ruler repainted by Codex (reads 3 to 12, right way up; 1 and 2 behind the paper ball), uploaded and seen
 in Play 2026-10-17.
-Level bar with next unlock on the main menu board's stats card, in the hangar under the plane, and on the results card
-(seen 2026-10-17; partly filled bar seen on a test screen, the test account is at max level).
+Level bar with next unlock in the hangar under the plane and on the results card (seen 2026-10-17). The main menu's
+stats note became the quick profile card (`ProfileCard`, 2026-12-04, [decision](../decisions/2026-12-04-quick-profile-card.md)):
+built from the uploaded pieces at the preview's places, the head shot on the sky, live name, rank badge, level, XP bar,
+next unlock and four stats; names cut out of cream paper by stacked stroked copies plus a rounded band (smooth edge,
+not torn). Roblox sizes Kalam by its whole line, so preview word sizes x 1.594. Prestige sits in the "My profile"
+strip's place at max level; "My profile" is a label until its page exists. Board: card at y 215, the four strips two
+by two under it and the friends tag under them, the same on PC and phone; the classroom photo is off on both.
+Seen in Studio 2026-12-04 (PC and DevPhone); waiting on Alan's look.
 Settings: the steering bar runs 0.2-1.8 with the default 1 in the middle (was 0.2-3; older saves above 1.8 fly at
 1.8, Alan 2026-10-28). Menu pictures drawn as 3D cards lift their words to the card's layer (a word under the card
 was hidden: the Hangar shelf's "Range" tab looked like a blank second Back). A phone tap area is sized from the
@@ -99,9 +105,9 @@ help line were ~13 points, now taller cards with ~17-point words; the results ca
 Phones (2026-10-24, seen in Studio's Device Simulator, not yet on a real phone): every paper screen has phone sizes
 (`PaperUI.phone`, a screen under 540 points tall; a PC keeps exactly what was drawn). Menu backgrounds reach past a
 phone's notch and crop from the bottom (titles stay whole); buttons stay in the safe area. Desk strips, lesson notes,
-tips, the round end and the vote sit below Roblox's top bar (the Menu button). The main menu on a phone (Alan
-2026-11-28): Shop, Missions, Emotes and Rewards are one column of finger-sized strips under the stats card and the
-photo is not shown ([sizes](../playtests/2026-11-28-treasure-map-in-studio.md)); not yet seen in Play. The line above
+tips, the round end and the vote sit below Roblox's top bar (the Menu button). The main menu's phone layout (one column of
+big strips, [sizes](../playtests/2026-11-28-treasure-map-in-studio.md)) gave way to the profile card's two by two
+(2026-12-04). The line above
 Play shows the server's reply (`MenuMessage`, one slot shared by every menu screen): coming back to the main menu
 clears it, so a chest's "... is yours!" no longer stays there (Alan 2026-11-28); Play's own room messages still show.
 Results card = a school report card (Alan 2026-11-11, [plan](../plan/REPORT-CARD-PLAN.md)): six rows (places 1-5
@@ -203,6 +209,7 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/client/RoundEnd.luau` | Round end in the room: "Pencils down!", the winners' cutscene with the results card, vote card (1/2/3), next round's name |
 | `src/client/TallyHelp.luau` | How tally marks work: on an account's first report card (saved as the `tipTally` Match Tip) the rest dims and your card stays lit where it is, the tutorial frame rings its tally box with the arrow beside it, and the welcome note's sticky note sits in the room beside the card (as small as its words, a drawing per line: pencil tally marks, Paper, the alarm clock; longer lines wrap and the paper grows). It stays up, holding the card on screen past the results, until Got it or a tap on the card (whose buttons still work); after that a written "?" in the box's corner and a tap on the box show the same note beside the card. Taps on the dim do nothing; dev "tips again" shows it again |
 | `src/client/UnlockMoment.luau` | The level-up note in a match and the backpack you unzip in the Menu, with a card per unlocked thing (3D; a weapon is its drawn picture everywhere off the plane: [decision](../decisions/2026-12-04-weapon-pictures-off-the-plane.md)) |
+| `src/client/ProfileCard.luau` | The main menu's quick profile card (student ID) |
 | `src/client/LevelBar.luau` | Your level, XP bar and next unlock: on the results card, the main menu board and the hangar |
 | `src/client/WinnersCutscene.luau` | Camera glides to the chalkboard-row desks (the two outside ones slide in next to the middle one on this screen only) for a close-up of each winner in turn (3rd, 2nd, 1st) as their local copy stands up, hops on the desk and starts a Roblox emote; then one steady group shot of all three, a little from above, with paper name plates and confetti (falling in from above the top edge of every shot, never seen starting: Alan 2026-10-29), fading on this screen only what would block them and what hangs from the ceiling in front; then it glides back as the results card comes up. Plays the hop animation in `rounds.winner_hop_animation` once uploaded. 1st plays `rounds.winner_plane_emote` (Meshy full-body clip, empty until uploaded) holding a copy of their own plane in the right hand, nose turning the way the hand moves |
 | `src/client/WaitScreen.luau` | "Waiting for a desk" note (only when 12 real players fill the server) |

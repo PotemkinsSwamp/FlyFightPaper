@@ -1,8 +1,9 @@
 # Quick profile card: the "student ID card", built from pieces
 
 **Decided:** 2026-12-04 (Alan)  
-**Status:** pieces drawn, cut, checked by three reviewer rounds and Alan; uploaded 2026-12-04 (`UIAssets.profile`);
-not built into the main menu yet ([menus and HUD](../systems/menus-and-hud.md))
+**Status:** pieces drawn, cut, checked by three reviewer rounds and Alan; uploaded and approved by Roblox 2026-12-04
+(`UIAssets.profile`); built into the main menu 2026-12-04 (`ProfileCard`, [menus and HUD](../systems/menus-and-hud.md)),
+waiting on Alan's look
 
 ## Decision
 - The main menu's stats note (jumbled on a phone) becomes a quick profile card. Alan picked concept 1, the student ID

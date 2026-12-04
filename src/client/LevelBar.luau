@@ -22,6 +22,7 @@ local function nextUnlock(level)
 	for _, list in Catalog.structuresBySlot do for _, part in list do consider(part) end end
 	return best
 end
+LevelBar.nextUnlock = nextUnlock
 
 -- rankGoal: the last line names the next rank ("Next rank: Glider in 3 levels", the report card) instead of the next unlock.
 function LevelBar.new(parent, x, y, w, t, inline, rankGoal)
