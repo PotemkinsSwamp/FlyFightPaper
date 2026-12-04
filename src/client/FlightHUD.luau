@@ -194,9 +194,9 @@ function HUD.start(getPlane, action)
 	-- Top middle: round strip, news note, then either a warning (someone is after you) or your own eraser's lock.
 	local top = panel("Top", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8), UDim2.fromOffset(900, 340))
 	local round = note(top, "Round", UIArt.hud.notebook, 640, 76, 0, 44)
-	-- A phone (Alan 2026-12-04): two lines, the mode and clock over your points and place, on a narrower, taller strip
-	-- about as tall as the Menu strip, so it stays big in the middle beside it.
-	PaperUI.phone(round, { Size = UDim2.fromOffset(330, 116) })
+	-- A phone (Alan 2026-12-04): one line on a strip just long enough for it, drawn as big as the room beside the
+	-- narrow Menu scrap allows (it stays in the middle), so the words read.
+	PaperUI.phone(round, { Size = UDim2.fromOffset(440, 76) })
 	-- Phones have no Tab: a tap on the score strip opens and closes the live standings (RoundEnd).
 	local standings = Instance.new("TextButton")
 	standings.Name, standings.Text, standings.BackgroundTransparency, standings.Size, standings.Parent = "Standings", "", 1, UDim2.fromScale(1, 1), round
@@ -286,7 +286,7 @@ function HUD.start(getPlane, action)
 		votePhase = snapshot.phase == "VOTE"
 		local remaining=snapshot.endsAt and math.max(0,math.ceil(snapshot.endsAt-snapshot.serverTime)) or 0
 		local text=crayon(({CONTROL="AIRSPACE"})[snapshot.mode] or snapshot.mode or "","D7282F").."   "..crayon(string.format("%d:%02d",math.floor(remaining/60),remaining%60),"1F5BC8")
-		local apart=PaperUI.isPhone() and string.char(10) or "   " -- (a phone: the score goes on a second line)
+		local apart=PaperUI.isPhone() and "  " or "   " -- (a phone: closer, so the line is shorter and its words bigger)
 		local first=false
 		if snapshot.mode~="FFA" and snapshot.teams then
 			text..=apart..crayon(string.format("Red %.0f",snapshot.teams["team:1"]),"D22828").." - "..crayon(string.format("Blue %.0f",snapshot.teams["team:2"]),"2850D2")
@@ -675,7 +675,7 @@ function HUD.start(getPlane, action)
 		local menuButton = menu and menu:FindFirstChild("OpenMenu")
 		local menuRight = menuButton and menuButton.Visible and menuButton.AbsolutePosition.X + menuButton.AbsoluteSize.X or 0
 		local middle, normal = workspace.CurrentCamera.ViewportSize.X / 2, ScreenFit.scale(ScreenFit.HUD)
-		top.UIScale.Scale = math.clamp((middle - menuRight - ScreenFit.GAP * 2) / (round.Size.X.Offset / 2), 0.2, normal)
+		top.UIScale.Scale = math.clamp((middle - menuRight - ScreenFit.GAP * 2) / (round.Size.X.Offset / 2), 0.2, phone and math.max(normal, 0.6) or normal)
 		top.Position = UDim2.fromOffset(middle, 8)
 		feed.Position = phone and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -16, 0, 10)
 		for _, piece in { capture, status, threat, lockInfo } do
