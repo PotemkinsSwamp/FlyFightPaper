@@ -43,6 +43,8 @@ if option:
 elif SPEC.get("preview_skin"):
     with open(pa.ROOT / "tools/art/legendary_trail_options.json") as file:
         option = json.load(file)[TRAIL]["approved"]
+CARD_VIEW = os.environ.get("TRAIL_CARD")                                      # a folder: stills from behind and above, about 42 degrees down, close on the trail (the fold cam cards' reference)
+if CARD_VIEW: OUT = type(pa.ROOT)(CARD_VIEW)
 rng = random.Random(7)
 
 def smooth(x): x = min(max(x, 0.0), 1.0); return x * x * (3 - 2 * x)
@@ -167,10 +169,10 @@ if SPEC.get("preview_skin"):
 def flat(color, rough=0.9):
     m = bpy.data.materials.new("flat"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = lin(color); b.inputs["Roughness"].default_value = rough; return m
 bpy.ops.mesh.primitive_plane_add(size=6000, location=(0, 1500, 0)); floor = bpy.context.object; fm = flat((150, 160, 150)); floor.data.materials.append(fm)
-ck = fm.node_tree.nodes.new("ShaderNodeTexChecker"); ck.inputs["Scale"].default_value = 150; ck.inputs["Color1"].default_value = lin((132, 150, 140)); ck.inputs["Color2"].default_value = lin((164, 176, 162))
+ck = fm.node_tree.nodes.new("ShaderNodeTexChecker"); ck.inputs["Scale"].default_value = 150; ck.inputs["Color1"].default_value = lin((46, 58, 70) if CARD_VIEW else (132, 150, 140)); ck.inputs["Color2"].default_value = lin((54, 66, 78) if CARD_VIEW else (164, 176, 162))
 fm.node_tree.links.new(ck.outputs["Color"], fm.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 r3 = random.Random(11)
-for i in range(46):                                                           # boxes each side of the path: something for the trail to pass
+for i in range(0 if CARD_VIEW else 46):                                                           # boxes each side of the path: something for the trail to pass
     w, d, h = r3.uniform(18, 42), r3.uniform(18, 42), r3.uniform(14, 62); side = 1 if i % 2 else -1
     bpy.ops.mesh.primitive_cube_add(size=1, location=(side * r3.uniform(46, 150), i * 34 - 200 + r3.uniform(-10, 10), h / 2))
     box = bpy.context.object; box.scale = (w, d, h)
@@ -299,7 +301,8 @@ for n in range(int((SECONDS + LIFE + 0.2) * FPS * SUB)):
     if n % SUB or f < 0 or (STILLS and f not in STILLS): continue
     for clock in trail_finishes.CLOCKS: clock.default_value = t
     rig.matrix_world = Matrix(((right.x, nose.x, up.x, p.x), (right.y, nose.y, up.y, p.y), (right.z, nose.z, up.z, p.z), (0, 0, 0, 1)))
-    if f / FPS < CUT: eye, target, fov = p - nose * 24 + Vector((0, 0, 6)), p + nose * 60, 70      # shot 1: the game's chase camera
+    if CARD_VIEW: back = 7 if os.environ.get("TRAIL_CARD_NEAR") else 26; target = p - nose * back; eye, fov = target - nose * back * 0.7 + Vector((0, 0, back * 0.62)), 50   # NEAR: close on the tail (Water Spray's jaws)
+    elif f / FPS < CUT: eye, target, fov = p - nose * 24 + Vector((0, 0, 6)), p + nose * 60, 70      # shot 1: the game's chase camera
     else:                                                                    # shot 2: another player flying alongside, looking across
         side = nose.cross(Vector((0, 0, 1))).normalized(); eye, target, fov = p + side * 40 + nose * 4 + Vector((0, 0, 7)), p - nose * 24, 50
         if SPEC.get("preview_skin"):

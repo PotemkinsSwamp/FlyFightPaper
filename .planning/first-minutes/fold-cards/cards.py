@@ -1,7 +1,8 @@
-"""Fold cam box, Alan's notes 2026-12-03: skin and trail cards wear the look as printed paper, the name on a paper label
-on top, and the weapon's Buy sits under its card. `bake` makes one printed card (reused for the real pictures);
-run with `mock` to draw the before/after preview over frames of fold-cam-v2.mp4.
-  python cards.py mock <scratch folder holding clean.png and before.png>
+"""Fold cam cards (Alan's ruling 2026-12-04, docs/decisions/2026-12-04-fold-cam-cards-printed-pictures.md): a skin's or
+trail's card is the torn card printed with a picture that stands for the look, with two small brown plates on top
+("Skin" or "Trail", then the name). `bake` makes one printed card; a skin's print is a rectangle of its own flat
+texture (`SKIN_PRINTS`).
+  python cards.py skins     -> skin-cards.jpg, all 23 skin cards for Alan's look
 """
 import sys
 from pathlib import Path
@@ -38,12 +39,6 @@ def bake(texture, flip=False):
     return out
 
 
-def skin(name, box=None, turn=0):
-    picture = Image.open(SKINS / (name + ".png")).convert("RGB")
-    if turn: picture = picture.rotate(turn, expand=True)
-    return picture.crop(box or (0, 0, 1024, 468))
-
-
 def sheet(path, index, cols=2, rows=3):
     """One rectangle of a Codex page of printed papers (white gaps between them), trimmed a little inside its edge."""
     page = Image.open(path).convert("RGB")
@@ -63,7 +58,7 @@ def sheet(path, index, cols=2, rows=3):
     return page.crop((x0 + 6, y0 + 6, x1 - 6, y1 - 6))
 
 
-# ---- the mock-up ----
+# ---- drawing ----
 FONT = next(Path.home().glob("AppData/Local/Roblox/Versions/*/content/fonts/Kalam-Regular.ttf"))
 
 
@@ -114,72 +109,90 @@ def put(picture, piece, x, y, turn=0, shadow=0):
     picture.alpha_composite(piece, (round(x), round(y)))
 
 
-def look_card(texture, kind, name, tier, flip):
-    """A skin's or trail's card, 350x192: the printed paper with what it is written across its top, and a smaller torn
-    plate (the binder's card, in the rarity's tint) with the name, an even rim of print left round it. A name too
-    long for one line gets a taller, wider plate and two lines."""
+LOOKS = __import__("json").load(open(ROOT / "config/looks.json"))
+PLATE = Image.open(ROOT / "assets/ui/hangarshelf/ready/stat-label.png").convert("RGBA")  # torn white paper, 3.5:1
+BROWN = (206, 150, 104)
+OWN = ROOT / ".planning/skins"
+
+
+def flat(name): return Image.open(SKINS / (name + ".png")).convert("RGBA")
+def over(base, *layers):
+    """The skin's own extra layers on its base sheet: (picture, x, y, width, turn) in the base's 1024 pixels."""
+    base = base.copy()
+    for picture, x, y, width, turn in layers:
+        picture = picture.resize((width, round(picture.height * width / picture.width)), Image.LANCZOS)
+        if turn: picture = picture.rotate(turn, expand=True, resample=Image.BICUBIC)
+        base.alpha_composite(picture, (x, y))
+    return base
+
+
+# Each skin's print: its flat sheet (or its own layers stacked as the game stacks them), the rectangle cut from it
+# (as wide as 1.82 times its height: the card's shape on screen), and a quarter turn where the pattern reads better lying down.
+SKIN_PRINTS = {
+    "hazard_stripes": lambda: (Image.open(OWN / "sheet/test-skin-hazard.png"), (0, 0, 700, 384), 0),
+    "carbon_fiber": lambda: (flat("carbon_fiber"), (120, 0, 760, 351), 0),
+    "racing_stripe": lambda: (flat("racing_stripe"), (0, 253, 1024, 815), 90),
+    "eight_bit": lambda: (flat("eight_bit"), (0, 0, 640, 351), 0),
+    "neon_grid": lambda: (flat("neon_grid"), (0, 0, 640, 351), 0),
+    "flame_decals": lambda: (flat("flame_decals"), (0, 462, 1024, 1024), 180),
+    "tie_dye": lambda: (flat("tie_dye"), (0, 120, 720, 515), 0),
+    "jungle_camo": lambda: (flat("jungle_camo"), (0, 0, 820, 450), 0),
+    "lava": lambda: (flat("lava"), (0, 0, 800, 439), 0),
+    "galaxy": lambda: (over(flat("galaxy"), (flat("galaxy-stars"), 0, 0, 1024, 0), (flat("galaxy-planets-a"), -10, 310, 700, 0)), (0, 200, 1024, 762), 0),
+    "slime": lambda: (flat("slime"), (0, 0, 1024, 562), 0),
+    "holographic": lambda: (over(flat("holographic"), (flat("holographic-rainbow"), 0, 0, 1024, 0)), (0, 0, 820, 450), 0),
+    "glitch": lambda: (flat("glitch"), (0, 0, 820, 450), 0),
+    "thunderstorm": lambda: (over(flat("thunderstorm"), (flat("thunderstorm-bolt"), 640, 0, 560, 0)), (0, 0, 1024, 562), 0),
+    "circuit_board": lambda: (flat("circuit_board"), (0, 0, 820, 450), 0),
+    "comic_book": lambda: (flat("comic_book"), (0, 0, 1024, 562), 0),
+    "shark_jet": lambda: (Image.open(OWN / "shark/build/chin-13/skin-color.png"), (180, 560, 880, 944), 0),
+    "ninja": lambda: (Image.open(OWN / "ninja/build/tail-10/skin-color.png"), (20, 590, 520, 864), 0),
+    "hot_rod": lambda: (Image.open(OWN / "hot_rod/build/whole-06/skin-color.png"), (180, 330, 880, 714), 0),
+    "stealth": lambda: (Image.open(OWN / "stealth/build/whole-06/skin-color.png"), (300, 620, 1000, 1004), 0),
+    "race_car": lambda: (Image.open(OWN / "race_car/build/whole-09/skin-color.png"), (40, 380, 780, 786), 0),
+    "dragon": lambda: (Image.open(OWN / "dragon/roblox/game/up/whole-color.png"), (0, 420, 740, 826), 0),
+    "origami_crane": lambda: (Image.open(SKINS / "crane/crane-color.png"), (0, 676, 634, 1024), 0),
+}
+
+
+def skin_print(name):
+    picture, box, turn = SKIN_PRINTS[name]()
+    picture = picture.convert("RGB")
+    if turn: picture = picture.rotate(turn, expand=True)
+    return picture.crop(box)
+
+
+def plate(text, w, size, flip, least=None):
+    """A small torn paper plate in plain brown, its own shape (never stretched), the words white with the dark edge.
+    A long name drops to `least` in size, then the plate grows to fit it: the paper fits its words."""
+    font = ImageFont.truetype(str(FONT), size)
+    while least and size > least and font.getlength(text) > w - 46: size -= 1; font = ImageFont.truetype(str(FONT), size)
+    w = max(w, round(font.getlength(text)) + 46)
+    h = round(w * PLATE.height / PLATE.width)
+    paper = tinted(PLATE.transpose(Image.ROTATE_180) if flip else PLATE, BROWN).resize((w, h), Image.LANCZOS)
+    words(paper, text, w / 2, h / 2 - 2, size, (255, 255, 255))
+    return paper
+
+
+def look_card(texture, kind, name, flip):
+    """A skin's or trail's card, 350x192 as the fold cam shows it: the printed paper, and on top two small plates
+    (what it is, then its name), centred, leaving most of the print showing (Alan's sketch)."""
     card = bake(texture, flip).resize((350, 192), Image.LANCZOS)
-    words(card, kind, 175, 34, 32, (255, 255, 255), weight=0.09)
-    font = ImageFont.truetype(str(FONT), 46)
-    two = font.getlength(name) > 232
-    w, h = (306, 112) if two else (286, 86)
-    plate = tinted(CARD.transpose(Image.FLIP_TOP_BOTTOM if flip else Image.ROTATE_180), TINT[tier]).resize((w, h), Image.LANCZOS)
-    words(plate, name, w / 2, h / 2 - 2, 46, (255, 255, 255), box=w - 54, two=40)
-    put(card, plate, (350 - w) / 2, 176 - h, turn=(1.2 if flip else -1.2), shadow=4)
+    top, low = plate(kind, 132, 26, flip), plate(name, 236, 34, not flip, least=29)
+    put(card, top, (350 - top.width) / 2, 20, turn=(-1.5 if flip else 1.5), shadow=3)
+    put(card, low, (350 - low.width) / 2, 100 - low.height / 2, turn=(1.2 if flip else -1.2), shadow=3)
     return card
 
 
-def box(picture, x0, y0, skin_card, trail_card, gun, gun_name, under, who, rank):
-    put(picture, skin_card, x0, y0, shadow=4)
-    put(picture, trail_card, x0 + 818, y0, shadow=4)
-    card = tinted(CARD, TINT["common"]).resize((420, 192), Image.LANCZOS)
-    if gun: card.alpha_composite(gun, (34, 26))
-    words(card, "Weapon", 273, 38, 38, (40, 30, 24), edge=(255, 248, 232), weight=0.05, fade=0.7)
-    words(card, gun_name, 273, 114, 52, (40, 30, 24), edge=(255, 248, 232), box=230, two=52)
-    put(picture, card, x0 + 374, y0, shadow=4)
-    cx = x0 + 584
-    if under[0] == "have": words(picture, under[1], cx, y0 + 236, 36, (255, 255, 255))
-    else:
-        strip = Image.open(ROOT / "assets/ui/mainmenu/ready/strip-green.png").convert("RGBA").resize((300, 75), Image.LANCZOS)
-        put(picture, strip, cx - 150, y0 + 199, shadow=3)
-        words(picture, under[1], cx, y0 + 236, 32, (255, 255, 255))
-    words(picture, who, cx, y0 + 317, 68, (255, 222, 40))
-    words(picture, rank, cx, y0 + 377, 42, (255, 255, 255))
-    words(picture, "Tap to refold", cx, y0 + 430, 48, (255, 255, 255))
-
-
-def mock(scratch):
-    scratch = Path(scratch)
-    clean = Image.open(scratch / "clean.png").convert("RGBA")
-    clean = clean.resize((clean.width * 3 // 2, clean.height * 3 // 2), Image.LANCZOS)  # the game's 1080-high sheet
-    before = Image.open(scratch / "before.png").convert("RGBA")
-    before = before.resize(clean.size, Image.LANCZOS)
-    x0, y0 = (clean.width - 1168) // 2, clean.height - 14 - 458
-    view = (x0 - 70, y0 - 60, x0 + 1168 + 70, clean.height)
-    gun = before.crop((x0 + 374 + 34, y0 + 70 + 26, x0 + 374 + 34 + 140, y0 + 70 + 26 + 140))  # the weapon's picture, off the frame
-    a = clean.copy()
-    box(a, x0, y0, look_card(skin("racing_stripe", (0, 0, 1024, 562)), "Skin", "Racing Stripe", "common", False),
-        look_card(sheet(HERE / "trails-1.png", 0), "Trail", "Chalk Dust", "common", True),
-        gun, "Paper Pellet Gun", ("have", "You have it"), "xxNOAHxx", "Dart")
-    c = clean.copy()
-    box(c, x0, y0, look_card(skin("comic_book", (0, 0, 1024, 562)), "Skin", "Comic Book", "rare", False),
-        look_card(sheet(HERE / "trails-1.png", 3), "Trail", "Mini Paper Planes", "common", True),
-        gun, "Paper Pellet Gun", ("have", "Yours at level 6"), "xxNOAHxx", "Dart")
-    b = clean.copy()
-    box(b, x0, y0, look_card(skin("galaxy", (0, 200, 1024, 762)), "Skin", "Galaxy", "rare", False),
-        look_card(sheet(HERE / "trails-1.png", 5), "Trail", "Stardust", "rare", True),
-        gun, "Paper Pellet Gun", ("buy", "Buy: 1,200 Paper"), "xxNOAHxx", "Dart")
-    rows = [("NOW", before), ("NEW: yours already", a), ("NEW: a weapon you can buy, rare skin and trail", b), ("NEW: a long trail name", c)]
-    w, h = view[2] - view[0], view[3] - view[1]
-    page = Image.new("RGBA", (w, (h + 56) * len(rows)), (255, 255, 255, 255))
-    for i, (title, shot) in enumerate(rows):
-        ImageDraw.Draw(page).text((16, i * (h + 56) + 8), title, font=ImageFont.truetype("arialbd.ttf", 32), fill=(20, 20, 20))
-        page.paste(shot.crop(view), (0, i * (h + 56) + 56))
-    page.convert("RGB").save(HERE / "preview.jpg", quality=92)
-    a.crop(view).convert("RGB").save(HERE / "preview-a.png")
-    b.crop(view).convert("RGB").save(HERE / "preview-b.png")
-    print("wrote", HERE / "preview.jpg", page.size)
+def page(cards, path, cols=4, ground=(98, 122, 148)):
+    """Cards laid out together on a plain ground the colour of the game's sky at a distance."""
+    rows = -(-len(cards) // cols)
+    out = Image.new("RGBA", (cols * 390 + 30, rows * 232 + 30), ground + (255,))
+    for i, card in enumerate(cards): put(out, card, 35 + (i % cols) * 390, 35 + (i // cols) * 232, shadow=4)
+    out.convert("RGB").save(path, quality=93)
+    print("wrote", path, out.size)
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["mock"]: mock(sys.argv[2])
+    if sys.argv[1:2] == ["skins"]:
+        page([look_card(skin_print(s["id"]), "Skin", s["name"], i % 2 == 1) for i, s in enumerate(LOOKS["skins"])], HERE / "skin-cards.jpg")

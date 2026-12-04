@@ -1,19 +1,28 @@
 Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
 
-The attached picture, ref-skin-papers.png, shows six sheets of printed craft paper from a paper-plane game set in a school classroom: six wide rectangles on a white page, in two columns and three rows, each rectangle filled edge to edge with one flat printed pattern (galaxy, lava, camouflage, pixels, circuit board, storm clouds). They are the game's plane "skins" shown as flat paper.
+Two pictures are attached.
 
-Draw ONE new page laid out EXACTLY the same way: a white page with six wide rectangles, two columns and three rows, the same rectangle size, the same straight edges and the same white gaps between them and round them. Each rectangle is one sheet of printed craft paper for one of the game's plane TRAILS (the stream of small things a plane leaves behind it). Same flat printed-paper look as the reference: the pattern fills its rectangle right to the edges, drawn flat from straight above, small pieces scattered evenly all over like wrapping paper, a faint paper grain. No frame, no border, no rounded corners, no torn edges, no shadow, no plane, no words, no letters, no numbers.
+LAYOUT PICTURE (ref-skin-papers.png): six sheets of printed craft paper on a white page, two columns and three rows, each a wide rectangle filled edge to edge with one flat print. Copy ONLY its layout and its flat printed-paper finish.
 
-The six sheets, in reading order (left to right, top to bottom):
-1. CHALK DUST: a dark green school chalkboard ground, covered in soft powdery puffs and smudges of chalk dust in chalk white, pastel pink, pastel blue, pastel yellow and pastel mint, with a few tiny square chalk crumbs.
-2. CONFETTI: a clean white paper ground with a dense scatter of paper confetti: small flat strips, little curls and tiny squares in red, golden yellow, green, blue and pink.
-3. MUSIC NOTES: a warm cream paper ground with a scatter of music notes (single quavers and pairs of joined quavers) in golden yellow and near-black, tilted at different angles, with a few tiny gold sparkles.
-4. MINI PAPER PLANES: a sky-blue paper ground with a scatter of tiny folded paper darts seen from above, in white, pale blue, pale yellow, pale pink and pale mint, pointing in different directions.
-5. GOLD STARS: a deep royal-blue paper ground with a scatter of shiny gold five-point sticker stars in two sizes, with tiny gold sparkles between them.
-6. STARDUST: a deep violet and indigo night-sky ground in soft clouds (purples and blues), with many small white and pale blue four-point twinkle stars and fine sparkle dust.
+TRAIL PICTURE (trail-refs-1.png): six numbered views from a paper-plane game. Each shows a plane seen from behind and above with its TRAIL streaming back from its tail towards the viewer: the stream of small things the plane leaves behind. These are the real trails. Your job is to print each one on a sheet so that a player who knows the trail recognises it at once.
 
-Every piece in a pattern is small: about 15 to 25 pieces across the width of a rectangle, so the pattern still reads when the sheet is shown small. Keep each rectangle's colours bright and clear, like crayon-bright printed paper, not neon.
+Draw ONE new page laid out exactly like the layout picture: a white page, six wide rectangles in two columns and three rows, each rectangle about 1.85 times as wide as it is tall, straight edges, clear white gaps between them and round them. Rectangle 1 is top left, 2 top right, 3 middle left, 4 middle right, 5 bottom left, 6 bottom right, matching the numbers in the trail picture.
 
-One picture, landscape 1536x1024, white background.
+Each rectangle is a close-up of that trail alone, as if you had zoomed right into the stream until it fills the whole sheet edge to edge:
+- Draw the trail's OWN pieces: the same shapes, the same colours, the same mix of big and small as in its numbered view and in the words below. Do not add any kind of piece that is not listed. Do not swap a piece for a prettier one.
+- No plane, no floor, no shadow, no checker squares, no numbers, no words, no letters, no frame, no border, no rounded corners, no torn edges.
+- Pieces big enough to read when the sheet is shown small: about 7 to 12 of the larger pieces across the width, the small ones scattered between.
+- Two small labels will later be stuck over the middle of each sheet. So spread the pieces evenly over the WHOLE sheet, right into the corners and along the bottom edge; nothing important may sit only in the middle.
+- Finish: flat, bright printed paper with a faint paper grain, like the layout picture. Crayon-bright, not neon, except where a piece is said to glow.
+
+The six sheets:
+1. CHALK DUST. Ground: a dark green school chalkboard. Soft round powder puffs like cotton balls, fuzzy and a little see-through at their edges, overlapping one another all over the sheet; each puff one colour: chalk white, pastel yellow, pastel pink, pastel mint or pastel blue. A sprinkle of tiny white square crumbs. No chalk strokes, no smudges, no drawings.
+2. CONFETTI. Ground: warm cream paper. Flat paper pieces only: short straight strips, small C-shaped curls, and many tiny squares, in red, golden yellow, green, blue and pink, tumbling at every angle. No smoke, no sparkles, no long streamers.
+3. MUSIC NOTES. Ground: plain middle teal. Shiny foil music notes, single quavers and pairs joined by a beam, some golden yellow and some near-black, tilted at different angles and in different sizes; between them small gold flakes and tiny pale-gold four-point twinkles.
+4. MINI PAPER PLANES. Ground: plain middle sky blue. Tiny folded paper darts (a simple pointed paper aeroplane seen from above: a narrow triangle with a fold down its middle), in white, pale blue, pale yellow, pale pink and pale mint, in different sizes, ALL pointing the same way, to the right, like a flock; small white paper flecks and tiny white twinkles between them.
+5. GOLD STARS. Ground: deep royal blue. Shiny gold foil five-point stars in clearly different sizes, tumbling at different angles; small gold flakes; many tiny pale-gold four-point twinkles.
+6. STARDUST. Soft glowing cloud puffs in violet, purple, indigo and deep blue, overlapping and filling the sheet, dark indigo in the gaps. On them a few small WHITE and pale-blue five-point stars and many bright white four-point twinkles and dots. No gold, no yellow anywhere.
+
+One picture, landscape 1536x1024, white page background.
 
 When done, say in one line that the picture is generated and anything you could not do as asked.

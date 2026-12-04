@@ -1,19 +1,28 @@
 Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
 
-The attached picture, ref-skin-papers.png, shows six sheets of printed craft paper from a paper-plane game set in a school classroom: six wide rectangles on a white page, in two columns and three rows, each rectangle filled edge to edge with one flat printed pattern (galaxy, lava, camouflage, pixels, circuit board, storm clouds). They are the game's plane "skins" shown as flat paper.
+Two pictures are attached.
 
-Draw ONE new page laid out EXACTLY the same way: a white page with six wide rectangles, two columns and three rows, the same rectangle size, the same straight edges and the same white gaps between them and round them. Each rectangle is one sheet of printed craft paper for one of the game's plane TRAILS (the stream of small things a plane leaves behind it). Same flat printed-paper look as the reference: the pattern fills its rectangle right to the edges, drawn flat from straight above, small pieces scattered evenly all over like wrapping paper, a faint paper grain. No frame, no border, no rounded corners, no torn edges, no shadow, no plane, no words, no letters, no numbers.
+LAYOUT PICTURE (ref-skin-papers.png): six sheets of printed craft paper on a white page, two columns and three rows, each a wide rectangle filled edge to edge with one flat print. Copy ONLY its layout and its flat printed-paper finish.
 
-The six sheets, in reading order (left to right, top to bottom):
-1. NIGHT SMOKE: a dark charcoal-grey ground of soft rolling smoke puffs in three greys, with small flat four-point pinwheel stars folded from blue-grey paper scattered over it.
-2. BACKFIRE: a dark ground covered in small forked cartoon flames in yellow, orange and red, with a few small blue-white flame tips between them.
-3. CLOAKING WAKE: a silver-grey ground like brushed foil, with faint wavy shimmer lines running across it and small bright white glints, calm and nearly one colour.
-4. PHOTO FINISH: a light grey ground of soft exhaust puffs, with two narrow bands of black and white racing checks and small black tyre-tread scraps scattered over it.
-5. DRAGON EMBERS: a dark brown-black smoky ground with many small glowing embers and sparks in yellow, orange and deep red, a few with a short glowing tail.
-6. FOLDED PETALS: a pale blue-white paper ground with a scatter of small folded origami petals in royal blue, light blue, pale grey and white, with a few tiny white sparkles.
+TRAIL PICTURE (trail-refs-3.png): six numbered views from a paper-plane game. Each shows a plane seen from behind and above with its TRAIL streaming back from its tail towards the viewer: the stream of small things the plane leaves behind. These are the real trails. Your job is to print each one on a sheet so that a player who knows the trail recognises it at once.
 
-Every piece in a pattern is small: about 15 to 25 pieces across the width of a rectangle, so the pattern still reads when the sheet is shown small. Keep each rectangle's colours bright and clear, like crayon-bright printed paper, not neon.
+Draw ONE new page laid out exactly like the layout picture: a white page, six wide rectangles in two columns and three rows, each rectangle about 1.85 times as wide as it is tall, straight edges, clear white gaps between them and round them. Rectangle 1 is top left, 2 top right, 3 middle left, 4 middle right, 5 bottom left, 6 bottom right, matching the numbers in the trail picture.
 
-One picture, landscape 1536x1024, white background.
+Each rectangle is a close-up of that trail alone, as if you had zoomed right into the stream until it fills the whole sheet edge to edge:
+- Draw the trail's OWN pieces: the same shapes, the same colours, the same mix of big and small as in its numbered view and in the words below. Do not add any kind of piece that is not listed. Do not swap a piece for a prettier one.
+- No plane, no floor, no shadow, no checker squares, no numbers, no words, no letters, no frame, no border, no rounded corners, no torn edges.
+- Pieces big enough to read when the sheet is shown small: about 7 to 12 of the larger pieces across the width, the small ones scattered between.
+- Two small labels will later be stuck over the middle of each sheet. So spread the pieces evenly over the WHOLE sheet, right into the corners and along the bottom edge; nothing important may sit only in the middle.
+- Finish: flat, bright printed paper with a faint paper grain, like the layout picture. Crayon-bright, not neon, except where a piece is said to glow.
+
+The six sheets:
+1. NINJA SMOKE. Dark charcoal-grey smoke puffs filling the sheet, near-black in the gaps. In the smoke, flat steel four-point stars (four curved pointed blades round a small centre hole), dark blue-grey steel with bright pale edges, spinning at different angles and in different sizes.
+2. BACKFIRE. A roaring stream of fire running left to right and filling the sheet: twisting forked flame tongues, yellow at the core through orange to red, dark red at the tips; a few small pale blue-white hot puffs among them. Near-black dark red-brown only in the corners.
+3. CLOAKING WAKE. This trail is see-through: it bends whatever is behind it, like heat haze or clear rippled glass. Draw a sheet of pale blue-grey ruled school paper (thin blue level lines, one red margin line) with two or three wide clear ripples flowing across it from left to right: wherever a ripple passes, the ruled lines bend and wobble. A faint lilac-violet shimmer and a few thin pale highlights follow the ripples. Nothing solid: no silver, no objects, no stars.
+4. PHOTO FINISH (a racing car's trail). Puffs of white and pale grey tyre smoke filling the sheet, middle grey in the gaps. Among them torn black rubber shreds of tyre tread (small curved strips with tread grooves), tumbling, and sprays of thin bright orange-yellow grinding sparks drawn as short streaks. No flags, no checkers.
+5. DRAGON EMBERS. Dark brown-black smoke puffs filling the sheet, with glowing fire puffs inside them (yellow core, then orange, then red) and many small glowing ember dots in yellow and orange drifting all over.
+6. FOLDED PETALS. Ground: deep indigo. Folded paper petals (small pointed ovals, each with one fold down its middle, like origami), in royal blue, light blue, pale grey-white and white, tumbling at different angles and in different sizes; small pale flecks and white four-point twinkles between them.
+
+One picture, landscape 1536x1024, white page background.
 
 When done, say in one line that the picture is generated and anything you could not do as asked.

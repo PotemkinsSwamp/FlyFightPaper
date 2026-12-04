@@ -1,19 +1,28 @@
 Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
 
-The attached picture, ref-skin-papers.png, shows six sheets of printed craft paper from a paper-plane game set in a school classroom: six wide rectangles on a white page, in two columns and three rows, each rectangle filled edge to edge with one flat printed pattern (galaxy, lava, camouflage, pixels, circuit board, storm clouds). They are the game's plane "skins" shown as flat paper.
+Two pictures are attached.
 
-Draw ONE new page laid out EXACTLY the same way: a white page with six wide rectangles, two columns and three rows, the same rectangle size, the same straight edges and the same white gaps between them and round them. Each rectangle is one sheet of printed craft paper for one of the game's plane TRAILS (the stream of small things a plane leaves behind it). Same flat printed-paper look as the reference: the pattern fills its rectangle right to the edges, drawn flat from straight above, small pieces scattered evenly all over like wrapping paper, a faint paper grain. No frame, no border, no rounded corners, no torn edges, no shadow, no plane, no words, no letters, no numbers.
+LAYOUT PICTURE (ref-skin-papers.png): six sheets of printed craft paper on a white page, two columns and three rows, each a wide rectangle filled edge to edge with one flat print. Copy ONLY its layout and its flat printed-paper finish.
 
-The six sheets, in reading order (left to right, top to bottom):
-1. HOLO RAINBOW: a white paper ground crossed by broad soft diagonal bands of marker colour in rainbow order (hot pink, orange, yellow, mint green, sky blue, violet), with small white sparkles and tiny white flakes scattered over the bands.
-2. GOO BUBBLES: a bright slime-green ground with many round glossy goo bubbles in lighter and darker lime green, in mixed small sizes, each with one small white shine spot.
-3. GLITCH PIXELS: a very dark navy ground with a scatter of small square pixels and short thin horizontal bars in cyan, hot pink and white, like a broken screen.
-4. STORM SPARKS: a ground of dark blue-violet storm clouds in soft puffs (indigo and dusky purple), with small pale-yellow zigzag lightning bolts scattered over it.
-5. CIRCUIT TRACE: a dark green circuit-board ground with thin bright-green lines that run straight and turn at right angles, small round solder dots in gold and silver, tiny red, green and blue lights, and a few small black chips.
-6. WATER SPRAY: a deep teal-blue sea ground with rows of small curled wave shapes in a lighter blue, white foam flecks and small pale-aqua water drops.
+TRAIL PICTURE (trail-refs-2.png): six numbered views from a paper-plane game. Each shows a plane seen from behind and above with its TRAIL streaming back from its tail towards the viewer: the stream of small things the plane leaves behind. These are the real trails. Your job is to print each one on a sheet so that a player who knows the trail recognises it at once.
 
-Every piece in a pattern is small: about 15 to 25 pieces across the width of a rectangle, so the pattern still reads when the sheet is shown small. Keep each rectangle's colours bright and clear, like crayon-bright printed paper, not neon.
+Draw ONE new page laid out exactly like the layout picture: a white page, six wide rectangles in two columns and three rows, each rectangle about 1.85 times as wide as it is tall, straight edges, clear white gaps between them and round them. Rectangle 1 is top left, 2 top right, 3 middle left, 4 middle right, 5 bottom left, 6 bottom right, matching the numbers in the trail picture.
 
-One picture, landscape 1536x1024, white background.
+Each rectangle is a close-up of that trail alone, as if you had zoomed right into the stream until it fills the whole sheet edge to edge:
+- Draw the trail's OWN pieces: the same shapes, the same colours, the same mix of big and small as in its numbered view and in the words below. Do not add any kind of piece that is not listed. Do not swap a piece for a prettier one.
+- No plane, no floor, no shadow, no checker squares, no numbers, no words, no letters, no frame, no border, no rounded corners, no torn edges.
+- Pieces big enough to read when the sheet is shown small: about 7 to 12 of the larger pieces across the width, the small ones scattered between.
+- Two small labels will later be stuck over the middle of each sheet. So spread the pieces evenly over the WHOLE sheet, right into the corners and along the bottom edge; nothing important may sit only in the middle.
+- Finish: flat, bright printed paper with a faint paper grain, like the layout picture. Crayon-bright, not neon, except where a piece is said to glow.
+
+The six sheets:
+1. GOO BUBBLES. Bright lime-green goo mist in soft round blobs filling the sheet, darker green in the gaps, with glossy see-through green bubbles on top (round, each with a small white highlight) from large to tiny.
+2. HOLO RAINBOW. Soft glowing round puffs, each one colour, running through the rainbow from left to right across the sheet: hot pink, orange, yellow, mint green, sky blue, violet; neighbouring puffs overlap and blend. Small white flecks and white four-point twinkles on top. Deep navy only in the corners where no puff reaches. Round soft puffs, NOT stripes, NOT crayon lines.
+3. GLITCH PIXELS. Ground: very dark navy. Flat square blocks in cyan, hot pink and white, in different sizes, every one square to the sheet as if snapped to a grid (none tilted); a few long thin straight bars in cyan and pink, lying level or standing upright; many tiny glowing square pixels. No smoke, no curves.
+4. STORM SPARKS. Dark storm-cloud puffs in indigo, slate violet and dusky purple filling the sheet. Inside the clouds a few small jagged lightning bolts in bright pale yellow-white, glowing, each lighting the cloud round it. At least one bolt near each side and one low down.
+5. CIRCUIT TRACE. Ground: very dark green with a soft dark-green haze. Bright neon-green glowing circuit lines running mostly left to right, with square right-angle jogs, ending in small square pads; a few tiny dots in red, gold and blue; one or two tiny dark chips. Make the green brighter and more neon than the trail picture shows.
+6. WATER SPRAY (the shark's trail; its view shows it twice, close and far). Two things make it itself: the jet of water and the shark's biting jaws. Draw the sheet as the open jaws seen close: a row of pointed cream-white teeth hanging down along the whole top edge and a row pointing up along the whole bottom edge, pink gums behind each row, the dark teal-grey skin of the mouth at the very edges. Rushing through the open mouth from left to right, a jet of sea water: curling teal and deep-blue wave shapes, white sea-foam puffs and small glassy droplets. The teeth must read clearly at both top and bottom.
+
+One picture, landscape 1536x1024, white page background.
 
 When done, say in one line that the picture is generated and anything you could not do as asked.
