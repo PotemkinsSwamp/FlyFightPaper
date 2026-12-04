@@ -3,7 +3,17 @@
 ## What the player sees
 Every screen is made of classroom crafts: a bulletin-board main menu, a kraft-folder hangar, lined-paper results, crayon lettering. In flight the HUD shows the aim circle and nose dot, health, Lift and boost, weapon readiness and heat, lock-on warnings, enemy markers with edge arrows, the kill feed and the round strip.
 
-## Where it stands (2026-11-18)
+## Where it stands (2026-12-04)
+**Phones and the desk (2026-12-04, Alan's phone-view notes; seen in Claude's Play on iPhone 16 Pro Max / 17 Pro and 1080p):**
+the desk's Repair / Fresh plane / Full refold / Customize sit at the bottom right, Customize level with LAUNCH (PC too,
+`DeskHangar` `rightUsed`); on a phone the friends tag sits above Repair (`FriendsTag`), the four left strips are 420 x 112
+and 124 apart, the Missions strip opens the Missions sheet floating over the game (`MissionsScreen.float`, X back to the
+game; the untaped sheet `stats-wide-untaped.png` is made, not uploaded), the Menu button is a narrow yellow scrap
+(`settings.tag`) whose tap area calls `Menu.pause`, and the match strip is one line in the middle, as big as the room
+beside the Menu allows (the last change not yet in Studio). Open: match tips too big and colliding; the strip's paper
+blurry on a phone; Missions redo (backlog).
+
+## Earlier (2026-11-18)
 **Missions (seen in Studio Play 2026-11-18; Alan: "the mission stuff is good"):** the main menu's Missions sheet has
 Daily and Weekly tabs and one card per mission, neat scissor-cut construction paper (one white piece,
 `tools/art/cut_paper.py`, tinted green/yellow/red by difficulty, blue for Blue Ribbon), goal across the top, bar and
