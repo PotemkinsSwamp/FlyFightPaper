@@ -1,0 +1,14 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Three pictures are attached. fix-rubber2.png is a crayon-drawn icon of the RUBBER BAND REPEATER from a kids' paper-plane game: a rubber-band gun made of a round bundle of eight long coloured bars (red, blue, green, yellow) fixed at the back into a black box with a crank and a red crank handle. models-B.png picture 1 is its 3D model. sheet-chest.png shows the game's crayon style.
+
+Redraw the SAME weapon in the SAME crayon style, same three-quarter view from the front-left and a little above, same light from the upper left, same bars, box, crank and colours. Fix how it is LOADED, like a real rubber band gun:
+- EACH of the eight bars carries its OWN rubber band, stretched TIGHT along the bar from the bar's FRONT TIP all the way back to the black box at the back: hooked over the front tip of the bar, running straight along the outside of the bar, and held at the back by the box. Eight long stretched bands, one per bar, clearly visible along the length of the gun.
+- The bands are thin, bright elastic in a few colours (orange, pink, purple, tan), each one plainly a rubber band (a thin double line where it loops over the tip).
+- Remove the short loose bands wrapped round the middle of the bundle and the loop across the front ends. The bars are held together by the box at the back and one plain thin black ring near the front.
+- The front ends: eight clean separate round bar ends in one tidy ring, nothing crossing.
+- It must NOT look like a bundle of dynamite sticks: no fuse, no wires, no plunger.
+
+The whole weapon alone and complete, as large as fits, at least 60 pixels of empty transparent space all round. No ground, no shadow, no sparkles, no glow, no words, no numbers, no symbols. Crisp clean crayon edges, no blur, no coloured fringe. One picture, 1024x1024, fully TRANSPARENT background.
+
+When done, say in one line that the picture is generated and anything you could not do as asked.
