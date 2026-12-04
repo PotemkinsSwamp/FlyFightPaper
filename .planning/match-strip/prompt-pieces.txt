@@ -1,0 +1,18 @@
+Use your image generation tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Attached:
+1. v2-3-pencil.png: our APPROVED concept for a game's match timer: a strip of lilac construction paper with torn edges and a wobbly purple crayon outline, made to look like a pencil: a sharpened pencil tip sticks out at the left end, the gold metal band and pink eraser at the right end.
+2. close-left.png, close-right.png, close-middle.png: 3x close-ups of its left end, right end and plain middle.
+
+The game builds this strip from separate pieces so it can be any length. Draw the SAME pieces, exactly as in the concept (same colours, same paper, same crayon outline, same pencil), each ALONE and COMPLETE, on one sheet with a fully TRANSPARENT background, the pieces at least 60 px apart, no shadows, no words, no star, nothing else on the sheet. Picture 3:2 (1536 x 1024).
+
+The pieces, all drawn at the same scale, the paper strip about 190 px tall:
+A. THE PENCIL TIP alone: the sharpened wooden cone with its dark graphite point, pointing left. Its right side is a straight vertical cut (it hides behind the paper there), as tall as the paper strip.
+B. THE ERASER END alone: the gold metal band with its ridges and the pink eraser, pointing right. Its left side is a straight vertical cut, as tall as the paper strip.
+C. THE PAPER'S LEFT END alone: lilac paper about 220 px wide, torn top and bottom edges, the torn short left edge, the purple crayon outline running along the top, down the left side and along the bottom; its right side is a clean straight vertical cut (the middle continues from there), with the outline running straight off it.
+D. THE PAPER'S RIGHT END alone: the mirror of C: the torn short right edge with the outline down it, a clean straight vertical cut on its left side.
+E. THE PLAIN MIDDLE alone: a lilac paper section about 900 px wide, torn top and bottom edges with the purple crayon outline along both, both short sides clean straight vertical cuts. It will be repeated side by side, so its top and bottom edges must be the same height at its left and right sides, and the paper must be plain and even, with no marks, creases or blotches.
+
+Lay them out: row 1: A, then C, then D, then B; row 2: E across the sheet.
+
+When done, say in one line that the sheet is generated and anything you could not keep.
