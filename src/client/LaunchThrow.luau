@@ -231,7 +231,6 @@ local function show(item, hidden)
 	end
 	if item:IsA("BasePart") then item.LocalTransparencyModifier = hidden and 1 or 0 end
 end
-Throw.show = show -- (FoldCam hides the folder's real plane the same way for its victory roll)
 -- Does the line from `from` to `to` pass through this part's box (2 studs of room round it)?
 local function blocks(part, from, to)
 	local a, b = part.CFrame:PointToObjectSpace(from), part.CFrame:PointToObjectSpace(to)

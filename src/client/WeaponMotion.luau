@@ -123,9 +123,8 @@ function Motion.start()
 			local body = model:FindFirstChild("Root")
 			local entry = body and track(model)
 			if not entry then continue end
-			-- (InHand: the plane is hidden for its launch throw, LaunchThrow; StandIn: a copy does its victory roll, FoldCam;
-			-- its moved copies hide with it)
-			local hidden = Deaths.dying(model) or model:GetAttribute("InHand") or model:GetAttribute("StandIn")
+			-- (InHand: the plane is hidden for its launch throw, LaunchThrow; its moved copies hide with it)
+			local hidden = Deaths.dying(model) or model:GetAttribute("InHand")
 			local shown = SHOWN[model:GetAttribute("State")] and not hidden
 			local appearance = model:FindFirstChild("Appearance")
 			for _, piece in ipairs(entry.pieces) do
