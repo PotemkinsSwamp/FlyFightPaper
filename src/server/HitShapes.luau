@@ -148,31 +148,4 @@ function Shapes.cast(p,pose,origin,delta,size,rotation)
 	local result=world:Blockcast(start,size,step,params)
 	return result and result.Distance/step.Magnitude
 end
--- Plane against plane, the way a shot is tested: a's exact pieces posed at poseA against b's copy posed at poseB, and
--- swept along `sweep` (b's move against a since the last server step, so thin paper wings that crossed between steps
--- still meet; Alan 2026-12-03). Returns the names of a's and b's pieces that met, or nil.
-function Shapes.touch(a,poseA,b,poseB,sweep)
-	local mine,theirs=copyOf(a),copyOf(b)
-	if not mine or not theirs or mine==theirs then return nil end
-	-- b's copy sits at the origin in its own frame, so a's pieces go where a is from b, and back after.
-	local relative=poseB:ToObjectSpace(poseA);local step=poseB:VectorToObjectSpace(sweep)
-	local cast=step.Magnitude>.01
-	overlap.FilterDescendantsInstances={theirs.folder};params.FilterDescendantsInstances={theirs.folder}
-	local hitMine,hitTheirs
-	for _,piece in ipairs(mine.folder:GetChildren()) do
-		local home=piece.CFrame;piece.CFrame=relative*home
-		local inside=world:GetPartsInPart(piece,overlap)[1]
-		local swept=not inside and cast and world:Shapecast(piece,step,params)
-		piece.CFrame=home
-		local other=inside or swept and swept.Instance
-		if other then hitMine,hitTheirs=piece.Name,other.Name;break end
-	end
-	return hitMine,hitTheirs
-end
--- A plane's core: its body or nose (or a skin that is the whole hitbox). Hitting with or into a core is a solid hit;
--- wings, tail and guns only graze.
-function Shapes.core(name)
-	local slot=name and string.match(name,"^(%a+)")
-	return slot=="body" or slot=="nose" or slot=="Skin"
-end
 return Shapes

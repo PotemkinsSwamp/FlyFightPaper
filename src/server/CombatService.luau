@@ -288,10 +288,10 @@ function Service:launch(p,mount,now,target,origin)
   position,direction=origin,(at+target.body.AssemblyLinearVelocity*((at-origin).Magnitude/weapon.projectile_speed)-origin).Unit
  elseif self.flight.inServiceZone and self.flight:inServiceZone(p,position) then return false end
  p.spawnProtectionUntil=0
- -- Humans aim at where they saw targets. Every screen draws planes where they are now (shared/PlaneSync), so what
- -- they saw is where targets were when they pressed fire: rewind the trigger message's own trip, capped.
+ -- Humans aim at where they saw targets. Their view is one trip old (positions reaching them) plus Roblox's
+ -- display smoothing, and their shot took another trip to get here, so rewind two trips plus smoothing, capped.
  local latency=aimData and aimData.latency or 0
- local rewind=p.kind=="human" and math.min(Config.max_rewind_seconds,latency) or 0
+ local rewind=p.kind=="human" and math.min(Config.max_rewind_seconds,2*latency+Config.view_delay_seconds) or 0
  -- Practice targets fly a set path drawn on the client's synced clock, so only the trigger message's own trip is
  -- rewound for them: exactly the moment the pilot aimed (TrainingCourse.pathAt).
  local pathRewind=p.kind=="human" and aimData and math.min(Config.max_rewind_seconds,latency+now-aimData.at) or 0
@@ -472,8 +472,7 @@ function Service:step(dt)
   for _,p in pairs(self.flight.pilots) do
    local info=self.info[p.id]
    if info then
-    -- Where the plane is now (FlightService: a player's plane flown on from its own stamped pose), as screens draw it.
-    table.insert(info.track,{at=now,cf=p.nowAt or p.body.CFrame})
+    table.insert(info.track,{at=now,cf=p.body.CFrame})
     while info.track[1] and now-info.track[1].at>Config.max_rewind_seconds+.75 do table.remove(info.track,1) end
    end
   end

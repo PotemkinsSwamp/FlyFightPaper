@@ -728,6 +728,7 @@ return JSONTypes.map({
         ["touch_slowdown_ease_in_s"] = 0.25,
         ["touch_slowdown_scale"] = 0.65,
         ["track_hz"] = 30,
+        ["view_delay_seconds"] = 0.18,
     }),
     ["flight"] = JSONTypes.map({
         ["aim_auto_level_per_s"] = 2.5,

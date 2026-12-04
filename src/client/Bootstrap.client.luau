@@ -76,7 +76,6 @@ local function attach(model)
 end
 planes.ChildAdded:Connect(attach)
 for _, model in ipairs(planes:GetChildren()) do attach(model) end
-require(script.Parent.PlanesNow).start(function() return plane end)
 Camera.start(function() return plane end)
 require(script.Parent.FoldCam).start(function() return plane end)
 -- LAUNCH (the desk's button or Enter) goes through the launch throw, which sends it on and plays over the takeoff.

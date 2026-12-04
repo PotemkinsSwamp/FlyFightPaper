@@ -8,21 +8,9 @@ Walls judged by angle (built 2026-10-18, waits on Alan's check): in Play a 15 de
 wobbled (8 health over 2 s of grinding), 45 degrees crashed; bots in a 2-minute match died only to weapons. Works. Death looks (shreds, paper ball, team colours) wait on Alan's eyes. Bot-vs-bot rams never land.
 2026-10-20: a shot whose box already overlaps a plane where a server step starts now hits (a Blockcast alone skipped
 it; `tests/unit/HitShapes.spec.luau` fails without the fix). Not yet seen in a match.
-2026-12-03: planes flew through each other with no damage (Alan's Studio Play). Cause: the wings are paper 0.2 studs
-thick, and the server only asked "are the shapes overlapping right now?" once a frame. Two planes crossing with any
-climb between them are inside each other for less than a frame. Measured in Edit with two real wings passing head-on at
-250 studs/s and 6 studs apart sideways: with 40 studs/s of climb between them the old check caught 59 of 100 passes at 60
-checks a second and 19 of 100 at 20; with 80 of climb 29 and 9. The exact shapes are now also swept back along the last
-0.1 s of straight flight (Roblox `Shapecast`): 99-100 of 100 in every case. Not yet checked in a Play run or for its
-server cost. Not the cause: no boost condition, and wall scrapes don't block plane hits. Still possible on top: what a
-pilot sees lags the server a little, so a near-miss on screen can be a touch on the server and the other way round.
-2026-12-04: planes collided from 10-15 studs away (Alan, phone). Two causes. The sweep above looked back 0.1 s of
-guessed straight flight, six server steps (now one step of real movement). The bigger one: every screen drew other
-planes 0.18 s+ late (about 20 studs) and the server saw each player's plane a moment late too, so screens and server
-disagreed. Now every plane is judged and drawn where it is now (dead reckoning, [flight](flight.md)): the server poses
-each plane from its pilot's own stamped pose, and both planes' exact shapes are tested the way a shot is
-(`HitShapes.touch`). Which pieces met decides graze or solid (Alan 2026-12-04, Rules). Tests pass in Edit; positions
-measured in Play with 4G lag within about a stud ([flight](flight.md)); a collision itself not yet watched in Play.
+2026-12-04: plane collision changes from 2026-12-03 and 2026-12-04 rolled back (Alan: collisions with fast planes
+came off screen, the aim ring was off; [decision](../decisions/2026-12-04-plane-collisions-rolled-back.md)). Planes
+mostly pass through each other again. Next: a better plan, or no plane collisions.
 
 ## Rules
 - **Scrape or crash by angle** ([decision](../decisions/2026-10-18-scrapes-wobble.md)): touching a building, the
@@ -49,11 +37,9 @@ thresholds: under 15 normal studs/s no damage; 15–45 scale 0–25% original ma
 100% by 95. Use a 0.6-second contact damage gate and push away from the surface to prevent repeated overlap
 callbacks deleting the plane. Tune based on observed forgiveness, not just formula output.
 
-Planes pass through each other (no bounce). A plane collision is any touch between two planes' exact shapes, each
-posed where it is now (PlaneSync), swept along what the two really moved against each other since the last server step
-so thin wings crossing between steps count (`HitShapes.touch`), or centres passing within 2.5 studs in that step
-(`FlightRules.closestPass`). **Graze or solid (Alan 2026-12-04):** a touch of wings, tails or guns only is a graze; a
-nose or body in it (your nose into their wing too) is solid. A plane in its 3 s of launch protection takes nothing from a collision (the other plane still does). A graze or a slow bump costs each 10% of original max health. A solid hit (relative speed `combat.ram_closing_speed`
+Planes pass through each other (no bounce); the server decides when their exact shapes touch, or when their centres
+passed within 2.5 studs between two checks (`FlightRules.closestPass`, so a fast head-on pass is never missed; Alan
+2026-11-07). A slow brush costs each 10% of original max health. A real ram (relative speed `combat.ram_closing_speed`
 or more) folds the plane with less health
 and the other loses that much plus `combat.ram_extra_health`, always keeping 1; equal health folds both (Alan
 2026-11-06). Teammates, practice flights and lesson targets never ram. Ramming alone earns no elimination; a recent eligible weapon attacker may still
@@ -74,8 +60,8 @@ to human figures. Respawn delay starts at four seconds (a player watching the [f
 | File | What it does |
 |---|---|
 | `src/server/CombatService.luau` | Kill and assist credit, hit tests; the Range's card targets (their Health and hits) |
-| `src/server/HitShapes.luau` | Exact plane hitboxes on the server (and the pieces of the crash shapes); plane against plane (`touch`, `core`); a shot starting inside a plane counts; under a shape skin the wings turn and the guns move as drawn ([planes and hangar](planes-and-hangar.md)); the Range card's flat box |
-| `tests/unit/HitShapes.spec.luau` | Plane hits: starting inside, hitting from outside, missing above; plane collisions: swept paper wings, graze or solid |
+| `src/server/HitShapes.luau` | Exact plane hitboxes on the server (and the pieces of the crash shapes); a shot starting inside a plane counts; under a shape skin the wings turn and the guns move as drawn ([planes and hangar](planes-and-hangar.md)); the Range card's flat box |
+| `tests/unit/HitShapes.spec.luau` | Plane hits: starting inside, hitting from outside, missing above |
 | `src/client/PlaneDeaths.luau` | Paper ball and shred death visuals |
 
 ## Tuning numbers

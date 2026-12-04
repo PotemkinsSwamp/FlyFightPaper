@@ -328,6 +328,7 @@
     "input_aim_slack_deg": 12,
     "input_max_aim_deg": 80,
     "max_rewind_seconds": 0.33,
+    "view_delay_seconds": 0.18,
     "eraser_server_late_seconds": 0.1,
     "track_hz": 30,
     "gun_assist_deg": 3,

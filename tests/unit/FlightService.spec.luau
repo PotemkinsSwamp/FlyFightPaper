@@ -107,23 +107,21 @@ function Spec.run()
   m:SetAttribute("State","DESTROYED");destroyed=nil;assert(not f:crashed(p,rail) and destroyed==nil,"only a flying plane")
   room:Destroy();outside:Destroy();m:Destroy()
  end)
- test("a solid hit folds the plane with less health and costs the other that much plus a bit; a graze or slow bump costs both a little",function()
-  local function run(ha,hb,speed,solid)
+ test("a ram folds the plane with less health and costs the other that much plus a bit; a brush costs both a little",function()
+  local function run(ha,hb,speed)
    local taken={}
    local f=setmetatable({damage=function(_,p,amount) taken[p.id]=(taken[p.id] or 0)+amount end},Flight)
    local function pilot(id,health,z,vz)
     local m=Instance.new("Folder");m:SetAttribute("Health",health)
-    return {id=id,life=1,model=m,stats={health=120},lastContact=0,
-     body={Position=Vector3.new(0,0,z),CFrame=CFrame.new(0,0,z),AssemblyLinearVelocity=Vector3.new(0,0,vz),AssemblyAngularVelocity=Vector3.zero}}
+    return {id=id,model=m,stats={health=120},body={Position=Vector3.new(0,0,z)},previousVelocity=Vector3.new(0,0,vz),lastContact=0}
    end
-   f:collide(pilot("a",ha,0,-speed),pilot("b",hb,-10,speed),1,solid)
+   f:ram(pilot("a",ha,0,-speed),pilot("b",hb,-10,speed),1)
    return taken.a or 0,taken.b or 0
   end
-  local a,b=run(50,80,100,true);assert(a==50 and b==65,"weaker plane must fold, stronger loses 50 plus the extra: "..a..","..b)
-  a,b=run(50,55,100,true);assert(a==50 and b==54,"the stronger plane always survives: "..a..","..b)
-  a,b=run(70,70,100,true);assert(a==70 and b==70,"equal health: both destroyed")
-  a,b=run(50,80,5,true);assert(a==12 and b==12,"slow bump: both lose a little: "..a..","..b)
-  a,b=run(50,80,100,false);assert(a==12 and b==12,"a fast wing graze: both lose a little: "..a..","..b)
+  local a,b=run(50,80,100);assert(a==50 and b==65,"weaker plane must fold, stronger loses 50 plus the extra: "..a..","..b)
+  a,b=run(50,55,100);assert(a==50 and b==54,"the stronger plane always survives: "..a..","..b)
+  a,b=run(70,70,100);assert(a==70 and b==70,"equal health: both destroyed")
+  a,b=run(50,80,5);assert(a==12 and b==12,"slow brush: both lose a little: "..a..","..b)
  end)
  return result
 end

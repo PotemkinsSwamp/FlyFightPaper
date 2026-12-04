@@ -8,12 +8,9 @@ local Physics=game:GetService("PhysicsService")
 local Root=RS:WaitForChild("FlyFightPaper")
 local Rules=require(Root.Shared.FlightRules)
 local CombatRules=require(Root.Shared.CombatRules)
--- Plane collisions (every plane-to-plane touch: graze, bump or head-on) are judged with every plane where it is now
--- (shared/PlaneSync), as every screen draws it. COLLIDE_NEAR_STUDS: centre to centre; even two of the biggest planes
--- can't touch from further away. The exact shapes are swept along what the pair really moved against each other since
--- the last server step, never more than COLLIDE_SWEEP_MAX_STUDS (a respawn or a lag snap-back is no flight path); a
--- pass also counts when the centres came within COLLIDE_PASS_STUDS in that step (Rules.closestPass).
-local COLLIDE_NEAR_STUDS,COLLIDE_PASS_STUDS,COLLIDE_SWEEP_MAX_STUDS=60,2.5,40
+local RAM_NEAR_STUDS=60 -- centre to centre; even two of the biggest planes can't touch from further away
+-- A pass between checks counts when the centres came this close in the last RAM_PASS_SECONDS (Rules.closestPass).
+local RAM_PASS_STUDS,RAM_PASS_SECONDS=2.5,.1
 local Landing=require(Root.Shared.ServiceRules)
 local Catalog=require(Root.Shared.Catalog)
 local Lines=require(Root.Shared.Lines)
@@ -32,7 +29,6 @@ local SkinFit=require(Root.Shared.SkinFit)
 local DuctRules=require(Root.Shared.DuctRules)
 local MonorailRules=require(Root.Shared.MonorailRules)
 local Course=require(Root.Shared.TrainingCourse)
-local Sync=require(Root.Shared.PlaneSync)
 local Service={};Service.__index=Service
 
 function Service.new()
@@ -72,6 +68,7 @@ function Service.new()
  self.cast=RaycastParams.new();self.cast.FilterType=Enum.RaycastFilterType.Include;self.cast.FilterDescendantsInstances={self.room};self.cast.RespectCanCollide=true
  self.overlap=OverlapParams.new();self.overlap.FilterType=Enum.RaycastFilterType.Include;self.overlap.FilterDescendantsInstances={self.room};self.overlap.RespectCanCollide=true
  self.single=RaycastParams.new();self.single.FilterType=Enum.RaycastFilterType.Include
+ self.other=OverlapParams.new();self.other.FilterType=Enum.RaycastFilterType.Include
  self.regions=OverlapParams.new();self.regions.FilterType=Enum.RaycastFilterType.Include;self.regions.FilterDescendantsInstances={self.planes}
  self.boundsCF,self.boundsSize=self.room:GetBoundingBox()
  if self.room.Name=="Arena" then self.boundsSize=Vector3.new(Gameplay.world.width_studs,Gameplay.world.height_studs,Gameplay.world.depth_studs);self.boundsCF=CFrame.new(0,Gameplay.world.height_studs/2,0) end
@@ -129,10 +126,6 @@ function Service.new()
    self.refillBots=true
   end
  end)
- -- Where planes are now (shared/PlaneSync, client PlanesNow): each pilot's own stamped pose in, every flying plane's out.
- self.poses=Instance.new("UnreliableRemoteEvent");self.poses.Name="PlanePose";self.poses.Parent=Root
- self.poses.OnServerEvent:Connect(function(player,life,at,cf,v,w) local p=self.pilots[player];if p then self:pose(p,life,at,cf,v,w) end end)
- self.stream=Instance.new("UnreliableRemoteEvent");self.stream.Name="PlaneNow";self.stream.Parent=Root
  Players.PlayerRemoving:Connect(function(player) local p=self.pilots[player];if p then self:remove(p,"departure") end end)
  Run.Heartbeat:Connect(function(dt) local start=os.clock();self:step(dt);self.lastWorkMs=(os.clock()-start)*1000 end)
  Service.active=self
@@ -533,36 +526,21 @@ function Service:contact(p)
  local travel=(p.previousVelocity and p.previousVelocity.Magnitude>1) and p.previousVelocity.Unit or p.body.CFrame.LookVector
  return Rules.contact(p.model,travel,self.overlap,self.single)
 end
--- A pilot's own pose, stamped on the server clock when it was true (client PlanesNow). Believed only when it fits:
--- this life, flying, stamped in the last MAX_AHEAD, and on the path Roblox's server copy of the plane is flying (that
--- copy is a moment older, so the pose may be up to MAX_AHEAD of flight ahead of it, and at most 15 studs off that line:
--- a turn bends away from it). A faked pose gains nothing: screens, shots and collisions all use the same pose.
--- A pose that doesn't fit is dropped and the server copy stands in (Service:sample).
-function Service:pose(p,life,at,cf,v,w)
- local now=workspace:GetServerTimeNow()
- if life~=p.life or p.model:GetAttribute("State")~="FLYING" or not Rules.finite(at) or at>now+.05 or now-at>Sync.MAX_AHEAD
-  or typeof(cf)~="CFrame" or not Rules.vector(cf.Position) or not Rules.vector(v) or not Rules.vector(w) then return end
- if p.pose and p.pose.life==life and at<=p.pose.at then return end
- if v.Magnitude>p.stats.speed*3+40 or w.Magnitude>12 then return end
- if Rules.closestPass(cf.Position-p.body.Position,p.body.AssemblyLinearVelocity,Sync.MAX_AHEAD)>15 then return end
- p.pose={life=life,at=at,cf=cf,v=v,w=w}
+function Service:touching(a,b)
+ local colliders=b.model:FindFirstChild("Colliders");local mine=a.model:FindFirstChild("Colliders")
+ if not colliders or not mine then return false end
+ self.other.FilterDescendantsInstances={colliders}
+ for _,piece in ipairs(mine:GetChildren()) do if #workspace:GetPartsInPart(piece,self.other)>0 then return true end end
+ return false
 end
--- A plane's latest known pose and when it was true: a player's own stamped pose while fresh, else the server's copy.
-function Service:sample(p,now)
- local pose=p.pose
- if pose and pose.life==p.life and now-pose.at<=Sync.MAX_AHEAD then return pose end
- return {at=now,cf=p.body.CFrame,v=p.body.AssemblyLinearVelocity,w=p.body.AssemblyAngularVelocity}
-end
--- Two planes' exact shapes meet (HitShapes.touch, each where it is now). `solid`: a nose or body is in it; otherwise
--- it is a graze (wings, tail, guns). A graze or a slow bump costs both combat.plane_contact_health_fraction; a solid
--- hit folds the plane with less health and the other loses that much plus combat.ram_extra_health, always surviving
--- it (equal health: both go; Alan 2026-11-06, graze or solid 2026-12-04).
-function Service:collide(a,b,now,solid)
+-- Two planes' exact shapes meet. A brush costs both a little; a real ram folds the plane with less health and the
+-- other loses that much plus combat.ram_extra_health, always surviving it (equal health: both go; Alan 2026-11-06).
+function Service:ram(a,b,now)
  a.lastContact,b.lastContact=now,now
  -- Relative speed, not speed along the line between them: a pass caught just after the planes crossed points that
  -- line backwards.
- local closing=(self:sample(a,now).v-self:sample(b,now).v).Magnitude
- if not solid or closing<Gameplay.combat.ram_closing_speed then
+ local closing=((a.previousVelocity or Vector3.zero)-(b.previousVelocity or Vector3.zero)).Magnitude
+ if closing<Gameplay.combat.ram_closing_speed then
   for _,p in ipairs({a,b}) do self:damage(p,p.stats.health*Gameplay.combat.plane_contact_health_fraction,"contact",nil,{kind="ram",other=(p==a and b or a).name}) end
   return
  end
@@ -646,22 +624,6 @@ function Service:step(dt)
  local now=workspace:GetServerTimeNow()
  if not self.active then return end
  local train=Gameplay.world.monorail.enabled and MonorailRules.cars(now)   -- the toy monorail: solid, it kills
- -- Where every plane is now and was at the last step, worked out before any moves, so a collision sweep reads the
- -- same step for both planes (PlaneSync: a player's plane flown on from its own stamped pose, as every screen draws it).
- for _,p in pairs(self.pilots) do
-  local s=self:sample(p,now)
-  p.nowFrom=p.nowAt;p.nowAt=Sync.predict(s.cf,s.v,s.w,now-s.at)
- end
- self.sendClock=(self.sendClock or 0)+dt
- if self.sendClock>=Sync.SEND_SECONDS then
-  self.sendClock=0
-  local samples={}
-  for _,p in pairs(self.pilots) do
-   if p.model:GetAttribute("State")=="FLYING" then local s=self:sample(p,now);table.insert(samples,{life=p.life,at=s.at,cf=s.cf,v=s.v,w=s.w}) end
-  end
-  -- ponytail: 20 planes a message keeps it under the unreliable event's ~900 bytes.
-  for first=1,#samples,20 do self.stream:FireAllClients(Sync.encode(now,table.move(samples,first,math.min(first+19,#samples),1,{}))) end
- end
  for _,p in pairs(self.pilots) do
   local state=p.model:GetAttribute("State")
   p.model:SetAttribute("Protected",self:protected(p,now))
@@ -779,17 +741,13 @@ function Service:step(dt)
    if now-p.lastContact>.6 then
     -- Near enough by distance, then the exact shapes decide. (Root is a thin 8 x 1.2 x 10 slab: waiting for two Roots
     -- to overlap meant planes flew through each other, Alan 2026-11-06.)
-    -- ponytail: every pair, every step; 12 planes is 66 distance checks. Exact shapes (HitShapes.touch) only for
-    -- pairs already this near.
+    -- ponytail: every pair, every step; 12 planes is 66 distance checks. Overlap only, no sweep (see above).
     for _,q in pairs(self.pilots) do
-     -- A lesson's targets and Pals never collide with their player (Alan: a Pal can't fold you); nor do practice flights or teammates.
+     -- A lesson's targets and Pals never ram their player (Alan: a Pal can't fold you); nor do practice flights or teammates.
      if q~=p and not (p.foeOf or q.foeOf or p.practice or q.practice) and not (p.team and p.team==q.team) and q.model:GetAttribute("State")=="FLYING" and now-q.lastContact>.6
-      and (q.nowAt.Position-p.nowAt.Position).Magnitude<COLLIDE_NEAR_STUDS then
-      local moved=(q.nowAt.Position-(q.nowFrom or q.nowAt).Position)-(p.nowAt.Position-(p.nowFrom or p.nowAt).Position)
-      if moved.Magnitude>COLLIDE_SWEEP_MAX_STUDS then moved=Vector3.zero end
-      local mine,theirs=HitShapes.touch(p,p.nowAt,q,q.nowAt,moved)
-      if not mine and Rules.closestPass(q.nowAt.Position-p.nowAt.Position,moved,1)<COLLIDE_PASS_STUDS then mine="body" end
-      if mine then self:collide(p,q,now,HitShapes.core(mine) or HitShapes.core(theirs));break end
+      and (q.body.Position-p.body.Position).Magnitude<RAM_NEAR_STUDS and (self:touching(p,q)
+       or Rules.closestPass(q.body.Position-p.body.Position,q.body.AssemblyLinearVelocity-p.body.AssemblyLinearVelocity,RAM_PASS_SECONDS)<RAM_PASS_STUDS) then
+      self:ram(p,q,now);break
      end
     end
    end
