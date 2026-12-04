@@ -77,6 +77,27 @@ function PaperUI.image(parent, name, id, x, y, w, h, rotation)
 	return label
 end
 
+-- A paper strip drawn narrower than its file (Alan 2026-12-04, a phone's match strip looked blurry): squashed sideways,
+-- the GPU picks a smaller copy for the squashed side, so the paper goes soft. Instead its two torn ends keep the file's
+-- own shape and meet in the middle (plain ruled paper, no seam). Wider than its file it just stretches. id: the picture
+-- (its size from first/UISheets; a picture outside the sheets is left as it is).
+local Sheets = require(game.ReplicatedFirst.FlyFightPaper:WaitForChild("UISheets"))
+function PaperUI.keepShape(label, id)
+	local piece = Sheets[id]
+	if not piece then return label end
+	local w, h = piece[4], piece[5]
+	local function fit()
+		local bw, bh = label.Size.X.Offset, label.Size.Y.Offset
+		if bw <= 0 or bh <= 0 or bw / bh >= w / h then label.ScaleType = Enum.ScaleType.Stretch; return end
+		local scale = bh / h
+		local ends = math.floor(bw / scale / 2)
+		label.ScaleType, label.SliceCenter, label.SliceScale = Enum.ScaleType.Slice, Rect.new(ends, 0, w - ends, h), scale
+	end
+	label:GetPropertyChangedSignal("Size"):Connect(fit)
+	fit()
+	return label
+end
+
 function PaperUI.words(parent, name, value, x, y, w, h, size)
 	local label = Instance.new("TextLabel")
 	label.Name, label.Text, label.BackgroundTransparency = name, value, 1

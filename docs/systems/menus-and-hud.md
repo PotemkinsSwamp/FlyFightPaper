@@ -10,8 +10,12 @@ the desk's Repair / Fresh plane / Full refold / Customize sit at the bottom righ
 and 124 apart, the Missions strip opens the Missions sheet floating over the game (`MissionsScreen.float`, X back to the
 game; the untaped sheet `stats-wide-untaped.png` is made, not uploaded), the Menu button is a narrow yellow scrap
 (`settings.tag`) whose tap area calls `Menu.pause`, and the match strip is one line in the middle, as big as the room
-beside the Menu allows (the last change not yet in Studio). Open: match tips too big and colliding; the strip's paper
-blurry on a phone; Missions redo (backlog).
+beside the Menu allows. Match tips (2026-12-04, [slim in flight](../decisions/2026-12-04-match-tips-slim-in-flight.md)):
+in flight a slim strip (no title, small tape) under the match strip; at the desk the full note; both keep between the
+corner pieces (the desk's stat sheet is one, `DeskHangar`), rewrapping their words to the free width
+(`ScreenFit.place` returns it). Notebook strips keep their file's shape (`PaperUI.keepShape`): a phone's shorter strip
+shows both torn ends at true size meeting in the middle instead of squashed soft. Open: Alan's look on his phone view;
+Missions redo (backlog).
 
 ## Earlier (2026-11-18)
 **Missions (seen in Studio Play 2026-11-18; Alan: "the mission stuff is good"):** the main menu's Missions sheet has
@@ -124,8 +128,8 @@ moves right of the Menu button when centred would hit it), then one column under
 capture strip, news note, lesson or Range note, warning or lock note, match tip; each sits under the real bottom of
 every shown piece above it that it would touch side to side (`ScreenFit.inRow`, `atSide`, `inColumn`, `place`). A
 note that would touch a top-corner piece (the kill feed, a touch screen's Health and Lift) slides into the gap
-between them and shrinks to fit (small phones, Alan 2026-10-24). On a phone the match tip is a bit smaller and stays
-up top over the news note and kill feed (never over Health and Lift) instead of dropping into the middle of the view. The desk's
+between them and shrinks to fit (small phones, Alan 2026-10-24). The match tip instead rewraps into the gap (it no
+longer covers the kill feed on a phone: Alan 2026-12-04). The desk's
 stat sheet's top is level with the photo's on every screen (Alan 2026-10-24); the photo's plane rebuilds when more
 of its parts arrive from the server (it once showed without a wing). Kill feed: up to 4 slips, level with the match
 strip on every screen, filling top down (newest at the bottom) and fading oldest-first after 6 s with no new kill (Alan

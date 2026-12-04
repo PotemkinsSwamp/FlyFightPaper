@@ -116,7 +116,8 @@ function ScreenFit.place(piece, base, units)
 			under(e.piece)
 		end
 	end
-	return (centre - home) / parentScale, (y + ScreenFit.GAP - parent.AbsolutePosition.Y) / parentScale, fit
+	-- (room: the free width between the corner pieces, in screen points, for a piece that rewraps to fit: the match tip)
+	return (centre - home) / parentScale, (y + ScreenFit.GAP - parent.AbsolutePosition.Y) / parentScale, fit, gapRight - gapLeft
 end
 
 -- The top-left spot for a piece of this size on screen (the level-up note, Alan 2026-11-11): x, y of its top left in

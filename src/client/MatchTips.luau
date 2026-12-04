@@ -20,6 +20,9 @@ local Tips = {}
 
 local SHOW_SECONDS, GAP_SECONDS, RECENT_SECONDS = 6, 20, 8 -- on screen; between tips; how long an event (a fold, a scrape) stays tip-worthy
 local TIP_WORDS, TIP_WIDE, TIP_PAD, TIP_TOP, TIP_BOTTOM = 56, 860, 54, 74, 44 -- at 1080p: letters, widest line, side margins, under the title, bottom
+-- Flying, the slim strip (Alan 2026-12-04, his pick: in flight a tip keeps off the view): no title, a smaller tape,
+-- tight paper. Its margins and the tape's size (the note's SliceScale) at 1080p.
+local SLIM_PAD, SLIM_TOP, SLIM_BOTTOM, SLIM_TAPE = 34, 40, 24, 0.33
 local TEAM_NAMES = { ["team:1"] = "Red", ["team:2"] = "Blue" }
 -- Hints (docs/plan/FIRST-MINUTES-PLAN.md piece 4, Alan 2026-12-02): a hint goes after 8 s or once done; the enemy hint
 -- comes after 10 s with no enemy plane on screen.
@@ -73,24 +76,27 @@ function Tips.start(getPlane)
 	note.AnchorPoint, note.Position, note.Size, note.Rotation, note.Parent = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 130), UDim2.fromOffset(600, 212), 1, gui
 	local scale = Instance.new("UIScale")
 	scale.Parent = note
-	ScreenFit.inColumn(note, 5, true) -- on a phone it stays up top (Alan 2026-10-24: not in the middle of the view)
+	-- Under the match strip, between the corner pieces (Alan 2026-12-04: never over other pieces, the kill feed too):
+	-- its words rewrap to the free width, the paper grows down, the letters keep their size.
+	ScreenFit.inColumn(note, 5)
 	local title = PaperUI.loud(PaperUI.words(note, "Title", "Match tip", TIP_PAD, 22, 260, 44, 32))
 	title.TextColor3 = Color3.fromRGB(150, 60, 40)
 	local words = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(note, "Text", "", TIP_PAD, TIP_TOP, 560, 80, TIP_WORDS)))
 	words.TextColor3, words.TextXAlignment, words.TextWrapped = Color3.new(1, 1, 1), Enum.TextXAlignment.Center, true
-	-- Each tip's words measured once at TIP_WORDS, wrapped at TIP_WIDE (a guess until the measure comes back).
+	-- Each tip's words measured once at TIP_WORDS for each wrap width (in steps of 40), a guess until the measure comes back.
 	local measured = {}
-	local function measure(text)
-		if not measured[text] then
-			measured[text] = Vector2.new(math.min(#text * TIP_WORDS * 0.5, TIP_WIDE), TIP_WORDS * 1.35 * math.ceil(#text * TIP_WORDS * 0.5 / TIP_WIDE))
+	local function measure(text, width)
+		local key = text .. "|" .. width
+		if not measured[key] then
+			measured[key] = Vector2.new(math.min(#text * TIP_WORDS * 0.5, width), TIP_WORDS * 1.35 * math.ceil(#text * TIP_WORDS * 0.5 / width))
 			task.spawn(function()
 				local params = Instance.new("GetTextBoundsParams")
-				params.Text, params.Font, params.Size, params.Width = text, PaperUI.font, TIP_WORDS, TIP_WIDE
+				params.Text, params.Font, params.Size, params.Width = text, PaperUI.font, TIP_WORDS, width
 				local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
-				if ok then measured[text] = bounds end
+				if ok then measured[key] = bounds end
 			end)
 		end
-		return measured[text]
+		return measured[key]
 	end
 	local current, shownFor, lastEnded = nil, 0, -math.huge
 	note.Activated:Connect(function() shownFor = math.huge end)
@@ -238,14 +244,20 @@ function Tips.start(getPlane)
 		gui.Enabled = current ~= nil
 		if not current then return end
 		shownFor += dt
-		-- Last in the top middle's column (ScreenFit): under the match strip and any news, warning or lock note (on a
-		-- phone over them, a bit smaller: Alan 2026-10-24).
+		-- Last in the top middle's column (ScreenFit): under the match strip and any news, warning or lock note (a bit
+		-- smaller on a phone: Alan 2026-10-24).
 		local s = ScreenFit.scale(ScreenFit.NOTE) * (ScreenFit.kind() == "phone" and 0.85 or 1)
-		-- The paper round the words: as wide as the widest line (and the title), as tall as the lines.
-		local bounds = measure(words.Text)
-		local wide = math.max(bounds.X + 12, 300)
-		note.Size = UDim2.fromOffset(wide + TIP_PAD * 2, TIP_TOP + bounds.Y + TIP_BOTTOM)
-		words.Position, words.Size = UDim2.fromOffset(TIP_PAD, TIP_TOP), UDim2.fromOffset(wide, bounds.Y)
+		-- The paper round the words: as wide as the widest line (and the title), as tall as the lines. The words wrap at
+		-- the free width between the corner pieces (never narrower than the plain paper beside the tape).
+		local slim = c.flying
+		local pad, top, bottom = if slim then SLIM_PAD else TIP_PAD, if slim then SLIM_TOP else TIP_TOP, if slim then SLIM_BOTTOM else TIP_BOTTOM
+		local _, _, _, room = ScreenFit.place(note, s)
+		local wrap = math.clamp(math.floor((room / s - pad * 2 - 12) / 40) * 40, 320, TIP_WIDE)
+		local bounds = measure(words.Text, wrap)
+		local wide = math.max(bounds.X + 12, if slim then 240 else 300)
+		title.Visible, note.SliceScale = not slim, if slim then SLIM_TAPE else 0.5
+		note.Size = UDim2.fromOffset(wide + pad * 2, top + bounds.Y + bottom)
+		words.Position, words.Size = UDim2.fromOffset(pad, top), UDim2.fromOffset(wide, bounds.Y)
 		local x, y, fit = ScreenFit.place(note, s)
 		y += 18 * s -- (clear air under the match strip and its tape)
 		local low, high = nil, nil

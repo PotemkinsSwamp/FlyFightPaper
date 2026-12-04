@@ -1396,6 +1396,10 @@ Back to [HOME](../HOME.md)
 - **When a number changes, delete the old one everywhere in the same edit** (2026-12-01). STATE kept "still ~45 s on a
   phone" from 11-29 next to Alan's later "it loads really fast now" (no number), and Claude quoted the old 45 s to
   him; his phone loads in 3-4 s. Record the new number when it's said, and read `LoadTimes` before quoting one.
+- **A picture drawn squashed goes soft** (2026-12-04, the phone's match strip): the GPU picks a smaller copy of the file
+  for the more-shrunk side, so the other side loses detail too (984x124 notebook drawn 440x76: ruled lines smeared).
+  Draw paper at its file's own shape; for a strip that must be shorter, `PaperUI.keepShape` slices it so the two
+  torn ends keep their shape and meet in the middle. A sharp file is not enough: check what shape it is drawn.
 
 ## Rebuilding a building from parts (bell tower pilot, 2026-11-30)
 - **A MaterialVariant shows only uploaded pictures.** In Studio, `rbxasset://` local files and EditableImages

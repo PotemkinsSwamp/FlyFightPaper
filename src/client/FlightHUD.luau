@@ -189,7 +189,7 @@ function HUD.start(getPlane, action)
 		local pad = Instance.new("UIPadding")
 		pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom = UDim.new(0.07, 0), UDim.new(0.07, 0), UDim.new(0.16, 0), UDim.new(0.1, 0)
 		pad.Parent, paper.Parent = words, parent
-		return paper
+		return PaperUI.keepShape(paper, id) -- (never squashed soft: a phone's narrower strips)
 	end
 	-- Top middle: round strip, news note, then either a warning (someone is after you) or your own eraser's lock.
 	local top = panel("Top", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8), UDim2.fromOffset(900, 340))
@@ -317,7 +317,7 @@ function HUD.start(getPlane, action)
 		local control = snapshot.mode == "CONTROL"
 		teams = snapshot.teams or teams
 		capture.Visible = control
-		round.Words.UIPadding.PaddingRight = UDim.new(first and 0.14 or 0.07, 0)
+		round.Words.UIPadding.PaddingRight = UDim.new(first and 0.17 or 0.07, 0) -- (clear air before the star on a phone's shorter strip too)
 	end)
 	-- In the hangar: the crayon hangar menu (service, builds, LAUNCH).
 	local desk = require(script.Parent.DeskHangar).new(gui.Parent, { flight = action, round = game.ReplicatedStorage.FlyFightPaper.RoundAction, feed = feed })
@@ -349,7 +349,7 @@ function HUD.start(getPlane, action)
 	-- Trigger rows (`key` = "L" or "R") show the mouse button in a crayon box before the weapon's name.
 	local function bar(panel, name, y, cellsAt, width, key)
 		local row = { strip = PaperUI.image(panel, name .. "Strip", UIArt.hud.notebook, 0, y, width, 70) }
-		row.strip.ScaleType = Enum.ScaleType.Stretch
+		PaperUI.keepShape(row.strip, UIArt.hud.notebook)
 		local nameAt = key and 92 or 42
 		if key then
 			local box = PaperUI.image(panel, name .. "Key", UIArt.hud.keyBox, 36, y + 11, 48, 48)

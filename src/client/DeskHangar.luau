@@ -135,6 +135,7 @@ function DeskHangar.new(playerGui, api)
 	-- or weight here; Customize has the full sheet). Rows sit clear of the paper's binder holes and edges.
 	local statsPaper = image(left, "StatsSheet", Shelf.statsPaper, 296, PHOTO_Y, 324, 330, 1)
 	statsPaper.ScaleType = Enum.ScaleType.Stretch
+	ScreenFit.atSide(statsPaper) -- (notes over the game keep right of the photo and stats: Alan 2026-12-04, the match tip sat on them)
 	local speed = BuildStats.Speed
 	local colours = Hangar.STAT_COLOURS
 	local rows = {
