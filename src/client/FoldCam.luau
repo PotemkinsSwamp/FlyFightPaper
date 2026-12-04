@@ -1,7 +1,7 @@
 -- The fold cam (Alan's idea; docs/plan/FIRST-MINUTES-PLAN.md piece 6). Folded by another plane, you watch your own
 -- plane tear apart for a moment; then the camera whips over to the plane that got you and films a fly-by: it comes at
 -- the camera and passes, and the camera settles behind it and follows. A box at the bottom shows that pilot's skin,
--- the weapon that folded you and their trail, their name and rank, and "Tap to refold" from the usual wait on
+-- the weapon that folded you and their trail, their name and rank; under it "Tap to refold" from the usual wait on
 -- (a tap, a click or Space; an early one is remembered). Do nothing and you watch for up to combat.fold_cam_seconds
 -- (the server's rule: FlightService:watch). On your screen only. (No victory roll: Alan 2026-12-03.)
 -- No fold cam for practice, for a crash nobody gets the fold for, or when the folder is already down.
@@ -39,12 +39,13 @@ local BLUR_FAR, BLUR_NEAR = 0.2, 0.5
 -- Where the camera sits against the folder as the ride starts and ends, in plane lengths (16 to 24 studs): to its
 -- side, above it, ahead of it. It starts ahead and ends behind: the plane overtakes the camera.
 local FROM, TO = Vector3.new(1.15, 0.28, 1.6), Vector3.new(1.45, 0.2, -0.55)
+local BACK = 1.15 -- all of these 15% farther (Alan 2026-12-04: the shot was a little too close to the plane)
 local FOLLOW = Vector3.new(0.95, 0.5, -1.25) -- and for the follow view: behind it and well to the side (out of its trail), a little above
 local HIGH = 0.16 -- the folder sits this many plane lengths above the middle of the picture: the box is under it
 local LEAD = math.rad(4) -- the folder sits this far off the middle of the picture: room ahead of its nose
 -- What shows (1080p sizes; Alan 2026-12-03 and 04): three of the Hangar's rarity cards (their skin, the weapon that
 -- folded you, wider, their trail) in a row at the bottom on a computer (at the side "you don't notice it"), in a column
--- at the left on a phone (it fits there); over the row (Alan 2026-12-04), or at the bottom middle on a phone, one line with the rank then
+-- at the left on a phone (it fits there); under the row, or at the bottom middle on a phone, one line with the rank then
 -- the name, then "Tap to refold" on a paper that darkens from light to deep green over the wait before you may refold
 -- (a reload: no numbers, the colour counts it; deeper than the Buy's green, which means "buy"). The skin's and trail's
 -- cards are printed with a picture of the look, their words on two small plates
@@ -352,7 +353,7 @@ function FoldCam.start(getPlane)
 		local side, long = shot.side, shot.long
 		local ride = t - WAIT - shot.whip -- seconds since the camera arrived
 		local u, v = math.clamp(ride / RIDE, 0, 1), inOutCubic((ride - RIDE) / SETTLE)
-		local rel = FROM:Lerp(TO, u):Lerp(FOLLOW, v) * long
+		local rel = FROM:Lerp(TO, u):Lerp(FOLLOW, v) * long * BACK
 		local offset = heading * Vector3.new(side * rel.X, rel.Y, -rel.Z)
 		-- Pull in at once when a wall comes between, and quickly when something hangs close beside the line of sight
 		-- (it would fill the front of the picture); ease back out after.
@@ -392,10 +393,9 @@ function FoldCam.start(getPlane)
 		pop.Scale = math.min(view.Y / 1080, view.X / 1400) * grow
 		popCards.Scale = (if phone then pop.Scale else math.min(view.Y / 1080, view.X / (ROW.X + 40)) * grow)
 		if phone ~= shot.phone then shot.phone = phone; place(phone) end
-		-- (a computer, Alan 2026-12-04: the low row of cards at the bottom, clear of its Buy strips, and the name and
-		-- "Tap to refold" just over it: the taller pieces cover less of the shot)
-		column.Position = if phone then UDim2.new(0, COL_X, 0.5, 0) else UDim2.new(0.5, 0, 1, -14 - OUT.Y * popCards.Scale)
-		box.Position = if phone then UDim2.new(0.5, 0, 1, -14) else UDim2.new(0.5, 0, 1, -14 - (ROW.Y + OUT.Y + 14) * popCards.Scale)
+		-- (a computer: the row sits just over the name and "Tap to refold", clear of its Buy strips; Alan 2026-12-04 tried
+		-- them swapped and kept this: the cards stay where the eye already is)
+		column.Position = if phone then UDim2.new(0, COL_X, 0.5, 0) else UDim2.new(0.5, 0, 1, -14 - (BOX_H + OUT.Y + 14) * pop.Scale)
 		gui.Enabled = ride > BOX_AT
 		local from = mine and mine:GetAttribute("RefoldAt")
 		local wait = Gameplay.combat.respawn_seconds
