@@ -9,8 +9,11 @@ local Root=RS:WaitForChild("FlyFightPaper")
 local Rules=require(Root.Shared.FlightRules)
 local CombatRules=require(Root.Shared.CombatRules)
 local RAM_NEAR_STUDS=60 -- centre to centre; even two of the biggest planes can't touch from further away
--- A pass between checks counts when the centres came this close in the last RAM_PASS_SECONDS (Rules.closestPass).
-local RAM_PASS_STUDS,RAM_PASS_SECONDS=2.5,.1
+-- A pass between checks counts when the centres came this close since the last server step (Rules.closestPass).
+-- The sweep is only what the two planes really moved against each other in that one step, never more than
+-- RAM_SWEEP_MAX_STUDS (a respawn or a lag snap-back is no flight path). It once looked back 0.1 s, six steps of
+-- guessed straight flight: planes 10-15 studs apart rammed, worst on a phone (Alan 2026-12-04).
+local RAM_PASS_STUDS,RAM_SWEEP_MAX_STUDS=2.5,40
 local Landing=require(Root.Shared.ServiceRules)
 local Catalog=require(Root.Shared.Catalog)
 local Lines=require(Root.Shared.Lines)
@@ -527,7 +530,7 @@ function Service:contact(p)
  local travel=(p.previousVelocity and p.previousVelocity.Magnitude>1) and p.previousVelocity.Unit or p.body.CFrame.LookVector
  return Rules.contact(p.model,travel,self.overlap,self.single)
 end
--- `sweep`: how far b moved against a since the last check. Paper wings are 0.2 studs thick, so two planes crossing with
+-- `sweep`: how far b moved against a since the last server step (never a guess from speed over a longer time). Paper wings are 0.2 studs thick, so two planes crossing with
 -- any climb between them are inside each other for less than a frame and a check of this instant alone missed most such
 -- passes (Alan 2026-12-03: "i keep clipping through enemy planes"). a's exact shapes are also cast back along that path.
 function Service:touching(a,b,sweep)
@@ -631,6 +634,8 @@ function Service:step(dt)
  local now=workspace:GetServerTimeNow()
  if not self.active then return end
  local train=Gameplay.world.monorail.enabled and MonorailRules.cars(now)   -- the toy monorail: solid, it kills
+ -- Where every plane was at the last step, taken before any moves, so a ram sweep reads the same step for both planes.
+ for _,p in pairs(self.pilots) do p.stepFrom=p.stepAt;p.stepAt=p.body.Position end
  for _,p in pairs(self.pilots) do
   local state=p.model:GetAttribute("State")
   p.model:SetAttribute("Protected",self:protected(p,now))
@@ -748,14 +753,15 @@ function Service:step(dt)
    if now-p.lastContact>.6 then
     -- Near enough by distance, then the exact shapes decide. (Root is a thin 8 x 1.2 x 10 slab: waiting for two Roots
     -- to overlap meant planes flew through each other, Alan 2026-11-06.)
-    -- ponytail: every pair, every step; 12 planes is 66 distance checks. Exact shapes swept along the last
-    -- RAM_PASS_SECONDS of straight relative flight (touching), only for pairs already this near.
+    -- ponytail: every pair, every step; 12 planes is 66 distance checks. Exact shapes swept along what the pair
+    -- really moved against each other since the last step (touching), only for pairs already this near.
     for _,q in pairs(self.pilots) do
      -- A lesson's targets and Pals never ram their player (Alan: a Pal can't fold you); nor do practice flights or teammates.
      if q~=p and not (p.foeOf or q.foeOf or p.practice or q.practice) and not (p.team and p.team==q.team) and q.model:GetAttribute("State")=="FLYING" and now-q.lastContact>.6
       and (q.body.Position-p.body.Position).Magnitude<RAM_NEAR_STUDS then
-      local relative=q.body.AssemblyLinearVelocity-p.body.AssemblyLinearVelocity
-      if self:touching(p,q,relative*RAM_PASS_SECONDS) or Rules.closestPass(q.body.Position-p.body.Position,relative,RAM_PASS_SECONDS)<RAM_PASS_STUDS then
+      local moved=(q.body.Position-(q.stepFrom or q.body.Position))-(p.body.Position-(p.stepFrom or p.body.Position))
+      if moved.Magnitude>RAM_SWEEP_MAX_STUDS then moved=Vector3.zero end
+      if self:touching(p,q,moved) or Rules.closestPass(q.body.Position-p.body.Position,moved,1)<RAM_PASS_STUDS then
        self:ram(p,q,now);break
       end
      end
