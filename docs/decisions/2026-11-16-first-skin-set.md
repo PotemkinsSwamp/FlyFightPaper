@@ -110,6 +110,8 @@
     **Circuit Trace is OK'd** and both models are uploaded (the paper plane and the bent trace, both Approved). The bent
     trace got a short branch and a third pad before upload so it could not be read as a bare zigzag; Claude checked its
     safety sheet and sent it to him after the upload. All 13 trails are now in the game.
+  - **Mini Paper Planes is now named "Mini Planes"** (Alan, 2026-12-04, on the fold cam cards: a shorter name; the
+    trail itself is unchanged; name in `config/looks.json`).
 
   - **Five new Legendaries, 2026-11-17.** Alan clarified that a trail is a continuous plume of small objects leaving the exhaust. He chose Ninja stars and smoke like a smoke bomb. He approved building that concept alongside water drops and foam for Shark Jet, tongues of flame for Hot Rod, silver chaff in vapor for Stealth, and checkered racing flags in tire smoke for Race Car.
 

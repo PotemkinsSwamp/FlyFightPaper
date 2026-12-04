@@ -318,7 +318,7 @@ return JSONTypes.map({
         }),
         [4] = JSONTypes.map({
             ["id"] = "mini_planes",
-            ["name"] = "Mini Paper Planes",
+            ["name"] = "Mini Planes",
             ["sold"] = true,
             ["tier"] = "common",
         }),

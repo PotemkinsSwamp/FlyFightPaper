@@ -37,7 +37,7 @@
     { "id": "chalk_dust", "name": "Chalk Dust", "tier": "common", "sold": true },
     { "id": "confetti", "name": "Confetti", "tier": "common", "sold": true },
     { "id": "music_notes", "name": "Music Notes", "tier": "common", "sold": true },
-    { "id": "mini_planes", "name": "Mini Paper Planes", "tier": "common", "sold": true },
+    { "id": "mini_planes", "name": "Mini Planes", "tier": "common", "sold": true },
     { "id": "gold_stars", "name": "Gold Stars", "tier": "common", "sold": true },
     { "id": "stardust", "name": "Stardust", "tier": "rare", "price_tier": "rare_trail", "sold": true },
     { "id": "goo_bubbles", "name": "Goo Bubbles", "tier": "rare", "price_tier": "rare_trail", "sold": true },
