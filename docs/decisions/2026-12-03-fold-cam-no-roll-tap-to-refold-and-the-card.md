@@ -20,7 +20,28 @@ Alan: watching longer "lets the players look at other players skins, weapons, an
 "can possibly funnel into sales". A fixed longer wait would slow every death for everyone; a tap keeps today's pace for
 players who want back in.
 
-## Open (for the how-it-works note, before any code)
+## Second round, the same night (Alan, on the how-it-works note)
+- **Timing, "Yes, as written":** the earliest refold is today's 4 s; a tap, click or Space before that is remembered; at
+  10 s (`combat.fold_cam_seconds`) you go to your desk by yourself; bots, practice and lessons keep the plain 4 s. If the
+  plane you are watching is folded you go to your desk 1.5 s later.
+- **The box, his layout:** one box at the bottom. Top row, left to right: their **skin**, the **weapon** that downed
+  you, their **trail**. Under that their **name with the rank under it**. Under the box: **"Tap to refold"**. (He was
+  offered a side strip, a bottom slip and tags on the plane; this is his own.)
+- **Skins and trails cannot be bought directly today** (only from treasure chests; `buyLook` answers "Find that look in
+  treasure chests"). Alan: buying one directly is meant to exist, "for a highly marked up price, because you're buying
+  it directly instead of getting it by chance", but the prices are not set: **backlog**. Until then the skin and trail
+  tiles show the look with no price or button; the weapon keeps its Buy, as the desk card had.
+- Refold and Buy are kept apart: refold is Space or a tap anywhere off a button; a Paper buy asks once and Robux opens
+  Roblox's own prompt; the box stays up at the desk so a purchase is not cut off.
+
+## Backlog from this
+- Direct sale of a skin or a trail at a marked-up price (the data holds old per-rarity prices: skins 149 / 299 / 599 /
+  999 R$ and 2,800 / 5,600 / 30,000 / 60,000 Paper, trails 49 / 99 R$; Rivals sells skins directly at 299 / 449 / 599 R$
+  and a random case at 249). Prices beside other games' first; then the tiles get their Buy.
+- Fold cam emotes (a move the folder's plane does), if wanted later.
+- Count how many fold cams end in a tap on the box and in a buy (not counted today).
+
+## Open at the first note (answered above)
 - Buy buttons next to a "tap anywhere to refold" are a mis-tap risk (raised to Alan, who chose buttons on the card): the
   note must say how the two are kept apart (Space and a tap off the card refold; a Paper buy asks once; Robux has
   Roblox's own prompt).

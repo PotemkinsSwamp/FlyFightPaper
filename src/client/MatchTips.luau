@@ -179,7 +179,9 @@ function Tips.start(getPlane)
 		local asking = tutorial ~= nil and tutorial:FindFirstChild("Ask") ~= nil and tutorial.Ask.Visible
 		local guided = player.PlayerGui:FindFirstChild("FirstVisit") -- (a first visit's arrows at the desk say it already)
 		asking = asking or guided ~= nil and guided.Enabled
+		local foldCam = player.PlayerGui:FindFirstChild("FoldCam") -- (its box says what happens next; no tip over the shot)
 		local hidden = not inMatch or asking or (snapshot.phase ~= "ACTIVE" and snapshot.phase ~= nil) or Root:GetAttribute("OverlayOpen") or Root:GetAttribute("PhotoMode") or Root:GetAttribute("Cutscene")
+			or foldCam ~= nil and foldCam.Enabled
 		if hidden or Root:GetAttribute("MatchTips") == false or not profileLoaded then gui.Enabled, lastSeen = false, os.clock(); return end
 		local state = plane:GetAttribute("State")
 		local now, body, camera = os.clock(), plane.PrimaryPart, workspace.CurrentCamera

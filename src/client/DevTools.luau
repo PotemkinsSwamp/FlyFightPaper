@@ -259,7 +259,9 @@ function DevTools.start(menu)
 				pick, nearest = model, far
 			end
 		end
-		if pick then require(script.Parent.FoldCam).show(pick, { pick:GetAttribute("DisplayName"), player:GetAttribute("Level") or 1, 0 }) end
+		local weapon -- (a dev showing has no fold: the first paid weapon stands in)
+		for _, each in require(script.Parent.UnlockMoment).items(0, 999) do if each.kind == "weapons" and not each.free then weapon = weapon or each.part.id end end
+		if pick then require(script.Parent.FoldCam).show(pick, { pick:GetAttribute("DisplayName"), player:GetAttribute("Level") or 1, 0 }, nil, weapon) end
 	end
 	local foldCamButton = switch:Clone()
 	foldCamButton.Name, foldCamButton.Position, foldCamButton.Text, foldCamButton.Parent = "FoldCam", UDim2.new(1, -10, 1, -730), "Dev: fold cam", switchGui

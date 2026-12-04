@@ -107,6 +107,10 @@ function Service.new()
   local now=workspace:GetServerTimeNow();if now-p.lastAction<0.35 then return end;p.lastAction=now
   if action=="launch" and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then self:launch(p);if self.onLaunch then self.onLaunch(player) end
   elseif action=="fresh" and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then self:destroy(p,{kind="fresh"},"fresh")
+  -- "Tap to refold" (the fold cam, Service:watch): back to the desk now, never sooner than the usual wait. A tap made
+  -- too early is remembered: the desk comes the moment the usual wait is over.
+  elseif action=="refold" and p.refoldAt and p.model:GetAttribute("State")=="DESTROYED" then
+   p.respawnAt=math.min(p.respawnAt,math.max(workspace:GetServerTimeNow(),p.refoldAt))
   elseif action=="loadout" and player:GetAttribute("Dev")==true and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then
    -- Dev test flights (Studio, or the owner's account live): a desk picker name or a whole hangar build, with every part unlocked.
    -- It lasts until the player picks a hangar preset and is never saved to the profile.
@@ -406,12 +410,19 @@ function Service:destroy(p,how,cause)
  p.drive.Enabled=false;p.orientation.Enabled=false
  if not p.body.Anchored then p.body:SetNetworkOwner(nil) end
  p.body.Anchored=true;p.body.CanCollide=false;p.body.CanQuery=false;p.respawnAt=workspace:GetServerTimeNow()+Gameplay.combat.respawn_seconds
+ p.refoldAt=nil;p.model:SetAttribute("RefoldAt",nil)
  if p.padKey then self.padReservations[p.padKey]=nil;p.padKey=nil end
  local record=self.records[p.id];record.deaths+=1
  if cause=="weapon" then record.weaponDeaths+=1 elseif cause=="collision" then record.collisionDeaths+=1 end
  -- Lessons count what the player has folded: practice target planes and the Pals.
  if p.lessonPlayer and cause=="weapon" then local key=p.drill and "DrillDown" or "PalFolds";p.lessonPlayer:SetAttribute(key,(p.lessonPlayer:GetAttribute(key) or 0)+1) end
  if self.onDeath then self.onDeath(p,cause or "collision") end
+end
+-- The fold cam (Alan 2026-12-03): a player folded by a pilot who is still flying may watch that plane for up to
+-- combat.fold_cam_seconds; "refold" brings the desk sooner. `RefoldAt` tells the client when "Tap to refold" may show.
+function Service:watch(p)
+ p.refoldAt=p.respawnAt;p.respawnAt=workspace:GetServerTimeNow()+Gameplay.combat.fold_cam_seconds
+ p.model:SetAttribute("RefoldAt",p.refoldAt)
 end
 function Service:clearLandingQueue(p)
  if self.landingQueues then

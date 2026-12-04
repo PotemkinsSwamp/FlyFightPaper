@@ -1,7 +1,9 @@
 -- The fold cam (Alan's idea; docs/plan/FIRST-MINUTES-PLAN.md piece 6). Folded by another plane, you watch your own
 -- plane tear apart for a moment; then the camera whips over to the plane that got you and films a fly-by: it comes at
--- the camera, passes and flies on, "Folded by" and its name and rank badge under it, until your new plane is at the
--- desk. On your screen only. (No victory roll: Alan 2026-12-03; fold cam emotes may come later.)
+-- the camera and passes, and the camera settles behind it and follows. A box at the bottom shows that pilot's skin,
+-- the weapon that folded you and their trail, their name and rank; under it "Tap to refold" from the usual wait on
+-- (a tap, a click or Space; an early one is remembered). Do nothing and you watch for up to combat.fold_cam_seconds
+-- (the server's rule: FlightService:watch). On your screen only. (No victory roll: Alan 2026-12-03.)
 -- No fold cam for practice, for a crash nobody gets the fold for, or when the folder is already down.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -10,14 +12,22 @@ local Gameplay = require(Root.Generated.Gameplay)
 local Throw = require(script.Parent.LaunchThrow)
 local PaperUI = require(script.Parent.PaperUI)
 local NameLine = require(script.Parent.NameLine)
+local Unlock = require(script.Parent.UnlockMoment)
+local Customize = require(script.Parent.HangarCustomize)
+local Assets = require(Root.Shared.UIAssets)
+local Looks = require(Root.Shared.LooksRules)
+local Ranks = require(Root.Shared.Ranks)
 
--- Timing, in seconds. It all fits inside the wait for your new plane (gameplay.json combat.respawn_seconds).
+-- Timing, in seconds.
 local WAIT = 0.9 -- your own plane tearing apart first
 local WHIP = { 0.5, 0.8 } -- the camera's flight over to the folder: 120 studs away or nearer, to 600 or farther
 local RIDE = 2.6 -- the fly-by, from the camera's arrival
+local SETTLE = 1.6 -- then the camera's move round to behind the plane, where it stays
+local GONE = 1.5 -- the folder is folded itself: your desk comes this long after
 -- The camera. The chase camera's field of view is 72; this is a longer lens that tightens as the plane passes.
 local ARC = 0.12 -- the whip rises this share of its length (45 studs at most): over the rooftops, not through them
 local LENS, CLOSER, KICK = 50, 2, 10 -- field of view on arrival, how much it tightens over the ride, how much wider mid-whip
+local WIDE = 54 -- field of view of the follow view
 local TIGHT = 30 -- and how much wider when a wall pushes the camera right up to the plane
 local CLEAR = 5 -- studs of open air kept round the line of sight
 -- The plane stays sharp and what is behind or in front of it goes soft (Roblox's own camera blur, as the winners'
@@ -26,9 +36,14 @@ local BLUR_FAR, BLUR_NEAR = 0.2, 0.5
 -- Where the camera sits against the folder as the ride starts and ends, in plane lengths (16 to 24 studs): to its
 -- side, above it, ahead of it. It starts ahead and ends behind: the plane overtakes the camera.
 local FROM, TO = Vector3.new(1.15, 0.28, 1.6), Vector3.new(1.45, 0.2, -0.55)
+local FOLLOW = Vector3.new(0.95, 0.5, -1.25) -- and for the follow view: behind it and well to the side (out of its trail), a little above
+local HIGH = 0.22 -- the folder sits this many plane lengths above the middle of the picture: the box is under it
 local LEAD = math.rad(4) -- the folder sits this far off the middle of the picture: room ahead of its nose
--- The caption: "Folded by" over the badge and name, in one fixed place under the plane (1080p sizes).
-local CAPTION_AT, POP, CAPTION_Y = 0.15, 0.25, 0.8
+-- The box at the bottom (Alan's layout 2026-12-03; 1080p sizes): a row of three of the Hangar's rarity cards (their skin,
+-- the weapon that folded you, their trail), "Folded by", the name, the rank, then "Tap to refold". The weapon's Buy
+-- hangs off the top of its card, far from the refold line. Skins and trails have no direct sale yet: no button.
+local BOX_AT, POP = 0.15, 0.25 -- seconds after the camera arrives; its pop-in
+local BOX_W, BOX_H, CARD_W, CARD_H, CARD_Y, GAP = 1098, 434, 350, 160, 70, 24
 local WHITE, YELLOW = Color3.new(1, 1, 1), Color3.fromRGB(255, 222, 40)
 
 local FoldCam = {}
@@ -44,7 +59,7 @@ local function outBack(x) x = math.clamp(x, 0, 1) - 1; return 1 + 2.7 * x * x * 
 -- The plane that folded you, when the fold cam should show it (FlightHUD holds the fold offer back until the desk).
 function FoldCam.folder(event)
 	local me = tostring(Players.LocalPlayer.UserId)
-	if event.kind ~= "death" or event.practice or event.victimId ~= me or not event.killerId or event.killerId == me then return nil end
+	if event.kind ~= "death" or event.practice or event.cause == "fresh" or event.victimId ~= me or not event.killerId or event.killerId == me then return nil end
 	local model = planes:FindFirstChild(tostring(event.killerId))
 	return model and model:GetAttribute("State") == "FLYING" and model:FindFirstChild("Root") and model or nil
 end
@@ -63,14 +78,91 @@ function FoldCam.start(getPlane)
 	local gui = Instance.new("ScreenGui")
 	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder, gui.Enabled = "FoldCam", true, false, 4, false
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	local caption = Instance.new("Frame")
-	caption.Name, caption.BackgroundTransparency, caption.AnchorPoint, caption.Rotation = "Caption", 1, Vector2.new(0.5, 0.5), -2
-	caption.Position, caption.Size, caption.Parent = UDim2.fromScale(0.5, CAPTION_Y), UDim2.fromOffset(1100, 206), gui
+	local box = Instance.new("Frame")
+	box.Name, box.BackgroundTransparency, box.AnchorPoint = "Box", 1, Vector2.new(0.5, 1)
+	box.Position, box.Size, box.Parent = UDim2.new(0.5, 0, 1, -14), UDim2.fromOffset(BOX_W, BOX_H), gui
 	local pop = Instance.new("UIScale")
-	pop.Parent = caption
-	local by = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(caption, "By", "Folded by", 0, 0, 1100, 80, 66)))
-	local name = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(caption, "Name", "", 0, 80, 1100, 126, 104)))
-	by.TextColor3, by.TextXAlignment, name.TextColor3, name.TextXAlignment = WHITE, Enum.TextXAlignment.Center, YELLOW, Enum.TextXAlignment.Center
+	pop.Parent = box
+	-- White (or yellow) words with the dark edge, centred: the words that float over the game.
+	local function floating(key, text, y, h, size, colour)
+		local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(box, key, text, 0, y, BOX_W, h, size)))
+		label.TextColor3, label.TextXAlignment = colour, Enum.TextXAlignment.Center
+		return label
+	end
+	floating("By", "Folded by", 234, 38, 34, WHITE)
+	local name = floating("Name", "", 266, 72, 68, YELLOW)
+	local rank = floating("Rank", "", 336, 44, 40, WHITE)
+	local again = floating("Refold", "Tap to refold", 384, 50, 48, WHITE)
+	-- One rarity card: a quiet line saying what it is, the thing's name under it. Returns the card and its two labels.
+	local function card(key, column, what)
+		local paper = PaperUI.image(box, key, Assets.hangar.cardWide, column * (CARD_W + GAP), CARD_Y, CARD_W, CARD_H)
+		local kind = PaperUI.words(paper, "Kind", what, 34, 16, 282, 36, 30)
+		local label = PaperUI.loud(PaperUI.words(paper, "Name", "", 34, 50, 282, 90, 56))
+		kind.TextXAlignment, label.TextXAlignment, label.TextWrapped = Enum.TextXAlignment.Center, Enum.TextXAlignment.Center, true
+		label.TextScaled = true -- (as big as fits, never over its size: the binder's cards do the same)
+		local most = Instance.new("UITextSizeConstraint")
+		most.MaxTextSize, most.MinTextSize, most.Parent = 56, 22, label
+		return paper, label, kind
+	end
+	local skinCard, skinName = card("Skin", 0, "Skin")
+	local gunCard, gunName, gunKind = card("Weapon", 1, "Weapon")
+	local trailCard, trailName = card("Trail", 2, "Trail")
+	-- (the weapon's card keeps its left third for the part itself, turning)
+	for _, label in { gunName, gunKind } do label.Position, label.Size = UDim2.fromOffset(146, label.Position.Y.Offset), UDim2.fromOffset(172, label.Size.Y.Offset) end
+	local owned = {}
+	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile) owned = profile.ownership or owned end)
+	local round = Root:WaitForChild("RoundAction")
+	local made = {} -- what one showing put in the box (the turning part, the Buy button): cleared with it
+	-- Fills the box for a showing: `who` = name, level, prestige; `weapon` = the Catalog id of the part that folded you.
+	local function fill(folder, who, weapon)
+		for _, thing in made do thing:Destroy() end
+		table.clear(made)
+		name.Text = who[1] or ""
+		NameLine.draw(rank, who[2] and { { level = who[2], prestige = who[3] }, " " .. Ranks.name(who[2]) } or nil, BOX_W)
+		rank.Visible = who[2] ~= nil
+		for _, look in { { skinCard, skinName, "Skin", "Plain paper" }, { trailCard, trailName, "Trail", "No trail" } } do
+			local item = Looks.item(folder:GetAttribute(look[3]) or "")
+			look[2].Text = item and item.name or look[4]
+			look[1].ImageColor3 = Customize.tint(item and item.tier)
+		end
+		local item
+		for _, each in Unlock.items(0, 999) do if each.part.id == weapon then item = each end end
+		gunCard.Visible = item ~= nil
+		if not item then return nil end
+		gunName.Text, gunCard.ImageColor3 = item.part.name, Customize.tint()
+		local frame, turn = Unlock.view(gunCard, item, 30, 24, 112, 112)
+		table.insert(made, frame)
+		-- Its Buy, above its card: Paper when you have the level and the Paper (a second tap confirms), else Robux
+		-- (Roblox asks). Yours already: it says so. Free gear comes with its level: nothing.
+		local x, y, w, h = CARD_W + GAP - 20, 0, CARD_W + 40, 64
+		local part, me = item.part, Players.LocalPlayer
+		local function words(parent, text)
+			local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(parent, "Words", text, 0, 0, w, h, 34)))
+			label.TextColor3, label.TextXAlignment = WHITE, Enum.TextXAlignment.Center
+			PaperUI.fitWords(label, w * 0.86)
+			return label
+		end
+		local level = me:GetAttribute("Level") or 1
+		-- (free gear comes with its level: no sale)
+		local say = (owned[part.id] or item.free and level >= part.min_level) and "You have it" or item.free and "Yours at level " .. part.min_level
+		if say then
+			local line = floating("Have", say, y + 14, 44, 34, WHITE)
+			line.Position, line.Size = UDim2.fromOffset(x, y + 14), UDim2.fromOffset(w, 44)
+			table.insert(made, line)
+		elseif not item.free and level >= part.min_level and (me:GetAttribute("Paper") or 0) >= part.paper_price then
+			local sure, label = 0, nil
+			local buy = PaperUI.button(box, "Buy", Assets.mainmenu.strip.green, "", x, y, w, h, -1, function()
+				if os.clock() - sure < 3 then round:FireServer("purchasePart", part.id); label.Text = "Bought!"; return end
+				sure, label.Text = os.clock(), "Tap again to buy"
+			end, 34)
+			label = words(buy, "Buy: " .. PaperUI.commas(part.paper_price) .. " Paper")
+			table.insert(made, buy)
+		elseif not item.free then
+			table.insert(made, PaperUI.robuxButton(box, "Buy", x, y, w, h, "Buy now", Customize.unlockRobux(part.paper_price), 34,
+				function() round:FireServer("buyProduct", "part_" .. part.id) end))
+		end
+		return turn
+	end
 
 	local focus = Instance.new("DepthOfFieldEffect")
 	focus.Name, focus.Enabled, focus.Parent = "FoldCamFocus", false, workspace.CurrentCamera
@@ -85,28 +177,44 @@ function FoldCam.start(getPlane)
 	local function stop()
 		if not shot then return end
 		ownTag(true)
+		for _, thing in made do thing:Destroy() end
+		table.clear(made)
 		focus.Enabled = false
 		gui.Enabled = false
 		shot = nil
 	end
+	-- "Tap to refold": asks the server for the desk (it never comes sooner than the usual wait; an early ask is remembered).
+	local flight = Root:WaitForChild("FlightAction")
+	local function refold() flight:FireServer("refold") end
+	game:GetService("UserInputService").InputBegan:Connect(function(input, taken)
+		if taken or not (shot and shot.mine) then return end -- (a press on a button of the box is `taken`: never a refold)
+		local kind, key = input.UserInputType, input.KeyCode
+		if kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch or key == Enum.KeyCode.Space
+			or key == Enum.KeyCode.Return or key == Enum.KeyCode.ButtonA then refold() end
+	end)
 	-- who: the folder's name, level and prestige. mine: your folded plane (nil: a dev showing, which skips the wait).
-	function FoldCam.show(folder, who, mine)
+	-- weapon: the Catalog id of the part that folded you (nil: none to show).
+	function FoldCam.show(folder, who, mine, weapon)
 		stop()
-		shot = { folder = folder, who = who, mine = mine, began = os.clock() - (mine and 0 or WAIT) }
+		shot = { folder = folder, who = who, mine = mine, weapon = weapon, began = os.clock() - (mine and 0 or WAIT) }
 	end
 
 	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
 		for _, event in events do
 			local folder, mine = FoldCam.folder(event), getPlane()
-			if folder and mine then FoldCam.show(folder, { event.killer, event.killerLevel, event.killerPrestige }, mine) end
+			if folder and mine then
+				FoldCam.show(folder, { event.killer, event.killerLevel, event.killerPrestige }, mine, event.how and event.how.weapon)
+			elseif event.kind == "death" and event.victimId == tostring(Players.LocalPlayer.UserId) then
+				refold() -- (no fold cam to watch: the usual wait, whatever the server planned)
+			end
 		end
 	end)
 
 	RunService:BindToRenderStep("FoldCam", Enum.RenderPriority.Camera.Value + 2, function(dt)
 		if not shot then return end
 		local t, mine = os.clock() - shot.began, shot.mine
-		-- Your new plane is at the desk (or the wait ran out): the chase camera has it again.
-		if t > Gameplay.combat.respawn_seconds + (mine and 0.5 or 0)
+		-- Your new plane is at the desk (or the watch ran out): the chase camera has it again.
+		if t > Gameplay.combat.fold_cam_seconds + (mine and 1 or 0)
 			or mine and (getPlane() ~= mine or not mine.Parent or mine:GetAttribute("State") ~= "DESTROYED") then
 			stop()
 			return
@@ -115,10 +223,12 @@ function FoldCam.start(getPlane)
 		local camera = workspace.CurrentCamera
 		local body = shot.folder.Parent and shot.folder:FindFirstChild("Root")
 		if not (body and shot.folder:GetAttribute("State") == "FLYING") then
-			-- Folded or gone itself: the camera holds still and watches it fall.
-			gui.Enabled, focus.Enabled = false, false
-			if not shot.last then stop(); return end
+			-- Folded or gone itself: the camera holds still and watches it fall, then your desk comes.
+			focus.Enabled = false
+			if not shot.last then refold(); stop(); return end
 			camera.CFrame, camera.FieldOfView = shot.last, shot.lens
+			shot.gone = shot.gone or t
+			if t - shot.gone > GONE then refold() end
 			return
 		end
 		local at = body.Position
@@ -149,12 +259,12 @@ function FoldCam.start(getPlane)
 				if score > best then best, shot.side = score, side end
 			end
 			ownTag(false)
-			NameLine.draw(name, NameLine.parts("\1", { ["\1"] = shot.who }), 1080)
+			shot.turn = fill(shot.folder, shot.who, shot.weapon)
 		end
 		local side, long = shot.side, shot.long
 		local ride = t - WAIT - shot.whip -- seconds since the camera arrived
-		local u = math.clamp(ride / RIDE, 0, 1)
-		local rel = FROM:Lerp(TO, u) * long
+		local u, v = math.clamp(ride / RIDE, 0, 1), inOutCubic((ride - RIDE) / SETTLE)
+		local rel = FROM:Lerp(TO, u):Lerp(FOLLOW, v) * long
 		local offset = heading * Vector3.new(side * rel.X, rel.Y, -rel.Z)
 		-- Pull in at once when a wall comes between, and quickly when something hangs close beside the line of sight
 		-- (it would fill the front of the picture); ease back out after.
@@ -164,8 +274,9 @@ function FoldCam.start(getPlane)
 		shot.pull = pull < shot.pull and pull or shot.pull + (roomy - shot.pull) * (1 - math.exp(-(roomy < shot.pull and 8 or 3) * dt))
 		local eye = at + offset * shot.pull
 		-- (pulled in by a wall the plane goes back to the middle of the picture, and the lens widens to keep all of it in)
+		local room = math.clamp(shot.pull * 2 - 1, 0, 1)
 		local function facing(from)
-			return CFrame.lookAt(from, at) * CFrame.Angles(0, -side * LEAD * math.clamp(shot.pull * 2 - 1, 0, 1), 0)
+			return CFrame.lookAt(from, at - Vector3.yAxis * HIGH * long * room) * CFrame.Angles(0, -side * LEAD * room * (1 - v), 0)
 		end
 		if ride < 0 then
 			-- The whip: it turns to find the folder early, then rushes in over the rooftops.
@@ -176,7 +287,7 @@ function FoldCam.start(getPlane)
 			shot.lens = shot.fov + (LENS - shot.fov) * e + KICK * math.sin(math.pi * w)
 		else
 			camera.CFrame = facing(eye)
-			shot.lens = LENS - CLOSER * u - 2.5 * math.exp(-7 * ride) * math.sin(11 * ride) -- (a small bump as it lands)
+			shot.lens = LENS - CLOSER * u + (WIDE - LENS + CLOSER) * v - 2.5 * math.exp(-7 * ride) * math.sin(11 * ride) -- (a small bump as it lands)
 		end
 		shot.lens += (1 - shot.pull) * TIGHT
 		camera.FieldOfView = shot.lens
@@ -185,8 +296,13 @@ function FoldCam.start(getPlane)
 		focus.FocusDistance, focus.InFocusRadius = (camera.CFrame.Position - at).Magnitude, long * 1.2
 		focus.FarIntensity, focus.NearIntensity, focus.Enabled = BLUR_FAR * sharp, BLUR_NEAR * sharp, true
 
-		pop.Scale = camera.ViewportSize.Y / 1080 * outBack((ride - CAPTION_AT) / POP)
-		gui.Enabled = ride > CAPTION_AT
+		-- The box: pops in as the camera lands; "Tap to refold" once the usual wait is over (the server's word).
+		local view = camera.ViewportSize
+		pop.Scale = math.min(view.Y / 1080, view.X / (BOX_W + 40)) * outBack((ride - BOX_AT) / POP)
+		gui.Enabled = ride > BOX_AT
+		if shot.turn then shot.turn(0.6 + ride * 0.8, nil, nil, 0.9) end
+		local from = mine and mine:GetAttribute("RefoldAt")
+		again.Visible = if mine then from ~= nil and workspace:GetServerTimeNow() >= from else t >= Gameplay.combat.respawn_seconds
 	end)
 end
 

@@ -220,9 +220,8 @@ function HUD.start(getPlane, action)
 				and event.killerId ~= event.victimId and event.how and Catalog:get(event.how.weapon or "")
 			if part and not owned[part.id] then
 				Players.LocalPlayer:SetAttribute("FoldGoal", part.id) -- the shop's Featured card picks it up (this client only)
-				-- After the fold cam, a beat after the desk appears: first who got you, then how to get what they used.
-				local wait = require(script.Parent.FoldCam).folder(event) and Gameplay.combat.respawn_seconds + 0.5 or 0
-				task.delay(wait, foldOffer.show, part, event.killer, event.killerLevel, event.killerPrestige)
+				-- (with a fold cam its box offers the part: FoldCam; this desk card is for a fold with no fold cam)
+				if not require(script.Parent.FoldCam).folder(event) then foldOffer.show(part, event.killer, event.killerLevel, event.killerPrestige) end
 			end
 		end
 	end)

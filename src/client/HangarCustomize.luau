@@ -81,6 +81,11 @@ local TIERS = {
 	{ id = "legendary", label = "Legendary", tint = Color3.fromRGB(255, 195, 105) },
 	{ id = "mythical", label = "Mythical", tint = Color3.fromRGB(219, 169, 246) },
 }
+-- A rarity's card tint (FoldCam's box wears the binder's cards).
+function Customize.tint(tier)
+	for _, each in TIERS do if each.id == tier then return each.tint end end
+	return TIERS[1].tint
+end
 local function collectionLayout(slot)
 	local catalog = slot == "skin" and Looks.config().skins or Looks.config().trails
 	local cards, dividers, top = {}, {}, 10

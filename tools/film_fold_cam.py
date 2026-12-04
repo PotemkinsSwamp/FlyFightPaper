@@ -1,8 +1,9 @@
 """Films a real fold (the fold cam) in a running, muted Studio Play (docs/workshop/tools.md; lessons "Filming a camera
 move in Play"). Studio's recorder stops at 30 s, so the fold is timed: join, LAUNCH, the human plane's Health held full
-until an enemy is within 220 studs, then recording starts and Health drops to 2; when a plane folds it, a 7 s clip is cut
-(2 s before the fold) with a contact sheet beside it. A one-pixel mouse nudge keeps the screen awake while it records.
-  python tools/film_fold_cam.py STUDIO_ID OUT_FOLDER NAME [--swap]
+until an enemy is within 220 studs, then recording starts and Health drops to 2; when a plane folds it, a 13 s clip is cut
+(2 s before the fold, to the end of an untouched 10 s watch) with a contact sheet beside it. A one-pixel mouse nudge keeps the screen awake while it records.
+  python tools/film_fold_cam.py STUDIO_ID OUT_FOLDER NAME [--swap] [--refold SECONDS]
+--refold asks for the desk that many seconds after the fold (what a tap on "Tap to refold" sends).
 --swap first runs src/client/FoldCam.luau's current text in the client (no Play restart; for tuning only)."""
 import json, os, shutil, subprocess, sys, threading, time
 studio, S, name = sys.argv[1], os.path.abspath(sys.argv[2]), sys.argv[3]
@@ -99,13 +100,16 @@ WAIT = '''
 local Root = game.ReplicatedStorage.FlyFightPaper
 local me = tostring(game.Players.LocalPlayer.UserId)
 local began, folded, died = os.clock(), nil, false
+local errors = {}
+local log = game:GetService("LogService").MessageOut:Connect(function(text, kind) if kind == Enum.MessageType.MessageError then table.insert(errors, text:sub(1, 200)) end end)
 local con = Root.CombatEvents.OnClientEvent:Connect(function(events)
   for _, e in events do if e.kind == "death" and e.victimId == me then died = true; if e.killer and e.killerId ~= me then folded = { at = os.clock() - began, killer = e.killer } end end end
 end)
-while os.clock() - began < 21 and not died do task.wait(0.1) end
-if folded then task.wait(6.2) end
-con:Disconnect()
-return game:GetService("HttpService"):JSONEncode({ folded = folded and folded.at, killer = folded and folded.killer })
+while os.clock() - began < 16 and not died do task.wait(0.1) end
+if folded and REFOLD then task.delay(REFOLD, function() Root.FlightAction:FireServer("refold") end) end
+if folded then task.wait(11.5) end
+con:Disconnect(); log:Disconnect()
+return game:GetService("HttpService"):JSONEncode({ folded = folded and folded.at, killer = folded and folded.killer, errors = errors, died = died })
 '''
 info = {}
 for attempt in range(4):
@@ -116,7 +120,7 @@ for attempt in range(4):
     nudge = subprocess.Popen(["powershell", "-NoProfile", "-Command", NUDGE], creationflags=0x08000000)
     print(call("video_capture", {"is_start": True, "datamodel_type": "Client"}))
     luau('workspace:SetAttribute("DevFoldNow", true) return 1', "Server")
-    out = luau(WAIT)
+    out = luau("local REFOLD = " + (sys.argv[sys.argv.index('--refold') + 1] if '--refold' in sys.argv else 'nil') + "\n" + WAIT)
     video = json.loads(call("video_capture", {"is_start": False, "datamodel_type": "Client"}))["artifacts"]["video"]
     luau('workspace:SetAttribute("DevFoldNow", false) return 1', "Server")
     print(out)
@@ -130,7 +134,7 @@ if info.get("folded"):
     shutil.copy(video, full)
     start = max(0, info["folded"] - 2.0)
     clip = os.path.join(S, name + ".mp4")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.2f}", "-t", "7.4", "-i", full, "-an", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", clip], check=True)
-    tile = "fps=5,scale=432:-1,drawtext=text='%{pts\\:hms}':x=8:y=8:fontsize=20:fontcolor=yellow:box=1:boxcolor=black@0.7:fontfile='C\\:/Windows/Fonts/arial.ttf',tile=5x6"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.6", "-t", "5.2", "-i", clip, "-vf", tile, "-frames:v", "1", "-q:v", "3", os.path.join(S, name + ".jpg")], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.2f}", "-t", "13.4", "-i", full, "-an", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", clip], check=True)
+    tile = "fps=2.5,scale=432:-1,drawtext=text='%{pts\\:hms}':x=8:y=8:fontsize=20:fontcolor=yellow:box=1:boxcolor=black@0.7:fontfile='C\\:/Windows/Fonts/arial.ttf',tile=5x6"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.6", "-t", "11.6", "-i", clip, "-vf", tile, "-frames:v", "1", "-q:v", "3", os.path.join(S, name + ".jpg")], check=True)
     print("clip", clip)

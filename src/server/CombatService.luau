@@ -377,6 +377,9 @@ function Service:death(p,cause)
   local actor=self.flight.byId[killer];if actor then actor.model:SetAttribute("Kills",record.kills) end
   if actor then actor.protectionRemaining=require(Root.Generated.Gameplay).service.protected_seconds_per_life end -- a kill earns hangar safety back
  end
+  -- The fold cam: a player folded by a pilot still in the air may watch that plane (FlightService:watch).
+ local folder=killer and killer~=p.id and self.flight.byId[killer]
+ if folder and cause~="fresh" and p.player and not p.practice and p.model:GetAttribute("State")=="DESTROYED" and folder.model:GetAttribute("State")=="FLYING" then self.flight:watch(p) end
  -- Match earnings supply record points, including zone points and fold bonuses.
  for _,id in ipairs(assists) do local record=self.flight.records[id];if record then record.assists+=1 end end
  -- The death line, now that the fold has an owner: the folder's name and the weapon of their last hit.
