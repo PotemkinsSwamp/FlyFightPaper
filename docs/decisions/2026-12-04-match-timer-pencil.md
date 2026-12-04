@@ -1,7 +1,8 @@
 # Match timer: a lilac paper pencil that stretches to its words
 
 **Decided:** 2026-12-04 (Alan)  
-**Status:** concept picked; pieces being drawn; not built ([menus and HUD](../systems/menus-and-hud.md))
+**Status:** built 2026-12-04 (two pictures uploaded with Alan's go, approved); checked in an Edit mock at FFA, AIRSPACE,
+VOTE and TDM lengths; Alan's look in Play to come ([menus and HUD](../systems/menus-and-hud.md))
 
 ## Decision
 - The match strip (mode, clock, points, place) gets its own designed look, made from classroom things by a child: not

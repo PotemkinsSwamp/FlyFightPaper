@@ -116,7 +116,10 @@ def strip(parts, scale, star=False):
             ang = -np.pi / 2 + i * np.pi / 5
             rad = rr if i % 2 == 0 else rr * 0.45
             pts.append((sx + rad * np.cos(ang), sy + rad * np.sin(ang)))
-        d.polygon(pts, fill=(240, 190, 40), outline=(150, 100, 10))
+        star_img = Image.open("../../assets/ui/results/ready/gold-star.png").convert("RGBA")
+        side = round(size * 1.15)  # the game's own gold star sticker (FlightHUD's Star), not a drawn one
+        star_img = star_img.resize((side, round(star_img.height * side / star_img.width)), Image.LANCZOS)
+        out.alpha_composite(star_img, (round(sx - side / 2), round(sy - star_img.height / 2)))
     return out
 
 lines = {

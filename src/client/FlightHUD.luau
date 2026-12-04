@@ -193,19 +193,64 @@ function HUD.start(getPlane, action)
 	end
 	-- Top middle: round strip, news note, then either a warning (someone is after you) or your own eraser's lock.
 	local top = panel("Top", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8), UDim2.fromOffset(900, 340))
-	-- Plain white card, no tape (Alan 2026-12-04: the words hung off the thin taped notebook strip; a calm paper the
-	-- crayon colours pop on, big enough that the words sit inside it): its paper fills nearly the whole picture.
-	local round = note(top, "Round", UIArt.mainmenu.cardWhite, 600, 92, 0, 44)
-	round.Words.UIPadding.PaddingTop, round.Words.UIPadding.PaddingBottom = UDim.new(0.13, 0), UDim.new(0.13, 0)
-	-- A phone (Alan 2026-12-04): one line on a strip just long enough for it, drawn as big as the room beside the
-	-- narrow Menu scrap allows (it stays in the middle), so the words read.
-	PaperUI.phone(round, { Size = UDim2.fromOffset(480, 88) })
+	-- The match strip: a lilac paper pencil (Alan 2026-12-04, docs/decisions/2026-12-04-match-timer-pencil.md). The tip,
+	-- the paper's two ends and the eraser keep their shape; the plain middle repeats (never stretched); the paper grows
+	-- to its words, which keep their size (a phone's line is shorter: closer gaps).
+	local PENCIL = { tip = { 0, 97 }, left = { 105, 188 }, right = { 301, 188 }, eraser = { 497, 106 } } -- x and width on the 200-tall ends picture
+	local MIDDLE_W, FADE, TUCK = 907, 48, 10 -- the middle picture's width; the ends overlap it by FADE (they fade into it); the tip and eraser tuck under the paper
+	local round = Instance.new("Frame")
+	round.Name, round.BackgroundTransparency, round.AnchorPoint = "Round", 1, Vector2.new(0.5, 0)
+	round.Position, round.Size, round.Visible, round.Parent = UDim2.new(0.5, 0, 0, 0), UDim2.fromOffset(600, 92), false, top
+	local pencil = {}
+	for name, at in PENCIL do
+		local piece = Instance.new("ImageLabel")
+		piece.Name, piece.Image, piece.BackgroundTransparency = name, UIArt.hud.pencilEnds, 1
+		piece.ImageRectOffset, piece.ImageRectSize = Vector2.new(at[1], 0), Vector2.new(at[2], 200)
+		piece.ZIndex, piece.Parent = (name == "tip" or name == "eraser") and 1 or 3, round
+		pencil[name] = piece
+	end
+	local paperMiddle = Instance.new("ImageLabel")
+	paperMiddle.Name, paperMiddle.Image, paperMiddle.BackgroundTransparency = "Middle", UIArt.hud.pencilMiddle, 1
+	paperMiddle.ScaleType, paperMiddle.ZIndex, paperMiddle.Parent = Enum.ScaleType.Tile, 2, round
+	-- (a thin dark edge, as the concept: the loud style's second dark stroke made blobs of the coloured letters)
+	local roundWords = PaperUI.blackOutline(PaperUI.words(round, "Words", "", 0, 0, 0, 0, 48))
+	roundWords.TextXAlignment, roundWords.RichText, roundWords.ZIndex = Enum.TextXAlignment.Center, true, 4
 	-- Phones have no Tab: a tap on the score strip opens and closes the live standings (RoundEnd).
 	local standings = Instance.new("TextButton")
 	standings.Name, standings.Text, standings.BackgroundTransparency, standings.Size, standings.Parent = "Standings", "", 1, UDim2.fromScale(1, 1), round
+	standings.ZIndex = 6
 	standings.Activated:Connect(function() Root:SetAttribute("StandingsOpen", not Root:GetAttribute("StandingsOpen") or nil) end)
 	local star = PaperUI.image(round, "Star", UIArt.results.goldStar, 0, 0, 52, 52)
-	star.AnchorPoint, star.Position, star.Visible = Vector2.new(0.5, 0.5), UDim2.new(1, -40, 0.5, 2), false
+	star.AnchorPoint, star.Visible, star.ZIndex = Vector2.new(0.5, 0.5), false, 5
+	-- Lays the pencil out round its words (and the gold star's room in 1st place). Runs when the words or the place
+	-- change; `starRoom` is set by the round's news below.
+	local starRoom, laidOut = false, nil
+	local function layPencil()
+		local h = PaperUI.isPhone() and 88 or 92
+		local screen = roundWords.AbsoluteSize.Y > 0 and roundWords.Size.Y.Offset / roundWords.AbsoluteSize.Y or 1
+		local textW = math.ceil(roundWords.TextBounds.X * screen)
+		local key = textW .. "|" .. h .. "|" .. tostring(starRoom)
+		if key == laidOut then return end
+		laidOut = key
+		local s, pad, starW = h / 200, h * 0.42, starRoom and h * 0.62 or 0
+		local paperW = math.max(textW + pad * 2 + starW, (PENCIL.left[2] + PENCIL.right[2] - FADE) * s)
+		local tipW, eraserW, tuck = PENCIL.tip[2] * s, PENCIL.eraser[2] * s, TUCK * s
+		local x0 = tipW - tuck
+		local width = x0 + paperW + eraserW - tuck
+		local function put(piece, x, w) piece.Position, piece.Size = UDim2.fromOffset(x, 0), UDim2.fromOffset(w, h) end
+		put(pencil.tip, 0, tipW)
+		put(pencil.left, x0, PENCIL.left[2] * s)
+		put(pencil.right, x0 + paperW - PENCIL.right[2] * s, PENCIL.right[2] * s)
+		put(pencil.eraser, width - eraserW, eraserW)
+		local middleW = math.max(1, paperW - (PENCIL.left[2] + PENCIL.right[2] - FADE * 2) * s)
+		put(paperMiddle, x0 + (PENCIL.left[2] - FADE) * s, middleW)
+		paperMiddle.TileSize = UDim2.fromScale(MIDDLE_W * s / middleW, 1)
+		put(roundWords, x0, paperW - starW)
+		star.Size, star.Position = UDim2.fromOffset(h * 0.57, h * 0.57), UDim2.fromOffset(x0 + paperW - pad * 0.6 - starW / 2, h / 2 + 2)
+		round.Size = UDim2.fromOffset(width, h)
+	end
+	roundWords:GetPropertyChangedSignal("TextBounds"):Connect(layPencil)
+	PaperUI.onPhone(function() laidOut = nil; layPencil() end) -- (a phone's strip is a little lower)
 	-- News note: the crumpled tape label tinted yellow (Alan's pick), kept at the label's own shape (7.3:1) so
 	-- nothing stretches (Alan: the stretched pinned menu strip looked bad).
 	local status = note(top, "Status", UIArt.ingame.tapeLabel, 560, 76, 84, 32)
@@ -315,12 +360,13 @@ function HUD.start(getPlane, action)
 		end
 		-- The gold star sits at the strip's right end, so 1st-place words make room for it.
 		-- No round running (the Range, the tutorial's own room): no clock, mode or place.
-		round.Words.Text, stripShown.match, stripShown.first = text or "", text ~= nil and snapshot.endsAt ~= nil and FlightState.aimPoint == nil, first
+		roundWords.Text, stripShown.match, stripShown.first = text or "", text ~= nil and snapshot.endsAt ~= nil and FlightState.aimPoint == nil, first
 		stripShown.refresh()
 		local control = snapshot.mode == "CONTROL"
 		teams = snapshot.teams or teams
 		capture.Visible = control
-		round.Words.UIPadding.PaddingRight = UDim.new(first and 0.17 or 0.07, 0) -- (clear air before the star on a phone's shorter strip too)
+		starRoom = first -- (the gold star's room at the paper's right end)
+		layPencil()
 	end)
 	-- In the hangar: the crayon hangar menu (service, builds, LAUNCH).
 	local desk = require(script.Parent.DeskHangar).new(gui.Parent, { flight = action, round = game.ReplicatedStorage.FlyFightPaper.RoundAction, feed = feed })

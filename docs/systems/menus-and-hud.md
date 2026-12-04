@@ -10,8 +10,9 @@ the desk's Repair / Fresh plane / Full refold / Customize sit at the bottom righ
 and 124 apart, the Missions strip opens the Missions sheet floating over the game (`MissionsScreen.float`, X back to the
 game; the untaped sheet `stats-wide-untaped.png` is made, not uploaded), the Menu button is a narrow yellow scrap
 (`settings.tag`) whose tap area calls `Menu.pause`, and the match strip is one line in the middle, as big as the room
-beside the Menu allows, on the plain white card (`mainmenu.cardWhite`, no tape: Alan 2026-12-04, the words hung off the
-thin taped notebook strip). Match tips (2026-12-04, [slim in flight](../decisions/2026-12-04-match-tips-slim-in-flight.md)):
+beside the Menu allows, as the lilac paper pencil ([decision](../decisions/2026-12-04-match-timer-pencil.md); `hud.pencilEnds`,
+`hud.pencilMiddle`, `FlightHUD` `layPencil`): tip, paper ends and eraser keep their shape, the plain middle repeats,
+the paper grows to its words (48, thin dark edge) and the gold star's room in 1st place. Match tips (2026-12-04, [slim in flight](../decisions/2026-12-04-match-tips-slim-in-flight.md)):
 dark letters with a white edge (Alan: white on yellow looked bad); in flight a slim strip (no title, small tape) under the match strip; at the desk the full note; both keep between the
 corner pieces (the desk's stat sheet is one, `DeskHangar`), rewrapping their words to the free width
 (`ScreenFit.place` returns it). Notebook strips keep their file's shape (`PaperUI.keepShape`): a phone's shorter strip

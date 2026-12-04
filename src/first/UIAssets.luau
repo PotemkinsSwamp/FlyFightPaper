@@ -178,6 +178,9 @@ return {
 	-- Flight HUD pieces (assets/ui/hud/; concepts hud-concept-1/2). White pieces are tinted in the game.
 	hud = {
 		notebook = "rbxassetid://110123970547575",
+		-- The match strip's pencil (.planning/match-strip/build.py; Alan's go 2026-12-04): tip, paper ends and eraser on
+		-- one picture (FlightHUD's PENCIL rects), and the plain middle that repeats.
+		pencilEnds = "rbxassetid://99148098908822", pencilMiddle = "rbxassetid://138604207012240",
 		incoming = "rbxassetid://76239099114989",
 		scribble = "rbxassetid://105921512119910",
 		arrow = "rbxassetid://93844659261583",
