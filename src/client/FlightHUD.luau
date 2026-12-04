@@ -194,6 +194,7 @@ function HUD.start(getPlane, action)
 	-- Top middle: round strip, news note, then either a warning (someone is after you) or your own eraser's lock.
 	local top = panel("Top", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8), UDim2.fromOffset(900, 340))
 	local round = note(top, "Round", UIArt.hud.notebook, 640, 76, 0, 44)
+	PaperUI.phone(round, { Size = UDim2.fromOffset(470, 76) }) -- (a phone: just round its words, so it can stay big in the middle)
 	-- Phones have no Tab: a tap on the score strip opens and closes the live standings (RoundEnd).
 	local standings = Instance.new("TextButton")
 	standings.Name, standings.Text, standings.BackgroundTransparency, standings.Size, standings.Parent = "Standings", "", 1, UDim2.fromScale(1, 1), round
@@ -663,13 +664,16 @@ function HUD.start(getPlane, action)
 		local watching=foldCam~=nil and foldCam.Enabled
 		gui.Enabled=shown and not inHangar and not Root:GetAttribute("WinnersMoment") and not watching -- (the report card's row sits where the weapon slip is)
 		matchInfo.Enabled=shown
-		-- The match strip is centred unless that runs into the Menu button: then just right of its real edge (phones).
+		-- The match strip stays in the middle (Alan 2026-12-04); where that would run into the Menu strip (phones) it
+		-- shrinks to clear it, never moving off the middle, so it never meets the kill feed either.
 		-- The kill feed starts level with the match strip, four slips, on a phone too (Alan 2026-10-29); at the desk too.
 		local touch, phone = Touch.active(), ScreenFit.kind() == "phone"
 		local menu = Players.LocalPlayer.PlayerGui:FindFirstChild("GameMenu")
 		local menuButton = menu and menu:FindFirstChild("OpenMenu")
 		local menuRight = menuButton and menuButton.Visible and menuButton.AbsolutePosition.X + menuButton.AbsoluteSize.X or 0
-		top.Position = UDim2.fromOffset(math.max(workspace.CurrentCamera.ViewportSize.X / 2, menuRight + ScreenFit.GAP * 2 + 320 * top.UIScale.Scale), 8)
+		local middle, normal = workspace.CurrentCamera.ViewportSize.X / 2, ScreenFit.scale(ScreenFit.HUD)
+		top.UIScale.Scale = math.clamp((middle - menuRight - ScreenFit.GAP * 2) / (round.Size.X.Offset / 2), 0.2, normal)
+		top.Position = UDim2.fromOffset(middle, 8)
 		feed.Position = phone and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -16, 0, 10)
 		for _, piece in { capture, status, threat, lockInfo } do
 			local x, y, fit = ScreenFit.place(piece)

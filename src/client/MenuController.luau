@@ -41,6 +41,9 @@ function Menu.start()
   local bar=GuiService.TopbarInset
   if bar.Height>0 then openButton.Position=UDim2.fromOffset(bar.Min.X+10+openButton.Size.X.Offset/2,bar.Min.Y+bar.Height/2) end
  end
+ -- A phone: smaller, its own shape (Alan 2026-12-04: too large; the match strip goes back to the middle beside it).
+ PaperUI.phone(openButton,{Size=UDim2.fromOffset(136,36)})
+ PaperUI.onPhone(function() task.defer(dock) end)
  dock();GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(dock)
  require(script.Parent.ScreenFit).inRow(openButton) -- the top row: notes stack under it
  local state={screen="home",snapshot=nil,profile=nil,overlay=false,lastPhase=nil}

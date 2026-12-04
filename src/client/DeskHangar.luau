@@ -85,6 +85,7 @@ function DeskHangar.new(playerGui, api)
 	local left = panel("Left", Vector2.new(0, 0), 640, 1068)
 	local right = panel("Right", Vector2.new(1, 0), 490, 642)
 	local bottom = panel("Bottom", Vector2.new(0.5, 1), 760, 300)
+	local rightUsed = 642 -- how far down the right-hand group's strips reach (set once they're made)
 	local function fit()
 		local view = workspace.CurrentCamera.ViewportSize
 		local s = math.min(view.X / PaperUI.W, (view.Y - 12) / 1068)
@@ -95,11 +96,12 @@ function DeskHangar.new(playerGui, api)
 		local leftScale = math.min(s, (view.Y - 4 - bar) / (1068 - PHOTO_Y))
 		left.UIScale.Scale = leftScale
 		left.Position, bottom.Position = UDim2.fromOffset(16, math.max(8, bar - PHOTO_Y * leftScale)), UDim2.new(0.5, 0, 1, -12)
-		-- The service strips start under the kill feed's real bottom (FlightHUD: 4 slips); they shrink
-		-- if needed so Customize still fits above the bottom edge.
+		-- The service strips sit at the bottom, Customize's bottom level with LAUNCH's (Alan 2026-12-04: down from under
+		-- the kill feed, on a computer and a phone); they shrink if they'd reach up into the kill feed.
 		local top = api.feed.AbsolutePosition.Y + api.feed.AbsoluteSize.Y - layer.AbsolutePosition.Y + ScreenFit.GAP
-		right.Position = UDim2.new(1, -16, 0, top)
-		right.UIScale.Scale = math.min(s, (view.Y - top - 12) / 642)
+		local scale = math.min(s, (view.Y - 12 - top) / rightUsed)
+		right.AnchorPoint, right.UIScale.Scale = Vector2.new(1, 1), scale
+		right.Position = UDim2.new(1, -16, 1, -12 + (642 - rightUsed) * scale)
 	end
 	ScreenFit.watch(fit)
 	api.feed:GetPropertyChangedSignal("AbsolutePosition"):Connect(fit)
@@ -205,6 +207,8 @@ function DeskHangar.new(playerGui, api)
 		top += h + 18
 	end
 	local customize = buttons.Customize
+	rightUsed = top - 18
+	fit()
 	PaperUI.phone(buttons.Refold.Label, { TextSize = 44 })
 	-- Customize wiggles until a new player has used it once (Alan 2026-10-17).
 	if not Root:GetAttribute("HangarEdited") then
@@ -298,17 +302,18 @@ function DeskHangar.new(playerGui, api)
 		setBoard(toPresets)
 		flipping = false
 	end, 34)
-	PaperUI.phone(switch, { Size = UDim2.fromOffset(340, 140) })
+	-- Phones: the four strips bigger and closer (Alan 2026-12-04: "too much space" between them): each paper fills its
+	-- tap, 112 tall (about 41 points), with a sliver of 12 between them so a tap never presses the next one.
+	PaperUI.phone(switch, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 448) })
 	PaperUI.phone(switch.Label, { TextSize = 46 })
 	-- Rewards (Alan 2026-11-28): between the switch and Missions. Opens the Treasure Map over the desk; a red "!" hops on
 	-- it while a prize waits there. Green, the colour of the map's Collect all and the Missions' Claim.
 	local rewards = button(left, "Rewards", Assets.hangar.buttonGreen, "Rewards", 226, 490, 300, 96, 1, function()
 		require(script.Parent.MenuController).show("playtime", true)
 	end, 36)
-	-- (Position is a strip's centre. On a phone the three strips are 148 apart, a 46-point tap each that never
-	-- overlaps the next: 100 apart, the bottom of Switch and of Rewards pressed the strip below; measured in Play
-	-- on an iPhone 2026-11-29.)
-	PaperUI.phone(rewards, { Size = UDim2.fromOffset(340, 140), Position = UDim2.fromOffset(376, 596) })
+	-- (Position is a strip's centre: 124 apart on a phone, the taps never overlapping; 2026-11-29 boxes 140 tall only
+	-- 100 apart overlapped, and Switch and Rewards pressed the strip below.)
+	PaperUI.phone(rewards, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 572) })
 	PaperUI.phone(rewards.Label, { TextSize = 46 })
 	require(script.Parent.TreasureMap).notify(rewards, 44, 64)
 	-- Missions at a glance (Alan 2026-11-18): under Rewards, a strip that drops down a list of your missions and
@@ -317,10 +322,12 @@ function DeskHangar.new(playerGui, api)
 	local missionsList
 	-- Measured on the art's visible edges (Fit pictures leave clear margins): a sliver of about 10 between strips,
 	-- about 6 between the strip and the list (Alan 2026-11-18: close, just a sliver).
+	-- On a phone there is no room for the list over the runway (Alan 2026-12-04: it ran under LAUNCH, unreadable):
+	-- the strip opens the Missions sheet instead.
 	local missionsStrip = button(left, "Missions", Assets.unlock.buttonCream, "Missions", 226, 580, 300, 96, -1, function()
-		missionsList.toggle()
+		if PaperUI.isPhone() then require(script.Parent.MenuController).show("missions", true) else missionsList.toggle() end
 	end, 36)
-	PaperUI.phone(missionsStrip, { Size = UDim2.fromOffset(340, 140), Position = UDim2.fromOffset(376, 744) })
+	PaperUI.phone(missionsStrip, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 696) })
 	PaperUI.phone(missionsStrip.Label, { TextSize = 46 })
 	missionsList = require(script.Parent.MissionsDropdown).new(left, missionsStrip, 232, 671, 1060, function()
 		api.round:FireServer("profile")
@@ -331,7 +338,7 @@ function DeskHangar.new(playerGui, api)
 	-- shows it so it can be checked). The Missions list drops down over it.
 	local invite = button(left, "Invite", Assets.unlock.buttonCream, "Invite friends", 226, 670, 300, 96, 1, require(script.Parent.InviteFriends).invite, 36)
 	invite.ImageColor3, invite.Visible = Color3.fromRGB(165, 205, 255), false
-	PaperUI.phone(invite, { Size = UDim2.fromOffset(340, 140), Position = UDim2.fromOffset(376, 892) })
+	PaperUI.phone(invite, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 820) })
 	PaperUI.phone(invite.Label, { TextSize = 46 })
 	task.spawn(function() invite.Visible = require(script.Parent.InviteFriends).canInvite() or game:GetService("RunService"):IsStudio() end)
 	-- A preset picked in the Hangar shows here too.

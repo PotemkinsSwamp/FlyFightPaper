@@ -79,6 +79,13 @@ function FriendsTag.start(playerGui, where)
 			local corner = spot == "desk" and Vector2.new(1, 1) or Vector2.new(0, 1)
 			tag.Size = UDim2.fromOffset(100, 38)
 			tag.Position = UDim2.new(corner.X, corner.X == 1 and -58 or 58, 1, -27)
+			-- At the desk: just above the Repair strip, its right edge level with it (Alan 2026-12-04).
+			local desk = playerGui:FindFirstChild("DeskHangar")
+			local repair = spot == "desk" and desk and desk:FindFirstChild("Repair", true)
+			if repair and repair.AbsoluteSize.Y > 0 then
+				local at = repair.AbsolutePosition - gui.AbsolutePosition -- (both read from under Roblox's top bar)
+				tag.Position = UDim2.fromOffset(at.X + repair.AbsoluteSize.X - 50, at.Y - 25)
+			end
 		else
 			-- As tall as the Menu strip and on its line (MenuController's dock), or its spot when there is no bar.
 			local bar = GuiService.TopbarInset
