@@ -140,3 +140,4 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-12-03: [Beginners' rooms: every public room is one, others move during loading; friends first](2026-12-03-beginners-rooms-and-friends-first.md)
 - 2026-12-03: [Match tips: white letters, centred, the paper fits the words, no Got it button](2026-12-03-match-tip-note-restyle.md)
 - 2026-12-03: [Fold cam: no victory roll, "Tap to refold" up to 10 s, and a card with the weapon, skin and trail](2026-12-03-fold-cam-no-roll-tap-to-refold-and-the-card.md)
+- 2026-12-04: [Fold cam cards: a printed picture that stands for the skin or trail, words on two small plates, Buy under the card](2026-12-04-fold-cam-cards-printed-pictures.md)

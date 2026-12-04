@@ -1,0 +1,33 @@
+# Fold cam cards: a printed picture that stands for the skin or trail, words on two small plates, Buy under the card
+
+**Decided:** 2026-12-04 (Alan, on the fold cam's second version and three tries at its cards; his
+[sketch](../../.planning/first-minutes/fold-cards/alan-sketch.png))
+**Status:** Buy under the weapon's card is built and in the Studio place (seen in Claude's Play, not by Alan). The
+printed cards are not built: their pictures come first ([tutorial](../systems/tutorial.md), "The fold cam").
+
+## Decision
+- **The skin's and the trail's card is a sheet of paper printed with a picture that stands for the look**, torn edges
+  like the game's other paper. It is an accent, not a show of the real thing.
+- **The words sit on two small paper plates on top of it**, one saying what it is ("Trail"), one with its name ("Water
+  Spray"). They take little room, so most of the picture shows.
+- **Buy sits under the card** (the weapon's today; a skin's and trail's when direct sale exists).
+- **The picture must look like the real skin or trail**, with the thing that makes it itself: Water Spray needs the
+  shark's jaws. Of the first Codex set "some of them were okay, some of them were not ... a lot of them just kind of
+  didn't look like what the trails actually look like".
+- **No live 3D picture on these cards.** "If you're watching the player ... you can see their trail and their skin.
+  So there's no purpose in showing it real time."
+
+## Why
+The fold cam already shows the real plane, skin and trail; the card only has to name them and look the part. Live 3D
+pictures and photographs of the game cost a lot of work for nothing the player needs here.
+
+## What was tried and dropped (2026-12-03 to 04)
+- Cards printed from the skins' flat sheet files and from Codex-drawn trail papers, with one big name plate
+  ([mock-up](../../.planning/first-minutes/fold-cards/preview.jpg), [trail page](../../.planning/first-minutes/fold-cards/trail-cards.jpg)):
+  the right idea, pictures not close enough, plate too big.
+- Photographs of the game for the prints (skins from above, trails from the side): "definetly not the best
+  perspective". For trails Alan's angle is from behind and above, about 45 degrees down, close up.
+- Live 3D on the card ([capture](../../.planning/first-minutes/fold-cards/live-3d-cards.png)): built, seen, taken out.
+
+## Still open
+- Rarity colour on the plates: his sketch shows plain brown plates; plain unless he asks.
