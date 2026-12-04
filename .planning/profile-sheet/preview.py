@@ -110,10 +110,7 @@ back = ra.copy(); back[:, split_x:, 3] = 0
 front = ra.copy(); front[:, :split_x, 3] = 0
 clip_back, clip_front = Image.fromarray(back), Image.fromarray(front)
 clip_back.save("piece-clipBack.png")
-ca_top = np.array(P["card"])[:, :, 3] > 128
-clip_x = ox + 62
-card_edge = int(np.flatnonzero(ca_top[:, clip_x - ox + SHADOW + split_x])[0]) - SHADOW  # card's top edge under the split
-CLIP_AT = (clip_x, oy + card_edge + 4)
+CLIP_AT = (ox + 62, oy - 12)  # (its old spot, Alan: the place was fine)
 clip_front.save("piece-clipFront.png")
 put(out, clip_back, *CLIP_AT)  # behind the card
 put(out, "card", ox, oy)
