@@ -1485,3 +1485,7 @@ Back to [HOME](../HOME.md)
   against the top strips.
 - **A reviewer on stills catches framing, not motion.** Its useful finds here: wingtips under the top strips mid-roll,
   "Folded by" under 18 px, streamers reading as slabs on big planes, a leftover hint note over the shot.
+- **Studio MCP mouse clicks cannot reach Roblox's top bar band** (2026-12-04): `user_mouse_input` works in the space under the
+  bar, so a button docked in the top bar (the Menu strip, a sheet's X up there) cannot be tapped in a test; check its wiring
+  in code and have Alan tap it. A phone button's `Hit` tap area takes the taps: its action must be the button's callback,
+  not a separate `Activated` hookup (the phone Menu strip "just gave feedback").
