@@ -18,7 +18,7 @@ first visit the Gift Calendar is held back until the first match's report card h
 game). Studio saves nothing, so there it shows only after **Dev: first visit** (F8 column).
 **Hints while flying and one goal (built 2026-12-03, pieces 4-5; seen in Claude's Play run at 2177 x 824,
 [hints](../../.planning/first-minutes/hints-play.jpg), [goal note](../../.planning/first-minutes/goal-note-play.jpg); not
-yet OK'd by Alan or seen at phone size; reviewed twice).** Three hints use the match tip's note plus the lessons' crayon
+seen at phone size; reviewed twice; Alan OK'd them from the pictures 2026-12-03: "Looks good").** Three hints use the match tip's note plus the lessons' crayon
 arrow (the first visit's size, with a soft dark edge so it shows on light walls), nudging the way it points: on screen it
 points at the thing and the lessons' crayon ring breathes round it; off screen it sits at the screen's edge the way to
 turn, kept out of the HUD's corners (the sides' middle band, the bottom's middle third, under the tip note for "up"): Lift under a quarter with a fan nearer than your desk, "Fly through the fan for Lift."

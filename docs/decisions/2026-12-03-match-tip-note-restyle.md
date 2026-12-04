@@ -1,7 +1,7 @@
 # Match tips: white letters, centred, the paper fits the words, no Got it button
 
 **Decided:** 2026-12-03 (Alan)  
-**Status:** built 2026-12-03, seen in Claude's Play run; waiting on Alan's look ([tutorial](../systems/tutorial.md))
+**Status:** built 2026-12-03; Alan OK'd the Play pictures ("Looks good") ([tutorial](../systems/tutorial.md))
 
 ## Decision
 - The match tip's sticky note (also used by the first match's hints) changes look, after an independent reviewer
