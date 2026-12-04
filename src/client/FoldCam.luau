@@ -7,6 +7,7 @@
 -- No fold cam for practice, for a crash nobody gets the fold for, or when the folder is already down.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local TextService = game:GetService("TextService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Gameplay = require(Root.Generated.Gameplay)
 local Throw = require(script.Parent.LaunchThrow)
@@ -16,6 +17,7 @@ local Unlock = require(script.Parent.UnlockMoment)
 local Customize = require(script.Parent.HangarCustomize)
 local Assets = require(Root.Shared.UIAssets)
 local Looks = require(Root.Shared.LooksRules)
+local AllLooks = require(Root.Generated.Looks)
 local Ranks = require(Root.Shared.Ranks)
 
 -- Timing, in seconds.
@@ -41,13 +43,20 @@ local HIGH = 0.16 -- the folder sits this many plane lengths above the middle of
 local LEAD = math.rad(4) -- the folder sits this far off the middle of the picture: room ahead of its nose
 -- The box at the bottom (Alan's layout 2026-12-03; 1080p sizes): a row of three of the Hangar's rarity cards (their skin,
 -- the weapon that folded you, wider, their trail), the name, the rank, then "Tap to refold". The weapon's Buy sits
--- under its card (Alan, same night). Next: the skin's and trail's cards printed with their look (pictures not made yet).
+-- under its card (Alan, same night). The skin's and trail's cards are printed with a picture of the look, their words
+-- on two small brown plates (Alan's sketch, 2026-12-04; docs/decisions/2026-12-04-fold-cam-cards-printed-pictures.md).
 -- Skins and trails have no direct sale yet: no button.
 local BOX_AT, POP = 0.15, 0.25 -- seconds after the camera arrives; its pop-in
 local BOX_W, BOX_H = 1168, 468
 local SIDE, MIDDLE, GAP, ROW = Vector2.new(350, 192), Vector2.new(420, 192), 24, 192 -- the cards' sizes; the row's bottom edge
 local UNDER = 198 -- where the weapon's Buy (or "You have it") starts, under its card
 local WHITE, YELLOW = Color3.new(1, 1, 1), Color3.fromRGB(255, 222, 40)
+-- The printed cards. The prints: sheets of 18 cells (3 x 6 of 341 x 170), skins then trails in the config's order
+-- (.planning/first-minutes/fold-cards/cards.py pack). The plates: the Hangar's white label paper in plain brown, its
+-- own shape (never stretched): what it is, then the name; a long name drops to SMALL, then its plate grows.
+local CELL, PER, ACROSS = Vector2.new(341, 170), 18, 3
+local BROWN, PLATE = Color3.fromRGB(206, 150, 104), 313 / 90
+local KIND, NAME, SMALL, EDGE = { 22, 124, 24 }, { 98, 216, 31 }, 27, 44 -- top (the name's: middle), width, letters; paper kept round the words
 
 local FoldCam = {}
 local planes = workspace:WaitForChild("Planes")
@@ -108,9 +117,42 @@ function FoldCam.start(getPlane)
 		most.MaxTextSize, most.MinTextSize, most.Parent = 56, 22, label
 		return paper, label
 	end
-	local skinCard, skinName = card("Skin", 0, SIDE, "Skin", 0)
+	local order, count = {}, 0 -- each look's cell on the printed sheets
+	for _, list in { AllLooks.skins, AllLooks.trails } do
+		for _, look in ipairs(list) do order[look.id] = count; count += 1 end
+	end
+	-- A skin's or trail's card: the torn paper (printed in `fill`) and its two plates, tilted a little, `lean` apart.
+	-- Returns the paper and a function that writes the name.
+	local function printed(key, x, what, lean)
+		local paper = PaperUI.image(box, key, Assets.hangar.cardWide, x, ROW - SIDE.Y, SIDE.X, SIDE.Y)
+		paper.ScaleType = Enum.ScaleType.Stretch -- (the prints are drawn for the card's size here)
+		local function plate(name, text, y, w, size, turn)
+			local strip = PaperUI.image(paper, name, Assets.hangarShelf.statLabel, (SIDE.X - w) / 2, y, w, w / PLATE, turn)
+			strip.ImageColor3, strip.ScaleType = BROWN, Enum.ScaleType.Stretch
+			local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(strip, "Words", text, 0, 0, w, w / PLATE, size)))
+			label.Size, label.TextColor3, label.TextXAlignment = UDim2.fromScale(1, 1), WHITE, Enum.TextXAlignment.Center
+			return strip, label
+		end
+		plate("Kind", what, KIND[1], KIND[2], KIND[3], 1.5 * lean)
+		local strip, label = plate("Name", "", NAME[1] - NAME[2] / PLATE / 2, NAME[2], NAME[3], -1.2 * lean)
+		return paper, function(text)
+			label.Text, label.TextSize = text, NAME[3]
+			strip.Size = UDim2.fromOffset(NAME[2], NAME[2] / PLATE)
+			task.spawn(function() -- (measuring waits on Roblox; most names fit as they are)
+				local params = Instance.new("GetTextBoundsParams")
+				params.Text, params.Font, params.Size, params.Width = text, label.FontFace, NAME[3], 4000
+				local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
+				local room = NAME[2] - EDGE
+				if not ok or label.Text ~= text or bounds.X <= room then return end
+				local size = math.clamp(math.floor(NAME[3] * room / bounds.X), SMALL, NAME[3])
+				local w = math.max(NAME[2], bounds.X * size / NAME[3] + EDGE)
+				label.TextSize, strip.Size = size, UDim2.fromOffset(w, w / PLATE)
+			end)
+		end
+	end
+	local skinCard, skinName = printed("Skin", 0, "Skin", 1)
 	local gunCard, gunName = card("Weapon", SIDE.X + GAP, MIDDLE, "Weapon", 124)
-	local trailCard, trailName = card("Trail", SIDE.X + MIDDLE.X + GAP * 2, SIDE, "Trail", 0)
+	local trailCard, trailName = printed("Trail", SIDE.X + MIDDLE.X + GAP * 2, "Trail", -1)
 	local owned = {}
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile) owned = profile.ownership or owned end)
 	local round = Root:WaitForChild("RoundAction")
@@ -124,8 +166,13 @@ function FoldCam.start(getPlane)
 		rank.Visible = who[2] ~= nil
 		for _, look in { { skinCard, skinName, "Skin", "Plain paper" }, { trailCard, trailName, "Trail", "No trail" } } do
 			local item = Looks.item(folder:GetAttribute(look[3]) or "")
-			look[2].Text = item and item.name or look[4]
-			look[1].ImageColor3 = Customize.tint(item and item.tier)
+			local cell = item and order[item.id]
+			local sheet = cell and Assets.foldCards[cell // PER + 1] -- (no look, or its sheet not uploaded: the plain card)
+			local paper = look[1]
+			paper.Image, paper.ImageColor3 = sheet or Assets.hangar.cardWide, sheet and WHITE or Customize.tint(item and item.tier)
+			paper.ImageRectSize = sheet and CELL or Vector2.zero
+			paper.ImageRectOffset = sheet and Vector2.new(cell % ACROSS * CELL.X, cell % PER // ACROSS * CELL.Y) or Vector2.zero
+			look[2](item and item.name or look[4])
 		end
 		local item
 		for _, each in Unlock.items(0, 999) do if each.part.id == weapon then item = each end end
