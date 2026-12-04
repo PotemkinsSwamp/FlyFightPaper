@@ -15,6 +15,12 @@ function Sync.predict(cf: CFrame, v: Vector3, w: Vector3, dt: number): CFrame
 	local rotation = turn > 1e-6 and CFrame.fromAxisAngle(w.Unit, turn) * cf.Rotation or cf.Rotation
 	return CFrame.new(cf.Position + v * dt + w:Cross(v) * (0.5 * dt * dt)) * rotation
 end
+-- The velocity v after turning at w for dt seconds.
+function Sync.velocity(v: Vector3, w: Vector3, dt: number): Vector3
+	dt = math.clamp(dt, 0, Sync.MAX_AHEAD)
+	local turn = w.Magnitude * dt
+	return turn > 1e-6 and CFrame.fromAxisAngle(w.Unit, turn):VectorToWorldSpace(v) or v
+end
 
 -- One message holds every flying plane: 42 bytes each (an unreliable event carries at most ~900 bytes).
 -- Per plane: Life (u32), age in ms before `t` (u16), position (3 f32), look and up (3 i16 each, unit vectors),

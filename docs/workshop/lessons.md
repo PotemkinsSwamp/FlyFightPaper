@@ -1497,6 +1497,9 @@ Back to [HOME](../HOME.md)
 - **Measure the gap on the client, not by eye:** record each frame where a plane is drawn (a BindToRenderStep at
   priority Last+1) and compare with the server's stamped samples at their own times. Reading `Root.Position` "before"
   our draw (priority -1) shows our last write, not Roblox's copy: unbind the drawing to measure the old way.
+- **Moving another player's plane on a client breaks its velocity there:** once a client sets the CFrame of a plane it
+  doesn't own, that plane's `AssemblyLinearVelocity` reads wrong on that client (sideways speed 0, often pointing the
+  wrong way). The aim ring leads planes by it and was off (Alan 2026-12-04). Set the velocity and turn with the CFrame.
 - **Compare a new pose with the drawn plane at the moment it was drawn**, not at the event's time: at 15 frames a second
   the plane moves 7 studs between frames, and easing that "gap" in pulled every plane back 3-4 studs.
 - **Studio throttles an unfocused window** (about 15 frames a second, positions updating in bursts): readings taken

@@ -63,6 +63,10 @@ function Now.start(getPlane)
 			local at = Sync.predict(track.cf, track.v, track.w, now - track.at)
 			track.drawn, track.drawnAt = CFrame.new(at.Position + track.shift) * (track.twist * at.Rotation), now
 			body.CFrame = track.drawn
+			-- Its speed too: Roblox's copy reads a wrong velocity once we move the plane, and the aim ring, trails and
+			-- sounds lead or follow planes by it (Alan 2026-12-04: the aim ring was off).
+			body.AssemblyLinearVelocity = Sync.velocity(track.v, track.w, now - track.at)
+			body.AssemblyAngularVelocity = track.w
 		end
 	end)
 	-- Our own plane's pose, true on this client right after its physics step.
