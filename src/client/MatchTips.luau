@@ -69,7 +69,7 @@ function Tips.start(getPlane)
 	-- a tap on the note or the Got it key still closes it, else it goes by itself.
 	local note = Instance.new("ImageButton")
 	note.Name, note.Image, note.BackgroundTransparency, note.AutoButtonColor = "Note", Art.ingame.stickyWide, 1, false
-	note.ScaleType, note.SliceCenter, note.SliceScale = Enum.ScaleType.Slice, Rect.new(120, 120, 880, 280), 0.5 -- (as the first visit's notes)
+	note.ScaleType, note.SliceCenter, note.SliceScale = Enum.ScaleType.Slice, Rect.new(760, 120, 880, 280), 0.5 -- (the tape keeps its size: only plain paper right of it stretches)
 	note.AnchorPoint, note.Position, note.Size, note.Rotation, note.Parent = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 130), UDim2.fromOffset(600, 212), 1, gui
 	local scale = Instance.new("UIScale")
 	scale.Parent = note
@@ -143,6 +143,8 @@ function Tips.start(getPlane)
 		return nil
 	end
 	-- A hint's place in the town, by its target.
+	-- How big each kind of place is (studs across, about), so the ring circles all of it on screen.
+	local ACROSS = { fan = 170, home = 220, enemy = 40 }
 	local function targetOf(c, what)
 		return what == "home" and c.home or what == "fan" and c.fan or what == "enemy" and c.enemy or nil
 	end
@@ -160,7 +162,7 @@ function Tips.start(getPlane)
 		local reach = math.min(way.X > 1e-3 and (x1 - middle.X) / way.X or way.X < -1e-3 and (x0 - middle.X) / way.X or math.huge,
 			way.Y > 1e-3 and (y1 - middle.Y) / way.Y or way.Y < -1e-3 and (y0 - middle.Y) / way.Y or math.huge)
 		local at = middle + way * reach
-		if at.X <= x0 + 1 or at.X >= x1 - 1 then at = Vector2.new(at.X, math.clamp(at.Y, y0, screen.Y * 0.75))
+		if at.X <= x0 + 1 or at.X >= x1 - 1 then at = Vector2.new(at.X, math.clamp(at.Y, y0, screen.Y * 0.7))
 		else at = Vector2.new(math.clamp(at.X, screen.X / 3, screen.X * 2 / 3), at.Y) end
 		arrow.Position, arrow.Rotation = UDim2.fromOffset(at.X, at.Y), math.deg(math.atan2(way.Y, way.X))
 	end
@@ -242,6 +244,7 @@ function Tips.start(getPlane)
 		note.Size = UDim2.fromOffset(wide + TIP_PAD * 2, TIP_TOP + bounds.Y + TIP_BOTTOM)
 		words.Position, words.Size = UDim2.fromOffset(TIP_PAD, TIP_TOP), UDim2.fromOffset(wide, bounds.Y)
 		local x, y, fit = ScreenFit.place(note, s)
+		y += 18 * s -- (clear air under the match strip and its tape)
 		local low, high = nil, nil
 		if current.point then low, high = pointAt(current.point) end
 		local target = current.target and targetOf(c, current.target)
@@ -251,8 +254,12 @@ function Tips.start(getPlane)
 			local point, onScreen = camera:WorldToViewportPoint(target)
 			local box = Vector2.new(55, 55) * s
 			if onScreen then
+				-- (as big as the thing looks from here: never smaller than the lessons' ring, never most of the screen)
+				local edge = camera:WorldToViewportPoint(target + camera.CFrame.RightVector * ACROSS[current.target] / 2)
+				local across = math.clamp((Vector2.new(edge.X, edge.Y) - Vector2.new(point.X, point.Y)).Magnitude * 2.3, 110 * s, gui.AbsoluteSize.Y * 0.5)
+				box = Vector2.new(across, across) / 2
 				low, high = Vector2.new(point.X, point.Y) - box, Vector2.new(point.X, point.Y) + box
-				local round = 110 * s * (1 + 0.06 * math.sin(now * 5.5))
+				local round = across * (1 + 0.06 * math.sin(now * 5.5))
 				ring.Visible, ring.Position, ring.Size = true, UDim2.fromOffset(point.X, point.Y), UDim2.fromOffset(round, round)
 			else
 				offScreen = true
