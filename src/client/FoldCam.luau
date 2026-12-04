@@ -57,11 +57,12 @@ local BUY = Vector2.new(400, 100) -- its strip (the strip's own shape, never str
 local WHO, AGAIN = 304, 368 -- their tops
 local WAITING, READY = Color3.fromRGB(214, 240, 206), Color3.fromRGB(34, 96, 52)
 local WHITE, YELLOW = Color3.new(1, 1, 1), Color3.fromRGB(255, 222, 40)
--- The printed cards. The prints: sheets of 18 cells (3 x 6 of 341 x 170), skins then trails in the config's order
+-- The printed cards. The prints: sheets of 15 cells (3 x 5 of 341 x 187, every 341 x 204: the box's own size, so
+-- nothing is blown up and the torn edges stay crisp), skins then trails in the config's order
 -- (.planning/first-minutes/fold-cards/cards.py pack). The plates: the Hangar's white label paper in charcoal, its
 -- own shape (never stretched): what it is, then the name; a long name drops to SMALL, then its plate grows (Alan
 -- 2026-12-04: bigger words; the sizes match cards.py's KIND, NAME, SMALL).
-local CELL, PER, ACROSS = Vector2.new(341, 170), 18, 3
+local CELL, PITCH, PER, ACROSS = Vector2.new(341, 187), Vector2.new(341, 204), 15, 3
 local BROWN, PLATE = Color3.fromRGB(58, 54, 52), 313 / 90 -- (charcoal: Alan's pick 2026-12-04, white words read on it over every print)
 local KIND, NAME, SMALL, EDGE = { 16, 150, 30 }, { 100, 262, 40 }, 33, 44 -- top (the name's: middle), width, letters; paper kept round the words
 
@@ -180,7 +181,7 @@ function FoldCam.start(getPlane)
 			local paper = look[1]
 			paper.Image, paper.ImageColor3 = sheet or Assets.hangar.cardWide, sheet and WHITE or Customize.tint(item and item.tier)
 			paper.ImageRectSize = sheet and CELL or Vector2.zero
-			paper.ImageRectOffset = sheet and Vector2.new(cell % ACROSS * CELL.X, cell % PER // ACROSS * CELL.Y) or Vector2.zero
+			paper.ImageRectOffset = sheet and Vector2.new(cell % ACROSS * CELL.X, cell % PER // ACROSS * PITCH.Y) or Vector2.zero
 			look[2](item and item.name or look[4])
 		end
 		local item
