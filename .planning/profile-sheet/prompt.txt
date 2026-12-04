@@ -1,0 +1,23 @@
+Use your image generation tool only. The pictures you generate are collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. Three generated pictures are the whole job.
+
+Concept pictures for one piece of a Roblox game's main menu: the player's QUICK PROFILE SHEET. The game is about paper airplanes in a classroom, played by kids, teens and adults. Its menus are a cork bulletin board with hand-made pieces pinned and taped on: construction paper, notebook paper, crayon, tape, push pins, stickers. Never glossy, plastic or 3D-rendered; never neat vector graphics. Neat and well-designed, not cluttered.
+
+Attached:
+1. phone-menu-now.png: the main menu today on a phone. The red circle marks today's profile sheet (top right): a small torn notebook page with the stats jumbled and overlapping. That is the problem to fix.
+2. pc-menu-board.png: the same menu board on a computer (an older layout; use it for the board's look, the pinned paper strips, the crayon title and the lettering).
+3. rank-dart.png: the player's rank badge (rank "Dart"). Draw it exactly like this where the rank shows.
+
+THE PIECE: a quick profile sheet pinned at the TOP RIGHT of the board, in the same spot and about the same size as today's (a little wider is fine), the board's other pieces around it as in picture 1. Everything on it is grouped and lined up, with clear gaps between groups; words never touch or overlap; numbers big and easy to read. Spell exactly:
+- the player's Roblox avatar head picture in a small frame, and next to it the name "Pilotkid" with, under it, the rank badge and "Dart"
+- "Level 12" and a progress bar about one third full with "1000 / 3200 XP"
+- "Next: Spool Booster at level 14"
+- four stats, each a small picture + number + label: "3000 Paper" (a little stack of paper sheets), "0 Planes downed" (a paper plane with a small crayon X), "0 Wins" (a gold star sticker), "0 Matches" (a little flag)
+- a small paper button at the bottom: "My profile" (it will open a full profile page later)
+Words: bold hand-drawn crayon letters with a dark outline for names and numbers, smaller plain crayon writing for labels; short labels on plain paper, never over busy drawing.
+
+Three different versions, one per picture, each 16:9 showing the whole menu board with the new sheet in place:
+PICTURE 1, "student ID card": the sheet is a hand-made school ID card of light blue construction paper, the avatar picture glued in like an ID photo with a paper clip, the stats in a neat 2 x 2 grid of small cream paper squares.
+PICTURE 2, "sticker chart": the sheet is a teacher's sticker chart on white card with a coloured paper header strip holding the avatar, name and rank; the four stats are rows with their picture as a sticker at the left; the level bar is coloured in with crayon.
+PICTURE 3, "pilot logbook": the sheet is a small spiral-bound notebook page with a coloured tab at its top edge reading "Pilot"; the avatar picture is taped on in the corner; the stats are lined up on the notebook's ruled lines with their pictures in the margin.
+
+When done, say in one line that the three pictures are generated and anything you could not keep.

@@ -1,0 +1,13 @@
+Use your image generation tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Attached: 1-student-id.png, our APPROVED concept for a Roblox game's main menu, and id-crop-3x.png, a 3x close-up of the piece we are building from it: the player's quick profile card, a hand-made "student ID card" of light blue construction paper pinned to a cork board. The game builds this card in pieces (the words, numbers and the player's picture are added by the game), so we need its pieces drawn ALONE.
+
+Draw the SAME pieces, exactly as in the close-up (same colours, same paper texture, same torn edges, same crayon look, same light), each ALONE and COMPLETE, on one sheet with a fully TRANSPARENT background, at least 60 px apart, no shadows, NO WORDS OR NUMBERS anywhere, nothing else on the sheet. Never glossy or 3D-rendered.
+
+Picture 3:2 (1536 x 1024). The pieces:
+A. THE EMPTY BAR alone: the progress bar's cream inside with its rounded dark crayon outline, about 980 x 95 px, EMPTY: no green.
+B. THE GREEN FILL alone: the bright green crayon scribble that fills the bar, drawn as the WHOLE bar full (about 950 x 70 px, rounded ends, the same crayon strokes as in the close-up), no outline.
+C, D, E, F. FOUR STAT SQUARES: the cream torn paper plates behind each stat, each about 520 x 230 px, EMPTY (no pictures, no words), each torn a little differently so no two are alike.
+Lay them out: row 1: A; row 2: B; rows 3 and 4: C, D, E, F two by two.
+
+When done, say in one line that the sheet is generated and anything you could not keep.

@@ -1,0 +1,15 @@
+Use your image generation tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Attached: 1-student-id.png, our APPROVED concept for a Roblox game's main menu, and id-crop-3x.png, a 3x close-up of the piece we are building from it: the player's quick profile card, a hand-made "student ID card" of light blue construction paper pinned to a cork board. The game builds this card in pieces (the words, numbers and the player's picture are added by the game), so we need its pieces drawn ALONE.
+
+Draw the SAME pieces, exactly as in the close-up (same colours, same paper texture, same torn edges, same crayon look, same light), each ALONE and COMPLETE, on one sheet with a fully TRANSPARENT background, at least 60 px apart, no shadows, NO WORDS OR NUMBERS anywhere, nothing else on the sheet. Never glossy or 3D-rendered.
+
+Picture 3:2 (1536 x 1024). The pieces:
+A. THE PHOTO FRAME alone: the white instant-photo border with its torn edges, about 420 x 420 px, its picture window fully TRANSPARENT (see-through) so a picture can go behind it.
+B. THE SKY alone: the blue sky with soft white clouds seen through the photo, a square about 380 x 380 px, no person in it.
+C. THE PAPER CLIP alone: the silver paper clip that holds the photo's top-left corner, about 95 x 165 px, drawn upright as in the close-up.
+D. THE NAME PLATE alone: the cream torn paper plate behind the player's name, about 560 x 145 px, EMPTY.
+E. THE RANK PLATE alone: the cream torn paper plate behind the rank badge and rank name, about 480 x 150 px, EMPTY: no badge.
+Lay them out: row 1: A, B, C; row 2: D, E.
+
+When done, say in one line that the sheet is generated and anything you could not keep.

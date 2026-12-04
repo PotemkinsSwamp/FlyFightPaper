@@ -1,0 +1,13 @@
+Use your image generation tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Attached: 1-student-id.png, our APPROVED concept for a Roblox game's main menu, and id-crop-3x.png, a 3x close-up of the piece we are building from it: the player's quick profile card, a hand-made "student ID card" of light blue construction paper pinned to a cork board. The game builds this card in pieces (the words, numbers and the player's picture are added by the game), so we need its pieces drawn ALONE.
+
+Draw the SAME pieces, exactly as in the close-up (same colours, same paper texture, same torn edges, same crayon look, same light), each ALONE and COMPLETE, on one sheet with a fully TRANSPARENT background, at least 60 px apart, no shadows, NO WORDS OR NUMBERS anywhere, nothing else on the sheet. Never glossy or 3D-rendered.
+
+Picture 2:3 portrait (1024 x 1536). The pieces:
+A. THE CARD alone: the whole light blue construction-paper card, torn edges all round, about 760 x 985 px, completely EMPTY: no photo, no plates, no panel, no pins, no paper clip, just the blue paper with its texture.
+B. THE LEVEL PANEL alone: the pale, slightly see-through whitish-blue torn paper patch that sits behind "Level 12", the bar and "Next: ...", about 700 x 205 px, EMPTY: no bar, no words.
+C. THE "MY PROFILE" STRIP alone: the pale lavender-blue torn paper strip of the button, about 560 x 95 px, EMPTY: no words, no pins.
+Lay them out top to bottom: A, then B, then C.
+
+When done, say in one line that the sheet is generated and anything you could not keep.
