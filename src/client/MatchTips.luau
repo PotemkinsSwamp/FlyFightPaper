@@ -5,13 +5,13 @@
 -- lesson already taught are skipped. Settings > Match tips turns them off. Seen tips save in `lessons` (Schema.TIPS).
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local TextService = game:GetService("TextService")
 local Input = game:GetService("UserInputService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Art = require(Root.Shared.UIAssets)
 local Lines = require(Root.Shared.Lines)
 local PaperUI = require(script.Parent.PaperUI)
 local ScreenFit = require(script.Parent.ScreenFit)
-local Touch = require(script.Parent.TouchControls)
 local Options = require(script.Parent.Options)
 local FlightState = require(script.Parent.FlightController).state
 local Zone = require(script.Parent.ControlZone).state
@@ -19,6 +19,7 @@ local Gameplay = require(Root.Generated.Gameplay)
 local Tips = {}
 
 local SHOW_SECONDS, GAP_SECONDS, RECENT_SECONDS = 6, 20, 8 -- on screen; between tips; how long an event (a fold, a scrape) stays tip-worthy
+local TIP_WORDS, TIP_WIDE, TIP_PAD, TIP_TOP, TIP_BOTTOM = 56, 860, 54, 74, 44 -- at 1080p: letters, widest line, side margins, under the title, bottom
 local TEAM_NAMES = { ["team:1"] = "Red", ["team:2"] = "Blue" }
 -- Hints (docs/plan/FIRST-MINUTES-PLAN.md piece 4, Alan 2026-12-02): a hint goes after 8 s or once done; the enemy hint
 -- comes after 10 s with no enemy plane on screen.
@@ -62,27 +63,37 @@ function Tips.start(getPlane)
 	local gui = Instance.new("ScreenGui")
 	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder, gui.Enabled = "MatchTips", true, false, 6, false
 	gui.Parent = player:WaitForChild("PlayerGui")
-	-- The tutorial's sticky note, smaller: one line and Got it. Just under the match strip, clear of the middle of the view.
-	-- (A button: on a phone, tapping the note is its Got it; a 44-point button wouldn't fit on it.)
+	-- The tutorial's sticky note: "Match tip" left of the tape, the tip under it. Just under the match strip, clear of the
+	-- middle of the view. Restyled 2026-12-03 (Alan: yes to the reviewer's notes): the game's white letters with a dark
+	-- edge, centred, one size for every tip (the paper grows round them, never the words shrinking), and no Got it button:
+	-- a tap on the note or the Got it key still closes it, else it goes by itself.
 	local note = Instance.new("ImageButton")
-	note.Name, note.Image, note.ScaleType, note.BackgroundTransparency, note.AutoButtonColor = "Note", Art.ingame.stickyWide, Enum.ScaleType.Fit, 1, false
+	note.Name, note.Image, note.BackgroundTransparency, note.AutoButtonColor = "Note", Art.ingame.stickyWide, 1, false
+	note.ScaleType, note.SliceCenter, note.SliceScale = Enum.ScaleType.Slice, Rect.new(120, 120, 880, 280), 0.5 -- (as the first visit's notes)
 	note.AnchorPoint, note.Position, note.Size, note.Rotation, note.Parent = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 130), UDim2.fromOffset(600, 212), 1, gui
 	local scale = Instance.new("UIScale")
 	scale.Parent = note
 	ScreenFit.inColumn(note, 5, true) -- on a phone it stays up top (Alan 2026-10-24: not in the middle of the view)
-	-- The words fill the note (Alan 2026-10-29: about 4 times bigger, too small to read on a phone): as big as fits,
-	-- on as many lines as the tip needs (a short tip fills it on one big line). On a PC Got it hangs off the note's bottom right corner, under the words.
-	-- Everything on the note's paper (Alan 2026-11-09): the title left of the tape, Got it above the bottom edge.
-	local title = PaperUI.loud(PaperUI.words(note, "Title", "Match tip", 22, 38, 226, 28, 26))
+	local title = PaperUI.loud(PaperUI.words(note, "Title", "Match tip", TIP_PAD, 22, 260, 44, 32))
 	title.TextColor3 = Color3.fromRGB(150, 60, 40)
-	local words = PaperUI.words(note, "Text", "", 22, 68, 560, 80, 88)
-	words.TextYAlignment, words.TextScaled, words.TextWrapped = Enum.TextYAlignment.Top, true, true
-	local most = Instance.new("UITextSizeConstraint")
-	most.MaxTextSize, most.Parent = 88, words
+	local words = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(note, "Text", "", TIP_PAD, TIP_TOP, 560, 80, TIP_WORDS)))
+	words.TextColor3, words.TextXAlignment, words.TextWrapped = Color3.new(1, 1, 1), Enum.TextXAlignment.Center, true
+	-- Each tip's words measured once at TIP_WORDS, wrapped at TIP_WIDE (a guess until the measure comes back).
+	local measured = {}
+	local function measure(text)
+		if not measured[text] then
+			measured[text] = Vector2.new(math.min(#text * TIP_WORDS * 0.5, TIP_WIDE), TIP_WORDS * 1.35 * math.ceil(#text * TIP_WORDS * 0.5 / TIP_WIDE))
+			task.spawn(function()
+				local params = Instance.new("GetTextBoundsParams")
+				params.Text, params.Font, params.Size, params.Width = text, PaperUI.font, TIP_WORDS, TIP_WIDE
+				local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
+				if ok then measured[text] = bounds end
+			end)
+		end
+		return measured[text]
+	end
 	local current, shownFor, lastEnded = nil, 0, -math.huge
-	local gotIt = PaperUI.button(note, "GotIt", Art.mainmenu.strip.green or Art.mainmenu.strip.red, "", 22, 154, 156, 40, 1, function() shownFor = SHOW_SECONDS end, 22)
-	Options.gotItLabel(gotIt.Label, "Got it")
-	note.Activated:Connect(function() shownFor = SHOW_SECONDS end)
+	note.Activated:Connect(function() shownFor = math.huge end)
 	-- A hint's arrow is the first visit's size with a soft dark edge behind it (it must show on a light wall or a yellow
 	-- tower), and the lessons' crayon ring breathes round the thing when it's on screen.
 	local halo = PaperUI.image(gui, "ArrowEdge", Art.tutorial.arrow, 0, 0, 150, 94)
@@ -111,7 +122,7 @@ function Tips.start(getPlane)
 		end
 	end)
 	Input.InputBegan:Connect(function(input, processed)
-		if not processed and current and gui.Enabled and input.KeyCode == Options.keys.gotIt then shownFor = SHOW_SECONDS end
+		if not processed and current and gui.Enabled and input.KeyCode == Options.keys.gotIt then shownFor = math.huge end
 	end)
 
 	local function recent(at) return at ~= nil and os.clock() - at < RECENT_SECONDS end
@@ -225,6 +236,11 @@ function Tips.start(getPlane)
 		-- Last in the top middle's column (ScreenFit): under the match strip and any news, warning or lock note (on a
 		-- phone over them, a bit smaller: Alan 2026-10-24).
 		local s = ScreenFit.scale(ScreenFit.NOTE) * (ScreenFit.kind() == "phone" and 0.85 or 1)
+		-- The paper round the words: as wide as the widest line (and the title), as tall as the lines.
+		local bounds = measure(words.Text)
+		local wide = math.max(bounds.X + 12, 300)
+		note.Size = UDim2.fromOffset(wide + TIP_PAD * 2, TIP_TOP + bounds.Y + TIP_BOTTOM)
+		words.Position, words.Size = UDim2.fromOffset(TIP_PAD, TIP_TOP), UDim2.fromOffset(wide, bounds.Y)
 		local x, y, fit = ScreenFit.place(note, s)
 		local low, high = nil, nil
 		if current.point then low, high = pointAt(current.point) end
@@ -247,8 +263,6 @@ function Tips.start(getPlane)
 		local size = Vector2.new(note.Size.X.Offset, note.Size.Y.Offset) * s
 		local px, py, turn, spot, f = dodge(Vector2.new(gui.AbsoluteSize.X / 2 + x, y), function(at) return size * (at == "home" and fit or 1) end, current.key, boxes, 1, dt)
 		scale.Scale, arrowScale.Scale = s * (spot == "home" and fit or f), s
-		gotIt.Visible = not Touch.active()
-		words.Size = UDim2.fromOffset(504, gotIt.Visible and 68 or 88) -- (above Got it on a PC)
 		note.Position, note.Rotation = UDim2.fromOffset(px, py), turn
 		arrow.Visible = low ~= nil or offScreen
 		arrow.Size = current.hint and UDim2.fromOffset(150, 94) or UDim2.fromOffset(120, 75)

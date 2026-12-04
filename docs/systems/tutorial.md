@@ -18,17 +18,21 @@ first visit the Gift Calendar is held back until the first match's report card h
 game). Studio saves nothing, so there it shows only after **Dev: first visit** (F8 column).
 **Hints while flying and one goal (built 2026-12-03, pieces 4-5; seen in Claude's Play run at 2177 x 824,
 [hints](../../.planning/first-minutes/hints-play.jpg), [goal note](../../.planning/first-minutes/goal-note-play.jpg); not
-yet OK'd by Alan or seen at phone size).** Three hints use the match tip's note plus the lessons' crayon arrow, which
-points at the thing, or from an oval just inside the screen's edge (clear of the HUD's corners) the way to turn when it's
-off screen, nudging that way: Lift under a quarter with a fan nearer than your desk, "Fly through the fan for Lift."
+yet OK'd by Alan or seen at phone size; reviewed twice).** Three hints use the match tip's note plus the lessons' crayon
+arrow (the first visit's size, with a soft dark edge so it shows on light walls), nudging the way it points: on screen it
+points at the thing and the lessons' crayon ring breathes round it; off screen it sits at the screen's edge the way to
+turn, kept out of the HUD's corners (the sides' middle band, the bottom's middle third, under the tip note for "up"): Lift under a quarter with a fan nearer than your desk, "Fly through the fan for Lift."
 (`tipFan`); badly torn (under 30%, the HUD's red edge) or low Lift with the desk nearer, "Land at your desk to refill and
 repair." (`tipRefill`, the arrow at where your plane sat before LAUNCH); no enemy on screen for 10 s, "Enemy planes are
 this way!" (`tipEnemy`, the nearest flying enemy). Each goes after 8 s or once done, comes back at most every 20 s (not
 held back by other tips) and is saved only when done: through a fan, landing, a first fold. They replace the low-Lift
 tip (`tipLift`, kept in saves) and are skipped after Flight School (fan and desk). In the first match (no match
-finished; Studio: after the dev button's LAUNCH) a sticky note in the top left (`FirstVisit.goal`, white letters) says
-"Goal: Fold a plane", then "Finish the match"; the green crayon tick pops on as each is done (a round that ends first
-ticks "Finish the match"), and the last tick shows over the start of the winners' "Pencils down!".
+finished; Studio: after the dev button's LAUNCH) a sticky note in the top left (`FirstVisit.goal`, white letters, its tape
+kept whole by the slice) says "Goal: Fold a plane", then "Finish the match"; the green crayon tick pops on as each is
+done and the words slide left to make room (a round that ends first ticks "Finish the match"), and the last tick shows
+over the start of the winners' "Pencils down!". **Match tips restyled 2026-12-03**
+([decision](../decisions/2026-12-03-match-tip-note-restyle.md)): white letters with a dark edge, centred, one size with
+the paper growing round them, no Got it button.
 **Beginners' rooms from the door (built 2026-12-03, only testable published;
 [decision](../decisions/2026-12-03-beginners-rooms-and-friends-first.md)).** Every public room is a beginners' room,
 so a new player never moves. Once a save loads (`Matchmaking:arrived`), anyone else goes to a room of their class

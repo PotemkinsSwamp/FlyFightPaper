@@ -138,3 +138,4 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-12-02: [First visit: guided arrows, hints you can ignore, lively moments; no tutorial question](2026-12-02-first-visit-guided.md)
 - 2026-12-02: [Launch throw: the hand-made one goes into the game; a plain body may stand in, wearing your head](2026-12-02-launch-throw-in-the-game.md)
 - 2026-12-03: [Beginners' rooms: every public room is one, others move during loading; friends first](2026-12-03-beginners-rooms-and-friends-first.md)
+- 2026-12-03: [Match tips: white letters, centred, the paper fits the words, no Got it button](2026-12-03-match-tip-note-restyle.md)

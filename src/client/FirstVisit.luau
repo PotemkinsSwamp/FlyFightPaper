@@ -152,7 +152,7 @@ FirstVisit.isNew = isNew
 -- the top left (ScreenFit.topLeft) while you're out of the desk in a running round. First match = no match finished
 -- yet; Studio saves nothing, so there it's the match after the dev button's LAUNCH.
 local GOALS = { "Fold a plane", "Finish the match" }
-local GOAL_WORDS, GOAL_PAD, GOAL_TOP, GOAL_BOTTOM = 40, 44, 74, 40 -- at 1080p: letters, side margins, under the title, bottom
+local GOAL_WORDS, GOAL_PAD, GOAL_TOP, GOAL_BOTTOM = 48, 44, 70, 40 -- at 1080p: letters, side margins, under the title, bottom
 local TICK, HOLD = Vector2.new(56, 51), 2 -- the tick's size at 1080p; seconds it shows before the next goal (or the end)
 
 local function firstMatch()
@@ -231,11 +231,11 @@ function FirstVisit.goal(getPlane)
 		end
 		local s = ScreenFit.scale(ScreenFit.NOTE)
 		local measured = sizes[step] or Vector2.new(GOAL_WORDS * 8, GOAL_WORDS * 1.35)
-		local width = math.max(GOAL_PAD + measured.X + 16 + TICK.X + GOAL_PAD, (760 + 144) * 0.4) -- (no narrower than the slice's ends)
+		local width = math.max(GOAL_PAD + measured.X + 16 + TICK.X + GOAL_PAD, (760 + 144) * 0.33) -- (no narrower than the slice's ends)
 		local size = Vector2.new(width, GOAL_TOP + measured.Y + GOAL_BOTTOM) * s
-		note.Size, note.SliceScale = UDim2.fromOffset(size.X, size.Y), 0.4 * s
+		note.Size, note.SliceScale = UDim2.fromOffset(size.X, size.Y), 0.33 * s
 		-- "Goal" left of the tape; the goal under it, centred; when the tick lands the words slide left to make room.
-		title.Position, title.Size, title.TextSize = UDim2.fromOffset(GOAL_PAD * s, 20 * s), UDim2.fromOffset(150 * s, 44 * s), math.floor(34 * s)
+		title.Position, title.Size, title.TextSize = UDim2.fromOffset(GOAL_PAD * s, 16 * s), UDim2.fromOffset(150 * s, 44 * s), math.floor(34 * s)
 		words.Text, words.TextSize = GOALS[step], math.floor(GOAL_WORDS * s)
 		slide += ((tickedAt and 1 or 0) - slide) * math.min(1, 12 / 60)
 		local left = (width - measured.X) / 2 - slide * (16 + TICK.X) / 2

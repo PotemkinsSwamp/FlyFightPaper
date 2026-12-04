@@ -1456,3 +1456,17 @@ Back to [HOME](../HOME.md)
   piece's vertices or pictures. Openings players fly through are proved with a ray grid, new vs old.
 
 - **Rule tests in Edit, 2026-12-01:** `SkinFit.spec` never finishes in Edit (the run hangs and leaves the real folders renamed `FlyFightPaper_real`: rename them back by hand), so skip it there along with ProfileRuntime, RewardQueue, RoundRuntime, ProfilePersistence and ShopSave (Play only). Write the current suite's name to a workspace attribute before each `require` so a hang names itself. `tools/studio_push.py` wants the full path with `game.` and brackets for spec names: `game.ServerStorage.FlyFightPaperTests.unit["Playtime.spec"]`; it cannot create a new script (make the ModuleScript first). `Schema.integer` rejects negatives: a "never" day of -1 needs `x==-1 or integer(x)`.
+
+## Play pictures of flying hints (first-match hints, 2026-12-03)
+- **Teleporting a flying plane doesn't stick:** the server's movement check snaps it back to its last legal spot. Steer
+  instead: the player attribute `DevAim` (a direction) or `DevAutopilot` "loop" (a clear loop above the town). Start the
+  loop from its corner (-1000, 320, 650): the straight line from the desk to its first point hits a hanging tube.
+- **Bots fold a test plane in seconds.** A Server-VM `Heartbeat` loop that keeps the human plane's Health and Lift at a
+  set share (workspace attributes) holds it in the air and makes "low Lift" and "badly torn" on demand.
+- **"No enemy seen for 10 s"** can be made on the test client only: set each on-screen enemy plane's `State` attribute
+  to something else locally (with a wide cone, from `BindToRenderStep` at First), put it back when it leaves the view.
+- **A Studio place can hold two copies of one script** after Rojo reconnects (FirstVisit, LaunchThrow on 2026-12-03),
+  and Play may run the stale one. When Rojo has stopped syncing, `tools/studio_push.py` copies a file in; check for
+  same-name siblings first and remove the extra copy.
+- A hint's flight route through a fan counts as "done" and retires the hint for the session: toggle `DevTipsAgain`.
+
