@@ -34,15 +34,17 @@ function Menu.start()
  local autoPlay=ok and type(arrival)=="table" and arrival.play==true
  local action=Root:WaitForChild("RoundAction")
  local gui=Instance.new("ScreenGui");gui.Name="GameMenu";gui.DisplayOrder=6;gui.IgnoreGuiInset=true;gui.ResetOnSpawn=false;gui.Parent=player:WaitForChild("PlayerGui")
- local openButton=PaperUI.button(gui,"OpenMenu",require(Root.Shared.UIAssets).mainmenu.strip.yellow,"Menu",16,64,180,46,-2,function()end,28) -- 46 tall: a thumb-sized tap (44+); 180 wide: the strip's own shape
+ local openButton=PaperUI.button(gui,"OpenMenu",require(Root.Shared.UIAssets).mainmenu.strip.yellow,"Menu",16,64,180,46,-2,function()Menu.pause()end,28) -- 46 tall: a thumb-sized tap (44+); 180 wide: the strip's own shape
  openButton.Label.TextColor3=PaperUI.INK
  -- Up in Roblox's top bar, just right of Roblox's own buttons (Alan 2026-10-20: lower down it covered the Range Menu).
  local function dock()
   local bar=GuiService.TopbarInset
   if bar.Height>0 then openButton.Position=UDim2.fromOffset(bar.Min.X+10+openButton.Size.X.Offset/2,bar.Min.Y+bar.Height/2) end
  end
- -- A phone: smaller, its own shape (Alan 2026-12-04: too large; the match strip goes back to the middle beside it).
- PaperUI.phone(openButton,{Size=UDim2.fromOffset(136,36)})
+ -- A phone (Alan 2026-12-04): as tall as before but much narrower, about two of Roblox's buttons wide, so it is a torn
+ -- yellow scrap (the friends tag's paper, which reads the same at any width) rather than the long strip squashed.
+ local UIAssets=require(Root.Shared.UIAssets)
+ PaperUI.phone(openButton,{Size=UDim2.fromOffset(92,40),Image=UIAssets.settings.tag,ImageColor3=Color3.fromRGB(255,214,70),ScaleType=Enum.ScaleType.Stretch})
  PaperUI.onPhone(function() task.defer(dock) end)
  dock();GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(dock)
  require(script.Parent.ScreenFit).inRow(openButton) -- the top row: notes stack under it
@@ -116,7 +118,8 @@ function Menu.start()
   claim=function(list,index)action:FireServer("missionClaim",{list=list,index=index})end,
   swap=function(list,index)action:FireServer("missionSwap",{list=list,index=index})end,
   swapPrice=function(missions,list,index)return require(Root.Shared.Missions).swapPrice(missions,list,index)end,
-  back=function()home()end})
+  -- From the desk (the phone's Missions strip): X goes straight back to the game (it left the menu open behind it).
+  back=function()if state.fromDesk then home();overlay(false) else home() end end})
  -- The Treasure Map (playtime) and, over it, its chest's choice (PickOne): take a stop's number, or the chest's
  -- "paper", "boosts" or "spin". A chest won on the wheel can be opened at once (the earned chest, as the binder opens it).
  -- Opened from a Rewards strip (the main menu's or the desk's): its X goes back to where it was opened.
@@ -174,6 +177,7 @@ render=function()
    or key=="gift" and (state.giftFrom and paper[state.giftFrom] or not state.fromDesk and paper.home)
   for _,screen in pairs(paper) do if screen~=current and screen~=under then screen.frame.Visible=false end end
   if current==mapScreen then mapScreen.float(state.fromDesk==true) end -- from the desk: just the map, over the live game
+  if current==missionsScreen then missionsScreen.float(state.fromDesk==true) end -- the same for Missions (Alan 2026-12-04)
   if current then current.update(player,state.profile,snap);current.frame.Visible=true end
   FirstVisit.atMenu=current==board -- the arrow at Play shows only with nothing over the main menu
   -- Things unlocked and not yet opened: the backpack when the main menu shows (Alan 2026-11-11: not the in-match menu).
@@ -189,7 +193,8 @@ render=function()
   elseif state.overlay and state.screen=="hangar" then state.under,state.screen="hangar","home";render()
   else state.screen="home";overlay(true) end
  end
- openButton.Activated:Connect(Menu.pause)
+ -- (the Menu strip's own tap calls Menu.pause: on a phone its bigger Hit area takes the tap, and only the strip's
+ -- callback hears that, Alan 2026-12-04: "it just gives feedback")
  Input.InputBegan:Connect(function(input,processed)
   -- Tab shows the live standings over the game (RoundEnd); the Menu button and Esc open the menu (Alan 2026-11-06).
   if input.KeyCode==Enum.KeyCode.Tab and not Input:GetFocusedTextBox() and player:GetAttribute("InMatch") then

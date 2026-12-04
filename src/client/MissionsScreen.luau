@@ -108,7 +108,7 @@ function MissionsScreen.new(playerGui, api)
 	local cover, sheet = PaperUI.screen(playerGui, "MissionsScreen", Assets.mainmenu.bg)
 	local ui = Widgets.new()
 	local self = { frame = cover }
-	local tab, missions, message = "daily", nil, ""
+	local tab, missions, message, floating = "daily", nil, "", false
 
 	local function card(layer, name, m, list, index, y, fixed)
 		local x, h = CARD.x, CARD.h[list == "daily" and "daily" or "weekly"]
@@ -169,7 +169,7 @@ function MissionsScreen.new(playerGui, api)
 
 	local function draw()
 		ui.begin()
-		local paper = ui.image(sheet, "MissionsSheet", Assets.hangarShelf.statsWide, 102, 13, 1716, 1054, LEVEL)
+		local paper = ui.image(sheet, "MissionsSheet", floating and Assets.hangarShelf.statsWideUntaped or Assets.hangarShelf.statsWide, 102, 13, 1716, 1054, LEVEL)
 		paper.ScaleType = Enum.ScaleType.Stretch
 		local layer = ui.instance(sheet, "MissionsLayer", "Frame")
 		layer.BackgroundTransparency, layer.Size, layer.ZIndex = 1, UDim2.fromOffset(PaperUI.W, PaperUI.H), 2
@@ -203,6 +203,13 @@ function MissionsScreen.new(playerGui, api)
 		draw()
 	end
 	function self.open(which) tab = which or "daily"; draw() end
+	-- Opened from the desk (Alan 2026-12-04): only the sheet, over the live game; no board, no dimming, no tape.
+	function self.float(on)
+		cover.BackgroundTransparency = on and 1 or 0
+		local board = cover:FindFirstChild("Backdrop")
+		if board then board.Visible = not on end
+		if floating ~= on then floating = on; draw() end
+	end
 	draw()
 	return self
 end
