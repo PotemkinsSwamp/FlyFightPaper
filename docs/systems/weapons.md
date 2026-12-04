@@ -24,8 +24,10 @@ at 300, 61% at 450; pencils 89% / 47% / 21%. Knowing where the bot really went, 
 the ring's guess (bots turn and jink during a long flight); a turn-following guess gained only 0-7 points, not built.
 **Screen delay measured (2026-11-06):** five bots' server positions against where Alan's screen drew them, in his Play:
 every bot drawn 0.18 s behind (to within a third of a stud). The server allowed 0.1 s, so on-ring shots at a 90 studs/s
-bot passed about 7 studs behind it. `combat.view_delay_seconds` is now 0.18; `max_rewind_seconds` went from 0.25 to 0.33
-to keep the same room for ping. Live servers' delay can't be measured from Studio.
+bot passed about 7 studs behind it. `combat.view_delay_seconds` became 0.18; `max_rewind_seconds` went from 0.25 to 0.33
+to keep the same room for ping. **Gone 2026-12-04:** screens now draw planes where they are now ([flight](flight.md)),
+so a human's shot rewinds only its trigger message's trip, against the server's record of present-time poses;
+`view_delay_seconds` is removed. Not yet measured in Play.
 
 ## Rules
 *Moved word for word from the old rulebook (GAME_SPEC.md, version 1.0). Starting tuning, not tested balance.*

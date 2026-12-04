@@ -16,12 +16,13 @@ checks a second and 19 of 100 at 20; with 80 of climb 29 and 9. The exact shapes
 0.1 s of straight flight (Roblox `Shapecast`): 99-100 of 100 in every case. Not yet checked in a Play run or for its
 server cost. Not the cause: no boost condition, and wall scrapes don't block plane hits. Still possible on top: what a
 pilot sees lags the server a little, so a near-miss on screen can be a touch on the server and the other way round.
-2026-12-04: that sweep overreached. Alan on a phone: planes rammed from 10-15 studs away, "like crazy". Cause: it
-looked back 0.1 s of guessed straight flight (from speed), six server steps, not the one step since the last check;
-head-on at 250 studs/s that is a 25-stud tail, and a turning plane's guessed path is not where it flew. Now the sweep
-is what the two planes really moved against each other since the last step (positions noted at the start of each
-step), skipped above 40 studs (a respawn or a lag snap-back). Flight tests 10/10 in Edit; not yet felt in Play or on a
-phone. The phone's own lag still remains: the server judges a phone's plane where it was a moment ago.
+2026-12-04: planes collided from 10-15 studs away (Alan, phone). Two causes. The sweep above looked back 0.1 s of
+guessed straight flight, six server steps (now one step of real movement). The bigger one: every screen drew other
+planes 0.18 s+ late (about 20 studs) and the server saw each player's plane a moment late too, so screens and server
+disagreed. Now every plane is judged and drawn where it is now (dead reckoning, [flight](flight.md)): the server poses
+each plane from its pilot's own stamped pose, and both planes' exact shapes are tested the way a shot is
+(`HitShapes.touch`). Which pieces met decides graze or solid (Alan 2026-12-04, Rules). Tests pass in Edit; not yet
+measured in Play with phone lag.
 
 ## Rules
 - **Scrape or crash by angle** ([decision](../decisions/2026-10-18-scrapes-wobble.md)): touching a building, the
@@ -48,10 +49,11 @@ thresholds: under 15 normal studs/s no damage; 15–45 scale 0–25% original ma
 100% by 95. Use a 0.6-second contact damage gate and push away from the surface to prevent repeated overlap
 callbacks deleting the plane. Tune based on observed forgiveness, not just formula output.
 
-Planes pass through each other (no bounce); the server decides when their exact shapes touch, swept along what
-the two really moved against each other since the last server step, so thin wings crossing between checks count
-(`FlightService:touching`, 2026-12-03; one step only, 2026-12-04), or when their centres passed within 2.5 studs in that step (`FlightRules.closestPass`, so a fast head-on pass is never
-missed; Alan 2026-11-07). A plane in its 3 s of launch protection takes nothing from a ram (the other plane still does). A slow brush costs each 10% of original max health. A real ram (relative speed `combat.ram_closing_speed`
+Planes pass through each other (no bounce). A plane collision is any touch between two planes' exact shapes, each
+posed where it is now (PlaneSync), swept along what the two really moved against each other since the last server step
+so thin wings crossing between steps count (`HitShapes.touch`), or centres passing within 2.5 studs in that step
+(`FlightRules.closestPass`). **Graze or solid (Alan 2026-12-04):** a touch of wings, tails or guns only is a graze; a
+nose or body in it (your nose into their wing too) is solid. A plane in its 3 s of launch protection takes nothing from a collision (the other plane still does). A graze or a slow bump costs each 10% of original max health. A solid hit (relative speed `combat.ram_closing_speed`
 or more) folds the plane with less health
 and the other loses that much plus `combat.ram_extra_health`, always keeping 1; equal health folds both (Alan
 2026-11-06). Teammates, practice flights and lesson targets never ram. Ramming alone earns no elimination; a recent eligible weapon attacker may still
@@ -72,8 +74,8 @@ to human figures. Respawn delay starts at four seconds (a player watching the [f
 | File | What it does |
 |---|---|
 | `src/server/CombatService.luau` | Kill and assist credit, hit tests; the Range's card targets (their Health and hits) |
-| `src/server/HitShapes.luau` | Exact plane hitboxes on the server (and the pieces of the crash shapes); a shot starting inside a plane counts; under a shape skin the wings turn and the guns move as drawn ([planes and hangar](planes-and-hangar.md)); the Range card's flat box |
-| `tests/unit/HitShapes.spec.luau` | Plane hits: starting inside, hitting from outside, missing above |
+| `src/server/HitShapes.luau` | Exact plane hitboxes on the server (and the pieces of the crash shapes); plane against plane (`touch`, `core`); a shot starting inside a plane counts; under a shape skin the wings turn and the guns move as drawn ([planes and hangar](planes-and-hangar.md)); the Range card's flat box |
+| `tests/unit/HitShapes.spec.luau` | Plane hits: starting inside, hitting from outside, missing above; plane collisions: swept paper wings, graze or solid |
 | `src/client/PlaneDeaths.luau` | Paper ball and shred death visuals |
 
 ## Tuning numbers

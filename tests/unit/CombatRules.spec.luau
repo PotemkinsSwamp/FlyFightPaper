@@ -235,7 +235,7 @@ function Spec.run()
 		end
 		model:Destroy()
 	end)
-	test("with 100 ms round-trip lag, aimed pellets hit a straight-flying plane at 150 studs",function()
+	test("with 300 ms round-trip lag, aimed pellets hit a straight-flying plane at 150 studs",function()
 		local Config=require(Root.Generated.Gameplay).combat
 		local function run(lagCompensation)
 			local track={}
@@ -244,15 +244,15 @@ function Spec.run()
 			local service=setmetatable({cards={},info={t={track=track}},flight={pilots={t=target,s=shooter},byId={t=target,s=shooter}}},Combat)
 			local velocity=Vector3.new(107,0,0)
 			local function at(time) return Vector3.new(-150,0,-150)+velocity*time end
-			local oneWay,smoothing,speed=.05,Config.view_delay_seconds,900
+			local oneWay,speed=.15,900
 			local random=Random.new(7);local hits,shots=0,0
 			for clock=0,3,1/30 do table.insert(track,{at=clock,cf=CFrame.new(at(clock))}) end
 			for click=.5,2.3,.1 do
-				-- The shooter sees the target one trip plus smoothing late and leads it like the pipper does.
-				local seen=at(click-oneWay-smoothing);local lead=seen
+				-- The shooter's screen draws the target where it is now (PlaneSync) and leads it like the pipper does.
+				local seen=at(click);local lead=seen
 				for _=1,3 do lead=seen+velocity*(lead.Magnitude/speed) end
 				local aim=(CFrame.lookAt(Vector3.zero,lead)*CFrame.Angles(math.rad(random:NextNumber(-.5,.5)),math.rad(random:NextNumber(-.5,.5)),0)).LookVector
-				local shot={owner="s",weapon={},position=Vector3.zero,radius=.3,rewind=lagCompensation and math.min(Config.max_rewind_seconds,2*oneWay+smoothing) or 0}
+				local shot={owner="s",weapon={},position=Vector3.zero,radius=.3,rewind=lagCompensation and math.min(Config.max_rewind_seconds,oneWay) or 0}
 				shots+=1
 				for now=click+oneWay,click+oneWay+1,1/60 do
 					local delta=aim*speed/60

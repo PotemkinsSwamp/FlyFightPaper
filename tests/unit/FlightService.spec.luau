@@ -107,44 +107,23 @@ function Spec.run()
   m:SetAttribute("State","DESTROYED");destroyed=nil;assert(not f:crashed(p,rail) and destroyed==nil,"only a flying plane")
   room:Destroy();outside:Destroy();m:Destroy()
  end)
- test("a ram folds the plane with less health and costs the other that much plus a bit; a brush costs both a little",function()
-  local function run(ha,hb,speed)
+ test("a solid hit folds the plane with less health and costs the other that much plus a bit; a graze or slow bump costs both a little",function()
+  local function run(ha,hb,speed,solid)
    local taken={}
    local f=setmetatable({damage=function(_,p,amount) taken[p.id]=(taken[p.id] or 0)+amount end},Flight)
    local function pilot(id,health,z,vz)
     local m=Instance.new("Folder");m:SetAttribute("Health",health)
-    return {id=id,model=m,stats={health=120},body={Position=Vector3.new(0,0,z)},previousVelocity=Vector3.new(0,0,vz),lastContact=0}
+    return {id=id,life=1,model=m,stats={health=120},lastContact=0,
+     body={Position=Vector3.new(0,0,z),CFrame=CFrame.new(0,0,z),AssemblyLinearVelocity=Vector3.new(0,0,vz),AssemblyAngularVelocity=Vector3.zero}}
    end
-   f:ram(pilot("a",ha,0,-speed),pilot("b",hb,-10,speed),1)
+   f:collide(pilot("a",ha,0,-speed),pilot("b",hb,-10,speed),1,solid)
    return taken.a or 0,taken.b or 0
   end
-  local a,b=run(50,80,100);assert(a==50 and b==65,"weaker plane must fold, stronger loses 50 plus the extra: "..a..","..b)
-  a,b=run(50,55,100);assert(a==50 and b==54,"the stronger plane always survives: "..a..","..b)
-  a,b=run(70,70,100);assert(a==70 and b==70,"equal health: both destroyed")
-  a,b=run(50,80,5);assert(a==12 and b==12,"slow brush: both lose a little: "..a..","..b)
- end)
- test("two paper wings that crossed between checks touched; a pass that stayed clear did not",function()
-  local holder=Instance.new("Folder");holder.Parent=workspace
-  local function plane(position)
-   local m=Instance.new("Folder");m.Parent=holder
-   local colliders=Instance.new("Folder");colliders.Name="Colliders";colliders.Parent=m
-   local wing=Instance.new("Part");wing.Anchored=true;wing.CanCollide=false;wing.CanQuery=true;wing.Size=Vector3.new(13.6,.2,6.1)
-   wing.Position=position;wing.Parent=colliders
-   return {model=m}
-  end
-  local other=OverlapParams.new();other.FilterType=Enum.RaycastFilterType.Include
-  local otherCast=RaycastParams.new();otherCast.FilterType=Enum.RaycastFilterType.Include
-  local f=setmetatable({other=other,otherCast=otherCast},Flight)
-  -- Head-on at 250 studs/s with b climbing 40 past a: 6 studs apart sideways, a frame (1/60 s) after the wings met
-  -- b is 0.67 studs higher and 4 studs further on, so the sheets no longer overlap at this instant.
-  local a,b=plane(Vector3.new(0,5000,0)),plane(Vector3.new(6,5000+40/60,-250/60))
-  local sweep=Vector3.new(0,40,-250)/60 -- b against a over that frame
-  assert(not f:touching(a,b),"this instant alone misses the crossing")
-  assert(f:touching(a,b,sweep),"the swept wings crossed")
-  local clear=plane(Vector3.new(6,5003,-250/60)) -- the same pass 3 studs higher: never met
-  assert(not f:touching(a,clear,sweep),"a pass that stayed clear is no touch")
-  assert(f:touching(a,plane(Vector3.new(3,5000.05,0))),"overlapping now still counts with no sweep")
-  holder:Destroy()
+  local a,b=run(50,80,100,true);assert(a==50 and b==65,"weaker plane must fold, stronger loses 50 plus the extra: "..a..","..b)
+  a,b=run(50,55,100,true);assert(a==50 and b==54,"the stronger plane always survives: "..a..","..b)
+  a,b=run(70,70,100,true);assert(a==70 and b==70,"equal health: both destroyed")
+  a,b=run(50,80,5,true);assert(a==12 and b==12,"slow bump: both lose a little: "..a..","..b)
+  a,b=run(50,80,100,false);assert(a==12 and b==12,"a fast wing graze: both lose a little: "..a..","..b)
  end)
  return result
 end

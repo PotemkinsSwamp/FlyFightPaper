@@ -4,6 +4,11 @@
 You point the mouse where you want to go and the plane flies itself there, banking into turns. On a phone or tablet the left thumb pushes a steering stick instead and the right thumb holds Fire, 2 and Boost ([touch plan](../plan/TOUCH-PLAN.md)). Takeoff from your desk is automatic. Flying burns **Lift** (your paper plane's staying-up power); when it runs out you glide down but can still steer. Upward fans refill Lift and push you up; speed bolts and boost make you faster.
 
 ## Where it stands (2026-10-18)
+**Every plane drawn where it is now (2026-12-04, built, not yet tried with phone lag):** Roblox draws other planes
+0.18 s+ late (about 20 studs), so two pilots saw each other in different places. Now each player's client sends its
+own plane's pose stamped on the server clock, 20 a second; the server sends every flying plane's latest stamped pose
+to everyone; each screen flies those poses on along speed and turn to the present (dead reckoning). The server judges
+plane collisions and shots from the same present-time poses ([damage and deaths](damage-and-deaths.md)).
 Works and approved in play. A scrape knocks the nose and aim away from the surface and wobbles the plane (2026-10-18,
 waits on Alan's feel check; rule in [damage and deaths](damage-and-deaths.md)). Boost now pushes along the nose even with no Lift. Open: Toilet Roll body jitter (Alan 2026-11-14: in a match the whole plane shakes back and forth; only that body; not reproduced yet). Ruled out in Studio Play 2026-11-14 (scripted flights, chasing bots and side-to-side steps): the turning motor overshooting (the two big bodies are ~6x harder to turn and hit its 1e6 torque cap, but the nose followed its target with no back-and-forth), health dipping (the camera shakes on every drop; none), crash shapes bigger than the drawn plane (exact, same as the look), the drive pushing off-centre. Next: a read-only recorder while Alan flies it.
 Fixed 2026-11-18: a 0-second frame (Studio) made every takeoff's speed infinite, so all planes taking off were deleted
@@ -79,6 +84,8 @@ held and augments speed by the equipped module; clamp stacked environmental spee
 | `src/shared/TouchLayout.luau` | Phones: where a moved button may go and where saved buttons land on any screen (tests: `tests/unit/TouchLayout.spec.luau`) |
 | `src/shared/KeyBinds.luau` | PC: the keys a player can change, swapping and the save check (tests: `tests/unit/KeyBinds.spec.luau`) |
 | `src/shared/SpeedMatch.luau` | Phones: which enemy you are tailing and the share of speed that matches it (tests: `tests/unit/SpeedMatch.spec.luau`) |
+| `src/shared/PlaneSync.luau` | Where a plane is now: a stamped pose flown on along speed and turn; the 42-byte-a-plane poses message (tests: `tests/unit/PlaneSync.spec.luau`) |
+| `src/client/PlanesNow.luau` | Sends your plane's stamped pose; draws every other flying plane where it is now, easing small corrections |
 | `src/client/SpeedPickups.luau` | Spinning speed-bolt markers |
 | `src/client/FanSpin.luau, src/client/FanWind.luau` | Fan blades turning and wind swirls |
 
