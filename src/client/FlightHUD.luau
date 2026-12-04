@@ -193,10 +193,13 @@ function HUD.start(getPlane, action)
 	end
 	-- Top middle: round strip, news note, then either a warning (someone is after you) or your own eraser's lock.
 	local top = panel("Top", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8), UDim2.fromOffset(900, 340))
-	local round = note(top, "Round", UIArt.hud.notebook, 640, 76, 0, 44)
+	-- Plain white card, no tape (Alan 2026-12-04: the words hung off the thin taped notebook strip; a calm paper the
+	-- crayon colours pop on, big enough that the words sit inside it): its paper fills nearly the whole picture.
+	local round = note(top, "Round", UIArt.mainmenu.cardWhite, 600, 92, 0, 44)
+	round.Words.UIPadding.PaddingTop, round.Words.UIPadding.PaddingBottom = UDim.new(0.13, 0), UDim.new(0.13, 0)
 	-- A phone (Alan 2026-12-04): one line on a strip just long enough for it, drawn as big as the room beside the
 	-- narrow Menu scrap allows (it stays in the middle), so the words read.
-	PaperUI.phone(round, { Size = UDim2.fromOffset(440, 76) })
+	PaperUI.phone(round, { Size = UDim2.fromOffset(480, 88) })
 	-- Phones have no Tab: a tap on the score strip opens and closes the live standings (RoundEnd).
 	local standings = Instance.new("TextButton")
 	standings.Name, standings.Text, standings.BackgroundTransparency, standings.Size, standings.Parent = "Standings", "", 1, UDim2.fromScale(1, 1), round

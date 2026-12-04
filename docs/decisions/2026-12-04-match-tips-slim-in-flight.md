@@ -13,6 +13,10 @@ view still to come ([menus and HUD](../systems/menus-and-hud.md))
 - Everywhere: the tip keeps between the corner pieces (the desk's photo and stat sheet, Health and Lift, the kill feed,
   on a phone too). When the gap is narrow its words rewrap and the paper grows down; the letters keep their size.
 
+- Later the same day (Alan, phone view): the tip's words are dark with a white edge, not white (white on the yellow
+  note looked bad); the match strip moved from the taped notebook strip to the plain white card, bigger, so its words
+  sit inside the paper (the words never shrink).
+
 ## Why
 On a phone (about 380 points tall) a readable tip needs two lines in the gap between Health/Lift and the kill feed, so
 any tip in flight covers some of the view; the slim strip covers the least of it, at the top edge.

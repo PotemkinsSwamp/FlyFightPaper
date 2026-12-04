@@ -385,7 +385,8 @@ function Service:death(p,cause)
  -- The death line, now that the fold has an owner: the folder's name and the weapon of their last hit.
  local how=table.clone(p.how or {kind=cause=="weapon" and "weapon" or "crash"})
  local killerName=killer and self.flight.records[killer] and self.flight.records[killer].name or nil
- if how.kind=="weapon" then
+ -- (a crash the folder gets the fold for too: the fold cam's Weapon card shows what hit you; Alan 2026-12-04, it was missing)
+ if killer then
   for _,entry in ipairs(info and info.history or {}) do if entry.attacker==killer then how.weapon=entry.weapon end end
  end
  how.template,how.t=Lines.plan(how,killerName)

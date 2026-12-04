@@ -67,8 +67,7 @@ function Tips.start(getPlane)
 	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder, gui.Enabled = "MatchTips", true, false, 6, false
 	gui.Parent = player:WaitForChild("PlayerGui")
 	-- The tutorial's sticky note: "Match tip" left of the tape, the tip under it. Just under the match strip, clear of the
-	-- middle of the view. Restyled 2026-12-03 (Alan: yes to the reviewer's notes): the game's white letters with a dark
-	-- edge, centred, one size for every tip (the paper grows round them, never the words shrinking), and no Got it button:
+	-- middle of the view. Restyled 2026-12-03 (Alan: yes to the reviewer's notes): centred, one size for every tip (the paper grows round them, never the words shrinking), and no Got it button:
 	-- a tap on the note or the Got it key still closes it, else it goes by itself.
 	local note = Instance.new("ImageButton")
 	note.Name, note.Image, note.BackgroundTransparency, note.AutoButtonColor = "Note", Art.ingame.stickyWide, 1, false
@@ -81,8 +80,9 @@ function Tips.start(getPlane)
 	ScreenFit.inColumn(note, 5)
 	local title = PaperUI.loud(PaperUI.words(note, "Title", "Match tip", TIP_PAD, 22, 260, 44, 32))
 	title.TextColor3 = Color3.fromRGB(150, 60, 40)
-	local words = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(note, "Text", "", TIP_PAD, TIP_TOP, 560, 80, TIP_WORDS)))
-	words.TextColor3, words.TextXAlignment, words.TextWrapped = Color3.new(1, 1, 1), Enum.TextXAlignment.Center, true
+	-- Dark letters with a white edge (Alan 2026-12-04: white on the yellow note looked bad).
+	local words = PaperUI.loud(PaperUI.words(note, "Text", "", TIP_PAD, TIP_TOP, 560, 80, TIP_WORDS))
+	words.TextXAlignment, words.TextWrapped = Enum.TextXAlignment.Center, true
 	-- Each tip's words measured once at TIP_WORDS for each wrap width (in steps of 40), a guess until the measure comes back.
 	local measured = {}
 	local function measure(text, width)
