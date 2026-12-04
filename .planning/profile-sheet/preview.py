@@ -100,21 +100,20 @@ clip = Image.fromarray(ca.round().astype(np.uint8))
 # (Alan's reference: one side of the clip on each side of the paper). Rows with three wire runs: the first run is the
 # short outer leg.
 alpha = np.array(clip)[:, :, 3] > 40
-back_leg = np.zeros_like(alpha)
-for yy in range(alpha.shape[0]):
-    row = alpha[yy]
-    edges = np.flatnonzero(np.diff(np.concatenate(([0], row.astype(np.int8), [0]))))
-    runs = list(zip(edges[::2], edges[1::2]))
-    if len(runs) >= 3:
-        back_leg[yy, runs[0][0]:runs[0][1]] = True
-front = np.array(clip).copy()
-front[:, :, 3] = np.where(ndimage.binary_dilation(back_leg, iterations=1), 0, front[:, :, 3])
-back = np.array(clip).copy()
-back[:, :, 3] = np.where(ndimage.binary_dilation(back_leg, iterations=1), back[:, :, 3], 0)
-clip_back = Image.fromarray(back).rotate(8, resample=Image.BICUBIC, expand=True)
+# Split on a straight line down from the top middle of the bend (Alan's line): the left half goes behind the card.
+rot = Image.fromarray(np.array(clip)).rotate(8, resample=Image.BICUBIC, expand=True)
+ra = np.array(rot)
+top_row = int(np.flatnonzero((ra[:, :, 3] > 40).any(1))[0])
+cols = np.flatnonzero(ra[top_row:top_row + 3, :, 3].max(0) > 40)
+split_x = int(round(cols.mean()))
+back = ra.copy(); back[:, split_x:, 3] = 0
+front = ra.copy(); front[:, :split_x, 3] = 0
+clip_back, clip_front = Image.fromarray(back), Image.fromarray(front)
 clip_back.save("piece-clipBack.png")
-clip_front = Image.fromarray(front).rotate(8, resample=Image.BICUBIC, expand=True)
-CLIP_AT = (ox + 62, oy - 12)
+ca_top = np.array(P["card"])[:, :, 3] > 128
+clip_x = ox + 62
+card_edge = int(np.flatnonzero(ca_top[:, clip_x - ox + SHADOW + split_x])[0]) - SHADOW  # card's top edge under the split
+CLIP_AT = (clip_x, oy + card_edge + 4)
 clip_front.save("piece-clipFront.png")
 put(out, clip_back, *CLIP_AT)  # behind the card
 put(out, "card", ox, oy)
