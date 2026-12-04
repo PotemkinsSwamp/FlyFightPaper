@@ -224,7 +224,21 @@ def in_box():
     shot.convert("RGB").save(HERE / "cards-in-box.jpg", quality=92)
 
 
+def pack():
+    """The 41 prints without plates (the game draws those), 18 a sheet (3 x 6 cells of 341x170, the card's shape a
+    little squashed; the box stretches it to 350x192), skins then trails in config order: pack-1..3.png for upload."""
+    prints = [bake(skin_print(s["id"]), i % 2 == 1) for i, s in enumerate(LOOKS["skins"])]
+    prints += [bake(trail_print(i), i % 2 == 0) for i in range(len(LOOKS["trails"]))]
+    for n in range(0, len(prints), 18):
+        out = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+        for k, one in enumerate(prints[n:n + 18]): out.paste(one.resize((341, 170), Image.LANCZOS), (k % 3 * 341, k // 3 * 170))
+        out.save(HERE / f"pack-{n // 18 + 1}.png")
+        ground = Image.new("RGBA", out.size, (98, 122, 148, 255)); ground.alpha_composite(out)
+        ground.convert("RGB").save(HERE / f"pack-{n // 18 + 1}-look.jpg", quality=90)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["pack"]: pack()
     if sys.argv[1:2] == ["skins"]: page(skin_cards(), HERE / "skin-cards.jpg")
     if sys.argv[1:2] == ["trails"]: page(trail_cards(), HERE / "trail-cards.jpg")
     if sys.argv[1:2] == ["all"]: page(skin_cards() + [None] + trail_cards(), HERE / "all-cards.jpg", cols=6)

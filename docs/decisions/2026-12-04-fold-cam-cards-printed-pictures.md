@@ -3,8 +3,9 @@
 **Decided:** 2026-12-04 (Alan, on the fold cam's second version and three tries at its cards; his
 [sketch](../../.planning/first-minutes/fold-cards/alan-sketch.png))
 **Status:** Buy under the weapon's card is built and in the Studio place (seen in Claude's Play, not by Alan). The
-printed cards' 41 pictures are made ([all together](../../.planning/first-minutes/fold-cards/all-cards.jpg), 2026-12-04) and wait on
-Alan's OK; not uploaded, not in the game ([tutorial](../systems/tutorial.md), "The fold cam").
+printed cards' 41 pictures are made and **OK'd by Alan** ("those all look good", 2026-12-04;
+[all together](../../.planning/first-minutes/fold-cards/all-cards.jpg)); the three upload sheets (`cards.py pack`) wait on his go;
+not uploaded, not in the game ([tutorial](../systems/tutorial.md), "The fold cam").
 
 ## Decision
 - **The skin's and the trail's card is a sheet of paper printed with a picture that stands for the look**, torn edges
