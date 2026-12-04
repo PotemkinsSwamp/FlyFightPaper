@@ -215,7 +215,8 @@ function Tips.start(getPlane)
 				Root.RoundAction:FireServer("lessonDone", tip.key)
 			end
 		end
-		if current and (shownFor >= (current.hint and HINT_SECONDS or SHOW_SECONDS) or current.hint and seen[current.key]) then
+		-- (a hint also goes the moment your plane stops flying: no arrow to your desk over the fold cam)
+		if current and (shownFor >= (current.hint and HINT_SECONDS or SHOW_SECONDS) or current.hint and (seen[current.key] or not c.flying)) then
 			lastShown[current.key], current, lastEnded = now, nil, now
 		end
 		if not current then

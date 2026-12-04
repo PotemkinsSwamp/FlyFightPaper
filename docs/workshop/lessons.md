@@ -1470,3 +1470,17 @@ Back to [HOME](../HOME.md)
   same-name siblings first and remove the extra copy.
 - A hint's flight route through a fan counts as "done" and retires the hint for the session: toggle `DevTipsAgain`.
 
+## Filming a camera move in Play (the fold cam, 2026-12-03)
+- **Studio's own recorder (`video_capture`) stops at 30 s and films about 10 frames a second** at 2177 x 824: fine
+  for framing and timing, useless for smoothness. Time the moment inside the 30 s: hold the test plane's Health full
+  (Server-VM loop on a workspace attribute), start recording when an enemy is within about 200 studs, then drop Health
+  to 2; the fold comes in 5 to 20 s. A crash with nobody credited gives no fold cam: try again.
+- **Tune a client module without restarting Play:** Studio's MCP runs in its own Lua VM (no `loadstring` there), so send
+  the module's whole source as the command, wrapped in a function, with `script.Parent.` swapped for the PlayerScripts
+  path; unbind the game's own render step of the same name first (`UnbindFromRenderStep`) and start the fresh copy.
+  Each take then costs seconds. The last takes must still come from a fresh Play on the pushed files.
+- **Camera numbers in plane lengths, not studs:** planes are 14 to 23 studs across and 16 to 24 long (`LaunchThrow.planeCopy`
+  returns the size); a shot framed in studs crops the big skins. Check the widest moment (wings upright mid-roll)
+  against the top strips.
+- **A reviewer on stills catches framing, not motion.** Its useful finds here: wingtips under the top strips mid-roll,
+  "Folded by" under 18 px, streamers reading as slabs on big planes, a leftover hint note over the shot.

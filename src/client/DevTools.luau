@@ -246,6 +246,27 @@ function DevTools.start(menu)
 	local firstVisit = switch:Clone()
 	firstVisit.Name, firstVisit.Position, firstVisit.Text, firstVisit.Parent = "FirstVisit", UDim2.new(1, -10, 1, -682), "Dev: first visit", switchGui
 	firstVisit.Activated:Connect(function() Root:SetAttribute("DevFirstVisit", true) end)
+	-- The fold cam without being folded (Alan 2026-12-03, to look at its camera work): on the nearest flying plane.
+	-- (DevFoldCam: the same from Claude's test runs, on the pilot named, or the nearest for "".)
+	local function foldCam(named)
+		local mine = workspace.Planes:FindFirstChild(tostring(player.UserId))
+		local from = mine and mine:FindFirstChild("Root") and mine.Root.Position or workspace.CurrentCamera.CFrame.Position
+		local pick, nearest = nil, math.huge
+		for _, model in workspace.Planes:GetChildren() do
+			local body = model:FindFirstChild("Root")
+			local far = body and model ~= mine and model:GetAttribute("State") == "FLYING" and (body.Position - from).Magnitude
+			if far and (model:GetAttribute("DisplayName") == named or far < nearest and not (pick and pick:GetAttribute("DisplayName") == named)) then
+				pick, nearest = model, far
+			end
+		end
+		if pick then require(script.Parent.FoldCam).show(pick, { pick:GetAttribute("DisplayName"), player:GetAttribute("Level") or 1, 0 }) end
+	end
+	local foldCamButton = switch:Clone()
+	foldCamButton.Name, foldCamButton.Position, foldCamButton.Text, foldCamButton.Parent = "FoldCam", UDim2.new(1, -10, 1, -730), "Dev: fold cam", switchGui
+	foldCamButton.Activated:Connect(function() foldCam() end)
+	player:GetAttributeChangedSignal("DevFoldCam"):Connect(function()
+		if player:GetAttribute("DevFoldCam") then foldCam(player:GetAttribute("DevFoldCam")) end
+	end)
 	player:GetAttributeChangedSignal("DevScreen"):Connect(function()
 		local screen, page = string.match(player:GetAttribute("DevScreen") or "", "^([^:]+):?(.*)$")
 		if menu and screen then menu.show(screen, false, page ~= "" and page or nil) end
