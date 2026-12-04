@@ -13,7 +13,6 @@ local Throw = require(script.Parent.LaunchThrow)
 local PaperUI = require(script.Parent.PaperUI)
 local NameLine = require(script.Parent.NameLine)
 local Unlock = require(script.Parent.UnlockMoment)
-local Chest = require(script.Parent.ChestOpening)
 local Customize = require(script.Parent.HangarCustomize)
 local Assets = require(Root.Shared.UIAssets)
 local Looks = require(Root.Shared.LooksRules)
@@ -41,8 +40,8 @@ local FOLLOW = Vector3.new(0.95, 0.5, -1.25) -- and for the follow view: behind 
 local HIGH = 0.16 -- the folder sits this many plane lengths above the middle of the picture: the box is under it
 local LEAD = math.rad(4) -- the folder sits this far off the middle of the picture: room ahead of its nose
 -- The box at the bottom (Alan's layout 2026-12-03; 1080p sizes): a row of three of the Hangar's rarity cards (their skin,
--- the weapon that folded you, wider, their trail), the name, the rank, then "Tap to refold". The skin and the trail are
--- shown live in 3D on a plane, as a chest shows its prize. The weapon's Buy sits under its card (Alan, same night).
+-- the weapon that folded you, wider, their trail), the name, the rank, then "Tap to refold". The weapon's Buy sits
+-- under its card (Alan, same night). Next: the skin's and trail's cards printed with their look (pictures not made yet).
 -- Skins and trails have no direct sale yet: no button.
 local BOX_AT, POP = 0.15, 0.25 -- seconds after the camera arrives; its pop-in
 local BOX_W, BOX_H = 1168, 468
@@ -97,48 +96,29 @@ function FoldCam.start(getPlane)
 	local rank = floating("Rank", "", 364, 46, 42, WHITE)
 	local again = floating("Refold", "Tap to refold", 414, 52, 48, WHITE)
 	-- One rarity card, its bottom on the row's line: a line saying what it is, the thing's name under it as big as
-	-- fits (the binder's cards scale their names the same way). `left`: room kept for a picture beside the words;
-	-- nil: the picture goes between the two lines (a skin, a trail). Returns card and name.
+	-- fits (the binder's cards scale their names the same way). `left`: room kept for a picture. Returns card and name.
 	local function card(key, x, size, what, left)
 		local paper = PaperUI.image(box, key, Assets.hangar.cardWide, x, ROW - size.Y, size.X, size.Y)
-		local across = size.X * 0.8 - (left or 0)
-		local kind = PaperUI.loud(PaperUI.words(paper, "Kind", what, size.X * 0.1 + (left or 0), size.Y * (left and 0.1 or 0.07), across, size.Y * (left and 0.24 or 0.16), math.round(size.Y * (left and 0.2 or 0.15))))
-		local label = PaperUI.loud(PaperUI.words(paper, "Name", "", size.X * 0.1 + (left or 0), size.Y * (left and 0.34 or 0.67), across, size.Y * (left and 0.54 or 0.25), 56))
+		local across = size.X * 0.8 - left
+		local kind = PaperUI.loud(PaperUI.words(paper, "Kind", what, size.X * 0.1 + left, size.Y * 0.1, across, size.Y * 0.24, math.round(size.Y * 0.2)))
+		local label = PaperUI.loud(PaperUI.words(paper, "Name", "", size.X * 0.1 + left, size.Y * 0.34, across, size.Y * 0.54, 56))
 		kind.TextXAlignment, label.TextXAlignment, label.TextWrapped, label.TextScaled = Enum.TextXAlignment.Center, Enum.TextXAlignment.Center, true, true
-		kind.ZIndex, label.ZIndex = 3, 3 -- (over a 3D picture)
 		kind.TextTransparency = 0.3 -- (the quieter of the two)
 		local most = Instance.new("UITextSizeConstraint")
 		most.MaxTextSize, most.MinTextSize, most.Parent = 56, 22, label
 		return paper, label
 	end
-	local skinCard, skinName = card("Skin", 0, SIDE, "Skin")
+	local skinCard, skinName = card("Skin", 0, SIDE, "Skin", 0)
 	local gunCard, gunName = card("Weapon", SIDE.X + GAP, MIDDLE, "Weapon", 124)
-	local trailCard, trailName = card("Trail", SIDE.X + MIDDLE.X + GAP * 2, SIDE, "Trail")
+	local trailCard, trailName = card("Trail", SIDE.X + MIDDLE.X + GAP * 2, SIDE, "Trail", 0)
 	local owned = {}
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile) owned = profile.ownership or owned end)
 	local round = Root:WaitForChild("RoundAction")
-	local made = {} -- what one showing put in the box (the 3D pictures, the Buy button): cleared with it
-	local moving = {} -- the 3D pictures' own steps (a trail streams)
-	-- A skin or trail live on a plane, between a card's two lines of words (ChestOpening shows a prize the same way).
-	-- ponytail: the starter plane wears it, as in a chest; the folder's own build if that ever matters.
-	local function picture(paper, kind, id)
-		local view = Instance.new("ViewportFrame")
-		view.Name, view.BackgroundTransparency = "Picture", 1
-		-- (as tall as the card, so the plane is drawn big; it sits in the middle, under the words)
-		view.Position, view.Size = UDim2.fromOffset(SIDE.X * 0.06, -SIDE.Y * 0.1), UDim2.fromOffset(SIDE.X * 0.88, SIDE.Y * 0.9)
-		view.Ambient, view.LightColor, view.LightDirection = Color3.fromRGB(145, 144, 151), Color3.fromRGB(255, 247, 232), Vector3.new(-0.6, -1, -0.4)
-		view.Parent = paper
-		table.insert(made, view)
-		task.defer(function()
-			local ok, step = pcall(Chest.preview, view, { kind = kind, id = id }, true)
-			if ok and step and view.Parent then moving[view] = step end
-		end)
-	end
+	local made = {} -- what one showing put in the box (the weapon's picture, the Buy button): cleared with it
 	-- Fills the box for a showing: `who` = name, level, prestige; `weapon` = the Catalog id of the part that folded you.
 	local function fill(folder, who, weapon)
 		for _, thing in made do thing:Destroy() end
 		table.clear(made)
-		table.clear(moving)
 		name.Text = who[1] or ""
 		NameLine.draw(rank, who[2] and { { level = who[2], prestige = who[3] }, " " .. Ranks.name(who[2]) } or nil, BOX_W)
 		rank.Visible = who[2] ~= nil
@@ -146,7 +126,6 @@ function FoldCam.start(getPlane)
 			local item = Looks.item(folder:GetAttribute(look[3]) or "")
 			look[2].Text = item and item.name or look[4]
 			look[1].ImageColor3 = Customize.tint(item and item.tier)
-			if item or look[3] == "Skin" then picture(look[1], item and string.lower(look[3]) or "plain", item and item.id) end
 		end
 		local item
 		for _, each in Unlock.items(0, 999) do if each.part.id == weapon then item = each end end
@@ -202,7 +181,6 @@ function FoldCam.start(getPlane)
 		ownTag(true)
 		for _, thing in made do thing:Destroy() end
 		table.clear(made)
-		table.clear(moving)
 		focus.Enabled = false
 		gui.Enabled = false
 		shot = nil
@@ -236,7 +214,6 @@ function FoldCam.start(getPlane)
 
 	RunService:BindToRenderStep("FoldCam", Enum.RenderPriority.Camera.Value + 2, function(dt)
 		if not shot then return end
-		for view, step in moving do if view.Parent then step(dt, 0) end end -- (0: the plane stands still, the trail streams)
 		local t, mine = os.clock() - shot.began, shot.mine
 		-- Your new plane is at the desk (or the watch ran out): the chase camera has it again.
 		if t > Gameplay.combat.fold_cam_seconds + (mine and 1 or 0)

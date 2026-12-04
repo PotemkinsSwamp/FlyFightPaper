@@ -28,8 +28,7 @@ local function frame(parent, name, z)
 	return f
 end
 
--- `wide`: framed for a wide card (FoldCam): the plane closer, a trail seen from above streaming across the card.
-local function makePreview(view, item, wide)
+local function makePreview(view, item)
 	local world, camera = Instance.new("WorldModel"), Instance.new("Camera")
 	world.Parent, camera.Parent, view.CurrentCamera = view, view, camera
 	local model = Instance.new("Model")
@@ -43,13 +42,8 @@ local function makePreview(view, item, wide)
 	if trail then look = look:Lerp(trail.tail + Vector3.new(0,0,trail.length), 0.48) end
 	camera.FieldOfView = 30
 	local reach = math.max(size.X, size.Z)
-	local distance = trail and (size.Z + trail.length) * 1.55 or reach * (wide and 1.45 or 1.9)
+	local distance = trail and (size.Z + trail.length) * 1.55 or reach * 1.9
 	local function aim(t)
-		if wide and trail then -- (nose to the right, the stream running left, from above and a little to one side)
-			local middle = box.Position:Lerp(trail.tail + Vector3.new(0, 0, trail.length), 0.5)
-			camera.CFrame = CFrame.lookAt(middle + Vector3.new(0, 1, 0.3).Unit * (size.Z + trail.length) * 1.25, middle, Vector3.new(-1, 0, 0))
-			return
-		end
 		local yaw = trail and 0.55 or 0.74 + t * 0.3
 		local pitch = trail and -0.71 or -0.49
 		camera.CFrame = CFrame.new(look)*CFrame.Angles(0,yaw,0)*CFrame.Angles(pitch,0,0)*CFrame.new(0,0,distance)
@@ -63,8 +57,6 @@ local function makePreview(view, item, wide)
 		if trail then trail:step(dt,camera) end
 	end
 end
-
-Opening.preview = makePreview -- (FoldCam's cards show a skin or trail the same way)
 
 local function ease(x)
 	x=math.clamp(x,0,1)
