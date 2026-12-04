@@ -50,6 +50,23 @@ for k, want in names.items():
         p.save(f"piece-{name}.png")
 # The photo frame's window: a separate island inside? (its see-through middle is part of the frame's island's hole)
 
+# The card redrawn with the concept's uneven torn edge (Alan 2026-12-04: the first had an even pinking-shears wave).
+new_card = max(islands("sheet-card2.png"), key=lambda f: f[1].width * f[1].height)[1]
+pieces["card"] = new_card.resize((WIDTH["card"], round(new_card.height * WIDTH["card"] / new_card.width)), Image.LANCZOS)
+
+# "My profile": the concept's light blue (lighter than the drawing).
+sp = np.array(pieces["profileStrip"]).astype(float); sp[:, :, :3] = sp[:, :, :3] * 0.72 + 255 * 0.28
+pieces["profileStrip"] = Image.fromarray(sp.round().astype(np.uint8))
+# The paper clip as two layers (preview.py cuts them: piece-clipBack/Front.png, Alan's line down the bend's middle).
+import os
+if os.path.exists("piece-clipFront.png"):
+    pieces.pop("clip")
+    pieces["clipBack"], pieces["clipFront"] = Image.open("piece-clipBack.png").convert("RGBA"), Image.open("piece-clipFront.png").convert("RGBA")
+
+# Not used (Alan 2026-12-04): names are cut-outs (no plates); the star and paper stack are the game's own pictures.
+for unused in ("namePlate", "rankPlate", "iconStar", "iconPaper"):
+    pieces.pop(unused, None)
+
 # The level panel reads as its own white sheet (reviewer: ours was pale blue and see-through): toward white, 85% solid.
 lp = np.array(pieces["levelPanel"]).astype(float)
 lp[:, :, :3] = lp[:, :, :3] * 0.45 + 255 * 0.55
@@ -83,7 +100,7 @@ def shadowed(img, strength=0.5, drop=(2, 4)):
     canvas = Image.fromarray(shade)
     canvas.alpha_composite(img, (SHADOW, SHADOW))
     return canvas
-for n in ["card", "levelPanel", "profileStrip", "photoFrame", "namePlate", "rankPlate", "barEmpty",
+for n in ["card", "levelPanel", "profileStrip", "photoFrame", "barEmpty",
           "stat1", "stat2", "stat3", "stat4"]:
     pieces[n] = shadowed(pieces[n], 0.6 if n == "card" else 0.5)
     pieces[n].save(f"piece-{n}.png")

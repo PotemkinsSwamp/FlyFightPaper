@@ -1,0 +1,9 @@
+Use your image generation tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Attached: id-crop-3x.png, the approved concept of a game's quick profile card (a light-blue construction-paper "student ID card"), and piece-card-now.png, our current empty card cut from an earlier sheet.
+
+Our card's edge is wrong: it is an even, repeating wave all round, like pinking shears. The concept's edge is an UNEVEN, hand-torn edge: irregular bites and bumps of different sizes, a faint lighter fibre rim where the paper tore, corners slightly rounded and a little different from each other.
+
+Draw THE CARD ALONE again: the same light blue construction paper, same colour and texture as the concept, about 760 x 990 px, portrait, completely EMPTY (no photo, no plates, no words, no pins, no clip), with the concept's uneven torn edge on all four sides, on a fully TRANSPARENT background, no shadow, nothing else. Picture 2:3 portrait (1024 x 1536), the card centred.
+
+When done, say in one line that it is generated and anything you could not keep.

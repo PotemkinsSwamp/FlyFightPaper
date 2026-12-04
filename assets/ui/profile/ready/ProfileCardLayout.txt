@@ -1,0 +1,17 @@
+# shadow room round the shadowed pieces: 18
+card card 0 0 796 1019
+photoFrame pieces1 0 0 302 315
+sky pieces1 308 0 236 234
+levelPanel pieces1 0 321 726 219
+stat3 pieces1 0 546 376 158
+stat4 pieces1 382 546 376 157
+stat1 pieces1 0 710 376 156
+stat2 pieces1 382 710 376 153
+profileStrip pieces1 0 872 566 120
+clipBack pieces1 572 872 73 120
+clipFront pieces1 651 872 73 120
+iconDowned pieces1 730 872 124 111
+iconFlag pieces1 860 872 100 100
+barEmpty pieces2 0 0 676 98
+barOutline pieces2 0 104 640 62
+barFill pieces2 0 172 626 59

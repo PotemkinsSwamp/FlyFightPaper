@@ -175,6 +175,9 @@ return {
 		unzip1 = "rbxassetid://74726486836587",
 		unzip2 = "rbxassetid://80741297978873",
 	},
+	-- The main menu's quick profile card, the "student ID card" (Alan 2026-12-04; .planning/profile-sheet/pack.py, places
+	-- in assets/ui/profile/ready/ProfileCardLayout.txt). Uploaded 2026-12-04 with his go; not built into the menu yet.
+	profile = { card = "rbxassetid://132064289603195", pieces1 = "rbxassetid://78466530402451", pieces2 = "rbxassetid://132960605131879" },
 	-- Flight HUD pieces (assets/ui/hud/; concepts hud-concept-1/2). White pieces are tinted in the game.
 	hud = {
 		notebook = "rbxassetid://110123970547575",

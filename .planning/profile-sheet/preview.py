@@ -87,7 +87,6 @@ def words(d, text, box, size, align="center", loud=True):
 W, H = 880, 1090
 out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 ox, oy = 50, 50
-ca = np.array(P["card"]).astype(float); ca[:, :, :3] *= np.array([142 / 146, 175 / 191, 197 / 216]); P["card"] = Image.fromarray(np.clip(ca, 0, 255).round().astype(np.uint8))
 # The paper clip in two layers (Alan 2026-12-04): its short leg behind the blue card (the back-most paper), the rest
 # in front of the photo; split just under the top bend, so it still reads as one clip holding them together.
 clip = P["clip"].resize((round(P["clip"].width * 0.68), round(P["clip"].height * 0.68)), Image.LANCZOS)
@@ -166,7 +165,6 @@ for x, y, plate, icon, iw, num, label in spots:
 # My profile, and the pins.
 STRIP_W = 460
 strip = P["profileStrip"].point(lambda v: v).resize((STRIP_W + 2 * SHADOW, round(P["profileStrip"].height * (STRIP_W + 2 * SHADOW) / P["profileStrip"].width)))
-sa = np.array(strip).astype(float); sa[:, :, :3] = sa[:, :, :3] * 0.72 + 255 * 0.28; strip = Image.fromarray(sa.round().astype(np.uint8))
 sx = ox + (760 - STRIP_W) / 2
 put(out, strip, sx - SHADOW, oy + 862 - SHADOW)
 sh = strip.height - 2 * SHADOW
