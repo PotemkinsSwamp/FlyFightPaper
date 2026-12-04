@@ -269,99 +269,6 @@ function HUD.start(getPlane, action)
 	local holding = note(gui, "WaitingApproach", UIArt.hud.notebook, 230, 84, 0, 28)
 	holding.AnchorPoint = Vector2.new(0.5, 0.5)
 	local alarm = scribble("LockAlarm", Color3.fromRGB(255, 60, 40))
-	local picker = Instance.new("Frame")
-	picker.Name="WeaponPicker";picker.Size=UDim2.fromOffset(1210,80);picker.Position=UDim2.new(.5,-605,.5,64);picker.BackgroundTransparency=1;picker.Parent=gui
-	for index, choice in ipairs({"pellet","popper","staple","thumbtack","crayon","rubber","spitball","paperclip","eraser","pencil"}) do
-		local button=Instance.new("TextButton");button.Size=UDim2.fromOffset(104,34);button.Position=UDim2.fromOffset((index-1)*110,0)
-		button.Name=choice
-		button.BackgroundColor3=Color3.fromRGB(45,55,66);button.TextColor3=Color3.new(1,1,1);button.Font=Enum.Font.GothamMedium;button.TextSize=13
-		button.Text=choice:gsub("_"," ");button.Parent=picker;button.Activated:Connect(function()action("loadout",choice)end)
-	end
-	-- Dodge practice: one bot with only an eraser hunts you.
-	local eraserBots=picker.pellet:Clone();eraserBots.Name="EraserBots";eraserBots.Text="eraser hunter";eraserBots.Position=UDim2.fromOffset(0,-80)
-	eraserBots.BackgroundColor3=Color3.fromRGB(120,45,70);eraserBots.Parent=picker;eraserBots.Activated:Connect(function()action("eraserBots")end)
-	-- Every bot build, skill, personality and quirk at once (F10 shows which is which).
-	local mixedBots=eraserBots:Clone();mixedBots.Name="MixedBots";mixedBots.Text="mixed bots";mixedBots.Position=UDim2.fromOffset(770,-40)
-	mixedBots.BackgroundColor3=Color3.fromRGB(45,95,70);mixedBots.Parent=picker;mixedBots.Activated:Connect(function()action("mixedBots")end)
-	-- Bots in the town (2026-11-25): every bot a veteran or an ace (one in four), the ones that dive into the streets and
-	-- follow you through holes most often (Studio only).
-	local aceBots=eraserBots:Clone();aceBots.Name="AceBots";aceBots.Text="ace bots";aceBots.Position=UDim2.fromOffset(660,-40)
-	aceBots.BackgroundColor3=Color3.fromRGB(45,95,70);aceBots.Parent=picker;aceBots.Activated:Connect(function()action("aceBots")end)
-	-- Three bots with only paperclips hunt you, to see the glint.
-	local clipBots=eraserBots:Clone();clipBots.Name="ClipBots";clipBots.Text="clip hunters";clipBots.Position=UDim2.fromOffset(110,-80)
-	clipBots.BackgroundColor3=Color3.fromRGB(45,70,120);clipBots.Parent=picker;clipBots.Activated:Connect(function()action("clipBots")end)
-	-- Four bots with only spitballs hunt you, to feel them stick (Alan 2026-11-07).
-	local spitBots=eraserBots:Clone();spitBots.Name="SpitBots";spitBots.Text="spitball hunters";spitBots.Position=UDim2.fromOffset(220,-80)
-	spitBots.BackgroundColor3=Color3.fromRGB(110,105,80);spitBots.Parent=picker;spitBots.Activated:Connect(function()action("spitBots")end)
-	-- Test mode (Alan, 2026-10-14): end this round and start the next one in the picked mode.
-	for index, mode in ipairs({ { "FFA", "free-for-all" }, { "TDM", "team DM" }, { "CONTROL", "airspace" }, { "NEXTSPOT", "next spot" } }) do
-		local button=eraserBots:Clone();button.Name="Mode"..mode[1];button.Text="mode: "..mode[2];button.Position=UDim2.fromOffset((index-1)*110,-40)
-		button.BackgroundColor3=Color3.fromRGB(70,60,120);button.Parent=picker
-		button.Activated:Connect(function()Root.RoundAction:FireServer("devMode",mode[1])end)
-	end
-	-- Dev panel: in Studio, and on the owner's own account in live servers (Alan 2026-10-29; the server checks).
-	-- Test buttons (Alan 2026-10-17, 2026-10-23): end this round now to see the round end, with each finalist winners'
-	-- song (WinnersSound.TRACKS) to compare them in the real moment.
-	-- In Studio every one of these buttons shows our own emotes, never today's random dances (Alan 2026-11-22): a
-	-- button for a 1st-place emote puts two different runner-up emotes on 2nd and 3rd, the next pair at each press, so
-	-- he sees them all; a button for a runner-up emote puts it on both and a random one of ours on 1st; a song button
-	-- does both. DevRunnerUp "A,B" is 2nd's and 3rd's (WinnersCutscene).
-	local winnersDev={studio=game:GetService("RunService"):IsStudio(),turn=0,
-		firsts={"ToyPilot","CameraFlick","BookKicker","Bubblegum","Magician","APlus","SkeetShoot","FoldItUp"},
-		ups={"GoodGame","Nap","NextOne","SoClose","SneakyToss","SoreLoser","TestFlight","Doodler"}}
-	function winnersDev.finish(first,up)
-		if winnersDev.studio then
-			winnersDev.turn+=1
-			local ups=winnersDev.ups
-			Root:SetAttribute("DevFirstEmote",first or winnersDev.firsts[math.random(#winnersDev.firsts)])
-			Root:SetAttribute("DevRunnerUp",up or ups[(winnersDev.turn-1)%#ups+1]..","..ups[winnersDev.turn%#ups+1])
-		else Root:SetAttribute("DevFirstEmote",nil) end
-		Root.RoundAction:FireServer("endMatch")
-	end
-	for index, song in ipairs({ "depth", "step", "hyped", "relent" }) do -- the fourth sits over the third (the row is full)
-		local endMatch=eraserBots:Clone();endMatch.Name="EndMatch"..index;endMatch.Text="end: "..song;endMatch.Position=UDim2.fromOffset(330+math.min(index,3)*110,index>3 and -80 or -40)
-		endMatch.BackgroundColor3=Color3.fromRGB(150,40,40);endMatch.Parent=picker
-		endMatch.Activated:Connect(function()Root:SetAttribute("DevWinnersSong",song);winnersDev.finish()end)
-	end
-	-- The same with one of our own 1st-place emotes (WinnersCutscene), Studio only: Toy Pilot, Camera Flick, Book
-	-- Kicker, Bubblegum and Magician.
-	if winnersDev.studio then
-		for index, first in ipairs({ { "ToyPilot", "pilot" }, { "CameraFlick", "flick" }, { "BookKicker", "kicker" }, { "Bubblegum", "gum" }, { "Magician", "magic" } }) do
-			local button=eraserBots:Clone();button.Name="End"..first[1];button.Text="end: "..first[2];button.Position=UDim2.fromOffset(index<3 and 220+index*110 or 550+index*110,-80) -- the third and fourth go past "tips again"
-			button.BackgroundColor3=Color3.fromRGB(150,40,40);button.Parent=picker
-			button.Activated:Connect(function()winnersDev.finish(first[1])end)
-		end
-		-- The pipeline's 1st-place emotes (docs/workshop/emote-pipeline.md), each in its own module under `emotes`: a row
-		-- of their own above the others. A button for one whose module is not there yet plays today's emote.
-		for index, first in ipairs({ { "APlus", "a+" }, { "SkeetShoot", "skeet" }, { "FoldItUp", "fold" } }) do
-			local button=eraserBots:Clone();button.Name="End"..first[1];button.Text="end: "..first[2];button.Position=UDim2.fromOffset(330+index*110,-120)
-			button.BackgroundColor3=Color3.fromRGB(150,40,40);button.Parent=picker
-			button.Activated:Connect(function()winnersDev.finish(first[1])end)
-		end
-		-- The ending as a live server shows it (Alan's OK on the bots' plan, 2026-11-24): no names from this panel, so
-		-- each bot does the random one of ours the scene picks and a person who places does the free one.
-		local real=eraserBots:Clone();real.Name="EndReal";real.Text="end: real";real.Position=UDim2.fromOffset(330,-120)
-		real.BackgroundColor3=Color3.fromRGB(150,40,40);real.Parent=picker
-		real.Activated:Connect(function()Root:SetAttribute("DevFirstEmote",nil);Root:SetAttribute("DevRunnerUp",nil);Root.RoundAction:FireServer("endMatch")end)
-		-- One button for each runner-up emote, a row above: both 2nd and 3rd play it, 1st a random one of ours.
-		for index, up in ipairs({ { "GoodGame", "good game" }, { "Nap", "nap" }, { "NextOne", "next one" }, { "SoClose", "so close" }, { "SoreLoser", "sore loser" }, { "TestFlight", "test flight" }, { "SneakyToss", "sneaky toss" }, { "Doodler", "doodler" } }) do
-			local button=eraserBots:Clone();button.Name="EndUp"..up[1];button.Text="2nd/3rd: "..up[2];button.Position=UDim2.fromOffset(220+index*110,-160)
-			button.BackgroundColor3=Color3.fromRGB(150,40,40);button.Parent=picker
-			button.Activated:Connect(function()winnersDev.finish(nil,up[1])end)
-		end
-		-- Doodler under the 1st-place emote that cuts the runner-ups' time the most (Alan 2026-11-24: it must shorten
-		-- itself then), to see its short version; a row above.
-		local short=eraserBots:Clone();short.Name="EndFoldDoodler";short.Text="fold + doodler";short.Position=UDim2.fromOffset(330,-200)
-		short.BackgroundColor3=Color3.fromRGB(150,40,40);short.Parent=picker
-		short.Activated:Connect(function()winnersDev.finish("FoldItUp","Doodler")end)
-	end
-	-- Every match tip again, seen or not (Alan 2026-10-29: his account had seen them all).
-	local tipsAgain=eraserBots:Clone();tipsAgain.Name="TipsAgain";tipsAgain.Text="tips again";tipsAgain.Position=UDim2.fromOffset(770,-80)
-	tipsAgain.BackgroundColor3=Color3.fromRGB(150,110,30);tipsAgain.Parent=picker
-	tipsAgain.Activated:Connect(function()Root:SetAttribute("DevTipsAgain",true);tipsAgain.Text="tips: on"end)
-	-- A phone's screen is narrower than the panel: it shrinks to fit.
-	local pickerFit=Instance.new("UIScale");pickerFit.Parent=picker
-	ScreenFit.watch(function() pickerFit.Scale=math.min(1,(workspace.CurrentCamera.ViewportSize.X-16)/880) end)
 	-- Crayon colours for the round strip's words.
 	local function crayon(text, hex) return string.format('<font color="#%s">%s</font>', hex, text) end
 	-- The strip hides in the tutorial room (lessons, the Hangar Range). Its round pauses there and sends nothing, so the
@@ -410,11 +317,6 @@ function HUD.start(getPlane, action)
 	end)
 	-- In the hangar: the crayon hangar menu (service, builds, LAUNCH).
 	local desk = require(script.Parent.DeskHangar).new(gui.Parent, { flight = action, round = game.ReplicatedStorage.FlyFightPaper.RoundAction, feed = feed })
-	-- The dev picker shows with that sheet, on a layer of its own over everything (Alan 2026-11-24: over the report
-	-- cards too), beside DevTools' switches (90).
-	local devLayer = Instance.new("ScreenGui")
-	devLayer.Name, devLayer.ResetOnSpawn, devLayer.IgnoreGuiInset, devLayer.DisplayOrder, devLayer.Parent = "DevPicker", false, true, 90, gui.Parent
-	picker.AnchorPoint, picker.Position, picker.Parent = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0.6, 0), devLayer
 	-- The match strip and the kill feed stay up at the desk too (Alan 2026-10-22: the quick menu leaves them in
 	-- view), so they live on their own layer that hides only with the rest of the game's HUD.
 	local matchInfo = Instance.new("ScreenGui")
@@ -755,7 +657,6 @@ function HUD.start(getPlane, action)
 			local roundEnd=gui.Parent:FindFirstChild("RoundEnd")
 			foldOffer.step(plane:GetAttribute("State"),Root:GetAttribute("OverlayOpen")==true or Root:GetAttribute("PhotoMode")==true or (roundEnd~=nil and roundEnd.Cover.Visible))
 		end
-		picker.Visible=inHangar and desk.sheet.Visible and Players.LocalPlayer:GetAttribute("Dev")==true and Players.LocalPlayer:GetAttribute("DevShown")==true -- Studio, or the owner's account live (server-set); F8 shows it (DevTools)
 		-- The fold cam: only the match strip and the kill feed stay over the shot (Alan 2026-12-04: no Lift, Health,
 		-- weapons or news note; its box says what happens next).
 		local foldCam=Players.LocalPlayer.PlayerGui:FindFirstChild("FoldCam")

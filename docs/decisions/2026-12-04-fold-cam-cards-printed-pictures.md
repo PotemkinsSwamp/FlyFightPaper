@@ -44,5 +44,6 @@ pictures and photographs of the game cost a lot of work for nothing the player n
   perspective". For trails Alan's angle is from behind and above, about 45 degrees down, close up.
 - Live 3D on the card ([capture](../../.planning/first-minutes/fold-cards/live-3d-cards.png)): built, seen, taken out.
 
-## Still open
-- Rarity colour on the plates: his sketch shows plain brown plates; plain unless he asks.
+## Since
+- Plate colour: **charcoal** (Alan 2026-12-04, picked over kraft brown and walnut on all 41 cards: white words read on it
+  over every print), words bigger than the first set. No rarity colour.

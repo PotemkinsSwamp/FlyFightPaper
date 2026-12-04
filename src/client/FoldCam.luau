@@ -58,11 +58,11 @@ local WHO, AGAIN = 304, 368 -- their tops
 local WAITING, READY = Color3.fromRGB(214, 240, 206), Color3.fromRGB(34, 96, 52)
 local WHITE, YELLOW = Color3.new(1, 1, 1), Color3.fromRGB(255, 222, 40)
 -- The printed cards. The prints: sheets of 18 cells (3 x 6 of 341 x 170), skins then trails in the config's order
--- (.planning/first-minutes/fold-cards/cards.py pack). The plates: the Hangar's white label paper in plain brown, its
+-- (.planning/first-minutes/fold-cards/cards.py pack). The plates: the Hangar's white label paper in charcoal, its
 -- own shape (never stretched): what it is, then the name; a long name drops to SMALL, then its plate grows (Alan
 -- 2026-12-04: bigger words; the sizes match cards.py's KIND, NAME, SMALL).
 local CELL, PER, ACROSS = Vector2.new(341, 170), 18, 3
-local BROWN, PLATE = Color3.fromRGB(206, 150, 104), 313 / 90
+local BROWN, PLATE = Color3.fromRGB(58, 54, 52), 313 / 90 -- (charcoal: Alan's pick 2026-12-04, white words read on it over every print)
 local KIND, NAME, SMALL, EDGE = { 16, 150, 30 }, { 100, 262, 40 }, 33, 44 -- top (the name's: middle), width, letters; paper kept round the words
 
 local FoldCam = {}

@@ -113,7 +113,7 @@ def put(picture, piece, x, y, turn=0, shadow=0):
 
 LOOKS = __import__("json").load(open(ROOT / "config/looks.json"))
 PLATE = Image.open(ROOT / "assets/ui/hangarshelf/ready/stat-label.png").convert("RGBA")  # torn white paper, 3.5:1
-BROWN = (206, 150, 104)
+BROWN = (58, 54, 52)  # charcoal (Alan 2026-12-04, over kraft 206,150,104 and walnut)
 # The plates as the game draws them (src/client/FoldCam.luau KIND, NAME, SMALL): top (the name's: its middle), width,
 # letter size. Alan 2026-12-04: the words bigger.
 KIND, NAME, SMALL = (16, 150, 30), (100, 262, 40), 33
@@ -244,7 +244,7 @@ def pack():
 if __name__ == "__main__":
     if sys.argv[1:2] == ["pack"]: pack()
     if sys.argv[1:2] == ["plates"]:  # the plate colour options, all 41 cards each
-        for tag, colour in (("kraft", BROWN), ("walnut", (122, 82, 54)), ("charcoal", (58, 54, 52))):
+        for tag, colour in (("kraft", (206, 150, 104)), ("walnut", (122, 82, 54)), ("charcoal", (58, 54, 52))):
             BROWN = colour
             page(skin_cards() + [None] + trail_cards(), HERE / f"plates-{tag}.jpg", cols=6)
     if sys.argv[1:2] == ["skins"]: page(skin_cards(), HERE / "skin-cards.jpg")
