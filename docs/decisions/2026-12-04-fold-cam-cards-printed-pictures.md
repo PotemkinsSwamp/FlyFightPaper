@@ -4,9 +4,9 @@
 [sketch](../../.planning/first-minutes/fold-cards/alan-sketch.png))
 **Status:** Buy under the weapon's card is built and in the Studio place (seen in Claude's Play, not by Alan). The
 printed cards' 41 pictures are made and **OK'd by Alan** ("those all look good", 2026-12-04;
-[all together](../../.planning/first-minutes/fold-cards/all-cards.jpg)); sheets 2 and 3 of the prints are uploaded (both Approved) and the cards are built into the box
-(`src/client/FoldCam.luau`, in the Studio place, not seen in Play). Sheet 1 waits on the Comic Book print: Alan found its
-first cut hard to read, so the new one adds the skin's own POW and ZAP bursts ([tutorial](../systems/tutorial.md), "The fold cam").
+[all together](../../.planning/first-minutes/fold-cards/all-cards.jpg)); all three sheets of prints are uploaded and the cards are built into the box (`src/client/FoldCam.luau`, in the Studio
+place, not seen in Play). Comic Book's first cut was hard to read (Alan); its print now carries the skin's own POW and ZAP
+bursts, OK'd by him ([tutorial](../systems/tutorial.md), "The fold cam").
 
 ## Decision
 - **The skin's and the trail's card is a sheet of paper printed with a picture that stands for the look**, torn edges

@@ -53,8 +53,8 @@ return {
 		stripYellow = "rbxassetid://107829360251744", stripRed = "rbxassetid://76762960710746",
 	},
 	-- The fold cam's printed skin and trail cards (.planning/first-minutes/fold-cards/cards.py pack): sheets of 18 prints,
-	-- skins then trails in config/looks.json's order. Uploaded 2026-12-04; sheet 1 waits on the Comic Book print.
-	foldCards = { [2] = "rbxassetid://130225034796539", [3] = "rbxassetid://117450152920172" },
+	-- skins then trails in config/looks.json's order. Uploaded 2026-12-04.
+	foldCards = { "rbxassetid://77578243852432", "rbxassetid://130225034796539", "rbxassetid://117450152920172" },
 	-- Hangar cubby shelf and Customize binder (assets/ui/hangarshelf/; concepts hangar-shelf-screen, hangar-customize-b).
 	-- Uploaded 2026-10-21; white pieces (shelfTab, indexTab, statLabel, statBox, statBoxEmpty) are tinted in the game.
 	hangarShelf = {
