@@ -1,8 +1,9 @@
 """Fold cam cards (Alan's ruling 2026-12-04, docs/decisions/2026-12-04-fold-cam-cards-printed-pictures.md): a skin's or
 trail's card is the torn card printed with a picture that stands for the look, with two small brown plates on top
 ("Skin" or "Trail", then the name). `bake` makes one printed card; a skin's print is a rectangle of its own flat
-texture (`SKIN_PRINTS`).
-  python cards.py skins     -> skin-cards.jpg, all 23 skin cards for Alan's look
+texture (`SKIN_PRINTS`); a trail's is drawn by Codex from a picture of the real trail (codex-trails-N.txt,
+trail-refs-N.png, made with tools/art/trail_preview.py and TRAIL_CARD=<folder>).
+  python cards.py skins | trails | all   -> skin-cards.jpg, trail-cards.jpg, all-cards.jpg (all 41 together)
 """
 import sys
 from pathlib import Path
@@ -39,7 +40,7 @@ def bake(texture, flip=False):
     return out
 
 
-def sheet(path, index, cols=2, rows=3):
+def sheet(path, index, cols=2, rows=3, least=100):
     """One rectangle of a Codex page of printed papers (white gaps between them), trimmed a little inside its edge."""
     page = Image.open(path).convert("RGB")
     ink = page.convert("L").point(lambda p: 255 if p < 236 else 0)
@@ -52,7 +53,7 @@ def sheet(path, index, cols=2, rows=3):
                 start = None
         return out
     small = ink.resize((page.width, 1), Image.BOX), ink.resize((1, page.height), Image.BOX)
-    xs, ys = runs(small[0].getdata(), 100), runs(small[1].getdata(), 100)
+    xs, ys = runs(small[0].getdata(), least), runs(small[1].getdata(), 100)  # (`least`: lower for a page whose rectangles fill less of its height)
     assert len(xs) == cols and len(ys) == rows, (xs, ys)
     (x0, x1), (y0, y1) = xs[index % cols], ys[index // cols]
     return page.crop((x0 + 6, y0 + 6, x1 - 6, y1 - 6))
@@ -188,11 +189,29 @@ def page(cards, path, cols=4, ground=(98, 122, 148)):
     """Cards laid out together on a plain ground the colour of the game's sky at a distance."""
     rows = -(-len(cards) // cols)
     out = Image.new("RGBA", (cols * 390 + 30, rows * 232 + 30), ground + (255,))
-    for i, card in enumerate(cards): put(out, card, 35 + (i % cols) * 390, 35 + (i // cols) * 232, shadow=4)
+    for i, card in enumerate(cards):
+        if card: put(out, card, 35 + (i % cols) * 390, 35 + (i // cols) * 232, shadow=4)
     out.convert("RGB").save(path, quality=93)
     print("wrote", path, out.size)
 
 
+REDRAWN = {"storm_sparks": 0, "photo_finish": 1}  # trails-4.png: Codex's second go at these two (one row of two)
+
+
+def trail_print(index):
+    """Trail `index` (in config/looks.json order) off Codex's pages trails-1..3.png (six a page), cut to the card's shape."""
+    name = LOOKS["trails"][index]["id"]
+    picture = sheet(HERE / "trails-4.png", REDRAWN[name], rows=1, least=60) if name in REDRAWN else sheet(HERE / ("trails-%d.png" % (index // 6 + 1)), index % 6)
+    w, h = picture.size
+    keep = min(w, round(h * 350 / 192)); tall = round(keep * 192 / 350)
+    return picture.crop(((w - keep) // 2, (h - tall) // 2, (w - keep) // 2 + keep, (h - tall) // 2 + tall))
+
+
+def skin_cards(): return [look_card(skin_print(s["id"]), "Skin", s["name"], i % 2 == 1) for i, s in enumerate(LOOKS["skins"])]
+def trail_cards(): return [look_card(trail_print(i), "Trail", t["name"], i % 2 == 0) for i, t in enumerate(LOOKS["trails"])]
+
+
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["skins"]:
-        page([look_card(skin_print(s["id"]), "Skin", s["name"], i % 2 == 1) for i, s in enumerate(LOOKS["skins"])], HERE / "skin-cards.jpg")
+    if sys.argv[1:2] == ["skins"]: page(skin_cards(), HERE / "skin-cards.jpg")
+    if sys.argv[1:2] == ["trails"]: page(trail_cards(), HERE / "trail-cards.jpg")
+    if sys.argv[1:2] == ["all"]: page(skin_cards() + [None] + trail_cards(), HERE / "all-cards.jpg", cols=6)
