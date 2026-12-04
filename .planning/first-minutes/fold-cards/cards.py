@@ -4,6 +4,7 @@ trail's card is the torn card printed with a picture that stands for the look, w
 texture (`SKIN_PRINTS`); a trail's is drawn by Codex from a picture of the real trail (codex-trails-N.txt,
 trail-refs-N.png, made with tools/art/trail_preview.py and TRAIL_CARD=<folder>).
   python cards.py skins | trails | all   -> skin-cards.jpg, trail-cards.jpg, all-cards.jpg (all 41 together)
+  python cards.py box                    -> cards-in-box.jpg, two cards on a capture of the fold cam box
 """
 import sys
 from pathlib import Path
@@ -40,10 +41,10 @@ def bake(texture, flip=False):
     return out
 
 
-def sheet(path, index, cols=2, rows=3, least=100):
+def sheet(path, index, cols=2, rows=3, least=100, white=236):
     """One rectangle of a Codex page of printed papers (white gaps between them), trimmed a little inside its edge."""
     page = Image.open(path).convert("RGB")
-    ink = page.convert("L").point(lambda p: 255 if p < 236 else 0)
+    ink = page.convert("L").point(lambda p: 255 if p < white else 0)  # (`white`: higher for a page with a cream sheet on it)
     def runs(counts, least):
         out, start = [], None
         for i, n in enumerate(list(counts) + [0]):
@@ -135,7 +136,7 @@ SKIN_PRINTS = {
     "racing_stripe": lambda: (flat("racing_stripe"), (0, 253, 1024, 815), 90),
     "eight_bit": lambda: (flat("eight_bit"), (0, 0, 640, 351), 0),
     "neon_grid": lambda: (flat("neon_grid"), (0, 0, 640, 351), 0),
-    "flame_decals": lambda: (flat("flame_decals"), (0, 462, 1024, 1024), 180),
+    "flame_decals": lambda: (flat("flame_decals"), (0, 402, 1024, 964), 180),
     "tie_dye": lambda: (flat("tie_dye"), (0, 120, 720, 515), 0),
     "jungle_camo": lambda: (flat("jungle_camo"), (0, 0, 820, 450), 0),
     "lava": lambda: (flat("lava"), (0, 0, 800, 439), 0),
@@ -145,14 +146,14 @@ SKIN_PRINTS = {
     "glitch": lambda: (flat("glitch"), (0, 0, 820, 450), 0),
     "thunderstorm": lambda: (over(flat("thunderstorm"), (flat("thunderstorm-bolt"), 640, 0, 560, 0)), (0, 0, 1024, 562), 0),
     "circuit_board": lambda: (flat("circuit_board"), (0, 0, 820, 450), 0),
-    "comic_book": lambda: (flat("comic_book"), (0, 0, 1024, 562), 0),
+    "comic_book": lambda: (flat("comic_book"), (330, 90, 1024, 471), 0),
     "shark_jet": lambda: (Image.open(OWN / "shark/build/chin-13/skin-color.png"), (180, 560, 880, 944), 0),
-    "ninja": lambda: (Image.open(OWN / "ninja/build/tail-10/skin-color.png"), (20, 590, 520, 864), 0),
+    "ninja": lambda: (Image.open(OWN / "ninja/build/tail-10/skin-color.png"), (0, 128, 700, 512), 0),
     "hot_rod": lambda: (Image.open(OWN / "hot_rod/build/whole-06/skin-color.png"), (180, 330, 880, 714), 0),
     "stealth": lambda: (Image.open(OWN / "stealth/build/whole-06/skin-color.png"), (300, 620, 1000, 1004), 0),
     "race_car": lambda: (Image.open(OWN / "race_car/build/whole-09/skin-color.png"), (40, 380, 780, 786), 0),
     "dragon": lambda: (Image.open(OWN / "dragon/roblox/game/up/whole-color.png"), (0, 420, 740, 826), 0),
-    "origami_crane": lambda: (Image.open(SKINS / "crane/crane-color.png"), (0, 676, 634, 1024), 0),
+    "origami_crane": lambda: (Image.open(SKINS / "crane/crane-color.png"), (0, 640, 700, 1024), 0),
 }
 
 
@@ -168,7 +169,7 @@ def plate(text, w, size, flip, least=None):
     A long name drops to `least` in size, then the plate grows to fit it: the paper fits its words."""
     font = ImageFont.truetype(str(FONT), size)
     while least and size > least and font.getlength(text) > w - 46: size -= 1; font = ImageFont.truetype(str(FONT), size)
-    w = max(w, round(font.getlength(text)) + 46)
+    w = max(w, round(font.getlength(text)) + 44)
     h = round(w * PLATE.height / PLATE.width)
     paper = tinted(PLATE.transpose(Image.ROTATE_180) if flip else PLATE, BROWN).resize((w, h), Image.LANCZOS)
     words(paper, text, w / 2, h / 2 - 2, size, (255, 255, 255))
@@ -179,9 +180,9 @@ def look_card(texture, kind, name, flip):
     """A skin's or trail's card, 350x192 as the fold cam shows it: the printed paper, and on top two small plates
     (what it is, then its name), centred, leaving most of the print showing (Alan's sketch)."""
     card = bake(texture, flip).resize((350, 192), Image.LANCZOS)
-    top, low = plate(kind, 132, 26, flip), plate(name, 236, 34, not flip, least=29)
-    put(card, top, (350 - top.width) / 2, 20, turn=(-1.5 if flip else 1.5), shadow=3)
-    put(card, low, (350 - low.width) / 2, 100 - low.height / 2, turn=(1.2 if flip else -1.2), shadow=3)
+    top, low = plate(kind, 124, 24, flip), plate(name, 216, 31, not flip, least=27)
+    put(card, top, (350 - top.width) / 2, 22, turn=(-1.5 if flip else 1.5), shadow=3)
+    put(card, low, (350 - low.width) / 2, 98 - low.height / 2, turn=(1.2 if flip else -1.2), shadow=3)
     return card
 
 
@@ -195,13 +196,13 @@ def page(cards, path, cols=4, ground=(98, 122, 148)):
     print("wrote", path, out.size)
 
 
-REDRAWN = {"storm_sparks": 0, "photo_finish": 1}  # trails-4.png: Codex's second go at these two (one row of two)
+REDRAWN = {"storm_sparks": (4, 0), "photo_finish": (4, 1), "confetti": (5, 0), "silver_chaff": (5, 1)}  # Codex's second go at these: page (one row of two), place
 
 
 def trail_print(index):
     """Trail `index` (in config/looks.json order) off Codex's pages trails-1..3.png (six a page), cut to the card's shape."""
     name = LOOKS["trails"][index]["id"]
-    picture = sheet(HERE / "trails-4.png", REDRAWN[name], rows=1, least=60) if name in REDRAWN else sheet(HERE / ("trails-%d.png" % (index // 6 + 1)), index % 6)
+    picture = sheet(HERE / ("trails-%d.png" % REDRAWN[name][0]), REDRAWN[name][1], rows=1, least=60, white=250) if name in REDRAWN else sheet(HERE / ("trails-%d.png" % (index // 6 + 1)), index % 6)
     w, h = picture.size
     keep = min(w, round(h * 350 / 192)); tall = round(keep * 192 / 350)
     return picture.crop(((w - keep) // 2, (h - tall) // 2, (w - keep) // 2 + keep, (h - tall) // 2 + tall))
@@ -211,7 +212,20 @@ def skin_cards(): return [look_card(skin_print(s["id"]), "Skin", s["name"], i % 
 def trail_cards(): return [look_card(trail_print(i), "Trail", t["name"], i % 2 == 0) for i, t in enumerate(LOOKS["trails"])]
 
 
+def in_box():
+    """Two of the cards laid over a Play capture of the fold cam box (live-3d-cards.png, older and shorter side cards),
+    at the box's own scale: how they sit either side of the weapon's card."""
+    k = 1 / 0.6652  # the capture's pixels to the box's
+    shot = Image.open(HERE / "live-3d-cards.png").convert("RGBA").crop((0, 0, 1040, 436))
+    shot = shot.resize((round(1040 * k), round(436 * k)), Image.LANCZOS)
+    trail = [t["id"] for t in LOOKS["trails"]].index("confetti")
+    put(shot, look_card(skin_print("tie_dye"), "Skin", "Tie-Dye", False), round(127.7 * k), round(102.5 * k), shadow=4)
+    put(shot, look_card(trail_print(trail), "Trail", "Confetti", True), round(670.5 * k), round(102.5 * k), shadow=4)
+    shot.convert("RGB").save(HERE / "cards-in-box.jpg", quality=92)
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["skins"]: page(skin_cards(), HERE / "skin-cards.jpg")
     if sys.argv[1:2] == ["trails"]: page(trail_cards(), HERE / "trail-cards.jpg")
     if sys.argv[1:2] == ["all"]: page(skin_cards() + [None] + trail_cards(), HERE / "all-cards.jpg", cols=6)
+    if sys.argv[1:2] == ["box"]: in_box()

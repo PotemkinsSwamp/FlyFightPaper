@@ -3,7 +3,8 @@
 **Decided:** 2026-12-04 (Alan, on the fold cam's second version and three tries at its cards; his
 [sketch](../../.planning/first-minutes/fold-cards/alan-sketch.png))
 **Status:** Buy under the weapon's card is built and in the Studio place (seen in Claude's Play, not by Alan). The
-printed cards are not built: their pictures come first ([tutorial](../systems/tutorial.md), "The fold cam").
+printed cards' 41 pictures are made ([all together](../../.planning/first-minutes/fold-cards/all-cards.jpg), 2026-12-04) and wait on
+Alan's OK; not uploaded, not in the game ([tutorial](../systems/tutorial.md), "The fold cam").
 
 ## Decision
 - **The skin's and the trail's card is a sheet of paper printed with a picture that stands for the look**, torn edges
@@ -24,6 +25,10 @@ printed cards are not built: their pictures come first ([tutorial](../systems/tu
   match**: the plane floating still with its trail streaming behind, nothing to hit, seen **from behind and above,
   about 40 to 45 degrees down**, zoomed to get the most of the trail (the view that shows it condensed, and the only
   one that shows Water Spray's jaws and teeth). The brief also says in words what each trail is made of.
+- **As made (2026-12-04):** the references are stills from the Blender trail preview (`tools/art/trail_preview.py` with
+  `TRAIL_CARD=<folder>`: the same pieces and numbers as the game, no Play needed), checked against photographs of the
+  real trails. Layered skins (Galaxy, Holographic, Thunderstorm) use their own layers stacked as the game stacks them;
+  whole-shape skins use a rectangle of their colour sheet. Script and briefs: `.planning/first-minutes/fold-cards/`.
 
 ## Why
 The fold cam already shows the real plane, skin and trail; the card only has to name them and look the part. Live 3D
