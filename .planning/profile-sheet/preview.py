@@ -92,6 +92,30 @@ put(out, "card", ox, oy)
 # Photo: sky, the player's picture (the concept's own here; the game uses Roblox's head shot), the frame, the clip.
 frame = P["photoFrame"]
 fx, fy = ox + 40, oy + 33
+clip = P["clip"].resize((round(P["clip"].width * 0.68), round(P["clip"].height * 0.68)), Image.LANCZOS)
+ca = np.array(clip).astype(float); g = ca[:, :, :3].mean(2, keepdims=True); ca[:, :, :3] = g * 0.85 + ca[:, :, :3] * 0.15
+clip = Image.fromarray(ca.round().astype(np.uint8))
+# A paper clip holds the photo with one loop in front and one behind (Alan 2026-12-04). The outer loop is the clip's
+# silhouette edge (the wire within its own thickness of the filled outline); the inner loop is the rest.
+# This clip is one wire: a short outer leg on the left, the top bend, the long right side, the bottom bend and a
+# long inner leg back up. Like a real clip on paper, the short outer leg is behind the photo and the rest in front
+# (Alan's reference: one side of the clip on each side of the paper). Rows with three wire runs: the first run is the
+# short outer leg.
+alpha = np.array(clip)[:, :, 3] > 40
+back_leg = np.zeros_like(alpha)
+for yy in range(alpha.shape[0]):
+    row = alpha[yy]
+    edges = np.flatnonzero(np.diff(np.concatenate(([0], row.astype(np.int8), [0]))))
+    runs = list(zip(edges[::2], edges[1::2]))
+    if len(runs) >= 3:
+        back_leg[yy, runs[0][0]:runs[0][1]] = True
+front = np.array(clip).copy()
+front[:, :, 3] = np.where(ndimage.binary_dilation(back_leg, iterations=1), 0, front[:, :, 3])
+clip_back = clip.rotate(8, resample=Image.BICUBIC, expand=True)
+clip_front = Image.fromarray(front).rotate(8, resample=Image.BICUBIC, expand=True)
+CLIP_AT = (ox + 62, oy - 12)
+clip_front.save("piece-clipFront.png")
+put(out, clip_back, *CLIP_AT)  # behind the photo (its back loop)
 fa = np.array(frame)[:, :, 3] == 0
 lab, n = ndimage.label(fa)
 holes = [s for s in ndimage.find_objects(lab) if s[0].start > 0 and s[1].start > 0 and s[0].stop < frame.height and s[1].stop < frame.width]
@@ -100,10 +124,7 @@ wx, wy = fx - SHADOW + win[1].start, fy - SHADOW + win[0].start
 ww, wh = win[1].stop - win[1].start, win[0].stop - win[0].start
 put(out, P["sky"].resize((ww + 40, wh + 40)), wx - 20, wy - 20)  # our sky fills the window and runs under the frame
 put(out, "photoFrame", fx, fy)
-clip = P["clip"].resize((round(P["clip"].width * 0.68), round(P["clip"].height * 0.68)), Image.LANCZOS)
-ca = np.array(clip).astype(float); g = ca[:, :, :3].mean(2, keepdims=True); ca[:, :, :3] = g * 0.85 + ca[:, :, :3] * 0.15
-clip = Image.fromarray(ca.round().astype(np.uint8)).rotate(8, resample=Image.BICUBIC, expand=True)
-put(out, clip, ox + 62, oy - 12)  # over the photo's corner, as the concept
+put(out, clip_front, *CLIP_AT)  # the inner loop, in front of the photo  # over the photo's corner, as the concept
 d = ImageDraw.Draw(out)
 # Name and rank: cut out of paper round their letters (no plates), each centred in the room right of the photo.
 AREA = (ox + 322, ox + 722)
