@@ -2,7 +2,7 @@
 
 **Decided:** 2026-12-04 (Alan)
 **Status:** done. The code is back to how it was before 2026-12-03: planes mostly pass through each other again, and
-shots rewind as before. What comes next is open: plan collisions better, or drop them altogether.
+shots rewind as before. Alan, later the same day: keep it as it is for now (not dropped, no new plan yet).
 
 ## Decision
 - **Roll back every plane collision change since 2026-12-03** (swept paper wings, the one-step sweep, every plane
