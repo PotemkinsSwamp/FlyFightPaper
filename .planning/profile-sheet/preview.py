@@ -88,10 +88,8 @@ W, H = 880, 1090
 out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 ox, oy = 50, 50
 ca = np.array(P["card"]).astype(float); ca[:, :, :3] *= np.array([142 / 146, 175 / 191, 197 / 216]); P["card"] = Image.fromarray(np.clip(ca, 0, 255).round().astype(np.uint8))
-put(out, "card", ox, oy)
-# Photo: sky, the player's picture (the concept's own here; the game uses Roblox's head shot), the frame, the clip.
-frame = P["photoFrame"]
-fx, fy = ox + 40, oy + 33
+# The paper clip in two layers (Alan 2026-12-04): its short leg behind the blue card (the back-most paper), the rest
+# in front of the photo; split just under the top bend, so it still reads as one clip holding them together.
 clip = P["clip"].resize((round(P["clip"].width * 0.68), round(P["clip"].height * 0.68)), Image.LANCZOS)
 ca = np.array(clip).astype(float); g = ca[:, :, :3].mean(2, keepdims=True); ca[:, :, :3] = g * 0.85 + ca[:, :, :3] * 0.15
 clip = Image.fromarray(ca.round().astype(np.uint8))
@@ -111,11 +109,18 @@ for yy in range(alpha.shape[0]):
         back_leg[yy, runs[0][0]:runs[0][1]] = True
 front = np.array(clip).copy()
 front[:, :, 3] = np.where(ndimage.binary_dilation(back_leg, iterations=1), 0, front[:, :, 3])
-clip_back = clip.rotate(8, resample=Image.BICUBIC, expand=True)
+back = np.array(clip).copy()
+back[:, :, 3] = np.where(ndimage.binary_dilation(back_leg, iterations=1), back[:, :, 3], 0)
+clip_back = Image.fromarray(back).rotate(8, resample=Image.BICUBIC, expand=True)
+clip_back.save("piece-clipBack.png")
 clip_front = Image.fromarray(front).rotate(8, resample=Image.BICUBIC, expand=True)
 CLIP_AT = (ox + 62, oy - 12)
 clip_front.save("piece-clipFront.png")
-put(out, clip_back, *CLIP_AT)  # behind the photo (its back loop)
+put(out, clip_back, *CLIP_AT)  # behind the card
+put(out, "card", ox, oy)
+# Photo: sky, the player's picture (the concept's own here; the game uses Roblox's head shot), the frame, the clip.
+frame = P["photoFrame"]
+fx, fy = ox + 40, oy + 33
 fa = np.array(frame)[:, :, 3] == 0
 lab, n = ndimage.label(fa)
 holes = [s for s in ndimage.find_objects(lab) if s[0].start > 0 and s[1].start > 0 and s[0].stop < frame.height and s[1].stop < frame.width]
@@ -124,7 +129,7 @@ wx, wy = fx - SHADOW + win[1].start, fy - SHADOW + win[0].start
 ww, wh = win[1].stop - win[1].start, win[0].stop - win[0].start
 put(out, P["sky"].resize((ww + 40, wh + 40)), wx - 20, wy - 20)  # our sky fills the window and runs under the frame
 put(out, "photoFrame", fx, fy)
-put(out, clip_front, *CLIP_AT)  # the inner loop, in front of the photo  # over the photo's corner, as the concept
+put(out, clip_front, *CLIP_AT)  # in front of the photo
 d = ImageDraw.Draw(out)
 # Name and rank: cut out of paper round their letters (no plates), each centred in the room right of the photo.
 AREA = (ox + 322, ox + 722)
