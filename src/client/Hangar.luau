@@ -165,12 +165,15 @@ function Hangar.new(playerGui, api)
 	local profile, render
 	local displayed, pending, previewNote -- the last complete plane and the one currently loading
 
-	-- Back: from Customize to the shelf (unsaved changes ask once first), from the shelf out of the Hangar.
+	-- Back: from Customize to the shelf (unsaved changes ask once first), from the shelf out of the Hangar; opened from
+	-- the fold cam's Buy (`state.direct`), straight back to the game (Alan 2026-12-04: you came in from the match).
 	local back = PaperUI.button(sheet, "Back", Assets.range.stripRed, "Back", 22, 47, 300, 66, -3, function() -- the strip's own shape, clear of the photo
 		if state.page == "shelf" then api.back(); return end
 		if state.unsaved and not state.dropAsk then state.dropAsk = true; render(); return end
-		state.page, state.trying, state.tryLook, state.dropAsk = "shelf", nil, nil, nil
+		local direct = state.direct
+		state.page, state.trying, state.tryLook, state.dropAsk, state.direct = "shelf", nil, nil, nil, nil
 		state.builder:reset(state.builds[state.preset].loadout, state.preset)
+		if direct then api.back(); return end
 		render()
 	end, 54)
 	back.ZIndex = 5
@@ -705,8 +708,8 @@ function Hangar.new(playerGui, api)
 	-- Opening the hangar shows the shelf on the build you fly, unless you left changes unsaved: then it reopens
 	-- Customize on them. Opened in the Range it shows the Range's builds (switching lists drops the other list's draft).
 	-- page "customize" (the desk's Customize button) opens straight on the binder; slot: on that tab, on your own
-	-- loadout even if you fly a preset (the unlock card's Put it on / See it). part: a part's id to open trying on, its
-	-- Buy showing (the fold cam's Buy, Alan 2026-12-04).
+	-- loadout even if you fly a preset (the unlock card's Put it on / See it). part: a part's or look's id to open trying
+	-- on, its Buy showing (the fold cam's Buy, Alan 2026-12-04); Back then leaves the Hangar.
 	function self.open(page, slot, part)
 		state.chestPanel = nil
 		local range = inRange()
@@ -726,7 +729,13 @@ function Hangar.new(playerGui, api)
 		end
 		state.page, state.dropAsk, state.trying, state.tryLook = (unsaved or page == "customize") and "customize" or "shelf", nil, nil, nil
 		if page == "customize" and (slot or not unsaved) then state.slot = slot or "body" end
-		if part and state.page == "customize" and state.slot == slot then state.trying = Catalog:get(part) end
+		state.direct = part ~= nil and state.page == "customize" and state.slot == slot or nil
+		if state.direct and (slot == "skin" or slot == "trail") then
+			state.tryLook = require(Root.Shared.LooksRules).item(part)
+			state.focusLook = part
+		elseif state.direct then
+			state.trying = Catalog:get(part)
+		end
 		if not unsaved then
 			state.preset = selected
 			if state.builder and state.builds and state.builds[selected] then state.builder:reset(state.builds[selected].loadout, selected) end
