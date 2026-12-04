@@ -1,0 +1,26 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Three pictures are attached.
+
+MODEL PICTURE (models-A.png): five numbered 3D renders of the weapons of a kids' paper-plane dogfight game. Each weapon is a real classroom object rigged to fire. These are the REAL weapons as they are in the game: copy each one's shape, parts, proportions and colours from its render. A small loose piece floating above a weapon (in 1 and 3) is a fired shot: leave it out.
+
+CONCEPT PICTURE (concepts-A.png): the first concept pictures of the same five weapons, numbered the same way. Use them only for materials and surface details (paper, plastic, cardboard, metal). Where a concept's shape differs from the render, the RENDER wins.
+
+STYLE PICTURE (sheet-chest.png): the game's own drawing style: wax crayon with dark brown crayon outlines, bright flat colours with lighter scribbled crayon highlights and soft darker crayon shading, a hand-made look like a talented kid drew it, but neat and polished. Copy ONLY its drawing style.
+
+Draw ONE new picture: the five weapons as polished game icons, in the style picture's crayon look, laid out in two rows: 1, 2, 3 left to right on the top row, 4 and 5 centred on the bottom row, each weapon alone and complete, at least 40 pixels of empty transparent space between them and around the edges, each as large as its cell allows.
+
+Every weapon in EXACTLY the same view and light: lying level, its barrel or firing end pointing to the LEFT and a little towards the viewer, seen in three-quarter view from the front-left and a little above; light from the upper left. Same scale feeling for all: each should look like a solid, real object with weight, not a flat sticker.
+
+The five weapons (what the real object is, so it reads at a glance):
+1. PAPER PELLET GUN: a red-and-white striped drinking straw lying in a folded white paper cradle, tied on with a few turns of red thread; the straw's front end is the muzzle.
+2. POINT POPPER: a clear plastic tube full of black pencil leads, a red cap at the back end, a red ring at the open front end where the leads' tips show, the tube resting on a long orange strip under it.
+3. STAPLE BURST GUN: a chunky red plastic stapler-like box with a hinged lever on top, a small silver staple strip at the back, silver staple points showing at the front end.
+4. THUMBTACK SHOOTER: a cardboard-brown tube barrel with a red band near its front end and a silver pin tip poking out of the front, joined at its back to a clear round plastic tub with a blue rim full of coloured push pins (red, yellow, blue, green).
+5. SPITBALL STRAW: a red-and-white striped paper party cup hung UPSIDE DOWN on a yellow strap that runs across its bottom, a green bendy drinking straw coming out of the cup, white wet paper wads inside the cup. The straw's end is the muzzle.
+
+Do not add anything that is not in the render: no plane, no hands, no targets, no flashes, no motion lines, no sparkles, no glow, no drop shadow, no ground, no numbers, no words, no letters, no symbols, no logos.
+
+Crisp clean crayon edges, no blur, no coloured fringe around the outline. One picture, landscape 1536x1024, fully TRANSPARENT background.
+
+When done, say in one line that the picture is generated and anything you could not do as asked.

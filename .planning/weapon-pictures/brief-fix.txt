@@ -1,0 +1,14 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Three pictures are attached. fix-rubber.png and fix-staple.png are two crayon-drawn weapon icons from a kids' paper-plane game (classroom objects rigged to fire). sheet-chest.png shows the game's crayon style. Redraw BOTH icons in the SAME style, same three-quarter view from the front-left and a little above, same light from the upper left, same colours, same size, each alone and complete, side by side (1 left, 2 right), at least 60 pixels of empty transparent space between and around them. Keep everything not mentioned below exactly as it is.
+
+1. (fix-rubber.png) RUBBER BAND REPEATER. Keep the round bundle of coloured rods (red, blue, green, yellow mixed, never all one colour) fixed into the black box with the crank and red crank handle at the back. Fix:
+- The front end must be NEAT: every rod a clean separate round end, arranged in one tidy ring around a centre rod, like a revolving barrel; no rods crossing over, no smeared red between them.
+- Make the RUBBER BANDS the obvious feature: three or four bright rubber bands (orange, pink, purple) wrapped tightly round the bundle at the front, middle and back, plainly elastic loops; and one rubber band stretched across the front ends, loaded and ready to fly.
+- It must NOT look like a bundle of dynamite sticks: no fuse, no wires, no red paper sticks, no plunger.
+
+2. (fix-staple.png) STAPLE BURST GUN. The same red stapler-like box. Fix only: remove the thin silver blade-like sliver that pokes out of the front of the top lever; the lever is all red plastic. Keep the silver staple points at the front and the staple strip at the back.
+
+No ground, no shadow, no sparkles, no glow, no words, no numbers, no symbols. Crisp clean crayon edges, no blur, no coloured fringe. One picture, landscape 1536x1024, fully TRANSPARENT background.
+
+When done, say in one line that the picture is generated and anything you could not do as asked.
