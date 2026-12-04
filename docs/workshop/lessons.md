@@ -1508,3 +1508,16 @@ Back to [HOME](../HOME.md)
   the plane moves 7 studs between frames, and easing that "gap" in pulled every plane back 3-4 studs.
 - **Studio throttles an unfocused window** (about 15 frames a second, positions updating in bursts): readings taken
   then are wrong. Run `tools/keep_screen_awake.ps1` and measure in a Play Claude started.
+
+## Building a menu piece from a concept (quick profile card, 2026-12-04)
+- **A paper clip is two layers:** split the clip picture down the middle of its top bend; the half that would grip the
+  back of the paper goes behind the back-most sheet (the card), the rest in front of the photo. Shown whole on top it
+  holds nothing (Alan, three rounds). Change only the layering; keep its place and size unless asked.
+- **A shadow baked under a thin wire doubles it:** no baked shadow on paper clips or other thin metal.
+- **A fill bar is uncovered, not scaled:** the green crayon picture stays full size and a clipping frame shows its share;
+  the black outline is its own layer on top (cream inside, fill, outline), so the green never shows over the line.
+- **Names on cut paper:** a word "cut out" of paper is a thick, blocky, torn cream outline hugging the letters (gaps
+  between letters filled), not a plate behind them; it must work for any name.
+- **A reviewer brief never states the expected answer:** telling the reviewer "the clip should be behind the photo" made it
+  pass a wrong clip. Give it the concept, the build and Alan's words; let it judge.
+- **Match the concept's colour when Alan says "change the colour":** it means to the concept's, not a new pick.
