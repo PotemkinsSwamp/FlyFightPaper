@@ -17,6 +17,14 @@ printed cards are not built: their pictures come first ([tutorial](../systems/tu
 - **No live 3D picture on these cards.** "If you're watching the player ... you can see their trail and their skin.
   So there's no purpose in showing it real time."
 
+## How the pictures get made (Alan, same night)
+- **Skins:** "unfolding the skin and just chopping out a rectangle of it": a rectangle cut from the skin's own flat
+  texture, put on the game's torn paper shape. No redrawing.
+- **Trails:** Codex draws each from **reference pictures plus words**. The reference comes from a **dev set-up, not a
+  match**: the plane floating still with its trail streaming behind, nothing to hit, seen **from behind and above,
+  about 40 to 45 degrees down**, zoomed to get the most of the trail (the view that shows it condensed, and the only
+  one that shows Water Spray's jaws and teeth). The brief also says in words what each trail is made of.
+
 ## Why
 The fold cam already shows the real plane, skin and trail; the card only has to name them and look the part. Live 3D
 pictures and photographs of the game cost a lot of work for nothing the player needs here.
