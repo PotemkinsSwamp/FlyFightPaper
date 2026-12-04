@@ -15,8 +15,8 @@ local LevelBar = require(script.Parent.LevelBar)
 local Art = UIAssets.profile
 
 local ProfileCard = {}
--- Drawn 20% bigger than the preview's game size (Alan 2026-12-04: the board had too much empty space).
-ProfileCard.SCALE = 1.2
+-- Drawn 15% bigger than the preview's game size (Alan 2026-12-04: the board had too much empty space).
+ProfileCard.SCALE = 1.15
 ProfileCard.W, ProfileCard.H = 380 * ProfileCard.SCALE, 492 * ProfileCard.SCALE -- the card's paper on the board
 
 local SHEETS = { card = Art.card, pieces1 = Art.pieces1, pieces2 = Art.pieces2 }

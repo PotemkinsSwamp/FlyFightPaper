@@ -25,9 +25,10 @@ function Board.new(playerGui, actions)
 	-- The quick profile card, the "student ID" (Alan 2026-12-04, ProfileCard), in the stats note's place; a little lower
 	-- than the note was (room under the alphabet strip, level with the drawing on the left), the same on PC and phone.
 	-- The classroom photo gives up its place on a PC too (it already did on a phone): the strips sit under the card.
-	-- Drawn 20% bigger (Alan 2026-12-04), its right edge clear of the ruler drawn on the board's frame.
+	-- Drawn 15% bigger (Alan 2026-12-04), growing down and to the right from its top-left corner, so it stays clear of
+	-- the title and the paper plane.
 	local ProfileCard = require(script.Parent.ProfileCard)
-	local CARD_X, CARD_Y = 1356, 140
+	local CARD_X, CARD_Y = 1460, 215
 	local card = ProfileCard.new(sheet, CARD_X, CARD_Y)
 	table.insert(pieces, card.frame)
 
@@ -53,7 +54,7 @@ function Board.new(playerGui, actions)
 	-- Shop, Missions, Emotes, Rewards: four strips two by two under the profile card, as wide as the card together
 	-- (Alan's sketch 2026-12-04; before, a phone had one column of big strips). The art keeps its own 180 x 46 shape in
 	-- the box; the box is a little taller to take taps.
-	local STRIP_W, STRIP_H, STRIP_Y = 223, 72, CARD_Y + ProfileCard.H + 12
+	local STRIP_W, STRIP_H, STRIP_Y = 214, 69, CARD_Y + ProfileCard.H + 10
 	for _, s in {
 		{ "Shop", Art.strip.yellow, 0, 0, 2 }, { "Emotes", Art.strip.green, 1, 0, -2 },
 		{ "Missions", Art.strip.blue, 0, 1, 2 }, { "Rewards", Art.strip.red, 1, 1, -2 },
@@ -61,15 +62,15 @@ function Board.new(playerGui, actions)
 		local name, art, col, row, tilt = table.unpack(s)
 		local action = actions[string.lower(name)]
 		if action then
-			local strip = button(buttons, name, art, name, CARD_X + col * (STRIP_W + 10), STRIP_Y + row * (STRIP_H + 2), STRIP_W, STRIP_H, tilt, action, 36)
+			local strip = button(buttons, name, art, name, CARD_X + col * (STRIP_W + 9), STRIP_Y + row * (STRIP_H + 2), STRIP_W, STRIP_H, tilt, action, 34)
 			table.insert(pieces, strip)
-			PaperUI.phone(strip.Label, { TextSize = 48 })
+			PaperUI.phone(strip.Label, { TextSize = 46 })
 		end
 	end
 	-- The friends tag (FriendsTag, Alan 2026-11-30): under the strips (bigger on a phone).
 	local friendsTag = require(script.Parent.FriendsTag).new(sheet)
-	friendsTag.Size, friendsTag.Position, friendsTag.Rotation = UDim2.fromOffset(180, 62), UDim2.fromOffset(CARD_X + ProfileCard.W / 2, STRIP_Y + 2 * (STRIP_H + 2) + 40), -1
-	PaperUI.phone(friendsTag, { Size = UDim2.fromOffset(288, 100), Position = UDim2.fromOffset(CARD_X + ProfileCard.W / 2, STRIP_Y + 2 * (STRIP_H + 2) + 58) })
+	friendsTag.Size, friendsTag.Position, friendsTag.Rotation = UDim2.fromOffset(173, 60), UDim2.fromOffset(CARD_X + ProfileCard.W / 2, STRIP_Y + 2 * (STRIP_H + 2) + 36), -1
+	PaperUI.phone(friendsTag, { Size = UDim2.fromOffset(220, 77), Position = UDim2.fromOffset(CARD_X + ProfileCard.W / 2, STRIP_Y + 2 * (STRIP_H + 2) + 44) })
 	table.insert(pieces, friendsTag)
 	-- Rewards opens the Treasure Map; a red "!" hops on it while a prize waits there.
 	if actions.rewards then TreasureMap.notify(buttons.Rewards, 30, 64) end
@@ -223,10 +224,8 @@ function Board.new(playerGui, actions)
 	PaperUI.popIn(cover, pieces)
 	-- Each time the board shows, the plane flies in to its spot and only then is pinned (Alan 2026-10-17): a pushpin
 	-- pops in on its nose (the plane picture has no pin of its own).
-	-- (in the gap between the buttons and the profile card's column, at 75%: the bigger card took its old spot beside
-	-- Play, Alan 2026-12-04)
-	local plane = image(sheet, "Plane", Art.plane, 1270 - 85, 820 - 73, 170, 146, 0)
-	local pin = image(sheet, "PlanePin", UIAssets.hud.pinRed, 1270 + 67 - 13, 820 - 68 - 13, 26, 26, 0)
+	local plane = image(sheet, "Plane", Art.plane, 1230, 443, 226, 195, 0)
+	local pin = image(sheet, "PlanePin", UIAssets.hud.pinRed, 1415, 433, 34, 34, 0)
 	local home, pinSize = plane.Position, pin.Size
 	cover:GetPropertyChangedSignal("Visible"):Connect(function()
 		if not cover.Visible then return end
