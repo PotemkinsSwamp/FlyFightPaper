@@ -5,9 +5,9 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
 SHADOW = 18  # pack.py's shadow room round the shadowed pieces
-SHADOWED = {"card", "levelPanel", "profileStrip", "photoFrame", "clip", "namePlate", "rankPlate", "barEmpty",
+SHADOWED = {"card", "levelPanel", "profileStrip", "photoFrame", "namePlate", "rankPlate", "barEmpty",
             "stat1", "stat2", "stat3", "stat4"}
-P = {n: Image.open(f"piece-{n}.png").convert("RGBA") for n in SHADOWED | {"sky", "barFill", "barOutline", "iconDowned", "iconFlag"}}
+P = {n: Image.open(f"piece-{n}.png").convert("RGBA") for n in SHADOWED | {"clip", "sky", "barFill", "barOutline", "iconDowned", "iconFlag"}}
 ROOT = "../../assets/ui/"
 P["iconPaper"] = Image.open(ROOT + "shop/ready/icon-paper-small.png").convert("RGBA")  # our own Paper picture
 P["iconStar"] = Image.open(ROOT + "results/ready/gold-star.png").convert("RGBA")       # our own gold star sticker
@@ -36,10 +36,10 @@ def words(d, text, box, size, align="center", loud=True):
         size -= 1
     x = x0 - l if align == "left" else x1 - r if align == "right" else (x0 + x1 - (r - l)) / 2 - l
     y = (y0 + y1 - (b - t)) / 2 - t
-    edge = max(2, round(size * (0.08 if loud else 0.06)))
+    edge = max(2, round(size * (0.11 if loud else 0.06)))
     if loud:  # (names and big numbers: the cream edge and a heavier stroke; words written on paper: plain ink)
         d.text((x, y), text, font=font, fill=INK, stroke_width=edge, stroke_fill=CREAM)
-        d.text((x, y), text, font=font, fill=INK, stroke_width=max(1, round(size * 0.025)), stroke_fill=INK)
+        d.text((x, y), text, font=font, fill=INK, stroke_width=max(1, round(size * 0.035)), stroke_fill=INK)
     else:
         d.text((x, y), text, font=font, fill=INK)
 
@@ -62,15 +62,15 @@ mount = frame.copy()
 mount.alpha_composite(photo, (SHADOW + (fw - pw_) // 2, SHADOW + (fh - ph_) // 2))
 mount = mount.rotate(2, resample=Image.BICUBIC, expand=False)
 put(out, mount, fx - SHADOW, fy - SHADOW)
-put(out, "clip", ox + 57, oy - 20)
+put(out, P["clip"].rotate(8, resample=Image.BICUBIC, expand=True), ox + 36, oy - 46)  # (no shadow: it doubled the thin wire)
 d = ImageDraw.Draw(out)
 # Name: a plate as a layer, the name big and bold on it.
 put(out, "namePlate", ox + 330, oy + 52)
 words(d, "Pilotkid", (ox + 350, oy + 52, ox + 690, oy + 148), 96)
 # Rank: our badge big at the plate's left, over its edge (a sticker), the rank name beside it.
-put(out, "rankPlate", ox + 362, oy + 172)
-put(out, badge, ox + 318, oy + 152, 184)
-words(d, "Dart", (ox + 505, oy + 172, ox + 712, oy + 282), 92)
+put(out, P["rankPlate"].resize((round(P["rankPlate"].width * 0.82), round(P["rankPlate"].height * 0.82))), ox + 398 - SHADOW, oy + 182 - SHADOW)
+put(out, badge, ox + 340, oy + 158, 158)
+words(d, "Dart", (ox + 505, oy + 186, ox + 705, oy + 262), 86)
 # Level: the panel; Level and XP; the bar in three layers (cream inside, green crayon, black outline on top).
 put(out, P["levelPanel"].resize((P["levelPanel"].width, round(P["levelPanel"].height * 1.1))), ox + 40 - SHADOW, oy + 318 - SHADOW)
 words(d, "Level 12", (ox + 66, oy + 328, ox + 330, oy + 394), 58, "left", loud=False)
@@ -96,10 +96,10 @@ for x, y, plate, icon, iw, num, label in spots:
     words(d, num, (left, oy + y + 8, ox + x + pw - 10, oy + y + 86), 80)
     words(d, label, (left, oy + y + 84, ox + x + pw - 10, oy + y + ph - 8), LABEL, loud=False)
 # My profile, and the pins.
-put(out, "profileStrip", ox + 117, oy + 872)
-words(d, "My profile", (ox + 175, oy + 872, ox + 600, oy + 954), 64)
-put(out, pin, ox + 133, oy + 894, 40)
-put(out, pin, ox + 600, oy + 894, 40)
+put(out, "profileStrip", ox + 117, oy + 858)
+words(d, "My profile", (ox + 175, oy + 858, ox + 600, oy + 940), 64)
+put(out, pin, ox + 133, oy + 880, 40)
+put(out, pin, ox + 600, oy + 880, 40)
 put(out, pin, ox + 365, oy - 22, 52)
 out.save("assembled.png")
 bars = Image.new("RGBA", (760, 300), (140, 180, 205, 255))

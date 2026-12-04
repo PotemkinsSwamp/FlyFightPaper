@@ -37,7 +37,7 @@ names = {
     "d": ["iconPaper", "iconDowned", "iconStar", "iconFlag"],
 }
 # Each piece's width in the game pictures: 2x its width in the concept (measured on id-crop-3x.png), so it stays sharp.
-WIDTH = {"card": 760, "levelPanel": 690, "profileStrip": 530, "photoFrame": 266, "sky": 236, "clip": 60,
+WIDTH = {"card": 760, "levelPanel": 690, "profileStrip": 530, "photoFrame": 266, "sky": 236, "clip": 84,
     "namePlate": 370, "rankPlate": 356, "barEmpty": 640, "barFill": 626, "stat1": 340, "stat2": 340, "stat3": 340,
     "stat4": 340, "iconPaper": 116, "iconDowned": 124, "iconStar": 116, "iconFlag": 100}
 pieces = {}
@@ -56,6 +56,13 @@ lp[:, :, :3] = lp[:, :, :3] * 0.45 + 255 * 0.55
 lp[:, :, 3] = np.minimum(lp[:, :, 3], 255) * np.where(lp[:, :, 3] > 0, 1, 0)
 lp[:, :, 3] = np.where(lp[:, :, 3] > 0, np.maximum(lp[:, :, 3] * 0.85, 0), 0)
 pieces["levelPanel"] = Image.fromarray(lp.round().astype(np.uint8))
+
+# "My profile" in soft crayon orange (Alan 2026-12-04: the lavender sat too close to the blue card): the strip's own
+# light and texture, coloured orange.
+st = np.array(pieces["profileStrip"]).astype(float)
+lum = (st[:, :, :3] @ [0.299, 0.587, 0.114]) / 255
+st[:, :, :3] = np.clip(np.array([250, 160, 60])[None, None, :] * (0.55 + 0.5 * lum[:, :, None]), 0, 255)
+pieces["profileStrip"] = Image.fromarray(st.round().astype(np.uint8))
 
 # The bar's black outline as its own layer, so the green crayon goes between the cream inside and the outline and
 # never shows over the line (Alan 2026-12-04). Outline = the dark crayon pixels of the empty bar.
@@ -83,7 +90,7 @@ def shadowed(img, strength=0.5, drop=(2, 4)):
     canvas = Image.fromarray(shade)
     canvas.alpha_composite(img, (SHADOW, SHADOW))
     return canvas
-for n in ["card", "levelPanel", "profileStrip", "photoFrame", "clip", "namePlate", "rankPlate", "barEmpty",
+for n in ["card", "levelPanel", "profileStrip", "photoFrame", "namePlate", "rankPlate", "barEmpty",
           "stat1", "stat2", "stat3", "stat4"]:
     pieces[n] = shadowed(pieces[n], 0.6 if n == "card" else 0.5)
     pieces[n].save(f"piece-{n}.png")
