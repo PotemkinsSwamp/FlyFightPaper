@@ -50,6 +50,45 @@ for k, want in names.items():
         p.save(f"piece-{name}.png")
 # The photo frame's window: a separate island inside? (its see-through middle is part of the frame's island's hole)
 
+# The level panel reads as its own white sheet (reviewer: ours was pale blue and see-through): toward white, 85% solid.
+lp = np.array(pieces["levelPanel"]).astype(float)
+lp[:, :, :3] = lp[:, :, :3] * 0.45 + 255 * 0.55
+lp[:, :, 3] = np.minimum(lp[:, :, 3], 255) * np.where(lp[:, :, 3] > 0, 1, 0)
+lp[:, :, 3] = np.where(lp[:, :, 3] > 0, np.maximum(lp[:, :, 3] * 0.85, 0), 0)
+pieces["levelPanel"] = Image.fromarray(lp.round().astype(np.uint8))
+
+# The bar's black outline as its own layer, so the green crayon goes between the cream inside and the outline and
+# never shows over the line (Alan 2026-12-04). Outline = the dark crayon pixels of the empty bar.
+from PIL import ImageFilter
+bar = np.array(pieces["barEmpty"]).astype(float)
+lum = bar[:, :, :3] @ [0.299, 0.587, 0.114]
+line = bar.copy()
+line[:, :, 3] *= np.clip((170 - lum) / 70, 0, 1)
+pieces["barOutline"] = Image.fromarray(line.round().astype(np.uint8))
+
+# Layers cast soft shadows (Alan: it must look layered, not drawn on): each paper piece gets a soft shadow baked in,
+# three blurs of its own shape stacked, down and right, on SHADOW px of room all round (ProfileCardLayout's pad).
+SHADOW = 18
+def shadowed(img, strength=0.5, drop=(2, 4)):
+    w, h = img.size
+    canvas = Image.new("RGBA", (w + SHADOW * 2, h + SHADOW * 2))
+    a = Image.new("L", canvas.size, 0)
+    a.paste(img.getchannel("A"), (SHADOW + drop[0], SHADOW + drop[1]))
+    soft = np.zeros(a.size[::-1])
+    for radius, part in ((1.5, 0.5), (4, 0.35), (10, 0.15)):  # (tight and light: a sheet lying on another)
+        soft += np.array(a.filter(ImageFilter.GaussianBlur(radius))).astype(float) * part
+    shade = np.zeros((*soft.shape, 4), np.uint8)
+    shade[:, :, :3] = (40, 28, 18)
+    shade[:, :, 3] = np.clip(soft * strength, 0, 255).astype(np.uint8)
+    canvas = Image.fromarray(shade)
+    canvas.alpha_composite(img, (SHADOW, SHADOW))
+    return canvas
+for n in ["card", "levelPanel", "profileStrip", "photoFrame", "clip", "namePlate", "rankPlate", "barEmpty",
+          "stat1", "stat2", "stat3", "stat4"]:
+    pieces[n] = shadowed(pieces[n], 0.6 if n == "card" else 0.5)
+    pieces[n].save(f"piece-{n}.png")
+pieces["barOutline"].save("piece-barOutline.png")
+
 # Pack: the card alone; the rest on 1024 sheets, tallest first, in shelves, 6 px apart.
 SIZE, GAP = 1024, 6
 layout = {"card": ("card", 0, 0, *pieces["card"].size)}
@@ -71,6 +110,7 @@ sheets.append(cur)
 for i, s in enumerate(sheets):
     s.save(f"profile-pieces-{i + 1}.png")
 with open("ProfileCardLayout.txt", "w") as f:
+    f.write(f"# shadow room round the shadowed pieces: {SHADOW}" + chr(10))
     for n, v in layout.items():
         f.write(" ".join(map(str, (n, *v))) + "\n")
 print(len(sheets), "piece sheets")
