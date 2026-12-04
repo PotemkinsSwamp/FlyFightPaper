@@ -93,8 +93,10 @@ stats note became the quick profile card (`ProfileCard`, 2026-12-04, [decision](
 built from the uploaded pieces at the preview's places, the head shot on the sky, live name, rank badge, level, XP bar,
 next unlock and four stats; names cut out of cream paper by stacked stroked copies plus a rounded band (smooth edge,
 not torn). Roblox sizes Kalam by its whole line, so preview word sizes x 1.594. Prestige sits in the "My profile"
-strip's place at max level; "My profile" is a label until its page exists. Board: card at y 215, the four strips two
-by two under it and the friends tag under them, the same on PC and phone; the classroom photo is off on both.
+strip's place at max level; "My profile" is a label until its page exists. Board (Alan 2026-12-04, after his first look): card 20%
+bigger (`ProfileCard.SCALE`) at x 1356 y 140 (right edge clear of the ruler), the four strips two by two under it and
+the friends tag under them, the same on PC and phone; the head shot sits 16% low so no sky shows under the shoulders;
+the paper plane moved to the gap between the buttons and the card's column at 75%; the classroom photo is off.
 Seen in Studio 2026-12-04 (PC and DevPhone); waiting on Alan's look.
 Settings: the steering bar runs 0.2-1.8 with the default 1 in the middle (was 0.2-3; older saves above 1.8 fly at
 1.8, Alan 2026-10-28). Menu pictures drawn as 3D cards lift their words to the card's layer (a word under the card

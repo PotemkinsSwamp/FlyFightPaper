@@ -15,7 +15,9 @@ local LevelBar = require(script.Parent.LevelBar)
 local Art = UIAssets.profile
 
 local ProfileCard = {}
-ProfileCard.W, ProfileCard.H = 380, 492 -- the card's paper, game size
+-- Drawn 20% bigger than the preview's game size (Alan 2026-12-04: the board had too much empty space).
+ProfileCard.SCALE = 1.2
+ProfileCard.W, ProfileCard.H = 380 * ProfileCard.SCALE, 492 * ProfileCard.SCALE -- the card's paper on the board
 
 local SHEETS = { card = Art.card, pieces1 = Art.pieces1, pieces2 = Art.pieces2 }
 local PIECES = { -- name = { sheet, x, y, w, h } (ProfileCardLayout.txt)
@@ -100,9 +102,11 @@ end
 -- parent: the menu sheet; x, y: the card's top-left on it.
 function ProfileCard.new(parent, x, y)
 	local card = Instance.new("Frame")
-	card.Name, card.BackgroundTransparency, card.Size = "ProfileCard", 1, UDim2.fromOffset(ProfileCard.W, ProfileCard.H)
+	card.Name, card.BackgroundTransparency, card.Size = "ProfileCard", 1, UDim2.fromOffset(380, 492)
 	card.AnchorPoint, card.Position = Vector2.new(0.5, 0.5), UDim2.fromOffset(x + ProfileCard.W / 2, y + ProfileCard.H / 2)
 	card.Parent = parent
+	local grow = Instance.new("UIScale")
+	grow.Scale, grow.Parent = ProfileCard.SCALE, card
 	-- The clip's short leg behind the card, the rest in front of the photo (Alan 2026-12-04).
 	local CLIP_X, CLIP_Y = 62, -12
 	piece(card, "clipBack", CLIP_X, CLIP_Y)
@@ -110,7 +114,8 @@ function ProfileCard.new(parent, x, y)
 	-- Photo: the sky fills the window and runs under the frame; the player's head shot on it; the frame; the clip.
 	local WIN_X, WIN_Y, WIN_W, WIN_H = 83, 79, 185, 183
 	piece(card, "sky", WIN_X - 20, WIN_Y - 20, WIN_W + 40, WIN_H + 40)
-	local face = PaperUI.image(card, "Face", "", P(WIN_X), P(WIN_Y), P(WIN_W), P(WIN_H))
+	-- (sat 16% low, so the shoulders run on behind the frame's bottom edge: no sky gap under them, Alan 2026-12-04)
+	local face = PaperUI.image(card, "Face", "", P(WIN_X), P(WIN_Y + WIN_H * 0.16), P(WIN_W), P(WIN_H))
 	piece(card, "photoFrame", 40, 33, nil, nil, true)
 	piece(card, "clipFront", CLIP_X, CLIP_Y)
 	-- Name and rank in the room right of the photo (x 322-722), the rank's badge and name centred together.
