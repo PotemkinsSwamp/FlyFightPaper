@@ -144,10 +144,11 @@ function Menu.start()
  -- Open a menu screen directly (the desk's Customize button, the menu buttons, Studio photo mode).
  -- page: which Hangar page to open on ("customize" = the binder).
  -- slot: a Customize tab to open on (the unlock card's Put it on / See it).
- function Menu.show(screen,fromDesk,page,slot)
+ -- part: a part to open trying on, with its Buy (the fold cam's Buy).
+ function Menu.show(screen,fromDesk,page,slot,part)
   if player:GetAttribute("InMatch") and not state.overlay then overlay(true) end
   state.under=nil
-  if screen=="hangar" then hangarScreen.open(page,slot) end
+  if screen=="hangar" then hangarScreen.open(page,slot,part) end
   if (screen=="missions" or screen=="gift") and state.screen~=screen then player:SetAttribute("MenuMessage",nil) end
   if screen~="gift" then state.giftFrom=nil end
   state.screen=screen;state.fromDesk=fromDesk==true;action:FireServer("profile");render()

@@ -705,8 +705,9 @@ function Hangar.new(playerGui, api)
 	-- Opening the hangar shows the shelf on the build you fly, unless you left changes unsaved: then it reopens
 	-- Customize on them. Opened in the Range it shows the Range's builds (switching lists drops the other list's draft).
 	-- page "customize" (the desk's Customize button) opens straight on the binder; slot: on that tab, on your own
-	-- loadout even if you fly a preset (the unlock card's Put it on / See it).
-	function self.open(page, slot)
+	-- loadout even if you fly a preset (the unlock card's Put it on / See it). part: a part's id to open trying on, its
+	-- Buy showing (the fold cam's Buy, Alan 2026-12-04).
+	function self.open(page, slot, part)
 		state.chestPanel = nil
 		local range = inRange()
 		local selected = range and (player:GetAttribute("RangeSlot") or 1) or player:GetAttribute("SelectedPreset") or 1
@@ -725,6 +726,7 @@ function Hangar.new(playerGui, api)
 		end
 		state.page, state.dropAsk, state.trying, state.tryLook = (unsaved or page == "customize") and "customize" or "shelf", nil, nil, nil
 		if page == "customize" and (slot or not unsaved) then state.slot = slot or "body" end
+		if part and state.page == "customize" and state.slot == slot then state.trying = Catalog:get(part) end
 		if not unsaved then
 			state.preset = selected
 			if state.builder and state.builds and state.builds[selected] then state.builder:reset(state.builds[selected].loadout, selected) end
