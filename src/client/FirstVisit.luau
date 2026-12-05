@@ -138,6 +138,7 @@ end
 function FirstVisit.launched()
 	if not isNew() then return end
 	done, studioFirst = true, true
+	FirstVisit.firstMatch = true -- this match is the first: "What next?" at its end (MenuController)
 	Root:SetAttribute("DevFirstVisit", nil)
 	if RunService:IsStudio() then return end
 	Root.RoundAction:FireServer("lessonDone", "tipFirstVisit")

@@ -254,10 +254,10 @@ render=function()
    learn=function() leave();Loading.town(function()Tutorial.choose(function()overlay(false)end)end) end, menu=leave})
  end
  Root:GetAttributeChangedSignal("CardRead"):Connect(function()
-  -- (a first visit's first match: the gift held back at the menu, or a match joined while the arrows lead)
-  if not (state.giftHeld or state.firstMatch) or not Root:GetAttribute("CardRead") then return end
+  -- (a first visit's first match: the gift held back at the menu, or the first visit's LAUNCH in this match)
+  if not (state.giftHeld or FirstVisit.firstMatch) or not Root:GetAttribute("CardRead") then return end
   local held=state.giftHeld
-  state.giftHeld,state.firstMatch=nil,nil
+  state.giftHeld,FirstVisit.firstMatch=nil,nil
   task.delay(3,function() -- (a moment to read the card)
    local today,gift=Clock.now()//86400,state.profile and state.profile.dailyGift
    if held and gift and gift.lastDay<today and player:GetAttribute("InMatch") then state.giftFrom,state.giftAsked=nil,today;Menu.show("gift",true) end
@@ -268,7 +268,7 @@ render=function()
   end)
  end)
  if autoPlay then task.defer(function() Loading.town(function()action:FireServer("join")end) end) end
- player:GetAttributeChangedSignal("InMatch"):Connect(function()if player:GetAttribute("InMatch") then Tutorial.arriving=false;state.firstMatch=FirstVisit.isNew() end;state.screen="home";state.overlay=false;Root:SetAttribute("OverlayOpen",false);render()end)
+ player:GetAttributeChangedSignal("InMatch"):Connect(function()if player:GetAttribute("InMatch") then Tutorial.arriving=false end;state.screen="home";state.overlay=false;Root:SetAttribute("OverlayOpen",false);render()end)
  -- (never stuck without a menu: if the lesson hasn't started in 20 s, the menu shows after all)
  if Tutorial.arriving then task.delay(20,function() if Tutorial.arriving then Tutorial.arriving=false;render() end end) end
  player:GetAttributeChangedSignal("ProfileStatus"):Connect(render)
