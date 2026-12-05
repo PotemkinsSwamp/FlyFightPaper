@@ -174,6 +174,8 @@ render=function()
   local under=key=="pause" and state.under and paper[state.under] -- stays as it was, under the pause menu
    -- The Gift Calendar pops up over the menu or map it came from (Alan 2026-12-02); after a first match, over the game.
    or key=="gift" and (state.giftFrom and paper[state.giftFrom] or not state.fromDesk and paper.home)
+   -- Missions and the Treasure Map are overlays too (Alan 2026-12-04): the main menu stays behind them, dimmed.
+   or (key=="missions" or key=="playtime") and not state.fromDesk and paper.home
   for _,screen in pairs(paper) do if screen~=current and screen~=under then screen.frame.Visible=false end end
   if current==mapScreen then mapScreen.float(state.fromDesk==true) end -- from the desk: just the map, over the live game
   if current==missionsScreen then missionsScreen.float(state.fromDesk==true) end -- the same for Missions (Alan 2026-12-04)

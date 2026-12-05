@@ -1,36 +1,41 @@
--- The Missions sheet (docs/decisions/2026-11-18-daily-and-weekly-missions.md): the chest sheet's notebook paper over the
--- main menu board, Daily and Weekly tabs, one construction-paper card per mission (goal, progress, reward), its colour
--- the difficulty (Alan 2026-11-18), with Claim and Swap beside it on the notebook paper.
+-- Missions, the "Mission Planner" (Alan 2026-12-04, docs/decisions/2026-12-04-missions-redo-and-overlays.md): an open
+-- spiral planner over the dimmed main menu (or over the live game from the desk), Today on the left page (the three
+-- daily missions, a free or paid Swap on each), This week on the right (the day calendar, three weekly missions with a
+-- Swap each, the fixed "Finish 15 daily missions"). Built from the approved concept's pieces
+-- (.planning/missions/planner/planner-1-swaps.png; places from preview.py, in the concept's pixels; pieces packed by
+-- pack.py into assets/ui/planner/ready/, shadows baked in).
 -- The missions themselves are made and checked on the server (src/shared/Missions.luau); this only draws them.
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
 local Looks = require(Root.Shared.LooksRules)
 local Catalog = require(Root.Generated.Catalog)
 local PaperUI = require(script.Parent.PaperUI)
-local Widgets = require(script.Parent.HangarWidgets)
 local Opening = require(script.Parent.ChestOpening)
 local MissionsScreen = {}
 
--- One white construction-paper card cut neatly with scissors (Alan 2026-11-18: neat, not crumpled or torn), tinted by
--- difficulty, easier to harder: green, yellow, red; blue for the Blue Ribbon card. The tints give the desk buttons'
--- paper colours on this white. The reward words tell the tiers apart too.
-local GREEN, YELLOW, RED = Color3.fromRGB(73, 218, 65), Color3.fromRGB(255, 215, 13), Color3.fromRGB(255, 66, 79)
-local TINT = { easy = GREEN, medium = YELLOW, hard = RED, two_day = GREEN, three_day = YELLOW, five_day = RED,
-	fixed = Color3.fromRGB(46, 129, 252) }
--- Sheet pixels. Cards and buttons are centred between the paper's red
--- margin line (x 297) and its right edge (x 1779). The paper picture's ruled lines run 1.3 degrees downhill (it was
--- widened along them), so it is turned back level and everything else sits on a straight layer over it.
--- Daily cards a little taller: three of them fill the sheet as the weekly four do (Alan 2026-11-18: no empty space).
-local CARD = { x = 357, y = 262, w = 1069, h = { daily = 200, weekly = 164 }, gap = { daily = 30, weekly = 12 } }
-local BUTTONS = 1450
-local LEVEL = -1.3
+local TextService = game:GetService("TextService")
+local TIME = require(Root.Generated.Missions).time
+-- The concept's pixels to the 1920 x 1080 sheet, and a preview word size (Kalam-Bold.ttf in PIL) to a TextSize: Roblox
+-- sizes Kalam by its whole line, 1.594 times its letters (docs/workshop/lessons.md).
+local K = PaperUI.W / 1672
+local function T(size) return size * K * 1.594 end
+local PAD = 20 -- shadow room round the shadowed pieces (PlannerLayout.txt)
+local PIECES = { -- name = { picture, x, y, w, h, shadowed } (assets/ui/planner/ready/PlannerLayout.txt)
+	rowA = { "pieces1", 0, 0, 802, 249, true }, rowB = { "pieces1", 0, 255, 802, 252, true },
+	rowC = { "pieces1", 0, 513, 808, 251, true }, daysGrid = { "pieces1", 0, 770, 772, 144 },
+	labelGreen = { "pieces2", 0, 0, 439, 191, true }, labelCream = { "pieces2", 445, 0, 460, 135, true },
+	swapTab = { "pieces2", 0, 197, 285, 193, true }, claimPaper = { "pieces2", 291, 197, 290, 193, true },
+	tickBox = { "pieces2", 587, 197, 147, 149 }, tick = { "pieces2", 740, 197, 149, 146 }, circle = { "pieces2", 0, 396, 210, 137 },
+}
+local BAR = { empty = { 18, 18, 640, 62 }, outline = { 0, 104, 640, 62 }, fill = { 0, 172, 626, 59 } } -- profile pieces2
 local MODES = { FFA = "Free-for-all", TDM = "Team", CONTROL = "Airspace Control" }
-local DAYS = { "M", "T", "W", "T", "F", "S", "S" }
+local DAYS = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" }
 local REWARDS = {
 	easy = "100 Paper + 150 XP", medium = "200 Paper + 250 XP", hard = "300 Paper + 400 XP",
 	two_day = "2,000 Paper", three_day = "Sticker chest", five_day = "Sticker chest + 2,000 Paper", fixed = "Blue Ribbon chest",
 }
 local CHEST = { three_day = "sticker", five_day = "sticker", fixed = "blue_ribbon" }
+local PAPER_ONLY = { two_day = true } -- a Paper reward shows the Paper picture, not a chest (Alan 2026-12-04)
 
 local names = {}
 for _, list in { Catalog.structures, Catalog.weapons, Catalog.utilities } do
@@ -105,96 +110,220 @@ end
 
 -- api = { claim(list, index), swap(list, index), swapPrice(missions, list, index) -> Paper or nil, back() }
 function MissionsScreen.new(playerGui, api)
-	local cover, sheet = PaperUI.screen(playerGui, "MissionsScreen", Assets.mainmenu.bg)
-	local ui = Widgets.new()
+	local cover, sheet = PaperUI.screen(playerGui, "MissionsScreen", {}) -- an overlay: the main menu stays behind, dimmed
+	cover.Parent.DisplayOrder = 11
+	-- It catches every tap, so the menu's buttons behind can't be pressed through it; only its X goes back.
+	local blocker = Instance.new("TextButton")
+	blocker.Name, blocker.Text, blocker.BackgroundTransparency, blocker.AutoButtonColor = "Blocker", "", 1, false
+	blocker.Size, blocker.ZIndex, blocker.Parent = UDim2.fromScale(1, 1), 0, cover
+	local art = Assets.planner
 	local self = { frame = cover }
-	local tab, missions, message, floating = "daily", nil, "", false
+	local missions, message = nil, ""
+	local layer, z
 
-	local function card(layer, name, m, list, index, y, fixed)
-		local x, h = CARD.x, CARD.h[list == "daily" and "daily" or "weekly"]
-		local done = fixed and missions.dailiesDone >= 15 or not fixed and finished(m)
-		local claimed = fixed and missions.fixedClaimed or not fixed and m.claimed
-		local tier = fixed and "fixed" or m.tier
-		-- The card under everything on it (Alan's Play 2026-11-18: same-ZIndex pieces drew under it, the week vanished).
-		local paper = ui.image(layer, name, Assets.mainmenu.cardWhite, x, y, CARD.w, h)
-		paper.ScaleType, paper.ZIndex, paper.ImageColor3 = Enum.ScaleType.Stretch, 0, TINT[tier]
-		-- Everything as big as the card allows (Alan 2026-11-18: "I do not like negative space"): the goal across the top,
-		-- as big as 52 (a long goal takes two lines a little smaller); along the bottom the bar and its count on the left,
-		-- the reward on the right, lined up to the card's right edge with its chest after the words.
-		local row = y + h - 38 -- the bottom row's middle
-		-- ponytail: by length, not measured (Kalam is about 0.3 of its size per letter: 58 letters fill one line at 52; at
-		-- 42 two lines hold about 150). TextScaled would cap in screen pixels, a different size on every screen.
-		local words = fixed and "Finish 15 daily missions" or MissionsScreen.describe(m)
-		local goal = PaperUI.loud(ui.words(layer, name .. "Goal", words, x + 36, y + 12, CARD.w - 72, row - 30 - y - 12, #words > 58 and 42 or 52))
-		goal.TextWrapped, goal.TextYAlignment, goal.LineHeight = true, Enum.TextYAlignment.Center, 1 -- centred above the bar
-		if fixed then
-			-- The week: a day gets the Hangar's green crayon square and the Training board's tick when a daily mission was
-			-- finished on it.
-			for i, letter in DAYS do
-				local on = missions.calendar:sub(i, i) == "1"
-				local dayX = x + 36 + (i - 1) * 56
-				ui.image(layer, name .. "Day" .. i, on and Assets.hangar.bar.green or Assets.hangar.bar.empty, dayX, row - 22, 50, 44).ZIndex = 1
-				local mark = ui.words(layer, name .. "Letter" .. i, letter, dayX, row - 22, 50, 44, 32)
-				mark.TextXAlignment, mark.ZIndex = Enum.TextXAlignment.Center, 2
-				local tick = ui.image(layer, name .. "Tick" .. i, Assets.trainingboard.tick, dayX + 5, row - 34, 50, 44)
-				tick.Visible, tick.ZIndex = on, 3
+	-- A planner piece at concept (x, y) = its paper's top-left, w wide (concept pixels), keeping its shape. With h: the
+	-- paper made shorter by leaving out a band across its middle (its torn top and bottom kept, never squashed). Returns
+	-- the paper's box in concept pixels, for centring words on it.
+	local function piece(name, x, y, w, h, class)
+		local at = PIECES[name]
+		local pad = at[6] and PAD or 0
+		local s = w / (at[4] - 2 * pad) -- concept pixels per picture pixel
+		local full = at[5] - 2 * pad
+		local keep = h and math.min(full, h / s) or full
+		local parts = keep < full and { { 0, math.floor((keep + 2 * pad) / 2) }, { at[5] - (keep + 2 * pad - math.floor((keep + 2 * pad) / 2)), at[5] } }
+			or { { 0, at[5] } }
+		local first
+		local top = y - pad * s
+		z += 1
+		for _, rows in parts do
+			local label = Instance.new(first and "ImageLabel" or (class or "ImageLabel"))
+			label.Name, label.BackgroundTransparency, label.Image, label.ZIndex = name, 1, art[at[1]], z
+			label.ImageRectOffset, label.ImageRectSize = Vector2.new(at[2], at[3] + rows[1]), Vector2.new(at[4], rows[2] - rows[1])
+			label.Position = UDim2.fromOffset((x - pad * s) * K, top * K)
+			label.Size = UDim2.fromOffset(at[4] * s * K, (rows[2] - rows[1]) * s * K)
+			label.Parent = first or layer
+			if first then label.Position = UDim2.fromOffset(0, (top - (y - pad * s)) * K) end
+			first = first or label
+			top += (rows[2] - rows[1]) * s
+		end
+		return { x, y, x + w, y + keep * s }, first
+	end
+	local function image(name, id, x, y, w, h)
+		z += 1
+		local label = PaperUI.image(layer, name, id, x * K, y * K, w * K, (h or w) * K)
+		label.ZIndex = z
+		return label
+	end
+	-- Words in a box (concept pixels), as big as `size` (a preview size), smaller when they don't fit across.
+	-- loud: the cream edge (titles, buttons); quiet words are plain crayon, as the concept writes them.
+	local function words(name, text, box, size, align, loud)
+		z += 1
+		local x0, y0, x1, y1 = box[1] * K, box[2] * K, box[3] * K, box[4] * K
+		local label
+		if loud then
+			label = PaperUI.loud(PaperUI.words(layer, name, text, x0, y0, x1 - x0, y1 - y0, T(size)))
+			label.TextXAlignment = Enum.TextXAlignment[align or "Center"]
+		else
+			label = PaperUI.ink(layer, name, text, x0, y0, x1 - x0, y1 - y0, T(size), Enum.TextXAlignment[align or "Center"])
+		end
+		label.ZIndex = z
+		task.spawn(function()
+			local params = Instance.new("GetTextBoundsParams")
+			params.Text, params.Font, params.Size, params.Width = text, PaperUI.font, T(size), 100000
+			local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
+			if ok and bounds.X > x1 - x0 and label.Parent then label.TextSize = math.floor(T(size) * (x1 - x0) / bounds.X) end
+		end)
+		return label
+	end
+	local function inset(b, dx, top, bottom) return { b[1] + dx, b[2] + top, b[3] - dx, b[4] - (bottom or top) } end
+	-- The profile card's crayon bar (cream inside, green fill, ink outline), its rounded ends kept at any length.
+	local function bar(name, x, y, w, h, fraction)
+		local k = h / 62
+		for _, layerName in { "empty", "fill", "outline" } do
+			local r = BAR[layerName]
+			z += 1
+			local label = Instance.new("ImageLabel")
+			label.Name, label.BackgroundTransparency, label.Image, label.ZIndex = name .. layerName, 1, Assets.profile.pieces2, z
+			label.ImageRectOffset, label.ImageRectSize = Vector2.new(r[1], r[2]), Vector2.new(r[3], r[4])
+			if layerName == "fill" then
+				local share = math.clamp(fraction, 0, 1)
+				label.ImageRectSize = Vector2.new(math.max(1, r[3] * share), r[4])
+				label.Position = UDim2.fromOffset((x + 7 * w / 640) * K, (y + 2 * k) * K)
+				label.Size = UDim2.fromOffset(626 * w / 640 * share * K, 59 * k * K)
+				label.Visible = share > 0
+				label.Parent = layer
+			else
+				-- the two rounded ends at their own shape, the middle stretched between them (a Slice reads its
+				-- SliceCenter on the whole sheet, not this piece's rect: it drew the wrong rows)
+				local e, ew = 68, 68 * k
+				for part, cut in { { 0, e, 0, ew }, { e, r[3] - 2 * e, ew, w - 2 * ew }, { r[3] - e, e, w - ew, ew } } do
+					local bit = part == 1 and label or label:Clone()
+					bit.ImageRectOffset, bit.ImageRectSize = Vector2.new(r[1] + cut[1], r[2]), Vector2.new(cut[2], r[4])
+					bit.Position, bit.Size = UDim2.fromOffset((x + cut[3]) * K, y * K), UDim2.fromOffset(cut[4] * K, h * K)
+					bit.Parent = layer
+				end
 			end
-			ui.words(layer, name .. "Progress", math.min(missions.dailiesDone, 15) .. " / 15", x + 36 + 7 * 56 + 10, row - 24, 180, 48, 40)
-		else
-			MissionsScreen.bar(ui, layer, name, x + 36, row - 20, 400, select(3, MissionsScreen.counts(m)))
-			ui.words(layer, name .. "Progress", done and "Done!" or progressWords(m), x + 452, row - 24, 200, 48, 40)
 		end
-		local right = x + CARD.w - 34
-		local chest = CHEST[tier]
-		if chest then
-			Opening.picture(ui.image(layer, name .. "Chest", Assets.hangarShelf.chestAtlas, right - 68, row - 30, 68, 60), Looks.chest(chest))
-			right -= 78
+	end
+	local function button(name, paper, x, y, w, lines, size, loud, callback)
+		local box, hit = piece(paper, x, y, w, nil, "ImageButton")
+		hit.Activated:Connect(callback)
+		PaperUI.tapArea(hit).Activated:Connect(callback)
+		local b = paper == "swapTab" and inset(box, 12, 15, 5) or inset(box, 12, 14)
+		for i, line in lines do
+			local step = (b[4] - b[2]) / #lines
+			words(name .. i, line, { b[1], b[2] + step * (i - 1), b[3], b[2] + step * i }, size, "Center", loud)
 		end
-		local reward = PaperUI.loud(ui.words(layer, name .. "Reward", REWARDS[tier], x + 600, row - 24, right - x - 600, 48, 40))
-		reward.TextXAlignment = Enum.TextXAlignment.Right
-		-- Claim beside every card in the same place; Swap under it, only while the mission is still open.
+	end
+
+	-- One mission line: goal, bar and count, reward; its button (Claim! when done, Swap while open) beside it.
+	local function action(name, m, list, index, done, claimed, x, y, w, size)
 		if claimed then
-			ui.button(layer, name .. "Claim", Assets.unlock.buttonCream, "Claimed", BUTTONS, y + 8, 270, 82, 0, function() end, 38)
+			words(name .. "Claimed", "Claimed", { x, y + 30, x + w, y + 70 }, size, "Center")
 		elseif done then
-			ui.button(layer, name .. "Claim", Assets.hangar.buttonGreen, "Claim!", BUTTONS, y + 8, 270, 82, -1, function() api.claim(list, index) end, 44)
+			button(name .. "Claim", "claimPaper", x, y + 2, w, { "Claim!" }, 30, true, function() api.claim(list, index) end)
 		else
-			ui.button(layer, name .. "Claim", Assets.unlock.buttonCream, "Not yet", BUTTONS, y + 8, 270, 82, 0, function() end, 38)
-		end
-		local price = not fixed and not done and api.swapPrice(missions, list, index)
-		if price then
-			ui.button(layer, name .. "Swap", Assets.mainmenu.strip.blue, price == 0 and "Free swap" or ("Swap: " .. PaperUI.commas(price) .. " Paper"),
-				BUTTONS + 5, y + h - 64, 260, 58, 0, function() api.swap(list, index) end, 30)
+			local price = m and api.swapPrice(missions, list, index)
+			if price then
+				button(name .. "Swap", "swapTab", x, y, w, { "Swap", price == 0 and "free" or (PaperUI.commas(price) .. " Paper") }, size, false,
+					function() api.swap(list, index) end)
+			end
 		end
 	end
 
 	local function draw()
-		ui.begin()
-		local paper = ui.image(sheet, "MissionsSheet", floating and Assets.hangarShelf.statsWideUntaped or Assets.hangarShelf.statsWide, 102, 13, 1716, 1054, LEVEL)
-		paper.ScaleType = Enum.ScaleType.Stretch
-		local layer = ui.instance(sheet, "MissionsLayer", "Frame")
-		layer.BackgroundTransparency, layer.Size, layer.ZIndex = 1, UDim2.fromOffset(PaperUI.W, PaperUI.H), 2
-		PaperUI.loud(ui.words(layer, "Title", "Missions", CARD.x, 84, 380, 86, 66))
-		-- Tabs drawn nearer their pictures' own size and shape (Alan 2026-11-18: small and squashed, their edges were rough).
-		for i, name in { "daily", "weekly" } do
-			local on = tab == name
-			ui.button(layer, name .. "Tab", on and Assets.hangar.buttonGreen or Assets.unlock.buttonCream, name == "daily" and "Daily" or "Weekly",
-				CARD.x + (i - 1) * 320, 168, 300, 84, on and -1 or 1, function() tab = name; draw() end, 44)
-		end
-		ui.button(layer, "Close", Assets.mainmenu.boxRed, "X", 1633, 144, 87, 87, 1, function() api.back() end, 50)
+		if layer then layer:Destroy() end
+		layer, z = Instance.new("Frame"), 1
+		layer.Name, layer.BackgroundTransparency, layer.Size, layer.ZIndex = "Planner", 1, UDim2.fromOffset(PaperUI.W, PaperUI.H), 1
+		layer.Parent = sheet
+		-- the open book in its two pictures (split down the spiral), and the title strip
+		local bs = 1475 / 1493
+		image("BookLeft", art.bookLeft, 125 - PAD * bs, 100 - PAD * bs, 766 * bs, 887 * bs).ScaleType = Enum.ScaleType.Stretch
+		image("BookRight", art.bookRight, 125 + (766 - PAD) * bs, 100 - PAD * bs, 767 * bs, 887 * bs).ScaleType = Enum.ScaleType.Stretch
+		local ts = 870 / 2067
+		image("Title", art.title, 398 - PAD * ts, -8 - PAD * ts, 2107 * ts, 2107 * ts * 211 / 1024).ScaleType = Enum.ScaleType.Stretch
+		local box
+		local xb = image("CloseBox", Assets.mainmenu.boxRed, 1466, 70, 86, 86 * 184 / 187)
+		local x = Instance.new("ImageButton")
+		x.Name, x.BackgroundTransparency, x.Image, x.Size, x.ZIndex = "Close", 1, "", UDim2.fromScale(1, 1), xb.ZIndex
+		x.Parent = xb
+		x.Activated:Connect(function() api.back() end)
+		PaperUI.tapArea(x).Activated:Connect(function() api.back() end)
+		words("CloseX", "X", { 1480, 84, 1538, 142 }, 60, "Center", true)
+
+		-- Today
+		box = piece("labelGreen", 176, 154, 258, 94)
+		words("Today", "Today", inset(box, 22, 12), 64, "Center", true)
+		local now = workspace:GetServerTimeNow()
 		if missions then
-			local now = workspace:GetServerTimeNow()
-			local reset = tab == "daily" and (missions.day + 1) * 86400 or ((missions.week + 1) * 7 - 3) * 86400
-			local timer = ui.words(layer, "Timer", "New missions in " .. left(math.max(0, math.floor(reset - now))), 990, 182, 620, 48, 36)
-			timer.TextXAlignment = Enum.TextXAlignment.Right
-			local step = CARD.h[tab] + CARD.gap[tab]
-			for i, m in missions[tab] do card(layer, (tab == "daily" and "Daily" or "Weekly") .. i, m, tab, i, CARD.y + (i - 1) * step) end
-			if tab == "weekly" then card(layer, "Fixed", nil, "fixed", 1, CARD.y + #missions.weekly * step, true) end
+			box = piece("labelCream", 446, 178, 338, 76)
+			words("DailyTimer", "New missions in " .. left(math.max(0, math.floor((missions.day + 1) * 86400 - now))), inset(box, 20, 10), 36)
+			for i, m in missions.daily do
+				local y = ({ 292, 486, 652 })[i] or 652
+				local done = finished(m)
+				piece(({ "rowA", "rowB", "rowC" })[i] or "rowA", 168, y, 604)
+				piece("tickBox", 188, y + 40, 48)
+				if done then piece("tick", 186, y + 30, 62) end
+				words("Daily" .. i .. "Goal", MissionsScreen.describe(m), { 256, y + 20, 640, y + 64 }, 34, "Left", true)
+				local now_, target, fraction = MissionsScreen.counts(m)
+				local bw = done and 250 or 276
+				bar("Daily" .. i, 255, y + 78, bw, 34, fraction)
+				words("Daily" .. i .. "Count", PaperUI.commas(now_) .. " / " .. PaperUI.commas(target) .. (m.kind == "feat" and m.count > 1 and " matches" or ""),
+					{ 255 + bw + 10, y + 78, 640, y + 112 }, 26, "Left")
+				if not done then words("Daily" .. i .. "Reward", REWARDS[m.tier], { 260, y + 118, 640, y + 152 }, 27, "Left") end
+				action("Daily" .. i, m, "daily", i, done, m.claimed, done and 650 or 646, y + (done and 40 or 46), done and 118 or 116, 25)
+			end
 		end
-		if message ~= "" then
-			local note = ui.words(layer, "MissionMessage", message, CARD.x, 958, BUTTONS + 270 - CARD.x, 40, 30)
-			note.TextXAlignment = Enum.TextXAlignment.Center
+
+		-- This week
+		box = piece("labelGreen", 858, 150, 312, 94)
+		words("ThisWeek", "This week", inset(box, 22, 12), 60, "Center", true)
+		local GX, GY, GW = 892, 254, 612
+		local grid = piece("daysGrid", GX, GY, GW)
+		local LINES = { 10, 124, 230, 334, 437, 544, 648, 761 } -- the drawn grid's own lines (of 772): cells follow them
+		local edge = {}
+		for i, v in LINES do edge[i] = GX + v * GW / 772 end
+		local today = missions and (missions.day + TIME.monday_offset) % TIME.days_per_week + 1
+		for i, day in DAYS do
+			words("Day" .. i, day, { edge[i] + 6, grid[2] + 8, edge[i + 1] - 6, grid[2] + 50 }, 32)
+			if missions and missions.calendar:sub(i, i) == "1" then
+				image("Star" .. i, Assets.results.goldStar, (edge[i] + edge[i + 1]) / 2 - 20, grid[2] + 54, 40)
+			end
 		end
-		ui.finish()
+		if today then
+			local cw = edge[today + 1] - edge[today] - 14
+			piece("circle", edge[today] + 7, grid[2] + 29 - cw * 137 / 210 / 2, cw)
+		end
+		if missions then
+			local top = grid[4] + 6
+			local rows = table.clone(missions.weekly)
+			table.insert(rows, false) -- the fixed "Finish 15 daily missions"
+			for i, m in rows do
+				local y = top + (i - 1) * 115
+				local fixed = m == false
+				local tier = fixed and "fixed" or m.tier
+				local done = fixed and missions.dailiesDone >= 15 or not fixed and finished(m)
+				local claimed = fixed and missions.fixedClaimed or not fixed and m.claimed
+				local open = not done and not fixed
+				piece(({ "rowA", "rowB", "rowC" })[(i - 1) % 3 + 1], 866, y, 676, 112)
+				words("Weekly" .. i .. "Goal", fixed and "Finish 15 daily missions" or MissionsScreen.describe(m),
+					{ 902, y + 18, open and 1350 or 1510, y + 46 }, 27, "Left", true)
+				local fraction = fixed and math.min(missions.dailiesDone, 15) / 15 or select(3, MissionsScreen.counts(m))
+				bar("Weekly" .. i, 904, y + 52, 280, 20, fraction)
+				words("Weekly" .. i .. "Count", fixed and (math.min(missions.dailiesDone, 15) .. " / 15") or progressWords(m),
+					{ 1196, y + 51, 1360, y + 77 }, 23, "Left")
+				if PAPER_ONLY[tier] then
+					image("Weekly" .. i .. "Paper", Assets.shop.iconPaperSmall, 904, y + 72, 38)
+				elseif CHEST[tier] then
+					Opening.picture(image("Weekly" .. i .. "Chest", Assets.hangarShelf.chestAtlas, 904, y + 73, 36), Looks.chest(CHEST[tier]))
+				end
+				words("Weekly" .. i .. "Reward", REWARDS[tier], { 950, y + 75, 1360, y + 101 }, 24, "Left")
+				action("Weekly" .. i, (not fixed) and m, fixed and "fixed" or "weekly", fixed and 1 or i, done, claimed, 1374, y + 18, 128, 24)
+			end
+			box = piece("labelCream", 1004, top + 4 * 115 + 2, 390, 64)
+			words("WeeklyTimer", "New missions in " .. left(math.max(0, math.floor(((missions.week + 1) * 7 - 3) * 86400 - now))), inset(box, 16, 10), 31)
+		end
+		if message ~= "" then words("MissionMessage", message, { 200, 838, 760, 876 }, 24) end
 	end
 
 	function self.update(player, profile)
@@ -202,14 +331,9 @@ function MissionsScreen.new(playerGui, api)
 		message = player:GetAttribute("MenuMessage") or ""
 		draw()
 	end
-	function self.open(which) tab = which or "daily"; draw() end
-	-- Opened from the desk (Alan 2026-12-04): only the sheet, over the live game; no board, no dimming, no tape.
-	function self.float(on)
-		cover.BackgroundTransparency = on and 1 or 0
-		local board = cover:FindFirstChild("Backdrop")
-		if board then board.Visible = not on end
-		if floating ~= on then floating = on; draw() end
-	end
+	function self.open() draw() end
+	-- Opened from the desk (Alan 2026-12-04): over the live game, no dimming.
+	function self.float(on) cover.BackgroundTransparency = on and 1 or 0.45 end
 	draw()
 	return self
 end

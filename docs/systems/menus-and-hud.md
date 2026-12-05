@@ -19,8 +19,15 @@ corner pieces (the desk's stat sheet is one, `DeskHangar`), rewrapping their wor
 (`ScreenFit.place` returns it). Notebook strips keep their file's shape (`PaperUI.keepShape`): a phone's shorter strip
 shows both torn ends at true size meeting in the middle instead of squashed soft. Open: Alan's look on his phone view.
 Missions redo (2026-12-04, [decision](../decisions/2026-12-04-missions-redo-and-overlays.md)): Alan picked the two-page
-"Mission Planner" (`.planning/missions/planner/planner-1-swaps.png`); its pieces are cut (`.planning/missions/planner/pieces/`),
-not laid out, uploaded or built; it and the Treasure Map will open as overlays over the main menu.
+"Mission Planner" (`.planning/missions/planner/planner-1-swaps.png`). **Built 2026-12-04, not yet seen by Alan in Play:**
+`MissionsScreen` is the planner (Today and This week side by side, no tabs; a Swap tab per open mission, Claim! when
+done, "Claimed" after; the calendar stars the days a daily was finished and circles today). Its places are
+`.planning/missions/planner/preview.py`'s, in the concept's pixels; `pack.py` packs the pieces with their shadows into
+five pictures (`assets/ui/planner/`, uploaded with Alan's go). Alan's preview notes: every paper casts a shadow, words
+centred on their paper, hand-drawn pieces keep their shape (a paper made shorter loses a band from its middle, never
+squashed), "Earn ... Paper" shows the Paper picture, not a chest. Missions and the Treasure Map open as overlays: the
+main menu stays behind, dimmed (`MenuController` keeps `paper.home` under them), a full-screen blocker catches taps;
+from the desk, over the live game. The map now always uses its own picture without cork or tape.
 
 ## Earlier (2026-11-18)
 **Missions (seen in Studio Play 2026-11-18; Alan: "the mission stuff is good"):** the main menu's Missions sheet has
@@ -209,7 +216,7 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/shared/AimHelp.luau` | Phone aim help numbers: how far a shot bends to the ring, how much the stick slows over an enemy (tests: `tests/unit/AimHelp.spec.luau`) |
 | `src/client/MenuBoard.luau` | Bulletin-board main menu |
 | `src/client/MissionsDropdown.luau` | The desk's Missions strip under "Switch to presets" and Rewards: a drop-down on see-through tracing paper of your missions and progress with a Daily/Weekly switch, a red "!" while one waits to be claimed; tap again to fold (view only); on a PC the list is drawn smaller when the room under the strip is shorter than its paper (82% since Rewards sits above it) |
-| `src/client/MissionsScreen.luau` | The Missions sheet from the main menu: Daily and Weekly tabs, a construction-paper card per mission coloured by difficulty, with goal, progress and reward, Claim and Swap beside it ([missions decision](../decisions/2026-11-18-daily-and-weekly-missions.md)) |
+| `src/client/MissionsScreen.luau` | Missions, the "Mission Planner" overlay: Today and This week pages, each mission's goal, crayon bar, count and reward, Swap / Claim! papers, the week's calendar ([redo decision](../decisions/2026-12-04-missions-redo-and-overlays.md)) |
 | `src/client/Hangar.luau`, `src/client/DeskHangar.luau` | Main-menu and in-game hangar; `Hangar.warmSkins` loads every skin's photo ahead in the background ([performance](performance.md)) |
 | `src/client/SettingsScreen.luau`, `src/client/Options.luau` | Settings screen and applying settings |
 | `src/client/PauseScreen.luau` | In-match clipboard menu |

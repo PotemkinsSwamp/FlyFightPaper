@@ -79,7 +79,13 @@ local function at(along)
 end
 
 function TreasureMap.new(playerGui, api)
-	local cover, sheet = PaperUI.screen(playerGui, "TreasureMap", Assets.mainmenu.bg)
+	-- An overlay (Alan 2026-12-04): the main menu stays behind it, dimmed; the map's own picture without the cork round it.
+	local cover, sheet = PaperUI.screen(playerGui, "TreasureMap", {})
+	cover.Parent.DisplayOrder = 11
+	-- It catches every tap, so the menu's buttons behind can't be pressed through it; only its X goes back.
+	local blocker = Instance.new("TextButton")
+	blocker.Name, blocker.Text, blocker.BackgroundTransparency, blocker.AutoButtonColor = "Blocker", "", 1, false
+	blocker.Size, blocker.ZIndex, blocker.Parent = UDim2.fromScale(1, 1), 0, cover
 	local ids = Assets.playtime.map
 	local self = { frame = cover }
 
@@ -105,12 +111,12 @@ function TreasureMap.new(playerGui, api)
 	-- At the desk in a match (Alan 2026-11-29): only the map, over the live game. No board behind it, no dimming, and
 	-- the sheet's own picture without the cork round it or the tape ("no piece of tape, just the map"). Called before
 	-- the map is shown.
+	-- Over the main menu it is an overlay too (Alan 2026-12-04): the same map with no cork or tape, the menu dimmed.
 	function self.float(on)
-		cover.BackgroundTransparency = on and 1 or 0
-		local board = cover:FindFirstChild("Backdrop")
-		if board then board.Visible = not on end
-		for i, tile in tiles do tile.Image = (on and ids.floatTiles or ids.tiles)[i] or "" end
+		cover.BackgroundTransparency = on and 1 or 0.45
+		for i, tile in tiles do tile.Image = ids.floatTiles[i] or "" end
 	end
+	self.float(false)
 	for _, name in { "title", "start" } do piece(name) end
 	-- The concept's footer ("A new map every day.") went with the daily map (the map starts over at the treasure, Alan
 	-- 2026-12-01); its place holds the daily gift's door (docs/plan/DAILY-GIFT-PLAN.md): the taped cream button, quieter than
