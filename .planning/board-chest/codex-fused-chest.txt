@@ -1,0 +1,24 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The attached picture, ref-four-chests.png, shows the four treasure chests of a kids' paper-plane game, each built from paper craft materials and seen in three-quarter view from the front-left and a little above:
+- top left, Paper chest: cream ruled notebook paper (pale blue lines, one red margin line), folded paper straps, a paper clasp;
+- top right, Sticker chest: red-pink paper with pink straps and stickers on it (a red apple, a yellow pencil, a purple planet with a ring, small yellow sparkle stars);
+- bottom left, Blue Ribbon chest: teal paper with corrugated cardboard straps and a big blue prize ribbon rosette on the front;
+- bottom right, Golden Star chest: yellow-orange paper, gold foil trim over the arched lid, navy straps and a big raised gold star on the front.
+
+Draw ONE new chest that is a fusion of all four, in exactly the same paper-craft look, lighting and three-quarter view:
+- the same chest shape (arched lid, box, straps round the middle, folded corner pieces);
+- the box and lid made of the cream ruled notebook paper of the Paper chest;
+- gold foil trim over the arched lid like the Golden Star chest;
+- straps round the middle in corrugated cardboard like the Blue Ribbon chest;
+- on the front, in the middle where the clasp is, the gold star of the Golden Star chest, with the blue ribbon rosette's two blue tails hanging below it;
+- two or three of the Sticker chest's stickers stuck on the lid and box (the apple, the pencil, the planet), the same stickers;
+- every piece clean, crisp edges, no text, no letters, no numbers.
+
+Draw it TWICE, side by side on one sheet, the same chest at the same size and position in each half:
+1. left: the chest shut;
+2. right: the SAME chest with its lid bumped up a little, as if something inside pushed it: the lid lifted about 10 degrees at the front, a thin dark gap between lid and box, a faint warm golden light showing in the gap only. Everything else identical to the left one.
+
+One picture, 1536x1024, fully TRANSPARENT background, each chest alone and complete in its half, as large as fits, with at least 60 pixels of empty transparent space round each chest and between them. No ground, no drop shadow, no sparkles or glow outside the gap.
+
+When done, say in one line that the picture is generated and anything you could not keep the same.

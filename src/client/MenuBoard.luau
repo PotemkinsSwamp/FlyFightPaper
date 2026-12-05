@@ -11,7 +11,7 @@ local Economy = require(Root.Shared.EconomyRules)
 local EconomyConfig = require(Root.Generated.Economy)
 local Board = {}
 
--- actions = { play, hangar, settings, tutorial, prestige, shop (Studio only, may be nil), missions, emotes, rewards }
+-- actions = { play, hangar, settings, tutorial, prestige, shop (Studio only, may be nil), missions, emotes, rewards, chests }
 function Board.new(playerGui, actions)
 	local cover, sheet = PaperUI.screen(playerGui, "MenuBoard", Art.bg)
 	local image, button = PaperUI.image, PaperUI.button
@@ -65,6 +65,60 @@ function Board.new(playerGui, actions)
 			PaperUI.phone(strip.Label, { TextSize = 46 })
 		end
 	end
+	-- The chests (Alan 2026-12-04): the four chests in one, on a yellow Chests strip between the plane and the strips; a
+	-- count of earned chests waiting on its lid. It hops and thuds as if something inside wants out, the lid bumping up a
+	-- crack at each landing (.planning/board-chest/preview-hop.mp4); silent (Alan). Both halves of its picture: shut, bumped.
+	local CW, CH = 200, 187
+	local feet = UDim2.fromOffset(1232 + CW / 2, 728 + CH)
+	local chest = Instance.new("ImageButton")
+	chest.Name, chest.Image, chest.BackgroundTransparency, chest.AnchorPoint = "Chest", Art.boardChest, 1, Vector2.new(0.5, 1)
+	chest.ImageRectSize, chest.Position, chest.Size, chest.Parent = Vector2.new(512, 479), feet, UDim2.fromOffset(CW, CH), buttons
+	table.insert(pieces, chest)
+	local chestsStrip = button(buttons, "Chests", Art.strip.yellow, "Chests", 1232, 900, 200, 69, 2, function() actions.chests() end, 34)
+	table.insert(pieces, chestsStrip)
+	PaperUI.phone(chestsStrip.Label, { TextSize = 46 })
+	chest.Activated:Connect(function() actions.chests() end)
+	PaperUI.tapArea(chest).Activated:Connect(function() actions.chests() end)
+	local badge = Instance.new("Frame") -- a red count on the lid's corner (a number, not colour alone)
+	badge.Name, badge.AnchorPoint, badge.Position, badge.Size = "Count", Vector2.new(0.5, 0.5), UDim2.fromScale(0.85, 0.14), UDim2.fromOffset(40, 40)
+	badge.BackgroundColor3, badge.Visible, badge.ZIndex, badge.Parent = Color3.fromRGB(214, 60, 52), false, 3, chest
+	Instance.new("UICorner", badge).CornerRadius = UDim.new(0.5, 0)
+	local ring = Instance.new("UIStroke", badge)
+	ring.Color, ring.Thickness, ring.ApplyStrokeMode = Color3.fromRGB(255, 246, 226), 3, Enum.ApplyStrokeMode.Border
+	local countText = Instance.new("TextLabel")
+	countText.Name, countText.BackgroundTransparency, countText.Size, countText.FontFace = "Number", 1, UDim2.fromScale(1, 1), PaperUI.font
+	countText.TextSize, countText.TextColor3, countText.ZIndex, countText.Parent = 31, Color3.new(1, 1, 1), 4, badge
+	local numberEdge = Instance.new("UIStroke", countText)
+	numberEdge.Color, numberEdge.Thickness = PaperUI.INK, 1.5
+	local waiting = 0
+	local function hop(height)
+		local start = os.clock()
+		while chest.Parent do
+			local t = os.clock() - start
+			if t > 0.45 then break end
+			local lift, squash, turn, lid = 0, 0, 0, false
+			if t < 0.14 then lift = height * (1 - (1 - t / 0.14) ^ 2) -- up
+			elseif t < 0.26 then lift = height * (1 - ((t - 0.14) / 0.12) ^ 2) -- down
+			else -- the thud: squashed, a shake, the lid bumped up a crack
+				local u = (t - 0.26) / 0.19
+				squash, turn, lid = 1 - u, 3 * math.sin(u * math.pi * 3) * (1 - u), u < 0.6
+			end
+			chest.Position = feet - UDim2.fromOffset(0, lift)
+			chest.Size = UDim2.fromOffset(CW * (1 + 0.07 * squash), CH * (1 - 0.12 * squash))
+			chest.Rotation, chest.ImageRectOffset = turn, Vector2.new(lid and 512 or 0, 0)
+			task.wait()
+		end
+		chest.Position, chest.Size, chest.Rotation, chest.ImageRectOffset = feet, UDim2.fromOffset(CW, CH), 0, Vector2.zero
+	end
+	local shownAt = 0 -- (no hop while the board's pieces pop in)
+	cover:GetPropertyChangedSignal("Visible"):Connect(function() shownAt = os.clock() end)
+	task.spawn(function() -- two hops, then a rest: every 3 s while chests wait, every 10 s with none
+		while chest.Parent do
+			task.wait(waiting > 0 and 3 or 10)
+			if cover.Visible and os.clock() - shownAt > 1.5 then hop(26); hop(14) end
+		end
+	end)
+
 	-- The friends tag (FriendsTag, Alan 2026-11-30): under the strips (bigger on a phone).
 	local friendsTag = require(script.Parent.FriendsTag).new(sheet)
 	friendsTag.Size, friendsTag.Position, friendsTag.Rotation = UDim2.fromOffset(173, 60), UDim2.fromOffset(CARD_X + ProfileCard.W / 2, STRIP_Y + 2 * (STRIP_H + 2) + 36), -1
@@ -203,6 +257,10 @@ function Board.new(playerGui, actions)
 			ChestArtwork.picture(c, { id = i <= thanked and EconomyConfig.friends.inviter_chests[i] or "paper" })
 			c.ImageColor3, c.ImageTransparency = i <= thanked and Color3.new(1, 1, 1) or Color3.fromRGB(125, 125, 125), i <= thanked and 0 or 0.35
 		end
+		local stock = profile and profile.chests and profile.chests.stock or {}
+		waiting = 0
+		for _, n in stock do waiting += n end
+		badge.Visible, countText.Text = waiting > 0, waiting > 9 and "9+" or tostring(waiting)
 		local routing = player:GetAttribute("Routing") == true
 		moving.Text = player:GetAttribute("MenuMessage") or ""
 		if routing then play.Label.Text = "Starting..." elseif os.clock() - pressedAt >= 3 then play.Label.Text = "Play" end

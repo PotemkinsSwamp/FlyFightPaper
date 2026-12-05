@@ -74,7 +74,7 @@ function RewardNotice.offer(profile)
 		local lines = { many and "You didn't claim some rewards, so we kept them for you." or "You didn't claim a reward, so we kept it for you.",
 			"You received: " .. table.concat(parts, ", ") .. "." }
 		if count > 0 then
-			table.insert(lines, "You can find " .. (count > 1 and "them" or "it") .. " in the Hangar under Chests.")
+			table.insert(lines, "Tap the chest on the main menu to open " .. (count > 1 and "them" or "it") .. ".")
 			waitingTold = true
 		end
 		kept = {}
@@ -85,7 +85,7 @@ function RewardNotice.offer(profile)
 		if count == 0 then return end
 		local one = count == 1
 		show({ one and "You have a chest waiting!" or "You have chests waiting!", words,
-			"Find " .. (one and "it" or "them") .. " in the Hangar under Chests." })
+			"Tap the chest on the main menu to open " .. (one and "it" or "them") .. "." })
 	end
 end
 

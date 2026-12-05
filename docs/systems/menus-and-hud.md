@@ -115,6 +115,11 @@ title and the paper plane (he rejected growing it up and left, which pushed the 
 two by two under it and the friends tag under them, the same on PC and phone; the head shot sits 16% low so no sky
 shows under the shoulders; the classroom photo is off.
 Seen in Studio 2026-12-04 (PC and DevPhone); waiting on Alan's look.
+The board's chest (Alan 2026-12-04): one chest made of all four (Codex picture, `assets/ui/mainmenu/ready/board-chest.png`,
+shut and lid-bumped side by side) on a yellow "Chests" strip between the plane and the Shop strips, a red count of the
+earned chests waiting on its lid. It hops twice and thuds, the lid bumping up a crack at each landing, every 3 s while
+chests wait and every 10 s with none; silent (Alan). A tap opens `ChestsScreen`, the Hangar's chest shelf over the
+main menu; the Hangar has no Chests button any more. Preview and video: `.planning/board-chest/`.
 Settings: the steering bar runs 0.2-1.8 with the default 1 in the middle (was 0.2-3; older saves above 1.8 fly at
 1.8, Alan 2026-10-28). Menu pictures drawn as 3D cards lift their words to the card's layer (a word under the card
 was hidden: the Hangar shelf's "Range" tab looked like a blank second Back). A phone tap area is sized from the
@@ -220,7 +225,8 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/shared/TouchWords.luau` | Phone wording: "Click" becomes "Tap", "hold left click" "hold FIRE", key hints like [Space] go; TouchControls rewrites every text on screen with it on a touch screen (tests: `tests/unit/TouchWords.spec.luau`, which also checks every lesson's text) |
 | `src/shared/AimHelp.luau` | Phone aim help numbers: how far a shot bends to the ring, how much the stick slows over an enemy (tests: `tests/unit/AimHelp.spec.luau`) |
 | `src/client/MenuBoard.luau` | Bulletin-board main menu |
-| `src/client/RewardNotice.luau` | The yellow note over the main menu: missions the game paid without a Claim! (the server's `takeKept`, sent once in the profile view), then once a visit any earned chests waiting in the Hangar ([redo decision](../decisions/2026-12-04-missions-redo-and-overlays.md)) |
+| `src/client/ChestsScreen.luau` | The chest shelf (`HangarChests`) over the main menu, opened by the board's chest; skin chests first, Skins/Trails inside; X back to the menu |
+| `src/client/RewardNotice.luau` | The yellow note over the main menu: missions the game paid without a Claim! (the server's `takeKept`, sent once in the profile view), then once a visit any earned chests waiting ([redo decision](../decisions/2026-12-04-missions-redo-and-overlays.md)) |
 | `src/client/MissionsScreen.luau` | Missions, the "Mission Planner" overlay: Today and This week pages, each mission's goal, crayon bar, count and reward, Swap / Claim! papers, the week's calendar ([redo decision](../decisions/2026-12-04-missions-redo-and-overlays.md)) |
 | `src/client/Hangar.luau`, `src/client/DeskHangar.luau` | Main-menu and in-game hangar; `Hangar.warmSkins` loads every skin's photo ahead in the background ([performance](performance.md)) |
 | `src/client/SettingsScreen.luau`, `src/client/Options.luau` | Settings screen and applying settings |

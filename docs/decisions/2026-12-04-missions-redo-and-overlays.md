@@ -20,7 +20,11 @@
   you. You received: ... You can find it in the Hangar under Chests."); once a visit, chests still waiting get a
   note too. The notice itself isn't saved: paid and left before it showed = reward kept, note missed (Alan's OK). The
   Hangar's "Skin chests"/"Trail chests" button is just "Chests" (it opens on the page's own side, Skins/Trails
-  inside). Why: the
+  inside). Then (same evening) the chests left the Hangar for the main menu: one chest made of all four on a yellow
+  "Chests" strip by the plane, with a count; it hops and thuds as if something inside wants out, no sound (Alan:
+  "there should be no sound"); a tap opens the chest shelf over the menu, and the notes now say "Tap the chest on the
+  main menu to open it". My call (Decisions to review): it hops every 3 s while chests wait, every 10 s with none.
+  Why: the
   prize comes at the moment it was earned, and the player's own pick inside a random prize helps (player-psychology
   P1, medium). Also: after a chest opens, no "You found" sheet in the Hangar (it showed through behind the opening and
   spoiled it); the desk's Missions strip opens the planner on a PC too (the drop-down list is gone).

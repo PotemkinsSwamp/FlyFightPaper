@@ -10,6 +10,7 @@ return {
 	mainmenu = {
 		bg = { "rbxassetid://86213401449162", "rbxassetid://139161444944451", "rbxassetid://70484091614246", "rbxassetid://92701816112270" }, -- background split into 2x2 tiles (top-left, top-right, bottom-left, bottom-right)
 		title = "rbxassetid://103734128810118",
+		boardChest = "rbxassetid://99983879246500", -- the board's chest: shut | lid bumped, 512 x 479 each (Alan 2026-12-04)
 		strip = { yellow = "rbxassetid://81270758839816", blue = "rbxassetid://127387145271610", green = "rbxassetid://102293582971435", red = "rbxassetid://84891639571797" },
 		card = "rbxassetid://89622531819348",
 		-- One white construction-paper card cut neatly with scissors, tinted per difficulty (MissionsScreen; Alan 2026-11-18).

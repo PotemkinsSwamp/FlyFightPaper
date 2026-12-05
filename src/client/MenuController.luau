@@ -25,6 +25,7 @@ local Looks=require(Root.Shared.LooksRules)
 local PlaneLooks=require(script.Parent.PlaneLooks)
 local FirstVisit=require(script.Parent.FirstVisit)
 local RewardNotice=require(script.Parent.RewardNotice)
+local ChestsScreen=require(script.Parent.ChestsScreen)
 local Menu={}
 function Menu.start()
  local player=Players.LocalPlayer
@@ -73,6 +74,7 @@ function Menu.start()
   missions=function()Menu.show("missions")end,
   emotes=function()Menu.show("emotes")end, -- the Emotes page (docs/plan/EMOTE-SHOP-PLAN.md)
   rewards=function()Menu.show("playtime")end, -- the Treasure Map
+  chests=function()Menu.show("chests")end, -- the board's chest: the chest shelf over the menu
  })
  local settingsScreen=SettingsScreen.new(gui.Parent,{
   save=function(settings)action:FireServer("settings",settings);Options.apply(settings)end,
@@ -142,7 +144,8 @@ function Menu.start()
   claim=function()action:FireServer("claimDailyGift","claim")end,
   save=function()action:FireServer("claimDailyGift","save")end,
   drop=function()action:FireServer("claimDailyGift","drop")end})
- local paper={home=board,settings=settingsScreen,hangar=hangarScreen,pause=pauseScreen,shop=shopScreen,emotes=emoteScreen,queued=waitScreen,missions=missionsScreen,playtime=mapScreen,gift=giftScreen}
+ local chestsScreen=ChestsScreen.new(gui.Parent,{action=action,back=function()home()end})
+ local paper={home=board,settings=settingsScreen,hangar=hangarScreen,pause=pauseScreen,shop=shopScreen,emotes=emoteScreen,queued=waitScreen,missions=missionsScreen,playtime=mapScreen,gift=giftScreen,chests=chestsScreen}
  Unlock.start({
   seen=function(level)action:FireServer("unlocksSeen",level)end,
   seenLevel=function()return state.profile and state.profile.unlocksSeen or 0 end,
@@ -180,7 +183,7 @@ render=function()
    -- The Gift Calendar pops up over the menu or map it came from (Alan 2026-12-02); after a first match, over the game.
    or key=="gift" and (state.giftFrom and paper[state.giftFrom] or not state.fromDesk and paper.home)
    -- Missions and the Treasure Map are overlays too (Alan 2026-12-04): the main menu stays behind them, dimmed.
-   or (key=="missions" or key=="playtime") and not state.fromDesk and paper.home
+   or (key=="missions" or key=="playtime" or key=="chests") and not state.fromDesk and paper.home
   for _,screen in pairs(paper) do if screen~=current and screen~=under then screen.frame.Visible=false end end
   if current==mapScreen then mapScreen.float(state.fromDesk==true) end -- from the desk: just the map, over the live game
   if current==missionsScreen then missionsScreen.float(state.fromDesk==true) end -- the same for Missions (Alan 2026-12-04)
