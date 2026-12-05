@@ -151,7 +151,7 @@ local function missionRewardText(reward)
  local chest=reward.sticker and "Sticker chest" or reward.blue_ribbon and "Blue Ribbon chest"
  if chest then
   table.insert(units,chest)
-  return "Claimed: "..table.concat(units,", ").."! Open it under Chests."
+  return "Claimed: "..table.concat(units,", ").."!"
  end
  return "Claimed: "..table.concat(units,", ")
 end

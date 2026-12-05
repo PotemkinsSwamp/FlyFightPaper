@@ -213,8 +213,8 @@ function MissionsScreen.new(playerGui, api)
 	end
 
 	-- One mission line: goal, bar and count, reward; its button (Claim! when done, Swap while open) beside it.
-	-- A chest mission's Claim! asks "Skin chest or Trail chest?" and opens it right here, over the planner; Later keeps it
-	-- in the Hangar as before (Alan 2026-12-04). The Treasure Map's prize note: same yellow paper, same buttons.
+	-- A chest mission's Claim! asks "Skin chest or Trail chest?" and opens it right here, over the planner; no "Later": the
+	-- chest is opened there (Alan 2026-12-04).
 	local pending -- the chest mission whose Claim! was tapped: { list, index, chest base }
 	local choice = Instance.new("TextButton") -- dims the planner and catches its taps while the note is up
 	choice.Name, choice.Text, choice.AutoButtonColor, choice.BorderSizePixel = "ChestChoice", "", false, 0
@@ -238,11 +238,10 @@ function MissionsScreen.new(playerGui, api)
 	local base
 	local function pick(id)
 		choice.Visible = false
-		if id then api.openChest(id) end
+		api.openChest(id)
 	end
-	PaperUI.button(note, "Skin", Assets.hangar.buttonGreen, "Skin", 250, 156, 220, 84, -1, function() pick(base) end, 54)
-	PaperUI.button(note, "Trail", Assets.hangar.buttonGreen, "Trail", 490, 156, 220, 84, 1, function() pick("trail_" .. base) end, 54)
-	PaperUI.button(note, "Later", Assets.hangar.buttonRed, "Later", 730, 156, 220, 84, -1, function() pick(nil) end, 54)
+	PaperUI.button(note, "Skin", Assets.hangar.buttonGreen, "Skin", 290, 156, 280, 84, -1, function() pick(base) end, 54)
+	PaperUI.button(note, "Trail", Assets.hangar.buttonGreen, "Trail", 630, 156, 280, 84, 1, function() pick("trail_" .. base) end, 54)
 	local function ask(chest)
 		base = chest
 		Opening.picture(chestPicture, Looks.chest(chest))

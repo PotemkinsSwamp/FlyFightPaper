@@ -13,7 +13,8 @@
   (it was 1). Each finished daily still counts toward "Finish 15 daily missions". Dev menu: "Finish one daily".
 - Mission chests open on Claim (later the same day; built 2026-12-04, waiting on Alan's Play check): Alan couldn't find a chest he'd won (it waited in
   Hangar under Skins or Trails, one chest shown on both pages). Claim! on a chest mission asks "Skin chest or Trail
-  chest?" (and "Later", which keeps it in the Hangar as before) and opens it right there over the planner. Why: the
+  chest?" and opens it right there over the planner. No "Later" button (Alan, on the first picture): the chest is
+  always opened there. Why: the
   prize comes at the moment it was earned, and the player's own pick inside a random prize helps (player-psychology
   P1, medium). Also: after a chest opens, no "You found" sheet in the Hangar (it showed through behind the opening and
   spoiled it); the desk's Missions strip opens the planner on a PC too (the drop-down list is gone).

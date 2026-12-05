@@ -22,9 +22,8 @@ Missions redo (2026-12-04, [decision](../decisions/2026-12-04-missions-redo-and-
 "Mission Planner" (`.planning/missions/planner/planner-1-swaps.png`). **Built 2026-12-04, not yet seen by Alan in Play:**
 `MissionsScreen` is the planner (Today and This week side by side, no tabs; a Swap tab per open mission, Claim! when
 done, "Claimed" after; the calendar stars the days a daily was finished and circles today). A chest mission's Claim!
-then asks "Skin chest or Trail chest?" on a yellow mission-row paper over the planner (Skin, Trail, Later); Skin or
-Trail opens the earned chest right there (`api.openChest`, the same server action as the binder), Later leaves it in
-the Hangar. Its places are
+then asks "Skin chest or Trail chest?" on a yellow mission-row paper over the planner (Skin or Trail, no Later: Alan
+2026-12-04) and opens the earned chest right there (`api.openChest`, the same server action as the binder). Its places are
 `.planning/missions/planner/preview.py`'s, in the concept's pixels; `pack.py` packs the pieces with their shadows into
 five pictures (`assets/ui/planner/`, uploaded with Alan's go). Alan's preview notes: every paper casts a shadow, words
 centred on their paper, hand-drawn pieces keep their shape (a paper made shorter loses a band from its middle, never
