@@ -75,20 +75,16 @@ function MissionsScreen.describe(m)
 	return base .. gear .. mode
 end
 
--- Progress: the level bar's hand-drawn frame and green crayon fill (LevelBar), the frame at its own thin shape
--- (799 x 79). Returns the bar's height.
-function MissionsScreen.bar(ui, parent, name, x, y, w, fraction)
-	local h = math.floor(w * 79 / 799 + 0.5)
-	-- (ZIndex set, not left to the order they were made: Roblox draws equal siblings in no fixed order)
-	local frame = ui.image(parent, name .. "Bar", Assets.results.xpFrame, x, y, w, h)
-	frame.ScaleType, frame.ZIndex = Enum.ScaleType.Stretch, 1
-	local fill = ui.image(parent, name .. "Fill", Assets.results.xpFill, x + w * 0.02, y + h * 0.17, w * 0.96 * math.clamp(fraction, 0, 1), h * 0.66)
-	fill.ScaleType, fill.Visible, fill.ZIndex = Enum.ScaleType.Stretch, fraction > 0, 2
-	return h
-end
-
 local function goalOf(m) return m.action == "minutes" and m.kind == "total" and m.count * 60 or m.count end
 local function finished(m) return m.progress >= goalOf(m) end
+-- A mission waiting to be claimed (the desk strip's red "!").
+function MissionsScreen.ready(missions)
+	if not missions or not missions.daily then return false end
+	for _, list in { missions.daily, missions.weekly or {} } do
+		for _, m in list do if not m.claimed and finished(m) then return true end end
+	end
+	return (missions.dailiesDone or 0) >= 15 and not missions.fixedClaimed
+end
 -- Where a mission stands as the player reads it: done so far, the number to reach, and the bar's fill. Minutes read in
 -- minutes; while a match is played a one-match goal shows that match's running count, "5 / 9" (Alan 2026-11-18).
 function MissionsScreen.counts(m)

@@ -152,7 +152,7 @@ local function lookCards(content, ctx)
 		local worn = item.id == on
 		local card = button(content, item.id, worn and Art.cardSelectedWide or Art.cardWide, "", x, y, 262, 120, 0, function()
 			game.Players.LocalPlayer:SetAttribute("MenuMessage", nil)
-			state.tryLook, state.chestReward = item, nil
+			state.tryLook = item
 			ctx.render()
 		end)
 		if state.tryLook == item then
@@ -221,9 +221,8 @@ local function lookControls(content, ctx, about)
 		end
 		return nil
 	end
-	local prize = state.chestReward and state.chestReward.skin == item
-	button(content, "CancelTry", Art.buttonRed, prize and (kind == "skin" and "See skins" or "See trails") or "Cancel", 995, 980, 240, 70, -1, function()
-		state.tryLook, state.chestReward = nil, nil
+	button(content, "CancelTry", Art.buttonRed, "Cancel", 995, 980, 240, 70, -1, function()
+		state.tryLook = nil
 		ctx.render()
 	end, 40)
 	if item.id == saved(ctx)[kind] and PlaneLooks.devSkin == nil and player:GetAttribute("DevTrail") == nil then
@@ -252,7 +251,6 @@ function Customize.draw(content, ctx)
 	local image, words, button = ctx.ui.image, ctx.ui.words, ctx.ui.button
 	local state, builder, draft = ctx.state, ctx.builder, ctx.draft
 	Chests.receive(ctx)
-	local prize = state.chestReward and state.tryLook == state.chestReward.skin
 	local title = image(content, "TitleTape", Assets.ingame.tapeLabel, 400, 21, 900, 123) -- the tape's own shape
 	PaperUI.loud(words(title, "Label", ctx.classes and "Skins & trails" or ctx.range and "Range Customize" or "Customize", 0, 0, 900, 123, ctx.range and 72 or 88)).TextXAlignment = Enum.TextXAlignment.Center
 
@@ -264,7 +262,7 @@ function Customize.draw(content, ctx)
 			function()
 				if tab.slot == state.slot then return end
 				state.turn = true
-				state.slot, state.trying, state.tryLook, state.chestReward = tab.slot, nil, nil, nil
+				state.slot, state.trying, state.tryLook = tab.slot, nil, nil
 				ctx.render()
 			end, PaperUI.isPhone() and 50 or 40)
 		t.ImageColor3, t.ZIndex = tab.tint, 0
@@ -289,9 +287,7 @@ function Customize.draw(content, ctx)
 	local looks = state.slot == "skin" or state.slot == "trail"
 	local definitions = looks and {} or ctx.catalog.structuresBySlot[state.slot] or (state.slot == "weapons" and ctx.catalog.weapons) or ctx.catalog.utilities
 	local gear = state.slot == "weapons"
-	if prize then
-		Chests.reward(content, ctx)
-	elseif looks then
+	if looks then
 		lookCards(content, ctx)
 	end
 	local cardH, top = gear and 120 or 205, gear and 236 or 245 -- gear cards start where the others do, inside the page

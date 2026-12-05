@@ -7,8 +7,8 @@ Every screen is made of classroom crafts: a bulletin-board main menu, a kraft-fo
 **Phones and the desk (2026-12-04, Alan's phone-view notes; seen in Claude's Play on iPhone 16 Pro Max / 17 Pro and 1080p):**
 the desk's Repair / Fresh plane / Full refold / Customize sit at the bottom right, Customize level with LAUNCH (PC too,
 `DeskHangar` `rightUsed`); on a phone the friends tag sits above Repair (`FriendsTag`), the four left strips are 420 x 112
-and 124 apart, the Missions strip opens the Missions sheet floating over the game (`MissionsScreen.float`, X back to the
-game; the untaped sheet `stats-wide-untaped.png` is made, not uploaded), the Menu button is a narrow yellow scrap
+and 124 apart, the Missions strip (PC too since 2026-12-04; the PC drop-down list is gone) opens the Mission Planner
+over the game (`MissionsScreen.float`, X back to the game; a red "!" on the strip while a mission waits to be claimed), the Menu button is a narrow yellow scrap
 (`settings.tag`) whose tap area calls `Menu.pause`, and the match strip is one line in the middle, as big as the room
 beside the Menu allows, as the lilac paper pencil ([decision](../decisions/2026-12-04-match-timer-pencil.md); `hud.pencilEnds`,
 `hud.pencilMiddle`, `FlightHUD` `layPencil`): tip, paper ends and eraser keep their shape, the plain middle repeats,
@@ -27,7 +27,8 @@ five pictures (`assets/ui/planner/`, uploaded with Alan's go). Alan's preview no
 centred on their paper, hand-drawn pieces keep their shape (a paper made shorter loses a band from its middle, never
 squashed), "Earn ... Paper" shows the Paper picture, not a chest. Missions and the Treasure Map open as overlays: the
 main menu stays behind, dimmed (`MenuController` keeps `paper.home` under them), a full-screen blocker catches taps;
-from the desk, over the live game. The map now always uses its own picture without cork or tape.
+from the desk, over the live game. After a chest opens, the Hangar binder stays where it was (no "You found" sheet:
+it showed through behind the opening; Alan 2026-12-04). The map now always uses its own picture without cork or tape.
 
 ## Earlier (2026-11-18)
 **Missions (seen in Studio Play 2026-11-18; Alan: "the mission stuff is good"):** the main menu's Missions sheet has
@@ -215,7 +216,6 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/shared/TouchWords.luau` | Phone wording: "Click" becomes "Tap", "hold left click" "hold FIRE", key hints like [Space] go; TouchControls rewrites every text on screen with it on a touch screen (tests: `tests/unit/TouchWords.spec.luau`, which also checks every lesson's text) |
 | `src/shared/AimHelp.luau` | Phone aim help numbers: how far a shot bends to the ring, how much the stick slows over an enemy (tests: `tests/unit/AimHelp.spec.luau`) |
 | `src/client/MenuBoard.luau` | Bulletin-board main menu |
-| `src/client/MissionsDropdown.luau` | The desk's Missions strip under "Switch to presets" and Rewards: a drop-down on see-through tracing paper of your missions and progress with a Daily/Weekly switch, a red "!" while one waits to be claimed; tap again to fold (view only); on a PC the list is drawn smaller when the room under the strip is shorter than its paper (82% since Rewards sits above it) |
 | `src/client/MissionsScreen.luau` | Missions, the "Mission Planner" overlay: Today and This week pages, each mission's goal, crayon bar, count and reward, Swap / Claim! papers, the week's calendar ([redo decision](../decisions/2026-12-04-missions-redo-and-overlays.md)) |
 | `src/client/Hangar.luau`, `src/client/DeskHangar.luau` | Main-menu and in-game hangar; `Hangar.warmSkins` loads every skin's photo ahead in the background ([performance](performance.md)) |
 | `src/client/SettingsScreen.luau`, `src/client/Options.luau` | Settings screen and applying settings |

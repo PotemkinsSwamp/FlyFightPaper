@@ -317,23 +317,16 @@ function DeskHangar.new(playerGui, api)
 	PaperUI.phone(rewards, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 572) })
 	PaperUI.phone(rewards.Label, { TextSize = 46 })
 	require(script.Parent.TreasureMap).notify(rewards, 44, 64)
-	-- Missions at a glance (Alan 2026-11-18): under Rewards, a strip that drops down a list of your missions and
-	-- their progress (MissionsDropdown); tap it again to fold it. Cream, so it doesn't read as the orange switch. The list
-	-- starts at the strips' left edge, clear of the cork (Alan: it touched the loadouts' cork).
-	local missionsList
-	-- Measured on the art's visible edges (Fit pictures leave clear margins): a sliver of about 10 between strips,
-	-- about 6 between the strip and the list (Alan 2026-11-18: close, just a sliver).
-	-- On a phone there is no room for the list over the runway (Alan 2026-12-04: it ran under LAUNCH, unreadable):
-	-- the strip opens the Missions sheet instead.
+	-- Missions (Alan 2026-12-04): the strip opens the Mission Planner over the game, on a PC as on a phone (the
+	-- drop-down list it used to open on a PC is gone). Cream, so it doesn't read as the orange switch.
 	local missionsStrip = button(left, "Missions", Assets.unlock.buttonCream, "Missions", 226, 580, 300, 96, -1, function()
-		if PaperUI.isPhone() then require(script.Parent.MenuController).show("missions", true) else missionsList.toggle() end
+		require(script.Parent.MenuController).show("missions", true)
 	end, 36)
 	PaperUI.phone(missionsStrip, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 696) })
 	PaperUI.phone(missionsStrip.Label, { TextSize = 46 })
-	missionsList = require(script.Parent.MissionsDropdown).new(left, missionsStrip, 232, 671, 1060, function()
-		api.round:FireServer("profile")
-	end)
-	PaperUI.phone(missionsList.panel, { Position = UDim2.fromOffset(232, 792) })
+	-- A red "!" on the strip's corner while a mission is waiting to be claimed (a shape and a word, not colour alone).
+	local missionsFlag = PaperUI.bang(missionsStrip, 44, 64)
+	missionsFlag.Visible = false
 	-- Invite friends (Alan 2026-11-30, docs/decisions/2026-11-30-bring-friends.md): under Missions, Roblox's invite
 	-- window. The cream strip tinted sky blue, a colour of its own. Hidden where Roblox says you can't invite (Studio
 	-- shows it so it can be checked). The Missions list drops down over it.
@@ -368,7 +361,7 @@ function DeskHangar.new(playerGui, api)
 	end
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
 		if profile and profile.presets then showPresets(profile.presets) end
-		if profile and profile.missions then missionsList.update(profile.missions) end
+		if profile and profile.missions then missionsFlag.Visible = require(script.Parent.MissionsScreen).ready(profile.missions) end
 	end)
 
 	-- What the next refold flies: the picked class, or the picked build.
@@ -433,7 +426,7 @@ function DeskHangar.new(playerGui, api)
 	-- Called by the HUD every 0.1 s: shown while the plane is in its hangar.
 	function self.update(plane, visible)
 		cover.Visible = visible
-		if not visible then shownPlane = nil; missionsList.close(); return end
+		if not visible then shownPlane = nil; return end
 		local skin = PlaneLooks.devSkin
 		if skin == nil then skin = plane:GetAttribute("Skin") end
 		if skin ~= worn then

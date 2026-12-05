@@ -68,7 +68,6 @@ function Chests.show(ctx, tier, family, id, page, previewPrice)
 	end
 	if not selected then return end
 	ctx.state.chestPanel = {selected = selected, page = page, previewPrice = previewPrice}
-	ctx.state.chestReward = nil
 	game.Players.LocalPlayer:SetAttribute("MenuMessage", nil)
 	ctx.render()
 end
@@ -87,33 +86,9 @@ function Chests.receive(ctx)
 		return
 	end
 	if panel.expected == nil or wallet.opened <= panel.expected then return end
-	local item = Looks.item(wallet.lastSkin)
+	-- The opening itself shows the prize; the binder stays where it was (Alan 2026-12-04: no "You found" sheet after
+	-- it, it showed through behind the opening and spoiled it; the player finds and wears the prize in the binder).
 	state.chestPanel = nil
-	if item and ctx.profile.looks.owned[item.id] and wallet.lastChest == panel.selected.id then
-		state.chestReward = {chest = panel.selected, skin = item, refund = wallet.lastRefund or 0}
-		state.tryLook, state.slot, state.focusLook = item, item.kind, item.id
-	end
-end
-
-function Chests.reward(content, ctx)
-	local ui, reward = ctx.ui, ctx.state.chestReward
-	local paper = ui.image(content, "PrizePaper", Assets.unlock.sheet, 720, 220, 480, 625, 0)
-	paper.ScaleType = Enum.ScaleType.Stretch
-	paper.ZIndex = 2
-	center(PaperUI.loud(ui.words(paper, "Title", reward.refund > 0 and "Already owned" or "You found", 50, 65, 390, 72, 45)))
-	chestPicture(ui, paper, reward.chest, 104, 136, 288, 240)
-	local name = center(PaperUI.loud(ui.words(paper, "Skin", reward.skin.name, 54, 378, 379, 77, 53)))
-	name.TextWrapped, name.TextScaled = true, true
-	local cap = name:FindFirstChildOfClass("UITextSizeConstraint") or Instance.new("UITextSizeConstraint", name)
-	cap.MaxTextSize = 54
-	center(ui.words(paper, "Tier", TIER_NAMES[reward.skin.tier] .. " " .. reward.skin.kind, 55, 466, 380, 58, 39))
-	local extra = reward.skin.trail and Looks.item(reward.skin.trail)
-	if reward.refund > 0 then
-		center(PaperUI.loud(ui.words(paper, "Refund", "+" .. paperValue(reward.refund), 48, 530, 388, 57, 38)))
-	elseif extra then
-		local trail = center(ui.words(paper, "Trail", "Includes " .. extra.name, 48, 530, 388, 48, 30))
-		trail.TextWrapped = true
-	end
 end
 
 local function go(ctx, page)
