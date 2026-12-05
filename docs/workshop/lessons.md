@@ -1530,3 +1530,18 @@ Back to [HOME](../HOME.md)
 - **A new client module into Studio without Rojo:** create the ModuleScript first (execute_luau), then
   `tools/studio_push.py`; it only sets Source on a path that exists. `src/first/UIAssets.luau` in Studio was stale this
   session (no `profile`): push it too when a new picture id is used.
+
+## Building a menu from cut pieces (the Mission Planner, 2026-12-04)
+- **A hand-drawn piece is never given both a width and a height.** Squashing the days grid, a cream note, the X box
+  and the Thu circle to fit a box made them look "stretched and stupid" (Alan). Scale by width only; to make a torn
+  paper shorter, leave out a band across its middle and keep both torn edges (`cut_middle` in
+  `.planning/missions/planner/preview.py`, the two-part `piece()` in `MissionsScreen`).
+- **A Slice ImageLabel with ImageRectOffset drew the wrong rows of the sheet** (the profile bar came out as an empty
+  bracket). Build a long bar from three labels instead: two ends at their own shape, the middle stretched.
+- **Studio Edit can draw a screen without Play:** clone `StarterPlayerScripts.FlyFightPaper` into Workspace, require
+  the screen from the clone with `StarterGui` as its PlayerGui and pretend data, `screen_capture`, then delete the
+  clone, the screen and `StarterGui.SafeArea`. Edit's require cache keeps an old `UIAssets`: copy the fresh one's keys
+  in (`for k, v in require(UIAssets:Clone()) do cached[k] = v end`). A shared rules spec runs the same way on a
+  cloned `ReplicatedStorage.FlyFightPaper` with the spec's path rewritten. Looks still need Alan's Play.
+- **Torn pieces carry a few clear pixels round their paper:** placed "at" a margin line, they left a visible gap.
+  Check the edge on a zoomed screenshot and close it there.
