@@ -135,6 +135,8 @@ function DevTools.menu()
 			{ function()
 				return player:GetAttribute("DevMissionNextMatch") and "Mission next match (set)" or "Mission next match"
 			end, function() round("devMissionNextMatch") end, studio = true },
+			-- Same as Rewards' "Next day": unclaimed finished dailies are paid and told at the main menu ("we kept it").
+			{ "Next day (kept rewards)", function() round("devNextDay") end, studio = true },
 		} },
 		-- Kept in case Alan wants them back (2026-12-04).
 		{ "Old", {
