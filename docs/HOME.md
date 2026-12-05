@@ -20,6 +20,7 @@ otherwise.
 - [Milestones](plan/MILESTONES.md): stages, quality bars and Alan's ★ gates.
 - [Ideas not yet planned](plan/IDEAS.md)
 - [Release backlog](plan/RELEASE-BACKLOG.md): everything before the beta, every Wings Fight idea with a lean, being decided with Alan
+- [Beta roadmap](plan/BETA-ROADMAP.md) (draft, waiting on Alan): what the public beta must have, what waits for Update 1, the telemetry list
 - [Progress every day plan](plan/PROGRESS-EVERY-DAY-PLAN.md) (draft, waiting on Alan): weapon mastery with shot looks, level-up rewards, a free starting skin, chests as the earned route to looks
 - [Tutorial plan](plan/TUTORIAL-PLAN.md) (draft, waiting on Alan)
 - [Hangar plan](plan/HANGAR-PLAN.md) (draft, waiting on Alan)
