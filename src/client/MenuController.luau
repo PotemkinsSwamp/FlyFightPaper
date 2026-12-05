@@ -251,18 +251,20 @@ render=function()
    menu=function()if not Tutorial.quit() then action:FireServer("withdraw",true) end;overlay(false);home()end})
  end
  Root:GetAttributeChangedSignal("CardRead"):Connect(function()
-  if not state.giftHeld or not Root:GetAttribute("CardRead") then return end
-  state.giftHeld=nil
+  -- (a first visit's first match: the gift held back at the menu, or a match joined while the arrows lead)
+  if not (state.giftHeld or state.firstMatch) or not Root:GetAttribute("CardRead") then return end
+  local held=state.giftHeld
+  state.giftHeld,state.firstMatch=nil,nil
   task.delay(3,function() -- (a moment to read the card)
    local today,gift=Clock.now()//86400,state.profile and state.profile.dailyGift
-   if gift and gift.lastDay<today and player:GetAttribute("InMatch") then state.giftFrom,state.giftAsked=nil,today;Menu.show("gift",true) end
+   if held and gift and gift.lastDay<today and player:GetAttribute("InMatch") then state.giftFrom,state.giftAsked=nil,today;Menu.show("gift",true) end
    -- Then "What next?" (piece 7), once the gift is put away: Learn more is the Pause menu's Training, Main menu its Leave.
    while state.overlay and player:GetAttribute("InMatch") do task.wait(0.3) end
    if player:GetAttribute("InMatch") then Menu.whatNext() end
   end)
  end)
  if autoPlay then task.defer(function() Loading.town(function()action:FireServer("join")end) end) end
- player:GetAttributeChangedSignal("InMatch"):Connect(function()if player:GetAttribute("InMatch") then Tutorial.arriving=false end;state.screen="home";state.overlay=false;Root:SetAttribute("OverlayOpen",false);render()end)
+ player:GetAttributeChangedSignal("InMatch"):Connect(function()if player:GetAttribute("InMatch") then Tutorial.arriving=false;state.firstMatch=FirstVisit.isNew() end;state.screen="home";state.overlay=false;Root:SetAttribute("OverlayOpen",false);render()end)
  -- (never stuck without a menu: if the lesson hasn't started in 20 s, the menu shows after all)
  if Tutorial.arriving then task.delay(20,function() if Tutorial.arriving then Tutorial.arriving=false;render() end end) end
  player:GetAttributeChangedSignal("ProfileStatus"):Connect(render)
