@@ -12,7 +12,8 @@ game; the untaped sheet `stats-wide-untaped.png` is made, not uploaded), the Men
 (`settings.tag`) whose tap area calls `Menu.pause`, and the match strip is one line in the middle, as big as the room
 beside the Menu allows, as the lilac paper pencil ([decision](../decisions/2026-12-04-match-timer-pencil.md); `hud.pencilEnds`,
 `hud.pencilMiddle`, `FlightHUD` `layPencil`): tip, paper ends and eraser keep their shape, the plain middle repeats,
-the paper grows to its words (48, thin dark edge) and the gold star's room in 1st place. Match tips (2026-12-04, [slim in flight](../decisions/2026-12-04-match-tips-slim-in-flight.md)):
+the paper grows to its words (48, thin dark edge) and the gold star's room in 1st place, and never shrinks while
+only the numbers change (Alan's phone 2026-12-04: digits differ in width, so the timer pulsed every second). Match tips (2026-12-04, [slim in flight](../decisions/2026-12-04-match-tips-slim-in-flight.md)):
 dark letters with a white edge (Alan: white on yellow looked bad); in flight a slim strip (no title, small tape) under the match strip; at the desk the full note; both keep between the
 corner pieces (the desk's stat sheet is one, `DeskHangar`), rewrapping their words to the free width
 (`ScreenFit.place` returns it). Notebook strips keep their file's shape (`PaperUI.keepShape`): a phone's shorter strip
@@ -92,8 +93,9 @@ Level bar with next unlock in the hangar under the plane and on the results card
 stats note became the quick profile card (`ProfileCard`, 2026-12-04, [decision](../decisions/2026-12-04-quick-profile-card.md)):
 built from the uploaded pieces at the preview's places, the head shot on the sky, live name, rank badge, level, XP bar,
 next unlock and four stats; names cut out of cream paper by stacked stroked copies plus a rounded band (smooth edge,
-not torn). Roblox sizes Kalam by its whole line, so preview word sizes x 1.594. Prestige sits in the "My profile"
-strip's place at max level; "My profile" is a label until its page exists. Board (Alan 2026-12-04, after his first look): card 15%
+not torn). Roblox sizes Kalam by its whole line, so preview word sizes x 1.594. No "My profile" strip for now (Alan
+2026-12-04: the profile page comes with prestige in an update); the card ends under the stats (its picture's middle
+rows squeezed). At max level the Prestige button takes the "Next" line's place. Board (Alan 2026-12-04, after his first look): card 15%
 bigger (`ProfileCard.SCALE`), grown down and to the right from its top-left corner (1460, 215) so it stays clear of the
 title and the paper plane (he rejected growing it up and left, which pushed the plane out of its spot); the four strips
 two by two under it and the friends tag under them, the same on PC and phone; the head shot sits 16% low so no sky

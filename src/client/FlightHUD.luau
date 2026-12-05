@@ -224,11 +224,17 @@ function HUD.start(getPlane, action)
 	star.AnchorPoint, star.Visible, star.ZIndex = Vector2.new(0.5, 0.5), false, 5
 	-- Lays the pencil out round its words (and the gold star's room in 1st place). Runs when the words or the place
 	-- change; `starRoom` is set by the round's news below.
-	local starRoom, laidOut = false, nil
+	-- The paper never shrinks while only the numbers change (Alan 2026-12-04, a phone: the timer "pulsates": Kalam's
+	-- digits differ in width, so "4:59" -> "4:58" resized the pencil every second); new words start it afresh.
+	local starRoom, laidOut, shape, widest = false, nil, nil, 0
 	local function layPencil()
 		local h = PaperUI.isPhone() and 88 or 92
 		local screen = roundWords.AbsoluteSize.Y > 0 and roundWords.Size.Y.Offset / roundWords.AbsoluteSize.Y or 1
 		local textW = math.ceil(roundWords.TextBounds.X * screen)
+		local now = string.gsub(roundWords.Text, "%d", "0")
+		if now ~= shape then shape, widest = now, 0 end
+		textW = math.max(textW, widest)
+		widest = textW
 		local key = textW .. "|" .. h .. "|" .. tostring(starRoom)
 		if key == laidOut then return end
 		laidOut = key

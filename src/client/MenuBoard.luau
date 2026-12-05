@@ -76,8 +76,8 @@ function Board.new(playerGui, actions)
 	if actions.rewards then TreasureMap.notify(buttons.Rewards, 30, 64) end
 	-- Prestige (docs/systems/economy-and-shop.md): a button on the stats card at max level, then a confirm sheet that
 	-- says what goes and what stays; holding the button for two seconds confirms, so it can't happen by accident.
-	-- (on the card, in the "My profile" strip's place)
-	local prestigeButton = button(card.frame, "Prestige", Art.strip.red, "Prestige", 80, 425, 220, 56, -2, function() end, 32)
+	-- (on the card, in the "Next" line's place under the XP bar)
+	local prestigeButton = button(card.frame, "Prestige", Art.strip.red, "Prestige", 110, 226, 160, 42, -2, function() end, 28)
 	local confirm = Instance.new("Frame")
 	confirm.Name, confirm.BackgroundColor3, confirm.BackgroundTransparency = "PrestigeConfirm", Color3.fromRGB(20, 14, 8), 0.45
 	confirm.Size, confirm.Visible, confirm.ZIndex, confirm.Parent = UDim2.fromOffset(PaperUI.W, PaperUI.H), false, 5, sheet
@@ -255,7 +255,7 @@ function Board.new(playerGui, actions)
 		prestigeButton.Visible = level == EconomyConfig.level_cap
 			and (player:GetAttribute("Prestige") or 0) < (EconomyConfig.prestige_max or 10)
 		if not prestigeButton.Visible then confirm.Visible = false end
-		for _, piece in card.strip do piece.Visible = not prestigeButton.Visible end
+		card.nextLine.Visible = not prestigeButton.Visible
 		local routing = player:GetAttribute("Routing") == true
 		moving.Text = player:GetAttribute("MenuMessage") or ""
 		if routing then play.Label.Text = "Starting..." elseif os.clock() - pressedAt >= 3 then play.Label.Text = "Play" end

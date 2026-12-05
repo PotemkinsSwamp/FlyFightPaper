@@ -17,13 +17,16 @@ local Art = UIAssets.profile
 local ProfileCard = {}
 -- Drawn 15% bigger than the preview's game size (Alan 2026-12-04: the board had too much empty space).
 ProfileCard.SCALE = 1.15
-ProfileCard.W, ProfileCard.H = 380 * ProfileCard.SCALE, 492 * ProfileCard.SCALE -- the card's paper on the board
+-- The card ends under the stats (no "My profile" strip until the profile page comes with prestige in an update, Alan
+-- 2026-12-04): CARD_H in preview pixels, the picture's plain middle rows squeezed to fit (its torn ends keep their shape).
+local CARD_H = 894
+ProfileCard.W, ProfileCard.H = 380 * ProfileCard.SCALE, CARD_H / 2 * ProfileCard.SCALE -- the card's paper on the board
 
 local SHEETS = { card = Art.card, pieces1 = Art.pieces1, pieces2 = Art.pieces2 }
 local PIECES = { -- name = { sheet, x, y, w, h } (ProfileCardLayout.txt)
 	card = { "card", 0, 0, 796, 1019 }, photoFrame = { "pieces1", 0, 0, 302, 315 }, sky = { "pieces1", 308, 0, 236, 234 },
 	levelPanel = { "pieces1", 0, 321, 726, 219 }, stat3 = { "pieces1", 0, 546, 376, 158 }, stat4 = { "pieces1", 382, 546, 376, 157 },
-	stat1 = { "pieces1", 0, 710, 376, 156 }, stat2 = { "pieces1", 382, 710, 376, 153 }, profileStrip = { "pieces1", 0, 872, 566, 120 },
+	stat1 = { "pieces1", 0, 710, 376, 156 }, stat2 = { "pieces1", 382, 710, 376, 153 }, 
 	clipBack = { "pieces1", 572, 872, 73, 120 }, clipFront = { "pieces1", 651, 872, 73, 120 },
 	iconDowned = { "pieces1", 730, 872, 124, 111 }, iconFlag = { "pieces1", 860, 872, 100, 100 },
 	barEmpty = { "pieces2", 0, 0, 676, 98 }, barOutline = { "pieces2", 0, 104, 640, 62 }, barFill = { "pieces2", 0, 172, 626, 59 },
@@ -102,7 +105,7 @@ end
 -- parent: the menu sheet; x, y: the card's top-left on it.
 function ProfileCard.new(parent, x, y)
 	local card = Instance.new("Frame")
-	card.Name, card.BackgroundTransparency, card.Size = "ProfileCard", 1, UDim2.fromOffset(380, 492)
+	card.Name, card.BackgroundTransparency, card.Size = "ProfileCard", 1, UDim2.fromOffset(380, CARD_H / 2)
 	card.AnchorPoint, card.Position = Vector2.new(0.5, 0.5), UDim2.fromOffset(x + ProfileCard.W / 2, y + ProfileCard.H / 2)
 	card.Parent = parent
 	local grow = Instance.new("UIScale")
@@ -110,7 +113,8 @@ function ProfileCard.new(parent, x, y)
 	-- The clip's short leg behind the card, the rest in front of the photo (Alan 2026-12-04).
 	local CLIP_X, CLIP_Y = 62, -12
 	piece(card, "clipBack", CLIP_X, CLIP_Y)
-	piece(card, "card", 0, 0, nil, nil, true)
+	local paper = piece(card, "card", 0, 0, nil, CARD_H + 2 * PAD, true)
+	paper.ScaleType, paper.SliceCenter, paper.SliceScale = Enum.ScaleType.Slice, Rect.new(0, 200, 796, 900), 0.5
 	-- Photo: the sky fills the window and runs under the frame; the player's head shot on it; the frame; the clip.
 	local WIN_X, WIN_Y, WIN_W, WIN_H = 83, 79, 185, 183
 	piece(card, "sky", WIN_X - 20, WIN_Y - 20, WIN_W + 40, WIN_H + 40)
@@ -165,21 +169,10 @@ function ProfileCard.new(parent, x, y)
 		local words = PaperUI.ink(card, "Label", label, P(left), P(sy + 84), P(right - left), P(SQ_H - 92), T(36))
 		PaperUI.fitWords(words, P(right - left))
 	end
-	-- "My profile" on the concept's light blue strip, pinned at both ends; one pin holds the card to the board.
-	-- ponytail: a label until the full "My profile" page exists (queued after this card).
-	local STRIP_W, STRIP_Y = 460, 862
-	local stripH = 120 * (STRIP_W + 2 * PAD) / 566 - 2 * PAD
-	local sx = (760 - STRIP_W) / 2
-	local strip = piece(card, "profileStrip", sx, STRIP_Y, STRIP_W + 2 * PAD, stripH + 2 * PAD, true)
-	local stripWords = PaperUI.loud(PaperUI.words(card, "MyProfile", "My profile", P(sx + 64), P(STRIP_Y + 8), P(STRIP_W - 128), P(stripH - 16), T(52)))
-	stripWords.TextXAlignment = Enum.TextXAlignment.Center
-	local pins = {
-		PaperUI.image(card, "PinLeft", UIAssets.hud.pinBlue, P(sx + 14), P(STRIP_Y + stripH / 2 - 20), P(40), P(40)),
-		PaperUI.image(card, "PinRight", UIAssets.hud.pinBlue, P(sx + STRIP_W - 54), P(STRIP_Y + stripH / 2 - 20), P(40), P(40)),
-	}
+	-- One pin holds the card to the board.
 	PaperUI.image(card, "PinTop", UIAssets.hud.pinBlue, P(365), P(-22), P(52), P(52))
 
-	local self = { frame = card, strip = { strip, stripWords, pins[1], pins[2] } }
+	local self = { frame = card, nextLine = nextLine }
 	local player = Players.LocalPlayer
 	task.spawn(function()
 		local ok, id = pcall(Players.GetUserThumbnailAsync, Players, math.max(player.UserId, 1), Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size420x420)
