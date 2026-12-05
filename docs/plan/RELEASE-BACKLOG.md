@@ -54,7 +54,7 @@ suggestion: **Take**, **Adapt** (take the idea, change the form), **Skip**, **As
 | D1 | Military ranks; the badge by every name (scoreboard, kill feed, card) | Levels 1-50, seen only by you | **Decided:** ranks you can see |
 | D2 | One title covers several ranks ("Lieutenant: ranks 9-11") | — | **Take** with D1; titles are Alan's |
 | D3 | PROMOTED! screen: badge, title, +900 coins, next unlock, all at once | Unlock backpack | **Adapt:** our backpack becomes the rank-up moment |
-| D4 | Every rank-up pays coins; a free boost pair every 5 ranks | Levels pay nothing, they open parts | **Ask** (new numbers) |
+| D4 | Every rank-up pays coins; a free boost pair every 5 ranks | Levels pay nothing, they open parts | **In the [progress every day plan](PROGRESS-EVERY-DAY-PLAN.md)** (Alan 2026-12-05), waiting on his OK |
 | D5 | "Next unlock" panel as a checklist with ticks | Level bar with next unlock | **Adapt:** a sticky note with crayon ticks |
 | D6 | "Compare with yours": green and red pieces on each stat bar | Hangar stats | **Take** if ours lacks it |
 | D7 | Camos earned by folds with one plane (25 kills = bronze) | Skins from chests and the shop | **Ask:** kill-count looks, later |
@@ -120,6 +120,7 @@ the end,** once the game stops getting features ([decision](../decisions/2026-12
 | H7 | Studio's AI block builder for models | Blender | **Adapt:** quick rough stand-ins for sizing only |
 | H8 | — (Alan's own, 2026-12-03) | The kids at the desks sit still, "lifeless like dolls" | **Decided (backlog, later):** room liveliness: each seated kid gets idle moves (looking around, doodling on the desk, drawing a picture), seen as you fly past; a how-it-works note first |
 | H9 | — | Two Mythical skins (Dragon, Origami Crane), each with its trail | **Before launch (Alan 2026-12-05):** make the Mythicals worth about $15-20: something special beyond the look, including their own guns and how their shots come out. Ideas and numbers to Alan first |
+| H10 | — | 8 Common, 8 Rare, 5 Legendary, 2 Mythical skins | **Later (Alan 2026-12-05):** more Common and Rare skins and about 4 more Mythicals, so chests and the shop have enough to give and sell ([progress plan](PROGRESS-EVERY-DAY-PLAN.md)) |
 
 ## I. Fairness and running the beta
 | # | Theirs | Ours | My lean |
