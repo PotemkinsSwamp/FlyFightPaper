@@ -423,7 +423,7 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | File | What it does |
 |---|---|
 | `src/shared/EconomyRules.luau` | Points to Paper and XP, bonuses, levels, purchases |
-| `tools/pacing.py` | The pacing test (backlog D9): Paper and XP a day for a sparing, average and keen player, when each weapon, all parts and a skin come within reach; `--match` and `--boxes` try lower earnings |
+| `tools/pacing.py` | The pacing test (backlog D9): Paper and XP a day for a sparing, average and keen player, when each weapon, all parts and a skin come within reach; `--match`, `--boxes`, `--treasure`, `--gift`, `--missions`, `--weekly`, `--xp` and `--parts` try other numbers; it also prints the longest wait for something new |
 | `src/shared/CommerceRules.luau` | Shop products and 2x passes |
 | `src/shared/PlaytimeRules.luau` | Playtime map stops, claims, starting over and treasure chest prizes |
 | `src/shared/TallyMarks.luau` | Draws the 20 tally marks (four bundles of five, the fifth across) as thin tilted strokes, returns `set(marks, faint)` and each mark's frames: pencil on the report card's top box (`RoundEnd`); `carve`: only the marks held, scratched rough into a desk (each stroke its own angle, a kink, a shadow line inside and a lit lip; `DeskTally`) |

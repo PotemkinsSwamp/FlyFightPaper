@@ -47,25 +47,25 @@ def day(profile, args):
     laps, rest = divmod(stops, len(play["boxes"]))
     boxes = play["boxes"] * laps + play["boxes"][:rest]
     paper = sum(b.get("paper", 0) for b in boxes if not b.get("chest")) * args.boxes
-    paper += laps * play["chest"]["paper"]["paper"]
+    paper += laps * play["chest"]["paper"]["paper"] * args.treasure
     paper_boost = sum(b.get("paper_seconds", 0) for b in boxes)
     xp_boost = sum(b.get("xp_seconds", 0) for b in boxes)
     # Daily gift: the 28 days averaged; boosts count as doubled match time.
     gift = econ["daily_gift"]["rewards"]
-    paper += sum(g.get("paper", 0) for g in gift) / len(gift)
+    paper += sum(g.get("paper", 0) for g in gift) / len(gift) * args.gift
     paper_boost += sum(g.get("paper_seconds", 0) for g in gift) / len(gift)
     xp_boost += sum(g.get("xp_seconds", 0) for g in gift) / len(gift)
     chests = sum(1 for g in gift if "chest" in g) / len(gift)
     # Matches, with boosts doubling the share of match time they cover, and tally marks (1% a mark, one a match).
     tally = sum(min(i, econ["tally"]["max_marks"]) * econ["tally"]["paper_per_mark"] for i in range(matches)) / max(1, matches)
     paper += matches * match_paper * (1 + tally) + match_paper * min(1, paper_boost / seconds) * matches
-    xp = matches * MATCH_XP * (1 + min(1, xp_boost / seconds))
+    xp = matches * MATCH_XP * (1 + min(1, xp_boost / seconds)) * args.xp
     # Daily missions (easiest first) and, for weekly players, the weekly cards spread over the week.
     tiers = missions["tiers"]
     for t in ["easy", "medium", "hard"][:done]:
-        paper += tiers[t]["reward"]["paper"]; xp += tiers[t]["reward"]["xp"]
+        paper += tiers[t]["reward"]["paper"] * args.missions; xp += tiers[t]["reward"]["xp"] * args.xp
     if weekly and matches * 7 >= sum(tiers[t]["matches"] for t in ("two_day", "three_day", "five_day")):
-        paper += sum(tiers[t]["reward"].get("paper", 0) for t in ("two_day", "three_day", "five_day")) / 7
+        paper += sum(tiers[t]["reward"].get("paper", 0) for t in ("two_day", "three_day", "five_day")) / 7 * args.weekly
         chests += 3 / 7  # two Sticker chests and the Blue Ribbon target
     return {"matches": matches, "paper": paper, "xp": xp, "chests": chests}
 
@@ -78,12 +78,19 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--match", type=float, default=1.0)
     p.add_argument("--boxes", type=float, default=1.0)
+    p.add_argument("--treasure", type=float, default=1.0, help="the playtime map's treasure Paper")
+    p.add_argument("--gift", type=float, default=1.0, help="daily gift Paper")
+    p.add_argument("--missions", type=float, default=1.0, help="daily mission Paper")
+    p.add_argument("--weekly", type=float, default=1.0, help="weekly card Paper")
+    p.add_argument("--xp", type=float, default=1.0, help="all XP")
+    p.add_argument("--parts", type=float, default=1.0, help="part Paper prices")
     args = p.parse_args()
     xp_for = level_xp()
-    parts = [x for k in ("structures", "weapons", "utilities") for x in catalog[k] if x.get("paper_price", 0) > 0]
-    weapons = sorted((w["min_level"], w["paper_price"], w["name"]) for w in catalog["weapons"])
+    parts = [dict(x, paper_price=round(x["paper_price"] * args.parts, -2)) for k in ("structures", "weapons", "utilities")
+             for x in catalog[k] if x.get("paper_price", 0) > 0]
+    weapons = sorted((w["min_level"], round(w["paper_price"] * args.parts, -2), w["name"]) for w in catalog["weapons"])
     tier = looks["tiers"]
-    print(f"Match Paper x{args.match}, playtime boxes x{args.boxes}. One match = {MATCH_SECONDS / 60:.1f} min.\n")
+    print(f"Settings: {vars(args)}. One match = {MATCH_SECONDS / 60:.1f} min.\n")
     for prof in PROFILES:
         d = day(prof, args)
         print(f"== {prof[0]}: {prof[1]} min a day, {d['matches']} matches, {prof[2]} daily mission(s)"
@@ -99,10 +106,23 @@ def main():
             spent += price
             line.append(f"{wname} day {max(level_day(level), first_day(d['paper'], spent))}")
         print("   Weapons, bought in order:", ", ".join(line))
+        # Progress every day (Alan 2026-12-05): every part bought in level order as soon as level and Paper allow;
+        # the days something new arrives (a part or a level), and the longest wait with nothing new.
+        spent, got = 0, set()
+        for x in sorted(parts, key=lambda x: (x["min_level"], x["paper_price"])):
+            spent += x["paper_price"]
+            got.add(max(level_day(x["min_level"]), first_day(d["paper"], spent)))
+        levels = {level_day(l) for l in range(2, 51)}
+        news = sorted(got | levels)
+        gaps = [b - a for a, b in zip(news, news[1:])]
+        print(f"   A new part on {len(got)} different days; the longest wait for a new part "
+              f"{max(b - a for a, b in zip(sorted(got), sorted(got)[1:]))} days; for anything new (part or level) {max(gaps)} days")
         print(f"   Every part ({sum(x['paper_price'] for x in parts):,} Paper): day",
               max(first_day(d["paper"], sum(x["paper_price"] for x in parts)), level_day(max(x["min_level"] for x in parts))))
         print("   One skin at today's Paper: " + ", ".join(f"{t} day {first_day(d['paper'], tier[t]['paper'])}"
               for t in ("common", "rare", "legendary", "mythical")))
+        print("   At the proposed prices (Robux x 20): " + ", ".join(f"{t} {p:,} day {first_day(d['paper'], p)}"
+              for t, p in (("common", 1000), ("rare", 4000), ("legendary", 12000), ("mythical", 24000))))
         dear = max(t.get("paper", 0) for t in emotes["tiers"].values())
         print(f"   The dearest emote ({dear:,} Paper): day {first_day(d['paper'], dear)}\n")
 
