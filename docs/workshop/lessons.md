@@ -1543,5 +1543,13 @@ Back to [HOME](../HOME.md)
   clone, the screen and `StarterGui.SafeArea`. Edit's require cache keeps an old `UIAssets`: copy the fresh one's keys
   in (`for k, v in require(UIAssets:Clone()) do cached[k] = v end`). A shared rules spec runs the same way on a
   cloned `ReplicatedStorage.FlyFightPaper` with the spec's path rewritten. Looks still need Alan's Play.
+- **A dimmer sized to the sheet shows as a dark box** (the chest note over the planner, 2026-12-04, Alan: "What is this
+  black translucent square"): `PaperUI.screen`'s sheet is 1920 x 1080 and wide screens show past it. Dim the cover, or
+  a frame three sheets big (HangarChests' `ChestCover`), or don't dim at all; a see-through button still catches taps.
+- **"paper" means two things in rewards:** a mission reward's `paper` is Paper, a chest stock's `paper` is the Paper
+  chest. A notice that read every chest key off a mission reward said "2,200 Paper chests" (RewardNotice keeps its own
+  mission-chest list). Check the words on a render, not the code.
+- **The Hangar can't be drawn in Edit** (it needs `LocalPlayer` from its first line); the main menu board, the planner,
+  RewardNotice and notes can (clone + `StarterGui`, a `playerGui` stand-in where a module asks for one).
 - **Torn pieces carry a few clear pixels round their paper:** placed "at" a margin line, they left a visible gap.
   Check the edge on a zoomed screenshot and close it there.
