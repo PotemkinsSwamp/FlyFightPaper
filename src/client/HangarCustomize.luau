@@ -479,7 +479,7 @@ function Customize.draw(content, ctx)
 				note = string.format("%s: free at level %d. The numbers show what it changes.", part.name, part.min_level)
 			elseif level < part.min_level then
 				-- Above your level: no Paper buy; "Unlock now" for Robux in its place (Alan 2026-11-12).
-				note = string.format("Level %d, or unlock it now. A prestige takes it back.", part.min_level)
+				note = string.format("Level %d, or unlock it now.", part.min_level)
 				ctx.ui.robuxButton(content, "UnlockNow", 695, 975, 290, 80, "Unlock now", robux, 38, function()
 					ctx.api.action:FireServer("buyProduct", "part_" .. part.id)
 				end)

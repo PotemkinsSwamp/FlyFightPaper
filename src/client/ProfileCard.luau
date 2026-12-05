@@ -113,8 +113,13 @@ function ProfileCard.new(parent, x, y)
 	-- The clip's short leg behind the card, the rest in front of the photo (Alan 2026-12-04).
 	local CLIP_X, CLIP_Y = 62, -12
 	piece(card, "clipBack", CLIP_X, CLIP_Y)
-	local paper = piece(card, "card", 0, 0, nil, CARD_H + 2 * PAD, true)
-	paper.ScaleType, paper.SliceCenter, paper.SliceScale = Enum.ScaleType.Slice, Rect.new(0, 200, 796, 900), 0.5
+	-- The card in two crops of its picture: the top down to SEAM and the bottom, so the paper ends under the stats with
+	-- both torn ends whole (a 9-slice drew it narrower, Alan 2026-12-04). The seam is in the plain blue under the level panel.
+	local SEAM, FULL = 450, 1019
+	local cutRows = FULL - (CARD_H + 2 * PAD)
+	piece(card, "card", 0, 0, nil, SEAM, true).ImageRectSize = Vector2.new(796, SEAM)
+	local bottom = piece(card, "card", 0, SEAM, nil, FULL - SEAM - cutRows, true)
+	bottom.ImageRectOffset, bottom.ImageRectSize = Vector2.new(0, SEAM + cutRows), Vector2.new(796, FULL - SEAM - cutRows)
 	-- Photo: the sky fills the window and runs under the frame; the player's head shot on it; the frame; the clip.
 	local WIN_X, WIN_Y, WIN_W, WIN_H = 83, 79, 185, 183
 	piece(card, "sky", WIN_X - 20, WIN_Y - 20, WIN_W + 40, WIN_H + 40)
@@ -172,7 +177,7 @@ function ProfileCard.new(parent, x, y)
 	-- One pin holds the card to the board.
 	PaperUI.image(card, "PinTop", UIAssets.hud.pinBlue, P(365), P(-22), P(52), P(52))
 
-	local self = { frame = card, nextLine = nextLine }
+	local self = { frame = card }
 	local player = Players.LocalPlayer
 	task.spawn(function()
 		local ok, id = pcall(Players.GetUserThumbnailAsync, Players, math.max(player.UserId, 1), Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size420x420)
@@ -193,7 +198,7 @@ function ProfileCard.new(parent, x, y)
 		fillClip.Size = UDim2.fromOffset(P(626) * (capped and 1 or need and need > 0 and math.clamp(into / need, 0, 1) or 0), P(59))
 		local part = LevelBar.nextUnlock(at)
 		nextLine.Text = part and string.format("Next: %s at level %d", part.name, part.min_level)
-			or capped and prestige < (EconomyConfig.prestige_max or 10) and "Prestige ready!" or "Everything unlocked!"
+			or "Everything unlocked!"
 		Ranks.set(badge, at, prestige)
 		local rank = Ranks.name(at)
 		if rank ~= shownRank then

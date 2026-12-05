@@ -54,7 +54,8 @@ match (Alan 2026-11-11, [shop prices plan](../plan/SHOP-PRICES-PLAN.md): each pa
 price; current packs are listed below). The server save rules for the daily gift, starter bundle, Paper jar, first-buy doubles and daily buy count are built with unit
 tests and run through the Shop window. Other personal shop offers remain in the
 [picks](../decisions/2026-11-12-personal-shop-picks.md).
-Earning, levels, part purchases and prestige work (prestige checked in Studio Play). The shop is a Roblox-style shop window in our paper look
+Earning, levels and part purchases work. Prestige is out of the game until Update 1 ([decision](../decisions/2026-12-04-prestige-in-update-1.md)):
+its save rules stay (checked in Studio Play before), the menu button and the server action are gone. The shop is a Roblox-style shop window in our paper look
 (2026-11-12, [shop screen plan](../plan/SHOP-SCREEN-PLAN.md)), Studio only and practice buys only until go-live. The real Roblox purchase code is built for the fixed products, chest products and part unlocks
 and is switched off: with `mode` "mock" it never talks to Roblox's shop.
 - **Receipts:** a paid boost or Paper pack is added together with its receipt ID in one save change, then the game

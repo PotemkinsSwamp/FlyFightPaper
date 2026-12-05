@@ -13,17 +13,14 @@ function Spec.run()
 		assert(Ranks.next(45) == nil and select(2, Ranks.next(44)) == 1)
 	end)
 	test("bot ranks stay in their skill's span and repeat for the same seed", function()
-		local starred = 0
 		for seed = 1, 400 do
 			for tier, span in { rookie = { 1, 14 }, experienced = { 10, 34 }, ace = { 30, 50 } } do
 				local level, prestige = Ranks.botLevel(tier, seed)
 				assert(level >= span[1] and level <= span[2], tier .. " " .. level)
-				assert(prestige == 0 or tier == "ace" and prestige <= 2, tier .. " prestige " .. prestige)
-				if prestige > 0 then starred += 1 end
+				assert(prestige == 0, tier .. " prestige " .. prestige) -- (no prestige until Update 1, Alan 2026-12-04)
 				assert(select(1, Ranks.botLevel(tier, seed)) == level)
 			end
 		end
-		assert(starred > 60 and starred < 140, "about one ace in four starred: " .. starred)
 	end)
 	test("a badge carries one gold star per prestige", function()
 		local badge = Ranks.badge(27, 2)

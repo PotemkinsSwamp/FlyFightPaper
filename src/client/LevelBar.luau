@@ -5,7 +5,6 @@ local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Art = require(Root.Shared.UIAssets).results
 local Economy = require(Root.Shared.EconomyRules)
 local LEVEL_CAP = require(Root.Generated.Economy).level_cap
-local PRESTIGE_MAX = require(Root.Generated.Economy).prestige_max or 10
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 local PaperUI = require(script.Parent.PaperUI)
 local Ranks = require(Root.Shared.Ranks)
@@ -77,7 +76,7 @@ function LevelBar.new(parent, x, y, w, t, inline, rankGoal)
 		fill.Size = UDim2.fromOffset(fillW * (capped and 1 or need and need > 0 and math.clamp(into / need, 0, 1) or 0), fillH)
 		local part = nextUnlock(at)
 		unlock.Text = part and string.format("Next: %s at level %d", part.name, part.min_level)
-			or capped and prestige < PRESTIGE_MAX and "Prestige ready!" or "Everything unlocked!"
+			or "Everything unlocked!"
 		local nextRank, gap = Ranks.next(at)
 		if rankGoal and nextRank then
 			unlock.Text = string.format("Next rank: %s in %d level%s", nextRank, gap, gap == 1 and "" or "s")

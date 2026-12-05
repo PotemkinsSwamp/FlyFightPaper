@@ -95,7 +95,7 @@ built from the uploaded pieces at the preview's places, the head shot on the sky
 next unlock and four stats; names cut out of cream paper by stacked stroked copies plus a rounded band (smooth edge,
 not torn). Roblox sizes Kalam by its whole line, so preview word sizes x 1.594. No "My profile" strip for now (Alan
 2026-12-04: the profile page comes with prestige in an update); the card ends under the stats (its picture's middle
-rows squeezed). At max level the Prestige button takes the "Next" line's place. Board (Alan 2026-12-04, after his first look): card 15%
+rows squeezed). No Prestige button until Update 1 ([decision](../decisions/2026-12-04-prestige-in-update-1.md)). Board (Alan 2026-12-04, after his first look): card 15%
 bigger (`ProfileCard.SCALE`), grown down and to the right from its top-left corner (1460, 215) so it stays clear of the
 title and the paper plane (he rejected growing it up and left, which pushed the plane out of its spot); the four strips
 two by two under it and the friends tag under them, the same on PC and phone; the head shot sits 16% low so no sky

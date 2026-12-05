@@ -37,8 +37,8 @@ function Ranks.botLevel(tier, seed)
 	local span = BOT_LEVELS[tier] or BOT_LEVELS.rookie
 	local random = Random.new(seed)
 	local level = random:NextInteger(span[1], span[2])
-	local prestige = tier == "ace" and random:NextInteger(1, 4) == 1 and random:NextInteger(1, 2) or 0
-	return level, prestige
+	-- ponytail: no prestige stars until prestige comes in Update 1 (Alan 2026-12-04); aces drew 1-2 here before.
+	return level, 0
 end
 
 -- The badge picture for a level, with one gold star per prestige along its foot. Sized by scale: the caller sets

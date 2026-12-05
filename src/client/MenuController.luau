@@ -68,7 +68,6 @@ function Menu.start()
   hangar=function()Menu.show("hangar")end,
   settings=function()state.screen="settings";render()end,
   tutorial=function()Loading.town(function()Tutorial.choose(function()overlay(false)end)end)end, -- the Training board
-  prestige=function()action:FireServer("prestige")end,
   shop=function()Menu.show("shop")end,
   missions=function()Menu.show("missions")end,
   emotes=function()Menu.show("emotes")end, -- the Emotes page (docs/plan/EMOTE-SHOP-PLAN.md)

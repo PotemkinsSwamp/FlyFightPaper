@@ -9,8 +9,6 @@ local InviteFriends = require(script.Parent.InviteFriends)
 local ChestArtwork = require(script.Parent.ChestArtwork)
 local Economy = require(Root.Shared.EconomyRules)
 local EconomyConfig = require(Root.Generated.Economy)
-local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
-local HOLD_SECONDS = 2
 local Board = {}
 
 -- actions = { play, hangar, settings, tutorial, prestige, shop (Studio only, may be nil), missions, emotes, rewards }
@@ -74,51 +72,6 @@ function Board.new(playerGui, actions)
 	table.insert(pieces, friendsTag)
 	-- Rewards opens the Treasure Map; a red "!" hops on it while a prize waits there.
 	if actions.rewards then TreasureMap.notify(buttons.Rewards, 30, 64) end
-	-- Prestige (docs/systems/economy-and-shop.md): a button on the stats card at max level, then a confirm sheet that
-	-- says what goes and what stays; holding the button for two seconds confirms, so it can't happen by accident.
-	-- (on the card, in the "Next" line's place under the XP bar)
-	local prestigeButton = button(card.frame, "Prestige", Art.strip.red, "Prestige", 110, 226, 160, 42, -2, function() end, 28)
-	local confirm = Instance.new("Frame")
-	confirm.Name, confirm.BackgroundColor3, confirm.BackgroundTransparency = "PrestigeConfirm", Color3.fromRGB(20, 14, 8), 0.45
-	confirm.Size, confirm.Visible, confirm.ZIndex, confirm.Parent = UDim2.fromOffset(PaperUI.W, PaperUI.H), false, 5, sheet
-	local note = image(confirm, "Note", Art.card, 640, 120, 640, 813, 1) -- the stats card's paper, same shape
-	local text = PaperUI.words(note, "Text", "", 125, 120, 470, 470, 34)
-	text.TextWrapped, text.TextYAlignment, text.LineHeight = true, Enum.TextYAlignment.Top, 1.1
-	local hold = button(note, "Hold", Art.strip.red, "Hold to prestige", 95, 620, 300, 90, -1, function() end, 34)
-	local holdFill = Instance.new("Frame")
-	holdFill.Name, holdFill.BackgroundColor3, holdFill.BackgroundTransparency, holdFill.BorderSizePixel = "Fill", Color3.fromRGB(255, 255, 255), 0.55, 0
-	holdFill.Size, holdFill.Parent = UDim2.fromScale(0, 1), hold
-	local cancel = button(note, "Cancel", Art.strip.green, "Cancel", 410, 628, 170, 80, 2, function() confirm.Visible = false end, 32)
-	PaperUI.phone(hold, { Size = UDim2.fromOffset(300, 128) }); PaperUI.phone(cancel, { Size = UDim2.fromOffset(170, 128) }) -- 44+ point taps
-	local holding = 0
-	local function press()
-		holding += 1
-		local mine, started = holding, os.clock()
-		while holding == mine and confirm.Visible do
-			local done = (os.clock() - started) / HOLD_SECONDS
-			holdFill.Size = UDim2.fromScale(math.min(done, 1), 1)
-			if done >= 1 then confirm.Visible = false; actions.prestige(); break end
-			task.wait()
-		end
-		holdFill.Size = UDim2.fromScale(0, 1)
-	end
-	local function release() holding += 1 end
-	for _, target in { hold, hold.Hit } do -- (Hit: its phone tap area, PaperUI.button)
-		target.MouseButton1Down:Connect(press)
-		target.MouseButton1Up:Connect(release)
-		target.MouseLeave:Connect(release)
-	end
-	local shown = { profile = nil }
-	prestigeButton.Activated:Connect(function()
-		local profile = shown.profile; if not profile then return end
-		local starter, lost = Economy.starterOwnership(Catalog), 0
-		for id in pairs(profile.ownership or {}) do if not starter[id] then lost += 1 end end
-		local next = (game.Players.LocalPlayer:GetAttribute("Prestige") or 0) + 1
-		text.Text = string.format("Prestige to rank %d?\n\nGoes: your level (back to 1) and %d part%s you own. Earn or buy them again.\n\n"
-			.. "Stays: your %d Paper, cosmetics, boosts and stats.\n\nYou get: a rank %d star and a prestige-only prize.",
-			next, lost, lost == 1 and "" or "s", game.Players.LocalPlayer:GetAttribute("Paper") or 0, next)
-		confirm.Visible = true
-	end)
 
 	-- Bring a friend (Alan 2026-11-30, his pick of three: docs/decisions/2026-11-30-bring-friends.md): a pinned note in the
 	-- bottom-left drawing's place: what you get, the chests you get (inviter_chests, each filling in as a friend you
@@ -242,7 +195,6 @@ function Board.new(playerGui, actions)
 	local self = { frame = cover, plane = plane, pin = pin } -- (plane, pin: the gift moment flies this plane, GiftMoment)
 	function self.update(player, profile)
 		card.update(profile)
-		shown.profile = profile
 		-- Each chest in its own colours once that many invited friends have opened theirs; until then a plain grey chest
 		-- shape (the Paper chest's picture, greyed), so a filled one stands out. The chests repeat (Alan 2026-11-30): the
 		-- note shows this round's, a full round staying full until the next friend starts the next.
@@ -251,11 +203,6 @@ function Board.new(playerGui, actions)
 			ChestArtwork.picture(c, { id = i <= thanked and EconomyConfig.friends.inviter_chests[i] or "paper" })
 			c.ImageColor3, c.ImageTransparency = i <= thanked and Color3.new(1, 1, 1) or Color3.fromRGB(125, 125, 125), i <= thanked and 0 or 0.35
 		end
-		local level = Economy.levelForXP(math.floor((profile and profile.xp or 0) * 1000))
-		prestigeButton.Visible = level == EconomyConfig.level_cap
-			and (player:GetAttribute("Prestige") or 0) < (EconomyConfig.prestige_max or 10)
-		if not prestigeButton.Visible then confirm.Visible = false end
-		card.nextLine.Visible = not prestigeButton.Visible
 		local routing = player:GetAttribute("Routing") == true
 		moving.Text = player:GetAttribute("MenuMessage") or ""
 		if routing then play.Label.Text = "Starting..." elseif os.clock() - pressedAt >= 3 then play.Label.Text = "Play" end
