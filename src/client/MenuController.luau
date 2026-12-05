@@ -258,8 +258,9 @@ render=function()
   task.delay(3,function() -- (a moment to read the card)
    local today,gift=Clock.now()//86400,state.profile and state.profile.dailyGift
    if held and gift and gift.lastDay<today and player:GetAttribute("InMatch") then state.giftFrom,state.giftAsked=nil,today;Menu.show("gift",true) end
-   -- Then "What next?" (piece 7), once the gift is put away: Learn more is the Pause menu's Training, Main menu its Leave.
-   while state.overlay and player:GetAttribute("InMatch") do task.wait(0.3) end
+   -- Then "What next?" (piece 7) once the report card has gone (Alan 2026-12-05: "after the report card goes away";
+   -- RoundEnd's WinnersMoment lasts while it's up) and the gift is put away.
+   while (state.overlay or Root:GetAttribute("WinnersMoment")) and player:GetAttribute("InMatch") do task.wait(0.3) end
    if player:GetAttribute("InMatch") then Menu.whatNext() end
   end)
  end)
