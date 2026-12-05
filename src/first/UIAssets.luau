@@ -178,6 +178,13 @@ return {
 	-- The main menu's quick profile card, the "student ID card" (Alan 2026-12-04; .planning/profile-sheet/pack.py, places
 	-- in assets/ui/profile/ready/ProfileCardLayout.txt). Uploaded 2026-12-04 with his go; not built into the menu yet.
 	profile = { card = "rbxassetid://132064289603195", pieces1 = "rbxassetid://78466530402451", pieces2 = "rbxassetid://132960605131879" },
+	-- The Missions overlay, the "Mission Planner" (Alan 2026-12-04; .planning/missions/planner/pack.py, places in
+	-- assets/ui/planner/ready/PlannerLayout.txt, shadows baked in). Uploaded 2026-12-04 with his go.
+	planner = {
+		title = "rbxassetid://98462358746890", bookLeft = "rbxassetid://122344140392632",
+		bookRight = "rbxassetid://96906922571687", pieces1 = "rbxassetid://86798799534004",
+		pieces2 = "rbxassetid://140434858291191",
+	},
 	-- Flight HUD pieces (assets/ui/hud/; concepts hud-concept-1/2). White pieces are tinted in the game.
 	hud = {
 		notebook = "rbxassetid://110123970547575",

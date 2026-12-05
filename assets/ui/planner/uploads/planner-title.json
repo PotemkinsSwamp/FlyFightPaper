@@ -1,0 +1,24 @@
+{
+  "path": "operations/239bfed9-d9ce-4a17-8cb8-988cf87f56c4",
+  "operationId": "239bfed9-d9ce-4a17-8cb8-988cf87f56c4",
+  "done": true,
+  "response": {
+    "path": "assets/98462358746890",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-05T01:21:41.048Z",
+    "assetId": "98462358746890",
+    "displayName": "FFP planner-title",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

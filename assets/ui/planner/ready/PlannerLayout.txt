@@ -1,0 +1,15 @@
+# shadow room round the shadowed pieces: 20
+bookLeft planner-book-left 0 0 766 887
+bookRight planner-book-right 0 0 767 887
+title planner-title 0 0 1024 211
+rowA planner-pieces-1 0 0 802 249
+rowB planner-pieces-1 0 255 802 252
+rowC planner-pieces-1 0 513 808 251
+daysGrid planner-pieces-1 0 770 772 144
+labelGreen planner-pieces-2 0 0 439 191
+labelCream planner-pieces-2 445 0 460 135
+swapTab planner-pieces-2 0 197 285 193
+claimPaper planner-pieces-2 291 197 290 193
+tickBox planner-pieces-2 587 197 147 149
+tick planner-pieces-2 740 197 149 146
+circle planner-pieces-2 0 396 210 137
