@@ -56,6 +56,8 @@ function DevTools.menu()
 	local CATEGORIES = {
 		{ "Match", {
 			{ "Fold cam (a bot folds you)", function() round("devFoldMe") end, close = true },
+			-- You fold the bot ahead of you: your first fold of the Play shows the FIRST FOLD! stamp (FirstFold).
+			{ "Fold a bot (first fold)", function() round("devFoldBot") end, close = true },
 			{ "End match now", function()
 				Root:SetAttribute("DevFirstEmote", nil); Root:SetAttribute("DevRunnerUp", nil)
 				round("endMatch")

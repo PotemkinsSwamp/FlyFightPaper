@@ -115,6 +115,33 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     me.spawnProtectionUntil=0 -- dev only: the fresh launch's safety would block the hit
     combat:hit(bot,me,me.model:GetAttribute("Health"),workspace:GetServerTimeNow(),nil,weapon)
    end)
+  elseif action=="devFoldBot" and player:GetAttribute("Dev")==true then
+   -- Dev menu "Fold a bot" (2026-12-04): you fold a flying enemy bot through the normal hit, so the first fold
+   -- (FirstFold) can be seen without hunting: the nearest one ahead of you (on screen) if one comes within 15 s,
+   -- else the nearest. From the desk the plane launches first.
+   local me=flight.pilots[player];if not me or me.devFold then return end
+   me.devFold=true
+   task.spawn(function()
+    if me.model:GetAttribute("State")=="DESK" then flight:launch(me) end
+    local deadline,bot=os.clock()+15,nil
+    repeat
+     task.wait(0.2)
+     local best,nearest,closest
+     for _,other in pairs(flight.pilots) do
+      if me.model:GetAttribute("State")=="FLYING" and other.kind=="bot" and other.model:GetAttribute("State")=="FLYING" and combat:enemy(me,other) then
+       local to=other.body.Position-me.body.Position
+       if to.Magnitude<350 and me.body.CFrame.LookVector:Dot(to.Unit)>0.8 and (not best or to.Magnitude<best) then bot,best=other,to.Magnitude end
+       if not closest or to.Magnitude<closest then nearest,closest=other,to.Magnitude end
+      end
+     end
+     if not bot and os.clock()>=deadline then bot=nearest end
+    until bot or os.clock()>=deadline+1
+    me.devFold=nil
+    if not bot then return end
+    local weapon;for _,mount in me.loadout.weapon_mounts or {} do weapon=weapon or mount or nil end
+    bot.spawnProtectionUntil=0
+    combat:hit(me,bot,bot.model:GetAttribute("Health"),workspace:GetServerTimeNow(),nil,weapon)
+   end)
   elseif action=="practice" then self:practice(player,value)
   elseif action=="lesson" then self:lesson(player,value)
   elseif action=="range" and type(value)=="string" then self:rangeAction(player,value)

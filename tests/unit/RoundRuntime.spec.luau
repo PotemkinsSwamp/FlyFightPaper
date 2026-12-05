@@ -36,6 +36,7 @@ function Spec.run()
   local profiles={entries={[player]={account="1"}},service={
    liveBoostView=function()return {status="ok",value={boosts={}}} end,
    chestPaperAllowed=function()return false end,
+   takeKept=function()return nil end,
   }}
   function profiles:view(who,refresh)
    assert(who==player and refresh)

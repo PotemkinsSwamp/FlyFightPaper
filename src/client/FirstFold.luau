@@ -41,7 +41,11 @@ local function show(paperBefore)
 	gui.Parent = player:WaitForChild("PlayerGui")
 	-- The points pop-ups would sit under the stamp: the stamp says it (they last 1.3 s).
 	local popups = gui.Parent:FindFirstChild("ScorePopups")
-	if popups then popups.Enabled = false; task.delay(1.8, function() popups.Enabled = true end) end
+	-- (the fold's points reach the screen a moment before the fold itself: hide those already up too)
+	if popups then
+		for _, up in popups:GetChildren() do if up:IsA("GuiObject") then up.Visible = false end end
+		popups.Enabled = false; task.delay(1.8, function() popups.Enabled = true end)
+	end
 
 	-- The fold: slow shreds, the camera drifts in (and knocks as the stamp lands), the slowed whoosh.
 	Deaths.firstFold()
