@@ -52,11 +52,31 @@ def fit(img, w=None, h=None):
         return img.resize((round(w), round(img.height * w / img.width)), Image.LANCZOS)
     return img.resize((round(img.width * h / img.height), round(h)), Image.LANCZOS)
 
-def put(img, x, y, w=None, h=None):
-    """Concept coordinates; w/h in concept pixels (one given = keep the shape)."""
-    im = fit(img, w and w * S, h and h * S)
-    out.alpha_composite(im, (round(x * S), round(y * S)))
-    return im
+def shadow(im, pos, off=(4, 6), blur=4, strength=0.72):
+    """Soft shadow down-right under a paper, so the layers read as stacked (Alan 2026-12-04)."""
+    from PIL import ImageFilter
+    pad = blur * 3 * S
+    m = Image.new("L", (im.width + 2 * pad, im.height + 2 * pad), 0)
+    m.paste(im.split()[3], (pad, pad))
+    m = m.filter(ImageFilter.GaussianBlur(blur * S)).point(lambda v: round(v * strength))
+    sh = Image.new("RGBA", m.size, (35, 22, 12, 0))
+    sh.putalpha(m)
+    out.alpha_composite(sh, (pos[0] - pad + off[0] * S, pos[1] - pad + off[1] * S))
+
+def put(img, x, y, w=None, h=None, shade=False):
+    """Concept coordinates; scaled to w (or h) keeping its shape, never squashed. h with w: a paper made shorter by
+    taking a band out of its middle. Returns the paper's own box (concept pixels) for centring words on it."""
+    im = cut_middle(img, w, h) if (w and h) else fit(img, w and w * S, h and h * S)
+    pos = (round(x * S), round(y * S))
+    if shade:
+        shadow(im, pos)
+    out.alpha_composite(im, pos)
+    l, t, r, b = im.split()[3].point(lambda v: 255 if v > 128 else 0).getbbox()
+    return ((pos[0] + l) / S, (pos[1] + t) / S, (pos[0] + r) / S, (pos[1] + b) / S)
+
+def inset(box, dx, dy=None):
+    dy = dx if dy is None else dy
+    return (box[0] + dx, box[1] + dy, box[2] - dx, box[3] - dy)
 
 def cut_middle(img, w, h):
     """Paper slip made shorter without squashing: scaled to width, then a band out of the middle (torn top and
@@ -114,6 +134,14 @@ def words(text, box, size, align="left", loud=True, ink=INK):
     else:
         d.text((x, y), text, font=font, fill=ink)
 
+def lines(texts, box, size, loud=False):
+    """Two or more lines centred together on their paper, each line centred."""
+    x0, y0, x1, y1 = box
+    n = len(texts)
+    step = (y1 - y0) / n
+    for i, t in enumerate(texts):
+        words(t, (x0, y0 + step * i, x1, y0 + step * (i + 1)), size, "center", loud)
+
 def chest(kind, x, y, w):
     put(CHESTS[kind], x, y, w)
 
@@ -125,23 +153,23 @@ out = Image.new("RGBA", (CW * S, CH * S), (60, 40, 25, 255))
 out.alpha_composite(board, (-(board.width - CW * S) // 2, 0))
 out.alpha_composite(Image.new("RGBA", out.size, (0, 0, 0, 120)))
 
-put(P["book"], 125, 100, 1475)
-put(P["title"], 398, -8, 870)
-put(boxRed, 1462, 72, 92, 82)
-words("X", (1462, 76, 1554, 150), 64, "center", loud=True)
+put(P["book"], 125, 100, 1475, shade=True)
+put(P["title"], 398, -8, 870, shade=True)
+xb = put(boxRed, 1466, 70, 86, shade=True)
+words("X", inset(xb, 14), 60, "center", loud=True)
 
 # left page: Today
-put(P["labelGreen"], 188, 166, 222)
-words("Today", (204, 172, 396, 238), 56, "center")
-put(P["labelCream"], 452, 194, 316)
-words("New missions in 22 h 29 m", (468, 200, 754, 240), 25, "center", loud=False)
+lab = put(P["labelGreen"], 176, 154, 258, 94, shade=True)
+words("Today", inset(lab, 22, 12), 64, "center")
+lab = put(P["labelCream"], 446, 178, 338, 76, shade=True)
+words("New missions in 22 h 29 m", inset(lab, 12, 10), 36, "center", loud=False)
 DAILY = [
     ("rowA", 292, "Fold 12 planes", 4 / 12, "4 / 12", "100 Paper + 150 XP", "swap", "free"),
     ("rowB", 486, "Deal 3,600 damage", 1, "3,600 / 3,600", None, "claim", None),
     ("rowC", 652, "Earn 850 Paper in one match", 0, "0 / 1", "300 Paper + 400 XP", "swap", "free"),
 ]
 for piece, y, goal, share, count, reward, button, price in DAILY:
-    put(P[piece], 168, y, 604)
+    put(P[piece], 168, y, 604, shade=True)
     put(P["tickBox"], 188, y + 40, 48)
     if share >= 1:
         put(P["tick"], 186, y + 30, 62)
@@ -152,51 +180,50 @@ for piece, y, goal, share, count, reward, button, price in DAILY:
     if reward:
         words(reward, (260, y + 118, 640, y + 152), 27, "left", loud=False)
     if button == "swap":
-        put(P["swapTab"], 646, y + 46, 116)
-        words("Swap", (662, y + 60, 748, y + 86), 22, "center", loud=False)
-        words(price, (662, y + 86, 748, y + 110), 22, "center", loud=False)
+        tab = put(P["swapTab"], 646, y + 46, 116, shade=True)
+        lines(["Swap", price], (tab[0] + 14, tab[1] + 13, tab[2] - 14, tab[3] - 5), 25)
     else:
-        put(P["claimPaper"], 650, y + 42, 118)
-        words("Claim!", (668, y + 60, 752, y + 102), 30, "center")
+        tab = put(P["claimPaper"], 650, y + 42, 118, shade=True)
+        words("Claim!", inset(tab, 12, 14), 30, "center")
 
 # right page: This week
-week = cut_middle(P["labelGreen"], 270, 72)  # trimmed like the slips, so it clears the days row
-out.alpha_composite(week, (862 * S, 166 * S))
-words("This week", (876, 168, 1118, 234), 50, "center")
-GRID = (878, 244, 640, 84)  # shorter than the concept's 102 so the four rows below get the room
-put(P["daysGrid"], *GRID)
+lab = put(P["labelGreen"], 858, 150, 312, 94, shade=True)
+words("This week", inset(lab, 22, 12), 60, "center")
+GRID = (892, 254, 612)  # the drawn calendar kept in its own shape (Alan 2026-12-04: squashed looked stupid)
+gb = put(P["daysGrid"], *GRID)
 LINES = [10, 124, 230, 334, 437, 544, 648, 761]  # the drawn grid's own lines (piece pixels of 772): cells follow them
 edge = [GRID[0] + v * GRID[2] / 772 for v in LINES]
 for i, day in enumerate(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]):
     x0, x1 = edge[i], edge[i + 1]
-    words(day, (x0 + 6, 253, x1 - 6, 283), 25, "center", loud=False)
+    words(day, (x0 + 6, gb[1] + 8, x1 - 6, gb[1] + 50), 32, "center", loud=False)
     if i < 3:
-        put(star, (x0 + x1) / 2 - 14, 291, 28)
-put(P["circle"], edge[3] + 12, 251, edge[4] - edge[3] - 24, 34)
+        put(star, (x0 + x1) / 2 - 20, gb[1] + 54, 40)
+cw = edge[4] - edge[3] - 14
+put(P["circle"], edge[3] + 7, gb[1] + 29 - cw * 137 / 210 / 2, cw)
 
 WEEKLY = [
-    ("rowA", 334, "Earn 4,000 Paper", 0.3, "1,200 / 4,000", "paper", "2,000 Paper", "500 Paper"),
-    ("rowB", 450, "Hit 6 paper targets in Free-for-all matches", 2 / 6, "2 / 6", "sticker", "Sticker chest", "750 Paper"),
-    ("rowC", 566, "In 7 matches, fold 9 planes", 3 / 7, "3 / 7 matches", "sticker", "Sticker chest + 2,000 Paper", "1,250 Paper"),
-    ("rowA", 682, "Finish 15 daily missions", 9 / 15, "9 / 15", "blue_ribbon", "Blue Ribbon chest", None),
+    ("rowA", 0, "Earn 4,000 Paper", 0.3, "1,200 / 4,000", "paper", "2,000 Paper", "500 Paper"),
+    ("rowB", 1, "Hit 6 paper targets in Free-for-all matches", 2 / 6, "2 / 6", "sticker", "Sticker chest", "750 Paper"),
+    ("rowC", 2, "In 7 matches, fold 9 planes", 3 / 7, "3 / 7 matches", "sticker", "Sticker chest + 2,000 Paper", "1,250 Paper"),
+    ("rowA", 3, "Finish 15 daily missions", 9 / 15, "9 / 15", "blue_ribbon", "Blue Ribbon chest", None),
 ]
-for piece, y, goal, share, count, icon, reward, price in WEEKLY:
-    slip = cut_middle(P[piece], 676, 112)
-    out.alpha_composite(slip, (round(866 * S), round(y * S)))
-    words(goal, (892, y + 12, 1362 if price else 1520, y + 44), 27)
-    bar(896, y + 48, 284, 22, share)
-    words(count, (1192, y + 46, 1362, y + 72), 23, "left", loud=False)
+TOP = gb[3] + 6  # the missions start under the taller calendar
+for piece, i, goal, share, count, icon, reward, price in WEEKLY:
+    y = TOP + i * 115
+    put(P[piece], 866, y, 676, 112, shade=True)
+    words(goal, (902, y + 18, 1360 if price else 1510, y + 46), 27)
+    bar(904, y + 52, 280, 20, share)
+    words(count, (1196, y + 47, 1360, y + 73), 23, "left", loud=False)
     if icon == "paper":
-        put(paperIcon, 898, y + 70, 42)
+        put(paperIcon, 904, y + 72, 38)
     else:
-        chest(icon, 898, y + 70, 40)
-    words(reward, (948, y + 74, 1362, y + 104), 24, "left", loud=False)
+        chest(icon, 904, y + 73, 36)
+    words(reward, (950, y + 75, 1360, y + 101), 24, "left", loud=False)
     if price:
-        put(P["swapTab"], 1382, y + 16, 140)
-        words("Swap", (1402, y + 32, 1502, y + 58), 22, "center", loud=False)
-        words(price, (1402, y + 58, 1502, y + 84), 22, "center", loud=False)
-put(P["labelCream"], 1002, 806, 390, 64)
-words("New missions in 3 days 22 h", (1020, 814, 1376, 862), 28, "center", loud=False)
+        tab = put(P["swapTab"], 1374, y + 18, 128, shade=True)
+        lines(["Swap", price], (tab[0] + 12, tab[1] + 15, tab[2] - 12, tab[3] - 5), 24)
+lab = put(P["labelCream"], 1004, TOP + 4 * 115 + 2, 390, 64, shade=True)
+words("New missions in 3 days 22 h", inset(lab, 16, 10), 31, "center", loud=False)
 
 game = out.convert("RGB")
 game.save("preview-planner-2x.png")
