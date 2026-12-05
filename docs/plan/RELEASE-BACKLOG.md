@@ -59,6 +59,7 @@ suggestion: **Take**, **Adapt** (take the idea, change the form), **Skip**, **As
 | D6 | "Compare with yours": green and red pieces on each stat bar | Hangar stats | **Take** if ours lacks it |
 | D7 | Camos earned by folds with one plane (25 kills = bronze) | Skins from chests and the shop | **Ask:** kill-count looks, later |
 | D8 | XP bar and its number disagree | — | **Take** the lesson only |
+| D9 | Many planes, each unlocked by the one before or bought with Robux | 29 paid parts on levels 1-50; most weapons open by the low 20s, then one in the 30s and the Pencil at 48: Alan sees a big gap in pacing (2026-12-05) | **Before launch (Alan 2026-12-05): a full price and pacing test.** Simulate how fast players can earn Paper and level up (slow, typical, fastest with boosts and passes), then line up when each part opens and what it costs. Answers: are the gaps too long or too short; add more parts now, wait for an update, or add special parts; how many more parts the game can take. Numbers to Alan before any change |
 
 ## E. Coming back
 | # | Theirs | Ours | My lean |
