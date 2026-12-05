@@ -68,7 +68,7 @@ end
 function Service.new(options)
  return setmetatable({catalog=options.catalog,mono=options.monotonic or os.clock,unix=options.unix or os.time,
   policyInfo=options.policyInfo or function(player) return game:GetService("PolicyService"):GetPolicyInfoForPlayerAsync(player) end,
-  random=options.random or math.random,missionWarnings={},mock=Run:IsStudio() and options.mock==true,sessions={}},Service)
+  random=options.random or math.random,missionWarnings={},staged={},mock=Run:IsStudio() and options.mock==true,sessions={}},Service)
 end
 function Service:operationID() return Http:GenerateGUID(false):gsub("%-",""):sub(1,24) end
 function Service:attach(account,profile,availability)
@@ -107,6 +107,18 @@ function Service:attach(account,profile,availability)
   clock=BoostClock.new(data.boosts,self.mono(),connected and mapLoaded,{historyLimit=Config.boost_history_limit}),results={},resultOrder={},away=away}
  profile.Data=data
  return self:view(account)
+end
+-- Rewards a day or week change paid for missions nobody claimed, once each, for the player's notice.
+function Service:_keep(s,seed)
+ local staged=self.staged[seed];self.staged[seed]=nil
+ if not staged then return end
+ s.kept=s.kept or {}
+ for _,reward in staged do table.insert(s.kept,reward) end
+end
+function Service:takeKept(account)
+ local s=self:_session(account);if not s or not s.kept then return nil end
+ local kept=s.kept;s.kept=nil
+ return kept
 end
 function Service:awaySeconds(account) -- how long the player was away before this session (huge for a first join)
  local s=self:_session(account);return s and s.away or nil
@@ -147,13 +159,16 @@ function Service:view(account,refreshMissions)
  local ok,why=self:_advance(s);if not ok then return outcome("error",why) end
  if refreshMissions then
   local data=table.clone(s.profile.Data)
-  local refreshed,err,_,changed=self:_refreshMissions(data,self.unix(),tonumber(account) or 0,"mission_refresh")
-  if not refreshed then return outcome("error",err) end
+  local seed=tonumber(account) or 0
+  self.staged[seed]=nil
+  local refreshed,err,_,changed=self:_refreshMissions(data,self.unix(),seed,"mission_refresh")
+  if not refreshed then self.staged[seed]=nil;return outcome("error",err) end
   if changed then
    data.version+=1
    local valid,validation=Schema.validate(data,self.catalog)
-   if not valid then return outcome("error",validation) end
+   if not valid then self.staged[seed]=nil;return outcome("error",validation) end
    s.profile.Data=valid
+   self:_keep(s,seed)
   end
  end
  local data=assert(Schema.copy(s.profile.Data))
@@ -289,6 +304,11 @@ function Service:_refreshMissions(p,now,seed,operationID)
    if not paid then return nil,err end
   end
   p.missions=state
+  -- Paid without a Claim!: held until this change is saved, then told to the player (`takeKept`, Alan 2026-12-04).
+  if #rewards>0 then
+   local staged=self.staged[seed] or {};self.staged[seed]=staged
+   for _,reward in rewards do table.insert(staged,reward) end
+  end
  end
  return true,nil,owned,changed
 end
@@ -807,6 +827,7 @@ function Service:apply(account,input)
  end
  local data=assert(Schema.copy(s.profile.Data));data.lease={nonce=s.token,generation=data.generation,expires=0}
  local seed=tonumber(account) or 0
+ self.staged[seed]=nil
  local result,err,details=self:_effect(data,op,clock:snapshot(),seed,playtimeClaim)
  if not result then return outcome("error",err,details) end
  if mockBuy or (op.kind=="receipt" and result.type~="ReceiptAlreadyGranted") then
@@ -832,6 +853,7 @@ function Service:apply(account,input)
     valid=candidate
     result.finishedMissions=finished
    else
+    self.staged[seed]=nil -- (its day change wasn't kept: nothing was paid)
     local code=if not ok then "mission_error" elseif finished=="refresh_required" then "stale_period" else finished or "mission_error"
     -- Delayed and ineligible matches are routine. Log each cause once per server.
     if not self.missionWarnings[code] then
@@ -846,6 +868,7 @@ function Service:apply(account,input)
  -- No yield between active-session check and replacing Data. One saved profile contains
  -- both the balance change and its operation ID, so retries cannot pay it twice.
  s.profile.Data=valid;s.clock=clock
+ self:_keep(s,seed)
  result.operationID=op.id;result.version=data.version
  s.results[op.id]={identity=identity,value=result};table.insert(s.resultOrder,op.id)
  if #s.resultOrder>Config.result_cache_limit then s.results[table.remove(s.resultOrder,1)]=nil end

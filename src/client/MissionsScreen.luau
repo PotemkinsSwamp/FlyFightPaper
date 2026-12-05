@@ -104,6 +104,22 @@ local function left(seconds)
 	return h > 0 and (h .. " h " .. mins .. " m") or (math.max(1, mins) .. " m")
 end
 
+-- A note in prize yellow, w wide, in the middle of a 1920 x 1080 sheet: a mission row's torn paper at its own shape
+-- (never stretched), lifted out of the planner. Its words and buttons go on the returned frame (the paper's box).
+function MissionsScreen.note(parent, w)
+	local row = PIECES.rowA
+	local s = w / (row[4] - 2 * PAD)
+	local h = (row[5] - 2 * PAD) * s
+	local note = Instance.new("Frame")
+	note.Name, note.BackgroundTransparency, note.Size = "Note", 1, UDim2.fromOffset(w, h)
+	note.Position, note.Parent = UDim2.fromOffset((PaperUI.W - w) / 2, (PaperUI.H - h) / 2), parent
+	local paper = Instance.new("ImageLabel")
+	paper.Name, paper.BackgroundTransparency, paper.Image, paper.ImageColor3 = "Paper", 1, Assets.planner[row[1]], Color3.fromRGB(255, 236, 150)
+	paper.ImageRectOffset, paper.ImageRectSize = Vector2.new(row[2], row[3]), Vector2.new(row[4], row[5])
+	paper.Position, paper.Size, paper.Parent = UDim2.fromOffset(-PAD * s, -PAD * s), UDim2.fromOffset(row[4] * s, row[5] * s), note
+	return note, h
+end
+
 -- api = { claim(list, index), swap(list, index), swapPrice(missions, list, index) -> Paper or nil, openChest(id), back() }
 function MissionsScreen.new(playerGui, api)
 	local cover, sheet = PaperUI.screen(playerGui, "MissionsScreen", {}) -- an overlay: the main menu stays behind, dimmed
@@ -220,17 +236,7 @@ function MissionsScreen.new(playerGui, api)
 	local choice = Instance.new("TextButton") -- catches the planner's taps while the note is up
 	choice.Name, choice.Text, choice.AutoButtonColor, choice.BackgroundTransparency = "ChestChoice", "", false, 1
 	choice.Size, choice.ZIndex, choice.Visible, choice.Parent = UDim2.fromOffset(PaperUI.W, PaperUI.H), 2, false, sheet
-	-- the note: a mission row's torn paper at its own shape (never stretched), lifted out of the planner, in prize yellow
-	local NW = 1000
-	local row = PIECES.rowA
-	local s = NW / (row[4] - 2 * PAD)
-	local note = Instance.new("Frame")
-	note.Name, note.BackgroundTransparency, note.Size = "Note", 1, UDim2.fromOffset(NW, (row[5] - 2 * PAD) * s)
-	note.Position, note.Parent = UDim2.fromOffset((PaperUI.W - NW) / 2, (PaperUI.H - (row[5] - 2 * PAD) * s) / 2), choice
-	local paper = Instance.new("ImageLabel")
-	paper.Name, paper.BackgroundTransparency, paper.Image, paper.ImageColor3 = "Paper", 1, art[row[1]], Color3.fromRGB(255, 236, 150)
-	paper.ImageRectOffset, paper.ImageRectSize = Vector2.new(row[2], row[3]), Vector2.new(row[4], row[5])
-	paper.Position, paper.Size, paper.Parent = UDim2.fromOffset(-PAD * s, -PAD * s), UDim2.fromOffset(row[4] * s, row[5] * s), note
+	local note = MissionsScreen.note(choice, 1000)
 	local chestPicture = PaperUI.image(note, "Chest", Assets.hangarShelf.chestAtlas, 50, 52, 170, 170)
 	local chestName = PaperUI.loud(PaperUI.words(note, "ChestName", "", 250, 18, 700, 78, 72))
 	chestName.TextXAlignment = Enum.TextXAlignment.Center

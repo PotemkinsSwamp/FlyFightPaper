@@ -23,7 +23,9 @@ Missions redo (2026-12-04, [decision](../decisions/2026-12-04-missions-redo-and-
 `MissionsScreen` is the planner (Today and This week side by side, no tabs; a Swap tab per open mission, Claim! when
 done, "Claimed" after; the calendar stars the days a daily was finished and circles today). A chest mission's Claim!
 then asks "Skin chest or Trail chest?" on a yellow mission-row paper over the planner (Skin or Trail, no Later: Alan
-2026-12-04) and opens the earned chest right there (`api.openChest`, the same server action as the binder). Its places are
+2026-12-04) and opens the earned chest right there (`api.openChest`, the same server action as the binder). Nothing
+is lost: a mission finished and never claimed is paid when its day or week ends, and a chest claimed but not opened
+waits in the Hangar; `RewardNotice` tells the player at the next main menu (no dimming, an OK button). Its places are
 `.planning/missions/planner/preview.py`'s, in the concept's pixels; `pack.py` packs the pieces with their shadows into
 five pictures (`assets/ui/planner/`, uploaded with Alan's go). Alan's preview notes: every paper casts a shadow, words
 centred on their paper, hand-drawn pieces keep their shape (a paper made shorter loses a band from its middle, never
@@ -218,6 +220,7 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/shared/TouchWords.luau` | Phone wording: "Click" becomes "Tap", "hold left click" "hold FIRE", key hints like [Space] go; TouchControls rewrites every text on screen with it on a touch screen (tests: `tests/unit/TouchWords.spec.luau`, which also checks every lesson's text) |
 | `src/shared/AimHelp.luau` | Phone aim help numbers: how far a shot bends to the ring, how much the stick slows over an enemy (tests: `tests/unit/AimHelp.spec.luau`) |
 | `src/client/MenuBoard.luau` | Bulletin-board main menu |
+| `src/client/RewardNotice.luau` | The yellow note over the main menu: missions the game paid without a Claim! (the server's `takeKept`, sent once in the profile view), then once a visit any earned chests waiting in the Hangar ([redo decision](../decisions/2026-12-04-missions-redo-and-overlays.md)) |
 | `src/client/MissionsScreen.luau` | Missions, the "Mission Planner" overlay: Today and This week pages, each mission's goal, crayon bar, count and reward, Swap / Claim! papers, the week's calendar ([redo decision](../decisions/2026-12-04-missions-redo-and-overlays.md)) |
 | `src/client/Hangar.luau`, `src/client/DeskHangar.luau` | Main-menu and in-game hangar; `Hangar.warmSkins` loads every skin's photo ahead in the background ([performance](performance.md)) |
 | `src/client/SettingsScreen.luau`, `src/client/Options.luau` | Settings screen and applying settings |

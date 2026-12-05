@@ -24,6 +24,7 @@ local ChestOpening=require(script.Parent.ChestOpening)
 local Looks=require(Root.Shared.LooksRules)
 local PlaneLooks=require(script.Parent.PlaneLooks)
 local FirstVisit=require(script.Parent.FirstVisit)
+local RewardNotice=require(script.Parent.RewardNotice)
 local Menu={}
 function Menu.start()
  local player=Players.LocalPlayer
@@ -190,6 +191,8 @@ render=function()
   -- A friend's gift: the plane brings it when the main menu shows (after the backpack).
   -- A friend's invite: the welcome note first (once), then the gifts.
   if current and key=="home" and not Tutorial.arriving and not Unlock.playing() then InviteWelcome.offer();if not InviteWelcome.showing() then GiftMoment.offer() end end
+  -- Rewards kept for the player (missions nobody claimed), then chests still waiting in the Hangar (Alan 2026-12-04).
+  if current and key=="home" and not Tutorial.arriving and not Unlock.playing() and not InviteWelcome.showing() then RewardNotice.offer(state.profile) end
  end
  -- Menu.pause: the Menu button's job, also for the Range's crosshair-as-cursor (RangeBoard).
  function Menu.pause() state.screen="home";overlay(true) end
@@ -222,6 +225,7 @@ render=function()
    and profile.dailyGift and profile.dailyGift.lastDay<today and not autoPlay then
    if FirstVisit.isNew() then state.giftHeld=true else state.giftAsked=today;Menu.show("gift") end
   end
+  if profile.kept then RewardNotice.keep(profile.kept) end -- missions paid without a Claim!: told at the main menu
   local wallet=profile.chests
   if previous and wallet and wallet.opened>previous.opened then
    local item,chest=Looks.item(wallet.lastSkin),Looks.chest(wallet.lastChest)

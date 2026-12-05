@@ -854,7 +854,8 @@ function Runtime:sendProfile(player)
   self.profileView:FireClient(player,{paper=math.floor(profile.paperMilli/1000),xp=math.floor(profile.xpMilli/1000),ownership=profile.ownership,looks=profile.looks,chests=profile.chests,dailyGift=profile.dailyGift,
    missions=self:liveMissions(player,profile.missions),chestPaperAllowed=self.profiles.service:chestPaperAllowed(e.account,player),
    presets=profile.presets,rangePresets=profile.rangePresets,settings=profile.settings,lessons=profile.lessons,unlocksSeen=profile.unlocksSeen,qualification=profile.qualification,statistics=profile.statistics,boosts=boost.status=="ok" and boost.value.boosts or profile.boosts,mock=self.profiles.mock,
-   friends=profile.friends and {thanked=#profile.friends.rewarded,group=profile.friends.group} or nil})
+   friends=profile.friends and {thanked=#profile.friends.rewarded,group=profile.friends.group} or nil,
+   kept=self.profiles.service:takeKept(e.account)}) -- missions paid by a day change, for the client's notice
  end
 end
 function Runtime:matchTotals(row)

@@ -1,0 +1,92 @@
+-- A note over the main menu (Alan 2026-12-04): missions the game paid without a Claim! (a day or week ran out, or the
+-- game closed first), and, once a visit, earned chests still waiting in the Hangar. The planner's yellow note paper.
+local Assets = require(game.ReplicatedStorage.FlyFightPaper.Shared.UIAssets)
+local Looks = require(game.ReplicatedStorage.FlyFightPaper.Shared.LooksRules)
+local PaperUI = require(script.Parent.PaperUI)
+local MissionsScreen = require(script.Parent.MissionsScreen)
+
+local RewardNotice = {}
+local CHESTS = { "paper", "sticker", "blue_ribbon", "golden_star" } -- earned stock, cheapest first
+local MISSION_CHESTS = { "sticker", "blue_ribbon" } -- a mission reward's chest keys ("paper" there is Paper, not a chest)
+
+local kept, waitingTold, gui, note = {}, false, nil, nil
+
+-- "Sticker chest", "2 Sticker chests", "1 Sticker chest, 1 Blue Ribbon chest"; and how many chests in all.
+local function chestWords(counts, numbered)
+	local parts, total = {}, 0
+	for _, base in CHESTS do total += counts[base] or 0 end
+	for _, base in CHESTS do
+		local n = counts[base] or 0
+		if n > 0 then
+			local name = Looks.chest(base).name:gsub(" Treasure Chest$", "")
+			table.insert(parts, ((numbered or n ~= total) and (n .. " ") or (n > 1 and (n .. " ") or "")) .. name .. (n > 1 and " chests" or " chest"))
+		end
+	end
+	return table.concat(parts, ", "), total
+end
+
+local function show(lines)
+	if not gui then
+		local playerGui = RewardNotice.playerGui or game.Players.LocalPlayer:WaitForChild("PlayerGui") -- (a stand-in: Studio renders)
+		local cover, sheet = PaperUI.screen(playerGui, "RewardNotice", {})
+		cover.Parent.DisplayOrder, cover.BackgroundTransparency = 20, 1 -- no dimming (Alan 2026-12-04), only a tap catcher
+		local blocker = Instance.new("TextButton")
+		blocker.Name, blocker.Text, blocker.BackgroundTransparency, blocker.AutoButtonColor = "Blocker", "", 1, false
+		blocker.Size, blocker.ZIndex, blocker.Parent = UDim2.fromScale(1, 1), 0, cover -- (under the note: its OK takes taps)
+		gui = { cover = cover, sheet = sheet }
+	end
+	if note then note:Destroy() end
+	local h
+	note, h = MissionsScreen.note(gui.sheet, 1300)
+	local step = (h - 150) / #lines -- the lines spread evenly above the button
+	for i, line in lines do
+		local label = PaperUI.words(note, "Line" .. i, line, 50, 26 + (i - 1) * step, 1200, step, i == 1 and 64 or 50)
+		label.TextXAlignment = Enum.TextXAlignment.Center
+		if i == 1 then PaperUI.loud(label) end
+	end
+	PaperUI.button(note, "OK", Assets.hangar.buttonGreen, "OK", 500, h - 120, 300, 96, -1, function()
+		gui.cover.Visible = false
+	end, 60)
+	gui.cover.Visible = true
+end
+
+-- Missions paid without a Claim! (the profile's `kept`, sent once by the server): held until the main menu shows.
+function RewardNotice.keep(rewards)
+	for _, reward in rewards do table.insert(kept, reward) end
+end
+
+-- Called when the main menu shows: the kept rewards first, then (once a visit) the chests waiting in the Hangar.
+function RewardNotice.offer(profile)
+	if gui and gui.cover.Visible then return end
+	if #kept > 0 then
+		local paper, xp, chests = 0, 0, {}
+		for _, reward in kept do
+			paper += reward.paper or 0
+			xp += reward.xp or 0
+			for _, base in MISSION_CHESTS do chests[base] = (chests[base] or 0) + (reward[base] or 0) end
+		end
+		local parts = {}
+		if paper > 0 then table.insert(parts, "+" .. PaperUI.commas(paper) .. " Paper") end
+		if xp > 0 then table.insert(parts, "+" .. PaperUI.commas(xp) .. " XP") end
+		local words, count = chestWords(chests)
+		if count > 0 then table.insert(parts, words) end
+		local many = #kept > 1
+		local lines = { many and "You didn't claim some rewards, so we kept them for you." or "You didn't claim a reward, so we kept it for you.",
+			"You received: " .. table.concat(parts, ", ") .. "." }
+		if count > 0 then
+			table.insert(lines, "You can find " .. (count > 1 and "them" or "it") .. " in the Hangar under Chests.")
+			waitingTold = true
+		end
+		kept = {}
+		show(lines)
+	elseif not waitingTold and profile and profile.chests then
+		waitingTold = true
+		local words, count = chestWords(profile.chests.stock, true)
+		if count == 0 then return end
+		local one = count == 1
+		show({ one and "You have a chest waiting!" or "You have chests waiting!", words,
+			"Find " .. (one and "it" or "them") .. " in the Hangar under Chests." })
+	end
+end
+
+return RewardNotice

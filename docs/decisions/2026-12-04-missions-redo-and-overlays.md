@@ -14,7 +14,13 @@
 - Mission chests open on Claim (later the same day; built 2026-12-04, waiting on Alan's Play check): Alan couldn't find a chest he'd won (it waited in
   Hangar under Skins or Trails, one chest shown on both pages). Claim! on a chest mission asks "Skin chest or Trail
   chest?" and opens it right there over the planner. No "Later" button (Alan, on the first picture): the chest is
-  always opened there. Why: the
+  always opened there. Later the same evening: the note dims nothing (a dimmer drawn on the sheet showed as a dark box
+  on wide screens). Rewards are never lost: an unclaimed finished mission is paid when its day or week ends (as
+  before), and at the next main menu a yellow note says what was kept ("You didn't claim a reward, so we kept it for
+  you. You received: ... You can find it in the Hangar under Chests."); once a visit, chests still waiting get a
+  note too. The notice itself isn't saved: paid and left before it showed = reward kept, note missed (Alan's OK). The
+  Hangar's "Skin chests"/"Trail chests" button is just "Chests" (it opens on the page's own side, Skins/Trails
+  inside). Why: the
   prize comes at the moment it was earned, and the player's own pick inside a random prize helps (player-psychology
   P1, medium). Also: after a chest opens, no "You found" sheet in the Hangar (it showed through behind the opening and
   spoiled it); the desk's Missions strip opens the planner on a PC too (the drop-down list is gone).
