@@ -1,0 +1,5 @@
+Use your image generation tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Attached: planner-1-swaps.png, the APPROVED concept for a Roblox game's Missions overlay (a spiral "Mission Planner" pinned over a cork board), and close-ups of it. The game builds the overlay in pieces (the game adds the live words, numbers, bars and pictures), so we need pieces drawn ALONE.
+
+Draw the SAME items, exactly as in the concept (same colours, same paper texture, same torn edges, same crayon look, same light), each ALONE and COMPLETE (finish any part that is hidden behind something in the concept), on one sheet with a fully TRANSPARENT background, at least 60 px apart, no drop shadows, nothing else on the sheet. Never glossy or 3D-rendered.
