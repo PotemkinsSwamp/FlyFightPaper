@@ -252,31 +252,31 @@ function MissionsScreen.new(playerGui, api)
 		words("CloseX", "X", { 1480, 84, 1538, 142 }, 60, "Center", true)
 
 		-- Today
-		box = piece("labelGreen", 176, 154, 258, 94)
+		box = piece("labelGreen", 188, 154, 258, 94)
 		words("Today", "Today", inset(box, 22, 12), 64, "Center", true)
 		local now = workspace:GetServerTimeNow()
 		if missions then
-			box = piece("labelCream", 446, 178, 338, 76)
+			box = piece("labelCream", 454, 178, 344, 76)
 			words("DailyTimer", "New missions in " .. left(math.max(0, math.floor((missions.day + 1) * 86400 - now))), inset(box, 20, 10), 36)
 			for i, m in missions.daily do
 				local y = ({ 292, 486, 652 })[i] or 652
 				local done = finished(m)
-				piece(({ "rowA", "rowB", "rowC" })[i] or "rowA", 168, y, 604)
-				piece("tickBox", 188, y + 40, 48)
-				if done then piece("tick", 186, y + 30, 62) end
-				words("Daily" .. i .. "Goal", MissionsScreen.describe(m), { 256, y + 20, 640, y + 64 }, 34, "Left", true)
+				piece(({ "rowA", "rowB", "rowC" })[i] or "rowA", 188, y, 610)
+				piece("tickBox", 208, y + 40, 48)
+				if done then piece("tick", 206, y + 30, 62) end
+				words("Daily" .. i .. "Goal", MissionsScreen.describe(m), { 276, y + 20, 670, y + 64 }, 34, "Left", true)
 				local now_, target, fraction = MissionsScreen.counts(m)
 				local bw = done and 250 or 276
-				bar("Daily" .. i, 255, y + 78, bw, 34, fraction)
+				bar("Daily" .. i, 275, y + 78, bw, 34, fraction)
 				words("Daily" .. i .. "Count", PaperUI.commas(now_) .. " / " .. PaperUI.commas(target) .. (m.kind == "feat" and m.count > 1 and " matches" or ""),
-					{ 255 + bw + 10, y + 78, 640, y + 112 }, 26, "Left")
-				if not done then words("Daily" .. i .. "Reward", REWARDS[m.tier], { 260, y + 118, 640, y + 152 }, 27, "Left") end
-				action("Daily" .. i, m, "daily", i, done, m.claimed, done and 650 or 646, y + (done and 40 or 46), done and 118 or 116, 25)
+					{ 275 + bw + 10, y + 78, 670, y + 112 }, 26, "Left")
+				if not done then words("Daily" .. i .. "Reward", REWARDS[m.tier], { 280, y + 118, 670, y + 152 }, 27, "Left") end
+				action("Daily" .. i, m, "daily", i, done, m.claimed, done and 678 or 676, y + (done and 40 or 46), done and 118 or 116, 25)
 			end
 		end
 
 		-- This week
-		box = piece("labelGreen", 858, 150, 312, 94)
+		box = piece("labelGreen", 883, 150, 312, 94)
 		words("ThisWeek", "This week", inset(box, 22, 12), 60, "Center", true)
 		local GX, GY, GW = 892, 254, 612
 		local grid = piece("daysGrid", GX, GY, GW)
@@ -305,25 +305,25 @@ function MissionsScreen.new(playerGui, api)
 				local done = fixed and missions.dailiesDone >= 15 or not fixed and finished(m)
 				local claimed = fixed and missions.fixedClaimed or not fixed and m.claimed
 				local open = not done and not fixed
-				piece(({ "rowA", "rowB", "rowC" })[(i - 1) % 3 + 1], 866, y, 676, 112)
+				piece(({ "rowA", "rowB", "rowC" })[(i - 1) % 3 + 1], 883, y, 659, 112)
 				words("Weekly" .. i .. "Goal", fixed and "Finish 15 daily missions" or MissionsScreen.describe(m),
-					{ 902, y + 18, open and 1350 or 1510, y + 46 }, 27, "Left", true)
+					{ 917, y + 18, open and 1350 or 1510, y + 46 }, 27, "Left", true)
 				local fraction = fixed and math.min(missions.dailiesDone, 15) / 15 or select(3, MissionsScreen.counts(m))
-				bar("Weekly" .. i, 904, y + 52, 280, 20, fraction)
+				bar("Weekly" .. i, 919, y + 52, 277, 20, fraction)
 				words("Weekly" .. i .. "Count", fixed and (math.min(missions.dailiesDone, 15) .. " / 15") or progressWords(m),
-					{ 1196, y + 51, 1360, y + 77 }, 23, "Left")
+					{ 1206, y + 51, 1362, y + 77 }, 23, "Left")
 				if PAPER_ONLY[tier] then
-					image("Weekly" .. i .. "Paper", Assets.shop.iconPaperSmall, 904, y + 72, 38)
+					image("Weekly" .. i .. "Paper", Assets.shop.iconPaperSmall, 919, y + 72, 38)
 				elseif CHEST[tier] then
-					Opening.picture(image("Weekly" .. i .. "Chest", Assets.hangarShelf.chestAtlas, 904, y + 73, 36), Looks.chest(CHEST[tier]))
+					Opening.picture(image("Weekly" .. i .. "Chest", Assets.hangarShelf.chestAtlas, 919, y + 73, 36), Looks.chest(CHEST[tier]))
 				end
-				words("Weekly" .. i .. "Reward", REWARDS[tier], { 950, y + 75, 1360, y + 101 }, 24, "Left")
+				words("Weekly" .. i .. "Reward", REWARDS[tier], { 965, y + 75, 1362, y + 101 }, 24, "Left")
 				action("Weekly" .. i, (not fixed) and m, fixed and "fixed" or "weekly", fixed and 1 or i, done, claimed, 1374, y + 18, 128, 24)
 			end
-			box = piece("labelCream", 1004, top + 4 * 115 + 2, 390, 64)
+			box = piece("labelCream", 1018, top + 4 * 115 + 2, 390, 64)
 			words("WeeklyTimer", "New missions in " .. left(math.max(0, math.floor(((missions.week + 1) * 7 - 3) * 86400 - now))), inset(box, 16, 10), 31)
 		end
-		if message ~= "" then words("MissionMessage", message, { 200, 838, 760, 876 }, 24) end
+		if message ~= "" then words("MissionMessage", message, { 220, 838, 790, 876 }, 24) end
 	end
 
 	function self.update(player, profile)
