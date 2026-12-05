@@ -1566,3 +1566,14 @@ Back to [HOME](../HOME.md)
 - **Each new Studio Play run of mine needs Alan's go for that run:** a second run on the same go was refused by the
   auto-mode check.
 
+
+## Unit tests in Edit and prices against other games (the skip price and pacing test, 2026-12-05)
+- **Edit mode keeps old modules:** after `tools/studio_push.py` copies a script, a `require` in Edit still returns the
+  copy loaded earlier. To run a spec in Edit on fresh code, parent a clone of the changed module in the original's place
+  for the run (and put the original back), and clone the spec into its own folder (its `script.Parent` paths).
+- **Luau passes every answer of a call only when it is last in the list:** `check(f(), 1, 2)` gets one value from `f`.
+  Put the call last (`check(1, 2, f())`).
+- **studio_push.py's target is a Luau expression:** start it with `game.` (`game.StarterPlayer...`).
+- **Comparing earn rates needs both sides of the other game:** what an hour of play earns *and* what that currency costs
+  in Robux. Daily-task rewards alone (Rivals' Keys) are not an earn rate; Alan's own Voxel Wars numbers were
+  (`docs/research/VOXEL-WARS-SHOP-2026-12-05.md`).
