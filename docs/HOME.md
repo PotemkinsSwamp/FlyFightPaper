@@ -111,6 +111,7 @@ otherwise.
 - [Player psychology research 2026-11-28](research/PLAYER-PSYCHOLOGY-RESEARCH-2026-11-28.md): the studies behind 20 app-psychology ideas (random rewards, streaks, anchors, deadlines, status and more), how well each holds up, and where the popular version overstates it; the evidence behind the `player-psychology` skill.
 - [Release analysis 2026-11-29](research/RELEASE-ANALYSIS-2026-11-29.md): what we have and lack for hooking players beside Wings Fight and Tiny Skies, the gaps ranked, and what release needs whatever gets picked.
 - [Wings Fight teardown 2026-11-29](research/WINGS-FIGHT-TEARDOWN-2026-11-29.md): Alan's recording of one visit taken apart second by second: every screen, the fight, every price, the hooks, how it was built, why it works, and what we can take.
+- [Voxel Wars shop 2026-12-05](research/VOXEL-WARS-SHOP-2026-12-05.md): how a popular Roblox shooter pays players (about 2,000 Scrap an hour), what Scrap and Robux each buy, and the many small progress tracks.
 - [Unlock pacing research 2026-11-08](research/UNLOCK-PACING-2026-11-08.md): how fast other games unlock things, and targets for our ladder.
 - [Performance research 2026-10-11](research/PERFORMANCE-RESEARCH-2026-10-11.md): why Play was slow, and the fixes.
 - [Optimization research 2026-11-13](research/OPTIMIZATION-RESEARCH-2026-11-13.md): faster without losing detail; the ten best fits for us, and the `roblox-optimization` skill behind it.
