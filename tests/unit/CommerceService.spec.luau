@@ -517,6 +517,9 @@ function Spec.run()
  end)
  test("prompts call the matching Roblox checkout with the right ids and grant nothing",function()
   local f=fixture()
+  -- A part above your level is refused (its skip product isn't made yet), never sold at the part's own price.
+  local ok,why=f.commerce:prompt(f.player,"part_eraser");assert(not ok and why=="skip_unmapped" and #f.marketplace.calls==0)
+  f.player:SetAttribute("Level",50)
   for _,key in ipairs({"paper_pack_15000","xp_boost_60m","permanent_2x_paper","part_eraser","chest_golden_star","chest_trail_paper"}) do
    local offer=f:offer(key);local ok,why=f.commerce:prompt(f.player,key)
    assert(ok and why=="prompted")

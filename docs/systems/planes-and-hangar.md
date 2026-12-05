@@ -58,8 +58,8 @@ server sends the fresh profile at once. Playtest fixes and Alan's replay: [notes
 A part above your level is greyed with a drawn padlock and "Level 20"; one you can buy shows "3,500 Paper"; card words
 are bigger (gear cards show size and weight only). Trying on a part you don't own: a yellow "3,500 Paper" button, a green Robux button with its price
 (`Customize.unlockRobux`, the approved table) and Cancel, in one row (Alan 2026-12-05, layout A: "looks good"); above
-your level the Paper button is greyed with a padlock and "Level 20". Whether a locked part costs more Robux is being
-planned (Alan 2026-12-05: it should). Buy without enough Paper opens a "Not enough Paper" note over
+your level the Paper button is greyed with a padlock and "Level 20". A locked part's Robux is the part plus a skip that
+falls as you level, both halves on the line above the buttons ([decision](../decisions/2026-12-05-hangar-buy-row-and-skip-level-price.md)). Buy without enough Paper opens a "Not enough Paper" note over
 the sheet with Get Paper (the shop) and Unlock now. A card click clears the last buy's reply. Gear cards: a slimmer Hit
 row so size and weight read bigger. The note dims the whole screen (past the sheet). Pictures: `.planning/hangar-buying/`
 (not in git). Alan OK'd the pictures 2026-11-12 ("it's good").

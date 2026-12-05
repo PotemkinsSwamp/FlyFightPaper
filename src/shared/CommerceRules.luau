@@ -115,6 +115,21 @@ function Rules.starterPackEnds(profile,now)
     local ends=pack.offeredAt+EconomyConfig.starter_pack.offer_seconds
     return now<ends and ends or 0
 end
+-- A part's Robux price. The part: its Paper price at the big pack's rate (approved table, docs/plan/SHOP-PRICES-PLAN.md).
+-- Above your level, a skip cost on top (Alan 2026-12-05): 10% of the part's price for each level away, never more than
+-- the part's price; the total rounded up to end in 9. Returns total, part, skip (skip = total - part, so the two add up).
+local PART_ROBUX = { { 700, 49 }, { 1600, 79 }, { 2500, 129 }, { 4000, 199 }, { 6000, 279 }, { 8500, 449 }, { 13000, 599 }, { 18500, 999 } }
+function Rules.partBaseRobux(paperPrice)
+    for _, row in PART_ROBUX do if paperPrice <= row[1] then return row[2] end end
+    return 1699
+end
+function Rules.partRobux(paperPrice, minLevel, level)
+    local base = Rules.partBaseRobux(paperPrice)
+    local away = math.max(0, minLevel - level)
+    if away == 0 then return base, base, 0 end
+    local total = math.ceil((base + math.min(base, base * away / 10) + 1) / 10) * 10 - 1
+    return total, base, total - base
+end
 function Rules.positiveInteger(n)
     return type(n)=="number" and n==n and n>0 and n<=MAX and n%1==0
 end

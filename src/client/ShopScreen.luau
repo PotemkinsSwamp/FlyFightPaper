@@ -12,6 +12,7 @@ local Assets = require(Root.Shared.UIAssets)
 local Art = Assets.shop
 local PaperUI = require(script.Parent.PaperUI)
 local Unlock = require(script.Parent.UnlockMoment)
+local CommerceRules = require(game.ReplicatedStorage.FlyFightPaper.Shared.CommerceRules)
 local Customize = require(script.Parent.HangarCustomize) -- (a part's Unlock now price)
 local Chests = require(script.Parent.HangarChests)
 local ChestOpening = require(script.Parent.ChestOpening)
@@ -683,7 +684,7 @@ function ShopScreen.new(playerGui, api)
 		if level >= part.min_level then
 			buy(card, "BuyPaper", 977, 60, 1217, 165, 0, 44, function() buyPaper(part) end, commas(part.paper_price) .. " Paper")
 		end
-		buy(card, "Buy", 977, 185, 1217, 295, Customize.unlockRobux(part.paper_price), 74, function() unlockNow(part) end)
+		buy(card, "Buy", 977, 185, 1217, 295, (CommerceRules.partRobux(part.paper_price, part.min_level, level)), 74, function() unlockNow(part) end)
 		return y + 380
 	end
 
@@ -709,9 +710,9 @@ function ShopScreen.new(playerGui, api)
 			say(card, "Price", level < part.min_level and "Unlocks at level " .. part.min_level or commas(part.paper_price) .. " Paper", 50, 272, 355, 318, 32, { color = WHITE })
 			if level >= part.min_level then
 				buy(card, "BuyPaper", 30, 326, 195, 392, 0, 40, function() buyPaper(part) end, "Buy")
-				buy(card, "Buy", 210, 326, 375, 392, Customize.unlockRobux(part.paper_price), 44, function() unlockNow(part) end)
+				buy(card, "Buy", 210, 326, 375, 392, (CommerceRules.partRobux(part.paper_price, part.min_level, level)), 44, function() unlockNow(part) end)
 			else
-				buy(card, "Buy", 102, 326, 302, 392, Customize.unlockRobux(part.paper_price), 44, function() unlockNow(part) end)
+				buy(card, "Buy", 102, 326, 302, 392, (CommerceRules.partRobux(part.paper_price, part.min_level, level)), 44, function() unlockNow(part) end)
 			end
 		end
 		-- New parts in: on dark paper (chalk words were hard to read on the board, Alan 2026-11-12), under the heading.

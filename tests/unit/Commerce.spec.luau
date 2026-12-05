@@ -225,6 +225,31 @@ function Spec.run()
         local dto=Rules.preview(assert(Rules.catalog(c)),boosts())
         for _,p in ipairs(dto.offers) do assert(not p.available and p.robuxPrice==nil) end
     end)
+    test("part Robux: the part's price, plus 10% a level away to skip, capped at the part's price, ending in 9",function()
+        local function is(t,b,s,total,base,skip) assert(total==t and base==b and skip==s,("%d %d %d"):format(total,base,skip)) end -- (the call goes last: only a last call passes all its answers)
+        is(999,999,0,Rules.partRobux(18500,20,20))
+        is(999,999,0,Rules.partRobux(18500,20,25))
+        is(1099,999,100,Rules.partRobux(18500,20,19))
+        is(1499,999,500,Rules.partRobux(18500,20,15))
+        is(1999,999,1000,Rules.partRobux(18500,20,10))
+        is(1999,999,1000,Rules.partRobux(18500,20,1)) -- capped at double
+        is(59,49,10,Rules.partRobux(700,3,2)) -- a small skip still costs something
+        assert(Rules.partBaseRobux(32000)==1699)
+        -- "Cheaper than Paper packs" stays true: every part's Robux is below the cheapest packs that cover its Paper
+        -- (pack prices: ShopScreen PRICE).
+        local packs={{1500,99},{5000,299},{7500,549},{15000,799},{40000,1999}}
+        local cost={[0]=0} -- cheapest Robux for each 100 Paper needed
+        for n=1,400 do
+            cost[n]=math.huge
+            for _,p in packs do cost[n]=math.min(cost[n],p[2]+cost[math.max(0,n-p[1]//100)]) end
+        end
+        local function cheapest(need) return cost[math.ceil(need/100)] end
+        for _,part in pairs(Catalog.new(require(Root.Generated.Catalog)).byId) do
+            if (part.paper_price or 0)>0 then
+                assert(Rules.partBaseRobux(part.paper_price)<cheapest(part.paper_price),part.id)
+            end
+        end
+    end)
     return result
 end
 return Spec

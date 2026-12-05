@@ -72,8 +72,9 @@ and is switched off: with `mode` "mock" it never talks to Roblox's shop.
   ([decision](../decisions/2026-11-08-unlock-ladder-and-bot-builds.md)). Its Hangar card says "Free at level N".
 - **Early part unlocks:** one Roblox product per part that costs Paper (29, `part_<id>` in `config/commerce.json`;
   free gear has none), all off; Robux prices in the [shop prices plan](../plan/SHOP-PRICES-PLAN.md). A part you own flies at any level; Paper purchases still need the level. Buying an owned part is refused.
-  Prestige takes bought parts back like any other. Still to do with prices: the hangar's "Unlock now" button and its
-  "prestige takes this back" warning.
+  Above your level a part's Robux price is the part plus a skip, 10% of the part a level away, capped at the part
+  (`CommerceRules.partRobux`; Hangar, shop and fold offer show it); the skip products are not made yet, so the server
+  refuses a locked part's product ([decision](../decisions/2026-12-05-hangar-buy-row-and-skip-level-price.md)).
 - **Not built yet:** VIP pass (benefits not chosen), private
   servers (Roblox setting, Alan) and their match settings, special planes, drawing pass (paid outside check).
 

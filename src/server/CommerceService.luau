@@ -24,6 +24,7 @@ function Service.new(profiles,deps)
    return self
   end
  end
+ self.parts=parts
  self.saveAfter=setmetatable({},{__mode="k"})
  self.marketplace=deps.marketplace or game:GetService("MarketplaceService")
  self.players=deps.players or game:GetService("Players")
@@ -194,6 +195,9 @@ function Service:prompt(player,key)
  if offer.benefit=="look_unlock" then return false,"retired" end -- honor already-paid receipts, never prompt anew
  if offer.benefit=="paper_jar" and view.paperJarMilli<EconomyConfig.paper_jar.min_break_paper*1000 then return false,"jar_low" end
  if offer.benefit=="part_unlock" and view.ownership[offer.catalogID]==true then return false,"owned" end
+ -- ponytail: a part above your level costs the part plus a skip (CommerceRules.partRobux); its products (one per part
+ -- and levels away) get made before live sales. Until then it is never sold at the part's own price.
+ if offer.benefit=="part_unlock" and (player:GetAttribute("Level") or 1)<self.parts:get(offer.catalogID).min_level then return false,"skip_unmapped" end
  if offer.benefit=="emote_unlock" and Rules.owned(offer,view.boosts,view) then return false,"owned" end
  if Rules.owned(offer,view.boosts) then return false,offer.kind=="pass" and "owned" or "permanent_owned" end
  local ok=pcall(function()

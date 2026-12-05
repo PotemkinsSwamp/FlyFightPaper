@@ -8,7 +8,7 @@ local Players = game:GetService("Players")
 local PaperUI = require(script.Parent.PaperUI)
 local NameLine = require(script.Parent.NameLine)
 local Unlock = require(script.Parent.UnlockMoment)
-local Customize = require(script.Parent.HangarCustomize) -- (a part's Robux price)
+local CommerceRules = require(game.ReplicatedStorage.FlyFightPaper.Shared.CommerceRules)
 local Assets = require(Root.Shared.UIAssets)
 local Art = Assets.shop
 local FoldOffer = {}
@@ -49,7 +49,7 @@ function FoldOffer.new(playerGui)
 		close()
 		current, shownAt = part, os.clock()
 		local me = Players.LocalPlayer
-		local level, paper = me:GetAttribute("Level") or 1, me:GetAttribute("Paper") or 0
+		local myLevel, paper = me:GetAttribute("Level") or 1, me:GetAttribute("Paper") or 0
 		card = Instance.new("Frame")
 		card.Name, card.BackgroundTransparency, card.AnchorPoint = "Card", 1, Vector2.new(0.5, 0)
 		card.Size, card.Position = UDim2.fromOffset(W, H), UDim2.fromOffset(PaperUI.W / 2, 215) -- under the "folded by" note
@@ -74,11 +74,11 @@ function FoldOffer.new(playerGui)
 		if level then NameLine.draw(tag, NameLine.parts("Folded by \1's", { ["\1"] = { killer, level, prestige } }), 840 * 0.96) end
 		words(card, "Name", part.name, 320, 58, 840, 84, 74, YELLOW, 5)
 		local short = part.paper_price - paper
-		words(card, "Line", (level < part.min_level and "Unlocks at level " .. part.min_level .. "  -  " or "")
+		words(card, "Line", (myLevel < part.min_level and "Unlocks at level " .. part.min_level .. "  -  " or "")
 			.. PaperUI.commas(part.paper_price) .. " Paper", 320, 142, 840, 52, 42, WHITE, 3)
-		local robux = Customize.unlockRobux(part.paper_price)
+		local robux = (CommerceRules.partRobux(part.paper_price, part.min_level, myLevel))
 		local function buyRobux() action:FireServer("buyProduct", "part_" .. part.id) end
-		local canBuy = level >= part.min_level and short <= 0
+		local canBuy = myLevel >= part.min_level and short <= 0
 		if canBuy then -- Paper first, then Robux, side by side
 			PaperUI.button(card, "BuyPaper", Assets.mainmenu.strip.green, "Buy: " .. PaperUI.commas(part.paper_price) .. " Paper",
 				345, 205, 380, 100, -1, function() action:FireServer("purchasePart", part.id) end, 38)
@@ -89,7 +89,7 @@ function FoldOffer.new(playerGui)
 		-- The red corner button puts the card away and says why: what you're waiting for, or "Not now" when you could
 		-- buy it already (Alan 2026-11-12: instead of the red X).
 		local wait = PaperUI.button(card, "Wait", Assets.mainmenu.strip.red, "", 985, -45, 320, 95, 3, close, 34)
-		words(wait, "Words", canBuy and "Not now" or level < part.min_level and "Wait for level " .. part.min_level
+		words(wait, "Words", canBuy and "Not now" or myLevel < part.min_level and "Wait for level " .. part.min_level
 			or "Save " .. PaperUI.commas(short) .. " more Paper", 20, 0, 280, 95, 32, WHITE, 3)
 	end
 	-- Each HUD tick: shown on the fold screen and at the desk; anything else (after it has shown) puts it away.

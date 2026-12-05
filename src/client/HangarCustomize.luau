@@ -7,6 +7,7 @@ local Root = game.ReplicatedStorage.FlyFightPaper
 local Schema = require(Root.Shared.ProfileSchema)
 local CombatRules = require(Root.Shared.CombatRules)
 local Assets = require(Root.Shared.UIAssets)
+local CommerceRules = require(Root.Shared.CommerceRules)
 local Art, Binder = Assets.hangar, Assets.hangarShelf
 local Looks = require(Root.Shared.LooksRules)
 local PaperUI = require(script.Parent.PaperUI)
@@ -42,13 +43,8 @@ local STATS_W, STATS_Y = 540, 160
 local STATS_X = 1900 - STATS_W
 local MID = STATS_X + STATS_W / 2
 
--- "Unlock now": a part's Robux price from its Paper price (docs/plan/SHOP-PRICES-PLAN.md, approved 2026-11-11).
--- ponytail: display only, like ShopScreen's PRICE; live, the price comes from Roblox's product info.
-local UNLOCK_ROBUX = { { 700, 49 }, { 1600, 79 }, { 2500, 129 }, { 4000, 199 }, { 6000, 279 }, { 8500, 449 }, { 13000, 599 }, { 18500, 999 } }
-function Customize.unlockRobux(paperPrice)
-	for _, row in UNLOCK_ROBUX do if paperPrice <= row[1] then return row[2] end end
-	return 1699
-end
+-- A part's own Robux price, without any skip cost (CommerceRules.partRobux has the rule).
+function Customize.unlockRobux(paperPrice) return CommerceRules.partBaseRobux(paperPrice) end
 local LOCKED_TINT = Color3.fromRGB(175, 170, 165) -- a locked card: the same paper, greyed
 
 -- A padlock drawn in ink (a shackle ring over a rounded body), `h` tall, its top left at (x, y).
@@ -467,15 +463,17 @@ function Customize.draw(content, ctx)
 				else ctx.choose(builder.selectStructure, state.slot, part.id) end
 			end, 46)
 		else
-			local robux = Customize.unlockRobux(part.paper_price)
+			local robux, base, skip = CommerceRules.partRobux(part.paper_price, part.min_level, level)
 			if part.paper_price == 0 then -- the free weapons: no product, they come with the level
 				note = string.format("%s: free at level %d. The numbers show what it changes.", part.name, part.min_level)
 			else
 				-- Paper and Robux side by side, the price on each button, as the Emotes page (Alan 2026-12-05, layout A).
 				-- Above your level the Paper button is greyed with a padlock and the level; Robux unlocks it now (2026-11-12).
 				local locked = level < part.min_level
-				note = locked and string.format("Level %d, or unlock it now.", part.min_level)
-					or string.format("%s: %s Paper. The numbers show what it changes.", part.name, PaperUI.commas(part.paper_price))
+				-- Robux: the part plus a skip cost that falls as you level (Alan 2026-12-05), shown as its two halves; at your
+				-- level the part alone, cheaper than the Paper packs it would take (Commerce.spec checks that stays true).
+				note = locked and string.format("Level %d, or skip it: %s part + %s skip.", part.min_level, PaperUI.commas(base), PaperUI.commas(skip))
+					or string.format("%s Paper, or Robux: cheaper than Paper packs.", PaperUI.commas(part.paper_price))
 				local buyPaper = button(content, "BuyPart", Assets.mainmenu.strip.yellow, locked and "" or PaperUI.commas(part.paper_price) .. " Paper",
 					695, 978, 215, 76, -1, function()
 					if locked then return end
