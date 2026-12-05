@@ -572,14 +572,14 @@ function Customize.draw(content, ctx)
 	if state.chestPanel and looks then Chests.draw(ctx) end
 	if ctx.classes then return end -- wearing a look saves immediately, even on a fixed preset
 	local second = ctx.range and "Test in Range" or ctx.atDesk() and "Save & fly - 120 Paper"
+	-- The main menu's big Save loadout everywhere; at the desk (or in the Range) the second button sits under it
+	-- (Alan 2026-12-05: the desk's two small buttons side by side looked wrong).
+	button(ctx.side, "SavePreset", Art.buttonGreen, "Save loadout", MID - 230, 790, 460, 122, -1, function() ctx.save(false) end, 60)
 	if second then
-		button(ctx.side, "SavePreset", Art.buttonGreen, "Save", MID - 300, 810, 280, 74, -1, function() ctx.save(false) end, 48)
-		button(ctx.side, "SaveFly", Art.buttonGreen, second, MID + 10, 806, 300, 80, 1, function() ctx.save(true) end, 32)
-	else
-		button(ctx.side, "SavePreset", Art.buttonGreen, "Save loadout", MID - 230, 790, 460, 122, -1, function() ctx.save(false) end, 60)
+		button(ctx.side, "SaveFly", Art.buttonGreen, second, MID - 200, 925, 400, 90, 1, function() ctx.save(true) end, 38)
+	elseif ctx.dev and not ctx.range then -- Studio only: fly the draft straight away, nothing saved.
+		button(ctx.side, "FlyBuild", Art.buttonGreen, "Fly this build", MID - 165, 945, 330, 88, -2, function() ctx.api.fly() end, 40)
 	end
-	-- Studio only: fly the draft straight away, nothing saved.
-	if ctx.dev and not ctx.range then button(ctx.side, "FlyBuild", Art.buttonGreen, "Fly this build", MID - 165, 945, 330, 88, -2, function() ctx.api.fly() end, 40) end
 end
 
 return Customize
