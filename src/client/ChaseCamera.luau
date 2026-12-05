@@ -51,6 +51,12 @@ function Camera.start(getPlane)
 	game:GetService("Players").LocalPlayer:GetAttributeChangedSignal("NearMissAt"):Connect(function()
 		shake = math.max(shake, SHAKE_ON_NEAR_MISS)
 	end)
+	-- A first fold ever (FirstFold): the view drifts in a little for 0.9 s, and knocks as the stamp lands (0.3 s in).
+	local foldAt = -math.huge
+	game:GetService("Players").LocalPlayer:GetAttributeChangedSignal("FirstFoldAt"):Connect(function()
+		foldAt = os.clock()
+		task.delay(0.3, function() shake = math.max(shake, SHAKE_ON_HIT) end)
+	end)
 	RunService:BindToRenderStep("PlaneCamera", Enum.RenderPriority.Camera.Value + 1, function(dt)
 		local plane = getPlane()
 		local body = plane and plane.Parent and plane:FindFirstChild("Root")
@@ -97,7 +103,8 @@ function Camera.start(getPlane)
 		local cruise = math.max(1, plane:GetAttribute("Speed") or 1)
 		local overspeed = plane:GetAttribute("State") == "FLYING" and math.clamp(body.AssemblyLinearVelocity.Magnitude / cruise - 1, 0, 0.4) / 0.4 or 0
 		fov += (BASE_FOV + MAX_EXTRA_FOV * overspeed - fov) * smooth(FOV_RESPONSE, dt)
-		camera.FieldOfView = fov
+		local drift = (os.clock() - foldAt) / 0.9
+		camera.FieldOfView = fov - (drift < 1 and 4 * math.sin(math.pi * drift) or 0)
 		emitter.Rate = overspeed > 0.15 and 60 * overspeed or 0
 		lines.CFrame = camera.CFrame * CFrame.new(0, 0, -30)
 		lines.Parent = camera

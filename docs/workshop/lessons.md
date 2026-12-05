@@ -72,7 +72,9 @@ mistake would be easy to make twice.
 - **Uploads fail with CERTIFICATE_VERIFY_FAILED when Norton checks web traffic** (2026-11-30): Norton puts its own
   certificate on secure connections and Python's list doesn't have it. Join Python's list (`certifi.where()`) and
   `C:\ProgramData\Norton\Antivirus\wscert.pem` into one file in the temp folder and run the upload with
-  `REQUESTS_CA_BUNDLE` pointing at it. Nothing is switched off.
+  `REQUESTS_CA_BUNDLE` pointing at it. Nothing is switched off. Or, for a picture (2026-12-04): serve its folder with
+  `python -m http.server 8765 --bind 127.0.0.1` and give Studio MCP's `upload_image` the localhost URL; Studio
+  uploads it and returns the id (write the uploads JSON by hand). Never hand Alan an upload command for this.
 - **Our own sounds upload free through the same Assets API** (2026-11-21, Book Kicker): `assetType` "Audio", the file
   as `audio/ogg` (`tools/upload_texture.py --audio`); .mp3, .wav and .flac are also taken, up to 7 minutes and 20 MB,
   48 kHz at most. Roblox's pages disagree on the monthly limit (10 or 100 a month unverified, 100 or 2,000

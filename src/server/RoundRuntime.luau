@@ -199,7 +199,12 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
  local function lastWeapon(id) for i=#history,1,-1 do if history[i].attacker==id then return history[i].weapon end end end
  if killer then self:gearCount(self.flight.byId[killer],lastWeapon(killer),"folds",1) end
  local folder=killer and self.flight.byId[killer]
- if folder and typeof(folder.player)=="Instance" then self:firstMinutes(folder.player,5) end
+ if folder and typeof(folder.player)=="Instance" then
+  self:firstMinutes(folder.player,5)
+  -- A player's first fold ever pays a Paper gift once (ProfileService firstFoldGift; the stamp is FirstFold's).
+  local profile=not folder.practice and not self:tutorialRoom() and self.profiles:view(folder.player)
+  if profile and not profile.lessons.firstFold then self:reward(folder.player.UserId,"firstfold:"..folder.player.UserId,{kind="firstFoldGift"}) end
+ end
  for _,id in ipairs(assists) do self:gearCount(self.flight.byId[id],lastWeapon(id),"assists",1) end
 end
 -- Mission counters the match engine doesn't keep: speed boosts and what each piece of gear did

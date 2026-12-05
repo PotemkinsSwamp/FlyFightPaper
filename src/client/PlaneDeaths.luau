@@ -115,6 +115,22 @@ local function crumple(model, parts)
 	ball(model, CFrame.new(at.Position), -at.LookVector * 10 + Vector3.new(0, 45, 0), parts) -- pops up out of the crash
 end
 
+-- A player's first fold ever (FirstFold): that tear's shreds come twice over and run at a quarter speed for half a
+-- second. FirstFold may hear of the fold just before or just after the plane tears, so it works both ways round.
+local lastTear, bigUntil = nil, 0
+local function bigger(at, colours)
+	shreds.WorldPosition = at
+	for _, colour in ipairs(colours) do
+		shreds.Shreds.Color = ColorSequence.new(colour)
+		shreds.Shreds:Emit(math.ceil((Root:GetAttribute("Quality") == "Low" and 35 or 70) / #colours))
+	end
+	shreds.Shreds.TimeScale = 0.25
+	task.delay(0.5, function() shreds.Shreds.TimeScale = 1 end)
+end
+function Deaths.firstFold()
+	if lastTear and os.clock() - lastTear.at < 0.3 then bigger(lastTear.position, lastTear.colours) else bigUntil = os.clock() + 1 end
+end
+
 -- Shot down: the pieces fly apart a little, then flutter down, tumbling and swaying, in a shower of slow shreds.
 local function tear(model, parts)
 	local at = centreOf(model)
@@ -131,6 +147,8 @@ local function tear(model, parts)
 		shreds.Shreds.Color = ColorSequence.new(colour)
 		shreds.Shreds:Emit(math.ceil((Root:GetAttribute("Quality") == "Low" and 35 or 70) / #colours))
 	end
+	lastTear = { at = os.clock(), position = at.Position, colours = colours }
+	if os.clock() < bigUntil then bigUntil = 0; bigger(at.Position, colours) end
 end
 
 local function play(model, cause)

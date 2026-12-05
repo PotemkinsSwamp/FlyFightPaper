@@ -77,6 +77,12 @@ function Spec.run()
   assert(f:value({kind="groupReward"}).chest=="sticker" and f:value({kind="groupReward"}).chest==nil)
   assert(f.profile.Data.chests.stock.sticker==1)
  end)
+ -- (a one-time gift like the group's; it lives here rather than in a spec of its own)
+ test("the first fold's Paper gift comes once",function()
+  local f=fixture();local before=f.profile.Data.paperMilli
+  assert(f:value({kind="firstFoldGift"}).paper==100 and f:value({kind="firstFoldGift"}).paper==nil)
+  assert(f.profile.Data.paperMilli==before+100*1000 and f.profile.Data.lessons.firstFold==true)
+ end)
  return result
 end
 return Spec
