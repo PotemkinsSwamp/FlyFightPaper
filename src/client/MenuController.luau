@@ -246,9 +246,12 @@ render=function()
  -- The first match's report card has been read (RoundEnd sets CardRead): the Gift Calendar held back on a first visit
  -- pops up now, over the game (FIRST-MINUTES-PLAN piece 7: report card, then the gift).
  -- "What next?" (WhatNext): Learn more is the Pause menu's Training, Main menu its Leave. Also the dev menu's button.
+ -- Main menu leaves the match (the Pause menu's Leave); Learn more does that, then opens the Training board as the main
+ -- menu's own strip does (Alan 2026-12-05).
  function Menu.whatNext()
-  return WhatNext.show({learn=function()overlay(true);Tutorial.choose(function()overlay(false)end)end,
-   menu=function()if not Tutorial.quit() then action:FireServer("withdraw",true) end;overlay(false);home()end})
+  local function leave() if not Tutorial.quit() then action:FireServer("withdraw",true) end;overlay(false);home() end
+  return WhatNext.show({hold=function(on) Root:SetAttribute("OverlayOpen",on);action:FireServer("overlay",on) end,
+   learn=function() leave();Loading.town(function()Tutorial.choose(function()overlay(false)end)end) end, menu=leave})
  end
  Root:GetAttributeChangedSignal("CardRead"):Connect(function()
   -- (a first visit's first match: the gift held back at the menu, or a match joined while the arrows lead)

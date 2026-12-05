@@ -1,7 +1,9 @@
 -- "What next?" (FIRST-MINUTES-PLAN piece 7; look OK'd by Alan 2026-12-04, .planning/what-next/preview.py): once, at
 -- the end of a first visit's first match, after the report card and the Gift Calendar, a notebook sheet over the game
--- with three strips: Keep playing (the pick, biggest: just closes it), Learn more (the Training board), Main menu
--- (leaves the match). Only its own pieces take taps; the next round starting puts it away. MenuController shows it.
+-- with three strips: Keep playing (the pick, biggest: just closes it), Learn more (the main menu, then the Training
+-- board), Main menu (leaves the match). Alan 2026-12-05 (it came up mid-flight with the mouse locked): everything
+-- behind is dimmed and takes no taps, and the mouse is free while it shows (choices.hold). The next round starting
+-- puts it away too. MenuController shows it.
 local Players = game:GetService("Players")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local UIArt = require(Root.Shared.UIAssets)
@@ -16,11 +18,15 @@ local ROWS = { -- picture, width, height (each strip's own shape), words, word s
 	{ "red", 330, 85, "Main menu", 36, "Hangar, shop and rewards" },
 }
 
--- choices: learn(), menu(): what Learn more and Main menu do (MenuController's own).
+-- choices: hold(on): frees the mouse and pauses the controls (MenuController's); learn(), menu(): what those strips do.
 function WhatNext.show(choices)
 	local gui = Instance.new("ScreenGui")
 	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder = "WhatNext", true, false, 8
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local dim = Instance.new("TextButton") -- (a button so taps behind it land nowhere)
+	dim.Name, dim.Text, dim.AutoButtonColor, dim.BorderSizePixel = "Dim", "", false, 0
+	dim.BackgroundColor3, dim.BackgroundTransparency, dim.Size, dim.Parent = Color3.new(0, 0, 0), 0.45, UDim2.fromScale(1, 1), gui
+	choices.hold(true)
 	local card = Instance.new("Frame")
 	card.Name, card.BackgroundTransparency, card.AnchorPoint = "Card", 1, Vector2.new(0.5, 0.5)
 	card.Position, card.Size, card.Rotation = UDim2.fromScale(0.5, 0.52), UDim2.fromOffset(SHEET_W, SHEET_H), 1.2
@@ -34,6 +40,7 @@ function WhatNext.show(choices)
 		if closed then return end
 		closed = true
 		gui:Destroy()
+		choices.hold(false)
 	end
 	PaperUI.image(card, "Sheet", UIArt.unlock.sheet, 0, 0, SHEET_W, SHEET_H)
 	local tape = PaperUI.image(card, "Title", UIArt.unlock.tape, SHEET_W / 2 - 180, -46, 360, 99)
