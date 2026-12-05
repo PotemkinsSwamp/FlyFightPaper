@@ -122,9 +122,6 @@ local function lookCards(content, ctx)
 	local slot = state.slot
 	local on = saved(ctx)[slot] or ""
 	local list, dividers, height = collectionLayout(slot)
-	button(content, "TreasureChests", Binder.buttonOrange, "Chests", 727, 212, 467, 88, -1, function()
-		Chests.show(ctx, nil, slot)
-	end, 44).ZIndex = 2
 	-- The cards' own scrolling window (Roblox's ScrollingFrame), 14 wider all round than the cards for the try-on ring.
 	-- A redraw (every click) keeps its place: CanvasPosition is in screen pixels (as ShopScreen), stored as read.
 	local page = ctx.ui.instance(content, "Looks", "ScrollingFrame")
@@ -132,7 +129,7 @@ local function lookCards(content, ctx)
 	state.lookScroll = state.lookScroll or {}
 	if previousSlot and previousSlot ~= slot then state.lookScroll[previousSlot] = page.CanvasPosition.Y end
 	page.Name, page.BackgroundTransparency, page.BorderSizePixel = "Looks", 1, 0
-	local top = 311
+	local top = 222 -- the cards start where Gear's do (the Chests button moved under Save loadout, Alan 2026-12-04)
 	page.Position, page.Size = UDim2.fromOffset(686, top), UDim2.fromOffset(580, 874 - top)
 	page.CanvasSize = UDim2.fromOffset(0, height + 8)
 	page.ScrollingDirection, page.ElasticBehavior = Enum.ScrollingDirection.Y, Enum.ElasticBehavior.Never
@@ -574,8 +571,14 @@ function Customize.draw(content, ctx)
 	else
 		button(ctx.side, "SavePreset", Art.buttonGreen, "Save loadout", MID - 230, 790, 460, 122, -1, function() ctx.save(false) end, 60)
 	end
+	-- Skins and Trails: the chests under Save (Alan 2026-12-04; it opens on this page's side, Skins/Trails inside).
+	if looks then
+		button(ctx.side, "TreasureChests", Binder.buttonOrange, "Chests", MID - 200, second and 910 or 935, 400, 96, 1, function()
+			Chests.show(ctx, nil, state.slot)
+		end, 48)
+	end
 	-- Studio only: fly the draft straight away, nothing saved.
-	if ctx.dev and not ctx.range then button(ctx.side, "FlyBuild", Art.buttonGreen, "Fly this build", MID - 165, 945, 330, 88, -2, function() ctx.api.fly() end, 40) end
+	if ctx.dev and not ctx.range and not looks then button(ctx.side, "FlyBuild", Art.buttonGreen, "Fly this build", MID - 165, 945, 330, 88, -2, function() ctx.api.fly() end, 40) end
 end
 
 return Customize
