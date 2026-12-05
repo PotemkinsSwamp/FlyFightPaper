@@ -155,6 +155,10 @@ function TallyHelp.new(playerGui)
 		PaperUI.pointArrow(arrow, Vector2.new(x, (fLow.Y + fHigh.Y) / 2), fLow, fHigh, 1)
 		cover.Visible, dim.Enabled = true, true
 		shade()
+		-- It puts itself away after 30 s (Alan 2026-12-05), so an unread help never holds up what comes after it.
+		local token = {}
+		self.token = token
+		task.delay(30, function() if self.showing and self.token == token then hide() end end)
 	end
 	self.hide = hide
 	return self

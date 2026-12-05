@@ -640,6 +640,9 @@ function RoundEnd.start()
 		local box, half = at(573.5, 104.5), Vector2.new(70.5, 61.5) * scale
 		help.show({ card = { low, high }, box = { box - half, box + half } }, first, function()
 			state.helping = false
+			-- The card is read once its help is put away, also after the results time ended under it (Alan 2026-12-05:
+			-- "What next?" never came; the help is put away in the vote, where CardRead below isn't reached).
+			if player:GetAttribute("InMatch") and state.snap then Root:SetAttribute("CardRead", state.snap.matchId or true) end
 			if state.snap then update(state.snap) end
 		end)
 	end
