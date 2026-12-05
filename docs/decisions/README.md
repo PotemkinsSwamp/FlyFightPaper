@@ -142,6 +142,7 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-12-04: [Plane collisions rolled back to before 2026-12-03; plan better or drop them](2026-12-04-plane-collisions-rolled-back.md)
 - 2026-12-04: [Quick profile card: the student ID card, built from pieces](2026-12-04-quick-profile-card.md)
 - 2026-12-04: [Prestige waits for Update 1; two free gifts may go under the menu's strips later](2026-12-04-prestige-in-update-1.md)
+- 2026-12-04: [Missions get a new look; Missions and the Treasure Map open as overlays; the paper plane easter egg](2026-12-04-missions-redo-and-overlays.md)
 - 2026-12-04: [Match timer: a lilac paper pencil that stretches to its words](2026-12-04-match-timer-pencil.md)
 - 2026-12-04: [Match tips: a slim strip in flight, never over other pieces](2026-12-04-match-tips-slim-in-flight.md)
 - 2026-12-03: [Fold cam: no victory roll, "Tap to refold" up to 10 s, and a card with the weapon, skin and trail](2026-12-03-fold-cam-no-roll-tap-to-refold-and-the-card.md)
