@@ -151,3 +151,4 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-12-04: [Weapons off the plane are crayon pictures, not their 3D models](2026-12-04-weapon-pictures-off-the-plane.md)
 - 2026-12-05: [First fold stamp and "What next?" at the end of the first match](2026-12-05-first-fold-and-what-next.md)
 - 2026-12-05: [Hangar buy row: Paper and Robux side by side; a locked part costs the part plus a skip that falls as you level](2026-12-05-hangar-buy-row-and-skip-level-price.md)
+- 2026-12-05: [Earning direction: Paper worth more, about 330 a match; progress every day; a public beta for real numbers](2026-12-05-earning-direction-and-beta-idea.md)
