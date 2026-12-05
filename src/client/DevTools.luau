@@ -129,6 +129,8 @@ function DevTools.menu()
 		} },
 		{ "Missions", {
 			{ "Finish missions", function() round("devFinishMissions") end, studio = true },
+			-- One daily at a time (Alan 2026-12-04: press twice for the day's gold star).
+			{ "Finish one daily", function() round("devFinishOneDaily") end, studio = true },
 			-- The next match you finish also finishes one daily mission (the report card's tick, the real way).
 			{ function()
 				return player:GetAttribute("DevMissionNextMatch") and "Mission next match (set)" or "Mission next match"

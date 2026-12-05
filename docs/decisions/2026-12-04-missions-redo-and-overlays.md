@@ -9,6 +9,8 @@
   any build.
 - Missions and the Treasure Map stop being screens of their own (they repeat the main menu's background) and open as
   overlays over the main menu, like the game's other overlays.
+- The week calendar's gold star (later the same day): a day gets its star once 2 of its 3 daily missions are done
+  (it was 1). Each finished daily still counts toward "Finish 15 daily missions". Dev menu: "Finish one daily".
 - Backlog (not now): tap the paper plane on the main menu and it wiggles on its pin (a little up and down round the
   pin); keep tapping and it flies off the pin, does a loop, comes back and is pinned again.
 

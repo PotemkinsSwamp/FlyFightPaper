@@ -277,7 +277,17 @@ function Spec.run()
 		state = Missions.refresh(claimed, sunday, {}, 17)
 		state.daily = stateAt(sunday).daily
 		state = Missions.applyMatch(state, summary({completedAt = sunday, folds = 12}))
-		assert(state.dailiesDone == 15 and state.calendar == "1111101" and state.fixedClaimed)
+		-- (Sunday's one finished daily counts toward the 15 but earns no star: a star takes 2 of the day's 3)
+		assert(state.dailiesDone == 15 and state.calendar == "1111100" and state.fixedClaimed)
+	end)
+
+	test("a day's gold star takes 2 of its 3 daily missions", function()
+		local state = Missions.applyMatch(stateAt(), summary({folds = 12}))
+		assert(state.dailiesDone == 1 and state.calendar == "0000000")
+		state = Missions.applyMatch(state, summary({assists = 14}))
+		assert(state.dailiesDone == 2 and state.calendar == "1000000")
+		state = Missions.applyMatch(state, summary({damage = 5400}))
+		assert(state.dailiesDone == 3 and state.calendar == "1000000")
 	end)
 
 	test("claims return the configured rewards once and refuse unfinished or invalid cards", function()

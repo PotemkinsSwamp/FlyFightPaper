@@ -3,6 +3,7 @@ local Config = require(script.Parent.Parent.Generated.Missions)
 local Missions = {}
 
 local TIME = Config.time
+local STAR_DAILIES = 2 -- of the day's 3 dailies, for its gold star on the week calendar (Alan 2026-12-04)
 local MAX_DAY = TIME.max_timestamp // TIME.seconds_per_day
 local MAX_INTEGER = 2 ^ 53 - 1
 local EMPTY_CALENDAR = string.rep("0", TIME.days_per_week)
@@ -403,14 +404,23 @@ function Missions.applyMatch(state, summary, live)
 					table.insert(finished, table.clone(mission))
 					if list == "daily" then
 						result.dailiesDone = math.min(Config.fixed.target, result.dailiesDone + 1)
-						local weekday = (state.day + TIME.monday_offset) % TIME.days_per_week + 1
-						result.calendar = result.calendar:sub(1, weekday - 1) .. "1" .. result.calendar:sub(weekday + 1)
 					end
 				end
 			end
 		end
 	end
+	Missions.starDay(result)
 	return result, finished
+end
+
+-- The week's calendar gets the day's gold star once STAR_DAILIES of today's dailies are done (Alan 2026-12-04).
+function Missions.starDay(state)
+	local done = 0
+	for _, mission in state.daily do if isFinished(mission) then done += 1 end end
+	if done >= STAR_DAILIES then
+		local weekday = (state.day + TIME.monday_offset) % TIME.days_per_week + 1
+		state.calendar = state.calendar:sub(1, weekday - 1) .. "1" .. state.calendar:sub(weekday + 1)
+	end
 end
 
 function Missions.validSlot(list, index)

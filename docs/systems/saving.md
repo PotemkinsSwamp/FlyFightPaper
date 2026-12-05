@@ -67,7 +67,7 @@ The save keeps the current UTC day and week, both lists, swap counts, finished-d
 - `statistics` uses the match completion time for mission progress. An earlier-day, ineligible or invalid summary leaves mission progress alone. Match statistics and other rewards still settle. Freshly finished cards go to that player via `MissionsFinished` after the operation is accepted.
 - `missionClaim` pays the saved card's reward and marks it claimed together. Paper counts as earned Paper, XP goes toward levels, and chests enter earned stock.
 - `missionSwap` replaces the card and deducts the Paper together at the server's price. Each operation uses the saved sequence to handle retries.
-- `Dev: finish missions` marks the current cards ready to claim on Studio's practice profile. It also fills the fixed card's daily count.
+- `Dev: finish missions` marks the current cards ready to claim on Studio's practice profile. It also fills the fixed card's daily count. `Dev: finish one daily` finishes the next open daily as a real finish (the 15, the day's star at 2 of 3).
 
 [Mission rules and rewards](../decisions/2026-11-18-daily-and-weekly-missions.md).
 

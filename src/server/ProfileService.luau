@@ -320,6 +320,20 @@ function Service:_missionAction(p,op,seed)
   p.paperMilli-=cost
   return {type="MissionSwapped",price=price}
  end
+ if op.one then
+  -- Studio's "Finish one daily": the first open daily, counted as a real finish (the 15, the day's star at 2).
+  local m=table.clone(p.missions);m.daily=table.clone(m.daily)
+  for i,mission in m.daily do
+   if mission.progress<Missions.goal(mission) then
+    local copy=table.clone(mission);copy.progress=Missions.goal(copy);m.daily[i]=copy
+    m.dailiesDone=math.min(MissionConfig.fixed.target,m.dailiesDone+1)
+    Missions.starDay(m)
+    p.missions=m
+    return {type="DevMissionsFinished"}
+   end
+  end
+  return refuse("no_open_daily")
+ end
  local finished=table.clone(p.missions)
  for _,list in {"daily","weekly"} do
   finished[list]={}
@@ -330,6 +344,7 @@ function Service:_missionAction(p,op,seed)
   end
  end
  finished.dailiesDone=MissionConfig.fixed.target
+ Missions.starDay(finished)
  p.missions=finished
  return {type="DevMissionsFinished"}
 end

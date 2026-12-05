@@ -314,6 +314,10 @@ function Service:handle(player,action,value)
   self:enqueue(player,{kind="devFinishMissions"},function(ok)
    self:message(player,ok and "Missions ready to claim." or "Missions could not be finished.")
   end)
+ elseif action=="devFinishOneDaily" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
+  self:enqueue(player,{kind="devFinishMissions",one=true},function(ok)
+   self:message(player,ok and "One daily mission done." or "No daily mission left to finish.")
+  end)
  elseif action=="devMissionNextMatch" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   -- RoundRuntime reads and clears this at the player's next match end: that match finishes one daily mission.
   player:SetAttribute("DevMissionNextMatch",true)
