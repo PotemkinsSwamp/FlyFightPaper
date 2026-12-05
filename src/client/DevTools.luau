@@ -80,6 +80,8 @@ function DevTools.menu()
 			{ "Rank up note", function() rankTurn = rankTurn % 9 + 1; Root:SetAttribute("DevLevelNote", rankTurn * 5) end, studio = true },
 			-- A brand-new account's first visit: the arrow at Play, then the desk's three, until LAUNCH.
 			{ "First visit", function() Root:SetAttribute("DevFirstVisit", true) end, studio = true, close = true },
+			-- The first match's last card, on its own (normally once, after the report card and the Gift Calendar).
+			{ "What next? card", function() require(script.Parent.MenuController).whatNext() end, close = true },
 		} },
 		{ "Looks", {
 			-- Each skin with a picture or a shape on your own plane in turn, unsaved; the server wears it too.

@@ -24,6 +24,7 @@ local ChestOpening=require(script.Parent.ChestOpening)
 local Looks=require(Root.Shared.LooksRules)
 local PlaneLooks=require(script.Parent.PlaneLooks)
 local FirstVisit=require(script.Parent.FirstVisit)
+local WhatNext=require(script.Parent.WhatNext)
 local RewardNotice=require(script.Parent.RewardNotice)
 local ChestsScreen=require(script.Parent.ChestsScreen)
 local Menu={}
@@ -244,12 +245,20 @@ render=function()
  end)
  -- The first match's report card has been read (RoundEnd sets CardRead): the Gift Calendar held back on a first visit
  -- pops up now, over the game (FIRST-MINUTES-PLAN piece 7: report card, then the gift).
+ -- "What next?" (WhatNext): Learn more is the Pause menu's Training, Main menu its Leave. Also the dev menu's button.
+ function Menu.whatNext()
+  return WhatNext.show({learn=function()overlay(true);Tutorial.choose(function()overlay(false)end)end,
+   menu=function()if not Tutorial.quit() then action:FireServer("withdraw",true) end;overlay(false);home()end})
+ end
  Root:GetAttributeChangedSignal("CardRead"):Connect(function()
   if not state.giftHeld or not Root:GetAttribute("CardRead") then return end
   state.giftHeld=nil
   task.delay(3,function() -- (a moment to read the card)
    local today,gift=Clock.now()//86400,state.profile and state.profile.dailyGift
    if gift and gift.lastDay<today and player:GetAttribute("InMatch") then state.giftFrom,state.giftAsked=nil,today;Menu.show("gift",true) end
+   -- Then "What next?" (piece 7), once the gift is put away: Learn more is the Pause menu's Training, Main menu its Leave.
+   while state.overlay and player:GetAttribute("InMatch") do task.wait(0.3) end
+   if player:GetAttribute("InMatch") then Menu.whatNext() end
   end)
  end)
  if autoPlay then task.defer(function() Loading.town(function()action:FireServer("join")end) end) end
