@@ -149,3 +149,4 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-12-04: [Fold cam cards: a printed picture that stands for the skin or trail, words on two small plates, Buy under the card](2026-12-04-fold-cam-cards-printed-pictures.md)
 - 2026-12-04: [One small dev menu in the corner, sorted into categories](2026-12-04-one-dev-menu.md)
 - 2026-12-04: [Weapons off the plane are crayon pictures, not their 3D models](2026-12-04-weapon-pictures-off-the-plane.md)
+- 2026-12-05: [First fold stamp and "What next?" at the end of the first match](2026-12-05-first-fold-and-what-next.md)

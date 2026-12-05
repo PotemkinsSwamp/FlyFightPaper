@@ -1555,3 +1555,14 @@ Back to [HOME](../HOME.md)
   RewardNotice and notes can (clone + `StarterGui`, a `playerGui` stand-in where a module asks for one).
 - **Torn pieces carry a few clear pixels round their paper:** placed "at" a margin line, they left a visible gap.
   Check the edge on a zoomed screenshot and close it there.
+
+## The first match's end (first fold and "What next?", 2026-12-05)
+- **The report card outlives the results time:** the tally help holds it on screen into the vote, so anything keyed
+  to "card read" must not be set only inside RoundEnd's RESULTS branch (the held Gift Calendar and "What next?" never
+  came). `CardRead` is now also set when the help is put away.
+- **Studio's MCP video stops at 30 s:** start recording right before the moment (fold, card), not at join.
+- **`ContentProvider:PreloadAsync` reports Failure in Studio for every asset**, live ones too: it can't tell whether a
+  fresh upload has passed review. Look at it on screen instead.
+- **Each new Studio Play run of mine needs Alan's go for that run:** a second run on the same go was refused by the
+  auto-mode check.
+
