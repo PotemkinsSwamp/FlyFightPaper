@@ -17,8 +17,10 @@ only the numbers change (Alan's phone 2026-12-04: digits differ in width, so the
 dark letters with a white edge (Alan: white on yellow looked bad); in flight a slim strip (no title, small tape) under the match strip; at the desk the full note; both keep between the
 corner pieces (the desk's stat sheet is one, `DeskHangar`), rewrapping their words to the free width
 (`ScreenFit.place` returns it). Notebook strips keep their file's shape (`PaperUI.keepShape`): a phone's shorter strip
-shows both torn ends at true size meeting in the middle instead of squashed soft. Open: Alan's look on his phone view;
-Missions redo (backlog).
+shows both torn ends at true size meeting in the middle instead of squashed soft. Open: Alan's look on his phone view.
+Missions redo (2026-12-04, [decision](../decisions/2026-12-04-missions-redo-and-overlays.md)): Alan picked the two-page
+"Mission Planner" (`.planning/missions/planner/planner-1-swaps.png`); its pieces are cut (`.planning/missions/planner/pieces/`),
+not laid out, uploaded or built; it and the Treasure Map will open as overlays over the main menu.
 
 ## Earlier (2026-11-18)
 **Missions (seen in Studio Play 2026-11-18; Alan: "the mission stuff is good"):** the main menu's Missions sheet has

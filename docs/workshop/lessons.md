@@ -1521,3 +1521,12 @@ Back to [HOME](../HOME.md)
 - **A reviewer brief never states the expected answer:** telling the reviewer "the clip should be behind the photo" made it
   pass a wrong clip. Give it the concept, the build and Alan's words; let it judge.
 - **Match the concept's colour when Alan says "change the colour":** it means to the concept's, not a new pick.
+- **Roblox sizes Kalam by its whole line:** a preview drawn with Kalam-Bold.ttf at size N needs TextSize N x 1.594 in the
+  game ("Pilotkid" 207 wide at 100 vs 330). The first build came out a third too small.
+- **Shorten a torn paper with two ImageRect crops, not a 9-slice:** a Slice with SliceCenter spanning the full width drew the
+  profile card narrower (the photo and stats hung off it). Top crop down to a seam in plain paper, bottom crop from below.
+- **"Make it 20% bigger" on the board = grow from the corner facing empty space** (down-right for the profile card); never
+  move an approved neighbour (the paper plane) to make room.
+- **A new client module into Studio without Rojo:** create the ModuleScript first (execute_luau), then
+  `tools/studio_push.py`; it only sets Source on a path that exists. `src/first/UIAssets.luau` in Studio was stale this
+  session (no `profile`): push it too when a new picture id is used.
