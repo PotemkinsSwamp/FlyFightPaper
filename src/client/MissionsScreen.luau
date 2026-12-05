@@ -271,14 +271,14 @@ function MissionsScreen.new(playerGui, api)
 				words("Daily" .. i .. "Count", PaperUI.commas(now_) .. " / " .. PaperUI.commas(target) .. (m.kind == "feat" and m.count > 1 and " matches" or ""),
 					{ 275 + bw + 10, y + 78, 670, y + 112 }, 26, "Left")
 				if not done then words("Daily" .. i .. "Reward", REWARDS[m.tier], { 280, y + 118, 670, y + 152 }, 27, "Left") end
-				action("Daily" .. i, m, "daily", i, done, m.claimed, done and 678 or 676, y + (done and 40 or 46), done and 118 or 116, 25)
+				action("Daily" .. i, m, "daily", i, done, m.claimed, done and 666 or 664, y + (done and 40 or 46), done and 118 or 116, 25)
 			end
 		end
 
 		-- This week
 		box = piece("labelGreen", 883, 150, 312, 94)
 		words("ThisWeek", "This week", inset(box, 22, 12), 60, "Center", true)
-		local GX, GY, GW = 892, 254, 612
+		local GX, GY, GW = 892, 248, 612
 		local grid = piece("daysGrid", GX, GY, GW)
 		local LINES = { 10, 124, 230, 334, 437, 544, 648, 761 } -- the drawn grid's own lines (of 772): cells follow them
 		local edge = {}
@@ -295,33 +295,33 @@ function MissionsScreen.new(playerGui, api)
 			piece("circle", edge[today] + 7, grid[2] + 29 - cw * 137 / 210 / 2, cw)
 		end
 		if missions then
-			local top = grid[4] + 6
+			local top = grid[4] + 4
 			local rows = table.clone(missions.weekly)
 			table.insert(rows, false) -- the fixed "Finish 15 daily missions"
 			for i, m in rows do
-				local y = top + (i - 1) * 115
+				local y = top + (i - 1) * 122
 				local fixed = m == false
 				local tier = fixed and "fixed" or m.tier
 				local done = fixed and missions.dailiesDone >= 15 or not fixed and finished(m)
 				local claimed = fixed and missions.fixedClaimed or not fixed and m.claimed
 				local open = not done and not fixed
-				piece(({ "rowA", "rowB", "rowC" })[(i - 1) % 3 + 1], 883, y, 659, 112)
+				piece(({ "rowA", "rowB", "rowC" })[(i - 1) % 3 + 1], 883, y, 659, 119)
 				words("Weekly" .. i .. "Goal", fixed and "Finish 15 daily missions" or MissionsScreen.describe(m),
-					{ 917, y + 18, open and 1350 or 1510, y + 46 }, 27, "Left", true)
+					{ 917, y + 20, open and 1350 or 1510, y + 48 }, 27, "Left", true)
 				local fraction = fixed and math.min(missions.dailiesDone, 15) / 15 or select(3, MissionsScreen.counts(m))
-				bar("Weekly" .. i, 919, y + 52, 277, 20, fraction)
+				bar("Weekly" .. i, 919, y + 54, 277, 20, fraction)
 				words("Weekly" .. i .. "Count", fixed and (math.min(missions.dailiesDone, 15) .. " / 15") or progressWords(m),
-					{ 1206, y + 51, 1362, y + 77 }, 23, "Left")
+					{ 1206, y + 53, 1362, y + 79 }, 23, "Left")
 				if PAPER_ONLY[tier] then
-					image("Weekly" .. i .. "Paper", Assets.shop.iconPaperSmall, 919, y + 72, 38)
+					image("Weekly" .. i .. "Paper", Assets.shop.iconPaperSmall, 919, y + 76, 38)
 				elseif CHEST[tier] then
-					Opening.picture(image("Weekly" .. i .. "Chest", Assets.hangarShelf.chestAtlas, 919, y + 73, 36), Looks.chest(CHEST[tier]))
+					Opening.picture(image("Weekly" .. i .. "Chest", Assets.hangarShelf.chestAtlas, 919, y + 77, 36), Looks.chest(CHEST[tier]))
 				end
-				words("Weekly" .. i .. "Reward", REWARDS[tier], { 965, y + 75, 1362, y + 101 }, 24, "Left")
-				action("Weekly" .. i, (not fixed) and m, fixed and "fixed" or "weekly", fixed and 1 or i, done, claimed, 1374, y + 18, 128, 24)
+				words("Weekly" .. i .. "Reward", REWARDS[tier], { 965, y + 79, 1362, y + 105 }, 24, "Left")
+				action("Weekly" .. i, (not fixed) and m, fixed and "fixed" or "weekly", fixed and 1 or i, done, claimed, 1374, y + 20, 128, 24)
 			end
-			box = piece("labelCream", 1018, top + 4 * 115 + 2, 390, 64)
-			words("WeeklyTimer", "New missions in " .. left(math.max(0, math.floor(((missions.week + 1) * 7 - 3) * 86400 - now))), inset(box, 16, 10), 31)
+			box = piece("labelCream", 1018, top + 4 * 122, 390, 54)
+			words("WeeklyTimer", "New missions in " .. left(math.max(0, math.floor(((missions.week + 1) * 7 - 3) * 86400 - now))), inset(box, 20, 8), 27)
 		end
 		if message ~= "" then words("MissionMessage", message, { 220, 838, 790, 876 }, 24) end
 	end
