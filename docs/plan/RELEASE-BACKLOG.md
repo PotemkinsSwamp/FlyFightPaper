@@ -22,6 +22,7 @@ suggestion: **Take**, **Adapt** (take the idea, change the form), **Skip**, **As
 | A6 | Spawn bubble that pops when you fire, or after about 4 s | Spawn protection exists | **Skip** unless your play says otherwise |
 | A7 | Loading: almost none (simple Roblox parts, almost no files to download) | Alan's phone 2026-11-29: menu at 97 s, all 2 min 10 s | **Decided (Alan: "do all 3"):** menu first, town never ahead, shapes before Play, real colours before pictures; built, [performance](../systems/performance.md); the bigger town rework only if the next phone join is still slow |
 | A8 | — | Nothing counted | **Decided:** Roblox's step counter (join, tutorial, first take-off, first fold, end of round 1) |
+| A9 | — | The first fold's FIRST FOLD! stamp (built 2026-12-04, `FirstFold`): Alan found it lacklustre; made bigger with rays, ink burst and wobble, not yet seen by him | **Later (Alan 2026-12-04: "ok for now"):** make it better; first step, watch it with sound on and name what's missing |
 
 ## B. Inside the round
 | # | Theirs | Ours | My lean |
