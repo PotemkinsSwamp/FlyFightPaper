@@ -117,6 +117,10 @@ function Menu.start()
   claim=function(list,index)action:FireServer("missionClaim",{list=list,index=index})end,
   swap=function(list,index)action:FireServer("missionSwap",{list=list,index=index})end,
   swapPrice=function(missions,list,index)return require(Root.Shared.Missions).swapPrice(missions,list,index)end,
+  openChest=function(id) -- a claimed mission chest, opened over the planner (the earned chest, as the binder opens it)
+   local wallet=state.profile and state.profile.chests
+   if wallet then action:FireServer("openChest",{chest=id,opened=wallet.opened,source="earned"}) end
+  end,
   -- From the desk (the phone's Missions strip): X goes straight back to the game (it left the menu open behind it).
   back=function()if state.fromDesk then home();overlay(false) else home() end end})
  -- The Treasure Map (playtime) and, over it, its chest's choice (PickOne): take a stop's number, or the chest's

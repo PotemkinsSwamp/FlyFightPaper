@@ -104,7 +104,7 @@ local function left(seconds)
 	return h > 0 and (h .. " h " .. mins .. " m") or (math.max(1, mins) .. " m")
 end
 
--- api = { claim(list, index), swap(list, index), swapPrice(missions, list, index) -> Paper or nil, back() }
+-- api = { claim(list, index), swap(list, index), swapPrice(missions, list, index) -> Paper or nil, openChest(id), back() }
 function MissionsScreen.new(playerGui, api)
 	local cover, sheet = PaperUI.screen(playerGui, "MissionsScreen", {}) -- an overlay: the main menu stays behind, dimmed
 	cover.Parent.DisplayOrder = 11
@@ -213,11 +213,53 @@ function MissionsScreen.new(playerGui, api)
 	end
 
 	-- One mission line: goal, bar and count, reward; its button (Claim! when done, Swap while open) beside it.
+	-- A chest mission's Claim! asks "Skin chest or Trail chest?" and opens it right here, over the planner; Later keeps it
+	-- in the Hangar as before (Alan 2026-12-04). The Treasure Map's prize note: same yellow paper, same buttons.
+	local pending -- the chest mission whose Claim! was tapped: { list, index, chest base }
+	local choice = Instance.new("TextButton") -- dims the planner and catches its taps while the note is up
+	choice.Name, choice.Text, choice.AutoButtonColor, choice.BorderSizePixel = "ChestChoice", "", false, 0
+	choice.BackgroundColor3, choice.BackgroundTransparency = Color3.fromRGB(20, 14, 8), 0.45
+	choice.Size, choice.ZIndex, choice.Visible, choice.Parent = UDim2.fromOffset(PaperUI.W, PaperUI.H), 2, false, sheet
+	-- the note: a mission row's torn paper at its own shape (never stretched), lifted out of the planner, in prize yellow
+	local NW = 1000
+	local row = PIECES.rowA
+	local s = NW / (row[4] - 2 * PAD)
+	local note = Instance.new("Frame")
+	note.Name, note.BackgroundTransparency, note.Size = "Note", 1, UDim2.fromOffset(NW, (row[5] - 2 * PAD) * s)
+	note.Position, note.Parent = UDim2.fromOffset((PaperUI.W - NW) / 2, (PaperUI.H - (row[5] - 2 * PAD) * s) / 2), choice
+	local paper = Instance.new("ImageLabel")
+	paper.Name, paper.BackgroundTransparency, paper.Image, paper.ImageColor3 = "Paper", 1, art[row[1]], Color3.fromRGB(255, 236, 150)
+	paper.ImageRectOffset, paper.ImageRectSize = Vector2.new(row[2], row[3]), Vector2.new(row[4], row[5])
+	paper.Position, paper.Size, paper.Parent = UDim2.fromOffset(-PAD * s, -PAD * s), UDim2.fromOffset(row[4] * s, row[5] * s), note
+	local chestPicture = PaperUI.image(note, "Chest", Assets.hangarShelf.chestAtlas, 50, 52, 170, 170)
+	local chestName = PaperUI.loud(PaperUI.words(note, "ChestName", "", 250, 18, 700, 78, 72))
+	chestName.TextXAlignment = Enum.TextXAlignment.Center
+	PaperUI.words(note, "Ask", "Skin chest or Trail chest?", 250, 94, 700, 52, 46).TextXAlignment = Enum.TextXAlignment.Center
+	local base
+	local function pick(id)
+		choice.Visible = false
+		if id then api.openChest(id) end
+	end
+	PaperUI.button(note, "Skin", Assets.hangar.buttonGreen, "Skin", 250, 156, 220, 84, -1, function() pick(base) end, 54)
+	PaperUI.button(note, "Trail", Assets.hangar.buttonGreen, "Trail", 490, 156, 220, 84, 1, function() pick("trail_" .. base) end, 54)
+	PaperUI.button(note, "Later", Assets.hangar.buttonRed, "Later", 730, 156, 220, 84, -1, function() pick(nil) end, 54)
+	local function ask(chest)
+		base = chest
+		Opening.picture(chestPicture, Looks.chest(chest))
+		chestName.Text = Looks.chest(chest).name:gsub(" Treasure Chest$", "") .. " chest!"
+		choice.Visible = true
+	end
+	self.askChest = ask -- (Studio renders)
+
 	local function action(name, m, list, index, done, claimed, x, y, w, size)
 		if claimed then
 			words(name .. "Claimed", "Claimed", { x, y + 30, x + w, y + 70 }, size, "Center")
 		elseif done then
-			button(name .. "Claim", "claimPaper", x, y + 2, w, { "Claim!" }, 30, true, function() api.claim(list, index) end)
+			local chest = CHEST[list == "fixed" and "fixed" or m and m.tier]
+			button(name .. "Claim", "claimPaper", x, y + 2, w, { "Claim!" }, 30, true, function()
+				pending = chest and { list, index, chest } or nil
+				api.claim(list, index)
+			end)
 		else
 			local price = m and api.swapPrice(missions, list, index)
 			if price then
@@ -325,6 +367,13 @@ function MissionsScreen.new(playerGui, api)
 	function self.update(player, profile)
 		missions = profile and profile.missions
 		message = player:GetAttribute("MenuMessage") or ""
+		if pending and missions then -- its claim went through: ask which chest
+			local list, index, chest = table.unpack(pending)
+			if list == "fixed" and missions.fixedClaimed or list ~= "fixed" and missions[list][index] and missions[list][index].claimed then
+				pending = nil
+				ask(chest)
+			end
+		end
 		draw()
 	end
 	function self.open() draw() end
