@@ -470,15 +470,15 @@ function Customize.draw(content, ctx)
 			local robux = Customize.unlockRobux(part.paper_price)
 			if part.paper_price == 0 then -- the free weapons: no product, they come with the level
 				note = string.format("%s: free at level %d. The numbers show what it changes.", part.name, part.min_level)
-			elseif level < part.min_level then
-				-- Above your level: no Paper buy; "Unlock now" for Robux in its place (Alan 2026-11-12).
-				note = string.format("Level %d, or unlock it now.", part.min_level)
-				ctx.ui.robuxButton(content, "UnlockNow", 695, 975, 290, 80, "Unlock now", robux, 38, function()
-					ctx.api.action:FireServer("buyProduct", "part_" .. part.id)
-				end)
 			else
-				note = string.format("%s: %s Paper. The numbers show what it changes.", part.name, PaperUI.commas(part.paper_price))
-				button(content, "BuyPart", Art.buttonGreen, "Buy", 735, 980, 240, 70, -1, function()
+				-- Paper and Robux side by side, the price on each button, as the Emotes page (Alan 2026-12-05, layout A).
+				-- Above your level the Paper button is greyed with a padlock and the level; Robux unlocks it now (2026-11-12).
+				local locked = level < part.min_level
+				note = locked and string.format("Level %d, or unlock it now.", part.min_level)
+					or string.format("%s: %s Paper. The numbers show what it changes.", part.name, PaperUI.commas(part.paper_price))
+				local buyPaper = button(content, "BuyPart", Assets.mainmenu.strip.yellow, locked and "" or PaperUI.commas(part.paper_price) .. " Paper",
+					695, 978, 215, 76, -1, function()
+					if locked then return end
 					local paper = player:GetAttribute("Paper") or 0
 					if paper < part.paper_price then -- short of Paper: a pop-up with both ways to get it (Alan 2026-11-12)
 						state.ask = { part = part, robux = robux, paper = paper }
@@ -486,10 +486,19 @@ function Customize.draw(content, ctx)
 						ctx.api.action:FireServer("purchasePart", part.id); state.trying = nil
 					end
 					ctx.render()
-				end, 46)
+				end, 34)
+				if locked then
+					buyPaper.ImageColor3, buyPaper.AutoButtonColor = LOCKED_TINT, false
+					padlock(ctx.ui, buyPaper, 30, 22, 32)
+					local lv = PaperUI.loud(words(buyPaper, "LockLevel", "Level " .. part.min_level, 68, 0, 140, 76, 34))
+					lv.TextXAlignment = Enum.TextXAlignment.Center
+				end
+				ctx.ui.robuxButton(content, "UnlockNow", 922, 978, 165, 76, "", robux, 38, function()
+					ctx.api.action:FireServer("buyProduct", "part_" .. part.id)
+				end)
 			end
 		end
-		button(content, "CancelTry", Art.buttonRed, "Cancel", 995, 980, 240, 70, -1, function() state.trying = nil; ctx.render() end, 40)
+		button(content, "CancelTry", Art.buttonRed, "Cancel", 1099, 978, 136, 76, -1, function() state.trying = nil; ctx.render() end, 36)
 	else
 		ctx.statSheet(stats, nil, STATS_X, STATS_Y, STATS_W, "tall")
 		if state.slot == "weapons" then
