@@ -122,7 +122,7 @@ local function lookCards(content, ctx)
 	local slot = state.slot
 	local on = saved(ctx)[slot] or ""
 	local list, dividers, height = collectionLayout(slot)
-	button(content, "TreasureChests", Binder.buttonOrange, slot == "trail" and "Trail chests" or "Skin chests", 727, 212, 467, 88, -1, function()
+	button(content, "TreasureChests", Binder.buttonOrange, "Chests", 727, 212, 467, 88, -1, function()
 		Chests.show(ctx, nil, slot)
 	end, 44).ZIndex = 2
 	-- The cards' own scrolling window (Roblox's ScrollingFrame), 14 wider all round than the cards for the try-on ring.

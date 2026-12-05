@@ -216,9 +216,9 @@ function MissionsScreen.new(playerGui, api)
 	-- A chest mission's Claim! asks "Skin chest or Trail chest?" and opens it right here, over the planner; no "Later": the
 	-- chest is opened there (Alan 2026-12-04).
 	local pending -- the chest mission whose Claim! was tapped: { list, index, chest base }
-	local choice = Instance.new("TextButton") -- dims the planner and catches its taps while the note is up
-	choice.Name, choice.Text, choice.AutoButtonColor, choice.BorderSizePixel = "ChestChoice", "", false, 0
-	choice.BackgroundColor3, choice.BackgroundTransparency = Color3.fromRGB(20, 14, 8), 0.45
+	-- (no dimming of its own: drawn on the sheet, a dimmer showed as a dark box on wide screens; Alan 2026-12-04)
+	local choice = Instance.new("TextButton") -- catches the planner's taps while the note is up
+	choice.Name, choice.Text, choice.AutoButtonColor, choice.BackgroundTransparency = "ChestChoice", "", false, 1
 	choice.Size, choice.ZIndex, choice.Visible, choice.Parent = UDim2.fromOffset(PaperUI.W, PaperUI.H), 2, false, sheet
 	-- the note: a mission row's torn paper at its own shape (never stretched), lifted out of the planner, in prize yellow
 	local NW = 1000
