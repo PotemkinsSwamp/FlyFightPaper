@@ -1,0 +1,15 @@
+Use your image generation tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Attached: planner-1-two-pages.png, a concept picture the owner approved. Redraw the SAME picture: same planner, same title (crossed-out "Homework", "Mission" above it, "Planner"), same left "Today" page exactly as it is, same layout, colours, lettering, bars, stars and stickers. Change ONLY the right page's weekly missions, so each one gets its own Swap button laid out the same way as the Today page's missions:
+
+- Remove the single "Swap: 500 Paper" tag beside the "This week" title.
+- Each of the first three weekly missions becomes a row built exactly like a Today row: the mission words on top; under them the green crayon bar with its count beside it; under the bar the reward in plain crayon writing with its small chest picture where it has one; and at the right end of the row a small blue paper Swap tab with two blue pins, like the Today page's "Swap free" tabs, reading "Swap" with the price under it:
+  "Earn 4,000 Paper" bar 1,200 / 4,000, reward "2,000 Paper", tab "Swap 500 Paper";
+  "Hit 6 paper targets in Free-for-all matches" bar 2 / 6, reward "Sticker chest" with the red sticker chest picture, tab "Swap 750 Paper";
+  "In 7 matches, fold 9 planes" bar 3 / 7 matches, reward "Sticker chest + 2,000 Paper" with the chest picture, tab "Swap 1,250 Paper".
+- "Finish 15 daily missions" bar 9 / 15, reward "Blue Ribbon chest" with the teal chest picture: built the same way but with NO Swap tab (it can't be swapped).
+- Keep the Mon-Sun row with the three gold stars and Thu circled, and "New missions in 3 days 22 h" at the bottom.
+
+Rows have big gaps between them, words never touch or overlap, nothing spills off its paper; make the rows a little shorter if needed to fit.
+
+When done, say in one line that the picture is generated and anything you could not keep.
