@@ -119,6 +119,7 @@ the end,** once the game stops getting features ([decision](../decisions/2026-12
 | H6 | Roblox Highlight outline on big targets | — | **Ask** when a big target exists |
 | H7 | Studio's AI block builder for models | Blender | **Adapt:** quick rough stand-ins for sizing only |
 | H8 | — (Alan's own, 2026-12-03) | The kids at the desks sit still, "lifeless like dolls" | **Decided (backlog, later):** room liveliness: each seated kid gets idle moves (looking around, doodling on the desk, drawing a picture), seen as you fly past; a how-it-works note first |
+| H9 | — | Two Mythical skins (Dragon, Origami Crane), each with its trail | **Before launch (Alan 2026-12-05):** make the Mythicals worth about $15-20: something special beyond the look, including their own guns and how their shots come out. Ideas and numbers to Alan first |
 
 ## I. Fairness and running the beta
 | # | Theirs | Ours | My lean |
