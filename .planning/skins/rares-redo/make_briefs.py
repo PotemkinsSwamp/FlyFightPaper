@@ -92,6 +92,40 @@ JOBS.update({
 # Round 3: the outlined stars read close to a pentagram (reviewer): no stars at all, colours evenly spread.
 JOBS['graffiti-surface-3'] = JOBS['graffiti-surface-2'].replace('sprayed five-point stars, ', '').replace('No letters, no paper planes,', 'No stars of any kind, no letters, no paper planes,').replace('in hot pink, electric cyan, sunny yellow, lime green, violet and orange,', 'in hot pink, electric cyan, sunny yellow, lime green, violet and orange in roughly equal amounts, spread evenly so no colour takes over a region,')
 
+# Round 4, the third try (Alan 2026-12-06 on the painted redo: "now there is too much detail"): the same ideas with a few
+# big shapes that read from the chase camera. Each job gets the turned-down picture attached (-i) as what to simplify.
+SIMPLER = ("\n\nThe attached picture was turned down as far too busy: at the size it is seen in the game, small details "
+           "turn to noise. Keep its painted look and colours, but use only a FEW BIG shapes with plenty of plain space "
+           "between them. ")
+JOBS.update({
+    "tm-surface-4": NO_TOOLS + SURFACE + SIMPLER +
+        "An old pirate treasure map, hand-inked in brown with soft watercolour washes on aged tan parchment, a few soft "
+        "tea stains. Only THREE big islands, each roughly a third of the picture across, with bold confident brown "
+        "coastlines and a soft green-and-tan wash inside; at most two big inked mountains or palm trees on each. One "
+        "island sits in the lower right quarter, its middle about three quarters across and two thirds down. The sea is "
+        "a plain faded blue-green wash with a handful of big inked wave marks. No ships, creatures, buildings, reefs, "
+        "grid lines or tiny details. Do NOT draw a compass, a red X or any dotted route line (they are added "
+        "separately)." + SAFE + DONE,
+    "chrome-surface-4": NO_TOOLS + SURFACE + SIMPLER +
+        "Polished liquid CHROME, a true mirror like a chrome show-car bumper. Only three or four broad, slow S-curves "
+        "cross the picture: wide smooth bands of brilliant white highlight and deep near-black, joined by long clean "
+        "silver-grey gradients, crisp edges only on the brightest highlights. A little warped colour: one soft "
+        "violet-blue tint pooled in one bend and one warm gold tint in another, nothing more. No small ripples, no "
+        "window grids, no busy folds. No sky, no clouds, no horizon." + SAFE + DONE,
+    "chrome-flow-4": NO_TOOLS + SURFACE + SIMPLER +
+        "Seamless texture that repeats top to bottom: the reflection in flowing liquid chrome, just two or three long "
+        "smooth ribbons of brilliant white light and deep black running up and down the picture, bending gently, wide "
+        "silver-grey between them, a faint violet-blue tint along one ribbon. No small ripples, no grids, no objects. "
+        "No sky, no clouds, no horizon." + SAFE + DONE,
+    "cherry-surface-4": NO_TOOLS + SURFACE + SIMPLER +
+        "Cherry blossoms in Japanese ink and watercolour on plain twilight-blue paper (a medium blue-violet dusk). Two or "
+        "three thick dark brown-black branches cross the picture in long gentle curves, each clearly visible (about a "
+        "twenty-fifth of the picture thick), with only a few short side twigs. Along them about twelve to fifteen BIG "
+        "cherry blossoms, each about a seventh of the picture across: five round petals in clear pinks from pale blush "
+        "to deep rose, a darker pink middle with yellow stamens, in small groups of two or three, plus a few round "
+        "buds. Plenty of plain blue paper between. No small flowers, no crowds of tiny petals." + SAFE + DONE,
+})
+
 if __name__ == "__main__":
     for job, text in JOBS.items():
         (HERE / f"brief-{job}.txt").write_text(text, encoding="utf-8")
