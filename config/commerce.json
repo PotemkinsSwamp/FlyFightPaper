@@ -903,6 +903,78 @@
       "enabled": false
     },
     {
+      "key": "look_checkered_flag",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "checkered_flag",
+      "roblox_product_id": 3740588537,
+      "approved_robux_price": 49,
+      "enabled": false
+    },
+    {
+      "key": "look_tiger_stripes",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "tiger_stripes",
+      "roblox_product_id": 3740588547,
+      "approved_robux_price": 49,
+      "enabled": false
+    },
+    {
+      "key": "look_desert_camo",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "desert_camo",
+      "roblox_product_id": 3740588555,
+      "approved_robux_price": 49,
+      "enabled": false
+    },
+    {
+      "key": "look_digital_camo",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "digital_camo",
+      "roblox_product_id": 3740588568,
+      "approved_robux_price": 49,
+      "enabled": false
+    },
+    {
+      "key": "look_plaid",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "plaid",
+      "roblox_product_id": 3740588578,
+      "approved_robux_price": 49,
+      "enabled": false
+    },
+    {
+      "key": "look_denim",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "denim",
+      "roblox_product_id": 3740588592,
+      "approved_robux_price": 49,
+      "enabled": false
+    },
+    {
+      "key": "look_notebook_doodles",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "notebook_doodles",
+      "roblox_product_id": 3740588602,
+      "approved_robux_price": 49,
+      "enabled": false
+    },
+    {
+      "key": "look_leopard_spots",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "leopard_spots",
+      "roblox_product_id": 3740588616,
+      "approved_robux_price": 49,
+      "enabled": false
+    },
+    {
       "key": "look_lava",
       "kind": "developer_product",
       "benefit": "look_unlock",

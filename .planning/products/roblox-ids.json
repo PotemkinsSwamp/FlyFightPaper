@@ -340,7 +340,6 @@
  "emote_Bubblegum": 3740587707,
  "emote_Magician": 3740587724,
  "emote_APlus": 3740587744,
- "emote_SkeetShoot": 3740587760,
  "emote_FoldItUp": 3740587772,
  "emote_Nap": 3740587785,
  "emote_NextOne": 3740587799,
@@ -348,5 +347,14 @@
  "emote_SneakyToss": 3740587816,
  "emote_SoreLoser": 3740587830,
  "emote_TestFlight": 3740587846,
- "emote_Doodler": 3740587859
+ "emote_Doodler": 3740587859,
+ "emote_SkeetShoot": 3740587760,
+ "look_checkered_flag": 3740588537,
+ "look_tiger_stripes": 3740588547,
+ "look_desert_camo": 3740588555,
+ "look_digital_camo": 3740588568,
+ "look_plaid": 3740588578,
+ "look_denim": 3740588592,
+ "look_notebook_doodles": 3740588602,
+ "look_leopard_spots": 3740588616
 }

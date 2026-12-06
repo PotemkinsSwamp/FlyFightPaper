@@ -4,6 +4,170 @@ return JSONTypes.map({
     ["_comment"] = "How each Rare skin moves and glows (skins plan, 'Moving Rares'; Alan OK'd the numbers 2026-11-16). A layer is a see-through picture over the printed sheet (assets/models/planes/skins/<skin>-<layer>.png), drawn in list order. Places and sizes are in plane studs seen from above (x right, z back from the middle); zoom, at and travel are parts of the layer's picture. Read by tools/art/skin_motion.py (preview videos).",
     ["near_studs"] = 200,
     ["skins"] = JSONTypes.map({
+        ["cherry_blossom"] = JSONTypes.map({
+            ["glow"] = JSONTypes.map({
+                ["pulse"] = JSONTypes.map({
+                    ["low"] = 0.35,
+                    ["period"] = 4,
+                }),
+                ["strength"] = 0.9,
+                ["tint"] = JSONTypes.array({
+                    [1] = 1,
+                    [2] = 0.6,
+                    [3] = 0.8,
+                }),
+            }),
+            ["layers"] = JSONTypes.array({
+                [1] = JSONTypes.map({
+                    ["at"] = JSONTypes.array({
+                        [1] = 0.02,
+                        [2] = 0.5,
+                    }),
+                    ["kind"] = "slide",
+                    ["name"] = "petals-slow",
+                    ["period"] = 18,
+                    ["travel"] = JSONTypes.array({
+                        [1] = 0,
+                        [2] = -0.5,
+                    }),
+                    ["wobble"] = JSONTypes.map({
+                        ["amount"] = JSONTypes.array({
+                            [1] = 0.012,
+                            [2] = 0,
+                        }),
+                        ["period"] = 3.6,
+                    }),
+                    ["zoom"] = JSONTypes.array({
+                        [1] = 0.96,
+                        [2] = 0.5,
+                    }),
+                }),
+                [2] = JSONTypes.map({
+                    ["at"] = JSONTypes.array({
+                        [1] = 0.02,
+                        [2] = 0.5,
+                    }),
+                    ["glow"] = JSONTypes.map({
+                        ["strength"] = 0.4,
+                        ["tint"] = JSONTypes.array({
+                            [1] = 1,
+                            [2] = 0.7,
+                            [3] = 0.85,
+                        }),
+                    }),
+                    ["kind"] = "slide",
+                    ["name"] = "petals-fast",
+                    ["period"] = 10,
+                    ["travel"] = JSONTypes.array({
+                        [1] = 0,
+                        [2] = -0.5,
+                    }),
+                    ["wobble"] = JSONTypes.map({
+                        ["amount"] = JSONTypes.array({
+                            [1] = 0.018,
+                            [2] = 0,
+                        }),
+                        ["period"] = 2.5,
+                    }),
+                    ["zoom"] = JSONTypes.array({
+                        [1] = 0.96,
+                        [2] = 0.5,
+                    }),
+                }),
+            }),
+            ["seconds"] = 12,
+        }),
+        ["chrome"] = JSONTypes.map({
+            ["layers"] = JSONTypes.array({
+                [1] = JSONTypes.map({
+                    ["at"] = JSONTypes.array({
+                        [1] = 0,
+                        [2] = 0.5,
+                    }),
+                    ["kind"] = "slide",
+                    ["name"] = "flow",
+                    ["period"] = 9,
+                    ["travel"] = JSONTypes.array({
+                        [1] = 0,
+                        [2] = -0.5,
+                    }),
+                    ["zoom"] = JSONTypes.array({
+                        [1] = 1,
+                        [2] = 0.5,
+                    }),
+                }),
+                [2] = JSONTypes.map({
+                    ["at"] = JSONTypes.array({
+                        [1] = 0.02,
+                        [2] = 0.5,
+                    }),
+                    ["glow"] = JSONTypes.map({
+                        ["strength"] = 0.6,
+                        ["tint"] = JSONTypes.array({
+                            [1] = 1,
+                            [2] = 1,
+                            [3] = 1,
+                        }),
+                    }),
+                    ["kind"] = "slide",
+                    ["name"] = "shine",
+                    ["period"] = 5.2,
+                    ["travel"] = JSONTypes.array({
+                        [1] = 0,
+                        [2] = -0.5,
+                    }),
+                    ["wobble"] = JSONTypes.map({
+                        ["amount"] = JSONTypes.array({
+                            [1] = 0.015,
+                            [2] = 0,
+                        }),
+                        ["period"] = 2.6,
+                    }),
+                    ["zoom"] = JSONTypes.array({
+                        [1] = 0.96,
+                        [2] = 0.5,
+                    }),
+                }),
+                [3] = JSONTypes.map({
+                    ["at"] = JSONTypes.array({
+                        [1] = 0.8,
+                        [2] = 2.3,
+                        [3] = 3.9,
+                    }),
+                    ["glow"] = JSONTypes.map({
+                        ["strength"] = 1.8,
+                        ["tint"] = JSONTypes.array({
+                            [1] = 1,
+                            [2] = 1,
+                            [3] = 1,
+                        }),
+                    }),
+                    ["hold"] = 0.2,
+                    ["kind"] = "flash",
+                    ["loop"] = 5,
+                    ["name"] = "sparkle",
+                    ["size"] = 1.8,
+                    ["spots"] = JSONTypes.array({
+                        [1] = JSONTypes.array({
+                            [1] = -3.5,
+                            [2] = 1.5,
+                            [3] = 0,
+                        }),
+                        [2] = JSONTypes.array({
+                            [1] = 2.8,
+                            [2] = -1.0,
+                            [3] = 0,
+                        }),
+                        [3] = JSONTypes.array({
+                            [1] = 0.4,
+                            [2] = 3.5,
+                            [3] = 0,
+                        }),
+                    }),
+                }),
+            }),
+            ["seconds"] = 10,
+        }),
         ["circuit_board"] = JSONTypes.map({
             ["glow"] = JSONTypes.map({
                 ["strength"] = 0.9,
@@ -340,6 +504,105 @@ return JSONTypes.map({
             }),
             ["seconds"] = 8,
         }),
+        ["graffiti"] = JSONTypes.map({
+            ["glow"] = JSONTypes.map({
+                ["strength"] = 0.45,
+                ["tint"] = JSONTypes.array({
+                    [1] = 1,
+                    [2] = 1,
+                    [3] = 1,
+                }),
+            }),
+            ["layers"] = JSONTypes.array({
+                [1] = JSONTypes.map({
+                    ["at"] = JSONTypes.array({
+                        [1] = 0,
+                        [2] = 0.5,
+                    }),
+                    ["kind"] = "slide",
+                    ["name"] = "drips",
+                    ["period"] = 11,
+                    ["travel"] = JSONTypes.array({
+                        [1] = 0,
+                        [2] = -0.5,
+                    }),
+                    ["zoom"] = JSONTypes.array({
+                        [1] = 1,
+                        [2] = 0.5,
+                    }),
+                }),
+                [2] = JSONTypes.map({
+                    ["at"] = JSONTypes.array({
+                        [1] = 0.6,
+                    }),
+                    ["centre"] = JSONTypes.array({
+                        [1] = -3.6,
+                        [2] = 1.2,
+                    }),
+                    ["glow"] = JSONTypes.map({
+                        ["strength"] = 1.0,
+                        ["tint"] = JSONTypes.array({
+                            [1] = 1,
+                            [2] = 1,
+                            [3] = 1,
+                        }),
+                    }),
+                    ["hold"] = 1.9,
+                    ["kind"] = "slam",
+                    ["loop"] = 9,
+                    ["name"] = "splat-a",
+                    ["size"] = 3.4,
+                    ["turn"] = -15,
+                }),
+                [3] = JSONTypes.map({
+                    ["at"] = JSONTypes.array({
+                        [1] = 3.4,
+                    }),
+                    ["centre"] = JSONTypes.array({
+                        [1] = 3.8,
+                        [2] = 0.2,
+                    }),
+                    ["glow"] = JSONTypes.map({
+                        ["strength"] = 1.0,
+                        ["tint"] = JSONTypes.array({
+                            [1] = 1,
+                            [2] = 1,
+                            [3] = 1,
+                        }),
+                    }),
+                    ["hold"] = 1.9,
+                    ["kind"] = "slam",
+                    ["loop"] = 9,
+                    ["name"] = "splat-b",
+                    ["size"] = 3.2,
+                    ["turn"] = 20,
+                }),
+                [4] = JSONTypes.map({
+                    ["at"] = JSONTypes.array({
+                        [1] = 6.2,
+                    }),
+                    ["centre"] = JSONTypes.array({
+                        [1] = 0.0,
+                        [2] = 4.2,
+                    }),
+                    ["glow"] = JSONTypes.map({
+                        ["strength"] = 1.0,
+                        ["tint"] = JSONTypes.array({
+                            [1] = 1,
+                            [2] = 1,
+                            [3] = 1,
+                        }),
+                    }),
+                    ["hold"] = 1.9,
+                    ["kind"] = "slam",
+                    ["loop"] = 9,
+                    ["name"] = "splat-c",
+                    ["size"] = 3.0,
+                    ["turn"] = 5,
+                }),
+            }),
+            ["seconds"] = 10,
+        }),
         ["holographic"] = JSONTypes.map({
             ["layers"] = JSONTypes.array({
                 [1] = JSONTypes.map({
@@ -586,6 +849,73 @@ return JSONTypes.map({
                 }),
             }),
             ["seconds"] = 13,
+        }),
+        ["treasure_map"] = JSONTypes.map({
+            ["glow"] = JSONTypes.map({
+                ["pulse"] = JSONTypes.map({
+                    ["low"] = 0.1,
+                    ["period"] = 2.5,
+                }),
+                ["strength"] = 1.5,
+                ["tint"] = JSONTypes.array({
+                    [1] = 1,
+                    [2] = 0.45,
+                    [3] = 0.35,
+                }),
+            }),
+            ["layers"] = JSONTypes.array({
+                [1] = JSONTypes.map({
+                    ["centre"] = JSONTypes.array({
+                        [1] = -4.0,
+                        [2] = 2.4,
+                    }),
+                    ["kind"] = "spin",
+                    ["name"] = "needle",
+                    ["period"] = 7,
+                    ["size"] = 2.1,
+                }),
+                [2] = JSONTypes.map({
+                    ["at"] = JSONTypes.array({
+                        [1] = 0.5,
+                        [2] = 1.6,
+                        [3] = 2.7,
+                    }),
+                    ["glow"] = JSONTypes.map({
+                        ["strength"] = 1.4,
+                        ["tint"] = JSONTypes.array({
+                            [1] = 1,
+                            [2] = 0.85,
+                            [3] = 0.45,
+                        }),
+                    }),
+                    ["kind"] = "pass",
+                    ["loop"] = 7.5,
+                    ["name"] = "spark",
+                    ["paths"] = JSONTypes.array({
+                        [1] = JSONTypes.array({
+                            [1] = -0.8,
+                            [2] = -6.2,
+                            [3] = 2.2,
+                            [4] = -2.6,
+                        }),
+                        [2] = JSONTypes.array({
+                            [1] = 2.2,
+                            [2] = -2.6,
+                            [3] = 1.6,
+                            [4] = 0.8,
+                        }),
+                        [3] = JSONTypes.array({
+                            [1] = 1.6,
+                            [2] = 0.8,
+                            [3] = 4.6,
+                            [4] = 2.6,
+                        }),
+                    }),
+                    ["size"] = 1.4,
+                    ["time"] = 1.1,
+                }),
+            }),
+            ["seconds"] = 10,
         }),
     }),
     ["studs"] = JSONTypes.map({

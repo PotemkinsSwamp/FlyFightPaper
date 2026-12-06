@@ -179,91 +179,139 @@ return JSONTypes.map({
             ["tier"] = "common",
         }),
         [9] = JSONTypes.map({
+            ["id"] = "checkered_flag",
+            ["name"] = "Checkered Flag",
+            ["picture"] = 133135139587637,
+            ["tier"] = "common",
+        }),
+        [10] = JSONTypes.map({
+            ["id"] = "tiger_stripes",
+            ["name"] = "Tiger Stripes",
+            ["picture"] = 118968060838030,
+            ["tier"] = "common",
+        }),
+        [11] = JSONTypes.map({
+            ["id"] = "desert_camo",
+            ["name"] = "Desert Camo",
+            ["picture"] = 131000886051310,
+            ["tier"] = "common",
+        }),
+        [12] = JSONTypes.map({
+            ["id"] = "digital_camo",
+            ["name"] = "Digital Camo",
+            ["picture"] = 93595520859719,
+            ["tier"] = "common",
+        }),
+        [13] = JSONTypes.map({
+            ["id"] = "plaid",
+            ["name"] = "Plaid",
+            ["picture"] = 97442802648103,
+            ["tier"] = "common",
+        }),
+        [14] = JSONTypes.map({
+            ["id"] = "denim",
+            ["name"] = "Denim",
+            ["picture"] = 111316626725103,
+            ["tier"] = "common",
+        }),
+        [15] = JSONTypes.map({
+            ["id"] = "notebook_doodles",
+            ["name"] = "Notebook Doodles",
+            ["picture"] = 83207942540026,
+            ["tier"] = "common",
+        }),
+        [16] = JSONTypes.map({
+            ["id"] = "leopard_spots",
+            ["name"] = "Leopard Spots",
+            ["picture"] = 136089032997415,
+            ["tier"] = "common",
+        }),
+        [17] = JSONTypes.map({
             ["id"] = "lava",
             ["name"] = "Lava",
             ["picture"] = 139287166429276,
             ["tier"] = "rare",
         }),
-        [10] = JSONTypes.map({
+        [18] = JSONTypes.map({
             ["id"] = "galaxy",
             ["name"] = "Galaxy",
             ["picture"] = 78099242255202,
             ["tier"] = "rare",
         }),
-        [11] = JSONTypes.map({
+        [19] = JSONTypes.map({
             ["id"] = "slime",
             ["name"] = "Slime",
             ["picture"] = 97791326588395,
             ["tier"] = "rare",
         }),
-        [12] = JSONTypes.map({
+        [20] = JSONTypes.map({
             ["id"] = "holographic",
             ["name"] = "Holographic",
             ["picture"] = 84016567950951,
             ["tier"] = "rare",
         }),
-        [13] = JSONTypes.map({
+        [21] = JSONTypes.map({
             ["id"] = "glitch",
             ["name"] = "Glitch",
             ["picture"] = 75539276800782,
             ["tier"] = "rare",
         }),
-        [14] = JSONTypes.map({
+        [22] = JSONTypes.map({
             ["id"] = "thunderstorm",
             ["name"] = "Thunderstorm",
             ["picture"] = 91669790223044,
             ["tier"] = "rare",
         }),
-        [15] = JSONTypes.map({
+        [23] = JSONTypes.map({
             ["id"] = "circuit_board",
             ["name"] = "Circuit Board",
             ["picture"] = 71382649943696,
             ["tier"] = "rare",
         }),
-        [16] = JSONTypes.map({
+        [24] = JSONTypes.map({
             ["id"] = "comic_book",
             ["name"] = "Comic Book",
             ["picture"] = 103647805313090,
             ["tier"] = "rare",
         }),
-        [17] = JSONTypes.map({
+        [25] = JSONTypes.map({
             ["id"] = "shark_jet",
             ["matching_trail"] = "water_spray",
             ["name"] = "Shark Jet",
             ["tier"] = "legendary",
         }),
-        [18] = JSONTypes.map({
+        [26] = JSONTypes.map({
             ["id"] = "ninja",
             ["matching_trail"] = "smoke_bomb",
             ["name"] = "Ninja",
             ["tier"] = "legendary",
         }),
-        [19] = JSONTypes.map({
+        [27] = JSONTypes.map({
             ["id"] = "hot_rod",
             ["matching_trail"] = "backfire",
             ["name"] = "Hot Rod",
             ["tier"] = "legendary",
         }),
-        [20] = JSONTypes.map({
+        [28] = JSONTypes.map({
             ["id"] = "stealth",
             ["matching_trail"] = "silver_chaff",
             ["name"] = "Stealth",
             ["tier"] = "legendary",
         }),
-        [21] = JSONTypes.map({
+        [29] = JSONTypes.map({
             ["id"] = "race_car",
             ["matching_trail"] = "photo_finish",
             ["name"] = "Race Car",
             ["tier"] = "legendary",
         }),
-        [22] = JSONTypes.map({
+        [30] = JSONTypes.map({
             ["id"] = "dragon",
             ["name"] = "Dragon",
             ["picture"] = 71720517887759,
             ["tier"] = "mythical",
             ["trail"] = "dragon_embers",
         }),
-        [23] = JSONTypes.map({
+        [31] = JSONTypes.map({
             ["id"] = "origami_crane",
             ["name"] = "Origami Crane",
             ["picture"] = 86508406688555,

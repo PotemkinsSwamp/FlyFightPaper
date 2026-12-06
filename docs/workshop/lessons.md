@@ -1099,9 +1099,14 @@ Back to [HOME](../HOME.md)
 - **Random patterns: spread them evenly and count the share.** 8-Bit took three passes (39% bright in clumps: "too much
   purple", none on the nose; 75%: "like rainbow"; 50% in four colours: good). Offer two options side by side on the redo.
 - **Random blocks get the hooked-cross scan** built into `skin_sheets.py` (`eight_bit`), as well as a look.
-- **Changing the skin list touches five places:** `config/looks.json`, `config/commerce.json` (one `look_<id>` product
-  each), the counts in `Looks.spec`, `Commerce.spec`, `CommerceService.spec`, `ProfileService.spec`, and the Skins tab's
-  room (it scrolls from 11 skins up).
+- **Changing the skin list touches all of these** (2026-12-06, the eight new Commons): `config/looks.json`;
+  `config/commerce.json` (one `look_<id>` product each, its Roblox number from `tools/make_products.py --only look_<id>`,
+  Alan's go); the product picture (the skin's crop in `cards.py` `SKIN_PRINTS`, then `product_icons.py`'s
+  `pictures()["look_<id>"]` saved alone, so other lanes' pictures stay untouched); the fold cam's card sheets (cells go
+  in list order, so a new skin moves every card after it: `cards.py pack`, upload, ids in `src/first/UIAssets.luau`
+  `foldCards`); `tools/art/skin_looks.py` (the made-ahead looks); `tools/generate_config.py`; the counts in `Looks.spec`
+  and `CommerceService.spec`. The Skins tab scrolls, so it needs nothing. With Rojo off, `tools/studio_push.py` copies
+  each changed script into Studio and the new SkinLooks folders can be cloned from an old Common's in Edit.
 - **Code-drawn surfaces read as flat vector art; painted ones pass** (2026-12-06). Alan: "it totally looks like you used
   SVG". Denim and Notebook Doodles failed twice drawn in code and passed once Codex painted the surface as one square
   picture (`assets/models/planes/skins/source/`), laid on by `page()` in `skin_sheets.py` (about 72 picture pixels a

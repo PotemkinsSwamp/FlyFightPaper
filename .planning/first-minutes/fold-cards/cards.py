@@ -142,6 +142,14 @@ SKIN_PRINTS = {
     "flame_decals": lambda: (flat("flame_decals"), (0, 402, 1024, 964), 180),
     "tie_dye": lambda: (flat("tie_dye"), (0, 120, 720, 515), 0),
     "jungle_camo": lambda: (flat("jungle_camo"), (0, 0, 820, 450), 0),
+    "checkered_flag": lambda: (flat("checkered_flag"), (0, 0, 820, 450), 0),
+    "tiger_stripes": lambda: (flat("tiger_stripes"), (0, 40, 760, 458), 0),
+    "desert_camo": lambda: (flat("desert_camo"), (0, 0, 820, 450), 0),
+    "digital_camo": lambda: (flat("digital_camo"), (0, 0, 820, 450), 0),
+    "plaid": lambda: (flat("plaid"), (0, 0, 700, 385), 0),
+    "denim": lambda: (flat("denim"), (0, 300, 720, 696), 0),  # its pockets, rivets and patch (the sheet's right strip is clipped)
+    "notebook_doodles": lambda: (flat("notebook_doodles"), (0, 0, 820, 450), 0),
+    "leopard_spots": lambda: (flat("leopard_spots"), (0, 0, 700, 385), 0),
     "lava": lambda: (flat("lava"), (0, 0, 800, 439), 0),
     "galaxy": lambda: (over(flat("galaxy"), (flat("galaxy-stars"), 0, 0, 1024, 0), (flat("galaxy-planets-a"), -10, 310, 700, 0)), (0, 200, 1024, 762), 0),
     "slime": lambda: (flat("slime"), (0, 0, 1024, 562), 0),
@@ -228,9 +236,9 @@ def in_box():
 
 
 def pack():
-    """The 41 prints without plates (the game draws those), 15 a sheet (3 x 5 cells of 341x187 every 341x204: the
+    """Every skin and trail print without plates (the game draws those), 15 a sheet (3 x 5 cells of 341x187 every 341x204: the
     card's own shape at the size the box shows it, so it is not blown up and stays crisp), skins then trails in config
-    order: pack-1..3.png for upload."""
+    order: pack-1..N.png for upload (a new skin moves every cell after it)."""
     prints = [bake(skin_print(s["id"]), i % 2 == 1) for i, s in enumerate(LOOKS["skins"])]
     prints += [bake(trail_print(i), i % 2 == 0) for i in range(len(LOOKS["trails"]))]
     for n in range(0, len(prints), 15):
