@@ -120,7 +120,7 @@ the end,** once the game stops getting features ([decision](../decisions/2026-12
 | H7 | Studio's AI block builder for models | Blender | **Adapt:** quick rough stand-ins for sizing only |
 | H8 | — (Alan's own, 2026-12-03) | The kids at the desks sit still, "lifeless like dolls" | **Decided (backlog, later):** room liveliness: each seated kid gets idle moves (looking around, doodling on the desk, drawing a picture), seen as you fly past; a how-it-works note first |
 | H9 | — | Two Mythical skins (Dragon, Origami Crane), each with its trail | **Before launch (Alan 2026-12-05):** make the Mythicals worth about $15-20: something special beyond the look, including their own guns and how their shots come out. Ideas and numbers to Alan first |
-| H10 | — | 8 Common, 8 Rare, 5 Legendary, 2 Mythical skins | **Later (Alan 2026-12-05):** more Common and Rare skins and about 4 more Mythicals, so chests and the shop have enough to give and sell ([progress plan](PROGRESS-EVERY-DAY-PLAN.md)) |
+| H10 | — | 8 Common, 8 Rare, 5 Legendary, 2 Mythical skins | **Later (Alan 2026-12-05):** more Common and Rare skins and about 4 more Mythicals, so chests and the shop have enough to give and sell ([progress plan](PROGRESS-EVERY-DAY-PLAN.md)). **Started 2026-12-06:** target 16 / 12 / 9 / 6 ([ladder decision](../decisions/2026-12-06-skin-ladder-and-next-skins.md)) |
 
 ## I. Fairness and running the beta
 | # | Theirs | Ours | My lean |
