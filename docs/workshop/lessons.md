@@ -1577,3 +1577,13 @@ Back to [HOME](../HOME.md)
 - **Comparing earn rates needs both sides of the other game:** what an hour of play earns *and* what that currency costs
   in Robux. Daily-task rewards alone (Rivals' Keys) are not an earn rate; Alan's own Voxel Wars numbers were
   (`docs/research/VOXEL-WARS-SHOP-2026-12-05.md`).
+
+## Halving the Paper earning (2026-12-05)
+- **Earn rates keep three decimals:** `paper_per_point` 0.1815 made every Paper grant fail with `invalid_economy_rate`
+  (the Paper maths works in thousandths). Round a halved rate to three places (0.182).
+- **Prices hide in messages:** the refold price (120) and the jar's minimum (3,000) were typed into eight player
+  messages; they now read `gameplay.service.full_refold_paper` and `paper_jar.min_break_paper`. Grep `src/` for the old
+  number after any price change. The real refold price is `gameplay.json`'s; `economy.json`'s copy is unused.
+- **Tests in Edit:** swapping in clones of `Generated`, `Shared`, the server folder and the tests folder for one run gives
+  fresh requires for the whole suite; ProfilePersistence's ProfileStore case, ProfileRuntime, RewardQueue, RoundRuntime
+  and ShopSave still can't load in Edit (`BindToClose can only be called on the server`): they need a Play run.
