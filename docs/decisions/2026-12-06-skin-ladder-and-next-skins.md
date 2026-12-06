@@ -1,7 +1,7 @@
 # Skins: a ladder of 16 / 12 / 9 / 8, and which ideas fill it
 
 **Decided:** 2026-12-06 (Alan)  
-**Status:** in force; the eight new Commons are uploaded and Approved, not yet in the game's list; the four Rares are being redone painted; Legendaries and Mythicals wait (his call). Inventory of every idea left: `.planning/skins/ideas-left/ideas-left.jpg`.
+**Status:** in force; the eight new Commons are in the game (2026-12-06); the four Rares' painted redo was turned down as too busy, a third try is next; Legendaries and Mythicals wait (his call). Inventory of every idea left: `.planning/skins/ideas-left/ideas-left.jpg`.
 
 ## Decision
 - **A ladder:** "more common than rares, more rares than legendaries, etc." The target is **Common 16, Rare 12,
@@ -57,6 +57,13 @@
     can-sprayed look without letters, paint misting on). New videos to him before anything goes in.
   - **Lesson:** code-drawn pictures read as flat vector art. The two Commons he had called bad (Denim, Doodles) passed once
     Codex painted their surface; the Rares' redo starts from Codex-painted sheets and pieces.
+- **The painted redo, turned down too** (Alan, same day, on the videos `.planning/skins/rares/*.mp4`): "now there is
+  too much detail, the treasure map is too busy so is chrome and so is the cherry blossom". Next try: the same paintings'
+  idea with fewer, bigger shapes. **Graffiti changes:** "it would look better if it looked like graffti was being sprayed
+  on the skin in real time saying things like "Fly" "Fight" "Paper"". Words are wanted here (the earlier "no letters"
+  no longer holds for Graffiti). The game can only pop whole pictures in, so he picked **letter by letter**: each letter
+  puffs in with its own spray mist about 0.3 s after the last, the word holds about 2 s and fades, then the next word
+  starts elsewhere on the plane (over "word in 3 stages" and "whole word at once").
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
   Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
   Commons and the Rares.
