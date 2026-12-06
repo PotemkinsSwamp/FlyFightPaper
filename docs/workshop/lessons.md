@@ -1626,3 +1626,15 @@ Back to [HOME](../HOME.md)
   `user_mouse_input` clicks by `instance_path` plus `screen_capture ... out.png` drives a whole menu check.
 - **`tools/studio_push.py` only works in Edit:** in Play it fails ("Edit datamodel is not available"), so stop Play,
   push, start again. Python edits of a CRLF file: normalise line endings before matching, or use the Edit tool.
+
+## Product pictures for the buy box (2026-12-06)
+- **Studio's `video_capture` stops at 30 s** even when it reports "completed": record at most three 8-second emotes per
+  recording. Its MP4 lands in `%LOCALAPPDATA%\Roblox	mp-capture-storage\mcp\<id>\` and is never put in context, so
+  pull frames with ffmpeg and look at one contact sheet.
+- **The Emotes page's card stills and TV show the player's own avatar** (in Studio: Alan's). Never use them as a public
+  picture; on the TV the kid is also too small to draw from. Emote pictures need a close-up of a plain avatar.
+- **Plane parts as drawn pictures:** the paper-set renders (`assets/models/planes/paper-set/renders/<part>-blue.png`, a
+  blue-team plane) are the reference; Codex drew five per sheet matching the approved weapon pictures in one try each,
+  cut out with `scipy.ndimage.label` on the alpha. Codex reports a "dark halo" that is only its brown crayon outline.
+- **Look-alike shop art needs a word in the buy box:** skin and trail chests differ by a small sticker, and three Paper
+  packs share one stack picture. A charcoal house plate ("Skin", "Trail", the amount, "2x") fixed it (independent review).
