@@ -406,7 +406,10 @@ def cherry_blossom():
         c, a = scatter(petals, N, count, lo, hi, seed); c = c * np.array([1, 0.84, 0.9], np.float32)   # a deeper pink: pale petals read as white blobs
         save("cherry_blossom-" + name, squash(c), squash(a))
 
-GRAFFITI = (("fly", -1.4, 1.4, -10, 3.0, 0.3), ("fight", 0.0, 2.6, 4, 2.5, 4.3), ("paper", 0.3, -0.4, -6, 2.5, 8.3))   # word, middle x z (studs), tilt, letter height, start
+GRAFFITI = (("fly", -3.7, 2.0, -8, 2.4, 0.3, None), ("fight", 0.0, 3.3, 3, 2.1, 4.3, 2), ("paper", 0.0, 1.0, -4, 2.1, 8.3, 2))
+# word, middle x z (studs), tilt, letter height, start, split: a word crossing the middle leaves a gap there after that
+# many letters (RIDGE studs wide), since a letter on a tall body's ridge is painted on both its slopes and reads twice
+RIDGE = 2.6
 def graffiti():
     """Spray paint on a plain concrete wall (third try, 2026-12-06; Alan: "it would look better if it looked like graffti
     was being sprayed on the skin in real time saying things like "Fly" "Fight" "Paper""). Codex painted the wall and
@@ -419,10 +422,11 @@ def graffiti():
     letters, mids = cut("graffiti-letters", join=6, rows=3)
     tall = max(q.shape[0] for q in letters[:3])                                             # "Fly": the F and l stand full height
     layers, k = [], 0
-    for word, cx, cz, tilt, height, start in GRAFFITI:
+    for word, cx, cz, tilt, height, start, split in GRAFFITI:
         n = len(word); row, at = letters[k:k + n], mids[k:k + n]; k += n
         per = height / tall; gap = 6; widths = [q.shape[1] for q in row]
-        xs = np.cumsum([0] + [(widths[i] + widths[i + 1]) / 2 + gap for i in range(n - 1)]); xs = xs - xs.mean()
+        xs = np.cumsum([0] + [(widths[i] + widths[i + 1]) / 2 + gap + (RIDGE / per if i + 1 == split else 0) for i in range(n - 1)])
+        xs = xs - ((xs[split - 1] + widths[split - 1] / 2 + xs[split] - widths[split] / 2) / 2 if split else xs.mean())   # the gap's middle (or the word's) at cx
         ys = np.array([m[1] for m in at]); ys = ys - ys.mean()
         turn = np.radians(tilt); c, s_ = np.cos(turn), np.sin(turn)
         spots, times = [], [start + 0.3 * i for i in range(n)]
