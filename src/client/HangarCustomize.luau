@@ -530,10 +530,24 @@ function Customize.draw(content, ctx)
 		note = builder.message ~= "" and builder.message or player:GetAttribute("MenuMessage") or line or ""
 		gear = true -- the same short card rows and message line as Gear
 	end
-	local message = words(content, "Message", note, 700, gear and 950 or 932, 540, gear and 32 or 46, 26)
 	local problem = builder.message ~= "" or not valid or state.dropAsk ~= nil
-	message.TextScaled = gear
-	message.TextColor3, message.TextWrapped = problem and Color3.fromRGB(170, 30, 30) or Color3.fromRGB(30, 110, 50), true
+	local message
+	if gear then
+		message = words(content, "Message", note, 700, 950, 540, 32, 26)
+		message.TextColor3 = problem and Color3.fromRGB(170, 30, 30) or Color3.fromRGB(30, 110, 50)
+	elseif note ~= "" then
+		-- On the parts pages the line sits on its own torn tape in the gap between the last card row (ends 880) and the
+		-- buttons (978), words centred and lettered like the card names (Alan 2026-12-05: "just thrown on there").
+		image(content, "MessageTape", Assets.ingame.tapeLabel, 700, 889, 534, 80).ZIndex = 3
+		-- Its own name: drawn nodes are reused by name between redraws, and this one has a different look.
+		message = PaperUI.loud(words(content, "MessagePlate", note, 735, 895, 464, 68, 28))
+		message.ZIndex, message.TextXAlignment, message.TextScaled = 4, Enum.TextXAlignment.Center, true
+		capFor(message).MaxTextSize = PaperUI.isPhone() and 40 or 28
+		message.TextColor3 = problem and Color3.fromRGB(170, 30, 30) or PaperUI.INK
+	else
+		message = words(content, "Message", "", 700, 932, 540, 46, 26)
+	end
+	message.TextWrapped = true
 	if gear then -- a thinner line under the gear box: long messages shrink instead of running onto the buttons
 		message.TextScaled = true
 		capFor(message).MaxTextSize = PaperUI.isPhone() and 40 or 26
