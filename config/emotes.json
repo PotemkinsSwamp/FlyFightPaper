@@ -13,7 +13,7 @@
     {"id":"Bubblegum","kind":"leader","name":"Bubblegum","tier":"leader_mid"},
     {"id":"Magician","kind":"leader","name":"Magician","tier":"leader_top"},
     {"id":"APlus","kind":"leader","name":"A+","tier":"leader_low"},
-    {"id":"SkeetShoot","kind":"leader","name":"Skeet Shoot","tier":"leader_mid"},
+    {"id":"SkeetShoot","kind":"leader","name":"Trick Shot","tier":"leader_mid"},
     {"id":"FoldItUp","kind":"leader","name":"Fold It Up","tier":"leader_top"},
     {"id":"GoodGame","kind":"runner_up","name":"Good Game","tier":"free"},
     {"id":"Nap","kind":"runner_up","name":"Nap","tier":"runner_top"},

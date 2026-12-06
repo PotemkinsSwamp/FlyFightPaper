@@ -41,7 +41,7 @@ return JSONTypes.map({
         [7] = JSONTypes.map({
             ["id"] = "SkeetShoot",
             ["kind"] = "leader",
-            ["name"] = "Skeet Shoot",
+            ["name"] = "Trick Shot",
             ["tier"] = "leader_mid",
         }),
         [8] = JSONTypes.map({

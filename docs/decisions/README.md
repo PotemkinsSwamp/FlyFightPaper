@@ -160,3 +160,4 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-12-06: [Shop live: parts capped at 799, Golden Star only Legendaries and Mythicals, trail chests cheaper, the beta on Alan's own game](2026-12-06-shop-live-prices-and-beta-account.md)
 - 2026-12-06: [Skins: a ladder of 16 Common / 12 Rare / 9 Legendary / 8 Mythical, and which ideas fill it](2026-12-06-skin-ladder-and-next-skins.md)
 - 2026-12-06: [Streak saves get their 7 products; live screens show Roblox's real price](2026-12-06-streak-save-products-and-live-prices.md)
+- 2026-12-06: [Emote pictures OK'd; one product per item; Skeet Shoot becomes Trick Shot; the streak save is a taped paper chain](2026-12-06-emote-products-trick-shot-and-streak-chain.md)

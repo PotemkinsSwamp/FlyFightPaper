@@ -21,11 +21,10 @@ function Spec.run()
     test("all immutable configured offers and generated null sentinel",function()
         local c=assert(Rules.catalog(Config)); assert(#c.offers==#Config.products and #c.offers>15)
         assert(c.mode=="mock" and not c.authorized)
-        -- Every offer is on Roblox (off sale) except the emotes still waiting for pictures; nothing is enabled.
+        -- Every offer is on Roblox (off sale; the emotes since 2026-12-06); nothing is enabled.
         for _,p in ipairs(Config.products) do
             assert(not p.enabled,p.key)
-            if p.benefit=="emote_unlock" then assert(p.roblox_product_id==JSON.Null,p.key)
-            else assert(p.roblox_product_id~=JSON.Null and p.approved_robux_price~=JSON.Null,p.key) end
+            assert(p.roblox_product_id~=JSON.Null and p.approved_robux_price~=JSON.Null,p.key)
         end
         for _,o in ipairs(c.offers) do if o.skipIDs then for _,id in ipairs(o.skipIDs) do assert(c.byID[id]==o) end end end
         for _,r in ipairs({"xp","paper"}) do
@@ -192,7 +191,7 @@ function Spec.run()
         assert(c.offers[1].amount==900 and table.isfrozen(c) and table.isfrozen(c.offers[1]))
         assert(not pcall(function() c.offers[1].amount=1 end))
     end)
-    test("only paid emotes have product keys, and every mapping is disabled and unmapped",function()
+    test("only paid emotes have product keys, each mapped to its product at its group's price, all disabled",function()
         local c=assert(Rules.catalog(Config))
         local profile={emotes={owned={Nap=true}}}
         for _,emote in Emotes.list() do
@@ -200,7 +199,7 @@ function Spec.run()
             local offer=c.byKey[key]
             if Emotes.price(emote.id) then
                 assert(offer and offer.emoteID==emote.id and offer.benefit=="emote_unlock" and offer.kind=="developer_product")
-                assert(not offer.enabled and offer.productID==nil and offer.approvedPrice==nil)
+                assert(not offer.enabled and type(offer.productID)=="number" and offer.approvedPrice==Emotes.price(emote.id).robux)
                 local grant=Rules.operation(offer)
                 assert(grant.kind=="emoteUnlock" and grant.emoteID==emote.id)
                 assert(Rules.owned(offer,boosts(),profile)==(emote.id=="Nap"))

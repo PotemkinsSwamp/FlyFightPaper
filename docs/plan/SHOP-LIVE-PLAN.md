@@ -55,13 +55,14 @@ animation keeps working. First: one test product through Open Cloud (the key may
 permissions added: Alan's to do).
 
 ## Building it, after your OK
-1. **In progress (2026-12-06):** 88 of 102 made and OK'd by Alan (`tools/art/product_icons.py`; sheet `.planning/products/icons-sheet.jpg`); the 23 parts drawn by Codex from the game's renders (`.planning/products/parts/`). The 14 emotes drawn 2026-12-06 (a plain avatar captured mid-emote in a muted Play, drawn by Codex; `.planning/products/emotes-sheet.jpg`; waiting for Alan's OK). The three boosters go up as they are and are replaced after their redo (new concepts and models, before the beta, Alan). The 37 new pictures (parts from the game's 3D models, emote stills from a muted Play), all 102 framed; one sheet
+1. **In progress (2026-12-06):** 88 of 102 made and OK'd by Alan (`tools/art/product_icons.py`; sheet `.planning/products/icons-sheet.jpg`); the 23 parts drawn by Codex from the game's renders (`.planning/products/parts/`). The 14 emotes drawn and OK'd 2026-12-06 (a plain avatar captured mid-emote in a muted Play, drawn by Codex; `.planning/products/emotes-sheet.jpg`); their products made off sale and wired the same day. The three boosters go up as they are and are replaced after their redo (new concepts and models, before the beta, Alan). The 37 new pictures (parts from the game's 3D models, emote stills from a muted Play), all 102 framed; one sheet
    for your look before any upload (house rules: [textures checked](../workshop/lessons.md) first).
 2. **Made 2026-12-06:** 334 products and both passes are on the beta game, **all off sale**, each with its picture
    (in Roblox's review), by `tools/make_products.py`; their numbers are in `.planning/products/roblox-ids.json`. Names
    are mine to rename any time: looks end in "Skin" / "Trail", chests in "(Skin)" / "(Trail)", gifts start "Gift:",
-   the 11 match doubles are "Double This Match (1)" to "(11)" (Roblox wants every name different). Not made yet: the
-   14 emotes (no pictures yet) and the daily gift's 7 streak saves (25-175 R$; not on this list, no picture). Next:
+   the 11 match doubles are "Double This Match (1)" to "(11)" (Roblox wants every name different). The 14 emotes followed the
+   same day (Skeet Shoot renamed Trick Shot: Roblox's filter). Not made yet: the daily gift's 7 streak saves (25-175 R$;
+   not on this list; picture: a taped paper chain, [decision](../decisions/2026-12-06-emote-products-trick-shot-and-streak-chain.md)). Next:
    the game learns the numbers (`config/commerce.json`). Nothing goes on sale until you say "live".
 3. **Done 2026-12-06:** the shop reads each player's price from Roblox (Plus, countries, price tests): `RobuxPrices`;
    it can only be seen working once products are on sale.

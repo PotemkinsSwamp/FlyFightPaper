@@ -1,5 +1,7 @@
 # Skeet Shoot
 
+**Named Trick Shot in the game since 2026-12-06** (Roblox's filter blocks "skeet"; [decision](../../decisions/2026-12-06-emote-products-trick-shot-and-streak-chain.md)); the id stays `SkeetShoot`.
+
 A 1st-place emote that uses all three winners. Made by the [emote pipeline](../emote-pipeline.md), in its own side session; the idea is on the
 [plan](../../plan/WINNERS-CIRCLE-PLAN.md).
 
