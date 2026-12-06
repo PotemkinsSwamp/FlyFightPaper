@@ -6,9 +6,9 @@ START HERE: 14 emote pictures OK'd and their products made (off sale, wired; Ske
 
 Previous: [handoff-2026-12-06-0220-beta-lane-products-made-shop-wired.md](handoff-2026-12-06-0220-beta-lane-products-made-shop-wired.md)
 
-Skins lane -> handoff-2026-12-06-0250-skins-lane-commons-uploaded-rares-redo-next.md
-★ START HERE (skins): ladder 16/12/9/8 set; 8 new Commons uploaded and Approved, not in the game yet. Next: install them (looks, commerce entries, tests, Play check; their Roblox products are a HOLD for Alan's go), then redo the four turned-down Rares painted by Codex (videos to Alan). Legendaries and Mythicals wait (Alan's call).
-Previous (skins): handoff-2026-11-15-skins-lane-dragon-whole-body-round-14.md
+Skins lane -> handoff-2026-12-06-1320-skins-lane-commons-in-game-rares-too-busy.md
+★ START HERE (skins): 8 new Commons in the game (16 total; products off sale; tests 879/879). The four painted Rares were turned down as too busy. Next: Graffiti letters plan to Alan (Fly, Fight, Paper sprayed letter by letter, his pick), simpler repaints of Treasure Map, Chrome, Cherry Blossom, videos to Alan. Holds: place saves, Rare products, Legendaries/Mythicals.
+Previous (skins): handoff-2026-12-06-0250-skins-lane-commons-uploaded-rares-redo-next.md
 
 Second-map lane (side session) -> handoff-2026-12-06-0212-second-map-lane-tripo-references-done.md
 ★ START HERE (second map): every lab piece has its route and all Tripo references are made (Tripo done, 3,720 credits left; Alan cancelling). Next: ask Alan the next step (how-it-works notes for fog, hamster and tubes, cradle, extinguisher, fans; or building). Holds: uploads, place saves, Studio, inserting store models, new mechanics, more Codex/Tripo spend.

@@ -1120,6 +1120,9 @@ Back to [HOME](../HOME.md)
   or nearby items merge), and pieces are picked by shape (tallest = needle, smallest = spark), never by order. `stamp()`
   lays a piece at exact plane studs (the map's X and rose must sit where the motion expects them); `scatter()` fills a
   repeating layer with painted petals or drips. About 16-33k Codex tokens a picture.
+- **A painted Rare can be too busy at plane size** (2026-12-06): Treasure Map, Chrome and Cherry Blossom painted with
+  "detail at many sizes" passed a reviewer and were turned down by Alan: "now there is too much detail". Brief a skin
+  surface with a few big shapes that read from a chase-camera distance, and judge it on the small builds in the video.
 - **Real metal shine won't make Chrome a mirror here** (2026-12-06): the game's Lighting keeps Roblox's default Sky
   (`EnvironmentSpecularScale` 0.5), so a metal SurfaceAppearance would reflect blue sky and clouds, which Alan turned
   down. A mirror is painted: liquid chrome reflecting a warped room.
