@@ -225,24 +225,28 @@ def page(name, side_off=600, front_off=500):
     return np.stack([ndimage.map_coordinates(im[..., c], [ty, tx], order=1) for c in range(3)], -1)
 
 def denim():
-    """Faded blue jeans: real denim cloth painted by Codex (visible twill, worn patches), with thin gold double stitching
-    down each side of the body, a stitched back pocket with two copper rivets on each wing, a lighter patch on one side.
-    (Alan 2026-12-06: the code-drawn cloth "just doesn't look like denim"; earlier long seams down the wings read as
+    """Faded blue jeans: real denim cloth painted by Codex (visible twill, worn patches), with thin solid gold double seams
+    down each side of the body, a stitched back pocket with two copper rivets on each wing, a brown leather patch on the body, a lighter patch on one
+    side, in a lighter wash. (Alan 2026-12-06: the code-drawn cloth "just doesn't look like denim"; earlier long seams down the wings read as
     runway markings.)"""
-    col = page("denim-cloth")
+    col = page("denim-cloth"); col = np.clip(col * 1.25 + rgb("#3A5A8A") * 0.25, 0, 1)   # a lighter wash: the dark cloth read as a plain navy plane
     sew, rivet = rgb("#D9A441"), rgb("#B8733A")
-    def dashed(dist, along): return (np.abs(dist) < 0.025) & ((along * K % 9) < 5.5)
+    def seam(dist, along): return np.abs(dist) < 0.022                       # solid thin seams: dashes read as runway lights at plane size
     top = ~SIDE & ~FRONT
-    stitch = top & (dashed(np.abs(X) - 0.85, Z) | dashed(np.abs(X) - 0.95, Z)) | SIDE & (dashed(Y - 0.5, Z) | dashed(Y - 0.4, Z))
+    stitch = top & (seam(np.abs(X) - 0.85, Z) | seam(np.abs(X) - 0.97, Z)) | SIDE & (seam(Y - 0.5, Z) | seam(Y - 0.38, Z))
     u, w = np.abs(X) - 4.3, Z                                                 # back pocket, 2.2 studs wide, pointed at the back
     inside = top & (np.abs(u) < 1.1) & (w > 0) & (w < 2.4 - 0.5 * np.abs(u) / 1.1)
     ring = top & (np.abs(u) < 1.12) & (w > -0.04) & (w < 2.44 - 0.5 * np.abs(u) / 1.1) & ~((np.abs(u) < 1.02) & (w > 0.06) & (w < 2.34 - 0.5 * np.abs(u) / 1.1))
-    col = pick(inside, col * 0.88, col); stitch |= ring & (((np.abs(u) + w) * K % 9) < 5.5)
+    col = pick(inside, col * 0.88, col); stitch |= ring
     dots = top & (np.hypot(np.abs(u) - 1.0, w - 0.12) < 0.08)
     patch = SIDE & (Z > 1.0) & (Z < 3.2) & (Y > -0.2) & (Y < 0.9)
     col = pick(patch, np.clip(col * 1.35 + 0.05, 0, 1), col)
     edge = patch & ((np.minimum(Z - 1.0, 3.2 - Z) < 0.06) | (np.minimum(Y + 0.2, 0.9 - Y) < 0.06))
-    stitch |= edge & ((np.where(np.minimum(Z - 1.0, 3.2 - Z) < 0.06, Y, Z) * K % 9) < 5.5)
+    stitch |= edge
+    lu, lz = X, Z - 5.0                                                       # the brown leather jeans patch on the body, near the tail
+    leather = top & (np.abs(lu) < 0.75) & (np.abs(lz) < 0.55)
+    col = pick(leather, rgb("#8A5A32") * (0.85 + 0.25 * noise(30, 84, 2))[..., None], col)
+    stitch |= leather & ((np.abs(np.abs(lu) - 0.66) < 0.02) | (np.abs(np.abs(lz) - 0.46) < 0.02))
     return pick(dots, rivet, pick(stitch, sew, col))
 
 def notebook_doodles():
