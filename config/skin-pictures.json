@@ -2,6 +2,7 @@
  "_comment": "Skin pictures by file name (still sheets, a Rare's moving layers '<skin>-<layer>' and glow pictures '...-glow'), written by tools/art/upload_skins.py.",
  "pictures": {
   "carbon_fiber": 86774702077141,
+  "checkered_flag": 133135139587637,
   "circuit_board": 71382649943696,
   "circuit_board-board": 108848001959541,
   "circuit_board-board-glow": 133531723670522,
@@ -13,6 +14,9 @@
   "comic_book-pow": 123090556083435,
   "comic_book-slam": 111313848282727,
   "comic_book-zap": 112540546872324,
+  "denim": 111316626725103,
+  "desert_camo": 131000886051310,
+  "digital_camo": 93595520859719,
   "eight_bit": 124510593201399,
   "flame_decals": 115201509315137,
   "galaxy": 78099242255202,
@@ -35,6 +39,8 @@
   "lava-glow": 80956081311079,
   "lava-rock": 109871172741304,
   "neon_grid": 101977023669143,
+  "notebook_doodles": 83207942540026,
+  "plaid": 97442802648103,
   "racing_stripe": 134339749988711,
   "slime": 97791326588395,
   "slime-fast": 75860526534964,
@@ -46,6 +52,7 @@
   "thunderstorm-bolt": 120551112594059,
   "thunderstorm-clouds": 107727736187500,
   "thunderstorm-glow": 70554439770709,
-  "tie_dye": 135993090941667
+  "tie_dye": 135993090941667,
+  "tiger_stripes": 118968060838030
  }
 }
