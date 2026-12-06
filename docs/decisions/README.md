@@ -161,3 +161,4 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-12-06: [Skins: a ladder of 16 Common / 12 Rare / 9 Legendary / 8 Mythical, and which ideas fill it](2026-12-06-skin-ladder-and-next-skins.md)
 - 2026-12-06: [Streak saves get their 7 products; live screens show Roblox's real price](2026-12-06-streak-save-products-and-live-prices.md)
 - 2026-12-06: [Emote pictures OK'd; one product per item; Skeet Shoot becomes Trick Shot; the streak save is a taped paper chain](2026-12-06-emote-products-trick-shot-and-streak-chain.md)
+- 2026-12-06: [The three boosters become a balloon rocket, a rubber-band propeller and twin bottle rockets](2026-12-06-boosters-become-balloon-propeller-bottle-rockets.md)

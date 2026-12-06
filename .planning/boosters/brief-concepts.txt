@@ -1,0 +1,29 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Two pictures are attached.
+
+STYLE PICTURE 1 (style-weapons.png): the game's approved weapons, home-made from school supplies, which hang under a paper plane in a classroom dogfight game. The new pieces are the same kind of thing and must look like one family with them: same crayon look, outline weight, light and level of detail.
+
+STYLE PICTURE 2 (sheet-chest.png): the game's drawing style: wax crayon with dark brown crayon outlines, bright flat colours with lighter scribbled crayon highlights and soft darker crayon shading, a hand-made look like a talented kid drew it, but neat and polished. Copy ONLY its drawing style.
+
+Draw ONE concept sheet: three new BOOSTERS, home-made from everyday things, that hang under the belly of a paper plane and push it forward fast when the player presses Boost. Each must obviously look like something that pushes. The front of each booster points LEFT and its back (where the push comes out) points RIGHT, all seen from the same three-quarter view from slightly above, like the weapons.
+
+Layout: three columns, two rows, on a plain flat light grey background.
+- TOP ROW: each booster at rest.
+- BOTTOM ROW: the same booster while boosting.
+- Sizes grow with weight: the balloon is the smallest, the propeller medium, the twin bottles the biggest. Keep the same scale across the sheet.
+
+Every booster hangs from the same kind of mount on its top: a short folded strap of BLUE paper, taped on, that would attach under the plane's belly. Draw that blue paper strap clearly on all three.
+
+COLUMN 1, BALLOON BOOSTER (light): a red balloon, blown up into a long oval, taped along a red-and-white striped drinking straw that runs its full length; the balloon's knotted neck at the back is pinched shut with a small binder clip; the blue paper strap holds the straw on top.
+  Boosting: the binder clip is open, the balloon is smaller and a little wrinkled, and white crayon puffs of air blast out of its neck to the right.
+
+COLUMN 2, PROPELLER BOOSTER (medium): a thin wooden craft stick, with a long tan rubber band stretched along under it from a bent-wire hook at the front to a small red plastic two-blade propeller at the back; the rubber band is twisted into tight knots (wound up); the blue paper strap holds the stick on top.
+  Boosting: the propeller spins, drawn as a round crayon blur disc with curved motion arcs, and the rubber band is looser and less twisted.
+
+COLUMN 3, TWIN BOTTLE ROCKETS (heavy): two small clear green soda bottles side by side, lying on their sides, caps pointing to the right (back), each with three yellow cardboard fins taped near the cap end; wrapped together with two bands of grey duct tape; a wider blue paper strap on top.
+  Boosting: the caps are off and a strong spray of white and pale blue fizz and foam blasts out of both bottle necks to the right, with a few droplets.
+
+No words, letters, numbers or labels anywhere. No plane, no hands, no people, no table, no extra objects, no shadows on the ground, no sparkles or glow beyond the boost effects described. Crisp clean crayon edges, light from the upper left. One picture, landscape 1536x1024.
+
+When done, say in one line that the picture is generated and anything you could not do as asked.
