@@ -365,9 +365,11 @@ function Spec.run()
   assert(f.commerce:processReceipt(info)==Decisions.PurchaseGranted and f.profile.Data.boosts.xpSeconds==900)
  end)
  test("all developer products use their catalog benefits including part ownership",function()
-  local f=fixture();local paper,xp,xpSeconds,paperSeconds,n,parts,looks,emotes=0,0,0,0,0,0,0,0
+  local f=fixture();local paper,xp,xpSeconds,paperSeconds,n,parts,looks,emotes,streaks=0,0,0,0,0,0,0,0,0
   for _,offer in ipairs(f.commerce.catalog.offers) do
-   if offer.kind=="developer_product" then
+   if offer.benefit=="streak_save" then -- no missed days wait: refused, so Roblox keeps it for a later join
+    assert(f.commerce:processReceipt(f:receipt(offer.key))==Decisions.NotProcessedYet,offer.key);streaks+=1
+   elseif offer.kind=="developer_product" then
     n+=1
     assert(f.commerce:processReceipt(f:receipt(offer.key))==Decisions.PurchaseGranted,offer.key)
     if offer.benefit=="paper_balance" then paper+=offer.amount*2000
@@ -404,11 +406,28 @@ function Spec.run()
    end
   end
   local lookOffers=0;for _,o in ipairs(f.commerce.catalog.offers) do if o.benefit=="look_unlock" then lookOffers+=1 end end
-  assert(parts>0 and looks==lookOffers and lookOffers==47 and emotes==14 and n==51+parts+looks+emotes and n==#f.commerce.catalog.offers-2)
+  assert(parts>0 and looks==lookOffers and lookOffers==47 and emotes==14 and n==51+parts+looks+emotes and streaks==7 and n==#f.commerce.catalog.offers-2-streaks)
   assert(f.profile.LastSavedData.paperMilli==paper and f.profile.LastSavedData.purchasedPaperMilli==paper)
   assert(f.profile.LastSavedData.xpMilli==xp)
   assert(f.profile.LastSavedData.boosts.xpSeconds==xpSeconds and f.profile.LastSavedData.boosts.paperSeconds==paperSeconds)
   for i=2,#f.saveTimes do assert(f.saveTimes[i]-f.saveTimes[i-1]>=2,"receipts must share the save cooldown") end
+ end)
+ test("a streak save is sold for exactly the paid days waiting; its receipt saves the streak and opens today's gift",function()
+  local today=20000 -- the fixture's unix day
+  local data=Schema.defaults(Catalog.new(require(Root.Generated.Catalog),require(Root.Generated.Gameplay)))
+  data.dailyGift={next=5,lastDay=today-4,playedDay=today-4,freeSaveDay=today+1} -- 3 missed, free save not ready
+  local f=fixture({data=data})
+  local ok,why=f.commerce:prompt(f.player,"streak_save_2")
+  assert(not ok and why=="no_streak_save" and #f.marketplace.calls==0)
+  assert(f.commerce:prompt(f.player,"streak_save_3") and #f.marketplace.calls==1)
+  assert(f.commerce:processReceipt(f:receipt("streak_save_3"))==Decisions.PurchaseGranted)
+  local gift=f.profile.LastSavedData.dailyGift
+  assert(gift.lastDay==today and gift.next==6 and gift.freeSaveDay==today+1,"saved through yesterday, then today's gift opened")
+  assert(f.outcomes[#f.outcomes].value.type=="DailyGiftClaimed")
+  -- A second save with nothing missed is refused (Roblox retries it later), never granted for nothing.
+  assert(f.commerce:processReceipt(f:receipt("streak_save_3","second/save"))==Decisions.NotProcessedYet)
+  local again,whyAgain=f.commerce:prompt(f.player,"streak_save_3")
+  assert(not again and whyAgain=="no_streak_save")
  end)
  test("a racing emote receipt is recorded and reported once even if the player already owns the emote",function()
   local f=fixture();f.profile.Data.emotes.owned.Nap=true

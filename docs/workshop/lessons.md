@@ -1658,6 +1658,9 @@ Back to [HOME](../HOME.md)
   camera never moves. Menus only, so the mouse is never locked; Studio drew at 60 frames behind Alan's Chrome. Two
   emotes per 30 s recording; Codex then drew each chosen frame (`.planning/products/emotes/make_briefs.py`, ~23,000
   tokens a picture), all 14 in one try.
+- **Judge a small detail at 110 px** (2026-12-06, the streak chain): a tear and cream tape on a yellow link vanished (1.1:1);
+  cream tape on a dark red link (11:1) reads. Links in strict rainbow order can read as a pride symbol: mix the colours.
+  Long thin diagonal pictures fill the circle poorly: fewer, fatter pieces.
 - **Look-alike shop art needs a word in the buy box:** skin and trail chests differ by a small sticker, and three Paper
   packs share one stack picture. A charcoal house plate ("Skin", "Trail", the amount, "2x") fixed it (independent review).
 

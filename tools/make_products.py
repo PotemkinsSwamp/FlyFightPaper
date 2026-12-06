@@ -1,4 +1,4 @@
-"""Make the shop's 348 developer products and 2 passes on Roblox (Open Cloud, the ROBLOX_API key), off sale, and read
+"""Make the shop's developer products and 2 passes on Roblox (Open Cloud, the ROBLOX_API key), off sale, and read
 each back ([shop live plan](docs/plan/SHOP-LIVE-PLAN.md)).
 
 Names, prices and pictures come from the game's own settings (config/*.json, the shop's price table); a name already on
@@ -103,6 +103,10 @@ def rows():
         elif benefit == "match_double":
             step = p["amount"]
             add(key, f"Double This Match ({[10,15,25,35,49,69,99,149,199,249,299].index(step) + 1})", "Doubles the Paper you earned this match.", step, "match_double")
+        elif benefit == "streak_save":
+            days, s = p["amount"], "s" * (p["amount"] > 1)
+            add(key, f"Save Streak: {days} Day{s}", f"Saves {days} missed day{s} of your daily gift streak.",
+                days * economy["daily_gift"]["save_robux_per_day"], key)
         elif benefit == "gift":
             add(key, "", "", 0, "")  # filled in below from its item
     by_key = {r["key"]: r for r in out}

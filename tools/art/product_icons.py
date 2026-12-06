@@ -131,6 +131,9 @@ def pictures():
     for key, icon in (("paper_boost", "icon-clock-paper"), ("xp_boost", "icon-clock-star"),
                       ("permanent_2x_paper", "icon-pass-paper"), ("permanent_2x_xp", "icon-pass-star")):
         out[key] = lambda icon=icon: two_x(on_circle((art(f"shop/ready/{icon}.png"), 1, 0, -0.03)))
+    for days in range(1, 8):  # the streak save: Codex's taped paper chain (.planning/products/streak), its days on the plate
+        out[f"streak_save_{days}"] = lambda days=days: two_x(on_circle((art("shop/ready/icon-streak-chain.png"), inside(art("shop/ready/icon-streak-chain.png"), 0.44), 0, 0)),
+                                                             f"{days} day" + "s" * (days > 1))
     out["match_double"] = lambda: two_x(on_circle((art("shop/ready/icon-paper-pile.png"), 0.8, -0.06, 0.03), (art("shop/ready/icon-pass-star.png"), 0.45, 0.17, -0.16)))
     return out
 

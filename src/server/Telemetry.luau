@@ -99,7 +99,7 @@ end
 -- Where Paper and XP come from and go to, in plain words (the dashboard's item), and Roblox's transaction type.
 local SOURCES = {
 	finalBonus = { "match", "Gameplay" }, contribution = { "match", "Gameplay" }, statistics = { "mission", "Gameplay" },
-	missionClaim = { "mission", "Gameplay" }, dailyGift = { "daily gift", "TimedReward" },
+	missionClaim = { "mission", "Gameplay" }, dailyGift = { "daily gift", "TimedReward" }, streakSave = { "daily gift", "TimedReward" },
 	playtimeBox = { "treasure map", "TimedReward" }, openChest = { "chest", "Shop" }, paidChest = { "chest", "Shop" },
 	equipmentPurchase = { "part", "Shop" }, refoldIntent = { "refold", "ContextualPurchase" },
 	refoldRefund = { "refold refund", "ContextualPurchase" }, refoldCancel = { "refold refund", "ContextualPurchase" },

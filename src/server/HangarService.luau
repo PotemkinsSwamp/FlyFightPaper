@@ -352,9 +352,19 @@ function Service:handle(player,action,value)
   -- The gift opens on joining (Alan 2026-12-02): Claim on the page that pops up, or Save / No thanks, the answer about
   -- missed days, which opens today's too (docs/plan/DAILY-GIFT-PLAN.md). The client supplies no date or reward.
   if value~="claim" and value~="save" and value~="drop" then return end
+  -- Saving paid days is a Robux buy, one product a number of paid days (streak_save_N); its receipt saves and opens today's.
+  local paid=value=="save" and CommerceRules.giftSaveCost(profile.dailyGift,math.floor(self.unix()/86400))
+  if paid and paid>0 then
+   if Run:IsStudio() and self.profiles.mock==true and Commerce.mode=="mock" and Commerce.live_sales_authorized==false then
+    self:enqueue(player,{kind="streakSave",days=paid},function(ok)
+     self:message(player,ok and "Development simulation complete. No real purchase." or "Development simulation failed.")
+    end)
+   elseif not (self.commerce and self.commerce:prompt(player,"streak_save_"..paid)) then self:message(player,"Shop is closed for now.") end
+   return
+  end
   self:enqueue(player,{kind="dailyGift",day=math.floor(self.unix()/86400),choice=value~="claim" and value or nil,played=true},function(ok,result)
    if not ok then
-    self:message(player,result=="robux_needed" and "Saving these days takes Robux (coming soon)." or result=="nothing_missed" and "Your streak is safe." or "That didn't work. Try again shortly.")
+    self:message(player,result=="robux_needed" and "Saving these days takes Robux." or result=="nothing_missed" and "Your streak is safe." or "That didn't work. Try again shortly.")
    elseif result.type=="DailyGiftWaiting" then self:message(player,"Today's gift is already open. Back tomorrow!")
    elseif result.chest then self:message(player,Looks.chest(result.chest).name.." earned! Open it under Chests.")
    elseif result.paper then self:message(player,"Gift claimed: +"..result.paper.." Paper.")
@@ -424,7 +434,7 @@ function Service:handle(player,action,value)
  elseif action=="devAll" and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   self.profiles:devSwitch(player) -- Alan's Studio-only button: his level account <-> everything unlocked
  elseif action=="mockProduct" and Run:IsStudio() and self.profiles.mock==true and Commerce.mode=="mock" and Commerce.live_sales_authorized==false then
-  if type(value)~="string" or value:match("^match_double_") or CommerceRules.giftBase(value) then return end
+  if type(value)~="string" or value:match("^match_double_") or value:match("^streak_save_") or CommerceRules.giftBase(value) then return end
   local product
   for _,item in ipairs(Commerce.products) do if item.key==value then product=item;break end end
   if not product then return end

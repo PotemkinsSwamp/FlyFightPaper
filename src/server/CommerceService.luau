@@ -212,6 +212,8 @@ function Service:prompt(player,key)
  -- An exact look is Robux only (docs/decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md).
  if offer.benefit=="look_unlock" and Rules.owned(offer,view.boosts,view) then return false,"owned" end
  if offer.benefit=="paper_jar" and view.paperJarMilli<EconomyConfig.paper_jar.min_break_paper*1000 then return false,"jar_low" end
+ -- A streak save is sold only while exactly that many paid days wait on the daily gift's answer.
+ if offer.benefit=="streak_save" and (Rules.giftSaveCost(view.dailyGift,math.floor(self.unix()/86400)))~=offer.amount then return false,"no_streak_save" end
  if offer.benefit=="part_unlock" and view.ownership[offer.catalogID]==true then return false,"owned" end
  -- Above your level a part costs the part plus a skip (CommerceRules.partRobux): its "+ skip n levels" product, the
  -- last one for anything farther. Never sold at the part's own price there.

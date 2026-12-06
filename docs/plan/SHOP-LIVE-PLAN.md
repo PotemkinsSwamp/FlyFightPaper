@@ -61,9 +61,10 @@ permissions added: Alan's to do).
    (in Roblox's review), by `tools/make_products.py`; their numbers are in `.planning/products/roblox-ids.json`. Names
    are mine to rename any time: looks end in "Skin" / "Trail", chests in "(Skin)" / "(Trail)", gifts start "Gift:",
    the 11 match doubles are "Double This Match (1)" to "(11)" (Roblox wants every name different). The 14 emotes followed the
-   same day (Skeet Shoot renamed Trick Shot: Roblox's filter). Not made yet: the daily gift's 7 streak saves (25-175 R$;
-   not on this list; picture: a taped paper chain, [decision](../decisions/2026-12-06-emote-products-trick-shot-and-streak-chain.md)). Next:
-   the game learns the numbers (`config/commerce.json`). Nothing goes on sale until you say "live".
+   same day (Skeet Shoot renamed Trick Shot: Roblox's filter), then the daily gift's 7 streak saves ("Save Streak: 1 Day" to
+   "7 Days", 25-175 R$; not on this list; picture a taped paper chain, Alan's OK,
+   [decision](../decisions/2026-12-06-emote-products-trick-shot-and-streak-chain.md)). The game knows every number
+   (`config/commerce.json`). Nothing goes on sale until you say "live".
 3. **Done 2026-12-06:** the shop reads each player's price from Roblox (Plus, countries, price tests): `RobuxPrices`;
    it can only be seen working once products are on sale.
 4. **Done 2026-12-06:** Roblox's receipt-misuse checklist: **PASS** (one ProcessReceipt; every failure retries; granted only

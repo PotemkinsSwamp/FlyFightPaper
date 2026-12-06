@@ -35,6 +35,11 @@ function Spec.run()
         assert(starter.kind=="developer_product" and starter.benefit=="starter_pack" and starter.amount==nil)
         local jar=c.byKey.paper_jar
         assert(jar.kind=="developer_product" and jar.benefit=="paper_jar" and jar.amount==nil)
+        for days=1,7 do -- the paid streak save, 25 R$ a paid day
+            local save=c.byKey["streak_save_"..days]
+            assert(save.benefit=="streak_save" and save.amount==days and save.approvedPrice==25*days)
+            assert(Rules.operation(save).kind=="streakSave" and Rules.operation(save).days==days)
+        end
         assert(c.byKey.permanent_2x_xp.kind=="pass" and c.byKey.permanent_2x_paper.amount==2)
         for _,step in ipairs(Rules.MATCH_DOUBLE_STEPS) do
             local offer=assert(c.byKey["match_double_"..step])
@@ -84,14 +89,14 @@ function Spec.run()
                 assert(offer.amount==nil and table.isfrozen(offer))
             else assert(offer==nil) end
         end
-        assert(#c.offers==53+count+lookProducts()+emoteProducts())
+        assert(#c.offers==60+count+lookProducts()+emoteProducts()) -- 60 fixed: 53 + the 7 streak saves
         local fixed=0;for _,offer in ipairs(c.offers) do if offer.benefit~="part_unlock" and offer.benefit~="look_unlock" then fixed+=1 end end
-        assert(fixed==53+emoteProducts())
+        assert(fixed==60+emoteProducts())
     end)
     test("zero or additional part offers are accepted without a Catalog dependency",function()
         local raw=copy(Config)
         for i=#raw.products,1,-1 do if raw.products[i].benefit=="part_unlock" then table.remove(raw.products,i) end end
-        assert(#assert(Rules.catalog(raw)).offers==53+lookProducts()+emoteProducts())
+        assert(#assert(Rules.catalog(raw)).offers==60+lookProducts()+emoteProducts())
         table.insert(raw.products,{key="part_future_part",kind="developer_product",benefit="part_unlock",catalog_id="future_part",
             roblox_product_id=JSON.Null,approved_robux_price=JSON.Null,enabled=false})
         local offer=assert(Rules.catalog(raw)).byKey.part_future_part

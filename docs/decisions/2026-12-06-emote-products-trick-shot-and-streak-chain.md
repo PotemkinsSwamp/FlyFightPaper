@@ -1,7 +1,7 @@
 # Emote pictures OK'd; one product per item; Skeet Shoot becomes Trick Shot; the streak save is a taped paper chain
 
 **Decided:** 2026-12-06 (Alan, emote pictures session)
-**Status:** emote products made and wired; streak-save picture not drawn yet
+**Status:** emote products made and wired; streak-save picture OK'd by Alan and its 7 products made (2026-12-06)
 
 ## Decision
 - **The 14 emote pictures are OK'd** from the preview sheet (`.planning/products/emotes-sheet.jpg`): a plain blocky

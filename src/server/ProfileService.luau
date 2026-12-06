@@ -48,6 +48,9 @@ local function validReceiptGrant(grant)
  elseif grant.kind=="matchDouble" then
   if not Commerce.isMatchDoubleKey(grant.key) then return false end
   fields={kind=true,key=true}
+ elseif grant.kind=="streakSave" then
+  if not Schema.integer(grant.days) or grant.days<1 or grant.days>EconomyConfig.daily_gift.max_saved_days then return false end
+  fields={kind=true,days=true}
  elseif grant.kind=="boostIntent" then
   if (grant.resource~="xp" and grant.resource~="paper") or grant.action~="duration"
    or not Schema.integer(grant.seconds) or grant.seconds<1 then return false end
@@ -225,8 +228,8 @@ local function giftOutcome(p,op)
  if op.day<gift.lastDay or op.day<gift.playedDay then return nil,nil,"stale_gift_day" end
  if op.choice=="save" then
   local paidDays=Commerce.giftSaveCost(gift,op.day)
-  -- ponytail: only the free save so far; paid days (7 Robux products, 25-175 R$) come with their Creator Dashboard ids.
-  if paidDays and paidDays>0 then return nil,nil,"robux_needed" end
+  -- Paid days need a streak save's receipt (op.paid, set only by the streakSave branch in _effect).
+  if paidDays and paidDays>0 and not op.paid then return nil,nil,"robux_needed" end
   gift=Commerce.giftSaved(gift,op.day,p.prestige)
  elseif op.choice=="drop" then gift=Commerce.giftDropped(gift,op.day,p.prestige) end
  if not gift then return nil,nil,"nothing_missed" end
@@ -514,11 +517,16 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		p.xpMilli=xp
 		p.doubleLocks[op.key]=nil
 		result={type="MatchDoubled",paper=paper,xp=amountXP,matchId=lock and lock.matchId or nil}
-	elseif op.kind=="dailyGift" then
-		local gift,reward,why=giftOutcome(p,op);if not gift then return nil,why end
+	elseif op.kind=="dailyGift" or op.kind=="streakSave" then
+		-- A paid streak save (its receipt, or Studio's practice buy) answers "save" for the paid days waiting now.
+		-- ponytail: any number of them, so a UTC day passing between Roblox's box and the receipt costs us a day, never
+		-- the buyer. Nothing waiting: refused, so Roblox keeps the receipt and retries it on later joins.
+		local day=op.kind=="streakSave" and math.floor(self.unix()/86400) or op.day
+		local gift,reward,why=giftOutcome(p,op.kind=="streakSave" and {day=day,choice="save",played=true,paid=true} or op)
+		if not gift then return nil,why end
 		if reward then local paid,err=payGiftReward(p,v,reward,op.id);if not paid then return nil,err end end
 		p.dailyGift=gift
-		result={type=reward and "DailyGiftClaimed" or "DailyGiftWaiting",day=Commerce.dailyGiftDay(gift,op.day),missed=Commerce.giftMissed(gift,op.day)}
+		result={type=reward and "DailyGiftClaimed" or "DailyGiftWaiting",day=Commerce.dailyGiftDay(gift,day),missed=Commerce.giftMissed(gift,day)}
 		if reward then
 			result.chest,result.paper,result.seconds=reward.chest,reward.paper,reward.xp_seconds or reward.paper_seconds
 			result.resource=reward.xp_seconds and "xp" or reward.paper_seconds and "paper" or nil
@@ -685,7 +693,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 	if not result then return nil,"unsupported_operation" end
 	return assert(Schema.copy(result))
 end
-local allowed={tally=true,seen=true,paidChest=true,receipt=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
+local allowed={tally=true,seen=true,paidChest=true,receipt=true,streakSave=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
  qualification=true,purchasedPaper=true,boostIntent=true,statistics=true,missionClaim=true,missionSwap=true,devFinishMissions=true,refoldIntent=true,lookPurchase=true,lookWear=true,lookUnlock=true,openChest=true,
  emotePurchase=true,emoteWear=true,emoteUnlock=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,
  refoldDeliver=true,refoldCancel=true,refoldRetire=true,refoldRefund=true,refoldApplied=true}
@@ -719,7 +727,7 @@ function Service:apply(account,input)
  elseif op.kind=="devFinishMissions" and not self.mock then
   return outcome("error","studio_only")
  end
- local mockBuy=op.kind=="paidChest" or op.kind=="purchasedPaper" or op.kind=="boostIntent" or op.kind=="starterPack" or op.kind=="paperJar" or op.kind=="matchDouble" or op.kind=="emoteUnlock" or op.kind=="lookUnlock"
+ local mockBuy=op.kind=="paidChest" or op.kind=="purchasedPaper" or op.kind=="boostIntent" or op.kind=="starterPack" or op.kind=="paperJar" or op.kind=="matchDouble" or op.kind=="emoteUnlock" or op.kind=="lookUnlock" or op.kind=="streakSave"
  if (op.kind=="paidChest" or op.kind=="starterPack") and self.mock and s.chestPaperAllowed~=true then return outcome("error","chest_paper_unavailable") end
  if mockBuy and not self.mock then return outcome("error","studio_only") end
  if mockBuy and count(s.profile.Data.receiptIds)>=ServerConfig.schema.max_receipts then return outcome("error","receipt_cap") end
@@ -753,6 +761,9 @@ function Service:apply(account,input)
  elseif op.kind=="dailyGift" then
   for key in pairs(op) do if key~="kind" and key~="id" and key~="day" and key~="played" and key~="choice" then return outcome("error","invalid_operation") end end
   if (op.played~=nil and op.played~=true) or (op.choice~=nil and op.choice~="save" and op.choice~="drop") then return outcome("error","invalid_operation") end
+ elseif op.kind=="streakSave" then -- Studio's practice streak save (mockBuy); a real one arrives as its receipt's grant
+  local grant=table.clone(op);grant.id=nil
+  if not validReceiptGrant(grant) then return outcome("error","invalid_operation") end
  elseif op.kind=="tally" then
   for key in pairs(op) do if key~="kind" and key~="id" and key~="add" and key~="rewardSource" then return outcome("error","invalid_operation") end end
   -- 1 or 2 a match; minus the most rubs them all out (Studio's dev button; leaving 15 minutes does it at join).

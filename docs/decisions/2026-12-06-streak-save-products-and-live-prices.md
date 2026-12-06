@@ -1,7 +1,7 @@
 # Streak saves get their 7 products; live screens show Roblox's real price
 
 **Decided:** 2026-12-06 (Alan, end of the products session)
-**Status:** live screens built and checked in Play 2026-12-06; streak-save products not built yet
+**Status:** live screens built and checked in Play 2026-12-06; the 7 streak-save products made off sale and the paid save wired the same day (picture OK'd: a taped paper chain)
 
 ## Decision
 - **Make the daily gift's 7 "save your streak" products** (25 R$ a missed day: 25, 50 ... 175 for 1-7 days), off sale like

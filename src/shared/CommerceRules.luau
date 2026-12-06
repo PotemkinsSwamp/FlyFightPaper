@@ -30,6 +30,9 @@ for _, amount in ipairs({1500, 5000, 7500, 15000, 40000}) do -- docs/plan/SHOP-M
 end
 expected.starter_pack = {kind="developer_product", benefit="starter_pack"} -- Bundle amounts live in economy.json.
 expected.paper_jar = {kind="developer_product", benefit="paper_jar"}
+for days = 1, EconomyConfig.daily_gift.max_saved_days do -- the daily gift's paid streak save, one product a number of paid days
+    expected["streak_save_"..days] = {kind="developer_product", benefit="streak_save", amount=days}
+end
 local giftBases={}
 for key,offer in pairs(expected) do
     if offer.benefit=="paper_balance" or offer.benefit=="xp_seconds" or offer.benefit=="paper_seconds" then giftBases["gift_"..key]=key end
@@ -239,6 +242,7 @@ function Rules.operation(offer,source,version)
     if offer.benefit=="chest_stock" then return table.freeze({kind="paidChest",chest=offer.chestID}) end
     if offer.benefit=="starter_pack" then return table.freeze({kind="starterPack"}) end
     if offer.benefit=="paper_jar" then return table.freeze({kind="paperJar"}) end
+    if offer.benefit=="streak_save" then return table.freeze({kind="streakSave",days=offer.amount}) end
     if offer.benefit=="match_double" then
         return table.freeze({kind="matchDouble",key=offer.key})
     end

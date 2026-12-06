@@ -468,6 +468,69 @@
       "enabled": false
     },
     {
+      "key": "streak_save_1",
+      "kind": "developer_product",
+      "benefit": "streak_save",
+      "amount": 1,
+      "roblox_product_id": 3740591381,
+      "approved_robux_price": 25,
+      "enabled": false
+    },
+    {
+      "key": "streak_save_2",
+      "kind": "developer_product",
+      "benefit": "streak_save",
+      "amount": 2,
+      "roblox_product_id": 3740591394,
+      "approved_robux_price": 50,
+      "enabled": false
+    },
+    {
+      "key": "streak_save_3",
+      "kind": "developer_product",
+      "benefit": "streak_save",
+      "amount": 3,
+      "roblox_product_id": 3740591414,
+      "approved_robux_price": 75,
+      "enabled": false
+    },
+    {
+      "key": "streak_save_4",
+      "kind": "developer_product",
+      "benefit": "streak_save",
+      "amount": 4,
+      "roblox_product_id": 3740591424,
+      "approved_robux_price": 100,
+      "enabled": false
+    },
+    {
+      "key": "streak_save_5",
+      "kind": "developer_product",
+      "benefit": "streak_save",
+      "amount": 5,
+      "roblox_product_id": 3740591439,
+      "approved_robux_price": 125,
+      "enabled": false
+    },
+    {
+      "key": "streak_save_6",
+      "kind": "developer_product",
+      "benefit": "streak_save",
+      "amount": 6,
+      "roblox_product_id": 3740591450,
+      "approved_robux_price": 150,
+      "enabled": false
+    },
+    {
+      "key": "streak_save_7",
+      "kind": "developer_product",
+      "benefit": "streak_save",
+      "amount": 7,
+      "roblox_product_id": 3740591461,
+      "approved_robux_price": 175,
+      "enabled": false
+    },
+    {
       "key": "match_double_10",
       "kind": "developer_product",
       "benefit": "match_double",
