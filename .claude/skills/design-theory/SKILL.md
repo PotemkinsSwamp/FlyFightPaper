@@ -73,8 +73,9 @@ plastic-looking things "babyish" (C6): our real paper, cardboard and crayon mate
 2. **Calm patch under words.** Busy texture slows reading more than weak contrast (L10, medium; G10, strong): words go
    on plain paper, a label plate, or with our ink edge over busy art.
 3. **Size:** at least 18 px body height at 1080p on PC; on phones 18 px at 100 DPI scaled up with density (about
-   4.5 mm on the glass) (G4, standard). Small text adds errors for kids at every age (L6, medium): **never shrink words
-   to fit; grow the paper** (this is why Alan's rule is right).
+   4.5 mm on the glass) (G4, standard). Small text adds errors for kids at every age (L6, medium): **grow the paper
+   first** (this is why Alan's rule is right). Where the paper can't grow any more, the words scale down to fit
+   (`TextScaled` with a top size): words must never hang off their paper (Alan 2026-12-05, corrected more than once).
 4. **Crayon lettering is fine, kept short.** Friendly fonts read as well as plain ones for 9-11 year olds (L7), but
    handwriting-style words are slower, more so for rare words (L7, strong in adults): short, common words, not joined
    up; prices and numbers in the clearest lettering.
@@ -122,6 +123,11 @@ plastic-looking things "babyish" (C6): our real paper, cardboard and crayon mate
    - Paper is torn on every side, never a flat or stretched edge, no two plates alike; buttons are paper and tape,
      never cardboard tabs.
    - Paper fits its content: grow the paper and move neighbours rather than shrink words; trim empty space.
+   - **Words sit inside the paper you can SEE, not the picture's box** (Alan 2026-12-05, a repeat mistake): torn edges
+     and clear margins take 10-20% of a tape or note picture, so inset the words' box well inside the visible paper
+     and let long text scale down to fit. Check the LONGEST text each box can get (longest name, description, price or
+     level line together), not just the one on screen: e.g. the Weapons tape with the Spitball Straw plus its price
+     line, and a locked weapon plus its skip line.
    - Every piece sits fully on its parent paper, nothing overlaps.
    - Familiar Roblox layout, our materials; in-game screens reuse the main menu's art; still hand-made.
 10. Show Alan before and after side by side, and name the rule (and its research code) behind each change.

@@ -549,12 +549,14 @@ function Customize.draw(content, ctx)
 	if gear and (aboutText or note ~= "") then
 		-- Gear: what the weapon does and the note under it on one taller torn tape in the gap between the last card row
 		-- (ends 860) and the buttons (978), lettered like the parts pages' tape (Alan 2026-12-05: no loose lines).
-		local tape = image(content, "GearTape", Assets.ingame.tapeLabel, 698, 860, 540, 116)
+		local tape = image(content, "GearTape", Assets.ingame.tapeLabel, 698, 856, 540, 126)
 		tape.ZIndex, tape.ScaleType = 3, Enum.ScaleType.Stretch -- taller than the tape's own shape, as the tier dividers
 		-- Plain ink on the light tape (design rule 3.6): the big names' heavy outline smears small words. Its own name,
-		-- as nodes are reused by name between redraws and the parts pages' plate is outlined.
+		-- as nodes are reused by name between redraws and the parts pages' plate is outlined. The words' box sits inside
+		-- the paper you can see, not the picture's box (its torn edges and clear margins), and the words scale down to
+		-- fit it (Alan 2026-12-05: the last line hung off the tape).
 		message = words(content, "GearPlate", (aboutText or "") .. (aboutText and note ~= "" and "\n" or "") .. note,
-			722, 866, 492, 106, 22)
+			728, 876, 480, 86, 22)
 		message.ZIndex, message.TextXAlignment, message.TextScaled = 4, Enum.TextXAlignment.Center, true
 		capFor(message).MaxTextSize = PaperUI.isPhone() and 40 or 22
 		message.TextColor3 = problem and Color3.fromRGB(170, 30, 30) or PaperUI.INK

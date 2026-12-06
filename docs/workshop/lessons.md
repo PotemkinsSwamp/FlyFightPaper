@@ -1603,6 +1603,9 @@ Back to [HOME](../HOME.md)
 ## Lines on tape and Studio links (2026-12-05)
 - **The big names' outline smears small words:** `PaperUI.loud` on text that `TextScaled` shrinks to about 22 turns
   into a black smudge. Small text on light tape gets plain ink (`words` without `loud`); the paper is the contrast.
+- **Words inside the visible paper:** the Weapons tape's words were boxed to the picture (698-1238 x 860-976) and the
+  last line hung off the torn bottom edge on the Spitball Straw. Now the tape is 540 x 126 and the words' box 480 x 86
+  inset inside it, scaling down to fit; checked on the three longest texts (design-theory skill, house rules).
 - **One line on the parts tape holds about 37 letters at full size** (534 x 80 tape, 28 lettering). Two sentences
   wrap and shrink; cut the line rather than shrink it. `tapeLabel` keeps its own shape unless `ScaleType.Stretch`.
 - **Look at the screen before showing it:** the skin buy row went to Alan with two loose lines because the Play check
