@@ -66,7 +66,9 @@ function Spec.run()
 	test("each skin can occupy its tier slot and copies have the advertised Paper value", function()
 		local chest = Looks.chest("golden_star")
 		local odds, counts = Looks.chestOdds(chest.id)
-		assert(odds.rare == 33 and counts.rare == 8 and odds.legendary == 57 and counts.mythical == 2)
+		assert(odds.rare == 0 and counts.rare == 0 and odds.legendary == 80 and odds.mythical == 20 and counts.mythical == 2)
+		local trail = Looks.chestOdds("trail_golden_star")
+		assert(trail.rare == 0 and trail.legendary == 100)
 		for index, id in {"dragon", "origami_crane"} do
 			assert(Looks.drawChest(chest, function(n) return n == 2 and index or n end) == id)
 		end

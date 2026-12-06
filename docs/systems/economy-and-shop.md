@@ -15,18 +15,22 @@ places of a part's Paper / Robux / Cancel row (`HangarCustomize` `lookControls`)
 (`mockProduct` queues a `lookUnlock`, refused outside the practice shop as `studio_only`). A Mythical's bundled trail
 has no product of its own: its button says "See skin".
 
-| Chest | Paper | Practice Robux | Common | Rare | Legendary skin / trail | Mythical skin |
+| Chest | Paper | Robux skin / trail | Common | Rare | Legendary skin / trail | Mythical skin |
 |---|---:|---:|---:|---:|---:|---:|
-| Paper | 1,000 | 45 | 79.75% | 20% | 0.24% / 0.25% | 0.01% |
-| Sticker | 3,000 | 135 | 51.9% | 40% | 8% / 8.1% | 0.1% |
-| Blue Ribbon | 6,500 | 295 | 18% | 54% | 26% / 28% | 2% |
-| Golden Star | 12,000 | 539 | | 33% | 57% / 67% | 10% |
+| Paper | 1,000 | 45 / 45 | 79.75% | 20% | 0.24% / 0.25% | 0.01% |
+| Sticker | 3,000 | 135 / 99 | 51.9% | 40% | 8% / 8.1% | 0.1% |
+| Blue Ribbon | 6,500 | 295 / 179 | 18% | 54% | 26% / 28% | 2% |
+| Golden Star | 12,000 | 539 / 399 | | | 80% / 100% | 20% |
+
+Golden Star holds only Legendaries and Mythicals, and trail chests cost less Robux, since Alan's call of 2026-12-06
+([decision](../decisions/2026-12-06-shop-live-prices-and-beta-account.md)): each Robux chest sits under its average
+prize at the exact-look prices.
 
 Items in a rarity have equal chances. Each list on screen shows only possible outcomes. Trail chests draw from five Common, six Rare and five Legendary trails. Dragon Embers and Folded Petals come exclusively with their Mythical skins. A duplicate returns 10% of the item's reference Paper value. That pays 280, 560, 3,000 or 6,000 for a skin by rarity, and 90 for a Common trail or 190 for a Rare or Legendary trail.
 
 The old weekly three-match Sticker chest has retired. Three matches can now come up as a daily goal, and weekly cards award Sticker and Blue Ribbon chests. [Daily and weekly mission rules](../decisions/2026-11-18-daily-and-weekly-missions.md). The daily gift gives a Paper chest on consecutive day 7, Sticker on day 14, Blue Ribbon on day 21 and Golden Star on day 28. A missed UTC day restarts the gift row on day one. Earned chests of a given tier can be saved and spent on either family.
 
-Buying with Paper pays for an immediate opening. A Robux purchase delivers an unopened chest of the exact family and tier bought. The direct Robux prices are about 10% below the normal cost of the same Paper at the largest pack's rate. The first-buy Paper bonus can change that comparison. The server checks paid-random-item eligibility for paid openings and purchases, including the starter pack. Earned openings remain available if the check fails or the account is restricted. Real checkout is switched off. [Roblox paid random item guidance](https://create.roblox.com/docs/production/monetization/paid-random-items).
+Buying with Paper pays for an immediate opening. A Robux purchase delivers an unopened chest of the exact family and tier bought. The direct Robux prices are below the cost of the same Paper at the largest pack's rate (skin chests about 10%, trail chests more). The first-buy Paper bonus can change that comparison. The server checks paid-random-item eligibility for paid openings and purchases, including the starter pack. Earned openings remain available if the check fails or the account is restricted. Real checkout is switched off. [Roblox paid random item guidance](https://create.roblox.com/docs/production/monetization/paid-random-items).
 
 ## Where it stands (2026-11-18; daily gift screens 2026-12-02; earning halved 2026-12-05)
 **Earning halved (Alan 2026-12-05, [decision](../decisions/2026-12-05-beta-own-game-robux-carry-over.md)):** about 330

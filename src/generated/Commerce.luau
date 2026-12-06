@@ -1052,7 +1052,7 @@ return JSONTypes.map({
             ["roblox_product_id"] = JSONTypes.Null,
         }),
         [119] = JSONTypes.map({
-            ["approved_robux_price"] = 135,
+            ["approved_robux_price"] = 99,
             ["benefit"] = "chest_stock",
             ["enabled"] = false,
             ["key"] = "chest_trail_sticker",
@@ -1060,7 +1060,7 @@ return JSONTypes.map({
             ["roblox_product_id"] = JSONTypes.Null,
         }),
         [120] = JSONTypes.map({
-            ["approved_robux_price"] = 295,
+            ["approved_robux_price"] = 179,
             ["benefit"] = "chest_stock",
             ["enabled"] = false,
             ["key"] = "chest_trail_blue_ribbon",
@@ -1068,7 +1068,7 @@ return JSONTypes.map({
             ["roblox_product_id"] = JSONTypes.Null,
         }),
         [121] = JSONTypes.map({
-            ["approved_robux_price"] = 539,
+            ["approved_robux_price"] = 399,
             ["benefit"] = "chest_stock",
             ["enabled"] = false,
             ["key"] = "chest_trail_golden_star",

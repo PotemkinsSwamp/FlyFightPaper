@@ -32,13 +32,15 @@ price at the big pack's rate (about 18.75 Paper a Robux), rounded to a usual Rob
 | 4,800-6,000 | Spool Booster, Compact Nose, Cardstock Wings, Guide Fin, Courier Fold | 279 |
 | 8,500 | Tape Nose, Feather Folds, Tape Tail | 449 |
 | 11,000-13,000 | Racing Fold, Guided Eraser, Twin Elastic Booster | 599 |
-| 18,500 | Cardboard Gunship | 999 |
-| 32,000 | Pencil Launcher | 1,699 |
+| 18,500 | Cardboard Gunship | ~~999~~ 799 |
+| 32,000 | Pencil Launcher | ~~1,699~~ 799 |
 
 All 29 together: about 8,950 R$ (about $110), close to buying their Paper in big packs. The free weapons (Pellet,
 Popper, Staple, Thumbtack) need no product: their three old ones come out of `config/commerce.json`.
 Alan chose the Pencil at 1,699 (its Paper value; it's the strongest weapon, so a high price keeps "buy the best gun on
-day one" rare).
+day one" rare). **Capped at 799 on 2026-12-06** (Alan: 1,699 at your own level is "extremely high";
+[decision](../decisions/2026-12-06-shop-live-prices-and-beta-account.md)): Cardboard Gunship and Pencil Launcher are
+799; skipping levels still adds up to that again.
 
 ## Unchanged
 2x XP / 2x Paper boosts: 10 / 15 / 25 / 69 / 99 R$ for 15 / 30 / 60 / 180 / 300 minutes since 2026-11-12 (were 25 /

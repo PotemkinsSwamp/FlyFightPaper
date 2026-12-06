@@ -118,10 +118,10 @@ end
 -- A part's Robux price. The part: its Paper price at the big pack's rate (approved table, docs/plan/SHOP-PRICES-PLAN.md).
 -- Above your level, a skip cost on top (Alan 2026-12-05): 10% of the part's price for each level away, never more than
 -- the part's price; the total rounded up to end in 9. Returns total, part, skip (skip = total - part, so the two add up).
-local PART_ROBUX = { { 700, 49 }, { 1600, 79 }, { 2500, 129 }, { 4000, 199 }, { 6000, 279 }, { 8500, 449 }, { 13000, 599 }, { 18500, 999 } }
+local PART_ROBUX = { { 700, 49 }, { 1600, 79 }, { 2500, 129 }, { 4000, 199 }, { 6000, 279 }, { 8500, 449 }, { 13000, 599 } } -- Alan 2026-12-06: no part costs more than 799 at your level
 function Rules.partBaseRobux(paperPrice)
     for _, row in PART_ROBUX do if paperPrice <= row[1] then return row[2] end end
-    return 1699
+    return 799
 end
 function Rules.partRobux(paperPrice, minLevel, level)
     local base = Rules.partBaseRobux(paperPrice)
