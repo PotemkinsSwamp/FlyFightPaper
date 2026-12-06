@@ -1,38 +1,111 @@
-[
- {"id": "test-tube-rack", "size": "1024x1024", "name": "the test-tube-rack building",
-  "desc": "a kid-built cardboard building shaped like a giant test-tube rack: a long low kraft-cardboard block with a door and cut-out lit windows along its side, and a row of six tall glass test tubes standing in holes along its top, each half full of a different bright liquid (red, orange, yellow, green, blue, purple). The tubes rise well above the block; the whole thing is about as tall as it is wide."},
- {"id": "petri-dish-stack", "size": "1024x1536", "name": "the petri-dish stack tower",
-  "desc": "a round kid-built tower made of eight shallow glass petri dishes stacked straight on top of each other, each with little colourful cultures inside (dots and blobs of green, pink and yellow), with thin kraft-cardboard rings between the dishes that have cut-out lit windows, a small cardboard flag on top. About twice as tall as it is wide."},
- {"id": "measuring-cylinders", "size": "1024x1536", "name": "the three measuring-cylinder towers",
-  "desc": "three tall glass measuring cylinders (with printed white scale lines and a flat hexagon foot) of three different heights standing side by side in a straight row as towers, filled with orange, pink and green liquid; each wears a kid-built kraft-cardboard sleeve round its lower part with cut-out lit windows and a little railing. The tallest is about eight times as tall as it is wide."},
- {"id": "battery-tower", "size": "1024x1536", "name": "the battery tower",
-  "desc": "a tower of four big plain batteries stacked end to end standing straight up (copper-orange body, black end, silver nub on top, NO letters or brand marks), with kid-built kraft-cardboard balconies and little lit cardboard window boxes clipped round them, a small cardboard flag on the top battery's nub."},
- {"id": "element-block-tower", "size": "1024x1536", "name": "the element-block tower",
-  "desc": "a tower of big kraft-cardboard cube blocks stacked a little unevenly, each painted on its faces like a square of the periodic table: a big chemical symbol (H, He, C, O, Na, Fe) and a small number in the corner, in bright pastel colours (pink, yellow, mint, sky blue, lilac) with crayon outlines, small cut-out lit windows between the letters."},
- {"id": "funnel-tower", "size": "1024x1536", "name": "the funnel tower",
-  "desc": "a tall round kraft-cardboard tube tower (like a giant paper-towel roll with a spiral seam) with cut-out lit windows and a door, whose roof is a big shiny glass lab funnel turned upside down like a pointed roof, the funnel's thin stem pointing straight up as a spire."},
- {"id": "thermometer-spire", "size": "1024x1536", "name": "the thermometer spire",
-  "desc": "a giant glass thermometer standing straight up as a spire: its round red bulb at the bottom sits in a small round kid-built kraft-cardboard base building with lit windows; the straight glass tube rises high above with a red line inside up to two thirds of its height and black scale marks. Very tall and thin, about ten times as tall as it is wide."},
- {"id": "dropper-tower", "size": "1024x1536", "name": "the dropper tower",
-  "desc": "a tall eye-dropper building: a straight glass tube partly filled with orange liquid, standing upright in a small round kraft-cardboard base with lit windows, topped by a big round pink rubber squeeze bulb as its roof, with two thin cardboard balconies round the glass."},
- {"id": "crystal-tower", "size": "1024x1536", "name": "the crystal tower",
-  "desc": "a rock-and-crystal tower like a school rock collection: chunky grey rock blocks stacked into a stepped tower, with clusters of shiny purple and teal crystal points growing out of the top and sides, a few cut-out lit windows and a small cardboard door in the rocks."},
- {"id": "pipette-rack", "size": "1024x1536", "name": "the pipette rack",
-  "desc": "a row of six thin tall glass pipettes standing straight up in a low honey-wood block, like a row of ship masts, each with a little paper flag taped near its top; small lit windows cut into the wooden block."},
- {"id": "goggles-box", "size": "1024x1024", "name": "the goggles-box building",
-  "desc": "a green cardboard box of safety goggles turned into a small building: a drawing of goggles on its front (no words), a door and cut-out lit windows, and a pair of clear safety goggles lying on its flat roof like a rooftop terrace."},
- {"id": "mini-beaker-hut", "size": "1024x1024", "name": "the mini beaker hut",
-  "desc": "a small kid-built hut: a short round kraft-cardboard drum with a door and cut-out lit windows, with a small glass beaker of bright green liquid sitting on top of it as its roof."},
- {"id": "test-tube-trio", "size": "1024x1536", "name": "the test-tube trio",
-  "desc": "three tall glass test tubes of three heights (red, blue and yellow liquid) standing upright together, bundled by a strip of white tape round their middle, standing in a small square kraft-cardboard base with a door and lit windows."},
- {"id": "cork-jar", "size": "1024x1024", "name": "the cork-topped jar",
-  "desc": "a big round glass specimen jar with a cork stopper, turned into a building: inside it stands a tiny kraft-cardboard house with lit windows, and a paper label is tied round the jar's neck with string (no words on the label)."},
- {"id": "hamster-cage", "size": "1536x1024", "name": "the hamster cage",
-  "desc": "a big hamster cage with NO lid, open on top: a deep pale-blue plastic tray base and walls of white wire bars; inside, wood-shaving bedding, a little wooden house, a running wheel and a water bottle clipped to the bars, and a clear plastic tube going down through the floor. A little wider than it is deep; the walls are about half as tall as the cage is wide."},
- {"id": "tube-mouth", "size": "1536x1024", "name": "the hamster-tube piece",
-  "desc": "a piece of a clear see-through plastic hamster-habitat tube system: a straight horizontal clear tube with a T-branch in the middle rising straight up into a short upright clear tube that ends in a round open mouth with a bright orange plastic rim; a few wood shavings lying inside the bottom of the tube."},
- {"id": "ring-stand", "size": "1024x1536", "name": "the ring stand",
-  "desc": "a school lab retort stand: a heavy flat rectangular black metal base, one tall straight silver rod standing up from one end of it, and three round iron rings on clamps sticking out sideways from the rod at low, middle and high heights. About four times as tall as the base is long."},
- {"id": "molecule-model", "size": "1024x1024", "name": "the molecule model",
-  "desc": "a classroom ball-and-stick molecule model hanging from a thin string: about ten shiny coloured plastic balls (red, white, black and blue) joined by short white sticks in a three-dimensional branching shape, the string rising straight up from the top ball."}
-]
+{
+ "style": "../../../assets/references/classroom-city-approved-v1.png",
+ "style_note": "The attached picture is the STYLE to copy: the approved look of our game's first map, a town that children built on their classroom floor, where every building is ONE school object turned into a building. Draw in exactly that look: a bright, sunny, toy-like 3D GAME render (like an animated film or a Roblox game), saturated colours, chunky simple shapes, soft warm light. NOT a photograph, not realistic. Do NOT draw the town, the classroom or anything else from that picture.\n\nThis map is a science-lab classroom. Its buildings are a FUTURE, SPACE-AGE city that CHILDREN built themselves from things they found in their science classroom. Each building is ONE lab object as its main body, still plainly that object, made futuristic with a few simple kid additions (aluminium foil, bottle caps, straws, pipe cleaners, taped-on paper fins and cones, stickers, masking tape). Like the town's buildings it also gets real building details made the kid way: windows of coloured paper stuck on (dark blue panes in bright coloured frames), a toy-brick doorstep or door, painted stripes, a little flag. Chunky and a little hand-made. NOT real machinery: no glowing lights, no screens, no consoles, no cables, no tiny detail, no cardboard house walls or wooden doors.",
+ "pieces": [
+  {
+   "id": "battery-tower",
+   "size": "1024x1536",
+   "name": "the battery power tower",
+   "desc": "a POWER TOWER: four big plain batteries stacked end to end standing straight up (copper-orange bodies, black ends, a silver nub on top, NO letters or brand marks), a yellow pipe-cleaner zigzag lightning bolt sticking up from the top nub, round windows drawn on in marker, a strip of foil wrapped round the middle, masking tape holding the stack together."
+  },
+  {
+   "id": "petri-dish-stack",
+   "size": "1024x1536",
+   "name": "the petri-dish dome tower",
+   "desc": "a GREENHOUSE TOWER: eight shallow round glass petri dishes stacked straight on top of each other, a little cress or moss growing inside some of them, a clear plastic cup turned upside down on top as a dome, a paper flag on a straw. About twice as tall as it is wide."
+  },
+  {
+   "id": "goggles-box",
+   "size": "1024x1024",
+   "name": "the goggles-box control tower",
+   "desc": "a CONTROL TOWER: a small box of safety goggles with one pair of clear safety goggles taped across its top as a big round-cornered window, a foil-covered bottle-cap radar dish on a straw, two pipe-cleaner antennas, square windows drawn on the box in marker."
+  },
+  {
+   "id": "test-tube-rack",
+   "size": "1024x1024",
+   "name": "the test-tube rocket rack",
+   "desc": "a ROCKET LAUNCH PAD: a plain test-tube rack holding six glass test tubes upright, each with coloured water inside (red, orange, yellow, green, blue, purple), a paper cone taped on top of each tube as a rocket nose and three small paper fins at its bottom, masking tape on the rack."
+  },
+  {
+   "id": "measuring-cylinders",
+   "size": "1024x1536",
+   "name": "the measuring-cylinder towers",
+   "desc": "three SPACE TOWERS: three tall glass measuring cylinders of three heights standing side by side (printed scale lines, flat hexagon feet), each with coloured water inside, a foil-covered bottle cap on top of each as a roof, two drinking straws taped between them as bridges, round windows drawn on with marker."
+  },
+  {
+   "id": "element-block-tower",
+   "size": "1024x1536",
+   "name": "the element-block tower",
+   "desc": "a ROBOT-CITY TOWER: big square cards of periodic-table elements (H, He, C, O, Na, Fe, each with its symbol and number) folded into cubes and stacked a little unevenly, a bottle-cap and pipe-cleaner antenna on top, windows drawn on the sides in marker, masking tape on the corners."
+  },
+  {
+   "id": "funnel-tower",
+   "size": "1024x1536",
+   "name": "the funnel radar tower",
+   "desc": "a RADAR TOWER: a big plastic lab funnel standing on its thin stem with the wide cone facing up like a dish, its stem pushed into a lump of modelling clay as the base, a pipe-cleaner and bottle-cap aerial sticking up from the middle of the cone, a few marker stripes on the cone."
+  },
+  {
+   "id": "thermometer-spire",
+   "size": "1024x1536",
+   "name": "the thermometer spire",
+   "desc": "a SPACE NEEDLE: a giant glass thermometer standing straight up, stuck into a lump of modelling clay at its base, two paper-plate rings slid onto it as round platforms, a paper star taped on the top. Very tall and thin, about ten times as tall as it is wide."
+  },
+  {
+   "id": "dropper-tower",
+   "size": "1024x1536",
+   "name": "the dropper rocket tower",
+   "desc": "a ROCKET TOWER: a giant eye-dropper standing upright on three paper fins, its pink rubber squeeze bulb on top as the rocket's nose, the glass tube half full of orange water, round windows drawn on the glass with marker, masking tape round the fins."
+  },
+  {
+   "id": "crystal-tower",
+   "size": "1024x1536",
+   "name": "the crystal tower",
+   "desc": "a CRYSTAL CASTLE: a rough grey rock from the class rock collection with big purple and teal crystal points growing from it, a paper flag on a straw stuck into the top, a door and windows drawn on the rock with chalk, a strip of foil round the bottom."
+  },
+  {
+   "id": "pipette-rack",
+   "size": "1024x1536",
+   "name": "the pipette antenna rack",
+   "desc": "an ANTENNA FIELD: six thin tall plastic pipettes standing in a row in a plain rack like masts, a small coloured bead or bottle cap on top of each, a string of paper flags tied between them, masking tape on the rack."
+  },
+  {
+   "id": "mini-beaker-hut",
+   "size": "1024x1024",
+   "name": "the beaker space pod",
+   "desc": "a SPACE POD: a small glass beaker turned upside down as a clear dome, sitting on a round plastic petri-dish lid as a flying-saucer base, three short pipe-cleaner legs underneath, a stick-on star on the dome."
+  },
+  {
+   "id": "test-tube-trio",
+   "size": "1024x1536",
+   "name": "the test-tube trio rocket",
+   "desc": "a TRIPLE ROCKET: three tall glass test tubes of three heights (red, blue and yellow water) standing upright, held together with a rubber band and masking tape round the middle, corks on top, standing in a small lump of modelling clay with three paper fins."
+  },
+  {
+   "id": "cork-jar",
+   "size": "1024x1024",
+   "name": "the cork-jar dome house",
+   "desc": "a DOME HOUSE: a big round glass jar with a cork stopper, a small plastic toy plant or a little paper house standing inside it, a pipe-cleaner antenna pushed into the cork, a paper label with a drawn rocket tied round the neck with string."
+  },
+  {
+   "id": "hamster-cage",
+   "size": "1536x1024",
+   "name": "the hamster cage",
+   "keep": true,
+   "desc": "a big hamster cage with NO lid."
+  },
+  {
+   "id": "tube-mouth",
+   "size": "1536x1024",
+   "name": "the hamster-tube piece",
+   "keep": true,
+   "desc": "a piece of a clear hamster-habitat tube system."
+  },
+  {
+   "id": "molecule-model",
+   "size": "1024x1024",
+   "name": "the molecule model",
+   "keep": true,
+   "desc": "a classroom ball-and-stick molecule model."
+  }
+ ]
+}
