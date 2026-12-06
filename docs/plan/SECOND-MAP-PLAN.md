@@ -38,6 +38,13 @@ dogfights and seeing paper planes. Recess (the playground outside the windows) s
 - **The floor** (Alan: "the ground space is almost negative space"; picked both, 2026-12-05): **dry-ice fog** lies low
   over the floor and a plane flying in it suffers, so the fight stays up top; **islands** stand up out of it: a cart
   with things on top, the skeleton, a tall cabinet.
+- **Getting lost in the fog** (Alan, 2026-12-05): inside the fog you can't see out and nobody can see you, so a
+  player being chased can dive in, turn, lose the chaser and come back up somewhere else. A quick dive, not a hiding
+  place: after 1 second in the fog the paper gets soggy and loses 10 health a second (of 120, about 12 seconds to
+  fold), the screen edges mist over, and climbing out stops it at once (Alan, 2026-12-05: "you shouldn't be able to
+  hide in there"; numbers Claude's, tuned in play). Bots: the harder the bot, the more often it uses the fog to escape. Some bots (by their personality)
+  follow a player down into it and hunt by guessing: where they last saw you and which way you were heading, never by
+  knowing where you are. (Bot personalities: [bots](../systems/bots.md).)
 - **Steam beakers:** a beaker puffs a burst of steam upward now and then; a plane inside is pushed up. An escape or a
   trap in a dogfight. Not designed yet.
 - **Volcano eruption** (Alan, maybe Update 2): a "failed experiment" event in the lab's weather events
@@ -60,8 +67,6 @@ Codex sheets: `.planning/second-map/tripo-input/`.
 Built from plain parts, no Tripo: benches, cupboards, stools, cabinets, sinks and taps, test-tube racks, rulers.
 
 ## Still open
-- **How the fog hurts a plane** (fog plus islands picked 2026-12-05, [decision](../decisions/2026-12-05-second-map-science-lab.md)):
-  a how-it-works note for Alan's OK before anything is built.
 - Day 1 or Update 1.
 - Size and layout of the lab (how big beside the town, where the lanes run).
 - The steam beakers: how strong, how often, whether they are in at launch.
