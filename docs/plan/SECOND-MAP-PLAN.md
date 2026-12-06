@@ -34,6 +34,17 @@ like the town (tight lanes, fly-throughs, heights from benches to shelves), and 
 The observatory (planets and asteroids on strings, dim room) stays an idea: open space and a dark room work against
 dogfights and seeing paper planes. Recess (the playground outside the windows) stays an idea too: cheapest, least new.
 
+## Layout sketch
+A first 3D sketch at the game's real sizes (2026-12-05): `.planning/second-map/layout/index.html`, published as the
+private artifact "Science Lab Layout" (https://claude.ai/artifact/RoHxgps3cF9vJpuzrPPBRJ). Six players' benches along the
+long walls (two players and hangars each), two service benches at the ends, the centre table with the volcano (open
+underneath: a 58-stud lane above the fog), four middle benches carrying lab-made buildings (beaker and flask towers,
+microscope, test-tube rack, petri-dish stack, measuring cylinders, horseshoe-magnet arch, battery tower, element-block
+tower, funnel tower) plus the town's notebook tower and pencil cup, a ruler and a rubber-tube bridge, three lab carts,
+the skeleton, a tall cabinet, a stepladder and a floor fan as islands in the fog. Each piece is tagged with how it
+gets made: Tripo model made, plain parts, Creator Store first, or reuse from the town. A sketch for Alan's notes,
+not decided.
+
 ## Moving pieces (ideas, each needs a how-it-works note and Alan's OK before any build)
 - **The floor** (Alan: "the ground space is almost negative space"; picked both, 2026-12-05): **dry-ice fog** lies low
   over the floor and a plane flying in it suffers, so the fight stays up top; **islands** stand up out of it: a cart
@@ -67,7 +78,7 @@ git); five-side renders beside the inputs: `tripo/<piece>-sheet.jpg`.
 | Microscope | Many curved mechanical parts |
 | Beaker tower (beaker in its cardboard building) | Sets the look of the lab's buildings |
 | Flask tower | The second building kind |
-| Classroom skeleton | Sculpted; a landmark by the wall |
+| Classroom skeleton | Sculpted; a landmark by the wall. Alan, 2026-12-05: too many small bones to rebuild from parts; look for a free Creator Store skeleton first |
 
 **Made 2026-12-05** (all five, best quality, 70 credits each; 420 credits spent with the first volcano; 4,980 left):
 volcano v2 (upright, detailed all round, the tunnel open front and back into a hollow inside), microscope, beaker
