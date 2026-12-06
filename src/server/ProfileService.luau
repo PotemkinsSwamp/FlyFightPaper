@@ -401,11 +401,11 @@ end
 function Service:_effect(p,op,boostState,seed,playtimeClaim)
 	if op.kind=="receipt" then
 		local key=Service.receiptKey(op.receiptId)
-		if p.receiptIds[key]==true then return {type="ReceiptAlreadyGranted"} end
+		if p.receiptIds[key]~=nil then return {type="ReceiptAlreadyGranted"} end
 		local grant=table.clone(op.grant);grant.id=op.id
 		local result,err=self:_effect(p,grant,boostState)
 		if not result then return nil,err end
-		p.receiptIds[key]=true
+		p.receiptIds[key]=op.record or true -- the purchase record: "item,robux,unix" (true: older or practice buys)
 		return result
 	elseif op.kind=="passGrant" then
 		if p.boosts[op.resource=="xp" and "permanentXP" or "permanentPaper"] then return {type="PassAlreadyGranted"} end
@@ -729,8 +729,9 @@ function Service:apply(account,input)
  if op.kind=="receipt" then
   if type(op.receiptId)~="string" or #op.receiptId==0 then return outcome("error","invalid_receipt") end
   if not validReceiptGrant(op.grant) then return outcome("error","invalid_receipt_grant") end
+  if op.record~=nil and not Schema.purchase(op.record) then return outcome("error","invalid_receipt_record") end
   local key=Service.receiptKey(op.receiptId)
-  if s.profile.Data.receiptIds[key]==true then intent=nil
+  if s.profile.Data.receiptIds[key]~=nil then intent=nil
   elseif count(s.profile.Data.receiptIds)>=ServerConfig.schema.max_receipts then
    -- Ceiling: 1000 receipts per player. Upgrade path: ordered ring with
    -- oldest-acknowledged eviction; never evict a pending receipt to make room.

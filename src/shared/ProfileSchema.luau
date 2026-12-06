@@ -29,6 +29,9 @@ Schema.LESSONS = (function()
 	return table.freeze(all)
 end)()
 function Schema.id(s) return type(s) == "string" and #s > 0 and #s <= Schema.MAX_OPERATION_ID and s:match("^[%w_%-:]+$") ~= nil end
+-- A Robux buy's record, kept as its receipt's value: "product key,Robux paid,unix time" (one short string: the save's
+-- entry cap counts table fields).
+function Schema.purchase(s) return type(s) == "string" and #s <= 128 and s:match("^[%w_]+,%d+,%d+$") ~= nil end
 function Schema.nonce(s) return type(s)=="string" and #s>0 and #s<=64 and s:match("^[%w_%-:]+$")~=nil end
 function Schema.giftID(s) return type(s)=="string" and #s>0 and #s<=Schema.MAX_OPERATION_ID and utf8.len(s)~=nil end
 function Schema.validGift(gift)
@@ -41,13 +44,16 @@ local function freeze(v)
 	return v
 end
 Schema.freeze = freeze
+-- A string's JSON size: plain ids and records exactly (quotes included), anything else at the worst case (every
+-- character escaped as \uXXXX), so the estimate never falls below the real size.
+local function jsonBytes(s) return s:match("^[%w_%-:,]*$") and #s + 2 or #s * 6 + 8 end
 -- Canonical identity encoding includes types, lengths, and every key/value, not a hash.
 function Schema.copy(value)
 	local seen, entries, bytes = {}, 0, 0
 	local function visit(v, depth)
 		local t = type(v)
 		if t == "number" then assert(v == v and math.abs(v) <= Economy.MAX_SAFE_INTEGER, "invalid_number"); bytes += 24; return v
-		elseif t == "string" then assert(#v <= 4096 and utf8.len(v)~=nil, "string_cap_or_utf8"); bytes += #v * 6 + 8; return v
+		elseif t == "string" then assert(#v <= 4096 and utf8.len(v)~=nil, "string_cap_or_utf8"); bytes += jsonBytes(v); return v
 		elseif t == "boolean" then bytes += 5; return v
 		end
 		assert(t == "table" and getmetatable(v) == nil, "invalid_value")
@@ -58,7 +64,7 @@ function Schema.copy(value)
 		for k, c in pairs(v) do
 			entries += 1; assert(entries <= Schema.MAX_ENTRIES, "entry_cap")
 			assert(type(k) == "string" or (integer(k) and k >= 1), "invalid_key")
-			if type(k) == "number" then numeric = true; maximum = math.max(maximum, k); bytes += 24 else strings = true; assert(#k <= 128 and utf8.len(k)~=nil, "key_cap_or_utf8"); bytes += #k * 6 + 16 end
+			if type(k) == "number" then numeric = true; maximum = math.max(maximum, k); bytes += 24 else strings = true; assert(#k <= 128 and utf8.len(k)~=nil, "key_cap_or_utf8"); bytes += jsonBytes(k) + 8 end
 			count += 1; out[k] = visit(c, depth + 1); assert(bytes <= Schema.MAX_BYTES, "byte_cap")
 		end
 		assert(not (numeric and strings) and (not numeric or maximum == count), "mixed_or_sparse_keys")
@@ -261,7 +267,7 @@ function Schema.validate(record, catalog)
 		for token in pairs(p.operationIds) do assert(sessions[token],"unknown_operation_session") end
 		local count=0
 		for receipt, granted in pairs(p.receiptIds) do
-			count+=1;assert(Schema.id(receipt) and granted==true,"invalid_receipt")
+			count+=1;assert(Schema.id(receipt) and (granted==true or Schema.purchase(granted)),"invalid_receipt")
 		end
 		assert(count<=Config.schema.max_receipts,"receipt_cap")
 		assert(type(p.giftIds)=="table" and #p.giftIds<=200,"gift_id_cap")

@@ -284,6 +284,17 @@ function Spec.run()
   assert(f.player:GetAttribute("MatchDoubled")=="m2" and f.profile.LastSavedData.doubleLocks.match_double_49==nil)
   assert(f.profile.LastSavedData.paperMilli==1010000 and f.profile.LastSavedData.xpMilli==1677000 and f.profile.LastSavedData.buysToday.count==2)
  end)
+ test("every Robux receipt saves what was bought, the Robux actually paid and when",function()
+  local f=fixture();local eraser=f:offer("part_eraser")
+  local info={ProductId=eraser.skipIDs[7],PlayerId=f.player.UserId,PurchaseId="receipt/skip",CurrencySpent=919}
+  assert(f.commerce:processReceipt(info)==Decisions.PurchaseGranted)
+  assert(f.profile.LastSavedData.receiptIds[Profile.receiptKey("receipt/skip")]=="part_eraser_skip_7,919,"..f.unix)
+  assert(f.profile.LastSavedData.ownership.eraser)
+  local pack=f:receipt("paper_pack_1500","receipt/pack");pack.CurrencySpent=89 -- a Roblox Plus price
+  assert(f.commerce:processReceipt(pack)==Decisions.PurchaseGranted)
+  assert(f.profile.LastSavedData.receiptIds[Profile.receiptKey("receipt/pack")]=="paper_pack_1500,89,"..f.unix)
+  assert(f.commerce:processReceipt(pack)==Decisions.PurchaseGranted and f.profile.Data.paperMilli==3000000) -- a replay pays once
+ end)
  test("early part receipts acknowledge only saved ownership and replay without granting more",function()
   local f=fixture();f.profile.failSave=true
   local info=f:receipt("part_eraser");local key=Profile.receiptKey(info.PurchaseId)

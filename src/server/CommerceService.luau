@@ -96,9 +96,15 @@ function Service:_processReceipt(info)
    else grant=Rules.giftGrant(base) end
   end
  end
+ -- The purchase record (docs/decisions/2026-12-06-shop-live-prices-and-beta-account.md): the product bought (a skip's
+ -- own key), the Robux actually paid and when, saved with the receipt for the full game's carry-over.
+ local item=offer.key
+ local skip=offer.skipIDs and table.find(offer.skipIDs,info.ProductId)
+ if skip then item=item.."_skip_"..skip end
+ local record=string.format("%s,%d,%d",item,math.max(0,math.floor(tonumber(info.CurrencySpent) or 0)),self.unix())
  -- No source dedupe: ProfileRuntime suppresses callbacks for seen sources.
  -- Receipt IDs inside Profile.Data provide the durable dedupe instead.
- local queued=self.profiles:enqueue(player,{kind="receipt",receiptId=info.PurchaseId,grant=grant},nil,function(ok,value)
+ local queued=self.profiles:enqueue(player,{kind="receipt",receiptId=info.PurchaseId,grant=grant,record=record},nil,function(ok,value)
   if ok and type(value)=="table" and value.type=="MatchDoubled" and value.matchId then
    player:SetAttribute("MatchDoubled",value.matchId)
   end
@@ -118,7 +124,7 @@ function Service:_processReceipt(info)
  deadline=self.now()+self.timeoutSeconds
  while true do
   local saved=profile.LastSavedData
-  if saved and saved.receiptIds and saved.receiptIds[key]==true then
+  if saved and saved.receiptIds and saved.receiptIds[key]~=nil then
    if base then
     if gift and self.gifts[player]==gift then self.gifts[player]=nil end
     self.giftReceipts[info.PurchaseId]=nil

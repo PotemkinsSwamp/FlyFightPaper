@@ -121,6 +121,19 @@ function Spec.run()
 		local copied=assert(Schema.copy(p));assert(Schema.validate(copied,catalog))
 		assert(Schema.canonical(copied.doubleLocks)==Schema.canonical(p.doubleLocks))
 	end)
+	test("a full list of purchase records still fits the save and bad records are refused",function()
+		local p=fresh()
+		-- Real receipt names: "r_" and Roblox's purchase id.
+		for i=1,require(Root.Generated.Server).schema.max_receipts do p.receiptIds[string.format("r_a1b2c3d4-e5f6-7890-abcd-ef12345%05d",i)]="part_body_standard_mk2_skip_10,1999,1765000000" end
+		assert(Schema.validate(assert(Schema.copy(p)),catalog))
+		for _,bad in ipairs({"x","a,b,c","paper_pack_1500,99",",99,1","paper pack,99,1",string.rep("a",120)..",99,1765000000",{},false,1}) do
+			local q=fresh();q.receiptIds.r_one=bad;assert(not Schema.validate(q,catalog),tostring(bad))
+		end
+		-- The size check counts plain words at their real size and anything else at the worst case.
+		local plain,spaced={},{}
+		for i=1,40 do plain[i]=string.rep("a",1000);spaced[i]=string.rep("a ",500) end
+		assert(Schema.copy(plain) and not Schema.copy(spaced))
+	end)
 	test("double locks require exact entries, real product keys, whole amounts and bounded match ids",function()
 		local changes={
 			function(p)p.doubleLocks=nil end,function(p)p.doubleLocks=false end,
@@ -351,7 +364,7 @@ function Spec.run()
 	test("depth, entries, bytes, strings and operation IDs are bounded",function()
 		local root={}; local p=root; for _=1,Schema.MAX_DEPTH do p.next={}; p=p.next end; assert(not Schema.copy(root))
 		local entries={}; for i=1,Schema.MAX_ENTRIES+1 do entries[i]=true end; assert(not Schema.copy(entries))
-		local bytes={}; for i=1,30 do bytes[i]=string.rep("x",4000) end; assert(not Schema.copy(bytes))
+		local bytes={}; for i=1,60 do bytes[i]=string.rep("x",4000) end; assert(not Schema.copy(bytes)) -- 240,000 real bytes
 		assert(not Schema.copy({value=string.rep("x",4097)}))
 		p=fresh(); for i=1,require(Root.Generated.Server).profiles.session_id_history+1 do local token="session"..i;table.insert(p.operationSessions,token);p.operationIds[token]=1 end; assert(not Schema.validate(p,catalog))
 	end)

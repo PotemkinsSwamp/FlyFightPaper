@@ -67,7 +67,7 @@ permissions added: Alan's to do).
    it can only be seen working once products are on sale.
 4. Buying safety check: Roblox's receipt-misuse check, plus a Codex second opinion on the receipt code (on your ChatGPT
    plan).
-5. A record of every Robux buy (item, Robux actually paid, date) that can be read from outside the game: for the
+5. **Done 2026-12-06** ([saving](../systems/saving.md)): a record of every Robux buy (item, Robux actually paid, date) that can be read from outside the game: for the
    carry-over to the full game, and a Paper payback if a price ever drops (Alan's call then). Needs data-store read on
    the key.
 6. A test buy is yours: Studio's buys are free and practice only; a real one on the live game costs real Robux.

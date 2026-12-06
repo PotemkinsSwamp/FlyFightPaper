@@ -57,7 +57,16 @@ Rewards and their operation IDs change together in the same profile. Recent sess
 operation sequence; retries from the active session cannot pay twice, and old sessions cannot write.
 Receipt IDs have a dedicated profile field: a paid product and its receipt ID change in the same save, and the
 receipt is acknowledged only once that save has reached Roblox ([economy and shop](economy-and-shop.md)). Switched off
-until Alan approves prices.
+until Alan says live.
+
+**Purchase record (2026-12-06):** each real receipt's value is its record, `"product key,Robux paid,unix time"` (for
+example `part_eraser_skip_7,919,1765000000`; Robux from the receipt's `CurrencySpent`, so Plus and country prices
+show); older and Studio practice buys keep `true`. Forever passes need no record: `boosts.permanentXP` / `permanentPaper`
+say it. It is in the player's ProfileStore save, so Open Cloud can read it (the full game's carry-over; the key needs
+data-store read). An old server can't read a record, so these servers must be out before sales go live (they are: no
+sales before then). The size check counts plain words (ids, records) at their real size and anything else at the worst
+case; 1,000 records with real receipt names fit (`ProfileSchema.spec`). Ceiling: 1,000 receipts a player, then buys
+wait (`receipt_cap`); never evict a record to make room.
 
 ## Daily and weekly missions
 
