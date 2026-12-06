@@ -1638,3 +1638,16 @@ Back to [HOME](../HOME.md)
   cut out with `scipy.ndimage.label` on the alpha. Codex reports a "dark halo" that is only its brown crayon outline.
 - **Look-alike shop art needs a word in the buy box:** skin and trail chests differ by a small sticker, and three Paper
   packs share one stack picture. A charcoal house plate ("Skin", "Trail", the amount, "2x") fixed it (independent review).
+
+## Making the shop's products on Roblox (2026-12-06)
+- **Use the `ROBLOX_API` key, not Studio's Open Cloud link:** the key needed `developer-product` read and write (Alan added
+  them 2026-12-06; `game-pass` was already on). Studio's `open_cloud_invoke` can list products but refuses to upload a
+  picture from the project folder (only folders approved in Assistant Settings), and 350 calls through it would cost
+  far more than one script (`tools/make_products.py`).
+- **Products and passes can't be deleted**, so make them off sale and look for the name first; names must be unique
+  in a game (Roblox's `DuplicateProductName`), hence "(Skin)" / "(Trail)" on chests and "Skin" / "Trail" on looks.
+- **An off-sale product shows no price to the game:** `GetProductInfoAsync` gives its name and picture but no
+  `PriceInRobux`; Open Cloud's creator read still shows the default price. The shop's per-player price can only be
+  seen once a product is on sale.
+- **A new product picture sits "InReview"** for a while: the product thumbnails list is empty until then; the picture
+  asset's own thumbnail (`thumbnails.roblox.com/v1/assets`) shows the state.

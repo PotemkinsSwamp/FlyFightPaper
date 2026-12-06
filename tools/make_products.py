@@ -1,17 +1,117 @@
-"""Make the shop's developer products on Roblox (Open Cloud, the ROBLOX_API key), off sale, and read each back.
+"""Make the shop's 348 developer products and 2 passes on Roblox (Open Cloud, the ROBLOX_API key), off sale, and read
+each back ([shop live plan](docs/plan/SHOP-LIVE-PLAN.md)).
 
-Rows come from a JSON list ({key, name, description, price, picture}); a product whose name already exists in the
-universe is reused, never made twice (Roblox can't delete products). Writes key -> product id to --out as it goes.
-Never prints credentials. Usage: python tools/make_products.py LIST.json --out IDS.json [--only KEY] | --list"""
+Names, prices and pictures come from the game's own settings (config/*.json, the shop's price table); a name already on
+Roblox is reused, never made twice (Roblox can't delete products or passes). Writes key -> id to the ids file as it goes.
+Never prints credentials. Usage:
+  python tools/make_products.py --dry LIST.json   write the list for review, touch nothing
+  python tools/make_products.py [--only KEY]      make what's missing, off sale
+  python tools/make_products.py --list            print what's on Roblox"""
 from pathlib import Path
 import argparse
 import json
+import math
+import re
 import time
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIVERSE = 10771424231  # the game Alan publishes to now; it becomes the beta (docs/plan/SHOP-LIVE-PLAN.md)
-BASE = f"https://apis.roblox.com/developer-products/v2/universes/{UNIVERSE}/developer-products"
+API = "https://apis.roblox.com"
+KINDS = {"developer_product": (f"/developer-products/v2/universes/{UNIVERSE}/developer-products", "developerProducts", "productId", "iconImageAssetId"),
+         "pass": (f"/game-passes/v1/universes/{UNIVERSE}/game-passes", "gamePasses", "gamePassId", "iconAssetId")}
+IDS = ROOT / ".planning/products/roblox-ids.json"
+PICTURES = "assets/ui/products/"
+
+
+def config(name): return json.loads((ROOT / "config" / name).read_text(encoding="utf-8"))
+
+
+def shop_prices():
+    """The shop's approved price table (src/client/ShopScreen.luau PRICE): packs, boosts, passes, jar."""
+    text = (ROOT / "src/client/ShopScreen.luau").read_text(encoding="utf-8")
+    table = re.search(r"local PRICE = \{(.*?)\n\}", text, re.S).group(1)
+    return {k: int(v) for k, v in re.findall(r"(\w+) = (\d+)", table)}
+
+
+# ponytail: copies CommerceRules.partRobux; a Studio check compares every part and level before the run.
+PART_ROBUX = [(700, 49), (1600, 79), (2500, 129), (4000, 199), (6000, 279), (8500, 449), (13000, 599)]
+
+
+def part_robux(paper, away):
+    base = next((r for limit, r in PART_ROBUX if paper <= limit), 799)
+    if away == 0: return base
+    return math.ceil((base + min(base, base * away / 10) + 1) / 10) * 10 - 1
+
+
+def duration(minutes): return f"{minutes} minutes" if minutes < 60 else "1 hour" if minutes == 60 else f"{minutes // 60} hours"
+
+
+def rows():
+    """Every product and pass: key, kind, name, description, price, picture. Skips (part + levels away) aren't in
+    commerce.json yet; their keys are part_<id>_skip_<n>."""
+    looks, emotes, catalog, economy = config("looks.json"), config("emotes.json"), config("catalog.json"), config("economy.json")
+    price = shop_prices()
+    look = {x["id"]: (x, "skin") for x in looks["skins"]} | {x["id"]: (x, "trail") for x in looks["trails"]}
+    emote = {e["id"]: e for e in emotes["emotes"]}
+    chest = {"chest_" + c["id"]: c for c in looks["chests"]}
+    parts = {}
+    def walk(o):
+        if isinstance(o, dict):
+            if "id" in o and "name" in o and "paper_price" in o: parts[o["id"]] = o
+            for v in o.values(): walk(v)
+        elif isinstance(o, list):
+            for v in o: walk(v)
+    walk(catalog)
+    out = []
+    def add(key, name, description, robux, picture, kind="developer_product"):
+        out.append({"key": key, "kind": kind, "name": name, "description": description, "price": robux, "picture": PICTURES + picture + ".png"})
+    for p in config("commerce.json")["products"]:
+        key, benefit = p["key"], p["benefit"]
+        if benefit == "look_unlock":
+            item, family = look[p["look_id"]]
+            tier = item.get("price_tier") or ("trail" if family == "trail" else item["tier"])
+            add(key, f"{item['name']} {family.title()}", f"The {item['name']} {family} for your plane." if family == "skin" else f"The {item['name']} trail behind your plane.", looks["tiers"][tier]["robux"], key)
+        elif benefit == "part_unlock":
+            part = parts[p["catalog_id"]]
+            add(key, part["name"], f"Unlock the {part['name']} for your plane.", part_robux(part["paper_price"], 0), key)
+            levels = part["min_level"] - 1
+            for away in range(1, min(levels, 10) + 1):
+                more = "+" if away == 10 and levels > 10 else ""
+                add(f"{key}_skip_{away}", f"{part['name']} + skip {away}{more} level{'s' if away > 1 else ''}",
+                    f"Unlock the {part['name']} now, {away}{more} level{'s' if away > 1 else ''} before you reach it.", part_robux(part["paper_price"], away), key)
+        elif benefit == "emote_unlock":
+            e = emote[p["emote_id"]]
+            add(key, f"{e['name']} Emote", f"The {e['name']} emote.", emotes["tiers"][e["tier"]]["robux"], key)
+        elif benefit == "chest_stock":
+            c = chest[key]
+            family = c["family"].title()
+            add(key, f"{c['name']} ({family})", f"Opens a {c['name']} with a random {c['family']} inside.", c["robux"], key)
+        elif benefit == "paper_balance":
+            add(key, f"{p['amount']:,} Paper", f"{p['amount']:,} Paper to spend in the shop. Your first one is doubled.", price[key], key)
+        elif benefit in ("xp_seconds", "paper_seconds"):
+            what, minutes = ("XP" if benefit == "xp_seconds" else "Paper"), p["amount"] // 60
+            add(key, f"2x {what}, {duration(minutes)}", f"Earn twice the {what} for {duration(minutes)} of play.", price[key], key.rsplit("_", 1)[0])
+        elif benefit in ("permanent_xp", "permanent_paper"):
+            what = "XP" if benefit == "permanent_xp" else "Paper"
+            add(key, f"2x {what} Forever", f"Earn twice the {what}, forever.", price[key], key, "pass")
+        elif benefit == "starter_pack":
+            s = economy["starter_pack"]
+            add(key, "Starter Pack", f"{parts[s['part']]['name']}, {s['paper']:,} Paper, {duration(s['xp_seconds'] // 60)} of 2x XP and a Paper Treasure Chest.", 99, key)
+        elif benefit == "paper_jar":
+            add(key, "Paper Jar", "Break the Paper jar and keep the Paper saved inside.", price[key], key)
+        elif benefit == "match_double":
+            step = p["amount"]
+            add(key, f"Double This Match ({[10,15,25,35,49,69,99,149,199,249,299].index(step) + 1})", "Doubles the Paper you earned this match.", step, "match_double")
+        elif benefit == "gift":
+            add(key, "", "", 0, "")  # filled in below from its item
+    by_key = {r["key"]: r for r in out}
+    for r in out:
+        if r["key"].startswith("gift_"):  # gifts: same price and picture as the item
+            item = by_key[r["key"][5:]]
+            r.update(name="Gift: " + item["name"], description="A gift for a friend: " + item["description"].split(". ")[0].rstrip(".") + ".",
+                     price=item["price"], picture=item["picture"])
+    return out
 
 
 def session():
@@ -31,13 +131,14 @@ def check(response, what):
     return response
 
 
-def existing(s):
-    """Every product in the universe, by name."""
+def existing(s, kind):
+    """Every product (or pass) in the universe, by name."""
+    path, field, _, _ = KINDS[kind]
     out, token = {}, None
     while True:
         params = {"pageSize": 50} | ({"pageToken": token} if token else {})
-        page = check(s.get(BASE + "/creator", params=params, timeout=30), "Listing products").json()
-        for p in page.get("developerProducts", []):
+        page = check(s.get(API + path + "/creator", params=params, timeout=30), "Listing").json()
+        for p in page.get(field) or []:
             out[p["name"]] = p
         token = page.get("nextPageToken")
         if not token:
@@ -45,42 +146,51 @@ def existing(s):
 
 
 def make(s, row):
+    path, _, idfield, _ = KINDS[row["kind"]]
     fields = {"name": row["name"], "description": row["description"], "price": str(row["price"]),
               "isForSale": "false", "isManagedPricingEnabled": "false"}
     with (ROOT / row["picture"]).open("rb") as image:
         # Roblox sees a plain file name, never ours (lessons: suspected moderation trigger 2026-10-12).
-        response = s.post(BASE, data=fields, files={"imageFile": ("icon.png", image, "image/png")}, timeout=60)
+        response = s.post(API + path, data=fields, files={"imageFile": ("icon.png", image, "image/png")}, timeout=60)
     return check(response, f"Making {row['key']}").json()
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("rows", nargs="?", type=Path)
-    parser.add_argument("--out", type=Path)
+    parser.add_argument("--dry", type=Path, help="write the list here and stop")
     parser.add_argument("--only")
-    parser.add_argument("--list", action="store_true", help="print the universe's products and stop")
+    parser.add_argument("--list", action="store_true", help="print what's on Roblox and stop")
     args = parser.parse_args()
-    s = session()
-    have = existing(s)
-    if args.list:
-        for name, p in have.items():
-            print(p["productId"], name, p["priceInformation"]["defaultPriceInRobux"], "on sale" if p["isForSale"] else "off sale")
-        print(len(have), "products")
+    if args.dry:
+        args.dry.write_text(json.dumps(rows(), indent=1, ensure_ascii=False), encoding="utf-8")
         return
-    rows = json.loads(args.rows.read_text())
-    ids = json.loads(args.out.read_text()) if args.out.exists() else {}
-    for row in rows:
-        if args.only and row["key"] != args.only:
-            continue
-        product = have.get(row["name"]) or make(s, row)
-        got = check(s.get(f"{BASE}/{product['productId']}/creator", timeout=30), f"Reading {row['key']}").json()
+    s = session()
+    have = {kind: existing(s, kind) for kind in KINDS}
+    if args.list:
+        for kind, found in have.items():
+            for name, p in found.items():
+                print(kind, p[KINDS[kind][2]], name, p["priceInformation"]["defaultPriceInRobux"], "on sale" if p["isForSale"] else "off sale")
+        return
+    ids = json.loads(IDS.read_text()) if IDS.exists() else {}
+    todo = [r for r in rows() if not args.only or r["key"] == args.only]
+    waiting = [r["key"] for r in todo if not (ROOT / r["picture"]).exists()]
+    if waiting:
+        print("No picture yet, not made:", ", ".join(waiting))
+        todo = [r for r in todo if r["key"] not in waiting]
+    names = [r["name"] for r in todo]
+    assert len(set(names)) == len(names), "two products share a name"
+    for row in todo:
+        path, _, idfield, iconfield = KINDS[row["kind"]]
+        made = row["name"] not in have[row["kind"]]
+        thing = make(s, row) if made else have[row["kind"]][row["name"]]
+        got = check(s.get(f"{API}{path}/{thing[idfield]}/creator", timeout=30), f"Reading {row['key']}").json()
         price = got["priceInformation"]["defaultPriceInRobux"]
-        if got["name"] != row["name"] or price != row["price"] or got["isForSale"]:
-            raise SystemExit(f"{row['key']} read back wrong: {got['name']!r}, {price} R$, on sale {got['isForSale']}")
-        ids[row["key"]] = got["productId"]
-        args.out.write_text(json.dumps(ids, indent=1))
-        print(row["key"], got["productId"], got["name"], price, "R$, picture", got["iconImageAssetId"], "(off sale)")
-        time.sleep(0.4)  # Roblox allows 3 creates a second per key owner
+        if got["name"] != row["name"] or price != row["price"] or got["isForSale"] or not got[iconfield]:
+            raise SystemExit(f"{row['key']} read back wrong: {got['name']!r}, {price} R$, on sale {got['isForSale']}, picture {got[iconfield]}")
+        ids[row["key"]] = got[idfield]
+        IDS.write_text(json.dumps(ids, indent=1))
+        print(row["key"], got[idfield], row["name"], price, "R$", "made" if made else "already there")
+        if made: time.sleep(0.4)  # Roblox allows 3 creates a second per key owner
 
 
 if __name__ == "__main__":
