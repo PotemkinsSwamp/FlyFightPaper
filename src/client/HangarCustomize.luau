@@ -214,19 +214,24 @@ local function lookControls(content, ctx, about)
 		end
 		return nil
 	end
-	button(content, "CancelTry", Art.buttonRed, "Cancel", 995, 980, 240, 70, -1, function()
-		state.tryLook = nil
-		ctx.render()
-	end, 40)
+	local function cancel(x, y, w, h, size)
+		button(content, "CancelTry", Art.buttonRed, "Cancel", x, y, w, h, -1, function()
+			state.tryLook = nil
+			ctx.render()
+		end, size)
+	end
 	if item.id == saved(ctx)[kind] and PlaneLooks.devSkin == nil and player:GetAttribute("DevTrail") == nil then
+		cancel(995, 980, 240, 70, 40)
 		button(content, "TakeOff", Art.buttonRed, "Take off", 735, 980, 240, 70, -1, function() wear("") end, 42)
 		return item.name .. " is equipped."
 	elseif ownsLook(ctx, item.id) then
+		cancel(995, 980, 240, 70, 40)
 		button(content, "WearLook", Art.buttonGreen, "Wear", 735, 980, 240, 70, -1, function() wear(item.id) end, 46)
 		return item.name .. ": yours. Wear puts it on every plane you fly."
 	end
 	local skin = kind == "trail" and bundledWith(item.id)
 	if skin then
+		cancel(995, 980, 240, 70, 40)
 		button(content, "SeeSkin", Art.buttonGreen, "See skin", 735, 980, 240, 70, -1, function()
 			player:SetAttribute("MenuMessage", nil)
 			state.slot, state.tryLook, state.focusLook, state.turn = "skin", skin, skin.id, true
@@ -234,10 +239,17 @@ local function lookControls(content, ctx, about)
 		end, 42)
 		return "Included with " .. skin.name .. "."
 	end
-	button(content, "FindChest", Art.buttonGreen, "Find in chests", 735, 980, 240, 70, -1, function()
+	-- Not yours: two ways to get it (Alan 2026-12-05, docs/decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md):
+	-- chests are the Paper route (yellow, like a part's Paper button), Robux picks this exact look now. The row sits
+	-- where a part's Paper / Robux / Cancel row does.
+	button(content, "FindChest", Assets.mainmenu.strip.yellow, "Find in chests", 695, 978, 215, 76, -1, function()
 		Chests.show(ctx, item.tier, kind)
-	end, 31)
-	return nil
+	end, 30)
+	ctx.ui.robuxButton(content, "BuyLook", 922, 978, 165, 76, "", item.robux, 38, function()
+		ctx.api.action:FireServer(ctx.profile.mock == true and "mockProduct" or "buyProduct", "look_" .. item.id)
+	end)
+	cancel(1099, 978, 136, 76, 36)
+	return "Win it in chests, or pick it now with Robux."
 end
 
 function Customize.draw(content, ctx)

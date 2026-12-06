@@ -180,7 +180,7 @@ function Rules.catalog(config)
                 or p.key~="part_"..p.catalog_id or type(p.enabled)~="boolean" then return nil,"invalid_part_offer" end
         elseif look then
             local item=Looks.item(p.look_id)
-            if p.kind~="developer_product" or not item or not item.sold
+            if p.kind~="developer_product" or not item or (item.kind=="trail" and not item.sold)
                 or p.key~="look_"..p.look_id or type(p.enabled)~="boolean" then return nil,"invalid_look_offer" end
         else
             local e=expected[p.key]
@@ -244,8 +244,8 @@ function Rules.preview(catalog,boosts,profile)
     local offers={}
     for i,p in ipairs(catalog.offers) do
         local owned=Rules.owned(p,boosts,profile)
-        local retired=p.benefit=="part_unlock" or p.benefit=="look_unlock"
-        local unlock=retired or p.benefit=="emote_unlock"
+        local retired=p.benefit=="part_unlock"
+        local unlock=retired or p.benefit=="emote_unlock" or p.benefit=="look_unlock"
         offers[i]=table.freeze({key=p.key,kind=p.kind,benefit=p.benefit,amount=p.amount,catalogID=p.catalogID,
             lookID=p.lookID,emoteID=p.emoteID,owned=owned,
             label=catalog.mode=="mock" and "DEVELOPMENT ONLY - no real purchase" or "Live checkout unavailable",

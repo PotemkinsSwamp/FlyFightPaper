@@ -7,6 +7,14 @@ You earn **Paper** (money) and **XP** (levels) from points in every match. Paper
 
 The **Chests** tab in the Shop sells four Skin chests and four Trail chests. Tap a chest to inspect its possible prizes. Rarity dividers show the total chance of each tier. Each prize has its own chance, duplicate refund and collection status. The brown Paper price and green Robux button open separate confirmation pages. You can also reach these choices through Customize in the Hangar. Each opening draws one prize. A Mythical skin also grants its matching trail.
 
+**An exact skin or trail is Robux only** ([decision](../decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md)):
+trying on one you don't own in Customize shows a yellow **Find in chests** button (the Paper route), a green Robux button
+at its tier's price (Common 149, Rare 299, Legendary 599, Mythical 999, trail 49, rare trail 99) and Cancel, in the
+places of a part's Paper / Robux / Cancel row (`HangarCustomize` `lookControls`). Every skin and every sold trail has a
+`look_<id>` product in `config/commerce.json`, switched off until live sales; in Studio the button is a practice buy
+(`mockProduct` queues a `lookUnlock`, refused outside the practice shop as `studio_only`). A Mythical's bundled trail
+has no product of its own: its button says "See skin".
+
 | Chest | Paper | Practice Robux | Common | Rare | Legendary skin / trail | Mythical skin |
 |---|---:|---:|---:|---:|---:|---:|
 | Paper | 1,000 | 45 | 79.75% | 20% | 0.24% / 0.25% | 0.01% |

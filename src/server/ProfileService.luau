@@ -686,7 +686,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 	return assert(Schema.copy(result))
 end
 local allowed={tally=true,seen=true,paidChest=true,receipt=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
- qualification=true,purchasedPaper=true,boostIntent=true,statistics=true,missionClaim=true,missionSwap=true,devFinishMissions=true,refoldIntent=true,lookPurchase=true,lookWear=true,openChest=true,
+ qualification=true,purchasedPaper=true,boostIntent=true,statistics=true,missionClaim=true,missionSwap=true,devFinishMissions=true,refoldIntent=true,lookPurchase=true,lookWear=true,lookUnlock=true,openChest=true,
  emotePurchase=true,emoteWear=true,emoteUnlock=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,
  refoldDeliver=true,refoldCancel=true,refoldRetire=true,refoldRefund=true,refoldApplied=true}
 local function appliedOutcome(value,replayed)
@@ -719,7 +719,7 @@ function Service:apply(account,input)
  elseif op.kind=="devFinishMissions" and not self.mock then
   return outcome("error","studio_only")
  end
- local mockBuy=op.kind=="paidChest" or op.kind=="purchasedPaper" or op.kind=="boostIntent" or op.kind=="starterPack" or op.kind=="paperJar" or op.kind=="matchDouble" or op.kind=="emoteUnlock"
+ local mockBuy=op.kind=="paidChest" or op.kind=="purchasedPaper" or op.kind=="boostIntent" or op.kind=="starterPack" or op.kind=="paperJar" or op.kind=="matchDouble" or op.kind=="emoteUnlock" or op.kind=="lookUnlock"
  if (op.kind=="paidChest" or op.kind=="starterPack") and self.mock and s.chestPaperAllowed~=true then return outcome("error","chest_paper_unavailable") end
  if mockBuy and not self.mock then return outcome("error","studio_only") end
  if mockBuy and count(s.profile.Data.receiptIds)>=ServerConfig.schema.max_receipts then return outcome("error","receipt_cap") end
@@ -767,9 +767,9 @@ function Service:apply(account,input)
   if type(op.chest)~="string" or not Schema.integer(op.opened) or (op.source~="earned" and op.source~="paper" and op.source~="paidStock") then return outcome("error","invalid_operation") end
   for key in pairs(op) do if key~="kind" and key~="id" and key~="opened" and key~="chest" and key~="source" then return outcome("error","invalid_operation") end end
   if op.source~="earned" and s.chestPaperAllowed~=true then return outcome("error","chest_paper_unavailable") end
- elseif op.kind=="lookPurchase" or op.kind=="lookWear" then
+ elseif op.kind=="lookPurchase" or op.kind=="lookWear" or op.kind=="lookUnlock" then
   local fields
-  if op.kind=="lookPurchase" then
+  if op.kind=="lookPurchase" or op.kind=="lookUnlock" then
    if type(op.lookID)~="string" or #op.lookID==0 or #op.lookID>160 then return outcome("error","invalid_operation") end
    fields={kind=true,id=true,lookID=true}
   elseif op.slot~=nil then
@@ -780,6 +780,7 @@ function Service:apply(account,input)
    fields={kind=true,id=true,skinID=true,trailID=true}
   end
   for field in pairs(op) do if not fields[field] then return outcome("error","invalid_operation") end end
+  if op.kind=="lookUnlock" and Looks.owns(s.profile.Data,op.lookID) then return outcome("error","owned") end -- Studio practice buy
  elseif op.kind=="emotePurchase" or op.kind=="emoteWear" or op.kind=="emoteUnlock" then
   if type(op.emoteID)~="string" or #op.emoteID>128 then return outcome("error","invalid_operation") end
   for field in pairs(op) do

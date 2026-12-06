@@ -257,13 +257,13 @@ function Spec.run()
 		for result, chance in pairs(odds) do assert(seen[result] == chance * 10, result .. ": " .. seen[result]) end
 		assert(not pcall(Looks.botLooks, "rookie", function() return 0 end) and not pcall(Looks.botLooks, "rookie", function() return 101 end))
 	end)
-	test("all look products are disabled priced and produce frozen lookUnlock grants", function()
+	test("every skin and sold trail has a disabled priced product granting a frozen lookUnlock", function()
 		local commerce = assert(Commerce.catalog(CommerceConfig)); local count = 0
 		local prices = {}
 		for _, list in { Looks.config().skins, Looks.config().trails } do
 			for _, entry in list do
 				local item = Looks.item(entry.id)
-				if item.sold then prices[item.id] = item.robux end
+				if item.kind == "skin" or item.sold then prices[item.id] = item.robux end
 			end
 		end
 		for _, product in ipairs(CommerceConfig.products) do
@@ -278,12 +278,13 @@ function Spec.run()
 			end
 		end
 		for id in pairs(prices) do assert(commerce.byKey["look_" .. id]) end
-		assert(count == 16 and not commerce.byKey.look_shark_jet and not commerce.byKey.look_dragon_embers)
+		local priced = 0; for _ in pairs(prices) do priced += 1 end
+		assert(count == priced and commerce.byKey.look_shark_jet and commerce.byKey.look_dragon and not commerce.byKey.look_dragon_embers)
 		local owned = assert(Looks.grant(fresh(), "water_spray", "preview-grant")).profile
 		local dto = Commerce.preview(commerce, owned.boosts, owned)
 		for _, offer in ipairs(dto.offers) do
 			if offer.benefit == "look_unlock" then
-				assert(not offer.available and offer.owned == (offer.lookID == "water_spray") and not offer.ownedPermanent)
+				assert(offer.available == (offer.lookID ~= "water_spray") and offer.owned == (offer.lookID == "water_spray") and not offer.ownedPermanent)
 				if offer.owned then assert(offer.reason == "owned") end
 			end
 		end
@@ -329,7 +330,7 @@ function Spec.run()
 		end
 		local service, profile = fixture(); local before = Schema.canonical(profile.Data)
 		local applied = service:apply("user", assert(service:prepare("user", {kind="lookUnlock",lookID="dragon"})))
-		assert(applied.status == "error" and applied.code == "invalid_operation" and Schema.canonical(profile.Data) == before)
+		assert(applied.status == "error" and applied.code == "studio_only" and Schema.canonical(profile.Data) == before) -- only the practice shop grants directly
 	end)
 	return result
 end

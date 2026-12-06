@@ -135,7 +135,7 @@ function Spec.run()
         assert(dto.label=="DEVELOPMENT ONLY - no real purchase" and dto.remainingTimeBasis=="last_durable")
         assert(#dto.offers==#Config.products)
         for _,p in ipairs(dto.offers) do
-            assert(p.available==(p.benefit~="part_unlock" and p.benefit~="look_unlock") and p.robuxPrice==nil and p.productID==nil and p.label==dto.label)
+            assert(p.available==(p.benefit~="part_unlock") and p.robuxPrice==nil and p.productID==nil and p.label==dto.label)
             if p.benefit=="part_unlock" then assert(p.key=="part_"..p.catalogID and not p.onlineTime and not p.ownedPermanent) end
         end
         assert(dto.xp.remainingSeconds==1800 and dto.paper.remainingSeconds==900)
@@ -146,7 +146,7 @@ function Spec.run()
         assert(dto.xp.multiplier==2 and dto.paper.multiplier==2 and dto.xp.remainingSeconds==1800)
         for _,p in ipairs(dto.offers) do
             if p.benefit=="xp_seconds" or p.benefit=="permanent_xp" then assert(not p.available and p.reason=="permanent_owned")
-            else assert(p.available==(p.benefit~="part_unlock" and p.benefit~="look_unlock")) end
+            else assert(p.available==(p.benefit~="part_unlock")) end
         end
     end)
     test("nil and arbitrary empty tables do not impersonate generated JSON null",function()

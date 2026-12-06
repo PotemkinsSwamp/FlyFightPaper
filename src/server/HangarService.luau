@@ -428,7 +428,8 @@ function Service:handle(player,action,value)
   elseif product.benefit=="part_unlock" then
    self:message(player,"Part checkout is unavailable in the practice shop.");return
   elseif product.benefit=="look_unlock" then
-   self:message(player,"Skin and trail checkout is unavailable in the practice shop.");return
+   if Looks.owns(profile,product.look_id) then self:message(player,"You already own it.");return end
+   input={kind="lookUnlock",lookID=product.look_id}
   elseif product.benefit=="emote_unlock" then
    if Emotes.owns(profile.emotes,product.emote_id) then self:message(player,"You already own it.");return end
    input={kind="emoteUnlock",emoteID=product.emote_id}
