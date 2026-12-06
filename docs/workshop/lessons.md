@@ -1599,3 +1599,15 @@ Back to [HOME](../HOME.md)
 - **Tests in Edit:** swapping in clones of `Generated`, `Shared`, the server folder and the tests folder for one run gives
   fresh requires for the whole suite; ProfilePersistence's ProfileStore case, ProfileRuntime, RewardQueue, RoundRuntime
   and ShopSave still can't load in Edit (`BindToClose can only be called on the server`): they need a Play run.
+
+## Lines on tape and Studio links (2026-12-05)
+- **The big names' outline smears small words:** `PaperUI.loud` on text that `TextScaled` shrinks to about 22 turns
+  into a black smudge. Small text on light tape gets plain ink (`words` without `loud`); the paper is the contrast.
+- **One line on the parts tape holds about 37 letters at full size** (534 x 80 tape, 28 lettering). Two sentences
+  wrap and shrink; cut the line rather than shrink it. `tapeLabel` keeps its own shape unless `ScaleType.Stretch`.
+- **Look at the screen before showing it:** the skin buy row went to Alan with two loose lines because the Play check
+  was waiting on a go; checking my own change in Play needs no go (Alan, 2026-12-05).
+- **Studio tools gone mid-session (no Codex running):** `tools/studio_cli.py` still reaches Studio; a bash script of
+  `user_mouse_input` clicks by `instance_path` plus `screen_capture ... out.png` drives a whole menu check.
+- **`tools/studio_push.py` only works in Edit:** in Play it fails ("Edit datamodel is not available"), so stop Play,
+  push, start again. Python edits of a CRLF file: normalise line endings before matching, or use the Edit tool.
