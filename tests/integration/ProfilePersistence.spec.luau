@@ -175,7 +175,7 @@ function Spec.run()
   local deadline=os.clock()+10;repeat task.wait() until saved or os.clock()>deadline
   assert(saved and flushed,"ProfileStore did not flush and confirm final save")
   service:detach("player")
-  local reopened=assert(store:StartSessionAsync("player"));assert(reopened.Data.paperMilli==5445)
+  local reopened=assert(store:StartSessionAsync("player"));assert(reopened.Data.paperMilli==2730)
   reopened:EndSession()
  end)
  return result

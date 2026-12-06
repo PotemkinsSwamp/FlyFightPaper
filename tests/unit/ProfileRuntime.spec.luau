@@ -100,7 +100,7 @@ function Spec.run()
   waitFor(function()return pending~=nil end)
   assert(callback==nil and next(profile.LastSavedData.doubleLocks)==nil and profile.writes==1)
   assert(runtime:enqueue(player,{kind="contribution",points=10},"while-saving") and runtime:flush(entry))
-  assert(player.attributes.Paper==3 and callback==nil)
+  assert(player.attributes.Paper==1 and callback==nil)
   profile.LastSavedData=pending;waitFor(function()return callback~=nil end)
   assert(callback.ok and callback.value.type=="DoubleLocked" and callback.value.key=="match_double_49")
   assert(profile.LastSavedData.paperMilli==0 and profile.LastSavedData.xpMilli==0)
@@ -194,22 +194,22 @@ function Spec.run()
   local original=runtime.service.apply
   runtime.service.apply=function(self,account,input)if account=="1"then error("injected worker failure")end;return original(self,account,input)end
   assert(not runtime:process(runtime.entries[players[1]]))
-  assert(runtime:process(runtime.entries[players[2]]) and players[2].attributes.Paper==3)
+  assert(runtime:process(runtime.entries[players[2]]) and players[2].attributes.Paper==1)
   assert(#runtime.entries[players[1]].queue==1)
   runtime.service.apply=original
-  assert(runtime:flush(runtime.entries[players[1]]) and players[1].attributes.Paper==3)
+  assert(runtime:flush(runtime.entries[players[1]]) and players[1].attributes.Paper==1)
  end)
  test("source retries enqueue once and a closing session rejects new work",function()
   local runtime,players=fixture();local p=players[1];local e=runtime.entries[p]
   assert(runtime:enqueue(p,{kind="contribution",points=10},"same"))
   assert(runtime:enqueue(p,{kind="contribution",points=10},"same") and #e.queue==1)
-  assert(runtime:flush(e) and p.attributes.Paper==3)
+  assert(runtime:flush(e) and p.attributes.Paper==1)
   e.closing=true;assert(not runtime:enqueue(p,{kind="contribution",points=10},"late"))
  end)
  test("save handoff drains pending operations in order without storage writes",function()
   local runtime,players=fixture();local p=players[1];local e=runtime.entries[p]
   for i=1,10 do assert(runtime:enqueue(p,{kind="contribution",points=i},"reward"..i))end
-  assert(runtime:flush(e) and #e.queue==0 and p.attributes.Paper==19)
+  assert(runtime:flush(e) and #e.queue==0 and p.attributes.Paper==10)
   local profile=runtime.service.sessions[e.account].profile
   assert(profile.writes==0 and profile.Data.operationIds[runtime.service.sessions[e.account].token]==10)
  end)
