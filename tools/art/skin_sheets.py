@@ -137,7 +137,140 @@ def jungle_camo():
     col = pick(a > 0.54, rgb("#2C6B32"), col); col = pick(b > 0.6, rgb("#6E4B2C"), col)
     return pick(c > 0.68, rgb("#1C2B1E"), col)
 
+def checkered_flag():
+    """Racing checks 0.9 studs across in near-black and warm cream (not white), squared to the plane's own studs so a
+    row runs on from the top onto the side and the nose."""
+    S = 0.9; a, b = np.where(SIDE, Y, X), np.where(FRONT, Y, Z)
+    dark = ((np.floor(a / S) + np.floor(b / S)) % 2) == 0
+    shade = (0.93 + 0.1 * noise(100, 31, 2))[..., None]
+    return pick(dark, rgb("#1B1B1B"), rgb("#DDD7C3")) * shade
+
+def tiger_stripes():
+    """Bright orange with black tiger stripes. Like a tiger's, each starts thick at the spine (the body's middle line
+    seen from above, the top seen from the side) and runs out and a little back to a point, each its own length (some
+    stay on the body, some reach the wing tips), slightly wavy. A dark red-brown rim softens each edge."""
+    rng = np.random.default_rng(42)
+    out = np.where(SIDE, np.maximum(0, 1.45 - Y) * 1.6 + 1.0, np.abs(X))      # studs out from the spine
+    along = np.where(FRONT, Z0 + (Y1 - Y) * 0.8, Z)                            # the nose's face: stripes run across it
+    base = rgb("#F96E10") * (0.92 + 0.14 * noise(120, 43, 2))[..., None]
+    ink, rim = np.zeros(px.shape, bool), np.zeros(px.shape, bool)
+    wob = 0.5 * (noise(150, 44, 3) - 0.5)
+    z = Z0 - 6.0
+    while z < Z1 + 0.5:
+        reach, w0, ph, sl = 2.5 + 7.0 * rng.random(), 0.26 + 0.2 * rng.random(), 6.3 * rng.random(), 0.35 + 0.3 * rng.random()
+        t = out / reach                                                        # 0 at the spine, 1 at the stripe's tip
+        zc = z + sl * out + 0.3 * np.sin(out * (0.8 + rng.random()) + ph) + wob
+        hw = np.where(t < 1, w0 * (1 - np.clip(t, 0, 1)) ** 0.6 * (0.75 + 0.5 * noise(60, 45 + int(z * 7) % 50, 1)), -1)
+        d = np.abs(along - zc)
+        ink |= d < hw; rim |= d < hw + 0.06
+        z += 1.5 + 0.7 * rng.random()
+    return pick(ink, rgb("#1C1C1C"), pick(rim, rgb("#8A2A0C"), base))
+
+def spots(cell, seed):
+    """One jittered spot a `cell`-stud square, in the plane's own studs (a row runs on from top to side): the distance
+    to the nearest spot, its offset from it (studs) and its random 0..1 value."""
+    a, b = np.where(SIDE, Y, X), np.where(FRONT, Y, Z)
+    J = np.random.default_rng(seed).random((3, 64, 64))
+    ia, ib = np.floor(a / cell).astype(int), np.floor(b / cell).astype(int)
+    best, da_, db_, val = np.full(a.shape, 9e9), np.zeros(a.shape), np.zeros(a.shape), np.zeros(a.shape)
+    for oa in (-1, 0, 1):
+        for ob in (-1, 0, 1):
+            ja, jb = (ia + oa) % 64, (ib + ob) % 64
+            ca, cb = (ia + oa + 0.2 + 0.6 * J[0][ja, jb]) * cell, (ib + ob + 0.2 + 0.6 * J[1][ja, jb]) * cell
+            d = np.hypot(a - ca, b - cb); m = d < best
+            best, da_, db_, val = np.where(m, d, best), np.where(m, a - ca, da_), np.where(m, b - cb, db_), np.where(m, J[2][ja, jb], val)
+    return best, da_, db_, val
+
+def leopard_spots():
+    """Warm gold with dark brown leopard rosettes (broken rings round a deeper orange middle) and a few small solid
+    spots, as the concept (.planning/skins/next-round/commons-3.png)."""
+    d, da, db, v = spots(1.35, 61)
+    r = 0.36 + 0.18 * v
+    d = d * (1 + 0.5 * (noise(22, 63, 2) - 0.5)) * (1 + 0.25 * np.cos(np.arctan2(db, da) * 2 + v * 9))   # lumpy, a little long
+    ring = (d < r) & (d > r * 0.5) & (noise(14, 64, 1) > 0.36)               # broken into a few irregular blobs
+    solid = (v < 0.22) & (d < r * 0.45)
+    col = rgb("#E9A93A") * (0.9 + 0.16 * noise(130, 62, 2))[..., None]
+    col = pick((d < r * 0.55) & (v >= 0.22), rgb("#C9781E"), col)
+    return pick(ring | solid, rgb("#3B2412"), col)
+
+def digital_camo():
+    """Square pixel camouflage, blocks 0.2 studs across, in navy, steel blue, grey and pale grey-blue."""
+    B = 14
+    by, bx = ((py // B) * B + B / 2) * SS, ((px // B) * B + B / 2) * SS
+    by, bx = np.clip(by, 0, N * SS - 1).astype(int), np.clip(bx, 0, N * SS - 1).astype(int)
+    a, b, c = (noise(cell, s, 3)[by, bx] for cell, s in ((150, 71), (110, 72), (80, 73)))
+    col = np.broadcast_to(rgb("#9AA7BA"), px.shape + (3,))
+    col = pick(a > 0.52, rgb("#5A7698"), col); col = pick(b > 0.58, rgb("#2B3C5E"), col)
+    return pick(c > 0.66, rgb("#6B7077"), col)
+
+def plaid():
+    """Red and black buffalo check 1.3 studs across: black where the black bands cross, a dark red-black weave where
+    one band runs, plain red between; a fine diagonal twill on all of it."""
+    S = 2.0; a, b = np.where(SIDE, Y, X), np.where(FRONT, Y, Z)
+    ba, bb = (a / S) % 1 < 0.5, (b / S) % 1 < 0.5
+    weave = ((px + py) % 3 < 1.5)
+    col = pick(ba & bb, rgb("#141414"), pick(ba ^ bb, pick(weave, rgb("#5A0C10"), rgb("#2A0A0B")), rgb("#C21D24")))
+    return col * (0.93 + 0.07 * ((px - py) % 4 < 2))[..., None]
+
+def denim():
+    """Faded blue jeans: fine diagonal twill, lighter worn patches, double orange stitching down each side of the body
+    and along the wings, a lighter patch stitched on one wing and on one side."""
+    tw = 0.9 + 0.12 * (((px - py) % 5) < 2.5)
+    fade = noise(140, 81, 3)
+    col = (rgb("#34557F") * (1 - fade[..., None] * 0.6) + rgb("#7C9CC2") * fade[..., None] * 0.6) * tw[..., None]
+    sew = rgb("#E08A2C"); dash = (np.where(SIDE, Z, np.where(FRONT, X, Z)) * K % 10) < 6
+    def seam(dist): return (np.abs(dist - 0.0) < 0.035) | (np.abs(dist - 0.12) < 0.035)
+    top = ~SIDE & ~FRONT
+    lines = top & (seam(np.abs(X) - 0.85) | seam(np.abs(X) - 4.0)) | SIDE & seam(Y - 0.5)
+    patch_t = top & (X > -6.0) & (X < -3.6) & (Z > 0.2) & (Z < 2.6)
+    patch_s = SIDE & (Z > 1.0) & (Z < 3.2) & (Y > -0.2) & (Y < 0.9)
+    patch = patch_t | patch_s
+    col = pick(patch, rgb("#5F84B2") * tw[..., None], col)
+    edge = (patch_t & ((np.minimum(X + 6.0, -3.6 - X) < 0.08) | (np.minimum(Z - 0.2, 2.6 - Z) < 0.08))) | \
+           (patch_s & ((np.minimum(Z - 1.0, 3.2 - Z) < 0.08) | (np.minimum(Y + 0.2, 0.9 - Y) < 0.08)))
+    return pick((lines | edge) & dash, sew, col)
+
+def notebook_doodles():
+    """Soft yellow lined notebook paper (blue rules across the plane, a red margin down the body) covered in blue and
+    red ballpoint doodles, scattered about one a 2.4-stud square: stars, targets, round spirals, arrows, little paper planes and
+    smiley faces, with some squares left empty. No words, no zig-zags, spirals round (never square)."""
+    a, b = np.where(SIDE, Y, X), np.where(FRONT, Y, Z)
+    col = np.broadcast_to(rgb("#F3E3A2"), px.shape + (3,)) * (0.96 + 0.06 * noise(120, 91, 2))[..., None]
+    col = pick(np.abs((b / 0.34) % 1 - 0.5) * 0.34 < 0.018, rgb("#8FB2D9"), col)
+    col = pick(~SIDE & (np.abs(X + 1.15) < 0.03), rgb("#D9666A"), col)
+    C = 2.4; ia, ib = np.floor(a / C).astype(int), np.floor(b / C).astype(int)
+    R = np.random.default_rng(92).random((5, 64, 64)); ka, kb = ia % 64, ib % 64
+    ca, cb = (ia + 0.32 + 0.36 * R[0][ka, kb]) * C, (ib + 0.32 + 0.36 * R[1][ka, kb]) * C
+    th = R[2][ka, kb] * 6.283; kind = (R[3][ka, kb] * 7).astype(int); red = R[4][ka, kb] < 0.3   # kind 6: an empty square
+    du, dv = (a - ca) / 0.75, (b - cb) / 0.75                                 # a doodle about 1.5 studs across
+    u, v = du * np.cos(th) + dv * np.sin(th), -du * np.sin(th) + dv * np.cos(th)
+    r, phi = np.hypot(u, v), np.arctan2(v, u)
+    def seg(x0, y0, x1, y1):
+        ex, ey = x1 - x0, y1 - y0; t = np.clip(((u - x0) * ex + (v - y0) * ey) / (ex * ex + ey * ey), 0, 1)
+        return np.hypot(u - x0 - t * ex, v - y0 - t * ey)
+    f = (phi / (2 * np.pi * 0.2)) % 1                                         # five star points: 0 at a tip, 0.5 between
+    star = np.abs(r - (0.9 - 0.55 * (1 - np.abs(2 * f - 1)) ** 1.0)) * 0.7
+    target = np.minimum(np.abs(r - 0.8), np.minimum(np.abs(r - 0.45), np.where(r < 0.12, 0, 9)))
+    sp = 0.16; s = (r / sp - phi / (2 * np.pi)); spiral = np.where(r < 0.85, np.abs((s % 1) - 0.5) * sp * 2 - 0.0, 9) + np.where(r < 0.85, 0, 9)
+    arrow = np.minimum(seg(-0.8, 0, 0.8, 0), np.minimum(seg(0.8, 0, 0.45, 0.3), seg(0.8, 0, 0.45, -0.3)))
+    plane = np.minimum.reduce([seg(0.85, 0, -0.65, 0.5), seg(0.85, 0, -0.65, -0.5), seg(-0.65, 0.5, -0.4, 0), seg(-0.65, -0.5, -0.4, 0), seg(0.85, 0, -0.4, 0)])
+    smile = np.minimum.reduce([np.abs(r - 0.85), np.hypot(u + 0.3, v - 0.3) - 0.06, np.hypot(u - 0.3, v - 0.3) - 0.06,
+                               np.where(v < -0.1, np.abs(np.hypot(u, v) - 0.5), 9)])
+    d = np.choose(kind, [star, target, spiral, arrow, plane, smile, np.full(u.shape, 9.0)])
+    ink = d < 0.07
+    return pick(ink, pick(red, rgb("#C8302C"), rgb("#2A4AA8")), col)
+
+def desert_camo():
+    """Four-colour desert camouflage: sand, tan, brown and coffee blobs with hard edges (jungle_camo's way, its own
+    colours and blobs)."""
+    a, b, c = noise(150, 51, 3), noise(110, 52, 3), noise(80, 53, 2)
+    col = np.broadcast_to(rgb("#E2C68E"), px.shape + (3,))
+    col = pick(a > 0.54, rgb("#C79A64"), col); col = pick(b > 0.6, rgb("#865A3A"), col)
+    return pick(c > 0.68, rgb("#5E3E26"), col)
+
 SKINS = dict(carbon_fiber=carbon_fiber, racing_stripe=racing_stripe, eight_bit=eight_bit, neon_grid=neon_grid,
-             flame_decals=flame_decals, tie_dye=tie_dye, jungle_camo=jungle_camo)
+             flame_decals=flame_decals, tie_dye=tie_dye, jungle_camo=jungle_camo,
+             checkered_flag=checkered_flag, tiger_stripes=tiger_stripes, desert_camo=desert_camo, leopard_spots=leopard_spots,
+             digital_camo=digital_camo, plaid=plaid, denim=denim, notebook_doodles=notebook_doodles)
 if __name__ == "__main__":
     for name in sys.argv[1:] or SKINS: finish(SKINS[name](), name)
