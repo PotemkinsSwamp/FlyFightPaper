@@ -39,6 +39,10 @@
   jet; rings of sound). Concepts showing each one's guns and shots come first.
 - **Crystal Jet: growths on the body only** (Alan, same day, on the concept with crystals on the wings too): "I don't like
   the growth on the wings. Just growths on the body is fine."
+- **Uploads go ahead after the safety check** (Alan, same day): once he OKs a Common or Rare, every picture gets the
+  safety check, and those that pass are uploaded and added to the game without asking again. His notes on the four Rare
+  videos (`.planning/skins/rares/<id>.mp4`) and the eight Commons (`.planning/skins/next-round/commons-on-planes.jpg`)
+  were still to come: he answered "something else" and "some need work" without saying which.
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
   Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
   Commons and the Rares.
