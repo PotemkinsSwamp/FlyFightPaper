@@ -143,6 +143,13 @@ HD Model, Ultra mesh, 4K texture, Private; 1,190 credits, **3,790 left**. Every 
 overview sheets `tripo/test3-models.jpg` and `tripo/models-1..5.jpg`. Limits: Tripo makes no see-through plastic (the
 hamster tube came out solid white) and the molecule came out flat; both fine as references. Tripo runs at most 10
 models at once; an eleventh opens an "Upgrade your plan" pop-up (closed, nothing bought).
+Alan's notes (2026-12-06): the beaker and flask towers stay as they are, each paired with its concept picture at build
+time; the tube piece was not needed (a plain pipe, built from parts). The first cage was wrong (too small and full, no
+way into the tubes); **cage v2** (`tripo/hamster-cage-v2.glb`, render `tripo/hamster-cage-v2.jpg`; 70 credits,
+**3,720 left**) is only the cage: open top, an empty floor with the tube's round opening in the middle, house and wheel
+against the side walls, nothing under it. Its pictures: `views/hamster-cage-{front,back,top}.png`; the top view shows
+the hole hollow (Tripo has no top slot, so the top is a build reference). Tripo filled the hole with a shallow dish;
+the build cuts it open and fits the real tube below.
 
 ## Every piece and how it gets made (proposal 2026-12-05, waiting on Alan's OK)
 Every piece in the sketch, searched in Roblox's free Creator Store (36 searches, top 8 free models each, judged by
