@@ -1102,6 +1102,16 @@ Back to [HOME](../HOME.md)
 - **Changing the skin list touches five places:** `config/looks.json`, `config/commerce.json` (one `look_<id>` product
   each), the counts in `Looks.spec`, `Commerce.spec`, `CommerceService.spec`, `ProfileService.spec`, and the Skins tab's
   room (it scrolls from 11 skins up).
+- **Code-drawn surfaces read as flat vector art; painted ones pass** (2026-12-06). Alan: "it totally looks like you used
+  SVG". Denim and Notebook Doodles failed twice drawn in code and passed once Codex painted the surface as one square
+  picture (`assets/models/planes/skins/source/`), laid on by `page()` in `skin_sheets.py` (about 72 picture pixels a
+  stud; TOP takes the whole picture, SIDE and FRONT other strips). Leopard went the same way. Start a skin's surface
+  painted; keep code for exact geometry (seams, pockets, patches) and for movement. Brief: flat, straight down, evenly lit,
+  edge to edge, the subject's size stated as a share of the picture.
+- **Square-block camouflage needs the hooked-cross scan too** (Digital Camo, 2026-12-06): the first draw had four 5 x 5
+  block groups at 21 of 25; `digital_camo` now scans and fills them like `eight_bit`.
+- **Painted rings of blobs (leopard rosettes): look at a full-size crop** for blobs all curling one way round a middle
+  (a pinwheel). Broken rings of plain arcs passed.
 
 ## Moving skin layers (2026-11-16, Studio Edit test on the Lava plane)
 - **A Decal draws over a SurfaceAppearance on a MeshPart, but it ignores the mesh's own picture layout.** It stretches its
