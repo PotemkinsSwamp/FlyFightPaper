@@ -65,7 +65,7 @@ local function layersOn(part, name, skin, look)
 	-- Each layer's Decal (pictures, glow picture and colour) is made ahead by tools/art/skin_looks.py: a game script may
 	-- not set a Decal's glow picture. Edit-mode tests have plugin rights and never see that; only real Play does.
 	local ahead = Root.Assets.SkinLooks[skin.id].Layers
-	local decals, undersides = {}, {}
+	local decals, undersides, hid = {}, {}, {}
 	for i, layer in spec.layers do
 		local decal = ahead[layer.name]:Clone()
 		decal.Name = "SkinLayer"
@@ -76,11 +76,12 @@ local function layersOn(part, name, skin, look)
 			undersides[i] = bottom
 		end
 		place(decal, undersides[i], layer, piece, SkinMotion.state(layer, 0))
+		hid[i] = decal.Transparency == 1
 		decal.Parent = part
 		decals[i] = decal
 	end
 	local preview = part:FindFirstAncestorWhichIsA("ViewportFrame")
-	moving[part] = { spec = spec, look = look, decals = decals, undersides = undersides, piece = piece,
+	moving[part] = { spec = spec, look = look, decals = decals, undersides = undersides, hid = hid, piece = piece,
 		preview = preview, screen = preview and preview:FindFirstAncestorWhichIsA("ScreenGui") }
 end
 -- One pass a frame: each layer's place is worked out once, then given to every near piece that wears it. Far pieces keep
@@ -100,7 +101,11 @@ local function move()
 				if layer.kind ~= "still" or (layer.glow and (layer.glow.pulse or layer.glow.flash)) then
 					local set = now[layer]
 					if not set then set = table.pack(SkinMotion.state(layer, t)); now[layer] = set end
-					place(worn.decals[i], worn.undersides[i], layer, worn.piece, set[1], set[2], set[3], set[4], set[5], set[6], set[7], set[8])
+					-- a layer that stays hidden is not touched again (Graffiti's letters are hidden most of the time)
+					if set[1] or not worn.hid[i] then
+						place(worn.decals[i], worn.undersides[i], layer, worn.piece, set[1], set[2], set[3], set[4], set[5], set[6], set[7], set[8])
+						worn.hid[i] = not set[1]
+					end
 				end
 			end
 		end

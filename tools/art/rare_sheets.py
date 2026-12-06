@@ -12,6 +12,7 @@ from PIL import Image
 from scipy import ndimage, special
 sys.path.insert(0, str(Path(__file__).resolve().parent)); import skin_sheets as S
 from skin_sheets import N, SS, K, px, py, rgb, noise, OUT, page
+ROOT_CFG = Path(__file__).resolve().parents[2] / "config" / "skin-motion.json"
 import colorsys
 
 def step(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
@@ -24,7 +25,13 @@ def save(name, col, alpha=None):
     def fit(a): return a.reshape(N, SS, N, SS, -1).mean((1, 3)).squeeze() if a.shape[0] == N * SS else a
     col = np.clip(fit(np.asarray(col, np.float32)), 0, 1)
     if alpha is not None: col = np.dstack((col, np.clip(fit(np.asarray(alpha, np.float32)), 0, 1)))
-    OUT.mkdir(parents=True, exist_ok=True); Image.fromarray((col * 255 + 0.5).astype(np.uint8)).save(OUT / (name + ".png")); print(name, col.shape)
+    OUT.mkdir(parents=True, exist_ok=True); im = Image.fromarray((col * 255 + 0.5).astype(np.uint8))
+    for tries in range(5):                                                                  # the virus scanner can hold a just-written file for a moment
+        try: im.save(OUT / (name + ".png")); break
+        except OSError:
+            if tries == 4: raise
+            __import__("time").sleep(1)
+    print(name, col.shape)
 def square(col, alpha):
     """Pad a see-through picture to a square (the game can only turn a picture whose patch on the plane is square)."""
     h, w = alpha.shape; n = max(h, w); c = np.zeros((n, n, 3), np.float32); c[:] = col.reshape(-1, 3).mean(0); a = np.zeros((n, n), np.float32)
@@ -301,15 +308,25 @@ def shrink(im, w, h):
     return np.where((al > 0.5)[..., None], a[..., :3], np.clip(bled, 0, 1)), al
 def sprite(n): y, x = (np.mgrid[0:n, 0:n] + 0.5 - n / 2) / (n / 2); return x, y           # -1..1 across a square picture, y down
 
-def cut(name, join=24, least=2000):
+def cut(name, join=24, least=2000, rows=None):
     """The items Codex painted alone on a see-through sheet (assets/models/planes/skins/source/<name>.png), each cut by
-    its own see-through edge: spray specks within `join` px of an item stay with it. Top row first, left to right.
-    Returns RGBA float pictures (0..1)."""
+    its own see-through edge: spray specks within `join` px of an item stay with it. Top row first, left to right
+    (`rows`: that many rows, split at the widest gaps between the items' middles, so letters with tails stay in their
+    row). Returns RGBA float pictures (0..1); with `rows`, also each one's middle on the sheet (x, y px)."""
     im = np.asarray(Image.open(OUT / "source" / (name + ".png")).convert("RGBA"), np.float32) / 255; al = im[..., 3]
     groups, count = ndimage.label(ndimage.binary_dilation(al > 0.04, iterations=join))
-    boxes = [b for i, b in enumerate(ndimage.find_objects(groups), 1) if (al[b] > 0.04).sum() >= least]
-    boxes.sort(key=lambda b: (round((b[0].start + b[0].stop) / 2 / 250), (b[1].start + b[1].stop) / 2))
-    return [im[b] for b in boxes]
+    found = [(b, i) for i, b in enumerate(ndimage.find_objects(groups), 1) if (al[b] > 0.04).sum() >= least]
+    def own(b, i):                                                                          # only its own pixels: a slanted neighbour can reach into its box
+        q = im[b].copy(); q[..., 3] *= groups[b] == i; return q
+    mid = lambda b: ((b[1].start + b[1].stop) / 2, (b[0].start + b[0].stop) / 2)
+    if not rows:
+        found.sort(key=lambda f: (round(mid(f[0])[1] / 250), mid(f[0])[0]))
+        return [own(*f) for f in found]
+    found.sort(key=lambda f: mid(f[0])[1]); ys = [mid(f[0])[1] for f in found]
+    cuts = sorted(sorted(range(1, len(ys)), key=lambda i: ys[i - 1] - ys[i])[:rows - 1])
+    out = []
+    for a, b in zip([0] + cuts, cuts + [len(found)]): out += sorted(found[a:b], key=lambda f: mid(f[0])[0])
+    return [own(*f) for f in out], [mid(f[0]) for f in out]
 def stamp(col, piece, cx, cz, size, mask=None):
     """A painted piece laid flat on the TOP view: its middle at plane studs (cx, cz), its longer side `size` studs, upright
     = towards the nose. Returns the new colour and the piece's own see-through-ness on the sheet (0..1)."""
@@ -367,19 +384,13 @@ def treasure_map():
     save("treasure_map-spark", *alone(spark, 256, 0.95))
 
 def chrome():
-    """Mirror chrome painted by Codex (2026-12-06 redo; Alan: "it doesn't look like chrome ... it's supposed to look like a
-    mirror", no sky: "we're inside buildings", some warped colour unlike Holographic): liquid metal reflecting a warped
-    room, heat-tinted colour in its curves. Layers: the painted reflection's bright ribbons and colour flow back over it
-    (made to repeat by blending it with itself half a picture on, never mirrored: a mirrored copy read as zebra stripes
-    and paired hooks); its brightest highlights, a third of a picture across, slide faster and sway; sparkles pop."""
+    """A plain polished mirror painted by Codex (third try, 2026-12-06; Alan: "too much gold purple and pink when its
+    mostly supposed to be a mirror and those colors are light reflections also it looks too much like water"): neutral
+    silver, hard-edged reflections of ceiling lights, colour only as thin glints. Layers: now and then a soft band of
+    light sweeps nose to tail, like light sliding over polished metal as the plane turns; sparkles pop."""
     save("chrome", page("chrome-surface"))
-    flow = np.asarray(Image.open(OUT / "source" / "chrome-flow.png").convert("RGB").resize((N, N), Image.LANCZOS), np.float32) / 255
-    w = np.sin(np.pi * (np.arange(N) + 0.5) / N)[:, None, None] ** 2
-    a = w * flow + (1 - w) * np.roll(flow, N // 2, 0)                                       # repeats top to bottom
-    sat = a.max(-1) - a.min(-1)
-    save("chrome-flow", squash(a), squash(0.9 * np.maximum(step(0.45, 0.8, lum(a)), step(0.2, 0.45, sat))))
-    b = np.roll(a, N // 3, 1)                                                               # only the very brightest glints, soft and half see-through:
-    save("chrome-shine", squash(b), squash(ndimage.gaussian_filter(step(0.9, 0.98, lum(b)), 3) * 0.55))   # solid streaks read as pasted ribbon (review)
+    x, y = sprite(512)                                                                      # a band across the picture, soft at its ends
+    save("chrome-sweep", np.ones((512, 512, 3), np.float32), 0.55 * np.exp(-(y / 0.16) ** 2) * step(1.0, 0.7, np.abs(x)))
     x, y = sprite(256)
     star = np.exp(-np.abs(x) / 0.045) * np.exp(-np.abs(y) / 0.7) + np.exp(-np.abs(y) / 0.045) * np.exp(-np.abs(x) / 0.7) + np.exp(-(x * x + y * y) / 0.02)
     save("chrome-sparkle", np.ones((256, 256, 3), np.float32), np.clip(star, 0, 1) * step(1.0, 0.85, np.maximum(np.abs(x), np.abs(y))))
@@ -391,22 +402,48 @@ def cherry_blossom():
     col = page("cherry_blossom-surface"); r, g, b = col[..., 0], col[..., 1], col[..., 2]
     save("cherry_blossom", col); save("cherry_blossom-glow", 0.7 * step(0.5, 0.75, r) * step(0.0, 0.08, r - b))
     petals = cut("cherry_blossom-petals", join=8, least=600)
-    for name, count, lo, hi, seed in (("petals-slow", 90, 26, 36, 223), ("petals-fast", 34, 38, 50, 224)):
+    for name, count, lo, hi, seed in (("petals-slow", 30, 26, 36, 223), ("petals-fast", 12, 38, 50, 224)):   # few: "too much detail"
         c, a = scatter(petals, N, count, lo, hi, seed); c = c * np.array([1, 0.84, 0.9], np.float32)   # a deeper pink: pale petals read as white blobs
         save("cherry_blossom-" + name, squash(c), squash(a))
 
+GRAFFITI = (("fly", -1.4, 1.4, -10, 3.0, 0.3), ("fight", 0.0, 2.6, 4, 2.5, 4.3), ("paper", 0.3, -0.4, -6, 2.5, 8.3))   # word, middle x z (studs), tilt, letter height, start
 def graffiti():
-    """Real spray-paint art on a concrete wall, painted by Codex (2026-12-06 redo; Alan: "it should look more like spray
-    paint being sprayed on", no letters). The paint glows faintly (not the wall). Layers: Codex's sprayed runs drip back;
-    three of its sprayed bursts slam on in turn, hold and fade."""
-    col = page("graffiti-surface"); sat = col.max(-1) - col.min(-1)
-    save("graffiti", col); save("graffiti-glow", 0.6 * step(0.3, 0.5, sat))
-    p = cut("graffiti-pieces", join=14); bursts = sorted(p, key=lambda q: -(q[..., 3] > 0.3).sum())[:3]
-    runs = [q for q in p if all(q is not b for b in bursts)]
-    hue = lambda q: colorsys.rgb_to_hsv(*q[..., :3][q[..., 3] > 0.6].mean(0))[0]
-    for name, want in (("splat-a", 0.92), ("splat-b", 0.53), ("splat-c", 0.15)):            # pink, cyan, yellow
-        one = min(bursts, key=lambda q: min(abs(hue(q) - want), 1 - abs(hue(q) - want))); save("graffiti-" + name, *alone(one, 512, 0.94))
-    c, a = scatter(runs, N, 46, 40, 130, 231, turn=False); save("graffiti-drips", squash(c), squash(a))
+    """Spray paint on a plain concrete wall (third try, 2026-12-06; Alan: "it would look better if it looked like graffti
+    was being sprayed on the skin in real time saying things like "Fly" "Fight" "Paper""). Codex painted the wall and
+    the thirteen letters alone (three rows, one word each). Each letter is a layer the game sprays on in turn, 0.3 s
+    apart, with a puff of mist in its word's colour; the word holds 2 s and fades, then the next word starts elsewhere.
+    The letters are laid out here from the painted sheet (their own widths and baselines), and their places and times
+    are written into config/skin-motion.json, so a repaint keeps the two in step."""
+    import json
+    save("graffiti", page("graffiti-surface"))
+    letters, mids = cut("graffiti-letters", join=6, rows=3)
+    tall = max(q.shape[0] for q in letters[:3])                                             # "Fly": the F and l stand full height
+    layers, k = [], 0
+    for word, cx, cz, tilt, height, start in GRAFFITI:
+        n = len(word); row, at = letters[k:k + n], mids[k:k + n]; k += n
+        per = height / tall; gap = 6; widths = [q.shape[1] for q in row]
+        xs = np.cumsum([0] + [(widths[i] + widths[i + 1]) / 2 + gap for i in range(n - 1)]); xs = xs - xs.mean()
+        ys = np.array([m[1] for m in at]); ys = ys - ys.mean()
+        turn = np.radians(tilt); c, s_ = np.cos(turn), np.sin(turn)
+        spots, times = [], [start + 0.3 * i for i in range(n)]
+        end = times[-1] + 0.2 + 2.0
+        hue = np.concatenate([q[..., :3][q[..., 3] > 0.9] for q in row]); hue = hue[(hue.max(1) - hue.min(1)) > 0.4].mean(0)
+        for i, q in enumerate(row):
+            x, z = cx + per * (xs[i] * c - ys[i] * s_), cz + per * (xs[i] * s_ + ys[i] * c)
+            spots.append([round(float(x), 3), round(float(z), 3), tilt])
+            name = "%s-%d" % (word, i + 1); save("graffiti-" + name, *alone(q, 256, 0.92))
+            layers.append({"name": name, "kind": "spray", "size": round(float(per * max(q.shape[:2]) / 0.92), 3), "loop": 12,
+                           "at": [round(times[i], 2)], "spots": [spots[-1]], "rise": 0.2, "grow": [1.3, 1], "solid": [0, 1],
+                           "hold": round(end - times[i] - 0.2, 2), "fade": 0.5})
+        x, y = sprite(256); rng = np.random.default_rng(len(word))                         # the can's mist: a soft cloud of fine specks
+        specks = ndimage.gaussian_filter((rng.random((256, 256)) < 0.06).astype(np.float32), 0.8) * 3
+        cloud = np.exp(-(x * x + y * y) / 0.22) * (0.55 + np.clip(specks, 0, 0.6))
+        save("graffiti-mist-" + word, np.ones((256, 256, 3), np.float32) * hue, np.clip(cloud, 0, 1) * step(1.0, 0.8, np.hypot(x, y)))
+        layers.append({"name": "mist-" + word, "kind": "spray", "size": round(height * 1.7, 3), "loop": 12, "at": [round(t, 2) for t in times],
+                       "spots": spots, "rise": 0.45, "grow": [0.6, 1.5], "solid": [0.85, 0]})
+    cfg = ROOT_CFG.read_text(encoding="utf-8"); i = cfg.index('"graffiti": {'); j = cfg.index("\n    }", i) + 6
+    block = '"graffiti": {\n      "seconds": 12,\n      "layers": [\n' + ",\n".join("        " + json.dumps(l) for l in layers) + "\n      ]\n    }"
+    ROOT_CFG.write_text(cfg[:i] + block + cfg[j:], encoding="utf-8"); json.loads(ROOT_CFG.read_text(encoding="utf-8")); print("config/skin-motion.json graffiti:", len(layers), "layers")
 
 SKINS = dict(lava=lava, galaxy=galaxy, slime=slime, holographic=holographic, glitch=glitch, thunderstorm=thunderstorm,
              circuit_board=circuit_board, comic_book=comic_book, treasure_map=treasure_map, chrome=chrome,

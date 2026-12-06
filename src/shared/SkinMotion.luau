@@ -112,6 +112,19 @@ function SkinMotion.state(layer, t)
 		return a, b, tx, c, d, ty, s < hit + hold and math.min(1, s / 0.05) or math.max(0, 1 - (s - hit - hold) / 0.3),
 			g * (s >= hit and math.exp(-(s - hit) / 0.22) or 0)
 	end
+	if kind == "spray" then -- a picture sprayed on at one of its spots: puffs in over `rise`, holds, fades (graffiti)
+		local rise, hold, fade = layer.rise, layer.hold or 0, layer.fade or 0
+		if s >= rise + hold + fade then return nil end
+		local e = 1 - (1 - math.min(1, s / rise)) ^ 2
+		local solid = if s < rise then layer.solid[1] + (layer.solid[2] - layer.solid[1]) * e
+			elseif s < rise + hold then layer.solid[2]
+			else layer.solid[2] * (1 - (s - rise - hold) / fade)
+		if solid <= 0 then return nil end
+		local spot = layer.spots[(i - 1) % #layer.spots + 1]
+		local turn = math.rad(spot[3])
+		a, b, tx, c, d, ty = placed(spot[1], spot[2], layer.size * (layer.grow[1] + (layer.grow[2] - layer.grow[1]) * e), math.sin(turn), -math.cos(turn))
+		return a, b, tx, c, d, ty, solid, g * solid
+	end
 	error("SkinMotion: unknown layer kind " .. tostring(kind))
 end
 

@@ -10,7 +10,7 @@ for skin, spec in sm.SPEC["skins"].items():
     for i, layer in enumerate(spec["layers"], 1):
         times = [0.37, 3.3, 7.9]
         if "loop" in layer: times = [layer["at"][0] + 0.05, layer["at"][-1] + 0.2, layer["at"][0] + 0.6]
-        for t in times:
+        for t in (round(t, 4) for t in times):                                 # the same moment both sides see (0.3 + 0.6 is 0.8999...)
             m, solid, g = sm.state(layer, t)
             if m is None: hidden.append((skin, i, t)); continue
             rows.append('{ "%s", %d, %s, %s }' % (skin, i, repr(round(t, 4)), ", ".join("%.7f" % x for x in (m[0] + m[1] + [solid, g]))))

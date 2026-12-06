@@ -75,6 +75,14 @@ def state(layer, t):
         shake = 0.28 * math.sin((s - hit) * 70) * max(0, 1 - (s - hit) / 0.3) if s >= hit else 0
         a = math.radians(layer.get("turn", 0)); solid = min(1, s / 0.05) if s < hit + hold else max(0, 1 - (s - hit - hold) / 0.3)
         return placed(layer["centre"][0] + shake, layer["centre"][1], layer["size"] * size, layer["size"] * size, math.sin(a), -math.cos(a)), solid, g * (math.exp(-(s - hit) / 0.22) if s >= hit else 0)
+    if k == "spray":                                                               # a picture sprayed on at one of its spots: puffs in, holds, fades (graffiti)
+        i, s = since(layer, t); rise, hold, fade = layer["rise"], layer.get("hold", 0), layer.get("fade", 0)
+        if i is None or s >= rise + hold + fade: return None, 0.0, 0.0
+        e = 1 - (1 - min(1, s / rise)) ** 2; s0, s1 = layer["solid"]; g0, g1 = layer["grow"]
+        solid = s0 + (s1 - s0) * e if s < rise else s1 if s < rise + hold else s1 * (1 - (s - rise - hold) / fade)
+        if solid <= 0: return None, 0.0, 0.0
+        x, z, turn = layer["spots"][i % len(layer["spots"])]; a = math.radians(turn); size = layer["size"] * (g0 + (g1 - g0) * e)
+        return placed(x, z, size, size, math.sin(a), -math.cos(a)), solid, g * solid
     raise ValueError(k)
 
 def load(name):
