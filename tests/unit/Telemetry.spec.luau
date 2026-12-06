@@ -94,6 +94,34 @@ function Spec.run()
 		local r = Telemetry.recent[1]
 		assert(r[1] == "PaperShort" and r[2] == 37 and r[3] == "Item - chest sticker | 32-63", r[3])
 	end)
+	test("a match end adds shots and hits (weapons only), deaths by how, seconds per state, the build and the result", function()
+		table.clear(Telemetry.recent)
+		Telemetry.match(nil, { mode = "FFA", folds = 1, assists = 0, damage = 10, zone_points = 0, targets = 0, wins = 0, seconds = 250, byGear = {} }, 2, 5,
+			{ stats = { shots = { pellet = 40, body_standard = 40 }, hits = { pellet = 9 }, deaths = { ram = 2 }, states = { FLYING = 200.4 } },
+			loadout = { body = "body_slim", wings = "wings_2", tail = "tail_1" }, count = 12, humans = 3 })
+		local got = {}
+		for _, r in Telemetry.recent do got[r[1] .. " " .. r[3]] = r[2] end
+		assert(got["WeaponShots Weapon - pellet | Mode - FFA"] == 40 and got["WeaponShots Weapon - body_standard | Mode - FFA"] == nil, "shots")
+		assert(got["WeaponHits Weapon - pellet | Mode - FFA"] == 9, "hits")
+		assert(got["Deaths Cause - ram | Mode - FFA"] == 2 and got["StateSeconds State - FLYING | Mode - FFA"] == 200, "deaths, states")
+		assert(got["BuildFlown Body - body_slim | Wings - wings_2 | Tail - tail_1"] == 1, "build")
+		assert(got["MatchEnd Mode - FFA | Top half | Humans 2-3"] == 4, "result")
+	end)
+	test("join times by device, once each; leaving says what the player was doing", function()
+		table.clear(Telemetry.recent)
+		local me = {}
+		Telemetry.join(me, { times = "game in 0.5, loading screen 2.4, menus 3.1, play screens 3.6, done 8.7", device = "phone touch 750x381" })
+		Telemetry.join(me, { times = "menus 9.9, play screens 9.9", device = "phone" }) -- the second report repeats nothing
+		Telemetry.join({}, { times = "menus 1", device = "toaster" })
+		local lines = {}
+		for _, r in Telemetry.recent do table.insert(lines, r[2] .. " " .. r[3]) end
+		assert(table.concat(lines, ";") == "3.1 Step - Menu | Device - phone;3.6 Step - Play-ready | Device - phone;1 Step - Menu | Device - other", table.concat(lines, ";"))
+		table.clear(Telemetry.recent)
+		Telemetry.left({}, nil)
+		Telemetry.report(me, "screen", "game")
+		Telemetry.left(me, "DESTROYED")
+		assert(Telemetry.recent[1][3] == "Doing - joining" and Telemetry.recent[2][3] == "Doing - destroyed", Telemetry.recent[2][3])
+	end)
 	return output
 end
 return Spec

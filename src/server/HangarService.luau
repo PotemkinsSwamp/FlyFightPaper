@@ -297,7 +297,11 @@ function Service:handle(player,action,value)
   local settings,why=Schema.copy(value);local candidate=Schema.copy(profile);local valid=settings and candidate
   if valid then candidate.settings=settings;valid,why=Schema.validate(candidate,self.catalog) end
   if not valid then warn("Settings refused for player "..player.UserId..": "..tostring(why));self:message(player,"Settings could not be saved.");return end
-  self:enqueue(player,{kind="settings",settings=settings},function(saved) if not saved then self:message(player,"Settings could not be saved.") end end)
+  self:enqueue(player,{kind="settings",settings=settings},function(saved)
+   if not saved then self:message(player,"Settings could not be saved.");return end
+   -- Telemetry: which settings players change (a default worth changing). Keys come from the schema-checked save.
+   for key,new in pairs(settings) do if profile.settings and profile.settings[key]~=new and type(new)~="table" then pcall(Telemetry.event,player,"SettingChanged",1,"Setting - "..key) end end
+  end)
  elseif action=="missionClaim" or action=="missionSwap" then
   if not missionSlot(value) then return end
   self:enqueue(player,{kind=action,list=value.list,index=value.index},function(ok,result,details)

@@ -426,6 +426,15 @@ charts fill about a day after the first event; bots never count):
   refused for too little Paper. **ScreenSeconds** (label `Screen - shop` etc.): seconds on each menu screen, `game` when
   no menu is up (the start of step 3). Screens and looks come from the client (`Report`, the `TelemetryReport` remote):
   only known screen names and items count, at most 40 reports a minute a player.
+- **Step 3, first part** (2026-12-06): at a match's end, per weapon **WeaponShots** and **WeaponHits**; **Deaths**
+  (`Cause - crash / ram / fan / weapon / bounds ...`; fresh planes and leaving don't count); **StateSeconds** (seconds
+  at the desk, taking off, flying, landing, folded: `State - DESK` ...); **BuildFlown** (body, wings, tail); **MatchEnd**
+  (value: minutes active; `Won` / `Top half` / `Bottom half`; humans in the match, banded; in Free-for-all a tie on
+  most folds counts as a win, the game's own rule). **MatchLeft** (minutes in; `How - menu` or `How - left game`).
+  **LeftGame** (`Doing - flying / desk / shop / joining` ...: the menu screen, else the plane's state; `joining`: left
+  before the first menu). **Idle** (a minute with no press, move or tap; `Where - ...`, once per idle stretch).
+  **JoinSeconds** (`Step - Menu` / `Play-ready`, `Device - phone / tablet / pc`, from the load report).
+  **LessonFinished** (`Lesson - ...`, Match Tips too) and **SettingChanged** (`Setting - ...`).
 
 ## Rules (progression and purchases)
 *Moved word for word from the old rulebook (GAME_SPEC.md section 8).*
@@ -472,7 +481,7 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | `src/server/HangarService.luau` | Buying parts, buying and wearing emotes, the practice shop |
 | `src/client/ShopScreen.luau` | Shop cards and tabs, chest families, starter pack, Paper packs, boost and gift buttons. |
 | `src/server/CommerceService.luau` | Real Roblox purchases: receipts, pass checks, buy prompts (off) |
-| `src/server/Telemetry.luau` | The beta's analytics records: match numbers, Paper and XP in and out, levels reached, the shop funnel, looks and tries, Paper short, seconds on screens ([plan](../plan/TELEMETRY-PLAN.md)) |
+| `src/server/Telemetry.luau` | The beta's analytics records: match numbers, Paper and XP in and out, levels reached, the shop funnel, looks and tries, Paper short, seconds on screens, match-end extras, leaving, idle, joins ([plan](../plan/TELEMETRY-PLAN.md)) |
 | `src/client/Report.luau` | Tells the server's telemetry the menu screen shown and how long an unowned card was tried on (MenuController, Hangar) |
 | `src/client/InviteFriends.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): Roblox's invite window and group join window |
 | `src/client/InviteWelcome.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): an invited player's taped-shut chest on the main menu board and their one-time welcome note |

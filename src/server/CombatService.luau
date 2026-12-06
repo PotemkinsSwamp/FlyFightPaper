@@ -261,6 +261,7 @@ function Service:fire(p,mount,now)
  Rules.consume(mount,now)
  mount.heat,mount.cooling=heat,cooling
  if cooling then self:publishHeat(p,now) end
+ if self.onShot then self.onShot(p,weapon.id) end
  return true
 end
 -- `origin`: the shot starts there, aimed at `target`, instead of at the plane's gun (the eraser Pal's erasers).

@@ -25,7 +25,7 @@ local Ranks=require(Root.Shared.Ranks)
 local WALL_GRACE_SECONDS=2 -- ponytail: a fixed grace; move to config/gameplay.json if it needs tuning
 local Runtime={};Runtime.__index=Runtime
 function Runtime.new(flight,combat,bots,profiles,commerce)
- local self=setmetatable({flight=flight,combat=combat,bots=bots,profiles=profiles,joined={},sequence=0,earningCursor=0,clock=0,finished=false,playtimePending=setmetatable({},{__mode="k"}),playtimeTouch=setmetatable({},{__mode="k"})},Runtime)
+ local self=setmetatable({flight=flight,combat=combat,bots=bots,profiles=profiles,joined={},sequence=0,earningCursor=0,clock=0,finished=false,playtimePending=setmetatable({},{__mode="k"}),playtimeTouch=setmetatable({},{__mode="k"}),idleFrom=setmetatable({},{__mode="k"})},Runtime)
  self.matchmaking=require(script.Parent.Matchmaking).new(profiles)
  self.engine=Match.new({clock={now=os.clock},config=Config,economy=Economy,sessionId=Http:GenerateGUID(false):gsub("%-",""):sub(1,12),seed=ServerConfig.round.seed,
   allowStudioTestUsers=Run:IsStudio(),combatDrainState=function() return {through=os.clock(),blocked=false} end})
@@ -51,7 +51,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  self.action.OnServerEvent:Connect(function(player,action,value)
   if type(action)~="string" then return end
   if action=="sendTown" then self.flight:sendTown(player);return end
-  if action=="loadTimes" then LoadLog.save(player,value);return end
+  if action=="loadTimes" then LoadLog.save(player,value);pcall(Telemetry.join,player,value);return end
   if action=="skinsAhead" then -- the skins' background load times (client Hangar.warmSkins), once per visit
    if type(value)=="string" and not player:GetAttribute("SkinsLogged") then player:SetAttribute("SkinsLogged",true);LoadLog.note(player,"skins ahead "..value) end
    return
@@ -158,6 +158,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    local profile=self.profiles:view(player)
    if profile and (self:tutorialRoom() or Schema.TIPS[value]) and not profile.lessons[value] then -- Match Tips: any room
     self.profiles:enqueue(player,{kind="lessonDone",lesson=value},nil,function(ok) if ok then self:sendProfile(player) end end)
+    pcall(Telemetry.event,player,"LessonFinished",1,"Lesson - "..value)
    end
   elseif action=="unlocksSeen" and type(value)=="number" then
    local profile=self.profiles:view(player)
@@ -196,12 +197,23 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  end
  Players.PlayerAdded:Connect(meet);for _,player in Players:GetPlayers() do meet(player) end
  self.hangar.reward=function(...) self:reward(...) end -- (an opened invite chest thanks the inviter: HangarService)
- flight.onRemoved=function(p) if self.engine.phase=="ACTIVE" then self.engine:withdraw(p.id) end end
+ flight.onRemoved=function(p,cause)
+  if self.engine.phase=="ACTIVE" then
+   -- Left a match before its end (telemetry): minutes in, and to the menu or out of the game.
+   local r=self.engine.round
+   if typeof(p.player)=="Instance" and p.identity and not p.practice and r then
+    pcall(Telemetry.event,p.player,"MatchLeft",math.floor((self.engine.now-(r.startedAt or self.engine.now))/60),"Mode - "..tostring(r.mode),cause=="departure" and "How - left game" or "How - menu")
+   end
+   self.engine:withdraw(p.id)
+  end
+ end
  flight.onLaunch=function(player) self:firstMinutes(player,4) end
  combat.onDamage=function(attacker,victim,amount,at,weapon)
   self:combatEvent("weaponDamage",victim,{attacker=attacker.identity,amount=amount},at)
   self:gearCount(attacker,weapon,"damage",amount)
+  self:tally(attacker,"hits",weapon,1)
  end
+ combat.onShot=function(p,weapon) self:tally(p,"shots",weapon,1) end
  flight.onPickup=function(p) local s=self:missionStat(p);if s then s.boosts+=1 end end
  combat.onDeath=function(victim,cause,killer,assists,history,damage,total,finisher,far)
   self:combatDeath(victim,cause,killer,assists,history,damage,total,finisher,far)
@@ -226,6 +238,8 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
  self:combatEvent("lifeEnded",victim,{killer=killer and identity(killer),assists=identities,far=far or nil,reason=cause=="fresh" and "fresh_plane" or cause})
  local function lastWeapon(id) for i=#history,1,-1 do if history[i].attacker==id then return history[i].weapon end end end
  if killer then self:gearCount(self.flight.byId[killer],lastWeapon(killer),"folds",1) end
+ local how=victim.deathHow and victim.deathHow.kind or cause
+ if cause~="fresh" and cause~="vacancy" and cause~="round_end" and how~="left" then self:tally(victim,"deaths",how,1) end
  local folder=killer and self.flight.byId[killer]
  if folder and typeof(folder.player)=="Instance" then
   self:firstMinutes(folder.player,5)
@@ -237,6 +251,12 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
 end
 -- Mission counters the match engine doesn't keep: speed boosts and what each piece of gear did
 -- (folds, assists and damage by the weapon that did it and the parts flown; seconds flown with each piece).
+-- The beta's telemetry counts beside the mission ones (Telemetry.match sends them at the end, never saved): shots and
+-- hits per weapon, deaths by how, seconds in each plane state.
+function Runtime:tally(p,bucket,key,n)
+ local s=key~=nil and self:missionStat(p);if not s then return end
+ s[bucket]=s[bucket] or {};s[bucket][key]=(s[bucket][key] or 0)+n
+end
 function Runtime:missionStat(p)
  if not (p and p.player and p.identity and self.engine.phase=="ACTIVE" and self.missionStats) then return nil end
  local s=self.missionStats[p.id];if not s then s={boosts=0,byGear={}};self.missionStats[p.id]=s end
@@ -779,6 +799,12 @@ end
 -- Roblox game; Roblox itself kicks after 20 idle minutes).
 function Runtime:countPlaytime(player,dt)
  local touched=self.playtimeTouch[player]
+ -- Telemetry: a minute with no press, move or tap, and where (once per idle stretch).
+ if touched and os.clock()-touched>=60 and self.idleFrom[player]~=touched then
+  self.idleFrom[player]=touched
+  local p=self.flight.pilots[player]
+  pcall(Telemetry.idle,player,p and p.model:GetAttribute("State"))
+ end
  if not touched or not Playtime.counts(true,os.clock()-touched) then return end
  local seconds=player:GetAttribute("PlaytimeSeconds")
  -- Past the treasure the time counts toward the next map, up to one whole map.
@@ -854,7 +880,13 @@ function Runtime:queueSettlement()
    -- user each day. pcall: an analytics hiccup must never stop a match's rewards.
    local finisher=row.present and Players:GetPlayerByUserId(row.userId)
    if finisher then pcall(Analytics.LogCustomEvent,Analytics,finisher,"MatchFinished",1,{[Enum.AnalyticsCustomFieldKeys.CustomField01.Name]="Mode - "..tostring(r.mode)}) end
-   if finisher and summary then pcall(Telemetry.match,finisher,summary,table.find(r.result.participants,row),profile and EconomyRules.levelForXP(profile.xpMilli)) end
+   if finisher and summary then
+    local humans=0
+    for _,each in pairs(r.participants) do if each.controllerType=="human" then humans+=1 end end
+    local plane=self.flight.byId and self.flight.byId[row.actorId]
+    pcall(Telemetry.match,finisher,summary,table.find(r.result.participants,row),profile and EconomyRules.levelForXP(profile.xpMilli),
+     {stats=self.missionStats and self.missionStats[row.key],loadout=plane and plane.loadout,count=#r.result.participants,humans=humans})
+   end
    if finisher and profile and profile.statistics then self:firstMinutes(finisher,profile.statistics.matches+6,profile.statistics.matches) end
    self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",deltas={matches=row.present and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills,deaths=row.deaths},missions=summary,devMission=devMission},nil,nil,function(input)
     if not input.missions then return end
@@ -924,6 +956,7 @@ function Runtime:step(dt)
    end
    for _,p in pairs(self.flight.pilots) do
     if p.identity then
+     self:tally(p,"states",p.model:GetAttribute("State"),ServerConfig.round.step_seconds)
      self.engine:observe(p.id,{state=p.model:GetAttribute("State"),protected=self.flight:protected(p,workspace:GetServerTimeNow()),eligible=true,overlay=p.overlay==true,position=p.body.Position})
      if p.player and p.model:GetAttribute("State")=="FLYING" then
       self:gearCount(p,nil,"seconds",ServerConfig.round.step_seconds)

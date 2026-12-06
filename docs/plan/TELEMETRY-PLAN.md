@@ -70,6 +70,10 @@ rate, errors, icon shown versus clicked.
    box is the RobuxBox event, since Paper buys never show it), ItemLooked, ItemTried (Range flights), PaperShort.
    Seen in Play: screens, a shop visit, a look, a too-dear part; the Robux box by unit test only (the shop isn't live).
 3. Time on screens (menu screens done in step 2), idle, zones, leaving, joins; rewards; friends; settings.
+   **First part built 2026-12-06** (shots and hits, deaths by how, time per plane state, build flown, match end and
+   left early, leaving the game, idle, join times, lessons finished, settings changed): seen in a Studio match except
+   shots and hits (unit test). Left: zones, rewards, friends, the fold card and starter pack funnels, report card and
+   fold cam time.
 4. A small reader for the dashboard numbers, once Alan makes an Open Cloud key with analytics read.
 
 ## Alan's answers

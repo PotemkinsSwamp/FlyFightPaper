@@ -8,6 +8,7 @@ local Physics=game:GetService("PhysicsService")
 local Root=RS:WaitForChild("FlyFightPaper")
 local Rules=require(Root.Shared.FlightRules)
 local CombatRules=require(Root.Shared.CombatRules)
+local Telemetry=require(script.Parent.Telemetry)
 local RAM_NEAR_STUDS=60 -- centre to centre; even two of the biggest planes can't touch from further away
 -- A pass between checks counts when the centres came this close in the last RAM_PASS_SECONDS (Rules.closestPass).
 local RAM_PASS_STUDS,RAM_PASS_SECONDS=2.5,.1
@@ -126,7 +127,11 @@ function Service.new()
    self.refillBots=true
   end
  end)
- Players.PlayerRemoving:Connect(function(player) local p=self.pilots[player];if p then self:remove(p,"departure") end end)
+ Players.PlayerRemoving:Connect(function(player)
+  local p=self.pilots[player]
+  pcall(Telemetry.left,player,p and p.model:GetAttribute("State")) -- (what they were doing, before the plane goes)
+  if p then self:remove(p,"departure") end
+ end)
  Run.Heartbeat:Connect(function(dt) local start=os.clock();self:step(dt);self.lastWorkMs=(os.clock()-start)*1000 end)
  Service.active=self
  return self
@@ -315,7 +320,7 @@ function Service:remove(p,cause)
  p.model:Destroy();self.pilots[p.key]=nil;self.byId[p.id]=nil;self.seats[p.seat]=nil
  if p.tallyWatch then p.tallyWatch:Disconnect() end
  self.desks[p.seat]:SetAttribute("TallyMarks",nil)
- if self.onRemoved then self.onRemoved(p) end
+ if self.onRemoved then self.onRemoved(p,cause) end
  -- A lesson's targets and Pal go with their player.
  for _,other in pairs(self.pilots) do if other.foeOf==p.id then self:remove(other,cause) end end
 end

@@ -51,7 +51,8 @@ end
 
 -- One player's numbers at the end of a match (the givens: folds, assists, damage, zone points, targets, place), each
 -- with its band; then each weapon's folds, damage and seconds. summary: RoundRuntime:missionSummary's table.
-function Telemetry.match(player, summary, place, level)
+-- extra (step 3): stats = RoundRuntime:tally's counts (shots, hits, deaths, states), loadout, count (places), humans.
+function Telemetry.match(player, summary, place, level, extra)
 	local mode, levels = "Mode - " .. tostring(summary.mode), "Level " .. Telemetry.band(level or 1)
 	for _, each in { { "MatchFolds", summary.folds }, { "MatchAssists", summary.assists }, { "MatchDamage", summary.damage },
 		{ "MatchZonePoints", summary.zone_points }, { "MatchTargets", summary.targets } } do
@@ -65,6 +66,19 @@ function Telemetry.match(player, summary, place, level)
 		Telemetry.event(player, "WeaponDamage", g.damage or 0, "Weapon - " .. gear, mode)
 		Telemetry.event(player, "WeaponSeconds", g.seconds or 0, "Weapon - " .. gear, mode)
 	end
+	extra = extra or {}
+	local s = extra.stats or {}
+	for _, each in { { "WeaponShots", s.shots }, { "WeaponHits", s.hits } } do
+		for gear, n in each[2] or {} do
+			if WEAPONS[gear] then Telemetry.event(player, each[1], n, "Weapon - " .. gear, mode) end
+		end
+	end
+	for how, n in s.deaths or {} do Telemetry.event(player, "Deaths", n, "Cause - " .. how, mode) end
+	for state, seconds in s.states or {} do Telemetry.event(player, "StateSeconds", math.floor(seconds), "State - " .. state, mode) end
+	local l = extra.loadout
+	if l then Telemetry.event(player, "BuildFlown", 1, "Body - " .. tostring(l.body), "Wings - " .. tostring(l.wings), "Tail - " .. tostring(l.tail)) end
+	local result = summary.wins == 1 and "Won" or place and extra.count and place <= extra.count / 2 and "Top half" or "Bottom half"
+	Telemetry.event(player, "MatchEnd", math.floor((summary.seconds or 0) / 60), mode, result, "Humans " .. Telemetry.band(extra.humans or 1))
 end
 
 -- Where Paper and XP come from and go to, in plain words (the dashboard's item), and Roblox's transaction type.
@@ -138,6 +152,38 @@ function Telemetry.report(player, kind, a, b)
 	elseif kind == "look" and item(a) and type(b) == "number" and b == b then
 		Telemetry.event(player, "ItemLooked", math.clamp(math.floor(b), 0, 600), "Item - " .. a)
 		Telemetry.shopStep(player, 2)
+	end
+end
+
+-- What a player is doing now, for the idle and leaving records: the menu screen, else the plane's state.
+local function doing(s, planeState)
+	return string.lower(tostring(s.screen ~= nil and s.screen ~= "game" and s.screen or planeState or s.screen or "joining"))
+end
+-- No press, move or tap for a minute (RoundRuntime, from the client's "here" notes), once per idle stretch.
+function Telemetry.idle(player, planeState)
+	Telemetry.event(player, "Idle", 1, "Where - " .. doing(state(player), planeState))
+end
+-- Leaving the game (FlightService, before the plane goes): what they were doing, and the last screen's seconds.
+-- "joining": they left before the first menu showed.
+function Telemetry.left(player, planeState)
+	local s = state(player)
+	Telemetry.event(player, "LeftGame", 1, "Doing - " .. doing(s, planeState))
+	if s.screen then Telemetry.event(player, "ScreenSeconds", math.floor(os.clock() - s.since), "Screen - " .. s.screen) end
+	players[player] = nil
+end
+-- Join times (the client's load report, sent up to twice): seconds to the menu and to Play-ready, by device kind.
+local DEVICES = { phone = true, tablet = true, pc = true }
+function Telemetry.join(player, report)
+	if type(report) ~= "table" or type(report.times) ~= "string" then return end
+	local s = state(player)
+	local kind = type(report.device) == "string" and report.device:match("^(%a+)")
+	kind = DEVICES[kind] and kind or "other"
+	for _, step in { { "menus", "Menu" }, { "play screens", "Play-ready" } } do
+		local seconds = tonumber(report.times:match(step[1] .. " ([%d%.]+)"))
+		if seconds and not s[step[2]] then
+			s[step[2]] = true
+			Telemetry.event(player, "JoinSeconds", math.floor(seconds * 10) / 10, "Step - " .. step[2], "Device - " .. kind)
+		end
 	end
 end
 
