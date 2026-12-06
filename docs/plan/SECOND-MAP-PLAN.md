@@ -42,8 +42,11 @@ underneath: a 58-stud lane above the fog), four middle benches carrying lab-made
 microscope, test-tube rack, petri-dish stack, measuring cylinders, horseshoe-magnet arch, battery tower, element-block
 tower, funnel tower) plus the town's notebook tower and pencil cup, a ruler and a rubber-tube bridge, three lab carts,
 the skeleton, a tall cabinet, a stepladder and a floor fan as islands in the fog. Each piece is tagged with how it
-gets made: Tripo model made, plain parts, Creator Store first, or reuse from the town. A sketch for Alan's notes,
-not decided.
+gets made: Tripo model made, plain parts, Creator Store first, or reuse from the town. Alan's notes on it (2026-12-05): "pretty good", but denser. Done in
+the second version: a big island table between each service bench and the volcano, packed with buildings (thermometer
+spire, magnifying-glass ring, dropper tower, globe, crystal tower, pipette rack, and the town's book-stack spire and
+tape-roll tower); four small buildings on the centre table's corners, clear of both tunnel mouths; more hanging from
+the ceiling (DNA helix, solar-system mobile, a periodic-table banner). Still a sketch: the pieces are suggestions.
 
 ## Moving pieces (ideas, each needs a how-it-works note and Alan's OK before any build)
 - **The floor** (Alan: "the ground space is almost negative space"; picked both, 2026-12-05): **dry-ice fog** lies low
@@ -90,6 +93,8 @@ stools, cabinets, sinks and taps, test-tube racks, rulers.
 
 ## Still open
 - Day 1 or Update 1.
+- The floor fan as a gust to ride (asked 2026-12-05, no answer yet).
+- Neighbouring rooms seen through the windows, and a fly-across animation between maps: backlog ([ideas](IDEAS.md)).
 - Size and layout of the lab (how big beside the town, where the lanes run).
 - The steam beakers: how strong, how often, whether they are in at launch.
 - The hangar on a lab bench: the same desk hangar standing on the bench top, spaced so neighbours don't touch.
