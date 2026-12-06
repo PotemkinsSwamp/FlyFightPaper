@@ -213,22 +213,31 @@ def plaid():
     return col * (0.93 + 0.07 * ((px - py) % 4 < 2))[..., None]
 
 def denim():
-    """Faded blue jeans: fine diagonal twill, lighter worn patches, double orange stitching down each side of the body
-    and along the wings, a lighter patch stitched on one wing and on one side."""
-    tw = 0.9 + 0.12 * (((px - py) % 5) < 2.5)
-    fade = noise(140, 81, 3)
-    col = (rgb("#34557F") * (1 - fade[..., None] * 0.6) + rgb("#7C9CC2") * fade[..., None] * 0.6) * tw[..., None]
-    sew = rgb("#E08A2C"); dash = (np.where(SIDE, Z, np.where(FRONT, X, Z)) * K % 10) < 6
-    def seam(dist): return (np.abs(dist - 0.0) < 0.035) | (np.abs(dist - 0.12) < 0.035)
+    """Faded blue jeans: indigo twill you can see, lighter worn streaks along the plane, double orange stitching down
+    each side of the body, a stitched back pocket with two copper rivets on each wing, a lighter patch on one side.
+    (The first pass ran long dashed seams down the wings: on a plane they read as runway markings.)"""
+    tw = 0.86 + 0.2 * (((px - py) % 6) < 3)                                   # twill ridges
+    a, b = np.where(SIDE, Y, X), np.where(FRONT, Y, Z)
+    streak = noise(40, 82, 2) * 0.6 + 0.4 * (np.sin(a * 2.2 + 3 * noise(200, 83, 1)) * 0.5 + 0.5)
+    fade = np.clip((streak - 0.45) * 1.8, 0, 1) * (0.5 + 0.5 * noise(160, 81, 2))
+    col = (rgb("#22406E") * (1 - fade[..., None]) + rgb("#8AA6C8") * fade[..., None]) * tw[..., None]
+    sew, rivet = rgb("#E3902E"), rgb("#B8733A")
+    def dashed(dist, along): return (np.abs(dist) < 0.035) & ((along * K % 10) < 6)
     top = ~SIDE & ~FRONT
-    lines = top & (seam(np.abs(X) - 0.85) | seam(np.abs(X) - 4.0)) | SIDE & seam(Y - 0.5)
-    patch_t = top & (X > -6.0) & (X < -3.6) & (Z > 0.2) & (Z < 2.6)
-    patch_s = SIDE & (Z > 1.0) & (Z < 3.2) & (Y > -0.2) & (Y < 0.9)
-    patch = patch_t | patch_s
-    col = pick(patch, rgb("#5F84B2") * tw[..., None], col)
-    edge = (patch_t & ((np.minimum(X + 6.0, -3.6 - X) < 0.08) | (np.minimum(Z - 0.2, 2.6 - Z) < 0.08))) | \
-           (patch_s & ((np.minimum(Z - 1.0, 3.2 - Z) < 0.08) | (np.minimum(Y + 0.2, 0.9 - Y) < 0.08)))
-    return pick((lines | edge) & dash, sew, col)
+    stitch = top & (dashed(np.abs(X) - 0.85, Z) | dashed(np.abs(X) - 0.97, Z)) | SIDE & (dashed(Y - 0.5, Z) | dashed(Y - 0.38, Z))
+    # back pocket: a five-sided shape, 2.2 studs wide, on each wing (|x| 3.2..5.4, z 0.0..2.4, pointed at the back)
+    u, w = np.abs(X) - 4.3, Z - 0.0
+    inside = top & (np.abs(u) < 1.1) & (w > 0) & (w < 2.4 - 0.5 * np.abs(u) / 1.1)
+    ring = top & (np.abs(u) < 1.1) & (w > -0.06) & (w < 2.46 - 0.5 * np.abs(u) / 1.1) & ~(
+        (np.abs(u) < 1.0) & (w > 0.08) & (w < 2.32 - 0.5 * np.abs(u) / 1.1))
+    col = pick(inside, col * 0.9, col)
+    stitch |= ring & (((np.abs(u) + w) * K % 9) < 5.5)
+    dots = top & ((np.hypot(np.abs(u) - 1.0, w - 0.12) < 0.09))
+    patch = SIDE & (Z > 1.0) & (Z < 3.2) & (Y > -0.2) & (Y < 0.9)
+    col = pick(patch, rgb("#6F90BA") * tw[..., None], col)
+    edge = patch & ((np.minimum(Z - 1.0, 3.2 - Z) < 0.08) | (np.minimum(Y + 0.2, 0.9 - Y) < 0.08))
+    stitch |= edge & ((np.where(np.minimum(Z - 1.0, 3.2 - Z) < 0.08, Y, Z) * K % 9) < 5.5)
+    return pick(dots, rivet, pick(stitch, sew, col))
 
 def notebook_doodles():
     """Soft yellow lined notebook paper (blue rules across the plane, a red margin down the body) covered in blue and
