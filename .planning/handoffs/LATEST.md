@@ -1,10 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current beta handoff](handoff-2026-12-05-beta-lane-looks-robux-prices-tape.md)
+[Current beta handoff](handoff-2026-12-05-2225-beta-lane-weapons-tape-fit-mastery-next.md)
 
-START HERE: Looks are Robux only or chests; prices set (skins 49/199/599/999, trails 49/149/449); buy row and tape lines checked in Play; tests 855/855. Next: the weapon mastery plan for Alan's OK, then the beta musts.
+START HERE: Looks Robux only or chests, prices set; tape lines fit the visible paper (rule in the design skill); tests 855/855. Next: the weapon mastery plan for Alan's OK, then the beta musts.
 
-Previous: [handoff-2026-12-05-beta-lane-roadmap-approved-earning-halved.md](handoff-2026-12-05-beta-lane-roadmap-approved-earning-halved.md)
+Previous: [handoff-2026-12-05-beta-lane-looks-robux-prices-tape.md](handoff-2026-12-05-beta-lane-looks-robux-prices-tape.md)
 
 Skins lane (side session) -> handoff-2026-11-15-skins-lane-dragon-whole-body-round-14.md
 ★ START HERE (skins): The whole Dragon is built as `.planning/skins/dragon/body-fable/round-14/` (3,334 triangles; picture `body-fable/sheet-vs-model.jpg`). Alan has seen it: "still a lot of problems"; he will give a new list. Next: build his list as round 15 and show him the sheet beside the model, what is still short first. Holds: upload, Save to File, publish, Studio.
