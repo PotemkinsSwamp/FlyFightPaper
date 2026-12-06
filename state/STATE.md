@@ -1,6 +1,6 @@
 # Since Alan last checked (2026-12-06, about 04:00)
 - **Streak save done:** your OK'd paper-chain picture is on 7 new products ("Save Streak: 1 Day" ... "7 Days", 25-175 R$), on Roblox **off sale**. The Save button on the "You missed N days" note now opens Roblox's buy box for the right one, and the purchase saves the streak and opens today's gift (checked in Play as a practice buy). Tests 880/880 in Play.
-- **Eight new Common skins in the game** (skins lane): Skins tab, Skin chests, products off sale at 49. **Place save needed** to keep the made-ahead looks in Studio (your go). Next there: the four Rares repainted.
+- **Eight new Common skins in the game** (skins lane): Skins tab, Skin chests, products off sale at 49. **Place save needed** to keep the made-ahead looks in Studio (your go). The four Rares repainted by Codex: you turned them down as too busy; Graffiti becomes Fly, Fight, Paper sprayed on letter by letter (your pick). Third try next.
 - **Next:** new booster concepts with you (all three redone before the beta). Place not saved since v1488 (scripts only; your go).
 # Now: finish the game for the beta
 The five finished Legendary skins and matching trails are installed. The two Mythicals include their trails. The four other Legendary ideas (Bumblebee, Rocket, Mech and Pirate) are concepts. Speed: the 54.5 fps worst case (12 Galaxy + 12 Circuit Trace) was measured while Alan's PC ran at full CPU and memory, so it isn't a real worry (Alan 2026-11-19).
