@@ -74,6 +74,45 @@ Sources: [Rivals emotes](https://bloxodes.com/wiki/rivals/emotes), [Rivals shop]
 [Fortnite 200](https://www.sportskeeda.com/fortnite/top-5-fortnite-emotes-cost-200-vbucks); Rivals skins and Robux
 per dollar from [pricing research](../research/PRICING-RESEARCH-2026-10-18.md).
 
+## Earning emotes (draft, 2026-12-05)
+**Status:** draft for Alan's OK; no code. Replaces the Paper prices above (Alan 2026-12-05: Paper buys parts and chests
+only, emotes are Robux or earned: [decision](../decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md)).
+
+**What the player sees:** each paid emote's card shows its task and a progress bar ("412 / 1,000 planes folded"); the
+emote unlocks itself when the bar fills, with the usual "is yours!" note. The Robux button stays beside it ("skip").
+The Paper button goes. Counting starts when this ships (nobody owns one bought with Paper outside Studio).
+
+**Moment and principle:** a player browsing emotes wants one they can't afford: a visible, shrinking gap pulls them to
+play on (goal-gradient, P10, medium), and Robux then buys time, not the emote.
+
+| Emote (Robux) | Task, tied to what it does | Average play (bot averages) |
+|---|---|---|
+| Camera Flick (599) | Win 60 matches (later: ramming, once planes collide) | about 20 h |
+| Magician (599) | 1,100 assists (the trick nobody sees) | about 20 h |
+| Fold It Up (599) | Fold 2,000 planes | about 20 h |
+| Book Kicker (449) | 28,000 zone points (holding the top) | about 10 h |
+| Skeet Shoot (449) | Fold 1,000 planes | about 10 h |
+| Bubblegum (449) | Deal 150,000 damage (pops) | about 10 h |
+| A+ (299) | Win 15 matches (top of the class) | about 5 h |
+| Nap (249) | Play on 10 different days | 10 days |
+| Doodler (249) | Pick up 100 Paper targets | about 6 h |
+| Test Flight (249) | Fly 6 hours in matches | 6 h |
+| Next One (149) | Play 25 matches | about 3 h |
+| So Close (149) | Finish 2nd or 3rd 8 times | about 3 h (guess) |
+| Sneaky Toss (149) | Fold 300 planes | about 3 h |
+| Sore Loser (149) | Get folded 300 times | about 3 h (guess) |
+
+Averages per match from `config/missions.json` (bots: 12 folds, 7 assists, 1,800 damage, 350 zone points, 2 targets,
+0.36 wins, 7 minutes; about 8 matches an hour). One fold counts for every fold task at once, so tasks fill side by side:
+an average player (1 hour a day) would have all 14 in about 3 weeks. If that is too quick, double the top row.
+
+**How we'll know:** count unlocks per emote and Robux skips per emote (Roblox's sales page); none counted today. Undo
+sign: almost nobody unlocks a top emote in the beta's first month, or the skips never sell.
+
+**Building it (after his OK):** new saved lifetime counters beside `statistics` (folds, assists, damage, zone points,
+targets, 2nd/3rd, minutes, days played), counted from the same match events missions use; an unlock rule with unit
+tests; the shop card's bar; the Paper price and `emotePurchase` removed.
+
 ## Claude's calls, his to reverse
 - The TV is off when the menu opens and switches off after each emote (no frozen last pose).
 - The black school TV of his photos 1, 2 and 4, not the wood one.
