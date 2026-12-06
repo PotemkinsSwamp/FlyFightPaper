@@ -12,7 +12,12 @@
 - **The middle bench tops carry the kid-built lab buildings** and bridges, like the town on the classroom floor.
 - **The floor: both** dry-ice fog low over the floor (a plane flying in it suffers, so the fight stays up top) **and
   islands** that stand up out of it: a cart with things on top, the skeleton, a tall cabinet. How the fog hurts a plane
-  waits on a how-it-works note (plan page).
+  waits on a how-it-works note (plan page). You can't hide in the fog: after a second it soaks the plane.
+- **The lab's special area is the class hamster's habitat** (not more vents, not a safe path through the fog, not a
+  cave inside the volcano: "too much"): tubes from the cage dive under the fog and pop up in 3-4 asymmetric places;
+  nothing big high up in the room. The cage never blocks a hangar.
+- **Upward fans like the town's, in the middle of the two big islands**; no beaker updrafts (players would have to
+  learn that a beaker acts as a fan). The fire extinguisher (shoot it for a cloud) stays.
 
 ## Why
 - Alan's own picture of a science lab is benches, stools and cabinets, not a themed copy of the town ("it relied too
