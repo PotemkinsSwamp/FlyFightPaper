@@ -150,7 +150,7 @@ function Spec.run()
    local f=fixture({setup=function(p)p.boosts.paperSeconds=multiplier==2 and 900 or 0 end})
    local capture=f.service:producerCapture("user").value;assert(capture.paper==multiplier)
    local paid=f:apply({kind="contribution",points=101,multipliers=capture})
-   local credited=36663*multiplier
+   local credited=18382*multiplier
    assert(paid.status=="ok" and paid.value.paperMilli==credited,paid.code)
    assert(f.profile.Data.paperMilli==credited and f.profile.Data.earnedPaperMilli==credited and f.profile.Data.purchasedPaperMilli==0)
    assert(f.profile.Data.paperJarMilli==math.floor(credited/4) and f.player.attributes.PaperJar==math.floor(credited/4000))
@@ -168,11 +168,11 @@ function Spec.run()
   end
  end)
  test("contributions and final bonuses cap the jar without capping normal Paper",function()
-  local cap=EconomyConfig.paper_jar.cap_paper*Economy.MILLI;assert(cap==10000000 and EconomyConfig.paper_jar.share==0.25)
+  local cap=EconomyConfig.paper_jar.cap_paper*Economy.MILLI;assert(cap==5000000 and EconomyConfig.paper_jar.share==0.25)
   for _,input in ipairs({{kind="contribution",points=100},{kind="finalBonus",finalPaper=90,finalXP=120}}) do
    local f=fixture({setup=function(p)p.paperJarMilli=cap-1 end});input.multipliers={paper=2,xp=1}
    local first=f:apply(input);assert(first.status=="ok" and f.profile.Data.paperJarMilli==cap)
-   local second=f:apply(input);assert(second.status=="ok" and f.profile.Data.paperJarMilli==cap and f.player.attributes.PaperJar==10000)
+   local second=f:apply(input);assert(second.status=="ok" and f.profile.Data.paperJarMilli==cap and f.player.attributes.PaperJar==5000)
    assert(f.profile.Data.paperMilli==first.value.paperMilli+second.value.paperMilli)
   end
  end)
@@ -183,7 +183,7 @@ function Spec.run()
    local after=Schema.canonical(f.profile.Data);local replay=f.service:apply("user",op)
    assert(replay.status=="ok" and replay.value.paperMilli==paid.value.paperMilli and Schema.canonical(f.profile.Data)==after)
   end
-  assert(f.profile.Data.paperJarMilli==63150)
+  assert(f.profile.Data.paperJarMilli==54100)
  end)
  test("daily gifts packs starter Paper and direct purchased Paper never fill the jar",function()
   for _,kind in ipairs({"dailyGift","pack","starter","purchased"}) do
@@ -209,12 +209,12 @@ function Spec.run()
    f:rejoin();assert(f.profile.Data.paperJarMilli==fraction)
    assert(f:apply({kind="contribution",points=100,multipliers={paper=1,xp=1}}).status=="ok")
    local filled=f.profile.Data.paperJarMilli
-   assert(filled==fraction+9075 and f.player.attributes.PaperJar==math.floor(filled/1000))
+   assert(filled==fraction+4550 and f.player.attributes.PaperJar==math.floor(filled/1000))
    assert(f:receipt("paper_jar").value.type=="ReceiptAlreadyGranted" and f.profile.Data.paperJarMilli==filled)
    assert(f.player.attributes.BuysToday==1)
   end
  end)
- test("practice jars under 3,000 Paper refuse but real receipts grant what is there and record a buy",function()
+ test("practice jars under 1,500 Paper refuse but real receipts grant what is there and record a buy",function()
   for _,fraction in ipairs({0,999}) do
    local f=fixture({mock=true,setup=function(p)p.paperJarMilli=fraction;p.paperMilli=Economy.MAX_SAFE_INTEGER end})
    local before=Schema.canonical(f.profile.Data)
@@ -525,33 +525,33 @@ function Spec.run()
   local profiles={view=function()return f.service:view("user").value end}
   local commerce={prompt=function()calls+=1;return false,"jar_low" end}
   local hangar=Hangar.new({catalog=f.catalog},profiles,commerce)
-  for _,amount in ipairs({0,999,2999999}) do
+  for _,amount in ipairs({0,999,1499999}) do
    f.profile.Data.paperJarMilli=amount;hangar:handle(f.player,"buyProduct","paper_jar")
-   assert(calls==0 and f.player.attributes.MenuMessage=="Your Paper jar breaks at 3,000 Paper. Play a match to fill it.")
+   assert(calls==0 and f.player.attributes.MenuMessage=="Your Paper jar breaks at 1,500 Paper. Play a match to fill it.")
   end
   f.profile.Data.paperJarMilli=3000000;hangar:handle(f.player,"buyProduct","paper_jar")
-  assert(calls==1 and f.player.attributes.MenuMessage=="Your Paper jar breaks at 3,000 Paper. Play a match to fill it.")
+  assert(calls==1 and f.player.attributes.MenuMessage=="Your Paper jar breaks at 1,500 Paper. Play a match to fill it.")
  end)
  test("Hangar practice jars refuse empty and racing buys and enqueue only the jar kind",function()
   local f=fixture({mock=true});local inputs={};local race=false
   local profiles={mock=true,view=function()return f.service:view("user").value end}
   function profiles:enqueue(_,input,_,callback)
    table.insert(inputs,assert(Schema.copy(input)))
-   if race then f.profile.Data.paperJarMilli=2999999 end
+   if race then f.profile.Data.paperJarMilli=1499999 end
    local saved=f:apply(input);callback(saved.status=="ok",saved.value or saved.code);return true
   end
   local hangar=Hangar.new({catalog=f.catalog},profiles)
-  for _,amount in ipairs({0,999,2999999}) do
+  for _,amount in ipairs({0,999,1499999}) do
    f.profile.Data.paperJarMilli=amount;hangar:handle(f.player,"mockProduct","paper_jar")
-   assert(#inputs==0 and f.player.attributes.MenuMessage=="Your Paper jar breaks at 3,000 Paper. Play a match to fill it.")
+   assert(#inputs==0 and f.player.attributes.MenuMessage=="Your Paper jar breaks at 1,500 Paper. Play a match to fill it.")
   end
   f.profile.Data.paperJarMilli=3000000;hangar:handle(f.player,"mockProduct","paper_jar")
   assert(#inputs==1 and Schema.canonical(inputs[1])==Schema.canonical({kind="paperJar"}))
   assert(f.profile.Data.paperMilli==3000000 and f.profile.Data.paperJarMilli==0 and f.player.attributes.BuysToday==1)
   assert(f.player.attributes.MenuMessage=="Development simulation complete. No real purchase.")
   race=true;f.profile.Data.paperJarMilli=3000000;hangar:handle(f.player,"mockProduct","paper_jar")
-  assert(#inputs==2 and f.profile.Data.paperMilli==3000000 and f.profile.Data.paperJarMilli==2999999 and f.player.attributes.BuysToday==1)
-  assert(f.player.attributes.MenuMessage=="Your Paper jar breaks at 3,000 Paper. Play a match to fill it.")
+  assert(#inputs==2 and f.profile.Data.paperMilli==3000000 and f.profile.Data.paperJarMilli==1499999 and f.player.attributes.BuysToday==1)
+  assert(f.player.attributes.MenuMessage=="Your Paper jar breaks at 1,500 Paper. Play a match to fill it.")
  end)
  return result
 end

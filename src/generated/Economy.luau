@@ -6,7 +6,7 @@ return JSONTypes.map({
     ["bot_reward_factor"] = 1.0,
     ["completion_min_active_seconds"] = 120,
     ["completion_min_qualifying_events"] = 3,
-    ["completion_paper"] = 90,
+    ["completion_paper"] = 45,
     ["completion_xp"] = 120,
     ["control_personal_points_max_per_match"] = 1920,
     ["currency_rounding"] = "sum exact internal milli-units, floor credited integer, retain residual",
@@ -48,19 +48,19 @@ return JSONTypes.map({
         }),
         ["rewards"] = JSONTypes.array({
             [1] = JSONTypes.map({
-                ["paper"] = 200,
+                ["paper"] = 100,
             }),
             [2] = JSONTypes.map({
-                ["paper"] = 250,
+                ["paper"] = 125,
             }),
             [3] = JSONTypes.map({
                 ["xp_seconds"] = 900,
             }),
             [4] = JSONTypes.map({
-                ["paper"] = 300,
+                ["paper"] = 150,
             }),
             [5] = JSONTypes.map({
-                ["paper"] = 350,
+                ["paper"] = 175,
             }),
             [6] = JSONTypes.map({
                 ["paper_seconds"] = 900,
@@ -69,19 +69,19 @@ return JSONTypes.map({
                 ["chest"] = "paper",
             }),
             [8] = JSONTypes.map({
-                ["paper"] = 400,
+                ["paper"] = 200,
             }),
             [9] = JSONTypes.map({
-                ["paper"] = 450,
+                ["paper"] = 225,
             }),
             [10] = JSONTypes.map({
                 ["xp_seconds"] = 1800,
             }),
             [11] = JSONTypes.map({
-                ["paper"] = 500,
+                ["paper"] = 250,
             }),
             [12] = JSONTypes.map({
-                ["paper"] = 550,
+                ["paper"] = 275,
             }),
             [13] = JSONTypes.map({
                 ["paper_seconds"] = 1800,
@@ -90,19 +90,19 @@ return JSONTypes.map({
                 ["chest"] = "sticker",
             }),
             [15] = JSONTypes.map({
-                ["paper"] = 600,
+                ["paper"] = 300,
             }),
             [16] = JSONTypes.map({
-                ["paper"] = 650,
+                ["paper"] = 325,
             }),
             [17] = JSONTypes.map({
                 ["xp_seconds"] = 2700,
             }),
             [18] = JSONTypes.map({
-                ["paper"] = 700,
+                ["paper"] = 350,
             }),
             [19] = JSONTypes.map({
-                ["paper"] = 750,
+                ["paper"] = 375,
             }),
             [20] = JSONTypes.map({
                 ["paper_seconds"] = 2700,
@@ -111,19 +111,19 @@ return JSONTypes.map({
                 ["chest"] = "blue_ribbon",
             }),
             [22] = JSONTypes.map({
-                ["paper"] = 800,
+                ["paper"] = 400,
             }),
             [23] = JSONTypes.map({
-                ["paper"] = 850,
+                ["paper"] = 425,
             }),
             [24] = JSONTypes.map({
                 ["xp_seconds"] = 3600,
             }),
             [25] = JSONTypes.map({
-                ["paper"] = 900,
+                ["paper"] = 450,
             }),
             [26] = JSONTypes.map({
-                ["paper"] = 950,
+                ["paper"] = 475,
             }),
             [27] = JSONTypes.map({
                 ["paper_seconds"] = 3600,
@@ -155,66 +155,66 @@ return JSONTypes.map({
         ["max_friends"] = 5,
         ["paper_per_friend"] = 0.1,
     }),
-    ["full_refold_cost_paper"] = 120,
+    ["full_refold_cost_paper"] = 60,
     ["initial_level"] = 1,
     ["initial_paper"] = 0,
     ["initial_total_xp"] = 0,
     ["level_cap"] = 50,
     ["paper_jar"] = JSONTypes.map({
-        ["cap_paper"] = 10000,
-        ["min_break_paper"] = 3000,
+        ["cap_paper"] = 5000,
+        ["min_break_paper"] = 1500,
         ["share"] = 0.25,
     }),
-    ["paper_per_point"] = 0.363,
+    ["paper_per_point"] = 0.182,
     ["playtime"] = JSONTypes.map({
         ["_comment"] = "docs/plan/PLAYTIME-REWARDS-PLAN.md (Alan 2026-12-01): 16 stops every 4 minutes, the treasure at 64; the map starts over when the treasure is opened, or on a join after away_seconds away with no treasure waiting.",
         ["boost_covered_paper_per_hour"] = 2000,
         ["box_seconds"] = 240,
         ["boxes"] = JSONTypes.array({
             [1] = JSONTypes.map({
-                ["paper"] = 25,
+                ["paper"] = 15,
             }),
             [2] = JSONTypes.map({
                 ["xp_seconds"] = 300,
             }),
             [3] = JSONTypes.map({
-                ["paper"] = 25,
+                ["paper"] = 15,
             }),
             [4] = JSONTypes.map({
-                ["paper"] = 100,
+                ["paper"] = 50,
             }),
             [5] = JSONTypes.map({
-                ["paper"] = 25,
+                ["paper"] = 15,
             }),
             [6] = JSONTypes.map({
                 ["xp_seconds"] = 300,
             }),
             [7] = JSONTypes.map({
-                ["paper"] = 25,
+                ["paper"] = 15,
             }),
             [8] = JSONTypes.map({
                 ["paper_seconds"] = 300,
             }),
             [9] = JSONTypes.map({
-                ["paper"] = 50,
+                ["paper"] = 25,
             }),
             [10] = JSONTypes.map({
                 ["xp_seconds"] = 300,
             }),
             [11] = JSONTypes.map({
-                ["paper"] = 50,
+                ["paper"] = 25,
             }),
             [12] = JSONTypes.map({
-                ["paper"] = 150,
+                ["paper"] = 75,
             }),
             [13] = JSONTypes.map({
-                ["paper"] = 50,
+                ["paper"] = 25,
             }),
             [14] = JSONTypes.map({
                 ["xp_seconds"] = 300,
             }),
             [15] = JSONTypes.map({
-                ["paper"] = 50,
+                ["paper"] = 25,
             }),
             [16] = JSONTypes.map({
                 ["chest"] = true,
@@ -272,9 +272,9 @@ return JSONTypes.map({
         ["max_add_seconds"] = 600,
     }),
     ["podium_paper_by_place"] = JSONTypes.array({
-        [1] = 30,
-        [2] = 20,
-        [3] = 10,
+        [1] = 15,
+        [2] = 10,
+        [3] = 5,
     }),
     ["podium_xp_by_place"] = JSONTypes.array({
         [1] = 45,
@@ -305,7 +305,7 @@ return JSONTypes.map({
         ["completion"] = true,
         ["control_points"] = 0,
         ["eliminations"] = 6,
-        ["expected_podium_paper"] = 10,
+        ["expected_podium_paper"] = 5,
         ["expected_podium_xp"] = 15,
         ["expected_win_fraction"] = 0.5,
         ["optional_refold_every_matches"] = 3,
@@ -331,7 +331,7 @@ return JSONTypes.map({
         ["paper_per_mark"] = 0.01,
         ["top_fraction"] = 0.5,
     }),
-    ["win_paper"] = 40,
+    ["win_paper"] = 20,
     ["win_xp"] = 60,
     ["xp_next_level_base"] = 200,
     ["xp_next_level_power"] = 1.5,

@@ -70,7 +70,7 @@ function Spec.run()
 		for index, id in {"dragon", "origami_crane"} do
 			assert(Looks.drawChest(chest, function(n) return n == 2 and index or n end) == id)
 		end
-		assert(Looks.duplicateRefund("galaxy") == 560 and Looks.duplicateRefund("origami_crane") == 6000)
+		assert(Looks.duplicateRefund("galaxy") == 280 and Looks.duplicateRefund("origami_crane") == 3000)
 	end)
 	test("looks config and item identities are cached frozen and match the approved prices", function()
 		local cfg = Looks.config()

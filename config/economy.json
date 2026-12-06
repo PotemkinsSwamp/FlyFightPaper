@@ -26,17 +26,17 @@
     "prop": 2,
     "prop_points_max_per_participation": 20
   },
-  "paper_per_point": 0.363,
+  "paper_per_point": 0.182,
   "xp_per_point": 0.68,
-  "completion_paper": 90,
+  "completion_paper": 45,
   "completion_xp": 120,
   "stayed_xp": 60,
-  "win_paper": 40,
+  "win_paper": 20,
   "win_xp": 60,
   "podium_paper_by_place": [
-    30,
-    20,
-    10
+    15,
+    10,
+    5
   ],
   "podium_xp_by_place": [
     45,
@@ -49,7 +49,7 @@
   "damage_engagement_idle_seconds": 5,
   "bot_reward_factor": 1.0,
   "control_personal_points_max_per_match": 1920,
-  "full_refold_cost_paper": 120,
+  "full_refold_cost_paper": 60,
   "boost_bonus_affects_score": false,
   "currency_rounding": "sum exact internal milli-units, floor credited integer, retain residual",
   "first_fold_gift": {
@@ -68,10 +68,10 @@
   "daily_gift": {
     "_comment": "docs/plan/DAILY-GIFT-PLAN.md (Alan 2026-12-01): one gift a UTC day, opened by the day's first properly played match; 28 days that climb, then round from loop_from_day. A missed day can be saved (free every free_save_days, else save_robux_per_day each, up to max_saved_days); a miss not saved moves the row back back_days (never below day 1). The ladder row used is the last one whose rank is at most the player's prestige.",
     "rewards": [
-      {"paper": 200}, {"paper": 250}, {"xp_seconds": 900}, {"paper": 300}, {"paper": 350}, {"paper_seconds": 900}, {"chest": "paper"},
-      {"paper": 400}, {"paper": 450}, {"xp_seconds": 1800}, {"paper": 500}, {"paper": 550}, {"paper_seconds": 1800}, {"chest": "sticker"},
-      {"paper": 600}, {"paper": 650}, {"xp_seconds": 2700}, {"paper": 700}, {"paper": 750}, {"paper_seconds": 2700}, {"chest": "blue_ribbon"},
-      {"paper": 800}, {"paper": 850}, {"xp_seconds": 3600}, {"paper": 900}, {"paper": 950}, {"paper_seconds": 3600}, {"chest": "golden_star"}
+      {"paper": 100}, {"paper": 125}, {"xp_seconds": 900}, {"paper": 150}, {"paper": 175}, {"paper_seconds": 900}, {"chest": "paper"},
+      {"paper": 200}, {"paper": 225}, {"xp_seconds": 1800}, {"paper": 250}, {"paper": 275}, {"paper_seconds": 1800}, {"chest": "sticker"},
+      {"paper": 300}, {"paper": 325}, {"xp_seconds": 2700}, {"paper": 350}, {"paper": 375}, {"paper_seconds": 2700}, {"chest": "blue_ribbon"},
+      {"paper": 400}, {"paper": 425}, {"xp_seconds": 3600}, {"paper": 450}, {"paper": 475}, {"paper_seconds": 3600}, {"chest": "golden_star"}
     ],
     "loop_from_day": 15,
     "save_robux_per_day": 25,
@@ -92,10 +92,10 @@
     "max_add_seconds": 600,
     "boost_covered_paper_per_hour": 2000,
     "boxes": [
-      {"paper": 25}, {"xp_seconds": 300}, {"paper": 25}, {"paper": 100},
-      {"paper": 25}, {"xp_seconds": 300}, {"paper": 25}, {"paper_seconds": 300},
-      {"paper": 50}, {"xp_seconds": 300}, {"paper": 50}, {"paper": 150},
-      {"paper": 50}, {"xp_seconds": 300}, {"paper": 50}, {"chest": true}
+      {"paper": 15}, {"xp_seconds": 300}, {"paper": 15}, {"paper": 50},
+      {"paper": 15}, {"xp_seconds": 300}, {"paper": 15}, {"paper_seconds": 300},
+      {"paper": 25}, {"xp_seconds": 300}, {"paper": 25}, {"paper": 75},
+      {"paper": 25}, {"xp_seconds": 300}, {"paper": 25}, {"chest": true}
     ],
     "chest": {
       "paper": {"paper": 2000},
@@ -129,8 +129,8 @@
   },
   "paper_jar": {
     "share": 0.25,
-    "cap_paper": 10000,
-    "min_break_paper": 3000
+    "cap_paper": 5000,
+    "min_break_paper": 1500
   },
   "reference_match": {
     "eliminations": 6,
@@ -138,7 +138,7 @@
     "control_points": 0,
     "completion": true,
     "expected_win_fraction": 0.5,
-    "expected_podium_paper": 10,
+    "expected_podium_paper": 5,
     "expected_podium_xp": 15,
     "seconds_including_intermission": 510,
     "optional_refold_every_matches": 3,

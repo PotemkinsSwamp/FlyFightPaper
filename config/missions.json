@@ -3,7 +3,7 @@
     "folds": 12,
     "assists": 7,
     "damage": 1800,
-    "paper": 660,
+    "paper": 330,
     "minutes": 7,
     "matches": 1,
     "wins": 0.36,
@@ -17,9 +17,9 @@
     "easy": { "matches": 1, "allow_mode": true, "reward": { "paper": 100, "xp": 150 } },
     "medium": { "matches": 2, "allow_mode": true, "reward": { "paper": 200, "xp": 250 } },
     "hard": { "matches": 3, "allow_mode": false, "reward": { "paper": 300, "xp": 400 } },
-    "two_day": { "matches": 6, "allow_mode": true, "feat_matches": 3, "reward": { "paper": 2000 }, "paper_value": 2000 },
+    "two_day": { "matches": 6, "allow_mode": true, "feat_matches": 3, "reward": { "paper": 1000 }, "paper_value": 1000 },
     "three_day": { "matches": 9, "allow_mode": true, "feat_matches": 5, "reward": { "sticker": 1 }, "paper_value": 3000 },
-    "five_day": { "matches": 13, "allow_mode": false, "feat_matches": 7, "reward": { "sticker": 1, "paper": 2000 }, "paper_value": 5000 }
+    "five_day": { "matches": 13, "allow_mode": false, "feat_matches": 7, "reward": { "sticker": 1, "paper": 1000 }, "paper_value": 4000 }
   },
   "fixed": { "target": 15, "reward": { "blue_ribbon": 1 } },
   "swaps": { "daily_prices": [0, 150, 300, 450], "weekly_rate": 0.25, "weekly_limit": 3 },

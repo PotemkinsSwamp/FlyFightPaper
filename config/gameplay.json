@@ -368,7 +368,7 @@
     "refold_seconds": 3,
     "wear_per_full_health_repaired_fraction": 0.2,
     "wear_floor_fraction": 0.6,
-    "full_refold_paper": 120,
+    "full_refold_paper": 60,
     "forced_launch": false,
     "fresh_plane_preserves_streak": false,
     "full_refold_preserves_streak": true

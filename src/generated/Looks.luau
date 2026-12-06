@@ -128,7 +128,7 @@ return JSONTypes.map({
             }),
         }),
     }),
-    ["duplicate_refund_percent"] = 10,
+    ["duplicate_refund_percent"] = 5,
     ["skins"] = JSONTypes.array({
         [1] = JSONTypes.map({
             ["id"] = "hazard_stripes",

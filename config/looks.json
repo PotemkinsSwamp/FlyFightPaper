@@ -53,7 +53,7 @@
     { "id": "dragon_embers", "name": "Dragon Embers", "tier": "mythical", "sold": false },
     { "id": "folded_petals", "name": "Folded Petals", "tier": "mythical", "sold": false }
   ],
-  "duplicate_refund_percent": 10,
+  "duplicate_refund_percent": 5,
   "chests": [
     {"id": "paper", "base": "paper", "family": "skin", "name": "Paper Treasure Chest", "cost": 1000, "robux": 45, "weights": {"common": 79.75, "rare": 20, "legendary": 0.24, "mythical": 0.01}},
     {"id": "sticker", "base": "sticker", "family": "skin", "name": "Sticker Treasure Chest", "cost": 3000, "robux": 135, "weights": {"common": 51.9, "rare": 40, "legendary": 8, "mythical": 0.1}},

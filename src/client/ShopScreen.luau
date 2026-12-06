@@ -747,7 +747,7 @@ function ShopScreen.new(playerGui, api)
 	end
 
 	-- The Paper jar (docs/decisions/2026-11-12-paper-jar-rules.md): it fills as you play (an extra 25% of the Paper you
-	-- earn, up to 10,000); from 3,000 it breaks for 199 R$, after a "wait for more" note unless it's full.
+	-- earn, up to cap_paper); from min_break_paper it breaks for 199 R$, after a "wait for more" note unless it's full.
 	local function jarCard(x0, top, phase)
 		local inside = game.Players.LocalPlayer:GetAttribute("PaperJar") or 0
 		local full = inside >= JAR.cap_paper

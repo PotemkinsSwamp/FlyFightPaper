@@ -995,7 +995,7 @@ return JSONTypes.map({
         ["approach_up_studs"] = 15,
         ["forced_launch"] = false,
         ["fresh_plane_preserves_streak"] = false,
-        ["full_refold_paper"] = 120,
+        ["full_refold_paper"] = 60,
         ["full_refold_preserves_streak"] = true,
         ["hangar_back_studs"] = 69,
         ["protected_seconds_per_life"] = 120,

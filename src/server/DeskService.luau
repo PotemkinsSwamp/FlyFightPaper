@@ -57,7 +57,7 @@ function Service:perform(p,action)
    participationId=p.id,padId=p.padKey or tostring(p.seat),sessionGeneration=profile.generation}
   local accepted=self.profiles:enqueue(p.player,{kind="refoldIntent",intentId=intent,fence=fence,loadout=loadout},nil,function(ok,reason)
    if not ok then
-    if self:valid(p,life) then p.model:SetAttribute("Message",reason=="insufficient_paper" and "You need 120 Paper. Repair and fresh planes are free." or "Refold unavailable");p.model:SetAttribute("ServiceBusy",false) end
+    if self:valid(p,life) then p.model:SetAttribute("Message",reason=="insufficient_paper" and "You need "..Config.full_refold_paper.." Paper. Repair and fresh planes are free." or "Refold unavailable");p.model:SetAttribute("ServiceBusy",false) end
     p.serviceBusy=false;return
    end
    task.delay(Config.refold_seconds,function()

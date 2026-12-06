@@ -174,7 +174,7 @@ function DeskHangar.new(playerGui, api)
 	-- Down the right: the service strips, then Customize (the Hangar's orange). Alan 2026-10-22: the column curves.
 	-- No Refill Lift strip: landing fills Lift and Boost by itself (Alan 2026-11-06).
 	local service = function(kind) return function() api.round:FireServer("service", kind) end end
-	local REFOLD = "Full refold - 120 Paper"
+	local REFOLD = "Full refold - " .. PaperUI.commas(require(Root.Generated.Gameplay).service.full_refold_paper) .. " Paper"
 	local buttons = {}
 	local top = 0
 	for _, entry in {
@@ -422,7 +422,7 @@ function DeskHangar.new(playerGui, api)
 	end
 
 	local self = {}
-	local lastMessage, messageAt = nil, -9 -- service results ("Service complete", "You need 120 Paper") show for 4 s
+	local lastMessage, messageAt = nil, -9 -- service results ("Service complete", "You need N Paper") show for 4 s
 	-- Called by the HUD every 0.1 s: shown while the plane is in its hangar.
 	function self.update(plane, visible)
 		cover.Visible = visible

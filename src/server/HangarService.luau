@@ -8,6 +8,7 @@ local Looks=require(Root.Shared.LooksRules)
 local Emotes=require(Root.Shared.EmoteRules)
 local Commerce=require(Root.Generated.Commerce)
 local EconomyConfig=require(Root.Generated.Economy)
+local JAR_LOW=("Your Paper jar breaks at %s Paper. Play a match to fill it."):format((tostring(EconomyConfig.paper_jar.min_break_paper):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")))
 local CommerceRules=require(Root.Shared.CommerceRules)
 local Playtime=require(Root.Shared.PlaytimeRules)
 local PresetCount=require(Root.Generated.Gameplay).menus.saved_loadouts
@@ -398,10 +399,10 @@ function Service:handle(player,action,value)
  elseif action=="buyProduct" and type(value)=="string" then
   if CommerceRules.giftBase(value) then self:message(player,"That can't be gifted.");return end
   if value=="starter_pack" and CommerceRules.starterPackEnds(profile,self.unix())==0 then self:message(player,"The starter pack has ended.");return end
-  if value=="paper_jar" and profile.paperJarMilli<EconomyConfig.paper_jar.min_break_paper*Economy.MILLI then self:message(player,"Your Paper jar breaks at 3,000 Paper. Play a match to fill it.");return end
+  if value=="paper_jar" and profile.paperJarMilli<EconomyConfig.paper_jar.min_break_paper*Economy.MILLI then self:message(player,JAR_LOW);return end
   if self.commerce then
    local ok,why=self.commerce:prompt(player,value)
-   if not ok then self:message(player,why=="starter_pack_ended" and "The starter pack has ended." or why=="jar_low" and "Your Paper jar breaks at 3,000 Paper. Play a match to fill it." or "Shop is closed for now.") end
+   if not ok then self:message(player,why=="starter_pack_ended" and "The starter pack has ended." or why=="jar_low" and JAR_LOW or "Shop is closed for now.") end
   end
  elseif action=="devSkin" and Run:IsStudio() and player:GetAttribute("Dev")==true then
   -- The Studio "Dev: skin" button: the server wears it too (not saved), so a shape skin's hits and crashes follow it
@@ -425,7 +426,7 @@ function Service:handle(player,action,value)
    if CommerceRules.starterPackEnds(profile,self.unix())==0 then self:message(player,"The starter pack has ended.");return end
    input={kind="starterPack"}
   elseif product.benefit=="paper_jar" then
-   if profile.paperJarMilli<EconomyConfig.paper_jar.min_break_paper*Economy.MILLI then self:message(player,"Your Paper jar breaks at 3,000 Paper. Play a match to fill it.");return end
+   if profile.paperJarMilli<EconomyConfig.paper_jar.min_break_paper*Economy.MILLI then self:message(player,JAR_LOW);return end
    input={kind="paperJar"}
   elseif product.benefit=="part_unlock" then
    self:message(player,"Part checkout is unavailable in the practice shop.");return
@@ -445,7 +446,7 @@ function Service:handle(player,action,value)
   end
   self:enqueue(player,input,function(ok,result)
    self:message(player,ok and "Development simulation complete. No real purchase."
-    or result=="jar_low" and "Your Paper jar breaks at 3,000 Paper. Play a match to fill it."
+    or result=="jar_low" and JAR_LOW
     or result=="owned" and "You already own it." or "Development simulation failed.")
   end)
  end

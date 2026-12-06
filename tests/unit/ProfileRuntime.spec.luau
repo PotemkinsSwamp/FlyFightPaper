@@ -219,7 +219,7 @@ function Spec.run()
   local runtime,player,profile=savingFixture({message,message});local entry=runtime.entries[player]
   waitFor(function()return profile.processed==2 end)
   local view=runtime.service:view(entry.account).value
-  assert(view.paperMilli==100000000+7260 and view.xpMilli==60000000+6800 and view.operationIds.rewardorigin==1)
+  assert(view.paperMilli==100000000+3640 and view.xpMilli==60000000+6800 and view.operationIds.rewardorigin==1)
   local paid=assert(Schema.copy(profile.Data));runtime.service:detach(entry.account)
   local reloaded=Fake.new(paid);assert(runtime.service:attach(entry.account,reloaded,{connected=true,mapLoaded=true}).status=="ok")
   assert(runtime:enqueue(player,input,nil) and runtime:flush(entry))

@@ -295,7 +295,7 @@ function Spec.run()
 		assert(not Missions.claim(state, "daily", 1) and not Missions.claim(state, "weekly", 1))
 		assert(not Missions.claim(state, "other", 1) and not Missions.claim(state, "weekly", 4))
 		local dailyRewards = {{paper = 100, xp = 150}, {paper = 200, xp = 250}, {paper = 300, xp = 400}}
-		local weeklyRewards = {{paper = 2000}, {sticker = 1}, {sticker = 1, paper = 2000}}
+		local weeklyRewards = {{paper = 1000}, {sticker = 1}, {sticker = 1, paper = 1000}}
 		for list, rewards in {daily = dailyRewards, weekly = weeklyRewards} do
 			for index, expected in rewards do
 				local mission = state[list][index]
@@ -329,7 +329,7 @@ function Spec.run()
 
 	test("weekly swaps share the escalating prices across tier rewards and stop after three", function()
 		local state = stateAt()
-		local prices = {{500, 1000, 1500}, {750, 1500, 2250}, {1250, 2500, 3750}}
+		local prices = {{250, 500, 750}, {750, 1500, 2250}, {1000, 2000, 3000}}
 		for swapNumber = 1, 3 do
 			for index, tierPrices in prices do
 				assert(Missions.swapPrice(state, "weekly", index) == tierPrices[swapNumber])
@@ -387,7 +387,7 @@ function Spec.run()
 		local before, early = Missions.refresh(state, monday - 1, OWNED, 41)
 		assert(equal(before, state) and #early == 0)
 		local nextState, paid = Missions.refresh(state, monday, OWNED, 41)
-		assert(equal(paid, {{paper = 300, xp = 400}, {paper = 2000, sticker = 1}, {blue_ribbon = 1}}))
+		assert(equal(paid, {{paper = 300, xp = 400}, {paper = 1000, sticker = 1}, {blue_ribbon = 1}}))
 		assert(nextState.day == state.day + 1 and nextState.week == state.week + 1)
 		assert(nextState.dailySwaps == 0 and nextState.weeklySwaps == 0 and nextState.dailiesDone == 0)
 		assert(nextState.calendar == "0000000" and not nextState.fixedClaimed and Missions.valid(nextState))

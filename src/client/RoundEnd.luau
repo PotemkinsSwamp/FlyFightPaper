@@ -223,7 +223,7 @@ function RoundEnd.start()
 	-- What went into your Paper jar this match (Alan's pick 2026-11-12, docs/decisions/2026-11-12-paper-jar-rules.md): the
 	-- glass jar at the end of the Double this match row under your card, paper scraps dropping in as the card comes up,
 	-- the level rising from before the match to now, a big crayon "+165!" popping out, and its own small pulsing yellow
-	-- button ("Break the jar!" from 3,000, else "See your jar"; both open the shop on the jar card). Only where the shop
+	-- button ("Break the jar!" from min_break_paper, else "See your jar"; both open the shop on the jar card). Only where the shop
 	-- is (Studio until go-live). The amount is the jar's change since the round started; the final bonus can land after
 	-- the card shows, so it follows the PaperJar attribute. The whole row fits inside the card's width (Alan 2026-11-12):
 	-- the Double panel on the left, the jar with its short yellow button under it on the right. The jar sits on the card
