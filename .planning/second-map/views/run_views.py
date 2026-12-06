@@ -30,6 +30,12 @@ def back_prompt(p):
             "seen from the front (a printed picture, a door) are not repeated unless the object would really have "
             "them. Camera level, no view from above, perfectly upright. " + TAIL.format(size=p["size"]))
 
+def top_prompt(p):  # a build reference only: Tripo multi-view has no top slot
+    return (RULES + "The attached picture is the FRONT view of " + p["name"] + " for a 3D model.\n\nDraw ONE view: "
+            "THIS SAME object seen from DIRECTLY ABOVE, looking straight down (a top view, no perspective, no tilt). "
+            "Same object, same proportions, same colours, materials, light and render style. Anything round is a "
+            "perfect circle from above. " + p.get("top", "") + " " + TAIL.format(size=p["size"]))
+
 def run(prompt, image, out, logname):
     with open(os.path.join(HERE, logname), "w", encoding="utf8") as log:
         subprocess.run(["codex", "exec", "-s", "workspace-write", "--skip-git-repo-check", "-", "-i", image],
@@ -56,3 +62,6 @@ for p in DATA["pieces"]:
         continue
     if not os.path.exists(back) and not FRONT_ONLY:
         run(back_prompt(p), front, back, p["id"] + "-back-log.txt")
+    top = os.path.join(HERE, p["id"] + "-top.png")
+    if "--top" in sys.argv and not os.path.exists(top):
+        run(top_prompt(p), front, top, p["id"] + "-top-log.txt")

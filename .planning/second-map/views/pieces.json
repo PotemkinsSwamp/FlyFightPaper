@@ -90,8 +90,8 @@
    "id": "hamster-cage",
    "size": "1536x1024",
    "name": "the hamster cage",
-   "keep": true,
-   "desc": "a big hamster cage with NO lid."
+   "desc": "a BIG hamster cage with NO lid, wide open on top, on its own (no table, nothing under it): a pale-blue plastic tray base and LOW walls of white wire bars, much wider than tall. The floor is wood-shaving bedding. Exactly in the CENTRE of the floor (the middle of its width AND the middle of its depth) is a round hole: the open top of a wide clear plastic hamster tube with a short yellow rim, sitting flush in the bedding and going down out of sight. Nothing hangs below the cage: the tray bottom is flat and closed from the outside. The middle of the floor around the hole is empty. Only small furniture, pushed right against the left and right side walls: a little wooden house on the left, a small running wheel and a water bottle clipped to the bars on the right.",
+   "top": "The tube opening in the exact centre of the floor is a HOLLOW round hole: looking down into it you see a dark empty tube going straight down, with nothing inside it and no bottom, ringed by its short yellow rim. The house sits against the left wall, the wheel and the water bottle against the right wall; the floor between them is empty bedding. The tops of the wire walls show as a thin rectangle round the edge; no lid."
   },
   {
    "id": "tube-mouth",
