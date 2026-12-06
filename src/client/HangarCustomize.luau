@@ -459,11 +459,8 @@ function Customize.draw(content, ctx)
 	-- Bottom of the right page: Select / Cancel for a card you're trying on (Buy / Cancel for one you don't own yet), else
 	-- the mount line (Gear) and the no-booster card (Boost). Trying on: each number shows its change from what you have on.
 	-- Gear: what the weapon does and its numbers (catalog description), in the box under the cards (Alan 2026-11-08).
-	local function about(text)
-		local info = words(content, "MountInfo", text, 700, 860, 540, 92, 26)
-		info.TextXAlignment, info.TextWrapped, info.TextScaled = Enum.TextXAlignment.Center, true, true
-		capFor(info).MaxTextSize = PaperUI.isPhone() and 40 or 26
-	end
+	local aboutText -- Gear: what the weapon does, drawn on the line's tape with the note (below)
+	local function about(text) aboutText = text end
 	if state.trying then
 		local part = state.trying
 		if state.slot == "weapons" then about(part.name .. ": " .. part.description) end
@@ -549,9 +546,18 @@ function Customize.draw(content, ctx)
 	end
 	local problem = builder.message ~= "" or not valid or state.dropAsk ~= nil
 	local message
-	if gear then
-		message = words(content, "Message", note, 700, 950, 540, 32, 26)
-		message.TextColor3 = problem and Color3.fromRGB(170, 30, 30) or Color3.fromRGB(30, 110, 50)
+	if gear and (aboutText or note ~= "") then
+		-- Gear: what the weapon does and the note under it on one taller torn tape in the gap between the last card row
+		-- (ends 860) and the buttons (978), lettered like the parts pages' tape (Alan 2026-12-05: no loose lines).
+		local tape = image(content, "GearTape", Assets.ingame.tapeLabel, 698, 860, 540, 116)
+		tape.ZIndex, tape.ScaleType = 3, Enum.ScaleType.Stretch -- taller than the tape's own shape, as the tier dividers
+		-- Plain ink on the light tape (design rule 3.6): the big names' heavy outline smears small words. Its own name,
+		-- as nodes are reused by name between redraws and the parts pages' plate is outlined.
+		message = words(content, "GearPlate", (aboutText or "") .. (aboutText and note ~= "" and "\n" or "") .. note,
+			722, 866, 492, 106, 22)
+		message.ZIndex, message.TextXAlignment, message.TextScaled = 4, Enum.TextXAlignment.Center, true
+		capFor(message).MaxTextSize = PaperUI.isPhone() and 40 or 22
+		message.TextColor3 = problem and Color3.fromRGB(170, 30, 30) or PaperUI.INK
 	elseif note ~= "" then
 		-- On the parts pages the line sits on its own torn tape in the gap between the last card row (ends 880) and the
 		-- buttons (978), words centred and lettered like the card names (Alan 2026-12-05: "just thrown on there").
@@ -565,10 +571,6 @@ function Customize.draw(content, ctx)
 		message = words(content, "Message", "", 700, 932, 540, 46, 26)
 	end
 	message.TextWrapped = true
-	if gear then -- a thinner line under the gear box: long messages shrink instead of running onto the buttons
-		message.TextScaled = true
-		capFor(message).MaxTextSize = PaperUI.isPhone() and 40 or 26
-	end
 
 	-- Short of Paper (Alan 2026-11-12: a pop-up, not the small line under the cards): the welcome card's sticky note over
 	-- the whole sheet, the game dimmed, with both ways to get the part. Sizes: Tutorial's note, 1.3x on the sheet.
