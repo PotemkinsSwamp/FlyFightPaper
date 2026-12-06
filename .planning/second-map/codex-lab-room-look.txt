@@ -1,0 +1,17 @@
+Use your image generation tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The first two attached photos, alan-lab-1.jpg and alan-lab-2.jpg, show a real school science lab. They are the layout to follow: black-topped lab benches with honey-coloured wooden cupboards underneath, each with a sink and a tall curved goose-neck tap and little gas taps, metal stools with round seats, one bigger centre table, a few plain student desks with chairs, tall wooden cabinets with glass doors along the walls, open shelves with glassware, a plastic classroom skeleton on its stand, a chalkboard, posters, long ceiling lights hanging on rods, windows on one side.
+
+The third attached picture, classroom-city-approved-v1.png, is the game's FIRST map. Use it ONLY for the LOOK of the game: its render style, warm sunny light, colours, materials, the Roblox avatars and the paper planes. Do NOT copy its miniature city, its buildings or its layout: the room's layout comes only from the two photos.
+
+Draw a concept picture of a level for a Roblox paper-plane dogfight game set in such a science lab, AT REAL SIZE: the players fly small paper planes around the real furniture of the room. There is NO miniature city and nothing built out of cardboard on the tables.
+
+- Camera: a chase view from just behind and above a small white paper plane with red stripes in the lower left, flying low across the room between the benches. Two or three other coloured paper planes in the air further away, one diving under a bench top, one passing a hanging light. The planes are small (about the size of a real paper plane next to the furniture).
+- Roblox avatars (blocky Roblox characters, varied hair and clothes, some with headphones) sit on the stools at the lab benches all through the middle of the room and at the student desks, watching the planes, like a class. The benches and the sitting students are the obstacles the planes fly around.
+- The centre table in the middle of the room holds a GIANT school science-fair volcano: torn newspaper strips pasted over a big cone, painted brown and grey with visible brush strokes and newspaper print showing through, red-orange papier-mache lava drips frozen down its sides, a little wisp of white smoke from the crater, sitting on a painted cardboard base. It is taller than a standing student and is the landmark of the room.
+- On the benches: beakers and flasks with coloured liquid (green, blue, orange), a microscope, a Bunsen burner on a tripod, test tubes in a rack, a potted plant. A periodic table poster and a drawn atom on the chalkboard.
+- Style: bright, warm, clean Roblox game render, soft daylight from the windows plus the ceiling lights, slightly toy-like materials and rounded edges, clear readable shapes, lots of open air between the benches and above them for flying. Nothing dark or murky.
+
+One picture, 1774x887 (2:1), no readable words, no logos.
+
+When done, say in one line that the picture is generated and anything you could not draw.

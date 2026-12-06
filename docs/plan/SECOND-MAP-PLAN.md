@@ -4,11 +4,29 @@ Started 2026-12-05 with Alan. Whether it ships on beta day 1 or in Update 1 is o
 [beta roadmap](BETA-ROADMAP.md)'s open list).
 
 ## What the player sees
-A second classroom, the science lab, built the same way as the town: a miniature city made by kids out of lab things,
-with students at lab benches round the edge. In the middle stands a **giant papier-mâché volcano** (Alan, 2026-12-05),
-the map's landmark. Around it: towers of beakers and flasks in cardboard sleeves, a test-tube rack to fly under, a
-microscope whose arm is an arch, a Bunsen burner on its tripod, the class skeleton, a magnifying glass as a fly-through
-ring, ruler and stirring-rod bridges, a periodic table and an atom on the chalkboard.
+The concept picture is `.planning/second-map/lab-room-b.png` (Alan, 2026-12-05: "a good starting point", like the
+town's concept was; the map won't look exactly like it). Its look (soft sunny render, Roblox avatars, paper planes)
+comes from the town's approved picture; its room comes from Alan's own photos of a school lab
+(`.planning/second-map/refs/`). The words below are the vision; where they and the picture differ, the words win.
+
+- **The room:** a real school science lab at real size, the planes as small as paper planes. Black-topped lab benches
+  with honey-coloured wooden cupboards, sinks and goose-neck taps, metal stools, tall glass-door cabinets and shelves
+  of glassware along the walls, the class skeleton, a chalkboard with an atom and a periodic table, ceiling lights on
+  rods, big sunny windows down one side.
+- **The players sit at the outside lab benches**, round the edge of the room, as they sit at the desks round the town
+  today. Each bench has room between its seats for every player's hangar to stand on it, and the planes launch off the
+  bench tops.
+- **Nobody sits in the middle.** The centre table holds a **giant papier-mâché volcano**, a science-fair project and
+  the room's landmark: torn newspaper over a cone, brown and grey paint, frozen red-orange lava, a wisp of smoke.
+- **The middle benches are the city.** Kid-built buildings made of lab things stand on the bench tops in the middle
+  and round the hangars, the way the town stands on the classroom floor: towers of beakers and flasks in cardboard
+  sleeves with cut windows, test-tube racks, a microscope, a Bunsen burner on its tripod, rulers and stirring rods as
+  bridges from bench to bench.
+- **The floor between benches** is the open problem (below): left bare it is empty space with nothing to fight
+  around.
+
+The first concept, a lab-themed copy of the town (`lab-concept-2.png`), was turned down: "it relied too much on the
+reference image from the first map". Concept A, from the photos alone (`lab-room-a.png`), looked less like the game.
 
 ## The pick (Alan, 2026-12-05)
 Three ideas talked through: science lab, observatory field trip, recess. Alan picked the **science lab**: it plays most
@@ -17,6 +35,9 @@ The observatory (planets and asteroids on strings, dim room) stays an idea: open
 dogfights and seeing paper planes. Recess (the playground outside the windows) stays an idea too: cheapest, least new.
 
 ## Moving pieces (ideas, each needs a how-it-works note and Alan's OK before any build)
+- **The floor** (Alan: "the ground space is almost negative space"): keep the fight up on the bench tops, either with
+  something that happens to a plane that flies too low, or by filling the space between benches. Options in "Still
+  open".
 - **Steam beakers:** a beaker puffs a burst of steam upward now and then; a plane inside is pushed up. An escape or a
   trap in a dogfight. Not designed yet.
 - **Volcano eruption** (Alan, maybe Update 2): a "failed experiment" event in the lab's weather events
@@ -24,11 +45,25 @@ dogfights and seeing paper planes. Recess (the playground outside the windows) s
 
 ## Reference models (Tripo, look only)
 Made in Tripo (Alan's Pro plan, website) as look references; the real map is built later from Roblox parts the way the
-[town rebuild](TOWN-REBUILD-PLAN.md) did. Nothing is uploaded to Roblox. Files: `.planning/second-map/`.
+[town rebuild](TOWN-REBUILD-PLAN.md) did. Nothing is uploaded to Roblox. Input pictures, each piece alone, cut from
+Codex sheets: `.planning/second-map/tripo-input/`.
 
-Model list: filled in after the concept picture.
+| Model | Why Tripo |
+|---|---|
+| Giant papier-mâché volcano | Lumpy torn-paper surface, lava drips |
+| Microscope | Many curved mechanical parts |
+| Beaker tower (beaker in its cardboard building) | Sets the look of the lab's buildings |
+| Flask tower | The second building kind |
+| Classroom skeleton | Sculpted; a landmark by the wall |
+| Bunsen burner on its tripod | Small, reads better sculpted |
+
+Built from plain parts, no Tripo: benches, cupboards, stools, cabinets, sinks and taps, test-tube racks, rulers.
 
 ## Still open
+- **The floor.** Options for Alan: (1) a low layer of dry-ice fog over the floor that soaks a plane flying in it
+  (paper and water: damage over time, plus you can't see far in it); (2) fill it: backpacks, boxes, a rolling cart,
+  hoses and tubing strung between benches; (3) both. Not decided.
 - Day 1 or Update 1.
 - Size and layout of the lab (how big beside the town, where the lanes run).
 - The steam beakers: how strong, how often, whether they are in at launch.
+- The hangar on a lab bench: the same desk hangar standing on the bench top, spaced so neighbours don't touch.
