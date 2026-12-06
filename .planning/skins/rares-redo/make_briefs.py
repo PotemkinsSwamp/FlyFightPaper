@@ -139,6 +139,21 @@ JOBS.update({
         "sprayed shine streak, soft misty overspray at the edges with fine speckles, and on a few letters one short "
         "paint drip running down. Each letter stands alone with at least 90 px of empty transparent space round it; the "
         "dot of the i sits close above it (within 25 px). No background, no wall, no other marks." + SAFE_WORDS + DONE,
+    # Alan on the bubble letters: "those words dont look like graffiti they look like balloons".
+    "graffiti-letters-2": NO_TOOLS + SHEET.replace("at least 60 pixels", "at least 90 pixels") +
+        "\n\nThe attached letters were turned down: \"they look like balloons\" (puffy, glossy, cartoon shine). Paint "
+        "the same thirteen letters as real STREET GRAFFITI instead, like a piece sprayed on a wall by a graffiti "
+        "writer, in three rows that spell three words, left to right:\nRow 1: F l y (\"Fly\", hot pink)\nRow 2: F i g h t "
+        "(\"Fight\", electric cyan)\nRow 3: P a p e r (\"Paper\", sunny yellow)\nCapital first letter, the rest lower "
+        "case, exactly as written. Classic graffiti block letters: bold, slightly slanted, with sharp angled corners and "
+        "a little flair on the ends of strokes, but still easy to read. Sprayed fill that fades from its word's colour "
+        "to a lighter tint, a thick hand-sprayed black outline with uneven edges, a short offset 3D block shadow in "
+        "dark purple on the lower right, sprayed white highlight dashes along one edge, soft misty overspray and fine "
+        "speckles round the outline, and two or three paint drips running down from the bottoms of some letters. Flat "
+        "sprayed paint only: no gloss, no shine blobs, no puffy or inflated look, no stars. All letters the same height "
+        "(capitals and tall letters about 230 px), each upright and complete on its own, with at least 90 px of empty "
+        "transparent space round it; the dot of the i sits close above it (within 25 px). No background, no wall, no "
+        "other marks." + SAFE_WORDS + DONE,
     "graffiti-wall": NO_TOOLS + SURFACE + SIMPLER +
         "A plain dark grey concrete wall seen flat, with gentle concrete texture, a few hairline cracks and a little "
         "grime. Only three or four BIG, very soft, faded clouds of old spray paint (hot pink, electric cyan, sunny "
