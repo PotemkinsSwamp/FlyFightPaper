@@ -185,6 +185,19 @@ JOBS["cherry-surface-5"] = JOBS["cherry-surface-4"].replace(SIMPLER, (
     "in small groups of two or three: one group in each quarter of the picture and one near the middle, so no area "
     "wider than a quarter of the picture is without a blossom; plus a few round buds.")
 
+# Chrome, round 6: round 5 (attached) is neutral and calm but its middle is one soft light band, so on the plane the top
+# reads as flat grey plastic, not a mirror.
+JOBS["chrome-surface-6"] = (NO_TOOLS + SURFACE +
+    "\n\nThe attached picture is the right idea (a neutral chrome mirror, straight reflections, no water look) but on the "
+    "plane it reads as flat grey plastic: too little contrast, and its middle is one soft light band. Paint it again "
+    "with strong MIRROR CONTRAST across the WHOLE picture: about six crisp, hard-edged reflections of long ceiling light "
+    "strips crossing it diagonally, of different widths, brilliant white with a sharp edge on one side and a quick fall "
+    "into deep near-black on the other; between them dark reflected areas (almost black to dark grey) and short clean "
+    "silver gradients, roughly as much dark as bright, evenly spread so every part of the picture shows bright against "
+    "dark. Neutral silver only; colour ONLY as a very thin rainbow fringe on the edge of two or three of the brightest "
+    "strips. Straight or very gently bent lines; NOT liquid, NOT wavy, no water, no swirls, no pools of colour. No sky, "
+    "no clouds, no horizon." + SAFE + DONE)
+
 if __name__ == "__main__":
     for job, text in JOBS.items():
         (HERE / f"brief-{job}.txt").write_text(text, encoding="utf-8")
