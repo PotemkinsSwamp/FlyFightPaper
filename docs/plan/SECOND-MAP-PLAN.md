@@ -47,6 +47,11 @@ the second version: a big island table between each service bench and the volcan
 spire, magnifying-glass ring, dropper tower, globe, crystal tower, pipette rack, and the town's book-stack spire and
 tape-roll tower); four small buildings on the centre table's corners, clear of both tunnel mouths; more hanging from
 the ceiling (DNA helix, solar-system mobile, a periodic-table banner). Still a sketch: the pieces are suggestions.
+Third version (Alan: more fly-through, fly-under, boosts, fans): six speed bolts (volcano tunnel, under the centre
+table's edge, magnet arch, east and west lanes, the south lane), two floor fans blowing along the north and south lanes,
+the steam beaker and flask as updrafts, a ring stand with three hoops, two textbook bridges to fly under, carts you fly
+between the shelves of, a fire extinguisher to shoot for a cloud (the lab's chalk eraser). A "Play spots" list in the
+sketch names each one.
 
 ## Moving pieces (ideas, each needs a how-it-works note and Alan's OK before any build)
 - **The floor** (Alan: "the ground space is almost negative space"; picked both, 2026-12-05): **dry-ice fog** lies low
@@ -93,7 +98,11 @@ stools, cabinets, sinks and taps, test-tube racks, rulers.
 
 ## Still open
 - Day 1 or Update 1.
-- The floor fan as a gust to ride (asked 2026-12-05, no answer yet).
+- **The lab's special area** in place of the town's ducts (Alan doesn't want more vents, nor a safe path through the
+  fog). Ideas in the sketch: **A** a cave inside the hollow volcano (in by the crater or a tunnel mouth, dim and red,
+  round the soda bottle, out another way; nobody sees you inside; later the eruption's stage); **B** the class
+  hamster's cage with clear tubes looping across the room, a spinning wheel to time like the duct fans, and the hamster
+  running a tube now and then like the monorail train. Or both. Waiting on Alan.
 - Neighbouring rooms seen through the windows, and a fly-across animation between maps: backlog ([ideas](IDEAS.md)).
 - Size and layout of the lab (how big beside the town, where the lanes run).
 - The steam beakers: how strong, how often, whether they are in at launch.
