@@ -1,7 +1,7 @@
 # Skins: a ladder of 16 / 12 / 9 / 8, and which ideas fill it
 
 **Decided:** 2026-12-06 (Alan)  
-**Status:** in force; the eight new Commons are drawn (not uploaded); the Rares are being made; Legendaries and Mythicals wait (his call). Inventory of every idea left: `.planning/skins/ideas-left/ideas-left.jpg`.
+**Status:** in force; the eight new Commons are uploaded and Approved, not yet in the game's list; the four Rares are being redone painted; Legendaries and Mythicals wait (his call). Inventory of every idea left: `.planning/skins/ideas-left/ideas-left.jpg`.
 
 ## Decision
 - **A ladder:** "more common than rares, more rares than legendaries, etc." The target is **Common 16, Rare 12,
@@ -50,6 +50,11 @@
     "What is graffiti? It's spray paint ... it should look more like spray paint being sprayed on", not paint splats; the
     skin "doesn't really look like graffiti". Chrome "looks good, but it doesn't look like chrome ... it's supposed to look
     like a mirror". Cherry Blossom: "you can't even see the branches, and the cherry blossoms look very bland."
+  - **Leopard redone from a Codex-painted print** (bigger rosettes, spread apart): "Yes, upload it". **All eight new
+    Commons are uploaded and Approved (2026-12-06), not yet in the game's list.**
+  - **The Rares are redone painted by Codex** (his "Yes, painted by Codex"): each one's surface and moving pieces painted,
+    the movement kept to what the game already supports. **Graffiti stays, redone as real spray art** (soft mist edges, a
+    can-sprayed look without letters, paint misting on). New videos to him before anything goes in.
   - **Lesson:** code-drawn pictures read as flat vector art. The two Commons he had called bad (Denim, Doodles) passed once
     Codex painted their surface; the Rares' redo starts from Codex-painted sheets and pieces.
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
