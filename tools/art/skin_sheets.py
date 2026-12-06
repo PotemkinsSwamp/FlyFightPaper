@@ -185,26 +185,31 @@ def spots(cell, seed):
     return best, da_, db_, val
 
 def leopard_spots():
-    """Warm gold with dark brown leopard rosettes (broken rings round a deeper orange middle) and a few small solid
-    spots, as the concept (.planning/skins/next-round/commons-3.png)."""
-    d, da, db, v = spots(0.75, 61)
-    r = 0.22 + 0.1 * v
-    d = d * (1 + 0.5 * (noise(22, 63, 2) - 0.5)) * (1 + 0.25 * np.cos(np.arctan2(db, da) * 2 + v * 9))   # lumpy, a little long
-    ring = (d < r) & (d > r * 0.5) & (noise(10, 64, 1) > 0.25)               # mostly closed, a nick or two
-    solid = (v < 0.22) & (d < r * 0.45)
-    col = rgb("#E9A93A") * (0.9 + 0.16 * noise(130, 62, 2))[..., None]
-    col = pick((d < r * 0.55) & (v >= 0.22), rgb("#C9781E"), col)
-    return pick(ring | solid, rgb("#3B2412"), col)
+    """Leopard print painted by Codex (2026-12-06): large broken-ring rosettes round a deeper orange middle, spread apart
+    on warm gold. (Alan: the code-drawn spots were "jumping on top of each other ... need to be a little bit larger".)"""
+    return page("leopard-print")
 
 def digital_camo():
-    """Square pixel camouflage, blocks 0.2 studs across, in navy, steel blue, grey and pale grey-blue."""
-    B = 14
-    by, bx = ((py // B) * B + B / 2) * SS, ((px // B) * B + B / 2) * SS
-    by, bx = np.clip(by, 0, N * SS - 1).astype(int), np.clip(bx, 0, N * SS - 1).astype(int)
-    a, b, c = (noise(cell, s, 3)[by, bx] for cell, s in ((150, 71), (110, 72), (80, 73)))
-    col = np.broadcast_to(rgb("#9AA7BA"), px.shape + (3,))
-    col = pick(a > 0.52, rgb("#5A7698"), col); col = pick(b > 0.58, rgb("#2B3C5E"), col)
-    return pick(c > 0.66, rgb("#6B7077"), col)
+    """Square pixel camouflage, blocks 14 sheet pixels (about a third of a stud) across, in pale grey-blue, steel blue,
+    navy and grey. Safety (lessons.md, the 2026-10-12 bans): any 5 x 5 group of blocks that comes near a hooked cross
+    (21 of 25 blocks matching, as one colour or as that colour's gaps) is filled with its most common colour, then all
+    is checked again (the first draw had four such groups)."""
+    B = 14; g = N // B + 2
+    c = np.clip((np.arange(g) * B + B / 2) * SS, 0, N * SS - 1).astype(int)
+    a, b, d = (noise(cell, sd, 3)[np.ix_(c, c)] for cell, sd in ((150, 71), (110, 72), (80, 73)))
+    L = np.zeros((g, g), int); L[a > 0.52] = 1; L[b > 0.58] = 2; L[d > 0.66] = 3
+    S_ = np.array([[1, 0, 1, 1, 1], [1, 0, 1, 0, 0], [1, 1, 1, 1, 1], [0, 0, 1, 0, 1], [1, 1, 1, 0, 1]], bool)
+    for _ in range(200):
+        hits = []
+        for k in range(4):
+            w = np.lib.stride_tricks.sliding_window_view(L == k, (5, 5))
+            for pat in (S_, S_[:, ::-1], ~S_, ~S_[:, ::-1]):
+                hits += list(zip(*np.nonzero((w == pat).sum((2, 3)) >= 21)))
+        if not hits: break
+        for y, x in hits: L[y:y + 5, x:x + 5] = np.bincount(L[y:y + 5, x:x + 5].ravel()).argmax()
+    assert not hits, "Digital Camo: a block shape too close to a hooked cross is left"
+    pal = np.array([rgb("#9AA7BA"), rgb("#5A7698"), rgb("#2B3C5E"), rgb("#6B7077")])
+    return pal[L[(py // B).astype(int), (px // B).astype(int)]]
 
 def plaid():
     """Red and black buffalo check 1.3 studs across: black where the black bands cross, a dark red-black weave where
