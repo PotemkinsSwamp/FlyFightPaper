@@ -215,63 +215,41 @@ def plaid():
     col = pick(ba & bb, rgb("#141414"), pick(ba ^ bb, pick(weave, rgb("#5A0C10"), rgb("#2A0A0B")), rgb("#C21D24")))
     return col * (0.93 + 0.07 * ((px - py) % 4 < 2))[..., None]
 
+def page(name, side_off=600, front_off=500):
+    """A painted surface (assets/models/planes/skins/source/<name>.png, Codex, 2026-12-06) laid over the plane at about
+    72 picture pixels a stud: the TOP view takes the whole picture, the SIDE and FRONT views other strips of it."""
+    from scipy import ndimage
+    im = np.asarray(Image.open(OUT / "source" / (name + ".png")).convert("RGB"), np.float32) / 255; n = im.shape[0]; s = n / (Z1 - Z0)
+    tx = np.where(SIDE, (Y - Y0) * s + side_off, (X - X0) * s); ty = np.where(FRONT, (Y1 - Y) * s + front_off, (Z - Z0) * s)
+    tx, ty = np.clip(tx, 0, n - 1), np.clip(ty, 0, n - 1)
+    return np.stack([ndimage.map_coordinates(im[..., c], [ty, tx], order=1) for c in range(3)], -1)
+
 def denim():
-    """Faded blue jeans: indigo twill you can see, lighter worn streaks along the plane, double orange stitching down
-    each side of the body, a stitched back pocket with two copper rivets on each wing, a lighter patch on one side.
-    (The first pass ran long dashed seams down the wings: on a plane they read as runway markings.)"""
-    tw = 0.86 + 0.2 * (((px - py) % 6) < 3)                                   # twill ridges
-    a, b = np.where(SIDE, Y, X), np.where(FRONT, Y, Z)
-    streak = noise(40, 82, 2) * 0.6 + 0.4 * (np.sin(a * 2.2 + 3 * noise(200, 83, 1)) * 0.5 + 0.5)
-    fade = np.clip((streak - 0.45) * 1.8, 0, 1) * (0.5 + 0.5 * noise(160, 81, 2))
-    col = (rgb("#22406E") * (1 - fade[..., None]) + rgb("#8AA6C8") * fade[..., None]) * tw[..., None]
-    sew, rivet = rgb("#E3902E"), rgb("#B8733A")
-    def dashed(dist, along): return (np.abs(dist) < 0.035) & ((along * K % 10) < 6)
+    """Faded blue jeans: real denim cloth painted by Codex (visible twill, worn patches), with thin gold double stitching
+    down each side of the body, a stitched back pocket with two copper rivets on each wing, a lighter patch on one side.
+    (Alan 2026-12-06: the code-drawn cloth "just doesn't look like denim"; earlier long seams down the wings read as
+    runway markings.)"""
+    col = page("denim-cloth")
+    sew, rivet = rgb("#D9A441"), rgb("#B8733A")
+    def dashed(dist, along): return (np.abs(dist) < 0.025) & ((along * K % 9) < 5.5)
     top = ~SIDE & ~FRONT
-    stitch = top & (dashed(np.abs(X) - 0.85, Z) | dashed(np.abs(X) - 0.97, Z)) | SIDE & (dashed(Y - 0.5, Z) | dashed(Y - 0.38, Z))
-    # back pocket: a five-sided shape, 2.2 studs wide, on each wing (|x| 3.2..5.4, z 0.0..2.4, pointed at the back)
-    u, w = np.abs(X) - 4.3, Z - 0.0
+    stitch = top & (dashed(np.abs(X) - 0.85, Z) | dashed(np.abs(X) - 0.95, Z)) | SIDE & (dashed(Y - 0.5, Z) | dashed(Y - 0.4, Z))
+    u, w = np.abs(X) - 4.3, Z                                                 # back pocket, 2.2 studs wide, pointed at the back
     inside = top & (np.abs(u) < 1.1) & (w > 0) & (w < 2.4 - 0.5 * np.abs(u) / 1.1)
-    ring = top & (np.abs(u) < 1.1) & (w > -0.06) & (w < 2.46 - 0.5 * np.abs(u) / 1.1) & ~(
-        (np.abs(u) < 1.0) & (w > 0.08) & (w < 2.32 - 0.5 * np.abs(u) / 1.1))
-    col = pick(inside, col * 0.9, col)
-    stitch |= ring & (((np.abs(u) + w) * K % 9) < 5.5)
-    dots = top & ((np.hypot(np.abs(u) - 1.0, w - 0.12) < 0.09))
+    ring = top & (np.abs(u) < 1.12) & (w > -0.04) & (w < 2.44 - 0.5 * np.abs(u) / 1.1) & ~((np.abs(u) < 1.02) & (w > 0.06) & (w < 2.34 - 0.5 * np.abs(u) / 1.1))
+    col = pick(inside, col * 0.88, col); stitch |= ring & (((np.abs(u) + w) * K % 9) < 5.5)
+    dots = top & (np.hypot(np.abs(u) - 1.0, w - 0.12) < 0.08)
     patch = SIDE & (Z > 1.0) & (Z < 3.2) & (Y > -0.2) & (Y < 0.9)
-    col = pick(patch, rgb("#6F90BA") * tw[..., None], col)
-    edge = patch & ((np.minimum(Z - 1.0, 3.2 - Z) < 0.08) | (np.minimum(Y + 0.2, 0.9 - Y) < 0.08))
-    stitch |= edge & ((np.where(np.minimum(Z - 1.0, 3.2 - Z) < 0.08, Y, Z) * K % 9) < 5.5)
+    col = pick(patch, np.clip(col * 1.35 + 0.05, 0, 1), col)
+    edge = patch & ((np.minimum(Z - 1.0, 3.2 - Z) < 0.06) | (np.minimum(Y + 0.2, 0.9 - Y) < 0.06))
+    stitch |= edge & ((np.where(np.minimum(Z - 1.0, 3.2 - Z) < 0.06, Y, Z) * K % 9) < 5.5)
     return pick(dots, rivet, pick(stitch, sew, col))
 
 def notebook_doodles():
-    """Soft yellow lined notebook paper (blue rules across the plane; a red margin line ran slantwise over a wing, so it is gone) covered in blue and
-    red ballpoint doodles, scattered about one a 2.4-stud square: stars, targets, round spirals, arrows, little paper planes and
-    rockets, with some squares left empty (smileys and rounded stars read as flowers). No words, no zig-zags, spirals round (never square)."""
-    a, b = np.where(SIDE, Y, X), np.where(FRONT, Y, Z)
-    col = np.broadcast_to(rgb("#F3E3A2"), px.shape + (3,)) * (0.96 + 0.06 * noise(120, 91, 2))[..., None]
-    col = pick(np.abs((b / 0.34) % 1 - 0.5) * 0.34 < 0.018, rgb("#8FB2D9"), col)
-    C = 2.4; ia, ib = np.floor(a / C).astype(int), np.floor(b / C).astype(int)
-    R = np.random.default_rng(92).random((5, 64, 64)); ka, kb = ia % 64, ib % 64
-    ca, cb = (ia + 0.32 + 0.36 * R[0][ka, kb]) * C, (ib + 0.32 + 0.36 * R[1][ka, kb]) * C
-    th = R[2][ka, kb] * 6.283; kind = (R[3][ka, kb] * 7).astype(int); red = R[4][ka, kb] < 0.3   # kind 6: an empty square
-    du, dv = (a - ca) / 0.6, (b - cb) / 0.6                                   # a doodle about 1.2 studs across
-    u, v = du * np.cos(th) + dv * np.sin(th), -du * np.sin(th) + dv * np.cos(th)
-    r, phi = np.hypot(u, v), np.arctan2(v, u)
-    def seg(x0, y0, x1, y1):
-        ex, ey = x1 - x0, y1 - y0; t = np.clip(((u - x0) * ex + (v - y0) * ey) / (ex * ex + ey * ey), 0, 1)
-        return np.hypot(u - x0 - t * ex, v - y0 - t * ey)
-    pts = [((0.9 if k % 2 == 0 else 0.38) * np.cos(k * np.pi / 5), (0.9 if k % 2 == 0 else 0.38) * np.sin(k * np.pi / 5)) for k in range(10)]
-    star = np.minimum.reduce([seg(*pts[k], *pts[(k + 1) % 10]) for k in range(10)])   # a sharp five-point star, straight edges
-    target = np.minimum(np.abs(r - 0.8), np.minimum(np.abs(r - 0.45), np.where(r < 0.12, 0, 9)))
-    sp = 0.16; s = (r / sp - phi / (2 * np.pi)); spiral = np.where(r < 0.85, np.abs((s % 1) - 0.5) * sp * 2 - 0.0, 9) + np.where(r < 0.85, 0, 9)
-    arrow = np.minimum(seg(-0.8, 0, 0.8, 0), np.minimum(seg(0.8, 0, 0.45, 0.3), seg(0.8, 0, 0.45, -0.3)))
-    plane = np.minimum.reduce([seg(0.85, 0, -0.65, 0.5), seg(0.85, 0, -0.65, -0.5), seg(-0.65, 0.5, -0.4, 0), seg(-0.65, -0.5, -0.4, 0), seg(0.85, 0, -0.4, 0)])
-    rocket = np.minimum.reduce([seg(-0.75, 0.15, 0.45, 0.15), seg(-0.75, -0.15, 0.45, -0.15), seg(0.45, 0.15, 0.9, 0), seg(0.45, -0.15, 0.9, 0),
-                                seg(-0.75, 0.15, -0.75, -0.15), seg(-0.45, 0.15, -0.8, 0.4), seg(-0.8, 0.4, -0.75, 0.15),
-                                seg(-0.45, -0.15, -0.8, -0.4), seg(-0.8, -0.4, -0.75, -0.15), np.abs(np.hypot(u - 0.15, v) - 0.08),
-                                seg(-0.75, 0.07, -0.95, 0.0), seg(-0.75, -0.07, -0.95, 0.0)])   # long body, nose, fins, porthole, a flame
-    d = np.choose(kind, [star, target, spiral, arrow, plane, rocket, np.full(u.shape, 9.0)])
-    ink = d < 0.085
-    return pick(ink, pick(red, rgb("#C8302C"), rgb("#2A4AA8")), col)
+    """Soft yellow lined notebook paper packed edge to edge with blue and red ballpoint doodles (rockets, UFOs, planets,
+    stars, paper planes, spirals, clouds), painted by Codex as one page (Alan 2026-12-06: the code-drawn doodles were too
+    few: "there's not enough doodles on it")."""
+    return page("notebook-doodles-page")
 
 def desert_camo():
     """Four-colour desert camouflage: sand, tan, brown and coffee blobs with hard edges (jungle_camo's way, its own
