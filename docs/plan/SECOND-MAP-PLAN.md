@@ -62,10 +62,16 @@ bench or table), with a branch up to the cage and four pop-up mouths in odd spot
 whack-a-mole, ducks back down, walks on and goes home to the cage; it nearly fills the tube, so only the smallest
 planes squeeze past and anything bigger that hits it folds. **The hanging planets are a giant Newton's cradle** that
 swings back and forth all match (a moving obstacle up high). Both move in the sketch.
+Sixth version (Alan drew on a top-down screenshot, 2026-12-05): the east textbook bridge moved to the north side of
+the east island; branches off the tube loop to **five openings that face straight up and just peek out of the fog**
+(fly down in, climb out): just west and just east of the volcano table, in the gaps between the outside benches on
+both long walls, and in the south-east corner; **the cage is big (280 x 250) and open on top** so you can dive in,
+standing in the bench gap. To keep the tubes fully under the fog, **the fog's top went from 50 to 60** and the tubes are
+56 wide (the widest plane is 26); the gap under the centre table is now 38. A "From above" camera matches his view.
 
 ## Moving pieces (ideas, each needs a how-it-works note and Alan's OK before any build)
-- **The floor** (Alan: "the ground space is almost negative space"; picked both, 2026-12-05): **dry-ice fog** lies low
-  over the floor and a plane flying in it suffers, so the fight stays up top; **islands** stand up out of it: a cart
+- **The floor** (Alan: "the ground space is almost negative space"; picked both, 2026-12-05): **dry-ice fog**, 60
+  deep, lies low over the floor and a plane flying in it suffers, so the fight stays up top; **islands** stand up out of it: a cart
   with things on top, the skeleton, a tall cabinet.
 - **Getting lost in the fog** (Alan, 2026-12-05): inside the fog you can't see out and nobody can see you, so a
   player being chased can dive in, turn, lose the chaser and come back up somewhere else. A quick dive, not a hiding
