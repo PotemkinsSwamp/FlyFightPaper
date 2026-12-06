@@ -57,7 +57,8 @@ permissions added: Alan's to do).
 ## Building it, after your OK
 1. **In progress (2026-12-06):** 88 of 102 made and OK'd by Alan (`tools/art/product_icons.py`; sheet `.planning/products/icons-sheet.jpg`); the 23 parts drawn by Codex from the game's renders (`.planning/products/parts/`). Left: the 14 emotes (a close-up capture of each, drawn as a generic kid, never Alan's avatar) the three boosters go up as they are and are replaced after their redo (new concepts and models, before the beta, Alan). The 37 new pictures (parts from the game's 3D models, emote stills from a muted Play), all 102 framed; one sheet
    for your look before any upload (house rules: [textures checked](../workshop/lessons.md) first).
-2. A script makes every product and pass on Roblox with its name, price and picture, and writes the numbers into
+2. **Test made 2026-12-06:** "1,500 Paper" (99 R$, off sale, picture in Roblox's review) is product 3740576355 on the
+   beta game, made by `tools/make_products.py`; off sale, the game reads its name and picture but no price. A script makes every product and pass on Roblox with its name, price and picture, and writes the numbers into
    `config/commerce.json`. Nothing goes on sale until you say "live".
 3. The shop reads each player's price from Roblox (Plus, countries, price tests).
 4. Buying safety check: Roblox's receipt-misuse check, plus a Codex second opinion on the receipt code (on your ChatGPT
