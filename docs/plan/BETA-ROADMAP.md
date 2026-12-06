@@ -15,7 +15,9 @@ replayability, plus the telemetry to measure all of it.
 The beta goes out as its own Roblox game; the full game is published separately later, so it starts with fresh numbers
 (Roblox keeps numbers and saves per game). Beta players get a **beta tester reward** that carries into the full game,
 with or without their saves copied across; a secret "old Roblox" skin is the idea for it
-([backlog](RELEASE-BACKLOG.md) J1-J3). Still to check before going public: Roblox's rules on a second copy of a game.
+([backlog](RELEASE-BACKLOG.md) J1-J3). **Everything bought with Robux in the beta carries into the full game,** with equivalent value if an item changed
+([decision](../decisions/2026-12-05-beta-own-game-robux-carry-over.md)); a purchase record readable from outside the
+game is a beta must. Still to check before going public: Roblox's rules on a second copy of a game.
 
 ## 1. What the beta must have (bars, not features)
 | Bar | What it means in practice | State |

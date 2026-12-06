@@ -153,3 +153,4 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-12-05: [Hangar buy row: Paper and Robux side by side; a locked part costs the part plus a skip that falls as you level](2026-12-05-hangar-buy-row-and-skip-level-price.md)
 - 2026-12-05: [Second map: the science lab, players on the outside benches, dry-ice fog on the floor](2026-12-05-second-map-science-lab.md)
 - 2026-12-05: [Earning direction: Paper worth more, about 330 a match; progress every day; a public beta for real numbers](2026-12-05-earning-direction-and-beta-idea.md)
+- 2026-12-05: [Beta as its own game; every Robux purchase carries into the full game; earning halved](2026-12-05-beta-own-game-robux-carry-over.md)

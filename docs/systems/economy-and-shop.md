@@ -20,7 +20,12 @@ The old weekly three-match Sticker chest has retired. Three matches can now come
 
 Buying with Paper pays for an immediate opening. A Robux purchase delivers an unopened chest of the exact family and tier bought. The direct Robux prices are about 10% below the normal cost of the same Paper at the largest pack's rate. The first-buy Paper bonus can change that comparison. The server checks paid-random-item eligibility for paid openings and purchases, including the starter pack. Earned openings remain available if the check fails or the account is restricted. Real checkout is switched off. [Roblox paid random item guidance](https://create.roblox.com/docs/production/monetization/paid-random-items).
 
-## Where it stands (2026-11-18; daily gift screens 2026-12-02)
+## Where it stands (2026-11-18; daily gift screens 2026-12-02; earning halved 2026-12-05)
+**Earning halved (Alan 2026-12-05, [decision](../decisions/2026-12-05-beta-own-game-robux-carry-over.md)):** about 330
+Paper a match (`paper_per_point` 0.182, completion 45, win 20, podium 15/10/5), the map's small boxes, daily gift and
+weekly card Paper halved, treasure 2,000 and daily missions kept, refold 60, duplicate refund 5%, jar 5,000 / 1,500.
+`python tools/pacing.py`: an average hour about 3,800 Paper.
+
 **Daily gift, map and wheel screens (2026-12-02):** Alan approved the daily gift page and its "save your streak?" note
 (`DailyGiftScreen`, pictures `.planning/daily-gift/`), the cream "Daily gift" button on the Treasure Map (hidden until
 the menus open the page) and the wheel redrawn to the real chances (uploaded). **Wired 2026-12-02:** the map's button
