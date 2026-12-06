@@ -1,7 +1,7 @@
 # The three boosters become a balloon rocket, a rubber-band propeller and twin bottle rockets
 
 **Decided:** 2026-12-06 (Alan, streak-save session)
-**Status:** picked; concept pictures next, then the remodel
+**Status:** picked; concept art and model sheets drawn; how it works settled; next the measured plan for the propeller
 
 ## Decision
 - **Elastic Booster → Balloon Booster:** a balloon taped under the plane on a drinking straw (the school science trick);
@@ -13,6 +13,27 @@
 - Speed, length, weight, price and level stay as they are (`config/catalog.json`); only the look and the name change.
   The new names go in with the new models (game and Roblox products, renamed in place), so a name never sits on the
   old picture.
+- **Art and models (Alan, 2026-12-06):** the concept sheet (`.planning/boosters/concepts-2.png`) is art for the unlock
+  pictures, not a model reference; the twin bottles sit side by side, not stacked. Models are built from orthographic
+  model sheets (`.planning/boosters/sheet-balloon.png`, `sheet-propeller.png`, `sheet-bottles-2.png`) in Blender meshes
+  (not Roblox parts: blocky, generic), concept-to-blender pipeline, propeller first, then balloon, then bottles.
+- **The sheets' wrong views (Alan OK'd my calls):** the front and back views are drawn smaller, so sizes come from the
+  side and top; the propeller's top view draws it sideways (built with its blades up and down, as side and back show);
+  its front and back views stack the two sticks (built side by side, as the top shows); the bottles' fins lean forward
+  in the side view (built swept back toward the caps, as in the concept).
+- **The booster is the fuel gauge** (the tank: 4 / 7 / 5 seconds, full on spawn, drains while Boost is held, +0.5 s
+  per speed bolt; every client animates every plane's booster from its `Boost`, `BoostMax` and `Boosting` attributes):
+  - Balloon: shrinks smoothly as the tank empties and puffs up with each speed bolt; near empty it swaps to a limp,
+    wrinkled balloon (Alan's pick); a straight air jet streams out of the back while boosting.
+  - Propeller: really spins while boosting, then winds down; the orange rubber band swaps between tight, medium and
+    slack with the tank; a speed bolt gives the propeller a quick backward wind-up twirl.
+  - Bottles: soda sprays out of both necks while boosting even though the caps stay on (Alan: "it will use caps and
+    will be just kind of unrealistic"); the soda level inside drops with the tank (see-through bottles; if Roblox's
+    transparency sorting flickers, frosted bottles instead).
+  - Sprays and jets are Roblox particle emitters, replacing today's plain boost trail; frame rate measured with 12 planes.
+  - Each booster gets its own boost sound: three licensed choices each for Alan.
+- **Skins (Alan):** the skin's pattern goes on the balloon, the bottle labels, the propeller, the wooden stick and the
+  blue strap; the straw, binder clip, rubber band, bottles, caps, fins, tape and soda keep their own colours.
 
 ## Why
 Alan, on the product pictures: "what are those things? They do not look like something that gives boost"
