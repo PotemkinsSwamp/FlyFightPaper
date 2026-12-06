@@ -272,10 +272,10 @@ function Spec.run()
 			if product.benefit == "look_unlock" then
 				count += 1
 				assert(prices[product.look_id] and product.key == "look_" .. product.look_id and product.kind == "developer_product")
-				assert(product.enabled == false and product.roblox_product_id == JSON.Null and product.approved_robux_price == prices[product.look_id])
+				assert(product.enabled == false and product.roblox_product_id ~= JSON.Null and product.approved_robux_price == prices[product.look_id])
 				local offer = assert(commerce.byKey[product.key]); local op = Commerce.operation(offer)
 				local fields = 0; for _ in pairs(op) do fields += 1 end
-				assert(offer.lookID == product.look_id and offer.approvedPrice == prices[product.look_id] and not offer.productID)
+				assert(offer.lookID == product.look_id and offer.approvedPrice == prices[product.look_id] and offer.productID == product.roblox_product_id)
 				assert(op.kind == "lookUnlock" and op.lookID == product.look_id and fields == 2 and table.isfrozen(op))
 			end
 		end
@@ -296,7 +296,7 @@ function Spec.run()
 			function(p) p.key = "look_wrong" end, function(p) p.kind = "pass" end, function(p) p.look_id = nil end,
 			function(p) p.amount = 1 end, function(p) p.catalog_id = "dragon" end, function(p) p.extra = true end,
 			function(p) p.approved_robux_price = -1 end, function(p) p.approved_robux_price = 1.5 end,
-			function(p) p.enabled = true end }) do
+			function(p) p.enabled = true; p.roblox_product_id = JSON.Null end }) do
 			local raw = configCopy(CommerceConfig)
 			for _, product in ipairs(raw.products) do if product.key == "look_confetti" then change(product); break end end
 			assert(Commerce.catalog(raw) == nil)

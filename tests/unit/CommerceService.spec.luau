@@ -134,7 +134,7 @@ function Spec.run()
    part.key="part_missing_part";part.catalog_id="missing_part"
    if not mapped then
     part.enabled=false;part.roblox_product_id=require(Root.Generated.JSONTypes).Null
-    part.approved_robux_price=require(Root.Generated.JSONTypes).Null
+    part.approved_robux_price=require(Root.Generated.JSONTypes).Null;part.skip_product_ids=nil
    end
    assert(Rules.catalog(config),"missing catalog part must reach server validation")
    local marketplace=setmetatable({},{__index=function()error("off adapter touched marketplace")end,
@@ -518,16 +518,26 @@ function Spec.run()
  end)
  test("prompts call the matching Roblox checkout with the right ids and grant nothing",function()
   local f=fixture()
-  -- A part above your level is refused (its skip product isn't made yet), never sold at the part's own price.
-  local ok,why=f.commerce:prompt(f.player,"part_eraser");assert(not ok and why=="skip_unmapped" and #f.marketplace.calls==0)
+  -- Above your level a part prompts its "+ skip n levels" product (the last one for anything farther), never its own.
+  local eraser=f:offer("part_eraser") -- level 22
+  for _,case in ipairs({{nil,10},{15,7},{21,1}}) do
+   f.player:SetAttribute("Level",case[1])
+   assert(f.commerce:prompt(f.player,"part_eraser") and f.marketplace.calls[#f.marketplace.calls].id==eraser.skipIDs[case[2]])
+  end
+  local config=liveConfig();for _,p in ipairs(config.products) do if p.key=="part_eraser" then p.skip_product_ids={1,2,3} end end
+  local short=fixture({config=config});local ok,why=short.commerce:prompt(short.player,"part_eraser")
+  assert(not ok and why=="skip_unmapped" and #short.marketplace.calls==0)
   f.player:SetAttribute("Level",50)
-  for _,key in ipairs({"paper_pack_15000","xp_boost_60m","permanent_2x_paper","part_eraser","chest_golden_star","chest_trail_paper"}) do
+  for _,key in ipairs({"paper_pack_15000","xp_boost_60m","permanent_2x_paper","part_eraser","chest_golden_star","chest_trail_paper","look_lava"}) do
    local offer=f:offer(key);local ok,why=f.commerce:prompt(f.player,key)
    assert(ok and why=="prompted")
    local call=f.marketplace.calls[#f.marketplace.calls]
    assert(call.player==f.player and call.id==offer.productID and call.kind==(offer.kind=="pass" and "pass" or "product"))
   end
   assert(#f.inputs==0 and f.profile.Data.paperMilli==0 and not f.profile.Data.boosts.permanentPaper)
+  -- An exact look you already own is never prompted again.
+  f.profile.Data.looks.owned.lava=true;local calls=#f.marketplace.calls
+  local ok2,why2=f.commerce:prompt(f.player,"look_lava");assert(not ok2 and why2=="owned" and #f.marketplace.calls==calls)
  end)
  test("unknown, disabled, unmapped and unavailable-profile prompts refuse without calling Roblox",function()
   local config=liveConfig();config.products[1].enabled=false

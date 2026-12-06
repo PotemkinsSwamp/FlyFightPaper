@@ -164,7 +164,7 @@ function Rules.catalog(config)
     end
     if n<45 then return nil,"offer_count" end
     local fields={key=true,kind=true,benefit=true,amount=true,roblox_product_id=true,approved_robux_price=true,enabled=true}
-    local partFields={key=true,kind=true,benefit=true,catalog_id=true,roblox_product_id=true,approved_robux_price=true,enabled=true}
+    local partFields={key=true,kind=true,benefit=true,catalog_id=true,roblox_product_id=true,approved_robux_price=true,skip_product_ids=true,enabled=true}
     local lookFields={key=true,kind=true,benefit=true,look_id=true,roblox_product_id=true,approved_robux_price=true,enabled=true}
     local emoteFields={key=true,kind=true,benefit=true,emote_id=true,roblox_product_id=true,approved_robux_price=true,enabled=true}
     for i=1,n do
@@ -178,6 +178,14 @@ function Rules.catalog(config)
         if part then
             if p.kind~="developer_product" or type(p.catalog_id)~="string" or #p.catalog_id==0
                 or p.key~="part_"..p.catalog_id or type(p.enabled)~="boolean" then return nil,"invalid_part_offer" end
+            -- skip_product_ids[n]: the part n levels early ("+ skip n levels"); the last one covers anything farther.
+            local skips=p.skip_product_ids
+            if skips~=nil then
+                if type(skips)~="table" or #skips<1 or #skips>10 or p.roblox_product_id==JSON.Null then return nil,"invalid_part_offer" end
+                for i,id in pairs(skips) do
+                    if type(i)~="number" or i%1~=0 or i<1 or i>#skips or not Rules.positiveInteger(id) then return nil,"invalid_part_offer" end
+                end
+            end
         elseif look then
             local item=Looks.item(p.look_id)
             if p.kind~="developer_product" or not item or (item.kind=="trail" and not item.sold)
@@ -198,10 +206,13 @@ function Rules.catalog(config)
         local offer=table.freeze({key=p.key,kind=p.kind,benefit=p.benefit,amount=p.amount,catalogID=p.catalog_id,
             lookID=p.look_id,emoteID=p.emote_id,chestID=chestKeys[p.key],
             enabled=p.enabled,productID=not idNull and p.roblox_product_id or nil,
-            approvedPrice=not priceNull and p.approved_robux_price or nil})
+            approvedPrice=not priceNull and p.approved_robux_price or nil,
+            skipIDs=p.skip_product_ids and table.freeze(table.clone(p.skip_product_ids)) or nil})
         if offer.productID then
-            if byID[offer.productID] then return nil,"duplicate_mapping" end
-            byID[offer.productID]=offer
+            for _,id in ipairs({offer.productID,table.unpack(offer.skipIDs or {})}) do
+                if byID[id] then return nil,"duplicate_mapping" end
+                byID[id]=offer -- a skip's receipt grants its part
+            end
         end
         byKey[p.key]=offer; ordered[i]=offer
     end

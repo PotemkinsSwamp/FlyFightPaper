@@ -32,7 +32,13 @@ The old weekly three-match Sticker chest has retired. Three matches can now come
 
 Buying with Paper pays for an immediate opening. A Robux purchase delivers an unopened chest of the exact family and tier bought. The direct Robux prices are below the cost of the same Paper at the largest pack's rate (skin chests about 10%, trail chests more). The first-buy Paper bonus can change that comparison. The server checks paid-random-item eligibility for paid openings and purchases, including the starter pack. Earned openings remain available if the check fails or the account is restricted. Real checkout is switched off. [Roblox paid random item guidance](https://create.roblox.com/docs/production/monetization/paid-random-items).
 
-## Where it stands (2026-11-18; daily gift screens 2026-12-02; earning halved 2026-12-05)
+## Where it stands (2026-11-18; daily gift screens 2026-12-02; earning halved 2026-12-05; products on Roblox 2026-12-06)
+**Products on Roblox (2026-12-06, [shop live plan](../plan/SHOP-LIVE-PLAN.md)):** every offer in `config/commerce.json`
+has its Roblox number and price (all off sale, `enabled` false, mode mock) except the 14 emotes; each part also lists its
+"+ skip n levels" products (`skip_product_ids`, the last one for anything farther), and `CommerceService:prompt` picks
+the one for the player's level; a skip's receipt grants its part. An exact skin or trail is now prompted for Robux
+(it was still switched off from before the [5 December decision](../decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md)), never when owned.
+
 **Earning halved (Alan 2026-12-05, [decision](../decisions/2026-12-05-beta-own-game-robux-carry-over.md)):** about 330
 Paper a match (`paper_per_point` 0.182, completion 45, win 20, podium 15/10/5), the map's small boxes, daily gift and
 weekly card Paper halved, treasure 2,000 and daily missions kept, refold 60, duplicate refund 5%, jar 5,000 / 1,500.

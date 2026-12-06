@@ -198,17 +198,23 @@ function Service:prompt(player,key)
   local entry=self.profiles.entries[player]
   if not entry or not self.profiles.service:chestPaperAllowed(entry.account,player) then return false,"chest_paper_unavailable" end
  end
- if offer.benefit=="look_unlock" then return false,"retired" end -- honor already-paid receipts, never prompt anew
+ -- An exact look is Robux only (docs/decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md).
+ if offer.benefit=="look_unlock" and Rules.owned(offer,view.boosts,view) then return false,"owned" end
  if offer.benefit=="paper_jar" and view.paperJarMilli<EconomyConfig.paper_jar.min_break_paper*1000 then return false,"jar_low" end
  if offer.benefit=="part_unlock" and view.ownership[offer.catalogID]==true then return false,"owned" end
- -- ponytail: a part above your level costs the part plus a skip (CommerceRules.partRobux); its products (one per part
- -- and levels away) get made before live sales. Until then it is never sold at the part's own price.
- if offer.benefit=="part_unlock" and (player:GetAttribute("Level") or 1)<self.parts:get(offer.catalogID).min_level then return false,"skip_unmapped" end
+ -- Above your level a part costs the part plus a skip (CommerceRules.partRobux): its "+ skip n levels" product, the
+ -- last one for anything farther. Never sold at the part's own price there.
+ local productID=offer.productID
+ local away=offer.benefit=="part_unlock" and self.parts:get(offer.catalogID).min_level-(player:GetAttribute("Level") or 1) or 0
+ if away>0 then
+  productID=offer.skipIDs and offer.skipIDs[math.min(away,#offer.skipIDs)]
+  if not productID or (away>#offer.skipIDs and #offer.skipIDs<10) then return false,"skip_unmapped" end
+ end
  if offer.benefit=="emote_unlock" and Rules.owned(offer,view.boosts,view) then return false,"owned" end
  if Rules.owned(offer,view.boosts) then return false,offer.kind=="pass" and "owned" or "permanent_owned" end
  local ok=pcall(function()
   if offer.kind=="pass" then self.marketplace:PromptGamePassPurchase(player,offer.productID)
-  else self.marketplace:PromptProductPurchase(player,offer.productID) end
+  else self.marketplace:PromptProductPurchase(player,productID) end
  end)
  if ok then pcall(Telemetry.robuxBox,player,key,"Shown") end
  return ok,ok and "prompted" or "marketplace_error"

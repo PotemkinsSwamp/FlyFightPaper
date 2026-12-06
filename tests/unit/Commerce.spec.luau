@@ -21,7 +21,13 @@ function Spec.run()
     test("all immutable configured offers and generated null sentinel",function()
         local c=assert(Rules.catalog(Config)); assert(#c.offers==#Config.products and #c.offers>15)
         assert(c.mode=="mock" and not c.authorized)
-        for _,p in ipairs(Config.products) do assert(not p.enabled and p.roblox_product_id==JSON.Null and (p.benefit=="look_unlock" or p.benefit=="chest_stock" or p.approved_robux_price==JSON.Null)) end
+        -- Every offer is on Roblox (off sale) except the emotes still waiting for pictures; nothing is enabled.
+        for _,p in ipairs(Config.products) do
+            assert(not p.enabled,p.key)
+            if p.benefit=="emote_unlock" then assert(p.roblox_product_id==JSON.Null,p.key)
+            else assert(p.roblox_product_id~=JSON.Null and p.approved_robux_price~=JSON.Null,p.key) end
+        end
+        for _,o in ipairs(c.offers) do if o.skipIDs then for _,id in ipairs(o.skipIDs) do assert(c.byID[id]==o) end end end
         for _,r in ipairs({"xp","paper"}) do
             for _,m in ipairs({15,30,60,180,300}) do assert(c.byKey[r.."_boost_"..m.."m"].amount==m*60) end
         end
@@ -122,8 +128,13 @@ function Spec.run()
             end
             local raw=copy(Config);raw.products[16][field]=nil;assert(Rules.catalog(raw)==nil)
         end
-        local raw=copy(Config);raw.products[16].enabled=true;assert(Rules.catalog(raw)==nil)
-        raw=copy(Config);raw.products[16].roblox_product_id=99;assert(Rules.catalog(raw)==nil)
+        local raw=copy(Config);raw.products[16].roblox_product_id=JSON.Null;raw.products[16].approved_robux_price=JSON.Null
+        raw.products[16].skip_product_ids=nil;raw.products[16].enabled=true;assert(Rules.catalog(raw)==nil)
+        raw=copy(Config);raw.products[16].approved_robux_price=JSON.Null;assert(Rules.catalog(raw)==nil)
+        for _,skips in ipairs({{},{0},{1,2,3,4,5,6,7,8,9,10,11},{1.5},"12",{[2]=5}}) do
+            raw=copy(Config);raw.products[16].skip_product_ids=skips;assert(Rules.catalog(raw)==nil)
+        end
+        raw=copy(Config);raw.products[16].skip_product_ids={raw.products[1].roblox_product_id};assert(Rules.catalog(raw)==nil)
         for _,other in ipairs({1,17}) do
             raw=copy(Config)
             for _,i in ipairs({16,other}) do raw.products[i].roblox_product_id=99;raw.products[i].approved_robux_price=10 end
@@ -169,8 +180,9 @@ function Spec.run()
             local c=copy(Config); c.products[1].roblox_product_id=id; c.products[1].approved_robux_price=10
             assert(Rules.catalog(c)==nil)
         end
-        local c=copy(Config); c.products[1].enabled=true; assert(Rules.catalog(c)==nil)
-        c=copy(Config); c.products[1].roblox_product_id=12; assert(Rules.catalog(c)==nil)
+        local c=copy(Config); c.products[1].roblox_product_id=JSON.Null; c.products[1].approved_robux_price=JSON.Null
+        c.products[1].enabled=true; assert(Rules.catalog(c)==nil)
+        c=copy(Config); c.products[1].approved_robux_price=JSON.Null; assert(Rules.catalog(c)==nil)
         c=copy(Config)
         for i=1,2 do c.products[i].roblox_product_id=12; c.products[i].approved_robux_price=10 end
         assert(Rules.catalog(c)==nil)
