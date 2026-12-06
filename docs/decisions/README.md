@@ -157,4 +157,4 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-12-05: [The desk's stats sheet steps away while the end-of-match vote is up (every screen)](2026-12-05-phone-vote-hides-stats.md)
 - 2026-12-05: [Telemetry: build the plan as written; analytics only; no thumbs on the report card](2026-12-05-telemetry-plan.md)
 - 2026-12-05: [Looks: an exact one only for Robux, otherwise from chests; emotes earned by achievements](2026-12-05-looks-robux-or-chests-emotes-earned.md)
-- 2026-12-06: [Shop live: parts capped at 799, Golden Star only Legendaries and Mythicals, trail chests cheaper, the beta on another account](2026-12-06-shop-live-prices-and-beta-account.md)
+- 2026-12-06: [Shop live: parts capped at 799, Golden Star only Legendaries and Mythicals, trail chests cheaper, the beta on Alan's own game](2026-12-06-shop-live-prices-and-beta-account.md)
