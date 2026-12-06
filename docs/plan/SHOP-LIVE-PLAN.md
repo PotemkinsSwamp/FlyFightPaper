@@ -55,7 +55,7 @@ animation keeps working. First: one test product through Open Cloud (the key may
 permissions added: Alan's to do).
 
 ## Building it, after your OK
-1. **In progress (2026-12-06):** 88 of 102 made and OK'd by Alan (`tools/art/product_icons.py`; sheet `.planning/products/icons-sheet.jpg`); the 23 parts drawn by Codex from the game's renders (`.planning/products/parts/`). Left: the 14 emotes (a close-up capture of each, drawn as a generic kid, never Alan's avatar) the three boosters go up as they are and are replaced after their redo (new concepts and models, before the beta, Alan). The 37 new pictures (parts from the game's 3D models, emote stills from a muted Play), all 102 framed; one sheet
+1. **In progress (2026-12-06):** 88 of 102 made and OK'd by Alan (`tools/art/product_icons.py`; sheet `.planning/products/icons-sheet.jpg`); the 23 parts drawn by Codex from the game's renders (`.planning/products/parts/`). The 14 emotes drawn 2026-12-06 (a plain avatar captured mid-emote in a muted Play, drawn by Codex; `.planning/products/emotes-sheet.jpg`; waiting for Alan's OK). The three boosters go up as they are and are replaced after their redo (new concepts and models, before the beta, Alan). The 37 new pictures (parts from the game's 3D models, emote stills from a muted Play), all 102 framed; one sheet
    for your look before any upload (house rules: [textures checked](../workshop/lessons.md) first).
 2. **Made 2026-12-06:** 334 products and both passes are on the beta game, **all off sale**, each with its picture
    (in Roblox's review), by `tools/make_products.py`; their numbers are in `.planning/products/roblox-ids.json`. Names

@@ -74,6 +74,16 @@ def on_circle(*pieces):
     return out
 
 
+def inside(picture, reach=0.39):
+    """The share for on_circle that keeps every drawn pixel within `reach` of the circle's width from its middle (the
+    emotes' figures and props stayed inside the circle like the parts; review 2026-12-06)."""
+    import numpy as np
+    a = np.asarray(picture.getchannel("A")) > 40
+    ys, xs = np.nonzero(a)
+    far = np.sqrt((xs - picture.width / 2) ** 2 + (ys - picture.height / 2) ** 2).max() / max(picture.size)
+    return reach / (0.74 * far)
+
+
 def two_x(icon, text="2x"):
     """The house plate (charcoal, white words) in the corner: "2x" on boosts and passes so they never read as a pack;
     "Skin"/"Trail" on chests and the amount on packs, which look alike otherwise (review, 2026-12-06)."""
@@ -105,7 +115,7 @@ def pictures():
     for part in sorted(p.stem for p in (UI / "parts").glob("*.png")):  # Codex's drawings of the plane parts (.planning/products/parts)
         out["part_" + part] = lambda part=part: on_circle((art(f"parts/{part}.png"), 1, 0, 0))
     for emote in sorted(p.stem for p in (UI / "emotes/pictures").glob("*.png")):  # Codex's drawings of a plain avatar mid-emote (.planning/products/emotes)
-        out["emote_" + emote] = lambda emote=emote: on_circle((art(f"emotes/pictures/{emote}.png"), 1.12, 0, 0))  # tall: fills the circle as the parts do
+        out["emote_" + emote] = lambda emote=emote: on_circle((art(f"emotes/pictures/{emote}.png"), inside(art(f"emotes/pictures/{emote}.png")), 0, 0))
     out["starter_pack"] = lambda: on_circle((art("parts/wings_1.png"), 0.9, 0, -0.12),  # its four things, side by side
                                             (art("shop/ready/icon-paper-small.png"), 0.3, -0.21, 0.13),
                                             (quarter(UI / "hangarshelf/chests/classroom-chests.png", 0), 0.28, 0, 0.14),

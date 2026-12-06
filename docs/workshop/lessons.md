@@ -1636,6 +1636,13 @@ Back to [HOME](../HOME.md)
 - **Plane parts as drawn pictures:** the paper-set renders (`assets/models/planes/paper-set/renders/<part>-blue.png`, a
   blue-team plane) are the reference; Codex drew five per sheet matching the approved weapon pictures in one try each,
   cut out with `scipy.ndimage.label` on the alpha. Codex reports a "dark halo" that is only its brown crayon outline.
+- **Emote pictures from a plain avatar (2026-12-06):** in a muted Play, `require` the client's `WinnersCutscene` from the
+  Studio link (its own copy, so its TV is yours), set `TV.source` to a model from a fresh `HumanoidDescription`
+  (colours set, scaled as `TV.avatar` does), give `TV.play` a full-screen glass, and bind a render step after its
+  camera (`Camera + 6`) that aims at the kid from the same spot with a narrower view: props stay right because the
+  camera never moves. Menus only, so the mouse is never locked; Studio drew at 60 frames behind Alan's Chrome. Two
+  emotes per 30 s recording; Codex then drew each chosen frame (`.planning/products/emotes/make_briefs.py`, ~23,000
+  tokens a picture), all 14 in one try.
 - **Look-alike shop art needs a word in the buy box:** skin and trail chests differ by a small sticker, and three Paper
   packs share one stack picture. A charcoal house plate ("Skin", "Trail", the amount, "2x") fixed it (independent review).
 
