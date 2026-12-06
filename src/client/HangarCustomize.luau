@@ -8,6 +8,7 @@ local Schema = require(Root.Shared.ProfileSchema)
 local CombatRules = require(Root.Shared.CombatRules)
 local Assets = require(Root.Shared.UIAssets)
 local CommerceRules = require(Root.Shared.CommerceRules)
+local Prices = require(Root.Shared.RobuxPrices) -- Roblox's price for this player
 local Art, Binder = Assets.hangar, Assets.hangarShelf
 local Looks = require(Root.Shared.LooksRules)
 local PaperUI = require(script.Parent.PaperUI)
@@ -245,7 +246,7 @@ local function lookControls(content, ctx, about)
 	button(content, "FindChest", Assets.mainmenu.strip.yellow, "Find in chests", 695, 978, 252, 76, -1, function()
 		Chests.show(ctx, item.tier, kind)
 	end, 36) -- lettered like Cancel beside it; the strip is wider than a part's Paper button to hold it
-	ctx.ui.robuxButton(content, "BuyLook", 955, 978, 136, 76, "", item.robux, 38, function()
+	ctx.ui.robuxButton(content, "BuyLook", 955, 978, 136, 76, "", Prices.robux("look_" .. item.id, item.robux), 38, function()
 		ctx.api.action:FireServer(ctx.profile.mock == true and "mockProduct" or "buyProduct", "look_" .. item.id)
 	end)
 	cancel(1099, 978, 136, 76, 36)
@@ -474,7 +475,7 @@ function Customize.draw(content, ctx)
 				else ctx.choose(builder.selectStructure, state.slot, part.id) end
 			end, 46)
 		else
-			local robux, base, skip = CommerceRules.partRobux(part.paper_price, part.min_level, level)
+			local robux, base, skip = Prices.part(part, level)
 			if part.paper_price == 0 then -- the free weapons: no product, they come with the level
 				note = string.format("%s: free at level %d. The numbers show what it changes.", part.name, part.min_level)
 			else

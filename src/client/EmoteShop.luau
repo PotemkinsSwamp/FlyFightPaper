@@ -15,6 +15,7 @@ local TweenService = game:GetService("TweenService")
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
 local Emotes = require(Root.Shared.EmoteRules)
+local Prices = require(Root.Shared.RobuxPrices) -- Roblox's price for this player
 local Aircraft = require(Root.Shared.Aircraft)
 local Builder = require(Root.Shared.BuilderModel)
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
@@ -160,7 +161,7 @@ function EmoteShop.new(playerGui, api)
 		-- Cheapest first, the free one leading (Alan 2026-11-25); same price: the config's order.
 		local list, place = table.clone(Emotes.list(column.kind)), {}
 		for i, emote in list do place[emote] = i end
-		local function robux(emote) local price = Emotes.price(emote.id); return price and price.robux or 0 end
+		local function robux(emote) local price = Emotes.price(emote.id); return price and Prices.robux("emote_" .. emote.id, price.robux) or 0 end
 		table.sort(list, function(a, b)
 			if robux(a) ~= robux(b) then return robux(a) < robux(b) end
 			return place[a] < place[b]
@@ -350,7 +351,7 @@ function EmoteShop.new(playerGui, api)
 			use.Visible = true
 		else
 			if RunService:IsStudio() then -- practice buys only until live sales are approved (docs/systems/economy-and-shop.md)
-				buyRobux = PaperUI.robuxButton(sheet, "BuyRobux", W / 2 - BUTTON_W / 2, by, BUTTON_W, BUTTON_H, "", price.robux, 38, function() api.buy("emote_" .. id) end)
+				buyRobux = PaperUI.robuxButton(sheet, "BuyRobux", W / 2 - BUTTON_W / 2, by, BUTTON_W, BUTTON_H, "", Prices.robux("emote_" .. id, price.robux), 38, function() api.buy("emote_" .. id) end)
 			end
 		end
 	end
@@ -376,7 +377,7 @@ function EmoteShop.new(playerGui, api)
 		state.worn = { leader = player:GetAttribute("EmoteLeader") or Emotes.free("leader"), runner_up = player:GetAttribute("EmoteRunnerUp") or Emotes.free("runner_up") }
 		for id, card in cards do
 			local price = Emotes.price(id)
-			card.price.Text = state.worn[card.emote.kind] == id and "Using" or not price and "Free" or state.owned[id] and "Owned" or PaperUI.commas(price.robux) .. " R$"
+			card.price.Text = state.worn[card.emote.kind] == id and "Using" or not price and "Free" or state.owned[id] and "Owned" or PaperUI.commas(Prices.robux("emote_" .. id, price.robux)) .. " R$"
 		end
 		buttons()
 	end

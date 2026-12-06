@@ -63,7 +63,8 @@ permissions added: Alan's to do).
    the 11 match doubles are "Double This Match (1)" to "(11)" (Roblox wants every name different). Not made yet: the
    14 emotes (no pictures yet) and the daily gift's 7 streak saves (25-175 R$; not on this list, no picture). Next:
    the game learns the numbers (`config/commerce.json`). Nothing goes on sale until you say "live".
-3. The shop reads each player's price from Roblox (Plus, countries, price tests).
+3. **Done 2026-12-06:** the shop reads each player's price from Roblox (Plus, countries, price tests): `RobuxPrices`;
+   it can only be seen working once products are on sale.
 4. Buying safety check: Roblox's receipt-misuse check, plus a Codex second opinion on the receipt code (on your ChatGPT
    plan).
 5. A record of every Robux buy (item, Robux actually paid, date) that can be read from outside the game: for the

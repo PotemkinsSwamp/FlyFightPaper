@@ -9,7 +9,7 @@ local PaperUI = require(script.Parent.PaperUI)
 local NameLine = require(script.Parent.NameLine)
 local Unlock = require(script.Parent.UnlockMoment)
 local Report = require(script.Parent.Report)
-local CommerceRules = require(game.ReplicatedStorage.FlyFightPaper.Shared.CommerceRules)
+local Prices = require(game.ReplicatedStorage.FlyFightPaper.Shared.RobuxPrices) -- Roblox's price for this player
 local Assets = require(Root.Shared.UIAssets)
 local Art = Assets.shop
 local FoldOffer = {}
@@ -77,7 +77,7 @@ function FoldOffer.new(playerGui)
 		local short = part.paper_price - paper
 		words(card, "Line", (myLevel < part.min_level and "Unlocks at level " .. part.min_level .. "  -  " or "")
 			.. PaperUI.commas(part.paper_price) .. " Paper", 320, 142, 840, 52, 42, WHITE, 3)
-		local robux = (CommerceRules.partRobux(part.paper_price, part.min_level, myLevel))
+		local robux = (Prices.part(part, myLevel))
 		local function buyRobux() Report.offer("fold card", "tapped"); action:FireServer("buyProduct", "part_" .. part.id) end
 		local canBuy = myLevel >= part.min_level and short <= 0
 		if canBuy then -- Paper first, then Robux, side by side

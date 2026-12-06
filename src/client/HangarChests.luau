@@ -4,6 +4,7 @@ local Assets = require(Root.Shared.UIAssets)
 local Looks = require(Root.Shared.LooksRules)
 local Commerce = require(Root.Generated.Commerce)
 local Rules = require(Root.Shared.CommerceRules)
+local Prices = require(Root.Shared.RobuxPrices) -- Roblox's price for this player
 local Daily = require(Root.Generated.Economy).daily_gift
 local Opening = require(script.Parent.ChestOpening)
 local PaperUI = require(script.Parent.PaperUI)
@@ -19,7 +20,7 @@ local catalog = Rules.catalog(Commerce)
 
 function Chests.purchaseLabel(profile, key, previewPrice)
 	if not profile or profile.chestPaperAllowed ~= true then return nil end
-	if profile.mock and Commerce.mode == "mock" then return previewPrice .. " Robux" end
+	if profile.mock and Commerce.mode == "mock" then return Prices.robux(key, previewPrice) .. " Robux" end
 	local offer = catalog and catalog.byKey[key]
 	if catalog and catalog.mode == "live" and catalog.authorized and offer and offer.enabled and offer.productID then
 		return "Buy with Robux"
@@ -214,7 +215,7 @@ local function chestShelf(ctx, sheet)
 			function() go(ctx, "buy") end, 37)
 		local price = Chests.purchaseLabel(ctx.profile, "chest_" .. selected.id, selected.robux)
 		if price then
-			local amount = price == "Buy with Robux" and "Robux" or tostring(selected.robux)
+			local amount = price == "Buy with Robux" and "Robux" or tostring(Prices.robux("chest_" .. selected.id, selected.robux))
 			payment(ui, sheet, "BuyRobux", "robux", amount, 1182, 738, 264, 66, not busy,
 				function() go(ctx, "robux") end, 37)
 		end
@@ -304,7 +305,7 @@ local function oddsPage(ctx, sheet)
 	elseif robux then
 		local practice = ctx.profile.mock == true
 		local key = starter and "starter_pack" or "chest_" .. selected.id
-		local price = starter and panel.previewPrice or selected.robux
+		local price = starter and panel.previewPrice or Prices.robux("chest_" .. selected.id, selected.robux)
 		local label = practice and ("Practice buy " .. tostring(price)) or "Buy with Robux"
 		payment(ui, sheet, "ConfirmRobux", "robux", label, 266, 829, 478, 103, panel.boughtAt == nil and Chests.purchaseLabel(ctx.profile, key, price) ~= nil, function()
 			if panel.boughtAt ~= nil then return end

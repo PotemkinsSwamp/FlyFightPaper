@@ -12,7 +12,7 @@ local Assets = require(Root.Shared.UIAssets)
 local Art = Assets.shop
 local PaperUI = require(script.Parent.PaperUI)
 local Unlock = require(script.Parent.UnlockMoment)
-local CommerceRules = require(game.ReplicatedStorage.FlyFightPaper.Shared.CommerceRules)
+local Prices = require(game.ReplicatedStorage.FlyFightPaper.Shared.RobuxPrices) -- Roblox's price for this player
 local Customize = require(script.Parent.HangarCustomize) -- (a part's Unlock now price)
 local Chests = require(script.Parent.HangarChests)
 local ChestOpening = require(script.Parent.ChestOpening)
@@ -475,7 +475,7 @@ function ShopScreen.new(playerGui, api)
 			giftLine.Text = f.name .. " already has 2x " .. (xp and "XP" or "Paper") .. " forever."
 		else
 			giftLine.Text = "They get it next time they play."
-			buy(confirm, "Buy", 755, 370, 995, 490, PRICE[key], 64, function()
+			buy(confirm, "Buy", 755, 370, 995, 490, Prices.robux("gift_" .. key, PRICE[key]), 64, function()
 				giftNote.Visible = false
 				api.action:FireServer("buyGift", { friend = f.id, key = key })
 				if giftFor then endGifting() end
@@ -512,7 +512,7 @@ function ShopScreen.new(playerGui, api)
 		chestUi.finish()
 	end
 	local function selectChest(chest, page)
-		if lastProfile then Chests.show(chestCtx, nil, chest.family, chest.id, page, page == "starter" and STARTER.price or nil) end
+		if lastProfile then Chests.show(chestCtx, nil, chest.family, chest.id, page, page == "starter" and Prices.robux("starter_pack", STARTER.price) or nil) end
 	end
 	local function chestSection(y)
 		heading(y, "TREASURE CHESTS")
@@ -544,7 +544,7 @@ function ShopScreen.new(playerGui, api)
 					local paper = press(card, "BuyPaper", Art.labelDark, 44, 165, right, 250, function() selectChest(chest, "buy") end)
 					say(paper, "Cost", commas(chest.cost) .. " Paper", 10, 5, right - 54, 80, 35, {color = WHITE})
 					if robuxLabel then
-						buy(card, "BuyRobux", 335, 165, 529, 250, chest.robux, 38,
+						buy(card, "BuyRobux", 335, 165, 529, 250, Prices.robux("chest_" .. chest.id, chest.robux), 38,
 							function() selectChest(chest, "robux") end, not lastProfile.mock and "View" or nil, true)
 					end
 				else
@@ -624,14 +624,15 @@ function ShopScreen.new(playerGui, api)
 		move(fit(pic(card, "Sparkle2", Art.sparkle, 1185, 100, 1215, 130, -10)), "twinkle", 1.7)
 		-- The crossed-out price is only ever the real one (Alan 2026-11-25, docs/decisions/2026-11-25-real-prices-only.md):
 		-- what the pack's pieces cost bought one by one at today's prices (wings, 1,500 Paper, 1 hour 2x XP, Paper chest).
-		local real = Customize.unlockRobux(Catalog:get("wings_1").paper_price) + PRICE.paper_pack_1500 + PRICE.xp_boost_60m + Looks.chest("paper").robux
+		local real = Prices.robux("part_wings_1", Customize.unlockRobux(Catalog:get("wings_1").paper_price)) + Prices.robux("paper_pack_1500", PRICE.paper_pack_1500)
+			+ Prices.robux("xp_boost_60m", PRICE.xp_boost_60m) + Prices.robux("chest_paper", Looks.chest("paper").robux)
 		local worth = say(card, "Worth", tostring(real), 985, 115, 1130, 170, 50)
 		local cross = Instance.new("Frame")
 		cross.Name, cross.BackgroundColor3, cross.BorderSizePixel, cross.AnchorPoint = "Cross", Color3.fromRGB(220, 30, 30), 0, Vector2.new(0.5, 0.5)
 		cross.Position, cross.Size, cross.Rotation, cross.Parent = UDim2.fromScale(0.5, 0.55), UDim2.new(0.75, 0, 0, 6 * K), -6, worth
 		ticks(card, 1160, 130, 1205, 180, 30, 2.2)
 		worth.Visible = lastProfile.mock == true
-		buy(card, "Buy", 977, 185, 1217, 295, STARTER.price, 74, function() selectChest(Looks.chest("paper"), "starter") end, not lastProfile.mock and "View" or nil)
+		buy(card, "Buy", 977, 185, 1217, 295, Prices.robux("starter_pack", STARTER.price), 74, function() selectChest(Looks.chest("paper"), "starter") end, not lastProfile.mock and "View" or nil)
 		return y + 380
 	end
 
@@ -684,7 +685,7 @@ function ShopScreen.new(playerGui, api)
 		if level >= part.min_level then
 			buy(card, "BuyPaper", 977, 60, 1217, 165, 0, 44, function() buyPaper(part) end, commas(part.paper_price) .. " Paper")
 		end
-		buy(card, "Buy", 977, 185, 1217, 295, (CommerceRules.partRobux(part.paper_price, part.min_level, level)), 74, function() unlockNow(part) end)
+		buy(card, "Buy", 977, 185, 1217, 295, (Prices.part(part, level)), 74, function() unlockNow(part) end)
 		return y + 380
 	end
 
@@ -710,9 +711,9 @@ function ShopScreen.new(playerGui, api)
 			say(card, "Price", level < part.min_level and "Unlocks at level " .. part.min_level or commas(part.paper_price) .. " Paper", 50, 272, 355, 318, 32, { color = WHITE })
 			if level >= part.min_level then
 				buy(card, "BuyPaper", 30, 326, 195, 392, 0, 40, function() buyPaper(part) end, "Buy")
-				buy(card, "Buy", 210, 326, 375, 392, (CommerceRules.partRobux(part.paper_price, part.min_level, level)), 44, function() unlockNow(part) end)
+				buy(card, "Buy", 210, 326, 375, 392, (Prices.part(part, level)), 44, function() unlockNow(part) end)
 			else
-				buy(card, "Buy", 102, 326, 302, 392, (CommerceRules.partRobux(part.paper_price, part.min_level, level)), 44, function() unlockNow(part) end)
+				buy(card, "Buy", 102, 326, 302, 392, (Prices.part(part, level)), 44, function() unlockNow(part) end)
 			end
 		end
 		-- New parts in: on dark paper (chalk words were hard to read on the board, Alan 2026-11-12), under the heading.
@@ -740,7 +741,7 @@ function ShopScreen.new(playerGui, api)
 			if boosts[owned] then
 				buy(card, "Buy", 440, 88, 605, 163, 0, 40, function() end, "OWNED")
 			else
-				buy(card, "Buy", 440, 88, 605, 163, PRICE[key], 48, function() api.buy(key) end)
+				buy(card, "Buy", 440, 88, 605, 163, Prices.robux(key, PRICE[key]), 48, function() api.buy(key) end)
 			end
 		end
 		return y + 232
@@ -796,7 +797,7 @@ function ShopScreen.new(playerGui, api)
 			pic(card, "AmountPaper", Art.labelDark, 55, 205, 360, 253)
 			say(card, "Amount", "+" .. commas(product.amount * (first and 2 or 1)) .. " Paper", 55, 205, 360, 253, 40, { color = WHITE })
 			gift(card, 55, 260, 130, 330, product.key)
-			buy(card, "Buy", 143, 257, 355, 330, PRICE[product.key], 60, function() api.buy(product.key) end)
+			buy(card, "Buy", 143, 257, 355, 330, Prices.robux(product.key, PRICE[product.key]), 60, function() api.buy(product.key) end)
 			if first then
 				local burst = pic(card, "FirstBuy", Art.burstNew, -12, -18, 153, 94, -10)
 				say(burst, "Words1", "First buy", 0, 16, 165, 56, 28, { loud = true })
@@ -840,7 +841,7 @@ function ShopScreen.new(playerGui, api)
 						pic(card, "TimePaper", Art.labelDark, 35, 153, 205, 187)
 						say(card, "Time", duration(product.amount), 35, 153, 205, 187, 30, { color = WHITE })
 						gift(card, 15, 190, 70, 243, product.key)
-						buy(card, "Buy", 80, 190, 222, 243, PRICE[product.key], 42, function() api.buy(product.key) end)
+						buy(card, "Buy", 80, 190, 222, 243, Prices.robux(product.key, PRICE[product.key]), 42, function() api.buy(product.key) end)
 						if badge then sticker(card, badge, 30, -25, 205, 20, 30, -4) end
 					end
 				end
@@ -939,7 +940,7 @@ function ShopScreen.new(playerGui, api)
 		local y = 2
 		sections.Featured = y * K
 		local starter = me:GetAttribute("StarterPackEnds")
-		if (starter == nil or starter > now()) and Chests.purchaseLabel(profile, "starter_pack", STARTER.price) then
+		if (starter == nil or starter > now()) and Chests.purchaseLabel(profile, "starter_pack", Prices.robux("starter_pack", STARTER.price)) then
 			y = featured(y)
 		elseif PREVIEW then
 			y = nextPart(y, owned)

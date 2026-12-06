@@ -38,6 +38,9 @@ has its Roblox number and price (all off sale, `enabled` false, mode mock) excep
 "+ skip n levels" products (`skip_product_ids`, the last one for anything farther), and `CommerceService:prompt` picks
 the one for the player's level; a skip's receipt grants its part. An exact skin or trail is now prompted for Robux
 (it was still switched off from before the [5 December decision](../decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md)), never when owned.
+Every Robux number on screen now comes from `RobuxPrices` (Roblox's price for that player); while products are off sale
+Roblox gives none, so screens show the approved prices as before. Not shown yet in live mode: the starter pack's crossed-out
+worth and chest prices on some buttons say "View" / "Robux" (from before real prices could be read).
 
 **Earning halved (Alan 2026-12-05, [decision](../decisions/2026-12-05-beta-own-game-robux-carry-over.md)):** about 330
 Paper a match (`paper_per_point` 0.182, completion 45, win 20, podium 15/10/5), the map's small boxes, daily gift and
@@ -481,6 +484,7 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | `src/shared/EconomyRules.luau` | Points to Paper and XP, bonuses, levels, purchases |
 | `tools/pacing.py` | The pacing test (backlog D9): Paper and XP a day for a sparing, average and keen player, when each weapon, all parts and a skin come within reach; `--match`, `--boxes`, `--treasure`, `--gift`, `--missions`, `--weekly`, `--xp` and `--parts` try other numbers; it also prints the longest wait for something new |
 | `src/shared/CommerceRules.luau` | Shop products and 2x passes |
+| `src/shared/RobuxPrices.luau` | The Robux price Roblox gives this player (Plus, countries, price tests), read once at join; every screen's Robux number goes through it, the approved price until then or while off sale |
 | `src/shared/PlaytimeRules.luau` | Playtime map stops, claims, starting over and treasure chest prizes |
 | `src/shared/TallyMarks.luau` | Draws the 20 tally marks (four bundles of five, the fifth across) as thin tilted strokes, returns `set(marks, faint)` and each mark's frames: pencil on the report card's top box (`RoundEnd`); `carve`: only the marks held, scratched rough into a desk (each stroke its own angle, a kink, a shadow line inside and a lit lip; `DeskTally`) |
 | `src/shared/DevClock.luau` | The game's day clock: `unix()` (server) and `now()` (client). In Studio the shared folder's `DevDays` attribute moves it on whole days ("Dev: next day") |

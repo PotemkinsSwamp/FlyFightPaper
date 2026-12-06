@@ -17,6 +17,7 @@ local Cutscene = require(script.Parent.WinnersCutscene)
 local WinnersSound = require(script.Parent.WinnersSound)
 local LevelBar = require(script.Parent.LevelBar)
 local CommerceRules = require(Root.Shared.CommerceRules)
+local Prices = require(Root.Shared.RobuxPrices) -- Roblox's price for this player
 local JarRules = require(Root.Generated.Economy).paper_jar
 local TALLY_MAX = require(Root.Generated.Economy).tally.max_marks
 local TallyMarks = require(Root.Shared.TallyMarks)
@@ -513,6 +514,7 @@ function RoundEnd.start()
 		end
 		local paper, xp = state.mine and state.mine.paper or 0, state.mine and state.mine.xp or 0
 		local price, worthRobux = CommerceRules.matchDoublePrice(paper)
+		price = price and Prices.robux("match_double_" .. price, price)
 		offerMatch = snap.matchId or true
 		offerEnds = os.clock() + (snap.phaseEndsAt and snap.serverTime and snap.phaseEndsAt - snap.serverTime or 0)
 		local paid = player:GetAttribute("MatchDoubled") == offerMatch
