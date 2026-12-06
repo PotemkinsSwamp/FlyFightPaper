@@ -23,9 +23,9 @@ game is a beta must. Still to check before going public: Roblox's rules on a sec
 | Bar | What it means in practice | State |
 |---|---|---|
 | **First three minutes right** | The first visit, first take-off, first fold, first match, "What next?" | Built and approved; your phone check passed |
-| **Everything working** | Your open Play checks in STATE (chests, map, emotes, trails, phone sizes); the full test suite; place saved; 60 FPS with 12 planes; the phone join fast enough (A7) | Several Play checks and the suite are waiting on your go |
+| **Everything working** | Your open Play checks in STATE (chests, map, emotes, trails, phone sizes); the full test suite; place saved; 60 FPS with 12 planes; the phone join fast enough (A7) | Suite 855/855 (2026-12-05); Claude runs its own Play checks without a go; open Play checks and place save remain |
 | **Prices that work** | The shop switched on; every product made on Roblox with a picture (F8, F9); Plus-member prices checked (F3); the skip-level products; a safety check of buying (Roblox's receipt-misuse check plus a Codex second opinion) | Screens built; no products on Roblox yet |
-| **Fair prices** | Paper earning cut to about 330 a match, treasure 2,000, refold, jar and refunds shrunk to match; an exact look is Robux only, chests or achievements for earning it ([decision](../decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md)); emote earning waits for the beta's numbers | Pacing test ready; numbers to you first |
+| **Fair prices** | Paper earning cut to about 330 a match, treasure 2,000, refold, jar and refunds shrunk to match; an exact look is Robux only, chests or achievements for earning it ([decision](../decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md)); emote earning waits for the beta's numbers | Done 2026-12-05: earning halved; look prices set (skins 49/199/599/999, trails 49/149/449) |
 | **Fair progression** | Every player level reachable at a fair pace; the Eraser 22 → Pencil 40 gap looked at (D9) | Pacing test ready |
 | **Enough content** | One map, the weapons and parts, 8 Common / 8 Rare / 5 Legendary / 2 Mythical skins with trails, the emotes | Your judgement: is it enough for a beta? |
 | **Enough replayability** | Modes, daily Gift Calendar, Treasure Map, missions, tally marks, ranks, chests, friends' bonus | Built |
