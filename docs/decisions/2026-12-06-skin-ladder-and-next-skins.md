@@ -1,7 +1,7 @@
 # Skins: a ladder of 16 / 12 / 9 / 8, and which ideas fill it
 
 **Decided:** 2026-12-06 (Alan)  
-**Status:** in force; nothing new is built yet. Inventory of every idea left: `.planning/skins/ideas-left/ideas-left.jpg`.
+**Status:** in force; the eight new Commons are drawn (not uploaded); the Rares are being made; Legendaries and Mythicals wait (his call). Inventory of every idea left: `.planning/skins/ideas-left/ideas-left.jpg`.
 
 ## Decision
 - **A ladder:** "more common than rares, more rares than legendaries, etc." The target is **Common 16, Rare 12,
@@ -37,6 +37,11 @@
   them": **Pixel Invader** (a cube-built arcade ship; square pixel shots), **Phantom** (a smoky teal ghost jet; green
   spirit wisps from lanterns), **Golden Scarab** (a gold and lapis beetle; golden sun bolts), **Boombox** (a speaker
   jet; rings of sound). Concepts showing each one's guns and shots come first.
+- **Crystal Jet: growths on the body only** (Alan, same day, on the concept with crystals on the wings too): "I don't like
+  the growth on the wings. Just growths on the body is fine."
+- **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
+  Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
+  Commons and the Rares.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

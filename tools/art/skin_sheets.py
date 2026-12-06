@@ -146,24 +146,27 @@ def checkered_flag():
     return pick(dark, rgb("#1B1B1B"), rgb("#DDD7C3")) * shade
 
 def tiger_stripes():
-    """Bright orange with black tiger stripes. Like a tiger's, each starts thick at the spine (the body's middle line
-    seen from above, the top seen from the side) and runs out and a little back to a point, each its own length (some
-    stay on the body, some reach the wing tips), slightly wavy. A dark red-brown rim softens each edge."""
+    """Bright orange with black tiger stripes: short, jagged, tapering stripes packed close and running across the plane,
+    some growing out from the spine (the body's middle seen from above, the top seen from the side), some in from the
+    outer edges (wing tips, the side's bottom), each its own length and thickness, edges ragged. A dark red-brown rim
+    softens each. (The first pass's long wavy stripes split and joined like tyre tracks: reviewer, 2026-12-06.)"""
     rng = np.random.default_rng(42)
     out = np.where(SIDE, np.maximum(0, 1.45 - Y) * 1.6 + 1.0, np.abs(X))      # studs out from the spine
+    edge = np.where(SIDE, np.maximum(0, Y + 2.0) * 1.6, 8.65 - np.abs(X))      # studs in from the outer edge
     along = np.where(FRONT, Z0 + (Y1 - Y) * 0.8, Z)                            # the nose's face: stripes run across it
+    rag = 0.55 + 0.9 * noise(18, 46, 2)                                        # ragged edges
     base = rgb("#F96E10") * (0.92 + 0.14 * noise(120, 43, 2))[..., None]
     ink, rim = np.zeros(px.shape, bool), np.zeros(px.shape, bool)
-    wob = 0.5 * (noise(150, 44, 3) - 0.5)
-    z = Z0 - 6.0
-    while z < Z1 + 0.5:
-        reach, w0, ph, sl = 2.5 + 7.0 * rng.random(), 0.26 + 0.2 * rng.random(), 6.3 * rng.random(), 0.35 + 0.3 * rng.random()
-        t = out / reach                                                        # 0 at the spine, 1 at the stripe's tip
-        zc = z + sl * out + 0.3 * np.sin(out * (0.8 + rng.random()) + ph) + wob
-        hw = np.where(t < 1, w0 * (1 - np.clip(t, 0, 1)) ** 0.6 * (0.75 + 0.5 * noise(60, 45 + int(z * 7) % 50, 1)), -1)
-        d = np.abs(along - zc)
-        ink |= d < hw; rim |= d < hw + 0.06
-        z += 1.5 + 0.7 * rng.random()
+    for start, seed_off, longest in ((out, 0.0, 5.5), (edge, 0.5, 4.4)):     # spine stripes reach further: small wings end well short of 8.65
+        z = Z0 - 4.0 + seed_off
+        while z < Z1 + 0.5:
+            reach, w0, sl = 1.6 + (longest - 1.6) * rng.random(), 0.16 + 0.14 * rng.random(), 0.25 * (rng.random() - 0.3)
+            t = start / reach
+            zc = z + sl * start + 0.12 * np.sin(start * 3.1 + 6.3 * rng.random())
+            hw = np.where(t < 1, w0 * (1 - np.clip(t, 0, 1)) ** 0.8 * rag, -1)
+            d = np.abs(along - zc)
+            ink |= d < hw; rim |= d < hw + 0.05
+            z += 0.9 + 0.5 * rng.random()
     return pick(ink, rgb("#1C1C1C"), pick(rim, rgb("#8A2A0C"), base))
 
 def spots(cell, seed):
@@ -184,10 +187,10 @@ def spots(cell, seed):
 def leopard_spots():
     """Warm gold with dark brown leopard rosettes (broken rings round a deeper orange middle) and a few small solid
     spots, as the concept (.planning/skins/next-round/commons-3.png)."""
-    d, da, db, v = spots(1.35, 61)
-    r = 0.36 + 0.18 * v
+    d, da, db, v = spots(0.75, 61)
+    r = 0.22 + 0.1 * v
     d = d * (1 + 0.5 * (noise(22, 63, 2) - 0.5)) * (1 + 0.25 * np.cos(np.arctan2(db, da) * 2 + v * 9))   # lumpy, a little long
-    ring = (d < r) & (d > r * 0.5) & (noise(14, 64, 1) > 0.36)               # broken into a few irregular blobs
+    ring = (d < r) & (d > r * 0.5) & (noise(10, 64, 1) > 0.25)               # mostly closed, a nick or two
     solid = (v < 0.22) & (d < r * 0.45)
     col = rgb("#E9A93A") * (0.9 + 0.16 * noise(130, 62, 2))[..., None]
     col = pick((d < r * 0.55) & (v >= 0.22), rgb("#C9781E"), col)
@@ -240,39 +243,40 @@ def denim():
     return pick(dots, rivet, pick(stitch, sew, col))
 
 def notebook_doodles():
-    """Soft yellow lined notebook paper (blue rules across the plane, a red margin down the body) covered in blue and
+    """Soft yellow lined notebook paper (blue rules across the plane; a red margin line ran slantwise over a wing, so it is gone) covered in blue and
     red ballpoint doodles, scattered about one a 2.4-stud square: stars, targets, round spirals, arrows, little paper planes and
-    smiley faces, with some squares left empty. No words, no zig-zags, spirals round (never square)."""
+    rockets, with some squares left empty (smileys and rounded stars read as flowers). No words, no zig-zags, spirals round (never square)."""
     a, b = np.where(SIDE, Y, X), np.where(FRONT, Y, Z)
     col = np.broadcast_to(rgb("#F3E3A2"), px.shape + (3,)) * (0.96 + 0.06 * noise(120, 91, 2))[..., None]
     col = pick(np.abs((b / 0.34) % 1 - 0.5) * 0.34 < 0.018, rgb("#8FB2D9"), col)
-    col = pick(~SIDE & (np.abs(X + 1.15) < 0.03), rgb("#D9666A"), col)
     C = 2.4; ia, ib = np.floor(a / C).astype(int), np.floor(b / C).astype(int)
     R = np.random.default_rng(92).random((5, 64, 64)); ka, kb = ia % 64, ib % 64
     ca, cb = (ia + 0.32 + 0.36 * R[0][ka, kb]) * C, (ib + 0.32 + 0.36 * R[1][ka, kb]) * C
     th = R[2][ka, kb] * 6.283; kind = (R[3][ka, kb] * 7).astype(int); red = R[4][ka, kb] < 0.3   # kind 6: an empty square
-    du, dv = (a - ca) / 0.75, (b - cb) / 0.75                                 # a doodle about 1.5 studs across
+    du, dv = (a - ca) / 0.6, (b - cb) / 0.6                                   # a doodle about 1.2 studs across
     u, v = du * np.cos(th) + dv * np.sin(th), -du * np.sin(th) + dv * np.cos(th)
     r, phi = np.hypot(u, v), np.arctan2(v, u)
     def seg(x0, y0, x1, y1):
         ex, ey = x1 - x0, y1 - y0; t = np.clip(((u - x0) * ex + (v - y0) * ey) / (ex * ex + ey * ey), 0, 1)
         return np.hypot(u - x0 - t * ex, v - y0 - t * ey)
-    f = (phi / (2 * np.pi * 0.2)) % 1                                         # five star points: 0 at a tip, 0.5 between
-    star = np.abs(r - (0.9 - 0.55 * (1 - np.abs(2 * f - 1)) ** 1.0)) * 0.7
+    pts = [((0.9 if k % 2 == 0 else 0.38) * np.cos(k * np.pi / 5), (0.9 if k % 2 == 0 else 0.38) * np.sin(k * np.pi / 5)) for k in range(10)]
+    star = np.minimum.reduce([seg(*pts[k], *pts[(k + 1) % 10]) for k in range(10)])   # a sharp five-point star, straight edges
     target = np.minimum(np.abs(r - 0.8), np.minimum(np.abs(r - 0.45), np.where(r < 0.12, 0, 9)))
     sp = 0.16; s = (r / sp - phi / (2 * np.pi)); spiral = np.where(r < 0.85, np.abs((s % 1) - 0.5) * sp * 2 - 0.0, 9) + np.where(r < 0.85, 0, 9)
     arrow = np.minimum(seg(-0.8, 0, 0.8, 0), np.minimum(seg(0.8, 0, 0.45, 0.3), seg(0.8, 0, 0.45, -0.3)))
     plane = np.minimum.reduce([seg(0.85, 0, -0.65, 0.5), seg(0.85, 0, -0.65, -0.5), seg(-0.65, 0.5, -0.4, 0), seg(-0.65, -0.5, -0.4, 0), seg(0.85, 0, -0.4, 0)])
-    smile = np.minimum.reduce([np.abs(r - 0.85), np.hypot(u + 0.3, v - 0.3) - 0.06, np.hypot(u - 0.3, v - 0.3) - 0.06,
-                               np.where(v < -0.1, np.abs(np.hypot(u, v) - 0.5), 9)])
-    d = np.choose(kind, [star, target, spiral, arrow, plane, smile, np.full(u.shape, 9.0)])
-    ink = d < 0.07
+    rocket = np.minimum.reduce([seg(-0.75, 0.15, 0.45, 0.15), seg(-0.75, -0.15, 0.45, -0.15), seg(0.45, 0.15, 0.9, 0), seg(0.45, -0.15, 0.9, 0),
+                                seg(-0.75, 0.15, -0.75, -0.15), seg(-0.45, 0.15, -0.8, 0.4), seg(-0.8, 0.4, -0.75, 0.15),
+                                seg(-0.45, -0.15, -0.8, -0.4), seg(-0.8, -0.4, -0.75, -0.15), np.abs(np.hypot(u - 0.15, v) - 0.08),
+                                seg(-0.75, 0.07, -0.95, 0.0), seg(-0.75, -0.07, -0.95, 0.0)])   # long body, nose, fins, porthole, a flame
+    d = np.choose(kind, [star, target, spiral, arrow, plane, rocket, np.full(u.shape, 9.0)])
+    ink = d < 0.085
     return pick(ink, pick(red, rgb("#C8302C"), rgb("#2A4AA8")), col)
 
 def desert_camo():
     """Four-colour desert camouflage: sand, tan, brown and coffee blobs with hard edges (jungle_camo's way, its own
     colours and blobs)."""
-    a, b, c = noise(150, 51, 3), noise(110, 52, 3), noise(80, 53, 2)
+    a, b, c = noise(60, 51, 2), noise(45, 52, 2), noise(34, 53, 2)                # blobs a third the jungle's size (the concept's)
     col = np.broadcast_to(rgb("#E2C68E"), px.shape + (3,))
     col = pick(a > 0.54, rgb("#C79A64"), col); col = pick(b > 0.6, rgb("#865A3A"), col)
     return pick(c > 0.68, rgb("#5E3E26"), col)
