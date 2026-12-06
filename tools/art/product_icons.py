@@ -3,7 +3,8 @@
 - a skin or trail: its fold cam print (.planning/first-minutes/fold-cards/cards.py), cut square, printed on the shop's
   torn cream square;
 - everything else: the shop's own picture (weapons, chests, packs, clocks, jar; plane parts drawn by Codex from the game's
-  renders, assets/ui/parts/) on its mint circle, on the torn cream square.
+  renders, assets/ui/parts/; emotes drawn by Codex from a plain avatar's capture, assets/ui/emotes/pictures/) on its
+  mint circle, on the torn cream square.
   python tools/art/product_icons.py   -> assets/ui/products/<picture>.png, .planning/products/icons-sheet.jpg
 `PICTURE[product key]` names each product's picture; gifts and skip products reuse their item's."""
 import importlib.util, json
@@ -103,6 +104,8 @@ def pictures():
         out["part_" + weapon] = lambda w=weapon: on_circle((art(f"weapons/{w}.png"), 1, 0, 0))
     for part in sorted(p.stem for p in (UI / "parts").glob("*.png")):  # Codex's drawings of the plane parts (.planning/products/parts)
         out["part_" + part] = lambda part=part: on_circle((art(f"parts/{part}.png"), 1, 0, 0))
+    for emote in sorted(p.stem for p in (UI / "emotes/pictures").glob("*.png")):  # Codex's drawings of a plain avatar mid-emote (.planning/products/emotes)
+        out["emote_" + emote] = lambda emote=emote: on_circle((art(f"emotes/pictures/{emote}.png"), 1.12, 0, 0))  # tall: fills the circle as the parts do
     out["starter_pack"] = lambda: on_circle((art("parts/wings_1.png"), 0.9, 0, -0.12),  # its four things, side by side
                                             (art("shop/ready/icon-paper-small.png"), 0.3, -0.21, 0.13),
                                             (quarter(UI / "hangarshelf/chests/classroom-chests.png", 0), 0.28, 0, 0.14),
