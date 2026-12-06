@@ -63,7 +63,9 @@ rate, errors, icon shown versus clicked.
 - After Alan's publish: Creator Dashboard > each page > View Events shows them (charts fill about a day later).
 
 ## Build order after Alan's OK
-1. The collector and the per-match numbers, Paper records, level times (the givens and fair progression).
+1. **Built 2026-12-05** ([what is sent](../systems/economy-and-shop.md#measurement)): the per-match numbers, weapon folds,
+   damage and seconds, Paper and XP records, levels reached (with matches played, not minutes). Shots and hits per
+   weapon come with step 3.
 2. Shop funnel, item looks and tries, Paper shortfall (shop live).
 3. Time on screens, idle, zones, leaving, joins; rewards; friends; settings.
 4. A small reader for the dashboard numbers, once Alan makes an Open Cloud key with analytics read.

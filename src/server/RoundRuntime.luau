@@ -3,6 +3,7 @@ local Players=game:GetService("Players")
 local Run=game:GetService("RunService")
 local Http=game:GetService("HttpService")
 local Analytics=game:GetService("AnalyticsService")
+local Telemetry=require(script.Parent.Telemetry)
 local Root=game.ReplicatedStorage.FlyFightPaper
 local Match=require(script.Parent.MatchService)
 local MatchRules=require(game.ReplicatedStorage.FlyFightPaper.Shared.MatchRules)
@@ -853,6 +854,7 @@ function Runtime:queueSettlement()
    -- user each day. pcall: an analytics hiccup must never stop a match's rewards.
    local finisher=row.present and Players:GetPlayerByUserId(row.userId)
    if finisher then pcall(Analytics.LogCustomEvent,Analytics,finisher,"MatchFinished",1,{[Enum.AnalyticsCustomFieldKeys.CustomField01.Name]="Mode - "..tostring(r.mode)}) end
+   if finisher and summary then pcall(Telemetry.match,finisher,summary,table.find(r.result.participants,row),profile and EconomyRules.levelForXP(profile.xpMilli)) end
    if finisher and profile and profile.statistics then self:firstMinutes(finisher,profile.statistics.matches+6,profile.statistics.matches) end
    self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",deltas={matches=row.present and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills,deaths=row.deaths},missions=summary,devMission=devMission},nil,nil,function(input)
     if not input.missions then return end

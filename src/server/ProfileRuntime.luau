@@ -8,6 +8,7 @@ require(script.Parent.RewardQueue) -- Register offline flushing before ProfileSt
 local ProfileStore=require(script.Parent.Packages.ProfileStore)
 local Profile=require(script.Parent.ProfileService)
 local CosmeticOwners=require(script.Parent.CosmeticOwners)
+local Telemetry=require(script.Parent.Telemetry)
 local Schema=require(Root.Shared.ProfileSchema)
 local Looks=require(Root.Shared.LooksRules)
 local Emotes=require(Root.Shared.EmoteRules)
@@ -231,9 +232,11 @@ function Runtime:confirmDoubleLock(e,op,version)
 end
 function Runtime:process(e)
  local op=e.queue[1];if not op then return true end
+ local before=e.profile and e.profile.Data -- (replaced, not changed, by a save change: Telemetry compares the two)
  local success,result=pcall(function()return self.service:apply(e.account,op)end)
  if not success or (result.status~="ok" and result.status~="error") then return false end
  table.remove(e.queue,1);e.failures=0
+ if result.status=="ok" and before and e.profile.Data~=before then pcall(Telemetry.saved,e.player,op,before,e.profile.Data) end
  if result.status=="ok" and result.value.type=="GiftReceived" then
   e.giftInbox=e.giftInbox or {};table.insert(e.giftInbox,{from=result.value.from,key=result.value.key})
  end

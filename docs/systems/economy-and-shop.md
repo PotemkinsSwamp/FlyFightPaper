@@ -410,6 +410,13 @@ charts fill about a day after the first event; bots never count):
   Its users against step 1's show how many new players take the tutorial.
 - **MatchFinished** (custom event, field `Mode - FFA` etc.): every human still in a match at its end; matches per
   player per day ([ranks decision](../decisions/2026-11-30-ranks-by-level.md)).
+- **The beta's telemetry, step 1 of the [telemetry plan](../plan/TELEMETRY-PLAN.md)** (2026-12-05, `Telemetry`):
+  each human's six match numbers at a match's end (MatchFolds, MatchAssists, MatchDamage, MatchZonePoints,
+  MatchTargets, MatchPlace; labels: mode, level band, the number's band 0, 1, 2-3, 4-7 ...); per weapon used:
+  WeaponFolds, WeaponDamage, WeaponSeconds; every Paper and XP change in or out (Economy page; item: match, mission,
+  daily gift, treasure map, chest, part, refold, Robux ...; the part or chest as a label), from `ProfileRuntime:process`;
+  LevelReached (label `Level 12`, value: matches played by then; matches, not minutes: no lifetime minutes are saved).
+  In Studio nothing is sent; the last 300 records sit on ServerStorage's `TelemetryRecent` attribute (JSON).
 
 ## Rules (progression and purchases)
 *Moved word for word from the old rulebook (GAME_SPEC.md section 8).*
@@ -456,6 +463,7 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | `src/server/HangarService.luau` | Buying parts, buying and wearing emotes, the practice shop |
 | `src/client/ShopScreen.luau` | Shop cards and tabs, chest families, starter pack, Paper packs, boost and gift buttons. |
 | `src/server/CommerceService.luau` | Real Roblox purchases: receipts, pass checks, buy prompts (off) |
+| `src/server/Telemetry.luau` | The beta's analytics records: match numbers, Paper and XP in and out, levels reached ([plan](../plan/TELEMETRY-PLAN.md)) |
 | `src/client/InviteFriends.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): Roblox's invite window and group join window |
 | `src/client/InviteWelcome.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): an invited player's taped-shut chest on the main menu board and their one-time welcome note |
 | `src/client/FriendsTag.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): the friends tag (crayon smiley and the friends' bonus, 0% to +50%), in one spot per screen; a tap invites on the menu and at the desk |
