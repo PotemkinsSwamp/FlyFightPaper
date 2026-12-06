@@ -1,6 +1,6 @@
 # Beta roadmap
 
-**Status:** draft for Alan's OK, second version (2026-12-05, after his notes). Nothing built from it yet; every new
+**Status:** approved by Alan 2026-12-05 (the bars and the Update 1 list: "yes to all"). Nothing built from it yet; every new
 mechanic or number still gets its own go. Built on the
 [earning direction and beta idea](../decisions/2026-12-05-earning-direction-and-beta-idea.md), the
 [release backlog](RELEASE-BACKLOG.md) (codes like F9 are its rows) and STATE's open items. Back to [HOME](../HOME.md).

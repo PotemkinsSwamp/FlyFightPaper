@@ -14,7 +14,7 @@ reward are not built ([beta roadmap](../plan/BETA-ROADMAP.md), [backlog](../plan
 - **Earning (his go on the pacing test's numbers):** match Paper, the Treasure Map's small boxes, the daily gift's Paper
   and the weekly cards' Paper halved (about 330 a match, about 3,800 Paper an average hour, about 190 R$ of value); the
   treasure (2,000) and daily missions kept; full refold 120 → 60, duplicate refund 10% → 5%, Paper jar 5,000 cap,
-  breaks from 1,500. The per-point rate is 0.182 (0.1815 has more decimals than the Paper maths keeps).
+  breaks from 1,500 (the jar stays 199 R$, Alan: "yes" to keeping it, still a little better than the packs). The per-point rate is 0.182 (0.1815 has more decimals than the Paper maths keeps).
 
 ## Why
 Roblox keeps a game's numbers and saves per game, so a separate beta keeps a weak start off the full game's record.
@@ -24,3 +24,6 @@ Players who paid real money must never lose what they paid for.
 - A record of every Robux purchase per player that can be read from outside the game (Open Cloud), so the full game
   can grant it; the purchase receipts already kept in each save are the start.
 - Roblox's rules on a second copy of a game checked.
+
+## Later the same day
+- **The beta roadmap approved** as written (the bars, the Update 1 list).
