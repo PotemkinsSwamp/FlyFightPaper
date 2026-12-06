@@ -242,10 +242,10 @@ local function lookControls(content, ctx, about)
 	-- Not yours: two ways to get it (Alan 2026-12-05, docs/decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md):
 	-- chests are the Paper route (yellow, like a part's Paper button), Robux picks this exact look now. The row sits
 	-- where a part's Paper / Robux / Cancel row does.
-	button(content, "FindChest", Assets.mainmenu.strip.yellow, "Find in chests", 695, 978, 215, 76, -1, function()
+	button(content, "FindChest", Assets.mainmenu.strip.yellow, "Find in chests", 695, 978, 252, 76, -1, function()
 		Chests.show(ctx, item.tier, kind)
-	end, 30)
-	ctx.ui.robuxButton(content, "BuyLook", 922, 978, 165, 76, "", item.robux, 38, function()
+	end, 36) -- lettered like Cancel beside it; the strip is wider than a part's Paper button to hold it
+	ctx.ui.robuxButton(content, "BuyLook", 955, 978, 136, 76, "", item.robux, 38, function()
 		ctx.api.action:FireServer(ctx.profile.mock == true and "mockProduct" or "buyProduct", "look_" .. item.id)
 	end)
 	cancel(1099, 978, 136, 76, 36)
