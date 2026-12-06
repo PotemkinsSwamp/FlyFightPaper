@@ -1651,3 +1651,18 @@ Back to [HOME](../HOME.md)
   seen once a product is on sale.
 - **A new product picture sits "InReview"** for a while: the product thumbnails list is empty until then; the picture
   asset's own thumbnail (`thumbnails.roblox.com/v1/assets`) shows the state.
+
+## Codex pictures and Tripo models for the lab (2026-12-06)
+- **One style picture copies its details onto everything:** 18 Codex briefs that all attached the same lit cardboard
+  beaker tower and said "cut-out lit windows" came back with the same window and door on every piece (684,000 tokens
+  thrown away). Attach the town's approved picture as the look only, give each piece its own idea and its own details
+  in words, and test 3 fronts before drawing the rest (`.planning/second-map/views/run_views.py --front-only`).
+- **Front first, then the back drawn from that front, one Codex job each** (Alan's method): all 15 pairs agreed in size
+  and mirrored sides (left fin on the front = right fin on the back). About 5,000-34,000 Codex tokens a picture.
+- **Search the Creator Store without Studio:** `apis.roblox.com/toolbox-service/v2/assets:search` (no key) gives price,
+  script count and triangles; `thumbnails.roblox.com/v1/assets` gives pictures for a contact sheet to judge by eye.
+- **Tripo Studio runs at most 10 models at once;** an eleventh opens an "Upgrade your plan" pop-up and is not charged.
+  The Export panel only opens once the model has loaded (wait ~7 s after opening it); type the file name in the panel
+  so the download is named. Tripo makes no see-through plastic (clear tubes come out solid) and fills holes it cannot
+  see from the front and back (the cage's tube hole became a shallow dish).
+- **Blender in the background resolves a relative output path against `C:\`:** pass absolute paths to `blender -b -P`.
