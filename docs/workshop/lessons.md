@@ -1115,6 +1115,14 @@ Back to [HOME](../HOME.md)
   edge to edge, the subject's size stated as a share of the picture.
 - **Square-block camouflage needs the hooked-cross scan too** (Digital Camo, 2026-12-06): the first draw had four 5 x 5
   block groups at 21 of 25; `digital_camo` now scans and fills them like `eight_bit`.
+- **A moving Rare from Codex paintings** (2026-12-06 redo): one square surface (`page()`) plus one see-through sheet of
+  the pieces; `cut()` in `rare_sheets.py` splits a sheet by its see-through gaps (spray specks need `join` of about 14 px,
+  or nearby items merge), and pieces are picked by shape (tallest = needle, smallest = spark), never by order. `stamp()`
+  lays a piece at exact plane studs (the map's X and rose must sit where the motion expects them); `scatter()` fills a
+  repeating layer with painted petals or drips. About 16-33k Codex tokens a picture.
+- **Real metal shine won't make Chrome a mirror here** (2026-12-06): the game's Lighting keeps Roblox's default Sky
+  (`EnvironmentSpecularScale` 0.5), so a metal SurfaceAppearance would reflect blue sky and clouds, which Alan turned
+  down. A mirror is painted: liquid chrome reflecting a warped room.
 - **Painted rings of blobs (leopard rosettes): look at a full-size crop** for blobs all curling one way round a middle
   (a pinwheel). Broken rings of plain arcs passed.
 

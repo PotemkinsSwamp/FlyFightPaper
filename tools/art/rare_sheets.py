@@ -356,25 +356,29 @@ def treasure_map():
     for i, ((a, b), (c, d)) in enumerate(legs):
         dist, s = seg_dist(X + wob, Z + wob, a, b, c, d); length = np.hypot(c - a, d - b)
         on = (((run + s) / 0.42) % 1 < 0.55) & ((s < length - 0.75) if i == len(legs) - 1 else True)   # stops short of the X
-        dash = np.maximum(dash, top * on * step(0.14, 0.09, dist)); run += length
+        dash = np.maximum(dash, top * on * step(0.18, 0.12, dist)); run += length
     ink = rgb("#6A1A10") * (0.75 + 0.45 * noise(10, 206, 2))[..., None]
     col = mix(col, ink, dash * (0.7 + 0.3 * noise(25, 207, 2)))
     col, _ = stamp(col, rose, *MAP_ROSE, 2.9)
     col, x_on = stamp(col, xmark, *MAP_PATH[-1], 1.45)
-    save("treasure_map", col); save("treasure_map-glow", np.clip(x_on * 1.2, 0, 1))
+    halo = ndimage.gaussian_filter(x_on, 30) * 2.5                                             # a soft red halo round the X, so its pulse reads
+    save("treasure_map", col); save("treasure_map-glow", np.clip(np.maximum(x_on * 1.2, halo), 0, 1))
     save("treasure_map-needle", *alone(needle, 512, 0.92))
     save("treasure_map-spark", *alone(spark, 256, 0.95))
 
 def chrome():
     """Mirror chrome painted by Codex (2026-12-06 redo; Alan: "it doesn't look like chrome ... it's supposed to look like a
-    mirror", no sky: "we're inside buildings"): liquid metal reflecting a warped room. Layers: the painted reflection
-    flows back (repeating: the painting over its own mirror image); its brightest bands, flipped, slide faster and sway
-    so the reflection seems to warp; sharp sparkles pop on the folds now and then."""
+    mirror", no sky: "we're inside buildings", some warped colour unlike Holographic): liquid metal reflecting a warped
+    room, heat-tinted colour in its curves. Layers: the painted reflection's bright ribbons and colour flow back over it
+    (made to repeat by blending it with itself half a picture on, never mirrored: a mirrored copy read as zebra stripes
+    and paired hooks); its brightest highlights, a third of a picture across, slide faster and sway; sparkles pop."""
     save("chrome", page("chrome-surface"))
-    flow = np.asarray(Image.open(OUT / "source" / "chrome-flow.png").convert("RGB"), np.float32) / 255
-    a = np.asarray(Image.fromarray((np.concatenate((flow, flow[::-1])) * 255 + 0.5).astype(np.uint8)).resize((N, N), Image.LANCZOS), np.float32) / 255
-    save("chrome-flow", squash(a), squash(np.ones((N, N), np.float32)))
-    b = a[:, ::-1]; save("chrome-shine", squash(b), squash(step(0.72, 0.9, lum(b)) * 0.9))
+    flow = np.asarray(Image.open(OUT / "source" / "chrome-flow.png").convert("RGB").resize((N, N), Image.LANCZOS), np.float32) / 255
+    w = np.sin(np.pi * (np.arange(N) + 0.5) / N)[:, None, None] ** 2
+    a = w * flow + (1 - w) * np.roll(flow, N // 2, 0)                                       # repeats top to bottom
+    sat = a.max(-1) - a.min(-1)
+    save("chrome-flow", squash(a), squash(0.9 * np.maximum(step(0.45, 0.8, lum(a)), step(0.2, 0.45, sat))))
+    b = np.roll(a, N // 3, 1); save("chrome-shine", squash(b), squash(step(0.8, 0.95, lum(b)) * 0.9))
     x, y = sprite(256)
     star = np.exp(-np.abs(x) / 0.045) * np.exp(-np.abs(y) / 0.7) + np.exp(-np.abs(y) / 0.045) * np.exp(-np.abs(x) / 0.7) + np.exp(-(x * x + y * y) / 0.02)
     save("chrome-sparkle", np.ones((256, 256, 3), np.float32), np.clip(star, 0, 1) * step(1.0, 0.85, np.maximum(np.abs(x), np.abs(y))))
@@ -386,7 +390,7 @@ def cherry_blossom():
     col = page("cherry_blossom-surface"); r, g, b = col[..., 0], col[..., 1], col[..., 2]
     save("cherry_blossom", col); save("cherry_blossom-glow", 0.7 * step(0.5, 0.75, r) * step(0.0, 0.08, r - b))
     petals = cut("cherry_blossom-petals", join=8, least=600)
-    for name, count, lo, hi, seed in (("petals-slow", 70, 30, 44, 223), ("petals-fast", 26, 48, 64, 224)):
+    for name, count, lo, hi, seed in (("petals-slow", 90, 55, 75, 223), ("petals-fast", 34, 85, 115, 224)):
         c, a = scatter(petals, N, count, lo, hi, seed); save("cherry_blossom-" + name, squash(c), squash(a))
 
 def graffiti():
