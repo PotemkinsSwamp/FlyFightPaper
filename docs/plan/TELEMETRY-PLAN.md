@@ -72,8 +72,9 @@ rate, errors, icon shown versus clicked.
 3. Time on screens (menu screens done in step 2), idle, zones, leaving, joins; rewards; friends; settings.
    **First part built 2026-12-06** (shots and hits, deaths by how, time per plane state, build flown, match end and
    left early, leaving the game, idle, join times, lessons finished, settings changed): seen in a Studio match except
-   shots and hits (unit test). Left: zones, rewards, friends, the fold card and starter pack funnels, report card and
-   fold cam time.
+   shots and hits (unit test). **Second part built 2026-12-06** (zones, rewards, friends, the fold card offer, report
+   card and fold cam time; friends and the fold card as events, the starter pack from shop visits and its Robux box):
+   seen in a Studio match (zones, tally marks, the report card's seconds); the rest by unit test.
 4. A small reader for the dashboard numbers, once Alan makes an Open Cloud key with analytics read.
 
 ## Alan's answers

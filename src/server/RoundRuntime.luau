@@ -885,7 +885,8 @@ function Runtime:queueSettlement()
     for _,each in pairs(r.participants) do if each.controllerType=="human" then humans+=1 end end
     local plane=self.flight.byId and self.flight.byId[row.actorId]
     pcall(Telemetry.match,finisher,summary,table.find(r.result.participants,row),profile and EconomyRules.levelForXP(profile.xpMilli),
-     {stats=self.missionStats and self.missionStats[row.key],loadout=plane and plane.loadout,count=#r.result.participants,humans=humans})
+     {stats=self.missionStats and self.missionStats[row.key],loadout=plane and plane.loadout,count=#r.result.participants,humans=humans,
+      friends=self.friendCounts and self.friendCounts[row.key] and self.friendCounts[row.key].count})
    end
    if finisher and profile and profile.statistics then self:firstMinutes(finisher,profile.statistics.matches+6,profile.statistics.matches) end
    self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",deltas={matches=row.present and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills,deaths=row.deaths},missions=summary,devMission=devMission},nil,nil,function(input)
@@ -957,6 +958,7 @@ function Runtime:step(dt)
    for _,p in pairs(self.flight.pilots) do
     if p.identity then
      self:tally(p,"states",p.model:GetAttribute("State"),ServerConfig.round.step_seconds)
+     if p.player and p.model:GetAttribute("State")=="FLYING" then self:tally(p,"zones",Telemetry.zone(p.body.Position),ServerConfig.round.step_seconds) end
      self.engine:observe(p.id,{state=p.model:GetAttribute("State"),protected=self.flight:protected(p,workspace:GetServerTimeNow()),eligible=true,overlay=p.overlay==true,position=p.body.Position})
      if p.player and p.model:GetAttribute("State")=="FLYING" then
       self:gearCount(p,nil,"seconds",ServerConfig.round.step_seconds)

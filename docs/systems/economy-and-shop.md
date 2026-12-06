@@ -435,6 +435,14 @@ charts fill about a day after the first event; bots never count):
   before the first menu). **Idle** (a minute with no press, move or tap; `Where - ...`, once per idle stretch).
   **JoinSeconds** (`Step - Menu` / `Play-ready`, `Device - phone / tablet / pc`, from the load report).
   **LessonFinished** (`Lesson - ...`, Match Tips too) and **SettingChanged** (`Setting - ...`).
+- **Step 3, second part** (2026-12-06): **ZoneSeconds** at a match's end (seconds flying in each of the town's named
+  areas, Airspace Control's spots: `Zone - Centre towers` ... `Ceiling`, `Open air`). Rewards from each save's result:
+  **GiftClaimed** (value and label: the calendar day), **GiftStreak** (`Choice - save / drop`), **MapBox** (`Box 1-6`;
+  the last is the treasure), **ChestOpened** (chest, what came out, `New` / `Duplicate`), **MissionClaimed**
+  (`List - daily / weekly`), **TallyMarks** (marks held after a match). **Friends** (`Step - invite prompt / joined by
+  invite / played with a friend`) and **FoldOffer** (`Step - seen / tapped`) are events, not funnels: the steps happen
+  to different players or need no order, and it keeps funnel slots free. The starter pack needs nothing new: shop visits
+  plus its RobuxBox records. **ScreenSeconds** also times the report card and the fold cam (`Screen - report card`).
 
 ## Rules (progression and purchases)
 *Moved word for word from the old rulebook (GAME_SPEC.md section 8).*

@@ -122,6 +122,39 @@ function Spec.run()
 		Telemetry.left(me, "DESTROYED")
 		assert(Telemetry.recent[1][3] == "Doing - joining" and Telemetry.recent[2][3] == "Doing - destroyed", Telemetry.recent[2][3])
 	end)
+	test("town zones by the game's named areas; the Ceiling is a ball; elsewhere open air", function()
+		assert(Telemetry.zone(Vector3.new(-50, 20, -100)) == "Centre towers", "centre")
+		assert(Telemetry.zone(Vector3.new(-50, 400, -100)) ~= "Centre towers", "above the centre's top")
+		assert(Telemetry.zone(Vector3.new(425, 470, 0)) == "Ceiling", "ceiling")
+		assert(Telemetry.zone(Vector3.new(5000, 20, 5000)) == "Open air", "far away")
+	end)
+	test("rewards from save results: gift day, map box, chest and what came out, missions, tally marks, streak saves", function()
+		table.clear(Telemetry.recent)
+		local same = { paperMilli = 0, xpMilli = 0 }
+		Telemetry.saved(nil, { kind = "dailyGift", choice = "save" }, same, same, { type = "DailyGiftClaimed", day = 4 })
+		Telemetry.saved(nil, { kind = "playtimeBox" }, same, same, { type = "PlaytimeBoxTaken", box = 3 })
+		Telemetry.saved(nil, { kind = "openChest" }, same, same, { type = "ChestOpened", chest = "sticker", skin = "skin_x", refund = 40 })
+		Telemetry.saved(nil, { kind = "missionClaim", list = "daily", index = 1 }, same, same, { type = "MissionClaimed" })
+		Telemetry.saved(nil, { kind = "tally" }, same, same, { type = "TallyMarked", marks = 5 })
+		Telemetry.saved(nil, { kind = "inviteJoin" }, same, same, { type = "Whatever" })
+		local lines = {}
+		for _, r in Telemetry.recent do table.insert(lines, r[1] .. " " .. r[2] .. " " .. r[3]) end
+		assert(table.concat(lines, ";") == "GiftClaimed 4 Day 4;GiftStreak 1 Choice - save;MapBox 1 Box 3;"
+			.. "ChestOpened 1 Chest - sticker | Got - skin_x | Duplicate;MissionClaimed 1 List - daily;TallyMarks 5 4-7;"
+			.. "Friends 1 Step - joined by invite", table.concat(lines, ";"))
+	end)
+	test("client views, the fold card offer and invites are checked", function()
+		table.clear(Telemetry.recent)
+		local me = {}
+		Telemetry.report(me, "view", "report card", 11.6)
+		Telemetry.report(me, "view", "secret screen", 3)
+		Telemetry.report(me, "offer", "fold card", "seen")
+		Telemetry.report(me, "offer", "fold card", "bought")
+		Telemetry.report(me, "invite")
+		local lines = {}
+		for _, r in Telemetry.recent do table.insert(lines, r[1] .. " " .. r[2] .. " " .. r[3]) end
+		assert(table.concat(lines, ";") == "ScreenSeconds 11 Screen - report card;FoldOffer 1 Step - seen;Friends 1 Step - invite prompt", table.concat(lines, ";"))
+	end)
 	return output
 end
 return Spec

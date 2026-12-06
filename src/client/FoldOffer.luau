@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local PaperUI = require(script.Parent.PaperUI)
 local NameLine = require(script.Parent.NameLine)
 local Unlock = require(script.Parent.UnlockMoment)
+local Report = require(script.Parent.Report)
 local CommerceRules = require(game.ReplicatedStorage.FlyFightPaper.Shared.CommerceRules)
 local Assets = require(Root.Shared.UIAssets)
 local Art = Assets.shop
@@ -77,11 +78,11 @@ function FoldOffer.new(playerGui)
 		words(card, "Line", (myLevel < part.min_level and "Unlocks at level " .. part.min_level .. "  -  " or "")
 			.. PaperUI.commas(part.paper_price) .. " Paper", 320, 142, 840, 52, 42, WHITE, 3)
 		local robux = (CommerceRules.partRobux(part.paper_price, part.min_level, myLevel))
-		local function buyRobux() action:FireServer("buyProduct", "part_" .. part.id) end
+		local function buyRobux() Report.offer("fold card", "tapped"); action:FireServer("buyProduct", "part_" .. part.id) end
 		local canBuy = myLevel >= part.min_level and short <= 0
 		if canBuy then -- Paper first, then Robux, side by side
 			PaperUI.button(card, "BuyPaper", Assets.mainmenu.strip.green, "Buy: " .. PaperUI.commas(part.paper_price) .. " Paper",
-				345, 205, 380, 100, -1, function() action:FireServer("purchasePart", part.id) end, 38)
+				345, 205, 380, 100, -1, function() Report.offer("fold card", "tapped"); action:FireServer("purchasePart", part.id) end, 38)
 			PaperUI.robuxButton(card, "Buy", 755, 205, 380, 100, "Buy now", robux, 38, buyRobux)
 		else -- one big Buy now
 			PaperUI.robuxButton(card, "Buy", 510, 205, 460, 100, "Buy now", robux, 42, buyRobux)
@@ -98,6 +99,7 @@ function FoldOffer.new(playerGui)
 		local here = state == "DESTROYED" or state == "DESK"
 		-- (never reached the fold screen in 3 s: a stale card would pop up at a later death)
 		if owned[current.id] or (started and (not here or blocked)) or (not started and os.clock() - shownAt > 3) then close(); return end
+		if here and not blocked and not started then Report.offer("fold card", "seen") end
 		started = started or here
 		cover.Visible = here and not blocked
 	end

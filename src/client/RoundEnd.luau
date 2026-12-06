@@ -12,6 +12,7 @@ local UIArt = require(Root.Shared.UIAssets)
 local Ranks = require(Root.Shared.Ranks)
 local NameLine = require(script.Parent.NameLine)
 local PaperUI = require(script.Parent.PaperUI)
+local Report = require(script.Parent.Report)
 local Cutscene = require(script.Parent.WinnersCutscene)
 local WinnersSound = require(script.Parent.WinnersSound)
 local LevelBar = require(script.Parent.LevelBar)
@@ -652,6 +653,8 @@ function RoundEnd.start()
 		if help.showing and snap.phase ~= "RESULTS" then return end
 		local inMatch = player:GetAttribute("InMatch")
 		if snap.phase ~= state.phase then
+			-- Telemetry: how long the report card was up in the results (from when it showed).
+			if state.phase == "RESULTS" and state.stage == "card" and state.cardAt then Report.view("report card", os.clock() - state.cardAt) end
 			state.phase = snap.phase
 			if snap.phase == "ACTIVE" then -- (the jar line's start; this match hasn't finished a mission yet)
 				state.jarStart, state.missionDone, slip.Visible = player:GetAttribute("PaperJar") or 0, false, false

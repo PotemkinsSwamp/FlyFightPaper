@@ -16,6 +16,12 @@ function Report.looking(id)
 	looking, since = id, os.clock()
 end
 
+-- Something shown over the game for `seconds` ("report card", "fold cam"); an offer "seen" or "tapped" ("fold card");
+-- the invite prompt opened.
+function Report.view(name, seconds) send("view", name, seconds) end
+function Report.offer(name, step) send("offer", name, step) end
+function Report.invited() send("invite") end
+
 function Report.screen(name)
 	if name == screen then return end
 	screen = name

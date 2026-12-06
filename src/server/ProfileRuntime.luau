@@ -236,7 +236,7 @@ function Runtime:process(e)
  local success,result=pcall(function()return self.service:apply(e.account,op)end)
  if not success or (result.status~="ok" and result.status~="error") then return false end
  table.remove(e.queue,1);e.failures=0
- if result.status=="ok" and before and e.profile.Data~=before then pcall(Telemetry.saved,e.player,op,before,e.profile.Data) end
+ if result.status=="ok" and before and e.profile.Data~=before then pcall(Telemetry.saved,e.player,op,before,e.profile.Data,result.value) end
  if result.status=="ok" and result.value.type=="GiftReceived" then
   e.giftInbox=e.giftInbox or {};table.insert(e.giftInbox,{from=result.value.from,key=result.value.key})
  end

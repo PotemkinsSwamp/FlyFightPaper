@@ -14,6 +14,7 @@ local Throw = require(script.Parent.LaunchThrow)
 local PaperUI = require(script.Parent.PaperUI)
 local NameLine = require(script.Parent.NameLine)
 local Unlock = require(script.Parent.UnlockMoment)
+local Report = require(script.Parent.Report)
 local Customize = require(script.Parent.HangarCustomize)
 local Assets = require(Root.Shared.UIAssets)
 local Looks = require(Root.Shared.LooksRules)
@@ -262,6 +263,7 @@ function FoldCam.start(getPlane)
 	end
 	function stop()
 		if not shot then return end
+		if shot.mine then Report.view("fold cam", os.clock() - shot.began) end
 		keptDrawn(true)
 		ownTag(true)
 		for _, thing in made do thing:Destroy() end

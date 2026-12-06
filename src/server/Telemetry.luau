@@ -16,6 +16,7 @@ for _, list in { CatalogData.structures, CatalogData.weapons, CatalogData.utilit
 end
 
 local Telemetry = { recent = {} }
+local ZONES = require(Root.Generated.Gameplay).rounds.control_zones -- the town's named areas (Airspace Control's spots)
 local KEYS = { Enum.AnalyticsCustomFieldKeys.CustomField01.Name, Enum.AnalyticsCustomFieldKeys.CustomField02.Name,
 	Enum.AnalyticsCustomFieldKeys.CustomField03.Name }
 local studio = Run:IsStudio()
@@ -74,11 +75,25 @@ function Telemetry.match(player, summary, place, level, extra)
 		end
 	end
 	for how, n in s.deaths or {} do Telemetry.event(player, "Deaths", n, "Cause - " .. how, mode) end
+	for zone, seconds in s.zones or {} do Telemetry.event(player, "ZoneSeconds", math.floor(seconds), "Zone - " .. zone, mode) end
+	if extra.friends then Telemetry.event(player, "Friends", extra.friends, "Step - played with a friend") end
 	for state, seconds in s.states or {} do Telemetry.event(player, "StateSeconds", math.floor(seconds), "State - " .. state, mode) end
 	local l = extra.loadout
 	if l then Telemetry.event(player, "BuildFlown", 1, "Body - " .. tostring(l.body), "Wings - " .. tostring(l.wings), "Tail - " .. tostring(l.tail)) end
 	local result = summary.wins == 1 and "Won" or place and extra.count and place <= extra.count / 2 and "Top half" or "Bottom half"
 	Telemetry.event(player, "MatchEnd", math.floor((summary.seconds or 0) / 60), mode, result, "Humans " .. Telemetry.band(extra.humans or 1))
+end
+
+-- Which named area of the town a flying plane is in (the dashboard's "dead parts of the map"): a tower zone reaches
+-- from the floor to its top; the Ceiling is a ball; anywhere else is open air.
+function Telemetry.zone(position)
+	for _, z in ZONES do
+		local c = Vector3.new(z.center[1], z.center[2], z.center[3])
+		local flat = Vector2.new(position.X - c.X, position.Z - c.Z).Magnitude
+		if z.half_height and flat <= z.radius and math.abs(position.Y - c.Y) <= z.half_height then return z.name end
+		if not z.half_height and (position - c).Magnitude <= z.radius then return z.name end
+	end
+	return "Open air"
 end
 
 -- Where Paper and XP come from and go to, in plain words (the dashboard's item), and Roblox's transaction type.
@@ -111,6 +126,7 @@ local SHOP = { shop = true, customize = true, chests = true }
 local SCREENS = { game = true, home = true, pause = true, queued = true, settings = true, hangar = true, emotes = true,
 	missions = true, playtime = true, gift = true, range = true }
 for name in SHOP do SCREENS[name] = true end
+local VIEWS = { ["report card"] = true, ["fold cam"] = true } -- shown over the game, timed by the client
 local STEPS = { "Opened shop", "Looked at an item", "Pressed Buy", "Bought" }
 local LIMIT = 40 -- client reports a minute per player; more are dropped (a stuck or cheating client can't flood the dashboard)
 local players = setmetatable({}, { __mode = "k" })
@@ -152,6 +168,12 @@ function Telemetry.report(player, kind, a, b)
 	elseif kind == "look" and item(a) and type(b) == "number" and b == b then
 		Telemetry.event(player, "ItemLooked", math.clamp(math.floor(b), 0, 600), "Item - " .. a)
 		Telemetry.shopStep(player, 2)
+	elseif kind == "view" and VIEWS[a] and type(b) == "number" and b == b then -- the report card, the fold cam
+		Telemetry.event(player, "ScreenSeconds", math.clamp(math.floor(b), 0, 600), "Screen - " .. a)
+	elseif kind == "offer" and a == "fold card" and (b == "seen" or b == "tapped") then
+		Telemetry.event(player, "FoldOffer", 1, "Step - " .. b)
+	elseif kind == "invite" then
+		Telemetry.event(player, "Friends", 1, "Step - invite prompt")
 	end
 end
 
@@ -212,7 +234,22 @@ function Telemetry.paperShort(player, what, short)
 end
 
 -- After a save change (ProfileRuntime:process): Paper and XP in or out, and a level reached with the matches it took.
-function Telemetry.saved(player, op, before, after)
+-- Reward loops used (step 3), from a save change's result: the gift calendar's day, a missed-days save or drop, the
+-- treasure map's boxes, chests opened (which, what came out, new or a duplicate), missions claimed, tally marks held.
+local REWARDS = {
+	DailyGiftClaimed = function(r) return "GiftClaimed", r.day or 0, "Day " .. tostring(r.day) end,
+	PlaytimeBoxTaken = function(r) return "MapBox", 1, "Box " .. tostring(r.box) end,
+	ChestOpened = function(r) return "ChestOpened", 1, "Chest - " .. tostring(r.chest), "Got - " .. tostring(r.skin), (r.refund or 0) > 0 and "Duplicate" or "New" end,
+	MissionClaimed = function(_, op) return "MissionClaimed", 1, "List - " .. tostring(op.list) end,
+	TallyMarked = function(r) return "TallyMarks", r.marks or 0, Telemetry.band(r.marks or 0) end,
+}
+function Telemetry.saved(player, op, before, after, result)
+	local reward = type(result) == "table" and REWARDS[result.type]
+	if reward then Telemetry.event(player, reward(result, op)) end
+	if op.kind == "dailyGift" and (op.choice == "save" or op.choice == "drop") then
+		Telemetry.event(player, "GiftStreak", 1, "Choice - " .. op.choice)
+	end
+	if op.kind == "inviteJoin" then Telemetry.event(player, "Friends", 1, "Step - joined by invite") end
 	if op.kind == "equipmentPurchase" or op.kind == "openChest" and op.source == "paper" then Telemetry.shopStep(player, 4) end
 	local paper = math.floor((after.paperMilli or 0) / Economy.MILLI) - math.floor((before.paperMilli or 0) / Economy.MILLI)
 	if paper ~= 0 then economy(player, "Paper", paper, math.floor(after.paperMilli / Economy.MILLI), op) end

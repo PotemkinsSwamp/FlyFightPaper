@@ -18,6 +18,7 @@ function InviteFriends.invite()
 	options.PromptMessage = "Invite friends to fly with you!"
 	options.LaunchData = tostring(Players.LocalPlayer.UserId) -- (RoundRuntime:firstJoin reads it if Roblox's referral id is missing)
 	pcall(SocialService.PromptGameInvite, SocialService, Players.LocalPlayer, options)
+	require(script.Parent.Report).invited()
 end
 
 -- The group button shows only once there is a group (config economy friends.group_id) and its chest isn't taken.
