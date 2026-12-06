@@ -249,7 +249,8 @@ local function lookControls(content, ctx, about)
 		ctx.api.action:FireServer(ctx.profile.mock == true and "mockProduct" or "buyProduct", "look_" .. item.id)
 	end)
 	cancel(1099, 978, 136, 76, 36)
-	return "Win it in chests, or pick it now with Robux."
+	local trail = item.trail and Looks.item(item.trail)
+	return (trail and "Comes with " .. trail.name .. ". " or "") .. "In chests, or pick it now with Robux."
 end
 
 function Customize.draw(content, ctx)
@@ -538,9 +539,12 @@ function Customize.draw(content, ctx)
 		end
 	end
 	if looks then
-		local line = lookControls(content, ctx, about) -- the server's reply to a buy wins over the card's own line
-		note = builder.message ~= "" and builder.message or player:GetAttribute("MenuMessage") or line or ""
-		gear = true -- the same short card rows and message line as Gear
+		-- One short line on the parts pages' torn tape (Alan 2026-12-05: loose words under the cards, again): how to get
+		-- or use the look, else what to do; the server's reply to a buy wins over both.
+		local said
+		local line = lookControls(content, ctx, function(text) said = text end)
+		local reply = builder.message ~= "" and builder.message or player:GetAttribute("MenuMessage")
+		note = reply or line or said or ""
 	end
 	local problem = builder.message ~= "" or not valid or state.dropAsk ~= nil
 	local message
