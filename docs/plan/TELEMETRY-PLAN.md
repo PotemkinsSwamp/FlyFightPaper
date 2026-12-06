@@ -75,7 +75,11 @@ rate, errors, icon shown versus clicked.
    shots and hits (unit test). **Second part built 2026-12-06** (zones, rewards, friends, the fold card offer, report
    card and fold cam time; friends and the fold card as events, the starter pack from shop visits and its Robux box):
    seen in a Studio match (zones, tally marks, the report card's seconds); the rest by unit test.
-4. A small reader for the dashboard numbers, once Alan makes an Open Cloud key with analytics read.
+4. A small reader for the dashboard numbers, once Alan makes an Open Cloud key with analytics read. **Built
+   2026-12-06:** `python tools/read_telemetry.py UNIVERSE_ID EVENT [DAYS]` prints one event's totals split by its labels
+   (Open Cloud's `analytics-query-api`, metric `CustomEventSumValue`). Tried with today's key: Roblox answers "Scope not
+   authorized", so the request is right and only the key's permission is missing. It reads `ROBLOX_ANALYTICS_API` from
+   `.env` (else `ROBLOX_API`). On this PC Python needs the Norton certificate bundle ([lessons](../workshop/lessons.md)).
 
 ## Alan's answers
 - 2026-12-05: build it as written; the six per-match numbers go to analytics only, not the save; no report card thumbs.
