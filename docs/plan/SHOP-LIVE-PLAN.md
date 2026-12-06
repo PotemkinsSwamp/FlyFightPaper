@@ -57,7 +57,7 @@ what fails to load; the animation files are in `assets/animations/` to upload ag
 account's Open Cloud key makes the products.
 
 ## Building it, after your OK
-1. **In progress (2026-12-06):** 88 of 102 made (`tools/art/product_icons.py`; sheet `.planning/products/icons-sheet.jpg`); the 23 parts drawn by Codex from the game's renders (`.planning/products/parts/`). Left: the 14 emotes (a close-up capture of each, drawn as a generic kid, never Alan's avatar) and, once Alan redoes the boosters, their three. The 37 new pictures (parts from the game's 3D models, emote stills from a muted Play), all 102 framed; one sheet
+1. **In progress (2026-12-06):** 88 of 102 made and OK'd by Alan (`tools/art/product_icons.py`; sheet `.planning/products/icons-sheet.jpg`); the 23 parts drawn by Codex from the game's renders (`.planning/products/parts/`). Left: the 14 emotes (a close-up capture of each, drawn as a generic kid, never Alan's avatar) and the three boosters after their redo (before the beta, Alan). The 37 new pictures (parts from the game's 3D models, emote stills from a muted Play), all 102 framed; one sheet
    for your look before any upload (house rules: [textures checked](../workshop/lessons.md) first).
 2. A script makes every product and pass on Roblox with its name, price and picture, and writes the numbers into
    `config/commerce.json`. Nothing goes on sale until you say "live".

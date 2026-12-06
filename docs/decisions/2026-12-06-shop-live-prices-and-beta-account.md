@@ -28,3 +28,10 @@ Our own sounds and animations (emotes, winners' moment, launch throw) are restri
 sharing to another account's game needs this account to have edit rights on it, and animations' sharing is not
 clearly documented. The animation files are in `assets/animations/`, so they can be uploaded again from the new
 account. First step there: publish a copy to the new account and list what fails to load.
+
+## Later the same day
+- **The 88 buy-box pictures are OK to upload** with their products (Alan: "Yes, they're OK"; sheet
+  `.planning/products/icons-sheet.jpg`, made by `tools/art/product_icons.py`). Still to make: the 14 emotes (a generic kid,
+  never Alan's avatar) and the three boosters.
+- **The boosters are redone before the beta** (Alan: "what are those things? They do not look like something that gives
+  boost"): a new look planned with him first (concept, then model); their three products and pictures wait for it.
