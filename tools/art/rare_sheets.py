@@ -364,6 +364,8 @@ def treasure_map():
     see-through sheet. Code only places them and inks the dotted route (it must run where the spark runs). Layers: the
     needle turns; the spark runs the route leg by leg; the X pulses red (the sheet's glow)."""
     col = page("treasure_map-surface"); X, Z, top = S.X, S.Z, S.TOP
+    sea = step(-0.27, -0.18, col[..., 2] - col[..., 0])                                     # the painted sea is sage: it read as camouflage on the plane
+    col = mix(col, np.clip(col * np.array([0.8, 0.98, 1.33], np.float32), 0, 1), sea)
     p = cut("treasure_map-pieces")
     needle = max(p, key=lambda q: q.shape[0] / q.shape[1]); rest = [q for q in p if q is not needle]
     spark = min(rest, key=lambda q: (q[..., 3] > 0.5).sum()); rest = [q for q in rest if q is not spark]
@@ -388,7 +390,7 @@ def chrome():
     mostly supposed to be a mirror and those colors are light reflections also it looks too much like water"): neutral
     silver, hard-edged reflections of ceiling lights, colour only as thin glints. Layers: now and then a soft band of
     light sweeps nose to tail, like light sliding over polished metal as the plane turns; sparkles pop."""
-    save("chrome", page("chrome-surface"))
+    save("chrome", 0.14 + 0.86 * page("chrome-surface"))                                   # dark grey, not black: pure black on white read as zebra stripes
     x, y = sprite(512)                                                                      # a band across the picture, soft at its ends
     save("chrome-sweep", np.ones((512, 512, 3), np.float32), 0.55 * np.exp(-(y / 0.16) ** 2) * step(1.0, 0.7, np.abs(x)))
     x, y = sprite(256)
@@ -410,6 +412,7 @@ GRAFFITI = (("fly", -3.7, 2.0, -8, 2.4, 0.3, None), ("fight", 0.0, 3.3, 3, 2.1, 
 # word, middle x z (studs), tilt, letter height, start, split: a word crossing the middle leaves a gap there after that
 # many letters (RIDGE studs wide), since a letter on a tall body's ridge is painted on both its slopes and reads twice
 RIDGE = 2.6
+ROOM = 0.84                                                                                 # a letter's share of its picture; the rest is room for its haze
 def graffiti():
     """Spray paint on a plain concrete wall (third try, 2026-12-06; Alan: "it would look better if it looked like graffti
     was being sprayed on the skin in real time saying things like "Fly" "Fight" "Paper""). Codex painted the wall and
@@ -418,7 +421,8 @@ def graffiti():
     The letters are laid out here from the painted sheet (their own widths and baselines), and their places and times
     are written into config/skin-motion.json, so a repaint keeps the two in step."""
     import json
-    save("graffiti", page("graffiti-surface"))
+    wall = page("graffiti-surface"); grey = lum(wall)[..., None]
+    save("graffiti", grey + 0.2 * (wall - grey))                                           # nearly plain concrete: the colour clouds read as mould
     letters, mids = cut("graffiti-letters", join=6, rows=3)
     tall = max(q.shape[0] for q in letters[:3])                                             # "Fly": the F and l stand full height
     layers, k = [], 0
@@ -432,14 +436,18 @@ def graffiti():
         spots, times = [], [start + 0.3 * i for i in range(n)]
         end = times[-1] + 0.2 + 2.0
         hue = np.concatenate([q[..., :3][q[..., 3] > 0.9] for q in row]); hue = hue[(hue.max(1) - hue.min(1)) > 0.4].mean(0)
+        rng = np.random.default_rng(len(word))
         for i, q in enumerate(row):
             x, z = cx + per * (xs[i] * c - ys[i] * s_), cz + per * (xs[i] * s_ + ys[i] * c)
             spots.append([round(float(x), 3), round(float(z), 3), tilt])
-            name = "%s-%d" % (word, i + 1); save("graffiti-" + name, *alone(q, 256, 0.92))
-            layers.append({"name": name, "kind": "spray", "size": round(float(per * max(q.shape[:2]) / 0.92), 3), "loop": 12,
+            name = "%s-%d" % (word, i + 1); lc, la = alone(q, 256, ROOM)
+            haze = np.clip(ndimage.gaussian_filter(la, 5) * 1.6, 0, 1) * 0.45 * (0.6 + 0.4 * rng.random(la.shape))   # soft overspray round the letter
+            out = la + (1 - la) * haze
+            save("graffiti-" + name, (lc * la[..., None] + hue * (haze * (1 - la))[..., None]) / np.maximum(out, 1e-4)[..., None], out)
+            layers.append({"name": name, "kind": "spray", "size": round(float(per * max(q.shape[:2]) / ROOM), 3), "loop": 12,
                            "at": [round(times[i], 2)], "spots": [spots[-1]], "rise": 0.2, "grow": [1.3, 1], "solid": [0, 1],
                            "hold": round(end - times[i] - 0.2, 2), "fade": 0.5})
-        x, y = sprite(256); rng = np.random.default_rng(len(word))                         # the can's mist: a soft cloud of fine specks
+        x, y = sprite(256)                                                                  # the can's mist: a soft cloud of fine specks
         specks = ndimage.gaussian_filter((rng.random((256, 256)) < 0.06).astype(np.float32), 0.8) * 3
         cloud = np.exp(-(x * x + y * y) / 0.22) * (0.55 + np.clip(specks, 0, 0.6))
         save("graffiti-mist-" + word, np.ones((256, 256, 3), np.float32) * hue, np.clip(cloud, 0, 1) * step(1.0, 0.8, np.hypot(x, y)))

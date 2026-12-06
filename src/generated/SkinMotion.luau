@@ -497,7 +497,7 @@ return JSONTypes.map({
                     ["loop"] = 12,
                     ["name"] = "fly-1",
                     ["rise"] = 0.2,
-                    ["size"] = 2.609,
+                    ["size"] = 2.857,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
                         [2] = 1,
@@ -524,7 +524,7 @@ return JSONTypes.map({
                     ["loop"] = 12,
                     ["name"] = "fly-2",
                     ["rise"] = 0.2,
-                    ["size"] = 2.488,
+                    ["size"] = 2.725,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
                         [2] = 1,
@@ -551,7 +551,7 @@ return JSONTypes.map({
                     ["loop"] = 12,
                     ["name"] = "fly-3",
                     ["rise"] = 0.2,
-                    ["size"] = 2.44,
+                    ["size"] = 2.672,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
                         [2] = 1,
@@ -615,7 +615,7 @@ return JSONTypes.map({
                     ["loop"] = 12,
                     ["name"] = "fight-1",
                     ["rise"] = 0.2,
-                    ["size"] = 2.128,
+                    ["size"] = 2.33,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
                         [2] = 1,
@@ -642,7 +642,7 @@ return JSONTypes.map({
                     ["loop"] = 12,
                     ["name"] = "fight-2",
                     ["rise"] = 0.2,
-                    ["size"] = 2.057,
+                    ["size"] = 2.253,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
                         [2] = 1,
@@ -669,7 +669,7 @@ return JSONTypes.map({
                     ["loop"] = 12,
                     ["name"] = "fight-3",
                     ["rise"] = 0.2,
-                    ["size"] = 2.367,
+                    ["size"] = 2.593,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
                         [2] = 1,
@@ -696,7 +696,7 @@ return JSONTypes.map({
                     ["loop"] = 12,
                     ["name"] = "fight-4",
                     ["rise"] = 0.2,
-                    ["size"] = 2.114,
+                    ["size"] = 2.315,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
                         [2] = 1,
@@ -723,7 +723,7 @@ return JSONTypes.map({
                     ["loop"] = 12,
                     ["name"] = "fight-5",
                     ["rise"] = 0.2,
-                    ["size"] = 2.17,
+                    ["size"] = 2.377,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
                         [2] = 1,
@@ -799,7 +799,7 @@ return JSONTypes.map({
                     ["loop"] = 12,
                     ["name"] = "paper-1",
                     ["rise"] = 0.2,
-                    ["size"] = 2.128,
+                    ["size"] = 2.33,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
                         [2] = 1,
@@ -826,7 +826,7 @@ return JSONTypes.map({
                     ["loop"] = 12,
                     ["name"] = "paper-2",
                     ["rise"] = 0.2,
-                    ["size"] = 1.895,
+                    ["size"] = 2.076,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
                         [2] = 1,
@@ -853,7 +853,7 @@ return JSONTypes.map({
                     ["loop"] = 12,
                     ["name"] = "paper-3",
                     ["rise"] = 0.2,
-                    ["size"] = 2.114,
+                    ["size"] = 2.315,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
                         [2] = 1,
@@ -880,7 +880,7 @@ return JSONTypes.map({
                     ["loop"] = 12,
                     ["name"] = "paper-4",
                     ["rise"] = 0.2,
-                    ["size"] = 1.895,
+                    ["size"] = 2.076,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
                         [2] = 1,
@@ -907,7 +907,7 @@ return JSONTypes.map({
                     ["loop"] = 12,
                     ["name"] = "paper-5",
                     ["rise"] = 0.2,
-                    ["size"] = 1.881,
+                    ["size"] = 2.06,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
                         [2] = 1,
