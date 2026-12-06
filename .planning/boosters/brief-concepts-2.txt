@@ -1,0 +1,20 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Three pictures are attached.
+
+FIRST TRY (concepts-1.png): your first concept sheet of three boosters. Keep its layout (three columns, top row at rest, bottom row boosting, front pointing left, push coming out on the right, plain light grey background), its crayon look, the blue paper strap on top of each, and its ideas. Fix the faults listed below.
+
+STYLE PICTURE 1 (style-weapons.png): the game's approved weapons, which hang under the same paper plane. The boosters must look like the same family.
+
+STYLE PICTURE 2 (sheet-chest.png): the drawing style only: wax crayon, dark brown crayon outlines, bright flat colours, lighter scribbled highlights, soft darker shading; hand-made but neat.
+
+Faults to fix:
+1. The twin bottles were far too big and looked like missiles. NOW: the twin bottle pack is only a little bigger than the propeller booster: its length about 1.3 times the propeller booster's length. Two SLIMMER small soda bottles, each with a paper label band around its middle (plain coloured label, no writing) and some water sloshing inside, so they clearly read as soda bottles. Keep three SMALL yellow cardboard fins on each, cut a bit crooked and taped on like a kid did it. Grey duct tape bands hold the two together.
+2. The propeller blade was too tall. NOW: the propeller is smaller: tip to tip about one and a half times the booster's height from the top of the blue strap to the bottom of the stick.
+3. The balloon looked like a sausage, and the little puff at its neck looked like a rude joke. NOW: a round red party balloon (rounder, like a normal party balloon, with a white shine mark) taped along the striped straw. Boosting: the balloon is smaller and wrinkled, and a strong STRAIGHT jet of air shoots out of the straw's back end to the right, drawn as straight white crayon speed lines, not round puffs. Open the binder clip; draw only one clip.
+4. The rubber band looked like rope. NOW: a bright ORANGE flat elastic rubber band. At rest it is twisted into tight little coils along the stick; boosting, it is slack and only loosely twisted.
+5. The propeller booster looked lighter than the balloon. NOW: its stick is chunkier: two wooden craft sticks glued side by side, so it clearly sits between the balloon (smallest, lightest) and the bottles (biggest, heaviest).
+
+No words, letters, numbers or labels with writing anywhere. No plane, no hands, no people, no extra objects, no ground shadows. Crisp clean crayon edges, light from the upper left. One picture, landscape 1536x1024.
+
+When done, say in one line that the picture is generated and anything you could not do as asked.
