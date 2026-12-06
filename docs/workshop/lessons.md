@@ -1123,6 +1123,17 @@ Back to [HOME](../HOME.md)
 - **A painted Rare can be too busy at plane size** (2026-12-06): Treasure Map, Chrome and Cherry Blossom painted with
   "detail at many sizes" passed a reviewer and were turned down by Alan: "now there is too much detail". Brief a skin
   surface with a few big shapes that read from a chase-camera distance, and judge it on the small builds in the video.
+- **Placed layers near the middle read twice on tall bodies** (2026-12-06, Graffiti letters): on the heavy build a letter
+  within about 1.5 studs of the middle shows on the wing and again, shifted, on the body, so "Paper" read "Palpper". Keep
+  placed pictures off |x| < 1.5 (Graffiti splits a word round the middle, `RIDGE` in `rare_sheets.py`). Seen in the
+  preview videos; not yet checked in Play.
+- **Cut a painted sheet by each item's own pixels, not its box** (2026-12-06): slanted letters' boxes overlap, so a box
+  crop carried a slice of the next letter. `cut()` now keeps only the item's own group.
+- **Codex "bubble letters" come out as balloons** (2026-12-06, Alan: "they look like balloons"): for graffiti words, brief
+  "classic graffiti block letters, slanted, sharp corners, sprayed fill, offset 3D shadow, no gloss or puffy look".
+- **Chrome from the chase camera needs contrast, not colour** (2026-12-06): a calm neutral painting with one soft light
+  band read as grey plastic on the plane; hard straight light strips over near-black, as much dark as bright, read as a
+  mirror. Colour only as thin fringes ("those colors are light reflections").
 - **Real metal shine won't make Chrome a mirror here** (2026-12-06): the game's Lighting keeps Roblox's default Sky
   (`EnvironmentSpecularScale` 0.5), so a metal SurfaceAppearance would reflect blue sky and clouds, which Alan turned
   down. A mirror is painted: liquid chrome reflecting a warped room.
