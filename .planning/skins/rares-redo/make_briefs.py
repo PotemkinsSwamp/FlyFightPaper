@@ -126,6 +126,50 @@ JOBS.update({
         "buds. Plenty of plain blue paper between. No small flowers, no crowds of tiny petals." + SAFE + DONE,
 })
 
+# Graffiti, third try (Alan 2026-12-06): "Fly", "Fight", "Paper" sprayed on letter by letter. Letters are allowed for
+# this skin only; every other safety rule stays.
+SAFE_WORDS = SAFE.replace("no letters, numbers or words anywhere, ", "no numbers, no other words or letters than asked, ")
+JOBS.update({
+    "graffiti-letters": NO_TOOLS + SHEET.replace("at least 60 pixels", "at least 90 pixels") +
+        "Thirteen separate graffiti LETTERS, real aerosol spray paint, in three rows that spell three words, left to "
+        "right:\nRow 1: F l y (\"Fly\", hot pink)\nRow 2: F i g h t (\"Fight\", electric cyan)\nRow 3: P a p e r "
+        "(\"Paper\", sunny yellow)\nCapital first letter, the rest lower case, exactly as written. Chunky, rounded, "
+        "easy-to-read bubble letters, all the same height (capitals and tall letters about 230 px), each upright and "
+        "complete on its own: a thick black sprayed outline, the letter filled with its word's colour, one white "
+        "sprayed shine streak, soft misty overspray at the edges with fine speckles, and on a few letters one short "
+        "paint drip running down. Each letter stands alone with at least 90 px of empty transparent space round it; the "
+        "dot of the i sits close above it (within 25 px). No background, no wall, no other marks." + SAFE_WORDS + DONE,
+    "graffiti-wall": NO_TOOLS + SURFACE + SIMPLER +
+        "A plain dark grey concrete wall seen flat, with gentle concrete texture, a few hairline cracks and a little "
+        "grime. Only three or four BIG, very soft, faded clouds of old spray paint (hot pink, electric cyan, sunny "
+        "yellow), each about a third of the picture across, half buffed away, misty edges, sitting low against the "
+        "grey. Mostly bare concrete. No shapes, no lines, no drips, no tags, no letters." + SAFE + DONE,
+})
+
+# Chrome, round 5 (Alan 2026-12-06): "too much gold purple and pink when its mostly supposed to be a mirror and those
+# colors are light reflections also it looks too much like water so when it was applied to the plane it created a
+# horrible mash up". Neutral mirror, hard edges, colour only as thin glints; nothing liquid.
+JOBS["chrome-surface-5"] = (NO_TOOLS + SURFACE +
+    "\n\nThe attached picture was turned down: too much blue, gold and violet, and its wavy shapes look like water. "
+    "This one is a plain polished CHROME MIRROR, like the side of a chrome toaster or a chrome car bumper reflecting a "
+    "room: neutral silver and grey only. A few long, crisp, hard-edged reflections of ceiling light strips crossing the "
+    "picture in straight or very gently bent lines, a couple of broad dark reflected areas, smooth clean grey gradients "
+    "between, sharp mirror edges everywhere. Colour ONLY as a very thin rainbow fringe right at the edge of the two "
+    "brightest highlights, nothing more. NOT liquid, NOT wavy, NOT rippled, no water, no swirls, no pools of colour. "
+    "No sky, no clouds, no horizon." + SAFE + DONE)
+
+# Cherry, round 5: round 4 (attached) went too empty: the branches hug the top and bottom edges and the middle, where
+# most of the plane is, is bare blue.
+JOBS["cherry-surface-5"] = JOBS["cherry-surface-4"].replace(SIMPLER, (
+    "\n\nThe attached picture is close but too EMPTY: its branches hug the top and bottom edges and the big middle is "
+    "bare blue. Keep its look, its big blossoms and its calm, but spread it evenly: ")).replace(
+    "Two or three thick dark brown-black branches cross the picture in long gentle curves",
+    "Three thick dark brown-black branches cross the whole picture diagonally in long gentle curves, one of them "
+    "through the middle,").replace(
+    "in small groups of two or three, plus a few round buds.",
+    "in small groups of two or three: one group in each quarter of the picture and one near the middle, so no area "
+    "wider than a quarter of the picture is without a blossom; plus a few round buds.")
+
 if __name__ == "__main__":
     for job, text in JOBS.items():
         (HERE / f"brief-{job}.txt").write_text(text, encoding="utf-8")
