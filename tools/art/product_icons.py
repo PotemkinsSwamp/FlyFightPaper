@@ -73,9 +73,10 @@ def on_circle(*pieces):
     return out
 
 
-def two_x(icon):
-    """A boost's or pass's picture with the house plate saying "2x" (charcoal, white words), so it never reads as a pack."""
-    tag = cards.plate("2x", 250, 54, False)
+def two_x(icon, text="2x"):
+    """The house plate (charcoal, white words) in the corner: "2x" on boosts and passes so they never read as a pack;
+    "Skin"/"Trail" on chests and the amount on packs, which look alike otherwise (review, 2026-12-06)."""
+    tag = cards.plate(text, 250, 54, False)
     icon.alpha_composite(tag, (SIZE - tag.width - 34, SIZE - tag.height - 40))
     return icon
 
@@ -107,11 +108,12 @@ def pictures():
                                             (quarter(UI / "hangarshelf/chests/classroom-chests.png", 0), 0.28, 0, 0.14),
                                             (art("shop/ready/icon-clock-star.png"), 0.3, 0.21, 0.13))
     for i, tier in enumerate(("paper", "sticker", "blue_ribbon", "golden_star")):
-        out["chest_" + tier] = lambda i=i: on_circle((quarter(UI / "hangarshelf/chests/classroom-chests.png", i), 0.9, 0, 0))
-        out["chest_trail_" + tier] = lambda i=i: on_circle((quarter(UI / "hangarshelf/chests/trail-chests.png", i), 0.9, 0, 0))
+        out["chest_" + tier] = lambda i=i: two_x(on_circle((quarter(UI / "hangarshelf/chests/classroom-chests.png", i), 0.9, 0, -0.03)), "Skin")
+        out["chest_trail_" + tier] = lambda i=i: two_x(on_circle((quarter(UI / "hangarshelf/chests/trail-chests.png", i), 0.9, 0, -0.03)), "Trail")
     for key, icon in (("paper_pack_1500", "icon-paper-small"), ("paper_pack_5000", "icon-stack"), ("paper_pack_7500", "icon-stack"),
-                      ("paper_pack_15000", "icon-paper-pile"), ("paper_pack_40000", "icon-paper-box"),
-                      ("paper_jar", "jar-full")):
+                      ("paper_pack_15000", "icon-paper-pile"), ("paper_pack_40000", "icon-paper-box")):
+        out[key] = lambda key=key, icon=icon: two_x(on_circle((art(f"shop/ready/{icon}.png"), 1, 0, -0.03)), f"{int(key.rsplit('_', 1)[1]):,}")
+    for key, icon in (("paper_jar", "jar-full"),):
         out[key] = lambda icon=icon: on_circle((art(f"shop/ready/{icon}.png"), 1, 0, 0))
     for key, icon in (("paper_boost", "icon-clock-paper"), ("xp_boost", "icon-clock-star"),
                       ("permanent_2x_paper", "icon-pass-paper"), ("permanent_2x_xp", "icon-pass-star")):
