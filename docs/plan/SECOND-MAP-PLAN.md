@@ -111,6 +111,50 @@ for comparison. The grey glass in our renders is the preview's light, not the mo
 Dropped: the Bunsen burner (Alan: "I don't think we want that"). Built from plain parts, no Tripo: benches, cupboards,
 stools, cabinets, sinks and taps, test-tube racks, rulers.
 
+## Every piece and how it gets made (proposal 2026-12-05, waiting on Alan's OK)
+Every piece in the sketch, searched in Roblox's free Creator Store (36 searches, top 8 free models each, judged by
+picture). Picks have no scripts. Picture of all picks: `.planning/second-map/store-picks.jpg`.
+
+**Plain parts**, the town rebuild's parts kit and materials (honey wood, black top, metal, glass, kraft cardboard):
+- **Lab benches** (6 players', 2 service, 4 middle, 2 big islands) and the **centre table**: a cupboard box, a black top,
+  drawer strips and handles. No Creator Store table fits: every one is white or grey, 4 studs high, a different shape.
+- Glass cabinets (5 side, 4 back), tall supply cabinet, lab carts (3), stools, sinks, windows, ceiling lights on rods,
+  chalkboard (its atom in chalk lines; its periodic table is store pick 11).
+- Kid-built buildings: beaker tower and flask tower (the Tripo models are their look reference), test-tube-rack
+  building, petri-dish stack, measuring cylinders, battery tower, element-block tower, funnel tower, thermometer spire,
+  dropper tower, pipette rack, goggles-box building, the four small buildings on the centre table.
+- Hanging pieces: molecule model, DNA helix (balls and rods placed by a script), periodic-table banner (store pick 11's
+  picture), the planets of the Newton's cradle (balls; the swing is code, later).
+- Hamster cage (big, open-topped walls of see-through bars), ring stand, rubber-tube bridge.
+
+**Creator Store** (free; strip anything that isn't the model, recolour to the room, scale up 20-40 times):
+1 skeleton `134246213094125` (a parts stand added under it), 2 microscope `9401701123` (instead of rebuilding the
+Tripo one), 3 hamster `139186729462383`, 4 potted plant `8704290264`, 5 rolling ladder `120707492943636`, 6 globe
+`17633595556`, 7 fire extinguisher `15287388443`, 8 magnet arch `9801924229` (stood upright), 9 textbook
+`10836758` (laid end to end as the two bridges), 10 magnifying-glass ring `17860193953`, 11 periodic table picture
+`13971162686`, 12 crystal points `157006174` (on a parts rock tower), 13 goose-neck tap `4878880947`.
+Risk: scaled this far, small pictures (the extinguisher's label) can blur, and realistic props can look "generic
+Roblox" beside the hand-made town; each is checked in Studio next to the town before it stays.
+
+**Shape kit (new, Blender, one upload batch):** the town never had a cone or a ring (its builders faked them with
+stacked discs and wedges). One Blender file makes a **ring**, a **cone**, and the **hamster tubes' pieces** (straight,
+bend, T-branch, upright mouth: a solid cylinder can't be flown through, so the tubes must be hollow shapes). Used by
+the tubes, ring stand, stool rings, flask and funnel cones, crystal and thermometer tips.
+
+**Tripo model made into the real piece:** the **volcano** only (nothing else can make torn paper and lava drips):
+the existing volcano v2 cut down in Blender to a size Roblox takes, then uploaded.
+
+**Reuse from the town:** notebook tower, pencil-cup tower, ruler bridge, book-stack spire, tape-roll tower, speed bolts,
+upward fans.
+
+**Too advanced as drawn, so a different way:** the **dry-ice fog**. Roblox has no fog that lies in one layer; the plan
+is a see-through white layer at 60 studs with slow drifting wisps, and mist on the screen edges when you're inside
+(part of the fog's how-it-works note, later).
+
+**Costs:** Creator Store free. Tripo 0 credits (no new models needed). Shape kit and volcano clean-up: Blender, no
+money. Uploads: about 8 shapes plus the volcano, free, Alan's go. Codex pictures (Alan's ChatGPT plan): the kid-built
+buildings with no picture yet, drawn 4-5 to a sheet in about 3 jobs (roughly 75,000-100,000 tokens).
+
 ## Still open
 - Day 1 or Update 1.
 - The hamster and the cradle need a how-it-works note for Alan's OK before any build: tube width (sketch: 70), the
