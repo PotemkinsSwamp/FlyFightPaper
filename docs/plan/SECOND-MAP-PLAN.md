@@ -109,7 +109,22 @@ tower, flask tower, skeleton. Overview: `tripo/all-models.jpg`. Volcano v1 (one 
 for comparison. The grey glass in our renders is the preview's light, not the model.
 
 Dropped: the Bunsen burner (Alan: "I don't think we want that"). Built from plain parts, no Tripo: benches, cupboards,
-stools, cabinets, sinks and taps, test-tube racks, rulers.
+stools, cabinets, sinks and taps, rulers.
+
+**Still to make in Tripo (proposal 2026-12-05, waiting on Alan's OK).** Alan is cancelling Tripo, so its credits go
+first on 3D references for every piece we design ourselves; real-world objects already settled (Creator Store
+picks, plain furniture, town reuse) need none. 70 credits each, best quality, multi-view, each from a level front +
+back picture pair:
+- Kid-built buildings: test-tube-rack building, petri-dish stack, measuring-cylinder towers (the three together),
+  battery tower, element-block tower, funnel tower, thermometer spire, dropper tower, crystal tower (rock base),
+  pipette rack, goggles-box building.
+- Centre-table corner buildings: mini beaker hut, test-tube trio, cork-topped jar.
+- Hamster habitat: the cage, and a tube mouth peeking up out of the fog (how the clear tube, its rim and a branch
+  look).
+- Hanging and floor pieces: ring stand, molecule model.
+
+18 models = 1,260 credits; a second try for any that come out wrong (like volcano v1) keeps the total under about
+2,500 of the 4,980 left.
 
 ## Every piece and how it gets made (proposal 2026-12-05, waiting on Alan's OK)
 Every piece in the sketch, searched in Roblox's free Creator Store (36 searches, top 8 free models each, judged by
