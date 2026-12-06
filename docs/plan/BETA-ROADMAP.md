@@ -43,7 +43,7 @@ reference models are being made now, before the subscription ends ([plan](SECOND
 weakest.
 
 ## 3. Telemetry: record as much behaviour as we can
-Alan: "telemetry for as much of everything as we can", not just buying: how people spend their time, how often they
+How it's built: [telemetry plan](TELEMETRY-PLAN.md) (draft, your OK). Alan: "telemetry for as much of everything as we can", not just buying: how people spend their time, how often they
 launch, sit idle, open the shop, and how often they consider buying and don't.
 Alan, 2026-12-05: every basic per-match number a profile could use (folds, assists, damage, zone points, targets,
 place) is a given, not an extra. Beyond the basics, the list is drawn up by first predicting what each record will be

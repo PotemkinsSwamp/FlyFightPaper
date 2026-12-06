@@ -1,0 +1,82 @@
+# Telemetry plan: what the beta records and why
+
+**Status:** draft for Alan's OK (2026-12-05). Nothing built from it yet. The list of things to record is the
+[beta roadmap's §3](BETA-ROADMAP.md#3-telemetry-record-as-much-behaviour-as-we-can); this page is how. Back to
+[HOME](../HOME.md).
+
+## What the player sees
+Nothing. No screen, no button, no wait. The one exception is optional and needs its own go: a thumbs up or down on the
+report card.
+
+## How it works
+- **Roblox's own analytics** (`AnalyticsService`, server only). It works only in the published game; in Studio the
+  same calls print to Output so I can check them. Roblox shows totals and groups, never one person.
+- **Three kinds of record:** *Paper* (every Paper earned and spent, with where from or where to), *funnels* (a row of
+  steps, to see where people stop) and *events* (a name, a number and up to 3 labels).
+- **One collector on the server** adds up each player's numbers during a match and sends them in one batch when the
+  match ends, when they leave the match and when they leave the game. Nothing is sent per click.
+- **Spread, not only averages:** each per-match number also carries a label for its band (for folds: 0, 1, 2, 3-4,
+  5-7, 8+), so the dashboard's split by label gives the spread (average, good, top) the emote tasks and missions need.
+- **The rule (Alan 2026-12-05):** the basic per-match numbers are a given; every other record names its use below.
+  A record with no use is not built.
+
+## The records
+| Record | Sent as | What it is for |
+|---|---|---|
+| Folds, assists, damage, zone points, targets, place, per player per match (mode and level band as labels) | 6 events | Given. Emote earning tasks and missions' "average match"; the profile page later |
+| Paper in and out (match, gift, treasure, mission, chest, refund, refold, part, chest buy, Robux pack) | Paper records | Real hours per level replace the bots' hours in the pacing test (fair progression); which earning to trim |
+| Level reached, minutes played to reach it | 1 event | Where the Eraser 22 to Pencil 40 gap stalls players |
+| Seconds on each screen (menu, Hangar, Customize, shop tabs, Rewards, gift, map, missions, emotes, settings, report card, fold cam, loading) | 1 event, screen as label | Which screens are skipped or stuck on; where to put offers |
+| Seconds at the desk before LAUNCH, flying, folded waiting | 1 event, phase as label | Whether waiting is too long (refold timer, desk) |
+| Idle 60 s+ and where | 1 event, place as label | Where people put the game down |
+| Seconds in each town zone | 1 event, zone as label | Dead parts of the map; where the second map should differ |
+| Shots, hits, folds per weapon | 3 events, weapon as label | Too strong / unused weapons (balance) |
+| Deaths by cause | 1 event, cause as label | Crashes and rams that feel unfair |
+| Build flown (body, wings, tail) | 1 event, 3 labels | Which parts sell themselves; dead parts |
+| Match finished or left early (minutes in), win or lose, top or bottom half, real players vs bots | 1 event | Matches too long; bot-only rooms |
+| Looked at an item (opened its card, seconds) and tried it (preview, Range test) | 2 events, item as label | Items looked at but never bought: price or picture problem |
+| Shop steps: opened shop, opened a card, pressed Buy, Roblox's box shown, bought or cancelled | 1 funnel | Where buying stops (price, box, picture) |
+| Paper buy without enough Paper | 1 event, item as label | Prices out of reach |
+| Fold card Buy strip and starter pack: seen, tapped | 1 funnel each | Whether the in-match offers earn their place |
+| First minutes: today's 7 steps plus gift claimed, opened Customize, third match | the existing funnel | The first-three-minutes bar after strangers arrive |
+| Lessons started and finished | 1 event (2 exist) | Lessons people quit |
+| Last thing a player was doing when they left | 1 event, state as label | What makes people leave |
+| Join time to the menu and to Play-ready, per device | 1 event | The phone join bar, measured on strangers' phones |
+| Gift claimed (which day), streak saved, map stops, treasure, chests opened (which, what came out), missions finished, tally marks held | 6 events | Whether each reward loop is used; chest odds felt |
+| Friend invited, joined by invite, played with a friend | 1 funnel | Whether the friends' bonus brings players |
+| Settings changed (which) | 1 event, setting as label | Defaults to change |
+
+Free already (no code): new players, day 1/7/30 returns, minutes a visit, sales per product, devices, countries, frame
+rate, errors, icon shown versus clicked.
+
+## Limit budget (Roblox's caps, per game)
+| Cap | Planned | Room |
+|---|---|---|
+| 100 event names | about 35 (2 exist) | 65 |
+| 10 funnels (one is first minutes) | 5 | 5 |
+| 10 currencies | 2 (Paper, XP) | 8 |
+| 3 labels per event, 8,000 label combinations in all | biggest: build flown, about 200; items about 120 | fine |
+| 120 + 20 per player online records a minute, across the game | about 40 a player per match end, about 6 a minute per player | fine (one player alone may send 140 a minute) |
+
+## Checks
+- Unit test: the collector's adding up, bands and batch sizes (no Roblox calls).
+- Play: one bot match in Studio, the batch printed to Output, read against the match's own numbers.
+- After Alan's publish: Creator Dashboard > each page > View Events shows them (charts fill about a day later).
+
+## Build order after Alan's OK
+1. The collector and the per-match numbers, Paper records, level times (the givens and fair progression).
+2. Shop funnel, item looks and tries, Paper shortfall (shop live).
+3. Time on screens, idle, zones, leaving, joins; rewards; friends; settings.
+4. A small reader for the dashboard numbers, once Alan makes an Open Cloud key with analytics read.
+
+## Alan's answers
+Open:
+1. OK this list, or cut any row.
+2. Also keep the six per-match totals in each player's save (for the profile page in Update 1), or analytics only?
+3. The report card thumbs up/down: in or out?
+4. When the beta is ready: an Open Cloud key with `universe.analytics:read` (and data-store read, for the purchase
+   record and the live load log) for the beta game.
+
+## Cost
+Building: one session of mine (Opus), about the size of the missions work; no Codex, no uploads, no money. Reading the
+numbers later: almost nothing (a script pulls them; I write a short note).
