@@ -1,28 +1,42 @@
-# Skins: a ladder of 16 / 12 / 9 / 6, and which ideas fill it
+# Skins: a ladder of 16 / 12 / 9 / 8, and which ideas fill it
 
 **Decided:** 2026-12-06 (Alan)  
 **Status:** in force; nothing new is built yet. Inventory of every idea left: `.planning/skins/ideas-left/ideas-left.jpg`.
 
 ## Decision
 - **A ladder:** "more common than rares, more rares than legendaries, etc." The target is **Common 16, Rare 12,
-  Legendary 9, Mythical 6** (today 8 / 8 / 5 / 2). Replaces the open "more Common and Rare skins, about 4 more
+  Legendary 9, Mythical 8** (today 8 / 8 / 5 / 2; Mythical was 6 until he took all four weapon ideas, below). Replaces the open "more Common and Rare skins, about 4 more
   Mythicals" in the [release backlog](../plan/RELEASE-BACKLOG.md) H10.
-- **Commons (8 new):** the three ideas left from the approved list (Checkered Flag, Tiger Stripes, Desert Camo), Lightning
-  Bolts redrawn as single bolts (zig-zag pairs are the shape that got the account flagged,
-  [lessons](../workshop/lessons.md)), and four new ones he picked: **Leopard Spots, Digital Camo, Notebook Doodles, Plaid**.
+- **Commons (8 new):** the three ideas left from the approved list (Checkered Flag, Tiger Stripes, Desert Camo), four new ones he picked: **Leopard Spots, Digital Camo, Notebook Doodles, Plaid**, and **Denim** (faded jeans, orange
+  stitching, a patch or two). Lightning Bolts is out: even redrawn as single bolts it was "a little too stupid looking".
+  Concepts: `.planning/skins/next-round/commons-3.png`.
 - **Rares (4 new):** **Treasure Map, Chrome, Cherry Blossom, Graffiti** (his picks over Claude's Gold Foil and Frozen).
-  Each moves, like the other Rares; how each moves goes to him as a note first. Chrome is the darker redraw
-  (`.planning/skins/concepts/chrome-2.png`).
+  Each moves, like the other Rares; how each moves goes to him as a note first. **Chrome is a mirror, not a sky:** "we're inside buildings. Why would there be a sky and cloud reflection? It just
+  needs to be like a mirror", with light warping in it and some rainbow, but distinct from Holographic. Built as a dark
+  mirror with sharp bright and black bands that flow and warp like liquid metal, a thin oil-slick tint only along the
+  bright bands' edges, and a glint along the folds (his OK). The other three move as proposed: Treasure Map's path draws
+  itself to a pulsing X and the compass needle swings; Cherry Blossom's petals drift back and the blossoms glow; Graffiti's
+  drips run back and a new splash sprays on every few seconds.
 - **Legendaries (4 new):** Bumblebee, Rocket, Mech, Pirate, from their model sheets
   (`.planning/skins/model-sheets/legendary/`), with Claude's fixes he OK'd: the Bumblebee gets its stinger, the Mech's
   pistons become short fat joints (they read as guns), the Pirate's sails come down (they would stand in your own view
-  while aiming). **Rocket first** (its sheet is clean). Each measured sheet goes to him before building.
+  while aiming; then the sails a bit bigger again, masts still low). The fixed sheets replace the old ones in
+  `.planning/skins/model-sheets/legendary/` (old ones in `.planning/skins/next-round/*-old.png`). **Rocket first** (its
+  sheet is clean). Each measured sheet goes to him before building.
 - **Mythicals must be easy to build.** Alan: "we had a lot of struggles creating the dragon, and that was meant to be the
   easiest to make so we need ideas that are really interesting and alluring but not so difficult for claude to make in
   blender." Easy means folded flat panels (the crane's way) or one smooth shell, a shape already like a plane, and the wow
-  from glow, moving paint and the trail. **UFO is in** ("the ufo is good"). **Crystal Jet and Luna Moth are picked** (concept pictures first, as for every skin), and he
-  wants a concept picture of the **Cosmic Manta** before deciding on it. Out: Vampire Bat, Phoenix, Thunderbird, Ghost Ship
-  and Kraken (too many small or organic pieces; Thunderbird's feathers are lightning shapes).
+  from glow, moving paint and the trail.
+- **Every Mythical comes with its weapon** (Alan): "the mythicals will change the weapons. So whenever we think about
+  themes for these mythicals, we also have to think about, if they had weapons, what would they shoot?" The Cosmic Manta
+  and Luna Moth are out for that reason ("I don't see how it can shoot things"); so are Vampire Bat, Phoenix,
+  Thunderbird, Ghost Ship and Kraken.
+- **The six new Mythicals:** **UFO** (green laser bolts), **Crystal Jet** (crystal shards; "kind of lame. Like a
+  legendary", so it gets big flat-sided crystal growths on the wings and tail; inner light painted into its picture so
+  every device shows it, a real glowing core on top for computers), and, "i like all these ideas lets just do all of
+  them": **Pixel Invader** (a cube-built arcade ship; square pixel shots), **Phantom** (a smoky teal ghost jet; green
+  spirit wisps from lanterns), **Golden Scarab** (a gold and lapis beetle; golden sun bolts), **Boombox** (a speaker
+  jet; rings of sound). Concepts showing each one's guns and shots come first.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

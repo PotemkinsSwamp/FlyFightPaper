@@ -1,6 +1,6 @@
 # Skins and trails plan
 
-**Status, 2026-11-18.** The player catalog includes eight Common, eight Rare, five Legendary and two Mythical skins, plus 18 trails. Sixteen trails drop from Trail chests. Two come with their Mythical skins. Players draw skins from Skin chests. [Chest prizes and odds](../systems/economy-and-shop.md#classroom-treasure-chests). **Next round (Alan, 2026-12-06): a ladder of 16 Common / 12 Rare / 9 Legendary / 6 Mythical; which ideas fill it is in the [ladder decision](../decisions/2026-12-06-skin-ladder-and-next-skins.md).** The remaining design ideas below are future content. [Current hangar and flight behavior](../systems/planes-and-hangar.md) and [Alan's skin rules](../decisions/2026-11-13-skin-rules.md).
+**Status, 2026-11-18.** The player catalog includes eight Common, eight Rare, five Legendary and two Mythical skins, plus 18 trails. Sixteen trails drop from Trail chests. Two come with their Mythical skins. Players draw skins from Skin chests. [Chest prizes and odds](../systems/economy-and-shop.md#classroom-treasure-chests). **Next round (Alan, 2026-12-06): a ladder of 16 Common / 12 Rare / 9 Legendary / 8 Mythical; which ideas fill it is in the [ladder decision](../decisions/2026-12-06-skin-ladder-and-next-skins.md).** The remaining design ideas below are future content. [Current hangar and flight behavior](../systems/planes-and-hangar.md) and [Alan's skin rules](../decisions/2026-11-13-skin-rules.md).
 
 ## The order (Alan, 2026-11-13)
 1. A list of ideas for skins and trails, sorted into tiers.
