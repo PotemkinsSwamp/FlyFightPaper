@@ -1,0 +1,21 @@
+Use your image generation tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The attached picture, classroom-city-approved-v1.png, is the approved art target of a Roblox paper-plane dogfight game: inside a big sunny classroom, a whole miniature city built by kids out of school things (cardboard towers with cut windows and tape, book stacks, pencil cups, toy bricks, rulers as bridges), with paper planes flying between the buildings and kids' Roblox avatars sitting at desks around the edge.
+
+Draw the game's SECOND MAP in exactly the same art style, camera and mood: a SCIENCE LAB classroom. Same chase view from just behind and above a white paper plane with red stripes in the lower left, flying into the city. Same warm daylight through big windows, same soft render, same toy-model scale, same cardboard and tape hand-made feel, Roblox avatars at lab benches around the edge.
+
+The city in the middle is now built by kids out of SCIENCE LAB things, with streets, gaps and fly-through holes between them:
+- Towers made of big glass beakers and conical flasks stacked on cardboard floors, with cut-out windows in cardboard sleeves around the glass, coloured liquid inside (green, blue, orange). Two of the biggest beakers are puffing a tall white burst of steam straight up out of their mouths.
+- A test-tube rack as a long building: a row of tall coloured test tubes standing in a wooden rack, with a lane to fly under it.
+- A big microscope standing like a landmark tower, its arm forming an arch planes fly through.
+- A papier-mache volcano model (school science fair kind) on a cardboard base, a little red foam on top.
+- A Bunsen burner on a tripod with a wire mesh, as a small tower.
+- A plastic classroom skeleton standing at the back, a potted plant, a magnifying glass on a stand used as a round fly-through ring.
+- Bridges made of rulers and glass stirring rods, a toy-brick base under some buildings, little cardboard signs.
+- On the wall at the back, a big periodic table poster and a chalkboard with a drawn atom; shelves of jars along the side wall; a few posters.
+
+Keep planes easy to see: the glass is clear but its edges are drawn with light highlights, nothing is dark or murky, the background stays bright. Lots of open air above the city for flying, sparse things hanging from the ceiling (a hanging DNA model, a paper mobile of molecules).
+
+One picture, 1774x887 (same 2:1 shape as the reference), no words other than tiny unreadable poster text, no logos.
+
+When done, say in one line that the picture is generated and anything you could not draw.

@@ -1,0 +1,11 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The attached picture, lab-concept-1.png, is the approved concept of the science-lab map of a Roblox paper-plane dogfight game: a miniature city built by kids out of lab things inside a sunny science classroom.
+
+Redraw THE SAME PICTURE (same camera, same plane in the lower left, same classroom, same style, same beaker towers, test-tube rack, microscope, magnifying glass, Bunsen burner, skeleton, chalkboard, periodic table, hanging DNA and molecule models, students at benches) with ONE change:
+
+The papier-mache volcano becomes a GIANT volcano standing in the CENTRE of the city, where the main street now ends: the biggest thing in the map, its peak reaching about two thirds of the way up to the ceiling, much taller than every other building. It is clearly a kid-made school science-fair volcano: torn newspaper strips pasted over a cone, painted brown and grey with visible brush strokes and newspaper print showing through in places, a cardboard base, red-orange papier-mache lava drips frozen down its sides, a small wisp of white smoke from its open crater. A ruler bridge and a road still lead to its foot, and one tunnel goes through its base for planes to fly through. The microscope moves to the left of it and the smaller old volcano on the right is removed (its place becomes more lab towers).
+
+Keep everything else as in lab-concept-1.png. Same size, 1774x887, no words.
+
+When done, say in one line that the picture is generated and anything you could not keep the same.

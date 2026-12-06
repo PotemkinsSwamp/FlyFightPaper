@@ -32,6 +32,11 @@ and a stage.
   a mode that can switch on by chance mid-session, which everyone knows can happen, with a prize worth chasing: e.g.
   a giant paper warship, free-for-all, either the most damage to it wins a chest, or the last one holding it wins
   (like capture the flag). Plus a weekly live event at a fixed time, like other games' admin events.
+- **Weather events on the maps** (Alan 2026-12-05, maybe Update 2): something goes wrong in the room mid-match and
+  makes flying harder. Town: someone left the window open and it gets foggy inside; the heater's out and a blizzard
+  cuts how far you see. Science lab: a failed experiment sets off the giant volcano and players dodge falling
+  meteors while they fight. The lab's volcano is planned as the map's centrepiece for this
+  ([second map plan](SECOND-MAP-PLAN.md)).
 - **Power-up mode** (Alan 2026-11-29): a crazy kind of team deathmatch with boxes, like Mario Kart, that give
   power-ups, crazy weapons and abilities. A mode, not pickups across the game; maybe not at launch.
 - **Look back** (Alan 2026-11-25): a key that turns the view backwards for a moment, to see whether someone is

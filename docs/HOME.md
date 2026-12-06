@@ -31,6 +31,7 @@ otherwise.
 - [Controls plan](plan/CONTROLS-PLAN.md): move your phone buttons, then change your PC keys (ideas and talk first)
 - [Phone aim options](plan/PHONE-AIM-OPTIONS.md): staying on a tail on a phone (research, waiting on Alan)
 - [Load plan](plan/LOAD-PLAN.md): fast joins on a phone, same look (ideas and talk first)
+- [Second map plan](plan/SECOND-MAP-PLAN.md): the science lab with a giant volcano; Tripo reference models (talking it through)
 - [Town rebuild plan](plan/TOWN-REBUILD-PLAN.md): the town's buildings from plain parts, biggest savings first (approved 2026-11-30; step 0 done)
 - [Unlock moment plan](plan/UNLOCK-PLAN.md): the backpack that opens when you level up (ideas and talk first)
 - [Winners' circle and emotes plan](plan/WINNERS-CIRCLE-PLAN.md): the round-end scene redo and the emotes to sell by place (talking it through)
