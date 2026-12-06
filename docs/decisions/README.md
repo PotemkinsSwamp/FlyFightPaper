@@ -154,5 +154,6 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-12-05: [Second map: the science lab, players on the outside benches, dry-ice fog on the floor](2026-12-05-second-map-science-lab.md)
 - 2026-12-05: [Earning direction: Paper worth more, about 330 a match; progress every day; a public beta for real numbers](2026-12-05-earning-direction-and-beta-idea.md)
 - 2026-12-05: [Beta as its own game; every Robux purchase carries into the full game; earning halved](2026-12-05-beta-own-game-robux-carry-over.md)
+- 2026-12-05: [Phones: the desk's stats sheet steps away while the end-of-match vote is up](2026-12-05-phone-vote-hides-stats.md)
 - 2026-12-05: [Telemetry: build the plan as written; analytics only; no thumbs on the report card](2026-12-05-telemetry-plan.md)
 - 2026-12-05: [Looks: an exact one only for Robux, otherwise from chests; emotes earned by achievements](2026-12-05-looks-robux-or-chests-emotes-earned.md)
