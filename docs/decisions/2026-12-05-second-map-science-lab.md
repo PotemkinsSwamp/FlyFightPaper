@@ -1,0 +1,23 @@
+# Second map: the science lab, players on the outside benches, dry-ice fog on the floor
+
+**Decided:** 2026-12-05 (Alan)  
+**Status:** planning; concept picked, nothing built ([second map plan](../plan/SECOND-MAP-PLAN.md))
+
+## Decision
+- **The second map is the science lab** (picked over the observatory field trip and recess).
+- **A real lab at real size**, laid out like Alan's photos of a school lab, with the game's look (concept B,
+  `.planning/second-map/lab-room-b.png`, "a good starting point").
+- **Players sit at the outside lab benches** with their hangars on the bench tops and launch from there, as they sit
+  round the town today. **Nobody sits in the middle**: the centre table holds a **giant papier-mâché volcano**.
+- **The middle bench tops carry the kid-built lab buildings** and bridges, like the town on the classroom floor.
+- **The floor: both** dry-ice fog low over the floor (a plane flying in it suffers, so the fight stays up top) **and
+  islands** that stand up out of it: a cart with things on top, the skeleton, a tall cabinet. How the fog hurts a plane
+  waits on a how-it-works note (plan page).
+
+## Why
+- Alan's own picture of a science lab is benches, stools and cabinets, not a themed copy of the town ("it relied too
+  much on the reference image from the first map").
+- Benches put everything worth fighting around at table height; the floor between them would be empty space
+  ("almost negative space"), so the fog keeps planes up and the islands give the low space something to use.
+- The volcano is the landmark now and the stage for a later "failed experiment" eruption event (maybe Update 2;
+  [ideas](../plan/IDEAS.md)).

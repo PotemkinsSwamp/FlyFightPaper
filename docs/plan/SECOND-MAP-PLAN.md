@@ -35,9 +35,9 @@ The observatory (planets and asteroids on strings, dim room) stays an idea: open
 dogfights and seeing paper planes. Recess (the playground outside the windows) stays an idea too: cheapest, least new.
 
 ## Moving pieces (ideas, each needs a how-it-works note and Alan's OK before any build)
-- **The floor** (Alan: "the ground space is almost negative space"): keep the fight up on the bench tops, either with
-  something that happens to a plane that flies too low, or by filling the space between benches. Options in "Still
-  open".
+- **The floor** (Alan: "the ground space is almost negative space"; picked both, 2026-12-05): **dry-ice fog** lies low
+  over the floor and a plane flying in it suffers, so the fight stays up top; **islands** stand up out of it: a cart
+  with things on top, the skeleton, a tall cabinet.
 - **Steam beakers:** a beaker puffs a burst of steam upward now and then; a plane inside is pushed up. An escape or a
   trap in a dogfight. Not designed yet.
 - **Volcano eruption** (Alan, maybe Update 2): a "failed experiment" event in the lab's weather events
@@ -60,9 +60,8 @@ Codex sheets: `.planning/second-map/tripo-input/`.
 Built from plain parts, no Tripo: benches, cupboards, stools, cabinets, sinks and taps, test-tube racks, rulers.
 
 ## Still open
-- **The floor.** Options for Alan: (1) a low layer of dry-ice fog over the floor that soaks a plane flying in it
-  (paper and water: damage over time, plus you can't see far in it); (2) fill it: backpacks, boxes, a rolling cart,
-  hoses and tubing strung between benches; (3) both. Not decided.
+- **How the fog hurts a plane** (fog plus islands picked 2026-12-05, [decision](../decisions/2026-12-05-second-map-science-lab.md)):
+  a how-it-works note for Alan's OK before anything is built.
 - Day 1 or Update 1.
 - Size and layout of the lab (how big beside the town, where the lanes run).
 - The steam beakers: how strong, how often, whether they are in at launch.
