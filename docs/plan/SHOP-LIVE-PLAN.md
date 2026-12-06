@@ -65,7 +65,9 @@ permissions added: Alan's to do).
    the game learns the numbers (`config/commerce.json`). Nothing goes on sale until you say "live".
 3. **Done 2026-12-06:** the shop reads each player's price from Roblox (Plus, countries, price tests): `RobuxPrices`;
    it can only be seen working once products are on sale.
-4. Buying safety check: Roblox's receipt-misuse check, plus a Codex second opinion on the receipt code (on your ChatGPT
+4. **Done 2026-12-06:** Roblox's receipt-misuse checklist: **PASS** (one ProcessReceipt; every failure retries; granted only
+   after the save reaches Roblox; a replay can't pay twice). Fixed: the buy box now stays shut 10 buys before a save's
+   1,000-receipt limit. Codex's second look didn't happen (its file readers are still broken on the new PC). Was: buying safety check: Roblox's receipt-misuse check, plus a Codex second opinion on the receipt code (on your ChatGPT
    plan).
 5. **Done 2026-12-06** ([saving](../systems/saving.md)): a record of every Robux buy (item, Robux actually paid, date) that can be read from outside the game: for the
    carry-over to the full game, and a Paper payback if a price ever drops (Alan's call then). Needs data-store read on

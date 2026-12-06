@@ -65,8 +65,8 @@ show); older and Studio practice buys keep `true`. Forever passes need no record
 say it. It is in the player's ProfileStore save, so Open Cloud can read it (the full game's carry-over; the key needs
 data-store read). An old server can't read a record, so these servers must be out before sales go live (they are: no
 sales before then). The size check counts plain words (ids, records) at their real size and anything else at the worst
-case; 1,000 records with real receipt names fit (`ProfileSchema.spec`). Ceiling: 1,000 receipts a player, then buys
-wait (`receipt_cap`); never evict a record to make room.
+case; 1,000 records with real receipt names fit (`ProfileSchema.spec`). Ceiling: 1,000 receipts a player; the buy box
+stays shut from 990 (`receipt_cap` in `CommerceService:prompt`) so buys already paid still fit; never evict a record.
 
 ## Daily and weekly missions
 

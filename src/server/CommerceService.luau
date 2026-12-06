@@ -3,6 +3,7 @@
 local Root=game.ReplicatedStorage.FlyFightPaper
 local Rules=require(Root.Shared.CommerceRules)
 local EconomyConfig=require(Root.Generated.Economy)
+local MAX_RECEIPTS=require(Root.Generated.Server).schema.max_receipts
 local Profile=require(script.Parent.ProfileService)
 local Telemetry=require(script.Parent.Telemetry)
 local Service={};Service.__index=Service
@@ -194,6 +195,10 @@ function Service:prompt(player,key)
  if not offer.productID then return false,"unmapped" end
  local view=player.Parent and self.profiles:view(player)
  if not view then return false,"profile_unavailable" end
+ -- ponytail: a save holds 1,000 receipts; stop selling 10 short so buys already in Roblox's box can still be saved.
+ -- Ceiling: a player near 1,000 buys can't buy more (the saving page's upgrade path).
+ local receipts=0;for _ in pairs(view.receiptIds) do receipts+=1 end
+ if receipts>=MAX_RECEIPTS-10 then return false,"receipt_cap" end
  local base=Rules.giftBase(key)
  if base then
   local gift=self.gifts[player]

@@ -546,6 +546,10 @@ function Spec.run()
    assert(call.player==f.player and call.id==offer.productID and call.kind==(offer.kind=="pass" and "pass" or "product"))
   end
   assert(#f.inputs==0 and f.profile.Data.paperMilli==0 and not f.profile.Data.boosts.permanentPaper)
+  -- 10 short of the save's 1,000 receipts the box stays shut, so buys already paid can still be saved.
+  for i=1,require(Root.Generated.Server).schema.max_receipts-10 do f.profile.Data.receiptIds["r_full"..i]=true end
+  local okCap,whyCap=f.commerce:prompt(f.player,"paper_pack_1500");assert(not okCap and whyCap=="receipt_cap")
+  for i=1,require(Root.Generated.Server).schema.max_receipts-10 do f.profile.Data.receiptIds["r_full"..i]=nil end
   -- An exact look you already own is never prompted again.
   f.profile.Data.looks.owned.lava=true;local calls=#f.marketplace.calls
   local ok2,why2=f.commerce:prompt(f.player,"look_lava");assert(not ok2 and why2=="owned" and #f.marketplace.calls==calls)
