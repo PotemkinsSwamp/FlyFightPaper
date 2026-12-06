@@ -116,7 +116,8 @@ def main():
         news = sorted(got | levels)
         gaps = [b - a for a, b in zip(news, news[1:])]
         print(f"   A new part on {len(got)} different days; the longest wait for a new part "
-              f"{max(b - a for a, b in zip(sorted(got), sorted(got)[1:]))} days; for anything new (part or level) {max(gaps)} days")
+              f"{max(b - a for a, b in zip(sorted(got), sorted(got)[1:]))} days; for anything new (part or level) {max(gaps)} days"
+              f" (from day {news[gaps.index(max(gaps))]}); days 1-28: {max(g for a, g in zip(news, gaps) if a < 28)} days")
         print(f"   Every part ({sum(x['paper_price'] for x in parts):,} Paper): day",
               max(first_day(d["paper"], sum(x["paper_price"] for x in parts)), level_day(max(x["min_level"] for x in parts))))
         print("   One skin at today's Paper: " + ", ".join(f"{t} day {first_day(d['paper'], tier[t]['paper'])}"
