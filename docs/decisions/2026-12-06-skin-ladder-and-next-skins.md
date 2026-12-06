@@ -42,7 +42,16 @@
 - **Uploads go ahead after the safety check** (Alan, same day): once he OKs a Common or Rare, every picture gets the
   safety check, and those that pass are uploaded and added to the game without asking again. His notes on the four Rare
   videos (`.planning/skins/rares/<id>.mp4`) and the eight Commons (`.planning/skins/next-round/commons-on-planes.jpg`)
-  were still to come: he answered "something else" and "some need work" without saying which.
+  then came (same day):
+  - **Commons: seven OK'd** (Checkered Flag, Tiger Stripes, Desert Camo, Digital Camo, Plaid, Denim, Notebook Doodles).
+    **Leopard Spots needs work:** "a lot of spots just like jumping on top of each other ... the spots need to be a little
+    bit larger".
+  - **None of the four Rares go in.** Treasure Map "isn't busy enough ... it totally looks like you used SVG". Graffiti:
+    "What is graffiti? It's spray paint ... it should look more like spray paint being sprayed on", not paint splats; the
+    skin "doesn't really look like graffiti". Chrome "looks good, but it doesn't look like chrome ... it's supposed to look
+    like a mirror". Cherry Blossom: "you can't even see the branches, and the cherry blossoms look very bland."
+  - **Lesson:** code-drawn pictures read as flat vector art. The two Commons he had called bad (Denim, Doodles) passed once
+    Codex painted their surface; the Rares' redo starts from Codex-painted sheets and pieces.
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
   Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
   Commons and the Rares.
