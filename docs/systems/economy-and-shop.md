@@ -34,7 +34,8 @@ Buying with Paper pays for an immediate opening. A Robux purchase delivers an un
 
 ## Where it stands (2026-11-18; daily gift screens 2026-12-02; earning halved 2026-12-05; products on Roblox 2026-12-06)
 **Products on Roblox (2026-12-06, [shop live plan](../plan/SHOP-LIVE-PLAN.md)):** every offer in `config/commerce.json`
-has its Roblox number and price (all off sale, `enabled` false, mode mock) except the 14 emotes; each part also lists its
+has its Roblox number and price (all off sale, `enabled` false, mode mock; the 14 emotes since later the same day, Skeet
+Shoot renamed Trick Shot because Roblox's filter hid its name); each part also lists its
 "+ skip n levels" products (`skip_product_ids`, the last one for anything farther), and `CommerceService:prompt` picks
 the one for the player's level; a skip's receipt grants its part. An exact skin or trail is now prompted for Robux
 (it was still switched off from before the [5 December decision](../decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md)), never when owned.

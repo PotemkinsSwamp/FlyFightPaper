@@ -1,10 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current beta handoff](handoff-2026-12-06-0220-beta-lane-products-made-shop-wired.md)
+[Current beta handoff](handoff-2026-12-06-0300-beta-lane-emote-products-made.md)
 
-START HERE: 334 products + 2 passes on Roblox (off sale), the game wired to them (skips, exact looks, Roblox's price per player, purchase record, safety check PASS). Next: the 14 emote pictures (preview for Alan's OK), then their products; then 7 streak-save products and live price labels (Alan OK'd both); then booster concepts. HEAD 805b71c25, tests 871/871.
+START HERE: 14 emote pictures OK'd and their products made (off sale, wired; Skeet Shoot now Trick Shot); live price labels in. Next: the streak-save picture (taped paper chain, Alan's pick; preview for his OK), then its 7 products and the paid save; then booster concepts. HEAD ad23d6306, tests 871/871.
 
-Previous: [handoff-2026-12-06-0125-beta-lane-shop-list-approved-products-next.md](handoff-2026-12-06-0125-beta-lane-shop-list-approved-products-next.md)
+Previous: [handoff-2026-12-06-0220-beta-lane-products-made-shop-wired.md](handoff-2026-12-06-0220-beta-lane-products-made-shop-wired.md)
 
 Skins lane -> handoff-2026-12-06-0250-skins-lane-commons-uploaded-rares-redo-next.md
 ★ START HERE (skins): ladder 16/12/9/8 set; 8 new Commons uploaded and Approved, not in the game yet. Next: install them (looks, commerce entries, tests, Play check; their Roblox products are a HOLD for Alan's go), then redo the four turned-down Rares painted by Codex (videos to Alan). Legendaries and Mythicals wait (Alan's call).

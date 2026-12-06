@@ -1666,6 +1666,15 @@ Back to [HOME](../HOME.md)
 - **An off-sale product shows no price to the game:** `GetProductInfoAsync` gives its name and picture but no
   `PriceInRobux`; Open Cloud's creator read still shows the default price. The shop's per-player price can only be
   seen once a product is on sale.
+- **Roblox's text filter hides a product name it dislikes** (2026-12-06): "Skeet Shoot Emote" came back as
+  "#################" (the product is made anyway; `make_products.py` stops on the read-back, so save its id by hand).
+  Rename with `PATCH .../developer-products/<id>` as multipart (`files={"name": (None, ...)}`; plain form data gets 415).
+- **Two lanes writing `config/commerce.json` at once** (2026-12-06): `generate_config.py` rewrites every generated module,
+  so restore the other lane's generated files, and commit only your rows by staging a scripted copy of HEAD plus your
+  edits (`git hash-object -w` + `git update-index --cacheinfo`); `git add -p` can't run here.
+- **A Codex edit can drop what it was told to keep:** Nap's redraw lost its sleep Z's. Name the key pieces to keep in an
+  edit brief, and look at every edit beside its earlier version.
+- **`studio_push.py` and a dotted script name:** pass `unit["Commerce.spec"]`, not `unit.Commerce.spec`.
 - **A new product picture sits "InReview"** for a while: the product thumbnails list is empty until then; the picture
   asset's own thumbnail (`thumbnails.roblox.com/v1/assets`) shows the state.
 
