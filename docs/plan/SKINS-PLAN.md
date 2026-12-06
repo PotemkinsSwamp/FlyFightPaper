@@ -381,10 +381,10 @@ sensible way (Alan; he OK'd 30,000 and 60,000 the same day).
 | What | Robux | Paper | Average matches to earn |
 |---|---|---|---|
 | Common skin (Hazard Stripes, Tiger Stripes, Flame Decals) | 49 (Alan 2026-12-05, was 149) | chests only | |
-| Rare skin (Gold Foil, Lava, Galaxy) | 299 | 5,600 | about 8.5 |
+| Rare skin (Gold Foil, Lava, Galaxy) | 199 (Alan 2026-12-05, was 299) | chests only | |
 | Legendary skin + its trail (Shark Jet + water spray) | 599 | 30,000 | about 45 (6.5 hours) |
 | Mythical skin + its trail (Dragon + embers) | 999 | 60,000 | about 90 (13 hours) |
-| Trail (Confetti, Rainbow Marker, Gold Stars) | 49 | 900 | about 1.5 |
+| Trail (Confetti, Rainbow Marker, Gold Stars) | 49; Rare 149, Legendary 449 (2026-12-05) | chests only | |
 Compared with Rivals (Roblox's big shooter): its shop sells 299 / 449 / 599. Ours start lower (a new game, kids' pocket
 money) and meet it at Legendary. For scale: the Pencil, the dearest part, is 32,000 Paper.
 - **No free skins** (Alan). Later rewards (missions, playtime calendar, a pass, top players) can give skins or boxes.

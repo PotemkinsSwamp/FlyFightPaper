@@ -2,11 +2,12 @@
   "_comment": "Skins and trails stay owned through prestige. Only Mythical skins grant their trail. Skin and trail chests share earned tier stock. Paid chest stock stays family-specific. Live sales stay disabled.",
   "tiers": {
     "common": { "paper": 2800, "robux": 49 },
-    "rare": { "paper": 5600, "robux": 299 },
+    "rare": { "paper": 5600, "robux": 199 },
     "legendary": { "paper": 30000, "robux": 599 },
     "mythical": { "paper": 60000, "robux": 999 },
     "trail": { "paper": 900, "robux": 49 },
-    "rare_trail": { "paper": 1900, "robux": 99 }
+    "rare_trail": { "paper": 1900, "robux": 149 },
+    "legendary_trail": { "paper": 1900, "robux": 449 }
   },
   "skins": [
     { "id": "hazard_stripes", "name": "Hazard Stripes", "tier": "common", "picture": 124257520246805 },
@@ -45,11 +46,11 @@
     { "id": "glitch_pixels", "name": "Glitch Pixels", "tier": "rare", "price_tier": "rare_trail", "sold": true },
     { "id": "storm_sparks", "name": "Storm Sparks", "tier": "rare", "price_tier": "rare_trail", "sold": true },
     { "id": "circuit_trace", "name": "Circuit Trace", "tier": "rare", "price_tier": "rare_trail", "sold": true },
-    { "id": "water_spray", "name": "Water Spray", "tier": "legendary", "price_tier": "rare_trail", "sold": true },
-    { "id": "smoke_bomb", "name": "Smoke Bomb", "tier": "legendary", "price_tier": "rare_trail", "sold": true },
-    { "id": "backfire", "name": "Backfire", "tier": "legendary", "price_tier": "rare_trail", "sold": true },
-    { "id": "silver_chaff", "name": "Cloaking Wake", "tier": "legendary", "price_tier": "rare_trail", "sold": true },
-    { "id": "photo_finish", "name": "Photo Finish", "tier": "legendary", "price_tier": "rare_trail", "sold": true },
+    { "id": "water_spray", "name": "Water Spray", "tier": "legendary", "price_tier": "legendary_trail", "sold": true },
+    { "id": "smoke_bomb", "name": "Smoke Bomb", "tier": "legendary", "price_tier": "legendary_trail", "sold": true },
+    { "id": "backfire", "name": "Backfire", "tier": "legendary", "price_tier": "legendary_trail", "sold": true },
+    { "id": "silver_chaff", "name": "Cloaking Wake", "tier": "legendary", "price_tier": "legendary_trail", "sold": true },
+    { "id": "photo_finish", "name": "Photo Finish", "tier": "legendary", "price_tier": "legendary_trail", "sold": true },
     { "id": "dragon_embers", "name": "Dragon Embers", "tier": "mythical", "sold": false },
     { "id": "folded_petals", "name": "Folded Petals", "tier": "mythical", "sold": false }
   ],

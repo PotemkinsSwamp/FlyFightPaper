@@ -9,7 +9,7 @@ The **Chests** tab in the Shop sells four Skin chests and four Trail chests. Tap
 
 **An exact skin or trail is Robux only** ([decision](../decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md)):
 trying on one you don't own in Customize shows a yellow **Find in chests** button (the Paper route), a green Robux button
-at its tier's price (Common 49, Rare 299, Legendary 599, Mythical 999, trail 49, rare trail 99) and Cancel, in the
+at its tier's price (Common 49, Rare 199, Legendary 599, Mythical 999; trails: Common 49, Rare 149, Legendary 449) and Cancel, in the
 places of a part's Paper / Robux / Cancel row (`HangarCustomize` `lookControls`). Every skin and every sold trail has a
 `look_<id>` product in `config/commerce.json`, switched off until live sales; in Studio the button is a practice buy
 (`mockProduct` queues a `lookUnlock`, refused outside the practice shop as `studio_only`). A Mythical's bundled trail

@@ -13,7 +13,9 @@ Closes "an exact look's Paper price" ([earning direction](2026-12-05-earning-dir
 - **Emotes need their own earning route, since there is no emote chest:** one achievement per emote, tied to what
   the emote does, harder for the dearer ones, needing a lot of play. Buying with Robux is then a skip of that work.
 - **Robux prices for an exact look:** Common skin **49** (Alan, same day: 149 was too much for a Common; more skins
-  later make it matter less), Rare 299, Legendary 599, Mythical 999, trail 49, rare trail 99.
+  later make it matter less), Rare **199** ("$2 for a rare"), Legendary 599, Mythical 999. Trails a step under
+  their skin: Common 49, Rare **149**, Legendary **449** (were 99 for both, the same as a Rare); a Mythical's trail comes
+  with it. 400 R$ = $4.99, so 199 is about $2.50 and 149 about $1.85.
 - **Everything can be earned by playing**, but it takes a lot of time; Robux saves the time.
 - **For the beta, emotes are Robux only** (Alan, same day): the tasks' sizes need real averages first. He counts
   himself average at 10-11 folds a match and about 2/5 as many assists; the game's own figures disagree (missions 12,
