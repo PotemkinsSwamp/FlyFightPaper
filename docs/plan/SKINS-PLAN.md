@@ -380,7 +380,7 @@ a match (about 8.5 minutes). Legendary and Mythical can be bought with Paper but
 sensible way (Alan; he OK'd 30,000 and 60,000 the same day).
 | What | Robux | Paper | Average matches to earn |
 |---|---|---|---|
-| Common skin (Hazard Stripes, Tiger Stripes, Flame Decals) | 149 | 2,800 | about 4 |
+| Common skin (Hazard Stripes, Tiger Stripes, Flame Decals) | 49 (Alan 2026-12-05, was 149) | chests only | |
 | Rare skin (Gold Foil, Lava, Galaxy) | 299 | 5,600 | about 8.5 |
 | Legendary skin + its trail (Shark Jet + water spray) | 599 | 30,000 | about 45 (6.5 hours) |
 | Mythical skin + its trail (Dragon + embers) | 999 | 60,000 | about 90 (13 hours) |

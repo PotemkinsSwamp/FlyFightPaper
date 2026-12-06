@@ -76,7 +76,7 @@ function Spec.run()
 		local cfg = Looks.config()
 		assert(cfg == Looks.config() and table.isfrozen(cfg) and table.isfrozen(cfg.skins[1]) and table.isfrozen(cfg.tiers.common))
 		assert(#cfg.skins == 23 and #cfg.trails == 18)
-		for tier, prices in pairs({ common = {2800,149}, rare = {5600,299}, legendary = {30000,599}, mythical = {60000,999}, trail = {900,49}, rare_trail = {1900,99} }) do
+		for tier, prices in pairs({ common = {2800,49}, rare = {5600,299}, legendary = {30000,599}, mythical = {60000,999}, trail = {900,49}, rare_trail = {1900,99} }) do
 			assert(cfg.tiers[tier].paper == prices[1] and cfg.tiers[tier].robux == prices[2])
 		end
 		for _, entry in ipairs(cfg.skins) do

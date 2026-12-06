@@ -805,7 +805,7 @@ return JSONTypes.map({
             ["roblox_product_id"] = JSONTypes.Null,
         }),
         [91] = JSONTypes.map({
-            ["approved_robux_price"] = 149,
+            ["approved_robux_price"] = 49,
             ["benefit"] = "look_unlock",
             ["enabled"] = false,
             ["key"] = "look_hazard_stripes",
@@ -814,7 +814,7 @@ return JSONTypes.map({
             ["roblox_product_id"] = JSONTypes.Null,
         }),
         [92] = JSONTypes.map({
-            ["approved_robux_price"] = 149,
+            ["approved_robux_price"] = 49,
             ["benefit"] = "look_unlock",
             ["enabled"] = false,
             ["key"] = "look_carbon_fiber",
@@ -823,7 +823,7 @@ return JSONTypes.map({
             ["roblox_product_id"] = JSONTypes.Null,
         }),
         [93] = JSONTypes.map({
-            ["approved_robux_price"] = 149,
+            ["approved_robux_price"] = 49,
             ["benefit"] = "look_unlock",
             ["enabled"] = false,
             ["key"] = "look_racing_stripe",
@@ -832,7 +832,7 @@ return JSONTypes.map({
             ["roblox_product_id"] = JSONTypes.Null,
         }),
         [94] = JSONTypes.map({
-            ["approved_robux_price"] = 149,
+            ["approved_robux_price"] = 49,
             ["benefit"] = "look_unlock",
             ["enabled"] = false,
             ["key"] = "look_eight_bit",
@@ -841,7 +841,7 @@ return JSONTypes.map({
             ["roblox_product_id"] = JSONTypes.Null,
         }),
         [95] = JSONTypes.map({
-            ["approved_robux_price"] = 149,
+            ["approved_robux_price"] = 49,
             ["benefit"] = "look_unlock",
             ["enabled"] = false,
             ["key"] = "look_neon_grid",
@@ -850,7 +850,7 @@ return JSONTypes.map({
             ["roblox_product_id"] = JSONTypes.Null,
         }),
         [96] = JSONTypes.map({
-            ["approved_robux_price"] = 149,
+            ["approved_robux_price"] = 49,
             ["benefit"] = "look_unlock",
             ["enabled"] = false,
             ["key"] = "look_flame_decals",
@@ -859,7 +859,7 @@ return JSONTypes.map({
             ["roblox_product_id"] = JSONTypes.Null,
         }),
         [97] = JSONTypes.map({
-            ["approved_robux_price"] = 149,
+            ["approved_robux_price"] = 49,
             ["benefit"] = "look_unlock",
             ["enabled"] = false,
             ["key"] = "look_tie_dye",
@@ -868,7 +868,7 @@ return JSONTypes.map({
             ["roblox_product_id"] = JSONTypes.Null,
         }),
         [98] = JSONTypes.map({
-            ["approved_robux_price"] = 149,
+            ["approved_robux_price"] = 49,
             ["benefit"] = "look_unlock",
             ["enabled"] = false,
             ["key"] = "look_jungle_camo",

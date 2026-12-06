@@ -274,7 +274,7 @@ return JSONTypes.map({
     ["tiers"] = JSONTypes.map({
         ["common"] = JSONTypes.map({
             ["paper"] = 2800,
-            ["robux"] = 149,
+            ["robux"] = 49,
         }),
         ["legendary"] = JSONTypes.map({
             ["paper"] = 30000,

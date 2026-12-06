@@ -1,7 +1,7 @@
 {
   "_comment": "Skins and trails stay owned through prestige. Only Mythical skins grant their trail. Skin and trail chests share earned tier stock. Paid chest stock stays family-specific. Live sales stay disabled.",
   "tiers": {
-    "common": { "paper": 2800, "robux": 149 },
+    "common": { "paper": 2800, "robux": 49 },
     "rare": { "paper": 5600, "robux": 299 },
     "legendary": { "paper": 30000, "robux": 599 },
     "mythical": { "paper": 60000, "robux": 999 },
