@@ -361,7 +361,7 @@ def treasure_map():
     col = mix(col, ink, dash * (0.7 + 0.3 * noise(25, 207, 2)))
     col, _ = stamp(col, rose, *MAP_ROSE, 2.9)
     col, x_on = stamp(col, xmark, *MAP_PATH[-1], 1.45)
-    halo = ndimage.gaussian_filter(x_on, 30) * 2.5                                             # a soft red halo round the X, so its pulse reads
+    halo = ndimage.gaussian_filter(x_on, 45) * 4                                             # a soft red halo round the X, so its pulse reads
     save("treasure_map", col); save("treasure_map-glow", np.clip(np.maximum(x_on * 1.2, halo), 0, 1))
     save("treasure_map-needle", *alone(needle, 512, 0.92))
     save("treasure_map-spark", *alone(spark, 256, 0.95))
@@ -378,7 +378,8 @@ def chrome():
     a = w * flow + (1 - w) * np.roll(flow, N // 2, 0)                                       # repeats top to bottom
     sat = a.max(-1) - a.min(-1)
     save("chrome-flow", squash(a), squash(0.9 * np.maximum(step(0.45, 0.8, lum(a)), step(0.2, 0.45, sat))))
-    b = np.roll(a, N // 3, 1); save("chrome-shine", squash(b), squash(step(0.8, 0.95, lum(b)) * 0.9))
+    b = np.roll(a, N // 3, 1)                                                               # only the very brightest glints, soft and half see-through:
+    save("chrome-shine", squash(b), squash(ndimage.gaussian_filter(step(0.9, 0.98, lum(b)), 3) * 0.55))   # solid streaks read as pasted ribbon (review)
     x, y = sprite(256)
     star = np.exp(-np.abs(x) / 0.045) * np.exp(-np.abs(y) / 0.7) + np.exp(-np.abs(y) / 0.045) * np.exp(-np.abs(x) / 0.7) + np.exp(-(x * x + y * y) / 0.02)
     save("chrome-sparkle", np.ones((256, 256, 3), np.float32), np.clip(star, 0, 1) * step(1.0, 0.85, np.maximum(np.abs(x), np.abs(y))))
@@ -390,8 +391,9 @@ def cherry_blossom():
     col = page("cherry_blossom-surface"); r, g, b = col[..., 0], col[..., 1], col[..., 2]
     save("cherry_blossom", col); save("cherry_blossom-glow", 0.7 * step(0.5, 0.75, r) * step(0.0, 0.08, r - b))
     petals = cut("cherry_blossom-petals", join=8, least=600)
-    for name, count, lo, hi, seed in (("petals-slow", 90, 55, 75, 223), ("petals-fast", 34, 85, 115, 224)):
-        c, a = scatter(petals, N, count, lo, hi, seed); save("cherry_blossom-" + name, squash(c), squash(a))
+    for name, count, lo, hi, seed in (("petals-slow", 90, 26, 36, 223), ("petals-fast", 34, 38, 50, 224)):
+        c, a = scatter(petals, N, count, lo, hi, seed); c = c * np.array([1, 0.84, 0.9], np.float32)   # a deeper pink: pale petals read as white blobs
+        save("cherry_blossom-" + name, squash(c), squash(a))
 
 def graffiti():
     """Real spray-paint art on a concrete wall, painted by Codex (2026-12-06 redo; Alan: "it should look more like spray
