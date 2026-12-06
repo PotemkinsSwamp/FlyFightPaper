@@ -311,6 +311,18 @@ mistake would be easy to make twice.
 - **A generated repeat pattern is cut from its middle** (same day): the swatch's first column at the picture's edge
   was incomplete, and a tile cut there gave every belly plate a blunt tip. Codex's second swatch run also cost 107,000
   tokens against 47,000 for the first: quote a range.
+- **Tripo from one three-quarter picture leans and bends; feed it a level front and back from ONE Codex job**
+  (2026-12-05, the lab volcano; Alan: "the whole thing is warped ... why is it curved"). One three-quarter view from
+  above gave a leaning cone with a dead-end tunnel. Codex drew front and back side by side in one picture, level, same
+  size (`.planning/second-map/codex-views-volcano.txt`), cut into two squares at one scale; Tripo multi-view (HD Model,
+  best quality, 70 credits on the Black Friday price, Privacy Private) came back upright with every side detailed.
+  The website runs several models at once: start one, open `/workspace/generate` again, start the next.
+  Pictures always come from Codex (Alan's plan); Tripo credits only make models (Alan, same day).
+- **A concept from the town's picture copies the town** (2026-12-05, the lab: "it relied too much on the reference
+  image from the first map"). Photos of the real place alone lost the game's look; the photos plus the town picture
+  labelled "use ONLY for the look (render, light, avatars, planes), NOT its city or layout" gave the right lab.
+- **The app's browser pane has no internet for local pages**: a page that loads three.js from a CDN shows nothing
+  there. Test it with the library saved beside a copy of the page, served by `python -m http.server` on 127.0.0.1.
 - **Tripo multi-view: a row of things seen from two sides becomes a block** (2026-11-15, the Dragon's leg): four
   views that each showed three claws came back as nine claws, 3 by 3. Level views 90 degrees apart cannot show a
   slanted row. Give Tripo the part without the repeated pieces (plain cones are quicker built by hand), or expect to
