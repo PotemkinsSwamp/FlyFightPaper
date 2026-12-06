@@ -47,6 +47,8 @@ mistake would be easy to make twice.
   worst one, not the test kid. `Workspace.Retargeting` (Default, Disabled, Enabled) changed nothing in Play.
 
 ## Uploads and Roblox moderation
+- **`.env` lines are `KEY = value`, with spaces (2026-12-06):** a tool that splits on `=` without stripping both sides
+  sends no key ("Missing API Key Header"). Strip the name and the value (`tools/read_telemetry.py` does).
 - **Far room not drawn (blue sky past the desk hangar): check the player's graphics setting first** (2026-11-30): it was
   Alan's own Roblox graphics quality, not the town; at low quality Roblox draws a shorter distance.
 - **Studio Play frame rate read from a tool is capped when Studio isn't the window in front** (2026-11-30): RenderStepped
@@ -893,6 +895,9 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   pieces near the size they are stored at; a bigger master picture makes it worse.
 
 ## Working with Alan
+- **A screen claim names the sizes it was checked at (2026-12-06):** a ruling was made "phones only" because we had said
+  the vote cards sat clear of the stats sheet on a computer; Play at 1366 x 768 and 1920 x 1080 showed them on top. Before
+  telling Alan a screen is fine "on a computer", check those two sizes (Device Simulator `average_windows`, `hd_1080`).
 - **A Codex "model is not supported with a ChatGPT account" error means an old Codex program, not his account**
   (2026-11-18, GPT-6.2 Sol): the Codex plugin runs the `codex` on PATH (`D:
 pm-global`), which was 0.159.2 while his
