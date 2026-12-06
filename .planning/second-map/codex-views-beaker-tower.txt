@@ -1,0 +1,13 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The attached picture, beaker-tower.png, shows a tall glass laboratory beaker with a pouring lip, half full of bright green liquid with bubbles, standing inside a round kid-built cardboard tower of three stacked rings with cut-out lit windows, little balconies and pieces of white tape, in a soft warm toy-like game render.
+
+Draw a TURNAROUND sheet of THIS SAME object for building a 3D model: TWO views side by side, the SAME object, the SAME size and the SAME height in both.
+- LEFT half: the FRONT view, seen straight on from the front at the height of the object's middle (camera level, not from above, no perspective tilt).
+- RIGHT half: the BACK view, seen straight on from directly behind, at the same height and the same distance.
+
+Perfectly upright and round, flat level bottom. The beaker sits straight in the middle of the tower. The back has windows and tape too (different ones, same style). Same colours, materials and style as the attached picture; the back as detailed as the front. Nothing leans, bends or curves that is straight in the picture.
+
+Plain flat light grey background (RGB about 200, 200, 200), no ground, no shadow, no labels, no words, no dividing line. Each view centred in its half with at least 60 pixels of empty space round it. One picture, 1536x1024.
+
+When done, say in one line that the picture is generated and anything you could not keep the same.

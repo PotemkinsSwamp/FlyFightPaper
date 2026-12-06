@@ -1,0 +1,16 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The attached picture, volcano.png, shows a giant school science-fair volcano model: torn newspaper strips pasted over a cone, painted brown and grey with brush strokes, newspaper print showing through on pale patches, glossy red-orange papier-mache lava running down from an open round crater, standing on a round corrugated-cardboard base, with an arched tunnel through its base.
+
+Draw a TURNAROUND sheet of THIS SAME volcano for building a 3D model: TWO views side by side, the SAME object, the SAME size and the SAME height in both.
+- LEFT half: the FRONT view, seen straight on from the front at the height of the volcano's middle (camera level, not from above, no perspective tilt).
+- RIGHT half: the BACK view, seen straight on from directly behind, at the same height and the same distance.
+
+The volcano must be built true and straight:
+- A perfectly upright, round, symmetric cone standing on a FLAT, level, round cardboard base. Nothing leans, bends or curves.
+- The tunnel is a straight arched tunnel going right through the base from front to back: in BOTH views you look straight through it and see the light grey background through the far opening, the same arch shape and size in both views.
+- The crater rim is level and round. Lava runs down on every side, newspaper patches and paint on every side, so the back is as detailed as the front (different drips and patches, same style).
+
+Plain flat light grey background (RGB about 200, 200, 200), no ground, no shadow, no labels, no words, no dividing line. Each view centred in its half with at least 60 pixels of empty space round it. One picture, 1536x1024.
+
+When done, say in one line that the picture is generated and anything you could not keep the same.

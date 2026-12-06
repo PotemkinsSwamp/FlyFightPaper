@@ -52,8 +52,14 @@ dogfights and seeing paper planes. Recess (the playground outside the windows) s
 
 ## Reference models (Tripo, look only)
 Made in Tripo (Alan's Pro plan, website) as look references; the real map is built later from Roblox parts the way the
-[town rebuild](TOWN-REBUILD-PLAN.md) did. Nothing is uploaded to Roblox. Input pictures, each piece alone, cut from
-Codex sheets: `.planning/second-map/tripo-input/`.
+[town rebuild](TOWN-REBUILD-PLAN.md) did. Nothing is uploaded to Roblox. **Pictures come from Codex** (Alan's ChatGPT
+plan); **Tripo credits only make models** (Alan, 2026-12-05).
+
+How (Alan, 2026-12-05, after the first volcano came out leaning and bent from one three-quarter picture): Codex draws
+each piece straight from the front and straight from the back, level, side by side in one picture so both agree
+(`.planning/second-map/views/<piece>-sheet.png`, cut into `-front`/`-back`), and Tripo's multi-view mode builds the
+model from both, best quality, Private. Models: `.planning/second-map/tripo/*.glb` (about 150 MB each, kept out of
+git); five-side renders beside the inputs: `tripo/<piece>-sheet.jpg`.
 
 | Model | Why Tripo |
 |---|---|
@@ -62,9 +68,14 @@ Codex sheets: `.planning/second-map/tripo-input/`.
 | Beaker tower (beaker in its cardboard building) | Sets the look of the lab's buildings |
 | Flask tower | The second building kind |
 | Classroom skeleton | Sculpted; a landmark by the wall |
-| Bunsen burner on its tripod | Small, reads better sculpted |
 
-Built from plain parts, no Tripo: benches, cupboards, stools, cabinets, sinks and taps, test-tube racks, rulers.
+**Made 2026-12-05** (all five, best quality, 70 credits each; 420 credits spent with the first volcano; 4,980 left):
+volcano v2 (upright, detailed all round, the tunnel open front and back into a hollow inside), microscope, beaker
+tower, flask tower, skeleton. Overview: `tripo/all-models.jpg`. Volcano v1 (one picture) came out leaning; kept only
+for comparison. The grey glass in our renders is the preview's light, not the model.
+
+Dropped: the Bunsen burner (Alan: "I don't think we want that"). Built from plain parts, no Tripo: benches, cupboards,
+stools, cabinets, sinks and taps, test-tube racks, rulers.
 
 ## Still open
 - Day 1 or Update 1.

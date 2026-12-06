@@ -1,0 +1,9 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The attached picture, bunsen-burner-sheet.png, shows the FRONT (left half) and BACK (right half) views of a brass Bunsen burner on a round copper base under a four-legged copper tripod with a square woven wire gauze on top.
+
+Draw the SIDE view of THIS SAME object, seen straight on from its left side, level, at the SAME size, height and distance as the views in the attached sheet: the same four splayed legs (seen from the side you see the two near legs in front and the two far legs behind them), the same gauze, the same burner and base and flame, centred.
+
+Plain flat light grey background (RGB about 200, 200, 200), no ground, no shadow, no labels, no words. One picture, 1024x1024.
+
+When done, say in one line that the picture is generated and anything you could not keep the same.
