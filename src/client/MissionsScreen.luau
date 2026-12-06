@@ -347,10 +347,9 @@ function MissionsScreen.new(playerGui, api)
 				local tier = fixed and "fixed" or m.tier
 				local done = fixed and missions.dailiesDone >= 15 or not fixed and finished(m)
 				local claimed = fixed and missions.fixedClaimed or not fixed and m.claimed
-				local open = not done and not fixed
 				piece(({ "rowA", "rowB", "rowC" })[(i - 1) % 3 + 1], 883, y, 659, 119)
 				words("Weekly" .. i .. "Goal", fixed and "Finish 15 daily missions" or MissionsScreen.describe(m),
-					{ 917, y + 20, open and 1350 or 1510, y + 48 }, 27, "Left", true)
+					{ 917, y + 20, 1350, y + 48 }, 27, "Left", true) -- (always clear of Claim!/Swap/Claimed; long goals shrink)
 				local fraction = fixed and math.min(missions.dailiesDone, 15) / 15 or select(3, MissionsScreen.counts(m))
 				bar("Weekly" .. i, 919, y + 54, 277, 20, fraction)
 				words("Weekly" .. i .. "Count", fixed and (math.min(missions.dailiesDone, 15) .. " / 15") or progressWords(m),
