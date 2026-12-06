@@ -129,3 +129,12 @@ the end,** once the game stops getting features ([decision](../decisions/2026-12
 | I2 | A cheat video already exists | Server checks flight and hits | **Take:** a plan to remove obvious cheaters |
 | I3 | Voice chat on | — | **Ask** |
 | I4 | — (Alan's own, 2026-12-03) | Bots fill empty seats at the room's level | **Decided (backlog, later):** each bot spawns around the average skill of the players in the match, a little above or below at random ([decision](../decisions/2026-12-03-beginners-rooms-and-friends-first.md)); a how-it-works note first |
+
+## J. Beta and the updates after it (Alan 2026-12-05)
+| # | What | State |
+|---|---|---|
+| J1 | **Two games:** the beta goes out as its own Roblox game; the full game is published separately later, so it starts with fresh numbers ([roadmap](BETA-ROADMAP.md)) | **Decided;** Roblox's rules on a second copy of a game to be checked first |
+| J2 | **Beta tester reward** that carries into the full game, with or without copying beta saves across (Open Cloud can copy them); what earns it (e.g. one played match) to discuss | **Decided (idea);** details later |
+| J3 | **Secret skin for beta testers, "old Roblox" (2008-2010):** a rarity above Mythical; changes the whole look and the weapons (rocket launcher, the thrown ball and other classic gear, with their sounds), its own trail. Classic gear may be on the Creator Store as Roblox's own free models (read their scripts first). Not every old sound can come back: the old "oof" death sound was taken out of Roblox in 2022 over its licence | **Idea;** a how-it-works note first |
+| J4 | **Update 2: weather events and the second map** (science lab, observatory field trip or recess; [second map session](SECOND-MAP-PLAN.md) makes the Tripo references now) | **Decided** |
+

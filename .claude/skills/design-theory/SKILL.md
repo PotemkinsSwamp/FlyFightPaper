@@ -115,6 +115,13 @@ plastic-looking things "babyish" (C6): our real paper, cardboard and crayon mate
 7. **Layout:** gaps between cards bigger than inside; read order ends on the button; buttons in their usual places,
    big, at least about 10 mm on a phone, edge buttons touching the edge. (2.1-2.7)
 8. **Words:** body height at least 18 px at 1080p; nothing shrunk to fit; short common words. (3.3-3.5)
-9. **House rules:** words inside their paper, paper fits its content, familiar layout, matches the main menu, still
-   hand-made.
+9. **House rules (Alan's, each corrected more than once; check every one on the screenshot):**
+   - No loose words on a page: every line, note or price sits on its own piece of paper, tape or plate, laid on the
+     paper under it with a soft shadow (2026-12-05: a bare green line under the Customize cards, "just thrown on there").
+   - Words in the house lettering, matching their neighbours (card names, buttons), centred with even room, not too big.
+   - Paper is torn on every side, never a flat or stretched edge, no two plates alike; buttons are paper and tape,
+     never cardboard tabs.
+   - Paper fits its content: grow the paper and move neighbours rather than shrink words; trim empty space.
+   - Every piece sits fully on its parent paper, nothing overlaps.
+   - Familiar Roblox layout, our materials; in-game screens reuse the main menu's art; still hand-made.
 10. Show Alan before and after side by side, and name the rule (and its research code) behind each change.

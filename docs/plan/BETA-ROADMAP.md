@@ -11,13 +11,11 @@ mechanic or number still gets its own go. Built on the
 minutes right, everything working, prices that work and are fair, fair progression, enough content and enough
 replayability, plus the telemetry to measure all of it.
 
-## Beta as its own game? (Alan's idea, to check)
-Alan has seen games release a "beta" version, then publish the full game separately, so the full game starts with
-fresh numbers. What's sure: Roblox keeps its numbers (returns, visits, favourites) per game, and saves are per game too.
-So a separate beta game would keep a weak start off the full game's record, but **beta players' progress would not
-carry over** unless we copy their saves across (possible through Roblox's Open Cloud) or give them a "beta tester"
-thank-you instead (a common move). Not yet checked: whether Roblox's rules on duplicate games say anything about this.
-Claude checks before the beta goes public, then it's Alan's call.
+## The beta is its own game (Alan, 2026-12-05)
+The beta goes out as its own Roblox game; the full game is published separately later, so it starts with fresh numbers
+(Roblox keeps numbers and saves per game). Beta players get a **beta tester reward** that carries into the full game,
+with or without their saves copied across; a secret "old Roblox" skin is the idea for it
+([backlog](RELEASE-BACKLOG.md) J1-J3). Still to check before going public: Roblox's rules on a second copy of a game.
 
 ## 1. What the beta must have (bars, not features)
 | Bar | What it means in practice | State |
@@ -37,9 +35,8 @@ Prestige and the "My profile" page; the season pass (F1); weapon mastery (its ow
 starting Paper chest; the combo chain (B1); come-back reminders (E1); Mythicals worth $15-20 (H9); more skins (H10);
 weekly live and surprise events; room liveliness (H8); bots at the players' average skill (I4); the fold card selling
 skins and trails (F6) and the winners' "check it out" link (F6b); moving the game to a group (E2, "at the end").
-**A second map:** being planned in its own session now (science lab, observatory field trip, or recess outside), with
-Tripo models made as references before the subscription ends. Alan said both "launch on day 1" and "a new map can come
-after": which one is open.
+**Update 2:** weather events and the second map ([backlog](RELEASE-BACKLOG.md) J4); the second map's Tripo
+reference models are being made now, before the subscription ends ([plan](SECOND-MAP-PLAN.md)).
 **Rhythm after the beta opens:** something new every week or two (E5); Update 1 aimed at whatever the numbers say is
 weakest.
 
@@ -103,10 +100,12 @@ groups, never one person. The per-player save keeps only game counts under the R
 be deleted, and we follow Roblox's data-deletion requests (exact steps confirmed before going public). Chest sales
 already follow Roblox's rule for countries where paid random items are restricted.
 
-**How we read it:** daily in the first week, then weekly, Claude reads the dashboard and writes a short "what players
-did" note in `docs/playtests/`, with one thing to fix next. Reading the dashboard needs your browser (read only) or
-your screenshots: your pick. Roblox can also change numbers live without republishing (its "configs and experiments"),
-handy for earning tweaks; each change still needs your go.
+**How we read it:** Roblox's Open Cloud has an analytics API (`analytics-query-api`, key scope
+`universe.analytics:read`) that returns the dashboard's numbers: returns, funnels, custom events, Paper, sales and the
+comparison with similar games. With a key from Alan, a small tool pulls them daily in the first week, then weekly, and
+Claude writes a short "what players did" note in `docs/playtests/` with one thing to fix next. Roblox can also change
+numbers live without republishing (its "configs and experiments"), handy for earning tweaks; each change still needs
+Alan's go.
 
 ## 4. What "going well" means
 Roblox's dashboard compares our numbers with similar games: **going well = the top half on day 1 returns and minutes a
@@ -118,8 +117,7 @@ Roblox Events listing (E4). If not, the step lists show where to fix first, befo
 
 ## Open for Alan
 1. OK the bars and the Update 1 list.
-2. OK the telemetry list (anything to add).
-3. Beta in this game, or a separate beta game (after Claude's rules check).
-4. The second map: day 1 or Update 1.
-5. How Claude reads the dashboard: your browser, read only, or your screenshots.
-6. Already open: Robux parts bought before Update 1 and prestige's re-locking; an exact look's Paper price.
+2. Anything to add to the telemetry list.
+3. When the beta is ready: an Open Cloud key with `universe.analytics:read` for the beta game (yours to make).
+4. Already open: Robux parts bought before Update 1 and prestige's re-locking; an exact look's Paper price; what earns
+   the beta tester reward.
