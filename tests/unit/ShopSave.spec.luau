@@ -7,7 +7,6 @@ local Schema=require(Root.Shared.ProfileSchema)
 local Missions=require(Root.Shared.Missions)
 local Commerce=require(Root.Shared.CommerceRules)
 local Economy=require(Root.Shared.EconomyRules)
-local Emotes=require(Root.Shared.EmoteRules)
 local EconomyConfig=require(Root.Generated.Economy)
 local Catalog=require(Root.Shared.Catalog)
 local Fake=require(script.Parent.Parent.fixtures.FakeProfiles)
@@ -51,30 +50,15 @@ local function fixture(options)
 end
 function Spec.run()
  local result,test=Suite.new()
- test("Paper buys refuse without changing the save and charge exactly once when replayed",function()
-  local cost=assert(Emotes.price("Nap")).paper*Economy.MILLI
-  local f=fixture({setup=function(data)data.paperMilli=cost-1 end})
-  local input={kind="emotePurchase",emoteID="Nap"}
+ test("emote Paper purchases are refused as Robux only without changing the save",function()
+  local f=fixture({setup=function(data)data.paperMilli=999999*Economy.MILLI end})
   local before=Schema.canonical(f.profile.Data)
-  local refused=f:apply(input)
-  assert(refused.status=="error" and refused.code=="paper" and Schema.canonical(f.profile.Data)==before)
-  f.profile.Data.paperMilli=cost+123
-  local bought,op=f:apply(input)
-  assert(bought.status=="ok" and bought.value.type=="EmotePurchased" and bought.value.chargedMilli==cost)
-  assert(f.profile.Data.paperMilli==123 and f.profile.Data.emotes.owned.Nap and f.profile.Data.emotes.runnerUp=="GoodGame")
-  local after=Schema.canonical(f.profile.Data)
-  local replay=f.service:apply("user",op)
-  assert(replay.status=="ok" and replay.replayed and Schema.canonical(f.profile.Data)==after)
-  refused=f:apply(input)
-  assert(refused.status=="error" and refused.code=="owned" and Schema.canonical(f.profile.Data)==after)
+  local refused=f:apply({kind="emotePurchase",emoteID="Nap"})
+  assert(refused.status=="error" and refused.code=="robux_only" and Schema.canonical(f.profile.Data)==before)
  end)
  test("worn emotes replicate separately and the paid list stays sorted across rejoin",function()
-  local f=fixture({setup=function(data)
-   data.paperMilli=(assert(Emotes.price("Nap")).paper+assert(Emotes.price("APlus")).paper)*Economy.MILLI
-  end})
+  local f=fixture({setup=function(data)data.emotes.owned={Nap=true,APlus=true} end}) -- owned through Robux
   local attrs=f.player.attributes
-  assert(attrs.EmotesOwned=="" and attrs.EmoteLeader=="ToyPilot" and attrs.EmoteRunnerUp=="GoodGame")
-  for _,id in ipairs({"Nap","APlus"}) do assert(f:apply({kind="emotePurchase",emoteID=id}).status=="ok") end
   assert(attrs.EmotesOwned=="APlus,Nap" and attrs.EmoteLeader=="ToyPilot" and attrs.EmoteRunnerUp=="GoodGame")
   local before=Schema.canonical(f.profile.Data)
   for id,reason in {Doodler="not_owned",missing="unknown"} do

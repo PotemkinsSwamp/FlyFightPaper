@@ -11,8 +11,7 @@ local function positiveInteger(n, max)
 	return type(n) == "number" and n > 0 and n <= max and n % 1 == 0
 end
 for _, prices in Config.tiers do
-	assert(positiveInteger(prices.paper, math.floor(Economy.MAX_SAFE_INTEGER / Economy.MILLI))
-		and positiveInteger(prices.robux, Economy.MAX_SAFE_INTEGER), "invalid emote tier prices")
+	assert(positiveInteger(prices.robux, Economy.MAX_SAFE_INTEGER), "invalid emote tier prices")
 	table.freeze(prices)
 end
 for _, emote in ipairs(Config.emotes) do
@@ -65,14 +64,6 @@ function Rules.worn(saved, kind)
 	local emote = Rules.get(pick)
 	if emote and emote.kind == kind and Rules.owns(saved, pick) then return pick end
 	return Rules.free(kind)
-end
-function Rules.buy(saved, id, paperBalance)
-	if not Rules.get(id) then return false, "unknown" end
-	local price = Rules.price(id)
-	if not price then return false, "free" end
-	if Rules.owns(saved, id) then return false, "owned" end
-	if not (type(paperBalance) == "number" and paperBalance >= price.paper) then return false, "paper" end
-	return true, nil, price.paper
 end
 function Rules.wear(saved, id)
 	local emote = Rules.get(id)

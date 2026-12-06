@@ -273,12 +273,9 @@ function Service:handle(player,action,value)
   end)
  elseif action=="buyEmote" then
   if type(value)~="string" or #value>128 then return end
-  local reasons={unknown="That can't be bought.",free="You already own it.",owned="You already own it.",paper="You need more Paper."}
-  local legal,reason=Emotes.buy(profile.emotes,value,math.floor(profile.paperMilli/Economy.MILLI))
-  if not legal then self:message(player,reasons[reason]);return end
-  self:enqueue(player,{kind="emotePurchase",emoteID=value},function(ok,result)
-   self:message(player,ok and (Emotes.get(value).name.." is yours!") or reasons[result] or "Emote purchase was not completed.")
-  end)
+  if not Emotes.get(value) then self:message(player,"That can't be bought.")
+  elseif not Emotes.price(value) or Emotes.owns(profile.emotes,value) then self:message(player,"You already own it.")
+  else self:message(player,"Emotes are bought with Robux.") end
  elseif action=="wearEmote" then
   if type(value)~="string" or #value>128 then return end
   if not Emotes.wear(profile.emotes,value) then self:message(player,"You don't own that yet.");return end

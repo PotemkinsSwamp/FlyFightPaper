@@ -159,11 +159,11 @@ Alan's idea is in the [shop plan](../decisions/2026-10-18-shop-plan.md); the det
 ## Emotes
 
 Everyone starts with Toy Pilot for first place and Good Game for second or third. Each player keeps their paid
-emotes and one pick of each kind through prestige. `buyEmote` takes an emote ID and saves the Paper charge and
-ownership together, with no level requirement. `wearEmote` takes an owned emote ID and updates its kind's pick.
+emotes and one pick of each kind through prestige. Emotes are Robux only (Alan 2026-12-05, [decision](../decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md)):
+`buyEmote` only answers "Emotes are bought with Robux." and a queued `emotePurchase` is refused (`robux_only`); a receipt grants through `emoteUnlock`. `wearEmote` takes an owned emote ID and updates its kind's pick.
 `EmotesOwned` lists the paid IDs in sorted, comma-separated order. `EmoteLeader` and `EmoteRunnerUp` publish the two
 picks as Player attributes, with the free emote as the fallback for each. Paid `emote_<id>` products are disabled
-and unmapped. Studio's `mockProduct` can grant a paid emote without spending Paper. Prices are in `config/emotes.json`.
+and unmapped. Studio's `mockProduct` can grant a paid emote. Prices are in `config/emotes.json`.
 
 ## Reference economy check
 The reference match uses six folds, four assists at an assumed 40% damage share (40 points each), no zone
@@ -441,7 +441,7 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | `src/client/PickOneLayout.luau` | Where every "Pick one!" piece sits and its spot on the upload sheet; made by `.planning/playtime/pack_pick.py` (after `cut_pick.py` cut Codex's sheets and `wheel_face.py` drew the wheel's face, each slice as wide as its chance in `config/economy.json`) |
 | `src/shared/Missions.luau` | Generates daily and weekly missions and handles progress, claims, swaps and rollover. Tests are in `tests/unit/Missions.spec.luau`. |
 | `src/shared/LooksRules.luau` | Skin and Trail chest pools, duplicate values, wearing and bot cosmetics ([skins plan](../plan/SKINS-PLAN.md)) |
-| `src/client/EmoteShop.luau` | The Emotes page: the box TV your character plays an emote on, the Leader and Runner-up cards, Paper and Robux buttons, Use ([plan and what is built](../plan/EMOTE-SHOP-PLAN.md)) |
+| `src/client/EmoteShop.luau` | The Emotes page: the box TV your character plays an emote on, the Leader and Runner-up cards with Robux prices, the Robux button (Studio practice until sales go live), Use ([plan and what is built](../plan/EMOTE-SHOP-PLAN.md)) |
 | `src/shared/EmoteRules.luau` | Winners' emote catalog, tier prices, ownership and wear rules |
 | `src/generated/Emotes.luau` | Game copy of `config/emotes.json`, produced by `tools/generate_config.py` |
 | `src/shared/BoostClock.luau` | 2x boost timers (count only while online) |
@@ -454,7 +454,7 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | `src/client/GiftMoment.luau` | [A friend's gift arriving](#the-gift-arriving) over the main menu: the board's plane leaves its pin and flies over, the box falls in, Open it!, each Thanks! brings the next gift out, the plane is pinned again (Alan's story 2026-11-13); Studio `DevGiftMoment` / `DevGiftTime` |
 | `tests/unit/CommerceService.spec.luau` | Receipts paid once, saved before granted; passes; prompts; late starter bundles |
 | `tests/unit/Emotes.spec.luau` | Emote IDs, kinds, tier prices, defaults and pure rules |
-| `tests/unit/ShopSave.spec.luau` | Gift rows, starter timing and bundles, first-buy doubles, buy counts, emote purchases, schema migration and Player attributes |
+| `tests/unit/ShopSave.spec.luau` | Gift rows, starter timing and bundles, first-buy doubles, buy counts, emote purchases refused, schema migration and Player attributes |
 | `tests/unit/Playtime.spec.luau` | Box timing, claims, wheel odds and boost rewards |
 | `tests/unit/PlaytimeSave.spec.luau` | Saving counted time and claims, paying prizes, the next map, tally marks, the away time, the gift op, migrations |
 | `tests/unit/DailyGift.spec.luau` | The 28 days, missed days, saves, the prestige ladder, tally mark rules |

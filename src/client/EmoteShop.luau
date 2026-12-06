@@ -1,7 +1,8 @@
 -- The Emotes page (docs/plan/EMOTE-SHOP-PLAN.md; Alan 2026-11-24): the shop for the winners' emotes and the place you
 -- put them on, in one. A box TV on its cart stands in the middle; tap a card and the TV flicks on and your own
 -- character does that emote once, then it switches off. Leader emotes (1st place) hang on the left board, Runner-up
--- emotes (2nd and 3rd) on the right. Under the TV: the emote's name and its buttons (Paper and Robux, or Use).
+-- emotes (2nd and 3rd) on the right. Under the TV: the emote's name and its buttons (Robux, or Use). Emotes are Robux
+-- only (Alan 2026-12-05, docs/decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md).
 -- The TV's glass is a real hole in this page: the emote plays in the game's own picture behind it
 -- (WinnersCutscene's `tv`), so the hole has to sit exactly in the middle of the screen. That is why this page lays
 -- itself out round the screen's middle instead of using PaperUI.screen's background plate.
@@ -25,7 +26,7 @@ local Audio = require(script.Parent.Audio)
 local EmoteShop = {}
 
 local W, H = PaperUI.W, PaperUI.H
-local INK, WHITE = PaperUI.INK, Color3.new(1, 1, 1)
+local WHITE = Color3.new(1, 1, 1)
 -- Sheet pixels. The glass (4:3) is centred on the sheet; the sheet is centred on the screen. Every number below is
 -- where the painting has that thing.
 local GLASS_W, GLASS_H = 600, 450
@@ -129,9 +130,6 @@ function EmoteShop.new(playerGui, api)
 	local title = PaperUI.image(sheet, "TitleTape", Assets.ingame.tapeLabel, 700, 18, 520, 108)
 	PaperUI.loud(centred(PaperUI.words(title, "Label", "Emotes", 0, 0, 520, 108, 76))).Size = UDim2.fromScale(1, 1)
 	PaperUI.button(sheet, "Close", Assets.shop.close, "", W - 150, 22, 104, 104, 0, function() api.back() end, 10)
-	local walletTape = PaperUI.image(sheet, "PaperTape", Assets.ingame.tapeLabel, 60, 34, 440, 74, -1.5)
-	local wallet = PaperUI.loud(centred(PaperUI.words(walletTape, "Label", "", 0, 0, 440, 74, 38)))
-	wallet.Size = UDim2.fromScale(1, 1)
 
 	-- ===== On the cart's front: the emote's name, a line, its buttons =====
 	local BUTTON_W, BUTTON_H, by = 260, 66, 954
@@ -139,10 +137,6 @@ function EmoteShop.new(playerGui, api)
 	local lineWords = PaperUI.blackOutline(centred(PaperUI.words(sheet, "Line", "Tap a card to watch it on the TV.", W / 2 - 290, 926, 580, 26, 22)))
 	nameWords.TextColor3, lineWords.TextColor3 = WHITE, CHALK
 	local strip = Assets.mainmenu.strip
-	local buyPaper = PaperUI.button(sheet, "BuyPaper", strip.yellow, "", W / 2 - BUTTON_W - 8, by, BUTTON_W, BUTTON_H, -1, function()
-		if state.pick then api.action:FireServer("buyEmote", state.pick) end
-	end, 38)
-	buyPaper.Label.TextColor3 = INK
 	local buyRobux -- (made per pick: PaperUI.robuxButton takes its price when made)
 	local use = PaperUI.button(sheet, "Use", strip.blue, "Use", W / 2 - BUTTON_W / 2, by, BUTTON_W, BUTTON_H, -1, function()
 		if state.pick then api.action:FireServer("wearEmote", state.pick) end
@@ -150,7 +144,7 @@ function EmoteShop.new(playerGui, api)
 	local using = PaperUI.image(sheet, "Using", Assets.ingame.tapeLabel, W / 2 - 160, by, 320, BUTTON_H)
 	local usingCheck = PaperUI.image(using, "Check", Assets.settings.check, 70, 15, 36, 36)
 	PaperUI.loud(centred(PaperUI.words(using, "Label", "Using", 60, 0, 240, BUTTON_H, 40)))
-	for _, piece in { buyPaper, use, using } do piece.Visible = false end
+	for _, piece in { use, using } do piece.Visible = false end
 	usingCheck.ZIndex = 2
 
 	-- ===== The two boards and their cards =====
@@ -166,9 +160,9 @@ function EmoteShop.new(playerGui, api)
 		-- Cheapest first, the free one leading (Alan 2026-11-25); same price: the config's order.
 		local list, place = table.clone(Emotes.list(column.kind)), {}
 		for i, emote in list do place[emote] = i end
-		local function paper(emote) local price = Emotes.price(emote.id); return price and price.paper or 0 end
+		local function robux(emote) local price = Emotes.price(emote.id); return price and price.robux or 0 end
 		table.sort(list, function(a, b)
-			if paper(a) ~= paper(b) then return paper(a) < paper(b) end
+			if robux(a) ~= robux(b) then return robux(a) < robux(b) end
 			return place[a] < place[b]
 		end)
 		for i, emote in list do -- three across; the ninth spot on each board is a painted doodle
@@ -343,7 +337,7 @@ function EmoteShop.new(playerGui, api)
 	local function buttons()
 		local id = state.pick
 		local emote = id and Emotes.get(id)
-		for _, piece in { buyPaper, use, using } do piece.Visible = false end
+		for _, piece in { use, using } do piece.Visible = false end
 		if buyRobux then buyRobux:Destroy(); buyRobux = nil end
 		if not emote then return end
 		local price, owned = Emotes.price(id), state.owned[id] or Emotes.price(id) == nil
@@ -355,12 +349,8 @@ function EmoteShop.new(playerGui, api)
 		elseif owned then
 			use.Visible = true
 		else
-			buyPaper.Visible = true
-			buyPaper.Label.Text = PaperUI.commas(price.paper) .. " Paper"
 			if RunService:IsStudio() then -- practice buys only until live sales are approved (docs/systems/economy-and-shop.md)
-				buyRobux = PaperUI.robuxButton(sheet, "BuyRobux", W / 2 + 8, by, BUTTON_W, BUTTON_H, "", price.robux, 38, function() api.buy("emote_" .. id) end)
-			else
-				buyPaper.Position = UDim2.fromOffset(W / 2, by + BUTTON_H / 2) -- alone: in the middle
+				buyRobux = PaperUI.robuxButton(sheet, "BuyRobux", W / 2 - BUTTON_W / 2, by, BUTTON_W, BUTTON_H, "", price.robux, 38, function() api.buy("emote_" .. id) end)
 			end
 		end
 	end
@@ -384,14 +374,13 @@ function EmoteShop.new(playerGui, api)
 		state.owned = {}
 		for id in string.gmatch(player:GetAttribute("EmotesOwned") or "", "[^,]+") do state.owned[id] = true end
 		state.worn = { leader = player:GetAttribute("EmoteLeader") or Emotes.free("leader"), runner_up = player:GetAttribute("EmoteRunnerUp") or Emotes.free("runner_up") }
-		wallet.Text = "Your Paper: " .. PaperUI.commas(math.floor(player:GetAttribute("Paper") or 0))
 		for id, card in cards do
 			local price = Emotes.price(id)
-			card.price.Text = state.worn[card.emote.kind] == id and "Using" or not price and "Free" or state.owned[id] and "Owned" or PaperUI.commas(price.paper) .. " Paper"
+			card.price.Text = state.worn[card.emote.kind] == id and "Using" or not price and "Free" or state.owned[id] and "Owned" or PaperUI.commas(price.robux) .. " R$"
 		end
 		buttons()
 	end
-	for _, name in { "EmotesOwned", "EmoteLeader", "EmoteRunnerUp", "Paper", "MenuMessage" } do
+	for _, name in { "EmotesOwned", "EmoteLeader", "EmoteRunnerUp", "MenuMessage" } do
 		player:GetAttributeChangedSignal(name):Connect(function() if state.shown then refresh() end end)
 	end
 

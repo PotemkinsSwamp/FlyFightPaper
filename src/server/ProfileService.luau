@@ -431,13 +431,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		else p.ownership[op.catalogID]=true;result={type="PartUnlocked",catalogID=op.catalogID} end
 	elseif op.kind=="lookUnlock" then applied,err=Looks.grant(v,op.lookID,op.id)
 	elseif op.kind=="lookPurchase" then applied,err=Looks.buyWithPaper(v,op.lookID,op.id)
-	elseif op.kind=="emotePurchase" then
-		local ok,reason,price=Emotes.buy(p.emotes,op.emoteID,math.floor(p.paperMilli/Economy.MILLI))
-		if not ok then return nil,reason end
-		local chargedMilli=price*Economy.MILLI
-		p.paperMilli-=chargedMilli
-		p.emotes.owned[op.emoteID]=true
-		result={type="EmotePurchased",emoteID=op.emoteID,chargedMilli=chargedMilli}
+	elseif op.kind=="emotePurchase" then return nil,"robux_only"
 	elseif op.kind=="emoteWear" then
 		local ok,reason,slot=Emotes.wear(p.emotes,op.emoteID)
 		if not ok then return nil,reason end

@@ -1,9 +1,9 @@
 # Looks: an exact one only for Robux, otherwise from chests; emotes earned by achievements
 
 **Decided:** 2026-12-05 (Alan)  
-**Status:** skins and trails already work this way (the server refuses a Paper buy: "Find that look in treasure
-chests."). Emotes still sell for Paper until the earning route is built
-([draft](../plan/EMOTE-SHOP-PLAN.md#earning-emotes-draft-2026-12-05), waiting on his OK); then the Paper button goes.
+**Status:** skins and trails already worked this way (the server refuses a Paper buy: "Find that look in treasure
+chests."). Emotes made Robux only the same day (Paper button and Paper prices removed). Their earning route waits for
+the beta's numbers ([draft](../plan/EMOTE-SHOP-PLAN.md#earning-emotes-draft-2026-12-05), on hold).
 Closes "an exact look's Paper price" ([earning direction](2026-12-05-earning-direction-and-beta-idea.md)).
 
 ## Decision
@@ -13,6 +13,10 @@ Closes "an exact look's Paper price" ([earning direction](2026-12-05-earning-dir
 - **Emotes need their own earning route, since there is no emote chest:** one achievement per emote, tied to what
   the emote does, harder for the dearer ones, needing a lot of play. Buying with Robux is then a skip of that work.
 - **Everything can be earned by playing**, but it takes a lot of time; Robux saves the time.
+- **For the beta, emotes are Robux only** (Alan, same day): the tasks' sizes need real averages first. He counts
+  himself average at 10-11 folds a match and about 2/5 as many assists; the game's own figures disagree (missions 12,
+  the economy's reference match 6), so the beta measures folds, assists and wins per match per player, and the earning
+  route comes after.
 - Not yet: a ramming achievement for Camera Flick (Alan's idea), because planes don't collide today.
 
 ## Why

@@ -75,7 +75,10 @@ Sources: [Rivals emotes](https://bloxodes.com/wiki/rivals/emotes), [Rivals shop]
 per dollar from [pricing research](../research/PRICING-RESEARCH-2026-10-18.md).
 
 ## Earning emotes (draft, 2026-12-05)
-**Status:** draft for Alan's OK; no code. Replaces the Paper prices above (Alan 2026-12-05: Paper buys parts and chests
+**Status:** on hold until the beta's numbers (Alan 2026-12-05: "once we get telemetry, we could then add things like
+this"); for the beta, emotes are Robux only. The hours below assumed the missions' 12 folds a match, which is above the
+average of all players (every fold is someone else's), so they are too short for fold and assist tasks. Replaces the
+Paper prices above (Alan 2026-12-05: Paper buys parts and chests
 only, emotes are Robux or earned: [decision](../decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md)).
 
 **What the player sees:** each paid emote's card shows its task and a progress bar ("412 / 1,000 planes folded"); the

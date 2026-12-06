@@ -22,10 +22,10 @@ function Spec.run()
 		assert(Emotes.get("missing") == nil and #Emotes.list("missing") == 0)
 	end)
 	test("paid prices come from the listed tier", function()
-		local tiers = { leader_top = { 12000, 599 }, leader_mid = { 9000, 449 }, leader_low = { 6000, 299 }, runner_top = { 5000, 249 }, runner_low = { 3000, 149 } }
+		local tiers = { leader_top = 599, leader_mid = 449, leader_low = 299, runner_top = 249, runner_low = 149 }
 		for tier, expected in tiers do
 			local price = Emotes.config().tiers[tier]
-			assert(price.paper == expected[1] and price.robux == expected[2])
+			assert(price.robux == expected and price.paper == nil)
 		end
 		for _, emote in Emotes.list() do
 			local price = Emotes.price(emote.id)
@@ -33,28 +33,21 @@ function Spec.run()
 			else assert(price and price == Emotes.config().tiers[emote.tier]) end
 		end
 	end)
-	test("free emotes belong to everyone, can be worn and cannot be bought", function()
+	test("free emotes belong to everyone, can be worn and have no price", function()
 		local saved = { owned = {} }
 		assert(Emotes.free("leader") == "ToyPilot" and Emotes.free("runner_up") == "GoodGame")
 		for kind, slot in { leader = "leader", runner_up = "runnerUp" } do
 			local id = Emotes.free(kind)
 			assert(Emotes.owns(saved, id) and Emotes.worn(saved, kind) == id)
-			local bought, why = Emotes.buy(saved, id, 0)
-			assert(not bought and why == "free")
+			assert(Emotes.price(id) == nil)
 			local worn, reason, field = Emotes.wear(saved, id)
 			assert(worn and reason == nil and field == slot)
 		end
 		assert(next(saved.owned) == nil)
 	end)
-	test("buy and wear return the price or slot without changing saved picks or ownership", function()
+	test("emotes have no Paper price; wear returns the slot without changing saved picks or ownership", function()
 		local saved = { owned = { Nap = true, Doodler = true }, leader = "ToyPilot", runnerUp = "Doodler" }
-		local price = assert(Emotes.price("APlus")).paper
-		local ok, reason, charge = Emotes.buy(saved, "APlus", price)
-		assert(ok and reason == nil and charge == price and saved.owned.APlus == nil)
-		for id, refusal in { APlus = "paper", Nap = "owned", missing = "unknown" } do
-			ok, reason = Emotes.buy(saved, id, price - 1)
-			assert(not ok and reason == refusal)
-		end
+		assert(assert(Emotes.price("APlus")).paper == nil)
 		local worn, why, slot = Emotes.wear(saved, "Nap")
 		assert(worn and why == nil and slot == "runnerUp")
 		for id, refusal in { APlus = "not_owned", missing = "unknown" } do

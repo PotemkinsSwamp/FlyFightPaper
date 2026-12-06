@@ -124,8 +124,7 @@ def main():
               for t in ("common", "rare", "legendary", "mythical")))
         print("   At the proposed prices (Robux x 20): " + ", ".join(f"{t} {p:,} day {first_day(d['paper'], p)}"
               for t, p in (("common", 1000), ("rare", 4000), ("legendary", 12000), ("mythical", 24000))))
-        dear = max(t.get("paper", 0) for t in emotes["tiers"].values())
-        print(f"   The dearest emote ({dear:,} Paper): day {first_day(d['paper'], dear)}\n")
+        print()
 
 
 if __name__ == "__main__":

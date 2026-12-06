@@ -25,7 +25,7 @@ game is a beta must. Still to check before going public: Roblox's rules on a sec
 | **First three minutes right** | The first visit, first take-off, first fold, first match, "What next?" | Built and approved; your phone check passed |
 | **Everything working** | Your open Play checks in STATE (chests, map, emotes, trails, phone sizes); the full test suite; place saved; 60 FPS with 12 planes; the phone join fast enough (A7) | Several Play checks and the suite are waiting on your go |
 | **Prices that work** | The shop switched on; every product made on Roblox with a picture (F8, F9); Plus-member prices checked (F3); the skip-level products; a safety check of buying (Roblox's receipt-misuse check plus a Codex second opinion) | Screens built; no products on Roblox yet |
-| **Fair prices** | Paper earning cut to about 330 a match, treasure 2,000, refold, jar and refunds shrunk to match; an exact look is Robux only, chests or achievements for earning it ([decision](../decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md)); emote achievements to build | Pacing test ready; numbers to you first |
+| **Fair prices** | Paper earning cut to about 330 a match, treasure 2,000, refold, jar and refunds shrunk to match; an exact look is Robux only, chests or achievements for earning it ([decision](../decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md)); emote earning waits for the beta's numbers | Pacing test ready; numbers to you first |
 | **Fair progression** | Every player level reachable at a fair pace; the Eraser 22 → Pencil 40 gap looked at (D9) | Pacing test ready |
 | **Enough content** | One map, the weapons and parts, 8 Common / 8 Rare / 5 Legendary / 2 Mythical skins with trails, the emotes | Your judgement: is it enough for a beta? |
 | **Enough replayability** | Modes, daily Gift Calendar, Treasure Map, missions, tally marks, ranks, chests, friends' bonus | Built |
@@ -45,6 +45,9 @@ weakest.
 ## 3. Telemetry: record as much behaviour as we can
 Alan: "telemetry for as much of everything as we can", not just buying: how people spend their time, how often they
 launch, sit idle, open the shop, and how often they consider buying and don't.
+Alan, 2026-12-05: every basic per-match number a profile could use (folds, assists, damage, zone points, targets,
+place) is a given, not an extra. Beyond the basics, the list is drawn up by first predicting what each record will be
+used for (a price, a task's size, a balance change) and then recording what that use needs.
 
 **Roblox's limits shape how, not what:** at most 10 step lists, 100 event names, 10 currencies, 3 details per event
 (8,000 different detail values in all), and about 120 + 20 per player online records a minute across the game
@@ -66,6 +69,8 @@ our icon is shown versus clicked.
 **Flying and fighting**
 - Launches, full refolds, quick refolds, repairs, fresh planes.
 - Seconds alive per life; deaths by cause (each weapon, crash, ram, floor, train); folds and assists.
+- Per player per match: folds, assists, damage, zone points, targets, place; the spread (average, good, top) sets the
+  emote earning tasks ([on hold](EMOTE-SHOP-PLAN.md#earning-emotes-draft-2026-12-05)) and the missions' average match.
 - Per weapon: shots, hits, folds, so we see which weapons are used and which are too strong.
 - The build flown (body, wings, tail, nose), and how often people change it.
 - Per match: finished or left early (minutes in), mode, win or lose, top or bottom half, real players versus bots.
@@ -121,5 +126,5 @@ Roblox Events listing (E4). If not, the step lists show where to fix first, befo
 1. OK the bars and the Update 1 list.
 2. Anything to add to the telemetry list.
 3. When the beta is ready: an Open Cloud key with `universe.analytics:read` for the beta game (yours to make).
-4. Already open: Robux parts bought before Update 1 and prestige's re-locking; the emote achievements draft; what earns
+4. Already open: Robux parts bought before Update 1 and prestige's re-locking; what earns
    the beta tester reward.

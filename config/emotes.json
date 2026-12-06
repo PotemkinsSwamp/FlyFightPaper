@@ -1,10 +1,10 @@
 {
   "tiers": {
-    "leader_top": {"paper": 12000, "robux": 599},
-    "leader_mid": {"paper": 9000, "robux": 449},
-    "leader_low": {"paper": 6000, "robux": 299},
-    "runner_top": {"paper": 5000, "robux": 249},
-    "runner_low": {"paper": 3000, "robux": 149}
+    "leader_top": {"robux": 599},
+    "leader_mid": {"robux": 449},
+    "leader_low": {"robux": 299},
+    "runner_top": {"robux": 249},
+    "runner_low": {"robux": 149}
   },
   "emotes": [
     {"id":"ToyPilot","kind":"leader","name":"Toy Pilot","tier":"free"},

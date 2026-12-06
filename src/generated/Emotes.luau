@@ -101,23 +101,18 @@ return JSONTypes.map({
     }),
     ["tiers"] = JSONTypes.map({
         ["leader_low"] = JSONTypes.map({
-            ["paper"] = 6000,
             ["robux"] = 299,
         }),
         ["leader_mid"] = JSONTypes.map({
-            ["paper"] = 9000,
             ["robux"] = 449,
         }),
         ["leader_top"] = JSONTypes.map({
-            ["paper"] = 12000,
             ["robux"] = 599,
         }),
         ["runner_low"] = JSONTypes.map({
-            ["paper"] = 3000,
             ["robux"] = 149,
         }),
         ["runner_top"] = JSONTypes.map({
-            ["paper"] = 5000,
             ["robux"] = 249,
         }),
     }),
