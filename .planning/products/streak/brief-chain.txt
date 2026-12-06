@@ -1,0 +1,23 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Two pictures are attached.
+
+STYLE PICTURE 1 (style-weapons.png): approved game icons from the same set. Match their crayon look, outline weight, light and level of detail exactly, so the new icon sits beside them as one family.
+
+STYLE PICTURE 2 (sheet-chest.png): the game's drawing style: wax crayon with dark brown crayon outlines, bright flat colours with lighter scribbled crayon highlights and soft darker crayon shading, a hand-made look like a talented kid drew it, but neat and polished. Copy ONLY its drawing style.
+
+Draw ONE new picture: a polished game icon, in that crayon look, of a KID-MADE PAPER CHAIN that was broken and mended with tape. It is the shop icon for "save your daily streak": each link is one day in a row, and the tape shows the streak was saved.
+
+The chain:
+- FIVE big interlocking paper-chain links, the classic school craft: each link is a strip of coloured construction paper curled into a flat loop and glued, each loop threaded through the one before it. Big chunky links so the chain reads at a tiny size.
+- The chain runs in a gentle upward curve from the lower left to the upper right of the square, filling the square diagonally.
+- Link colours in order from the lower left: red, orange, yellow, blue, purple. No green links (the icon sits on a green circle).
+- Kid-made: strip edges a little uneven like they were cut with scissors, strips slightly different widths, crayon texture on the paper.
+- THE MIDDLE LINK (the yellow one) is torn right through: its paper strip is ripped across, with ragged, fuzzy torn-paper edges, and the two torn ends are held together by ONE short strip of crinkled beige masking tape wrapped across the tear, slightly crooked, with a soft shine. The tear and the tape are the focus of the picture: make them big and clear, facing the viewer.
+- Every other link is whole.
+
+Only the chain and its tape. Nothing else: no background, no ground shadow, no motion lines, no sparkles, no glow, no hands, no scissors, no glue, no extra objects. No words, letters or numbers anywhere.
+
+Everything complete and inside the picture, centred, as large as the square allows, with about 40 pixels of empty transparent space around it. Light from the upper left. Crisp clean crayon edges, no blur, no coloured fringe around the outline. One picture, square 1024x1024, fully TRANSPARENT background.
+
+When done, say in one line that the picture is generated and anything you could not do as asked.
