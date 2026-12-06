@@ -123,37 +123,46 @@ picture). Picks have no scripts. Picture of all picks: `.planning/second-map/sto
 - Kid-built buildings: beaker tower and flask tower (the Tripo models are their look reference), test-tube-rack
   building, petri-dish stack, measuring cylinders, battery tower, element-block tower, funnel tower, thermometer spire,
   dropper tower, pipette rack, goggles-box building, the four small buildings on the centre table.
-- Hanging pieces: molecule model, DNA helix (balls and rods placed by a script), periodic-table banner (store pick 11's
-  picture), the planets of the Newton's cradle (balls; the swing is code, later).
+- Hanging pieces: molecule model, DNA helix (balls and rods placed by a script), periodic-table banner (a Codex
+  picture), the strings and bar of the Newton's cradle (its swing is code, later).
 - Hamster cage (big, open-topped walls of see-through bars), ring stand, rubber-tube bridge.
+- **No Blender shapes (Alan, 2026-12-05: Blender assets load slowly; no more load time).** The hamster tubes are rings
+  of thin see-through strips, like barrel staves (12-16 per section), the bends short angled sections; rings and cones
+  the town's way (stacked discs, strips, wedges). More parts, nothing to download.
 
 **Creator Store** (free; strip anything that isn't the model, recolour to the room, scale up 20-40 times):
 1 skeleton `134246213094125` (a parts stand added under it), 2 microscope `9401701123` (instead of rebuilding the
 Tripo one), 3 hamster `139186729462383`, 4 potted plant `8704290264`, 5 rolling ladder `120707492943636`, 6 globe
 `17633595556`, 7 fire extinguisher `15287388443`, 8 magnet arch `9801924229` (stood upright), 9 textbook
-`10836758` (laid end to end as the two bridges), 10 magnifying-glass ring `17860193953`, 11 periodic table picture
-`13971162686`, 12 crystal points `157006174` (on a parts rock tower), 13 goose-neck tap `4878880947`.
-Risk: scaled this far, small pictures (the extinguisher's label) can blur, and realistic props can look "generic
-Roblox" beside the hand-made town; each is checked in Studio next to the town before it stays.
-
-**Shape kit (new, Blender, one upload batch):** the town never had a cone or a ring (its builders faked them with
-stacked discs and wedges). One Blender file makes a **ring**, a **cone**, and the **hamster tubes' pieces** (straight,
-bend, T-branch, upright mouth: a solid cylinder can't be flown through, so the tubes must be hollow shapes). Used by
-the tubes, ring stand, stool rings, flask and funnel cones, crystal and thermometer tips.
+`10836758` (laid end to end as the two bridges), 10 magnifying-glass ring `17860193953`, 12 crystal points
+`157006174` (on a parts rock tower), 13 goose-neck tap `4878880947`; the cradle's planets: `13076858989` (planets,
+moon and sun) and Saturn `8261481218`. Alan OK'd these (2026-12-05); the skeleton only needs its stand made. Pick 11
+(periodic table picture) dropped: Alan, "it'll stand out too much"; Codex draws it in the game's look instead.
+Risk: scaled this far, small pictures (the extinguisher's label) can blur; each is checked in Studio next to the town
+before it stays. They are meshes too (about 84,000 triangles together, the skeleton 37,000 of them), so their load
+time is measured in Studio.
 
 **Tripo model made into the real piece:** the **volcano** only (nothing else can make torn paper and lava drips):
-the existing volcano v2 cut down in Blender to a size Roblox takes, then uploaded.
+the existing volcano v2 cut down in Blender to a size Roblox takes, then uploaded. Its load time is measured too.
 
 **Reuse from the town:** notebook tower, pencil-cup tower, ruler bridge, book-stack spire, tape-roll tower, speed bolts,
 upward fans.
 
-**Too advanced as drawn, so a different way:** the **dry-ice fog**. Roblox has no fog that lies in one layer; the plan
-is a see-through white layer at 60 studs with slow drifting wisps, and mist on the screen edges when you're inside
-(part of the fog's how-it-works note, later).
+**The dry-ice fog** (Alan, 2026-12-05: a screen effect alone breaks when you look out of a tube). Roblox has no fog
+that sits in one layer, so it is made the way the eraser's chalk cloud already is
+([escapes](../systems/escapes.md), `src/client/ChalkCloud.luau`):
+- **Seen from outside** (from above, and from inside a hamster tube): real things in the room: slow, big, soft white
+  puffs rolling over the floor, plus a few very see-through white sheets stacked from the floor to 60, thicker low
+  down. Because they are real, a tube shows fog all round it with no trick.
+- **Camera inside the fog** (not in a tube): the camera's own fog switches on, as in the chalk cloud: your plane is
+  clear, everything past a short distance turns white, a pale wash, name tags hidden. It fades in over the last ~10
+  studs so crossing the top never pops, and stays off inside the tubes.
+- Checks before Alan sees it: dive in and out, tube mouths both ways, camera above while the plane is below, frame
+  rate with the puffs. The damage numbers are the fog's how-it-works note, later.
 
-**Costs:** Creator Store free. Tripo 0 credits (no new models needed). Shape kit and volcano clean-up: Blender, no
-money. Uploads: about 8 shapes plus the volcano, free, Alan's go. Codex pictures (Alan's ChatGPT plan): the kid-built
-buildings with no picture yet, drawn 4-5 to a sheet in about 3 jobs (roughly 75,000-100,000 tokens).
+**Costs:** Creator Store free. Tripo 0 credits (no new models needed). Volcano clean-up: Blender, no money. Uploads:
+the volcano and the Codex pictures, free, Alan's go. Codex pictures (Alan's ChatGPT plan): the periodic table and the
+kid-built buildings with no picture yet, about 3-4 jobs (roughly 75,000-125,000 tokens).
 
 ## Still open
 - Day 1 or Update 1.
