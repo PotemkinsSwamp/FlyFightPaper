@@ -1,0 +1,30 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+One picture is attached: CONCEPT (concepts-2.png), the approved concept art of three boosters for a paper-plane game. Each booster hangs under a paper plane's belly from the blue paper strap on its top, and pushes the plane forward. In the concept the front points LEFT.
+
+Draw ONE MODEL SHEET of the TWIN BOTTLE ROCKETS (the right column of the concept, but the two bottles SIDE BY SIDE), for a 3D artist to build it from. It is a technical reference, not an illustration.
+
+The booster, as built:
+- Two small clear green soda bottles lying on their sides, SIDE BY SIDE: one on the left, one on the right, at the same height, touching. Seen from above you see both bottles next to each other; seen from the side the near bottle hides the far one; seen from the front you see two round bottle bottoms next to each other.
+- The rounded bottle BOTTOMS (with the five-bump base) point FORWARD; the necks and green screw caps point BACKWARD.
+- Each bottle has a plain yellow paper label band round its middle (no writing) and is about half full of pale blue water (draw the water line in the side view).
+- Two bands of grey duct tape wrap round both bottles together.
+- Each bottle has three small yellow cardboard fins near its neck end: one sticking straight down and one out to each side at the bottom corners; none sticking up (the top is where the plane goes).
+- The blue paper strap sits on top, across the middle of the pair.
+- Overall size (rough): length 2.8, width 1.8 (both bottles), height 0.9 (one bottle), fins reach 0.3 out.
+- The BLUE PAPER STRAP on top: a short piece of folded blue paper, a flat-topped bridge shape about 0.9 long and 0.7 wide and 0.35 tall, its two feet taped down. Its flat top is where it attaches to the plane.
+- Only the booster at rest (no motion, no air, no spray, no blur).
+
+Views, all at the SAME SCALE, laid out in a clean grid with plenty of space between them, each view complete and not overlapping any other:
+1. SIDE view (top left, the largest): seen exactly from the right side, front pointing LEFT, flat orthographic, no perspective.
+2. TOP view (below the side view, lined up with it so the front is at the same left position): seen exactly from above, front LEFT.
+3. FRONT view (top right): seen exactly from the front (nose end), flat.
+4. BACK view (middle right): seen exactly from the back, flat.
+5. THREE-QUARTER view (bottom right): from the front-left, slightly above, so the true 3D shape shows.
+Keep every part the same size and in the same place in every view.
+
+Drawing: clean flat colours with soft simple shading, thin dark brown lines exactly on the edges, crisp. No crayon scribble texture, no glow, no white halo round the shapes, no drop shadows, nothing laid flat or turned just to show it off. Background: ONE flat bright magenta colour (#FF00FF) everywhere, with nothing else on it: no grid, no words, no letters, no numbers, no arrows, no labels, no frames.
+
+One picture, landscape 1536x1024.
+
+When done, say in one line that the picture is generated and anything you could not do as asked.

@@ -1,0 +1,28 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+One picture is attached: CONCEPT (concepts-2.png), the approved concept art of three boosters for a paper-plane game. Each booster hangs under a paper plane's belly from the blue paper strap on its top, and pushes the plane forward. In the concept the front points LEFT.
+
+Draw ONE MODEL SHEET of the PROPELLER BOOSTER (the middle column of the concept), for a 3D artist to build it from. It is a technical reference, not an illustration.
+
+The booster, as built:
+- Two flat wooden craft sticks glued side by side make a flat stick with rounded ends, running front to back.
+- At the front end under the stick: a small bent-wire hook. At the back end: a short wire shaft through a small red bead, holding a red plastic two-blade PROPELLER that turns in the upright plane facing backward (draw it with its blades pointing straight UP and DOWN, as one separate piece).
+- A bright orange flat rubber band runs under the stick from the front hook to the propeller's shaft, twisted into tight little coils along its length.
+- Two short strips of cream masking tape hold the blue paper strap on top of the stick.
+- Overall size (rough): stick length 2.4, stick width 0.8, stick thickness 0.2; the rubber band hangs 0.3 under the stick; the propeller 1.3 from tip to tip.
+- The BLUE PAPER STRAP on top: a short piece of folded blue paper, a flat-topped bridge shape about 0.9 long and 0.7 wide and 0.35 tall, its two feet taped down. Its flat top is where it attaches to the plane.
+- Only the booster at rest (no motion, no air, no spray, no blur).
+
+Views, all at the SAME SCALE, laid out in a clean grid with plenty of space between them, each view complete and not overlapping any other:
+1. SIDE view (top left, the largest): seen exactly from the right side, front pointing LEFT, flat orthographic, no perspective.
+2. TOP view (below the side view, lined up with it so the front is at the same left position): seen exactly from above, front LEFT.
+3. FRONT view (top right): seen exactly from the front (nose end), flat.
+4. BACK view (middle right): seen exactly from the back, flat.
+5. THREE-QUARTER view (bottom right): from the front-left, slightly above, so the true 3D shape shows.
+Keep every part the same size and in the same place in every view.
+
+Drawing: clean flat colours with soft simple shading, thin dark brown lines exactly on the edges, crisp. No crayon scribble texture, no glow, no white halo round the shapes, no drop shadows, nothing laid flat or turned just to show it off. Background: ONE flat bright magenta colour (#FF00FF) everywhere, with nothing else on it: no grid, no words, no letters, no numbers, no arrows, no labels, no frames.
+
+One picture, landscape 1536x1024.
+
+When done, say in one line that the picture is generated and anything you could not do as asked.
