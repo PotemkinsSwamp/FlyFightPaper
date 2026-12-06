@@ -1669,6 +1669,10 @@ Back to [HOME](../HOME.md)
   camera never moves. Menus only, so the mouse is never locked; Studio drew at 60 frames behind Alan's Chrome. Two
   emotes per 30 s recording; Codex then drew each chosen frame (`.planning/products/emotes/make_briefs.py`, ~23,000
   tokens a picture), all 14 in one try.
+- **Concept art is the unlock picture, not the model reference** (Alan 2026-12-06, boosters): once a concept is picked,
+  brief orthographic model sheets (concept-to-blender skill, "Briefing a new sheet"). Codex's first sheets (~27,000 tokens
+  each) drew the front and back views 0.7-0.85x smaller, turned a propeller sideways in the top view, stacked side-by-side
+  sticks in the end views and put fins under the middle like table legs: name each piece's direction in every view.
 - **Judge a small detail at 110 px** (2026-12-06, the streak chain): a tear and cream tape on a yellow link vanished (1.1:1);
   cream tape on a dark red link (11:1) reads. Links in strict rainbow order can read as a pride symbol: mix the colours.
   Long thin diagonal pictures fill the circle poorly: fewer, fatter pieces.

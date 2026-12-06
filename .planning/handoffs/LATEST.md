@@ -1,10 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current beta handoff](handoff-2026-12-06-0300-beta-lane-emote-products-made.md)
+[Current beta handoff](handoff-2026-12-06-1330-beta-lane-streak-save-live-boosters-planned.md)
 
-START HERE: 14 emote pictures OK'd and their products made (off sale, wired; Skeet Shoot now Trick Shot); live price labels in. Next: the streak-save picture (taped paper chain, Alan's pick; preview for his OK), then its 7 products and the paid save; then booster concepts. HEAD ad23d6306, tests 871/871.
+START HERE: Paid streak save built (7 products off sale, Save opens the right one, receipt keeps the streak; Alan: "its all good"). Boosters redesigned (balloon, propeller, twin bottles; art + model sheets; how they move and skins settled). Next: the propeller's measured plan for Alan's OK, then build it in Blender. HEAD 517b4c07f, tests 880/880.
 
-Previous: [handoff-2026-12-06-0220-beta-lane-products-made-shop-wired.md](handoff-2026-12-06-0220-beta-lane-products-made-shop-wired.md)
+Previous: [handoff-2026-12-06-0300-beta-lane-emote-products-made.md](handoff-2026-12-06-0300-beta-lane-emote-products-made.md)
 
 Skins lane -> handoff-2026-12-06-1320-skins-lane-commons-in-game-rares-too-busy.md
 ★ START HERE (skins): 8 new Commons in the game (16 total; products off sale; tests 879/879). The four painted Rares were turned down as too busy. Next: Graffiti letters plan to Alan (Fly, Fight, Paper sprayed letter by letter, his pick), simpler repaints of Treasure Map, Chrome, Cherry Blossom, videos to Alan. Holds: place saves, Rare products, Legendaries/Mythicals.
