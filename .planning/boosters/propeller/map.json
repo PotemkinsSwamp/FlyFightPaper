@@ -1,0 +1,552 @@
+{
+ "sheet": ".planning/boosters/sheet-propeller.png",
+ "out": ".planning/boosters/propeller",
+ "zoom": 2,
+ "crops": {
+  "side": [
+   160,
+   30,
+   870,
+   380
+  ],
+  "top": [
+   160,
+   380,
+   870,
+   660
+  ],
+  "front": [
+   1070,
+   30,
+   1310,
+   300
+  ],
+  "back": [
+   1070,
+   300,
+   1310,
+   640
+  ],
+  "three_quarter": [
+   460,
+   630,
+   1130,
+   990
+  ]
+ },
+ "count_in": [
+  "top"
+ ],
+ "scale_note": "1 sheet px = 0.00432 studs in game on the starter plane (stick 611 px = 2.64 studs; the piece is modelled at 2.40 and the starter build scales it 1.1x)",
+ "cameras": {
+  "side": {
+   "at": [
+    177.5,
+    202
+   ],
+   "px": 611
+  },
+  "top": {
+   "at": [
+    177.5,
+    519
+   ],
+   "px": 610
+  }
+ },
+ "modules": {
+  "frame": {
+   "pieces": [
+    1,
+    2,
+    3
+   ],
+   "views": [
+    "side",
+    "top",
+    "three_quarter"
+   ]
+  },
+  "propeller": {
+   "pieces": [
+    6,
+    7,
+    8
+   ],
+   "views": [
+    "side",
+    "back",
+    "three_quarter"
+   ]
+  },
+  "band": {
+   "pieces": [
+    4,
+    5
+   ],
+   "views": [
+    "side",
+    "three_quarter"
+   ]
+  }
+ },
+ "pieces": [
+  {
+   "id": 1,
+   "name": "craft stick (wood, two side by side, round ends; 2.64 x 0.35 x 0.22 studs each)",
+   "kind": "thick plate",
+   "count": 2,
+   "note": "together a stadium outline from above (ends a half circle across both); soft rounded edges and ends from the side",
+   "marks": {
+    "top": [
+     [
+      300,
+      478
+     ],
+     [
+      300,
+      560
+     ]
+    ],
+    "side": [
+     [
+      300,
+      202
+     ],
+     [
+      300,
+      190,
+      "far"
+     ]
+    ],
+    "front": [
+     [
+      1150,
+      195
+     ]
+    ],
+    "back": [
+     [
+      1150,
+      470
+     ]
+    ],
+    "three_quarter": [
+     [
+      610,
+      865
+     ],
+     [
+      610,
+      840,
+      "far"
+     ]
+    ]
+   },
+   "size": [
+    611,
+    82,
+    52
+   ]
+  },
+  {
+   "id": 2,
+   "name": "masking tape strip (cream; 0.25 x 0.53 x 0.06 studs)",
+   "kind": "thin plate",
+   "count": 2,
+   "note": "lies flat on the stick across both sticks, over the strap's foot flap",
+   "marks": {
+    "top": [
+     [
+      408,
+      519
+     ],
+     [
+      647,
+      519
+     ]
+    ],
+    "side": [
+     [
+      405,
+      168
+     ],
+     [
+      650,
+      168
+     ]
+    ],
+    "front": [
+     [
+      1120,
+      172
+     ]
+    ],
+    "back": [
+     [
+      1120,
+      440
+     ]
+    ],
+    "three_quarter": [
+     [
+      725,
+      815
+     ],
+     [
+      960,
+      777
+     ]
+    ]
+   },
+   "parent": 1,
+   "of_parent": 0.093,
+   "size": [
+    122,
+    57,
+    15
+   ]
+  },
+  {
+   "id": 3,
+   "name": "blue paper strap (folded bridge; top 0.49 x 0.44 studs, feet 0.79 apart, 0.35 tall, paper 0.11 thick)",
+   "kind": "thin plate",
+   "count": 1,
+   "note": "one folded strip: flat top, two legs leaning out, feet flaps under the tapes; 0.44 wide at the top, 0.53 at the feet; its flat top meets the plane",
+   "marks": {
+    "top": [
+     [
+      527,
+      519
+     ]
+    ],
+    "side": [
+     [
+      527,
+      106
+     ]
+    ],
+    "front": [
+     [
+      1190,
+      100
+     ]
+    ],
+    "back": [
+     [
+      1140,
+      385
+     ]
+    ],
+    "three_quarter": [
+     [
+      840,
+      725
+     ]
+    ]
+   },
+   "parent": 1,
+   "of_parent": 0.3,
+   "size": [
+    182,
+    112,
+    82
+   ],
+   "min_thick": 25
+  },
+  {
+   "id": 4,
+   "name": "front wire hook (grey wire bent in a C, opening back; 0.26 tall, wire 0.065 thick)",
+   "kind": "tube",
+   "count": 1,
+   "note": "its top end goes up into the stick's underside; the band loops round its lower curl",
+   "count_in": [
+    "side"
+   ],
+   "marks": {
+    "side": [
+     [
+      230,
+      245
+     ]
+    ],
+    "top": [],
+    "front": [
+     [
+      1190,
+      238
+     ]
+    ],
+    "back": [],
+    "three_quarter": [
+     [
+      555,
+      940
+     ]
+    ]
+   },
+   "parent": 1,
+   "of_parent": 0.1,
+   "size": [
+    60,
+    36,
+    15
+   ]
+  },
+  {
+   "id": 5,
+   "name": "orange rubber band (two strands twisted round each other, about 14 twists; 2.38 long, 0.19 thick)",
+   "kind": "tube",
+   "count": 1,
+   "note": "round rope under the stick, from the hook to the shaft; three versions swapped with the tank: tight (as drawn), medium, slack",
+   "count_in": [
+    "side"
+   ],
+   "marks": {
+    "side": [
+     [
+      510,
+      248
+     ]
+    ],
+    "top": [],
+    "front": [
+     [
+      1150,
+      270
+     ]
+    ],
+    "back": [
+     [
+      1130,
+      515
+     ]
+    ],
+    "three_quarter": [
+     [
+      760,
+      910
+     ]
+    ]
+   },
+   "parent": 1,
+   "of_parent": 0.9,
+   "size": [
+    550,
+    45,
+    45
+   ]
+  },
+  {
+   "id": 6,
+   "name": "wire shaft (grey; 0.15 long, 0.09 thick)",
+   "kind": "tube",
+   "count": 1,
+   "note": "comes out of the stick's back end low down and runs through the bead; its round end shows in the back view",
+   "count_in": [
+    "side"
+   ],
+   "marks": {
+    "side": [
+     [
+      800,
+      216
+     ]
+    ],
+    "top": [],
+    "front": [],
+    "back": [
+     [
+      1190,
+      472
+     ]
+    ],
+    "three_quarter": [
+     [
+      1077,
+      802
+     ]
+    ]
+   },
+   "parent": 1,
+   "of_parent": 0.057,
+   "size": [
+    35,
+    21,
+    21
+   ]
+  },
+  {
+   "id": 7,
+   "name": "red bead hub (round; 0.26 across)",
+   "kind": "body",
+   "count": 1,
+   "count_in": [
+    "side"
+   ],
+   "marks": {
+    "side": [
+     [
+      836,
+      200
+     ]
+    ],
+    "top": [
+     [
+      822,
+      519
+     ]
+    ],
+    "front": [],
+    "back": [
+     [
+      1172,
+      472
+     ]
+    ],
+    "three_quarter": [
+     [
+      1100,
+      795
+     ]
+    ]
+   },
+   "parent": 1,
+   "of_parent": 0.1,
+   "size": [
+    62,
+    59,
+    59
+   ]
+  },
+  {
+   "id": 8,
+   "name": "propeller blade (red paddle, round tip; 0.69 long from the hub centre, 0.35 wide, 0.045 thick, turned 10 degrees)",
+   "kind": "thin plate",
+   "count": 2,
+   "note": "blades straight up and down; narrow at the hub, widest near the round tip; the spinning piece is hub + both blades",
+   "count_in": [
+    "back"
+   ],
+   "marks": {
+    "side": [
+     [
+      820,
+      110
+     ],
+     [
+      820,
+      320
+     ]
+    ],
+    "back": [
+     [
+      1190,
+      380
+     ],
+     [
+      1190,
+      570
+     ]
+    ],
+    "front": [
+     [
+      1190,
+      60
+     ]
+    ],
+    "top": [
+     [
+      820,
+      440
+     ],
+     [
+      820,
+      600
+     ]
+    ],
+    "three_quarter": [
+     [
+      1080,
+      690
+     ],
+     [
+      1090,
+      890
+     ]
+    ]
+   },
+   "parent": 1,
+   "of_parent": 0.26,
+   "size": [
+    160,
+    80,
+    25
+   ],
+   "min_thick": 10
+  }
+ ],
+ "questions": [
+  "Q1 Tape length: the side view draws it 64 px, the top 57 (11% apart). Built 57, from the top, which sees it flat (the side bevels its ends).",
+  "Q2 The side view puts the hub 8 px below the blades' middle (top blade 168 px, bottom 153). Built as a real propeller: both blades 160 px, hub on the shaft.",
+  "Q3 Forced by the planes: as drawn, the top blade tip cuts into the belly on four of the six bodies (Standard 0.03 studs, Slim and Slim Mk2 0.04, Heavy Mk2 0.24: its belly is flat). Recommend: strap 0.20 taller at model scale (0.35 -> 0.55; on the starter 0.39 -> 0.61 studs): gaps 0.19 Standard, 0.15 Slims, 0.08 Heavy Mk2, the rest wide; the big propeller stays and hangs lower, where the chase camera sees more of it. Other choice: propeller about a third smaller.",
+  "Q4 The sheet shows only the tight band. Medium and slack are mine: medium 8 twists, sags 0.06 studs mid-way; slack 3 twists, sags 0.15."
+ ],
+ "exceptions": [
+  {
+   "view": "top",
+   "box": [
+    790,
+    392,
+    855,
+    648
+   ],
+   "why": "The propeller is drawn sideways (ruled by Alan 2026-12-06): built with its blades up and down.",
+   "governs": "side"
+  },
+  {
+   "view": "front",
+   "box": [
+    1090,
+    160,
+    1290,
+    252
+   ],
+   "why": "The two sticks are drawn stacked (ruled): built side by side.",
+   "governs": "top"
+  },
+  {
+   "view": "back",
+   "box": [
+    1092,
+    425,
+    1290,
+    510
+   ],
+   "why": "The two sticks are drawn stacked (ruled): built side by side.",
+   "governs": "top"
+  },
+  {
+   "view": "front",
+   "box": [
+    1105,
+    252,
+    1275,
+    292
+   ],
+   "why": "NEW: the band is drawn as two wide flat loops (120 px across) peeking out each side; built as the round rope (45 px) the side and three-quarter views draw.",
+   "governs": "side"
+  },
+  {
+   "view": "back",
+   "box": [
+    1100,
+    505,
+    1280,
+    532
+   ],
+   "why": "NEW: the same wide band loops.",
+   "governs": "side"
+  }
+ ]
+}
