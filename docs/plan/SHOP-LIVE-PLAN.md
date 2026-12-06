@@ -49,15 +49,13 @@ Details and reasons in the [decision](../decisions/2026-12-06-shop-live-prices-a
 - **Paper packs stay** (halving earning made each worth twice as many matches; an hour of play costs 190-250 R$ in
   packs, Voxel Wars 185-400).
 
-## Where the products go: the beta's own game, on another account (Alan)
-Products are made inside the game they're sold in, shortly before launch. Pictures and 3D models load in another
-account's game by default; our own sounds and animations may not (they're tied to this account unless shared, and
-sharing animations is not clearly documented). Before anything else on the new account: publish a copy there and list
-what fails to load; the animation files are in `assets/animations/` to upload again from that account. The new
-account's Open Cloud key makes the products.
+## Where the products go: the game Alan publishes to now (Alan, 2026-12-06)
+It becomes the beta (its numbers are only our tests); the full game is a new one later. Same account, so every sound and
+animation keeps working. First: one test product through Open Cloud (the key may need developer-product and pass
+permissions added: Alan's to do).
 
 ## Building it, after your OK
-1. **In progress (2026-12-06):** 88 of 102 made and OK'd by Alan (`tools/art/product_icons.py`; sheet `.planning/products/icons-sheet.jpg`); the 23 parts drawn by Codex from the game's renders (`.planning/products/parts/`). Left: the 14 emotes (a close-up capture of each, drawn as a generic kid, never Alan's avatar) and the three boosters after their redo (before the beta, Alan). The 37 new pictures (parts from the game's 3D models, emote stills from a muted Play), all 102 framed; one sheet
+1. **In progress (2026-12-06):** 88 of 102 made and OK'd by Alan (`tools/art/product_icons.py`; sheet `.planning/products/icons-sheet.jpg`); the 23 parts drawn by Codex from the game's renders (`.planning/products/parts/`). Left: the 14 emotes (a close-up capture of each, drawn as a generic kid, never Alan's avatar) the three boosters go up as they are and are replaced after their redo (new concepts and models, before the beta, Alan). The 37 new pictures (parts from the game's 3D models, emote stills from a muted Play), all 102 framed; one sheet
    for your look before any upload (house rules: [textures checked](../workshop/lessons.md) first).
 2. A script makes every product and pass on Roblox with its name, price and picture, and writes the numbers into
    `config/commerce.json`. Nothing goes on sale until you say "live".
