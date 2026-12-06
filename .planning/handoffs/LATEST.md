@@ -1,10 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current beta handoff](handoff-2026-12-05-2235-beta-lane-next-is-the-beta-musts.md)
+[Current beta handoff](handoff-2026-12-05-2350-beta-lane-everything-working-telemetry-step1.md)
 
-START HERE: Next is everything the beta needs before release, bar by bar on the roadmap, starting with "Everything working" (Play checks, 60 FPS with 12 planes, phone join, place save). Not mastery (Update 1).
+START HERE: On phones, hide the desk's stats sheet while the end-of-match vote is up (Alan's ruling); that closes "Everything working". Then telemetry steps 2-4 (approved), then shop live. HEAD ac77cf44f, tests 859/859, place saved v1482.
 
-Previous: [handoff-2026-12-05-2225-beta-lane-weapons-tape-fit-mastery-next.md](handoff-2026-12-05-2225-beta-lane-weapons-tape-fit-mastery-next.md)
+Previous: [handoff-2026-12-05-2235-beta-lane-next-is-the-beta-musts.md](handoff-2026-12-05-2235-beta-lane-next-is-the-beta-musts.md)
 
 Skins lane (side session) -> handoff-2026-11-15-skins-lane-dragon-whole-body-round-14.md
 ★ START HERE (skins): The whole Dragon is built as `.planning/skins/dragon/body-fable/round-14/` (3,334 triangles; picture `body-fable/sheet-vs-model.jpg`). Alan has seen it: "still a lot of problems"; he will give a new list. Next: build his list as round 15 and show him the sheet beside the model, what is still short first. Holds: upload, Save to File, publish, Studio.

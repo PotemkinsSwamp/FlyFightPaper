@@ -1204,6 +1204,13 @@ Back to [HOME](../HOME.md)
 - **A client module `require`d from the Studio link is a second copy with its own state** (2026-11-30, ranks): calling
   `Loading.town(...)` from `execute_luau` showed a fresh loading screen that never heard the town was ready, so Play
   looked stuck and Alan stopped it. To join a match from a script, fire `RoundAction:FireServer("join")` directly.
+- **The same holds for server modules** (2026-12-05, telemetry): a server module `require`d from the Studio link's
+  Server VM is its own copy, so its tables never see the game's records. Read the game's state through an instance
+  (an attribute, as `Telemetry` mirrors its Studio records to ServerStorage's `TelemetryRecent`). The unit tests run in
+  the link's VM too: they test the module, not the running game.
+- **`user_mouse_input` x, y are GUI points, not screenshot pixels** (2026-12-05): take a button's `AbsolutePosition`
+  + half its `AbsoluteSize` (its ScreenGui ignores the inset), or give `instance_path` when the button's name is unique.
+  Screenshot pixels missed every click.
 - **The match engine's public rows are frozen** (`MatchService:publicSnapshot`, 2026-11-30): writing a field into one
   errors on every server step and the round news never reaches players (stuck on loading). Decorate `table.clone`s.
   The unit tests passed (their stand-in flight has no records), so a server change to the round loop needs a Play join.
