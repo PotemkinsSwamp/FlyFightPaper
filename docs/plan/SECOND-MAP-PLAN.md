@@ -126,6 +126,12 @@ back picture pair:
 18 models = 1,260 credits; a second try for any that come out wrong (like volcano v1) keeps the total under about
 2,500 of the 4,980 left.
 
+**Pictures made (2026-12-05):** Codex drew each piece's front, then its back from that front picture, one piece at a
+time (Alan's method; `views/run_views.py`, briefs in `views/pieces.json`; 36 pictures, about 684,000 Codex tokens,
+about 19,000 a picture). All 18 pairs agree (same size, sides mirrored). The ring stand's rings are flat, so a level
+camera sees them edge-on and Tripo would guess their shape; it is three simple shapes, so it is better built straight
+from its picture (17 Tripo models, 1,190 credits).
+
 ## Every piece and how it gets made (proposal 2026-12-05, waiting on Alan's OK)
 Every piece in the sketch, searched in Roblox's free Creator Store (36 searches, top 8 free models each, judged by
 picture). Picks have no scripts. Picture of all picks: `.planning/second-map/store-picks.jpg`.
