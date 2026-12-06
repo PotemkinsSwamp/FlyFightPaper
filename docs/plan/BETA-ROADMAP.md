@@ -1,112 +1,125 @@
 # Beta roadmap
 
-**Status:** draft for Alan's OK (2026-12-05). Nothing built from it yet; every new mechanic or number still gets its
-own go. Built on the [earning direction and beta idea](../decisions/2026-12-05-earning-direction-and-beta-idea.md),
-the [release backlog](RELEASE-BACKLOG.md) (codes like F9 are its rows) and STATE's open items. Back to [HOME](../HOME.md).
+**Status:** draft for Alan's OK, second version (2026-12-05, after his notes). Nothing built from it yet; every new
+mechanic or number still gets its own go. Built on the
+[earning direction and beta idea](../decisions/2026-12-05-earning-direction-and-beta-idea.md), the
+[release backlog](RELEASE-BACKLOG.md) (codes like F9 are its rows) and STATE's open items. Back to [HOME](../HOME.md).
 
-## The idea in one paragraph
-The beta is the real game made public, marked "Beta", with ads bringing in random players, so we learn what strangers
-do: where they quit, whether they come back, what they buy. Roblox starts measuring returns from a game's first public
-day (day 1, days 2-7, days 8-28; [decision](../decisions/2026-12-05-earning-direction-and-beta-idea.md)), so the beta's
-numbers count toward how Roblox recommends us. That means "beta" is a label, not leave to be rough: the first visit
-must already feel finished. What the beta does buy us: permission to change numbers fast, and a reason to ship a
-first update quickly.
+## The rule (Alan, 2026-12-05)
+**What the game has today is the beta. Anything we've talked about adding that isn't built yet is Update 1.** The beta
+"musts" are not new features; they are the bars the existing game has to meet before strangers see it: the first three
+minutes right, everything working, prices that work and are fair, fair progression, enough content and enough
+replayability, plus the telemetry to measure all of it.
 
-## 1. What the beta must have
-**Already built and approved** (to check once more, not rebuild): the first visit and first match, the daily Gift
-Calendar, the Treasure Map, tally marks, missions, ranks by level, bring friends, beginners' rooms, the report card,
-skins, trails and chests, the shop screens, the first-minutes step counter (seven steps, A8).
+## Beta as its own game? (Alan's idea, to check)
+Alan has seen games release a "beta" version, then publish the full game separately, so the full game starts with
+fresh numbers. What's sure: Roblox keeps its numbers (returns, visits, favourites) per game, and saves are per game too.
+So a separate beta game would keep a weak start off the full game's record, but **beta players' progress would not
+carry over** unless we copy their saves across (possible through Roblox's Open Cloud) or give them a "beta tester"
+thank-you instead (a common move). Not yet checked: whether Roblox's rules on duplicate games say anything about this.
+Claude checks before the beta goes public, then it's Alan's call.
 
-**To do before going public:**
-| # | What | Why it can't wait | State |
-|---|---|---|---|
-| 1 | **Earning numbers in the game** (about 330 Paper a match, treasure 2,000, refold, jar and refunds shrunk to match) | The beta should measure the economy we mean to keep, not the too-generous one | Pacing test ready; numbers to you first |
-| 2 | **The shop live** (F9): every product made on Roblox with a picture (F8), Plus-member prices checked (F3), the skip-level products, the shop button on | Money is part of what we're measuring | Screens built; no products on Roblox yet |
-| 3 | **A safety review of buying** (Roblox's own receipt-misuse check, plus a Codex second opinion) | A buying bug costs players Robux and us trust | Not done |
-| 4 | **Starting Paper chest** for new players | Your rule: progress every day, from the first minute | Planned, not built |
-| 5 | **The telemetry list below** | The whole point of the beta | Seven first-minute steps and two events exist |
-| 6 | **Come-back reminders** (E1) | Returns are what Roblox ranks on and what we're measuring | Plan waiting on your OK |
-| 7 | **The open "your look" items in STATE** (chests, map, emotes, trails, phone sizes) | Each is a first-impression risk | Waiting on your Play checks |
-| 8 | **Full test suite passes, place saved, published** | Nothing ships untested | Suite not run since the server change |
-| 9 | **Phone join speed** (A7) and 60 FPS with 12 planes | A slow phone join loses most new players | Built; your next phone join decides if more is needed |
-| 10 | **Store page:** icon, pictures, title with "Beta", description (your rule: last) | Ads send people to this page first | Not started |
-| 11 | **Roblox's maturity questionnaire and age rating** (you, in Creator Hub) | Roblox requires it before going public | Yours |
-| 12 | **A cheater plan** (I2): what the server already refuses, and how a cheater is removed | Strangers include cheaters | Plan not written |
+## 1. What the beta must have (bars, not features)
+| Bar | What it means in practice | State |
+|---|---|---|
+| **First three minutes right** | The first visit, first take-off, first fold, first match, "What next?" | Built and approved; your phone check passed |
+| **Everything working** | Your open Play checks in STATE (chests, map, emotes, trails, phone sizes); the full test suite; place saved; 60 FPS with 12 planes; the phone join fast enough (A7) | Several Play checks and the suite are waiting on your go |
+| **Prices that work** | The shop switched on; every product made on Roblox with a picture (F8, F9); Plus-member prices checked (F3); the skip-level products; a safety check of buying (Roblox's receipt-misuse check plus a Codex second opinion) | Screens built; no products on Roblox yet |
+| **Fair prices** | Paper earning cut to about 330 a match, treasure 2,000, refold, jar and refunds shrunk to match; an exact look's Paper price settled | Pacing test ready; numbers to you first |
+| **Fair progression** | Every player level reachable at a fair pace; the Eraser 22 → Pencil 40 gap looked at (D9) | Pacing test ready |
+| **Enough content** | One map, the weapons and parts, 8 Common / 8 Rare / 5 Legendary / 2 Mythical skins with trails, the emotes | Your judgement: is it enough for a beta? |
+| **Enough replayability** | Modes, daily Gift Calendar, Treasure Map, missions, tally marks, ranks, chests, friends' bonus | Built |
+| **Telemetry** | The list below | Seven first-minute steps and two events exist |
+| **Going public** | Store page (icon, pictures, title, description: your rule, last); Roblox's maturity questionnaire (you, Creator Hub); a cheater plan (I2) | Not started |
 
-**My lean, your call (Ask):**
-- **Combo chain** (B1, decided "take it"): beta or Update 1? I lean Update 1: it changes Paper numbers and needs its
-  own balancing.
-- **Mythicals worth $15-20** (H9, "before launch"): I read "launch" as the full launch, so Update 1.
-- **"Where your Paper came from" on the report card** (C1-C4): I lean beta, small and it explains the new, lower earning.
+## 2. Update 1 (talked about, not built)
+Prestige and the "My profile" page; the season pass (F1); weapon mastery (its own plan); level-up rewards; the
+starting Paper chest; the combo chain (B1); come-back reminders (E1); Mythicals worth $15-20 (H9); more skins (H10);
+weekly live and surprise events; room liveliness (H8); bots at the players' average skill (I4); the fold card selling
+skins and trails (F6) and the winners' "check it out" link (F6b); moving the game to a group (E2, "at the end").
+**A second map:** being planned in its own session now (science lab, observatory field trip, or recess outside), with
+Tripo models made as references before the subscription ends. Alan said both "launch on day 1" and "a new map can come
+after": which one is open.
+**Rhythm after the beta opens:** something new every week or two (E5); Update 1 aimed at whatever the numbers say is
+weakest.
 
-## 2. What waits for Update 1
-Already decided as later: prestige and the "My profile" page; the season pass (F1); weapon mastery (its own plan);
-level-up reward numbers (they need the beta's real level speeds); more Common, Rare and Mythical skins (H10); the
-weekly live event and surprise events; room liveliness (H8); bots at the players' average skill (I4); the kill-cam
-moment and the fold card selling skins and trails (B6, F6); the winners' "check it out" link (F6b); moving the game to
-a group (E2, "wait until the end"). Plus the asks above that land on Update 1.
-**Rhythm after the beta opens:** something new every week or two (E5). Update 1 about 2-3 weeks in, aimed at whatever
-the numbers say is weakest.
+## 3. Telemetry: record as much behaviour as we can
+Alan: "telemetry for as much of everything as we can", not just buying: how people spend their time, how often they
+launch, sit idle, open the shop, and how often they consider buying and don't.
 
-## 3. Telemetry: what we record
-All through Roblox's own analytics (Creator Dashboard > Analytics). Roblox's limits shape the list: at most 10
-funnels, 100 custom event names, 10 currencies, 3 extra details per event, and about 120 + 20 per player online
-records a minute across the game ([Roblox docs](https://create.roblox.com/docs/production/analytics/event-types)).
-So we send one summary per match instead of one record per shot.
+**Roblox's limits shape how, not what:** at most 10 step lists, 100 event names, 10 currencies, 3 details per event
+(8,000 different detail values in all), and about 120 + 20 per player online records a minute across the game
+([Roblox docs](https://create.roblox.com/docs/production/analytics/event-types)). So one event name covers many
+things through its details (for example "time on a screen", with the screen as the detail), and each player's
+numbers are added up and sent in one batch at the end of each match and when they leave, not one record per click.
 
-**Free, no code (Roblox already counts it):** new players, day 1 / day 7 / day 30 returns, minutes a visit, visits a
-day, who pays and how much, sales per product, devices, countries and age groups, frame rate and memory, script
-errors, and on the discovery side how often our icon is shown versus clicked.
+**Free, no code (Roblox counts it already):** new players, day 1 / 7 / 30 returns, minutes a visit, visits a day, who
+pays and how much, sales per product, devices, countries, age groups, frame rate, memory, script errors, and how often
+our icon is shown versus clicked.
 
-**Step lists (funnels), where people drop off:**
-1. **First minutes** (exists): joined, classroom loaded, pressed Play, took off, first fold, first match finished,
-   second match finished. Add: gift claimed, opened Customize, third match.
-2. **Shop:** opened shop, looked at an item, pressed buy, Roblox's buy box shown, bought or cancelled.
-3. **Fold card to buy:** saw the Buy strip, opened the Hangar from it, bought.
-4. **Customize:** opened, changed a part, saved, flew it.
-5. **Tutorial** (when chosen): each lesson started and finished.
+**Where time goes**
+- Seconds on each screen: main menu, Hangar, Customize, shop (each tab), Rewards, Gift Calendar, Treasure Map,
+  Missions, Emotes, Settings, report card, fold cam, loading.
+- Seconds at the desk before LAUNCH; seconds flying; seconds folded and waiting.
+- **Idle (AFK):** no key, tap or mouse for 60 seconds counts as idle, with where they were idle and for how long.
+- Where they fly: the town split into named zones (streets, rooftops, the room's floor, near fans), seconds in each.
 
-**Paper (economy events):** every Paper earned and spent, with where it came from or went (match, daily gift,
-treasure, mission, chest, refund, refold, part, chest, Robux pack). This answers "does the 330 a match feel right" with
-real hours instead of bot hours. Robux sales Roblox counts itself.
+**Flying and fighting**
+- Launches, full refolds, quick refolds, repairs, fresh planes.
+- Seconds alive per life; deaths by cause (each weapon, crash, ram, floor, train); folds and assists.
+- Per weapon: shots, hits, folds, so we see which weapons are used and which are too strong.
+- The build flown (body, wings, tail, nose), and how often people change it.
+- Per match: finished or left early (minutes in), mode, win or lose, top or bottom half, real players versus bots.
 
-**Progress:** each level reached and how long it took (Roblox's progression events).
+**Thinking about buying (as close as we can get to "considered it")**
+- Looked at an item: opened its card, and for how long.
+- Tried it: previewed a skin or trail, tested a part in the Range.
+- Pressed Buy; Roblox's buy box shown; **bought or cancelled** (Roblox tells the game which).
+- Pressed a Paper buy without enough Paper.
+- Saw the fold card's Buy strip / tapped it; saw the starter pack / tapped it; opened Paper packs.
+- Every step in the shop as a step list, so we see exactly where people stop.
+We can see looking, trying and walking away; we can't see a thought.
 
-**Per match (one summary each):**
-- Finished or left early (and minutes in), mode, win or lose, your place in the top or bottom half.
-- How many real players versus bots were in it.
-- Your build (body, wings, tail, nose) and your weapons.
-- Per weapon: shots, hits, folds. Deaths by cause (which weapon, crash, ram, floor, train).
-- Average frame rate on that device, and for the first match, how long the join took to the menu and to Play-ready.
+**Paper and progress**
+- Every Paper earned and spent, with where from or where to (match, gift, treasure, mission, chest, refund, refold,
+  part, chest, Robux pack), so real hours replace the bots' hours in the pacing test.
+- Each level reached and how long it took; each part, skin and trail unlocked or bought.
+- Daily gift claimed (which day), streak saved, map stops reached, treasure claimed, chests opened (which, what came
+  out), missions finished, tally marks held.
+
+**First minutes and leaving**
+- The first-minutes steps (exist) plus: gift claimed, opened Customize, third match.
+- The tutorial's lessons started and finished.
+- **The last thing a player was doing when they left** (menu, desk, flying, folded, report card, shop, loading).
+- Join time to the menu and to Play-ready, per device.
+
+**Friends and settings**
+- Friend invited, joined through an invite, played with a friend; settings changed (controls, launch throw,
+  crosshair, sound).
 - An optional thumbs up or down on the report card (a tap, no typing).
 
-**Other single events:** daily gift claimed (which day), streak saved, map stops reached, treasure claimed, chest
-opened (which kind, what came out), friend invited, joined through an invite, played with a friend, reminder switched
-on, and the last thing a player was doing when they left (menu, desk, flying, report card, shop).
+**Within Roblox's rules:** nothing personal: no names, no chat, nothing typed; Roblox's analytics only shows totals and
+groups, never one person. The per-player save keeps only game counts under the Roblox user ID, already linked so it can
+be deleted, and we follow Roblox's data-deletion requests (exact steps confirmed before going public). Chest sales
+already follow Roblox's rule for countries where paid random items are restricted.
 
-**Within Roblox's rules:** nothing personal is recorded: no names, no chat, nothing typed, only what Roblox's own
-analytics groups and counts. The per-player save keeps only game counts (matches, levels, Paper) under the Roblox user
-ID, already linked so it can be deleted, and we honour Roblox's data-deletion requests (exact steps to confirm before
-going public). Chest sales already respect Roblox's rule for countries where paid random items are restricted.
-
-**How we read it:** once a week (daily in the first week), Claude reads the dashboard and writes a short "what the
-players did" note in `docs/playtests/`, with one thing to fix next. Reading the dashboard needs your browser (read only)
-or your screenshots; your pick. Roblox can also change numbers live without republishing (its "configs and
-experiments" feature), which fits earning tweaks; each change still needs your go.
+**How we read it:** daily in the first week, then weekly, Claude reads the dashboard and writes a short "what players
+did" note in `docs/playtests/`, with one thing to fix next. Reading the dashboard needs your browser (read only) or
+your screenshots: your pick. Roblox can also change numbers live without republishing (its "configs and experiments"),
+handy for earning tweaks; each change still needs your go.
 
 ## 4. What "going well" means
-Roblox's dashboard compares our numbers with similar games; **going well = the top half of similar games on day 1
-returns and on minutes a visit.** Until we see that view, my rough bars (guesses, not Roblox figures): about 1 in 5
-new players back the next day, about 1 in 14 a week later, 20+ minutes a visit, and most new players reaching the
-first fold. **Enough players to trust it:** a few hundred new players. Ads cost Robux and are your decision; current
-ad prices get looked up when we get there.
-
+Roblox's dashboard compares our numbers with similar games: **going well = the top half on day 1 returns and minutes a
+visit.** Until we see that view, my rough bars (guesses, not Roblox figures): about 1 in 5 new players back the next
+day, about 1 in 14 a week later, 20+ minutes a visit, most new players reaching the first fold. Enough players to trust
+it: a few hundred new ones. Ads cost Robux and are your decision.
 **Speed to the full launch:** if the bars hold for two weeks, the full launch is Update 1 plus a bigger ad push and a
-Roblox Events listing (E4), about 3-4 weeks after the beta opens. If they don't, the first-minutes steps show where to
-work first, and we fix that before spending more on ads.
+Roblox Events listing (E4). If not, the step lists show where to fix first, before more ad spend.
 
 ## Open for Alan
-1. OK this list of beta musts (and the three Asks above).
-2. OK the telemetry list (anything to add or cut).
-3. How Claude reads the dashboard: your browser, read only, or your screenshots.
-4. Robux parts bought before Update 1 and prestige's re-locking; an exact look's Paper price (both already open).
+1. OK the bars and the Update 1 list.
+2. OK the telemetry list (anything to add).
+3. Beta in this game, or a separate beta game (after Claude's rules check).
+4. The second map: day 1 or Update 1.
+5. How Claude reads the dashboard: your browser, read only, or your screenshots.
+6. Already open: Robux parts bought before Update 1 and prestige's re-locking; an exact look's Paper price.
