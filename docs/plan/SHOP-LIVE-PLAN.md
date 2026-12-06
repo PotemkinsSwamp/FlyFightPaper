@@ -1,8 +1,9 @@
 # Shop live plan: every product on Roblox, its price and its picture
 
-**Status:** for Alan's OK (2026-12-06). Nothing made on Roblox, uploaded or re-priced before his go. The first step of
-the "Prices that work" bar on the [beta roadmap](BETA-ROADMAP.md). Prices already approved stay as approved; the three
-changes below are suggestions. Back to [HOME](../HOME.md).
+**Status:** 2026-12-06: Alan decided the open prices and where the beta lives
+([decision](../decisions/2026-12-06-shop-live-prices-and-beta-account.md)); the whole list waits for his OK. Nothing
+made on Roblox or uploaded before his go. The first step of the "Prices that work" bar on the
+[beta roadmap](BETA-ROADMAP.md). Back to [HOME](../HOME.md).
 
 Dollars use 400 R$ = $4.99. Other games' prices come from our earlier research ([pricing](../research/PRICING-RESEARCH-2026-10-18.md),
 [Voxel Wars](../research/VOXEL-WARS-SHOP-2026-12-05.md), [Wings Fight](../research/WINGS-FIGHT-TEARDOWN-2026-11-29.md),
@@ -15,12 +16,12 @@ fan wikis and guides, not official.
 | Skins | 23 | Common 49 (about $0.60), Rare 199 ($2.50), Legendary 599 ($7.50), Mythical 999 ($12.50); approved 2026-12-05 | Rivals skins 299 / 449 / 599; Wings Fight Robux planes 149-449; Arsenal bundles 245-725 | The fold cam prints you OK'd (2026-12-04) |
 | Trails | 16 | Common 49, Rare 149 ($1.85), Legendary 449 ($5.60); a Mythical's comes with it; approved 2026-12-05 | Wings of Glory smoke colours 69; A-10 Airstrike flares 59 | The fold cam prints |
 | Emotes | 14 | 149 / 249 / 299 / 449 / 599 by group; approved 2026-11-25 | Roblox catalog 55-110; Strongest Battlegrounds 25, limited 300-799; Rivals about 245-490 | **New:** a still of a kid at the emote's best moment, with its props |
-| Parts at your level | 29 | 49 to 1,699 (Pencil, about $21); approved 2026-11-11 | Voxel Wars guns 64-160; Wings of Glory planes 489-2,449; A-10 planes 299-2,999 | 6 weapon pictures we have; **new:** 23 bodies, noses, wings, tails and boosters drawn from the game's own 3D parts |
-| Part + skip levels | 215 | Part + 10% a level away, up to double; 59 (Needle Nose, 1 level) to 3,399 (Pencil, 10 levels); rule approved 2026-12-05. Named like "Cardboard Gunship + skip 5 levels" | Voxel Wars: "Instant unlock" of a level 17-30 gun 224-400; skip a weapon level 40 | Its part's picture |
-| Chests (skin, trail) | 8 | Paper 45, Sticker 135, Blue Ribbon 295, Golden Star 539, for both kinds; **my numbers, never OK'd** (see change 2) | Voxel Wars skin case 80 (3 for 216), outfit crate 320 | The chest pictures we have |
+| Parts at your level | 29 | 49 to 799 (about $10, the cap; Cardboard and Pencil were 999 and 1,699); Alan 2026-12-06 | Voxel Wars guns 64-160; Wings of Glory planes 489-2,449; A-10 planes 299-2,999 | 6 weapon pictures we have; **new:** 23 bodies, noses, wings, tails and boosters drawn from the game's own 3D parts |
+| Part + skip levels | 215 | Part + 10% a level away, up to double; 59 (Needle Nose, 1 level) to 1,599 (Pencil, 10 levels); rule approved 2026-12-05. Named like "Cardboard Gunship + skip 5 levels" | Voxel Wars: "Instant unlock" of a level 17-30 gun 224-400; skip a weapon level 40 | Its part's picture |
+| Chests (skin, trail) | 8 | Skin: 45 / 135 / 295 / 539, Golden Star now 80% Legendary, 20% Mythical. Trail: 45 / 99 / 179 / 399, Golden Star Legendaries only; Alan 2026-12-06 | Voxel Wars skin case 80 (3 for 216), outfit crate 320 | The chest pictures we have |
 | Paper packs | 5 | 99 = 1,500, 299 = 5,000, 549 = 7,500, 799 = 15,000, 1,999 = 40,000; first buy of each doubled; approved 2026-11-11/12 | Voxel Wars Scrap 40-2,800; Murder Mystery 2 gems +18-30% on big packs | The shop's pack pictures |
 | 2x Paper, 2x XP for a while | 10 | 10 / 15 / 25 / 69 / 99 for 15 min / 30 min / 1 h / 3 h / 5 h; approved 2026-11-12 | Voxel Wars 2x XP 48 / 184 / 240 for 30 min / 2 h / 4 h; Steal a Brainrot 2x luck 249 for 15 min | The shop's two clock pictures |
-| 2x Paper, 2x XP forever (passes) | 2 | 999 and 1,499; approved 2026-11-11 (see change 1) | Blox Fruits 2x Money 450, 2x Mastery 450; Dress to Impress 399; Steal a Brainrot 299; Blade Ball 240; Voxel Wars 2x Scrap 800 | The shop's two pass pictures |
+| 2x Paper, 2x XP forever (passes) | 2 | 999 and 1,499; approved 2026-11-11, kept 2026-12-06 (2x XP matters with prestige) | Blox Fruits 2x Money 450, 2x Mastery 450; Dress to Impress 399; Steal a Brainrot 299; Blade Ball 240; Voxel Wars 2x Scrap 800 | The shop's two pass pictures |
 | Starter pack | 1 | 99 ($1.25; wings, 1,500 Paper, 1 h 2x XP, Paper chest; 218 if bought apart); approved 2026-11-12 | Rivals 59; Voxel Wars 40 | Its card's items |
 | Paper jar | 1 | 199, breaks from 1,500; kept 2026-12-05 | No Roblox price found (a piggy bank; common in mobile games) | The full jar |
 | Double this match | 11 | One per price step, 10 to 299; approved 2026-11-12 | Nothing like it found | The Paper pile, "x2" |
@@ -37,31 +38,23 @@ itself ("Saving 59 with Plus"). The one job: our shop must show the price Roblox
 typed in. Today it shows the typed number. The same fix covers Roblox's lower prices in some countries and its price
 tests.
 
-## Suggested changes (each your call)
-1. **The forever passes are 2 to 4 times what big games charge.** And since Paper earning was halved, 2x Paper forever
-   now adds half what it did when it was priced. XP is also the smaller prize in our game: levels open parts, Paper is
-   the long wait (level 50 in about 18 hours, everything bought in about 44). **Suggest:** 2x Paper 799 (Voxel Wars'
-   own 2x forever is 800), 2x XP 499 (Blox Fruits' 2x Mastery is 450).
-2. **The dearer Robux chests are worth less, on average, than buying the look you want.** A chest should be the cheaper
-   gamble, since you can't choose. Average prize at our exact-look prices, against the chest's price:
+## Decided 2026-12-06 (Alan)
+Details and reasons in the [decision](../decisions/2026-12-06-shop-live-prices-and-beta-account.md).
+- **Parts at your level cost at most 799** (about $10); skipping adds up to the capped part again (Pencil at most 1,599).
+- **Forever passes stay** 999 and 1,499.
+- **Golden Star skin chest:** 80% Legendary, 20% Mythical, no Rares, still 539 (average prize about 679). Earned
+  Golden Stars change the same way.
+- **Trail chests:** 45 / 99 / 179 / 399, the Golden Star with Legendaries only. Paper chest prices wait for fair
+  progression.
+- **Paper packs stay** (halving earning made each worth twice as many matches; an hour of play costs 190-250 R$ in
+  packs, Voxel Wars 185-400).
 
-   | Chest | Skin chest: worth / price | Suggest | Trail chest: worth / price | Suggest |
-   |---|---|---|---|---|
-   | Paper | 80 / 45 | 45 (keep) | 70 / 45 | 45 (keep) |
-   | Sticker | 154 / 135 | 135 (keep) | 121 / 135 | **99** |
-   | Blue Ribbon | 292 / 295 | **249** | 215 / 295 | **179** |
-   | Golden Star | 507 / 539 | **449** | 350 / 539 | **299** |
-
-   Trail chests cost the same as skin chests but trails are priced a step lower, hence the gap. Their Paper prices have
-   the same gap; that belongs to the fair-progression step next.
-3. **Paper packs stay as they are** (no change, just saying it). Halving earning made each pack worth twice as many
-   matches: 1,500 Paper is now about 4.5 average matches. In play time, a pack buys an hour of play for 190-250 R$;
-   Voxel Wars' packs work out at 185-400 R$ an hour. Levels still gate what the Paper can buy.
-
-## One thing only you can decide: which game gets the products
-Products belong to one Roblox game and can't be moved. **Suggest:** the private game you publish to today becomes the
-beta (its numbers are only our tests); the full game is the new one later. Making the products needs your Open Cloud
-key to allow creating developer products and passes; I'll try one product first and tell you if it needs that added.
+## Where the products go: the beta's own game, on another account (Alan)
+Products are made inside the game they're sold in, shortly before launch. Pictures and 3D models load in another
+account's game by default; our own sounds and animations may not (they're tied to this account unless shared, and
+sharing animations is not clearly documented). Before anything else on the new account: publish a copy there and list
+what fails to load; the animation files are in `assets/animations/` to upload again from that account. The new
+account's Open Cloud key makes the products.
 
 ## Building it, after your OK
 1. The 37 new pictures (parts from the game's 3D models, emote stills from a muted Play), all 102 framed; one sheet
@@ -71,8 +64,9 @@ key to allow creating developer products and passes; I'll try one product first 
 3. The shop reads each player's price from Roblox (Plus, countries, price tests).
 4. Buying safety check: Roblox's receipt-misuse check, plus a Codex second opinion on the receipt code (on your ChatGPT
    plan).
-5. A record of every Robux buy that can be read from outside the game, for the carry-over to the full game (needs
-   data-store read on your key).
+5. A record of every Robux buy (item, Robux actually paid, date) that can be read from outside the game: for the
+   carry-over to the full game, and a Paper payback if a price ever drops (Alan's call then). Needs data-store read on
+   the key.
 6. A test buy is yours: Studio's buys are free and practice only; a real one on the live game costs real Robux.
 
 ## Cost
