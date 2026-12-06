@@ -21,7 +21,7 @@ otherwise.
 - [Ideas not yet planned](plan/IDEAS.md)
 - [Release backlog](plan/RELEASE-BACKLOG.md): everything before the beta, every Wings Fight idea with a lean, being decided with Alan
 - [Beta roadmap](plan/BETA-ROADMAP.md) (draft, waiting on Alan): what the public beta must have, what waits for Update 1, the telemetry list
-- [Telemetry plan](plan/TELEMETRY-PLAN.md) (draft, waiting on Alan): what the beta records, what each record is for, Roblox's limits
+- [Telemetry plan](plan/TELEMETRY-PLAN.md) (approved 2026-12-05, being built): what the beta records, what each record is for, Roblox's limits
 - [Progress every day plan](plan/PROGRESS-EVERY-DAY-PLAN.md) (draft, waiting on Alan): weapon mastery with shot looks, level-up rewards, a free starting skin, chests as the earned route to looks
 - [Tutorial plan](plan/TUTORIAL-PLAN.md) (draft, waiting on Alan)
 - [Hangar plan](plan/HANGAR-PLAN.md) (draft, waiting on Alan)

@@ -1,12 +1,11 @@
 # Telemetry plan: what the beta records and why
 
-**Status:** draft for Alan's OK (2026-12-05). Nothing built from it yet. The list of things to record is the
+**Status:** approved by Alan 2026-12-05 ([decision](../decisions/2026-12-05-telemetry-plan.md)); being built. The list of things to record is the
 [beta roadmap's §3](BETA-ROADMAP.md#3-telemetry-record-as-much-behaviour-as-we-can); this page is how. Back to
 [HOME](../HOME.md).
 
 ## What the player sees
-Nothing. No screen, no button, no wait. The one exception is optional and needs its own go: a thumbs up or down on the
-report card.
+Nothing. No screen, no button, no wait (no thumbs up or down on the report card: Alan 2026-12-05).
 
 ## How it works
 - **Roblox's own analytics** (`AnalyticsService`, server only). It works only in the published game; in Studio the
@@ -70,12 +69,9 @@ rate, errors, icon shown versus clicked.
 4. A small reader for the dashboard numbers, once Alan makes an Open Cloud key with analytics read.
 
 ## Alan's answers
-Open:
-1. OK this list, or cut any row.
-2. Also keep the six per-match totals in each player's save (for the profile page in Update 1), or analytics only?
-3. The report card thumbs up/down: in or out?
-4. When the beta is ready: an Open Cloud key with `universe.analytics:read` (and data-store read, for the purchase
-   record and the live load log) for the beta game.
+- 2026-12-05: build it as written; the six per-match numbers go to analytics only, not the save; no report card thumbs.
+- Open: when the beta is ready, an Open Cloud key with `universe.analytics:read` (and data-store read, for the purchase
+  record and the live load log) for the beta game.
 
 ## Cost
 Building: one session of mine (Opus), about the size of the missions work; no Codex, no uploads, no money. Reading the

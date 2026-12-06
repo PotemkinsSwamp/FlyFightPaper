@@ -19,6 +19,12 @@
   through a bench), clear inside (no fog), with exits; the hamster walks it, pops up like whack-a-mole and goes home,
   and folds any plane but the smallest that meets it.
 - **The hanging planets swing as a giant Newton's cradle** (Alan's idea).
+- **The lab's buildings are a future-tech, sci-fi city made of things found in a science lab classroom**, each
+  building its own idea, the way each town building is its own idea made from one school object (Alan, 2026-12-05,
+  after a first set of 18 pictures all came out as the same lit cardboard windows and doors). **Children built them**
+  from what they found in the classroom: one lab object each, plus a few simple kid additions (foil, bottle caps,
+  straws, pipe cleaners, taped-on paper fins, marker-drawn windows); not real machines (Alan: a detailed sci-fi test
+  was "too complex").
 - **Upward fans like the town's, in the middle of the two big islands**; no beaker updrafts (players would have to
   learn that a beaker acts as a fan). The fire extinguisher (shoot it for a cloud) stays.
 

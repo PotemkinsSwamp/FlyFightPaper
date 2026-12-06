@@ -43,7 +43,7 @@ reference models are being made now, before the subscription ends ([plan](SECOND
 weakest.
 
 ## 3. Telemetry: record as much behaviour as we can
-How it's built: [telemetry plan](TELEMETRY-PLAN.md) (draft, your OK). Alan: "telemetry for as much of everything as we can", not just buying: how people spend their time, how often they
+How it's built: [telemetry plan](TELEMETRY-PLAN.md) (approved 2026-12-05, being built). Alan: "telemetry for as much of everything as we can", not just buying: how people spend their time, how often they
 launch, sit idle, open the shop, and how often they consider buying and don't.
 Alan, 2026-12-05: every basic per-match number a profile could use (folds, assists, damage, zone points, targets,
 place) is a given, not an extra. Beyond the basics, the list is drawn up by first predicting what each record will be
@@ -100,7 +100,7 @@ We can see looking, trying and walking away; we can't see a thought.
 **Friends and settings**
 - Friend invited, joined through an invite, played with a friend; settings changed (controls, launch throw,
   crosshair, sound).
-- An optional thumbs up or down on the report card (a tap, no typing).
+- ~~An optional thumbs up or down on the report card~~ (out: [Alan 2026-12-05](../decisions/2026-12-05-telemetry-plan.md)).
 
 **Within Roblox's rules:** nothing personal: no names, no chat, nothing typed; Roblox's analytics only shows totals and
 groups, never one person. The per-player save keeps only game counts under the Roblox user ID, already linked so it can
