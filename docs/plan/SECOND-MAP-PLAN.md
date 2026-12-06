@@ -151,6 +151,13 @@ against the side walls, nothing under it. Its pictures: `views/hamster-cage-{fro
 the hole hollow (Tripo has no top slot, so the top is a build reference). Tripo filled the hole with a shallow dish;
 the build cuts it open and fits the real tube below.
 
+**Tripo is done (Alan, 2026-12-06):** nothing else in the room needs a 3D reference; every other piece is plain parts,
+a Creator Store pick or reused from the town. **The hamster stays the Creator Store one** (`139186729462383`, Alan:
+"it's a hamster"; it can't match the kid-built look and needn't). It is one mesh with no bones (4,940 triangles), so
+it can be rigged later: exported from Studio to Blender, bones and weights added, imported back as a skinned mesh,
+then animated; or moved as one piece (walk bob, pop up, duck), which may be enough inside the tubes. Before
+re-uploading a changed Creator Store mesh, check Roblox's rules for that.
+
 ## Every piece and how it gets made (proposal 2026-12-05, waiting on Alan's OK)
 Every piece in the sketch, searched in Roblox's free Creator Store (36 searches, top 8 free models each, judged by
 picture). Picks have no scripts. Picture of all picks: `.planning/second-map/store-picks.jpg`.
