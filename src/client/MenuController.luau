@@ -3,6 +3,7 @@ local Input=game:GetService("UserInputService")
 local GuiService=game:GetService("GuiService")
 local Root=game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Hangar=require(script.Parent.Hangar)
+local Report=require(script.Parent.Report)
 local Options=require(script.Parent.Options)
 local Tutorial=require(script.Parent.Tutorial)
 local Loading=require(script.Parent.Loading)
@@ -189,6 +190,7 @@ render=function()
   if current==mapScreen then mapScreen.float(state.fromDesk==true) end -- from the desk: just the map, over the live game
   if current==missionsScreen then missionsScreen.float(state.fromDesk==true) end -- the same for Missions (Alan 2026-12-04)
   if current then current.update(player,state.profile,snap);current.frame.Visible=true end
+  Report.screen(not current and "game" or key=="hangar" and hangarScreen.screen() or key) -- telemetry: seconds on each screen, shop visits
   FirstVisit.atMenu=current==board -- the arrow at Play shows only with nothing over the main menu
   -- Things unlocked and not yet opened: the backpack when the main menu shows (Alan 2026-11-11: not the in-match menu).
   if current and key=="home" and #Unlock.waiting(state.profile)>0 and not Tutorial.arriving then Unlock.offer(state.profile) end

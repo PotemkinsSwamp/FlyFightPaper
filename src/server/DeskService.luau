@@ -3,6 +3,7 @@ local Rules=require(Root.Shared.ServiceRules)
 local Config=require(Root.Generated.Gameplay).service
 local Builder=require(Root.Shared.BuilderModel)
 local Lines=require(Root.Shared.Lines)
+local Telemetry=require(script.Parent.Telemetry)
 local Service={};Service.__index=Service
 function Service.new(flight,profiles)
  local self=setmetatable({flight=flight,profiles=profiles},Service)
@@ -57,6 +58,7 @@ function Service:perform(p,action)
    participationId=p.id,padId=p.padKey or tostring(p.seat),sessionGeneration=profile.generation}
   local accepted=self.profiles:enqueue(p.player,{kind="refoldIntent",intentId=intent,fence=fence,loadout=loadout},nil,function(ok,reason)
    if not ok then
+    if reason=="insufficient_paper" then Telemetry.paperShort(p.player,"refold",Config.full_refold_paper-profile.paperMilli/1000) end
     if self:valid(p,life) then p.model:SetAttribute("Message",reason=="insufficient_paper" and "You need "..Config.full_refold_paper.." Paper. Repair and fresh planes are free." or "Refold unavailable");p.model:SetAttribute("ServiceBusy",false) end
     p.serviceBusy=false;return
    end

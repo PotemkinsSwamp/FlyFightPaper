@@ -41,6 +41,59 @@ function Spec.run()
 		assert(names.MatchDamage[3]:find("512%-1023$") and names.MatchPlace[2] == 3, "damage band, place")
 		assert(weapons.pellet and not weapons.wings_0, "weapons only")
 	end)
+	test("a shop visit is one funnel run: opened, looked, pressed Buy, bought; nothing outside a visit", function()
+		table.clear(Telemetry.recent)
+		local me = {} -- a stand-in player
+		local function steps()
+			local list = {}
+			for _, r in Telemetry.recent do if r[1] == "Shop" then table.insert(list, r[2]) end end
+			return table.concat(list, ",")
+		end
+		Telemetry.shopStep(me, 3) -- a fold card's Buy, no visit
+		assert(steps() == "", "no visit, no funnel")
+		Telemetry.report(me, "screen", "shop")
+		Telemetry.report(me, "screen", "customize") -- the same visit
+		Telemetry.report(me, "look", "wings_3", 12.7)
+		Telemetry.shopStep(me, 3)
+		Telemetry.shopStep(me, 3) -- a second press counts once
+		Telemetry.saved(me, { kind = "equipmentPurchase", catalogID = "wings_3" }, { paperMilli = 5000000, xpMilli = 0 }, { paperMilli = 3400000, xpMilli = 0 })
+		assert(steps() == "1,2,3,4", steps())
+		local looked
+		for _, r in Telemetry.recent do if r[1] == "ItemLooked" then looked = r end end
+		assert(looked and looked[2] == 12 and looked[3] == "Item - wings_3", "item looked")
+		Telemetry.report(me, "screen", "home") -- the visit ends, with the screens' seconds
+		Telemetry.report(me, "screen", "shop") -- a new visit starts at 1
+		assert(steps() == "1,2,3,4,1", steps())
+		local screens = 0
+		for _, r in Telemetry.recent do if r[1] == "ScreenSeconds" then screens += 1 end end
+		assert(screens == 3, "seconds for shop, customize and home")
+	end)
+	test("client reports are checked: unknown screens and items dropped, at most 40 a minute", function()
+		table.clear(Telemetry.recent)
+		local me = {}
+		Telemetry.report(me, "screen", "not a screen")
+		Telemetry.report(me, "look", "made_up_item", 5)
+		Telemetry.report(me, "look", "wings_3", 0 / 0)
+		Telemetry.report(me, "spend", "wings_3", 5)
+		assert(#Telemetry.recent == 0, "nothing kept")
+		for _ = 1, 60 do Telemetry.report(me, "look", "wings_3", 1) end
+		local looks = 0
+		for _, r in Telemetry.recent do if r[1] == "ItemLooked" then looks += 1 end end
+		assert(looks <= 40, looks .. " looks")
+	end)
+	test("a Range flight records each part not owned once; Paper short records how short", function()
+		table.clear(Telemetry.recent)
+		Telemetry.tried({}, { body = "body_standard", wings = "wings_3", weapon_mounts = { "pellet", "pellet", false } },
+			function(id) return id == "body_standard" end)
+		local tried = {}
+		for _, r in Telemetry.recent do if r[1] == "ItemTried" then table.insert(tried, r[3]) end end
+		table.sort(tried)
+		assert(table.concat(tried, ";") == "Item - pellet | How - range;Item - wings_3 | How - range", table.concat(tried, ";"))
+		table.clear(Telemetry.recent)
+		Telemetry.paperShort({}, "chest sticker", 37.4)
+		local r = Telemetry.recent[1]
+		assert(r[1] == "PaperShort" and r[2] == 37 and r[3] == "Item - chest sticker | 32-63", r[3])
+	end)
 	return output
 end
 return Spec

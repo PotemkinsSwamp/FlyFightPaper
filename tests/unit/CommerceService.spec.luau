@@ -42,7 +42,7 @@ local function fixture(options)
  function f.players:GetPlayerByUserId(id)
   if id==f.player.UserId and f.player.Parent==self then return f.player end
  end
- f.marketplace={calls={},owned=options.owned or {},PromptGamePassPurchaseFinished=signal()}
+ f.marketplace={calls={},owned=options.owned or {},PromptGamePassPurchaseFinished=signal(),PromptProductPurchaseFinished=signal()}
  function f.marketplace:UserOwnsGamePassAsync(userId,id)
   table.insert(self.calls,{kind="owns",userId=userId,id=id})
   if self.ownershipError then error("fake ownership failure") end
@@ -608,6 +608,17 @@ function Spec.run()
   local ok,why=f.commerce:prompt(f.player,"paper_jar");local call=f.marketplace.calls[1]
   assert(ok and why=="prompted" and #f.marketplace.calls==1 and call.kind=="product" and call.id==f:offer("paper_jar").productID)
   assert(f.profile.Data.paperJarMilli==1500000 and f.profile.Data.paperMilli==0 and #f.inputs==0)
+ end)
+ test("Roblox's box is recorded for analytics (shown, then bought or cancelled) and grants nothing",function()
+  local Telemetry=require(Server.Telemetry)
+  local f=fixture();f.profile.Data.paperJarMilli=1500000
+  table.clear(Telemetry.recent)
+  assert(f.commerce:prompt(f.player,"paper_jar"))
+  f.marketplace.PromptProductPurchaseFinished:Fire(f.player.UserId,f:offer("paper_jar").productID,false)
+  local seen={}
+  for _,r in Telemetry.recent do if r[1]=="RobuxBox" then table.insert(seen,r[3]) end end
+  assert(table.concat(seen,";")=="Item - paper_jar | Shown;Item - paper_jar | Cancelled",table.concat(seen,";"))
+  assert(f.profile.Data.paperMilli==0 and #f.inputs==0)
  end)
  test("disabled jar receipts wait for their saved grant and then honour a racing zero grant",function()
   local config=liveConfig();for _,offer in ipairs(config.products) do if offer.key=="paper_jar" then offer.enabled=false end end

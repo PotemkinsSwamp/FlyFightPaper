@@ -7,8 +7,13 @@ local Run = game:GetService("RunService")
 local Http = game:GetService("HttpService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Economy = require(Root.Shared.EconomyRules)
-local WEAPONS = {} -- (byGear also counts the plane's parts; the weapon records are weapons only)
-for _, w in require(Root.Generated.Catalog).weapons do WEAPONS[w.id] = true end
+local Looks = require(Root.Shared.LooksRules)
+local CatalogData = require(Root.Generated.Catalog)
+local WEAPONS, PARTS = {}, {} -- (byGear also counts the plane's parts; the weapon records are weapons only)
+for _, w in CatalogData.weapons do WEAPONS[w.id] = true end
+for _, list in { CatalogData.structures, CatalogData.weapons, CatalogData.utilities } do
+	for _, part in list do PARTS[part.id] = true end
+end
 
 local Telemetry = { recent = {} }
 local KEYS = { Enum.AnalyticsCustomFieldKeys.CustomField01.Name, Enum.AnalyticsCustomFieldKeys.CustomField02.Name,
@@ -84,8 +89,85 @@ local function economy(player, currency, delta, balance, op)
 		item and labels({ "Item - " .. tostring(item) }) or nil)
 end
 
+-- ===== The shop (plan step 2) and time on each menu screen =====
+-- A shop visit starts when the shop board, Customize or the chests open, and lasts until another screen; one Shop
+-- funnel run per visit. Buys outside a visit (fold card, report card) aren't in the funnel; their RobuxBox events are.
+-- Paper buys never show Roblox's box, so the box is the RobuxBox event, not a funnel step (a skipped step counts as done).
+local SHOP = { shop = true, customize = true, chests = true }
+local SCREENS = { game = true, home = true, pause = true, queued = true, settings = true, hangar = true, emotes = true,
+	missions = true, playtime = true, gift = true, range = true }
+for name in SHOP do SCREENS[name] = true end
+local STEPS = { "Opened shop", "Looked at an item", "Pressed Buy", "Bought" }
+local LIMIT = 40 -- client reports a minute per player; more are dropped (a stuck or cheating client can't flood the dashboard)
+local players = setmetatable({}, { __mode = "k" })
+local function state(player)
+	players[player] = players[player] or {}
+	return players[player]
+end
+local function item(id) return type(id) == "string" and (PARTS[id] or Looks.item(id) ~= nil) end
+
+function Telemetry.shopStep(player, step)
+	local visit = players[player] and players[player].shop
+	if not visit or step <= visit.step then return end
+	visit.step = step
+	keep({ "Shop", step, STEPS[step] })
+	if real(player) then pcall(Analytics.LogFunnelStepEvent, Analytics, player, "Shop", visit.id, step, STEPS[step]) end
+end
+
+function Telemetry.screen(player, name)
+	local s = state(player)
+	if s.screen == name then return end
+	if s.screen then Telemetry.event(player, "ScreenSeconds", math.floor(os.clock() - s.since), "Screen - " .. s.screen) end
+	s.screen, s.since = name, os.clock()
+	if not SHOP[name] then s.shop = nil
+	elseif not s.shop then
+		s.shop = { id = Http:GenerateGUID(false), step = 0 }
+		Telemetry.shopStep(player, 1)
+	end
+end
+
+-- The client's reports (TelemetryReport remote): a menu screen shown, or an item's card closed after `seconds`
+-- (an item the player doesn't own, tried on in Customize). Untrusted: names and items checked, rate capped.
+function Telemetry.report(player, kind, a, b)
+	local s = state(player)
+	local minute = os.clock() // 60
+	if s.minute ~= minute then s.minute, s.count = minute, 0 end
+	s.count += 1
+	if s.count > LIMIT then return end
+	if kind == "screen" and SCREENS[a] then Telemetry.screen(player, a)
+	elseif kind == "look" and item(a) and type(b) == "number" and b == b then
+		Telemetry.event(player, "ItemLooked", math.clamp(math.floor(b), 0, 600), "Item - " .. a)
+		Telemetry.shopStep(player, 2)
+	end
+end
+
+-- A Range build flown with parts the player doesn't own yet (HangarService); owns(id) answers for this player.
+function Telemetry.tried(player, loadout, owns)
+	local ids = { loadout.body, loadout.nose, loadout.wings, loadout.tail, loadout.utility }
+	for _, weapon in loadout.weapon_mounts or {} do if weapon then table.insert(ids, weapon) end end
+	local seen = {}
+	for _, id in ids do
+		if PARTS[id] and not seen[id] and not owns(id) then
+			seen[id] = true
+			Telemetry.event(player, "ItemTried", 1, "Item - " .. id, "How - range")
+		end
+	end
+end
+
+-- Roblox's purchase box for an offer: "Shown", then "Bought" or "Cancelled" (CommerceService). Bought ends a shop visit's run.
+function Telemetry.robuxBox(player, offerKey, what)
+	Telemetry.event(player, "RobuxBox", 1, "Item - " .. tostring(offerKey), what)
+	if what == "Bought" then Telemetry.shopStep(player, 4) end
+end
+
+-- A Paper buy refused for too little Paper: how short, and for what ("part <id>", "chest <id>", "refold").
+function Telemetry.paperShort(player, what, short)
+	Telemetry.event(player, "PaperShort", math.max(0, math.floor(short)), "Item - " .. what, Telemetry.band(short))
+end
+
 -- After a save change (ProfileRuntime:process): Paper and XP in or out, and a level reached with the matches it took.
 function Telemetry.saved(player, op, before, after)
+	if op.kind == "equipmentPurchase" or op.kind == "openChest" and op.source == "paper" then Telemetry.shopStep(player, 4) end
 	local paper = math.floor((after.paperMilli or 0) / Economy.MILLI) - math.floor((before.paperMilli or 0) / Economy.MILLI)
 	if paper ~= 0 then economy(player, "Paper", paper, math.floor(after.paperMilli / Economy.MILLI), op) end
 	local xp = math.floor((after.xpMilli or 0) / Economy.MILLI) - math.floor((before.xpMilli or 0) / Economy.MILLI)

@@ -4,6 +4,7 @@ local Root=game.ReplicatedStorage.FlyFightPaper
 local Rules=require(Root.Shared.CommerceRules)
 local EconomyConfig=require(Root.Generated.Economy)
 local Profile=require(script.Parent.ProfileService)
+local Telemetry=require(script.Parent.Telemetry)
 local Service={};Service.__index=Service
 local Decisions=Enum.ProductPurchaseDecision
 local POLL_SECONDS=0.1
@@ -29,8 +30,13 @@ function Service.new(profiles,deps)
  self.marketplace=deps.marketplace or game:GetService("MarketplaceService")
  self.players=deps.players or game:GetService("Players")
  self.marketplace.ProcessReceipt=function(info)return self:processReceipt(info)end
- self.marketplace.PromptGamePassPurchaseFinished:Connect(function(player,_,purchased)
+ self.marketplace.PromptGamePassPurchaseFinished:Connect(function(player,passID,purchased)
   if purchased then self:checkPasses(player) end
+  self:boxClosed(player,passID,purchased)
+ end)
+ self.marketplace.PromptProductPurchaseFinished:Connect(function(userID,productID,purchased)
+  local player=self.players:GetPlayerByUserId(userID)
+  if player then self:boxClosed(player,productID,purchased) end
  end)
  local function joined(player)
   task.spawn(function()
@@ -204,6 +210,12 @@ function Service:prompt(player,key)
   if offer.kind=="pass" then self.marketplace:PromptGamePassPurchase(player,offer.productID)
   else self.marketplace:PromptProductPurchase(player,offer.productID) end
  end)
+ if ok then pcall(Telemetry.robuxBox,player,key,"Shown") end
  return ok,ok and "prompted" or "marketplace_error"
+end
+-- Roblox's box closed (Telemetry's RobuxBox: bought or cancelled). Analytics only: receipts grant, never this.
+function Service:boxClosed(player,productID,purchased)
+ local offer=self.catalog.byID[productID]
+ if offer then pcall(Telemetry.robuxBox,player,offer.key,purchased and "Bought" or "Cancelled") end
 end
 return Service

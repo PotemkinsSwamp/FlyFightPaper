@@ -11,6 +11,7 @@ local EconomyConfig=require(Root.Generated.Economy)
 local JAR_LOW=("Your Paper jar breaks at %s Paper. Play a match to fill it."):format((tostring(EconomyConfig.paper_jar.min_break_paper):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")))
 local CommerceRules=require(Root.Shared.CommerceRules)
 local Playtime=require(Root.Shared.PlaytimeRules)
+local Telemetry=require(script.Parent.Telemetry)
 local PresetCount=require(Root.Generated.Gameplay).menus.saved_loadouts
 local Service={};Service.__index=Service
 function Service.new(flight,profiles,commerce,deps)
@@ -158,6 +159,8 @@ local function missionRewardText(reward)
 end
 
 function Service:handle(player,action,value)
+ -- The shop funnel's "Pressed Buy" (Telemetry: counted only inside a shop visit).
+ if action=="purchasePart" or action=="buyProduct" or action=="buyGift" or action=="openChest" and type(value)=="table" and value.source=="paper" then Telemetry.shopStep(player,3) end
  if action=="giftCheck" then self:giftCheck(player,value);return end
  if action=="buyGift" then self:buyGift(player,value);return end
  if action=="giftSeen" then self.profiles:giftSeen(player,value);return end
@@ -200,6 +203,8 @@ function Service:handle(player,action,value)
   if not ok then self:message(player,reason=="two weapon types per plane" and "Two weapon types per plane: one for left click, one for right click." or "That plane can't be built. Check capacity and mount types.");return end
   self:enqueue(player,{kind="rangePreset",slot=value.slot,name=profile.rangePresets[value.slot].name,loadout=loadout},function(saved)
    if not saved then self:message(player,"Loadout could not be saved.");return end
+   local level=Economy.levelForXP(profile.xpMilli)
+   pcall(Telemetry.tried,player,loadout,function(id) return self.catalog:owns(profile.ownership,id,level) end)
    local p=self.flight.pilots[player]
    if p and p.pin then
     player:SetAttribute("RangeSlot",value.slot);self.flight:refold(p,loadout)
@@ -219,7 +224,10 @@ function Service:handle(player,action,value)
  elseif action=="purchasePart" then
   if type(value)~="string" or not self.catalog:get(value) then return end
   local legal,reason=Economy.validateEquipmentPurchase(Schema.economicView(profile),self.catalog,value,"preview")
-  if not legal then self:message(player,reason.code=="level_locked" and "Reach the required level first." or "You need more Paper.");return end
+  if not legal then
+   if reason.code=="insufficient_paper" then Telemetry.paperShort(player,"part "..value,self.catalog:get(value).paper_price-profile.paperMilli/Economy.MILLI) end
+   self:message(player,reason.code=="level_locked" and "Reach the required level first." or "You need more Paper.");return
+  end
   self:enqueue(player,{kind="equipmentPurchase",catalogID=value},function(ok)
    self:message(player,ok and "Part unlocked. You can use it on every legal mount." or "Part purchase was not completed.")
   end)
@@ -235,6 +243,7 @@ function Service:handle(player,action,value)
    elseif result=="stale_chest" then
     if self.onAnswer then self.onAnswer(player) end
    else
+    if result=="insufficient_paper" then Telemetry.paperShort(player,"chest "..value.chest,Looks.chest(value.chest).cost-profile.paperMilli/Economy.MILLI) end
     local reasons={no_paid_chest="You have no purchased chest of this kind.",no_earned_chest="You have no earned chest of this kind.",insufficient_paper="You need more Paper.",
      chest_paper_unavailable="You can earn this chest by playing matches."}
     self:message(player,reasons[result] or "The chest could not open. Try again.")

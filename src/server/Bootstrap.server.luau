@@ -32,6 +32,10 @@ local combat = require(script.Parent.CombatService).new(flight)
 local bots=require(script.Parent.BotService).new(flight, combat)
 local profiles=require(script.Parent.ProfileRuntime).new(flight.catalog)
 local commerce=require(script.Parent.CommerceService).new(profiles)
+-- The client's telemetry reports (menu screens shown, items looked at): Telemetry checks and caps them.
+local telemetry=require(script.Parent.Telemetry)
+local report=Instance.new("RemoteEvent");report.Name="TelemetryReport";report.Parent=root
+report.OnServerEvent:Connect(function(player,kind,a,b) pcall(telemetry.report,player,kind,a,b) end)
 local desks=require(script.Parent.DeskService).new(flight,profiles)
 local rounds=require(script.Parent.RoundRuntime).new(flight,combat,bots,profiles,commerce)
 local props=require(script.Parent.PropsService).new(flight.room)

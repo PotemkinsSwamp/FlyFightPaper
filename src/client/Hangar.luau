@@ -15,6 +15,7 @@ local Customize = require(script.Parent.HangarCustomize)
 local PlaneLooks = require(script.Parent.PlaneLooks)
 local HangarTrailPreview = require(script.Parent.HangarTrailPreview)
 local HangarWidgets = require(script.Parent.HangarWidgets)
+local Report = require(script.Parent.Report)
 local Hangar = {}
 
 -- Studio dev mode: every part counts as owned at the level cap, and "Fly this build" sends the draft straight
@@ -600,10 +601,19 @@ function Hangar.new(playerGui, api)
 		if fly then api.flown() end
 	end
 
+	-- The screen's name for telemetry (Report): the Range's hangar is practice, not a shop.
+	local function screenName() return state.range and "range" or state.page == "customize" and "customize" or "hangar" end
 	render = function()
 		ui.begin()
 		shelf.frame.Visible, classShelf.frame.Visible = state.page == "shelf" and not state.classes, state.page == "shelf" and state.classes == true
 		if not profile then ui.finish(); return end
+		-- Telemetry (Report): the page shown, and a card tried on that isn't yours yet (not in the Range: practice).
+		local part, look = state.trying, not state.trying and state.tryLook
+		local tried = state.page == "customize" and not state.range and (part or look)
+		local owned = part and Catalog:owns(profile.ownership, part.id, player:GetAttribute("Level") or 1)
+			or look and profile.looks and profile.looks.owned[look.id] == true
+		Report.looking(tried and not owned and tried.id or nil)
+		if cover.Visible then Report.screen(screenName()) end
 		local range = state.range and profile.rangePresets ~= nil
 		local classes = state.classes and not range
 		local builds = range and profile.rangePresets or profile.presets
@@ -691,7 +701,7 @@ function Hangar.new(playerGui, api)
 		ui.finish()
 	end
 
-	local self = { frame = cover }
+	local self = { frame = cover, screen = screenName }
 	-- The Hangar Tour (TutorialLessons) watches what the player does here (page, tab, picked build, spot, draft) and
 	-- can turn back to the binder or close it. ponytail: there is one Hangar screen, so a module field is enough.
 	Hangar.tour = { state = state, render = function() render() end, close = function() api.flown() end }

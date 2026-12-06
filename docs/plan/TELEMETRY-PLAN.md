@@ -66,8 +66,10 @@ rate, errors, icon shown versus clicked.
 1. **Built 2026-12-05** ([what is sent](../systems/economy-and-shop.md#measurement)): the per-match numbers, weapon folds,
    damage and seconds, Paper and XP records, levels reached (with matches played, not minutes). Shots and hits per
    weapon come with step 3.
-2. Shop funnel, item looks and tries, Paper shortfall (shop live).
-3. Time on screens, idle, zones, leaving, joins; rewards; friends; settings.
+2. **Built 2026-12-06** ([what is sent](../systems/economy-and-shop.md#measurement)): the Shop funnel (4 steps; Roblox's
+   box is the RobuxBox event, since Paper buys never show it), ItemLooked, ItemTried (Range flights), PaperShort.
+   Seen in Play: screens, a shop visit, a look, a too-dear part; the Robux box by unit test only (the shop isn't live).
+3. Time on screens (menu screens done in step 2), idle, zones, leaving, joins; rewards; friends; settings.
 4. A small reader for the dashboard numbers, once Alan makes an Open Cloud key with analytics read.
 
 ## Alan's answers
