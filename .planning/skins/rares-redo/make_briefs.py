@@ -1,0 +1,87 @@
+"""Codex picture briefs for the four Rares' redo (Alan 2026-12-06: "painted by Codex"). One picture per brief.
+    python make_briefs.py   -> brief-<job>.txt here"""
+import pathlib
+
+HERE = pathlib.Path(__file__).parent
+NO_TOOLS = ("Use your image generation tool only. The picture you generate is collected by hand afterwards: do NOT run "
+            "shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy "
+            "files. One generated picture is the whole job.\n\n")
+SAFE = ("\n\nKeep it plain: no letters, numbers or words anywhere, no crosses with bent arms, no square spirals, no "
+        "hooked or bent shapes in pairs, no paired lightning bolts, no swirls that all turn the same way round a middle.")
+DONE = "\n\nWhen done, say in one line that the picture is generated."
+SURFACE = ("Draw ONE square picture, 1024 x 1024, seen flat and straight down, evenly lit, filling the whole picture edge "
+           "to edge with no border, no frame, no perspective and no shadows. It is printed on a paper plane in a Roblox "
+           "game (teens and adults play), so it must look rich, hand-made and desirable, never like flat vector clip art. ")
+SHEET = ("Draw ONE picture, 1536 x 1024, on a fully TRANSPARENT background (no paper, no ground, no shadows under the "
+         "items). Each item alone and complete, with at least 60 pixels of empty transparent space around every item, "
+         "nothing touching or overlapping. Same painted, hand-made look as described. ")
+
+JOBS = {
+    "tm-surface": SURFACE +
+        "An old pirate treasure map, BUSY and HAND-DRAWN in brown and black ink with soft watercolour washes on aged "
+        "parchment: tea stains, darker scorched patches, worn creases, faint ink grid lines. Fill the whole picture with "
+        "detail at many sizes: several islands with wiggly hand-inked coastlines and hatching along the shores, little "
+        "inked mountains and palm trees, a jungle patch, a small sailing ship, a sea serpent's humps in the water, a "
+        "whale, rows of little wave marks, rocky reefs as dots, a tiny lighthouse, a cave mouth, rope-like borders round "
+        "a couple of islands. Water a faded blue-green wash, land warm tan and olive. Detail spread evenly so no part is "
+        "empty. Do NOT draw a compass, a red X, or any dotted route line (they are added separately)." + SAFE + DONE,
+    "tm-pieces": SHEET +
+        "Four items, in the same hand-inked, watercolour-on-parchment pirate map style, spread across the picture:\n"
+        "1. A round compass rose seen straight on, about 420 px across: a ring of fine ink lines round the outside, eight "
+        "straight points (four long dark brown points straight up, down, left and right, four shorter tan points on the "
+        "diagonals), every point a plain straight-sided spike, perfectly symmetric, a small round middle. Its own aged "
+        "parchment disc behind it.\n"
+        "2. A compass needle alone, about 380 px long, standing straight up: a thin straight diamond needle, the top half "
+        "painted red, the bottom half dark iron, a small round gold pin in the middle. Perfectly straight and symmetric.\n"
+        "3. A big red X painted with two thick confident brush strokes crossing at the middle, about 300 px across, "
+        "straight strokes with slightly rough dry-brush ends, deep red.\n"
+        "4. A small glowing gold spark of light, about 180 px across: a soft round warm glow, brightest white-gold in the "
+        "middle fading to orange at the edge, no rays." + SAFE + DONE,
+    "chrome-surface": SURFACE +
+        "Polished liquid CHROME, a true MIRROR finish like the bonnet of a show car or a chrome motorbike tank: almost "
+        "black deep areas and sharp brilliant white highlights with crisp edges, and in the mirror you see a warped, "
+        "stretched reflection of a bright INDOOR room (the light of tall windows bent into curving bands, long ceiling "
+        "lights curved into arcs, dark blurred shapes of furniture), all flowing and bending like molten metal. Cool "
+        "silver-blue greys. Along the edges of the brightest highlights only, a thin oily rainbow sheen (blue, violet, "
+        "gold) like heat-tinted metal; everywhere else pure silver. No sky, no clouds, no horizon, no people." + SAFE + DONE,
+    "chrome-flow": SURFACE +
+        "The REFLECTION in a stretch of molten liquid chrome, as if a mirror were melting and flowing: long smooth "
+        "curving bands of brilliant white light and deep black, stretched mostly up and down the picture and bending "
+        "like ripples in liquid mercury, with the soft warped shapes of an indoor room's windows and ceiling lights "
+        "pulled into the bands. Silver-grey midtones, crisp edges on the brightest bands. A very thin rainbow sheen "
+        "(blue, violet, gold) only right along the edges of the brightest bands. No sky, no clouds, no horizon." + SAFE + DONE,
+    "cherry-surface": SURFACE +
+        "Cherry blossom branches painted in rich Japanese ink and watercolour on deep navy-blue night paper. Thick, "
+        "gnarled, clearly visible dark brown-black BRANCHES cross the whole picture from many sides, splitting into "
+        "many smaller twigs, with bark texture and highlights so they read from far away. Along the branches, RICH "
+        "clusters of cherry blossoms: many five-petal flowers in several pinks from pale blush to deep rose, darker "
+        "pink centres with tiny yellow stamens, half-open flowers and round buds, some flowers seen side-on, a few "
+        "loose petals between. Blossoms are big and full, roughly a fifteenth of the picture across, crowded in clusters "
+        "with navy sky showing between the branches. Soft glow round the pale blossoms. No moon, no birds." + SAFE + DONE,
+    "cherry-petals": SHEET +
+        "Fourteen single loose cherry blossom PETALS, each painted in soft watercolour, each about 120 to 170 px long, in "
+        "different pinks from pale blush to deep rose with a slightly darker base and a small notch in the rounded tip, "
+        "some curled, some flat, each turned a different way, laid out in a loose grid of rows across the picture." + SAFE + DONE,
+    "graffiti-surface": SURFACE +
+        "Real SPRAY-PAINT street art sprayed on a dark grey concrete wall, as if photographed flat: everything has the "
+        "soft fuzzy misted edges of aerosol paint, fine speckled overspray haloes, colour fading where the can moved fast, "
+        "and a few paint runs dripping down. Big bold sprayed shapes with no letters: fat swooshing arrows, sprayed "
+        "five-point stars, bubbly cloud shapes with black sprayed outlines and white sprayed highlights, a sprayed crown, "
+        "sprayed circles and dots, a stencil-sprayed paper plane, layered over each other in hot pink, electric cyan, "
+        "sunny yellow, lime green, violet and orange. Busy, layered, cool, like a real hall-of-fame wall, with some bare "
+        "concrete texture showing between." + SAFE + DONE,
+    "graffiti-pieces": SHEET +
+        "Eight items sprayed with real aerosol spray paint, all with soft fuzzy misted edges and speckled overspray, no "
+        "hard vector edges:\n"
+        "1-3. Three big sprayed BURSTS, each about 380 px across: a puff of thick sprayed colour with a soft misted halo "
+        "and fine overspray speckles round it, a brighter middle where the paint is thickest, two or three short runs "
+        "dripping down from its lower edge. One hot pink, one electric cyan, one sunny yellow.\n"
+        "4-8. Five single vertical paint RUNS (drips), each about 40 px wide and 200 to 320 px long, running straight "
+        "down from a small sprayed blot at the top to a round drop at the bottom, in hot pink, cyan, yellow, lime green "
+        "and violet." + SAFE + DONE,
+}
+
+if __name__ == "__main__":
+    for job, text in JOBS.items():
+        (HERE / f"brief-{job}.txt").write_text(text, encoding="utf-8")
+    print(len(JOBS), "briefs")

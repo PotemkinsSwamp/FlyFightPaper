@@ -1,0 +1,5 @@
+Draw ONE picture, 1536 x 1024, on a fully TRANSPARENT background (no paper, no ground, no shadows under the items). Each item alone and complete, with at least 60 pixels of empty transparent space around every item, nothing touching or overlapping. Same painted, hand-made look as described. Fourteen single loose cherry blossom PETALS, each painted in soft watercolour, each about 120 to 170 px long, in different pinks from pale blush to deep rose with a slightly darker base and a small notch in the rounded tip, some curled, some flat, each turned a different way, laid out in a loose grid of rows across the picture.
+
+Keep it plain: no letters, numbers or words anywhere, no crosses with bent arms, no square spirals, no hooked or bent shapes in pairs, no paired lightning bolts, no swirls that all turn the same way round a middle.
+
+When done, say in one line that the picture is generated.

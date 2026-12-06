@@ -11,7 +11,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage, special
 sys.path.insert(0, str(Path(__file__).resolve().parent)); import skin_sheets as S
-from skin_sheets import N, SS, K, px, py, rgb, noise, OUT
+from skin_sheets import N, SS, K, px, py, rgb, noise, OUT, page
+import colorsys
 
 def step(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def mix(a, b, t): return a + (b - a) * t[..., None]
@@ -300,146 +301,106 @@ def shrink(im, w, h):
     return np.where((al > 0.5)[..., None], a[..., :3], np.clip(bled, 0, 1)), al
 def sprite(n): y, x = (np.mgrid[0:n, 0:n] + 0.5 - n / 2) / (n / 2); return x, y           # -1..1 across a square picture, y down
 
-def treasure_map():
-    """Aged parchment (concept rare-3): stains, burnt patches, a faint map grid, inked coastlines, a dotted route over the
-    body to a red X on the right wing, a compass rose on the left wing. Layers: the rose's needle turns; a glowing ink
-    spark runs the route leg by leg (the game cannot draw a line bit by bit); the X pulses red (the sheet's glow)."""
-    X, Z, top = S.X, S.Z, S.TOP; ink = rgb("#4A2A14")
-    col = ramp(noise(140, 201, 3), [(0, "#B4844A"), (0.5, "#D8B276"), (1, "#EDD5A2")]) * (0.86 + 0.22 * noise(45, 202, 2))[..., None]
-    col = mix(col, rgb("#5C3A1C"), 0.6 * step(0.66, 0.86, noise(100, 203, 3)))           # burnt, stained patches
-    isl = noise(230, 204, 3); col = mix(col, rgb("#B7AE72"), 0.45 * step(0.6, 0.62, isl))  # land a little greener
-    grid = (np.abs((X / 2.5) % 1 - 0.5) > 0.488) | (np.abs((Z / 2.5) % 1 - 0.5) > 0.488)
-    col = mix(col, ink, 0.25 * grid); col = S.pick(np.abs(isl - 0.6) < 0.0045, ink, col)
-    run, dash = 0.0, np.zeros(px.shape, bool)
-    for (a, b), (c, d) in zip(MAP_PATH, MAP_PATH[1:]):
-        dist, s = seg_dist(X, Z, a, b, c, d); dash |= top & (dist < 0.08) & (((run + s) / 0.42) % 1 < 0.55); run += np.hypot(c - a, d - b)
-    col = S.pick(dash, rgb("#7A1E12"), col)
-    u, w = X - MAP_PATH[-1][0], Z - MAP_PATH[-1][1]; r1, r2 = (u + w) / 1.414, (u - w) / 1.414
-    xmark = top & (((np.abs(r1) < 0.12) & (np.abs(r2) < 0.6)) | ((np.abs(r2) < 0.12) & (np.abs(r1) < 0.6)))
-    col = S.pick(xmark, rgb("#D0241C"), col)
-    rx, rz = X - MAP_ROSE[0], Z - MAP_ROSE[1]; rr, ang = np.hypot(rx, rz), np.arctan2(rz, rx)
-    k = np.round(ang / (np.pi / 4)); tip = np.where(k % 2 == 0, 1.05, 0.62); t = np.abs(ang - k * np.pi / 4) / (np.pi / 8)
-    rose = top & (rr < tip - (tip - 0.16) * t)                                             # 4 long points dark, 4 short light: no turning handedness
-    col = S.pick(rose, np.where((k % 2 == 0)[..., None], rgb("#5A3418"), rgb("#B07A40")), col)
-    col = S.pick(top & ((np.abs(rr - 1.2) < 0.035) | (np.abs(rr - 1.34) < 0.02)), ink, col)
-    save("treasure_map", col); save("treasure_map-glow", xmark.astype(np.float32))
-    x, y = sprite(512); body = np.abs(x) / 0.13 + np.abs(y) / 0.9 < 1; pin = np.hypot(x, y) < 0.08
-    c = np.where(pin[..., None], rgb("#E8C35A"), np.where((y < 0)[..., None], rgb("#D0241C"), rgb("#23262E")))
-    save("treasure_map-needle", c, (body | pin).astype(np.float32))
-    x, y = sprite(256); al = np.clip(np.exp(-(x * x + (y + 0.45) ** 2) / 0.02) * 1.6, 0, 1)
-    for i, yy in enumerate((-0.12, 0.18, 0.46)): al = np.maximum(al, np.exp(-(x * x + (y - yy) ** 2) / (0.006 * (1 - 0.25 * i))) * (0.9 - 0.25 * i))
-    save("treasure_map-spark", ramp(np.clip(al, 0, 1), [(0, "#E07A20"), (0.6, "#FFC84A"), (1, "#FFF6D0")]), al * step(1.0, 0.85, np.maximum(np.abs(x), np.abs(y))))
+def cut(name, join=24, least=2000):
+    """The items Codex painted alone on a see-through sheet (assets/models/planes/skins/source/<name>.png), each cut by
+    its own see-through edge: spray specks within `join` px of an item stay with it. Top row first, left to right.
+    Returns RGBA float pictures (0..1)."""
+    im = np.asarray(Image.open(OUT / "source" / (name + ".png")).convert("RGBA"), np.float32) / 255; al = im[..., 3]
+    groups, count = ndimage.label(ndimage.binary_dilation(al > 0.04, iterations=join))
+    boxes = [b for i, b in enumerate(ndimage.find_objects(groups), 1) if (al[b] > 0.04).sum() >= least]
+    boxes.sort(key=lambda b: (round((b[0].start + b[0].stop) / 2 / 250), (b[1].start + b[1].stop) / 2))
+    return [im[b] for b in boxes]
+def stamp(col, piece, cx, cz, size, mask=None):
+    """A painted piece laid flat on the TOP view: its middle at plane studs (cx, cz), its longer side `size` studs, upright
+    = towards the nose. Returns the new colour and the piece's own see-through-ness on the sheet (0..1)."""
+    h, w = piece.shape[:2]; n = max(h, w); s = size / n; piece = np.dstack((piece[..., :3] * piece[..., 3:], piece[..., 3]))  # premultiplied: no dark edge
+    v, u =(S.Z - cz) / s + h / 2 - 0.5, (S.X - cx) / s + w / 2 - 0.5
+    inside = S.TOP & (u > -1) & (v > -1) & (u < w) & (v < h) & (True if mask is None else mask)
+    got = np.stack([ndimage.map_coordinates(piece[..., c], [v[inside], u[inside]], order=1, mode="constant") for c in range(4)], -1)
+    a = np.zeros(S.X.shape, np.float32); a[inside] = got[:, 3]
+    over = np.zeros(S.X.shape + (3,), np.float32); over[inside] = got[:, :3] / np.maximum(got[:, 3:], 1e-4) * (got[:, 3:] > 0)
+    return mix(col, over, a), a
+def alone(piece, n, room=0.9):
+    """A cut piece centred on its own square see-through picture `n` px wide, filling `room` of it (for a layer the game
+    turns or places); colour is spread into the see-through pixels so edges get no dark fringe."""
+    h, w = piece.shape[:2]; k = room * n / max(h, w)
+    im = Image.fromarray((piece * 255 + 0.5).astype(np.uint8), "RGBA").resize((max(1, round(w * k)), max(1, round(h * k))), Image.LANCZOS)
+    canvas = Image.new("RGBA", (n, n), (0, 0, 0, 0)); canvas.paste(im, ((n - im.width) // 2, (n - im.height) // 2)); return shrink(canvas, n, n)
 
-CHROME = [(0, "#030406"), (0.25, "#15191F"), (0.45, "#3C4550"), (0.495, "#6A7684"), (0.5, "#FFFFFF"), (0.53, "#E4EAF0"), (0.7, "#9AA5B2"), (0.85, "#5D6774"), (1, "#B7C0CB")]   # dark floor, a sharp bright horizon, soft light above
-OIL = [(0, "#3A6CFF"), (0.5, "#A04AE0"), (1, "#E8B84A")]
-def liquid(phase, warp):
-    """Mirror metal: sharp bright and black reflection bands (no sky: Alan, "we're inside buildings"), with an oil-slick
-    tint only in a thin fringe just under each bright band's edge, so it never reads as Holographic's rainbow bands."""
-    b = 0.5 + 0.5 * np.sin(2 * np.pi * (phase + warp))
-    return mix(ramp(b, CHROME), ramp((phase * 2.3 + warp) % 1, OIL), 0.55 * np.exp(-((b - 0.49) / 0.03) ** 2)), b
+def scatter(pieces, n, count, lo, hi, seed, turn=True):
+    """A see-through picture n px square that repeats top to bottom: `count` painted pieces dropped at random, each
+    `lo`..`hi` px on its longer side and turned at random (turn=False: upright, for drips); a piece crossing the bottom
+    carries on at the top."""
+    rng = np.random.default_rng(seed); im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    for _ in range(count):
+        p = pieces[rng.integers(len(pieces))]; h, w = p.shape[:2]; k = rng.uniform(lo, hi) / max(h, w)
+        one = Image.fromarray((p * 255 + 0.5).astype(np.uint8), "RGBA").resize((max(1, round(w * k)), max(1, round(h * k))), Image.LANCZOS)
+        if turn: one = one.rotate(rng.uniform(0, 360), expand=True, resample=Image.BICUBIC)
+        x, y = rng.integers(0, n), rng.integers(0, n)
+        for wrap in (-n, 0, n): im.alpha_composite(one, (int(x - one.width / 2), int(y + wrap - one.height / 2)))
+    return shrink(im, n, n)
+def lum(c): return c[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
+
+def treasure_map():
+    """A busy hand-drawn pirate map painted by Codex (2026-12-06 redo; Alan on the code-drawn first try: "isn't busy
+    enough ... it totally looks like you used SVG"); its compass rose, needle, red X and spark painted alone on a
+    see-through sheet. Code only places them and inks the dotted route (it must run where the spark runs). Layers: the
+    needle turns; the spark runs the route leg by leg; the X pulses red (the sheet's glow)."""
+    col = page("treasure_map-surface"); X, Z, top = S.X, S.Z, S.TOP
+    p = cut("treasure_map-pieces")
+    needle = max(p, key=lambda q: q.shape[0] / q.shape[1]); rest = [q for q in p if q is not needle]
+    spark = min(rest, key=lambda q: (q[..., 3] > 0.5).sum()); rest = [q for q in rest if q is not spark]
+    xmark = max(rest, key=lambda q: float((q[..., 0] - q[..., 2])[q[..., 3] > 0.5].mean())); rose = next(q for q in rest if q is not xmark)
+    run, dash = 0.0, np.zeros(X.shape, np.float32); wob = 0.06 * (noise(60, 205, 2) - 0.5)   # a hand's wobble along the line
+    legs = list(zip(MAP_PATH, MAP_PATH[1:]))
+    for i, ((a, b), (c, d)) in enumerate(legs):
+        dist, s = seg_dist(X + wob, Z + wob, a, b, c, d); length = np.hypot(c - a, d - b)
+        on = (((run + s) / 0.42) % 1 < 0.55) & ((s < length - 0.75) if i == len(legs) - 1 else True)   # stops short of the X
+        dash = np.maximum(dash, top * on * step(0.14, 0.09, dist)); run += length
+    ink = rgb("#6A1A10") * (0.75 + 0.45 * noise(10, 206, 2))[..., None]
+    col = mix(col, ink, dash * (0.7 + 0.3 * noise(25, 207, 2)))
+    col, _ = stamp(col, rose, *MAP_ROSE, 2.9)
+    col, x_on = stamp(col, xmark, *MAP_PATH[-1], 1.45)
+    save("treasure_map", col); save("treasure_map-glow", np.clip(x_on * 1.2, 0, 1))
+    save("treasure_map-needle", *alone(needle, 512, 0.92))
+    save("treasure_map-spark", *alone(spark, 256, 0.95))
+
 def chrome():
-    """Dark mirror chrome. Layers: the reflection bands flow back like liquid metal; a faster layer of highlights slides
-    and sways over them so the bands seem to warp; sharp sparkles pop on the folds now and then."""
-    save("chrome", liquid(0.06 * S.Z + 0.04 * S.X, 1.3 * (noise(320, 211, 3) - 0.5))[0])     # broad areas, not stripes (the first try read as zebra)
-    y, x = np.mgrid[0:N, 0:N] + 0.5
-    for name, seed, bands, part in (("flow", 212, 1, False), ("shine", 213, 2, True)):
-        c, b = liquid(bands * y / N + 0.2 * x / N, 1.4 * (tnoise(N, N, 260, seed, (1.3, 0.9)) - 0.5))   # repeats top to bottom
-        save("chrome-" + name, squash(c), squash(step(0.48, 0.5, b) * (1 - step(0.62, 0.75, b)) * 0.9 if part else np.ones((N, N), np.float32)))
+    """Mirror chrome painted by Codex (2026-12-06 redo; Alan: "it doesn't look like chrome ... it's supposed to look like a
+    mirror", no sky: "we're inside buildings"): liquid metal reflecting a warped room. Layers: the painted reflection
+    flows back (repeating: the painting over its own mirror image); its brightest bands, flipped, slide faster and sway
+    so the reflection seems to warp; sharp sparkles pop on the folds now and then."""
+    save("chrome", page("chrome-surface"))
+    flow = np.asarray(Image.open(OUT / "source" / "chrome-flow.png").convert("RGB"), np.float32) / 255
+    a = np.asarray(Image.fromarray((np.concatenate((flow, flow[::-1])) * 255 + 0.5).astype(np.uint8)).resize((N, N), Image.LANCZOS), np.float32) / 255
+    save("chrome-flow", squash(a), squash(np.ones((N, N), np.float32)))
+    b = a[:, ::-1]; save("chrome-shine", squash(b), squash(step(0.72, 0.9, lum(b)) * 0.9))
     x, y = sprite(256)
     star = np.exp(-np.abs(x) / 0.045) * np.exp(-np.abs(y) / 0.7) + np.exp(-np.abs(y) / 0.045) * np.exp(-np.abs(x) / 0.7) + np.exp(-(x * x + y * y) / 0.02)
     save("chrome-sparkle", np.ones((256, 256, 3), np.float32), np.clip(star, 0, 1) * step(1.0, 0.85, np.maximum(np.abs(x), np.abs(y))))
 
-def petal(d, cx, cy, r, ang, fill):
-    """A cherry petal (teardrop with a nick in its round end) drawn on ImageDraw d."""
-    t = np.linspace(0, 2 * np.pi, 28, endpoint=False); lx = r * (0.5 + 0.5 * np.cos(t)); ly = 0.34 * r * np.sin(t) * (1 + 0.35 * np.cos(t))
-    lx = np.where(np.cos(t) > 0.97, lx - 0.14 * r, lx)
-    d.polygon(list(zip(cx + lx * np.cos(ang) - ly * np.sin(ang), cy + lx * np.sin(ang) + ly * np.cos(ang))), fill=fill)
-def blossom_layer(n, count, rmin, rmax, seed):
-    """A see-through picture of loose falling petals that repeats top to bottom (drawn twice as big, then shrunk)."""
-    from PIL import ImageDraw
-    rng, Q = np.random.default_rng(seed), 2; im = Image.new("RGBA", (N * Q, n * Q), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    for _ in range(count):
-        x, y, r, a = rng.uniform(0, N), rng.uniform(0, n), rng.uniform(rmin, rmax), rng.uniform(0, 6.3)
-        fill = tuple(int(255 * v) for v in rgb(rng.choice(["#F6A6C8", "#FFC4DA", "#EE8DB6"]))) + (255,)
-        for wrap in (-n, 0, n): petal(d, x * Q, (y + wrap) * Q, r * Q, a, fill)
-    return shrink(im, N, n)
 def cherry_blossom():
-    """Pink cherry blossoms on dark navy branches (concept rare-2). The blossoms glow softly (the sheet's glow breathes);
-    two layers of loose petals drift nose to tail at different speeds, swaying."""
-    from PIL import ImageDraw
-    rng, Q = np.random.default_rng(221), SS; im = Image.new("RGBA", (N * Q, N * Q), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    bx = 16 + K * (0 - S.X0)                                                               # the body's middle on the TOP view (sheet px)
-    flowers = []
-    def branch(x, y, ang, length, width):
-        pts = [(x, y)]
-        for i in range(int(length / 18)):
-            ang += rng.uniform(-0.35, 0.35); x += 18 * np.cos(ang); y += 18 * np.sin(ang); pts.append((x, y))
-            if rng.random() < 0.28: flowers.append((x + rng.uniform(-14, 14), y + rng.uniform(-14, 14)))
-            if rng.random() < 0.12 and width > 3: branch(x, y, ang + rng.choice([-1, 1]) * rng.uniform(0.5, 0.9), length * 0.35, width * 0.6)
-        flowers.append((x, y))
-        for i in range(len(pts) - 1):
-            w = max(2, width * (1 - i / len(pts))); d.line([(pts[i][0] * Q, pts[i][1] * Q), (pts[i + 1][0] * Q, pts[i + 1][1] * Q)], fill=(40, 26, 30, 255), width=int(w * Q))
-    for y0 in np.arange(60, 680, 95):                                                      # out from the body across both wings
-        for side in (-1, 1): branch(bx + side * 30, y0 + rng.uniform(-20, 20), (0 if side > 0 else np.pi) + side * rng.uniform(0.05, 0.4), rng.uniform(140, 300), 8)
-    for y0 in (120, 330, 520): branch(S.SPLIT_X + 30, y0, rng.uniform(-0.2, 0.2), 230, 7)  # the side view
-    for x0 in (120, 380, 640): branch(x0, S.SPLIT_Y + 40, rng.uniform(-0.3, 0.3), 160, 6)   # the front view
-    for fx, fy in flowers:
-        r = rng.uniform(17, 26); a0 = rng.uniform(0, 6.3); base = rgb(rng.choice(["#F6A6C8", "#FFC4DA", "#F28DBA"]))
-        for k in range(5): petal(d, fx * Q, fy * Q, r * Q, a0 + k * 2 * np.pi / 5, tuple(int(255 * v) for v in base) + (255,))
-        d.ellipse([(fx - r * 0.28) * Q, (fy - r * 0.28) * Q, (fx + r * 0.28) * Q, (fy + r * 0.28) * Q], fill=(201, 64, 122, 255))
-        for k in range(5):
-            sx, sy = fx + r * 0.42 * np.cos(a0 + 0.6 + k * 1.2566), fy + r * 0.42 * np.sin(a0 + 0.6 + k * 1.2566)
-            d.ellipse([(sx - 2) * Q, (sy - 2) * Q, (sx + 2) * Q, (sy + 2) * Q], fill=(255, 224, 122, 255))
-    over = np.asarray(im, np.float32) / 255
-    navy = mix(rgb("#111834") + np.zeros(px.shape + (3,)), rgb("#22305E"), 0.6 * noise(160, 222, 3))
-    col = mix(navy, over[..., :3], over[..., 3]); pink = over[..., 3] * (over[..., 0] > 0.6)
-    save("cherry_blossom", col); save("cherry_blossom-glow", pink * 0.7)
-    for name, count, rmin, rmax, seed in (("petals-slow", 70, 15, 22, 223), ("petals-fast", 26, 24, 32, 224)):
-        c, a = blossom_layer(N, count, rmin, rmax, seed); save("cherry_blossom-" + name, squash(c), squash(a))
+    """Cherry blossoms on dark branches over navy night paper, painted by Codex (2026-12-06 redo; Alan: "you can't even
+    see the branches, and the cherry blossoms look very bland"). The pale blossoms glow softly (the sheet's glow
+    breathes); two layers of Codex's loose painted petals drift nose to tail at different speeds, swaying."""
+    col = page("cherry_blossom-surface"); r, g, b = col[..., 0], col[..., 1], col[..., 2]
+    save("cherry_blossom", col); save("cherry_blossom-glow", 0.7 * step(0.5, 0.75, r) * step(0.0, 0.08, r - b))
+    petals = cut("cherry_blossom-petals", join=8, least=600)
+    for name, count, lo, hi, seed in (("petals-slow", 70, 30, 44, 223), ("petals-fast", 26, 48, 64, 224)):
+        c, a = scatter(petals, N, count, lo, hi, seed); save("cherry_blossom-" + name, squash(c), squash(a))
 
-GRAFFITI = ["#FF3FA4", "#19D3FF", "#FFE02A", "#7CFF4A", "#9B5CFF", "#FF7A1A"]
-def drips_on(d, rng, spots, Q):
-    """Paint drips running down (to the tail) from each (x, y, colour): a thin run ending in a round drop."""
-    for x, y, c in spots:
-        ln, w = rng.uniform(30, 130), rng.uniform(3.5, 7); f = tuple(int(255 * v) for v in rgb(c)) + (255,)
-        d.rounded_rectangle([(x - w / 2) * Q, y * Q, (x + w / 2) * Q, (y + ln) * Q], radius=w / 2 * Q, fill=f)
-        d.ellipse([(x - w * 0.9) * Q, (y + ln - w * 0.9) * Q, (x + w * 0.9) * Q, (y + ln + w * 0.9) * Q], fill=f)
-def splat(seed, colour, n=512):
-    """A paint splat thrown at the plane: a lumpy blob, droplets round it, two or three drips down. See-through round it."""
-    from PIL import ImageDraw
-    rng, Q = np.random.default_rng(seed), 2; im = Image.new("RGBA", (n * Q, n * Q), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    t = np.linspace(0, 2 * np.pi, 90, endpoint=False); r = 0.3 * n * (1 + 0.18 * np.sin(3 * t + rng.uniform(0, 6)) + 0.12 * np.sin(7 * t + rng.uniform(0, 6)))
-    spikes = rng.choice(90, 7, replace=False); r[spikes] *= rng.uniform(1.25, 1.5, 7)
-    f = tuple(int(255 * v) for v in rgb(colour)) + (255,)
-    d.polygon(list(zip((n / 2 + r * np.cos(t)) * Q, (n / 2 - 0.04 * n + r * np.sin(t)) * Q)), fill=f)
-    for _ in range(26):
-        a, dist, s = rng.uniform(0, 6.3), rng.uniform(0.36, 0.46) * n, rng.uniform(4, 13)
-        d.ellipse([(n / 2 + dist * np.cos(a) - s) * Q, (n / 2 + dist * np.sin(a) - s) * Q, (n / 2 + dist * np.cos(a) + s) * Q, (n / 2 + dist * np.sin(a) + s) * Q], fill=f)
-    drips_on(d, rng, [(n / 2 + rng.uniform(-0.2, 0.2) * n, n * 0.55, colour) for _ in range(3)], Q)
-    c, al = shrink(im, n, n); x, y = sprite(n)
-    return c, al * step(1.0, 0.94, np.maximum(np.abs(x), np.abs(y)))
 def graffiti():
-    """Spray-paint street art on a dark wall (concept rare-1): bold neon blobs with black outlines and fuzzy overspray,
-    paint drips, no letters. The neon glows faintly. Layers: drips run back; three splats slam on in turn and fade."""
-    from PIL import ImageDraw
-    rng = np.random.default_rng(231); col = rgb("#2B2A30") * (0.78 + 0.36 * tnoise(N, N, 30, 232))[..., None]; paint = np.zeros((N, N), np.float32)
-    im = Image.new("RGBA", (N * 2, N * 2), (0, 0, 0, 0)); d = ImageDraw.Draw(im); spots = []
-    for i, h in enumerate(GRAFFITI):
-        f = tnoise(N, N, 110 + 18 * i, 240 + i, (1.0, 1.4)); t = 0.87
-        m = step(t, t + 0.006, f); outline = (f > t - 0.014) & (f < t + 0.002)
-        spray = (f > t - 0.05) & (f < t - 0.014) & (np.random.default_rng(250 + i).random((N, N)) < 0.18 * (f - t + 0.05) / 0.036)
-        col = mix(col, rgb(h) * (0.88 + 0.2 * tnoise(N, N, 40, 260 + i))[..., None], np.maximum(m, spray * 0.8)); col[outline & (m < 0.5)] = rgb("#0B0B0E")
-        paint = np.maximum(paint, m)
-        ys, xs = np.nonzero((m[:-4] > 0.5) & (m[4:] < 0.5)); pick_ = rng.choice(len(ys), min(len(ys), 9), replace=False) if len(ys) else []
-        spots += [(xs[j], ys[j] + 2, h) for j in pick_]
-    drips_on(d, rng, spots, 2); over = np.asarray(im.resize((N, N), Image.LANCZOS), np.float32) / 255
-    col = mix(col, over[..., :3], over[..., 3]); paint = np.maximum(paint, over[..., 3])
-    save("graffiti", col); save("graffiti-glow", paint * 0.6)
-    im = Image.new("RGBA", (N * 2, N * 2), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    pts = [(rng.uniform(0, N), rng.uniform(0, N), rng.choice(GRAFFITI)) for _ in range(46)]
-    drips_on(d, rng, [(x, y + wrap, c) for x, y, c in pts for wrap in (-N, 0)], 2)          # a run that crosses the bottom carries on at the top
-    c, al = shrink(im, N, N); save("graffiti-drips", squash(c), squash(al))
-    for name, seed, c in (("splat-a", 271, "#FF3FA4"), ("splat-b", 272, "#19D3FF"), ("splat-c", 273, "#FFE02A")): save("graffiti-" + name, *splat(seed, c))
+    """Real spray-paint art on a concrete wall, painted by Codex (2026-12-06 redo; Alan: "it should look more like spray
+    paint being sprayed on", no letters). The paint glows faintly (not the wall). Layers: Codex's sprayed runs drip back;
+    three of its sprayed bursts slam on in turn, hold and fade."""
+    col = page("graffiti-surface"); sat = col.max(-1) - col.min(-1)
+    save("graffiti", col); save("graffiti-glow", 0.6 * step(0.3, 0.5, sat))
+    p = cut("graffiti-pieces", join=14); bursts = sorted(p, key=lambda q: -(q[..., 3] > 0.3).sum())[:3]
+    runs = [q for q in p if all(q is not b for b in bursts)]
+    hue = lambda q: colorsys.rgb_to_hsv(*q[..., :3][q[..., 3] > 0.6].mean(0))[0]
+    for name, want in (("splat-a", 0.92), ("splat-b", 0.53), ("splat-c", 0.15)):            # pink, cyan, yellow
+        one = min(bursts, key=lambda q: min(abs(hue(q) - want), 1 - abs(hue(q) - want))); save("graffiti-" + name, *alone(one, 512, 0.94))
+    c, a = scatter(runs, N, 46, 40, 130, 231, turn=False); save("graffiti-drips", squash(c), squash(a))
 
 SKINS = dict(lava=lava, galaxy=galaxy, slime=slime, holographic=holographic, glitch=glitch, thunderstorm=thunderstorm,
              circuit_board=circuit_board, comic_book=comic_book, treasure_map=treasure_map, chrome=chrome,

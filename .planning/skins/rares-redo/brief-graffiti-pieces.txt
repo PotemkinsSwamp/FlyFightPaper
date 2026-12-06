@@ -1,0 +1,7 @@
+Draw ONE picture, 1536 x 1024, on a fully TRANSPARENT background (no paper, no ground, no shadows under the items). Each item alone and complete, with at least 60 pixels of empty transparent space around every item, nothing touching or overlapping. Same painted, hand-made look as described. Eight items sprayed with real aerosol spray paint, all with soft fuzzy misted edges and speckled overspray, no hard vector edges:
+1-3. Three big sprayed BURSTS, each about 380 px across: a puff of thick sprayed colour with a soft misted halo and fine overspray speckles round it, a brighter middle where the paint is thickest, two or three short runs dripping down from its lower edge. One hot pink, one electric cyan, one sunny yellow.
+4-8. Five single vertical paint RUNS (drips), each about 40 px wide and 200 to 320 px long, running straight down from a small sprayed blot at the top to a round drop at the bottom, in hot pink, cyan, yellow, lime green and violet.
+
+Keep it plain: no letters, numbers or words anywhere, no crosses with bent arms, no square spirals, no hooked or bent shapes in pairs, no paired lightning bolts, no swirls that all turn the same way round a middle.
+
+When done, say in one line that the picture is generated.

@@ -1,0 +1,9 @@
+Draw ONE picture, 1536 x 1024, on a fully TRANSPARENT background (no paper, no ground, no shadows under the items). Each item alone and complete, with at least 60 pixels of empty transparent space around every item, nothing touching or overlapping. Same painted, hand-made look as described. Four items, in the same hand-inked, watercolour-on-parchment pirate map style, spread across the picture:
+1. A round compass rose seen straight on, about 420 px across: a ring of fine ink lines round the outside, eight straight points (four long dark brown points straight up, down, left and right, four shorter tan points on the diagonals), every point a plain straight-sided spike, perfectly symmetric, a small round middle. Its own aged parchment disc behind it.
+2. A compass needle alone, about 380 px long, standing straight up: a thin straight diamond needle, the top half painted red, the bottom half dark iron, a small round gold pin in the middle. Perfectly straight and symmetric.
+3. A big red X painted with two thick confident brush strokes crossing at the middle, about 300 px across, straight strokes with slightly rough dry-brush ends, deep red.
+4. A small glowing gold spark of light, about 180 px across: a soft round warm glow, brightest white-gold in the middle fading to orange at the edge, no rays.
+
+Keep it plain: no letters, numbers or words anywhere, no crosses with bent arms, no square spirals, no hooked or bent shapes in pairs, no paired lightning bolts, no swirls that all turn the same way round a middle.
+
+When done, say in one line that the picture is generated.
