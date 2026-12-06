@@ -39,8 +39,9 @@ has its Roblox number and price (all off sale, `enabled` false, mode mock) excep
 the one for the player's level; a skip's receipt grants its part. An exact skin or trail is now prompted for Robux
 (it was still switched off from before the [5 December decision](../decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md)), never when owned.
 Every Robux number on screen now comes from `RobuxPrices` (Roblox's price for that player); while products are off sale
-Roblox gives none, so screens show the approved prices as before. Not shown yet in live mode: the starter pack's crossed-out
-worth and chest prices on some buttons say "View" / "Robux" (from before real prices could be read).
+Roblox gives none, so screens show the approved prices as before. Live mode shows the same numbers as Studio: the
+starter pack's crossed-out worth and every chest button's price (`HangarChests.purchaseLabel`; 2026-12-06, before they
+said "View" / "Robux").
 
 **Earning halved (Alan 2026-12-05, [decision](../decisions/2026-12-05-beta-own-game-robux-carry-over.md)):** about 330
 Paper a match (`paper_per_point` 0.182, completion 45, win 20, podium 15/10/5), the map's small boxes, daily gift and

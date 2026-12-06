@@ -545,7 +545,7 @@ function ShopScreen.new(playerGui, api)
 					say(paper, "Cost", commas(chest.cost) .. " Paper", 10, 5, right - 54, 80, 35, {color = WHITE})
 					if robuxLabel then
 						buy(card, "BuyRobux", 335, 165, 529, 250, Prices.robux("chest_" .. chest.id, chest.robux), 38,
-							function() selectChest(chest, "robux") end, not lastProfile.mock and "View" or nil, true)
+							function() selectChest(chest, "robux") end, nil, true)
 					end
 				else
 					local earn = press(card, "HowToEarn", Art.labelDark, 73, 165, 501, 250, function() selectChest(chest, "progress") end)
@@ -631,8 +631,7 @@ function ShopScreen.new(playerGui, api)
 		cross.Name, cross.BackgroundColor3, cross.BorderSizePixel, cross.AnchorPoint = "Cross", Color3.fromRGB(220, 30, 30), 0, Vector2.new(0.5, 0.5)
 		cross.Position, cross.Size, cross.Rotation, cross.Parent = UDim2.fromScale(0.5, 0.55), UDim2.new(0.75, 0, 0, 6 * K), -6, worth
 		ticks(card, 1160, 130, 1205, 180, 30, 2.2)
-		worth.Visible = lastProfile.mock == true
-		buy(card, "Buy", 977, 185, 1217, 295, Prices.robux("starter_pack", STARTER.price), 74, function() selectChest(Looks.chest("paper"), "starter") end, not lastProfile.mock and "View" or nil)
+		buy(card, "Buy", 977, 185, 1217, 295, Prices.robux("starter_pack", STARTER.price), 74, function() selectChest(Looks.chest("paper"), "starter") end)
 		return y + 380
 	end
 

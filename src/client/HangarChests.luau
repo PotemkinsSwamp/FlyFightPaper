@@ -20,11 +20,9 @@ local catalog = Rules.catalog(Commerce)
 
 function Chests.purchaseLabel(profile, key, previewPrice)
 	if not profile or profile.chestPaperAllowed ~= true then return nil end
-	if profile.mock and Commerce.mode == "mock" then return Prices.robux(key, previewPrice) .. " Robux" end
 	local offer = catalog and catalog.byKey[key]
-	if catalog and catalog.mode == "live" and catalog.authorized and offer and offer.enabled and offer.productID then
-		return "Buy with Robux"
-	end
+	local live = catalog and catalog.mode == "live" and catalog.authorized and offer and offer.enabled and offer.productID
+	if (profile.mock and Commerce.mode == "mock") or live then return Prices.robux(key, previewPrice) .. " Robux" end -- Roblox's price for this player (decision 2026-12-06)
 	return nil
 end
 
@@ -215,8 +213,7 @@ local function chestShelf(ctx, sheet)
 			function() go(ctx, "buy") end, 37)
 		local price = Chests.purchaseLabel(ctx.profile, "chest_" .. selected.id, selected.robux)
 		if price then
-			local amount = price == "Buy with Robux" and "Robux" or tostring(Prices.robux("chest_" .. selected.id, selected.robux))
-			payment(ui, sheet, "BuyRobux", "robux", amount, 1182, 738, 264, 66, not busy,
+			payment(ui, sheet, "BuyRobux", "robux", tostring(Prices.robux("chest_" .. selected.id, selected.robux)), 1182, 738, 264, 66, not busy,
 				function() go(ctx, "robux") end, 37)
 		end
 		if balance < selected.cost then notice = "Need " .. paperValue(selected.cost - balance) .. " more for the Paper option." end
