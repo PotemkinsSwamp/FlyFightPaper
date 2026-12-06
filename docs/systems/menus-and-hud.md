@@ -129,7 +129,8 @@ help line were ~13 points, now taller cards with ~17-point words; the results ca
 Phones (2026-10-24, seen in Studio's Device Simulator, not yet on a real phone): every paper screen has phone sizes
 (`PaperUI.phone`, a screen under 540 points tall; a PC keeps exactly what was drawn). Menu backgrounds reach past a
 phone's notch and crop from the bottom (titles stay whole); buttons stay in the safe area. Desk strips, lesson notes,
-tips, the round end and the vote sit below Roblox's top bar (the Menu button). The main menu's phone layout (one column of
+tips, the round end and the vote sit below Roblox's top bar (the Menu button). While the vote is up the desk's stats
+sheet steps away, on every screen, since the cards lie over it ([decision](../decisions/2026-12-05-phone-vote-hides-stats.md)). The main menu's phone layout (one column of
 big strips, [sizes](../playtests/2026-11-28-treasure-map-in-studio.md)) gave way to the profile card's two by two
 (2026-12-04). The line above
 Play shows the server's reply (`MenuMessage`, one slot shared by every menu screen): coming back to the main menu

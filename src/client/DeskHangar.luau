@@ -136,6 +136,7 @@ function DeskHangar.new(playerGui, api)
 	local statsPaper = image(left, "StatsSheet", Shelf.statsPaper, 296, PHOTO_Y, 324, 330, 1)
 	statsPaper.ScaleType = Enum.ScaleType.Stretch
 	ScreenFit.atSide(statsPaper) -- (notes over the game keep right of the photo and stats: Alan 2026-12-04, the match tip sat on them)
+	local statsPieces = { statsPaper } -- (hidden while the vote's cards lie over them, every screen: Alan 2026-12-05)
 	local speed = BuildStats.Speed
 	local colours = Hangar.STAT_COLOURS
 	local rows = {
@@ -153,10 +154,13 @@ function DeskHangar.new(playerGui, api)
 		strip.ImageColor3 = row[2]
 		local label = centred(words(left, row[1] .. "Name", row[1], 348, y + 14, 109, 28, 25), 25)
 		PaperUI.phone(label.UITextSizeConstraint, { MaxTextSize = 30 })
+		table.insert(statsPieces, strip)
+		table.insert(statsPieces, label)
 		row.cells = {}
 		for k = 1, 5 do
 			row.cells[k] = image(left, row[1] .. "Box" .. k, Shelf.statBoxEmpty, 474 + (k - 1) * 26, y + 16, 24, 24)
 			row.cells[k].ImageColor3 = row[2]
+			table.insert(statsPieces, row.cells[k])
 		end
 	end
 
@@ -444,6 +448,7 @@ function DeskHangar.new(playerGui, api)
 		for i, slot in slots do slot.outline.Visible = i == preset and not class end
 		for i, slot in classSlots do slot.outline.Visible = classes[i].id == class end
 		switch.Visible = not Root:GetAttribute("TutorialOpen")
+		for _, piece in statsPieces do piece.Visible = not Root:GetAttribute("VoteOpen") end
 		for _, row in rows do
 			local value, max = row[3](pickedStats or plane)
 			local cells = math.max(row.least or 0, max > 0 and math.ceil(math.clamp(value / max, 0, 1) * 5) or 0)
