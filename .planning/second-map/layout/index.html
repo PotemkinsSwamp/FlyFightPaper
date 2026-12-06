@@ -86,7 +86,7 @@ button[aria-pressed=true]{background:#2a1f18;color:#fff7ec}
       <ul>
         <li>The skeleton: the Tripo model has too many small bones to rebuild from parts. Look for a free Creator Store skeleton first.</li>
         <li>Which town buildings come over (sketch: notebook tower, pencil cup, book-stack spire, tape-roll tower, a ruler bridge).</li>
-        <li>The hamster tubes: how wide (sketch: 70, every plane fits) and whether the fog hurts inside them (sketch: no, you're sealed in).</li><li>Floor fans along the lanes: unsure, taken out.</li>
+        <li>The hamster tubes: 70 wide in the sketch; clear inside, no fog. How fast the hamster walks and how long it pops up: a how-it-works note first.</li><li>Floor fans along the lanes: unsure, taken out.</li>
         <li>Under the centre table there's a 58-stud gap above the fog: a lane to fly under the volcano.</li><li>The middle benches now sit between the hangars' launch lanes: 330 studs straight out of every hangar stay clear.</li>
       </ul>
     </div>
@@ -166,11 +166,13 @@ piece('Rubber-tube bridge','parts','An orange lab hose looping from the flask be
 const cartNote=' Fly between its two shelves: a 54-stud gap above the fog.';
 const cart=(items)=>{for(const y of[30,104])box(200,6,120,'#9aa0a6',0,y,0,{metalness:.4});for(const a of[-1,1])for(const b of[-1,1]){cyl(3,3,110,'#9aa0a6',a*94,0,b*54,{metalness:.4},6);ball(8,'#2c2c34',a*90,8,b*50);}items();};
 piece('Lab cart: goggles box and flask rack','parts','Rolling cart, its top shelf sticking out of the fog: a small island with a goggles-box building and a rack of flasks.'+cartNote,0,-560,()=>cart(()=>{box(90,70,60,'#45a36b',-40,110,0);box(70,12,40,'#2c2c34',-40,180,0);for(let i=0;i<4;i++)cyl(4,18,40,'#e9f6f8',30+i*18,110,0,GLASS,10);}));
-piece('Lab cart: funnel tower','parts','Second cart island with a funnel tower and a tray of beakers.'+cartNote,0,560,()=>cart(()=>{cyl(24,24,90,KRAFT,-40,110,0);cyl(5,46,46,'#cfd8dc',-40,200,0,{metalness:.3});for(let i=0;i<3;i++)cyl(16,14,34,'#e9f6f8',30+i*30,110,0,GLASS,12);}),0);
-piece('Lab cart: battery pack','parts','Third cart island by the west lane.'+cartNote,-960,-300,()=>cart(()=>{for(let i=0;i<3;i++)box(40,70,40,i%2?'#2c2c34':'#e3a21a',-50+i*50,110,0);}),Math.PI/2);
+piece('Lab cart: funnel tower','parts','Second cart island with a funnel tower and a tray of beakers.'+cartNote,0,540,()=>cart(()=>{cyl(24,24,90,KRAFT,-40,110,0);cyl(5,46,46,'#cfd8dc',-40,200,0,{metalness:.3});for(let i=0;i<3;i++)cyl(16,14,34,'#e9f6f8',30+i*30,110,0,GLASS,12);}),0);
+piece('Lab cart: battery pack','parts','Third cart island in the south-west corner.'+cartNote,-1200,520,()=>cart(()=>{for(let i=0;i<3;i++)box(40,70,40,i%2?'#2c2c34':'#e3a21a',-50+i*50,110,0);}),Math.PI/2);
 piece('Classroom skeleton','store','On its wheeled stand, standing up out of the fog by the chalkboard. Tripo model made, but too many small bones to rebuild from parts: find a free Creator Store skeleton first.',-1250,-430,()=>{cyl(40,40,10,'#e9dcc4',0,8,0);cyl(3,3,200,'#9aa0a6',0,10,0);ball(18,'#f1e6cf',0,236,0);box(40,46,18,'#f1e6cf',0,170,0);for(const s of[-1,1]){cyl(4,4,80,'#f1e6cf',s*28,124,0,{},6);cyl(5,5,110,'#f1e6cf',s*10,20,0,{},6);}});
 piece('Tall supply cabinet','parts','A free-standing tall cabinet: a tall island near the corner, taller than the benches.',1180,-720,()=>{box(160,380,90,'#a9b4bd',0,0,0,{metalness:.3});box(2,360,80,'#7b8790',0,10,0);});
 piece('Rolling stepladder','parts','The library-style ladder from the lab photo: a tall thin island; fly through between its steps.',1200,340,()=>{for(let i=0;i<6;i++)box(70,6,30,'#c9ccd1',0,40+i*48,-i*20,{metalness:.5});for(const s of[-1,1]){const r=box(6,320,6,'#c9ccd1',s*38,0,-50,{metalness:.5});r.rotation.x=.3;}});
+piece('Potted plant','store','Corner plant on a stool: Creator Store first.',1000,960,()=>{cyl(36,28,60,'#c8643c',0,0,0);ball(60,'#4f9a3c',0,110,0);ball(40,'#5fb04a',30,150,10);});
+piece('Hanging molecule model','parts','Balls and sticks hanging from the ceiling on a string, high over the middle: something to weave round up top.',350,-150,()=>{cyl(1,1,140,'#666',0,480,0,{},4);const at=[[0,0,0,'#e8452c'],[40,20,0,'#f2f2f2'],[-40,20,0,'#f2f2f2'],[0,-40,30,'#2f86d6'],[0,-30,-40,'#2c2c34']];for(const[a,b,c,col]of at)ball(c?12:18,col,a,450+b,c);});
 /* big islands between the service benches and the volcano (Alan, 2026-12-05: more density) */
 const island=(w,d)=>{box(w-14,98,d-14,WOOD,0,0,0);box(w,10,d,TOP,0,98,0);};
 piece('Big island bench (east)','parts','A wider island table between the service bench and the volcano, packed with buildings. Plain parts.',720,0,()=>island(300,300));
@@ -187,7 +189,6 @@ piece('Pipette rack','parts','A rack of thin pipettes standing like a row of mas
 piece('Small buildings round the volcano','parts','Little lab buildings on the centre table\'s four corners, away from both tunnel mouths: a mini beaker hut, a petri-dish stack, a test-tube trio and a cork-topped jar.',0,0,()=>{[[-255,-150],[255,-150],[-255,150],[255,150]].forEach(([x,z],i)=>{if(i===0){cyl(32,32,50,KRAFT,x,108,z);cyl(24,22,60,'#e9f6f8',x,140,z,GLASS);cyl(20,20,30,'#59d63c',x,140,z);}if(i===1)for(let k=0;k<6;k++)cyl(34,34,10,'#e9f6f8',x,108+k*12,z,GLASS);if(i===2)for(let k=0;k<3;k++)cyl(8,8,100+k*20,['#e8452c','#3d8fe0','#f2d93a'][k],x-16+k*16,108,z,{transparent:true,opacity:.85});if(i===3){cyl(30,30,80,'#e9f6f8',x,108,z,GLASS);cyl(22,22,18,'#b8834a',x,188,z);}});});
 /* more from the ceiling */
 piece('Hanging DNA model','parts','A long double helix on a string: two spirals of balls joined by rungs.',-380,260,()=>{cyl(1,1,90,'#666',0,530,0,{},4);for(let i=0;i<16;i++){const a=i*.7,y=520-i*12;ball(8,'#e8452c',Math.cos(a)*30,y,Math.sin(a)*30);ball(8,'#3d8fe0',-Math.cos(a)*30,y,-Math.sin(a)*30);const r=cyl(2,2,60,'#f2f2f2',0,y,0,{},4);r.rotation.z=Math.PI/2;r.rotation.y=-a;}});
-piece('Solar-system mobile','parts','Painted foam planets hanging on wires from the ceiling, up in the high air.',500,300,()=>{cyl(1,1,60,'#666',0,560,0,{},4);box(400,3,3,'#666',0,560,0);[[-180,28,'#f6a21a'],[-100,12,'#c98a5a'],[-30,16,'#3f8fd6'],[50,14,'#d8352a'],[140,34,'#e8b46a']].forEach(([x,r,c])=>{cyl(1,1,90,'#666',x,470,0,{},4);ball(r,c,x,460,0);});});
 piece('Hanging periodic-table banner','parts','A cloth banner of the periodic table hanging high over the west side.',-700,-300,()=>{box(300,120,3,'#f4efe6',0,430,0);const cols=['#f28b82','#fbbc04','#a7ffeb','#aecbfa','#d7aefb'];for(let r=0;r<4;r++)for(let k=0;k<10;k++)box(24,22,2,cols[(r+k)%5],-125+k*28,450+r*24-10,2);});
 /* play spots (Alan, 2026-12-05: more fly-through, fly-under, boosts, fans) */
 const bolt=(x,y,z,why)=>spot('Speed bolt','Speed bolt','parts','A speed bolt like the town\'s: '+why,x,z,()=>{const b=add(new THREE.OctahedronGeometry(14),'#ffd400',0,y,0,{emissive:'#ffb400',emissiveIntensity:.8});b.scale.y=1.6;});
@@ -197,7 +198,7 @@ bolt(-550,180,470,'inside the horseshoe-magnet arch.');
 bolt(990,200,0,'in the lane between the east island and the service bench.');
 bolt(-990,200,40,'in the west lane, the mirror of the east one.');
 bolt(0,160,700,'over the south lane, between two hangars\' launch lanes.');
-spot('Fly-through','Ring stand','parts','A lab retort stand on the floor: a tall rod with three iron rings sticking out at different heights. Three hoops to thread, low, middle and high.',-450,700,()=>{box(120,10,80,'#3b3f44',0,0,0);cyl(5,5,380,'#9aa0a6',-40,10,0,{metalness:.6},8);[140,240,340].forEach((h,i)=>{box(60,6,6,'#9aa0a6',-10,h,0,{metalness:.6});const r=add(new THREE.TorusGeometry(46,5,8,24),'#6d7177',60,h+3,0,{metalness:.6});r.rotation.x=Math.PI/2;r.rotation.y=i*.3;});});
+spot('Fly-through','Ring stand','parts','A lab retort stand on the floor: a tall rod with three iron rings sticking out at different heights. Three hoops to thread, low, middle and high.',420,760,()=>{box(120,10,80,'#3b3f44',0,0,0);cyl(5,5,380,'#9aa0a6',-40,10,0,{metalness:.6},8);[140,240,340].forEach((h,i)=>{box(60,6,6,'#9aa0a6',-10,h,0,{metalness:.6});const r=add(new THREE.TorusGeometry(46,5,8,24),'#6d7177',60,h+3,0,{metalness:.6});r.rotation.x=Math.PI/2;r.rotation.y=i*.3;});});
 spot('Fly-under','Textbook bridge (west)','parts','Science textbooks laid end to end from the west island to the south-west bench: fly under it in the gap above the fog, or over it.',-720,270,()=>{for(let i=0;i<5;i++)box(70,22,56,['#3d7fd9','#e8452c','#45a36b','#f2b134','#8e5bd6'][i],0,108,-112+i*56);});
 spot('Fly-under','Textbook bridge (east)','parts','The east twin: from the east island to the south-east bench.',720,270,()=>{for(let i=0;i<5;i++)box(70,22,56,['#f2b134','#45a36b','#3d7fd9','#e8452c','#41b6c4'][i],0,108,-112+i*56);});
 /* the lab's own special area, two ideas for Alan to pick (replaces the town's ducts) */
@@ -205,12 +206,36 @@ spot('Fly-under','Textbook bridge (east)','parts','The east twin: from the east 
 const upFan=()=>{cyl(50,56,14,'#e9e9e9',0,108,0);cyl(46,46,10,'#bfc5cb',0,122,0,{metalness:.4});for(let k=0;k<3;k++){const b=box(14,3,80,'#d8352a',0,132,0);b.rotation.y=k*2.09;}ball(10,'#d8352a',0,136,0);for(let i=0;i<5;i++)add(new THREE.CylinderGeometry(40+i*4,40+i*4,50,20,1,true),'#cfeaff',0,170+i*60,0,{transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide});};
 spot('Upward fan','Upward fan (east island)','parts','The same upward fan as the town\'s, in the middle of the east island, blowing straight up. Fly through the gust: pushed up, Lift refilled.',720,0,upFan);
 spot('Upward fan','Upward fan (west island)','parts','The twin in the middle of the west island.',-720,0,upFan);
-/* the hamster habitat: the lab's special area (Alan: tubes under the fog, popping up in 3-4 odd places, nothing high up) */
-spot('Hamster tubes','Hamster habitat','parts','The class hamster\'s big cage on its own table, in the gap between two outside benches (no hangar in its way). Clear tubes, wide enough for every plane, dive from the cage under the fog and pop up in four odd places round the room. Under the fog nobody sees you: shake a chaser and come up somewhere else. The wheel spins (time your pass between the spokes); now and then the hamster runs a tube, a moving obstacle like the monorail train.',-450,920,()=>{island(260,200);box(240,120,170,'#bfe3f2',0,108,0,GLASS);box(244,10,174,'#e8452c',0,228,0);box(230,16,160,'#e9d7a8',0,108,0);add(new THREE.TorusGeometry(50,6,8,26),'#3d7fd9',-40,178,0);for(let k=0;k<8;k++){const sp=box(2,96,2,'#3d7fd9',-40,130,0);sp.rotation.x=k/8*Math.PI;}ball(14,'#d9a066',60,124,30);});
+/* the hamster habitat: the lab's special area (Alan, 2026-12-05) */
+spot('Hamster tubes','Hamster habitat','parts','The class hamster\'s big cage on its own table, in the gap between two outside benches (no hangar in its way). A branch tube drops from the cage under the fog into one big loop of clear tubes that runs round the lanes (never through a bench), with four pop-up mouths in odd spots. No fog inside the tubes: clear air, and nobody outside sees you. The hamster walks the loop, pops up out of a mouth like whack-a-mole, ducks back down, walks on and goes home. It nearly fills the tube: only the smallest planes squeeze past; anything bigger that hits it folds.',-450,920,()=>{island(260,200);box(240,120,170,'#bfe3f2',0,108,0,GLASS);box(244,10,174,'#e8452c',0,228,0);box(230,16,160,'#e9d7a8',0,108,0);add(new THREE.TorusGeometry(50,6,8,26),'#3d7fd9',-40,178,0);for(let k=0;k<8;k++){const sp=box(2,96,2,'#3d7fd9',-40,130,0);sp.rotation.x=k/8*Math.PI;}});
+const ham=pieces[pieces.length-1];ham.updateMatrixWorld();
 const tubeMat=M('#bfe3f2',{transparent:true,opacity:.4,roughness:.1,side:THREE.DoubleSide});
-const ham=pieces[pieces.length-1];
-const TUBES=[[[-450,70,830],[-420,35,640],[-260,35,420],[-230,35,330],[-230,120,300],[-170,125,300]],[[-400,70,830],[0,35,700],[600,35,700],[900,35,640],[930,120,620],[930,125,560]],[[-500,70,830],[-760,35,560],[-1000,35,120],[-980,35,-380],[-960,120,-470],[-900,125,-470]],[[-450,70,830],[-80,30,420],[200,30,-60],[420,35,-240],[450,120,-260],[450,125,-320]]];
-TUBES.forEach(pts=>{const t=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a=>new THREE.Vector3(...a))),80,35,14,false),tubeMat);t.position.set(450,0,-920);ham.add(t);const e=pts[pts.length-1],q=pts[pts.length-2];const r=new THREE.Mesh(new THREE.TorusGeometry(37,5,8,24),M('#3d7fd9'));ham.add(r);r.position.set(e[0]+450,e[1],e[2]-920);r.lookAt(new THREE.Vector3(2*e[0]-q[0],e[1],2*e[2]-q[2]));});
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),HP=ham.position.clone();
+const LX=990,LZN=-680,LZS=670,RC=140;
+const loop=new THREE.CatmullRomCurve3([V(-450,30,LZS),V(-LX+RC,30,LZS),V(-LX,30,LZS-RC),V(-LX,30,LZN+RC),V(-LX+RC,30,LZN),V(LX-RC,30,LZN),V(LX,30,LZN+RC),V(LX,30,LZS-RC),V(LX-RC,30,LZS)],true,'centripetal');
+const spur=new THREE.CatmullRomCurve3([V(-450,30,LZS),V(-450,40,740),V(-450,90,800),V(-450,125,830)]);
+const risers=[[-LX,260,1,0],[420,LZN,-1,0],[LX,-250,-1,0],[560,LZS,-1,0]].map(([x,z,dx,dz])=>new THREE.CatmullRomCurve3([V(x,30,z),V(x,85,z),V(x+dx*25,120,z+dz*25),V(x+dx*75,124,z+dz*75)]));
+const tubeMesh=(c,n,closed)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(c,n,35,14,closed),tubeMat);m.position.copy(HP).negate();ham.add(m);};
+tubeMesh(loop,160,true);tubeMesh(spur,30,false);
+risers.forEach(c=>{tubeMesh(c,24,false);const e=c.getPointAt(1),d=e.clone().sub(c.getPointAt(.95));const r=new THREE.Mesh(new THREE.TorusGeometry(37,5,8,24),M('#3d7fd9'));r.position.copy(e).sub(HP);ham.add(r);r.lookAt(e.clone().add(d));});
+const hamster=new THREE.Group();ham.add(hamster);
+{const p=cur;cur=hamster;ball(22,'#d9a066',0,0,0);ball(13,'#f3e2c8',0,-4,18);ball(6,'#e9b98c',-12,16,8);ball(6,'#e9b98c',12,16,8);ball(3,'#141414',-7,6,20);ball(3,'#141414',7,6,20);cur=p;}
+const near=(c,pt)=>{let best=0,bd=1e12;for(let i=0;i<500;i++){const d=c.getPointAt(i/500).distanceToSquared(pt);if(d<bd){bd=d;best=i/500;}}return best;};
+const u0=near(loop,V(-450,30,LZS)),SP=330,LL=loop.getLength();
+const stops=risers.map((c,i)=>({c,u:(near(loop,c.getPointAt(0))-u0+1)%1})).sort((a,b)=>a.u-b.u);
+const TL=[];const seg=(dur,f)=>TL.push({dur,f});
+seg(2,t=>spur.getPointAt(1-t));
+let last=0;
+for(const st of stops){const a=last,du=st.u-last;seg(du*LL/SP,t=>loop.getPointAt((u0+a+du*t)%1));seg(1.2,t=>st.c.getPointAt(t));seg(1,()=>st.c.getPointAt(1));seg(1.2,t=>st.c.getPointAt(1-t));last=st.u;}
+{const a=last;seg((1-a)*LL/SP,t=>loop.getPointAt((u0+a+(1-a)*t)%1));}
+seg(2,t=>spur.getPointAt(t));seg(4,()=>spur.getPointAt(1));
+const TT=TL.reduce((n,s)=>n+s.dur,0),hpos=new THREE.Vector3(),hnext=new THREE.Vector3();
+const hamsterTick=now=>{let t=(now/1000)%TT,k=0;while(t>TL[k].dur){t-=TL[k].dur;k++;}const s=TL[k];hpos.copy(s.f(Math.min(1,t/s.dur)));hnext.copy(s.f(Math.min(1,(t+.05)/s.dur)));hamster.position.copy(hpos).sub(HP);if(hnext.distanceToSquared(hpos)>.01)hamster.lookAt(hnext);};
+hamster.position.copy(spur.getPointAt(1)).sub(HP);
+/* Newton's cradle of planets (Alan's idea, 2026-12-05) */
+const pivots=[];
+spot('Moving obstacle',"Planets Newton's cradle",'parts',"The hanging planets work as a giant Newton's cradle: five painted planets in a row on long strings from the ceiling. The end planet swings out, knocks the row, and the far one swings out the other side, back and forth all match. Time your pass through the gap.",0,380,()=>{for(const z of[-40,40]){box(380,6,6,'#777',0,598,z);}for(const x of[-150,150])cyl(3,3,20,'#777',x,600,0,{},6);['#e8b46a','#3f8fd6','#d8352a','#c98a5a','#9a5ad6'].forEach((c,i)=>{const pv=new THREE.Group();pv.position.set(-120+i*60,598,0);cur.add(pv);const p=cur;cur=pv;ball(29,c,0,-230,0);for(const z of[-40,40]){const st=cyl(1,1,234,'#555',0,-232,z/2,{},4);st.rotation.x=z>0?-.17:.17;}cur=p;pivots.push(pv);});});
+const cradleTick=now=>{const s=0.65*Math.sin(now*0.0022);pivots[0].rotation.z=Math.min(s,0);pivots[4].rotation.z=Math.max(s,0);};
 spot('Escape','Fire extinguisher','parts','The red extinguisher on the wall by the door (from the lab photo): shoot it and it sprays a big white cloud, the lab\'s chalk eraser.',-600,1085,()=>{cyl(16,16,60,'#d8352a',0,160,0);cyl(6,6,14,'#2c2c34',0,220,0);});
 /* stools in the middle = small islands */
 for(const[x,z]of[[-520,-360],[-380,-360],[380,-360],[520,-360],[-520,360],[-380,360],[380,360],[520,360]])piece('Stool','parts','Metal stool: its seat pokes out of the fog, a tiny island.',x,z,()=>stool(0,0));
@@ -257,6 +282,7 @@ R.setAnimationLoop(now=>{
   if(!reduce)fogLayers.forEach((t,i)=>{t.offset.x=now*0.000004*(i+1);t.offset.y=now*0.000002*(i%2?1:-1);});
   for(const f of flyers){const u=((reduce?0:now*0.000028)+f.off)%1;f.path.getPointAt(u,f.m.position);f.path.getPointAt((u+0.003)%1,tmp);f.m.lookAt(tmp);for(let i=f.n-1;i>0;i--){f.buf[i*3]=f.buf[i*3-3];f.buf[i*3+1]=f.buf[i*3-2];f.buf[i*3+2]=f.buf[i*3-1];}f.buf[0]=f.m.position.x;f.buf[1]=f.m.position.y;f.buf[2]=f.m.position.z;if(f.filled<f.n){for(let i=f.filled;i<f.n;i++){f.buf[i*3]=f.buf[0];f.buf[i*3+1]=f.buf[1];f.buf[i*3+2]=f.buf[2];}f.filled=f.n;}f.tg.attributes.position.needsUpdate=true;}
   for(const g of pieces){if(g.userData.pulse){const k=(now-g.userData.pulse)/700;if(k>1){g.scale.setScalar(1);delete g.userData.pulse;}else g.scale.setScalar(1+Math.sin(k*Math.PI)*.12);}}
+  if(!reduce){hamsterTick(now);cradleTick(now);}
   if(pend){pick(...pend);pend=null;}
   R.render(S,cam);
 });

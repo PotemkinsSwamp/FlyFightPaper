@@ -56,6 +56,12 @@ cloud). The volcano cave was "too much". The middle benches moved between the ha
 straight out of every hangar stay clear. Six speed bolts, the ring stand, two textbook bridges, the carts' shelf gap,
 the magnet arch, the magnifying-glass ring and the tunnel stay as fly-throughs and fly-unders; the sketch's "Play
 spots" list names each one.
+Fifth version (Alan, 2026-12-05): **the hamster tubes are one loop** round the lanes under the fog (never through a
+bench or table), with a branch up to the cage and four pop-up mouths in odd spots, so you can fly round and come back.
+**Clear inside: no fog in the tubes, no fog damage.** **The hamster** walks the loop, pops up out of a mouth like
+whack-a-mole, ducks back down, walks on and goes home to the cage; it nearly fills the tube, so only the smallest
+planes squeeze past and anything bigger that hits it folds. **The hanging planets are a giant Newton's cradle** that
+swings back and forth all match (a moving obstacle up high). Both move in the sketch.
 
 ## Moving pieces (ideas, each needs a how-it-works note and Alan's OK before any build)
 - **The floor** (Alan: "the ground space is almost negative space"; picked both, 2026-12-05): **dry-ice fog** lies low
@@ -101,8 +107,8 @@ stools, cabinets, sinks and taps, test-tube racks, rulers.
 
 ## Still open
 - Day 1 or Update 1.
-- The hamster tubes' width (sketch: 70, every plane fits), whether the fog hurts inside them (sketch: no), how the
-  wheel and the running hamster work: a how-it-works note for Alan's OK before any build.
+- The hamster and the cradle need a how-it-works note for Alan's OK before any build: tube width (sketch: 70), the
+  hamster's speed, how long it pops up, which planes count as small enough to pass it, the cradle's swing speed.
 - Floor fans along the lanes: Alan unsure; out of the sketch.
 - Neighbouring rooms seen through the windows, and a fly-across animation between maps: backlog ([ideas](IDEAS.md)).
 - Size and layout of the lab (how big beside the town, where the lanes run).

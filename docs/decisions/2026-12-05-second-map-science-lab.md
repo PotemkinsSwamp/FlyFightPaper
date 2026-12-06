@@ -15,7 +15,10 @@
   waits on a how-it-works note (plan page). You can't hide in the fog: after a second it soaks the plane.
 - **The lab's special area is the class hamster's habitat** (not more vents, not a safe path through the fog, not a
   cave inside the volcano: "too much"): tubes from the cage dive under the fog and pop up in 3-4 asymmetric places;
-  nothing big high up in the room. The cage never blocks a hangar.
+  nothing big high up in the room. The cage never blocks a hangar. The tubes are one loop round the lanes (never
+  through a bench), clear inside (no fog), with exits; the hamster walks it, pops up like whack-a-mole and goes home,
+  and folds any plane but the smallest that meets it.
+- **The hanging planets swing as a giant Newton's cradle** (Alan's idea).
 - **Upward fans like the town's, in the middle of the two big islands**; no beaker updrafts (players would have to
   learn that a beaker acts as a fan). The fire extinguisher (shoot it for a cloud) stays.
 
