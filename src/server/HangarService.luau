@@ -443,7 +443,9 @@ function Service:handle(player,action,value)
    if not permanent then input.seconds=product.amount end
   end
   self:enqueue(player,input,function(ok,result)
-   self:message(player,ok and "Development simulation complete. No real purchase."
+   -- A look's reply sits on Customize's one-line tape (Alan 2026-12-05): short, and still says no Robux were spent.
+   local look=input.kind=="lookUnlock" and Looks.item(input.lookID)
+   self:message(player,ok and (look and look.name.." is yours! (practice)" or "Development simulation complete. No real purchase.")
     or result=="jar_low" and JAR_LOW
     or result=="owned" and "You already own it." or "Development simulation failed.")
   end)

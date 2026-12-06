@@ -250,7 +250,8 @@ local function lookControls(content, ctx, about)
 	end)
 	cancel(1099, 978, 136, 76, 36)
 	local trail = item.trail and Looks.item(item.trail)
-	return (trail and "Comes with " .. trail.name .. ". " or "") .. "In chests, or pick it now with Robux."
+	-- One line that fits the tape at full size (about 37 letters); the buttons under it already say how to get it.
+	return trail and "Comes with the " .. trail.name .. " trail." or "In chests, or pick it now with Robux."
 end
 
 function Customize.draw(content, ctx)
