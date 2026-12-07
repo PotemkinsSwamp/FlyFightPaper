@@ -1,10 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current beta handoff](handoff-2026-12-06-2101-beta-lane-propeller-painted-next-roblox-pieces.md)
+[Current beta handoff](handoff-2026-12-06-2129-beta-lane-propeller-pieces-uploaded-next-in-game.md)
 
-START HERE: Propeller booster painted (soft edges, paler wood, blades resting at 45 degrees), previewed on the starter plane and OK'd by Alan ("go ahead with the Roblox pieces"). Next: split it into its Roblox pieces with a spot for every body, show Alan, ask the upload go. Nothing uploaded. HEAD 952668afa + handoff commit, tests 880/880 (not re-run; no game code changed).
+START HERE: The Propeller Booster's nine pieces, one picture and four skin copies are on Roblox (Alan's go, all approved); the game still shows the old boosters. Next: the game learns the new pieces (the Spool Booster's model becomes the propeller at its measured spot on every body), checked in Play on all six bodies, in team and free-for-all colours, with a skin and under the whole-shape skins. HEAD 139e3319d + handoff commit, tests 880/880 (not re-run).
 
-Previous: [handoff-2026-12-06-2000-beta-lane-propeller-built-next-paint.md](handoff-2026-12-06-2000-beta-lane-propeller-built-next-paint.md)
+Previous: [handoff-2026-12-06-2101-beta-lane-propeller-painted-next-roblox-pieces.md](handoff-2026-12-06-2101-beta-lane-propeller-painted-next-roblox-pieces.md)
 
 Skins lane -> handoff-2026-12-06-1320-skins-lane-commons-in-game-rares-too-busy.md
 ★ START HERE (skins): 8 new Commons in the game (16 total; products off sale; tests 879/879). The four painted Rares were turned down as too busy. Next: Graffiti letters plan to Alan (Fly, Fight, Paper sprayed letter by letter, his pick), simpler repaints of Treasure Map, Chrome, Cherry Blossom, videos to Alan. Holds: place saves, Rare products, Legendaries/Mythicals.
