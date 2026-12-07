@@ -489,7 +489,7 @@
  "questions": [
   "Q1 Tape length: the side view draws it 64 px, the top 57 (11% apart). Built 57, from the top, which sees it flat (the side bevels its ends).",
   "Q2 The side view puts the hub 8 px below the blades' middle (top blade 168 px, bottom 153). Built as a real propeller: both blades 160 px, hub on the shaft.",
-  "Q3 Forced by the planes: as drawn, the top blade tip cuts into the belly on four of the six bodies (Standard 0.03 studs, Slim and Slim Mk2 0.04, Heavy Mk2 0.24: its belly is flat). Recommend: strap 0.20 taller at model scale (0.35 -> 0.55; on the starter 0.39 -> 0.61 studs): gaps 0.19 Standard, 0.15 Slims, 0.08 Heavy Mk2, the rest wide; the big propeller stays and hangs lower, where the chase camera sees more of it. Other choice: propeller about a third smaller.",
+  "Q3 Forced by the planes: at today's booster spot the top blade cuts into the belly on four of six bodies. Alan's idea (2026-12-06), measured on all 36 body+tail mixes: the propeller just behind the body's back end (Standard, Slim, Slim Mk2, Heavy Mk2); Standard Mk2 and Heavy have a deep belly in front, so it goes as far back as the stick clears (0.33 and 0.77 studs short of the end). Tails 1-5 come within 0.03 of the top blade there, so the strap is 0.06 taller than drawn (gap 0.11 or more). Picture: propeller-at-the-back.png. Shape skins to be checked in the build.",
   "Q4 The sheet shows only the tight band. Medium and slack are mine: medium 8 twists, sags 0.06 studs mid-way; slack 3 twists, sags 0.15."
  ],
  "exceptions": [
