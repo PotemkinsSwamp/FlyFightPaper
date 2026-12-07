@@ -203,15 +203,19 @@
   another front to back, the flame grows for the whole boost hold; trail = rocket smoke (white puffs growing and
   turning grey, orange sparks, fading about a second behind). Its picture sheet was looked at for ban-risk shapes:
   stripes, circles and rivets only.
-- **The Bumblebee's measured piece map waits on his OK** (2026-12-07; `.planning/skins/bumblebee/measure/`:
-  `bumblebee-map.jpg`, `bumblebee-questions.jpg`, `piece-map.json`; 12 pieces, 14 built parts: body, 2 wings, 2 deck
-  rails, 2 tail fins, 4 bee wings, 2 antennae, stinger). Questions to him: the small bee wing (four pictures draw a
-  short lobe at the big wing's root, the front view alone draws it long and spread out; Claude's pick: the short
-  lobe) and the stinger's colour (dark brown in his picture, red-brown on the sheet; pick: the sheet's). Carried over
-  from his Rocket rulings unless he says otherwise: whole shape that is the hitbox, fins side by side, wings flat and
-  level, two rails with a groove. Told, not asked: bee wings see-through as their own pieces; the little bees in his
-  picture are a trail idea. An independent look rejected the first pages (the side view's upper bee wing is the far
-  side's big wing, not a second wing); fixed. No build before his OK.
+- **The Bumblebee's piece map and his rulings** (2026-12-07; `.planning/skins/bumblebee/measure/`: `piece-map.json`,
+  `bumblebee-map.jpg`; 12 pieces, 14 built parts: body, 2 wings, 2 deck rails, 2 tail fins, 4 bee wings, 2 antennae,
+  stinger). **Bee wings** (Alan, with two pictures of a real bee's wings): "that small lobe is not supposed to be
+  there ... that's a visual discrepancy"; "it is supposed to have a forewing and a hind wing"; "I like the front
+  view, how there's 4 wings". So each side gets a forewing and a real hind wing, and the little lobe the other views
+  draw at the big wing's root is not built. No picture draws the hind wing at its size; Claude's numbers, from a real
+  bee: 70% of the forewing's length, behind it, lower and spread further out. **Stinger:** "the color you have it on
+  your sheet is fine". **Antennae:** "slightly thicker ... so they can be seen" (wire 9 where the sheet draws 6).
+  **The numbered map page:** "it's for you, not for me": questions go to him as plain pictures. He raised nothing
+  against the rulings carried over from the Rocket (whole shape that is the hitbox, fins side by side, wings flat and
+  level, two rails with a groove). Told, not asked: bee wings see-through as their own pieces; the little bees in his
+  picture are a trail idea. Claude's first pick (the short lobe as a small wing) was wrong, and an independent look
+  had already caught a second misreading (the side view's upper bee wing is the far side's, not a second wing).
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

@@ -30,7 +30,7 @@ def on_piece(m):
     return [x, y] + list(m[2:])
 
 
-def piece(i, name, kind, count, marks, size=None, parent=None, of_parent=None, note=None):
+def piece(i, name, kind, count, marks, size=None, parent=None, of_parent=None, note=None, count_in=None):
     d = {"id": i, "name": name, "kind": kind, "count": count, "marks": {v: [on_piece(m) for m in ms] for v, ms in marks.items()}}
     if size:
         d["size"] = size
@@ -38,6 +38,8 @@ def piece(i, name, kind, count, marks, size=None, parent=None, of_parent=None, n
         d["parent"], d["of_parent"] = parent, of_parent
     if note:
         d["note"] = note
+    if count_in:
+        d["count_in"] = count_in
     P.append(d)
 
 
@@ -53,26 +55,26 @@ piece(3, "deck rail: a square paper beam along the back, one each side of the mi
 piece(4, "tail fin: tall swept blade with a clipped top, standing on the deck at the back, leaning out about 8 degrees", "sheet", 2,
       {"top": [[500, 639], [500, 689]], "side": [[515, 205], [452, 200, "far"]], "three_quarter": [[1487, 110], [1553, 108]], "front": [[796, 170], [873, 170]], "bottom": []},
       [135, 50, 5], 1, 0.28, "stands 100 tall (the near fin 99, the far one drawn 105), 65 long at its foot, 25 at its top, swept back 75; 26 either side of the middle at the foot. Lean: the front view draws 11 degrees, the top view about 6; built at 8, as on the Rocket. About 5 thick (front view). Two fins only: the side view's second fin is the far one")
-piece(5, "big bee wing: a see-through teardrop with yellow veins, from the shoulder, raised about 17 degrees and angled out", "sheet", 2,
+piece(5, "forewing (the big bee wing): a see-through teardrop with yellow veins, from the shoulder, raised about 17 degrees and angled out", "sheet", 2,
       {"top": [[365, 592], [365, 736]], "side": [[405, 250], [335, 213, "far"]], "three_quarter": [[1340, 160], [1500, 245]], "front": [[757, 225], [915, 225]], "bottom": []},
       [215, 80, 3], 1, 0.45, "215 long, 80 wide at its widest (three quarters of the way to the tip), rooted 191 from the nose tip and 32 from the middle line; its tip is 86 out and about 58 above its root. The side view draws the near one rising 12 degrees and the far one 21: the truth is between, 17. Thickness is my number (3): the sheet draws it paper-thin")
-piece(6, "small bee wing: a short see-through lobe from the same root, tucked against the big wing's inner edge", "sheet", 2,
-      {"top": [[300, 634], [300, 694]], "side": [[300, 262]], "three_quarter": [[1288, 195], [1392, 252]], "front": [[737, 252], [936, 252]], "bottom": []},
-      [118, 35, 3], 1, 0.25, "118 long, a little over half the big wing (top view 120, side view 116, about half in the three-quarter view and in Alan's picture), 35 wide, lying against the big wing a few degrees lower. Only the front view draws it as long as the big one and spread out to the side (Q1)")
+piece(6, "hind wing: a shorter see-through wing behind the forewing, lower and spread further out, its front edge tucked under the forewing's back edge", "sheet", 2,
+      {"top": [], "side": [], "three_quarter": [], "front": [[737, 252], [936, 252]], "bottom": []},
+      [150, 50, 3], 1, 0.32, "Alan, 2026-12-07: a bee has a forewing and a hind wing each side (his reference pictures), four wings as the front view shows; the small lobe the other pictures draw at the big wing's root is a drawing glitch and is not built. No picture draws the hind wing at its real size, so these are my numbers from a real bee: 70% of the forewing's length (150), 50 wide, from just behind the forewing's root, pointing back and 30 degrees out from the body line (the forewing 15), raised 6 degrees (the forewing 17), so its tip is about 107 from the middle line, as the front view draws", count_in=["front"])
 piece(7, "antenna: a thin curled wire rising from the head's dark band, leaning forward and out, ending in a spiral", "tube", 2,
       {"top": [[140, 639], [140, 688]], "side": [[160, 228], [142, 262, "far"]], "three_quarter": [[1158, 272], [1140, 322]], "front": [[815, 203], [858, 203]], "bottom": []},
-      [85, 52, 6], 1, 0.18, "stands 80 tall, reaches 50 forward of its foot; foot 119 from the nose tip and 15 from the middle line, the spiral 32 from the middle line; wire 6 thick, the spiral 22 across. A mirrored pair at one place along the body")
+      [85, 52, 9], 1, 0.18, "stands 80 tall, reaches 50 forward of its foot; foot 119 from the nose tip and 15 from the middle line, the spiral 32 from the middle line; wire 9 thick where the sheet draws 6 (Alan, 2026-12-07: slightly thicker so they can be seen), the spiral 22 across. A mirrored pair at one place along the body")
 piece(8, "stinger: a plain cone on the back plate", "tube", 1,
       {"top": [[548, 664]], "side": [[552, 277]], "three_quarter": [[1574, 147]], "front": [], "bottom": [[1592, 662]]},
-      [62, 19, 19], 1, 0.13, "62 long, 19 across at its foot. Red-brown on the sheet, dark brown in Alan's picture (Q2). Hidden from the front")
+      [62, 19, 19], 1, 0.13, "62 long, 19 across at its foot. The sheet's red-brown (Alan, 2026-12-07: 'the color you have it on your sheet is fine'). Hidden from the front")
 piece(9, "body paint: dark bands across the body with fuzzy edges, the faceted dark band at the shoulder, the slit and chevron at the nose tip, the small dot on the head", "paint", 1,
       {"top": [[190, 664]], "side": [[212, 290]], "three_quarter": [[1290, 300]], "front": [[836, 290]], "bottom": [[1330, 662]]})
 piece(10, "wing bands (painted): dark bands across each wing, top and underside alike", "paint", 2,
       {"top": [[420, 500], [420, 826]], "side": [], "three_quarter": [[1480, 300], [1235, 150]], "front": [[665, 287], [1010, 287]], "bottom": [[1410, 560], [1410, 768]]})
 piece(11, "fin bands (painted): dark bands across each fin, both faces", "paint", 2,
       {"top": [[524, 640], [524, 688]], "side": [[530, 185]], "three_quarter": [[1483, 150]], "front": [[790, 150], [878, 150]], "bottom": []})
-piece(12, "bee-wing veins (painted): yellow veins and a white rim on every bee wing", "paint", 4,
-      {"top": [[400, 575], [400, 752], [262, 628], [262, 700]], "side": [[392, 262]], "three_quarter": [[1345, 200], [1520, 225]], "front": [[775, 213], [897, 213]], "bottom": []})
+piece(12, "bee-wing veins (painted): yellow veins and a white rim on every bee wing; the forewing's from the sheet, the hind wing's fewer and simpler, as on a real bee", "paint", 4,
+      {"top": [[400, 575], [400, 752]], "side": [[392, 262]], "three_quarter": [[1345, 200], [1520, 225]], "front": [[775, 213], [897, 213], [752, 262], [922, 262]], "bottom": []}, count_in=["front"])
 
 MAP = {
     "sheet": SHEET,
@@ -95,9 +97,8 @@ MAP = {
     },
     "pieces": P,
     "questions": [
-        "Q1 The small bee wing. Every view draws two bee wings a side, a big one and a small one. Four pictures agree on the small one (top, side, three-quarter, Alan's picture): a short lobe, a little over half the big wing, tucked at its root. The front view alone draws it as long as the big one and spread out to the side. I recommend the four.",
-        "Q2 The stinger's colour: dark brown in Alan's picture, red-brown on the sheet. I recommend the sheet's red-brown (the newer picture; it matches the antennae and stands out from the dark bands).",
-        "Carried over from the Rocket's rulings (same drawing habits on this sheet; say if the Bumblebee should differ): a whole shape that replaces the plane and is what gets hit; the two tail fins side by side at the top view's place, one shape, leaning out 8 degrees; main wings flat and level, low on the body; two deck rails with a groove.",
+        "Ruled by Alan, 2026-12-07. Bee wings: a forewing and a hind wing each side, four in all, as the front view shows; the small lobe at the big wing's root is a drawing glitch, not built. Stinger: the sheet's colour. Antennae: slightly thicker than drawn.",
+        "Carried over from the Rocket's rulings (he raised nothing against them): a whole shape that replaces the plane and is what gets hit; the two tail fins side by side at the top view's place, one shape, leaning out 8 degrees; main wings flat and level, low on the body; two deck rails with a groove.",
         "Told, not asked: the bee wings are see-through as both pictures draw them, each its own piece (Roblox only draws a piece see-through when it is separate from the body). The three little bees in Alan's picture are a trail idea, not part of this model.",
     ],
     "exceptions": [
@@ -109,10 +110,16 @@ MAP = {
          "why": "The far antenna is drawn ahead of the near one. They are a mirrored pair at one place along the body, as the top and front views show."},
         {"view": "side", "box": [222, 178, 422, 232], "governs": "top",
          "why": "The upper bee wing is the far side's big wing, drawn higher and ahead of the near one (the lower one, with the small wing inside it). They are a mirrored pair at one height."},
-        {"view": "front", "box": [712, 232, 808, 278], "governs": "top",
-         "why": "The small bee wing is drawn as long as the big one and spread out to the side. The four other pictures show a short lobe tucked at the big wing's root (question 1)."},
-        {"view": "front", "box": [866, 232, 956, 278], "governs": "top",
-         "why": "The same as X5, on the other side."},
+        {"view": "top", "box": [230, 618, 358, 644], "governs": "front",
+         "why": "The small lobe at the big wing's root is a drawing glitch (Alan): not built. The hind wing is built as the front view shows it."},
+        {"view": "top", "box": [230, 682, 358, 708], "governs": "front",
+         "why": "The same glitch as X5."},
+        {"view": "side", "box": [256, 234, 370, 282], "governs": "front",
+         "why": "The same glitch as X5."},
+        {"view": "three_quarter", "box": [1333, 205, 1456, 296], "governs": "front",
+         "why": "The same glitch as X5."},
+        {"view": "three_quarter", "box": [1264, 140, 1312, 246], "governs": "front",
+         "why": "The same glitch as X5."},
     ],
 }
 json.dump(MAP, open(os.path.join(HERE, "piece-map.json"), "w", encoding="utf-8"), indent=1)

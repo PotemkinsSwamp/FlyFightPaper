@@ -357,7 +357,7 @@
   },
   {
    "id": 5,
-   "name": "big bee wing: a see-through teardrop with yellow veins, from the shoulder, raised about 17 degrees and angled out",
+   "name": "forewing (the big bee wing): a see-through teardrop with yellow veins, from the shoulder, raised about 17 degrees and angled out",
    "kind": "sheet",
    "count": 2,
    "marks": {
@@ -415,36 +415,13 @@
   },
   {
    "id": 6,
-   "name": "small bee wing: a short see-through lobe from the same root, tucked against the big wing's inner edge",
+   "name": "hind wing: a shorter see-through wing behind the forewing, lower and spread further out, its front edge tucked under the forewing's back edge",
    "kind": "sheet",
    "count": 2,
    "marks": {
-    "top": [
-     [
-      300,
-      634
-     ],
-     [
-      300,
-      694
-     ]
-    ],
-    "side": [
-     [
-      300,
-      262
-     ]
-    ],
-    "three_quarter": [
-     [
-      1288,
-      195
-     ],
-     [
-      1392,
-      252
-     ]
-    ],
+    "top": [],
+    "side": [],
+    "three_quarter": [],
     "front": [
      [
       737,
@@ -458,13 +435,16 @@
     "bottom": []
    },
    "size": [
-    118,
-    35,
+    150,
+    50,
     3
    ],
    "parent": 1,
-   "of_parent": 0.25,
-   "note": "118 long, a little over half the big wing (top view 120, side view 116, about half in the three-quarter view and in Alan's picture), 35 wide, lying against the big wing a few degrees lower. Only the front view draws it as long as the big one and spread out to the side (Q1)"
+   "of_parent": 0.32,
+   "note": "Alan, 2026-12-07: a bee has a forewing and a hind wing each side (his reference pictures), four wings as the front view shows; the small lobe the other pictures draw at the big wing's root is a drawing glitch and is not built. No picture draws the hind wing at its real size, so these are my numbers from a real bee: 70% of the forewing's length (150), 50 wide, from just behind the forewing's root, pointing back and 30 degrees out from the body line (the forewing 15), raised 6 degrees (the forewing 17), so its tip is about 107 from the middle line, as the front view draws",
+   "count_in": [
+    "front"
+   ]
   },
   {
    "id": 7,
@@ -518,11 +498,11 @@
    "size": [
     85,
     52,
-    6
+    9
    ],
    "parent": 1,
    "of_parent": 0.18,
-   "note": "stands 80 tall, reaches 50 forward of its foot; foot 119 from the nose tip and 15 from the middle line, the spiral 32 from the middle line; wire 6 thick, the spiral 22 across. A mirrored pair at one place along the body"
+   "note": "stands 80 tall, reaches 50 forward of its foot; foot 119 from the nose tip and 15 from the middle line, the spiral 32 from the middle line; wire 9 thick where the sheet draws 6 (Alan, 2026-12-07: slightly thicker so they can be seen), the spiral 22 across. A mirrored pair at one place along the body"
   },
   {
    "id": 8,
@@ -563,7 +543,7 @@
    ],
    "parent": 1,
    "of_parent": 0.13,
-   "note": "62 long, 19 across at its foot. Red-brown on the sheet, dark brown in Alan's picture (Q2). Hidden from the front"
+   "note": "62 long, 19 across at its foot. The sheet's red-brown (Alan, 2026-12-07: 'the color you have it on your sheet is fine'). Hidden from the front"
   },
   {
    "id": 9,
@@ -695,7 +675,7 @@
   },
   {
    "id": 12,
-   "name": "bee-wing veins (painted): yellow veins and a white rim on every bee wing",
+   "name": "bee-wing veins (painted): yellow veins and a white rim on every bee wing; the forewing's from the sheet, the hind wing's fewer and simpler, as on a real bee",
    "kind": "paint",
    "count": 4,
    "marks": {
@@ -707,14 +687,6 @@
      [
       400,
       752
-     ],
-     [
-      262,
-      628
-     ],
-     [
-      262,
-      700
      ]
     ],
     "side": [
@@ -741,16 +713,26 @@
      [
       897,
       213
+     ],
+     [
+      752,
+      262
+     ],
+     [
+      922,
+      262
      ]
     ],
     "bottom": []
-   }
+   },
+   "count_in": [
+    "front"
+   ]
   }
  ],
  "questions": [
-  "Q1 The small bee wing. Every view draws two bee wings a side, a big one and a small one. Four pictures agree on the small one (top, side, three-quarter, Alan's picture): a short lobe, a little over half the big wing, tucked at its root. The front view alone draws it as long as the big one and spread out to the side. I recommend the four.",
-  "Q2 The stinger's colour: dark brown in Alan's picture, red-brown on the sheet. I recommend the sheet's red-brown (the newer picture; it matches the antennae and stands out from the dark bands).",
-  "Carried over from the Rocket's rulings (same drawing habits on this sheet; say if the Bumblebee should differ): a whole shape that replaces the plane and is what gets hit; the two tail fins side by side at the top view's place, one shape, leaning out 8 degrees; main wings flat and level, low on the body; two deck rails with a groove.",
+  "Ruled by Alan, 2026-12-07. Bee wings: a forewing and a hind wing each side, four in all, as the front view shows; the small lobe at the big wing's root is a drawing glitch, not built. Stinger: the sheet's colour. Antennae: slightly thicker than drawn.",
+  "Carried over from the Rocket's rulings (he raised nothing against them): a whole shape that replaces the plane and is what gets hit; the two tail fins side by side at the top view's place, one shape, leaning out 8 degrees; main wings flat and level, low on the body; two deck rails with a groove.",
   "Told, not asked: the bee wings are see-through as both pictures draw them, each its own piece (Roblox only draws a piece see-through when it is separate from the body). The three little bees in Alan's picture are a trail idea, not part of this model."
  ],
  "exceptions": [
@@ -799,26 +781,59 @@
    "why": "The upper bee wing is the far side's big wing, drawn higher and ahead of the near one (the lower one, with the small wing inside it). They are a mirrored pair at one height."
   },
   {
-   "view": "front",
+   "view": "top",
    "box": [
-    712,
-    232,
-    808,
-    278
+    230,
+    618,
+    358,
+    644
    ],
-   "governs": "top",
-   "why": "The small bee wing is drawn as long as the big one and spread out to the side. The four other pictures show a short lobe tucked at the big wing's root (question 1)."
+   "governs": "front",
+   "why": "The small lobe at the big wing's root is a drawing glitch (Alan): not built. The hind wing is built as the front view shows it."
   },
   {
-   "view": "front",
+   "view": "top",
    "box": [
-    866,
-    232,
-    956,
-    278
+    230,
+    682,
+    358,
+    708
    ],
-   "governs": "top",
-   "why": "The same as X5, on the other side."
+   "governs": "front",
+   "why": "The same glitch as X5."
+  },
+  {
+   "view": "side",
+   "box": [
+    256,
+    234,
+    370,
+    282
+   ],
+   "governs": "front",
+   "why": "The same glitch as X5."
+  },
+  {
+   "view": "three_quarter",
+   "box": [
+    1333,
+    205,
+    1456,
+    296
+   ],
+   "governs": "front",
+   "why": "The same glitch as X5."
+  },
+  {
+   "view": "three_quarter",
+   "box": [
+    1264,
+    140,
+    1312,
+    246
+   ],
+   "governs": "front",
+   "why": "The same glitch as X5."
   }
  ]
 }

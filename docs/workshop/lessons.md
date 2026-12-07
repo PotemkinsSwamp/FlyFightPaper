@@ -445,6 +445,9 @@ mistake would be easy to make twice.
   side's copy of a pair is drawn ahead of and above the near one, so two stacked blades can be one pair, not two
   pieces a side. Pair them up by finding each piece's inner details in both; take an off-centre height as the middle
   of the near and far copies.
+  (9) When a sheet draws a small odd piece on something that copies a real thing, look up the real thing before
+  numbering it: the Bumblebee's "small lobe" in four views was the AI's garbled hind wing (a bee has a forewing and a
+  hind wing each side), and counting the views that agreed picked the glitch (Alan).
 - **Painting a model from an AI model sheet** (2026-11-14, `tools/art/sheet_model.py`): the sheet's views never line
   up exactly, so blending two views on one spot (by its normal) turns teeth and belly into noise; paint each spot from
   one view and cross-fade only in a thin band where two tie (a hard per-triangle switch leaves a zig-zag). A depth test
