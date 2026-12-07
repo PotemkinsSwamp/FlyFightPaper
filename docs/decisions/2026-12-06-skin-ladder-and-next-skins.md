@@ -171,10 +171,13 @@
   close-up): body, wing, rails, portholes, tail. His go covers the Blender build only; the upload, the Robux product,
   a place save and publishing each still need their own go.
 - **The Rocket is built in Blender and waits on his look** (2026-12-07; nothing uploaded). Module by module (body,
-  wing, rails, portholes, tail), then whole: 2,994 triangles of 4,000, one mesh, one 1024 picture set, 18 closed
+  wing, rails, portholes, tail), then whole: 3,442 triangles of 4,000, one mesh, one 1024 picture set, 26 closed
   pieces, every piece attached and within its card; outline match 0.96 (top) and 0.96 (side); 16.8 x 13.8 x 5.7 studs
-  on the starter plane. Pictures: `.planning/skins/rocket/build/whole-03/` (`rocket-for-alan.jpg`, `check.jpg`,
-  `close-*.jpg`). Two independent looks: the body ("not yet, narrowly": the back narrowed too little, fixed; rivets
+  on the starter plane. Pictures: `.planning/skins/rocket/build/whole-05/` (`rocket-for-alan.jpg`,
+  `windows-for-alan.jpg`, `check.jpg`, `close-*.jpg`). **His note on the first whole build's windows** (one shallow
+  shell each, wearing the sheet's drawn porthole): "kind of a textured mess they could be deeper but also the glass
+  and metal ring could be seperate joined pieces". Each window is now a metal ring and a glass dome of its own, joined,
+  plain clean paint, the dome 12 out of the wall where the sheet measures 7 (Claude's number). Two independent looks: the body ("not yet, narrowly": the back narrowed too little, fixed; rivets
   faint, still so) and the whole ("ready to show", its two porthole fixes applied). **Claude's calls for him to
   reverse:** the sheet's views disagree about the nose (the three-quarter picture draws a narrow flat top over tall
   sides, the top view a full-width top): built to the top and side views' sizes with a top 55% of the nose's width;
