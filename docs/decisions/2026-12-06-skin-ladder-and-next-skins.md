@@ -195,6 +195,14 @@
   pieces counted in the top view, anything no view settles put to him as a question on the piece map. Open on the
   Bumblebee's sheet: the front view draws two wings a side, the top and three-quarter views one. The Boombox's sheet
   draws it short and needs a redraw at its turn. The Mythical sheets still need his OK as designs.
+- **Models first, effects after** (Alan, 2026-12-07, on the Rocket's plan for the game): "wait to do that until we
+  have the other models built and we can do them sequentially. I just want to get all the models out of the way right
+  now." So the Rocket's screen sizes, movement, trail and uploads wait; the Bumblebee, Mech and Pirate models come
+  next, one after another, each from its piece map with his OK. Claude's proposals for the Rocket, told to him and
+  **not approved**: movement = the nozzle's inside glows and a small flame flickers, the windows light one after
+  another front to back, the flame grows for the whole boost hold; trail = rocket smoke (white puffs growing and
+  turning grey, orange sparks, fading about a second behind). Its picture sheet was looked at for ban-risk shapes:
+  stripes, circles and rivets only.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
