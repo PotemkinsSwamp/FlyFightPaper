@@ -6,9 +6,9 @@ START HERE: The Balloon Booster is in the game's files and Alan said "the baloon
 
 Previous: [handoff-2026-12-06-2320-beta-lane-balloon-built-uploaded-next-in-game.md](handoff-2026-12-06-2320-beta-lane-balloon-built-uploaded-next-in-game.md)
 
-Skins lane -> handoff-2026-12-06-2146-skins-lane-rares-okd-graffiti-wall-next.md
-★ START HERE (skins): all four new Rares are OK'd in look except Graffiti's new wall (painted, not built in or shown yet); none is in the game. Next: rebuild Graffiti with the wall, film it, get Alan's OK; then install Treasure Map and Cherry Blossom (his go for their 199 R$ products is given), then Chrome, then Graffiti. Tests 881/881; place not saved.
-Previous (skins): handoff-2026-12-06-1320-skins-lane-commons-in-game-rares-too-busy.md
+Skins lane -> handoff-2026-12-07-0035-skins-lane-four-rares-in-game-undersides-next.md
+★ START HERE (skins): all four new Rares (Treasure Map, Cherry Blossom, Chrome, Graffiti) are in the game with their 199 R$ products off sale; the place is saved (version 1526). Alan in Play: a Rare's underside does not move ("it ruins the chrome effect, all skins suffer"). Next: give every Rare its moving layers underneath too (beats to Alan first), then read the slow load (29.5 s against 13 s) and look at Graffiti on other builds.
+Previous (skins): handoff-2026-12-06-2146-skins-lane-rares-okd-graffiti-wall-next.md
 
 Second-map lane (side session) -> handoff-2026-12-06-0212-second-map-lane-tripo-references-done.md
 ★ START HERE (second map): every lab piece has its route and all Tripo references are made (Tripo done, 3,720 credits left; Alan cancelling). Next: ask Alan the next step (how-it-works notes for fog, hamster and tubes, cradle, extinguisher, fans; or building). Holds: uploads, place saves, Studio, inserting store models, new mechanics, more Codex/Tripo spend.
