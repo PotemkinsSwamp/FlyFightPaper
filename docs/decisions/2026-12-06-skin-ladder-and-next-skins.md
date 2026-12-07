@@ -1,7 +1,7 @@
 # Skins: a ladder of 16 / 12 / 9 / 8, and which ideas fill it
 
 **Decided:** 2026-12-06 (Alan)  
-**Status:** in force; the eight new Commons are in the game (2026-12-06); of the four new Rares, Treasure Map and Cherry Blossom are OK'd and uploaded (third try), Graffiti and Chrome are still open; Legendaries and Mythicals wait (his call). Inventory of every idea left: `.planning/skins/ideas-left/ideas-left.jpg`.
+**Status:** in force; the eight new Commons are in the game (2026-12-06); of the four new Rares, Treasure Map and Cherry Blossom are OK'd and uploaded with his go for their products, Chrome is OK'd (the first one), Graffiti's words are OK'd and its wall is being repainted; none of the four is in the game yet; Legendaries and Mythicals wait (his call). Inventory of every idea left: `.planning/skins/ideas-left/ideas-left.jpg`.
 
 ## Decision
 - **A ladder:** "more common than rares, more rares than legendaries, etc." The target is **Common 16, Rare 12,
@@ -82,6 +82,13 @@
     asked for a real metal mirror; tried in the town, real metal shows as flat grey or sky-blue panels (Roblox reflects
     only the sky picture and the plane is flat panels; `.planning/skins/rares-redo/chrome-real-metal-test.jpg`). The
     first Chrome is back in the tools; what happens next is his call.
+- **After the fitted words and the first Chrome** (Alan, same day, on the videos): "the writing looks good now. The Chrome
+  looks good. Yeah, now you just need the actual layer underneath the words, the actual like graffiti." So: **Graffiti's
+  words are OK'd** (whole on one wing or a fat body's top, a new place each time); its wall must become real sprayed
+  graffiti art, calmer than the words (a new painting, his video OK still needed for the wall). **Chrome is OK'd as the
+  first Chrome** (the code-drawn liquid mirror): safety look, upload, install. **Robux products for Treasure Map and
+  Cherry Blossom: "Yes, make them"** (199 R$, off sale, like the other Rares). Products for Chrome and Graffiti still
+  need his go.
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
   Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
   Commons and the Rares.

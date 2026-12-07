@@ -426,8 +426,7 @@ def graffiti():
     word goes is fitted to each plane (graffiti_fit.py: whole words on every wings + body pair, a new place each time);
     the letters' sizes and offsets from the painted sheet go to that fit and into config/skin-motion.json."""
     import json, graffiti_fit
-    wall = page("graffiti-surface"); grey = lum(wall)[..., None]
-    save("graffiti", grey + 0.2 * (wall - grey))                                           # nearly plain concrete: the colour clouds read as mould
+    save("graffiti", page("graffiti-surface"))                                             # a real graffiti wall, calmer and darker than the words (Alan: "the actual layer underneath the words, the actual like graffiti")
     letters, mids = cut("graffiti-letters", join=6, rows=3)
     per = HEIGHT / max(q.shape[0] for q in letters[:3]); gap = 6                            # "Fly": the F and l stand full height
     words, k = {}, 0

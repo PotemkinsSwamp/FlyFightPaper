@@ -198,6 +198,20 @@ JOBS["chrome-surface-6"] = (NO_TOOLS + SURFACE +
     "strips. Straight or very gently bent lines; NOT liquid, NOT wavy, no water, no swirls, no pools of colour. No sky, "
     "no clouds, no horizon." + SAFE + DONE)
 
+# Graffiti's wall, again (Alan 2026-12-06, once the fitted words were OK: "now you just need the actual layer underneath
+# the words, the actual like graffiti"). Real sprayed art, but calmer and darker than the words sprayed over it.
+JOBS["graffiti-wall-art"] = (NO_TOOLS + SURFACE +
+    "\n\nThe attached letters get sprayed over this picture in the game, in bright hot pink, cyan and yellow, so this "
+    "picture is the WALL UNDER them: it must look like a real graffiti wall, yet stay calmer and darker than those "
+    "letters so they always stand out. Real aerosol spray paint on dark grey concrete: big overlapping sprayed shapes "
+    "with soft misty edges, speckled overspray and a few paint runs: fat swooshes and arcs, sprayed rings and dots, "
+    "bubbly cloud shapes with thin sprayed outlines, zigzags, arrows, drips. Only about ten to fourteen BIG shapes, each "
+    "a fifth to a third of the picture across, spread evenly, with bare concrete showing between them over about a "
+    "third of the picture. Colours a step DEEPER and duller than the letters: violet, deep blue, teal, dark orange, "
+    "magenta-purple, olive green, with only small touches of bright colour. Flat sprayed paint, no gloss. No letters, "
+    "no words, no tags or scribbles that look like writing, no stars of any kind, no faces or characters."
+    + SAFE + DONE)
+
 if __name__ == "__main__":
     for job, text in JOBS.items():
         (HERE / f"brief-{job}.txt").write_text(text, encoding="utf-8")
