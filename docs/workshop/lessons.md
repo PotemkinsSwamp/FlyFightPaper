@@ -1203,10 +1203,15 @@ Back to [HOME](../HOME.md)
   on the flat sheet that gets uploaded they could be read as a rude drawing (my look and an independent one both
   flagged it). Brief sprayed shapes with "no pair of round shapes, no arrows", and fix before Alan's video, so he
   OKs the picture that is uploaded. The fix was one Codex repaint with the old picture attached (about 26k tokens).
-- **A wall-only change to Graffiti needs no word fit:** `cd tools/art` then
-  `python -c "import rare_sheets as r; r.save('graffiti', r.page('graffiti-surface'))"` writes the sheet in seconds;
-  `rare_sheets.py graffiti` redoes the same fit for 7 minutes. The two preview videos render side by side (two
-  `skin_motion.py` runs at once, about 7 minutes each).
+- **A picture-only change to Graffiti needs no word fit:** `FIT=saved python tools/art/rare_sheets.py graffiti` reuses
+  `config/graffiti-fit.json` and finishes in seconds (the fit takes 7 minutes and comes out the same). Two walls can be
+  filmed at once: save one wall's sheet, start `TAG=wall-a python tools/art/skin_motion.py graffiti`, wait until it has
+  loaded, save the other and start `TAG=wall-b ...` (about 7 minutes for both).
+- **"Calmer and darker than the words" gave a concrete skin** (2026-12-06, Alan on Graffiti's wall: "the paint isn't
+  very bright. It looks more like a concrete skin than it does a graffiti skin"). A surface under moving words still
+  has to be the skin's own look at full strength: paint covering the whole wall, concrete only in small gaps. The
+  words are kept readable on their side instead: a dark sprayed shadow round each letter (in `graffiti()`), and
+  the wall avoids the words' three colours for big areas.
 - **Painted rings of blobs (leopard rosettes): look at a full-size crop** for blobs all curling one way round a middle
   (a pinwheel). Broken rings of plain arcs passed.
 
