@@ -22,6 +22,13 @@ WEAPON_DIRS = {"pellet": "pellet", "staple": "staple", "rubber": "gatling-b", "p
                "pencil": "pencil-b", "popper": "popper", "thumbtack": "thumbtack", "crayon": "crayon", "spitball": "spitball"}
 ROOT_UNDER = {"wings_0": .78, "wings_1": .78, "wings_2": .78, "wings_3": .78, "wings_4": .67, "wings_5": .81}  # Aircraft.luau
 NEIGHBOUR_GAP = .1
+# The builds the skin previews show (skin_preview.py, skin_motion.py)
+PREVIEW_BUILDS = {"starter": dict(body="body_standard", nose="nose_0", wings="wings_0", tail="tail_0", weapon_mounts=["pellet", "thumbtack"], utility="boost_band"),
+          "heavy": dict(body="body_heavy", nose="nose_3", wings="wings_4", tail="tail_3", weapon_mounts=["pellet", "pellet", "eraser", "eraser"], utility="boost_twin")}
+PREVIEW_BUILDS.update(swept=dict(body="body_standard_mk2", nose="nose_1", wings="wings_1", tail="tail_1", weapon_mounts=["staple", "staple"], utility="boost_twin"),
+                  heavy2=dict(body="body_heavy_mk2", nose="nose_3", wings="wings_4", tail="tail_4", weapon_mounts=["pellet", "pellet"], utility="boost_spool"),
+                  slim=dict(body="body_slim", nose="nose_5", wings="wings_2", tail="tail_2", weapon_mounts=["pellet", "pellet"]),
+                  blunt=dict(body="body_standard", nose="nose_2", wings="wings_3", tail="tail_3", weapon_mounts=["pellet", "pellet"]))
 
 
 def _attrs(blob):

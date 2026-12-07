@@ -408,51 +408,52 @@ def cherry_blossom():
         c, a = scatter(petals, N, count, lo, hi, seed); c = c * np.array([1, 0.84, 0.9], np.float32)   # a deeper pink: pale petals read as white blobs
         save("cherry_blossom-" + name, squash(c), squash(a))
 
-GRAFFITI = (("fly", -3.7, 2.0, -8, 2.4, 0.3, None), ("fight", 0.0, 3.3, 3, 2.1, 4.3, 2), ("paper", 0.0, 1.0, -4, 2.1, 8.3, 2))
-# word, middle x z (studs), tilt, letter height, start, split: a word crossing the middle leaves a gap there after that
-# many letters (RIDGE studs wide), since a letter on a tall body's ridge is painted on both its slopes and reads twice
-RIDGE = 2.6
-ROOM = 0.84                                                                                 # a letter's share of its picture; the rest is room for its haze
+GRAFFITI = (("fly", 1, 0.3), ("fight", 2, 4.3), ("paper", 2, 8.3))                          # word, its middle letter (from 0), when it starts
+HEIGHT, ROOM = 2.4, 0.84                                                                    # a tall letter's full height in studs; a letter's share of its picture (the rest is haze)
 def graffiti():
     """Spray paint on a plain concrete wall (third try, 2026-12-06; Alan: "it would look better if it looked like graffti
     was being sprayed on the skin in real time saying things like "Fly" "Fight" "Paper""). Codex painted the wall and
     the thirteen letters alone (three rows, one word each). Each letter is a layer the game sprays on in turn, 0.3 s
-    apart, with a puff of mist in its word's colour; the word holds 2 s and fades, then the next word starts elsewhere.
-    The letters are laid out here from the painted sheet (their own widths and baselines), and their places and times
-    are written into config/skin-motion.json, so a repaint keeps the two in step."""
-    import json
+    apart, with a puff of mist in its word's colour; the word holds 2 s and fades, then the next word starts. Where a
+    word goes is fitted to each plane (graffiti_fit.py: whole words on every wings + body pair, a new place each time);
+    the letters' sizes and offsets from the painted sheet go to that fit and into config/skin-motion.json."""
+    import json, graffiti_fit
     wall = page("graffiti-surface"); grey = lum(wall)[..., None]
     save("graffiti", grey + 0.2 * (wall - grey))                                           # nearly plain concrete: the colour clouds read as mould
     letters, mids = cut("graffiti-letters", join=6, rows=3)
-    tall = max(q.shape[0] for q in letters[:3])                                             # "Fly": the F and l stand full height
-    layers, k = [], 0
-    for word, cx, cz, tilt, height, start, split in GRAFFITI:
+    per = HEIGHT / max(q.shape[0] for q in letters[:3]); gap = 6                            # "Fly": the F and l stand full height
+    words, k = {}, 0
+    for word, centre, start in GRAFFITI:
         n = len(word); row, at = letters[k:k + n], mids[k:k + n]; k += n
-        per = height / tall; gap = 6; widths = [q.shape[1] for q in row]
-        xs = np.cumsum([0] + [(widths[i] + widths[i + 1]) / 2 + gap + (RIDGE / per if i + 1 == split else 0) for i in range(n - 1)])
-        xs = xs - ((xs[split - 1] + widths[split - 1] / 2 + xs[split] - widths[split] / 2) / 2 if split else xs.mean())   # the gap's middle (or the word's) at cx
-        ys = np.array([m[1] for m in at]); ys = ys - ys.mean()
-        turn = np.radians(tilt); c, s_ = np.cos(turn), np.sin(turn)
-        spots, times = [], [start + 0.3 * i for i in range(n)]
-        end = times[-1] + 0.2 + 2.0
+        widths = [q.shape[1] for q in row]
+        xs = np.cumsum([0] + [(widths[i] + widths[i + 1]) / 2 + gap for i in range(n - 1)]); ys = np.array([m[1] for m in at])
+        words[word] = {"centre": centre, "row": row, "start": start,
+                       "letters": [(float((xs[i] - xs[centre]) * per), float((ys[i] - ys[centre]) * per), q.shape[1] * per, q.shape[0] * per) for i, q in enumerate(row)]}
+    fits = graffiti_fit.fit({w: {"centre": v["centre"], "letters": v["letters"]} for w, v in words.items()})
+    layers = []
+    for number, (word, v) in enumerate(words.items(), 1):
+        row, L, n = v["row"], v["letters"], len(word); times = [v["start"] + 0.3 * i for i in range(n)]; end = times[-1] + 0.2 + 2.0
+        x0, z0, tilt, size, opened, first, last = fits["wings_0"]["body_standard"]["words"][word][0]   # the starter plane's first place: where a plane the game cannot fit shows it
+        offs = [[round(l[0], 3), round(l[1], 3), i + 1] for i, l in enumerate(L)]         # each letter: offset from the middle letter at full size, its number
+        out_ = lambda o: -opened if o[2] < first else opened if o[2] > last else 0
+        c, s_ = np.cos(np.radians(tilt)), np.sin(np.radians(tilt))
+        spots = [[round(x0 + (o[0] * size + out_(o)) * c - o[1] * size * s_, 3), round(z0 + (o[0] * size + out_(o)) * s_ + o[1] * size * c, 3), tilt, size] for o in offs]
         hue = np.concatenate([q[..., :3][q[..., 3] > 0.9] for q in row]); hue = hue[(hue.max(1) - hue.min(1)) > 0.4].mean(0)
         rng = np.random.default_rng(len(word))
         for i, q in enumerate(row):
-            x, z = cx + per * (xs[i] * c - ys[i] * s_), cz + per * (xs[i] * s_ + ys[i] * c)
-            spots.append([round(float(x), 3), round(float(z), 3), tilt])
             name = "%s-%d" % (word, i + 1); lc, la = alone(q, 256, ROOM)
             haze = np.clip(ndimage.gaussian_filter(la, 5) * 1.6, 0, 1) * 0.45 * (0.6 + 0.4 * rng.random(la.shape))   # soft overspray round the letter
             out = la + (1 - la) * haze
             save("graffiti-" + name, (lc * la[..., None] + hue * (haze * (1 - la))[..., None]) / np.maximum(out, 1e-4)[..., None], out)
-            layers.append({"name": name, "kind": "spray", "size": round(float(per * max(q.shape[:2]) / ROOM), 3), "loop": 12,
-                           "at": [round(times[i], 2)], "spots": [spots[-1]], "rise": 0.2, "grow": [1.3, 1], "solid": [0, 1],
+            layers.append({"name": name, "kind": "spray", "word": word, "n": number, "size": round(float(per * max(q.shape[:2]) / ROOM), 3), "loop": 12,
+                           "at": [round(times[i], 2)], "spots": [spots[i]], "offs": [offs[i]], "rise": 0.2, "grow": [1.3, 1], "solid": [0, 1],
                            "hold": round(end - times[i] - 0.2, 2), "fade": 0.5})
         x, y = sprite(256)                                                                  # the can's mist: a soft cloud of fine specks
         specks = ndimage.gaussian_filter((rng.random((256, 256)) < 0.06).astype(np.float32), 0.8) * 3
         cloud = np.exp(-(x * x + y * y) / 0.22) * (0.55 + np.clip(specks, 0, 0.6))
         save("graffiti-mist-" + word, np.ones((256, 256, 3), np.float32) * hue, np.clip(cloud, 0, 1) * step(1.0, 0.8, np.hypot(x, y)))
-        layers.append({"name": "mist-" + word, "kind": "spray", "size": round(height * 1.7, 3), "loop": 12, "at": [round(t, 2) for t in times],
-                       "spots": spots, "rise": 0.45, "grow": [0.6, 1.5], "solid": [0.85, 0]})
+        layers.append({"name": "mist-" + word, "kind": "spray", "word": word, "n": number, "size": round(HEIGHT * 1.7, 3), "loop": 12, "at": [round(t, 2) for t in times],
+                       "spots": spots, "offs": offs, "rise": 0.45, "grow": [0.6, 1.5], "solid": [0.85, 0]})
     cfg = ROOT_CFG.read_text(encoding="utf-8"); i = cfg.index('"graffiti": {'); j = cfg.index("\n    }", i) + 6
     block = '"graffiti": {\n      "seconds": 12,\n      "layers": [\n' + ",\n".join("        " + json.dumps(l) for l in layers) + "\n      ]\n    }"
     ROOT_CFG.write_text(cfg[:i] + block + cfg[j:], encoding="utf-8"); json.loads(ROOT_CFG.read_text(encoding="utf-8")); print("config/skin-motion.json graffiti:", len(layers), "layers")

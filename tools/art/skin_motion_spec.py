@@ -15,6 +15,14 @@ for skin, spec in sm.SPEC["skins"].items():
             if m is None: hidden.append((skin, i, t)); continue
             rows.append('{ "%s", %d, %s, %s }' % (skin, i, repr(round(t, 4)), ", ".join("%.7f" % x for x in (m[0] + m[1] + [solid, g]))))
         if "loop" in layer: hidden.append((skin, i, layer["loop"] - 0.01)) if sm.state(layer, layer["loop"] - 0.01)[0] is None else None
+fitrows = []                                                                     # Graffiti's words on three planes: { layer, time, wings, body, side, seed, map, solid, glow }
+for wings, body in (("wings_0", "body_standard"), ("wings_4", "body_heavy_mk2"), ("wings_1", "body_heavy")):
+    for i, layer in enumerate(sm.SPEC["skins"]["graffiti"]["layers"], 1):
+        if layer["name"] not in ("fly-1", "fight-3", "paper-5", "mist-fight"): continue
+        for side in (0, 1, -1):
+            for seed, t in ((3, round(layer["at"][0] + 0.5, 4)), (11, round(layer["at"][-1] + 12.3, 4))):
+                m, solid, g = sm.state(layer, t, sm.FITS[wings][body], side, seed)
+                fitrows.append('{ %d, %s, "%s", "%s", %d, %d, %s }' % (i, repr(t), wings, body, side, seed, ", ".join("%.7f" % x for x in (m[0] + m[1] + [solid, g]))))
 base = ['{ "%s", %s, %.7f }' % (skin, repr(t), sm.glow(spec.get("glow"), t)) for skin, spec in sm.SPEC["skins"].items() for t in (0.4, 2.65)]
 spec = '''local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local SkinMotion = require(Root.Shared.SkinMotion)
@@ -29,6 +37,10 @@ local SAME = {
 }
 local HIDDEN = { %s }
 local BASE = { %s }
+-- Graffiti's words on three planes: { layer, time, wings, body, the piece's side, the plane's number, map, solid, glow }
+local FIT = {
+	%s,
+}
 -- Where a Decal with these settings puts the picture, for a spot (u, v) on the piece's box seen from above: the box's
 -- far right corner is 0, 0 (both measured in Studio, lessons.md "Moving skin layers").
 local function drawn(sx, sy, ox, oy, rot, u, v)
@@ -60,6 +72,16 @@ function Spec.run()
 		for _, v in HIDDEN do assert(SkinMotion.state(SkinMotion.skins[v[1]].layers[v[2]], v[3]) == nil, v[1] .. " layer " .. v[2] .. " should be hidden") end
 		for _, v in BASE do assert(math.abs(SkinMotion.glow(SkinMotion.skins[v[1]].glow, v[2]) - v[3]) < 1e-4, v[1] .. " sheet glow") end
 	end)
+	test("a sprayed Graffiti word takes each plane's own place, worked back to the sheet on a wing piece", function()
+		for _, v in FIT do
+			local layer = SkinMotion.skins.graffiti.layers[v[1]]
+			local got = { SkinMotion.state(layer, v[2], SkinMotion.fit(v[3], v[4]), v[5], v[6]) }
+			local label = "graffiti " .. layer.name .. " on " .. v[3] .. " + " .. v[4] .. " side " .. v[5]
+			assert(got[1], label .. " is hidden")
+			for i = 1, 8 do assert(math.abs(got[i] - v[6 + i]) < 1e-4, label .. " value " .. i .. ": " .. got[i] .. " ~= " .. v[6 + i]) end
+		end
+		assert(SkinMotion.fit("wings_9", "body_standard") == nil)
+	end)
 	test("every sliding layer ends its loop where it began and every layer has its uploaded picture", function()
 		local rares = 0
 		for _, skin in Looks.skins do
@@ -86,5 +108,5 @@ function Spec.run()
 	return result
 end
 return Spec
-''' % (",\n\t".join(rows), ", ".join('{ "%s", %d, %s }' % h for h in hidden if h), ", ".join(base))
+''' % (",\n\t".join(rows), ", ".join('{ "%s", %d, %s }' % h for h in hidden if h), ", ".join(base), ",\n\t".join(fitrows))
 open("tests/unit/SkinMotion.spec.luau", "w", encoding="utf-8", newline="\n").write(spec); print(len(rows), "rows", len([h for h in hidden if h]), "hidden")

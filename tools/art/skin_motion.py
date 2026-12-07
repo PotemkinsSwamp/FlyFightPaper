@@ -12,6 +12,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]; SKINS = ROOT / "assets/models/planes/skins"; N, FPS = 1024, 24
 SPEC = json.loads((ROOT / "config/skin-motion.json").read_text()); ST = SPEC["studs"]
+FITS = json.loads((ROOT / "config/graffiti-fit.json").read_text())["fits"]          # where Graffiti's words fit on each wings + body pair
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import plane_assembly as pa
 BLENDER = os.environ.get("BLENDER", "D:/Blender/blender.exe")
 
 def uv(x, z): return ST["u0"] + ST["per"] * x, ST["v0"] + ST["per"] * z            # plane studs (from above) -> sheet
@@ -39,8 +41,9 @@ def placed(cx, cz, w, h, du, dv):
     c, n = uv(cx, cz), math.hypot(du, dv) or 1; du, dv = du / n, dv / n; w, h = w * ST["per"], h * ST["per"]
     eu, ev = (-dv / w, du / w), (-du / h, -dv / h)                                 # picture right, picture down
     return [[eu[0], eu[1], 0.5 - eu[0] * c[0] - eu[1] * c[1]], [ev[0], ev[1], 0.5 - ev[0] * c[0] - ev[1] * c[1]]]
-def state(layer, t):
-    """Where a layer is at time t: (sheet -> picture map, how solid 0..1, glow strength). The game's copy must agree."""
+def state(layer, t, fit=None, side=0, seed=0):
+    """Where a layer is at time t: (sheet -> picture map, how solid 0..1, glow strength). The game's copy must agree.
+    fit, side, seed: a sprayed word on one plane (its wings + body fit, 0 = a body piece, 1 or -1 = a right or left wing piece)."""
     k, g = layer["kind"], glow(layer.get("glow"), t)
     if k == "still": return [[1, 0, 0], [0, 1, 0]], 1.0, g
     if k == "slide":
@@ -81,7 +84,16 @@ def state(layer, t):
         e = 1 - (1 - min(1, s / rise)) ** 2; s0, s1 = layer["solid"]; g0, g1 = layer["grow"]
         solid = s0 + (s1 - s0) * e if s < rise else s1 if s < rise + hold else s1 * (1 - (s - rise - hold) / fade)
         if solid <= 0: return None, 0.0, 0.0
-        x, z, turn = layer["spots"][i % len(layer["spots"])]; a = math.radians(turn); size = layer["size"] * (g0 + (g1 - g0) * e)
+        n = i % len(layer["spots"]); spot = layer["spots"][n]; x, z, turn = spot[:3]; size = spot[3] if len(spot) > 3 else 1
+        places = fit and layer.get("word") and fit["words"][layer["word"]]
+        if places:                                                                 # this plane's own place for the word, a new one each time round (graffiti_fit.py)
+            w = places[(seed + int(t // layer["loop"]) * 7 + layer["n"] * 3) % len(places)]; off = layer["offs"][n]
+            dx = off[0] * w[3] + (-w[4] if off[2] < w[5] else w[4] if off[2] > w[6] else 0); dz = off[1] * w[3]
+            c, sn = math.cos(math.radians(w[2])), math.sin(math.radians(w[2]))
+            x, z, turn, size = w[0] + dx * c - dz * sn, w[1] + dx * sn + dz * c, w[2], w[3]
+            if side:                                                               # on a wing piece: back to where the sheet has that spot of the wing
+                k_, fx, tx, fz, tz = fit["wing"]; x, z, size = side * (fx + (side * x - tx) / k_), fz + (z - tz) / k_, size / k_
+        a = math.radians(turn); size = layer["size"] * size * (g0 + (g1 - g0) * e)
         return placed(x, z, size, size, math.sin(a), -math.cos(a)), solid, g * solid
     raise ValueError(k)
 
@@ -92,21 +104,30 @@ def sample(img, m):
     see-through border and sliding ones never leave their picture)."""
     w, h = img.size
     return np.asarray(img.transform((N, N), Image.AFFINE, (m[0][0] * w / N, m[0][1] * w / N, m[0][2] * w, m[1][0] * h / N, m[1][1] * h / N, m[1][2] * h), Image.BILINEAR), np.float32) / 255
-def frames(skin, seconds, out):
+def frames(skin, seconds, out, builds=()):
+    """One colour sheet (c0000.png ...) and one glow sheet (e...) a frame. A skin whose words are fitted to each plane
+    (Graffiti) also gets, for every build shown, c-<build>-m-... for its body pieces and c-<build>-w-... for its wings."""
     spec = SPEC["skins"][skin]; base = np.asarray(load(skin).convert("RGB"), np.float32) / 255
     bmask = load(skin + "-glow"); bmask = np.asarray(bmask.convert("L"), np.float32)[..., None] / 255 if bmask else base[..., :1]
     pics = [(l, load(skin + "-" + l["name"]).convert("RGBA"), load(skin + "-" + l["name"] + "-glow")) for l in spec["layers"]]
-    for i in range(int(seconds * FPS)):
-        t = i / FPS; col = base.copy(); em = base * bmask * np.array(spec.get("glow", {}).get("tint", (0, 0, 0)), np.float32) * glow(spec.get("glow"), t)
+    fitted = [(name, FITS[pa.PREVIEW_BUILDS[name]["wings"]][pa.PREVIEW_BUILDS[name]["body"]], i) for i, name in enumerate(builds)] if any("word" in l for l in spec["layers"]) else []
+    right = (np.arange(N) > ST["u0"] * N)[None, :, None]
+    def sheet(t, *plane):
+        col = base.copy(); em = base * bmask * np.array(spec.get("glow", {}).get("tint", (0, 0, 0)), np.float32) * glow(spec.get("glow"), t)
         for layer, pic, mask in pics:
-            m, solid, g = state(layer, t)
+            m, solid, g = state(layer, t, *plane)
             if m is None or solid <= 0: continue
             s = sample(pic, m); a = s[..., 3:] * solid; rgbv = s[..., :3]
             mk = sample(mask.convert("RGBA"), m)[..., :1] if mask else rgbv[..., :1]
             col = col * (1 - a) + rgbv * a
             em = em * (1 - a) + (rgbv * mk * np.array(layer["glow"]["tint"], np.float32) * g * a if layer.get("glow") else 0)
-        Image.fromarray((np.clip(col, 0, 1) * 255 + 0.5).astype(np.uint8)).save(out / ("c%04d.png" % i), compress_level=1)
-        Image.fromarray((np.clip(em, 0, 1) * 255 + 0.5).astype(np.uint8)).save(out / ("e%04d.png" % i), compress_level=1)
+        return col, em
+    def save(a, name): Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).save(out / name, compress_level=1)
+    for i in range(int(seconds * FPS)):
+        t = i / FPS; col, em = sheet(t); save(col, "c%04d.png" % i); save(em, "e%04d.png" % i)
+        for name, fit, seed in fitted:
+            save(sheet(t, fit, 0, seed)[0], "c-%s-m-%04d.png" % (name, i))
+            save(np.where(right, sheet(t, fit, 1, seed)[0], sheet(t, fit, -1, seed)[0]), "c-%s-w-%04d.png" % (name, i))
     return int(seconds * FPS)
 
 if __name__ == "__main__":
@@ -114,9 +135,10 @@ if __name__ == "__main__":
     for l in SPEC["skins"][skin]["layers"]:                                        # every loop ends where it starts
         if l["kind"] == "slide": assert state(l, 0)[0] != state(l, l["period"] / 2)[0] and np.allclose(state(l, 0)[0], state(l, l["period"])[0]), l["name"]
     work = Path(tempfile.mkdtemp(prefix="skinmotion-")); out = ROOT / ".planning/skins/rares"; out.mkdir(parents=True, exist_ok=True)
-    n = frames(skin, seconds, work); print(n, "sheets in", work)
+    only = os.environ.get("ONLY", "starter,blunt,heavy2"); tag = "" if "ONLY" not in os.environ else "-" + only.replace(",", "-")   # ONLY=slim,swept,heavy: three other builds, <id>-slim-swept-heavy.mp4
+    n = frames(skin, seconds, work, only.split(",")); print(n, "sheets in", work)
     if os.environ.get("SHEETS_ONLY"): sys.exit()
-    env = dict(os.environ, FRAMES="1", MORE="1", ONLY="starter,blunt,heavy2")
+    env = dict(os.environ, FRAMES="1", MORE="1", ONLY=only)
     subprocess.run([BLENDER, "-b", "--factory-startup", "--python", str(Path(__file__).with_name("skin_preview.py")), "--", str(work), str(work)], check=True, env=env, stdout=subprocess.DEVNULL)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(work / "f%04d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", str(out / (skin + ".mp4"))], check=True)
-    shutil.copy(work / ("f%04d.png" % (n // 3)), out / (skin + "-frame.png")); shutil.rmtree(work); print(out / (skin + ".mp4"))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(work / "f%04d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", str(out / (skin + tag + ".mp4"))], check=True)
+    shutil.copy(work / ("f%04d.png" % (n // 3)), out / (skin + "-frame.png")); shutil.rmtree(work); print(out / (skin + tag + ".mp4"))

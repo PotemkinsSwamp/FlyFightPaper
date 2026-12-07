@@ -7,6 +7,7 @@
 local Motion = require(script.Parent.Parent.Generated.SkinMotion)
 local SkinMotion = { skins = Motion.skins, near = Motion.near_studs }
 local ST, TAU = Motion.studs, 2 * math.pi
+local Fits = require(script.Parent.Parent.Generated.GraffitiFit).fits
 
 -- Which scheduled event ({ loop, at = { start, ... } }) is playing and for how long; nil between events.
 local function since(ev, t)
@@ -58,9 +59,17 @@ function SkinMotion.decal(piece, a, b, tx, c, d, ty)
 	return sx, sy, a * piece[1] + b * piece[2] + tx - 0.5 * sx, c * piece[1] + d * piece[2] + ty - 0.5 * sy, math.deg(math.atan2(-g21, g11))
 end
 
+-- Graffiti's words are fitted to every wings + body pair (config/graffiti-fit.json): whole words on any plane, a new place
+-- each time round. A wing can sit shifted or resized on its body, so a wing piece works the spot back to its own sheet.
+function SkinMotion.fit(wings, body)
+	local pair = Fits[wings]
+	return pair and pair[body]
+end
+
 -- A layer at time t: its sheet -> picture map (a, b, tx, c, d, ty: picture x = a * u + b * v + tx), how solid (0..1) and
--- its glow strength; nil while it is hidden.
-function SkinMotion.state(layer, t)
+-- its glow strength; nil while it is hidden. fit, side, seed: a sprayed word on one plane (its SkinMotion.fit; 0 for a
+-- body piece, 1 or -1 for a right or left wing piece; the plane's own number, so planes differ).
+function SkinMotion.state(layer, t, fit, side, seed)
 	local kind, g = layer.kind, SkinMotion.glow(layer.glow, t)
 	if kind == "still" then return 1, 0, 0, 0, 1, 0, 1, g end
 	if kind == "slide" then
@@ -120,9 +129,22 @@ function SkinMotion.state(layer, t)
 			elseif s < rise + hold then layer.solid[2]
 			else layer.solid[2] * (1 - (s - rise - hold) / fade)
 		if solid <= 0 then return nil end
-		local spot = layer.spots[(i - 1) % #layer.spots + 1]
-		local turn = math.rad(spot[3])
-		a, b, tx, c, d, ty = placed(spot[1], spot[2], layer.size * (layer.grow[1] + (layer.grow[2] - layer.grow[1]) * e), math.sin(turn), -math.cos(turn))
+		local n = (i - 1) % #layer.spots + 1
+		local spot = layer.spots[n]
+		local x, z, deg, size = spot[1], spot[2], spot[3], spot[4] or 1
+		local places = fit and layer.word and fit.words[layer.word]
+		if places then -- this plane's own place for the word, a new one each time round (tools/art/graffiti_fit.py)
+			local w, off = places[(seed + math.floor(t / layer.loop) * 7 + layer.n * 3) % #places + 1], layer.offs[n]
+			local dx, dz = off[1] * w[4] + (if off[3] < w[6] then -w[5] elseif off[3] > w[7] then w[5] else 0), off[2] * w[4]
+			local cos, sin = math.cos(math.rad(w[3])), math.sin(math.rad(w[3]))
+			x, z, deg, size = w[1] + dx * cos - dz * sin, w[2] + dx * sin + dz * cos, w[3], w[4]
+			if side ~= 0 then -- on a wing piece: back to where the sheet has that spot of the wing
+				local g = fit.wing
+				x, z, size = side * (g[2] + (side * x - g[3]) / g[1]), g[4] + (z - g[5]) / g[1], size / g[1]
+			end
+		end
+		local turn = math.rad(deg)
+		a, b, tx, c, d, ty = placed(x, z, layer.size * size * (layer.grow[1] + (layer.grow[2] - layer.grow[1]) * e), math.sin(turn), -math.cos(turn))
 		return a, b, tx, c, d, ty, solid, g * solid
 	end
 	error("SkinMotion: unknown layer kind " .. tostring(kind))

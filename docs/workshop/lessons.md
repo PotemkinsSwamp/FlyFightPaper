@@ -1141,10 +1141,16 @@ Back to [HOME](../HOME.md)
 - **A painted Rare can be too busy at plane size** (2026-12-06): Treasure Map, Chrome and Cherry Blossom painted with
   "detail at many sizes" passed a reviewer and were turned down by Alan: "now there is too much detail". Brief a skin
   surface with a few big shapes that read from a chase-camera distance, and judge it on the small builds in the video.
-- **Placed layers near the middle read twice on tall bodies** (2026-12-06, Graffiti letters): on the heavy build a letter
-  within about 1.5 studs of the middle shows on the wing and again, shifted, on the body, so "Paper" read "Palpper". Keep
-  placed pictures off |x| < 1.5 (Graffiti splits a word round the middle, `RIDGE` in `rare_sheets.py`). Seen in the
-  preview videos; not yet checked in Play.
+- **A placed layer can land in two places: wings sit shifted or resized on some bodies** (2026-12-06, Graffiti letters):
+  the sheet has every piece where its template sits, but `Aircraft.build` moves the wings out 1.35 studs on
+  `body_heavy_mk2` and resizes them on `body_heavy`. A letter at one sheet spot then showed on the body and again on the
+  wing ("Paper" read "Palpper"). Anything placed across wing and body goes through `SkinMotion.fit`: a spot is given in
+  the body's studs and a wing piece works it back to its own sheet spot (`graffiti_fit.py` measures all 36 pairs). On a
+  tall body, keep each letter wholly on the body's top or wholly off it. Proved in the preview videos and by the unit
+  test's numbers; not yet seen on real planes in Play (needs the pictures uploaded).
+- **Real metal cannot make a mirror in this game** (2026-12-06, tried on planes in the town in Edit,
+  `.planning/skins/rares-redo/chrome-real-metal-test.jpg`): Roblox reflects only the sky picture, never the room, and a
+  paper plane is flat panels, so each panel shows one flat colour: full mirror = pale sky blue, metal = plain grey.
 - **Cut a painted sheet by each item's own pixels, not its box** (2026-12-06): slanted letters' boxes overlap, so a box
   crop carried a slice of the next letter. `cut()` now keeps only the item's own group.
 - **Codex "bubble letters" come out as balloons** (2026-12-06, Alan: "they look like balloons"): for graffiti words, brief

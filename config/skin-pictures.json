@@ -3,6 +3,10 @@
  "pictures": {
   "carbon_fiber": 86774702077141,
   "checkered_flag": 133135139587637,
+  "cherry_blossom": 89512127922992,
+  "cherry_blossom-glow": 117687678179983,
+  "cherry_blossom-petals-fast": 105465643538802,
+  "cherry_blossom-petals-slow": 102040255133892,
   "circuit_board": 71382649943696,
   "circuit_board-board": 108848001959541,
   "circuit_board-board-glow": 133531723670522,
@@ -54,6 +58,10 @@
   "thunderstorm-clouds": 107727736187500,
   "thunderstorm-glow": 70554439770709,
   "tie_dye": 135993090941667,
-  "tiger_stripes": 118968060838030
+  "tiger_stripes": 118968060838030,
+  "treasure_map": 127991928809918,
+  "treasure_map-glow": 134044673706117,
+  "treasure_map-needle": 82683151774686,
+  "treasure_map-spark": 105976498256508
  }
 }

@@ -34,6 +34,25 @@ local function asset(id) return Content.fromUri("rbxassetid://" .. id) end
 -- Each Decal projects from one face of a piece's box (SkinMotion.decal). Holographic foil also covers the underside.
 local moving = {} -- piece -> { spec, look (its sheet), decals, piece (where its box lies on the sheet) }
 local boxes = {} -- piece name -> SkinMotion.piece(...)
+local sides = {} -- piece name -> 1 or -1 for a right or left wing piece, 0 for the rest
+-- Graffiti's words are fitted to each plane's own wings and body (SkinMotion.fit); its name makes planes differ.
+local fitted = setmetatable({}, { __mode = "k" }) -- plane -> { fit, seed }
+local function fitOf(model)
+	local got = fitted[model]
+	if got then return got[1], got[2] end
+	local wings, body
+	for _, p in (model:FindFirstChild("Appearance") or model):GetChildren() do
+		local id = string.match(p.Name, "^[^-]+%-([^-]+)")
+		if id and string.sub(id, 1, 5) == "wings" then wings = if id == "wings" then "wings_0" else id
+		elseif id and string.sub(id, 1, 4) == "body" then body = if id == "body" then "body_standard" else id end
+	end
+	local fit = wings and body and SkinMotion.fit(wings, body)
+	if not fit then return nil end -- its wings or body are not here yet: the word keeps its usual place for now
+	local seed = 0
+	for i = 1, #model.Name do seed += string.byte(model.Name, i) end
+	fitted[model] = { fit, seed }
+	return fit, seed
+end
 local function place(decal, bottom, layer, piece, a, b, tx, c, d, ty, solid, glow)
 	if not a then
 		decal.Transparency = 1
@@ -51,7 +70,7 @@ local function place(decal, bottom, layer, piece, a, b, tx, c, d, ty, solid, glo
 		if layer.glow then bottom.EmissiveStrength = glow end
 	end
 end
-local function layersOn(part, name, skin, look)
+local function layersOn(part, name, skin, look, model)
 	for _, old in part:GetChildren() do if old.Name == "SkinLayer" then old:Destroy() end end
 	local spec = skin and SkinMotion.skins[skin.id]
 	moving[part] = nil
@@ -61,6 +80,7 @@ local function layersOn(part, name, skin, look)
 		local made = Root.Assets.AircraftPieces:FindFirstChild(name, true)
 		if not made then return end
 		piece = SkinMotion.piece(made.CFrame, made.Size); boxes[name] = piece
+		sides[name] = if string.sub(name, 1, 5) ~= "wings" then 0 elseif made.CFrame.X < 0 then -1 else 1
 	end
 	-- Each layer's Decal (pictures, glow picture and colour) is made ahead by tools/art/skin_looks.py: a game script may
 	-- not set a Decal's glow picture. Edit-mode tests have plugin rights and never see that; only real Play does.
@@ -82,6 +102,7 @@ local function layersOn(part, name, skin, look)
 	end
 	local preview = part:FindFirstAncestorWhichIsA("ViewportFrame")
 	moving[part] = { spec = spec, look = look, decals = decals, undersides = undersides, hid = hid, piece = piece,
+		plane = model, side = sides[name],
 		preview = preview, screen = preview and preview:FindFirstAncestorWhichIsA("ScreenGui") }
 end
 -- One pass a frame: each layer's place is worked out once, then given to every near piece that wears it. Far pieces keep
@@ -101,6 +122,15 @@ local function move()
 				if layer.kind ~= "still" or (layer.glow and (layer.glow.pulse or layer.glow.flash)) then
 					local set = now[layer]
 					if not set then set = table.pack(SkinMotion.state(layer, t)); now[layer] = set end
+					if set[1] and layer.word and worn.plane then -- a sprayed word takes this plane's own place
+						local fit, seed = fitOf(worn.plane)
+						if fit then
+							local mine = now[worn.plane]
+							if not mine then mine = { [-1] = {}, [0] = {}, [1] = {} }; now[worn.plane] = mine end
+							set = mine[worn.side][layer]
+							if not set then set = table.pack(SkinMotion.state(layer, t, fit, worn.side, seed)); mine[worn.side][layer] = set end
+						end
+					end
 					-- a layer that stays hidden is not touched again (Graffiti's letters are hidden most of the time)
 					if set[1] or not worn.hid[i] then
 						place(worn.decals[i], worn.undersides[i], layer, worn.piece, set[1], set[2], set[3], set[4], set[5], set[6], set[7], set[8])
@@ -163,7 +193,7 @@ local function dressPart(model, part)
 	if not want then look.Color = part.Color end
 	look.Parent = part
 	part:SetAttribute("Skin", want)
-	layersOn(part, name, want and skin or nil, look)
+	layersOn(part, name, want and skin or nil, look, model)
 	return true
 end
 

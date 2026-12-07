@@ -16,13 +16,7 @@ FRAMES = os.path.abspath(a[1]) if os.environ.get("FRAMES") else None
 if FRAMES: SHEETS = [os.path.join(FRAMES, "c0000.png")]
 pa.FBX_DIRS = [pa.PLANES / "skin-sheet"] + pa.FBX_DIRS                       # the printed-sheet copies where a piece has one
 COPIES = json.load(open(pa.ROOT / "config" / "skin-pieces.json"))["pieces"]
-BUILDS = {"starter": dict(body="body_standard", nose="nose_0", wings="wings_0", tail="tail_0", weapon_mounts=["pellet", "thumbtack"], utility="boost_band"),
-          "heavy": dict(body="body_heavy", nose="nose_3", wings="wings_4", tail="tail_3", weapon_mounts=["pellet", "pellet", "eraser", "eraser"], utility="boost_twin")}
-if os.environ.get("MORE"):                                                  # MORE=1: also the mk2 bodies and the twin-fin tail
-    BUILDS.update(swept=dict(body="body_standard_mk2", nose="nose_1", wings="wings_1", tail="tail_1", weapon_mounts=["staple", "staple"], utility="boost_twin"),
-                  heavy2=dict(body="body_heavy_mk2", nose="nose_3", wings="wings_4", tail="tail_4", weapon_mounts=["pellet", "pellet"], utility="boost_spool"),
-                  slim=dict(body="body_slim", nose="nose_5", wings="wings_2", tail="tail_2", weapon_mounts=["pellet", "pellet"]),
-                  blunt=dict(body="body_standard", nose="nose_2", wings="wings_3", tail="tail_3", weapon_mounts=["pellet", "pellet"]))
+BUILDS = {k: pa.PREVIEW_BUILDS[k] for k in (("starter", "heavy", "swept", "heavy2", "slim", "blunt") if os.environ.get("MORE") else ("starter", "heavy"))}   # MORE=1: also the mk2 bodies and the twin-fin tail
 if os.environ.get("ONLY"): BUILDS = {k: BUILDS[k] for k in os.environ["ONLY"].split(",") if k in BUILDS}       # ONLY=starter,blunt (in that order)
 GAP = 80.0
 def to_bl(p, dx=0.0): return Vector((p[0] + dx, -p[2], p[1]))                # Roblox (x right, y up, nose -z) -> Blender
@@ -65,7 +59,8 @@ for i, (name, lo) in enumerate(BUILDS.items()):
         if not p["fbx"] or not os.path.exists(p["fbx"]) or "sticker" in p["name"]: continue
         ob, world = import_piece(p, dx); ob.data.materials.clear()
         if p["name"] in COPIES:
-            m = material("S-" + name + p["name"], SHEETS[0], str(pa.PLANES / "skin-sheet" / (p["name"] + "-normal.png")), emit=FRAMES and os.path.join(FRAMES, "e0000.png")); skinned.append(m)
+            own = FRAMES and os.path.join(FRAMES, "c-%s-%s-0000.png" % (name, "w" if p["slot"] == "wings" else "m"))   # a skin fitted to each build (Graffiti): its own sheets, wings apart
+            m = material("S-" + name + p["name"], own if own and os.path.exists(own) else SHEETS[0], str(pa.PLANES / "skin-sheet" / (p["name"] + "-normal.png")), emit=FRAMES and os.path.join(FRAMES, "e0000.png")); skinned.append(m)
         elif p["slot"] == "weapon":
             folder = os.path.dirname(os.path.dirname(p["fbx"]))
             img = next((os.path.join(folder, f) for f in ("color.png", "meshy-base_color.png") if os.path.exists(os.path.join(folder, f))), None)
@@ -94,10 +89,10 @@ if FRAMES:                                                                   # a
         e.rotation_mode = "ZYX"; e.rotation_euler = (math.radians(tip), 0, math.radians(turn)); e.location = (x, 0, 0)
     cam.location, tg.location, cam.data.lens = (0, -126, 38), (0, 0, 3), 56; sc.eevee.taa_render_samples = 16
     sc.render.resolution_x, sc.render.resolution_y = 1600, 620               # a wide strip: the three planes fill it
-    col, glow = bpy.data.images.load(SHEETS[0], check_existing=True), bpy.data.images.load(os.path.join(FRAMES, "e0000.png"), check_existing=True)
+    seqs = {img: bpy.path.abspath(img.filepath)[:-8] for img in bpy.data.images if bpy.path.abspath(img.filepath).endswith("0000.png") and os.path.dirname(bpy.path.abspath(img.filepath)) == FRAMES}
     i = 0
-    while os.path.exists(os.path.join(FRAMES, "c%04d.png" % i)):
-        col.filepath, glow.filepath = os.path.join(FRAMES, "c%04d.png" % i), os.path.join(FRAMES, "e%04d.png" % i); col.reload(); glow.reload()
+    while os.path.exists(os.path.join(FRAMES, "e%04d.png" % i)):
+        for img, stem in seqs.items(): img.filepath = stem + "%04d.png" % i; img.reload()
         sc.render.filepath = os.path.join(OUT, "f%04d.png" % i); bpy.ops.render.render(write_still=True); i += 1
     print("frames", i); SHEETS = []
 for sheet in SHEETS:
