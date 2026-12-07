@@ -70,6 +70,51 @@ function Spec.run()
 			built:Destroy()
 		end
 	end)
+	test("the Balloon Booster is on every body at its planned size, its limp balloon is not on the plane, and shots pass its balloon", function()
+		local Root = game.ReplicatedStorage.FlyFightPaper
+		local Aircraft = require(Root.Shared.Aircraft)
+		local catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog))
+		local FITTED = { "balloon", "neck", "clip", "straw", "tape", "strap-L", "strap-R" }
+		for _, bodyId in { "body_standard", "body_slim", "body_heavy", "body_standard_mk2", "body_slim_mk2", "body_heavy_mk2" } do
+			local loadout = catalog:starterLoadout()
+			loadout.body, loadout.utility = bodyId, "boost_band"
+			local built = Instance.new("Model")
+			local root = Instance.new("Part")
+			root.Name, root.Anchored, root.CFrame, root.Parent = "Root", true, CFrame.new(5, 80, 9) * CFrame.Angles(0.2, -0.7, 0.1), built
+			assert(Aircraft.build(built, loadout, catalog, true))
+			local frame, count, lo, hi = root.CFrame, 0, Vector3.one * math.huge, -Vector3.one * math.huge
+			for _, part in built.Appearance:GetChildren() do
+				if string.match(part.Name, "^Booster") then
+					count += 1
+					local at = frame:PointToObjectSpace(part.Position)
+					lo, hi = lo:Min(at - part.Size / 2), hi:Max(at + part.Size / 2)
+				end
+			end
+			for _, name in FITTED do assert(built.Appearance:FindFirstChild("Booster-boost_band-" .. name), bodyId .. " has no " .. name) end
+			assert(count == #FITTED, bodyId .. ": " .. count .. " booster parts")
+			-- On the starter's body: 2.64 studs long and 1.51 wide (the decision note's plan).
+			if bodyId == "body_standard" then
+				assert(math.abs(hi.Z - lo.Z - 2.64) < 0.03 and math.abs(hi.X - lo.X - 1.51) < 0.03, "the booster's box is " .. tostring(hi - lo))
+			end
+			-- Free-for-all: the strap's left half is red and its right half blue, like the paper; the balloon keeps its own red.
+			for name, colour in { ["strap-L"] = Aircraft.colours(nil, "x-L").paper, ["strap-R"] = Aircraft.colours(nil, "x-R").paper, balloon = Color3.new(1, 1, 1) } do
+				local part = built.Appearance["Booster-boost_band-" .. name]
+				assert(part.Color == colour and part:FindFirstChildOfClass("SurfaceAppearance").Color == colour, bodyId .. ": " .. name .. " is the wrong colour")
+			end
+			-- What can be hit or crash: every fitted piece but the balloon, which each screen draws at its own size.
+			local shapes, parts = HitShapes.place(built.Appearance, frame, nil)
+			local hit = 0
+			for i, shape in shapes do
+				if string.match(parts[i].Name, "^Booster") then
+					hit += 1
+					assert(parts[i].Name ~= "Booster-boost_band-balloon", bodyId .. ": the balloon can be hit")
+				end
+				shape:Destroy()
+			end
+			assert(hit == #FITTED - 1, bodyId .. ": " .. hit .. " booster hit shapes")
+			built:Destroy()
+		end
+	end)
 	HitShapes.forget(plane)
 	model:Destroy()
 	return result

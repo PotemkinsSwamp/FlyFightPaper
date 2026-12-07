@@ -4608,333 +4608,6 @@
         <Content name="RoughnessMap"><url>rbxassetid://76565333991711</url></Content></Properties></Item>
     </Item>
   </Item>
-  <Item class="Model" referent="boost_band">
-    <Properties>
-      <string name="Name">boost_band</string>
-    </Properties>
-    <Item class="MeshPart" referent="boost_band-paper-L">
-      <Properties>
-        <string name="Name">boost_band-paper-L</string>
-        <BinaryString name="AttributesSerialize">AQAAAAYAAABSZWdpb24CBQAAAHBhcGVy</BinaryString>
-        <bool name="Anchored">true</bool>
-        <bool name="CanCollide">false</bool>
-        <bool name="CanTouch">false</bool>
-        <bool name="CanQuery">false</bool>
-        <bool name="CastShadow">true</bool>
-        <float name="Transparency">0</float>
-        <token name="CollisionFidelity">2</token>
-        <token name="RenderFidelity">0</token>
-        <token name="Material">272</token>
-        <Color3uint8 name="Color3uint8">4293846740</Color3uint8>
-        <Content name="MeshId">
-          <url>rbxassetid://105379360494314</url>
-        </Content>
-        <Vector3 name="size">
-          <X>0.49</X>
-          <Y>0.65</Y>
-          <Z>2.46</Z>
-        </Vector3>
-        <CoordinateFrame name="CFrame">
-          <X>-0.245</X>
-          <Y>-0.810057</Y>
-          <Z>3.24</Z>
-          <R00>-1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>-1</R22>
-        </CoordinateFrame>
-        <Vector3 name="InitialSize">
-          <X>0.49</X>
-          <Y>0.65</Y>
-          <Z>2.46</Z>
-        </Vector3>
-      </Properties><Item class="SurfaceAppearance"><Properties><string name="Name">Paper</string>
-        <Content name="ColorMap"><url>rbxassetid://88497255267096</url></Content>
-        <Content name="NormalMap"><url>rbxassetid://125160144205044</url></Content>
-        <Content name="RoughnessMap"><url>rbxassetid://108981293732324</url></Content></Properties></Item>
-    </Item>
-    <Item class="MeshPart" referent="boost_band-paper-R">
-      <Properties>
-        <string name="Name">boost_band-paper-R</string>
-        <BinaryString name="AttributesSerialize">AQAAAAYAAABSZWdpb24CBQAAAHBhcGVy</BinaryString>
-        <bool name="Anchored">true</bool>
-        <bool name="CanCollide">false</bool>
-        <bool name="CanTouch">false</bool>
-        <bool name="CanQuery">false</bool>
-        <bool name="CastShadow">true</bool>
-        <float name="Transparency">0</float>
-        <token name="CollisionFidelity">2</token>
-        <token name="RenderFidelity">0</token>
-        <token name="Material">272</token>
-        <Color3uint8 name="Color3uint8">4293846740</Color3uint8>
-        <Content name="MeshId">
-          <url>rbxassetid://109953523541290</url>
-        </Content>
-        <Vector3 name="size">
-          <X>0.49</X>
-          <Y>0.65</Y>
-          <Z>2.46</Z>
-        </Vector3>
-        <CoordinateFrame name="CFrame">
-          <X>0.245</X>
-          <Y>-0.810057</Y>
-          <Z>3.24</Z>
-          <R00>-1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>-1</R22>
-        </CoordinateFrame>
-        <Vector3 name="InitialSize">
-          <X>0.49</X>
-          <Y>0.65</Y>
-          <Z>2.46</Z>
-        </Vector3>
-      </Properties><Item class="SurfaceAppearance"><Properties><string name="Name">Paper</string>
-        <Content name="ColorMap"><url>rbxassetid://95726558295268</url></Content>
-        <Content name="NormalMap"><url>rbxassetid://77825665568850</url></Content>
-        <Content name="RoughnessMap"><url>rbxassetid://118296943587571</url></Content></Properties></Item>
-    </Item>
-    <Item class="MeshPart" referent="boost_band-tape">
-      <Properties>
-        <string name="Name">boost_band-tape</string>
-        <BinaryString name="AttributesSerialize">AQAAAAYAAABSZWdpb24CBAAAAHRhcGU=</BinaryString>
-        <bool name="Anchored">true</bool>
-        <bool name="CanCollide">false</bool>
-        <bool name="CanTouch">false</bool>
-        <bool name="CanQuery">false</bool>
-        <bool name="CastShadow">true</bool>
-        <float name="Transparency">0</float>
-        <token name="CollisionFidelity">2</token>
-        <token name="RenderFidelity">0</token>
-        <token name="Material">272</token>
-        <Color3uint8 name="Color3uint8">4292266144</Color3uint8>
-        <Content name="MeshId">
-          <url>rbxassetid://87068652602643</url>
-        </Content>
-        <Vector3 name="size">
-          <X>1.27</X>
-          <Y>0.945</Y>
-          <Z>2.47</Z>
-        </Vector3>
-        <CoordinateFrame name="CFrame">
-          <X>0.0</X>
-          <Y>-0.602557</Y>
-          <Z>3.17</Z>
-          <R00>-1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>-1</R22>
-        </CoordinateFrame>
-        <Vector3 name="InitialSize">
-          <X>1.27</X>
-          <Y>0.945</Y>
-          <Z>2.47</Z>
-        </Vector3>
-      </Properties><Item class="SurfaceAppearance"><Properties><string name="Name">Paper</string>
-        <Content name="ColorMap"><url>rbxassetid://99688605906177</url></Content>
-        <Content name="NormalMap"><url>rbxassetid://99107214956052</url></Content>
-        <Content name="RoughnessMap"><url>rbxassetid://113334541609129</url></Content></Properties></Item>
-    </Item>
-    <Item class="MeshPart" referent="boost_band-accent">
-      <Properties>
-        <string name="Name">boost_band-accent</string>
-        <BinaryString name="AttributesSerialize">AQAAAAYAAABSZWdpb24CBgAAAGFjY2VudA==</BinaryString>
-        <bool name="Anchored">true</bool>
-        <bool name="CanCollide">false</bool>
-        <bool name="CanTouch">false</bool>
-        <bool name="CanQuery">false</bool>
-        <bool name="CastShadow">true</bool>
-        <float name="Transparency">0</float>
-        <token name="CollisionFidelity">2</token>
-        <token name="RenderFidelity">0</token>
-        <token name="Material">272</token>
-        <Color3uint8 name="Color3uint8">4291702827</Color3uint8>
-        <Content name="MeshId">
-          <url>rbxassetid://135146615741527</url>
-        </Content>
-        <Vector3 name="size">
-          <X>1.056</X>
-          <Y>0.37</Y>
-          <Z>0.88</Z>
-        </Vector3>
-        <CoordinateFrame name="CFrame">
-          <X>0.0</X>
-          <Y>-0.760057</Y>
-          <Z>3.21</Z>
-          <R00>-1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>-1</R22>
-        </CoordinateFrame>
-        <Vector3 name="InitialSize">
-          <X>1.056</X>
-          <Y>0.37</Y>
-          <Z>0.88</Z>
-        </Vector3>
-      </Properties><Item class="SurfaceAppearance"><Properties><string name="Name">Paper</string>
-        <Content name="ColorMap"><url>rbxassetid://79747533088799</url></Content>
-        <Content name="NormalMap"><url>rbxassetid://137298356578559</url></Content>
-        <Content name="RoughnessMap"><url>rbxassetid://131563122929434</url></Content></Properties></Item>
-    </Item>
-    <Item class="MeshPart" referent="boost_band-cardboard-L">
-      <Properties>
-        <string name="Name">boost_band-cardboard-L</string>
-        <BinaryString name="AttributesSerialize">AQAAAAYAAABSZWdpb24CCQAAAGNhcmRib2FyZA==</BinaryString>
-        <bool name="Anchored">true</bool>
-        <bool name="CanCollide">false</bool>
-        <bool name="CanTouch">false</bool>
-        <bool name="CanQuery">false</bool>
-        <bool name="CastShadow">true</bool>
-        <float name="Transparency">0</float>
-        <token name="CollisionFidelity">2</token>
-        <token name="RenderFidelity">0</token>
-        <token name="Material">272</token>
-        <Color3uint8 name="Color3uint8">4289099592</Color3uint8>
-        <Content name="MeshId">
-          <url>rbxassetid://75831294705385</url>
-        </Content>
-        <Vector3 name="size">
-          <X>0.57</X>
-          <Y>0.28</Y>
-          <Z>2.38</Z>
-        </Vector3>
-        <CoordinateFrame name="CFrame">
-          <X>-0.285</X>
-          <Y>-0.755057</Y>
-          <Z>3.25</Z>
-          <R00>-1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>-1</R22>
-        </CoordinateFrame>
-        <Vector3 name="InitialSize">
-          <X>0.57</X>
-          <Y>0.28</Y>
-          <Z>2.38</Z>
-        </Vector3>
-      </Properties><Item class="SurfaceAppearance"><Properties><string name="Name">Paper</string>
-        <Content name="ColorMap"><url>rbxassetid://122333070381355</url></Content>
-        <Content name="NormalMap"><url>rbxassetid://97631746565297</url></Content>
-        <Content name="RoughnessMap"><url>rbxassetid://98504415094816</url></Content></Properties></Item>
-    </Item>
-    <Item class="MeshPart" referent="boost_band-cardboard-R">
-      <Properties>
-        <string name="Name">boost_band-cardboard-R</string>
-        <BinaryString name="AttributesSerialize">AQAAAAYAAABSZWdpb24CCQAAAGNhcmRib2FyZA==</BinaryString>
-        <bool name="Anchored">true</bool>
-        <bool name="CanCollide">false</bool>
-        <bool name="CanTouch">false</bool>
-        <bool name="CanQuery">false</bool>
-        <bool name="CastShadow">true</bool>
-        <float name="Transparency">0</float>
-        <token name="CollisionFidelity">2</token>
-        <token name="RenderFidelity">0</token>
-        <token name="Material">272</token>
-        <Color3uint8 name="Color3uint8">4289099592</Color3uint8>
-        <Content name="MeshId">
-          <url>rbxassetid://140110397456632</url>
-        </Content>
-        <Vector3 name="size">
-          <X>0.57</X>
-          <Y>0.28</Y>
-          <Z>2.38</Z>
-        </Vector3>
-        <CoordinateFrame name="CFrame">
-          <X>0.285</X>
-          <Y>-0.755057</Y>
-          <Z>3.25</Z>
-          <R00>-1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>-1</R22>
-        </CoordinateFrame>
-        <Vector3 name="InitialSize">
-          <X>0.57</X>
-          <Y>0.28</Y>
-          <Z>2.38</Z>
-        </Vector3>
-      </Properties><Item class="SurfaceAppearance"><Properties><string name="Name">Paper</string>
-        <Content name="ColorMap"><url>rbxassetid://95154414338027</url></Content>
-        <Content name="NormalMap"><url>rbxassetid://134089072298658</url></Content>
-        <Content name="RoughnessMap"><url>rbxassetid://81484490692899</url></Content></Properties></Item>
-    </Item>
-    <Item class="MeshPart" referent="boost_band-elastic">
-      <Properties>
-        <string name="Name">boost_band-elastic</string>
-        <BinaryString name="AttributesSerialize">AQAAAAYAAABSZWdpb24CBwAAAGVsYXN0aWM=</BinaryString>
-        <bool name="Anchored">true</bool>
-        <bool name="CanCollide">false</bool>
-        <bool name="CanTouch">false</bool>
-        <bool name="CanQuery">false</bool>
-        <bool name="CastShadow">true</bool>
-        <float name="Transparency">0</float>
-        <token name="CollisionFidelity">2</token>
-        <token name="RenderFidelity">0</token>
-        <token name="Material">272</token>
-        <Color3uint8 name="Color3uint8">4291269705</Color3uint8>
-        <Content name="MeshId">
-          <url>rbxassetid://95098815579599</url>
-        </Content>
-        <Vector3 name="size">
-          <X>0.6</X>
-          <Y>0.6</Y>
-          <Z>2.02</Z>
-        </Vector3>
-        <CoordinateFrame name="CFrame">
-          <X>0.0</X>
-          <Y>-0.755057</Y>
-          <Z>3.25</Z>
-          <R00>-1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>-1</R22>
-        </CoordinateFrame>
-        <Vector3 name="InitialSize">
-          <X>0.6</X>
-          <Y>0.6</Y>
-          <Z>2.02</Z>
-        </Vector3>
-      </Properties><Item class="SurfaceAppearance"><Properties><string name="Name">Paper</string>
-        <Content name="ColorMap"><url>rbxassetid://137380347336563</url></Content>
-        <Content name="NormalMap"><url>rbxassetid://86983894335989</url></Content>
-        <Content name="RoughnessMap"><url>rbxassetid://115331427477856</url></Content></Properties></Item>
-    </Item>
-  </Item>
   <Item class="Model" referent="boost_twin">
     <Properties>
       <string name="Name">boost_twin</string>
@@ -5663,6 +5336,367 @@
         </Vector3>
       </Properties><Item class="SurfaceAppearance"><Properties><string name="Name">Paint</string>
         <Content name="ColorMap"><url>rbxassetid://120031842519873</url></Content></Properties></Item>
+    </Item>
+  </Item>
+  </Item>
+  <Item class="Model" referent="boost_band">
+    <Properties>
+      <string name="Name">boost_band</string>
+      <BinaryString name="AttributesSerialize">CAAAABIAAABTcG90X2JvZHlfc3RhbmRhcmQCEgAAADAuMCwtMC42Mzk0LDIuMDYzOA4AAABTcG90X2JvZHlfc2xpbQISAAAAMC4wLC0wLjYxNTEsMi4wNjM4DwAAAFNwb3RfYm9keV9oZWF2eQISAAAAMC4wLC0yLjQwMDEsMi4wNjM4FgAAAFNwb3RfYm9keV9zdGFuZGFyZF9tazICEgAAADAuMCwtMS4yNTUxLDIuMDYzOBIAAABTcG90X2JvZHlfc2xpbV9tazICEgAAADAuMCwtMC42MTUxLDIuMDYzOBMAAABTcG90X2JvZHlfaGVhdnlfbWsyAhIAAAAwLjAsLTIuNDE1MSwyLjA2MzgGAAAAQW5jaG9yAhAAAAAwLC0wLjExODEsMi4wNDU3CAAAAE5lY2tEcm9wAgYAAAAwLjMwNzk=</BinaryString>
+    </Properties>
+    <Item class="MeshPart" referent="boost_band-balloon">
+      <Properties>
+        <string name="Name">boost_band-balloon</string>
+        <BinaryString name="AttributesSerialize">AQAAAAQAAABSb2xlAgQAAAB0YW5r</BinaryString>
+        <bool name="Anchored">true</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">true</bool>
+        <float name="Transparency">0</float>
+        <token name="CollisionFidelity">2</token>
+        <token name="RenderFidelity">0</token>
+        <token name="Material">272</token>
+        <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
+        <Content name="MeshId">
+          <url>rbxassetid://115350747849419</url>
+        </Content>
+        <Vector3 name="size">
+          <X>1.3793</X>
+          <Y>1.1916</Y>
+          <Z>2.0432</Z>
+        </Vector3>
+        <CoordinateFrame name="CFrame">
+          <X>0.0</X>
+          <Y>-0.6949</Y>
+          <Z>1.0241</Z>
+          <R00>-1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>-1</R22>
+        </CoordinateFrame>
+        <Vector3 name="InitialSize">
+          <X>1.3793</X>
+          <Y>1.1916</Y>
+          <Z>2.0432</Z>
+        </Vector3>
+      </Properties><Item class="SurfaceAppearance"><Properties><string name="Name">Paint</string>
+        <Content name="ColorMap"><url>rbxassetid://74950018749094</url></Content></Properties></Item>
+    </Item>
+    <Item class="MeshPart" referent="boost_band-neck">
+      <Properties>
+        <string name="Name">boost_band-neck</string>
+        <BinaryString name="AttributesSerialize">AQAAAAQAAABSb2xlAgUAAAByaWRlcg==</BinaryString>
+        <bool name="Anchored">true</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">true</bool>
+        <float name="Transparency">0</float>
+        <token name="CollisionFidelity">2</token>
+        <token name="RenderFidelity">0</token>
+        <token name="Material">272</token>
+        <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
+        <Content name="MeshId">
+          <url>rbxassetid://76147025226420</url>
+        </Content>
+        <Vector3 name="size">
+          <X>0.3198</X>
+          <Y>0.3248</Y>
+          <Z>0.4007</Z>
+        </Vector3>
+        <CoordinateFrame name="CFrame">
+          <X>0.0</X>
+          <Y>-0.426</Y>
+          <Z>2.2039</Z>
+          <R00>-1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>-1</R22>
+        </CoordinateFrame>
+        <Vector3 name="InitialSize">
+          <X>0.3198</X>
+          <Y>0.3248</Y>
+          <Z>0.4007</Z>
+        </Vector3>
+      </Properties><Item class="SurfaceAppearance"><Properties><string name="Name">Paint</string>
+        <Content name="ColorMap"><url>rbxassetid://74950018749094</url></Content></Properties></Item>
+    </Item>
+    <Item class="MeshPart" referent="boost_band-clip">
+      <Properties>
+        <string name="Name">boost_band-clip</string>
+        <BinaryString name="AttributesSerialize">AQAAAAQAAABSb2xlAgUAAAByaWRlcg==</BinaryString>
+        <bool name="Anchored">true</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">true</bool>
+        <float name="Transparency">0</float>
+        <token name="CollisionFidelity">2</token>
+        <token name="RenderFidelity">0</token>
+        <token name="Material">272</token>
+        <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
+        <Content name="MeshId">
+          <url>rbxassetid://101162564223661</url>
+        </Content>
+        <Vector3 name="size">
+          <X>0.3206</X>
+          <Y>0.3276</Y>
+          <Z>0.4761</Z>
+        </Vector3>
+        <CoordinateFrame name="CFrame">
+          <X>0.0</X>
+          <Y>-0.1779</Y>
+          <Z>2.1572</Z>
+          <R00>-1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>-1</R22>
+        </CoordinateFrame>
+        <Vector3 name="InitialSize">
+          <X>0.3206</X>
+          <Y>0.3276</Y>
+          <Z>0.4761</Z>
+        </Vector3>
+      </Properties><Item class="SurfaceAppearance"><Properties><string name="Name">Paint</string>
+        <Content name="ColorMap"><url>rbxassetid://74950018749094</url></Content></Properties></Item>
+    </Item>
+    <Item class="MeshPart" referent="boost_band-straw">
+      <Properties>
+        <string name="Name">boost_band-straw</string>
+        <bool name="Anchored">true</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">true</bool>
+        <float name="Transparency">0</float>
+        <token name="CollisionFidelity">2</token>
+        <token name="RenderFidelity">0</token>
+        <token name="Material">272</token>
+        <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
+        <Content name="MeshId">
+          <url>rbxassetid://112065181998064</url>
+        </Content>
+        <Vector3 name="size">
+          <X>0.2015</X>
+          <Y>0.2067</Y>
+          <Z>1.7842</Z>
+        </Vector3>
+        <CoordinateFrame name="CFrame">
+          <X>0.0</X>
+          <Y>0.0</Y>
+          <Z>1.0355</Z>
+          <R00>-1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>-1</R22>
+        </CoordinateFrame>
+        <Vector3 name="InitialSize">
+          <X>0.2015</X>
+          <Y>0.2067</Y>
+          <Z>1.7842</Z>
+        </Vector3>
+      </Properties><Item class="SurfaceAppearance"><Properties><string name="Name">Paint</string>
+        <Content name="ColorMap"><url>rbxassetid://74950018749094</url></Content></Properties></Item>
+    </Item>
+    <Item class="MeshPart" referent="boost_band-tape">
+      <Properties>
+        <string name="Name">boost_band-tape</string>
+        <bool name="Anchored">true</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">true</bool>
+        <float name="Transparency">0</float>
+        <token name="CollisionFidelity">2</token>
+        <token name="RenderFidelity">0</token>
+        <token name="Material">272</token>
+        <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
+        <Content name="MeshId">
+          <url>rbxassetid://140454844736376</url>
+        </Content>
+        <Vector3 name="size">
+          <X>0.556</X>
+          <Y>0.324</Y>
+          <Z>1.1156</Z>
+        </Vector3>
+        <CoordinateFrame name="CFrame">
+          <X>0.0</X>
+          <Y>-0.01</Y>
+          <Z>1.1631</Z>
+          <R00>-1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>-1</R22>
+        </CoordinateFrame>
+        <Vector3 name="InitialSize">
+          <X>0.556</X>
+          <Y>0.324</Y>
+          <Z>1.1156</Z>
+        </Vector3>
+      </Properties><Item class="SurfaceAppearance"><Properties><string name="Name">Paint</string>
+        <Content name="ColorMap"><url>rbxassetid://74950018749094</url></Content></Properties></Item>
+    </Item>
+    <Item class="MeshPart" referent="boost_band-strap-L">
+      <Properties>
+        <string name="Name">boost_band-strap-L</string>
+        <BinaryString name="AttributesSerialize">AQAAAAYAAABSZWdpb24CBQAAAHBhcGVy</BinaryString>
+        <bool name="Anchored">true</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">true</bool>
+        <float name="Transparency">0</float>
+        <token name="CollisionFidelity">2</token>
+        <token name="RenderFidelity">0</token>
+        <token name="Material">272</token>
+        <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
+        <Content name="MeshId">
+          <url>rbxassetid://81809065053670</url>
+        </Content>
+        <Vector3 name="size">
+          <X>0.2021</X>
+          <Y>0.5893</Y>
+          <Z>0.5905</Z>
+        </Vector3>
+        <CoordinateFrame name="CFrame">
+          <X>-0.1011</X>
+          <Y>0.1525</Y>
+          <Z>1.1262</Z>
+          <R00>-1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>-1</R22>
+        </CoordinateFrame>
+        <Vector3 name="InitialSize">
+          <X>0.2021</X>
+          <Y>0.5893</Y>
+          <Z>0.5905</Z>
+        </Vector3>
+      </Properties><Item class="SurfaceAppearance"><Properties><string name="Name">Paint</string>
+        <Content name="ColorMap"><url>rbxassetid://74950018749094</url></Content></Properties></Item>
+    </Item>
+    <Item class="MeshPart" referent="boost_band-strap-R">
+      <Properties>
+        <string name="Name">boost_band-strap-R</string>
+        <BinaryString name="AttributesSerialize">AQAAAAYAAABSZWdpb24CBQAAAHBhcGVy</BinaryString>
+        <bool name="Anchored">true</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">true</bool>
+        <float name="Transparency">0</float>
+        <token name="CollisionFidelity">2</token>
+        <token name="RenderFidelity">0</token>
+        <token name="Material">272</token>
+        <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
+        <Content name="MeshId">
+          <url>rbxassetid://93842724214804</url>
+        </Content>
+        <Vector3 name="size">
+          <X>0.2021</X>
+          <Y>0.5893</Y>
+          <Z>0.5905</Z>
+        </Vector3>
+        <CoordinateFrame name="CFrame">
+          <X>0.1011</X>
+          <Y>0.1525</Y>
+          <Z>1.1262</Z>
+          <R00>-1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>-1</R22>
+        </CoordinateFrame>
+        <Vector3 name="InitialSize">
+          <X>0.2021</X>
+          <Y>0.5893</Y>
+          <Z>0.5905</Z>
+        </Vector3>
+      </Properties><Item class="SurfaceAppearance"><Properties><string name="Name">Paint</string>
+        <Content name="ColorMap"><url>rbxassetid://74950018749094</url></Content></Properties></Item>
+    </Item>
+  <Item class="Folder" referent="boost_band-spare">
+    <Properties>
+      <string name="Name">boost_band-spare</string>
+    </Properties>
+    <Item class="MeshPart" referent="boost_band-balloon-limp">
+      <Properties>
+        <string name="Name">boost_band-balloon-limp</string>
+        <BinaryString name="AttributesSerialize">AQAAAAQAAABSb2xlAgQAAABsaW1w</BinaryString>
+        <bool name="Anchored">true</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">true</bool>
+        <float name="Transparency">0</float>
+        <token name="CollisionFidelity">2</token>
+        <token name="RenderFidelity">0</token>
+        <token name="Material">272</token>
+        <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
+        <Content name="MeshId">
+          <url>rbxassetid://105214745596271</url>
+        </Content>
+        <Vector3 name="size">
+          <X>0.7929</X>
+          <Y>0.6281</Y>
+          <Z>1.4711</Z>
+        </Vector3>
+        <CoordinateFrame name="CFrame">
+          <X>0.0322</X>
+          <Y>-0.3931</Y>
+          <Z>1.3102</Z>
+          <R00>-1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>-1</R22>
+        </CoordinateFrame>
+        <Vector3 name="InitialSize">
+          <X>0.7929</X>
+          <Y>0.6281</Y>
+          <Z>1.4711</Z>
+        </Vector3>
+      </Properties><Item class="SurfaceAppearance"><Properties><string name="Name">Paint</string>
+        <Content name="ColorMap"><url>rbxassetid://74950018749094</url></Content></Properties></Item>
     </Item>
   </Item>
   </Item>

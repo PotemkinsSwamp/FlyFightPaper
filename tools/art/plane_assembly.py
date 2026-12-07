@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PLANES = ROOT / "assets/models/planes"
 # ponytail: a rebuilt booster's pieces come out upright (the propeller's resting turn in pieces.rbxmx is not carried here)
-FBX_DIRS = [PLANES / "booster-propeller", PLANES / "paper-set", PLANES / "paper-sample"]
+FBX_DIRS = [PLANES / "booster-propeller", PLANES / "booster-balloon", PLANES / "paper-set", PLANES / "paper-sample"]
 WEAPON_DIRS = {"pellet": "pellet", "staple": "staple", "rubber": "gatling-b", "paperclip": "paperclip", "eraser": "eraser",
                "pencil": "pencil-b", "popper": "popper", "thumbtack": "thumbtack", "crayon": "crayon", "spitball": "spitball"}
 ROOT_UNDER = {"wings_0": .78, "wings_1": .78, "wings_2": .78, "wings_3": .78, "wings_4": .67, "wings_5": .81}  # Aircraft.luau
@@ -119,7 +119,7 @@ def assemble(loadout, info=None):
 
     if info is not None:  # booster spot (top y, front z, back z), whether one is fitted or not
         drop = float(battrs.get("BoosterDrop") or 0)
-        bb = [(p[1] + s[1] / 2, p[2] - s[2] / 2, p[2] + s[2] / 2) for _, p, s in models["boost_band"][1]]
+        bb = [(p[1] + s[1] / 2, p[2] - s[2] / 2, p[2] + s[2] / 2) for _, p, s in models["boost_twin"][1]]  # ponytail: the last booster still modelled under the standard body (same box as the old Elastic); these three numbers become constants when the bottles replace it
         info.update(mounts=[mount(4, None), mount(6, None)], factor=factor, wing_scale=scale,
                     booster=((max(b[0] for b in bb) + drop) * factor, min(b[1] for b in bb) * factor, max(b[2] for b in bb) * factor))
     weapons = loadout.get("weapon_mounts") or []

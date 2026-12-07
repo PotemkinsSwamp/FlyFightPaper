@@ -513,6 +513,10 @@ mistake would be easy to make twice.
   of flight). `video_capture` films it; `ffmpeg -ss .. -t .. -vf crop,scale` cuts the part worth showing.
 - **`skin_sheet.py` stops at its 98-piece check since the Spool Booster's old pieces left `pieces.rbxmx` (2026-12-06).**
   It only remakes the printed copies of every piece; fix its count when the last old booster goes.
+- **A new piece's picture draws plain white for about half a minute in its first Play (2026-12-06, the balloon):** the
+  mesh was there, its SurfaceAppearance had the right id, and the balloon was white until the picture arrived. Shoot one
+  throwaway picture, wait, look at it, then shoot the set. And **read `DevMute` right before each Play**: the other lane
+  shares this Studio and turns it off after its own runs (it was off again one Play after I set it).
 - **Hiding a plane on one screen misses what's drawn beside it** (launch throw, 2026-12-03): setting
   LocalTransparencyModifier on the plane's parts leaves the guns' moving pieces (`WeaponMotion` copies in
   `workspace.WeaponMotion`) and the trail (`PlaneTrails`) showing, and setting it back to 0 uncovers the parts a shape

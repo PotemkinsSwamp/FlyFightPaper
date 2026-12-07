@@ -65,7 +65,8 @@ function Shapes.place(appearance,frame,skin)
 	local pendingHull
 	for _,part in ipairs(appearance:GetChildren()) do
 		local slot=string.match(part.Name,"^(%a+)")
-		if part:IsA("MeshPart") and not (fitted and fitted.covers and (slot=="body" or slot=="nose" or slot=="wings" or slot=="tail")) then
+		-- The Balloon Booster's balloon is no shape at all: every screen draws it at its own size (Alan 2026-12-06).
+		if part:IsA("MeshPart") and part:GetAttribute("Role")~="tank" and not (fitted and fitted.covers and (slot=="body" or slot=="nose" or slot=="wings" or slot=="tail")) then
 			local piece=Shapes.solid(part)
 			local move=fitted and (fitted.wings[part] or fitted.guns[part] or fitted.boosters[part]) or CFrame.identity
 			piece.Name=part.Name;piece.CFrame=move*frame:ToObjectSpace(part.CFrame)

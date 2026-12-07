@@ -48,6 +48,33 @@ function Spec.run()
 		assert(Spin.band(2.3, 7) == "slack" and Spin.band(0, 7) == "slack")
 		assert(Spin.band(0, 0) == "tight") -- no tank: the resting look
 	end)
+	test("the balloon thins faster than it shortens, and the limp one takes over at 15%", function()
+		local function near(share, long, fat, limp)
+			local l, f, sack = Spin.balloon(share)
+			assert(math.abs(l - long) < 0.006 and math.abs(f - fat) < 0.006 and sack == limp, share .. ": " .. l .. ", " .. f .. ", " .. tostring(sack))
+		end
+		near(1, 1, 1, false)
+		near(0.5, 0.89, 0.75, false)
+		near(0.25, 0.79, 0.56, false)
+		near(0.16, 0.74, 0.47, false)
+		near(0.15, 0.73, 0.45, true)
+		near(0, 0.73, 0.45, true) -- limp: the sizes stay, so the knot and clip stay up
+	end)
+	test("a top-up puffs the balloon to its new size in 0.25 seconds, bulging 10% on the way", function()
+		local state = Spin.new()
+		local air, bulge = Spin.air(state, DT, 0.5)
+		assert(air == 0.5 and bulge == 1)
+		air, bulge = Spin.air(state, DT, 0.49) -- draining: no puff
+		assert(air == 0.49 and bulge == 1)
+		local most, frames = 1, 0
+		repeat
+			air, bulge = Spin.air(state, DT, 0.615)
+			most, frames = math.max(most, bulge), frames + 1
+			assert(air >= 0.49 and air <= 0.615, "showed " .. air)
+		until bulge == 1 and air == 0.615 or frames > 60
+		assert(math.abs(frames * DT - Spin.PUFF) < 0.03, "puffed for " .. frames * DT .. " s")
+		assert(math.abs(most - 1.1) < 0.005, "bulged to " .. most)
+	end)
 	return result
 end
 return Spec

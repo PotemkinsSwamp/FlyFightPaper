@@ -1,20 +1,25 @@
--- The Propeller Booster shows its own boost tank (Alan 2026-12-06): the propeller spins while its plane boosts, winds down
--- to its resting pose and twirls backward on a top-up; the rubber band is tight, medium or slack by how full the tank is
--- (numbers: Shared.BoosterSpin). Like WeaponMotion, the welded original stays put (it is what shots and crashes meet) and
--- is hidden on this client while a local copy is drawn moved; under a shape skin the copy follows the skin's moved booster.
--- A plane whose propeller is at rest with a tight band has no copies showing and moves nothing.
+-- The rebuilt boosters show their own boost tank (Alan 2026-12-06; numbers: Shared.BoosterSpin). The Propeller Booster's
+-- propeller spins while its plane boosts, winds down to its resting pose and twirls backward on a top-up; its rubber band
+-- is tight, medium or slack by how full the tank is. The Balloon Booster's balloon thins and shortens toward its top-back
+-- point as the tank empties, its knot and clip riding up with its neck; near empty the limp balloon stands in, and a
+-- top-up puffs it up. Like WeaponMotion, the welded original stays put (it is what shots and crashes meet) and is hidden
+-- on this client while a local copy is drawn moved; under a shape skin the copy follows the skin's moved booster.
+-- A booster at rest with a full tank has no copies showing and moves nothing.
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Spin = require(Root.Shared.BoosterSpin)
 local Deaths = require(script.Parent.PlaneDeaths)
 
 local SHOWN = { FLYING = true, TAKEOFF = true, LANDING = true }
+local MOVES = { spin = true, band = true, tank = true, rider = true }
 local Motion = {}
-local planes = {} -- model -> { appearance, state, propeller = piece, band = piece }; piece: { original, id, copies = {} }
+-- model -> { appearance, state, pieces = { piece }, spin = piece, band = piece, tank = piece, riders = { piece } }
+-- piece: { original, template, spare = the booster's Spare folder, id, copies = {} }; a tank also: limp, anchor, neckDrop
+local planes = {}
 local folder
 
 local function drop(entry)
-	for _, piece in { entry.propeller, entry.band } do
+	for _, piece in entry.pieces do
 		for _, copy in piece.copies do copy:Destroy() end
 	end
 end
@@ -24,7 +29,7 @@ local function track(model)
 	local entry = planes[model]
 	if entry and entry.appearance == appearance then return entry end
 	if entry then drop(entry) end
-	entry = { appearance = appearance, state = Spin.new() }
+	entry = { appearance = appearance, state = Spin.new(), pieces = {}, riders = {} }
 	planes[model] = entry
 	local library = Root.Assets:FindFirstChild("AircraftPieces")
 	for _, part in appearance and library and appearance:GetChildren() or {} do
@@ -32,15 +37,26 @@ local function track(model)
 		local booster = id and library:FindFirstChild(id)
 		local template = booster and booster:FindFirstChild(string.sub(part.Name, 9))
 		local role = template and template:GetAttribute("Role")
-		if role == "spin" then entry.propeller = { original = part, copies = {} }
-		elseif role == "band" then entry.band = { original = part, template = template, spare = booster:FindFirstChild(id .. "-spare"), id = id, copies = {} } end
+		if not MOVES[role] then continue end
+		local piece = { original = part, template = template, spare = booster:FindFirstChild(id .. "-spare"), id = id, copies = {} }
+		table.insert(entry.pieces, piece)
+		if role == "rider" then table.insert(entry.riders, piece) else entry[role] = piece end
+		if role == "tank" then
+			local x, y, z = string.match(booster:GetAttribute("Anchor") or "", "([^,]+),([^,]+),([^,]+)")
+			piece.anchor, piece.neckDrop = x and Vector3.new(tonumber(x), tonumber(y), tonumber(z)), tonumber(booster:GetAttribute("NeckDrop"))
+			for _, spare in piece.spare and piece.spare:GetChildren() or {} do
+				if spare:GetAttribute("Role") == "limp" then piece.limp = spare end
+			end
+		end
 	end
-	if not (entry.propeller and entry.band) then entry.propeller, entry.band = nil, nil end
+	if not (entry.spin and entry.band) then entry.spin, entry.band = nil, nil end
+	if entry.tank and not (entry.tank.anchor and entry.tank.neckDrop and entry.tank.limp) then entry.tank = nil end
 	return entry
 end
 
 -- Show `piece` moved by `relative` from where its still part sits (nil: the still part itself shows). `make` builds the
 -- local copy named `key` from the still part. The still part: the skin's moved copy under a shape skin, else the original.
+-- Hands back the copy it drew.
 local function draw(entry, piece, key, relative, make, hidden, parts, frames)
 	local still = entry.appearance:FindFirstChild("Skin" .. piece.original.Name) or piece.original
 	for name, copy in piece.copies do
@@ -49,7 +65,7 @@ local function draw(entry, piece, key, relative, make, hidden, parts, frames)
 	if not relative then
 		-- Put back what this module hid, once the plane itself shows again (not mid-death or in the launch hand).
 		if piece.hid and not hidden then piece.hid = false; still.LocalTransparencyModifier = 0 end
-		return
+		return nil
 	end
 	-- A copy wears what its still part wore when it was made: a skin put on or taken off since means a new copy.
 	local look = still:GetAttribute("Skin")
@@ -66,7 +82,10 @@ local function draw(entry, piece, key, relative, make, hidden, parts, frames)
 	still.LocalTransparencyModifier, copy.LocalTransparencyModifier = 1, 0
 	table.insert(parts, copy)
 	table.insert(frames, still.CFrame * relative)
+	return copy
 end
+
+local function clone(still) return still:Clone() end
 
 function Motion.start()
 	folder = Instance.new("Folder")
@@ -77,30 +96,61 @@ function Motion.start()
 		table.clear(parts); table.clear(frames)
 		for _, model in workspace.Planes:GetChildren() do
 			local entry = track(model)
-			if not entry.propeller then continue end
+			if not (entry.spin or entry.tank) then continue end
 			local hidden = Deaths.dying(model) or model:GetAttribute("InHand")
 			local shown = SHOWN[model:GetAttribute("State")] and not hidden
 			local boost, max = model:GetAttribute("Boost") or 0, model:GetAttribute("BoostMax") or 0
-			local angle = Spin.step(entry.state, dt, shown and model:GetAttribute("Boosting") == true, boost)
-			-- The propeller turns about its own middle, along the plane.
-			draw(entry, entry.propeller, "spin", shown and angle ~= 0 and CFrame.Angles(0, 0, angle) or nil,
-				function(still) return still:Clone() end, hidden, parts, frames)
-			-- The medium or slack band stands in for the tight one, as far from it as their models sit apart.
-			local band, level = entry.band, shown and Spin.band(boost, max) or "tight"
-			local spare = level ~= "tight" and band.spare and band.spare:FindFirstChild(band.id .. "-band-" .. level)
-			local factor = band.original.Size.X / band.template.Size.X
-			local offset = spare and band.template.CFrame:ToObjectSpace(spare.CFrame)
-			draw(entry, band, level, offset and offset.Rotation + offset.Position * factor or nil, function()
-				local copy = spare:Clone()
-				copy.Size *= factor
-				return copy
-			end, hidden, parts, frames)
+			if entry.spin then
+				local angle = Spin.step(entry.state, dt, shown and model:GetAttribute("Boosting") == true, boost)
+				-- The propeller turns about its own middle, along the plane.
+				draw(entry, entry.spin, "spin", shown and angle ~= 0 and CFrame.Angles(0, 0, angle) or nil, clone, hidden, parts, frames)
+				-- The medium or slack band stands in for the tight one, as far from it as their models sit apart.
+				local band, level = entry.band, shown and Spin.band(boost, max) or "tight"
+				local spare = level ~= "tight" and band.spare and band.spare:FindFirstChild(band.id .. "-band-" .. level)
+				local factor = band.original.Size.X / band.template.Size.X
+				local offset = spare and band.template.CFrame:ToObjectSpace(spare.CFrame)
+				draw(entry, band, level, offset and offset.Rotation + offset.Position * factor or nil, function()
+					local copy = spare:Clone()
+					copy.Size *= factor
+					return copy
+				end, hidden, parts, frames)
+			end
+			local tank = entry.tank
+			if tank then
+				local air, bulge = Spin.air(entry.state, dt, max > 0 and boost / max or 1)
+				local long, fat, limp = Spin.balloon(air)
+				if not limp then long, fat = long * bulge, fat * bulge end
+				local moved = shown and (limp or long ~= 1)
+				local factor = tank.original.Size.X / tank.template.Size.X
+				-- The booster's pieces sit a half turn about the plane's up: a size keeps its axes, an offset is turned.
+				local relative, make = nil, clone
+				if limp then -- as far from the full balloon as their models sit apart
+					local offset = tank.template.CFrame:ToObjectSpace(tank.limp.CFrame)
+					relative = offset.Rotation + offset.Position * factor
+					make = function()
+						local copy = tank.limp:Clone()
+						copy.Size *= factor
+						return copy
+					end
+				else -- squeezed toward its top-back point
+					local toAnchor = (tank.anchor - tank.template.Position) * factor
+					relative = CFrame.new(tank.template.CFrame:VectorToObjectSpace(toAnchor * (Vector3.one - Vector3.new(fat, fat, long))))
+				end
+				local copy = draw(entry, tank, limp and "limp" or "full", moved and relative or nil, make, hidden, parts, frames)
+				local size = tank.original.Size * Vector3.new(fat, fat, long)
+				if copy and not limp and copy.Size ~= size then copy.Size = size end
+				-- The knot and the clip ride up with the balloon's neck (and stay up while it is limp).
+				local rise = Vector3.new(0, tank.neckDrop * (1 - fat) * factor, 0)
+				for _, rider in entry.riders do
+					draw(entry, rider, "up", moved and CFrame.new(rider.template.CFrame:VectorToObjectSpace(rise)) or nil, clone, hidden, parts, frames)
+				end
+			end
 		end
 		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 	end)
 	workspace.Planes.ChildRemoved:Connect(function(model)
 		local entry = planes[model]
-		if entry and entry.propeller then drop(entry) end
+		if entry then drop(entry) end
 		planes[model] = nil
 	end)
 end

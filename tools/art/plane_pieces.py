@@ -28,7 +28,7 @@ WEAPONS = {"pellet": "pellet", "staple": "staple", "rubber": "gatling-b", "paper
            "eraser": "eraser", "pencil": "pencil-b", "popper": "popper", "thumbtack": "thumbtack", "crayon": "crayon",
            "spitball": "spitball"}
 # Boosters rebuilt as their own models (tools/art/propeller_booster.py): catalog id -> folder under assets/models/planes.
-BOOSTERS = {"boost_spool": "booster-propeller"}
+BOOSTERS = {"boost_spool": "booster-propeller", "boost_band": "booster-balloon"}
 CLEAR = .55        # a weapon piece named "clear" (the popper's tube, the pin tub, the cup lid) is see-through plastic
 TUBE_TOP = .41     # a hanging weapon's top sits where plane A's pellet tube top was, just under the wing
 WING_TOP = .63     # a weapon mounted on top (the paperclip rails) sits on the wing's upper face
@@ -203,7 +203,9 @@ def weapon(folder):
 def booster(cid, folder):
     """A booster model from its own pieces: every piece wears the one picture and sits in the booster's own frame (x right,
     y up, z back; Aircraft.build adds the body's Spot). The propeller rests turned. Only the first band is fitted, so
-    only it can be hit or crash (Alan 2026-12-06); the others wait in the Spare folder for the client to swap in."""
+    only it can be hit or crash (Alan 2026-12-06); the others wait in the Spare folder for the client to swap in, and so
+    does the Balloon's limp balloon. The Balloon's model also says where its balloon shrinks to (Anchor) and how far
+    under that its neck hangs (NeckDrop), for BoosterMotion."""
     d = PLANES / folder
     man = json.loads((d / "pieces.json").read_text(encoding="utf-8"))
     up = json.loads((d / "uploads.json").read_text(encoding="utf-8"))
@@ -215,11 +217,12 @@ def booster(cid, folder):
                  for k in ("Region", "Role", "Pivot", "Axis") if k in row}
         xml = mesh_part(row["piece"], row["size"], row["centre"], [255, 255, 255], attrs=attrs, mesh=up[row["piece"]]["mesh"],
                         paint=paint, turn=man["rest_degrees"] if row.get("Role") == "spin" else 0)
-        if row.get("Role") == "band" and band: spare += xml
+        if row.get("Role") == "limp" or row.get("Role") == "band" and band: spare += xml
         else: fitted += xml
         band = band or row.get("Role") == "band"
     if spare: fitted += container("Folder", cid + "-spare", spare)
-    return container("Model", cid, fitted, {"Spot_" + b: point(v) for b, v in man["spots"].items()})
+    tank = dict(Anchor=point(man["anchor"]), NeckDrop=str(man["neck_drop"])) if "anchor" in man else {}
+    return container("Model", cid, fitted, {"Spot_" + b: point(v) for b, v in man["spots"].items()} | tank)
 
 
 # Wing attachment points (Alan, 2026-10-13; Aircraft.wingFit), right side, assembled frame before scale. Measured in
