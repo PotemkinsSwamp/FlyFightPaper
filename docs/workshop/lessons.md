@@ -1198,6 +1198,15 @@ Back to [HOME](../HOME.md)
 - **Real metal shine won't make Chrome a mirror here** (2026-12-06): the game's Lighting keeps Roblox's default Sky
   (`EnvironmentSpecularScale` 0.5), so a metal SurfaceAppearance would reflect blue sky and clouds, which Alan turned
   down. A mirror is painted: liquid chrome reflecting a warped room.
+- **Judge a painted sheet flat, as Roblox's reviewers see it, not only on the plane** (2026-12-06, Graffiti's wall):
+  Codex painted two overlapping round orange discs beside an arrow pointing into a ring. On planes they crop away;
+  on the flat sheet that gets uploaded they could be read as a rude drawing (my look and an independent one both
+  flagged it). Brief sprayed shapes with "no pair of round shapes, no arrows", and fix before Alan's video, so he
+  OKs the picture that is uploaded. The fix was one Codex repaint with the old picture attached (about 26k tokens).
+- **A wall-only change to Graffiti needs no word fit:** `cd tools/art` then
+  `python -c "import rare_sheets as r; r.save('graffiti', r.page('graffiti-surface'))"` writes the sheet in seconds;
+  `rare_sheets.py graffiti` redoes the same fit for 7 minutes. The two preview videos render side by side (two
+  `skin_motion.py` runs at once, about 7 minutes each).
 - **Painted rings of blobs (leopard rosettes): look at a full-size crop** for blobs all curling one way round a middle
   (a pinwheel). Broken rings of plain arcs passed.
 

@@ -89,6 +89,11 @@
   first Chrome** (the code-drawn liquid mirror): safety look, upload, install. **Robux products for Treasure Map and
   Cherry Blossom: "Yes, make them"** (199 R$, off sale, like the other Rares). Products for Chrome and Graffiti still
   need his go.
+- **Installed and prepared** (Claude, same day, from the OKs above): Treasure Map and Cherry Blossom are in the game
+  with their 199 R$ products (made off sale). Chrome's pictures passed the safety look and are uploaded. Graffiti's
+  new wall is built into the skin; before his video, two spots were repainted for safety (two round orange blobs
+  became one swoosh, an arrow pointing into a ring was removed). His OK on the wall, and his go for Chrome's and
+  Graffiti's products, are still needed.
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
   Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
   Commons and the Rares.
