@@ -1,0 +1,15 @@
+#!/bin/sh
+# Mech: a whole round with everything Alan sees.   sh .planning/skins/mech/build/whole.sh ROUND
+# Builds ROUND, renders the game-camera pictures, scores the outline, checks the Roblox limits and writes
+# ROUND/mech-for-alan.jpg.   (run from the repo root)
+set -e
+B=.planning/skins/mech/build; H=.planning/skins/hot_rod/build; T=.claude/skills/concept-to-blender; M=.planning/skins/mech/measure/piece-map.json
+S=.planning/skins/model-sheets/legendary/mech/mech-sheet.png; R=$B/$1
+sh $B/round.sh $1
+D:/Blender/blender.exe -b $R/model.blend --python $H/player_view.py -- "D:/FlyFightPaper/$R" > /dev/null 2>&1
+python $H/player_view.py $R | tail -1
+python $T/sheet_tools.py views $R/mesh.npz $R > /dev/null
+echo "--- outline, top:"; python $T/sheet_tools.py score $S $R/sil-top.png $R/score-top.png 61 653 535 1.0 1.0 $M top | head -3
+echo "--- outline, side:"; python $T/sheet_tools.py score $S $R/sil-side.png $R/score-side.png 17 306 535 1.0 1.0 $M side | head -3
+echo "--- roblox:"; python $H/roblox_check.py $R | tail -3
+python $B/for_alan.py $R | tail -1

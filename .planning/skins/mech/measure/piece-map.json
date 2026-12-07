@@ -67,13 +67,32 @@
    ],
    "px": 620,
    "note": "drawn 1.16 times wider and 1.28 times taller than the other views: directions only"
+  },
+  "three_quarter": {
+   "at": [
+    1161.4,
+    461.9
+   ],
+   "px": 612.6,
+   "right": [
+    0.5071,
+    -0.8096,
+    0.2956
+   ],
+   "up": [
+    0.4939,
+    0.554,
+    0.6702
+   ],
+   "note": "rough fit, one scale and square axes, to five landmarks (nose tip, both wing tips, both fins' top back corners): 25 to 75 px off, the sheet draws this view with strong perspective. For likeness only, never for sizes"
   }
  },
  "modules": {
   "body": {
    "pieces": [
     1,
-    7
+    7,
+    14
    ],
    "views": [
     "three_quarter",
@@ -86,7 +105,8 @@
   "wing": {
    "pieces": [
     2,
-    8
+    8,
+    12
    ],
    "views": [
     "three_quarter",
@@ -97,7 +117,8 @@
   },
   "rails": {
    "pieces": [
-    3
+    3,
+    15
    ],
    "views": [
     "three_quarter",
@@ -109,7 +130,9 @@
   "tail": {
    "pieces": [
     4,
-    9
+    9,
+    10,
+    13
    ],
    "views": [
     "three_quarter",
@@ -121,7 +144,9 @@
   "shoulders": {
    "pieces": [
     5,
-    6
+    6,
+    11,
+    17
    ],
    "views": [
     "three_quarter",
@@ -230,13 +255,13 @@
     ]
    },
    "size": [
-    300,
-    140,
-    9
+    310,
+    116,
+    3
    ],
    "parent": 1,
-   "of_parent": 0.61,
-   "note": "Top view, out from the middle line: front edge from 185 along the body and 53 out, straight to the tip's front corner at 449 along and 210 out (307 long); the tip is clipped 6 long; back edge from the tip (455, 206 out) forward to the body at 409 along. Wingtip to wingtip 424 (the bottom view 420, the front view draws 491: not used). Thickness is my estimate from the front view, which draws thick riveted slabs: 10 at the root to 4 at the tip. The side view draws the near wing as a long strip seen from above (exception X2)"
+   "of_parent": 0.69,
+   "note": "BUILT AS a bare slab 3 thick under its plates (piece 12), which stand 3 off each face: 9 thick where plated. Top view, out from the middle line: front edge from 185 along the body and 53 out, straight to the tip's front corner at 449 along and 210 out (307 long); the tip is clipped 6 long; back edge from the tip (455, 206 out) forward to the body at 409 along. Wingtip to wingtip 424 (the bottom view 420, the front view draws 491: not used). Thickness is my estimate from the front view, which draws thick riveted slabs: 10 at the root to 4 at the tip. The side view draws the near wing as a long strip seen from above (exception X2)"
   },
   {
    "id": 3,
@@ -283,13 +308,13 @@
     "bottom": []
    },
    "size": [
-    385,
-    48,
-    16
+    322,
+    50,
+    19
    ],
    "parent": 1,
-   "of_parent": 0.79,
-   "note": "From 105 behind the nose tip to the back plate (385 long). Top view: the groove is 10 wide; each rail's top runs from 5 to 21 out (16 wide); its outer wall's foot is about 27 out (the wall leans out a little). Top at about row 236, with a sloped front: row 262 at 105 along, 241 at 200. The side view draws the near rail's top rising from row 243 at 198 along to 228 at 383 along (the hull grows a little taller towards the back, as on the Pirate; the fins' feet average row 235): TO READ at the build whether the top is level or rises about 10. It stands on the shoulder ledge (row 282): 46 tall, 2 more sunk in. Your picture and the three-quarter view both draw two beams with a slit between: the paper plane's centre fold, as on the Rocket and the Bumblebee"
+   "of_parent": 0.72,
+   "note": "BUILT from 168 along (the beam with its sloped front; the 63 ahead of it is the brow plate, piece 14), level. From 105 behind the nose tip to the back plate (385 long). Top view: the groove is 10 wide; each rail's top runs from 5 to 21 out (16 wide); its outer wall's foot is about 27 out (the wall leans out a little). Top at about row 236, with a sloped front: row 262 at 105 along, 241 at 200. The side view draws the near rail's top rising from row 243 at 198 along to 228 at 383 along (the hull grows a little taller towards the back, as on the Pirate; the fins' feet average row 235): TO READ at the build whether the top is level or rises about 10. It stands on the shoulder ledge (row 282): 46 tall, 2 more sunk in. Your picture and the three-quarter view both draw two beams with a slit between: the paper plane's centre fold, as on the Rocket and the Bumblebee"
   },
   {
    "id": 4,
@@ -350,13 +375,13 @@
     ]
    },
    "size": [
-    150,
-    62,
-    7
+    142,
+    66,
+    3
    ],
    "parent": 1,
-   "of_parent": 0.31,
-   "note": "Side view, the near fin (drawn 14 behind its real place): foot from 452 to 532 at row 244 (80 long), front edge up to (500, 152), a sloped top to its back corner (558, 140), back edge down to the foot: 103 tall, top 58 long, swept back 48. Top view: foot front at 421 along and 36 out, foot back at the back plate (487 along), the top's back corner at 531 along and 47 out. The foot is at the rails' height (row 236: the near copy is drawn at 244, the far one at 226). Lean: the front view draws 11 degrees, the top view 6; built at 8, as on the Rocket and the Bumblebee. About 7 thick at the foot, 5 at the top (front and top views). Two fins only: the side view's second fin is the far one (exception X1); their tips show behind the body in the bottom view"
+   "of_parent": 0.32,
+   "note": "BUILT AS a bare slab 3 thick under its plates (piece 13). Side view, the near fin (drawn 14 behind its real place): foot from 452 to 532 at row 244 (80 long), front edge up to (500, 152), a sloped top to its back corner (558, 140), back edge down to the foot: 103 tall, top 58 long, swept back 48. Top view: foot front at 421 along and 36 out, foot back at the back plate (487 along), the top's back corner at 531 along and 47 out. The foot is at the rails' height (row 236: the near copy is drawn at 244, the far one at 226). Lean: the front view draws 11 degrees, the top view 6; built at 8, as on the Rocket and the Bumblebee. About 7 thick at the foot, 5 at the top (front and top views). Two fins only: the side view's second fin is the far one (exception X1); their tips show behind the body in the bottom view"
   },
   {
    "id": 5,
@@ -420,7 +445,7 @@
    "id": 6,
    "name": "shoulder plate: a thick silver riveted slab with angled ends, raised on a low housing on the shoulder ledge, behind the strut",
    "kind": "plate",
-   "count": 2,
+   "count": 6,
    "marks": {
     "top": [
      [
@@ -430,6 +455,22 @@
      [
       420,
       704
+     ],
+     [
+      395,
+      620
+     ],
+     [
+      395,
+      728
+     ],
+     [
+      370,
+      618
+     ],
+     [
+      372,
+      730
      ]
     ],
     "side": [
@@ -466,13 +507,13 @@
     "bottom": []
    },
    "size": [
-    125,
-    47,
-    10
+    81,
+    24,
+    9.5
    ],
    "parent": 1,
-   "of_parent": 0.26,
-   "note": "Top view: from 294 to 419 along the body (125 long), from 28 to 75 out (47 wide), drawn as two overlapping angular plates with a V-shaped front end and a square back end. About 10 thick (three-quarter view), its top about 20 above the ledge (row 262), on a darker housing block about 12 tall that the strut's back end goes into. The side view stacks the near copy as two plates (rows 240 to 290) and draws the far copy above the rails (exception X4)"
+   "of_parent": 0.18,
+   "note": "BUILT AS three plates a side (the long one, the lower one, the small front one), the sizes here their median. Top view: from 294 to 419 along the body (125 long), from 28 to 75 out (47 wide), drawn as two overlapping angular plates with a V-shaped front end and a square back end. About 10 thick (three-quarter view), its top about 20 above the ledge (row 262), on a darker housing block about 12 tall that the strut's back end goes into. The side view stacks the near copy as two plates (rows 240 to 290) and draws the far copy above the rails (exception X4)"
   },
   {
    "id": 7,
@@ -602,9 +643,285 @@
     ],
     "bottom": []
    }
+  },
+  {
+   "id": 10,
+   "name": "back block: the hull's full-width block as tall as the rails, the fins stand on it, its back face raked",
+   "kind": "plate",
+   "count": 1,
+   "marks": {
+    "top": [
+     [
+      520,
+      653
+     ]
+    ],
+    "side": [
+     [
+      480,
+      262
+     ]
+    ],
+    "three_quarter": [
+     [
+      1551,
+      267
+     ]
+    ],
+    "front": [],
+    "bottom": [
+     [
+      1490,
+      653
+     ]
+    ]
+   },
+   "size": [
+    88,
+    76,
+    58
+   ],
+   "note": "Profile and width: traced.py BLOCK (76 wide, 72 long, 50 tall; the sizes here are along its own slanted axes, as `numbers` measures)"
+  },
+  {
+   "id": 11,
+   "name": "shoulder housing: a low dark block on the ledge under the shoulder plates",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      418,
+      600
+     ],
+     [
+      418,
+      706
+     ]
+    ],
+    "side": [],
+    "three_quarter": [
+     [
+      1440,
+      240
+     ]
+    ],
+    "front": [],
+    "bottom": []
+   },
+   "size": [
+    119,
+    38,
+    14
+   ]
+  },
+  {
+   "id": 12,
+   "name": "wing plates: 14 a wing (dark tip, two silver band plates, the raised blue panel, three outer and two inner blue panels, four blue tiles, the silver root plate), each one slab through the wing standing 3 off the top and the underside",
+   "kind": "sheet",
+   "count": 28,
+   "marks": {
+    "top": [
+     [
+      480,
+      490
+     ],
+     [
+      480,
+      816
+     ]
+    ],
+    "side": [],
+    "three_quarter": [
+     [
+      1540,
+      300
+     ]
+    ],
+    "front": [],
+    "bottom": [
+     [
+      1420,
+      500
+     ]
+    ]
+   },
+   "size": [
+    54,
+    23,
+    9
+   ],
+   "count_in": "spec",
+   "free": true
+  },
+  {
+   "id": 13,
+   "name": "fin plates: 6 a fin (silver cap, blue panel, two silver band plates, dark foot, front strip), each one slab through the fin standing 3 off both faces",
+   "kind": "sheet",
+   "count": 12,
+   "marks": {
+    "top": [],
+    "side": [
+     [
+      515,
+      180
+     ]
+    ],
+    "three_quarter": [
+     [
+      1470,
+      140
+     ]
+    ],
+    "front": [],
+    "bottom": []
+   },
+   "size": [
+    69,
+    25,
+    9
+   ],
+   "count_in": "spec",
+   "free": true
+  },
+  {
+   "id": 14,
+   "name": "nose plates: 5 a side (brow on the ridge, hood over the visor, the panel behind it, jaw under the visor, silver cheek), slabs lying on the nose's slope, 4.5 proud",
+   "kind": "sheet",
+   "count": 10,
+   "marks": {
+    "top": [
+     [
+      200,
+      665
+     ],
+     [
+      200,
+      641
+     ]
+    ],
+    "side": [
+     [
+      150,
+      262
+     ]
+    ],
+    "three_quarter": [
+     [
+      1250,
+      330
+     ]
+    ],
+    "front": [],
+    "bottom": []
+   },
+   "size": [
+    67,
+    25,
+    7
+   ],
+   "count_in": "spec"
+  },
+  {
+   "id": 15,
+   "name": "vent frame: four bars round the dark vent panel on each rail's outer wall (the slits inside stay painted and glow)",
+   "kind": "sheet",
+   "count": 8,
+   "marks": {
+    "top": [],
+    "side": [
+     [
+      272,
+      277
+     ]
+    ],
+    "three_quarter": [
+     [
+      1370,
+      282
+     ]
+    ],
+    "front": [],
+    "bottom": []
+   },
+   "size": [
+    61,
+    5,
+    4.5
+   ],
+   "count_in": "spec"
+  },
+  {
+   "id": 16,
+   "name": "bolt heads: a low dome on every bolt the sheet draws (a wing's and a fin's go through to the other face)",
+   "kind": "tube",
+   "count": 77,
+   "marks": {
+    "top": [
+     [
+      468,
+      812
+     ]
+    ],
+    "side": [
+     [
+      547,
+      152
+     ]
+    ],
+    "three_quarter": [],
+    "front": [],
+    "bottom": []
+   },
+   "size": [
+    5,
+    4.4,
+    2.5
+   ],
+   "count_in": "spec"
+  },
+  {
+   "id": 17,
+   "name": "pod band: the gold band round each pod's middle, a little proud of the silver",
+   "kind": "tube",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      330,
+      601
+     ],
+     [
+      330,
+      705
+     ]
+    ],
+    "side": [
+     [
+      343,
+      292
+     ]
+    ],
+    "three_quarter": [
+     [
+      1425,
+      268
+     ]
+    ],
+    "front": [],
+    "bottom": []
+   },
+   "size": [
+    38.6,
+    36.7,
+    14
+   ],
+   "free": true
   }
  ],
+ "min_thick": 1.5,
  "questions": [
+  "RAISED PARTS, ruled by Alan, 2026-12-07: shown his picture with every raised plate tinted and every bolt dotted (mech-raised-parts.jpg, raised_parts.py): 'Yes, build it'. Told to him with it and not objected to: the glowing tip is the nose's own point, painted (no separate cap); the dark side wall between the silver cheek and the vent is body; one wing's and one fin's layout, mirrored; the undersides and the fins' far faces get the same plates; a shoulder plate keeps its sloped edges as one piece. The plates' outlines are traced from the SHEET's flat views (traced.py), which draw the same kinds of plates as his picture: 14 a wing where his picture shows 10.",
   "Ruled by Alan, 2026-12-07: the side pods are the sheet's silver balls with a gold band, not his picture's pistons (easier to build, no difference in look to him).",
   "Carried over from the Rocket's and the Bumblebee's rulings (told to him on the questions page): a whole shape that replaces the plane and is what gets hit; the two tail fins side by side at the top view's place, one shape, leaning out 8 degrees; main wings flat and level, low on the body; two deck rails with a groove.",
   "Told, not asked: the orange nose tip, visor and vents glow; the shoulder plates are raised pieces; the sparks in his picture are a trail idea.",

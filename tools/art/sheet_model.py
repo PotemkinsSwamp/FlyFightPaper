@@ -37,6 +37,8 @@ points in sheet pixels):
           skill), map (its number on the piece map), or
           kind "sheet", points [[x, y, z], ...] (round the outline), thick (a thin closed slab with exactly that outline:
           a wing skin, a fin's web), color_under (optional: its downward faces' colour), or
+          kind "stud", at [x, y, z], normal [x, y, z], radius, height, sides (default 6), sunk (how far its base sits in),
+          both (optional: a twin on the slab's other face, that far back along the normal) (a bolt head: a low pyramid dome), or
           kind "fin", lead [[x, y, z], ...], trail [[x, y, z], ...] (station by station from the root to the tip: where the
           leading and the trailing edge are), thick [per station], ridge (share of the chord where it is thickest, default
           0.4) (a wing or fin with a diamond section and exactly that outline; a crease down each face), or
@@ -287,6 +289,20 @@ def sheet(name, points, thick, mirror):
         Fc.append(tuple(range(i0, i0 + k))); Fc.append(tuple(range(i0 + 2 * k - 1, i0 + k - 1, -1))); PART.extend([name] * 2)
         for j in range(k): Fc.append((i0 + j, i0 + k + j, i0 + k + (j + 1) % k, i0 + (j + 1) % k)); PART.append(name)
 
+def stud(name, at, normal, radius, height, sides, mirror, sunk, both=0.0):
+    """A bolt head: a low closed pyramid dome with `sides` sides, its base sunk into what it sits on. both > 0: a twin on
+    the slab's other face, that far back along the normal (a bolt through a wing or fin)."""
+    n0 = np.array(normal, float); n0 /= np.linalg.norm(n0); c0 = np.array(at, float)
+    for sgn in ((1, -1) if mirror else (1,)):
+        for c, n in ((c0, n0), (c0 - n0 * both, -n0))[:2 if both else 1]:
+            c = c * (1, sgn, 1); n = n * (1, sgn, 1)
+            u = np.cross(n, (0, 0, 1) if abs(n[2]) < 0.9 else (1, 0, 0)); u /= np.linalg.norm(u); w = np.cross(n, u); ring = []
+            for j in range(sides):
+                th = 2 * math.pi * j / sides; ring.append(len(V)); V.append(tuple(map(float, c - n * sunk + (u * math.cos(th) + w * math.sin(th)) * radius)))
+            V.append(tuple(map(float, c + n * height)))
+            for j in range(sides): Fc.append((ring[j], ring[(j + 1) % sides], len(V) - 1)); PART.append(name)
+            Fc.append(tuple(ring[::-1])); PART.append(name)
+
 def fin(name, lead, trail, thick, ridge, mirror):
     """A fin or wing with a diamond section: station by station a leading-edge point, a trailing-edge point and the
     thickness there, thickest at `ridge` of the chord, so a crease runs down each face like folded paper."""
@@ -342,6 +358,7 @@ for p in spec.get("parts", []):
         PART.extend([p["name"]] * len(new))
     elif p.get("kind") == "fin": fin(p["name"], p["lead"], p["trail"], p["thick"], p.get("ridge", 0.4), p.get("mirror", True))
     elif p.get("kind") == "sheet": sheet(p["name"], p["points"], p.get("thick", 0.004), p.get("mirror", True))
+    elif p.get("kind") == "stud": stud(p["name"], p["at"], p["normal"], p["radius"], p["height"], p.get("sides", 6), p.get("mirror", True), p.get("sunk", 0.001), p.get("both", 0.0))
     elif p.get("kind") == "fan": fan(p["name"], p["hub"], p["edge"], p["bow"], p["bones"], p.get("dip", 0.0), p["thick"], p.get("rows", [0.5, 1.0]), p.get("mirror", True), p.get("fold", False))
     else:
         cuts = [0] + list(p.get("breaks", [])) + [len(p["spine"])]                   # each stretch its own closed shell
