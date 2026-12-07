@@ -68,7 +68,22 @@
    "note": "drawn from a little above: directions only"
   },
   "three_quarter": {
-   "note": "not fitted yet: fit it to the nose, wingtips and fin tops when the build starts; for likeness only"
+   "at": [
+    1118,
+    431
+   ],
+   "px": 627.0,
+   "right": [
+    0.6169,
+    -0.7844,
+    0.0642
+   ],
+   "up": [
+    0.5284,
+    0.4994,
+    0.6865
+   ],
+   "note": "rough fit (six landmarks, up to 35 px off): for likeness only, never for sizes"
   }
  },
  "modules": {
@@ -83,7 +98,39 @@
     "top",
     "bottom",
     "front"
-   ]
+   ],
+   "boxes": {
+    "three_quarter": [
+     1110,
+     150,
+     1672,
+     445
+    ],
+    "side": [
+     20,
+     240,
+     600,
+     335
+    ],
+    "top": [
+     20,
+     596,
+     600,
+     732
+    ],
+    "bottom": [
+     1060,
+     596,
+     1640,
+     732
+    ],
+    "front": [
+     760,
+     225,
+     915,
+     355
+    ]
+   }
   },
   "wing": {
    "pieces": [
@@ -240,13 +287,13 @@
     ]
    },
    "size": [
-    283,
-    130,
+    278,
+    137,
     8
    ],
    "parent": 1,
    "of_parent": 0.59,
-   "note": "283 along its front edge, 207 along the body, reaches 176 out; wingtip to wingtip 425. Thickness is my estimate (8 at the root to 3 at the tip): no view shows the wing edge-on"
+   "note": "(size along its own axes, traced.py sizes()) 283 along its front edge, 207 along the body, reaches 176 out; wingtip to wingtip 425. Thickness is my estimate (8 at the root to 3 at the tip): no view shows the wing edge-on"
   },
   {
    "id": 3,
@@ -290,12 +337,12 @@
    },
    "size": [
     135,
-    9,
+    11,
     9
    ],
    "parent": 1,
    "of_parent": 0.28,
-   "note": "135 long, 9 wide, with a groove 6 wide between them; about as tall as wide (three-quarter view). They wear the body's bands. Hidden from below; end-on in the front view they are the one yellow block between the antennae"
+   "note": "(size as the build check measures: the 2 sunk into the deck counted in its height) 135 long, 9 wide, with a groove 6 wide between them; about as tall as wide (three-quarter view). They wear the body's bands. Hidden from below; end-on in the front view they are the one yellow block between the antennae"
   },
   {
    "id": 4,
@@ -347,13 +394,13 @@
     "bottom": []
    },
    "size": [
-    135,
-    50,
+    133,
+    48,
     5
    ],
    "parent": 1,
    "of_parent": 0.28,
-   "note": "stands 100 tall (the near fin 99, the far one drawn 105), 65 long at its foot, 25 at its top, swept back 75; 26 either side of the middle at the foot. Lean: the front view draws 11 degrees, the top view about 6; built at 8, as on the Rocket. About 5 thick (front view). Two fins only: the side view's second fin is the far one"
+   "note": "(size along its own axes) stands 100 tall (the near fin 99, the far one drawn 105), 65 long at its foot, 25 at its top, swept back 75; 26 either side of the middle at the foot. Lean: the front view draws 11 degrees, the top view about 6; built at 8, as on the Rocket. About 5 thick (front view). Two fins only: the side view's second fin is the far one"
   },
   {
    "id": 5,
@@ -496,13 +543,13 @@
     "bottom": []
    },
    "size": [
-    85,
-    52,
+    100,
+    50,
     9
    ],
    "parent": 1,
-   "of_parent": 0.18,
-   "note": "stands 80 tall, reaches 50 forward of its foot; foot 119 from the nose tip and 15 from the middle line, the spiral 32 from the middle line; wire 9 thick where the sheet draws 6 (Alan, 2026-12-07: slightly thicker so they can be seen), the spiral 22 across. A mirrored pair at one place along the body"
+   "of_parent": 0.21,
+   "note": "(size along its own axes, as built with the bigger curl) stands 80 tall, reaches 50 forward of its foot; foot 119 from the nose tip and 15 from the middle line, the spiral 32 from the middle line; wire 9 thick where the sheet draws 6 (Alan, 2026-12-07: slightly thicker so they can be seen), the spiral 22 across. A mirrored pair at one place along the body"
   },
   {
    "id": 8,

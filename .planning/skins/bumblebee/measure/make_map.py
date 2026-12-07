@@ -48,13 +48,13 @@ piece(1, "body: a folded-paper hull (pointed nose with a ridge on top, widest at
       [476, 85, 57], note="476 long from the nose tip to the back plate (the stinger starts there), 85 wide at the shoulder (175 from the tip), 72 across the deck between the wings, 55 at the back; 57 tall at the shoulder, about 35 at the back. The nose is a plain wedge: its top slopes up from the tip to the shoulder, its underside is nearly level. At the shoulder the deck steps up about 15 above the nose's top line (side view x 219 to 242), with raised folds in the three-quarter view: part of the body, with the dark faceted band painted on it")
 piece(2, "wing: flat swept triangle, level, low on the body; its tip is its rearmost point", "sheet", 2,
       {"top": [[385, 520], [385, 806]], "side": [], "three_quarter": [[1560, 292], [1235, 205]], "front": [[700, 286], [972, 286]], "bottom": [[1425, 520], [1425, 806]]},
-      [283, 130, 8], 1, 0.59, "283 along its front edge, 207 along the body, reaches 176 out; wingtip to wingtip 425. Thickness is my estimate (8 at the root to 3 at the tip): no view shows the wing edge-on")
+      [278, 137, 8], 1, 0.59, "(size along its own axes, traced.py sizes()) 283 along its front edge, 207 along the body, reaches 176 out; wingtip to wingtip 425. Thickness is my estimate (8 at the root to 3 at the tip): no view shows the wing edge-on")
 piece(3, "deck rail: a square paper beam along the back, one each side of the middle groove", "plate", 2,
       {"top": [[300, 656], [352, 672]], "side": [[262, 266]], "three_quarter": [[1400, 215], [1432, 196]], "front": [[836, 243]], "bottom": []},
-      [135, 9, 9], 1, 0.28, "135 long, 9 wide, with a groove 6 wide between them; about as tall as wide (three-quarter view). They wear the body's bands. Hidden from below; end-on in the front view they are the one yellow block between the antennae")
+      [135, 11, 9], 1, 0.28, "(size as the build check measures: the 2 sunk into the deck counted in its height) 135 long, 9 wide, with a groove 6 wide between them; about as tall as wide (three-quarter view). They wear the body's bands. Hidden from below; end-on in the front view they are the one yellow block between the antennae")
 piece(4, "tail fin: tall swept blade with a clipped top, standing on the deck at the back, leaning out about 8 degrees", "sheet", 2,
       {"top": [[500, 639], [500, 689]], "side": [[515, 205], [452, 200, "far"]], "three_quarter": [[1487, 110], [1553, 108]], "front": [[796, 170], [873, 170]], "bottom": []},
-      [135, 50, 5], 1, 0.28, "stands 100 tall (the near fin 99, the far one drawn 105), 65 long at its foot, 25 at its top, swept back 75; 26 either side of the middle at the foot. Lean: the front view draws 11 degrees, the top view about 6; built at 8, as on the Rocket. About 5 thick (front view). Two fins only: the side view's second fin is the far one")
+      [133, 48, 5], 1, 0.28, "(size along its own axes) stands 100 tall (the near fin 99, the far one drawn 105), 65 long at its foot, 25 at its top, swept back 75; 26 either side of the middle at the foot. Lean: the front view draws 11 degrees, the top view about 6; built at 8, as on the Rocket. About 5 thick (front view). Two fins only: the side view's second fin is the far one")
 piece(5, "forewing (the big bee wing): a see-through teardrop with yellow veins, from the shoulder, raised about 17 degrees and angled out", "sheet", 2,
       {"top": [[365, 592], [365, 736]], "side": [[405, 250], [335, 213, "far"]], "three_quarter": [[1340, 160], [1500, 245]], "front": [[757, 225], [915, 225]], "bottom": []},
       [215, 80, 3], 1, 0.45, "215 long, 80 wide at its widest (three quarters of the way to the tip), rooted 191 from the nose tip and 32 from the middle line; its tip is 86 out and about 58 above its root. The side view draws the near one rising 12 degrees and the far one 21: the truth is between, 17. Thickness is my number (3): the sheet draws it paper-thin")
@@ -63,7 +63,7 @@ piece(6, "hind wing: a shorter see-through wing behind the forewing, lower and s
       [150, 50, 3], 1, 0.32, "Alan, 2026-12-07: a bee has a forewing and a hind wing each side (his reference pictures), four wings as the front view shows; the small lobe the other pictures draw at the big wing's root is a drawing glitch and is not built. No picture draws the hind wing at its real size, so these are my numbers from a real bee: 70% of the forewing's length (150), 50 wide, from just behind the forewing's root, pointing back and 30 degrees out from the body line (the forewing 15), raised 6 degrees (the forewing 17), so its tip is about 107 from the middle line, as the front view draws", count_in=["front"])
 piece(7, "antenna: a thin curled wire rising from the head's dark band, leaning forward and out, ending in a spiral", "tube", 2,
       {"top": [[140, 639], [140, 688]], "side": [[160, 228], [142, 262, "far"]], "three_quarter": [[1158, 272], [1140, 322]], "front": [[815, 203], [858, 203]], "bottom": []},
-      [85, 52, 9], 1, 0.18, "stands 80 tall, reaches 50 forward of its foot; foot 119 from the nose tip and 15 from the middle line, the spiral 32 from the middle line; wire 9 thick where the sheet draws 6 (Alan, 2026-12-07: slightly thicker so they can be seen), the spiral 22 across. A mirrored pair at one place along the body")
+      [100, 50, 9], 1, 0.21, "(size along its own axes, as built with the bigger curl) stands 80 tall, reaches 50 forward of its foot; foot 119 from the nose tip and 15 from the middle line, the spiral 32 from the middle line; wire 9 thick where the sheet draws 6 (Alan, 2026-12-07: slightly thicker so they can be seen), the spiral 22 across. A mirrored pair at one place along the body")
 piece(8, "stinger: a plain cone on the back plate", "tube", 1,
       {"top": [[548, 664]], "side": [[552, 277]], "three_quarter": [[1574, 147]], "front": [], "bottom": [[1592, 662]]},
       [62, 19, 19], 1, 0.13, "62 long, 19 across at its foot. The sheet's red-brown (Alan, 2026-12-07: 'the color you have it on your sheet is fine'). Hidden from the front")
@@ -86,9 +86,11 @@ MAP = {
     "cameras": {
         "top": {"at": [41, 662], "px": 538}, "side": {"at": [41, 322], "px": 540}, "bottom": {"at": [1081, 662], "px": 541},
         "front": {"at": [836, 288], "px": 538, "note": "drawn from a little above: directions only"},
-        "three_quarter": {"note": "not fitted yet: fit it to the nose, wingtips and fin tops when the build starts; for likeness only"}},
+        "three_quarter": {"at": [1118, 431], "px": 627.0, "right": [0.6169, -0.7844, 0.0642], "up": [0.5284, 0.4994, 0.6865],
+                          "note": "rough fit (six landmarks, up to 35 px off): for likeness only, never for sizes"}},
     "modules": {
-        "body": {"pieces": [1, 9], "views": ["three_quarter", "side", "top", "bottom", "front"]},
+        "body": {"pieces": [1, 9], "views": ["three_quarter", "side", "top", "bottom", "front"],
+                 "boxes": {"three_quarter": [1110, 150, 1672, 445], "side": [20, 240, 600, 335], "top": [20, 596, 600, 732], "bottom": [1060, 596, 1640, 732], "front": [760, 225, 915, 355]}},
         "wing": {"pieces": [2, 10], "views": ["three_quarter", "top", "bottom", "front"]},
         "rails": {"pieces": [3], "views": ["three_quarter", "top", "side", "front"]},
         "tail": {"pieces": [4, 8, 11], "views": ["three_quarter", "side", "top", "front"]},
