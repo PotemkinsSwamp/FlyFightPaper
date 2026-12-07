@@ -6,9 +6,9 @@ START HERE: Goal: a public beta; Alan 2026-12-07: "focus on everything we need b
 
 Previous: [handoff-2026-12-07-0323-beta-lane-whole-hold-effects-and-airstream-built-okd-next-frame-rate-12-planes.md](handoff-2026-12-07-0323-beta-lane-whole-hold-effects-and-airstream-built-okd-next-frame-rate-12-planes.md)
 
-Skins lane -> handoff-2026-12-07-1620-skins-lane-bumblebee-built-very-close-next-shorter-bent-antennae.md
-★ START HERE (skins): the Bumblebee (Legendary) is built in Blender, 2,298 triangles of 4,000, nothing uploaded; Alan: "Very, very close. The wings look good." His one note: antennae half as tall, bending back from the foot and then forward (sketch `.planning/skins/bumblebee/build/alan-antenna-sketch.png`). Next: reshape them, rebuild (`sh .planning/skins/bumblebee/build/whole.sh whole-08`), show him; done = his yes or notes on the new picture. Then Mech, Pirate, each from its sheet alone (Tripo dropped); the Rocket's and every model's sizes, movement and trail wait until the models are built. Holds: uploads, Robux products, a place save, publishing, each new model's build.
-Previous (skins): handoff-2026-12-07-1445-skins-lane-rocket-built-windows-okd-next-into-the-game.md
+Skins lane -> handoff-2026-12-07-1703-skins-lane-bumblebee-done-mech-pirate-rulings-next-mech-raised-parts-picture.md
+★ START HERE (skins): the Bumblebee is done (Alan: "the new antenna is right"). Mech and Pirate are measured, nothing built, nothing uploaded. His rulings: the Mech keeps the sheet's balls (no pistons); every plate and bolt drawn in his Mech picture is a raised piece ("Yes, every one"); the Pirate gets the smaller sails; the Rocket's plates wait until after the Mech. Next: show him his Mech picture with every raised part tinted, with the count and triangle estimate; his OK is the go for the Mech's build. Holds: uploads, Robux products, place saves, publishing, each model's build.
+Previous (skins): handoff-2026-12-07-1620-skins-lane-bumblebee-built-very-close-next-shorter-bent-antennae.md
 
 Second-map lane (side session) -> handoff-2026-12-06-0212-second-map-lane-tripo-references-done.md
 ★ START HERE (second map): every lab piece has its route and all Tripo references are made (Tripo done, 3,720 credits left; Alan cancelling). Next: ask Alan the next step (how-it-works notes for fog, hamster and tubes, cradle, extinguisher, fans; or building). Holds: uploads, place saves, Studio, inserting store models, new mechanics, more Codex/Tripo spend.
