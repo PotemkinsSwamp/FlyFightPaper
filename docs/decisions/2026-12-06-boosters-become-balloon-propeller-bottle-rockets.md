@@ -42,8 +42,8 @@
   the top blade (gap 0.11 or more). The front and back views' wide flat band loops are ignored (built as the round rope
   the side and three-quarter views draw). Motion: 5 turns a second while boosting (faster strobes at 60 frames a
   second), winding down to a stop over 1.2 s; a speed bolt turns it one full turn backward in 0.3 s; the band is tight
-  (as drawn, about 15 coils) above two thirds of the tank, medium (8 coils, sags 0.06 studs) down to a third, slack
-  (3 coils, sags 0.15) below; short white wind streaks curl off the blade tips while it spins.
+  (as drawn, 9 coils) above two thirds of the tank, medium (5 coils, sags 0.06 studs) down to a third, slack (2
+  coils, sags 0.15) below (Alan picked 9 / 5 / 2 after I found I'd miscounted the drawn coils as 15); short white wind streaks curl off the blade tips while it spins.
 
 ## Why
 Alan, on the product pictures: "what are those things? They do not look like something that gives boost"

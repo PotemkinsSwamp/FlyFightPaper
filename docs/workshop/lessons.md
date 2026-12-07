@@ -164,6 +164,14 @@ mistake would be easy to make twice.
   text says "Failure" even for good pictures; check `IsLoaded` on a picture label instead.
 
 ## Making 3D models
+- **Count a repeated feature with a mark per item, at 4x, before it goes on a card** (2026-12-06, propeller band): read
+  at 2x by eye, the twisted band's coils came out 15; the matched close-up showed 9 (one every 60 px). Crop the run at
+  4x, mark each coil (tooth, rib, link), divide the run's length by the spacing, and only then write the count.
+- **A booster's position: ray-test the belly and tails on every body x tail first** (2026-12-06): the propeller drawn
+  under the starter cut 0.03 studs into its belly and 0.24 into the flat Heavy Mk2; behind the body end it cleared all
+  36 mixes except where a deep belly met the stick (Standard Mk2, Heavy: slide it back only until the stick clears).
+  Build each mix with `tools/art/plane_assembly.py` in Blender, cast rays up through a BVHTree of body, tail and wings
+  at the hub and along the stick, and compare with the piece's swept disc.
 - **Size a skin by what players see, then check it on the tall bodies** (2026-11-18): equal target size (outlines from
   above, side and behind added) let flat skins grow far wider than the Cardboard and Toilet Roll Gunships, whose deep
   fuselage is most of their target (Ninja 1.8x, Race Car 2.1x the plane's share of the chase view). Before proposing any

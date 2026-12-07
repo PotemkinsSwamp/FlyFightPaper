@@ -503,7 +503,7 @@
   "DECIDED (Alan 2026-12-06): Q1 Tape length: the side view draws it 64 px, the top 57 (11% apart). Built 57, from the top, which sees it flat (the side bevels its ends).",
   "DECIDED (Alan 2026-12-06): Q2 The side view puts the hub 8 px below the blades' middle (top blade 168 px, bottom 153). Built as a real propeller: both blades 160 px, hub on the shaft.",
   "DECIDED (Alan 2026-12-06): Q3 Forced by the planes: at today's booster spot the top blade cuts into the belly on four of six bodies. Alan's idea (2026-12-06), measured on all 36 body+tail mixes: the propeller just behind the body's back end (Standard, Slim, Slim Mk2, Heavy Mk2); Standard Mk2 and Heavy have a deep belly in front, so it goes as far back as the stick clears (0.33 and 0.77 studs short of the end). Tails 1-5 come within 0.03 of the top blade there, so the strap is 0.06 taller than drawn (gap 0.11 or more). Picture: propeller-at-the-back.png. Shape skins to be checked in the build.",
-  "DECIDED (Alan 2026-12-06), then corrected: the sheet draws 9 coils, not 15 (my miscount); tight 9 as drawn, medium 5 coils sagging 0.06 studs, slack 2 coils sagging 0.15 (same three steps, to be shown to Alan)."
+  "DECIDED (Alan 2026-12-06): the sheet draws 9 coils (I first miscounted 15); Alan picked tight 9 as drawn, medium 5 coils sagging 0.06 studs, slack 2 coils sagging 0.15."
  ],
  "exceptions": [
   {
