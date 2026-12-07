@@ -1,7 +1,7 @@
 # The three boosters become a balloon rocket, a rubber-band propeller and twin bottle rockets
 
 **Decided:** 2026-12-06 (Alan, streak-save session)
-**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted and previewed on the starter (not uploaded)
+**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded (not in the game yet)
 
 ## Decision
 - **Elastic Booster → Balloon Booster:** a balloon taped under the plane on a drinking straw (the school science trick);
@@ -51,7 +51,7 @@
   is a paler craft-stick tan (230, 194, 136) than the sheet's gold, so it stands apart from the orange band. Stopped,
   the blades rest at 45 degrees (upright, the top blade hid against the stick from behind). He OK'd the updated
   preview the same day: "yes, go ahead with the Roblox pieces" (the upload itself still needs its own go).
-- **The propeller's Roblox pieces (2026-12-06, files only, waiting for Alan's upload go):** nine pieces wearing the one
+- **The propeller's Roblox pieces (2026-12-06; Alan saw them assembled on five builds and said "yes, go ahead with the upload": 14 files, all approved):** nine pieces wearing the one
   picture: the two sticks, the tapes, the strap's left and right halves (they take the team colour: red left, blue
   right in free-for-all), the wire (hook and shaft), the propeller (bead and blades: the piece that turns) and the
   three bands. A skin's pattern goes on the sticks, strap halves and propeller (their skin copies). Its spot per body,

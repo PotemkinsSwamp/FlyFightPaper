@@ -47,6 +47,10 @@ mistake would be easy to make twice.
   worst one, not the test kid. `Workspace.Retargeting` (Default, Disabled, Enabled) changed nothing in Play.
 
 ## Uploads and Roblox moderation
+- **A config file rewritten mid-task gets baked in by the other session** (2026-12-06, propeller's skin copies):
+  `upload_paper.py sheet meshes` rewrites `config/skin-pieces.json` at once, and a parallel session's
+  `tools/generate_config.py` run copied the half-done list into `src/generated/SkinPieces.luau`. Finish and commit the
+  config, its generated file and `skin-looks.rbxmx` together, straight after the step that rewrites the config.
 - **`.env` lines are `KEY = value`, with spaces (2026-12-06):** a tool that splits on `=` without stripping both sides
   sends no key ("Missing API Key Header"). Strip the name and the value (`tools/read_telemetry.py` does).
 - **Far room not drawn (blue sky past the desk hangar): check the player's graphics setting first** (2026-11-30): it was
