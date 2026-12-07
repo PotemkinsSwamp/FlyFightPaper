@@ -36,13 +36,24 @@ RIDGE = [(0, 306), (25, 294), (50, 282), (75, 269), (100, 257), (165, 257), (200
 KEEL = [(0, 306), (20, 310), (60, 312), (420, 312), (435, 300), (448, 287)]     # the back plate is raked: the hull ends in an edge under the back block
 HALF = [(0, 0), (25, 9), (50, 17), (75, 25), (100, 33), (125, 41), (150, 44), (185, 52), (230, 55), (420, 55), (448, 53)]
 CHINE_ROW, BODY_END = 306, 448
-ROOF = [(0, 0.02), (165, 0.02), (200, 0.93), (535, 0.93)]     # how far out the top's corner sits (share of the half width): a sharp ridge on the nose (each plate then lies on one slope), a deck behind
+# How far out the top's corner sits (share of the half width) and how high (share of the ridge's height above the side fold).
+# THE NOSE (whole-11): the top view draws the visor's glow as a narrow band beside the hood, the three-quarter view as a
+# tall panel under it: both are true when the hood is a nearly flat top and the visor a STEEP WALL under its edge (seen
+# from above a steep wall is narrow). So the corner follows the hood's outer edge (the glow's inner edge), not the ridge.
+ROOF = [(0, 0.02), (64, 0.02), (75, 0.18), (90, 0.35), (105, 0.46), (120, 0.56), (165, 0.50), (200, 0.93), (535, 0.93)]
+ROOF_UP = [(0, 1.0), (64, 1.0), (75, 0.90), (90, 0.86), (165, 0.88), (200, 1.0), (535, 1.0)]
 # the back block: as tall as the rails, the fins stand on its edges. Side profile (a, r) and its half width.
 BLOCK, BLOCK_HALF = [(420, 286), (420, 236), (492, 236), (450, 286)], 38      # the top view draws the hull about 36 wide here, out to the fins' feet (50: whole-04's outline was too big there)
 
 # ---- 2 wing (a, d): root front, tip front, tip back, root back. Flat and level at the side fold.
 WING, WING_ROW = [(185, 53), (449, 210), (455, 206), (409, 53)], 306
-WING_BASE, PLATE_OUT = 3.0, 3.0         # the bare slab's thickness; how far a plate stands off each face (MY ESTIMATE: no view shows a wing edge-on)
+WING_T = (6.0, 3.5)                     # the solid wing's thickness at the root and at the tip (MY ESTIMATE: no view shows a wing edge-on; the front view draws it thick at the root)
+# THE STACK (Alan, 2026-12-07, "Yes, that's it"): plates LIE ON the solid skin and on each other. Heights above the skin
+# they lie on: a low plate, a high plate (it reaches LAP over the edge of every low neighbour), and how deep each base sits in.
+LOW, HIGH, SINK, LAP, EDGE = 2.4, 4.6, 1.2, 3.0, 1.0       # EDGE: how far a high plate's lip reaches past the wing's or fin's own edge
+# two high plates side by side: the first is this much lower, so the second lies over its edge too (at one height their
+# overlapping tops fought and baked a dark smear: wing-01)
+STEP, STEPPED = 0.7, {"wing": ("band_a",), "wing_under": ("strip",), "fin": ("band_b",)}
 
 # ---- 3 two deck rails with a groove 10 wide between them: top line (a, r), sloped front; they stand on the ledge
 RAIL = {"top": [(168, 258), (205, 241), (230, 236), (450, 236), (491, 236)], "feet": [284, 284, 284, 284, 243], "inner": 5, "outer": 24}
@@ -51,19 +62,27 @@ RAIL = {"top": [(168, 258), (205, 241), (230, 236), (450, 236), (491, 236)], "fe
 
 # ---- 4 tail fins: outline (a, r) foot front, top front, cap's front top, top back, foot back. Foot 36 out, leaning out 8 degrees.
 FIN = F([(108, 470), (300, 100), (320, 85), (518, 42), (405, 470)])
-FIN_OUT, FIN_LEAN, FIN_FOOT_ROW, FIN_BASE = 36, 8.0, 236, 3.0
+FIN_OUT, FIN_LEAN, FIN_FOOT_ROW = 36, 8.0, 236
+FIN_T = (5.0, 3.5)                      # the solid fin's thickness at the foot and at the top (front and top views: about 7 and 5 with their plates)
 
 # ---- 5 side pods: a silver ball with a gold band, lying along the ledge beside the rail (Alan: the ball, not a piston)
-POD = {"a": (244, 293), "d": 54, "row": 268, "r": 18, "band": (261.5, 275.5), "band_r": 19.3}
+# ITS PLACE (Alan, 2026-12-07): the near side of the sheet's three-quarter view, mirrored: right behind the vent, against
+# the rail's wall, its back end in the dark housing under the front of the shoulder plates; the gold band on its back half.
+POD = {"a": (274, 322), "d": 45, "row": 266.5, "r": 17, "band": (298, 314), "band_r": 18.2}
 
 # ---- 6 shoulder plates (top view): thick silver slabs on a low housing behind the pod
 SHOULDER = {"main": T("sh", [(335, 165), (400, 152), (545, 155), (760, 185), (755, 225), (630, 250), (490, 285), (440, 240)]),
             "low_front": T("sh", [(400, 280), (490, 288), (455, 335), (378, 322)]),
             "low": T("sh", [(490, 288), (630, 252), (755, 228), (745, 300), (610, 355), (450, 345)])}
 # chunky and tilted outward and down, the lower ones more (9 thick and level read as thin sheets: whole-06): top row at 45 out, rows down per pixel out; thickness
-SHOULDER_TOP = {"main": (257, 0.10), "low_front": (263, 0.38), "low": (263, 0.38)}
-SHOULDER_THICK = {"main": 13, "low_front": 11, "low": 11}
-HOUSING = {"a": (286, 405), "d": (34, 72), "rows": (271, 285)}
+# The three-quarter view (the ball's picture): the upper plate's top is nearly level with the rail's top and it lies ON the
+# lower plates, which step down and out; all three on a dark housing that the ball plugs into.
+SHOULDER_TOP = {"main": (246.9, 0.22), "low_front": (254, 0.38), "low": (254, 0.38)}
+SHOULDER_THICK = {"main": 10, "low_front": 9, "low": 9}
+SHOULDER_UNDER = {"low_front": (0, 1), "low": (0, 1, 2)}       # the lower plates' inner-edge points: they run this far in under the upper plate
+SHOULDER_LAP = 6.0
+# the housing's section (d out, row), the same all along a: its top follows the plates' undersides; outside the hull it comes down to the wing
+HOUSING = {"a": (312, 405), "section": [(28.5, 285), (28.5, 251.5), (47, 256.5), (67, 265.5), (67, 304), (52, 304), (52, 285)]}
 SHOULDER_BOLTS = {"main": T("sh", [(418, 185), (498, 250), (638, 213), (722, 198)]), "low": T("sh", [(522, 322), (577, 327), (660, 310), (723, 275)])}
 
 # ---- 10 wing plates (top view of the lower wing): name -> (material, outline). One slab each, through the wing: it stands
@@ -83,6 +102,7 @@ WING_PLATES = {
     "tile_d": ("blue", T("wing", [(338, 408), (482, 392), (520, 442), (540, 455), (452, 486)])),
     "root": ("silver", [(227, 75), (285, 74), (295, 87), (257, 93), (239, 87)]),
 }
+WING_STACK = {"low": ("tip", "raised"), "high": ("band_a", "band_b", "root")}       # every other wing plate is the flat blue skin: painted panels with seam lines
 WING_BOLTS = T("wing", [(90, 225), (215, 222), (312, 208), (388, 235), (230, 313), (495, 312), (553, 413), (690, 255), (750, 437), (540, 498),
                         (760, 515), (678, 588), (770, 645), (855, 705)])
 WING_BOLTS_SMALL = T("wing", [(445, 352), (622, 405), (683, 237), (745, 352)])
@@ -96,6 +116,7 @@ FIN_PLATES = {
     "foot": ("blue_deep", F([(272, 394), (432, 372), (405, 468), (170, 468)])),
     "strip": ("blue_light", F([(300, 100), (318, 112), (225, 278), (125, 470), (108, 470)])),
 }
+FIN_STACK = {"low": ("foot", "strip"), "high": ("band_a", "band_b", "cap")}          # "blue" is the fin's own skin
 FIN_BOLTS = F([(330, 148), (460, 118), (248, 300), (422, 255), (400, 340), (163, 435)])
 FIN_BOLTS_SMALL = F([(385, 392)])
 
@@ -108,6 +129,9 @@ NOSE_PLATES = {
     "cheek": ("silver", T("nose", [(470, 392), (590, 372), (720, 375), (760, 412), (600, 405), (470, 402)])),
     "cheek_rear": ("silver", T("nose", [(765, 462), (950, 462), (945, 490), (765, 488)])),      # the second silver strip on the hull's edge, ahead of the pod
 }
+NOSE_STACK = {"low": ("hood", "panel", "jaw"), "high": ("brow", "cheek")}             # brow over hood over the visor's glow; cheek_rear lies on the wing's root corner (top, and its twin underneath)
+NOSE_LOW, NOSE_HIGH, NOSE_LAP = 3.2, 5.6, 1.5     # (a 3 px lap grew the cheek into a blade on the steep wall: whole-11)
+NOSE_ON = {"hood": "top", "brow": "top", "panel": "wall", "jaw": "wall", "cheek": "wall"}       # which face of the nose each plate lies on
 NOSE_BOLTS = T("nose", [(580, 395), (632, 385), (708, 387)])
 NOSE_BOLTS_SMALL = T("nose", [(598, 298), (637, 300)])
 NOSE_BOLT_MID = T("nose", [(490, 255)])[0]                  # one on the ridge
@@ -118,11 +142,56 @@ GLOW_TIP = 64                           # the tip is all glow this far along
 # ---- 13 vent frame on each rail's outer wall (a, r): bottom front, top front, top back, bottom back; four painted slits inside
 VENT = [(183, 281), (203, 246), (283, 241), (266, 276)]
 VENT_BAR, VENT_SLITS = 4.0, 4
+# A REAL pocket: the rail's outer wall is a skin CLAD thick with the vent's opening left out; the rail's own wall at the bottom
+# of the pocket is the orange light; dark slats cross the opening flush with the wall's face, the light shows through the slits.
+CLAD, SLAT_T = 6.0, 2.0
+VENT_SLATS = [(0.0, 0.07), (0.20, 0.31), (0.44, 0.56), (0.69, 0.80), (0.93, 1.0)]      # shares of the opening, front to back: four slits between them
+CLAD_SPAN = (170.0, 450.0)              # the clad wall, along the body
 
-# sampled off Alan's picture (design.png), which is a little bluer and brighter than the sheet
-COLORS = {"blue": (72, 122, 186), "blue_light": (86, 136, 198), "blue_dark": (58, 106, 168), "silver": (170, 172, 188), "dark": (78, 84, 108),
-          "rail": (98, 105, 133), "hull": (88, 94, 118), "blue_deep": (44, 66, 104), "seam": (28, 32, 44), "gold": (245, 172, 22), "pod": (196, 198, 200),
-          "glow": (252, 160, 18), "glow_hot": (253, 214, 40), "bolt": (234, 235, 240)}
+
+def vent_open():
+    """The pocket's opening: the vent's outline in by its bar."""
+    import numpy as np
+    V = np.array(VENT, float); c = V.mean(0)
+    return (c + (V - c) * (1 - 2 * VENT_BAR / np.linalg.norm(V[2] - V[0]) * 2.0)).tolist()
+
+
+# ---- 14 the BOTTOM, from the sheet's bottom view (nose tip at 1021, 653; 529 px long). Zooms: x0, y0, zoom (no margin).
+ZB = {"wing": (1200, 648, 4), "belly": (1010, 636, 3)}
+
+
+def Bv(zone, pts):
+    """Bottom-view zoom points -> (a, d)."""
+    x0, y0, z = ZB[zone]
+    return [((x0 + X / z - 1021) * L / 529, abs(y0 + Y / z - 653) * L / 529) for X, Y in pts]
+
+
+WING_UNDER = {       # name -> (material, low or high, outline): the tip and the band as that view draws them
+    "tip": ("dark", "low", Bv("wing", [(922, 628), (1042, 620), (1115, 845), (1080, 855), (940, 765)])),
+    "band": ("silver", "high", Bv("wing", [(650, 605), (735, 557), (885, 570), (915, 630), (940, 765)])),
+    "strip": ("silver", "high", Bv("wing", [(885, 568), (1028, 572), (1042, 620), (922, 628)])),
+}
+WING_UNDER_BOLTS = Bv("wing", [(237, 237), (530, 237), (375, 380), (607, 340), (875, 365), (730, 502), (930, 517), (745, 600), (962, 597), (888, 697), (1077, 815)])
+WING_UNDER_BOLTS_SMALL = Bv("wing", [(392, 228), (838, 398)])
+# the underside's seam lines (found by script: Hough lines on the dark pixels of the blue), (a, d) pairs
+WING_UNDER_SEAMS = [((259.6, 42.5), (366.9, 135.8)), ((371.2, 74.2), (412.3, 136.2)), ((266.0, 100.0), (326.0, 99.0)), ((318.0, 89.5), (342.0, 68.5)), ((386.0, 93.0), (423.0, 98.0))]
+# the silver plate under each wing root: it lies across the hull's floor and the wing's underside (rows at its inner and outer edge)
+ROOT_UNDER = {"plate": Bv("wing", [(540, 140), (832, 140), (922, 296), (645, 283)]), "rows": ((30, 311.6), (70, 308.8)),
+              "bolts": Bv("wing", [(618, 172), (805, 172), (678, 245), (843, 250)])}
+# the belly's centre plates (half outlines, d >= 0): three in a row, the middle one lying over the ends of the other two
+BELLY = {"front": Bv("belly", [(572, 51), (635, 120), (870, 120), (845, 51)]), "mid": Bv("belly", [(845, 51), (870, 120), (1120, 120), (1115, 51)]),
+         "rear": [(364.7, 0.0), (366.4, 23.3), (420.0, 23.3), (420.0, 0.0)]}      # the last one ends where the floor starts to rise (the view draws it to 438)
+BELLY_BOLTS = [(210.4, 14.8), (332.7, 15.5), (410.0, 15.8)]
+BELLY_BOLTS_SMALL = [(150.0, 16.5), (296.3, 15.8), (373.2, 14.8)]
+CHEEK_UNDER = {"plate": Bv("belly", [(238, 78), (395, 103), (450, 170), (270, 118)]), "bolts": Bv("belly", [(303, 117), (390, 143)])}
+CHEEK_REAR_BOLT = (207.0, 55.5)         # the one bolt the bottom view draws on the wing-root strip's underside
+
+# Matched to the picture with the balls (the sheet's three-quarter view; Alan's reference since 2026-12-07), by measuring:
+# its medians are blue (65, 114, 177), silver (178, 177, 185), gunmetal (51, 52, 60); with the first set (sampled off his
+# piston picture) the model rendered gunmetal (79, 83, 101) and silver (158, 160, 173): too light and too blue, and dull silver.
+COLORS = {"blue": (62, 118, 192), "blue_light": (78, 136, 206), "blue_dark": (50, 102, 174), "silver": (194, 194, 203), "dark": (54, 57, 70),
+          "rail": (70, 73, 88), "hull": (60, 62, 75), "blue_deep": (40, 60, 98), "seam": (24, 26, 34), "gold": (245, 172, 22), "pod": (196, 198, 200),
+          "glow": (252, 160, 18), "glow_hot": (253, 214, 40), "bolt": (236, 237, 242), "slat": (34, 36, 46)}
 
 mx = lambda a: a / L
 my = lambda d: d / L

@@ -35,7 +35,7 @@ points in sheet pixels):
           the head's middle line), or
           kind "plate", outline, tip, view, offset, tilt, thick (a traced plate: sheet_tools.plate, concept-to-blender
           skill), map (its number on the piece map), or
-          kind "sheet", points [[x, y, z], ...] (round the outline), thick (a thin closed slab with exactly that outline:
+          kind "sheet", points [[x, y, z], ...] (round the outline), thick (one number, or one per point: a wing thicker at its root) (a thin closed slab with exactly that outline:
           a wing skin, a fin's web), color_under (optional: its downward faces' colour), or
           kind "stud", at [x, y, z], normal [x, y, z], radius, height, sides (default 6), sunk (how far its base sits in),
           both (optional: a twin on the slab's other face, that far back along the normal) (a bolt head: a low pyramid dome), or
@@ -65,7 +65,7 @@ points in sheet pixels):
   bottom view takes it; lower it when the side picture's edge shading smears onto a belly),
   facets (optional {light, dark, line, width, highlight, angle}: plain-colour pieces get painted facet shading and
   dark crease lines; with highlight (0..1) the raised edges get a light line instead and only the inward creases a dark one),
-  ao (optional {distance, strength, tint [r, g, b] 0..1, samples, normalize (a percentile, e.g. 75: surfaces at least that open get no shadow)}: Blender bakes how hidden each spot is from open sky
+  ao (optional {distance, strength, tint [r, g, b] 0..1, samples, spare_glow (default true: what glows keeps its colour), normalize (a percentile, e.g. 75: surfaces at least that open get no shadow)}: Blender bakes how hidden each spot is from open sky
   within `distance` and that is multiplied into the colour picture: dark crevices where pieces overlap or meet the skin),
   grade (optional {saturation, contrast (about mid grey), black (0..0.1: the darkest tones pulled down to black), gain (below 1: darker)}:
   applied to the whole colour picture last, after the crevice shadows),
@@ -284,8 +284,8 @@ def sheet(name, points, thick, mirror):
     for sgn in ((1, -1) if mirror else (1,)):
         P = np.array(points, float) * (1, sgn, 1); n = np.zeros(3)
         for a, b in zip(P, np.roll(P, -1, 0)): n += np.cross(a, b)             # the outline's own normal (Newell)
-        n /= np.linalg.norm(n); k = len(P); i0 = len(V)
-        V.extend(map(tuple, (P + n * thick / 2).tolist())); V.extend(map(tuple, (P - n * thick / 2).tolist()))
+        n /= np.linalg.norm(n); k = len(P); i0 = len(V); th = np.broadcast_to(np.array(thick, float).reshape(-1, 1), (k, 1))   # one thickness, or one per point
+        V.extend(map(tuple, (P + n * th / 2).tolist())); V.extend(map(tuple, (P - n * th / 2).tolist()))
         Fc.append(tuple(range(i0, i0 + k))); Fc.append(tuple(range(i0 + 2 * k - 1, i0 + k - 1, -1))); PART.extend([name] * 2)
         for j in range(k): Fc.append((i0 + j, i0 + k + j, i0 + k + (j + 1) % k, i0 + (j + 1) % k)); PART.append(name)
 
@@ -619,7 +619,8 @@ if spec.get("ao"):                   # crevice shadow, baked: where pieces overl
     if A.get("normalize"): ao = np.clip(ao / max(float(np.percentile(ao[done], A["normalize"])), 1e-6), 0, 1)   # open surfaces stay untouched: only what is more hidden than this share of the skin darkens
     ob.data.materials.clear(); print("ao mean", round(float(ao[done].mean()), 3), "darkest 5%", round(float(np.percentile(ao[done], 5)), 3))
     f = 1 - A.get("strength", 0.7) * (1 - np.clip(ao, 0, 1)); tint = np.array(A.get("tint", (0.3, 0.24, 0.18)))
-    col = col * (tint + (1 - tint) * f[..., None])
+    lit_ = glow[..., None] if spec["ao"].get("spare_glow", True) else 0.0      # a light is not shaded by its own recess (a vent's glowing floor under slats)
+    col = col * lit_ + col * (tint + (1 - tint) * f[..., None]) * (1 - lit_)
 
 if spec.get("grade"):                # the finished colour picture, graded as a whole: richer, darker, more contrast
     G = spec["grade"]; lg = (col @ np.array((0.299, 0.587, 0.114)))[..., None]; col = lg + (col - lg) * G.get("saturation", 1.0)

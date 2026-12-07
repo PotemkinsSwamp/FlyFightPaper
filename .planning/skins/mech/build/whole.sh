@@ -12,4 +12,5 @@ python $T/sheet_tools.py views $R/mesh.npz $R > /dev/null
 echo "--- outline, top:"; python $T/sheet_tools.py score $S $R/sil-top.png $R/score-top.png 61 653 535 1.0 1.0 $M top | head -3
 echo "--- outline, side:"; python $T/sheet_tools.py score $S $R/sil-side.png $R/score-side.png 17 306 535 1.0 1.0 $M side | head -3
 echo "--- roblox:"; python $H/roblox_check.py $R | tail -3
+D:/Blender/blender.exe -b $R/model.blend --python $B/for_alan.py -- "D:/FlyFightPaper/$R" > /dev/null 2>&1
 python $B/for_alan.py $R | tail -1
