@@ -167,6 +167,14 @@ mistake would be easy to make twice.
   run `python tools/push_github.py` by hand after `git merge`. A test of the menu ids with `PreloadAsync` on id
   text says "Failure" even for good pictures; check `IsLoaded` on a picture label instead.
 
+- **Look at every piece a Codex picture adds before using it** (2026-12-07, the welcome chest's banner sheet): asked
+  for "a piece of string with a small loop tied at the bottom", Codex drew a hanging rope ending in a noose-like loop.
+  Never ask for a tied loop on a hanging string; draw a string as a plain line in code. Codex's "transparent"
+  pictures came with a faint glow both times this session: alpha under 40 is the glow (`a[a<40]=0` cleared it).
+- **Product pictures on Roblox can be swapped in place** (2026-12-07, the boosters): `make_products.py --picture KEY`
+  PATCHes each made product with a new `imageFile`; the read-back shows a new `iconImageAssetId` each, still off sale.
+  Run it with `REQUESTS_CA_BUNDLE` pointing at certifi's bundle plus Norton's `wscert.pem` (see Norton above).
+
 ## Making 3D models
 - **A see-through shell with a level inside: what the bottles taught** (2026-12-07, Twin Bottle Rockets): (1) a liquid
   piece squashed toward the bottom comes out through the wall wherever the wall's bottom line rises (a shoulder): cut
@@ -1749,6 +1757,12 @@ Back to [HOME](../HOME.md)
   and Play may run the stale one. When Rojo has stopped syncing, `tools/studio_push.py` copies a file in; check for
   same-name siblings first and remove the extra copy.
 - A hint's flight route through a fan counts as "done" and retires the hint for the session: toggle `DevTipsAgain`.
+
+## Reading a running module from the MCP (aim watch, 2026-12-07)
+- **`execute_luau` in the Server or Client VM has its own `require` cache:** `require(module)` there gives a fresh copy,
+  not the one the game's scripts hold (`CombatService.active` read back nil mid-match). To read live state, have the
+  module make a `BindableFunction` in ServerStorage in Studio only and `:Invoke()` it; return a list with string keys
+  (a table mixing number and string keys doesn't cross a bindable cleanly).
 
 ## Filming a camera move in Play (the fold cam, 2026-12-03)
 - **Studio's own recorder (`video_capture`) stops at 30 s and films about 10 frames a second** at 2177 x 824: fine
