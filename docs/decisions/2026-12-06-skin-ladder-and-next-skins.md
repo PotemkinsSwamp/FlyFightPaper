@@ -154,6 +154,18 @@
   and the Crystal Jet has crystals on the body and tail only (his ruling above). An independent reviewer found five
   usable with caveats and the UFO's side view not matching its top view. The sheets are drawn for the Tripo
   reference; none has his OK as a design and none is measured.
+- **The Rocket's Tripo model: a 3D silhouette for structure** (Alan, 2026-12-07, on the model he made and the
+  page laying it beside his sheet, `.planning/skins/tripo-input/rocket/tripo-model/sheet-vs-tripo.jpg`): "its good for
+  a 3d silhoutte for structure as long as you dont copy the 3rd middle fin and cone. but yes all those issues are
+  correct." The issues: three tail fins where the sheet has two; the underside copies the top's rails and bumps; a
+  round cone nose where the sheet has folded paper with flat faces; darker, crumpled paint; 4.9 million triangles.
+  Its outline matches the sheet within 2%. Taken from it: the body as a flat-sided box with the wings on its bottom
+  edge, the portholes bulging from the upright walls, how tall the rails stand, the nozzle as wide as the body's end.
+- **The Rocket's measured piece map waits on his OK** (`.planning/skins/rocket/measure/`: `rocket-map.jpg`,
+  `rocket-questions.jpg`, `piece-map.json`; 12 pieces, 18 built parts; the three flat views agree within 1% on length
+  and wingspan). Claude's picks, each a question to him: a whole shape that is the hitbox; the two fins side by side at
+  the top view's place, one shape (the swept one with the clipped top); tailplanes and wings flat and level, low on the
+  body; eight real portholes; two deck rails with a groove. No build before his OK and his go.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
