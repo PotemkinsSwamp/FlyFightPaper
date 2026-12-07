@@ -36,6 +36,34 @@ function Spin.step(state, dt, boosting, boost)
 	return state.angle
 end
 
+-- The Propeller's wind streaks (Alan 2026-12-07): once the propeller is up to speed a short white streak trails each
+-- blade tip round the blades' circle, its tail curling back behind the propeller; they fade with the wind-down. Sizes
+-- are studs on the Classic Fold (STREAKS.body: its factor); BoosterMotion scales them to the plane.
+Spin.STREAKS = {
+	body = 1.1,
+	arc = 70, -- degrees of the blades' circle a streak covers behind its tip
+	big = 0.07, small = 0.02, -- studs thick at the tip and at its tail
+	solid = 0.45, -- how solid the white is at the tip; nothing at the tail
+	curl = 0.25, -- studs the tail sits behind the propeller
+	pieces = 10, -- plain stretched balls a streak, overlapping into one tapering line
+	overlap = 2.6, -- each is this many times its share of the arc long
+	from = 0.72, -- they fade in above this share of full speed: there 0.1 s after a boost starts, gone 0.34 s after it stops
+	at = 0.97, -- of the blade tips' radius
+}
+
+-- How strongly the streaks show, 0 (none) to 1, at the propeller's turning rate. None on the last slow turn or a twirl.
+function Spin.streaks(state)
+	return math.clamp((state.rate / FULL - Spin.STREAKS.from) / (1 - Spin.STREAKS.from), 0, 1)
+end
+
+-- Piece `i` of a streak (1 at the tip): how far round behind the tip (radians), how far behind the propeller, how
+-- thick, and how solid at full strength.
+function Spin.streakPiece(i)
+	local S = Spin.STREAKS
+	local along = (i - 0.5) / S.pieces
+	return math.rad(S.arc) * along, S.curl * along, S.big + (S.small - S.big) * along, S.solid * (1 - along)
+end
+
 -- Which rubber band shows: tight above two thirds of the tank, medium down to a third, slack below.
 function Spin.band(boost, max)
 	local share = max > 0 and boost / max or 1
@@ -64,6 +92,68 @@ function Spin.air(state, dt, share)
 	local t = state.puff / Spin.PUFF
 	if t >= 1 then state.puff = nil; return share, 1 end
 	return state.from + (share - state.from) * t, 1 + Spin.BULGE * math.sin(math.pi * t)
+end
+
+-- The Balloon's air jet (Alan 2026-12-07): while it boosts, a thin straight jet of pale air streams out of the
+-- balloon's neck, flickering, and gets shorter and thinner as the balloon shrinks; none from the limp balloon. It is a
+-- stream of puffs that ride with the plane. Sizes are studs on the Classic Fold at a full balloon (JET.body: its factor).
+Spin.JET = {
+	body = 1.1,
+	length = 2.2, -- studs it reaches behind the neck (the balloon is 2.25 long)
+	small = 0.2, big = 0.5, -- a puff's width at the neck and at the far end
+	solid = 0.5, -- how solid the white is at the neck; nothing at the far end
+	rate = 60, life = 0.16, -- puffs a second, and seconds each lasts (about ten showing at once)
+	stretch = 2.5, -- at the neck a puff is this much longer than wide, so they run together
+	wobble = 0.12, -- each reaches this much further or less: the flicker
+	cone = 2, -- degrees off straight back, at most
+	patterns = 64, -- different puffs before they come round again
+}
+
+-- The puffs' patterns, the same on every screen: { reach (1 = the jet's length), way (unit: z straight back) }.
+function Spin.jetPatterns()
+	local J, rng, patterns = Spin.JET, Random.new(7), {}
+	for i = 1, J.patterns do
+		local tilt, turn = math.rad(J.cone) * math.sqrt(rng:NextNumber()), rng:NextNumber(0, 2 * math.pi)
+		patterns[i] = {
+			reach = 1 + rng:NextNumber(-J.wobble, J.wobble),
+			way = Vector3.new(math.sin(tilt) * math.cos(turn), math.sin(tilt) * math.sin(turn), math.cos(tilt)),
+		}
+	end
+	return patterns
+end
+
+-- One frame on: the jet's live puffs, { age, n = its pattern }. `on`: boosting with a balloon that is not limp. Puffs
+-- already out play out after it stops (gone in JET.life).
+function Spin.jet(state, dt, on)
+	local J, puffs = Spin.JET, state.puffs
+	if not puffs then
+		puffs = {}
+		state.puffs, state.puffDue, state.puffN = puffs, 0, 0
+	end
+	for i = #puffs, 1, -1 do
+		puffs[i].age += dt
+		if puffs[i].age >= J.life then table.remove(puffs, i) end
+	end
+	if on then
+		state.puffDue += dt * J.rate
+		while state.puffDue >= 1 do
+			state.puffDue -= 1
+			state.puffN = state.puffN % J.patterns + 1
+			table.insert(puffs, { age = state.puffDue / J.rate, n = state.puffN })
+		end
+	else
+		state.puffDue = 0
+	end
+	return puffs
+end
+
+-- A puff `age` seconds old on a balloon `fat` as wide as full (Spin.balloon): how far out along its way, its width, its
+-- length, and how solid it is.
+function Spin.jetPuff(pattern, age, fat)
+	local J = Spin.JET
+	local part = age / J.life
+	local wide = (J.small + (J.big - J.small) * part) * fat
+	return J.length * fat * pattern.reach * (1 - (1 - part) ^ 2), wide, wide * (1 + (J.stretch - 1) * (1 - part)), J.solid * (1 - part)
 end
 
 -- The Twin Bottle Rockets (same decision note): the soda in each see-through bottle stands as high as the tank is full,

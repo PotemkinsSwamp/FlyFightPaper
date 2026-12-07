@@ -1,5 +1,5 @@
 -- The Propeller Booster's motion numbers (BoosterSpin): full speed while boosting, a wind-down that ends on the resting
--- pose, one backward twirl on a top-up, and the band by tank thirds; the Balloon's sizes and puff; the Bottles' soda level and their gush.
+-- pose, one backward twirl on a top-up, and the band by tank thirds; the Balloon's sizes, puff and air jet; the Propeller's wind streaks; the Bottles' soda level and their gush.
 local Spin = require(game.ReplicatedStorage.FlyFightPaper.Shared.BoosterSpin)
 local Suite = require(script.Parent.Parent.fixtures.Suite)
 local Spec = {}
@@ -101,6 +101,61 @@ function Spec.run()
 		assert(math.abs(most - 0.7) < 0.005, "sloshed to " .. most)
 		assert(last == 0.6, "settled at " .. last)
 		assert(Spin.soda(soda, 0.98, 1.1) == 1)
+	end)
+	test("the wind streaks show only at speed: there 0.15 s after a boost starts, gone 0.4 s after it stops, none on a twirl", function()
+		local state = Spin.new()
+		assert(Spin.streaks(state) == 0)
+		for _ = 1, 9 do Spin.step(state, DT, true, 5) end
+		assert(Spin.streaks(state) > 0, "none 0.15 s into a boost")
+		for _ = 1, 60 do Spin.step(state, DT, true, 5) end
+		assert(Spin.streaks(state) > 0.99, "not full at full speed: " .. Spin.streaks(state))
+		for _ = 1, 12 do Spin.step(state, DT, false, 5) end
+		assert(Spin.streaks(state) > 0 and Spin.streaks(state) < 1, "0.2 s after: " .. Spin.streaks(state))
+		for _ = 1, 12 do Spin.step(state, DT, false, 5) end
+		assert(Spin.streaks(state) == 0, "still showing 0.4 s after the boost stopped")
+		repeat until Spin.step(state, DT, false, 5) == 0 and state.rate == 0
+		Spin.step(state, DT, false, 5.5); Spin.step(state, DT, false, 5.5) -- a top-up: the backward twirl
+		assert(state.twirl and Spin.streaks(state) == 0)
+	end)
+	test("a streak tapers from its blade tip over 70 degrees and curls a quarter stud back", function()
+		local S = Spin.STREAKS
+		local lastThick, lastSolid = math.huge, math.huge
+		for i = 1, S.pieces do
+			local behind, back, thick, solid = Spin.streakPiece(i)
+			assert(behind > 0 and behind < math.rad(S.arc) and back > 0 and back < S.curl)
+			assert(thick < lastThick and thick > S.small and thick < S.big and solid < lastSolid and solid > 0 and solid < S.solid)
+			lastThick, lastSolid = thick, solid
+		end
+	end)
+	test("the jet is about ten puffs at once while it blows, all gone 0.16 s after it stops", function()
+		local J, state = Spin.JET, Spin.new()
+		assert(#Spin.jet(state, DT, false) == 0)
+		local puffs
+		for _ = 1, 60 do puffs = Spin.jet(state, DT, true) end
+		assert(#puffs >= 9 and #puffs <= 10, #puffs .. " puffs")
+		for _, puff in puffs do assert(puff.age >= 0 and puff.age < J.life and puff.n >= 1 and puff.n <= J.patterns) end
+		for _ = 1, 30 do puffs = Spin.jet(state, 1 / 30, true) end -- half the frame rate: still as many
+		assert(#puffs >= 8 and #puffs <= 10, #puffs .. " puffs at 30 frames a second")
+		for _ = 1, 9 do puffs = Spin.jet(state, DT, false) end
+		assert(#puffs > 0, "cut off at once")
+		for _ = 1, 2 do puffs = Spin.jet(state, DT, false) end
+		assert(#puffs == 0, #puffs .. " puffs left")
+	end)
+	test("a puff reaches the jet's length within its wobble, widens and fades, and all of it shrinks with the balloon", function()
+		local J, patterns = Spin.JET, Spin.jetPatterns()
+		assert(#patterns == J.patterns)
+		for _, pattern in patterns do
+			assert(math.abs(pattern.reach - 1) <= J.wobble and pattern.way.Z >= math.cos(math.rad(J.cone)) - 1e-6)
+			assert(math.abs(pattern.way.Magnitude - 1) < 1e-4)
+		end
+		local straight = { reach = 1, way = Vector3.zAxis }
+		local out, wide, long, solid = Spin.jetPuff(straight, 0, 1)
+		assert(out == 0 and wide == J.small and math.abs(long / wide - J.stretch) < 1e-6 and solid == J.solid)
+		out, wide, long, solid = Spin.jetPuff(straight, J.life * 0.999, 1)
+		assert(math.abs(out - J.length) < 0.01 and math.abs(wide - J.big) < 0.01 and long < wide * 1.01 and solid < 0.01)
+		local _, fat = Spin.balloon(0.5)
+		local half, thin = Spin.jetPuff(straight, J.life * 0.999, fat)
+		assert(math.abs(half - J.length * fat) < 0.01 and math.abs(half - 1.65) < 0.05 and math.abs(thin - J.big * fat) < 0.01, half .. " studs at half a tank")
 	end)
 	test("a gush is 44 balls a cap inside an 18 degree cone, born across the burst, about half of them foam", function()
 		local G, balls = Spin.GUSH, Spin.gushBalls(1)

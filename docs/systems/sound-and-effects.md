@@ -28,6 +28,10 @@ edited video in `.planning/launch-throw/sounds/alan-2026-12-03/`). **Licence:** 
 its terms); the reversed door slam is Pixabay's (free for games). The library sounds tried before (dev buttons) are
 gone. [What Alan asked for](../playtests/2026-12-02-launch-throw-first-play.md).
 
+**The boosters' own sounds (2026-12-07):** each booster's sound sits on its plane and is heard by anyone near (`Audio.ride`,
+`Audio.still`; started and stopped by `src/client/BoosterMotion.luau`). Which sounds, when and how loud:
+[the booster decision](../decisions/2026-12-06-boosters-become-balloon-propeller-bottle-rockets.md). Not yet heard by Alan in the game.
+
 ## Rules
 The sound brief is in [Art direction](../vision/ART_DIRECTION.md) ("Audio and effects"). Only licensed sounds from
 Roblox's free audio library or the Creator Store. Music: a shuffled playlist of free APM tracks in menus and matches

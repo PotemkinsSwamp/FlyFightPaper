@@ -109,6 +109,12 @@ local definitions={
  -- with a bass thump under it, peaks together; uploads in assets/audio/launch-throw/. All at one loudness, as in his edit.
  throwDoors={81186567941047,1,1,.4},throwGrab={117586983950368,1,1,.4},throwThump={127327180429385,1,1,.4},
  throwSlam={122711230717873,1,1,.56},throwGo={136093407363531,1,1,3},
+ -- The boosters' own sounds (Alan's picks from links, 2026-12-07; Pro Sound Effects), heard from the plane (Audio.ride):
+ -- Balloon "Jet Boots Pneumatic Air Hisses 1" while its jet blows; Propeller "Toy Car Starts And Stops 2" from its
+ -- start-up half a second in ("that startup"), which then runs the 7 s tank out; Twin Bottle Rockets the first half
+ -- second of "Water Hose Gun 3" with each gush. Loudness: Claude's numbers from their measured loudness (peaks 184,
+ -- 140 and 197 against the coin ding's 200), under the weapons; not yet heard by Alan in the game.
+ boostBalloon={9114887944,1,.4,3.9,start=.15},boostPropeller={9120213846,1,.45,7,start=.5},boostBottles={9120560453,1,.4,.5,start=.1},
  ggClap={9114772106,1,1.6,.9},napPop={9113263758,1.8,1.5,.3},napSnore={9113861981,1,1.4,2.2},fold={9125724963,1.4,1.4,.5},
 }
 -- Sounds with a position are heard from that spot in the room (3D: louder and on that side when it's near you);
@@ -161,6 +167,28 @@ function Audio.flight(part,weapon)
  sound.TimePosition=0;sound:Play()
 end
 Audio.WEAPON_HEARING_STUDS=WEAPON_HEARING_STUDS
+-- A booster's sound rides on its plane: heard from `part` by anyone as near as a weapon is heard, started over on each
+-- call; it plays its seconds and fades out, or Audio.still(part) fades it out early (a sixth of a second).
+local rides,fades=setmetatable({},{__mode="k"}),setmetatable({},{__mode="k"})
+function Audio.ride(name,part)
+ local definition=definitions[name];if not (definition and part) then return end
+ local sound=part:FindFirstChild("Ride")
+ if not sound then sound=Instance.new("Sound");sound.Name="Ride";sound.RollOffMinDistance,sound.RollOffMaxDistance=40,WEAPON_HEARING_STUDS;sound.Parent=part end
+ if fades[sound] then fades[sound]:Cancel();fades[sound]=nil end
+ sound.SoundId=id(definition);sound.PlaybackSpeed=definition[2];sound.Volume=definition[3]*(Root:GetAttribute("SoundVolume") or 1)
+ local token={};rides[sound]=token;sound:Play()
+ local start=definition.start or 0
+ if sound.IsLoaded then sound.TimePosition=start else
+  local loaded;loaded=sound.Loaded:Connect(function()loaded:Disconnect();if rides[sound]==token then sound.TimePosition=start end end)
+ end
+ task.delay(definition[4] or .22,function()if rides[sound]==token then Audio.still(part) end end)
+end
+function Audio.still(part)
+ local sound=part and part:FindFirstChild("Ride");if not (sound and rides[sound]) then return end
+ rides[sound]=nil
+ local fade=game:GetService("TweenService"):Create(sound,TweenInfo.new(.15),{Volume=0});fades[sound]=fade;fade:Play()
+ fade.Completed:Once(function(state)if state==Enum.PlaybackState.Completed and not rides[sound] then sound:Stop() end end)
+end
 -- Slow motion (the Aiming lesson): the music slows and drops in pitch with it.
 function Audio.slowMusic(on)
  local music=Sounds:FindFirstChild("Music")

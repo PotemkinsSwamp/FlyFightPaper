@@ -559,7 +559,7 @@
     {
       "id": "boost_band",
       "description": "Press Boost for 4 seconds of extra speed.",
-      "name": "Elastic Booster",
+      "name": "Balloon Booster",
       "paper_price": 1300,
       "min_level": 5,
       "mass": 1.5,
@@ -569,7 +569,7 @@
     {
       "id": "boost_spool",
       "description": "A longer boost: 7 seconds of extra speed.",
-      "name": "Spool Booster",
+      "name": "Propeller Booster",
       "paper_price": 4800,
       "min_level": 14,
       "mass": 2.6,
@@ -579,7 +579,7 @@
     {
       "id": "boost_twin",
       "description": "The strongest boost: 5 seconds, very fast.",
-      "name": "Twin Elastic Booster",
+      "name": "Twin Bottle Rockets",
       "paper_price": 13000,
       "min_level": 26,
       "mass": 3.8,

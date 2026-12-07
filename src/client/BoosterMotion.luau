@@ -4,7 +4,9 @@
 -- point as the tank empties, its knot and clip riding up with its neck; near empty the limp balloon stands in, and a
 -- top-up puffs it up. The Twin Bottle Rockets' soda sinks toward each bottle's bottom as the tank empties, the shoulder's
 -- soda drawing back toward the body, and sloshes high on a top-up; when a boost starts both caps gush soda (plain balls
--- from a shared pool, riding with the plane, gone in half a second). Like WeaponMotion, the welded original stays put (it
+-- from a shared pool, riding with the plane, gone in half a second). The Balloon's neck streams a thin jet of pale air
+-- while it boosts, and the Propeller's blade tips trail short white wind streaks at speed (the same pooled balls, see-
+-- through). Each booster's own sound rides on its plane (Audio.ride). Like WeaponMotion, the welded original stays put (it
 -- is what shots and crashes meet) and is hidden on this client while a local copy is drawn moved; under a shape skin the
 -- copy follows the skin's moved booster.
 -- A booster at rest with a full tank has no copies showing and moves nothing.
@@ -12,45 +14,59 @@ local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Spin = require(Root.Shared.BoosterSpin)
 local Deaths = require(script.Parent.PlaneDeaths)
+local Audio = require(script.Parent.Audio)
 
 local SHOWN = { FLYING = true, TAKEOFF = true, LANDING = true }
 local MOVES = { spin = true, band = true, tank = true, rider = true }
 local Motion = {}
 -- model -> { appearance, state, pieces = { piece }, spin = piece, band = piece, tank = piece, riders = { piece },
---            soda = { bottom, radius, inside, pieces = { piece } }, caps = the bottles' caps (a piece), gush = { ball } }
+--            soda = { bottom, radius, inside, pieces = { piece } }, caps = the bottles' caps (a piece), neck = the balloon's
+--            neck (a rider), gush / jet / streaks = { ball } while they show, sounding = its sound was on last frame }
 -- piece: { original, template, spare = the booster's Spare folder, id, copies = {} }; a tank also: limp, anchor, neckDrop;
 -- a soda piece also: anchor (the point it sinks to), neck (the shoulder's piece)
 local planes = {}
 local folder
 local FAR = CFrame.new(0, 1e5, 0) -- where resting gush balls wait (moving a part is cheaper than hiding it)
-local SODA, FOAM = Color3.fromRGB(84, 196, 214), Color3.fromRGB(236, 250, 250)
+local COLOURS = { soda = Color3.fromRGB(84, 196, 214), foam = Color3.fromRGB(236, 250, 250), air = Color3.new(1, 1, 1) }
 local GUSH = { Spin.gushBalls(1), Spin.gushBalls(2) } -- the left cap's balls and the right cap's
-local resting = { [true] = {}, [false] = {} } -- gush balls not in use, foam and soda
+local PUFFS = Spin.jetPatterns()
+local resting = { soda = {}, foam = {}, air = {} } -- balls not in use
 
--- A gush ball: a plain part drawn as a ball that its mesh stretches (its Scale is the ball's size).
-local function ball(foam)
-	local part = table.remove(resting[foam])
+-- An effect's ball: a plain part drawn as a ball that its mesh stretches (its Scale is the ball's size). Air balls
+-- (the jet's puffs, the wind streaks) are also made see-through.
+local function ball(kind)
+	local part = table.remove(resting[kind])
 	if part then return part end
 	part = Instance.new("Part")
 	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
-	part.Size, part.Material, part.Color = Vector3.one, Enum.Material.SmoothPlastic, foam and FOAM or SODA
-	part:SetAttribute("Foam", foam)
+	part.Size, part.Material, part.Color = Vector3.one, Enum.Material.SmoothPlastic, COLOURS[kind]
+	part:SetAttribute("Kind", kind)
 	local mesh = Instance.new("SpecialMesh")
 	mesh.MeshType, mesh.Parent = Enum.MeshType.Sphere, part
 	part.CFrame, part.Parent = FAR, folder
 	return part
 end
 
-local function rest(entry)
-	for _, part in entry.gush or {} do
+-- Hand the balls of entry[key] (the gush, the jet or the streaks) back to the pool.
+local function rest(entry, key)
+	for _, part in entry[key] or {} do
 		part.CFrame = FAR
-		table.insert(resting[part:GetAttribute("Foam")], part)
+		table.insert(resting[part:GetAttribute("Kind")], part)
 	end
-	entry.gush = nil
+	entry[key] = nil
+end
+
+-- A booster's sound rides on its plane: it starts when `on` turns true (not on a plane first seen with it on) and
+-- fades out when `on` turns false.
+local function sound(entry, model, name, on)
+	on = on and true or false
+	if on and entry.sounding == false then Audio.ride(name, model:FindFirstChild("Root"))
+	elseif not on and entry.sounding then Audio.still(model:FindFirstChild("Root")) end
+	entry.sounding = on
 end
 
 local function drop(entry)
-	rest(entry)
+	rest(entry, "gush"); rest(entry, "jet"); rest(entry, "streaks")
 	for _, piece in entry.pieces do
 		for _, copy in piece.copies do copy:Destroy() end
 	end
@@ -79,7 +95,9 @@ local function track(model)
 			piece.neck = template:GetAttribute("Neck") ~= nil
 			piece.anchor = Vector3.new(template.Position.X, entry.soda.bottom, piece.neck and tonumber(soda[4]) or template.Position.Z)
 			table.insert(entry.soda.pieces, piece)
-		elseif role == "rider" then table.insert(entry.riders, piece)
+		elseif role == "rider" then
+			table.insert(entry.riders, piece)
+			if string.match(part.Name, "%-neck$") then entry.neck = piece end
 		else entry[role] = piece end
 		if role == "tank" and entry.tank == piece then
 			local x, y, z = string.match(booster:GetAttribute("Anchor") or "", "([^,]+),([^,]+),([^,]+)")
@@ -141,7 +159,9 @@ function Motion.start()
 			local shown = SHOWN[model:GetAttribute("State")] and not hidden
 			local boost, max = model:GetAttribute("Boost") or 0, model:GetAttribute("BoostMax") or 0
 			if entry.spin then
-				local angle = Spin.step(entry.state, dt, shown and model:GetAttribute("Boosting") == true, boost)
+				local boosting = shown and model:GetAttribute("Boosting") == true
+				local angle = Spin.step(entry.state, dt, boosting, boost)
+				sound(entry, model, "boostPropeller", boosting)
 				-- The propeller turns about its own middle, along the plane.
 				draw(entry, entry.spin, "spin", shown and angle ~= 0 and CFrame.Angles(0, 0, angle) or nil, clone, hidden, parts, frames)
 				-- The medium or slack band stands in for the tight one, as far from it as their models sit apart.
@@ -154,6 +174,32 @@ function Motion.start()
 					copy.Size *= factor
 					return copy
 				end, hidden, parts, frames)
+				-- The wind streaks: two tapering lines of see-through balls that turn with the blades (a blade tip is
+				-- the propeller's own up; a moment ago it was further back round its turn), their tails behind it.
+				local strength = shown and Spin.streaks(entry.state) or 0
+				if strength > 0 then
+					local spin, S = entry.spin, Spin.STREAKS
+					local still = entry.appearance:FindFirstChild("Skin" .. spin.original.Name) or spin.original
+					local frame = still.CFrame * CFrame.Angles(0, 0, angle)
+					local k, radius = spin.original.Size.X / spin.template.Size.X / S.body, still.Size.Y / 2 * S.at
+					local long = radius * math.rad(S.arc) / S.pieces * S.overlap
+					if not entry.streaks then
+						entry.streaks = {}
+						for i = 1, 2 * S.pieces do entry.streaks[i] = ball("air") end
+					end
+					for blade = 0, 1 do
+						for i = 1, S.pieces do
+							local part = entry.streaks[blade * S.pieces + i]
+							local behind, back, thick, solid = Spin.streakPiece(i)
+							local turn = math.pi / 2 + blade * math.pi - behind
+							local at = frame * Vector3.new(radius * math.cos(turn), radius * math.sin(turn), -back * k)
+							local way = frame:VectorToWorldSpace(Vector3.new(-math.sin(turn), math.cos(turn), 0))
+							part.Mesh.Scale, part.Transparency = Vector3.new(thick * k, thick * k, long), 1 - solid * strength
+							table.insert(parts, part)
+							table.insert(frames, CFrame.lookAt(at, at + way, frame.LookVector))
+						end
+					end
+				elseif entry.streaks then rest(entry, "streaks") end
 			end
 			local tank = entry.tank
 			if tank then
@@ -184,6 +230,36 @@ function Motion.start()
 				for _, rider in entry.riders do
 					draw(entry, rider, "up", moved and CFrame.new(rider.template.CFrame:VectorToObjectSpace(rise)) or nil, clone, hidden, parts, frames)
 				end
+				-- The air jet: see-through puffs out of the neck's back end, in the neck's own frame (a piece's look is
+				-- the plane's back), shorter and thinner as the balloon thins; none from the limp one.
+				local boosting = shown and model:GetAttribute("Boosting") == true and not limp
+				sound(entry, model, "boostBalloon", boosting)
+				local puffs, neck = Spin.jet(entry.state, dt, boosting), entry.neck
+				if neck and shown and #puffs > 0 then
+					local still = entry.appearance:FindFirstChild("Skin" .. neck.original.Name) or neck.original
+					local frame = moved and still.CFrame * CFrame.new(neck.template.CFrame:VectorToObjectSpace(rise)) or still.CFrame
+					local back, right, up, k = frame.LookVector, -frame.RightVector, frame.UpVector, factor / Spin.JET.body
+					local mouth = frame.Position + back * (still.Size.Z / 2)
+					entry.jet = entry.jet or {}
+					for i, puff in puffs do
+						local part = entry.jet[i]
+						if not part then
+							part = ball("air")
+							entry.jet[i] = part
+						end
+						local pattern = PUFFS[puff.n]
+						local out, wide, far, solid = Spin.jetPuff(pattern, puff.age, fat)
+						local way = right * pattern.way.X + up * pattern.way.Y + back * pattern.way.Z
+						local at = mouth + way * (out * k)
+						part.Mesh.Scale, part.Transparency = Vector3.new(wide, wide, far) * k, 1 - solid
+						table.insert(parts, part)
+						table.insert(frames, CFrame.lookAt(at, at + way, up))
+					end
+					for i = #puffs + 1, #entry.jet do
+						table.insert(parts, entry.jet[i])
+						table.insert(frames, FAR)
+					end
+				elseif entry.jet then rest(entry, "jet") end
 			end
 			local soda = entry.soda
 			if soda then
@@ -211,8 +287,9 @@ function Motion.start()
 					local back, right, up = frame.LookVector, -frame.RightVector, frame.UpVector
 					if not entry.gush then
 						entry.gush = {}
-						for side = 1, 2 do for _, spec in GUSH[side] do table.insert(entry.gush, ball(spec.foam)) end end
+						for side = 1, 2 do for _, spec in GUSH[side] do table.insert(entry.gush, ball(spec.foam and "foam" or "soda")) end end
 					end
+					if t == 0 then Audio.ride("boostBottles", model:FindFirstChild("Root")) end
 					local n = 0
 					for side = 1, 2 do
 						local mouth = frame.Position + back * (still.Size.Z / 2) + right * ((side * 2 - 3) * (still.Size.X - still.Size.Y) / 2)
@@ -224,10 +301,10 @@ function Motion.start()
 							local at = out and mouth + way * (out * k) - Vector3.yAxis * (fell * k)
 							if out then part.Mesh.Scale = Vector3.new(wide, wide, long) * k end
 							table.insert(parts, part)
-							table.insert(frames, at and CFrame.lookAt(at, at + way) or FAR)
+							table.insert(frames, at and CFrame.lookAt(at, at + way, up) or FAR)
 						end
 					end
-				elseif entry.gush then rest(entry) end
+				elseif entry.gush then rest(entry, "gush") end
 			end
 		end
 		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
