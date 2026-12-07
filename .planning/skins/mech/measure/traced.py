@@ -45,7 +45,8 @@ WING, WING_ROW = [(185, 53), (449, 210), (455, 206), (409, 53)], 306
 WING_BASE, PLATE_OUT = 3.0, 3.0         # the bare slab's thickness; how far a plate stands off each face (MY ESTIMATE: no view shows a wing edge-on)
 
 # ---- 3 two deck rails with a groove 10 wide between them: top line (a, r), sloped front; they stand on the ledge
-RAIL = {"top": [(168, 258), (205, 241), (230, 236), (490, 236)], "foot": 284, "inner": 5, "outer": 24}
+RAIL = {"top": [(168, 258), (205, 241), (230, 236), (450, 236), (491, 236)], "feet": [284, 284, 284, 284, 243], "inner": 5, "outer": 24}
+# its underside rises with the block's raked back face from 450 (a square end stuck out behind the block like an exhaust: whole-06)
 # level, not rising to the back as the side view draws the near one (my call: Alan's picture draws them level with the hull)
 
 # ---- 4 tail fins: outline (a, r) foot front, top front, cap's front top, top back, foot back. Foot 36 out, leaning out 8 degrees.
@@ -59,7 +60,9 @@ POD = {"a": (244, 293), "d": 54, "row": 268, "r": 18, "band": (261.5, 275.5), "b
 SHOULDER = {"main": T("sh", [(335, 165), (400, 152), (545, 155), (760, 185), (755, 225), (630, 250), (490, 285), (440, 240)]),
             "low_front": T("sh", [(400, 280), (490, 288), (455, 335), (378, 322)]),
             "low": T("sh", [(490, 288), (630, 252), (755, 228), (745, 300), (610, 355), (450, 345)])}
-SHOULDER_ROWS = {"main": (262, 272), "low_front": (267, 276), "low": (267, 276)}       # top and underside rows
+# chunky and tilted outward and down, the lower ones more (9 thick and level read as thin sheets: whole-06): top row at 45 out, rows down per pixel out; thickness
+SHOULDER_TOP = {"main": (257, 0.10), "low_front": (263, 0.38), "low": (263, 0.38)}
+SHOULDER_THICK = {"main": 13, "low_front": 11, "low": 11}
 HOUSING = {"a": (286, 405), "d": (34, 72), "rows": (271, 285)}
 SHOULDER_BOLTS = {"main": T("sh", [(418, 185), (498, 250), (638, 213), (722, 198)]), "low": T("sh", [(522, 322), (577, 327), (660, 310), (723, 275)])}
 
@@ -71,10 +74,9 @@ WING_PLATES = {
     "band_b": ("silver", T("wing", [(612, 470), (650, 460), (815, 490), (830, 545), (708, 560), (728, 660), (572, 548)])),
     "raised": ("blue_light", T("wing", [(465, 300), (600, 280), (628, 340), (655, 450), (540, 455), (520, 440)])),
     "outer_a": ("blue", T("wing", [(578, 215), (700, 170), (755, 320), (625, 332), (600, 280)])),
-    "outer_b": ("blue", T("wing", [(628, 340), (755, 325), (790, 410), (645, 385)])),
-    "outer_c": ("blue", T("wing", [(645, 390), (790, 415), (815, 488), (650, 458)])),
-    "inner_a": ("blue_dark", T("wing", [(222, 190), (420, 205), (455, 220), (468, 296)])),
-    "inner_b": ("blue_dark", T("wing", [(455, 220), (575, 215), (600, 280), (468, 297)])),
+    "outer_b": ("blue", T("wing", [(628, 340), (755, 325), (790, 410), (815, 488), (650, 458), (645, 388)])),
+    "inner": ("blue_dark", T("wing", [(222, 190), (420, 205), (575, 215), (600, 280), (468, 297)])),
+    "root_panel": ("blue_dark", [(192, 55), (222, 74), (414, 74), (409, 55)]),     # under the pod and the shoulder plates: the top view hides it; bare, it showed as a black strip from behind (whole-06)
     "tile_a": ("blue", T("wing", [(110, 268), (250, 247), (330, 320), (228, 336)])),
     "tile_b": ("blue", T("wing", [(258, 245), (290, 222), (466, 298), (462, 312), (332, 320)])),
     "tile_c": ("blue", T("wing", [(232, 340), (332, 324), (462, 315), (480, 388), (335, 402)])),
@@ -91,7 +93,7 @@ FIN_PLATES = {
     "blue": ("blue", F([(320, 112), (518, 66), (470, 214), (225, 276)])),
     "band_a": ("silver", F([(305, 262), (470, 218), (432, 368), (270, 390)])),
     "band_b": ("silver", F([(225, 280), (303, 263), (268, 392), (165, 468), (112, 468)])),
-    "foot": ("dark", F([(272, 394), (432, 372), (405, 468), (170, 468)])),
+    "foot": ("blue_deep", F([(272, 394), (432, 372), (405, 468), (170, 468)])),
     "strip": ("blue_light", F([(300, 100), (318, 112), (225, 278), (125, 470), (108, 470)])),
 }
 FIN_BOLTS = F([(330, 148), (460, 118), (248, 300), (422, 255), (400, 340), (163, 435)])
@@ -104,6 +106,7 @@ NOSE_PLATES = {
     "panel": ("dark", T("nose", [(522, 300), (700, 340), (700, 352), (590, 370), (515, 346)])),
     "jaw": ("dark", T("nose", [(296, 342), (515, 348), (590, 372), (470, 392)])),
     "cheek": ("silver", T("nose", [(470, 392), (590, 372), (720, 375), (760, 412), (600, 405), (470, 402)])),
+    "cheek_rear": ("silver", T("nose", [(765, 462), (950, 462), (945, 490), (765, 488)])),      # the second silver strip on the hull's edge, ahead of the pod
 }
 NOSE_BOLTS = T("nose", [(580, 395), (632, 385), (708, 387)])
 NOSE_BOLTS_SMALL = T("nose", [(598, 298), (637, 300)])
@@ -118,8 +121,8 @@ VENT_BAR, VENT_SLITS = 4.0, 4
 
 # sampled off Alan's picture (design.png), which is a little bluer and brighter than the sheet
 COLORS = {"blue": (72, 122, 186), "blue_light": (86, 136, 198), "blue_dark": (58, 106, 168), "silver": (170, 172, 188), "dark": (78, 84, 108),
-          "rail": (112, 119, 148), "hull": (88, 94, 118), "seam": (28, 32, 44), "gold": (245, 172, 22), "pod": (196, 198, 200),
-          "glow": (252, 160, 18), "glow_hot": (253, 214, 40), "bolt": (205, 206, 210), "bolt_dark": (150, 110, 80)}
+          "rail": (98, 105, 133), "hull": (88, 94, 118), "blue_deep": (44, 66, 104), "seam": (28, 32, 44), "gold": (245, 172, 22), "pod": (196, 198, 200),
+          "glow": (252, 160, 18), "glow_hot": (253, 214, 40), "bolt": (234, 235, 240)}
 
 mx = lambda a: a / L
 my = lambda d: d / L

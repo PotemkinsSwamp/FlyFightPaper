@@ -309,12 +309,12 @@
    },
    "size": [
     322,
-    50,
+    61,
     19
    ],
    "parent": 1,
    "of_parent": 0.72,
-   "note": "BUILT from 168 along (the beam with its sloped front; the 63 ahead of it is the brow plate, piece 14), level. From 105 behind the nose tip to the back plate (385 long). Top view: the groove is 10 wide; each rail's top runs from 5 to 21 out (16 wide); its outer wall's foot is about 27 out (the wall leans out a little). Top at about row 236, with a sloped front: row 262 at 105 along, 241 at 200. The side view draws the near rail's top rising from row 243 at 198 along to 228 at 383 along (the hull grows a little taller towards the back, as on the Pirate; the fins' feet average row 235): TO READ at the build whether the top is level or rises about 10. It stands on the shoulder ledge (row 282): 46 tall, 2 more sunk in. Your picture and the three-quarter view both draw two beams with a slit between: the paper plane's centre fold, as on the Rocket and the Bumblebee"
+   "note": "BUILT from 168 along, 50 tall (61 the way `numbers` measures it, along its own axes: its underside rises with the raked back face) (the beam with its sloped front; the 63 ahead of it is the brow plate, piece 14), level. From 105 behind the nose tip to the back plate (385 long). Top view: the groove is 10 wide; each rail's top runs from 5 to 21 out (16 wide); its outer wall's foot is about 27 out (the wall leans out a little). Top at about row 236, with a sloped front: row 262 at 105 along, 241 at 200. The side view draws the near rail's top rising from row 243 at 198 along to 228 at 383 along (the hull grows a little taller towards the back, as on the Pirate; the fins' feet average row 235): TO READ at the build whether the top is level or rises about 10. It stands on the shoulder ledge (row 282): 46 tall, 2 more sunk in. Your picture and the three-quarter view both draw two beams with a slit between: the paper plane's centre fold, as on the Rocket and the Bumblebee"
   },
   {
    "id": 4,
@@ -509,7 +509,7 @@
    "size": [
     81,
     24,
-    9.5
+    11.5
    ],
    "parent": 1,
    "of_parent": 0.18,
@@ -717,9 +717,9 @@
   },
   {
    "id": 12,
-   "name": "wing plates: 14 a wing (dark tip, two silver band plates, the raised blue panel, three outer and two inner blue panels, four blue tiles, the silver root plate), each one slab through the wing standing 3 off the top and the underside",
+   "name": "wing plates: 13 a wing (dark tip, two silver band plates, the raised blue panel, two outer blue panels, the inner one, four blue tiles, the silver root plate, the root panel under the pod), each one slab through the wing standing 3 off the top and the underside",
    "kind": "sheet",
-   "count": 28,
+   "count": 26,
    "marks": {
     "top": [
      [
@@ -786,9 +786,9 @@
   },
   {
    "id": 14,
-   "name": "nose plates: 5 a side (brow on the ridge, hood over the visor, the panel behind it, jaw under the visor, silver cheek), slabs lying on the nose's slope, 4.5 proud",
+   "name": "nose plates: 6 a side (brow on the ridge, hood over the visor, the panel behind it, jaw under the visor, two silver cheek strips), slabs lying on the nose's slope, 4.5 proud",
    "kind": "sheet",
-   "count": 10,
+   "count": 12,
    "marks": {
     "top": [
      [
@@ -874,9 +874,9 @@
     "bottom": []
    },
    "size": [
-    5,
-    4.4,
-    2.5
+    7.2,
+    6.3,
+    3.2
    ],
    "count_in": "spec"
   },
@@ -913,7 +913,7 @@
    },
    "size": [
     38.6,
-    36.7,
+    37.6,
     14
    ],
    "free": true

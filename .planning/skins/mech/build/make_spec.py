@@ -53,7 +53,7 @@ def roof_normal(a, d):
 def studs(name, pts, place, normal, r, h, both=0.0, mirror=True, color="bolt", sunk=0.8):
     for i, p in enumerate(pts):
         parts.append({"name": "%s%d" % (name, i + 1), "map": 16, "kind": "stud", "at": place(*p), "normal": normal(*p) if callable(normal) else normal,
-                      "radius": r / L, "height": h / L, "sunk": sunk / L, "sides": 6 if r > 2 else 4, "both": both / L, "mirror": mirror, "smooth": True, "color": C(color)})
+                      "radius": r / L, "height": h / L, "sunk": sunk / L, "sides": 6 if r > 3 else 5, "both": both / L, "mirror": mirror, "smooth": True, "color": C(color)})
 
 
 # ---- 10 back block: as tall as the rails, the fins stand on it
@@ -70,13 +70,14 @@ for name, (mat, P) in t.WING_PLATES.items():
     parts.append({"name": "wing_" + name, "map": 12, "kind": "sheet", "mirror": True, "smooth": False, "color": C(mat),
                   "points": [P3(a, d, t.WING_ROW) for a, d in inset(P)], "thick": PLATE / L})
 up = lambda a, d: P3(a, d, t.WING_ROW - PLATE / 2)
-studs("wing_bolt", t.WING_BOLTS, up, [0, 0, 1], 2.5, 1.7, both=PLATE)
-studs("wing_rivet", t.WING_BOLTS_SMALL, up, [0, 0, 1], 1.6, 1.4, both=PLATE, color="bolt_dark")
+# drawn about 6 across; built 7 and 5 so they read from the game camera (2.5 read as specks of paint: whole-06)
+studs("wing_bolt", t.WING_BOLTS, up, [0, 0, 1], 3.6, 2.4, both=PLATE)
+studs("wing_rivet", t.WING_BOLTS_SMALL, up, [0, 0, 1], 2.6, 1.9, both=PLATE)
 
 # ---- 3 deck rails: square beams with a sloped front, sunk into the ledge; 15 the vent's frame on each outer wall
 R = t.RAIL; ry = (R["inner"] + R["outer"]) / 2; hw = (R["outer"] - R["inner"]) / 2; q = 2 ** 0.5
 parts.append({"name": "rail", "map": 3, "sides": 4, "phase": 45, "mirror": True, "smooth": False, "paint": ["top"], "unseen": ["side", "front", "bottom", "top"],
-              "spine": [P3(a, ry, (r + R["foot"]) / 2) for a, r in R["top"]], "radius": [[hw * q / L, (R["foot"] - r) / 2 * q / L] for a, r in R["top"]]})
+              "spine": [P3(a, ry, (r + f) / 2) for (a, r), f in zip(R["top"], R["feet"])], "radius": [[hw * q / L, (f - r) / 2 * q / L] for (a, r), f in zip(R["top"], R["feet"])]})
 V = np.array(t.VENT, float); vc = V.mean(0); Vi = vc + (V - vc) * (1 - 2 * t.VENT_BAR / np.linalg.norm(V[2] - V[0]) * 2.0)
 for i in range(4):
     j = (i + 1) % 4; bar = [V[i], V[j], Vi[j], Vi[i]]
@@ -94,39 +95,44 @@ for name, (mat, P) in t.FIN_PLATES.items():
                   "points": [F3(a, r) for a, r in inset(P)], "thick": (PLATE + (2 if name == "cap" else 0)) / L})
 fn = [0.0, math.cos(math.radians(t.FIN_LEAN)), -math.sin(math.radians(t.FIN_LEAN))]
 out = lambda a, r: F3(a, r, PLATE / 2)
-studs("fin_bolt", t.FIN_BOLTS, out, fn, 2.5, 1.7, both=PLATE)
-studs("fin_rivet", t.FIN_BOLTS_SMALL, out, fn, 1.6, 1.4, both=PLATE, color="bolt_dark")
+studs("fin_bolt", t.FIN_BOLTS, out, fn, 3.6, 2.4, both=PLATE)
+studs("fin_rivet", t.FIN_BOLTS_SMALL, out, fn, 2.6, 1.9, both=PLATE)
 
 # ---- 5 side pods: a silver ball on the ledge; 17 its gold band
 p = t.POD; a0, a1 = p["a"]; r = p["r"]; z = p["row"]
 prof = [(a0, r * 0.33), (a0 + 5, r * 0.72), (a0 + 14, r), (a1 - 14, r), (a1 - 5, r * 0.72), (a1, r * 0.33)]
 # (no plain colour: paint.py paints both as polished metal, lit from above)
-parts.append({"name": "pod", "map": 5, "sides": 10, "mirror": True, "smooth": True, "paint": ["top"], "unseen": ["side", "front", "bottom", "top"],
+parts.append({"name": "pod", "map": 5, "sides": 14, "mirror": True, "smooth": True, "paint": ["top"], "unseen": ["side", "front", "bottom", "top"],
               "spine": [P3(a, p["d"], z) for a, _ in prof], "radius": [rr / L for _, rr in prof]})
-parts.append({"name": "pod_band", "map": 17, "sides": 10, "mirror": True, "smooth": True, "paint": ["top"], "unseen": ["side", "front", "bottom", "top"],
+parts.append({"name": "pod_band", "map": 17, "sides": 14, "mirror": True, "smooth": True, "paint": ["top"], "unseen": ["side", "front", "bottom", "top"],
               "spine": [P3(a, p["d"], z) for a in p["band"]], "radius": [p["band_r"] / L] * 2})
 
 # ---- 11 shoulder housing: a low block on the ledge; 6 the silver plates on it; 16 their bolts
 h = t.HOUSING; hr = (h["rows"][1] - h["rows"][0]) / 2; hd = (h["d"][1] - h["d"][0]) / 2
 parts.append({"name": "housing", "map": 11, "sides": 4, "phase": 45, "mirror": True, "smooth": False, "color": C("hull"),
               "spine": [P3(a, sum(h["d"]) / 2, sum(h["rows"]) / 2) for a in h["a"]], "radius": [[hd * q / L, hr * q / L]] * 2})
+def sh_top(name, d):
+    r0, s = t.SHOULDER_TOP[name]; return r0 + (d - 45) * s          # the plate's top row at d out: tilted outward and down
+
+
 for name, P in t.SHOULDER.items():
-    top, bot = t.SHOULDER_ROWS[name]
+    th = t.SHOULDER_THICK[name]
     parts.append({"name": "shoulder_" + name, "map": 6, "kind": "sheet", "mirror": True, "smooth": False, "color": C("silver"),
-                  "points": [P3(a, d, (top + bot) / 2) for a, d in inset(P)], "thick": (bot - top) / L})
+                  "points": [P3(a, d, sh_top(name, d) + th / 2) for a, d in inset(P)], "thick": th / L})
 for name, pts in t.SHOULDER_BOLTS.items():
-    studs("shoulder_bolt_" + name, pts, lambda a, d, n=name: P3(a, d, t.SHOULDER_ROWS[n][0]), [0, 0, 1], 2.7, 1.8)
+    studs("shoulder_bolt_" + name, pts, lambda a, d, n=name: P3(a, d, sh_top(n, d)), [0, t.SHOULDER_TOP[name][1], 1], 3.8, 2.5)
 
 # ---- 14 nose plates: slabs lying on the nose's slope, 4.5 proud and 2.5 sunk; 16 their bolts
 NT, NUP = 6.0, 1.0
+on_hull = lambda a, d: min(max(d, 0.4), float(np.interp(a, *np.array(t.HALF).T)) - 0.5)       # never past the ridge or the hull's edge
 for name, (mat, P) in t.NOSE_PLATES.items():
     parts.append({"name": "nose_" + name, "map": 14, "kind": "sheet", "mirror": True, "smooth": False, "color": C(mat),
-                  "points": [P3(a, max(d, 0.4), roof_row(a, max(d, 0.4)) - NUP) for a, d in inset(P)], "thick": NT / L})
+                  "points": [P3(a, on_hull(a, d), roof_row(a, on_hull(a, d)) - NUP) for a, d in inset(P)], "thick": NT / L})
 on = lambda a, d: (np.array(P3(a, d, roof_row(a, d))) + np.array(roof_normal(a, d)) * (NUP + NT / 2) / L).tolist()
-studs("nose_bolt", t.NOSE_BOLTS, on, roof_normal, 2.4, 1.7)
-studs("nose_rivet", t.NOSE_BOLTS_SMALL, on, roof_normal, 1.6, 1.4, color="bolt_dark")
+studs("nose_bolt", t.NOSE_BOLTS, on, roof_normal, 3.6, 2.4)
+studs("nose_rivet", t.NOSE_BOLTS_SMALL, on, roof_normal, 2.6, 1.9)
 # the one on the ridge sits in the V between the two brow plates' top edges: lower and wider, so its foot is inside both
-studs("nose_bolt_mid", [(t.NOSE_BOLT_MID[0], 0.0)], lambda a, d: P3(a, 0.0, roof_row(a, 0.0) - 1.8), [0, 0, 1], 3.4, 2.2, mirror=False, sunk=1.3)
+studs("nose_bolt_mid", [(t.NOSE_BOLT_MID[0], 0.0)], lambda a, d: P3(a, 0.0, roof_row(a, 0.0) - 1.8), [0, 0, 1], 4.2, 2.8, mirror=False, sunk=1.3)
 
 rnd = sys.argv[1]; only = [int(a) for a in sys.argv[2:]]
 spec = {"sheet": ".planning/skins/model-sheets/legendary/mech/mech-sheet.png", "out": REL + "/" + rnd,

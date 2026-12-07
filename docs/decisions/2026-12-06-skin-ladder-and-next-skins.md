@@ -282,6 +282,18 @@
   own picture with every raised part tinted; the build starts on his OK. **Pirate, Claude's calls, his to reverse**
   (told to him, he raised nothing): the sheet's gold yards; a flag between the two pictures' sizes (about 70 long);
   its gold nose cap, wing-edge strips, tip brackets and fin strips raised, the planks painted.
+- **Mech, the raised parts shown and approved (Alan, 2026-12-07, "Yes, build it").** He was shown his picture with
+  every raised plate tinted and every bolt dotted (`.planning/skins/mech/measure/mech-raised-parts.jpg`, made by
+  `raised_parts.py`): 51 plates and 56 bolts in the picture. Stays paint: the glow (tip, visor, the vent's slits),
+  scratches, streaks, fold lines inside a plate, the lines that cut a rail into blocks. Told with it and not objected
+  to: the glowing tip is the nose's own point, not a separate cap; the dark side wall between the silver cheek and the
+  vent is body; one wing's and one fin's layout, mirrored; undersides and the fins' far faces carry the same plates;
+  a shoulder plate keeps its sloped edges as one piece. **How it is built:** each wing or fin plate is ONE slab
+  through a thin dark slab, standing 3 sheet pixels off both faces (half the triangles of a plate a face, and the dark
+  slab shows as the groove between plates); nose and shoulder plates are slabs lying on the surface; bolts are low
+  domes (`tools/art/sheet_model.py` got `kind: "stud"`). The plates' outlines are traced off the sheet's flat views
+  (`measure/traced.py`), which draw the same kinds of plates: 13 a wing where his picture shows 10. After one independent look and its fixes (bigger bolts, thicker tilted shoulder plates, round pods, darker rails, a soft glow edge), round 8:
+  205 closed pieces, 3,288 of 4,000 triangles, count and numbers pass; outline 0.89 from above, 0.88 from the side.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
