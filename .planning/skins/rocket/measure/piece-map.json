@@ -157,7 +157,8 @@
   },
   "portholes": {
    "pieces": [
-    6
+    6,
+    13
    ],
    "views": [
     "three_quarter",
@@ -460,7 +461,7 @@
   },
   {
    "id": 6,
-   "name": "porthole: a silver ring with a blue glass dome, four along each side wall",
+   "name": "porthole ring: a silver ring, four along each side wall",
    "kind": "tube",
    "count": 8,
    "marks": {
@@ -549,11 +550,11 @@
    "size": [
     33,
     33,
-    7
+    6.2
    ],
    "parent": 1,
    "of_parent": 0.07,
-   "note": "ring 33 across, glass 22 across, bulging 7 out of the wall; centres 46 apart, a little above the wall's middle. Four a side in every view that shows them"
+   "note": "ring 33 across, standing 5 out of the wall (1.2 more sunk in); centres 46 apart, a little above the wall's middle. Four a side in every view that shows them. Alan, 2026-12-07, on the first build (one shell, 7 out as the top view measures, wearing the sheet's drawn porthole): 'kind of a textured mess they could be deeper but also the glass and metal ring could be separate joined pieces': the ring and the glass are now a piece each, plain clean paint"
   },
   {
    "id": 7,
@@ -804,6 +805,103 @@
      ]
     ]
    }
+  },
+  {
+   "id": 13,
+   "name": "porthole glass: a blue glass dome sitting in each ring",
+   "kind": "tube",
+   "count": 8,
+   "marks": {
+    "top": [
+     [
+      245,
+      611
+     ],
+     [
+      290,
+      611
+     ],
+     [
+      333,
+      611
+     ],
+     [
+      375,
+      611
+     ],
+     [
+      245,
+      710
+     ],
+     [
+      290,
+      710
+     ],
+     [
+      333,
+      710
+     ],
+     [
+      375,
+      710
+     ]
+    ],
+    "side": [
+     [
+      239,
+      279
+     ],
+     [
+      288,
+      278
+     ],
+     [
+      334,
+      277
+     ],
+     [
+      378,
+      276
+     ]
+    ],
+    "three_quarter": [
+     [
+      1297,
+      311
+     ],
+     [
+      1338,
+      289
+     ],
+     [
+      1374,
+      264
+     ],
+     [
+      1414,
+      246
+     ]
+    ],
+    "front": [
+     [
+      795,
+      271
+     ],
+     [
+      880,
+      271
+     ]
+    ],
+    "bottom": []
+   },
+   "size": [
+    23,
+    23,
+    8
+   ],
+   "parent": 1,
+   "of_parent": 0.047,
+   "note": "glass 23 across, a dome 12 out of the wall at its middle (the sheet's top view measures 7: deeper on Alan's word, 2026-12-07), sunk 1 into its ring"
   }
  ],
  "questions": [

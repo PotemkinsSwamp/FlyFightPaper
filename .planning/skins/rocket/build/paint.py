@@ -34,11 +34,13 @@ def paint(P, N, colour, ctx):
         row = t.SIDE[1] - P[:, 2] * t.SIDE[2]; xs = P[:, 0] * t.SIDE[2] + t.SIDE[0]; k = (N[:, 1] > 0.6) & (xs > 420) & (row > 287)
         if k.any(): Q = P[k].copy(); Q[:, 2] = t.sz(574 - row[k]); colour[k] = sample(to_pic("side", Q)[0])
         # The wall under each porthole: the side view's drawn porthole stayed there, and from an angle its ring showed
-        # beside the real ring like a second ring (whole-02's reviewer). Plain shadowed wall red under the real ring instead;
-        # the sheet's own soft shadow round the ring is kept.
+        # beside the real ring like a second ring (whole-02's reviewer). Plain wall red under and just round the real ring
+        # instead; the baked crevice shadow draws the dark line where ring meets wall.
         for cx, cr in t.PORTHOLES:
-            k = (N[:, 1] > 0.6) & (np.hypot(xs - cx, row - cr) < t.PORT["ring"] + 1)
-            if k.any(): colour[k] = np.array((0.855, 0.247, 0.251)) * 0.72        # the sheet's wall red (218, 63, 64), in shadow
+            dx, dr = xs - cx, row - cr; r = np.hypot(dx, dr); R0 = t.PORT["ring"] + 4.5; k = (N[:, 1] > 0.6) & (r < R0)
+            if k.any():              # the wall's own paper from the clean strip between two portholes, at the same height (a flat red
+                Q = P[k].copy()      # patch showed as a disc: portholes-04; paint from round the drawn ring kept a pale arc of the wall's top edge: whole-04)
+                Q[:, 0] = t.sx(cx + 23 + (dx[k] % 4 - 2)); Q[:, 2] = t.sz(np.clip(row[k], 256, 294)); colour[k] = sample(to_pic("side", Q)[0])
     if piece == "wing":
         # The wing's root from above: the top view draws the portholes' domes over it (44 to 52 out), and they were left
         # as flat blue blobs on the wing under the real portholes (wing-01). That strip takes the wing's own red from
@@ -51,11 +53,14 @@ def paint(P, N, colour, ctx):
         # middle line instead, darker, as the three-quarter view draws a rail's side.
         up = N[:, 2] > 0.6; colour[up] = lit(P[up])
         if (~up).any(): Q = P[~up].copy(); Q[:, 1] = RAIL_Y; colour[~up] = lit(Q) * 0.86      # 0.74 came out near black once the baked crevice shadow was on top (whole-01)
-    if piece.startswith("porthole"):
-        # The ring's outer rim faces out round the porthole, edge-on to the side view, so it took the one dark pixel on the
-        # drawn ring's outline (portholes-01: a thick black collar). Plain silver instead, lighter on top, darker underneath.
-        k = np.abs(N[:, 1]) < 0.5
-        if k.any(): colour[k] = np.array((0.66, 0.67, 0.70)) * (0.95 + 0.3 * N[k, 2:3])
+    if piece.startswith(("ring", "glass")):
+        # Rings and glass: plain clean paint, the same on all eight (Alan, 2026-12-07: the sheet's drawn porthole stretched
+        # over the shape was "kind of a textured mess"). The light is painted from above and a little ahead, as the sheet has it.
+        L = np.array((-0.35, 0.45, 0.82)); f = np.clip(N @ (L / np.linalg.norm(L)), -1, 1)[:, None]
+        if piece.startswith("ring"): colour[:] = np.array((0.84, 0.85, 0.88)) * (0.66 + 0.42 * f)
+        else:
+            g = np.clip(0.5 + 0.5 * f, 0, 1) ** 1.5; colour[:] = np.array((0.10, 0.33, 0.56)) * (1 - g) + np.array((0.46, 0.76, 0.93)) * g
+            shine = np.clip((f - 0.90) / 0.05, 0, 1); colour[:] = colour * (1 - shine) + np.array((0.95, 0.98, 1.0)) * shine     # one crisp spot of shine
     if piece == "nozzle":
         # The open end: no flat view looks into it. A dark hole inside a chrome lip.
         k = N[:, 0] > 0.8

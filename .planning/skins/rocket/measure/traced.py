@@ -43,9 +43,12 @@ FIN_HALF_GAP, FIN_LEAN, FIN_THICK = 22, 8.0, (6, 3)
 TAILPLANE = [(439, 40), (498, 99.5), (521, 99.5), (509, 40)]
 TAILPLANE_THICK = (5, 3)
 
-# ---- 6 portholes: four a side on the upright wall. Side view centres; a silver ring 33 across, glass 22 across, bulging 7 (top view).
+# ---- 6, 13 portholes: four a side on the wall. Side view centres; a silver ring 33 across, glass 23 across.
+# Alan, 2026-12-07, on the first build (one shell wearing the sheet's drawn porthole, standing 7 out as the top view measures):
+# "kind of a textured mess they could be deeper but also the glass and metal ring could be separate joined pieces".
+# So: a metal ring standing 5 out (`lip`) and a glass dome of its own sitting in it, 12 out at its middle (`bulge`), plain clean paint.
 PORTHOLES = [(239, 279), (288, 278), (334, 277), (378, 276)]
-PORT = {"ring": 16.5, "glass": 11.0, "bulge": 7.0, "rim": 3.5}
+PORT = {"ring": 16.5, "glass": 11.5, "lip": 5.0, "bulge": 12.0}      # 14 (portholes-04) read as bubbles stuck on; 12 keeps the sheet's lens look
 
 # ---- 7 nozzle (side view): a chrome can on the back plate, 50 across at its foot, 42 at its rounded rim
 NOZZLE = {"x": (516, 552), "row": 277.5, "foot": 25.0, "rim": 21.0}

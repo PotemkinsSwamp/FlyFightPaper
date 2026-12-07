@@ -60,16 +60,20 @@ pt = [t.TAILPLANE_THICK[0] + (t.TAILPLANE_THICK[1] - t.TAILPLANE_THICK[0]) * min
 tailplane = {"name": "tailplane", "map": 5, "kind": "fin", "paint": ["top", "bottom"], "unseen": ["side", "front"], "mirror": True, "smooth": False, "ridge": 0.45,
              "lead": [[tx(plead(d)), d * px, wz] for d in es], "trail": [[tx(ptrail(d)), d * px, wz] for d in es], "thick": [w * px for w in pt]}
 
-# ---- 6 portholes: one closed shell each, out from the wall where it stands at the porthole's own height (the walls lean):
-# the ring's low rim, its rounded bevel, the glass dome. Foot sunk 1.2 into the wall. The side view draws each one face-on
-# where it is built, so it paints them; they hide nothing from it (portholes-01: the wall behind them took another view's
-# paint, grey streaks).
+# ---- 6, 13 portholes: a metal ring and a glass dome, each its own closed shell, out from the wall where it stands at the
+# porthole's own height (the walls lean). Ring's foot sunk 1.2 into the wall, the glass 1 into the ring. They hide nothing
+# from the side view (portholes-01: the wall behind them took another view's paint, grey streaks).
 def wall(x, row):
     zt, zc = (float(np.interp(x, *np.array(l).T)) for l in (t.RIDGE, t.CHINE)); corner = zc - 0.97 * (zc - zt)
     return half(x) * (t.BODY_DECK + (1 - t.BODY_DECK) * min(max((row - corner) / (zc - corner), 0), 1))
-P = t.PORT; PROFILE = [(-1.2, P["ring"]), (1.0, P["ring"]), (2.6, P["ring"] - 0.9), (P["rim"], P["ring"] - 2.7), (P["rim"] + 0.1, P["glass"] + 0.5), (5.6, P["glass"] * 0.77), (P["bulge"], P["glass"] * 0.32)]
-portholes = [{"name": "porthole%d" % (i + 1), "map": 6, "sides": 16, "mirror": True, "smooth": True, "paint": ["side"], "unseen": ["top", "side", "front", "bottom"],
-              "spine": [[sx(x), (wall(x, r) + o) * px, sz(r)] for o, _ in PROFILE], "radius": [rr * px for _, rr in PROFILE]} for i, (x, r) in enumerate(t.PORTHOLES)]
+P = t.PORT; R, G, LIP, B = P["ring"], P["glass"], P["lip"], P["bulge"]
+RING = [(-1.2, R), (LIP - 2.8, R), (LIP - 0.8, R - 1.1), (LIP, R - 2.9), (LIP + 0.05, G - 0.5)]                     # a low puck with a rounded shoulder; its flat top is the ring's face
+H = B - LIP                                                    # how far the dome rises above the ring's face
+GLASS = [(LIP - 1.0, G)] + [(LIP + H * a, G * b) for a, b in ((0.17, 0.95), (0.5, 0.81), (0.78, 0.57), (0.94, 0.30), (1.0, 0.10))]   # a dome sitting 1 into the ring
+def shells(name, num, profile, sides):
+    return [{"name": "%s%d" % (name, i + 1), "map": num, "sides": sides, "mirror": True, "smooth": True, "paint": ["side"], "unseen": ["top", "side", "front", "bottom"],
+             "spine": [[sx(x), (wall(x, r) + o) * px, sz(r)] for o, _ in profile], "radius": [rr * px for _, rr in profile]} for i, (x, r) in enumerate(t.PORTHOLES)]
+portholes = shells("ring", 6, RING, 14) + shells("glass", 13, GLASS, 12)     # painted plain and clean by paint.py, not with the sheet's drawing
 
 # ---- 7 nozzle: a chrome can, its foot sunk into the back plate, narrowing to a rounded rim
 N = t.NOZZLE; nz = sz(N["row"]); k12 = 1.035                 # 12 flat sides: 1.035 keeps the drawn width across
