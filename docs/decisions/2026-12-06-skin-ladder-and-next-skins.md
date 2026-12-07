@@ -137,7 +137,7 @@
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
   Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
   Commons and the Rares.
-- **A Tripo model first, as a 3D reference only** (Alan, 2026-12-07, before the Rocket): "the shark ... took a lot of
+- **A Tripo model first, as a 3D reference only** (dropped the same day, see "Tripo dropped" below) (Alan, 2026-12-07, before the Rocket): "the shark ... took a lot of
   back and forth. It took a long time. And remember, the [Tripo] model is just for reference ... when I do references,
   you tend to just copy them exactly when they're supposed to be just that, a 3D reference." So each new Legendary and
   Mythical gets one Tripo model before its build. From it: depth, thickness, how pieces meet, how the shape reads from
@@ -185,6 +185,16 @@
   sides, the top view a full-width top): built to the top and side views' sizes with a top 55% of the nose's width;
   the low strip under the nose is red as the bottom view paints it (the side view draws it pale); the wing's
   thickness (8 to 3) is an estimate. Still his go, each: its screen sizes, how it moves, its trail, any upload.
+- **Tripo dropped for the remaining skins** (Alan, 2026-12-07: "Drop Tripo"). His Tripo models of the Bumblebee, the
+  Mech, the Crystal Jet and the Boombox failed: the Bumblebee's wings stood up as three petals with the antennae one
+  behind the other, the Mech "an amalgamation", the Boombox short. His reading: "I'm not getting a clear front or
+  back", and the side pictures show the near and far wings and antennae together. Claude's nose-up pictures gave
+  Tripo top, bottom, left and right and no view of the nose or tail. On the Rocket the model added little: every size
+  came from the sheet, and what was read off it (boxy body, wings on its bottom edge, bulging windows, rail height)
+  the sheet's three-quarter picture also shows. From here each Legendary and Mythical is built from its sheet alone:
+  pieces counted in the top view, anything no view settles put to him as a question on the piece map. Open on the
+  Bumblebee's sheet: the front view draws two wings a side, the top and three-quarter views one. The Boombox's sheet
+  draws it short and needs a redraw at its turn. The Mythical sheets still need his OK as designs.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
