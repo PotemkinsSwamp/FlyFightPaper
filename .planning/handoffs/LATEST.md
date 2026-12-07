@@ -6,9 +6,9 @@ START HERE: The bottles spray and sound for the whole hold, the balloon's jet an
 
 Previous: [handoff-2026-12-07-0242-beta-lane-boosters-jet-streaks-sounds-names-in-next-effects-for-the-whole-hold.md](handoff-2026-12-07-0242-beta-lane-boosters-jet-streaks-sounds-names-in-next-effects-for-the-whole-hold.md)
 
-Skins lane -> handoff-2026-12-07-0245-skins-lane-rocket-map-okd-build-next.md
-★ START HERE (skins): build the Rocket (Legendary) in Blender from its OK'd piece map; Alan on the two pages: "Yes, build it". Open with the body module alone, close up beside the same crop of the sheet; done = the whole Rocket passed module by module and in front of Alan, at most 4,000 triangles, nothing uploaded. His Tripo model is a look-at reference only (no third fin, no cone nose). Then its screen sizes, movement and trail (each told to him first); then Bumblebee, Mech, Pirate, each from a Tripo model he makes from `.planning/skins/tripo-input/<id>/for-tripo/`. Holds: uploads, Robux products, a place save, publishing, every build after the Rocket.
-Previous (skins): handoff-2026-12-07-0139-skins-lane-next-the-legendary-skins.md
+Skins lane -> handoff-2026-12-07-1445-skins-lane-rocket-built-windows-okd-next-into-the-game.md
+★ START HERE (skins): the Rocket (Legendary) is built in Blender, 3,442 triangles of 4,000, nothing uploaded; Alan: "it doesnt look bad", and on the windows rebuilt as ring and glass pieces, "Windows are right". Next: tell Alan in plain words, before anything is made, how it goes into the game: its screen sizes and hit copy, how it moves, its trail, and what must be uploaded; done = he has answered each and given or refused the upload go. Then Bumblebee, Mech, Pirate, each from a Tripo model he makes from `.planning/skins/tripo-input/<id>/for-tripo/`. Holds: uploads, Robux products, a place save, publishing, every build after the Rocket.
+Previous (skins): handoff-2026-12-07-0245-skins-lane-rocket-map-okd-build-next.md
 
 Second-map lane (side session) -> handoff-2026-12-06-0212-second-map-lane-tripo-references-done.md
 ★ START HERE (second map): every lab piece has its route and all Tripo references are made (Tripo done, 3,720 credits left; Alan cancelling). Next: ask Alan the next step (how-it-works notes for fog, hamster and tubes, cradle, extinguisher, fans; or building). Holds: uploads, place saves, Studio, inserting store models, new mechanics, more Codex/Tripo spend.

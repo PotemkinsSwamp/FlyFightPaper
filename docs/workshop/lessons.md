@@ -433,7 +433,9 @@ mistake would be easy to make twice.
   each card's `size` the way `sheet_tools.py numbers` measures (along the piece's own axes, the sunk root counted,
   largest first), or a right piece fails its check. (5) A hull with a flat top narrower than its widest line needs the
   builder's `shoulder`; one roundness number ties the corner's height to its width. (6) Measure the render's colours
-  against the sheet's before judging the paint (`tone.py`): a washed-out red was the preview's light.
+  against the sheet's before judging the paint (`tone.py`): a washed-out red was the preview's light. (7) Small shiny
+  details (windows, lenses, rings) are one piece per material, joined, with plain painted colours and one shine, deep
+  enough to read from the chase camera: a shallow shell wearing the sheet's drawing read as "painted on" (Alan).
 - **Painting a model from an AI model sheet** (2026-11-14, `tools/art/sheet_model.py`): the sheet's views never line
   up exactly, so blending two views on one spot (by its normal) turns teeth and belly into noise; paint each spot from
   one view and cross-fade only in a thin band where two tie (a hard per-triangle switch leaves a zig-zag). A depth test
