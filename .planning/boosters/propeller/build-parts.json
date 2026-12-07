@@ -1,0 +1,3 @@
+{"parts": [{"name": "sticks", "map": 1, "mirror": true}, {"name": "tape", "map": 2, "mirror": true}, {"name": "strap", "map": 3, "mirror": false},
+ {"name": "hook", "map": 4, "mirror": false}, {"name": "band", "map": 5, "mirror": false}, {"name": "shaft", "map": 6, "mirror": false},
+ {"name": "hub", "map": 7, "mirror": false}, {"name": "blade", "map": 8, "mirror": true}]}

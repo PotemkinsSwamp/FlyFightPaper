@@ -1,7 +1,7 @@
 # The three boosters become a balloon rocket, a rubber-band propeller and twin bottle rockets
 
 **Decided:** 2026-12-06 (Alan, streak-save session)
-**Status:** picked; concept art and model sheets drawn; how it works settled; next the measured plan for the propeller
+**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; building the propeller
 
 ## Decision
 - **Elastic Booster → Balloon Booster:** a balloon taped under the plane on a drinking straw (the school science trick);
@@ -34,6 +34,16 @@
   - Each booster gets its own boost sound: three licensed choices each for Alan.
 - **Skins (Alan):** the skin's pattern goes on the balloon, the bottle labels, the propeller, the wooden stick and the
   blue strap; the straw, binder clip, rubber band, bottles, caps, fins, tape and soda keep their own colours.
+- **The propeller's measured plan (Alan OK'd, 2026-12-06;** piece map, cards and pictures in
+  `.planning/boosters/propeller/`): 11 pieces built to the sheet's side and top views. At today's booster spot the top
+  blade cut into the belly on four of six bodies, so (Alan's idea) the propeller sits **just behind the body's back
+  end**; on the Standard Mk2 and the Heavy, whose deep bellies the stick would hit, as far back as the stick clears
+  (0.33 and 0.77 studs short of the end). The strap is 0.06 studs (model scale) taller than drawn so tails 1-5 clear
+  the top blade (gap 0.11 or more). The front and back views' wide flat band loops are ignored (built as the round rope
+  the side and three-quarter views draw). Motion: 5 turns a second while boosting (faster strobes at 60 frames a
+  second), winding down to a stop over 1.2 s; a speed bolt turns it one full turn backward in 0.3 s; the band is tight
+  (as drawn, about 15 coils) above two thirds of the tank, medium (8 coils, sags 0.06 studs) down to a third, slack
+  (3 coils, sags 0.15) below; short white wind streaks curl off the blade tips while it spins.
 
 ## Why
 Alan, on the product pictures: "what are those things? They do not look like something that gives boost"

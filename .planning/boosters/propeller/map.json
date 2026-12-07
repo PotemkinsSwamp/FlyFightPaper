@@ -52,19 +52,34 @@
     519
    ],
    "px": 610
+  },
+  "back": {
+   "at": [
+    1190,
+    458
+   ],
+   "px": 600,
+   "right": [
+    0,
+    1,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ]
   }
  },
  "modules": {
   "frame": {
    "pieces": [
-    1,
     2,
     3
    ],
    "views": [
     "side",
-    "top",
-    "three_quarter"
+    "top"
    ]
   },
   "propeller": {
@@ -75,8 +90,7 @@
    ],
    "views": [
     "side",
-    "back",
-    "three_quarter"
+    "back"
    ]
   },
   "band": {
@@ -85,8 +99,7 @@
     5
    ],
    "views": [
-    "side",
-    "three_quarter"
+    "side"
    ]
   }
  },
@@ -94,7 +107,7 @@
   {
    "id": 1,
    "name": "craft stick (wood, two side by side, round ends; 2.64 x 0.35 x 0.22 studs each)",
-   "kind": "thick plate",
+   "kind": "body",
    "count": 2,
    "note": "together a stadium outline from above (ends a half circle across both); soft rounded edges and ends from the side",
    "marks": {
@@ -200,7 +213,7 @@
     ]
    },
    "parent": 1,
-   "of_parent": 0.093,
+   "of_parent": 0.2,
    "size": [
     122,
     57,
@@ -209,7 +222,7 @@
   },
   {
    "id": 3,
-   "name": "blue paper strap (folded bridge; top 0.49 x 0.44 studs, feet 0.79 apart, 0.35 tall, paper 0.11 thick)",
+   "name": "blue paper strap (folded bridge; top 0.49 x 0.44 studs, feet 0.79 apart, 0.41 tall: 0.06 taller than drawn, Alan OK, paper 0.11 thick)",
    "kind": "thin plate",
    "count": 1,
    "note": "one folded strip: flat top, two legs leaning out, feet flaps under the tapes; 0.44 wide at the top, 0.53 at the feet; its flat top meets the plane",
@@ -249,8 +262,8 @@
    "of_parent": 0.3,
    "size": [
     182,
-    112,
-    82
+    122,
+    97
    ],
    "min_thick": 25
   },
@@ -289,16 +302,16 @@
    "of_parent": 0.1,
    "size": [
     60,
-    36,
-    15
+    40,
+    17
    ]
   },
   {
    "id": 5,
-   "name": "orange rubber band (two strands twisted round each other, about 14 twists; 2.38 long, 0.19 thick)",
+   "name": "orange rubber band (two strands twisted round each other, 9 coils as drawn; 2.38 long, 0.19 thick)",
    "kind": "tube",
    "count": 1,
-   "note": "round rope under the stick, from the hook to the shaft; three versions swapped with the tank: tight (as drawn), medium, slack",
+   "note": "round rope under the stick, from the hook to the shaft; three versions swapped with the tank: tight (as drawn), medium, slack; card width counts the rise to the shaft at the back (45 px rope, 52 px with the rise)",
    "count_in": [
     "side"
    ],
@@ -333,16 +346,16 @@
    "of_parent": 0.9,
    "size": [
     550,
-    45,
+    52,
     45
    ]
   },
   {
    "id": 6,
-   "name": "wire shaft (grey; 0.15 long, 0.09 thick)",
+   "name": "wire shaft (grey; 0.09 thick, a nail head 0.13 across at its back end)",
    "kind": "tube",
    "count": 1,
-   "note": "comes out of the stick's back end low down and runs through the bead; its round end shows in the back view",
+   "note": "runs from inside the stick's back end through the bead and ends in a nail head set into the bead's back (the grey disc of the back view)",
    "count_in": [
     "side"
    ],
@@ -369,17 +382,17 @@
     ]
    },
    "parent": 1,
-   "of_parent": 0.057,
+   "of_parent": 0.115,
    "size": [
-    35,
-    21,
-    21
+    79,
+    30,
+    30
    ]
   },
   {
    "id": 7,
    "name": "red bead hub (round; 0.26 across)",
-   "kind": "body",
+   "kind": "bead",
    "count": 1,
    "count_in": [
     "side"
@@ -424,7 +437,7 @@
    "name": "propeller blade (red paddle, round tip; 0.69 long from the hub centre, 0.35 wide, 0.045 thick, turned 10 degrees)",
    "kind": "thin plate",
    "count": 2,
-   "note": "blades straight up and down; narrow at the hub, widest near the round tip; the spinning piece is hub + both blades",
+   "note": "blades straight up and down; narrow at the hub, widest near the round tip; the spinning piece is hub + both blades; card thickness is the plate itself (the side view draws it 25 px edge-on because it is turned 10 degrees)",
    "count_in": [
     "back"
    ],
@@ -479,18 +492,18 @@
    "parent": 1,
    "of_parent": 0.26,
    "size": [
-    160,
+    150,
     80,
-    25
+    10
    ],
    "min_thick": 10
   }
  ],
  "questions": [
-  "Q1 Tape length: the side view draws it 64 px, the top 57 (11% apart). Built 57, from the top, which sees it flat (the side bevels its ends).",
-  "Q2 The side view puts the hub 8 px below the blades' middle (top blade 168 px, bottom 153). Built as a real propeller: both blades 160 px, hub on the shaft.",
-  "Q3 Forced by the planes: at today's booster spot the top blade cuts into the belly on four of six bodies. Alan's idea (2026-12-06), measured on all 36 body+tail mixes: the propeller just behind the body's back end (Standard, Slim, Slim Mk2, Heavy Mk2); Standard Mk2 and Heavy have a deep belly in front, so it goes as far back as the stick clears (0.33 and 0.77 studs short of the end). Tails 1-5 come within 0.03 of the top blade there, so the strap is 0.06 taller than drawn (gap 0.11 or more). Picture: propeller-at-the-back.png. Shape skins to be checked in the build.",
-  "Q4 The sheet shows only the tight band. Medium and slack are mine: medium 8 twists, sags 0.06 studs mid-way; slack 3 twists, sags 0.15."
+  "DECIDED (Alan 2026-12-06): Q1 Tape length: the side view draws it 64 px, the top 57 (11% apart). Built 57, from the top, which sees it flat (the side bevels its ends).",
+  "DECIDED (Alan 2026-12-06): Q2 The side view puts the hub 8 px below the blades' middle (top blade 168 px, bottom 153). Built as a real propeller: both blades 160 px, hub on the shaft.",
+  "DECIDED (Alan 2026-12-06): Q3 Forced by the planes: at today's booster spot the top blade cuts into the belly on four of six bodies. Alan's idea (2026-12-06), measured on all 36 body+tail mixes: the propeller just behind the body's back end (Standard, Slim, Slim Mk2, Heavy Mk2); Standard Mk2 and Heavy have a deep belly in front, so it goes as far back as the stick clears (0.33 and 0.77 studs short of the end). Tails 1-5 come within 0.03 of the top blade there, so the strap is 0.06 taller than drawn (gap 0.11 or more). Picture: propeller-at-the-back.png. Shape skins to be checked in the build.",
+  "DECIDED (Alan 2026-12-06), then corrected: the sheet draws 9 coils, not 15 (my miscount); tight 9 as drawn, medium 5 coils sagging 0.06 studs, slack 2 coils sagging 0.15 (same three steps, to be shown to Alan)."
  ],
  "exceptions": [
   {
@@ -546,6 +559,28 @@
     532
    ],
    "why": "NEW: the same wide band loops.",
+   "governs": "side"
+  },
+  {
+   "view": "front",
+   "box": [
+    1095,
+    60,
+    1285,
+    170
+   ],
+   "why": "The strap is drawn as a hollow A-frame (the blade shows through it); with the bridge along the stick that the side, top and three-quarter views draw, its front leg is a solid trapezoid. Front and back views don't lead (Alan's ruling).",
+   "governs": "side"
+  },
+  {
+   "view": "back",
+   "box": [
+    1095,
+    330,
+    1285,
+    432
+   ],
+   "why": "The same hollow A-frame strap.",
    "governs": "side"
   }
  ]
