@@ -376,7 +376,8 @@ mistake would be easy to make twice.
   FRONT view came out 18-40% too tall on four of six, and twin tail fins were drawn staggered (a side view in
   perspective) on two. `.planning/skins/tripo-input/cut_views.py` cuts a sheet into single views and `noseup.py`
   builds Tripo's four nose-up pictures with every view scaled to the top view's nose-to-tail length. Take heights
-  from SIDE, never FRONT. A sheet job costs 19,000-37,000 Codex tokens; a one-view redraw goes in as "the same sheet
+  from SIDE, never FRONT. A craft with pink or violet paint is cut with `keep` (taking the magenta background out of
+  the colours turned the Pixel Invader's wings red and the Crystal Jet blue). A sheet job costs 19,000-37,000 Codex tokens; a one-view redraw goes in as "the same sheet
   with ONE change" with the old sheet attached.
 - **A concept from the town's picture copies the town** (2026-12-05, the lab: "it relied too much on the reference
   image from the first map"). Photos of the real place alone lost the game's look; the photos plus the town picture

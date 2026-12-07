@@ -166,6 +166,10 @@
   and wingspan). Claude's picks, each a question to him: a whole shape that is the hitbox; the two fins side by side at
   the top view's place, one shape (the swept one with the clipped top); tailplanes and wings flat and level, low on the
   body; eight real portholes; two deck rails with a groove. No build before his OK and his go.
+- **The Rocket's piece map OK'd with all seven picks, and the go to build: "Yes, build it"** (Alan, 2026-12-07, on the
+  two pages). The build follows the concept-to-blender skill from step 7 (one module at a time, each passed alone in
+  close-up): body, wing, rails, portholes, tail. His go covers the Blender build only; the upload, the Robux product,
+  a place save and publishing each still need their own go.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

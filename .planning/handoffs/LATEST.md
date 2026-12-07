@@ -6,9 +6,9 @@ START HERE: All three boosters have their effect, a sound and their new name in 
 
 Previous: [handoff-2026-12-07-0120-beta-lane-bottles-in-game-caps-skinned-gush-built-next-play-check.md](handoff-2026-12-07-0120-beta-lane-bottles-in-game-caps-skinned-gush-built-next-play-check.md)
 
-Skins lane -> handoff-2026-12-07-0139-skins-lane-next-the-legendary-skins.md
-★ START HERE (skins): Alan after the 01:37 handoff: "next we are going to look at the legendary skins". Open by showing him where the Legendaries stand (five in the game; Bumblebee, Rocket, Mech and Pirate chosen and waiting, Rocket first) and ask what he wants from the look; "look at" is not a go to build. State: every Rare moves underneath (he OK'd it in Play), 904 tests, place saved as version 1532, not published. Then: the 12-plane match cost with Studio in front, the doubled Graffiti letter on the heavy body, Cherry Blossom's glow. Holds: Legendary or Mythical builds, new Robux products, a further place save, publishing.
-Previous (skins): handoff-2026-12-07-0137-skins-lane-undersides-move-two-placing-faults-fixed.md
+Skins lane -> handoff-2026-12-07-0245-skins-lane-rocket-map-okd-build-next.md
+★ START HERE (skins): build the Rocket (Legendary) in Blender from its OK'd piece map; Alan on the two pages: "Yes, build it". Open with the body module alone, close up beside the same crop of the sheet; done = the whole Rocket passed module by module and in front of Alan, at most 4,000 triangles, nothing uploaded. His Tripo model is a look-at reference only (no third fin, no cone nose). Then its screen sizes, movement and trail (each told to him first); then Bumblebee, Mech, Pirate, each from a Tripo model he makes from `.planning/skins/tripo-input/<id>/for-tripo/`. Holds: uploads, Robux products, a place save, publishing, every build after the Rocket.
+Previous (skins): handoff-2026-12-07-0139-skins-lane-next-the-legendary-skins.md
 
 Second-map lane (side session) -> handoff-2026-12-06-0212-second-map-lane-tripo-references-done.md
 ★ START HERE (second map): every lab piece has its route and all Tripo references are made (Tripo done, 3,720 credits left; Alan cancelling). Next: ask Alan the next step (how-it-works notes for fog, hamster and tubes, cradle, extinguisher, fans; or building). Holds: uploads, place saves, Studio, inserting store models, new mechanics, more Codex/Tripo spend.
