@@ -417,5 +417,6 @@ def shoot(name, d, euler):
     bpy.ops.render.render(write_still=True)
 h = math.pi / 2
 shoot("side", (0, -1, 0), (h, 0, 0)); shoot("top", (0, 0, 1), (0, 0, 0)); shoot("back", (1, 0, 0), (h, 0, h))
+bpy.context.preferences.filepaths.save_version = 0             # no model.blend1 beside it
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "model.blend"))
 print("triangles", len(T), "by part", {nm: int((PART == i).sum()) for i, nm in enumerate(PARTS)})
