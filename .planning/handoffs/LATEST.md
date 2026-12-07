@@ -1,10 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current beta handoff](handoff-2026-12-06-2233-beta-lane-next-is-balloon-and-bottles.md)
+[Current beta handoff](handoff-2026-12-06-2320-beta-lane-balloon-built-uploaded-next-in-game.md)
 
-START HERE: The Propeller Booster is in the game and spins (Alan: "That looks good"). His order: the other two boosters next. Next: the Balloon Booster's measured plan from `.planning/boosters/sheet-balloon.png`, shown to Alan for his OK; then build, pieces, upload (his go), in the game; then the bottles; then sounds, wind streaks and names for all three. The place save still waits for his go. Booster code at 9fbf9a15d, tests 895/895 in Play.
+START HERE: The Balloon Booster (the Elastic Booster's new look) has its plan and painted preview OK'd by Alan and its picture and eight pieces uploaded (all approved); it is not in the game. Next: Alan's go for its five skin copies' upload, then put it in the game with its motion (thins and shortens with the tank, limp at 15%, puffs on a speed bolt; the balloon itself is not a hit shape); then the bottles; then sounds, wind streaks, jets and names for all three. The place save still waits for his go. Tests 897/897 in Play at the session's start.
 
-Previous: [handoff-2026-12-06-2224-beta-lane-propeller-in-game-spinning-next-sounds.md](handoff-2026-12-06-2224-beta-lane-propeller-in-game-spinning-next-sounds.md)
+Previous: [handoff-2026-12-06-2233-beta-lane-next-is-balloon-and-bottles.md](handoff-2026-12-06-2233-beta-lane-next-is-balloon-and-bottles.md)
 
 Skins lane -> handoff-2026-12-06-2146-skins-lane-rares-okd-graffiti-wall-next.md
 ★ START HERE (skins): all four new Rares are OK'd in look except Graffiti's new wall (painted, not built in or shown yet); none is in the game. Next: rebuild Graffiti with the wall, film it, get Alan's OK; then install Treasure Map and Cherry Blossom (his go for their 199 R$ products is given), then Chrome, then Graffiti. Tests 881/881; place not saved.
