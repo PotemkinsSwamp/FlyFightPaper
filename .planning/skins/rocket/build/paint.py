@@ -33,6 +33,12 @@ def paint(P, N, colour, ctx):
         # stayed as a flat copy on the wall. The clean wall just above it instead, mirrored down.
         row = t.SIDE[1] - P[:, 2] * t.SIDE[2]; xs = P[:, 0] * t.SIDE[2] + t.SIDE[0]; k = (N[:, 1] > 0.6) & (xs > 420) & (row > 287)
         if k.any(): Q = P[k].copy(); Q[:, 2] = t.sz(574 - row[k]); colour[k] = sample(to_pic("side", Q)[0])
+        # The wall under each porthole: the side view's drawn porthole stayed there, and from an angle its ring showed
+        # beside the real ring like a second ring (whole-02's reviewer). Plain shadowed wall red under the real ring instead;
+        # the sheet's own soft shadow round the ring is kept.
+        for cx, cr in t.PORTHOLES:
+            k = (N[:, 1] > 0.6) & (np.hypot(xs - cx, row - cr) < t.PORT["ring"] + 1)
+            if k.any(): colour[k] = np.array((0.855, 0.247, 0.251)) * 0.72        # the sheet's wall red (218, 63, 64), in shadow
     if piece == "wing":
         # The wing's root from above: the top view draws the portholes' domes over it (44 to 52 out), and they were left
         # as flat blue blobs on the wing under the real portholes (wing-01). That strip takes the wing's own red from

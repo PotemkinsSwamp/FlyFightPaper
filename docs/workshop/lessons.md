@@ -424,6 +424,16 @@ mistake would be easy to make twice.
 - **A small change to an approved sheet: edit the pixels, don't redraw** (2026-11-14): a Codex redraw asked to change
   only the Dragon's legs changed their whole look ("looks worse"); cutting the legs out of the approved sheet and
   pasting them further back (patching the gap from the band beside it) kept every other pixel and was approved at once.
+- **Building from a sheet whose views disagree** (the Rocket, 2026-12-07; `.planning/skins/rocket/build/`): (1) a
+  sheet's top view is lit from one side, so one half of the deck lies in drawn shadow, and the builder paints both sides
+  from that half: paint the deck from the lit half (`paint.py`). (2) A piece painted from the view that sees it face-on
+  (a porthole from the side) must be `unseen` in that view too, or the wall behind it takes another view's paint (grey
+  streaks). (3) The top view draws other pieces over a wing's root or a deck (porthole domes, fins lying flat): clean
+  those strips in the skin's painter (`paint_script_pieces`), never leave a flat copy under the real piece. (4) Write
+  each card's `size` the way `sheet_tools.py numbers` measures (along the piece's own axes, the sunk root counted,
+  largest first), or a right piece fails its check. (5) A hull with a flat top narrower than its widest line needs the
+  builder's `shoulder`; one roundness number ties the corner's height to its width. (6) Measure the render's colours
+  against the sheet's before judging the paint (`tone.py`): a washed-out red was the preview's light.
 - **Painting a model from an AI model sheet** (2026-11-14, `tools/art/sheet_model.py`): the sheet's views never line
   up exactly, so blending two views on one spot (by its normal) turns teeth and belly into noise; paint each spot from
   one view and cross-fade only in a thin band where two tie (a hard per-triangle switch leaves a zig-zag). A depth test

@@ -68,7 +68,7 @@ def wall(x, row):
     zt, zc = (float(np.interp(x, *np.array(l).T)) for l in (t.RIDGE, t.CHINE)); corner = zc - 0.97 * (zc - zt)
     return half(x) * (t.BODY_DECK + (1 - t.BODY_DECK) * min(max((row - corner) / (zc - corner), 0), 1))
 P = t.PORT; PROFILE = [(-1.2, P["ring"]), (1.0, P["ring"]), (2.6, P["ring"] - 0.9), (P["rim"], P["ring"] - 2.7), (P["rim"] + 0.1, P["glass"] + 0.5), (5.6, P["glass"] * 0.77), (P["bulge"], P["glass"] * 0.32)]
-portholes = [{"name": "porthole%d" % (i + 1), "map": 6, "sides": 12, "mirror": True, "smooth": True, "paint": ["side"], "unseen": ["top", "side", "front", "bottom"],
+portholes = [{"name": "porthole%d" % (i + 1), "map": 6, "sides": 16, "mirror": True, "smooth": True, "paint": ["side"], "unseen": ["top", "side", "front", "bottom"],
               "spine": [[sx(x), (wall(x, r) + o) * px, sz(r)] for o, _ in PROFILE], "radius": [rr * px for _, rr in PROFILE]} for i, (x, r) in enumerate(t.PORTHOLES)]
 
 # ---- 7 nozzle: a chrome can, its foot sunk into the back plate, narrowing to a rounded rim
