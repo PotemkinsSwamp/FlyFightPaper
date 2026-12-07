@@ -1,0 +1,24 @@
+{
+  "path": "operations/75e615f0-ff3d-41c0-853a-0adb8c866105",
+  "operationId": "75e615f0-ff3d-41c0-853a-0adb8c866105",
+  "done": true,
+  "response": {
+    "path": "assets/134398258597841",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-07T03:02:45.588Z",
+    "assetId": "134398258597841",
+    "displayName": "FFP fold cam card prints 2 (51 looks)",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

@@ -19,8 +19,8 @@ UI = ROOT / "assets/ui"
 SIZE = 512
 SQUARE = Image.open(UI / "shop/ready/item-square.png").convert("RGBA")
 CIRCLE = cards.tinted(Image.open(UI / "shop/ready/circle-pale.png").convert("RGBA"), (96, 170, 153))  # the shop's mint
-LOOKS = json.load(open(ROOT / "config/looks.json"))
-COMMERCE = json.load(open(ROOT / "config/commerce.json"))
+LOOKS = json.load(open(ROOT / "config/looks.json", encoding="utf-8"))
+COMMERCE = json.load(open(ROOT / "config/commerce.json", encoding="utf-8"))
 
 
 def square_crop(picture, box=None):
@@ -43,6 +43,8 @@ SQUARE_PRINTS = {
     "comic_book": lambda: (cards.over(cards.flat("comic_book"), (cards.flat("comic_book-pow"), -10, 560, 480, 8),
                                       (cards.flat("comic_book-zap"), 560, 0, 480, -8)), (0, 0, 1024, 1024), 0),
     "thunderstorm": lambda: (cards.over(cards.flat("thunderstorm"), (cards.flat("thunderstorm-bolt"), 300, 0, 700, 0)), (0, 0, 1024, 1024), 0),
+    "treasure_map": lambda: (cards.flat("treasure_map"), (120, 140, 640, 660), 0),  # the path, the compass and the X in one square
+    "cherry_blossom": lambda: (cards.flat("cherry_blossom"), (30, 20, 530, 520), 0),  # two branches full of blossom (the print's middle square is half bare)
 }
 
 

@@ -275,43 +275,55 @@ return JSONTypes.map({
             ["tier"] = "rare",
         }),
         [25] = JSONTypes.map({
+            ["id"] = "treasure_map",
+            ["name"] = "Treasure Map",
+            ["picture"] = 127991928809918,
+            ["tier"] = "rare",
+        }),
+        [26] = JSONTypes.map({
+            ["id"] = "cherry_blossom",
+            ["name"] = "Cherry Blossom",
+            ["picture"] = 89512127922992,
+            ["tier"] = "rare",
+        }),
+        [27] = JSONTypes.map({
             ["id"] = "shark_jet",
             ["matching_trail"] = "water_spray",
             ["name"] = "Shark Jet",
             ["tier"] = "legendary",
         }),
-        [26] = JSONTypes.map({
+        [28] = JSONTypes.map({
             ["id"] = "ninja",
             ["matching_trail"] = "smoke_bomb",
             ["name"] = "Ninja",
             ["tier"] = "legendary",
         }),
-        [27] = JSONTypes.map({
+        [29] = JSONTypes.map({
             ["id"] = "hot_rod",
             ["matching_trail"] = "backfire",
             ["name"] = "Hot Rod",
             ["tier"] = "legendary",
         }),
-        [28] = JSONTypes.map({
+        [30] = JSONTypes.map({
             ["id"] = "stealth",
             ["matching_trail"] = "silver_chaff",
             ["name"] = "Stealth",
             ["tier"] = "legendary",
         }),
-        [29] = JSONTypes.map({
+        [31] = JSONTypes.map({
             ["id"] = "race_car",
             ["matching_trail"] = "photo_finish",
             ["name"] = "Race Car",
             ["tier"] = "legendary",
         }),
-        [30] = JSONTypes.map({
+        [32] = JSONTypes.map({
             ["id"] = "dragon",
             ["name"] = "Dragon",
             ["picture"] = 71720517887759,
             ["tier"] = "mythical",
             ["trail"] = "dragon_embers",
         }),
-        [31] = JSONTypes.map({
+        [33] = JSONTypes.map({
             ["id"] = "origami_crane",
             ["name"] = "Origami Crane",
             ["picture"] = 86508406688555,

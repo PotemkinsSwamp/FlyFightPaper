@@ -1110,6 +1110,24 @@
       "enabled": false
     },
     {
+      "key": "look_treasure_map",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "treasure_map",
+      "roblox_product_id": 3740992273,
+      "approved_robux_price": 199,
+      "enabled": false
+    },
+    {
+      "key": "look_cherry_blossom",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "cherry_blossom",
+      "roblox_product_id": 3740992304,
+      "approved_robux_price": 199,
+      "enabled": false
+    },
+    {
       "key": "look_shark_jet",
       "kind": "developer_product",
       "benefit": "look_unlock",

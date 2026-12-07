@@ -34,6 +34,8 @@
     { "id": "thunderstorm", "name": "Thunderstorm", "tier": "rare", "picture": 91669790223044 },
     { "id": "circuit_board", "name": "Circuit Board", "tier": "rare", "picture": 71382649943696 },
     { "id": "comic_book", "name": "Comic Book", "tier": "rare", "picture": 103647805313090 },
+    { "id": "treasure_map", "name": "Treasure Map", "tier": "rare", "picture": 127991928809918 },
+    { "id": "cherry_blossom", "name": "Cherry Blossom", "tier": "rare", "picture": 89512127922992 },
     { "id": "shark_jet", "name": "Shark Jet", "tier": "legendary", "matching_trail": "water_spray" },
     { "id": "ninja", "name": "Ninja", "tier": "legendary", "matching_trail": "smoke_bomb" },
     { "id": "hot_rod", "name": "Hot Rod", "tier": "legendary", "matching_trail": "backfire" },
