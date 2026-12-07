@@ -16,7 +16,9 @@ points in sheet pixels):
   (optional tighter crops of the sheet for review.jpg, e.g. just the head),
   body {from, to, stations, sides, round (2 ellipse, 1 diamond, 3+ boxier), mid (0..1, where the widest line sits
         between bottom and top; round and mid are one number or [[x, value], ...] along the body), end_point (true: the body's last station is kept as given, a tail ending in a point), round_under (optional: the
-        lower half's own roundness, e.g. a ridged roof over upright walls and a flat floor), smooth (bool), top_line [[x, z], ...], width_line [[x, half width], ...]  (where a
+        lower half's own roundness, e.g. a ridged roof over upright walls and a flat floor), shoulder (optional, 8 sides: where the
+        upper corner sits, [across, up] as shares of the half width and of the height above the widest line, one pair or
+        [[x, across, up], ...] along the body: a flat deck narrower than the hull over walls that lean out), smooth (bool), top_line [[x, z], ...], width_line [[x, half width], ...]  (where a
         horn, crest, fin or wing joins, the drawn outline is not the body: over the line's span the body follows these
         points instead), bottom_line [[x, z], ...] (the same for the underside: a leg hanging below it), crown [a, b]  (over this span two ridges, up and out at 45 degrees, reach the DRAWN outline's
         top (side view) and width (top view): a crest of blades on a head, as a V seen from the front),
@@ -213,6 +215,8 @@ if B.get("extra_stations") or B.get("bottom_exact"):     # more rings where the 
 
 V, Fc, PART = [], [], []
 def sp(c, e): return np.sign(c) * abs(c) ** (2.0 / e)
+SH = B.get("shoulder")
+if SH: SH = np.array(SH if isinstance(SH[0], list) else [[0, *SH], [1, *SH]], float); SHA, SHU = np.interp(X, SH[:, 0], SH[:, 1]), np.interp(X, SH[:, 0], SH[:, 2])
 rings = []
 if B["from"] <= 0.002: V.append((0.0, 0.0, float(zm[0]))); tip = 0
 for i, x in enumerate(X):
@@ -221,6 +225,7 @@ for i, x in enumerate(X):
         th = math.pi / 2 + 2 * math.pi * j / NK; c, s = math.cos(th), math.sin(th); R = RR[i] if s >= 0 else RU[i]
         y = (wt[i] if s >= 0 else wb[i]) * sp(c, R)
         z = zm[i] + sp(s, R) * ((zt[i] - zm[i]) if s >= 0 else (zm[i] - zb[i]))
+        if SH is not None and j in (NK // 8, NK - NK // 8): y = math.copysign(wt[i] * SHA[i], y); z = zm[i] + SHU[i] * (zt[i] - zm[i])
         f = min(x - CR[0], CR[1] - x) / 0.04 if CR else 0                  # fades in and out over 0.04, no step
         if f > 0 and j in (NK // 8, NK - NK // 8):     # the crest's two ridges, up and out (split into a top ridge for
             f = min(f, 1.0)                           # height and a side one for width was worse: it smeared the eye)
