@@ -126,7 +126,7 @@ the end,** once the game stops getting features ([decision](../decisions/2026-12
 | # | Theirs | Ours | My lean |
 |---|---|---|---|
 | I1 | Bots tagged BOT on the scoreboard only | No tag (our rule) | **Ask** |
-| I2 | A cheat video already exists | Server checks flight and hits | **Take:** a plan to remove obvious cheaters |
+| I2 | A cheat video already exists | Server checks flight and hits | **Decided 2026-12-07:** measure in the beta, no kicks or bans ([decision](../decisions/2026-12-07-cheaters-measure-first.md)) |
 | I3 | Voice chat on | — | **Ask** |
 | I4 | — (Alan's own, 2026-12-03) | Bots fill empty seats at the room's level | **Decided (backlog, later):** each bot spawns around the average skill of the players in the match, a little above or below at random ([decision](../decisions/2026-12-03-beginners-rooms-and-friends-first.md)); a how-it-works note first |
 
