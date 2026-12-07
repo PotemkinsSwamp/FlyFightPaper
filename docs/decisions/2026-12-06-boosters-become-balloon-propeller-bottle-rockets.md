@@ -157,7 +157,21 @@
   (2026-12-07): "yes build the gush".** Built to those numbers (`BoosterSpin.GUSH`, drawn by `BoosterMotion`): the balls
   are plain parts with Roblox's own ball mesh (nothing uploaded), taken from a pool shared by all planes, moved in the
   caps' own frame so they ride with the plane, the fall alone straight down; the same balls on every screen. A plane
-  first seen mid-boost does not gush; letting go mid-gush lets it play out.
+  first seen mid-boost does not gush; letting go mid-gush lets it play out. **Seen in Play (2026-12-07, tests 907/907):** it starts with
+  the boost, is gone in half a second, none while held or on an empty tank, straight out the back in a real flight;
+  from the pilot's own view it is hard to see (small, under the plane, behind the white boost streak). The caps wear
+  the printed skins there too. Pictures and film: `.planning/boosters/bottles/in-game/` (`for-alan-4`, `for-alan-5`,
+  `gush-in-play.mp4`); Alan's verdict not in yet.
+- **The balloon's air jet, beats (Alan, 2026-12-07: "yes to both beats, jet shrinks with the balloon"):** (1) boost
+  starts: a thin, straight, pale jet of air shoots out of the back of the straw; (2) boost held: it stays on with a
+  faint flicker and rides with the plane, never a trail left in the sky; (3) as the balloon shrinks the jet gets
+  shorter and thinner with it; (4) boost let go or tank empty: it thins away in about a fifth of a second; no jet from
+  the limp balloon. Sizes not set: a 3D preview with numbers goes to Alan before it is built.
+- **The propeller's wind streaks, beats (Alan, same words):** (1) boost starts: once the propeller is up to speed a
+  short white curved streak appears behind each of the two blade tips; (2) boost held: the two streaks stay, circling
+  with the blades, faint, each a short arc; (3) boost let go: they fade as the propeller winds down, gone in about a
+  third of a second; none on the last slow turn, none on a speed bolt's backward twirl. Sizes not set: 3D preview with
+  numbers first.
 - **Order (Alan, 2026-12-06, with the propeller spinning in the game):** "next we need to make the other two boosters":
   the balloon and the bottles are built and put in the game before the propeller's sound, wind streaks and new name;
   those are then done for all three together.
