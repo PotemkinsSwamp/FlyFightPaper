@@ -228,7 +228,9 @@ local function lookControls(content, ctx, about)
 	elseif ownsLook(ctx, item.id) then
 		cancel(995, 980, 240, 70, 40)
 		button(content, "WearLook", Art.buttonGreen, "Wear", 735, 980, 240, 70, -1, function() wear(item.id) end, 46)
-		return item.name .. ": yours. Wear puts it on every plane you fly."
+		-- One line at full size, as the line for a look you don't own (below): with the name in front it wrapped and
+		-- shrank (Alan 2026-12-07: "cramped"); the ringed card already says which look.
+		return "Yours. Wear puts it on every plane."
 	end
 	local skin = kind == "trail" and bundledWith(item.id)
 	if skin then
