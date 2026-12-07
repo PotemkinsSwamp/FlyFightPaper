@@ -469,7 +469,13 @@ mistake would be easy to make twice.
   sails two thirds the size, its flag small and its yards gold. Those go to Alan as picture-against-sheet questions;
   compare sizes against a part both pictures share (the fins), and measure before writing a number on his page.
   (12) Parts a design draws stacked on each other (bolted plates, bands, edging) are raised pieces, not paint
-  (Alan, 2026-12-07): the Rocket's painted plates read as texture. List them with the piece map, before the build.
+  (Alan, 2026-12-07): the Rocket's painted plates read as texture. List them with the piece map, before the build. (13) "Raised" is not "layered" (Mech, 2026-12-07): every plate built as its own slab at one height with a
+  gap round it read as tiles "thrown on" and was rejected. Before building, write the stack per surface (what lies on
+  what) and get Alan's yes: a solid base (the wing's own skin, seams as lines), plates lying ON it that overlap its edge
+  and touch their neighbours, bolts on top; compare the plates with the picture's in close-up before showing. Every side
+  the main picture hides is built from its own picture (the sheet's bottom view), never left plain. A vent is a real
+  recess with light inside and real slats over it. After a ruling picks one picture's version of a part (the balls), that
+  picture is the reference and what the model is shown beside.
 - **Painting a model from an AI model sheet** (2026-11-14, `tools/art/sheet_model.py`): the sheet's views never line
   up exactly, so blending two views on one spot (by its normal) turns teeth and belly into noise; paint each spot from
   one view and cross-fade only in a thin band where two tie (a hard per-triangle switch leaves a zig-zag). A depth test

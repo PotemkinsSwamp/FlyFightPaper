@@ -6,9 +6,9 @@ START HERE: Goal: a public beta that can reach the charts and go well (it may be
 
 Previous: [handoff-2026-12-07-1533-beta-lane-boosters-closed-progression-decided-place-saved-next-booster-product-pictures.md](handoff-2026-12-07-1533-beta-lane-boosters-closed-progression-decided-place-saved-next-booster-product-pictures.md)
 
-Skins lane -> handoff-2026-12-07-1703-skins-lane-bumblebee-done-mech-pirate-rulings-next-mech-raised-parts-picture.md
-★ START HERE (skins): the Bumblebee is done (Alan: "the new antenna is right"). Mech and Pirate are measured, nothing built, nothing uploaded. His rulings: the Mech keeps the sheet's balls (no pistons); every plate and bolt drawn in his Mech picture is a raised piece ("Yes, every one"); the Pirate gets the smaller sails; the Rocket's plates wait until after the Mech. Next: show him his Mech picture with every raised part tinted, with the count and triangle estimate; his OK is the go for the Mech's build. Holds: uploads, Robux products, place saves, publishing, each model's build.
-Previous (skins): handoff-2026-12-07-1620-skins-lane-bumblebee-built-very-close-next-shorter-bent-antennae.md
+Skins lane -> handoff-2026-12-07-1813-skins-lane-mech-first-build-rejected-stacking-approved-next-mech-rebuild.md
+★ START HERE (skins): the Mech was built in Blender and Alan rejected it: the plates were separate same-height tiles ("thrown on", not layered), the ball was placed from the wrong picture, the vent is a flat square, the bottom is bland. He approved the fix ("Yes, that's it"): one solid blue wing and fin with seam lines, plates lying on them and overlapping, bolts on top, a real glowing vent under slats, the bottom from the sheet's bottom view, the ball in the pocket behind the vent (near side of the sheet's three-quarter view, mirrored). Next: rebuild the Mech to that stack and show him beside the picture with the balls. The Pirate still waits on his go. Nothing uploaded.
+Previous (skins): handoff-2026-12-07-1703-skins-lane-bumblebee-done-mech-pirate-rulings-next-mech-raised-parts-picture.md
 
 Second-map lane (side session) -> handoff-2026-12-06-0212-second-map-lane-tripo-references-done.md
 ★ START HERE (second map): every lab piece has its route and all Tripo references are made (Tripo done, 3,720 credits left; Alan cancelling). Next: ask Alan the next step (how-it-works notes for fog, hamster and tubes, cradle, extinguisher, fans; or building). Holds: uploads, place saves, Studio, inserting store models, new mechanics, more Codex/Tripo spend.
