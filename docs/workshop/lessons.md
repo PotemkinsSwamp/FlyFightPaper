@@ -188,6 +188,11 @@ mistake would be easy to make twice.
   36 mixes except where a deep belly met the stick (Standard Mk2, Heavy: slide it back only until the stick clears).
   Build each mix with `tools/art/plane_assembly.py` in Blender, cast rays up through a BVHTree of body, tail and wings
   at the hub and along the stick, and compare with the piece's swept disc.
+  **And look at each body's side view before trusting the sweep** (the Roblox pieces, same day): "as far back as the
+  sticks clear" put the strap half under a step in the Courier Fold's and the Cardboard Gunship's belly (touching at
+  its front edge, 0.5 and 1.7 studs of air over its back). The search also needs "the belly rises no more than 0.16
+  studs along the strap's top" (`booster_preview.py spots`). A piece FBX read back into Blender is 1/100 size unless
+  imported with `global_scale=100` (an empty render, not an error).
 - **Size a skin by what players see, then check it on the tall bodies** (2026-11-18): equal target size (outlines from
   above, side and behind added) let flat skins grow far wider than the Cardboard and Toilet Roll Gunships, whose deep
   fuselage is most of their target (Ninja 1.8x, Race Car 2.1x the plane's share of the chase view). Before proposing any

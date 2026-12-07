@@ -51,6 +51,18 @@
   is a paler craft-stick tan (230, 194, 136) than the sheet's gold, so it stands apart from the orange band. Stopped,
   the blades rest at 45 degrees (upright, the top blade hid against the stick from behind). He OK'd the updated
   preview the same day: "yes, go ahead with the Roblox pieces" (the upload itself still needs its own go).
+- **The propeller's Roblox pieces (2026-12-06, files only, waiting for Alan's upload go):** nine pieces wearing the one
+  picture: the two sticks, the tapes, the strap's left and right halves (they take the team colour: red left, blue
+  right in free-for-all), the wire (hook and shaft), the propeller (bead and blades: the piece that turns) and the
+  three bands. A skin's pattern goes on the sticks, strap halves and propeller (their skin copies). Its spot per body,
+  measured against every tail and wing set (`booster_preview.py spots`; studs at game size): the propeller's middle
+  0.15 behind the body's back end on the Classic Fold, 0.13 on the Swift and Racing Folds, 0.22 on the Toilet Roll
+  Gunship; 1.22 ahead of it on the Cardboard Gunship (the planned 0.77 at that body's scale) and 0.77 ahead on the
+  Courier Fold (the plan said 0.33: there the strap stood half under a step in the belly; now it is wholly under it).
+  The strap's top is sunk into the belly until its back edge touches too where the turning blades keep 0.08 studs
+  from the belly and every tail (0.18 and 0.23 on the Courier Fold and Cardboard Gunship, 0.07 on the Toilet Roll);
+  on the Classic, Swift and Racing Folds the tails leave room for only 0.04, so a 0.10 to 0.12 gap stays at the
+  strap's back edge, as in the preview Alan OK'd. Whole-shape skins are not checked yet: that needs the pieces in Studio.
 
 ## Why
 Alan, on the product pictures: "what are those things? They do not look like something that gives boost"

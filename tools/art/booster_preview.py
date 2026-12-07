@@ -1,30 +1,40 @@
-"""A new booster on a real plane, before any upload: the starter plane put together the way the game builds it
-(plane_assembly.py) in free-for-all colours (left half red, right half blue), with the booster's Blender build hung
-under it where the game will put it.
+"""A new booster's Roblox pieces on real planes, before any upload: each plane put together the way the game builds it
+(plane_assembly.py) in free-for-all colours (left half red, right half blue), with the booster's piece files hung under
+it at that body's spot, fitted to their boxes the way Roblox places a MeshPart.
 
-    D:/Blender/blender.exe -b --factory-startup --python tools/art/booster_preview.py -- OUT ROUND scale=2.64 anchor=1.0516 behind=0.15 top=strap [spin=hub,blade rest=45]
+    D:/Blender/blender.exe -b --factory-startup --python tools/art/booster_preview.py -- OUT FOLDER spots
+    D:/Blender/blender.exe -b --factory-startup --python tools/art/booster_preview.py -- OUT FOLDER [builds=starter,heavy2] [band=tight] [skin=SHEET.png]
 
-ROUND: the booster's build folder (propeller_booster.py): model.blend with one mesh in model units (x from its front end
-backwards, y across, z up; its "paint-team" material is the piece the game tints to the team colour) and mesh.npz naming
-its parts. scale: studs per model unit on this plane. anchor: the model x of the point that sits `behind` studs behind
-the body's back end. top: the part whose top meets the plane's belly (found by casting rays up at the belly, sunk in
-0.012 studs). spin, rest: the parts that turn together (the first one's middle is the axle, along the model's x) and
-the angle in degrees they stand still at.
-Writes OUT/chase.png (the game's chase camera: 24 studs behind, 6 above, 70 degrees), OUT/chase-zoom.png (the same
-eye, 4x closer), OUT/close.png, OUT/under.png and OUT/side.png, and prints where the booster sits. Nothing is uploaded.
+FOLDER: the booster's pieces (propeller_booster.py --roblox): one FBX a piece, color.png and pieces.json (each piece's
+box in the booster's own frame, studs before the body's scale; its hub, the disc its blades sweep, the strap's top).
+`spots` measures where the booster sits on each of the six bodies and writes it into pieces.json ("spots": the booster
+frame's origin in the plane's frame, studs before scale): the hub BEHIND studs behind the body's back end, or as far
+back as the sticks stay out of the belly (rays cast up at the body with every tail and every wing set); the strap's top
+sunk into the belly until its back edge touches too, but never so far that the sticks touch the belly or the blades'
+disc comes within GAP of the belly or a tail. It prints each body's numbers in studs at game size.
+Without `spots` it renders each named build (plane_assembly.PREVIEW_BUILDS): OUT/<build>-chase.png (the game's chase
+camera: 24 studs behind, 6 above, 70 degrees), -chase-zoom (the same eye, 4x closer), -close, -under and -side.
+`skin=`: a printed skin sheet (planes/skins/<id>.png): the plane's pieces and the booster's pieces that have a skin
+copy (planes/skin-sheet/) wear it; files end in -skin. Nothing is uploaded.
 """
-import sys, os, math, bpy
+import sys, os, math, json, bpy
 import numpy as np
-from mathutils import Vector, Matrix
+from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import plane_assembly as pa
-a = sys.argv[sys.argv.index("--") + 1:]; OUT, ROUND = os.path.abspath(a[0]), os.path.abspath(a[1]); os.makedirs(OUT, exist_ok=True)
-K = dict(v.split("=") for v in a[2:]); SCALE, ANCHOR, BEHIND, TOP = float(K["scale"]), float(K["anchor"]), float(K["behind"]), K["top"]
-BUILD = dict(body="body_standard", nose="nose_0", wings="wings_0", tail="tail_0", weapon_mounts=["pellet", "thumbtack"])
+a = sys.argv[sys.argv.index("--") + 1:]; OUT, FOLDER = os.path.abspath(a[0]), os.path.abspath(a[1]); os.makedirs(OUT, exist_ok=True)
+K = dict(v.split("=") for v in a[2:] if "=" in v); MAN = json.load(open(os.path.join(FOLDER, "pieces.json")))
+BEHIND, GAP, TOUCH, STEP = 0.15 / 1.1, 0.08, 0.012, 0.16                      # studs before scale: the hub behind the body's end (0.15 on the starter);
+                                                                              # room kept round the turning blades; how far a touching top sinks in;
+                                                                              # the most the belly may rise along the strap's top
+SKIN = K.get("skin") and os.path.abspath(K["skin"]); SHEETS = str(pa.PLANES / "skin-sheet")   # a printed skin sheet: every piece with a skin copy wears it
+COPIES = json.load(open(pa.ROOT / "config" / "skin-pieces.json"))["pieces"]
+if SKIN: pa.FBX_DIRS = [pa.PLANES / "skin-sheet"] + pa.FBX_DIRS
+BODIES = ["body_standard", "body_slim", "body_heavy", "body_standard_mk2", "body_slim_mk2", "body_heavy_mk2"]
 lin = lambda c: tuple((v / 255) ** 2.2 for v in c)
 RED, BLUE, WHITE, YELLOW, DARK = lin((214, 78, 72)), lin((70, 128, 214)), lin((252, 252, 255)), lin((255, 212, 20)), lin((80, 80, 90))   # Aircraft.luau
 def to_bl(p): return Vector((p[0], -p[2], p[1]))                              # Roblox (x right, y up, nose -z) -> Blender
-bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
+RAW = {}                                                                      # fbx -> its points (Roblox axes) and faces, read once
 
 
 def material(name, color=None, tint=None):
@@ -40,83 +50,133 @@ def material(name, color=None, tint=None):
     return m
 
 
-def import_piece(piece):                                                      # as skin_preview.py: the FBX fitted to its box on the plane
-    before = set(bpy.data.objects); bpy.ops.import_scene.fbx(filepath=piece["fbx"])
-    new = [o for o in bpy.data.objects if o not in before]; meshes = [o for o in new if o.type == "MESH"]
-    for o in bpy.data.objects: o.select_set(o in meshes)
-    bpy.context.view_layer.objects.active = meshes[0]; bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
-    for o in new:
-        if o.type != "MESH": bpy.data.objects.remove(o)
-    if len(meshes) > 1: bpy.ops.object.join()
-    ob = bpy.context.view_layer.objects.active; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    raw = np.array([(v.co.x, v.co.z, -v.co.y) for v in ob.data.vertices]); lo, hi = raw.min(0), raw.max(0)
-    world = np.array(piece["centre"]) + (raw - (lo + hi) / 2) * np.array(piece["size"]) / np.maximum(hi - lo, 1e-6)
-    for v, w in zip(ob.data.vertices, world): v.co = to_bl(w)
-    ob.name = piece["name"]; return ob, world
+def piece(fbx, centre, size, keep=None):
+    """An FBX fitted to its box (Roblox axes), as a MeshPart sits: (points, faces), and its Blender object when `keep`
+    names it (left at the origin: the caller moves its points)."""
+    ob = None
+    if fbx not in RAW or keep:
+        before = set(bpy.data.objects); bpy.ops.import_scene.fbx(filepath=fbx)
+        new = [o for o in bpy.data.objects if o not in before]; meshes = [o for o in new if o.type == "MESH"]
+        for o in bpy.data.objects: o.select_set(o in meshes)
+        bpy.context.view_layer.objects.active = meshes[0]; bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+        for o in new:
+            if o.type != "MESH": bpy.data.objects.remove(o)
+        if len(meshes) > 1: bpy.ops.object.join()
+        ob = bpy.context.view_layer.objects.active; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        RAW[fbx] = (np.array([(v.co.x, v.co.z, -v.co.y) for v in ob.data.vertices]), [list(p.vertices) for p in ob.data.polygons])
+        if keep: ob.name = keep
+        else: bpy.data.objects.remove(ob); ob = None
+    raw, faces = RAW[fbx]; lo, hi = raw.min(0), raw.max(0)
+    return np.array(centre) + (raw - (lo + hi) / 2) * np.array(size) / np.maximum(hi - lo, 1e-6), faces, ob
 
 
-hull_v, hull_f, body_end = [], [], -1e9                                       # what a booster can touch: body, nose, wings, tail
-for p in pa.assemble(BUILD):
-    if not p["fbx"] or not os.path.exists(p["fbx"]) or "sticker" in p["name"]: continue
-    ob, world = import_piece(p); ob.data.materials.clear(); nm = p["name"]; pic = os.path.splitext(p["fbx"])[0] + "-color.png"
-    if p["slot"] == "weapon":
-        folder = os.path.dirname(os.path.dirname(p["fbx"]))
-        img = next((os.path.join(folder, f) for f in ("color.png", "meshy-base_color.png") if os.path.exists(os.path.join(folder, f))), None)
-        m = material(nm, img if ob.data.uv_layers else None)
-    else:
-        tint = YELLOW if "tape" in nm else WHITE if "accent" in nm else DARK if "cardboard" in nm or "tube" in nm else RED if nm.endswith("-L") else BLUE if nm.endswith("-R") else WHITE
-        m = material(nm, pic, tint)
-        n0 = len(hull_v); hull_v += [v.co.copy() for v in ob.data.vertices]; hull_f += [[n0 + i for i in f.vertices] for f in ob.data.polygons]
-        if p["slot"] == "body": body_end = max(body_end, float(world[:, 2].max()))
-    ob.data.materials.append(m)
-belly = BVHTree.FromPolygons(hull_v, hull_f)
+def tree(parts):
+    v, f = [], []
+    for pts, faces in parts: n = len(v); v += [to_bl(p) for p in pts]; f += [[n + i for i in face] for face in faces]
+    return BVHTree.FromPolygons(v, f)
 
-# ---- the booster: its front end forward, anchored behind the body's end, its top against the belly
-with bpy.data.libraries.load(os.path.join(ROUND, "model.blend")) as (src, dst): dst.objects = list(src.objects)
-boost = next(o for o in dst.objects if o.type == "MESH"); sc.collection.objects.link(boost)
-for o in dst.objects:
-    if o is not boost: bpy.data.objects.remove(o)
-m = np.load(os.path.join(ROUND, "mesh.npz")); V = m["V"][np.unique(m["T"][m["part"] == list(m["names"]).index(TOP)])]
-top = V[V[:, 2] > V[:, 2].max() - 1e-4]; turn = Matrix.Rotation(-math.pi / 2, 4, "Z")   # model x (backwards) -> Blender -y, model y -> right
-ty = -(body_end + BEHIND) + SCALE * ANCHOR
-hits = []
-for x in np.linspace(top[:, 1].min(), top[:, 1].max(), 9):
-    for y in np.linspace(top[:, 0].min(), top[:, 0].max(), 9):
-        h = belly.ray_cast(Vector((x * SCALE, ty - y * SCALE, -50)), Vector((0, 0, 1)))[0]
-        if h: hits.append(h.z)
-tz = min(hits) - SCALE * float(top[:, 2].max()) + 0.012
-boost.matrix_world = Matrix.Translation((0, ty, tz)) @ turn @ Matrix.Scale(SCALE, 4)
-if K.get("spin"):                                                             # the turning pieces at their resting angle
-    names = list(m["names"]); ids = [names.index(n) for n in K["spin"].split(",")]
-    axle = Vector(m["V"][np.unique(m["T"][m["part"] == ids[0]])].mean(0)); rot = Matrix.Rotation(math.radians(float(K.get("rest", 0))), 3, "X")
-    for i in np.unique(m["T"][np.isin(m["part"], ids)]): v = boost.data.vertices[int(i)]; v.co = axle + rot @ (v.co - axle)
-print("BOOSTER on the starter: body ends at z=%.2f studs; hub line %.2f behind it; the %s's top at y=%.2f (belly there %.2f to %.2f); model origin at Roblox (0, %.3f, %.3f)"
-      % (body_end, BEHIND, TOP, min(hits) + 0.012, min(hits), max(hits), tz, -ty))
-for mt in boost.data.materials:                                               # the game's look: no shine; the team piece red on the left half, blue on the right
-    nt = mt.node_tree; nt.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.0
-    tex = next(n for n in nt.nodes if n.type == "TEX_IMAGE"); tex.image.filepath = os.path.join(ROUND, os.path.basename(tex.image.filepath)); tex.image.reload()
-    if mt.name.startswith("paint-team"):
-        mix = next(n for n in nt.nodes if n.type == "MIX"); tc = nt.nodes.new("ShaderNodeTexCoord"); sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-        gt = nt.nodes.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = 0.0
-        half = nt.nodes.new("ShaderNodeMix"); half.data_type = "RGBA"; half.inputs["A"].default_value = (*RED, 1); half.inputs["B"].default_value = (*BLUE, 1)
-        nt.links.new(tc.outputs["Object"], sep.inputs[0]); nt.links.new(sep.outputs["Y"], gt.inputs[0]); nt.links.new(gt.outputs[0], half.inputs["Factor"])
-        nt.links.new(half.outputs["Result"], mix.inputs["B"])
 
-# ---- light: even light from all round like Roblox's ambient, plus a sun (skin_preview.py's set-up); then the shots
-sc.render.engine = "BLENDER_EEVEE"; sc.view_settings.view_transform = "Standard"; sc.render.resolution_x, sc.render.resolution_y = 1280, 720
-w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; wn = w.node_tree; bg = wn.nodes["Background"]; bg.inputs[0].default_value = (0.72, 0.76, 0.84, 1)
-s2 = wn.nodes.new("ShaderNodeBackground"); s2.inputs[1].default_value = 0.85; s2.inputs[0].default_value = (1, 1, 1, 1)   # more all-round light, less sun than
-                                                                                # skin_preview: a booster hangs in the plane's shade, and at 0.55 / 1.4 its paint showed 25-30% dark
-lp = wn.nodes.new("ShaderNodeLightPath"); wm = wn.nodes.new("ShaderNodeMixShader"); wn.links.new(lp.outputs["Is Camera Ray"], wm.inputs[0])
-wn.links.new(s2.outputs[0], wm.inputs[1]); wn.links.new(bg.outputs[0], wm.inputs[2]); wn.links.new(wm.outputs[0], wn.nodes["World Output"].inputs[0])
-sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sun.data.energy = 0.8; sun.rotation_euler = (0.70, 0, 0.44); sc.collection.objects.link(sun)
-cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.clip_end = 500; cam.data.sensor_fit = "VERTICAL"
-tg = bpy.data.objects.new("T", None); sc.collection.objects.link(tg); con = cam.constraints.new("TRACK_TO"); con.target = tg; con.track_axis = "TRACK_NEGATIVE_Z"; con.up_axis = "UP_Y"
-bpy.context.view_layer.update()
-box = [boost.matrix_world @ Vector(c) for c in boost.bound_box]; mid = sum(box, Vector()) / 8
-for name, eye, look, fov in (("chase", Vector((0, -24, 6)), Vector((0, 60, 0)), 70), ("chase-zoom", Vector((0, -24, 6)), mid + Vector((0, 0, 0.8)), 17.5),
-                             ("close", mid + Vector((-3.4, -4.6, 0.3)), mid + Vector((0, 0.3, 0.3)), 30), ("under", mid + Vector((-2.6, -3.6, -1.9)), mid, 30),
-                             ("side", mid + Vector((-7, 0, 0)), mid + Vector((0, 0, 0.3)), 30)):
-    cam.location, tg.location, cam.data.angle = eye, look, math.radians(fov)
-    sc.render.filepath = os.path.join(OUT, name + ".png"); bpy.ops.render.render(write_still=True)
-print("done")
+def plane(build, keep=False):
+    """The built plane's pieces a booster can touch, in studs before the body's scale: {slot: [(points, faces)]}, the
+    body's factor and its back end. `keep`: the Blender objects stay, dressed in the game's free-for-all colours."""
+    info = {}; pieces = pa.assemble(build, info); f = info["factor"]; hull = {}
+    for p in pieces:
+        if not p["fbx"] or not os.path.exists(p["fbx"]) or "sticker" in p["name"] or p["slot"] == "booster": continue
+        world, faces, ob = piece(p["fbx"], p["centre"], p["size"], keep and p["name"])
+        if p["slot"] != "weapon": hull.setdefault(p["slot"], []).append((world / f, faces))
+        if not ob: continue
+        for v, w in zip(ob.data.vertices, world): v.co = to_bl(w)
+        ob.data.materials.clear(); nm = p["name"]; pic = os.path.splitext(p["fbx"])[0] + "-color.png"
+        if p["slot"] == "weapon":
+            folder = os.path.dirname(os.path.dirname(p["fbx"]))
+            img = next((os.path.join(folder, n) for n in ("color.png", "meshy-base_color.png") if os.path.exists(os.path.join(folder, n))), None)
+            ob.data.materials.append(material(nm, img if ob.data.uv_layers else None))
+        else:
+            tint = YELLOW if "tape" in nm else WHITE if "accent" in nm else DARK if "cardboard" in nm or "tube" in nm else RED if nm.endswith("-L") else BLUE if nm.endswith("-R") else WHITE
+            ob.data.materials.append(material(nm, SKIN) if SKIN and nm in COPIES else material(nm, pic, tint))
+    return hull, f, max(float(pts[:, 2].max()) for pts, _ in hull["body"])
+
+
+def booster(keep=False):
+    return {r["piece"]: piece(os.path.join(SHEETS if SKIN and r["skin"] else FOLDER, r["piece"] + ".fbx"), r["centre"], r["size"], keep and r["piece"]) for r in MAN["pieces"]}
+
+
+def measure(body):
+    """This body's spot and how much room it leaves, over every tail and every wing set."""
+    builds = [dict(body=body, nose="nose_0", wings="wings_0", tail="tail_%d" % t) for t in range(6)] + \
+             [dict(body=body, nose="nose_0", wings="wings_%d" % w, tail="tail_0") for w in range(1, 6)]
+    hulls = []
+    for b in builds:
+        hull, f, end = plane(b); hulls.append((b["tail"] + "/" + b["wings"], tree([g for s in hull.values() for g in s])))
+    belly = tree(hull["body"]); B = booster(); hub = np.array(MAN["hub"]); R, half = MAN["disc_radius"], MAN["disc_half_thick"]
+    strap = np.vstack([B[n][0] for n in B if "-strap" in n]); top = strap[strap[:, 1] > MAN["strap_top"] - 1e-3]
+    solid = np.vstack([B[n][0] for n in B if n.endswith(("-stick", "-tape"))]); solid = solid[solid[:, 1] > 0]   # what must stay out of the belly
+    up = Vector((0, 0, 1))
+    def under(bvh, x, z):                                                     # the lowest surface above the ground there (None: open sky)
+        h = bvh.ray_cast(Vector((x, -z, -50)), up)[0]; return h.z if h else None
+    def room(spot):
+        """(the sticks' least room under any hull, the blade disc's least room to any hull and where; below 0: it cuts in)."""
+        s = np.array(spot); stick = min((h - p[1] for _, bvh in hulls for p in solid + s for h in [under(bvh, p[0], p[2])] if h is not None), default=9.0)
+        c = hub + s; ring = [(c[0] + r * R * math.cos(t), c[1] + r * R * math.sin(t), c[2] + k * half) for r in (1, 0.8, 0.55) for t in np.linspace(0, 2 * math.pi, 48, endpoint=False) for k in (-1, 1)]
+        disc = tree([(np.array(ring[:96]), [list(range(0, 96, 2)), list(range(1, 96, 2))] + [[2 * i, 2 * i + 1, (2 * i + 3) % 96, (2 * i + 2) % 96] for i in range(48)])])
+        best = (9.0, "")
+        for name, bvh in hulls:
+            d = -1.0 if bvh.overlap(disc) else min(bvh.find_nearest(to_bl(p))[3] for p in ring)
+            if d < best[0]: best = (d, name)
+        return stick, best
+    for back in np.arange(BEHIND, -3.0, -0.02):                              # as far back as the sticks stay out of the belly
+        z = end + back - hub[2]
+        hits = [h for x in np.linspace(top[:, 0].min(), top[:, 0].max(), 9) for q in np.linspace(top[:, 2].min(), top[:, 2].max(), 9) for h in [under(belly, x, q + z)] if h is not None]
+        if len(hits) < 81: continue                                           # the strap's top must be under the body all over
+        y = min(hits) - MAN["strap_top"] + TOUCH; slope = max(hits) - min(hits)
+        if slope > STEP: continue                                             # not half under a step in the belly (the standard body's slope: 0.13)
+        stick, disc = room((0, y, z))
+        if stick >= 0 and disc[0] >= 0: break
+    sink = 0.0
+    for more in np.arange(0.0, slope + 0.005, 0.01):                         # sink the strap in until its back edge touches too, while there is room
+        s2, d2 = room((0, y + more, z))
+        if s2 < 0.01 or d2[0] < GAP: break
+        sink, stick, disc = more, s2, d2
+    spot = [0.0, round(y + sink, 4), round(z, 4)]
+    print("SPOT %-18s scale %.3f  hub %+.2f studs from the body's end  strap sunk %.2f (gap left at its back %.2f)  sticks to belly %.2f  blades' disc to hull %.2f (%s)"
+          % (body, f, back * f, (sink + TOUCH) * f, max(0, slope - sink) * f, stick * f, disc[0] * f, disc[1]))
+    return spot
+
+
+if "spots" in a:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    MAN["spots"] = {b: measure(b) for b in BODIES}
+    json.dump(MAN, open(os.path.join(FOLDER, "pieces.json"), "w"), indent=1); sys.exit()
+
+for build in K.get("builds", "starter").split(","):
+    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; RAW.clear()
+    loadout = dict(pa.PREVIEW_BUILDS[build]); loadout.pop("utility", None); hull, f, end = plane(loadout, keep=True)
+    spot = np.array(MAN["spots"][loadout["body"]]); pic = os.path.join(FOLDER, MAN["picture"]); pts = []
+    for name, (local, faces, ob) in booster(keep=True).items():
+        if "-band-" in name and not name.endswith(K.get("band", "tight")): bpy.data.objects.remove(ob); continue
+        row = next(r for r in MAN["pieces"] if r["piece"] == name)
+        if row.get("Role") == "spin":                                         # the propeller at its resting angle, about its own middle
+            c, t = np.array(row["centre"]), math.radians(MAN["rest_degrees"]); d = local - c
+            local = c + np.column_stack([d[:, 0] * math.cos(t) - d[:, 1] * math.sin(t), d[:, 0] * math.sin(t) + d[:, 1] * math.cos(t), d[:, 2]])
+        world = (local + spot) * f; pts += list(world)
+        for v, w in zip(ob.data.vertices, world): v.co = to_bl(w)
+        ob.data.materials.clear()
+        ob.data.materials.append(material(name, SKIN) if SKIN and row["skin"] else material(name, pic, RED if name.endswith("-L") else BLUE if name.endswith("-R") else None))
+        for p in ob.data.polygons: p.use_smooth = True
+    # light: even light from all round like Roblox's ambient, plus a sun; more all-round light and less sun than
+    # skin_preview.py: a booster hangs in the plane's shade, and at 0.55 / 1.4 its paint showed 25-30% dark
+    sc.render.engine = "BLENDER_EEVEE"; sc.view_settings.view_transform = "Standard"; sc.render.resolution_x, sc.render.resolution_y = 1280, 720
+    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; wn = w.node_tree; bg = wn.nodes["Background"]; bg.inputs[0].default_value = (0.72, 0.76, 0.84, 1)
+    s2 = wn.nodes.new("ShaderNodeBackground"); s2.inputs[1].default_value = 0.85; s2.inputs[0].default_value = (1, 1, 1, 1)
+    lp = wn.nodes.new("ShaderNodeLightPath"); wm = wn.nodes.new("ShaderNodeMixShader"); wn.links.new(lp.outputs["Is Camera Ray"], wm.inputs[0])
+    wn.links.new(s2.outputs[0], wm.inputs[1]); wn.links.new(bg.outputs[0], wm.inputs[2]); wn.links.new(wm.outputs[0], wn.nodes["World Output"].inputs[0])
+    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sun.data.energy = 0.8; sun.rotation_euler = (0.70, 0, 0.44); sc.collection.objects.link(sun)
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.clip_end = 500; cam.data.sensor_fit = "VERTICAL"
+    tg = bpy.data.objects.new("T", None); sc.collection.objects.link(tg); con = cam.constraints.new("TRACK_TO"); con.target = tg; con.track_axis = "TRACK_NEGATIVE_Z"; con.up_axis = "UP_Y"
+    pts = np.array(pts); mid = to_bl((pts.min(0) + pts.max(0)) / 2); k = f / 1.1                         # close views keep the booster the same size in the frame
+    for name, eye, look, fov in (("chase", Vector((0, -24, 6)), Vector((0, 60, 0)), 70), ("chase-zoom", Vector((0, -24, 6)), mid + Vector((0, 0, 0.8 * k)), 17.5),
+                                 ("close", mid + Vector((-3.4, -4.6, 0.3)) * k, mid + Vector((0, 0.3, 0.3)) * k, 30), ("under", mid + Vector((-2.6, -3.6, -1.9)) * k, mid, 30),
+                                 ("side", mid + Vector((-7, 0, 0)) * k, mid + Vector((0, 0, 0.3)) * k, 30)):
+        cam.location, tg.location, cam.data.angle = eye, look, math.radians(fov)
+        sc.render.filepath = os.path.join(OUT, "%s-%s%s.png" % (build, name, "-skin" if SKIN else "")); bpy.ops.render.render(write_still=True)
+    print("PREVIEW", build, "booster origin at", [round(float(v), 3) for v in spot * f], "studs")

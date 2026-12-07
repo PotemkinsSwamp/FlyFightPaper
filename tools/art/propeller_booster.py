@@ -392,8 +392,69 @@ for nm in ("paint", "paint-team"):
         nt.links.new(out, mx.inputs[6]); mx.inputs[7].default_value = (*[(v / 255) ** 2.2 for v in COLOURS["strap"]], 1); out = mx.outputs[2]
     nt.links.new(out, bsdf.inputs["Base Color"]); bsdf.inputs["Roughness"].default_value = 0.7; me.materials.append(m)
 
+# ------------------------------------------------------------------------------------------- the Roblox pieces
+# --roblox=DIR: the model cut into the pieces the game moves or tints apart, each an FBX centred on its own box in
+# Roblox's axes like every plane piece (tools/art/weapons.py), all wearing color.png. DIR/pieces.json says where each sits
+# in the booster's own frame (studs before the body's scale; x right, y up, z back; origin the sticks' front tip).
+# Once booster_preview.py has measured the spots, a second run also writes the printed-sheet skin copies of the sticks,
+# strap and propeller into planes/skin-sheet/ (the skin's pattern laid on from above, the side or the back).
+ROBLOX = next((a[9:] for a in ARGS if a.startswith("--roblox=")), None)
+if ROBLOX and ONLY is None:
+    import json, shutil
+    ROBLOX = os.path.abspath(ROBLOX); os.makedirs(ROBLOX, exist_ok=True); STUDS = 2.40; ID = "boost_spool"
+    FBX = dict(use_selection=True, object_types={"MESH"}, global_scale=.01, apply_unit_scale=False, apply_scale_options="FBX_SCALE_NONE",
+               axis_forward="-Z", axis_up="Y", bake_space_transform=True, use_mesh_modifiers=True, use_triangles=True,
+               mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False, path_mode="STRIP", embed_textures=False)
+    is_ = lambda *names: np.isin(PART, [PARTS.index(n) for n in names])
+    CUTS = [("stick", is_("body") & (variant == 0), 0, {}, True), ("tape", is_("tape"), 0, {}, False),
+            ("strap-L", is_("strap"), 1, dict(Region="paper"), True), ("strap-R", is_("strap"), -1, dict(Region="paper"), True),
+            ("wire", is_("hook", "shaft"), 0, {}, False), ("propeller", is_("hub", "blade"), 0, dict(Role="spin"), True)]
+    CUTS += [("band-" + b, variant == i, 0, dict(Role="band"), False) for i, b in enumerate(BANDS, 1)]
+    old = os.path.join(ROBLOX, "pieces.json"); spots = json.load(open(old)).get("spots") if os.path.exists(old) else None
+    layout = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/models/planes/skin-sheet/layout.json")))
+    def sheet_uv(p, n):
+        """Where a point of the plane (studs before scale) lies on a printed skin sheet, as skin_sheet.py lays it."""
+        lo, hi, k = layout["bounds"]["min"], layout["bounds"]["max"], layout["k"]; axis = (1, 0, 2)[int(np.argmax(np.abs(n[[1, 0, 2]])))]
+        x, y, w, h = layout["regions"][("SIDE", "TOP", "FRONT")[axis]]["rect_pixels"]
+        px, py = ((x + k * (p[0] - lo[0]), y + k * (p[2] - lo[2])) if axis == 1 else (x + k * (p[1] - lo[1]), y + k * (p[2] - lo[2])) if axis == 0
+                  else (x + k * (p[0] - lo[0]), y + k * (hi[1] - p[1])))
+        assert 0 <= px <= 1024 and 0 <= py <= 1024, ("off the skin sheet", p); return px / 1024, 1 - py / 1024
+    rows = []
+    for name, keep, cut, attrs, skin in CUTS:
+        b2 = bmesh.new(); b2.from_mesh(me); b2.faces.ensure_lookup_table()
+        bmesh.ops.delete(b2, geom=[f for f in b2.faces if not keep[f.index]], context="FACES")
+        if cut:                                                     # the strap's left or right half (free-for-all: red left, blue right)
+            bmesh.ops.bisect_plane(b2, geom=b2.verts[:] + b2.edges[:] + b2.faces[:], plane_co=(0, 0, 0), plane_no=(0, cut, 0), clear_outer=True)
+        for v in b2.verts: v.co = Vector((v.co.y, -v.co.x, v.co.z)) * STUDS   # Blender's plane frame: x right, y to the nose, z up
+        lo = Vector([min(v.co[i] for v in b2.verts) for i in range(3)]); hi = Vector([max(v.co[i] for v in b2.verts) for i in range(3)]); c = (lo + hi) / 2
+        for v in b2.verts: v.co -= c
+        centre, size = [round(c.x, 4), round(c.z, 4), round(-c.y, 4)], [round(hi.x - lo.x, 4), round(hi.z - lo.z, 4), round(hi.y - lo.y, 4)]
+        for copy in ([False, True] if skin and spots else [False]):
+            if copy:                                                # the skin copy: the same shape, laid on the sheet where it sits on the standard body
+                at = np.array(spots["body_standard"]) + centre; uvl2 = b2.loops.layers.uv.active; b2.normal_update()
+                for f in b2.faces:
+                    n = np.array((f.normal.x, f.normal.z, -f.normal.y))
+                    for l in f.loops: l[uvl2].uv = sheet_uv(at + (l.vert.co.x, l.vert.co.z, -l.vert.co.y), n)
+            m2 = bpy.data.meshes.new(name); b2.to_mesh(m2); o = bpy.data.objects.new("%s-%s" % (ID, name), m2); sc2 = bpy.context.scene; sc2.collection.objects.link(o)
+            for p in m2.polygons: p.use_smooth = True
+            o.modifiers.new("split", "EDGE_SPLIT").split_angle = math.radians(40)
+            for other in bpy.data.objects: other.select_set(other is o)
+            bpy.context.view_layer.objects.active = o
+            folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/models/planes/skin-sheet") if copy else ROBLOX
+            bpy.ops.export_scene.fbx(filepath=os.path.join(folder, o.name + ".fbx"), **FBX); tris = sum(len(p.vertices) - 2 for p in m2.polygons)
+            bpy.data.objects.remove(o)
+        row = dict(piece="%s-%s" % (ID, name), centre=centre, size=size, triangles=tris, skin=skin, **attrs)
+        if name == "propeller": row.update(Pivot=centre, Axis=[0, 0, 1])   # its box is centred on the shaft: it turns about its own middle
+        rows.append(row); b2.free()
+    shutil.copyfile(os.path.join(OUT, "propeller-color.png"), os.path.join(ROBLOX, "color.png"))
+    top = float(V[T[PART == PARTS.index("strap")]][..., 2].max()) * STUDS
+    json.dump(dict(booster=ID, from_="tools/art/propeller_booster.py", studs_per_unit=STUDS, picture="color.png", top="strap", strap_top=round(top, 4),
+                   hub=[0, round(SHAFT_Z * STUDS, 4), round(HUB_X * STUDS, 4)], disc_radius=round(U(160.5) * STUDS, 4), disc_half_thick=round(U(12) * STUDS, 4),
+                   rest_degrees=45, pieces=rows, **({"spots": spots} if spots else {})), open(old, "w"), indent=1)
+    print("ROBLOX pieces:", {r["piece"]: r["triangles"] for r in rows}, "skin copies written" if spots else "no skin copies yet (run booster_preview.py spots first)")
+
 # ------------------------------------------------------------------------- the checks' files: one band on the model
-keep = (variant == 0) | (variant == BANDS.index(BAND) + 1)
+keep =(variant == 0) | (variant == BANDS.index(BAND) + 1)
 b2 = bmesh.new(); b2.from_mesh(me); b2.faces.ensure_lookup_table()
 tag = b2.faces.layers.int.new("part")
 for f in b2.faces: f[tag] = int(PART[f.index])

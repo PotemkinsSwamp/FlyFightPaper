@@ -32,8 +32,10 @@ for skin in looks["skins"]:
         continue
     glow, mask = motion.get(skin["id"], {}).get("glow"), pictures.get(skin["id"] + "-glow")
     for name, ids in sorted(pieces.items()):
-        maps = (f'<Content name="ColorMap"><url>rbxassetid://{skin["picture"]}</url></Content>'
-                f'<Content name="NormalMap"><url>rbxassetid://{ids["normal"]}</url></Content>')
+        maps = f'<Content name="ColorMap"><url>rbxassetid://{skin["picture"]}</url></Content>'
+        if "normal" in ids:  # a copy with no creases of its own (the Propeller Booster's pieces) wears the picture alone
+            maps += f'<Content name="NormalMap"><url>rbxassetid://{ids["normal"]}</url></Content>'
+
         if glow and mask:  # which bits of the sheet glow, its colour and resting strength (PlaneLooks makes it breathe)
             maps += (f'<Content name="EmissiveMaskContent"><uri>rbxassetid://{mask}</uri></Content>'
                      f'<float name="EmissiveStrength">{glow["strength"]}</float>'

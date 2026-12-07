@@ -2,7 +2,10 @@
 
 Run from D:/FlyFightPaper:  python tools/art/upload_paper.py         (Classic, paper-sample/: 12 pieces)
                             python tools/art/upload_paper.py set     (the other parts, paper-set/: every manifest entry)
-                            python tools/art/upload_paper.py sheet   (skin copies, skin-sheet/: mesh + crease normal map)
+                            python tools/art/upload_paper.py sheet   (skin copies, skin-sheet/: mesh + crease normal map;
+                                                                      also any other FBX there, such as a booster's copies: mesh only)
+                            python tools/art/upload_paper.py propeller   (the Propeller Booster, booster-propeller/: its one
+                                                                      picture, then each piece in pieces.json)
 Then read each uploaded Model's inner MeshId in Studio (the FBX uploads as a Model wrapping a MeshPart; the game
 needs the mesh id): `python tools/art/upload_paper.py [set] lua` prints Luau for Studio's execute_luau (Server);
 save its JSON output to a file and run `python tools/art/upload_paper.py [set] meshes <file>` to add "mesh" ids.
@@ -17,10 +20,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 args = sys.argv[1:]
-MODE = args[0] if args[:1] in (["set"], ["sheet"]) else ""
+FOLDERS = {"set": "paper-set", "sheet": "skin-sheet", "propeller": "booster-propeller"}
+MODE = args[0] if args[:1] and args[0] in FOLDERS else ""
 SET = MODE == "set"
 args = args[1:] if MODE else args
-D = ROOT / "assets/models/planes" / {"set": "paper-set", "sheet": "skin-sheet"}.get(MODE, "paper-sample")
+D = ROOT / "assets/models/planes" / FOLDERS.get(MODE, "paper-sample")
 RECORD = D / "uploads.json"
 # The Classic pieces the game shows (AircraftPieces body_standard, nose_0, wings_0, tail_0); stickers are swapped for
 # team stickers in game, so they are not needed.
@@ -30,11 +34,15 @@ if SET:
     NAMES = [e["object"] for e in json.loads((D / "manifest.json").read_text())["exports"]]
 if MODE == "sheet":  # skins use the skin's own colour picture; each copy brings only its creases
     NAMES = [e["piece_name"] for e in json.loads((D / "manifest.json").read_text())["pieces"]]
-MAPS = ("normal",) if MODE == "sheet" else ("color", "normal", "roughness")
+    NAMES += sorted(f.stem for f in D.glob("*.fbx") if f.stem not in NAMES)  # copies made elsewhere (propeller_booster.py): no crease map
+BOOSTER = MODE not in ("", "set", "sheet")  # a booster: every piece wears the folder's one picture
+if BOOSTER:
+    NAMES = ["picture"] + [e["piece"] for e in json.loads((D / "pieces.json").read_text())["pieces"]]
+MAPS = () if BOOSTER else ("normal",) if MODE == "sheet" else ("color", "normal", "roughness")
 
 rec = json.loads(RECORD.read_text()) if RECORD.exists() else {}
 if args[:1] == ["lua"]:
-    ids = json.dumps({k: v["model"] for k, v in rec.items() if "mesh" not in v})
+    ids = json.dumps({k: v["model"] for k, v in rec.items() if "model" in v and "mesh" not in v})
     sys.exit(print("local H,I,o=game:GetService('HttpService'),game:GetService('InsertService'),{} for k,id in pairs(H:JSONDecode('"
                    + ids + "')) do local m=I:LoadAsset(tonumber(id)) o[k]={mesh=m:FindFirstChildWhichIsA('MeshPart',true)"
                    ".MeshId:match('%d+')} m:Destroy() task.wait() end return H:JSONEncode(o)"))
@@ -43,13 +51,14 @@ if args[:1] == ["meshes"]:
         rec[k]["mesh"] = v["mesh"]
     RECORD.write_text(json.dumps(rec, indent=2) + "\n")
     if MODE == "sheet":  # the game reads the copies from config (PlaneLooks.luau); run tools/generate_config.py after
-        pieces = {k: {"mesh": int(v["mesh"]), "normal": int(v["normal"])} for k, v in sorted(rec.items()) if "mesh" in v}
+        pieces = {k: {key: int(v[key]) for key in ("mesh", "normal") if key in v} for k, v in sorted(rec.items()) if "mesh" in v}
         (ROOT / "config/skin-pieces.json").write_text(json.dumps({"_comment": "Printed-sheet skin copies of the plane "
             "pieces (mesh + crease normal map ids), written by tools/art/upload_paper.py sheet meshes.", "pieces": pieces},
             indent=1) + "\n")
     sys.exit(print("Mesh ids added:", sum("mesh" in v for v in rec.values()), "of", len(rec)))
 for name in NAMES:
-    files = [(D / f"{name}.fbx", "model")] + [(D / f"{name}-{k}.png", k) for k in MAPS]
+    files = [(D / f"{name}.fbx", "model")] + [(D / f"{name}-{k}.png", k) for k in MAPS if (D / f"{name}-{k}.png").exists() or MODE != "sheet"]
+    if name == "picture": files = [(D / "color.png", "color")]
     for path, key in files:
         rec.setdefault(name, {})
         if key in rec[name]:
