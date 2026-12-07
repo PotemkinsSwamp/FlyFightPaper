@@ -196,7 +196,8 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   end)
  end
  Players.PlayerAdded:Connect(meet);for _,player in Players:GetPlayers() do meet(player) end
- self.hangar.reward=function(...) self:reward(...) end -- (an opened invite chest thanks the inviter: HangarService)
+ self.hangar.reward=function(...) self:reward(...) end
+ self.hangar.firstMinutes=function(...) self:firstMinutes(...) end -- (an earned chest opened: step 8) -- (an opened invite chest thanks the inviter: HangarService)
  flight.onRemoved=function(p,cause)
   if self.engine.phase=="ACTIVE" then
    -- Left a match before its end (telemetry): minutes in, and to the menu or out of the game.
@@ -462,10 +463,13 @@ function Runtime:tutorialRoom()
 end
 -- A new player's first minutes (Alan 2026-11-30; the release analysis's "count the first minutes"): Roblox's onboarding
 -- funnel, Creator Dashboard > Analytics > Funnels. Only first-time milestones count: steps 1-5 before any finished
--- match, 6 and 7 as the first and second matches finish. Never in a tutorial room. Players see nothing.
-local FIRST_MINUTES={"Joined","Classroom loaded","Pressed Play","Took off","First fold","First match finished","Second match finished"}
+-- match, 6 and 7 as the first and second matches finish, 8 an earned chest opened between them (the welcome chest:
+-- HangarService). Step numbers never change meaning: a new step goes on the end. Never in a tutorial room.
+-- ponytail: step 8 counts an invited player's friend chest too; a welcome flag on openChest if that ever matters.
+local FIRST_MINUTES={"Joined","Classroom loaded","Pressed Play","Took off","First fold","First match finished","Second match finished","Opened the welcome chest"}
+local MATCHES_BEFORE={0,0,0,0,0,0,1,1}
 function Runtime.firstMinutesStep(step,matches)
- return matches==math.max(step-6,0) and FIRST_MINUTES[step] or nil
+ return matches~=nil and matches==MATCHES_BEFORE[step] and FIRST_MINUTES[step] or nil
 end
 function Runtime:firstMinutes(player,step,matches)
  local profile=matches==nil and self.profiles:view(player)
@@ -861,6 +865,8 @@ function Runtime:queueSettlement()
     if row.qualified then self:reward(row.userId,r.id..":invite:"..row.key,{kind="inviteGift"})
     else self.giftWaiting=self.giftWaiting or {};self.giftWaiting[row.key]=true end
    end
+   -- Every new player's first chest (ProfileService welcomeChest), after their first match ever; WelcomeChest flies it in.
+   if profile and not profile.lessons.welcomeChest then self:reward(row.userId,"welcome:"..row.userId,{kind="welcomeChest"}) end
    if finalPaper>0 or row.finalXP>0 then self:reward(row.userId,r.id..":bonus:"..row.key,{kind="finalBonus",finalPaper=finalPaper,finalXP=row.finalXP},r.endedAt,function(input)
     rewards[row.key]={paper=finalPaper*input.multipliers.paper,xp=row.finalXP*input.multipliers.xp,missed=input.multipliers.paper==1 and finalPaper or 0}
     if self.friendCounts[row.key] then self.friendCounts[row.key].paper=bonus*input.multipliers.paper end

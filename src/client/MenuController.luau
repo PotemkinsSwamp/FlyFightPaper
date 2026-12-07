@@ -28,6 +28,7 @@ local FirstVisit=require(script.Parent.FirstVisit)
 local WhatNext=require(script.Parent.WhatNext)
 local RewardNotice=require(script.Parent.RewardNotice)
 local ChestsScreen=require(script.Parent.ChestsScreen)
+local WelcomeChest=require(script.Parent.WelcomeChest)
 local Menu={}
 function Menu.start()
  local player=Players.LocalPlayer
@@ -255,6 +256,24 @@ render=function()
   return WhatNext.show({hold=function(on) Root:SetAttribute("OverlayOpen",on);action:FireServer("overlay",on) end,
    learn=function() leave();Loading.town(function()Tutorial.choose(function()overlay(false)end)end) end, menu=leave})
  end
+ -- The welcome chest (WelcomeChest; PROGRESS-EVERY-DAY-PLAN item 1): a first visit's first match ends with it in the
+ -- Gift Calendar's place, once the server has given it (ProfileService welcomeChest, at the match's end); the calendar
+ -- then counts day 1 from the next visit. Yields until it's over; false if no chest came. Also the dev menu's button
+ -- (always: the moment even without a chest).
+ function Menu.welcome(always)
+  local function ready() local p=state.profile;return p and p.lessons and p.lessons.welcomeChest and p.chests and p.chests.stock.paper>=1 end
+  local deadline=os.clock()+(always and 3.5 or 8) -- (the profile comes every 3 s)
+  while not ready() and os.clock()<deadline do task.wait(0.5) end
+  if not ready() and not always then return false end
+  state.giftAsked=Clock.now()//86400
+  WelcomeChest.play({hold=function(on) Root:SetAttribute("OverlayOpen",on);action:FireServer("overlay",on) end,
+   open=function() local wallet=state.profile and state.profile.chests;if wallet then action:FireServer("openChest",{chest="paper",opened=wallet.opened,source="earned"}) end end})
+  return true
+ end
+ -- (Studio: workspace DevWelcomeChest, set by the dev menu's Welcome chest and tools/film_welcome.py, plays it now)
+ if game:GetService("RunService"):IsStudio() then
+  workspace:GetAttributeChangedSignal("DevWelcomeChest"):Connect(function() if workspace:GetAttribute("DevWelcomeChest") then task.spawn(Menu.welcome,true) end end)
+ end
  Root:GetAttributeChangedSignal("CardRead"):Connect(function()
   -- (a first visit's first match: the gift held back at the menu, or the first visit's LAUNCH in this match)
   if not (state.giftHeld or FirstVisit.firstMatch) or not Root:GetAttribute("CardRead") then return end
@@ -262,7 +281,8 @@ render=function()
   state.giftHeld,FirstVisit.firstMatch=nil,nil
   task.delay(3,function() -- (a moment to read the card)
    local today,gift=Clock.now()//86400,state.profile and state.profile.dailyGift
-   if held and gift and gift.lastDay<today and player:GetAttribute("InMatch") then state.giftFrom,state.giftAsked=nil,today;Menu.show("gift",true) end
+   if player:GetAttribute("InMatch") and Menu.welcome() then -- (the calendar waits for the next visit)
+   elseif held and gift and gift.lastDay<today and player:GetAttribute("InMatch") then state.giftFrom,state.giftAsked=nil,today;Menu.show("gift",true) end
    -- Then "What next?" (piece 7) once the report card has gone (Alan 2026-12-05: "after the report card goes away";
    -- RoundEnd's WinnersMoment lasts while it's up) and the gift is put away.
    while (state.overlay or Root:GetAttribute("WinnersMoment")) and player:GetAttribute("InMatch") do task.wait(0.3) end

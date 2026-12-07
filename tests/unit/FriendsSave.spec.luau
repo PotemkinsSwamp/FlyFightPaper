@@ -83,6 +83,14 @@ function Spec.run()
   assert(f:value({kind="firstFoldGift"}).paper==100 and f:value({kind="firstFoldGift"}).paper==nil)
   assert(f.profile.Data.paperMilli==before+100*1000 and f.profile.Data.lessons.firstFold==true)
  end)
+ test("the welcome chest comes once, and only to a save in its first match",function()
+  local f=fixture()
+  assert(f:value({kind="welcomeChest"}).chest=="paper" and f:value({kind="welcomeChest"}).chest==nil)
+  assert(f.profile.Data.chests.stock.paper==1 and f.profile.Data.lessons.welcomeChest==true)
+  local old=fixture();old.profile.Data.statistics.matches=5
+  assert(old:value({kind="welcomeChest"}).chest==nil and old.profile.Data.chests.stock.paper==0 and old.profile.Data.lessons.welcomeChest==true)
+  assert(Schema.validate(f.profile.Data,f.catalog))
+ end)
  return result
 end
 return Spec

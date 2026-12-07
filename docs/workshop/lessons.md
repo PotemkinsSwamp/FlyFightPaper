@@ -1819,6 +1819,11 @@ Back to [HOME](../HOME.md)
 - **A new client module into Studio without Rojo:** create the ModuleScript first (execute_luau), then
   `tools/studio_push.py`; it only sets Source on a path that exists. `src/first/UIAssets.luau` in Studio was stale this
   session (no `profile`): push it too when a new picture id is used.
+- **`studio_push.py` on a name with a dot** (2026-12-07): the target is pasted into Luau as written, so a test spec is
+  `'game.ServerStorage.FlyFightPaperTests.unit["RoundRuntime.spec"]'`.
+- **A filmed moment has no sound** (2026-12-07): Studio films none, and Open Cloud's asset delivery answered 403 for
+  the Roblox library sounds the game uses, so they can't be mixed in afterwards. Give Alan the film for the motion and
+  a dev button to hear it in Studio.
 
 ## Building a menu from cut pieces (the Mission Planner, 2026-12-04)
 - **A hand-drawn piece is never given both a width and a height.** Squashing the days grid, a cream note, the X box

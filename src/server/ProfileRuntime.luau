@@ -18,7 +18,7 @@ local Playtime=require(Root.Shared.PlaytimeRules)
 local Gameplay=require(Root.Generated.Gameplay)
 local Config=require(Root.Generated.Server).profiles
 local Runtime={};Runtime.__index=Runtime
-local rewardKinds={tally=true,contribution=true,finalBonus=true,qualification=true,statistics=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true}
+local rewardKinds={tally=true,contribution=true,finalBonus=true,qualification=true,statistics=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true}
 function Runtime.new(catalog)
  ProfileStore.SetConstant("AUTO_SAVE_PERIOD",Config.auto_save_seconds)
  ProfileStore.SetConstant("START_SESSION_TIMEOUT",Config.load_timeout_seconds)

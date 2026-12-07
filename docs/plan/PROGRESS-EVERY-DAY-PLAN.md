@@ -22,7 +22,9 @@ test (`tools/pacing.py`, backlog D9). Alan is weighing a public beta to measure 
    liveliness".** The banner reads "Welcome, pilot!" (Codex's crayon banner, `.planning/welcome-chest/banner.png`, not
    uploaded); the button "Open your gift!"; the second line was dropped (on its own plate it covered the chest). The
    string is a plain line (Codex's drawn twine ended in a loop like a noose: thrown out). Built on `GiftMoment.luau`'s
-   flight, drop and bounce; sounds from the game's own (whoosh, thump); filmed for Alan before any upload.
+   flight, drop and bounce; sounds from the game's own (whoosh, thump); filmed for Alan before any upload. **Built
+2026-12-07** ([economy and shop](../systems/economy-and-shop.md), `WelcomeChest`); filmed
+(`.planning/welcome-chest/welcome-v3.mp4`, no sound: Studio films none); waiting on Alan's OK, then the banner's upload.
 2. **Weapon mastery** (its own plan, not written yet): each weapon levels from the folds it lands, and its levels
    improve how it fires. The report card shows how close the next level is.
 3. **Something on every player level** (numbers held): a little Paper each level and a chest every few levels.

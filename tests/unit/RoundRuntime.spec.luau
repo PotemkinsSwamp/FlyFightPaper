@@ -305,15 +305,15 @@ function Spec.run()
   end
   local gifts={}
   local runtime=setmetatable({engine={round={id="test",mode="FFA",result={participants=rows}}},settledRows={},finalRewards={},earnedTotals={}},Runtime)
-  function runtime:profileOf() return {friends={invitedBy=99,gifted=false}} end
+  function runtime:profileOf() return {friends={invitedBy=99,gifted=false},lessons={}} end
   function runtime:reward(userId,_,input) if input.kind=="inviteGift" then gifts[userId]=true end end
   runtime:queueSettlement()
   assert(gifts[1] and not gifts[2] and runtime.giftWaiting["2"] and not runtime.giftWaiting["1"])
  end)
- test("first minutes count only first-time steps: 1-5 before any finished match, 6 and 7 at the first two",function()
+ test("first minutes count only first-time steps: 1-6 before any finished match, 7 and 8 after the first",function()
   local step=Runtime.firstMinutesStep
-  assert(step(1,0)=="Joined" and step(5,0)=="First fold" and step(6,0)=="First match finished" and step(7,1)=="Second match finished")
-  assert(step(1,1)==nil and step(3,4)==nil and step(6,1)==nil and step(7,0)==nil and step(8,2)==nil and step(1,nil)==nil)
+  assert(step(1,0)=="Joined" and step(5,0)=="First fold" and step(6,0)=="First match finished" and step(7,1)=="Second match finished" and step(8,1)=="Opened the welcome chest")
+  assert(step(1,1)==nil and step(3,4)==nil and step(6,1)==nil and step(7,0)==nil and step(7,2)==nil and step(8,2)==nil and step(9,1)==nil and step(1,nil)==nil)
  end)
  return result
 end

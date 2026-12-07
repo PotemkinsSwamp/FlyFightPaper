@@ -33,6 +33,19 @@ The old weekly three-match Sticker chest has retired. Three matches can now come
 Buying with Paper pays for an immediate opening. A Robux purchase delivers an unopened chest of the exact family and tier bought. The direct Robux prices are below the cost of the same Paper at the largest pack's rate (skin chests about 10%, trail chests more). The first-buy Paper bonus can change that comparison. The server checks paid-random-item eligibility for paid openings and purchases, including the starter pack. Earned openings remain available if the check fails or the account is restricted. Real checkout is switched off. [Roblox paid random item guidance](https://create.roblox.com/docs/production/monetization/paid-random-items).
 
 ## Where it stands (2026-11-18; daily gift screens 2026-12-02; earning halved 2026-12-05; products on Roblox 2026-12-06)
+**Welcome chest (built 2026-12-07, [plan](../plan/PROGRESS-EVERY-DAY-PLAN.md) item 1; filmed,
+[video](../../.planning/welcome-chest/welcome-v3.mp4); waiting on Alan's OK; the banner is a Studio-only local picture
+until his go to upload it).** Every new save gets one Paper skin chest at the end of its first match ever
+(`ProfileService` `welcomeChest`, `economy.json welcome_chest`; saved as the `welcomeChest` lesson; a save already past
+its first match when this came in is only marked). On a first visit's first match, in the Gift Calendar's place once the
+report card is read (`MenuController` `Menu.welcome`; the calendar then shows from the next visit), `WelcomeChest`
+plays over the game: the main menu's paper plane swoops in from the left with the chest swinging on a string (a real
+pendulum hung from the plane), lets it go, the chest arcs down and lands with a squash and bounces, star sparkles puff
+out, light rays open behind it, the crayon banner "Welcome, pilot!" unrolls above it and the green "Open your gift!"
+paper slides up under it and breathes; the chest hops and wiggles while it waits. A tap (button or chest) squeezes it
+and the normal chest opening shows the prize. Sounds: the game's whoosh, thump, shine and rustle; music turned down.
+Opening it counts as onboarding step 8. Studio: dev **Rewards > Welcome chest**; `tools/film_welcome.py`.
+
 **Products on Roblox (2026-12-06, [shop live plan](../plan/SHOP-LIVE-PLAN.md)):** every offer in `config/commerce.json`
 has its Roblox number and price (all off sale, `enabled` false, mode mock; the 14 emotes since later the same day, Skeet
 Shoot renamed Trick Shot because Roblox's filter hid its name); each part also lists its
@@ -418,7 +431,8 @@ conversion and profitability require first-party evidence and actual receipts/co
 charts fill about a day after the first event; bots never count):
 - **A new player's first minutes** (Alan 2026-11-30): the onboarding funnel, Creator Dashboard > the game > Analytics >
   Funnels. Steps: 1 Joined, 2 Classroom loaded, 3 Pressed Play, 4 Took off, 5 First fold, 6 First match finished,
-  7 Second match finished. Only first-time milestones count (a player with a finished match never counts in steps
+  7 Second match finished, 8 Opened the welcome chest (any earned chest opened after the first match and before the
+  second: the welcome chest, or an invited player's friend chest). Only first-time milestones count (a player with a finished match never counts in steps
   1-5); the tutorial room never counts. The drop between two steps shows where new players quit (1 to 2 is the
   loading screen). Step numbers never change meaning: a new step goes on the end.
 - **TutorialStarted** (custom event, field `Lesson - flight` etc.): a player with no finished match starts a lesson.
@@ -510,6 +524,7 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | `src/client/InviteFriends.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): Roblox's invite window and group join window |
 | `src/client/InviteWelcome.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): an invited player's taped-shut chest on the main menu board and their one-time welcome note |
 | `src/client/FriendsTag.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): the friends tag (crayon smiley and the friends' bonus, 0% to +50%), in one spot per screen; a tap invites on the menu and at the desk |
+| `src/client/WelcomeChest.luau` | [The welcome chest](#where-it-stands-2026-11-18-daily-gift-screens-2026-12-02-earning-halved-2026-12-05-products-on-roblox-2026-12-06) after a first visit's first match: the plane carries the Paper chest in on a string, drops it, banner and Open your gift!, then the normal chest opening; Studio `DevWelcomeChest` / `DevWelcomeTime` |
 | `src/client/GiftMoment.luau` | [A friend's gift arriving](#the-gift-arriving) over the main menu: the board's plane leaves its pin and flies over, the box falls in, Open it!, each Thanks! brings the next gift out, the plane is pinned again (Alan's story 2026-11-13); Studio `DevGiftMoment` / `DevGiftTime` |
 | `tests/unit/CommerceService.spec.luau` | Receipts paid once, saved before granted; passes; prompts; late starter bundles |
 | `tests/unit/Emotes.spec.luau` | Emote IDs, kinds, tier prices, defaults and pure rules |

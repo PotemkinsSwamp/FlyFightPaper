@@ -165,6 +165,9 @@ return {
 		tapeLabel = "rbxassetid://72074243508272",
 		-- The first fold's red-ink stamp (.planning/first-fold/preview.py; Alan's go 2026-12-04), 856 x 193.
 		firstFoldStamp = "rbxassetid://133572849911226",
+		-- The welcome chest's crayon banner, 1363 x 213 (.planning/welcome-chest/banner.png). ponytail: a Studio-only local
+		-- file until Alan's go to upload it (lessons: preview a picture in Studio without uploading); then its id here.
+		welcomeBanner = "rbxasset://textures/welcome/banner.png",
 	},
 	-- The unlock backpack (docs/plan/UNLOCK-PLAN.md; tools/art/unlock_pieces.py, uploaded 2026-11-11). unzip1/2: twelve
 	-- in-between pictures of the zipper's part of the bag, 512x280 each, two across and three down per sheet.

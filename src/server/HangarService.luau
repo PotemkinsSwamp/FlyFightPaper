@@ -239,6 +239,7 @@ function Service:handle(player,action,value)
    if ok and result and result.type=="ChestOpened" then
     self:message(player,result.refund>0 and ("Duplicate! You received "..result.refund.." Paper.") or Looks.item(result.skin).name.." is yours!")
     -- Opened the chest a friend's invite brought (Alan 2026-11-30): that friend's thank-you chest (RoundRuntime wires `reward`).
+    if value.source=="earned" and self.firstMinutes then self.firstMinutes(player,8) end
     if result.thank and self.reward then self.reward(result.thank,"invite:thanks:"..player.UserId,{kind="inviteReward",friend=player.UserId}) end
    elseif result=="stale_chest" then
     if self.onAnswer then self.onAnswer(player) end
@@ -337,6 +338,9 @@ function Service:handle(player,action,value)
   -- Studio only (Alan 2026-12-02: no two hours of matches to try them): +1 tally mark, all 20, or rub them out (0).
   if value==0 then self:enqueue(player,{kind="tally",add=-EconomyConfig.tally.max_marks})
   else for _=1,value==1 and 1 or 10 do self:enqueue(player,{kind="tally",add=value==1 and 1 or 2}) end end
+ elseif action=="devWelcomeChest" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
+  -- Studio only: the welcome chest by its real rule (a save in its first match, once); the dev menu then plays the moment.
+  self:enqueue(player,{kind="welcomeChest"})
  elseif action=="devNextDay" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   -- Studio only: the game's clock jumps a day (shared/DevClock), for the daily gift, missed days and new missions.
   Root:SetAttribute("DevDays",(Root:GetAttribute("DevDays") or 0)+1)

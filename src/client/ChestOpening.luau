@@ -209,6 +209,8 @@ startNext=function()
 	showPrize(table.remove(queue,1))
 end
 
+function Opening.busy() return active end -- (a prize is up: WelcomeChest waits for it)
+
 function Opening.show(openedSequence,chest,item,refund,onWear,onClose)
 	if type(openedSequence)~="number" or openedSequence<=lastSequence or not chest or not item then return end
 	lastSequence=openedSequence

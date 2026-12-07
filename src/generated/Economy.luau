@@ -331,6 +331,10 @@ return JSONTypes.map({
         ["paper_per_mark"] = 0.01,
         ["top_fraction"] = 0.5,
     }),
+    ["welcome_chest"] = JSONTypes.map({
+        ["_comment"] = "A new player's first chest (Alan 2026-12-05/07, docs/plan/PROGRESS-EVERY-DAY-PLAN.md item 1): given once, at the end of their first match ever; the plane carries it in (WelcomeChest). Saves that had already played a match when it was added are marked without a chest.",
+        ["chest"] = "paper",
+    }),
     ["win_paper"] = 20,
     ["win_xp"] = 60,
     ["xp_next_level_base"] = 200,

@@ -133,6 +133,8 @@ function DevTools.menu()
 				chest.shut()
 				chest.open()
 			end, close = true },
+			-- The first match's welcome chest: a real one on a save still in its first match, then the moment (WelcomeChest).
+			{ "Welcome chest", function() round("devWelcomeChest"); workspace:SetAttribute("DevWelcomeChest", os.clock()) end, studio = true, close = true },
 			-- Two pretend gifts from pretend friends, shown at the main menu (only here; nothing is given).
 			{ "Send me a gift", function() require(script.Parent.GiftMoment).pretend("xp_boost_60m,paper_pack_5000") end, close = true },
 		} },

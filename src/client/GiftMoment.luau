@@ -75,6 +75,9 @@ local function place(inst, x, y, w, h, rot)
 	if w then inst.Size = UDim2.fromOffset(w, h) end
 end
 
+-- (WelcomeChest flies its plane and drops its chest with the same curves)
+GiftMoment.curves = { lerp = lerp, unit = unit, smooth = smooth, back = back, bounce = bounce, along = along, place = place }
+
 -- api = { seen = function(n), board = the menu board (its .plane and .pin) }
 function GiftMoment.start(api)
 	local player = Players.LocalPlayer

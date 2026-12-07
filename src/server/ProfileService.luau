@@ -677,6 +677,18 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 			p.lessons.firstFold=true
 		end
 		result={type="FirstFoldGift",paper=paper}
+	elseif op.kind=="welcomeChest" then
+		-- A new player's first chest (Alan 2026-12-07): once, at the end of their first match ever (the statistics may be
+		-- saved before or after this, so 0 or 1); an older save is only marked. WelcomeChest flies it in.
+		local chest=nil
+		if not p.lessons.welcomeChest then
+			if p.statistics.matches<=1 then
+				chest=EconomyConfig.welcome_chest.chest
+				local paid,why=payGiftReward(p,v,{chest=chest},op.id);if not paid then return nil,why end
+			end
+			p.lessons.welcomeChest=true
+		end
+		result={type="WelcomeChest",chest=chest}
 	elseif op.kind=="statistics" then
 		if type(op.deltas)~="table" then return nil,"invalid_statistics" end
 		for k,n in pairs(op.deltas) do if p.statistics[k]==nil then return nil,"invalid_statistic" end; local value=safeAdd(p.statistics[k],n); if not value then return nil,"overflow" end; p.statistics[k]=value end
@@ -695,7 +707,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 end
 local allowed={tally=true,seen=true,paidChest=true,receipt=true,streakSave=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
  qualification=true,purchasedPaper=true,boostIntent=true,statistics=true,missionClaim=true,missionSwap=true,devFinishMissions=true,refoldIntent=true,lookPurchase=true,lookWear=true,lookUnlock=true,openChest=true,
- emotePurchase=true,emoteWear=true,emoteUnlock=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,
+ emotePurchase=true,emoteWear=true,emoteUnlock=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true,
  refoldDeliver=true,refoldCancel=true,refoldRetire=true,refoldRefund=true,refoldApplied=true}
 local function appliedOutcome(value,replayed)
  if value.type=="MissionRefused" then
@@ -705,7 +717,7 @@ local function appliedOutcome(value,replayed)
  applied.replayed=replayed
  return applied
 end
-local rewardKinds={tally=true,contribution=true,finalBonus=true,qualification=true,statistics=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true}
+local rewardKinds={tally=true,contribution=true,finalBonus=true,qualification=true,statistics=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true}
 function Service:apply(account,input)
  local s=self:_session(account);if not s then return outcome("retry","profile_unavailable") end
  local op=Schema.copyOperation(input)
@@ -771,7 +783,7 @@ function Service:apply(account,input)
  elseif op.kind=="seen" then
   for key in pairs(op) do if key~="kind" and key~="id" and key~="at" then return outcome("error","invalid_operation") end end
   if not (Schema.integer(op.at) and op.at>=0) then return outcome("error","invalid_operation") end
- elseif op.kind=="inviteJoin" or op.kind=="inviteReward" or op.kind=="inviteGift" or op.kind=="groupReward" or op.kind=="firstFoldGift" then
+ elseif op.kind=="inviteJoin" or op.kind=="inviteReward" or op.kind=="inviteGift" or op.kind=="groupReward" or op.kind=="firstFoldGift" or op.kind=="welcomeChest" then
   local field=op.kind=="inviteJoin" and "by" or op.kind=="inviteReward" and "friend" or nil
   for key in pairs(op) do if key~="kind" and key~="id" and key~="rewardSource" and key~=field then return outcome("error","invalid_operation") end end
   if field and not (Schema.integer(op[field]) and op[field]>=1) then return outcome("error","invalid_operation") end
