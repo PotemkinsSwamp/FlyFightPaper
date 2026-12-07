@@ -315,6 +315,15 @@
   right of the picture), the ball right behind the vent, against the rail, tucked under the front of the shoulder
   plates. The far side's ball, out on the wing, "is in like a horrible spot ... poorly generated": never built from.
   "Cut the plane in half and mirror the left side": the near half of that picture is the reference for both sides.
+- **Mech, how "layered" is built: approved (Alan, 2026-12-07, "Yes, that's it").** (1) Each wing and each fin is ONE
+  solid blue piece, thicker at the root, its panel seams thin lines, no gaps. (2) On it lie the silver bands, the root
+  plate, the raised blue panel, the dark tip and the fin's cap: each overlaps the edge of what it lies on and touches
+  its neighbours. (3) Bolts on top of those: three heights. (4) Nose and shoulders stacked the same way: brow over hood
+  over the visor glow; two shoulder plates, the upper overlapping the lower. (5) The vent is a real recess in the rail's
+  wall with orange light inside and real slats across it. (6) The bottom is built from the sheet's bottom view: belly
+  plates down the middle, silver plates at the wing roots, the wings' undersides as that view draws them. This replaces
+  "every blue panel its own raised slab": the flat blue panels are one skin with seam lines; only what sits on top of
+  the blue is raised. His yes is the go for the Mech's rebuild.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
