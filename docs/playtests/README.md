@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-07 Twin Bottle Rockets in the game: the caps wear the skin too; the first gush was a dribble, the pressured cone OK'd and built](2026-12-07-bottle-rockets-pictures-and-gush.md)
 - [2026-12-07 Balloon Booster in the game, pictures and film: "the baloon looked good"; it never wears a skin; place save still needs his go](2026-12-07-balloon-booster-pictures-and-film.md)
 - [2026-12-06 Propeller Booster in the game, pictures and film: "That looks good"; place save and new name still need his go](2026-12-06-propeller-booster-pictures-and-film.md)
 - [2026-11-30 Ranks first look: chat words good; the rank-up note see-through in a match; "replay any lesson" smudge in the dark](2026-11-30-ranks-first-look.md)
