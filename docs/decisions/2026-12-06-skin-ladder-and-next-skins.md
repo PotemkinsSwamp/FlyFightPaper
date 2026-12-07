@@ -243,6 +243,19 @@
   sketch beside the new antenna on top). **Claude's calls for him to reverse:** half by his words (his sketch drew
   nearer 60%); a straight stalk where his sketch has a slight S; the curl's tip a little thinner and rounded.
   Checked by Claude only (a fix after his look, so no second reviewer).
+- **The Mech's and the Pirate's questions are with him** (2026-12-07; pages
+  `.planning/skins/mech/measure/mech-questions.jpg` and `.planning/skins/pirate/measure/pirate-questions.jpg`, drawn by
+  `.planning/skins/questions_page.py`; sizes read by `.planning/skins/sheet_sizes.py`). Both sheets pass the clash
+  check (lengths within 2%; each front view is drawn bigger and gives directions only; each side view draws the far
+  side's fin, and on the Mech its ball and shoulder plate, ahead of and above the near one). **Mech, one question:**
+  his picture has a piston along each side (two joints and a gold rod); the sheet shrank it to a silver ball with a
+  gold band. Claude's pick: the piston, sized off his picture (no flat view draws it). **Pirate, two questions:**
+  how tall the sails are (his picture: as tall as the fins or taller; the sheet's three-quarter view: a little
+  shorter; its side view: half; Claude's pick: the three-quarter size) and whose flag and yards (his picture's big
+  black flag and wooden yards with white ties, or the sheet's small flag and gold yards; Claude's pick: his
+  picture's). Told, not asked: the Pirate's side view draws the sails turned to face the viewer, which is not built
+  (set across the body, as his picture and the top view draw them); the Mech's orange parts glow. Neither build
+  starts before his yes; the piece maps with their sizes are still to write.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
