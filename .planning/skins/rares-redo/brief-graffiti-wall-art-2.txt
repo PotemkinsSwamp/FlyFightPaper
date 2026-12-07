@@ -1,0 +1,13 @@
+Use your image generation tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. One generated picture is the whole job.
+
+The attached picture is a painting of a spray-painted graffiti wall, 1024 x 1024, printed on a paper plane in a Roblox game. Repaint the SAME picture: same size, same dark grey concrete, same sprayed look, same colours, and every shape kept where it is, with exactly TWO changes.
+
+1. The two overlapping round orange discs on the left become ONE long orange sprayed swoosh: a single fat brush-like stroke, about three times as long as it is wide, slanting gently, with soft misty edges and two or three paint runs. It must not be round and there must be only one of it: no pair of round shapes anywhere.
+
+2. Remove the yellow arrow completely. In its place leave bare dark concrete with a little olive-yellow overspray mist and specks. Nothing points at the teal ring and nothing enters it. No arrows anywhere.
+
+Everything else stays as in the attached picture: the violet zigzag strokes top left, the blue slash, the teal ring, the teal zigzag, the magenta cloud shapes with their thin outlines, the small dots, the drips. Flat sprayed paint, no gloss, calmer and darker than bright letters sprayed over it later. No letters, no words, no tags, no stars, no faces, no hearts, no body-like shapes.
+
+Keep it plain: no letters, numbers or words anywhere, no crosses with bent arms, no square spirals, no hooked or bent shapes in pairs, no paired lightning bolts, no swirls that all turn the same way round a middle.
+
+When done, say in one line that the picture is generated.

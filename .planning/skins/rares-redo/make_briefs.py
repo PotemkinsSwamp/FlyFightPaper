@@ -212,6 +212,23 @@ JOBS["graffiti-wall-art"] = (NO_TOOLS + SURFACE +
     "no words, no tags or scribbles that look like writing, no stars of any kind, no faces or characters."
     + SAFE + DONE)
 
+# The wall's safety fix (2026-12-06, before any upload): on the flat picture Roblox's reviewers see, the two overlapping
+# orange discs could be read as a rude pair and the arrow pointed straight into the ring. Same painting, those two changed.
+JOBS["graffiti-wall-art-2"] = (NO_TOOLS +
+    "The attached picture is a painting of a spray-painted graffiti wall, 1024 x 1024, printed on a paper plane in a "
+    "Roblox game. Repaint the SAME picture: same size, same dark grey concrete, same sprayed look, same colours, and "
+    "every shape kept where it is, with exactly TWO changes.\n\n"
+    "1. The two overlapping round orange discs on the left become ONE long orange sprayed swoosh: a single fat "
+    "brush-like stroke, about three times as long as it is wide, slanting gently, with soft misty edges and two or "
+    "three paint runs. It must not be round and there must be only one of it: no pair of round shapes anywhere.\n\n"
+    "2. Remove the yellow arrow completely. In its place leave bare dark concrete with a little olive-yellow "
+    "overspray mist and specks. Nothing points at the teal ring and nothing enters it. No arrows anywhere.\n\n"
+    "Everything else stays as in the attached picture: the violet zigzag strokes top left, the blue slash, the teal "
+    "ring, the teal zigzag, the magenta cloud shapes with their thin outlines, the small dots, the drips. Flat sprayed "
+    "paint, no gloss, calmer and darker than bright letters sprayed over it later. No letters, no words, no tags, no "
+    "stars, no faces, no hearts, no body-like shapes."
+    + SAFE + DONE)
+
 if __name__ == "__main__":
     for job, text in JOBS.items():
         (HERE / f"brief-{job}.txt").write_text(text, encoding="utf-8")
