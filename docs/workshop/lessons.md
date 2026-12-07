@@ -168,6 +168,15 @@ mistake would be easy to make twice.
   text says "Failure" even for good pictures; check `IsLoaded` on a picture label instead.
 
 ## Making 3D models
+- **A see-through shell with a level inside: what the bottles taught** (2026-12-07, Twin Bottle Rockets): (1) a liquid
+  piece squashed toward the bottom comes out through the wall wherever the wall's bottom line rises (a shoulder): cut
+  the liquid there and draw that piece back toward the cut by the same factor, so its bottom line slides along itself;
+  narrow both about the bottle's own middle line just enough to stay inside the plastic; (2) everything sunk into a
+  see-through shell shows, so roots go in 4 px, not 15%, and nothing stands inside it; (3) `booster_kit.py` bakes
+  shadows per variant: every shell needs a variant above 0, and a liquid goes in another variant than its bottle or it
+  bakes black; (4) `sheet_tools.py numbers` takes each shell as a copy: a nub built as its own shell halves the
+  "parent's length" for every other card, so build it into the bottle's own rings; (5) the reviewer found the one real
+  fault on the preview at a low level, not on the full model: render the lowest and the half level before the pass.
 - **A booster from a model sheet in one session: what cost a round each** (2026-12-06, Balloon Booster): (1) a sheet's
   side view can draw a flat wire loop turned to face us, so its two arms look like two pieces: count wires and loops in
   the top view (I built two clip handles, the sheet has one); (2) `sheet_tools.py numbers` compares each piece's own box,
