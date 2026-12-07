@@ -1,10 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current beta handoff](handoff-2026-12-07-0027-beta-lane-balloon-in-game-bottles-uploaded-next-in-game.md)
+[Current beta handoff](handoff-2026-12-07-0120-beta-lane-bottles-in-game-caps-skinned-gush-built-next-play-check.md)
 
-START HERE: The Balloon Booster is in the game's files and Alan said "the baloon looked good". The Twin Bottle Rockets have their plan and preview OK'd and their picture, twelve pieces and skin copies uploaded (all approved); they are not in the game. Next: put the bottles in the game with their soda level (see-through bottles, soda falling with the tank); done when tests are green and Alan has seen it in Play on all six bodies. Then the gush of soda (3D preview with numbers first), and for all three: jets, sounds, names, frame rate.
+START HERE: The Twin Bottle Rockets are in the game's files with their soda level (checked in Play, 904 tests). On Alan's word the caps wear the skin (skin copy uploaded, approved) and the gush is built to his OK'd numbers; neither is in the open Studio or seen in Play yet (the skins lane's Play held Studio). Next: put both into Studio's Edit, run the tests (907 expected), check the caps under skins and the gush in a muted Play, show Alan pictures and a film. Then, for all three boosters: jets, sounds, names, frame rate.
 
-Previous: [handoff-2026-12-06-2320-beta-lane-balloon-built-uploaded-next-in-game.md](handoff-2026-12-06-2320-beta-lane-balloon-built-uploaded-next-in-game.md)
+Previous: [handoff-2026-12-07-0027-beta-lane-balloon-in-game-bottles-uploaded-next-in-game.md](handoff-2026-12-07-0027-beta-lane-balloon-in-game-bottles-uploaded-next-in-game.md)
 
 Skins lane -> handoff-2026-12-07-0035-skins-lane-four-rares-in-game-undersides-next.md
 ★ START HERE (skins): all four new Rares (Treasure Map, Cherry Blossom, Chrome, Graffiti) are in the game with their 199 R$ products off sale; the place is saved (version 1526). Alan in Play: a Rare's underside does not move ("it ruins the chrome effect, all skins suffer"). Next: give every Rare its moving layers underneath too (beats to Alan first), then read the slow load (29.5 s against 13 s) and look at Graffiti on other builds.
