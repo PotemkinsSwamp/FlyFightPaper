@@ -416,9 +416,11 @@ function SkinFit.plane(id, appearance, frame)
 	-- ponytail: each part's box top against the belly's middle, over the middle 60% of its length (the parts' ends round
 	-- off): within 0.04 of touching, mesh against mesh, on all 18 body and booster builds (2026-11-14). Read the meshes'
 	-- tops instead if a new booster's top isn't flat down its middle.
-	local lift
+	-- A booster with a strap (the Propeller) is lifted by the strap alone: its highest part is a blade tip behind the body.
+	local lift, strapped = nil, false
+	for _, part in boosters do strapped = strapped or string.find(part.Name, "-strap-", 1, true) ~= nil end
 	for _, part in boosters do
-		if string.match(part.Name, "%-tape$") then continue end
+		if string.match(part.Name, "%-tape$") or (strapped and not string.find(part.Name, "-strap-", 1, true)) then continue end
 		local lo, hi = box(part, frame)
 		local trim = (hi.Z - lo.Z) * 0.2
 		local y = belly(lo.Z + trim, hi.Z - trim)

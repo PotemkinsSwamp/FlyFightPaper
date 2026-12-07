@@ -28,7 +28,9 @@ function Spec.run()
 	swept.wings, swept.weapon_mounts[3] = "wings_4", "crayon"
 	local heavy = catalog:classLoadout("bomber", 99)
 	heavy.wings, heavy.utility = "wings_1", "boost_twin"
-	local builds = { fighter = catalog:classLoadout("fighter", 99), swept = swept, heavy = heavy }
+	local spool = catalog:classLoadout("fighter", 99) -- the Propeller Booster: lifted by its strap, not by a blade tip
+	spool.utility = "boost_spool"
+	local builds = { fighter = catalog:classLoadout("fighter", 99), swept = swept, heavy = heavy, spool = spool }
 	test("Holographic covers both faces of a real wing and taking it off restores its team marks", function()
 		local looks = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.PlaneLooks)
 		local world = Instance.new("WorldModel")
@@ -160,7 +162,8 @@ function Spec.run()
 				return low
 			end
 			local plain, plainParts = HitShapes.place(model.Appearance, frame, nil)
-			local move, gap, sunk, count = nil, math.huge, 0, 0
+			local move, gap, sunk, count, strapped = nil, math.huge, 0, 0, false
+			for _, part in parts do strapped = strapped or (part and string.find(part.Name, "^Booster.*%-strap%-") ~= nil) end
 			for i, part in parts do
 				if not string.match(part.Name, "^Booster") then continue end
 				count += 1
@@ -172,6 +175,7 @@ function Spec.run()
 				assert(same(pieces[i].CFrame, m * frame:ToObjectSpace(part.CFrame)), part.Name .. " hit shape not on the drawn booster")
 				assert(plainParts[i] == part and same(plain[i].CFrame, frame:ToObjectSpace(part.CFrame)), part.Name .. " moved without the skin")
 				if string.match(part.Name, "%-tape$") then continue end -- the strap wraps the body: its top tucks inside
+				if strapped and not string.find(part.Name, "-strap-", 1, true) then continue end -- a strapped booster touches by its strap
 				local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
 				for c = 0, 7 do
 					local corner = pieces[i].CFrame * (part.Size / 2 * Vector3.new(c % 2 * 2 - 1, math.floor(c / 2) % 2 * 2 - 1, math.floor(c / 4) * 2 - 1))
@@ -338,11 +342,13 @@ function Spec.run()
 			assert(count == want, count .. " guns of " .. want)
 		end)
 		if loadout.utility then test(name .. ": the booster rises or drops straight until its top touches the Dragon's belly", function()
-			local top, move = -math.huge, nil
+			local top, move, strapped = -math.huge, nil, false
+			for part in fitted.boosters do strapped = strapped or string.find(part.Name, "-strap-", 1, true) ~= nil end
 			for part, m in fitted.boosters do
 				assert(move == nil or same(m, move), "the booster's parts moved apart"); move = m
 				assert(same(m, CFrame.new(0, m.Y, 0)), part.Name .. " moved sideways or turned")
 				if string.match(part.Name, "%-tape$") then continue end
+				if strapped and not string.find(part.Name, "-strap-", 1, true) then continue end -- a strapped booster touches by its strap
 				local p = (m * frame:ToObjectSpace(part.CFrame)).Position
 				top = math.max(top, p.Y + part.Size.Y / 2)
 			end

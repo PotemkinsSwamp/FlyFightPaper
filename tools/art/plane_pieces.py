@@ -6,10 +6,13 @@ planes/uploads.json (MeshIds), planes/paper-sample + paper-set/uploads.json (pap
 Models are named after the catalog part id; children are MeshParts named after their FBX stem, positioned in the
 assembled plane frame. Weapons (launcher_<catalog id>) come from tools/art/weapons.py (assets/models/toys/weapon-*/
 pieces.json + upload.json), placed relative to the left slot's centre; each piece carries a Role attribute (and Pivot/
-Axis for moving parts) for the firing animations. Aircraft.luau clones them.
+Axis for moving parts) for the firing animations. Boosters rebuilt as their own models (BOOSTERS) come from their
+folder's pieces.json + uploads.json, pieces in the booster's own frame, with one Spot_<body> attribute per body.
+Aircraft.luau clones them.
 """
 import base64
 import json
+import math
 import struct
 from pathlib import Path
 
@@ -24,6 +27,8 @@ PARTS = {"body_standard": ["body-paper"], "nose_0": ["nose-paper", "nose-accent"
 WEAPONS = {"pellet": "pellet", "staple": "staple", "rubber": "gatling-b", "paperclip": "paperclip",
            "eraser": "eraser", "pencil": "pencil-b", "popper": "popper", "thumbtack": "thumbtack", "crayon": "crayon",
            "spitball": "spitball"}
+# Boosters rebuilt as their own models (tools/art/propeller_booster.py): catalog id -> folder under assets/models/planes.
+BOOSTERS = {"boost_spool": "booster-propeller"}
 CLEAR = .55        # a weapon piece named "clear" (the popper's tube, the pin tub, the cup lid) is see-through plastic
 TUBE_TOP = .41     # a hanging weapon's top sits where plane A's pellet tube top was, just under the wing
 WING_TOP = .63     # a weapon mounted on top (the paperclip rails) sits on the wing's upper face
@@ -42,7 +47,7 @@ SET = json.loads((PLANES / "set/parts.json").read_text(encoding="utf-8"))
 BOOSTER_DROP = {b: str(round(v[1] - SET["booster_body_pivots"]["body_standard"][1], 6)) for b, v in SET["booster_body_pivots"].items()}
 for e in SET["exports"]:
     exports[e["object"]] = e
-    if e["object"] in meshes: PARTS.setdefault(e["part"], []).append(e["object"])
+    if e["object"] in meshes and e["part"] not in BOOSTERS: PARTS.setdefault(e["part"], []).append(e["object"])
 # Left/right halves (tools/art/split_halves.py, named <stem>-L/-R): wings so a wide body slides them out to its sides;
 # body, nose, tail and booster so a free-for-all plane is red on the left and blue on the right.
 for e in json.loads((PLANES / "halves.json").read_text(encoding="utf-8"))["exports"]:
@@ -73,8 +78,10 @@ def attributes(**values):
 
 
 def mesh_part(name, size, position, color, region=None, mesh=None, attrs=None, material="SmoothPlastic", paint="", transparency=0,
-              flip=False):
+              flip=False, turn=0):
+    """`turn`: degrees about the plane's front-to-back line, seen from behind (a propeller's resting angle)."""
     r, g, b = color
+    c, s = (round(math.cos(math.radians(turn)), 6), round(math.sin(math.radians(turn)), 6)) if turn else (1, 0)
     x, y, z = position
     sx, sy, sz = size
     xml = f"""    <Item class="MeshPart" referent="{name}">
@@ -105,11 +112,11 @@ def mesh_part(name, size, position, color, region=None, mesh=None, attrs=None, m
           <X>{x}</X>
           <Y>{y}</Y>
           <Z>{z}</Z>
-          <R00>{1 if flip else -1}</R00>
-          <R01>0</R01>
+          <R00>{(1 if flip else -1) * c}</R00>
+          <R01>{(1 if flip else -1) * s}</R01>
           <R02>0</R02>
-          <R10>0</R10>
-          <R11>{-1 if flip else 1}</R11>
+          <R10>{(1 if flip else -1) * s}</R10>
+          <R11>{(-1 if flip else 1) * c}</R11>
           <R12>0</R12>
           <R20>0</R20>
           <R21>0</R21>
@@ -193,6 +200,28 @@ def weapon(folder):
     return xml, ",".join(str(v) for v in muzzle)
 
 
+def booster(cid, folder):
+    """A booster model from its own pieces: every piece wears the one picture and sits in the booster's own frame (x right,
+    y up, z back; Aircraft.build adds the body's Spot). The propeller rests turned. Only the first band is fitted, so
+    only it can be hit or crash (Alan 2026-12-06); the others wait in the Spare folder for the client to swap in."""
+    d = PLANES / folder
+    man = json.loads((d / "pieces.json").read_text(encoding="utf-8"))
+    up = json.loads((d / "uploads.json").read_text(encoding="utf-8"))
+    paint = f"""<Item class="SurfaceAppearance"><Properties><string name="Name">Paint</string>
+        <Content name="ColorMap"><url>rbxassetid://{up['picture']['color']}</url></Content></Properties></Item>"""
+    fitted, spare, band = "", "", False
+    for row in man["pieces"]:
+        attrs = {k: ",".join(str(v) for v in row[k]) if isinstance(row[k], list) else row[k]
+                 for k in ("Region", "Role", "Pivot", "Axis") if k in row}
+        xml = mesh_part(row["piece"], row["size"], row["centre"], [255, 255, 255], attrs=attrs, mesh=up[row["piece"]]["mesh"],
+                        paint=paint, turn=man["rest_degrees"] if row.get("Role") == "spin" else 0)
+        if row.get("Role") == "band" and band: spare += xml
+        else: fitted += xml
+        band = band or row.get("Role") == "band"
+    if spare: fitted += container("Folder", cid + "-spare", spare)
+    return container("Model", cid, fitted, {"Spot_" + b: point(v) for b, v in man["spots"].items()})
+
+
 # Wing attachment points (Alan, 2026-10-13; Aircraft.wingFit), right side, assembled frame before scale. Measured in
 # Blender by casting rays at the meshes: a body's points are the front and back ends of its flat side wall at mid
 # height; a wing's are its root's front and back corners just outside the centre saddle (x 1.32, root middle y .83).
@@ -217,6 +246,7 @@ for model, back in ROOTS.items():
 for model, drop in BOOSTER_DROP.items(): ATTACH.setdefault(model, {})["BoosterDrop"] = drop
 # Body models also carry how far below the standard spot their booster hangs (boosters are placed for the standard body).
 body = "".join(container("Model", model, "".join(piece(s) for s in stems), ATTACH.get(model)) for model, stems in PARTS.items())
+for cid, folder in BOOSTERS.items(): body += booster(cid, folder)
 for cid, folder in WEAPONS.items():
     xml, muzzle = weapon(folder)
     body += container("Model", f"launcher_{cid}", xml, dict(Muzzle=muzzle))
@@ -226,4 +256,4 @@ body += container("Folder", "Stickers", sticker_parts)
 xml = "<?xml version='1.0' encoding='utf-8'?>\n<roblox version=\"4\">\n" + container("Folder", "AircraftPieces", body) + "</roblox>\n"
 with open(OUT, "w", encoding="utf-8", newline="\r\n") as f:
     f.write(xml)
-print(f"wrote {OUT.relative_to(ROOT)}: models {', '.join(list(PARTS) + ['launcher_' + w for w in WEAPONS])}, stickers {', '.join(e['object'] for e in stickers['exports'])}")
+print(f"wrote {OUT.relative_to(ROOT)}: models {', '.join(list(PARTS) + list(BOOSTERS) + ['launcher_' + w for w in WEAPONS])}, stickers {', '.join(e['object'] for e in stickers['exports'])}")

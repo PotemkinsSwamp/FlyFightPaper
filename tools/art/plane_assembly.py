@@ -17,7 +17,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PLANES = ROOT / "assets/models/planes"
-FBX_DIRS = [PLANES / "paper-set", PLANES / "paper-sample"]
+# ponytail: a rebuilt booster's pieces come out upright (the propeller's resting turn in pieces.rbxmx is not carried here)
+FBX_DIRS = [PLANES / "booster-propeller", PLANES / "paper-set", PLANES / "paper-sample"]
 WEAPON_DIRS = {"pellet": "pellet", "staple": "staple", "rubber": "gatling-b", "paperclip": "paperclip", "eraser": "eraser",
                "pencil": "pencil-b", "popper": "popper", "thumbtack": "thumbtack", "crayon": "crayon", "spitball": "spitball"}
 ROOT_UNDER = {"wings_0": .78, "wings_1": .78, "wings_2": .78, "wings_3": .78, "wings_4": .67, "wings_5": .81}  # Aircraft.luau
@@ -141,10 +142,10 @@ def assemble(loadout, info=None):
             centre = add(mount(slot, wid), mul((side * at[0] * shrink, y, at[2] * shrink), factor * scale))
             put(f"Mount{slot}-{name}", "weapon", _fbx(name, wid), centre, mul(size, factor * shrink * scale))
     boost = loadout.get("utility")
-    if boost:
-        drop = float(battrs.get("BoosterDrop") or 0)
+    if boost:  # a rebuilt booster carries its own spot under each body; the older ones only hang lower (Aircraft.build)
+        spot = _vec(models[boost][0].get("Spot_" + body_id)) or (0, float(battrs.get("BoosterDrop") or 0), 0)
         for name, pos, size in models[boost][1]:
-            put(name, "booster", _fbx(name), mul(add(pos, (0, drop, 0)), factor), mul(size, factor))
+            put(name, "booster", _fbx(name), mul(add(pos, spot), factor), mul(size, factor))
     return pieces
 
 

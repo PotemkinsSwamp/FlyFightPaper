@@ -25,6 +25,51 @@ function Spec.run()
 	test("a shot passing above misses", function()
 		assert(cast(Vector3.new(0, 4, -30), Vector3.new(0, 0, 60)) == nil)
 	end)
+	test("the Propeller Booster sits at its measured spot on every body, rests at 45 degrees, and its spare bands are not on the plane", function()
+		local Root = game.ReplicatedStorage.FlyFightPaper
+		local Aircraft = require(Root.Shared.Aircraft)
+		local catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog))
+		-- How far the propeller's middle sits behind (+) or ahead of (-) the body's back end, studs at game size: measured
+		-- in Blender on the body meshes (docs/decisions/2026-12-06-boosters-become-balloon-propeller-bottle-rockets.md).
+		local BEHIND = { body_standard = 0.15, body_slim = 0.13, body_slim_mk2 = 0.13, body_heavy_mk2 = 0.22, body_heavy = -1.22, body_standard_mk2 = -0.77 }
+		local FITTED = { "stick", "tape", "strap-L", "strap-R", "wire", "propeller", "band-tight" }
+		for bodyId, behind in BEHIND do
+			local loadout = catalog:starterLoadout()
+			loadout.body, loadout.utility = bodyId, "boost_spool"
+			local built = Instance.new("Model")
+			local root = Instance.new("Part")
+			root.Name, root.Anchored, root.CFrame, root.Parent = "Root", true, CFrame.new(5, 80, 9) * CFrame.Angles(0.2, -0.7, 0.1), built
+			assert(Aircraft.build(built, loadout, catalog, true))
+			local frame, back, count = root.CFrame, -math.huge, 0
+			for _, part in built.Appearance:GetChildren() do
+				if string.match(part.Name, "^body") then back = math.max(back, frame:PointToObjectSpace(part.Position).Z + part.Size.Z / 2) end
+				if string.match(part.Name, "^Booster") then count += 1 end
+			end
+			local at = {}
+			for _, name in FITTED do at[name] = frame:ToObjectSpace(assert(built.Appearance:FindFirstChild("Booster-boost_spool-" .. name), bodyId .. " has no " .. name).CFrame) end
+			assert(count == #FITTED, bodyId .. ": " .. count .. " booster parts")
+			assert(math.abs(at.propeller.Z - back - behind) < 0.03, bodyId .. ": propeller " .. (at.propeller.Z - back) .. " behind the body's end, not " .. behind)
+			local axis, angle = at.stick:ToObjectSpace(at.propeller):ToAxisAngle()
+			assert(math.abs(math.abs(axis.Z) - 1) < 1e-3 and math.abs(angle - math.rad(45)) < 1e-3, bodyId .. ": propeller rests at " .. math.deg(angle))
+			-- Free-for-all: the strap's left half is red and its right half blue, like the paper; nothing else is tinted.
+			for name, colour in { ["strap-L"] = Aircraft.colours(nil, "x-L").paper, ["strap-R"] = Aircraft.colours(nil, "x-R").paper, stick = Color3.new(1, 1, 1) } do
+				local part = built.Appearance["Booster-boost_spool-" .. name]
+				assert(part.Color == colour and part:FindFirstChildOfClass("SurfaceAppearance").Color == colour, bodyId .. ": " .. name .. " is the wrong colour")
+			end
+			-- What can be hit or crash: the fitted pieces only.
+			local shapes, parts = HitShapes.place(built.Appearance, frame, nil)
+			local hit = 0
+			for i, shape in shapes do
+				if string.match(parts[i].Name, "^Booster") then
+					hit += 1
+					assert(shape.Size == parts[i].Size and (shape.CFrame.Position - frame:ToObjectSpace(parts[i].CFrame).Position).Magnitude < 1e-3)
+				end
+				shape:Destroy()
+			end
+			assert(hit == #FITTED, bodyId .. ": " .. hit .. " booster hit shapes")
+			built:Destroy()
+		end
+	end)
 	HitShapes.forget(plane)
 	model:Destroy()
 	return result

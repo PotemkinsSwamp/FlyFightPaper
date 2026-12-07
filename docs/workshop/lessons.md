@@ -488,6 +488,17 @@ mistake would be easy to make twice.
   that I had passed twice.
 
 ## Studio and the place file
+- **With Rojo off, Studio also misses generated files and art, not only the script you are editing (2026-12-06).** The
+  open place had last session's `SkinPieces`/`SkinPictures` and none of the 104 new skin looks, so a printed skin left
+  the new booster bare. Before a Play check, compare every script's byte count in Studio with the repo's (line ends
+  as LF) and count each `SkinLooks` folder against `skin-looks.rbxmx`. A new mesh model from `pieces.rbxmx` goes into
+  Edit with `AssetService:CreateMeshPartAsync` per piece (a throwaway script that reads the file writes the commands).
+- **Many Play pictures for almost no tokens (2026-12-06):** `tools/studio_cli.py screen_capture` saves the picture to
+  disk. Build every case as an anchored preview plane high above the map (`Aircraft.build(..., true)`,
+  `PlaneLooks.dressPreview`), aim the camera from a render step that reads workspace attributes, put a plain card
+  behind the subject, shoot each case to a file and tile them with PIL: 168 shots became 13 sheets.
+- **`skin_sheet.py` stops at its 98-piece check since the Spool Booster's old pieces left `pieces.rbxmx` (2026-12-06).**
+  It only remakes the printed copies of every piece; fix its count when the last old booster goes.
 - **Hiding a plane on one screen misses what's drawn beside it** (launch throw, 2026-12-03): setting
   LocalTransparencyModifier on the plane's parts leaves the guns' moving pieces (`WeaponMotion` copies in
   `workspace.WeaponMotion`) and the trail (`PlaneTrails`) showing, and setting it back to 0 uncovers the parts a shape

@@ -1,7 +1,7 @@
 # The three boosters become a balloon rocket, a rubber-band propeller and twin bottle rockets
 
 **Decided:** 2026-12-06 (Alan, streak-save session)
-**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded (not in the game yet)
+**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded; in the game's files at rest (no spin or band change yet)
 
 ## Decision
 - **Elastic Booster → Balloon Booster:** a balloon taped under the plane on a drinking straw (the school science trick);
@@ -66,6 +66,13 @@
 - **Shots and crashes (Alan, 2026-12-06):** the Propeller Booster counts as part of the plane the way today's boosters
   do: its sticks, strap, tape, wire, the tight band and the propeller in its resting pose can be hit and can crash; the
   two bands that are not showing do not count.
+- **How the bands swap (my method, 2026-12-06):** the plane itself carries only the tight band; the medium and slack
+  bands wait in the booster model's spare folder and each player's screen will draw them in the tight one's place. So
+  the server never has a hidden band to hit or crash into.
+- **Open for Alan, seen in Play 2026-12-06:** under a whole-shape skin the booster hangs by its strap from the skin's
+  belly. Spinning, the blades would reach 0.11 to 0.13 studs into the Dragon's belly on the two gunships and just touch
+  the Stealth's; hanging it lower there would leave the strap floating by as much. Under the Shark Jet no booster
+  shows at all, old or new: that skin's belly line is wrong, a fault from before this change.
 
 ## Why
 Alan, on the product pictures: "what are those things? They do not look like something that gives boost"

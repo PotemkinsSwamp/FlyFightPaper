@@ -234,9 +234,13 @@ function Aircraft.build(model,loadout,catalog,preview)
  end end
  local booster=loadout.utility and pieces and pieces:FindFirstChild(loadout.utility)
  if booster then
-  -- Modelled under the standard body; other bodies say how much lower theirs hangs.
-  local drop=tonumber(pieces[loadout.body]:GetAttribute("BoosterDrop") or 0) or 0
-  for _,child in ipairs(booster:GetChildren()) do if child:IsA("MeshPart") then put(child,"Booster-"..child.Name,(child.Position+Vector3.new(0,drop,0))*factor,child.CFrame.Rotation) end end
+  -- A rebuilt booster (the Propeller) is modelled about its own front tip and carries its measured spot under each
+  -- body. The older ones are modelled under the standard body; other bodies say how much lower theirs hangs.
+  -- Only its direct pieces are fitted: bands waiting in its Spare folder are not part of the plane, so they can't be
+  -- hit or crash (Alan 2026-12-06).
+  local x,y,z=string.match(booster:GetAttribute("Spot_"..loadout.body) or "","([^,]+),([^,]+),([^,]+)")
+  local spot=x and Vector3.new(tonumber(x),tonumber(y),tonumber(z)) or Vector3.new(0,tonumber(pieces[loadout.body]:GetAttribute("BoosterDrop") or 0) or 0,0)
+  for _,child in ipairs(booster:GetChildren()) do if child:IsA("MeshPart") then put(child,"Booster-"..child.Name,(child.Position+spot)*factor,child.CFrame.Rotation) end end
  elseif equipment and loadout.utility and equipment:FindFirstChild(loadout.utility) then
   local template=equipment[loadout.utility]
   put(template,"Booster",Vector3.new(0,.9,2.4)*factor,template.CFrame.Rotation)
