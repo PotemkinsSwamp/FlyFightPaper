@@ -309,6 +309,12 @@
   raised blue panel and dark tip, each overlapping the edge of what it lies on and touching its neighbours; bolts on
   top; the same on the fins, nose and shoulders; the vent a real glowing recess under real slats; the bottom built from
   the sheet's bottom view.
+- **Mech, which ball is right (Alan, 2026-12-07).** In the sheet's three-quarter view the two sides differ. The good
+  one is the side where "you can see the vent and then the ball, kind of in that pocket by that layer of metal plates,
+  that's the spot we want. You need to mirror that": the NEAR side of that picture (the plane's left; it sits at the
+  right of the picture), the ball right behind the vent, against the rail, tucked under the front of the shoulder
+  plates. The far side's ball, out on the wing, "is in like a horrible spot ... poorly generated": never built from.
+  "Cut the plane in half and mirror the left side": the near half of that picture is the reference for both sides.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
