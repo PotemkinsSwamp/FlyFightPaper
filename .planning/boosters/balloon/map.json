@@ -321,10 +321,10 @@
   },
   {
    "id": 6,
-   "name": "binder clip body (black folded steel; 0.51 long x 0.35 wide x 0.29 tall)",
+   "name": "binder clip body (black folded steel; 0.51 long x 0.35 wide x 0.34 tall)",
    "kind": "thick plate",
    "count": 1,
-   "note": "sits on the neck behind the straw's end, pinching it",
+   "note": "sits on the neck behind the straw's end, pinching it; a rolled edge along the top's front and back, corners cut",
    "marks": {
     "side": [
      [
@@ -357,7 +357,7 @@
    "size": [
     110,
     76,
-    62
+    73
    ]
   },
   {

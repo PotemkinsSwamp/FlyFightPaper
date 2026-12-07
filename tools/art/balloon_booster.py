@@ -38,10 +38,10 @@ K = Booster("balloon", PARTS, {"balloon": 1, "neck": 2, "straw": 3, "tape": 4, "
 FULL, SACK = 1, 2               # variants: the blown-up balloon, the limp one that takes its place near empty
 
 # 1 -- the balloon: an egg, fat end forward. Per station along it (side view px): its top and bottom lines (the top lies
-#      flat under the straw from 300 to 600; hidden there, it is the straw's underside less 2 px) and its half width
+#      flat under the straw from 330 to 625; hidden there, it is the straw's underside less 1 px, so no daylight shows between them) and its half width
 #      (top view, stretched to the side view's length). Each section is an ellipse; the last one is the neck's start.
 XS = [205.6, 207, 209, 212, 216, 222, 230, 240, 255, 275, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600, 625, 645, 660, 672, 682, 690]
-TOP = [362, 343, 334, 325, 314, 303, 290, 266, 249, 245, 243, 243, 243, 243, 243, 243, 243, 243, 243, 243, 243, 244, 247, 256, 268, 279, 290]
+TOP = [362, 343, 334, 325, 314, 303, 290, 270, 254, 247, 244, 242.5, 242.5, 242.5, 242.5, 242.5, 242.5, 242.5, 242.5, 242.5, 242.5, 242.5, 243.5, 249, 262, 276, 290]
 BOT = [378, 397, 405, 414, 423, 435, 447, 459, 473, 488, 501, 513, 520, 524, 525, 523, 519, 511, 501, 486, 465, 439, 407, 378, 362, 354, 350]
 HALF = [9, 24.5, 33, 43, 51, 63, 76, 88, 103.5, 118.5, 133.5, 146.5, 154.5, 160.5, 163, 163.5, 160, 155, 146, 133.5, 115, 93.5, 71, 52, 42, 35, 31]
 SIDES = 28
@@ -62,13 +62,13 @@ ANCHOR, NECK_AT = 247.0, 320.0  # the shrinking balloon keeps its top-back point
 RISE = (NECK_AT - ANCHOR) * (1 - 0.15 ** (5 / 12))             # how far the neck has risen when the limp balloon takes over (15% of the tank): the knot and clip stay there
 def sack_x(x): return 690 - (690 - x) * SACK_LEN
 def sack_t(x): return (x - XS[0]) / (690 - XS[0])
-def wrinkle(a, t): return 0.08 * math.sin(3 * a + 7 * t) + 0.05 * math.sin(5 * a - 13 * t)        # ridges along the sack, slowly twisting
+def wrinkle(a, t): return 0.06 * math.sin(3 * a + 7 * t) + 0.04 * math.sin(5 * a - 13 * t)        # ridges along the sack, slowly twisting
 K.variant = SACK
 rings = []
 for x, top, bot, half in list(zip(XS, TOP, BOT, HALF))[::2]:    # seen for a moment: half the rings, 16 sides
     t = sack_t(x); grip = min(1, (1 - t) / 0.08, t / 0.04)                    # smooth where it meets the neck and at its front tip
     top2 = TOPLINE + (top - TOPLINE) * 0.45
-    bot2 = top2 + max(4.0, (bot - top) * SACK_TALL * (1 + 0.22 * math.sin(9 * t + 1) * grip)) + 10 * math.sin(math.pi * t)
+    bot2 = top2 + max(4.0, (bot - top) * SACK_TALL * (1 + 0.22 * math.sin(9 * t + 1) * grip)) + 15 * math.sin(math.pi * t ** 0.8)
     if t > 0.93: top2, bot2 = top - RISE + (top2 - top + RISE) * (1 - t) / 0.07, bot - RISE + (bot2 - bot + RISE) * (1 - t) / 0.07   # its neck end: the full balloon's, risen
     half2 = half * (SACK_WIDE * (1 + 0.18 * math.sin(11 * t + 2.3) * grip) if t < 0.93 else SACK_WIDE + (1 - SACK_WIDE) * (t - 0.93) / 0.07)
     rings.append(section(sack_x(x), top2, bot2, half2, lambda a, t=t, g=grip: 1 + g * wrinkle(a, t), 16))
@@ -82,8 +82,8 @@ def lathe(xs, rs, zc, sides, name):
 # 2 -- the neck: two knot rings and a flared lip with a dimple in its end, its front sunk into the balloon's back
 NECK_Z = NECK_AT
 if K.want("neck"):
-    lathe([680, 688, 692, 698, 704, 708, 712, 719, 726, 731, 739, 748, 758, 767, 771, 773, 771, 765],
-          [20, 23, 26.5, 28.5, 26.5, 22, 26.5, 28.5, 26, 19, 24, 31.5, 36.5, 38, 36.5, 32, 24, 11], NECK_Z, 14, "neck")
+    lathe([680, 688, 692, 698, 704, 708, 712, 719, 726, 731, 739, 748, 758, 766, 771, 774, 775, 773, 768],
+          [20, 23, 26.5, 28.5, 26, 19.5, 26, 28.5, 25.5, 18, 24, 31.5, 36.5, 38.5, 38, 35, 29, 19, 8], NECK_Z, 18, "neck")
 
 # 3 -- the drinking straw: 423 px long, 49 across, lying on the balloon's top (2 px sunk in); a real hole in its front end
 STRAW_R, HOLE_R = 24.5, 14.0
@@ -98,10 +98,11 @@ def surface(x, y):
 #      (123 px across); where the side view puts them, the length the top view sees flat
 if K.want("tape"):
     for xc in (377.5, 584.0):
-        r = STRAW_R + 5.0; down = [(y, surface(xc, y) - 4.5) for y in (61.5, 44)]            # mid-thickness: 1.5 px sunk into straw and balloon
-        arc = [(r * math.cos(math.radians(a)), NY - r * math.sin(math.radians(a))) for a in range(-15, 196, 15)]
-        path = down + arc + [(-y, z) for y, z in down[::-1]]
-        K.strip([(X(xc), U(y), Z(z)) for y, z in path], [U(24.5)] * len(path), [U(6.5)] * len(path), "tape", across=True)
+        r = STRAW_R + 5.0; down = [(y, surface(xc, y) - 4.5) for y in (63, 52, 42)]          # mid-thickness: 1.5 px sunk into straw and balloon
+        arc = [(r * math.cos(math.radians(a)), NY - r * math.sin(math.radians(a))) for a in range(-30, 211, 20)]
+        path = catmull(down + arc + [(-y, z) for y, z in down[::-1]], 2)                     # one strip, bent smoothly over the straw
+        wide = [U(24.5 + 4.5 * min(1.0, max(0.0, (abs(y) - 30) / 30))) for y, _ in path]     # pressed down wider where it sticks to the balloon
+        K.strip([(X(xc), U(y), Z(z)) for y, z in path], wide, [U(6.5)] * len(path), "tape", across=True)
 
 # 5 -- the blue paper strap: a folded bridge ACROSS the straw (Alan's ruling: the straw runs through it and its walls
 #      come down to the balloon). Flat top 100 x 64 px where the side view draws it (113), walls leaning out to feet
@@ -113,17 +114,21 @@ if K.want("strap"):
     K.strip([(X(STRAP_X), U(y), Z(z)) for y, z in path], [U(70), U(50), U(50), U(70)], [U(10)] * 4, "strap", across=True)
 
 # 6 -- the binder clip's body: black folded steel 76 px across, the side view's outline (110 long, about 62 tall, its
-#      top leaning down to the back), sitting on the neck's rings behind the straw's end, 8 px sunk onto them
+#      top leaning down to the back) with corners cut and a rolled edge along the top's front and back (where the
+#      handle hooks in), sitting on the neck's rings behind the straw's end, 8 px sunk onto them
+CLIP_TOP = lambda x: 232 + (x - 675) * 12 / 81                  # the flat of its top between the two rolls (sheet px, down the page)
 if K.want("clip"):
-    side = [(660, 230), (768, 246), (764, 298), (672, 300)]
+    side = [(660, 238), (661, 231), (664, 226), (669, 225), (673, 228), (675, 232), (756, 244), (758, 240), (762, 238), (766, 240), (769, 244),
+            (769, 250), (766, 292), (762, 300), (674, 300), (668, 294)]
     K.loft([[(X(x), U(y), Z(z)) for x, z in side] for y in (-38, 0, 38)], "clip")
 
 # 7 -- the clip's wire handle: ONE loop lying flat on the body's top, as the top view draws it (arms 56 apart at the
 #      hinge, a slight waist, a round eye 52 across at the back), 12 px wire. The side view shows its two arms one over
-#      the other because it draws the loop turned to face us; the arms' ends go down into the body's top.
+#      the other because it draws the loop turned to face us. Its arms' ends go into the front roll; it lies on the top
+#      (2 px sunk) and its eye rests on the back roll.
 if K.want("handle"):
-    plan = [(2, 28, 240), (4, 28, 228), (30, 27, 229), (52, 23, 229), (64, 20, 228), (72, 23, 228), (84, 26, 228), (95, 17, 227), (99, 0, 226)]   # px back from 668, off the middle, down the page
-    half = [(668 + dx, y, z) for dx, y, z in plan]
+    plan = [(2, 28, 234), (9, 28, None), (30, 27, None), (52, 23, None), (64, 20, None), (72, 23, None), (84, 26, 236), (95, 17, 233), (99, 0, 233)]   # px back from 668, off the middle, down the page
+    half = [(668 + dx, y, CLIP_TOP(668 + dx) - 4 if z is None else z) for dx, y, z in plan]
     K.tube([(X(x), U(y), Z(z)) for x, y, z in catmull(half + [(x, -y, z) for x, y, z in half[-2::-1]], 2)], U(6), 6, "handle")
 
 K.finish(shrink={SACK: 0.8})                                    # the limp balloon is seen for a moment: a little less picture
@@ -139,11 +144,13 @@ def balloon_paint(P, c, sack):
     zp = NY - P[:, 2] * L; a = np.arctan2(P[:, 1] * L, cz - zp)                              # 0 at the crest, +-pi at the bottom
     low = np.clip((np.abs(a) - 1.9) / 1.0, 0, 1); c = c * (1 - 0.17 * low * low * (3 - 2 * low))[:, None]   # the sheet's darker underside (204 against 248)
     if sack:
-        fine = np.clip((np.sin(13 * a + 5 * t + 1.5 * np.sin(9 * t)) - 0.55) / 0.45, 0, 1)   # slack rubber: many fine wrinkle lines along it, wandering a little
-        c = c * (0.94 - 0.20 * fine)[:, None]
+        f1 = np.sin(11 * a + 6 * t + 2.0 * np.sin(7 * t + a)); f2 = np.sin(17 * a - 9 * t + 1.3 * np.sin(11 * t))   # slack rubber: creases of two sizes
+        fine = np.clip((np.maximum(f1, 0.8 * f2) - 0.5) / 0.5, 0, 1) * (0.6 + 0.4 * np.sin(23 * t + 2 * a))             # wandering along it, some deep, some faint
+        c = c * (0.94 - 0.22 * fine)[:, None]
     else:
-        streak = np.exp(-((np.abs(a) - 0.72 - 1.2 * (t - 0.15) ** 2 / 0.02 * 0.05) / 0.075) ** 2) * np.clip((t - 0.035) / 0.04, 0, 1) * np.clip((0.27 - t) / 0.05, 0, 1)
-        c = c + 0.62 * streak[:, None] * (1 - c)                                             # the soft light streak on each shoulder
+        streak = np.exp(-((np.abs(a) - 0.80) / 0.11) ** 2) * np.clip((t - 0.03) / 0.04, 0, 1) * np.clip((0.34 - t) / 0.07, 0, 1)
+        dot = np.exp(-((np.abs(a) - 1.15) / 0.07) ** 2 - ((t - 0.085) / 0.03) ** 2)
+        c = c + 0.75 * np.maximum(streak, dot)[:, None] * (1 - c)                           # the sheet's light streak on each shoulder, and the small one under it
     gather = np.clip((t - 0.80) / 0.17, 0, 1)                                               # creases gathering into the neck
     return c * (1 - 0.22 * gather * np.clip((np.cos(9 * a + 2 * np.sin(3 * a)) - 0.72) / 0.28, 0, 1))[:, None]
 
@@ -151,7 +158,7 @@ def colour(nm, fi, P, c):
     n = K.FN[fi]
     if nm == "balloon": return balloon_paint(P, c, K.variants[fi] == SACK)
     if nm == "neck":                                            # the lip's creases run on from the balloon's
-        a = np.arctan2(P[:, 1] * L, NECK_Z - (NY - P[:, 2] * L)); lip = np.clip((P[:, 0] * L + NX - 731) / 10, 0, 1)
+        a = np.arctan2(P[:, 1] * L, NECK_Z - (NY - P[:, 2] * L)); lip = np.clip((P[:, 0] * L + NX - 731) / 10, 0, 1) * np.clip((768 - P[:, 0] * L - NX) / 6, 0, 1)   # on the flare, not on its end
         return c * (1 - 0.11 * lip * np.clip((np.cos(7 * a) - 0.72) / 0.28, 0, 1))[:, None]
     if nm == "straw":
         xp = P[:, 0] * L + NX; rad = np.hypot(P[:, 1], P[:, 2]) * L; a = np.arctan2(P[:, 1], P[:, 2])
