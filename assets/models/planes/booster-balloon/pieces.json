@@ -27,7 +27,7 @@
     2.0432
    ],
    "triangles": 1508,
-   "skin": true,
+   "skin": false,
    "Role": "tank"
   },
   {
@@ -43,7 +43,7 @@
     1.4711
    ],
    "triangles": 444,
-   "skin": true,
+   "skin": false,
    "Role": "limp"
   },
   {
@@ -59,7 +59,7 @@
     0.4007
    ],
    "triangles": 680,
-   "skin": true,
+   "skin": false,
    "Role": "rider"
   },
   {

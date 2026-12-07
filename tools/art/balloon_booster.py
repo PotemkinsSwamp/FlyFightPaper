@@ -178,8 +178,8 @@ ROBLOX = next((a[9:] for a in ARGS if a.startswith("--roblox=")), None)
 if ROBLOX and ONLY is None:
     is_ = lambda *names: np.isin(K.PART, [PARTS.index(n) for n in names]); v = K.variants
     K.roblox(ROBLOX, "boost_band", 2.40,
-             [("balloon", is_("balloon") & (v == FULL), 0, dict(Role="tank"), "wrap"), ("balloon-limp", is_("balloon") & (v == SACK), 0, dict(Role="limp"), "wrap"),
-              ("neck", is_("neck"), 0, dict(Role="rider"), "wrap"), ("clip", is_("clip", "handle"), 0, dict(Role="rider"), False),
+             [("balloon", is_("balloon") & (v == FULL), 0, dict(Role="tank"), False), ("balloon-limp", is_("balloon") & (v == SACK), 0, dict(Role="limp"), False),
+              ("neck", is_("neck"), 0, dict(Role="rider"), False), ("clip", is_("clip", "handle"), 0, dict(Role="rider"), False),
               ("straw", is_("straw"), 0, {}, False), ("tape", is_("tape"), 0, {}, False),
               ("strap-L", is_("strap"), 1, dict(Region="paper"), True), ("strap-R", is_("strap"), -1, dict(Region="paper"), True)],
              dict(top="strap", strap_top=round(float(K.V[K.T[is_("strap")]][..., 2].max()) * 2.40, 4), strap_z=round(X(STRAP_X) * 2.40, 4),

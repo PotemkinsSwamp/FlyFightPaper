@@ -34,6 +34,8 @@
   - Each booster gets its own boost sound: three licensed choices each for Alan.
 - **Skins (Alan):** the skin's pattern goes on the balloon, the bottle labels, the propeller, the wooden stick and the
   blue strap; the straw, binder clip, rubber band, bottles, caps, fins, tape and soda keep their own colours.
+  **The balloon does not wear a skin (Alan, 2026-12-06, on a preview of it in Checkered Flag and Flame Decals: "the
+  balloon shouldn't skin"):** the balloon, its limp twin and its neck stay red; the strap's two halves still wear the skin.
 - **The propeller's measured plan (Alan OK'd, 2026-12-06;** piece map, cards and pictures in
   `.planning/boosters/propeller/`): 11 pieces built to the sheet's side and top views. At today's booster spot the top
   blade cut into the belly on four of six bodies, so (Alan's idea) the propeller sits **just behind the body's back
@@ -91,8 +93,8 @@
 - **The painted balloon (Alan, 2026-12-06, on the Blender preview** `.planning/boosters/balloon/preview/for-alan-1.jpg`
   and `for-alan-2.jpg`): "yes, go ahead with the upload". Its picture and eight pieces are uploaded (9 files, all
   approved; ids in `assets/models/planes/booster-balloon/uploads.json`): balloon, limp balloon, neck, clip (body and
-  wire), straw, tape and the strap's two halves (team colours). A skin's pattern goes on the balloons, the neck and the
-  strap halves: those five skin copies are made but not uploaded (their own go). One reviewer pass before he saw it
+  wire), straw, tape and the strap's two halves (team colours). A skin's pattern goes on the strap halves only (Alan's later ruling, under
+  "Skins"): those two skin copies are made but not uploaded (their own go). One reviewer pass before he saw it
   ("fix first": the clip's wire floating, a plain box for the clip, no shine on the balloon); fixed, not reviewed
   again. Left as it is: seen from straight above, the strap shows two notches where the straw passes (hidden against
   the belly in play).
