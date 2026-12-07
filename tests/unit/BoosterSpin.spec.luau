@@ -1,5 +1,5 @@
 -- The Propeller Booster's motion numbers (BoosterSpin): full speed while boosting, a wind-down that ends on the resting
--- pose, one backward twirl on a top-up, and the band by tank thirds; the Balloon's sizes and puff; the Bottles' soda level.
+-- pose, one backward twirl on a top-up, and the band by tank thirds; the Balloon's sizes and puff; the Bottles' soda level and their gush.
 local Spin = require(game.ReplicatedStorage.FlyFightPaper.Shared.BoosterSpin)
 local Suite = require(script.Parent.Parent.fixtures.Suite)
 local Spec = {}
@@ -101,6 +101,53 @@ function Spec.run()
 		assert(math.abs(most - 0.7) < 0.005, "sloshed to " .. most)
 		assert(last == 0.6, "settled at " .. last)
 		assert(Spin.soda(soda, 0.98, 1.1) == 1)
+	end)
+	test("a gush is 44 balls a cap inside an 18 degree cone, born across the burst, about half of them foam", function()
+		local G, balls = Spin.GUSH, Spin.gushBalls(1)
+		local foam = 0
+		assert(#balls == 44)
+		for i, ball in balls do
+			assert(ball.born >= 0 and ball.born <= G.burst, "born at " .. ball.born)
+			assert(math.abs(ball.way.Magnitude - 1) < 1e-4 and ball.way.Z >= math.cos(math.rad(G.cone)) - 1e-6, "ball " .. i .. " leaves the cone")
+			assert(ball.life >= G.life[1] and ball.life <= G.life[2])
+			foam += ball.foam and 1 or 0
+		end
+		assert(foam >= 11 and foam <= 29, foam .. " foam balls")
+		local again = Spin.gushBalls(1)
+		assert(again[7].born == balls[7].born and again[7].way == balls[7].way) -- the same gush on every screen
+	end)
+	test("the gush is a bottle length out in a tenth of a second, never past two, and gone in half a second", function()
+		local BOTTLE, balls = 2.44, Spin.gushBalls(2)
+		local function furthest(t)
+			local far = 0
+			for _, ball in balls do
+				local out, fell, wide, long = Spin.gushBall(ball, t)
+				if out then
+					far = math.max(far, out)
+					assert(wide > 0 and wide <= Spin.GUSH.big + 1e-6 and long >= wide and fell < 0.2, "at " .. t .. ": " .. wide .. ", " .. long .. ", " .. fell)
+				end
+			end
+			return far
+		end
+		assert(furthest(0.1) > 0.8 * BOTTLE, "only " .. furthest(0.1) .. " studs out at 0.1 s")
+		for t = 0, 0.6, 1 / 120 do assert(furthest(t) < 2 * BOTTLE, furthest(t) .. " studs out at " .. t) end
+		assert(furthest(Spin.GUSH_OVER) == 0 and Spin.GUSH_OVER <= 0.5)
+		local out, _, wide, long = Spin.gushBall({ born = 0, life = 0.2, speed = 36 }, 0)
+		assert(out == 0 and wide == Spin.GUSH.small and math.abs(long / wide - Spin.GUSH.stretch) < 1e-6) -- a jet at the cap
+	end)
+	test("a gush starts when a boost starts with soda in the tank, plays out, and comes again on the next boost", function()
+		local state = Spin.new()
+		assert(Spin.gush(state, DT, true, 1) == nil) -- first seen mid-boost: nothing
+		assert(Spin.gush(state, DT, false, 1) == nil)
+		assert(Spin.gush(state, DT, true, 0) == nil) -- an empty tank: nothing
+		assert(Spin.gush(state, DT, false, 0.5) == nil)
+		assert(Spin.gush(state, DT, true, 0.5) == 0)
+		local frames = 0
+		while Spin.gush(state, DT, frames < 5, 0.5) do frames += 1; assert(frames < 60) end -- let go after five frames: it plays out
+		assert(math.abs(frames * DT - Spin.GUSH_OVER) < 0.03, "ran " .. frames * DT .. " s")
+		assert(Spin.gush(state, DT, true, 0.4) == 0) -- the next boost
+		assert(Spin.gush(state, DT, true, 0.4) > 0 and Spin.gush(state, DT, false, 0.4) > 0)
+		assert(Spin.gush(state, DT, true, 0.4) == 0) -- let go and pressed again mid-gush: it starts over
 	end)
 	return result
 end

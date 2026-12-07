@@ -79,4 +79,64 @@ function Spin.soda(soda, share, bulge)
 	return level, math.min(1, math.sqrt(math.max(0, soda.inside ^ 2 - (soda.bottom * (1 - level)) ^ 2)) / soda.radius)
 end
 
+-- The Twin Bottle Rockets' gush (Alan 2026-12-07: "a gush in a cone like there's pressure", not a dribble and not a
+-- trail): when a boost starts, each cap sprays balls of soda and foam at a steady rate, then the pressure cuts off.
+-- Sizes are studs on the Classic Fold (GUSH.body: its factor); BoosterMotion scales them to the plane.
+Spin.GUSH = {
+	body = 1.1,
+	balls = 44, -- a bottle
+	foam = 0.45, -- the share that is white foam, more of it toward the cone's edge
+	burst = 0.28, -- seconds the pressure lasts
+	speed = 36, -- studs a second out of the cap
+	drag = 8, -- the air stops them fast: one bottle length out after a tenth of a second, never past two
+	cone = 18, -- degrees off straight back, at most
+	small = 0.24, big = 0.36, -- a ball's width at the cap and at its widest
+	life = { 0.12, 0.22 }, -- seconds a ball lasts: it swells, then shrinks to nothing
+	fall = 6, -- studs a second squared: pressure shapes it, not gravity
+	stretch = 3.5, stretchFor = 0.12, -- at the cap a ball is this much longer than wide, so they run together into a jet
+}
+Spin.GUSH_OVER = Spin.GUSH.burst + Spin.GUSH.life[2] -- seconds after which nothing of a gush is left
+
+-- One cap's balls, the same on every screen for a seed: { born, way (unit: z straight back, x and y across), speed,
+-- life, foam }.
+function Spin.gushBalls(seed)
+	local G, rng, balls = Spin.GUSH, Random.new(seed), {}
+	for i = 1, G.balls do
+		local edge = math.sqrt(rng:NextNumber())
+		local tilt, turn = math.rad(G.cone) * edge, rng:NextNumber(0, 2 * math.pi)
+		balls[i] = {
+			born = G.burst * (i - 1 + rng:NextNumber()) / G.balls,
+			way = Vector3.new(math.sin(tilt) * math.cos(turn), math.sin(tilt) * math.sin(turn), math.cos(tilt)),
+			speed = G.speed * rng:NextNumber(0.85, 1.1),
+			life = rng:NextNumber(G.life[1], G.life[2]),
+			foam = rng:NextNumber() < G.foam * (0.5 + edge),
+		}
+	end
+	return balls
+end
+
+-- A ball `t` seconds into its gush: how far out along its way, how far it has fallen, its width and its length.
+-- Nothing before it is born or after it is gone.
+function Spin.gushBall(ball, t)
+	local G, age = Spin.GUSH, t - ball.born
+	if age < 0 or age >= ball.life then return nil end
+	local part = age / ball.life
+	local wide = (G.small + (G.big - G.small) * math.min(1, part / 0.5)) * (1 - math.max(0, (part - 0.5) / 0.5) ^ 2)
+	return ball.speed / G.drag * (1 - math.exp(-G.drag * age)), 0.5 * G.fall * age * age, wide,
+		wide * (1 + (G.stretch - 1) * math.max(0, 1 - age / G.stretchFor))
+end
+
+-- One frame on: seconds into the plane's gush, or nil when none is showing. A gush starts the frame a boost starts
+-- with soda in the tank (not on a plane first seen mid-boost) and plays out even if the boost is let go.
+function Spin.gush(state, dt, boosting, share)
+	local started = boosting and state.boosted == false and share > 0
+	state.boosted = boosting
+	if started then state.gush = 0
+	elseif state.gush then
+		state.gush += dt
+		if state.gush >= Spin.GUSH_OVER then state.gush = nil end
+	end
+	return state.gush
+end
+
 return Spin

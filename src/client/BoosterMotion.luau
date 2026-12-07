@@ -3,7 +3,8 @@
 -- is tight, medium or slack by how full the tank is. The Balloon Booster's balloon thins and shortens toward its top-back
 -- point as the tank empties, its knot and clip riding up with its neck; near empty the limp balloon stands in, and a
 -- top-up puffs it up. The Twin Bottle Rockets' soda sinks toward each bottle's bottom as the tank empties, the shoulder's
--- soda drawing back toward the body, and sloshes high on a top-up. Like WeaponMotion, the welded original stays put (it
+-- soda drawing back toward the body, and sloshes high on a top-up; when a boost starts both caps gush soda (plain balls
+-- from a shared pool, riding with the plane, gone in half a second). Like WeaponMotion, the welded original stays put (it
 -- is what shots and crashes meet) and is hidden on this client while a local copy is drawn moved; under a shape skin the
 -- copy follows the skin's moved booster.
 -- A booster at rest with a full tank has no copies showing and moves nothing.
@@ -16,13 +17,40 @@ local SHOWN = { FLYING = true, TAKEOFF = true, LANDING = true }
 local MOVES = { spin = true, band = true, tank = true, rider = true }
 local Motion = {}
 -- model -> { appearance, state, pieces = { piece }, spin = piece, band = piece, tank = piece, riders = { piece },
---            soda = { bottom, radius, inside, pieces = { piece } } }
+--            soda = { bottom, radius, inside, pieces = { piece } }, caps = the bottles' caps (a piece), gush = { ball } }
 -- piece: { original, template, spare = the booster's Spare folder, id, copies = {} }; a tank also: limp, anchor, neckDrop;
 -- a soda piece also: anchor (the point it sinks to), neck (the shoulder's piece)
 local planes = {}
 local folder
+local FAR = CFrame.new(0, 1e5, 0) -- where resting gush balls wait (moving a part is cheaper than hiding it)
+local SODA, FOAM = Color3.fromRGB(84, 196, 214), Color3.fromRGB(236, 250, 250)
+local GUSH = { Spin.gushBalls(1), Spin.gushBalls(2) } -- the left cap's balls and the right cap's
+local resting = { [true] = {}, [false] = {} } -- gush balls not in use, foam and soda
+
+-- A gush ball: a plain part drawn as a ball that its mesh stretches (its Scale is the ball's size).
+local function ball(foam)
+	local part = table.remove(resting[foam])
+	if part then return part end
+	part = Instance.new("Part")
+	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
+	part.Size, part.Material, part.Color = Vector3.one, Enum.Material.SmoothPlastic, foam and FOAM or SODA
+	part:SetAttribute("Foam", foam)
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType, mesh.Parent = Enum.MeshType.Sphere, part
+	part.CFrame, part.Parent = FAR, folder
+	return part
+end
+
+local function rest(entry)
+	for _, part in entry.gush or {} do
+		part.CFrame = FAR
+		table.insert(resting[part:GetAttribute("Foam")], part)
+	end
+	entry.gush = nil
+end
 
 local function drop(entry)
+	rest(entry)
 	for _, piece in entry.pieces do
 		for _, copy in piece.copies do copy:Destroy() end
 	end
@@ -41,6 +69,7 @@ local function track(model)
 		local booster = id and library:FindFirstChild(id)
 		local template = booster and booster:FindFirstChild(string.sub(part.Name, 9))
 		local role = template and template:GetAttribute("Role")
+		if template and string.match(part.Name, "%-caps$") and booster:GetAttribute("Soda") then entry.caps = { original = part, template = template } end
 		if not MOVES[role] then continue end
 		local piece = { original = part, template = template, spare = booster:FindFirstChild(id .. "-spare"), id = id, copies = {} }
 		table.insert(entry.pieces, piece)
@@ -173,6 +202,32 @@ function Motion.start()
 					if copy and copy.Size ~= size then copy.Size = size end
 					if copy and dry then copy.LocalTransparencyModifier = 1 end
 				end
+				-- The gush: balls out of both caps' back ends, in the caps' own frame (a piece's look is the plane's back).
+				local t = entry.caps and not hidden and Spin.gush(entry.state, dt, shown and model:GetAttribute("Boosting") == true, share)
+				if t then
+					local caps = entry.caps
+					local still = entry.appearance:FindFirstChild("Skin" .. caps.original.Name) or caps.original
+					local frame, k = still.CFrame, caps.original.Size.X / caps.template.Size.X / Spin.GUSH.body
+					local back, right, up = frame.LookVector, -frame.RightVector, frame.UpVector
+					if not entry.gush then
+						entry.gush = {}
+						for side = 1, 2 do for _, spec in GUSH[side] do table.insert(entry.gush, ball(spec.foam)) end end
+					end
+					local n = 0
+					for side = 1, 2 do
+						local mouth = frame.Position + back * (still.Size.Z / 2) + right * ((side * 2 - 3) * (still.Size.X - still.Size.Y) / 2)
+						for _, spec in GUSH[side] do
+							n += 1
+							local part = entry.gush[n]
+							local out, fell, wide, long = Spin.gushBall(spec, t)
+							local way = right * spec.way.X + up * spec.way.Y + back * spec.way.Z
+							local at = out and mouth + way * (out * k) - Vector3.yAxis * (fell * k)
+							if out then part.Mesh.Scale = Vector3.new(wide, wide, long) * k end
+							table.insert(parts, part)
+							table.insert(frames, at and CFrame.lookAt(at, at + way) or FAR)
+						end
+					end
+				elseif entry.gush then rest(entry) end
 			end
 		end
 		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
