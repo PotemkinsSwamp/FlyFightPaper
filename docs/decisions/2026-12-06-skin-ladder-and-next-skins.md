@@ -276,6 +276,12 @@
   reverse; the flag and the yards are still unanswered. **The Mech's layer list: "I feel like it's missing a lot"**,
   so it is not approved: it is redone from his picture plate by plate and shown to him before the build. **Rocket:**
   "will consider raising the plates once we see how it goes with the mech. Because the Rocket still looks okay."
+- **Every plate and bolt on the Mech is raised** (Alan, 2026-12-07; asked "Should every plate and bolt drawn in your
+  Mech picture be a raised piece?": "Yes, every one"). Claude's estimate, to be counted on his picture: 80 to 100
+  plates and about 80 bolt heads as small domes, about 3,300 of 4,000 triangles. Before the build he is shown his
+  own picture with every raised part tinted; the build starts on his OK. **Pirate, Claude's calls, his to reverse**
+  (told to him, he raised nothing): the sheet's gold yards; a flag between the two pictures' sizes (about 70 long);
+  its gold nose cap, wing-edge strips, tip brackets and fin strips raised, the planks painted.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
