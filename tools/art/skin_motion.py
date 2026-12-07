@@ -138,6 +138,7 @@ if __name__ == "__main__":
         if l["kind"] == "slide": assert state(l, 0)[0] != state(l, l["period"] / 2)[0] and np.allclose(state(l, 0)[0], state(l, l["period"])[0]), l["name"]
     work = Path(tempfile.mkdtemp(prefix="skinmotion-")); out = ROOT / ".planning/skins/rares"; out.mkdir(parents=True, exist_ok=True)
     only = os.environ.get("ONLY", "starter,blunt,heavy2"); tag = "" if "ONLY" not in os.environ else "-" + only.replace(",", "-")   # ONLY=slim,swept,heavy: three other builds, <id>-slim-swept-heavy.mp4
+    if "TAG" in os.environ: tag = "-" + os.environ["TAG"]                          # TAG=wall-a: <id>-wall-a.mp4, so two options can render at once
     n = frames(skin, seconds, work, only.split(",")); print(n, "sheets in", work)
     if os.environ.get("SHEETS_ONLY"): sys.exit()
     env = dict(os.environ, FRAMES="1", MORE="1", ONLY=only)

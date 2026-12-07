@@ -425,7 +425,7 @@ def graffiti():
     apart, with a puff of mist in its word's colour; the word holds 2 s and fades, then the next word starts. Where a
     word goes is fitted to each plane (graffiti_fit.py: whole words on every wings + body pair, a new place each time);
     the letters' sizes and offsets from the painted sheet go to that fit and into config/skin-motion.json."""
-    import json, graffiti_fit
+    import json, os, graffiti_fit
     save("graffiti", page("graffiti-surface"))                                             # a real graffiti wall, calmer and darker than the words (Alan: "the actual layer underneath the words, the actual like graffiti")
     letters, mids = cut("graffiti-letters", join=6, rows=3)
     per = HEIGHT / max(q.shape[0] for q in letters[:3]); gap = 6                            # "Fly": the F and l stand full height
@@ -436,7 +436,9 @@ def graffiti():
         xs = np.cumsum([0] + [(widths[i] + widths[i + 1]) / 2 + gap for i in range(n - 1)]); ys = np.array([m[1] for m in at])
         words[word] = {"centre": centre, "row": row, "start": start,
                        "letters": [(float((xs[i] - xs[centre]) * per), float((ys[i] - ys[centre]) * per), q.shape[1] * per, q.shape[0] * per) for i, q in enumerate(row)]}
-    fits = graffiti_fit.fit({w: {"centre": v["centre"], "letters": v["letters"]} for w, v in words.items()})
+    # FIT=saved: a change to the pictures only reuses the saved fit (the fit takes 7 minutes and comes out the same)
+    fits = json.loads(ROOT_CFG.with_name("graffiti-fit.json").read_text(encoding="utf-8"))["fits"] if os.environ.get("FIT") == "saved" else \
+        graffiti_fit.fit({w: {"centre": v["centre"], "letters": v["letters"]} for w, v in words.items()})
     layers = []
     for number, (word, v) in enumerate(words.items(), 1):
         row, L, n = v["row"], v["letters"], len(word); times = [v["start"] + 0.3 * i for i in range(n)]; end = times[-1] + 0.2 + 2.0
@@ -446,12 +448,14 @@ def graffiti():
         c, s_ = np.cos(np.radians(tilt)), np.sin(np.radians(tilt))
         spots = [[round(x0 + (o[0] * size + out_(o)) * c - o[1] * size * s_, 3), round(z0 + (o[0] * size + out_(o)) * s_ + o[1] * size * c, 3), tilt, size] for o in offs]
         hue = np.concatenate([q[..., :3][q[..., 3] > 0.9] for q in row]); hue = hue[(hue.max(1) - hue.min(1)) > 0.4].mean(0)
-        rng = np.random.default_rng(len(word))
+        rng = np.random.default_rng(len(word)); ex, ey = sprite(256); edge = step(1.0, 0.94, np.maximum(np.abs(ex), np.abs(ey)))   # see-through at the picture's edge
+        dark = np.array([0.05, 0.04, 0.07], np.float32)
         for i, q in enumerate(row):
             name = "%s-%d" % (word, i + 1); lc, la = alone(q, 256, ROOM)
-            haze = np.clip(ndimage.gaussian_filter(la, 5) * 1.6, 0, 1) * 0.45 * (0.6 + 0.4 * rng.random(la.shape))   # soft overspray round the letter
+            # a dark sprayed shadow round the letter, so it stands out on a bright wall (Alan: "the paint isn't very bright ... more like graffiti, less like concrete")
+            haze = np.clip(ndimage.gaussian_filter(la, 7) * 2.2, 0, 1) * 0.8 * (0.75 + 0.25 * rng.random(la.shape)) * edge
             out = la + (1 - la) * haze
-            save("graffiti-" + name, (lc * la[..., None] + hue * (haze * (1 - la))[..., None]) / np.maximum(out, 1e-4)[..., None], out)
+            save("graffiti-" + name, (lc * la[..., None] + dark * (haze * (1 - la))[..., None]) / np.maximum(out, 1e-4)[..., None], out)
             layers.append({"name": name, "kind": "spray", "word": word, "n": number, "size": round(float(per * max(q.shape[:2]) / ROOM), 3), "loop": 12,
                            "at": [round(times[i], 2)], "spots": [spots[i]], "offs": [offs[i]], "rise": 0.2, "grow": [1.3, 1], "solid": [0, 1],
                            "hold": round(end - times[i] - 0.2, 2), "fade": 0.5})
