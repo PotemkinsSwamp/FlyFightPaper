@@ -1,10 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current beta handoff](handoff-2026-12-07-0120-beta-lane-bottles-in-game-caps-skinned-gush-built-next-play-check.md)
+[Current beta handoff](handoff-2026-12-07-0242-beta-lane-boosters-jet-streaks-sounds-names-in-next-effects-for-the-whole-hold.md)
 
-START HERE: The Twin Bottle Rockets are in the game's files with their soda level (checked in Play, 904 tests). On Alan's word the caps wear the skin (skin copy uploaded, approved) and the gush is built to his OK'd numbers; neither is in the open Studio or seen in Play yet (the skins lane's Play held Studio). Next: put both into Studio's Edit, run the tests (907 expected), check the caps under skins and the gush in a muted Play, show Alan pictures and a film. Then, for all three boosters: jets, sounds, names, frame rate.
+START HERE: All three boosters have their effect, a sound and their new name in the game's files (tests 911). Alan played them: an effect and its sound must last as long as the boost works, and the old white streak behind a fast plane had to go (removed). He said yes to three sets of beats. Next: build the bottles' spray for the whole hold, the balloon's jet and hiss to the end of the tank, and the airstream on the player's own screen; show him a film of each. Then the frame rate with 12 planes.
 
-Previous: [handoff-2026-12-07-0027-beta-lane-balloon-in-game-bottles-uploaded-next-in-game.md](handoff-2026-12-07-0027-beta-lane-balloon-in-game-bottles-uploaded-next-in-game.md)
+Previous: [handoff-2026-12-07-0120-beta-lane-bottles-in-game-caps-skinned-gush-built-next-play-check.md](handoff-2026-12-07-0120-beta-lane-bottles-in-game-caps-skinned-gush-built-next-play-check.md)
 
 Skins lane -> handoff-2026-12-07-0139-skins-lane-next-the-legendary-skins.md
 ★ START HERE (skins): Alan after the 01:37 handoff: "next we are going to look at the legendary skins". Open by showing him where the Legendaries stand (five in the game; Bumblebee, Rocket, Mech and Pirate chosen and waiting, Rocket first) and ask what he wants from the look; "look at" is not a go to build. State: every Rare moves underneath (he OK'd it in Play), 904 tests, place saved as version 1532, not published. Then: the 12-plane match cost with Studio in front, the doubled Graffiti letter on the heavy body, Cherry Blossom's glow. Holds: Legendary or Mythical builds, new Robux products, a further place save, publishing.
