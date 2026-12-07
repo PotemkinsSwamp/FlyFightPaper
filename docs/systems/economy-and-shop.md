@@ -33,8 +33,8 @@ The old weekly three-match Sticker chest has retired. Three matches can now come
 Buying with Paper pays for an immediate opening. A Robux purchase delivers an unopened chest of the exact family and tier bought. The direct Robux prices are below the cost of the same Paper at the largest pack's rate (skin chests about 10%, trail chests more). The first-buy Paper bonus can change that comparison. The server checks paid-random-item eligibility for paid openings and purchases, including the starter pack. Earned openings remain available if the check fails or the account is restricted. Real checkout is switched off. [Roblox paid random item guidance](https://create.roblox.com/docs/production/monetization/paid-random-items).
 
 ## Where it stands (2026-11-18; daily gift screens 2026-12-02; earning halved 2026-12-05; products on Roblox 2026-12-06)
-**Welcome chest (built 2026-12-07, [plan](../plan/PROGRESS-EVERY-DAY-PLAN.md) item 1; filmed,
-[video](../../.planning/welcome-chest/welcome-v3.mp4); waiting on Alan's OK; the banner is a Studio-only local picture
+**Welcome chest (built 2026-12-07, [plan](../plan/PROGRESS-EVERY-DAY-PLAN.md) item 1; filmed after one reviewer pass,
+[video](../../.planning/welcome-chest/welcome-v5.mp4); waiting on Alan's OK; the banner is a Studio-only local picture
 until his go to upload it).** Every new save gets one Paper skin chest at the end of its first match ever
 (`ProfileService` `welcomeChest`, `economy.json welcome_chest`; saved as the `welcomeChest` lesson; a save already past
 its first match when this came in is only marked). On a first visit's first match, in the Gift Calendar's place once the

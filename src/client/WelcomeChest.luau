@@ -32,7 +32,7 @@ local START, FLY, DROP, FALL = 0.4, 3.2, 2, 0.75
 local LAND = DROP + FALL
 -- Sheet units (1920 x 1080). The plane at size 1 is the main menu board's (226 x 195); its nose points NOSE degrees
 -- above "to the right". The string hangs ROPE below the plane's belly. The chest at rest; the banner; the button.
-local PLANE_W, PLANE_H, NOSE, ROPE = 226, 195, 40, 200
+local PLANE_W, PLANE_H, NOSE, ROPE = 226, 195, 40, 170
 local CHEST, CHEST_X, CHEST_Y = 220, 960, 590
 -- As in the stills Alan OK'd (.planning/welcome-chest/storyboard.py): the banner sits 24 above the chest, its words in its
 -- flat middle band (the left and right fifths are its folded ends); the button 14 below.
@@ -42,7 +42,7 @@ local BUTTON_W, BUTTON_H = 340, 126 -- (the shop's green Claim paper, 1024 x 378
 local BUTTON_Y = CHEST_Y + CHEST / 2 + 14 + BUTTON_H / 2
 -- The plane's way across: { x, y, size }, in from the left, a shallow dip, then up and off the top right. It starts
 -- well past the sheet's left edge: a wide screen shows the game further out than the sheet (1920 x 726 shows x -470).
-local PATH = { { -1000, -80, 1.25 }, { -420, 0, 1.25 }, { 200, 50, 1.3 }, { 560, 90, 1.35 }, { 900, 70, 1.35 }, { 1250, 0, 1.3 }, { 1650, -120, 1.25 }, { 2250, -380, 1.2 } }
+local PATH = { { -1000, 170, 1.25 }, { -420, 175, 1.25 }, { 200, 165, 1.3 }, { 560, 155, 1.35 }, { 900, 140, 1.35 }, { 1250, 60, 1.3 }, { 1650, -80, 1.25 }, { 2250, -380, 1.2 } }
 local GRAVITY, DAMP, MAX_SWING = 2500, 2.2, 1 -- the pendulum's pull (sheet units a second squared) and how fast its swing dies down
 
 -- Where the plane is at time t: x, y, size, and its heading in degrees. Quick in and out, slowest over the middle.
@@ -103,13 +103,13 @@ function WelcomeChest.play(api)
 	local sparkles = {}
 	for i = 1, 7 do sparkles[i] = image(sheet, "Sparkle" .. i, Assets.shop.sparkle, 0, 0, 1, 1) end
 	local rope = Instance.new("Frame")
-	rope.Name, rope.AnchorPoint, rope.BorderSizePixel, rope.BackgroundColor3 = "String", Vector2.new(0.5, 0.5), 0, Color3.fromRGB(96, 72, 52)
+	rope.Name, rope.AnchorPoint, rope.BorderSizePixel, rope.BackgroundColor3 = "String", Vector2.new(0.5, 0.5), 0, Color3.fromRGB(74, 54, 38)
 	rope.Parent = sheet
 	local chest = ChestArtwork.picture(image(sheet, "Chest", "", 0, 0, CHEST, CHEST), Looks.chest("paper"))
 	chest.ScaleType = Enum.ScaleType.Stretch -- (it squashes as it lands)
 	local banner = image(sheet, "Banner", Assets.ingame.welcomeBanner, 0, 0, BANNER_W, BANNER_H)
 	banner.ScaleType = Enum.ScaleType.Stretch -- (it unrolls)
-	local welcome = PaperUI.loud(PaperUI.words(banner, "Title", "Welcome, pilot!", 0, 0, 1, 1, 58))
+	local welcome = PaperUI.loud(PaperUI.words(banner, "Title", "Welcome, pilot!", 0, 0, 1, 1, 64))
 	welcome.AnchorPoint, welcome.Position, welcome.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.4), UDim2.fromScale(0.62, 0.6)
 	welcome.TextXAlignment = Enum.TextXAlignment.Center
 	-- White lettering with a dark edge, as in the stills (and the button's).
@@ -187,7 +187,7 @@ function WelcomeChest.play(api)
 		end
 		local ex, ey = hx + math.sin(ra) * length, hy + math.cos(ra) * length
 		rope.Visible = t >= START and (not free or free < 0.5)
-		place(rope, (hx + ex) / 2, (hy + ey) / 2, 5, length, -math.deg(ra))
+		place(rope, (hx + ex) / 2, (hy + ey) / 2, 7, length, -math.deg(ra))
 		rope.BackgroundTransparency = free and smooth(free / 0.5) or 0
 
 		-- Sparkles puff out as it lands; the rays open behind it and turn.
@@ -202,15 +202,17 @@ function WelcomeChest.play(api)
 		end
 		local open = back((t - LAND) / 0.5) * (away and 1 - smooth(away / 0.35) or 1)
 		rays.Visible = open > 0.02
-		local size = 470 * open * (1 + 0.04 * math.sin(t * 2.2))
+		local size = 420 * open * (1 + 0.04 * math.sin(t * 2.2))
 		place(rays, CHEST_X, CHEST_Y, size, size, t * 18)
 		rays.ImageTransparency = 0.2
 
 		-- The banner unrolls from the middle out, then sways; the button slides up and breathes.
-		local roll = back((t - LAND - 0.15) / 0.55)
-		if away then roll *= 1 - smooth(away / 0.3) end
-		banner.Visible = roll > 0.02
-		welcome.TextTransparency = 1 - smooth((roll - 0.85) / 0.15) -- (the words show once it's open)
+		-- (going, it fades as one piece with its words rather than rolling up: rolled, its words would leave first)
+		local roll = back((t - LAND - 0.15) / 0.55) * (away and 1 - 0.1 * smooth(away / 0.3) or 1)
+		local gone = away and smooth(away / 0.3) or 0
+		banner.Visible = roll > 0.02 and gone < 1
+		banner.ImageTransparency = gone
+		welcome.TextTransparency = math.max(1 - smooth((roll - 0.85) / 0.15), gone) -- (the words show once it's open)
 		place(banner, 960, BANNER_Y + 5 * math.sin(t * 1.7), BANNER_W * roll, BANNER_H * (0.6 + 0.4 * unit(roll)), 1.2 * math.sin(t * 1.3))
 		local by = lerp(1250, BUTTON_Y, back((t - LAND - 0.55) / 0.45))
 		if away then by = lerp(BUTTON_Y, 1250, smooth(away / 0.3)) end
