@@ -173,7 +173,7 @@
 - **The Rocket is built in Blender and waits on his look** (2026-12-07; nothing uploaded). Module by module (body,
   wing, rails, portholes, tail), then whole: 3,442 triangles of 4,000, one mesh, one 1024 picture set, 26 closed
   pieces, every piece attached and within its card; outline match 0.96 (top) and 0.96 (side); 16.8 x 13.8 x 5.7 studs
-  on the starter plane. Pictures: `.planning/skins/rocket/build/whole-05/` (`rocket-for-alan.jpg`,
+  on the starter plane. Pictures: `.planning/skins/rocket/build/whole-06/` (`rocket-for-alan.jpg`,
   `windows-for-alan.jpg`, `check.jpg`, `close-*.jpg`). **His note on the first whole build's windows** (one shallow
   shell each, wearing the sheet's drawn porthole): "kind of a textured mess they could be deeper but also the glass
   and metal ring could be seperate joined pieces". Each window is now a metal ring and a glass dome of its own, joined,

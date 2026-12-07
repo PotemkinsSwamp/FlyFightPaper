@@ -57,9 +57,13 @@ def paint(P, N, colour, ctx):
         # Rings and glass: plain clean paint, the same on all eight (Alan, 2026-12-07: the sheet's drawn porthole stretched
         # over the shape was "kind of a textured mess"). The light is painted from above and a little ahead, as the sheet has it.
         L = np.array((-0.35, 0.45, 0.82)); f = np.clip(N @ (L / np.linalg.norm(L)), -1, 1)[:, None]
-        if piece.startswith("ring"): colour[:] = np.array((0.84, 0.85, 0.88)) * (0.66 + 0.42 * f)
+        if piece.startswith("ring"):     # chrome as the sheet paints it: mid grey, a bright line round the outer shoulder, a dark line round the glass
+            xs, row = P[:, 0] * t.SIDE[2] + t.SIDE[0], t.SIDE[1] - P[:, 2] * t.SIDE[2]
+            r = np.min([np.hypot(xs - cx, row - cr) for cx, cr in t.PORTHOLES], 0)[:, None]; face = N[:, 1:2] > 0.3
+            colour[:] = np.array((0.74, 0.75, 0.78)) * (0.55 + 0.55 * f)
+            colour[:] = colour * np.where(face & (r > t.PORT["ring"] - 3.4) & (r < t.PORT["ring"] - 1.4), 1.25, 1.0) * np.where(r < t.PORT["glass"] + 1.4, 0.45, 1.0)
         else:
-            g = np.clip(0.5 + 0.5 * f, 0, 1) ** 1.5; colour[:] = np.array((0.10, 0.33, 0.56)) * (1 - g) + np.array((0.46, 0.76, 0.93)) * g
+            g = np.clip(0.5 + 0.5 * f, 0, 1) ** 1.5; colour[:] = np.array((0.10, 0.33, 0.56)) * (1 - g) + np.array((0.60, 0.84, 0.96)) * g
             shine = np.clip((f - 0.90) / 0.05, 0, 1); colour[:] = colour * (1 - shine) + np.array((0.95, 0.98, 1.0)) * shine     # one crisp spot of shine
     if piece == "nozzle":
         # The open end: no flat view looks into it. A dark hole inside a chrome lip.
