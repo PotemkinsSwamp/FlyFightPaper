@@ -17,7 +17,7 @@ The beta goes out as its own Roblox game; the full game is published separately 
 with or without their saves copied across; a secret "old Roblox" skin is the idea for it
 ([backlog](RELEASE-BACKLOG.md) J1-J3). **Everything bought with Robux in the beta carries into the full game,** with equivalent value if an item changed
 ([decision](../decisions/2026-12-05-beta-own-game-robux-carry-over.md)); a purchase record readable from outside the
-game is a beta must. Still to check before going public: Roblox's rules on a second copy of a game.
+game is a beta must. Roblox's rules on a second copy checked 2026-12-07 ([findings](../research/BETA-SECOND-GAME-AND-ERASURE-2026-12-07.md)): allowed, but not two public copies side by side.
 
 ## 1. What the beta must have (bars, not features)
 | Bar | What it means in practice | State |
@@ -104,7 +104,7 @@ We can see looking, trying and walking away; we can't see a thought.
 
 **Within Roblox's rules:** nothing personal: no names, no chat, nothing typed; Roblox's analytics only shows totals and
 groups, never one person. The per-player save keeps only game counts under the Roblox user ID, already linked so it can
-be deleted, and we follow Roblox's data-deletion requests (exact steps confirmed before going public). Chest sales
+be deleted, and we follow Roblox's data-deletion requests ([steps](../research/BETA-SECOND-GAME-AND-ERASURE-2026-12-07.md), read 2026-12-07). Chest sales
 already follow Roblox's rule for countries where paid random items are restricted.
 
 **How we read it:** Roblox's Open Cloud has an analytics API (`analytics-query-api`, key scope

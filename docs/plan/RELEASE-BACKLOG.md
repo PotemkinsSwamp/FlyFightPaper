@@ -133,7 +133,7 @@ the end,** once the game stops getting features ([decision](../decisions/2026-12
 ## J. Beta and the updates after it (Alan 2026-12-05)
 | # | What | State |
 |---|---|---|
-| J1 | **Two games:** the beta goes out as its own Roblox game; the full game is published separately later, so it starts with fresh numbers ([roadmap](BETA-ROADMAP.md)) | **Decided;** Roblox's rules on a second copy of a game to be checked first |
+| J1 | **Two games:** the beta goes out as its own Roblox game; the full game is published separately later, so it starts with fresh numbers ([roadmap](BETA-ROADMAP.md)) | **Decided;** Roblox's rules checked 2026-12-07 ([findings](../research/BETA-SECOND-GAME-AND-ERASURE-2026-12-07.md)) |
 | J2a | **Every Robux purchase in the beta carries into the full game** (skins, weapon access, all of it); if something changed, equivalent value ([decision](../decisions/2026-12-05-beta-own-game-robux-carry-over.md)) | **Decided;** needs a purchase record readable from outside the game |
 | J2 | **Beta tester reward** that carries into the full game, with or without copying beta saves across (Open Cloud can copy them); what earns it (e.g. one played match) to discuss | **Decided (idea);** details later |
 | J3 | **Secret skin for beta testers, "old Roblox" (2008-2010):** a rarity above Mythical; changes the whole look and the weapons (rocket launcher, the thrown ball and other classic gear, with their sounds), its own trail. Classic gear may be on the Creator Store as Roblox's own free models (read their scripts first). Not every old sound can come back: the old "oof" death sound was taken out of Roblox in 2022 over its licence | **Idea;** a how-it-works note first |
