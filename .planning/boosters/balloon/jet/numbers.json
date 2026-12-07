@@ -1,0 +1,27 @@
+{
+ "numbers": {
+  "length": 2.2,
+  "wide": [
+   0.2,
+   0.5
+  ],
+  "solid": 0.5,
+  "rate": 60,
+  "life": 0.16,
+  "stretch": 2.5,
+  "wobble": 0.12,
+  "cone": 2.0,
+  "shrink": "x the balloon's fatness (1 at a full tank, 0.75 at half, 0.47 at 16%); none at 15% and under (limp)"
+ },
+ "fps": 30,
+ "presses": [
+  [
+   0.4,
+   1.4
+  ],
+  [
+   2.0,
+   99.0
+  ]
+ ]
+}

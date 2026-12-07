@@ -166,12 +166,28 @@
   starts: a thin, straight, pale jet of air shoots out of the back of the straw; (2) boost held: it stays on with a
   faint flicker and rides with the plane, never a trail left in the sky; (3) as the balloon shrinks the jet gets
   shorter and thinner with it; (4) boost let go or tank empty: it thins away in about a fifth of a second; no jet from
-  the limp balloon. Sizes not set: a 3D preview with numbers goes to Alan before it is built.
+  the limp balloon. **3D preview with numbers (2026-12-07, waits for his OK;** `.planning/boosters/balloon/jet/`: film from
+  three views, stills, `numbers.json`), on the Classic Fold: out of the balloon's neck under the clip (I had written
+  "the straw" in the beats; the straw is not joined to the balloon, so the sheet shows both and he picks), 2.2 studs
+  long at a full balloon (the balloon is 2.25), 0.2 studs wide at the neck widening to 0.5, half see-through white
+  fading to nothing, made of 60 puffs a second lasting 0.16 s each (about 10 at once, each reaching 12% more or less:
+  the flicker), at most 2 degrees off straight back; length and width times the balloon's fatness (2.1 studs at 85%
+  of the tank, 1.6 at half, 1.1 at 18%); none at 15% and under.
 - **The propeller's wind streaks, beats (Alan, same words):** (1) boost starts: once the propeller is up to speed a
   short white curved streak appears behind each of the two blade tips; (2) boost held: the two streaks stay, circling
   with the blades, faint, each a short arc; (3) boost let go: they fade as the propeller winds down, gone in about a
-  third of a second; none on the last slow turn, none on a speed bolt's backward twirl. Sizes not set: 3D preview with
-  numbers first.
+  third of a second; none on the last slow turn, none on a speed bolt's backward twirl. **3D preview with numbers
+  (2026-12-07, waits for his OK;** `.planning/boosters/propeller/streaks/`): each streak trails its blade tip over 70
+  degrees of the blades' circle (0.69 studs out), 0.07 studs thick at the tip tapering to 0.02, 45% solid white fading
+  to nothing, its tail curling 0.25 studs behind the propeller; ten plain stretched balls a streak, turning with the
+  propeller; they fade in above 72% of full speed (there 0.1 s after boost starts, gone 0.34 s after it stops).
+- **Boost sounds, candidates measured in silence (2026-12-07; all Pro Sound Effects, free library; Alan has not picked):**
+  balloon: Medium Pressure Air Release 4 (`9116495977`, 4.8 s, steady hiss, loudness 20-38), Air Release 6 (`9116496074`,
+  5.0 s, 20-37), Jet Boots Pneumatic Air Hisses 1 (`9114887944`, 3.9 s, two uneven bursts, peak 184); bottles: Water Hose
+  Gun 3 (`9120560453`, its first half second, about 130), Spray Propellant 1 (`9119526231`, 0.6 s, a 0.1 s spurt, peak
+  147), Aerosol Spray 19 (`9113045240`, 0.5 s, peak 26); propeller (the library has no toy propeller; weak matches): Toy
+  Car Starts And Stops 2 (`9120213846`, 8.3 s, loud from 1.0 s), Toy Car 5 (`9120214116`, loud from 2.5 s), Robot Servo 3
+  (`9118399720`, 4.0 s, steady 36-55). The game's coin ding peaks at 200, so the quiet ones need their volume raised.
 - **Order (Alan, 2026-12-06, with the propeller spinning in the game):** "next we need to make the other two boosters":
   the balloon and the bottles are built and put in the game before the propeller's sound, wind streaks and new name;
   those are then done for all three together.
