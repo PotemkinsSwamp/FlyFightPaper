@@ -1,0 +1,29 @@
+{
+  "picture": {
+    "color": "74950018749094"
+  },
+  "boost_band-balloon": {
+    "model": "72110028900982"
+  },
+  "boost_band-balloon-limp": {
+    "model": "129768157848914"
+  },
+  "boost_band-neck": {
+    "model": "122536208017959"
+  },
+  "boost_band-clip": {
+    "model": "102641067001586"
+  },
+  "boost_band-straw": {
+    "model": "102050982784393"
+  },
+  "boost_band-tape": {
+    "model": "116927747852623"
+  },
+  "boost_band-strap-L": {
+    "model": "123537616335492"
+  },
+  "boost_band-strap-R": {
+    "model": "119201801709512"
+  }
+}

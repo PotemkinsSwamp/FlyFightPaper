@@ -1,7 +1,7 @@
 # The three boosters become a balloon rocket, a rubber-band propeller and twin bottle rockets
 
 **Decided:** 2026-12-06 (Alan, streak-save session)
-**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded; in the game's files, spinning and swapping its band (no wind streaks, sound or new name yet); balloon's measured plan OK'd; balloon built and painted in Blender, cut into its Roblox pieces (nothing uploaded), preview shown to Alan
+**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded; in the game's files, spinning and swapping its band (no wind streaks, sound or new name yet); balloon's measured plan OK'd; balloon built and painted in Blender, cut into its Roblox pieces, preview OK'd and its nine files uploaded (not in the game yet)
 
 ## Decision
 - **Elastic Booster → Balloon Booster:** a balloon taped under the plane on a drinking straw (the school science trick);
@@ -88,6 +88,14 @@
   top, clip body length from the side; the clip has one handle lying flat (the side view draws its loop turned to face
   us, which I first read as two handles); the strap is 8 px wider than drawn with thinner paper (0.09 studs) so the
   straw fits between its walls.
+- **The painted balloon (Alan, 2026-12-06, on the Blender preview** `.planning/boosters/balloon/preview/for-alan-1.jpg`
+  and `for-alan-2.jpg`): "yes, go ahead with the upload". Its picture and eight pieces are uploaded (9 files, all
+  approved; ids in `assets/models/planes/booster-balloon/uploads.json`): balloon, limp balloon, neck, clip (body and
+  wire), straw, tape and the strap's two halves (team colours). A skin's pattern goes on the balloons, the neck and the
+  strap halves: those five skin copies are made but not uploaded (their own go). One reviewer pass before he saw it
+  ("fix first": the clip's wire floating, a plain box for the clip, no shine on the balloon); fixed, not reviewed
+  again. Left as it is: seen from straight above, the strap shows two notches where the straw passes (hidden against
+  the belly in play).
 - **Order (Alan, 2026-12-06, with the propeller spinning in the game):** "next we need to make the other two boosters":
   the balloon and the bottles are built and put in the game before the propeller's sound, wind streaks and new name;
   those are then done for all three together.

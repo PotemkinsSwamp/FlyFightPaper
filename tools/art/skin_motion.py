@@ -78,33 +78,21 @@ def state(layer, t, fit=None, side=0, seed=0):
         shake = 0.28 * math.sin((s - hit) * 70) * max(0, 1 - (s - hit) / 0.3) if s >= hit else 0
         a = math.radians(layer.get("turn", 0)); solid = min(1, s / 0.05) if s < hit + hold else max(0, 1 - (s - hit - hold) / 0.3)
         return placed(layer["centre"][0] + shake, layer["centre"][1], layer["size"] * size, layer["size"] * size, math.sin(a), -math.cos(a)), solid, g * (math.exp(-(s - hit) / 0.22) if s >= hit else 0)
-    if k == "spray":                                                               # a picture sprayed on at one of its spots: comes in, holds, fades (graffiti)
-        # with `sweep` it first glides through all its spots in that many seconds, then spreads and fades: the can's cloud along a word
-        i, s = since(layer, t); rise, hold, fade, sweep = layer["rise"], layer.get("hold", 0), layer.get("fade", 0), layer.get("sweep", 0)
-        r = s - sweep
-        if i is None or r >= rise + hold + fade: return None, 0.0, 0.0
-        e = 1 - (1 - min(1, max(0, r / rise))) ** 2; s0, s1 = layer["solid"]; g0, g1 = layer["grow"]
-        solid = s0 + (s1 - s0) * e if r < rise else s1 if r < rise + hold else s1 * (1 - (r - rise - hold) / fade)
-        if sweep > 0: solid *= min(1, s / 0.15)
+    if k == "spray":                                                               # a picture sprayed on at one of its spots: puffs in, holds, fades (graffiti)
+        i, s = since(layer, t); rise, hold, fade = layer["rise"], layer.get("hold", 0), layer.get("fade", 0)
+        if i is None or s >= rise + hold + fade: return None, 0.0, 0.0
+        e = 1 - (1 - min(1, s / rise)) ** 2; s0, s1 = layer["solid"]; g0, g1 = layer["grow"]
+        solid = s0 + (s1 - s0) * e if s < rise else s1 if s < rise + hold else s1 * (1 - (s - rise - hold) / fade)
         if solid <= 0: return None, 0.0, 0.0
+        n = i % len(layer["spots"]); spot = layer["spots"][n]; x, z, turn = spot[:3]; size = spot[3] if len(spot) > 3 else 1
         places = fit and layer.get("word") and fit["words"].get(layer["word"])
-        w = places[(seed + int(t // layer["loop"]) * 7 + layer["n"] * 3) % len(places)] if places else None   # this plane's own place for the word, a new one each time round (graffiti_fit.py)
-        def at(n):
-            spot = layer["spots"][n]
-            if not w: return spot[0], spot[1], spot[2], (spot[3] if len(spot) > 3 else 1)
-            off = layer["offs"][n]
+        if places:                                                                 # this plane's own place for the word, a new one each time round (graffiti_fit.py)
+            w = places[(seed + int(t // layer["loop"]) * 7 + layer["n"] * 3) % len(places)]; off = layer["offs"][n]
             dx = off[0] * w[3] + (-w[4] if off[2] < w[5] else w[4] if off[2] > w[6] else 0); dz = off[1] * w[3]
             c, sn = math.cos(math.radians(w[2])), math.sin(math.radians(w[2]))
-            return w[0] + dx * c - dz * sn, w[1] + dx * sn + dz * c, w[2], w[3]
-        count = len(layer["spots"])
-        if sweep > 0 and count > 1:
-            p = min(s / sweep, 1) * (count - 1); q = min(int(p), count - 2)
-            (x0, z0, turn, size), (x1, z1, _, _) = at(q), at(q + 1)
-            x, z = x0 + (x1 - x0) * (p - q), z0 + (z1 - z0) * (p - q)
-        else:
-            x, z, turn, size = at(i % count)
-        if w and side:                                                             # on a wing piece: back to where the sheet has that spot of the wing
-            k_, fx, tx, fz, tz = fit["wing"]; x, z, size = side * (fx + (side * x - tx) / k_), fz + (z - tz) / k_, size / k_
+            x, z, turn, size = w[0] + dx * c - dz * sn, w[1] + dx * sn + dz * c, w[2], w[3]
+            if side:                                                               # on a wing piece: back to where the sheet has that spot of the wing
+                k_, fx, tx, fz, tz = fit["wing"]; x, z, size = side * (fx + (side * x - tx) / k_), fz + (z - tz) / k_, size / k_
         a = math.radians(turn); size = layer["size"] * size * (g0 + (g1 - g0) * e)
         return placed(x, z, size, size, math.sin(a), -math.cos(a)), solid, g * solid
     raise ValueError(k)
