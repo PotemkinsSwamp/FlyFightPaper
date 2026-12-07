@@ -7,7 +7,7 @@ Paper** also refolds it. Switching builds with unsaved changes asks first.
 
 ## Where it stands (2026-12-06)
 
-- **Boosters are being remade (2026-12-06):** balloon rocket, rubber-band propeller, twin bottle rockets ([decision](../decisions/2026-12-06-boosters-become-balloon-propeller-bottle-rockets.md)). The propeller is built in Blender to its measured plan (`tools/art/propeller_booster.py`; shape checks pass, plain colours, not uploaded); in game the old boosters are still on.
+- **Boosters are being remade (2026-12-06):** balloon rocket, rubber-band propeller, twin bottle rockets ([decision](../decisions/2026-12-06-boosters-become-balloon-propeller-bottle-rockets.md)). The propeller is built in Blender to its measured plan (`tools/art/propeller_booster.py`; shape checks pass, painted: `.planning/boosters/propeller/round-11/check.jpg`; not uploaded); in game the old boosters are still on.
 - Customize groups skins and trails under Common, Rare, Legendary and Mythical dividers. Each tier has its own paper colour. Locked cards are dimmed. Select one for a full-colour preview, or select an owned item to wear it.
 - The binder holds 16 Common (eight added 2026-12-06), eight Rare, five Legendary and two Mythical skins; the Skins tab scrolls. Sixteen trails drop from Trail chests. Folded Petals and Dragon Embers come with the Mythical skins. Each player can wear one skin and one trail across builds. Both the binder and the Shop open a chest on their own screen. [Chest prizes and purchase choices](economy-and-shop.md#classroom-treasure-chests).
 - The chest opening aligns three illustrated poses at the rear hinge. The card leaves room to see the whole open case. Each of the eight cases has a dedicated 1024px open image.

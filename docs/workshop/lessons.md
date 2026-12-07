@@ -164,6 +164,16 @@ mistake would be easy to make twice.
   text says "Failure" even for good pictures; check `IsLoaded` on a picture label instead.
 
 ## Making 3D models
+- **Painting a model's picture by script: four faults that all look like "dirt"** (2026-12-06, propeller booster):
+  (1) a baked crevice-shadow picture with no margin leaves each island's rim pixels black: dark dashes on every seam
+  (bake with a 3 px margin); (2) baking shadows on a smooth-shaded copy tilts a big flat face's shadows into wedges
+  (bake flat); (3) painting each triangle "a little past its edges" by a share of its size (2%) is 14 px on a long
+  triangle and lands on the neighbour island (go past by under a pixel instead); (4) outlines drawn per triangle come
+  out dashed on a face made of sliver triangles (measure each spot's distance to the piece's real edges). And Blender's
+  own unwrap folded a round end's edge strips over each other: unroll such pieces by hand and count shared spots.
+- **A reviewer's "too thin / too short" needs the sheet's numbers before any change** (2026-12-06): of its shape notes
+  on the propeller, the blade's thin neck was real (25% under the back view, row by row) and the "short shaft" was the
+  sheet drawing the shaft over the bead. Measure rows on the sheet, then fix or drop the note.
 - **Count a repeated feature with a mark per item, at 4x, before it goes on a card** (2026-12-06, propeller band): read
   at 2x by eye, the twisted band's coils came out 15; the matched close-up showed 9 (one every 60 px). Crop the run at
   4x, mark each coil (tooth, rib, link), divide the run's length by the spacing, and only then write the count.
