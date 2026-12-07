@@ -8,7 +8,7 @@ import os, sys
 import numpy as np
 from PIL import Image
 
-rd, bare = sys.argv[1], sys.argv[2]; solid = float(sys.argv[3]) if len(sys.argv) > 3 else 0.6
+rd, bare = sys.argv[1], sys.argv[2]; solid = float(sys.argv[3]) if len(sys.argv) > 3 else 0.6; SKY = (160, 196, 232)
 names = [f for f in os.listdir(rd) if f.endswith(".png") and (f.startswith("player-") or f.startswith("view-")) and not f.endswith("-solid.png")]
 for f in names:
     if not os.path.exists(os.path.join(bare, f)): continue
@@ -17,4 +17,8 @@ for f in names:
     a, b = (np.asarray(Image.open(p).convert("RGBA")).astype(float) for p in (keep, os.path.join(bare, f)))
     if a.shape != b.shape: continue
     wing = (np.abs(a - b).max(axis=2) > 10)[..., None]
-    Image.fromarray(np.where(wing, a * solid + b * (1 - solid), a).astype(np.uint8)).save(os.path.join(rd, f)); print(f, int(wing.sum()), "wing pixels")
+    bg = (b[..., 0] > 200) & (b[..., 1] < 80) & (b[..., 2] > 200) & (b[..., 3] > 200)        # a view on the sheet's magenta: behind a wing there is sky
+    b[bg] = SKY + (255,)
+    aa, ba = a[..., 3:] / 255 * solid, b[..., 3:] / 255 * (1 - solid); alpha = aa + ba          # mixed by how solid each is (a see-through picture's empty pixels are black)
+    mix = np.concatenate([(a[..., :3] * aa + b[..., :3] * ba) / np.maximum(alpha, 1e-6), alpha * 255], 2)
+    Image.fromarray(np.where(wing, mix, a).astype(np.uint8)).save(os.path.join(rd, f)); print(f, int(wing.sum()), "wing pixels")

@@ -448,6 +448,13 @@ mistake would be easy to make twice.
   (9) When a sheet draws a small odd piece on something that copies a real thing, look up the real thing before
   numbering it: the Bumblebee's "small lobe" in four views was the AI's garbled hind wing (a bee has a forewing and a
   hind wing each side), and counting the views that agreed picked the glitch (Alan).
+  (10) More from the Bumblebee's build: a body width read off the top view behind the wings was the fins' leaning tops
+  (read it off the bottom view; the build came out with a crate for a tail); the builder turns a tube's section from
+  its direction and straight up, so a wire that runs straight up or doubles back in a flat plane pinches (lean the
+  stalk and drift the whole wire steadily sideways); a part's `texel` over 1 on big flat pieces takes the picture
+  from the body and its bands go soft; a file the paint script imports runs inside Blender, which has numpy and no
+  scipy; a piece the side view draws off the middle line stands ahead of or behind its drawing (the near fin 26
+  behind): build it at the top view's place and read its paint that far along.
 - **Painting a model from an AI model sheet** (2026-11-14, `tools/art/sheet_model.py`): the sheet's views never line
   up exactly, so blending two views on one spot (by its normal) turns teeth and belly into noise; paint each spot from
   one view and cross-fade only in a thin band where two tie (a hard per-triangle switch leaves a zig-zag). A depth test

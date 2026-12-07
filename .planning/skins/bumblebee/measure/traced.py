@@ -18,17 +18,21 @@ END_X = 517                             # the body's back plate (the stinger's f
 # ---- 1 body: one folded-paper hull. Side-view fold lines (x, row).
 RIDGE = [(41, 322), (75, 310), (120, 293), (165, 276), (210, 270), (220, 269), (240, 262), (440, 262), (505, 264), (517, 266)]
 # top fold: a sloping ridge on the nose, a step up at the shoulder (x 220 to 240), then a flat deck (rails, fins and bee wings stand on it)
-CHINE = [(41, 322), (130, 313), (220, 300), (430, 297), (517, 289)]     # the side fold, where the wings leave: MY READING (the side view hides it behind the wing strip, exception 2)
+CHINE = [(41, 322), (130, 311), (220, 291), (430, 289), (517, 284)]     # the side fold, where the wings leave: MY READING (the side view hides it behind the wing strip,
+# exception 2). whole-04 had it at 297: beside the sheet's three-quarter picture the walls stood too tall; the front view puts the wings about 20 under the deck
 KEEL = [(41, 322), (60, 323), (250, 323), (300, 321), (345, 318), (385, 313), (425, 309), (465, 304), (505, 300), (517, 298)]
 HALF_WIDTH = [(41, 0), (60, 4.5), (90, 12), (120, 19.5), (150, 26.5), (180, 31.5), (210, 39.5), (220, 42.5), (300, 41), (430, 39),
-              (450, 37.5), (470, 33), (490, 30.5), (510, 28), (517, 27)]   # top view x, half width (hidden under the wings from 220 to 430)
+              (445, 37), (460, 33), (475, 29), (490, 24), (505, 19.5), (517, 13)]   # top view x, half width (hidden under the wings from 220 to 430).
+# Behind the wings it is read off the BOTTOM view: in the top view the fins' leaning tops lie 23 to 36 out and were measured as the
+# body (whole-05: a blunt box ending 54 wide where the sheet tapers into the stinger; its reviewer saw a crate from the game's camera)
 NOSE_DECK, BODY_DECK = 0.5, 0.84        # the flat top as a share of the hull's width. Nose: the front view draws a flat head the antennae stand on, 14 either side
 # of the middle where the hull is 27 (whole-01: a ridged roof left the antennae hanging over a slope); a deck 72 wide between the wings
 NOSE_TO, DECK_FROM = 212, 240
+TAIL_DECK = (440, 490, 0.96)             # over the tapering tail the flat top widens to nearly the whole hull, so the fins keep a deck to stand on
 
 # ---- 2 wing (top view; d = pixels out from the middle line): root front, tip, root back. Flat and level on the side fold.
 WING = [(220, 43), (441, 212), (427, 38)]
-WING_ROW = 298
+WING_ROW = 289
 WING_THICK = (8, 3)                     # root, tip: MY ESTIMATE, no view shows a wing edge-on (the card says so)
 
 # ---- 3 two deck rails (top view box, side view rows), a groove 6 wide between them
@@ -36,14 +40,19 @@ RAILS = {"x": (258, 392), "inner": 3.0, "outer": 12.0, "rows": (253, 262)}
 
 # ---- 4 twin tail fins: the side view's REAR fin (root front, tip front, tip back, root back), which stands at the top view's
 # place. 26 either side of the middle at the foot, leaning out 8 degrees (front view 11, top view about 6), 5 thick at the foot.
-FIN = [(455, 263), (520, 161), (545, 161), (510, 263)]
+FIN_LEAD, FIN_TRAIL = [(449, 263), (526, 168), (560, 158)], [(519, 263), (564, 158)]      # the drawn fin's front edge (with its sloped top) and back edge
+FIN = FIN_LEAD + FIN_TRAIL[::-1]
+FIN_SHIFT = 26      # the side view looks from a little ahead and draws the near fin this far behind its real place: built this much further forward, where
+# the top view ends the fins' tops (538). whole-06 used a guessed outline (square top, 20 narrower at the back): its front upper corner lay on the
+# sheet's background and the fins came out with pink blotches
 FIN_HALF_GAP, FIN_LEAN, FIN_THICK = 26, 8.0, (5, 3)
+FIN_FOOT = (25, 17)                     # the foot's front and back ends, out from the middle: toed in 8 degrees to follow the tapering tail (the sheet's top view leaves the back half hanging over it)
 
 # ---- 5, 6 bee wings (Alan, 2026-12-07: a forewing and a hind wing each side, as on a real bee; the small lobe the sheet draws
 # at the big wing's root is a glitch, not built). Each is a flat teardrop: its root (top-view x, d out, side-view row), which way
 # it points (degrees out from the body line, degrees up), its length, its greatest width, how far its outer edge is rolled down.
 FOREWING = {"root": (236, 28, 268), "out": 15.0, "up": 17.0, "long": 215, "wide": 80, "roll": 32.0}
-HINDWING = {"root": (250, 33, 266), "out": 38.0, "up": 10.0, "long": 150, "wide": 50, "roll": 20.0}    # MY NUMBERS, from a real bee: 70% of the forewing.
+HINDWING = {"root": (250, 33, 266), "out": 32.0, "up": 10.0, "long": 150, "wide": 50, "roll": 20.0}    # MY NUMBERS, from a real bee: 70% of the forewing.
 # Beside the forewing's outer edge and a little under it, as in Alan's reference (whole-01: at 30 out and 6 up it hid under the forewing from above)
 BEE_WING_THICK = 3
 
@@ -51,16 +60,29 @@ BEE_WING_THICK = 3
 # grid-antenna-side.png; the spiral at its end drawn 1.3 times its size so a thicker wire still reads as a curl. In the top
 # view each is a straight bar from 15 out at its foot to 30 out at its far end (grid-antenna-top.png): it leans out as it
 # reaches forward. Wire 9 thick (Alan, 2026-12-07: slightly thicker than the sheet's 6, so they can be seen), thinning round the curl.
-ANTENNA_WIRE = 9.0
-_STEM = [(158, 283), (158, 275), (158.6, 259.4), (160, 245), (160, 231), (158, 218), (153.6, 206.6), (146.4, 198.7), (137.9, 195.9), (129.3, 195.9)]
-_C, _N, _TURNS, _END = (122.0, 212.0), 11, 1.0, 7.5   # the spiral: from the arch's end round a centre, forward, down and back up; one open turn closing in to 7.5
+ANTENNA_WIRE = 7.5                      # 9 (whole-03) read as heavy horns from the game's camera; 7.5 is a quarter thicker than the sheet's 6
+_STEM = [(161, 283), (160.6, 275), (160, 259.4), (159.3, 245), (158.3, 231), (156.5, 218), (153, 206.6), (146.4, 198.7), (137.9, 195.9), (129.3, 195.9)]
+# The stalk leans forward all the way up and the whole wire drifts steadily outwards along its length: the builder turns a tube's
+# section from its direction and straight up, so a stretch that runs straight up, or doubles back in a flat plane, flips the
+# section and pinches the tube (whole-05: an X-shaped kink where the stalk meets the curl)
+_C, _N, _TURNS, _END = (123.0, 210.0), 12, 1.15, 6.0   # the spiral: from the arch's end round a centre, forward, down and back up; one open turn closing in to 7.5
 # (whole-02: 1.3 turns closing to 4.5 with the thicker wire made a knot; the sheet's curl is 13 across its middle, this one 18)
 _r0, _a0 = math.hypot(_STEM[-1][0] - _C[0], _STEM[-1][1] - _C[1]), math.atan2(_STEM[-1][1] - _C[1], _STEM[-1][0] - _C[0])
 _SIDE = _STEM + [(_C[0] + (_r0 - (_r0 - _END) * k / _N) * math.cos(_a0 - 2 * math.pi * _TURNS * k / _N), _C[1] + (_r0 - (_r0 - _END) * k / _N) * math.sin(_a0 - 2 * math.pi * _TURNS * k / _N)) for k in range(1, _N + 1)]
-ANTENNA = [(x, 12 + 0.47 * max(0.0, 160 - x), r, ANTENNA_WIRE * (1.0 if i < 10 else 1.0 - 0.035 * (i - 9))) for i, (x, r) in enumerate(_SIDE)]   # x, d out, row, wire
+def _smooth(pts, n=26):
+    """The traced line as n evenly spaced points on a smoothed curve (hand-read points left kinks the tube showed as lumps:
+    whole-03). Corners cut twice, then stepped evenly along its length. numpy only: this file is also read inside Blender."""
+    P = np.array(pts, float)
+    for _ in range(2):
+        P = np.vstack([P[:1], np.stack([0.75 * P[:-1] + 0.25 * P[1:], 0.25 * P[:-1] + 0.75 * P[1:]], 1).reshape(-1, 2), P[-1:]])
+    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); at = np.linspace(0, L[-1], n)
+    return [(float(np.interp(a, L, P[:, 0])), float(np.interp(a, L, P[:, 1]))) for a in at]
+_SIDE = _smooth(_SIDE)
+_L = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(np.array(_SIDE), axis=0).T))])
+ANTENNA = [(x, 12 + 20 * float(_L[i] / _L[-1]), r, ANTENNA_WIRE * (1.0 if i < 16 else 1.0 - 0.025 * (i - 15))) for i, (x, r) in enumerate(_SIDE)]   # x, d out, row, wire
 
 # ---- 8 stinger: a cone on the back plate
-STINGER = {"x": (517, 579), "row": 277, "foot": 9.5}
+STINGER = {"x": (517, 579), "row": 277, "foot": (12.5, 8.5)}    # half across (bottom view), half up (side view): it carries on the tail's taper
 
 sx = lambda x: (x - SIDE[0]) / SIDE[2]; sz = lambda row: (SIDE[1] - row) / SIDE[2]
 tx = lambda x: (x - TOP[0]) / TOP[2]; px = 1.0 / TOP[2]
@@ -73,10 +95,10 @@ def bee_half(W, s):
     """A bee wing's half width at s (0 root .. 1 tip): a narrow stem, widest three quarters of the way out, a round end
     (beewings-01: sin(pi s^1.45)^0.8 ended in a point; the sheet's wing ends round)."""
     s = np.asarray(s, float)
-    return W["wide"] / 2 * np.where(s < 0.75, (np.clip(s, 0, 1) / 0.75) ** 0.75, np.sqrt(np.clip(1 - ((s - 0.75) / 0.25) ** 2, 0, 1)))
+    return W["wide"] / 2 * np.where(s < 0.62, (np.clip(s, 0, 1) / 0.62) ** 0.75, np.sqrt(np.clip(1 - ((s - 0.62) / 0.38) ** 2, 0, 1)))    # widest at 0.75 with a quarter-length cap was blunter than the sheet's long oval (whole-05)
 
 
-def bee_wing(W, n=15):
+def bee_wing(W, n=19):
     """A bee wing's frame and outline in sheet pixels (x along the body, d out from the middle, h up from the nose tip's row).
     Returns (root, u along the wing, v across it towards its outer edge, outline points round the edge)."""
     x0, d0, row = W["root"]; R = np.array([x0, d0, SIDE[1] - row], float)
@@ -86,7 +108,7 @@ def bee_wing(W, n=15):
     if v0[1] < 0: v0 = -v0
     w0 = np.cross(v0, u); w0 = w0 if w0[2] > 0 else -w0                      # the wing's upper face
     r = math.radians(W["roll"]); v = v0 * math.cos(r) - w0 * math.sin(r)     # the outer edge rolled down
-    s = np.concatenate([np.linspace(0, 0.7, n - 7, endpoint=False), 0.75 + 0.25 * np.sin(np.linspace(-0.2, 1, 7) * np.pi / 2)])   # closer together round the end
+    s = np.concatenate([np.linspace(0, 0.6, n - 10, endpoint=False), 0.62 + 0.38 * np.sin(np.linspace(-0.05, 1, 10) * np.pi / 2)])   # closer together round the end
     half = bee_half(W, s)
     inner, outer = [R + u * W["long"] * a_ - v * h * BEE_IN for a_, h in zip(s, half)], [R + u * W["long"] * a_ + v * h * BEE_OUT for a_, h in zip(s, half)]
     return R, u, v, outer + inner[-2:0:-1]
@@ -115,7 +137,7 @@ if __name__ == "__main__":
     d.line(P(FIN + FIN[:1]), fill=(0, 255, 255), width=2)
     for W, col in ((FOREWING, (0, 90, 255)), (HINDWING, (255, 255, 255))):
         o = bee_wing(W)[3]; d.line(P([(q[0], SIDE[1] - q[2]) for q in o + o[:1]]), fill=col, width=2)
-    s = STINGER; d.line(P([(s["x"][0], s["row"] - s["foot"]), (s["x"][1], s["row"]), (s["x"][0], s["row"] + s["foot"])]), fill=(0, 255, 0), width=2)
+    s = STINGER; d.line(P([(s["x"][0], s["row"] - s["foot"][1]), (s["x"][1], s["row"]), (s["x"][0], s["row"] + s["foot"][1])]), fill=(0, 255, 0), width=2)
     pics.append(im)
     im, d, P = view((20, 436, 600, 888))                                                    # top view
     for m in (1, -1):

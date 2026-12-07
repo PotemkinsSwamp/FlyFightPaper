@@ -216,6 +216,20 @@
   level, two rails with a groove). Told, not asked: bee wings see-through as their own pieces; the little bees in his
   picture are a trail idea. Claude's first pick (the short lobe as a small wing) was wrong, and an independent look
   had already caught a second misreading (the side view's upper bee wing is the far side's, not a second wing).
+- **The Bumblebee is built in Blender and waits on his look** (2026-12-07; his go: "Yes, build it", on the four-wing
+  layout; nothing uploaded). Module by module (body, wings, rails, tail, bee wings, antennae), then seven whole
+  rounds: 2,298 triangles of 4,000, 14 closed pieces of 14, one mesh, one 1024 picture; count and numbers pass;
+  outline match 0.92 from above, 0.72 from the side (the side view draws far-side copies ahead of the near ones);
+  colours within about 8% of the sheet; 16.8 x 13.3 x 5.2 studs on the starter plane. Pictures:
+  `.planning/skins/bumblebee/build/whole-07/` (`bumblebee-for-alan.jpg`, `check.jpg`, `close-*.jpg`). One independent
+  look, on the fifth round, said "not yet": a blunt box of a tail (Claude had measured the fins' tops as the body),
+  plain rails, smeared underside, pink specks, a pinched antenna. All fixed in rounds six and seven; not reviewed
+  again. **Claude's calls for him to reverse:** the hind wing's size and place (no picture draws it); antennae a
+  quarter thicker than drawn (half thicker read as horns) with a bigger, simpler curl; rails wear the body's bands
+  (his picture and the three-quarter view; the top view draws them plain); fins stand where the top view ends them,
+  26 ahead of the side view's drawing, toed in to follow the tail; wings join the hull 20 under the deck; bee-wing
+  veins simplified; the bee wings' see-through is a blend of two renders in the preview. **Told to him as short:**
+  from the game's camera the see-through bee wings are nearly edge-on and faint.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

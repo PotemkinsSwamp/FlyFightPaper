@@ -11,8 +11,8 @@ for r in $R $R-bare; do D:/Blender/blender.exe -b $r/model.blend --python $H/pla
 python $B/see_through.py $R $R-bare
 python $H/player_view.py $R | tail -1
 python $T/sheet_tools.py views $R/mesh.npz $R > /dev/null
-echo "--- outline, top:"; python $T/sheet_tools.py score $S $R/sil-top.png $R/score-top.png 41 662 538 1.0 1.0 $M top | tail -2
-echo "--- outline, side:"; python $T/sheet_tools.py score $S $R/sil-side.png $R/score-side.png 41 322 540 1.0 1.0 $M side | tail -2
+echo "--- outline, top:"; python $T/sheet_tools.py score $S $R/sil-top.png $R/score-top.png 41 662 538 1.0 1.0 $M top | tail -3
+echo "--- outline, side:"; python $T/sheet_tools.py score $S $R/sil-side.png $R/score-side.png 41 322 540 1.0 1.0 $M side | tail -3
 echo "--- roblox:"; python $H/roblox_check.py $R | tail -3
 echo "--- colours:"; python $B/tone.py $R
 python $B/for_alan.py $R | tail -1

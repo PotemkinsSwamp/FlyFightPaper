@@ -34,9 +34,28 @@ def bee_wing(P, name):
             y0, y1 = a0 * float(t.bee_half(W, max(s0, 0.02))), a1 * float(t.bee_half(W, max(s1, 0.02)))
             p0[1], p1[1] = y0, y1; X = np.stack([s * W["long"], a * half], 1); e = p1 - p0
             k = np.clip(((X - p0) @ e) / (e @ e), 0, 1); d = np.minimum(d, np.linalg.norm(X - (p0 + k[:, None] * e), axis=1))
-    vein = 0.8 * np.clip(1.25 - d, 0, 1)[:, None]; rim = np.clip(1 - edge / 2.0, 0, 1)[:, None]      # 1.6 wide and solid read as heavy orange bars (beewings-01)
+    vein = 0.8 * np.clip(1.25 - d, 0, 1)[:, None]; rim = np.clip(1 - edge / 3.2, 0, 1)[:, None]      # 1.6 wide and solid read as heavy orange bars (beewings-01)
     c = c * (1 - vein) + VEIN * vein
     return c * (1 - rim) + RIM * rim
+
+
+def is_pink(c):
+    return (c[:, 0] > 0.6) & (c[:, 2] > 0.6) & (c[:, 1] < np.minimum(c[:, 0], c[:, 2]) - 0.15)
+
+
+def unpink(colour, P, view, sample, to_pic, centre=None, shift=0.0):
+    """A spot painted from a view that draws only background there (a wing's last pixels, a fin's edge) comes back as the
+    sheet's magenta (whole-03: pink slivers along the wings' back edges; whole-05: pink blotches on the fins). It is read
+    again a little nearer the piece's middle, step by step, until it lands on the drawn piece."""
+    bad = is_pink(colour)
+    if not bad.any() or (bad.all() and centre is None): return colour
+    centre = np.array(centre, float) if centre is not None else P[~bad].mean(0); Q = P[bad].copy(); idx = np.flatnonzero(bad)
+    for _ in range(8):
+        Q += (centre - Q) * 0.12; c = sample(to_pic(view, Q + (shift, 0, 0))[0]); ok = ~is_pink(c)
+        colour[idx[ok]] = c[ok]; Q, idx = Q[~ok], idx[~ok]
+        if not len(idx): return colour
+    if (~bad).any(): colour[idx] = colour[~bad].mean(0)
+    return colour
 
 
 def paint(P, N, colour, ctx):
@@ -53,30 +72,47 @@ def paint(P, N, colour, ctx):
         # the deck, and the side view draws the bee wings and the main wing over the wall (body-01: pale lobes and a strip
         # painted on the hull). The bands run straight across, so both take the deck's clean strip at the same place along
         # the body; the walls a little darker, as a face turned from the light.
-        k = (xs >= 238) & (N[:, 2] > -0.2) & (N[:, 0] < 0.7)
+        k = (xs >= 238) & (N[:, 2] > -0.05) & (N[:, 0] < 0.7)
         if k.any(): colour[k] = strip(k) * np.where(N[k, 2] > 0.6, 1.0, 0.88)[:, None]
         k = N[:, 0] > 0.7                                                         # the back plate, round the stinger's foot
         if k.any(): colour[k] = strip(k, 496) * 0.8
         # The head: the top view draws the antennae lying across it. The same band nearer the middle line instead.
         k = (N[:, 2] > 0.2) & (xs > 112) & (xs < 172) & (d > 9)
         if k.any(): Q = P[k].copy(); Q[:, 1] *= 0.3; colour[k] = top(Q)
-        # The underside's last stretch: a few pixels wide in the bottom view, so the builder's "can this view see it" test
-        # fails there (body-01: a zigzag at the back). The bottom view nearer the middle line instead.
-        k = (N[:, 2] < -0.35) & (xs > 485)
-        if k.any(): colour[k] = sample(to_pic("bottom", P[k] * (1, 0.5, 1))[0])
+        # The whole underside straight from the bottom view, which draws it clean with the bands running on into the wings.
+        # Left to the builder, the steep faces of the V took the side view's wing strip and shadows (whole-05: chevron
+        # smears and a glassy strip down the belly), and its narrow back end a zigzag (body-01).
+        k = N[:, 2] < -0.05
+        if k.any(): colour[k] = sample(to_pic("bottom", P[k])[0]); colour[k] = unpink(colour[k], P[k], "bottom", sample, to_pic)
     if piece == "wing":
         # The wing from above: the top view draws the bee wings lying over it (wing-01: pale lobes painted on the wing). The
         # bottom view draws the same wing clean, bands and all, so the top takes the underside's paint at the same spot.
         k = N[:, 2] > 0.3
         if k.any(): colour[k] = sample(to_pic("bottom", P[k])[0])
+        colour[:] = unpink(colour, P, "bottom", sample, to_pic, (t.tx(370), 95 * PX, t.sz(t.WING_ROW)))
+    if piece == "fin":
+        # The fin stands FIN_SHIFT ahead of where the side view draws it, so it reads its paint that far back; anything that
+        # still lands on background is read again nearer the fin's middle.
+        sh = t.FIN_SHIFT / t.SIDE[2]; mid = (t.sx(sum(q[0] for q in t.FIN) / len(t.FIN) - t.FIN_SHIFT), 30 * PX, t.sz(215))
+        colour[:] = sample(to_pic("side", P + (sh, 0, 0))[0]); colour[:] = unpink(colour, P, "side", sample, to_pic, mid, sh)
+    if piece == "stinger":                                                        # a plain red-brown paper cone, lit from above (the sheet's colour, Alan's ruling)
+        L = np.array((-0.3, 0.35, 0.89)); f = np.clip(N @ (L / np.linalg.norm(L)), 0, 1)[:, None]
+        colour[:] = np.array((0.50, 0.17, 0.08)) * (0.72 + 0.6 * f)
     if piece == "rail":
         # Tops from the top view. Sides and sloped ends: the top view sees them edge-on and they took the rail's outline
         # pixels (tail-01: near black). The rail's own top colour along its middle line instead, a little darker.
-        up = N[:, 2] > 0.6; Q = P.copy(); Q[:, 1] = 5 * PX          # the rail's yellow; 7.5 out is its drawn highlight line (whole-01: cream rails)
-        colour[up] = top(Q[up]); colour[~up] = top(Q[~up]) * 0.86
+        # The deck's own bands carried up over the rails, as Alan's picture and the sheet's three-quarter view draw them (the
+        # top view draws plain yellow bars; whole-05's reviewer read plain rails on a banded deck as unfinished). Tops a
+        # little lighter than the deck, sides and sloped ends darker.
+        up = N[:, 2] > 0.6; allp = np.ones(len(P), bool)
+        colour[:] = strip(allp) * np.where(up, 1.07, 0.84)[:, None]
     if piece in WING:
         colour[:] = bee_wing(P, piece)
     if piece == "antenna":                                                        # a plain dark red-brown wire, lit from above, as the sheet paints it
         L = np.array((-0.3, 0.35, 0.89)); f = np.clip(N @ (L / np.linalg.norm(L)), 0, 1)[:, None]
         colour[:] = np.array((0.42, 0.15, 0.07)) * (0.7 + 0.75 * f ** 2)
+    # A spot painted from a view that draws only background there (a wing's last pixels, a fin's edge) comes back as the
+    # sheet's magenta (whole-03: pink slivers along the wings' back edges). It takes the piece's own average colour instead.
+    pink = (colour[:, 0] > 0.7) & (colour[:, 1] < 0.45) & (colour[:, 2] > 0.7)
+    if pink.any() and (~pink).any(): colour[pink] = colour[~pink][:, :3].mean(0) if colour.shape[1] == 3 else colour[~pink].mean(0)
     return colour

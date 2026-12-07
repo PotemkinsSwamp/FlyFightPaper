@@ -69,21 +69,21 @@
   },
   "three_quarter": {
    "at": [
-    1118,
-    431
+    1128,
+    434
    ],
-   "px": 627.0,
+   "px": 678.0,
    "right": [
-    0.6169,
-    -0.7844,
-    0.0642
+    0.6253,
+    -0.7727,
+    0.1092
    ],
    "up": [
-    0.5284,
-    0.4994,
-    0.6865
+    0.3722,
+    0.4183,
+    0.8286
    ],
-   "note": "rough fit (six landmarks, up to 35 px off): for likeness only, never for sizes"
+   "note": "rough fit, one scale and square axes (six landmarks, 28 px off on average: the sheet draws it with perspective): for likeness only, never for sizes"
   }
  },
  "modules": {
@@ -236,7 +236,7 @@
     85,
     57
    ],
-   "note": "476 long from the nose tip to the back plate (the stinger starts there), 85 wide at the shoulder (175 from the tip), 72 across the deck between the wings, 55 at the back; 57 tall at the shoulder, about 35 at the back. The nose is a plain wedge: its top slopes up from the tip to the shoulder, its underside is nearly level. At the shoulder the deck steps up about 15 above the nose's top line (side view x 219 to 242), with raised folds in the three-quarter view: part of the body, with the dark faceted band painted on it"
+   "note": "476 long from the nose tip to the back plate (the stinger starts there), 85 wide at the shoulder (175 from the tip), 72 across the deck between the wings, tapering behind the wings from 74 to 26 at the back plate (bottom view); 57 tall at the shoulder, about 35 at the back. The nose is a plain wedge: its top slopes up from the tip to the shoulder, its underside is nearly level. At the shoulder the deck steps up about 15 above the nose's top line (side view x 219 to 242), with raised folds in the three-quarter view: part of the body, with the dark faceted band painted on it"
   },
   {
    "id": 2,
@@ -394,13 +394,13 @@
     "bottom": []
    },
    "size": [
-    133,
-    48,
-    5
+    154,
+    57,
+    7.2
    ],
    "parent": 1,
-   "of_parent": 0.28,
-   "note": "(size along its own axes) stands 100 tall (the near fin 99, the far one drawn 105), 65 long at its foot, 25 at its top, swept back 75; 26 either side of the middle at the foot. Lean: the front view draws 11 degrees, the top view about 6; built at 8, as on the Rocket. About 5 thick (front view). Two fins only: the side view's second fin is the far one"
+   "of_parent": 0.32,
+   "note": "(size as the build check measures: the blade is 5 thick, its third size also takes in the toe-in and the lean) stands 105 tall, 70 long at its foot, a sloped top rising to its back tip, swept back 115; its foot 25 out at the front and 17 at the back, following the tail's taper. Built 26 ahead of where the side view draws it (that view looks from a little ahead), which is where the top view ends the fins. Lean: the front view draws 11 degrees, the top view about 6; built at 8, as on the Rocket. About 5 thick (front view). Two fins only: the side view's second fin is the far one"
   },
   {
    "id": 5,
@@ -543,13 +543,13 @@
     "bottom": []
    },
    "size": [
-    100,
-    50,
-    9
+    101,
+    45,
+    15.5
    ],
    "parent": 1,
    "of_parent": 0.21,
-   "note": "(size along its own axes, as built with the bigger curl) stands 80 tall, reaches 50 forward of its foot; foot 119 from the nose tip and 15 from the middle line, the spiral 32 from the middle line; wire 9 thick where the sheet draws 6 (Alan, 2026-12-07: slightly thicker so they can be seen), the spiral 22 across. A mirrored pair at one place along the body"
+   "note": "(size along its own axes, as built: its third size is the wire plus the sideways drift that keeps the tube from pinching) stands 80 tall, reaches 50 forward of its foot; foot 119 from the nose tip and 15 from the middle line, the spiral 32 from the middle line; wire 7.5 thick where the sheet draws 6 (Alan, 2026-12-07: slightly thicker so they can be seen; 9 read as horns), the spiral 22 across. A mirrored pair at one place along the body"
   },
   {
    "id": 8,
@@ -584,13 +584,13 @@
     ]
    },
    "size": [
-    62,
-    19,
-    19
+    66,
+    27,
+    18
    ],
    "parent": 1,
-   "of_parent": 0.13,
-   "note": "62 long, 19 across at its foot. The sheet's red-brown (Alan, 2026-12-07: 'the color you have it on your sheet is fine'). Hidden from the front"
+   "of_parent": 0.14,
+   "note": "(size as built: its foot sunk in) 62 long; 25 across and 17 tall at its foot, carrying on the tail's taper (first read as 19 across: the top view's fin tops hid the taper). The sheet's red-brown (Alan, 2026-12-07: 'the color you have it on your sheet is fine'). Hidden from the front"
   },
   {
    "id": 9,
