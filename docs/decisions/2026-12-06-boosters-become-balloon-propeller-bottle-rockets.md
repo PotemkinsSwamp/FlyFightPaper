@@ -276,7 +276,8 @@
   printed copies of the old models (accent, cardboard and paper pieces of each booster) are out of
   `planes/skin-sheet/` (files, `uploads.json`, the builder's list), `config/skin-pieces.json` (108 -> 93 pieces)
   and `planes/skin-looks.rbxmx` (450 looks fewer: 15 pieces x 30 printed skins), and out of the open Studio; the
-  place on Roblox and the working file drop them with the next save (his go). Left alone: the old models' own
+  place was saved to Roblox with that the same day (version 1553, his go, not published); the working file on disk
+  drops them with its next File > Save to File. Left alone: the old models' own
   source files in `planes/set/` and `planes/paper-set/` (not in the game), and their uploads on Roblox.
 - **Order (Alan, 2026-12-06, with the propeller spinning in the game):** "next we need to make the other two boosters":
   the balloon and the bottles are built and put in the game before the propeller's sound, wind streaks and new name;
