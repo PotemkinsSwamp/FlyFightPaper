@@ -98,6 +98,12 @@
   the skin under them: "the paint isn't very bright. It looks more like a concrete skin than it does a graffiti skin. It
   needs to look more like graffiti, less like concrete. There's too much focus on the concrete." Next: paint covers the
   wall in bright colours, concrete only in small gaps; the words stay as they are.
+- **Wall A picked, the spray to be smoother** (Alan, same day, on two bright walls: A outlined graffiti shapes, B soft
+  colour bands): "wall a is better but the words need to come up smoother like they are being spray painted on. also we
+  need like a spray paint cloud effects on the words." Built so (his video OK pending): a lumpy paint cloud in the
+  word's colour sweeps along the word and each letter fades in under it over about half a second, with no pop; the cloud
+  then spreads and thins. The letters carry a dark sprayed shadow so they read on bright paint. One of wall A's two
+  teal zigzags was straightened before any upload (two matching zigzags could be read as a pair of bolts).
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
   Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
   Commons and the Rares.

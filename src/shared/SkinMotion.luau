@@ -121,27 +121,43 @@ function SkinMotion.state(layer, t, fit, side, seed)
 		return a, b, tx, c, d, ty, s < hit + hold and math.min(1, s / 0.05) or math.max(0, 1 - (s - hit - hold) / 0.3),
 			g * (s >= hit and math.exp(-(s - hit) / 0.22) or 0)
 	end
-	if kind == "spray" then -- a picture sprayed on at one of its spots: puffs in over `rise`, holds, fades (graffiti)
-		local rise, hold, fade = layer.rise, layer.hold or 0, layer.fade or 0
-		if s >= rise + hold + fade then return nil end
-		local e = 1 - (1 - math.min(1, s / rise)) ^ 2
-		local solid = if s < rise then layer.solid[1] + (layer.solid[2] - layer.solid[1]) * e
-			elseif s < rise + hold then layer.solid[2]
-			else layer.solid[2] * (1 - (s - rise - hold) / fade)
+	if kind == "spray" then -- a picture sprayed on at one of its spots: comes in over `rise`, holds, fades (graffiti)
+		-- With `sweep` it first glides through all its spots in that many seconds, then spreads and fades over `rise`: the
+		-- can's paint cloud moving along a word (Alan 2026-12-06: "like they are being spray painted on").
+		local rise, hold, fade, sweep = layer.rise, layer.hold or 0, layer.fade or 0, layer.sweep or 0
+		local r = s - sweep
+		if r >= rise + hold + fade then return nil end
+		local e = 1 - (1 - math.clamp(r / rise, 0, 1)) ^ 2
+		local solid = if r < rise then layer.solid[1] + (layer.solid[2] - layer.solid[1]) * e
+			elseif r < rise + hold then layer.solid[2]
+			else layer.solid[2] * (1 - (r - rise - hold) / fade)
+		if sweep > 0 then solid *= math.min(1, s / 0.15) end
 		if solid <= 0 then return nil end
-		local n = (i - 1) % #layer.spots + 1
-		local spot = layer.spots[n]
-		local x, z, deg, size = spot[1], spot[2], spot[3], spot[4] or 1
 		local places = fit and layer.word and fit.words[layer.word]
-		if places and #places > 0 then -- this plane's own place for the word, a new one each time round (tools/art/graffiti_fit.py)
-			local w, off = places[(seed + math.floor(t / layer.loop) * 7 + layer.n * 3) % #places + 1], layer.offs[n]
+		-- this plane's own place for the word, a new one each time round (tools/art/graffiti_fit.py)
+		local w = places and #places > 0 and places[(seed + math.floor(t / layer.loop) * 7 + layer.n * 3) % #places + 1]
+		local function at(n) -- spot n: across, along, turn, size
+			local spot = layer.spots[n]
+			if not w then return spot[1], spot[2], spot[3], spot[4] or 1 end
+			local off = layer.offs[n]
 			local dx, dz = off[1] * w[4] + (if off[3] < w[6] then -w[5] elseif off[3] > w[7] then w[5] else 0), off[2] * w[4]
 			local cos, sin = math.cos(math.rad(w[3])), math.sin(math.rad(w[3]))
-			x, z, deg, size = w[1] + dx * cos - dz * sin, w[2] + dx * sin + dz * cos, w[3], w[4]
-			if side ~= 0 then -- on a wing piece: back to where the sheet has that spot of the wing
-				local g = fit.wing
-				x, z, size = side * (g[2] + (side * x - g[3]) / g[1]), g[4] + (z - g[5]) / g[1], size / g[1]
-			end
+			return w[1] + dx * cos - dz * sin, w[2] + dx * sin + dz * cos, w[3], w[4]
+		end
+		local count = #layer.spots
+		local x, z, deg, size
+		if sweep > 0 and count > 1 then
+			local p = math.min(s / sweep, 1) * (count - 1)
+			local k = math.min(math.floor(p), count - 2)
+			local x0, z0, deg0, size0 = at(k + 1)
+			local x1, z1 = at(k + 2)
+			x, z, deg, size = x0 + (x1 - x0) * (p - k), z0 + (z1 - z0) * (p - k), deg0, size0
+		else
+			x, z, deg, size = at((i - 1) % count + 1)
+		end
+		if w and side ~= 0 then -- on a wing piece: back to where the sheet has that spot of the wing
+			local g = fit.wing
+			x, z, size = side * (g[2] + (side * x - g[3]) / g[1]), g[4] + (z - g[5]) / g[1], size / g[1]
 		end
 		local turn = math.rad(deg)
 		a, b, tx, c, d, ty = placed(x, z, layer.size * size * (layer.grow[1] + (layer.grow[2] - layer.grow[1]) * e), math.sin(turn), -math.cos(turn))

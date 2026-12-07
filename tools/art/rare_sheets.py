@@ -416,7 +416,8 @@ def cherry_blossom():
         c, a = scatter(petals, N, count, lo, hi, seed); c = c * np.array([1, 0.84, 0.9], np.float32)   # a deeper pink: pale petals read as white blobs
         save("cherry_blossom-" + name, squash(c), squash(a))
 
-GRAFFITI = (("fly", 1, 0.3), ("fight", 2, 4.3), ("paper", 2, 8.3))                          # word, its middle letter (from 0), when it starts
+GRAFFITI = (("fly", 1, 0.2), ("fight", 2, 4.1), ("paper", 2, 8.0))                          # word, its middle letter (from 0), when it starts
+RISE = 0.55                                                                                # a letter fades in this long under the can's cloud (no pop: Alan, "smoother like they are being spray painted on")
 HEIGHT, ROOM = 2.4, 0.84                                                                    # a tall letter's full height in studs; a letter's share of its picture (the rest is haze)
 def graffiti():
     """Spray paint on a plain concrete wall (third try, 2026-12-06; Alan: "it would look better if it looked like graffti
@@ -441,7 +442,7 @@ def graffiti():
         graffiti_fit.fit({w: {"centre": v["centre"], "letters": v["letters"]} for w, v in words.items()})
     layers = []
     for number, (word, v) in enumerate(words.items(), 1):
-        row, L, n = v["row"], v["letters"], len(word); times = [v["start"] + 0.3 * i for i in range(n)]; end = times[-1] + 0.2 + 2.0
+        row, L, n = v["row"], v["letters"], len(word); times = [v["start"] + 0.3 * i for i in range(n)]; end = times[-1] + RISE + 1.75
         x0, z0, tilt, size, opened, first, last = fits["wings_0"]["body_standard"]["words"][word][0]   # the starter plane's first place: where a plane the game cannot fit shows it
         offs = [[round(l[0], 3), round(l[1], 3), i + 1] for i, l in enumerate(L)]         # each letter: offset from the middle letter at full size, its number
         out_ = lambda o: -opened if o[2] < first else opened if o[2] > last else 0
@@ -457,14 +458,18 @@ def graffiti():
             out = la + (1 - la) * haze
             save("graffiti-" + name, (lc * la[..., None] + dark * (haze * (1 - la))[..., None]) / np.maximum(out, 1e-4)[..., None], out)
             layers.append({"name": name, "kind": "spray", "word": word, "n": number, "size": round(float(per * max(q.shape[:2]) / ROOM), 3), "loop": 12,
-                           "at": [round(times[i], 2)], "spots": [spots[i]], "offs": [offs[i]], "rise": 0.2, "grow": [1.3, 1], "solid": [0, 1],
-                           "hold": round(end - times[i] - 0.2, 2), "fade": 0.5})
-        x, y = sprite(256)                                                                  # the can's mist: a soft cloud of fine specks
-        specks = ndimage.gaussian_filter((rng.random((256, 256)) < 0.06).astype(np.float32), 0.8) * 3
-        cloud = np.exp(-(x * x + y * y) / 0.22) * (0.55 + np.clip(specks, 0, 0.6))
-        save("graffiti-mist-" + word, np.ones((256, 256, 3), np.float32) * hue, np.clip(cloud, 0, 1) * step(1.0, 0.8, np.hypot(x, y)))
-        layers.append({"name": "mist-" + word, "kind": "spray", "word": word, "n": number, "size": round(HEIGHT * 1.7, 3), "loop": 12, "at": [round(t, 2) for t in times],
-                       "spots": spots, "offs": offs, "rise": 0.45, "grow": [0.6, 1.5], "solid": [0.85, 0]})
+                           "at": [round(times[i], 2)], "spots": [spots[i]], "offs": [offs[i]], "rise": RISE, "grow": [1, 1], "solid": [0, 1],
+                           "hold": round(end - times[i] - RISE, 2), "fade": 0.5})
+        # The can's paint cloud (Alan: "spray paint cloud effects on the words"): a lumpy puff in the word's colour, paler
+        # in its middle, with fine specks thrown out round it. It sweeps along the word as the letters come in under it,
+        # then spreads and thins out.
+        x, y = sprite(256); rr = np.hypot(x, y)
+        puff = np.clip(np.exp(-rr * rr / 0.26) * (0.55 + 1.0 * tnoise(256, 256, 46, 300 + number)) * 1.3, 0, 1)
+        specks = np.clip(ndimage.gaussian_filter((rng.random((256, 256)) < 0.05).astype(np.float32), 0.9) * 3.2, 0, 1) * np.exp(-rr * rr / 0.45)
+        alpha = np.clip(puff + 0.7 * specks * (1 - puff), 0, 1) * step(1.0, 0.8, rr)
+        save("graffiti-mist-" + word, mix(np.ones((256, 256, 3), np.float32) * hue, np.ones((256, 256, 3), np.float32), 0.45 * puff ** 2), alpha)
+        layers.append({"name": "mist-" + word, "kind": "spray", "word": word, "n": number, "size": round(HEIGHT * 1.9, 3), "loop": 12, "at": [round(times[0], 2)],
+                       "spots": spots, "offs": offs, "sweep": round(times[-1] - times[0], 2), "rise": 0.9, "grow": [1, 1.7], "solid": [0.9, 0]})
     cfg = ROOT_CFG.read_text(encoding="utf-8"); i = cfg.index('"graffiti": {'); j = cfg.index("\n    }", i) + 6
     block = '"graffiti": {\n      "seconds": 12,\n      "layers": [\n' + ",\n".join("        " + json.dumps(l) for l in layers) + "\n      ]\n    }"
     ROOT_CFG.write_text(cfg[:i] + block + cfg[j:], encoding="utf-8"); json.loads(ROOT_CFG.read_text(encoding="utf-8")); print("config/skin-motion.json graffiti:", len(layers), "layers")
