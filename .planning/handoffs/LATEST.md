@@ -6,9 +6,9 @@ START HERE: The Twin Bottle Rockets are in the game's files with their soda leve
 
 Previous: [handoff-2026-12-07-0027-beta-lane-balloon-in-game-bottles-uploaded-next-in-game.md](handoff-2026-12-07-0027-beta-lane-balloon-in-game-bottles-uploaded-next-in-game.md)
 
-Skins lane -> handoff-2026-12-07-0035-skins-lane-four-rares-in-game-undersides-next.md
-★ START HERE (skins): all four new Rares (Treasure Map, Cherry Blossom, Chrome, Graffiti) are in the game with their 199 R$ products off sale; the place is saved (version 1526). Alan in Play: a Rare's underside does not move ("it ruins the chrome effect, all skins suffer"). Next: give every Rare its moving layers underneath too (beats to Alan first), then read the slow load (29.5 s against 13 s) and look at Graffiti on other builds.
-Previous (skins): handoff-2026-12-06-2146-skins-lane-rares-okd-graffiti-wall-next.md
+Skins lane -> handoff-2026-12-07-0137-skins-lane-undersides-move-two-placing-faults-fixed.md
+★ START HERE (skins): every Rare's moving layers now move on the underside too, words on top only (Alan in Play: "Looks good"); two old placing faults were fixed with it (turned layers off their spot for half of each turn, top included; the underside flipped the wrong way); the Skins help line fits; 904 tests; place saved as version 1532, not published. Next: measure the 12-plane match cost with Studio in front and the PC left alone (the one good reading is Lava on all 12 at 56 frames a second), then the doubled Graffiti letter on the heavy body, then Cherry Blossom's glow. Holds: Legendary or Mythical builds, new Robux products, a further place save, publishing.
+Previous (skins): handoff-2026-12-07-0035-skins-lane-four-rares-in-game-undersides-next.md
 
 Second-map lane (side session) -> handoff-2026-12-06-0212-second-map-lane-tripo-references-done.md
 ★ START HERE (second map): every lab piece has its route and all Tripo references are made (Tripo done, 3,720 credits left; Alan cancelling). Next: ask Alan the next step (how-it-works notes for fog, hamster and tubes, cradle, extinguisher, fans; or building). Holds: uploads, place saves, Studio, inserting store models, new mechanics, more Codex/Tripo spend.
