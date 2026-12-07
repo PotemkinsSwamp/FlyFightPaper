@@ -3,9 +3,9 @@
 -- back past the lens, more and faster the faster it goes. Each line rides with the lens and comes straight at it, so on
 -- the screen it only moves outward from where it started, and none starts in the middle where the plane and its booster
 -- are. None start once the boost is let go or the speed is back at the build's; the last is gone LINES.life later.
--- Pure numbers; ChaseCamera draws them. Sizes and counts: Claude's first numbers (tried in Play 2026-12-07: lines 40
--- studs out hid behind the town's buildings, and thinner or fainter ones could not be seen against the cream walls),
--- waiting for Alan's word on the film.
+-- Pure numbers; ChaseCamera draws them. Sizes and counts: Claude's numbers (tried in Play 2026-12-07: lines 40 studs
+-- out hid behind the town's buildings, and thinner or fainter ones could not be seen against the cream walls), OK'd
+-- by Alan on the film the same day.
 local Air = {}
 Air.LINES = {
 	from = 0.15, -- of the speed scale (0 = the build's speed, 1 = 40% over or more) before any line shows

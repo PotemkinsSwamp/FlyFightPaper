@@ -1,7 +1,7 @@
 # The three boosters become a balloon rocket, a rubber-band propeller and twin bottle rockets
 
 **Decided:** 2026-12-06 (Alan, streak-save session)
-**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded; in the game's files, spinning and swapping its band (no wind streaks, sound or new name yet); balloon's measured plan OK'd; balloon built and painted in Blender, cut into its Roblox pieces, preview OK'd and its nine files uploaded; in the game's files, shrinking with the tank, limp near empty, puffing on a top-up (Alan on the Play pictures and film, 2026-12-07: "the baloon looked good"; no air jet, sound or new name yet); bottles' measured plan OK'd; bottles built and painted in Blender, cut into their Roblox pieces, preview OK'd and their 13 files and 3 skin copies uploaded; in the game's files with their soda level since 2026-12-07 (no sound or new name yet); the caps' skin copy uploaded; the gush OK'd and in the game's files, seen in Play; since 2026-12-07 also in the game's files and seen in Play (tests 911): the balloon's air jet, the propeller's wind streaks, each booster's own sound and the three new names (Roblox products not renamed yet); Alan played them 2026-12-07: the old white streak removed on his word; the three OK'd changes are built and filmed in real flights the same day (tests 915): the bottles' spray and the balloon's jet and hiss for the whole hold, the airstream on the player's own screen (its sizes and counts wait for his word on the film); frame rate with 12 planes not measured
+**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded; in the game's files, spinning and swapping its band (no wind streaks, sound or new name yet); balloon's measured plan OK'd; balloon built and painted in Blender, cut into its Roblox pieces, preview OK'd and its nine files uploaded; in the game's files, shrinking with the tank, limp near empty, puffing on a top-up (Alan on the Play pictures and film, 2026-12-07: "the baloon looked good"; no air jet, sound or new name yet); bottles' measured plan OK'd; bottles built and painted in Blender, cut into their Roblox pieces, preview OK'd and their 13 files and 3 skin copies uploaded; in the game's files with their soda level since 2026-12-07 (no sound or new name yet); the caps' skin copy uploaded; the gush OK'd and in the game's files, seen in Play; since 2026-12-07 also in the game's files and seen in Play (tests 911): the balloon's air jet, the propeller's wind streaks, each booster's own sound and the three new names (Roblox products not renamed yet); Alan played them 2026-12-07: the old white streak removed on his word; the three OK'd changes are built and filmed in real flights the same day (tests 915): the bottles' spray and the balloon's jet and hiss for the whole hold, the airstream on the player's own screen; Alan on the three films: "yes to all three" (the spray, the jet, the airstream's numbers); the looped sounds not yet judged by ear; frame rate with 12 planes not measured
 
 ## Decision
 - **Elastic Booster → Balloon Booster:** a balloon taped under the plane on a drinking straw (the school science trick);
@@ -228,8 +228,7 @@
   second. It also shows on speed power-ups and dives, and replaces `ChaseCamera`'s few faint speed lines; other
   players see only the booster's own effect. Its sizes and counts are not set: a film in the game with numbers goes
   to him before it is final.
-- **The three changes built (2026-12-07, tests 915/915; films from real flights in `.planning/boosters/whole-hold/`;
-  Alan's verdict not in yet).** *Bottles* (`BoosterSpin.GUSH`, `gush`): each cap sprays for as long as its plane boosts
+- **The three changes built (2026-12-07, tests 915/915; films from real flights in `.planning/boosters/whole-hold/`).** *Bottles* (`BoosterSpin.GUSH`, `gush`): each cap sprays for as long as its plane boosts
   with soda in the tank: all 44 balls in the first 0.28 s as before, then the same balls at half that rate (about 13 a
   cap out at once, the burst peaks at 28); the last is gone 0.22 s after it stops. Read in a real flight: 56 balls at
   the burst, 21 to 30 for the whole 5 s hold, none 0.17 s after the tank ran dry or the boost was let go; a plane first
@@ -248,10 +247,16 @@
   second at the top speed (about 22 out at once, about half of them inside a wide screen); the Balloon gets 87 a
   second, the Propeller 75, a dive at most 62; none under 6% over the build's speed. Each lasts 0.3 s at most. Letting
   go of the boost, or the tank running dry, ends them at once (gone 0.2 s after in the flights) although the plane
-  coasts faster than its build for about three seconds more; a speed bolt or a dive blows them by speed alone. **All
-  of the airstream's numbers are mine and wait for his word on the film.** Tried and dropped: Roblox's own particles
+  coasts faster than its build for about three seconds more; a speed bolt or a dive blows them by speed alone. The
+  airstream's numbers were mine, put to him with the film. Tried and dropped: Roblox's own particles
   (cannot be made long and thin), lines 40 studs out (hidden behind buildings), thinner or fainter lines (not seen
   against the cream walls), a glowing white (reads as a laser), pencil-grey lines (lost on dark buildings).
+- **Alan on the three films (2026-12-07): "yes to all three".** Asked: are the bottles' spray and the balloon's jet
+  right on film; is the airstream right as it is (its numbers kept until he has flown it); how do the two looping
+  sounds sound in his own Play. His yes settles the first two: the spray, the jet to the empty tank and the
+  airstream's sizes and counts stand. The third was not a yes-or-no question and he gave no notes on the sounds:
+  whether he has heard them is not known, so the loops (the balloon's short one most of all) are still his to judge
+  by ear, with the three sounds' loudness.
 - **Order (Alan, 2026-12-06, with the propeller spinning in the game):** "next we need to make the other two boosters":
   the balloon and the bottles are built and put in the game before the propeller's sound, wind streaks and new name;
   those are then done for all three together.
