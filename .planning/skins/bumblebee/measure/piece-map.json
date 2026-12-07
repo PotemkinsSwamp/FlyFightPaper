@@ -495,7 +495,7 @@
   },
   {
    "id": 7,
-   "name": "antenna: a thin curled wire rising from the head's dark band, leaning forward and out, ending in a spiral",
+   "name": "antenna: a short curled wire on the head's dark band: the stalk leans back and out, then curls forward over the top and in",
    "kind": "tube",
    "count": 2,
    "marks": {
@@ -543,13 +543,13 @@
     "bottom": []
    },
    "size": [
-    101,
-    45,
-    15.5
+    50,
+    25,
+    12
    ],
    "parent": 1,
-   "of_parent": 0.21,
-   "note": "(size along its own axes, as built: its third size is the wire plus the sideways drift that keeps the tube from pinching) stands 80 tall, reaches 50 forward of its foot; foot 119 from the nose tip and 15 from the middle line, the spiral 32 from the middle line; wire 7.5 thick where the sheet draws 6 (Alan, 2026-12-07: slightly thicker so they can be seen; 9 read as horns), the spiral 22 across. A mirrored pair at one place along the body"
+   "of_parent": 0.1,
+   "note": "(size along its own axes, as built) Alan, 2026-12-07, after the first whole build (build/alan-antenna-sketch.png): half the sheet's height, bending back from the foot and then forward. Stands 42 tall where the sheet draws 85; the stalk leans 29 degrees back from upright, then one open curl 26 across goes forward over the top, down and in, its far edge 2 ahead of the foot; foot 119 from the nose tip and 15 from the middle line, the curl's tip 26 from the middle line; wire 7.5 thick where the sheet draws 6 (Alan: slightly thicker so they can be seen; 9 read as horns), thinning to 4.5 round the curl. A mirrored pair at one place along the body. The sheet's own drawing (tall, leaning forward) is exceptions X10 and X11"
   },
   {
    "id": 8,
@@ -881,6 +881,28 @@
    ],
    "governs": "front",
    "why": "The same glitch as X5."
+  },
+  {
+   "view": "side",
+   "box": [
+    112,
+    186,
+    188,
+    280
+   ],
+   "governs": "Alan",
+   "why": "Alan, 2026-12-07: the antennae are built half this height, leaning back from the foot and curling forward (his sketch), not as drawn."
+  },
+  {
+   "view": "top",
+   "box": [
+    104,
+    626,
+    186,
+    698
+   ],
+   "governs": "Alan",
+   "why": "The same ruling as X10: the built antennae end above the foot, not 50 ahead of it."
   }
  ]
 }

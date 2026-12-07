@@ -61,9 +61,9 @@ piece(5, "forewing (the big bee wing): a see-through teardrop with yellow veins,
 piece(6, "hind wing: a shorter see-through wing behind the forewing, lower and spread further out, its front edge tucked under the forewing's back edge", "sheet", 2,
       {"top": [], "side": [], "three_quarter": [], "front": [[737, 252], [936, 252]], "bottom": []},
       [150, 50, 3], 1, 0.32, "Alan, 2026-12-07: a bee has a forewing and a hind wing each side (his reference pictures), four wings as the front view shows; the small lobe the other pictures draw at the big wing's root is a drawing glitch and is not built. No picture draws the hind wing at its real size, so these are my numbers from a real bee: 70% of the forewing's length (150), 50 wide, from just behind the forewing's root, pointing back and 30 degrees out from the body line (the forewing 15), raised 6 degrees (the forewing 17), so its tip is about 107 from the middle line, as the front view draws", count_in=["front"])
-piece(7, "antenna: a thin curled wire rising from the head's dark band, leaning forward and out, ending in a spiral", "tube", 2,
+piece(7, "antenna: a short curled wire on the head's dark band: the stalk leans back and out, then curls forward over the top and in", "tube", 2,
       {"top": [[140, 639], [140, 688]], "side": [[160, 228], [142, 262, "far"]], "three_quarter": [[1158, 272], [1140, 322]], "front": [[815, 203], [858, 203]], "bottom": []},
-      [101, 45, 15.5], 1, 0.21, "(size along its own axes, as built: its third size is the wire plus the sideways drift that keeps the tube from pinching) stands 80 tall, reaches 50 forward of its foot; foot 119 from the nose tip and 15 from the middle line, the spiral 32 from the middle line; wire 7.5 thick where the sheet draws 6 (Alan, 2026-12-07: slightly thicker so they can be seen; 9 read as horns), the spiral 22 across. A mirrored pair at one place along the body")
+      [50, 25, 12], 1, 0.10, "(size along its own axes, as built) Alan, 2026-12-07, after the first whole build (build/alan-antenna-sketch.png): half the sheet's height, bending back from the foot and then forward. Stands 42 tall where the sheet draws 85; the stalk leans 29 degrees back from upright, then one open curl 26 across goes forward over the top, down and in, its far edge 2 ahead of the foot; foot 119 from the nose tip and 15 from the middle line, the curl's tip 26 from the middle line; wire 7.5 thick where the sheet draws 6 (Alan: slightly thicker so they can be seen; 9 read as horns), thinning to 4.5 round the curl. A mirrored pair at one place along the body. The sheet's own drawing (tall, leaning forward) is exceptions X10 and X11")
 piece(8, "stinger: a plain cone on the back plate", "tube", 1,
       {"top": [[548, 664]], "side": [[552, 277]], "three_quarter": [[1574, 147]], "front": [], "bottom": [[1592, 662]]},
       [66, 27, 18], 1, 0.14, "(size as built: its foot sunk in) 62 long; 25 across and 17 tall at its foot, carrying on the tail's taper (first read as 19 across: the top view's fin tops hid the taper). The sheet's red-brown (Alan, 2026-12-07: 'the color you have it on your sheet is fine'). Hidden from the front")
@@ -122,6 +122,10 @@ MAP = {
          "why": "The same glitch as X5."},
         {"view": "three_quarter", "box": [1264, 140, 1312, 246], "governs": "front",
          "why": "The same glitch as X5."},
+        {"view": "side", "box": [112, 186, 188, 280], "governs": "Alan",
+         "why": "Alan, 2026-12-07: the antennae are built half this height, leaning back from the foot and curling forward (his sketch), not as drawn."},
+        {"view": "top", "box": [104, 626, 186, 698], "governs": "Alan",
+         "why": "The same ruling as X10: the built antennae end above the foot, not 50 ahead of it."},
     ],
 }
 json.dump(MAP, open(os.path.join(HERE, "piece-map.json"), "w", encoding="utf-8"), indent=1)

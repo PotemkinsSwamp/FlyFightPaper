@@ -76,7 +76,7 @@ forewing, hindwing = bee("forewing", 5, t.FOREWING), bee("hindwing", 6, t.HINDWI
 
 parts = [wing, rail, fin, stinger, hindwing, forewing]
 # ---- 7 antennae: a curled wire, a 6-sided tube along the traced line, its foot sunk into the head
-antenna = {"name": "antenna", "map": 7, "sides": 6, "mirror": True, "smooth": True, "paint": ["side"], "unseen": ["top", "side", "front", "bottom"], "texel": 0.9,
+antenna = {"name": "antenna", "map": 7, "sides": 6, "mirror": True, "smooth": True, "frame": "carried", "paint": ["side"], "unseen": ["top", "side", "front", "bottom"], "texel": 0.9,
            "spine": [[sx(x), d * px, sz(r)] for x, d, r, _ in t.ANTENNA], "radius": [w / 2 * px for _, _, _, w in t.ANTENNA]}
 parts.append(antenna)
 rnd = sys.argv[1]; only = [int(a) for a in sys.argv[2:]]

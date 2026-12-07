@@ -450,8 +450,9 @@ mistake would be easy to make twice.
   hind wing each side), and counting the views that agreed picked the glitch (Alan).
   (10) More from the Bumblebee's build: a body width read off the top view behind the wings was the fins' leaning tops
   (read it off the bottom view; the build came out with a crate for a tail); the builder turns a tube's section from
-  its direction and straight up, so a wire that runs straight up or doubles back in a flat plane pinches (lean the
-  stalk and drift the whole wire steadily sideways); a part's `texel` over 1 on big flat pieces takes the picture
+  its direction and straight up, so a wire that runs straight up or doubles back in a flat plane pinches: give a
+  curling tube `"frame": "carried"` (each ring's section carried on from the last; drifting the wire sideways only
+  spreads the twist over a few rings); a part's `texel` over 1 on big flat pieces takes the picture
   from the body and its bands go soft; a file the paint script imports runs inside Blender, which has numpy and no
   scipy; a piece the side view draws off the middle line stands ahead of or behind its drawing (the near fin 26
   behind): build it at the top view's place and read its paint that far along.

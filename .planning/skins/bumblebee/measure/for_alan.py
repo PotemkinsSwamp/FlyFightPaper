@@ -74,7 +74,7 @@ def the_map():
         "4 Tail fin x2: %s tall, %s long at the foot, %s thick" % (st(100), st(65), st(5)),
         "5 Forewing x2: %s long, %s wide, its tip %s higher than its root" % (st(215), st(80), st(58)),
         "6 Hind wing x2: %s long, %s wide (my numbers, from a real bee: no picture draws it at its size)" % (st(150), st(50)),
-        "7 Antenna x2: stands %s tall, wire %s thick, spiral %s across" % (st(80), "%.2f" % (9 * STUDS), st(22)),
+        "7 Antenna x2: stands %s tall, wire %s thick, curl %s across (Alan: half the sheet's height, bent back then forward)" % (st(42), "%.2f" % (7.5 * STUDS), st(26)),
         "8 Stinger x1: %s long, %s across at its foot" % (st(62), st(19)),
         "9-12 Paint, from the sheet: body bands, the nose's slit and the head's dot, wing bands, fin bands, the bee wings' veins",
         "#Built pieces: 14 (body, 2 wings, 2 rails, 2 fins, 4 bee wings, 2 antennae, stinger). Everything else is paint.",

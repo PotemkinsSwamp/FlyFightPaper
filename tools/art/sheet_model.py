@@ -28,7 +28,9 @@ points in sheet pixels):
   parts [{name (unique), color [r, g, b] (optional), mirror (default true), and either
           spine [[x, y, z], ...], radius [r, ...] (one per spine point; or [across, up] pairs), sides, roll (degrees
           the section's top leans outwards: a blade lying on the head's sloped side), phase (degrees the section's
-          corners are turned: 6 sides at phase 30 = a plate with a ridge on top and a thick upright rim)   (a tube), or
+          corners are turned: 6 sides at phase 30 = a plate with a ridge on top and a thick upright rim), frame "carried"
+          (each ring's section is carried on from the last one instead of being turned from straight up: for a wire that
+          curls, which otherwise pinches where it runs straight up or doubles back)   (a tube), or
           kind "blade", base [x, y, z], tip [x, y, z], width, thick, facing [x, y, z] (optional; default: out from
           the head's middle line), or
           kind "plate", outline, tip, view, offset, tilt, thick (a traced plate: sheet_tools.plate, concept-to-blender
@@ -239,14 +241,15 @@ for a, b in zip(rings, rings[1:]):
     for j in range(NK): Fc.append((a[j], a[(j + 1) % NK], b[(j + 1) % NK], b[j])); PART.append("body")
 Fc.append(tuple(rings[-1])); PART.append("body")                 # cap the back (the head test stops at the neck)
 
-def tube(name, spine, radius, sides, mirror, roll=0.0, phase=0.0):
+def tube(name, spine, radius, sides, mirror, roll=0.0, phase=0.0, carried=False):
     for sgn in ((1, -1) if mirror else (1,)):
         cr, sr = math.cos(math.radians(roll)), math.sin(math.radians(roll)) * sgn
         pts = [np.array((p[0], p[1] * sgn, p[2])) for p in spine]; rs = []
         for k, p in enumerate(pts):
             t = (pts[min(k + 1, len(pts) - 1)] - pts[max(k - 1, 0)]); t /= np.linalg.norm(t)
             u = np.cross(t, (0, 0, 1)); u = u / np.linalg.norm(u) if np.linalg.norm(u) > 1e-6 else np.array((0, 1, 0))
-            w = np.cross(u, t); r = radius[k]; ry, rz = (r, r) if np.isscalar(r) else r
+            if carried and k: u = u0 - t * (u0 @ t); u /= np.linalg.norm(u)     # the last ring's section carried on: a curl that turns straight up or doubles back keeps its section
+            u0 = u; w = np.cross(u, t); r = radius[k]; ry, rz = (r, r) if np.isscalar(r) else r
             u, w = u * cr + w * sr, w * cr - u * sr              # roll: the section's top leans outwards
             ring = []
             for j in range(sides):
@@ -342,7 +345,7 @@ for p in spec.get("parts", []):
     elif p.get("kind") == "fan": fan(p["name"], p["hub"], p["edge"], p["bow"], p["bones"], p.get("dip", 0.0), p["thick"], p.get("rows", [0.5, 1.0]), p.get("mirror", True), p.get("fold", False))
     else:
         cuts = [0] + list(p.get("breaks", [])) + [len(p["spine"])]                   # each stretch its own closed shell
-        for a, b in zip(cuts, cuts[1:]): tube(p["name"], p["spine"][a:b], p["radius"][a:b], p.get("sides", 6), p.get("mirror", True), p.get("roll", 0.0), p.get("phase", 0.0))
+        for a, b in zip(cuts, cuts[1:]): tube(p["name"], p["spine"][a:b], p["radius"][a:b], p.get("sides", 6), p.get("mirror", True), p.get("roll", 0.0), p.get("phase", 0.0), p.get("frame") == "carried")
 PSPEC = {p["name"]: p for p in spec.get("parts", [])}; PNAMES = ["body"] + list(PSPEC)
 
 me = bpy.data.meshes.new("skin"); me.from_pydata(V, [], Fc); me.update()

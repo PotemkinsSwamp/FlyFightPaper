@@ -234,8 +234,15 @@
   close. The wings look good." One note, on the antennae: "a little too tall. I feel like they can be half that
   height. Also, they should have a bend in the back. They just come straight up. They should kind of bend backwards
   and come back forward." His sketch, drawn in red over the "Passing by" picture:
-  `.planning/skins/bumblebee/build/alan-antenna-sketch.png`. Not built yet: the antennae are reshaped next (half as
-  tall, leaning back from the foot, then curving forward into the curl), then the whole plane is shown to him again.
+  `.planning/skins/bumblebee/build/alan-antenna-sketch.png`.
+- **The antennae rebuilt to his note, waiting on his look** (2026-12-07, round `whole-08`; nothing uploaded): each
+  stands 42 where the sheet draws 85, its stalk leans 29 degrees back from upright, then one open curl goes forward
+  over the top, down and in; same wire. The sheet's tall forward-leaning antennae are no longer built (the piece
+  map's exceptions X10 and X11 leave them out of the outline score). 2,298 triangles, 14 closed pieces, count and
+  numbers pass, outline 0.93 from above and 0.75 from the side. Picture: `whole-08/bumblebee-for-alan.jpg` (his
+  sketch beside the new antenna on top). **Claude's calls for him to reverse:** half by his words (his sketch drew
+  nearer 60%); a straight stalk where his sketch has a slight S; the curl's tip a little thinner and rounded.
+  Checked by Claude only (a fix after his look, so no second reviewer).
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

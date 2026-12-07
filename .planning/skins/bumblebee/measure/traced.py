@@ -56,17 +56,14 @@ HINDWING = {"root": (250, 33, 266), "out": 32.0, "up": 10.0, "long": 150, "wide"
 # Beside the forewing's outer edge and a little under it, as in Alan's reference (whole-01: at 30 out and 6 up it hid under the forewing from above)
 BEE_WING_THICK = 3
 
-# ---- 7 antennae: the near antenna's middle line in the side view (x, row), foot first (sunk 5 into the head), read off
-# grid-antenna-side.png; the spiral at its end drawn 1.3 times its size so a thicker wire still reads as a curl. In the top
-# view each is a straight bar from 15 out at its foot to 30 out at its far end (grid-antenna-top.png): it leans out as it
-# reaches forward. Wire 9 thick (Alan, 2026-12-07: slightly thicker than the sheet's 6, so they can be seen), thinning round the curl.
+# ---- 7 antennae: the near antenna's middle line in the side view (x, row), foot first (sunk 5 into the head). Alan,
+# 2026-12-07 (build/alan-antenna-sketch.png): half the sheet's height, the stalk leaning BACK from its foot, then curling
+# forward over the top, down and in. The sheet draws a tall stalk leaning forward (80 tall, the curl 50 ahead of the foot):
+# that is not built. In the top view each leans out as it rises, as the sheet draws it.
 ANTENNA_WIRE = 7.5                      # 9 (whole-03) read as heavy horns from the game's camera; 7.5 is a quarter thicker than the sheet's 6
-_STEM = [(161, 283), (160.6, 275), (160, 259.4), (159.3, 245), (158.3, 231), (156.5, 218), (153, 206.6), (146.4, 198.7), (137.9, 195.9), (129.3, 195.9)]
-# The stalk leans forward all the way up and the whole wire drifts steadily outwards along its length: the builder turns a tube's
-# section from its direction and straight up, so a stretch that runs straight up, or doubles back in a flat plane, flips the
-# section and pinches the tube (whole-05: an X-shaped kink where the stalk meets the curl)
-_C, _N, _TURNS, _END = (123.0, 210.0), 12, 1.15, 6.0   # the spiral: from the arch's end round a centre, forward, down and back up; one open turn closing in to 7.5
-# (whole-02: 1.3 turns closing to 4.5 with the thicker wire made a knot; the sheet's curl is 13 across its middle, this one 18)
+_STEM = [(161, 283), (165.0, 275.75), (169.0, 268.5), (172.9, 261.25), (176.9, 254.0)]     # a straight stalk, 29 degrees back from upright
+_C, _N, _TURNS, _END = (166.5, 248.0), 16, 0.9, 4.5    # the curl: from the stalk's top round a centre, up, forward, down and back in; under one turn, so the
+# thick wire never lies on itself (whole-02: 1.3 turns closing to 4.5 made a knot). Its top is 42 above the deck where the sheet's is 85
 _r0, _a0 = math.hypot(_STEM[-1][0] - _C[0], _STEM[-1][1] - _C[1]), math.atan2(_STEM[-1][1] - _C[1], _STEM[-1][0] - _C[0])
 _SIDE = _STEM + [(_C[0] + (_r0 - (_r0 - _END) * k / _N) * math.cos(_a0 - 2 * math.pi * _TURNS * k / _N), _C[1] + (_r0 - (_r0 - _END) * k / _N) * math.sin(_a0 - 2 * math.pi * _TURNS * k / _N)) for k in range(1, _N + 1)]
 def _smooth(pts, n=26):
@@ -79,7 +76,10 @@ def _smooth(pts, n=26):
     return [(float(np.interp(a, L, P[:, 0])), float(np.interp(a, L, P[:, 1]))) for a in at]
 _SIDE = _smooth(_SIDE)
 _L = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(np.array(_SIDE), axis=0).T))])
-ANTENNA = [(x, 12 + 20 * float(_L[i] / _L[-1]), r, ANTENNA_WIRE * (1.0 if i < 16 else 1.0 - 0.025 * (i - 15))) for i, (x, r) in enumerate(_SIDE)]   # x, d out, row, wire
+ANTENNA_OUT = (12, 14)                  # out from the middle line at the foot, and how much further out by the tip: the stalk leans out 9 degrees and the curl
+# winds on outwards, so its tip lies beside the stalk, not in it. The tube is built with a carried section (make_spec: "frame"), so no drift is needed against pinching
+_thin = lambda i: (1.0 if i < 14 else 1.0 - 0.036 * (i - 13)) * (0.55 if i == len(_SIDE) - 1 else 1.0)     # thinning round the curl to 0.6, as the sheet draws it; a rounded tip
+ANTENNA = [(x, ANTENNA_OUT[0] + ANTENNA_OUT[1] * float(_L[i] / _L[-1]), r, ANTENNA_WIRE * _thin(i)) for i, (x, r) in enumerate(_SIDE)]   # x, d out, row, wire
 
 # ---- 8 stinger: a cone on the back plate
 STINGER = {"x": (517, 579), "row": 277, "foot": (12.5, 8.5)}    # half across (bottom view), half up (side view): it carries on the tail's taper
