@@ -229,6 +229,33 @@ JOBS["graffiti-wall-art-2"] = (NO_TOOLS +
     "stars, no faces, no hearts, no body-like shapes."
     + SAFE + DONE)
 
+# The wall, third time (Alan 2026-12-06 on the video: "the paint isn't very bright. It looks more like a concrete skin
+# than it does a graffiti skin ... There's too much focus on the concrete"). Paint covers the wall; two looks to pick from.
+BRIGHT = (NO_TOOLS + SURFACE +
+    "\n\nThe attached letters get sprayed over this picture in the game, in hot pink, cyan and yellow with dark "
+    "outlines. This picture is the GRAFFITI WALL under them, and it must look like graffiti, NOT like concrete: spray "
+    "paint covers the whole wall edge to edge, layer over layer, in BRIGHT, saturated aerosol colours. Bare grey "
+    "concrete shows on less than a tenth of the picture, only as small gaps and specks between colours; no large grey "
+    "or black areas anywhere. Colours: strong orange, red, lime green, violet, royal blue and turquoise green, with "
+    "white highlights. Do NOT use hot pink, cyan or pure yellow for any big area (those are the letters' colours and "
+    "the letters must stand out). Only about ten to fourteen BIG shapes, each a fifth to a third of the picture "
+    "across, spread evenly, so it reads from far away; each colour area is fairly even inside so letters sprayed on "
+    "top stay easy to read. Real spray paint: soft misty edges where colours meet, speckled overspray, paint runs "
+    "and drips. Flat paint, no gloss. ")
+RULES = (" No letters, no numbers, no words, no tags or scribbles that look like writing, no stars, no hearts, no "
+         "faces or characters, no body-like shapes, no pair of round shapes side by side, no rings, and nothing "
+         "pointing into a hole.")
+JOBS["graffiti-wall-bright-a"] = (BRIGHT +
+    "Style: an OUTLINED graffiti piece without letters. Fat abstract shapes (chunky blocks with sharp corners, bent "
+    "bars, wedges, big drips, splats, two or three single arrows that point off the picture, a crown) each filled "
+    "with a bright colour "
+    "fade, each with a thick black sprayed outline, a white shine line along one edge and an offset drop shadow, "
+    "packed together and overlapping like a real hall-of-fame wall." + RULES + SAFE + DONE)
+JOBS["graffiti-wall-bright-b"] = (BRIGHT +
+    "Style: a COLOUR-BURST wall with no outlines. Broad sprayed swooshes, fat diagonal bands, zigzags and soft clouds "
+    "of colour that fade into each other where they overlap, with splatter bursts, lines of dots and long paint "
+    "runs over them. No black outlines; the brightness comes from colour laid on colour." + RULES + SAFE + DONE)
+
 if __name__ == "__main__":
     for job, text in JOBS.items():
         (HERE / f"brief-{job}.txt").write_text(text, encoding="utf-8")

@@ -94,6 +94,10 @@
   new wall is built into the skin; before his video, two spots were repainted for safety (two round orange blobs
   became one swoosh, an arrow pointing into a ring was removed). His OK on the wall, and his go for Chrome's and
   Graffiti's products, are still needed.
+- **The wall turned down** (Alan, same day, on the videos): he likes Fly, Fight, Paper coming up as graffiti, but not
+  the skin under them: "the paint isn't very bright. It looks more like a concrete skin than it does a graffiti skin. It
+  needs to look more like graffiti, less like concrete. There's too much focus on the concrete." Next: paint covers the
+  wall in bright colours, concrete only in small gaps; the words stay as they are.
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
   Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
   Commons and the Rares.
