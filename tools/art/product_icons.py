@@ -44,6 +44,7 @@ SQUARE_PRINTS = {
                                       (cards.flat("comic_book-zap"), 560, 0, 480, -8)), (0, 0, 1024, 1024), 0),
     "thunderstorm": lambda: (cards.over(cards.flat("thunderstorm"), (cards.flat("thunderstorm-bolt"), 300, 0, 700, 0)), (0, 0, 1024, 1024), 0),
     "treasure_map": lambda: (cards.flat("treasure_map"), (120, 140, 640, 660), 0),  # the path, the compass and the X in one square
+    "graffiti": lambda: (cards.SKIN_PRINTS["graffiti"]()[0], (90, 0, 590, 500), 0),  # the whole word in the square
     "cherry_blossom": lambda: (cards.flat("cherry_blossom"), (30, 20, 530, 520), 0),  # two branches full of blossom (the print's middle square is half bare)
 }
 

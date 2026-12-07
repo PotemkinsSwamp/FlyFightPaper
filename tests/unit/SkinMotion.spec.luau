@@ -300,7 +300,7 @@ function Spec.run()
 				end
 			end
 		end
-		assert(rares == 10 and SkinMotion.near == 200)
+		assert(rares == 12 and SkinMotion.near == 200)
 	end)
 	return result
 end

@@ -160,6 +160,9 @@ SKIN_PRINTS = {
     "comic_book": lambda: (over(flat("comic_book"), (flat("comic_book-pow"), -17, 270, 460, 8), (flat("comic_book-zap"), 598, 20, 460, -8)), (0, 100, 1024, 662), 0),
     "treasure_map": lambda: (flat("treasure_map"), (0, 215, 725, 613), 0),  # the dotted path, the compass and the X
     "cherry_blossom": lambda: (flat("cherry_blossom"), (0, 0, 720, 395), 0),
+    "chrome": lambda: (flat("chrome"), (0, 0, 720, 395), 0),
+    "graffiti": lambda: (over(flat("graffiti"), (flat("graffiti-fly-1"), 100, 90, 200, 0), (flat("graffiti-fly-2"), 240, 90, 200, 0),
+                              (flat("graffiti-fly-3"), 380, 90, 200, 0)), (0, 0, 720, 395), 0),  # the wall with "Fly" sprayed on it
     "shark_jet": lambda: (Image.open(OWN / "shark/build/chin-13/skin-color.png"), (180, 560, 880, 944), 0),
     "ninja": lambda: (Image.open(OWN / "ninja/build/tail-10/skin-color.png"), (0, 128, 700, 512), 0),
     "hot_rod": lambda: (Image.open(OWN / "hot_rod/build/whole-06/skin-color.png"), (180, 330, 880, 714), 0),

@@ -124,6 +124,8 @@
   that's it". Its 27 pictures (the wall, 13 letters, 13 cloud puffs) passed the safety look
   (`.planning/skins/safety/graffiti-2026-12-07.jpg`) and are uploaded. It goes in the game with its Robux product,
   which still needs his go (as does Chrome's).
+- **Products for Chrome and Graffiti: "Yes, make both"** (Alan, 2026-12-07; 199 R$, off sale). Both are in the game
+  with their products. The Rare tier is at its target of 12.
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
   Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
   Commons and the Rares.

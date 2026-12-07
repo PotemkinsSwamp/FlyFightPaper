@@ -406,7 +406,7 @@ function Spec.run()
    end
   end
   local lookOffers=0;for _,o in ipairs(f.commerce.catalog.offers) do if o.benefit=="look_unlock" then lookOffers+=1 end end
-  assert(parts>0 and looks==lookOffers and lookOffers==49 and emotes==14 and n==51+parts+looks+emotes and streaks==7 and n==#f.commerce.catalog.offers-2-streaks)
+  assert(parts>0 and looks==lookOffers and lookOffers==51 and emotes==14 and n==51+parts+looks+emotes and streaks==7 and n==#f.commerce.catalog.offers-2-streaks)
   assert(f.profile.LastSavedData.paperMilli==paper and f.profile.LastSavedData.purchasedPaperMilli==paper)
   assert(f.profile.LastSavedData.xpMilli==xp)
   assert(f.profile.LastSavedData.boosts.xpSeconds==xpSeconds and f.profile.LastSavedData.boosts.paperSeconds==paperSeconds)
