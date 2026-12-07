@@ -1,0 +1,16 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Three pictures are attached, all from a paper-plane dogfight game set in a classroom, where everything looks hand-made by a kid with paper and crayons.
+
+STYLE PICTURE (style-chest.png): the game's drawing style: wax crayon with dark brown crayon outlines, bright colours with lighter scribbled crayon highlights and soft darker crayon shading, a hand-made look like a talented kid drew it, but neat and polished. Copy ONLY its drawing style.
+PAPER PICTURE (ref-paper.png) and PLANE PICTURE (ref-plane.png): real game art; the new pieces sit on screen next to them, so match their paper colour and their soft, real-paper feel.
+
+Draw ONE picture with two separate pieces on a fully TRANSPARENT background, with at least 80 pixels of empty space between them and around every edge:
+
+1. TOP, filling most of the width: a WELCOME BANNER for a happy moment, as if a kid cut it from paper and coloured it with crayons: a long ribbon banner with its two ends folded back and notched like a classic ribbon banner, coloured in warm sunny yellow crayon with a slightly darker orange crayon edge and soft shading in the folds, the crayon strokes visible. Its middle band is long, straight, flat and PLAIN (no writing, no pictures on it): words will be put on it later, so keep the middle band calm, evenly coloured and at least 5 times wider than it is tall. Torn, slightly uneven paper edges, never perfectly straight.
+
+2. BOTTOM LEFT, small: a single piece of brown kitchen string (twine) hanging straight down, about as long as the banner is tall times 3, with a small loop tied at the bottom end, drawn in the same crayon style.
+
+No words, no letters, no numbers, no symbols, no logos, no extra objects, no glow, no drop shadow, no background colour. Crisp clean crayon edges, no blur, no coloured fringe around the outline. One picture, landscape 1536x1024, fully TRANSPARENT background.
+
+When done, say in one line that the picture is generated and anything you could not do as asked.

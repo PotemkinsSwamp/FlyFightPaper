@@ -17,7 +17,12 @@ test (`tools/pacing.py`, backlog D9). Alan is weighing a public beta to measure 
    in carrying the Paper chest on a string and drops it in the middle with a bounce; a crayon banner unrolls above it,
    "Welcome, pilot! Here's a gift for your first match."; one **Open it!** button plays the normal chest opening there.
    Not a yellow note (Alan: "so boring"; it must look welcoming), and not a waiting chest on the menu. Inside: a Skin
-   chest's Paper-tier odds. Counted: "opened the welcome chest" joins the first-visit steps. A preview first.
+   chest's Paper-tier odds. Counted: "opened the welcome chest" joins the first-visit steps. **Stills OK'd (Alan 2026-12-07,
+   `.planning/welcome-chest/storyboard.jpg`): "looks fine to me as long as there is animations and sounds and overall
+   liveliness".** The banner reads "Welcome, pilot!" (Codex's crayon banner, `.planning/welcome-chest/banner.png`, not
+   uploaded); the button "Open your gift!"; the second line was dropped (on its own plate it covered the chest). The
+   string is a plain line (Codex's drawn twine ended in a loop like a noose: thrown out). Built on `GiftMoment.luau`'s
+   flight, drop and bounce; sounds from the game's own (whoosh, thump); filmed for Alan before any upload.
 2. **Weapon mastery** (its own plan, not written yet): each weapon levels from the folds it lands, and its levels
    improve how it fires. The report card shows how close the next level is.
 3. **Something on every player level** (numbers held): a little Paper each level and a chest every few levels.
