@@ -1,7 +1,7 @@
 # The three boosters become a balloon rocket, a rubber-band propeller and twin bottle rockets
 
 **Decided:** 2026-12-06 (Alan, streak-save session)
-**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded; in the game's files, spinning and swapping its band (no wind streaks, sound or new name yet); balloon's measured plan OK'd; balloon built and painted in Blender, cut into its Roblox pieces, preview OK'd and its nine files uploaded; in the game's files, shrinking with the tank, limp near empty, puffing on a top-up (Alan on the Play pictures and film, 2026-12-07: "the baloon looked good"; no air jet, sound or new name yet); bottles' measured plan OK'd; bottles built and painted in Blender, cut into their Roblox pieces, preview OK'd and their 13 files and 3 skin copies uploaded; in the game's files with their soda level since 2026-12-07 (no sound or new name yet); the caps' skin copy uploaded; the gush OK'd and in the game's files, seen in Play; since 2026-12-07 also in the game's files and seen in Play (tests 911): the balloon's air jet, the propeller's wind streaks, each booster's own sound and the three new names (Roblox products not renamed yet); Alan has not judged them in Play; frame rate with 12 planes not measured
+**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded; in the game's files, spinning and swapping its band (no wind streaks, sound or new name yet); balloon's measured plan OK'd; balloon built and painted in Blender, cut into its Roblox pieces, preview OK'd and its nine files uploaded; in the game's files, shrinking with the tank, limp near empty, puffing on a top-up (Alan on the Play pictures and film, 2026-12-07: "the baloon looked good"; no air jet, sound or new name yet); bottles' measured plan OK'd; bottles built and painted in Blender, cut into their Roblox pieces, preview OK'd and their 13 files and 3 skin copies uploaded; in the game's files with their soda level since 2026-12-07 (no sound or new name yet); the caps' skin copy uploaded; the gush OK'd and in the game's files, seen in Play; since 2026-12-07 also in the game's files and seen in Play (tests 911): the balloon's air jet, the propeller's wind streaks, each booster's own sound and the three new names (Roblox products not renamed yet); Alan played them 2026-12-07: the old white streak removed on his word; open: the bottles' spray and the balloon's jet lasting the whole hold, an airstream for the camera (beats put to him); frame rate with 12 planes not measured
 
 ## Decision
 - **Elastic Booster → Balloon Booster:** a balloon taped under the plane on a drinking straw (the school science trick);
@@ -153,7 +153,7 @@
   and shrinking to nothing in 0.12 to 0.22 s; almost no fall (6 studs a second squared); all gone half a second after
   boost starts. Beat 2 so becomes: the pressure cuts off after about a quarter second and the last drops are gone by
   half a second. The balls ride with the plane, so speed cannot string them into a trail. The white streak every
-  faster-than-its-build plane already draws (`CombatEffects`, `BoostTrail`) is left as it is. **Alan on the second preview
+  faster-than-its-build plane already drew (`CombatEffects`, `BoostTrail`) was left as it was (removed later the same day on his word, below). **Alan on the second preview
   (2026-12-07): "yes build the gush".** Built to those numbers (`BoosterSpin.GUSH`, drawn by `BoosterMotion`): the balls
   are plain parts with Roblox's own ball mesh (nothing uploaded), taken from a pool shared by all planes, moved in the
   caps' own frame so they ride with the plane, the fall alone straight down; the same balls on every screen. A plane
@@ -204,6 +204,17 @@
   its effect and stopped after it. From the pilot's own view the jet and the streaks are small, like the gush.
   Pictures and film: `.planning/boosters/balloon/in-game/for-alan-3-air-jet-in-play.jpg`,
   `propeller/in-game/for-alan-5-streaks-in-play.jpg`, `jet-and-streaks-in-play.mp4`.
+- **A booster's effect and sound last as long as the boost works (Alan, playing them, 2026-12-07:** "the animation and
+  the sound needs to keep going as long as the boost is held. It shouldn't be a burst"; the bottles' burst "gives the
+  impression that the boost is no longer working"). This reverses the gush's beat 3 (nothing while held). Not built yet:
+  the bottles need a spray for the whole hold, and the balloon's jet and sound stop at the limp point (15% of the
+  tank) while the boost runs 0.6 s more; both are put to him as beats. The propeller already runs the whole hold.
+- **The white streak behind a fast plane is gone (Alan, same play:** "we need to edit that away because it blocks you
+  from being able to see the booster ... just an opaque white line"). It was `BoostTrail` in `CombatEffects`, older
+  than these boosters; removed 2026-12-07 for every plane (boost, speed power-ups, dives), checked in a Play flight.
+  In its place he wants something "more like an airstream", maybe "something with your camera to make it feel like
+  you're moving faster ... airstream around": not designed; beats go to him first.
+  [Playtest](../playtests/2026-12-07-boosters-in-play-effects-and-sounds.md).
 - **Order (Alan, 2026-12-06, with the propeller spinning in the game):** "next we need to make the other two boosters":
   the balloon and the bottles are built and put in the game before the propeller's sound, wind streaks and new name;
   those are then done for all three together.

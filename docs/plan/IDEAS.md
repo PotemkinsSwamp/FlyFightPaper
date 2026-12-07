@@ -10,6 +10,9 @@ and a stage.
 - **Which weapon the aim marker follows** when two different weapons are fitted (open question from the
   [2026-10-12 playtest](../playtests/2026-10-12.md)).
 
+- **Burst-only boosters** (Alan 2026-12-07, after the bottles' burst read as a boost that had stopped): later, more
+  boosters, or today's made really powerful, that work only in bursts and cannot be held. Until then every booster
+  is held the whole way ([playtest](../playtests/2026-12-07-boosters-in-play-effects-and-sounds.md)).
 - **Personal report card** (Alan 2026-11-11): your own grades per subject (folds, assists, aim, crashes) for
   all-time stats, on its own screen; not for the end of a round ([report card plan](REPORT-CARD-PLAN.md)).
 - **Playtime rewards for retention** (Alan 2026-11-12): little rewards for staying and playing, on a growing scale

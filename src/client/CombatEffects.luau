@@ -326,14 +326,6 @@ function Effects.start(getPlane)
     local flying=plane:GetAttribute("State")=="FLYING"
     tatters.Rate=flying and (ratio<.25 and 14 or ratio<.5 and 5 or 0) or 0
     root.DamageSmoke.Rate=flying and ratio<.25 and 12 or 0
-    -- A white streak behind a plane going faster than its build (boost or a speed power-up).
-    if not root:FindFirstChild("BoostTrail") then
-     local top,bottom=Instance.new("Attachment"),Instance.new("Attachment")
-     top.Position,bottom.Position=Vector3.new(0,.7,root.Size.Z/2),Vector3.new(0,-.7,root.Size.Z/2);top.Parent,bottom.Parent=root,root
-     local trail=Instance.new("Trail");trail.Name="BoostTrail";trail.Attachment0,trail.Attachment1=top,bottom;trail.Lifetime=.4;trail.FaceCamera=true
-     trail.Transparency=NumberSequence.new(.25,1);trail.Enabled=false;trail.Parent=root
-    end
-    root.BoostTrail.Enabled=flying and (plane:GetAttribute("Boosting") or (plane:GetAttribute("BoostSpeedFactor") or 1)>1)
     -- A light-blue bubble while the plane can't be hurt (takeoff and the launch protection).
     local state=plane:GetAttribute("State")
     -- (not round a plane hidden for its launch throw: InHand, LaunchThrow)
