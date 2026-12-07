@@ -29,10 +29,10 @@ def X(px): return (px - NX) / L
 def U(px): return px / L        # a size, or a height above the bottles' middle line (px up)
 R, AXIS = 86.0, 84.0            # a bottle's radius; each bottle's middle line, off the booster's (they press 4 px into each other)
 
-COLOURS = {"bottle": (178, 245, 135), "cap": (52, 196, 24), "soda": (84, 204, 252), "label": (252, 226, 12), "band": (158, 158, 158),
+COLOURS = {"bottle": (178, 245, 135), "cap": (52, 196, 24), "soda": (40, 150, 245), "sodaneck": (40, 150, 245), "label": (252, 226, 12), "band": (158, 158, 158),
            "strap": (58, 150, 240), "tape": (253, 230, 184), "fin": (252, 226, 12), "sidefin": (252, 226, 12)}     # sampled off the sheet (sRGB 0-255)
-PARTS = ["bottle", "cap", "soda", "label", "band", "strap", "tape", "fin", "sidefin"]
-K = Booster("bottles", PARTS, {"bottle": 1, "cap": 2, "soda": 3, "label": 4, "band": 5, "strap": 6, "tape": 7, "fin": 8, "sidefin": 9}, L, ONLY)
+PARTS = ["bottle", "cap", "soda", "sodaneck", "label", "band", "strap", "tape", "fin", "sidefin"]
+K = Booster("bottles", PARTS, {"bottle": 1, "cap": 2, "soda": 3, "sodaneck": 3, "label": 4, "band": 5, "strap": 6, "tape": 7, "fin": 8, "sidefin": 9}, L, ONLY)
 WRAPPED, PLASTIC = 1, 2         # variants, baked apart: the soda must not sit in its bottle's shadow
 SIDES = (-1, 1)                 # the left bottle, the right bottle
 
@@ -43,42 +43,48 @@ def lathe(xs, rs, yc, sides, name, x_off=None):
              for k in range(sides)] for x, r in zip(xs, rs)], name)
 
 # 1 -- the bottle: its outline from the top view (round: Alan's ruling), base forward. Six bumps round a middle nub: in
-#      a bump's plane the base reaches x 113.5; between bumps it is set back up to 15 px, most at half the radius.
+#      a bump's plane the base reaches x 113.5; between bumps it is set back up to 20 px, most at half the radius.
 #      One closed shell a bottle, nub included.
-BX = [110, 112.5, 119.5, 129, 133.5, 122, 113.5, 117, 126, 138, 152, 170, 192, 640, 652, 668, 686, 704, 722, 740, 758, 778]
-BR = [3, 11, 18.5, 18, 21, 28, 42, 54, 66, 74, 80, 84.5, 86, 86, 83.5, 78, 70, 60, 51, 43, 38.5, 38]
-def wall(x): return float(np.interp(x, BX[12:], BR[12:]))        # the bottle's radius behind its base
-def bump(r, a): return 15.0 * math.exp(-((r - 44) / 24.0) ** 2) * (1 - math.cos(6 * a)) / 2 * min(1.0, max(0.0, (r - 19) / 8.0))   # the nub stays round
+BX = [110, 112.5, 119.5, 129, 133.5, 122, 113.5, 117, 126, 144, 164, 192, 640, 652, 668, 686, 704, 722, 740, 778]
+BR = [3, 11, 18.5, 18, 21, 28, 42, 54, 66, 77.5, 84, 86, 86, 83.5, 78, 70, 60, 51, 43, 38]
+def wall(x): return float(np.interp(x, BX[11:], BR[11:]))        # the bottle's radius behind its base
+def bump(r, a): return 20.0 * math.exp(-((r - 44) / 24.0) ** 2) * (1 - math.cos(6 * a)) / 2 * min(1.0, max(0.0, (r - 19) / 8.0))   # the nub stays round
 K.variant = PLASTIC
 for s in SIDES:
-    lathe(BX, BR, s * AXIS, 24, "bottle", bump)                 # its first five rings: the nub in the base's dimple
+    lathe(BX, BR, s * AXIS, 30, "bottle", bump)                 # its first five rings: the nub in the base's dimple
 K.variant = WRAPPED
 
 # 2 -- the cap with its collar ring: collar 30 long, a groove, the ribbed cap with a domed end (ribs are painted)
 if K.want("cap"):
-    for s in SIDES: lathe([776, 780, 802, 806, 810, 838, 845, 850], [34, 45, 45, 40, 44.5, 44.5, 39, 14], s * AXIS, 14, "cap")
+    for s in SIDES: lathe([776, 780, 802, 806, 810, 838, 845, 850], [34, 45, 45, 40, 44.5, 44.5, 39, 14], s * AXIS, 12, "cap")
 
 # 3 -- the soda: the bottle's inside 12 px in from its wall, flat on top at the full tank's level (85% of the bottle's
 #      height: where the shoulder starts). The game squashes it toward the bottle's bottom as the tank empties.
 LEVEL, INSET = -R + 0.85 * 2 * R, 12.0
-SX = [152, 158, 172, 192, 640, 662, 698, 734, 770]
-SR = [30, 56, 71, 74, 74, 68, 51.5, 34, 26]
+#      Two pieces a bottle, cut where the shoulder starts (x 650): squashed toward the bottom, the shoulder's soda would
+#      come out through the plastic under the neck, so the game also draws that piece back toward the cut by as much
+#      (a reviewer's find, 2026-12-07).
+NECK_X = 650.0
+SX, SR = [152, 158, 172, 192, 640, NECK_X], [30, 56, 71, 74, 74, 72]
+NX2, NR2 = [NECK_X, 662, 698, 734, 770], [72, 68, 51.5, 34, 26]
 def soda_ring(x, r, yc, n=11):
     top = min(math.acos(-LEVEL / r), math.pi - 0.15) if r > LEVEL else math.pi - 0.15           # the arc under the surface; the ring's closing edge is the surface
     return [(X(x), U(yc + r * math.sin(a)), U(-r * math.cos(a))) for a in np.linspace(-top, top, n)]
 if K.want("soda"):
-    for s in SIDES: K.loft([soda_ring(x, r, s * AXIS) for x, r in zip(SX, SR)], "soda")
+    for s in SIDES:
+        K.loft([soda_ring(x, r, s * AXIS) for x, r in zip(SX, SR)], "soda")
+        K.loft([soda_ring(x, r, s * AXIS) for x, r in zip(NX2, NR2)], "sodaneck")
 
 # 4, 5 -- the label and the two duct tape bands: loops round both bottles, each bottle's ring joined to the other's
 #         where the bottles touch (the front and back views' figure of eight; only its outside shows)
-def loop(x, mid, n=14):
+def loop(x, mid, n=10):
     """Round both bottles at radius `mid`, from the cusp under the valley, round the right bottle, over, round the left."""
     cusp = math.degrees(math.atan2(math.sqrt(mid * mid - AXIS * AXIS), AXIS)); pts = []
     for yc, a0, a1 in ((AXIS, 180 + cusp, 540 - cusp), (-AXIS, cusp, 360 - cusp)):
         for a in np.linspace(a0, a1, n + 1): pts.append((X(x), U(yc + mid * math.cos(math.radians(a))), U(mid * math.sin(math.radians(a)))))
     return pts
 if K.want("label"):
-    p = loop(490, R + 2.0); K.strip(p, [U(78)] * len(p), [U(1.5)] * len(p), "label", across=True)       # x 412 to 568, 2 px proud
+    p = loop(490, R + 2.0); K.strip(p, [U(81)] * len(p), [U(1.5)] * len(p), "label", across=True)       # x 409 to 571: it meets the bands; 2 px proud
 if K.want("band"):
     for xc in (374.0, 605.5):
         p = loop(xc, R + 4.0); K.strip(p, [U(34.5)] * len(p), [U(2.5)] * len(p), "band", across=True)   # 69 wide, 4 px proud at its middle
@@ -122,7 +128,7 @@ PAINT = dict(COLOURS, strap=(250, 250, 250))
 BUBBLES = [(215, -29, 8), (243, -53, 9), (275, -32, 13), (305, -54, 7), (662, -31, 8), (690, -28, 6)]   # x px, px under the middle line, radius (side view)
 def colour(nm, fi, P, c):
     n = K.FN[fi]; xp = P[:, 0] * L + NX; yp = P[:, 1] * L; zp = P[:, 2] * L
-    if nm == "soda":
+    if nm in ("soda", "sodaneck"):
         if n[2] > 0.7: return np.repeat([np.array((204, 246, 252)) / 255.0], len(P), 0)          # its surface: the sheet's pale line
         for bx, bz, br in BUBBLES: c = np.where((np.hypot(xp - bx, zp - bz) < br)[:, None], np.array((214, 244, 255)) / 255.0, c)
         return c
@@ -135,7 +141,7 @@ def colour(nm, fi, P, c):
     if nm == "strap" and abs(n[2]) < 0.6: return c * 0.84        # the walls a darker blue than the flat top, as drawn
     return c
 K.paint(PAINT, colour, lined={"tape", "strap", "fin", "sidefin", "band", "label", "cap"}, line={"tape": (0.74, 0.68, 0.60)}, soft=U(6))
-K.bake([(WRAPPED,), (PLASTIC,)], U(28), strength={"soda": 0.0, "bottle": 0.35}, grey=("strap",))
+K.bake([(WRAPPED,), (PLASTIC,)], U(28), strength={"soda": 0.0, "sodaneck": 0.0, "bottle": 0.35}, grey=("strap",))
 K.picture(os.path.join(OUT, "bottles-color.png"), team=("strap",), team_colour=COLOURS["strap"])
 
 # ------------------------------------------------------------------------------------------- the Roblox pieces
@@ -143,12 +149,13 @@ ROBLOX = next((a[9:] for a in ARGS if a.startswith("--roblox=")), None)
 if ROBLOX and ONLY is None:
     is_ = lambda *names: np.isin(K.PART, [PARTS.index(n) for n in names])
     K.roblox(ROBLOX, "boost_twin", 2.40,
-             [("bottles", is_("bottle"), 0, dict(Clear="0.55"), False), ("soda-L", is_("soda"), 1, dict(Role="tank"), False),
-              ("soda-R", is_("soda"), -1, dict(Role="tank"), False), ("caps", is_("cap"), 0, {}, False), ("bands", is_("band"), 0, {}, False),
+             [("bottles", is_("bottle"), 0, dict(Clear="0.65"), False), ("soda-L", is_("soda"), 1, dict(Role="tank"), False),
+              ("soda-R", is_("soda"), -1, dict(Role="tank"), False), ("sodaneck-L", is_("sodaneck"), 1, dict(Role="tank", Neck="1"), False),
+              ("sodaneck-R", is_("sodaneck"), -1, dict(Role="tank", Neck="1"), False), ("caps", is_("cap"), 0, {}, False), ("bands", is_("band"), 0, {}, False),
               ("labels", is_("label"), 0, {}, "wrap"), ("tape", is_("tape"), 0, {}, False), ("fins", is_("fin", "sidefin"), 0, {}, False),
               ("strap-L", is_("strap"), 1, dict(Region="paper"), True), ("strap-R", is_("strap"), -1, dict(Region="paper"), True)],
              dict(top="strap", strap_top=round(U(STRAP_TOP) * 2.40, 4), strap_z=round(X(490) * 2.40, 4), place_z=3.19,
-                  soda=dict(bottom=round(U(-(R - INSET)) * 2.40, 4), radius=round(U(R - INSET) * 2.40, 4), inside=round(U(R - 2) * 2.40, 4), axis=round(U(AXIS) * 2.40, 4))),
+                  soda=dict(bottom=round(U(-(R - INSET)) * 2.40, 4), radius=round(U(R - INSET) * 2.40, 4), inside=round(U(R - 2) * 2.40, 4), axis=round(U(AXIS) * 2.40, 4), neck_z=round(X(NECK_X) * 2.40, 4))),
              "tools/art/bottle_booster.py")
 
 K.checks(OUT, K.variants > 0)

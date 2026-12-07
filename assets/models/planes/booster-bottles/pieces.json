@@ -11,7 +11,8 @@
   "bottom": -0.2397,
   "radius": 0.2397,
   "inside": 0.2721,
-  "axis": 0.2721
+  "axis": 0.2721,
+  "neck_z": 1.749
  },
  "pieces": [
   {
@@ -19,30 +20,30 @@
    "centre": [
     0.0,
     0.0,
-    1.1046
+    1.1093
    ],
    "size": [
-    1.1012,
+    1.0982,
     0.5571,
-    2.2092
+    2.2186
    ],
-   "triangles": 2104,
+   "triangles": 2392,
    "skin": false,
-   "Clear": "0.55"
+   "Clear": "0.65"
   },
   {
    "piece": "boost_twin-soda-L",
    "centre": [
     -0.2721,
     -0.0223,
-    1.1368
+    0.9425
    ],
    "size": [
     0.4785,
     0.4347,
-    2.0016
+    1.613
    ],
-   "triangles": 194,
+   "triangles": 128,
    "skin": false,
    "Role": "tank"
   },
@@ -51,16 +52,50 @@
    "centre": [
     0.2721,
     -0.0223,
-    1.1368
+    0.9425
    ],
    "size": [
     0.4785,
     0.4347,
-    2.0016
+    1.613
    ],
-   "triangles": 194,
+   "triangles": 128,
    "skin": false,
    "Role": "tank"
+  },
+  {
+   "piece": "boost_twin-sodaneck-L",
+   "centre": [
+    -0.2721,
+    -0.0191,
+    1.9433
+   ],
+   "size": [
+    0.4661,
+    0.4282,
+    0.3887
+   ],
+   "triangles": 106,
+   "skin": false,
+   "Role": "tank",
+   "Neck": "1"
+  },
+  {
+   "piece": "boost_twin-sodaneck-R",
+   "centre": [
+    0.2721,
+    -0.0191,
+    1.9433
+   ],
+   "size": [
+    0.4661,
+    0.4282,
+    0.3887
+   ],
+   "triangles": 106,
+   "skin": false,
+   "Role": "tank",
+   "Neck": "1"
   },
   {
    "piece": "boost_twin-caps",
@@ -70,11 +105,11 @@
     2.2769
    ],
    "size": [
-    0.8283,
+    0.8356,
     0.2915,
     0.2397
    ],
-   "triangles": 440,
+   "triangles": 376,
    "skin": false
   },
   {
@@ -85,11 +120,11 @@
     1.23
    ],
    "size": [
-    1.1436,
-    0.5994,
+    1.144,
+    0.5972,
     0.9733
    ],
-   "triangles": 472,
+   "triangles": 344,
    "skin": false
   },
   {
@@ -100,11 +135,11 @@
     1.2308
    ],
    "size": [
-    1.1241,
-    0.5792,
-    0.5053
+    1.1243,
+    0.5751,
+    0.5247
    ],
-   "triangles": 236,
+   "triangles": 172,
    "skin": true
   },
   {

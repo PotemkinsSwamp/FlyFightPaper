@@ -1,7 +1,7 @@
 # The three boosters become a balloon rocket, a rubber-band propeller and twin bottle rockets
 
 **Decided:** 2026-12-06 (Alan, streak-save session)
-**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded; in the game's files, spinning and swapping its band (no wind streaks, sound or new name yet); balloon's measured plan OK'd; balloon built and painted in Blender, cut into its Roblox pieces, preview OK'd and its nine files uploaded; in the game's files, shrinking with the tank, limp near empty, puffing on a top-up (Alan's verdict on the Play pictures and film open; no air jet, sound or new name yet); bottles' measured plan OK'd
+**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded; in the game's files, spinning and swapping its band (no wind streaks, sound or new name yet); balloon's measured plan OK'd; balloon built and painted in Blender, cut into its Roblox pieces, preview OK'd and its nine files uploaded; in the game's files, shrinking with the tank, limp near empty, puffing on a top-up (Alan's verdict on the Play pictures and film open; no air jet, sound or new name yet); bottles' measured plan OK'd; bottles built and painted in Blender, cut into their Roblox pieces, preview waiting for Alan (nothing uploaded)
 
 ## Decision
 - **Elastic Booster → Balloon Booster:** a balloon taped under the plane on a drinking straw (the school science trick);
@@ -105,13 +105,19 @@
   as the side and top views draw it (a block over the valley, taped front and back) against the front view's bridge;
   the bottles 0.63 across (top, front and back views) against the side view's 0.70; the soda full to the shoulder at a
   full tank, sloshing 10% high for a quarter second on a top-up; plain see-through bottles; side fins at mid height.
-  **Built 2026-12-07** (`tools/art/bottle_booster.py`, 3,844 triangles, one picture; every piece matches its card): the
+  **Built 2026-12-07** (`tools/art/bottle_booster.py`, 3,956 triangles, one picture; every piece matches its card): the
   fit is ray-tested and it sits at today's booster spot on all six bodies with 0.11 to 0.31 studs of room under
-  every belly, tail and wing set. Cut into ten Roblox pieces in `assets/models/planes/booster-bottles/` (bottles,
-  soda left and right, caps, bands, labels, tape, fins, strap halves; skin copies for the labels and the strap).
+  every belly, tail and wing set. Cut into twelve Roblox pieces in `assets/models/planes/booster-bottles/` (bottles,
+  soda under the body and under the shoulder, left and right, caps, bands, labels, tape, fins, strap halves; skin copies for the labels and the strap).
   My calls: bottles 0.61 studs across and 4 px into each other (the pair is the top view's 1.24 across); the label
   is one sleeve pair looping round both bottles; the soda is squashed toward the bottle's bottom as the tank
-  empties and narrowed just enough to stay inside the plastic (geometry, not a new number). Nothing uploaded.
+  empties and narrowed just enough to stay inside the plastic (geometry, not a new number). One reviewer pass
+  (2026-12-07, "fix first": at low levels the soda came out through the plastic under the shoulder). Fixed, not
+  reviewed again: the soda is two pieces a bottle and the shoulder's piece also draws back toward the body as the
+  level falls; deeper blue soda under clearer plastic (65% see-through); softer base bumps (30 sides); the label
+  meets the bands. Left as measured: the shoulder's line and the tape tabs' length (both within 2 px of the sheet's
+  numbers), and "half" sits just under the bottle's middle (half of an 85% fill). Preview:
+  `.planning/boosters/bottles/preview/for-alan-1.jpg` (waiting for Alan). Nothing uploaded.
 - **Order (Alan, 2026-12-06, with the propeller spinning in the game):** "next we need to make the other two boosters":
   the balloon and the bottles are built and put in the game before the propeller's sound, wind streaks and new name;
   those are then done for all three together.

@@ -167,7 +167,8 @@ for build in K.get("builds", "starter").split(","):
         if row.get("Role") == "tank" and "soda" in MAN:                      # the bottles' soda: squashed toward the bottle's bottom, and narrowed about its
             so = MAN["soda"]; ax = math.copysign(so["axis"], row["centre"][0])    # bottle's middle line just enough to stay inside the plastic
             wide = min(1.0, math.sqrt(max(0.0, so["inside"] ** 2 - (so["bottom"] * (1 - air)) ** 2)) / so["radius"])
-            local = np.column_stack([ax + (local[:, 0] - ax) * wide, so["bottom"] + (local[:, 1] - so["bottom"]) * air, local[:, 2]])
+            back = so["neck_z"] + (local[:, 2] - so["neck_z"]) * air if row.get("Neck") else local[:, 2]   # the shoulder's soda also draws back toward the body
+            local = np.column_stack([ax + (local[:, 0] - ax) * wide, so["bottom"] + (local[:, 1] - so["bottom"]) * air, back])
         elif row.get("Role") == "tank": local = np.array(MAN["anchor"]) + (local - MAN["anchor"]) * (fat, fat, long)
         if row.get("Role") == "rider": local = local + (0, MAN["neck_drop"] * (1 - fat), 0)   # the knot and the clip ride up with the balloon's neck
         if row.get("Role") == "spin":                                         # the propeller at its resting angle, about its own middle
