@@ -153,7 +153,7 @@ the **dev menu** (`DevTools.menu`, [decision](../decisions/2026-12-04-one-dev-me
 Match (fold cam = a real fold by the nearest enemy bot, `devFoldMe`; end match now; next mode; next Airspace spot), Bots
 (High-level bots: Regulars, Veterans and Aces), Account (level account or everything unlocked, rank-up note, first
 visit), Looks (skin, trail), Rewards (tally marks, next day, playtime, treasure map, open chest, a pretend gift),
-Missions and Old (ace bots). Rows needing Studio's pretend save are left out live. Every other account gets no menu, and
+Missions, Sound (Booster loudness: each booster's sound on a loop with a slider for how loud it is, `[` and `]` while flying; the three numbers show for Alan to read out) and Old (ace bots). Rows needing Studio's pretend save are left out live. Every other account gets no menu, and
 the server refuses its dev requests (it checks its own `Dev` mark). The desk's old dev panel code in `FlightHUD` never
 shows now (it waited on the retired `DevShown`).
 Top of the screen (screen fit step 2, every screen): one row (Roblox's bar, the Menu button, the match strip, which

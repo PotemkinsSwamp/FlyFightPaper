@@ -1,7 +1,7 @@
 # The three boosters become a balloon rocket, a rubber-band propeller and twin bottle rockets
 
 **Decided:** 2026-12-06 (Alan, streak-save session)
-**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded; in the game's files, spinning and swapping its band (no wind streaks, sound or new name yet); balloon's measured plan OK'd; balloon built and painted in Blender, cut into its Roblox pieces, preview OK'd and its nine files uploaded; in the game's files, shrinking with the tank, limp near empty, puffing on a top-up (Alan on the Play pictures and film, 2026-12-07: "the baloon looked good"; no air jet, sound or new name yet); bottles' measured plan OK'd; bottles built and painted in Blender, cut into their Roblox pieces, preview OK'd and their 13 files and 3 skin copies uploaded; in the game's files with their soda level since 2026-12-07 (no sound or new name yet); the caps' skin copy uploaded; the gush OK'd and in the game's files, seen in Play; since 2026-12-07 also in the game's files and seen in Play (tests 911): the balloon's air jet, the propeller's wind streaks, each booster's own sound and the three new names (Roblox products not renamed yet); Alan played them 2026-12-07: the old white streak removed on his word; the three OK'd changes are built and filmed in real flights the same day (tests 915): the bottles' spray and the balloon's jet and hiss for the whole hold, the airstream on the player's own screen; Alan on the three films: "yes to all three" (the spray, the jet, the airstream's numbers); the looped sounds not yet judged by ear; frame rate with 12 planes not measured
+**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded; in the game's files, spinning and swapping its band (no wind streaks, sound or new name yet); balloon's measured plan OK'd; balloon built and painted in Blender, cut into its Roblox pieces, preview OK'd and its nine files uploaded; in the game's files, shrinking with the tank, limp near empty, puffing on a top-up (Alan on the Play pictures and film, 2026-12-07: "the baloon looked good"; no air jet, sound or new name yet); bottles' measured plan OK'd; bottles built and painted in Blender, cut into their Roblox pieces, preview OK'd and their 13 files and 3 skin copies uploaded; in the game's files with their soda level since 2026-12-07 (no sound or new name yet); the caps' skin copy uploaded; the gush OK'd and in the game's files, seen in Play; since 2026-12-07 also in the game's files and seen in Play (tests 911): the balloon's air jet, the propeller's wind streaks, each booster's own sound and the three new names (Roblox products not renamed yet); Alan played them 2026-12-07: the old white streak removed on his word; the three OK'd changes are built and filmed in real flights the same day (tests 915): the bottles' spray and the balloon's jet and hiss for the whole hold, the airstream on the player's own screen; Alan on the three films: "yes to all three" (the spray, the jet, the airstream's numbers); Alan's answers 2026-12-07: loops, streaks, the propeller's sound and the caps under skins all right, the three sounds slightly too loud (he sets them with a dev slider; numbers not given yet); frame rate with 12 planes not measured (Alan: "its good, i think we can move on")
 
 ## Decision
 - **Elastic Booster → Balloon Booster:** a balloon taped under the plane on a drinking straw (the school science trick);
@@ -257,6 +257,20 @@
   airstream's sizes and counts stand. The third was not a yes-or-no question and he gave no notes on the sounds:
   whether he has heard them is not known, so the loops (the balloon's short one most of all) are still his to judge
   by ear, with the three sounds' loudness.
+- **Alan's answers, asked once (2026-12-07):** the two looping sounds: "Both fine". The propeller's streaks and its
+  sound (my reading of "that startup of 1"): "Both right". The caps under skins: "Fine". Loudness: "they need to
+  come down just a slight bit they are a little too loud but only slightly", and he asked for a dev button with a
+  slider, to hear each sound on a loop in the game and set it himself. Built the same day: Dev menu > Sound > Booster
+  loudness (`DevTools`; `Audio.audition` loops a booster's sound as its own pilot hears it, `Audio.level` sets how
+  loud, for the loop and every boost after; `[` and `]` move it while the mouse flies the plane). Checked in a muted
+  Play: the loop goes round its steady part, the bar and the keys move the loudness, tests 915. The numbers stay
+  0.4 / 0.45 / 0.4 until he gives his.
+- **Frame rate with all 12 boosting: not measured (2026-12-07).** Alan: "ok its good, i think we can move on". The
+  test was built and tried once with Studio behind other windows, so it gave no frame rate, only counts: all 12
+  planes carried the Twin Bottle Rockets; about 310 soda balls out while held (26 a plane), up to 672 in the opening
+  bursts; draw calls about 480 with no boosts, 810 held, 1,100 in bursts; triangles 375,000 / 685,000 / 830,000 (each
+  ball is drawn on its own, about 1,000 triangles). Whether that costs frames is not known. How to build the test
+  again: [lessons](../workshop/lessons.md) ("All 12 planes boosting").
 - **Order (Alan, 2026-12-06, with the propeller spinning in the game):** "next we need to make the other two boosters":
   the balloon and the bottles are built and put in the game before the propeller's sound, wind streaks and new name;
   those are then done for all three together.

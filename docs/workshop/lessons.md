@@ -1493,6 +1493,19 @@ Back to [HOME](../HOME.md)
   unfolded") or a crash; move the invisible pickup box onto the plane for a quarter second instead (server, on
   `Stepped`), then put it back. A bot-flown human plane rarely qualifies a match (2 minutes active and hits on 3
   planes), so end-of-match saving can't be checked that way.
+- **All 12 planes boosting, for a frame-rate run (2026-12-07; throwaway, not kept).** (1) In Studio's own copy of
+  `BotBuilds.pick`, for that Play only: `loadout.utility="boost_twin"` while a workspace attribute is set; take the
+  line out in the first call after the Play stops. (2) Client: each frame and on its changed signal, set `Boosting`
+  on every plane but your own (a client's own write holds until the server next changes the value); hold the real
+  boost on your own plane so the airstream shows. (3) Server: write each plane's `Boost` (the tank) five times a
+  second: full = at rest; a 5 s saw from full down to a tenth = held; emptied for a quarter second every 1.2 s = the
+  opening burst again and again. (4) `tools/looks_check/client_sampler.lua` counts the frames; name each step in
+  the workspace attribute `ClaudeSeg` as its server half does.
+- **The app's permission guard refuses the mouse nudge and bringing a window forward (2026-12-07), and answering a
+  question puts the Claude app in front.** For a run that must draw while Alan is at the PC: he runs
+  `tools/keep_screen_awake.ps1` himself, sends "go", then clicks the Studio window; ask Windows which window is in
+  front before starting the Play. The same day Windows' virus guard refused a new PowerShell script whose `Add-Type`
+  held only `GetForegroundWindow` and `GetLastInputInfo` ("contains a virus"): use a script that already runs.
 
 ## Cosmetic releases (2026-11-18)
 - For a completed skin, check its card, the textured plane in Customize, the current acquisition path, Wear, and the plane after launch. Shark Jet had a working catalog row and could grant Water Spray before its body existed. For a trail, check its saved ID against the renderer and its route from a normal player account. The Studio selector draws effects that players can have no way to acquire.

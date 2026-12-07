@@ -53,6 +53,7 @@ function DevTools.menu()
 	local trailIds = {}
 	for id in require(Root.Generated.Trails).trails do table.insert(trailIds, id) end
 	table.sort(trailIds)
+	local loudness -- the "Booster loudness" panel (made below, once the menu's own pieces exist)
 	local CATEGORIES = {
 		{ "Match", {
 			{ "Fold cam (a bot folds you)", function() round("devFoldMe") end, close = true },
@@ -107,6 +108,10 @@ function DevTools.menu()
 				trailTurn = (trailTurn + 1) % (#trailIds + 1)
 				player:SetAttribute("DevTrail", trailIds[trailTurn])
 			end, studio = true },
+		} },
+		{ "Sound", {
+			-- A booster's sound on a loop with a slider for how loud it is (Alan 2026-12-07); press again to close.
+			{ "Booster loudness", function() loudness() end, close = true },
 		} },
 		{ "Rewards", {
 			{ "+1 tally mark", function() round("devTally", 1) end, studio = true },
@@ -180,6 +185,86 @@ function DevTools.menu()
 	local pad = Instance.new("UIPadding")
 	pad.PaddingTop, pad.PaddingBottom, pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 6), UDim.new(0, 6), UDim.new(0, 6), UDim.new(0, 12)
 	pad.Parent = list
+
+	-- "Booster loudness": the sound named on the top button plays on a loop (the button steps to the next booster); the
+	-- bar under it is the slider (drag it, or [ and ] while the mouse flies the plane). All three numbers show, so
+	-- Alan can read them out: Studio keeps nothing, Claude writes them into Audio's table.
+	local BOOSTERS = { { "boostBalloon", "Balloon" }, { "boostPropeller", "Propeller" }, { "boostBottles", "Bottles" } }
+	local panel
+	function loudness()
+		local Audio = require(script.Parent.Audio)
+		if panel then panel.shut(); return end
+		local frame = Instance.new("Frame")
+		frame.Name, frame.AnchorPoint = "Loudness", Vector2.new(1, 1)
+		frame.Position = UDim2.new(1, -WIDTH - 12, 1, -ROW - 6) -- beside the menu's list, never under it
+		frame.Size = UDim2.fromOffset(WIDTH, 4 * ROW + 3 * GAP + 56)
+		frame.BackgroundColor3, frame.BackgroundTransparency, frame.BorderSizePixel = Color3.fromRGB(20, 15, 12), 0.2, 0
+		frame.Parent = gui
+		Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
+		local rows = Instance.new("UIListLayout")
+		rows.Padding, rows.SortOrder, rows.Parent = UDim.new(0, GAP), Enum.SortOrder.LayoutOrder, frame
+		local edge = Instance.new("UIPadding")
+		edge.PaddingTop, edge.PaddingBottom, edge.PaddingLeft, edge.PaddingRight = UDim.new(0, 6), UDim.new(0, 6), UDim.new(0, 6), UDim.new(0, 6)
+		edge.Parent = frame
+		local turn = 1
+		local was = {}
+		for _, booster in BOOSTERS do was[booster[1]] = Audio.level(booster[1]) end
+		local pick = button(frame, "", BLUE)
+		pick.LayoutOrder, pick.Size = 1, UDim2.new(1, 0, 0, ROW)
+		local bar = button(frame, "", BROWN) -- the slider: its lighter part is how loud
+		bar.LayoutOrder, bar.Size, bar.AutoButtonColor, bar.ClipsDescendants = 2, UDim2.new(1, 0, 0, ROW), false, true
+		local fill = Instance.new("Frame")
+		fill.BackgroundColor3, fill.BorderSizePixel, fill.Parent = Color3.fromRGB(150, 100, 50), 0, bar
+		local number = Instance.new("TextLabel")
+		number.BackgroundTransparency, number.Size, number.ZIndex = 1, UDim2.fromScale(1, 1), 2
+		number.TextColor3, number.Font, number.TextSize, number.Parent = Color3.new(1, 1, 1), Enum.Font.GothamBold, 18, bar
+		local all = Instance.new("TextLabel")
+		all.LayoutOrder, all.Size, all.BackgroundTransparency = 3, UDim2.new(1, 0, 0, ROW + 44), 1
+		all.TextColor3, all.Font, all.TextSize, all.TextWrapped, all.Parent = Color3.new(1, 1, 1), Enum.Font.GothamBold, 18, true, frame
+		local close = button(frame, "Stop and close", OPEN)
+		close.LayoutOrder, close.Size = 4, UDim2.new(1, 0, 0, ROW)
+		local function show()
+			local name, said = BOOSTERS[turn][1], {}
+			local level = Audio.level(name)
+			pick.Text = "Playing: " .. BOOSTERS[turn][2] .. "  >"
+			fill.Size = UDim2.fromScale(level, 1)
+			number.Text = string.format("%.2f  (was %.2f)", level, was[name])
+			for _, booster in BOOSTERS do table.insert(said, string.format("%s %.2f", booster[2], Audio.level(booster[1]))) end
+			all.Text = table.concat(said, "\n") .. "\n[ quieter     ] louder"
+		end
+		local function set(level)
+			Audio.level(BOOSTERS[turn][1], math.clamp(math.round(level * 100) / 100, 0, 1))
+			show()
+		end
+		pick.Activated:Connect(function()
+			turn = turn % #BOOSTERS + 1
+			Audio.audition(BOOSTERS[turn][1])
+			show()
+		end)
+		local dragging = false
+		local function drag(input) set((input.Position.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X) end
+		local function pointer(input) return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch end
+		bar.InputBegan:Connect(function(input) if pointer(input) then dragging = true; drag(input) end end)
+		local links = {
+			Input.InputChanged:Connect(function(input)
+				if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then drag(input) end
+			end),
+			Input.InputEnded:Connect(function(input) if pointer(input) then dragging = false end end),
+			Input.InputBegan:Connect(function(input)
+				local step = input.KeyCode == Enum.KeyCode.LeftBracket and -0.01 or input.KeyCode == Enum.KeyCode.RightBracket and 0.01
+				if step and not Input:GetFocusedTextBox() then set(Audio.level(BOOSTERS[turn][1]) + step) end
+			end),
+		}
+		panel = { shut = function()
+			for _, link in links do link:Disconnect() end
+			Audio.audition(nil)
+			frame:Destroy()
+			panel = nil
+		end }
+		close.Activated:Connect(panel.shut)
+		Audio.audition(BOOSTERS[turn][1])
+		show()
+	end
 
 	local open -- the category showing, or nil for the list of categories
 	local function draw()

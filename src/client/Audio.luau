@@ -113,7 +113,8 @@ local definitions={
  -- Balloon "Jet Boots Pneumatic Air Hisses 1" while its jet blows; Propeller "Toy Car Starts And Stops 2" from its
  -- start-up half a second in ("that startup"), which then runs the 7 s tank out; Twin Bottle Rockets the first half
  -- second of "Water Hose Gun 3" with each gush. Loudness: Claude's numbers from their measured loudness (peaks 184,
- -- 140 and 197 against the coin ding's 200), under the weapons; not yet heard by Alan in the game.
+ -- 140 and 197 against the coin ding's 200), under the weapons. Alan, hearing them in his Play (2026-12-07): slightly too loud; he sets them with the dev panel
+ -- (Audio.level, below).
  -- A boost's sound lasts as long as the boost (Alan, playing them, 2026-12-07), so the balloon's and the bottles' go
  -- round their recording's steady part (`loop`, measured in tenths of a second 2026-12-07). Bottles: a loud burst to
  -- 0.8 s, then an even spray to 3.2 s (it loops 1 to 3 s). Balloon: a hiss that dies away by 1.7 s, a quiet gap, a
@@ -198,6 +199,25 @@ function Audio.still(part)
  rides[sound]=nil
  local fade=game:GetService("TweenService"):Create(sound,TweenInfo.new(.15),{Volume=0});fades[sound]=fade;fade:Play()
  fade.Completed:Once(function(state)if state==Enum.PlaybackState.Completed and not rides[sound] then sound:Stop() end end)
+end
+-- Alan's dev panel "Booster loudness" (DevTools, 2026-12-07): Audio.audition(name) plays a booster's sound on a loop
+-- the way its own pilot hears it (not from a spot in the room); nil stops it. Audio.level(name,value) reads or sets
+-- how loud it is, for the loop and for every boost after. Studio keeps nothing: the numbers he settles on get written
+-- into `definitions` by hand.
+local audition
+function Audio.level(name,value)
+ local definition=definitions[name]
+ if value then definition[3]=value;if audition and audition.Name==name then audition.Volume=value*(Root:GetAttribute("SoundVolume") or 1) end end
+ return definition[3]
+end
+function Audio.audition(name)
+ if audition then audition:Destroy();audition=nil end
+ local definition=definitions[name];if not definition then return end
+ local start=definition.start or 0;local loop=definition.loop or {start,start+definition[4]}
+ audition=Instance.new("Sound");audition.Name=name;audition.SoundId=id(definition);audition.PlaybackSpeed=definition[2]
+ audition.Volume=definition[3]*(Root:GetAttribute("SoundVolume") or 1);audition.Looped,audition.PlaybackRegionsEnabled=true,true
+ audition.PlaybackRegion,audition.LoopRegion=NumberRange.new(start,1e4),NumberRange.new(loop[1],loop[2])
+ audition.Parent=Sounds;audition:Play()
 end
 -- Slow motion (the Aiming lesson): the music slows and drops in pitch with it.
 function Audio.slowMusic(on)
