@@ -544,6 +544,21 @@ mistake would be easy to make twice.
 - **Studio's `video_capture` records 15 pictures a second (2026-12-07):** a half-second effect (the bottles' gush) gets
   seven frames, and resampling repeats some. Say so with the film, and read the effect's timing from a per-frame probe
   on the client, not from the film. The pilot's view is 2176 x 816: crop the middle 480 x 270 to show the plane 4.5x closer.
+- **Lines too thin to see: a ParticleEmitter's `Squash` above 0 squeezes a particle thin, below 0 stretches it along
+  its way, and neither gives a long thin line (2026-12-07, the airstream).** The old speed lines (size 0.06, Squash 4)
+  drew nothing anyone could see. Long thin lines are plain parts with a stretched ball mesh, moved by `BulkMoveTo`.
+  Start them nearer the lens than the scenery (16 studs, not 40) or the town hides them; white needs about 65% solid
+  and 0.16 studs to show against the cream walls; a Disc emitter's `ShapePartial` does make a ring with a clear middle.
+- **A Studio tool call gets its own copy of every module (same day):** `require(Shared.X)` from `execute_luau` is not
+  the game's copy, so changing its numbers changes nothing on screen. To tune live, draw the effect from the tool's own
+  copy in a throwaway render step, then write the numbers into the file.
+- **A weak-keyed table forgets a Sound that nothing else holds (same day):** `Audio.ride`'s `rides` kept each sound only
+  because its stop timer held it; a looping sound has no timer, was forgotten, and `Audio.still` then would not stop
+  it. Found only by reading the sound each frame after the boost ended.
+- **One Play per booster in scripted flights (same day):** `savePreset` with `fly = true` after joining did not change
+  the plane on the desk; the build named before `join` flies. `video_capture` gave 30 pictures a second this time
+  (2176 x 816). Two boosts back to back on the "loop" autopilot ended in a wall three times; one hold from full to
+  empty survived every time.
 - **Many Play pictures for almost no tokens (2026-12-06):** `tools/studio_cli.py screen_capture` saves the picture to
   disk. Build every case as an anchored preview plane high above the map (`Aircraft.build(..., true)`,
   `PlaneLooks.dressPreview`), aim the camera from a render step that reads workspace attributes, put a plain card

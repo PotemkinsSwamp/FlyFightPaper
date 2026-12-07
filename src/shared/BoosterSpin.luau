@@ -95,7 +95,8 @@ function Spin.air(state, dt, share)
 end
 
 -- The Balloon's air jet (Alan 2026-12-07): while it boosts, a thin straight jet of pale air streams out of the
--- balloon's neck, flickering, and gets shorter and thinner as the balloon shrinks; none from the limp balloon. It is a
+-- balloon's neck, flickering, and gets shorter and thinner as the balloon shrinks; the limp balloon keeps its smallest
+-- jet until the tank is empty (his rule the same day: an effect lasts as long as the boost works). It is a
 -- stream of puffs that ride with the plane. Sizes are studs on the Classic Fold at a full balloon (JET.body: its factor).
 Spin.JET = {
 	body = 1.1,
@@ -122,7 +123,7 @@ function Spin.jetPatterns()
 	return patterns
 end
 
--- One frame on: the jet's live puffs, { age, n = its pattern }. `on`: boosting with a balloon that is not limp. Puffs
+-- One frame on: the jet's live puffs, { age, n = its pattern }. `on`: the plane is boosting (limp balloon or not). Puffs
 -- already out play out after it stops (gone in JET.life).
 function Spin.jet(state, dt, on)
 	local J, puffs = Spin.JET, state.puffs
@@ -169,14 +170,16 @@ function Spin.soda(soda, share, bulge)
 	return level, math.min(1, math.sqrt(math.max(0, soda.inside ^ 2 - (soda.bottom * (1 - level)) ^ 2)) / soda.radius)
 end
 
--- The Twin Bottle Rockets' gush (Alan 2026-12-07: "a gush in a cone like there's pressure", not a dribble and not a
--- trail): when a boost starts, each cap sprays balls of soda and foam at a steady rate, then the pressure cuts off.
--- Sizes are studs on the Classic Fold (GUSH.body: its factor); BoosterMotion scales them to the plane.
+-- The Twin Bottle Rockets' spray (Alan 2026-12-07: "a gush in a cone like there's pressure", and after playing it: it
+-- "needs to keep going as long as the boost is held"): each cap sprays balls of soda and foam for as long as its plane
+-- boosts with soda in the tank, a full-pressure burst as the boost starts, then about half as thick. Sizes are studs on
+-- the Classic Fold (GUSH.body: its factor); BoosterMotion scales them to the plane.
 Spin.GUSH = {
 	body = 1.1,
-	balls = 44, -- a bottle
+	balls = 44, -- a bottle's own; one comes round again only after it is gone
 	foam = 0.45, -- the share that is white foam, more of it toward the cone's edge
-	burst = 0.28, -- seconds the pressure lasts
+	burst = 0.28, -- seconds of full pressure as a boost starts: all 44 go out in it
+	held = 0.5, -- after the burst it sprays on at this share of the burst's thickness
 	speed = 36, -- studs a second out of the cap
 	drag = 8, -- the air stops them fast: one bottle length out after a tenth of a second, never past two
 	cone = 18, -- degrees off straight back, at most
@@ -185,17 +188,14 @@ Spin.GUSH = {
 	fall = 6, -- studs a second squared: pressure shapes it, not gravity
 	stretch = 3.5, stretchFor = 0.12, -- at the cap a ball is this much longer than wide, so they run together into a jet
 }
-Spin.GUSH_OVER = Spin.GUSH.burst + Spin.GUSH.life[2] -- seconds after which nothing of a gush is left
 
--- One cap's balls, the same on every screen for a seed: { born, way (unit: z straight back, x and y across), speed,
--- life, foam }.
+-- One cap's balls, the same on every screen for a seed: { way (unit: z straight back, x and y across), speed, life, foam }.
 function Spin.gushBalls(seed)
 	local G, rng, balls = Spin.GUSH, Random.new(seed), {}
 	for i = 1, G.balls do
 		local edge = math.sqrt(rng:NextNumber())
 		local tilt, turn = math.rad(G.cone) * edge, rng:NextNumber(0, 2 * math.pi)
 		balls[i] = {
-			born = G.burst * (i - 1 + rng:NextNumber()) / G.balls,
 			way = Vector3.new(math.sin(tilt) * math.cos(turn), math.sin(tilt) * math.sin(turn), math.cos(tilt)),
 			speed = G.speed * rng:NextNumber(0.85, 1.1),
 			life = rng:NextNumber(G.life[1], G.life[2]),
@@ -205,27 +205,47 @@ function Spin.gushBalls(seed)
 	return balls
 end
 
--- A ball `t` seconds into its gush: how far out along its way, how far it has fallen, its width and its length.
--- Nothing before it is born or after it is gone.
-function Spin.gushBall(ball, t)
-	local G, age = Spin.GUSH, t - ball.born
-	if age < 0 or age >= ball.life then return nil end
+-- A ball `age` seconds after it left the cap: how far out along its way, how far it has fallen, its width and its
+-- length. Nothing once it is gone.
+function Spin.gushBall(ball, age)
+	local G = Spin.GUSH
+	if age >= ball.life then return nil end
 	local part = age / ball.life
 	local wide = (G.small + (G.big - G.small) * math.min(1, part / 0.5)) * (1 - math.max(0, (part - 0.5) / 0.5) ^ 2)
 	return ball.speed / G.drag * (1 - math.exp(-G.drag * age)), 0.5 * G.fall * age * age, wide,
 		wide * (1 + (G.stretch - 1) * math.max(0, 1 - age / G.stretchFor))
 end
 
--- One frame on: seconds into the plane's gush, or nil when none is showing. A gush starts the frame a boost starts
--- with soda in the tank (not on a plane first seen mid-boost) and plays out even if the boost is let go.
+-- One frame on: the plane's spray, { [ball's number] = its age, or false while it is not out } (the same at both caps),
+-- or nil when no ball is out. It sprays while `boosting` with soda in the tank: the burst for the first GUSH.burst
+-- seconds of a boost (none on a plane first seen mid-boost), then the held spray. Balls already out play out when it
+-- stops: the last is gone in GUSH.life[2], about a fifth of a second.
 function Spin.gush(state, dt, boosting, share)
-	local started = boosting and state.boosted == false and share > 0
-	state.boosted = boosting
-	if started then state.gush = 0
-	elseif state.gush then
-		state.gush += dt
-		if state.gush >= Spin.GUSH_OVER then state.gush = nil end
+	local G, on, ages = Spin.GUSH, boosting and share > 0, state.gush
+	if not on then state.gushFor, state.gushDue = 0, 0 end
+	if not ages then
+		if not on then return nil end
+		ages = table.create(G.balls, false)
+		state.gush, state.gushN, state.gushDue = ages, 0, 0
+		state.gushFor = state.gushFor or G.burst
 	end
+	local out = false
+	for n = 1, G.balls do
+		local age = ages[n] and ages[n] + dt
+		ages[n] = age and age < G.life[2] and age
+		out = out or ages[n] ~= false
+	end
+	if on then
+		local rate = G.balls / G.burst * (state.gushFor < G.burst and 1 or G.held)
+		state.gushFor += dt
+		state.gushDue += dt * rate
+		while state.gushDue >= 1 do
+			state.gushDue -= 1
+			state.gushN = state.gushN % G.balls + 1
+			ages[state.gushN], out = state.gushDue / rate, true
+		end
+	end
+	if not out then state.gush = nil end
 	return state.gush
 end
 

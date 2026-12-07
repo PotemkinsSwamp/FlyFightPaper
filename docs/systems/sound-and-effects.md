@@ -30,7 +30,8 @@ gone. [What Alan asked for](../playtests/2026-12-02-launch-throw-first-play.md).
 
 **The boosters' own sounds (2026-12-07):** each booster's sound sits on its plane and is heard by anyone near (`Audio.ride`,
 `Audio.still`; started and stopped by `src/client/BoosterMotion.luau`). Which sounds, when and how loud:
-[the booster decision](../decisions/2026-12-06-boosters-become-balloon-propeller-bottle-rockets.md). Not yet heard by Alan in the game.
+[the booster decision](../decisions/2026-12-06-boosters-become-balloon-propeller-bottle-rockets.md). A sound whose definition has a `loop`
+goes round that part of its recording until the boost stops (the balloon's and the bottles'). Not yet heard by Alan in the game.
 
 ## Rules
 The sound brief is in [Art direction](../vision/ART_DIRECTION.md) ("Audio and effects"). Only licensed sounds from

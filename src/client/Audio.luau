@@ -114,7 +114,11 @@ local definitions={
  -- start-up half a second in ("that startup"), which then runs the 7 s tank out; Twin Bottle Rockets the first half
  -- second of "Water Hose Gun 3" with each gush. Loudness: Claude's numbers from their measured loudness (peaks 184,
  -- 140 and 197 against the coin ding's 200), under the weapons; not yet heard by Alan in the game.
- boostBalloon={9114887944,1,.4,3.9,start=.15},boostPropeller={9120213846,1,.45,7,start=.5},boostBottles={9120560453,1,.4,.5,start=.1},
+ -- A boost's sound lasts as long as the boost (Alan, playing them, 2026-12-07), so the balloon's and the bottles' go
+ -- round their recording's steady part (`loop`, measured in tenths of a second 2026-12-07). Bottles: a loud burst to
+ -- 0.8 s, then an even spray to 3.2 s (it loops 1 to 3 s). Balloon: a hiss that dies away by 1.7 s, a quiet gap, a
+ -- second burst; its steadiest stretch is 0.8 to 1.2 s, about a third as loud as its start.
+ boostBalloon={9114887944,1,.4,3.9,start=.15,loop={.8,1.2}},boostPropeller={9120213846,1,.45,7,start=.5},boostBottles={9120560453,1,.4,.5,start=.1,loop={1,3}},
  ggClap={9114772106,1,1.6,.9},napPop={9113263758,1.8,1.5,.3},napSnore={9113861981,1,1.4,2.2},fold={9125724963,1.4,1.4,.5},
 }
 -- Sounds with a position are heard from that spot in the room (3D: louder and on that side when it's near you);
@@ -168,7 +172,9 @@ function Audio.flight(part,weapon)
 end
 Audio.WEAPON_HEARING_STUDS=WEAPON_HEARING_STUDS
 -- A booster's sound rides on its plane: heard from `part` by anyone as near as a weapon is heard, started over on each
--- call; it plays its seconds and fades out, or Audio.still(part) fades it out early (a sixth of a second).
+-- call; it plays its seconds and fades out, or Audio.still(part) fades it out early (a sixth of a second). A definition
+-- with `loop={from,to}` (seconds of its recording) plays from `start`, then goes round that steady part until
+-- Audio.still: a boost held longer than the recording has no gap and no end.
 local rides,fades=setmetatable({},{__mode="k"}),setmetatable({},{__mode="k"})
 function Audio.ride(name,part)
  local definition=definitions[name];if not (definition and part) then return end
@@ -176,15 +182,19 @@ function Audio.ride(name,part)
  if not sound then sound=Instance.new("Sound");sound.Name="Ride";sound.RollOffMinDistance,sound.RollOffMaxDistance=40,WEAPON_HEARING_STUDS;sound.Parent=part end
  if fades[sound] then fades[sound]:Cancel();fades[sound]=nil end
  sound.SoundId=id(definition);sound.PlaybackSpeed=definition[2];sound.Volume=definition[3]*(Root:GetAttribute("SoundVolume") or 1)
+ local start,loop=definition.start or 0,definition.loop
+ sound.Looped,sound.PlaybackRegionsEnabled=loop~=nil,loop~=nil
+ if loop then sound.PlaybackRegion,sound.LoopRegion=NumberRange.new(start,1e4),NumberRange.new(loop[1],loop[2]) end
  local token={};rides[sound]=token;sound:Play()
- local start=definition.start or 0
+ if loop then return end -- (it starts at its PlaybackRegion's start by itself)
  if sound.IsLoaded then sound.TimePosition=start else
   local loaded;loaded=sound.Loaded:Connect(function()loaded:Disconnect();if rides[sound]==token then sound.TimePosition=start end end)
  end
  task.delay(definition[4] or .22,function()if rides[sound]==token then Audio.still(part) end end)
 end
 function Audio.still(part)
- local sound=part and part:FindFirstChild("Ride");if not (sound and rides[sound]) then return end
+ -- (`rides` forgets a sound nothing else holds, and a looping one has no timer holding it: it is stilled while it plays)
+ local sound=part and part:FindFirstChild("Ride");if not (sound and (rides[sound] or sound.Looped and sound.IsPlaying and not fades[sound])) then return end
  rides[sound]=nil
  local fade=game:GetService("TweenService"):Create(sound,TweenInfo.new(.15),{Volume=0});fades[sound]=fade;fade:Play()
  fade.Completed:Once(function(state)if state==Enum.PlaybackState.Completed and not rides[sound] then sound:Stop() end end)

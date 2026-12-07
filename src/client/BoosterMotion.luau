@@ -3,10 +3,11 @@
 -- is tight, medium or slack by how full the tank is. The Balloon Booster's balloon thins and shortens toward its top-back
 -- point as the tank empties, its knot and clip riding up with its neck; near empty the limp balloon stands in, and a
 -- top-up puffs it up. The Twin Bottle Rockets' soda sinks toward each bottle's bottom as the tank empties, the shoulder's
--- soda drawing back toward the body, and sloshes high on a top-up; when a boost starts both caps gush soda (plain balls
--- from a shared pool, riding with the plane, gone in half a second). The Balloon's neck streams a thin jet of pale air
--- while it boosts, and the Propeller's blade tips trail short white wind streaks at speed (the same pooled balls, see-
--- through). Each booster's own sound rides on its plane (Audio.ride). Like WeaponMotion, the welded original stays put (it
+-- soda drawing back toward the body, and sloshes high on a top-up; while it boosts with soda in the tank both caps spray
+-- soda (plain balls from a shared pool, riding with the plane: a burst, then half as thick). The Balloon's neck streams a
+-- thin jet of pale air while it boosts, limp or not, and the Propeller's blade tips trail short white wind streaks at
+-- speed (the same pooled balls, see-through). Each effect and its sound last as long as the boost works (Alan 2026-12-07);
+-- the sound rides on the plane (Audio.ride). Like WeaponMotion, the welded original stays put (it
 -- is what shots and crashes meet) and is hidden on this client while a local copy is drawn moved; under a shape skin the
 -- copy follows the skin's moved booster.
 -- A booster at rest with a full tank has no copies showing and moves nothing.
@@ -231,8 +232,8 @@ function Motion.start()
 					draw(entry, rider, "up", moved and CFrame.new(rider.template.CFrame:VectorToObjectSpace(rise)) or nil, clone, hidden, parts, frames)
 				end
 				-- The air jet: see-through puffs out of the neck's back end, in the neck's own frame (a piece's look is
-				-- the plane's back), shorter and thinner as the balloon thins; none from the limp one.
-				local boosting = shown and model:GetAttribute("Boosting") == true and not limp
+				-- the plane's back), shorter and thinner as the balloon thins; the limp one keeps the smallest.
+				local boosting = shown and model:GetAttribute("Boosting") == true
 				sound(entry, model, "boostBalloon", boosting)
 				local puffs, neck = Spin.jet(entry.state, dt, boosting), entry.neck
 				if neck and shown and #puffs > 0 then
@@ -278,9 +279,11 @@ function Motion.start()
 					if copy and copy.Size ~= size then copy.Size = size end
 					if copy and dry then copy.LocalTransparencyModifier = 1 end
 				end
-				-- The gush: balls out of both caps' back ends, in the caps' own frame (a piece's look is the plane's back).
-				local t = entry.caps and not hidden and Spin.gush(entry.state, dt, shown and model:GetAttribute("Boosting") == true, share)
-				if t then
+				-- The spray: balls out of both caps' back ends, in the caps' own frame (a piece's look is the plane's back).
+				local boosting = shown and model:GetAttribute("Boosting") == true
+				if entry.caps then sound(entry, model, "boostBottles", boosting and share > 0) end
+				local ages = entry.caps and not hidden and Spin.gush(entry.state, dt, boosting, share)
+				if ages then
 					local caps = entry.caps
 					local still = entry.appearance:FindFirstChild("Skin" .. caps.original.Name) or caps.original
 					local frame, k = still.CFrame, caps.original.Size.X / caps.template.Size.X / Spin.GUSH.body
@@ -289,14 +292,14 @@ function Motion.start()
 						entry.gush = {}
 						for side = 1, 2 do for _, spec in GUSH[side] do table.insert(entry.gush, ball(spec.foam and "foam" or "soda")) end end
 					end
-					if t == 0 then Audio.ride("boostBottles", model:FindFirstChild("Root")) end
 					local n = 0
 					for side = 1, 2 do
 						local mouth = frame.Position + back * (still.Size.Z / 2) + right * ((side * 2 - 3) * (still.Size.X - still.Size.Y) / 2)
-						for _, spec in GUSH[side] do
+						for i, spec in GUSH[side] do
 							n += 1
 							local part = entry.gush[n]
-							local out, fell, wide, long = Spin.gushBall(spec, t)
+							local out, fell, wide, long
+							if ages[i] then out, fell, wide, long = Spin.gushBall(spec, ages[i]) end
 							local way = right * spec.way.X + up * spec.way.Y + back * spec.way.Z
 							local at = out and mouth + way * (out * k) - Vector3.yAxis * (fell * k)
 							if out then part.Mesh.Scale = Vector3.new(wide, wide, long) * k end

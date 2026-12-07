@@ -4,6 +4,7 @@ local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local FlightState = require(script.Parent.FlightController).state
 local Deaths = require(script.Parent.PlaneDeaths)
 local Course = require(Root.Shared.TrainingCourse)
+local Air = require(Root.Shared.Airstream)
 local Camera = {}
 
 -- Feel tuning. Position follows a bit slower than rotation so turns read as motion.
@@ -21,22 +22,20 @@ local function smooth(rate, dt)
 	return 1 - math.exp(-rate * dt)
 end
 
-local function speedLines()
+-- The airstream's lines (numbers: Shared.Airstream): plain white parts drawn as stretched balls, see-through, kept
+-- under the camera so only this player sees them; ones not in use wait far away (moving a part is cheaper than hiding it).
+local FAR = CFrame.new(0, 1e5, 0)
+local PATTERNS = Air.patterns()
+local function airLine(camera)
+	local L = Air.LINES
 	local part = Instance.new("Part")
-	part.Name = "SpeedLines"
+	part.Name = "Airstream"
 	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
-	part.Transparency, part.Size = 1, Vector3.new(36, 24, 1)
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Shape, emitter.ShapeStyle = Enum.ParticleEmitterShape.Box, Enum.ParticleEmitterShapeStyle.Volume
-	emitter.EmissionDirection = Enum.NormalId.Back
-	emitter.Orientation = Enum.ParticleOrientation.VelocityParallel
-	emitter.Speed, emitter.Lifetime = NumberRange.new(140, 180), NumberRange.new(0.18, 0.25)
-	emitter.Size = NumberSequence.new(0.06)
-	emitter.Squash = NumberSequence.new(4)
-	emitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.55), NumberSequenceKeypoint.new(1, 1) })
-	emitter.LightEmission, emitter.Rate = 0.4, 0
-	emitter.Parent = part
-	return part, emitter
+	part.Size, part.Material, part.Color = Vector3.one, Enum.Material.SmoothPlastic, Color3.new(1, 1, 1)
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType, mesh.Scale, mesh.Parent = Enum.MeshType.Sphere, Vector3.new(L.thick, L.thick, L.long), part
+	part.CFrame, part.Parent = FAR, camera
+	return part
 end
 
 function Camera.start(getPlane)
@@ -46,7 +45,29 @@ function Camera.start(getPlane)
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = { workspace:FindFirstChild("Arena") or workspace:WaitForChild("GreyboxRoom") }
 	params.RespectCanCollide = true
-	local lines, emitter = speedLines()
+	-- One frame of the airstream; `scale`: how strongly it blows (Air.scale).
+	local air, airParts, moved, frames = {}, {}, {}, {}
+	local function airstream(camera, dt, scale)
+		local lines = Air.step(air, dt, scale)
+		table.clear(moved); table.clear(frames)
+		for i = 1, math.max(#lines, #airParts) do
+			local line, part = lines[i], airParts[i]
+			if line and not (part and part.Parent) then
+				part = airLine(camera)
+				airParts[i] = part
+			end
+			if part then
+				local x, y, ahead, solid
+				if line then
+					x, y, ahead, solid = Air.line(PATTERNS[line.n], line)
+					part.Transparency = 1 - solid
+				end
+				table.insert(moved, part)
+				table.insert(frames, line and camera.CFrame * CFrame.new(x, y, -ahead) or FAR)
+			end
+		end
+		workspace:BulkMoveTo(moved, frames, Enum.BulkMoveMode.FireCFrameChanged)
+	end
 	-- A smaller shake when an enemy shot passes close by.
 	game:GetService("Players").LocalPlayer:GetAttributeChangedSignal("NearMissAt"):Connect(function()
 		shake = math.max(shake, SHAKE_ON_NEAR_MISS)
@@ -61,14 +82,14 @@ function Camera.start(getPlane)
 		local plane = getPlane()
 		local body = plane and plane.Parent and plane:FindFirstChild("Root")
 		local camera = workspace.CurrentCamera
-		if not body then lines.Parent = nil; return end
+		if not body then airstream(camera, dt, 0); return end
 		camera.CameraType = Enum.CameraType.Scriptable
 		-- The Range: the camera stays still; the crosshair moves over the stage and the plane turns to follow it
 		-- (Alan 2026-10-19: a swinging camera made the flat scenery slide about and showed past the stage).
 		if plane:GetAttribute("Pinned") and not Deaths.remains(plane) then
 			camera.CFrame = Course.RANGE.origin * CFrame.new(0, RANGE_HEIGHT, RANGE_DISTANCE) * CFrame.Angles(-RANGE_TILT, 0, 0)
 			camera.FieldOfView, fov, position = BASE_FOV, BASE_FOV, nil
-			lines.Parent = nil
+			airstream(camera, dt, 0)
 			return
 		end
 		-- The camera rolls with the aim, so it stays behind the pilot through loops and inverted flight.
@@ -99,15 +120,13 @@ function Camera.start(getPlane)
 			jitter = CFrame.Angles(math.noise(t, 1) * shake * 0.05, math.noise(t, 2) * shake * 0.05, 0)
 		end
 		camera.CFrame = CFrame.lookAt(final, focus + look * LOOK_AHEAD, up) * jitter
-		-- Wider view and speed lines when faster than cruise (boost, speed power-ups, dives).
+		-- Wider view and the airstream when faster than cruise (boost, speed power-ups, dives).
 		local cruise = math.max(1, plane:GetAttribute("Speed") or 1)
 		local overspeed = plane:GetAttribute("State") == "FLYING" and math.clamp(body.AssemblyLinearVelocity.Magnitude / cruise - 1, 0, 0.4) / 0.4 or 0
 		fov += (BASE_FOV + MAX_EXTRA_FOV * overspeed - fov) * smooth(FOV_RESPONSE, dt)
 		local drift = (os.clock() - foldAt) / 0.9
 		camera.FieldOfView = fov - (drift < 1 and 4 * math.sin(math.pi * drift) or 0)
-		emitter.Rate = overspeed > 0.15 and 60 * overspeed or 0
-		lines.CFrame = camera.CFrame * CFrame.new(0, 0, -30)
-		lines.Parent = camera
+		airstream(camera, dt, Air.scale(air, overspeed, plane:GetAttribute("Boosting") == true))
 	end)
 end
 return Camera

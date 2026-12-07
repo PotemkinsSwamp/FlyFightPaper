@@ -1,5 +1,5 @@
 -- The Propeller Booster's motion numbers (BoosterSpin): full speed while boosting, a wind-down that ends on the resting
--- pose, one backward twirl on a top-up, and the band by tank thirds; the Balloon's sizes, puff and air jet; the Propeller's wind streaks; the Bottles' soda level and their gush.
+-- pose, one backward twirl on a top-up, and the band by tank thirds; the Balloon's sizes, puff and air jet; the Propeller's wind streaks; the Bottles' soda level and their spray.
 local Spin = require(game.ReplicatedStorage.FlyFightPaper.Shared.BoosterSpin)
 local Suite = require(script.Parent.Parent.fixtures.Suite)
 local Spec = {}
@@ -157,52 +157,66 @@ function Spec.run()
 		local half, thin = Spin.jetPuff(straight, J.life * 0.999, fat)
 		assert(math.abs(half - J.length * fat) < 0.01 and math.abs(half - 1.65) < 0.05 and math.abs(thin - J.big * fat) < 0.01, half .. " studs at half a tank")
 	end)
-	test("a gush is 44 balls a cap inside an 18 degree cone, born across the burst, about half of them foam", function()
+	test("a cap has 44 balls inside an 18 degree cone, about half of them foam, the same on every screen", function()
 		local G, balls = Spin.GUSH, Spin.gushBalls(1)
 		local foam = 0
 		assert(#balls == 44)
 		for i, ball in balls do
-			assert(ball.born >= 0 and ball.born <= G.burst, "born at " .. ball.born)
 			assert(math.abs(ball.way.Magnitude - 1) < 1e-4 and ball.way.Z >= math.cos(math.rad(G.cone)) - 1e-6, "ball " .. i .. " leaves the cone")
 			assert(ball.life >= G.life[1] and ball.life <= G.life[2])
 			foam += ball.foam and 1 or 0
 		end
 		assert(foam >= 11 and foam <= 29, foam .. " foam balls")
 		local again = Spin.gushBalls(1)
-		assert(again[7].born == balls[7].born and again[7].way == balls[7].way) -- the same gush on every screen
+		assert(again[7].life == balls[7].life and again[7].way == balls[7].way)
 	end)
-	test("the gush is a bottle length out in a tenth of a second, never past two, and gone in half a second", function()
-		local BOTTLE, balls = 2.44, Spin.gushBalls(2)
-		local function furthest(t)
-			local far = 0
-			for _, ball in balls do
-				local out, fell, wide, long = Spin.gushBall(ball, t)
-				if out then
-					far = math.max(far, out)
-					assert(wide > 0 and wide <= Spin.GUSH.big + 1e-6 and long >= wide and fell < 0.2, "at " .. t .. ": " .. wide .. ", " .. long .. ", " .. fell)
-				end
+	test("a ball is a bottle length out in a tenth of a second, never past two, and gone within its life", function()
+		local BOTTLE, G = 2.44, Spin.GUSH
+		for _, ball in Spin.gushBalls(2) do
+			for age = 0, 0.3, 1 / 120 do
+				local out, fell, wide, long = Spin.gushBall(ball, age)
+				assert((out ~= nil) == (age < ball.life), "life " .. ball.life .. ", at " .. age)
+				if out then assert(out < 2 * BOTTLE and wide > 0 and wide <= G.big + 1e-6 and long >= wide and fell < 0.2, age .. ": " .. out .. ", " .. wide .. ", " .. long .. ", " .. fell) end
 			end
-			return far
 		end
-		assert(furthest(0.1) > 0.8 * BOTTLE, "only " .. furthest(0.1) .. " studs out at 0.1 s")
-		for t = 0, 0.6, 1 / 120 do assert(furthest(t) < 2 * BOTTLE, furthest(t) .. " studs out at " .. t) end
-		assert(furthest(Spin.GUSH_OVER) == 0 and Spin.GUSH_OVER <= 0.5)
-		local out, _, wide, long = Spin.gushBall({ born = 0, life = 0.2, speed = 36 }, 0)
-		assert(out == 0 and wide == Spin.GUSH.small and math.abs(long / wide - Spin.GUSH.stretch) < 1e-6) -- a jet at the cap
+		local out, _, wide, long = Spin.gushBall({ life = 0.2, speed = 36 }, 0)
+		assert(out == 0 and wide == G.small and math.abs(long / wide - G.stretch) < 1e-6) -- a jet at the cap
+		assert(Spin.gushBall({ life = 0.2, speed = 36 }, 0.1) > 0.8 * BOTTLE)
 	end)
-	test("a gush starts when a boost starts with soda in the tank, plays out, and comes again on the next boost", function()
-		local state = Spin.new()
-		assert(Spin.gush(state, DT, true, 1) == nil) -- first seen mid-boost: nothing
+	test("the spray lasts as long as the boost with soda in the tank: a burst, then half as thick, gone a fifth of a second after", function()
+		local G, state = Spin.GUSH, Spin.new()
+		local function out(ages)
+			local n = 0
+			for _, age in ages or {} do if age then n += 1 end end
+			return n
+		end
 		assert(Spin.gush(state, DT, false, 1) == nil)
-		assert(Spin.gush(state, DT, true, 0) == nil) -- an empty tank: nothing
-		assert(Spin.gush(state, DT, false, 0.5) == nil)
-		assert(Spin.gush(state, DT, true, 0.5) == 0)
-		local frames = 0
-		while Spin.gush(state, DT, frames < 5, 0.5) do frames += 1; assert(frames < 60) end -- let go after five frames: it plays out
-		assert(math.abs(frames * DT - Spin.GUSH_OVER) < 0.03, "ran " .. frames * DT .. " s")
-		assert(Spin.gush(state, DT, true, 0.4) == 0) -- the next boost
-		assert(Spin.gush(state, DT, true, 0.4) > 0 and Spin.gush(state, DT, false, 0.4) > 0)
-		assert(Spin.gush(state, DT, true, 0.4) == 0) -- let go and pressed again mid-gush: it starts over
+		assert(Spin.gush(state, DT, true, 0) == nil and Spin.gush(state, DT, false, 0) == nil) -- an empty tank: nothing
+		local most, ages = 0, nil
+		for _ = 1, 15 do ages = Spin.gush(state, DT, true, 1); most = math.max(most, out(ages)) end -- the burst's quarter second
+		assert(most >= 30 and most <= 36, most .. " balls a cap in the burst")
+		for frame = 1, 270 do -- held 4.5 s more: never a gap
+			ages = Spin.gush(state, DT, true, 1 - frame / 300)
+			if frame > 30 then assert(out(ages) >= 14 and out(ages) <= 19, out(ages) .. " balls a cap, " .. frame .. " frames into the hold") end
+		end
+		for _, age in ages do assert(age == false or age >= 0 and age < G.life[2]) end
+		for _ = 1, 30 do ages = Spin.gush(state, 1 / 30, true, 0.5) end -- half the frame rate: still as thick
+		assert(out(ages) >= 13 and out(ages) <= 19, out(ages) .. " balls a cap at 30 frames a second")
+		for _ = 1, 12 do ages = Spin.gush(state, DT, false, 0.5) end -- let go
+		assert(out(ages) > 0, "cut off at once")
+		for _ = 1, 2 do ages = Spin.gush(state, DT, false, 0.5) end
+		assert(ages == nil, "balls left 0.23 s after the boost stopped")
+		for _ = 1, 15 do ages = Spin.gush(state, DT, true, 0.5) end -- the next boost bursts again
+		assert(out(ages) >= 30, out(ages) .. " balls in the next burst")
+		for _ = 1, 60 do ages = Spin.gush(state, DT, true, 0.5) end
+		local before = out(ages)
+		assert(out(Spin.gush(state, DT, true, 0)) < before, "kept spraying on an empty tank") -- held past empty: it stops
+		for _ = 1, 14 do ages = Spin.gush(state, DT, true, 0) end
+		assert(ages == nil)
+		local seen = Spin.new() -- a plane first seen mid-boost: the held spray, no burst
+		most = 0
+		for _ = 1, 30 do most = math.max(most, out(Spin.gush(seen, DT, true, 0.6))) end
+		assert(most >= 14 and most <= 19, most .. " balls a cap on a plane first seen mid-boost")
 	end)
 	return result
 end
