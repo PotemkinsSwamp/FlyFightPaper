@@ -488,5 +488,17 @@
     "model": "113532820124498",
     "normal": "123065182560275",
     "mesh": "110682964942441"
+  },
+  "boost_spool-propeller": {
+    "model": "92607271933118"
+  },
+  "boost_spool-stick": {
+    "model": "83370347314092"
+  },
+  "boost_spool-strap-L": {
+    "model": "82668772237801"
+  },
+  "boost_spool-strap-R": {
+    "model": "72736787101064"
   }
 }

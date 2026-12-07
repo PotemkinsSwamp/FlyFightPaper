@@ -1,0 +1,32 @@
+{
+  "picture": {
+    "color": "120031842519873"
+  },
+  "boost_spool-stick": {
+    "model": "110509959615750"
+  },
+  "boost_spool-tape": {
+    "model": "105818114311827"
+  },
+  "boost_spool-strap-L": {
+    "model": "81993380573673"
+  },
+  "boost_spool-strap-R": {
+    "model": "82468331261413"
+  },
+  "boost_spool-wire": {
+    "model": "114591896554327"
+  },
+  "boost_spool-propeller": {
+    "model": "138683023735873"
+  },
+  "boost_spool-band-tight": {
+    "model": "103653259938391"
+  },
+  "boost_spool-band-medium": {
+    "model": "133508682942042"
+  },
+  "boost_spool-band-slack": {
+    "model": "103271089752711"
+  }
+}
