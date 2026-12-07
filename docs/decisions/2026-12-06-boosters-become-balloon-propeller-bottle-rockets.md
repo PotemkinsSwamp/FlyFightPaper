@@ -69,7 +69,7 @@
 - **How the bands swap (my method, 2026-12-06):** the plane itself carries only the tight band; the medium and slack
   bands wait in the booster model's spare folder and each player's screen will draw them in the tight one's place. So
   the server never has a hidden band to hit or crash into.
-- **Open for Alan, seen in Play 2026-12-06:** under a whole-shape skin the booster hangs by its strap from the skin's
+- **Shown to Alan 2026-12-06, who said "That looks good" and gave no ruling on these, so they stay as they are:** under a whole-shape skin the booster hangs by its strap from the skin's
   belly. Spinning, the blades would reach 0.11 to 0.13 studs into the Dragon's belly on the two gunships and just touch
   the Stealth's; hanging it lower there would leave the strap floating by as much. Under the Shark Jet no booster
   shows at all, old or new: that skin's belly line is wrong, a fault from before this change.

@@ -1,10 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current beta handoff](handoff-2026-12-06-2129-beta-lane-propeller-pieces-uploaded-next-in-game.md)
+[Current beta handoff](handoff-2026-12-06-2224-beta-lane-propeller-in-game-spinning-next-sounds.md)
 
-START HERE: The Propeller Booster's nine pieces, one picture and four skin copies are on Roblox (Alan's go, all approved); the game still shows the old boosters. Next: the game learns the new pieces (the Spool Booster's model becomes the propeller at its measured spot on every body), checked in Play on all six bodies, in team and free-for-all colours, with a skin and under the whole-shape skins. HEAD 139e3319d + handoff commit, tests 880/880 (not re-run).
+START HERE: The Propeller Booster is in the game's files: at its measured spot on all six bodies, resting at 45 degrees, spinning while boosting, winding down to rest and swapping its band by the tank (Alan on the Play pictures and film: "That looks good"). Next: ask Alan's go for the place save (the open Studio holds it unsaved), then three licensed sound choices on a dev button, wind streaks, the new name (his go), then the balloon. My last commit 9fbf9a15d + handoff commit, tests 895/895 in Play.
 
-Previous: [handoff-2026-12-06-2101-beta-lane-propeller-painted-next-roblox-pieces.md](handoff-2026-12-06-2101-beta-lane-propeller-painted-next-roblox-pieces.md)
+Previous: [handoff-2026-12-06-2129-beta-lane-propeller-pieces-uploaded-next-in-game.md](handoff-2026-12-06-2129-beta-lane-propeller-pieces-uploaded-next-in-game.md)
 
 Skins lane -> handoff-2026-12-06-2146-skins-lane-rares-okd-graffiti-wall-next.md
 ★ START HERE (skins): all four new Rares are OK'd in look except Graffiti's new wall (painted, not built in or shown yet); none is in the game. Next: rebuild Graffiti with the wall, film it, get Alan's OK; then install Treasure Map and Cherry Blossom (his go for their 199 R$ products is given), then Chrome, then Graffiti. Tests 881/881; place not saved.
