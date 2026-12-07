@@ -133,7 +133,7 @@ function SkinMotion.state(layer, t, fit, side, seed)
 		local spot = layer.spots[n]
 		local x, z, deg, size = spot[1], spot[2], spot[3], spot[4] or 1
 		local places = fit and layer.word and fit.words[layer.word]
-		if places then -- this plane's own place for the word, a new one each time round (tools/art/graffiti_fit.py)
+		if places and #places > 0 then -- this plane's own place for the word, a new one each time round (tools/art/graffiti_fit.py)
 			local w, off = places[(seed + math.floor(t / layer.loop) * 7 + layer.n * 3) % #places + 1], layer.offs[n]
 			local dx, dz = off[1] * w[4] + (if off[3] < w[6] then -w[5] elseif off[3] > w[7] then w[5] else 0), off[2] * w[4]
 			local cos, sin = math.cos(math.rad(w[3])), math.sin(math.rad(w[3]))

@@ -1159,10 +1159,16 @@ Back to [HOME](../HOME.md)
 - **A placed layer can land in two places: wings sit shifted or resized on some bodies** (2026-12-06, Graffiti letters):
   the sheet has every piece where its template sits, but `Aircraft.build` moves the wings out 1.35 studs on
   `body_heavy_mk2` and resizes them on `body_heavy`. A letter at one sheet spot then showed on the body and again on the
-  wing ("Paper" read "Palpper"). Anything placed across wing and body goes through `SkinMotion.fit`: a spot is given in
-  the body's studs and a wing piece works it back to its own sheet spot (`graffiti_fit.py` measures all 36 pairs). On a
-  tall body, keep each letter wholly on the body's top or wholly off it. Proved in the preview videos and by the unit
-  test's numbers; not yet seen on real planes in Play (needs the pictures uploaded).
+  wing ("Paper" read "Palpper"). Anything placed per plane goes through `SkinMotion.fit`: a spot is given in the body's
+  studs and a wing piece works it back to its own sheet spot (`graffiti_fit.py` measures all 36 pairs).
+- **A Top Decal leaves steep faces bare, so nothing readable can cross a body's middle fold** (2026-12-06, a ring drawn on
+  real planes in Edit, `.planning/skins/rares-redo/decal-on-ridge-test.png`): every body has a raised fold down its middle
+  and slanted sides; the Decal paints only faces that look up (about 45 degrees or flatter), so a letter over the fold
+  gets a bare band through it. Words sit whole on one wing (leaning along a swept one) or on a fat body's flat top.
+  `graffiti_fit.py` builds its paintable mask from the topmost face of each cell and grows every bare strip before
+  testing, because a thin strip slips between a letter's sample points (the slim body's fold did).
+- **A per-plane preview sheet a frame is slow unless only the changed patch is blended** (2026-12-06): 2,880 full sheets
+  took 40 minutes; cropping each layer to the box its picture covers (`skin_motion.py` `sheet`) took it to about two.
 - **Real metal cannot make a mirror in this game** (2026-12-06, tried on planes in the town in Edit,
   `.planning/skins/rares-redo/chrome-real-metal-test.jpg`): Roblox reflects only the sky picture, never the room, and a
   paper plane is flat panels, so each panel shows one flat colour: full mirror = pale sky blue, metal = plain grey.

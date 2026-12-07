@@ -73,7 +73,9 @@
     maybe ... there are a couple wings that are very thin, but we want to try our best"; never split round the body ("it
     looks like it says pay and per"): "It doesn't have to be on the wings. Like the spray paint can be sprayed on the body
     as well"; and "they can be like sprayed randomly every time" (read as: it need not be the same spot each time). Built
-    so: each word is fitted to every wings + body pair and takes a new place each time round.
+    so: each word is fitted to every wings + body pair and takes a new place each time round. One limit found on real
+    planes: the game cannot paint a body's raised middle fold, so a word across the body would always have a bare band
+    through a letter; words therefore sit whole on one wing, or on a fat body's flat top (his OK on the video pending).
   - **Chrome:** the painted mirror tries are out: "too much gold purple and pink when its mostly supposed to be a mirror
     and those colors are light reflections also it looks too much like water", then of the plain grey mirror "This is
     just not good" and "the first rendition of Chrome that we had was better than both of the last two retries". He

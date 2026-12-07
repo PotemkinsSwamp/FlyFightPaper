@@ -85,7 +85,7 @@ def state(layer, t, fit=None, side=0, seed=0):
         solid = s0 + (s1 - s0) * e if s < rise else s1 if s < rise + hold else s1 * (1 - (s - rise - hold) / fade)
         if solid <= 0: return None, 0.0, 0.0
         n = i % len(layer["spots"]); spot = layer["spots"][n]; x, z, turn = spot[:3]; size = spot[3] if len(spot) > 3 else 1
-        places = fit and layer.get("word") and fit["words"][layer["word"]]
+        places = fit and layer.get("word") and fit["words"].get(layer["word"])
         if places:                                                                 # this plane's own place for the word, a new one each time round (graffiti_fit.py)
             w = places[(seed + int(t // layer["loop"]) * 7 + layer["n"] * 3) % len(places)]; off = layer["offs"][n]
             dx = off[0] * w[3] + (-w[4] if off[2] < w[5] else w[4] if off[2] > w[6] else 0); dz = off[1] * w[3]
@@ -103,7 +103,7 @@ def sample(img, m):
     """The picture as the sheet sees it through map m (bilinear; outside its edge shows nothing: placed pictures keep a
     see-through border and sliding ones never leave their picture)."""
     w, h = img.size
-    return np.asarray(img.transform((N, N), Image.AFFINE, (m[0][0] * w / N, m[0][1] * w / N, m[0][2] * w, m[1][0] * h / N, m[1][1] * h / N, m[1][2] * h), Image.BILINEAR), np.float32) / 255
+    return img.transform((N, N), Image.AFFINE, (m[0][0] * w / N, m[0][1] * w / N, m[0][2] * w, m[1][0] * h / N, m[1][1] * h / N, m[1][2] * h), Image.BILINEAR)
 def frames(skin, seconds, out, builds=()):
     """One colour sheet (c0000.png ...) and one glow sheet (e...) a frame. A skin whose words are fitted to each plane
     (Graffiti) also gets, for every build shown, c-<build>-m-... for its body pieces and c-<build>-w-... for its wings."""
@@ -117,10 +117,12 @@ def frames(skin, seconds, out, builds=()):
         for layer, pic, mask in pics:
             m, solid, g = state(layer, t, *plane)
             if m is None or solid <= 0: continue
-            s = sample(pic, m); a = s[..., 3:] * solid; rgbv = s[..., :3]
-            mk = sample(mask.convert("RGBA"), m)[..., :1] if mask else rgbv[..., :1]
-            col = col * (1 - a) + rgbv * a
-            em = em * (1 - a) + (rgbv * mk * np.array(layer["glow"]["tint"], np.float32) * g * a if layer.get("glow") else 0)
+            im = sample(pic, m); box = im.getchannel("A").getbbox()               # only the patch the picture covers: a letter is small
+            if not box: continue
+            x0, y0, x1, y1 = box; s = np.asarray(im.crop(box), np.float32) / 255; a = s[..., 3:] * solid; rgbv = s[..., :3]
+            mk = np.asarray(sample(mask.convert("RGBA"), m).crop(box), np.float32)[..., :1] / 255 if mask else rgbv[..., :1]
+            col[y0:y1, x0:x1] = col[y0:y1, x0:x1] * (1 - a) + rgbv * a
+            em[y0:y1, x0:x1] = em[y0:y1, x0:x1] * (1 - a) + (rgbv * mk * np.array(layer["glow"]["tint"], np.float32) * g * a if layer.get("glow") else 0)
         return col, em
     def save(a, name): Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).save(out / name, compress_level=1)
     for i in range(int(seconds * FPS)):
