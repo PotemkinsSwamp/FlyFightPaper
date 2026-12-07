@@ -506,6 +506,13 @@ mistake would be easy to make twice.
   that I had passed twice.
 
 ## Studio and the place file
+- **A photo rig's preview plane: three things that each cost a look (2026-12-07, the bottles).** (1) A model built by
+  `Aircraft.build(..., true)` has no main part, and its pivot carries its first piece's half turn: `PivotTo(CFrame.new(p))`
+  turns the plane to face backward, so every "from behind" camera looks at its nose. Move it with
+  `CFrame.new(p) * model:GetPivot().Rotation`. (2) The `Team` attribute is the text `"team:1"` or `"team:2"`; a number
+  repaints nothing. (3) Put the model in `workspace.Planes` with `State` "FLYING", `Boost` and `BoostMax` and the
+  client's own modules (`BoosterMotion`, `PlaneLooks` on a `Skin` attribute) dress it like a flown plane. One MCP link
+  kept open by a small script (as `tools/studio_cli.py` talks to Studio) takes 26 pictures in about a minute.
 - **With Rojo off, Studio also misses generated files and art, not only the script you are editing (2026-12-06).** The
   open place had last session's `SkinPieces`/`SkinPictures` and none of the 104 new skin looks, so a printed skin left
   the new booster bare. Before a Play check, compare every script's byte count in Studio with the repo's (line ends

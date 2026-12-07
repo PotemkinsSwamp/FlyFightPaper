@@ -1,7 +1,7 @@
 # The three boosters become a balloon rocket, a rubber-band propeller and twin bottle rockets
 
 **Decided:** 2026-12-06 (Alan, streak-save session)
-**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded; in the game's files, spinning and swapping its band (no wind streaks, sound or new name yet); balloon's measured plan OK'd; balloon built and painted in Blender, cut into its Roblox pieces, preview OK'd and its nine files uploaded; in the game's files, shrinking with the tank, limp near empty, puffing on a top-up (Alan on the Play pictures and film, 2026-12-07: "the baloon looked good"; no air jet, sound or new name yet); bottles' measured plan OK'd; bottles built and painted in Blender, cut into their Roblox pieces, preview OK'd and their 13 files and 3 skin copies uploaded (not in the game yet)
+**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded; in the game's files, spinning and swapping its band (no wind streaks, sound or new name yet); balloon's measured plan OK'd; balloon built and painted in Blender, cut into its Roblox pieces, preview OK'd and its nine files uploaded; in the game's files, shrinking with the tank, limp near empty, puffing on a top-up (Alan on the Play pictures and film, 2026-12-07: "the baloon looked good"; no air jet, sound or new name yet); bottles' measured plan OK'd; bottles built and painted in Blender, cut into their Roblox pieces, preview OK'd and their 13 files and 3 skin copies uploaded; in the game's files with their soda level since 2026-12-07 (no gush, sound or new name yet; the caps' skin copy is built, not uploaded)
 
 ## Decision
 - **Elastic Booster → Balloon Booster:** a balloon taped under the plane on a drinking straw (the school science trick);
@@ -36,7 +36,8 @@
     plane. Its size and how long it lasts are not set: shown to Alan as a 3D preview with numbers before it is built.
   - Each booster gets its own boost sound: three licensed choices each for Alan.
 - **Skins (Alan):** the skin's pattern goes on the balloon, the bottle labels, the propeller, the wooden stick and the
-  blue strap; the straw, binder clip, rubber band, bottles, caps, fins, tape and soda keep their own colours.
+  blue strap; the straw, binder clip, rubber band, bottles, fins, tape and soda keep their own colours. **The bottles' caps wear the
+  skin too (Alan, 2026-12-07, on the bottles in the game: "the caps should skin aswell");** before that they kept their green.
   **The balloon does not wear a skin (Alan, 2026-12-06, on a preview of it in Checkered Flag and Flame Decals: "the
   balloon shouldn't skin"):** the balloon, its limp twin and its neck stay red; the strap's two halves still wear the skin.
 - **The propeller's measured plan (Alan OK'd, 2026-12-06;** piece map, cards and pictures in
@@ -123,7 +124,20 @@
   `.planning/boosters/bottles/preview/for-alan-1.jpg`. **Alan on that preview (2026-12-07): "yes, go ahead with the
   uploads":** the picture and twelve pieces are uploaded (all approved; ids in
   `assets/models/planes/booster-bottles/uploads.json`), and five skin copies with them: the bottles' label and strap
-  halves, and the Balloon's strap halves (`config/skin-pieces.json`, looks in `skin-looks.rbxmx`). Not in the game yet.
+  halves, and the Balloon's strap halves (`config/skin-pieces.json`, looks in `skin-looks.rbxmx`).
+- **The bottles in the game (2026-12-07):** `plane_pieces.py` builds `boost_twin` from `booster-bottles/` (the old Twin's
+  pieces left `pieces.rbxmx`); the bottles are plain green plastic, 65% see-through; `BoosterMotion` draws each soda piece
+  squashed toward the bottle's bottom by the tank's share and narrowed to stay inside (`BoosterSpin.soda`), the
+  shoulder's piece also drawn back toward the body; no soda shows at 2% and under. My call on the slosh: the level jumps
+  to its new height and stands a tenth of the full height over it at the middle of the quarter second (never past full);
+  easing up from the old level, as the balloon does, showed only 2% over. Checked in a muted Play: 904 tests, six bodies,
+  six levels, both teams, three printed skins (label and strap wear them), the Hot Rod (the soda follows the booster
+  where the skin puts it), and one real flight holding boost (soda 0.85, 0.67 ... 0.02 at the same tank readings, gone at
+  empty). Pictures and film: `.planning/boosters/bottles/in-game/`. **Alan, seeing it: the caps wear the skin too.** Their
+  skin copy is cut after the label so the label's wrap sets the pattern's size, with the end faces wrapped as well (laid
+  flat, each cap's end showed as a dot of another colour); preview
+  `.planning/boosters/bottles/preview/for-alan-2-caps-wear-the-skin.jpg`. Under a skin the caps lose their ridge lines
+  (a skin copy carries the pattern only, like the label). Waits for Alan's go: uploading that one copy.
 - **Order (Alan, 2026-12-06, with the propeller spinning in the game):** "next we need to make the other two boosters":
   the balloon and the bottles are built and put in the game before the propeller's sound, wind streaks and new name;
   those are then done for all three together.

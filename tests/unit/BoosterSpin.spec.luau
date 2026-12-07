@@ -1,5 +1,5 @@
 -- The Propeller Booster's motion numbers (BoosterSpin): full speed while boosting, a wind-down that ends on the resting
--- pose, one backward twirl on a top-up, and the band by tank thirds.
+-- pose, one backward twirl on a top-up, and the band by tank thirds; the Balloon's sizes and puff; the Bottles' soda level.
 local Spin = require(game.ReplicatedStorage.FlyFightPaper.Shared.BoosterSpin)
 local Suite = require(script.Parent.Parent.fixtures.Suite)
 local Spec = {}
@@ -74,6 +74,33 @@ function Spec.run()
 		until bulge == 1 and air == 0.615 or frames > 60
 		assert(math.abs(frames * DT - Spin.PUFF) < 0.03, "puffed for " .. frames * DT .. " s")
 		assert(math.abs(most - 1.1) < 0.005, "bulged to " .. most)
+	end)
+	test("the bottles' soda stands as high as the tank is full and narrows to stay inside the plastic", function()
+		local soda = { bottom = -0.2397, radius = 0.2397, inside = 0.2721 }
+		local level, wide = Spin.soda(soda, 1, 1)
+		assert(level == 1 and wide == 1)
+		for _, share in { 0.75, 0.5, 0.25, 0.05, 0 } do
+			level, wide = Spin.soda(soda, share, 1)
+			assert(level == share and wide <= 1, share .. ": " .. level .. ", " .. wide)
+			-- its widest line sits (1 - level) of its radius under the bottle's middle: still inside the plastic there
+			local low, half = soda.bottom * (1 - level), soda.radius * wide
+			assert(low * low + half * half <= soda.inside ^ 2 + 1e-9, share .. " comes out through the bottle")
+		end
+		assert(math.abs(select(2, Spin.soda(soda, 0, 1)) - 0.537) < 0.005) -- a puddle about half as wide
+	end)
+	test("a top-up sloshes the soda a tenth over its new level for a quarter second, never past full", function()
+		local soda = { bottom = -0.2397, radius = 0.2397, inside = 0.2721 }
+		local state = Spin.new()
+		Spin.air(state, DT, 0.4)
+		local most, last = 0, nil
+		for _ = 1, 20 do
+			local _, bulge = Spin.air(state, DT, 0.6)
+			last = Spin.soda(soda, 0.6, bulge)
+			most = math.max(most, last)
+		end
+		assert(math.abs(most - 0.7) < 0.005, "sloshed to " .. most)
+		assert(last == 0.6, "settled at " .. last)
+		assert(Spin.soda(soda, 0.98, 1.1) == 1)
 	end)
 	return result
 end

@@ -28,7 +28,8 @@ WEAPONS = {"pellet": "pellet", "staple": "staple", "rubber": "gatling-b", "paper
            "eraser": "eraser", "pencil": "pencil-b", "popper": "popper", "thumbtack": "thumbtack", "crayon": "crayon",
            "spitball": "spitball"}
 # Boosters rebuilt as their own models (tools/art/propeller_booster.py): catalog id -> folder under assets/models/planes.
-BOOSTERS = {"boost_spool": "booster-propeller", "boost_band": "booster-balloon"}
+BOOSTERS = {"boost_spool": "booster-propeller", "boost_band": "booster-balloon", "boost_twin": "booster-bottles"}
+BOTTLE = (178, 245, 135)  # a booster piece with "Clear" (the bottles): plain plastic this colour, that share see-through, no picture
 CLEAR = .55        # a weapon piece named "clear" (the popper's tube, the pin tub, the cup lid) is see-through plastic
 TUBE_TOP = .41     # a hanging weapon's top sits where plane A's pellet tube top was, just under the wing
 WING_TOP = .63     # a weapon mounted on top (the paperclip rails) sits on the wing's upper face
@@ -205,7 +206,9 @@ def booster(cid, folder):
     y up, z back; Aircraft.build adds the body's Spot). The propeller rests turned. Only the first band is fitted, so
     only it can be hit or crash (Alan 2026-12-06); the others wait in the Spare folder for the client to swap in, and so
     does the Balloon's limp balloon. The Balloon's model also says where its balloon shrinks to (Anchor) and how far
-    under that its neck hangs (NeckDrop), for BoosterMotion."""
+    under that its neck hangs (NeckDrop), for BoosterMotion; the Bottles' model says where its soda sinks to (Soda: its
+    lowest point under the bottle's middle line, its radius, the plastic's inner radius, where the shoulder's soda draws
+    back to), and their shoulder pieces are marked Neck."""
     d = PLANES / folder
     man = json.loads((d / "pieces.json").read_text(encoding="utf-8"))
     up = json.loads((d / "uploads.json").read_text(encoding="utf-8"))
@@ -214,14 +217,17 @@ def booster(cid, folder):
     fitted, spare, band = "", "", False
     for row in man["pieces"]:
         attrs = {k: ",".join(str(v) for v in row[k]) if isinstance(row[k], list) else row[k]
-                 for k in ("Region", "Role", "Pivot", "Axis") if k in row}
-        xml = mesh_part(row["piece"], row["size"], row["centre"], [255, 255, 255], attrs=attrs, mesh=up[row["piece"]]["mesh"],
-                        paint=paint, turn=man["rest_degrees"] if row.get("Role") == "spin" else 0)
+                 for k in ("Region", "Role", "Pivot", "Axis", "Neck") if k in row}
+        clear = float(row.get("Clear", 0))
+        xml = mesh_part(row["piece"], row["size"], row["centre"], BOTTLE if clear else [255, 255, 255], attrs=attrs,
+                        mesh=up[row["piece"]]["mesh"], paint="" if clear else paint, transparency=clear,
+                        turn=man["rest_degrees"] if row.get("Role") == "spin" else 0)
         if row.get("Role") == "limp" or row.get("Role") == "band" and band: spare += xml
         else: fitted += xml
         band = band or row.get("Role") == "band"
     if spare: fitted += container("Folder", cid + "-spare", spare)
     tank = dict(Anchor=point(man["anchor"]), NeckDrop=str(man["neck_drop"])) if "anchor" in man else {}
+    if "soda" in man: tank["Soda"] = point(man["soda"][k] for k in ("bottom", "radius", "inside", "neck_z"))
     return container("Model", cid, fitted, {"Spot_" + b: point(v) for b, v in man["spots"].items()} | tank)
 
 

@@ -66,4 +66,17 @@ function Spin.air(state, dt, share)
 	return state.from + (share - state.from) * t, 1 + Spin.BULGE * math.sin(math.pi * t)
 end
 
+-- The Twin Bottle Rockets (same decision note): the soda in each see-through bottle stands as high as the tank is full,
+-- and a top-up sloshes it a tenth of the full height over its new level for the puff's quarter second (never past full).
+Spin.DRY = 0.02 -- at and below this level no soda shows
+
+-- The soda's level (0 empty to 1 full) and how wide it is against full, from the tank's real share and Spin.air's
+-- bulge. Squashed toward the bottle's bottom the soda sits lower in the round bottle, so it narrows to stay inside the
+-- plastic. `soda`: { bottom = its lowest point under the bottle's middle line, radius = the full soda's, inside = the
+-- plastic's }.
+function Spin.soda(soda, share, bulge)
+	local level = math.clamp(share + (bulge - 1), 0, 1)
+	return level, math.min(1, math.sqrt(math.max(0, soda.inside ^ 2 - (soda.bottom * (1 - level)) ^ 2)) / soda.radius)
+end
+
 return Spin

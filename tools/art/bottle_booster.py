@@ -12,7 +12,9 @@ Alan's rulings (2026-12-06, "OK, build it"): the strap is the side and top views
 bottles, taped at its front and back; the bottles are round at the top view's width (the side view draws them 11%
 taller: heights of round things are the top view's, everything else keeps its height above or below the bottle);
 fins swept back toward the caps, the side fins at the bottles' middle height; plain see-through bottles with the soda
-its own piece inside, full to the shoulder at a full tank; soft edge shading, no hard outlines. The strap is painted
+its own piece inside, full to the shoulder at a full tank; soft edge shading, no hard outlines. The caps wear a skin's
+pattern like the label (Alan, 2026-12-07: "the caps should skin aswell"): cut after the label, so the label's wrap sets
+the pattern's size and it runs on from label to caps. The strap is painted
 near-white: the game tints it to the team colour, and the renders here tint it the sheet's blue.
 """
 import math, os, sys
@@ -151,8 +153,8 @@ if ROBLOX and ONLY is None:
     K.roblox(ROBLOX, "boost_twin", 2.40,
              [("bottles", is_("bottle"), 0, dict(Clear="0.65"), False), ("soda-L", is_("soda"), 1, dict(Role="tank"), False),
               ("soda-R", is_("soda"), -1, dict(Role="tank"), False), ("sodaneck-L", is_("sodaneck"), 1, dict(Role="tank", Neck="1"), False),
-              ("sodaneck-R", is_("sodaneck"), -1, dict(Role="tank", Neck="1"), False), ("caps", is_("cap"), 0, {}, False), ("bands", is_("band"), 0, {}, False),
-              ("labels", is_("label"), 0, {}, "wrap"), ("tape", is_("tape"), 0, {}, False), ("fins", is_("fin", "sidefin"), 0, {}, False),
+              ("sodaneck-R", is_("sodaneck"), -1, dict(Role="tank", Neck="1"), False), ("bands", is_("band"), 0, {}, False),
+              ("labels", is_("label"), 0, {}, "wrap"), ("caps", is_("cap"), 0, {}, "wrap-ends"), ("tape", is_("tape"), 0, {}, False), ("fins", is_("fin", "sidefin"), 0, {}, False),
               ("strap-L", is_("strap"), 1, dict(Region="paper"), True), ("strap-R", is_("strap"), -1, dict(Region="paper"), True)],
              dict(top="strap", strap_top=round(U(STRAP_TOP) * 2.40, 4), strap_z=round(X(490) * 2.40, 4), place_z=3.19,
                   soda=dict(bottom=round(U(-(R - INSET)) * 2.40, 4), radius=round(U(R - INSET) * 2.40, 4), inside=round(U(R - 2) * 2.40, 4), axis=round(U(AXIS) * 2.40, 4), neck_z=round(X(NECK_X) * 2.40, 4))),

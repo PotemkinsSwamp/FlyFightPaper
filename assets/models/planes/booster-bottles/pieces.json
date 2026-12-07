@@ -98,21 +98,6 @@
    "Neck": "1"
   },
   {
-   "piece": "boost_twin-caps",
-   "centre": [
-    0.0,
-    0.0,
-    2.2769
-   ],
-   "size": [
-    0.8356,
-    0.2915,
-    0.2397
-   ],
-   "triangles": 376,
-   "skin": false
-  },
-  {
    "piece": "boost_twin-bands",
    "centre": [
     0.0,
@@ -140,6 +125,21 @@
     0.5247
    ],
    "triangles": 172,
+   "skin": true
+  },
+  {
+   "piece": "boost_twin-caps",
+   "centre": [
+    0.0,
+    0.0,
+    2.2769
+   ],
+   "size": [
+    0.8356,
+    0.2915,
+    0.2397
+   ],
+   "triangles": 376,
    "skin": true
   },
   {

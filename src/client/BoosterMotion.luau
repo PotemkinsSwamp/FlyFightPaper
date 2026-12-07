@@ -2,8 +2,10 @@
 -- propeller spins while its plane boosts, winds down to its resting pose and twirls backward on a top-up; its rubber band
 -- is tight, medium or slack by how full the tank is. The Balloon Booster's balloon thins and shortens toward its top-back
 -- point as the tank empties, its knot and clip riding up with its neck; near empty the limp balloon stands in, and a
--- top-up puffs it up. Like WeaponMotion, the welded original stays put (it is what shots and crashes meet) and is hidden
--- on this client while a local copy is drawn moved; under a shape skin the copy follows the skin's moved booster.
+-- top-up puffs it up. The Twin Bottle Rockets' soda sinks toward each bottle's bottom as the tank empties, the shoulder's
+-- soda drawing back toward the body, and sloshes high on a top-up. Like WeaponMotion, the welded original stays put (it
+-- is what shots and crashes meet) and is hidden on this client while a local copy is drawn moved; under a shape skin the
+-- copy follows the skin's moved booster.
 -- A booster at rest with a full tank has no copies showing and moves nothing.
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
@@ -13,8 +15,10 @@ local Deaths = require(script.Parent.PlaneDeaths)
 local SHOWN = { FLYING = true, TAKEOFF = true, LANDING = true }
 local MOVES = { spin = true, band = true, tank = true, rider = true }
 local Motion = {}
--- model -> { appearance, state, pieces = { piece }, spin = piece, band = piece, tank = piece, riders = { piece } }
--- piece: { original, template, spare = the booster's Spare folder, id, copies = {} }; a tank also: limp, anchor, neckDrop
+-- model -> { appearance, state, pieces = { piece }, spin = piece, band = piece, tank = piece, riders = { piece },
+--            soda = { bottom, radius, inside, pieces = { piece } } }
+-- piece: { original, template, spare = the booster's Spare folder, id, copies = {} }; a tank also: limp, anchor, neckDrop;
+-- a soda piece also: anchor (the point it sinks to), neck (the shoulder's piece)
 local planes = {}
 local folder
 
@@ -40,8 +44,15 @@ local function track(model)
 		if not MOVES[role] then continue end
 		local piece = { original = part, template = template, spare = booster:FindFirstChild(id .. "-spare"), id = id, copies = {} }
 		table.insert(entry.pieces, piece)
-		if role == "rider" then table.insert(entry.riders, piece) else entry[role] = piece end
-		if role == "tank" then
+		local soda = role == "tank" and string.split(booster:GetAttribute("Soda") or "", ",")
+		if soda and #soda == 4 then -- the bottles' four soda pieces
+			entry.soda = entry.soda or { bottom = tonumber(soda[1]), radius = tonumber(soda[2]), inside = tonumber(soda[3]), pieces = {} }
+			piece.neck = template:GetAttribute("Neck") ~= nil
+			piece.anchor = Vector3.new(template.Position.X, entry.soda.bottom, piece.neck and tonumber(soda[4]) or template.Position.Z)
+			table.insert(entry.soda.pieces, piece)
+		elseif role == "rider" then table.insert(entry.riders, piece)
+		else entry[role] = piece end
+		if role == "tank" and entry.tank == piece then
 			local x, y, z = string.match(booster:GetAttribute("Anchor") or "", "([^,]+),([^,]+),([^,]+)")
 			piece.anchor, piece.neckDrop = x and Vector3.new(tonumber(x), tonumber(y), tonumber(z)), tonumber(booster:GetAttribute("NeckDrop"))
 			for _, spare in piece.spare and piece.spare:GetChildren() or {} do
@@ -96,7 +107,7 @@ function Motion.start()
 		table.clear(parts); table.clear(frames)
 		for _, model in workspace.Planes:GetChildren() do
 			local entry = track(model)
-			if not (entry.spin or entry.tank) then continue end
+			if not (entry.spin or entry.tank or entry.soda) then continue end
 			local hidden = Deaths.dying(model) or model:GetAttribute("InHand")
 			local shown = SHOWN[model:GetAttribute("State")] and not hidden
 			local boost, max = model:GetAttribute("Boost") or 0, model:GetAttribute("BoostMax") or 0
@@ -143,6 +154,24 @@ function Motion.start()
 				local rise = Vector3.new(0, tank.neckDrop * (1 - fat) * factor, 0)
 				for _, rider in entry.riders do
 					draw(entry, rider, "up", moved and CFrame.new(rider.template.CFrame:VectorToObjectSpace(rise)) or nil, clone, hidden, parts, frames)
+				end
+			end
+			local soda = entry.soda
+			if soda then
+				local share = max > 0 and boost / max or 1
+				local _, slosh = Spin.air(entry.state, dt, share)
+				local level, wide = Spin.soda(soda, share, slosh)
+				local dry = level <= Spin.DRY
+				for _, piece in soda.pieces do
+					-- Squashed toward its lowest line (the shoulder's piece also toward the body), as the balloon is toward its anchor.
+					local factor = piece.original.Size.X / piece.template.Size.X
+					local scale = Vector3.new(wide, math.max(level, Spin.DRY), piece.neck and math.max(level, Spin.DRY) or 1)
+					local toAnchor = (piece.anchor - piece.template.Position) * factor
+					local relative = CFrame.new(piece.template.CFrame:VectorToObjectSpace(toAnchor * (Vector3.one - scale)))
+					local copy = draw(entry, piece, "level", shown and level < 1 and relative or nil, clone, hidden, parts, frames)
+					local size = piece.original.Size * scale
+					if copy and copy.Size ~= size then copy.Size = size end
+					if copy and dry then copy.LocalTransparencyModifier = 1 end
 				end
 			end
 		end

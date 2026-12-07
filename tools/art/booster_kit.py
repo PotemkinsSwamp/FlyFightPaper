@@ -245,7 +245,8 @@ class Booster:
         """The model cut into the pieces the game moves or tints apart, each an FBX centred on its own box in Roblox's
         axes like every plane piece, all wearing color.png. folder/pieces.json says where each sits in the booster's
         own frame (studs before the body's scale; x right, y up, z back; origin the model's). cuts: (name, face mask,
-        half (1 left, -1 right, 0 whole), attributes, wears a skin's pattern: True, or "wrap" for a round piece). Once booster_preview.py has measured the
+        half (1 left, -1 right, 0 whole), attributes, wears a skin's pattern: True, "wrap" for a round piece, or "wrap-ends"
+        for a round piece whose end faces are wrapped too (the bottles' caps: a flat-laid end showed as a dot of another colour)). Once booster_preview.py has measured the
         spots, a second run also writes the printed-sheet skin copies into planes/skin-sheet/."""
         folder = os.path.abspath(folder); os.makedirs(folder, exist_ok=True)
         old = os.path.join(folder, "pieces.json"); spots = json.load(open(old)).get("spots") if os.path.exists(old) else None
@@ -270,14 +271,14 @@ class Booster:
                 if copy:                                            # the skin copy: the same shape, laid on the sheet where it sits on the standard body
                     at = np.array(spots["body_standard"]) + centre; uvl2 = b2.loops.layers.uv.active; b2.normal_update()
                     plane = lambda v: at + (v.co.x, v.co.z, -v.co.y)
-                    if skin == "wrap":                              # a round piece: its middle line, from its points' middles in twelve slices along the plane
+                    if skin in ("wrap", "wrap-ends"):               # a round piece: its middle line, from its points' middles in twelve slices along the plane
                         pts = np.array([plane(v) for v in b2.verts]); edge = np.linspace(pts[:, 2].min(), pts[:, 2].max(), 13)
                         mid = np.array([pts[s].mean(axis=0) for s in ((pts[:, 2] >= a) & (pts[:, 2] <= b) for a, b in zip(edge, edge[1:])) if s.any()])
                         middle = lambda p: (np.interp(p[2], mid[:, 2], mid[:, 0]), np.interp(p[2], mid[:, 2], mid[:, 1]))
                         wrap_r = wrap_r or max(math.hypot(p[0] - middle(p)[0], p[1] - middle(p)[1]) for p in pts)   # the first round piece's: the pattern runs on from piece to piece
                     for f in b2.faces:
                         n = np.array((f.normal.x, f.normal.z, -f.normal.y)); ps = [plane(l.vert) for l in f.loops]
-                        if skin == "wrap" and abs(n[2]) < 0.98:     # the sheet's top view wrapped round the piece from its underside (the seam on top, under the
+                        if skin == "wrap-ends" or skin == "wrap" and abs(n[2]) < 0.98:     # the sheet's top view wrapped round the piece from its underside (the seam on top, under the
                             turn = [math.atan2(p[0] - middle(p)[0], middle(p)[1] - p[1]) for p in ps]   # straw): choosing a view face by face cut steps across the curve
                             if max(turn) - min(turn) > math.pi: turn = [t + 2 * math.pi if t < 0 else t for t in turn]
                             ps, n = [(wrap_r * t, 0, p[2]) for t, p in zip(turn, ps)], np.array((0, 1, 0))
