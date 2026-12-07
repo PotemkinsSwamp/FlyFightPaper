@@ -6,7 +6,8 @@ Roblox is reused, never made twice (Roblox can't delete products or passes). Wri
 Never prints credentials. Usage:
   python tools/make_products.py --dry LIST.json   write the list for review, touch nothing
   python tools/make_products.py [--only KEY]      make what's missing, off sale
-  python tools/make_products.py --list            print what's on Roblox"""
+  python tools/make_products.py --list            print what's on Roblox
+  python tools/make_products.py --picture KEY     send a redrawn picture to every product whose key starts with KEY"""
 from pathlib import Path
 import argparse
 import json
@@ -164,7 +165,17 @@ def main():
     parser.add_argument("--dry", type=Path, help="write the list here and stop")
     parser.add_argument("--only")
     parser.add_argument("--list", action="store_true", help="print what's on Roblox and stop")
+    parser.add_argument("--picture", help="send today's picture again to every made product whose key starts with this, change nothing else")
     args = parser.parse_args()
+    if args.picture:  # a redrawn item (the rebuilt boosters, 2026-12-07): its part, skips and gifts all wear it
+        s, ids = session(), json.loads(IDS.read_text())
+        for row in rows():
+            if row["key"].startswith(args.picture) and row["key"] in ids and row["kind"] == "developer_product":
+                path = KINDS[row["kind"]][0]
+                with (ROOT / row["picture"]).open("rb") as image:
+                    check(s.patch(f"{API}{path}/{ids[row['key']]}", files={"imageFile": ("icon.png", image, "image/png")}, timeout=60), f"Picture for {row['key']}")
+                print(row["key"], ids[row["key"]], "picture sent", row["picture"]); time.sleep(0.4)
+        return
     if args.dry:
         args.dry.write_text(json.dumps(rows(), indent=1, ensure_ascii=False), encoding="utf-8")
         return
