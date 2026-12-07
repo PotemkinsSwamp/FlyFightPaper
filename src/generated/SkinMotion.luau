@@ -508,14 +508,14 @@ return JSONTypes.map({
             ["layers"] = JSONTypes.array({
                 [1] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 0.2,
+                        [1] = 0.7,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.35,
+                    ["hold"] = 2.7,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 1,
@@ -527,7 +527,7 @@ return JSONTypes.map({
                             [3] = 1,
                         }),
                     }),
-                    ["rise"] = 0.55,
+                    ["rise"] = 0.25,
                     ["size"] = 2.857,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
@@ -545,14 +545,14 @@ return JSONTypes.map({
                 }),
                 [2] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 0.5,
+                        [1] = 0.75,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.05,
+                    ["hold"] = 2.65,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 1,
@@ -564,7 +564,7 @@ return JSONTypes.map({
                             [3] = 2,
                         }),
                     }),
-                    ["rise"] = 0.55,
+                    ["rise"] = 0.25,
                     ["size"] = 2.725,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
@@ -589,7 +589,7 @@ return JSONTypes.map({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 1.75,
+                    ["hold"] = 2.6,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 1,
@@ -601,7 +601,7 @@ return JSONTypes.map({
                             [3] = 3,
                         }),
                     }),
-                    ["rise"] = 0.55,
+                    ["rise"] = 0.25,
                     ["size"] = 2.672,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
@@ -621,70 +621,49 @@ return JSONTypes.map({
                     ["at"] = JSONTypes.array({
                         [1] = 0.2,
                     }),
+                    ["fade"] = 1.3,
                     ["grow"] = JSONTypes.array({
-                        [1] = 1,
-                        [2] = 1.7,
+                        [1] = 0.55,
+                        [2] = 1,
                     }),
+                    ["hold"] = 0.55,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 1,
                     ["name"] = "mist-fly",
                     ["offs"] = JSONTypes.array({
                         [1] = JSONTypes.array({
-                            [1] = -1.711,
-                            [2] = 0.07,
-                            [3] = 1,
-                        }),
-                        [2] = JSONTypes.array({
-                            [1] = 0.0,
-                            [2] = 0.0,
+                            [1] = -0.037,
+                            [2] = 0.063,
                             [3] = 2,
                         }),
-                        [3] = JSONTypes.array({
-                            [1] = 1.674,
-                            [2] = 0.059,
-                            [3] = 3,
-                        }),
                     }),
-                    ["rise"] = 0.9,
-                    ["size"] = 4.56,
+                    ["rise"] = 0.6,
+                    ["size"] = 7.77,
                     ["solid"] = JSONTypes.array({
-                        [1] = 0.9,
-                        [2] = 0,
+                        [1] = 0,
+                        [2] = 1,
                     }),
                     ["spots"] = JSONTypes.array({
                         [1] = JSONTypes.array({
-                            [1] = -5.197,
-                            [2] = 3.661,
-                            [3] = -4,
-                            [4] = 0.85,
-                        }),
-                        [2] = JSONTypes.array({
-                            [1] = -3.75,
-                            [2] = 3.5,
-                            [3] = -4,
-                            [4] = 0.85,
-                        }),
-                        [3] = JSONTypes.array({
-                            [1] = -2.327,
-                            [2] = 3.451,
+                            [1] = -3.778,
+                            [2] = 3.556,
                             [3] = -4,
                             [4] = 0.85,
                         }),
                     }),
-                    ["sweep"] = 0.6,
                     ["word"] = "fly",
                 }),
                 [5] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 4.1,
+                        [1] = 4.6,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.95,
+                    ["hold"] = 2.7,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 2,
@@ -696,7 +675,7 @@ return JSONTypes.map({
                             [3] = 1,
                         }),
                     }),
-                    ["rise"] = 0.55,
+                    ["rise"] = 0.25,
                     ["size"] = 2.663,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
@@ -714,7 +693,7 @@ return JSONTypes.map({
                 }),
                 [6] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 4.4,
+                        [1] = 4.65,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
@@ -733,7 +712,7 @@ return JSONTypes.map({
                             [3] = 2,
                         }),
                     }),
-                    ["rise"] = 0.55,
+                    ["rise"] = 0.25,
                     ["size"] = 2.575,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
@@ -758,7 +737,7 @@ return JSONTypes.map({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.35,
+                    ["hold"] = 2.6,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 2,
@@ -770,7 +749,7 @@ return JSONTypes.map({
                             [3] = 3,
                         }),
                     }),
-                    ["rise"] = 0.55,
+                    ["rise"] = 0.25,
                     ["size"] = 2.963,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
@@ -788,14 +767,14 @@ return JSONTypes.map({
                 }),
                 [8] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 5.0,
+                        [1] = 4.75,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.05,
+                    ["hold"] = 2.55,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 2,
@@ -807,7 +786,7 @@ return JSONTypes.map({
                             [3] = 4,
                         }),
                     }),
-                    ["rise"] = 0.55,
+                    ["rise"] = 0.25,
                     ["size"] = 2.646,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
@@ -825,14 +804,14 @@ return JSONTypes.map({
                 }),
                 [9] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 5.3,
+                        [1] = 4.8,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 1.75,
+                    ["hold"] = 2.5,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 2,
@@ -844,7 +823,7 @@ return JSONTypes.map({
                             [3] = 5,
                         }),
                     }),
-                    ["rise"] = 0.55,
+                    ["rise"] = 0.25,
                     ["size"] = 2.716,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
@@ -864,92 +843,49 @@ return JSONTypes.map({
                     ["at"] = JSONTypes.array({
                         [1] = 4.1,
                     }),
+                    ["fade"] = 1.3,
                     ["grow"] = JSONTypes.array({
-                        [1] = 1,
-                        [2] = 1.7,
+                        [1] = 0.55,
+                        [2] = 1,
                     }),
+                    ["hold"] = 0.55,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 2,
                     ["name"] = "mist-fight",
                     ["offs"] = JSONTypes.array({
                         [1] = JSONTypes.array({
-                            [1] = -3.2,
-                            [2] = -0.281,
-                            [3] = 1,
-                        }),
-                        [2] = JSONTypes.array({
-                            [1] = -1.556,
-                            [2] = -0.244,
-                            [3] = 2,
-                        }),
-                        [3] = JSONTypes.array({
-                            [1] = 0.0,
-                            [2] = 0.0,
+                            [1] = 0.252,
+                            [2] = -0.078,
                             [3] = 3,
                         }),
-                        [4] = JSONTypes.array({
-                            [1] = 1.852,
-                            [2] = -0.267,
-                            [3] = 4,
-                        }),
-                        [5] = JSONTypes.array({
-                            [1] = 3.748,
-                            [2] = -0.252,
-                            [3] = 5,
-                        }),
                     }),
-                    ["rise"] = 0.9,
-                    ["size"] = 4.56,
+                    ["rise"] = 0.6,
+                    ["size"] = 11.304,
                     ["solid"] = JSONTypes.array({
-                        [1] = 0.9,
-                        [2] = 0,
+                        [1] = 0,
+                        [2] = 1,
                     }),
                     ["spots"] = JSONTypes.array({
                         [1] = JSONTypes.array({
-                            [1] = -5.591,
-                            [2] = 4.09,
-                            [3] = -50,
-                            [4] = 0.7,
-                        }),
-                        [2] = JSONTypes.array({
-                            [1] = -4.831,
-                            [2] = 3.225,
-                            [3] = -50,
-                            [4] = 0.7,
-                        }),
-                        [3] = JSONTypes.array({
-                            [1] = -4.0,
-                            [2] = 2.5,
-                            [3] = -50,
-                            [4] = 0.7,
-                        }),
-                        [4] = JSONTypes.array({
-                            [1] = -3.31,
-                            [2] = 1.387,
-                            [3] = -50,
-                            [4] = 0.7,
-                        }),
-                        [5] = JSONTypes.array({
-                            [1] = -2.449,
-                            [2] = 0.377,
+                            [1] = -3.928,
+                            [2] = 2.33,
                             [3] = -50,
                             [4] = 0.7,
                         }),
                     }),
-                    ["sweep"] = 1.2,
                     ["word"] = "fight",
                 }),
                 [11] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 8.0,
+                        [1] = 8.5,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.95,
+                    ["hold"] = 2.7,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 3,
@@ -961,7 +897,7 @@ return JSONTypes.map({
                             [3] = 1,
                         }),
                     }),
-                    ["rise"] = 0.55,
+                    ["rise"] = 0.25,
                     ["size"] = 2.663,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
@@ -979,7 +915,7 @@ return JSONTypes.map({
                 }),
                 [12] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 8.3,
+                        [1] = 8.55,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
@@ -998,7 +934,7 @@ return JSONTypes.map({
                             [3] = 2,
                         }),
                     }),
-                    ["rise"] = 0.55,
+                    ["rise"] = 0.25,
                     ["size"] = 2.372,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
@@ -1023,7 +959,7 @@ return JSONTypes.map({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.35,
+                    ["hold"] = 2.6,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 3,
@@ -1035,7 +971,7 @@ return JSONTypes.map({
                             [3] = 3,
                         }),
                     }),
-                    ["rise"] = 0.55,
+                    ["rise"] = 0.25,
                     ["size"] = 2.646,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
@@ -1053,14 +989,14 @@ return JSONTypes.map({
                 }),
                 [14] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 8.9,
+                        [1] = 8.65,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.05,
+                    ["hold"] = 2.55,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 3,
@@ -1072,7 +1008,7 @@ return JSONTypes.map({
                             [3] = 4,
                         }),
                     }),
-                    ["rise"] = 0.55,
+                    ["rise"] = 0.25,
                     ["size"] = 2.372,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
@@ -1090,14 +1026,14 @@ return JSONTypes.map({
                 }),
                 [15] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 9.2,
+                        [1] = 8.7,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 1.75,
+                    ["hold"] = 2.5,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 3,
@@ -1109,7 +1045,7 @@ return JSONTypes.map({
                             [3] = 5,
                         }),
                     }),
-                    ["rise"] = 0.55,
+                    ["rise"] = 0.25,
                     ["size"] = 2.354,
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
@@ -1129,80 +1065,37 @@ return JSONTypes.map({
                     ["at"] = JSONTypes.array({
                         [1] = 8.0,
                     }),
+                    ["fade"] = 1.3,
                     ["grow"] = JSONTypes.array({
-                        [1] = 1,
-                        [2] = 1.7,
+                        [1] = 0.55,
+                        [2] = 1,
                     }),
+                    ["hold"] = 0.55,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 3,
                     ["name"] = "mist-paper",
                     ["offs"] = JSONTypes.array({
                         [1] = JSONTypes.array({
-                            [1] = -4.007,
-                            [2] = -0.074,
-                            [3] = 1,
-                        }),
-                        [2] = JSONTypes.array({
-                            [1] = -1.993,
-                            [2] = 0.022,
-                            [3] = 2,
-                        }),
-                        [3] = JSONTypes.array({
-                            [1] = 0.0,
-                            [2] = 0.0,
+                            [1] = -0.052,
+                            [2] = -0.041,
                             [3] = 3,
                         }),
-                        [4] = JSONTypes.array({
-                            [1] = 1.978,
-                            [2] = -0.011,
-                            [3] = 4,
-                        }),
-                        [5] = JSONTypes.array({
-                            [1] = 3.941,
-                            [2] = 0.004,
-                            [3] = 5,
-                        }),
                     }),
-                    ["rise"] = 0.9,
-                    ["size"] = 4.56,
+                    ["rise"] = 0.6,
+                    ["size"] = 12.259,
                     ["solid"] = JSONTypes.array({
-                        [1] = 0.9,
-                        [2] = 0,
+                        [1] = 0,
+                        [2] = 1,
                     }),
                     ["spots"] = JSONTypes.array({
                         [1] = JSONTypes.array({
-                            [1] = -5.711,
-                            [2] = 3.964,
-                            [3] = -50,
-                            [4] = 0.65,
-                        }),
-                        [2] = JSONTypes.array({
-                            [1] = -4.822,
-                            [2] = 3.002,
-                            [3] = -50,
-                            [4] = 0.65,
-                        }),
-                        [3] = JSONTypes.array({
-                            [1] = -4.0,
-                            [2] = 2.0,
-                            [3] = -50,
-                            [4] = 0.65,
-                        }),
-                        [4] = JSONTypes.array({
-                            [1] = -3.179,
-                            [2] = 1.011,
-                            [3] = -50,
-                            [4] = 0.65,
-                        }),
-                        [5] = JSONTypes.array({
-                            [1] = -2.351,
-                            [2] = 0.039,
+                            [1] = -4.042,
+                            [2] = 2.009,
                             [3] = -50,
                             [4] = 0.65,
                         }),
                     }),
-                    ["sweep"] = 1.2,
                     ["word"] = "paper",
                 }),
             }),

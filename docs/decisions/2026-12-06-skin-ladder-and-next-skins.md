@@ -104,6 +104,11 @@
   word's colour sweeps along the word and each letter fades in under it over about half a second, with no pop; the cloud
   then spreads and thins. The letters carry a dark sprayed shadow so they read on bright paint. One of wall A's two
   teal zigzags was straightened before any upload (two matching zigzags could be read as a pair of bolts).
+- **The sweeping cloud was not it** (Alan, same day, on that video): "what im visualized is someone spraying the words
+  with spray paint like tagging a wall and you dont see the words cause theres a cloud of spray paint and then it
+  fades and the words are there." Rebuilt so (his video OK pending): a cloud of paint in the word's colour, shaped to
+  the whole word, billows up and hides it; the letters come in underneath, unseen; the cloud thins away over about a
+  second and the finished word is there. The sweeping code was taken out again.
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
   Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
   Commons and the Rares.
