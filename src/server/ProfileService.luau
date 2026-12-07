@@ -680,9 +680,10 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 	elseif op.kind=="welcomeChest" then
 		-- A new player's first chest (Alan 2026-12-07): once, at the end of their first match ever (the statistics may be
 		-- saved before or after this, so 0 or 1); an older save is only marked. WelcomeChest flies it in.
+		-- again: Studio's dev button (HangarService), one more every press.
 		local chest=nil
-		if not p.lessons.welcomeChest then
-			if p.statistics.matches<=1 then
+		if not p.lessons.welcomeChest or op.again then
+			if p.statistics.matches<=1 or op.again then
 				chest=EconomyConfig.welcome_chest.chest
 				local paid,why=payGiftReward(p,v,{chest=chest},op.id);if not paid then return nil,why end
 			end
@@ -783,10 +784,13 @@ function Service:apply(account,input)
  elseif op.kind=="seen" then
   for key in pairs(op) do if key~="kind" and key~="id" and key~="at" then return outcome("error","invalid_operation") end end
   if not (Schema.integer(op.at) and op.at>=0) then return outcome("error","invalid_operation") end
- elseif op.kind=="inviteJoin" or op.kind=="inviteReward" or op.kind=="inviteGift" or op.kind=="groupReward" or op.kind=="firstFoldGift" or op.kind=="welcomeChest" then
+ elseif op.kind=="inviteJoin" or op.kind=="inviteReward" or op.kind=="inviteGift" or op.kind=="groupReward" or op.kind=="firstFoldGift" then
   local field=op.kind=="inviteJoin" and "by" or op.kind=="inviteReward" and "friend" or nil
   for key in pairs(op) do if key~="kind" and key~="id" and key~="rewardSource" and key~=field then return outcome("error","invalid_operation") end end
   if field and not (Schema.integer(op[field]) and op[field]>=1) then return outcome("error","invalid_operation") end
+ elseif op.kind=="welcomeChest" then
+  for key in pairs(op) do if key~="kind" and key~="id" and key~="rewardSource" and key~="again" then return outcome("error","invalid_operation") end end
+  if op.again~=nil and op.again~=true then return outcome("error","invalid_operation") end
  elseif op.kind=="openChest" then
   if type(op.chest)~="string" or not Schema.integer(op.opened) or (op.source~="earned" and op.source~="paper" and op.source~="paidStock") then return outcome("error","invalid_operation") end
   for key in pairs(op) do if key~="kind" and key~="id" and key~="opened" and key~="chest" and key~="source" then return outcome("error","invalid_operation") end end

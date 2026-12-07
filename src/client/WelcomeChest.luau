@@ -11,9 +11,9 @@
 -- 0 each frame), so the same moment always looks the same.
 -- Sounds are the game's own: the whoosh as the plane passes, the thump as the chest lands, a shine as the rays open, a
 -- rustle as the banner unrolls. The music is turned down while it shows (Audio.quiet).
--- Studio: the dev menu's Rewards > Welcome chest (a real chest on a save in its first match; the moment either way).
--- workspace DevWelcomeTime holds the moment at that many seconds; then the tap happens by itself and nothing is opened,
--- and DevWelcomeEnds says when it's over (tools/film_welcome.py films it a frame at a time).
+-- Big on the screen (Alan 2026-12-07: "all kind of small"): about half again the stills' size. The chest is carried a
+-- little smaller (further off) and comes at you as it falls, tossed up off the string before it drops.
+-- Studio: the dev menu's Rewards > Welcome chest gives a chest and plays it all, the prize included.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
@@ -32,17 +32,17 @@ local START, FLY, DROP, FALL = 0.4, 3.2, 2, 0.75
 local LAND = DROP + FALL
 -- Sheet units (1920 x 1080). The plane at size 1 is the main menu board's (226 x 195); its nose points NOSE degrees
 -- above "to the right". The string hangs ROPE below the plane's belly. The chest at rest; the banner; the button.
-local PLANE_W, PLANE_H, NOSE, ROPE = 226, 195, 40, 170
-local CHEST, CHEST_X, CHEST_Y = 220, 960, 590
--- As in the stills Alan OK'd (.planning/welcome-chest/storyboard.py): the banner sits 24 above the chest, its words in its
--- flat middle band (the left and right fifths are its folded ends); the button 14 below.
-local BANNER_W, BANNER_H = 820, 128 -- (the banner picture is 1363 x 213)
-local BANNER_Y = CHEST_Y - CHEST / 2 - 24 - BANNER_H / 2
-local BUTTON_W, BUTTON_H = 340, 126 -- (the shop's green Claim paper, 1024 x 378)
-local BUTTON_Y = CHEST_Y + CHEST / 2 + 14 + BUTTON_H / 2
+local PLANE_W, PLANE_H, NOSE, ROPE = 226, 195, 40, 150
+local CHEST, CHEST_X, CHEST_Y, CARRY, TOSS = 330, 960, 560, 0.72, 160 -- (CARRY: its size on the string; TOSS: how high it's thrown)
+-- As in the stills Alan OK'd (.planning/welcome-chest/storyboard.py), scaled up: the banner just above the chest, its
+-- words in its flat middle band (the left and right fifths are its folded ends); the button just below.
+local BANNER_W, BANNER_H = 1200, 188 -- (the banner picture is 1363 x 213)
+local BANNER_Y = CHEST_Y - CHEST / 2 - 30 - BANNER_H / 2
+local BUTTON_W, BUTTON_H = 500, 185 -- (the shop's green Claim paper, 1024 x 378)
+local BUTTON_Y = CHEST_Y + CHEST / 2 + 20 + BUTTON_H / 2
 -- The plane's way across: { x, y, size }, in from the left, a shallow dip, then up and off the top right. It starts
 -- well past the sheet's left edge: a wide screen shows the game further out than the sheet (1920 x 726 shows x -470).
-local PATH = { { -1000, 170, 1.25 }, { -420, 175, 1.25 }, { 200, 165, 1.3 }, { 560, 155, 1.35 }, { 900, 140, 1.35 }, { 1250, 60, 1.3 }, { 1650, -80, 1.25 }, { 2250, -380, 1.2 } }
+local PATH = { { -1150, 230, 1.6 }, { -500, 235, 1.65 }, { 200, 220, 1.7 }, { 560, 210, 1.75 }, { 900, 195, 1.75 }, { 1280, 100, 1.7 }, { 1750, -80, 1.6 }, { 2450, -460, 1.5 } }
 local GRAVITY, DAMP, MAX_SWING = 2500, 2.2, 1 -- the pendulum's pull (sheet units a second squared) and how fast its swing dies down
 
 -- Where the plane is at time t: x, y, size, and its heading in degrees. Quick in and out, slowest over the middle.
@@ -83,7 +83,7 @@ end
 local function hanging(t)
 	local hx, hy = hook(t)
 	local a = swing(t)
-	local reach = ROPE + CHEST * 0.42 -- (the string ties on at the chest's lid)
+	local reach = ROPE + CHEST * CARRY * 0.42 -- (the string ties on at the chest's lid)
 	return hx + math.sin(a) * reach, hy + math.cos(a) * reach, -math.deg(a), hx, hy, a
 end
 
@@ -109,7 +109,7 @@ function WelcomeChest.play(api)
 	chest.ScaleType = Enum.ScaleType.Stretch -- (it squashes as it lands)
 	local banner = image(sheet, "Banner", Assets.ingame.welcomeBanner, 0, 0, BANNER_W, BANNER_H)
 	banner.ScaleType = Enum.ScaleType.Stretch -- (it unrolls)
-	local welcome = PaperUI.loud(PaperUI.words(banner, "Title", "Welcome, pilot!", 0, 0, 1, 1, 64))
+	local welcome = PaperUI.loud(PaperUI.words(banner, "Title", "Welcome, pilot!", 0, 0, 1, 1, 94))
 	welcome.AnchorPoint, welcome.Position, welcome.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.4), UDim2.fromScale(0.62, 0.6)
 	welcome.TextXAlignment = Enum.TextXAlignment.Center
 	-- White lettering with a dark edge, as in the stills (and the button's).
@@ -122,16 +122,13 @@ function WelcomeChest.play(api)
 	for _, sparkle in sparkles do sparkle.ZIndex = 3 end
 
 	local started, tapped, opened, closing, seenPrize = os.clock(), nil, nil, nil, false
-	local function now()
-		local hold = RunService:IsStudio() and workspace:GetAttribute("DevWelcomeTime")
-		return type(hold) == "number" and hold or os.clock() - started
-	end
+	local function now() return os.clock() - started end
 	-- Open your gift! (or the chest itself) once it has landed; a second tap does nothing.
 	local function press()
 		local t = now()
 		if not tapped and t > LAND + 0.5 then tapped = t end
 	end
-	local button = PaperUI.button(sheet, "Open", Assets.shop.claimGreen, "Open your gift!", 0, 0, BUTTON_W, BUTTON_H, -1, press, 42)
+	local button = PaperUI.button(sheet, "Open", Assets.shop.claimGreen, "Open your gift!", 0, 0, BUTTON_W, BUTTON_H, -1, press, 62)
 	button.ZIndex = 6
 	white(button.Label)
 	local breathe = Instance.new("UIScale")
@@ -158,12 +155,13 @@ function WelcomeChest.play(api)
 		-- The chest: hangs and swings; let go, it arcs to the middle, lands with a squash and two bounces, then waits
 		-- with a hop and a wiggle now and then; tapped, it squeezes and shakes.
 		local cx, cy, turn, hx, hy, a = hanging(math.min(t, DROP))
-		local squash = 0
+		local squash, k = 0, CARRY
 		if t >= DROP then
 			local u = (t - DROP) / FALL
 			local x0, y0, r0 = cx, cy, turn
 			cx = lerp(x0, CHEST_X, 1 - (1 - unit(u)) ^ 1.6)
-			cy = lerp(y0, CHEST_Y, bounce(u))
+			cy = lerp(y0, CHEST_Y, bounce(u)) - TOSS * math.sin(math.pi * unit(u / 0.55))
+			k = lerp(CARRY, 1, smooth(u / 0.55))
 			turn = lerp(r0, 0, smooth(u / 0.55)) + 4 * math.sin(unit(u) * math.pi * 3) * (1 - unit(u))
 			squash = 0.18 * math.exp(-((u - 0.55) / 0.07) ^ 2) + 0.07 * math.exp(-((u - 0.85) / 0.05) ^ 2)
 			local idle = (t - LAND - 1) % 1.8
@@ -171,11 +169,11 @@ function WelcomeChest.play(api)
 				local k = t - tapped
 				squash, turn = 0.14 * math.sin(unit(k / 0.35) * math.pi), 6 * math.sin(t * 60) * (1 - unit(k / 0.5))
 			elseif t > LAND + 1 and idle < 0.55 then
-				turn, cy = 7 * math.sin(idle * 38) * (1 - idle / 0.55), cy - 16 * math.sin(idle / 0.55 * math.pi)
+				turn, cy = 7 * math.sin(idle * 38) * (1 - idle / 0.55), cy - 22 * math.sin(idle / 0.55 * math.pi)
 			end
 		end
 		chest.Visible = t >= START and not seenPrize
-		place(chest, cx, cy + CHEST * squash / 2, CHEST * (1 + squash), CHEST * (1 - squash), turn)
+		place(chest, cx, cy + CHEST * k * squash / 2, CHEST * k * (1 + squash), CHEST * k * (1 - squash), turn)
 		chestHit.Visible = t >= LAND and not tapped
 
 		-- The string: taut to the chest until it lets go, then flaps behind the plane and is gone.
@@ -195,14 +193,14 @@ function WelcomeChest.play(api)
 		for i, sparkle in sparkles do
 			local angle = math.rad(-90 + (i - 4) * 28)
 			local u = unit(puff / 0.7)
-			local far = 120 + 90 * (1 - (1 - u) ^ 2)
-			local size = 56 * math.sin(u * math.pi) * (i % 2 == 0 and 0.75 or 1)
+			local far = 175 + 130 * (1 - (1 - u) ^ 2)
+			local size = 80 * math.sin(u * math.pi) * (i % 2 == 0 and 0.75 or 1)
 			sparkle.Visible = puff >= 0 and u < 1
-			place(sparkle, CHEST_X + math.cos(angle) * far * 1.3, CHEST_Y + 40 + math.sin(angle) * far, size, size, u * 90)
+			place(sparkle, CHEST_X + math.cos(angle) * far * 1.3, CHEST_Y + 60 + math.sin(angle) * far, size, size, u * 90)
 		end
 		local open = back((t - LAND) / 0.5) * (away and 1 - smooth(away / 0.35) or 1)
 		rays.Visible = open > 0.02
-		local size = 420 * open * (1 + 0.04 * math.sin(t * 2.2))
+		local size = 620 * open * (1 + 0.04 * math.sin(t * 2.2))
 		place(rays, CHEST_X, CHEST_Y, size, size, t * 18)
 		rays.ImageTransparency = 0.2
 
@@ -231,20 +229,17 @@ function WelcomeChest.play(api)
 
 	api.hold(true)
 	Audio.quiet("welcome", true)
-	local filming = RunService:IsStudio() and type(workspace:GetAttribute("DevWelcomeTime")) == "number"
-	if filming then tapped = LAND + 2.4; workspace:SetAttribute("DevWelcomeEnds", tapped + 0.9) end
 	local openedAt = nil
 	local done = Instance.new("BindableEvent")
 	local frame = RunService.RenderStepped:Connect(function()
 		local t = now()
 		-- The squeeze, then the server opens it; the banner and button go as the prize comes up.
-		if tapped and not opened and t >= tapped + 0.3 then opened, closing, openedAt = t, t, os.clock(); if not filming then api.open() end end
-		if filming and not workspace:GetAttribute("DevWelcomeTime") then done:Fire(); return end
+		if tapped and not opened and t >= tapped + 0.3 then opened, closing, openedAt = t, t, os.clock(); api.open() end
 		if ChestOpening.busy() then seenPrize = true end
 		-- Over once the prize has been looked at (or if it never came in 5 s: the chest stays in the Hangar).
-		if openedAt and not filming and not ChestOpening.busy() and (seenPrize or os.clock() - openedAt > 5) then done:Fire(); return end
+		if openedAt and not ChestOpening.busy() and (seenPrize or os.clock() - openedAt > 5) then done:Fire(); return end
 		draw(t)
-		if not filming then sounds(t) end
+		sounds(t)
 	end)
 	done.Event:Wait()
 	frame:Disconnect()

@@ -270,7 +270,7 @@ render=function()
    open=function() local wallet=state.profile and state.profile.chests;if wallet then action:FireServer("openChest",{chest="paper",opened=wallet.opened,source="earned"}) end end})
   return true
  end
- -- (Studio: workspace DevWelcomeChest, set by the dev menu's Welcome chest and tools/film_welcome.py, plays it now)
+ -- (Studio: workspace DevWelcomeChest, set by the dev menu's Welcome chest, plays it now)
  if game:GetService("RunService"):IsStudio() then
   workspace:GetAttributeChangedSignal("DevWelcomeChest"):Connect(function() if workspace:GetAttribute("DevWelcomeChest") then task.spawn(Menu.welcome,true) end end)
  end

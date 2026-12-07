@@ -1827,9 +1827,10 @@ Back to [HOME](../HOME.md)
   session (no `profile`): push it too when a new picture id is used.
 - **`studio_push.py` on a name with a dot** (2026-12-07): the target is pasted into Luau as written, so a test spec is
   `'game.ServerStorage.FlyFightPaperTests.unit["RoundRuntime.spec"]'`.
-- **A filmed moment has no sound** (2026-12-07): Studio films none, and Open Cloud's asset delivery answered 403 for
-  the Roblox library sounds the game uses, so they can't be mixed in afterwards. Give Alan the film for the motion and
-  a dev button to hear it in Studio.
+- **Alan watches moments in Studio, not films** (2026-12-07, welcome chest: "we dont need the film just make it in the
+  game and add a dev button"): a film has no sound (Studio films none; Open Cloud's asset delivery answered 403 for the
+  Roblox library sounds) and stops short of what follows. Build it, give him a dev button that plays all of it, the
+  prize or payoff included.
 
 ## Building a menu from cut pieces (the Mission Planner, 2026-12-04)
 - **A hand-drawn piece is never given both a width and a height.** Squashing the days grid, a cream note, the X box

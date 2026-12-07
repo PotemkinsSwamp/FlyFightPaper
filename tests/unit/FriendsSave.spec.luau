@@ -89,6 +89,8 @@ function Spec.run()
   assert(f.profile.Data.chests.stock.paper==1 and f.profile.Data.lessons.welcomeChest==true)
   local old=fixture();old.profile.Data.statistics.matches=5
   assert(old:value({kind="welcomeChest"}).chest==nil and old.profile.Data.chests.stock.paper==0 and old.profile.Data.lessons.welcomeChest==true)
+  assert(old:value({kind="welcomeChest",again=true}).chest=="paper" and old.profile.Data.chests.stock.paper==1) -- (Studio's dev button)
+  assert(old:apply({kind="welcomeChest",again=1}).status=="error")
   assert(Schema.validate(f.profile.Data,f.catalog))
  end)
  return result

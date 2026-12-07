@@ -339,8 +339,8 @@ function Service:handle(player,action,value)
   if value==0 then self:enqueue(player,{kind="tally",add=-EconomyConfig.tally.max_marks})
   else for _=1,value==1 and 1 or 10 do self:enqueue(player,{kind="tally",add=value==1 and 1 or 2}) end end
  elseif action=="devWelcomeChest" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
-  -- Studio only: the welcome chest by its real rule (a save in its first match, once); the dev menu then plays the moment.
-  self:enqueue(player,{kind="welcomeChest"})
+  -- Studio only: one more welcome chest every press (the dev menu then plays the moment and its prize).
+  self:enqueue(player,{kind="welcomeChest",again=true})
  elseif action=="devNextDay" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   -- Studio only: the game's clock jumps a day (shared/DevClock), for the daily gift, missed days and new missions.
   Root:SetAttribute("DevDays",(Root:GetAttribute("DevDays") or 0)+1)
