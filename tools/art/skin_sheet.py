@@ -181,6 +181,8 @@ def inventory():
                 upload_mesh_id=expected, mesh_id_match=mesh_id.split("//")[-1] == expected,
                 scope=any(tag in name for tag in ("-paper-", "-cardboard-", "-tube-", "-accent"))))
     records.sort(key=lambda r: (r["part"], r["name"]))
+    # The layout every skin picture is drawn on was made from these 98. The old boosters' 15 left pieces.rbxmx on
+    # 2026-12-07 (83 now), so this stops here on purpose: laying 83 out again would move every piece on the sheet.
     check(sum(r["scope"] for r in records) == 98, "Scope must be exactly 98 pieces")
     check(len({r["name"] for r in records if r["scope"]}) == 98, "Duplicate output piece names")
     for r in records:

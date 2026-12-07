@@ -2,6 +2,11 @@
 
 Local copies only. No uploads, Studio use or changes to today's pieces.
 
+**2026-12-07:** the 15 copies of the old booster models (accent, cardboard and paper pieces of `boost_band`,
+`boost_spool`, `boost_twin`) were taken out with their files and records: the three boosters were rebuilt and bring
+their own copies (`propeller_booster.py`, `balloon_booster.py`, `bottle_booster.py`). 83 of the 98 copies below are
+left; the layout is unchanged, so `skin_sheet.py` (which insists on the 98 it laid out) no longer runs as it is.
+
 ## Rebuild
 
 ```powershell
@@ -72,21 +77,6 @@ All 98 in-scope MeshIds match their folder's uploads.json. Review-only sticker p
 | body_standard_mk2 | body_standard_mk2-accent | 24 | FRONT, SIDE, TOP |
 | body_standard_mk2 | body_standard_mk2-paper-L | 162 | FRONT, SIDE, TOP |
 | body_standard_mk2 | body_standard_mk2-paper-R | 160 | FRONT, SIDE, TOP |
-| boost_band | boost_band-accent | 24 | FRONT, SIDE, TOP |
-| boost_band | boost_band-cardboard-L | 88 | FRONT, SIDE, TOP |
-| boost_band | boost_band-cardboard-R | 88 | FRONT, SIDE, TOP |
-| boost_band | boost_band-paper-L | 28 | FRONT, SIDE, TOP |
-| boost_band | boost_band-paper-R | 28 | FRONT, SIDE, TOP |
-| boost_spool | boost_spool-accent | 24 | FRONT, SIDE, TOP |
-| boost_spool | boost_spool-cardboard-L | 144 | FRONT, SIDE, TOP |
-| boost_spool | boost_spool-cardboard-R | 144 | FRONT, SIDE, TOP |
-| boost_spool | boost_spool-paper-L | 122 | FRONT, SIDE, TOP |
-| boost_spool | boost_spool-paper-R | 122 | FRONT, SIDE, TOP |
-| boost_twin | boost_twin-accent | 24 | FRONT, SIDE, TOP |
-| boost_twin | boost_twin-cardboard-L | 88 | FRONT, SIDE, TOP |
-| boost_twin | boost_twin-cardboard-R | 88 | FRONT, SIDE, TOP |
-| boost_twin | boost_twin-paper-L | 52 | FRONT, SIDE, TOP |
-| boost_twin | boost_twin-paper-R | 52 | FRONT, SIDE, TOP |
 | nose_0 | nose-accent | 86 | FRONT, SIDE, TOP |
 | nose_0 | nose-paper-L | 52 | FRONT, SIDE, TOP |
 | nose_0 | nose-paper-R | 52 | FRONT, SIDE, TOP |

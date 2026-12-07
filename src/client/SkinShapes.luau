@@ -148,7 +148,7 @@ function SkinShapes.wear(model, id)
 			if part.Parent ~= appearance then continue end -- rebuilt while the pieces loaded
 			local copy = part:Clone()
 			for _, child in copy:GetChildren() do if child:IsA("WeldConstraint") then child:Destroy() end end
-			copy.Name = "Skin" .. part.Name -- "SkinBooster-boost_twin-paper-L": PlaneLooks finds the piece's printed copy by name
+			copy.Name = "Skin" .. part.Name -- "SkinBooster-boost_twin-labels": PlaneLooks finds the piece's printed copy by name
 			copy:SetAttribute("SkinPiece", true)
 			copy.LocalTransparencyModifier = 0
 			part.LocalTransparencyModifier = 1

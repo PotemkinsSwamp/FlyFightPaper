@@ -1510,6 +1510,11 @@ Back to [HOME](../HOME.md)
   `tools/keep_screen_awake.ps1` himself, sends "go", then clicks the Studio window; ask Windows which window is in
   front before starting the Play. The same day Windows' virus guard refused a new PowerShell script whose `Add-Type`
   held only `GetForegroundWindow` and `GetLastInputInfo` ("contains a virus"): use a script that already runs.
+- **Take a skin copy out at its source (2026-12-07, the old boosters' 15).** `upload_paper.py sheet meshes` writes
+  `config/skin-pieces.json` afresh from `planes/skin-sheet/uploads.json`, and `upload_paper.py sheet` uploads every
+  name in that folder's `manifest.json` or with an `.fbx` there that has no record. So a copy removed only from the
+  config comes back, or is uploaded again. Remove its record, its manifest entry and its files, then run
+  `tools/generate_config.py` and `tools/art/skin_looks.py` (the stored looks follow the config).
 
 ## Cosmetic releases (2026-11-18)
 - For a completed skin, check its card, the textured plane in Customize, the current acquisition path, Wear, and the plane after launch. Shark Jet had a working catalog row and could grant Water Spray before its body existed. For a trail, check its saved ID against the renderer and its route from a normal player account. The Studio selector draws effects that players can have no way to acquire.
