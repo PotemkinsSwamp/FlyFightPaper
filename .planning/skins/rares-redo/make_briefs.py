@@ -256,6 +256,21 @@ JOBS["graffiti-wall-bright-b"] = (BRIGHT +
     "of colour that fade into each other where they overlap, with splatter bursts, lines of dots and long paint "
     "runs over them. No black outlines; the brightness comes from colour laid on colour." + RULES + SAFE + DONE)
 
+# Wall A picked (Alan 2026-12-06: "wall a is better"). Its safety fix before upload: two teal stair-step shapes could be
+# read as a pair of bolts on the flat picture; one becomes a straight bar.
+JOBS["graffiti-wall-bright-a2"] = (NO_TOOLS +
+    "The attached picture is a painting of a bright spray-painted graffiti wall, printed on a paper plane in a Roblox "
+    "game. Repaint the SAME picture: same size, same colours, same thick black sprayed outlines, shine lines, drop "
+    "shadows, drips and speckle, every shape kept exactly where it is, with exactly ONE change.\n\n"
+    "There are two turquoise-green stair-step shapes. Keep the upper-left one as it is. The OTHER one, in the lower "
+    "centre-right (below the red dripping shape, running from the middle of the picture towards the right edge), "
+    "becomes a straight, fat, slightly tilted bar with one blunt end and one rounded end: no steps, no zigzag, no "
+    "bends, no arrowhead. Same turquoise-green colour fade, black outline, white shine line and drop shadow as "
+    "before, filling about the same area.\n\n"
+    "Everything else stays as in the attached picture. No letters, no numbers, no words, no stars, no hearts, no "
+    "faces, no rings, no pair of round shapes, no two matching zigzag or stair-step shapes anywhere."
+    + SAFE + DONE)
+
 if __name__ == "__main__":
     for job, text in JOBS.items():
         (HERE / f"brief-{job}.txt").write_text(text, encoding="utf-8")
