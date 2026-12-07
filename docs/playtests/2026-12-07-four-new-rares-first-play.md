@@ -12,7 +12,8 @@
 Nothing said yet about Graffiti's cloud in the real game, Cherry Blossom's glow, Treasure Map, or the four new cards in
 the Skins tab.
 
-## Note 1 fixed the same night (Claude's two muted Plays, build `809290aa4`; his look still to come)
+## Note 1 fixed the same night (Claude's two muted Plays, build `809290aa4`); Alan's OK
+**Alan, after his own look in Play, asked whether the undersides look right: "Looks good"** (2026-12-07).
 His yes to the beats is in the [decision note](../decisions/2026-12-06-skin-ladder-and-next-skins.md). What the Plays
 showed:
 - **Every Rare moves underneath**, all but the words (Comic Book's POW, ZAP, SLAM; Graffiti's letters and clouds). Read

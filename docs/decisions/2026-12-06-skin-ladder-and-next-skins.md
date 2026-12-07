@@ -132,7 +132,8 @@
   that moves in step, as if the ink soaked through the paper; words stay on top only (Comic Book's POW, ZAP, SLAM;
   Graffiti's letters and clouds), since they would read backwards from below; a planet or compass needle turns the
   other way round seen from below; the body's upright sides stay still. He was offered words underneath too and
-  took the plain yes.
+  took the plain yes. Built, and OK'd by him in Play the same night: "Looks good"
+  ([playtest](../playtests/2026-12-07-four-new-rares-first-play.md)).
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
   Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
   Commons and the Rares.
