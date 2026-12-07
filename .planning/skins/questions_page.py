@@ -30,8 +30,8 @@ PAGES = {
             ("design", (80, 560, 620, 920), "GLOWS: nose tip and visor", []),
             ("sheet", (225, 250, 335, 310), "GLOWS: the side vents", []),
             ("design", (1040, 40, 1540, 380), "THE SPARKS: a trail idea", []),
-        ], "The orange nose tip, the visor and the four vents on each side glow, as your picture shows. The silver shoulder plates are real raised "
-           "pieces; rivets and panel lines are painted. The sparks behind the tail are an idea for its trail, not part of this model."),
+        ], "The orange nose tip, the visor and the four vents on each side glow, as your picture shows. Every plate drawn "
+           "on top of another is a real raised piece (your note); only rivets and flush panel lines are painted. The sparks behind the tail are an idea for its trail, not part of this model."),
     ]),
     "pirate": ("Pirate: where the pictures disagree, and my pick for each", [
         ("Q1. How tall are the sails? The sheet drew them smaller than your picture.", [
@@ -56,7 +56,7 @@ PAGES = {
             ("design", (1120, 30, 1600, 400), "THE COINS: a trail idea", []),
         ], "The sails are set across the body and belly forward, as your picture and the top view draw them; the side view turns them to face "
            "you, which cannot be true at the same time, so it is not built. Sails and flag are solid cloth with real thickness. The gold edging "
-           "and its rivets are painted. The coins are an idea for its trail, not part of this model."),
+           "is real raised strips (your note); planks and rivets are painted. The coins are an idea for its trail, not part of this model."),
     ]),
 }
 

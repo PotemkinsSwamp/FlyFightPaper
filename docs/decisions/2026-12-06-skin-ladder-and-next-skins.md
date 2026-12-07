@@ -259,6 +259,15 @@
   starts before his yes. Both working piece maps are written (`.planning/skins/mech/measure/make_map.py`, 9 pieces, 11
   built parts; `.planning/skins/pirate/measure/make_map.py`, 10 pieces, 14 built parts; counts pass); cards whose
   numbers hang on his answers say PENDING ALAN, and heights still unsettled say TO READ.
+- **Layered parts are real layers** (Alan, 2026-12-07, on seeing the Mech's page): "some of these skins have layers
+  of things". The Rocket "was mostly texture, which is usually okay if we can get away with it", but "we didn't get
+  away with it because the rocket ship had plates ... bolted together ... it should feel like the plates are layered
+  on top of each other". "The mech ... is really going to suffer from this if you use a lot of texture." So for every
+  skin: each part the picture draws on top of another (plates, bands, brackets, edging, housings) is a raised piece
+  with real thickness; paint alone is for flat pattern. The lists for the Mech (about 40 slabs, about 560 triangles)
+  and the Pirate (about 20 gold strips, about 300) are in their piece maps' notes, told to him, not yet traced.
+  Claude's proposals, not his words: rivets and fine seams in the bump picture; the Rocket's bands and plates raised
+  the same way afterwards (offered, not asked for).
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

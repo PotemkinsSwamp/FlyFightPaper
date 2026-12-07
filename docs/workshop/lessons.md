@@ -460,6 +460,8 @@ mistake would be easy to make twice.
   2026-12-07): the sheet's artist shrank the Mech's piston struts to a ball with a gold band, and drew the Pirate's
   sails two thirds the size, its flag small and its yards gold. Those go to Alan as picture-against-sheet questions;
   compare sizes against a part both pictures share (the fins), and measure before writing a number on his page.
+  (12) Parts a design draws stacked on each other (bolted plates, bands, edging) are raised pieces, not paint
+  (Alan, 2026-12-07): the Rocket's painted plates read as texture. List them with the piece map, before the build.
 - **Painting a model from an AI model sheet** (2026-11-14, `tools/art/sheet_model.py`): the sheet's views never line
   up exactly, so blending two views on one spot (by its normal) turns teeth and belly into noise; paint each spot from
   one view and cross-fade only in a thin band where two tie (a hard per-triangle switch leaves a zig-zag). A depth test

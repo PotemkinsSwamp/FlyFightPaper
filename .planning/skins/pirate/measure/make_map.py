@@ -97,7 +97,8 @@ MAP = {
     "questions": [
         "ASKED 2026-12-07, not answered. Q1: how tall the sails are (his picture: nearly as tall as the fins; the sheet: about two thirds in the three-quarter view, half in the side view). My pick: his picture's. Q2: the flag and the yards (his picture: a big black flag, wooden yards with white ties; the sheet: a small flag, gold yards). My pick: his picture's.",
         "Carried over from the Rocket's and the Bumblebee's rulings (told to him on the questions page): a whole shape that replaces the plane and is what gets hit; the two tail fins side by side at the top view's place, one shape, leaning out 8 degrees; main wings flat and level; two deck rails with a groove.",
-        "Told, not asked: the sails are set across the body and belly forward (his picture and the top view); sails and flag are solid cloth with real thickness; the gold edging and rivets are paint; the coins in his picture are a trail idea.",
+        "Told, not asked: the sails are set across the body and belly forward (his picture and the top view); sails and flag are solid cloth with real thickness; the coins in his picture are a trail idea.",
+        "LAYERS (Alan, 2026-12-07: parts drawn stacked on each other are real raised layers, never only paint; the Rocket fell short there). Piece 10 is NOT all paint: before the build, trace each of these as its own numbered piece (3 to 5 thick), told to Alan first. The gold nose cap with its riveted band, over the hull's point; the gold strip along each wing's front edge and back edge and the bracket at each tip, top and underside; the gold strip up each fin's front edge and along its top. Stay paint: the planks (their seams and grain in the bump picture) and the rivets. About 20 strips, about 300 triangles.",
     ],
     "exceptions": [
         {"view": "side", "box": [456, 152, 514, 264], "governs": "top",
