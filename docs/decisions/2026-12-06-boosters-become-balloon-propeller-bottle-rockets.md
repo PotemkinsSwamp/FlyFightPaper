@@ -31,6 +31,9 @@
     will be just kind of unrealistic"); the soda level inside drops with the tank (see-through bottles; if Roblox's
     transparency sorting flickers, frosted bottles instead).
   - Sprays and jets are Roblox particle emitters, replacing today's plain boost trail; frame rate measured with 12 planes.
+  - **The bottles' soda is a gush, not a trail (Alan, 2026-12-07, on the bottles' preview):** "a gush of soda coming out,
+    not too much it shouldnt be like a trail". A short burst at the necks, small; nothing long streaming behind the
+    plane. Its size and how long it lasts are not set: shown to Alan as a 3D preview with numbers before it is built.
   - Each booster gets its own boost sound: three licensed choices each for Alan.
 - **Skins (Alan):** the skin's pattern goes on the balloon, the bottle labels, the propeller, the wooden stick and the
   blue strap; the straw, binder clip, rubber band, bottles, caps, fins, tape and soda keep their own colours.
