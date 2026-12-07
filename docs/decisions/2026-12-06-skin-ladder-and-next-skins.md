@@ -114,6 +114,12 @@
   at once thinning out left to right revealing the letters". Built so (his video OK pending): the cloud swells in from
   the word's left end, hides the word, then travels on to the right as it thins, uncovering the letters one after
   another (`slide` on the cloud's layer, `src/shared/SkinMotion.luau`).
+- **Not sliding: disappearing** (Alan, same day, on the cloud that travelled right): "No, you're sliding the cloud
+  away. The cloud is supposed to slowly disappear ... the cloud is supposed to progressively disappear." Built so
+  (his video OK pending): the cloud is one puff a letter, cut from one cloud shaped to the whole word. The puffs come
+  on left to right and hide the word; then they fade out one after another from the left, so the cloud stays where it
+  is and disappears along the word. The three words now take 15 seconds a round (was 12). The sliding code was taken
+  out again; Graffiti has 26 layers (13 letters, 13 puffs).
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
   Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
   Commons and the Rares.

@@ -416,17 +416,19 @@ def cherry_blossom():
         c, a = scatter(petals, N, count, lo, hi, seed); c = c * np.array([1, 0.84, 0.9], np.float32)   # a deeper pink: pale petals read as white blobs
         save("cherry_blossom-" + name, squash(c), squash(a))
 
-GRAFFITI = (("fly", 1, 0.2), ("fight", 2, 4.1), ("paper", 2, 8.0))                          # word, its middle letter (from 0), when it starts
+LOOP = 15                                                                                  # seconds for the three words, then round again
+GRAFFITI = (("fly", 1, 0.2), ("fight", 2, 5.2), ("paper", 2, 10.2))                         # word, its middle letter (from 0), when it starts
 RISE = 0.25                                                                                # a letter comes in this fast, hidden under its word's paint cloud
 HEIGHT, ROOM = 2.4, 0.84                                                                    # a tall letter's full height in studs; a letter's share of its picture (the rest is haze)
 def graffiti():
     """Spray paint on a plain concrete wall (third try, 2026-12-06; Alan: "it would look better if it looked like graffti
     was being sprayed on the skin in real time saying things like "Fly" "Fight" "Paper""). Codex painted the wall and
     the thirteen letters alone (three rows, one word each). A cloud of spray paint in the word's colour billows up over
-    the word from its left end and hides it while the letters come in underneath; then the cloud travels on to the
-    right, thinning, and uncovers the letters one after another (Alan: "you dont see the words cause theres a cloud of
-    spray paint and then it fades and the words are there", then "the cloud needs to travel from left to right
-    revealing the word progressively"); the word holds and fades, then the next word starts. Where a
+    the word from its left end and hides it while the letters come in underneath; then the cloud stays where it is and
+    slowly disappears from left to right, uncovering the letters one after another (Alan: "you dont see the words cause
+    theres a cloud of spray paint and then it fades and the words are there", "revealing the word progressively not all
+    at once", "the cloud is supposed to progressively disappear", not slide). The cloud is one puff a letter, cut from
+    one cloud shaped to the whole word; the word holds and fades, then the next word starts. Where a
     word goes is fitted to each plane (graffiti_fit.py: whole words on every wings + body pair, a new place each time);
     the letters' sizes and offsets from the painted sheet go to that fit and into config/skin-motion.json."""
     import json, os, graffiti_fit
@@ -445,7 +447,7 @@ def graffiti():
         graffiti_fit.fit({w: {"centre": v["centre"], "letters": v["letters"]} for w, v in words.items()})
     layers = []
     for number, (word, v) in enumerate(words.items(), 1):
-        row, L, n = v["row"], v["letters"], len(word); times = [v["start"] + 0.6 + 0.05 * i for i in range(n)]; end = v["start"] + 3.45
+        row, L, n = v["row"], v["letters"], len(word); times = [v["start"] + 0.45 + 0.12 * i for i in range(n)]; end = v["start"] + 4.3
         x0, z0, tilt, size, opened, first, last = fits["wings_0"]["body_standard"]["words"][word][0]   # the starter plane's first place: where a plane the game cannot fit shows it
         offs = [[round(l[0], 3), round(l[1], 3), i + 1] for i, l in enumerate(L)]         # each letter: offset from the middle letter at full size, its number
         out_ = lambda o: -opened if o[2] < first else opened if o[2] > last else 0
@@ -460,13 +462,14 @@ def graffiti():
             haze = np.clip(ndimage.gaussian_filter(la, 7) * 2.2, 0, 1) * 0.8 * (0.75 + 0.25 * rng.random(la.shape)) * edge
             out = la + (1 - la) * haze
             save("graffiti-" + name, (lc * la[..., None] + dark * (haze * (1 - la))[..., None]) / np.maximum(out, 1e-4)[..., None], out)
-            layers.append({"name": name, "kind": "spray", "word": word, "n": number, "size": round(float(per * max(q.shape[:2]) / ROOM), 3), "loop": 12,
+            layers.append({"name": name, "kind": "spray", "word": word, "n": number, "size": round(float(per * max(q.shape[:2]) / ROOM), 3), "loop": LOOP,
                            "at": [round(times[i], 2)], "spots": [spots[i]], "offs": [offs[i]], "rise": RISE, "grow": [1, 1], "solid": [0, 1],
                            "hold": round(end - times[i] - RISE, 2), "fade": 0.5})
         # The word's paint cloud: shaped to the word itself (its letters, swollen and blurred), solid over every letter,
-        # lumpy at its edge, with fine specks thrown out round it. It swells in from the word's left end, hides the word,
-        # then travels off to the right as it thins, uncovering the letters left to right.
-        M, C = 1.2, 512                                                                     # studs of cloud beyond the letters; the picture's width in px
+        # lumpy at its edge, with fine specks thrown out round it. It is cut into one puff a letter, each reaching a little
+        # over its neighbours: the puffs come on left to right, hide the word, and then fade out one after another from
+        # the left, so the cloud stays put and disappears along the word.
+        M, C = 1.2, 640                                                                     # studs of cloud beyond the letters; the whole cloud's width in px
         lo = min(l[0] - l[2] / 2 for l in L); hi = max(l[0] + l[2] / 2 for l in L); top = min(l[1] - l[3] / 2 for l in L); bot = max(l[1] + l[3] / 2 for l in L)
         cx, cy, side = (lo + hi) / 2, (top + bot) / 2, hi - lo + 2 * M; pps = C / side
         union = Image.new("L", (C, C), 0)
@@ -474,19 +477,24 @@ def graffiti():
             box = per * max(q.shape[:2]) / ROOM * pps; one = Image.fromarray((alone(q, 256, ROOM)[1] * 255).astype(np.uint8)).resize((round(box), round(box)), Image.LANCZOS)
             at_ = (round(C / 2 + (l[0] - cx) * pps - box / 2), round(C / 2 + (l[1] - cy) * pps - box / 2)); union.paste(Image.fromarray(np.maximum(np.asarray(union.crop((at_[0], at_[1], at_[0] + one.width, at_[1] + one.height))), np.asarray(one))), at_)
         body = ndimage.gaussian_filter(ndimage.maximum_filter(np.asarray(union, np.float32) / 255, size=round(0.55 * pps)), 0.33 * pps)
-        lumps = tnoise(C, C, 0.8 * pps, 300 + number); x, y = sprite(C)
+        lumps = tnoise(C, C, 0.8 * pps, 300 + number)
         puff = np.clip((body - 0.55 * (1 - lumps) * (1 - body)) * 2.4, 0, 1)
         specks = np.clip(ndimage.gaussian_filter((rng.random((C, C)) < 0.04).astype(np.float32), 1.1) * 3.5, 0, 1) * np.clip(ndimage.gaussian_filter(body, 0.5 * pps) * 1.6, 0, 1)
-        alpha = np.clip(puff + 0.6 * specks * (1 - puff), 0, 1) * step(1.0, 0.95, np.maximum(np.abs(x), np.abs(y)))
-        pale = 0.12 + 0.4 * tnoise(C, C, 0.6 * pps, 400 + number)                            # lighter and deeper billows, so it reads as a cloud and not a flat blob
-        save("graffiti-mist-" + word, mix(np.ones((C, C, 3), np.float32) * hue, np.ones((C, C, 3), np.float32), pale), alpha)
-        off = [round(cx, 3), round(cy, 3), v["centre"] + 1]
-        spot = [round(x0 + (off[0] * size + out_(off)) * c - off[1] * size * s_, 3), round(z0 + (off[0] * size + out_(off)) * s_ + off[1] * size * c, 3), tilt, size]
-        layers.append({"name": "mist-" + word, "kind": "spray", "word": word, "n": number, "size": round(float(side), 3), "loop": 12, "at": [round(v["start"], 2)],
-                       "spots": [spot], "offs": [off], "slide": [round(float(-(hi - lo) / 2), 3), round(float(hi - lo + 1.0), 3)],
-                       "rise": 0.7, "grow": [0.35, 1], "solid": [0, 1], "hold": 0.35, "fade": 1.6})
+        alpha = np.clip(puff + 0.6 * specks * (1 - puff), 0, 1)
+        colour = mix(np.ones((C, C, 3), np.float32) * hue, np.ones((C, C, 3), np.float32), 0.12 + 0.4 * tnoise(C, C, 0.6 * pps, 400 + number))   # lighter and deeper billows: a cloud, not a flat blob
+        P = HEIGHT + 2 * M; half = round(P * pps / 2); x, y = sprite(256); rim = step(1.0, 0.94, np.maximum(np.abs(x), np.abs(y)))   # a puff's own square, see-through at its edge
+        pad = lambda a: np.pad(a, [(half, half), (half, half)] + [(0, 0)] * (a.ndim - 2))
+        across = ((np.arange(C) + 0.5 - C / 2) / pps + cx)[None, :] + 0.9 * (tnoise(C, C, 0.9 * pps, 500 + number) - 0.5)   # each pixel's place along the word, studs, pushed about so a puff's sides are lumpy, not straight
+        for i, l in enumerate(L):
+            left = 1 if i == 0 else step(l[0] - l[2] / 2 - 1.1, l[0] - l[2] / 2 - 0.2, across)   # whole over its own letter, thinning over its neighbours; the word's two ends stay whole
+            right = 1 if i == n - 1 else step(l[0] + l[2] / 2 + 1.1, l[0] + l[2] / 2 + 0.2, across)
+            px_, py_ = round(C / 2 + (l[0] - cx) * pps) + half, round(C / 2 + (l[1] - cy) * pps) + half
+            crop = lambda a: np.asarray(Image.fromarray((np.clip(pad(a)[py_ - half:py_ + half, px_ - half:px_ + half], 0, 1) * 255 + 0.5).astype(np.uint8)).resize((256, 256), Image.LANCZOS), np.float32) / 255
+            save("graffiti-mist-%s-%d" % (word, i + 1), crop(colour), crop(alpha * left * right) * rim)
+            layers.append({"name": "mist-%s-%d" % (word, i + 1), "kind": "spray", "word": word, "n": number, "size": round(P, 3), "loop": LOOP, "at": [round(v["start"] + 0.12 * i, 2)],
+                           "spots": [spots[i]], "offs": [offs[i]], "rise": 0.45, "grow": [0.6, 1], "solid": [0, 1], "hold": round(0.75 + 0.18 * i, 2), "fade": 0.9})
     cfg = ROOT_CFG.read_text(encoding="utf-8"); i = cfg.index('"graffiti": {'); j = cfg.index("\n    }", i) + 6
-    block = '"graffiti": {\n      "seconds": 12,\n      "layers": [\n' + ",\n".join("        " + json.dumps(l) for l in layers) + "\n      ]\n    }"
+    block = '"graffiti": {\n      "seconds": %d,\n      "layers": [\n' % LOOP + ",\n".join("        " + json.dumps(l) for l in layers) + "\n      ]\n    }"
     ROOT_CFG.write_text(cfg[:i] + block + cfg[j:], encoding="utf-8"); json.loads(ROOT_CFG.read_text(encoding="utf-8")); print("config/skin-motion.json graffiti:", len(layers), "layers")
 
 SKINS = dict(lava=lava, galaxy=galaxy, slime=slime, holographic=holographic, glitch=glitch, thunderstorm=thunderstorm,

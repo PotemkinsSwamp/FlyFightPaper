@@ -18,9 +18,9 @@ for skin, spec in sm.SPEC["skins"].items():
 fitrows = []                                                                     # Graffiti's words on three planes: { layer, time, wings, body, side, seed, map, solid, glow }
 for wings, body in (("wings_0", "body_standard"), ("wings_4", "body_heavy_mk2"), ("wings_1", "body_heavy")):
     for i, layer in enumerate(sm.SPEC["skins"]["graffiti"]["layers"], 1):
-        if layer["name"] not in ("fly-1", "fight-3", "paper-5", "mist-fight"): continue
+        if layer["name"] not in ("fly-1", "fight-3", "paper-5", "mist-fight-3"): continue
         for side in (0, 1, -1):
-            for seed, t in ((3, round(layer["at"][0] + 0.5, 4)), (11, round(layer["at"][-1] + 12.3, 4))):
+            for seed, t in ((3, round(layer["at"][0] + 0.5, 4)), (11, round(layer["at"][-1] + layer["loop"] + 0.3, 4))):
                 m, solid, g = sm.state(layer, t, sm.FITS[wings][body], side, seed)
                 fitrows.append('{ %d, %s, "%s", "%s", %d, %d, %s }' % (i, repr(t), wings, body, side, seed, ", ".join("%.7f" % x for x in (m[0] + m[1] + [solid, g]))))
 base = ['{ "%s", %s, %.7f }' % (skin, repr(t), sm.glow(spec.get("glow"), t)) for skin, spec in sm.SPEC["skins"].items() for t in (0.4, 2.65)]

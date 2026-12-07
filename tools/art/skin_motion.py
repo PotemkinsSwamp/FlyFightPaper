@@ -82,16 +82,13 @@ def state(layer, t, fit=None, side=0, seed=0):
         i, s = since(layer, t); rise, hold, fade = layer["rise"], layer.get("hold", 0), layer.get("fade", 0)
         if i is None or s >= rise + hold + fade: return None, 0.0, 0.0
         e = 1 - (1 - min(1, s / rise)) ** 2; s0, s1 = layer["solid"]; g0, g1 = layer["grow"]
-        out = (s - rise - hold) / fade if s > rise + hold else 0; slide = layer.get("slide")   # slide = [from, to], studs along the word: a cloud that travels across it
-        solid = s0 + (s1 - s0) * e if s < rise else s1 if s < rise + hold else s1 * (1 - (out * out if slide else out))
+        solid = s0 + (s1 - s0) * e if s < rise else s1 if s < rise + hold else s1 * (1 - (s - rise - hold) / fade)
         if solid <= 0: return None, 0.0, 0.0
-        along = slide[0] * (1 - e) + slide[1] * out if slide else 0
         n = i % len(layer["spots"]); spot = layer["spots"][n]; x, z, turn = spot[:3]; size = spot[3] if len(spot) > 3 else 1
-        x, z = x + along * size * math.cos(math.radians(turn)), z + along * size * math.sin(math.radians(turn))
         places = fit and layer.get("word") and fit["words"].get(layer["word"])
         if places:                                                                 # this plane's own place for the word, a new one each time round (graffiti_fit.py)
             w = places[(seed + int(t // layer["loop"]) * 7 + layer["n"] * 3) % len(places)]; off = layer["offs"][n]
-            dx = (off[0] + along) * w[3] + (-w[4] if off[2] < w[5] else w[4] if off[2] > w[6] else 0); dz = off[1] * w[3]
+            dx = off[0] * w[3] + (-w[4] if off[2] < w[5] else w[4] if off[2] > w[6] else 0); dz = off[1] * w[3]
             c, sn = math.cos(math.radians(w[2])), math.sin(math.radians(w[2]))
             x, z, turn, size = w[0] + dx * c - dz * sn, w[1] + dx * sn + dz * c, w[2], w[3]
             if side:                                                               # on a wing piece: back to where the sheet has that spot of the wing

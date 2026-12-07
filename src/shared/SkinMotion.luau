@@ -122,25 +122,20 @@ function SkinMotion.state(layer, t, fit, side, seed)
 			g * (s >= hit and math.exp(-(s - hit) / 0.22) or 0)
 	end
 	if kind == "spray" then -- a picture sprayed on at one of its spots: puffs in over `rise`, holds, fades (graffiti)
-		-- With `slide` = { from, to } (studs along the word) it comes in from `from`, sits on its spot through `hold` and
-		-- leaves towards `to` as it thins: a paint cloud travelling across a word, uncovering its letters in turn.
 		local rise, hold, fade = layer.rise, layer.hold or 0, layer.fade or 0
 		if s >= rise + hold + fade then return nil end
 		local e = 1 - (1 - math.min(1, s / rise)) ^ 2
-		local out, slide = if s > rise + hold then (s - rise - hold) / fade else 0, layer.slide
 		local solid = if s < rise then layer.solid[1] + (layer.solid[2] - layer.solid[1]) * e
 			elseif s < rise + hold then layer.solid[2]
-			else layer.solid[2] * (1 - (if slide then out * out else out)) -- a travelling cloud stays thick longer
+			else layer.solid[2] * (1 - (s - rise - hold) / fade)
 		if solid <= 0 then return nil end
-		local along = if slide then slide[1] * (1 - e) + slide[2] * out else 0
 		local n = (i - 1) % #layer.spots + 1
 		local spot = layer.spots[n]
 		local x, z, deg, size = spot[1], spot[2], spot[3], spot[4] or 1
-		x, z = x + along * size * math.cos(math.rad(deg)), z + along * size * math.sin(math.rad(deg))
 		local places = fit and layer.word and fit.words[layer.word]
 		if places and #places > 0 then -- this plane's own place for the word, a new one each time round (tools/art/graffiti_fit.py)
 			local w, off = places[(seed + math.floor(t / layer.loop) * 7 + layer.n * 3) % #places + 1], layer.offs[n]
-			local dx, dz = (off[1] + along) * w[4] + (if off[3] < w[6] then -w[5] elseif off[3] > w[7] then w[5] else 0), off[2] * w[4]
+			local dx, dz = off[1] * w[4] + (if off[3] < w[6] then -w[5] elseif off[3] > w[7] then w[5] else 0), off[2] * w[4]
 			local cos, sin = math.cos(math.rad(w[3])), math.sin(math.rad(w[3]))
 			x, z, deg, size = w[1] + dx * cos - dz * sin, w[2] + dx * sin + dz * cos, w[3], w[4]
 			if side ~= 0 then -- on a wing piece: back to where the sheet has that spot of the wing
