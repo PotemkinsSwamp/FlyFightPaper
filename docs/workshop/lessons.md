@@ -456,6 +456,10 @@ mistake would be easy to make twice.
   from the body and its bands go soft; a file the paint script imports runs inside Blender, which has numpy and no
   scipy; a piece the side view draws off the middle line stands ahead of or behind its drawing (the near fin 26
   behind): build it at the top view's place and read its paint that far along.
+  (11) Before measuring a sheet, lay it beside the approved picture piece by piece (the Mech and the Pirate,
+  2026-12-07): the sheet's artist shrank the Mech's piston struts to a ball with a gold band, and drew the Pirate's
+  sails two thirds the size, its flag small and its yards gold. Those go to Alan as picture-against-sheet questions;
+  compare sizes against a part both pictures share (the fins), and measure before writing a number on his page.
 - **Painting a model from an AI model sheet** (2026-11-14, `tools/art/sheet_model.py`): the sheet's views never line
   up exactly, so blending two views on one spot (by its normal) turns teeth and belly into noise; paint each spot from
   one view and cross-fade only in a thin band where two tie (a hard per-triangle switch leaves a zig-zag). A depth test
