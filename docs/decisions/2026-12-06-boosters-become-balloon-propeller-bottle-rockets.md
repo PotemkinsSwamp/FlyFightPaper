@@ -63,6 +63,9 @@
   from the belly and every tail (0.18 and 0.23 on the Courier Fold and Cardboard Gunship, 0.07 on the Toilet Roll);
   on the Classic, Swift and Racing Folds the tails leave room for only 0.04, so a 0.10 to 0.12 gap stays at the
   strap's back edge, as in the preview Alan OK'd. Whole-shape skins are not checked yet: that needs the pieces in Studio.
+- **Shots and crashes (Alan, 2026-12-06):** the Propeller Booster counts as part of the plane the way today's boosters
+  do: its sticks, strap, tape, wire, the tight band and the propeller in its resting pose can be hit and can crash; the
+  two bands that are not showing do not count.
 
 ## Why
 Alan, on the product pictures: "what are those things? They do not look like something that gives boost"
