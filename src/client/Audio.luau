@@ -113,13 +113,13 @@ local definitions={
  -- Balloon "Jet Boots Pneumatic Air Hisses 1" while its jet blows; Propeller "Toy Car Starts And Stops 2" from its
  -- start-up half a second in ("that startup"), which then runs the 7 s tank out; Twin Bottle Rockets the first half
  -- second of "Water Hose Gun 3" with each gush. Loudness: Claude's numbers from their measured loudness (peaks 184,
- -- 140 and 197 against the coin ding's 200), under the weapons. Alan, hearing them in his Play (2026-12-07): slightly too loud; he sets them with the dev panel
- -- (Audio.level, below).
+ -- 140 and 197 against the coin ding's 200), under the weapons (0.4 / 0.45 / 0.4), were too loud. Alan set them by ear in his Play with the dev panel (Audio.level,
+ -- below), 2026-12-07: balloon 0.15, propeller 0.2, bottles 0.15.
  -- A boost's sound lasts as long as the boost (Alan, playing them, 2026-12-07), so the balloon's and the bottles' go
  -- round their recording's steady part (`loop`, measured in tenths of a second 2026-12-07). Bottles: a loud burst to
  -- 0.8 s, then an even spray to 3.2 s (it loops 1 to 3 s). Balloon: a hiss that dies away by 1.7 s, a quiet gap, a
  -- second burst; its steadiest stretch is 0.8 to 1.2 s, about a third as loud as its start.
- boostBalloon={9114887944,1,.4,3.9,start=.15,loop={.8,1.2}},boostPropeller={9120213846,1,.45,7,start=.5},boostBottles={9120560453,1,.4,.5,start=.1,loop={1,3}},
+ boostBalloon={9114887944,1,.15,3.9,start=.15,loop={.8,1.2}},boostPropeller={9120213846,1,.2,7,start=.5},boostBottles={9120560453,1,.15,.5,start=.1,loop={1,3}},
  ggClap={9114772106,1,1.6,.9},napPop={9113263758,1.8,1.5,.3},napSnore={9113861981,1,1.4,2.2},fold={9125724963,1.4,1.4,.5},
 }
 -- Sounds with a position are heard from that spot in the room (3D: louder and on that side when it's near you);
