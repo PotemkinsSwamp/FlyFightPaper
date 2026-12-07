@@ -95,25 +95,25 @@ piece(10, "back block: the hull's full-width block as tall as the rails, the fin
 piece(11, "shoulder housing: a dark block on the ledge under the shoulder plates, its top following their undersides; the ball plugs into its front; outside the hull's edge it comes down to the wing", "plate", 2,
       {"top": [[418, 600], [418, 706]], "side": [], "three_quarter": [[1440, 240]], "front": [], "bottom": []}, [93, 64, 43], note="93 long, 38.5 across, 52.5 tall at its outer step; the sizes here are along its own slanted axes, as `numbers` measures")
 # THE STACK (Alan, 2026-12-07, "Yes, that's it"): plates LIE ON the solid skin and on each other, touching; traced.py LOW, HIGH, SINK, LAP.
-piece(12, "wing plates, lying on the solid wing: on top the dark tip and the raised blue panel (low), the two silver band plates and the silver root plate (high: they reach over the low ones' edges); underneath, from the bottom view, the dark tip (low), the silver band and its strip (high). 8 a wing", "sheet", 16,
+piece(12, "wing plates, lying on the solid wing: on top the dark tip and the raised blue panel (low), the two silver band plates and the silver root band, one piece from the hull's side along the leading edge (high: they reach over the low ones' edges); underneath, from the bottom view, the dark tip (low), the silver band and its strip (high). 8 a wing", "sheet", 16,
       {"top": [[480, 490], [480, 816]], "side": [], "three_quarter": [[1540, 300]], "front": [], "bottom": [[1420, 500]]},
-      card(stacked(t.WING_PLATES, t.WING_STACK) + [(P, HEIGHT[lvl], lvl == "high") for _, lvl, P in t.WING_UNDER.values()]), count_in="spec")
+      card(stacked(t.WING_PLATES, t.WING_STACK) + [(P, t.UNDER_HIGH if lvl == "high" else t.UNDER_LOW, lvl == "high") for _, lvl, P in t.WING_UNDER.values()]), count_in="spec")
 piece(13, "fin plates, lying on both faces of the solid fin: the dark foot and the light front strip (low), the two silver band plates and the silver cap (high). 10 a fin", "sheet", 20,
       {"top": [], "side": [[515, 180]], "three_quarter": [[1470, 140]], "front": [], "bottom": []}, card(stacked(t.FIN_PLATES, t.FIN_STACK)), count_in="spec")
-piece(14, "nose plates: hood, panel and jaw lie on the nose's slope with the visor's glow set back between them (low); brow and cheek lie over their edges (high); the second silver strip lies on the wing's root corner. 6 a side", "sheet", 12,
+piece(14, "nose plates: hood, panel and jaw lie on the nose's slope with the visor's glow set back between them (low); brow and cheek lie over their edges, a thin silver sill frames the visor's lower edge (high). 6 a side", "sheet", 12,
       {"top": [[200, 665], [200, 641]], "side": [[150, 262]], "three_quarter": [[1250, 330]], "front": [], "bottom": []},
-      [67, 25, 7], count_in="spec")       # 15 wide seen from above, 25 along the slope they lie on; 4.7 thick (low) and 7.1 (high)
+      [67, 25, 7], count_in="spec")       # 15 wide seen from above, 25 along the wall they lie on; 4.1 thick (low) and 5.9 (high), about 1 more as `numbers` measures a plate bent over the nose's faces
 piece(15, "vent: a real pocket. The rail's outer wall is a skin 6 thick in four pieces round the opening; the rail's own wall at the bottom of the pocket is the orange light; five dark slats cross the opening flush with the wall's face, four slits between them. 9 a side", "sheet", 18,
       {"top": [], "side": [[272, 277]], "three_quarter": [[1370, 282]], "front": [], "bottom": []}, [39, 9.5, 2], count_in="spec",
       note="The sizes are a slat's (the median piece): 39 long across the opening and into the wall at both ends, 6 to 10 wide, 2 thick. The four wall pieces are 7 thick (6 and 1 sunk into the rail)")
-piece(16, "bolt heads: a low dome on every bolt the sheet draws, on top of whatever is highest at its spot: the top view's on the wing's top, the bottom view's underneath, a fin's on both faces", "tube", 143,
+piece(16, "bolt heads: a low dome on every bolt the sheet draws, on top of whatever is highest at its spot: the top view's on the wing's top, the bottom view's underneath, a fin's on both faces", "tube", 145,
       {"top": [[468, 812]], "side": [[547, 152]], "three_quarter": [], "front": [], "bottom": [[1437, 708]]}, [7.2, 6.3, 3.2], count_in="spec")       # drawn about 6 across; built 7 (5 for the small ones) so they read from the game camera
 piece(17, "pod band: the gold band round each pod's back half, a little proud of the silver", "tube", 2,
       {"top": [[330, 601], [330, 705]], "side": [[343, 292]], "three_quarter": [[1425, 268]], "front": [], "bottom": []}, [36.4, 35.2, 14])
 piece(18, "belly plates, from the bottom view: three centre plates in a row (the middle one lying over the ends of the other two), a silver cheek under each side of the nose, a silver plate under each wing root lying across the floor and the wing, the wing-root strip's twin", "sheet", 9,
       {"top": [], "side": [], "three_quarter": [], "front": [], "bottom": [[1300, 653], [1120, 676], [1385, 700], [1225, 716]]},
       card([(P + [(x, -y) for x, y in P[::-1] if y > 0.01], t.HIGH if n == "mid" else t.LOW, n == "mid") for n, P in t.BELLY.items()]
-           + [(t.CHEEK_UNDER["plate"], t.HIGH, False)] * 2 + [(t.ROOT_UNDER["plate"], t.HIGH, False)] * 2 + [(t.NOSE_PLATES["cheek_rear"][1], t.HIGH, False)] * 2), count_in="spec")
+           + [(t.CHEEK_UNDER["plate"], t.UNDER_HIGH, False)] * 2 + [(t.ROOT_UNDER["plate"], t.UNDER_HIGH, False)] * 2 + [(t.NOSE_PLATES["cheek_rear"][1], t.UNDER_HIGH, False)] * 2), count_in="spec")
 
 MAP = {
     "sheet": SHEET,
@@ -130,7 +130,7 @@ MAP = {
                           "note": "rough fit, one scale and square axes, to five landmarks (nose tip, both wing tips, both fins' top back corners): 25 to 75 px off, the sheet draws this view with strong perspective. For likeness only, never for sizes"}},
     "modules": {
         "body": {"pieces": [1, 7, 14], "views": ["three_quarter", "side", "top", "bottom", "front"]},
-        "wing": {"pieces": [2, 8, 12, 16], "views": ["three_quarter", "top", "bottom", "front"]},
+        "wing": {"pieces": [2, 8, 12], "views": ["three_quarter", "top", "bottom", "front"]},
         "belly": {"pieces": [18], "views": ["bottom"]},
         "rails": {"pieces": [3, 15], "views": ["three_quarter", "top", "side", "front"]},
         "tail": {"pieces": [4, 9, 10, 13], "views": ["three_quarter", "side", "top", "front"]},

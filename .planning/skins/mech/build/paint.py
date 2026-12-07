@@ -12,7 +12,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import traced as t
 
 col = lambda name: np.array(t.COLORS[name]) / 255.0
-SEAM, SEAM_W = 0.50, 1.1                                               # how dark a seam line is; its half width in sheet pixels
+FACE = lambda N: np.clip(0.80 + 0.75 * N[:, 2], 0.70, 1.55)[:, None]   # how light a face of the hull or a rail is: what faces up light slate, walls dark
+SEAM, SEAM_W = 0.50, 1.4                                               # how dark a seam line is; its half width in sheet pixels
 RAISED = set(t.WING_STACK["low"]) | set(t.WING_STACK["high"])
 SKIN = [(mat, P) for name, (mat, P) in t.WING_PLATES.items() if name not in RAISED]      # the wing's flat panels: paint
 TOP_SEAMS = [(p, q) for _, P in SKIN for p, q in zip(P, P[1:] + P[:1])]
@@ -41,10 +42,11 @@ VISOR = [(a, d - 4.0) if i < 2 else (a, d) for i, (a, d) in enumerate(VISOR)]   
 
 
 def glow_share(a, d, wall):
-    """0..1: how much of a spot is glow: the whole tip all round, then the visor: the nose's steep WALL under the hood's
-    edge, down to the jaw (the wall's own corner is its upper edge: painted to a traced line it came out ragged, whole-12)."""
+    """0..1: how much of a spot is glow: the whole tip all round, then, behind a dark bar, the visor's window: the nose's
+    steep WALL under the hood's edge, down to its silver sill (the wall's own corner is its upper edge: painted to a traced
+    line it came out ragged, whole-12). Returns the tip's share and the window's."""
     tip = np.mean([a + dx < t.GLOW_TIP for dx in (0, 1, -1)], 0)
-    return np.maximum(tip, (inside(a, d, VISOR) & wall).astype(float))
+    return tip, (inside(a, d, VISOR) & wall & (a > t.GLOW_TIP + t.VISOR_FRAME)).astype(float)
 
 
 def fire(share):
@@ -58,17 +60,24 @@ def paint(P, N, colour, ctx):
     lit = np.clip(0.86 + 0.30 * N[:, 2], 0.72, 1.16)[:, None]            # tops lighter, undersides a little darker
     if piece == "body":
         under = N[:, 2] < -0.5
-        colour[:] = col("hull") * np.where(under[:, None], 0.94, lit)    # the belly has its own design: not left in the dark
+        # the picture's metal is not one tone: light slate on what faces up, dark on the walls (measured: its darkest tenth 21,
+        # its middle 61, its lightest tenth 123; one flat tone read near-black: whole-13). The belly is slate: the bottom view's middle is 84.
+        colour[:] = col("hull") * np.where(under[:, None], 1.34, FACE(N))
+        frame = (N[:, 2] < 0.72) & (N[:, 2] > -0.2) & (a >= t.GLOW_TIP) & (a <= t.GLOW_TIP + t.VISOR_FRAME)
+        colour[frame] *= 0.55
         under = N[:, 2] < -0.5                                           # the belly: a seam down the middle, slanted seams across the outer strips
         seam = under & (a > t.GLOW_TIP + 8) & ((d < 0.7) | ((d > 24) & (np.abs((a + d * 0.6) % 58 - 29) > 28.2)) | ((a < 180) & (np.abs((a - d * 1.4) % 46 - 23) > 22.3)))
         colour[seam] *= 0.62
-        g = glow_share(a, d, (N[:, 2] > -0.2) & (N[:, 2] < 0.72))[:, None]      # the glowing tip and the visor on each side wall
+        tip, win = glow_share(a, d, (N[:, 2] > -0.2) & (N[:, 2] < 0.72))  # the gold tip; the visor's window on each side wall
         w = np.maximum(np.interp(a, *np.array(t.HALF).T), 1)
-        colour[:] = colour * (1 - g) + fire(d / w) * g
+        colour[:] = colour * (1 - tip[:, None]) + fire(d / w * 0.8) * tip[:, None]
+        top_edge = 0.5 + (a - 63.75) * 0.388; low_edge = 21.5 + (a - 66.5) * 0.11         # the window, from the hood's edge down to its sill
+        v = np.clip((d - top_edge) / np.maximum(low_edge - top_edge, 1e-6), 0, 1)
+        colour[:] = colour * (1 - win[:, None]) + fire(0.35 + 0.6 * np.abs(v - 0.45) * 2) * win[:, None]   # deeper orange than the tip, a hot streak along its middle
     elif piece == "rail" or piece.startswith("clad_"):
-        colour[:] = col("rail") * lit
-        cut = (np.abs((a - 230) % 62 - 31) > 30.2) & (a > 215)           # a thin dark line every 62 px: the rail's blocks
-        colour[cut] *= 0.5
+        colour[:] = col("rail") * FACE(N)
+        k = (a - 230) % 62; cut = ((k < 0.9) | (k > 61.1)) & (a > 215)   # a thin dark line every 62 px: the rail's blocks, each with a light front edge
+        colour[cut] *= 0.5; colour[(k > 0.9) & (k < 2.6) & (a > 215)] *= 1.3
         worn = (r < np.interp(a, *np.array(t.RAIL["top"]).T) + 2.2) & (N[:, 2] < 0.9)       # a light worn line along the beam's top edges, as the picture draws them
         colour[worn] *= 1.45
         if piece == "rail":                                              # the pocket's floor is the light: hot down the middle, orange at its rim
@@ -92,7 +101,7 @@ def paint(P, N, colour, ctx):
         colour[:] = col("blue") * np.clip(0.95 + 0.25 * np.abs(N[:, 1]), 0.85, 1.12)[:, None]
     elif piece in ("pod", "pod_band"):                                   # polished metal: light from above and a little ahead, one crisp shine
         Lg = np.array((-0.35, 0.45, 0.82)); f = np.clip(N @ (Lg / np.linalg.norm(Lg)), -1, 1)[:, None]
-        base = col("pod") * 0.80 if piece == "pod" else col("gold") * 0.92     # (the render's light washed both out to white: whole-10)
-        colour[:] = base * (0.36 + 0.64 * np.clip(0.5 + 0.5 * f, 0, 1) ** 1.6)
-        shine = np.clip((f - 0.93) / 0.05, 0, 1) * 0.7; colour[:] = colour * (1 - shine) + np.array((1.0, 1.0, 0.98)) * shine
+        base = col("pod") * 0.80 if piece == "pod" else col("gold")            # (the render's light washed both out to white: whole-10)
+        colour[:] = base * (0.36 + 0.64 * np.clip(0.5 + 0.5 * f, 0, 1) ** 1.6) if piece == "pod" else base * (0.62 + 0.42 * np.clip(0.5 + 0.5 * f, 0, 1))
+        shine = np.clip((f - 0.93) / 0.05, 0, 1) * (0.7 if piece == "pod" else 0.0); colour[:] = colour * (1 - shine) + np.array((1.0, 1.0, 0.98)) * shine     # no white blotch on the gold
     return colour

@@ -106,8 +106,7 @@
    "pieces": [
     2,
     8,
-    12,
-    16
+    12
    ],
    "views": [
     "three_quarter",
@@ -727,7 +726,7 @@
   },
   {
    "id": 12,
-   "name": "wing plates, lying on the solid wing: on top the dark tip and the raised blue panel (low), the two silver band plates and the silver root plate (high: they reach over the low ones' edges); underneath, from the bottom view, the dark tip (low), the silver band and its strip (high). 8 a wing",
+   "name": "wing plates, lying on the solid wing: on top the dark tip and the raised blue panel (low), the two silver band plates and the silver root band, one piece from the hull's side along the leading edge (high: they reach over the low ones' edges); underneath, from the bottom view, the dark tip (low), the silver band and its strip (high). 8 a wing",
    "kind": "sheet",
    "count": 16,
    "marks": {
@@ -758,8 +757,8 @@
    },
    "size": [
     65.9,
-    36.5,
-    5.8
+    37.8,
+    3.8
    ],
    "count_in": "spec"
   },
@@ -794,7 +793,7 @@
   },
   {
    "id": 14,
-   "name": "nose plates: hood, panel and jaw lie on the nose's slope with the visor's glow set back between them (low); brow and cheek lie over their edges (high); the second silver strip lies on the wing's root corner. 6 a side",
+   "name": "nose plates: hood, panel and jaw lie on the nose's slope with the visor's glow set back between them (low); brow and cheek lie over their edges, a thin silver sill frames the visor's lower edge (high). 6 a side",
    "kind": "sheet",
    "count": 12,
    "marks": {
@@ -864,7 +863,7 @@
    "id": 16,
    "name": "bolt heads: a low dome on every bolt the sheet draws, on top of whatever is highest at its spot: the top view's on the wing's top, the bottom view's underneath, a fin's on both faces",
    "kind": "tube",
-   "count": 143,
+   "count": 145,
    "marks": {
     "top": [
      [
@@ -961,9 +960,9 @@
     ]
    },
    "size": [
-    77.5,
+    79.0,
     45.8,
-    5.8
+    3.8
    ],
    "count_in": "spec"
   }

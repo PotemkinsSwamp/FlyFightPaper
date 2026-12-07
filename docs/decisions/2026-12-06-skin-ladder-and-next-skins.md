@@ -324,6 +324,29 @@
   plates down the middle, silver plates at the wing roots, the wings' undersides as that view draws them. This replaces
   "every blue panel its own raised slab": the flat blue panels are one skin with seam lines; only what sits on top of
   the blue is raised. His yes is the go for the Mech's rebuild.
+- **Mech, rebuilt as the approved stack and shown to Alan (2026-12-07, round 16;
+  `.planning/skins/mech/build/whole-16/mech-for-alan.jpg`).** His verdict is not in yet. How it is built
+  (`.planning/skins/mech/build/make_spec.py`, numbers in `measure/traced.py`): each wing and fin one solid blue piece,
+  thicker at the root (6 to 3.5 and 5 to 3.5 sheet pixels), its flat panels and seams painted; low plates (dark tip,
+  raised blue panel, fin foot and strip) sunk a little into it; high plates (silver bands, fin cap, the wing's root band)
+  reaching 3 pixels over their low neighbours' edges; a bolt head on whatever is highest at its spot. The vent is a real
+  pocket: the rail's outer wall is a skin 6 thick laid round the opening, the rail's own wall at the bottom is the light,
+  five dark slats cross it. The ball sits 274 to 322 along, against the rail, its back end in a housing whose top follows
+  the shoulder plates; the upper plate lies on the two lower ones. The bottom is the sheet's bottom view: three centre
+  plates (the middle one over the others' ends), silver cheeks, a silver plate under each wing root, the wing's underside
+  tip, band, seams and bolts. 240 closed pieces, 3,724 of 4,000 triangles; count and numbers pass; outline 0.90 from
+  above, 0.86 from the side (the side view is drawn oblique). **Claude's calls, his to reverse:** (1) the nose is a
+  nearly flat hood over steep side walls and the visor's glow is that wall (the top view draws the glow narrow, the
+  picture with the balls tall: a steep wall is both), with a dark bar between the gold tip and the window and a thin
+  silver sill under it; (2) the wing's root silver is ONE band from the hull's side along the leading edge, as the
+  picture with the balls draws it (the top view draws two pieces 15 apart: built so, they read as loose tiles); (3) the
+  underside's plates are thinner than the top's (1.4 and 2.6 against 2.4 and 4.6) and stop at the wing's edge, or they
+  hang below it; (4) the paint's tones are measured off the picture with the balls (body metal light slate on what faces
+  up, dark on the walls), no longer off his piston picture; (5) bolt heads are low domes (1.8 tall: taller ones read as
+  spikes edge-on). One independent look (round 13): ball and vent pass; its five fixes are in (flat dark body, visor not
+  a window, root silver in two pieces, underside bands hanging past the edge, orange ball band). Told to him as still
+  short: plain clean metal on the body and rails, duller bolts, a plain box under the shoulder plates and at the back,
+  slats over one pocket where the picture has four framed slots, a faceted ball.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

@@ -22,7 +22,7 @@ mx, my, mz, L = t.mx, t.my, t.mz, t.L
 REL = ".planning/skins/mech/build"
 C = lambda name: list(t.COLORS[name])
 P3 = lambda a, d, r: [mx(a), my(d), mz(r)]
-LOW, HIGH, SINK, LAP, EDGE = t.LOW, t.HIGH, t.SINK, t.LAP, t.EDGE
+LOW, HIGH, SINK, LAP = t.LOW, t.HIGH, t.SINK, t.LAP
 HOOK = {"paint": ["top"], "unseen": ["side", "front", "bottom", "top"]}      # no plain colour: paint.py paints it
 
 
@@ -156,7 +156,7 @@ wing_top = lambda a, d: (P3(a, d, t.WING_ROW - wt(d) / 2), [0.0, 0.0, 1.0])
 wing_bot = lambda a, d: (P3(a, d, t.WING_ROW + wt(d) / 2), [0.0, 0.0, -1.0])
 parts.append({"name": "wing", "map": 2, "kind": "sheet", "mirror": True, "smooth": False, "texel": 1.3, **HOOK,
               "points": [P3(a, d, t.WING_ROW) for a, d in wing_pts], "thick": [wt(d) / L for a, d in wing_pts]})
-FLUSH, LIP = offset(wing_pts, -0.3), offset(wing_pts, EDGE)        # a low plate stops at the wing's edge; a high one's lip reaches a little past it
+FLUSH = LIP = offset(wing_pts, -0.3)                               # every plate stops at the wing's own edge
 # 12 the plates lying on its top
 stack = []
 for name in t.WING_STACK["low"]:
@@ -169,7 +169,7 @@ studs("wing_rivet", t.WING_BOLTS_SMALL, wing_top, top_of(stack), *SMALL)
 # 12 and on its underside, as the bottom view draws them
 stack = []
 for name, (mat, lvl, P) in t.WING_UNDER.items():
-    high = lvl == "high"; P = clip(offset(P, LAP), LIP) if high else clip(P, FLUSH); hgt = (HIGH - (t.STEP if name in t.STEPPED["wing_under"] else 0)) if high else LOW
+    high = lvl == "high"; P = clip(offset(P, LAP), LIP) if high else clip(P, FLUSH); hgt = (t.UNDER_HIGH - (t.STEP if name in t.STEPPED["wing_under"] else 0)) if high else t.UNDER_LOW
     lay("wing_u_" + name, 12, P, wing_bot, mat, hgt); stack.append((P, hgt))
 studs("wing_u_bolt", t.WING_UNDER_BOLTS, wing_bot, top_of(stack), *BIG)
 studs("wing_u_rivet", t.WING_UNDER_BOLTS_SMALL, wing_bot, top_of(stack), *SMALL)
@@ -204,7 +204,7 @@ fin_pts = [(a, r + (5 if r > t.FIN_FOOT_ROW - 2 else 0)) for a, r in t.FIN]
 ft = lambda r: float(np.interp(r, [min(r for _, r in t.FIN), t.FIN_FOOT_ROW], t.FIN_T[::-1]))      # the skin's thickness at row r
 parts.append({"name": "fin", "map": 4, "kind": "sheet", "mirror": True, "smooth": False, **HOOK,
               "points": [F3(a, r) for a, r in fin_pts], "thick": [ft(r) / L for a, r in fin_pts]})
-FLUSH, LIP = offset(t.FIN, -0.3), offset(t.FIN, EDGE)
+FLUSH = LIP = offset(t.FIN, -0.3)
 for face, sgn in (("o", 1.0), ("i", -1.0)):                         # the outer face, the inner face
     surf = lambda a, r, s=sgn: (F3(a, r, s * ft(r) / 2), [s * v for v in fn]); stack = []
     for name in t.FIN_STACK["low"]:
@@ -254,10 +254,10 @@ for name in t.NOSE_STACK["high"]:
 studs("nose_bolt", t.NOSE_BOLTS, roof("wall"), top_of(stack), *BIG)
 studs("nose_rivet", t.NOSE_BOLTS_SMALL, roof("top"), top_of(stack), *SMALL, sunk=2.2)       # the brow is one flat slab over a gently peaked top: sink the foot well in
 studs("nose_bolt_mid", [(t.NOSE_BOLT_MID[0], 0.0)], lambda a, d: (P3(a, 0.0, roof_row(a, 0.0)), [0.0, 0.0, 1.0]), lambda u, v: 2.0, 4.2, 2.6, mirror=False, sunk=2.0)       # in the V between the two brow plates: its foot inside both
-# the second silver strip (cheek_rear) lies on the wing's root corner against the hull's side; the bottom view draws its twin underneath
-WLIP = offset(wing_pts, EDGE); rear = clip(t.NOSE_PLATES["cheek_rear"][1], WLIP)
-lay("nose_cheek_rear", 14, rear, wing_top, "silver", HIGH); lay("cheek_rear_u", 18, rear, wing_bot, "silver", HIGH)
-studs("cheek_rear_u_bolt", [t.CHEEK_REAR_BOLT], wing_bot, lambda u, v: HIGH, *SMALL)
+# the second silver strip (cheek_rear): on top it is the front end of the wing's root band; the bottom view draws its twin underneath
+rear = clip(t.NOSE_PLATES["cheek_rear"][1], offset(wing_pts, -0.3))
+lay("cheek_rear_u", 18, rear, wing_bot, "silver", t.UNDER_HIGH)
+studs("cheek_rear_u_bolt", [t.CHEEK_REAR_BOLT], wing_bot, lambda u, v: t.UNDER_HIGH, *SMALL)
 
 # ---- 18 the belly, from the bottom view: three centre plates (the middle one over the other two's ends), a silver cheek
 # under each side of the nose, a silver plate under each wing root lying across the floor and the wing
@@ -266,16 +266,16 @@ centre = lambda a, d: (P3(a, d, floor_row(a, abs(d))), [0.0, 0.0, -1.0])
 stack = []
 for name, lvl in (("front", LOW), ("rear", LOW), ("mid", HIGH)):
     P = both(t.BELLY[name]); P = offset(P, LAP) if lvl == HIGH else P
-    lay("belly_" + name, 18, P, centre, "rail", lvl, mirror=False); stack.append((P, lvl))
+    lay("belly_" + name, 18, P, centre, "belly", lvl, mirror=False); stack.append((P, lvl))
 studs("belly_bolt", t.BELLY_BOLTS, centre, top_of(stack), *BIG)
 studs("belly_rivet", t.BELLY_BOLTS_SMALL, centre, top_of(stack), *SMALL)
 under = lambda a, d: floor(a, min(d, CORNER * at(t.HALF, a) - 0.5))        # on the floor, never up the wall: the plate stays flat
-lay("cheek_u", 18, t.CHEEK_UNDER["plate"], under, "silver", HIGH)
-studs("cheek_u_bolt", t.CHEEK_UNDER["bolts"], under, lambda u, v: HIGH, *BIG)
+lay("cheek_u", 18, t.CHEEK_UNDER["plate"], under, "silver", t.UNDER_HIGH)
+studs("cheek_u_bolt", t.CHEEK_UNDER["bolts"], under, lambda u, v: t.UNDER_HIGH, *BIG)
 (da, ra), (db, rb_) = t.ROOT_UNDER["rows"]; tilt = (rb_ - ra) / (db - da); n = np.array((0.0, -tilt, -1.0)); n = (n / np.linalg.norm(n)).tolist()
 root_u = lambda a, d: (P3(a, d, ra + (d - da) * tilt), n)
-lay("root_u", 18, t.ROOT_UNDER["plate"], root_u, "silver", HIGH)
-studs("root_u_bolt", t.ROOT_UNDER["bolts"], root_u, lambda u, v: HIGH, *BIG)
+lay("root_u", 18, t.ROOT_UNDER["plate"], root_u, "silver", t.UNDER_HIGH)
+studs("root_u_bolt", t.ROOT_UNDER["bolts"], root_u, lambda u, v: t.UNDER_HIGH, *BIG)
 
 rnd = sys.argv[1]; only = [int(a) for a in sys.argv[2:]]
 spec = {"sheet": ".planning/skins/model-sheets/legendary/mech/mech-sheet.png", "out": REL + "/" + rnd,

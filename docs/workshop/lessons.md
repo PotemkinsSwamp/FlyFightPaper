@@ -475,7 +475,15 @@ mistake would be easy to make twice.
   and touch their neighbours, bolts on top; compare the plates with the picture's in close-up before showing. Every side
   the main picture hides is built from its own picture (the sheet's bottom view), never left plain. A vent is a real
   recess with light inside and real slats over it. After a ruling picks one picture's version of a part (the balls), that
-  picture is the reference and what the model is shown beside.
+  picture is the reference and what the model is shown beside. (14) How the Mech's stack was built (2026-12-07,
+  `.planning/skins/mech/build/make_spec.py`): a low plate and a high plate, each with its base sunk into what it lies
+  on, the high one's outline grown a few pixels so it reaches over its low neighbours; two high plates side by side at
+  ONE height fight where they overlap and bake a dark smear, so one is stepped down. A recess needs no cutting: lay a
+  wall skin in pieces round the opening over the real wall (the vent's pocket), paint the floor as the light, and let
+  the baked crevice shadow spare what glows (`ao.spare_glow`). A band the top view draws NARROW beside a flat plate and
+  the three-quarter view draws TALL is a steep wall under that plate's edge (the visor): put the body's top corner on
+  the plate's edge, then both views are true. Take the paint's tones from the picture the model is shown beside, by
+  measuring both (the median colour of each material in the picture and in the render), not from an older picture.
 - **Painting a model from an AI model sheet** (2026-11-14, `tools/art/sheet_model.py`): the sheet's views never line
   up exactly, so blending two views on one spot (by its normal) turns teeth and belly into noise; paint each spot from
   one view and cross-fade only in a thin band where two tie (a hard per-triangle switch leaves a zig-zag). A depth test
