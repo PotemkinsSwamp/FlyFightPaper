@@ -74,7 +74,8 @@ points in sheet pixels):
   check of the concept-to-blender skill),
   paint_script (optional path to a Python file with paint(P, N, colour, ctx) -> colour: called for every batch of the body's
   texels after the sheet's paint (P: points, far side mirrored to y >= 0; N: normals; ctx: sample, to_pic, spec, X, zt, zb,
-  zm, wt, wb, out). For art that must follow the surface, such as a band wrapped round a corner, where projecting smears).
+  zm, wt, wb, out, piece). For art that must follow the surface, such as a band wrapped round a corner, where projecting smears),
+  paint_script_pieces (optional, true: the painter is also called for every piece painted from the sheet, ctx["piece"] = its name).
 """
 import json, math, os, subprocess, sys
 
@@ -571,7 +572,7 @@ for fi, t in enumerate(Tri):
     ws = Wt.sum(1, keepdims=True); c = sum(sample(pics[v]) * Wt[:, k:k + 1] for k, v in enumerate(seen)) / np.maximum(ws, 1e-9)
     bare = ws[:, 0] == 0
     if bare.any(): c[bare] = body_paint(P[bare])            # skin the sheet never shows (under a blade): its own scales
-    if HOOK and nm == "body": c = HOOK(P, N, c, CTX)
+    if HOOK and (nm == "body" or spec.get("paint_script_pieces")): CTX["piece"] = nm; c = HOOK(P, N, c, CTX)
     col[ys_, xs_] = c; done[ys_, xs_] = True
 grow(col, done, TEX // 64)                                           # fill gaps and pad islands from their neighbours
 col[~done] = col[done].mean(0)

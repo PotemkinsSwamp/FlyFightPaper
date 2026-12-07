@@ -16,8 +16,10 @@ RIDGE = [(30, 298.5), (60, 290), (80, 283), (100, 277), (120, 271), (150, 262), 
 CHINE = [(30, 298.5), (110, 300), (215, 301), (441, 300), (516, 299)]       # the side fold: upright wall above, V underside below; wings leave from it
 KEEL = [(30, 298.5), (40, 303), (60, 305), (100, 310), (150, 314), (200, 318), (240, 320), (300, 321), (441, 322), (516, 305)]
 # rows 321-322 from x 243 to 446 are read through the wing the side view hangs there (exception 1): the outline's lowest row
-HALF_WIDTH = [(30, 0), (40, 2.5), (80, 12.5), (130, 23.5), (180, 33.5), (220, 40.5), (240, 44), (255, 45.5), (441, 44.5),
-              (470, 40.5), (500, 37), (516, 33)]          # top view x, half width (the bottom view agrees to 2 px where no wing covers it)
+HALF_WIDTH = [(30, 0), (40, 2.5), (80, 12.5), (130, 23.5), (180, 33.5), (220, 40.5), (240, 44), (255, 45.5), (350, 45), (400, 44),
+              (440, 42.5), (470, 39), (500, 35), (516, 31)]   # top view x, half width (the bottom view agrees to 2 px where no wing covers it)
+# the back: 42 at x 430-440 in the bottom view, 43 in the top view; 62 wide at the back plate (the card). body-06 ended 66 wide and
+# kept its full width to x 441: its reviewer saw an even-width box from below
 # The deck (flat top) as a share of the hull's width. Body: the top view draws the deck's edge 41 out where the hull is 44.5
 # (walls lean out 4 degrees). Nose: the views disagree. The top view draws the top face full width; the three-quarter view
 # (the approved picture) draws it a third as wide as the wall is tall; the front view about 0.55 of the width. 0.55 is MY CALL.
@@ -54,6 +56,18 @@ sx = lambda x: (x - SIDE[0]) / SIDE[2]; sz = lambda row: (SIDE[1] - row) / SIDE[
 tx = lambda x: (x - TOP[0]) / TOP[2]; px = 1.0 / TOP[2]
 
 
+def extents(P, thick):
+    """Long, wide, thick of a flat traced outline (pixels) along its own axes: what sheet_tools.py `numbers` measures on the build.
+    A swept wing's `wide` is across its own long axis, less than how far it reaches out from the body."""
+    import numpy as np
+    P = np.array(P, float); c = P - P.mean(0); e = np.sort(np.ptp(c @ np.linalg.svd(c, full_matrices=False)[2].T, 0))[::-1]
+    return [round(float(e[0]), 1), round(float(e[1]), 1), thick]
+
+
+def sizes():
+    return {"wing (2)": extents(WING, WING_THICK[0]), "fin (4)": extents(FIN, FIN_THICK[0]), "tailplane (5)": extents(TAILPLANE, TAILPLANE_THICK[0])}
+
+
 if __name__ == "__main__":
     from PIL import Image, ImageDraw
     Z = 3; sheet = Image.open(SHEET).convert("RGB"); pics = []
@@ -82,4 +96,4 @@ if __name__ == "__main__":
     pics.append(im)
     W = max(p.width for p in pics); page = Image.new("RGB", (W, sum(p.height + 8 for p in pics)), (238, 233, 221)); y0 = 0
     for p in pics: page.paste(p, (0, y0)); y0 += p.height + 8
-    page.save(os.path.join(HERE, "lines-check.png")); print(os.path.join(HERE, "lines-check.png"))
+    page.save(os.path.join(HERE, "lines-check.png")); print(os.path.join(HERE, "lines-check.png")); print(sizes())

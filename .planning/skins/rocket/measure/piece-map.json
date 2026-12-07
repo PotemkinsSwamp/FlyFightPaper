@@ -99,7 +99,38 @@
     "bottom",
     "front"
    ],
-   "boxes": {"three_quarter": [1100, 230, 1440, 436], "side": [20, 232, 420, 332], "top": [20, 596, 420, 726], "bottom": [1040, 596, 1575, 726], "front": [770, 232, 905, 345]}
+   "boxes": {
+    "three_quarter": [
+     1100,
+     230,
+     1440,
+     436
+    ],
+    "side": [
+     20,
+     232,
+     420,
+     332
+    ],
+    "top": [
+     20,
+     596,
+     420,
+     726
+    ],
+    "bottom": [
+     1040,
+     596,
+     1575,
+     726
+    ],
+    "front": [
+     770,
+     232,
+     905,
+     345
+    ]
+   }
   },
   "wing": {
    "pieces": [
@@ -251,13 +282,13 @@
     ]
    },
    "size": [
-    259,
-    172,
+    264,
+    110,
     8
    ],
    "parent": 1,
    "of_parent": 0.53,
-   "note": "259 along its front edge, 170 along the body, reaches 172 out; the tip sits 24 behind the root's back corner. Thickness is my estimate (8 at the root to 3 at the tip): no view shows the wing edge-on"
+   "note": "259 along its front edge, 170 along the body, reaches 172 out; the tip sits 24 behind the root's back corner. Thickness is my estimate (8 at the root to 3 at the tip): no view shows the wing edge-on. `size` is along the piece's own axes, as the build check measures it (traced.py sizes(); it was [259, 172, 8]: front edge, reach, thickness)"
   },
   {
    "id": 3,
@@ -306,11 +337,11 @@
    "size": [
     190,
     14,
-    10
+    12
    ],
    "parent": 1,
    "of_parent": 0.39,
-   "note": "190 long, 14 wide, 10 tall, with a groove about 17 wide between them (centres 33 apart). In the front view they are the two outer blocks, under the fins' feet. Hidden from below"
+   "note": "190 long, 14 wide, 10 tall, with a groove about 17 wide between them (centres 33 apart). In the front view they are the two outer blocks, under the fins' feet. Hidden from below. `size` counts the 2 sunk into the deck (10 tall above it), as the build check measures the whole beam"
   },
   {
    "id": 4,
@@ -361,13 +392,13 @@
     "bottom": []
    },
    "size": [
-    127,
-    82,
+    148,
+    59,
     6
    ],
    "parent": 1,
-   "of_parent": 0.26,
-   "note": "stands 99 tall, 82 long at its foot (top view), 28 at its top, swept back 82; 127 along its front edge. 6 thick at the foot to 3 at the tip (top view). Two fins only"
+   "of_parent": 0.3,
+   "note": "stands 99 tall, 82 long at its foot (top view), 28 at its top, swept back 82; 127 along its front edge. 6 thick at the foot to 3 at the tip (top view). Two fins only. `size` is along the piece's own axes, as the build check measures it (traced.py sizes(); it was [127, 82, 6]: front edge, reach, thickness)"
   },
   {
    "id": 5,
@@ -419,13 +450,13 @@
     ]
    },
    "size": [
-    72,
-    55,
+    101,
+    52,
     5
    ],
    "parent": 1,
-   "of_parent": 0.15,
-   "note": "72 along the body, reaches 55 out, 22 long at its tip. The far one is hidden in the three-quarter view"
+   "of_parent": 0.21,
+   "note": "72 along the body, reaches 55 out, 22 long at its tip. The far one is hidden in the three-quarter view. `size` is along the piece's own axes, as the build check measures it (traced.py sizes(); it was [72, 55, 5]: front edge, reach, thickness)"
   },
   {
    "id": 6,
@@ -557,13 +588,13 @@
     ]
    },
    "size": [
-    37,
     50,
-    50
+    50,
+    37
    ],
    "parent": 1,
-   "of_parent": 0.08,
-   "note": "37 long, 50 across (53 side, 45 top, 51 bottom). Hidden from the front"
+   "of_parent": 0.1,
+   "note": "37 long, 50 across (53 side, 45 top, 51 bottom). Hidden from the front. `size` and `of_parent` are in the build check's order (largest first: across, across, long)"
   },
   {
    "id": 8,
