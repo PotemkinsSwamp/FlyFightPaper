@@ -423,9 +423,10 @@ def graffiti():
     """Spray paint on a plain concrete wall (third try, 2026-12-06; Alan: "it would look better if it looked like graffti
     was being sprayed on the skin in real time saying things like "Fly" "Fight" "Paper""). Codex painted the wall and
     the thirteen letters alone (three rows, one word each). A cloud of spray paint in the word's colour billows up over
-    the whole word and hides it while the letters come in underneath; the cloud thins away and the finished word is
-    there (Alan: "you dont see the words cause theres a cloud of spray paint and then it fades and the words are
-    there"); the word holds and fades, then the next word starts. Where a
+    the word from its left end and hides it while the letters come in underneath; then the cloud travels on to the
+    right, thinning, and uncovers the letters one after another (Alan: "you dont see the words cause theres a cloud of
+    spray paint and then it fades and the words are there", then "the cloud needs to travel from left to right
+    revealing the word progressively"); the word holds and fades, then the next word starts. Where a
     word goes is fitted to each plane (graffiti_fit.py: whole words on every wings + body pair, a new place each time);
     the letters' sizes and offsets from the painted sheet go to that fit and into config/skin-motion.json."""
     import json, os, graffiti_fit
@@ -444,7 +445,7 @@ def graffiti():
         graffiti_fit.fit({w: {"centre": v["centre"], "letters": v["letters"]} for w, v in words.items()})
     layers = []
     for number, (word, v) in enumerate(words.items(), 1):
-        row, L, n = v["row"], v["letters"], len(word); times = [v["start"] + 0.5 + 0.05 * i for i in range(n)]; end = v["start"] + 3.45
+        row, L, n = v["row"], v["letters"], len(word); times = [v["start"] + 0.6 + 0.05 * i for i in range(n)]; end = v["start"] + 3.45
         x0, z0, tilt, size, opened, first, last = fits["wings_0"]["body_standard"]["words"][word][0]   # the starter plane's first place: where a plane the game cannot fit shows it
         offs = [[round(l[0], 3), round(l[1], 3), i + 1] for i, l in enumerate(L)]         # each letter: offset from the middle letter at full size, its number
         out_ = lambda o: -opened if o[2] < first else opened if o[2] > last else 0
@@ -463,7 +464,8 @@ def graffiti():
                            "at": [round(times[i], 2)], "spots": [spots[i]], "offs": [offs[i]], "rise": RISE, "grow": [1, 1], "solid": [0, 1],
                            "hold": round(end - times[i] - RISE, 2), "fade": 0.5})
         # The word's paint cloud: shaped to the word itself (its letters, swollen and blurred), solid over every letter,
-        # lumpy at its edge, with fine specks thrown out round it. It billows in, hides the word, then thins away.
+        # lumpy at its edge, with fine specks thrown out round it. It swells in from the word's left end, hides the word,
+        # then travels off to the right as it thins, uncovering the letters left to right.
         M, C = 1.2, 512                                                                     # studs of cloud beyond the letters; the picture's width in px
         lo = min(l[0] - l[2] / 2 for l in L); hi = max(l[0] + l[2] / 2 for l in L); top = min(l[1] - l[3] / 2 for l in L); bot = max(l[1] + l[3] / 2 for l in L)
         cx, cy, side = (lo + hi) / 2, (top + bot) / 2, hi - lo + 2 * M; pps = C / side
@@ -481,7 +483,8 @@ def graffiti():
         off = [round(cx, 3), round(cy, 3), v["centre"] + 1]
         spot = [round(x0 + (off[0] * size + out_(off)) * c - off[1] * size * s_, 3), round(z0 + (off[0] * size + out_(off)) * s_ + off[1] * size * c, 3), tilt, size]
         layers.append({"name": "mist-" + word, "kind": "spray", "word": word, "n": number, "size": round(float(side), 3), "loop": 12, "at": [round(v["start"], 2)],
-                       "spots": [spot], "offs": [off], "rise": 0.6, "grow": [0.55, 1], "solid": [0, 1], "hold": 0.55, "fade": 1.3})
+                       "spots": [spot], "offs": [off], "slide": [round(float(-(hi - lo) / 2), 3), round(float(hi - lo + 1.0), 3)],
+                       "rise": 0.7, "grow": [0.35, 1], "solid": [0, 1], "hold": 0.35, "fade": 1.6})
     cfg = ROOT_CFG.read_text(encoding="utf-8"); i = cfg.index('"graffiti": {'); j = cfg.index("\n    }", i) + 6
     block = '"graffiti": {\n      "seconds": 12,\n      "layers": [\n' + ",\n".join("        " + json.dumps(l) for l in layers) + "\n      ]\n    }"
     ROOT_CFG.write_text(cfg[:i] + block + cfg[j:], encoding="utf-8"); json.loads(ROOT_CFG.read_text(encoding="utf-8")); print("config/skin-motion.json graffiti:", len(layers), "layers")

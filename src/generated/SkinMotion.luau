@@ -508,14 +508,14 @@ return JSONTypes.map({
             ["layers"] = JSONTypes.array({
                 [1] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 0.7,
+                        [1] = 0.8,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.7,
+                    ["hold"] = 2.6,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 1,
@@ -545,14 +545,14 @@ return JSONTypes.map({
                 }),
                 [2] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 0.75,
+                        [1] = 0.85,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.65,
+                    ["hold"] = 2.55,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 1,
@@ -582,14 +582,14 @@ return JSONTypes.map({
                 }),
                 [3] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 0.8,
+                        [1] = 0.9,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.6,
+                    ["hold"] = 2.5,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 1,
@@ -621,12 +621,12 @@ return JSONTypes.map({
                     ["at"] = JSONTypes.array({
                         [1] = 0.2,
                     }),
-                    ["fade"] = 1.3,
+                    ["fade"] = 1.6,
                     ["grow"] = JSONTypes.array({
-                        [1] = 0.55,
+                        [1] = 0.35,
                         [2] = 1,
                     }),
-                    ["hold"] = 0.55,
+                    ["hold"] = 0.35,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 1,
@@ -638,8 +638,12 @@ return JSONTypes.map({
                             [3] = 2,
                         }),
                     }),
-                    ["rise"] = 0.6,
+                    ["rise"] = 0.7,
                     ["size"] = 7.77,
+                    ["slide"] = JSONTypes.array({
+                        [1] = -2.685,
+                        [2] = 6.37,
+                    }),
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
                         [2] = 1,
@@ -656,14 +660,14 @@ return JSONTypes.map({
                 }),
                 [5] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 4.6,
+                        [1] = 4.7,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.7,
+                    ["hold"] = 2.6,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 2,
@@ -693,14 +697,14 @@ return JSONTypes.map({
                 }),
                 [6] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 4.65,
+                        [1] = 4.75,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.65,
+                    ["hold"] = 2.55,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 2,
@@ -730,14 +734,14 @@ return JSONTypes.map({
                 }),
                 [7] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 4.7,
+                        [1] = 4.8,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.6,
+                    ["hold"] = 2.5,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 2,
@@ -767,14 +771,14 @@ return JSONTypes.map({
                 }),
                 [8] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 4.75,
+                        [1] = 4.85,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.55,
+                    ["hold"] = 2.45,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 2,
@@ -804,14 +808,14 @@ return JSONTypes.map({
                 }),
                 [9] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 4.8,
+                        [1] = 4.9,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.5,
+                    ["hold"] = 2.4,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 2,
@@ -843,12 +847,12 @@ return JSONTypes.map({
                     ["at"] = JSONTypes.array({
                         [1] = 4.1,
                     }),
-                    ["fade"] = 1.3,
+                    ["fade"] = 1.6,
                     ["grow"] = JSONTypes.array({
-                        [1] = 0.55,
+                        [1] = 0.35,
                         [2] = 1,
                     }),
-                    ["hold"] = 0.55,
+                    ["hold"] = 0.35,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 2,
@@ -860,8 +864,12 @@ return JSONTypes.map({
                             [3] = 3,
                         }),
                     }),
-                    ["rise"] = 0.6,
+                    ["rise"] = 0.7,
                     ["size"] = 11.304,
+                    ["slide"] = JSONTypes.array({
+                        [1] = -4.452,
+                        [2] = 9.904,
+                    }),
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
                         [2] = 1,
@@ -878,14 +886,14 @@ return JSONTypes.map({
                 }),
                 [11] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 8.5,
+                        [1] = 8.6,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.7,
+                    ["hold"] = 2.6,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 3,
@@ -915,14 +923,14 @@ return JSONTypes.map({
                 }),
                 [12] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 8.55,
+                        [1] = 8.65,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.65,
+                    ["hold"] = 2.55,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 3,
@@ -952,14 +960,14 @@ return JSONTypes.map({
                 }),
                 [13] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 8.6,
+                        [1] = 8.7,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.6,
+                    ["hold"] = 2.5,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 3,
@@ -989,14 +997,14 @@ return JSONTypes.map({
                 }),
                 [14] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 8.65,
+                        [1] = 8.75,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.55,
+                    ["hold"] = 2.45,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 3,
@@ -1026,14 +1034,14 @@ return JSONTypes.map({
                 }),
                 [15] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 8.7,
+                        [1] = 8.8,
                     }),
                     ["fade"] = 0.5,
                     ["grow"] = JSONTypes.array({
                         [1] = 1,
                         [2] = 1,
                     }),
-                    ["hold"] = 2.5,
+                    ["hold"] = 2.4,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 3,
@@ -1065,12 +1073,12 @@ return JSONTypes.map({
                     ["at"] = JSONTypes.array({
                         [1] = 8.0,
                     }),
-                    ["fade"] = 1.3,
+                    ["fade"] = 1.6,
                     ["grow"] = JSONTypes.array({
-                        [1] = 0.55,
+                        [1] = 0.35,
                         [2] = 1,
                     }),
-                    ["hold"] = 0.55,
+                    ["hold"] = 0.35,
                     ["kind"] = "spray",
                     ["loop"] = 12,
                     ["n"] = 3,
@@ -1082,8 +1090,12 @@ return JSONTypes.map({
                             [3] = 3,
                         }),
                     }),
-                    ["rise"] = 0.6,
+                    ["rise"] = 0.7,
                     ["size"] = 12.259,
+                    ["slide"] = JSONTypes.array({
+                        [1] = -4.93,
+                        [2] = 10.859,
+                    }),
                     ["solid"] = JSONTypes.array({
                         [1] = 0,
                         [2] = 1,

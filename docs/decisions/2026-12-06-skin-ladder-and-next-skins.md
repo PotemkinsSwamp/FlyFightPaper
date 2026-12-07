@@ -109,6 +109,11 @@
   fades and the words are there." Rebuilt so (his video OK pending): a cloud of paint in the word's colour, shaped to
   the whole word, billows up and hides it; the letters come in underneath, unseen; the cloud thins away over about a
   second and the finished word is there. The sweeping code was taken out again.
+- **The cloud has to travel** (Alan, same day, on the cloud that hid the whole word and thinned all at once): "the
+  second cloud is better but ... the cloud needs to travel from left to right revealing the word progressively not all
+  at once thinning out left to right revealing the letters". Built so (his video OK pending): the cloud swells in from
+  the word's left end, hides the word, then travels on to the right as it thins, uncovering the letters one after
+  another (`slide` on the cloud's layer, `src/shared/SkinMotion.luau`).
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
   Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
   Commons and the Rares.
