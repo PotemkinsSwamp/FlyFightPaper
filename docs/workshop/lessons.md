@@ -523,6 +523,9 @@ mistake would be easy to make twice.
   the new booster bare. Before a Play check, compare every script's byte count in Studio with the repo's (line ends
   as LF) and count each `SkinLooks` folder against `skin-looks.rbxmx`. A new mesh model from `pieces.rbxmx` goes into
   Edit with `AssetService:CreateMeshPartAsync` per piece (a throwaway script that reads the file writes the commands).
+- **Studio's `video_capture` records 15 pictures a second (2026-12-07):** a half-second effect (the bottles' gush) gets
+  seven frames, and resampling repeats some. Say so with the film, and read the effect's timing from a per-frame probe
+  on the client, not from the film. The pilot's view is 2176 x 816: crop the middle 480 x 270 to show the plane 4.5x closer.
 - **Many Play pictures for almost no tokens (2026-12-06):** `tools/studio_cli.py screen_capture` saves the picture to
   disk. Build every case as an anchored preview plane high above the map (`Aircraft.build(..., true)`,
   `PlaneLooks.dressPreview`), aim the camera from a render step that reads workspace attributes, put a plain card
