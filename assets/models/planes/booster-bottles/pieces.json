@@ -1,0 +1,205 @@
+{
+ "booster": "boost_twin",
+ "from_": "tools/art/bottle_booster.py",
+ "studs_per_unit": 2.4,
+ "picture": "color.png",
+ "top": "strap",
+ "strap_top": 0.5053,
+ "strap_z": 1.2308,
+ "place_z": 3.19,
+ "soda": {
+  "bottom": -0.2397,
+  "radius": 0.2397,
+  "inside": 0.2721,
+  "axis": 0.2721
+ },
+ "pieces": [
+  {
+   "piece": "boost_twin-bottles",
+   "centre": [
+    0.0,
+    0.0,
+    1.1046
+   ],
+   "size": [
+    1.1012,
+    0.5571,
+    2.2092
+   ],
+   "triangles": 2104,
+   "skin": false,
+   "Clear": "0.55"
+  },
+  {
+   "piece": "boost_twin-soda-L",
+   "centre": [
+    -0.2721,
+    -0.0223,
+    1.1368
+   ],
+   "size": [
+    0.4785,
+    0.4347,
+    2.0016
+   ],
+   "triangles": 194,
+   "skin": false,
+   "Role": "tank"
+  },
+  {
+   "piece": "boost_twin-soda-R",
+   "centre": [
+    0.2721,
+    -0.0223,
+    1.1368
+   ],
+   "size": [
+    0.4785,
+    0.4347,
+    2.0016
+   ],
+   "triangles": 194,
+   "skin": false,
+   "Role": "tank"
+  },
+  {
+   "piece": "boost_twin-caps",
+   "centre": [
+    0.0,
+    0.0,
+    2.2769
+   ],
+   "size": [
+    0.8283,
+    0.2915,
+    0.2397
+   ],
+   "triangles": 440,
+   "skin": false
+  },
+  {
+   "piece": "boost_twin-bands",
+   "centre": [
+    0.0,
+    0.0,
+    1.23
+   ],
+   "size": [
+    1.1436,
+    0.5994,
+    0.9733
+   ],
+   "triangles": 472,
+   "skin": false
+  },
+  {
+   "piece": "boost_twin-labels",
+   "centre": [
+    0.0,
+    0.0,
+    1.2308
+   ],
+   "size": [
+    1.1241,
+    0.5792,
+    0.5053
+   ],
+   "triangles": 236,
+   "skin": true
+  },
+  {
+   "piece": "boost_twin-tape",
+   "centre": [
+    0.0,
+    0.2497,
+    1.2324
+   ],
+   "size": [
+    0.3396,
+    0.0954,
+    0.8874
+   ],
+   "triangles": 104,
+   "skin": false
+  },
+  {
+   "piece": "boost_twin-fins",
+   "centre": [
+    0.0,
+    -0.2065,
+    1.9854
+   ],
+   "size": [
+    1.3344,
+    0.4486,
+    0.1749
+   ],
+   "triangles": 48,
+   "skin": false
+  },
+  {
+   "piece": "boost_twin-strap-L",
+   "centre": [
+    -0.0842,
+    0.2886,
+    1.2308
+   ],
+   "size": [
+    0.1684,
+    0.4333,
+    0.6348
+   ],
+   "triangles": 48,
+   "skin": true,
+   "Region": "paper"
+  },
+  {
+   "piece": "boost_twin-strap-R",
+   "centre": [
+    0.0842,
+    0.2886,
+    1.2308
+   ],
+   "size": [
+    0.1684,
+    0.4333,
+    0.6348
+   ],
+   "triangles": 48,
+   "skin": true,
+   "Region": "paper"
+  }
+ ],
+ "spots": {
+  "body_standard": [
+   0.0,
+   -0.6858,
+   1.9592
+  ],
+  "body_slim": [
+   0.0,
+   -0.6533,
+   1.9592
+  ],
+  "body_heavy": [
+   0.0,
+   -2.4483,
+   1.9592
+  ],
+  "body_standard_mk2": [
+   0.0,
+   -1.3033,
+   1.9592
+  ],
+  "body_slim_mk2": [
+   0.0,
+   -0.6533,
+   1.9592
+  ],
+  "body_heavy_mk2": [
+   0.0,
+   -2.4733,
+   1.9592
+  ]
+ }
+}

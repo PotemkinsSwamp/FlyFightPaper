@@ -2,72 +2,701 @@
  "sheet": ".planning/boosters/sheet-bottles-2.png",
  "out": ".planning/boosters/bottles",
  "zoom": 2,
- "crops": {"side": [90, 30, 870, 430], "top": [90, 500, 870, 950], "front": [980, 30, 1410, 310], "back": [980, 320, 1410, 600], "three_quarter": [930, 640, 1460, 940]},
- "count_in": ["top"],
+ "crops": {
+  "side": [
+   90,
+   30,
+   870,
+   430
+  ],
+  "top": [
+   90,
+   500,
+   870,
+   950
+  ],
+  "front": [
+   980,
+   30,
+   1410,
+   310
+  ],
+  "back": [
+   980,
+   320,
+   1410,
+   600
+  ],
+  "three_quarter": [
+   930,
+   640,
+   1460,
+   940
+  ]
+ },
+ "count_in": [
+  "top"
+ ],
  "scale_note": "1 sheet px = 0.00356 studs in game on the starter plane (whole booster 741 px = 2.64 studs, the length of the other two boosters; modelled at 2.40 and the starter build scales it 1.1x). Lengths: side and top agree (bands, label, cap at the same x). Heights: the side view draws every round thing 11% taller than the top, front and back views draw it wide (bottle 196 against 176, cap 98 against 88, neck 84 against 75): a bottle is round, so its one diameter is Question 2. Front and back views are drawn at about 0.85 of the side's scale: sizes come from the side and top (Alan's ruling for all three sheets, 2026-12-06).",
- "cameras": {"side": {"at": [110, 264], "px": 741}, "top": {"at": [110, 720], "px": 741}},
+ "cameras": {
+  "side": {
+   "at": [
+    110,
+    264
+   ],
+   "px": 741
+  },
+  "top": {
+   "at": [
+    110,
+    720
+   ],
+   "px": 741
+  }
+ },
  "modules": {
-  "bottles": {"pieces": [1, 2, 3], "views": ["side", "top"]},
-  "wraps": {"pieces": [4, 5], "views": ["side", "top"]},
-  "strap": {"pieces": [6, 7], "views": ["side", "top"]},
-  "fins": {"pieces": [8, 9], "views": ["side", "top"]}
+  "bottles": {
+   "pieces": [
+    1,
+    2,
+    3
+   ],
+   "views": [
+    "side",
+    "top"
+   ]
+  },
+  "wraps": {
+   "pieces": [
+    4,
+    5
+   ],
+   "views": [
+    "side",
+    "top"
+   ]
+  },
+  "strap": {
+   "pieces": [
+    6,
+    7
+   ],
+   "views": [
+    "side",
+    "top"
+   ]
+  },
+  "fins": {
+   "pieces": [
+    8,
+    9
+   ],
+   "views": [
+    "side",
+    "top"
+   ]
+  }
  },
  "pieces": [
-  {"id": 1, "name": "soda bottle (see-through green plastic; 2.38 long to its collar, 0.63 across)", "kind": "body", "count": 2,
+  {
+   "id": 1,
+   "name": "soda bottle (see-through green plastic; 2.38 long to its collar, 0.63 across)",
+   "kind": "body",
+   "count": 2,
    "note": "round; rounded base at the front with six bumps round a middle nub (counted in the front view); straight body to x 640, then an S-shaped shoulder narrowing to a neck 75 across at x 745; the two bottles lie side by side, 165 apart middle to middle, so they press 11 px into each other. Plain see-through plastic with no picture (Question 5)",
-   "marks": {"side": [[250, 215]], "top": [[250, 590], [250, 760]], "front": [[1123, 176], [1269, 176]], "back": [[1125, 517], [1265, 517]], "three_quarter": [[1024, 801], [1101, 837]]},
-   "size": [668, 176, 176]},
-  {"id": 2, "name": "cap with its collar ring (dark green; 0.24 long, 0.31 across)", "kind": "tube", "count": 2,
+   "marks": {
+    "side": [
+     [
+      250,
+      215
+     ]
+    ],
+    "top": [
+     [
+      250,
+      590
+     ],
+     [
+      250,
+      760
+     ]
+    ],
+    "front": [
+     [
+      1123,
+      176
+     ],
+     [
+      1269,
+      176
+     ]
+    ],
+    "back": [
+     [
+      1125,
+      517
+     ],
+     [
+      1265,
+      517
+     ]
+    ],
+    "three_quarter": [
+     [
+      1024,
+      801
+     ],
+     [
+      1101,
+      837
+     ]
+    ]
+   },
+   "size": [
+    668,
+    176,
+    176
+   ]
+  },
+  {
+   "id": 2,
+   "name": "cap with its collar ring (dark green; 0.24 long, 0.31 across)",
+   "kind": "tube",
+   "count": 2,
    "note": "collar ring 30 long, flared, then the ribbed cap 36 long with a domed end; ribs run along it (16 round, 8 seen from one side). The soda sprays out past it while boosting (ruled: the caps stay on)",
-   "marks": {"side": [[826, 260]], "top": [[826, 637], [826, 802]], "front": [], "back": [[1125, 470], [1265, 470]], "three_quarter": [[1401, 731], [1335, 688]]},
-   "parent": 1, "of_parent": 0.10, "size": [68, 88, 88]},
-  {"id": 3, "name": "soda (blue, with a few pale bubbles; fills the bottle's inside, 12 px in from its wall)", "kind": "body", "count": 2,
+   "marks": {
+    "side": [
+     [
+      826,
+      260
+     ]
+    ],
+    "top": [
+     [
+      826,
+      637
+     ],
+     [
+      826,
+      802
+     ]
+    ],
+    "front": [],
+    "back": [
+     [
+      1125,
+      470
+     ],
+     [
+      1265,
+      470
+     ]
+    ],
+    "three_quarter": [
+     [
+      1401,
+      731
+     ],
+     [
+      1335,
+      688
+     ]
+    ]
+   },
+   "parent": 1,
+   "of_parent": 0.13,
+   "size": [
+    88,
+    88,
+    68
+   ]
+  },
+  {
+   "id": 3,
+   "name": "soda (blue, with a few pale bubbles; fills the bottle's inside, 12 px in from its wall)",
+   "kind": "body",
+   "count": 2,
    "note": "the piece that shows the tank: its flat top drops as the tank empties (Question 4). The sheet draws it half full, top at the bottle's middle line. Seen through the plastic; hidden under the label and bands",
-   "marks": {"side": [[250, 310]], "top": [[245, 680], [245, 845]], "front": [], "back": [], "three_quarter": [[1155, 868]]},
-   "parent": 1, "of_parent": 0.92, "size": [617, 152, 152]},
-  {"id": 4, "name": "label (yellow sleeve round the bottle between the two tape bands; 0.56 long; wears the skin's pattern)", "kind": "thin plate", "count": 2,
-   "note": "a sleeve 2 px proud of the bottle, x 412 to 568; each bottle has its own, meeting in the valley between them",
-   "marks": {"side": [[490, 265]], "top": [[490, 600], [490, 825]], "front": [], "back": [], "three_quarter": [[1255, 795]]},
-   "parent": 1, "of_parent": 0.24, "size": [180, 180, 157]},
-  {"id": 5, "name": "duct tape band (grey; 0.25 wide; wraps both bottles, holding them together)", "kind": "thin plate", "count": 2,
+   "marks": {
+    "side": [
+     [
+      250,
+      310
+     ]
+    ],
+    "top": [
+     [
+      245,
+      680
+     ],
+     [
+      245,
+      845
+     ]
+    ],
+    "front": [],
+    "back": [],
+    "three_quarter": [
+     [
+      1155,
+      868
+     ]
+    ]
+   },
+   "parent": 1,
+   "of_parent": 0.92,
+   "size": [
+    617,
+    152,
+    152
+   ]
+  },
+  {
+   "id": 4,
+   "name": "label (yellow sleeve round the bottle between the two tape bands; 0.56 long; wears the skin's pattern)",
+   "kind": "thin plate",
+   "count": 2,
+   "note": "a sleeve 2 px proud of the bottle, x 412 to 568; each bottle has its own, meeting in the valley between them; card sizes are the sleeve pair's own box: 344 across both bottles, 176 tall, 157 long",
+   "marks": {
+    "side": [
+     [
+      490,
+      265
+     ]
+    ],
+    "top": [
+     [
+      490,
+      600
+     ],
+     [
+      490,
+      825
+     ]
+    ],
+    "front": [],
+    "back": [],
+    "three_quarter": [
+     [
+      1255,
+      795
+     ]
+    ]
+   },
+   "parent": 1,
+   "of_parent": 0.51,
+   "size": [
+    344,
+    176,
+    157
+   ]
+  },
+  {
+   "id": 5,
+   "name": "duct tape band (grey; 0.25 wide; wraps both bottles, holding them together)",
+   "kind": "thin plate",
+   "count": 2,
    "note": "front and back views: a ring round each bottle, the two rings joined where the bottles touch (a figure of eight), 4 px proud of the plastic; one at x 340-408, one at x 572-639. Card sizes are the band's own box: 349 across both bottles, 184 tall, 69 wide",
-   "marks": {"side": [[374, 265], [606, 265]], "top": [[375, 600], [605, 600]], "front": [[1056, 200]], "back": [[1056, 495]], "three_quarter": [[1196, 820], [1308, 773]]},
-   "parent": 1, "of_parent": 0.10, "size": [349, 184, 69]},
-  {"id": 6, "name": "blue paper strap (a raised block with a flat top: 0.70 long at its foot, 0.43 on top, 0.37 across, 0.25 tall)", "kind": "thick plate", "count": 1,
-   "note": "side: a trapezoid, foot x 392-588 on the bottles' tops, flat top x 430-550, 70 tall; top: 104 across, sitting over the valley between the bottles; its walls come down onto the bottles (Question 1). Left half and right half take the team colours; its flat top meets the plane's belly; wears the skin's pattern",
-   "marks": {"side": [[490, 130]], "top": [[490, 703]], "front": [[1196, 62]], "back": [[1196, 357]], "three_quarter": [[1215, 700]]},
-   "parent": 1, "of_parent": 0.29, "size": [196, 104, 70], "min_thick": 18},
-  {"id": 7, "name": "masking tape tab (cream; 0.19 x 0.37 studs, holding the strap's front and back feet down on the grey bands)", "kind": "thin plate", "count": 2,
+   "marks": {
+    "side": [
+     [
+      374,
+      265
+     ],
+     [
+      606,
+      265
+     ]
+    ],
+    "top": [
+     [
+      375,
+      600
+     ],
+     [
+      605,
+      600
+     ]
+    ],
+    "front": [
+     [
+      1056,
+      200
+     ]
+    ],
+    "back": [
+     [
+      1056,
+      495
+     ]
+    ],
+    "three_quarter": [
+     [
+      1196,
+      820
+     ],
+     [
+      1308,
+      773
+     ]
+    ]
+   },
+   "parent": 1,
+   "of_parent": 0.52,
+   "size": [
+    349,
+    184,
+    69
+   ]
+  },
+  {
+   "id": 6,
+   "name": "blue paper strap (a raised block with a flat top: 0.70 long at its foot, 0.43 on top, 0.37 across, 0.25 tall)",
+   "kind": "thick plate",
+   "count": 1,
+   "note": "side: a trapezoid, foot x 392-588 on the bottles' tops, flat top x 430-550, 70 tall; top: 104 across, sitting over the valley between the bottles; its walls come down onto the bottles (Question 1). Left half and right half take the team colours; its flat top meets the plane's belly; wears the skin's pattern; card sizes are the block's own box: 196 long, 134 tall (70 above the bottles plus its fill down into the valley), 104 across",
+   "marks": {
+    "side": [
+     [
+      490,
+      130
+     ]
+    ],
+    "top": [
+     [
+      490,
+      703
+     ]
+    ],
+    "front": [
+     [
+      1196,
+      62
+     ]
+    ],
+    "back": [
+     [
+      1196,
+      357
+     ]
+    ],
+    "three_quarter": [
+     [
+      1215,
+      700
+     ]
+    ]
+   },
+   "parent": 1,
+   "of_parent": 0.29,
+   "size": [
+    196,
+    134,
+    104
+   ],
+   "min_thick": 18
+  },
+  {
+   "id": 7,
+   "name": "masking tape tab (cream; 0.19 x 0.37 studs, holding the strap's front and back feet down on the grey bands)",
+   "kind": "thin plate",
+   "count": 2,
    "note": "side and top views: one at the strap's front foot, one at its back foot, each 53 long and 103 across, lying over the grey band and under the strap's foot; card sizes are the bent tab's own box: 103 across, 53 long, 29 tall",
-   "marks": {"side": [[378, 171], [601, 171]], "top": [[396, 703], [585, 703]], "front": [[1128, 97], [1263, 97]], "back": [[1128, 391], [1263, 391]], "three_quarter": [[1150, 737], [1281, 706]]},
-   "parent": 6, "of_parent": 0.27, "size": [103, 53, 29]},
-  {"id": 8, "name": "down fin (yellow card triangle under each bottle's shoulder; reaches 0.17 studs below the bottle, 0.04 thick)", "kind": "thin plate", "count": 2, "count_in": ["front"],
+   "marks": {
+    "side": [
+     [
+      378,
+      171
+     ],
+     [
+      601,
+      171
+     ]
+    ],
+    "top": [
+     [
+      396,
+      703
+     ],
+     [
+      585,
+      703
+     ]
+    ],
+    "front": [
+     [
+      1128,
+      97
+     ],
+     [
+      1263,
+      97
+     ]
+    ],
+    "back": [
+     [
+      1128,
+      391
+     ],
+     [
+      1263,
+      391
+     ]
+    ],
+    "three_quarter": [
+     [
+      1150,
+      737
+     ],
+     [
+      1281,
+      706
+     ]
+    ]
+   },
+   "parent": 6,
+   "of_parent": 0.53,
+   "size": [
+    103,
+    53,
+    29
+   ]
+  },
+  {
+   "id": 8,
+   "name": "down fin (yellow card triangle under each bottle's shoulder; reaches 0.17 studs below the bottle, 0.04 thick)",
+   "kind": "thin plate",
+   "count": 2,
+   "count_in": [
+    "front"
+   ],
    "note": "one under each bottle's middle line (front view), root 60 long on the shoulder's underside, 102 tall with its root sunk in. Built swept back toward the caps (Alan's ruling), not leaning forward as the side view draws it",
-   "marks": {"side": [[715, 365]], "top": [], "front": [[1125, 272], [1266, 272]], "back": [[1125, 566], [1266, 566]], "three_quarter": [[1370, 813]]},
-   "parent": 1, "of_parent": 0.15, "size": [102, 55, 12], "min_thick": 10},
-  {"id": 9, "name": "side fin (yellow card triangle on each bottle's outer shoulder; sticks 0.12 studs out past the bottle's side, 0.04 thick)", "kind": "thin plate", "count": 2,
+   "marks": {
+    "side": [
+     [
+      715,
+      365
+     ]
+    ],
+    "top": [],
+    "front": [
+     [
+      1125,
+      272
+     ],
+     [
+      1266,
+      272
+     ]
+    ],
+    "back": [
+     [
+      1125,
+      566
+     ],
+     [
+      1266,
+      566
+     ]
+    ],
+    "three_quarter": [
+     [
+      1370,
+      813
+     ]
+    ]
+   },
+   "parent": 1,
+   "of_parent": 0.14,
+   "size": [
+    102,
+    55,
+    12
+   ],
+   "min_thick": 10
+  },
+  {
+   "id": 9,
+   "name": "side fin (yellow card triangle on each bottle's outer shoulder; sticks 0.12 studs out past the bottle's side, 0.04 thick)",
+   "kind": "thin plate",
+   "count": 2,
    "note": "one on each bottle's outer side, root 50 long on the shoulder, 77 from root to tip. Swept back like the down fins; at the bottle's middle height (front and back views), not above it as the side view draws its edge",
-   "marks": {"side": [[715, 228]], "top": [[708, 545], [708, 905]], "front": [[1022, 170], [1368, 170]], "back": [[1022, 465], [1368, 465]], "three_quarter": [[1379, 732], [1305, 682]]},
-   "parent": 1, "of_parent": 0.12, "size": [77, 50, 11], "min_thick": 10}
+   "marks": {
+    "side": [
+     [
+      715,
+      228
+     ]
+    ],
+    "top": [
+     [
+      708,
+      545
+     ],
+     [
+      708,
+      905
+     ]
+    ],
+    "front": [
+     [
+      1022,
+      170
+     ],
+     [
+      1368,
+      170
+     ]
+    ],
+    "back": [
+     [
+      1022,
+      465
+     ],
+     [
+      1368,
+      465
+     ]
+    ],
+    "three_quarter": [
+     [
+      1379,
+      732
+     ],
+     [
+      1305,
+      682
+     ]
+    ]
+   },
+   "parent": 1,
+   "of_parent": 0.12,
+   "size": [
+    77,
+    50,
+    11
+   ],
+   "min_thick": 10
+  }
  ],
  "questions": [
-  "Q1 The strap. Side and top views (and the three-quarter view): a raised block 0.37 studs across sitting over the valley between the bottles, taped down at its front and back feet onto the grey bands. Front and back views: a bridge 0.57 across standing on the two bottle tops, open underneath, taped at its left and right feet. Recommended: the side and top views' block (your standing ruling: sizes from the side and top), its walls coming down onto the bottles so no daylight shows under it.",
-  "Q2 How fat the bottles are. The side view draws each bottle 0.70 studs tall; the top, front and back views draw it 0.63 across. A bottle is round, so it has one size. Recommended: 0.63 (three views against one; slimmer reads more like a rocket). The pair is then 1.24 studs across.",
-  "Q3 Size on the plane. At the sheet's size and the other two boosters' length: 2.64 studs long, 1.24 across (1.49 across the side fins), hanging 0.88 under the belly (1.05 at the down fins' tips). Today's Twin Booster hangs 1.11; the Balloon hangs 1.89. Recommended: keep this size. Not ray-tested against the six bellies yet: the bottles are long and wide right under the belly, so that test is the build's first step, before any painting; if a belly's step touches them I slide the booster and show you.",
-  "Q4 The soda level (new numbers). Full tank: soda up to where the shoulder starts (about 85% of the bottle's height; the sheet draws it half full). It falls evenly to empty with the tank. A speed bolt raises it to its new level with a small slosh: 10% of the bottle's height too high for a quarter second, the same feel as the balloon's puff. Recommended as written.",
-  "Q5 The bottles' look. Plain see-through green plastic, the soda its own blue piece inside; the six bumps on the base are modelled. The sheet's white shine streaks and dark outlines are left out (a see-through piece wears one plain colour; outlines are already ruled out). Caps, bands, labels, tape, fins and strap wear one painted picture. If the see-through plastic flickers in Play, frosted bottles instead (already ruled). Recommended as written.",
-  "Q6 The fins. Thin yellow card, 0.04 studs thick, swept back toward the caps (already ruled). The side fins sit at the bottles' middle height as the front and back views draw them; the side view draws their edge higher. Recommended: middle height."
+  "DECIDED (Alan 2026-12-06, 'OK, build it': all six as recommended): Q1 The strap. Side and top views (and the three-quarter view): a raised block 0.37 studs across sitting over the valley between the bottles, taped down at its front and back feet onto the grey bands. Front and back views: a bridge 0.57 across standing on the two bottle tops, open underneath, taped at its left and right feet. Recommended: the side and top views' block (your standing ruling: sizes from the side and top), its walls coming down onto the bottles so no daylight shows under it.",
+  "DECIDED (Alan 2026-12-06, 'OK, build it': all six as recommended): Q2 How fat the bottles are. The side view draws each bottle 0.70 studs tall; the top, front and back views draw it 0.63 across. A bottle is round, so it has one size. Recommended: 0.63 (three views against one; slimmer reads more like a rocket). The pair is then 1.24 studs across.",
+  "DECIDED (Alan 2026-12-06, 'OK, build it': all six as recommended): Q3 Size on the plane. At the sheet's size and the other two boosters' length: 2.64 studs long, 1.24 across (1.49 across the side fins), hanging 0.88 under the belly (1.05 at the down fins' tips). Today's Twin Booster hangs 1.11; the Balloon hangs 1.89. Recommended: keep this size. Not ray-tested against the six bellies yet: the bottles are long and wide right under the belly, so that test is the build's first step, before any painting; if a belly's step touches them I slide the booster and show you.",
+  "DECIDED (Alan 2026-12-06, 'OK, build it': all six as recommended): Q4 The soda level (new numbers). Full tank: soda up to where the shoulder starts (about 85% of the bottle's height; the sheet draws it half full). It falls evenly to empty with the tank. A speed bolt raises it to its new level with a small slosh: 10% of the bottle's height too high for a quarter second, the same feel as the balloon's puff. Recommended as written.",
+  "DECIDED (Alan 2026-12-06, 'OK, build it': all six as recommended): Q5 The bottles' look. Plain see-through green plastic, the soda its own blue piece inside; the six bumps on the base are modelled. The sheet's white shine streaks and dark outlines are left out (a see-through piece wears one plain colour; outlines are already ruled out). Caps, bands, labels, tape, fins and strap wear one painted picture. If the see-through plastic flickers in Play, frosted bottles instead (already ruled). Recommended as written.",
+  "DECIDED (Alan 2026-12-06, 'OK, build it': all six as recommended): Q6 The fins. Thin yellow card, 0.04 studs thick, swept back toward the caps (already ruled). The side fins sit at the bottles' middle height as the front and back views draw them; the side view draws their edge higher. Recommended: middle height."
  ],
  "exceptions": [
-  {"view": "front", "box": [1100, 40, 1292, 110], "why": "The strap is drawn as a bridge standing on the two bottle tops, open underneath, taped at its left and right feet (Question 1).", "governs": "top"},
-  {"view": "back", "box": [1100, 336, 1292, 404], "why": "The same bridge.", "governs": "top"},
-  {"view": "side", "box": [684, 296, 762, 418], "why": "The down fin leans forward, its tip toward the base (ruled 2026-12-06: built swept back toward the caps, as in the concept).", "governs": "three_quarter"},
-  {"view": "top", "box": [684, 510, 752, 598], "why": "The side fin's tip is at its front corner (the same ruling: swept back).", "governs": "three_quarter"},
-  {"view": "top", "box": [684, 846, 752, 940], "why": "The other side fin, the same.", "governs": "three_quarter"},
-  {"view": "side", "box": [684, 218, 780, 238], "why": "The side fin's edge is drawn above the bottle's middle line; the front and back views put it at the middle (Question 6).", "governs": "front"},
-  {"view": "front", "box": [994, 158, 1050, 182], "why": "The side fins are drawn 0.2 studs long; the top view draws them sticking out 0.12 (sizes from the top).", "governs": "top"},
-  {"view": "front", "box": [1342, 158, 1398, 182], "why": "The same, other side.", "governs": "top"},
-  {"view": "back", "box": [994, 452, 1050, 476], "why": "The same long side fin.", "governs": "top"},
-  {"view": "back", "box": [1342, 452, 1398, 476], "why": "The same, other side.", "governs": "top"}
+  {
+   "view": "front",
+   "box": [
+    1100,
+    40,
+    1292,
+    110
+   ],
+   "why": "The strap is drawn as a bridge standing on the two bottle tops, open underneath, taped at its left and right feet (Question 1).",
+   "governs": "top"
+  },
+  {
+   "view": "back",
+   "box": [
+    1100,
+    336,
+    1292,
+    404
+   ],
+   "why": "The same bridge.",
+   "governs": "top"
+  },
+  {
+   "view": "side",
+   "box": [
+    684,
+    296,
+    762,
+    418
+   ],
+   "why": "The down fin leans forward, its tip toward the base (ruled 2026-12-06: built swept back toward the caps, as in the concept).",
+   "governs": "three_quarter"
+  },
+  {
+   "view": "top",
+   "box": [
+    684,
+    510,
+    752,
+    598
+   ],
+   "why": "The side fin's tip is at its front corner (the same ruling: swept back).",
+   "governs": "three_quarter"
+  },
+  {
+   "view": "top",
+   "box": [
+    684,
+    846,
+    752,
+    940
+   ],
+   "why": "The other side fin, the same.",
+   "governs": "three_quarter"
+  },
+  {
+   "view": "side",
+   "box": [
+    684,
+    218,
+    780,
+    238
+   ],
+   "why": "The side fin's edge is drawn above the bottle's middle line; the front and back views put it at the middle (Question 6).",
+   "governs": "front"
+  },
+  {
+   "view": "front",
+   "box": [
+    994,
+    158,
+    1050,
+    182
+   ],
+   "why": "The side fins are drawn 0.2 studs long; the top view draws them sticking out 0.12 (sizes from the top).",
+   "governs": "top"
+  },
+  {
+   "view": "front",
+   "box": [
+    1342,
+    158,
+    1398,
+    182
+   ],
+   "why": "The same, other side.",
+   "governs": "top"
+  },
+  {
+   "view": "back",
+   "box": [
+    994,
+    452,
+    1050,
+    476
+   ],
+   "why": "The same long side fin.",
+   "governs": "top"
+  },
+  {
+   "view": "back",
+   "box": [
+    1342,
+    452,
+    1398,
+    476
+   ],
+   "why": "The same, other side.",
+   "governs": "top"
+  }
  ]
 }

@@ -15,6 +15,7 @@ disc comes within GAP of the belly or a tail. It prints each body's numbers in s
 Without `spots` it renders each named build (plane_assembly.PREVIEW_BUILDS): OUT/<build>-chase.png (the game's chase
 camera: 24 studs behind, 6 above, 70 degrees), -chase-zoom (the same eye, 4x closer), -close, -under and -side.
 `tank=`: the Balloon Booster at that share of its tank (the balloon thinner and shorter, its knot and clip riding up;
+the Twin Bottle Rockets' soda at that level);
 0.15 or less: the limp balloon); files end in -tank<share>. `skin=`: a printed skin sheet (planes/skins/<id>.png): the plane's pieces and the booster's pieces that have a skin
 copy (planes/skin-sheet/) wear it; files end in -skin. Nothing is uploaded.
 """
@@ -163,7 +164,11 @@ for build in K.get("builds", "starter").split(","):
         row = next(r for r in MAN["pieces"] if r["piece"] == name); air = float(K.get("tank", 1)); limp = air <= 0.15
         if row.get("Role") == ("tank" if limp else "limp"): bpy.data.objects.remove(ob); continue   # near empty the limp balloon takes the full one's place
         fat, long = max(air, 0.15) ** (5 / 12), max(air, 0.15) ** (1 / 6)     # the balloon thins faster than it shortens (decision note), about its top-back point
-        if row.get("Role") == "tank": local = np.array(MAN["anchor"]) + (local - MAN["anchor"]) * (fat, fat, long)
+        if row.get("Role") == "tank" and "soda" in MAN:                      # the bottles' soda: squashed toward the bottle's bottom, and narrowed about its
+            so = MAN["soda"]; ax = math.copysign(so["axis"], row["centre"][0])    # bottle's middle line just enough to stay inside the plastic
+            wide = min(1.0, math.sqrt(max(0.0, so["inside"] ** 2 - (so["bottom"] * (1 - air)) ** 2)) / so["radius"])
+            local = np.column_stack([ax + (local[:, 0] - ax) * wide, so["bottom"] + (local[:, 1] - so["bottom"]) * air, local[:, 2]])
+        elif row.get("Role") == "tank": local = np.array(MAN["anchor"]) + (local - MAN["anchor"]) * (fat, fat, long)
         if row.get("Role") == "rider": local = local + (0, MAN["neck_drop"] * (1 - fat), 0)   # the knot and the clip ride up with the balloon's neck
         if row.get("Role") == "spin":                                         # the propeller at its resting angle, about its own middle
             c, t = np.array(row["centre"]), math.radians(MAN["rest_degrees"]); d = local - c
@@ -171,7 +176,11 @@ for build in K.get("builds", "starter").split(","):
         world = (local + spot) * f; pts += list(world)
         for v, w in zip(ob.data.vertices, world): v.co = to_bl(w)
         ob.data.materials.clear()
-        ob.data.materials.append(material(name, SKIN) if SKIN and row["skin"] else material(name, pic, RED if name.endswith("-L") else BLUE if name.endswith("-R") else None))
+        tint = RED if name.endswith("-L") and row.get("Region") else BLUE if name.endswith("-R") and row.get("Region") else None   # the team's halves
+        ob.data.materials.append(material(name, SKIN) if SKIN and row["skin"] else material(name, pic, tint))
+        if row.get("Clear"):                                                  # a see-through piece: one plain colour, as the game draws it
+            m = material(name + "-clear", None, lin((178, 245, 135))); m.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 1 - float(row["Clear"])
+            m.surface_render_method = "BLENDED"; ob.data.materials.clear(); ob.data.materials.append(m)
         for p in ob.data.polygons: p.use_smooth = True
     # light: even light from all round like Roblox's ambient, plus a sun; more all-round light and less sun than
     # skin_preview.py: a booster hangs in the plane's shade, and at 0.55 / 1.4 its paint showed 25-30% dark
