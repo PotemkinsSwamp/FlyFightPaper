@@ -137,6 +137,23 @@
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
   Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
   Commons and the Rares.
+- **A Tripo model first, as a 3D reference only** (Alan, 2026-12-07, before the Rocket): "the shark ... took a lot of
+  back and forth. It took a long time. And remember, the [Tripo] model is just for reference ... when I do references,
+  you tend to just copy them exactly when they're supposed to be just that, a 3D reference." So each new Legendary and
+  Mythical gets one Tripo model before its build. From it: depth, thickness, how pieces meet, how the shape reads from
+  behind. From the approved sheet: the outline, the paint and the measured sizes; where the two disagree the sheet
+  wins and the difference goes to him as a question. Tripo's mesh and paint are never the base. Roblox parts were
+  ruled out for these skins (no wrapped picture on parts, so no folded-paper look). **He runs Tripo himself**; Claude
+  cuts each sheet into single views and the four nose-up pictures Tripo's slots take
+  (`.planning/skins/tripo-input/<id>/` and `for-tripo/`; [lessons](../workshop/lessons.md), "feed it nose-up" and
+  "bring them to one length"). Done for Rocket, Bumblebee, Mech and Pirate.
+- **Mythical model sheets drawn so they can be cut too** (Alan, same day: "go ahead and do that now for the rest of
+  the legendaries. And the mythicals too. So we have them for the future"). The six concepts show one angle each, so
+  Codex drew each as a five-view sheet (`.planning/skins/model-sheets/mythical/<id>/<id>-sheet.png`, about 170,000
+  Codex tokens). Claude's calls, for him to reverse: the guns and shots are left off (separate models in the game),
+  and the Crystal Jet has crystals on the body and tail only (his ruling above). An independent reviewer found five
+  usable with caveats and the UFO's side view not matching its top view. The sheets are drawn for the Tripo
+  reference; none has his OK as a design and none is measured.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

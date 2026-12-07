@@ -1,0 +1,14 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The attached picture ufo-sheet-old.png is a MODEL SHEET of one skin for a paper-plane game: SIDE, FRONT and three-quarter views on the top row, TOP and BOTTOM on the bottom row, on flat magenta. Make the SAME sheet again with ONE change, and keep everything else exactly the same: same layout, the other four views in the same places at the same size, same colours, patterns and materials, same small labels, the same flat magenta background (RGB 255, 0, 255) with no outline or shadow round the shapes.
+
+THE CHANGE: redraw the SIDE view only, so that it is the same solid object as the TOP view straight below it.
+- It is a pure flat profile seen exactly from the left, no perspective, nose pointing left.
+- Its nose and the very end of its tail sit at the same left-right positions as in the TOP view: the SIDE view is exactly as long as the TOP view.
+- The twin tail fins stand at the very back, where the TOP view has them: they start behind the wing tips and reach past the end of the body. Seen from the side one fin hides the other, so only ONE fin outline shows.
+- The wing ends ahead of the fins, where the TOP view ends it. It is drawn as a thin edge at the height where it joins the body, drooping slightly towards the tip as the FRONT view shows. None of the wing's top surface and none of its dashed lights are visible from the side.
+- The body, the green canopy and the nose keep the height and look they have now.
+
+Landscape 16:9, at least 1600 pixels wide. Keep patterns plain: no letters or numbers anywhere except the five small labels, no crosses with bent arms, no square spirals, no hooked or bent shapes in pairs, no paired lightning bolts.
+
+When done, say in one line that the picture is generated and anything you could not keep.
