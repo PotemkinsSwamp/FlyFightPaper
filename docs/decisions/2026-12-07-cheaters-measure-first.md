@@ -1,7 +1,7 @@
 # Cheaters: measure in the beta, no kicks or bans yet
 
 **Decided:** 2026-12-07 (Alan)  
-**Status:** decided; the measuring waits for Alan's go on its how-it-works note (below)
+**Status:** shelved 2026-12-07 after a first build failed its test (below); Alan: revisit before the beta
 
 ## Decision
 The beta gets no new anti-cheat: no automatic kicks, no bans, no ban button. It **records** signs of aim cheating per
@@ -32,3 +32,17 @@ for the beta; cheat look-ups in the 2026-12-07 session). Replaces backlog I2's "
 - Kept in the player's own save: samples checked, samples flagged, the days they happened, the closest aim seen.
   Nothing personal; covered by the same deletion rule as the rest of the save.
 - A small tool reads the saves and lists accounts with consistent flags. Nobody is kicked or banned by it.
+
+## Shelved (2026-12-07): the first build couldn't tell a perfect aim from a normal one
+Built on Alan's go and tested in a muted Play (tests 918), then taken out again on his word ("shelve it for now. We'll
+revisit it before the beta"). What the test taught, for the revisit:
+- **Measure the nose, not the shots:** the gun assist (3 degrees, 6 on phones) sends honest players' shots exactly to
+  the ring, so shot directions look perfect for everyone.
+- **The server's view is about 2 degrees fuzzy:** a client steering its nose onto the ring (Dev `DevAimLead`, firing
+  only when the client saw the dot within 2 studs) measured about 2 degrees off on the server (8 looks); with its
+  trigger held all the time, 3.3 (97 looks, polluted by looks while it wasn't aiming). Our bots, which aim with
+  deliberate error (`aim_error_deg` by tier), measured 3.2-4.7. Lead worked out from targets rewound like shots and a
+  0.1 s velocity estimate; the shooter's nose as the server last saw it.
+- **To try next:** a zero-error bot as the perfect reference (no network in the way); the targets' real velocity
+  (`AssemblyLinearVelocity` at the rewound time) instead of the estimate; compare only looks taken while the pilot's own
+  client saw a target in its ring. Stop if a perfect aim still sits inside the normal players' spread.
