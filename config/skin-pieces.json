@@ -125,6 +125,18 @@
    "mesh": 81317335112276,
    "normal": 92440360007133
   },
+  "boost_spool-propeller": {
+   "mesh": 82315988671316
+  },
+  "boost_spool-stick": {
+   "mesh": 134374284637901
+  },
+  "boost_spool-strap-L": {
+   "mesh": 80114999115335
+  },
+  "boost_spool-strap-R": {
+   "mesh": 86993861440422
+  },
   "boost_twin-accent": {
    "mesh": 99041675812932,
    "normal": 91986867997889

@@ -127,6 +127,18 @@ return JSONTypes.map({
             ["mesh"] = 81317335112276,
             ["normal"] = 92440360007133,
         }),
+        ["boost_spool-propeller"] = JSONTypes.map({
+            ["mesh"] = 82315988671316,
+        }),
+        ["boost_spool-stick"] = JSONTypes.map({
+            ["mesh"] = 134374284637901,
+        }),
+        ["boost_spool-strap-L"] = JSONTypes.map({
+            ["mesh"] = 80114999115335,
+        }),
+        ["boost_spool-strap-R"] = JSONTypes.map({
+            ["mesh"] = 86993861440422,
+        }),
         ["boost_twin-accent"] = JSONTypes.map({
             ["mesh"] = 99041675812932,
             ["normal"] = 91986867997889,
