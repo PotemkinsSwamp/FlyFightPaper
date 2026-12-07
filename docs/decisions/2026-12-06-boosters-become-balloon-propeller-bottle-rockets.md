@@ -49,7 +49,8 @@
   booster, soft edge shading instead (the planes' own creases are about 10% darker than their paper). Size stays as
   planned ("I suppose the size is fine": 2.64 studs on the starter, about 25 px across from the chase camera). The wood
   is a paler craft-stick tan (230, 194, 136) than the sheet's gold, so it stands apart from the orange band. Stopped,
-  the blades rest at 45 degrees (upright, the top blade hid against the stick from behind).
+  the blades rest at 45 degrees (upright, the top blade hid against the stick from behind). He OK'd the updated
+  preview the same day: "yes, go ahead with the Roblox pieces" (the upload itself still needs its own go).
 
 ## Why
 Alan, on the product pictures: "what are those things? They do not look like something that gives boost"

@@ -171,6 +171,12 @@ mistake would be easy to make twice.
   triangle and lands on the neighbour island (go past by under a pixel instead); (4) outlines drawn per triangle come
   out dashed on a face made of sliver triangles (measure each spot's distance to the piece's real edges). And Blender's
   own unwrap folded a round end's edge strips over each other: unroll such pieces by hand and count shared spots.
+- **A model sheet's dark outline is its drawing style, not paint for the model** (Alan 2026-12-06, propeller: "soften
+  the hard black lines ... even on our paper airplanes, we don't have hard lines like that"): shade edges softly (0.7
+  of the piece's colour at the edge, gone 6 px in; the planes' creases are about 10% darker than the paper). Check a
+  moving piece's stopped pose from the chase camera (upright, the top blade hid against the stick: it rests at 45
+  degrees), and light a preview of anything hanging under a plane with more all-round light (at the skin previews'
+  light its paint showed 25-30% dark: `booster_preview.py`).
 - **A reviewer's "too thin / too short" needs the sheet's numbers before any change** (2026-12-06): of its shape notes
   on the propeller, the blade's thin neck was real (25% under the back view, row by row) and the "short shaft" was the
   sheet drawing the shaft over the bead. Measure rows on the sheet, then fix or drop the note.
