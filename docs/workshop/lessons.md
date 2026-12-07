@@ -1202,6 +1202,11 @@ Back to [HOME](../HOME.md)
 - **A Decal's picture does not repeat past its edge: the edge pixels smear.** To loop a slide, draw the pattern twice in
   the picture, zoom in (`UVScale` 0.5) and slide half a picture, then start again. A small picture with a see-through
   border can be placed anywhere (`UVScale` above 1): the smear is see-through.
+- **Try a placed picture on real planes before building a preview for it, with no upload** (2026-12-06): in Edit, clone
+  pieces from `Assets.AircraftPieces`, draw a stand-in into an `AssetService:CreateEditableImage`, set it as a Decal's
+  `ColorMapContent` (`Content.fromObject`), and place it with `SkinMotion.piece` and `SkinMotion.decal`. Ten minutes of
+  this would have shown the bare middle fold and the shifted wings before three rounds of Graffiti layouts. Name the
+  model `ClaudeTemp...` and destroy it by that name.
 - **Decals stack by `ZIndex`**, and a new Decal can take a few seconds to appear in Edit: wait before the screen grab.
 - **A Decal's glow keeps the picture's own colours** (colour x glow picture x tint x strength), and see-through pixels in
   the picture work. With no glow picture, use the colour picture itself: it then glows by its red.
