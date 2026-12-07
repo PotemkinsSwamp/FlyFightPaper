@@ -441,6 +441,10 @@ mistake would be easy to make twice.
   against the sheet's before judging the paint (`tone.py`): a washed-out red was the preview's light. (7) Small shiny
   details (windows, lenses, rings) are one piece per material, joined, with plain painted colours and one shine, deep
   enough to read from the chase camera: a shallow shell wearing the sheet's drawing read as "painted on" (Alan).
+  (8) These sheets' side view looks a little down on the plane and from ahead (the Bumblebee, 2026-12-07): the far
+  side's copy of a pair is drawn ahead of and above the near one, so two stacked blades can be one pair, not two
+  pieces a side. Pair them up by finding each piece's inner details in both; take an off-centre height as the middle
+  of the near and far copies.
 - **Painting a model from an AI model sheet** (2026-11-14, `tools/art/sheet_model.py`): the sheet's views never line
   up exactly, so blending two views on one spot (by its normal) turns teeth and belly into noise; paint each spot from
   one view and cross-fade only in a thin band where two tie (a hard per-triangle switch leaves a zig-zag). A depth test

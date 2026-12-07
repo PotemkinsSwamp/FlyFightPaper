@@ -203,6 +203,15 @@
   another front to back, the flame grows for the whole boost hold; trail = rocket smoke (white puffs growing and
   turning grey, orange sparks, fading about a second behind). Its picture sheet was looked at for ban-risk shapes:
   stripes, circles and rivets only.
+- **The Bumblebee's measured piece map waits on his OK** (2026-12-07; `.planning/skins/bumblebee/measure/`:
+  `bumblebee-map.jpg`, `bumblebee-questions.jpg`, `piece-map.json`; 12 pieces, 14 built parts: body, 2 wings, 2 deck
+  rails, 2 tail fins, 4 bee wings, 2 antennae, stinger). Questions to him: the small bee wing (four pictures draw a
+  short lobe at the big wing's root, the front view alone draws it long and spread out; Claude's pick: the short
+  lobe) and the stinger's colour (dark brown in his picture, red-brown on the sheet; pick: the sheet's). Carried over
+  from his Rocket rulings unless he says otherwise: whole shape that is the hitbox, fins side by side, wings flat and
+  level, two rails with a groove. Told, not asked: bee wings see-through as their own pieces; the little bees in his
+  picture are a trail idea. An independent look rejected the first pages (the side view's upper bee wing is the far
+  side's big wing, not a second wing); fixed. No build before his OK.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
