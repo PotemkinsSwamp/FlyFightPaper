@@ -149,6 +149,9 @@ return JSONTypes.map({
             ["mesh"] = 99041675812932,
             ["normal"] = 91986867997889,
         }),
+        ["boost_twin-caps"] = JSONTypes.map({
+            ["mesh"] = 72426347525212,
+        }),
         ["boost_twin-cardboard-L"] = JSONTypes.map({
             ["mesh"] = 87471821747134,
             ["normal"] = 139712334023270,
