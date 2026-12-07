@@ -360,7 +360,7 @@
   },
   {
    "id": 5,
-   "name": "side strut: a piston along the shoulder ledge (a gold sleeve and a silver rod between two silver joints), as Alan's picture draws it; THE SHEET DRAWS A SILVER BALL WITH A GOLD BAND HERE",
+   "name": "side pod: a silver ball with a gold band round its middle, lying along the shoulder ledge beside the rail's vent wall (Alan, 2026-12-07: the sheet's ball, not his picture's piston)",
    "kind": "tube",
    "count": 2,
    "marks": {
@@ -408,13 +408,13 @@
     "bottom": []
    },
    "size": [
-    75,
-    26,
-    22
+    49,
+    37,
+    37
    ],
    "parent": 1,
-   "of_parent": 0.15,
-   "note": "ASKED OF ALAN 2026-12-07 (mech-questions.jpg), my pick the piston; not built before his answer. The sheet's ball: 49 long and 37 across, from 242 to 291 along the body, its middle 52 out, its middle at row 264 (the near copy is drawn at 292, the far one at 235), sitting on the ledge beside the rail's vent wall, its back end under the shoulder plate's housing. The piston, sized off his picture (no flat view draws it; MY NUMBERS): 0.14 of the body's drawn length, so about 75 long, from 225 to 300 along, on the same line 52 out; gold sleeve about 20 across and 35 long at the back, silver rod 12 across in front of it, a joint at each end (a short silver barrel lying across, 26 across and 16 wide); its back joint tucks under the shoulder plate's front end"
+   "of_parent": 0.1,
+   "note": "Alan, 2026-12-07: the ball. 'The ball is easier to build ... there's really no difference in look between the two ... the pistons just add so much more complexity' (his picture draws a piston: two joints and a gold rod; not built). 49 long and 37 across, rounded at both ends, from 242 to 291 along the body, its middle 52 out and at row 264 (the near copy is drawn at 292, the far one at 235), sitting on the ledge beside the rail's vent wall, its back end going into the shoulder plate's housing. The gold band is 12 wide round the middle, a little proud of the silver (three-quarter view)"
   },
   {
    "id": 6,
@@ -605,10 +605,10 @@
   }
  ],
  "questions": [
-  "ASKED 2026-12-07, not answered: the strut on each side. His picture: a piston (two joints and a gold rod). The sheet: a silver ball with a gold band. My pick: the piston, sized off his picture.",
+  "Ruled by Alan, 2026-12-07: the side pods are the sheet's silver balls with a gold band, not his picture's pistons (easier to build, no difference in look to him).",
   "Carried over from the Rocket's and the Bumblebee's rulings (told to him on the questions page): a whole shape that replaces the plane and is what gets hit; the two tail fins side by side at the top view's place, one shape, leaning out 8 degrees; main wings flat and level, low on the body; two deck rails with a groove.",
   "Told, not asked: the orange nose tip, visor and vents glow; the shoulder plates are raised pieces; the sparks in his picture are a trail idea.",
-  "LAYERS (Alan, 2026-12-07: parts drawn stacked on each other are real raised layers, never only paint; the Rocket fell short there). Pieces 7, 8 and 9 are NOT all paint: before the build, trace each of these as its own numbered plate piece (4 to 6 thick, the shoulder plates 10), told to Alan first. Nose: the gold tip as its own cap; a brow plate over the visor each side, the visor set back under it; the silver cheek plate along each lower edge. Body: a raised frame round each vent panel (the slits stay painted and glow); the silver chevron plate at each wing root. Wings: the silver tip band, the silver root plate and one raised blue panel on top; the two silver plates the bottom view draws underneath. Fins: the silver band on both faces and the light strip up the front edge. Stay paint: the colours of flush panels and the seams between them; rivets and fine seams go in the bump picture. About 40 slabs, about 560 triangles; the whole Mech about 2,200 to 2,700 of 4,000."
+  "LAYERS (Alan, 2026-12-07: parts drawn stacked on each other are real raised layers, never only paint; the Rocket fell short there). Pieces 7, 8 and 9 are NOT all paint: before the build, trace each of these as its own numbered plate piece (4 to 6 thick, the shoulder plates 10), told to Alan first. Nose: the gold tip as its own cap; a brow plate over the visor each side, the visor set back under it; the silver cheek plate along each lower edge. Body: a raised frame round each vent panel (the slits stay painted and glow); the silver chevron plate at each wing root. Wings: the silver tip band, the silver root plate and one raised blue panel on top; the two silver plates the bottom view draws underneath. Fins: the silver band on both faces and the light strip up the front edge. Stay paint: the colours of flush panels and the seams between them; rivets and fine seams go in the bump picture. About 40 slabs, about 560 triangles; the whole Mech about 2,200 to 2,700 of 4,000. ALAN ON THIS LIST, 2026-12-07: 'I feel like it's missing a lot'. It is not approved: redo it from his picture plate by plate (every drawn plate, and the bolts) and show it to him marked on his picture before the build."
  ],
  "exceptions": [
   {

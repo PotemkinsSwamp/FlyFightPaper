@@ -268,6 +268,14 @@
   and the Pirate (about 20 gold strips, about 300) are in their piece maps' notes, told to him, not yet traced.
   Claude's proposals, not his words: rivets and fine seams in the bump picture; the Rocket's bands and plates raised
   the same way afterwards (offered, not asked for).
+- **His answers** (Alan, 2026-12-07). **Bumblebee:** "the new antenna is right": the model is done; its sizes,
+  movement and trail come with the other models'. **Mech: the sheet's ball, not the piston:** "the ball is easier to
+  build ... there's really no difference in look between the two ... the pistons just add so much more complexity
+  that I think you're going to not be able to do." **Pirate: the smaller sails** ("the smaller sails are the ones
+  that we should be using"); Claude builds the sheet's three-quarter share (cloth about 0.63 of the fins), his to
+  reverse; the flag and the yards are still unanswered. **The Mech's layer list: "I feel like it's missing a lot"**,
+  so it is not approved: it is redone from his picture plate by plate and shown to him before the build. **Rocket:**
+  "will consider raising the plates once we see how it goes with the mech. Because the Rocket still looks okay."
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
