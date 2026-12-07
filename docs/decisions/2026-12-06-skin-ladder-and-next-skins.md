@@ -294,6 +294,21 @@
   domes (`tools/art/sheet_model.py` got `kind: "stud"`). The plates' outlines are traced off the sheet's flat views
   (`measure/traced.py`), which draw the same kinds of plates: 13 a wing where his picture shows 10. After one independent look and its fixes (bigger bolts, thicker tilted shoulder plates, round pods, darker rails, a soft glow edge), round 8:
   205 closed pieces, 3,288 of 4,000 triangles, count and numbers pass; outline 0.89 from above, 0.88 from the side.
+- **Mech, first build: not right (Alan, 2026-12-07).** Shown round 8 (`.planning/skins/mech/build/whole-08/`). His
+  notes: (1) the ball is "in a random spot ... because you're using the old picture. You need to be using the picture
+  with the ball": the sheet's three-quarter view is the reference for the ball's place and the picture the model is
+  shown beside, not his piston picture. (2) "The plates look like they're just thrown on there ... not conjoined
+  together ... They're supposed to be conjoined and layered on top of each other ... we could have done what you did
+  through texture ... you kind of negated the whole point of the layering": every plate was its own slab at one height
+  with a dark gap round it; he wants plates joined and stacked. (3) "The vent doesn't look like a vent ... a square
+  with some lines in it. There needs to be light under the vent, like there's exhaust ... the vent is kind of just
+  covering it up." (4) "The bottom is completely bland ... if there is no picture of the bottom, then you need to get
+  a concept image": the sheet HAS a bottom view (shown to him with the ball picture:
+  `.planning/skins/mech/measure/mech-references.jpg`); it was not used. Claude's reading of "layered", put to him for
+  his yes before any rebuild: a solid blue wing with its panel seams as thin lines; on it the silver band, root plate,
+  raised blue panel and dark tip, each overlapping the edge of what it lies on and touching its neighbours; bolts on
+  top; the same on the fins, nose and shoulders; the vent a real glowing recess under real slats; the bottom built from
+  the sheet's bottom view.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
