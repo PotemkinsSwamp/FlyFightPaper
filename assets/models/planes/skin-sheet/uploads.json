@@ -504,5 +504,25 @@
   "boost_spool-strap-R": {
     "model": "72736787101064",
     "mesh": "86993861440422"
+  },
+  "boost_band-strap-L": {
+    "model": "85374300573378",
+    "mesh": "76324473905139"
+  },
+  "boost_band-strap-R": {
+    "model": "137004916507333",
+    "mesh": "136894313801908"
+  },
+  "boost_twin-labels": {
+    "model": "122378645475541",
+    "mesh": "107686820398033"
+  },
+  "boost_twin-strap-L": {
+    "model": "81669844759596",
+    "mesh": "100972795426586"
+  },
+  "boost_twin-strap-R": {
+    "model": "140415244906287",
+    "mesh": "126502198396014"
   }
 }

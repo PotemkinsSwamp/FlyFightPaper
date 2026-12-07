@@ -1,0 +1,53 @@
+{
+  "picture": {
+    "color": "135702561951459"
+  },
+  "boost_twin-bottles": {
+    "model": "131882241799967",
+    "mesh": "91677055606100"
+  },
+  "boost_twin-soda-L": {
+    "model": "97458294942884",
+    "mesh": "72188906145330"
+  },
+  "boost_twin-soda-R": {
+    "model": "88750211722520",
+    "mesh": "131668317846152"
+  },
+  "boost_twin-sodaneck-L": {
+    "model": "126468658488615",
+    "mesh": "120719166281846"
+  },
+  "boost_twin-sodaneck-R": {
+    "model": "87784330554635",
+    "mesh": "125551840680246"
+  },
+  "boost_twin-caps": {
+    "model": "83981646765397",
+    "mesh": "137728013781240"
+  },
+  "boost_twin-bands": {
+    "model": "129097991731605",
+    "mesh": "73956566968142"
+  },
+  "boost_twin-labels": {
+    "model": "124932432598951",
+    "mesh": "83858293874875"
+  },
+  "boost_twin-tape": {
+    "model": "82360661362225",
+    "mesh": "107319636032887"
+  },
+  "boost_twin-fins": {
+    "model": "138008803691620",
+    "mesh": "119786329198478"
+  },
+  "boost_twin-strap-L": {
+    "model": "134726731931225",
+    "mesh": "128244605300091"
+  },
+  "boost_twin-strap-R": {
+    "model": "95660519953128",
+    "mesh": "79860496221792"
+  }
+}

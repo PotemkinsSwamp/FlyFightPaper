@@ -7,6 +7,7 @@ Run from D:/FlyFightPaper:  python tools/art/upload_paper.py         (Classic, p
                             python tools/art/upload_paper.py propeller   (the Propeller Booster, booster-propeller/: its one
                                                                       picture, then each piece in pieces.json)
                             python tools/art/upload_paper.py balloon     (the Balloon Booster, booster-balloon/: the same)
+                            python tools/art/upload_paper.py bottles     (the Twin Bottle Rockets, booster-bottles/: the same)
 Then read each uploaded Model's inner MeshId in Studio (the FBX uploads as a Model wrapping a MeshPart; the game
 needs the mesh id): `python tools/art/upload_paper.py [set] lua` prints Luau for Studio's execute_luau (Server);
 save its JSON output to a file and run `python tools/art/upload_paper.py [set] meshes <file>` to add "mesh" ids.
@@ -21,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 args = sys.argv[1:]
-FOLDERS = {"set": "paper-set", "sheet": "skin-sheet", "propeller": "booster-propeller", "balloon": "booster-balloon"}
+FOLDERS = {"set": "paper-set", "sheet": "skin-sheet", "propeller": "booster-propeller", "balloon": "booster-balloon", "bottles": "booster-bottles"}
 MODE = args[0] if args[:1] and args[0] in FOLDERS else ""
 SET = MODE == "set"
 args = args[1:] if MODE else args
