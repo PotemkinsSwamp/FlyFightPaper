@@ -73,6 +73,9 @@
   belly. Spinning, the blades would reach 0.11 to 0.13 studs into the Dragon's belly on the two gunships and just touch
   the Stealth's; hanging it lower there would leave the strap floating by as much. Under the Shark Jet no booster
   shows at all, old or new: that skin's belly line is wrong, a fault from before this change.
+- **Order (Alan, 2026-12-06, with the propeller spinning in the game):** "next we need to make the other two boosters":
+  the balloon and the bottles are built and put in the game before the propeller's sound, wind streaks and new name;
+  those are then done for all three together.
 
 ## Why
 Alan, on the product pictures: "what are those things? They do not look like something that gives boost"
