@@ -11,7 +11,13 @@ test (`tools/pacing.py`, backlog D9). Alan is weighing a public beta to measure 
 ([decision](../decisions/2026-12-05-earning-direction-and-beta-idea.md)). Back to [HOME](../HOME.md).
 
 ## What the player sees
-1. **A Paper chest to start.** A new player's first chest, given at the start of the game.
+1. **A Paper chest to start.** A new player's first chest. **How it comes (Alan 2026-12-07, [decision](../decisions/2026-12-07-before-the-beta-engagement.md)):**
+   a reward at the end of the first visit's first match, in the Gift Calendar's place (the calendar counts day 1 and
+   shows from the next visit). After the report card a paper plane (the main menu's, `mainmenu/ready/plane.png`) swoops
+   in carrying the Paper chest on a string and drops it in the middle with a bounce; a crayon banner unrolls above it,
+   "Welcome, pilot! Here's a gift for your first match."; one **Open it!** button plays the normal chest opening there.
+   Not a yellow note (Alan: "so boring"; it must look welcoming), and not a waiting chest on the menu. Inside: a Skin
+   chest's Paper-tier odds. Counted: "opened the welcome chest" joins the first-visit steps. A preview first.
 2. **Weapon mastery** (its own plan, not written yet): each weapon levels from the folds it lands, and its levels
    improve how it fires. The report card shows how close the next level is.
 3. **Something on every player level** (numbers held): a little Paper each level and a chest every few levels.

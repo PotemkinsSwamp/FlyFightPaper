@@ -13,6 +13,10 @@ measure. These move from Update 1 to **before the beta** ([roadmap](../plan/BETA
 - **Come-back reminders** (E1).
 - **Bots at the players' skill** (I4).
 
+**The starting Paper chest's look (Alan, same day):** option A of three: it flies in on a paper plane at the end of
+the first visit's first match, with a crayon banner, in the Gift Calendar's place that visit
+([progress plan](../plan/PROGRESS-EVERY-DAY-PLAN.md)).
+
 Already in the game, nothing to add: the fold card's "what beat you" lives in the fold cam; the kill moment (B6) is the
 fold cam; the kill feed's own coloured rows (B5) are close enough. More skins (H10): the skins lane is on it.
 
