@@ -168,6 +168,15 @@ mistake would be easy to make twice.
   text says "Failure" even for good pictures; check `IsLoaded` on a picture label instead.
 
 ## Making 3D models
+- **A booster from a model sheet in one session: what cost a round each** (2026-12-06, Balloon Booster): (1) a sheet's
+  side view can draw a flat wire loop turned to face us, so its two arms look like two pieces: count wires and loops in
+  the top view (I built two clip handles, the sheet has one); (2) `sheet_tools.py numbers` compares each piece's own box,
+  longest side first, so a strip bent over something needs its card written as the bent strip's box, not its paper
+  size; (3) its "attached" test looks at a piece's corner points only: a box sitting on a round neck passed nothing
+  until it got a middle ring of points and sat 8 px deep; (4) read the shape under a part that hides it (the balloon's
+  top under the straw) as "touching", 1 px sunk, or daylight shows from the side; (5) the reviewer's first three
+  faults were all on the smallest module (a wire floating over its clip): look at that module's close-up yourself
+  before spending the one reviewer pass.
 - **Painting a model's picture by script: four faults that all look like "dirt"** (2026-12-06, propeller booster):
   (1) a baked crevice-shadow picture with no margin leaves each island's rim pixels black: dark dashes on every seam
   (bake with a 3 px margin); (2) baking shadows on a smooth-shaded copy tilts a big flat face's shadows into wedges
