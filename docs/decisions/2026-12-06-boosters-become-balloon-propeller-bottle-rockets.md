@@ -1,7 +1,7 @@
 # The three boosters become a balloon rocket, a rubber-band propeller and twin bottle rockets
 
 **Decided:** 2026-12-06 (Alan, streak-save session)
-**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded; in the game's files, spinning and swapping its band (no wind streaks, sound or new name yet); balloon's measured plan drawn (`.planning/boosters/balloon/`), waiting on Alan's OK
+**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded; in the game's files, spinning and swapping its band (no wind streaks, sound or new name yet); balloon's measured plan OK'd; balloon built and painted in Blender, cut into its Roblox pieces (nothing uploaded), preview shown to Alan
 
 ## Decision
 - **Elastic Booster → Balloon Booster:** a balloon taped under the plane on a drinking straw (the school science trick);
@@ -73,6 +73,21 @@
   belly. Spinning, the blades would reach 0.11 to 0.13 studs into the Dragon's belly on the two gunships and just touch
   the Stealth's; hanging it lower there would leave the strap floating by as much. Under the Shark Jet no booster
   shows at all, old or new: that skin's belly line is wrong, a fault from before this change.
+- **The balloon's measured plan (Alan OK'd all five points, 2026-12-06: "OK, go ahead and build it";** piece map and
+  pictures in `.planning/boosters/balloon/`): seven pieces (balloon, neck, straw, two tapes, strap, clip body, one wire
+  handle) built to the sheet's side and top views. The straw runs through the strap, whose two walls come down to the
+  balloon (the side view draws it floating on the straw); its flat top stays where drawn, so the strap is 0.64 studs
+  tall on the starter. Size as the sheet: 2.64 studs long and 1.51 wide on the starter, hanging 1.89 under the belly
+  (today's Elastic Booster: 1.11), at today's booster spot on all six bodies with every tail and wing set. Motion: the
+  balloon thins faster than it shortens, about its top-back point: length = the tank's share to the power 1/6, fatness
+  to the power 5/12 (half tank 0.89 and 0.75; a quarter 0.79 and 0.56; 15% 0.73 and 0.45), then the limp balloon takes
+  over; the knot and the clip ride up with its neck (0.18 studs at most) and stay up while it is limp; a speed bolt
+  puffs it to its new size with a 10% overshoot over 0.25 s. Shots and crashes: the straw, strap, tape, neck and clip
+  count as part of the plane; the balloon itself does not. The limp balloon has no sheet: built from the concept's
+  lower-left drawing. My calls under "sizes from the side and top": balloon length from the side, tape length from the
+  top, clip body length from the side; the clip has one handle lying flat (the side view draws its loop turned to face
+  us, which I first read as two handles); the strap is 8 px wider than drawn with thinner paper (0.09 studs) so the
+  straw fits between its walls.
 - **Order (Alan, 2026-12-06, with the propeller spinning in the game):** "next we need to make the other two boosters":
   the balloon and the bottles are built and put in the game before the propeller's sound, wind streaks and new name;
   those are then done for all three together.

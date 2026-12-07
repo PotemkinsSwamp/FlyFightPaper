@@ -1,0 +1,176 @@
+{
+ "booster": "boost_band",
+ "from_": "tools/art/balloon_booster.py",
+ "studs_per_unit": 2.4,
+ "picture": "color.png",
+ "top": "strap",
+ "strap_top": 0.4471,
+ "strap_z": 1.1262,
+ "anchor": [
+  0,
+  -0.1181,
+  2.0457
+ ],
+ "neck_drop": 0.3079,
+ "place_z": 3.19,
+ "pieces": [
+  {
+   "piece": "boost_band-balloon",
+   "centre": [
+    0.0,
+    -0.696,
+    1.0241
+   ],
+   "size": [
+    1.3793,
+    1.1895,
+    2.0432
+   ],
+   "triangles": 1508,
+   "skin": true,
+   "Role": "tank"
+  },
+  {
+   "piece": "boost_band-balloon-limp",
+   "centre": [
+    0.0379,
+    -0.3998,
+    1.3102
+   ],
+   "size": [
+    0.8039,
+    0.6057,
+    1.4711
+   ],
+   "triangles": 444,
+   "skin": true,
+   "Role": "limp"
+  },
+  {
+   "piece": "boost_band-neck",
+   "centre": [
+    0.0,
+    -0.426,
+    2.1996
+   ],
+   "size": [
+    0.3125,
+    0.3206,
+    0.3923
+   ],
+   "triangles": 500,
+   "skin": true,
+   "Role": "rider"
+  },
+  {
+   "piece": "boost_band-clip",
+   "centre": [
+    0.0,
+    -0.173,
+    2.1562
+   ],
+   "size": [
+    0.3206,
+    0.3374,
+    0.4741
+   ],
+   "triangles": 412,
+   "skin": false,
+   "Role": "rider"
+  },
+  {
+   "piece": "boost_band-straw",
+   "centre": [
+    0.0,
+    0.0,
+    1.0355
+   ],
+   "size": [
+    0.2015,
+    0.2067,
+    1.7842
+   ],
+   "triangles": 108,
+   "skin": false
+  },
+  {
+   "piece": "boost_band-tape",
+   "centre": [
+    0.0,
+    -0.0095,
+    1.1631
+   ],
+   "size": [
+    0.5408,
+    0.3232,
+    1.0777
+   ],
+   "triangles": 296,
+   "skin": false
+  },
+  {
+   "piece": "boost_band-strap-L",
+   "centre": [
+    -0.1011,
+    0.1514,
+    1.1262
+   ],
+   "size": [
+    0.2021,
+    0.5913,
+    0.5905
+   ],
+   "triangles": 22,
+   "skin": true,
+   "Region": "paper"
+  },
+  {
+   "piece": "boost_band-strap-R",
+   "centre": [
+    0.1011,
+    0.1514,
+    1.1262
+   ],
+   "size": [
+    0.2021,
+    0.5913,
+    0.5905
+   ],
+   "triangles": 22,
+   "skin": true,
+   "Region": "paper"
+  }
+ ],
+ "spots": {
+  "body_standard": [
+   0.0,
+   -0.6394,
+   2.0638
+  ],
+  "body_slim": [
+   0.0,
+   -0.6151,
+   2.0638
+  ],
+  "body_heavy": [
+   0.0,
+   -2.4001,
+   2.0638
+  ],
+  "body_standard_mk2": [
+   0.0,
+   -1.2551,
+   2.0638
+  ],
+  "body_slim_mk2": [
+   0.0,
+   -0.6151,
+   2.0638
+  ],
+  "body_heavy_mk2": [
+   0.0,
+   -2.4151,
+   2.0638
+  ]
+ }
+}

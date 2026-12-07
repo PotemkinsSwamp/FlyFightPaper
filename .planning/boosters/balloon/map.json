@@ -3,103 +3,490 @@
  "out": ".planning/boosters/balloon",
  "zoom": 2,
  "crops": {
-  "side": [190, 90, 800, 545],
-  "top": [190, 600, 800, 975],
-  "front": [1005, 20, 1290, 335],
-  "back": [1005, 335, 1290, 650],
-  "three_quarter": [920, 650, 1345, 1005]
+  "side": [
+   190,
+   90,
+   800,
+   545
+  ],
+  "top": [
+   190,
+   600,
+   800,
+   975
+  ],
+  "front": [
+   1005,
+   20,
+   1290,
+   335
+  ],
+  "back": [
+   1005,
+   335,
+   1290,
+   650
+  ],
+  "three_quarter": [
+   920,
+   650,
+   1345,
+   1005
+  ]
  },
- "count_in": ["top"],
+ "count_in": [
+  "top"
+ ],
  "scale_note": "1 sheet px = 0.00464 studs in game on the starter plane (whole booster 569 px = 2.64 studs; modelled at 2.40 and the starter build scales it 1.1x). Front and back views are drawn at about 0.72 of the side's scale: sizes come from the side and top (Alan's ruling for all three sheets, 2026-12-06).",
  "cameras": {
-  "side": {"at": [207, 219], "px": 565},
-  "top": {"at": [217, 780], "px": 547}
+  "side": {
+   "at": [
+    205,
+    219
+   ],
+   "px": 569
+  },
+  "top": {
+   "at": [
+    195,
+    780
+   ],
+   "px": 569
+  }
  },
  "modules": {
-  "balloon": {"pieces": [1, 2], "views": ["side", "top"]},
-  "frame": {"pieces": [3, 4, 5], "views": ["side", "top"]},
-  "clip": {"pieces": [6, 7], "views": ["side", "top"]}
+  "balloon": {
+   "pieces": [
+    1,
+    2
+   ],
+   "views": [
+    "side",
+    "top"
+   ]
+  },
+  "frame": {
+   "pieces": [
+    3,
+    4,
+    5
+   ],
+   "views": [
+    "side",
+    "top"
+   ]
+  },
+  "clip": {
+   "pieces": [
+    6,
+    7
+   ],
+   "views": [
+    "side",
+    "top"
+   ]
+  }
  },
  "pieces": [
   {
    "id": 1,
    "name": "balloon (red rubber, egg shape, fat end forward; 2.24 long x 1.51 wide x 1.29 tall studs)",
-   "kind": "body", "count": 1,
+   "kind": "body",
+   "count": 1,
    "note": "nearly flat along the top where the straw lies on it, bulging down; tapers to the neck at the back; a little wider than tall. This is the piece that shrinks with the tank. A second, limp version (from the concept art's lower-left drawing) takes its place near empty",
-   "marks": {"side": [[420, 400]], "top": [[300, 890]], "front": [[1100, 230]], "back": [[1070, 570]], "three_quarter": [[1050, 880]]},
-   "size": [483, 326, 277]
+   "marks": {
+    "side": [
+     [
+      420,
+      400
+     ]
+    ],
+    "top": [
+     [
+      300,
+      890
+     ]
+    ],
+    "front": [
+     [
+      1100,
+      230
+     ]
+    ],
+    "back": [
+     [
+      1070,
+      570
+     ]
+    ],
+    "three_quarter": [
+     [
+      1050,
+      880
+     ]
+    ]
+   },
+   "size": [
+    483,
+    326,
+    277
+   ]
   },
   {
    "id": 2,
    "name": "neck (two knot rings and a flared lip; 0.38 long, 0.32 across)",
-   "kind": "tube", "count": 1,
+   "kind": "tube",
+   "count": 1,
    "note": "same red rubber as the balloon; the air jet comes out of the lip",
-   "marks": {"side": [[730, 318]], "top": [[680, 800]], "front": [], "back": [[1146, 497]], "three_quarter": [[1300, 795]]},
-   "parent": 1, "of_parent": 0.17,
-   "size": [82, 70, 70]
+   "marks": {
+    "side": [
+     [
+      730,
+      318
+     ]
+    ],
+    "top": [
+     [
+      680,
+      800
+     ]
+    ],
+    "front": [],
+    "back": [
+     [
+      1146,
+      497
+     ]
+    ],
+    "three_quarter": [
+     [
+      1300,
+      795
+     ]
+    ]
+   },
+   "parent": 1,
+   "of_parent": 0.17,
+   "size": [
+    82,
+    70,
+    70
+   ]
   },
   {
    "id": 3,
    "name": "drinking straw (red and white stripes; 1.96 long, 0.23 across, open front end)",
-   "kind": "tube", "count": 1,
+   "kind": "tube",
+   "count": 1,
    "note": "lies along the balloon's top; starts 0.15 studs behind the balloon's front and ends at the clip",
-   "marks": {"side": [[290, 220]], "top": [[275, 780]], "front": [[1148, 95]], "back": [], "three_quarter": [[1005, 768]]},
-   "parent": 1, "of_parent": 0.88,
-   "size": [423, 49, 49]
+   "marks": {
+    "side": [
+     [
+      290,
+      220
+     ]
+    ],
+    "top": [
+     [
+      275,
+      780
+     ]
+    ],
+    "front": [
+     [
+      1148,
+      95
+     ]
+    ],
+    "back": [],
+    "three_quarter": [
+     [
+      1005,
+      768
+     ]
+    ]
+   },
+   "parent": 1,
+   "of_parent": 0.88,
+   "size": [
+    423,
+    49,
+    49
+   ]
   },
   {
    "id": 4,
    "name": "masking tape strip (cream; 0.23 x 0.57 x 0.06 studs)",
-   "kind": "thin plate", "count": 2,
-   "note": "each goes over the straw and down onto the balloon on both sides",
-   "marks": {"side": [[378, 215], [585, 215]], "top": [[370, 735], [550, 735]], "front": [[1085, 108]], "back": [[1208, 420]], "three_quarter": [[1066, 752], [1212, 728]]},
-   "parent": 3, "of_parent": 0.12,
-   "size": [49, 123, 13]
+   "kind": "thin plate",
+   "count": 2,
+   "note": "each goes over the straw and down onto the balloon on both sides; card sizes are the bent strip's own: 123 across, 70 tall over the straw, 49 long, paper 13 thick",
+   "marks": {
+    "side": [
+     [
+      378,
+      215
+     ],
+     [
+      585,
+      215
+     ]
+    ],
+    "top": [
+     [
+      370,
+      735
+     ],
+     [
+      550,
+      735
+     ]
+    ],
+    "front": [
+     [
+      1085,
+      108
+     ]
+    ],
+    "back": [
+     [
+      1208,
+      420
+     ]
+    ],
+    "three_quarter": [
+     [
+      1066,
+      752
+     ],
+     [
+      1212,
+      728
+     ]
+    ]
+   },
+   "parent": 3,
+   "of_parent": 0.29,
+   "size": [
+    123,
+    70,
+    49
+   ]
   },
   {
    "id": 5,
-   "name": "blue paper strap (folded bridge across the straw; flat top 0.46 x 0.28 studs, feet 0.41 apart, 0.64 tall, paper 0.11 thick)",
-   "kind": "thin plate", "count": 1,
-   "note": "flat top, two side walls leaning out; the straw runs through it like a tunnel; its feet stand on the balloon beside the straw (Question 1); left wall and right wall take the team colours; its flat top meets the plane",
-   "marks": {"side": [[520, 160]], "top": [[462, 780]], "front": [[1148, 50]], "back": [[1146, 375]], "three_quarter": [[1140, 700]]},
-   "parent": 1, "of_parent": 0.29,
-   "size": [140, 88, 137],
-   "min_thick": 24
+   "name": "blue paper strap (folded bridge across the straw; flat top 0.46 x 0.30 studs, feet 0.45 apart, 0.64 tall, paper 0.09 thick)",
+   "kind": "thin plate",
+   "count": 1,
+   "note": "flat top, two side walls leaning out; the straw runs through it like a tunnel; its feet stand on the balloon beside the straw (Question 1); left wall and right wall take the team colours; its flat top meets the plane; built 8 px wider than drawn with 20 px paper so the straw just fits between its walls",
+   "marks": {
+    "side": [
+     [
+      520,
+      160
+     ]
+    ],
+    "top": [
+     [
+      462,
+      780
+     ]
+    ],
+    "front": [
+     [
+      1148,
+      50
+     ]
+    ],
+    "back": [
+     [
+      1146,
+      375
+     ]
+    ],
+    "three_quarter": [
+     [
+      1140,
+      700
+     ]
+    ]
+   },
+   "parent": 1,
+   "of_parent": 0.29,
+   "size": [
+    140,
+    137,
+    96
+   ],
+   "min_thick": 18
   },
   {
    "id": 6,
-   "name": "binder clip body (black folded steel; 0.51 long x 0.35 wide x 0.34 tall)",
-   "kind": "thick plate", "count": 1,
+   "name": "binder clip body (black folded steel; 0.51 long x 0.35 wide x 0.29 tall)",
+   "kind": "thick plate",
+   "count": 1,
    "note": "sits on the neck behind the straw's end, pinching it",
-   "marks": {"side": [[715, 268]], "top": [[700, 780]], "front": [], "back": [[1146, 450]], "three_quarter": [[1275, 768]]},
-   "parent": 2, "of_parent": 1.3,
-   "size": [110, 76, 73]
+   "marks": {
+    "side": [
+     [
+      715,
+      268
+     ]
+    ],
+    "top": [
+     [
+      700,
+      780
+     ]
+    ],
+    "front": [],
+    "back": [
+     [
+      1146,
+      450
+     ]
+    ],
+    "three_quarter": [
+     [
+      1275,
+      768
+     ]
+    ]
+   },
+   "parent": 2,
+   "of_parent": 1.3,
+   "size": [
+    110,
+    76,
+    62
+   ]
   },
   {
    "id": 7,
-   "name": "clip handles (silver wire loops, folded back flat; 0.46 long, 0.26 wide, wire 0.05 thick)",
-   "kind": "tube", "count": 2,
-   "note": "one over the other, so the top and back views show only one",
-   "count_in": ["side"],
-   "marks": {"side": [[722, 216], [748, 238]], "top": [[748, 780]], "front": [], "back": [[1146, 405]], "three_quarter": [[1296, 738]]},
-   "parent": 6, "of_parent": 0.9,
-   "size": [100, 56, 10]
+   "name": "clip handle (one silver wire loop lying flat on the clip; 0.46 long, 0.26 wide, wire 0.055 thick)",
+   "kind": "tube",
+   "count": 1,
+   "note": "ONE loop, as the top and back views draw it; the side view shows its two arms one over the other because it draws the loop turned to face us (first read as two handles: corrected in the build, 2026-12-06)",
+   "marks": {
+    "side": [
+     [
+      735,
+      226
+     ]
+    ],
+    "top": [
+     [
+      748,
+      780
+     ]
+    ],
+    "front": [],
+    "back": [
+     [
+      1146,
+      405
+     ]
+    ],
+    "three_quarter": [
+     [
+      1296,
+      738
+     ]
+    ]
+   },
+   "parent": 6,
+   "of_parent": 0.9,
+   "size": [
+    100,
+    56,
+    16
+   ]
   }
  ],
  "questions": [
-  "Q1 The strap. Side view: it sits on top of the straw with its two walls ending in mid-air beside the straw (nothing holds it). Front, back and three-quarter views: the straw runs through it. Recommended: the straw runs through it and the walls come down to the balloon, feet taped there; flat top where the side view draws it, so the strap is 0.64 studs tall instead of 0.42.",
-  "Q2 Size. At the sheet's size it is as long and as wide as today's Elastic Booster but hangs 1.89 studs under the belly instead of 1.11 (picture: on-planes.jpg). It fits at today's booster spot on all six bodies with every tail and wing set, nothing touching. Recommended: keep this size.",
-  "Q3 Shrinking (new numbers). The balloon follows the air left and thins faster than it shortens: half tank 9/10 as long and 3/4 as fat; a quarter left 4/5 and over half; at 15% of the tank 3/4 as long and under half as fat, then the limp balloon takes over. It stays against the straw; the knot and the clip ride up with its neck (0.18 studs at most). A speed bolt puffs it up to its new size with a 10% overshoot over a quarter of a second. Picture: tank-sizes.jpg.",
-  "Q4 Shots and crashes (new rule). Today's boosters count as part of the plane. Recommended for the balloon: the straw, strap, tape, neck and clip count; the balloon itself does not (shots and walls pass through it), because it changes size on every screen and a hit on the empty space where a full balloon would be feels wrong.",
-  "Q5 The limp balloon has no model sheet: built from the concept art's lower-left drawing and shown in the painted preview before anything is uploaded.",
-  "MY CALLS under the ruling 'sizes from the side and top': balloon length from the side (483 px; the top draws 455, 6% shorter); tape length from the top, which sees it flat (49 px; the side draws 65 and 52); straw thickness the middle of side 52 and top 46; clip body length from the side (110 px; the top draws 56)."
+  "DECIDED (Alan 2026-12-06, 'OK, go ahead and build it': all five as recommended): Q1 The strap. Side view: it sits on top of the straw with its two walls ending in mid-air beside the straw (nothing holds it). Front, back and three-quarter views: the straw runs through it. Recommended: the straw runs through it and the walls come down to the balloon, feet taped there; flat top where the side view draws it, so the strap is 0.64 studs tall instead of 0.42.",
+  "DECIDED (Alan 2026-12-06, 'OK, go ahead and build it': all five as recommended): Q2 Size. At the sheet's size it is as long and as wide as today's Elastic Booster but hangs 1.89 studs under the belly instead of 1.11 (picture: on-planes.jpg). It fits at today's booster spot on all six bodies with every tail and wing set, nothing touching. Recommended: keep this size.",
+  "DECIDED (Alan 2026-12-06, 'OK, go ahead and build it': all five as recommended): Q3 Shrinking (new numbers). The balloon follows the air left and thins faster than it shortens: half tank 9/10 as long and 3/4 as fat; a quarter left 4/5 and over half; at 15% of the tank 3/4 as long and under half as fat, then the limp balloon takes over. It stays against the straw; the knot and the clip ride up with its neck (0.18 studs at most). A speed bolt puffs it up to its new size with a 10% overshoot over a quarter of a second. Picture: tank-sizes.jpg.",
+  "DECIDED (Alan 2026-12-06, 'OK, go ahead and build it': all five as recommended): Q4 Shots and crashes (new rule). Today's boosters count as part of the plane. Recommended for the balloon: the straw, strap, tape, neck and clip count; the balloon itself does not (shots and walls pass through it), because it changes size on every screen and a hit on the empty space where a full balloon would be feels wrong.",
+  "DECIDED (Alan 2026-12-06, 'OK, go ahead and build it': all five as recommended): Q5 The limp balloon has no model sheet: built from the concept art's lower-left drawing and shown in the painted preview before anything is uploaded.",
+  "DECIDED (Alan 2026-12-06, 'OK, go ahead and build it': all five as recommended): MY CALLS under the ruling 'sizes from the side and top': balloon length from the side (483 px; the top draws 455, 6% shorter); tape length from the top, which sees it flat (49 px; the side draws 65 and 52); straw thickness the middle of side 52 and top 46; clip body length from the side (110 px; the top draws 56)."
  ],
  "exceptions": [
-  {"view": "side", "box": [385, 105, 572, 210], "why": "The strap floats on the straw, its walls ending in mid-air (Question 1).", "governs": "front"},
-  {"view": "side", "box": [234, 188, 276, 250], "why": "The straw's open end is turned to face us; built as a plain tube end with a real hole.", "governs": "front"},
-  {"view": "top", "box": [220, 750, 262, 810], "why": "The same turned straw end.", "governs": "front"},
-  {"view": "top", "box": [666, 736, 732, 824], "why": "The clip body is drawn half as long as in the side view (56 px against 110).", "governs": "side"},
-  {"view": "front", "box": [1026, 86, 1268, 330], "why": "The balloon is drawn round; side and top make it 13% wider than tall (ruled: sizes from side and top).", "governs": "top"},
-  {"view": "back", "box": [1024, 396, 1270, 644], "why": "The same round balloon.", "governs": "top"}
+  {
+   "view": "side",
+   "box": [
+    385,
+    105,
+    572,
+    210
+   ],
+   "why": "The strap floats on the straw, its walls ending in mid-air (Question 1).",
+   "governs": "front"
+  },
+  {
+   "view": "side",
+   "box": [
+    234,
+    188,
+    276,
+    250
+   ],
+   "why": "The straw's open end is turned to face us; built as a plain tube end with a real hole.",
+   "governs": "front"
+  },
+  {
+   "view": "top",
+   "box": [
+    220,
+    750,
+    262,
+    810
+   ],
+   "why": "The same turned straw end.",
+   "governs": "front"
+  },
+  {
+   "view": "top",
+   "box": [
+    666,
+    736,
+    732,
+    824
+   ],
+   "why": "The clip body is drawn half as long as in the side view (56 px against 110).",
+   "governs": "side"
+  },
+  {
+   "view": "front",
+   "box": [
+    1026,
+    86,
+    1268,
+    330
+   ],
+   "why": "The balloon is drawn round; side and top make it 13% wider than tall (ruled: sizes from side and top).",
+   "governs": "top"
+  },
+  {
+   "view": "back",
+   "box": [
+    1024,
+    396,
+    1270,
+    644
+   ],
+   "why": "The same round balloon.",
+   "governs": "top"
+  },
+  {
+   "view": "side",
+   "box": [
+    662,
+    200,
+    776,
+    246
+   ],
+   "why": "The handle's loop is turned to face us (its two arms show one over the other); built lying flat, one loop.",
+   "governs": "top"
+  }
  ]
 }

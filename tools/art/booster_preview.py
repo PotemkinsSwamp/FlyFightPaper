@@ -3,7 +3,7 @@
 it at that body's spot, fitted to their boxes the way Roblox places a MeshPart.
 
     D:/Blender/blender.exe -b --factory-startup --python tools/art/booster_preview.py -- OUT FOLDER spots
-    D:/Blender/blender.exe -b --factory-startup --python tools/art/booster_preview.py -- OUT FOLDER [builds=starter,heavy2] [band=tight] [skin=SHEET.png]
+    D:/Blender/blender.exe -b --factory-startup --python tools/art/booster_preview.py -- OUT FOLDER [builds=starter,heavy2] [band=tight] [tank=0.5] [skin=SHEET.png]
 
 FOLDER: the booster's pieces (propeller_booster.py --roblox): one FBX a piece, color.png and pieces.json (each piece's
 box in the booster's own frame, studs before the body's scale; its hub, the disc its blades sweep, the strap's top).
@@ -14,7 +14,8 @@ sunk into the belly until its back edge touches too, but never so far that the s
 disc comes within GAP of the belly or a tail. It prints each body's numbers in studs at game size.
 Without `spots` it renders each named build (plane_assembly.PREVIEW_BUILDS): OUT/<build>-chase.png (the game's chase
 camera: 24 studs behind, 6 above, 70 degrees), -chase-zoom (the same eye, 4x closer), -close, -under and -side.
-`skin=`: a printed skin sheet (planes/skins/<id>.png): the plane's pieces and the booster's pieces that have a skin
+`tank=`: the Balloon Booster at that share of its tank (the balloon thinner and shorter, its knot and clip riding up;
+0.15 or less: the limp balloon); files end in -tank<share>. `skin=`: a printed skin sheet (planes/skins/<id>.png): the plane's pieces and the booster's pieces that have a skin
 copy (planes/skin-sheet/) wear it; files end in -skin. Nothing is uploaded.
 """
 import sys, os, math, json, bpy
@@ -108,15 +109,18 @@ def measure(body):
     hulls = []
     for b in builds:
         hull, f, end = plane(b); hulls.append((b["tail"] + "/" + b["wings"], tree([g for s in hull.values() for g in s])))
-    belly = tree(hull["body"]); B = booster(); hub = np.array(MAN["hub"]); R, half = MAN["disc_radius"], MAN["disc_half_thick"]
+    belly = tree(hull["body"]); B = booster(); hub = np.array(MAN["hub"]) if "hub" in MAN else None   # only the propeller has a hub and blades
+    R, half = MAN.get("disc_radius"), MAN.get("disc_half_thick"); spare = {r["piece"] for r in MAN["pieces"] if r.get("Role") == "limp"}
     strap = np.vstack([B[n][0] for n in B if "-strap" in n]); top = strap[strap[:, 1] > MAN["strap_top"] - 1e-3]
-    solid = np.vstack([B[n][0] for n in B if n.endswith(("-stick", "-tape"))]); solid = solid[solid[:, 1] > 0]   # what must stay out of the belly
+    if hub is not None: solid = np.vstack([B[n][0] for n in B if n.endswith(("-stick", "-tape"))]); solid = solid[solid[:, 1] > 0]   # what must stay out of the belly
+    else: solid = np.vstack([B[n][0] for n in B if "-strap" not in n and n not in spare])
     up = Vector((0, 0, 1))
     def under(bvh, x, z):                                                     # the lowest surface above the ground there (None: open sky)
         h = bvh.ray_cast(Vector((x, -z, -50)), up)[0]; return h.z if h else None
     def room(spot):
         """(the sticks' least room under any hull, the blade disc's least room to any hull and where; below 0: it cuts in)."""
-        s = np.array(spot); stick = min((h - p[1] for _, bvh in hulls for p in solid + s for h in [under(bvh, p[0], p[2])] if h is not None), default=9.0)
+        s = np.array(spot); stick = min((h - p[1] for _, bvh in hulls for p in solid + s for h in [under(bvh, p[0], p[2])] if h is not None and (hub is not None or h > p[1] - 0.6)), default=9.0)
+        if hub is None: return stick, (9.0, "no blades")
         c = hub + s; ring = [(c[0] + r * R * math.cos(t), c[1] + r * R * math.sin(t), c[2] + k * half) for r in (1, 0.8, 0.55) for t in np.linspace(0, 2 * math.pi, 48, endpoint=False) for k in (-1, 1)]
         disc = tree([(np.array(ring[:96]), [list(range(0, 96, 2)), list(range(1, 96, 2))] + [[2 * i, 2 * i + 1, (2 * i + 3) % 96, (2 * i + 2) % 96] for i in range(48)])])
         best = (9.0, "")
@@ -124,8 +128,10 @@ def measure(body):
             d = -1.0 if bvh.overlap(disc) else min(bvh.find_nearest(to_bl(p))[3] for p in ring)
             if d < best[0]: best = (d, name)
         return stick, best
-    for back in np.arange(BEHIND, -3.0, -0.02):                              # as far back as the sticks stay out of the belly
-        z = end + back - hub[2]
+    # the propeller: as far back as the sticks stay out of the belly. Any other booster: at today's booster spot
+    # ("place_z": its strap's middle in the plane's frame), nudged along the body only if it does not fit there
+    for back in (np.arange(BEHIND, -3.0, -0.02) if hub is not None else [d * k for d in np.arange(0, 1.5, 0.05) for k in (1, -1)]):
+        z = end + back - hub[2] if hub is not None else MAN["place_z"] - MAN["strap_z"] + back
         hits = [h for x in np.linspace(top[:, 0].min(), top[:, 0].max(), 9) for q in np.linspace(top[:, 2].min(), top[:, 2].max(), 9) for h in [under(belly, x, q + z)] if h is not None]
         if len(hits) < 81: continue                                           # the strap's top must be under the body all over
         y = min(hits) - MAN["strap_top"] + TOUCH; slope = max(hits) - min(hits)
@@ -138,7 +144,7 @@ def measure(body):
         if s2 < 0.01 or d2[0] < GAP: break
         sink, stick, disc = more, s2, d2
     spot = [0.0, round(y + sink, 4), round(z, 4)]
-    print("SPOT %-18s scale %.3f  hub %+.2f studs from the body's end  strap sunk %.2f (gap left at its back %.2f)  sticks to belly %.2f  blades' disc to hull %.2f (%s)"
+    print("SPOT %-18s scale %.3f  %+.2f studs from its place (propeller: its hub from the body's end)  strap sunk %.2f (gap left at its back %.2f)  sticks to belly %.2f  blades' disc to hull %.2f (%s)"
           % (body, f, back * f, (sink + TOUCH) * f, max(0, slope - sink) * f, stick * f, disc[0] * f, disc[1]))
     return spot
 
@@ -154,7 +160,11 @@ for build in K.get("builds", "starter").split(","):
     spot = np.array(MAN["spots"][loadout["body"]]); pic = os.path.join(FOLDER, MAN["picture"]); pts = []
     for name, (local, faces, ob) in booster(keep=True).items():
         if "-band-" in name and not name.endswith(K.get("band", "tight")): bpy.data.objects.remove(ob); continue
-        row = next(r for r in MAN["pieces"] if r["piece"] == name)
+        row = next(r for r in MAN["pieces"] if r["piece"] == name); air = float(K.get("tank", 1)); limp = air <= 0.15
+        if row.get("Role") == ("tank" if limp else "limp"): bpy.data.objects.remove(ob); continue   # near empty the limp balloon takes the full one's place
+        fat, long = max(air, 0.15) ** (5 / 12), max(air, 0.15) ** (1 / 6)     # the balloon thins faster than it shortens (decision note), about its top-back point
+        if row.get("Role") == "tank": local = np.array(MAN["anchor"]) + (local - MAN["anchor"]) * (fat, fat, long)
+        if row.get("Role") == "rider": local = local + (0, MAN["neck_drop"] * (1 - fat), 0)   # the knot and the clip ride up with the balloon's neck
         if row.get("Role") == "spin":                                         # the propeller at its resting angle, about its own middle
             c, t = np.array(row["centre"]), math.radians(MAN["rest_degrees"]); d = local - c
             local = c + np.column_stack([d[:, 0] * math.cos(t) - d[:, 1] * math.sin(t), d[:, 0] * math.sin(t) + d[:, 1] * math.cos(t), d[:, 2]])
@@ -178,5 +188,5 @@ for build in K.get("builds", "starter").split(","):
                                  ("close", mid + Vector((-3.4, -4.6, 0.3)) * k, mid + Vector((0, 0.3, 0.3)) * k, 30), ("under", mid + Vector((-2.6, -3.6, -1.9)) * k, mid, 30),
                                  ("side", mid + Vector((-7, 0, 0)) * k, mid + Vector((0, 0, 0.3)) * k, 30)):
         cam.location, tg.location, cam.data.angle = eye, look, math.radians(fov)
-        sc.render.filepath = os.path.join(OUT, "%s-%s%s.png" % (build, name, "-skin" if SKIN else "")); bpy.ops.render.render(write_still=True)
+        sc.render.filepath = os.path.join(OUT, "%s-%s%s%s.png" % (build, name, "-skin" if SKIN else "", "-tank%s" % K["tank"] if "tank" in K else "")); bpy.ops.render.render(write_still=True)
     print("PREVIEW", build, "booster origin at", [round(float(v), 3) for v in spot * f], "studs")
