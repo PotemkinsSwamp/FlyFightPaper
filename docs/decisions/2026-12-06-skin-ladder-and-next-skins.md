@@ -250,12 +250,15 @@
   side's fin, and on the Mech its ball and shoulder plate, ahead of and above the near one). **Mech, one question:**
   his picture has a piston along each side (two joints and a gold rod); the sheet shrank it to a silver ball with a
   gold band. Claude's pick: the piston, sized off his picture (no flat view draws it). **Pirate, two questions:**
-  how tall the sails are (his picture: as tall as the fins or taller; the sheet's three-quarter view: a little
-  shorter; its side view: half; Claude's pick: the three-quarter size) and whose flag and yards (his picture's big
+  how tall the sails are (the cloth against the fins: about 0.9 in his picture, 0.63 in the sheet's three-quarter
+  view, 0.5 in its side view; Claude's pick: his picture's. The first page sent to him gave wrong numbers and picked
+  the three-quarter size; corrected the same session) and whose flag and yards (his picture's big
   black flag and wooden yards with white ties, or the sheet's small flag and gold yards; Claude's pick: his
   picture's). Told, not asked: the Pirate's side view draws the sails turned to face the viewer, which is not built
   (set across the body, as his picture and the top view draw them); the Mech's orange parts glow. Neither build
-  starts before his yes; the piece maps with their sizes are still to write.
+  starts before his yes. Both working piece maps are written (`.planning/skins/mech/measure/make_map.py`, 9 pieces, 11
+  built parts; `.planning/skins/pirate/measure/make_map.py`, 10 pieces, 14 built parts; counts pass); cards whose
+  numbers hang on his answers say PENDING ALAN, and heights still unsettled say TO READ.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

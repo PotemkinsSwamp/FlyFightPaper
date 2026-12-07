@@ -34,13 +34,13 @@ PAGES = {
            "pieces; rivets and panel lines are painted. The sparks behind the tail are an idea for its trail, not part of this model."),
     ]),
     "pirate": ("Pirate: where the pictures disagree, and my pick for each", [
-        ("Q1. How tall are the sails? Each picture draws them a different size against the tail fins.", [
-            ("design", (230, 0, 1240, 620), "A. YOUR PICTURE: as tall as the fins, or taller", [("sail", 420, 560, 500, 420), ("fin", 1130, 420, 1010, 250)]),
-            ("sheet", (1160, 70, 1660, 330), "B. SHEET, three-quarter: a little shorter than the fins", []),
+        ("Q1. How tall are the sails? The sheet drew them smaller than your picture.", [
+            ("design", (230, 0, 1240, 620), "A. YOUR PICTURE: nearly as tall as the fins", [("sail", 420, 560, 500, 420), ("fin", 1130, 420, 1010, 250)]),
+            ("sheet", (1160, 70, 1660, 330), "B. SHEET, three-quarter: about two thirds of the fins", []),
             ("sheet", (200, 145, 610, 310), "C. SHEET, side view: about half the fins", []),
-        ], "My pick: B. Tall enough to read as a ship from behind, where the game's camera sits, without standing above the tail. (You found the "
-           "Bumblebee's antennae too tall at their drawn height, so I am leaning away from A; that is my reading, not your word.) On the starter "
-           "plane: A is about 4.7 studs tall, B about 3, C about 2; the fins are 3.7."),
+        ], "My pick: A, your picture. Measured against the tail fins (3.5 studs tall on the starter plane), the sail cloth is about 3 studs in your "
+           "picture, 2.3 in the sheet's three-quarter view and 1.8 in its side view. Your front sail looks the biggest partly because it is nearest "
+           "the camera: I would build the front one a little shorter than the rear one, as every picture's masts say."),
         ("Q2. The flag and the cross-bars the sails hang from: your picture's or the sheet's?", [
             ("design", (440, 0, 1000, 300), "YOUR PICTURE: big flag, wooden bars, white ties", []),
             ("sheet", (1230, 110, 1470, 240), "SHEET: small flag, gold bars", []),
