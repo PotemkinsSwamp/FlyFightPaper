@@ -31,7 +31,10 @@ end
 local function asset(id) return Content.fromUri("rbxassetid://" .. id) end
 
 -- Rares move (skins plan, "Moving Rares"): every piece wearing one carries a Decal a layer, in the layers' order.
--- Each Decal projects from one face of a piece's box (SkinMotion.decal). Holographic foil also covers the underside.
+-- Each Decal projects from one face of a piece's box (SkinMotion.decal): a twin facing down moves the underside in step
+-- (Alan 2026-12-07: a still underside "ruins the chrome effect"). Words stay on top: they would read backwards below.
+-- ponytail: words are told by their kind; a "top only" mark in config/skin-motion.json if a wordless slam or spray comes.
+local WORDS = { slam = true, spray = true }
 local moving = {} -- piece -> { spec, look (its sheet), decals, piece (where its box lies on the sheet) }
 local boxes = {} -- piece name -> SkinMotion.piece(...)
 local sides = {} -- piece name -> 1 or -1 for a right or left wing piece, 0 for the rest
@@ -63,9 +66,10 @@ local function place(decal, bottom, layer, piece, a, b, tx, c, d, ty, solid, glo
 	decal.UVScale, decal.UVOffset, decal.Rotation, decal.Transparency = Vector2.new(sx, sy), Vector2.new(ox, oy), rot, 1 - solid
 	if layer.glow then decal.EmissiveStrength = glow end
 	if bottom then
-		-- Looking through the same piece from below reverses the box's V axis. Flip it about its centre
-		-- before rotation so the same physical point catches the same colour and reflection on either face.
-		bottom.UVScale, bottom.UVOffset = Vector2.new(sx, -sy), Vector2.new(ox, oy + sy)
+		-- Seen from below, a piece's box runs the other way across (U), not along (measured on test tiles in Play,
+		-- 2026-12-07, lessons.md "Moving skin layers"). Flip it about its middle before the turn, so one spot of paper
+		-- shows the same thing on either face, as if the ink soaked through.
+		bottom.UVScale, bottom.UVOffset = Vector2.new(-sx, sy), Vector2.new(ox + sx, oy)
 		bottom.Rotation, bottom.Transparency = rot, 1 - solid
 		if layer.glow then bottom.EmissiveStrength = glow end
 	end
@@ -89,7 +93,7 @@ local function layersOn(part, name, skin, look, model)
 	for i, layer in spec.layers do
 		local decal = ahead[layer.name]:Clone()
 		decal.Name = "SkinLayer"
-		if skin.id == "holographic" then
+		if not WORDS[layer.kind] then
 			local bottom = decal:Clone()
 			bottom.Face = Enum.NormalId.Bottom
 			bottom.Parent = part

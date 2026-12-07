@@ -126,6 +126,13 @@
   which still needs his go (as does Chrome's).
 - **Products for Chrome and Graffiti: "Yes, make both"** (Alan, 2026-12-07; 199 R$, off sale). Both are in the game
   with their products. The Rare tier is at its target of 12.
+- **Undersides move: "Yes, build it"** (Alan, 2026-12-07, on the beats written back to him after his Play note "for
+  chrome the bottom has no animation only the top so it ruins the chrome effect, all skins suffer from that
+  actually"). The beats: the top and the still sheet stay as they are; every moving layer gets a twin facing down
+  that moves in step, as if the ink soaked through the paper; words stay on top only (Comic Book's POW, ZAP, SLAM;
+  Graffiti's letters and clouds), since they would read backwards from below; a planet or compass needle turns the
+  other way round seen from below; the body's upright sides stay still. He was offered words underneath too and
+  took the plain yes.
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
   Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
   Commons and the Rares.

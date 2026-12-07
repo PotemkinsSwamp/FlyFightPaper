@@ -56,7 +56,9 @@ function SkinMotion.decal(piece, a, b, tx, c, d, ty)
 	local g11, g12, g21, g22 = a * piece[3] + b * piece[5], a * piece[4] + b * piece[6], c * piece[3] + d * piece[5], c * piece[4] + d * piece[6]
 	local sx = math.sqrt(g11 * g11 + g21 * g21)
 	local sy = (g11 * g22 - g12 * g21) / sx
-	return sx, sy, a * piece[1] + b * piece[2] + tx - 0.5 * sx, c * piece[1] + d * piece[2] + ty - 0.5 * sy, math.deg(math.atan2(-g21, g11))
+	-- The turn is kept in 0..360: a Decal's Rotation holds nothing below 0 (it reads back 0), so half of every turn was
+	-- drawn unturned and off its spot (found in Play 2026-12-07: the compass needle left its compass).
+	return sx, sy, a * piece[1] + b * piece[2] + tx - 0.5 * sx, c * piece[1] + d * piece[2] + ty - 0.5 * sy, math.deg(math.atan2(-g21, g11)) % 360
 end
 
 -- Graffiti's words are fitted to every wings + body pair (config/graffiti-fit.json): whole words on any plane, a new place

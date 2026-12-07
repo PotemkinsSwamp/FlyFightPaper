@@ -1,6 +1,6 @@
 -- Scripted looks check, server half (docs/workshop/tools.md, "looks_check"): run in the Play SERVER after the client
 -- half. Workspace attribute ClaudePart picks the plan before it starts: "main" (nothing; all dressed; each trail on all
--- planes; each skin on all planes), "trails", "rares" (each Rare, then Galaxy alone / Circuit Trace alone / both), or "ab" (nothing / Confetti / Circuit Trace / all dressed / Galaxy + Circuit
+-- planes; each skin on all planes), "trails", "rares" (each Rare, then Galaxy alone / Circuit Trace alone / both), "under" (each Rare, then nothing / Chrome / Galaxy / Lava / Graffiti three times round), or "ab" (nothing / Confetti / Circuit Trace / all dressed / Galaxy + Circuit
 -- Trace, switched every 13 s, four times round: the fair frame-rate comparison). ClaudeBase offsets the step numbers.
 -- Runs the timeline. Every plane's Skin and Trail attributes are forced per segment (test rigging only:
 -- the server's own hit shapes do not follow), re-applied for respawned planes. Pauses outside the ACTIVE phase.
@@ -12,6 +12,7 @@ local function phase() local ok, s = pcall(function() return status:Invoke() end
 
 local TRAILS = { "chalk_dust", "circuit_trace", "confetti", "dragon_embers", "folded_petals", "glitch_pixels", "gold_stars", "goo_bubbles", "rainbow_marker", "mini_planes", "music_notes", "stardust", "storm_sparks" }
 local SKINS = { "hazard_stripes", "carbon_fiber", "racing_stripe", "eight_bit", "neon_grid", "flame_decals", "tie_dye", "jungle_camo", "lava", "galaxy", "slime", "holographic", "glitch", "thunderstorm", "circuit_board", "comic_book", "shark_jet", "dragon", "origami_crane" }
+local RARES = { "lava", "galaxy", "slime", "holographic", "glitch", "thunderstorm", "circuit_board", "comic_book", "treasure_map", "chrome", "cherry_blossom", "graffiti" }
 local MIX = { { "galaxy", "circuit_trace" }, { "dragon", "dragon_embers" }, { "origami_crane", "folded_petals" }, { "comic_book", "confetti" }, { "lava", "gold_stars" }, { "slime", "goo_bubbles" },
 	{ "holographic", "rainbow_marker" }, { "glitch", "glitch_pixels" }, { "thunderstorm", "storm_sparks" }, { "circuit_board", "circuit_trace" }, { "tie_dye", "music_notes" }, { "neon_grid", "stardust" } }
 
@@ -31,13 +32,19 @@ if PART == "main" then
 elseif PART == "trails" then
 	for _, id in TRAILS do add("trail " .. id, "trail", 3, 16, "", function() return nil, id end) end
 elseif PART == "rares" then -- each Rare on all 12, then where the worst case's time goes (Galaxy alone, Circuit Trace alone, both)
-	for _, id in { "lava", "galaxy", "slime", "holographic", "glitch", "thunderstorm", "circuit_board", "comic_book" } do add("skin " .. id, "skin", 6, 20, "", function() return id, nil end) end
+	for _, id in RARES do add("skin " .. id, "skin", 6, 20, "", function() return id, nil end) end
 	for round = 1, 3 do
 		add("AB bare", "bare", 3, 12.5, "", none)
 		add("AB galaxy x12", "skin", 3, 12.5, "", function() return "galaxy", nil end)
 		add("AB circuit_trace x12", "trail", 3, 12.5, "", function() return nil, "circuit_trace" end)
 		add("AB galaxy+circuit x12", "mixed", 3, 12.5, "", function() return "galaxy", "circuit_trace" end)
 		add("AB all-dressed", "mixed", 3, 12.5, "", mix)
+	end
+elseif PART == "under" then -- each Rare on all 12 (layers on both faces), then the fair frame-rate rounds for the heaviest
+	for _, id in RARES do add("skin " .. id, "skin", 5, 12, "", function() return id, nil end) end
+	for round = 1, 3 do
+		add("AB bare", "bare", 3, 12.5, "", none)
+		for _, id in { "chrome", "galaxy", "lava", "graffiti" } do add("AB " .. id .. " x12", "skin", 3, 12.5, "", function() return id, nil end) end
 	end
 elseif PART == "ab" then -- same flight, looks switched every 13 s, four times round: cancels out where the plane happens to be
 	for round = 1, 4 do

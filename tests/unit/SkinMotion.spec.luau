@@ -258,6 +258,7 @@ function Spec.run()
 			for _, frame in { CFrame.new(-3.4, 0.9, 1.4) * CFrame.Angles(0, math.pi, 0), CFrame.new(2, 0, -3), CFrame.new(1, 0, 4) * CFrame.Angles(0, math.pi / 2, 0) } do
 				local size = Vector3.new(6.8, 0.2, 8.0)
 				local sx, sy, ox, oy, rot = SkinMotion.decal(SkinMotion.piece(frame, size), got[1], got[2], got[3], got[4], got[5], got[6])
+				assert(rot >= 0 and rot < 360, label .. ": a Decal holds no turn below 0 (" .. rot .. ")")
 				for _, spot in { { 0.5, 0.5 }, { 0.1, 0.8 }, { 0.9, 0.3 } } do
 					local at = frame * Vector3.new((0.5 - spot[1]) * size.X, 0, (0.5 - spot[2]) * size.Z)
 					local u, w = 0.35707 + 0.039473 * at.X, 0.39087 + 0.039473 * at.Z

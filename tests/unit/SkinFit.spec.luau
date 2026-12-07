@@ -31,7 +31,7 @@ function Spec.run()
 	local spool = catalog:classLoadout("fighter", 99) -- the Propeller Booster: lifted by its strap, not by a blade tip
 	spool.utility = "boost_spool"
 	local builds = { fighter = catalog:classLoadout("fighter", 99), swept = swept, heavy = heavy, spool = spool }
-	test("Holographic covers both faces of a real wing and taking it off restores its team marks", function()
+	test("Every Rare's moving layers cover both faces of a real wing (words on top only); taking it off restores its team marks", function()
 		local looks = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.PlaneLooks)
 		local world = Instance.new("WorldModel")
 		local model = Instance.new("Model", world)
@@ -45,21 +45,30 @@ function Spec.run()
 		local placeholder = Instance.new("MeshPart")
 		placeholder:SetAttribute("Region", "sticker")
 		placeholder.Transparency, placeholder.Parent = 1, appearance
-		assert(looks.dressPreview(model, "holographic"))
-		assert(mark.Transparency == 1 and placeholder.Transparency == 1)
-		local top, bottom = {}, {}
-		for _, layer in wing:GetChildren() do
-			if layer.Name ~= "SkinLayer" then continue end
-			local faces = if layer.Face == Enum.NormalId.Top then top else bottom
-			assert(layer.Face == Enum.NormalId.Top or layer.Face == Enum.NormalId.Bottom)
-			faces[layer.ZIndex] = layer
-		end
-		for i = 1, 2 do
-			local a, b = top[i], bottom[i]
-			assert(a and b and a.ColorMapContent.Uri == b.ColorMapContent.Uri)
-			assert((b.UVScale - Vector2.new(a.UVScale.X, -a.UVScale.Y)).Magnitude < 1e-5)
-			assert((b.UVOffset - a.UVOffset - Vector2.new(0, a.UVScale.Y)).Magnitude < 1e-5)
-			assert(a.Rotation == b.Rotation and a.EmissiveStrength == b.EmissiveStrength)
+		for id, spec in require(Root.Shared.SkinMotion).skins do
+			assert(looks.dressPreview(model, id), id)
+			assert(mark.Transparency == 1 and placeholder.Transparency == 1, id)
+			local top, bottom = {}, {}
+			for _, layer in wing:GetChildren() do
+				if layer.Name ~= "SkinLayer" then continue end
+				local faces = if layer.Face == Enum.NormalId.Top then top else bottom
+				assert(layer.Face == Enum.NormalId.Top or layer.Face == Enum.NormalId.Bottom)
+				faces[layer.ZIndex] = layer
+			end
+			for i, layer in spec.layers do
+				local a, b, what = top[i], bottom[i], id .. " " .. layer.name
+				assert(a, what .. ": no layer on top")
+				if layer.kind == "slam" or layer.kind == "spray" then -- a word: it would read backwards from below
+					assert(not b, what .. ": a word underneath")
+					continue
+				end
+				assert(b and a.ColorMapContent.Uri == b.ColorMapContent.Uri and a.Transparency == b.Transparency, what)
+				if a.Transparency == 1 then continue end -- hidden for now: placed when it first shows
+				-- the bottom face runs the other way across: flipped in U about the piece's middle
+				assert((b.UVScale - Vector2.new(-a.UVScale.X, a.UVScale.Y)).Magnitude < 1e-5, what)
+				assert((b.UVOffset - a.UVOffset - Vector2.new(a.UVScale.X, 0)).Magnitude < 1e-5, what)
+				assert(a.Rotation == b.Rotation and a.EmissiveStrength == b.EmissiveStrength, what)
+			end
 		end
 		-- The replacement can arrive already hidden. Taking off the skin still uses the authored
 		-- paint state, even for a marker the dresser has never seen before.

@@ -1312,6 +1312,22 @@ Back to [HOME](../HOME.md)
   link's code does), so all eight Rares passed there and none moved in real Play. Anything a look sets that is new to
   Roblox gets proved from a real LocalScript in Play before it counts as working: the Studio link can make one
   (`Instance.new("LocalScript")`, set `Source`, parent it to `PlayerScripts`), and it runs with a game script's rights.
+- **A Decal's `Rotation` holds nothing below 0 (found in Play 2026-12-07).** Set to -10 it reads back 0; above 360 it
+  reads 360. `atan2` gives -180 to 180, so half of every turn was drawn unturned at an offset worked out for the turned
+  picture: Treasure Map's needle left its compass for half of each round, and the same fault sat under every turned
+  layer since 2026-11-16 (planets, comet, bolt, POW, Graffiti's leaning words: the "patch of cloud apart from the rest").
+  `SkinMotion.decal` now gives the turn as 0 to 360. Nobody saw it in stills; reading the Decal's own numbers over one
+  round (turn, scale, offset, and where the picture's middle lands by the formula above) showed it in one call.
+- **A down-facing Decal runs the other way across, not along (measured 2026-12-07).** Eight dark tiles in the air in
+  Play, each with a four-colour test picture (an `EditableImage` with a see-through edge) on its `Bottom` face under a
+  different setting, shot from straight below: the bottom face's box has u growing toward +X where the top's grows
+  toward -X; v is the same. The placing formula above holds on the bottom face too, and a negative `UVScale` works
+  and is linear. So the twin of a top layer is scale (-x, y), offset (x + scale x, y), the same turn. The first
+  Holographic twin flipped v instead: on each piece that draws the top's picture turned half round about the piece's
+  middle, which nobody notices on a sliding rainbow and which throws a placed picture across the wing.
+- **A test hook cannot override values the game sets every frame:** a signal runs its newest listener first, so the
+  game's own `RenderStepped` pass ran after mine and won. Test a new placing on extra Decals of your own (clone the
+  top layer, face it down, remove the game's twin) and read the result from them.
 
 ## Trails (2026-11-16, the first three as 3D videos)
 - On Shark Jet, two rows of floating teeth were hard to read as a bite. Keep the teeth attached to upper and lower jaws with one hinge, and keep the closing motion inside the first part of the wake visible to the pilot.

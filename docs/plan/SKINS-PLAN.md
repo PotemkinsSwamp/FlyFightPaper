@@ -95,8 +95,12 @@ answers from the talk are there).
   Rare moved, [playtest](../playtests/2026-11-16-scripted-looks-check.md)); the code clones and moves them.
 - **Cost:** no money, no Tripo credits. 44 free pictures for the eight (3 to 8 a Rare; 5 more were re-sent as squares and
   their first copies are unused). Each moving layer draws a piece's top once more: Galaxy is heaviest (5 draws).
-- **Known limits:** the layers draw on up-facing sides only, so **undersides and the body's sides wear the still sheet**
-  (the preview videos moved there too; a second set of Decals facing down would move the undersides, at twice the layers).
+- **Undersides move too (2026-12-07):** every layer but the words has a twin Decal facing down that moves in step, as
+  if the ink soaked through the paper (`src/client/PlaneLooks.luau`, `WORDS`). Comic Book's POW, ZAP and SLAM and
+  Graffiti's letters and clouds stay on top: they would read backwards from below. The same work found and fixed two
+  faults ([lessons](../workshop/lessons.md), "Moving skin layers"): the twin was flipped the wrong way (Holographic's
+  since 2026-11-18), and every turned layer, top included, was drawn unturned and off its spot for half of each turn.
+- **Known limits:** the layers draw on up- and down-facing sides only, so **the body's upright sides wear the still sheet**.
   Planets, comets and words live on the wings and the top of the body.
 - **Checks:** each Rare goes to Alan as a short video on real planes (starter, blunt nose, heavy) before any upload; a
   test that every loop ends where it starts (no jump); a frame-rate check with 12 planes all wearing Galaxy, which must

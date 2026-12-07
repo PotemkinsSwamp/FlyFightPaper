@@ -94,7 +94,9 @@ local function skinCheck()
 						if c.Name ~= "SkinLayer" then continue end
 						if c.Face == Enum.NormalId.Top then top += 1 elseif c.Face == Enum.NormalId.Bottom then bottom += 1 end
 					end
-					if top ~= layers or bottom ~= (id == "holographic" and layers or 0) then
+					local under = 0 -- every layer but the words has a twin facing down (PlaneLooks, WORDS)
+					if layers > 0 then for _, l in Motion.skins[id].layers do if l.kind ~= "slam" and l.kind ~= "spray" then under += 1 end end end
+					if top ~= layers or bottom ~= under then
 						badLayers += 1; firstBad = firstBad or (part.Name .. " layers top/bottom " .. top .. "/" .. bottom)
 					end
 				elseif want then undressed += 1; firstBad = firstBad or (part.Name .. " not dressed (has " .. tostring(has) .. ")")
@@ -239,8 +241,11 @@ local function pickTrack(s)
 	end
 	if not best then return end
 	local decals = {}
-	for _, c in best:GetChildren() do if c.Name == "SkinLayer" and c.Face == Enum.NormalId.Top then table.insert(decals, c) end end
-	table.sort(decals, function(a, b) return a.ZIndex < b.ZIndex end)
+	for _, c in best:GetChildren() do if c.Name == "SkinLayer" then table.insert(decals, c) end end
+	table.sort(decals, function(a, b) -- the top layers in order, then their twins underneath
+		if a.Face ~= b.Face then return a.Face == Enum.NormalId.Top end
+		return a.ZIndex < b.ZIndex
+	end)
 	local t = { part = best, sa = best:FindFirstChildOfClass("SurfaceAppearance"), decals = decals, d = {} }
 	for i, d in decals do t.d[i] = { minT = 2, maxT = -1, moved = false, uv = d.UVOffset, rot = d.Rotation, maxE = 0, minE = 1e9 } end
 	t.saMin, t.saMax = 1e9, -1
@@ -291,8 +296,9 @@ local function finalize(s)
 		local m = Motion.skins[myPlane() and myPlane():GetAttribute("Skin") or ""]
 		local parts = {}
 		for i, r in t.d do
-			local layer = m and m.layers[i]
-			table.insert(parts, ("%s(%s) %s see-through %.2f..%.2f glow %.2f..%.2f"):format(layer and layer.name or "?", layer and layer.kind or "?", r.moved and "MOVED" or "still", r.minT, r.maxT, r.minE, r.maxE))
+			local decal = t.decals[i]
+			local layer = m and m.layers[decal.ZIndex]
+			table.insert(parts, ("%s%s(%s) %s see-through %.2f..%.2f glow %.2f..%.2f"):format(decal.Face == Enum.NormalId.Bottom and "under " or "", layer and layer.name or "?", layer and layer.kind or "?", r.moved and "MOVED" or "still", r.minT, r.maxT, r.minE, r.maxE))
 		end
 		line ..= ("\n   MOTION on %s: %s | sheet glow %.2f..%.2f"):format(t.part.Name, table.concat(parts, " ; "), t.saMin, t.saMax)
 	end
