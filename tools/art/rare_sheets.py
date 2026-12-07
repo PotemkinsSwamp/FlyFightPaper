@@ -385,14 +385,22 @@ def treasure_map():
     save("treasure_map-needle", *alone(needle, 512, 0.92))
     save("treasure_map-spark", *alone(spark, 256, 0.95))
 
+CHROME = [(0, "#030406"), (0.25, "#15191F"), (0.45, "#3C4550"), (0.495, "#6A7684"), (0.5, "#FFFFFF"), (0.53, "#E4EAF0"), (0.7, "#9AA5B2"), (0.85, "#5D6774"), (1, "#B7C0CB")]   # dark floor, a sharp bright horizon, soft light above
+OIL = [(0, "#3A6CFF"), (0.5, "#A04AE0"), (1, "#E8B84A")]
+def liquid(phase, warp):
+    """Mirror metal: sharp bright and black reflection bands (no sky: Alan, "we're inside buildings"), with an oil-slick
+    tint only in a thin fringe just under each bright band's edge, so it never reads as Holographic's rainbow bands."""
+    b = 0.5 + 0.5 * np.sin(2 * np.pi * (phase + warp))
+    return mix(ramp(b, CHROME), ramp((phase * 2.3 + warp) % 1, OIL), 0.55 * np.exp(-((b - 0.49) / 0.03) ** 2)), b
 def chrome():
-    """A plain polished mirror painted by Codex (third try, 2026-12-06; Alan: "too much gold purple and pink when its
-    mostly supposed to be a mirror and those colors are light reflections also it looks too much like water"): neutral
-    silver, hard-edged reflections of ceiling lights, colour only as thin glints. Layers: now and then a soft band of
-    light sweeps nose to tail, like light sliding over polished metal as the plane turns; sparkles pop."""
-    save("chrome", 0.14 + 0.86 * page("chrome-surface"))                                   # dark grey, not black: pure black on white read as zebra stripes
-    x, y = sprite(512)                                                                      # a band across the picture, soft at its ends
-    save("chrome-sweep", np.ones((512, 512, 3), np.float32), 0.55 * np.exp(-(y / 0.16) ** 2) * step(1.0, 0.7, np.abs(x)))
+    """Dark mirror chrome, the first one (Alan 2026-12-06, after two painted tries: "the first rendition of Chrome that we
+    had was better than both of the last two retries"; real metal cannot mirror here, lessons.md). Layers: the reflection bands flow back like liquid metal; a faster layer of highlights slides
+    and sways over them so the bands seem to warp; sharp sparkles pop on the folds now and then."""
+    save("chrome", liquid(0.06 * S.Z + 0.04 * S.X, 1.3 * (noise(320, 211, 3) - 0.5))[0])     # broad areas, not stripes (the first try read as zebra)
+    y, x = np.mgrid[0:N, 0:N] + 0.5
+    for name, seed, bands, part in (("flow", 212, 1, False), ("shine", 213, 2, True)):
+        c, b = liquid(bands * y / N + 0.2 * x / N, 1.4 * (tnoise(N, N, 260, seed, (1.3, 0.9)) - 0.5))   # repeats top to bottom
+        save("chrome-" + name, squash(c), squash(step(0.48, 0.5, b) * (1 - step(0.62, 0.75, b)) * 0.9 if part else np.ones((N, N), np.float32)))
     x, y = sprite(256)
     star = np.exp(-np.abs(x) / 0.045) * np.exp(-np.abs(y) / 0.7) + np.exp(-np.abs(y) / 0.045) * np.exp(-np.abs(x) / 0.7) + np.exp(-(x * x + y * y) / 0.02)
     save("chrome-sparkle", np.ones((256, 256, 3), np.float32), np.clip(star, 0, 1) * step(1.0, 0.85, np.maximum(np.abs(x), np.abs(y))))

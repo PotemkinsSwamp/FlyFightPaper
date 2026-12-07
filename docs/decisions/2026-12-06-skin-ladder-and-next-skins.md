@@ -1,7 +1,7 @@
 # Skins: a ladder of 16 / 12 / 9 / 8, and which ideas fill it
 
 **Decided:** 2026-12-06 (Alan)  
-**Status:** in force; the eight new Commons are in the game (2026-12-06); the four Rares' painted redo was turned down as too busy, a third try is next; Legendaries and Mythicals wait (his call). Inventory of every idea left: `.planning/skins/ideas-left/ideas-left.jpg`.
+**Status:** in force; the eight new Commons are in the game (2026-12-06); of the four new Rares, Treasure Map and Cherry Blossom are OK'd and uploaded (third try), Graffiti and Chrome are still open; Legendaries and Mythicals wait (his call). Inventory of every idea left: `.planning/skins/ideas-left/ideas-left.jpg`.
 
 ## Decision
 - **A ladder:** "more common than rares, more rares than legendaries, etc." The target is **Common 16, Rare 12,
@@ -64,6 +64,22 @@
   no longer holds for Graffiti). The game can only pop whole pictures in, so he picked **letter by letter**: each letter
   puffs in with its own spray mist about 0.3 s after the last, the word holds about 2 s and fades, then the next word
   starts elsewhere on the plane (over "word in 3 stages" and "whole word at once").
+- **The third try** (Alan, same day, on new videos): **Treasure Map "is okay. Cherry Blossom is okay."** Their pictures
+  passed the safety look (`.planning/skins/safety/rares-third-2026-12-06.jpg`) and are uploaded; they go into the game
+  once he gives the go for their Robux products.
+  - **Graffiti:** the letters were first painted as bubble letters: "those words dont look like graffiti they look like
+    balloons"; repainted as slanted street-graffiti block letters: "the font is fine". The words must be whole on every
+    plane: "You have to figure out how to make it fit so the words are always on the plane and not just like you see a Y
+    maybe ... there are a couple wings that are very thin, but we want to try our best"; never split round the body ("it
+    looks like it says pay and per"): "It doesn't have to be on the wings. Like the spray paint can be sprayed on the body
+    as well"; and "they can be like sprayed randomly every time" (read as: it need not be the same spot each time). Built
+    so: each word is fitted to every wings + body pair and takes a new place each time round.
+  - **Chrome:** the painted mirror tries are out: "too much gold purple and pink when its mostly supposed to be a mirror
+    and those colors are light reflections also it looks too much like water", then of the plain grey mirror "This is
+    just not good" and "the first rendition of Chrome that we had was better than both of the last two retries". He
+    asked for a real metal mirror; tried in the town, real metal shows as flat grey or sky-blue panels (Roblox reflects
+    only the sky picture and the plane is flat panels; `.planning/skins/rares-redo/chrome-real-metal-test.jpg`). The
+    first Chrome is back in the tools; what happens next is his call.
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
   Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
   Commons and the Rares.

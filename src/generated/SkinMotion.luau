@@ -81,31 +81,54 @@ return JSONTypes.map({
             ["layers"] = JSONTypes.array({
                 [1] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
-                        [1] = 0.6,
+                        [1] = 0,
+                        [2] = 0.5,
+                    }),
+                    ["kind"] = "slide",
+                    ["name"] = "flow",
+                    ["period"] = 9,
+                    ["travel"] = JSONTypes.array({
+                        [1] = 0,
+                        [2] = -0.5,
+                    }),
+                    ["zoom"] = JSONTypes.array({
+                        [1] = 1,
+                        [2] = 0.5,
+                    }),
+                }),
+                [2] = JSONTypes.map({
+                    ["at"] = JSONTypes.array({
+                        [1] = 0.02,
+                        [2] = 0.5,
                     }),
                     ["glow"] = JSONTypes.map({
-                        ["strength"] = 0.8,
+                        ["strength"] = 0.6,
                         ["tint"] = JSONTypes.array({
                             [1] = 1,
                             [2] = 1,
                             [3] = 1,
                         }),
                     }),
-                    ["kind"] = "pass",
-                    ["loop"] = 5,
-                    ["name"] = "sweep",
-                    ["paths"] = JSONTypes.array({
-                        [1] = JSONTypes.array({
-                            [1] = -2.5,
-                            [2] = -14,
-                            [3] = 2.5,
-                            [4] = 13,
-                        }),
+                    ["kind"] = "slide",
+                    ["name"] = "shine",
+                    ["period"] = 5.2,
+                    ["travel"] = JSONTypes.array({
+                        [1] = 0,
+                        [2] = -0.5,
                     }),
-                    ["size"] = 17,
-                    ["time"] = 0.9,
+                    ["wobble"] = JSONTypes.map({
+                        ["amount"] = JSONTypes.array({
+                            [1] = 0.015,
+                            [2] = 0,
+                        }),
+                        ["period"] = 2.6,
+                    }),
+                    ["zoom"] = JSONTypes.array({
+                        [1] = 0.96,
+                        [2] = 0.5,
+                    }),
                 }),
-                [2] = JSONTypes.map({
+                [3] = JSONTypes.map({
                     ["at"] = JSONTypes.array({
                         [1] = 0.8,
                         [2] = 2.3,

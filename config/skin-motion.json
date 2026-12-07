@@ -235,7 +235,8 @@
     "chrome": {
       "seconds": 10,
       "layers": [
-        {"name": "sweep", "kind": "pass", "size": 17, "time": 0.9, "loop": 5, "at": [0.6], "paths": [[-2.5, -14, 2.5, 13]], "glow": {"tint": [1, 1, 1], "strength": 0.8}},
+        {"name": "flow", "kind": "slide", "zoom": [1, 0.5], "at": [0, 0.5], "travel": [0, -0.5], "period": 9},
+        {"name": "shine", "kind": "slide", "zoom": [0.96, 0.5], "at": [0.02, 0.5], "travel": [0, -0.5], "period": 5.2, "wobble": {"period": 2.6, "amount": [0.015, 0]}, "glow": {"tint": [1, 1, 1], "strength": 0.6}},
         {"name": "sparkle", "kind": "flash", "size": 1.8, "loop": 5, "at": [0.8, 2.3, 3.9], "hold": 0.2, "spots": [[-3.5, 1.5, 0], [2.8, -1.0, 0], [0.4, 3.5, 0]], "glow": {"tint": [1, 1, 1], "strength": 1.8}}
       ]
     },
