@@ -30,13 +30,16 @@ game is a beta must. Roblox's rules on a second copy checked 2026-12-07 ([findin
 | **Enough content** | One map, the weapons and parts, 16 Common / 12 Rare / 5 Legendary / 2 Mythical skins with trails, the emotes | Your judgement: is it enough for a beta? |
 | **Enough replayability** | Modes, daily Gift Calendar, Treasure Map, missions, tally marks, ranks, chests, friends' bonus | Built |
 | **Telemetry** | The list below | Plan approved; step 1 built 2026-12-05 (match numbers, Paper and XP, levels; [plan](TELEMETRY-PLAN.md)); steps 2-4 next |
-| **Going public** | Store page (icon, pictures, title, description: your rule, last); Roblox's maturity questionnaire (you, Creator Hub); a cheater plan (I2) | Not started |
+| **Goes well, not just measures** (Alan 2026-12-07) | The combo chain with rising hit pitch; room liveliness; the starting Paper chest; come-back reminders; bots at the players' skill ([decision](../decisions/2026-12-07-before-the-beta-engagement.md)) | Not started: a how-it-works note each first |
+| **Going public** | Store page (icon, pictures, title with "Beta", description: your rule, last) with the Roblox Events listing (E4), videos and pictures in the same pass; Roblox's maturity questionnaire (you, Creator Hub); the aim-cheat recording's second try (I2, shelved) | Not started |
 
 ## 2. Update 1 (talked about, not built)
-Prestige and the "My profile" page; the season pass (F1); weapon mastery (its own plan); level-up rewards; the
-starting Paper chest; the combo chain (B1); come-back reminders (E1); Mythicals worth $15-20 (H9); more skins (H10);
-weekly live and surprise events; room liveliness (H8); bots at the players' average skill (I4); the fold card selling
-skins and trails (F6) and the winners' "check it out" link (F6b); moving the game to a group (E2, "at the end").
+Prestige and the "My profile" page; the season pass (F1); weapon mastery (its own plan); level-up rewards;
+Mythicals worth $15-20 (H9); more skins (H10);
+weekly live and surprise events; the fold card selling
+skins and trails (F6) and the winners' "check it out" link (F6b); moving the game to a group (E2, "at the end"). **Moved before the
+beta (Alan 2026-12-07, [decision](../decisions/2026-12-07-before-the-beta-engagement.md)):** the combo chain with rising
+hit pitch, room liveliness, the starting Paper chest, come-back reminders, bots at the players' skill.
 **Update 2:** weather events and the second map ([backlog](RELEASE-BACKLOG.md) J4); the second map's Tripo
 reference models are being made now, before the subscription ends ([plan](SECOND-MAP-PLAN.md)).
 **Rhythm after the beta opens:** something new every week or two (E5); Update 1 aimed at whatever the numbers say is

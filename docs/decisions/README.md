@@ -165,3 +165,4 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-12-07: [Fair progression: leave today's numbers and measure in the beta](2026-12-07-fair-progression-measure-in-beta.md)
 - 2026-12-07: [The beta: "Beta" in its name, then two paths](2026-12-07-beta-two-paths.md)
 - 2026-12-07: [Cheaters: measure in the beta, no kicks or bans yet](2026-12-07-cheaters-measure-first.md)
+- 2026-12-07: [What moves before the beta: combo chain, room liveliness, starting chest, reminders, bots at the players' skill](2026-12-07-before-the-beta-engagement.md)
