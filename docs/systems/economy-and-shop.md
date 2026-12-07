@@ -44,7 +44,7 @@ on a string (a real pendulum hung from the plane), lets it go, the chest is toss
 lands with a squash and bounces, star sparkles puff out, light rays open behind it, the crayon banner "Welcome, pilot!"
 unrolls above it and the green "Open your gift!" paper slides up under it and breathes; the chest hops and wiggles while
 it waits. A tap (button or chest) squeezes it and the normal chest opening shows the prize. Sounds: the game's whoosh,
-thump, shine and rustle; music turned down. Opening it counts as onboarding step 8. Studio: dev **Rewards > Welcome
+thump, shine (at a third, Alan) and rustle; music turned down. The plane keeps one steady speed; the banner opens over 1.4 s from the first touchdown. Opening it counts as onboarding step 8. Studio: dev **Rewards > Welcome
 chest** gives one more chest every press (`again`) and plays it all, the prize included.
 
 **Products on Roblox (2026-12-06, [shop live plan](../plan/SHOP-LIVE-PLAN.md)):** every offer in `config/commerce.json`

@@ -27,9 +27,12 @@ local curves = require(script.Parent.GiftMoment).curves
 local lerp, unit, smooth, back, bounce, along, place = curves.lerp, curves.unit, curves.smooth, curves.back, curves.bounce, curves.along, curves.place
 local WelcomeChest = {}
 
--- Seconds. The plane starts in at START and is gone by START + FLY; the chest lets go at DROP and has landed by LAND.
-local START, FLY, DROP, FALL = 0.4, 3.2, 2, 0.75
-local LAND = DROP + FALL
+-- Seconds. The plane starts in at START and is gone by START + FLY, at one steady speed all the way (Alan 2026-12-07:
+-- "one continuous motion"); the chest lets go at DROP (worked out below: as the plane passes RELEASE_X), first touches
+-- down at TOUCH and has stopped bouncing by LAND. The banner opens over UNROLL from TOUCH (Alan: "like a banner", not
+-- near instant), and the button comes up once it's open.
+local START, FLY, FALL, RELEASE_X, UNROLL = 0.4, 3.4, 0.75, 720, 1.4
+local DROP, TOUCH, LAND -- (set once the path is measured)
 -- Sheet units (1920 x 1080). The plane at size 1 is the main menu board's (226 x 195); its nose points NOSE degrees
 -- above "to the right". The string hangs ROPE below the plane's belly. The chest at rest; the banner; the button.
 local PLANE_W, PLANE_H, NOSE, ROPE = 226, 195, 40, 150
@@ -45,10 +48,28 @@ local BUTTON_Y = CHEST_Y + CHEST / 2 + 20 + BUTTON_H / 2
 local PATH = { { -1150, 230, 1.6 }, { -500, 235, 1.65 }, { 200, 220, 1.7 }, { 560, 210, 1.75 }, { 900, 195, 1.75 }, { 1280, 100, 1.7 }, { 1750, -80, 1.6 }, { 2450, -460, 1.5 } }
 local GRAVITY, DAMP, MAX_SWING = 2500, 2.2, 1 -- the pendulum's pull (sheet units a second squared) and how fast its swing dies down
 
--- Where the plane is at time t: x, y, size, and its heading in degrees. Quick in and out, slowest over the middle.
+-- The path measured by distance, so the plane goes at one speed: LENGTHS[i] is how far along it is at q = (i - 1) / 50.
+local LENGTHS = { 0 }
+do
+	local px, py = along(PATH, 0)
+	for i = 1, (#PATH - 1) * 50 do
+		local x, y = along(PATH, i / 50)
+		LENGTHS[i + 1], px, py = LENGTHS[i] + math.sqrt((x - px) ^ 2 + (y - py) ^ 2), x, y
+	end
+end
+local function qAt(d) -- the path's q at distance d along it
+	for i = 2, #LENGTHS do
+		if LENGTHS[i] >= d then return (i - 2 + (d - LENGTHS[i - 1]) / math.max(LENGTHS[i] - LENGTHS[i - 1], 1e-6)) / 50 end
+	end
+	return #PATH - 1
+end
+for i = 1, #LENGTHS do
+	if along(PATH, (i - 1) / 50) >= RELEASE_X then DROP = START + FLY * LENGTHS[i] / LENGTHS[#LENGTHS]; break end
+end
+TOUCH, LAND = DROP + 0.55 * FALL, DROP + FALL
+-- Where the plane is at time t: x, y, size, and its heading in degrees.
 local function planeAt(t)
-	local u = unit((t - START) / FLY)
-	local q = (#PATH - 1) * (u + 0.07 * math.sin(2 * math.pi * u))
+	local q = qAt(unit((t - START) / FLY) * LENGTHS[#LENGTHS])
 	local x, y, s = along(PATH, q)
 	local x1, y1 = along(PATH, math.max(q - 0.02, 0))
 	local x2, y2 = along(PATH, math.min(q + 0.02, #PATH - 1))
@@ -126,7 +147,7 @@ function WelcomeChest.play(api)
 	-- Open your gift! (or the chest itself) once it has landed; a second tap does nothing.
 	local function press()
 		local t = now()
-		if not tapped and t > LAND + 0.5 then tapped = t end
+		if not tapped and t > TOUCH + UNROLL then tapped = t end
 	end
 	local button = PaperUI.button(sheet, "Open", Assets.shop.claimGreen, "Open your gift!", 0, 0, BUTTON_W, BUTTON_H, -1, press, 62)
 	button.ZIndex = 6
@@ -189,7 +210,7 @@ function WelcomeChest.play(api)
 		rope.BackgroundTransparency = free and smooth(free / 0.5) or 0
 
 		-- Sparkles puff out as it lands; the rays open behind it and turn.
-		local puff = t - DROP - 0.55 * FALL
+		local puff = t - TOUCH
 		for i, sparkle in sparkles do
 			local angle = math.rad(-90 + (i - 4) * 28)
 			local u = unit(puff / 0.7)
@@ -206,24 +227,29 @@ function WelcomeChest.play(api)
 
 		-- The banner unrolls from the middle out, then sways; the button slides up and breathes.
 		-- (going, it fades as one piece with its words rather than rolling up: rolled, its words would leave first)
-		local roll = back((t - LAND - 0.15) / 0.55) * (away and 1 - 0.1 * smooth(away / 0.3) or 1)
+		local u = unit((t - TOUCH) / UNROLL)
+		local roll = (1 - (1 - u) ^ 3 + 0.03 * math.sin(u * math.pi)) * (away and 1 - 0.1 * smooth(away / 0.3) or 1)
 		local gone = away and smooth(away / 0.3) or 0
 		banner.Visible = roll > 0.02 and gone < 1
 		banner.ImageTransparency = gone
 		welcome.TextTransparency = math.max(1 - smooth((roll - 0.85) / 0.15), gone) -- (the words show once it's open)
 		place(banner, 960, BANNER_Y + 5 * math.sin(t * 1.7), BANNER_W * roll, BANNER_H * (0.6 + 0.4 * unit(roll)), 1.2 * math.sin(t * 1.3))
-		local by = lerp(1250, BUTTON_Y, back((t - LAND - 0.55) / 0.45))
+		local by = lerp(1250, BUTTON_Y, back((t - TOUCH - UNROLL + 0.2) / 0.45))
 		if away then by = lerp(BUTTON_Y, 1250, smooth(away / 0.3)) end
 		button.Position = UDim2.fromOffset(960, by)
-		breathe.Scale = 1 + 0.035 * math.sin(t * 4) * unit((t - LAND - 1) / 0.3)
+		breathe.Scale = 1 + 0.035 * math.sin(t * 4) * unit((t - TOUCH - UNROLL - 0.3) / 0.3)
 	end
 
 	local heard = 0
 	local function sounds(t)
-		local function at(when, name)
-			if heard < when and t >= when then Audio.play(name) end
+		local function at(when, name, loud)
+			if heard < when and t >= when then
+				local sound = Audio.play(name)
+				if sound and loud then sound.Volume *= loud end
+			end
 		end
-		at(START + 0.55, "flight"); at(DROP + 0.55 * FALL, "land"); at(LAND, "shine"); at(LAND + 0.15, "rustle")
+		-- (the shine at a third: Alan 2026-12-07, "way too loud")
+		at(START + 0.55, "flight"); at(TOUCH, "land"); at(LAND, "shine", 1 / 3); at(TOUCH + 0.05, "rustle")
 		heard = t
 	end
 
