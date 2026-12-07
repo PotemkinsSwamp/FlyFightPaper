@@ -12,4 +12,28 @@
 Nothing said yet about Graffiti's cloud in the real game, Cherry Blossom's glow, Treasure Map, or the four new cards in
 the Skins tab.
 
+## Note 1 fixed the same night (Claude's two muted Plays, build `809290aa4`; his look still to come)
+His yes to the beats is in the [decision note](../decisions/2026-12-06-skin-ladder-and-next-skins.md). What the Plays
+showed:
+- **Every Rare moves underneath**, all but the words (Comic Book's POW, ZAP, SLAM; Graffiti's letters and clouds). Read
+  on all 12 planes for each of the 12 Rares: every piece has its top layers and its down-facing twins (12 of 12 planes
+  fine each time), and on the player's wing each twin moves and glows in step with its top layer.
+- **Two faults found and fixed** ([lessons](../workshop/lessons.md), "Moving skin layers"). Treasure Map's compass
+  needle left its compass for half of every round, on top too: the game holds no turn below 0. And the twin was
+  flipped along the plane where the underside is mirrored across it. After the fix the needle sits on its compass at
+  every angle in seven pictures, above and below, and the spark stays on the path.
+- **The match cost is not measured.** One good reading: Lava on all 12 planes, undersides on, 56 frames a second (slowest
+  frame 34 ms). Every round after it read 15 frames a second, the plain planes too: Alan was playing Roblox in front,
+  so Studio was drawing in the background. Measure again with Studio in front and the PC left alone
+  (`tools/looks_check`, part `under`, about 7 minutes).
+- **Graffiti on four builds** (starter, slim body with swept wings, heavy body, big square wings with the mk2 body):
+  whole words on the wings in eight pictures and no stray patch of cloud. The patch he saw fits the turn fault (the
+  leaning words' puffs were drawn unturned). **New, on the heavy body only:** one letter of the word shows a second
+  time on the body beside the wing (the "t" of Fight, the "P" of Paper). Not fixed.
+- **The four new cards** are in the Skins tab with the other Rares' plates, locked ("In chests") and owned. The help
+  line under them was cramped (Alan: "fix the cramped help line too"): it now reads "Yours. Wear puts it on every
+  plane." on one line (`9d8cbaf3b`).
+- Tests 904 of 904. Place saved to Roblox as version 1532 on his go ("save the place when the measuring is done");
+  not published.
+
 Back to [playtests](README.md)
