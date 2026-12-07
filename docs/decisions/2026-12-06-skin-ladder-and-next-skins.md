@@ -230,6 +230,12 @@
   26 ahead of the side view's drawing, toed in to follow the tail; wings join the hull 20 under the deck; bee-wing
   veins simplified; the bee wings' see-through is a blend of two renders in the preview. **Told to him as short:**
   from the game's camera the see-through bee wings are nearly edge-on and faint.
+- **His look at the Bumblebee** (Alan, 2026-12-07, on `whole-07/bumblebee-for-alan.jpg`): "Very close. Very, very
+  close. The wings look good." One note, on the antennae: "a little too tall. I feel like they can be half that
+  height. Also, they should have a bend in the back. They just come straight up. They should kind of bend backwards
+  and come back forward." His sketch, drawn in red over the "Passing by" picture:
+  `.planning/skins/bumblebee/build/alan-antenna-sketch.png`. Not built yet: the antennae are reshaped next (half as
+  tall, leaning back from the foot, then curving forward into the curl), then the whole plane is shown to him again.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
