@@ -1,7 +1,7 @@
 # The three boosters become a balloon rocket, a rubber-band propeller and twin bottle rockets
 
 **Decided:** 2026-12-06 (Alan, streak-save session)
-**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded; in the game's files, spinning and swapping its band (no wind streaks, sound or new name yet); balloon's measured plan OK'd; balloon built and painted in Blender, cut into its Roblox pieces, preview OK'd and its nine files uploaded; in the game's files, shrinking with the tank, limp near empty, puffing on a top-up (Alan on the Play pictures and film, 2026-12-07: "the baloon looked good"; no air jet, sound or new name yet); bottles' measured plan OK'd; bottles built and painted in Blender, cut into their Roblox pieces, preview OK'd and their 13 files and 3 skin copies uploaded; in the game's files with their soda level since 2026-12-07 (no gush, sound or new name yet; the caps' skin copy is built, not uploaded)
+**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted, cut into its Roblox pieces and uploaded; in the game's files, spinning and swapping its band (no wind streaks, sound or new name yet); balloon's measured plan OK'd; balloon built and painted in Blender, cut into its Roblox pieces, preview OK'd and its nine files uploaded; in the game's files, shrinking with the tank, limp near empty, puffing on a top-up (Alan on the Play pictures and film, 2026-12-07: "the baloon looked good"; no air jet, sound or new name yet); bottles' measured plan OK'd; bottles built and painted in Blender, cut into their Roblox pieces, preview OK'd and their 13 files and 3 skin copies uploaded; in the game's files with their soda level since 2026-12-07 (no gush, sound or new name yet); the caps' skin copy uploaded; the gush's beats OK'd
 
 ## Decision
 - **Elastic Booster → Balloon Booster:** a balloon taped under the plane on a drinking straw (the school science trick);
@@ -137,7 +137,20 @@
   skin copy is cut after the label so the label's wrap sets the pattern's size, with the end faces wrapped as well (laid
   flat, each cap's end showed as a dot of another colour); preview
   `.planning/boosters/bottles/preview/for-alan-2-caps-wear-the-skin.jpg`. Under a skin the caps lose their ridge lines
-  (a skin copy carries the pattern only, like the label). Waits for Alan's go: uploading that one copy.
+  (a skin copy carries the pattern only, like the label). **Alan (2026-12-07): "yes upload the caps":** uploaded, approved
+  (ids in `skin-sheet/uploads.json`), added to `config/skin-pieces.json` and the 30 printed skins' looks.
+- **The gush's beats (Alan, 2026-12-07: "yes to the gush beats"):** (1) boost starts: a short burst of soda shoots
+  straight back from each cap, about one bottle long, strongest in the first quarter second; (2) over the next half
+  second it thins, breaks into a few drops that fall away, and fades, never reaching past two bottle lengths; (3) while
+  boost is held after that: nothing (a steady stream would read as the trail he ruled out); (4) boost stops: nothing;
+  the next boost start gushes again unless the tank is empty. The caps stay on. **3D preview with numbers made
+  (2026-12-07, waits for Alan's OK):** `.planning/boosters/bottles/gush/` (film at real speed and 4x slower from three
+  views, stills, `numbers.json`). On the Classic Fold: 14 plain balls a bottle (4 of them white foam), 60% out in the
+  first tenth of a second and all by 0.25 s; 13.5 studs a second straight back within 10 degrees, slowed so the front
+  is one bottle length (2.4 studs) out at 0.25 s and nothing passes 1.5; each 0.20 to 0.34 studs wide (a cap is 0.32),
+  lasting 0.3 to 0.5 s and shrinking to nothing while it falls at 18 studs a second squared; all gone at 0.75 s. The
+  balls ride with the plane, so speed cannot string them into a trail. The white streak every faster-than-its-build
+  plane already draws (`CombatEffects`, `BoostTrail`) is left as it is.
 - **Order (Alan, 2026-12-06, with the propeller spinning in the game):** "next we need to make the other two boosters":
   the balloon and the bottles are built and put in the game before the propeller's sound, wind streaks and new name;
   those are then done for all three together.
