@@ -143,14 +143,17 @@
   straight back from each cap, about one bottle long, strongest in the first quarter second; (2) over the next half
   second it thins, breaks into a few drops that fall away, and fades, never reaching past two bottle lengths; (3) while
   boost is held after that: nothing (a steady stream would read as the trail he ruled out); (4) boost stops: nothing;
-  the next boost start gushes again unless the tank is empty. The caps stay on. **3D preview with numbers made
-  (2026-12-07, waits for Alan's OK):** `.planning/boosters/bottles/gush/` (film at real speed and 4x slower from three
-  views, stills, `numbers.json`). On the Classic Fold: 14 plain balls a bottle (4 of them white foam), 60% out in the
-  first tenth of a second and all by 0.25 s; 13.5 studs a second straight back within 10 degrees, slowed so the front
-  is one bottle length (2.4 studs) out at 0.25 s and nothing passes 1.5; each 0.20 to 0.34 studs wide (a cap is 0.32),
-  lasting 0.3 to 0.5 s and shrinking to nothing while it falls at 18 studs a second squared; all gone at 0.75 s. The
-  balls ride with the plane, so speed cannot string them into a trail. The white streak every faster-than-its-build
-  plane already draws (`CombatEffects`, `BoostTrail`) is left as it is.
+  the next boost start gushes again unless the tank is empty. The caps stay on. **3D preview with numbers (2026-12-07):** the first one (14 balls a bottle at 13.5 studs a second, falling as they
+  went) Alan turned down: **"the gush should come out more like a gush in a cone like theres pressure, yours is a
+  drbble".** The second (waits for his OK; `.planning/boosters/bottles/gush/`: film at real speed and 4x slower from
+  three views, stills, `numbers.json`), on the Classic Fold: 44 plain balls a bottle, about 45% white foam (more toward
+  the cone's edge), at a steady rate for 0.28 s, then cut off; 36 studs a second out of the cap inside a cone 18
+  degrees off straight back, stopped fast by the air (one bottle length out after a tenth of a second, nothing past
+  1.6); each ball 0.24 studs wide at the cap and 3.5 times as long, so they run together into a jet, swelling to 0.36
+  and shrinking to nothing in 0.12 to 0.22 s; almost no fall (6 studs a second squared); all gone half a second after
+  boost starts. Beat 2 so becomes: the pressure cuts off after about a quarter second and the last drops are gone by
+  half a second. The balls ride with the plane, so speed cannot string them into a trail. The white streak every
+  faster-than-its-build plane already draws (`CombatEffects`, `BoostTrail`) is left as it is.
 - **Order (Alan, 2026-12-06, with the propeller spinning in the game):** "next we need to make the other two boosters":
   the balloon and the bottles are built and put in the game before the propeller's sound, wind streaks and new name;
   those are then done for all three together.

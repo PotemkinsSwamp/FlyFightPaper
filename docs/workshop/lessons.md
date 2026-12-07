@@ -506,6 +506,11 @@ mistake would be easy to make twice.
   that I had passed twice.
 
 ## Studio and the place file
+- **A "gush" means pressure: fast, a cone, a clean cut-off (Alan, 2026-12-07, the bottles' soda).** My first preview
+  sent a few balls out slowly and let them fall: "yours is a dribble". What read as a gush: about three times the
+  speed with strong air drag (far in the first tenth of a second, then stopped), a cone, balls stretched along their
+  way at the mouth so they run together into a jet, a steady rate that stops dead, and almost no gravity. For any
+  liquid or air burst, show the pressured version first.
 - **A photo rig's preview plane: three things that each cost a look (2026-12-07, the bottles).** (1) A model built by
   `Aircraft.build(..., true)` has no main part, and its pivot carries its first piece's half turn: `PivotTo(CFrame.new(p))`
   turns the plane to face backward, so every "from behind" camera looks at its nose. Move it with
