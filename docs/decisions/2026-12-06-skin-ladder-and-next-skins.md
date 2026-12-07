@@ -120,6 +120,10 @@
   on left to right and hide the word; then they fade out one after another from the left, so the cloud stays where it
   is and disappears along the word. The three words now take 15 seconds a round (was 12). The sliding code was taken
   out again; Graffiti has 26 layers (13 letters, 13 puffs).
+- **Graffiti OK'd** (Alan, 2026-12-07, on the video of the cloud that stays put and disappears left to right): "Yes,
+  that's it". Its 27 pictures (the wall, 13 letters, 13 cloud puffs) passed the safety look
+  (`.planning/skins/safety/graffiti-2026-12-07.jpg`) and are uploaded. It goes in the game with its Robux product,
+  which still needs his go (as does Chrome's).
 - **Not built yet** (Alan, same day): "I don't want to build the legendary and mythical skins yet." The four fixed
   Legendary sheets and the six Mythical concepts (`.planning/skins/next-round/mythical-*.png`) wait; this round builds the
   Commons and the Rares.
