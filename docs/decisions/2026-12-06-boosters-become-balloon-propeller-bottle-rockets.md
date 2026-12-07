@@ -1,7 +1,7 @@
 # The three boosters become a balloon rocket, a rubber-band propeller and twin bottle rockets
 
 **Decided:** 2026-12-06 (Alan, streak-save session)
-**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; building the propeller
+**Status:** picked; concept art and model sheets drawn; how it works settled; propeller's measured plan OK'd; propeller built, painted and previewed on the starter (not uploaded)
 
 ## Decision
 - **Elastic Booster → Balloon Booster:** a balloon taped under the plane on a drinking straw (the school science trick);
@@ -44,6 +44,12 @@
   second), winding down to a stop over 1.2 s; a speed bolt turns it one full turn backward in 0.3 s; the band is tight
   (as drawn, 9 coils) above two thirds of the tank, medium (5 coils, sags 0.06 studs) down to a third, slack (2
   coils, sags 0.15) below (Alan picked 9 / 5 / 2 after I found I'd miscounted the drawn coils as 15); short white wind streaks curl off the blade tips while it spins.
+- **The painted propeller on the starter (Alan, 2026-12-06, on the Blender preview** `.planning/boosters/propeller/preview/for-alan.jpg`): "Soften
+  the hard black lines. Because even on our paper airplanes, we don't have hard lines like that": no dark outlines on any
+  booster, soft edge shading instead (the planes' own creases are about 10% darker than their paper). Size stays as
+  planned ("I suppose the size is fine": 2.64 studs on the starter, about 25 px across from the chase camera). The wood
+  is a paler craft-stick tan (230, 194, 136) than the sheet's gold, so it stands apart from the orange band. Stopped,
+  the blades rest at 45 degrees (upright, the top blade hid against the stick from behind).
 
 ## Why
 Alan, on the product pictures: "what are those things? They do not look like something that gives boost"

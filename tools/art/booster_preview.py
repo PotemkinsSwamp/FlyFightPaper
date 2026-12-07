@@ -2,13 +2,14 @@
 (plane_assembly.py) in free-for-all colours (left half red, right half blue), with the booster's Blender build hung
 under it where the game will put it.
 
-    D:/Blender/blender.exe -b --factory-startup --python tools/art/booster_preview.py -- OUT ROUND scale=2.64 anchor=1.0516 behind=0.15 top=strap
+    D:/Blender/blender.exe -b --factory-startup --python tools/art/booster_preview.py -- OUT ROUND scale=2.64 anchor=1.0516 behind=0.15 top=strap [spin=hub,blade rest=45]
 
 ROUND: the booster's build folder (propeller_booster.py): model.blend with one mesh in model units (x from its front end
 backwards, y across, z up; its "paint-team" material is the piece the game tints to the team colour) and mesh.npz naming
 its parts. scale: studs per model unit on this plane. anchor: the model x of the point that sits `behind` studs behind
 the body's back end. top: the part whose top meets the plane's belly (found by casting rays up at the belly, sunk in
-0.012 studs).
+0.012 studs). spin, rest: the parts that turn together (the first one's middle is the axle, along the model's x) and
+the angle in degrees they stand still at.
 Writes OUT/chase.png (the game's chase camera: 24 studs behind, 6 above, 70 degrees), OUT/chase-zoom.png (the same
 eye, 4x closer), OUT/close.png, OUT/under.png and OUT/side.png, and prints where the booster sits. Nothing is uploaded.
 """
@@ -85,6 +86,10 @@ for x in np.linspace(top[:, 1].min(), top[:, 1].max(), 9):
         if h: hits.append(h.z)
 tz = min(hits) - SCALE * float(top[:, 2].max()) + 0.012
 boost.matrix_world = Matrix.Translation((0, ty, tz)) @ turn @ Matrix.Scale(SCALE, 4)
+if K.get("spin"):                                                             # the turning pieces at their resting angle
+    names = list(m["names"]); ids = [names.index(n) for n in K["spin"].split(",")]
+    axle = Vector(m["V"][np.unique(m["T"][m["part"] == ids[0]])].mean(0)); rot = Matrix.Rotation(math.radians(float(K.get("rest", 0))), 3, "X")
+    for i in np.unique(m["T"][np.isin(m["part"], ids)]): v = boost.data.vertices[int(i)]; v.co = axle + rot @ (v.co - axle)
 print("BOOSTER on the starter: body ends at z=%.2f studs; hub line %.2f behind it; the %s's top at y=%.2f (belly there %.2f to %.2f); model origin at Roblox (0, %.3f, %.3f)"
       % (body_end, BEHIND, TOP, min(hits) + 0.012, min(hits), max(hits), tz, -ty))
 for mt in boost.data.materials:                                               # the game's look: no shine; the team piece red on the left half, blue on the right

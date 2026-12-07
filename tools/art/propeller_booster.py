@@ -12,9 +12,9 @@ OUT/propeller-color.png (the one 1024 picture every piece wears) and renders OUT
 model's body (part 0): every close-up keeps them. `--only` builds just those map pieces on the sticks (one module at a
 time); `--band` picks which of the three rubber bands stays on the model (all three are on the picture).
 
-The picture: each piece's colour as sampled off the sheet, wood grain along the sticks, a dark line on the edges of the
-tape, the strap and the blades (not on the round wires and band: their facets would stripe), a light streak down each
-blade, and crevice shadows baked in Cycles (each band's without the other two). The strap is painted near-white: the
+The picture: each piece's colour as sampled off the sheet (the wood paler: Alan), wood grain along the sticks, soft
+edge shading on the tape, the strap and the blades (not on the round wires and band: their facets would stripe; no hard
+outlines: Alan), a light streak down each blade, and crevice shadows baked in Cycles (each band's without the other two). The strap is painted near-white: the
 game tints it to the team colour, and the renders here tint it the sheet's blue.
 """
 import bpy, bmesh, math, os, sys
@@ -302,7 +302,9 @@ def grow(img, done, steps):
         g = (~done) & (cnt > 0); img[g] = acc[g] / cnt[g, None]; done |= g
 
 LINED = {"tape", "strap", "blade"}                              # flat pieces: a dark line on every edge and fold, as drawn
-LINE, LINE_W, LINE_SOFT = {"tape": (0.30, 0.19, 0.12)}, U(2.5), U(1.5)   # how dark (tape: the sheet's dark brown; else 0.3 of the piece's colour); the sheet's 5 px outline, the half on this face
+LINE, LINE_W, LINE_SOFT = {"tape": (0.74, 0.68, 0.60)}, 0.0, U(6)    # soft edge shading, not the sheet's hard dark outline (Alan 2026-12-06: "soften the hard
+                                                                # black lines", the planes have none: their creases are about 10% darker than the paper): 0.7 of the
+                                                                # piece's colour right at the edge (tape: a warm shade), gone 6 px in
 FN = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); FN /= np.maximum(np.linalg.norm(FN, axis=1, keepdims=True), 1e-12)
 edge = {}
 for fi, t in enumerate(T):
@@ -318,7 +320,8 @@ def edge_distance(P, part):
     is a fan of slivers, and lines drawn per triangle came out dashed)."""
     A, B = SEGS[part]; AB = B - A; t = np.clip(((P[:, None] - A) * AB).sum(-1) / (AB * AB).sum(-1), 0, 1)
     return np.linalg.norm(P[:, None] - (A + t[..., None] * AB), axis=-1).min(1)
-PAINT = dict(COLOURS, strap=(250, 250, 250))                    # the strap near-white: the game tints it to the team colour
+PAINT = dict(COLOURS, strap=(250, 250, 250), body=(230, 194, 136))   # the strap near-white: the game tints it to the team colour; the wood a paler
+                                                                # craft-stick tan than the sheet's gold (Alan 2026-12-06: it blurred into the orange band)
 hits = np.zeros((TEX, TEX), int)
 col = np.zeros((TEX, TEX, 3)); done = np.zeros((TEX, TEX), bool); own = np.zeros((TEX, TEX), int); prt = np.zeros((TEX, TEX), int)
 for fi, t in enumerate(T):
@@ -332,17 +335,17 @@ for fi, t in enumerate(T):
         c *= (1 - 0.14 * (h > 0.45) * (0.6 + 0.4 * np.sin(x * 5 + h * 40)) * np.exp(-((q - i - 0.5) / 0.16) ** 2))[:, None]
         c *= 1 + 0.06 * FN[fi][2]                              # the sheet's lighter top edge and darker underside, a little
         if FN[fi][1] * np.sign(Pt[:, 1].mean()) < -0.3:         # faces turned to the other stick: the dark line where the two meet
-            c *= (0.45 + 0.55 * np.clip((np.abs(y) - U(0.5)) / U(2.5), 0, 1))[:, None]
+            c *= (0.55 + 0.45 * np.clip((np.abs(y) - U(0.5)) / U(3.5), 0, 1))[:, None]
     if nm == "blade":                                           # shiny plastic: a soft light streak down each blade, off its middle
         a, b = np.abs(z - SHAFT_Z) * L, y * L
         g = np.exp(-((b - 11) / 8) ** 2) * np.clip((a - 35) / 30, 0, 1) * np.clip((150 - a) / 25, 0, 1) * (abs(FN[fi][0]) > 0.7)
         c += 0.22 * g[:, None] * (1 - c)
     if nm == "strap" and abs(FN[fi][2]) < 0.6: c *= 0.84         # the legs and the paper's edge a darker blue than the flat top, as drawn
     if nm == "hub":                                             # the dark ring the back view draws round the nail head
-        rad = np.hypot(y, z - SHAFT_Z) * L; c *= (1 - 0.5 * (x > HUB_X) * np.clip(1 - np.abs(rad - 17.5) / 2.5, 0, 1))[:, None]
+        rad = np.hypot(y, z - SHAFT_Z) * L; c *= (1 - 0.25 * (x > HUB_X) * np.clip(1 - np.abs(rad - 17.5) / 2.5, 0, 1))[:, None]
     if nm == "blade" and abs(FN[fi][0]) < 0.7: c *= 0.78         # a blade's thin rim: a darker red, no lines (they read as black stripes from the side)
     elif PART[fi] in SEGS:
-        ln = np.array(LINE.get(nm, (0.3, 0.3, 0.3))); d = edge_distance(Lb @ Pt, PART[fi])
+        ln = np.array(LINE.get(nm, (0.7, 0.7, 0.7))); d = edge_distance(Lb @ Pt, PART[fi])
         c *= ln + (1 - ln) * np.clip((d - LINE_W) / LINE_SOFT, 0, 1)[:, None]
     col[ys, xs] = c; done[ys, xs] = True; own[ys, xs] = variant[fi]; prt[ys, xs] = PART[fi]
     inside = (Lb > 0.05).all(1); hits[ys[inside], xs[inside]] += 1
