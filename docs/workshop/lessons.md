@@ -497,6 +497,11 @@ mistake would be easy to make twice.
   disk. Build every case as an anchored preview plane high above the map (`Aircraft.build(..., true)`,
   `PlaneLooks.dressPreview`), aim the camera from a render step that reads workspace attributes, put a plain card
   behind the subject, shoot each case to a file and tile them with PIL: 168 shots became 13 sheets.
+- **Flying any build in a scripted Play, no clicks (2026-12-06):** from the client, `RoundAction` "devAll" (everything
+  unlocked for this Play), "savePreset" `{slot, loadout, fly = true}`, "mapReady", "join"; then `FlightAction` "launch",
+  the player attribute `DevAutopilot` ("loop" or "hug") and `FlightAction` "boost", true. Read a drawn copy against its
+  real part after `RunService.PreRender:Wait()`: read at any other moment the copy looks 2 to 4 studs behind (one frame
+  of flight). `video_capture` films it; `ffmpeg -ss .. -t .. -vf crop,scale` cuts the part worth showing.
 - **`skin_sheet.py` stops at its 98-piece check since the Spool Booster's old pieces left `pieces.rbxmx` (2026-12-06).**
   It only remakes the printed copies of every piece; fix its count when the last old booster goes.
 - **Hiding a plane on one screen misses what's drawn beside it** (launch throw, 2026-12-03): setting

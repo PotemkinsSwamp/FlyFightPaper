@@ -1,0 +1,53 @@
+-- The Propeller Booster's motion numbers (BoosterSpin): full speed while boosting, a wind-down that ends on the resting
+-- pose, one backward twirl on a top-up, and the band by tank thirds.
+local Spin = require(game.ReplicatedStorage.FlyFightPaper.Shared.BoosterSpin)
+local Suite = require(script.Parent.Parent.fixtures.Suite)
+local Spec = {}
+local DT = 1 / 60
+
+function Spec.run()
+	local result, test = Suite.new()
+	test("the propeller turns five times a second while boosting", function()
+		local state, turned, last = Spin.new(), 0, 0
+		for _ = 1, 60 do Spin.step(state, DT, true, 5) end -- up to speed
+		last = state.angle
+		for _ = 1, 60 do
+			local angle = Spin.step(state, DT, true, 5)
+			turned += (angle - last) % (2 * math.pi)
+			last = angle
+		end
+		assert(math.abs(turned / (2 * math.pi) - 5) < 0.05, turned / (2 * math.pi) .. " turns in a second")
+	end)
+	test("it winds down in about 1.2 seconds and stops on its resting pose", function()
+		local state = Spin.new()
+		for _ = 1, 60 do Spin.step(state, DT, true, 5) end
+		local frames = 0
+		repeat frames += 1 until Spin.step(state, DT, false, 5) == 0 and state.rate == 0 or frames > 600
+		assert(frames * DT > 0.9 and frames * DT < 1.5, "stopped after " .. frames * DT .. " s")
+		for _ = 1, 30 do assert(Spin.step(state, DT, false, 5) == 0, "moved after stopping") end
+	end)
+	test("a top-up gives one backward turn in 0.3 seconds, only when the propeller is still", function()
+		local state = Spin.new()
+		assert(Spin.step(state, DT, false, 3) == 0)
+		assert(Spin.step(state, DT, false, 3.5) == 0) -- the frame the tank rises
+		local lowest, frames = 0, 0
+		repeat
+			local angle = Spin.step(state, DT, false, 3.5)
+			lowest, frames = math.min(lowest, angle), frames + 1
+		until angle == 0 or frames > 60
+		assert(math.abs(frames * DT - Spin.TWIRL) < 0.03, "twirled for " .. frames * DT .. " s")
+		assert(lowest < -1.9 * math.pi and lowest >= -2 * math.pi, "turned back " .. -lowest / (2 * math.pi) .. " turns")
+		local busy = Spin.new()
+		for _ = 1, 30 do Spin.step(busy, DT, true, 3) end
+		local before = Spin.step(busy, DT, true, 3)
+		assert(Spin.step(busy, DT, true, 3.5) ~= before and busy.twirl == nil, "twirled while boosting")
+	end)
+	test("the band is tight above two thirds of the tank, medium down to a third, slack below", function()
+		assert(Spin.band(7, 7) == "tight" and Spin.band(4.7, 7) == "tight")
+		assert(Spin.band(4.6, 7) == "medium" and Spin.band(7 / 3, 7) == "medium")
+		assert(Spin.band(2.3, 7) == "slack" and Spin.band(0, 7) == "slack")
+		assert(Spin.band(0, 0) == "tight") -- no tank: the resting look
+	end)
+	return result
+end
+return Spec
