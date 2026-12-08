@@ -502,6 +502,8 @@
   drawing rules shapes, the big painting rules light. Round 6 prompt for Codex:
   `.planning/skins/crystal-jet/codex-round6-prompt.md`.
 
+- **Crystal Jet wing layout approved for a build (Alan, 2026-12-08).** Mirror the left wing. Each wing has six overlapping slabs above and three broader ones underneath. The front runs straight to one tip. The slabs break the rear edge at different lengths. The cyan seams fade before the outer third. Keep six hovering stones separate from the plane. Alan approved the layout in `.planning/skins/crystal-jet/measure/wing-layout.jpg`. The finished round still needs his review.
+
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
 new Mythicals are chosen for shapes Claude can build well.

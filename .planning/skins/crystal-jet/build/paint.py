@@ -26,6 +26,14 @@ def glint(k,p):
   dist=np.linalg.norm(np.cross(p-V[a],line),axis=1)
   result=np.maximum(result,bell(dist,.47)*min(1,(1-dot)*2.7))
  return result
+# Trace the actual chipped outer arrises for luminous seams.
+rims={}
+for i in [3,4,5]:
+ rows=V[np.unique(T[ids[P]==i])]
+ rows=rows[rows[:,1]>=0]
+ # Each non-tip section has seven vertices. The fourth follows the upper bevel.
+ path=[rows[0],*rows[1:-1].reshape(-1,7,3)[:,3],rows[-1]]
+ rims[i]=list(zip(path,path[1:]))
 def shade(i,p,n,k,edge):
  x,y,z=p.T;d=abs(y);up=n[2]>0
  # Every colour boundary follows a designed fold or a longitudinal light line.
@@ -84,9 +92,9 @@ def shade(i,p,n,k,edge):
    c=mix([14,9,118],[93,4,163],t)
    rim=bell(edge,.4)
    return mix(c,[107,100,248],rim*.29),255*fade*rim*.17
-  c=mix(c,[0,193,255],fade*bell(gap,8)*.73)
+  c=mix(c,[0,193,255],fade*bell(gap,10)*.88)
   c=mix(c,[0,255,255],cut*fade)
-  shine=.85*bell(lead,1.14)+.23*bell(gap,.6)+.29*glint(k,p)
+  shine=.85*bell(lead,1.14)+.34*bell(gap,.72)+.29*glint(k,p)
   g+=.82*cut*fade+.28*fade*bell(gap,4)+.08*shine
  elif i in [3,4,5]:
   width=[21,22,25][i-3]
@@ -112,12 +120,45 @@ def shade(i,p,n,k,edge):
    shine=.67*bell(y,.6)
    shine+=glint(k,p)*.76
    g+=.045*np.clip(nz,0,1)+.14*shine
+  q=np.c_[x,d,z];dist=np.full_like(x,1e4)
+  for u,v in rims[i]:
+   axis=v-u;f=np.clip((q-u)@axis/(axis@axis),0,1)
+   dist=np.minimum(dist,np.linalg.norm(q-u-f[:,None]*axis,axis=1))
+  # The two rear cuts expose the glowing edge of each overlapping arrow.
+  if i!=5:
+   x0,slope=(244,31/21) if i==3 else (290,34/22)
+   dist=np.minimum(dist,np.hypot((x-x0-slope*d)*.54,z-(45 if i==3 else 50)+.5*d))
+  rim=bell(dist,.77)
+  c=mix(c,[236,60,255],np.full_like(x,.22 if up else .09))
+  c=mix(c,[255,162,255],bell(y,5)*(.44 if up else .1))
+  c=mix(c,[0,234,255],bell(dist,2.05))
+  tone=np.maximum(tone,.75)+.05
+  shine+=.82*rim+.22*bell(y,.65);g+=.15+.71*rim
+ elif i==9:
+  q=d/np.maximum(1,interp(x,BODY,1))
+  c=mix([14,126,254],[57,7,192],q)
+  c=mix(c,[103,19,245],np.clip((x-252)/189,0,1)*.69)
+  tone=facet
+  # Only the exposed shoulder ridge carries light, never the triangulation.
+  path=V[np.unique(T[P==P[k]])][1:-1].reshape(-1,7,3)[:,1]
+  dist=np.full_like(x,1e4)
+  for u,v in zip(path,path[1:]):
+   axis=v-u;f=np.clip((p-u)@axis/(axis@axis),0,1)
+   dist=np.minimum(dist,np.linalg.norm(p-u-f[:,None]*axis,axis=1))
+  seam=abs(q-.61)*interp(x,BODY,1)
+  fade=np.clip((464-x)/180,0,1)
+  light=np.maximum(bell(dist,1.52),bell(seam,1.04)*.86)*fade
+  c=mix(c,[0,148,255],bell(seam,6)*fade*.72)
+  c=mix(c,[75,12,216],np.clip((q-.69)*5,0,1)*.68)
+  tone*=np.clip(.95+.33*ny-.45*n[0]+.38*(tilt-.5),.58,1.12)
+  c=mix(c,[0,239,255],light)
+  shine=.29*glint(k,p)+.43*light;g+=.63*light
  elif i==6:
   centre=np.interp(x,[288,324,365,406,556],[27,35,43,50,74.5])
   delta=d-centre
   c=mix([37,5,142],[150,21,247],np.clip((x-306)/96,0,1))
   c=mix(c,[217,92,255],bell(x-390-delta*.55,19)*.68)
-  c*=np.clip(facet+.11*ny,.49,1.14)
+  c*=np.clip(facet+.11*ny,.63,1.14)
   shine=(.63*bell(delta,.58)+.48*glint(k,p))*np.clip((x-322)/45,0,1)
   g+=.13*shine
  elif i==7:
@@ -194,6 +235,17 @@ out=B/'r06';out.mkdir(exist_ok=True)
 np.savez(out/'mesh.npz',V=V/L,T=T,part=P,map=ids,names=np.array(names),uv=uv)
 for n,a in dict(color=rgb,glow=glow,normal=normal,metal=metal,rough=rough).items():
  Image.fromarray(a).save(out/('skin-'+n+'.png'))
-(out/'spec.json').write_text(json.dumps(dict(mounts=mounts,fit=hero_fit(),objects=objects,
+(out/'spec.json').write_text(json.dumps(dict(mounts=mounts,floaters=floaters,fit=hero_fit(),objects=objects,
  transparency=dict(CoreGlow=0,BodyShell=0,Wings=0,CrestSpikesCollar=0),
  parts=[dict(map=int(i),mirror=False,name=str(n)) for i,n in zip(ids,names)]),indent=2))
+# Colour strips on the separate loose stone follow the long axis of each cut.
+u=np.linspace(0,1,256)
+strips=[];strength=[]
+for j in reversed(range(32)):
+ f=[.74,1,.88,.59,.53,.78,1,.84][j//4]*[1,.83,1.09,.96][j%4]
+ c=mix([155,22,255],[43,16,220],u*2)
+ c=mix(c,[0,241,255],np.clip((u-.38)*2.3,0,1))*f
+ c=mix(c,[231,252,255],bell(u-.5,.08)*.14+u**9)
+ strips.extend([np.clip(c,0,255)]*8);strength.extend([90+165*u]*8)
+for n,a in [('color',strips),('glow',strength)]:
+ Image.fromarray(np.asarray(a,np.uint8)).save(B.parent/'floaters'/('crystal-'+n+'.png'))

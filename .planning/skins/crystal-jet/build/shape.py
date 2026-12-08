@@ -38,11 +38,22 @@ def half(i,name,rows,relief=0):
  solid(i,name,faces)
 # Arrow plates. The trailing cut runs aft at the sides, exposing the next central ridge.
 # Each station specifies centre x, edge sweep, half width, ridge height, side drop and seat.
+def nick(rows,j,blade=False):
+ # Keep all ridge stations. Cut one small V into the exposed side bevel.
+ a,b=np.array(rows[j]),np.array(rows[j+1])
+ added=[]
+ for t,depth in [(.35,0),(.48,1),(.55,0)]:
+  q=a*(1-t)+b*t
+  for k,amount in ([(2,2.3),(3,3.9),(4,2.3)] if blade else [(2,1.7),(3,3.6),(4,3.6),(5,1.7)]):
+   q[k,1]-=depth*amount
+  added.append(list(map(tuple,q)))
+ rows[j+1:j+1]=added
 def plate(i,name,stations):
  rows=[]
  for x,s,w,h,d,l in stations:
   if not w:rows.append([(x,0,h)]);continue
   rows.append([(x+s*t,w*t,z) for t,z in [(0,h),(.045,h-.018*d),(.88,h-.88*d),(1,h-d-1.1),(1,h-d-3),(.86,l+1),(0,l)]])
+ nick(rows,2)
  half(i,name,rows)
 plate(3,'Forward arrow',[(170,0,0,28,0,0),(193,19,17,43,9,28),(212,21,20,46,10,28),(244,31,21,45,10,26)])
 plate(4,'Middle arrow',[(220,0,0,28,0,0),(245,28,20,37,9,25),(260,25,22,52,11,25),(290,34,22,50,11,24)])
@@ -57,6 +68,7 @@ rows=[[(288,27,16)]]
 for x,c,w,h,l in [(324,35,12,23,6),(365,43,16,34,0),(406,50,14,27,-3)]:
  rows.append([(x+dx,c+t*w,z) for dx,t,z in [(0,0,h),(.4,.055,h-.45),(6,.89,h*.49+2),(7,1,h*.49),(7,.88,h*.49-3),(0,0,l),(-6,-.88,h*.49-3),(-7,-1,h*.49),(-6,-.89,h*.49+2),(-.4,-.055,h-.45)]])
 rows.append([(556,74.5,5)])
+nick(rows,2,True)
 for sign in [-1,1]:solid(6,'Shoulder blade '+str(sign),strips(rows,True),(sign,))
 # Three receding octagonal steps. Each side is cut around a shallow raised diamond.
 def octant(x,w,h):
@@ -115,7 +127,23 @@ def slab(i,name,poly,centre,levels):
  for j in range(len(poly)):
   k=(j+1)%len(poly);a,b=(j,k) if forward else (k,j)
   faces.extend([(top[b],top[a],base[a]),(top[b],base[a],base[b])])
- for sign in [-1,1]:solid(i,name+' '+str(sign),faces,(sign,))
+ # Fold the front eight units into a knife bevel, leaving the seating planes intact.
+ def distance(p):return p[0]-196-(p[1]-36)*237/(SPAN/2-36)
+ def bevel(p):
+  x,y,z=p;return (x,y,1+(z-1)*(.065+.935*np.clip(distance(p)/8,0,1)))
+ cut=[]
+ for tri in faces:
+  if len(set(tri))<3:continue
+  for sign in [-1,1]:
+   polygon=[]
+   for a,b in zip(tri,tri[1:]+tri[:1]):
+    da,db=distance(a)-8,distance(b)-8
+    if sign*da>=0:polygon.append(bevel(a))
+    if da*db<0:
+     a,b=sorted((a,b));da,db=distance(a)-8,distance(b)-8
+     polygon.append(bevel(tuple(np.array(a)+(np.array(b)-a)*da/(da-db))))
+   for k in range(1,len(polygon)-1):cut.append((polygon[0],polygon[k],polygon[k+1]))
+ for sign in [-1,1]:solid(i,name+' '+str(sign),cut,(sign,))
 centres=[(26,57),(109,139),(46,124),(30,166),(105,196),(172,212),(65,104),(59,174),(158,205)]
 for j,poly in enumerate(upper+lower):
  def levels(u,v,peak):
@@ -131,7 +159,20 @@ for j,poly in enumerate(upper+lower):
   if (u,v)==tip:high=low=0
   return x,y,1+high,1+low
  slab(2,'Layer '+str(j+1),poly,centres[j],levels)
-objects=dict(CoreGlow=[8],BodyShell=[1],Wings=[2],CrestSpikesCollar=[3,4,5,6,7])
+# Three swept side plates per flank. The inner edges tuck into the deck.
+for j,(start,end) in enumerate([(213,317),(277,386),(348,454)]):
+ rows=[]
+ for t in [0,.28,.81,1]:
+  x=start+t*(end-start);w=np.interp(x,*np.array(BODY)[:,[0,1]].T)
+  h=np.interp(x,*np.array(BODY)[:,[0,2]].T)
+  if t==0:rows.append([(x,.55*w,.81*h)]);continue
+  rows.append([(x+dx,w*q,h*z) for dx,q,z in [
+   (-12,.38,.86),(0,.59,1.02-.055*j),(11,.92,.53),(12,.97,.41),
+   (10,.96,.28),(0,.65,.42),(-12,.38,.58)]])
+ rows.append([(end+18,.66*w,h*.53)])
+ for sign in [-1,1]:solid(9,'Flank '+str(j+1)+' '+str(sign),strips(rows,True),(sign,))
+floaters=[[x,s*y,1] for x,y in [(451,198),(467,222),(501,103)] for s in [-1,1]]
+objects=dict(CoreGlow=[8],BodyShell=[1,9],Wings=[2],CrestSpikesCollar=[3,4,5,6,7])
 V=np.array(V);T=np.array(T);P=np.array(P);ids=np.array(ids)
 # The shared size checker expects the parent hull first.
 order=np.argsort(ids,kind='stable')

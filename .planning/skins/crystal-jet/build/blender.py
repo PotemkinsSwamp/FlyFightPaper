@@ -58,7 +58,7 @@ sun=obj('sun',bpy.data.lights.new('sun','SUN'));sun.data.energy=2.05;sun.data.an
 cam=obj('Camera',bpy.data.cameras.new('Camera'));sc.camera=cam;cam.data.clip_start=.001;cam.data.clip_end=180
 fit=spec['fit']
 def hero():
- cam.data.type='PERSP';cam.data.lens=36*fit['f']/1672
+ cam.data.type='PERSP';cam.data.lens=.94*36*fit['f']/1672
  mat=Matrix(fit['rotation']).to_4x4();mat.translation=Vector(fit['at']);cam.matrix_world=mat
  sun.rotation_euler=(.5,0,-.5)
 def look(at,to,lens=50):
@@ -80,7 +80,20 @@ def rear():
 if modules:
  rear();sc.cycles.samples=8;shoot('wing-alone',2400,1550)
  sys.exit(0)
+markers=[]
+for i,p in enumerate(spec['floaters']):
+ o=obj('Float'+str(i+1),None);o.location=Vector(p)/556;o.empty_display_size=.012
+ o.rotation_euler.z=(-1 if p[1]<0 else 1)*[.91,.98,.68][i//2]
+ o['PreviewLength']=[35,19,22][i//2]/556;markers.append(o)
 bpy.ops.wm.save_as_mainfile(filepath=str(rd/'model.blend'))
+# Only the review has copies of the loose stone.
+with bpy.data.libraries.load(str(B.parent/'floaters/crystal.blend')) as (src,dst):
+ dst.objects=['Loose crystal']
+stone=dst.objects[0]
+for marker in markers:
+ o=stone.copy();o.data=stone.data.copy();o.data.materials[0]=stone.active_material.copy()
+ sc.collection.objects.link(o);o.parent=marker;o.scale=(marker['PreviewLength'],)*3
+ pieces[marker.name]=o
 # Render the visible emission alone, including occlusion. The preview halo
 # is calculated from this pass and never baked into the asset.
 def preview(name,w,h):
@@ -100,5 +113,5 @@ def preview(name,w,h):
 preview('hero',1672,941)
 look((2.2,0,.7),(.5,0,.04));preview('chase',1280,720)
 rear();preview('concept-rear',1400,920)
-look((4,0,.033),(.5,0,.033));cam.data.type='ORTHO';cam.data.ortho_scale=.97;shoot('back-straight',1500,390)
+look((4,0,.033),(.5,0,.033));cam.data.type='ORTHO';cam.data.ortho_scale=1.01;shoot('back-straight',1500,390)
 sun.rotation_euler=(2.53,0,.52);look((-.45,-1.05,-1.45),(.52,0,.05),51);shoot('under',1360,900)

@@ -1,7 +1,7 @@
 """Check the saved mesh against the ruler, source drawings and rear inset."""
 from shape import *
 from collections import Counter
-out=B/'r05';m=np.load(out/'mesh.npz')
+out=B/'r06';m=np.load(out/'mesh.npz')
 assert np.allclose(m['V']*L,V) and np.array_equal(m['T'],T)
 assert np.allclose(np.ptp(V,0),[556,SPAN,71])
 assert len(T)<=4000 and np.isfinite(m['uv']).all() and m['uv'].min()>0 and m['uv'].max()<1
@@ -30,21 +30,28 @@ for n,axes,scale,origin in [('top',[0,1],[1,1/W],[19,632]),('bottom',[0,1],[1,1/
  pred=silhouette((box[2]-box[0],box[3]-box[1]),V[:,axes]*scale+origin-box[:2])
  print(n,'full overlap',overlap(ref,pred))
  overlay(im.crop(box),pred).save(out/(n+'-overlay.png'))
-art=Image.open(ART).convert('RGB');spec=json.loads((out/'spec.json').read_text())
+art=Image.open(B.parent/'edge/d/concept-d.png').convert('RGB');spec=json.loads((out/'spec.json').read_text())
 f=spec['fit'];x,y,z=((V/L-f['at'])@np.array(f['rotation'])).T
-xy=np.c_[836-f['f']*x/z,470.5+f['f']*y/z]
+xy=np.c_[836-.94*f['f']*x/z,470.5+.94*f['f']*y/z]
 print('Hero spike tips',xy[V[:,0]==556])
 overlay(art.copy(),silhouette(art.size,xy)).save(out/'design-overlay.jpg',quality=96)
 # Actual rear camera. Match wing span and nose on the inset, no independent scaling of parts.
-eye=np.array([5.6,0,3.78]);forward=np.array([.57,0,.03])-eye;forward/=np.linalg.norm(forward)
+eye=np.array([5.6,0,3.36]);forward=np.array([.57,0,.03])-eye;forward/=np.linalg.norm(forward)
 right=np.array([0,1,0]);up=np.cross(right,forward)
 def project(v):
  a=v/L-eye;return (a@np.array([right,-up]).T)/(a@forward)[:,None]
 land=np.array([[0,0,0],[433,SPAN/2,1],[433,-SPAN/2,1],[556,74.5,5],[556,-74.5,5],[483,0,3]])
-q=project(land);scale=500/(q[1,0]-q[2,0])
-xy=(project(V)-q[0])*scale+[1363,570]
-print('Rear projection',((q-q[0])*scale+[1363,570]).round(1))
-overlay(art.copy(),silhouette(art.size,xy)).crop((1090,548,1636,920)).save(out/'rear-overlay.png')
+q=project(land);scale=1784/(q[1,0]-q[2,0])
+xy=(project(V)-q[0])*scale+[940,69]
+print('Rear projection',((q-q[0])*scale+[940,69]).round(1))
+overlay(Image.open(B.parent/'edge/d/rear-rules.png').convert('RGB'),silhouette((1950,1140),xy)).save(out/'rear-overlay.png')
+# Compare the dominant connected drawing silhouette to the mesh in the same frame.
+# The drawn underwing accessories remain in this conservative comparison.
+ref=np.asarray(Image.open(B.parent/'edge/d/rear-rules.png').convert('RGB'),float)
+bg=np.median(ref[:50,:200],axis=(0,1))
+labels,count=nd.label(np.linalg.norm(ref-bg,axis=2)>48)
+target=nd.binary_fill_holes(labels==np.argmax(np.bincount(labels.ravel())[1:])+1)
+print('Chosen rear overlap including drawn accessories',overlap(target,silhouette((1950,1140),xy)))
 for name,a in [('art',art),('model',Image.open(out/'hero.png'))]:
  a=np.array(a,float);r,g,b=a.transpose(2,0,1)
  for label,k in [('violet',(r>85)&(g<85)&(b>195)),('sapphire',(r<70)&(g<110)&(b>175)),('cyan',(r<85)&(g>180)&(b>220))]:
@@ -62,17 +69,15 @@ for n,axes,sc,origin in [('top',[0,1],[1,1/W],[19,632]),('bottom',[0,1],[1,1/W],
 
 assert Image.open(out/'skin-color.png').mode=='RGB'
 assert mounts==json.loads((B/'r03/spec.json').read_text())['mounts']
-old=np.load(B/'r04/mesh.npz')
-for key in ['V','T','part','map','names']:assert np.array_equal(old[key],m[key])
-assert json.loads((B/'r04/spec.json').read_text())==json.loads((out/'spec.json').read_text())
-changed=(old['uv']!=m['uv']).any(axis=(1,2))
-assert np.all(ids[P[changed]]==1) and np.all(V[T[changed],1]<=0)
-print('Shoulder texture triangles',changed.sum())
-for channel in ['rough','metal','normal']:
- def samples(folder,uv):
-  x,y=(uv.mean(1)*1024).astype(int).T
-  return np.asarray(Image.open(folder/('skin-'+channel+'.png')))[1023-y,x]
- assert np.array_equal(samples(B/'r04',old['uv']),samples(out,m['uv']))
+old=np.load(B/'r05/mesh.npz')
+for i in [1,7,8]:
+ def tris(data):return data['V'][data['T'][data['map'][data['part']]==i]]
+ assert np.array_equal(tris(old),tris(m))
+def key(t):return tuple(sorted(tuple(q) for q in t.round(7)))
+faces={key(t) for t in V[T]}
+assert all(key(t*[1,-1,1]) in faces for t in V[T])
+assert len(floaters)==6 and all(z==1 for x,y,z in floaters)
+assert sum(ids==2)==18 and sum(ids==9)==6
 assert sorted(sum(objects.values(),[]))==sorted(set(ids))
 for name,parts in objects.items():
  sel=np.isin(ids[P],parts)
