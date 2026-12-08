@@ -1,0 +1,1882 @@
+{
+ "sheet": ".planning/skins/phantom/measure/references.png",
+ "out": ".planning/skins/phantom/measure",
+ "zoom": 1,
+ "crops": {
+  "top": [
+   5,
+   430,
+   580,
+   870
+  ],
+  "bottom": [
+   1090,
+   430,
+   1640,
+   870
+  ],
+  "side": [
+   4,
+   200,
+   575,
+   303
+  ],
+  "front": [
+   580,
+   193,
+   1085,
+   334
+  ],
+  "back": [
+   580,
+   580,
+   1085,
+   692
+  ],
+  "oblique": [
+   1090,
+   45,
+   1667,
+   418
+  ],
+  "hero": [
+   1672,
+   85,
+   2260,
+   490
+  ],
+  "rear": [
+   0,
+   941,
+   937,
+   1631
+  ]
+ },
+ "cameras": {
+  "top": {
+   "at": [
+    35,
+    654
+   ],
+   "px": 530
+  },
+  "bottom": {
+   "at": [
+    1098,
+    654
+   ],
+   "px": 526
+  },
+  "side": {
+   "at": [
+    17,
+    283
+   ],
+   "px": 548
+  },
+  "front": {
+   "at": [
+    835,
+    327
+   ],
+   "px": 559
+  },
+  "back": {
+   "at": [
+    835,
+    654
+   ],
+   "px": 555,
+   "right": [
+    0,
+    1,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ]
+  },
+  "oblique": {
+   "at": [
+    1099,
+    399
+   ],
+   "px": 480,
+   "right": [
+    0.43,
+    0.9028288874421332,
+    0
+   ],
+   "up": [
+    0.4,
+    -0.19051229130173833,
+    0.8964959937796496
+   ]
+  },
+  "hero": {
+   "at": [
+    1736,
+    470
+   ],
+   "px": 602,
+   "right": [
+    0.55,
+    0.8351646544245033,
+    0
+   ],
+   "up": [
+    0.45,
+    -0.2963487483441786,
+    0.842423539174232
+   ]
+  },
+  "rear": {
+   "at": [
+    468,
+    977
+   ],
+   "px": 1040,
+   "right": [
+    0,
+    1,
+    0
+   ],
+   "up": [
+    -0.601815,
+    0,
+    0.798636
+   ]
+  }
+ },
+ "modules": {
+  "body": {
+   "pieces": [
+    1,
+    2
+   ],
+   "views": [
+    "top",
+    "bottom",
+    "side",
+    "front",
+    "back",
+    "oblique",
+    "hero",
+    "rear"
+   ]
+  },
+  "lantern": {
+   "pieces": [
+    3,
+    4
+   ],
+   "views": [
+    "hero",
+    "rear"
+   ]
+  },
+  "cloth": {
+   "pieces": [
+    5,
+    6
+   ],
+   "views": [
+    "hero",
+    "rear"
+   ]
+  },
+  "wing": {
+   "pieces": [
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "views": [
+    "top",
+    "bottom",
+    "side",
+    "front",
+    "back",
+    "oblique",
+    "hero",
+    "rear"
+   ]
+  },
+  "tail": {
+   "pieces": [
+    12,
+    13,
+    14
+   ],
+   "views": [
+    "hero",
+    "rear"
+   ]
+  },
+  "wisps": {
+   "pieces": [
+    15
+   ],
+   "views": [
+    "rear"
+   ]
+  }
+ },
+ "pieces": [
+  {
+   "id": 1,
+   "name": "Fixed taper",
+   "count": 1,
+   "count_in": [
+    "rear"
+   ],
+   "marks": {
+    "top": [
+     [
+      167,
+      654
+     ]
+    ],
+    "bottom": [
+     [
+      1280,
+      654
+     ]
+    ],
+    "side": [
+     [
+      155,
+      263
+     ]
+    ],
+    "front": [
+     [
+      835,
+      282
+     ]
+    ],
+    "back": [
+     [
+      835,
+      637
+     ]
+    ],
+    "oblique": [
+     [
+      1281,
+      285
+     ]
+    ],
+    "hero": [
+     [
+      1790,
+      412
+     ]
+    ],
+    "rear": [
+     [
+      469,
+      1053
+     ]
+    ]
+   },
+   "size": [
+    790,
+    166,
+    119
+   ],
+   "stud_size": [
+    12.762,
+    2.682,
+    1.922
+   ],
+   "kind": "body",
+   "trace": "Pointed folded keel. Use section stations, widen under hood, taper behind flame. Continuous patterned belly.",
+   "note": "Pointed folded keel. Use section stations, widen under hood, taper behind flame. Continuous patterned belly.",
+   "finish": "satin",
+   "hidden": {}
+  },
+  {
+   "id": 2,
+   "name": "Recessed eyes",
+   "count": 2,
+   "count_in": [
+    "rear"
+   ],
+   "marks": {
+    "top": [
+     [
+      145,
+      641
+     ],
+     [
+      145,
+      667
+     ]
+    ],
+    "bottom": [],
+    "side": [
+     [
+      135,
+      267
+     ]
+    ],
+    "front": [
+     [
+      816,
+      267
+     ],
+     [
+      855,
+      267
+     ]
+    ],
+    "back": [],
+    "oblique": [
+     [
+      1227,
+      317
+     ]
+    ],
+    "hero": [
+     [
+      1861,
+      374
+     ],
+     [
+      1820,
+      361
+     ]
+    ],
+    "rear": [
+     [
+      457,
+      1023
+     ],
+     [
+      479,
+      1023
+     ]
+    ]
+   },
+   "size": [
+    76,
+    14,
+    6
+   ],
+   "stud_size": [
+    1.228,
+    0.226,
+    0.097
+   ],
+   "kind": "plate",
+   "trace": "Slanted almond cuts up the cheeks, flush luminous inserts. Hero tips (169,383) to (208,360).",
+   "note": "Slanted almond cuts up the cheeks, flush luminous inserts. Hero tips (169,383) to (208,360).",
+   "finish": "spirit",
+   "hidden": {
+    "bottom": "Superseded sheet lacks this detail.",
+    "back": "Superseded sheet lacks this detail."
+   },
+   "parent": 1,
+   "of_parent": 0.0962
+  },
+  {
+   "id": 3,
+   "name": "Spirit",
+   "count": 1,
+   "count_in": [
+    "rear"
+   ],
+   "marks": {
+    "top": [],
+    "bottom": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "oblique": [],
+    "hero": [
+     [
+      2018,
+      225
+     ]
+    ],
+    "rear": [
+     [
+      464,
+      1233
+     ]
+    ]
+   },
+   "size": [
+    410,
+    94,
+    45
+   ],
+   "stud_size": [
+    6.623,
+    1.518,
+    0.727
+   ],
+   "kind": "plate",
+   "trace": "One low tapered flame with curling inner tongues. Continue light behind the shoulder openings, trim hidden ends.",
+   "note": "One low tapered flame with curling inner tongues. Continue light behind the shoulder openings, trim hidden ends.",
+   "finish": "spirit",
+   "hidden": {
+    "top": "Superseded sheet lacks this detail.",
+    "bottom": "Superseded sheet lacks this detail.",
+    "side": "Superseded sheet lacks this detail.",
+    "front": "Superseded sheet lacks this detail.",
+    "back": "Superseded sheet lacks this detail.",
+    "oblique": "Superseded sheet lacks this detail."
+   },
+   "parent": 1,
+   "of_parent": 0.519
+  },
+  {
+   "id": 4,
+   "name": "Straight rails",
+   "count": 2,
+   "count_in": [
+    "rear"
+   ],
+   "marks": {
+    "top": [],
+    "bottom": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "oblique": [],
+    "hero": [
+     [
+      1912,
+      274
+     ]
+    ],
+    "rear": [
+     [
+      443,
+      1224
+     ],
+     [
+      493,
+      1224
+     ]
+    ]
+   },
+   "size": [
+    392,
+    6,
+    7
+   ],
+   "stud_size": [
+    6.332,
+    0.097,
+    0.113
+   ],
+   "kind": "plate",
+   "trace": "Two dark square rails at +/-25. Parallel along body, below cloth. Only exposed spans need faces. No hoops.",
+   "note": "Two dark square rails at +/-25. Parallel along body, below cloth. Only exposed spans need faces. No hoops.",
+   "finish": "bronze",
+   "hidden": {
+    "top": "Superseded sheet lacks this detail.",
+    "bottom": "Superseded sheet lacks this detail.",
+    "side": "Superseded sheet lacks this detail.",
+    "front": "Superseded sheet lacks this detail.",
+    "back": "Superseded sheet lacks this detail.",
+    "oblique": "Superseded sheet lacks this detail."
+   },
+   "parent": 1,
+   "of_parent": 0.4962
+  },
+  {
+   "id": 5,
+   "name": "Hood",
+   "count": 1,
+   "count_in": [
+    "rear"
+   ],
+   "marks": {
+    "top": [],
+    "bottom": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "oblique": [],
+    "hero": [
+     [
+      1944,
+      253
+     ]
+    ],
+    "rear": [
+     [
+      414,
+      1157
+     ]
+    ]
+   },
+   "size": [
+    402,
+    183,
+    5
+   ],
+   "stud_size": [
+    6.494,
+    2.956,
+    0.081
+   ],
+   "kind": "plate",
+   "trace": "Taut folded shell. Cut the centre, both fore and flank apertures through it. Turn cut edges inward.",
+   "note": "Taut folded shell. Cut the centre, both fore and flank apertures through it. Turn cut edges inward.",
+   "finish": "satin",
+   "hidden": {
+    "top": "Superseded sheet lacks this detail.",
+    "bottom": "Superseded sheet lacks this detail.",
+    "side": "Superseded sheet lacks this detail.",
+    "front": "Superseded sheet lacks this detail.",
+    "back": "Superseded sheet lacks this detail.",
+    "oblique": "Superseded sheet lacks this detail."
+   },
+   "parent": 1,
+   "of_parent": 0.5089
+  },
+  {
+   "id": 6,
+   "name": "Diagonal lap",
+   "count": 1,
+   "count_in": [
+    "rear"
+   ],
+   "marks": {
+    "top": [],
+    "bottom": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "oblique": [],
+    "hero": [
+     [
+      2049,
+      240
+     ]
+    ],
+    "rear": [
+     [
+      449,
+      1308
+     ]
+    ]
+   },
+   "size": [
+    220,
+    116,
+    5
+   ],
+   "stud_size": [
+    3.554,
+    1.874,
+    0.081
+   ],
+   "kind": "plate",
+   "trace": "Low asymmetric bevel across the foot of the large opening. Overlap hood base.",
+   "note": "Low asymmetric bevel across the foot of the large opening. Overlap hood base.",
+   "finish": "satin",
+   "hidden": {
+    "top": "Superseded sheet lacks this detail.",
+    "bottom": "Superseded sheet lacks this detail.",
+    "side": "Superseded sheet lacks this detail.",
+    "front": "Superseded sheet lacks this detail.",
+    "back": "Superseded sheet lacks this detail.",
+    "oblique": "Superseded sheet lacks this detail."
+   },
+   "parent": 1,
+   "of_parent": 0.2785
+  },
+  {
+   "id": 7,
+   "name": "Membrane",
+   "count": 2,
+   "count_in": [
+    "rear"
+   ],
+   "marks": {
+    "top": [
+     [
+      333,
+      574
+     ],
+     [
+      333,
+      734
+     ]
+    ],
+    "bottom": [
+     [
+      1390,
+      574
+     ],
+     [
+      1390,
+      734
+     ]
+    ],
+    "side": [
+     [
+      341,
+      260
+     ]
+    ],
+    "front": [
+     [
+      700,
+      254
+     ],
+     [
+      969,
+      254
+     ]
+    ],
+    "back": [
+     [
+      700,
+      650
+     ],
+     [
+      969,
+      650
+     ]
+    ],
+    "oblique": [
+     [
+      1237,
+      155
+     ],
+     [
+      1450,
+      270
+     ]
+    ],
+    "hero": [
+     [
+      1844,
+      238
+     ],
+     [
+      2100,
+      311
+     ]
+    ],
+    "rear": [
+     [
+      224,
+      1224
+     ],
+     [
+      712,
+      1224
+     ]
+    ]
+   },
+   "size": [
+    315,
+    370,
+    6
+   ],
+   "stud_size": [
+    5.088,
+    5.977,
+    0.097
+   ],
+   "kind": "plate",
+   "trace": "Shallow concave cloth panels. Mirror left trace. Two deep trailing bites, one moving point. Cut wing slit over lit shoulder.",
+   "note": "Shallow concave cloth panels. Mirror left trace. Two deep trailing bites, one moving point. Cut wing slit over lit shoulder.",
+   "finish": "satin",
+   "hidden": {},
+   "parent": 1,
+   "of_parent": 0.3987
+  },
+  {
+   "id": 8,
+   "name": "outer spar",
+   "count": 2,
+   "count_in": [
+    "rear"
+   ],
+   "marks": {
+    "top": [],
+    "bottom": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "oblique": [],
+    "hero": [
+     [
+      2150,
+      319
+     ]
+    ],
+    "rear": [
+     [
+      158,
+      1206
+     ],
+     [
+      778,
+      1206
+     ]
+    ]
+   },
+   "size": [
+    476,
+    9,
+    7
+   ],
+   "stud_size": [
+    7.689,
+    0.145,
+    0.113
+   ],
+   "kind": "plate",
+   "trace": "outer spar trace. Taper to 2 at hem. Low diamond sections follow cloth downward.",
+   "note": "outer spar trace. Taper to 2 at hem. Low diamond sections follow cloth downward.",
+   "finish": "bronze",
+   "hidden": {
+    "top": "Superseded sheet lacks this detail.",
+    "bottom": "Superseded sheet lacks this detail.",
+    "side": "Superseded sheet lacks this detail.",
+    "front": "Superseded sheet lacks this detail.",
+    "back": "Superseded sheet lacks this detail.",
+    "oblique": "Superseded sheet lacks this detail."
+   },
+   "parent": 7,
+   "of_parent": 1.5111
+  },
+  {
+   "id": 9,
+   "name": "middle spar",
+   "count": 2,
+   "count_in": [
+    "rear"
+   ],
+   "marks": {
+    "top": [],
+    "bottom": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "oblique": [],
+    "hero": [
+     [
+      2106,
+      313
+     ]
+    ],
+    "rear": [
+     [
+      239,
+      1214
+     ],
+     [
+      697,
+      1214
+     ]
+    ]
+   },
+   "size": [
+    370,
+    8,
+    7
+   ],
+   "stud_size": [
+    5.977,
+    0.129,
+    0.113
+   ],
+   "kind": "plate",
+   "trace": "middle spar trace. Taper to 2 at hem. Low diamond sections follow cloth downward.",
+   "note": "middle spar trace. Taper to 2 at hem. Low diamond sections follow cloth downward.",
+   "finish": "bronze",
+   "hidden": {
+    "top": "Superseded sheet lacks this detail.",
+    "bottom": "Superseded sheet lacks this detail.",
+    "side": "Superseded sheet lacks this detail.",
+    "front": "Superseded sheet lacks this detail.",
+    "back": "Superseded sheet lacks this detail.",
+    "oblique": "Superseded sheet lacks this detail."
+   },
+   "parent": 7,
+   "of_parent": 1.1746
+  },
+  {
+   "id": 10,
+   "name": "inner spar",
+   "count": 2,
+   "count_in": [
+    "rear"
+   ],
+   "marks": {
+    "top": [],
+    "bottom": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "oblique": [],
+    "hero": [
+     [
+      2062,
+      307
+     ]
+    ],
+    "rear": [
+     [
+      313,
+      1213
+     ],
+     [
+      623,
+      1213
+     ]
+    ]
+   },
+   "size": [
+    277,
+    7,
+    7
+   ],
+   "stud_size": [
+    4.475,
+    0.113,
+    0.113
+   ],
+   "kind": "plate",
+   "trace": "inner spar trace. Taper to 2 at hem. Low diamond sections follow cloth downward.",
+   "note": "inner spar trace. Taper to 2 at hem. Low diamond sections follow cloth downward.",
+   "finish": "bronze",
+   "hidden": {
+    "top": "Superseded sheet lacks this detail.",
+    "bottom": "Superseded sheet lacks this detail.",
+    "side": "Superseded sheet lacks this detail.",
+    "front": "Superseded sheet lacks this detail.",
+    "back": "Superseded sheet lacks this detail.",
+    "oblique": "Superseded sheet lacks this detail."
+   },
+   "parent": 7,
+   "of_parent": 0.8794
+  },
+  {
+   "id": 11,
+   "name": "Hanging hem",
+   "count": 2,
+   "count_in": [
+    "rear"
+   ],
+   "marks": {
+    "top": [],
+    "bottom": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "oblique": [],
+    "hero": [
+     [
+      2146,
+      346
+     ]
+    ],
+    "rear": [
+     [
+      157,
+      1268
+     ],
+     [
+      779,
+      1268
+     ]
+    ]
+   },
+   "size": [
+    98,
+    65,
+    4
+   ],
+   "stud_size": [
+    1.583,
+    1.05,
+    0.065
+   ],
+   "kind": "plate",
+   "trace": "Continuous with membrane. One flexible point between outer and middle spars, fixed at root.",
+   "note": "Continuous with membrane. One flexible point between outer and middle spars, fixed at root.",
+   "finish": "satin",
+   "hidden": {
+    "top": "Superseded sheet lacks this detail.",
+    "bottom": "Superseded sheet lacks this detail.",
+    "side": "Superseded sheet lacks this detail.",
+    "front": "Superseded sheet lacks this detail.",
+    "back": "Superseded sheet lacks this detail.",
+    "oblique": "Superseded sheet lacks this detail."
+   },
+   "parent": 7,
+   "of_parent": 0.3111
+  },
+  {
+   "id": 12,
+   "name": "outer tail",
+   "count": 2,
+   "count_in": [
+    "rear"
+   ],
+   "marks": {
+    "top": [],
+    "bottom": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "oblique": [],
+    "hero": [
+     [
+      2106,
+      203
+     ]
+    ],
+    "rear": [
+     [
+      347,
+      1386
+     ],
+     [
+      586,
+      1374
+     ]
+    ]
+   },
+   "size": [
+    230,
+    49,
+    5
+   ],
+   "stud_size": [
+    3.715,
+    0.792,
+    0.081
+   ],
+   "kind": "plate",
+   "trace": "outer tail trace and shorter right trace where paired. Tapered curling ribbon. Stagger lengths as drawn. Two joints per strip.",
+   "note": "outer tail trace and shorter right trace where paired. Tapered curling ribbon. Stagger lengths as drawn. Two joints per strip.",
+   "finish": "satin",
+   "hidden": {
+    "top": "Superseded sheet lacks this detail.",
+    "bottom": "Superseded sheet lacks this detail.",
+    "side": "Superseded sheet lacks this detail.",
+    "front": "Superseded sheet lacks this detail.",
+    "back": "Superseded sheet lacks this detail.",
+    "oblique": "Superseded sheet lacks this detail."
+   },
+   "parent": 5,
+   "of_parent": 0.5721
+  },
+  {
+   "id": 13,
+   "name": "middle tail",
+   "count": 2,
+   "count_in": [
+    "rear"
+   ],
+   "marks": {
+    "top": [],
+    "bottom": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "oblique": [],
+    "hero": [
+     [
+      2106,
+      203
+     ]
+    ],
+    "rear": [
+     [
+      389,
+      1442
+     ],
+     [
+      550,
+      1373
+     ]
+    ]
+   },
+   "size": [
+    315,
+    65,
+    5
+   ],
+   "stud_size": [
+    5.088,
+    1.05,
+    0.081
+   ],
+   "kind": "plate",
+   "trace": "middle tail trace and shorter right trace where paired. Tapered curling ribbon. Stagger lengths as drawn. Two joints per strip.",
+   "note": "middle tail trace and shorter right trace where paired. Tapered curling ribbon. Stagger lengths as drawn. Two joints per strip.",
+   "finish": "satin",
+   "hidden": {
+    "top": "Superseded sheet lacks this detail.",
+    "bottom": "Superseded sheet lacks this detail.",
+    "side": "Superseded sheet lacks this detail.",
+    "front": "Superseded sheet lacks this detail.",
+    "back": "Superseded sheet lacks this detail.",
+    "oblique": "Superseded sheet lacks this detail."
+   },
+   "parent": 5,
+   "of_parent": 0.7836
+  },
+  {
+   "id": 14,
+   "name": "long tail",
+   "count": 1,
+   "count_in": [
+    "rear"
+   ],
+   "marks": {
+    "top": [],
+    "bottom": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "oblique": [],
+    "hero": [
+     [
+      2106,
+      203
+     ]
+    ],
+    "rear": [
+     [
+      432,
+      1493
+     ]
+    ]
+   },
+   "size": [
+    430,
+    79,
+    5
+   ],
+   "stud_size": [
+    6.946,
+    1.276,
+    0.081
+   ],
+   "kind": "plate",
+   "trace": "long tail trace and shorter right trace where paired. Tapered curling ribbon. Stagger lengths as drawn. Two joints per strip.",
+   "note": "long tail trace and shorter right trace where paired. Tapered curling ribbon. Stagger lengths as drawn. Two joints per strip.",
+   "finish": "satin",
+   "hidden": {
+    "top": "Superseded sheet lacks this detail.",
+    "bottom": "Superseded sheet lacks this detail.",
+    "side": "Superseded sheet lacks this detail.",
+    "front": "Superseded sheet lacks this detail.",
+    "back": "Superseded sheet lacks this detail.",
+    "oblique": "Superseded sheet lacks this detail."
+   },
+   "parent": 5,
+   "of_parent": 1.0697
+  },
+  {
+   "id": 15,
+   "name": "Hover markers",
+   "count": 4,
+   "count_in": [
+    "rear"
+   ],
+   "marks": {
+    "top": [],
+    "bottom": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "oblique": [],
+    "hero": [],
+    "rear": [
+     [
+      248,
+      1490
+     ],
+     [
+      590,
+      1491
+     ],
+     [
+      97,
+      1276
+     ],
+     [
+      839,
+      1276
+     ]
+    ]
+   },
+   "size": [
+    53,
+    15,
+    11
+   ],
+   "stud_size": [
+    0.856,
+    0.242,
+    0.178
+   ],
+   "kind": "plate",
+   "trace": "One separate curved flame reused at four markers. Outer two positions proposed behind tips. Exclude smoke and painted projectiles.",
+   "note": "One separate curved flame reused at four markers. Outer two positions proposed behind tips. Exclude smoke and painted projectiles.",
+   "finish": "spirit",
+   "hidden": {
+    "top": "Superseded sheet lacks this detail.",
+    "bottom": "Superseded sheet lacks this detail.",
+    "side": "Superseded sheet lacks this detail.",
+    "front": "Superseded sheet lacks this detail.",
+    "back": "Superseded sheet lacks this detail.",
+    "oblique": "Superseded sheet lacks this detail.",
+    "hero": "Overlapped, omitted or seen edge-on in the large painting."
+   },
+   "parent": 1,
+   "of_parent": 0.0671
+  }
+ ],
+ "exceptions": [
+  {
+   "view": "top",
+   "box": [
+    222,
+    605,
+    567,
+    698
+   ],
+   "governs": "rear",
+   "why": "Old twin ridges and fork replaced by lantern, hood and streamers."
+  },
+  {
+   "view": "bottom",
+   "box": [
+    1270,
+    607,
+    1629,
+    696
+   ],
+   "governs": "hero",
+   "why": "Retain folded belly. Carry teal folds and muted spill around roots."
+  },
+  {
+   "view": "side",
+   "box": [
+    200,
+    220,
+    566,
+    293
+   ],
+   "governs": "rear",
+   "why": "Height envelope only. Lose hard steps and fork."
+  },
+  {
+   "view": "front",
+   "box": [
+    590,
+    204,
+    1080,
+    332
+   ],
+   "governs": "side",
+   "why": "Front height 121 at span 484 is too deep. Side height 66 governs."
+  },
+  {
+   "view": "back",
+   "box": [
+    590,
+    600,
+    1080,
+    681
+   ],
+   "governs": "rear",
+   "why": "Old back lacks the shroud, openings and moving cloth."
+  },
+  {
+   "view": "hero",
+   "box": [
+    1810,
+    150,
+    2245,
+    360
+   ],
+   "governs": "rear",
+   "why": "Oblique painting hides rails and changes folds. Rear sets openings, spars and overlaps."
+  },
+  {
+   "view": "rear",
+   "box": [
+    280,
+    1110,
+    650,
+    1154
+   ],
+   "governs": "brief",
+   "why": "Omit duplicate top mounts and flying effects."
+  },
+  {
+   "view": "rear",
+   "box": [
+    242,
+    1341,
+    625,
+    1600
+   ],
+   "governs": "brief",
+   "why": "Cap overhang at one third. Fewer larger tears. Smoke excluded."
+  }
+ ],
+ "length_px": 1040,
+ "span": 904,
+ "traces": {
+  "centre": [
+   [
+    468,
+    208
+   ],
+   [
+    478,
+    236
+   ],
+   [
+    493,
+    253
+   ],
+   [
+    492,
+    293
+   ],
+   [
+    480,
+    324
+   ],
+   [
+    453,
+    346
+   ],
+   [
+    432,
+    362
+   ],
+   [
+    431,
+    329
+   ],
+   [
+    418,
+    301
+   ],
+   [
+    424,
+    263
+   ],
+   [
+    455,
+    231
+   ]
+  ],
+  "fore": [
+   [
+    461,
+    119
+   ],
+   [
+    453,
+    147
+   ],
+   [
+    438,
+    166
+   ],
+   [
+    427,
+    183
+   ],
+   [
+    432,
+    158
+   ],
+   [
+    442,
+    139
+   ]
+  ],
+  "flank": [
+   [
+    530,
+    259
+   ],
+   [
+    539,
+    286
+   ],
+   [
+    548,
+    307
+   ],
+   [
+    538,
+    361
+   ],
+   [
+    531,
+    328
+   ],
+   [
+    533,
+    302
+   ]
+  ],
+  "wing slit": [
+   [
+    368,
+    248
+   ],
+   [
+    356,
+    270
+   ],
+   [
+    346,
+    282
+   ],
+   [
+    309,
+    299
+   ],
+   [
+    327,
+    280
+   ],
+   [
+    349,
+    269
+   ]
+  ],
+  "eye": [
+   [
+    454,
+    78
+   ],
+   [
+    461,
+    75
+   ],
+   [
+    466,
+    81
+   ],
+   [
+    458,
+    84
+   ],
+   [
+    450,
+    94
+   ]
+  ],
+  "wing": [
+   [
+    413,
+    158
+   ],
+   [
+    372,
+    186
+   ],
+   [
+    291,
+    212
+   ],
+   [
+    171,
+    240
+   ],
+   [
+    40,
+    313
+   ],
+   [
+    17,
+    333
+   ],
+   [
+    87,
+    308
+   ],
+   [
+    122,
+    318
+   ],
+   [
+    167,
+    299
+   ],
+   [
+    135,
+    356
+   ],
+   [
+    211,
+    316
+   ],
+   [
+    246,
+    319
+   ],
+   [
+    274,
+    329
+   ],
+   [
+    304,
+    298
+   ],
+   [
+    332,
+    296
+   ],
+   [
+    374,
+    323
+   ]
+  ],
+  "outer spar": [
+   [
+    406,
+    166
+   ],
+   [
+    350,
+    195
+   ],
+   [
+    250,
+    229
+   ],
+   [
+    140,
+    270
+   ],
+   [
+    40,
+    318
+   ]
+  ],
+  "middle spar": [
+   [
+    408,
+    166
+   ],
+   [
+    358,
+    197
+   ],
+   [
+    297,
+    237
+   ],
+   [
+    239,
+    272
+   ],
+   [
+    190,
+    313
+   ]
+  ],
+  "inner spar": [
+   [
+    407,
+    168
+   ],
+   [
+    379,
+    202
+   ],
+   [
+    344,
+    237
+   ],
+   [
+    312,
+    272
+   ],
+   [
+    276,
+    311
+   ]
+  ],
+  "hood": [
+   [
+    468,
+    113
+   ],
+   [
+    423,
+    171
+   ],
+   [
+    382,
+    244
+   ],
+   [
+    371,
+    321
+   ],
+   [
+    397,
+    280
+   ],
+   [
+    436,
+    245
+   ],
+   [
+    468,
+    208
+   ]
+  ],
+  "lap": [
+   [
+    491,
+    296
+   ],
+   [
+    480,
+    325
+   ],
+   [
+    433,
+    362
+   ],
+   [
+    389,
+    393
+   ],
+   [
+    356,
+    445
+   ],
+   [
+    413,
+    409
+   ],
+   [
+    455,
+    390
+   ],
+   [
+    481,
+    360
+   ]
+  ],
+  "outer tail": [
+   [
+    391,
+    330
+   ],
+   [
+    356,
+    406
+   ],
+   [
+    316,
+    443
+   ],
+   [
+    286,
+    492
+   ],
+   [
+    248,
+    514
+   ],
+   [
+    291,
+    496
+   ],
+   [
+    350,
+    475
+   ],
+   [
+    405,
+    401
+   ]
+  ],
+  "middle tail": [
+   [
+    433,
+    371
+   ],
+   [
+    404,
+    443
+   ],
+   [
+    355,
+    507
+   ],
+   [
+    307,
+    563
+   ],
+   [
+    301,
+    610
+   ],
+   [
+    330,
+    558
+   ],
+   [
+    396,
+    523
+   ],
+   [
+    445,
+    443
+   ]
+  ],
+  "long tail": [
+   [
+    493,
+    350
+   ],
+   [
+    508,
+    440
+   ],
+   [
+    470,
+    518
+   ],
+   [
+    400,
+    591
+   ],
+   [
+    386,
+    650
+   ],
+   [
+    384,
+    600
+   ],
+   [
+    415,
+    553
+   ],
+   [
+    445,
+    493
+   ],
+   [
+    450,
+    427
+   ]
+  ],
+  "right outer tail": [
+   [
+    527,
+    325
+   ],
+   [
+    556,
+    358
+   ],
+   [
+    579,
+    399
+   ],
+   [
+    609,
+    427
+   ],
+   [
+    621,
+    468
+   ],
+   [
+    617,
+    501
+   ],
+   [
+    608,
+    454
+   ],
+   [
+    563,
+    427
+   ],
+   [
+    527,
+    402
+   ]
+  ],
+  "right middle tail": [
+   [
+    500,
+    369
+   ],
+   [
+    541,
+    398
+   ],
+   [
+    581,
+    450
+   ],
+   [
+    588,
+    479
+   ],
+   [
+    573,
+    516
+   ],
+   [
+    579,
+    476
+   ],
+   [
+    554,
+    450
+   ],
+   [
+    516,
+    434
+   ]
+  ]
+ },
+ "sections": [
+  [
+   35,
+   1,
+   278,
+   283
+  ],
+  [
+   90,
+   11,
+   262,
+   285
+  ],
+  [
+   135,
+   20,
+   248,
+   287
+  ],
+  [
+   185,
+   29,
+   240,
+   288
+  ],
+  [
+   211,
+   34,
+   238,
+   288
+  ],
+  [
+   300,
+   36,
+   225,
+   289
+  ],
+  [
+   365,
+   36,
+   229,
+   283
+  ],
+  [
+   400,
+   35,
+   237,
+   278
+  ],
+  [
+   470,
+   21,
+   247,
+   271
+  ],
+  [
+   500,
+   17,
+   252,
+   271
+  ]
+ ],
+ "registration": [
+  [
+   35,
+   1,
+   17.0
+  ],
+  [
+   90,
+   11,
+   73.9
+  ],
+  [
+   135,
+   20,
+   120.4
+  ],
+  [
+   185,
+   29,
+   172.1
+  ],
+  [
+   211,
+   34,
+   199.0
+  ],
+  [
+   300,
+   36,
+   291.0
+  ],
+  [
+   365,
+   36,
+   358.2
+  ],
+  [
+   400,
+   35,
+   394.4
+  ],
+  [
+   470,
+   21,
+   466.8
+  ],
+  [
+   500,
+   17,
+   497.8
+  ]
+ ],
+ "questions": [
+  "Confirm two rails and their exposure. Confirm hem, tail and wisps."
+ ]
+}
