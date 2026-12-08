@@ -1,4 +1,4 @@
-# Combo chain: 6 seconds, folds only, the bonus doubles each step
+# Combo chain: 6 seconds, folds only, each fold pays 25 more up to 150
 
 **Decided:** 2026-12-08 (Alan)  
 **Status:** built 2026-12-08 (Studio, not yet played by Alan); the payout sound is his pick by ear
@@ -6,9 +6,11 @@
 ## Decision
 - A pilot's folds in one life chain when each comes within **6 s** of the last. Only folds count as steps (not
   assists, zone points, targets or props); a fold's extras (streak, revenge, first fold) don't add steps.
-- When the chain ends (6 s pass, the pilot is folded, or the match ends) it pays: **x2 +50, x3 +100, x4 +200,
-  x5 +400**, doubling each step after (`economy.points.combo_bonus`, `combo_window_seconds`). It counts as points, so
-  it moves the results.
+- Each fold after the first in a chain pays a combo bonus at once, 25 more than the last: +25, +50, +75, +100, +125,
+  then +150 a fold at most (`economy.points.combo_bonus`, `combo_bonus_max`, `combo_window_seconds`). It counts as
+  points. An x11 chain of plain 100-point folds totals 2,225, about double (Alan: "slightly higher than doubling").
+  First built as an end bonus doubling each step (x2 +50, x3 +100, x4 +200 ...): with no ceiling an x11 paid about
+  25,600 in the Range (Alan: "way too high"; xN is how many folds, not a multiplier).
 - The screen (Alan's beats, 2026-12-08): each fold's row slams in and stays while the chain can grow, a slam sound
   rising each step; at the end the rows count up into a total with money-counter tings and it flies to the score
   ([how it looks](../systems/modes-and-scoring.md#personal-points-alans-points-workshop-2026-10-14)). Tried first and

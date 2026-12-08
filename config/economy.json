@@ -26,7 +26,8 @@
     "prop": 2,
     "prop_points_max_per_participation": 20,
     "combo_window_seconds": 6,
-    "combo_bonus": 50
+    "combo_bonus": 25,
+    "combo_bonus_max": 150
   },
   "paper_per_point": 0.182,
   "xp_per_point": 0.68,

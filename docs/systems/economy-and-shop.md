@@ -498,8 +498,8 @@ charts fill about a day after the first event; bots never count):
   to different players or need no order, and it keeps funnel slots free. The starter pack needs nothing new: shop visits
   plus its RobuxBox records. **ScreenSeconds** also times the report card and the fold cam (`Screen - report card`).
 - **The combo chain** (2026-12-08, [decision](../decisions/2026-12-08-combo-chain-6s-doubling.md)): **TimeToFold**
-  (a human's fold: seconds from their first hit on that life of the victim, its band, the mode), **Combo** (a chain
-  paid: its length, `Chain x3`), and **MatchBestCombo** at a match's end (longest chain, 0 if none, banded) beside
+  (a human's fold: seconds from their first hit on that life of the victim, its band, the mode), **Combo** (each
+  fold that grows a chain: its step, `Chain x3`; chains reaching x3 = the x3 count), and **MatchBestCombo** at a match's end (longest chain, 0 if none, banded) beside
   the match numbers: how many players chain, and how far.
 
 ## Rules (progression and purchases)

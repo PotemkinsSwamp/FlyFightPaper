@@ -148,7 +148,7 @@ function Spec.run()
     test("streak bonuses start on the third fold, repeat on the fourth and reset with the life", function()
         local f=Spec.fixture(); f:join("a"); f:join("b",true)
         for i=1,4 do
-            if i>1 then f:newLife("b") end
+            if i>1 then f:newLife("b"); f:advance(economy.points.combo_window_seconds+1) end -- (no combo chain)
             f:event("lifeEnded","a","b")
             assert(#earnings(f,"a","streak")==math.max(0,i-2))
             assert(f.m.round.participants.a.streak==i)
@@ -162,36 +162,31 @@ function Spec.run()
         local bonuses=earnings(f,"a","streak")
         assert(#bonuses==2 and bonuses[1].points==25 and bonuses[2].points==25)
     end)
-    test("combo chain: folds within the window chain, pay when it runs out, doubling each step", function()
-        local window = economy.points.combo_window_seconds
+    test("combo chain: each fold within the window pays 25 more than the last, at most 150 a fold", function()
+        local window, step, max = economy.points.combo_window_seconds, economy.points.combo_bonus, economy.points.combo_bonus_max
         local f=Spec.fixture(); f:join("a"); f:join("b",true)
-        for i=1,3 do
+        for i=1,9 do
             if i>1 then f:newLife("b"); f:advance(window-1) end
             f:event("lifeEnded","a","b")
             assert(earnings(f,"a","fold")[i].combo==i)
+            local paid=earnings(f,"a","combo")
+            assert(#paid==i-1)
+            if i>1 then assert(paid[i-1].points==math.min(step*(i-1),max) and paid[i-1].combo==i) end
         end
-        assert(#earnings(f,"a","combo")==0) -- still open
-        local at=f.clock:now()
-        f:advance(window+1)
-        local paid=earnings(f,"a","combo")
-        assert(#paid==1 and paid[1].points==economy.points.combo_bonus*2 and paid[1].combo==3)
-        near(paid[1].at, at+window)
-        assert(f.m.round.participants.a.bestCombo==3)
-        -- A fold after the window starts a new chain; a lone fold pays nothing.
-        f:newLife("b"); f:event("lifeEnded","a","b"); f:advance(window+1)
-        assert(#earnings(f,"a","combo")==1)
+        local total=0; for _,row in earnings(f,"a","combo") do total+=row.points end
+        assert(total==25+50+75+100+125+150+150+150, total) -- x9: never doubling
+        assert(f.m.round.participants.a.bestCombo==9)
+        -- A fold after the window starts again with no bonus.
+        f:newLife("b"); f:advance(window+1); f:event("lifeEnded","a","b")
+        assert(#earnings(f,"a","combo")==8 and earnings(f,"a","fold")[10].combo==1)
     end)
-    test("combo chain: a folded pilot's chain pays at once, and the match end pays an open one", function()
+    test("combo chain: being folded ends the chain", function()
         local f=Spec.fixture(); f:join("a"); f:join("b"); f:join("c",true)
         f:event("lifeEnded","a","c"); f:newLife("c"); f:advance(1); f:event("lifeEnded","a","c")
-        f:event("lifeEnded","b","a")
-        local paid=earnings(f,"a","combo")
-        assert(#paid==1 and paid[1].points==economy.points.combo_bonus and paid[1].combo==2)
-        f:newLife("a"); f:newLife("c")
-        f:advance(f.m.round.endsAt-f.clock:now()-2) -- the chain is still open when the timer runs out
-        f:event("lifeEnded","b","c"); f:newLife("c"); f:event("lifeEnded","b","c")
-        f:timer()
-        assert(#earnings(f,"b","combo")==1)
+        assert(#earnings(f,"a","combo")==1)
+        f:event("lifeEnded","b","a"); f:newLife("a"); f:newLife("c"); f:advance(1)
+        f:event("lifeEnded","a","c")
+        assert(#earnings(f,"a","combo")==1 and earnings(f,"a","fold")[3].combo==1)
     end)
     test("a fold by a falling shot pays the fold-at-a-distance bonus on top of the fold", function()
         local f = Spec.fixture(); f:join("a"); f:join("b"); f:join("c")
@@ -229,7 +224,7 @@ function Spec.run()
         local f=Spec.fixture("CONTROL"); f:join("a"); f:join("b")
         f:event("lifeEnded","b","a"); f:newLife("a")
         for i=1,3 do
-            if i>1 then f:newLife("b") end
+            if i>1 then f:newLife("b"); f:advance(economy.points.combo_window_seconds+1) end -- (no combo chain)
             f:event("lifeEnded","a","b")
         end
         assert(f.m.round.participants.a.contribution==170)

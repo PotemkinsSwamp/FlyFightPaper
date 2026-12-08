@@ -81,26 +81,6 @@ function Match:_earned(p, points, kind, sourceId, at, identity, combo)
         participationId = identity and identity.participationId or p.participationId, userId = p.userId,
         controllerType = p.controllerType, mockOnly = p.mockOnly, kind = kind, points = points, at = at, combo = combo }))
 end
--- The combo chain (Alan 2026-12-08, docs/systems/modes-and-scoring.md): one pilot's folds in one life, each within
--- combo_window_seconds of the last. It pays when it ends (the window runs out, the pilot folds or leaves scoring):
--- a chain of 2 pays combo_bonus, and each step after doubles it.
-function Match:_payCombo(p, at)
-    local c = p.combo; p.combo = nil
-    if not c or c.count < 2 then return end
-    local amount = self.context.economy.points.combo_bonus * 2 ^ (c.count - 2)
-    p.contribution += amount
-    p.bestCombo = math.max(p.bestCombo or 0, c.count)
-    self:_earned(p, amount, "combo", c.sourceId .. ":combo", at, c.identity, c.count)
-end
-function Match:_settleCombos(untilAt, all)
-    local r = self.round
-    if not r or r.ended then return end
-    local window = self.context.economy.points.combo_window_seconds
-    for _, p in pairs(r.participants) do
-        local ends = p.combo and math.min(p.combo.lastAt + window, r.cutoffAt or math.huge)
-        if ends and (all or ends <= untilAt) then self:_payCombo(p, math.min(ends, untilAt)) end
-    end
-end
 function Match:_qualify(p)
     local r, bots = self.round, self.context.config.bots
     if p.controllerType ~= "human" or p.qualified then return end
@@ -380,7 +360,7 @@ function Match:consumeCombat(event)
             p.contribution += amount
             self:_earned(p, amount, kind, sourceId, event.at, identity, combo)
         end
-        self:_payCombo(victim, event.at) -- folded: the victim's chain ends and pays
+        victim.combo = nil -- folded: the victim's combo chain ends
         r.lifeBounds[binding(event.victim)].combatEnded = true
         if event.reason ~= "fresh_plane" and event.reason ~= "round_end" then victim.deaths += 1 end
         if victim.lifeId == event.victim.lifeId then
@@ -393,10 +373,19 @@ function Match:consumeCombat(event)
             if zone and (victimInZone or Rules.inZone(killer.sample and killer.sample.position, zone)) then killer.zoneFolds += 1 end
             local killerBounds = r.lifeBounds[binding(event.killer)]
             local alive = killer.present and killer.lifeId == event.killer.lifeId and killerBounds and killerBounds.endedAt == nil
-            -- (_advance has already paid a chain whose window ran out; one still open here grows.)
-            if alive and killer.combo then killer.combo.count += 1; killer.combo.lastAt = event.at
-            elseif alive then killer.combo = { count = 1, lastAt = event.at, sourceId = event.eventId, identity = event.killer } end
-            earn(killer, foldPoints(killer, points.fold, false), "fold", event.eventId, event.killer, alive and killer.combo.count or nil)
+            -- The combo chain (Alan 2026-12-08, docs/systems/modes-and-scoring.md): one pilot's folds in one life, each
+            -- within combo_window_seconds of the last. Each fold after the first pays combo_bonus more than the one before
+            -- (+25, +50, +75 ...), at most combo_bonus_max a fold, paid at once on that fold.
+            local chain = alive and killer.combo and event.at - killer.combo.lastAt < points.combo_window_seconds and killer.combo
+            if alive then
+                killer.combo = { count = chain and chain.count + 1 or 1, lastAt = event.at }
+                killer.bestCombo = math.max(killer.bestCombo or 0, killer.combo.count)
+            else killer.combo = nil end
+            local count = alive and killer.combo.count or nil
+            earn(killer, foldPoints(killer, points.fold, false), "fold", event.eventId, event.killer, count)
+            if count and count >= 2 then
+                earn(killer, math.min(points.combo_bonus * (count - 1), points.combo_bonus_max), "combo", event.eventId .. ":combo", event.killer, count)
+            end
             if alive then
                 killer.streak += 1; killer.bestStreak = math.max(killer.bestStreak, killer.streak)
                 if killer.streak >= points.streak_from then
@@ -588,7 +577,6 @@ end
 function Match:_end(at, reason)
     local r, e = self.round, self.context.economy
     if r.ended then return end
-    self:_settleCombos(at, true)
     r.ended, r.endedAt, self.phase = true, at, "RESULTS" -- Close scoring BEFORE snapshot or external sink.
     r.completedAtUnix = os.time() -- Missions use the UTC date of completion, including offline deliveries.
     self.phaseEndsAt = self:_clock() + self.context.config.rounds.results_seconds
@@ -630,7 +618,6 @@ function Match:_end(at, reason)
     r.settlementId = r.id .. ":final"
 end
 function Match:_advance(untilAt)
-    self:_settleCombos(untilAt)
     while self.now < untilAt do
         if self.phase == "ACTIVE" then self:_activeInterval(untilAt)
         elseif self.phase == "RESULTS" or self.phase == "VOTE" or self.phase == "COUNTDOWN" then

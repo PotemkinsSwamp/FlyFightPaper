@@ -27,7 +27,7 @@ suggestion: **Take**, **Adapt** (take the idea, change the form), **Skip**, **As
 ## B. Inside the round
 | # | Theirs | Ours | My lean |
 |---|---|---|---|
-| B1 | Combo chain: rewards within about 4 s chain into "xN" and pay a bonus when it ends (5% a step, up to 25%) | "+100 FOLD" pop-ups | **Built 2026-12-08** as folds within 6 s, doubling bonus ([decision](../decisions/2026-12-08-combo-chain-6s-doubling.md)) |
+| B1 | Combo chain: rewards within about 4 s chain into "xN" and pay a bonus when it ends (5% a step, up to 25%) | "+100 FOLD" pop-ups | **Built 2026-12-08** as folds within 6 s, +25 more a fold up to +150 ([decision](../decisions/2026-12-08-combo-chain-6s-doubling.md)) |
 | B2 | Every named hit pays a little (HIT, SET AFIRE...) | Points for folds and assists | **Decided:** skip |
 | B3 | Survival bonus about every 30 s | None | **Skip** (goes with B2) |
 | B4 | Kill credit is generous: the last pilot who hit you gets it even if you crash | Last hitter gets credit in some cases | **Take:** check a crash after a hit always credits the hitter |

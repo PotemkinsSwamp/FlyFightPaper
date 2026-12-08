@@ -83,18 +83,19 @@ Alan 2026-11-08: like other games), TDM at 60 team folds, Airspace at 240 team z
 | First fold of the match (one per match) | +100 |
 | Airspace: every 5 eligible seconds inside the zone while your team holds it | 20 (personal cap = whole round) |
 | Hidden paper target hit | 50 each (your own 10 = 500 max); other small props stay 2 (max 20) |
-| Combo chain: folds in one life, each within 6 s of the last, paid when the chain ends (6 s pass, you are folded, or the match ends) | x2 +50, x3 +100, x4 +200, doubling each step ([decision](../decisions/2026-12-08-combo-chain-6s-doubling.md)) |
+| Combo chain: folds in one life, each within 6 s of the last; paid on each fold after the first | +25 on the 2nd, +50 on the 3rd, +75, +100, +125, then +150 a fold at most (an x11 chain of plain folds totals 2,225, about double) ([decision](../decisions/2026-12-08-combo-chain-6s-doubling.md)) |
 
-**The fold list** (Alan 2026-12-08, `ScorePopups`): each fold's row ("+125 FOLD · STREAK", its extras joined in)
-slams in beside the plane and stays while the chain can grow; from x2 a slam plays at each step, two half steps higher
-each time, and "x2", "x3"... sits beside the list with a pink line running out over the 6 s. When the chain pays, the
-"+200 COMBO x4" row slams in, the rows count up into one total with rising money-counter tings, and the total flies up
-to the score. A fold that never chained just flies up after its 6 s. Past 5 rows the oldest fold into a "so far" row.
-Assists, zone, targets and props keep their quick floating pop-ups. Sounds (Alan's picks by link): Pro Sound Effects
-"Boxing Hits 5" (slam) and "Large Metal Triangle Single Ringing Hits 8" cut short (ting). The hit sound is plain again
-(a rising hit pitch was tried and dropped: a reload broke it, and the climb belongs to the chain). Studio only:
-Dev > Match > Range combos makes the Hangar Range's folds act out the list (the Range itself pays no points).
-Only folds are steps; a fold's extras add no step; leaving the match drops an unpaid chain (`MatchService:_payCombo`).
+**The fold list** (Alan 2026-12-08, `ScorePopups`): each fold's row slams in to the right of the aim point (in view,
+out of the line of sight) and stays while the chain can grow; its bonuses join it with their amounts ("+175 FOLD ·
+COMBO +50 · STREAK +25"), so every row is what the server paid. From x2 a slam plays at each step, two half steps
+higher each time, and "x2", "x3"... sits above the list with a pink line running out over the 6 s. When the chain
+ends (6 s pass or you are folded) the rows count up into one total with rising money-counter tings while the music
+dips, and the total flies up to the score. A lone fold just flies up after its 6 s. Past 5 rows the oldest fold into
+a "so far" row. Assists, zone, targets and props keep quick floating pop-ups, also to the right. Sounds (Alan's picks):
+Pro Sound Effects "Boxing Hits 5" (slam) and "Large Metal Triangle Single Ringing Hits 8" cut short (ting). The hit
+marker ping is deeper and climbs two half steps per chain step, up to an octave (`CombatEffects`). Studio only:
+Dev > Match > Range combos makes the Hangar Range's folds act out what the server would pay, streak included (the
+Range itself pays no points). Only folds are steps; leaving the match or being folded ends the chain (`MatchService`).
 
 Bonuses (streak, revenge, first fold, combo) are never reduced by the Airspace 40% rule. Paper and XP per point are
 rescaled so a reference match pays the same Paper and XP as before (config economy.json).

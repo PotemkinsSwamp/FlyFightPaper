@@ -1,7 +1,8 @@
 -- Points pop up just above your plane as you earn them (Alan's points workshop, 2026-10-14): number + word in
 -- marker crayon, floating up and fading. Quick ones stack. The server sends one "score" event per earned row.
 -- Folds build a list instead (Alan 2026-12-08, the combo chain): each fold's row slams in and stays while the chain
--- can grow; when it ends the rows count up into one total that flies to the score at the top.
+-- can grow; when it ends the rows count up into one total that flies to the score at the top. Every number is what
+-- the server paid: a fold's streak and combo bonuses join its row with their amounts ("+175 FOLD · STREAK +25 · COMBO +50").
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
@@ -20,11 +21,12 @@ local WORDS = {
 	prop = { "", Color3.fromRGB(235, 235, 235) },
 	combo = { "COMBO", Color3.fromRGB(255, 110, 220) }, -- the chain's payout (MatchService:_payCombo)
 }
--- A fold's extras arrive just after it and join its row ("+125 FOLD · STREAK").
-local EXTRAS = { streak = true, revenge = true, first_fold = true, fold_at_distance = true }
+-- A fold's extras arrive just after it and join its row.
+local EXTRAS = { streak = true, revenge = true, first_fold = true, fold_at_distance = true, combo = true }
 local INK = Color3.fromRGB(28, 26, 30)
 local Economy = require(Root.Generated.Economy)
-local WINDOW, BONUS = Economy.points.combo_window_seconds, Economy.points.combo_bonus
+local POINTS = Economy.points
+local WINDOW = POINTS.combo_window_seconds
 local SECONDS, RISE, GAP = 1.3, 60, 48 -- how long one shows, how far it floats up, spacing between stacked ones (px at 1080p)
 local MAX_ROWS = 5 -- older rows fold into a "so far" row so a long chain never covers the screen
 
@@ -215,40 +217,34 @@ function ScorePopups.start()
 		if EXTRAS[event.reason] and list and not list.ending and os.clock() - list.lastAt < 0.5 then
 			local row = list.last
 			row.points += event.points; list.total += event.points
-			row.words ..= " · " .. WORDS[event.reason][1]
+			row.words ..= string.format(" · %s +%d", WORDS[event.reason][1], event.points)
 			row.label.Text = rowText(row)
 			return
 		end
-		if event.reason == "combo" and list and not list.ending then
-			slam((event.combo or 2) + 1)
-			addRow(event.points, "COMBO x" .. tostring(event.combo), WORDS.combo[2])
-			return finish(list)
-		end
 		popup(event)
 	end
+	local myId = tostring(Players.LocalPlayer.UserId)
 	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
 		for _, event in events do
 			if event.kind == "score" and type(event.points) == "number" then show(event) end
+			if event.kind == "death" and event.victimId == myId then finish(list) end -- folded: the chain is over
 		end
 	end)
 	-- Studio only, Dev > Match > "Range combos" (Alan 2026-12-08): the Range pays no points, so there its folds act out
-	-- the chain here (same window, numbers and sounds) to see and hear it; the real one is the server's.
+	-- what the server would pay (MatchService: fold, combo, streak; the streak counts Range folds since it was turned on).
 	if not RunService:IsStudio() then return end
-	local myId, chain, last, token = tostring(Players.LocalPlayer.UserId), 0, -math.huge, nil
+	local chain, streak, last = 0, 0, -math.huge
+	Players.LocalPlayer:GetAttributeChangedSignal("DevRangeCombo"):Connect(function() streak = 0 end)
 	Root.CombatEvents.OnClientEvent:Connect(function(events)
 		if not Players.LocalPlayer:GetAttribute("DevRangeCombo") then return end
 		for _, event in events do
 			if event.kind ~= "death" or not event.practice or event.killerId ~= myId then continue end
 			local now = os.clock()
 			chain = now - last < WINDOW and chain + 1 or 1
-			last = now
-			show({ reason = "fold", points = 100, combo = chain })
-			local mine = {}; token = mine
-			task.delay(WINDOW, function()
-				if token ~= mine then return end
-				if chain >= 2 then show({ reason = "combo", points = BONUS * 2 ^ (chain - 2), combo = chain }) end
-				chain = 0
-			end)
+			last, streak = now, streak + 1
+			show({ reason = "fold", points = POINTS.fold, combo = chain })
+			if chain >= 2 then show({ reason = "combo", points = math.min(POINTS.combo_bonus * (chain - 1), POINTS.combo_bonus_max), combo = chain }) end
+			if streak >= POINTS.streak_from then show({ reason = "streak", points = POINTS.streak_bonus }) end
 		end
 	end)
 end

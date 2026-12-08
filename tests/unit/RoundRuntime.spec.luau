@@ -155,7 +155,7 @@ function Spec.run()
  test("human earning rows each send one score popup and record points match all earned kinds",function()
   local f=MatchSpec.fixture();f:join("a");f:join("b",true);f:join("helper",true);f:join("humanHelper")
   for i=1,3 do
-   if i>1 then f:newLife("b") end
+   if i>1 then f:newLife("b");f:advance(7) end -- (more than the combo window: no combo rows)
    f:event("lifeEnded","a","b",{assists={f:assist("helper",0.5),f:assist("humanHelper",0.2)}})
   end
   assert(f.m:propContribution("target:1:a","a"));assert(f.m:propContribution("prop:1","a"))
