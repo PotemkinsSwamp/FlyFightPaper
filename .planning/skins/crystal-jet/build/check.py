@@ -1,7 +1,7 @@
 """Check the saved mesh against the ruler, source drawings and rear inset."""
 from shape import *
 from collections import Counter
-out=B/'r01';m=np.load(out/'mesh.npz')
+out=B/'r02';m=np.load(out/'mesh.npz')
 assert np.allclose(m['V']*L,V) and np.array_equal(m['T'],T)
 assert np.allclose(np.ptp(V,0),[556,SPAN,71])
 assert len(T)<=4000 and np.isfinite(m['uv']).all() and m['uv'].min()>0 and m['uv'].max()<1
@@ -58,3 +58,22 @@ for n,axes,sc,origin in [('top',[0,1],[1,1/W],[19,632]),('bottom',[0,1],[1,1/W],
   if e['view']==n:
    x,y,u,v=e['box'];valid[y-box[1]:v-box[1],x-box[0]:u-box[0]]=False
  print(n,'outside approved exceptions',overlap(ref&valid,pred&valid))
+
+# Confirm the light comes through the shell in both views.
+assert Image.open(out/'skin-color.png').mode=='RGBA'
+for a,b in [('hero','shell'),('concept-rear','without-core')]:
+ diff=np.abs(np.asarray(Image.open(out/(a+'.png')),float)-np.asarray(Image.open(out/(b+'.png')),float))
+ changed=(diff.max(2)>40).sum()
+ assert changed>1000
+ print(a,'pixels changed by the inclusion',changed)
+# At every internal vertex and triangle centre, a lateral ray must exit the hull once.
+outer=V[T[ids[P]==1]];inner=V[T[ids[P]==9]]
+for p in np.vstack((inner.reshape(-1,3),inner.mean(1))):
+ hits=[]
+ for a,b,c in outer:
+  mat=np.stack([b-a,c-a,[0,-1,0]],axis=1)
+  if abs(np.linalg.det(mat))<1e-10:continue
+  u,v,t=np.linalg.solve(mat,p-a)
+  if min(u,v,1-u-v)>-1e-7:hits.append(t)
+ assert min(hits)<0<max(hits),p
+print('Internal prism vertices and face centres enclosed')

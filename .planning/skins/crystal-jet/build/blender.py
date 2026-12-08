@@ -6,7 +6,7 @@ B=Path(__file__).resolve().parent
 rd=Path(sys.argv[sys.argv.index('--')+1]).resolve()
 spec=json.loads((rd/'spec.json').read_text());m=np.load(rd/'mesh.npz')
 bpy.ops.wm.read_factory_settings(use_empty=True)
-sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.samples=8;sc.cycles.max_bounces=2;sc.cycles.use_denoising=True
+sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.transparent_max_bounces=16;sc.cycles.samples=24;sc.cycles.max_bounces=2;sc.cycles.use_denoising=True
 sc.render.resolution_percentage=100;sc.view_settings.view_transform='Standard'
 sc.render.image_settings.file_format='PNG';sc.render.image_settings.color_mode='RGB'
 sc.world=bpy.data.worlds.new('Sky');sc.world.use_nodes=True
@@ -34,11 +34,12 @@ nt=mat.node_tree;bs=nt.nodes.get('Principled BSDF');bs.inputs['Roughness'].defau
 def tex(s,y):
  t=nt.nodes.new('ShaderNodeTexImage');t.location=(-750,y);t.image=bpy.data.images.load(str(rd/('skin-'+s+'.png')))
  if s!='color':t.image.colorspace_settings.name='Non-Color'
+ else:t.image.alpha_mode='CHANNEL_PACKED'
  t.image.pack();t.image.filepath='//skin-'+s+'.png';return t.outputs[0]
 col=tex('color',350);gl=tex('glow',0);nm=nt.nodes.new('ShaderNodeNormalMap');nm.location=(-350,-260)
 nt.links.new(tex('normal',-350),nm.inputs[1]);nt.links.new(nm.outputs[0],bs.inputs['Normal'])
 nt.links.new(tex('metal',-600),bs.inputs['Metallic']);nt.links.new(tex('rough',-850),bs.inputs['Roughness'])
-nt.links.new(col,bs.inputs['Base Color']);nt.links.new(col,bs.inputs['Emission Color']);nt.links.new(gl,bs.inputs['Emission Strength'])
+nt.links.new(col.node.outputs['Alpha'],bs.inputs['Alpha']);nt.links.new(col,bs.inputs['Base Color']);nt.links.new(col,bs.inputs['Emission Color']);nt.links.new(gl,bs.inputs['Emission Strength'])
 sun=obj('sun',bpy.data.lights.new('sun','SUN'));sun.data.energy=2.05;sun.data.angle=.22
 cam=obj('Camera',bpy.data.cameras.new('Camera'));sc.camera=cam;cam.data.clip_start=.001;cam.data.clip_end=180
 fit=spec['fit']
@@ -73,6 +74,13 @@ else:
  bpy.ops.wm.save_as_mainfile(filepath=str(rd/'model.blend'))
  shoot('hero',1672,941)
  rear();shoot('concept-rear',1400,920)
+ # Render an identical control with only the inclusion hidden, after saving.
+ import bmesh
+ original=ob.data;test=original.copy();ob.data=test
+ bm=bmesh.new();bm.from_mesh(test)
+ inside=set(m['T'][m['map'][m['part']]==9].flatten())
+ bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.index in inside],context='VERTS')
+ bm.to_mesh(test);bm.free();shoot('without-core',1400,920);hero();shoot('shell',1672,941);ob.data=original
  look((2.2,0,.7),(.5,0,.04));shoot('chase',1280,720)
  look((4,0,.033),(.5,0,.033));cam.data.type='ORTHO';cam.data.ortho_scale=.97;shoot('back-straight',1500,390)
  cam.location=(.5,0,4);cam.rotation_euler=(0,0,0);cam.data.ortho_scale=1.12;shoot('top',1600,1360)

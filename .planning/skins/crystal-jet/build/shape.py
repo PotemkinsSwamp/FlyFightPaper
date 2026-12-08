@@ -4,7 +4,7 @@ import sys
 B=Path(__file__).resolve().parent
 sys.path.insert(0,str(B.parent/'measure'))
 from traced import *
-from scipy.spatial import Delaunay
+
 V=[];T=[];P=[];ids=[];names=[]
 def vert(p):
  V.append(p);return len(V)-1
@@ -29,37 +29,43 @@ rows=[[(0,0,0)]]
 for x,w,h,l in BODY[1:]:
  rows.append([(x+dx,y*w,z) for dx,y,z in [(0,0,h),(0,.46,h*.76),(0,1,1),(0,.67,l*.62),(0,0,l),(0,-.67,l*.62),(0,-1,1),(0,-.46,h*.76)]])
 loft(1,'Sapphire heart',rows)
-# Outer fold, a narrow bevel and two broad fans on each side of the wing.
-plan=np.array([(196,36),(433,SPAN/2),(386,45),(340,37),(221,49),(303,103),(371,178),(350,60),(285,55)],float)
-depth=[0,0,0,0,13.5,9,4,10,13]
+# Each long cut starts at the shoulder. A separate swept bevel catches the rim light.
 for sign in [-1,1]:
- layers=[]
- for side in [1,-1]:
-  layer=[]
-  for j,((x,y),h) in enumerate(zip(plan,depth)):
-   layer.append(layers[0][j] if not h and side<0 else vert((x,sign*y,1+side*h)))
-  layers.append(layer)
- for tri in Delaunay(plan).simplices:
-  for layer,order in zip(layers,[tri,tri[::-1]]):face(*[layer[j] for j in order])
+ def point(x,y,z):return vert((x,sign*y,z))
+ rim=[point(x,y,1) for x,y in WING]
+ for side in (1,-1):
+  a=point(222,53,1+side*13.5)
+  line=[point(364+69*t,46+(SPAN/2-46)*t,1+side*10*(1-t)*h)
+        for t,h in [(0,.88),(.21,1.22),(.53,.83),(.79,1.12)]]+[rim[1]]
+  def f(i,j,k):face(i,j,k) if side>0 else face(k,j,i)
+  f(a,rim[0],rim[1]);f(a,rim[3],rim[0]);f(a,line[0],rim[3])
+  for u,v in zip(line,line[1:]):f(a,v,u);f(rim[2],u,v)
+  f(rim[2],rim[3],line[0])
  finish(2,'Swept wing '+str(sign))
 for i,stone in enumerate(BACK):
  rows=[]
  for j,(x,w,h,l) in enumerate(stone):
   if j==0 or not w:rows.append([(x,0,h)]);continue
   # Set shoulders aft of the crest so each leading edge reads as a V from behind.
-  rows.append([(x,0,h),(x+9,w*.58,h-5),(x+17,w,l+5),(x,0,l-3),(x+17,-w,l+5),(x+9,-w*.58,h-5)])
+  rows.append([(x,0,h),(x+24,w,l+5),(x,0,l-4),(x+24,-w,l+5)])
  loft(i+3,'Crown '+str(i+1),rows)
 for sign in [-1,1]:
  rows=[]
  for j,(x,c,w,h,l) in enumerate(SPIKE):
   if not w:rows.append([(x,sign*c,h)]);continue
-  rows.append([(x+dx,sign*(c+t*w),z) for dx,t,z in [(0,0,h),(6,.66,h-(h-l)*.21),(0,1,(h+l)/2),(0,.28,l),(0,-.72,l+2),(-4,-1,h-(h-l)*.38)]])
+  rows.append([(x+dx,sign*(c+t*w),z) for dx,t,z in [(0,0,h),(11,1,(h+l)/2),(0,.1,l),(-8,-1,(h+l)/2)]])
  loft(6,'Trailing crystal '+str(sign),rows)
 def octagon(x,w,h):
  return [(x,w*y,3+h*z) for y,z in [(0,1),(.76,.72),(1,0),(.76,-.72),(0,-1),(-.76,-.72),(-1,0),(-.76,.72)]]
 # Solid collar with a real recessed end. The cyan stone overlaps the floor.
 loft(7,'Octagonal collar',[[ (452,0,3) ]]+[octagon(453,22,14)]+[octagon(*r) for r in OUTLET[1:]]+[[(481.8,0,3)]])
 loft(8,'Cyan heart face',[[(477,0,3)],octagon(481,16.95,13.95),octagon(482.4,16.95,13.95),[(483,0,3)]])
+# The luminous inclusion stays inside the shell and ends inside the collar.
+rows=[[(6,0,.25)]]
+for x,w,h,l in BODY[1:-1]:
+ z=(h+l)*.5
+ rows.append([(x,0,z+.32*(h-l)),(x,.43*w,z),(x,0,z-.29*(h-l)),(x,-.43*w,z)])
+loft(9,'Internal blue prism',rows+[[(480,0,3)]])
 V=np.array(V);T=np.array(T);P=np.array(P);ids=np.array(ids)
 def underside(x,y):
  hits=[]
