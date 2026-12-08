@@ -509,6 +509,17 @@
 - **Crystal Jet light through the slabs (Alan, 2026-12-08).** Lock the round 7 geometry. Keep narrow shadows below the rims and let cyan light replace them where it escapes near the body. Match the chosen rear drawing within about 10% on mean brightness, the two tenth cutoffs and the share below 30. Measurements are in `.planning/skins/crystal-jet/build/r08/notes.md`. Alan superseded the brightness target in round 9.
 
 - **Crystal Jet internal glow (Alan, 2026-12-08).** Round 8 met the brightness numbers but the lit rims made the pieces look disconnected. Keep the geometry. Carry the core light across neighbours, with soft blooms near the body. Judge the blurred rear pair and look for continuous bright outlines. Use the numbers only as context. Round 9 awaits review.
+- **Crystal Jet taken; the Phantom goes to Codex next (Alan, 2026-12-08, on round 9):** "alright crystal is done
+  lets move on to the next one." Taken: `.planning/skins/crystal-jet/build/r09/`. Its gun is not built yet; the skin
+  prompt (`.planning/skins/codex-mythical-prompt.md`) asks Codex for it first, then names the Phantom and carries
+  what the Crystal Jet taught (section 3d).
+- **The Crystal Jet's loose crystals move by a spring in code, for looks only (Alan, 2026-12-08):** "Yeah, that's
+  how that'll work." Each of the six small crystals has a home spot beside the plane (`Float1` to `Float6` in the
+  skin's file) and is pulled toward it every frame on each player's screen, so it lags, overshoots and settles;
+  each is on a short leash. No real physics while flying (loose objects on a fast plane snag, jitter and would
+  break "skins never change the hitbox"). Optional, not decided: on a kill the crystals are let go as real loose
+  objects and scatter. Three numbers per crystal to tune (pull, how fast the wobble dies, leash) on a dev button.
+  Not built; needs the skin uploaded first.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

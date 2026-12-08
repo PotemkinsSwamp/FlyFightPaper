@@ -1,13 +1,14 @@
 # Codex job: build one Mythical skin in Blender, start to finish
 
-**SKIN = `crystal-jet`** (Alan may swap this for `phantom`; every path below uses it as `<id>`. Built and taken
-already, both by you: the Pixel Invader (`.planning/skins/pixel-invader/`) and the UFO (`.planning/skins/ufo/`,
-round 8). The Boombox is not ready: its design still waits for his OK.)
+**SKIN = `phantom`** (every path below uses it as `<id>`. Built and taken already, all by you: the Pixel Invader
+(`.planning/skins/pixel-invader/`), the UFO (`.planning/skins/ufo/`, round 8) and the Crystal Jet
+(`.planning/skins/crystal-jet/`, round 9; Alan: "alright crystal is done lets move on to the next one"). The Boombox
+is not ready: its design still waits for his OK.)
 
-**One small job first (ten minutes):** the UFO's gun is not saved as its own model yet. Take the green dome that
-sits in the front sockets of `.planning/skins/ufo/build/r08/model.blend` and save it alone, with its pictures, in
-`.planning/skins/ufo/gun/` (as you did for the Pixel Invader's cube), with one preview picture. Then start the
-Crystal Jet.
+**One small job first (ten minutes):** the Crystal Jet's gun is not built yet. Build it as section 4 says: the
+small faceted blue crystal jet of its painting (`.planning/skins/next-round/short-fins/crystal-jet/crystal-jet.png`,
+under the wings), glowing cyan at its mouth, under 300 triangles, in `.planning/skins/crystal-jet/gun/`, with one
+preview picture, painted with round 9's soft glow and no bright outline. Then start the Phantom.
 
 You are working with Alan directly in this chat. He is not an engineer: talk to him in plain English, bad news first,
 no logs or jargon. He looks at pictures, so show him pictures with arrows, not numbered maps or texture sheets.
@@ -64,18 +65,18 @@ tell Alan in one line. Do not reach for computer-use or any other workaround. Wi
 - **Roblox limits:** one mesh, at most 4,000 triangles, one 1024 picture set, every piece closed with real thickness.
 - **Colours:** measure the render against the design (the Pirate's `tones.py`); a dull render is your light, not the paint.
 
-## 3b. This skin: the Crystal Jet (Alan's rulings so far)
-- **2026-12-08, after round 5: the look changed to layered crystal slabs.** Read
-  `.planning/skins/crystal-jet/codex-round6-prompt.md`; where it differs from the lines below, it wins.
-- "A jet cut from one gemstone": big flat facets, violet to sapphire blue, a bright cyan core of light inside the
-  body. He once called the idea "kind of lame. Like a legendary", so the crystals are what make it Mythical.
-- "I don't like the growth on the wings. Just growths on the body is fine." No crystals on the wings.
-- He picked this picture for its tail: "the crystal jet looks good with the crystals coming off, like, instead of
-  fins that go upwards, they go back ... see how the crystal jet fins come out from the back? That looks good."
-  The low crystals along the back and the two long crystal spikes reaching past the tail are the design.
-- The inner light is painted into the colour picture so every device shows it, and marked in the glow map.
-- Finish: a cut gem, sleek and glassy, not paper. Give it the metal and shine maps the UFO has
-  (`skin-metal.png`, `skin-rough.png`, see `.planning/skins/ufo/build/make.py` and `blender.py`).
+## 3b. This skin: the Phantom (Alan's rulings so far)
+- "A smoky teal ghost jet; green spirit wisps from lanterns." A dark teal craft with pale green smoke patterns
+  flowing through its surface, two glowing green eyes on the nose, and ragged torn rear edges on the wings.
+- The tail is what he picked it for: it "tapers off into like a cloth-like thing instead of having fins, which is
+  good if we can do that." Build it as thin flat panels with a cut, torn edge and real thickness, sweeping back and
+  staying low. Make the tail tatters their own object, so the game can sway them later. No animation in this job.
+- The smoke streaming off the back in the picture is the trail: not part of the model. The smoke pattern ON the
+  surface is paint and glow.
+- A ghost tempts you to make it see-through. Do not: the shell is solid (see 3d). Its ghostliness is paint, glow
+  and the torn cloth.
+- The two lanterns under the wings are its guns, built apart (section 4).
+- Finish: take it from the picture (a soft satin, not mirror metal). If you are unsure, ask him at stop 1.
 
 ## 3c. What the UFO taught (it took eight rounds; these would have saved five)
 - **Say it back before you build it.** Anything you cannot read off the picture with certainty (what a light is,
@@ -91,11 +92,34 @@ tell Alan in one line. Do not reach for computer-use or any other workaround. Wi
 - **Keep what he says is good.** When he says a view is right, do not touch it again; change only what he names.
 - **Glow strength and final shine are set in Roblox.** Mark where it glows; do not spend rounds on halos.
 
+## 3d. What the Crystal Jet taught (nine rounds; these would have saved six)
+- **Ask "is it a Mythical from behind?" before you build.** Five rounds matched the Crystal Jet's painting and Alan
+  still said "right now it's in legendary range": from the game's camera it was a plain plane's outline in a new
+  colour, with flat smooth surfaces. At stop 1, put the design's rear drawing beside our plain plane from the same
+  angle. If it reads as a recoloured paper plane, say so and offer ONE concept picture of what would lift it (he
+  picked layered slabs out of four such pictures). His call; do not redesign on your own.
+- **The rear drawing rules the shapes of the top and back. The big drawing rules light and colour.**
+- **Planned, mirrored shapes. Never random or noise-made triangles** (he called them "diseased lumps").
+- **Not too clean.** "It's just too perfect ... cartoony and blocky and less like actual crystals, like actual
+  geology." Grown or torn things get uneven pieces, real thickness with real drops, and broken edges.
+- **Depth comes from a narrow soft shadow in the crevices**, deep colour, never black, never an outline.
+- **Glow is one soft field from its source that flows across the pieces.** No bright line round every piece: "it's
+  just highlighting the edge of the object, which makes it look like it's not connected to the model."
+- **Numbers say how much light, not where.** Use the brightness numbers (`crystal-jet/build/brightness.py`), then
+  the blur test (blur both rear pictures by 3% of the width; same bright centre, same fade) and the line test (no
+  piece has a bright line all the way round it).
+- **No plain see-through.** It turns the model pale and ghost-like in Roblox (tested in Studio). Solid shell; the
+  inner light is paint plus the glow map. Split the skin into separate objects only where the game must treat a
+  piece differently, and say why.
+- **Do not model what a solid shell hides.** The Crystal Jet's hidden core cost 320 triangles for five rounds.
+- **Loose pieces the game will move** (hovering crystals, swaying tatters) are small separate models plus named
+  empties at their spots, with positions in the notes.
+
 ## 4. Weapons (decided 2026-12-08; the gun is NOT part of the skin's mesh)
 - The skin carries **four gun spots, two under each wing**, as named empties `Gun1` to `Gun4` in the .blend (inner
   pair, outer pair), each where a small gun can hang with its whole top under the wing. Write their positions into the
   round's notes. (The UFO was the exception: its guns sit in sockets in the wing's front lip.)
-- After the skin passes, build **the skin's one gun as its own small model** (for `crystal-jet`: the small faceted blue crystal jet of the design, glowing cyan at its mouth), under 300 triangles, in its own folder
+- After the skin passes, build **the skin's one gun as its own small model** (for `phantom`: the small dark iron lantern of the design, with a green spirit flame glowing inside its glass), under 300 triangles, in its own folder
   `.planning/skins/<id>/gun/`. The game will scale it to three sizes; build one.
 - No shots, no trail, no animation in this job.
 
