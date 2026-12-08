@@ -243,9 +243,10 @@ function Runtime:process(e)
  if result.status=="ok" and result.value.type=="GiftReceived" then
   e.giftInbox=e.giftInbox or {};table.insert(e.giftInbox,{from=result.value.from,key=result.value.key})
  end
- -- Invite and group chests arrive like gifts (client GiftMoment, Alan 2026-11-30): the chest, who it's about, and why.
+ -- Invite chests arrive like gifts (client GiftMoment, Alan 2026-11-30): the chest, who it's about, and why. Not the
+ -- group's: the main menu's Free chest opens it straight away (Alan 2026-12-07: the gift note piled on the menu, "ugly").
  local value=result.status=="ok" and result.value
- if value and value.chest and (value.type=="InviteGift" or value.type=="InviteReward" or value.type=="GroupReward") then
+ if value and value.chest and (value.type=="InviteGift" or value.type=="InviteReward") then
   local about=value.type=="InviteGift" and value.by or value.type=="InviteReward" and value.friend or nil
   if value.type=="InviteGift" then e.player:SetAttribute("InviteChest",nil);e.player:SetAttribute("InviteFace",nil) end -- (off the menu board: InviteWelcome)
   task.spawn(function()

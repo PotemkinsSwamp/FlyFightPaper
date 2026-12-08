@@ -124,8 +124,8 @@ function Board.new(playerGui, actions)
 	-- docs/decisions/2026-12-07-reminders-box-timing-and-free-chest.md): under Chests, the Paper trail chest in slowly
 	-- turning rays with a pulsing FREE! burst, a green "Join our group" strip and the reasons on a torn plate, clear of
 	-- the Training strip and the friends tag. The rays are light from behind the chest, so they show over the strip and
-	-- the plate (Alan). Any tap: Roblox's join box for the group; once the server has paid its chest (one more Paper
-	-- chest in stock) it opens as a trail, and the piece is gone for good (InviteFriends.hasGroup). The same on a phone,
+	-- the plate (Alan). Any tap: Roblox's join box for the group; once the server has paid its chest it opens as a
+	-- trail (the chest prize Alan OK'd, nothing else over the menu), and the piece is gone for good (InviteFriends.hasGroup). The same on a phone,
 	-- a little bigger, the friends tag moved aside for it (Alan). Studio: the dev menu's Free chest shows it again and
 	-- pays a chest on the tap (a Studio player is usually a member).
 	local free = Instance.new("Frame") -- its pieces in its own units, from its top-left corner on the sheet
@@ -135,6 +135,8 @@ function Board.new(playerGui, actions)
 	freeScale.Parent = free
 	PaperUI.onPhone(function(phone) freeScale.Scale = phone and 1.15 or 1 end)
 	local isStudio = game:GetService("RunService"):IsStudio()
+	-- When the server's chest arrives (one more Paper chest in stock) the board opens it as a trail. A tap while one is
+	-- on its way does nothing; after 20 s with no chest a tap tries again.
 	local asked, paperStock = nil, 0 -- (asked: the Paper chests in stock at the tap)
 	local function join()
 		if asked then return end
@@ -143,8 +145,8 @@ function Board.new(playerGui, actions)
 		local dev = isStudio and workspace:GetAttribute("DevFreeChest")
 		if dev or InviteFriends.joinGroup() then
 			asked = before
-			if dev then Root.RoundAction:FireServer("devGroupChest") end
-			task.delay(20, function() if asked == before then asked = nil end end) -- no chest yet: a tap tries again
+			if dev then Root.RoundAction:FireServer("groupJoined", true) end -- (what the join box's yes sends; true: Studio's again)
+			task.delay(20, function() if asked == before then asked = nil end end)
 		end
 	end
 	local catch = Instance.new("TextButton") -- (taps on the chest, the rays and the plate)

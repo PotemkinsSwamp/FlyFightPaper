@@ -358,9 +358,14 @@ when live commerce is eventually authorized [P8]. Do not invent a dollars-per-Ro
   in turning rays with a pulsing FREE! burst, a green "Join our group" strip and "Ideas · Feedback · News" on a torn
   plate, the rays drawn over the strip (light from behind the chest); on a phone the same, 1.15x, with the friends tag
   moved down under Rewards (Alan: keep the reasons there too; they come out about 10 points). Any tap opens the
-  join window; when one more Paper chest arrives the board opens it as `trail_paper` (earned), and the piece is gone for
-  good. Studio: Dev menu > Rewards > Free chest (group) shows it again; a tap skips Roblox's window (Studio can't join)
-  and pays one more through `devGroupChest` (`groupReward` with `again`, Studio only).
+  join window; when one more Paper chest arrives the board opens it as `trail_paper` (earned): the chest prize alone,
+  no gift note (Alan 2026-12-07: the "Thanks for joining our group!" note piled up with "You have a chest waiting!",
+  "ugly"; the group's reward no longer goes to `GiftMoment`'s inbox). The piece is gone for good. A member paid on
+  arrival finds the chest in Chests (the "chest waiting" note says so). The "chest waiting" note never opens over a gift
+  moment. Queued rewards are sent every server step, match or not
+  (they used to go only while a round ran, so the chest never came at the main menu: Alan's sister's phone). Studio: Dev menu > Rewards > Free chest (group) shows it again; a tap skips Roblox's window (Studio can't join)
+  and sends `groupJoined` as the join box does (with `true`: the real membership check, then `groupReward` with
+  `again`, Studio only), so everything after Roblox's window is the live path.
 - **Invite buttons:** on the main menu a pinned note in the bottom-left drawing's place (`MenuBoard`: "Bring a friend!", a blue "See how it works" strip, the 5 `inviter_chests` of the current round, pale until that round reaches each (a full round stays full until the
   next friend), and an Invite strip; tapping the note flips it over (Alan's pick C, 2026-11-30): the back, drawn bigger
   (x1.15 PC, x1.65 phone), lists the 3 steps, each friend's chest in order, "After 5 it starts again.", the friends' +10%,

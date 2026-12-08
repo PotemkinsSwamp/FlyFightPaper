@@ -199,7 +199,7 @@ render=function()
   -- A friend's invite: the welcome note first (once), then the gifts.
   if current and key=="home" and not Tutorial.arriving and not Unlock.playing() then InviteWelcome.offer();if not InviteWelcome.showing() then GiftMoment.offer() end end
   -- Rewards kept for the player (missions nobody claimed), then chests still waiting in the Hangar (Alan 2026-12-04).
-  if current and key=="home" and not Tutorial.arriving and not Unlock.playing() and not InviteWelcome.showing() then RewardNotice.offer(state.profile) end
+  if current and key=="home" and not Tutorial.arriving and not Unlock.playing() and not InviteWelcome.showing() and not GiftMoment.playing() then RewardNotice.offer(state.profile) end
  end
  -- Menu.pause: the Menu button's job, also for the Range's crosshair-as-cursor (RangeBoard).
  function Menu.pause() state.screen="home";overlay(true) end

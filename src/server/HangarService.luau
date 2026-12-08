@@ -341,9 +341,6 @@ function Service:handle(player,action,value)
  elseif action=="devWelcomeChest" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   -- Studio only: one more welcome chest every press (the dev menu then plays the moment and its prize).
   self:enqueue(player,{kind="welcomeChest",again=true})
- elseif action=="devGroupChest" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
-  -- Studio only: the group's Free chest again (the dev menu's Free chest; a Studio player is usually in the group already).
-  self:enqueue(player,{kind="groupReward",again=true})
  elseif action=="devNextDay" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   -- Studio only: the game's clock jumps a day (shared/DevClock), for the daily gift, missed days and new missions.
   Root:SetAttribute("DevDays",(Root:GetAttribute("DevDays") or 0)+1)

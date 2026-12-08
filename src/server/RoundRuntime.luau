@@ -175,7 +175,11 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    -- Not in the click budget (the client refreshes every 3 s), but at most once a second per player.
    if os.clock()-(player:GetAttribute("LastProfileAt") or -math.huge)>=1 then player:SetAttribute("LastProfileAt",os.clock());self:sendProfile(player) end
   elseif action=="groupJoined" then -- the client's join prompt said yes: check and pay (at most every 10 s)
-   if os.clock()-(player:GetAttribute("GroupCheckedAt") or -math.huge)>=10 then player:SetAttribute("GroupCheckedAt",os.clock());self:checkGroup(player,3) end
+   if os.clock()-(player:GetAttribute("GroupCheckedAt") or -math.huge)>=10 then
+    player:SetAttribute("GroupCheckedAt",os.clock())
+    -- Studio's dev test (Dev menu > Free chest): the same check, paid again even though this save has had it
+    self:checkGroup(player,3,value==true and Run:IsStudio() and player:GetAttribute("Dev")==true)
+   end
   elseif action=="vote" and type(value)=="string" then self:castVote(player,value)
   else self.hangar:handle(player,action,value) end
  end)
@@ -520,7 +524,7 @@ end
 -- The group's join reward (Alan 2026-11-30): a chest once for a member, checked on join and when the client says the
 -- player just joined. Off while config economy friends.group_id is 0 (no group yet). After a join (tries > 1) Roblox
 -- may still say "not a member" for a moment, so it asks again a few seconds apart.
-function Runtime:checkGroup(player,tries)
+function Runtime:checkGroup(player,tries,again)
  local group=Economy.friends.group_id
  if group==0 then return end
  task.spawn(function()
@@ -548,7 +552,8 @@ function Runtime:checkGroup(player,tries)
   local deadline=os.clock()+30
   while player.Parent and not self.profiles:view(player) and os.clock()<deadline do task.wait(.5) end
   local profile=self.profiles:view(player)
-  if profile and profile.friends and not profile.friends.group then self:reward(player.UserId,"group:"..player.UserId,{kind="groupReward"}) end
+  if again then self:reward(player.UserId,"group:dev:"..os.clock(),{kind="groupReward",again=true})
+  elseif profile and profile.friends and not profile.friends.group then self:reward(player.UserId,"group:"..player.UserId,{kind="groupReward"}) end
  end)
 end
 -- What a lesson step asks the server for (docs/systems/tutorial.md), all at once or a piece at a time:
@@ -977,6 +982,9 @@ function Runtime:step(dt)
  Root:SetAttribute("TutorialRoom",self:tutorialRoom())
  for _,player in ipairs(Players:GetPlayers()) do self:countPlaytime(player,ServerConfig.round.step_seconds) end
  self:friendsTag()
+ -- Rewards go out with or without a match (2026-12-07: the group's chest, given at the main menu with no round
+ -- running, waited unsent; it was only stepped from earnings). Safe to step again there: a busy player is skipped.
+ if self.rewardQueue then self.rewardQueue:step() end
  -- The tutorial room has no match: the round engine waits (Studio's stand-in room resumes its paused match after).
  for _,p in pairs(self.flight.pilots) do if p.pin and p.player and p.model:GetAttribute("State")=="FLYING" then self:rangeTargets(p.player,p) end end
  if self.flight.tutorialRoom then return end
