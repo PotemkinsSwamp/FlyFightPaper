@@ -17,12 +17,13 @@ Picked to build on 2026-11-29 ("we definitely need the comeback reminders as wel
 3. **One note per time away.** If they don't come back, no second note. Playing again sets up the next one.
 
 ## Free rewards panel (Alan 2026-12-07: "that's what this needs to be wrapped around")
-A **Free rewards** note on the main menu with three lines, each ticked when done; nothing is needed to play.
-1. **Notifications: Paper** (amount: Alan's call). Tap: Roblox's box. The Paper comes when the box closes,
-   whatever the answer: Roblox never tells a game the answer (`PromptOptIn` returns nothing, `OptInPromptClosed`
-   carries nothing, and `CanPromptOptInAsync` is false after a yes and after a no alike, for 30 days), and Roblox
-   forbids making notifications required. After the first match the box shows by itself (above); that counts as this
-   line done. Under-13s never get Roblox's box, so for them the line is hidden.
+A **Free rewards** note on the main menu, each line ticked when done; nothing is needed to play.
+1. **No notifications line** (Alan 2026-12-07: "we shouldn't reward people just for getting the box ... if we can't
+   figure out whether they said yes or no ... just have the box pop up"). Roblox never tells a game the answer
+   (`PromptOptIn` returns nothing, `OptInPromptClosed` carries nothing). Unproven way: if `CanPromptOptInAsync` does
+   not count Roblox's 30-day pause, asking it again after the box closes tells yes (false) from no (true); the docs
+   don't say and Studio can't show the box. So the live game records that answer after each box (telemetry); if it
+   splits, a reward can come later, on Alan's OK.
 2. **Join the group: a Paper trail chest** (Alan). The group is Alan's "CatNap Games, LLC" (241387658, open to
    join). Tap: Roblox's join box (`GroupService:PromptJoinAsync`); the server checks membership (`IsInGroup`) before
    it pays, once per save. Roblox's advice: modest rewards, since people can leave.
