@@ -39,7 +39,11 @@ local definitions={
  -- Open Close Cedar Box 1" and "Coin Throws 1" (several coins on concrete). The lid's recording is very quiet and
  -- its one knock comes 0.7 s in (measured with PlaybackLoudness: it peaks at 18 where the coin ding peaks at 200;
  -- Alan: "i cant even hear the chest"), so it plays from 0.55 s at volume 4.
- chestOpen={9120873380,1,4,.7,start=.55},coinBurst={9113849579,1,.6,2},
+ chestOpen={9120873380,1,4,.7,start=.55},
+ -- The prize's lid popping: many newspaper sheets fluttering out (Alan's pick 2026-12-07, Pro Sound Effects).
+ -- Measured (Play, muted): silent to 0.35 s, its burst at 0.4 s, fluttering to 2.5 s; about a fifth as loud as the
+ -- chime it replaces, so louder here.
+ chestPaper={9117079088,1,1.2,2.2,start=.33},coinBurst={9113849579,1,.6,2},
  -- The chest's rattle before it opens (Alan 2026-11-29: "make the rattle wood too", then of a long rattle recording
  -- "not in sync with the actual rattle movement"): one short wood knock, played by PickOne each time the lid bumps.
  -- The opening knock of Pro Sound Effects "Wood Lattice Hit Rattle Med Impact 1" (the loudest of those measured).

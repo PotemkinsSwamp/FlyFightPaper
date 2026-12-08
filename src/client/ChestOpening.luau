@@ -58,7 +58,7 @@ local function makePreview(view, item)
 	if trail then look = look:Lerp(trail.tail + Vector3.new(0,0,trail.length), 0.48) end
 	camera.FieldOfView = 30
 	local reach = math.max(size.X, size.Z)
-	local distance = trail and (size.Z + trail.length) * 1.55 or reach * 1.9
+	local distance = trail and (size.Z + trail.length) * 1.55 or reach * 1.45
 	local function aim(t)
 		local yaw = trail and 0.55 or 0.74 + t * 0.3
 		local pitch = trail and -0.71 or -0.49
@@ -111,11 +111,11 @@ local function showPrize(request)
 	-- plane at the left; at the right the Hangar's printed rarity card laid on cardboard of its tier's colour (an even
 	-- border all round, both turned the same), what it is and its name on two charcoal plates stacked together (the
 	-- fold cam's), the owners and the award on a plate under it, Wear / Done under that. Drawn in a 1322 x 590 box at
-	-- 0.86 (the old sheet's room, which the chest's and the plane's movement are measured from).
+	-- 0.8 (the old sheet's room, which the chest's and the plane's movement are measured from).
 	local note = frame(stage,"PrizeSheet",2)
 	note.AnchorPoint, note.Size, note.Visible = Vector2.new(.5,.5), UDim2.fromOffset(1322,590), false
-	local cardScale = .86
-	local cardCenterY = 258
+	local cardScale = .8 -- (the sheet clear of the screen's top, the chest clear of its bottom)
+	local cardCenterY = 276
 	note.Position = UDim2.fromOffset(960, cardCenterY)
 	local noteScale = Instance.new("UIScale")
 	noteScale.Scale, noteScale.Parent = cardScale, note
@@ -217,7 +217,7 @@ local function showPrize(request)
 		local shakeAmount=math.sin(shake*math.pi)^1.5*(quiet and .18 or 1)
 		local x=960+math.sin(shake*10*math.pi)*7*shakeAmount
 		local startWidth = 640
-		local prizeBottom = cardCenterY + 295*cardScale
+		local prizeBottom = cardCenterY + 318*cardScale -- (the sheet's torn bottom, and a gap)
 		local heldWidth = math.clamp((bottom-prizeBottom-20)/(art.foot-art.top), 1, startWidth)
 		local width = startWidth + (heldWidth-startWidth)*prize
 		local startRail = bottom + 95 - art.closedFoot*startWidth
@@ -237,7 +237,7 @@ local function showPrize(request)
 				glint.ImageTransparency = burst*burst
 			end
 		end
-		local w=math.max(1,580*cardScale*(.12+.88*prize)) -- (on the left of the paper)
+		local w=math.max(1,600*cardScale*(.12+.88*prize)) -- (on the left of the paper)
 		view.Size,view.Position=UDim2.fromOffset(w,w*.62),UDim2.fromOffset(960-298*cardScale*prize,y+(cardCenterY+12*cardScale-y)*prize)
 		if animate then animate(dt,clock); view.ImageTransparency=if prize>0 then 0 else .995 end
 		if clock>=2.32 and not revealed then
@@ -250,8 +250,8 @@ local function showPrize(request)
 		previewMessage.Text=if revealed and not animate then (failed and "Preview unavailable" or "Loading preview") else ""
 		waitPlate.Visible=previewMessage.Text~=""
 		if soundPhase==0 and clock>=.62 then soundPhase=1;Audio.play("rustle") end
-		if soundPhase==1 and pop>0 then soundPhase=2;Audio.play("ding") end
-		if soundPhase==2 and clock>=1.65 then soundPhase=3;Audio.play("purchase") end
+		-- The lid pops: crumpled paper bursting out of the box (Alan 2026-12-07: not the shimmer, "horrible").
+		if soundPhase==1 and pop>0 then soundPhase=2;Audio.play("chestPaper") end
 	end)
 end
 
