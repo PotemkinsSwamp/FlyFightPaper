@@ -11,91 +11,112 @@ def mix(a,b,t):
  t=np.clip(t,0,1)[...,None];return np.asarray(a)*(1-t)+np.asarray(b)*t
 def bell(d,r):return np.exp(-(d/r)**2)
 def interp(x,rows,col):return np.interp(x,np.array(rows)[:,0],np.array(rows)[:,col])
+# Only real folds receive an edge glint. Coplanar triangulation stays invisible.
+edges={};normals=[]
+for k,t in enumerate(T):
+ a,b,c=V[t];n=np.cross(b-a,c-a);normals.append(n/np.linalg.norm(n))
+ for j in range(3):edges.setdefault(tuple(sorted((t[j],t[(j+1)%3]))),[]).append(k)
+def glint(k,p):
+ result=np.zeros(len(p))
+ for j in range(3):
+  a,b=sorted((T[k,j],T[k,(j+1)%3]))
+  u,v=edges[a,b];dot=normals[u]@normals[v]
+  if dot>.945 or max(normals[u][2],normals[v][2])<.45:continue
+  line=V[b]-V[a];line/=np.linalg.norm(line)
+  dist=np.linalg.norm(np.cross(p-V[a],line),axis=1)
+  result=np.maximum(result,bell(dist,.47)*min(1,(1-dot)*2.7))
+ return result
 def shade(i,p,n,k,edge):
  x,y,z=p.T;d=abs(y);up=n[2]>0
  # Every colour boundary follows a designed fold or a longitudinal light line.
  a,b,h=V[T[k]].mean(0);b=abs(b)
  ny=n[1]*np.sign(V[T[k],1].mean())
  shine=x*0;g=shine+.035;tone=1.
+ # A cut reflects one value across its plane. Adjacent triangular cuts
+ # are distinguished by which end carries the broad edge.
+ tri=V[T[k]];sx=np.sort(tri[:,0]);tilt=(sx[1]-sx[0])/max(.01,sx[2]-sx[0])
+ nz=n[2];facet=np.clip(.52+.43*nz-.24*n[0]+.19*ny+.29*(tilt-.5),.28,1.17)
+ g[:]=0
  if i==1:
   w=np.maximum(.01,interp(x,BODY,1));q=d/w
-  band=b/max(.01,interp(a,BODY,1))
-  c=mix([21,11,140],[109,23,237],q)
+  mid=np.interp(x,[0,100,150,181,205,255,330,460],[0,0,3,16,27,31,31,22])
+  dist=d-mid
+  width=np.interp(x,[0,100,145,205,265,335,461],[.3,6,10,17,12,6,2])
+  strength=np.interp(x,[0,110,185,220,300,370,461],[.65,.94,1,1,.49,.04,0])
+  light=bell(dist,width)*strength
+  c=mix([32,10,152],[149,21,248],q**1.8)
+  c=mix(c,[10,67,246],bell(dist,width*1.78)*.94)
+  c*=facet
   if up:
-   c=mix(c,[18,66,241],np.full_like(x,(.26 if band<.34 else .78) if band<.72 else .04))
-   c=mix(c,[114,20,254],(q>.92)*.62)
-   c=mix(c,[16,4,110],np.full_like(x,.61 if band<.34 else .18))
-   c=mix(c,[116,22,245],np.clip((q-.66)*3,0,1)*.82)
-   shine+=.32*bell(q-.72,.012)
-   light=bell(q,.22)*np.clip((232-x)/50,0,1)
-   c=mix(c,[0,231,255],light)
-   shine+=.96*bell(y,.78)*np.clip((211-x)/34,0,1)+.56*bell(x-187,4)*bell(y,6)
-   shine+=.34*bell(q-1,.012)
-   g+=.48*light
-  else:c=mix(c,[10,103,243],bell(q-.48,.19)*.72)
+   c=mix(c,[0,195,255],light)
+   c=mix(c,[12,250,255],bell(dist,width*.46)*strength)
+   c=mix(c,[76,245,255],bell(y,4)*np.clip((185-x)/23,0,1))
+   shine=.93*bell(dist,.59+.32*light)*strength*np.interp(x,[0,142,176,205,286],[1,1,.28,.65,.18])+.44*bell(q-1,.013)
+   shine+=.71*bell(y,.62)*np.clip((181-x)/18,0,1)
+   g+=.43*light+.38*shine+.19*bell(x-205,26)*light
+   # Only the shoulder facing the painting camera carries this four-point reflection.
+   if tri[:,1].mean()<0:
+    u=x-205;v=dist
+    star=bell(u+.34*v,1.14)*np.clip(1-abs(v)/17,0,1)**1.3
+    star+=bell(v-.18*u,.92)*np.clip(1-abs(u)/22,0,1)**1.4
+    star+=bell(u,3.2)*bell(v,2.25)
+    shine+=1.9*star;g+=1.4*star
+  else:c=mix(c,[0,132,255],light*.46)
  elif i==2:
   t=np.clip((d-40)/202,0,1)
   lead=196+(d-36)*237/(SPAN/2-36)
   trail=386+(d-45)*47/(SPAN/2-45)
   fold=49+(x-221)*(SPAN/2-49)/212
-  c=mix([13,139,255],[50,28,232],np.clip(t*2.1,0,1))
-  c=mix(c,[157,15,249],t**1.45)
-  if up:
-   if b>49+(a-221)*(SPAN/2-49)/212:c=mix(c,[132,30,250],.28+.43*t)
-   else:c=mix(c,[36,5,171],.22+.33*np.clip((x-280)/110,0,1))
-   if a>360 and h<5:c=mix(c,[92,14,215],.45)
-  else:c*=.74
-  crease=350+(d-60)*83/(SPAN/2-60)
-  if up:
-   c=mix(c,[47,5,156],(x>crease)*.36)
-   shine+=.43*bell(x-crease,.83)*np.clip((d-60)/20,0,1)
-  shine+=.12*bell(x-lead,1.25)+.93*bell(x-trail,1.23)+1.22*bell(d-fold,1.0)*(x>221)
+  # Four long painted planes meet at the tip. No stripe across the root.
+  chord=np.clip((x-lead)/np.maximum(.1,trail-lead),0,1)
+  j=np.searchsorted([.19,.48,.82],chord)
+  roots=np.array([[50,74,231],[0,202,255],[14,116,250],[33,45,202]])
+  blues=np.array([[113,27,240],[43,44,244],[34,17,209],[49,7,164]])
+  tips=np.array([[185,35,251],[137,19,248],[114,14,237],[158,21,253]])
+  c=mix(roots[j],blues[j],np.clip(t*2.1,0,1))
+  c=mix(c,tips[j],t**1.95)
+  for left,cut in enumerate([.19,.48,.82]):
+   distance=x-lead-cut*(trail-lead)
+   near=abs(distance)<1.3
+   if near.any():
+    def plane(j):
+     return mix(mix(roots[j],blues[j],np.clip(t[near]*2.1,0,1)),tips[j],t[near]**1.95)
+    c[near]=mix(plane(left),plane(left+1),.5+distance[near]/2.6)
+  c*=np.clip(.69+.34*nz+.08*ny,.48,1.04)
+  shine=.97*bell(d-fold,.94)*(x>221)+.74*bell(x-trail,.94)+.14*bell(x-lead,.96)
+  g+=.11*bell(t,.22)*(j==1)+.14*shine
  elif i in [3,4,5]:
-  # Light slopes end at a narrow lilac bevel. Recessed vertical cuts stay indigo.
   width=[21,22,25][i-3]
-  c=mix([70,7,184],[161,32,248],np.clip(1-d/width,0,1))
-  if up and n[2]>.65:
-   if i==5:
-    c=mix(c,[53,4,168],np.clip((384-x)/55,0,1))
-    c=mix(c,[243,124,255],bell(x-391,34)*np.clip(1-d/22,0,1))
-    # The pale kite terminates in a point above the darker seat.
-    cut=d-(418-x)*.31
-    c=mix(c,[62,5,174],(cut>0)*.77)
-    shine+=.49*bell(cut,.68)*(x<435)
-   else:
-    cut=x-(212 if i==3 else 260)-d
-    c=mix(c,[242,129,255],bell(cut,15)*.86)
-    shine+=.66*bell(cut,.85)
-   if abs(ny)>.38:c*=.84
-   shine+=.7*bell(y,.72)
-  elif up:
-   c=mix(c,[209,87,255],np.full_like(x,.53))
-   shine+=.06*bell(edge,.48)
-  else:c=mix(c,[29,4,124],np.full_like(x,.76))
-
-  if n[0]>.7:c=mix(c,[30,3,119],np.full_like(x,.84))
-  g+=.08
+  c=mix([49,3,144],[156,22,247],np.clip(1-d/width,0,1))
+  cut=x-(212 if i==3 else 260)-d
+  if i==5:
+   cut=d-(418-x)*.31
+   c=mix(c,[220,86,255],bell(x-390,39)*np.clip(1-d/25,0,1))
+   c=mix(c,[60,3,180],(cut>0)*.68)
+  else:c=mix(c,[232,111,255],bell(cut,14)*.78)
+  # Broad reflected triangles meet on each ridge. Their boundaries stay coloured.
+  if up and i in [3,4]:
+   apex=212 if i==3 else 260
+   u=x-apex-d
+   c=mix(c,[246,142,255],np.clip(1-abs(u)/10,0,1)*np.clip(1-d/26,0,1))
+   c=mix(c,[56,4,158],((u>0)&(u>1.35*d))*.48)
+   c=mix(c,[196,57,255],((u<0)&(-u<.85*d))*.37)
+  # Long and short halves reflect different parts of the sky.
+  tone=np.clip(.53+.48*nz-.24*n[0]+.51*(tilt-.5),.38,1.19)
+  c=mix(c,[30,4,121],np.full_like(x,np.clip(.69-.65*nz+.24*n[0],0,1)))
+  if up:
+   c=mix(c,[209,76,255],np.full_like(x,.52 if .28<nz<.69 else 0))
+   shine=.67*bell(y,.6)
+   shine+=glint(k,p)*.76
+   g+=.045*np.clip(nz,0,1)+.14*shine
  elif i==6:
   centre=np.interp(x,[288,324,365,406,556],[27,35,43,50,74.5])
   delta=d-centre
-  c=mix([47,5,151],[142,25,248],np.clip((x-305)/95,0,1))
-  if ny<0:c*=.67
-  if not up:c*=.58
-  c=mix(c,[213,86,255],bell(x-390,30)*.69)
-  if up and abs(ny)>.67:c=mix(c,[214,102,255],np.full_like(x,.46))
-  shine=.74*bell(delta,.66)+.38*bell(x-390-delta*.55,.86)
-  # Carry the deck colour through the shoulder intersection. Reveal amethyst
-  # only as the blade rises clear of the local top plane.
-  q=d/np.maximum(.01,interp(x,BODY,1))
-  height=interp(x,BODY,2)*np.interp(q,[0,.05,.34,.72,.96,1],[1,.994,.91,.64,.26,.035])
-  rise=np.clip((z-height+1)/13,0,1)
-  reveal=np.maximum(rise,np.clip((x-324)/54,0,1))
-  deck=mix([21,11,140],[109,23,237],q)
-  deck=mix(deck,[18,66,241],np.where(q<.72,.78,.04))
-  deck*=.82
-  deck=mix(deck,[116,22,245],np.clip((q-.66)*3,0,1)*.82)
-  c=mix(deck,c,reveal)
-  shine*=reveal
+  c=mix([37,5,142],[150,21,247],np.clip((x-306)/96,0,1))
+  c=mix(c,[217,92,255],bell(x-390-delta*.55,19)*.68)
+  c*=np.clip(facet+.11*ny,.49,1.14)
+  shine=(.63*bell(delta,.58)+.48*glint(k,p))*np.clip((x-322)/45,0,1)
+  g+=.13*shine
  elif i==7:
   # Three bands of sapphire, with contrasting diamond cuts and narrow cyan shoulders.
   c=mix([10,6,103],[6,108,251],np.full_like(x,np.clip(.33+.43*n[2]+.36*n[0]+.13*ny,0,1)))
@@ -164,7 +185,28 @@ for _,x0,y0,w,h,k in boxes:
  rough[sl]=38 if ids[P[k]] in [3,4,5,6] else 78
  metal[sl]=0 # dielectric gemstone throughout
 for k,(j,order) in mirror.items():uv[k]=uv[j,order]
-out=B/'r04';out.mkdir(exist_ok=True)
+# Keep the round 4 atlas. Give just the near shoulder its own paint
+# in unused rectangles so the reflected wing cannot duplicate the sparkle.
+
+used=np.zeros((N,N),bool)
+for _,xx,yy,ww,hh,j in boxes:used[yy:yy+hh,xx:xx+ww]=True
+for _,xx,yy,ww,hh,j in sorted(boxes,key=lambda r:-r[3]*r[4]):
+ t=V[T[j]]
+ if ids[P[j]]!=1 or t[:,0].max()<=181 or t[:,0].min()>=229 or normals[j][2]<=0:continue
+ if t[:,1].min()>45 or t[:,1].max()<10:continue
+ k=next(k for k,(src,order) in mirror.items() if src==j)
+ # Find an empty padded patch of exactly the same size.
+ integral=np.pad(used.astype(int),((1,0),(1,0))).cumsum(0).cumsum(1)
+ sums=integral[hh:,ww:]-integral[:-hh,ww:]-integral[hh:,:-ww]+integral[:-hh,:-ww]
+ y0,x0=np.argwhere(sums==0)[0];used[y0:y0+hh,x0:x0+ww]=True
+ uv[k]+=[(x0-xx)/N,(yy-y0)/N]
+ xy=uv[k]*[N,-N]+[-x0,N-y0]
+ y,x=np.mgrid[:hh,:ww];b=np.c_[x.ravel()+.5,y.ravel()+.5,np.ones(ww*hh)]@np.linalg.inv(np.c_[xy,np.ones(3)])
+ b=np.maximum(b,0);b/=b.sum(1)[:,None]
+ col,g=shade(1,b@V[T[k]],normals[k],k,None)
+ sl=np.s_[y0:y0+hh,x0:x0+ww];rgb[sl]=col.reshape(hh,ww,3);glow[sl]=g.reshape(hh,ww)
+ rough[sl]=rough[yy:yy+hh,xx:xx+ww]
+out=B/'r05';out.mkdir(exist_ok=True)
 np.savez(out/'mesh.npz',V=V/L,T=T,part=P,map=ids,names=np.array(names),uv=uv)
 for n,a in dict(color=rgb,glow=glow,normal=normal,metal=metal,rough=rough).items():
  Image.fromarray(a).save(out/('skin-'+n+'.png'))

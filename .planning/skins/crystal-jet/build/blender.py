@@ -85,18 +85,24 @@ if modules:
   shoot('module-'+name,2800,1840)
  sys.exit(0)
 bpy.ops.wm.save_as_mainfile(filepath=str(rd/'model.blend'))
-shoot('hero',1672,941)
-for name,o in pieces.items():o.hide_render=name!='CoreGlow'
-shoot('core',1672,941)
-for o in pieces.values():o.hide_render=False
-rear();shoot('concept-rear',1400,920)
-alpha=pieces['BodyShell'].active_material.node_tree.nodes.get('Principled BSDF').inputs['Alpha']
-alpha.default_value=.8
-shoot('rear-20',1400,920);hero();shoot('hero-20',1672,941)
-alpha.default_value=1
-look((2.2,0,.7),(.5,0,.04));shoot('chase',1280,720)
+# Render the visible emission alone, including occlusion. The preview halo
+# is calculated from this pass and never baked into the asset.
+def preview(name,w,h):
+ shoot(name,w,h)
+ links=[]
+ for o in pieces.values():
+  tree=o.active_material.node_tree;bs=tree.nodes['Principled BSDF']
+  emit=tree.nodes.new('ShaderNodeEmission');surface=tree.nodes['Material Output'].inputs['Surface']
+  for source,target in [('Emission Color','Color'),('Emission Strength','Strength')]:
+   tree.links.new(bs.inputs[source].links[0].from_socket,emit.inputs[target])
+  tree.links.new(emit.outputs[0],surface);links.append((tree,bs,surface,emit))
+ sc.render.film_transparent=True;sc.cycles.samples=4;sc.cycles.use_denoising=False
+ shoot(name+'-emission',w,h)
+ sc.render.film_transparent=False;sc.cycles.samples=24;sc.cycles.use_denoising=True
+ for tree,bs,surface,emit in links:
+  tree.links.new(bs.outputs[0],surface);tree.nodes.remove(emit)
+preview('hero',1672,941)
+look((2.2,0,.7),(.5,0,.04));preview('chase',1280,720)
+rear();preview('concept-rear',1400,920)
 look((4,0,.033),(.5,0,.033));cam.data.type='ORTHO';cam.data.ortho_scale=.97;shoot('back-straight',1500,390)
-cam.location=(.5,0,4);cam.rotation_euler=(0,0,0);cam.data.ortho_scale=1.12;shoot('top',1600,1360)
-look((.5,-4,.033),(.5,0,.033));cam.data.type='ORTHO';cam.data.ortho_scale=1.09;shoot('side',1500,360)
-look((1.57,-.29,.64),(.77,0,.035),66);shoot('tail',1160,790)
 sun.rotation_euler=(2.53,0,.52);look((-.45,-1.05,-1.45),(.52,0,.05),51);shoot('under',1360,900)

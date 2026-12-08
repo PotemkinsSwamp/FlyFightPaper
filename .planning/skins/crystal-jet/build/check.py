@@ -1,7 +1,7 @@
 """Check the saved mesh against the ruler, source drawings and rear inset."""
 from shape import *
 from collections import Counter
-out=B/'r04';m=np.load(out/'mesh.npz')
+out=B/'r05';m=np.load(out/'mesh.npz')
 assert np.allclose(m['V']*L,V) and np.array_equal(m['T'],T)
 assert np.allclose(np.ptp(V,0),[556,SPAN,71])
 assert len(T)<=4000 and np.isfinite(m['uv']).all() and m['uv'].min()>0 and m['uv'].max()<1
@@ -62,10 +62,17 @@ for n,axes,sc,origin in [('top',[0,1],[1,1/W],[19,632]),('bottom',[0,1],[1,1/W],
 
 assert Image.open(out/'skin-color.png').mode=='RGB'
 assert mounts==json.loads((B/'r03/spec.json').read_text())['mounts']
-# Every triangle has an exact mirrored counterpart with matching UV corners.
-def key(t,u):return tuple(sorted(tuple(q) for q in np.c_[t,u].round(7)))
-faces={key(t,u) for t,u in zip(V[T],m['uv'])}
-assert all(key(t*[1,-1,1],u) in faces for t,u in zip(V[T],m['uv']))
+old=np.load(B/'r04/mesh.npz')
+for key in ['V','T','part','map','names']:assert np.array_equal(old[key],m[key])
+assert json.loads((B/'r04/spec.json').read_text())==json.loads((out/'spec.json').read_text())
+changed=(old['uv']!=m['uv']).any(axis=(1,2))
+assert np.all(ids[P[changed]]==1) and np.all(V[T[changed],1]<=0)
+print('Shoulder texture triangles',changed.sum())
+for channel in ['rough','metal','normal']:
+ def samples(folder,uv):
+  x,y=(uv.mean(1)*1024).astype(int).T
+  return np.asarray(Image.open(folder/('skin-'+channel+'.png')))[1023-y,x]
+ assert np.array_equal(samples(B/'r04',old['uv']),samples(out,m['uv']))
 assert sorted(sum(objects.values(),[]))==sorted(set(ids))
 for name,parts in objects.items():
  sel=np.isin(ids[P],parts)
