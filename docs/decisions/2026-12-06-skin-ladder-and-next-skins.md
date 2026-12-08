@@ -395,6 +395,19 @@
   be taller than them ... about 3/4 about as tall as they are now." Built at three quarters of the sheet's height (88
   instead of 118): their tops are level with the sails' tops and under the flag and the mast's ball. Claude's reading
   of "half ... about 3/4": three quarters, because that is what puts the tops where he describes.
+- **No more long fins (Alan, 2026-12-07, on the Pirate's round 13).** "When we drew a lot of these concept images, we
+  used one specific plane ... as a reference image, and it must have had long fins. Everything has very long fins. And
+  when they're in the game, like the ninja was a big problem with this. The fins are in the way. And so we need to stop
+  making such long fins. We're going to leave it on the rocket and the mech. But from here on out, we need to stop
+  making such long fins." So every skin drawn or built from now on gets short tail fins: tops no higher than the rest
+  of the plane's top (on the Pirate: level with the sails' tops, three quarters of the drawn height), said in the
+  concept brief and checked from straight behind before he sees it. The Rocket's and the Mech's fins stay as built.
+- **Pirate: the fins are right; move on (Alan, 2026-12-07).** "The fin size on the pirate ship look fine now ... we can
+  move on to the next model." He gave no other note on round 13 (`.planning/skins/pirate/build/r13/`). Claude reads
+  that as the Pirate's Blender model taken as shown; his to correct. Nothing is uploaded.
+- **Rocket: its plates stay painted (Alan, 2026-12-07).** Shown the Rocket beside the Mech and asked whether to raise
+  them: "We're going to leave the rocket ship alone. Not because you did a bad job ... I think it's fine to leave the
+  rocket ship as is." The Rocket's Blender model stays as built (`whole-06`).
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
