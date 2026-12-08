@@ -1,10 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current beta handoff](handoff-2026-12-07-1856-beta-lane-welcome-chest-built-prize-card-picked-next-rarity-card.md)
+[Current beta handoff](handoff-2026-12-07-2110-beta-lane-prize-card-okd-reminders-built-next-free-chest-looks.md)
 
-START HERE: Goal: a public beta that can reach the charts and go well. The welcome chest is built to Alan's notes (bigger, steady plane, slow banner, quiet shine; Dev > Rewards > Welcome chest plays it to the prize). Next: replace the chest opening's notebook-sheet prize card with the Hangar's rarity card everywhere (Alan's pick); done when he has watched it in Studio and OK'd it. Banner upload waits on his go (Studio-only picture until then).
+START HERE: Goal: a public beta that can reach the charts and go well. The chest prize is OK'd and come-back reminders are built (the note is off until Alan sends the DailyGift string id; the notification box comes after a good match; his group is on, joining pays a Paper chest). Next: two or three looks for the Free chest button under the main menu's Chests, Alan picks, build it; done when he has seen it in Studio and OK'd it. Two Studio-only pictures (banner, prize sheet) wait on his upload go.
 
-Previous: [handoff-2026-12-07-1734-beta-lane-booster-pictures-live-beta-plans-decided-next-welcome-chest-build.md](handoff-2026-12-07-1734-beta-lane-booster-pictures-live-beta-plans-decided-next-welcome-chest-build.md)
+Previous: [handoff-2026-12-07-1856-beta-lane-welcome-chest-built-prize-card-picked-next-rarity-card.md](handoff-2026-12-07-1856-beta-lane-welcome-chest-built-prize-card-picked-next-rarity-card.md)
 
 Skins lane -> handoff-2026-12-07-2034-skins-lane-pirate-built-no-long-fins-rocket-left-next-mythicals.md
 ★ START HERE (skins): the Pirate is built in Blender and Alan moved on (fins cut to three quarters; his rule: no more long tail fins on new skins; the Rocket's plates stay painted). Next, his call: the five Mythicals (UFO, Crystal Jet, Pixel Invader, Phantom, Boombox; the Golden Scarab is dropped): check each sheet's fins, redraw what breaks the rule, and get his OK on the designs and the order. Nothing is uploaded.

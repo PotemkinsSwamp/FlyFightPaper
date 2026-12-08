@@ -1990,3 +1990,9 @@ Back to [HOME](../HOME.md)
   so the download is named. Tripo makes no see-through plastic (clear tubes come out solid) and fills holes it cannot
   see from the front and back (the cage's tube hole became a shallow dish).
 - **Blender in the background resolves a relative output path against `C:\`:** pass absolute paths to `blender -b -P`.
+
+## Notifications and free rewards on Roblox (2026-12-07)
+- **A game server sends an experience notification with no API key:** `OpenCloudService:InvokeAsync("v2", "userNotification", {user = id, userNotification = {payload = {messageId, type = "MOMENT", parameters = {name = {stringValue}}, analyticsData = {category}}}})` returns `{StatusCode, Body}`; retry while it errors "Open Cloud not loaded.". That is all Roblox's own "Open Cloud" package (asset 16584168800) does; we call it directly (`src/server/ComebackNotes.luau`).
+- **Roblox never tells a game whether the player said yes to its notification box:** `PromptOptIn` returns nothing, `OptInPromptClosed` carries nothing. Whether `CanPromptOptInAsync` counts the 30-day pause is undocumented, so the live game records it after each box (`NotifyBox` telemetry). Alan: no reward for the box unless a yes can be told.
+- **Group joins can be checked:** `GroupService:PromptJoinAsync` returns the status and the server checks `IsInGroupAsync`. Likes can't be asked or checked; Roblox's favorite box is for avatar items only.
+- **Sounds don't play in Edit** (`PlaybackLoudness` stays 0): measure a sound's loud part in Play with a muted `SoundGroup`.
