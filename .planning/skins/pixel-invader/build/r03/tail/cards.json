@@ -1,0 +1,69 @@
+{
+ "length_px": 480,
+ "pieces": [
+  {
+   "id": 1,
+   "name": "Stepped navy hull",
+   "kind": "body",
+   "count": 1,
+   "size": [
+    425,
+    78,
+    59
+   ],
+   "parent": null
+  },
+  {
+   "id": 14,
+   "name": "Low navy fin",
+   "kind": "plate",
+   "count": 2,
+   "size": [
+    110,
+    42,
+    16
+   ],
+   "parent": 1,
+   "of_parent": 0.25882352941176473
+  },
+  {
+   "id": 15,
+   "name": "Cyan fin cap 1",
+   "kind": "plate",
+   "count": 2,
+   "size": [
+    31,
+    16,
+    3
+   ],
+   "parent": 14,
+   "of_parent": 0.2818181818181818
+  },
+  {
+   "id": 16,
+   "name": "Cyan fin cap 2",
+   "kind": "plate",
+   "count": 2,
+   "size": [
+    23,
+    16,
+    3
+   ],
+   "parent": 14,
+   "of_parent": 0.20909090909090908
+  },
+  {
+   "id": 17,
+   "name": "Cyan fin cap 3",
+   "kind": "plate",
+   "count": 2,
+   "size": [
+    53,
+    16,
+    3
+   ],
+   "parent": 14,
+   "of_parent": 0.4818181818181818
+  }
+ ]
+}

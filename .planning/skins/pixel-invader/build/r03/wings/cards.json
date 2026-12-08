@@ -1,0 +1,56 @@
+{
+ "length_px": 480,
+ "pieces": [
+  {
+   "id": 1,
+   "name": "Stepped navy hull",
+   "kind": "body",
+   "count": 1,
+   "size": [
+    425,
+    78,
+    59
+   ],
+   "parent": null
+  },
+  {
+   "id": 11,
+   "name": "Stepped wing",
+   "kind": "plate",
+   "count": 2,
+   "size": [
+    178,
+    105,
+    24.5
+   ],
+   "parent": 1,
+   "of_parent": 0.4188235294117647
+  },
+  {
+   "id": 12,
+   "name": "Hot pink end block",
+   "kind": "plate",
+   "count": 2,
+   "size": [
+    26,
+    23,
+    17.44
+   ],
+   "parent": 11,
+   "of_parent": 0.14606741573033707
+  },
+  {
+   "id": 13,
+   "name": "Lime wing square",
+   "kind": "plate",
+   "count": 2,
+   "size": [
+    31,
+    31,
+    4.45
+   ],
+   "parent": 11,
+   "of_parent": 0.17415730337078653
+  }
+ ]
+}

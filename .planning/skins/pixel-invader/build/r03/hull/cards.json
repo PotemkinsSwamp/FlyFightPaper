@@ -1,0 +1,30 @@
+{
+ "length_px": 480,
+ "pieces": [
+  {
+   "id": 1,
+   "name": "Stepped navy hull",
+   "kind": "body",
+   "count": 1,
+   "size": [
+    425,
+    78,
+    59
+   ],
+   "parent": null
+  },
+  {
+   "id": 2,
+   "name": "Cyan nose cube",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    26,
+    15,
+    10.5
+   ],
+   "parent": 1,
+   "of_parent": 0.0611764705882353
+  }
+ ]
+}

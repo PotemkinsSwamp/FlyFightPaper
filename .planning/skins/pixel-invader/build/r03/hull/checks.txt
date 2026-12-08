@@ -1,0 +1,6 @@
+id   piece (one copy, sheet px)                 long   wide  thick of parent  attached
+2    Cyan nose cube                             26.0   15.0   10.7        6%  yes
+every piece matches its card and is attached
+triangles 2724 (budget 4,000)   closed shells 2 of 2   one mesh object, one 1024 picture set
+by piece: {'part_01_00': 2652, 'part_02_01': 72}
+size in lengths: long 0.935, wide 0.162, tall 0.122   on the starter (16.8 studs long): 16.8 x 2.9 x 2.2 studs

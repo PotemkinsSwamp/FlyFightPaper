@@ -19,17 +19,17 @@ def aligned(im,box,x,y,w,h):
  page.paste(im.transform((w,h),Image.Transform.AFFINE,(1/scale,0,cx-w/(2*scale),0,1/scale,cy-h*.56/scale),Image.Resampling.BICUBIC,fillcolor=im.getpixel((0,0))),(x,y))
 page=Image.new('RGB',(2000,1648),'#f5f8fb');d=ImageDraw.Draw(page)
 label(48,52,'Pixel Invader',46)
-label(48,127,'Concept from behind');label(1016,127,'Revised model at a similar angle')
+label(48,127,'Concept from behind');label(1016,127,'Round 3 at a similar angle')
 rear=render('concept-rear');print('rear bounds',bounds(rear))
 # Crop the inset clear of the neighbouring illustration and title.
 # Keep its original proportions and the same wing span as the model.
 crop=art.crop((1166,590,1640,821))
 page.paste(crop.resize((881,429),Image.Resampling.LANCZOS),(76,193))
 aligned(rear,bounds(rear),1044,193,881,429)
-label(48,741,'Original model in the chase camera');label(1016,741,'Revised model in the same chase camera')
-for x,folder in [(48,B/'r01'),(1016,r)]:paste(render('chase',folder),x,778,936,526)
-label(48,1361,'Side profile before');label(1016,1361,'Side profile after')
-for x,folder in [(48,B/'r01'),(1016,r)]:
+label(48,741,'Round 2 in the chase camera');label(1016,741,'Round 3 in the same chase camera')
+for x,folder in [(48,B/'r02'),(1016,r)]:paste(render('chase',folder),x,778,936,526)
+label(48,1361,'Round 2 from the side');label(1016,1361,'Round 3 from the side')
+for x,folder in [(48,B/'r02'),(1016,r)]:
  im=render('side-'+folder.name)
  paste(im,x,1401,936,206)
 page.save(r/'rear-comparison.jpg',quality=97,subsampling=0)

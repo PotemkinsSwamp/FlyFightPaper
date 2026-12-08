@@ -1,4 +1,4 @@
-"""Exact stepped solids. Run python -B make_spec.py r01 hull|stripe|wings|tail|lights|whole.
+"""Exact stepped solids. Run python -B make_spec.py r03 hull|stripe|wings|tail|lights|whole.
 Uses the Pirate map and mesh interchange format. No changes to the shared loft builder.
 """
 from pathlib import Path
@@ -35,7 +35,7 @@ def surface(boxes):
    yield [[axes[k][p[k]] for k in range(3)] for p in corners],j,d,tuple(rim)
 def build(rd,parts,gun=False):
  rd.mkdir(parents=True,exist_ok=True)
- V=[];T=[];P=[];UV=[];keys={};names=[];ids=[]
+ V=[];T=[];P=[];materials=[];names=[];ids=[]
  for pi,(i,c,boxes) in enumerate(parts):
   lookup={};names.append('part_%02d_%02d'%(i,pi));ids.append(i)
   for pts,j,d,rim in surface(boxes):
@@ -44,25 +44,15 @@ def build(rd,parts,gun=False):
    if i in (15,16,17) and j!=2:col='riser' if j==0 and d>0 else 'navy'
    if i==11 and not gun and (j!=2 or d<0):
     col='pink' if j==0 and pts[0][0]==249 and abs(np.mean(pts,axis=0)[1])<61 else 'navy'
-   key=(col,rim);slot=keys.setdefault(key,len(keys))
-   assert slot<100
+   materials.append(col)
    idx=[]
    for p in pts:
     if tuple(p) not in lookup:lookup[tuple(p)]=len(V);V.append(p)
     idx.append(lookup[tuple(p)])
    for tri in [(0,1,2),(0,2,3)]:
     T.append([idx[t] for t in tri]);P.append(pi)
-    UV.append([[(slot%10*102+9+83*(t in (1,2))+.5)/1024,1-(slot//10*102+9+83*(t>=2)+.5)/1024] for t in tri])
- atlas=np.zeros((1024,1024,3),np.uint8);glow=np.zeros((1024,1024),np.uint8)
- y,x=np.mgrid[:102,:102];x=np.clip(x-9,0,83);y=np.clip(y-9,0,83)
- for (col,rim),slot in keys.items():
-  dist=np.minimum.reduce([a if edge else np.full_like(x,100) for a,edge in zip([x,83-x,y,83-y],rim)])
-  shade=1-.075*np.exp(-dist/5)+.045*np.exp(-((dist-2)/1.7)**2)
-  sl=np.s_[slot//10*102:slot//10*102+102,slot%10*102:slot%10*102+102]
-  atlas[sl]=np.clip(shade[:,:,None]*palette[col],0,255)
-  glow[sl]=dict(cyan=105,lime=92,pink=60,tip=108,white=255).get(col,0)
- Image.fromarray(atlas).save(rd/'skin-color.png');Image.fromarray(glow).convert('RGB').save(rd/'skin-glow.png')
- Image.new('RGB',(1024,1024),(128,128,255)).save(rd/'skin-normal.png')
+ from cube_paint import paint
+ UV=paint(rd,V,T,materials,palette,[ids[k] for k in P[::2]])
  np.savez(rd/'mesh.npz',V=(np.array(V)/480).astype(np.float32),T=T,part=P,map=ids,names=names,uv=UV)
  spec=dict(parts=[dict(name=n,map=i,mirror=False) for n,i in zip(names,ids)],only=sorted(set(ids)),mounts=[] if gun else [[266,-69,16],[266,69,16],[311,-133,16],[311,133,16]] if len(parts)==32 else [])
  (rd/'spec.json').write_text(json.dumps(spec,indent=1)+'\n')

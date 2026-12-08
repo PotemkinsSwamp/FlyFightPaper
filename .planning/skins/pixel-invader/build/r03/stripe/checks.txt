@@ -1,0 +1,14 @@
+id   piece (one copy, sheet px)                 long   wide  thick of parent  attached
+2    Cyan nose cube                             26.0   15.0   10.7        6%  yes
+3    Cyan tread 1                               26.0   14.0    5.5        6%  yes
+4    Cyan tread 2                               31.0   19.0    7.5        7%  yes
+5    Cyan tread 3                               39.0   23.0    8.0        9%  yes
+6    Cyan tread 4                               50.0   26.0    8.0       12%  yes
+7    Cyan tread 5                               33.0   28.0   11.0        8%  yes
+8    Lime tread 6                               39.0   28.0    4.0        9%  yes
+9    Cyan tread 7                               95.0   28.0   11.5       22%  yes
+10   Lime deck square                           27.0   27.0    4.5        6%  yes
+every piece matches its card and is attached
+triangles 2820 (budget 4,000)   closed shells 10 of 10   one mesh object, one 1024 picture set
+by piece: {'part_01_00': 2652, 'part_02_01': 72, 'part_03_02': 12, 'part_04_03': 12, 'part_05_04': 12, 'part_06_05': 12, 'part_07_06': 12, 'part_08_07': 12, 'part_09_08': 12, 'part_10_09': 12}
+size in lengths: long 0.935, wide 0.162, tall 0.123   on the starter (16.8 studs long): 16.8 x 2.9 x 2.2 studs

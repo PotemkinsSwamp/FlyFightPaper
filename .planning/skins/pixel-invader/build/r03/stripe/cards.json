@@ -1,0 +1,134 @@
+{
+ "length_px": 480,
+ "pieces": [
+  {
+   "id": 1,
+   "name": "Stepped navy hull",
+   "kind": "body",
+   "count": 1,
+   "size": [
+    425,
+    78,
+    59
+   ],
+   "parent": null
+  },
+  {
+   "id": 2,
+   "name": "Cyan nose cube",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    26,
+    15,
+    10.5
+   ],
+   "parent": 1,
+   "of_parent": 0.0611764705882353
+  },
+  {
+   "id": 3,
+   "name": "Cyan tread 1",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    26,
+    14,
+    5.5
+   ],
+   "parent": 1,
+   "of_parent": 0.0611764705882353
+  },
+  {
+   "id": 4,
+   "name": "Cyan tread 2",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    31,
+    19,
+    7.5
+   ],
+   "parent": 1,
+   "of_parent": 0.07294117647058823
+  },
+  {
+   "id": 5,
+   "name": "Cyan tread 3",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    39,
+    23,
+    8
+   ],
+   "parent": 1,
+   "of_parent": 0.09176470588235294
+  },
+  {
+   "id": 6,
+   "name": "Cyan tread 4",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    50,
+    26,
+    8
+   ],
+   "parent": 1,
+   "of_parent": 0.11764705882352941
+  },
+  {
+   "id": 7,
+   "name": "Cyan tread 5",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    33,
+    28,
+    11
+   ],
+   "parent": 1,
+   "of_parent": 0.07764705882352942
+  },
+  {
+   "id": 8,
+   "name": "Lime tread 6",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    39,
+    28,
+    4
+   ],
+   "parent": 1,
+   "of_parent": 0.09176470588235294
+  },
+  {
+   "id": 9,
+   "name": "Cyan tread 7",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    95,
+    28,
+    11.5
+   ],
+   "parent": 1,
+   "of_parent": 0.2235294117647059
+  },
+  {
+   "id": 10,
+   "name": "Lime deck square",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    27,
+    27,
+    4.45
+   ],
+   "parent": 1,
+   "of_parent": 0.06352941176470588
+  }
+ ]
+}
