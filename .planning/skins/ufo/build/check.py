@@ -2,7 +2,7 @@ from shape import *
 from PIL import ImageFont
 sys.path.insert(0,str(ROOT/'.claude/skills/concept-to-blender'))
 import sheet_tools as st
-out=B/'r07'
+out=B/'r08'
 mesh=np.load(out/'mesh.npz')
 assert np.allclose(mesh['V']*L,V) and np.array_equal(mesh['T'],T)
 a=V[T];assert np.min(np.linalg.norm(np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]),axis=1))>1e-7
@@ -38,3 +38,30 @@ for f in [ART,out/'hero.png']:
  a1=np.asarray(Image.open(f).convert('RGB'),float);r,g,b=a1.transpose(2,0,1)
  for n,k in [('silver',(abs(r-g)<12)&(abs(g-b)<25)&(r>110)&(r<245)),('green',(g>30)&(g<145)&(r<25)&(b>g*.35)&(b<g*.86)),('light',(g>245)&(r>230)&(b>228)),('glass',(g>30)&(r<30)&(b<g*.35))]:
   print(f.name,n,np.median(a1[k],0))
+
+# Guard the approved round 7 geometry and finish. Only the rear wall,
+# the return immediately ahead of it and the old top openings may change.
+assert len(connected)==len(names) and len(T)<=4000
+old=np.load(B/'r07/mesh.npz')
+for i in set(ids)-{13}:
+ k=ids[P]==i;j=old['map'][old['part']]==i
+ assert np.array_equal(mesh['V'][T[k]],old['V'][old['T'][j]])
+ assert np.array_equal(mesh['uv'][k],old['uv'][j])
+assert json.loads((out/'spec.json').read_text())['mounts']==json.loads((B/'r07/spec.json').read_text())['mounts']
+for n in ['color','normal','glow','metal','rough']:
+ f='skin-'+n+'.png'
+ oldmap=np.array(Image.open(B/'r07'/f));now=np.array(Image.open(out/f))
+ assert now.shape[:2]==(1024,1024)
+ oldmap[768:,512:768]=now[768:,512:768]
+ assert np.array_equal(oldmap,now)
+# Rear-facing triangles must not fold over. Check the lens depth against
+# the local plane of the ring, including both mirrored wings.
+t=V[T[np.array(M)=='lens']]
+assert np.all(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0])[:,0]>0)
+for sign in [-1,1]:
+ v=np.unique(t[t[:,0,1]*sign>0].reshape(-1,3),axis=0)
+ d=sign*v[:,1];r=np.hypot(d-125,v[:,2]-3)
+ depth=limits(112)[1]+(d-112)*(limits(132)[1]-limits(112)[1])/20-v[:,0]
+ assert np.isclose(r.max(),8) and np.isclose(depth.min(),0) and np.isclose(depth.max(),2.35)
+ assert np.allclose(depth[r<.01],0) and np.allclose(depth[np.isclose(r,6)],2.35)
+ print('Rear light',sign*125,'flush, diameter 16, glass 12, seat depth 2.35')

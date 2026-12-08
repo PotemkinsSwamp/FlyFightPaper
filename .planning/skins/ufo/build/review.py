@@ -1,14 +1,14 @@
 from shape import *
 from PIL import ImageFont,ImageOps
-out=B/'r07'
+out=B/'r08'
 art=Image.open(ART).convert('RGB')
 def pic(n):return Image.open(out/(n+'.png')).convert('RGB')
 def font(sz,b=False):return ImageFont.truetype('C:/Windows/Fonts/'+('segoeuib' if b else 'segoeui')+'.ttf',sz)
 page=Image.new('RGB',(1800,2620),'#101e2a');d=ImageDraw.Draw(page)
 def label(x,y,t,sz=30,c='#f5faff',bold=True):d.text((x,y),t,c,font(sz,bold),anchor='lt')
 def box(im,x,y,w,h):page.paste(ImageOps.fit(im,(w,h),Image.Resampling.LANCZOS),(x,y))
-label(42,35,'UFO   /   Round 7',48)
-label(1110,48,f'{len(T):,} hull triangles     /     Four green domes',29,'#8ae8c3')
+label(42,35,'UFO   /   Round 8',48)
+label(1110,48,f'{len(T):,} hull triangles     /     Two rear lights',29,'#8ae8c3')
 for x,t in [(42,'Approved concept'),(912,'Blender model')]:label(x,119,t)
 box(art,42,165,846,476);box(pic('hero'),912,165,846,476)
 label(42,679,'Rear detail from the concept');label(912,679,'Model from above and behind')
@@ -44,3 +44,15 @@ else:
 left=1280
 source.paste(pic('hero').crop((335,94,1337,658)).resize((2523-left,700),Image.Resampling.LANCZOS),(left,0))
 source.save(out/'review-top-closeup.jpg',quality=97,subsampling=0)
+
+# Same reference dome Alan marked. Keep the lens and the surrounding lip in view.
+page=Image.new('RGB',(1800,1306),'#101e2a');d=ImageDraw.Draw(page)
+label(42,36,'UFO   /   Rear lights',45)
+label(42,121,'Dome in the approved picture')
+label(912,121,'Round 8   /   Rear light')
+box(Image.open(ART).crop((1108,558,1320,690)),42,170,846,526)
+box(pic('rear-lens'),912,170,846,526)
+label(42,732,'Straight behind',29)
+label(390,735,'Both lights sit inside the dark edge. The centre of each dome is flush with its ring.',25,'#bfd3df',False)
+box(pic('back-straight'),42,783,1716,480)
+page.save(out/'back-light-closeup.jpg',quality=97,subsampling=0)

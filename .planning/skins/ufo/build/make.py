@@ -80,10 +80,37 @@ for j,n in enumerate(palette):
  metal[sl]=235 if n in ['steel','silver','pearl','wing','forest','pine','jade'] else 0
  rough[sl]=dict(steel=52,silver=46,pearl=42,wing=66,forest=70,pine=70,jade=62,wall=170,gem=64,glint=56,glass=64).get(n,155)
 rough[768:,768:]=60
+# Preserve round 7 mapping wherever the original triangles survived.
+prior=np.load(B/'r07/mesh.npz')
+same={key(t):u for t,u in zip(prior['V'][prior['T']]*L,prior['uv'])}
+for i,t in enumerate(V[T]):
+ if key(t) in same:uv[i]=same[key(t)]
+# The unused atlas tile carries the two permanent rear lenses. Radius 6
+# is the dark seat, radius 8 the outer edge of the brushed bevel.
+sl=np.s_[768:1024,512:768]
+u=(x*255-127.5)/14;v=(127.5-y*255)/14;radius=np.hypot(u,v)
+def ramp(values):
+ return np.interp(radius,[0,1.1,1.9,3.6,5.1,5.7,6.05,6.35,6.65,7.65,8.4],values)
+color[sl]=np.stack([ramp(c) for c in [
+ [255,246,58,5,1,0,8,23,102,146,80],
+ [255,255,255,247,170,58,24,34,115,154,89],
+ [249,239,90,29,16,8,19,33,117,159,94]]],2)
+# Reflections on curved glass. Keep the emission mask independent.
+glass=radius<5.8
+sheen=np.exp(-((u+2.5)**2/2.2+(v-2.5+.55*(u+2.5))**2/.42))
+bounce=np.exp(-((radius-4.7)/.38)**2)*np.clip(-v/4,0,1)
+shade=1-.37*np.clip((v+1)/4,0,1)*np.clip(radius/3,0,1)
+paint=color[sl].astype(float)*shade[:,:,None]+sheen[:,:,None]*[120,105,150]+bounce[:,:,None]*[35,100,60]
+color[sl][glass]=paint.clip(0,255)[glass]
+normal[sl]=[128,128,255]
+glow[sl]=ramp([255,255,245,215,170,40,0,0,0,0,0])[:,:,None]
+metal[sl]=np.where(radius>6.35,235,0);rough[sl]=np.where(radius>6.35,48,71)
+sel=np.array(M)=='lens';a=V[T[sel]]
+uv[sel]=np.stack([(640+14*(abs(a[:,:,1])-125))/1024,1-(896-14*(a[:,:,2]-3))/1024],2)
 groups=dict(hull=[1,2,3,4,5],glass=[1,6,7],rails=[1,*range(8,13)],wings=[1,13,14,15,20,21],lights=[13,*range(16,20),*range(22,28)],tail=[1,28,29])
-for g in (groups if 'parts' in sys.argv else ['r07']):
+for g in (groups if 'parts' in sys.argv else ['r08']):
  out=B/g;out.mkdir(exist_ok=True)
  keep=np.isin(ids,groups.get(g,ids));t=keep[P];v,inv=np.unique(T[t],return_inverse=True)
  np.savez(out/'mesh.npz',V=V[v]/L,T=inv.reshape(-1,3),part=keep.cumsum()[P[t]]-1,map=ids[keep],names=np.array(names)[keep],uv=uv[t])
  for n,a in zip(['color','normal','glow','metal','rough'],[color,normal,glow,metal,rough]):Image.fromarray(a).save(out/('skin-'+n+'.png'))
- (out/'spec.json').write_text(json.dumps(dict(mounts=mounts if g=='r07' else [],fit=DESIGN),indent=2))
+ (out/'spec.json').write_text(json.dumps(dict(mounts=mounts if g=='r08' else [],fit=DESIGN),indent=2))

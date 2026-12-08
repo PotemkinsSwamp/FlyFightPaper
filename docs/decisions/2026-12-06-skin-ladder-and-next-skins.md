@@ -479,6 +479,12 @@
   me a prompt. I'll give it to Codex." Three tries by Claude failed (a gem on the edge, a holder hung under the
   wing, a socket cut into the rear top face); Claude never asked him to confirm what the light is before
   building. Prompt: `.planning/skins/ufo/codex-back-lights-prompt.md`. Claude leaves the UFO alone meanwhile.
+- **UFO round 8 (Alan, 2026-12-08):** "Yes, that's right. Keep the metal finish for now. Go ahead and build
+  round 8 and show me the comparison page and a close-up of the rear lights." Alan approved the marked
+  proposal in `.planning/skins/ufo/rear-light-proposal.jpg`. Each permanent light faces backwards from a
+  locally thickened dark wing edge, 125 units from the centre. A 16-wide metal ring holds a 12-wide green
+  dome with its centre flush. Keep the round 7 brushed finish pending review. See
+  `.planning/skins/ufo/build/r08/ufo-for-alan.jpg` and `back-light-closeup.jpg`. The build awaits his verdict.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

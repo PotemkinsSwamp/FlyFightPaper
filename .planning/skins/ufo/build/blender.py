@@ -76,6 +76,8 @@ else:
  look((-.55,-.42,.14),(.48,-.22,.01),135);shoot('detail',1200,520)
  hero()
  bpy.ops.wm.save_as_mainfile(filepath=str(rd/'model.blend'))
+ look((1.34,-.31,.17),(.740,-125/478,3/478),195);shoot('rear-lens',1440,870)
+ hero()
  shoot('hero',1672,941)
  look((-.85,0,.035),(.49,0,.014),50);shoot('front',1500,380)
  look((1.48,-.26,.46),(.91,0,.03),77);shoot('fork',980,640)
