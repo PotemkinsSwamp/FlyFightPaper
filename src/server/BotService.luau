@@ -13,6 +13,7 @@ local DuctRules=require(Root.Shared.DuctRules)
 local Course=require(Root.Shared.TrainingCourse)
 local Tactics=require(Root.Shared.BotTactics)
 local Rating=require(Root.Shared.PilotRating)
+local Ranks=require(Root.Shared.Ranks)
 local Service={};Service.__index=Service
 -- Combat Training's Pals (p.pal, set by RoundRuntime:lesson): they only fight while their player has been flying
 -- for 2 seconds (Alan: smooth after a crash), so a player back from a crash isn't jumped on takeoff.
@@ -227,7 +228,10 @@ function Service:redeal(p)
  if p.foeOf or p.drill or p.pal or self.mixed[p.id] or (Run:IsStudio() and workspace:GetAttribute("DevBotTier")) then return end
  local room,beginners=self:room()
  local tier=Rating.botTier(room,math.random(),beginners)
- if tier~=p.tier then p.tier=tier;p.loadout,p.loadoutName=Builds.pick(tier,math.random(1,1000)) end
+ if tier~=p.tier then
+  p.tier=tier;p.loadout,p.loadoutName=Builds.pick(tier,math.random(1,1000))
+  p.level,p.prestige=Ranks.botLevel(tier,tonumber(p.id:match("%d+$")) or #p.id) -- its badge matches its new skill
+ end
  task.defer(function() self:showMix() end)
 end
 function Service:fill()
