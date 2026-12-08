@@ -74,7 +74,7 @@ def markers(o):
  for prefix,key in [('Gun','mounts'),('Float','floaters')]:
   for i,p in enumerate(spec[key]):
    e=bpy.data.objects.new(prefix+str(i+1),None);s.collection.objects.link(e);e.parent=o;e.location=Vector(p)/1040;e.empty_display_size=.012
-   if prefix=='Float':e.rotation_euler.z=[-.45,.48,-.37,.36][i];out.append(e)
+   if prefix=='Float':e.rotation_euler.z=[-.68,.72,-.63,.61][i];out.append(e)
  return out
 if 'modules' in sys.argv:
  for n,fn in [('body',lambda k:k.startswith(('Keel','Eye','Shroud','Fold'))),('lantern',lambda k:k.startswith(('Spirit','Rail'))),('hood',lambda k:k.startswith(('Spirit','Rail','Shroud','Eye','Lap','Shoulder'))),('wing',lambda k:k.startswith(('Wing','Spar'))),('tail',lambda k:k.startswith(('Outer','Mid','Centre','Lap')))]:
@@ -88,5 +88,5 @@ else:
  rear();shoot('concept-rear',1680,1200)
  look((2.2,0,.7),(.5,0,.04));shoot('chase',1600,900)
  look((4,0,.0),(.5,0,0),1.01);shoot('straight',1560,370)
- look((-.62,-.98,.86),(.45,0,.01),lens=46);shoot('hero',1600,1100)
+ look((-.381135,-.532759,.619787),(.47,0,0),lens=37.77);cam.rotation_euler.rotate_axis('Z',-.028292);shoot('hero',1920,1440)
  sun.rotation_euler=(2.6,.25,.2);look((-.72,-1.2,-1.9),(.48,0,0),1.24);shoot('under',1600,1210)

@@ -531,6 +531,8 @@
   `.planning/skins/phantom/edge/d/concept-d.png`, its view from behind enlarged as `edge/d/rear-rules.png`; the
   drawing mistakes to fix are listed in the skin prompt, section 3b.
 
+- **2026-12-08, Phantom measurements approved.** Alan approved two narrow straight bars under the torn hood, five flexible tail strips, one moving hem point per wing and four hovering flames. The hood stays fixed. See the [marked drawing](../../.planning/skins/phantom/measure/phantom-for-alan.jpg) and [first build notes](../../.planning/skins/phantom/build/r01/notes.md). The build itself awaits review.
+
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
 new Mythicals are chosen for shapes Claude can build well.

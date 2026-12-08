@@ -61,7 +61,7 @@ def body():
  shell('Shroud',border,cuts,grid,roof,lambda x,y:roof(x,y)-min(roof(x,y)-floor(x,y)-.1,6+max(0,roof(x,y)-belly(x,y)-6)*min(1,(abs(y)/np.interp(x,X,W))**10)))
  # A single shaped luminous interior, spanning all five openings under the hood.
  outline=both([(180,20),(220,36),(280,49),(332,54),(393,65),(460,77),(506,76),(565,67),(614,44),(625,12)])
- def flame(x,y):return min(roof(x,y)-10,30+.018*(x-220)-.001*y*y)
+ def flame(x,y):return min(roof(x,y)-(6.5 if x<310 else 10),26+.037*(x-200)-.001*y*y)
  shell('Spirit',outline,[],[(x,y) for x in range(200,620,38) for y in [-63,-40,-18,0,18,40,63]],flame,lambda x,y:flame(x,y)-10)
  for i,h in enumerate(cuts):
   if i<5:continue
@@ -70,8 +70,8 @@ def body():
   depth=3 if i>=5 else 12
   shell(('Eye' if i>=5 else 'Spirit')+str(i),q,[],[(x,y) for x in range(100,600,23) for y in range(-70,80,16)],lambda x,y:roof(x,y)-depth,lambda x,y:roof(x,y)-depth-6)
  for s in [-1,1]:
-  tube('Rail'+str(s),[(x,s*25,35+.018*(x-220),4.2,4.2) for x in [223,559]],4,.7854)
-wing=[(264,58),(295,98),(328,155),(362,231),(406,316),(420,340),(417,319),(453,390),(496,452),(481,397),(485,380),(471,386),(469,345),(490,319),(486,314),(528,332),(502,302),(476,260),(484,246),(472,248),(484,222),(477,192),(487,172),(448,157),(438,133),(456,107),(495,80),(520,59)]
+  tube('Rail'+str(s),[(x,s*25,30+.037*(x-200),4.2,4.2) for x in [214,585 if s<0 else 528]],4,.7854)
+wing=[(248,58),(268,98),(291,155),(316,231),(353,316),(380,340),(371,319),(428,390),(496,452),(481,397),(485,380),(471,386),(469,345),(490,319),(486,314),(528,332),(502,302),(476,260),(484,246),(472,248),(484,222),(477,192),(487,172),(448,157),(438,133),(456,107),(495,80),(520,59)]
 slit=[(355,102),(391,122),(425,152),(420,130),(409,108),(384,99),(390,105)]
 def wz(x,y):
  y=abs(y);return 9+19*np.exp(-((y-70)/55)**2)-.023*y-9*np.sin((x-.53*y-237)/64)**2+3*math.sin(.042*y+.025*x)
@@ -80,15 +80,25 @@ def wings():
  for s,letter in [(-1,'L'),(1,'R')]:
   grid=[(x,y) for x in range(300,521,32) for y in range(82,430,35)]
   shell('Wing'+letter,wing,[slit],grid,wz,wingbase,s)
+  surface=np.array(V)[np.array(F)[np.array(tags)=='Wing'+letter]].copy()
+  surface[:,:,1]*=s
+  def seat(x,y):
+   heights=[]
+   for tri in surface:
+    mat=np.c_[tri[:,:2],np.ones(3)]
+    if abs(np.linalg.det(mat))<1e-7:continue
+    b=np.linalg.solve(mat.T,[x,y,1])
+    if min(b)>-1e-6:heights.append(b@tri[:,2])
+   return max(heights) if heights else wz(x,y)
   q=list(Polygon(slit).buffer(2,join_style=2).exterior.coords)[:-1]
   shell('WingLight'+letter,q,[],[],lambda x,y:wz(x,y)-6,lambda x,y:wz(x,y)-10,s)
-  for j,path in enumerate([[(278,73),(319,137),(366,220),(411,304),(451,377),(488,434)],[(279,70),(325,125),(365,174),(412,227),(476,295)],[(283,68),(314,84),(348,116),(383,148),(430,167),(474,181)]]):
-   tube('Spar'+letter+str(j),[(x,s*y,wz(x,y)-.3,(5-3*i/(len(path)-1))*1.45,5-i*.45) for i,(x,y) in enumerate(path)],6)
+  for j,path in enumerate([[(269,73),(298,137),(332,220),(370,304),(431,377),(488,434)],[(271,70),(309,125),(346,174),(400,227),(465,286)],[(283,68),(314,84),(348,116),(383,148),(430,167),(454,177)]]):
+   tube('Spar'+letter+str(j),[(x,s*y,seat(x,y)-.6,(5-3*i/(len(path)-1))*1.45,5-i*.45) for i,(x,y) in enumerate(path)],6)
   bones['Hem'+letter]=[(455,s*304,wz(455,304)),(488,s*314,wz(488,314)),(528,s*332,wz(528,332))]
   # Low draped shoulder, clear of the wing opening.
-  q=[(242,49),(306,65),(359,82),(433,90),(504,115),(480,93),(543,93),(494,74),(415,74),(350,53),(295,46)]
-  def z(x,y):return max(roof(x,y),wz(x,y))+4+8*math.sin((y-45)*.061)
-  shell('Shoulder'+letter,q,[],[(x,y) for x in range(290,510,38) for y in [62,77,88]],z,lambda x,y:z(x,y)-9,s)
+  q=[(242,49),(306,65),(359,82),(433,90),(480,105),(466,92),(513,88),(494,74),(415,74),(350,53),(295,46)]
+  def z(x,y):return max(roof(x,y),wz(x,y))+1+4*math.sin((y-45)*.061)
+  shell('Shoulder'+letter,q,[],[(x,y) for x in range(290,510,38) for y in [62,77,88]],z,lambda x,y:z(x,y)-11,s)
 # Broad twisted ribbons, with angled bites and a rolled ridge. Width is half width.
 tails={
  'OuterL':[(504,-57,13,18),(582,-71,20,32),(643,-95,8,30),(693,-111,-5,19),(740,-139,-7,16),(783,-189,3,10),(831,-218,9,1)],
@@ -96,37 +106,28 @@ tails={
  'MidL':[(543,-33,4,28),(626,-49,3,35),(705,-58,-7,38),(770,-78,6,27),(825,-106,4,24),(885,-144,-7,11),(933,-167,-16,1)],
  'MidR':[(541,27,12,24),(615,45,9,30),(669,60,4,34),(730,72,-4,23),(773,97,-9,16),(811,110,-12,8),(851,103,-12,1)],
  'Centre':[(570,10,19,29),(646,15,24,46),(728,3,17,46),(817,-12,9,40),(892,-33,1,32),(961,-72,-7,16),(1040,-83,-12,1)],
- 'Lap':[(489,39,39,8),(526,25,48,18),(564,6,53,33),(608,-24,50,33),(643,-49,45,31),(683,-77,34,17),(719,-108,11,1)]}
+ 'Lap':[(489,39,37,8),(526,25,45,18),(564,6,51,33),(608,-24,50,33),(643,-49,45,31),(683,-77,34,17),(719,-108,11,1)]}
 def ribbon(name,rows):
- p=[];t=[];sg=-1 if name.endswith('L') else 1
- for i,(x,y,z,w) in enumerate(rows):
-  for j,k in enumerate([-1,-.36,.19,.61,1]):
-   notch=(14 if (i,j) in [(2,0),(4,4),(5,0)] else 0)
-   u=k*(1 if not notch else .57)
-   h=z+w*(.26*math.cos(4*u+i*.55)+sg*.26*u*math.sin(i*.9))
-   p.append((x+(sg*k*w*.34 if i not in (0,6) else 0)-notch,y+w*u,h))
- n=len(p);p.extend([(x,y,z-5) for x,y,z in p]);rim=set()
- for i in range(len(rows)-1):
-  for j in range(4):
-   a=i*5+j
-   for tri in [(a,a+5,a+6),(a,a+6,a+1)]:
-    t.extend([tri,tuple(k+n for k in tri[::-1])])
-    for u,v in zip(tri,tri[1:]+tri[:1]):
-     if (v,u) in rim:rim.remove((v,u))
-     else:rim.add((u,v))
- for u,v in sorted(rim):t.extend([(v,u,v+n),(u,u+n,v+n)])
- # Split matching top and bottom edges to cut actual angled tears into each strip.
- for row,j,frac,depth in [(1,0,.68,.36),(2,4,.78,.33),(3,0,.76,.31),(4,4,.74,.30),(5,0,.48,.27)]:
-  a=row*5+j;b=a+5;inside=a+(1 if j==0 else -1)
-  edge=np.array(p[a])*(1-frac)+np.array(p[b])*frac
-  edge+=depth*(np.array(p[inside])-np.array(p[a]));edge[0]-=14
-  h=len(p);p.extend([tuple(edge),tuple(edge-[0,0,5])])
-  for l,r,new in [(a,b,h),(a+n,b+n,h+1)]:
-   for ix,tri in enumerate(t.copy()):
-    if l in tri and r in tri:
-     t[ix]=tuple(new if v==l else v for v in tri)
-     t.append(tuple(new if v==r else v for v in tri))
- add(name,p,t)
+ if name!="Lap":rows=[(x,y,z+32*np.clip((x-620)/330,0,1),w) for x,y,z,w in rows]
+ a,b,c,w=np.array(rows).T;sg=-1 if name.endswith('L') else 1
+ def point(i,k):
+  x=np.interp(i,range(7),a)
+  return (x,np.interp(x,a,b)+k*np.interp(x,a,w))
+ def edge(k):
+  out=[point(0,k)]
+  for i in range(6):
+   if i in ([1,3,4] if k<0 else [2,4,5]):
+    out.extend([point(i+.78,k),point(i+.32,k*.57),point(i+.91,k*.72)])
+   out.append(point(i+1,k))
+  return out
+ outline=edge(-1)+edge(1)[::-1]
+ def height(x,y):
+  u=(y-np.interp(x,a,b))/np.interp(x,a,w);i=np.interp(x,a,range(7))
+  h=np.interp(x,a,c)+np.interp(x,a,w)*(.26*math.cos(4*u+i*.55)+sg*.26*u*math.sin(i*.9))
+  if name=='Lap':h-=max(0,abs(y)-46)*.32
+  return h
+ grid=[point(i,k) for i in range(1,6) for k in [-.43,.08,.45]]
+ shell(name,outline,[],grid,height,lambda x,y:height(x,y)-5)
  if name!='Lap':bones[name]=[r[:3] for r in (rows[2],rows[4],rows[-1])]
 def underside():
  for sign in [-1,1]:
@@ -138,5 +139,3 @@ def build():
  for k,r in tails.items():ribbon(k,r)
  print(len(F),len(V),len(parts))
 if __name__=='__main__':build()
-
-

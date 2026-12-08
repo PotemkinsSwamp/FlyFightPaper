@@ -25,3 +25,53 @@ def modules():
    page.paste(sky,(x,y+60,x+690,y+448));p=p.resize((p.width*4,p.height*4));place(page,p,(x+10,y+67,670,372))
  page.save(D/'modules.jpg',quality=94)
 if __name__=='__main__':modules()
+def panel(title,a,w=1560,h=810,caption=None):
+ p=Image.new('RGB',(w,h+120 if caption else h+80),bg);label(p,26,23,title,34)
+ p.paste(sky,(0,80,w,80+h));place(p,a,(34,100,w-68,h-40))
+ if caption:label(p,22,h+93,caption,21,(204,223,231))
+ return p
+def pair(t1,a,t2,b,w=1000,h=750):
+ p=Image.new('RGB',(2*w+14,h+80),bg)
+ for i,(t,c) in enumerate([(t1,a),(t2,b)]):
+  x=i*(w+14);label(p,x+20,22,t,34);p.paste(sky,(x,80,x+w,h+80));c=c.resize((c.width*2,c.height*2),Image.Resampling.LANCZOS);place(p,c,(x+18,92,w-36,h-24))
+ return p
+def full(n):
+ a=Image.open(D/(n+'.png')).convert('RGBA');b=Image.new('RGB',a.size,sky);b.paste(a,mask=a.getchannel('A'))
+ c=render(n);b.paste(c,a.getbbox()[:2]);return b
+def report():
+ import cv2
+ from scipy.ndimage import binary_fill_holes
+ # Register the unaltered orthographic render by camera scale and nose.
+ a=Image.open(D/'concept-rear.png').convert('RGBA')
+ scale=1040*1.01/a.width;M=np.float32([[scale,0,468-scale*a.width/2],[0,scale,36+520*.601815-scale*a.height/2]])
+ arr=cv2.warpAffine(np.array(a),M,ref.size)
+ model=Image.new('RGB',ref.size,sky);model.paste(Image.fromarray(arr),mask=Image.fromarray(arr[:,:,3]))
+ # Outline of D traced without the hanging accessories, smoke, duplicate top boxes or loose lights.
+ left=[(468,36),(455,78),(430,109),(401,160),(367,188),(274,218),(181,240),(92,275),(18,333),(85,310),(119,317),(164,301),(135,356),(211,317),(245,320),(275,331),(301,302),(343,303),(369,321),(352,384),(386,350),(357,410),(317,441),(338,426),(309,470),(267,497),(247,528),(286,494),(350,477),(389,448),(347,514),(320,547),(301,605),(335,550),(392,524),(426,491),(401,573),(385,619),(387,652)]
+ right=[(409,597),(457,556),(508,484),(535,459),(529,434),(556,448),(580,479),(573,516),(590,478),(572,437),(605,458),(619,504),(619,466),(597,420),(557,352),(586,383),(566,324)]
+ outline=left+right+[(936-x,y) for x,y in left[1:19][::-1]]
+ mask=Image.new('1',ref.size);ImageDraw.Draw(mask).polygon(outline,fill=1);r=np.asarray(mask)
+ count,ids,stats,_=cv2.connectedComponentsWithStats(np.uint8(arr[:,:,3]>127))
+ m=binary_fill_holes(ids==1+np.argmax(stats[1:,4]))
+ def stats_of(a,mask):
+  q=np.asarray(a.convert('L'))[mask];return [round(q.mean(),2),*np.percentile(q,[10,90]).round(2),round(100*(q<30).mean(),2)]
+ metrics=dict(rear_iou=round((r&m).sum()/(r|m).sum(),4),drawing=stats_of(ref,r),model=stats_of(model,m))
+ print(metrics);(D/'metrics.json').write_text(json.dumps(metrics,indent=2))
+ overlay=np.array(model);cv2.polylines(overlay,[np.array(outline,np.int32)],True,(255,203,81),2);Image.fromarray(overlay).save(D/'rear-overlay.png')
+ blur=ImageFilter.GaussianBlur(.03*ref.width)
+ pair('Drawing D   /   3% blur',ref.filter(blur),'Phantom   /   3% blur',model.filter(blur)).save(D/'blur.jpg',quality=95)
+ rear=pair('Approved rear drawing',ref,'Phantom   /   same angle',model)
+ chase=panel('Chase camera   /   full frame',full('chase'),2014,1140)
+ close=pair('Drawing D   /   lantern',ref.crop((306,109,631,422)),'From the chase camera   /   enlarged',render('chase').crop((365,0,696,258)),740,560)
+ hero=pair('Approved painting',art.crop((0,132,914,763)),'Phantom   /   matching angle',render('hero'),1000,720)
+ straight=panel('Straight behind',render('straight'),2014,325)
+ under=panel('Underside',render('under'),2014,1030)
+ for name,p in [('rear-comparison',rear),('chase-camera',chase),('lantern-closeup',close),('hero-comparison',hero)]:p.save(D/(name+'.jpg'),quality=96,subsampling=0)
+ blocks=[rear,chase,hero,straight,under]
+ page=Image.new('RGB',(2094,210+sum(p.height+32 for p in blocks)),bg)
+ label(page,44,38,'PHANTOM     /     ROUND 1',52,(237,249,251))
+ label(page,45,123,f'{len(np.load(D / "mesh.npz")["T"]):,} triangles     /     Five tail strips and two moving hems     /     Four loose flames shown in position',30)
+ y=193
+ for p in blocks:page.paste(p,(40,y));y+=p.height+32
+ page.save(D/'phantom-for-alan.jpg',quality=95,subsampling=0)
+if __name__=='__main__':report()

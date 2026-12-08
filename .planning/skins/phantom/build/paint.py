@@ -12,12 +12,13 @@ def paint(name,P,N):
  if name.startswith(('Spirit','WingLight','Eye','Wisp')):
   v=y if name=='Spirit' else u
   if name=='Spirit':
-   f=sin(x*.055+sin(.023*x)*2)*6+sin(x*.106)*2
+   f=sin(x*.060)*5+sin(x*.031)*4
    q=v-f;hot=ga(q/19)*ga((x-495)/91)
-   ribbons=ga((q-6*sin(x*.084))/4)+.6*ga((q+12+4*sin(x*.055))/3)+.45*ga((q-14-6*sin(x*.046))/3)
-   light=.19+.10*sin(q*.18+x*.023+sin(x*.086))+.26*hot+.39*ribbons+.08*ga((x-485)/58)
+   ribbons=ga(q/4)+.65*ga((q+11+3*sin(x*.038))/3)+.54*ga((q-13-3*sin(x*.045))/3)
+   light=.12+.08*sin(q*.18+x*.023+sin(x*.086))+.25*hot+.52*ribbons+.08*ga((x-485)/58)
+   light+=.46*ga((x-248)/62)+.32*ga((u-65)/13)*ga((x-492)/58)
   elif name.startswith('Eye'):light=.45+.64*ga((x-134)/29)
-  elif name=='Wisp':light=.32+.74*ga((x-17)/14)
+  elif name=='Wisp':light=.20+.61*ga((x-16)/10)
   else:light=.35+.5*ga((x-399)/20)+.14*sin(y*.32+x*.16)
   rgb=mix([5,119,48],[78,250,82],light*1.6);rgb=mix(rgb,[223,255,208],(light-.62)*2)
   return rgb,.24+.38*clamp(light)
@@ -37,12 +38,12 @@ def paint(name,P,N):
  fine=.5+.5*sin(phase*3.1+.062*x+1.7*sin(.08*x+phase))
  weave=sin(.65*x+.37*y)*sin(.23*y-.48*x)
  t=.11+.42*folds+.17*fine**3+.14*edge**3+.09*up+.035*weave+.06*sin(x*.028+y*.012)
- if tail:t+=.28*fade+.16*edge+.14*sin(phase*2+.06*x)*edge
+ if tail:t+=.34*fade+.21*edge+.14*sin(phase*2+.06*x)*edge
  if name.startswith('Shoulder'):t+=.12
  if name.startswith("Fold"):t+=.18
  if name=='Keel':t+=.16*ga((u-18-.03*x)/9)+.12*ga(y/7)
- rgb=mix([1,19,29],[11,85,86],t)
- rgb=mix(rgb,[44,156,140],clamp((t-.61)*1.85)**1.6)
+ rgb=mix([1,19,29],[12,96,98],t)
+ rgb=mix(rgb,[53,184,162],clamp((t-.61)*1.85)**1.6)
  if not tail:rgb*=1-.23*ga((u-79)/11)[:,None]
  if wing:
   d=dist(x,u,slit)
@@ -53,7 +54,7 @@ def paint(name,P,N):
  else:
   d=np.minimum.reduce([dist(x,y,main),dist(x,u,fore),dist(x,u,side),dist(x,u,eye)])
   if name=='Keel':d=d+24+abs(z)*.65
- spill=(.29*ga(d/12)+.19*ga(d/37))*(.77+.23*folds)
+ spill=(.33*ga(d/12)+.16*ga(d/37))*(.77+.23*folds)
  if name=='Lap':spill+=.19*ga((x-552)/42)
  rgb=mix(rgb,[40,214,93],spill)
  rgb+=((.5+.5*sin(phase*6+.075*x+sin(y*.22)))**7*folds*24)[:,None]*[.24,1,.85]
@@ -87,6 +88,6 @@ if __name__=='__main__':
  floats=[[565,-408,8],[577,411,13],[864,-219,1],[872,175,6]]
  (D/'spec.json').write_text(json.dumps(dict(parts=parts,bones=bones,mounts=mounts,floaters=floats),indent=1))
  V.clear();F.clear();tags.clear();parts.clear()
- tube('Wisp',[(0,0,0,.4,.4),(8,-3,2,5,4),(17,-2,3,8,6),(25,2,5,6,5),(33,4,7,4,3),(44,-1,10,2,2),(53,-3,14,.25,.25)])
+ tube('Wisp',[(0,0,0,.4,.4),(8,-3,2,5,4),(17,-2,3,8,6),(25,2,5,6,5),(33,4,7,4,3),(44,-1,1,2,2),(53,-3,-6,.25,.25)])
  tube('Wisp',[(12,-2,3,2,2),(23,-4,6,3,2),(32,-6,8,1.5,1),(40,-4,10,.2,.2)],6)
  out=D.parents[1]/'floaters';out.mkdir(exist_ok=True);bake(out)
