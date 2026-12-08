@@ -74,6 +74,11 @@ function DevTools.menu()
 		{ "Bots", {
 			-- Regulars, Veterans and Aces only, every build (BotService MIXED_SKILLS).
 			{ "High-level bots", function() Root:WaitForChild("FlightAction"):FireServer("mixedBots") end },
+			-- Your bot level (PilotRating): 1, 2.5, 4, then your saved one; the bots are dealt again from it.
+			{ function()
+					return "Your bot level: " .. (player:GetAttribute("DevPilotLevel") or "saved") .. " (" .. (Root:GetAttribute("DevBotMix") or "?") .. ")"
+				end,
+				function() round("devPilotLevel") end, studio = true },
 		} },
 		{ "Account", {
 			{ function()

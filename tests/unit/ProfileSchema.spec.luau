@@ -287,10 +287,19 @@ function Spec.run()
 		local original=Schema.canonical(p); local expected=assert(Schema.copy(p))
 		expected.schemaVersion=Schema.VERSION; expected.prestige=0; expected.lessons={}
 		expected.unlocksSeen=assert(Economy.levelForXP(p.xpMilli))
+		expected.statistics.rating=1600; expected.statistics.rated=0 -- 45 folds over 22 deaths: an ace's start (PilotRating.seed)
 		local migrated=assert(Schema.migrate(Schema.freeze(p),catalog))
 		assert(Schema.canonical(migrated)==Schema.canonical(expected),"v4 migration changed unrelated fields")
 		assert(Schema.canonical(p)==original,"v4 migration mutated input")
 		assert(Schema.canonical(Schema.migrate(migrated,catalog))==Schema.canonical(migrated))
+	end)
+	test("v20 migration starts the pilot rating from lifetime folds per death",function()
+		local p=fresh(); p.schemaVersion=20; p.statistics={matches=10,wins=1,eliminations=15,deaths=15}
+		local expected=assert(Schema.copy(p)); expected.schemaVersion=Schema.VERSION
+		expected.statistics.rating=1120; expected.statistics.rated=0
+		local migrated=assert(Schema.migrate(Schema.freeze(p),catalog))
+		assert(Schema.canonical(migrated)==Schema.canonical(expected),"v20 migration changed unrelated fields")
+		assert(Schema.validate(migrated,catalog))
 	end)
 	test("v5 migration adds an empty lesson list and nothing else",function()
 		local p=fresh(); p.schemaVersion=5; p.lessons=nil; p.paperMilli=4321; p.statistics.matches=3

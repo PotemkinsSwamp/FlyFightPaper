@@ -128,7 +128,8 @@ the end,** once the game stops getting features ([decision](../decisions/2026-12
 | I1 | Bots tagged BOT on the scoreboard only | No tag (our rule) | **Ask** |
 | I2 | A cheat video already exists | Server checks flight and hits | **Decided 2026-12-07:** no kicks or bans; the aim recording is shelved after a failed first test, revisit before the beta ([decision](../decisions/2026-12-07-cheaters-measure-first.md)) |
 | I3 | Voice chat on | — | **Ask** |
-| I4 | — (Alan's own, 2026-12-03) | Bots fill empty seats at the room's level | **Decided (backlog, later):** each bot spawns around the average skill of the players in the match, a little above or below at random ([decision](../decisions/2026-12-03-beginners-rooms-and-friends-first.md)); a how-it-works note first |
+| I4 | — (Alan's own, 2026-12-03) | Bots fill empty seats at the room's level | **Built 2026-12-08:** a pilot rating from every fight; bots spawn a little below the room's average ([decision](../decisions/2026-12-08-bots-at-players-skill.md)); Alan's check next |
+| I5 | — (Alan's own, 2026-12-08) | Bot lobbies | **Idea (future update):** private servers grow a setup menu: alone or with friends, against bots or 1v1 with none, how many bots, their level or the "natural" one (you and your friends' levels together), maybe waves. Shows your bot level (needs its own name) rising as you play, maybe leaderboards. Could also be a Training mode on the main menu. Little or no Paper, far less than a real match, so playing with people comes first. A how-it-works note first |
 
 ## J. Beta and the updates after it (Alan 2026-12-05)
 | # | What | State |

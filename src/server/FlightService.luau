@@ -300,7 +300,8 @@ end
 function Service:replace(p)
  if p.testLoadout then p.loadout=p.testLoadout
  -- A practice plane respawns as the same training plane, not the player's own build (it may have no booster).
- elseif p.player and self.selectedLoadout and not p.practice then p.loadout=self.selectedLoadout(p.player) or p.loadout end
+ elseif p.player and self.selectedLoadout and not p.practice then p.loadout=self.selectedLoadout(p.player) or p.loadout
+ elseif p.kind=="bot" and self.botRedeal then self.botRedeal(p) end -- a fresh skill from the room (BotService:redeal)
  -- The new plane goes in before the old one goes, so the pilot's screen never has a moment with no plane
  -- (Alan 2026-11-06: a swap at the desk could catch the HUD in that gap and pop the whole desk menu in again).
  local old=p.model

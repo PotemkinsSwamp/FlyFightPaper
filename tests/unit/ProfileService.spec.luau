@@ -22,7 +22,7 @@ local function fixture(mock)
  data.boosts={paperSeconds=12.5,xpSeconds=1800,permanentPaper=true,permanentXP=false}
  data.settings.music=0.25;data.settings.crosshairColor="red"
  data.qualification={count=2,history={first=true,second=true}}
- data.statistics={matches=10,wins=3,eliminations=42,deaths=17}
+ data.statistics={matches=10,wins=3,eliminations=42,deaths=17,rating=1200,rated=3}
  data.operationSessions={"old"};data.operationIds={old=7};data.receiptIds={receipt=true}
  -- Valid unrelated save data can exceed the economy rules' narrower copy bounds.
  data.extensions={kept={description=string.rep("x",600),nested={a={b={c={d={e={value=true}}}}}}}}

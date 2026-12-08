@@ -425,17 +425,20 @@
     "withdrawal_forfeits_final_bonuses": true
   },
   "bots": {
-    "rookie_mix": {
-      "rookie": 0.85,
-      "regular": 0.15,
-      "experienced": 0.0
+    "rating_comment": "Pilot rating (Alan 2026-12-08, docs/decisions/2026-12-08-bots-at-players-skill.md): every fold and every finishing place is a duel scored against the other plane's rating (Elo, scale 400). A new player's fights move it by the _new numbers, easing to _settled over settle_matches counted matches. Bot level = 1 + (rating - start) / points_per_level, 1 to 4. Each bot draws its skill as it takes a seat or comes back after a fold: the room's average bot level minus below_average, plus or minus spread at random, rounded to a tier; a room with a beginner never gets veterans or aces.",
+    "rating": {
+      "tier_ratings": { "rookie": 1000, "regular": 1200, "experienced": 1400, "ace": 1600 },
+      "start": 1000,
+      "points_per_level": 200,
+      "scale": 400,
+      "fold_k_new": 16,
+      "fold_k_settled": 6,
+      "place_k_new": 4,
+      "place_k_settled": 1.5,
+      "settle_matches": 30,
+      "below_average": 0.25,
+      "spread": 0.5
     },
-    "regular_mix": {
-      "rookie": 0.0,
-      "regular": 0.85,
-      "experienced": 0.15
-    },
-    "experienced_cap_per_team_or_ffa": 1,
     "rookie_qualifying_matches": 5,
     "qualification_active_seconds": 120,
     "qualification_combat_or_objective_events": 3,

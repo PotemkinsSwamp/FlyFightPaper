@@ -26,7 +26,7 @@ local function result(inputValue)
 	return value
 end
 local function countProfiles(rows)
-	local counts = { rookie = 0, regular = 0, experienced = 0 }
+	local counts = { rookie = 0, regular = 0, experienced = 0, ace = 0 }
 	for _, row in ipairs(rows) do counts[row.profileName] += 1 end
 	return counts
 end
@@ -40,9 +40,10 @@ function Spec.run()
 	end)
 
 	test("BR01 seeded recipes repeat, while independent seeds vary", function()
-		local first = result(input("rookie", "FFA", { human("h1") }, {}, 17029))
-		local same = result(input("rookie", "FFA", { human("h1") }, {}, 17029))
-		local changed = result(input("rookie", "FFA", { human("h1") }, {}, 17030))
+		local function at(seed) local row = input("regular", "FFA", { human("h1") }, {}, seed); row.roomLevel = 2; return row end
+		local first = result(at(17029))
+		local same = result(at(17029))
+		local changed = result(at(17030))
 		assert(#first.botAdds == 11 and #same.botAdds == 11 and first.actorCount == 12)
 		for index, row in ipairs(first.botAdds) do
 			assert(row.profileName == same.botAdds[index].profileName)
@@ -59,55 +60,33 @@ function Spec.run()
 		assert(changedRecipe)
 	end)
 
-	test("BR02 configured mix probabilities hold across seeds and small populations", function()
-		assert(config.bots.rookie_mix.rookie == 0.85 and config.bots.rookie_mix.regular == 0.15
-			and config.bots.rookie_mix.experienced == 0)
-		assert(config.bots.regular_mix.regular == 0.85 and config.bots.regular_mix.experienced == 0.15)
-		local rookieRegular, regularExperienced = 0, 0
-		local fullRookieRegular, fullRegularExperienced = 0, 0
-		for seed = 1, 1000 do
-			local novice = result(input("rookie", "FFA", { human("h1") }, {}, seed))
-			local noviceSmall = result(input("rookie", "FFA", { human("h1"), human("h2") }, {}, seed))
-			assert(countProfiles(novice.botAdds).experienced == 0)
-			assert(#noviceSmall.botAdds == 10)
-			local singleNoviceVacancy = result(input("rookie", "FFA",
-				{ human("a"), human("b"), human("c"), human("d"), human("e"), human("f"), human("g"), human("h"), human("i"), human("j"), human("k") }, {}, seed))
-			local singleRegularVacancy = result(input("regular", "FFA",
-				{ human("a"), human("b"), human("c"), human("d"), human("e"), human("f"), human("g"), human("h"), human("i"), human("j"), human("k") }, {}, seed))
-			if singleNoviceVacancy.botAdds[1].profileName == "regular" then rookieRegular += 1 end
-			if singleRegularVacancy.botAdds[1].profileName == "experienced" then regularExperienced += 1 end
-			if seed <= 200 then
-				local rookieFull = result(input("rookie", "FFA", {}, {}, seed))
-				local regularFull = result(input("regular", "FFA", {}, {}, seed))
-				assert(#rookieFull.botAdds == 12 and #regularFull.botAdds == 12)
-				local rookieCounts, regularCounts = countProfiles(rookieFull.botAdds), countProfiles(regularFull.botAdds)
-				assert(rookieCounts.experienced == 0 and regularCounts.experienced <= 1)
-				fullRookieRegular += rookieCounts.regular
-				fullRegularExperienced += regularCounts.experienced
-			end
+	test("BR02 bots draw around the room's level, a little below; a beginner keeps veterans and aces out", function()
+		local counts = { rookie = 0, regular = 0, experienced = 0, ace = 0 }
+		for seed = 1, 100 do
+			local fresh = result(input("rookie", "FFA", { human("h1") }, {}, seed))
+			assert(countProfiles(fresh.botAdds).rookie == 11) -- nobody rated yet: level 1
+			local strong = input("regular", "FFA", { human("h1") }, {}, seed)
+			strong.roomLevel = 4
+			for name, n in pairs(countProfiles(result(strong).botAdds)) do counts[name] += n end
+			strong.beginners = true
+			local capped = countProfiles(result(strong).botAdds)
+			assert(capped.regular == 11, "a beginner in the room: no veterans or aces")
 		end
-		assert(rookieRegular >= 110 and rookieRegular <= 190, "rookie 15% sample outside tolerance: " .. rookieRegular)
-		assert(regularExperienced >= 110 and regularExperienced <= 190,
-			"regular 15% sample outside tolerance: " .. regularExperienced)
-		assert(fullRookieRegular >= 300 and fullRookieRegular <= 420,
-			"full rookie 15% mix outside tolerance: " .. fullRookieRegular)
-		assert(fullRegularExperienced >= 130 and fullRegularExperienced <= 200,
-			"full regular capped mix outside tolerance: " .. fullRegularExperienced)
+		-- level 4: a quarter veterans, three quarters aces
+		assert(counts.rookie == 0 and counts.regular == 0)
+		assert(counts.ace >= 750 and counts.ace <= 900, "ace share outside tolerance: " .. counts.ace)
 	end)
 
-	test("BR03 TDM and CONTROL both balance teams and cap experienced bots per team", function()
+	test("BR03 TDM and CONTROL both balance teams", function()
 		for _, mode in ipairs({ "TDM", "CONTROL" }) do
 			local actors = { human("a", "team:1"), human("b", "team:2"), human("c", "team:1"), human("d", "team:2") }
 			local planned = result(input("regular", mode, actors, {}, 777))
-			local experienced = { ["team:1"] = 0, ["team:2"] = 0 }
 			local teams = { ["team:1"] = 0, ["team:2"] = 0 }
 			for _, actor in ipairs(actors) do teams[actor.teamId] += 1 end
 			for _, row in ipairs(planned.botAdds) do
 				teams[row.teamId] += 1
-				if row.profileName == "experienced" then experienced[row.teamId] += 1 end
 			end
 			assert(teams["team:1"] == teams["team:2"] and #planned.botAdds == 8)
-			assert(experienced["team:1"] <= 1 and experienced["team:2"] <= 1)
 		end
 		for _, mode in ipairs({ "TDM", "CONTROL" }) do
 			local solo = result(input("regular", mode, { human("solo", "team:1") }, {}, 44))
@@ -119,15 +98,15 @@ function Spec.run()
 		assert(humanJoin.admission.teamId == "team:2")
 	end)
 
-	test("BR04 invalid existing novice profile and experienced cap fail closed", function()
-		local novice = Rules.plan(input("rookie", "FFA", { human("h"), bot("veteran", "experienced") }, {}, 10))
-		assert(novice == nil)
-		for _, mode in ipairs({ "TDM", "CONTROL" }) do
-			local actors = { human("a", "team:1"), bot("x", "experienced", "team:1"),
-				bot("y", "experienced", "team:1") }
-			local rejected = Rules.plan(input("regular", mode, actors, {}, 9))
-			assert(rejected == nil)
+	test("BR04 a bad room level or beginners flag fails closed", function()
+		for _, level in ipairs({ 0, 4.5, 0 / 0, "2" }) do
+			local bad = input("regular", "FFA", { human("h") }, {}, 10)
+			bad.roomLevel = level
+			assert(Rules.plan(bad) == nil)
 		end
+		local bad = input("regular", "FFA", { human("h") }, {}, 10)
+		bad.beginners = "yes"
+		assert(Rules.plan(bad) == nil)
 	end)
 
 	test("BR05 refill preserves existing profile and consumes caller monotonic serial", function()

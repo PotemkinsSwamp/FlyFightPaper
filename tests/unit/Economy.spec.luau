@@ -185,7 +185,7 @@ function Spec.run()
 		p.settings = { music = 0.25, sound = 0.5, sensitivity = 2, reducedShake = true, quality = "Low", crosshairColor = "red", crosshairSize = "Large" }
 		p.boosts = { paperSeconds = 31.5, xpSeconds = 7200, permanentPaper = true, permanentXP = true }
 		p.qualification = { count = 2, history = { first = true, second = true } }
-		p.statistics = { matches = 14, wins = 5, eliminations = 60, deaths = 20 }
+		p.statistics = { matches = 14, wins = 5, eliminations = 60, deaths = 20, rating = 1200, rated = 3 }
 		p.operationIds = { old = 12 }; p.operationSessions = { "old" }; p.receiptIds = { receipt = true }
 		p.extensions = { cosmetics = { skin = "kept" } }; p.refolds = {}
 		assert(Schema.validate(p, catalog))

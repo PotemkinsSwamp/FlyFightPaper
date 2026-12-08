@@ -130,6 +130,7 @@ function Match:join(options)
         p = { key = options.key, userId = options.userId, controllerType = options.controllerType, mockOnly = studioMock,
             displayName = options.displayName or "Pilot",
             priorQualifyingMatches = prior, kills = 0, assists = 0, deaths = 0, streak = 0, bestStreak = 0,
+            foldRatings = {}, deathRatings = {}, -- the pilot rating's duels (setRating, PilotRating)
             damage = 0, contribution = 0, propPoints = 0, targetPoints = 0,
             objectiveSeconds = 0, objectiveEvents = 0, zoneEvents = 0, zoneFolds = 0,
             activeSeconds = 0, qualifyingEvents = 0, qualified = false, forfeited = false,
@@ -140,6 +141,11 @@ function Match:join(options)
     p.actorId, p.present, p.connected, p.sample, p.activityUntil = options.actorId, true, true, nil, self.now
     r.actorKeys[options.actorId] = p.key
     return true, detached({ matchId = r.id, participantKey = p.key, teamId = p.teamId })
+end
+-- This life's pilot rating (PilotRating, Alan 2026-12-08): a human's from their save, a bot's from its tier.
+function Match:setRating(key, rating)
+    local p = self.round and self.round.participants[key]
+    if p and Rules.finite(rating) then p.rating = rating end
 end
 -- Maps immutable damage identities, including prior actors/lives, back to retained participant history.
 -- Composition-only synchronous reservation. Validation runs on a private admission draft,
@@ -369,6 +375,11 @@ function Match:consumeCombat(event)
         end
         if killer and killer ~= victim then
             killer.kills += 1
+            -- A fold is a duel for the pilot rating; a crash (no killer) is not. At most 200 a match each.
+            if killer.rating and victim.rating and event.reason ~= "fresh_plane" and event.reason ~= "round_end" then
+                if #killer.foldRatings < 200 then table.insert(killer.foldRatings, victim.rating) end
+                if #victim.deathRatings < 200 then table.insert(victim.deathRatings, killer.rating) end
+            end
             -- Missions' "folds in the zone": the folder or the victim was inside it (Airspace only).
             if zone and (victimInZone or Rules.inZone(killer.sample and killer.sample.position, zone)) then killer.zoneFolds += 1 end
             local killerBounds = r.lifeBounds[binding(event.killer)]

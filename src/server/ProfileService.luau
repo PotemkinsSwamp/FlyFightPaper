@@ -693,6 +693,11 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 	elseif op.kind=="statistics" then
 		if type(op.deltas)~="table" then return nil,"invalid_statistics" end
 		for k,n in pairs(op.deltas) do if p.statistics[k]==nil then return nil,"invalid_statistic" end; local value=safeAdd(p.statistics[k],n); if not value then return nil,"overflow" end; p.statistics[k]=value end
+		-- The pilot rating's change from this counted match (PilotRating, Alan 2026-12-08): signed, so not a delta.
+		if op.rating~=nil then
+			if type(op.rating)~="number" or op.rating%1~=0 or math.abs(op.rating)>1000 then return nil,"invalid_rating" end
+			p.statistics.rating=math.clamp(p.statistics.rating+op.rating,0,4000);p.statistics.rated+=1
+		end
 		result={type="StatisticsApplied"}
 	end
 	if err then return nil,err.code end

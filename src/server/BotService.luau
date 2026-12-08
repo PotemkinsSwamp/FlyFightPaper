@@ -12,6 +12,7 @@ local Landing=require(Root.Shared.ServiceRules)
 local DuctRules=require(Root.Shared.DuctRules)
 local Course=require(Root.Shared.TrainingCourse)
 local Tactics=require(Root.Shared.BotTactics)
+local Rating=require(Root.Shared.PilotRating)
 local Service={};Service.__index=Service
 -- Combat Training's Pals (p.pal, set by RoundRuntime:lesson): they only fight while their player has been flying
 -- for 2 seconds (Alan: smooth after a crash), so a player back from a crash isn't jumped on takeoff.
@@ -195,11 +196,39 @@ function Service:weaponFor(p)
 end
 function Service.new(flight,combat)
  local self=setmetatable({flight=flight,combat=combat,routes=Routes.new(flight),brains={},serial=0,mixed={}},Service)
+ flight.botRedeal=function(p) self:redeal(p) end
  task.spawn(function() self.routes:buildTown() end) -- the town's low ways and holes, a few ms a frame
  Players.PlayerAdded:Connect(function() self:fill() end);Players.PlayerRemoving:Connect(function() task.defer(function() self:fill() end) end)
  self:fill()
  Run.PreSimulation:Connect(function(dt)local start=os.clock();self:step(dt);self.lastWorkMs=(os.clock()-start)*1000 end)
  Service.active=self;return self
+end
+-- The room's average bot level (PilotRating, Alan 2026-12-08): every player in the server with a rating (RoundRuntime
+-- puts it on the Player and keeps it current); bots don't count. Worked out fresh each time, so it follows players
+-- joining, leaving and finishing matches. beginners: someone in the room has under 5 counted matches.
+function Service:room()
+ local total,count,beginners=0,0,false
+ for _,player in ipairs(Players:GetPlayers()) do
+  local rating=player:GetAttribute("PilotRating")
+  if type(rating)=="number" then total+=Rating.level(rating);count+=1 end
+  if player:GetAttribute("PilotBeginner")==true then beginners=true end
+ end
+ return count>0 and total/count or 1,beginners
+end
+-- Studio: the room's level and its bots' skills, shown on the Dev menu's "Your bot level" row.
+function Service:showMix()
+ if not Run:IsStudio() then return end
+ local n={rookie=0,regular=0,experienced=0,ace=0}
+ for _,p in pairs(self.flight.pilots) do if p.kind=="bot" and not p.foeOf and n[p.tier] then n[p.tier]+=1 end end
+ Root:SetAttribute("DevBotMix",string.format("room %.1f: %d R, %d Reg, %d Vet, %d Ace",self:room(),n.rookie,n.regular,n.experienced,n.ace))
+end
+-- A bot coming back after a fold takes a fresh skill from the room as it is now, with that skill's builds.
+function Service:redeal(p)
+ if p.foeOf or p.drill or p.pal or self.mixed[p.id] or (Run:IsStudio() and workspace:GetAttribute("DevBotTier")) then return end
+ local room,beginners=self:room()
+ local tier=Rating.botTier(room,math.random(),beginners)
+ if tier~=p.tier then p.tier=tier;p.loadout,p.loadoutName=Builds.pick(tier,math.random(1,1000)) end
+ task.defer(function() self:showMix() end)
 end
 function Service:fill()
  if self.flight.active==false or self.flight.tutorialRoom then return end
@@ -222,7 +251,8 @@ function Service:fill()
  end
  local actors=self.flight:rosterActors()
  local eligibility=self.eligibility or "rookie"
- local plan=assert(Roster.plan({eligibility=eligibility,serverClass=eligibility,seed=Config.world.seed,mode=self.mode or "FFA",config=Config,actors=actors,pendingHumanQueue={},botIdentitySerial=self.serial+1}))
+ local room,beginners=self:room()
+ local plan=assert(Roster.plan({eligibility=eligibility,serverClass=eligibility,seed=Config.world.seed,mode=self.mode or "FFA",config=Config,actors=actors,pendingHumanQueue={},botIdentitySerial=self.serial+1,roomLevel=room,beginners=beginners}))
  for _,row in ipairs(plan.botAdds) do
   -- Studio only: workspace DevBotTier sets every bot's skill, for measuring matches (e.g. all veterans as stand-ins
   -- for real players, Alan 2026-11-08).
@@ -241,12 +271,9 @@ function Service:fill()
   local loadout,build=Builds.pick(tier,pick)
   local p=self.flight:add(nil,{id=row.actorKey,name=row.displayName,tier=tier,loadout=loadout,loadoutName=build,tally=true})
   if not p then break end
-  if p.tier=="experienced" and p.team and not workspace:GetAttribute("DevBotTier") then
-   local experienced=0;for _,other in pairs(self.flight.pilots) do if other.team==p.team and other.tier=="experienced" then experienced+=1 end end
-   if experienced>1 then p.tier="regular";self:reset(p) end
-  end
   count+=1
  end
+ self:showMix()
 end
 function Service:reset(p)
  local random=Random.new(1709+p.seat*37+self.serial*101)

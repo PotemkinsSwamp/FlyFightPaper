@@ -5,12 +5,13 @@ local Playtime = require(script.Parent.PlaytimeRules)
 local Missions = require(script.Parent.Missions)
 local Looks = require(script.Parent.LooksRules)
 local Emotes = require(script.Parent.EmoteRules)
+local Rating = require(script.Parent.PilotRating)
 local EconomyConfig = require(script.Parent.Parent.Generated.Economy)
 local Config = require(script.Parent.Parent.Generated.Server)
 local Gameplay = require(script.Parent.Parent.Generated.Gameplay)
 local TouchLayout = require(script.Parent.TouchLayout)
 local KeyBinds = require(script.Parent.KeyBinds)
-local Schema = { VERSION = 20, MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
+local Schema = { VERSION = 21, MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
 	MAX_DEPTH = Config.schema.max_depth, MAX_OPERATION_ID = Config.schema.max_id_bytes,
 	-- ponytail: the thanked-friends list keeps every id so each friend pays once; 200 (40 rounds of chests, Roblox's
 	-- old friend limit) keeps it ~10 KB and 200 entries of the save's caps. Past it no more inviter chests; a count +
@@ -148,7 +149,7 @@ function Schema.defaults(catalog)
 		presets = {}, rangePresets = {}, rangeSlot = 1, settings = { music = 1, sound = 1, sensitivity = 1, reducedShake = false, quality = "High", crosshairColor = "blue", crosshairSize = "Medium", matchTips = true, autoFire = true, speedMatch = true, launchThrow = true },
 		qualification = { count = 0, history = {} }, boosts = { paperSeconds = 0, xpSeconds = 0, permanentPaper = false, permanentXP = false },
 		dailyGift = { next = 1, lastDay = -1, playedDay = -1, freeSaveDay = 0 }, playtime = Playtime.fresh(-1), seenAt = 0, tallyMarks = 0, starterPack = { offeredAt = 0, bought = false }, firstBuys = {}, buysToday = { day = -1, count = 0 }, doubleLocks = {},
-		statistics = { matches = 0, wins = 0, eliminations = 0, deaths = 0 }, operationIds = {}, operationSessions = {}, receiptIds = {}, giftIds = {}, lessons = {}, friends = emptyFriends() }
+		statistics = { matches = 0, wins = 0, eliminations = 0, deaths = 0, rating = Gameplay.bots.rating.start, rated = 0 }, operationIds = {}, operationSessions = {}, receiptIds = {}, giftIds = {}, lessons = {}, friends = emptyFriends() }
 	for i = 1, Gameplay.menus.saved_loadouts do
 		p.presets[i] = { name = "Loadout " .. i, loadout = catalog:starterLoadout() }
 		p.rangePresets[i] = { name = "Range " .. i, loadout = catalog:starterLoadout() }
@@ -255,7 +256,7 @@ function Schema.validate(record, catalog)
 		local historyCount=0; for id, yes in pairs(p.qualification.history) do assert(Schema.id(id) and yes==true, "invalid_history"); historyCount+=1 end
 		assert(historyCount==p.qualification.count, "qualification_count_mismatch")
 		for lesson, done in pairs(p.lessons) do assert(Schema.LESSONS[lesson] and done==true, "invalid_lesson") end
-		exact(p.statistics, {matches=1,wins=1,eliminations=1,deaths=1}); for _, n in pairs(p.statistics) do assert(integer(n), "invalid_statistic") end
+		exact(p.statistics, {matches=1,wins=1,eliminations=1,deaths=1,rating=1,rated=1}); for _, n in pairs(p.statistics) do assert(integer(n), "invalid_statistic") end
 		if p.lease then exact(p.lease,{nonce=1,generation=1,expires=1}); assert(Schema.nonce(p.lease.nonce) and integer(p.lease.generation) and p.lease.generation>0 and p.lease.generation==p.generation and type(p.lease.expires)=="number" and p.lease.expires>=0, "invalid_lease") end
 		assert(#p.operationSessions<=Config.profiles.session_id_history,"operation_session_cap")
 		local sessions={}
@@ -378,6 +379,13 @@ function Schema.migrate(record, catalog)
 		if type(p.dailyGift)~="table" then return nil,"missing_table" end
 		p.dailyGift.playedDay=-1;p.dailyGift.freeSaveDay=0;p.seenAt=0;p.tallyMarks=0
 		p.schemaVersion=20
+	end
+	if p.schemaVersion==20 then
+		-- The pilot rating (Alan 2026-12-08): an old save starts from its lifetime folds per death (PilotRating.seed).
+		local st=p.statistics
+		if type(st)~="table" or type(st.eliminations)~="number" or type(st.deaths)~="number" then return nil,"missing_table" end
+		st.rating=Rating.seed(st.eliminations,st.deaths);st.rated=0
+		p.schemaVersion=21
 	end
 	if p.schemaVersion==Schema.VERSION and type(p.emotes)=="table" then
 		p.emotes.leader=Emotes.worn(p.emotes,"leader")

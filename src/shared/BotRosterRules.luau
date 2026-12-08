@@ -1,11 +1,11 @@
 -- Pure server-side roster planning. Inputs are trusted server summaries only.
 -- Callers own persistence, actor creation/removal, routing, and monotonic bot identity allocation.
+local Rating = require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper").Shared.PilotRating)
 local Rules = {}
 
 Rules.MAX_ACTORS = 12
 Rules.MAX_PENDING_HUMANS = 64
 local UINT32 = 4294967296
-local PROFILE_NAMES = { "rookie", "regular", "experienced" }
 local PRESETS = {
 	"paper_pilot_skywright_v1", "paper_pilot_cloudtail_v1",
 	"paper_pilot_inkwing_v1", "paper_pilot_foldcrest_v1",
@@ -52,7 +52,6 @@ local function validMode(mode)
 end
 
 local function validProfile(profile)
-	-- "ace" is never planned (no mix has it): only Studio measuring matches add Aces (DevBotTier).
 	return profile == "rookie" or profile == "regular" or profile == "experienced" or profile == "ace"
 end
 
@@ -67,9 +66,12 @@ local function validate(input)
 		or type(input.config.avatar_display) ~= "table" or type(input.config.avatar_display.bot_cast) ~= "table" then
 		return nil, "gameplay_config_required"
 	end
-	local maximum = input.config.world.maximum_actors
-	local configuredCap = input.config.bots.experienced_cap_per_team_or_ffa
-	if maximum ~= Rules.MAX_ACTORS or configuredCap ~= 1 then return nil, "unsupported_roster_config" end
+	if input.config.world.maximum_actors ~= Rules.MAX_ACTORS then return nil, "unsupported_roster_config" end
+	-- The room's average bot level (PilotRating) and whether a beginner is in it; a room with nobody yet plans at 1.
+	if input.roomLevel ~= nil and (type(input.roomLevel) ~= "number" or not (input.roomLevel >= 1 and input.roomLevel <= 4)) then
+		return nil, "invalid_room_level"
+	end
+	if input.beginners ~= nil and type(input.beginners) ~= "boolean" then return nil, "invalid_beginners" end
 	local actorCount = denseLength(input.actors, Rules.MAX_ACTORS)
 	if actorCount == nil then return nil, "actors_must_be_dense_and_at_most_12" end
 	local pendingCount = denseLength(input.pendingHumanQueue, Rules.MAX_PENDING_HUMANS)
@@ -77,7 +79,6 @@ local function validate(input)
 
 	local actorKeys, humanKeys, names, botNames = {}, {}, {}, {}
 	local counts = { ["team:1"] = 0, ["team:2"] = 0 }
-	local experiencedByGroup = {}
 	for index = 1, actorCount do
 		local actor = input.actors[index]
 		if type(actor) ~= "table" or type(actor.key) ~= "string" or #actor.key < 1 or #actor.key > 80
@@ -111,19 +112,8 @@ local function validate(input)
 				for _, preset in ipairs(PRESETS) do if actor.avatarPresetId == preset then presetKnown = true end end
 				if not presetKnown then return nil, "invalid_existing_bot_preset" end
 			end
-			if input.serverClass == "rookie" and actor.profileName == "experienced" then
-				return nil, "existing_rookie_roster_has_experienced_bot"
-			end
-			if actor.profileName == "experienced" then
-				local group = input.mode == "FFA" and "ffa" or actor.teamId
-				experiencedByGroup[group] = (experiencedByGroup[group] or 0) + 1
-			end
 		end
 	end
-	for _, count in pairs(experiencedByGroup) do
-		if count > configuredCap then return nil, "existing_experienced_cap_exceeded" end
-	end
-
 	local pendingSeen = {}
 	for index = 1, pendingCount do
 		local queued = input.pendingHumanQueue[index]
@@ -132,8 +122,7 @@ local function validate(input)
 		if not integer(queued.arrivalOrder, 0, 2147483647) then return nil, "invalid_arrival_order" end
 		pendingSeen[queued.userKey] = true
 	end
-	return { actorCount = actorCount, pendingCount = pendingCount, counts = counts,
-		experiencedByGroup = experiencedByGroup, names = names, actorKeys = actorKeys }
+	return { actorCount = actorCount, pendingCount = pendingCount, counts = counts, names = names, actorKeys = actorKeys }
 end
 
 local function queuedOrder(input)
@@ -181,24 +170,10 @@ local function teamForHuman(input, counts, userKey)
 	return hash(input.seed, "human-team:" .. userKey) % 2 == 0 and "team:1" or "team:2"
 end
 
-local function profileFor(input, group, serial, experiencedByGroup)
-	local mix = input.config.bots[input.eligibility == "rookie" and "rookie_mix" or "regular_mix"]
-	if type(mix) ~= "table" then return nil end
-	local sample = hash(input.seed, "profile:" .. tostring(serial)) % 100000
-	local profile, cumulative = nil, 0
-	for _, name in ipairs(PROFILE_NAMES) do
-		local weight = mix[name]
-		if type(weight) ~= "number" or weight ~= weight or weight == math.huge or weight == -math.huge
-			or weight < 0 or weight > 1 then return nil end
-		cumulative += weight * 100000
-		if profile == nil and sample < cumulative then profile = name end
-	end
-	if math.abs(cumulative - 100000) > 0.01 or not profile then return nil end
-	if input.eligibility == "rookie" and profile == "experienced" then return nil end
-	if profile == "experienced" and (experiencedByGroup[group] or 0) >= input.config.bots.experienced_cap_per_team_or_ffa then
-		return "regular"
-	end
-	return profile
+-- Each bot's skill: drawn around the room's level, a little below (Alan 2026-12-08, PilotRating.botTier).
+local function profileFor(input, serial)
+	local sample = (hash(input.seed, "profile:" .. tostring(serial)) % 100000) / 100000
+	return Rating.botTier(input.roomLevel or 1, sample, input.beginners == true)
 end
 
 -- plan(input) returns additions only. Required fields include trusted eligibility/serverClass,
@@ -231,16 +206,13 @@ function Rules.plan(input)
 		local actorKey = "bot-roster:" .. tostring(serial)
 		if checked.actorKeys[actorKey] then return nil, "bot_identity_serial_collision" end
 		local teamId = teamForBot(input, checked.counts, seat)
-		local group = input.mode == "FFA" and "ffa" or teamId
-		local profile = profileFor(input, group, serial, checked.experiencedByGroup)
-		if not profile then return nil, "invalid_profile_mix" end
+		local profile = profileFor(input, serial)
 		local displayName, avatarPresetId = newIdentity(input, checked.names, serial)
 		if not displayName then return nil, "fictional_name_pool_exhausted" end
 		checked.actorKeys[actorKey] = true
 		table.insert(botAdds, { actorKey = actorKey, identitySerial = serial, profileName = profile,
 			displayName = displayName, avatarPresetId = avatarPresetId, teamId = teamId })
 		if teamId then checked.counts[teamId] += 1 end
-		if profile == "experienced" then checked.experiencedByGroup[group] = (checked.experiencedByGroup[group] or 0) + 1 end
 		seat += 1
 	end
 	local waiting = {}

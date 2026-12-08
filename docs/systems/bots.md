@@ -12,6 +12,13 @@ target through a hole (`hole_follow_chance`, 90/70/45/20%); cruising picks low p
 open air to plan again; each bot has its own route habits. Bots are low over the town about a quarter of the time; real
 town crashes about 1.3 a match (most bot-match "crashes" are rams, the rammer quirk). Alan approved it from a
 before/after video (2026-11-25). Dev menu: **High-level bots** fills the lobby with Regulars, Veterans and Aces; **ace bots** (Old, Studio) every bot a veteran or an ace.
+**Skill follows the players** (2026-12-08, [decision](../decisions/2026-12-08-bots-at-players-skill.md),
+`PilotRating`): every player has a hidden pilot rating from every fold, death and finishing place, each scored against
+the other plane's rating. The server keeps the room's average bot level (`BotService:room`, from the `PilotRating`
+attribute RoundRuntime puts on each Player); each bot draws its tier a little below it as it takes a seat and again
+each time it comes back after a fold (`BotService:redeal`, with that tier's builds). A room with a beginner gets no
+veterans or aces; Aces play in real rooms. Dev > Bots > **Your bot level** (Studio) plays at level 1, 2.5 or 4 and
+shows the room's mix. Replaces the fixed 85/15 mixes and the one-veteran cap below.
 Bots fly at their plane's full top speed, like a player ([decision](../decisions/2026-11-07-bots-fly-full-speed.md)); skill
 changes how hard they turn and pitch (`turn_factor`) and how they brake.
 **Planes** ([decision](../decisions/2026-11-08-unlock-ladder-and-bot-builds.md)): rookies fly the level-1 presets (Fighter,
@@ -77,7 +84,7 @@ heavy-plane clearance. Local avoidance handles swept lookahead; do not repurpose
 without free-flight adaptation. Profiles change reaction time, aim error and planning, never hidden stats.
 Use smooth correlated aim error and varied route/personality selection, not per-frame random twitching.
 
-Initial novice mix 85% Rookie/15% Regular, no Experienced. Regular fill 85% Regular/15% Experienced with maximum
+*(Replaced 2026-12-08: skill now follows the room's pilot ratings, see above.)* Initial novice mix 85% Rookie/15% Regular, no Experienced. Regular fill 85% Regular/15% Experienced with maximum
 one Experienced per team or per FFA. Sample sensibly for small populations. No adaptive difficulty by payer,
 age, purchase prompt, current rank, or a desired forced loss. Occasional bot wins are possible; measure
 systematic dominance, do not remove real scores or force crashes when bots lead.
@@ -116,6 +123,7 @@ invulnerable debug bots or target-board practice.
 | `src/shared/BotBuilds.luau` | Bot planes per skill tier |
 | `src/shared/BotTactics.luau` | Each build's trick, where a bot brakes or holds off, when it steals a damaged plane |
 | `src/shared/BotRosterRules.luau` | How many bots, which skill, and which cast name each takes |
+| `src/shared/PilotRating.luau` | The pilot rating: each counted match's change, rating to bot level, a bot's tier from the room's level, old saves' first guess. Test: `tests/unit/PilotRating.spec.luau` |
 | `src/server/AvatarService.luau` | Seated avatars at desks (none for lesson planes: Pals and practice targets, Alan 2026-10-22), bot looks (`Service.look`) |
 | `src/shared/AvatarLook.luau` | Takes the body's 3D clothing (jackets, sweaters, shirts, pants, shorts, skirts) off every avatar our game builds, players and bots, so emotes can be seen; hair, shoes, hats and the body stay ([decision](../decisions/2026-11-25-3d-clothing-comes-off.md)). Test: `tests/unit/AvatarLook.spec.luau` |
 | `src/server/Matchmaking.luau, src/server/MatchmakingAdapter.luau` | Rookie or regular servers, transfers |

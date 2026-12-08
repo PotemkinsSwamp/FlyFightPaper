@@ -77,6 +77,10 @@ function Telemetry.match(player, summary, place, level, extra)
 	end
 	for how, n in s.deaths or {} do Telemetry.event(player, "Deaths", n, "Cause - " .. how, mode) end
 	for zone, seconds in s.zones or {} do Telemetry.event(player, "ZoneSeconds", math.floor(seconds), "Zone - " .. zone, mode) end
+	-- The pilot rating (PilotRating): the player's bot level and the room's average, in tenths (25 = level 2.5).
+	if extra.pilotLevel then
+		Telemetry.event(player, "PilotLevel", math.round(extra.pilotLevel * 10), mode, "Room " .. math.round((extra.roomLevel or 1) * 2) / 2)
+	end
 	if extra.friends then Telemetry.event(player, "Friends", extra.friends, "Step - played with a friend") end
 	for state, seconds in s.states or {} do Telemetry.event(player, "StateSeconds", math.floor(seconds), "State - " .. state, mode) end
 	local l = extra.loadout

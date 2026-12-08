@@ -23,6 +23,7 @@ local Schema=require(Root.Shared.ProfileSchema)
 local Missions=require(Root.Shared.Missions)
 local Playtime=require(Root.Shared.PlaytimeRules)
 local Ranks=require(Root.Shared.Ranks)
+local Rating=require(Root.Shared.PilotRating)
 local WALL_GRACE_SECONDS=2 -- ponytail: a fixed grace; move to config/gameplay.json if it needs tuning
 local Runtime={};Runtime.__index=Runtime
 function Runtime.new(flight,combat,bots,profiles,commerce)
@@ -75,6 +76,15 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   end
   if action=="join" then self:join(player)
   elseif action=="doubleMatch" then self:doubleMatch(player)
+  elseif action=="devPilotLevel" and Run:IsStudio() and player:GetAttribute("Dev")==true then
+   -- Studio: play at bot level 1, 2.5 or 4, then the saved one again (pilotRating). The bots are dealt again at once.
+   local now=player:GetAttribute("DevPilotLevel")
+   player:SetAttribute("DevPilotLevel",now==nil and 1 or now==1 and 2.5 or now==2.5 and 4 or nil)
+   local profile=self.profiles:view(player);if profile then self:pilotRating(player,profile) end
+   for _,other in pairs(table.clone(self.flight.pilots)) do
+    if other.kind=="bot" and not other.foeOf then self.flight:remove(other,"vacancy");self.bots.brains[other.id]=nil end
+   end
+   self.bots:fill()
   elseif action=="devMode" and player:GetAttribute("Dev")==true and (MatchRules.mode(value) or value=="NEXTSPOT") then
    -- Studio test mode: the next round uses this mode, and a running round ends now so the switch is quick.
    -- "NEXTSPOT" (Alan 2026-10-16): Airspace with the zone held still; each click moves it to the next spot, so every
@@ -340,6 +350,7 @@ function Runtime:bind(p)
  end
  p.identity={actorId=p.id,lifeId=tostring(p.life),participationId=p.id,matchId=self.engine.round.id,teamId=p.team}
  assert(self.engine:lifeStarted(p.identity))
+ self.engine:setRating(p.id,p.kind=="bot" and Rating.tierRating(p.tier) or prior and self:pilotRating(p.player,prior))
  p.model:SetAttribute("Team",p.team or "")
  local text=p.body.PilotName:FindFirstChildOfClass("TextLabel")
  local level,prestige=Ranks.pilot(p);local badge=text:FindFirstChild("RankBadge")
@@ -516,10 +527,21 @@ function Runtime:firstJoin(player)
   local deadline=os.clock()+30
   while player.Parent and not self.profiles:view(player) and os.clock()<deadline do task.wait(.5) end
   local profile=self.profiles:view(player)
-  if profile then self:firstMinutes(player,2,profile.statistics.matches) end
+  if profile then self:firstMinutes(player,2,profile.statistics.matches);self:pilotRating(player,profile) end
   if profile then self:inviteChest(player,by,profile) end
   self.matchmaking:arrived(player)
  end)
+end
+-- The player's pilot rating (PilotRating, Alan 2026-12-08), put on the Player so BotService can keep the room's
+-- average bot level as players come and go; PilotBeginner: under 5 counted matches, so no veterans or aces in the room.
+-- Studio: DevPilotLevel (Dev > Match) plays at that bot level instead of the saved one.
+function Runtime:pilotRating(player,profile)
+ local rating=profile.statistics.rating
+ local dev=Run:IsStudio() and player:GetAttribute("DevPilotLevel")
+ if type(dev)=="number" then rating=Config.bots.rating.start+(dev-1)*Config.bots.rating.points_per_level end
+ player:SetAttribute("PilotRating",rating)
+ player:SetAttribute("PilotBeginner",type(dev)~="number" and profile.qualification.count<Config.bots.rookie_qualifying_matches)
+ return rating
 end
 -- An invited player's chest on the main menu (Alan 2026-11-30, pick B; client InviteWelcome): while it waits for their
 -- first real match, InviteChest = the friend's name and InviteFace = their id (ProfileRuntime clears them when the chest
@@ -935,10 +957,22 @@ function Runtime:queueSettlement()
     local plane=self.flight.byId and self.flight.byId[row.actorId]
     pcall(Telemetry.match,finisher,summary,table.find(r.result.participants,row),profile and EconomyRules.levelForXP(profile.xpMilli),
      {stats=self.missionStats and self.missionStats[row.key],loadout=plane and plane.loadout,count=#r.result.participants,humans=humans,
-      friends=self.friendCounts and self.friendCounts[row.key] and self.friendCounts[row.key].count,bestCombo=row.bestCombo or 0})
+      friends=self.friendCounts and self.friendCounts[row.key] and self.friendCounts[row.key].count,bestCombo=row.bestCombo or 0,
+      pilotLevel=row.rating and Rating.level(row.rating),roomLevel=self.bots:room()})
    end
    if finisher and profile and profile.statistics then self:firstMinutes(finisher,profile.statistics.matches+6,profile.statistics.matches) end
-   self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",deltas={matches=row.present and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills,deaths=row.deaths},missions=summary,devMission=devMission},nil,nil,function(input)
+   -- The pilot rating (PilotRating): a counted match's folds, deaths and finishing place, each a duel against the other
+   -- plane's rating (participants come in scoreboard order).
+   local ratingChange
+   if row.completion and row.rating then
+    local above,below,mine={},{},table.find(r.result.participants,row)
+    for i,other in ipairs(r.result.participants) do
+     if other~=row and other.present and other.rating then table.insert(i<mine and above or below,other.rating) end
+    end
+    local rated=profile and profile.statistics.rated or Config.bots.rating.settle_matches
+    ratingChange=Rating.matchChange(row.rating,rated,row.foldRatings,row.deathRatings,above,below)
+   end
+   self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",deltas={matches=row.present and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills,deaths=row.deaths},rating=ratingChange,missions=summary,devMission=devMission},nil,nil,function(input)
     if not input.missions then return end
     local contribution=earned and earned[row.actorId]
     local final=rewards[row.key]
