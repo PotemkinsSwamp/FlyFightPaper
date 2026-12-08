@@ -1,15 +1,19 @@
 # Come-back reminders plan
 
-**Status:** how it works, waiting on Alan (2026-11-30). Picked to build on 2026-11-29 ("we definitely need the comeback
-reminders as well", [release picks](../decisions/2026-11-29-release-picks.md)). No code until he OKs this note.
+**Status:** how it works, waiting on Alan (written 2026-11-30, brought up to date 2026-12-07: the daily gift is now
+the Gift Calendar and the welcome chest follows the first match; Roblox's rules re-read the same day, unchanged).
+Picked to build on 2026-11-29 ("we definitely need the comeback reminders as well",
+[release picks](../decisions/2026-11-29-release-picks.md)). No code until he OKs this note.
 
 ## What the player sees
-1. **Once, after their first match:** back at the main menu, with nothing else open, Roblox's own box asks whether
-   to turn on notifications for the game. The words are Roblox's and can't be changed. Roblox shows it at most once
-   a month and never to players under 13.
-2. **The next day, at about the time they played:** if they haven't come back yet, a note in their Roblox app and on
-   their phone: "Your day 2 gift is ready: 150 Paper. Day 7 is a Paper chest!" On day 7 it reads "Your day 7 gift is
-   ready: a Paper chest!" Tapping Join opens the game on the daily gift.
+1. **Once, after their first match:** when the welcome chest's prize is closed and they are back at the main menu with
+   nothing open, Roblox's own box asks whether to turn on notifications for the game. Its words are Roblox's and can't
+   be changed. Roblox shows it at most once every 30 days, never to players under 13 or to players who already said
+   yes. Saying no changes nothing in the game (Roblox's rule).
+2. **About 24 hours after they last joined:** if they haven't come back, a note in their Roblox app and on their phone,
+   with the Gift Calendar's real next day: "Your day 2 gift is waiting: 125 Paper. Play a match to open it." On a
+   chest day: "Your day 7 gift is waiting: a Paper chest! Play a match to open it." (The gift opens with the day's
+   first match, so the note says so.) Tapping Join opens the game.
 3. **One note per time away.** If they don't come back, no second note. Playing again sets up the next one.
 
 Free and with no code: when we ship something new, Alan can send an update note ("New: 3 Commons and a dragon trail",
@@ -34,10 +38,11 @@ every player who turned notifications on, under-13s too. Pairs with "something n
 - **Roblox can't send a note later.** A game server sends it at the moment it's due. In the beta, most hours nobody is
   playing, so a note goes out late (only if still true) or not at all. If that matters, a small free scheduled job
   outside Roblox can send on time; it needs an API key made on Alan's account. Not in this first version.
-- **The game needs 100 visits since launch** before Roblox lets it send any.
+- **The game needs 100 visits since launch** before Roblox lets it send any, and Roblox doesn't promise delivery.
+- **One note a day per player from our game** (Roblox's limit), and only one kind of note in this first version.
 
 ## Alan's calls
-- When Roblox's box shows (proposed: back at the menu after the first match).
+- When Roblox's box shows (proposed: back at the main menu after the welcome chest's prize, right after a gift).
 - The note's words.
 - One note per time away (Claude's opinion: fewer notes keep reach, because Roblox shows a game's notes to more players
   when they get tapped).
@@ -45,7 +50,7 @@ every player who turned notifications on, under-13s too. Pairs with "something n
 
 ## Alan's one step
 In the Creator Dashboard: the game > Engagement > Notifications > Create a Notification String. Name: `DailyGift`.
-Text: `Your day {day} gift is ready: {prize}`. Then copy its id (the row's ... button > Copy Asset ID) to Claude.
+Text: `Your day {day} gift is waiting: {prize}. Play a match to open it.` (Roblox allows 99 letters.) Then copy its id (the row's ... button > Copy Asset ID) to Claude.
 
 ## How we'll know
 - Creator Dashboard > the game > Engagement > Notifications > Analytics: players who turned notes on, how many tap them,
