@@ -485,6 +485,10 @@
   locally thickened dark wing edge, 125 units from the centre. A 16-wide metal ring holds a 12-wide green
   dome with its centre flush. Keep the round 7 brushed finish pending review. See
   `.planning/skins/ufo/build/r08/ufo-for-alan.jpg` and `back-light-closeup.jpg`. The build awaits his verdict.
+- **UFO taken; the Crystal Jet goes to Codex next (Alan, 2026-12-08, on round 8):** "ok codex did good lets give
+  it its next job." Claude's pick of the next skin, his to change: the Crystal Jet (flat facets, the simplest of
+  the three left). The skin prompt (`.planning/skins/codex-mythical-prompt.md`) now names it, carries what the UFO
+  taught, and asks Codex first to save the UFO's dome as its own gun model.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

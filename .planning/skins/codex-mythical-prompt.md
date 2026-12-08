@@ -1,8 +1,13 @@
 # Codex job: build one Mythical skin in Blender, start to finish
 
-**SKIN = `ufo`** (Alan may swap this for `crystal-jet` or `phantom`; every path below uses it as `<id>`. The Pixel
-Invader is built and taken: `.planning/skins/pixel-invader/`. The Boombox is not ready: its design still waits for
-his OK.)
+**SKIN = `crystal-jet`** (Alan may swap this for `phantom`; every path below uses it as `<id>`. Built and taken
+already, both by you: the Pixel Invader (`.planning/skins/pixel-invader/`) and the UFO (`.planning/skins/ufo/`,
+round 8). The Boombox is not ready: its design still waits for his OK.)
+
+**One small job first (ten minutes):** the UFO's gun is not saved as its own model yet. Take the green dome that
+sits in the front sockets of `.planning/skins/ufo/build/r08/model.blend` and save it alone, with its pictures, in
+`.planning/skins/ufo/gun/` (as you did for the Pixel Invader's cube), with one preview picture. Then start the
+Crystal Jet.
 
 You are working with Alan directly in this chat. He is not an engineer: talk to him in plain English, bad news first,
 no logs or jargon. He looks at pictures, so show him pictures with arrows, not numbered maps or texture sheets.
@@ -31,8 +36,10 @@ tell Alan in one line. Do not reach for computer-use or any other workaround. Wi
 
 ## 2. What you build from
 - **The design (Alan OK'd it; it wins every argument):** `.planning/skins/next-round/short-fins/<id>/<id>.png`.
-  Ignore five things in it: the written name, the trail, the two guns under the wings, the shots, and the small
-  drawing in the lower right corner (an image model's guess at the back; use it only as a hint).
+  Ignore four things in it: the written name, the trail, the two guns under the wings and the shots.
+- **The small drawing in its lower right corner is his design for the BACK.** On the UFO he judged every round
+  against it ("look at the rear detail concept. And look at yours. Completely different"). Put it on every page
+  beside the model from the same angle. Where it disagrees with the big picture, show him both and ask which rules.
 - **The measuring sheet (six flat views; drawn by an image model and NOT yet checked by anyone):**
   `.planning/skins/model-sheets/mythical/<id>/<id>-sheet.png`. Step 1 of the method is checking it: list where its
   views disagree with each other or with the design. If it is too wrong to measure, redraw it with your picture tool
@@ -45,8 +52,7 @@ tell Alan in one line. Do not reach for computer-use or any other workaround. Wi
   But "they can still have fins ... we can get creative about the fins": fins point BACK past the tail, not up.
   A skin whose design has fins must still read as having fins from behind and from the side: low, stepping or
   sweeping back, at most a small step above the body's top (the Pixel Invader's first build laid them level with the
-  body and they vanished). The UFO's design has none: add none. Render straight from behind and check this before he
-  sees anything.
+  body and they vanished). Render straight from behind and check this before he sees anything.
 - **Every side has a design.** No blank underside or back. Use the sheet's BOTTOM and BACK views; if they are empty,
   draw a concept of that side first and show him.
 - **Soft edge shading, never hard dark outlines** painted on the model.
@@ -58,13 +64,36 @@ tell Alan in one line. Do not reach for computer-use or any other workaround. Wi
 - **Roblox limits:** one mesh, at most 4,000 triangles, one 1024 picture set, every piece closed with real thickness.
 - **Colours:** measure the render against the design (the Pirate's `tones.py`); a dull render is your light, not the paint.
 
+## 3b. This skin: the Crystal Jet (Alan's rulings so far)
+- "A jet cut from one gemstone": big flat facets, violet to sapphire blue, a bright cyan core of light inside the
+  body. He once called the idea "kind of lame. Like a legendary", so the crystals are what make it Mythical.
+- "I don't like the growth on the wings. Just growths on the body is fine." No crystals on the wings.
+- He picked this picture for its tail: "the crystal jet looks good with the crystals coming off, like, instead of
+  fins that go upwards, they go back ... see how the crystal jet fins come out from the back? That looks good."
+  The low crystals along the back and the two long crystal spikes reaching past the tail are the design.
+- The inner light is painted into the colour picture so every device shows it, and marked in the glow map.
+- Finish: a cut gem, sleek and glassy, not paper. Give it the metal and shine maps the UFO has
+  (`skin-metal.png`, `skin-rough.png`, see `.planning/skins/ufo/build/make.py` and `blender.py`).
+
+## 3c. What the UFO taught (it took eight rounds; these would have saved five)
+- **Say it back before you build it.** Anything you cannot read off the picture with certainty (what a light is,
+  where it sits, whether a line is one piece or two): mark up one picture, describe it in two or three plain
+  sentences and get his yes first. The UFO's back lights failed three times without this and passed first time with it.
+- **Inset means cut into the surface.** A light, socket or window drawn as part of a surface is sunk into that
+  surface (hole, ring, recess, piece seated in it). Never hang it on, under or behind. If the surface is too thin
+  there, thicken it locally and tell him.
+- **One piece stays one piece.** Do not add joints, bands or splits the rear drawing does not show ("one continuous
+  line from the cockpit down to the back ... no dividing band").
+- **Sizes from both views.** Do not enlarge or shrink a part from the angled picture alone; check it in the rear
+  drawing too (the UFO's cockpit was made a fifth too big this way).
+- **Keep what he says is good.** When he says a view is right, do not touch it again; change only what he names.
+- **Glow strength and final shine are set in Roblox.** Mark where it glows; do not spend rounds on halos.
+
 ## 4. Weapons (decided 2026-12-08; the gun is NOT part of the skin's mesh)
 - The skin carries **four gun spots, two under each wing**, as named empties `Gun1` to `Gun4` in the .blend (inner
   pair, outer pair), each where a small gun can hang with its whole top under the wing. Write their positions into the
-  round's notes. **`ufo` only (Alan): the guns are INSIDE the wing**, "a saucer split in half ... the wing is kind of
-  thick": the four spots sit in the thick wing's front edge, two a wing, each a round socket the dome sits half sunk
-  in, so shots leave from the wing itself. Build the wings thick enough for that and show him the sockets.
-- After the skin passes, build **the skin's one gun as its own small model** (for `ufo`: a small glowing green dome on a short silver collar, as in the design), under 300 triangles, in its own folder
+  round's notes. (The UFO was the exception: its guns sit in sockets in the wing's front lip.)
+- After the skin passes, build **the skin's one gun as its own small model** (for `crystal-jet`: the small faceted blue crystal jet of the design, glowing cyan at its mouth), under 300 triangles, in its own folder
   `.planning/skins/<id>/gun/`. The game will scale it to three sizes; build one.
 - No shots, no trail, no animation in this job.
 
