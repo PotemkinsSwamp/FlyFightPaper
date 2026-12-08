@@ -174,7 +174,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    -- Not in the click budget (the client refreshes every 3 s), but at most once a second per player.
    if os.clock()-(player:GetAttribute("LastProfileAt") or -math.huge)>=1 then player:SetAttribute("LastProfileAt",os.clock());self:sendProfile(player) end
   elseif action=="groupJoined" then -- the client's join prompt said yes: check and pay (at most every 10 s)
-   if os.clock()-(player:GetAttribute("GroupCheckedAt") or -math.huge)>=10 then player:SetAttribute("GroupCheckedAt",os.clock());self:checkGroup(player) end
+   if os.clock()-(player:GetAttribute("GroupCheckedAt") or -math.huge)>=10 then player:SetAttribute("GroupCheckedAt",os.clock());self:checkGroup(player,3) end
   elseif action=="vote" and type(value)=="string" then self:castVote(player,value)
   else self.hangar:handle(player,action,value) end
  end)
@@ -517,12 +517,18 @@ function Runtime:inviteChest(player,by,profile)
  end)
 end
 -- The group's join reward (Alan 2026-11-30): a chest once for a member, checked on join and when the client says the
--- player just joined. Off while config economy friends.group_id is 0 (no group yet).
-function Runtime:checkGroup(player)
+-- player just joined. Off while config economy friends.group_id is 0 (no group yet). After a join (tries > 1) Roblox
+-- may still say "not a member" for a moment, so it asks again a few seconds apart.
+function Runtime:checkGroup(player,tries)
  local group=Economy.friends.group_id
  if group==0 then return end
  task.spawn(function()
-  local ok,member=pcall(player.IsInGroupAsync,player,group)
+  local ok,member
+  for try=1,tries or 1 do
+   ok,member=pcall(player.IsInGroupAsync,player,group)
+   if (ok and member) or not player.Parent or try==(tries or 1) then break end
+   task.wait(3)
+  end
   if not (ok and member and player.Parent) then return end
   local deadline=os.clock()+30
   while player.Parent and not self.profiles:view(player) and os.clock()<deadline do task.wait(.5) end
