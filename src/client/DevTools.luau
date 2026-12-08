@@ -114,7 +114,8 @@ function DevTools.menu()
 		} },
 		{ "Sound", {
 			-- A booster's sound on a loop with a slider for how loud it is (Alan 2026-12-07); press again to close.
-			{ "Booster loudness", function() loudness() end, close = true },
+			-- The combo count-up's money counter is first (Alan 2026-12-08: too loud; he slides it and reads out the number).
+			{ "Loudness: money counter, boosters", function() loudness() end, close = true },
 		} },
 		{ "Rewards", {
 			{ "+1 tally mark", function() round("devTally", 1) end, studio = true },
@@ -196,7 +197,8 @@ function DevTools.menu()
 	-- "Booster loudness": the sound named on the top button plays on a loop (the button steps to the next booster); the
 	-- bar under it is the slider (drag it, or [ and ] while the mouse flies the plane). All three numbers show, so
 	-- Alan can read them out: Studio keeps nothing, Claude writes them into Audio's table.
-	local BOOSTERS = { { "boostBalloon", "Balloon" }, { "boostPropeller", "Propeller" }, { "boostBottles", "Bottles" } }
+	local BOOSTERS = { { "comboCount", "Money counter" }, { "boostBalloon", "Balloon" }, { "boostPropeller", "Propeller" }, { "boostBottles", "Bottles" } }
+	local TOP = 2 -- the slider's far right (the money counter started at 1.2)
 	local panel
 	function loudness()
 		local Audio = require(script.Parent.Audio)
@@ -204,7 +206,7 @@ function DevTools.menu()
 		local frame = Instance.new("Frame")
 		frame.Name, frame.AnchorPoint = "Loudness", Vector2.new(1, 1)
 		frame.Position = UDim2.new(1, -WIDTH - 12, 1, -ROW - 6) -- beside the menu's list, never under it
-		frame.Size = UDim2.fromOffset(WIDTH, 4 * ROW + 3 * GAP + 56)
+		frame.Size = UDim2.fromOffset(WIDTH, 4 * ROW + 3 * GAP + 80)
 		frame.BackgroundColor3, frame.BackgroundTransparency, frame.BorderSizePixel = Color3.fromRGB(20, 15, 12), 0.2, 0
 		frame.Parent = gui
 		Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
@@ -226,7 +228,7 @@ function DevTools.menu()
 		number.BackgroundTransparency, number.Size, number.ZIndex = 1, UDim2.fromScale(1, 1), 2
 		number.TextColor3, number.Font, number.TextSize, number.Parent = Color3.new(1, 1, 1), Enum.Font.GothamBold, 18, bar
 		local all = Instance.new("TextLabel")
-		all.LayoutOrder, all.Size, all.BackgroundTransparency = 3, UDim2.new(1, 0, 0, ROW + 44), 1
+		all.LayoutOrder, all.Size, all.BackgroundTransparency = 3, UDim2.new(1, 0, 0, ROW + 68), 1
 		all.TextColor3, all.Font, all.TextSize, all.TextWrapped, all.Parent = Color3.new(1, 1, 1), Enum.Font.GothamBold, 18, true, frame
 		local close = button(frame, "Stop and close", OPEN)
 		close.LayoutOrder, close.Size = 4, UDim2.new(1, 0, 0, ROW)
@@ -234,13 +236,13 @@ function DevTools.menu()
 			local name, said = BOOSTERS[turn][1], {}
 			local level = Audio.level(name)
 			pick.Text = "Playing: " .. BOOSTERS[turn][2] .. "  >"
-			fill.Size = UDim2.fromScale(level, 1)
+			fill.Size = UDim2.fromScale(level / TOP, 1)
 			number.Text = string.format("%.2f  (was %.2f)", level, was[name])
 			for _, booster in BOOSTERS do table.insert(said, string.format("%s %.2f", booster[2], Audio.level(booster[1]))) end
 			all.Text = table.concat(said, "\n") .. "\n[ quieter     ] louder"
 		end
 		local function set(level)
-			Audio.level(BOOSTERS[turn][1], math.clamp(math.round(level * 100) / 100, 0, 1))
+			Audio.level(BOOSTERS[turn][1], math.clamp(math.round(level * 100) / 100, 0, TOP))
 			show()
 		end
 		pick.Activated:Connect(function()
@@ -249,7 +251,7 @@ function DevTools.menu()
 			show()
 		end)
 		local dragging = false
-		local function drag(input) set((input.Position.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X) end
+		local function drag(input) set(TOP * (input.Position.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X) end
 		local function pointer(input) return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch end
 		bar.InputBegan:Connect(function(input) if pointer(input) then dragging = true; drag(input) end end)
 		local links = {
