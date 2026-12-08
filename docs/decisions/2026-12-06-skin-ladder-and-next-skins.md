@@ -437,6 +437,14 @@
   where it's built." His starting idea: one themed gun per Mythical, repeated for every gun the plane carries ("there's
   only one weapon"), more kinds later if wanted; the UFO's sit inside its thick wing. How that works (how many, where
   they sit, whether a Pencil and a pellet gun still look different) is open until he rules on Claude's proposal.
+- **The Mythical weapons plan (Alan, 2026-12-08: "Yes, that plan").** A plane carries 3 or 4 guns (not 6) of up to two
+  types. Each Mythical gets ONE gun model, built separately from the skin (crystal turret, lantern, speaker, pixel
+  cube, green dome), put at every spot that holds a gun. Each skin's design carries four fixed gun spots (two a wing;
+  an empty spot shows nothing) instead of the game finding a place per gun shape. The gun comes in three sizes, by the
+  weapon's weight (light, medium, heavy), so a heavy hitter still reads as one; told to him as the trade-off: a Pencil
+  and a pellet gun no longer differ by shape. The UFO's spots are in its thick wing's front edge, each a dome half
+  sunk in, shots leaving from the wing. One themed shot per Mythical, sized to the real shot; speed, damage and hit
+  rules do not change; shots come after the models. More gun kinds only if he misses them. Nothing is built yet.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

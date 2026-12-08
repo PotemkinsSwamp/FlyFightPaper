@@ -376,7 +376,7 @@ Looks tab, shop) before the rest is made. Redrawn concepts: `chrome-2.png`, `cra
   the concept's size against the body and rise more steeply (so the neck looks big beside them and the near wing shows
   edge-on from the concept's angle), the tail is shorter and thinner, and the body has fewer big
   layers.
-- What a Mythical does to weapons.
+- What a Mythical does to weapons: decided 2026-12-08, one themed gun per Mythical in three sizes at four fixed spots ([decision](../decisions/2026-12-06-skin-ladder-and-next-skins.md)); not built.
 - Prices and earn rules per tier: drafted below, waiting on Alan's OK.
 
 ## Earlier price proposal and bot rules (Alan, 2026-11-13; his rulings in the [skin rules](../decisions/2026-11-13-skin-rules.md))
