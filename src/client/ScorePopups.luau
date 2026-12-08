@@ -1,7 +1,10 @@
 -- Points pop up just above your plane as you earn them (Alan's points workshop, 2026-10-14): number + word in
 -- marker crayon, floating up and fading. Quick ones stack. The server sends one "score" event per earned row.
+-- Folds build a list instead (Alan 2026-12-08, the combo chain): each fold's row slams in and stays while the chain
+-- can grow; when it ends the rows count up into one total that flies to the score at the top.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 
 local WORDS = {
@@ -17,66 +20,39 @@ local WORDS = {
 	prop = { "", Color3.fromRGB(235, 235, 235) },
 	combo = { "COMBO", Color3.fromRGB(255, 110, 220) }, -- the chain's payout (MatchService:_payCombo)
 }
-local WINDOW = require(Root.Generated.Economy).points.combo_window_seconds
-local BONUS = require(Root.Generated.Economy).points.combo_bonus
-local RunService = game:GetService("RunService")
+-- A fold's extras arrive just after it and join its row ("+125 FOLD · STREAK").
+local EXTRAS = { streak = true, revenge = true, first_fold = true, fold_at_distance = true }
+local INK = Color3.fromRGB(28, 26, 30)
+local Economy = require(Root.Generated.Economy)
+local WINDOW, BONUS = Economy.points.combo_window_seconds, Economy.points.combo_bonus
 local SECONDS, RISE, GAP = 1.3, 60, 48 -- how long one shows, how far it floats up, spacing between stacked ones (px at 1080p)
+local MAX_ROWS = 5 -- older rows fold into a "so far" row so a long chain never covers the screen
 
 local ScreenFit = require(script.Parent.ScreenFit)
 local Audio = require(script.Parent.Audio)
 local ScorePopups = {}
 
+local function marker(parent, size, color, stroke)
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.FontFace = Font.fromEnum(Enum.Font.PermanentMarker)
+	label.TextSize, label.TextColor3 = size, color
+	local edge = Instance.new("UIStroke")
+	edge.Thickness, edge.Color = stroke, INK
+	edge.Parent = label
+	label.Parent = parent
+	return label, edge
+end
+
 function ScorePopups.start()
 	local gui = Instance.new("ScreenGui")
 	gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.DisplayOrder = "ScorePopups", false, true, 5
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	local showing = {} -- labels still on screen, oldest first
-	-- The combo counter (Alan 2026-12-08): "x2" beside the pop-ups from a chain's second fold, a pencil line under it
-	-- running out over the window; it hops at each new step and goes when the chain pays (or its time is up).
-	local counter = Instance.new("TextLabel")
-	counter.Name, counter.BackgroundTransparency, counter.Visible = "ComboCounter", 1, false
-	counter.AnchorPoint = Vector2.new(0, 0.5)
-	counter.FontFace = Font.fromEnum(Enum.Font.PermanentMarker)
-	counter.TextColor3, counter.TextXAlignment = WORDS.combo[2], Enum.TextXAlignment.Left
-	local counterStroke = Instance.new("UIStroke")
-	counterStroke.Color = Color3.fromRGB(28, 26, 30)
-	counterStroke.Parent = counter
-	local hop = Instance.new("UIScale")
-	hop.Parent = counter
-	local line = Instance.new("Frame")
-	line.BorderSizePixel, line.BackgroundColor3 = 0, Color3.fromRGB(28, 26, 30)
-	line.Position = UDim2.fromScale(0, 1)
-	line.Parent = counter
-	local fill = Instance.new("Frame")
-	fill.BorderSizePixel, fill.BackgroundColor3, fill.Size = 0, WORDS.combo[2], UDim2.fromScale(1, 1)
-	fill.Parent = line
-	counter.Parent = gui
-	local chainToken
-	-- Paper crumpled into a ball at every step of the chain and again when it pays, three half steps higher for each
-	-- step past x2, so a growing chain is heard climbing (Alan 2026-12-08).
-	local function crumple(count)
-		local pick = (RunService:IsStudio() and Players.LocalPlayer:GetAttribute("DevComboSound")) or 1
-		local sound = Audio.play("combo" .. pick)
-		if sound then sound.PlaybackSpeed *= 2 ^ ((count - 2) * 3 / 12) end
-	end
-	local function showChain(count)
-		crumple(count)
-		local scale = ScreenFit.scale(ScreenFit.NOTE)
-		counter.Position, counter.Size = UDim2.new(0.5, 150 * scale, 0.5, -90 * scale), UDim2.fromOffset(140 * scale, 80 * scale)
-		counter.TextSize, counterStroke.Thickness = 80 * scale, 4 * scale
-		line.Size = UDim2.fromOffset(96 * scale, 7 * scale)
-		counter.Text, counter.Visible = "x" .. count, true
-		hop.Scale = 1.45
-		TweenService:Create(hop, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-		fill.Size = UDim2.fromScale(1, 1)
-		TweenService:Create(fill, TweenInfo.new(WINDOW, Enum.EasingStyle.Linear), { Size = UDim2.fromScale(0, 1) }):Play()
-		local token = {}; chainToken = token
-		task.delay(WINDOW + 0.5, function() if chainToken == token then counter.Visible = false end end)
-	end
-	local function show(event)
+	local showing = {} -- floating labels still on screen, oldest first
+
+	-- Anything that isn't a fold: number + word floating up and fading, as before.
+	local function popup(event)
 		local word = WORDS[event.reason] or { "", Color3.new(1, 1, 1) }
-		if event.reason == "fold" and (event.combo or 0) >= 2 then showChain(event.combo) end
-		if event.reason == "combo" then chainToken = nil; counter.Visible = false; crumple(event.combo) end
 		local scale = ScreenFit.scale(ScreenFit.NOTE)
 		-- Older pop-ups still showing move up a row so the new one has room. The holder
 		-- carries that move; the label inside it does the float-up, so the two don't fight.
@@ -84,27 +60,164 @@ function ScorePopups.start()
 		local holder = Instance.new("Frame")
 		holder.AnchorPoint, holder.BackgroundTransparency = Vector2.new(0.5, 0.5), 1
 		holder.Position, holder.Size = UDim2.new(0.5, 0, 0.5, -90 * scale), UDim2.fromOffset(600 * scale, 56 * scale)
-		local label = Instance.new("TextLabel")
-		label.BackgroundTransparency, label.Size = 1, UDim2.fromScale(1, 1)
-		label.FontFace = Font.fromEnum(Enum.Font.PermanentMarker)
-		-- The chain's payout is the big moment: larger and up a little longer.
-		local big = event.reason == "combo"
-		label.TextSize, label.TextColor3 = (big and 64 or 44) * scale, word[2]
-		label.Text = string.format("+%d %s", event.points, word[1]) .. (event.reason == "combo" and " x" .. tostring(event.combo) or "")
-		local stroke = Instance.new("UIStroke")
-		stroke.Thickness, stroke.Color = (big and 4 or 3) * scale, Color3.fromRGB(28, 26, 30)
-		stroke.Parent = label
-		label.Parent = holder
+		local label, stroke = marker(holder, 44 * scale, word[2], 3 * scale)
+		label.Size = UDim2.fromScale(1, 1)
+		label.Text = string.format("+%d %s", event.points, word[1])
 		holder.Parent = gui
 		table.insert(showing, holder)
-		local seconds = big and 2.2 or SECONDS
-		local info = TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		local info = TweenInfo.new(SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 		TweenService:Create(label, info, { TextTransparency = 1, Position = UDim2.fromOffset(0, -RISE * scale) }):Play()
 		TweenService:Create(stroke, info, { Transparency = 1 }):Play()
-		task.delay(seconds, function()
+		task.delay(SECONDS, function()
 			table.remove(showing, table.find(showing, holder))
 			holder:Destroy()
 		end)
+	end
+
+	-- The chain's counter: "x2", "x3"... beside the list's top with a line running out over the window.
+	local counter, counterStroke = marker(gui, 0, WORDS.combo[2], 0)
+	counter.Name, counter.Visible = "ComboCounter", false
+	counter.TextXAlignment = Enum.TextXAlignment.Left
+	local hop = Instance.new("UIScale")
+	hop.Parent = counter
+	local line = Instance.new("Frame")
+	line.BorderSizePixel, line.BackgroundColor3, line.Position = 0, INK, UDim2.fromScale(0, 1)
+	line.Parent = counter
+	local fill = Instance.new("Frame")
+	fill.BorderSizePixel, fill.BackgroundColor3, fill.Size = 0, WORDS.combo[2], UDim2.fromScale(1, 1)
+	fill.Parent = line
+
+	-- A slam for every step of the chain, two half steps higher each step (Alan's pick by ear: Pro Sound Effects
+	-- "Boxing Hits 5"); the count-up's money-counter tings rise as the total climbs.
+	local function slam(step)
+		local sound = Audio.play("comboSlam")
+		if sound then sound.PlaybackSpeed *= 2 ^ ((step - 2) * 2 / 12) end
+	end
+	local function pop(label)
+		local grow = Instance.new("UIScale")
+		grow.Scale, grow.Parent = 1.7, label
+		TweenService:Create(grow, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	end
+	-- Takes a label out of its list to the gui at the same spot, then sends it up to the score at the top and away.
+	local function flyToScore(label)
+		local at, size = label.AbsolutePosition, label.AbsoluteSize
+		label.AnchorPoint, label.Size = Vector2.new(0.5, 0.5), UDim2.fromOffset(size.X, size.Y)
+		label.Position, label.Parent = UDim2.fromOffset(at.X + size.X / 2, at.Y + size.Y / 2), gui
+		local info = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		local shrink = label:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+		shrink.Parent = label
+		TweenService:Create(label, info, { Position = UDim2.new(0.5, 0, 0, 40 * ScreenFit.scale(ScreenFit.NOTE)), TextTransparency = 1 }):Play()
+		TweenService:Create(shrink, info, { Scale = 0.5 }):Play()
+		local edge = label:FindFirstChildOfClass("UIStroke")
+		if edge then TweenService:Create(edge, info, { Transparency = 1 }):Play() end
+		task.delay(0.5, function() label:Destroy() end)
+	end
+
+	local list -- the open fold list: { frame, rows = { {label, points, words} }, total, count, token, ending }
+	local function rowText(row)
+		return row.sofar and string.format("+%d so far", row.points) or string.format("+%d %s", row.points, row.words)
+	end
+	local function addRow(points, words, color)
+		local scale = ScreenFit.scale(ScreenFit.NOTE)
+		if #list.rows >= MAX_ROWS then -- the two oldest become one "so far" row
+			local first, second = list.rows[1], table.remove(list.rows, 2)
+			first.points += second.points; first.sofar = true
+			first.label.Text, first.label.TextColor3 = rowText(first), WORDS.fold[2]
+			second.label:Destroy()
+		end
+		local label = marker(list.frame, 42 * scale, color, 3 * scale)
+		label.Size, label.LayoutOrder = UDim2.new(1, 0, 0, 50 * scale), list.serial
+		list.serial += 1
+		local row = { label = label, points = points, words = words }
+		label.Text = rowText(row)
+		table.insert(list.rows, row)
+		list.total += points
+		pop(label)
+		return row
+	end
+	local function finish(l)
+		if not l or l.ending then return end
+		l.ending = true
+		if list == l then list = nil end
+		counter.Visible = false
+		if #l.rows == 1 then -- a fold with no chain: its row just goes up to the score
+			flyToScore(l.rows[1].label); l.frame:Destroy(); return
+		end
+		-- The rows count up into one total (money-counter tings rising), which then flies to the score.
+		local scale = ScreenFit.scale(ScreenFit.NOTE)
+		local total = marker(l.frame, 60 * scale, WORDS.fold[2], 4 * scale)
+		total.Size, total.LayoutOrder, total.Text = UDim2.new(1, 0, 0, 70 * scale), 1e6, "+0"
+		local seconds = math.clamp(0.15 * #l.rows, 0.6, 1.2)
+		task.delay(0.35, function()
+			local start = os.clock()
+			for _, row in l.rows do
+				TweenService:Create(row.label, TweenInfo.new(seconds), { TextTransparency = 1 }):Play()
+				TweenService:Create(row.label:FindFirstChildOfClass("UIStroke"), TweenInfo.new(seconds), { Transparency = 1 }):Play()
+			end
+			while os.clock() - start < seconds do
+				local k = (os.clock() - start) / seconds
+				total.Text = "+" .. math.floor(l.total * k)
+				local ting = Audio.play("comboTing")
+				if ting then ting.PlaybackSpeed *= 1 + 0.6 * k end
+				task.wait(0.07)
+			end
+			total.Text = "+" .. l.total
+			pop(total)
+			task.wait(0.45)
+			flyToScore(total)
+			l.frame:Destroy()
+		end)
+	end
+	local function addFold(event)
+		local count = event.combo or 1
+		if count < 2 or not list then -- a new list (an open one that didn't chain goes up first)
+			finish(list)
+			local scale = ScreenFit.scale(ScreenFit.NOTE)
+			local frame = Instance.new("Frame")
+			frame.Name, frame.BackgroundTransparency, frame.AnchorPoint = "FoldList", 1, Vector2.new(0.5, 0)
+			frame.Position, frame.Size = UDim2.new(0.5, 0, 0.5, -170 * scale), UDim2.fromOffset(520 * scale, 0)
+			frame.AutomaticSize = Enum.AutomaticSize.Y
+			local layout = Instance.new("UIListLayout")
+			layout.SortOrder, layout.HorizontalAlignment = Enum.SortOrder.LayoutOrder, Enum.HorizontalAlignment.Center
+			layout.Parent = frame
+			frame.Parent = gui
+			list = { frame = frame, rows = {}, total = 0, serial = 0 }
+		end
+		list.count, list.lastAt = count, os.clock()
+		list.last = addRow(event.points, WORDS.fold[1], WORDS.fold[2])
+		if count >= 2 then
+			slam(count)
+			local scale = ScreenFit.scale(ScreenFit.NOTE)
+			counter.Position, counter.Size = UDim2.new(0.5, 270 * scale, 0.5, -170 * scale), UDim2.fromOffset(140 * scale, 70 * scale)
+			counter.TextSize, counterStroke.Thickness = 72 * scale, 4 * scale
+			line.Size = UDim2.fromOffset(96 * scale, 7 * scale)
+			counter.Text, counter.Visible = "x" .. count, true
+			hop.Scale = 1.45
+			TweenService:Create(hop, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+			fill.Size = UDim2.fromScale(1, 1)
+			TweenService:Create(fill, TweenInfo.new(WINDOW, Enum.EasingStyle.Linear), { Size = UDim2.fromScale(0, 1) }):Play()
+		end
+		-- The server pays a chain when its window runs out; a list that never chained goes up a moment after.
+		local mine, token = {}, nil
+		list.token = mine; token = list
+		task.delay(WINDOW + 0.6, function() if token.token == mine then finish(token) end end)
+	end
+
+	local function show(event)
+		if event.reason == "fold" then return addFold(event) end
+		if EXTRAS[event.reason] and list and not list.ending and os.clock() - list.lastAt < 0.5 then
+			local row = list.last
+			row.points += event.points; list.total += event.points
+			row.words ..= " · " .. WORDS[event.reason][1]
+			row.label.Text = rowText(row)
+			return
+		end
+		if event.reason == "combo" and list and not list.ending then
+			slam((event.combo or 2) + 1)
+			addRow(event.points, "COMBO x" .. tostring(event.combo), WORDS.combo[2])
+			return finish(list)
+		end
+		popup(event)
 	end
 	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
 		for _, event in events do
@@ -112,7 +225,7 @@ function ScorePopups.start()
 		end
 	end)
 	-- Studio only, Dev > Match > "Range combos" (Alan 2026-12-08): the Range pays no points, so there its folds act out
-	-- the chain here (same window, numbers and sound) to see and hear it; the real one is the server's.
+	-- the chain here (same window, numbers and sounds) to see and hear it; the real one is the server's.
 	if not RunService:IsStudio() then return end
 	local myId, chain, last, token = tostring(Players.LocalPlayer.UserId), 0, -math.huge, nil
 	Root.CombatEvents.OnClientEvent:Connect(function(events)

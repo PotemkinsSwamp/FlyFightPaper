@@ -70,11 +70,6 @@ function DevTools.menu()
 			-- The combo chain in the Hangar Range (which pays no points): its folds act out the chain on screen (ScorePopups).
 			{ function() return "Range combos: " .. (player:GetAttribute("DevRangeCombo") and "on" or "off") end,
 				function() player:SetAttribute("DevRangeCombo", not player:GetAttribute("DevRangeCombo") or nil) end, studio = true },
-			-- Which paper sound a paid chain plays (Alan picks one by ear).
-			{ function()
-				local names = { "1 Newspaper ball", "2 Crumple short", "3 Crumple crunchy" }
-				return "Combo sound: " .. names[player:GetAttribute("DevComboSound") or 1]
-			end, function() player:SetAttribute("DevComboSound", (player:GetAttribute("DevComboSound") or 1) % 3 + 1) end, studio = true },
 		} },
 		{ "Bots", {
 			-- Regulars, Veterans and Aces only, every build (BotService MIXED_SKILLS).

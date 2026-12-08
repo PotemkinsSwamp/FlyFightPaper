@@ -113,7 +113,7 @@ the end,** once the game stops getting features ([decision](../decisions/2026-12
 |---|---|---|---|
 | H1 | One surface rule on everything, like one LEGO set | Paper and crayon on most things | **Take:** effects, debris and pickups in the paper look too |
 | H2 | Death muffles high sounds until you respawn | — | **Take** (small) |
-| H3 | Hit sounds rise in pitch as hits chain | — | **Built 2026-12-08** with the combo chain |
+| H3 | Hit sounds rise in pitch as hits chain | — | **Tried and dropped 2026-12-08:** the rising pitch moved to the combo chain's slams ([decision](../decisions/2026-12-08-combo-chain-6s-doubling.md)) |
 | H4 | One short open sound on every reward screen | Varies | **Adapt:** shorter than their 2.6 s, never cut off |
 | H5 | No music | Music | **Skip** (keep ours) |
 | H6 | Roblox Highlight outline on big targets | — | **Ask** when a big target exists |

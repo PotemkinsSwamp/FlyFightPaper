@@ -9,10 +9,11 @@
 - When the chain ends (6 s pass, the pilot is folded, or the match ends) it pays: **x2 +50, x3 +100, x4 +200,
   x5 +400**, doubling each step after (`economy.points.combo_bonus`, `combo_window_seconds`). It counts as points, so
   it moves the results.
-- The screen shows "x2", "x3"... beside the pop-ups with a line running out over the 6 s, then "+100 COMBO x3".
-- Hits rise in pitch while they keep landing (each within 1 s of the last), over 3 s to 7 half steps higher (first
-  built per hit; a pellet gun topped out at once, Alan 2026-12-08). The payout sound is paper crumpled into a ball,
-  played at each step and at the payout, three half steps higher per step (Alan: the coin sounds were "horrible").
+- The screen (Alan's beats, 2026-12-08): each fold's row slams in and stays while the chain can grow, a slam sound
+  rising each step; at the end the rows count up into a total with money-counter tings and it flies to the score
+  ([how it looks](../systems/modes-and-scoring.md#personal-points-alans-points-workshop-2026-10-14)). Tried first and
+  dropped the same day: a rising hit pitch (a reload broke the climb; Alan: the climb belongs to the chain, and we need
+  not copy the other game's method), coin and crumple payout sounds ("horrible").
 - Beta telemetry: **TimeToFold**, **Combo**, **MatchBestCombo** ([economy page](../systems/economy-and-shop.md#measurement)).
 
 ## Why
