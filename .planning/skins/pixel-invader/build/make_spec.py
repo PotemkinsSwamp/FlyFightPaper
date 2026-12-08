@@ -12,41 +12,9 @@ sys.path[:0]=[str(M),str(ROOT/'.claude/skills/concept-to-blender')]
 from structure import nose,rails,wing
 import sheet_tools
 mp=json.loads((M/'piece-map.json').read_text())
-palette=dict(navy=(32,48,112),cyan=(4,252,254),lime=(196,252,29),pink=(244,2,195),tip=(253,3,229),white=(255,235,250),dark=(32,21,69))
-groups={'hull':[1,2],'stripe':[1,2,*range(3,11)],'wings':[1,11,12,13],'tail':[1,14,15,16,17],'lights':[1,11,*range(18,25)],'whole':list(range(1,25))}
-def pieces(ids):
- out=[]
- def add(i,c,boxes):
-  if i in ids:out.append((i,c,boxes))
- # First cyan cube overlaps the core by two. Raised treads cover the vertical risers.
- add(1,'navy',[(a,b,-w/2,w/2,0,h-(1 if t or a==337 else 0)) for a,b,w,h,t,i in nose[1:]])
- add(2,'cyan',[(0,24,-7.5,7.5,0,13),(24,26,-7,7,1,12)])
- for i in range(3,10):
-  bands=[r for r in nose if r[-1]==i];a,_,_,h,t,_=bands[0];b=bands[-1][1]
-  prev=next(r[3] for r in nose if r[1]==a)
-  add(i,'lime' if i==8 else 'cyan',[(a-.14,b-.14,-t/2,t/2,min(h-8,prev-.6),h)])
- add(10,'lime',[(344.5,371.5,-13.5,13.5,66,70.65)])
- for k in [-1,1]:
-  def box(a,b,l,r,z,h):return (a,b,*sorted((k*l,k*r)),z,h)
-  bands=[]
-  edges=list(zip(wing,wing[1:]+wing[:1]))
-  cuts=sorted({61}|set(o for o,x in wing))
-  for l,r in zip(cuts,cuts[1:]):
-   if l>=189:continue
-   a,b=sorted(x for (u,x),(v,y) in edges if min(u,v)<(l+r)/2<max(u,v))
-   bands.append(box(a,b,l,r,16,48))
-  add(11,'pink',bands)
-  add(12,'tip',[box(344,370,186,209,23,47.94)])
-  add(13,'lime',[box(282,313,53,84,44,48.7)])
-  add(14,'navy',[box(a,b,16,32,31,h-7) for a,b,h,i in rails])
-  for a,b,h,i in rails:add(i,'cyan',[box(a+.04,b-.04,16.04,31.96,h-8,h)])
-  add(21,'lime',[box(282.5,312.5,53.5,83.5,15.3,20)])
- for i,y,c in [(18,-24,'lime'),(19,0,'cyan'),(20,24,'tip')]:
-  x=449 if not y else 432
-  add(i,c,[(x-1,x+4,y-7.5,y+7.5,10.5,25.5)])
- for i,a,b,c in [(22,110,240,'cyan'),(23,240,292,'lime'),(24,292,421,'cyan')]:
-  add(i,c,[(a,b-.01,-7,7,-.7,4)])
- return out
+palette=dict(riser=(0,153,179),navy=(32,48,112),cyan=(4,252,254),lime=(196,252,29),pink=(244,2,195),tip=(253,3,229),white=(255,235,250),dark=(32,21,69))
+groups={'hull':[1,2],'stripe':[1,2,*range(3,11)],'wings':[1,11,12,13],'tail':[1,14,15,16,17],'lights':[1,11,14,*range(18,25)],'whole':list(range(1,25))}
+from upper_shape import pieces
 def surface(boxes):
  # Keep identical subdivisions on both sides of every edge. Only exterior cells survive.
  axes=[sorted({v for b in boxes for v in b[2*j:2*j+2]}) for j in range(3)]
@@ -72,7 +40,8 @@ def build(rd,parts,gun=False):
   lookup={};names.append('part_%02d_%02d'%(i,pi));ids.append(i)
   for pts,j,d,rim in surface(boxes):
    col=c
-   if i in (15,16,17) and j!=2:col='navy'
+   if i==1 and j==2 and d<0 and pts[0][2]==10.5:col='lime' if pts[0][1]<0 else 'tip'
+   if i in (15,16,17) and j!=2:col='riser' if j==0 and d>0 else 'navy'
    if i==11 and not gun and (j!=2 or d<0):
     col='pink' if j==0 and pts[0][0]==249 and abs(np.mean(pts,axis=0)[1])<61 else 'navy'
    key=(col,rim);slot=keys.setdefault(key,len(keys))

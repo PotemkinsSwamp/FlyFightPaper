@@ -59,6 +59,7 @@ shoot('hero',1672,941)
 if rd.name in ('lights','tail') or spec['mounts']:
  look((4,0,.074),(.5,0,.074));cam.data.type='ORTHO';cam.data.ortho_scale=.99;shoot('back-straight',1500,420)
 if spec['mounts']:
+ look((3.65,0,1.66),(.5,0,.055),89);shoot('concept-rear',1500,820)
  look((2.2,0,.7),(.5,0,.04));shoot('chase',1280,720)
 if rd.name=='lights' or spec['mounts']:
  sun.rotation_euler=(2.53,0,.52);look((-.45,-1.05,-1.45),(.52,0,.05),51);shoot('under',1360,900)

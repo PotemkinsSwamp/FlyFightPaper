@@ -1,0 +1,19 @@
+{
+ "parts": [
+  {
+   "name": "part_01_00",
+   "map": 1,
+   "mirror": false
+  },
+  {
+   "name": "part_02_01",
+   "map": 2,
+   "mirror": false
+  }
+ ],
+ "only": [
+  1,
+  2
+ ],
+ "mounts": []
+}

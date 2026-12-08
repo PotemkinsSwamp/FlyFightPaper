@@ -1,0 +1,9 @@
+id   piece (one copy, sheet px)                 long   wide  thick of parent  attached
+14   Low navy fin                              107.7   17.0   16.0       25%  yes
+15   Cyan fin cap 1                             30.9   15.9    3.0       29%  yes
+16   Cyan fin cap 2                             22.9   15.9    3.0       21%  yes
+17   Cyan fin cap 3                             52.8   15.9    3.0       49%  yes
+every piece matches its card and is attached
+triangles 2872 (budget 4,000)   closed shells 9 of 9   one mesh object, one 1024 picture set
+by piece: {'part_01_00': 2656, 'part_14_01': 72, 'part_15_02': 12, 'part_16_03': 12, 'part_17_04': 12, 'part_14_05': 72, 'part_15_06': 12, 'part_16_07': 12, 'part_17_08': 12}
+size in lengths: long 0.950, wide 0.162, tall 0.100   on the starter (16.8 studs long): 16.8 x 2.9 x 1.8 studs

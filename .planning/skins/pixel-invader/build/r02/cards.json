@@ -1,0 +1,316 @@
+{
+ "length_px": 480,
+ "pieces": [
+  {
+   "id": 1,
+   "name": "Stepped navy hull",
+   "kind": "body",
+   "count": 1,
+   "size": [
+    425,
+    78,
+    48
+   ],
+   "parent": null
+  },
+  {
+   "id": 2,
+   "name": "Cyan nose cube",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    26,
+    15,
+    8
+   ],
+   "parent": 1,
+   "of_parent": 0.0611764705882353
+  },
+  {
+   "id": 3,
+   "name": "Cyan tread 1",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    26,
+    14,
+    4.5
+   ],
+   "parent": 1,
+   "of_parent": 0.0611764705882353
+  },
+  {
+   "id": 4,
+   "name": "Cyan tread 2",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    31,
+    19,
+    5.5
+   ],
+   "parent": 1,
+   "of_parent": 0.07294117647058823
+  },
+  {
+   "id": 5,
+   "name": "Cyan tread 3",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    39,
+    23,
+    6.5
+   ],
+   "parent": 1,
+   "of_parent": 0.09176470588235294
+  },
+  {
+   "id": 6,
+   "name": "Cyan tread 4",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    50,
+    26,
+    6.5
+   ],
+   "parent": 1,
+   "of_parent": 0.11764705882352941
+  },
+  {
+   "id": 7,
+   "name": "Cyan tread 5",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    33,
+    28,
+    8.5
+   ],
+   "parent": 1,
+   "of_parent": 0.07764705882352942
+  },
+  {
+   "id": 8,
+   "name": "Lime tread 6",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    39,
+    28,
+    4
+   ],
+   "parent": 1,
+   "of_parent": 0.09176470588235294
+  },
+  {
+   "id": 9,
+   "name": "Cyan tread 7",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    95,
+    28,
+    11.5
+   ],
+   "parent": 1,
+   "of_parent": 0.2235294117647059
+  },
+  {
+   "id": 10,
+   "name": "Lime deck square",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    27,
+    27,
+    4.45
+   ],
+   "parent": 1,
+   "of_parent": 0.06352941176470588
+  },
+  {
+   "id": 11,
+   "name": "Stepped wing",
+   "kind": "plate",
+   "count": 2,
+   "size": [
+    178,
+    105,
+    17
+   ],
+   "parent": 1,
+   "of_parent": 0.4188235294117647
+  },
+  {
+   "id": 12,
+   "name": "Hot pink end block",
+   "kind": "plate",
+   "count": 2,
+   "size": [
+    26,
+    23,
+    10
+   ],
+   "parent": 11,
+   "of_parent": 0.14606741573033707
+  },
+  {
+   "id": 13,
+   "name": "Lime wing square",
+   "kind": "plate",
+   "count": 2,
+   "size": [
+    31,
+    31,
+    4.45
+   ],
+   "parent": 11,
+   "of_parent": 0.17415730337078653
+  },
+  {
+   "id": 14,
+   "name": "Low navy fin",
+   "kind": "plate",
+   "count": 2,
+   "size": [
+    107,
+    16,
+    15
+   ],
+   "parent": 1,
+   "of_parent": 0.25176470588235295
+  },
+  {
+   "id": 15,
+   "name": "Cyan fin cap 1",
+   "kind": "plate",
+   "count": 2,
+   "size": [
+    31,
+    16,
+    3
+   ],
+   "parent": 14,
+   "of_parent": 0.2897196261682243
+  },
+  {
+   "id": 16,
+   "name": "Cyan fin cap 2",
+   "kind": "plate",
+   "count": 2,
+   "size": [
+    23,
+    16,
+    3
+   ],
+   "parent": 14,
+   "of_parent": 0.21495327102803738
+  },
+  {
+   "id": 17,
+   "name": "Cyan fin cap 3",
+   "kind": "plate",
+   "count": 2,
+   "size": [
+    53,
+    16,
+    3
+   ],
+   "parent": 14,
+   "of_parent": 0.4953271028037383
+  },
+  {
+   "id": 18,
+   "name": "Lime rear square",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    12,
+    12,
+    3
+   ],
+   "parent": 14,
+   "of_parent": 0.11214953271028037
+  },
+  {
+   "id": 19,
+   "name": "Cyan rear square",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    15,
+    15,
+    5
+   ],
+   "parent": 1,
+   "of_parent": 0.03529411764705882
+  },
+  {
+   "id": 20,
+   "name": "Pink rear square",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    12,
+    12,
+    3
+   ],
+   "parent": 14,
+   "of_parent": 0.11214953271028037
+  },
+  {
+   "id": 21,
+   "name": "Lime belly squares",
+   "kind": "plate",
+   "count": 2,
+   "size": [
+    30,
+    30,
+    4.7
+   ],
+   "parent": 11,
+   "of_parent": 0.16853932584269662
+  },
+  {
+   "id": 22,
+   "name": "Cyan belly strip 156",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    130,
+    14,
+    4.7
+   ],
+   "parent": 1,
+   "of_parent": 0.3058823529411765
+  },
+  {
+   "id": 23,
+   "name": "Lime belly strip 286",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    52,
+    14,
+    4.7
+   ],
+   "parent": 1,
+   "of_parent": 0.1223529411764706
+  },
+  {
+   "id": 24,
+   "name": "Cyan belly strip 338",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    129,
+    14,
+    4.7
+   ],
+   "parent": 1,
+   "of_parent": 0.3035294117647059
+  }
+ ]
+}

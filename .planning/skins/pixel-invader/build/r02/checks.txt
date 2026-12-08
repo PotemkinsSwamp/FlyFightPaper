@@ -1,0 +1,28 @@
+id   piece (one copy, sheet px)                 long   wide  thick of parent  attached
+2    Cyan nose cube                             26.1   15.0    8.3        6%  yes
+3    Cyan tread 1                               26.0   14.0    4.5        6%  yes
+4    Cyan tread 2                               31.0   19.0    5.5        7%  yes
+5    Cyan tread 3                               39.0   23.0    6.5        9%  yes
+6    Cyan tread 4                               50.0   26.0    6.5       12%  yes
+7    Cyan tread 5                               33.0   28.0    8.5        8%  yes
+8    Lime tread 6                               39.0   28.0    4.0        9%  yes
+9    Cyan tread 7                               95.0   28.0   11.5       22%  yes
+10   Lime deck square                           27.0   27.0    4.5        6%  yes
+11   Stepped wing                              182.3  114.1   17.0       43%  yes
+12   Hot pink end block                         26.0   23.0    9.9       14%  yes
+13   Lime wing square                           31.0   31.0    4.5       17%  yes
+14   Low navy fin                              107.7   17.0   16.0       25%  yes
+15   Cyan fin cap 1                             30.9   15.9    3.0       29%  yes
+16   Cyan fin cap 2                             22.9   15.9    3.0       21%  yes
+17   Cyan fin cap 3                             52.8   15.9    3.0       49%  yes
+18   Lime rear square                           12.0   12.0    3.0       11%  yes
+19   Cyan rear square                           15.0   15.0    5.0        4%  yes
+20   Pink rear square                           12.0   12.0    3.0       11%  yes
+21   Lime belly squares                         30.0   30.0    4.7       16%  yes
+22   Cyan belly strip 156                      130.0   14.0    4.7       31%  yes
+23   Lime belly strip 286                       52.0   14.0    4.7       12%  yes
+24   Cyan belly strip 338                      129.0   14.0    4.7       30%  yes
+every piece matches its card and is attached
+triangles 3592 (budget 4,000)   closed shells 32 of 32   one mesh object, one 1024 picture set
+by piece: {'part_01_00': 2656, 'part_02_01': 72, 'part_03_02': 12, 'part_04_03': 12, 'part_05_04': 12, 'part_06_05': 12, 'part_07_06': 12, 'part_08_07': 12, 'part_09_08': 12, 'part_10_09': 12, 'part_11_10': 204, 'part_12_11': 12, 'part_13_12': 12, 'part_14_13': 72, 'part_15_14': 12, 'part_16_15': 12, 'part_17_16': 12, 'part_21_17': 12, 'part_11_18': 204, 'part_12_19': 12, 'part_13_20': 12, 'part_14_21': 72, 'part_15_22': 12, 'part_16_23': 12, 'part_17_24': 12, 'part_21_25': 12, 'part_18_26': 12, 'part_20_27': 12, 'part_19_28': 12, 'part_22_29': 12, 'part_23_30': 12, 'part_24_31': 12}
+size in lengths: long 1.000, wide 0.871, tall 0.101   on the starter (16.8 studs long): 16.8 x 14.6 x 1.7 studs
