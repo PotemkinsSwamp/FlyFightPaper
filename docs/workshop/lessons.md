@@ -2000,3 +2000,7 @@ Back to [HOME](../HOME.md)
   server for the whole visit (Roblox clears it only on the client that showed `PromptJoinAsync`), so a player who joins
   mid-visit reads "not a member" and the join reward never came (tested on a real phone). Ask `GroupService:GetGroupsAsync(userId)`
   when the cached answer is "no". Studio can't test a join (the owner is always a member): test live on another account.
+- **A reward given outside a match must still be sent** (2026-12-07): `RoundRuntime`'s reward queue was only stepped
+  from `earnings()`, which needs a running round, so the group chest (given at the main menu) sat unsent and Alan's
+  sister got nothing. It is now stepped every server step. Check that any new reward path is delivered with no match
+  running: in Studio, read the profile at the main menu after it should have arrived.
