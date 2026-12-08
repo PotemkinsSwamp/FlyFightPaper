@@ -107,9 +107,11 @@ local function showPrize(request)
 		table.insert(glints,glint)
 	end
 
-	-- The prize (Alan 2026-12-07): the Hangar's printed rarity card on a torn edge of its tier's colour, what it is and
-	-- its name on two charcoal plates (the fold cam's), the live plane to its left, Wear / Done under it. Drawn in a
-	-- 1322 x 590 box at 0.86 (the old sheet's room, which the chest's and the plane's movement are measured from).
+	-- The prize (Alan 2026-12-07): one cream sheet holding everything (nothing floats over the dim). On it the live
+	-- plane at the left; at the right the Hangar's printed rarity card laid on cardboard of its tier's colour (an even
+	-- border all round, both turned the same), what it is and its name on two charcoal plates stacked together (the
+	-- fold cam's), the owners and the award on a plate under it, Wear / Done under that. Drawn in a 1322 x 590 box at
+	-- 0.86 (the old sheet's room, which the chest's and the plane's movement are measured from).
 	local note = frame(stage,"PrizeSheet",2)
 	note.AnchorPoint, note.Size, note.Visible = Vector2.new(.5,.5), UDim2.fromOffset(1322,590), false
 	local cardScale = .86
@@ -117,40 +119,45 @@ local function showPrize(request)
 	note.Position = UDim2.fromOffset(960, cardCenterY)
 	local noteScale = Instance.new("UIScale")
 	noteScale.Scale, noteScale.Parent = cardScale, note
-	-- Light plain paper behind the plane, so the skin or trail reads (Alan 2026-12-07: like the old sheet did, but not
-	-- the notebook paper): the shop's cream square, torn all round, at its own shape.
-	local backing = PaperUI.image(note,"PlaneBacking",Assets.shop.itemSquare,84,-12,574,574,-1.5)
-	backing.ZIndex = 1
+	local paper = PaperUI.image(note,"Paper",Assets.ingame.prizePaper,0,-9,1322,609) -- (its own shape: 1650 x 760)
+	paper.ZIndex = 0
 	local tint = TINT[item.tier] or TINT.common
 	local lean = item.kind == "trail" and -1 or 1
-	local edge = PaperUI.image(note,"TierEdge",Assets.hangar.cardWide,706,28,576,324,-lean)
+	local turn = -0.8*lean
+	-- The card: the print fills its cell; the cardboard (cardWide: paper from 3-518 of 538 across, 3-230 of 243 down)
+	-- shows BORDER beyond the cell on every side.
+	local CX, CY, CW, CH, BORDER = 985, 172, 470, 258, 13
+	local ew, eh = (CW+2*BORDER)*538/515, (CH+2*BORDER)*243/227
+	local edge = PaperUI.image(note,"TierEdge",Assets.hangar.cardWide,CX+ew*8.5/538-ew/2,CY+eh*5/243-eh/2,ew,eh,turn)
 	edge.ScaleType, edge.ImageColor3, edge.ZIndex = Enum.ScaleType.Stretch, tint, 1
 	local print, cell, offset = Opening.print(item.id)
-	local card = PaperUI.image(note,"PrizeCard",print or Assets.hangar.cardWide,720,40,548,300,-lean*.4)
+	local card = PaperUI.image(note,"PrizeCard",print or Assets.hangar.cardWide,CX-CW/2,CY-CH/2,CW,CH,turn)
 	card.ScaleType, card.ZIndex = Enum.ScaleType.Stretch, 2
 	if print then card.ImageRectSize, card.ImageRectOffset = cell, offset else card.ImageColor3 = tint end
 	local PLATE = 313/90
-	local function plate(name, text, y, w, size, turn)
-		local strip = PaperUI.image(note,name,Assets.hangarShelf.statLabel,994-w/2,y,w,w/PLATE,turn)
-		strip.ImageColor3, strip.ScaleType, strip.ZIndex = Color3.fromRGB(58,54,52), Enum.ScaleType.Stretch, 3
-		local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(strip,"Words",text,0,0,w,w/PLATE,size)))
-		label.Size, label.TextColor3, label.TextXAlignment, label.ZIndex = UDim2.fromScale(1,1), Color3.new(1,1,1), Enum.TextXAlignment.Center, 4
-		PaperUI.fitWords(label, w-60)
+	local function plate(name, y, w, turnBy, z)
+		local strip = PaperUI.image(note,name,Assets.hangarShelf.statLabel,CX-w/2,y,w,w/PLATE,turnBy)
+		strip.ImageColor3, strip.ScaleType, strip.ZIndex = Color3.fromRGB(58,54,52), Enum.ScaleType.Stretch, z
+		return strip
+	end
+	local function say(strip, name, text, y, h, size)
+		local w = strip.Size.X.Offset
+		local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(strip,name,text,0,y,w,h,size)))
+		label.TextColor3, label.TextXAlignment, label.ZIndex = Color3.new(1,1,1), Enum.TextXAlignment.Center, strip.ZIndex+1
+		PaperUI.fitWords(label, w*.8) -- (inside the plate's torn ends)
 		return label
 	end
+	-- The two plates as one label: what it is overlapping the top of the name, both in the card's middle.
+	local kindPlate, namePlate = plate("Rarity",CY-86,250,turn+1.6*lean,4), plate("PrizeName",CY-20,380,turn-1*lean,3)
 	local kind = item.kind:sub(1,1):upper()..item.kind:sub(2)
-	plate("Rarity",(TIER[item.tier] or item.tier).." "..kind,48,270,34,1.5*lean)
-	plate("PrizeName",item.name,150,400,54,-1.2*lean)
-	local function line(name, text, y, h, size)
-		local label = centered(PaperUI.blackOutline(PaperUI.loud(PaperUI.words(note,name,text,700,y,588,h,size))))
-		label.TextColor3, label.ZIndex = Color3.new(1,1,1), 3
-		PaperUI.fitWords(label,570)
-		return label
-	end
-	local owners = line("RecordedOwners","Counting owners",352,50,38)
+	say(kindPlate,"Words",(TIER[item.tier] or item.tier).." "..kind,0,250/PLATE,30)
+	say(namePlate,"Words",item.name,0,380/PLATE,52)
+	local notePlate = plate("AwardPlate",CY+CH/2+26,460,0.6*lean,3)
+	local h = 460/PLATE
+	local owners = say(notePlate,"RecordedOwners","Counting owners",h*.16,h*.3,30)
 	local refund = request.refund
 	local message = if refund > 0 then "Duplicate  +"..PaperUI.commas(refund).." Paper" else "Added to your collection"
-	line("Award",message,400,58,46)
+	say(notePlate,"Award",message,h*.44,h*.4,38)
 	local function tally()
 		local text = player:GetAttribute("CosmeticOwnerTally")
 		local ok, value = pcall(function() return Http:JSONDecode(text or "") end)
@@ -170,7 +177,9 @@ local function showPrize(request)
 		if not stage.Parent then return end
 		if ok and result then animate=result else failed=true; warn("Chest preview unavailable",item.id,result) end
 	end)
-	local previewMessage = centered(PaperUI.words(note,"PreviewStatus","",117,251,500,80,39))
+	local waitPlate = PaperUI.image(note,"PreviewPlate",Assets.hangarShelf.statLabel,190,250,360,360/PLATE,-1)
+	waitPlate.ImageColor3, waitPlate.ScaleType, waitPlate.ZIndex, waitPlate.Visible = Color3.fromRGB(58,54,52), Enum.ScaleType.Stretch, 3, false
+	local previewMessage = say(waitPlate,"PreviewStatus","",0,360/PLATE,36)
 	local clock, revealed, dismissed, soundPhase = 0,false,false,0
 	local render
 	local function close(wear)
@@ -186,8 +195,8 @@ local function showPrize(request)
 		active=false
 		startNext()
 	end
-	PaperUI.button(note,"Wear",Assets.hangar.buttonGreen,"Wear",716,478,270,89,-1,function() close(true) end,52).ZIndex = 3
-	PaperUI.button(note,"Done",Assets.hangar.buttonRed,"Done",1002,478,270,89,1,function() close(false) end,52).ZIndex = 3
+	PaperUI.button(note,"Wear",Assets.hangar.buttonGreen,"Wear",745,474,230,78,-1,function() close(true) end,52).ZIndex = 3
+	PaperUI.button(note,"Done",Assets.hangar.buttonRed,"Done",995,474,230,78,1,function() close(false) end,52).ZIndex = 3
 	local loadWait = 0
 	render=Run.RenderStepped:Connect(function(dt)
 		-- If the network is still fetching the sheet, hold the closed pose briefly.
@@ -228,8 +237,8 @@ local function showPrize(request)
 				glint.ImageTransparency = burst*burst
 			end
 		end
-		local w=math.max(1,540*cardScale*(.12+.88*prize)) -- (inside its paper)
-		view.Size,view.Position=UDim2.fromOffset(w,w*.62),UDim2.fromOffset(960-298*cardScale*prize,y+(cardCenterY-24*cardScale-y)*prize)
+		local w=math.max(1,580*cardScale*(.12+.88*prize)) -- (on the left of the paper)
+		view.Size,view.Position=UDim2.fromOffset(w,w*.62),UDim2.fromOffset(960-298*cardScale*prize,y+(cardCenterY+12*cardScale-y)*prize)
 		if animate then animate(dt,clock); view.ImageTransparency=if prize>0 then 0 else .995 end
 		if clock>=2.32 and not revealed then
 			revealed,note.Visible=true,true
@@ -239,6 +248,7 @@ local function showPrize(request)
 			if stage:GetAttribute("Phase")~=phase then stage:SetAttribute("Phase",phase) end
 		end
 		previewMessage.Text=if revealed and not animate then (failed and "Preview unavailable" or "Loading preview") else ""
+		waitPlate.Visible=previewMessage.Text~=""
 		if soundPhase==0 and clock>=.62 then soundPhase=1;Audio.play("rustle") end
 		if soundPhase==1 and pop>0 then soundPhase=2;Audio.play("ding") end
 		if soundPhase==2 and clock>=1.65 then soundPhase=3;Audio.play("purchase") end

@@ -168,6 +168,9 @@ return {
 		-- The welcome chest's crayon banner, 1363 x 213 (.planning/welcome-chest/banner.png). ponytail: a Studio-only local
 		-- file until Alan's go to upload it (lessons: preview a picture in Studio without uploading); then its id here.
 		welcomeBanner = "rbxasset://textures/welcome/banner.png",
+		-- The chest prize's cream sheet, 1650 x 760 (.planning/prize-card/make_paper.py: the shop's item square widened
+		-- from its own torn ends). ponytail: Studio-only local file like the banner until Alan's go to upload it.
+		prizePaper = "rbxasset://textures/prize/paper.png",
 	},
 	-- The unlock backpack (docs/plan/UNLOCK-PLAN.md; tools/art/unlock_pieces.py, uploaded 2026-11-11). unzip1/2: twelve
 	-- in-between pictures of the zipper's part of the bag, 512x280 each, two across and three down per sheet.

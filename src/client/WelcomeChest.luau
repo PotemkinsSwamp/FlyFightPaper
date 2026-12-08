@@ -31,7 +31,7 @@ local WelcomeChest = {}
 -- "one continuous motion"); the chest lets go at DROP (worked out below: as the plane passes RELEASE_X), first touches
 -- down at TOUCH and has stopped bouncing by LAND. The banner opens over UNROLL from TOUCH (Alan: "like a banner", not
 -- near instant), and the button comes up once it's open.
-local START, FLY, FALL, RELEASE_X, UNROLL = 0.4, 3.4, 0.75, 720, 1.4
+local START, FLY, FALL, RELEASE_X, UNROLL = 0.4, 3.4, 0.75, 720, 1.8
 local DROP, TOUCH, LAND -- (set once the path is measured)
 -- Sheet units (1920 x 1080). The plane at size 1 is the main menu board's (226 x 195); its nose points NOSE degrees
 -- above "to the right". The string hangs ROPE below the plane's belly. The chest at rest; the banner; the button.

@@ -103,7 +103,8 @@ plastic-looking things "babyish" (C6): our real paper, cardboard and crayon mate
 | Shop picture circle | tint 96, 170, 153 | mint green paper, Alan's pick 2026-11-12 (the faded chalk green came out olive 98,117,96 because the tint multiplies the cream circle; [design examples](../../../docs/workshop/design-examples.md#why-the-green-looks-wrong-in-play-fourth-study-2026-11-12)). Check the colour on a Play screenshot |
 | Team paper | red 214,78,72; blue 70,128,214 | middle brightness: on a middle backing they stand out by colour, not brightness |
 
-## 6. Checklist (on a real screenshot, before Alan sees anything)
+## 6. Checklist (on a real screenshot, after EVERY UI piece added or moved, before Alan sees anything)
+Run it each time a piece goes in, not once at the end (Alan 2026-12-07: these mistakes "cannot keep popping up").
 1. Screenshot at 1280x720 or larger, and on a phone size; crop each card at full size.
 2. `python .claude/skills/design-theory/contrast.py shot.png` makes `-grey` and `-squint` copies.
 3. **Squint:** is the first thing you see the thing that matters? One loud thing per card? (rules 1.3, 2.2)
@@ -129,5 +130,13 @@ plastic-looking things "babyish" (C6): our real paper, cardboard and crayon mate
      level line together), not just the one on screen: e.g. the Weapons tape with the Spitball Straw plus its price
      line, and a locked weapon plus its skip line.
    - Every piece sits fully on its parent paper, nothing overlaps.
+   - **UI realism: nothing floats** (Alan 2026-12-07, the chest prize). A pop-up over the dimmed screen is one sheet of
+     paper holding everything; every word and button is on that sheet, a plate or a taped strip on it. Words with
+     only an ink edge over the dim are a fail (the moving game's HUD is the one exception).
+   - **A picture laid on a card shows an even border of the card on every side**, turned by the same angle, checked
+     on the widest picture the slot can get (prints differ by a few pixels), not just the one on screen. Measure the
+     picture files' visible paper (alpha box), not their boxes.
+   - **Labels that belong together sit together**: "Common Skin" over "Tiger Stripes" touch or overlap as one label;
+     the gap inside a group is smaller than any gap to its neighbours (2.1).
    - Familiar Roblox layout, our materials; in-game screens reuse the main menu's art; still hand-made.
 10. Show Alan before and after side by side, and name the rule (and its research code) behind each change.
