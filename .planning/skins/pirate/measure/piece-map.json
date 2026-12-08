@@ -66,13 +66,33 @@
    ],
    "px": 605,
    "note": "drawn 1.06 times wider: directions only"
+  },
+  "three_quarter": {
+   "at": [
+    1094.5,
+    407.8
+   ],
+   "px": 718.6,
+   "right": [
+    0.4278,
+    -0.8352,
+    0.3456
+   ],
+   "up": [
+    0.2585,
+    0.433,
+    0.8635
+   ],
+   "note": "rough fit, one scale, to seven landmarks (nose tip, both wing tips, both fins' top back corners, both masts' balls): 2 to 46 px off, the view is drawn with perspective. For likeness only, never for sizes"
   }
  },
  "modules": {
   "body": {
    "pieces": [
     1,
-    10
+    10,
+    11,
+    12
    ],
    "views": [
     "three_quarter",
@@ -84,7 +104,11 @@
   },
   "wing": {
    "pieces": [
-    2
+    2,
+    13,
+    14,
+    15,
+    18
    ],
    "views": [
     "three_quarter",
@@ -105,7 +129,9 @@
   },
   "tail": {
    "pieces": [
-    4
+    4,
+    16,
+    17
    ],
    "views": [
     "three_quarter",
@@ -228,13 +254,13 @@
     ]
    },
    "size": [
-    342,
-    150,
-    8
+    346,
+    115,
+    5
    ],
    "parent": 1,
    "of_parent": 0.65,
-   "note": "Top view, out from the middle line: front edge from 169 along and 54 out, straight to the tip at 482 along and 191 out (342 long); back edge from the tip forward to the body at 427 along, 57 out. Wingtip to wingtip 381. Thickness is my estimate (8 at the root to 3 at the tip): no view shows the wing edge-on. The side view draws the near wing as a strip seen from above, past its real tip (exception X2)"
+   "note": "Sizes the way `numbers` measures (along its own axes). Top view, out from the middle line: front edge from 169 along and 54 out, straight to the tip at 482 along and 191 out (342 long); back edge from the tip forward to the body at 427 along, 57 out. Wingtip to wingtip 381. Thickness is my estimate (8 at the root to 3 at the tip): no view shows the wing edge-on. The side view draws the near wing as a strip seen from above, past its real tip (exception X2)"
   },
   {
    "id": 3,
@@ -281,13 +307,13 @@
     "bottom": []
    },
    "size": [
-    354,
-    30,
+    370,
+    29,
     22
    ],
    "parent": 1,
-   "of_parent": 0.67,
-   "note": "From about 175 along to the back plate (354 long). MY READING, TO CHECK on the top grid at the build: each rail's top runs from about 4 to 26 out (22 wide), with a groove about 8 wide between; about 30 tall (three-quarter view: a quarter of the fin's height). His picture and the three-quarter view draw two beams with a slit between: the paper plane's centre fold, as on the Rocket and the Bumblebee"
+   "of_parent": 0.7,
+   "note": "(29: a beam 22 wide and deep whose top rises 36 along its length.) From 157 along (a pointed front) to the back plate. Each rail's top runs from 4 to 26 out (22 wide), a groove 8 wide between; it stands 9 to 11 above the outer deck (22 deep with its sunk foot); the masts stand on both. His picture and the three-quarter view draw two beams with a slit between: the paper plane's centre fold, as on the Rocket and the Bumblebee"
   },
   {
    "id": 4,
@@ -339,13 +365,13 @@
     ]
    },
    "size": [
-    150,
-    75,
-    6
+    125,
+    62,
+    5
    ],
    "parent": 1,
-   "of_parent": 0.28,
-   "note": "Side view, the near fin: foot front at (490, 283), front edge up to its front top corner (541, 191), a sloped top to its back top corner (600, 165), back edge down to the back plate (548, 300): 120 tall at the back corner, foot about 58 long. Top view: from 457 along to 570 along, 28 out at the foot leaning to 36 out at the top. Its foot is at the top deck's height (row 272: the near copy is drawn at 283, the far one at 262). Lean 8 degrees, as on the Rocket and the Bumblebee. About 6 thick. Two fins only: the side view's second fin is the far one (exception X1). Hidden behind the sails in the front view"
+   "of_parent": 0.22,
+   "note": "ALAN, 2026-12-07, on the back view: the fins cut to three quarters of the sheet's height (tops level with the sails' tops, under the flag): 88 tall at the back corner. As the sheet draws them: Side view, the near fin: foot front at (490, 283), front edge up to its front top corner (541, 191), a sloped top to its back top corner (600, 165), back edge down to the back plate (548, 300): 120 tall at the back corner, foot about 58 long. Top view: from 457 along to 570 along, 28 out at the foot leaning to 36 out at the top. Its foot is at the top deck's height (row 272: the near copy is drawn at 283, the far one at 262). Lean 8 degrees, as on the Rocket and the Bumblebee. About 6 thick. Two fins only: the side view's second fin is the far one (exception X1). Hidden behind the sails in the front view"
   },
   {
    "id": 5,
@@ -479,12 +505,12 @@
    },
    "size": [
     90,
-    5,
-    5
+    8,
+    8
    ],
    "parent": 1,
    "of_parent": 0.17,
-   "note": "Top view: the front one 87 long, the rear one 94, each about 5 thick with a knob at each end. Rows (side view): front 235, rear 205. MY CALL (told to him 2026-12-07 after he chose the sheet's sails; he raised nothing): gold, as the sheet draws them (his picture draws wood with white rope ties). The side view draws them along the body (exception X3)"
+   "note": "(8: across its end knobs; the bar itself is 5.) Top view: the front one 87 long, the rear one 94, each about 5 thick with a knob at each end. Rows (side view): front 235, rear 205. MY CALL (told to him 2026-12-07 after he chose the sheet's sails; he raised nothing): gold, as the sheet draws them (his picture draws wood with white rope ties). The side view draws them along the body (exception X3)"
   },
   {
    "id": 8,
@@ -573,30 +599,30 @@
    "size": [
     70,
     30,
-    3
+    10
    ],
    "parent": 1,
    "of_parent": 0.13,
-   "note": "MY CALL (told to him 2026-12-07; he raised nothing): bigger than the sheet's, which is too small to see in a match (40 long, 18 tall), smaller than his picture's (about 95 long, 40 tall): about 70 long and 30 tall. 3 thick (my number). Edge-on and hidden from above",
+   "note": "(10: cloth 3 thick, waving 5 each way.) MY CALL (told to him 2026-12-07; he raised nothing): bigger than the sheet's, which is too small to see in a match (40 long, 18 tall), smaller than his picture's (about 95 long, 40 tall): about 70 long and 30 tall. 3 thick (my number). Edge-on and hidden from above",
    "count_in": [
     "side"
    ]
   },
   {
    "id": 10,
-   "name": "paint: wooden planks with dark seams; the gold nose cap (the first 64 of the body, a riveted band at its back); a gold riveted strip along each wing's front and back edges with a bracket at the tip; a gold strip up each fin's front edge and along its top",
+   "name": "paint: wooden planks with dark seams, on the hull, the rails, the wings and the fins",
    "kind": "paint",
    "count": 1,
    "marks": {
     "top": [
      [
-      120,
-      668
+      300,
+      720
      ]
     ],
     "side": [
      [
-      70,
+      150,
       345
      ]
     ],
@@ -614,20 +640,416 @@
     ],
     "bottom": [
      [
-      975,
+      1100,
       669
      ]
     ]
    }
+  },
+  {
+   "id": 11,
+   "name": "nose cap: the gold skin over the hull's point",
+   "kind": "plate",
+   "count": 1,
+   "marks": {
+    "top": [
+     [
+      121,
+      669
+     ]
+    ],
+    "side": [
+     [
+      60,
+      352
+     ]
+    ],
+    "three_quarter": [
+     [
+      1135,
+      410
+     ]
+    ],
+    "front": [
+     [
+      836,
+      368
+     ]
+    ],
+    "bottom": [
+     [
+      975,
+      669
+     ]
+    ]
+   },
+   "size": [
+    49,
+    29,
+    28
+   ],
+   "parent": 1,
+   "of_parent": 0.09,
+   "note": "The first 47 of the body, 1.6 over the wood"
+  },
+  {
+   "id": 12,
+   "name": "nose band: the riveted gold band over the cap's back edge",
+   "kind": "plate",
+   "count": 1,
+   "marks": {
+    "top": [
+     [
+      153,
+      669
+     ]
+    ],
+    "side": [
+     [
+      90,
+      346
+     ]
+    ],
+    "three_quarter": [
+     [
+      1170,
+      395
+     ]
+    ],
+    "front": [
+     [
+      836,
+      350
+     ]
+    ],
+    "bottom": [
+     [
+      1006,
+      669
+     ]
+    ]
+   },
+   "size": [
+    41,
+    38,
+    24
+   ],
+   "parent": 1,
+   "of_parent": 0.08,
+   "note": "From 46 to 69 along, 3.4 over the wood (1.8 over the cap), its back edge turned in to the hull"
+  },
+  {
+   "id": 13,
+   "name": "wing front strip: gold along the wing's front edge, capping it",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      396,
+      777
+     ],
+     [
+      396,
+      561
+     ]
+    ],
+    "side": [
+     [
+      330,
+      348
+     ]
+    ],
+    "three_quarter": [
+     [
+      1480,
+      340
+     ],
+     [
+      1230,
+      190
+     ]
+    ],
+    "front": [
+     [
+      720,
+      318
+     ],
+     [
+      950,
+      318
+     ]
+    ],
+    "bottom": [
+     [
+      1250,
+      561
+     ],
+     [
+      1250,
+      777
+     ]
+    ]
+   },
+   "size": [
+    348,
+    13,
+    8.2
+   ],
+   "parent": 2,
+   "of_parent": 1.0,
+   "note": "11.5 wide across (12.5 measured out from the edge), from the hull to the tip; 2.4 over each face of the wing; 0.8 past its edge"
+  },
+  {
+   "id": 14,
+   "name": "wing back strip: gold along the wing's back edge",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      548,
+      769
+     ],
+     [
+      548,
+      569
+     ]
+    ],
+    "side": [
+     [
+      520,
+      350
+     ]
+    ],
+    "three_quarter": [
+     [
+      1590,
+      293
+     ],
+     [
+      1215,
+      250
+     ]
+    ],
+    "front": [],
+    "bottom": [
+     [
+      1400,
+      569
+     ],
+     [
+      1400,
+      769
+     ]
+    ]
+   },
+   "size": [
+    163,
+    17.9,
+    7.6
+   ],
+   "parent": 2,
+   "of_parent": 0.47,
+   "note": "13.7 wide across (15 measured along the body); 2.0 over each face, so the front strip lies over its tip end"
+  },
+  {
+   "id": 15,
+   "name": "tip bracket: a gold arc from the front strip round to the back strip, the wood showing through the hole",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      521,
+      797
+     ],
+     [
+      521,
+      541
+     ]
+    ],
+    "side": [
+     [
+      575,
+      352
+     ]
+    ],
+    "three_quarter": [
+     [
+      1575,
+      312
+     ],
+     [
+      1196,
+      223
+     ]
+    ],
+    "front": [],
+    "bottom": [
+     [
+      1370,
+      541
+     ],
+     [
+      1370,
+      797
+     ]
+    ]
+   },
+   "size": [
+    53,
+    34,
+    5.7
+   ],
+   "parent": 2,
+   "of_parent": 0.16,
+   "note": "1.5 over each face: lower than the strips, which lie over both its ends"
+  },
+  {
+   "id": 16,
+   "name": "fin front strip: gold up the fin's front edge",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [],
+    "side": [
+     [
+      520,
+      235
+     ]
+    ],
+    "three_quarter": [
+     [
+      1565,
+      170
+     ],
+     [
+      1488,
+      150
+     ]
+    ],
+    "front": [],
+    "bottom": []
+   },
+   "size": [
+    92,
+    10.3,
+    7.6
+   ],
+   "parent": 4,
+   "of_parent": 0.75,
+   "note": "8 wide; a slab through the fin, 1.8 over each face",
+   "count_in": []
+  },
+  {
+   "id": 17,
+   "name": "fin top strip: gold along the fin's top, lying over the front strip's upper end",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      636,
+      702
+     ],
+     [
+      636,
+      636
+     ]
+    ],
+    "side": [
+     [
+      575,
+      180
+     ]
+    ],
+    "three_quarter": [
+     [
+      1600,
+      110
+     ],
+     [
+      1527,
+      89
+     ]
+    ],
+    "front": [],
+    "bottom": []
+   },
+   "size": [
+    80,
+    8.9,
+    7
+   ],
+   "parent": 4,
+   "of_parent": 0.64,
+   "note": "7 wide; 2.2 over each face"
+  },
+  {
+   "id": 18,
+   "name": "rivets: a gold dome on every strip, on the bracket and on the nose band (17 a wing face, both faces; 8 on the band)",
+   "kind": "plate",
+   "count": 42,
+   "marks": {
+    "top": [
+     [
+      400,
+      776
+     ]
+    ],
+    "side": [
+     [
+      330,
+      349
+     ]
+    ],
+    "three_quarter": [
+     [
+      1470,
+      342
+     ]
+    ],
+    "front": [
+     [
+      760,
+      312
+     ]
+    ],
+    "bottom": [
+     [
+      1172,
+      589
+     ]
+    ]
+   },
+   "size": [
+    7.2,
+    6.2,
+    2.5
+   ],
+   "note": "About 7 across and 1.5 high (2.5 with its sunk foot) (the tip's: 9 and 2.6; the band's: 5 and 1.6). MY CALL, told to Alan with the model: raised, not paint (the map first said paint): the budget allows it, and the Rocket fell short where bolts were only painted",
+   "count_in": []
   }
  ],
  "questions": [
   "Q1 ruled by Alan, 2026-12-07: the smaller sails (the sheet's), not his picture's. Q2, MY CALL, his to reverse (told to him 2026-12-07, he raised nothing): the sheet's gold yards and a flag between the two pictures' sizes. As asked: the flag and the yards (his picture: a big black flag, wooden yards with white ties; the sheet: a small flag, gold yards). My first pick was his picture's.",
   "Carried over from the Rocket's and the Bumblebee's rulings (told to him on the questions page): a whole shape that replaces the plane and is what gets hit; the two tail fins side by side at the top view's place, one shape, leaning out 8 degrees; main wings flat and level; two deck rails with a groove.",
   "Told, not asked: the sails are set across the body and belly forward (his picture and the top view); sails and flag are solid cloth with real thickness; the coins in his picture are a trail idea.",
-  "LAYERS (Alan, 2026-12-07: parts drawn stacked on each other are real raised layers, never only paint; the Rocket fell short there). Piece 10 is NOT all paint: before the build, trace each of these as its own numbered piece (3 to 5 thick), told to Alan first. The gold nose cap with its riveted band, over the hull's point; the gold strip along each wing's front edge and back edge and the bracket at each tip, top and underside; the gold strip up each fin's front edge and along its top. Stay paint: the planks (their seams and grain in the bump picture) and the rivets. About 20 strips, about 300 triangles."
+  "LAYERS (Alan, 2026-12-07: parts drawn stacked on each other are real raised layers, never only paint; the Rocket fell short there). DONE at the build: pieces 11 to 18. The gold nose cap with its riveted band, over the hull's point; the gold strip along each wing's front edge and back edge and the bracket at each tip, top and underside; the gold strip up each fin's front edge and along its top. Stay paint: the planks (their seams and grain in the bump picture). The rivets are raised too (my call)."
  ],
  "exceptions": [
+  {
+   "view": "side",
+   "box": [
+    486,
+    150,
+    606,
+    214
+   ],
+   "governs": "top",
+   "why": "Alan, 2026-12-07: the fins are built at three quarters of the height drawn here (too high from behind)."
+  },
   {
    "view": "side",
    "box": [

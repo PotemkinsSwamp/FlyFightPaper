@@ -489,7 +489,19 @@ mistake would be easy to make twice.
   streaks, blotches and scratches, and deep baked shadows (`metal()` in the Mech's `paint.py`; the builder's
   `paint_script_all` hands the painter every plain-colour piece). Glass that glows is ONE piece: no bar across it, and
   where a plate lies over its edge let the plate's own edge end it (painted to a line or a mesh corner it came out in
-  saw teeth).
+  saw teeth). (15) The Pirate (2026-12-07, `.planning/skins/pirate/build/`): edging is one slab THROUGH the
+  wing or fin, thicker than the wood and a little past its edge, so it stands off both faces and caps the edge with one
+  piece; lay two crossing strips at different heights; a strip's end that runs into the hull is thinned inside the
+  hull only (give the outline a point where it crosses the hull's side, or the whole strip slopes thin). A thick wing
+  turns every edge strip into a square bar: set the wing's thickness with its strips on. Read gold or any flat colour's
+  edges off the sheet by a colour mask, row by row (`measure/gold_probe.py`), not by eye. Where the views disagree on
+  a height (the wing's level), take the one his picture and the three-quarter view agree with, say so, and write it in
+  `traced.py`. A filled square sail is fullest a little below the middle and its foot comes back to the mast; fullest
+  at the foot it leans like an awning (`kind: "grid"` in `sheet_model.py` makes the curved cloth). The preview's
+  default shine mirrors the fill light as a grey veil that lifts every dark (wood's darkest tenth read 61 against the
+  picture's 32, and it is why the Mech's shadows stayed lighter than its picture's): `specular: 0.15` in the spec. To
+  show a model beside a picture, fit a PERSPECTIVE camera to landmarks (`fit_camera.py`); a flat fit turns the model,
+  because the pictures are drawn close up; even so one rigid camera stays up to a tenth of the picture off.
 - **Painting a model from an AI model sheet** (2026-11-14, `tools/art/sheet_model.py`): the sheet's views never line
   up exactly, so blending two views on one spot (by its normal) turns teeth and belly into noise; paint each spot from
   one view and cross-fade only in a thin band where two tie (a hard per-triangle switch leaves a zig-zag). A depth test

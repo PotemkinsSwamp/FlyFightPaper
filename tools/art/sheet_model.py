@@ -39,6 +39,8 @@ points in sheet pixels):
           a wing skin, a fin's web), color_under (optional: its downward faces' colour), or
           kind "stud", at [x, y, z], normal [x, y, z], radius, height, sides (default 6), sunk (how far its base sits in),
           both (optional: a twin on the slab's other face, that far back along the normal) (a bolt head: a low pyramid dome), or
+          kind "grid", points [[[x, y, z], ...], ...] (rows of points), thick (a curved closed slab through those points, that
+          thick along each point's own normal: a bellied sail, a waving flag; mirror defaults to false), or
           kind "fin", lead [[x, y, z], ...], trail [[x, y, z], ...] (station by station from the root to the tip: where the
           leading and the trailing edge are), thick [per station], ridge (share of the chord where it is thickest, default
           0.4) (a wing or fin with a diamond section and exactly that outline; a crease down each face), or
@@ -58,6 +60,7 @@ points in sheet pixels):
           line_width and line_gain (lines painted on it as seen from above: a wing's leaf veins)}],
   cut (optional pixels: the sheet's drawings of built pieces are cut out of the painted skin, this much wider),
   sun, ambient (optional render light strengths, default 1.5 and 1.0: plain-colour pieces want about 3.5 and 0.45),
+  specular (optional, 0..1, default Blender's 0.5: how much the preview's surface mirrors the fill light; lower it for matt wood, whose darks the mirror lifts to grey),
   glow [[r, g, b, tolerance]] (sheet colours that glow), tex (texture size), camera {yaw, pitch} (three-quarter view,
   degrees: yaw 0 = from the side, 90 = from the front; pitch above level), front_scale (optional px per length),
   paint (optional list of the views to paint from, default all four: leave out one drawn unlike the others),
@@ -304,6 +307,19 @@ def stud(name, at, normal, radius, height, sides, mirror, sunk, both=0.0):
             for j in range(sides): Fc.append((ring[j], ring[(j + 1) % sides], len(V) - 1)); PART.append(name)
             Fc.append(tuple(ring[::-1])); PART.append(name)
 
+def grid(name, rows, thick, mirror):
+    """A curved closed slab (a sail, a flag): rows of 3D points, `thick` across, along each point's own normal."""
+    for sgn in ((1, -1) if mirror else (1,)):
+        P = np.array(rows, float) * (1, sgn, 1); R, C = P.shape[:2]
+        n = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)); n /= np.linalg.norm(n, axis=2, keepdims=True)
+        i0 = len(V); V.extend(map(tuple, (P + n * thick / 2).reshape(-1, 3).tolist())); V.extend(map(tuple, (P - n * thick / 2).reshape(-1, 3).tolist()))
+        at = lambda r, c, s: i0 + s * R * C + r * C + c
+        for r in range(R - 1):
+            for c in range(C - 1):
+                Fc.append((at(r, c, 0), at(r, c + 1, 0), at(r + 1, c + 1, 0), at(r + 1, c, 0))); Fc.append((at(r, c, 1), at(r + 1, c, 1), at(r + 1, c + 1, 1), at(r, c + 1, 1))); PART.extend([name] * 2)
+        rim = [(r, 0) for r in range(R)] + [(R - 1, c) for c in range(1, C)] + [(r, C - 1) for r in range(R - 2, -1, -1)] + [(0, c) for c in range(C - 2, 0, -1)]
+        for (r0, c0), (r1, c1) in zip(rim, rim[1:] + rim[:1]): Fc.append((at(r0, c0, 0), at(r0, c0, 1), at(r1, c1, 1), at(r1, c1, 0))); PART.append(name)
+
 def fin(name, lead, trail, thick, ridge, mirror):
     """A fin or wing with a diamond section: station by station a leading-edge point, a trailing-edge point and the
     thickness there, thickest at `ridge` of the chord, so a crease runs down each face like folded paper."""
@@ -358,6 +374,7 @@ for p in spec.get("parts", []):
                                 p.get("thick", 0.004), p.get("ridge", 0.35), p.get("tilt", 0.0), mirror=p.get("mirror", True))
         PART.extend([p["name"]] * len(new))
     elif p.get("kind") == "fin": fin(p["name"], p["lead"], p["trail"], p["thick"], p.get("ridge", 0.4), p.get("mirror", True))
+    elif p.get("kind") == "grid": grid(p["name"], p["points"], p.get("thick", 0.004), p.get("mirror", False))
     elif p.get("kind") == "sheet": sheet(p["name"], p["points"], p.get("thick", 0.004), p.get("mirror", True))
     elif p.get("kind") == "stud": stud(p["name"], p["at"], p["normal"], p["radius"], p["height"], p.get("sides", 6), p.get("mirror", True), p.get("sunk", 0.001), p.get("both", 0.0))
     elif p.get("kind") == "fan": fan(p["name"], p["hub"], p["edge"], p["bow"], p["bones"], p.get("dip", 0.0), p["thick"], p.get("rows", [0.5, 1.0]), p.get("mirror", True), p.get("fold", False))
@@ -642,6 +659,7 @@ tg = nt.nodes.new("ShaderNodeTexImage"); tg.image = ig; nm = nt.nodes.new("Shade
 nt.links.new(tc.outputs[0], bsdf.inputs["Base Color"]); nt.links.new(tn.outputs[0], nm.inputs["Color"])
 nt.links.new(nm.outputs[0], bsdf.inputs["Normal"]); nt.links.new(tc.outputs[0], bsdf.inputs["Emission Color"])
 nt.links.new(tg.outputs[0], bsdf.inputs["Emission Strength"]); bsdf.inputs["Roughness"].default_value = 0.85
+if "specular" in spec: bsdf.inputs["Specular IOR Level"].default_value = spec["specular"]     # the default (0.5) mirrors the fill light as a grey veil over dark paint
 ob.data.materials.append(mat)
 
 # ---- renders: the four flat views and the three-quarter view, on the sheet's grey
