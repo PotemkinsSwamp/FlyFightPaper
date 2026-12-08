@@ -1,7 +1,7 @@
 """Review pages from Blender renders. Keep concept and model at matched rear spans."""
 from shape import *
 from PIL import ImageOps
-out=B/'r08';art=Image.open(B.parent/'edge/d/concept-d.png').convert('RGB')
+out=B/'r09';art=Image.open(B.parent/'edge/d/concept-d.png').convert('RGB')
 ref=Image.open(B.parent/'edge/d/rear-rules.png').convert('RGB')
 def pic(n):return Image.open(out/(n+'.png')).convert('RGB')
 def font(sz,b=False):return ImageFont.truetype('C:/Windows/Fonts/'+('segoeuib' if b else 'segoeui')+'.ttf',sz)
@@ -42,29 +42,32 @@ def match(im,crop):
  pad=max(0,-x,-y,u-im.width,v-im.height)
  if pad:im=Image.fromarray(np.pad(np.asarray(im),((pad,pad),(pad,pad),(0,0)),mode='edge'))
  return im.crop((x+pad,y+pad,u+pad,v+pad))
-from brightness import measure,sources
-hero=bloom('hero');chase=bloom('chase')
-old=Image.open(B/'r07/chase-halo.png').convert('RGB')
-new(2200,3870)
-text(44,32,'Crystal Jet   /   Round 8',50)
-text(2156,47,'Rear brightness before the preview halo',31,cyan,True,'rt')
+# Register both pictures before applying the same blur to each.
+from PIL import ImageFilter
 frame=(-92,-20,2042,1229)
-padded=Image.fromarray(np.pad(np.asarray(ref),((20,89),(92,92),(0,0)),mode='edge'))
-for x,title,im,path in [(44,'Chosen rear drawing',padded,sources[0]),(1122,'Round 8',match(pic('concept-rear'),frame),sources[2])]:
- text(x,130,title,38)
- box(im,x,195,1034,605)
- for j,(label,v) in enumerate(zip(['Average','Darkest tenth','Brightest tenth','Below 30'],measure(path))):
-  centre=x+129+258*j
-  text(centre,840,label,27,soft,False,'mt')
-  text(centre,888,f'{v:.1f}'+('%' if j==3 else ''),42,cyan,True,'mt')
-text(44,970,'Brightness runs from 0 to 255. The two tenth values are the cutoffs for the darkest and brightest 10% of non-sky pixels.',28,soft,False)
-page.crop((0,0,2200,1040)).save(out/'rear-comparison.jpg',quality=98,subsampling=0)
-text(44,1084,'Round 7 chase camera',36);text(1122,1084,'Round 8 chase camera',36)
-box(old,44,1146,1034,582);box(chase,1122,1146,1034,582)
-page.crop((0,1052,2200,1764)).save(out/'chase-comparison.jpg',quality=98,subsampling=0)
-text(44,1792,'Chosen concept',36);text(1122,1792,'Round 8 with preview halo',36)
-box(art,44,1854,1034,582);box(hero,1122,1854,1034,582)
-page.crop((0,1764,2200,2470)).save(out/'hero-comparison.jpg',quality=98,subsampling=0)
-text(44,2495,'Underside',36)
-box(pic('under'),44,2557,2112,1265)
+reference=Image.fromarray(np.pad(np.asarray(ref),((20,89),(92,92),(0,0)),mode='edge'))
+raw=pic('concept-rear')
+model=match(raw,frame).resize(reference.size,Image.Resampling.LANCZOS)
+sigma=.03*reference.width
+blurred=[im.filter(ImageFilter.GaussianBlur(sigma)) for im in (reference,model)]
+crop=(10,325,880,955)
+wing=[ref.crop(crop),match(raw,crop)]
+def pair(title,left,right,ims,filename,height):
+ new(2200,height+212)
+ text(44,30,title,43)
+ for x,label,im in zip([44,1122],[left,right],ims):
+  text(x,107,label,32,cyan);box(im,x,162,1034,height)
+ save(filename)
+pair('Crystal Jet   /   Rear view','Chosen drawing','Round 9',[reference,model],'rear-comparison',605)
+pair('Blur test   /   3% of image width','Chosen drawing','Round 9',blurred,'blur-comparison',605)
+pair('Left wing   /   Same crop and scale','Chosen drawing','Round 9',wing,'wing-comparison',749)
+if 'rear' in sys.argv:sys.exit()
+chase=bloom('chase');bloom('hero')
+old=Image.open(B/'r08/chase-halo.png').convert('RGB')
+pair('Chase camera   /   Preview glow','Round 8','Round 9',[old,chase],'chase-comparison',582)
+new(2200,3450)
+y=0
+for n in ['rear','blur','wing','chase']:
+ im=Image.open(out/(n+'-comparison.jpg'));page.paste(im,(0,y));y+=im.height-28
+page=page.crop((0,0,2200,y+28))
 save('crystal-jet-for-alan')

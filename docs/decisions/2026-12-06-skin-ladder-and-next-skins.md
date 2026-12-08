@@ -506,7 +506,9 @@
 
 - **Crystal Jet should look like broken stone (Alan, 2026-12-08).** Keep the mirrored layout, overall size and attachment positions. Replace the clean six-slab treatment with 10 to 14 irregular pieces per wing, deeper drops, shaded overlaps and fine fractures. The stack may reach about half the crest height. Shorten the blades to match the rear drawing. Keep only the visible end of the core. Alan accepted the round 7 shapes.
 
-- **Crystal Jet light through the slabs (Alan, 2026-12-08).** Lock the round 7 geometry. Keep narrow shadows below the rims and let cyan light replace them where it escapes near the body. Match the chosen rear drawing within about 10% on mean brightness, the two tenth cutoffs and the share below 30. Measurements are in `.planning/skins/crystal-jet/build/r08/notes.md`. Round 8 paint awaits review.
+- **Crystal Jet light through the slabs (Alan, 2026-12-08).** Lock the round 7 geometry. Keep narrow shadows below the rims and let cyan light replace them where it escapes near the body. Match the chosen rear drawing within about 10% on mean brightness, the two tenth cutoffs and the share below 30. Measurements are in `.planning/skins/crystal-jet/build/r08/notes.md`. Alan superseded the brightness target in round 9.
+
+- **Crystal Jet internal glow (Alan, 2026-12-08).** Round 8 met the brightness numbers but the lit rims made the pieces look disconnected. Keep the geometry. Carry the core light across neighbours, with soft blooms near the body. Judge the blurred rear pair and look for continuous bright outlines. Use the numbers only as context. Round 9 awaits review.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

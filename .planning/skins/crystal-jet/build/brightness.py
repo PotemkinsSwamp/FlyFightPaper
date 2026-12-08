@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 B=Path(__file__).resolve().parent
-sources=[B.parent/'edge/d/rear-rules.png',B/'r07/concept-rear.png',B/'r08/concept-rear.png']
+sources=[B.parent/'edge/d/rear-rules.png',B/'r08/concept-rear.png',B/'r09/concept-rear.png']
 def measure(path):
  rgb=np.asarray(Image.open(path).convert('RGB'),float)
  sky=np.median(rgb[:24],axis=(0,1))
