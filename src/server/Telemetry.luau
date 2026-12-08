@@ -52,11 +52,12 @@ end
 
 -- One player's numbers at the end of a match (the givens: folds, assists, damage, zone points, targets, place), each
 -- with its band; then each weapon's folds, damage and seconds. summary: RoundRuntime:missionSummary's table.
--- extra (step 3): stats = RoundRuntime:tally's counts (shots, hits, deaths, states), loadout, count (places), humans.
+-- extra (step 3): stats = RoundRuntime:tally's counts (shots, hits, deaths, states), loadout, count (places), humans, bestCombo (longest combo chain, 0 if none).
 function Telemetry.match(player, summary, place, level, extra)
 	local mode, levels = "Mode - " .. tostring(summary.mode), "Level " .. Telemetry.band(level or 1)
 	for _, each in { { "MatchFolds", summary.folds }, { "MatchAssists", summary.assists }, { "MatchDamage", summary.damage },
-		{ "MatchZonePoints", summary.zone_points }, { "MatchTargets", summary.targets } } do
+		{ "MatchZonePoints", summary.zone_points }, { "MatchTargets", summary.targets },
+		{ "MatchBestCombo", extra and extra.bestCombo } } do
 		local n = each[2] or 0
 		Telemetry.event(player, each[1], n, mode, levels, Telemetry.band(n))
 	end

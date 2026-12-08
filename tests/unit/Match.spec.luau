@@ -162,6 +162,37 @@ function Spec.run()
         local bonuses=earnings(f,"a","streak")
         assert(#bonuses==2 and bonuses[1].points==25 and bonuses[2].points==25)
     end)
+    test("combo chain: folds within the window chain, pay when it runs out, doubling each step", function()
+        local window = economy.points.combo_window_seconds
+        local f=Spec.fixture(); f:join("a"); f:join("b",true)
+        for i=1,3 do
+            if i>1 then f:newLife("b"); f:advance(window-1) end
+            f:event("lifeEnded","a","b")
+            assert(earnings(f,"a","fold")[i].combo==i)
+        end
+        assert(#earnings(f,"a","combo")==0) -- still open
+        local at=f.clock:now()
+        f:advance(window+1)
+        local paid=earnings(f,"a","combo")
+        assert(#paid==1 and paid[1].points==economy.points.combo_bonus*2 and paid[1].combo==3)
+        near(paid[1].at, at+window)
+        assert(f.m.round.participants.a.bestCombo==3)
+        -- A fold after the window starts a new chain; a lone fold pays nothing.
+        f:newLife("b"); f:event("lifeEnded","a","b"); f:advance(window+1)
+        assert(#earnings(f,"a","combo")==1)
+    end)
+    test("combo chain: a folded pilot's chain pays at once, and the match end pays an open one", function()
+        local f=Spec.fixture(); f:join("a"); f:join("b"); f:join("c",true)
+        f:event("lifeEnded","a","c"); f:newLife("c"); f:advance(1); f:event("lifeEnded","a","c")
+        f:event("lifeEnded","b","a")
+        local paid=earnings(f,"a","combo")
+        assert(#paid==1 and paid[1].points==economy.points.combo_bonus and paid[1].combo==2)
+        f:newLife("a"); f:newLife("c")
+        f:advance(f.m.round.endsAt-f.clock:now()-2) -- the chain is still open when the timer runs out
+        f:event("lifeEnded","b","c"); f:newLife("c"); f:event("lifeEnded","b","c")
+        f:timer()
+        assert(#earnings(f,"b","combo")==1)
+    end)
     test("a fold by a falling shot pays the fold-at-a-distance bonus on top of the fold", function()
         local f = Spec.fixture(); f:join("a"); f:join("b"); f:join("c")
         f:event("lifeEnded","a","b",{far=true}); f:newLife("b")

@@ -168,3 +168,4 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-12-07: [The prize after a chest opens: the Hangar's rarity card, not the notebook sheet](2026-12-07-prize-card-hangar-rarity-card.md)
 - 2026-12-07: [What moves before the beta: combo chain, room liveliness, starting chest, reminders, bots at the players' skill](2026-12-07-before-the-beta-engagement.md)
 - 2026-12-07: [Come-back reminders: the notification box after a good match (no reward), a Free chest for joining the group](2026-12-07-reminders-box-timing-and-free-chest.md)
+- 2026-12-08: [Combo chain: 6 seconds, folds only, the bonus doubles each step](2026-12-08-combo-chain-6s-doubling.md)

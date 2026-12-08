@@ -216,6 +216,10 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  flight.onLaunch=function(player) self:firstMinutes(player,4) end
  combat.onDamage=function(attacker,victim,amount,at,weapon)
   self:combatEvent("weaponDamage",victim,{attacker=attacker.identity,amount=amount},at)
+  -- Time to fold (telemetry): each attacker's first hit on this life of the victim (combatDeath reads and clears it).
+  local key=victim.id..":"..tostring(victim.identity and victim.identity.lifeId)
+  self.firstHits=self.firstHits or {};self.firstHits[key]=self.firstHits[key] or {}
+  self.firstHits[key][attacker.id]=self.firstHits[key][attacker.id] or os.clock()
   self:gearCount(attacker,weapon,"damage",amount)
   self:tally(attacker,"hits",weapon,1)
  end
@@ -242,6 +246,14 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
   end
  end
  self:combatEvent("lifeEnded",victim,{killer=killer and identity(killer),assists=identities,far=far or nil,reason=cause=="fresh" and "fresh_plane" or cause})
+ -- Time to fold (telemetry, Alan 2026-12-08): a human folder's seconds from their first hit on this life to the fold.
+ local key=victim.id..":"..tostring(victim.identity and victim.identity.lifeId)
+ local first=self.firstHits and self.firstHits[key];if first then self.firstHits[key]=nil end
+ local folder=killer and self.flight.byId[killer]
+ if first and first[killer] and folder and typeof(folder.player)=="Instance" and self.engine.phase=="ACTIVE" and not victim.practice then
+  local seconds=os.clock()-first[killer]
+  pcall(Telemetry.event,folder.player,"TimeToFold",math.floor(seconds*10)/10,"Mode - "..tostring(self.engine.round.mode),"Seconds "..Telemetry.band(seconds))
+ end
  local function lastWeapon(id) for i=#history,1,-1 do if history[i].attacker==id then return history[i].weapon end end end
  if killer then self:gearCount(self.flight.byId[killer],lastWeapon(killer),"folds",1) end
  local how=victim.deathHow and victim.deathHow.kind or cause
@@ -357,7 +369,9 @@ function Runtime:reward(userId,source,input,at,accepted,beforeSend)
 end
 function Runtime:scorePopup(row)
  local player=Players:GetPlayerByUserId(row.userId)
- if player then Root.CombatEvents:FireClient(player,{{kind="score",reason=row.kind,points=row.points}}) end
+ if player then Root.CombatEvents:FireClient(player,{{kind="score",reason=row.kind,points=row.points,combo=row.combo}}) end
+ -- A combo chain paid (telemetry): its length, so the beta shows how many players chain and how far.
+ if player and row.kind=="combo" then pcall(Telemetry.event,player,"Combo",row.combo,"Mode - "..tostring(self.engine.round and self.engine.round.mode),"Chain x"..tostring(row.combo)) end
 end
 -- How many of this player's Roblox friends are in the match right now (up to 5); seen = who counted, by user id.
 function Runtime:friendsHere(list,userId,seen)
@@ -921,7 +935,7 @@ function Runtime:queueSettlement()
     local plane=self.flight.byId and self.flight.byId[row.actorId]
     pcall(Telemetry.match,finisher,summary,table.find(r.result.participants,row),profile and EconomyRules.levelForXP(profile.xpMilli),
      {stats=self.missionStats and self.missionStats[row.key],loadout=plane and plane.loadout,count=#r.result.participants,humans=humans,
-      friends=self.friendCounts and self.friendCounts[row.key] and self.friendCounts[row.key].count})
+      friends=self.friendCounts and self.friendCounts[row.key] and self.friendCounts[row.key].count,bestCombo=row.bestCombo or 0})
    end
    if finisher and profile and profile.statistics then self:firstMinutes(finisher,profile.statistics.matches+6,profile.statistics.matches) end
    self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",deltas={matches=row.present and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills,deaths=row.deaths},missions=summary,devMission=devMission},nil,nil,function(input)

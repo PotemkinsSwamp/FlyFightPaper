@@ -83,8 +83,14 @@ Alan 2026-11-08: like other games), TDM at 60 team folds, Airspace at 240 team z
 | First fold of the match (one per match) | +100 |
 | Airspace: every 5 eligible seconds inside the zone while your team holds it | 20 (personal cap = whole round) |
 | Hidden paper target hit | 50 each (your own 10 = 500 max); other small props stay 2 (max 20) |
+| Combo chain: folds in one life, each within 6 s of the last, paid when the chain ends (6 s pass, you are folded, or the match ends) | x2 +50, x3 +100, x4 +200, doubling each step ([decision](../decisions/2026-12-08-combo-chain-6s-doubling.md)) |
 
-Bonuses (streak, revenge, first fold) are never reduced by the Airspace 40% rule. Paper and XP per point are
+While a chain runs the screen shows "x2", "x3"... beside the pop-ups with a pink line running out over the 6 s
+(`ScorePopups`); the payout pops up bigger as "+100 COMBO x3" with a sound. Only folds are steps; a fold's extras
+add no step; leaving the match drops an unpaid chain (`MatchService:_payCombo`). Hits rise half a step in pitch
+while they land within 0.6 s of each other, up to 7 steps (`CombatEffects`).
+
+Bonuses (streak, revenge, first fold, combo) are never reduced by the Airspace 40% rule. Paper and XP per point are
 rescaled so a reference match pays the same Paper and XP as before (config economy.json).
 
 ## Code

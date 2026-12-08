@@ -27,7 +27,7 @@ suggestion: **Take**, **Adapt** (take the idea, change the form), **Skip**, **As
 ## B. Inside the round
 | # | Theirs | Ours | My lean |
 |---|---|---|---|
-| B1 | Combo chain: rewards within about 4 s chain into "xN" and pay a bonus when it ends (5% a step, up to 25%) | "+100 FOLD" pop-ups | **Decided:** take it |
+| B1 | Combo chain: rewards within about 4 s chain into "xN" and pay a bonus when it ends (5% a step, up to 25%) | "+100 FOLD" pop-ups | **Built 2026-12-08** as folds within 6 s, doubling bonus ([decision](../decisions/2026-12-08-combo-chain-6s-doubling.md)) |
 | B2 | Every named hit pays a little (HIT, SET AFIRE...) | Points for folds and assists | **Decided:** skip |
 | B3 | Survival bonus about every 30 s | None | **Skip** (goes with B2) |
 | B4 | Kill credit is generous: the last pilot who hit you gets it even if you crash | Last hitter gets credit in some cases | **Take:** check a crash after a hit always credits the hitter |
@@ -113,7 +113,7 @@ the end,** once the game stops getting features ([decision](../decisions/2026-12
 |---|---|---|---|
 | H1 | One surface rule on everything, like one LEGO set | Paper and crayon on most things | **Take:** effects, debris and pickups in the paper look too |
 | H2 | Death muffles high sounds until you respawn | — | **Take** (small) |
-| H3 | Hit sounds rise in pitch as hits chain | — | **Take** with the combo chain |
+| H3 | Hit sounds rise in pitch as hits chain | — | **Built 2026-12-08** with the combo chain |
 | H4 | One short open sound on every reward screen | Varies | **Adapt:** shorter than their 2.6 s, never cut off |
 | H5 | No music | Music | **Skip** (keep ours) |
 | H6 | Roblox Highlight outline on big targets | — | **Ask** when a big target exists |

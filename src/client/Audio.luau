@@ -44,6 +44,8 @@ local definitions={
  -- Measured (Play, muted): silent to 0.35 s, its burst at 0.4 s, fluttering to 2.5 s; about a fifth as loud as the
  -- chime it replaces, so louder here.
  chestPaper={9117079088,1,1.2,2.2,start=.33},coinBurst={9113849579,1,.6,2},
+ -- A combo chain paying (ScorePopups): the coin burst for now, until Alan picks by ear (2026-12-08).
+ combo={9113849579,1,.6,2},
  -- The chest's rattle before it opens (Alan 2026-11-29: "make the rattle wood too", then of a long rattle recording
  -- "not in sync with the actual rattle movement"): one short wood knock, played by PickOne each time the lid bumps.
  -- The opening knock of Pro Sound Effects "Wood Lattice Hit Rattle Med Impact 1" (the loudest of those measured).

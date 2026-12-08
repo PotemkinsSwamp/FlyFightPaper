@@ -138,6 +138,7 @@ function Effects.start(getPlane)
    Tween:Create(bar,TweenInfo.new(kill and .5 or .18),{BackgroundTransparency=1}):Play()
   end
  end
+ local hitSteps,lastHitAt=0,0
  local function notify(event)
   if event.kind=="hit" or event.kind=="soak" then
    -- (Deaths have their own animation: PlaneDeaths.) Bigger hits tear off more paper: a pellet a few scraps, a pencil a shower.
@@ -146,7 +147,9 @@ function Effects.start(getPlane)
   end
   local gui=Players.LocalPlayer.PlayerGui:FindFirstChild("FlightHUD");if not gui then return end
   if event.kind=="hit" and event.owner==myId then
-   marker(gui,false);Audio.play("hit")
+   -- Rising hits (Alan 2026-12-08): each hit within 0.6 s of the last plays a half step higher, up to 7 (a fifth).
+   local now=os.clock();hitSteps=now-lastHitAt<=.6 and math.min(hitSteps+1,7) or 0;lastHitAt=now
+   marker(gui,false);local sound=Audio.play("hit");if sound then sound.PlaybackSpeed*=2^(hitSteps/12) end
   elseif event.kind=="hit" and event.target==myId then
    incoming(gui,event.owner)
   elseif event.kind=="death" or event.kind=="prop" then

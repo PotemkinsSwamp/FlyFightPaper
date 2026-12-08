@@ -15,10 +15,13 @@ local WORDS = {
 	zone = { "ZONE", Color3.fromRGB(255, 225, 90) },
 	target = { "TARGET", Color3.fromRGB(110, 225, 120) },
 	prop = { "", Color3.fromRGB(235, 235, 235) },
+	combo = { "COMBO", Color3.fromRGB(255, 110, 220) }, -- the chain's payout (MatchService:_payCombo)
 }
+local WINDOW = require(Root.Generated.Economy).points.combo_window_seconds
 local SECONDS, RISE, GAP = 1.3, 60, 48 -- how long one shows, how far it floats up, spacing between stacked ones (px at 1080p)
 
 local ScreenFit = require(script.Parent.ScreenFit)
+local Audio = require(script.Parent.Audio)
 local ScorePopups = {}
 
 function ScorePopups.start()
@@ -26,10 +29,46 @@ function ScorePopups.start()
 	gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.DisplayOrder = "ScorePopups", false, true, 5
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local showing = {} -- labels still on screen, oldest first
+	-- The combo counter (Alan 2026-12-08): "x2" beside the pop-ups from a chain's second fold, a pencil line under it
+	-- running out over the window; it hops at each new step and goes when the chain pays (or its time is up).
+	local counter = Instance.new("TextLabel")
+	counter.Name, counter.BackgroundTransparency, counter.Visible = "ComboCounter", 1, false
+	counter.AnchorPoint = Vector2.new(0, 0.5)
+	counter.FontFace = Font.fromEnum(Enum.Font.PermanentMarker)
+	counter.TextColor3, counter.TextXAlignment = WORDS.combo[2], Enum.TextXAlignment.Left
+	local counterStroke = Instance.new("UIStroke")
+	counterStroke.Color = Color3.fromRGB(28, 26, 30)
+	counterStroke.Parent = counter
+	local hop = Instance.new("UIScale")
+	hop.Parent = counter
+	local line = Instance.new("Frame")
+	line.BorderSizePixel, line.BackgroundColor3 = 0, Color3.fromRGB(28, 26, 30)
+	line.Position = UDim2.fromScale(0, 1)
+	line.Parent = counter
+	local fill = Instance.new("Frame")
+	fill.BorderSizePixel, fill.BackgroundColor3, fill.Size = 0, WORDS.combo[2], UDim2.fromScale(1, 1)
+	fill.Parent = line
+	counter.Parent = gui
+	local chainToken
+	local function showChain(count)
+		local scale = ScreenFit.scale(ScreenFit.NOTE)
+		counter.Position, counter.Size = UDim2.new(0.5, 150 * scale, 0.5, -90 * scale), UDim2.fromOffset(140 * scale, 80 * scale)
+		counter.TextSize, counterStroke.Thickness = 80 * scale, 4 * scale
+		line.Size = UDim2.fromOffset(96 * scale, 7 * scale)
+		counter.Text, counter.Visible = "x" .. count, true
+		hop.Scale = 1.45
+		TweenService:Create(hop, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		fill.Size = UDim2.fromScale(1, 1)
+		TweenService:Create(fill, TweenInfo.new(WINDOW, Enum.EasingStyle.Linear), { Size = UDim2.fromScale(0, 1) }):Play()
+		local token = {}; chainToken = token
+		task.delay(WINDOW + 0.5, function() if chainToken == token then counter.Visible = false end end)
+	end
 	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
 		for _, event in events do
 			if event.kind ~= "score" or type(event.points) ~= "number" then continue end
 			local word = WORDS[event.reason] or { "", Color3.new(1, 1, 1) }
+			if event.reason == "fold" and (event.combo or 0) >= 2 then showChain(event.combo) end
+			if event.reason == "combo" then chainToken = nil; counter.Visible = false; Audio.play("combo") end
 			local scale = ScreenFit.scale(ScreenFit.NOTE)
 			-- Older pop-ups still showing move up a row so the new one has room. The holder
 			-- carries that move; the label inside it does the float-up, so the two don't fight.
@@ -40,18 +79,21 @@ function ScorePopups.start()
 			local label = Instance.new("TextLabel")
 			label.BackgroundTransparency, label.Size = 1, UDim2.fromScale(1, 1)
 			label.FontFace = Font.fromEnum(Enum.Font.PermanentMarker)
-			label.TextSize, label.TextColor3 = 44 * scale, word[2]
-			label.Text = string.format("+%d %s", event.points, word[1])
+			-- The chain's payout is the big moment: larger and up a little longer.
+			local big = event.reason == "combo"
+			label.TextSize, label.TextColor3 = (big and 64 or 44) * scale, word[2]
+			label.Text = string.format("+%d %s", event.points, word[1]) .. (event.reason == "combo" and " x" .. tostring(event.combo) or "")
 			local stroke = Instance.new("UIStroke")
-			stroke.Thickness, stroke.Color = 3 * scale, Color3.fromRGB(28, 26, 30)
+			stroke.Thickness, stroke.Color = (big and 4 or 3) * scale, Color3.fromRGB(28, 26, 30)
 			stroke.Parent = label
 			label.Parent = holder
 			holder.Parent = gui
 			table.insert(showing, holder)
-			local info = TweenInfo.new(SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			local seconds = big and 2.2 or SECONDS
+			local info = TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 			TweenService:Create(label, info, { TextTransparency = 1, Position = UDim2.fromOffset(0, -RISE * scale) }):Play()
 			TweenService:Create(stroke, info, { Transparency = 1 }):Play()
-			task.delay(SECONDS, function()
+			task.delay(seconds, function()
 				table.remove(showing, table.find(showing, holder))
 				holder:Destroy()
 			end)
