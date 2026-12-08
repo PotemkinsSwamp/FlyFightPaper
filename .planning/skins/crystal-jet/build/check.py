@@ -1,7 +1,7 @@
 """Check the saved mesh against the ruler, source drawings and rear inset."""
 from shape import *
 from collections import Counter
-out=B/'r02';m=np.load(out/'mesh.npz')
+out=B/'r03';m=np.load(out/'mesh.npz')
 assert np.allclose(m['V']*L,V) and np.array_equal(m['T'],T)
 assert np.allclose(np.ptp(V,0),[556,SPAN,71])
 assert len(T)<=4000 and np.isfinite(m['uv']).all() and m['uv'].min()>0 and m['uv'].max()<1
@@ -59,21 +59,16 @@ for n,axes,sc,origin in [('top',[0,1],[1,1/W],[19,632]),('bottom',[0,1],[1,1/W],
    x,y,u,v=e['box'];valid[y-box[1]:v-box[1],x-box[0]:u-box[0]]=False
  print(n,'outside approved exceptions',overlap(ref&valid,pred&valid))
 
-# Confirm the light comes through the shell in both views.
-assert Image.open(out/'skin-color.png').mode=='RGBA'
-for a,b in [('hero','shell'),('concept-rear','without-core')]:
- diff=np.abs(np.asarray(Image.open(out/(a+'.png')),float)-np.asarray(Image.open(out/(b+'.png')),float))
- changed=(diff.max(2)>40).sum()
- assert changed>1000
- print(a,'pixels changed by the inclusion',changed)
-# At every internal vertex and triangle centre, a lateral ray must exit the hull once.
-outer=V[T[ids[P]==1]];inner=V[T[ids[P]==9]]
-for p in np.vstack((inner.reshape(-1,3),inner.mean(1))):
- hits=[]
- for a,b,c in outer:
-  mat=np.stack([b-a,c-a,[0,-1,0]],axis=1)
-  if abs(np.linalg.det(mat))<1e-10:continue
-  u,v,t=np.linalg.solve(mat,p-a)
-  if min(u,v,1-u-v)>-1e-7:hits.append(t)
- assert min(hits)<0<max(hits),p
-print('Internal prism vertices and face centres enclosed')
+
+assert Image.open(out/'skin-color.png').mode=='RGB'
+first=np.load(B/'r01/mesh.npz')
+for i in [1,2,6,7]:
+ def tris(m,i):return m['V'][m['T'][m['map'][m['part']]==i]]
+ assert np.allclose(tris(m,i),tris(first,i))
+assert sorted(sum(objects.values(),[]))==sorted(set(ids))
+for name,parts in objects.items():
+ sel=np.isin(ids[P],parts)
+ print(name,sel.sum(),np.ptp(V[T[sel]].reshape(-1,3),0))
+glow=np.asarray(Image.open(out/'skin-glow.png'))
+x,y=(m['uv'][ids[P]==8].mean(1)*1024).astype(int).T
+assert glow[1023-y,x].min()==255

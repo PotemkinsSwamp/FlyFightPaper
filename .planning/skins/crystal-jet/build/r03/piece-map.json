@@ -1,0 +1,1171 @@
+{
+  "sheet": ".planning/skins/crystal-jet/measure/references.png",
+  "out": ".planning/skins/crystal-jet/build/r03",
+  "zoom": 2,
+  "crops": {
+    "top": [
+      5,
+      420,
+      590,
+      834
+    ],
+    "side": [
+      5,
+      182,
+      590,
+      292
+    ],
+    "front": [
+      590,
+      180,
+      1090,
+      300
+    ],
+    "back": [
+      590,
+      556,
+      1090,
+      676
+    ],
+    "bottom": [
+      1088,
+      420,
+      1668,
+      834
+    ],
+    "three_quarter": [
+      1110,
+      84,
+      1667,
+      374
+    ],
+    "design": [
+      130,
+      1045,
+      1565,
+      1720
+    ],
+    "rear": [
+      1100,
+      1500,
+      1630,
+      1850
+    ]
+  },
+  "cameras": {
+    "top": {
+      "at": [
+        19,
+        632
+      ],
+      "px": 556
+    },
+    "bottom": {
+      "at": [
+        1096,
+        632
+      ],
+      "px": 555
+    },
+    "side": {
+      "at": [
+        19,
+        256
+      ],
+      "px": 554
+    },
+    "front": {
+      "at": [
+        840,
+        256
+      ],
+      "px": 535.9
+    },
+    "back": {
+      "at": [
+        840,
+        632
+      ],
+      "px": 537.05,
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ]
+    },
+    "three_quarter": {
+      "at": [
+        1104.8968049754278,
+        366.0887628429503
+      ],
+      "px": 709.6450554834906,
+      "right": [
+        0.66380738054941,
+        -0.7444741031488802,
+        -0.07154069659153134
+      ],
+      "up": [
+        0.33652425045220435,
+        0.21189028922367553,
+        0.9175259855667792
+      ]
+    }
+  },
+  "perspective": {
+    "design": {
+      "rotation": [
+        [
+          0.5886085679916037,
+          0.3299481425364763,
+          -0.738020444787001
+        ],
+        [
+          -0.8075294722859234,
+          0.19717622080630381,
+          -0.5558935953383181
+        ],
+        [
+          -0.037895977048913454,
+          0.9231769934228607,
+          0.3825024623949962
+        ]
+      ],
+      "at": [
+        -36.34660049530045,
+        -27.872331720134323,
+        19.13727516057258
+      ],
+      "f": 85946.46740797613,
+      "landmarks": [
+        [
+          182,
+          770
+        ],
+        [
+          253,
+          228
+        ],
+        [
+          1547,
+          520
+        ],
+        [
+          1165,
+          146
+        ],
+        [
+          1236,
+          230
+        ],
+        [
+          1100,
+          234
+        ]
+      ],
+      "projected": [
+        [
+          163.2,
+          780.1
+        ],
+        [
+          356.8,
+          191.4
+        ],
+        [
+          1559.9,
+          483.6
+        ],
+        [
+          991.9,
+          153.9
+        ],
+        [
+          1362.1,
+          243.3
+        ],
+        [
+          1049.1,
+          275.7
+        ]
+      ],
+      "error": [
+        [
+          -18.8,
+          10.1
+        ],
+        [
+          103.8,
+          -36.6
+        ],
+        [
+          12.9,
+          -36.4
+        ],
+        [
+          -173.1,
+          7.9
+        ],
+        [
+          126.1,
+          13.3
+        ],
+        [
+          -50.9,
+          41.7
+        ]
+      ]
+    },
+    "rear": {
+      "rotation": [
+        [
+          -0.14341601775465435,
+          -0.5359128693355577,
+          0.8320031504338947
+        ],
+        [
+          0.9829687342597495,
+          0.020477186618863497,
+          0.1826284542341693
+        ],
+        [
+          -0.11491002270986844,
+          0.8440249293170822,
+          0.5238488382845874
+        ]
+      ],
+      "at": [
+        5.101924783277598,
+        0.09041585663486404,
+        3.468098086480069
+      ],
+      "f": 3069.6656746308036,
+      "landmarks": [
+        [
+          1363,
+          570
+        ],
+        [
+          1613,
+          816
+        ],
+        [
+          1113,
+          816
+        ],
+        [
+          1440,
+          897
+        ],
+        [
+          1285,
+          897
+        ],
+        [
+          1363,
+          842
+        ]
+      ],
+      "projected": [
+        [
+          1361.9,
+          568.9
+        ],
+        [
+          1614.5,
+          816.6
+        ],
+        [
+          1115.8,
+          816.5
+        ],
+        [
+          1441.2,
+          894.4
+        ],
+        [
+          1282.1,
+          893.7
+        ],
+        [
+          1361.4,
+          847.9
+        ]
+      ],
+      "error": [
+        [
+          -1.1,
+          -1.1
+        ],
+        [
+          1.5,
+          0.6
+        ],
+        [
+          2.8,
+          0.5
+        ],
+        [
+          1.2,
+          -2.6
+        ],
+        [
+          -2.9,
+          -3.3
+        ],
+        [
+          -1.6,
+          5.9
+        ]
+      ]
+    },
+    "sheet": {
+      "rotation": [
+        [
+          0.66380738054941,
+          0.33652425045220435,
+          -0.6679155563285775
+        ],
+        [
+          -0.7444741031488802,
+          0.21189028922367553,
+          -0.6331357003623932
+        ],
+        [
+          -0.07154069659153134,
+          0.9175259855667792,
+          0.3911879273966788
+        ]
+      ],
+      "at": [
+        -33.478989310284945,
+        -31.1993795573616,
+        19.32392758966341
+      ],
+      "f": 35250.81337972885,
+      "landmarks": [
+        [
+          1123,
+          362
+        ],
+        [
+          1184,
+          136
+        ],
+        [
+          1652,
+          259
+        ],
+        [
+          1580,
+          105
+        ],
+        [
+          1607,
+          136
+        ],
+        [
+          1531,
+          145
+        ]
+      ],
+      "projected": [
+        [
+          1104.9,
+          366.1
+        ],
+        [
+          1235.7,
+          120.3
+        ],
+        [
+          1697.2,
+          246.6
+        ],
+        [
+          1530.5,
+          116.4
+        ],
+        [
+          1601.1,
+          135.6
+        ],
+        [
+          1507.7,
+          157.9
+        ]
+      ],
+      "error": [
+        [
+          -18.1,
+          4.1
+        ],
+        [
+          51.7,
+          -15.7
+        ],
+        [
+          45.2,
+          -12.4
+        ],
+        [
+          -49.5,
+          11.4
+        ],
+        [
+          -5.9,
+          -0.4
+        ],
+        [
+          -23.3,
+          12.9
+        ]
+      ]
+    }
+  },
+  "modules": {
+    "core": {
+      "pieces": [
+        1
+      ],
+      "views": [
+        "top",
+        "side",
+        "front",
+        "back",
+        "bottom",
+        "three_quarter",
+        "design",
+        "rear"
+      ]
+    },
+    "wings": {
+      "pieces": [
+        2
+      ],
+      "views": [
+        "top",
+        "side",
+        "front",
+        "back",
+        "bottom",
+        "three_quarter",
+        "design",
+        "rear"
+      ]
+    },
+    "ridge": {
+      "pieces": [
+        3,
+        4,
+        5
+      ],
+      "views": [
+        "top",
+        "side",
+        "front",
+        "three_quarter",
+        "design",
+        "rear"
+      ]
+    },
+    "spikes": {
+      "pieces": [
+        6
+      ],
+      "views": [
+        "top",
+        "side",
+        "front",
+        "back",
+        "bottom",
+        "three_quarter",
+        "design",
+        "rear"
+      ]
+    },
+    "outlet": {
+      "pieces": [
+        7,
+        8
+      ],
+      "views": [
+        "design",
+        "rear"
+      ]
+    }
+  },
+  "pieces": [
+    {
+      "id": 1,
+      "name": "Spear hull",
+      "kind": "body",
+      "count": 1,
+      "size": [
+        482,
+        100,
+        51
+      ],
+      "stud_size": [
+        14.564,
+        3.022,
+        1.541
+      ],
+      "trace": "BODY. Sharp diamond keel, broad side windows of colour. Straight centre line. Narrow rear shoulder meets the blue collar.",
+      "finish": "sapphire core",
+      "marks": {
+        "top": [
+          [
+            151,
+            632
+          ]
+        ],
+        "side": [
+          [
+            158,
+            254
+          ]
+        ],
+        "front": [
+          [
+            840,
+            264
+          ]
+        ],
+        "back": [
+          [
+            840,
+            644
+          ]
+        ],
+        "bottom": [
+          [
+            1375,
+            632
+          ]
+        ],
+        "three_quarter": [
+          [
+            1287,
+            270
+          ]
+        ],
+        "design": [
+          [
+            568,
+            1450
+          ]
+        ],
+        "rear": [
+          [
+            1363,
+            1569
+          ]
+        ]
+      },
+      "count_in": [
+        "top"
+      ],
+      "note": "BODY. Sharp diamond keel, broad side windows of colour. Straight centre line. Narrow rear shoulder meets the blue collar.",
+      "hidden": {}
+    },
+    {
+      "id": 2,
+      "name": "Swept wing",
+      "kind": "plate",
+      "count": 2,
+      "size": [
+        301,
+        122,
+        27
+      ],
+      "stud_size": [
+        9.095,
+        3.686,
+        0.816
+      ],
+      "trace": "WING and FACETS. Straight pointed triangle. Diamond root closes to a sharp violet edge. No raised stones.",
+      "finish": "sapphire wing",
+      "marks": {
+        "top": [
+          [
+            351,
+            544
+          ],
+          [
+            351,
+            720
+          ]
+        ],
+        "side": [
+          [
+            355,
+            261
+          ]
+        ],
+        "front": [
+          [
+            729,
+            254
+          ],
+          [
+            951,
+            254
+          ]
+        ],
+        "back": [
+          [
+            729,
+            629
+          ],
+          [
+            951,
+            629
+          ]
+        ],
+        "bottom": [
+          [
+            1427,
+            544
+          ],
+          [
+            1427,
+            720
+          ]
+        ],
+        "three_quarter": [
+          [
+            1256,
+            179
+          ],
+          [
+            1478,
+            247
+          ]
+        ],
+        "design": [
+          [
+            429,
+            1259
+          ],
+          [
+            1107,
+            1415
+          ]
+        ],
+        "rear": [
+          [
+            1231,
+            1716
+          ],
+          [
+            1495,
+            1716
+          ]
+        ]
+      },
+      "count_in": [
+        "top"
+      ],
+      "note": "WING and FACETS. Straight pointed triangle. Diamond root closes to a sharp violet edge. No raised stones.",
+      "hidden": {},
+      "parent": 1,
+      "of_parent": 0.6245
+    },
+    {
+      "id": 3,
+      "name": "First low crystal",
+      "kind": "plate",
+      "count": 1,
+      "size": [
+        108,
+        42,
+        20
+      ],
+      "stud_size": [
+        3.263,
+        1.269,
+        0.604
+      ],
+      "trace": "BACK[0]. Pointed overlapping violet stone, peaked section with a buried foot. Low ridge runs aft. Count inferred from three nested V faces in the rear.",
+      "finish": "violet crystal",
+      "marks": {
+        "top": [
+          [
+            265,
+            632
+          ]
+        ],
+        "side": [
+          [
+            254,
+            217
+          ]
+        ],
+        "front": [
+          [
+            840,
+            219
+          ]
+        ],
+        "back": [],
+        "bottom": [],
+        "three_quarter": [
+          [
+            1346,
+            207
+          ]
+        ],
+        "design": [
+          [
+            701,
+            1269
+          ]
+        ],
+        "rear": [
+          [
+            1363,
+            1589
+          ]
+        ]
+      },
+      "count_in": [
+        "rear"
+      ],
+      "note": "BACK[0]. Pointed overlapping violet stone, peaked section with a buried foot. Low ridge runs aft. Count inferred from three nested V faces in the rear.",
+      "hidden": {
+        "back": "Overlapped in this projection or no independent boundary in this drawing.",
+        "bottom": "Overlapped in this projection or no independent boundary in this drawing."
+      },
+      "parent": 1,
+      "of_parent": 0.2241
+    },
+    {
+      "id": 4,
+      "name": "Middle low crystal",
+      "kind": "plate",
+      "count": 1,
+      "size": [
+        108,
+        44,
+        26
+      ],
+      "stud_size": [
+        3.263,
+        1.329,
+        0.786
+      ],
+      "trace": "BACK[1]. Pointed overlapping violet stone, peaked section with a buried foot. Low ridge runs aft. Count inferred from three nested V faces in the rear.",
+      "finish": "violet crystal",
+      "marks": {
+        "top": [
+          [
+            317,
+            631
+          ]
+        ],
+        "side": [
+          [
+            332,
+            211
+          ]
+        ],
+        "front": [
+          [
+            840,
+            210
+          ]
+        ],
+        "back": [],
+        "bottom": [],
+        "three_quarter": [
+          [
+            1399,
+            180
+          ]
+        ],
+        "design": [
+          [
+            810,
+            1213
+          ]
+        ],
+        "rear": [
+          [
+            1363,
+            1605
+          ]
+        ]
+      },
+      "count_in": [
+        "rear"
+      ],
+      "note": "BACK[1]. Pointed overlapping violet stone, peaked section with a buried foot. Low ridge runs aft. Count inferred from three nested V faces in the rear.",
+      "hidden": {
+        "back": "Overlapped in this projection or no independent boundary in this drawing.",
+        "bottom": "Overlapped in this projection or no independent boundary in this drawing."
+      },
+      "parent": 1,
+      "of_parent": 0.2241
+    },
+    {
+      "id": 5,
+      "name": "Long rear crystal",
+      "kind": "plate",
+      "count": 1,
+      "size": [
+        171,
+        50,
+        33
+      ],
+      "stud_size": [
+        5.167,
+        1.511,
+        0.997
+      ],
+      "trace": "BACK[2]. Pointed overlapping violet stone, peaked section with a buried foot. Low ridge runs aft. Count inferred from three nested V faces in the rear.",
+      "finish": "violet crystal",
+      "marks": {
+        "top": [
+          [
+            407,
+            632
+          ]
+        ],
+        "side": [
+          [
+            418,
+            209
+          ]
+        ],
+        "front": [
+          [
+            840,
+            202
+          ]
+        ],
+        "back": [],
+        "bottom": [],
+        "three_quarter": [
+          [
+            1462,
+            152
+          ]
+        ],
+        "design": [
+          [
+            956,
+            1185
+          ]
+        ],
+        "rear": [
+          [
+            1363,
+            1681
+          ]
+        ]
+      },
+      "count_in": [
+        "rear"
+      ],
+      "note": "BACK[2]. Pointed overlapping violet stone, peaked section with a buried foot. Low ridge runs aft. Count inferred from three nested V faces in the rear.",
+      "hidden": {
+        "back": "Overlapped in this projection or no independent boundary in this drawing.",
+        "bottom": "Overlapped in this projection or no independent boundary in this drawing."
+      },
+      "parent": 1,
+      "of_parent": 0.3548
+    },
+    {
+      "id": 6,
+      "name": "Backswept side crystal",
+      "kind": "plate",
+      "count": 2,
+      "size": [
+        235,
+        37,
+        32
+      ],
+      "stud_size": [
+        7.101,
+        1.118,
+        0.967
+      ],
+      "trace": "SPIKE. Five-sided shoulder buried in the body. Point angles outward and back, ending low. No vertical fin.",
+      "finish": "violet crystal",
+      "marks": {
+        "top": [
+          [
+            435,
+            598
+          ],
+          [
+            435,
+            664
+          ]
+        ],
+        "side": [
+          [
+            470,
+            235
+          ]
+        ],
+        "front": [
+          [
+            793,
+            232
+          ],
+          [
+            887,
+            232
+          ]
+        ],
+        "back": [
+          [
+            793,
+            610
+          ],
+          [
+            887,
+            610
+          ]
+        ],
+        "bottom": [
+          [
+            1511,
+            598
+          ],
+          [
+            1511,
+            664
+          ]
+        ],
+        "three_quarter": [
+          [
+            1500,
+            126
+          ],
+          [
+            1540,
+            157
+          ]
+        ],
+        "design": [
+          [
+            1003,
+            1134
+          ],
+          [
+            1083,
+            1215
+          ]
+        ],
+        "rear": [
+          [
+            1311,
+            1740
+          ],
+          [
+            1415,
+            1740
+          ]
+        ]
+      },
+      "count_in": [
+        "top"
+      ],
+      "note": "SPIKE. Five-sided shoulder buried in the body. Point angles outward and back, ending low. No vertical fin.",
+      "hidden": {},
+      "parent": 1,
+      "of_parent": 0.4876
+    },
+    {
+      "id": 7,
+      "name": "Blue rear collar",
+      "kind": "plate",
+      "count": 1,
+      "size": [
+        52,
+        40,
+        32
+      ],
+      "stud_size": [
+        1.571,
+        1.209,
+        0.967
+      ],
+      "trace": "OUTLET. Eight flat faces. Cut the centre back 3 units. Depth estimated. Outer diameter read from the rear.",
+      "finish": "sapphire rim",
+      "marks": {
+        "top": [],
+        "side": [],
+        "front": [],
+        "back": [],
+        "bottom": [],
+        "three_quarter": [],
+        "design": [
+          [
+            1094,
+            1172
+          ]
+        ],
+        "rear": [
+          [
+            1340,
+            1784
+          ]
+        ]
+      },
+      "count_in": [
+        "rear"
+      ],
+      "note": "OUTLET. Eight flat faces. Cut the centre back 3 units. Depth estimated. Outer diameter read from the rear.",
+      "hidden": {
+        "top": "The sheet replaces the outlet with a point.",
+        "side": "The sheet replaces the outlet with a point.",
+        "front": "The sheet replaces the outlet with a point.",
+        "back": "The sheet replaces the outlet with a point.",
+        "bottom": "The sheet replaces the outlet with a point.",
+        "three_quarter": "The sheet replaces the outlet with a point."
+      },
+      "parent": 1,
+      "of_parent": 0.1079
+    },
+    {
+      "id": 8,
+      "name": "Solid luminous core including outlet face",
+      "kind": "crystal",
+      "count": 1,
+      "size": [
+        481,
+        46,
+        33.4
+      ],
+      "stud_size": [
+        14.534,
+        1.39,
+        1.009
+      ],
+      "trace": "Round 3 extends the original visible inset through the hull to station 2.",
+      "finish": "cyan-white glow",
+      "marks": {
+        "top": [],
+        "side": [],
+        "front": [],
+        "back": [],
+        "bottom": [],
+        "three_quarter": [],
+        "design": [],
+        "rear": [
+          [
+            1363,
+            1785
+          ]
+        ]
+      },
+      "count_in": [
+        "rear"
+      ],
+      "note": "The exposed end retains the original inset dimensions. Internal cross sections are inferred.",
+      "hidden": {
+        "top": "The sheet replaces the outlet with a point.",
+        "side": "The sheet replaces the outlet with a point.",
+        "front": "The sheet replaces the outlet with a point.",
+        "back": "The sheet replaces the outlet with a point.",
+        "bottom": "The sheet replaces the outlet with a point.",
+        "three_quarter": "The sheet replaces the outlet with a point.",
+        "design": "The sheet replaces the outlet with a point."
+      },
+      "parent": 1,
+      "of_parent": 0.998
+    }
+  ],
+  "exceptions": [
+    {
+      "view": "back",
+      "box": [
+        778,
+        574,
+        902,
+        664
+      ],
+      "governs": "rear",
+      "why": "Back repeats front. Use a blue octagonal collar with a recessed cyan centre."
+    },
+    {
+      "view": "top",
+      "box": [
+        387,
+        580,
+        579,
+        684
+      ],
+      "governs": "rear",
+      "why": "Spread the tips to 149 apart instead of 75 after scaling. Flatten the centre end."
+    },
+    {
+      "view": "bottom",
+      "box": [
+        1460,
+        578,
+        1656,
+        686
+      ],
+      "governs": "rear",
+      "why": "Keep the underside facets but end them at the collar."
+    },
+    {
+      "view": "side",
+      "box": [
+        376,
+        199,
+        576,
+        264
+      ],
+      "governs": "rear",
+      "why": "Side splits the tail into several points at different heights. Mirror two equal low spikes."
+    },
+    {
+      "view": "design",
+      "box": [
+        907,
+        1080,
+        1245,
+        1253
+      ],
+      "governs": "rear",
+      "why": "The large picture crowds the tips. Prefer the wider rear spacing."
+    },
+    {
+      "view": "top",
+      "box": [
+        223,
+        608,
+        455,
+        655
+      ],
+      "governs": "rear",
+      "why": "Merged centre facets hide the count. Propose three overlapping low stones."
+    },
+    {
+      "view": "side",
+      "box": [
+        178,
+        245,
+        533,
+        274
+      ],
+      "governs": "top",
+      "why": "The side stretches the wing to the tail. Use the common top and bottom tip station."
+    }
+  ],
+  "length_px": 556.0,
+  "span": 483.47826086956525,
+  "questions": [
+    "Confirm rear spread, centre light and the three low stones. All exceptions pending."
+  ]
+}
