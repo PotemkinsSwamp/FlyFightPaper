@@ -347,6 +347,23 @@
   a window, root silver in two pieces, underside bands hanging past the edge, orange ball band). Told to him as still
   short: plain clean metal on the body and rails, duller bolts, a plain box under the shoulder plates and at the back,
   slats over one pocket where the picture has four framed slots, a faceted ball.
+- **Mech, round 16: "pretty decent", two things to fix (Alan, 2026-12-07).** (1) "It's missing that real metallic look
+  ... that shine, grit that metal has. It's very flat looking. It needs shadows a lot and depth." (2) The nose: "it's
+  one windshield ... yours is broken up. It's supposed to look like one continuous windshield ... that wraps around";
+  "the bottom is not really supposed to have that windshield ... the concept image of the bottom was bad. We have to
+  deviate from the concept image on the bottom as far as the cone ... that orange is representing the windshield, and
+  so that shouldn't be showing on the bottom." So: the orange is ONE piece of glass over the top and both sides of the
+  nose (no dark bar between tip and side window), and the nose's underside is plain metal: the sheet's bottom view is
+  overruled there. Everything else on the Mech stands ("otherwise, it's pretty good"). **Round 20, shown to him the
+  same day** (`.planning/skins/mech/build/whole-20/mech-for-alan.jpg`; his verdict not in yet): the glass is the whole
+  nose tip above the side fold running unbroken into both side walls under the hood plate's edge, gold at the tip to
+  deep orange at the back with one thin reflection, a slim silver sill under it, plain metal underneath (14 orange
+  pixels of 486,000 seen from straight below). Metal: a painted sweep from light to dark across every plate with a
+  line of shine, brushed streaks, worn blotches and fine scratches (`metal()` in `build/paint.py`, on every piece but
+  bolts, slats and glass), walls and turned-away faces darker, the baked crevice shadow deeper (strength 0.95, reach
+  0.07). Measured against the picture with the balls (darkest tenth, middle, lightest tenth): body metal 45, 68, 123
+  against its 21, 61, 123; silver 148, 180, 228 against 144, 182, 235; blue 74, 104, 132 against 61, 108, 146. The shine
+  is paint: real reflections would come from the game's metal and shine pictures, made at upload (his go).
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

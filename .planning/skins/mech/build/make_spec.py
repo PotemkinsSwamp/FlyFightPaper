@@ -281,10 +281,10 @@ rnd = sys.argv[1]; only = [int(a) for a in sys.argv[2:]]
 spec = {"sheet": ".planning/skins/model-sheets/legendary/mech/mech-sheet.png", "out": REL + "/" + rnd,
         "views": {"side": [8, 124, 576, 338], "front": [586, 88, 1094, 350], "three_quarter": [1092, 30, 1670, 428], "top": [40, 432, 612, 880], "bottom": [1008, 432, 1566, 880]},
         "body": body, "parts": parts, "paint": ["top"],                # the body and rails are painted plainly by paint.py; the sheet's side view is drawn oblique
-        "facets": {"dark": 0.70, "line": 0.8, "width": 1.5, "highlight": 0.3},
+        "facets": {"dark": 0.56, "line": 0.8, "width": 1.5, "highlight": 0.3},
         "uv": {"angle": 66, "margin": 0.004, "upright": True}, "glow": [[252, 160, 18, 110], [253, 214, 40, 110]], "tex": 1024, "sun": 0.25, "ambient": 1.18, "bump": 3.0,
-        "ao": {"distance": 0.03, "strength": 0.6, "tint": [0.04, 0.04, 0.07], "samples": 24},     # a baked shadow under every plate's edge and in the vent's pocket
-        "paint_script": REL + "/paint.py", "paint_script_pieces": True, "camera": {"yaw": 55, "pitch": 38}}
+        "ao": {"distance": 0.07, "strength": 0.95, "tint": [0.03, 0.03, 0.06], "samples": 32},     # a deep baked shadow under every plate's edge, between the rails and in the vent's pocket (0.03 and 0.6 read flat: Alan, round 16)
+        "paint_script": REL + "/paint.py", "paint_script_pieces": True, "paint_script_all": True, "camera": {"yaw": 55, "pitch": 38}}
 if only: spec["only"] = only
 os.makedirs(os.path.join(HERE, rnd), exist_ok=True)
 json.dump(spec, open(os.path.join(HERE, rnd, "spec.json"), "w"), indent=1); print(os.path.join(HERE, rnd, "spec.json"), len(parts), "parts")

@@ -484,6 +484,12 @@ mistake would be easy to make twice.
   the three-quarter view draws TALL is a steep wall under that plate's edge (the visor): put the body's top corner on
   the plate's edge, then both views are true. Take the paint's tones from the picture the model is shown beside, by
   measuring both (the median colour of each material in the picture and in the render), not from an older picture.
+  Match the SPREAD too (darkest tenth, lightest tenth): with only the middle matched the Mech read "very flat ...
+  missing that shine, grit" (Alan); metal wants a light-to-dark sweep with a line of shine across each plate, brushed
+  streaks, blotches and scratches, and deep baked shadows (`metal()` in the Mech's `paint.py`; the builder's
+  `paint_script_all` hands the painter every plain-colour piece). Glass that glows is ONE piece: no bar across it, and
+  where a plate lies over its edge let the plate's own edge end it (painted to a line or a mesh corner it came out in
+  saw teeth).
 - **Painting a model from an AI model sheet** (2026-11-14, `tools/art/sheet_model.py`): the sheet's views never line
   up exactly, so blending two views on one spot (by its normal) turns teeth and belly into noise; paint each spot from
   one view and cross-fade only in a thin band where two tie (a hard per-triangle switch leaves a zig-zag). A depth test

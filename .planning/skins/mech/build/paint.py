@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import traced as t
 
 col = lambda name: np.array(t.COLORS[name]) / 255.0
-FACE = lambda N: np.clip(0.80 + 0.75 * N[:, 2], 0.70, 1.55)[:, None]   # how light a face of the hull or a rail is: what faces up light slate, walls dark
+FACE = lambda N: np.clip(0.56 + 0.98 * N[:, 2], 0.44, 1.55)[:, None]   # how light a face of the hull or a rail is: what faces up light slate, walls dark
 SEAM, SEAM_W = 0.50, 1.4                                               # how dark a seam line is; its half width in sheet pixels
 RAISED = set(t.WING_STACK["low"]) | set(t.WING_STACK["high"])
 SKIN = [(mat, P) for name, (mat, P) in t.WING_PLATES.items() if name not in RAISED]      # the wing's flat panels: paint
@@ -37,16 +37,40 @@ def line_share(x, y, segs, w=SEAM_W):
     return np.clip(s, 0, 1)
 
 
-VISOR = [t.GLOW[1], t.GLOW[2], t.GLOW[3], t.GLOW[4], (t.GLOW[4][0], t.GLOW[4][1] - 30.0)]
-VISOR = [(a, d - 4.0) if i < 2 else (a, d) for i, (a, d) in enumerate(VISOR)]      # its inner edge pushed past the hood's edge: the wall's own top corner ends it, crisply
+# the side windows, seen from above: from the ridge down to the glass's lower edge. The hood plate lies over the top of it,
+# so the glass ends at the plate's own edge, crisply (ended at the wall's corner in paint, the edge came out in saw teeth: whole-19)
+VISOR = [(t.GLOW[1][0], -6.0), (t.GLOW[2][0], -6.0), t.GLOW[2], t.GLOW[3], t.GLOW[4]]
 
 
-def glow_share(a, d, wall):
-    """0..1: how much of a spot is glow: the whole tip all round, then, behind a dark bar, the visor's window: the nose's
-    steep WALL under the hood's edge, down to its silver sill (the wall's own corner is its upper edge: painted to a traced
-    line it came out ragged, whole-12). Returns the tip's share and the window's."""
-    tip = np.mean([a + dx < t.GLOW_TIP for dx in (0, 1, -1)], 0)
-    return tip, (inside(a, d, VISOR) & wall & (a > t.GLOW_TIP + t.VISOR_FRAME)).astype(float)
+def glass_share(a, d, N):
+    """0..1: how much of a spot is the WINDSHIELD (Alan, 2026-12-07: ONE continuous piece of glass that wraps over the top
+    and both sides of the nose, and none of it underneath): the whole nose tip above the side fold, running on unbroken
+    into each steep side wall under the hood's edge, down to its silver sill."""
+    above = N[:, 2] > -0.15
+    tip = np.mean([a + dx < t.GLOW_TIP + 4.0 for dx in (0, 1, -1)], 0) * above        # 4 past the hood's point: it runs into the side windows with no gap (a 1.5 px gap there read as a break: whole-17)
+    return np.maximum(tip, (inside(a, d, VISOR) & above).astype(float))
+
+
+def n2(x, y):
+    """Smooth noise 0..1 (value noise on a unit grid)."""
+    xi, yi = np.floor(x), np.floor(y); xf, yf = x - xi, y - yi
+    h = lambda i, j: np.modf(np.abs(np.sin(i * 127.1 + j * 311.7)) * 43758.5453)[0]
+    sx, sy = xf * xf * (3 - 2 * xf), yf * yf * (3 - 2 * yf)
+    return (h(xi, yi) * (1 - sx) + h(xi + 1, yi) * sx) * (1 - sy) + (h(xi, yi + 1) * (1 - sx) + h(xi + 1, yi + 1) * sx) * sy
+
+
+def metal(a, d, r, colour, k):
+    """Metal, not flat paint (Alan, round 16: "missing that shine, grit ... very flat"): a broad sweep from light to dark
+    across every plate with one narrow line of shine in it, brushed streaks along the body, worn blotches and grime, a few
+    fine scratches. k: how strong (silver 1, gunmetal 0.9, painted blue 0.55)."""
+    u = a - 0.8 * d + 0.5 * r
+    sweep = np.sin(u / 95.0 * 2 * np.pi + 0.7)
+    shine = np.exp(-(((u + 20) % 95.0) - 47.5) ** 2 / (2 * 2.6 ** 2))
+    brushed = n2(a / 34.0, (d + r) / 1.3) * 2 - 1
+    blotch = n2(a / 21.0, (d - r) / 21.0 + 7.3) * 2 - 1
+    scratch = ((n2((a * 0.94 + d * 0.34) / 55.0, (d * 0.94 - a * 0.34 + r) / 0.9) > 0.84) & (n2(a / 30.0 + 3.1, d / 30.0) > 0.42)).astype(float)
+    f = 1 + k * (0.17 * sweep + 0.34 * shine + 0.09 * brushed + 0.13 * blotch + 0.20 * scratch - 0.10 * np.clip(-blotch - 0.25, 0, 1) * 2)
+    return colour * np.clip(f, 0.45, 1.7)[:, None]
 
 
 def fire(share):
@@ -63,21 +87,22 @@ def paint(P, N, colour, ctx):
         # the picture's metal is not one tone: light slate on what faces up, dark on the walls (measured: its darkest tenth 21,
         # its middle 61, its lightest tenth 123; one flat tone read near-black: whole-13). The belly is slate: the bottom view's middle is 84.
         colour[:] = col("hull") * np.where(under[:, None], 1.34, FACE(N))
-        frame = (N[:, 2] < 0.72) & (N[:, 2] > -0.2) & (a >= t.GLOW_TIP) & (a <= t.GLOW_TIP + t.VISOR_FRAME)
-        colour[frame] *= 0.55
         under = N[:, 2] < -0.5                                           # the belly: a seam down the middle, slanted seams across the outer strips
         seam = under & (a > t.GLOW_TIP + 8) & ((d < 0.7) | ((d > 24) & (np.abs((a + d * 0.6) % 58 - 29) > 28.2)) | ((a < 180) & (np.abs((a - d * 1.4) % 46 - 23) > 22.3)))
         colour[seam] *= 0.62
-        tip, win = glow_share(a, d, (N[:, 2] > -0.2) & (N[:, 2] < 0.72))  # the gold tip; the visor's window on each side wall
-        w = np.maximum(np.interp(a, *np.array(t.HALF).T), 1)
-        colour[:] = colour * (1 - tip[:, None]) + fire(d / w * 0.8) * tip[:, None]
-        top_edge = 0.5 + (a - 63.75) * 0.388; low_edge = 21.5 + (a - 66.5) * 0.11         # the window, from the hood's edge down to its sill
-        v = np.clip((d - top_edge) / np.maximum(low_edge - top_edge, 1e-6), 0, 1)
-        colour[:] = colour * (1 - win[:, None]) + fire(0.35 + 0.6 * np.abs(v - 0.45) * 2) * win[:, None]   # deeper orange than the tip, a hot streak along its middle
+        colour[:] = metal(a, d, r, colour, 0.9)
+        g = glass_share(a, d, N)[:, None]                                # the windshield: one piece of glass, tip and both sides, nothing underneath
+        back = np.clip(a / 122.0, 0, 1); low = np.clip((r - 262.0) / 44.0, 0, 1)       # gold at the tip to deep orange at its back end; darker towards its lower edge
+        glass = fire(np.clip(0.30 + 0.45 * back + 0.25 * low, 0, 1))      # (0.12 at the tip came out one flat yellow: whole-18)
+        top = np.interp(a, *np.array(t.RIDGE).T); line = top + 0.26 * (t.CHINE_ROW - top)                # a quarter of the way down the glass
+        streak = np.exp(-((r - line) ** 2) / (2 * 1.2 ** 2))[:, None] * np.clip((a - 12) / 10.0, 0, 1)[:, None]      # one thin reflection along the glass, tip to back, as on a windshield
+        glass = glass * (1 - 0.4 * streak) + np.array((1.0, 0.95, 0.62)) * 0.4 * streak
+        colour[:] = colour * (1 - g) + glass * g
     elif piece == "rail" or piece.startswith("clad_"):
         colour[:] = col("rail") * FACE(N)
         k = (a - 230) % 62; cut = ((k < 0.9) | (k > 61.1)) & (a > 215)   # a thin dark line every 62 px: the rail's blocks, each with a light front edge
         colour[cut] *= 0.5; colour[(k > 0.9) & (k < 2.6) & (a > 215)] *= 1.3
+        colour[:] = metal(a, d, r, colour, 0.9)
         worn = (r < np.interp(a, *np.array(t.RAIL["top"]).T) + 2.2) & (N[:, 2] < 0.9)       # a light worn line along the beam's top edges, as the picture draws them
         colour[worn] *= 1.45
         if piece == "rail":                                              # the pocket's floor is the light: hot down the middle, orange at its rim
@@ -96,12 +121,16 @@ def paint(P, N, colour, ctx):
         seam = np.where(up, line_share(a, d, TOP_SEAMS), 0) + np.where(down, line_share(a, d, t.WING_UNDER_SEAMS), 0)
         c *= (1 - SEAM * seam)[:, None]
         c[~up & ~down] = col("blue_dark") * 0.85                         # its own edge
-        colour[:] = c * np.where(down, 0.92, 1.08)[:, None]              # the underside only a little darker: it has its own design
+        colour[:] = metal(a, d, r, c * np.where(down, 0.92, 1.08)[:, None], 0.55)       # the underside only a little darker: it has its own design
     elif piece == "fin":
-        colour[:] = col("blue") * np.clip(0.95 + 0.25 * np.abs(N[:, 1]), 0.85, 1.12)[:, None]
+        colour[:] = metal(a, d, r, col("blue") * np.clip(0.95 + 0.25 * np.abs(N[:, 1]), 0.85, 1.12)[:, None], 0.55)
     elif piece in ("pod", "pod_band"):                                   # polished metal: light from above and a little ahead, one crisp shine
         Lg = np.array((-0.35, 0.45, 0.82)); f = np.clip(N @ (Lg / np.linalg.norm(Lg)), -1, 1)[:, None]
         base = col("pod") * 0.80 if piece == "pod" else col("gold")            # (the render's light washed both out to white: whole-10)
         colour[:] = base * (0.36 + 0.64 * np.clip(0.5 + 0.5 * f, 0, 1) ** 1.6) if piece == "pod" else base * (0.62 + 0.42 * np.clip(0.5 + 0.5 * f, 0, 1))
         shine = np.clip((f - 0.93) / 0.05, 0, 1) * (0.7 if piece == "pod" else 0.0); colour[:] = colour * (1 - shine) + np.array((1.0, 1.0, 0.98)) * shine     # no white blotch on the gold
+    else:                                                                # a plain-colour plate, bolt or slat, after its own facet shading: metal's grit and shine
+        if "bolt" in piece or "rivet" in piece or piece.startswith("vent_slat"): return colour
+        blue = colour[:, 2] > colour[:, 0] + 0.12; bright = colour.max(1) > 0.6
+        colour[:] = metal(a, d, r, colour, np.where(blue, 0.55, np.where(bright, 1.0, 0.9)))
     return colour

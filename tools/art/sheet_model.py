@@ -79,7 +79,8 @@ points in sheet pixels):
   paint_script (optional path to a Python file with paint(P, N, colour, ctx) -> colour: called for every batch of the body's
   texels after the sheet's paint (P: points, far side mirrored to y >= 0; N: normals; ctx: sample, to_pic, spec, X, zt, zb,
   zm, wt, wb, out, piece). For art that must follow the surface, such as a band wrapped round a corner, where projecting smears),
-  paint_script_pieces (optional, true: the painter is also called for every piece painted from the sheet, ctx["piece"] = its name).
+  paint_script_pieces (optional, true: the painter is also called for every piece painted from the sheet, ctx["piece"] = its name),
+  paint_script_all (optional, true: and for every plain-colour piece, after its own colour and facet shading: grit and shine on plates).
 """
 import json, math, os, subprocess, sys
 
@@ -567,6 +568,8 @@ for fi, t in enumerate(Tri):
             if hl:                                               # a worn, shiny edge where two faces of a plate meet
                 d = np.where(RIDGE[fi], L * (a2 / np.maximum(e, 1e-9)), 1e9).min(1)
                 c *= 1 + hl * (1 - np.clip((d - 0.5) / FAC.get("width", 1.5), 0, 1))[:, None]
+        if HOOK and spec.get("paint_script_all"):                # the skin's painter also gets every plain-colour piece, after its facet shading (grit and shine on plates)
+            CTX["piece"] = nm; c = HOOK(L @ Pt, np.repeat([fn / max(np.linalg.norm(fn), 1e-12)], len(L), 0), c, CTX)
         col[ys_, xs_] = c; done[ys_, xs_] = True; continue
     if nm == "body" and "colors" in B and not PMASK:                            # the body's own scales and underside
         col[ys_, xs_] = body_paint(L @ Pt); done[ys_, xs_] = True; continue

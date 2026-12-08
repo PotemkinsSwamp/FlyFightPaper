@@ -132,16 +132,16 @@ NOSE_PLATES = {
     "jaw": ("dark", T("nose", [(296, 342), (515, 348), (590, 372), (470, 392)])),
     "cheek": ("silver", T("nose", [(470, 392), (590, 372), (720, 375), (760, 412), (600, 405), (470, 402)])),
     "cheek_rear": ("silver", T("nose", [(765, 462), (950, 462), (945, 490), (765, 488)])),      # the second silver strip on the hull's edge, ahead of the pod: on top it is the front end of the wing's root band; the bottom view draws its twin underneath
-    "sill": ("silver", [(66, 20.3), (121, 22.3), (121, 25.3), (66, 23.3)]),     # the thin light strip the top view draws along the visor's lower edge: the window's silver frame
+    "sill": ("silver", [(66, 21.5), (121, 23.3), (121, 25.0), (66, 23.0)]),     # the thin light strip the top view draws along the windshield's lower edge: its silver frame (3 wide and high it was a blade across the glass: whole-19)
 }
-NOSE_STACK = {"low": ("hood", "panel", "jaw"), "high": ("brow", "cheek", "sill")}             # brow over hood over the visor's glow; cheek_rear lies on the wing's root corner (top, and its twin underneath)
+NOSE_STACK = {"low": ("hood", "panel", "jaw", "sill"), "high": ("brow", "cheek")}             # brow over hood over the visor's glow; cheek_rear lies on the wing's root corner (top, and its twin underneath)
 NOSE_LOW, NOSE_HIGH, NOSE_LAP = 2.6, 4.4, 1.5     # (a 3 px lap grew the cheek into a blade on the steep wall: whole-11; 5.6 high it stuck out sideways like a fin: whole-13)
-VISOR_FRAME = 3.5                       # the dark bar between the gold tip and the visor's window
 NOSE_ON = {"hood": "top", "brow": "top", "panel": "wall", "jaw": "wall", "cheek": "wall", "sill": "wall"}       # which face of the nose each plate lies on
 NOSE_BOLTS = T("nose", [(580, 395), (632, 385), (708, 387)])
 NOSE_BOLTS_SMALL = T("nose", [(598, 298), (637, 300)])
 NOSE_BOLT_MID = T("nose", [(490, 255)])[0]                  # one on the ridge
-# the glow (paint): the whole tip, then an arm down each side of the nose between the hood and the jaw (top view, a, d)
+# the WINDSHIELD (paint; Alan, 2026-12-07: one continuous piece of glass over the top and both sides of the nose, none of it
+# underneath): the whole tip above the side fold, then an arm down each side between the hood and the jaw (top view, a, d)
 GLOW = T("nose", [(30, 256), (285, 256), (512, 344), (440, 356), (296, 340)])
 GLOW_TIP = 64                           # the tip is all glow this far along
 
