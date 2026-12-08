@@ -1,10 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current beta handoff](handoff-2026-12-07-2110-beta-lane-prize-card-okd-reminders-built-next-free-chest-looks.md)
+[Current beta handoff](handoff-2026-12-07-2354-beta-lane-free-chest-built-next-combo-chain-note.md)
 
-START HERE: Goal: a public beta that can reach the charts and go well. The chest prize is OK'd and come-back reminders are built (the note is off until Alan sends the DailyGift string id; the notification box comes after a good match; his group is on, joining pays a Paper chest). Next: two or three looks for the Free chest button under the main menu's Chests, Alan picks, build it; done when he has seen it in Studio and OK'd it. Two Studio-only pictures (banner, prize sheet) wait on his upload go.
+START HERE: Goal: a public beta that can reach the charts and go well. The Free chest is built and pays (rewards now go out at the main menu; the live join on a non-member phone is untested, Alan's later step after a publish). Next (Alan's pick): the combo chain's how-it-works note (chain into "xN", a bonus when it ends, hit sounds rising in pitch) for his OK before any code.
 
-Previous: [handoff-2026-12-07-1856-beta-lane-welcome-chest-built-prize-card-picked-next-rarity-card.md](handoff-2026-12-07-1856-beta-lane-welcome-chest-built-prize-card-picked-next-rarity-card.md)
+Previous: [handoff-2026-12-07-2110-beta-lane-prize-card-okd-reminders-built-next-free-chest-looks.md](handoff-2026-12-07-2110-beta-lane-prize-card-okd-reminders-built-next-free-chest-looks.md)
 
 [Current skins handoff](handoff-2026-12-07-2210-skins-pixel-invader-round-three.md)
 
