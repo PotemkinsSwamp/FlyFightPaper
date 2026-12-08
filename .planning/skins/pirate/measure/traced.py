@@ -8,12 +8,14 @@ ON the middle line (deck, masts); the front view for the wing's height (the side
 exception X2).
 
 MY CALLS where the views disagree (told to Alan with the model):
-  the wing's level   front view: 59 above the keel (row 302); side view: 18 above it (row 343). Built at row 332: his
-                     picture, the three-quarter view and the side view all draw a tall wall above the wing (at row 312
-                     the hull read as a flat dart: r04); under the wings the hull is still a V, shallower than the front view's.
-  the hull's top     three levels, as the three-quarter view draws them: the wing; an outer deck each side (the body's
-                     own flat top, a wall down to the wing); two raised rails down the middle with the groove between,
-                     the masts standing on both. The side view's "beam with a sloped front" is the outer deck's wall.
+  the wing's level   front view: 59 above the keel (row 302); side view: 18 above it (row 343). Built at row 320, with the
+                     outer deck 7 lower than the side view's top line: at 332 the hull was a deep tub with a wall twice as
+                     tall as his picture's (r12's reviewer); at 312 with a full-height deck it read as a flat dart (r04).
+  the hull's top     three levels, as the three-quarter view draws them: the wing; a narrow outer deck each side (the
+                     body's own flat top, a wall down to the wing); two big box beams down the middle (30 wide, 16 to 18
+                     above the deck, a sloped front face, ending where the fins stand) with the groove between, the masts
+                     standing on both. His picture's strongest shapes are those two beams (22 wide and 10 high they were
+                     lost: r12's reviewer).
 """
 import os
 
@@ -26,13 +28,15 @@ TOP, SIDE, BOTTOM = (96, 669), (31, 358), (949, 669)        # the nose tip in ea
 at = lambda line, a: float(np.interp(a, *np.array(line, float).T))
 
 # ---- 1 body (a, r): a pointed nose with a ridge; behind it a flat outer deck over walls; a V underside; a raked back plate
-WING_ROW = 332
-DECK = [(0, 358), (25, 346), (50, 334), (100, 316), (150, 297), (237, 296.5), (347, 283), (455, 273), (529, 271)]     # the body's top on the middle line
+WING_ROW = 320
+DECK = [(0, 358), (25, 346), (50, 334), (100, 316), (150, 300), (186, 303), (237, 303), (347, 290), (455, 280), (529, 278)]     # the body's top on the middle line
 KEEL = [(0, 358), (20, 361), (455, 361), (519, 304), (529, 298)]
-HALF = [(0, 0), (25, 7), (50, 14), (75, 20), (100, 26), (125, 32), (150, 40), (160, 47), (169, 53), (185, 54), (427, 54), (480, 44), (529, 38)]
+# the nose is straight-sided, tip to wing root (the top view reads up to 5 narrower in the middle; followed exactly, with the
+# root widened to meet the wing, it flared like a trumpet: r12's reviewer)
+HALF = [(0, 0), (185, 54), (427, 54), (480, 44), (529, 38)]
 # the widest line (the side fold the wings leave from): halfway between ridge and keel on the nose (so the gold cap is a
 # true diamond), then up to the wing's level; behind the wings it rises with the raked back plate
-CHINE = [(0, 358), (25, 353.5), (50, 347.5), (70, 343), (169, WING_ROW), (427, WING_ROW), (480, 318), (529, 290)]
+CHINE = [(0, 358), (25, 353.5), (50, 347.5), (70, 343), (169, WING_ROW), (427, WING_ROW), (480, 311), (529, 290)]
 # the top's corner: how far out (share of the half width) and how high (share of the top's height above the widest line).
 # On the nose it sits on the straight line from ridge to fold (a plain pyramid); from 186 on it is the outer deck's edge.
 ROOF = [(0, 0.5, 0.5), (166, 0.5, 0.5), (186, 0.9, 1.0), (571, 0.9, 1.0)]       # 166 to 186: the outer deck's sloped front end (over 45 px it was a ramp, not a beam's end: r08)
@@ -47,16 +51,16 @@ front_d = lambda a: 54.0 + 0.4374 * (a - 167.3)          # the front edge
 back_a = lambda d: 431.3 + 0.447 * (d - 54.0)            # the back edge
 
 # ---- 3 the two rails down the middle (the masts stand on both), a groove 8 wide between: top line (a, r), pointed front
-RAIL = {"top": [(157, 297), (180, 288), (237, 287), (347, 272), (440, 263), (527, 261)], "inner": 4, "outer": 26, "deep": 22}
+RAIL = {"top": [(170, 303), (184, 288), (237, 287), (347, 272), (440, 263), (462, 261)], "inner": 4, "outer": 34, "deep": 26}
 
 # ---- 4 tail fins (a, r): foot front, top front, top back, foot back. The side view draws the near one 11 low: moved up.
 # Alan, 2026-12-07, on the back view: "those fins are too high ... about the top of the mast, or the top of the sails, meaning
 # the flag would be taller than them ... about 3/4 about as tall as they are now". So each top corner is three quarters of the
 # way up its own edge: the tops at rows 205 to 188 (the rear sail's top is 205, the flag's 170, the mast's ball 168).
-FIN_DRAWN = [(459, 273), (506, 182), (569, 154), (517, 290)]       # as the sheet draws them (118 tall)
+FIN_DRAWN = [(459, 280), (506, 189), (569, 161), (517, 297)]       # as the sheet draws them (118 tall), standing on the outer deck
 FIN_SHARE = 0.75
 FIN = [FIN_DRAWN[0], tuple(f + FIN_SHARE * (t_ - f) for f, t_ in zip(FIN_DRAWN[0], FIN_DRAWN[1])), tuple(f + FIN_SHARE * (t_ - f) for f, t_ in zip(FIN_DRAWN[3], FIN_DRAWN[2])), FIN_DRAWN[3]]
-FIN_OUT, FIN_LEAN, FIN_FOOT_ROW, FIN_T = 28.0, 8.0, 272.0, (5.0, 3.5)       # foot this far out, leaning out; thickness at the foot and at the top
+FIN_OUT, FIN_LEAN, FIN_FOOT_ROW, FIN_T = 30.0, 8.0, 279.0, (5.0, 3.5)       # foot this far out, leaning out; thickness at the foot and at the top
 
 # ---- 5, 6 masts on the middle line: a gold foot ring, a wooden pole, a gold ball. 7 yards, 8 sails, 9 flag
 MASTS = {"front": {"a": 245, "top": 210}, "rear": {"a": 345, "top": 168}}        # the ball's top row; the foot stands on the rails
@@ -67,7 +71,7 @@ YARD_R, KNOB_R = 2.5, 4.2
 # height at its corners (MY CALL: the three-quarter view's share of the fins, 0.63); its foot arches up in the middle.
 SAILS = {"front": {"wide": 84, "belly": 41, "tall": 60}, "rear": {"wide": 94, "belly": 48, "tall": 76}}
 SAIL_T, SAIL_ARCH, SAIL_FLARE = 3.0, 0.24, 0.09        # its foot arches up in the middle; it is wider at the foot (the top view's width) than at the yard (the three-quarter view)
-FLAG = {"long": 70, "tall": 30, "top": 170, "thick": 3.0, "wave": 5.0}          # MY CALL: between the sheet's (40) and his picture's (95)
+FLAG = {"long": 70, "tall": 30, "top": 170, "thick": 3.0, "wave": 7.0, "swing": 20.0}       # it flies back and 20 degrees to one side: straight back it was a black spike from behind (r12)          # MY CALL: between the sheet's (40) and his picture's (95)
 
 # ---- the raised gold (Alan, 2026-12-07: what is drawn on top of something is a raised piece)
 CAP = {"cone": 47, "band": (46, 69), "over": 1.2, "band_over": 2.6}             # 11 the nose cone's gold skin; 12 the riveted band behind it
@@ -83,12 +87,12 @@ _f = lambda a: (a, front_d(a) - 6.3)
 _b = lambda d: (back_a(d) - 7.5, d)
 RIVETS = [_f(a) for a in (207, 232, 256, 280, 304, 330, 357, 384, 411, 445)] + [_b(d) for d in (150, 89, 61)] + [(411, 141), (439, 128.5), (456.5, 131)]
 RIVET_TIP = (477.5, 182.5)
-RIVET, RIVET_BIG, RIVET_NOSE = (3.8, 1.8), (5.0, 2.2), (2.9, 1.3)        # low domes: 2.4 high they read as spikes (r07)               # radius, height
+RIVET, RIVET_BIG, RIVET_NOSE = (4.2, 1.9), (5.2, 2.3), (3.1, 1.3)        # low domes: 2.4 high they read as spikes (r07)               # radius, height
 NOSE_RIVET_A = 57
 
 # Colours: medians sampled off Alan's picture (build/tones.py)
-COLORS = {"wood": (114, 52, 28), "wood_dark": (14, 5, 3), "wood_light": (196, 112, 62), "gold": (255, 192, 60), "gold_light": (255, 232, 150),
-          "cream": (255, 238, 204), "flag": (40, 40, 46)}
+COLORS = {"wood": (126, 58, 28), "wood_dark": (14, 5, 3), "wood_light": (210, 120, 62), "gold": (255, 172, 56), "gold_light": (255, 232, 150),
+          "cream": (255, 234, 196), "flag": (40, 40, 46)}
 # His picture, measured (darkest tenth, middle, lightest tenth; middle colour): wood 32, 70, 110 (106, 57, 36); gold 107, 165, 212
 # (219, 156, 70); cloth 192, 222, 242 (241, 218, 193). The sheet's three-quarter view: wood 44, 86, 127; gold 126, 177, 212.
 

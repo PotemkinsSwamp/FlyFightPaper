@@ -375,15 +375,18 @@
 - **Pirate built in Blender; waiting on Alan's look (2026-12-07).** `.planning/skins/pirate/build/` (numbers in
   `.planning/skins/pirate/measure/traced.py`; one round with every check: `sh .planning/skins/pirate/build/whole.sh ROUND`).
   How it is built: one wooden hull (a pointed nose, a flat outer deck over walls, a V underside, a raked back plate);
-  two rails down the middle with a groove between, a mast standing on both; each wing and fin one solid wooden piece;
+  two big box beams down the middle with a groove between (a sloped front face, ending where the fins stand), a mast standing on both; each wing and fin one solid wooden piece;
   every gold strip one slab THROUGH its wing or fin, thicker than the wood, so it stands off both faces and caps the
   edge; the tip bracket lower, so both strips lie over its ends; the nose's gold a skin over the hull's point with the
   riveted band over its back edge; a low dome for every rivet; yards, bellied sails and a waving flag as solid cloth.
   Wood, gold and cloth are painted by the skin's own painter, nothing projected from the sheet. **Claude's calls, his
   to reverse** (the sheet's views disagree; all told to him with the model): the wing's level (the front view puts it
-  59 above the keel, the side view 18; built at 29, because his picture, the three-quarter view and the side view all
-  draw a tall wall above the wing); three levels on top (wing, outer deck, raised middle rails), as the three-quarter
-  view draws them; the rivets raised, not painted (the map first said paint; the budget allows it); wing 5 thick at the
+  59 above the keel, the side view 18; built at 41: at 29 the hull was a deep tub with a wall twice as tall as his
+  picture's, said the independent reviewer of round 12; the underside stays a V, as the front and bottom views draw
+  it and as a paper plane's fold is, where the reviewer asked for a flat belly); three levels on top (wing, a narrow
+  outer deck, the two beams 30 wide and 16 to 18 high: 22 wide and 10 high they were lost as shapes), as the
+  three-quarter view draws them; a straight-sided nose (the top view reads up to 5 narrower in the middle); a flag
+  that flies back and 20 degrees to one side, so the game's view from behind sees cloth and not an edge; the rivets raised, not painted (the map first said paint; the budget allows it); wing 5 thick at the
   root and 3 at the tip, the strips 1.3 to 1.6 over each face (no view shows a wing edge-on; at 8 thick every strip
   was a square bar); a sail fullest a little below its middle with its foot coming back to the mast (fullest at the foot
   it leaned like an awning); the fins lean out 8 degrees as on the other three, which the top view draws as less.

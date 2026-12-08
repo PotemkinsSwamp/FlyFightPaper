@@ -21,8 +21,10 @@ def n2(x, y):
     return (h1(xi, yi) * (1 - sx) + h1(xi + 1, yi) * sx) * (1 - sy) + (h1(xi, yi + 1) * (1 - sx) + h1(xi + 1, yi + 1) * sx) * sy
 
 
-def planks(u, v, width, seed=0.0):
-    """Wood, as a tone (about 1): u runs along the planks, v across them, in sheet pixels; `width` is one plank."""
+def planks(u, v, width, seed=0.0, gv=None):
+    """Wood, as a tone (about 1): u runs along the planks, v across them, in sheet pixels; `width` is one plank. gv: the true
+    distance across, where v is squeezed (the nose's tapering planks): the grain stays at its own size."""
+    gv = v if gv is None else gv
     row = np.floor(v / width) + seed; across = (v / width - np.floor(v / width)) * width          # which plank; pixels from its edge
     tone = 0.78 + 0.50 * h1(row, 1.0)                                                             # every plank its own tone
     long_ = 62 + 70 * h1(row, 2.0); along = np.mod(u + long_ * h1(row, 3.0), long_)               # butt joints, staggered plank by plank
@@ -30,14 +32,14 @@ def planks(u, v, width, seed=0.0):
     joint = np.clip(1.4 - np.minimum(along, long_ - along) / 0.8, 0, 1)
     worn = np.clip(1 - np.abs(across - 2.4) / 1.3, 0, 1) * (0.55 + 0.45 * n2(u / 17.0, row))      # the light worn edge beside each seam, broken up
     nail = np.clip(1.5 - np.hypot(np.minimum(along, long_ - along) - 4.5, np.minimum(across, width - across) - 3.4) / 0.9, 0, 1)
-    grain = n2(u / 30.0 + row * 7.7, v / 1.25) * 2 - 1; streak = n2(u / 90.0 + row * 2.3, v / 3.5) * 2 - 1; blot = n2(u / 22.0 + row * 3.1, v / 8.0) * 2 - 1
+    grain = n2(u / 30.0 + row * 7.7, gv / 1.25) * 2 - 1; streak = n2(u / 90.0 + row * 2.3, gv / 3.5) * 2 - 1; blot = n2(u / 22.0 + row * 3.1, gv / 8.0) * 2 - 1
     f = tone * (1 + 0.13 * grain + 0.10 * streak + 0.08 * blot) * (1 + 0.34 * worn)
     return f * (1 - 0.74 * np.maximum(seam, joint)) * (1 - 0.6 * nail)
 
 
-def wood(u, v, width, face, seed=0.0):
+def wood(u, v, width, face, seed=0.0, gv=None):
     """Planked wood as a colour: red-brown in the middle, towards near-black in the seams and a warm tan on worn edges."""
-    f = (planks(u, v, width, seed) * face)[:, None]
+    f = (planks(u, v, width, seed, gv) * face)[:, None]
     dark, mid, light = col("wood_dark"), col("wood"), col("wood_light")
     lo = np.clip(f, 0, 1); hi = np.clip(f - 1, 0, 0.75) / 0.75
     return (dark + (mid - dark) * lo ** 1.6) * (1 - hi) + light * hi
@@ -51,9 +53,9 @@ def gold(a, d, r, colour, k=1.0):
     shine = np.exp(-(((u + 12) % 150.0) - 75.0) ** 2 / (2 * 2.0 ** 2))
     brushed = n2(a / 30.0, (d + r) / 1.2) * 2 - 1; blotch = n2(a / 17.0, (d - r) / 17.0 + 4.1) * 2 - 1
     scratch = ((n2((a * 0.94 + d * 0.34) / 48.0, (d * 0.94 - a * 0.34 + r) / 0.85) > 0.85) & (n2(a / 26.0 + 3.1, d / 26.0) > 0.45)).astype(float)
-    f = 1 + k * (0.26 * sweep + 0.10 * brushed + 0.14 * blotch + 0.16 * scratch - 0.22 * np.clip(-blotch - 0.2, 0, 1))
+    f = 1 + k * (0.30 * sweep + 0.05 * brushed + 0.06 * blotch + 0.07 * scratch - 0.08 * np.clip(-blotch - 0.2, 0, 1))
     c = colour * np.clip(f, 0.4, 1.6)[:, None]
-    c = c * np.array((1.0, 0.94, 0.80)) ** np.clip(1 - f, 0, 1)[:, None]                         # shadows lean to amber, not to grey
+    c = c * np.array((1.0, 0.84, 0.58)) ** np.clip(1.15 - f, 0, 1)[:, None]                         # shadows lean to amber, not to grey
     s = (k * 0.45 * shine)[:, None]
     return c * (1 - s) + np.array((1.0, 0.95, 0.70)) * s
 
@@ -77,14 +79,14 @@ def paint(P, N, colour, ctx):
         c = wood(a, r, 11.5, face, 3.0)                                                         # walls: planks along the hull
         taper = d / np.maximum(np.interp(a, *np.array(t.HALF).T), 3.0) * 54.0                   # planks that narrow towards the nose, as the top and bottom views draw them
         k = top; c[k] = wood(a[k], d[k], 12.0, face[k], 11.0)                                   # the deck
-        k = (a < 176) & ~under; c[k] = wood(a[k], taper[k], 12.0, face[k], 11.0)                # the nose: every face above the fold, steep or not (by height its planks ran slanted: r10)
-        k = under; c[k] = wood(a[k], taper[k], 13.5, np.full(k.sum(), 1.10), 21.0)              # the V underside: its own design, lit nearly like the top (at 0.56 it came out near-black: r08)
+        k = (a < 176) & ~under; c[k] = wood(a[k], taper[k], 18.0, face[k], 11.0, d[k] + 0.6 * r[k])                # the nose: every face above the fold, steep or not (by height its planks ran slanted: r10)
+        k = under; c[k] = wood(a[k], taper[k], 13.5, np.full(k.sum(), 1.10), 21.0, d[k])              # the V underside: its own design, lit nearly like the top (at 0.56 it came out near-black: r08)
         k = back; c[k] = wood(d[k], r[k], 11.0, face[k] * 0.9, 31.0)                            # the back plate: planks across
         keel = under & (d < 1.6); c[keel] *= 0.55                                               # the keel's seam
-        groove = top & (d < t.RAIL["inner"] + 0.5) & (a > t.RAIL["top"][0][0]); c[groove] *= 0.45         # the slit between the rails
+        groove = top & (d < t.RAIL["inner"] + 0.5) & (a > t.RAIL["top"][0][0]); c[groove] *= 0.62         # the slit between the rails
         colour[:] = c
     elif piece == "rail":
-        c = wood(a, r, 11.0, face, 43.0); k = up > 0.55; c[k] = wood(a[k], d[k] - t.RAIL["inner"], 11.0, face[k] * 1.04, 47.0)
+        c = wood(a, r, 13.0, face, 43.0); k = up > 0.55; c[k] = wood(a[k], d[k] - t.RAIL["inner"], 15.0, face[k] * 1.04, 47.0)
         edge = (r < np.interp(a, *np.array(t.RAIL["top"]).T) + 1.8) & (up < 0.9)      # a light worn line along the beam's top edges
         c[edge] = c[edge] * 0.6 + col("wood_light") * 0.5
         colour[:] = c

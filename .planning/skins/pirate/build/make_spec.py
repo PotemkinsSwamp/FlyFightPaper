@@ -153,7 +153,7 @@ for v in (0.0, 0.5, 1.0):
     for sx in np.linspace(0, 1, 7):
         end = sx == 1.0 and v == 0.5
         s_ = 0.78 if end else sx; tall_ = f["tall"] * (1 - 0.2 * s_)
-        row.append(P3(a0 + s_ * f["long"], f["wave"] * s_ * math.sin(2 * math.pi * 1.25 * s_), f["top"] + (f["tall"] - tall_) / 2 + v * tall_))
+        row.append(P3(a0 + s_ * f["long"] * math.cos(math.radians(f["swing"])), s_ * f["long"] * math.sin(math.radians(f["swing"])) + f["wave"] * s_ * math.sin(2 * math.pi * 1.25 * s_), f["top"] + (f["tall"] - tall_) / 2 + v * tall_))
     rows.append(row)
 parts.append({"name": "flag", "map": 9, "kind": "grid", "mirror": False, "smooth": True, "color": C("flag"), "points": rows, "thick": f["thick"] / L})
 
@@ -161,7 +161,7 @@ rnd = sys.argv[1]; only = [int(a) for a in sys.argv[2:]]
 spec = {"sheet": ".planning/skins/model-sheets/legendary/pirate/pirate-sheet.png", "out": REL + "/" + rnd,
         "views": {"side": [22, 146, 612, 374], "front": [626, 158, 1046, 388], "three_quarter": [1102, 76, 1668, 440], "top": [84, 466, 680, 870], "bottom": [938, 466, 1534, 870]},
         "body": body, "parts": parts, "paint": ["top"],                # everything wooden is painted by paint.py: planks that follow each surface
-        "facets": {"dark": 0.58, "line": 0.55, "width": 1.8, "highlight": 0.5},
+        "facets": {"dark": 0.42, "line": 0.5, "width": 1.8, "highlight": 0.55},
         "uv": {"angle": 66, "margin": 0.004, "upright": True}, "tex": 1024, "sun": 0.25, "ambient": 1.18, "specular": 0.15, "bump": 3.0,
         "ao": {"distance": 0.06, "strength": 0.95, "tint": [0.05, 0.02, 0.01], "samples": 32},      # a deep baked shadow under every strip's edge, in the groove, under the sails
         "paint_script": REL + "/paint.py", "paint_script_pieces": True, "paint_script_all": True, "camera": {"yaw": 60, "pitch": 26}}

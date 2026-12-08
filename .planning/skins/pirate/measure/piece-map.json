@@ -307,13 +307,13 @@
     "bottom": []
    },
    "size": [
-    370,
-    29,
-    22
+    293,
+    37,
+    26
    ],
    "parent": 1,
-   "of_parent": 0.7,
-   "note": "(29: a beam 22 wide and deep whose top rises 36 along its length.) From 157 along (a pointed front) to the back plate. Each rail's top runs from 4 to 26 out (22 wide), a groove 8 wide between; it stands 9 to 11 above the outer deck (22 deep with its sunk foot); the masts stand on both. His picture and the three-quarter view draw two beams with a slit between: the paper plane's centre fold, as on the Rocket and the Bumblebee"
+   "of_parent": 0.55,
+   "note": "(Sizes the way `numbers` measures.) Two big box beams: from 170 along (a sloped front face) to 462, where the fins stand. Each top runs from 4 to 34 out (30 wide), a groove 8 wide between; it stands 16 to 18 above the outer deck (26 deep with its sunk foot); the masts stand on both. (First built 22 wide and 10 high to the back plate: lost as shapes, r12's reviewer.) His picture and the three-quarter view draw two beams with a slit between: the paper plane's centre fold, as on the Rocket and the Bumblebee"
   },
   {
    "id": 4,
@@ -599,11 +599,11 @@
    "size": [
     70,
     30,
-    10
+    12
    ],
    "parent": 1,
    "of_parent": 0.13,
-   "note": "(10: cloth 3 thick, waving 5 each way.) MY CALL (told to him 2026-12-07; he raised nothing): bigger than the sheet's, which is too small to see in a match (40 long, 18 tall), smaller than his picture's (about 95 long, 40 tall): about 70 long and 30 tall. 3 thick (my number). Edge-on and hidden from above",
+   "note": "(12: cloth 3 thick, waving 7 each way; it flies back and 20 degrees to one side, so the game's view from behind sees cloth, not an edge.) MY CALL (told to him 2026-12-07; he raised nothing): bigger than the sheet's, which is too small to see in a match (40 long, 18 tall), smaller than his picture's (about 95 long, 40 tall): about 70 long and 30 tall. 3 thick (my number). Edge-on and hidden from above",
    "count_in": [
     "side"
    ]
@@ -1024,9 +1024,9 @@
     ]
    },
    "size": [
-    7.2,
-    6.2,
-    2.5
+    8.4,
+    7.3,
+    2.9
    ],
    "note": "About 7 across and 1.5 high (2.5 with its sunk foot) (the tip's: 9 and 2.6; the band's: 5 and 1.6). MY CALL, told to Alan with the model: raised, not paint (the map first said paint): the budget allows it, and the Rocket fell short where bolts were only painted",
    "count_in": []
