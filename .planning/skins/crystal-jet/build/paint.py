@@ -63,28 +63,31 @@ def shade(i,p,n,k,edge):
     shine+=1.9*star;g+=1.4*star
   else:c=mix(c,[0,132,255],light*.46)
  elif i==2:
-  t=np.clip((d-40)/202,0,1)
-  lead=196+(d-36)*237/(SPAN/2-36)
-  trail=386+(d-45)*47/(SPAN/2-45)
-  fold=49+(x-221)*(SPAN/2-49)/212
-  # Four long painted planes meet at the tip. No stripe across the root.
-  chord=np.clip((x-lead)/np.maximum(.1,trail-lead),0,1)
-  j=np.searchsorted([.19,.48,.82],chord)
-  roots=np.array([[50,74,231],[0,202,255],[14,116,250],[33,45,202]])
-  blues=np.array([[113,27,240],[43,44,244],[34,17,209],[49,7,164]])
-  tips=np.array([[185,35,251],[137,19,248],[114,14,237],[158,21,253]])
-  c=mix(roots[j],blues[j],np.clip(t*2.1,0,1))
-  c=mix(c,tips[j],t**1.95)
-  for left,cut in enumerate([.19,.48,.82]):
-   distance=x-lead-cut*(trail-lead)
-   near=abs(distance)<1.3
-   if near.any():
-    def plane(j):
-     return mix(mix(roots[j],blues[j],np.clip(t[near]*2.1,0,1)),tips[j],t[near]**1.95)
-    c[near]=mix(plane(left),plane(left+1),.5+distance[near]/2.6)
-  c*=np.clip(.69+.34*nz+.08*ny,.48,1.04)
-  shine=.97*bell(d-fold,.94)*(x>221)+.74*bell(x-trail,.94)+.14*bell(x-lead,.96)
-  g+=.11*bell(t,.22)*(j==1)+.14*shine
+  layer=int(names[P[k]].split()[1])-1
+  poly=(upper+lower)[layer]
+  u=(d-36)*206/(SPAN/2-36);v=x-196
+  t=np.clip(u/206,0,1)
+  gap=np.full_like(x,999.)
+  for (u0,v0),(u1,v1) in zip(poly,poly[1:]+poly[:1]):
+   du,dv=u1-u0,v1-v0
+   f=np.clip(((u-u0)*du+(v-v0)*dv)/(du*du+dv*dv),0,1)
+   gap=np.minimum(gap,np.hypot(u-u0-f*du,v-v0-f*dv))
+  lead=abs(v-237*u/206)
+  fade=np.clip(1-u/137,0,1)**1.2
+  cut=bell(gap,1.12)*(lead>2)
+  c=mix([15,66,235],[49,11,209],np.clip(t*2.1,0,1))
+  c=mix(c,[176,26,253],t**1.85)
+  c=mix(c,[48,8,157],np.full_like(x,[.02,.05,.18,.33,.12,.03,.14,.31,.15][layer]))
+  tone=np.clip(.73+.27*abs(nz)+.31*ny-.22*n[0]+.4*(tilt-.5),.43,1.22)
+  tone*=np.clip(.91+1.15*ny-.65*n[0],.61,1.21)
+  if abs(nz)<.35:
+   c=mix([14,9,118],[93,4,163],t)
+   rim=bell(edge,.4)
+   return mix(c,[107,100,248],rim*.29),255*fade*rim*.17
+  c=mix(c,[0,193,255],fade*bell(gap,8)*.73)
+  c=mix(c,[0,255,255],cut*fade)
+  shine=.85*bell(lead,1.14)+.23*bell(gap,.6)+.29*glint(k,p)
+  g+=.82*cut*fade+.28*fade*bell(gap,4)+.08*shine
  elif i in [3,4,5]:
   width=[21,22,25][i-3]
   c=mix([49,3,144],[156,22,247],np.clip(1-d/width,0,1))
@@ -151,10 +154,12 @@ for k,t in enumerate(V[T]):
  pts=t.copy()
  pts[:,1]=abs(pts[:,1])
  key=tuple(sorted(map(tuple,pts.round(8))))
+ if ids[P[k]]==1 and t[:,0].max()>181 and t[:,0].min()<229:
+  key=(key,int(np.sign(t[:,1].mean())))
  if key in pairs:
   j,other=pairs[key];mirror[k]=(j,[other.index(tuple(q)) for q in pts.round(8)])
  else:pairs[key]=(k,list(map(tuple,pts.round(8))))
-assert len(mirror)*2==len(T)
+assert len(mirror)+len(pairs)==len(T)
 charts=[]
 for t in V[T]:
  j=np.argmin([np.linalg.norm(t[(i+1)%3]-t[(i+2)%3])*-1 for i in range(3)])
@@ -185,28 +190,7 @@ for _,x0,y0,w,h,k in boxes:
  rough[sl]=38 if ids[P[k]] in [3,4,5,6] else 78
  metal[sl]=0 # dielectric gemstone throughout
 for k,(j,order) in mirror.items():uv[k]=uv[j,order]
-# Keep the round 4 atlas. Give just the near shoulder its own paint
-# in unused rectangles so the reflected wing cannot duplicate the sparkle.
-
-used=np.zeros((N,N),bool)
-for _,xx,yy,ww,hh,j in boxes:used[yy:yy+hh,xx:xx+ww]=True
-for _,xx,yy,ww,hh,j in sorted(boxes,key=lambda r:-r[3]*r[4]):
- t=V[T[j]]
- if ids[P[j]]!=1 or t[:,0].max()<=181 or t[:,0].min()>=229 or normals[j][2]<=0:continue
- if t[:,1].min()>45 or t[:,1].max()<10:continue
- k=next(k for k,(src,order) in mirror.items() if src==j)
- # Find an empty padded patch of exactly the same size.
- integral=np.pad(used.astype(int),((1,0),(1,0))).cumsum(0).cumsum(1)
- sums=integral[hh:,ww:]-integral[:-hh,ww:]-integral[hh:,:-ww]+integral[:-hh,:-ww]
- y0,x0=np.argwhere(sums==0)[0];used[y0:y0+hh,x0:x0+ww]=True
- uv[k]+=[(x0-xx)/N,(yy-y0)/N]
- xy=uv[k]*[N,-N]+[-x0,N-y0]
- y,x=np.mgrid[:hh,:ww];b=np.c_[x.ravel()+.5,y.ravel()+.5,np.ones(ww*hh)]@np.linalg.inv(np.c_[xy,np.ones(3)])
- b=np.maximum(b,0);b/=b.sum(1)[:,None]
- col,g=shade(1,b@V[T[k]],normals[k],k,None)
- sl=np.s_[y0:y0+hh,x0:x0+ww];rgb[sl]=col.reshape(hh,ww,3);glow[sl]=g.reshape(hh,ww)
- rough[sl]=rough[yy:yy+hh,xx:xx+ww]
-out=B/'r05';out.mkdir(exist_ok=True)
+out=B/'r06';out.mkdir(exist_ok=True)
 np.savez(out/'mesh.npz',V=V/L,T=T,part=P,map=ids,names=np.array(names),uv=uv)
 for n,a in dict(color=rgb,glow=glow,normal=normal,metal=metal,rough=rough).items():
  Image.fromarray(a).save(out/('skin-'+n+'.png'))

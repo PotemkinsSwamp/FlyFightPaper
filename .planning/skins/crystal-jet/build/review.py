@@ -1,7 +1,8 @@
 """Review pages from Blender renders. Keep concept and model at matched rear spans."""
 from shape import *
 from PIL import ImageOps
-out=B/'r05';art=Image.open(ART).convert('RGB')
+out=B/'r06';art=Image.open(B.parent/'edge/d/concept-d.png').convert('RGB')
+ref=Image.open(B.parent/'edge/d/rear-rules.png').convert('RGB')
 def pic(n):return Image.open(out/(n+'.png')).convert('RGB')
 def font(sz,b=False):return ImageFont.truetype('C:/Windows/Fonts/'+('segoeuib' if b else 'segoeui')+'.ttf',sz)
 bg='#101b30';white='#f5f8ff';cyan='#7ceaff';soft='#c4d5ee'
@@ -29,30 +30,18 @@ def bloom(n):
  im=Image.fromarray(np.rint(encoded*255).astype('uint8'))
  im.save(out/(n+'-halo.png'))
  return im
-hero=bloom('hero');chase=bloom('chase');rear=bloom('concept-rear')
-def old(n):return Image.open(B/'r01'/(n+'.png')).convert('RGB')
-new(2640,1420)
-text(42,32,'Crystal Jet   /   Round 5',48)
-text(2598,44,'Opaque shell     /     Glow preview',32,cyan,True,'rt')
-for j,(title,im,label,lower) in enumerate([
- ('Approved painting',art,'Rear detail from the painting',art.crop((1090,548,1636,920))),
- ('Round 1',old('hero'),'Round 1 chase camera',old('chase')),
- ('Round 5',hero,'Round 5 chase camera',chase)]):
- x=42+862*j;text(x,125,title,36);box(im,x,183,832,468);text(x,710,label,33)
- if j==0:
-  panel=Image.new('RGB',(832,510),bg);fit=ImageOps.contain(lower,panel.size,Image.Resampling.LANCZOS)
-  panel.paste(fit,((832-fit.width)//2,0));box(panel,x,770,832,510)
- else:box(lower,x,791,832,468)
-text(42,1332,'Only round 5 has the preview halo. It follows the visible glow map. Roblox brightness may differ.',30,soft,False)
-save('crystal-jet-for-alan')
-new(1800,1370)
-for j,(label,h,c) in enumerate([('Round 5 without halo',pic('hero'),pic('chase')),('Round 5 with halo',hero,chase)]):
- x=42+j*870;text(x,42,label,37);box(h,x,114,846,476);box(c,x,644,846,476)
-text(42,1190,'Same paint, lighting and camera on both sides.',35,cyan)
-text(42,1260,'The halo is a preview effect. The colour and glow pictures stay separate.',29,soft,False)
-save('halo-comparison')
-new(1800,690)
-text(42,32,'Approved rear detail');text(912,32,'Round 5 with halo')
-box(art.crop((1090,548,1636,920)),42,82,846,576)
-box(rear.crop((67,26,1332,888)),912,82,846,576)
-save('rear-comparison')
+def project(p,w,h):
+ eye=np.array([5.6,0,3.36]);forward=np.array([.57,0,.03])-eye;forward/=np.linalg.norm(forward)
+ right=np.array([0,1,0]);up=np.cross(right,forward);v=np.array(p)/556-eye
+ return np.array([w/2,h/2])+w*210/36*np.array([v@right,-v@up])/(v@forward)
+def match(im,crop):
+ nose=project([0,0,0],*im.size);tip=project([433,-SPAN/2,1],*im.size)
+ scale=(nose[0]-tip[0])/892
+ rect=(np.array(crop).reshape(2,2)-[940,69])*scale+nose
+ return im.crop(tuple(rect.round().astype(int).ravel()))
+if 'wing' in sys.argv:
+ crop=(10,325,880,955)
+ new(1820,776)
+ text(36,35,'Chosen rear drawing',36);text(932,35,'Left wing alone',36)
+ box(ref.crop(crop),36,109,852,617);box(match(pic('wing-alone'),crop),932,109,852,617)
+ save('wing-comparison');sys.exit()

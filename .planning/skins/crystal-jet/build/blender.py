@@ -32,12 +32,12 @@ col=tex('color',350);gl=tex('glow',0);nm=nt.nodes.new('ShaderNodeNormalMap');nm.
 nt.links.new(tex('normal',-350),nm.inputs[1]);nt.links.new(nm.outputs[0],bs.inputs['Normal'])
 nt.links.new(tex('metal',-600),bs.inputs['Metallic']);nt.links.new(tex('rough',-850),bs.inputs['Roughness'])
 nt.links.new(col,bs.inputs['Base Color']);nt.links.new(col,bs.inputs['Emission Color']);nt.links.new(gl,bs.inputs['Emission Strength'])
-modules='modules' in sys.argv
+modules='wing' in sys.argv
 pieces={}
-groups=dict(crest=[3,4,5],body=[1],blades=[6],outlet=[7,8],wings=[2]) if modules else spec['objects']
+groups=dict(wings=[2]) if modules else spec['objects']
 for name,ids in groups.items():
  faces=np.isin(m['map'][m['part']],ids)
- if modules and name=='outlet':faces &= (m['map'][m['part']]==7)|(m['V'][m['T'],0].min(1)*556>=480.99)
+ if modules:faces &= m['V'][m['T'],1].mean(1)<0
  v,inv=np.unique(m['T'][faces],return_inverse=True)
  me=bpy.data.meshes.new(name);me.from_pydata(m['V'][v].tolist(),[],inv.reshape(-1,3).tolist());me.update()
  assert not me.validate()
@@ -51,7 +51,7 @@ for name,ids in groups.items():
   group=ob.vertex_groups.new(name=str(m['names'][pi]))
   group.add(np.searchsorted(v,np.unique(m['T'][m['part']==pi])).tolist(),1,'REPLACE')
 bpy.data.materials.remove(mat)
-ob=pieces['body' if modules else 'BodyShell']
+ob=pieces['wings' if modules else 'BodyShell']
 for i,p in enumerate([] if modules else spec['mounts'],1):
  o=obj('Gun'+str(i),None);o.location=Vector(p)/556;o.empty_display_size=.012;o.parent=pieces['Wings']
 sun=obj('sun',bpy.data.lights.new('sun','SUN'));sun.data.energy=2.05;sun.data.angle=.22
@@ -76,13 +76,9 @@ for screen in bpy.data.screens:
 bpy.context.preferences.filepaths.save_version=0
 sc.render.resolution_x=1672;sc.render.resolution_y=941;sc.render.filepath='//hero.png'
 def rear():
- look((5.6,0,3.78),(.57,0,.03),210)
+ look((5.6,0,3.36),(.57,0,.03),210)
 if modules:
- rear();sc.cycles.samples=6
- for name in groups:
-  if "changed" in sys.argv and name not in ["blades","wings"]:continue
-  for key,o in pieces.items():o.hide_render=key!=name
-  shoot('module-'+name,2800,1840)
+ rear();sc.cycles.samples=8;shoot('wing-alone',2400,1550)
  sys.exit(0)
 bpy.ops.wm.save_as_mainfile(filepath=str(rd/'model.blend'))
 # Render the visible emission alone, including occlusion. The preview halo
