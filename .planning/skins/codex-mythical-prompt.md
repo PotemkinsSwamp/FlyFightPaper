@@ -95,6 +95,9 @@ tell Alan in one line. Do not reach for computer-use or any other workaround. Wi
   tear, and get his yes.
 - Three or four small loose ghost-flames hover behind the wing tips and tail: one small separate model plus named
   empties, as the Crystal Jet's crystals (3d).
+- **Triangles: up to 6,000 for this skin** (Alan, 2026-12-08, on round 1 at 3,960: "we can up the triangle count
+  for this one"). The 4,000 in section 3 stays the rule for every other skin. Spend the extra on cloth that reads as
+  cloth (thin layered ribbons, ragged torn ends, the tears' curled lips), not on hidden parts.
 - The smoke streaming off the back is the trail, not the model. The two lanterns under the wings are its guns,
   built apart (section 4). Nothing stands up above the body. Finish: a soft satin cloth, not mirror metal.
 

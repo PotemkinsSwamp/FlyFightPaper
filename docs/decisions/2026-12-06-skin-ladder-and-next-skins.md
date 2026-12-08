@@ -532,6 +532,12 @@
   drawing mistakes to fix are listed in the skin prompt, section 3b.
 
 - **2026-12-08, Phantom measurements approved.** Alan approved two narrow straight bars under the torn hood, five flexible tail strips, one moving hem point per wing and four hovering flames. The hood stays fixed. See the [marked drawing](../../.planning/skins/phantom/measure/phantom-for-alan.jpg) and [first build notes](../../.planning/skins/phantom/build/r01/notes.md). The build itself awaits review.
+- **The Phantom may use up to 6,000 triangles (Alan, 2026-12-08, on Codex's round 1):** "we can up the triangle
+  count for this one." Round 1 used 3,960 of 4,000 and its cloth still read as carved stone. The number is Claude's:
+  it sits inside the 5,000 to 8,000 the skins plan quotes for a whole character in mobile shooters, and twelve such
+  planes are about 7% of the town's triangles. Every other skin stays at about 4,000. His notes on round 1: "a very
+  good start"; the nose "more stretched than the concept"; "the fabric could look more like fabric"; "the bars are
+  over the fabric when they should be under."
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
