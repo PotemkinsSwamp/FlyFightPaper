@@ -67,6 +67,14 @@ function DevTools.menu()
 			{ "Next: team match", function() round("devMode", "TDM") end },
 			{ "Next: airspace", function() round("devMode", "CONTROL") end },
 			{ "Airspace: next zone spot", function() round("devMode", "NEXTSPOT") end },
+			-- The combo chain in the Hangar Range (which pays no points): its folds act out the chain on screen (ScorePopups).
+			{ function() return "Range combos: " .. (player:GetAttribute("DevRangeCombo") and "on" or "off") end,
+				function() player:SetAttribute("DevRangeCombo", not player:GetAttribute("DevRangeCombo") or nil) end, studio = true },
+			-- Which paper sound a paid chain plays (Alan picks one by ear).
+			{ function()
+				local names = { "1 Newspaper ball", "2 Crumple short", "3 Crumple crunchy" }
+				return "Combo sound: " .. names[player:GetAttribute("DevComboSound") or 1]
+			end, function() player:SetAttribute("DevComboSound", (player:GetAttribute("DevComboSound") or 1) % 3 + 1) end, studio = true },
 		} },
 		{ "Bots", {
 			-- Regulars, Veterans and Aces only, every build (BotService MIXED_SKILLS).
@@ -81,14 +89,6 @@ function DevTools.menu()
 			{ "Rank up note", function() rankTurn = rankTurn % 9 + 1; Root:SetAttribute("DevLevelNote", rankTurn * 5) end, studio = true },
 			-- A brand-new account's first visit: the arrow at Play, then the desk's three, until LAUNCH.
 			{ "First visit", function() Root:SetAttribute("DevFirstVisit", true) end, studio = true, close = true },
-			-- The combo chain in the Hangar Range (which pays no points): its folds act out the chain on screen (ScorePopups).
-			{ function() return "Range combos: " .. (player:GetAttribute("DevRangeCombo") and "on" or "off") end,
-				function() player:SetAttribute("DevRangeCombo", not player:GetAttribute("DevRangeCombo") or nil) end, studio = true },
-			-- Which paper sound a paid chain plays (Alan picks one by ear).
-			{ function()
-				local names = { "1 Newspaper ball", "2 Crumple short", "3 Crumple crunchy" }
-				return "Combo sound: " .. names[player:GetAttribute("DevComboSound") or 1]
-			end, function() player:SetAttribute("DevComboSound", (player:GetAttribute("DevComboSound") or 1) % 3 + 1) end, studio = true },
 			-- The first match's last card, on its own (normally once, after the report card and the Gift Calendar).
 			{ "What next? card", function() require(script.Parent.MenuController).whatNext() end, close = true },
 		} },
