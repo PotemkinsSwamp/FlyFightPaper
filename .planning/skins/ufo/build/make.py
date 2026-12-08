@@ -1,5 +1,5 @@
 from shape import *
-palette=dict(steel='89899a',silver='c8c8d5',pearl='dedee9',wall='231f2c',forest='00402d',wing='006039',jade='00a451',light='11ee66',lime='baff77',white='fafffa',gem='00751b',glint='00b632',pine='00391c',glass='006515',flash='42ff96')
+palette=dict(steel='737381',silver='aaaab8',pearl='d3d3df',wall='231f2c',forest='00402d',wing='006039',jade='00a451',light='11ee66',lime='baff77',white='fafffa',gem='00751b',glint='00b632',pine='00391c',glass='006515',flash='42ff96')
 rng=np.random.default_rng(41)
 color=np.zeros((1024,1024,3),np.uint8);glow=np.zeros_like(color);normal=np.zeros_like(color)
 y,x=np.mgrid[:256,:256]/255
@@ -9,10 +9,21 @@ for j,(n,c) in enumerate(palette.items()):
  grain=nd.gaussian_filter(rng.normal(size=x.shape),.55)
  fold=np.sin(8*x+4*y)*.042+.035*np.cos(17*y-10*x)+.022*grain
  edge=np.minimum.reduce([x,y,1-x,1-y])
+ if n in ['steel','silver','pearl']:
+  from scipy.spatial import Delaunay
+  pts=np.vstack(([[0,0],[1,0],[0,1],[1,1]],rng.random((36,2))))
+  tri=Delaunay(pts);xy=np.stack([x,y],2);idx=tri.find_simplex(xy)
+  tr=tri.transform[idx];bary=np.einsum('...ij,...j->...i',tr[:,:,:2],xy-tr[:,:,2])
+  dist=np.minimum(bary.min(2),1-bary.sum(2))
+  fold+=rng.normal(0,.044,len(tri.simplices))[idx]+.075*np.exp(-dist*80)+.08*np.cos(6*x-3*y)
+ if n in ['glass','gem','glint','pine']:
+  fold+=.55*np.exp(-((x-.43+.29*y)**2+(y-.46)**2)*24)-.26*y
  value=1+fold-.16*np.exp(-edge*22)
  rgb=np.array(list(bytes.fromhex(c)))*value[:,:,None]
  if n=='white':
   t=np.clip((edge-.026)*12,0,1)[:,:,None];rgb=rgb*t+[0,255,45]*(1-t)
+ if n=='glint':rgb+=np.exp(-((x-.46)**2/.022+(y-.63)**2/.006))[:,:,None]*[155,160,195]
+ if n=='light':rgb+=np.exp(-((y-.5)/.22)**2)[:,:,None]*[47,35,35]
  color[sl]=rgb.clip(0,255)
  glow[sl]=dict(white=255,light=145,lime=155,jade=32,flash=110,glint=48,gem=20).get(n,0)
  if n=='wing':
@@ -38,9 +49,9 @@ for j,(n,c) in enumerate(palette.items()):
    b=(b*236+[q+10,r+10])/1024;b[:,:,1]=1-b[:,:,1]
    uv[np.where(mask)[0][norm==k]]=b
 groups=dict(hull=[1,2,3,4,5],glass=[1,6,7],rails=[1,*range(8,13)],wings=[1,13,14,15,20,21],lights=[13,*range(16,20),*range(22,28)],tail=[1,28,29])
-for g in (groups if 'parts' in sys.argv else ['r01']):
+for g in (groups if 'parts' in sys.argv else ['r02']):
  out=B/g;out.mkdir(exist_ok=True)
  keep=np.isin(ids,groups.get(g,ids));t=keep[P];v,inv=np.unique(T[t],return_inverse=True)
  np.savez(out/'mesh.npz',V=V[v]/L,T=inv.reshape(-1,3),part=keep.cumsum()[P[t]]-1,map=ids[keep],names=np.array(names)[keep],uv=uv[t])
  for n,a in zip(['color','normal','glow'],[color,normal,glow]):Image.fromarray(a).save(out/('skin-'+n+'.png'))
- (out/'spec.json').write_text(json.dumps(dict(mounts=mounts if g=='r01' else [],fit=DESIGN),indent=2))
+ (out/'spec.json').write_text(json.dumps(dict(mounts=mounts if g=='r02' else [],fit=DESIGN),indent=2))

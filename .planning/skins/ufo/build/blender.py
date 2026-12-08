@@ -62,10 +62,17 @@ if not spec['mounts']:
  elif rd.name=='hull':look((-.62,-.74,.67),(.38,0,.03),63)
  shoot('detail',960,540)
 else:
+ hero()
+ bpy.ops.wm.save_as_mainfile(filepath=str(rd/'hull.blend'))
+ sys.path.insert(0,str(B))
+ from display import lights
+ lights(sc,spec,obj)
  look((-.55,-.42,.14),(.48,-.22,.01),135);shoot('detail',1200,520)
  hero()
  bpy.ops.wm.save_as_mainfile(filepath=str(rd/'model.blend'))
  shoot('hero',1672,941)
+ look((-.85,0,.035),(.49,0,.014),50);shoot('front',1500,380)
+ look((1.48,-.26,.46),(.91,0,.03),77);shoot('fork',980,640)
  if rd.name in ('lights','tail') or spec['mounts']:
   look((4,0,.03),(.5,0,.03));cam.data.type='ORTHO';cam.data.ortho_scale=.99;shoot('back-straight',1500,420)
  if spec['mounts']:
@@ -73,3 +80,6 @@ else:
   look((2.2,0,.7),(.5,0,.04));shoot('chase',1280,720)
  if rd.name=='lights' or spec['mounts']:
   sun.rotation_euler=(2.53,0,.52);look((-.45,-1.05,-1.45),(.52,0,.05),51);shoot('under',1360,900)
+
+ hero();cam.location=(.5,0,4);cam.rotation_euler=(0,0,0);cam.data.type='ORTHO';cam.data.ortho_scale=1.12
+ shoot('top',1600,1360)
