@@ -444,7 +444,13 @@
   weapon's weight (light, medium, heavy), so a heavy hitter still reads as one; told to him as the trade-off: a Pencil
   and a pellet gun no longer differ by shape. The UFO's spots are in its thick wing's front edge, each a dome half
   sunk in, shots leaving from the wing. One themed shot per Mythical, sized to the real shot; speed, damage and hit
-  rules do not change; shots come after the models. More gun kinds only if he misses them. Nothing is built yet.
+  rules do not change; shots come after the models. More gun kinds only if he misses them.
+- **Pixel Invader, round 3 (Alan, 2026-12-07).** Show numbered measurements and compare the rear with the
+  concept. Keep the slim nose taper and belly from round 2. Set body and wing thickness halfway between rounds
+  1 and 2. For this skin the front of each fin may rise one block above the ridge, stepping down towards the rear.
+  Paint faint, soft cube boundaries into the colour image without adding triangles. Show the comparison before
+  building the separate glowing cube. Both Blender assets are ready for Alan's review under
+  `.planning/skins/pixel-invader/`. See `build/r03/rear-comparison.jpg` and `gun/on-plane.png`. Nothing uploaded.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
