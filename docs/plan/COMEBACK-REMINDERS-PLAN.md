@@ -16,6 +16,20 @@ Picked to build on 2026-11-29 ("we definitely need the comeback reminders as wel
    first match, so the note says so.) Tapping Join opens the game.
 3. **One note per time away.** If they don't come back, no second note. Playing again sets up the next one.
 
+## Free rewards panel (Alan 2026-12-07: "that's what this needs to be wrapped around")
+A **Free rewards** note on the main menu with three lines, each ticked when done; nothing is needed to play.
+1. **Notifications: Paper** (amount: Alan's call). Tap: Roblox's box. The Paper comes when the box closes,
+   whatever the answer: Roblox never tells a game the answer (`PromptOptIn` returns nothing, `OptInPromptClosed`
+   carries nothing, and `CanPromptOptInAsync` is false after a yes and after a no alike, for 30 days), and Roblox
+   forbids making notifications required. After the first match the box shows by itself (above); that counts as this
+   line done. Under-13s never get Roblox's box, so for them the line is hidden.
+2. **Join the group: a Paper trail chest** (Alan). The group is Alan's "CatNap Games, LLC" (241387658, open to
+   join). Tap: Roblox's join box (`GroupService:PromptJoinAsync`); the server checks membership (`IsInGroup`) before
+   it pays, once per save. Roblox's advice: modest rewards, since people can leave.
+3. **Invite a friend:** opens the existing "Bring a friend" (its chests); no second invite system. Roblox recommends
+   rewards for both sides ([referrals](https://create.roblox.com/docs/production/promotion/referral-system)).
+Not offered: likes (no way to ask or check) and favorites (Roblox's favorite box is for avatar items only).
+
 Free and with no code: when we ship something new, Alan can send an update note ("New: 3 Commons and a dragon trail",
 60 letters at most, once every three days) from the Creator Dashboard (Engagement > Events & Updates). It reaches
 every player who turned notifications on, under-13s too. Pairs with "something new every week or two" from the
