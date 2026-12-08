@@ -12,11 +12,27 @@ local Audio = require(script.Parent.Audio)
 local PlaneLooks = require(script.Parent.PlaneLooks)
 local TrailPreview = require(script.Parent.HangarTrailPreview)
 local Artwork = require(script.Parent.ChestArtwork)
+local AllLooks = require(Root.Generated.Looks)
 local Opening = { picture = Artwork.picture, prepare = Artwork.prepare }
 
 local TIER = { common = "Common", rare = "Rare", legendary = "Legendary", mythical = "Mythical" }
-local TINT = { common = Color3.fromRGB(222, 229, 217), rare = Color3.fromRGB(187, 219, 251),
-	legendary = Color3.fromRGB(255, 218, 134), mythical = Color3.fromRGB(227, 193, 248) }
+-- The binder's tier colours (HangarCustomize's TIERS; requiring it from here would loop through HangarChests).
+local TINT = { common = Color3.fromRGB(236, 235, 213), rare = Color3.fromRGB(155, 218, 250),
+	legendary = Color3.fromRGB(255, 195, 105), mythical = Color3.fromRGB(219, 169, 246) }
+-- The printed cards (FoldCam's too): sheets of 15 cells (3 x 5 of 341 x 187, every 341 x 204), skins then trails in
+-- the config's order (.planning/first-minutes/fold-cards/cards.py pack).
+local CELL, PITCH, PER, ACROSS = Vector2.new(341, 187), Vector2.new(341, 204), 15, 3
+local cells, count = {}, 0
+for _, list in { AllLooks.skins, AllLooks.trails } do
+	for _, look in ipairs(list) do cells[look.id] = count; count += 1 end
+end
+-- A look's print: its sheet and where its cell sits, or nil (no look, or its sheet not uploaded).
+function Opening.print(id)
+	local cell = cells[id]
+	local sheet = cell and Assets.foldCards[cell // PER + 1]
+	if not sheet then return nil end
+	return sheet, CELL, Vector2.new(cell % ACROSS * CELL.X, cell % PER // ACROSS * PITCH.Y)
+end
 local SIZE = 760
 local lastSequence, queue, active = 0, {}, false
 local cover, sheet
@@ -91,24 +107,50 @@ local function showPrize(request)
 		table.insert(glints,glint)
 	end
 
-	local note = PaperUI.image(stage,"PrizeSheet",Assets.hangarShelf.statsWide,299,10,1322,590)
-	note.ScaleType, note.Visible = Enum.ScaleType.Stretch, false
+	-- The prize (Alan 2026-12-07): the Hangar's printed rarity card on a torn edge of its tier's colour, what it is and
+	-- its name on two charcoal plates (the fold cam's), the live plane to its left, Wear / Done under it. Drawn in a
+	-- 1322 x 590 box at 0.86 (the old sheet's room, which the chest's and the plane's movement are measured from).
+	local note = frame(stage,"PrizeSheet",2)
+	note.AnchorPoint, note.Size, note.Visible = Vector2.new(.5,.5), UDim2.fromOffset(1322,590), false
 	local cardScale = .86
 	local cardCenterY = 258
 	note.Position = UDim2.fromOffset(960, cardCenterY)
 	local noteScale = Instance.new("UIScale")
 	noteScale.Scale, noteScale.Parent = cardScale, note
-	local rarity = centered(PaperUI.loud(PaperUI.words(note,"Rarity",(TIER[item.tier] or item.tier).." "..item.kind,657,111,510,64,51)))
-	rarity.TextColor3 = Color3.fromRGB(49,34,42)
-	local tab = PaperUI.image(note,"RarityPaper",Assets.hangarShelf.shelfTab,676,103,469,82,-2)
-	tab.ImageColor3, tab.ScaleType, tab.ZIndex, rarity.ZIndex = TINT[item.tier] or Color3.new(1,1,1), Enum.ScaleType.Stretch, 1, 2
-	local title = centered(PaperUI.loud(PaperUI.words(note,"PrizeName",item.name,569,183,692,111,69)))
-	PaperUI.fitWords(title,622)
-	local owners = centered(PaperUI.words(note,"RecordedOwners","Counting owners",597,295,642,57,36))
+	-- Light plain paper behind the plane, so the skin or trail reads (Alan 2026-12-07: like the old sheet did, but not
+	-- the notebook paper): the shop's cream square, torn all round, at its own shape.
+	local backing = PaperUI.image(note,"PlaneBacking",Assets.shop.itemSquare,84,-12,574,574,-1.5)
+	backing.ZIndex = 1
+	local tint = TINT[item.tier] or TINT.common
+	local lean = item.kind == "trail" and -1 or 1
+	local edge = PaperUI.image(note,"TierEdge",Assets.hangar.cardWide,706,28,576,324,-lean)
+	edge.ScaleType, edge.ImageColor3, edge.ZIndex = Enum.ScaleType.Stretch, tint, 1
+	local print, cell, offset = Opening.print(item.id)
+	local card = PaperUI.image(note,"PrizeCard",print or Assets.hangar.cardWide,720,40,548,300,-lean*.4)
+	card.ScaleType, card.ZIndex = Enum.ScaleType.Stretch, 2
+	if print then card.ImageRectSize, card.ImageRectOffset = cell, offset else card.ImageColor3 = tint end
+	local PLATE = 313/90
+	local function plate(name, text, y, w, size, turn)
+		local strip = PaperUI.image(note,name,Assets.hangarShelf.statLabel,994-w/2,y,w,w/PLATE,turn)
+		strip.ImageColor3, strip.ScaleType, strip.ZIndex = Color3.fromRGB(58,54,52), Enum.ScaleType.Stretch, 3
+		local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(strip,"Words",text,0,0,w,w/PLATE,size)))
+		label.Size, label.TextColor3, label.TextXAlignment, label.ZIndex = UDim2.fromScale(1,1), Color3.new(1,1,1), Enum.TextXAlignment.Center, 4
+		PaperUI.fitWords(label, w-60)
+		return label
+	end
+	local kind = item.kind:sub(1,1):upper()..item.kind:sub(2)
+	plate("Rarity",(TIER[item.tier] or item.tier).." "..kind,48,270,34,1.5*lean)
+	plate("PrizeName",item.name,150,400,54,-1.2*lean)
+	local function line(name, text, y, h, size)
+		local label = centered(PaperUI.blackOutline(PaperUI.loud(PaperUI.words(note,name,text,700,y,588,h,size))))
+		label.TextColor3, label.ZIndex = Color3.new(1,1,1), 3
+		PaperUI.fitWords(label,570)
+		return label
+	end
+	local owners = line("RecordedOwners","Counting owners",352,50,38)
 	local refund = request.refund
 	local message = if refund > 0 then "Duplicate  +"..PaperUI.commas(refund).." Paper" else "Added to your collection"
-	local award = centered(PaperUI.words(note,"Award",message,586,351,666,66,43))
-	PaperUI.fitWords(award,610)
+	line("Award",message,400,58,46)
 	local function tally()
 		local text = player:GetAttribute("CosmeticOwnerTally")
 		local ok, value = pcall(function() return Http:JSONDecode(text or "") end)
@@ -144,8 +186,8 @@ local function showPrize(request)
 		active=false
 		startNext()
 	end
-	PaperUI.button(note,"Wear",Assets.hangar.buttonGreen,"Wear",602,433,290,89,-1,function() close(true) end,52)
-	PaperUI.button(note,"Done",Assets.hangar.buttonRed,"Done",909,433,282,89,1,function() close(false) end,52)
+	PaperUI.button(note,"Wear",Assets.hangar.buttonGreen,"Wear",716,478,270,89,-1,function() close(true) end,52).ZIndex = 3
+	PaperUI.button(note,"Done",Assets.hangar.buttonRed,"Done",1002,478,270,89,1,function() close(false) end,52).ZIndex = 3
 	local loadWait = 0
 	render=Run.RenderStepped:Connect(function(dt)
 		-- If the network is still fetching the sheet, hold the closed pose briefly.
@@ -186,7 +228,7 @@ local function showPrize(request)
 				glint.ImageTransparency = burst*burst
 			end
 		end
-		local w=math.max(1,638*cardScale*(.12+.88*prize))
+		local w=math.max(1,540*cardScale*(.12+.88*prize)) -- (inside its paper)
 		view.Size,view.Position=UDim2.fromOffset(w,w*.62),UDim2.fromOffset(960-298*cardScale*prize,y+(cardCenterY-24*cardScale-y)*prize)
 		if animate then animate(dt,clock); view.ImageTransparency=if prize>0 then 0 else .995 end
 		if clock>=2.32 and not revealed then

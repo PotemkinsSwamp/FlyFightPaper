@@ -16,9 +16,9 @@ local NameLine = require(script.Parent.NameLine)
 local Unlock = require(script.Parent.UnlockMoment)
 local Report = require(script.Parent.Report)
 local Customize = require(script.Parent.HangarCustomize)
+local Opening = require(script.Parent.ChestOpening) -- (the printed cards' sheets)
 local Assets = require(Root.Shared.UIAssets)
 local Looks = require(Root.Shared.LooksRules)
-local AllLooks = require(Root.Generated.Looks)
 local Ranks = require(Root.Shared.Ranks)
 local ScreenFit = require(script.Parent.ScreenFit)
 
@@ -68,7 +68,6 @@ local WHITE, YELLOW = Color3.new(1, 1, 1), Color3.fromRGB(255, 222, 40)
 -- (.planning/first-minutes/fold-cards/cards.py pack). The plates: the Hangar's white label paper in charcoal, its
 -- own shape (never stretched): what it is, then the name; a long name drops to SMALL, then its plate grows (Alan
 -- 2026-12-04: bigger words; the sizes match cards.py's KIND, NAME, SMALL).
-local CELL, PITCH, PER, ACROSS = Vector2.new(341, 187), Vector2.new(341, 204), 15, 3
 local BROWN, PLATE = Color3.fromRGB(58, 54, 52), 313 / 90 -- (charcoal: Alan's pick 2026-12-04, white words read on it over every print)
 local KIND, NAME, SMALL, EDGE = { 16, 150, 30 }, { 100, 262, 40 }, 33, 44 -- top (the name's: middle), width, letters; paper kept round the words
 
@@ -139,10 +138,6 @@ function FoldCam.start(getPlane)
 		local most = Instance.new("UITextSizeConstraint")
 		most.MaxTextSize, most.MinTextSize, most.Parent = 56, 22, label
 		return paper, label
-	end
-	local order, count = {}, 0 -- each look's cell on the printed sheets
-	for _, list in { AllLooks.skins, AllLooks.trails } do
-		for _, look in ipairs(list) do order[look.id] = count; count += 1 end
 	end
 	-- A skin's or trail's card: the torn paper (printed in `fill`) and its two plates, tilted a little, `lean` apart.
 	-- Returns the paper and a function that writes the name.
@@ -221,12 +216,11 @@ function FoldCam.start(getPlane)
 		-- (the box is narrow now: a long line shrinks to fit it)
 		for _, look in { { skinCard, skinName, "Skin", "Plain paper" }, { trailCard, trailName, "Trail", "No trail" } } do
 			local item = Looks.item(folder:GetAttribute(look[3]) or "")
-			local cell = item and order[item.id]
-			local sheet = cell and Assets.foldCards[cell // PER + 1] -- (no look, or its sheet not uploaded: the plain card)
+			local sheet, cell, offset = Opening.print(item and item.id or "") -- (no look, or its sheet not uploaded: the plain card)
 			local paper = look[1]
 			paper.Image, paper.ImageColor3 = sheet or Assets.hangar.cardWide, sheet and WHITE or Customize.tint(item and item.tier)
-			paper.ImageRectSize = sheet and CELL or Vector2.zero
-			paper.ImageRectOffset = sheet and Vector2.new(cell % ACROSS * CELL.X, cell % PER // ACROSS * PITCH.Y) or Vector2.zero
+			paper.ImageRectSize = sheet and cell or Vector2.zero
+			paper.ImageRectOffset = sheet and offset or Vector2.zero
 			look[2](item and item.name or look[4])
 			if item then buy(paper, look[3]:lower(), item.id, Looks.owns(profile, item.id) and "Yours" or nil) end
 		end
