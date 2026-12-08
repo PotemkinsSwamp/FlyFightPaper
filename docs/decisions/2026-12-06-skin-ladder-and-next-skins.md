@@ -520,6 +520,16 @@
   break "skins never change the hitbox"). Optional, not decided: on a kill the crystals are let go as real loose
   objects and scatter. Three numbers per crystal to tune (pull, how fast the wobble dies, leash) on a dev button.
   Not built; needs the skin uploaded first.
+- **Phantom: the design becomes a spirit under a torn shroud (Alan, 2026-12-08, before any build).** Claude
+  warned that from behind the approved Phantom was a plain teal triangle (eyes on the nose, smoke only a trail).
+  Of two first pictures he liked A's torn fabric and B's idea of a spirit inside, but not B's hoop ribs ("I just
+  don't like those ribs ... maybe something else like a cage") and he liked B's wings from behind ("torn fabric
+  bat wings"). "The fabric is covering the spirits ... you can see the spirit underneath the tear." The cloth must
+  move "kind of like how the Ninja's fabric moves" (same method: joints in the cloth, sway code later). Of the two
+  combined pictures he picked D, the one with a long lantern under the shroud ("i say D"), over Claude's pick of C
+  (shroud only; Claude: the lantern bars barely show and D is the harder build).
+  `.planning/skins/phantom/edge/d/concept-d.png`, its view from behind enlarged as `edge/d/rear-rules.png`; the
+  drawing mistakes to fix are listed in the skin prompt, section 3b.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

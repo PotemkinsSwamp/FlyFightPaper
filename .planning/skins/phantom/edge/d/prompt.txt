@@ -1,0 +1,22 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Four pictures are attached, all of one MYTHICAL skin, the "Phantom", for a Roblox game where players fly paper planes in a giant classroom town:
+- `design.png`: the approved base design: a smoky teal ghost jet, two glowing green eyes on the nose, lantern guns under the wings, green spirit-wisp shots.
+- `spirit.png`: a later try. The game's owner likes its OVERALL IDEA: a bright green spirit inside the craft, seen from behind. He does NOT like the hoop ribs round it.
+- `fabric.png`: another try. He likes how its TORN FABRIC looks: layered, ragged, cloth-like.
+- `wings.png`: the rear drawing cut out of `spirit.png`. He likes THESE WINGS: "torn fabric bat wings". Thin spars fan out from the body like a bat's fingers, dark cloth is stretched between them, and the rear edge hangs in uneven torn points.
+
+THE JOB: paint ONE new concept that joins what he liked. Keep the body plan and proportions of `design.png`: the long pointed nose with the two glowing eyes, two swept wings, a low body, the same colours (dark teal, pale green smoke patterns, bright green glow), the lanterns, the shots, the name. Do NOT make it taller, rounder, cuter or shorter, and no upright fins: nothing stands up above the body.
+
+WHAT IT IS, in his words: "the fabric is covering the spirit", and "you can see the spirit underneath the tear".
+1. THE SPIRIT IN A LONG LANTERN, UNDER A SHROUD. A long bright green ghost-flame lies along the middle of the craft's back, from behind the eyes to the tail. It is held in a long, low LANTERN built like the two lantern guns under the wings: a dark iron frame with a few thin STRAIGHT bars running lengthwise from front to back, a small pointed iron cap at each end, and glass between the bars. NO hoops, NO ribs arching over it: the bars run along the craft, not round it. A dark teal torn cloth shroud is draped over the lantern and covers most of it. Through three or four long ragged TEARS in the cloth, and several smaller rips, you see the glowing glass and the thin dark bars behind it. The cloth's torn edges curl up a little at each tear. The spirit is the brightest thing on the craft; its light spills softly onto the cloth around each tear and fades outward. One soft glow from inside, never a bright line drawn round a shape.
+2. THE WINGS are the torn fabric bat wings of `wings.png`, and they must look THE SAME in both drawings: three or four thin spars fanning back from the body, cloth between them, a scalloped rear edge torn into uneven points of different lengths, a few small rips near the body that let the green glow through.
+3. THE TAIL is layered torn fabric like `fabric.png`: three or four layers of ragged cloth strips of different lengths trailing back, but MODEST: the longest reaches back past the end of the body by no more than a third of the body's length.
+4. Three or four small loose ghost-flames hover close behind the wing tips and the tail, not touching the craft.
+5. Everything sweeps BACK and stays LOW.
+
+LAYOUT: TWO drawings of equal size, side by side, no frames, no labels. LEFT: the craft in the same three-quarter view as `design.png`. RIGHT: the same finished craft seen from directly BEHIND and only a little above (about 30 degrees), flying away from the viewer: the game's camera. The two drawings must be the SAME object in every part: same wings, same tears in the same places, same tail length. Left and right halves of the craft mirrored. The name "Phantom" small at the bottom, in the same lettering as `design.png`. Same plain soft sky-blue background.
+
+Landscape 16:9, at least 1600 pixels wide. No other text, logos or watermarks. No people, no skulls, no bones, no faces other than the two eyes on the nose. Keep patterns plain: no letters or numbers anywhere except the name, no crosses with bent arms, no square spirals, no hooked or bent shapes in pairs, no paired lightning bolts.
+
+When done, say in one line that the picture is generated and anything you could not keep.

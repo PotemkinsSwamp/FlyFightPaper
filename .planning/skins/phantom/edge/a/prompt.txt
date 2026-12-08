@@ -1,0 +1,20 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The attached picture `design.png` is the approved concept of one MYTHICAL skin, the "Phantom", for a Roblox game where players fly paper planes in a giant classroom town: a smoky teal ghost jet with two glowing green eyes on its nose, ragged torn rear wing edges, a body that tapers into a torn cloth-like tail instead of fins, two lantern guns under the wings, green spirit-wisp shots and a trail of green smoke.
+
+THE PROBLEM: in the game the camera flies BEHIND and a little above the craft, so the player sees its back nearly all the time. From behind, this design is a plain teal triangle: the eyes are on the nose and cannot be seen, and the smoke is only the trail. It must read as the rarest tier FROM BEHIND.
+
+THE JOB: paint a new concept of the SAME craft with the change below. Keep its body plan and proportions: the long pointed nose with the two glowing eyes, the two flat swept wings, the low body with its long raised ridges, the same colours (dark teal, pale green smoke patterns, bright green glow), the lanterns, the shots, the name. Do NOT make it taller, rounder, cuter or shorter, and do not add upright fins: nothing stands up above the body.
+
+THE CHANGE: A TATTERED SHROUD.
+1. The craft wears a ghost's ragged cloak. The rear third of each wing and the whole tail are no longer one sheet: they break into LAYERS of torn cloth panels, several deep, lying one over another like the hem of a shredded cloak, each layer a little longer and more torn than the one above it. The strips have clearly different lengths and widths; the longest trail back past the tail. Real thickness, real overlaps, deep dark teal shadow under each layer. Torn and uneven, never a neat fringe or a comb.
+2. LIGHT FROM INSIDE. Through the rips and between the layers a soft green ghost-light glows from within the craft: brightest along the middle of the body and at the roots of the tatters, fading outward. It is one soft glow that spills across the cloth around each rip. It is NOT a bright line drawn round each piece.
+3. A hooded back. The top of the body, behind the eyes, is shaped like a low pointed hood or cowl whose folds run back into the tatters, so from behind it reads as a hooded phantom flying away.
+4. Three or four small loose ghost-flames (small green wisps of spirit fire) hover close behind the wing tips and the tail, not touching the craft.
+5. Everything sweeps BACK and stays LOW.
+
+LAYOUT: TWO drawings of equal size, side by side, no frames, no labels. LEFT: the craft in the same three-quarter view as `design.png`. RIGHT: the same finished craft seen from directly BEHIND and a little above, flying away from the viewer (the game's camera), large and detailed: this is the view that matters most. Both must be the same object, left and right halves mirrored. The name "Phantom" small at the bottom, in the same lettering as `design.png`. Same plain soft sky-blue background.
+
+Landscape 16:9, at least 1600 pixels wide. No other text, logos or watermarks. No people, no skulls, no faces other than the two eyes on the nose. Keep patterns plain: no letters or numbers anywhere except the name, no crosses with bent arms, no square spirals, no hooked or bent shapes in pairs, no paired lightning bolts.
+
+When done, say in one line that the picture is generated and anything you could not keep.

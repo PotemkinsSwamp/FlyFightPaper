@@ -66,17 +66,37 @@ tell Alan in one line. Do not reach for computer-use or any other workaround. Wi
 - **Colours:** measure the render against the design (the Pirate's `tones.py`); a dull render is your light, not the paint.
 
 ## 3b. This skin: the Phantom (Alan's rulings so far)
-- "A smoky teal ghost jet; green spirit wisps from lanterns." A dark teal craft with pale green smoke patterns
-  flowing through its surface, two glowing green eyes on the nose, and ragged torn rear edges on the wings.
-- The tail is what he picked it for: it "tapers off into like a cloth-like thing instead of having fins, which is
-  good if we can do that." Build it as thin flat panels with a cut, torn edge and real thickness, sweeping back and
-  staying low. Make the tail tatters their own object, so the game can sway them later. No animation in this job.
-- The smoke streaming off the back in the picture is the trail: not part of the model. The smoke pattern ON the
-  surface is paint and glow.
-- A ghost tempts you to make it see-through. Do not: the shell is solid (see 3d). Its ghostliness is paint, glow
-  and the torn cloth.
-- The two lanterns under the wings are its guns, built apart (section 4).
-- Finish: take it from the picture (a soft satin, not mirror metal). If you are unsure, ask him at stop 1.
+- **The design changed on 2026-12-08, before any build. Build from
+  `.planning/skins/phantom/edge/d/concept-d.png`, which Alan picked out of four concept pictures.** It replaces
+  `next-round/short-fins/phantom/phantom.png` for the look; that older picture and its measuring sheet
+  (`model-sheets/mythical/phantom/phantom-sheet.png`) now only give the body plan, length and wingspan. If you need a
+  six-view sheet of the new design, draw one from `concept-d.png` and check it as the method says.
+- **Its right-hand drawing is the view from behind and it rules** (enlarged: `edge/d/rear-rules.png`). It is drawn
+  from higher than the game's camera; still take the shapes of the top and back from it.
+- What it is, in his words: "the fabric is covering the spirit" and "you can see the spirit underneath the tear."
+  A long bright green spirit-flame lies along the back in a long low lantern (thin STRAIGHT bars running front to
+  back, like the lantern guns), a dark teal torn cloth shroud is draped over it, and the spirit shows through
+  long tears. He rejected hoop ribs round the spirit: "I just don't like those ribs."
+- Build the tears as REAL holes in a solid shell, with the lantern and a real glowing flame piece inside (real
+  depth, nothing see-through). The glow is one soft field spilling onto the cloth round each tear (3d).
+- Wings: "torn fabric bat wings", as in the view from behind: thin spars fanning back from the body, cloth between
+  them, a torn hem. Both wings mirror each other, and both drawings must be one object: where they disagree, the
+  view from behind wins.
+- The cloth must move: "it would need to move, kind of like how the Ninja's fabric moves." So the tail strips and
+  the torn wing hems are built with joints (bones) the way the Ninja's scarf is (`.planning/skins/ninja/`,
+  `src/client/NinjaMotion.luau`, and the lesson on the Ninja's rig in `docs/workshop/lessons.md`). The cloth over
+  the body is stretched tight and stays still. Keep the moving cloth to a few long strips. You add the joints; the
+  sway code is Claude's, later. No animation in this job.
+- Fix these drawing mistakes, do not copy them: the extra pair of lantern mounts on top of the wings in the view
+  from behind; the tail, which is too long (the longest strip passes the end of the body by no more than a third
+  of the body's length); the saw-toothed cloth edges that read as leaves (fewer, bigger tears).
+- Claude's warning to Alan, which he heard before picking: in this picture the lantern's bars barely show. At
+  stop 1 say back, on a marked picture, how many bars there are and how much of the lantern shows through each
+  tear, and get his yes.
+- Three or four small loose ghost-flames hover behind the wing tips and tail: one small separate model plus named
+  empties, as the Crystal Jet's crystals (3d).
+- The smoke streaming off the back is the trail, not the model. The two lanterns under the wings are its guns,
+  built apart (section 4). Nothing stands up above the body. Finish: a soft satin cloth, not mirror metal.
 
 ## 3c. What the UFO taught (it took eight rounds; these would have saved five)
 - **Say it back before you build it.** Anything you cannot read off the picture with certainty (what a light is,
