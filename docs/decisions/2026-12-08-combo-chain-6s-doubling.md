@@ -10,7 +10,9 @@
   x5 +400**, doubling each step after (`economy.points.combo_bonus`, `combo_window_seconds`). It counts as points, so
   it moves the results.
 - The screen shows "x2", "x3"... beside the pop-ups with a line running out over the 6 s, then "+100 COMBO x3".
-- Hits rise half a step in pitch while they land within 0.6 s of each other, up to 7 steps.
+- Hits rise in pitch while they keep landing (each within 1 s of the last), over 3 s to 7 half steps higher (first
+  built per hit; a pellet gun topped out at once, Alan 2026-12-08). The payout sound is paper crumpled into a ball,
+  played at each step and at the payout, three half steps higher per step (Alan: the coin sounds were "horrible").
 - Beta telemetry: **TimeToFold**, **Combo**, **MatchBestCombo** ([economy page](../systems/economy-and-shop.md#measurement)).
 
 ## Why

@@ -52,7 +52,15 @@ function ScorePopups.start()
 	fill.Parent = line
 	counter.Parent = gui
 	local chainToken
+	-- Paper crumpled into a ball at every step of the chain and again when it pays, three half steps higher for each
+	-- step past x2, so a growing chain is heard climbing (Alan 2026-12-08).
+	local function crumple(count)
+		local pick = (RunService:IsStudio() and Players.LocalPlayer:GetAttribute("DevComboSound")) or 1
+		local sound = Audio.play("combo" .. pick)
+		if sound then sound.PlaybackSpeed *= 2 ^ ((count - 2) * 3 / 12) end
+	end
 	local function showChain(count)
+		crumple(count)
 		local scale = ScreenFit.scale(ScreenFit.NOTE)
 		counter.Position, counter.Size = UDim2.new(0.5, 150 * scale, 0.5, -90 * scale), UDim2.fromOffset(140 * scale, 80 * scale)
 		counter.TextSize, counterStroke.Thickness = 80 * scale, 4 * scale
@@ -68,13 +76,7 @@ function ScorePopups.start()
 	local function show(event)
 		local word = WORDS[event.reason] or { "", Color3.new(1, 1, 1) }
 		if event.reason == "fold" and (event.combo or 0) >= 2 then showChain(event.combo) end
-		if event.reason == "combo" then
-			chainToken = nil; counter.Visible = false
-			-- Paper crumpled into a ball, higher by two half steps for each step past x2 (Alan 2026-12-08).
-			local pick = (RunService:IsStudio() and Players.LocalPlayer:GetAttribute("DevComboSound")) or 1
-			local sound = Audio.play("combo" .. pick)
-			if sound then sound.PlaybackSpeed *= 2 ^ ((event.combo - 2) * 2 / 12) end
-		end
+		if event.reason == "combo" then chainToken = nil; counter.Visible = false; crumple(event.combo) end
 		local scale = ScreenFit.scale(ScreenFit.NOTE)
 		-- Older pop-ups still showing move up a row so the new one has room. The holder
 		-- carries that move; the label inside it does the float-up, so the two don't fight.

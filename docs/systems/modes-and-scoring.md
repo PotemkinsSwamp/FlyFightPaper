@@ -86,11 +86,11 @@ Alan 2026-11-08: like other games), TDM at 60 team folds, Airspace at 240 team z
 | Combo chain: folds in one life, each within 6 s of the last, paid when the chain ends (6 s pass, you are folded, or the match ends) | x2 +50, x3 +100, x4 +200, doubling each step ([decision](../decisions/2026-12-08-combo-chain-6s-doubling.md)) |
 
 While a chain runs the screen shows "x2", "x3"... beside the pop-ups with a pink line running out over the 6 s
-(`ScorePopups`); the payout pops up bigger as "+100 COMBO x3" with paper crumpled into a ball, two half steps higher
-for each step past x2 (three candidates until Alan picks: Dev > Match > Combo sound). Studio only: Dev > Match > Range
+(`ScorePopups`); the payout pops up bigger as "+100 COMBO x3" with paper crumpled into a ball; the crumple also plays at
+each step, three half steps higher for each step past x2 (three candidates until Alan picks: Dev > Match > Combo sound). Studio only: Dev > Match > Range
 combos makes the Hangar Range's folds act out the chain on screen (the Range itself pays no points). Only folds are steps; a fold's extras
-add no step; leaving the match drops an unpaid chain (`MatchService:_payCombo`). Hits rise half a step in pitch
-while they land within 0.6 s of each other, up to 7 steps (`CombatEffects`).
+add no step; leaving the match drops an unpaid chain (`MatchService:_payCombo`). While your hits keep landing
+(each within 1 s of the last) the hit sound climbs over 3 s to 7 half steps higher (`CombatEffects`).
 
 Bonuses (streak, revenge, first fold, combo) are never reduced by the Airspace 40% rule. Paper and XP per point are
 rescaled so a reference match pays the same Paper and XP as before (config economy.json).
