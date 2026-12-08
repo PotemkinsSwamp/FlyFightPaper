@@ -153,6 +153,7 @@ function ScorePopups.start()
 		total.TextXAlignment = Enum.TextXAlignment.Left
 		local seconds = math.clamp(0.15 * #l.rows, 0.6, 1.2)
 		task.delay(0.35, function()
+			Audio.quiet(l, true) -- the music dips for the count-up
 			local start = os.clock()
 			for _, row in l.rows do
 				TweenService:Create(row.label, TweenInfo.new(seconds), { TextTransparency = 1 }):Play()
@@ -170,6 +171,7 @@ function ScorePopups.start()
 			task.wait(0.45)
 			flyToScore(total)
 			l.frame:Destroy()
+			Audio.quiet(l, false)
 		end)
 	end
 	local function addFold(event)
