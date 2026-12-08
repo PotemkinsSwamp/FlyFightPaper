@@ -27,6 +27,30 @@ def glint(k,p):
   dist=np.linalg.norm(np.cross(p-V[a],line),axis=1)
   result=np.maximum(result,bell(dist,.47)*min(1,(1-dot)*2.7))
  return result
+# A real lip separates an outward-facing plate from a cliff. Internal
+# triangulation and the bottom edge of a cliff never get this highlight.
+lips={}
+for (a,b),(u,v) in edges.items():
+ j=P[u];i=ids[j]
+ if i not in [2,3,4,5,6,9,10]:continue
+ side=-1 if i==10 or (i==2 and int(names[j].split()[1])>12) else 1
+ z0,z1=sorted([side*normals[u][2],side*normals[v][2]])
+ if z1>.34 and z0<(.22 if i==2 else .6) and normals[u]@normals[v]<.88:
+  lips.setdefault(j,[]).append((V[a],V[b]))
+def lip_distance(k,p):
+ dist=np.full(len(p),1e4)
+ for a,b in lips.get(P[k],[]):
+  v=b-a;f=np.clip((p-a)@v/(v@v),0,1)
+  dist=np.minimum(dist,np.linalg.norm(p-a-f[:,None]*v,axis=1))
+ return dist
+def foot(k,p,n):
+ # Sample the adjacent bed just outside the wall. Light sits at its
+ # intersection with the wall, never along an arbitrary texture edge.
+ from fractures import sky,S
+ side=int(names[P[k]].split()[1])>12
+ xy=((p[:,:2]+1.1*n[:2]+[56,244])*S).round().astype(int)
+ bed=sky[int(side),xy[:,0],xy[:,1]]
+ return np.abs(p[:,2]*(-1 if side else 1)-bed)
 def shade(i,p,n,k,edge):
  x,y,z=p.T;d=abs(y);up=n[2]>0;occ=shadow(k,p,n)
  # Every colour boundary follows a designed fold or a longitudinal light line.
@@ -68,38 +92,46 @@ def shade(i,p,n,k,edge):
   u=(d-36)*206/(SPAN/2-36);v=x-196;t=np.clip(u/206,0,1)
   value=[1.05,.81,1.13,.89,.76,1.08,.69,.95,.78,.96,1.08,1.16,.94,.66,1.08,.81][layer]
   violet=[.1,.21,.41,.55,.07,.24,.36,.14,.42,.38,.61,.06,.15,.4,.32,.5][layer]
-  c=mix([8,113,247],[41,9,195],np.clip(t*2.3,0,1))
-  c=mix(c,[162,24,250],np.clip(violet*.68+.79*t**1.85,0,1))
-  tone=value*np.clip(.82+.23*abs(nz)+.65*ny-.73*n[0]+.52*(tilt-.5),.57,1.28)
-  if abs(nz)<.28:
-   # Cleavage bands run through the exposed wall at an angle. The bottom
-   # stays in shade. Only broken portions of the upper lip catch light.
+  quiet=.66 if layer>=12 else 1.
+  near=np.clip(1-u/137,0,1)
+  root=np.clip(1-u/62,0,1)
+  wall=abs(nz)<.28
+  c=mix([12,174,255],[32,24,225],np.clip(t*2.55,0,1))
+  c=mix(c,[142,18,249],np.clip(.44*violet+.7*t,0,1))
+  c=mix(c,[242,54,250],np.clip((t-.61)/.39,0,1)**1.4)
+  tone=value*np.clip(.87+.18*abs(nz)+.53*ny-.59*n[0]+.45*(tilt-.5),.63,1.22)
+  c*=tone*(.83+.17*quiet);tone=1
+  # Deep sapphire planes sit between the bright roots and the pink outer tips.
+  c=mix(c,[23,6,157],bell(t-.48,.23)*(.29+.47*(1-tilt)))
+  c=mix(c,[6,205,255],bell(t-.13,.14)*(.19+.48*tilt)*quiet)
+  if wall:
    lam=z+.042*u-.065*v
-   band=np.mod(lam+layer*1.7,4.9)
-   split=bell(band-1.1,.39)*np.clip(.44+.56*np.sin((u+v)*.19),0,1)
-   c=mix([17,5,67],[68,9,122],t)
-   c=mix(c,[103,42,190],.41*split)
-   tone=.65+.38*np.clip(n[0],0,1)+.16*ny+.13*tilt
-  # Only buried seams near the root catch light from the body.
-  near=np.clip(1-u/62,0,1)
-  light=near**2*np.exp(-((occ-.72)/.23)**2)
-  c=mix(c,[0,218,255],light*.87);g+=.48*light
-  # A handful of reflected chips. The surrounding planes stay coloured.
-  for su,sv in [(83,96),(147,164),(181,225),(77,215),(114,134),(54,94)]:
-   du=u-su;dv=v-sv
-   if abs(nz)>.4:shine+=.94*bell(dv-.68*du,.81)*bell(du,4)+.86*bell(np.hypot(du,dv),1.45)
-  if abs(nz)>.4:
-   c=mix(c,[204,79,254],bell(v-1.15*u,8)*.55)
-   c=mix(c,[34,153,255],bell(u-45,38)*bell(v-u-44,26)*.46)
-   # Partial lavender reflections on fractured planes, with long stretches
-   # of unlit edge. Keep the buried side of the joint dark.
-   fleck=np.clip((np.sin(.091*u+.047*v+layer*2)-.34)*1.5,0,1)
-   c=mix(c,[191,93,251],glint(k,p)*fleck*.53)
+   split=bell(np.mod(lam+layer*1.7,4.9)-1.1,.39)
+   c=mix([24,6,84],[52,7,112],t)
+   c=mix(c,[123,48,199],.18*split)
+   c*=.72+.24*n[0]+.19*tilt
+   depth=foot(k,p,n)
+   crack=bell(depth,.55+1.45*root)
+  else:
+   # Round 7's broad occlusion field gives the distance to the next bed.
+   crack=bell(occ-.74,.12+.18*root)
+   c=mix(c,[9,164,255],bell(u-32,32)*(.25+.3*tilt))
+   c=mix(c,[201,51,247],bell(v-1.15*u,8)*.34)
+  leak=crack*np.clip(near*1.54,0,1)*quiet
+  rim=bell(lip_distance(k,p),.65)*quiet
+  c=mix(c,[3,235,255],leak)
+  c=mix(c,[199,255,255],leak*root)
+  tint=mix([155,251,255],[255,170,253],np.clip(t*1.9,0,1))
+  c=mix(c,tint,.88*rim)
+  shine=.36*rim+.57*leak*root
+  g+=.92*leak+.54*rim+.18*root*quiet
  elif i==10:
   q=d/np.maximum(1,interp(x,BODY,1))
   c=mix([41,12,145],[94,32,244],q)
   c=mix(c,[9,111,244],bell(q-.5,.15)*.65)
-  tone=np.clip(.69-.33*nz+.27*ny+.39*(tilt-.5),.31,1.25)
+  tone=np.clip(.85-.33*nz+.27*ny+.39*(tilt-.5),.52,1.25)
+  light=bell(occ-.73,.21)*.63
+  c=mix(c,[0,211,255],light);g+=.44*light
  elif i in [3,4,5]:
   width=[21,22,25][i-3]
   c=mix([49,3,144],[156,22,247],np.clip(1-d/width,0,1))
@@ -123,12 +155,20 @@ def shade(i,p,n,k,edge):
    c=mix(c,[209,76,255],np.full_like(x,.52 if .28<nz<.69 else 0))
   c=mix(c,[227,53,255],np.full_like(x,.23 if up else .04))
   c=mix(c,[248,127,255],bell(y,4)*(.39 if up else .06))
-  g+=.12*max(nz,0)
+  rim=bell(lip_distance(k,p),.82)
+  if i!=5:
+   x0,slope=(244,31/21) if i==3 else (290,34/22)
+   rim=np.maximum(rim,bell(np.hypot((x-x0-slope*d)*.54,z-(45 if i==3 else 50)+.5*d),.85))
+  c=mix(c,[244,66,255],np.full_like(x,.27 if up else .05))
+  c=mix(c,[0,241,255],rim)
+  if not up or nz<.34:c*=.60
+  shine=.87*bell(y,.83)*up+.41*rim
+  g+=.14*max(nz,0)+.72*rim+.34*shine
  elif i==9:
   q=d/np.maximum(1,interp(x,BODY,1))
   c=mix([14,126,254],[57,7,192],q)
   c=mix(c,[103,19,245],np.clip((x-252)/189,0,1)*.69)
-  tone=facet
+  tone=facet*(.585 if ny>.45 else 1.)
   # Only the exposed shoulder ridge carries light, never the triangulation.
   path=V[np.unique(T[P==P[k]])][1:-1].reshape(-1,7,3)[:,1]
   dist=np.full_like(x,1e4)
@@ -137,20 +177,24 @@ def shade(i,p,n,k,edge):
    dist=np.minimum(dist,np.linalg.norm(p-u-f[:,None]*axis,axis=1))
   seam=abs(q-.61)*interp(x,BODY,1)
   fade=np.clip((464-x)/180,0,1)
-  light=bell(dist,1.52)*fade*np.clip(occ*2,0,1)
+  light=np.maximum(bell(dist,1.38)*.68,bell(occ-.72,.21))*fade
   c=mix(c,[0,148,255],bell(seam,6)*fade*.72)
   c=mix(c,[75,12,216],np.clip((q-.69)*5,0,1)*.68)
   tone*=np.clip(.95+.33*ny-.45*n[0]+.38*(tilt-.5),.58,1.12)
   c=mix(c,[0,239,255],light)
-  shine=.07*light;g+=.25*light
+  shine=.31*light;g+=.74*light
  elif i==6:
   centre=np.interp(x,[288,324,365,406,502],[27,35,43,50,66])
   delta=d-centre
   c=mix([37,5,142],[150,21,247],np.clip((x-306)/96,0,1))
   c=mix(c,[217,92,255],bell(x-390-delta*.55,19)*.68)
   c*=np.clip(facet+.11*ny,.63,1.14)
-  shine=.49*glint(k,p)*bell(x-398,8)
-  g+=.13*shine
+  rim=bell(lip_distance(k,p),.66)
+  c=mix(c,[225,54,252],np.full_like(x,.25 if up else .04))
+  c=mix(c,[0,222,255],rim*.85)
+  if ny<0:c*=.565
+  shine=.81*bell(delta,.74)*up+.34*rim
+  g+=.16*shine+.52*rim+.06*up
  elif i==7:
   # Three bands of sapphire, with contrasting diamond cuts and narrow cyan shoulders.
   c=mix([10,6,103],[6,108,251],np.full_like(x,np.clip(.33+.43*n[2]+.36*n[0]+.13*ny,0,1)))
@@ -178,8 +222,8 @@ def shade(i,p,n,k,edge):
  if i in [1,2,3,4,5,6,9,10]:
   line,pit=fractures(p,P[k])
   c=mix(c,[202,180,255],.245*line+.16*pit)
-  shade=occ*(1-np.clip(g*1.8,0,1))
-  c=mix(c,[5,2,28],shade);shine*=1-shade;g*=1-shade
+  shade=.92*(occ/.91)**2.26*(1-np.clip(g*2.4,0,1))
+  c=mix(c,[24,5,83],shade);shine*=1-shade;g*=1-shade
  c=mix(c,[255,244,255],shine)
  return np.clip(c,0,255),np.clip(g+.25*shine,0,1)*255
 # Longest edge horizontal. Give even narrow bevels several samples across.
@@ -227,7 +271,7 @@ for _,x0,y0,w,h,k in boxes:
  rough[sl]=38 if ids[P[k]] in [3,4,5,6] else 78
  metal[sl]=0 # dielectric gemstone throughout
 for k,(j,order) in mirror.items():uv[k]=uv[j,order]
-out=B/'r07';out.mkdir(exist_ok=True)
+out=B/'r08';out.mkdir(exist_ok=True)
 np.savez(out/'mesh.npz',V=V/L,T=T,part=P,map=ids,names=np.array(names),uv=uv)
 for n,a in dict(color=rgb,glow=glow,normal=normal,metal=metal,rough=rough).items():
  Image.fromarray(a).save(out/('skin-'+n+'.png'))

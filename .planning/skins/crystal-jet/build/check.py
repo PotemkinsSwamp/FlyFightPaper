@@ -1,7 +1,7 @@
 """Check the saved mesh against the ruler, source drawings and rear inset."""
 from shape import *
 from collections import Counter
-out=B/'r07';m=np.load(out/'mesh.npz')
+out=B/'r08';m=np.load(out/'mesh.npz')
 assert np.allclose(m['V']*L,V) and np.array_equal(m['T'],T)
 assert np.allclose(np.ptp(V,0),[556,SPAN,71])
 assert len(T)<=4000 and np.isfinite(m['uv']).all() and m['uv'].min()>0 and m['uv'].max()<1
@@ -92,3 +92,17 @@ assert V[T[ids[P]==2],2].max()<30<V[:,2].max()
 original=json.loads((B/'r06/spec.json').read_text())
 assert spec['mounts']==original['mounts'] and spec['floaters']==original['floaters']
 assert np.std(np.asarray(Image.open(out/'skin-normal.png'))[:,:,0])>1
+
+# Paint-only lock. Check every geometry array, atlas coordinate and non-colour map.
+previous=B/'r07'
+with np.load(previous/'mesh.npz') as locked:
+ assert all(np.array_equal(m[k],locked[k]) for k in locked.files)
+assert spec==json.loads((previous/'spec.json').read_text())
+for channel in ['normal','metal','rough']:
+ file='skin-'+channel+'.png'
+ assert np.array_equal(Image.open(previous/file),Image.open(out/file))
+from brightness import measure,sources
+values=np.stack([measure(f) for f in sources])
+print('Rear measurements',values.round(2))
+assert np.all(abs(values[2]/values[0]-1)<.10)
+assert np.all(abs(values[2]/[102,35,195,7]-1)<.10)

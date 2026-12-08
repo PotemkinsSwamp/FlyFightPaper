@@ -110,6 +110,8 @@ def preview(name,w,h):
  sc.render.film_transparent=False;sc.cycles.samples=24;sc.cycles.use_denoising=True
  for tree,bs,surface,emit in links:
   tree.links.new(bs.outputs[0],surface);tree.nodes.remove(emit)
+if 'meter' in sys.argv:
+ rear();shoot('concept-rear',1400,920);sys.exit(0)
 preview('hero',1672,941)
 look((2.2,0,.7),(.5,0,.04));preview('chase',1280,720)
 rear();preview('concept-rear',1400,920)

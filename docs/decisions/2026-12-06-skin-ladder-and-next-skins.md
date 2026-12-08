@@ -504,7 +504,9 @@
 
 - **Crystal Jet wing layout approved for a build (Alan, 2026-12-08).** Mirror the left wing. Each wing has six overlapping slabs above and three broader ones underneath. The front runs straight to one tip. The slabs break the rear edge at different lengths. The cyan seams fade before the outer third. Keep six hovering stones separate from the plane. Alan approved the layout in `.planning/skins/crystal-jet/measure/wing-layout.jpg`. The finished round still needs his review.
 
-- **Crystal Jet should look like broken stone (Alan, 2026-12-08).** Keep the mirrored layout, overall size and attachment positions. Replace the clean six-slab treatment with 10 to 14 irregular pieces per wing, deeper drops, shaded overlaps and fine fractures. The stack may reach about half the crest height. Shorten the blades to match the rear drawing. Keep only the visible end of the core. Round 7 awaits review.
+- **Crystal Jet should look like broken stone (Alan, 2026-12-08).** Keep the mirrored layout, overall size and attachment positions. Replace the clean six-slab treatment with 10 to 14 irregular pieces per wing, deeper drops, shaded overlaps and fine fractures. The stack may reach about half the crest height. Shorten the blades to match the rear drawing. Keep only the visible end of the core. Alan accepted the round 7 shapes.
+
+- **Crystal Jet light through the slabs (Alan, 2026-12-08).** Lock the round 7 geometry. Keep narrow shadows below the rims and let cyan light replace them where it escapes near the body. Match the chosen rear drawing within about 10% on mean brightness, the two tenth cutoffs and the share below 30. Measurements are in `.planning/skins/crystal-jet/build/r08/notes.md`. Round 8 paint awaits review.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
