@@ -1,6 +1,8 @@
 # Come-back reminders plan
 
-**Status:** how it works, waiting on Alan (written 2026-11-30, brought up to date 2026-12-07: the daily gift is now
+**Status:** OK'd by Alan 2026-12-07 with changes ([decision](../decisions/2026-12-07-reminders-box-timing-and-free-chest.md):
+the box after a good match, no reward for it; a Free chest button for joining the group); being built. (Written
+2026-11-30, brought up to date 2026-12-07: the daily gift is now
 the Gift Calendar and the welcome chest follows the first match; Roblox's rules re-read the same day, unchanged).
 Picked to build on 2026-11-29 ("we definitely need the comeback reminders as well",
 [release picks](../decisions/2026-11-29-release-picks.md)). No code until he OKs this note.
