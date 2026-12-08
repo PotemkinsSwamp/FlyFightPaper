@@ -44,7 +44,7 @@ function Runtime.new(catalog)
  Players.PlayerRemoving:Connect(function(player)
   -- Later removal callbacks may still award a valid contribution. Drain them before ending.
   local e=self.entries[player]
-  if e then self:seen(player);self:rememberRewardMultipliers(player,e);e.leaving=true;e.releaseAt=os.clock();self.service:setProducerConnected(e.account,false) end
+  if e then self:left(player);self:seen(player);self:rememberRewardMultipliers(player,e);e.leaving=true;e.releaseAt=os.clock();self.service:setProducerConnected(e.account,false) end
  end)
  for _,player in Players:GetPlayers() do self:load(player) end
  game:BindToClose(function()
@@ -56,13 +56,16 @@ function Runtime.new(catalog)
  end)
  return self
 end
+function Runtime:left(player) -- the save as it leaves, for whoever asked (ComebackNotes); once, before it can't be read
+ if self.onLeave and not (self.entries[player] or {}).leaving then pcall(self.onLeave,player,self:view(player)) end
+end
 function Runtime:seen(player) -- the leaving time, for the 15 minutes away (tally marks, playtime map)
  local now=self.service.unix()
  if Schema.integer(now) and now>0 then self:enqueue(player,{kind="seen",at=now}) end
 end
 function Runtime:release(player)
  local e=self.entries[player]
- if e then self:seen(player);self:rememberRewardMultipliers(player,e);e.leaving=true;e.releaseAt=0;self.service:setProducerConnected(e.account,false) end
+ if e then self:left(player);self:seen(player);self:rememberRewardMultipliers(player,e);e.leaving=true;e.releaseAt=0;self.service:setProducerConnected(e.account,false) end
 end
 function Runtime:rememberRewardMultipliers(player,e)
  local capture=self.service:producerCapture(e.account)

@@ -289,6 +289,29 @@ render=function()
    if player:GetAttribute("InMatch") then Menu.whatNext() end
   end)
  end)
+ -- Roblox's notification box (Alan 2026-12-07, docs/decisions/2026-12-07-reminders-box-timing-and-free-chest.md): when
+ -- the player is enjoying the game: after a match's report card, 3+ finished matches and this one in the top 3 (the
+ -- server's GoodMatch), or the 5th anyway; no reward (Roblox never says yes or no). Once a visit; Roblox itself shows it
+ -- at most once in 30 days and never to under-13s. ponytail: top 3 only; a level-up or an unlock could count too.
+ Root:GetAttributeChangedSignal("CardRead"):Connect(function()
+  local p=state.profile
+  local played=p and p.statistics and p.statistics.matches or 0
+  if state.notifyAsked or not Root:GetAttribute("CardRead") or not (played>=5 or played>=3 and player:GetAttribute("GoodMatch")) then return end
+  state.notifyAsked=true
+  task.delay(4,function()
+   while (state.overlay or Root:GetAttribute("WinnersMoment")) and player:GetAttribute("InMatch") do task.wait(0.3) end
+   local notify=game:GetService("ExperienceNotificationService")
+   local ok,can=pcall(notify.CanPromptOptInAsync,notify)
+   if not (ok and can) then return end
+   local closed;closed=notify.OptInPromptClosed:Connect(function()
+    closed:Disconnect()
+    local checked,again=pcall(notify.CanPromptOptInAsync,notify)
+    if checked then Report.notify(again and "can ask again" or "cannot ask again") end
+   end)
+   Report.notify("shown")
+   pcall(notify.PromptOptIn,notify)
+  end)
+ end)
  if autoPlay then task.defer(function() Loading.town(function()action:FireServer("join")end) end) end
  player:GetAttributeChangedSignal("InMatch"):Connect(function()if player:GetAttribute("InMatch") then Tutorial.arriving=false end;state.screen="home";state.overlay=false;Root:SetAttribute("OverlayOpen",false);render()end)
  -- (never stuck without a menu: if the lesson hasn't started in 20 s, the menu shows after all)

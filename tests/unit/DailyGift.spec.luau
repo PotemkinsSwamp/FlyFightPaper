@@ -26,6 +26,20 @@ function Spec.run()
 		assert(paper == 4600 and Gift.rewards[1].paper == 100 and Gift.rewards[27].paper_seconds == 3600)
 		for week, chest in ipairs({ "paper", "sticker", "blue_ribbon", "golden_star" }) do assert(Gift.rewards[week * 7].chest == chest) end
 	end)
+	test("the come-back note: only after today's gift opened, next UTC day, its real gift in words", function()
+		local left = TODAY * 86400 + 18 * 3600 -- 18:00 UTC
+		assert(Rules.comebackNote(gift(2, TODAY - 1), left) == nil) -- today's gift not opened: nothing promised
+		local note = Rules.comebackNote(gift(2, TODAY), left)
+		assert(note.day == 2 and note.prize == "125 Paper" and note.due == left + 23 * 3600 and note.expires == (TODAY + 2) * 86400)
+		local early = Rules.comebackNote(gift(2, TODAY), TODAY * 86400 + 600) -- left just after midnight
+		assert(early.due == (TODAY + 1) * 86400 + 60) -- never on the same UTC day
+		assert(Rules.comebackNote(gift(7, TODAY), left).prize == "a Paper chest")
+		assert(Rules.comebackNote(gift(21, TODAY), left).prize == "a Blue Ribbon chest")
+		assert(Rules.comebackNote(gift(3, TODAY), left).prize == "15 minutes of 2x XP")
+		assert(Rules.comebackNote(gift(6, TODAY), left).prize == "15 minutes of 2x Paper")
+		local looped = Rules.comebackNote(gift(29, TODAY), left) -- after day 28 the row goes round from day 15
+		assert(looped.day == Gift.loop_from_day and looped.prize == Rules.giftWords(Gift.rewards[Gift.loop_from_day]))
+	end)
 	test("a properly played match opens today's gift once; no match, no gift", function()
 		local fresh = gift(1, -1)
 		local waiting, none = Rules.giftAfter(fresh, TODAY, false, 0)

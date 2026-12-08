@@ -174,6 +174,10 @@ function Telemetry.report(player, kind, a, b)
 		Telemetry.event(player, "FoldOffer", 1, "Step - " .. b)
 	elseif kind == "invite" then
 		Telemetry.event(player, "Friends", 1, "Step - invite prompt")
+	elseif kind == "notify" and (a == "shown" or a == "can ask again" or a == "cannot ask again") then
+		-- Roblox's notification box (MenuController). After it closes, "can ask again" would mean a no and "cannot" a
+		-- yes, if Roblox's check doesn't count its 30-day pause (undocumented): a split here shows a yes can be told.
+		Telemetry.event(player, "NotifyBox", 1, "Step - " .. a)
 	end
 end
 

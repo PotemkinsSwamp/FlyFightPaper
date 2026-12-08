@@ -32,6 +32,7 @@ local combat = require(script.Parent.CombatService).new(flight)
 local bots=require(script.Parent.BotService).new(flight, combat)
 local profiles=require(script.Parent.ProfileRuntime).new(flight.catalog)
 local commerce=require(script.Parent.CommerceService).new(profiles)
+require(script.Parent.ComebackNotes).start(profiles) -- (off until economy comeback.message_id is set)
 -- The client's telemetry reports (menu screens shown, items looked at): Telemetry checks and caps them.
 local telemetry=require(script.Parent.Telemetry)
 local report=Instance.new("RemoteEvent");report.Name="TelemetryReport";report.Parent=root

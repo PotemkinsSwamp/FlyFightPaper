@@ -101,6 +101,29 @@ function Rules.giftDropped(gift, today, prestige) -- missed days not saved: back
 	if Rules.giftMissed(gift, today) == 0 then return nil end
 	return giftWith(gift, { next = math.max(1, upcoming(gift) - Rules.giftLadder(prestige).back_days), lastDay = today - 1 })
 end
+-- A gift in words, as the come-back note says it: "125 Paper", "15 minutes of 2x XP", "a Paper chest".
+function Rules.giftWords(reward)
+	if reward.paper then return reward.paper .. " Paper" end
+	if reward.xp_seconds then return reward.xp_seconds // 60 .. " minutes of 2x XP" end
+	if reward.paper_seconds then return reward.paper_seconds // 60 .. " minutes of 2x Paper" end
+	if reward.chest then
+		return "a " .. string.gsub(reward.chest, "(%w)(%w*)_?", function(first, rest) return first:upper() .. rest .. " " end):sub(1, -2) .. " chest"
+	end
+	return nil
+end
+-- The come-back note (Alan 2026-12-07, docs/plan/COMEBACK-REMINDERS-PLAN.md): only for a player who opened today's gift
+-- before leaving at `leftAt` (unix), so tomorrow's day is exactly what waits. Sent about 23 hours after they left (their
+-- usual time) but never before the next UTC day starts, and only while that day lasts: after it the day is missed and
+-- the words would be false. Returns {due, expires, day, prize} or nil.
+function Rules.comebackNote(gift, leftAt)
+	local today = leftAt // 86400
+	if type(gift) ~= "table" or gift.lastDay ~= today then return nil end
+	local day = upcoming(gift)
+	local reward = Gift.rewards[day]
+	local prize = reward and Rules.giftWords(reward)
+	if not prize then return nil end
+	return { due = math.max(leftAt + 23 * 3600, (today + 1) * 86400 + 60), expires = (today + 2) * 86400, day = day, prize = prize }
+end
 -- After a properly played match (played) or an answer about missed days: the gift opens if today's hasn't, a proper
 -- match was played today and no missed days wait on an answer. More than max_saved_days missed can't be saved: dropped.
 -- Returns the new gift and the reward (nil when it doesn't open).

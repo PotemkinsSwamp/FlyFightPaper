@@ -4,6 +4,10 @@ return JSONTypes.map({
     ["away_seconds"] = 900,
     ["boost_bonus_affects_score"] = false,
     ["bot_reward_factor"] = 1.0,
+    ["comeback"] = JSONTypes.map({
+        ["_comment"] = "Come-back notes (Alan 2026-12-07, docs/plan/COMEBACK-REMINDERS-PLAN.md): the Creator Dashboard notification string's id (DailyGift: 'Your day {day} gift is waiting: {prize}. Play a match to open it.'). Empty = off.",
+        ["message_id"] = "",
+    }),
     ["completion_min_active_seconds"] = 120,
     ["completion_min_qualifying_events"] = 3,
     ["completion_paper"] = 45,
@@ -141,9 +145,9 @@ return JSONTypes.map({
         ["paper"] = 100,
     }),
     ["friends"] = JSONTypes.map({
-        ["_comment"] = "Bring friends (Alan 2026-11-30, docs/decisions/2026-11-30-bring-friends.md): +10% of the match's Paper per Roblox friend in it, up to 5; an invited new player gets invitee_chest after their first match; the inviter gets inviter_chests in order for each friend who opened it, starting over after the last (forever, each friend once); joining the group pays group_chest once (group_id 0 = no group yet: switched off).",
-        ["group_chest"] = "sticker",
-        ["group_id"] = 0,
+        ["_comment"] = "Bring friends (Alan 2026-11-30, docs/decisions/2026-11-30-bring-friends.md): +10% of the match's Paper per Roblox friend in it, up to 5; an invited new player gets invitee_chest after their first match; the inviter gets inviter_chests in order for each friend who opened it, starting over after the last (forever, each friend once); joining the group pays group_chest once (group_id 0 = switched off; Alan 2026-12-07: his group CatNap Games, LLC, a Paper chest opened as a trail, docs/decisions/2026-12-07-reminders-box-timing-and-free-chest.md).",
+        ["group_chest"] = "paper",
+        ["group_id"] = 241387658,
         ["invitee_chest"] = "paper",
         ["inviter_chests"] = JSONTypes.array({
             [1] = "paper",

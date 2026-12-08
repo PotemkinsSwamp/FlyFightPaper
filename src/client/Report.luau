@@ -21,6 +21,7 @@ end
 function Report.view(name, seconds) send("view", name, seconds) end
 function Report.offer(name, step) send("offer", name, step) end
 function Report.invited() send("invite") end
+function Report.notify(step) send("notify", step) end -- Roblox's notification box: shown, and what its check says after
 
 function Report.screen(name)
 	if name == screen then return end

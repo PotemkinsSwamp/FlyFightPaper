@@ -859,6 +859,9 @@ function Runtime:queueSettlement()
    self.tallyCounts=self.tallyCounts or {};self.tallyCounts[row.key]={marks=marks,paper=tally,added=add}
    if add>0 then self:reward(row.userId,r.id..":tally:"..row.key,{kind="tally",add=add}) end
    local finalPaper=row.finalPaper+bonus+tally
+   -- A match that went well (top 3 on the scoreboard): MenuController may ask about notifications after it (Alan 2026-12-07).
+   local here=row.present and Players:GetPlayerByUserId(row.userId)
+   if here then here:SetAttribute("GoodMatch",(table.find(r.result.participants,row) or 99)<=3) end
    -- A player a friend invited gets their invite chest after their first real match: flew and fought (the beginner
    -- rooms' "qualified" test, Alan 2026-11-30). An idle one tells them so on the report card (giftWaiting).
    if profile and profile.friends and profile.friends.invitedBy>0 and not profile.friends.gifted then
