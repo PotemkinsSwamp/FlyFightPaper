@@ -1,10 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current beta handoff](handoff-2026-12-07-2354-beta-lane-free-chest-built-next-combo-chain-note.md)
+[Current beta handoff](handoff-2026-12-08-0218-beta-lane-combo-chain-built-next-bots-skill-note.md)
 
-START HERE: Goal: a public beta that can reach the charts and go well. The Free chest is built and pays (rewards now go out at the main menu; the live join on a non-member phone is untested, Alan's later step after a publish). Next (Alan's pick): the combo chain's how-it-works note (chain into "xN", a bonus when it ends, hit sounds rising in pitch) for his OK before any code.
+START HERE: Goal: a public beta that can reach the charts and go well. The combo chain is built to Alan's picks (6 s window, +25 more a fold up to +150, short-line list right of the aim, slams, money-counter count-up, telemetry); he said "it's looking good". Next: the how-it-works note for bots at the players' skill, for his OK before any code.
 
-Previous: [handoff-2026-12-07-2110-beta-lane-prize-card-okd-reminders-built-next-free-chest-looks.md](handoff-2026-12-07-2110-beta-lane-prize-card-okd-reminders-built-next-free-chest-looks.md)
+Previous: [handoff-2026-12-07-2354-beta-lane-free-chest-built-next-combo-chain-note.md](handoff-2026-12-07-2354-beta-lane-free-chest-built-next-combo-chain-note.md)
 
 [Current skins handoff](handoff-2026-12-08-0127-skins-lane-codex-builds-mythicals-claude-reviews.md)
 
