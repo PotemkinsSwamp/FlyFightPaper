@@ -1,7 +1,7 @@
 """Review pages from Blender renders. Keep concept and model at matched rear spans."""
 from shape import *
 from PIL import ImageOps
-out=B/'r06';art=Image.open(B.parent/'edge/d/concept-d.png').convert('RGB')
+out=B/'r07';art=Image.open(B.parent/'edge/d/concept-d.png').convert('RGB')
 ref=Image.open(B.parent/'edge/d/rear-rules.png').convert('RGB')
 def pic(n):return Image.open(out/(n+'.png')).convert('RGB')
 def font(sz,b=False):return ImageFont.truetype('C:/Windows/Fonts/'+('segoeuib' if b else 'segoeui')+'.ttf',sz)
@@ -31,11 +31,11 @@ def bloom(n):
  im.save(out/(n+'-halo.png'))
  return im
 def project(p,w,h):
- eye=np.array([5.6,0,3.36]);forward=np.array([.57,0,.03])-eye;forward/=np.linalg.norm(forward)
+ eye=np.array([5.6,0,2.94]);forward=np.array([.57,0,.03])-eye;forward/=np.linalg.norm(forward)
  right=np.array([0,1,0]);up=np.cross(right,forward);v=np.array(p)/556-eye
  return np.array([w/2,h/2])+w*210/36*np.array([v@right,-v@up])/(v@forward)
 def match(im,crop):
- nose=project([0,0,0],*im.size);tip=project([433,-SPAN/2,1],*im.size)
+ nose=project([-54,0,0],*im.size);tip=project([433,-SPAN/2,1],*im.size)
  scale=(nose[0]-tip[0])/892
  rect=(np.array(crop).reshape(2,2)-[940,69])*scale+nose
  x,y,u,v=rect.round().astype(int).ravel()
@@ -49,23 +49,26 @@ if 'wing' in sys.argv:
  box(ref.crop(crop),36,109,852,617);box(match(pic('wing-alone'),crop),932,109,852,617)
  save('wing-comparison');sys.exit()
 hero=bloom('hero');rear=bloom('concept-rear');chase=bloom('chase')
-old=Image.open(B/'r05/chase-halo.png').convert('RGB')
-new(2200,2920)
-text(44,34,'Crystal Jet   /   Round 6',50)
+old=Image.open(B/'r06/chase-halo.png').convert('RGB')
+new(2200,4398)
+text(44,34,'Crystal Jet   /   Round 7',50)
 text(2156,47,f'{len(T):,} triangles     /     4 objects',32,cyan,True,'rt')
-text(44,132,'Chosen rear drawing',36);text(1122,132,'Round 6 at the same angle',36)
+text(44,132,'Chosen rear drawing',36);text(1122,132,'Round 7 at the same angle',36)
 # Equal margins preserve the common scale and leave room for the longer tail tips.
 frame=(-92,-20,2042,1229)
 padded=Image.fromarray(np.pad(np.asarray(ref),((20,89),(92,92),(0,0)),mode='edge'))
 box(padded,44,193,1034,605);box(match(rear,frame),1122,193,1034,605)
 page.crop((0,105,2200,832)).save(out/'rear-comparison.jpg',quality=98,subsampling=0)
-text(44,854,'Chosen concept',36);text(1122,854,'Round 6 with loose crystals',36)
+text(44,854,'Chosen concept',36);text(1122,854,'Round 7 with loose crystals',36)
 box(art,44,915,1034,582);box(hero,1122,915,1034,582)
-text(44,1553,'Round 5 chase camera',36);text(1122,1553,'Round 6 chase camera',36)
+text(44,1553,'Round 6 chase camera',36);text(1122,1553,'Round 7 chase camera',36)
 box(old,44,1614,1034,582);box(chase,1122,1614,1034,582)
-text(44,2252,'Underside',36);text(1122,2252,'Straight behind',36)
-box(pic('under'),44,2313,1034,548);box(pic('back-straight'),1122,2313,1034,269)
-text(1122,2642,'Six loose crystals are shown at their hover points.',29,cyan)
-text(1122,2705,'The plane and the loose crystal are separate models.',28,soft,False)
-text(1122,2760,'The glow is a preview. Nothing is animated.',28,soft,False)
+text(44,2252,'Straight behind',36)
+box(pic('back-straight'),44,2310,2112,549)
+text(44,2900,'Underside',36)
+under=pic('under')
+panel=Image.new('RGB',(2112,1398),bg)
+im=ImageOps.contain(under,(2112,1398),Image.Resampling.LANCZOS)
+panel.paste(im,((2112-im.width)//2,0));page.paste(panel,(44,2960))
+page.crop((0,1523,2200,2225)).save(out/'chase-comparison.jpg',quality=98,subsampling=0)
 save('crystal-jet-for-alan')

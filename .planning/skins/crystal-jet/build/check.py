@@ -1,7 +1,7 @@
 """Check the saved mesh against the ruler, source drawings and rear inset."""
 from shape import *
 from collections import Counter
-out=B/'r06';m=np.load(out/'mesh.npz')
+out=B/'r07';m=np.load(out/'mesh.npz')
 assert np.allclose(m['V']*L,V) and np.array_equal(m['T'],T)
 assert np.allclose(np.ptp(V,0),[556,SPAN,71])
 assert len(T)<=4000 and np.isfinite(m['uv']).all() and m['uv'].min()>0 and m['uv'].max()<1
@@ -33,14 +33,14 @@ for n,axes,scale,origin in [('top',[0,1],[1,1/W],[19,632]),('bottom',[0,1],[1,1/
 art=Image.open(B.parent/'edge/d/concept-d.png').convert('RGB');spec=json.loads((out/'spec.json').read_text())
 f=spec['fit'];x,y,z=((V/L-f['at'])@np.array(f['rotation'])).T
 xy=np.c_[836-.94*f['f']*x/z,470.5+.94*f['f']*y/z]
-print('Hero spike tips',xy[V[:,0]==556])
+print('Hero spike tips',xy[V[:,0]==502])
 overlay(art.copy(),silhouette(art.size,xy)).save(out/'design-overlay.jpg',quality=96)
 # Actual rear camera. Match wing span and nose on the inset, no independent scaling of parts.
-eye=np.array([5.6,0,3.36]);forward=np.array([.57,0,.03])-eye;forward/=np.linalg.norm(forward)
+eye=np.array([5.6,0,2.94]);forward=np.array([.57,0,.03])-eye;forward/=np.linalg.norm(forward)
 right=np.array([0,1,0]);up=np.cross(right,forward)
 def project(v):
  a=v/L-eye;return (a@np.array([right,-up]).T)/(a@forward)[:,None]
-land=np.array([[0,0,0],[433,SPAN/2,1],[433,-SPAN/2,1],[556,74.5,5],[556,-74.5,5],[483,0,3]])
+land=np.array([[-54,0,0],[433,SPAN/2,1],[433,-SPAN/2,1],[502,66,1.5],[502,-66,1.5],[483,0,3]])
 q=project(land);scale=1784/(q[1,0]-q[2,0])
 xy=(project(V)-q[0])*scale+[940,69]
 print('Rear projection',((q-q[0])*scale+[940,69]).round(1))
@@ -69,15 +69,15 @@ for n,axes,sc,origin in [('top',[0,1],[1,1/W],[19,632]),('bottom',[0,1],[1,1/W],
 
 assert Image.open(out/'skin-color.png').mode=='RGB'
 assert mounts==json.loads((B/'r03/spec.json').read_text())['mounts']
-old=np.load(B/'r05/mesh.npz')
-for i in [1,7,8]:
+old=np.load(B/'r06/mesh.npz')
+for i in [7]:
  def tris(data):return data['V'][data['T'][data['map'][data['part']]==i]]
  assert np.array_equal(tris(old),tris(m))
 def key(t):return tuple(sorted(tuple(q) for q in t.round(7)))
 faces={key(t) for t in V[T]}
 assert all(key(t*[1,-1,1]) in faces for t in V[T])
 assert len(floaters)==6 and all(z==1 for x,y,z in floaters)
-assert sum(ids==2)==18 and sum(ids==9)==6
+assert sum(ids==2)==32 and sum(ids==9)==6
 assert sorted(sum(objects.values(),[]))==sorted(set(ids))
 for name,parts in objects.items():
  sel=np.isin(ids[P],parts)
@@ -85,3 +85,10 @@ for name,parts in objects.items():
 glow=np.asarray(Image.open(out/'skin-glow.png'))
 x,y=(m['uv'][ids[P]==8].mean(1)*1024).astype(int).T
 assert glow[1023-y,x].min()==255
+# The shortened blades and the nose extension preserve the original overall box.
+assert np.allclose([V[:,0].min(),V[:,0].max()],[-54,502])
+assert np.allclose((project(land[3:5])-q[0])[:,1]*scale+69,1025,atol=1)
+assert V[T[ids[P]==2],2].max()<30<V[:,2].max()
+original=json.loads((B/'r06/spec.json').read_text())
+assert spec['mounts']==original['mounts'] and spec['floaters']==original['floaters']
+assert np.std(np.asarray(Image.open(out/'skin-normal.png'))[:,:,0])>1

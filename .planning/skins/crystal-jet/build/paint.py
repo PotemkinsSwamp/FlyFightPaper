@@ -2,6 +2,7 @@
 from shape import *
 from camera import hero_fit
 import rectpack
+from fractures import shadow,fractures,bump
 N=1024
 rgb=np.zeros((N,N,3),np.uint8);glow=np.zeros((N,N),np.uint8)
 rough=np.full_like(glow,50);metal=np.zeros_like(glow)
@@ -26,16 +27,8 @@ def glint(k,p):
   dist=np.linalg.norm(np.cross(p-V[a],line),axis=1)
   result=np.maximum(result,bell(dist,.47)*min(1,(1-dot)*2.7))
  return result
-# Trace the actual chipped outer arrises for luminous seams.
-rims={}
-for i in [3,4,5]:
- rows=V[np.unique(T[ids[P]==i])]
- rows=rows[rows[:,1]>=0]
- # Each non-tip section has seven vertices. The fourth follows the upper bevel.
- path=[rows[0],*rows[1:-1].reshape(-1,7,3)[:,3],rows[-1]]
- rims[i]=list(zip(path,path[1:]))
 def shade(i,p,n,k,edge):
- x,y,z=p.T;d=abs(y);up=n[2]>0
+ x,y,z=p.T;d=abs(y);up=n[2]>0;occ=shadow(k,p,n)
  # Every colour boundary follows a designed fold or a longitudinal light line.
  a,b,h=V[T[k]].mean(0);b=abs(b)
  ny=n[1]*np.sign(V[T[k],1].mean())
@@ -46,7 +39,7 @@ def shade(i,p,n,k,edge):
  nz=n[2];facet=np.clip(.52+.43*nz-.24*n[0]+.19*ny+.29*(tilt-.5),.28,1.17)
  g[:]=0
  if i==1:
-  w=np.maximum(.01,interp(x,BODY,1));q=d/w
+  x=np.interp(x,[-54,106,502],[0,106,502]);w=np.maximum(.01,interp(x,BODY,1));q=d/w
   mid=np.interp(x,[0,100,150,181,205,255,330,460],[0,0,3,16,27,31,31,22])
   dist=d-mid
   width=np.interp(x,[0,100,145,205,265,335,461],[.3,6,10,17,12,6,2])
@@ -72,30 +65,41 @@ def shade(i,p,n,k,edge):
   else:c=mix(c,[0,132,255],light*.46)
  elif i==2:
   layer=int(names[P[k]].split()[1])-1
-  poly=(upper+lower)[layer]
-  u=(d-36)*206/(SPAN/2-36);v=x-196
-  t=np.clip(u/206,0,1)
-  gap=np.full_like(x,999.)
-  for (u0,v0),(u1,v1) in zip(poly,poly[1:]+poly[:1]):
-   du,dv=u1-u0,v1-v0
-   f=np.clip(((u-u0)*du+(v-v0)*dv)/(du*du+dv*dv),0,1)
-   gap=np.minimum(gap,np.hypot(u-u0-f*du,v-v0-f*dv))
-  lead=abs(v-237*u/206)
-  fade=np.clip(1-u/137,0,1)**1.2
-  cut=bell(gap,1.12)*(lead>2)
-  c=mix([15,66,235],[49,11,209],np.clip(t*2.1,0,1))
-  c=mix(c,[176,26,253],t**1.85)
-  c=mix(c,[48,8,157],np.full_like(x,[.02,.05,.18,.33,.12,.03,.14,.31,.15][layer]))
-  tone=np.clip(.73+.27*abs(nz)+.31*ny-.22*n[0]+.4*(tilt-.5),.43,1.22)
-  tone*=np.clip(.91+1.15*ny-.65*n[0],.61,1.21)
-  if abs(nz)<.35:
-   c=mix([14,9,118],[93,4,163],t)
-   rim=bell(edge,.4)
-   return mix(c,[107,100,248],rim*.29),255*fade*rim*.17
-  c=mix(c,[0,193,255],fade*bell(gap,10)*.88)
-  c=mix(c,[0,255,255],cut*fade)
-  shine=.85*bell(lead,1.14)+.34*bell(gap,.72)+.29*glint(k,p)
-  g+=.82*cut*fade+.28*fade*bell(gap,4)+.08*shine
+  u=(d-36)*206/(SPAN/2-36);v=x-196;t=np.clip(u/206,0,1)
+  value=[1.05,.81,1.13,.89,.76,1.08,.69,.95,.78,.96,1.08,1.16,.94,.66,1.08,.81][layer]
+  violet=[.1,.21,.41,.55,.07,.24,.36,.14,.42,.38,.61,.06,.15,.4,.32,.5][layer]
+  c=mix([8,113,247],[41,9,195],np.clip(t*2.3,0,1))
+  c=mix(c,[162,24,250],np.clip(violet*.68+.79*t**1.85,0,1))
+  tone=value*np.clip(.82+.23*abs(nz)+.65*ny-.73*n[0]+.52*(tilt-.5),.57,1.28)
+  if abs(nz)<.28:
+   # Cleavage bands run through the exposed wall at an angle. The bottom
+   # stays in shade. Only broken portions of the upper lip catch light.
+   lam=z+.042*u-.065*v
+   band=np.mod(lam+layer*1.7,4.9)
+   split=bell(band-1.1,.39)*np.clip(.44+.56*np.sin((u+v)*.19),0,1)
+   c=mix([17,5,67],[68,9,122],t)
+   c=mix(c,[103,42,190],.41*split)
+   tone=.65+.38*np.clip(n[0],0,1)+.16*ny+.13*tilt
+  # Only buried seams near the root catch light from the body.
+  near=np.clip(1-u/62,0,1)
+  light=near**2*np.exp(-((occ-.72)/.23)**2)
+  c=mix(c,[0,218,255],light*.87);g+=.48*light
+  # A handful of reflected chips. The surrounding planes stay coloured.
+  for su,sv in [(83,96),(147,164),(181,225),(77,215),(114,134),(54,94)]:
+   du=u-su;dv=v-sv
+   if abs(nz)>.4:shine+=.94*bell(dv-.68*du,.81)*bell(du,4)+.86*bell(np.hypot(du,dv),1.45)
+  if abs(nz)>.4:
+   c=mix(c,[204,79,254],bell(v-1.15*u,8)*.55)
+   c=mix(c,[34,153,255],bell(u-45,38)*bell(v-u-44,26)*.46)
+   # Partial lavender reflections on fractured planes, with long stretches
+   # of unlit edge. Keep the buried side of the joint dark.
+   fleck=np.clip((np.sin(.091*u+.047*v+layer*2)-.34)*1.5,0,1)
+   c=mix(c,[191,93,251],glint(k,p)*fleck*.53)
+ elif i==10:
+  q=d/np.maximum(1,interp(x,BODY,1))
+  c=mix([41,12,145],[94,32,244],q)
+  c=mix(c,[9,111,244],bell(q-.5,.15)*.65)
+  tone=np.clip(.69-.33*nz+.27*ny+.39*(tilt-.5),.31,1.25)
  elif i in [3,4,5]:
   width=[21,22,25][i-3]
   c=mix([49,3,144],[156,22,247],np.clip(1-d/width,0,1))
@@ -117,23 +121,9 @@ def shade(i,p,n,k,edge):
   c=mix(c,[30,4,121],np.full_like(x,np.clip(.69-.65*nz+.24*n[0],0,1)))
   if up:
    c=mix(c,[209,76,255],np.full_like(x,.52 if .28<nz<.69 else 0))
-   shine=.67*bell(y,.6)
-   shine+=glint(k,p)*.76
-   g+=.045*np.clip(nz,0,1)+.14*shine
-  q=np.c_[x,d,z];dist=np.full_like(x,1e4)
-  for u,v in rims[i]:
-   axis=v-u;f=np.clip((q-u)@axis/(axis@axis),0,1)
-   dist=np.minimum(dist,np.linalg.norm(q-u-f[:,None]*axis,axis=1))
-  # The two rear cuts expose the glowing edge of each overlapping arrow.
-  if i!=5:
-   x0,slope=(244,31/21) if i==3 else (290,34/22)
-   dist=np.minimum(dist,np.hypot((x-x0-slope*d)*.54,z-(45 if i==3 else 50)+.5*d))
-  rim=bell(dist,.77)
-  c=mix(c,[236,60,255],np.full_like(x,.22 if up else .09))
-  c=mix(c,[255,162,255],bell(y,5)*(.44 if up else .1))
-  c=mix(c,[0,234,255],bell(dist,2.05))
-  tone=np.maximum(tone,.75)+.05
-  shine+=.82*rim+.22*bell(y,.65);g+=.15+.71*rim
+  c=mix(c,[227,53,255],np.full_like(x,.23 if up else .04))
+  c=mix(c,[248,127,255],bell(y,4)*(.39 if up else .06))
+  g+=.12*max(nz,0)
  elif i==9:
   q=d/np.maximum(1,interp(x,BODY,1))
   c=mix([14,126,254],[57,7,192],q)
@@ -147,19 +137,19 @@ def shade(i,p,n,k,edge):
    dist=np.minimum(dist,np.linalg.norm(p-u-f[:,None]*axis,axis=1))
   seam=abs(q-.61)*interp(x,BODY,1)
   fade=np.clip((464-x)/180,0,1)
-  light=np.maximum(bell(dist,1.52),bell(seam,1.04)*.86)*fade
+  light=bell(dist,1.52)*fade*np.clip(occ*2,0,1)
   c=mix(c,[0,148,255],bell(seam,6)*fade*.72)
   c=mix(c,[75,12,216],np.clip((q-.69)*5,0,1)*.68)
   tone*=np.clip(.95+.33*ny-.45*n[0]+.38*(tilt-.5),.58,1.12)
   c=mix(c,[0,239,255],light)
-  shine=.29*glint(k,p)+.43*light;g+=.63*light
+  shine=.07*light;g+=.25*light
  elif i==6:
-  centre=np.interp(x,[288,324,365,406,556],[27,35,43,50,74.5])
+  centre=np.interp(x,[288,324,365,406,502],[27,35,43,50,66])
   delta=d-centre
   c=mix([37,5,142],[150,21,247],np.clip((x-306)/96,0,1))
   c=mix(c,[217,92,255],bell(x-390-delta*.55,19)*.68)
   c*=np.clip(facet+.11*ny,.63,1.14)
-  shine=(.63*bell(delta,.58)+.48*glint(k,p))*np.clip((x-322)/45,0,1)
+  shine=.49*glint(k,p)*bell(x-398,8)
   g+=.13*shine
  elif i==7:
   # Three bands of sapphire, with contrasting diamond cuts and narrow cyan shoulders.
@@ -185,6 +175,11 @@ def shade(i,p,n,k,edge):
   c*=np.clip(.91+.16*n[2]+.09*ny,.68,1.07)
   g+=1
  c=c*tone
+ if i in [1,2,3,4,5,6,9,10]:
+  line,pit=fractures(p,P[k])
+  c=mix(c,[202,180,255],.245*line+.16*pit)
+  shade=occ*(1-np.clip(g*1.8,0,1))
+  c=mix(c,[5,2,28],shade);shine*=1-shade;g*=1-shade
  c=mix(c,[255,244,255],shine)
  return np.clip(c,0,255),np.clip(g+.25*shine,0,1)*255
 # Longest edge horizontal. Give even narrow bevels several samples across.
@@ -228,24 +223,14 @@ for _,x0,y0,w,h,k in boxes:
  heights=area/np.linalg.norm(np.roll(t,1,0)-np.roll(t,-1,0),axis=1)
  col,g=shade(ids[P[k]],b@t,n,k,(b*heights).min(1))
  sl=np.s_[y0:y0+h,x0:x0+w];rgb[sl]=col.reshape(h,w,3);glow[sl]=g.reshape(h,w)
+ if ids[P[k]] in [1,2,3,4,5,6,9,10]:normal[sl]=bump(b@t,k,t,uv[k],n).reshape(h,w,3)
  rough[sl]=38 if ids[P[k]] in [3,4,5,6] else 78
  metal[sl]=0 # dielectric gemstone throughout
 for k,(j,order) in mirror.items():uv[k]=uv[j,order]
-out=B/'r06';out.mkdir(exist_ok=True)
+out=B/'r07';out.mkdir(exist_ok=True)
 np.savez(out/'mesh.npz',V=V/L,T=T,part=P,map=ids,names=np.array(names),uv=uv)
 for n,a in dict(color=rgb,glow=glow,normal=normal,metal=metal,rough=rough).items():
  Image.fromarray(a).save(out/('skin-'+n+'.png'))
 (out/'spec.json').write_text(json.dumps(dict(mounts=mounts,floaters=floaters,fit=hero_fit(),objects=objects,
  transparency=dict(CoreGlow=0,BodyShell=0,Wings=0,CrestSpikesCollar=0),
  parts=[dict(map=int(i),mirror=False,name=str(n)) for i,n in zip(ids,names)]),indent=2))
-# Colour strips on the separate loose stone follow the long axis of each cut.
-u=np.linspace(0,1,256)
-strips=[];strength=[]
-for j in reversed(range(32)):
- f=[.74,1,.88,.59,.53,.78,1,.84][j//4]*[1,.83,1.09,.96][j%4]
- c=mix([155,22,255],[43,16,220],u*2)
- c=mix(c,[0,241,255],np.clip((u-.38)*2.3,0,1))*f
- c=mix(c,[231,252,255],bell(u-.5,.08)*.14+u**9)
- strips.extend([np.clip(c,0,255)]*8);strength.extend([90+165*u]*8)
-for n,a in [('color',strips),('glow',strength)]:
- Image.fromarray(np.asarray(a,np.uint8)).save(B.parent/'floaters'/('crystal-'+n+'.png'))

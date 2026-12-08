@@ -59,7 +59,7 @@ plate(3,'Forward arrow',[(170,0,0,28,0,0),(193,19,17,43,9,28),(212,21,20,46,10,2
 plate(4,'Middle arrow',[(220,0,0,28,0,0),(245,28,20,37,9,25),(260,25,22,52,11,25),(290,34,22,50,11,24)])
 plate(5,'Long shield',[(268,0,0,27,0,0),(291,33,22,41,11,22),(313,25,25,54,12,21),(377,0,23,49,12,20),(425,-17,15,38,9,17),(470,0,0,28,0,0)])
 # Wide folded base, with the last shoulder cut back to expose the stepped collar.
-rows=[[(0,0,0)]]
+rows=[[(-54,0,0)]]
 for x,w,h,l in BODY[1:3]+[(185,42.5,31.5,-15.5)]+BODY[3:7]+[(425,34,25,-11),BODY[7],(461,27,20,-10)]:
  rows.append([(x,w*t,z) for t,z in [(0,h),(.05,h*.994),(.34,h*.91),(.72,h*.64),(.96,h*.26),(1,1),(.94,l*.32),(.63,l*.78),(0,l)]])
 half(1,'Shoulder deck',rows)
@@ -67,7 +67,7 @@ half(1,'Shoulder deck',rows)
 rows=[[(288,27,16)]]
 for x,c,w,h,l in [(324,35,12,23,6),(365,43,16,34,0),(406,50,14,27,-3)]:
  rows.append([(x+dx,c+t*w,z) for dx,t,z in [(0,0,h),(.4,.055,h-.45),(6,.89,h*.49+2),(7,1,h*.49),(7,.88,h*.49-3),(0,0,l),(-6,-.88,h*.49-3),(-7,-1,h*.49),(-6,-.89,h*.49+2),(-.4,-.055,h-.45)]])
-rows.append([(556,74.5,5)])
+rows.append([(502,66,1.5)])
 nick(rows,2,True)
 for sign in [-1,1]:solid(6,'Shoulder blade '+str(sign),strips(rows,True),(sign,))
 # Three receding octagonal steps. Each side is cut around a shallow raised diamond.
@@ -77,26 +77,43 @@ rim=[(452,23,17),(454,26,20),(460,26,20),(462,24,18),(463,22,16),
  (464,24,18),(471,24,18),(473,22,16),(474,20,14.8),
  (475,22,16.5),(482,22,16.5),(484,21,16),(485,20,15.5),(485,17,14),(481,17,14)]
 half(7,'Three octagonal steps',[[(451,0,3)]]+[octant(*r) for r in rim]+[[(480,0,3)]],.017)
-rows=[[(2,0,.07)]]
-for x,w,h,l in BODY[1:-1]:
- rows.append([(x,y,z-3+(h+l)/2) for _,y,z in octant(x,.46*w,.31*(h-l))])
-rows.extend([octant(470,12,9),octant(481,16.95,13.95),octant(482.4,16.95,13.95),octant(482.8,13.6,11.5),octant(483.6,8,10.6),[(485,0,3)]])
-half(8,'Luminous prism',rows,.023)
-# Approved drawing coordinates, outwards from the shoulder and aft from its point.
-# Lower plates extend under the upper ones. Short returns along the back cut the chips.
+# Only the luminous end of the stone is visible inside the opaque socket.
+half(8,'Outlet crystal',[[(477,0,3)],octant(481,16.95,13.95),octant(482.4,16.95,13.95),octant(483.6,8,10.6),[(485,0,3)]])
 tip=(206,237)
-front=lambda u:(u,237*u/206)
+# Footprints follow the approved sweep. Each contour is an individual split,
+# including short broken pieces that bridge the larger buried beds.
 upper=[
- [(0,0),front(94),(57,96),(0,70)],
- [front(88),front(171),(137,181),(97,148),(51,93)],
- [(0,63),(56,89),(101,143),(143,181),(47,151),(0,127)],
- [(0,120),(52,146),(68,200),(74,216),(38,201),(34,196),(32,199),(0,190)],
- [(39,143),(138,175),(163,215),(167,230),(134,221),(132,213),(128,219),(94,210),(63,200)],
- [(128,172),front(166),tip,(194,234),(190,233),(189,227),(176,229),(158,215)]]
+ [(0,0),(22,24),(35,41),(42,46),(67,79),(59,82),(29,78),(22,81),(0,72)],
+ [(29,39),(60,69),(78,87),(83,96),(94,104),(114,134),(91,130),(73,119),(45,107),(28,85)],
+ [(78,98),(105,120),(113,125),(128,144),(147,164),(143,168),(162,188),(129,181),(104,164),(85,130)],
+ [(133,163),(153,175),(161,184),(165,185),(182,208),(177,211),(188,222),(165,218),(145,201)],
+ [(0,52),(24,63),(55,83),(68,109),(61,114),(76,135),(42,129),(32,136),(0,124)],
+ [(38,87),(70,103),(90,126),(107,135),(137,177),(115,175),(94,169),(85,172),(63,151),(39,132)],
+ [(0,108),(33,116),(54,140),(52,148),(75,179),(65,186),(77,215),(58,207),(54,201),(46,200),(34,193),(28,196),(0,188)],
+ [(37,124),(68,141),(91,162),(112,173),(106,179),(120,194),(91,195),(80,201),(60,190),(43,158)],
+ [(64,166),(91,167),(123,179),(144,197),(137,202),(158,222),(144,220),(138,213),(124,210),(113,211),(98,205),(86,202),(66,201)],
+ [(105,152),(129,166),(151,184),(162,187),(181,214),(166,213),(176,233),(163,228),(160,224),(144,222),(133,212),(118,203)],
+ [(150,191),(176,202),(183,210),(188,217),tip,(193,233),(185,231),(181,225),(163,220)],
+ [(5,39),(27,55),(39,72),(58,88),(54,94),(79,116),(54,111),(45,106),(19,99),(9,81)]]
 lower=[
- [(0,0),front(142),(144,191),(0,140)],
- [(0,129),(143,180),(146,221),(134,218),(132,214),(128,216),(94,207),(69,198),(70,207),(38,198),(34,193),(32,196),(0,187)],
- [front(134),tip,(195,232),(191,226),(176,227),(163,214),(165,227),(139,220),(125,175)]]
+ [(0,8),(30,42),(52,69),(77,94),(105,128),(121,143),(121,179),(94,184),(65,171),(40,159),(0,151)],
+ [(0,123),(27,133),(41,141),(62,161),(85,172),(70,184),(66,194),(42,187),(27,183),(0,177)],
+ [(55,146),(81,152),(110,164),(138,187),(159,197),(157,212),(138,207),(116,198),(92,190),(66,189)],
+ [(111,143),(119,145),(146,171),(162,189),(178,206),tip,(184,224),(170,213),(145,205),(117,184)]]
+centres=[(25,53),(69,94),(117,148),(158,192),(29,101),(78,139),(26,161),(74,171),(101,188),(143,195),(179,219),(36,84),(66,126),(34,166),(102,184),(154,191)]
+heights=[22,16,19,11,12,21,7,15,6,10,6,29]
+# Local split planes break the longest exposed edges. A shallow notch has
+# two unequal shoulders, and its floor falls toward the lower bed.
+for j,edges in enumerate([[1,6],[5,7],[3,7],[5],[5,6],[4,5],[1,4],[3,6],[2,8],[2,4],[2,7],[3,6],[5],[2],[2],[4]]):
+ poly=(upper+lower)[j]
+ for k in sorted(edges,reverse=True):
+  a,b=np.array(poly[k],float),np.array(poly[(k+1)%len(poly)],float)
+  axis=b-a;length=np.linalg.norm(axis)
+  if length<12:continue
+  unit=axis/length;inward=np.array([-unit[1],unit[0]])
+  mid=a+axis*[.31,.46,.62][(j+k)%3]
+  depth=min(3.8,length*.115)
+  poly[k+1:k+1]=[tuple(mid-3*unit),tuple(mid+depth*inward),tuple(mid+5*unit+.35*depth*inward)]
 # Cut a polygon around a chosen high point. Clip only the corners hidden
 # from that point, keeping the broad visible planes uninterrupted.
 def cross(a,b,c):return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
@@ -127,38 +144,36 @@ def slab(i,name,poly,centre,levels):
  for j in range(len(poly)):
   k=(j+1)%len(poly);a,b=(j,k) if forward else (k,j)
   faces.extend([(top[b],top[a],base[a]),(top[b],base[a],base[b])])
- # Fold the front eight units into a knife bevel, leaving the seating planes intact.
- def distance(p):return p[0]-196-(p[1]-36)*237/(SPAN/2-36)
- def bevel(p):
-  x,y,z=p;return (x,y,1+(z-1)*(.065+.935*np.clip(distance(p)/8,0,1)))
- cut=[]
- for tri in faces:
-  if len(set(tri))<3:continue
-  for sign in [-1,1]:
-   polygon=[]
-   for a,b in zip(tri,tri[1:]+tri[:1]):
-    da,db=distance(a)-8,distance(b)-8
-    if sign*da>=0:polygon.append(bevel(a))
-    if da*db<0:
-     a,b=sorted((a,b));da,db=distance(a)-8,distance(b)-8
-     polygon.append(bevel(tuple(np.array(a)+(np.array(b)-a)*da/(da-db))))
-   for k in range(1,len(polygon)-1):cut.append((polygon[0],polygon[k],polygon[k+1]))
- for sign in [-1,1]:solid(i,name+' '+str(sign),cut,(sign,))
-centres=[(26,57),(109,139),(46,124),(30,166),(105,196),(172,212),(65,104),(59,174),(158,205)]
+ for sign in [-1,1]:solid(i,name+' '+str(sign),faces,(sign,))
 for j,poly in enumerate(upper+lower):
  def levels(u,v,peak):
   t=1-u/206;x=196+v;y=36+u*(SPAN/2-36)/206
-  if j<6:
-   high=[14,12,9,6,6.8,5][j]*t+(3.4 if peak else 0)*t
-   low=-.65-j*.09
+  # Each plate has its own cleavage plane. The stack thins toward the outer rim.
+  lead=v-1.15*u;back=191+.24*u-v
+  if j<len(upper):
+   fall=np.clip(min((lead+8)/20,(back+21)/34),.12,1)
+   high=(heights[j]+(3.8 if peak else 0))*t**.82*fall
+   low=-.7-.055*j
   else:
-   high=1.35+(j-6)*.13
+   high=1.2+.09*(j-len(upper))
    low=-10.91667+(y-80)*(4.2668/55)
-   if j==7:low+=2.4+(1.4 if peak else 0)
-   if j==8:low=-10*t-(.7 if peak else 0)
+   if j==13:low=-(9 if peak else 6)*t*np.clip((back+21)/36,.19,1)
+   if j==14:low=-(16 if peak else 11)*t*np.clip((back+21)/36,.19,1)
+   if j==15:low=-(12 if peak else 7)*t
   if (u,v)==tip:high=low=0
   return x,y,1+high,1+low
  slab(2,'Layer '+str(j+1),poly,centres[j],levels)
+# Three broad ventral plates per side. Offset their broken ends along the keel.
+for j,(x0,x1) in enumerate([(85,234),(190,349),(305,455)]):
+ rows=[[(x0,0.12*np.interp(x0,*np.array(BODY)[:,[0,1]].T),-5)]]
+ for t in [.23,.72,.91]:
+  x=x0+t*(x1-x0);w=np.interp(x,*np.array(BODY)[:,[0,1]].T)
+  l=np.interp(x,*np.array(BODY)[:,[0,3]].T)
+  rows.append([(x+dx,max(.04,w*q),z) for dx,q,z in [
+   (-10,.01,l+4),(0,.44,l+8),(6,.89,-1),(9,.83,-7),
+   (1,.49,max(-16.9,l-1)),(-10,.015,l+.4)]])
+ rows.append([(x1,.32*w,l+1)])
+ for sign in [-1,1]:solid(10,'Keel '+str(j+1)+' '+str(sign),strips(rows,True),(sign,))
 # Three swept side plates per flank. The inner edges tuck into the deck.
 for j,(start,end) in enumerate([(213,317),(277,386),(348,454)]):
  rows=[]
@@ -172,7 +187,7 @@ for j,(start,end) in enumerate([(213,317),(277,386),(348,454)]):
  rows.append([(end+18,.66*w,h*.53)])
  for sign in [-1,1]:solid(9,'Flank '+str(j+1)+' '+str(sign),strips(rows,True),(sign,))
 floaters=[[x,s*y,1] for x,y in [(451,198),(467,222),(501,103)] for s in [-1,1]]
-objects=dict(CoreGlow=[8],BodyShell=[1,9],Wings=[2],CrestSpikesCollar=[3,4,5,6,7])
+objects=dict(CoreGlow=[8],BodyShell=[1,9,10],Wings=[2],CrestSpikesCollar=[3,4,5,6,7])
 V=np.array(V);T=np.array(T);P=np.array(P);ids=np.array(ids)
 # The shared size checker expects the parent hull first.
 order=np.argsort(ids,kind='stable')

@@ -76,9 +76,9 @@ for screen in bpy.data.screens:
 bpy.context.preferences.filepaths.save_version=0
 sc.render.resolution_x=1672;sc.render.resolution_y=941;sc.render.filepath='//hero.png'
 def rear():
- look((5.6,0,3.36),(.57,0,.03),210)
+ look((5.6,0,2.94),(.57,0,.03),210)
 if modules:
- rear();sc.cycles.samples=8;shoot('wing-alone',2400,1550)
+ rear();sc.cycles.samples=8;shoot('wing-alone',3200,2066)
  sys.exit(0)
 markers=[]
 for i,p in enumerate(spec['floaters']):
@@ -114,4 +114,4 @@ preview('hero',1672,941)
 look((2.2,0,.7),(.5,0,.04));preview('chase',1280,720)
 rear();preview('concept-rear',1400,920)
 look((4,0,.033),(.5,0,.033));cam.data.type='ORTHO';cam.data.ortho_scale=1.01;shoot('back-straight',1500,390)
-sun.rotation_euler=(2.53,0,.52);look((-.45,-1.05,-1.45),(.52,0,.05),51);shoot('under',1360,900)
+sun.rotation_euler=(2.53,0,.52);look((-.45,-1.05,-1.45),(.52,0,.05),51);shoot('under',2100,1390)
