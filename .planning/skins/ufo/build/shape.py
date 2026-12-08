@@ -89,6 +89,13 @@ for s in [-1,1]:
     angle=np.arctan2(u-x,(e-d)*W)
     rows.append([pt(v+dx*np.cos(angle),y-dx*np.sin(angle),h) for dx,h in [(-w/2,.65),(w/2,.65),(w/2,-1.65),(-w/2,-1.65)]])
    loft(16+j+(6 if side<0 else 0),'Light',rows,['white','light','light','light'])
+# Alan, round 4: "you got rid of the lights on the back of the wings". One fixed green light a wing, a small cut gem
+# on the trailing edge where the picture's rear view shows it; part of the skin, not a gun.
+for s in [-1,1]:
+ d=126;b=limits(d)[1]
+ mid=(surface(13,b-7,s*d,1)+surface(13,b-7,s*d,-1))/2;zc=surface(13,b-4,s*d,-1)-4
+ ring=[(b-.5,s*d+8*np.sin(t),zc+8*np.cos(t)) for t in np.arange(8)*np.pi/4]
+ loft(35,'Rear light',[[(b-7,s*d,mid)],ring,[(b+5,s*d,zc)]],['light'])
 from rim import inset
 inset(V,T,P,M,ids,ds,mounts)
 V=np.array(V);T=np.array(T);P=np.array(P);ids=np.array(ids)

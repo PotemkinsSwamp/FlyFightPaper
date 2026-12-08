@@ -455,6 +455,14 @@
   from `.planning/skins/codex-mythical-prompt.md`, Alan running it himself; Claude checked the files (3,588
   triangles, one closed mesh, one 1024 set, four gun spots; the cube 24 triangles). Not in the game: no upload, no
   screen size, and the game cannot yet swap a plane's guns for a skin's own gun.
+- **UFO: Codex built it, Claude polishes it (Alan, 2026-12-08).** Codex's rounds 1 to 3 from the same prompt; then
+  Alan: "we are really close and just need some slight changes so it would cost substantially less for you to now
+  take over and polish." Claude edits Codex's recipe (`.planning/skins/ufo/build/`). His notes on round 4, marked
+  on the view from behind: "the cockpit is too large compared to the concept ... you got rid of the lights on the
+  back of the wings." Round 5: the gem back to round 2's size, the green slots long and parallel as his picture's
+  rear view draws them, and one fixed green light on the back edge of each wing, part of the skin (Claude's call:
+  the four gun sockets stay in the wing's front edge, where the pilot cannot see them). Glow strength is set in
+  Roblox, not in Blender (his point). Waits for his look: `build/r05/ufo-for-alan.jpg`.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

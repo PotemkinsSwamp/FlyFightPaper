@@ -63,7 +63,7 @@ normal[768:,768:]=[128,128,255]
 color[768:,768:]=np.stack([4+174*shine,green+155*shine,10+54*sweep+166*shine],2).clip(0,255)
 glow[768:,768:]=(12+shine[:,:,None]*65).astype('uint8')
 g=ids[P]==7
-b=(V[T[g]][:,:,:2]-[130,-26.4])/[140,52.8]
+b=(V[T[g]][:,:,:2]-[138,-22])/[117,44]
 b=(b*236+778)/1024;b[:,:,1]=1-b[:,:,1];uv[g]=b
 # Keep the original surface mapping on every unchanged triangle at the fork.
 old=np.load(B/'r02/mesh.npz')
@@ -72,9 +72,9 @@ lookup={key(t):u for t,u in zip(old['V'][old['T']]*L,old['uv']) if t[:,0].min()>
 for i,t in enumerate(V[T]):
  if key(t) in lookup:uv[i]=lookup[key(t)]
 groups=dict(hull=[1,2,3,4,5],glass=[1,6,7],rails=[1,*range(8,13)],wings=[1,13,14,15,20,21],lights=[13,*range(16,20),*range(22,28)],tail=[1,28,29])
-for g in (groups if 'parts' in sys.argv else ['r04']):
+for g in (groups if 'parts' in sys.argv else ['r05']):
  out=B/g;out.mkdir(exist_ok=True)
  keep=np.isin(ids,groups.get(g,ids));t=keep[P];v,inv=np.unique(T[t],return_inverse=True)
  np.savez(out/'mesh.npz',V=V[v]/L,T=inv.reshape(-1,3),part=keep.cumsum()[P[t]]-1,map=ids[keep],names=np.array(names)[keep],uv=uv[t])
  for n,a in zip(['color','normal','glow'],[color,normal,glow]):Image.fromarray(a).save(out/('skin-'+n+'.png'))
- (out/'spec.json').write_text(json.dumps(dict(mounts=mounts if g=='r04' else [],fit=DESIGN),indent=2))
+ (out/'spec.json').write_text(json.dumps(dict(mounts=mounts if g=='r05' else [],fit=DESIGN),indent=2))

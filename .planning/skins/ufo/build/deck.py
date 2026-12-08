@@ -15,8 +15,8 @@ def build(loft,panel):
   strip(30,'Shoulder',s,[(143,23,27,31,23,24,11,5),(193,28,39,51,34,30,7,12),(229,29,37,45,34,30,12,12),(281,29,34,38,32,31,16,9)],['pearl','silver','steel','forest','steel'])
   # The diagonal ends of the two plate runs expose a narrow seam.
   # x, outside width, deck height, slot centre, half opening, end skew.
-  front=[(224,42,34,24,0,0),(240,41.5,35,27,.1,0),(254,40.5,35,25.5,3,0),(270,39,35,24,4.2,0),(290,38,35,22.5,4.8,0),(312,36,35,20.5,5,0),(330,34,34,19,3.7,0),(344,33,34,18,.1,0),(354,33,34,18,0,.39)]
-  rear=[(356,33,33,18,0,.39),(397,31,32,17,.1,0),(412,29,31,15.4,4.1,0),(436,26.5,28,13,4,0)]
+  front=[(224,42,34,24,0,0),(240,41.3,35,20,.1,0),(256,40.3,35,19.5,3.8,0),(278,38.5,35,19,5.8,0),(306,36.3,35,18.5,6,0),(332,34,34,18,4.8,0),(350,33,34,18,.1,0),(354,33,34,18,0,.39)]
+  rear=[(356,33,33,18,0,.39),(364,32.6,33,17.8,.1,0),(397,31,32,17,5,0),(412,29,31,15.4,4.6,0),(436,26.5,28,13,4,0)]
   for rearward,run in enumerate([front,rear]):
    inner=[];outer=[];floor=[]
    for x,w,h,c,r,k in run:
@@ -36,7 +36,7 @@ def build(loft,panel):
     floor.pop()
     for x,a,m,b,h,k,g,t in [(436,9,13,17,25,25.7,25,6),(450,9,12,16,23,23.7,23,5),(464,10,10.6,11,19,20,19,4)]:
      floor.append([(x,s*y,z) for y,z in [(a,h),(m,k),(b,g),(b,g-t),(a,h-t)]])
-    floor[:2]=[r[:3]+[(r[2][0],r[2][1],r[3][2]),(r[0][0],r[0][1],r[3][2])] for r in floor[:2]]
+    floor[:3]=[r[:3]+[(r[2][0],r[2][1],r[3][2]),(r[0][0],r[0][1],r[3][2])] for r in floor[:3]]
    loft(31,'Inner silver plate',inner,['silver','pearl','wall','steel','forest'])
    loft(8,'Outer silver plate',outer,['pearl','steel','steel','steel','wall'])
    loft(11 if rearward else 9,'Short leaf' if rearward else 'Long leaf',floor,['jade','light','forest','steel','wall'])
@@ -47,8 +47,8 @@ def build(loft,panel):
  loft(34,'Inset spine',[[(x,-5,h),(x,5,h),(x,5,h-6),(x,-5,h-6)] for x,h in [(265,30),(365,29),(419,25),(436,23)]],['forest','wall','steel','wall'])
  loft(10,'Centre tine',[[(x,-w,h),(x,w,h),(x,w,l),(x,-w,l)] for x,w,h,l in [(417,10,22,6),(438,10,21,4),(477,6,18,9)]],['forest','wall','silver','wall'])
  # A raised six-sided collar with exposed angled edges.
- loft(6,'Hexagonal collar',[[(x,0,h)] if not w else [(x,-w,h-2),(x,-w+3,h),(x,w-3,h),(x,w,h-2),(x,w-2,l),(x,-w+2,l)] for x,w,h,l in [(122,0,22,0),(176,30.5,37,21),(232,30.5,38,25),(282,0,35.7,0)]],['silver','pearl','silver','steel','steel','steel'])
+ loft(6,'Hexagonal collar',[[(x,0,h)] if not w else [(x,-w,h-2),(x,-w+3,h),(x,w-3,h),(x,w,h-2),(x,w-2,l),(x,-w+2,l)] for x,w,h,l in [(131,0,23,0),(175,26,37,21),(222,26,38,25),(266,0,35.7,0)]],['silver','pearl','silver','steel','steel','steel'])
  rows=[]
- for x,w,h,l in [(130,0,26,0),(151,11.8,40,30.5),(177,26.4,48,36),(204,26.4,52.5,36),(228,26.4,49.5,37),(250,12.6,44.5,37),(270,0,37,0)]:
+ for x,w,h,l in [(138,0,28,0),(176,22,44.5,36),(198,22,47,36),(220,22,45,37),(255,0,37,0)]:
   rows.append([(x,0,h)] if not w else [(x,-w,l),(x-6,-w*.68,l+.62*(h-l)),(x+5,-w*.3,h-1.1),(x-3,0,h),(x+5,w*.3,h-1.1),(x-6,w*.68,l+.62*(h-l)),(x,w,l),(x,0,28)])
  loft(7,'Cut emerald',rows,['glass','glint','gem','glint','gem','glass','pine','pine'])
