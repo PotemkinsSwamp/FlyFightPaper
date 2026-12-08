@@ -411,6 +411,11 @@
 - **Next: the Mythicals (Alan, 2026-12-07, "Start the Mythicals").** Asked which comes next, the four built models'
   sizes, movement and trails (Claude's pick) or the six Mythicals still to make: the Mythicals. They start with concept
   pictures, drawn with short tail fins. The four built Legendaries' sizes, hit copy, movement, trails and uploads wait.
+- **The Golden Scarab is dropped (Alan, 2026-12-07).** "Don't make the golden scarab ... we're not going to do that
+  one. It's too round, it looks too different. I think it'll be hard to put into Roblox. Plus, I don't even really like
+  the idea that much." Five new Mythicals are left: UFO, Crystal Jet, Pixel Invader, Phantom, Boombox. Claude's
+  reading, his to change: that makes the Mythical tier 7, not 8, unless he names a replacement; its sheet and concept
+  stay on disk, unused.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
