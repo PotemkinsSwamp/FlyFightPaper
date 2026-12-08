@@ -1,7 +1,7 @@
 from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageChops
 from pathlib import Path
 import numpy as np,json
-D=Path(__file__).resolve().parent/'r01';P=D.parents[1]
+D=Path(__file__).resolve().parent/'r02';P=D.parents[1]
 sky=(141,204,251);bg=(9,29,39);mint=(150,248,191)
 ref=Image.open(P/'edge/d/rear-rules.png').convert('RGB').resize((937,690))
 art=Image.open(P/'edge/d/concept-d.png').convert('RGB').resize((1672,941))
@@ -69,7 +69,7 @@ def report():
  for name,p in [('rear-comparison',rear),('chase-camera',chase),('lantern-closeup',close),('hero-comparison',hero)]:p.save(D/(name+'.jpg'),quality=96,subsampling=0)
  blocks=[rear,chase,hero,straight,under]
  page=Image.new('RGB',(2094,210+sum(p.height+32 for p in blocks)),bg)
- label(page,44,38,'PHANTOM     /     ROUND 1',52,(237,249,251))
+ label(page,44,38,'PHANTOM     /     ROUND 2',52,(237,249,251))
  label(page,45,123,f'{len(np.load(D / "mesh.npz")["T"]):,} triangles     /     Five tail strips and two moving hems     /     Four loose flames shown in position',30)
  y=193
  for p in blocks:page.paste(p,(40,y));y+=p.height+32

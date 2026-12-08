@@ -2,12 +2,12 @@
 import bpy,bmesh,sys,json,math,numpy as np
 from pathlib import Path
 from mathutils import Vector
-D=Path(__file__).resolve().parent/'r01';W=D.parents[1]/'floaters'
+D=Path(__file__).resolve().parent/'r02';W=D.parents[1]/'floaters'
 spec=json.loads((D/'spec.json').read_text())
 def reset():
  global s,cam,sun
  bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene
- s.render.engine='CYCLES';s.cycles.samples=8;s.cycles.max_bounces=2;s.cycles.use_denoising=True
+ s.render.engine='CYCLES';s.cycles.samples=8;s.cycles.max_bounces=1;s.cycles.use_denoising=True
  s.view_settings.view_transform='Standard';s.render.film_transparent=True;s.render.image_settings.color_mode='RGBA';s.render.resolution_percentage=100
  s.world=bpy.data.worlds.new('Fill');s.world.use_nodes=True;s.world.node_tree.nodes['Background'].inputs[0].default_value=(.65,.74,.83,1)
  bpy.ops.object.light_add(type='SUN',rotation=(.45,-.55,.3));sun=bpy.context.object;sun.data.energy=1.6;sun.data.angle=.4
@@ -19,9 +19,12 @@ def mesh(folder,name,choose=None):
   ok=np.array([choose(str(k)) for k in m['tags']]);t=t[ok];u=u[ok];ix,t=np.unique(t,return_inverse=True);t=t.reshape(-1,3);v=v[ix]
  me=bpy.data.meshes.new(name);me.from_pydata(v,[],t);me.update()
  bm=bmesh.new();bm.from_mesh(me);assert all(e.is_manifold and e.is_contiguous for e in bm.edges);assert min(f.calc_area() for f in bm.faces)>0 and bm.calc_volume(signed=True)>0
+ for face in bm.faces:face.smooth=True
+ for edge in bm.edges:edge.smooth=edge.calc_face_angle()<1.10
+ bm.to_mesh(me);me.update()
  uv=me.uv_layers.new();uv.data.foreach_set('uv',u.astype('f').ravel())
  o=bpy.data.objects.new(name,me);s.collection.objects.link(o)
- mat=bpy.data.materials.new('Spirit and satin');mat.use_nodes=True;me.materials.append(mat)
+ mat=bpy.data.materials.new('Spirit and satin');mat.use_nodes=True;mat.cycles.emission_sampling="NONE";me.materials.append(mat)
  nt=mat.node_tree;bs=nt.nodes['Principled BSDF'];bs.inputs['Specular IOR Level'].default_value=.09
  for i,k in enumerate(['color','glow','rough','metal','normal']):
   im=bpy.data.images.load(str(folder/('skin-'+k+'.png')))
@@ -58,7 +61,7 @@ def bind(o):
  bpy.ops.object.mode_set(mode='OBJECT');o.parent=rig;o.modifiers.new('Cloth','ARMATURE').object=rig
  groups={b.name:o.vertex_groups.new(name=b.name) for b in arm.bones}
  for name,a,b in spec['parts']:
-  k='Hem'+name[-1] if name in ['WingL','WingR'] else name
+  k='Hem'+name[-1] if name in ['WingL','WingR'] else name.removesuffix('Flap')
   for i in range(a,b):
    x,y,z=o.data.vertices[i].co*1040;weights={'Root':1}
    if k in spec['bones']:
@@ -77,9 +80,9 @@ def markers(o):
    if prefix=='Float':e.rotation_euler.z=[-.68,.72,-.63,.61][i];out.append(e)
  return out
 if 'modules' in sys.argv:
- for n,fn in [('body',lambda k:k.startswith(('Keel','Eye','Shroud','Fold'))),('lantern',lambda k:k.startswith(('Spirit','Rail'))),('hood',lambda k:k.startswith(('Spirit','Rail','Shroud','Eye','Lap','Shoulder'))),('wing',lambda k:k.startswith(('Wing','Spar'))),('tail',lambda k:k.startswith(('Outer','Mid','Centre','Lap')))]:
+ for n,fn in [('body',lambda k:k.startswith(('Keel','Eye','Shroud','Fold'))),('lantern',lambda k:k.startswith(('Spirit','Rail'))),('hood',lambda k:k.startswith(('Spirit','Rail','Shroud','Eye','Lap','Shoulder','Lip'))),('wing',lambda k:k.startswith(('Wing','Spar'))),('tail',lambda k:k.startswith(('Outer','Mid','Centre','Lap')))]:
   reset();mesh(D,n,fn);rear();shoot('module-'+n,1150,820)
- reset();w=mesh(W,'Ghost flame');look((.15,-.12,.14),(.025,0,.006),.096);shoot('module-wisp',420,300);save(w,W/'flame.blend')
+ import shutil;shutil.copyfile(D.parent/'r01/module-wisp.png',D/'module-wisp.png')
 else:
  reset();o=mesh(D,'Phantom');rig=bind(o);spots=markers(o);rear();save(o,D/'model.blend')
  with bpy.data.libraries.load(str(W/'flame.blend')) as (src,dst):dst.objects=['Ghost flame']
