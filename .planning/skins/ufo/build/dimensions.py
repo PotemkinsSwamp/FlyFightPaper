@@ -14,16 +14,16 @@ for m in [old,new]:
  print('Core width',np.ptp(points(m,1)[:,:,1]))
 page=Image.new('RGB',(1740,1130),'#101e2a');d=ImageDraw.Draw(page)
 def label(x,y,t,sz=30,c='#f5faff',bold=True):d.text((x,y),t,c,font(sz,bold),anchor='lt')
-label(40,38,'UFO   /   Round 3 measurements',43)
+label(40,38,'UFO   /   Round 4 measurements',43)
 label(40,107,'Drawing units. The nose is at 0 and the fork ends at 478.',27,'#bfd3df',False)
 page.paste(pic('top').resize((1060,901),Image.Resampling.LANCZOS),(40,175))
 for j,(x,y,title,desc) in enumerate([
  (97,10,'Blade nose','The green inlays run from 35 to 165.'),
- (176,-23,'Six-sided silver frame','177 long and 70 across.'),
- (212,6,'Faceted green canopy','140 long, 52.8 wide. Peak height 51.'),
+ (176,-23,'Six-sided silver frame','160 long and 61 across.'),
+ (212,6,'Faceted green canopy','140 long, 52.8 wide. Peak height 52.5.'),
  (198,39,'Folded shoulders','102 across both shoulders.'),
  (355,18,'Angled plate joint','Centred at 355 on the 478 ruler.'),
- (310,19,'Long recessed leaves','Each opening runs from 243 to 344.'),
+ (310,19,'Long recessed leaves','Each opening runs from 240 to 344.'),
  (413,15,'Short recessed leaves','From 397 to 464, into the original fork.'),
  (389,207,'Wing span','415.7 across. See the review page for depth.')],1):
  u=570+(x-239)*1060/(478*1.12);v=625-y*1060/(478*1.12)
