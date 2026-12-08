@@ -2,7 +2,7 @@
 -- marker crayon, floating up and fading. Quick ones stack. The server sends one "score" event per earned row.
 -- Folds build a list instead (Alan 2026-12-08, the combo chain): each fold's row slams in and stays while the chain
 -- can grow; when it ends the rows count up into one total that flies to the score at the top. Every number is what
--- the server paid: a fold's streak and combo bonuses join its row with their amounts ("+175 FOLD · STREAK +25 · COMBO +50").
+-- the server paid: a fold's line ("+100 FOLD") with each of its bonuses on its own short line under it ("+50 COMBO").
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
@@ -28,7 +28,7 @@ local Economy = require(Root.Generated.Economy)
 local POINTS = Economy.points
 local WINDOW = POINTS.combo_window_seconds
 local SECONDS, RISE, GAP = 1.3, 60, 48 -- how long one shows, how far it floats up, spacing between stacked ones (px at 1080p)
-local MAX_ROWS = 5 -- older rows fold into a "so far" row so a long chain never covers the screen
+local MAX_ROWS = 5 -- the oldest line slides up and away when a 6th comes, so the list never grows long (Alan 2026-12-08)
 
 local ScreenFit = require(script.Parent.ScreenFit)
 local Audio = require(script.Parent.Audio)
@@ -118,34 +118,30 @@ function ScorePopups.start()
 	end
 
 	local list -- the open fold list: { frame, rows = { {label, points, words} }, total, count, token, ending }
-	local function rowText(row)
-		return row.sofar and string.format("+%d so far", row.points) or string.format("+%d %s", row.points, row.words)
-	end
-	local function addRow(points, words, color)
+	local function addRow(points, word, color, small)
 		local scale = ScreenFit.scale(ScreenFit.NOTE)
-		if #list.rows >= MAX_ROWS then -- the two oldest become one "so far" row
-			local first, second = list.rows[1], table.remove(list.rows, 2)
-			first.points += second.points; first.sofar = true
-			first.label.Text, first.label.TextColor3 = rowText(first), WORDS.fold[2]
-			second.label:Destroy()
+		if #list.rows >= MAX_ROWS then
+			local old = table.remove(list.rows, 1).label
+			local info = TweenInfo.new(0.2)
+			TweenService:Create(old, info, { TextTransparency = 1 }):Play()
+			TweenService:Create(old:FindFirstChildOfClass("UIStroke"), info, { Transparency = 1 }):Play()
+			task.delay(0.2, function() old:Destroy() end)
+			old.Size = UDim2.new(1, 0, 0, 0) -- the list closes up at once; the line fades where it was
 		end
-		local label = marker(list.frame, 42 * scale, color, 3 * scale)
-		label.Size, label.LayoutOrder = UDim2.new(1, 0, 0, 50 * scale), list.serial
-		label.TextXAlignment = Enum.TextXAlignment.Left
+		local label = marker(list.frame, (small and 32 or 42) * scale, color, 3 * scale)
+		label.Size, label.LayoutOrder = UDim2.new(1, 0, 0, (small and 38 or 50) * scale), list.serial
+		label.TextXAlignment, label.Text = Enum.TextXAlignment.Left, string.format("+%d %s", points, word)
 		list.serial += 1
-		local row = { label = label, points = points, words = words }
-		label.Text = rowText(row)
-		table.insert(list.rows, row)
+		table.insert(list.rows, { label = label })
 		list.total += points
 		pop(label)
-		return row
 	end
 	local function finish(l)
 		if not l or l.ending then return end
 		l.ending = true
 		if list == l then list = nil; ScorePopups.chain = 1 end
 		counter.Visible = false
-		if #l.rows == 1 then -- a fold with no chain: its row just goes up to the score
+		if l.serial == 1 then -- a lone fold with no bonuses: its line just goes up to the score
 			flyToScore(l.rows[1].label); l.frame:Destroy(); return
 		end
 		-- The rows count up into one total (money-counter tings rising), which then flies to the score.
@@ -153,9 +149,11 @@ function ScorePopups.start()
 		local total = marker(l.frame, 60 * scale, WORDS.fold[2], 4 * scale)
 		total.Size, total.LayoutOrder, total.Text = UDim2.new(1, 0, 0, 70 * scale), 1e6, "+0"
 		total.TextXAlignment = Enum.TextXAlignment.Left
-		local seconds = math.clamp(0.15 * #l.rows, 0.6, 1.2)
+		local seconds = math.clamp(0.15 * l.serial, 0.6, 1.4)
 		task.delay(0.35, function()
 			Audio.quiet(l, true) -- the music dips for the count-up
+			-- Paper money being counted the whole time the total climbs (Alan: like a real money counter).
+			local counting = Audio.play("comboCount")
 			local start = os.clock()
 			for _, row in l.rows do
 				TweenService:Create(row.label, TweenInfo.new(seconds), { TextTransparency = 1 }):Play()
@@ -164,10 +162,9 @@ function ScorePopups.start()
 			while os.clock() - start < seconds do
 				local k = (os.clock() - start) / seconds
 				total.Text = "+" .. math.floor(l.total * k)
-				local ting = Audio.play("comboTing")
-				if ting then ting.PlaybackSpeed *= 1 + 0.6 * k end
-				task.wait(0.07)
+				task.wait()
 			end
+			if counting then counting:Stop() end
 			total.Text = "+" .. l.total
 			pop(total)
 			task.wait(0.45)
@@ -193,7 +190,7 @@ function ScorePopups.start()
 		end
 		list.count, list.lastAt = count, os.clock()
 		ScorePopups.chain = count
-		list.last = addRow(event.points, WORDS.fold[1], WORDS.fold[2])
+		addRow(event.points, WORDS.fold[1], WORDS.fold[2])
 		if count >= 2 then
 			slam(count)
 			local scale = ScreenFit.scale(ScreenFit.NOTE)
@@ -215,10 +212,7 @@ function ScorePopups.start()
 	local function show(event)
 		if event.reason == "fold" then return addFold(event) end
 		if EXTRAS[event.reason] and list and not list.ending and os.clock() - list.lastAt < 0.5 then
-			local row = list.last
-			row.points += event.points; list.total += event.points
-			row.words ..= string.format(" · %s +%d", WORDS[event.reason][1], event.points)
-			row.label.Text = rowText(row)
+			addRow(event.points, WORDS[event.reason][1], WORDS[event.reason][2], true)
 			return
 		end
 		popup(event)
