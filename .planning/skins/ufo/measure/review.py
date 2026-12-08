@@ -36,22 +36,22 @@ def elevation(cx,front):
  def strip(v1,v2,c):
   poly(v1+v2[::-1],c)
  for k in [-1,1]:
-  offsets=[k*H*r[0] for r in SECTION];offsets[0]=k*34
-  top=[(o,H*r[1]) for o,r in zip(offsets,SECTION)]
-  bot=[(o,H*r[2]) for o,r in zip(offsets,SECTION)]
+  offsets=np.linspace(34,SPAN/2,180)
+  top=[(k*o,section(o,.73)[0]) for o in offsets]
+  bot=[(k*o,section(o,.73)[1]) for o in offsets]
   def band(t):return [(o,(1-t)*z+t*b[1]) for (o,z),b in zip(top,bot)]
   strip(top,bot,dark);strip(top,band(.58),green);strip(top,band(.15),silver)
   for i,(a,b,_) in enumerate(LAMPS):
    o=(a[1]+b[1])/2*W
-   z=H*(.78*sample(SECTION,o/H)+.22*sample(SECTION,o/H,2))
+   hi,lo=section(o,.73);z=.78*hi+.22*lo
    width=[20,18,14,8][i]
    line([xy(k*(o-width/2),z+.8),xy(k*(o+width/2),z-.8)],lit,5)
    line([xy(k*(o-width/2),z+.8),xy(k*(o+width/2),z-.8)],white,2)
   if front:
    for o in SOCKETS:
     z=socket(o)[2]
-    circle(k*o,z,13.4,'#8995a8');circle(k*o,z+1,12.6,'#e1e3ea');circle(k*o,z,11,'#101e23')
-    circle(k*o,z,8,'#193c33')
+    circle(k*o,z,8.5,'#8995a8');circle(k*o,z+.4,8,'#e1e3ea');circle(k*o,z,7,'#101e23')
+    circle(k*o,z,5,'#193c33')
  poly([(-47,26),(-31,34),(0,36),(31,34),(47,26),(32,-17),(0,-19),(-32,-17)],silver)
  for k in [-1,1]:
   poly([(k*47,26),(k*32,-17),(0,-19),(k*24,5)],'#818895')
@@ -67,8 +67,8 @@ def elevation(cx,front):
 elevation(418,True);elevation(1254,False)
 text(418,1079,'Front with all four sockets empty',31,ink,True)
 text(1254,1079,'Rear with one centred green glow',31,ink,True)
-text(418,1329,'Each opening is 22 across. The wing is 48 thick',25,grey)
-text(418,1366,f'at the inner pair and {socket(SOCKETS[1])[3]:.0f} thick at the outer pair.',25,grey)
+text(418,1329,'Smaller openings sit in four local bulges.',25,grey)
+text(418,1366,'The rest of the front edge stays thin.',25,grey)
 text(1254,1329,'The silver sides meet around a 28-wide ring.',25,grey)
 text(1254,1366,'The wings carry the same lights underneath.',25,grey)
 text(836,1426,'Measured sketches, before modeling. All sizes use the same nose-to-tail ruler.',22,grey)

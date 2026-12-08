@@ -20,7 +20,7 @@ def add(group,name,parent,n,size,trace,finish,t=(),s=(),f=(),b=(),u=(),q=(),coun
  if count:assert len(m[count])==n,(name,count)
  P.append(p);modules[group]['pieces'].append(i);return i
 h=add('hull','Faceted green hull',None,1,[478,88*W,53],'WIDTH, ROOF, KEEL. Diamond section. Face closes around the rear outlet.','deep emerald with silver shoulders',
- (386,637),(192,264),(838,271),(838,644),(1390,618),(1426,215),kind='body')
+ (409,665),(192,264),(838,271),(838,644),(1390,618),(1426,215),kind='body')
 add('hull','Silver nose cheek',h,2,[193,30,6],'From point to x193. Outside follows WIDTH. Inside follows NOSE and RIM. Side green inset stays visible.','silver',
  pair(139,24),(161,247),ends(27,243),(),(),[[1224,298],[1285,288]])
 add('hull','Centre nose ridge',h,1,[157,11,6],'Tapers from x0 to width 11 at x125. Fork joins bezel at x149.','silver',
@@ -43,8 +43,8 @@ add('spine','Rear leaf trim',rail,2,[76,14,6],'TIP expanded by 2 each side, tape
  pair(430,27),(496,233),(),ends(29,631),(),[[1480,162],[1510,180]])
 add('spine','Rear leaf light',rail,2,[67,10,4],'TIP. Short inset within trim.','lime',
  pair(438,20),(499,239),(),(),(),[[1495,159],[1529,174]])
-wing=add('crescent','Rounded saucer half',h,2,[268,164,52],'OUT and SECTION. Root starts at d34 raw. Max thickness falls towards point. Give front lip a rounded vertical wall at sockets.','emerald upper shoulder, graphite outer wall',
- pair(295,65),(365,283),ends(130,272),ends(130,650),pair(295,65,1112),[[1253,197],[1514,288]])
+wing=add('crescent','Rounded saucer half',h,2,[268,164,32],'OUT sets the footprint. SPAN_PROFILE and CHORD_PROFILE set the new saucer section, including plates. Keep the thin lip except at four local fairings.','emerald upper shoulder, graphite outer wall',
+ pair(260,92),(365,283),ends(130,272),ends(130,650),pair(295,65,1112),[[1253,197],[1514,288]])
 for lower in (False,True):
  face='Lower' if lower else 'Upper';view='bottom' if lower else 'top'
  add('crescent',face+' silver crescent',wing,2,[213,59,6],'BAND columns 2 to 4, crease at 3. Conform to saucer. Fold along crease.','silver',
@@ -65,8 +65,8 @@ for lower in (False,True):
    'Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.')
 for d in SOCKETS:
  x,_,z,thick=socket(d)
- add('crescent',('Inner' if d==82 else 'Outer')+' socket rim',wing,2,[26,26,5],
-     f'Proposed at x{x}, offset +/-{d}, height {z}. Local section {thick}. Outer diameter 26, opening 22. Recess the wall. Empty seat stays dark.','silver',
+ add('crescent',('Inner' if d==82 else 'Outer')+' socket rim',wing,2,[RIM_DIAMETER,RIM_DIAMETER,4],
+     f'Proposed at x{x}, offset +/-{d}, height {z}. Maximum section behind lip {thick}. Proposed local fairing, rim {RIM_DIAMETER}, opening {OPENING}. Empty seat stays dark.','silver',
      count=None,why='Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded.')
 ring=add('rear','Round outlet surround',h,1,[28,28,7],'Proposed closed silver ring on centre of rear face at x478, z11. Sink the front into the hull.','silver',
  count=None,why='Proposal replaces the fork. The sheet has no circular outlet.')
@@ -91,6 +91,6 @@ for v,box,governs,why in [
 scale_note=exceptions.pop()
 data=dict(sheet=SHEET.relative_to(ROOT).as_posix(),out=HERE.relative_to(ROOT).as_posix(),zoom=3,crops=CROPS,
  cameras=cams,perspective=dict(design=DESIGN,sheet=ANGLE),modules=modules,pieces=P,exceptions=exceptions,
- scale_note=scale_note,questions=['Pending Alan. See ufo-for-alan.jpg and notes.md.'],length_px=L)
+ scale_note=scale_note,questions=['Pending Alan. See wing-sections.png, numbered-sheet.png, dimensions.png and notes.md.'],length_px=L,span_profile=SPAN_PROFILE,chord_profile=CHORD_PROFILE)
 (HERE/'piece-map.json').write_text(json.dumps(data,indent=1)+'\n')
 print(len(P),'types',sum(p['count'] for p in P),'solids')

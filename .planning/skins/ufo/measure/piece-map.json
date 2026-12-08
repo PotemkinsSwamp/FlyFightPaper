@@ -380,8 +380,8 @@
    "marks": {
     "top": [
      [
-      386,
-      637
+      409,
+      665
      ]
     ],
     "side": [
@@ -1117,12 +1117,12 @@
    "marks": {
     "top": [
      [
-      345,
-      572
+      310,
+      545
      ],
      [
-      345,
-      702
+      310,
+      729
      ]
     ],
     "side": [
@@ -1175,14 +1175,14 @@
    "size": [
     268.0,
     164.0,
-    52.0
+    32.0
    ],
    "stud_size": [
     9.419,
     5.764,
-    1.828
+    1.125
    ],
-   "trace": "OUT and SECTION. Root starts at d34 raw. Max thickness falls towards point. Give front lip a rounded vertical wall at sockets.",
+   "trace": "OUT sets the footprint. SPAN_PROFILE and CHORD_PROFILE set the new saucer section, including plates. Keep the thin lip except at four local fairings.",
    "finish": "emerald upper shoulder, graphite outer wall",
    "note": "",
    "count_in": [
@@ -1930,16 +1930,16 @@
     "three_quarter": []
    },
    "size": [
-    26.0,
-    26.0,
-    5.0
+    17.0,
+    17.0,
+    4.0
    ],
    "stud_size": [
-    0.914,
-    0.914,
-    0.176
+    0.597,
+    0.597,
+    0.141
    ],
-   "trace": "Proposed at x194.27, offset +/-82, height 1.18. Local section 47.9. Outer diameter 26, opening 22. Recess the wall. Empty seat stays dark.",
+   "trace": "Proposed at x194.27, offset +/-82, height 4.0. Maximum section behind lip 28.0. Proposed local fairing, rim 17, opening 14. Empty seat stays dark.",
    "finish": "silver",
    "note": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded.",
    "count_in": [],
@@ -1952,7 +1952,7 @@
     "three_quarter": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded."
    },
    "parent": 13,
-   "of_parent": 0.097
+   "of_parent": 0.0634
   },
   {
    "id": 27,
@@ -1968,16 +1968,16 @@
     "three_quarter": []
    },
    "size": [
-    26.0,
-    26.0,
-    5.0
+    17.0,
+    17.0,
+    4.0
    ],
    "stud_size": [
-    0.914,
-    0.914,
-    0.176
+    0.597,
+    0.597,
+    0.141
    ],
-   "trace": "Proposed at x225.65, offset +/-132, height 1.59. Local section 38.33. Outer diameter 26, opening 22. Recess the wall. Empty seat stays dark.",
+   "trace": "Proposed at x225.65, offset +/-132, height 6.0. Maximum section behind lip 21.0. Proposed local fairing, rim 17, opening 14. Empty seat stays dark.",
    "finish": "silver",
    "note": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded.",
    "count_in": [],
@@ -1990,7 +1990,7 @@
     "three_quarter": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded."
    },
    "parent": 13,
-   "of_parent": 0.097
+   "of_parent": 0.0634
   },
   {
    "id": 28,
@@ -2138,7 +2138,114 @@
   "why": "The raw span is 388 for length 478. Scale transverse readings by 1.071 to meet the requested footprint. Compare on normalized coordinates, never omit the entire wing from scoring."
  },
  "questions": [
-  "Pending Alan. See ufo-for-alan.jpg and notes.md."
+  "Pending Alan. See wing-sections.png, numbered-sheet.png, dimensions.png and notes.md."
  ],
- "length_px": 478.0
+ "length_px": 478.0,
+ "span_profile": [
+  [
+   34,
+   32,
+   4
+  ],
+  [
+   47,
+   32,
+   4
+  ],
+  [
+   55,
+   31,
+   4
+  ],
+  [
+   82,
+   28,
+   4
+  ],
+  [
+   112,
+   24,
+   5
+  ],
+  [
+   132,
+   21,
+   6
+  ],
+  [
+   155,
+   17,
+   8
+  ],
+  [
+   175,
+   12,
+   10
+  ],
+  [
+   193,
+   7,
+   12
+  ],
+  [
+   202,
+   4,
+   14
+  ],
+  [
+   207.82608695652175,
+   0,
+   15
+  ]
+ ],
+ "chord_profile": [
+  [
+   0,
+   0.035
+  ],
+  [
+   0.03,
+   0.075
+  ],
+  [
+   0.1,
+   0.17
+  ],
+  [
+   0.25,
+   0.4
+  ],
+  [
+   0.5,
+   0.77
+  ],
+  [
+   0.64,
+   0.94
+  ],
+  [
+   0.73,
+   1
+  ],
+  [
+   0.82,
+   0.975
+  ],
+  [
+   0.9,
+   0.85
+  ],
+  [
+   0.96,
+   0.59
+  ],
+  [
+   0.99,
+   0.32
+  ],
+  [
+   1,
+   0.045
+  ]
+ ]
 }

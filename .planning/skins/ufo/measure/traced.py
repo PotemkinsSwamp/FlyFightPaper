@@ -62,12 +62,30 @@ BELLY=[(0,0),(133,10),(247,10),(284,26),(358,21),(449,18),(478,14),
 DOME=[(149,32),(170,40),(192,46),(211,50),(225,51),(241,48),(258,41),(269,35)]
 SOCKETS=[82,132]  # proposed lateral centres on the finished 416-wide span
 def sample(rows,x,col=1):
- return float(PchipInterpolator(np.array(rows)[:,0],np.array(rows)[:,col])(x))
+ return PchipInterpolator(np.array(rows)[:,0],np.array(rows)[:,col])(x).tolist()
+# Alan's correction. SECTION above is the original drawing only. These are
+# proposed finished envelopes INCLUDING the silver plates. Never stack the
+# whole plate thickness on top of this profile. Sink the roots and feather tips.
+# Distance out, maximum depth, centre height. Dimensions use the 478 ruler.
+SPAN_PROFILE=[(34,32,4),(47,32,4),(55,31,4),(82,28,4),(112,24,5),
+              (132,21,6),(155,17,8),(175,12,10),(193,7,12),(202,4,14),(SPAN/2,0,15)]
+# Fraction back from the curved front, fraction of local maximum thickness.
+CHORD_PROFILE=[(0,.035),(.03,.075),(.10,.17),(.25,.40),(.50,.77),
+               (.64,.94),(.73,1),(.82,.975),(.90,.85),(.96,.59),(.99,.32),(1,.045)]
+CUTS=[('A',55),('B',112),('C',175)]
+RIM_DIAMETER=17
+OPENING=14
+def limits(d):
+ o=d/W
+ # The final few units turn inward again. Split at the widest point.
+ return tuple(sample([(y,x) for x,y in side],o) for side in (OUT[:16],OUT[15:][::-1]))
+def section(d,t):
+ z=sample(SPAN_PROFILE,d,2)
+ half=sample(SPAN_PROFILE,d)*np.asarray(sample(CHORD_PROFILE,t))/2
+ return z+half,z-half
 def socket(d):
- # Rounded leading wall is inset from the extreme outline, tangent to its sweep.
- o=d/W;edge=sample([(y,x) for x,y in OUT[:16]],o)
- ztop=sample(SECTION,d/H)*H;low=sample(SECTION,d/H,2)*H
- return [round(edge,2),d,round((ztop+low)/2-2,2),round(ztop-low,2)]
+ # Front elevation only. A small local fairing is required at the thin lip.
+ return [round(limits(d)[0],2),d,round(sample(SPAN_PROFILE,d,2),2),round(sample(SPAN_PROFILE,d),2)]
 def fit(obs):
  # Pirate-style perspective fit, with centre fixed and soft loss for distorted tips.
  xyz=np.array([[0,0,0],[417,192*W,15],[417,-192*W,15],[478,0,12],

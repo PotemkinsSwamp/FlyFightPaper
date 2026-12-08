@@ -22,12 +22,16 @@ for base in [50,1112]:
   assert score>.97
 for o in SOCKETS:
  x,d,z,h=socket(o)
- # Clearance in projected elevation around a 26 diameter surround.
- # Actual chord-wise depth still needs the solid wing and socket cut checked together.
+ # Projection only. This does not test the local transition into the lip.
  for t in np.linspace(0,2*np.pi,361):
-  y=(o+13*np.cos(t))/H;v=z+13*np.sin(t)
-  assert sample(SECTION,y,2)*H<v<sample(SECTION,y)*H
- print('rim inside front envelope',o)
+  y=o+RIM_DIAMETER/2*np.cos(t);v=z+RIM_DIAMETER/2*np.sin(t)
+  hi,lo=section(y,.73)
+  assert lo<v<hi
+ print('rim inside projected envelope',o)
+for name,o in CUTS:
+ f,r=limits(o);t=np.linspace(0,1,1001);a,b=section(o,t)
+ assert np.all(a>b) and abs(t[np.argmax(a-b)]-.73)<.001
+ print(name,o,round(f,1),round(r,1),round(f+.73*(r-f),1),round(max(a-b),1))
 a=np.asarray(Image.open(ART).convert('RGB'))
 for name,x,y in [('green',1150,522),('silver',1040,469),('wall',999,610),('lamp',981,557),('glass',664,439),('channel',840,316)]:
  print(name,np.median(a[y-4:y+5,x-4:x+5],axis=(0,1)).astype(int))
