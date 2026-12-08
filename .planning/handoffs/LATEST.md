@@ -6,11 +6,11 @@ START HERE: Goal: a public beta that can reach the charts and go well. The combo
 
 Previous: [handoff-2026-12-07-2354-beta-lane-free-chest-built-next-combo-chain-note.md](handoff-2026-12-07-2354-beta-lane-free-chest-built-next-combo-chain-note.md)
 
-[Current skins handoff](handoff-2026-12-08-1552-skins-lane-crystal-jet-taken-phantom-design-picked.md)
+[Current skins handoff](handoff-2026-12-08-1612-skins-phantom-first-build.md)
 
-START HERE (skins). Claude's seat waits for Alan. The Crystal Jet is taken at round 9. The skin prompt (.planning/skins/codex-mythical-prompt.md) now builds the Crystal Jet's gun, then the Phantom from .planning/skins/phantom/edge/d/concept-d.png. Nothing uploaded.
+START HERE (skins). Phantom round 1 awaits Alan's review. See .planning/skins/phantom/build/r01/phantom-for-alan.jpg. Nothing uploaded.
 
-Previous (skins) [Crystal Jet round 9](handoff-2026-12-08-skins-crystal-jet-round-nine.md)
+Previous (skins) [Crystal Jet taken and Phantom D picked](handoff-2026-12-08-1552-skins-lane-crystal-jet-taken-phantom-design-picked.md)
 
 Second-map lane (side session) -> handoff-2026-12-06-0212-second-map-lane-tripo-references-done.md
 ★ START HERE (second map): every lab piece has its route and all Tripo references are made (Tripo done, 3,720 credits left; Alan cancelling). Next: ask Alan the next step (how-it-works notes for fog, hamster and tubes, cradle, extinguisher, fans; or building). Holds: uploads, place saves, Studio, inserting store models, new mechanics, more Codex/Tripo spend.
