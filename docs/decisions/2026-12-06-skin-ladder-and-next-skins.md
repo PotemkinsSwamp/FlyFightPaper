@@ -463,6 +463,12 @@
   rear view draws them, and one fixed green light on the back edge of each wing, part of the skin (Claude's call:
   the four gun sockets stay in the wing's front edge, where the pilot cannot see them). Glow strength is set in
   Roblox, not in Blender (his point). Waits for his look: `build/r05/ufo-for-alan.jpg`.
+- **UFO round 6 (Alan, 2026-12-08, on round 5):** the green bands are "one continuous line from the cockpit down
+  to the back ... no dividing band ... one continuous hull" (his picture's rear view rules; the fork stays); the
+  back lights are "inset into the wing, and there's a ring around them, like it's a holder ... similar to the
+  weapon system ... they're not weapons. They're just lights"; and "we're also missing the metal sleek in the
+  shaders". Built: one slot a side, ring holders with domes at the back, smooth brushed silver with a metal map
+  and a shine map. Waits for his look: `build/r06/ufo-for-alan.jpg`.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

@@ -14,7 +14,7 @@ for m in [old,new]:
  print('Core width',np.ptp(points(m,1)[:,:,1]))
 page=Image.new('RGB',(1740,1130),'#101e2a');d=ImageDraw.Draw(page)
 def label(x,y,t,sz=30,c='#f5faff',bold=True):d.text((x,y),t,c,font(sz,bold),anchor='lt')
-label(40,38,'UFO   /   Round 5 measurements',43)
+label(40,38,'UFO   /   Round 6 measurements',43)
 label(40,107,'Drawing units. The nose is at 0 and the fork ends at 478.',27,'#bfd3df',False)
 page.paste(pic('top').resize((1060,901),Image.Resampling.LANCZOS),(40,175))
 for j,(x,y,title,desc) in enumerate([
@@ -22,9 +22,9 @@ for j,(x,y,title,desc) in enumerate([
  (176,-23,'Six-sided silver frame','135 long and 52 across.'),
  (212,6,'Faceted green canopy','117 long, 44 wide. Peak height 47.'),
  (198,39,'Folded shoulders','102 across both shoulders.'),
- (355,18,'Angled plate joint','Centred at 355 on the 478 ruler.'),
- (310,19,'Long recessed leaves','Each opening runs from 240 to 350.'),
- (413,15,'Short recessed leaves','From 364 to 464, into the original fork.'),
+ (355,18,'One hull, no joint','The plates run unbroken from the frame to the fork.'),
+ (310,19,'One green slot a side','Each runs unbroken from 240 to 464.'),
+ (413,15,'Slot ends','They run into the original fork.'),
  (389,207,'Wing span','415.7 across. See the review page for depth.')],1):
  u=570+(x-239)*1060/(478*1.12);v=625-y*1060/(478*1.12)
  dx,dy=[(-30,87),(-55,112),(0,-115),(-80,-108),(0,111),(0,-95),(-12,-94),(-75,52)][j-1]

@@ -92,10 +92,10 @@ for s in [-1,1]:
 # Alan, round 4: "you got rid of the lights on the back of the wings". One fixed green light a wing, a small cut gem
 # on the trailing edge where the picture's rear view shows it; part of the skin, not a gun.
 for s in [-1,1]:
- d=126;b=limits(d)[1]
- mid=(surface(13,b-7,s*d,1)+surface(13,b-7,s*d,-1))/2;zc=surface(13,b-4,s*d,-1)-4
- ring=[(b-.5,s*d+8*np.sin(t),zc+8*np.cos(t)) for t in np.arange(8)*np.pi/4]
- loft(35,'Rear light',[[(b-7,s*d,mid)],ring,[(b+5,s*d,zc)]],['light'])
+ d=126;b=limits(d)[1];zc=surface(13,b-8,s*d,-1)-5.5
+ def circle(x,r,n=8):return [(x,s*d+r*np.sin(t),zc+r*np.cos(t)) for t in np.arange(n)*2*np.pi/n]
+ loft(35,'Light holder',[circle(b-12,7),circle(b-3,9),circle(b+1,9)],lambda j,k:'silver' if j==2 else ['forest','pine'][k%2])
+ loft(36,'Rear light',[circle(b+.4,7.6),circle(b+3.8,4.4),[(b+4.8,s*d,zc)]],lambda j,k:'lime' if j==2 else 'light')
 from rim import inset
 inset(V,T,P,M,ids,ds,mounts)
 V=np.array(V);T=np.array(T);P=np.array(P);ids=np.array(ids)
