@@ -1,0 +1,3 @@
+# Module review
+
+Compared six separate renders with the corresponding areas of D before assembly. The bare hull omits the inner light on purpose in this view. The first tail looked too smooth, the centre clipped white, the right rail was hard to see and the underside needed relief. Added actual cuts to both sides of each ribbon, reduced emission, widened the right opening and added overlapping belly folds. Rechecked the six renders. The wings have the requested broader bites, fewer fine frays and thicker spars than the painting. The cloth folds are more angular. The isolated spirit shows extra surface hidden by the hood. The loose flame is more solid than the painted wisp. Carry these differences into whole review.
