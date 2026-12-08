@@ -663,7 +663,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		if op.kind=="inviteGift" and f.invitedBy>0 and not f.gifted then chest=friends.invitee_chest;f.gifted=true
 		elseif op.kind=="inviteReward" and not table.find(f.rewarded,op.friend) and #f.rewarded<Schema.MAX_INVITED_FRIENDS then
 			table.insert(f.rewarded,op.friend);chest=friends.inviter_chests[Economy.inviterChestIndex(#f.rewarded)]
-		elseif op.kind=="groupReward" and not f.group then chest=friends.group_chest;f.group=true end
+		elseif op.kind=="groupReward" and (not f.group or op.again) then chest=friends.group_chest;f.group=true end -- (again: Studio's dev button)
 		if chest then local paid,err=payGiftReward(p,v,{chest=chest},op.id);if not paid then return nil,err end end
 		result=op.kind=="inviteGift" and {type="InviteGift",chest=chest,by=f.invitedBy}
 			or op.kind=="inviteReward" and {type="InviteReward",chest=chest,count=#f.rewarded,friend=op.friend}
@@ -786,7 +786,9 @@ function Service:apply(account,input)
   if not (Schema.integer(op.at) and op.at>=0) then return outcome("error","invalid_operation") end
  elseif op.kind=="inviteJoin" or op.kind=="inviteReward" or op.kind=="inviteGift" or op.kind=="groupReward" or op.kind=="firstFoldGift" then
   local field=op.kind=="inviteJoin" and "by" or op.kind=="inviteReward" and "friend" or nil
-  for key in pairs(op) do if key~="kind" and key~="id" and key~="rewardSource" and key~=field then return outcome("error","invalid_operation") end end
+  local again=op.kind=="groupReward" and "again" or nil -- (Studio's dev button: the group's chest once more)
+  for key in pairs(op) do if key~="kind" and key~="id" and key~="rewardSource" and key~=field and key~=again then return outcome("error","invalid_operation") end end
+  if op.again~=nil and op.again~=true then return outcome("error","invalid_operation") end
   if field and not (Schema.integer(op[field]) and op[field]>=1) then return outcome("error","invalid_operation") end
  elseif op.kind=="welcomeChest" then
   for key in pairs(op) do if key~="kind" and key~="id" and key~="rewardSource" and key~="again" then return outcome("error","invalid_operation") end end

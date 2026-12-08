@@ -26,9 +26,12 @@ function InviteFriends.hasGroup(profile)
 	return Economy.friends.group_id ~= 0 and not (profile and profile.friends and profile.friends.group)
 end
 
+-- True when the player is in the group now (just joined, or already was: the server checks and pays either way).
 function InviteFriends.joinGroup()
 	local ok, status = pcall(GroupService.PromptJoinAsync, GroupService, Economy.friends.group_id)
-	if ok and status == Enum.GroupMembershipStatus.Joined then Root.RoundAction:FireServer("groupJoined") end
+	local member = ok and (status == Enum.GroupMembershipStatus.Joined or status == Enum.GroupMembershipStatus.AlreadyMember)
+	if member then Root.RoundAction:FireServer("groupJoined") end
+	return member
 end
 
 return InviteFriends

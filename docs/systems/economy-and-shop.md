@@ -348,7 +348,14 @@ when live commerce is eventually authorized [P8]. Do not invent a dollars-per-Ro
 - **Rooms:** an invited beginner goes to the inviter's room (`Matchmaking:admit`, `MatchmakingAdapter:find` reads where each
   player is, written on every advertise). Their tutorial offer comes there.
 - **Group:** `group_id` 0 = off. `InviteFriends.joinGroup` opens Roblox's join window; the server checks membership
-  (`RoundRuntime:checkGroup`, on join and on `groupJoined`) and pays `groupReward` once.
+  (`RoundRuntime:checkGroup`, on join and on `groupJoined`; Roblox's "already a member" counts too) and pays
+  `groupReward` once. The **Free chest** on the main menu (`MenuBoard`, Alan's pick C of three, 2026-12-07,
+  `.planning/free-chest/looks-close.jpg`): under Chests (the board's chest and Chests moved up 95), the Paper trail chest
+  in turning rays with a pulsing FREE! burst, a green "Join our group" strip and "Ideas · Feedback · News" on a torn
+  plate; on a phone the strip runs wide under the friends tag and the plate goes (too small to read). Any tap opens the
+  join window; when one more Paper chest arrives the board opens it as `trail_paper` (earned), and the piece is gone for
+  good. Studio: Dev menu > Rewards > Free chest (group) shows it again; a tap skips Roblox's window (Studio can't join)
+  and pays one more through `devGroupChest` (`groupReward` with `again`, Studio only).
 - **Invite buttons:** on the main menu a pinned note in the bottom-left drawing's place (`MenuBoard`: "Bring a friend!", a blue "See how it works" strip, the 5 `inviter_chests` of the current round, pale until that round reaches each (a full round stays full until the
   next friend), and an Invite strip; tapping the note flips it over (Alan's pick C, 2026-11-30): the back, drawn bigger
   (x1.15 PC, x1.65 phone), lists the 3 steps, each friend's chest in order, "After 5 it starts again.", the friends' +10%,

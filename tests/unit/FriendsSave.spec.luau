@@ -77,6 +77,8 @@ function Spec.run()
   local before=f.profile.Data.chests.stock.paper or 0
   assert(f:value({kind="groupReward"}).chest=="paper" and f:value({kind="groupReward"}).chest==nil) -- (Alan 2026-12-07: Paper, opened as a trail)
   assert(f.profile.Data.chests.stock.paper==before+1)
+  assert(f:value({kind="groupReward",again=true}).chest=="paper" and f.profile.Data.chests.stock.paper==before+2) -- (Studio's dev button)
+  assert(f:apply({kind="groupReward",again=1}).status=="error")
  end)
  -- (a one-time gift like the group's; it lives here rather than in a spec of its own)
  test("the first fold's Paper gift comes once",function()

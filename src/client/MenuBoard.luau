@@ -68,13 +68,14 @@ function Board.new(playerGui, actions)
 	-- The chests (Alan 2026-12-04): the four chests in one, on a yellow Chests strip between the plane and the strips; a
 	-- count of earned chests waiting on its lid. It hops and thuds as if something inside wants out, the lid bumping up a
 	-- crack at each landing (.planning/board-chest/preview-hop.mp4); silent (Alan). Both halves of its picture: shut, bumped.
+	-- Both 95 higher than first drawn (Alan 2026-12-07): room for the Free chest under them.
 	local CW, CH = 200, 187
-	local feet = UDim2.fromOffset(1232 + CW / 2, 728 + CH)
+	local feet = UDim2.fromOffset(1232 + CW / 2, 633 + CH)
 	local chest = Instance.new("ImageButton")
 	chest.Name, chest.Image, chest.BackgroundTransparency, chest.AnchorPoint = "Chest", Art.boardChest, 1, Vector2.new(0.5, 1)
 	chest.ImageRectSize, chest.Position, chest.Size, chest.Parent = Vector2.new(512, 479), feet, UDim2.fromOffset(CW, CH), buttons
 	table.insert(pieces, chest)
-	local chestsStrip = button(buttons, "Chests", Art.strip.yellow, "Chests", 1232, 900, 200, 69, 2, function() actions.chests() end, 34)
+	local chestsStrip = button(buttons, "Chests", Art.strip.yellow, "Chests", 1232, 805, 200, 69, 2, function() actions.chests() end, 34)
 	table.insert(pieces, chestsStrip)
 	PaperUI.phone(chestsStrip.Label, { TextSize = 46 })
 	chest.Activated:Connect(function() actions.chests() end)
@@ -118,6 +119,71 @@ function Board.new(playerGui, actions)
 			if cover.Visible and os.clock() - shownAt > 1.5 then hop(26); hop(14) end
 		end
 	end)
+
+	-- The Free chest (Alan 2026-12-07, his pick C of three looks, .planning/free-chest/looks-close.jpg; the decision
+	-- docs/decisions/2026-12-07-reminders-box-timing-and-free-chest.md): under Chests, the Paper trail chest in slowly
+	-- turning rays with a pulsing FREE! burst, a green "Join our group" strip and the reasons on a torn plate, clear of
+	-- the Training strip and the friends tag. Any tap: Roblox's join box for the group; once the server has paid its
+	-- chest (one more Paper chest in stock) it opens as a trail, and the piece is gone for good (InviteFriends.hasGroup).
+	-- Studio: the dev menu's Free chest shows it again and pays a chest on the tap (a Studio player is usually a member).
+	local free = Instance.new("Frame")
+	free.Name, free.BackgroundTransparency, free.Size, free.Visible, free.Parent = "FreeChest", 1, UDim2.fromScale(1, 1), false, buttons
+	local isStudio = game:GetService("RunService"):IsStudio()
+	local asked, paperStock = nil, 0 -- (asked: the Paper chests in stock at the tap)
+	local function join()
+		if asked then return end
+		local before = paperStock
+		-- (the dev test skips Roblox's join box: Studio can't join, and its box hides from screenshots while it waits)
+		local dev = isStudio and workspace:GetAttribute("DevFreeChest")
+		if dev or InviteFriends.joinGroup() then
+			asked = before
+			if dev then Root.RoundAction:FireServer("devGroupChest") end
+		end
+	end
+	local catch = Instance.new("TextButton") -- (taps on the chest, the rays and the plate)
+	catch.Name, catch.Text, catch.BackgroundTransparency, catch.AutoButtonColor = "Catch", "", 1, false
+	catch.Position, catch.Size, catch.Parent = UDim2.fromOffset(1208, 870), UDim2.fromOffset(358, 188), free
+	catch.Activated:Connect(join)
+	local rays = image(free, "Rays", UIAssets.shop.rays, 1208, 887, 128, 128, 0)
+	local freeChest = ChestArtwork.picture(image(free, "TrailChest", "", 1212, 897, 108, 108, -4), { id = "trail_paper" })
+	local joinStrip = button(free, "Join", Art.strip.green, "Join our group", 1312, 897, 254, 80, 1, join, 38)
+	local burst = image(free, "Burst", UIAssets.shop.burstNew, 1218, 870, 84, 60, 8) -- (clear of the strip at its biggest)
+	local freeWord = PaperUI.loud(PaperUI.words(burst, "Free", "FREE!", 0, 0, 84, 60, 23))
+	freeWord.Size, freeWord.TextXAlignment = UDim2.fromScale(1, 1), Enum.TextXAlignment.Center
+	-- The plate: one of the Gift Calendar's hand-torn plates, at its own shape (never stretched).
+	local torn = require(script.Parent.GiftCalendarLayout).pieces.torn4
+	local why = image(free, "Why", UIAssets.dailygift.sheets[torn.sheet], 1210, 1000, 46 * torn.w / torn.h, 46, -1)
+	why.ImageRectOffset, why.ImageRectSize, why.ScaleType = Vector2.new(torn.rx, torn.ry), Vector2.new(torn.pw, torn.ph), Enum.ScaleType.Stretch
+	local whyWords = PaperUI.words(why, "Words", "Ideas · Feedback · News", 0, 0, 1, 1, 25)
+	whyWords.Size, whyWords.TextXAlignment = UDim2.fromScale(1, 1), Enum.TextXAlignment.Center
+	-- Phones (the board at about a third): the reasons can't be read at any size that fits, so they go (the join box
+	-- shows the group); the Join strip runs wide under the friends tag with its words at the strips' phone size, and the
+	-- chest and burst grow in the row above.
+	local burstW, burstH = 84, 60
+	PaperUI.onPhone(function(phone) burstW, burstH = phone and 110 or 84, phone and 79 or 60 end)
+	PaperUI.phone(burst, { Position = UDim2.fromOffset(1370, 912) })
+	PaperUI.phone(freeWord, { TextSize = 30 })
+	PaperUI.phone(rays, { Position = UDim2.fromOffset(1265, 925), Size = UDim2.fromOffset(110, 110) })
+	PaperUI.phone(freeChest, { Position = UDim2.fromOffset(1265, 928), Size = UDim2.fromOffset(110, 110) })
+	PaperUI.phone(joinStrip, { Position = UDim2.fromOffset(1443, 1027), Size = UDim2.fromOffset(450, 105) })
+	PaperUI.phone(joinStrip.Label, { TextSize = 46 })
+	PaperUI.phone(why, { Visible = false })
+	PaperUI.phone(catch, { Position = UDim2.fromOffset(1208, 866), Size = UDim2.fromOffset(460, 214) })
+	for _, piece in { freeChest, joinStrip, why } do table.insert(pieces, piece) end
+	task.spawn(function() -- the rays turn; every 3 s the burst swells and settles
+		local start = os.clock()
+		while free.Parent do
+			if free.Visible and cover.Visible then
+				local t = os.clock() - start
+				local swell = 1 + 0.12 * math.sin(math.pi * math.min(t % 3 / 0.5, 1))
+				rays.Rotation, burst.Size = t * 24 % 360, UDim2.fromOffset(burstW * swell, burstH * swell)
+			end
+			game:GetService("RunService").RenderStepped:Wait()
+		end
+	end)
+	if isStudio then
+		workspace:GetAttributeChangedSignal("DevFreeChest"):Connect(function() if workspace:GetAttribute("DevFreeChest") then free.Visible = true end end)
+	end
 
 	-- The friends tag (FriendsTag, Alan 2026-11-30): under the strips (bigger on a phone).
 	local friendsTag = require(script.Parent.FriendsTag).new(sheet)
@@ -258,6 +324,13 @@ function Board.new(playerGui, actions)
 			c.ImageColor3, c.ImageTransparency = i <= thanked and Color3.new(1, 1, 1) or Color3.fromRGB(125, 125, 125), i <= thanked and 0 or 0.35
 		end
 		local stock = profile and profile.chests and profile.chests.stock or {}
+		paperStock = stock.paper or 0
+		if asked and paperStock > asked then -- the group's chest came: open it as a trail (ProfileView shows the prize)
+			asked = nil
+			if isStudio then workspace:SetAttribute("DevFreeChest", nil) end
+			Root.RoundAction:FireServer("openChest", { chest = "trail_paper", opened = profile.chests.opened, source = "earned" })
+		end
+		free.Visible = asked ~= nil or profile ~= nil and InviteFriends.hasGroup(profile) or isStudio and workspace:GetAttribute("DevFreeChest") == true
 		waiting = 0
 		for _, n in stock do waiting += n end
 		badge.Visible, countText.Text = waiting > 0, waiting > 9 and "9+" or tostring(waiting)
