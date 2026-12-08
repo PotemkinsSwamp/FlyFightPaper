@@ -2,7 +2,7 @@
 from review import *
 old=np.load(B/'r02/mesh.npz');new=np.load(out/'mesh.npz')
 def points(m,i):return m['V'][m['T'][m['map'][m['part']]==i]]*L
-for i in range(13,26):
+for i in range(14,26):
  assert np.array_equal(points(old,i),points(new,i))
 def fork(m):
  t=m['V'][m['T']]*L
@@ -14,7 +14,7 @@ for m in [old,new]:
  print('Core width',np.ptp(points(m,1)[:,:,1]))
 page=Image.new('RGB',(1740,1130),'#101e2a');d=ImageDraw.Draw(page)
 def label(x,y,t,sz=30,c='#f5faff',bold=True):d.text((x,y),t,c,font(sz,bold),anchor='lt')
-label(40,38,'UFO   /   Round 6 measurements',43)
+label(40,38,'UFO   /   Round 7 measurements',43)
 label(40,107,'Drawing units. The nose is at 0 and the fork ends at 478.',27,'#bfd3df',False)
 page.paste(pic('top').resize((1060,901),Image.Resampling.LANCZOS),(40,175))
 for j,(x,y,title,desc) in enumerate([

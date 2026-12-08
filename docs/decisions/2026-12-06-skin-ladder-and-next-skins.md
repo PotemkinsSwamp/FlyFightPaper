@@ -469,6 +469,12 @@
   weapon system ... they're not weapons. They're just lights"; and "we're also missing the metal sleek in the
   shaders". Built: one slot a side, ring holders with domes at the back, smooth brushed silver with a metal map
   and a shine map. Waits for his look: `build/r06/ufo-for-alan.jpg`.
+- **UFO round 7 (Alan, 2026-12-08, on round 6):** "The light is part of the back of the wing ... inset into the
+  wing, not below it, not above it, not to the side of it, not behind it" (Claude had hung a holder under the
+  wing). "The front view was good, the bottom view was good, the top view is good. Now it's just the lights."
+  And the finish: "a sleek stainless steel metal ... Even the green is supposed to be like that. It's just
+  colored green." Built: the back lights cut into the wing's own rear face (ring, recess, dome), every painted
+  surface brushed metal. Waits for his look: `build/r07/ufo-for-alan.jpg`.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

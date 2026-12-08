@@ -1,5 +1,5 @@
 from shape import *
-palette=dict(steel='6a6a77',silver='9595a3',pearl='afafbd',wall='231f2c',forest='00402d',wing='006039',jade='00a451',light='11ee66',lime='baff77',white='fafffa',gem='00751b',glint='00b632',pine='00391c',glass='006515',flash='42ff96')
+palette=dict(steel='6a6a77',silver='9595a3',pearl='afafbd',wall='231f2c',forest='005038',wing='007847',jade='00a451',light='11ee66',lime='baff77',white='fafffa',gem='00751b',glint='00b632',pine='004623',glass='006515',flash='42ff96')
 rng=np.random.default_rng(41)
 color=np.zeros((1024,1024,3),np.uint8);glow=np.zeros_like(color);normal=np.zeros_like(color)
 y,x=np.mgrid[:256,:256]/255
@@ -17,6 +17,7 @@ for j,(n,c) in enumerate(palette.items()):
   dist=np.minimum(bary.min(2),1-bary.sum(2))
   fold+=rng.normal(0,.03,len(tri.simplices))[idx]+.085*np.exp(-dist*80)+.08*np.cos(6*x-3*y)
   fold=.075*np.cos(np.pi*1.5*(y-.42))+.11*nd.gaussian_filter(np.random.default_rng(5+j).normal(size=x.shape),(.5,10))
+ if n in ['wing','forest','pine','jade','wall']:fold=.06*np.cos(np.pi*1.5*(y-.42))+.09*nd.gaussian_filter(np.random.default_rng(5+j).normal(size=x.shape),(.5,10))
  if n in ['glass','gem','glint','pine']:
   fold+=.55*np.exp(-((x-.43+.29*y)**2+(y-.46)**2)*24)-.26*y
  value=1+fold-.16*np.exp(-edge*22)
@@ -38,7 +39,8 @@ for j,(n,c) in enumerate(palette.items()):
   color[sl]=np.clip(rgb+halo[:,:,None]*[0,185,-33],0,255)
   glow[sl]=(halo[:,:,None]*220).astype('uint8')
  gy,gx=np.gradient(nd.gaussian_filter(grain,2)+fold)
- normal[sl]=np.stack([128-40*gx,128+40*gy,x*0+255],2)
+ kk=10 if n in ['steel','silver','pearl','wing','forest','pine','jade'] else 40
+ normal[sl]=np.stack([128-kk*gx,128+kk*gy,x*0+255],2)
  for p in np.unique(P[np.array(M)==n]):
   mask=(P==p)&(np.array(M)==n)
   if n=='wing':
@@ -75,13 +77,13 @@ for i,t in enumerate(V[T]):
 metal=np.zeros((1024,1024),np.uint8);rough=np.full((1024,1024),175,np.uint8)
 for j,n in enumerate(palette):
  sl=np.s_[j//4*256:j//4*256+256,j%4*256:j%4*256+256]
- metal[sl]=235 if n in ['steel','silver','pearl'] else 0
- rough[sl]=dict(steel=66,silver=58,pearl=50,wall=170,gem=64,glint=56,glass=64,pine=90).get(n,155)
+ metal[sl]=235 if n in ['steel','silver','pearl','wing','forest','pine','jade'] else 0
+ rough[sl]=dict(steel=52,silver=46,pearl=42,wing=66,forest=70,pine=70,jade=62,wall=170,gem=64,glint=56,glass=64).get(n,155)
 rough[768:,768:]=60
 groups=dict(hull=[1,2,3,4,5],glass=[1,6,7],rails=[1,*range(8,13)],wings=[1,13,14,15,20,21],lights=[13,*range(16,20),*range(22,28)],tail=[1,28,29])
-for g in (groups if 'parts' in sys.argv else ['r06']):
+for g in (groups if 'parts' in sys.argv else ['r07']):
  out=B/g;out.mkdir(exist_ok=True)
  keep=np.isin(ids,groups.get(g,ids));t=keep[P];v,inv=np.unique(T[t],return_inverse=True)
  np.savez(out/'mesh.npz',V=V[v]/L,T=inv.reshape(-1,3),part=keep.cumsum()[P[t]]-1,map=ids[keep],names=np.array(names)[keep],uv=uv[t])
  for n,a in zip(['color','normal','glow','metal','rough'],[color,normal,glow,metal,rough]):Image.fromarray(a).save(out/('skin-'+n+'.png'))
- (out/'spec.json').write_text(json.dumps(dict(mounts=mounts if g=='r06' else [],fit=DESIGN),indent=2))
+ (out/'spec.json').write_text(json.dumps(dict(mounts=mounts if g=='r07' else [],fit=DESIGN),indent=2))

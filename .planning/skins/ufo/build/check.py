@@ -2,7 +2,7 @@ from shape import *
 from PIL import ImageFont
 sys.path.insert(0,str(ROOT/'.claude/skills/concept-to-blender'))
 import sheet_tools as st
-out=B/'r06'
+out=B/'r07'
 mesh=np.load(out/'mesh.npz')
 assert np.allclose(mesh['V']*L,V) and np.array_equal(mesh['T'],T)
 a=V[T];assert np.min(np.linalg.norm(np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]),axis=1))>1e-7

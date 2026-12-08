@@ -1,13 +1,13 @@
 from shape import *
 from PIL import ImageFont,ImageOps
-out=B/'r06'
+out=B/'r07'
 art=Image.open(ART).convert('RGB')
 def pic(n):return Image.open(out/(n+'.png')).convert('RGB')
 def font(sz,b=False):return ImageFont.truetype('C:/Windows/Fonts/'+('segoeuib' if b else 'segoeui')+'.ttf',sz)
 page=Image.new('RGB',(1800,2620),'#101e2a');d=ImageDraw.Draw(page)
 def label(x,y,t,sz=30,c='#f5faff',bold=True):d.text((x,y),t,c,font(sz,bold),anchor='lt')
 def box(im,x,y,w,h):page.paste(ImageOps.fit(im,(w,h),Image.Resampling.LANCZOS),(x,y))
-label(42,35,'UFO   /   Round 6',48)
+label(42,35,'UFO   /   Round 7',48)
 label(1110,48,f'{len(T):,} hull triangles     /     Four green domes',29,'#8ae8c3')
 for x,t in [(42,'Approved concept'),(912,'Blender model')]:label(x,119,t)
 box(art,42,165,846,476);box(pic('hero'),912,165,846,476)
