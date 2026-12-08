@@ -475,6 +475,10 @@
   And the finish: "a sleek stainless steel metal ... Even the green is supposed to be like that. It's just
   colored green." Built: the back lights cut into the wing's own rear face (ring, recess, dome), every painted
   surface brushed metal. Waits for his look: `build/r07/ufo-for-alan.jpg`.
+- **UFO back lights go back to Codex (Alan, 2026-12-08, on round 7):** "Nope. The light is completely wrong. Give
+  me a prompt. I'll give it to Codex." Three tries by Claude failed (a gem on the edge, a holder hung under the
+  wing, a socket cut into the rear top face); Claude never asked him to confirm what the light is before
+  building. Prompt: `.planning/skins/ufo/codex-back-lights-prompt.md`. Claude leaves the UFO alone meanwhile.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
