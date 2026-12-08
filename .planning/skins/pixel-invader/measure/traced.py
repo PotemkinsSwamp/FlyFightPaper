@@ -10,9 +10,9 @@ HERE = Path(__file__).resolve().parent
 SHEET = HERE.parents[1]/'model-sheets/mythical/pixel-invader/pixel-invader-sheet.png'
 ART = HERE.parents[1]/'next-round/short-fins/pixel-invader/pixel-invader.png'
 # Front and rear columns at each change of half-span, including the dark leading edge.
-WING = [(34,83,295,387),(83,100,314,404),(100,112,337,404),
-        (112,140,337,420),(140,142,363,420),(142,167,363,420)]
-TIP = (167,192,387,423)
+WING = [(34,73,295,387),(73,83,295,404),(83,112,314,404),
+        (112,140,337,420),(140,168,363,420)]
+TIP = (168,192,387,423)
 # Body width changes independently of the stairs. Last narrow section supports rails.
 HULL = [(46,70,7),(70,96,11),(96,127,14),(127,162,21),
         (162,209,29),(209,478,36),(478,495,15)]
@@ -55,4 +55,3 @@ def check():
         print(p,np.median(np.asarray(art)[y-4:y+5,x-4:x+5],axis=(0,1)))
 if __name__=='__main__':
     check()
-
