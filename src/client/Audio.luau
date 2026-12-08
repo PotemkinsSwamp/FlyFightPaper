@@ -49,8 +49,9 @@ local definitions={
  -- Hits 5", its smack at 0.02 s, loud; louder after "I didn't really hear it"), and paper money being counted under the
  -- count-up: a bill-counting machine's whirr (the metal ting was too high; Alan wants a real money counter). The licensed
  -- library has none: this is a member's upload ("点钞机音效", 111195643148545), source unknown, Alan's call before publishing.
- -- Measured: steady whirr 0.4-2.6 s, about 90 loud at volume 1. Stopped when the count-up ends.
- comboSlam={9113564868,1,1.5,.45},comboCount={111195643148545,1,1.2,2.2,start=.4},
+ -- Measured: steady whirr 0.4-2.6 s, about 90 loud at volume 1. Stopped when the count-up ends. Volume .2: Alan's pick
+ -- on the Dev slider (2026-12-08, "too loud" at 1.2).
+ comboSlam={9113564868,1,1.5,.45},comboCount={111195643148545,1,.2,2.2,start=.4},
  -- The chest's rattle before it opens (Alan 2026-11-29: "make the rattle wood too", then of a long rattle recording
  -- "not in sync with the actual rattle movement"): one short wood knock, played by PickOne each time the lid bumps.
  -- The opening knock of Pro Sound Effects "Wood Lattice Hit Rattle Med Impact 1" (the loudest of those measured).

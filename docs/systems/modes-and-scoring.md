@@ -90,7 +90,7 @@ each fold slams in a short line ("+100 FOLD") with each of its bonuses on its ow
 "+25 STREAK"), every number what the server paid. At most 5 lines show; the oldest slides away when a 6th comes. From
 x2 a slam plays at each step, two half steps higher each time, and "x2", "x3"... sits above the list with a pink line
 running out over the 6 s. When the chain ends (6 s pass or you are folded) the lines count up into one total over a
-money-counting machine's whirr while the music dips, and the total flies up to the score. A lone fold just flies up.
+money-counting machine's whirr (volume .2, Alan's pick) while the music dips, and the total flies up to the score. A lone fold just flies up.
 Assists, zone, targets and props keep quick floating pop-ups, also to the right. Sounds: Pro Sound Effects "Boxing
 Hits 5" (slam); the counter is a member's upload (the licensed library has no counting machine; Alan decides before
 publishing). The hit marker ping is deeper and climbs two half steps per chain step, up to an octave
