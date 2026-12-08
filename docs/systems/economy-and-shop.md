@@ -348,8 +348,10 @@ when live commerce is eventually authorized [P8]. Do not invent a dollars-per-Ro
 - **Rooms:** an invited beginner goes to the inviter's room (`Matchmaking:admit`, `MatchmakingAdapter:find` reads where each
   player is, written on every advertise). Their tutorial offer comes there.
 - **Group:** `group_id` 0 = off. `InviteFriends.joinGroup` opens Roblox's join window; the server checks membership
-  (`RoundRuntime:checkGroup`, on join and on `groupJoined`, which asks Roblox 3 times 3 s apart in case it still says
-  "not a member" just after the join; Roblox's "already a member" counts too; a group that needs approval answers
+  (`RoundRuntime:checkGroup`, on join and on `groupJoined`, which asks 3 times 3 s apart; `IsInGroupAsync` keeps its
+  first answer for the server's whole session, so a "no" is checked again in the player's fresh group list,
+  `GroupService:GetGroupsAsync`: without it a player who joined mid-visit got nothing, Alan's sister's phone 2026-12-07;
+  a failed check warns "Group chest: ..." in the server log; the client lets a second tap retry after 20 s; Roblox's "already a member" counts too; a group that needs approval answers
   "request pending" and pays nothing until the next visit after approval) and pays
   `groupReward` once. The **Free chest** on the main menu (`MenuBoard`, Alan's pick C of three, 2026-12-07,
   `.planning/free-chest/looks-close.jpg`): under Chests (the board's chest and Chests moved up 95), the Paper trail chest

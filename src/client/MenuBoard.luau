@@ -144,6 +144,7 @@ function Board.new(playerGui, actions)
 		if dev or InviteFriends.joinGroup() then
 			asked = before
 			if dev then Root.RoundAction:FireServer("devGroupChest") end
+			task.delay(20, function() if asked == before then asked = nil end end) -- no chest yet: a tap tries again
 		end
 	end
 	local catch = Instance.new("TextButton") -- (taps on the chest, the rays and the plate)

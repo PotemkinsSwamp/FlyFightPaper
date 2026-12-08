@@ -1,5 +1,6 @@
 -- Connect the tested match rules to native flight and authoritative combat.
 local Players=game:GetService("Players")
+local GroupService=game:GetService("GroupService")
 local Run=game:GetService("RunService")
 local Http=game:GetService("HttpService")
 local Analytics=game:GetService("AnalyticsService")
@@ -523,13 +524,27 @@ function Runtime:checkGroup(player,tries)
  local group=Economy.friends.group_id
  if group==0 then return end
  task.spawn(function()
-  local ok,member
+  -- IsInGroupAsync keeps its first answer for the whole server session (Roblox caches it per peer; only the client
+  -- that showed the join box forgets it), so a join made since still reads "not a member" (Alan's sister, 2026-12-07:
+  -- joined, no chest). Then the player's group list is fetched instead.
+  local function member()
+   local ok,yes=pcall(player.IsInGroupAsync,player,group)
+   if ok and yes then return true end
+   local listed,groups=pcall(GroupService.GetGroupsAsync,GroupService,player.UserId)
+   if listed and type(groups)=="table" then for _,g in groups do if g.Id==group then return true end end end
+   return false,(not ok and "IsInGroupAsync failed" or "")..(not listed and " GetGroupsAsync failed" or "")
+  end
+  local yes,why
   for try=1,tries or 1 do
-   ok,member=pcall(player.IsInGroupAsync,player,group)
-   if (ok and member) or not player.Parent or try==(tries or 1) then break end
+   yes,why=member()
+   if yes or not player.Parent or try==(tries or 1) then break end
    task.wait(3)
   end
-  if not (ok and member and player.Parent) then return end
+  if not yes then
+   if (tries or 1)>1 then warn("Group chest: "..player.UserId.." said they joined but isn't in the group "..why) end
+   return
+  end
+  if not player.Parent then return end
   local deadline=os.clock()+30
   while player.Parent and not self.profiles:view(player) and os.clock()<deadline do task.wait(.5) end
   local profile=self.profiles:view(player)
