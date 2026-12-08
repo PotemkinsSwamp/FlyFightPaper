@@ -368,6 +368,10 @@
   `.planning/skins/mech/build/whole-20/` (rebuild it with `sh .planning/skins/mech/build/whole.sh ROUND`). Nothing is
   uploaded. This frees what waited on it: the Rocket's plates (he would "consider raising the plates once we see how it
   goes with the mech"), to be put to him, and then sizes, movement and trails once the Pirate is built too.
+- **Pirate: his go to build it (Alan, 2026-12-07, "Yes, build it").** Asked: "Build the Pirate next, with smaller
+  sails, gold cross-bars and a mid-size flag?" So the sails are his smaller ones and Claude's two calls stand (the
+  sheet's gold yards, a flag of about 70 long), his to reverse on seeing it. The go covers the Blender build only: no
+  upload, no place save.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
