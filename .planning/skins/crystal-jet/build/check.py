@@ -1,7 +1,7 @@
 """Check the saved mesh against the ruler, source drawings and rear inset."""
 from shape import *
 from collections import Counter
-out=B/'r03';m=np.load(out/'mesh.npz')
+out=B/'r04';m=np.load(out/'mesh.npz')
 assert np.allclose(m['V']*L,V) and np.array_equal(m['T'],T)
 assert np.allclose(np.ptp(V,0),[556,SPAN,71])
 assert len(T)<=4000 and np.isfinite(m['uv']).all() and m['uv'].min()>0 and m['uv'].max()<1
@@ -61,10 +61,11 @@ for n,axes,sc,origin in [('top',[0,1],[1,1/W],[19,632]),('bottom',[0,1],[1,1/W],
 
 
 assert Image.open(out/'skin-color.png').mode=='RGB'
-first=np.load(B/'r01/mesh.npz')
-for i in [1,2,6,7]:
- def tris(m,i):return m['V'][m['T'][m['map'][m['part']]==i]]
- assert np.allclose(tris(m,i),tris(first,i))
+assert mounts==json.loads((B/'r03/spec.json').read_text())['mounts']
+# Every triangle has an exact mirrored counterpart with matching UV corners.
+def key(t,u):return tuple(sorted(tuple(q) for q in np.c_[t,u].round(7)))
+faces={key(t,u) for t,u in zip(V[T],m['uv'])}
+assert all(key(t*[1,-1,1],u) in faces for t,u in zip(V[T],m['uv']))
 assert sorted(sum(objects.values(),[]))==sorted(set(ids))
 for name,parts in objects.items():
  sel=np.isin(ids[P],parts)

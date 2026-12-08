@@ -32,24 +32,27 @@ col=tex('color',350);gl=tex('glow',0);nm=nt.nodes.new('ShaderNodeNormalMap');nm.
 nt.links.new(tex('normal',-350),nm.inputs[1]);nt.links.new(nm.outputs[0],bs.inputs['Normal'])
 nt.links.new(tex('metal',-600),bs.inputs['Metallic']);nt.links.new(tex('rough',-850),bs.inputs['Roughness'])
 nt.links.new(col,bs.inputs['Base Color']);nt.links.new(col,bs.inputs['Emission Color']);nt.links.new(gl,bs.inputs['Emission Strength'])
+modules='modules' in sys.argv
 pieces={}
-for name,ids in spec['objects'].items():
+groups=dict(crest=[3,4,5],body=[1],blades=[6],outlet=[7,8],wings=[2]) if modules else spec['objects']
+for name,ids in groups.items():
  faces=np.isin(m['map'][m['part']],ids)
+ if modules and name=='outlet':faces &= (m['map'][m['part']]==7)|(m['V'][m['T'],0].min(1)*556>=480.99)
  v,inv=np.unique(m['T'][faces],return_inverse=True)
  me=bpy.data.meshes.new(name);me.from_pydata(m['V'][v].tolist(),[],inv.reshape(-1,3).tolist());me.update()
  assert not me.validate()
  me.uv_layers.new().data.foreach_set('uv',m['uv'][faces].astype('f').ravel())
  ob=pieces[name]=obj(name,me)
  material=mat.copy();material.name=name;me.materials.append(material)
- ob['Transparency']=spec['transparency'][name];ob['Glow']=name=='CoreGlow'
+ ob['Transparency']=spec['transparency'].get(name,0);ob['Glow']=name=='CoreGlow'
  shader=material.node_tree.nodes.get('Principled BSDF')
  shader.inputs['Alpha'].default_value=1-ob['Transparency']
  for pi in np.unique(m['part'][faces]):
   group=ob.vertex_groups.new(name=str(m['names'][pi]))
   group.add(np.searchsorted(v,np.unique(m['T'][m['part']==pi])).tolist(),1,'REPLACE')
 bpy.data.materials.remove(mat)
-ob=pieces['BodyShell']
-for i,p in enumerate(spec['mounts'],1):
+ob=pieces['body' if modules else 'BodyShell']
+for i,p in enumerate([] if modules else spec['mounts'],1):
  o=obj('Gun'+str(i),None);o.location=Vector(p)/556;o.empty_display_size=.012;o.parent=pieces['Wings']
 sun=obj('sun',bpy.data.lights.new('sun','SUN'));sun.data.energy=2.05;sun.data.angle=.22
 cam=obj('Camera',bpy.data.cameras.new('Camera'));sc.camera=cam;cam.data.clip_start=.001;cam.data.clip_end=180
@@ -74,12 +77,23 @@ bpy.context.preferences.filepaths.save_version=0
 sc.render.resolution_x=1672;sc.render.resolution_y=941;sc.render.filepath='//hero.png'
 def rear():
  look((5.6,0,3.78),(.57,0,.03),210)
+if modules:
+ rear();sc.cycles.samples=6
+ for name in groups:
+  if "changed" in sys.argv and name not in ["blades","wings"]:continue
+  for key,o in pieces.items():o.hide_render=key!=name
+  shoot('module-'+name,2800,1840)
+ sys.exit(0)
 bpy.ops.wm.save_as_mainfile(filepath=str(rd/'model.blend'))
 shoot('hero',1672,941)
 for name,o in pieces.items():o.hide_render=name!='CoreGlow'
 shoot('core',1672,941)
 for o in pieces.values():o.hide_render=False
 rear();shoot('concept-rear',1400,920)
+alpha=pieces['BodyShell'].active_material.node_tree.nodes.get('Principled BSDF').inputs['Alpha']
+alpha.default_value=.8
+shoot('rear-20',1400,920);hero();shoot('hero-20',1672,941)
+alpha.default_value=1
 look((2.2,0,.7),(.5,0,.04));shoot('chase',1280,720)
 look((4,0,.033),(.5,0,.033));cam.data.type='ORTHO';cam.data.ortho_scale=.97;shoot('back-straight',1500,390)
 cam.location=(.5,0,4);cam.rotation_euler=(0,0,0);cam.data.ortho_scale=1.12;shoot('top',1600,1360)

@@ -13,73 +13,127 @@ def bell(d,r):return np.exp(-(d/r)**2)
 def interp(x,rows,col):return np.interp(x,np.array(rows)[:,0],np.array(rows)[:,col])
 def shade(i,p,n,k,edge):
  x,y,z=p.T;d=abs(y);up=n[2]>0
- shine=np.zeros_like(x);g=shine+.025;tone=1.
+ # Every colour boundary follows a designed fold or a longitudinal light line.
+ a,b,h=V[T[k]].mean(0);b=abs(b)
+ ny=n[1]*np.sign(V[T[k],1].mean())
+ shine=x*0;g=shine+.035;tone=1.
  if i==1:
-  q=d/np.maximum(.01,interp(x,BODY,1))
-  # Broad sapphire and violet planes flank the bright internal seam.
-  plane=(.562*(d-18)-.061*(x-205)-.939*(z-27.5))/1.18
-  a=np.clip((x-130)/68,0,1)
-  dist=(1-a)*(d-.07*x)+a*plane
-  flare=bell(x-205,41)
-  c=mix([53,11,177],[132,19,246],q)
+  w=np.maximum(.01,interp(x,BODY,1));q=d/w
+  band=b/max(.01,interp(a,BODY,1))
+  c=mix([21,11,140],[109,23,237],q)
   if up:
-   bright=bell(dist,2+11*flare+4*a)*np.interp(x,[0,205,340,482],[.5,1,.55,.12])
-   c=mix(c,[7,83,247],np.clip(1-abs(dist)/19,0,1))
-   c=mix(c,[0,231,255],bright)
-   c=mix(c,[95,18,231],(q>.73)*.74)
-   c*=.82+.25*abs(n[2])+.09*np.sin(k*2.8)
-   sparkle=bell(x-205,1.4)*bell(dist,13)+bell(dist,.72)*bell(x-205,29)+bell(x-205+dist*.7,1.1)*bell(dist,9)
-   shine=.65*bell(dist,.72)*bright+sparkle+bell(x-205,5)*bell(dist,3)
-   g+=.24*bright+.65*shine
-  else:c=mix(c,[0,105,252],bell(q-.45,.22))
-  shine+=.34*bell(q-1,.014)
+   c=mix(c,[18,66,241],np.full_like(x,(.26 if band<.34 else .78) if band<.72 else .04))
+   c=mix(c,[114,20,254],(q>.92)*.62)
+   c=mix(c,[16,4,110],np.full_like(x,.61 if band<.34 else .18))
+   c=mix(c,[116,22,245],np.clip((q-.66)*3,0,1)*.82)
+   shine+=.32*bell(q-.72,.012)
+   light=bell(q,.22)*np.clip((232-x)/50,0,1)
+   c=mix(c,[0,231,255],light)
+   shine+=.96*bell(y,.78)*np.clip((211-x)/34,0,1)+.56*bell(x-187,4)*bell(y,6)
+   shine+=.34*bell(q-1,.012)
+   g+=.48*light
+  else:c=mix(c,[10,103,243],bell(q-.48,.19)*.72)
  elif i==2:
-  t=np.clip((d-42)/200,0,1)
+  t=np.clip((d-40)/202,0,1)
   lead=196+(d-36)*237/(SPAN/2-36)
   trail=386+(d-45)*47/(SPAN/2-45)
-  c=mix([35,164,255],[49,31,237],np.clip(t*2.25,0,1))
-  c=mix(c,[161,16,249],t**1.6)
-  # A constant value per original plane keeps its full triangular silhouette.
-  slope=n[1]*np.sign(V[T[k],1].mean())
-  c*=np.clip(.86+1.5*slope-1.4*n[0],.52,1.14)
-  if not up:c*=.79
-  c=mix(c,[125,19,247],.64*bell(x-lead,15))
-  shine=1.45*bell(x-lead,1.15)+.32*bell(x-trail,.58)
-  g+=.31*shine
- elif i in [3,4,5,6]:
-  rows=SPIKE if i==6 else BACK[i-3]
-  h=interp(x,rows,3 if i==6 else 2);l=interp(x,rows,4 if i==6 else 3)
-  f=np.clip((z-l)/np.maximum(1,h-l),0,1)
-  c=mix([37,4,144],[158,29,248],f)
-  c=mix(c,[206,91,255],f**5)
-  tone=np.clip(.9+.27*np.sin(k*4.17)+.13*n[1],.56,1.17)
-  # Pick out actual folds, with different highlights on each tilted stone.
-  shine=bell(edge,.43)*(.025+.15*f**3)
-  shine+=.14*f**5
-  g+=.13*f+.24*shine
+  fold=49+(x-221)*(SPAN/2-49)/212
+  c=mix([13,139,255],[50,28,232],np.clip(t*2.1,0,1))
+  c=mix(c,[157,15,249],t**1.45)
+  if up:
+   if b>49+(a-221)*(SPAN/2-49)/212:c=mix(c,[132,30,250],.28+.43*t)
+   else:c=mix(c,[36,5,171],.22+.33*np.clip((x-280)/110,0,1))
+   if a>360 and h<5:c=mix(c,[92,14,215],.45)
+  else:c*=.74
+  crease=350+(d-60)*83/(SPAN/2-60)
+  if up:
+   c=mix(c,[47,5,156],(x>crease)*.36)
+   shine+=.43*bell(x-crease,.83)*np.clip((d-60)/20,0,1)
+  shine+=.12*bell(x-lead,1.25)+.93*bell(x-trail,1.23)+1.22*bell(d-fold,1.0)*(x>221)
+ elif i in [3,4,5]:
+  # Light slopes end at a narrow lilac bevel. Recessed vertical cuts stay indigo.
+  width=[21,22,25][i-3]
+  c=mix([70,7,184],[161,32,248],np.clip(1-d/width,0,1))
+  if up and n[2]>.65:
+   if i==5:
+    c=mix(c,[53,4,168],np.clip((384-x)/55,0,1))
+    c=mix(c,[243,124,255],bell(x-391,34)*np.clip(1-d/22,0,1))
+    # The pale kite terminates in a point above the darker seat.
+    cut=d-(418-x)*.31
+    c=mix(c,[62,5,174],(cut>0)*.77)
+    shine+=.49*bell(cut,.68)*(x<435)
+   else:
+    cut=x-(212 if i==3 else 260)-d
+    c=mix(c,[242,129,255],bell(cut,15)*.86)
+    shine+=.66*bell(cut,.85)
+   if abs(ny)>.38:c*=.84
+   shine+=.7*bell(y,.72)
+  elif up:
+   c=mix(c,[209,87,255],np.full_like(x,.53))
+   shine+=.06*bell(edge,.48)
+  else:c=mix(c,[29,4,124],np.full_like(x,.76))
+
+  if n[0]>.7:c=mix(c,[30,3,119],np.full_like(x,.84))
+  g+=.08
+ elif i==6:
+  centre=np.interp(x,[288,324,365,406,556],[27,35,43,50,74.5])
+  delta=d-centre
+  c=mix([47,5,151],[142,25,248],np.clip((x-305)/95,0,1))
+  if ny<0:c*=.67
+  if not up:c*=.58
+  c=mix(c,[213,86,255],bell(x-390,30)*.69)
+  if up and abs(ny)>.67:c=mix(c,[214,102,255],np.full_like(x,.46))
+  shine=.74*bell(delta,.66)+.38*bell(x-390-delta*.55,.86)
+  # Carry the deck colour through the shoulder intersection. Reveal amethyst
+  # only as the blade rises clear of the local top plane.
+  q=d/np.maximum(.01,interp(x,BODY,1))
+  height=interp(x,BODY,2)*np.interp(q,[0,.05,.34,.72,.96,1],[1,.994,.91,.64,.26,.035])
+  rise=np.clip((z-height+1)/13,0,1)
+  reveal=np.maximum(rise,np.clip((x-324)/54,0,1))
+  deck=mix([21,11,140],[109,23,237],q)
+  deck=mix(deck,[18,66,241],np.where(q<.72,.78,.04))
+  deck*=.82
+  deck=mix(deck,[116,22,245],np.clip((q-.66)*3,0,1)*.82)
+  c=mix(deck,c,reveal)
+  shine*=reveal
  elif i==7:
-  r=np.hypot(y/26,(z-3)/20)
-  c=mix([7,32,184],[0,177,255],bell(r-.67,.17))
-  c=mix(c,[42,12,150],np.clip((470-x)/20,0,1))
-  shine+=.17*bell(x-485,.46);g+=.15
+  # Three bands of sapphire, with contrasting diamond cuts and narrow cyan shoulders.
+  c=mix([10,6,103],[6,108,251],np.full_like(x,np.clip(.33+.43*n[2]+.36*n[0]+.13*ny,0,1)))
+  if n[0]>.45:c*=.45
+  if ny>.65:c*=.54
+  if n[2]>.75:c=mix(c,[0,165,255],np.full_like(x,.42))
+  for valley in [463,474]:c=mix(c,[12,3,91],bell(x-valley,1.35)*.92)
+  for end in [462,473,485]:
+   c=mix(c,[0,202,255],bell(x-end,1.25)*.58)
+   shine+=.28*bell(x-end,.38)
+  g+=.13
  else:
-  if V[T[k],0].min()<481:
-   q=d/np.maximum(.01,.46*interp(x,BODY,1))
-   c=mix([240,255,255],[0,161,255],q)
-   c=mix(c,[0,244,255],.42*(1-abs(n[2])))
-   c=mix(c,[0,106,241],np.full_like(x,.56 if abs(n[2])<.55 else .08))
-   c*=.86+.13*np.cos(k*2.7)
-   c=mix(c,[242,255,255],bell(z-(interp(x,BODY,2)+interp(x,BODY,3))*.5,1.3))
-   return c,np.full_like(x,255)
-  tone=1.02+.045*np.cos(k*2.13);r=np.hypot(y/17,(z-3)/14)
-  c=mix([2,90,230],[0,244,255],1-r*.85)
-  c=mix(c,[245,255,255],bell(y,4.9)*.9+bell(z-3,2)*.35)
-  shine+=.42*bell(r-.95,.05);g+=1
+  q=d/np.maximum(1,.46*interp(x,BODY,1))
+  c=mix([228,255,255],[0,145,255],q)
+  if a>480:
+   r=np.abs(y)/16+np.abs(z-3)/15
+   c=mix([0,90,245],[0,243,255],np.clip(1.45-r,0,1))
+   c*=np.clip(.86+ny*.45+n[2]*.48,.54,1.1)
+   diamond=d/5.4+abs(z-3)/14
+   c=mix(c,[237,255,255],np.clip(1.42-diamond,0,1)+.54*bell(diamond-1,.095))
+   shine+=.065*bell(edge,.27)+.57*bell(y,.52)
+  c*=np.clip(.91+.16*n[2]+.09*ny,.68,1.07)
+  g+=1
  c=c*tone
  c=mix(c,[255,244,255],shine)
  return np.clip(c,0,255),np.clip(g+.25*shine,0,1)*255
 # Longest edge horizontal. Give even narrow bevels several samples across.
 
+# Both halves share identical texels. Preserve each mirrored corner correspondence.
+pairs={};mirror={}
+for k,t in enumerate(V[T]):
+ pts=t.copy()
+ pts[:,1]=abs(pts[:,1])
+ key=tuple(sorted(map(tuple,pts.round(8))))
+ if key in pairs:
+  j,other=pairs[key];mirror[k]=(j,[other.index(tuple(q)) for q in pts.round(8)])
+ else:pairs[key]=(k,list(map(tuple,pts.round(8))))
+assert len(mirror)*2==len(T)
 charts=[]
 for t in V[T]:
  j=np.argmin([np.linalg.norm(t[(i+1)%3]-t[(i+2)%3])*-1 for i in range(3)])
@@ -87,15 +141,16 @@ for t in V[T]:
  u=(b-a)/np.linalg.norm(b-a);v=c-a-u*np.dot(c-a,u);v/=np.linalg.norm(v)
  charts.append(np.stack([(t-a)@u,(t-a)@v],1))
 def pack(scale):
- pk=rectpack.newPacker(rotation=False,pack_algo=rectpack.MaxRectsBssf)
+ pk=rectpack.newPacker(rotation=False,pack_algo=rectpack.SkylineBl)
  for i,p in enumerate(charts):
+  if i in mirror:continue
   w,h=np.maximum([8,6],np.ceil(np.ptp(p,0)*scale)).astype(int)
   pk.add_rect(int(w+7),int(h+7),rid=i)
  pk.add_bin(N,N);pk.pack();return pk.rect_list()
-for s in np.arange(1.35,.2,-.05):
+for s in np.arange(1.55,.2,-.055):
  boxes=pack(s)
- if len(boxes)==len(T):break
-assert len(boxes)==len(T)
+ if len(boxes)==len(pairs):break
+assert len(boxes)==len(pairs)
 for _,x0,y0,w,h,k in boxes:
  t=V[T[k]];p=charts[k];xy=p/np.ptp(p,0)*[w-7,h-7]+3.5
  uv[k]=(xy+[x0,y0])/N;uv[k,:,1]=1-uv[k,:,1]
@@ -108,10 +163,11 @@ for _,x0,y0,w,h,k in boxes:
  sl=np.s_[y0:y0+h,x0:x0+w];rgb[sl]=col.reshape(h,w,3);glow[sl]=g.reshape(h,w)
  rough[sl]=38 if ids[P[k]] in [3,4,5,6] else 78
  metal[sl]=0 # dielectric gemstone throughout
-out=B/'r03';out.mkdir(exist_ok=True)
+for k,(j,order) in mirror.items():uv[k]=uv[j,order]
+out=B/'r04';out.mkdir(exist_ok=True)
 np.savez(out/'mesh.npz',V=V/L,T=T,part=P,map=ids,names=np.array(names),uv=uv)
 for n,a in dict(color=rgb,glow=glow,normal=normal,metal=metal,rough=rough).items():
  Image.fromarray(a).save(out/('skin-'+n+'.png'))
 (out/'spec.json').write_text(json.dumps(dict(mounts=mounts,fit=hero_fit(),objects=objects,
- transparency=dict(CoreGlow=0,BodyShell=.35,Wings=0,CrestSpikesCollar=0),
+ transparency=dict(CoreGlow=0,BodyShell=0,Wings=0,CrestSpikesCollar=0),
  parts=[dict(map=int(i),mirror=False,name=str(n)) for i,n in zip(ids,names)]),indent=2))
