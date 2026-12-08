@@ -34,8 +34,8 @@ Buying with Paper pays for an immediate opening. A Robux purchase delivers an un
 
 ## Where it stands (2026-11-18; daily gift screens 2026-12-02; earning halved 2026-12-05; products on Roblox 2026-12-06)
 **Welcome chest (built 2026-12-07, [plan](../plan/PROGRESS-EVERY-DAY-PLAN.md) item 1; made bigger the same day on
-Alan's look at a film, "all kind of small"; waiting on his look in Studio; the banner is a Studio-only local picture
-until his go to upload it).** Every new save gets one Paper skin chest at the end of its first match ever
+Alan's look at a film, "all kind of small"; OK'd by Alan in Studio the same day; the banner is a Studio-only local
+picture until his go to upload it).** Every new save gets one Paper skin chest at the end of its first match ever
 (`ProfileService` `welcomeChest`, `economy.json welcome_chest`; saved as the `welcomeChest` lesson; a save already past
 its first match when this came in is only marked). On a first visit's first match, over the game once the report card
 is read and before "What next?" (the Gift Calendar's old place; `MenuController` `Menu.welcome`; the calendar then shows
@@ -78,7 +78,14 @@ after the card shows; in team rounds your card's note gives the score. **Studio 
 rub out tally marks (`devTally`), next day (`devNextDay`, `DevDays` on the shared folder moves `DevClock`); the
 in-match "end" buttons count as a properly played match for the presser (`devFull`, `MatchService`).
 
-The Shop and Hangar share the chest prize list and the opening animation. The Shop keeps the player in its own window. Light lettering, including the white Paper price on a disabled purchase, has a black outline.
+The Shop and Hangar share the chest prize list and the opening animation. **The prize (`ChestOpening`, OK'd by Alan 2026-12-07,
+[decision](../decisions/2026-12-07-prize-card-hangar-rarity-card.md)):** one cream torn sheet over the dimmed screen
+holds everything: the live plane on its left; on its right the Hangar's printed rarity card (the fold cam's prints,
+`ChestOpening.print`) laid on cardboard of its tier's colour with an even border, "Common Skin" overlapping the name's
+plate as one label, the owners count and the award on a charcoal plate, Wear / Done under it. The sheet is the shop's
+item square widened from its own torn ends (`.planning/prize-card/make_paper.py`); a Studio-only local picture
+(`UIAssets.ingame.prizePaper`) until Alan's go to upload it. Sound as the lid pops: a crumpled newspaper flutter
+(`chestPaper`, his pick; it replaced the chime he called "horrible"). The Shop keeps the player in its own window. Light lettering, including the white Paper price on a disabled purchase, has a black outline.
 
 **Gift a friend** is built to the [approved gift rules](../decisions/2026-11-13-gift-a-friend.md) (Studio only until
 go-live): the shop's friend note with search, the server check, "A gift for Sam", the practice gift, and the plane that

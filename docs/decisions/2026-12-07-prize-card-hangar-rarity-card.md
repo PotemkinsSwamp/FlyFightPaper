@@ -1,7 +1,9 @@
 # The prize after a chest opens: the Hangar's rarity card, not the notebook sheet
 
 **Decided:** 2026-12-07 (Alan)  
-**Status:** decided; not built yet (next step in the beta lane)
+**Status:** built and OK'd by Alan in Studio (2026-12-07). After his first look he added: a light sheet round the
+whole thing (words and buttons are never loose over the dim), an even cardboard border round the print, the two plates
+stacked together; the chime became a paper flutter ([economy and shop](../systems/economy-and-shop.md))
 
 ## Decision
 The card that shows a chest's prize (`ChestOpening`, used by every chest: shop, binder, Hangar chests, the welcome chest)
