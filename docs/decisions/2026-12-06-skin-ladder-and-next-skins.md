@@ -364,6 +364,10 @@
   0.07). Measured against the picture with the balls (darkest tenth, middle, lightest tenth): body metal 45, 68, 123
   against its 21, 61, 123; silver 148, 180, 228 against 144, 182, 235; blue 74, 104, 132 against 61, 108, 146. The shine
   is paint: real reflections would come from the game's metal and shine pictures, made at upload (his go).
+- **Mech accepted (Alan, 2026-12-07, on round 20: "Yes, accept it").** The Blender model is the Mech:
+  `.planning/skins/mech/build/whole-20/` (rebuild it with `sh .planning/skins/mech/build/whole.sh ROUND`). Nothing is
+  uploaded. This frees what waited on it: the Rocket's plates (he would "consider raising the plates once we see how it
+  goes with the mech"), to be put to him, and then sizes, movement and trails once the Pirate is built too.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
