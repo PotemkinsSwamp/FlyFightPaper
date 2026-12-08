@@ -416,6 +416,14 @@
   the idea that much." Five new Mythicals are left: UFO, Crystal Jet, Pixel Invader, Phantom, Boombox. Claude's
   reading, his to change: that makes the Mythical tier 7, not 8, unless he names a replacement; its sheet and concept
   stay on disk, unused.
+- **Short fins does not mean no fins (Alan, 2026-12-08).** All five Mythical concepts had tall fins, so Codex redrew
+  them (`.planning/skins/next-round/short-fins/`, each with a small view from behind); Claude's brief cut the fins
+  almost to nothing. Alan: "they can still have fins ... not all of them require fins. Like the UFO probably looks a
+  little better without fins ... we can get creative about the fins. Like, see how the crystal jet fins come out from
+  the back? That looks good. The Pixel Invader is going to look stupid without fins." So: fins that point back past
+  the tail instead of up, decided per skin. Same message: "the boombox is short ... the whole plane is short. It's a
+  short body. And Tripo, that was a problem": the Boombox is redrawn with our plane's length (about 1.15 times its
+  wingspan). The designs still wait for his OK, each.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
