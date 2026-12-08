@@ -44,8 +44,11 @@ local definitions={
  -- Measured (Play, muted): silent to 0.35 s, its burst at 0.4 s, fluttering to 2.5 s; about a fifth as loud as the
  -- chime it replaces, so louder here.
  chestPaper={9117079088,1,1.2,2.2,start=.33},coinBurst={9113849579,1,.6,2},
- -- A combo chain paying (ScorePopups): the coin burst for now, until Alan picks by ear (2026-12-08).
- combo={9113849579,1,.6,2},
+ -- A combo chain paying (ScorePopups, pitched up with the chain): paper crumpled into a ball (Alan 2026-12-08). Three
+ -- Pro Sound Effects candidates until he picks by ear (Dev > Match > Combo sound): "Newspaper Wadding Into A Ball 16",
+ -- "Paper Packet Handling Unfolding Crumpled Sheets 2" and "... 5" (4 of that set is already the fold sound).
+ -- Measured (Play, muted): all far quieter than the coin sounds (peaks 18, 5 and 11; the fold's crumple 14 at .6), so loud.
+ combo1={9117088526,1,1.6,1.5},combo2={9125723588,1,5,.5},combo3={9125723912,1,3.5,.8},
  -- The chest's rattle before it opens (Alan 2026-11-29: "make the rattle wood too", then of a long rattle recording
  -- "not in sync with the actual rattle movement"): one short wood knock, played by PickOne each time the lid bumps.
  -- The opening knock of Pro Sound Effects "Wood Lattice Hit Rattle Med Impact 1" (the loudest of those measured).

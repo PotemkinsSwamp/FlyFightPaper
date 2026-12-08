@@ -18,6 +18,8 @@ local WORDS = {
 	combo = { "COMBO", Color3.fromRGB(255, 110, 220) }, -- the chain's payout (MatchService:_payCombo)
 }
 local WINDOW = require(Root.Generated.Economy).points.combo_window_seconds
+local BONUS = require(Root.Generated.Economy).points.combo_bonus
+local RunService = game:GetService("RunService")
 local SECONDS, RISE, GAP = 1.3, 60, 48 -- how long one shows, how far it floats up, spacing between stacked ones (px at 1080p)
 
 local ScreenFit = require(script.Parent.ScreenFit)
@@ -63,39 +65,67 @@ function ScorePopups.start()
 		local token = {}; chainToken = token
 		task.delay(WINDOW + 0.5, function() if chainToken == token then counter.Visible = false end end)
 	end
+	local function show(event)
+		local word = WORDS[event.reason] or { "", Color3.new(1, 1, 1) }
+		if event.reason == "fold" and (event.combo or 0) >= 2 then showChain(event.combo) end
+		if event.reason == "combo" then
+			chainToken = nil; counter.Visible = false
+			-- Paper crumpled into a ball, higher by two half steps for each step past x2 (Alan 2026-12-08).
+			local pick = (RunService:IsStudio() and Players.LocalPlayer:GetAttribute("DevComboSound")) or 1
+			local sound = Audio.play("combo" .. pick)
+			if sound then sound.PlaybackSpeed *= 2 ^ ((event.combo - 2) * 2 / 12) end
+		end
+		local scale = ScreenFit.scale(ScreenFit.NOTE)
+		-- Older pop-ups still showing move up a row so the new one has room. The holder
+		-- carries that move; the label inside it does the float-up, so the two don't fight.
+		for _, holder in showing do holder.Position -= UDim2.fromOffset(0, GAP * scale) end
+		local holder = Instance.new("Frame")
+		holder.AnchorPoint, holder.BackgroundTransparency = Vector2.new(0.5, 0.5), 1
+		holder.Position, holder.Size = UDim2.new(0.5, 0, 0.5, -90 * scale), UDim2.fromOffset(600 * scale, 56 * scale)
+		local label = Instance.new("TextLabel")
+		label.BackgroundTransparency, label.Size = 1, UDim2.fromScale(1, 1)
+		label.FontFace = Font.fromEnum(Enum.Font.PermanentMarker)
+		-- The chain's payout is the big moment: larger and up a little longer.
+		local big = event.reason == "combo"
+		label.TextSize, label.TextColor3 = (big and 64 or 44) * scale, word[2]
+		label.Text = string.format("+%d %s", event.points, word[1]) .. (event.reason == "combo" and " x" .. tostring(event.combo) or "")
+		local stroke = Instance.new("UIStroke")
+		stroke.Thickness, stroke.Color = (big and 4 or 3) * scale, Color3.fromRGB(28, 26, 30)
+		stroke.Parent = label
+		label.Parent = holder
+		holder.Parent = gui
+		table.insert(showing, holder)
+		local seconds = big and 2.2 or SECONDS
+		local info = TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		TweenService:Create(label, info, { TextTransparency = 1, Position = UDim2.fromOffset(0, -RISE * scale) }):Play()
+		TweenService:Create(stroke, info, { Transparency = 1 }):Play()
+		task.delay(seconds, function()
+			table.remove(showing, table.find(showing, holder))
+			holder:Destroy()
+		end)
+	end
 	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
 		for _, event in events do
-			if event.kind ~= "score" or type(event.points) ~= "number" then continue end
-			local word = WORDS[event.reason] or { "", Color3.new(1, 1, 1) }
-			if event.reason == "fold" and (event.combo or 0) >= 2 then showChain(event.combo) end
-			if event.reason == "combo" then chainToken = nil; counter.Visible = false; Audio.play("combo") end
-			local scale = ScreenFit.scale(ScreenFit.NOTE)
-			-- Older pop-ups still showing move up a row so the new one has room. The holder
-			-- carries that move; the label inside it does the float-up, so the two don't fight.
-			for _, holder in showing do holder.Position -= UDim2.fromOffset(0, GAP * scale) end
-			local holder = Instance.new("Frame")
-			holder.AnchorPoint, holder.BackgroundTransparency = Vector2.new(0.5, 0.5), 1
-			holder.Position, holder.Size = UDim2.new(0.5, 0, 0.5, -90 * scale), UDim2.fromOffset(600 * scale, 56 * scale)
-			local label = Instance.new("TextLabel")
-			label.BackgroundTransparency, label.Size = 1, UDim2.fromScale(1, 1)
-			label.FontFace = Font.fromEnum(Enum.Font.PermanentMarker)
-			-- The chain's payout is the big moment: larger and up a little longer.
-			local big = event.reason == "combo"
-			label.TextSize, label.TextColor3 = (big and 64 or 44) * scale, word[2]
-			label.Text = string.format("+%d %s", event.points, word[1]) .. (event.reason == "combo" and " x" .. tostring(event.combo) or "")
-			local stroke = Instance.new("UIStroke")
-			stroke.Thickness, stroke.Color = (big and 4 or 3) * scale, Color3.fromRGB(28, 26, 30)
-			stroke.Parent = label
-			label.Parent = holder
-			holder.Parent = gui
-			table.insert(showing, holder)
-			local seconds = big and 2.2 or SECONDS
-			local info = TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-			TweenService:Create(label, info, { TextTransparency = 1, Position = UDim2.fromOffset(0, -RISE * scale) }):Play()
-			TweenService:Create(stroke, info, { Transparency = 1 }):Play()
-			task.delay(seconds, function()
-				table.remove(showing, table.find(showing, holder))
-				holder:Destroy()
+			if event.kind == "score" and type(event.points) == "number" then show(event) end
+		end
+	end)
+	-- Studio only, Dev > Match > "Range combos" (Alan 2026-12-08): the Range pays no points, so there its folds act out
+	-- the chain here (same window, numbers and sound) to see and hear it; the real one is the server's.
+	if not RunService:IsStudio() then return end
+	local myId, chain, last, token = tostring(Players.LocalPlayer.UserId), 0, -math.huge, nil
+	Root.CombatEvents.OnClientEvent:Connect(function(events)
+		if not Players.LocalPlayer:GetAttribute("DevRangeCombo") then return end
+		for _, event in events do
+			if event.kind ~= "death" or not event.practice or event.killerId ~= myId then continue end
+			local now = os.clock()
+			chain = now - last < WINDOW and chain + 1 or 1
+			last = now
+			show({ reason = "fold", points = 100, combo = chain })
+			local mine = {}; token = mine
+			task.delay(WINDOW, function()
+				if token ~= mine then return end
+				if chain >= 2 then show({ reason = "combo", points = BONUS * 2 ^ (chain - 2), combo = chain }) end
+				chain = 0
 			end)
 		end
 	end)
