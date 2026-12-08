@@ -1,0 +1,33 @@
+# Room liveliness: the seated kids are never still
+
+**Decided:** 2026-12-08 (Alan)  
+**Status:** the how-it-works note is approved; **not built** (Alan: "Let's not build yet"). Before the beta
+([before-the-beta decision](2026-12-07-before-the-beta-engagement.md)).
+
+## Decision
+- **Every seated kid, players' and bots' alike, and your own, is always moving.** Alan: "They should never be sitting
+  lifeless... between each move, some subtle liveliness in them." A move every few seconds with stillness between
+  still looks like a doll.
+- **Two layers:**
+  1. **Always on, under everything:** breathing (chest and shoulders), small weight shifts in the seat, the head
+     drifting and tilting, and fidgets (tapping fingers, swinging a foot, rolling a shoulder, scratching the head,
+     chin on a hand). Each kid has its own speed and timing, so no two move together. Made in code: no uploads, any
+     avatar body.
+  2. **Bigger moves on top**, each easing in and back out into layer 1, never into a frozen pose (layer 1 keeps going
+     during them):
+     - **Looks around:** the head turns to one side, holds, glances at the neighbour, comes back.
+     - **Doodles on the desk:** leans in, small scribble for 2-3 s, sits back (the approved Doodler emote's scribble).
+     - **Draws a picture:** a longer scribble on a sheet of paper with a crayon, marker or pencil in hand. The drawing
+       itself needn't show (Alan: "it can just be like a blank piece of paper ... just like moving it around").
+     - **Watches their own plane:** the head follows the kid's plane through the air (Alan: yes).
+     - **Reacts:** a small fist pump when their plane folds someone, a slump when it is folded (Alan: yes).
+- Slow and relaxed: kids in class, never jerky. Runs on each player's own screen; faraway kids may rest. Must hold 60
+  FPS in a 12-plane match.
+
+## Still to settle when it is built
+- How often a kid starts a bigger move (an opinion; tune by eye in Studio).
+- The new clips (drawing a picture, the two reactions): the movement shown to Alan first; uploads need his go.
+- Alan's check: a Dev button that turns the whole room's liveliness on at once, flying past the desks in Studio.
+
+## Related
+[Backlog H8](../plan/RELEASE-BACKLOG.md) · [Doodler](../workshop/emotes/doodler.md) · [Desks and service](../systems/desks-and-service.md)
