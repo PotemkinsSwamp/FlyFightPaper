@@ -424,6 +424,19 @@
   the tail instead of up, decided per skin. Same message: "the boombox is short ... the whole plane is short. It's a
   short body. And Tripo, that was a problem": the Boombox is redrawn with our plane's length (about 1.15 times its
   wingspan). The designs still wait for his OK, each.
+- **Four of the five designs settled (Alan, 2026-12-08, on `.planning/skins/next-round/short-fins/mythicals-short-fins.jpg`).**
+  "UFO looks fine." Crystal Jet: "we're gonna go with the top crystal jet ... it looked better on the top" (the first
+  redraw, crystals coming off the back; the second, with a row of crystals put back along the body on the reviewer's
+  word, is dropped). Pixel Invader: "a little too wide in the back ... Actually, no, it's fine." Phantom: it "tapers
+  off into like a cloth-like thing instead of having fins, which is good if we can do that" (Claude: it can be built;
+  flat panels with a cut torn edge). **Boombox, not yet:** "it looks very, very odd ... remove the speakers on its
+  wings and then put them on the side so they look like windows, but they're speakers. And then on the wings ... bars
+  that look like sound waves", to be animated later ("the sound waves bouncing back and forth ... purple and blue
+  lines ... pulsating"). Redrawn to that; waits for his look.
+- **Mythical weapons are built separately from the skin (Alan, same message)**: "the weapons need to not be part of it
+  where it's built." His starting idea: one themed gun per Mythical, repeated for every gun the plane carries ("there's
+  only one weapon"), more kinds later if wanted; the UFO's sit inside its thick wing. How that works (how many, where
+  they sit, whether a Pencil and a pellet gun still look different) is open until he rules on Claude's proposal.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

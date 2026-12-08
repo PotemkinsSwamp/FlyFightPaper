@@ -1,0 +1,19 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The attached picture `design.png` is the concept of one MYTHICAL skin for a Roblox game where players fly paper planes in a giant classroom town: the "Boombox", a long black angular jet with hot pink edges and cyan light strips, two low tail fins that sweep backwards, two small round black speaker guns under the wings, rings of sound in pink and cyan flying forward as its shots, a trail of pink and blue music notes, its name written below, and a small second drawing of the same craft seen from behind in the lower right corner.
+
+Draw THAT EXACT CRAFT again in the same three-quarter view: same long slender body and pointed nose, same length, same wing shape and size, same back-swept tail fins, same black, hot pink and cyan, same guns, same shots, same trail, same name in the same lettering, same plain soft sky-blue background, same small drawing from behind in the lower right corner. Do not make it shorter, rounder, cuter or simpler.
+
+THE CHANGES, asked for by the game's owner, who finds the speakers odd where they are now:
+
+1. NO SPEAKERS ON THE WINGS. Remove the round speaker cones that sit on the wings and where the wings meet the body. The wings carry no speakers at all.
+
+2. NO BIG SPEAKERS ON TOP OF THE BODY. Instead the speakers sit in a ROW ALONG EACH SIDE OF THE BODY, like the row of round windows down the side of an airliner, but they are speakers: four or five small round speaker cones of one size, evenly spaced along the body's flat side wall from behind the nose to the tail, each with a thin pink or cyan glowing ring round it. Both sides of the body have the same row. The top of the body stays a clean black ridge with its cyan and pink light strips.
+
+3. THE WINGS SHOW SOUND. Each wing's flat top is covered by one big panel of equalizer bars: a row of thin glowing upright bars of different heights, like the level meter of a stereo, running along the wing from the body to the tip, in cyan, pink and purple, bright against the black wing. They are flat lights printed on the wing's surface, not parts that stand up. Along the wing's front edge runs one thin glowing line that waves like a sound wave. The wings keep their pink edges.
+
+In the small drawing from behind it is the same craft: no speakers on the wings, the equalizer bars on the wings, the two guns under the wings.
+
+Landscape 16:9, at least 1600 pixels wide. No other text, logos or watermarks. No people. Keep patterns plain: no letters or numbers anywhere except the name, no crosses with bent arms, no square spirals, no hooked or bent shapes in pairs, no paired lightning bolts.
+
+When done, say in one line that the picture is generated and anything you could not keep.
