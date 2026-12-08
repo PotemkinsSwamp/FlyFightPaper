@@ -1,0 +1,20 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Three pictures are attached, all of the same MYTHICAL skin, the "Crystal Jet", for a Roblox game where players fly paper planes in a giant classroom town:
+- `model.png`: the 3D model as it is built today, three-quarter view.
+- `model-rear.png`: the same 3D model seen from behind and a little above (the game's camera).
+- `painting.png`: the approved painting, which shows the finish wanted: bright cut-gem facets, cyan light inside, thin white edge glints, the two small crystal guns under the wings, their shard shots, the trail of small shards, the name.
+
+THE JOB: paint a concept picture of THE MODEL IN `model.png`, in the polished finish of `painting.png`, with the additions listed below. The body comes from `model.png` and `model-rear.png` and must not change: same long pointed nose, same two flat swept wings, same low body, same three stepped plates along the top (two small arrowhead plates, then one long shield plate), same two thin blades growing back from the shoulders, same stepped octagonal nozzle at the tail. Do NOT make it taller, rounder, cuter or shorter, do not add fins, and put NOTHING standing up on top of the wings.
+
+ADDITIONS, asked for by the game's owner, to make it feel like the rarest tier:
+1. GLOWING SEAMS. The three top plates are lifted a little off the body. In the gaps between the plates and all round their edges, bright cyan-white light leaks out from a glowing core underneath, like light through the cracks of a split gem. The plates themselves are bright violet-pink cut gems, not dark. The seams are thin, sharp lines of light with a soft glow, clearly readable from behind.
+2. FLOATING SHARDS. Five or six small loose crystals hover in the air close to the craft, not touching it: one or two just behind each wing tip, and two or three just behind the tail, leading into the trail of small shards. Each is a small double-pointed faceted crystal, violet to cyan, faintly glowing. They are small: each no longer than a fifth of a wing.
+3. TWINKLES. Four or five tiny four-point white star glints on sharp facet corners (shoulder, a wing tip, a blade tip, the nose).
+4. A JAGGED CRYSTAL OUTLINE. From each wing tip and along the REAR edge of each wing grows a row of four or five crystal shards of different lengths, like the edge of a raw crystal cluster. Every shard points straight BACK, the way the craft's two blades do, and LIES FLAT in the plane of the wing: none stands up, none rises above the wing's surface. The longest, at the wing tip, is about a third of the wing's depth; they get shorter toward the body. The front edges of the wings stay clean and straight. Seen from behind, the wing's rear outline is now a jagged row of crystal points instead of one straight line.
+
+LAYOUT, same as `painting.png`: the big three-quarter drawing, and one small second drawing in the lower right corner, about a quarter of the picture's width, no frame, no label: the same finished craft seen from directly BEHIND and a little above, flying away from the viewer, matching `model-rear.png`, with the same glowing seams, floating shards and jagged rear wing edges. Both drawings must be the same object, and the small one must show how low and flat the wing shards lie. The name "Crystal Jet" below, in the same lettering as `painting.png`. Same plain soft sky-blue background.
+
+Landscape 16:9, at least 1600 pixels wide. No other text, logos or watermarks. No people. Keep patterns plain: no letters or numbers anywhere except the name, no crosses with bent arms, no square spirals, no hooked or bent shapes in pairs, no paired lightning bolts.
+
+When done, say in one line that the picture is generated and anything you could not keep.

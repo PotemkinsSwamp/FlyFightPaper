@@ -489,6 +489,18 @@
   it its next job." Claude's pick of the next skin, his to change: the Crystal Jet (flat facets, the simplest of
   the three left). The skin prompt (`.planning/skins/codex-mythical-prompt.md`) now names it, carries what the UFO
   taught, and asks Codex first to save the UFO's dome as its own gun model.
+- **Crystal Jet: the look becomes layered crystal slabs (Alan, 2026-12-08, on Codex's round 5):** "getting closer
+  but it's just missing that edge that makes it a mythical, right now it's in legendary range." Then: "The whole
+  thing is insanely sharp. But a crystal isn't like that ... a crystal grows", and it is "super flat and smooth
+  and just not much." Of four concept pictures drawn from round 5's model he picked the one with slabs
+  (`.planning/skins/crystal-jet/edge/d/concept-d.png`), with two corrections: the long spikes on one wing go ("split
+  it in half and then mirror the left side") and "it just needs to make it look like the behind view. And add
+  layered slabs" (the rear drawing, enlarged: `edge/d/rear-rules.png`). He also likes small loose crystals hovering
+  beside the wing tips and tail; the game holds them, they are not part of the mesh. His "no growth on the wings"
+  stands: the slabs are the wing. Rounds 1 to 5 in short: real see-through alone turns a model pale (tested in
+  Studio with our own plane pieces), so the shell is solid and the glow is paint plus a glowing core; the rear
+  drawing rules shapes, the big painting rules light. Round 6 prompt for Codex:
+  `.planning/skins/crystal-jet/codex-round6-prompt.md`.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

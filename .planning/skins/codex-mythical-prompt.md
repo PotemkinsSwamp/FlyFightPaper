@@ -65,6 +65,8 @@ tell Alan in one line. Do not reach for computer-use or any other workaround. Wi
 - **Colours:** measure the render against the design (the Pirate's `tones.py`); a dull render is your light, not the paint.
 
 ## 3b. This skin: the Crystal Jet (Alan's rulings so far)
+- **2026-12-08, after round 5: the look changed to layered crystal slabs.** Read
+  `.planning/skins/crystal-jet/codex-round6-prompt.md`; where it differs from the lines below, it wins.
 - "A jet cut from one gemstone": big flat facets, violet to sapphire blue, a bright cyan core of light inside the
   body. He once called the idea "kind of lame. Like a legendary", so the crystals are what make it Mythical.
 - "I don't like the growth on the wings. Just growths on the body is fine." No crystals on the wings.

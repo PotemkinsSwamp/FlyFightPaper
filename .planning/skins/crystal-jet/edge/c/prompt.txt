@@ -1,0 +1,22 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Four pictures are attached, all of the same MYTHICAL skin, the "Crystal Jet", for a Roblox game where players fly paper planes in a giant classroom town:
+- `model.png`: the 3D model as it is built today, three-quarter view.
+- `model-rear.png`: the same 3D model seen from behind and a little above (the game's camera).
+- `painting.png`: the approved painting, which shows the finish wanted: bright cut-gem facets, cyan light inside, thin white edge glints, the two small crystal guns under the wings, their shard shots, the trail of small shards, the name.
+- `previous.png`: the last concept try. The game's owner liked the idea of crystal points on the wings and the floating crystals, but said the wing spikes are TOO MANY and TOO EVEN, like a comb or feathers, and that the whole craft is far too clean and razor-straight for a crystal.
+
+THE JOB: paint a new concept picture of the craft in `model.png`, in the polished finish of `painting.png`. Keep its body plan: the long pointed nose, two flat swept wings, low body, three stepped plates along the top (two small arrowhead plates, then one long shield plate), two blades growing back from the shoulders, a stepped octagonal nozzle at the tail. Do NOT make it taller, rounder, cuter or shorter, and do not add upright fins.
+
+THE CHANGE, in the owner's words: "a crystal grows". Right now every edge is one perfectly straight machined line. Make the craft look GROWN, like a raw amethyst and quartz cluster that happens to be shaped like a jet:
+1. RAGGED GROWN EDGES, everywhere, not only on the wings. The rear edges of the wings, the wing tips, the two blades, the outer edges of the three top plates and the back of the body are all broken into uneven crystal terminations: short stepped notches, chipped angles, and here and there a cluster of two or three sharp points of clearly DIFFERENT lengths and widths. The spacing is irregular, with stretches of plain edge between the clusters. It must NOT look like a comb, a saw or feathers. Far fewer long points than `previous.png`: at most three long shards per wing, the longest at the wing tip, the rest short chips and steps.
+2. Still SHARP. Every point is a flat-sided crystal with crisp facets and a bright edge glint. Ragged means uneven and grown, not soft, melted or rounded.
+3. Everything sweeps BACK and stays LOW. Every point and shard leans toward the tail and lies in the plane of the surface it grows from. Nothing stands up above the wings or the body. The front edges of the wings stay mostly clean, with only two or three small chips, so it still reads as a fast jet.
+4. FLOATING CRYSTALS. Six to eight small loose crystals of different sizes hover in the air around the craft, not touching it: a few close behind each wing tip, a few beside and behind the tail leading into the trail. Each is a small double-pointed faceted crystal, violet to cyan, faintly glowing. None floats above the body.
+5. Keep the glowing seams: thin bright cyan-white light leaking out between and around the three top plates, which are bright violet-pink cut gems. A few tiny four-point white star glints on sharp corners.
+
+LAYOUT, same as `painting.png`: the big three-quarter drawing, and one small second drawing in the lower right corner, about a quarter of the picture's width, no frame, no label: the same finished craft seen from directly BEHIND and a little above, flying away from the viewer, matching `model-rear.png`. It must be the same object as the big drawing: the same ragged edges in the same places, the same floating crystals, and no trail in the small drawing. The name "Crystal Jet" below, in the same lettering as `painting.png`. Same plain soft sky-blue background.
+
+Landscape 16:9, at least 1600 pixels wide. No other text, logos or watermarks. No people. Keep patterns plain: no letters or numbers anywhere except the name, no crosses with bent arms, no square spirals, no hooked or bent shapes in pairs, no paired lightning bolts.
+
+When done, say in one line that the picture is generated and anything you could not keep.
