@@ -1,0 +1,62 @@
+id   piece (one copy, sheet px)                 long   wide  thick of parent  attached
+2    Silver nose cheek                         207.9   34.0   11.6       44%  yes
+3    Centre nose ridge                         157.8   12.0    5.6       33%  yes
+4    Green nose inlay                          108.1   11.0    2.8       23%  yes
+5    Belly keel plate                          468.0   54.0   24.6       98%  yes
+6    Canopy rim                                154.8   76.0   17.5       33%  yes
+7    Faceted cockpit                           118.2   56.0   21.3       76%  yes
+8    Long silver side plate                    258.1   44.1   16.0       54%  yes
+9    Long luminous inset                       123.1    9.1    4.4       48%  yes
+10   Central green groove                      156.1   10.0    5.3       33%  yes
+11   Rear leaf trim                             73.1   18.4    6.3       28%  yes
+12   Rear leaf light                            58.9    9.2    4.7       23%  yes
+13   Rounded saucer half                       302.0  180.0   31.3       63%  yes
+14   Upper silver crescent                     227.7   70.7    5.4       75%  yes
+15   Upper fine lime arc                       250.0   54.3    3.8       83%  yes
+16   Upper light 1                              27.9    5.9    2.4        9%  yes
+17   Upper light 2                              25.8    5.3    2.4        9%  yes
+18   Upper light 3                              22.5    4.8    2.4        7%  yes
+19   Upper light 4                              19.9    3.7    2.5        7%  yes
+20   Lower silver crescent                     228.6   70.6   11.1       76%  yes
+21   Lower fine lime arc                       250.6   54.4    3.4       83%  yes
+22   Lower light 1                              28.0    6.0    2.5        9%  yes
+23   Lower light 2                              25.9    5.8    2.5        9%  yes
+24   Lower light 3                              22.7    5.5    2.5        8%  yes
+25   Lower light 4                              20.0    4.9    2.7        7%  yes
+26   Inner socket rim                           37.9   22.9   17.0       13%  yes
+27   Outer socket rim                           40.6   21.2   17.0       13%  yes
+28   Round outlet surround                      28.0   28.0   17.0        6%  yes
+29   Green outlet face                          19.3   19.3    3.0       69%  yes
+piece 2 (Silver nose cheek): thick 11.6 px, its card says 6.0 (+93%)
+piece 4 (Green nose inlay): thick 2.8 px, its card says 4.0 (-30%)
+piece 5 (Belly keel plate): thick 24.6 px, its card says 6.0 (+311%)
+piece 6 (Canopy rim): thick 17.5 px, its card says 8.0 (+119%)
+piece 8 (Long silver side plate): wide 44.1 px, its card says 36.0 (+23%)
+piece 8 (Long silver side plate): thick 16.0 px, its card says 8.0 (+100%)
+piece 10 (Central green groove): thick 5.3 px, its card says 4.0 (+31%)
+piece 11 (Rear leaf trim): wide 18.4 px, its card says 14.0 (+32%)
+piece 15 (Upper fine lime arc): wide 54.3 px, its card says 2.4 (+2163%)
+piece 15 (Upper fine lime arc): thick 3.8 px, its card says 1.6 (+138%)
+piece 16 (Upper light 1): thick 2.4 px, its card says 3.4 (-28%)
+piece 17 (Upper light 2): thick 2.4 px, its card says 3.4 (-29%)
+piece 18 (Upper light 3): thick 2.4 px, its card says 3.4 (-28%)
+piece 19 (Upper light 4): thick 2.5 px, its card says 3.4 (-26%)
+piece 20 (Lower silver crescent): thick 11.1 px, its card says 6.0 (+86%)
+piece 21 (Lower fine lime arc): wide 54.4 px, its card says 2.4 (+2168%)
+piece 21 (Lower fine lime arc): thick 3.4 px, its card says 1.6 (+115%)
+piece 22 (Lower light 1): thick 2.5 px, its card says 3.4 (-27%)
+piece 23 (Lower light 2): thick 2.5 px, its card says 3.4 (-26%)
+piece 24 (Lower light 3): wide 5.5 px, its card says 4.5 (+22%)
+piece 24 (Lower light 3): thick 2.5 px, its card says 3.4 (-25%)
+piece 25 (Lower light 4): wide 4.9 px, its card says 3.5 (+41%)
+piece 25 (Lower light 4): thick 2.7 px, its card says 3.4 (-21%)
+piece 26 (Inner socket rim): long 37.9 px, its card says 17.0 (+123%)
+piece 26 (Inner socket rim): wide 22.9 px, its card says 17.0 (+35%)
+piece 26 (Inner socket rim): thick 17.0 px, its card says 4.0 (+325%)
+piece 26 (Inner socket rim): 13% of its parent's length, its card says 6%
+piece 27 (Outer socket rim): long 40.6 px, its card says 17.0 (+139%)
+piece 27 (Outer socket rim): wide 21.2 px, its card says 17.0 (+25%)
+piece 27 (Outer socket rim): thick 17.0 px, its card says 4.0 (+325%)
+piece 27 (Outer socket rim): 13% of its parent's length, its card says 6%
+piece 28 (Round outlet surround): thick 17.0 px, its card says 7.0 (+143%)
+piece 29 (Green outlet face): thick 3.0 px, its card says 4.0 (-25%)
