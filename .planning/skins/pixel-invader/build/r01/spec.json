@@ -1,0 +1,212 @@
+{
+ "parts": [
+  {
+   "name": "part_01_00",
+   "map": 1,
+   "mirror": false
+  },
+  {
+   "name": "part_02_01",
+   "map": 2,
+   "mirror": false
+  },
+  {
+   "name": "part_03_02",
+   "map": 3,
+   "mirror": false
+  },
+  {
+   "name": "part_04_03",
+   "map": 4,
+   "mirror": false
+  },
+  {
+   "name": "part_05_04",
+   "map": 5,
+   "mirror": false
+  },
+  {
+   "name": "part_06_05",
+   "map": 6,
+   "mirror": false
+  },
+  {
+   "name": "part_07_06",
+   "map": 7,
+   "mirror": false
+  },
+  {
+   "name": "part_08_07",
+   "map": 8,
+   "mirror": false
+  },
+  {
+   "name": "part_09_08",
+   "map": 9,
+   "mirror": false
+  },
+  {
+   "name": "part_10_09",
+   "map": 10,
+   "mirror": false
+  },
+  {
+   "name": "part_11_10",
+   "map": 11,
+   "mirror": false
+  },
+  {
+   "name": "part_12_11",
+   "map": 12,
+   "mirror": false
+  },
+  {
+   "name": "part_13_12",
+   "map": 13,
+   "mirror": false
+  },
+  {
+   "name": "part_14_13",
+   "map": 14,
+   "mirror": false
+  },
+  {
+   "name": "part_15_14",
+   "map": 15,
+   "mirror": false
+  },
+  {
+   "name": "part_16_15",
+   "map": 16,
+   "mirror": false
+  },
+  {
+   "name": "part_17_16",
+   "map": 17,
+   "mirror": false
+  },
+  {
+   "name": "part_21_17",
+   "map": 21,
+   "mirror": false
+  },
+  {
+   "name": "part_11_18",
+   "map": 11,
+   "mirror": false
+  },
+  {
+   "name": "part_12_19",
+   "map": 12,
+   "mirror": false
+  },
+  {
+   "name": "part_13_20",
+   "map": 13,
+   "mirror": false
+  },
+  {
+   "name": "part_14_21",
+   "map": 14,
+   "mirror": false
+  },
+  {
+   "name": "part_15_22",
+   "map": 15,
+   "mirror": false
+  },
+  {
+   "name": "part_16_23",
+   "map": 16,
+   "mirror": false
+  },
+  {
+   "name": "part_17_24",
+   "map": 17,
+   "mirror": false
+  },
+  {
+   "name": "part_21_25",
+   "map": 21,
+   "mirror": false
+  },
+  {
+   "name": "part_18_26",
+   "map": 18,
+   "mirror": false
+  },
+  {
+   "name": "part_19_27",
+   "map": 19,
+   "mirror": false
+  },
+  {
+   "name": "part_20_28",
+   "map": 20,
+   "mirror": false
+  },
+  {
+   "name": "part_22_29",
+   "map": 22,
+   "mirror": false
+  },
+  {
+   "name": "part_23_30",
+   "map": 23,
+   "mirror": false
+  },
+  {
+   "name": "part_24_31",
+   "map": 24,
+   "mirror": false
+  }
+ ],
+ "only": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24
+ ],
+ "mounts": [
+  [
+   266,
+   -69,
+   16
+  ],
+  [
+   266,
+   69,
+   16
+  ],
+  [
+   311,
+   -133,
+   16
+  ],
+  [
+   311,
+   133,
+   16
+  ]
+ ]
+}
