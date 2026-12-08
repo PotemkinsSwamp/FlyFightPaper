@@ -48,10 +48,32 @@ for j,(n,c) in enumerate(palette.items()):
    b=np.delete(a[norm==k],k,axis=2);b=(b-b.min((0,1)))/np.maximum(np.ptp(b,(0,1)),1e-9)
    b=(b*236+[q+10,r+10])/1024;b[:,:,1]=1-b[:,:,1]
    uv[np.where(mask)[0][norm==k]]=b
+# A single continuous emerald surface with large, irregular facets.
+# The last atlas tile is unused by the preserved parts.
+pts=np.array([[0,0],[1,0],[0,1],[1,1],[.02,.5],[.22,.19],[.31,.47],[.26,.81],
+ [.46,.04],[.51,.31],[.53,.62],[.44,.94],[.7,.12],[.76,.41],[.68,.83],[.99,.5],[.87,.68]])
+tri=Delaunay(pts);xy=np.stack([x,y],2);idx=tri.find_simplex(xy)
+tr=tri.transform[idx];bary=np.einsum('...ij,...j->...i',tr[:,:,:2],xy-tr[:,:,2])
+dist=np.minimum(bary.min(2),1-bary.sum(2))
+shine=np.exp(-((x-.36)**2/.006+(y-.65+.24*(x-.36))**2/.003))
+sweep=np.exp(-((y-.65+.24*(x-.36))**2/.012))
+green=72+62*np.sin(6*x+3*y)**2+65*sweep+np.random.default_rng(18).uniform(-48,42,len(tri.simplices))[idx]+32*np.exp(-dist*85)
+normal[768:,768:]=[128,128,255]
+color[768:,768:]=np.stack([4+174*shine,green+155*shine,10+54*sweep+166*shine],2).clip(0,255)
+glow[768:,768:]=(12+shine[:,:,None]*65).astype('uint8')
+g=ids[P]==7
+b=(V[T[g]][:,:,:2]-[130,-26.4])/[140,52.8]
+b=(b*236+778)/1024;b[:,:,1]=1-b[:,:,1];uv[g]=b
+# Keep the original surface mapping on every unchanged triangle at the fork.
+old=np.load(B/'r02/mesh.npz')
+def key(t):return tuple(t.round(6).flatten())
+lookup={key(t):u for t,u in zip(old['V'][old['T']]*L,old['uv']) if t[:,0].min()>=436}
+for i,t in enumerate(V[T]):
+ if key(t) in lookup:uv[i]=lookup[key(t)]
 groups=dict(hull=[1,2,3,4,5],glass=[1,6,7],rails=[1,*range(8,13)],wings=[1,13,14,15,20,21],lights=[13,*range(16,20),*range(22,28)],tail=[1,28,29])
-for g in (groups if 'parts' in sys.argv else ['r02']):
+for g in (groups if 'parts' in sys.argv else ['r03']):
  out=B/g;out.mkdir(exist_ok=True)
  keep=np.isin(ids,groups.get(g,ids));t=keep[P];v,inv=np.unique(T[t],return_inverse=True)
  np.savez(out/'mesh.npz',V=V[v]/L,T=inv.reshape(-1,3),part=keep.cumsum()[P[t]]-1,map=ids[keep],names=np.array(names)[keep],uv=uv[t])
  for n,a in zip(['color','normal','glow'],[color,normal,glow]):Image.fromarray(a).save(out/('skin-'+n+'.png'))
- (out/'spec.json').write_text(json.dumps(dict(mounts=mounts if g=='r02' else [],fit=DESIGN),indent=2))
+ (out/'spec.json').write_text(json.dumps(dict(mounts=mounts if g=='r03' else [],fit=DESIGN),indent=2))

@@ -1,13 +1,13 @@
 from shape import *
 from PIL import ImageFont,ImageOps
-out=B/'r02'
+out=B/'r03'
 art=Image.open(ART).convert('RGB')
 def pic(n):return Image.open(out/(n+'.png')).convert('RGB')
 def font(sz,b=False):return ImageFont.truetype('C:/Windows/Fonts/'+('segoeuib' if b else 'segoeui')+'.ttf',sz)
 page=Image.new('RGB',(1800,2620),'#101e2a');d=ImageDraw.Draw(page)
 def label(x,y,t,sz=30,c='#f5faff',bold=True):d.text((x,y),t,c,font(sz,bold),anchor='lt')
 def box(im,x,y,w,h):page.paste(ImageOps.fit(im,(w,h),Image.Resampling.LANCZOS),(x,y))
-label(42,35,'UFO   /   Round 2',48)
+label(42,35,'UFO   /   Round 3',48)
 label(1110,48,f'{len(T):,} hull triangles     /     Four green domes',29,'#8ae8c3')
 for x,t in [(42,'Approved concept'),(912,'Blender model')]:label(x,119,t)
 box(art,42,165,846,476);box(pic('hero'),912,165,846,476)
@@ -33,3 +33,14 @@ for t in xy[T]:dr.polygon(list(map(tuple,t)),1)
 edge=nd.binary_dilation(m,iterations=2)^nd.binary_erosion(m)
 art.paste('#ffac39',mask=Image.fromarray(edge));art.save(out/'design-overlay.jpg',quality=94)
 page.crop((0,650,1800,1246)).save(out/'rear-comparison.jpg',quality=96,subsampling=0)
+# Match the original two crops. Registration against the two full images
+# gives a 1.241 scale and (864,-116) offset for the model on the page.
+reference=B.parent/'review-top-closeup.jpg'
+if reference.exists():
+ source=Image.open(reference).convert('RGB')
+else:
+ source=Image.new('RGB',(2523,700),'#101e2a')
+ source.paste(Image.open(ART).crop((480,170,1258,600)).resize((1268,700),Image.Resampling.LANCZOS),(0,0))
+left=1280
+source.paste(pic('hero').crop((335,94,1337,658)).resize((2523-left,700),Image.Resampling.LANCZOS),(left,0))
+source.save(out/'review-top-closeup.jpg',quality=97,subsampling=0)

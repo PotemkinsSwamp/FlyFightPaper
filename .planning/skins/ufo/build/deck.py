@@ -1,7 +1,7 @@
 """Folded hull in drawing units. Cross sections run from nose to tail."""
 def build(loft,panel):
  # Broad planar deck, bevel, dark seam and green return underneath.
- stations=[(26,4,4,-2),(128,21,20,-10),(176,31,26,-14),(215,34,26,-14),(270,31,26,-12),(365,29,26,-7),(419,27,23,0),(438,26,22,3)]
+ stations=[(30,6.6,4.5,-3),(136,30,20.4,-14),(190,42,28.5,-20),(221,43,29,-20),(270,39,29,-17),(365,33,27,-11),(419,28,23,-2),(438,26,22,3)]
  rows=[[(0,0,0)]]
  for x,w,h,l in stations:
   a=(h-l)
@@ -10,24 +10,45 @@ def build(loft,panel):
  def strip(i,n,s,rows,colors):
   loft(i,n,[[(x,s*y,z) for y,z in [(a,h),(m,k),(b,g),(b,g-t),(a,h-t)]] for x,a,m,b,h,k,g,t in rows],colors)
  for s in [-1,1]:
-  strip(2,'Blade',s,[(5,.1,.45,.74,.72,.86,.39,.35),(128,1,14,21,20.1,21,11,4),(176,1,24,31,26.1,27,12,5),(203,2,26,33,26.1,27,12,5)],['silver','steel','wall','steel','steel'])
-  strip(4,'Jade spear',s,[(33,2,2.2,2.4,5.6,5.7,5.6,1),(128,4,9,13,21.1,21.3,21.2,2),(161,5,11,17,25.7,25.9,25.8,2)],['forest','jade','pine','pine','pine'])
-  # A triangular shoulder bridges deck and wing.
-  strip(30,'Shoulder',s,[(143,18,20,23,23,23.5,14,4),(198,22,34,45,27,23,4,8),(241,23,31,39,27,23,10,8),(281,23,26,29,26,24,17,5)],['pearl','steel','wall','forest','steel'])
-  # Outer and inner lips stand above the luminous floor.
-  strip(8,'Raised rail',s,[(222,21,24,29,27,29,21,6),(267,16,22,30,31,32,17,7),(365,16,21,29,31,32,17,7),(419,16,21,27.4,28,29,15,7),(438,16,20,26.4,27,28,14,8),(478,12,14,16,21,22,15,10)],['silver','steel','wall','steel','steel'])
-  strip(31,'Inner bevel',s,[(239,2,6,17,27,29,27,5),(267,3,6,10,28,32,31,7),(365,3,6,10,28,32,31,7),(419,3,6,10,25,29,28,7),(438,3,6,10,24,28,27,7),(477,1,4,6,19,22,21,12)],['steel','pearl','wall','steel','forest'])
-  strip(9,'Recessed light',s,[(242,18,19,20,26.3,26.6,26.3,2),(267,10,13,16,29.2,30,29.2,4),(365,10,13,16,29.2,30,29.2,4),(419,10,13,16,26.2,27,26.2,4),(437,10,13,16,25.2,26,25.2,4)],['jade','light','pine','pine','pine'])
-  # Split end. The gaps between the three prongs are open to the sky.
-  strip(11,'Slot light',s,[(436,9,13,17,25,25.7,25,6),(450,9,12,16,23,23.7,23,5),(464,10,10.6,11,19,20,19,4)],['jade','light','forest','steel','wall'])
+  strip(2,'Blade',s,[(4,.1,.72,.88,.6,.67,.13,.45),(136,1,24,30,20.5,22.5,7,6),(190,1,34,42,29,31,10,8),(208,1,34,43,29,31,10,8)],['silver','steel','wall','steel','steel'])
+  strip(4,'Jade spear',s,[(35,2,2.12,2.24,5.6,5.7,5.6,1),(132,4,11,18,20.5,21.4,21.4,3),(165,5,14,23,25.7,26.7,26.7,4)],['forest','jade','pine','pine','pine'])
+  strip(30,'Shoulder',s,[(143,23,27,31,23,24,11,5),(193,28,39,51,34,30,7,12),(229,29,37,45,34,30,12,12),(281,29,34,38,32,31,16,9)],['pearl','silver','steel','forest','steel'])
+  # The diagonal ends of the two plate runs expose a narrow seam.
+  # x, outside width, deck height, slot centre, half opening, end skew.
+  front=[(224,42,34,24,0,0),(243,41,35,31,.1,0),(266,39,35,23,3.7,0),(286,38,35,20,4.6,0),(310,36,35,19,5.1,0),(329,34,34,18,3.7,0),(344,33,34,18,.1,0),(354,33,34,18,0,.39)]
+  rear=[(356,33,33,18,0,.39),(397,31,32,17,.1,0),(412,29,31,15.4,4.1,0),(436,26.5,28,13,4,0)]
+  for rearward,run in enumerate([front,rear]):
+   inner=[];outer=[];floor=[]
+   for x,w,h,c,r,k in run:
+    def pt(y,z):return (x+k*(y-18),s*y,z)
+    a=c-max(.035,r);b=c+max(.035,r);z=h-2.85
+    inner.append([pt(4,h-1),pt(8,h+.45),pt(a,h),pt(a+.9,z-1),pt(4,h-10)])
+    outer.append([pt(b,h),pt(w-5,h+.4),pt(w,h-14),pt(w-2,h-21),pt(b-.9,z-2)])
+    if r:
+     floor.append([pt(a-.4,z),pt(c,z+.5),pt(b+.4,z),pt(c,z-5)])
+   if rearward:
+    # Original round 2 fork sections from the split to the three tips.
+    for x,a,m,b,h,k,g,t in [(438,16,20,26.4,27,28,14,8),(478,12,14,16,21,22,15,10)]:
+     outer.append([(x,s*y,z) for y,z in [(a,h),(m,k),(b,g),(b,g-t),(a,h-t)]])
+    for x,a,m,b,h,k,g,t in [(438,3,6,10,24,28,27,7),(477,1,4,6,19,22,21,12)]:
+     inner.append([(x,s*y,z) for y,z in [(a,h),(m,k),(b,g),(b,g-t),(a,h-t)]])
+    # Blend into the unmodified pointed green end.
+    floor.pop()
+    for x,a,m,b,h,k,g,t in [(436,9,13,17,25,25.7,25,6),(450,9,12,16,23,23.7,23,5),(464,10,10.6,11,19,20,19,4)]:
+     floor.append([(x,s*y,z) for y,z in [(a,h),(m,k),(b,g),(b,g-t),(a,h-t)]])
+    floor[:2]=[r[:3]+[(r[2][0],r[2][1],r[3][2]),(r[0][0],r[0][1],r[3][2])] for r in floor[:2]]
+   loft(31,'Inner silver plate',inner,['silver','pearl','wall','steel','forest'])
+   loft(8,'Outer silver plate',outer,['pearl','steel','steel','steel','wall'])
+   loft(11 if rearward else 9,'Short leaf' if rearward else 'Long leaf',floor,['jade','light','forest','steel','wall'])
   panel(32,'Ventral jade',1,[(83,2,3),(128,3,9),(176,5,14),(215,6,16),(270,6,14),(365,6,12),(419,9,10)],['jade','forest'],1.1,-1,s,3)
   panel(33,'Belly chine',1,[(161,13,17),(215,16,29),(270,15,27),(365,12,26),(419,11,19),(436,11,13)],['silver','steel'],2,-1,s,4)
  panel(5,'Ventral blade',1,[(14,-.4,.4),(128,-3,3),(215,-6,6),(365,-5,5),(437,-1,1)],['silver','steel'],3,-1,sink=4)
- panel(3,'Central blade',1,[(4,-.1,.1),(128,-4,4),(161,-5,5)],['pearl','silver'],2)
+ panel(3,'Central blade',1,[(4,-.1,.1),(136,-5,5),(165,-6,6)],['pearl','silver'],2)
+ loft(34,'Inset spine',[[(x,-5,h),(x,5,h),(x,5,h-6),(x,-5,h-6)] for x,h in [(265,30),(365,29),(419,25),(436,23)]],['forest','wall','steel','wall'])
  loft(10,'Centre tine',[[(x,-w,h),(x,w,h),(x,w,l),(x,-w,l)] for x,w,h,l in [(417,10,22,6),(438,10,21,4),(477,6,18,9)]],['forest','wall','silver','wall'])
- # Six corners on the collar. Long facets run continuously along the stone.
- loft(6,'Hexagonal bezel',[[(x,0,h)] if not w else [(x,-w,h),(x,0,h+1),(x,w,h),(x,w,l),(x,-w,l)] for x,w,h,l in [(129,0,22,0),(180,27,29,19),(230,27,29,19),(273,0,27,0)]],['pearl','silver','steel','steel','steel'])
+ # A raised six-sided collar with exposed angled edges.
+ loft(6,'Hexagonal collar',[[(x,0,h)] if not w else [(x,-w,h-2),(x,-w+5,h),(x,w-5,h),(x,w,h-2),(x,w-2,l),(x,-w+2,l)] for x,w,h,l in [(115,0,21,0),(174,35,37,21),(235,35,38,25),(292,0,35.7,0)]],['silver','pearl','silver','steel','steel','steel'])
  rows=[]
- for x,w,h,l in [(144,0,26,0),(183,22,39,28),(205,22,42,28),(225,22,41,28),(261,0,29,0)]:
-  rows.append([(x,0,h)] if not w else [(x,-w,l),(x-7,-w*.55,h-4),(x+5,0,h),(x-4,w*.55,h-4),(x,w,l),(x,0,24)])
+ for x,w,h,l in [(130,0,26,0),(177,26.4,47,36),(204,26.4,51,36),(228,26.4,48,37),(270,0,37,0)]:
+  rows.append([(x,0,h)] if not w else [(x,-w,l),(x-8,-w*.55,h-5),(x+6,0,h),(x-5,w*.55,h-5),(x,w,l),(x,0,28)])
  loft(7,'Cut emerald',rows,['glass','glint','gem','pine','pine','pine'])
