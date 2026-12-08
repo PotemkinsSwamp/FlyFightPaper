@@ -1,7 +1,8 @@
 # Codex job: build one Mythical skin in Blender, start to finish
 
-**SKIN = `pixel-invader`** (Alan may swap this for `ufo`, `crystal-jet` or `phantom`; every path below uses it as `<id>`.
-The Boombox is not ready: its design still waits for his OK.)
+**SKIN = `ufo`** (Alan may swap this for `crystal-jet` or `phantom`; every path below uses it as `<id>`. The Pixel
+Invader is built and taken: `.planning/skins/pixel-invader/`. The Boombox is not ready: its design still waits for
+his OK.)
 
 You are working with Alan directly in this chat. He is not an engineer: talk to him in plain English, bad news first,
 no logs or jargon. He looks at pictures, so show him pictures with arrows, not numbered maps or texture sheets.
@@ -25,7 +26,8 @@ tell Alan in one line. Do not reach for computer-use or any other workaround. Wi
      `fit_camera.py`
    - the builder they drive: `tools/art/sheet_model.py`; shared outline helpers: `.planning/skins/outline_tools.py`
    - checks they call: `.planning/skins/hot_rod/build/player_view.py` (the game's camera) and `roblox_check.py`
-   A second example with layered plates: `.planning/skins/mech/`.
+   A second example with layered plates: `.planning/skins/mech/`. The first skin built from this prompt, by Codex:
+   `.planning/skins/pixel-invader/` (its `build/r03/notes.md` and `rear-comparison.jpg` show the page Alan liked).
 
 ## 2. What you build from
 - **The design (Alan OK'd it; it wins every argument):** `.planning/skins/next-round/short-fins/<id>/<id>.png`.
@@ -41,24 +43,28 @@ tell Alan in one line. Do not reach for computer-use or any other workaround. Wi
 ## 3. Alan's standing rules for every skin (his words where quoted)
 - **Fins:** "we need to stop making such long fins ... the fins are in the way" (the camera flies behind and above).
   But "they can still have fins ... we can get creative about the fins": fins point BACK past the tail, not up.
-  Nothing at the back stands taller than the rest of the plane's top. Render straight from behind and check this
-  before he sees anything.
+  A skin whose design has fins must still read as having fins from behind and from the side: low, stepping or
+  sweeping back, at most a small step above the body's top (the Pixel Invader's first build laid them level with the
+  body and they vanished). The UFO's design has none: add none. Render straight from behind and check this before he
+  sees anything.
 - **Every side has a design.** No blank underside or back. Use the sheet's BOTTOM and BACK views; if they are empty,
   draw a concept of that side first and show him.
 - **Soft edge shading, never hard dark outlines** painted on the model.
 - **Small details are real pieces** (windows, lights, rings): separate, joined, deep enough to read as 3D, plain paint.
 - **Layers are real layers:** a plate that sits on a surface is a piece ON it, overlapping, not a painted tile.
 - **One skin across parts:** no visible cut where pieces meet; one pattern, one colour run.
-- **Match the design.** Same shape, proportions and colours. Any change you want: ask him first.
+- **Match the design.** Same shape, proportions and colours. Any change you want: ask him first. Keep the design's
+  THICKNESS too: the Pixel Invader's second build was flattened to a wafer and had to be thickened again.
 - **Roblox limits:** one mesh, at most 4,000 triangles, one 1024 picture set, every piece closed with real thickness.
 - **Colours:** measure the render against the design (the Pirate's `tones.py`); a dull render is your light, not the paint.
 
 ## 4. Weapons (decided 2026-12-08; the gun is NOT part of the skin's mesh)
 - The skin carries **four gun spots, two under each wing**, as named empties `Gun1` to `Gun4` in the .blend (inner
   pair, outer pair), each where a small gun can hang with its whole top under the wing. Write their positions into the
-  round's notes. (`ufo` only: the spots sit in the thick wing's front edge, a dome half sunk into the wing.)
-- After the skin passes, build **the skin's one gun as its own small model** (for `pixel-invader`: a dark cube with a
-  glowing white-pink square face, as in the design), under 300 triangles, in its own folder
+  round's notes. **`ufo` only (Alan): the guns are INSIDE the wing**, "a saucer split in half ... the wing is kind of
+  thick": the four spots sit in the thick wing's front edge, two a wing, each a round socket the dome sits half sunk
+  in, so shots leave from the wing itself. Build the wings thick enough for that and show him the sockets.
+- After the skin passes, build **the skin's one gun as its own small model** (for `ufo`: a small glowing green dome on a short silver collar, as in the design), under 300 triangles, in its own folder
   `.planning/skins/<id>/gun/`. The game will scale it to three sizes; build one.
 - No shots, no trail, no animation in this job.
 
