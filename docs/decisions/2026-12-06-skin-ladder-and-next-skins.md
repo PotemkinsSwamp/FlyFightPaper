@@ -451,6 +451,10 @@
   Paint faint, soft cube boundaries into the colour image without adding triangles. Show the comparison before
   building the separate glowing cube. Both Blender assets are ready for Alan's review under
   `.planning/skins/pixel-invader/`. See `build/r03/rear-comparison.jpg` and `gun/on-plane.png`. Nothing uploaded.
+- **Pixel Invader taken (Alan, 2026-12-08, on round 3 and its gun cube):** "it looks good to me." Built by Codex
+  from `.planning/skins/codex-mythical-prompt.md`, Alan running it himself; Claude checked the files (3,588
+  triangles, one closed mesh, one 1024 set, four gun spots; the cube 24 triangles). Not in the game: no upload, no
+  screen size, and the game cannot yet swap a plane's guns for a skin's own gun.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
