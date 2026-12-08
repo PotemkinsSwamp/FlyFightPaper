@@ -408,6 +408,9 @@
 - **Rocket: its plates stay painted (Alan, 2026-12-07).** Shown the Rocket beside the Mech and asked whether to raise
   them: "We're going to leave the rocket ship alone. Not because you did a bad job ... I think it's fine to leave the
   rocket ship as is." The Rocket's Blender model stays as built (`whole-06`).
+- **Next: the Mythicals (Alan, 2026-12-07, "Start the Mythicals").** Asked which comes next, the four built models'
+  sizes, movement and trails (Claude's pick) or the six Mythicals still to make: the Mythicals. They start with concept
+  pictures, drawn with short tail fins. The four built Legendaries' sizes, hit copy, movement, trails and uploads wait.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
