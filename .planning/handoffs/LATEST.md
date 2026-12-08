@@ -6,11 +6,11 @@ START HERE: Goal: a public beta that can reach the charts and go well. The combo
 
 Previous: [handoff-2026-12-07-2354-beta-lane-free-chest-built-next-combo-chain-note.md](handoff-2026-12-07-2354-beta-lane-free-chest-built-next-combo-chain-note.md)
 
-[Current skins handoff](handoff-2026-12-08-skins-crystal-jet-round-seven.md)
+[Current skins handoff](handoff-2026-12-08-skins-crystal-jet-round-eight.md)
 
-★ START HERE (skins). Crystal Jet round 7 awaits Alan. Review the broken stone layers and the nose and tail proportions in .planning/skins/crystal-jet/build/r07/crystal-jet-for-alan.jpg. Nothing uploaded.
+★ START HERE (skins). Alan approved round 7 shapes. Round 8 paint awaits review. The measured rear pair is .planning/skins/crystal-jet/build/r08/rear-comparison.jpg. Nothing uploaded.
 
-Previous (skins) [Crystal Jet round 6](handoff-2026-12-08-skins-crystal-jet-round-six.md)
+Previous (skins) [Crystal Jet round 7](handoff-2026-12-08-skins-crystal-jet-round-seven.md)
 
 Second-map lane (side session) -> handoff-2026-12-06-0212-second-map-lane-tripo-references-done.md
 ★ START HERE (second map): every lab piece has its route and all Tripo references are made (Tripo done, 3,720 credits left; Alan cancelling). Next: ask Alan the next step (how-it-works notes for fog, hamster and tubes, cradle, extinguisher, fans; or building). Holds: uploads, place saves, Studio, inserting store models, new mechanics, more Codex/Tripo spend.
