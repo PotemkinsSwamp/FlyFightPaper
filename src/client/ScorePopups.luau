@@ -30,7 +30,9 @@ local MAX_ROWS = 5 -- older rows fold into a "so far" row so a long chain never 
 
 local ScreenFit = require(script.Parent.ScreenFit)
 local Audio = require(script.Parent.Audio)
-local ScorePopups = {}
+local ScorePopups = { chain = 1 } -- chain: the open chain's step (CombatEffects pitches the hit ping by it)
+-- Everything sits to the right of the aim point, in view but out of the line of sight (Alan 2026-12-08).
+local SIDE = 230 -- px at 1080p right of the screen's centre
 
 local function marker(parent, size, color, stroke)
 	local label = Instance.new("TextLabel")
@@ -58,10 +60,10 @@ function ScorePopups.start()
 		-- carries that move; the label inside it does the float-up, so the two don't fight.
 		for _, holder in showing do holder.Position -= UDim2.fromOffset(0, GAP * scale) end
 		local holder = Instance.new("Frame")
-		holder.AnchorPoint, holder.BackgroundTransparency = Vector2.new(0.5, 0.5), 1
-		holder.Position, holder.Size = UDim2.new(0.5, 0, 0.5, -90 * scale), UDim2.fromOffset(600 * scale, 56 * scale)
+		holder.AnchorPoint, holder.BackgroundTransparency = Vector2.new(0, 0.5), 1
+		holder.Position, holder.Size = UDim2.new(0.5, SIDE * scale, 0.5, -60 * scale), UDim2.fromOffset(600 * scale, 56 * scale)
 		local label, stroke = marker(holder, 44 * scale, word[2], 3 * scale)
-		label.Size = UDim2.fromScale(1, 1)
+		label.Size, label.TextXAlignment = UDim2.fromScale(1, 1), Enum.TextXAlignment.Left
 		label.Text = string.format("+%d %s", event.points, word[1])
 		holder.Parent = gui
 		table.insert(showing, holder)
@@ -127,6 +129,7 @@ function ScorePopups.start()
 		end
 		local label = marker(list.frame, 42 * scale, color, 3 * scale)
 		label.Size, label.LayoutOrder = UDim2.new(1, 0, 0, 50 * scale), list.serial
+		label.TextXAlignment = Enum.TextXAlignment.Left
 		list.serial += 1
 		local row = { label = label, points = points, words = words }
 		label.Text = rowText(row)
@@ -138,7 +141,7 @@ function ScorePopups.start()
 	local function finish(l)
 		if not l or l.ending then return end
 		l.ending = true
-		if list == l then list = nil end
+		if list == l then list = nil; ScorePopups.chain = 1 end
 		counter.Visible = false
 		if #l.rows == 1 then -- a fold with no chain: its row just goes up to the score
 			flyToScore(l.rows[1].label); l.frame:Destroy(); return
@@ -147,6 +150,7 @@ function ScorePopups.start()
 		local scale = ScreenFit.scale(ScreenFit.NOTE)
 		local total = marker(l.frame, 60 * scale, WORDS.fold[2], 4 * scale)
 		total.Size, total.LayoutOrder, total.Text = UDim2.new(1, 0, 0, 70 * scale), 1e6, "+0"
+		total.TextXAlignment = Enum.TextXAlignment.Left
 		local seconds = math.clamp(0.15 * #l.rows, 0.6, 1.2)
 		task.delay(0.35, function()
 			local start = os.clock()
@@ -174,21 +178,22 @@ function ScorePopups.start()
 			finish(list)
 			local scale = ScreenFit.scale(ScreenFit.NOTE)
 			local frame = Instance.new("Frame")
-			frame.Name, frame.BackgroundTransparency, frame.AnchorPoint = "FoldList", 1, Vector2.new(0.5, 0)
-			frame.Position, frame.Size = UDim2.new(0.5, 0, 0.5, -170 * scale), UDim2.fromOffset(520 * scale, 0)
+			frame.Name, frame.BackgroundTransparency, frame.AnchorPoint = "FoldList", 1, Vector2.new(0, 0)
+			frame.Position, frame.Size = UDim2.new(0.5, SIDE * scale, 0.5, -120 * scale), UDim2.fromOffset(460 * scale, 0)
 			frame.AutomaticSize = Enum.AutomaticSize.Y
 			local layout = Instance.new("UIListLayout")
-			layout.SortOrder, layout.HorizontalAlignment = Enum.SortOrder.LayoutOrder, Enum.HorizontalAlignment.Center
+			layout.SortOrder, layout.HorizontalAlignment = Enum.SortOrder.LayoutOrder, Enum.HorizontalAlignment.Left
 			layout.Parent = frame
 			frame.Parent = gui
 			list = { frame = frame, rows = {}, total = 0, serial = 0 }
 		end
 		list.count, list.lastAt = count, os.clock()
+		ScorePopups.chain = count
 		list.last = addRow(event.points, WORDS.fold[1], WORDS.fold[2])
 		if count >= 2 then
 			slam(count)
 			local scale = ScreenFit.scale(ScreenFit.NOTE)
-			counter.Position, counter.Size = UDim2.new(0.5, 270 * scale, 0.5, -170 * scale), UDim2.fromOffset(140 * scale, 70 * scale)
+			counter.Position, counter.Size = UDim2.new(0.5, SIDE * scale, 0.5, -200 * scale), UDim2.fromOffset(140 * scale, 70 * scale)
 			counter.TextSize, counterStroke.Thickness = 72 * scale, 4 * scale
 			line.Size = UDim2.fromOffset(96 * scale, 7 * scale)
 			counter.Text, counter.Visible = "x" .. count, true

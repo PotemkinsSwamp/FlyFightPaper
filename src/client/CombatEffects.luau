@@ -11,6 +11,7 @@ local Aircraft=require(Root.Shared.Aircraft)
 local Lines=require(Root.Shared.Lines)
 local NameLine=require(script.Parent.NameLine)
 local Audio=require(script.Parent.Audio)
+local ScorePopups=require(script.Parent.ScorePopups)
 local Motion=require(script.Parent.WeaponMotion)
 local FlightState=require(script.Parent.FlightController).state
 local AimHelp=require(Root.Shared.AimHelp)
@@ -146,7 +147,9 @@ function Effects.start(getPlane)
   end
   local gui=Players.LocalPlayer.PlayerGui:FindFirstChild("FlightHUD");if not gui then return end
   if event.kind=="hit" and event.owner==myId then
-   marker(gui,false);Audio.play("hit")
+   -- The hit ping climbs with the combo chain (Alan 2026-12-08): two half steps higher for each step past the first,
+   -- up to an octave; deepened in Audio so it has room to climb.
+   marker(gui,false);local ping=Audio.play("hit");if ping then ping.PlaybackSpeed*=2^(math.min(ScorePopups.chain-1,6)*2/12) end
   elseif event.kind=="hit" and event.target==myId then
    incoming(gui,event.owner)
   elseif event.kind=="death" or event.kind=="prop" then
