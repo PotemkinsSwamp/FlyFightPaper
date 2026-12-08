@@ -1,0 +1,67 @@
+{
+ "parts": [
+  {
+   "name": "part_01_00",
+   "map": 1,
+   "mirror": false
+  },
+  {
+   "name": "part_02_01",
+   "map": 2,
+   "mirror": false
+  },
+  {
+   "name": "part_03_02",
+   "map": 3,
+   "mirror": false
+  },
+  {
+   "name": "part_04_03",
+   "map": 4,
+   "mirror": false
+  },
+  {
+   "name": "part_05_04",
+   "map": 5,
+   "mirror": false
+  },
+  {
+   "name": "part_06_05",
+   "map": 6,
+   "mirror": false
+  },
+  {
+   "name": "part_07_06",
+   "map": 7,
+   "mirror": false
+  },
+  {
+   "name": "part_08_07",
+   "map": 8,
+   "mirror": false
+  },
+  {
+   "name": "part_09_08",
+   "map": 9,
+   "mirror": false
+  },
+  {
+   "name": "part_10_09",
+   "map": 10,
+   "mirror": false
+  }
+ ],
+ "only": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "mounts": []
+}

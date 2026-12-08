@@ -1,0 +1,121 @@
+{
+ "length_px": 480,
+ "pieces": [
+  {
+   "id": 1,
+   "name": "Stepped navy hull",
+   "kind": "body",
+   "count": 1,
+   "size": [
+    427,
+    78,
+    70
+   ],
+   "parent": null
+  },
+  {
+   "id": 11,
+   "name": "Stepped wing",
+   "kind": "plate",
+   "count": 2,
+   "size": [
+    178,
+    105,
+    32
+   ],
+   "parent": 1,
+   "of_parent": 0.4168618266978923
+  },
+  {
+   "id": 18,
+   "name": "Lime rear square",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    15,
+    15,
+    5
+   ],
+   "parent": 1,
+   "of_parent": 0.0351288056206089
+  },
+  {
+   "id": 19,
+   "name": "Cyan rear square",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    15,
+    15,
+    5
+   ],
+   "parent": 1,
+   "of_parent": 0.0351288056206089
+  },
+  {
+   "id": 20,
+   "name": "Pink rear square",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    15,
+    15,
+    5
+   ],
+   "parent": 1,
+   "of_parent": 0.0351288056206089
+  },
+  {
+   "id": 21,
+   "name": "Lime belly squares",
+   "kind": "plate",
+   "count": 2,
+   "size": [
+    30,
+    30,
+    4.7
+   ],
+   "parent": 11,
+   "of_parent": 0.16853932584269662
+  },
+  {
+   "id": 22,
+   "name": "Cyan belly strip 156",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    130,
+    14,
+    4.7
+   ],
+   "parent": 1,
+   "of_parent": 0.3044496487119438
+  },
+  {
+   "id": 23,
+   "name": "Lime belly strip 286",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    52,
+    14,
+    4.7
+   ],
+   "parent": 1,
+   "of_parent": 0.12177985948477751
+  },
+  {
+   "id": 24,
+   "name": "Cyan belly strip 338",
+   "kind": "plate",
+   "count": 1,
+   "size": [
+    129,
+    14,
+    4.7
+   ],
+   "parent": 1,
+   "of_parent": 0.30210772833723654
+  }
+ ]
+}

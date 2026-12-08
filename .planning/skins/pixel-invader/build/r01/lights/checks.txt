@@ -1,0 +1,13 @@
+id   piece (one copy, sheet px)                 long   wide  thick of parent  attached
+11   Stepped wing                              182.3  114.1   32.0       43%  yes
+18   Lime rear square                           15.0   15.0    5.0        4%  yes
+19   Cyan rear square                           15.0   15.0    5.0        4%  yes
+20   Pink rear square                           15.0   15.0    5.0        4%  yes
+21   Lime belly squares                         30.0   30.0    4.7       16%  yes
+22   Cyan belly strip 156                      130.0   14.0    4.7       31%  yes
+23   Lime belly strip 286                       52.0   14.0    4.7       12%  yes
+24   Cyan belly strip 338                      129.0   14.0    4.7       30%  yes
+every piece matches its card and is attached
+triangles 1424 (budget 4,000)   closed shells 11 of 11   one mesh object, one 1024 picture set
+by piece: {'part_01_00': 920, 'part_11_01': 204, 'part_21_02': 12, 'part_11_03': 204, 'part_21_04': 12, 'part_18_05': 12, 'part_19_06': 12, 'part_20_07': 12, 'part_22_08': 12, 'part_23_09': 12, 'part_24_10': 12}
+size in lengths: long 0.894, wide 0.788, tall 0.145   on the starter (16.8 studs long): 16.8 x 14.8 x 2.7 studs

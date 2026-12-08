@@ -1,0 +1,8 @@
+id   piece (one copy, sheet px)                 long   wide  thick of parent  attached
+11   Stepped wing                              182.3  114.1   32.0       43%  yes
+12   Hot pink end block                         26.0   24.9   23.0       14%  yes
+13   Lime wing square                           31.0   31.0    4.7       17%  yes
+every piece matches its card and is attached
+triangles 1376 (budget 4,000)   closed shells 7 of 7   one mesh object, one 1024 picture set
+by piece: {'part_01_00': 920, 'part_11_01': 204, 'part_12_02': 12, 'part_13_03': 12, 'part_11_04': 204, 'part_12_05': 12, 'part_13_06': 12}
+size in lengths: long 0.885, wide 0.871, tall 0.144   on the starter (16.8 studs long): 16.8 x 16.5 x 2.7 studs
