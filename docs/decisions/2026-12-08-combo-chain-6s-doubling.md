@@ -14,6 +14,8 @@
   ([how it looks](../systems/modes-and-scoring.md#personal-points-alans-points-workshop-2026-10-14)). Tried first and
   dropped the same day: a rising hit pitch (a reload broke the climb; Alan: the climb belongs to the chain, and we need
   not copy the other game's method), coin and crumple payout sounds ("horrible").
+- The streak bonus stays a flat +25 per fold from the 3rd in a life; it does not grow (Alan, same day: a growing
+  streak "would grow way too powerful"). Fold points never multiply; only the combo bonus doubles.
 - Beta telemetry: **TimeToFold**, **Combo**, **MatchBestCombo** ([economy page](../systems/economy-and-shop.md#measurement)).
 
 ## Why
