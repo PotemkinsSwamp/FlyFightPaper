@@ -1,0 +1,2144 @@
+{
+ "sheet": ".planning/skins/model-sheets/mythical/ufo/ufo-sheet.png",
+ "out": ".planning/skins/ufo/measure",
+ "zoom": 3,
+ "crops": {
+  "top": [
+   35,
+   430,
+   550,
+   839
+  ],
+  "side": [
+   10,
+   170,
+   580,
+   330
+  ],
+  "front": [
+   603,
+   180,
+   1070,
+   315
+  ],
+  "back": [
+   600,
+   561,
+   1070,
+   712
+  ],
+  "bottom": [
+   1100,
+   430,
+   1610,
+   840
+  ],
+  "three_quarter": [
+   1090,
+   54,
+   1664,
+   402
+  ]
+ },
+ "cameras": {
+  "top": {
+   "at": [
+    50,
+    637
+   ],
+   "px": 478.0
+  },
+  "bottom": {
+   "at": [
+    1112,
+    637
+   ],
+   "px": 474
+  },
+  "side": {
+   "at": [
+    26,
+    263
+   ],
+   "px": 526
+  },
+  "front": {
+   "at": [
+    838,
+    263
+   ],
+   "px": 497.95
+  },
+  "back": {
+   "at": [
+    838,
+    640
+   ],
+   "px": 497.95,
+   "right": [
+    0,
+    1,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ]
+  },
+  "three_quarter": {
+   "at": [
+    1115.5537610279875,
+    378.6576223198671
+   ],
+   "px": 590.9086353534664,
+   "right": [
+    0.7298302202896623,
+    -0.6834861221195941,
+    -0.013948850198573781
+   ],
+   "up": [
+    0.3765690238576861,
+    0.38490552318355714,
+    0.8426407944632526
+   ]
+  }
+ },
+ "perspective": {
+  "design": {
+   "rotation": [
+    [
+     0.5986072164829332,
+     0.3590123050589542,
+     -0.7160862833421759
+    ],
+    [
+     -0.800620275344639,
+     0.2971707050144174,
+     -0.5202852552093983
+    ],
+    [
+     0.026011056911036,
+     0.8847597057379425,
+     0.46532105907736465
+    ]
+   ],
+   "at": [
+    -28.09187510419604,
+    -20.87827700351656,
+    18.65744789361647
+   ],
+   "f": 64945.15497593313,
+   "landmarks": [
+    [
+     201,
+     834
+    ],
+    [
+     491,
+     60
+    ],
+    [
+     1599,
+     469
+    ],
+    [
+     1199,
+     224
+    ],
+    [
+     520,
+     539
+    ],
+    [
+     660,
+     393
+    ],
+    [
+     791,
+     406
+    ]
+   ],
+   "error": [
+    [
+     4.8,
+     -7.1
+    ],
+    [
+     14.1,
+     7.6
+    ],
+    [
+     19.8,
+     8.8
+    ],
+    [
+     -18.1,
+     -16.7
+    ],
+    [
+     -4.3,
+     7.2
+    ],
+    [
+     2.7,
+     9.2
+    ],
+    [
+     -29.8,
+     -15.3
+    ]
+   ]
+  },
+  "sheet": {
+   "rotation": [
+    [
+     0.7298302202896623,
+     0.3765690238576861,
+     -0.5705642994639715
+    ],
+    [
+     -0.6834861221195941,
+     0.38490552318355714,
+     -0.6202374215513857
+    ],
+    [
+     -0.013948850198573781,
+     0.8426407944632526,
+     0.538295384602614
+    ]
+   ],
+   "at": [
+    -23.07589031166554,
+    -24.38238186946025,
+    21.265470856534016
+   ],
+   "f": 23480.49306399496,
+   "landmarks": [
+    [
+     1115,
+     378
+    ],
+    [
+     1297,
+     76
+    ],
+    [
+     1649,
+     265
+    ],
+    [
+     1558,
+     151
+    ],
+    [
+     1248,
+     278
+    ],
+    [
+     1309,
+     222
+    ],
+    [
+     1364,
+     223
+    ]
+   ],
+   "error": [
+    [
+     0.6,
+     0.7
+    ],
+    [
+     11.8,
+     2.4
+    ],
+    [
+     11.9,
+     2.9
+    ],
+    [
+     -21.2,
+     -2.8
+    ],
+    [
+     -0.0,
+     -1.3
+    ],
+    [
+     1.7,
+     2.4
+    ],
+    [
+     -10.0,
+     -4.2
+    ]
+   ]
+  }
+ },
+ "modules": {
+  "hull": {
+   "pieces": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "views": [
+    "top",
+    "side",
+    "bottom",
+    "front",
+    "three_quarter"
+   ]
+  },
+  "canopy": {
+   "pieces": [
+    6,
+    7
+   ],
+   "views": [
+    "top",
+    "side",
+    "front",
+    "back",
+    "three_quarter"
+   ]
+  },
+  "spine": {
+   "pieces": [
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "views": [
+    "top",
+    "side",
+    "back",
+    "three_quarter"
+   ]
+  },
+  "crescent": {
+   "pieces": [
+    13,
+    14,
+    15,
+    20,
+    21,
+    26,
+    27
+   ],
+   "views": [
+    "top",
+    "bottom",
+    "front",
+    "back",
+    "three_quarter"
+   ]
+  },
+  "lamps": {
+   "pieces": [
+    16,
+    17,
+    18,
+    19,
+    22,
+    23,
+    24,
+    25
+   ],
+   "views": [
+    "top",
+    "bottom",
+    "front",
+    "back",
+    "three_quarter"
+   ]
+  },
+  "rear": {
+   "pieces": [
+    28,
+    29
+   ],
+   "views": [
+    "back",
+    "side",
+    "bottom",
+    "three_quarter"
+   ]
+  }
+ },
+ "pieces": [
+  {
+   "id": 1,
+   "name": "Faceted green hull",
+   "kind": "body",
+   "count": 1,
+   "marks": {
+    "top": [
+     [
+      386,
+      637
+     ]
+    ],
+    "side": [
+     [
+      192,
+      264
+     ]
+    ],
+    "front": [
+     [
+      838,
+      271
+     ]
+    ],
+    "back": [
+     [
+      838,
+      644
+     ]
+    ],
+    "bottom": [
+     [
+      1390,
+      618
+     ]
+    ],
+    "three_quarter": [
+     [
+      1426,
+      215
+     ]
+    ]
+   },
+   "size": [
+    478.0,
+    94.27,
+    53.0
+   ],
+   "stud_size": [
+    16.8,
+    3.313,
+    1.863
+   ],
+   "trace": "WIDTH, ROOF, KEEL. Diamond section. Face closes around the rear outlet.",
+   "finish": "deep emerald with silver shoulders",
+   "note": "",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {}
+  },
+  {
+   "id": 2,
+   "name": "Silver nose cheek",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      189,
+      613
+     ],
+     [
+      189,
+      661
+     ]
+    ],
+    "side": [
+     [
+      161,
+      247
+     ]
+    ],
+    "front": [
+     [
+      811,
+      243
+     ],
+     [
+      865,
+      243
+     ]
+    ],
+    "back": [],
+    "bottom": [],
+    "three_quarter": [
+     [
+      1224,
+      298
+     ],
+     [
+      1285,
+      288
+     ]
+    ]
+   },
+   "size": [
+    193.0,
+    30.0,
+    6.0
+   ],
+   "stud_size": [
+    6.783,
+    1.054,
+    0.211
+   ],
+   "trace": "From point to x193. Outside follows WIDTH. Inside follows NOSE and RIM. Side green inset stays visible.",
+   "finish": "silver",
+   "note": "",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {
+    "back": "Hidden by the opposite surface or edge-on.",
+    "bottom": "Hidden by the opposite surface or edge-on."
+   },
+   "parent": 1,
+   "of_parent": 0.4038
+  },
+  {
+   "id": 3,
+   "name": "Centre nose ridge",
+   "kind": "plate",
+   "count": 1,
+   "marks": {
+    "top": [
+     [
+      159,
+      637
+     ]
+    ],
+    "side": [
+     [
+      139,
+      242
+     ]
+    ],
+    "front": [
+     [
+      838,
+      258
+     ]
+    ],
+    "back": [],
+    "bottom": [],
+    "three_quarter": [
+     [
+      1211,
+      322
+     ]
+    ]
+   },
+   "size": [
+    157.0,
+    11.0,
+    6.0
+   ],
+   "stud_size": [
+    5.518,
+    0.387,
+    0.211
+   ],
+   "trace": "Tapers from x0 to width 11 at x125. Fork joins bezel at x149.",
+   "finish": "silver",
+   "note": "",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {
+    "back": "Hidden by the opposite surface or edge-on.",
+    "bottom": "Hidden by the opposite surface or edge-on."
+   },
+   "parent": 1,
+   "of_parent": 0.3285
+  },
+  {
+   "id": 4,
+   "name": "Green nose inlay",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      166,
+      627
+     ],
+     [
+      166,
+      647
+     ]
+    ],
+    "side": [
+     [
+      164,
+      240
+     ]
+    ],
+    "front": [
+     [
+      824,
+      251
+     ],
+     [
+      852,
+      251
+     ]
+    ],
+    "back": [],
+    "bottom": [],
+    "three_quarter": [
+     [
+      1223,
+      296
+     ],
+     [
+      1253,
+      302
+     ]
+    ]
+   },
+   "size": [
+    110.0,
+    12.86,
+    4.0
+   ],
+   "stud_size": [
+    3.866,
+    0.452,
+    0.141
+   ],
+   "trace": "NOSE mirrored across centre. Set into shoulders.",
+   "finish": "emerald",
+   "note": "",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {
+    "back": "Hidden by the opposite surface or edge-on.",
+    "bottom": "Hidden by the opposite surface or edge-on."
+   },
+   "parent": 1,
+   "of_parent": 0.2301
+  },
+  {
+   "id": 5,
+   "name": "Belly keel plate",
+   "kind": "plate",
+   "count": 1,
+   "marks": {
+    "top": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "bottom": [
+     [
+      1420,
+      638
+     ]
+    ],
+    "three_quarter": []
+   },
+   "size": [
+    476.0,
+    55.71,
+    6.0
+   ],
+   "stud_size": [
+    16.73,
+    1.958,
+    0.211
+   ],
+   "trace": "BELLY over KEEL. Raised centre fold. Close last 28 if round outlet wins.",
+   "finish": "silver",
+   "note": "On underside. Side edge merges into keel.",
+   "count_in": [
+    "bottom"
+   ],
+   "hidden": {
+    "top": "On underside. Side edge merges into keel.",
+    "side": "On underside. Side edge merges into keel.",
+    "front": "On underside. Side edge merges into keel.",
+    "back": "On underside. Side edge merges into keel.",
+    "three_quarter": "On underside. Side edge merges into keel."
+   },
+   "parent": 1,
+   "of_parent": 0.9958
+  },
+  {
+   "id": 6,
+   "name": "Canopy rim",
+   "kind": "plate",
+   "count": 1,
+   "marks": {
+    "top": [
+     [
+      234,
+      608
+     ]
+    ],
+    "side": [
+     [
+      272,
+      235
+     ]
+    ],
+    "front": [
+     [
+      809,
+      227
+     ]
+    ],
+    "back": [
+     [
+      866,
+      603
+     ]
+    ],
+    "bottom": [],
+    "three_quarter": [
+     [
+      1281,
+      237
+     ]
+    ]
+   },
+   "size": [
+    155.0,
+    77.13,
+    8.0
+   ],
+   "stud_size": [
+    5.448,
+    2.711,
+    0.281
+   ],
+   "trace": "RIM outside, GLASS opening. Two joined bevels.",
+   "finish": "silver",
+   "note": "",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {
+    "bottom": "Hidden by the opposite surface or edge-on."
+   },
+   "parent": 1,
+   "of_parent": 0.3243
+  },
+  {
+   "id": 7,
+   "name": "Faceted cockpit",
+   "kind": "plate",
+   "count": 1,
+   "marks": {
+    "top": [
+     [
+      254,
+      637
+     ]
+    ],
+    "side": [
+     [
+      275,
+      220
+     ]
+    ],
+    "front": [
+     [
+      838,
+      220
+     ]
+    ],
+    "back": [
+     [
+      838,
+      594
+     ]
+    ],
+    "bottom": [],
+    "three_quarter": [
+     [
+      1307,
+      245
+     ]
+    ]
+   },
+   "size": [
+    120.0,
+    55.71,
+    23.0
+   ],
+   "stud_size": [
+    4.218,
+    1.958,
+    0.808
+   ],
+   "trace": "GLASS and DOME. Ridge peaks near x220. Triangular green facets, base sunk 3.",
+   "finish": "gem",
+   "note": "",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {
+    "bottom": "Hidden by the opposite surface or edge-on."
+   },
+   "parent": 6,
+   "of_parent": 0.7742
+  },
+  {
+   "id": 8,
+   "name": "Long silver side plate",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      380,
+      607
+     ],
+     [
+      380,
+      667
+     ]
+    ],
+    "side": [
+     [
+      392,
+      243
+     ]
+    ],
+    "front": [
+     [
+      802,
+      232
+     ],
+     [
+      874,
+      232
+     ]
+    ],
+    "back": [
+     [
+      810,
+      619
+     ],
+     [
+      866,
+      619
+     ]
+    ],
+    "bottom": [],
+    "three_quarter": [
+     [
+      1384,
+      197
+     ],
+     [
+      1421,
+      218
+     ]
+    ]
+   },
+   "size": [
+    239.0,
+    36.0,
+    8.0
+   ],
+   "stud_size": [
+    8.4,
+    1.265,
+    0.281
+   ],
+   "trace": "x239 to 478. Follow WIDTH outside, SPINE inside. Recess channel and leaf. Remain flush at rear.",
+   "finish": "silver",
+   "note": "",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {
+    "bottom": "Hidden by the opposite surface or edge-on."
+   },
+   "parent": 1,
+   "of_parent": 0.5
+  },
+  {
+   "id": 9,
+   "name": "Long luminous inset",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      372,
+      617
+     ],
+     [
+      372,
+      657
+     ]
+    ],
+    "side": [
+     [
+      377,
+      234
+     ]
+    ],
+    "front": [],
+    "back": [
+     [
+      824,
+      622
+     ],
+     [
+      852,
+      622
+     ]
+    ],
+    "bottom": [],
+    "three_quarter": [
+     [
+      1387,
+      204
+     ],
+     [
+      1427,
+      211
+     ]
+    ]
+   },
+   "size": [
+    120.0,
+    8.0,
+    4.0
+   ],
+   "stud_size": [
+    4.218,
+    0.281,
+    0.141
+   ],
+   "trace": "CHANNEL, mirror. Slender visible face between silver lips.",
+   "finish": "lime",
+   "note": "",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {
+    "front": "Hidden by the opposite surface or edge-on.",
+    "bottom": "Hidden by the opposite surface or edge-on."
+   },
+   "parent": 8,
+   "of_parent": 0.5021
+  },
+  {
+   "id": 10,
+   "name": "Central green groove",
+   "kind": "plate",
+   "count": 1,
+   "marks": {
+    "top": [
+     [
+      400,
+      637
+     ]
+    ],
+    "side": [],
+    "front": [],
+    "back": [],
+    "bottom": [],
+    "three_quarter": [
+     [
+      1418,
+      201
+     ]
+    ]
+   },
+   "size": [
+    158.0,
+    9.0,
+    4.0
+   ],
+   "stud_size": [
+    5.553,
+    0.316,
+    0.141
+   ],
+   "trace": "SPINE. Runs aft from glass and narrows to a point.",
+   "finish": "deep emerald",
+   "note": "",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {
+    "side": "Hidden by the opposite surface or edge-on.",
+    "front": "Hidden by the opposite surface or edge-on.",
+    "back": "Hidden by the opposite surface or edge-on.",
+    "bottom": "Hidden by the opposite surface or edge-on."
+   },
+   "parent": 1,
+   "of_parent": 0.3305
+  },
+  {
+   "id": 11,
+   "name": "Rear leaf trim",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      480,
+      610
+     ],
+     [
+      480,
+      664
+     ]
+    ],
+    "side": [
+     [
+      496,
+      233
+     ]
+    ],
+    "front": [],
+    "back": [
+     [
+      809,
+      631
+     ],
+     [
+      867,
+      631
+     ]
+    ],
+    "bottom": [],
+    "three_quarter": [
+     [
+      1480,
+      162
+     ],
+     [
+      1510,
+      180
+     ]
+    ]
+   },
+   "size": [
+    76.0,
+    14.0,
+    6.0
+   ],
+   "stud_size": [
+    2.671,
+    0.492,
+    0.211
+   ],
+   "trace": "TIP expanded by 2 each side, taper to rear point. Raised lip as in approved art.",
+   "finish": "silver",
+   "note": "",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {
+    "front": "Hidden by the opposite surface or edge-on.",
+    "bottom": "Hidden by the opposite surface or edge-on."
+   },
+   "parent": 8,
+   "of_parent": 0.318
+  },
+  {
+   "id": 12,
+   "name": "Rear leaf light",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      488,
+      617
+     ],
+     [
+      488,
+      657
+     ]
+    ],
+    "side": [
+     [
+      499,
+      239
+     ]
+    ],
+    "front": [],
+    "back": [],
+    "bottom": [],
+    "three_quarter": [
+     [
+      1495,
+      159
+     ],
+     [
+      1529,
+      174
+     ]
+    ]
+   },
+   "size": [
+    67.0,
+    10.0,
+    4.0
+   ],
+   "stud_size": [
+    2.355,
+    0.351,
+    0.141
+   ],
+   "trace": "TIP. Short inset within trim.",
+   "finish": "lime",
+   "note": "",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {
+    "front": "Hidden by the opposite surface or edge-on.",
+    "back": "Hidden by the opposite surface or edge-on.",
+    "bottom": "Hidden by the opposite surface or edge-on."
+   },
+   "parent": 8,
+   "of_parent": 0.2803
+  },
+  {
+   "id": 13,
+   "name": "Rounded saucer half",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      345,
+      572
+     ],
+     [
+      345,
+      702
+     ]
+    ],
+    "side": [
+     [
+      365,
+      283
+     ]
+    ],
+    "front": [
+     [
+      708,
+      272
+     ],
+     [
+      968,
+      272
+     ]
+    ],
+    "back": [
+     [
+      708,
+      650
+     ],
+     [
+      968,
+      650
+     ]
+    ],
+    "bottom": [
+     [
+      1407,
+      572
+     ],
+     [
+      1407,
+      702
+     ]
+    ],
+    "three_quarter": [
+     [
+      1253,
+      197
+     ],
+     [
+      1514,
+      288
+     ]
+    ]
+   },
+   "size": [
+    268.0,
+    164.0,
+    52.0
+   ],
+   "stud_size": [
+    9.419,
+    5.764,
+    1.828
+   ],
+   "trace": "OUT and SECTION. Root starts at d34 raw. Max thickness falls towards point. Give front lip a rounded vertical wall at sockets.",
+   "finish": "emerald upper shoulder, graphite outer wall",
+   "note": "",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {},
+   "parent": 1,
+   "of_parent": 0.5607
+  },
+  {
+   "id": 14,
+   "name": "Upper silver crescent",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      336,
+      560
+     ],
+     [
+      336,
+      714
+     ]
+    ],
+    "side": [
+     [
+      360,
+      249
+     ]
+    ],
+    "front": [
+     [
+      712,
+      238
+     ],
+     [
+      964,
+      238
+     ]
+    ],
+    "back": [
+     [
+      712,
+      616
+     ],
+     [
+      964,
+      616
+     ]
+    ],
+    "bottom": [],
+    "three_quarter": [
+     [
+      1306,
+      165
+     ],
+     [
+      1496,
+      266
+     ]
+    ]
+   },
+   "size": [
+    213.0,
+    59.0,
+    6.0
+   ],
+   "stud_size": [
+    7.486,
+    2.074,
+    0.211
+   ],
+   "trace": "BAND columns 2 to 4, crease at 3. Conform to saucer. Fold along crease.",
+   "finish": "silver",
+   "note": "Lower face has its own plate.",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {
+    "bottom": "Lower face has its own plate."
+   },
+   "parent": 13,
+   "of_parent": 0.7948
+  },
+  {
+   "id": 15,
+   "name": "Upper fine lime arc",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      306,
+      537
+     ],
+     [
+      306,
+      737
+     ]
+    ],
+    "side": [],
+    "front": [],
+    "back": [],
+    "bottom": [],
+    "three_quarter": [
+     [
+      1270,
+      177
+     ],
+     [
+      1518,
+      284
+     ]
+    ]
+   },
+   "size": [
+    240.0,
+    2.4,
+    1.6
+   ],
+   "stud_size": [
+    8.435,
+    0.084,
+    0.056
+   ],
+   "trace": "BAND column 1. Narrow inset following the same curved surface. Expose about 1. Seat remainder.",
+   "finish": "lime",
+   "note": "Hairline edge disappears at grazing angles. Match the visible width in the top view.",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {
+    "side": "Hairline edge disappears at grazing angles. Match the visible width in the top view.",
+    "front": "Hairline edge disappears at grazing angles. Match the visible width in the top view.",
+    "back": "Hairline edge disappears at grazing angles. Match the visible width in the top view.",
+    "bottom": "Hairline edge disappears at grazing angles. Match the visible width in the top view."
+   },
+   "parent": 13,
+   "of_parent": 0.8955
+  },
+  {
+   "id": 16,
+   "name": "Upper light 1",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      280,
+      545
+     ],
+     [
+      280,
+      729
+     ]
+    ],
+    "side": [
+     [
+      270,
+      262
+     ]
+    ],
+    "front": [
+     [
+      745,
+      258
+     ],
+     [
+      931,
+      258
+     ]
+    ],
+    "back": [
+     [
+      745,
+      636
+     ],
+     [
+      931,
+      636
+     ]
+    ],
+    "bottom": [],
+    "three_quarter": [
+     [
+      1272,
+      211
+     ],
+     [
+      1409,
+      288
+     ]
+    ]
+   },
+   "size": [
+    27.86,
+    5.5,
+    3.4
+   ],
+   "stud_size": [
+    0.979,
+    0.193,
+    0.119
+   ],
+   "trace": "LAMPS row 1. Follow local tangent. Shallow solid with white centre and soft green edge.",
+   "finish": "bright",
+   "note": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {
+    "bottom": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair."
+   },
+   "parent": 13,
+   "of_parent": 0.104
+  },
+  {
+   "id": 17,
+   "name": "Upper light 2",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      315,
+      501
+     ],
+     [
+      315,
+      773
+     ]
+    ],
+    "side": [
+     [
+      334,
+      262
+     ]
+    ],
+    "front": [
+     [
+      694,
+      257
+     ],
+     [
+      982,
+      257
+     ]
+    ],
+    "back": [
+     [
+      694,
+      634
+     ],
+     [
+      982,
+      634
+     ]
+    ],
+    "bottom": [],
+    "three_quarter": [
+     [
+      1251,
+      181
+     ],
+     [
+      1476,
+      298
+     ]
+    ]
+   },
+   "size": [
+    25.61,
+    5.0,
+    3.4
+   ],
+   "stud_size": [
+    0.9,
+    0.176,
+    0.119
+   ],
+   "trace": "LAMPS row 2. Follow local tangent. Shallow solid with white centre and soft green edge.",
+   "finish": "bright",
+   "note": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {
+    "bottom": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair."
+   },
+   "parent": 13,
+   "of_parent": 0.0956
+  },
+  {
+   "id": 18,
+   "name": "Upper light 3",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      358,
+      473
+     ],
+     [
+      358,
+      801
+     ]
+    ],
+    "side": [
+     [
+      412,
+      262
+     ]
+    ],
+    "front": [
+     [
+      659,
+      254
+     ],
+     [
+      1017,
+      254
+     ]
+    ],
+    "back": [
+     [
+      659,
+      631
+     ],
+     [
+      1017,
+      631
+     ]
+    ],
+    "bottom": [],
+    "three_quarter": [
+     [
+      1246,
+      150
+     ],
+     [
+      1545,
+      291
+     ]
+    ]
+   },
+   "size": [
+    22.36,
+    4.5,
+    3.4
+   ],
+   "stud_size": [
+    0.786,
+    0.158,
+    0.119
+   ],
+   "trace": "LAMPS row 3. Follow local tangent. Shallow solid with white centre and soft green edge.",
+   "finish": "bright",
+   "note": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {
+    "bottom": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair."
+   },
+   "parent": 13,
+   "of_parent": 0.0834
+  },
+  {
+   "id": 19,
+   "name": "Upper light 4",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [
+     [
+      402,
+      455
+     ],
+     [
+      402,
+      819
+     ]
+    ],
+    "side": [
+     [
+      482,
+      262
+     ]
+    ],
+    "front": [
+     [
+      637,
+      250
+     ],
+     [
+      1039,
+      250
+     ]
+    ],
+    "back": [
+     [
+      637,
+      626
+     ],
+     [
+      1039,
+      626
+     ]
+    ],
+    "bottom": [],
+    "three_quarter": [
+     [
+      1258,
+      121
+     ],
+     [
+      1604,
+      279
+     ]
+    ]
+   },
+   "size": [
+    19.74,
+    3.5,
+    3.4
+   ],
+   "stud_size": [
+    0.694,
+    0.123,
+    0.119
+   ],
+   "trace": "LAMPS row 4. Follow local tangent. Shallow solid with white centre and soft green edge.",
+   "finish": "bright",
+   "note": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+   "count_in": [
+    "top"
+   ],
+   "hidden": {
+    "bottom": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair."
+   },
+   "parent": 13,
+   "of_parent": 0.0737
+  },
+  {
+   "id": 20,
+   "name": "Lower silver crescent",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "bottom": [
+     [
+      1398,
+      560
+     ],
+     [
+      1398,
+      714
+     ]
+    ],
+    "three_quarter": []
+   },
+   "size": [
+    213.0,
+    59.0,
+    6.0
+   ],
+   "stud_size": [
+    7.486,
+    2.074,
+    0.211
+   ],
+   "trace": "BAND columns 2 to 4, crease at 3. Conform to saucer. Fold along crease.",
+   "finish": "silver",
+   "note": "Underside faces away from upper views.",
+   "count_in": [
+    "bottom"
+   ],
+   "hidden": {
+    "top": "Underside faces away from upper views.",
+    "side": "Underside faces away from upper views.",
+    "front": "Underside faces away from upper views.",
+    "back": "Underside faces away from upper views.",
+    "three_quarter": "Underside faces away from upper views."
+   },
+   "parent": 13,
+   "of_parent": 0.7948
+  },
+  {
+   "id": 21,
+   "name": "Lower fine lime arc",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "bottom": [
+     [
+      1368,
+      537
+     ],
+     [
+      1368,
+      737
+     ]
+    ],
+    "three_quarter": []
+   },
+   "size": [
+    240.0,
+    2.4,
+    1.6
+   ],
+   "stud_size": [
+    8.435,
+    0.084,
+    0.056
+   ],
+   "trace": "BAND column 1. Narrow inset following the same curved surface. Expose about 1. Seat remainder.",
+   "finish": "lime",
+   "note": "Hairline edge disappears at grazing angles. Match the visible width in the top view.",
+   "count_in": [
+    "bottom"
+   ],
+   "hidden": {
+    "top": "Hairline edge disappears at grazing angles. Match the visible width in the top view.",
+    "side": "Hairline edge disappears at grazing angles. Match the visible width in the top view.",
+    "front": "Hairline edge disappears at grazing angles. Match the visible width in the top view.",
+    "back": "Hairline edge disappears at grazing angles. Match the visible width in the top view.",
+    "three_quarter": "Hairline edge disappears at grazing angles. Match the visible width in the top view."
+   },
+   "parent": 13,
+   "of_parent": 0.8955
+  },
+  {
+   "id": 22,
+   "name": "Lower light 1",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "bottom": [
+     [
+      1342,
+      545
+     ],
+     [
+      1342,
+      729
+     ]
+    ],
+    "three_quarter": []
+   },
+   "size": [
+    27.86,
+    5.5,
+    3.4
+   ],
+   "stud_size": [
+    0.979,
+    0.193,
+    0.119
+   ],
+   "trace": "LAMPS row 1. Follow local tangent. Shallow solid with white centre and soft green edge.",
+   "finish": "bright",
+   "note": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+   "count_in": [
+    "bottom"
+   ],
+   "hidden": {
+    "top": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+    "side": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+    "front": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+    "back": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+    "three_quarter": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair."
+   },
+   "parent": 13,
+   "of_parent": 0.104
+  },
+  {
+   "id": 23,
+   "name": "Lower light 2",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "bottom": [
+     [
+      1377,
+      501
+     ],
+     [
+      1377,
+      773
+     ]
+    ],
+    "three_quarter": []
+   },
+   "size": [
+    25.61,
+    5.0,
+    3.4
+   ],
+   "stud_size": [
+    0.9,
+    0.176,
+    0.119
+   ],
+   "trace": "LAMPS row 2. Follow local tangent. Shallow solid with white centre and soft green edge.",
+   "finish": "bright",
+   "note": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+   "count_in": [
+    "bottom"
+   ],
+   "hidden": {
+    "top": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+    "side": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+    "front": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+    "back": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+    "three_quarter": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair."
+   },
+   "parent": 13,
+   "of_parent": 0.0956
+  },
+  {
+   "id": 24,
+   "name": "Lower light 3",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "bottom": [
+     [
+      1420,
+      473
+     ],
+     [
+      1420,
+      801
+     ]
+    ],
+    "three_quarter": []
+   },
+   "size": [
+    22.36,
+    4.5,
+    3.4
+   ],
+   "stud_size": [
+    0.786,
+    0.158,
+    0.119
+   ],
+   "trace": "LAMPS row 3. Follow local tangent. Shallow solid with white centre and soft green edge.",
+   "finish": "bright",
+   "note": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+   "count_in": [
+    "bottom"
+   ],
+   "hidden": {
+    "top": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+    "side": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+    "front": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+    "back": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+    "three_quarter": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair."
+   },
+   "parent": 13,
+   "of_parent": 0.0834
+  },
+  {
+   "id": 25,
+   "name": "Lower light 4",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "bottom": [
+     [
+      1464,
+      455
+     ],
+     [
+      1464,
+      819
+     ]
+    ],
+    "three_quarter": []
+   },
+   "size": [
+    19.74,
+    3.5,
+    3.4
+   ],
+   "stud_size": [
+    0.694,
+    0.123,
+    0.119
+   ],
+   "trace": "LAMPS row 4. Follow local tangent. Shallow solid with white centre and soft green edge.",
+   "finish": "bright",
+   "note": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+   "count_in": [
+    "bottom"
+   ],
+   "hidden": {
+    "top": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+    "side": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+    "front": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+    "back": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair.",
+    "three_quarter": "Bottom lights are on the opposite face. The side shows one wing hiding its twin. The front and rear compress the outer pair."
+   },
+   "parent": 13,
+   "of_parent": 0.0737
+  },
+  {
+   "id": 26,
+   "name": "Inner socket rim",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "bottom": [],
+    "three_quarter": []
+   },
+   "size": [
+    26.0,
+    26.0,
+    5.0
+   ],
+   "stud_size": [
+    0.914,
+    0.914,
+    0.176
+   ],
+   "trace": "Proposed at x194.27, offset +/-82, height 1.18. Local section 47.9. Outer diameter 26, opening 22. Recess the wall. Empty seat stays dark.",
+   "finish": "silver",
+   "note": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded.",
+   "count_in": [],
+   "hidden": {
+    "top": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded.",
+    "side": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded.",
+    "front": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded.",
+    "back": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded.",
+    "bottom": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded.",
+    "three_quarter": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded."
+   },
+   "parent": 13,
+   "of_parent": 0.097
+  },
+  {
+   "id": 27,
+   "name": "Outer socket rim",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "top": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "bottom": [],
+    "three_quarter": []
+   },
+   "size": [
+    26.0,
+    26.0,
+    5.0
+   ],
+   "stud_size": [
+    0.914,
+    0.914,
+    0.176
+   ],
+   "trace": "Proposed at x225.65, offset +/-132, height 1.59. Local section 38.33. Outer diameter 26, opening 22. Recess the wall. Empty seat stays dark.",
+   "finish": "silver",
+   "note": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded.",
+   "count_in": [],
+   "hidden": {
+    "top": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded.",
+    "side": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded.",
+    "front": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded.",
+    "back": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded.",
+    "bottom": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded.",
+    "three_quarter": "Requested addition absent from the measuring sheet. See the front diagram. The separate dome is excluded."
+   },
+   "parent": 13,
+   "of_parent": 0.097
+  },
+  {
+   "id": 28,
+   "name": "Round outlet surround",
+   "kind": "plate",
+   "count": 1,
+   "marks": {
+    "top": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "bottom": [],
+    "three_quarter": []
+   },
+   "size": [
+    28.0,
+    28.0,
+    7.0
+   ],
+   "stud_size": [
+    0.984,
+    0.984,
+    0.246
+   ],
+   "trace": "Proposed closed silver ring on centre of rear face at x478, z11. Sink the front into the hull.",
+   "finish": "silver",
+   "note": "Proposal replaces the fork. The sheet has no circular outlet.",
+   "count_in": [],
+   "hidden": {
+    "top": "Proposal replaces the fork. The sheet has no circular outlet.",
+    "side": "Proposal replaces the fork. The sheet has no circular outlet.",
+    "front": "Proposal replaces the fork. The sheet has no circular outlet.",
+    "back": "Proposal replaces the fork. The sheet has no circular outlet.",
+    "bottom": "Proposal replaces the fork. The sheet has no circular outlet.",
+    "three_quarter": "Proposal replaces the fork. The sheet has no circular outlet."
+   },
+   "parent": 1,
+   "of_parent": 0.0586
+  },
+  {
+   "id": 29,
+   "name": "Green outlet face",
+   "kind": "plate",
+   "count": 1,
+   "marks": {
+    "top": [],
+    "side": [],
+    "front": [],
+    "back": [],
+    "bottom": [],
+    "three_quarter": []
+   },
+   "size": [
+    20.0,
+    20.0,
+    4.0
+   ],
+   "stud_size": [
+    0.703,
+    0.703,
+    0.141
+   ],
+   "trace": "Centred inside outlet. Static green disc only.",
+   "finish": "lime",
+   "note": "Proposal based on the approved glow. No trail.",
+   "count_in": [],
+   "hidden": {
+    "top": "Proposal based on the approved glow. No trail.",
+    "side": "Proposal based on the approved glow. No trail.",
+    "front": "Proposal based on the approved glow. No trail.",
+    "back": "Proposal based on the approved glow. No trail.",
+    "bottom": "Proposal based on the approved glow. No trail.",
+    "three_quarter": "Proposal based on the approved glow. No trail."
+   },
+   "parent": 28,
+   "of_parent": 0.7143
+  }
+ ],
+ "exceptions": [
+  {
+   "view": "side",
+   "box": [
+    211,
+    248,
+    554,
+    296
+   ],
+   "governs": "top",
+   "why": "The side puts the wing point level with the tail end. Above and below the point stops 61 short. Keep that overhang."
+  },
+  {
+   "view": "front",
+   "box": [
+    814,
+    268,
+    862,
+    305
+   ],
+   "governs": "side",
+   "why": "The front draws the nose below the wing belly. Side shows the nose midway up the hull. Keep the straight spear."
+  },
+  {
+   "view": "bottom",
+   "box": [
+    1556,
+    619,
+    1589,
+    656
+   ],
+   "governs": "approved art",
+   "why": "A 28 deep notch conflicts with the continuous top and centred green glow. Propose closing it."
+  },
+  {
+   "view": "back",
+   "box": [
+    802,
+    628,
+    875,
+    655
+   ],
+   "governs": "approved art",
+   "why": "Rear shows a rectangular split. Propose one round centre outlet."
+  },
+  {
+   "view": "side",
+   "box": [
+    529,
+    233,
+    554,
+    268
+   ],
+   "governs": "approved art",
+   "why": "The missing rear middle conflicts with the single joined end. No fins."
+  }
+ ],
+ "scale_note": {
+  "view": "top",
+  "box": [
+   232,
+   440,
+   470,
+   835
+  ],
+  "governs": "front",
+  "why": "The raw span is 388 for length 478. Scale transverse readings by 1.071 to meet the requested footprint. Compare on normalized coordinates, never omit the entire wing from scoring."
+ },
+ "questions": [
+  "Pending Alan. See ufo-for-alan.jpg and notes.md."
+ ],
+ "length_px": 478.0
+}

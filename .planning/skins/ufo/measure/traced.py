@@ -60,14 +60,14 @@ BELLY=[(0,0),(133,10),(247,10),(284,26),(358,21),(449,18),(478,14),
        (478,-14),(449,-18),(358,-21),(284,-26),(247,-10),(133,-10)]
 # Canopy rises from its collar. Side drawing gives apex at x229, 51 above nose.
 DOME=[(149,32),(170,40),(192,46),(211,50),(225,51),(241,48),(258,41),(269,35)]
-SOCKETS=[82,137]  # proposed lateral centres on the finished 416-wide span
+SOCKETS=[82,132]  # proposed lateral centres on the finished 416-wide span
 def sample(rows,x,col=1):
  return float(PchipInterpolator(np.array(rows)[:,0],np.array(rows)[:,col])(x))
 def socket(d):
  # Rounded leading wall is inset from the extreme outline, tangent to its sweep.
  o=d/W;edge=sample([(y,x) for x,y in OUT[:16]],o)
  ztop=sample(SECTION,d/H)*H;low=sample(SECTION,d/H,2)*H
- return [round(edge,2),d,round((ztop+low)/2,2),round(ztop-low,2)]
+ return [round(edge,2),d,round((ztop+low)/2-2,2),round(ztop-low,2)]
 def fit(obs):
  # Pirate-style perspective fit, with centre fixed and soft loss for distorted tips.
  xyz=np.array([[0,0,0],[417,192*W,15],[417,-192*W,15],[478,0,12],
