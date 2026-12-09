@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+[Trail reviews complete](handoff-2026-12-09-1601-trails-lane-flight-looks-approved.md). All concept looks approved. Next check ordinary equipment against the solo previews.
+
 [Current beta handoff](handoff-2026-12-08-0218-beta-lane-combo-chain-built-next-bots-skill-note.md)
 
 START HERE: Goal: a public beta that can reach the charts and go well. The combo chain is built to Alan's picks (6 s window, +25 more a fold up to +150, short-line list right of the aim, slams, money-counter count-up, telemetry); he said "it's looking good". Next: the how-it-works note for bots at the players' skill, for his OK before any code.

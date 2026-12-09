@@ -172,3 +172,4 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-12-08: [Combo chain: 6 seconds, folds only, each fold pays 25 more up to 150](2026-12-08-combo-chain-6s-doubling.md)
 - 2026-12-08: [Bots at the players' skill: a pilot rating from every fight, bots a little below the room](2026-12-08-bots-at-players-skill.md)
 - 2026-12-08: [Room liveliness: the seated kids are never still](2026-12-08-room-liveliness.md)
+- 2026-12-09: [Approved trail appearances in flight](2026-12-09-trail-flight-looks.md)
