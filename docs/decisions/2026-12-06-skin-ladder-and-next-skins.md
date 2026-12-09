@@ -636,6 +636,10 @@
   blossom in Blender (`.planning/skins/trails/pieces/`, 76 to 336 triangles; flowers carry their colours, the rest take
   the game's colour); Codex's trail job built the cow and the beam ring in `tools/art/trail_pieces.py`. On the cow:
   "It just needs to be recognizable as a cow." Not uploaded.
+- **The Pirate trail's coin is a real coin (Alan, 2026-12-09):** "The coin isn't a plain gold disc ... It looks like a
+  coin ... It also needs to have like the shines." Built: raised rim, sunken face, ridged edge, 320 triangles
+  (`.planning/skins/trails/pieces/coin.fbx`, `coin-shine.png`); in the game a metal finish and Roblox's sparkles give
+  the shine. "Yes, it's good."
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
