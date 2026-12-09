@@ -8,11 +8,11 @@ START HERE: Goal: a public beta that can reach the charts and go well. Built and
 
 Previous: [handoff-2026-12-08-0218-beta-lane-combo-chain-built-next-bots-skill-note.md](handoff-2026-12-08-0218-beta-lane-combo-chain-built-next-bots-skill-note.md)
 
-[Current skins handoff](handoff-2026-12-09-1531-skins-lane-dragon-and-crane-guns-in-fire-shot-built.md)
+[Current skins handoff](handoff-2026-12-09-1713-skins-lane-dragon-flaps-hovers-approved-saved-to-first-fold.md)
 
-START HERE (skins). Rocket Smoke v2 is approved (thick white plume) and built as `src/client/RocketSmoke.luau`, not yet switched on. The Dragon now carries hatchlings under its wings and the Crane paper blossoms in place of the plane's guns (models uploaded), and the Dragon's shots are drawn as fire from the hatchlings' mouths. Next: Alan looks at both in the test copy and names fixes; none of it has had his eyes since his one correction. Then the Crane's shot, the hover, and the four new Mythicals. Holds: uploads, products, place saves, publishing, each design.
+START HERE (skins). The Dragon is done and approved by Alan: hatchlings hover, fireballs shed embers and end in smoke, the Dragon's and hatchlings' wings flap (boned models uploaded), and no weapon's shot is drawn behind the plane any more. All of it is in the First Fold place, saved as version 1629, not published. Next: the Crane's themed shot, beats to Alan first.
 
-Previous (skins) [Rocket Smoke v2 approved](handoff-2026-12-09-0500-skins-lane-rocket-smoke-v2-approved.md)
+Previous (skins) [Dragon and Crane guns in, fire shot built](handoff-2026-12-09-1531-skins-lane-dragon-and-crane-guns-in-fire-shot-built.md)
 
 Second-map lane (side session) -> handoff-2026-12-06-0212-second-map-lane-tripo-references-done.md
 ★ START HERE (second map): every lab piece has its route and all Tripo references are made (Tripo done, 3,720 credits left; Alan cancelling). Next: ask Alan the next step (how-it-works notes for fog, hamster and tubes, cradle, extinguisher, fans; or building). Holds: uploads, place saves, Studio, inserting store models, new mechanics, more Codex/Tripo spend.
