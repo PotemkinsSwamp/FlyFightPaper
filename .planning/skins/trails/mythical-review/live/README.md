@@ -22,7 +22,7 @@ Alan approved Graffiti on 2026-12-09 in the [player view](graffiti-chase.png) an
 
 ## Repeat in Studio
 
-Treasure Path is awaiting review in the [player view](map-chase.png) and [detail](map-detail.png). The [concept](../../concepts/map_path.png) uses a winding ink route over parchment dust. Every sixth mark uses the existing red X mesh.
+Treasure Path is awaiting review in the [player view](map-chase.png) and [detail](map-detail.png). The [concept](../../concepts/map_path.png) uses a winding ink route over parchment dust. The dashes are solid brown bars. Every sixth mark uses the existing red X mesh thickened and tumbling slowly on its own axis.
 
 Start private solo Play in FlyFightPaper. The preview launcher removes bots and stops replacements in this Play session only. Stop Play to restore normal matches. From the repo root run
 `python .planning/skins/trails/mythical-review/live/preview.py ufo STUDIO_ID`

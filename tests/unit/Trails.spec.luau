@@ -131,9 +131,13 @@ function Spec.run()
 			task.wait()
 		end
 		local mark = assert(effect.ink.cross[1])
-		local before = mark.Position
+		local before, up = mark.Position, mark.CFrame.UpVector
+		local dash = effect.ink.dash[1]
+		assert(dash.Size.Y >= dash.Size.X*0.95 and dash.Size.Z > dash.Size.X)
+		assert(mark.Size.Y > mark.Size.X*0.18)
 		preview:step(1/15, camera)
 		assert(#effect.ink.dash > 6 and mark.Position ~= before)
+		assert((mark.CFrame.UpVector - up).Magnitude > 0.001)
 		effect.shapes = original
 		preview:destroy()
 		assert(mark.Parent == nil)

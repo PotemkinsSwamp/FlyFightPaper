@@ -500,7 +500,8 @@ local function ink(s, now, eye)
 	local path = s.route
 	local scale = s.mapScale
 	local pitch = 1.65 * scale
-	local phase = (now - s.start) * 3.7
+	local marksPerSecond = 3.7
+	local phase = (now - s.start) * marksPerSecond
 	local d = (phase % 1) * pitch
 	local index = -math.floor(phase)
 	local used = {dash = 0, cross = 0}
@@ -532,8 +533,19 @@ local function ink(s, now, eye)
 				local k = a.k + (b.k-a.k)*t
 				local opacity = smooth(k*36) * (1-smooth((k-0.46)/0.54))
 				if eye then opacity *= smooth(((p-eye).Magnitude-3)/6) end
-				part.Size = (if cross then shape.unit*1.55 else Vector3.new(0.32,0.06,0.96))*scale
-				part.CFrame = CFrame.lookAlong(p + up*0.17*scale, -delta, up)
+				local pose = CFrame.lookAlong(p + up*0.17*scale, -delta, up)
+				if cross then
+					-- Follow the mark's birth index, since pool slots shift at every new X.
+					local age = (phase + index) / marksPerSecond
+					local seed = index / 6 * 2.4
+					local axis = Vector3.new(0.65*math.cos(seed), 0.45, math.sin(seed)).Unit
+					local turn = CFrame.fromAxisAngle(axis, age * 0.82)
+					pose *= turn * CFrame.Angles(0.44, 0.16*math.sin(seed), 0.42*math.cos(seed))
+					part.Size = Vector3.new(shape.unit.X*1.55, 0.32, shape.unit.Z*1.55)*scale
+				else
+					part.Size = Vector3.new(0.32, 0.32, 0.96)*scale
+				end
+				part.CFrame = pose
 				part.Transparency = 1-opacity
 			end
 			index += 1
