@@ -640,6 +640,14 @@
   coin ... It also needs to have like the shines." Built: raised rim, sunken face, ridged edge, 320 triangles
   (`.planning/skins/trails/pieces/coin.fbx`, `coin-shine.png`); in the game a metal finish and Roblox's sparkles give
   the shine. "Yes, it's good."
+- **The eleven trails go straight into the game, no videos (Alan, 2026-12-09):** "You don't need to make a video. Just
+  make the trails." Claude wrote their rows into `config/trails.json` from the concept pictures (Rocket Smoke, Pollen
+  Bloom, Steam and Bolts, Pirate Gold, Cherry Petals, Spray Paint, Treasure Path, Volcano, Tie-Dye, Doodles, Falling
+  Leaves; names are Claude's picks) and the catalog rows into `config/looks.json`. Claude's calls, his to reverse: the
+  four Legendary trails stay unsold until their skins are in the game; Commons and Rares are sold like the others. Eight
+  new pieces (daisy, blossom, bolt, nut, coin, red X, doodle heart, leaf) sit in `meshes` at 0, so they are not drawn
+  until uploaded; smoke, sparkles and plain shapes draw now. Not yet seen in Studio. The four Mythical trails need new
+  drawing code (Codex's preview uses patterns the game does not have) and wait for Codex's job.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

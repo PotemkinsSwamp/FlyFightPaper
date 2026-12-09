@@ -98,6 +98,16 @@ def coin(bm, n=20):                              # a gold coin: raised rim, sunk
         c = bm.verts.new((0, 0, z * 0.9))
         for i in range(n): bm.faces.new((c, ring[(i + 1) % n], ring[i]) if z > 0 else (c, ring[i], ring[(i + 1) % n]))
 
+def x_mark(bm):                                  # the treasure map's red X: two flat painted strokes, lying flat
+    for a in (math.pi / 4, -math.pi / 4):
+        before = set(bm.verts)
+        prism(bm, [(-0.5, -0.09), (0.5, -0.09), (0.5, 0.09), (-0.5, 0.09)], -0.02 if a > 0 else 0.0, 0.0 if a > 0 else 0.02)
+        bmesh.ops.rotate(bm, verts=list(set(bm.verts) - before), cent=(0, 0, 0), matrix=Matrix.Rotation(a, 3, "Z"))
+
+def heart(bm):                                    # the doodle heart: the game's own folded heart from trail_pieces.py
+    import sys; sys.path.insert(0, str(HERE.parents[3] / "tools/art")); import trail_pieces
+    trail_pieces.heart(bm)
+
 def daisy(bm): flower(bm, 8, 0.5, 0.15, 0.10)
 def blossom(bm): flower(bm, 5, 0.5, 0.36, 0.14)
 
@@ -106,6 +116,8 @@ PIECES = [  # name, builder, render colours (petal or plain, centre), plain shap
     ("nut", nut, [(0.62, 0.64, 0.68)], True),
     ("leaf", leaf, [(0.30, 0.62, 0.20)], True),
     ("coin", coin, [(1.0, 0.76, 0.22)], True),
+    ("x_mark", x_mark, [(0.82, 0.16, 0.12)], True),
+    ("heart", heart, [(0.33, 0.33, 0.36)], True),
     ("daisy", daisy, [(0.97, 0.97, 0.95), (1.0, 0.80, 0.15)], False),
     ("blossom", blossom, [(1.0, 0.62, 0.78), (1.0, 0.85, 0.25)], False),
 ]
@@ -141,12 +153,12 @@ for row, (name, *_rest) in enumerate(PIECES):
         ob = bpy.data.objects.new(name, meshes[name]); ob.scale = (0.22,) * 3
         ob.location = (5.9 + 0.32 * k, -1.4 * row + 0.12 * (k % 2), 0); ob.rotation_euler = views[2 + k % 2]
         sc.collection.objects.link(ob)
-cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); cam.data.type = "ORTHO"; cam.data.ortho_scale = 11.5
+cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); cam.data.type = "ORTHO"; cam.data.ortho_scale = 15.5
 cam.location = (3.2, -1.4 * (len(PIECES) - 1) / 2, 10); sc.collection.objects.link(cam); sc.camera = cam
 sc.render.engine = "BLENDER_WORKBENCH"; sh = sc.display.shading
 sh.light, sh.color_type, sh.show_object_outline, sh.show_cavity, sh.show_shadows = "STUDIO", "MATERIAL", True, True, False
 sc.world = bpy.data.worlds.new("w"); sc.world.color = (0.55, 0.75, 0.95); sc.view_settings.view_transform = "Standard"
-sc.render.resolution_x, sc.render.resolution_y = 1600, 1000
+sc.render.resolution_x, sc.render.resolution_y = 1600, 1320
 sc.render.filepath = str(HERE / "pieces-for-alan.png"); bpy.ops.render.render(write_still=True)
 
 # The coin's shine: polished gold in a lit sky, tumbling in a little row, with a few star glints.

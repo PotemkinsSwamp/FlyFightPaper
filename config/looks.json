@@ -64,7 +64,18 @@
     { "id": "silver_chaff", "name": "Cloaking Wake", "tier": "legendary", "price_tier": "legendary_trail", "sold": true },
     { "id": "photo_finish", "name": "Photo Finish", "tier": "legendary", "price_tier": "legendary_trail", "sold": true },
     { "id": "dragon_embers", "name": "Dragon Embers", "tier": "mythical", "sold": false },
-    { "id": "folded_petals", "name": "Folded Petals", "tier": "mythical", "sold": false }
+    { "id": "folded_petals", "name": "Folded Petals", "tier": "mythical", "sold": false },
+    { "id": "rocket_smoke", "name": "Rocket Smoke", "tier": "legendary", "price_tier": "legendary_trail", "sold": false },
+    { "id": "pollen_bloom", "name": "Pollen Bloom", "tier": "legendary", "price_tier": "legendary_trail", "sold": false },
+    { "id": "steam_bolts", "name": "Steam and Bolts", "tier": "legendary", "price_tier": "legendary_trail", "sold": false },
+    { "id": "coin_spray", "name": "Pirate Gold", "tier": "legendary", "price_tier": "legendary_trail", "sold": false },
+    { "id": "cherry_petals", "name": "Cherry Petals", "tier": "rare", "price_tier": "rare_trail", "sold": true },
+    { "id": "spray_paint", "name": "Spray Paint", "tier": "rare", "price_tier": "rare_trail", "sold": true },
+    { "id": "map_path", "name": "Treasure Path", "tier": "rare", "price_tier": "rare_trail", "sold": true },
+    { "id": "volcano", "name": "Volcano", "tier": "rare", "price_tier": "rare_trail", "sold": true },
+    { "id": "dye_swirl", "name": "Tie-Dye", "tier": "common", "sold": true },
+    { "id": "doodle_line", "name": "Doodles", "tier": "common", "sold": true },
+    { "id": "leaf_flutter", "name": "Falling Leaves", "tier": "common", "sold": true }
   ],
   "duplicate_refund_percent": 5,
   "chests": [
