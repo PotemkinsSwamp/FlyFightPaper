@@ -2060,3 +2060,13 @@ Back to [HOME](../HOME.md)
   said so. He may be in Play there: ask before stopping it, and say "leave it in Edit until I say saved". After the
   copy, six tests failed there that pass in the test copy (the Legendaries' and the Ninja's precise hit hulls, and
   CombatRules' wing-corner shot): none is a file this lane touched; not looked into.
+- **A themed shot at flight speed (2026-12-09, the Crane's petals).** A shot crosses the screen in a few frames, so
+  its own shape cannot be followed by eye: what reads is the line of specks it sheds. Tiny unlit specks vanish; big lit
+  white ones read as "snowballs" (Alan); slivers a third of a stud long in the skin's own colours read. Give every beat
+  the skin's colours, the muzzle flash included: a neon ball reads as "a burst of energy" on any skin.
+- **Checking a shot on film (2026-12-09).** `video_capture` starts seconds before the plane flies: cut a strip at two
+  frames a second first, find the frames where the ammo bar drops, then cut the close frames from there. Frames from
+  after the firing stopped look like "nothing is drawn".
+- **Size steps under a fifth cannot be seen (2026-12-09).** The Crane's flower at 0.7, 0.85 and 1 by weapon weight:
+  "it doesn't make the flower bigger". 0.5, 0.75 and 1 was a yes. Measure the parts before guessing at a bug: the sizes
+  were changing all along.
