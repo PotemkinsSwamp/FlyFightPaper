@@ -631,6 +631,10 @@
   was redrawn as blotches of dye blooming like dye in water and passed ("Yes, it's good"; `dye_swirl.png`; the rainbow kept as
   `dye_swirl-rainbow.png`). New small 3D models these trails need (Claude's count): bolt and nut (Mech), spring flower
   (Bumblebee), leaf (Leaves), ring and cow (UFO); coins are plain gold discs, the rest reuse existing pieces.
+- **The new trail pieces pass (Alan, 2026-12-09: "Yes, they're good").** Claude built the bolt, nut, leaf, daisy and
+  blossom in Blender (`.planning/skins/trails/pieces/`, 76 to 336 triangles; flowers carry their colours, the rest take
+  the game's colour); Codex's trail job built the cow and the beam ring in `tools/art/trail_pieces.py`. On the cow:
+  "It just needs to be recognizable as a cow." Not uploaded.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
