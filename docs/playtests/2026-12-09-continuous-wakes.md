@@ -11,3 +11,5 @@ Alan approved Cherry Petals with more petals and a thicker pink-to-white haze at
 Alan approved Graffiti with five spray bands and matching drops in solo flight.
 
 Alan approved Treasure Path with the thin marks spiraling together around the dust. For Volcano he asked for heavier black ash with fire streaks and meteors emerging from it. The revised plume is waiting for his flight check. Before that revision, short solo samples measured about 15 FPS both at the desk and in flight. Full-match speed is still unknown.
+
+Alan said the first dark plume looked like cloth. The next solo preview uses overlapping round clouds with soft edges, fire through the middle and rocks emerging through the soot. The player and side views were checked in Studio. Alan has not signed off on this revision.

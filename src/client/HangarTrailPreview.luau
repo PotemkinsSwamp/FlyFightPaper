@@ -234,7 +234,7 @@ function Preview:step(dt, camera)
 	self.clock += math.min(self.elapsed, 0.1)
 	self.elapsed = 0
 	local now = self.clock
-	if self.effect then Legendary.step(self.effect, now, self.frame, 1) end
+	if self.effect then Legendary.step(self.effect, now, self.frame, 1, camera.CFrame.Position) end
 	for _, row in self.rows do
 		-- Fill over the first few frames, with staggered ages. Even cold card changes leave input responsive.
 		if row.nextSlot <= row.count and (Trails.pictures[row.spec.model] or Trails.meshShapes[row.spec.model]) then

@@ -342,7 +342,7 @@ local function paintSection(s, i, frame, k, now, width, fade)
 	end
 end
 
--- A seamless moving ash texture breaks up the silhouette without emitting smoke balls.
+-- Fine turbulence breaks up each cloud surface.
 local ashImage
 local function ashMask(service)
 	if ashImage then return ashImage end
@@ -360,7 +360,7 @@ local function ashMask(service)
 				n += amp*math.noise(x*f/27, 2.4*f*math.cos(a), 2.4*f*math.sin(a))
 				amp *= 0.55
 			end
-			buffer.writeu8(pixels, 4*(y*size.X+x)+3, math.floor(255*smooth(0.56+n)))
+			buffer.writeu8(pixels, 4*(y*size.X+x)+3, math.floor(255*smooth(0.65+n*0.95)))
 		end
 	end
 	image:WritePixelsBuffer(Vector2.zero, size, pixels)
@@ -374,35 +374,111 @@ local function lavaTint(k, weight)
 	return coal:Lerp(ember, smooth(heat*1.6)):Lerp(gold, heat^4)
 end
 
-local function lavaSection(s, i, frame, k, now, fade)
-	local radius = (0.9 + 2.25*smooth(k*7) + 1.65*k)*s.lavaScale
-	local flow = 28*k-3.8*now
-	for layer, rows in s.slices do
-		local row = rows[i]
-		local a = layer*math.pi/PLANES + 0.42*math.sin(7*k-now)
-		local dir = Vector3.new(math.cos(a), math.sin(a), 0)
-		-- Broad overlapping sheets of soot share a continuous centre. Only
-		-- three carry fire, each along a winding seam that cools downstream.
-		local burning = layer%2 == 0
-		local billow = math.sin(flow+layer) + 0.45*math.sin(1.9*flow-layer)
-		local width = radius*(1+0.16*billow)
-		local drift = Vector3.new(math.sin(flow*0.63+layer),math.cos(0.81*flow-layer),0)
-		local shift = drift*width*(if burning then 0.36 else 0.19)
-		local heat = 0.84+0.16*math.sin(flow*1.7+layer*1.2)
-		for j = 1, #profile do
-			local u = (j-5)/4
-			local x = if burning and math.abs(u)==0.25 then u*0.48 else u
-			s.mesh:SetPosition(row[j], frame * (shift+dir*width*x))
-			if j == 5 and burning then
-				s.mesh:SetColor(row.tint[j], lavaTint(k, heat+0.28*(1-smooth(k/0.17))))
+-- The ash is a moving bank of overlapping, rounded lobes. Each has a
+-- turbulent skin, a soft silhouette and a hot inward side facing the fire.
+local LOBES, SIDES, RINGS = 48, 9, 6
+local function addBillows(s)
+	local mesh = s.mesh
+	s.billows = {}
+	for i = 1, LOBES do
+		local lobe = {}
+		s.billows[i] = lobe
+		local function vertex(n, u, v)
+			local rough = math.noise(n.X*2+i, n.Y*2, n.Z*2)
+			local q = {n=n, offset=n*(1+0.28*rough), rough=rough,
+				id=mesh:AddVertex(n), tint=mesh:AddColor(coal,0)}
+			if s.mask then q.uv = mesh:AddUV(Vector2.new(u*0.93, v*0.32+i*0.21)) end
+			table.insert(lobe,q)
+			return q
+		end
+		local function face(a,b,c)
+			local id = mesh:AddTriangle(a.id,b.id,c.id)
+			mesh:SetFaceColors(id,{a.tint,b.tint,c.tint})
+			if s.mask then mesh:SetFaceUVs(id,{a.uv,b.uv,c.uv}) end
+		end
+		local top = vertex(Vector3.yAxis,0.5,0)
+		local bottom = vertex(-Vector3.yAxis,0.5,1)
+		local previous
+		for r = 1,RINGS-1 do
+			local ring = {}
+			local lat = math.pi*r/RINGS
+			for j = 0,SIDES do
+				local a = 2*math.pi*j/SIDES
+				local n = Vector3.new(math.sin(lat)*math.cos(a),math.cos(lat),math.sin(lat)*math.sin(a))
+				ring[j] = vertex(n,j/SIDES,r/RINGS)
+				if j > 0 then
+					if previous then
+						face(previous[j-1],previous[j],ring[j])
+						face(previous[j-1],ring[j],ring[j-1])
+					else
+						face(top,ring[j],ring[j-1])
+					end
+					if r == RINGS-1 then face(bottom,ring[j-1],ring[j]) end
+				end
 			end
-			s.mesh:SetColorAlpha(row.tint[j], fade^0.44 * (1-u^4) * 0.94)
-			if s.mask then
-				s.mesh:SetUV(row.uv[j], Vector2.new(0.5+0.49*u, 1.8*k-(now*0.48 % 1)+layer*0.17))
+			previous = ring
+		end
+	end
+end
+
+local ashLight = Color3.fromRGB(67,62,64)
+local function billows(s,now,frame,eye)
+	local mesh = s.mesh
+	local elapsed = now-s.start
+	local camera = eye or (frame * Vector3.new(0,12,18))
+	for i,lobe in s.billows do
+		local phase = elapsed/2.3 + (i-1)/LOBES
+		local k = phase%1
+		local seed = i*2.39996 + math.floor(phase)*1.7
+		local opacity = smooth(k/0.06)*(1-smooth((k-0.45)/0.55))
+		if not s.previewSpeed then opacity *= smooth((elapsed-k*2.3)/0.12) end
+		local f = past(s,now-k*DURATION)
+		local swell = (0.55+1.1*smooth(k/0.23)+0.7*k)*s.lavaScale
+		local size = swell*(1.03+0.23*math.sin(seed*3.2))
+		local a = seed+0.55*math.sin(4*k+seed)
+		local outward = f.RightVector*math.cos(a)+f.UpVector*math.sin(a)
+		local centre = f.Position + outward*swell*(0.68+0.27*math.sin(seed*2))
+		local view = camera-centre
+		if eye and not s.previewSpeed then opacity *= smooth((view.Magnitude-4)/10) end
+		local roll = f.Rotation*CFrame.Angles(k*2,seed+k,seed+2*k)
+		local localPose = frame:ToObjectSpace(CFrame.new(centre)*roll)
+		local sight = roll:VectorToObjectSpace(view/math.max(view.Magnitude,0.01))
+		local inward = roll:VectorToObjectSpace(-outward)
+		local light = roll:VectorToObjectSpace(Vector3.new(-0.35,0.84,-0.41))
+		local heat = (1-smooth(k/0.53))*(0.65+0.35*math.sin(seed))
+		for _,v in lobe do
+			local facing = v.n:Dot(sight)
+			local alpha = opacity*smooth((facing-0.05)/0.89)
+			mesh:SetColorAlpha(v.tint,alpha)
+			mesh:SetPosition(v.id,localPose*(v.offset*size))
+			if alpha > 0 then
+				local shade = smooth(0.35+0.51*v.n:Dot(light)+v.rough*0.52)
+				local hot = 0.66*heat*smooth((v.n:Dot(inward)+0.12+v.rough*0.4)/0.87)
+				mesh:SetColor(v.tint,coal:Lerp(ashLight,shade):Lerp(ember,hot))
 			end
 		end
 	end
 end
+
+-- Narrow streams of fire remain visible through gaps between the clouds.
+local function lavaSection(s,i,frame,k,now,fade)
+	local flow = 22*k-3.8*now
+	for layer,rows in s.slices do
+		local row = rows[i]
+		local a = layer*math.pi/3 + 0.5*math.sin(7*k-now)
+		local dir = Vector3.new(math.cos(a),math.sin(a),0)
+		local shift = Vector3.new(math.sin(flow+layer*2),math.cos(flow*0.8+layer),0)
+		local width = (0.46+0.45*math.sin(flow+layer)^2)*s.lavaScale
+		for j,weight in profile do
+			s.mesh:SetPosition(row[j],frame*(shift*0.44*s.lavaScale+dir*width*((j-5)/4)))
+			s.mesh:SetColorAlpha(row.tint[j],fade*weight*(1-smooth(k/0.63)))
+			if s.mask then
+				s.mesh:SetUV(row.uv[j],Vector2.new((j-1)/8,1.8*k-(now*0.48%1)+layer*0.17))
+			end
+		end
+	end
+end
+
 
 local function cinderPart(s, name, material, tint, class)
 	local p = Instance.new(class or "Part")
@@ -414,7 +490,7 @@ end
 
 local function meteorPoint(s, now, k, angle, reach)
 	local f = past(s, now-k*DURATION)
-	local arc = (1-(1-k)^9)*(1-k)*1.36*reach
+	local arc = (1-(1-k)^9)*(1-k)*1.36*reach*smooth(k/0.09)
 	return f * (Vector3.new(math.cos(angle)*arc, math.sin(angle)*arc-1.7*k*k, 0)*s.lavaScale)
 end
 
@@ -491,7 +567,7 @@ local function buildSurface(s, first, last, foam)
 				if s.palette then
 					tint = s.palette[math.ceil(layer / 2)]
 				elseif s.rocks then
-					tint = coal:Lerp(Color3.fromRGB(54,48,51), (1-weight)*0.66)
+					tint = ember:Lerp(gold,weight*(1-smooth(i/STATIONS/0.45))):Lerp(Color3.new(),0.23)
 				elseif s.kind == "map" then
 					tint = Color3.fromRGB(222,151,72):Lerp(Color3.fromRGB(255,224,158),weight)
 				elseif s.kind == "blossom" then
@@ -515,6 +591,7 @@ local function buildSurface(s, first, last, foam)
 			end
 		end
 	end
+	if s.rocks then addBillows(s) end
 	local part = service:CreateMeshPartAsync(Content.fromObject(mesh), {CollisionFidelity = Enum.CollisionFidelity.Box})
 	if not s.anchor.Parent then part:Destroy(); return end
 	part.Name = if s.kind == "map" then "Parchment" elseif s.kind == "sea" then "SeaWake" elseif s.kind == "blossom" then "PetalHaze" else "PollenPlume"
@@ -535,7 +612,8 @@ local function buildSurface(s, first, last, foam)
 		end
 		if s.rocks then part.Name = "VolcanicAsh" end
 		if s.route or s.rocks then
-			part.Material = Enum.Material.SmoothPlastic
+			-- Ash has baked diffuse shading. Suppress glossy reflections on the clouds.
+			part.Material = if s.rocks then Enum.Material.Neon else Enum.Material.SmoothPlastic
 			if s.mask then part.TextureContent = Content.fromObject(s.mask) end
 		end
 		s.volume = part
@@ -549,7 +627,7 @@ local function buildVolume(s)
 		buildSurface(s, 4, 6, true)
 		if s.anchor.Parent then buildSurface(s, 1, 3, false) end
 	else
-		buildSurface(s, 1, if s.route then 3 elseif s.palette then #s.palette * 2 else PLANES, false)
+		buildSurface(s, 1, if s.route or s.rocks then 3 elseif s.palette then #s.palette * 2 else PLANES, false)
 	end
 end
 
@@ -681,7 +759,10 @@ local function volume(s, now, frame)
 		if now < (s.nextBend or 0) then return end
 		s.nextBend = now + 1 / 20
 	end
-	if s.volume then s.volume.CFrame = frame end
+	if s.volume then
+		s.volume.CFrame = frame
+		if s.rocks then billows(s,now,frame,eye or s.previewEye) end
+	end
 	if s.foam then s.foam.CFrame = frame end
 	local last, width, opacity, previousRight
 	for i = 0, STATIONS do
@@ -813,12 +894,13 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette)
 	return s
 end
 
-function Effects.step(s, now, frame, growth)
+function Effects.step(s, now, frame, growth, previewEye)
 	if s.previewSpeed then s.now, s.frame = now, frame else remember(s, now, frame, growth) end
 	if s.kind == "shark_jet" then jaws(s, now)
 	elseif s.kind == "grinding_sparks" then sparks(s, now)
 	elseif s.kind == "cloak" then cloak(s, now)
 	elseif s.rocks then
+		s.previewEye = previewEye
 		volume(s,now,frame)
 		meteors(s,now,not s.previewSpeed and workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position)
 	elseif s.route or s.kind == "pollen" or s.kind == "sea" or s.kind == "blossom" or s.palette then volume(s, now, frame) end
