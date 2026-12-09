@@ -618,6 +618,13 @@
   - **Rule for every trail:** it must not plume out, grow too big or reach too far back: "If you're chasing a plane and
     you're right behind them, it actually makes it hard to see them and aim." A trail that hides its plane is an
     unfair advantage. Every trail preview gets a view from a plane chasing right behind.
+- **The four Mythical trails' beats are a yes (Alan, 2026-12-09: "Yes, all four").** Pixel Burst (a cyan line, big
+  cubes in turn magenta, cyan, yellow that split twice and blink out), Beam Rings (green haze and widening rings; a tiny
+  cow about every 3 seconds, fading in, keeping up, fading out), Shard Dust (cyan-to-violet mist, small rough chips
+  that tumble and glint once), Spirit Wake (curling teal-green smoke from between the tail strips, flame-shaped wisps
+  peeling off). Trail cubes and chips must not look like the Pixel Invader's and Crystal Jet's shots. Preview
+  prompt he pastes: `.planning/skins/trails/codex-mythical-trails-prompt.md` (adds a close-chaser shot with a
+  pass mark of 75% of the skin visible, Claude's number).
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
