@@ -8,7 +8,7 @@ Previous: [handoff-2026-12-07-2354-beta-lane-free-chest-built-next-combo-chain-n
 
 [Current skins handoff](handoff-2026-12-09-0027-skins-lane-six-mythicals-dragon-and-crane-gun-pictures.md)
 
-START HERE (skins). Six Mythicals; four built in Blender and taken (Pixel Invader, UFO, Crystal Jet, Phantom), nothing uploaded. Get Alan's verdict on two gun concept pictures: hatchlings under the Dragon's wings (.planning/skins/dragon/gun/hatchlings/concept.png) and paper blossoms under the Crane's (.planning/skins/crane/gun/concept/concept.png). Then three small gun jobs for Codex.
+START HERE (skins). Six Mythicals; four built in Blender and taken (Pixel Invader, UFO, Crystal Jet, Phantom), nothing uploaded. After the handoff Alan sent the Dragon's hatchling to Codex as a lightweight copy (.planning/skins/dragon/gun/codex-hatchling-prompt.md); review its page when he brings it. Still open: his verdict on the Crane's blossoms and where shots leave from. The two gun concept pictures: hatchlings under the Dragon's wings (.planning/skins/dragon/gun/hatchlings/concept.png) and paper blossoms under the Crane's (.planning/skins/crane/gun/concept/concept.png). Then three small gun jobs for Codex.
 
 Previous (skins) [Crystal Jet taken, Phantom design picked](handoff-2026-12-08-1552-skins-lane-crystal-jet-taken-phantom-design-picked.md)
 

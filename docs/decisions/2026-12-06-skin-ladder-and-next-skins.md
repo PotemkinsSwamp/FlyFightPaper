@@ -566,6 +566,12 @@
   under each wing, three sizes by the weapon's weight, the shot leaves from the hatchling. Still open: whether shots
   leave from the themed gun's spot or from where the plane's guns sit today (Claude recommends the themed gun's
   spot). Concept pictures: `.planning/skins/dragon/gun/hatchlings/`, `.planning/skins/crane/gun/concept/`.
+- **The Dragon's hatchling is a lightweight copy (Alan, 2026-12-09):** "ok lets get codex to make a lightweight
+  model." Who does what: Codex makes one rigid copy of the shipped Dragon at 400 to 600 triangles with a 256 colour
+  picture (Claude's numbers; four full Dragons under one plane would be far too heavy and the detail cannot be seen
+  at a fifth of the size); the spots under the wings, the three sizes, the hover with inertia and the fireball shot
+  are Roblox work, Claude's, later with the other Mythical guns. Prompt:
+  `.planning/skins/dragon/gun/codex-hatchling-prompt.md`.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
