@@ -1,0 +1,24 @@
+{
+  "path": "operations/9bf5314a-3f7a-4717-81fe-3aabe182e2c4",
+  "operationId": "9bf5314a-3f7a-4717-81fe-3aabe182e2c4",
+  "done": true,
+  "response": {
+    "path": "assets/95576048538939",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-09T08:18:33.751Z",
+    "assetId": "95576048538939",
+    "displayName": "FFP trail coin",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Model",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Approved"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

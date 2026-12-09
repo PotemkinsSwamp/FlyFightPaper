@@ -1,0 +1,24 @@
+{
+  "path": "operations/1f1756af-234e-40b9-9a23-26996ddee1ca",
+  "operationId": "1f1756af-234e-40b9-9a23-26996ddee1ca",
+  "done": true,
+  "response": {
+    "path": "assets/94059100755290",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-09T08:18:11.093Z",
+    "assetId": "94059100755290",
+    "displayName": "FFP trail daisy",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Model",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Approved"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

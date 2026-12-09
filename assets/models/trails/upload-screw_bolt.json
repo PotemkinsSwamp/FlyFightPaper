@@ -1,0 +1,24 @@
+{
+  "path": "operations/f0eec7dc-d13b-466e-b571-291e9c7c7bb7",
+  "operationId": "f0eec7dc-d13b-466e-b571-291e9c7c7bb7",
+  "done": true,
+  "response": {
+    "path": "assets/74330499584547",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-09T08:18:22.459Z",
+    "assetId": "74330499584547",
+    "displayName": "FFP trail screw_bolt",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Model",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Approved"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}
