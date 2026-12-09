@@ -2042,3 +2042,10 @@ Back to [HOME](../HOME.md)
   Seen from the chase camera's height a sweep and a flap look alike, so two films went to Alan wrong and a reviewer
   passed the first. Turn about the world axis you mean (the chord), converted into the bone's frame, and look at one
   up frame and one down frame from straight behind, level, before anything is shown.
+- **Anything drawn where a shot starts must start at the gun and move with the plane (2026-12-09).** The plane flies
+  about 2 studs a frame and a pellet 25. A tracer streak given its full 24 studs on the first frame reached back
+  through the plane; a pooled picture parented before its first CFrame showed for a frame where it was last used; a
+  particle left standing was behind the plane a tenth of a second later. Measure it, do not eyeball it: a render-step
+  probe that counts frames with any `ShotVisual` (or its `StreakEnd`) behind the plane's Root found 36 in 237 before
+  and 0 after. Roblox also drops every particle an emitter is asked for in a frame at the emitter's last spot of that
+  frame, so a fast shot's trail needs a pool of emitters, each used once a frame.

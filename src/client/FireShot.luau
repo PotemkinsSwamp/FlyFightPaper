@@ -1,8 +1,8 @@
 -- The Dragon's themed shot (Alan's four beats, 2026-12-09), for any skin whose gun says shot = "fire" in
 -- config/skin-shapes.json: (1) a flash of fire in the hatchling's mouth, (2) a small fireball the size of the real
 -- shot, white-hot in the middle and orange outside, (3) a short flame tail thinning to nothing, (4) a pop of sparks
--- where it ends. Added the same day, after he flew it: (5) tiny black embers shed behind the fireball, each staying
--- where it fell and gone in a third of a second, (6) a small grey puff of smoke where a fireball hits a plane or a
+-- where it ends. Added the same day, after he flew it: (5) tiny black embers shed behind the fireball, carried
+-- forward at the firing plane's speed (so they stay ahead of the mouths) and gone in a third of a second, (6) a small grey puff of smoke where a fireball hits a plane or a
 -- wall (none when it only runs out of range). The fire is 3D glowing shapes; the embers and smoke are particles
 -- (Roblox's own, as the Eraser's smoke is). On this screen only. The shot itself (path, speed, damage, hits) stays
 -- CombatEffects' and the server's: this only draws over it.
@@ -43,7 +43,11 @@ local function free(b) b.CFrame = FAR; table.insert(spare, b) end
 -- One black speck at `position`. Roblox drops every particle an emitter is asked for in a frame at the one spot the
 -- emitter is in when the frame is drawn, and a pellet flies 25 studs a frame: so a pool of emitters, each used once a
 -- frame. ponytail: at most EMBER_POOL specks a frame over every fire shot; raise it if a sky full of Dragons thins out.
-local function ember(position)
+-- velocity: the firing plane's. A speck left standing in the air is overtaken by the plane that shed it within a
+-- tenth of a second and then hangs behind it (Alan, flying it: "why can I see the weapons shooting starting from
+-- behind and not coming from the hatchlings"), so each speck is thrown forward at the plane's own speed: it keeps its
+-- place ahead of the mouth while it fades.
+local function ember(position, velocity)
 	if emberBudget <= 0 then return end
 	emberBudget -= 1
 	emberTurn = emberTurn % EMBER_POOL + 1
@@ -56,16 +60,18 @@ local function ember(position)
 		e.Texture = "rbxasset://textures/particles/SquareParticle.png"
 		e.Color = ColorSequence.new(Color3.fromRGB(24, 20, 18))
 		e.LightEmission, e.LightInfluence = 0, 0 -- black in any light
-		e.Lifetime, e.Speed, e.SpreadAngle = NumberRange.new(0.25, 0.4), NumberRange.new(0, 1.5), Vector2.new(180, 180)
+		e.Lifetime, e.SpreadAngle, e.EmissionDirection = NumberRange.new(0.25, 0.4), Vector2.new(0.6, 0.6), Enum.NormalId.Front
 		e.Rotation, e.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-240, 240)
-		e.Acceleration, e.Drag = Vector3.new(0, -4, 0), 2
+		e.Acceleration = Vector3.new(0, -4, 0)
 		e.Size = NumberSequence.new(EMBER_SIZE, EMBER_SIZE * 0.3)
 		e.Transparency = fades(0, 0, 0.6)
 		e.Parent = a
 		a.Parent = workspace.Terrain
 		embers[emberTurn] = a
 	end
-	a.WorldPosition = position
+	local speed = velocity.Magnitude
+	a.WorldCFrame = if speed > 1 then CFrame.lookAt(position, position + velocity) else CFrame.new(position)
+	a.Embers.Speed = NumberRange.new(speed)
 	a.Embers:Emit(1)
 end
 
@@ -163,7 +169,9 @@ function FireShot.place(fire, position, look)
 		if count > 12 then -- a jump, not flight (a hitch, a homing shot's correction)
 			fire.shed = tail
 		else
-			for i = 1, count do ember(fire.shed + flown.Unit * (fire.gap * (i + rng:NextNumber(-0.4, 0.4))) + rng:NextUnitVector() * 0.4) end -- (loosely: not ruled dots)
+			local root = fire.shooter
+			local velocity = if root and root.Parent then root.AssemblyLinearVelocity else Vector3.zero
+			for i = 1, count do ember(fire.shed + flown.Unit * (fire.gap * (i + rng:NextNumber(-0.4, 0.4))) + rng:NextUnitVector() * 0.4, velocity) end -- (loosely: not ruled dots)
 			fire.shed = if count > 0 then fire.shed + flown.Unit * (fire.gap * count) else fire.shed or tail
 		end
 	end

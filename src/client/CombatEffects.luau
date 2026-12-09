@@ -223,16 +223,21 @@ function Effects.start(getPlane)
    part.Size=Aircraft.shotSize(weapon,missile,part:GetAttribute("OwnLook") and Aircraft.shotLook(weapon))
    if not part:GetAttribute("OwnLook") then part.Material=Enum.Material.SmoothPlastic;part.Color=Color3.new(1,1,1) end
   else part.Material=Enum.Material.Neon;part.Color=colors[weapon];part.Size=Vector3.new(.14,.14,4) end
-  part.Parent=folder
   local rotation=part:GetAttribute("EffectRotation") or CFrame.identity
   local length=math.clamp(speed*.018,8,24)
-  part.StreakEnd.Position=rotation:VectorToObjectSpace(Vector3.new(0,0,length))
+  -- The streak grows out of the gun (see the draw loop): at its full length from the first frame it reached back through
+  -- the plane and out behind it (Alan 2026-12-09: "why can I see the weapons shooting starting from behind"; measured on
+  -- a plain plane, one frame in seven had a streak 20 studs behind). A reused picture also starts at the gun, not
+  -- where its last shot ended.
+  part.StreakEnd.Position=Vector3.zero
+  part.CFrame=CFrame.lookAt(position,position+direction)*rotation
+  part.Parent=folder
   part.Streak.Color=ColorSequence.new(colors[weapon]);part.Streak.Enabled=true
   Audio.flight(part,weapon)
   local fire=FireShot.themed(shooter) and FireShot.new(math.max(2*(row and row.projectile_radius or .3),.5),shooter:FindFirstChild("Root")) or nil
   part.LocalTransparencyModifier=fire and 1 or 0 -- the weapon's own shot hides under the fire (pooled: set every time)
   if fire then part.Streak.Enabled=false end
-  active[id]={fire=fire,part=part,position=position,direction=direction,speed=speed,expires=expires,time=time,homing=missile,ballistic=row and not missile and row or nil,flown=0,wobble=row and row.wobble_studs or 0,enemy=enemy,fan=fan}
+  active[id]={fire=fire,part=part,length=length,rotation=rotation,position=position,direction=direction,speed=speed,expires=expires,time=time,homing=missile,ballistic=row and not missile and row or nil,flown=0,wobble=row and row.wobble_studs or 0,enemy=enemy,fan=fan}
  end
  local function hostile(ownerId)
   local mine=workspace.Planes:FindFirstChild(myId);local other=workspace.Planes:FindFirstChild(ownerId)
@@ -293,6 +298,10 @@ function Effects.start(getPlane)
     shot.last=position
     if shot.wobble and shot.wobble>0 then position+=CFrame.lookAt(Vector3.zero,shot.direction).RightVector*math.sin(elapsed*40)*shot.wobble end
     shot.part.CFrame=CFrame.lookAt(position,position+look)*(shot.part:GetAttribute("EffectRotation") or CFrame.identity)
+    if shot.length then -- the streak is never longer than the shot has flown since it was first drawn
+     shot.origin=shot.origin or position
+     shot.part.StreakEnd.Position=shot.rotation:VectorToObjectSpace(Vector3.new(0,0,math.min(shot.length,(position-shot.origin).Magnitude)))
+    end
     if shot.fire then FireShot.place(shot.fire,position,look) end
    end
   end
@@ -305,9 +314,10 @@ function Effects.start(getPlane)
    if (center-workspace.CurrentCamera.CFrame.Position).Magnitude<350+half.Magnitude then
     for i=1,3 do
      local part=acquire();if not part then break end
-     part.Material=Enum.Material.Neon;part.Color=fan.kind=="upward" and Color3.fromRGB(150,235,245) or Color3.fromRGB(235,245,255);part.Transparency=.55;part.Size=Vector3.new(.12,.12,4);part.Parent=folder
+     part.Material=Enum.Material.Neon;part.Color=fan.kind=="upward" and Color3.fromRGB(150,235,245) or Color3.fromRGB(235,245,255);part.Transparency=.55;part.Size=Vector3.new(.12,.12,4)
      local direction=Vector3.new(table.unpack(fan.direction)).Unit
      local now=workspace:GetServerTimeNow();local offset=Vector3.new(math.sin(now*3+i*2)*half.X*.7,math.cos(now*2+i)*half.Y*.7,math.cos(now*3+i*2)*half.Z*.7)
+     part.CFrame=CFrame.lookAt(center+offset,center+offset+direction);part.Parent=folder
      active["wind_"..now.."_"..fan.id..i]={part=part,position=center+offset,direction=direction,speed=35,expires=now+.65,time=now}
     end
    end
@@ -427,7 +437,8 @@ function Effects.start(getPlane)
   end
   local flash=acquire()
   if flash then
-   flash.Material=Enum.Material.Neon;flash.Color=Color3.fromRGB(255,240,180);flash.Size=Vector3.new(.7,.7,1.6);flash.Parent=folder
+   flash.Material=Enum.Material.Neon;flash.Color=Color3.fromRGB(255,240,180);flash.Size=Vector3.new(.7,.7,1.6)
+   flash.CFrame=CFrame.lookAt(position,position+direction);flash.Parent=folder -- (at the gun from its first frame: a reused one was last at the gun a shot ago, 10 studs back)
    active["flash"..serial]={part=flash,position=position,direction=direction,speed=0,expires=now+.05,time=now,follow=body,offset=body.CFrame:PointToObjectSpace(position)}
   end
   Audio.play(weapon.id)

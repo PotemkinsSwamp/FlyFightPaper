@@ -703,6 +703,12 @@
   **He picked B ("B, the larger") and gave the go for both uploads ("Yes, upload both")**: the Dragon and the
   hatchling with wing bones, same shapes, no pictures, both Approved. The hatchlings beat faster (2.1 a second,
   Claude's number), each on its own count.
+- **Shots must not be drawn behind the plane (Alan, 2026-12-09, flying the Dragon, with a recording):** "why can i see
+  the weapons shooting starting from behind and not coming from the hatchlings ... this isn't just a problem with the
+  skin its all weapons". Three causes, all fixed: the Dragon's embers stood still in the air and the plane flew past
+  them (now thrown forward at the plane's speed; this replaces the agreed beat "each speck stays where it was shed");
+  every weapon's streak was drawn at full length from its first frame, reaching back through the plane (now it grows
+  out of the gun); a reused muzzle flash showed for a frame where the gun was a shot earlier.
 - **The Dragon's and the Crane's gun models are uploaded (Alan, 2026-12-09: "go ahead you upload them"):** 11 files,
   all Approved; records in `assets/models/skins/guns/`. The gun swap is built for these two (planes and hangar page).
 - **Rocket Smoke v2 flown and approved (Alan, 2026-12-09): "Looks good."** He flew it on his own plane and chased the
