@@ -136,15 +136,16 @@ for o in list(bpy.context.selected_objects):
 print(f"WING_BONES {name}: {int(wing.sum())} of {len(V)} points are wing; read back within {off:.1e} m; bones {record['bones']}")
 
 if render:
-    # The proposed motion (Alan's beats): the wings rise and fall a little from the shoulder about twice a second, tips
-    # most and a touch late, with a faint quicker tremble on top. The same sums go into the game's code.
+    # The proposed motion: the wings rise and fall from the shoulder about twice a second, tips most and a touch late.
+    # Alan on the first film (3 and 2.5 degrees with a tremble): "very slightly up and down, very very slightly": now
+    # 1 and 0.6 degrees, no tremble. The same sums go into the game's code.
     FPS, SECONDS = 30, 4
     scene = bpy.context.scene
     scene.render.fps, scene.frame_start, scene.frame_end = FPS, 1, FPS * SECONDS
     for frame in range(1, FPS * SECONDS + 1):
         t = frame / FPS
         for side, sign in (("a", -1), ("b", 1)):
-            for label, degrees in ((f"wing_{side}1", 3 * sin(2 * pi * 2 * t)), (f"wing_{side}2", 2.5 * sin(2 * pi * 2 * t - 0.7) + 0.8 * sin(2 * pi * 9 * t))):
+            for label, degrees in ((f"wing_{side}1", 1.0 * sin(2 * pi * 2 * t)), (f"wing_{side}2", 0.6 * sin(2 * pi * 2 * t - 0.7))):
                 pb = rig.pose.bones[label]
                 pb.rotation_mode = "XYZ"
                 pb.rotation_euler = (0, 0, 0)

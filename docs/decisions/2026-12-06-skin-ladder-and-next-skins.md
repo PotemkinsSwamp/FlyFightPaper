@@ -694,7 +694,9 @@
   own rhythm and lags a little behind the Dragon's turns, then catches up, never touching the wing or its neighbour,
   and its fire still leaves from its mouth; (4) the Dragon's and the hatchlings' wings rise and fall a little from the
   shoulder about twice a second with a faint quicker tremble, on screen only. (4) needs both models re-made with
-  bones and uploaded again (his go). Numbers are Claude's (`FireShot.luau`, `MythicalMotion.luau`).
+  bones and uploaded again (his go). Numbers are Claude's (`FireShot.luau`, `MythicalMotion.luau`). On the first flutter film (wing 3 degrees at the shoulder, 2.5 more past mid-span, with a
+  tremble) Alan said: "the wings need to flap very slightly up and down, very very slightly": cut to 1 and 0.6
+  degrees, plain up and down, no tremble (`tools/art/wing_bones.py`).
 - **The Dragon's and the Crane's gun models are uploaded (Alan, 2026-12-09: "go ahead you upload them"):** 11 files,
   all Approved; records in `assets/models/skins/guns/`. The gun swap is built for these two (planes and hangar page).
 - **Rocket Smoke v2 flown and approved (Alan, 2026-12-09): "Looks good."** He flew it on his own plane and chased the
