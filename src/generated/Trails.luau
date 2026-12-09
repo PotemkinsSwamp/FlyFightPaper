@@ -294,6 +294,7 @@ return JSONTypes.map({
             }),
         }),
         ["cherry_petals"] = JSONTypes.map({
+            ["effect"] = "blossom",
             ["pieces"] = JSONTypes.array({
                 [1] = JSONTypes.map({
                     ["colors"] = JSONTypes.array({
@@ -318,52 +319,24 @@ return JSONTypes.map({
                             [3] = 224,
                         }),
                     }),
-                    ["drift"] = 1.6,
+                    ["drift"] = 0.14,
+                    ["flutter"] = true,
                     ["life"] = JSONTypes.array({
-                        [1] = 0.7,
-                        [2] = 1.0,
+                        [1] = 0.44,
+                        [2] = 0.58,
                     }),
                     ["look"] = "paper",
                     ["model"] = "petal",
-                    ["rate"] = 50,
-                    ["rise"] = -5,
-                    ["shrink"] = 0.6,
-                    ["size"] = JSONTypes.array({
-                        [1] = 1.4,
-                        [2] = 2.8,
-                    }),
-                    ["spin"] = 200,
-                    ["spread"] = 1.3,
-                }),
-                [2] = JSONTypes.map({
-                    ["colors"] = JSONTypes.array({
-                        [1] = JSONTypes.array({
-                            [1] = 255,
-                            [2] = 214,
-                            [3] = 228,
-                        }),
-                        [2] = JSONTypes.array({
-                            [1] = 255,
-                            [2] = 228,
-                            [3] = 238,
-                        }),
-                    }),
-                    ["drift"] = 0.6,
-                    ["life"] = JSONTypes.array({
-                        [1] = 0.7,
-                        [2] = 1.0,
-                    }),
-                    ["look"] = "soft",
-                    ["model"] = "soft",
                     ["rate"] = 35,
-                    ["shrink"] = 1.4,
+                    ["rise"] = -0.18,
+                    ["shrink"] = 0.64,
                     ["size"] = JSONTypes.array({
-                        [1] = 1.8,
-                        [2] = 2.8,
+                        [1] = 0.68,
+                        [2] = 1.46,
                     }),
-                    ["spin"] = 20,
-                    ["spread"] = 0.5,
-                    ["vanish"] = 0.5,
+                    ["spin"] = 63,
+                    ["spread"] = 2.1,
+                    ["travel"] = 0.19,
                 }),
             }),
         }),

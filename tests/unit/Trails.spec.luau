@@ -98,6 +98,21 @@ function Spec.run()
 		assert(part.Transparency == 1 and not q.glint.Enabled)
 		part:Destroy()
 	end)
+	test("Cherry Petals uses the uploaded petal and a continuous haze", function()
+		local trail = Config.trails.cherry_petals
+		assert(trail.effect == "blossom" and #trail.pieces == 1)
+		local spec = trail.pieces[1]
+		assert(spec.model == "petal" and Config.meshes.petal > 0 and spec.flutter)
+		local part = Instance.new("Part")
+		local q = PlaneTrails.newPiece(spec, part, {unit = Vector3.one}, Vector3.zero, CFrame.identity, 0, 1)
+		assert(q.life > 2)
+		local a = PlaneTrails.piecePose(q, 0, 0, 0, Vector3.zAxis * 30)
+		local b = PlaneTrails.piecePose(q, 0.35, 0.35, 0.2, Vector3.zAxis * 30)
+		assert(a.Rotation ~= b.Rotation and part.Transparency == 0)
+		PlaneTrails.piecePose(q, 0.4, 0.4, 0.3, Vector3.zero)
+		assert(part.Transparency == 1)
+		part:Destroy()
+	end)
 	test("every trail row is one the game can draw", function()
 		local trails = 0
 		for id, trail in Config.trails do

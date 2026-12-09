@@ -29,7 +29,7 @@ local previous=player:GetAttribute("DevTrail")
 player:SetAttribute("DevTrail",p.trail)
 local folder=Instance.new("Folder",workspace)
 folder.Name="SkinTrailLocalReview"
-local pieces=if p.pirate then {p.pirate} else {p.bee,p.forewingR,p.forewingL,p.hindwingR,p.hindwingL}
+local pieces=if p.print then {} elseif p.pirate then {p.pirate} else {p.bee,p.forewingR,p.forewingL,p.hindwingR,p.hindwingL}
 for _,m in pieces do
  m.ship.Color=Color3.new(1,1,1)
  m.ship.TextureContent=Content.fromObject(pieces[1].img)
@@ -40,6 +40,20 @@ local function restore()
  for o,v in hidden do if o.Parent then o.LocalTransparencyModifier=v end end
  table.clear(hidden)
 end
+-- Printed skins already exist in the game. Let its normal skin listener
+-- apply the art and animate both sides. Restore the local attribute on exit.
+local dressed, original
+local function printOn(plane)
+ if plane==dressed then return end
+ if dressed and dressed.Parent and dressed:GetAttribute("Skin")==p.print then
+  dressed:SetAttribute("Skin",original)
+ end
+ dressed=plane
+ if plane then
+  original=plane:GetAttribute("Skin")
+  plane:SetAttribute("Skin",p.print)
+ end
+end
 local mode=0
 local key=game:GetService("UserInputService").InputBegan:Connect(function(i,processed)
  if not processed and i.KeyCode==Enum.KeyCode.J then mode=(mode+1)%(p.cloth and 4 or 3) end
@@ -47,7 +61,7 @@ end)
 p.setView=function(v) mode=v end
 p.stop=function()
  rs:UnbindFromRenderStep("SkinTrailLocalReview")
- key:Disconnect() restore()
+ key:Disconnect() restore() printOn(nil)
  if p.clothModule then p.clothModule:Destroy() end
  if p.renderer then p.renderer.stopReview() p.modules:Destroy() p.renderer=nil end
  if player:GetAttribute("DevTrail")==p.trail then player:SetAttribute("DevTrail",previous) end
@@ -60,7 +74,7 @@ local function step(dt)
  local app=plane and plane:FindFirstChild("Appearance")
  local state=plane and plane:GetAttribute("State")
  local visible=root and app and not plane:GetAttribute("InHand") and (state=="DESK" or state=="FLYING" or state=="TAKEOFF")
- if visible then
+ if p.print then printOn(plane) elseif visible then
   for _,o in app:GetDescendants() do
    if o:IsA("BasePart") or o:IsA("Decal") then
     if hidden[o]==nil then hidden[o]=o.LocalTransparencyModifier end

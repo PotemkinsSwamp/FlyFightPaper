@@ -40,7 +40,7 @@ local movers, frames = {}, {}
 
 -- The share of its full size a piece has at share k of its life: it grows out of the tail, then shrinks (or swells).
 function PlaneTrails.sizeAt(spec, k)
-	local grow = if spec.model == "coin" then 0.035 elseif spec.wind then 0.045 elseif spec.model == "wavelet" then 0.055 else Config.grow_in
+	local grow = if spec.model == "coin" then 0.035 elseif spec.wind or spec.flutter then 0.045 elseif spec.model == "wavelet" then 0.055 else Config.grow_in
 	return math.min(k / grow, 1) * (1 + (spec.shrink - 1) * math.max(0, (k - grow) / (1 - grow)) ^ 1.5)
 end
 -- How much bigger a trail is at this speed against the build's own.
@@ -181,7 +181,10 @@ function PlaneTrails.newPiece(spec, part, shape, at, frame, now, size)
 		vel = rng:NextUnitVector() * rng:NextNumber(0, spec.drift or 0), shown = 0, right = right, nose = nose, seed = rng:NextNumber(0, 1000),
 		size = size } -- more small ones than big
 	if spec.sprayLift then q.vel += frame.UpVector * rng:NextNumber(spec.sprayLift[1], spec.sprayLift[2]) end
-	if spec.model == "coin" then
+	if spec.flutter then
+		q.turn = frame.Rotation
+		q.spin = math.rad(spec.spin) * rng:NextNumber(0.7, 1.3)
+	elseif spec.model == "coin" then
 		q.turn, q.gold = frame.Rotation, part.Color
 		local glint = part:FindFirstChild("RimGlint")
 		if not glint then
@@ -280,7 +283,7 @@ local function emit(w, root, tail, dt, eye, focalPixels)
 			row.owed -= 1
 			local across, above, other = PlaneTrails.birthOffset(spec)
 			-- Place births along the path even when a slow frame spans several pieces.
-			local t = if spec.wind or w.trail.effect == "sea" then 1 - row.owed / count else rng:NextNumber()
+			local t = if spec.wind or spec.travel or w.trail.effect == "sea" then 1 - row.owed / count else rng:NextNumber()
 			local at = w.last + shift * t + right * across + up * above
 			local wind = spec.wind and PlaneTrails.wind(root.CFrame, now - dt * (1 - t))
 			if row.emitters then
@@ -349,6 +352,14 @@ local function tailOffset(w, plane, root, now)
 	return w.offset
 end
 
+local function wakeTransparency(q, at, eye, k, fade)
+	local near = 1
+	if eye and not (q.wake and q.wake.previewSpeed) then
+		near = math.clamp(((eye - at).Magnitude - 5) / 10, 0, 1)
+	end
+	return 1 - near * math.clamp((1 - k) / fade, 0, 1)
+end
+
 function PlaneTrails.piecePose(q, now, age, k, eye)
 	local spec = q.spec
 	if spec.flash and not (k < 0.3 or (k > 0.42 and k < 0.7)) then return FAR end
@@ -357,7 +368,12 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 	-- Slow pieces follow the recorded turns. On landing they drift from their last positions.
 	if q.wake and q.wake.anchor.Parent then
 		local centre, frame = Legendary.wakePoint(q.wake, now, age * spec.travel)
-		if spec.model == "coin" then
+		if spec.flutter then
+			q.turn = frame.Rotation
+			local wave = q.seed + age * q.spin * 3
+			local sway = Vector3.new(0.48 * math.sin(wave), 0.19 * math.sin(2 * wave), 0)
+			q.at = centre + frame:VectorToWorldSpace((q.offset + sway) * (0.28 + 1.45 * math.sqrt(k)))
+		elseif spec.model == "coin" then
 			q.turn = frame.Rotation
 			local lift = 0.67 + 0.37 * math.sin(age * 2.6 + q.seed)
 			q.at = centre + frame:VectorToWorldSpace(Vector3.new(q.offset.X, lift + q.offset.Y * 0.32, 0))
@@ -369,7 +385,12 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 	if spec.run then at -= q.nose * (spec.run * age) end -- races back along the path, like a light along a wire
 	if spec.jump then at += q.right * (spec.jump * PlaneTrails.snap(q.seed, now)) end
 	local turn
-	if spec.model == "coin" then
+	if spec.flutter then
+		local wave = q.seed + age * q.spin * 3
+		turn = q.turn * CFrame.Angles(0, 0, q.seed + age * q.spin)
+			* CFrame.Angles(0.83 + 0.72 * math.sin(wave), 0.52 * math.cos(wave), 0)
+		q.part.Transparency = wakeTransparency(q, at, eye, k, 0.24)
+	elseif spec.model == "coin" then
 		-- The uploaded coin is thin along Y. Tilt its face through the light
 		-- and keep the flash tied to the turning surface, even from the side.
 		local angle = q.start + age * q.spin
@@ -383,8 +404,7 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 		shine = math.max(shine, 0.86 * face ^ 14)
 		q.part.Color = q.gold:Lerp(Color3.fromRGB(255, 252, 193), shine)
 		q.part.Reflectance = 0.045 + 0.24 * shine
-		local near = if eye and not (q.wake and q.wake.previewSpeed) then math.clamp((view.Magnitude - 5) / 10, 0, 1) else 1
-		q.part.Transparency = 1 - near * math.clamp((1 - k) / 0.22, 0, 1)
+		q.part.Transparency = wakeTransparency(q, at, eye, k, 0.22)
 		local flash = math.min(1, 1.6 * shine) * (1 - q.part.Transparency)
 		q.glint.Enabled = flash > 0.05
 		if q.glint.Enabled then

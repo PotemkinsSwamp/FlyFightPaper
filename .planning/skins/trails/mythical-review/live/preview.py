@@ -41,12 +41,37 @@ def send(key,path,texture,centre=.5,scale=1,side=1024):
     lu('local p=_G.PXTest;p.'+key+'=p.loading;p.loading=nil;return "OK"')
     print(key,'loaded',flush=True)
 
+def load_trail():
+    # Use the game's current renderer. Older open places may lack the trail.
+    # Load the repository modules in Play only, with the generated dependency
+    # pointed at its temporary sibling. No trail settings live in this preview.
+    lu((here/'review_modules.lua').read_text()+'\nreturn "OK"')
+    for name,source in [('JSONTypes','generated/JSONTypes'),('Trails','generated/Trails'),('LegendaryTrailEffects','client/LegendaryTrailEffects'),('PlaneTrails','client/PlaneTrails')]:
+        text=(root/'src'/(source+'.luau')).read_text(encoding='utf-8')
+        assert ']====]' not in text
+        lu('local name="'+name+'";local source=[====['+text+']====]\n'+r"""
+local f=_G.PXTest.modules
+if f then
+ local m=Instance.new("ModuleScript")
+ m.Name=name m.Source=source m.Parent=f
+else
+ local generated=game.ReplicatedStorage.FlyFightPaper.Generated
+ local m=generated:FindFirstChild(name) or game.Players.LocalPlayer.PlayerScripts.FlyFightPaper:FindFirstChild(name)
+ local function clean(s) return (s:gsub("\r",""):gsub("%s+$","")) end
+ assert(m and clean(m.Source)==clean(source),"Sync Studio and restart Play before reviewing "..name)
+end
+return "OK" """)
+
 skins=root/'.planning/skins'
-if skin not in models:
-    raise SystemExit('Choose pixel, ufo, crystal, phantom, mech, bee or pirate')
+if skin not in models and skin!='cherry':
+    raise SystemExit('Choose pixel, ufo, crystal, phantom, mech, bee, pirate or cherry')
 lu((here/'solo.lua').read_text(), 'Server')
 lu('if _G.PXTest and _G.PXTest.stop then _G.PXTest.stop() end; _G.PXTest={};return "OK"')
-if skin in ('pixel','ufo'):
+if skin=='cherry':
+    lu('_G.PXTest.trail="cherry_petals";_G.PXTest.print="cherry_blossom";return "OK"')
+    load_trail()
+    install('review_skin.lua')
+elif skin in ('pixel','ufo'):
     d=skins/models[skin]
     send('body',d/'mesh.npz',d/'skin-color.png')
     lu('_G.PXTest=_G.PXTest.body;return "OK"')
@@ -76,25 +101,7 @@ else:
                 send('bee',Path(temp)/'bee.npz',d/'skin-color.png',.49814815)
                 for wing in ('forewingR','forewingL','hindwingR','hindwingL'):
                     send(wing,Path(temp)/(wing+'.npz'),None,.49814815,1,8)
-            # Use the game's current renderer. Older open places may lack the trail.
-            # Load the repository modules in Play only, with the generated dependency
-            # pointed at its temporary sibling. No trail settings live in this preview.
-            lu((here/'review_modules.lua').read_text()+'\nreturn "OK"')
-            for name,source in [('JSONTypes','generated/JSONTypes'),('Trails','generated/Trails'),('LegendaryTrailEffects','client/LegendaryTrailEffects'),('PlaneTrails','client/PlaneTrails')]:
-                text=(root/'src'/(source+'.luau')).read_text(encoding='utf-8')
-                assert ']====]' not in text
-                lu('local name="'+name+'";local source=[====['+text+']====]\n'+r"""
-local f=_G.PXTest.modules
-if f then
- local m=Instance.new("ModuleScript")
- m.Name=name m.Source=source m.Parent=f
-else
- local generated=game.ReplicatedStorage.FlyFightPaper.Generated
- local m=generated:FindFirstChild(name) or game.Players.LocalPlayer.PlayerScripts.FlyFightPaper:FindFirstChild(name)
- local function clean(s) return (s:gsub("\r",""):gsub("%s+$","")) end
- assert(m and clean(m.Source)==clean(source),"Sync Studio and restart Play before reviewing "..name)
-end
-return "OK" """)
+            load_trail()
         elif skin=='mech':
             send('mech',Path(temp)/'mech.npz',d/'skin-color.png',.48971963)
             for part in ('nut','screw_bolt'):

@@ -255,6 +255,8 @@ end
 
 local STATIONS, PLANES, DURATION = 30, 6, 0.58
 local profile = {0, 0.055, 0.30, 0.74, 1, 0.74, 0.30, 0.055, 0}
+local blush = Color3.fromRGB(255, 184, 211)
+local rose = Color3.fromRGB(249, 112, 168)
 local honey = Color3.fromRGB(235, 132, 25)
 local sun = Color3.fromRGB(255, 209, 88)
 local sea = Color3.fromRGB(12, 175, 133)
@@ -310,7 +312,8 @@ local function buildSurface(s, first, last, foam)
 			local row = { tint = {}, uv = {} }
 			rows[i] = row
 			for j, weight in profile do
-				row.tint[j] = mesh:AddColor(honey:Lerp(sun, weight), 0)
+				local tint = if s.kind == "blossom" then rose:Lerp(blush, weight) else honey:Lerp(sun, weight)
+				row.tint[j] = mesh:AddColor(tint, 0)
 				row[j] = mesh:AddVertex(Vector3.new(j - 5, layer, i))
 				if foam and s.mask then row.uv[j] = mesh:AddUV(Vector2.new(0.05, 0.5)) end
 				local prev = rows[i - 1]
@@ -327,7 +330,7 @@ local function buildSurface(s, first, last, foam)
 	end
 	local part = service:CreateMeshPartAsync(Content.fromObject(mesh), {CollisionFidelity = Enum.CollisionFidelity.Box})
 	if not s.anchor.Parent then part:Destroy(); return end
-	part.Name = if s.kind == "sea" then "SeaWake" else "PollenPlume"
+	part.Name = if s.kind == "sea" then "SeaWake" elseif s.kind == "blossom" then "PetalHaze" else "PollenPlume"
 	part.Color = WHITE
 	part.Material = if s.kind == "sea" then Enum.Material.SmoothPlastic else Enum.Material.Neon
 	part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery, part.CastShadow = true, false, false, false, false
@@ -361,6 +364,11 @@ function Effects.wakePoint(s, now, age)
 		local k = age / DURATION
 		local lift = 0.16 * math.sin(22 * k - 4 * now) - 1.25 * k * k
 		return f.Position + f.UpVector * lift, f, growth
+	end
+	if s.kind == "blossom" then
+		local k = age / DURATION
+		local sway = 1.15 * k * math.sin(2.1 * now - 6 * k)
+		return f.Position + f.RightVector * sway - f.UpVector * (0.8 * k * k), f, growth
 	end
 	return f.Position + Effects.wind(f, now - age) * age, f, growth
 end
@@ -445,7 +453,7 @@ local function volume(s, now, frame)
 				local direction = Vector3.new(x, y, 0) * radius * (1.11 + 0.13 * math.cos(2 * (a - twist)))
 				-- Suppress slices seen edge-on, especially looking down the wake.
 				local facing = if view then math.abs(view.Y * x - view.X * y) / math.max(0.01, view.Magnitude) else 0.65
-				local opacity = fade * 0.22 * smooth(facing / 0.48)
+				local opacity = fade * (if s.kind == "blossom" then 0.075 else 0.22) * smooth(facing / 0.48)
 				for j, weight in profile do
 					s.mesh:SetColorAlpha(row.tint[j], opacity * weight)
 					s.mesh:SetPosition(row[j], localFrame * (offset + direction * ((j - 5) / 4)))
@@ -470,7 +478,7 @@ local function startVolume(s)
 	if s.foamMesh then s.foamMesh:Destroy(); s.foamMesh = nil end
 	s.slices, s.lines = nil, {}
 	for i = 1, STATIONS do
-		local colors = if s.kind == "sea" then ColorSequence.new(sea, ocean) else ColorSequence.new(sun, honey)
+		local colors = if s.kind == "sea" then ColorSequence.new(sea, ocean) elseif s.kind == "blossom" then ColorSequence.new(blush, rose) else ColorSequence.new(sun, honey)
 		s.lines[i] = makeBeam(s, s.kind, colors, NumberSequence.new(1))
 	end
 end
@@ -484,7 +492,7 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed)
 		kind = kind, anchor = anchor, shapes = shapes, assets = assets, history = {}, start = now, phase = random:NextNumber(0, 2.36), previewSpeed = previewSpeed,
 		jaws = {}, spare = {}, sparks = {}, glints = {}, nextBurst = now + random:NextNumber(0, 0.52), nextLoad = now,
 	}
-	if kind == "pollen" or kind == "sea" then task.spawn(startVolume, s) end
+	if kind == "pollen" or kind == "sea" or kind == "blossom" then task.spawn(startVolume, s) end
 	return s
 end
 
@@ -493,7 +501,7 @@ function Effects.step(s, now, frame, growth)
 	if s.kind == "shark_jet" then jaws(s, now)
 	elseif s.kind == "grinding_sparks" then sparks(s, now)
 	elseif s.kind == "cloak" then cloak(s, now)
-	elseif s.kind == "pollen" or s.kind == "sea" then volume(s, now, frame) end
+	elseif s.kind == "pollen" or s.kind == "sea" or s.kind == "blossom" then volume(s, now, frame) end
 end
 
 function Effects.destroy(s)
