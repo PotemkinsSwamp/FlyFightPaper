@@ -24,6 +24,15 @@
         {"model":"rough_crystal","pattern":"drift","look":"bright","rate":38,"life":[1,1],"size":[0.21,0.43],"spin":145,"drift":3.5,"colors":[[64,240,255],[63,124,255],[153,61,248],[255,67,189]]}
       ]
     },
+    "spirit_wake": {
+      "preview_skin":"phantom", "mythical_round":"r11", "outlet":[0.773,0.006],
+      "floater":"flame.blend", "count":4,
+      "pieces":[
+        {"model":"soft","pattern":"smoke","look":"fire","rate":210,"life":[1,1],"size":[1.35,1.72],"colors":[[5,62,69],[13,146,124]]},
+        {"model":"soft","pattern":"heart","look":"fire","rate":236,"life":[1,1],"size":[0.81,1.12],"colors":[[32,244,132],[144,255,136]]},
+        {"model":"ghost_flame","pattern":"peel","look":"bright","rate":2.6,"life":[1,1],"size":[0.68,0.89],"drift":4.4,"colors":[[87,255,116]]}
+      ]
+    },
     "smoke_bomb": {
       "preview_skin": "ninja",
       "pieces": [

@@ -23,6 +23,14 @@ def mix(a, b, k):
     return a + (b-a)*k
 
 
+def approach(eye, mid, target, close, zoom):
+    # Logarithmic distance keeps a move into a small detail from accelerating at the end.
+    offset = eye-mid
+    mid = mix(mid, target, zoom)
+    radius = offset.length**(1-zoom)*close.length**zoom
+    return mid + offset.normalized().slerp(close.normalized(), zoom)*radius, mid
+
+
 def load_skin(root, rig, length, spec):
     folder = root / ".planning/skins" / spec["preview_skin"]
     with bpy.data.libraries.load(str(folder / "build" / spec["mythical_round"] / "model.blend")) as (src, dst):
@@ -52,13 +60,41 @@ def load_skin(root, rig, length, spec):
     return fit @ Vector((x, 0, z))
 
 
+def loose_flame(skin):
+    # Share the painted shape of the hovering flames, but give drifting copies
+    # independent fade and flicker controls. Local +X goes from root to tip.
+    source = next(o for o in skin if o.name.startswith("Ghost flame"))
+    mesh = source.data.copy()
+    xs = [v.co.x for v in mesh.vertices]
+    mesh.transform(Matrix.Scale(1/(max(xs)-min(xs)), 4))
+    mat = source.active_material.copy()
+    mesh.materials.clear()
+    mesh.materials.append(mat)
+    nt = mat.node_tree
+    own = nt.nodes.new("ShaderNodeObjectInfo")
+    shader = nt.nodes["Principled BSDF"]
+    nt.links.new(own.outputs["Alpha"], shader.inputs["Alpha"])
+    strength = shader.inputs["Emission Strength"]
+    flicker = nt.nodes.new("ShaderNodeMath")
+    flicker.operation = "MULTIPLY"
+    nt.links.new(strength.links[0].from_socket, flicker.inputs[0])
+    nt.links.new(own.outputs["Color"], flicker.inputs[1])
+    nt.links.new(flicker.outputs[0], strength)
+    return mesh
+
+
 class Pool:
     """Reuse meshes and objects. Each tick is a pure function of flight time."""
-    def __init__(self, scene, pieces, look, lin):
+    def __init__(self, scene, pieces, look, lin, skin):
         self.scene = scene
         self.rows = []
         self.objects = []
         for piece in pieces:
+            if piece["model"] == "ghost_flame":
+                mesh = loose_flame(skin)
+                self.rows.append((piece, mesh, []))
+                print("Reused flame", len(mesh.loop_triangles), "triangles", flush=True)
+                continue
             mesh = trail_pieces.mesh(piece["model"])
             mat = look(piece["look"])
             if piece["pattern"] == "ripple":
@@ -149,7 +185,36 @@ def particles(piece, t, past, camera, lin):
         size = g*rng.uniform(*piece["size"])
         color = colors[j % len(colors)]
         nose = up.cross(right)
-        if pattern == "mist":
+        if pattern in ("smoke", "heart"):
+            # Uneven rolling lobes with a narrower luminous current curling through them.
+            phase = 65*born+13*age+1.3*math.sin(7*born)+.43*math.sin(34*born)
+            billow = .5+.5*math.sin(32*born+4*age+math.sin(13*born))
+            core = pattern == "heart"
+            angle = phase + (.75 if core else 0)
+            radius = ((.38 if core else .14)+.12*billow)*g*smooth(age/.04)
+            pos = at + radius*(right*math.cos(angle)+up*math.sin(angle))
+            fade = 1-smooth((age-.35)/.65)
+            width = size*(.61+.39*billow)*(.64+.36*smooth(age/.09))*(1-.58*age**2)
+            tint = mix(colors[0], colors[1], billow**2) * rng.uniform(.68,1.2)
+            alpha = (.50 if core else .78)*fade*smooth(age/.018)
+            # Stretch along the projected flight path only. Across the wake the
+            # cards keep their width, even looking straight down the stream.
+            local = camera.inverted() @ nose
+            across = math.hypot(local.x,local.y)
+            turn = camera @ Quaternion(Z, math.atan2(local.y,local.x))
+            length = width + across*(1.55 if core else 1.25)*g
+            yield pos, turn, (length,width,1), tint, alpha
+        elif pattern == "peel":
+            sign = 1 if j%2 else -1
+            lift = rng.uniform(-.3,.6)
+            curl = math.sin(age*6+j)
+            pos = at + right*(sign*piece["drift"]*age**.67) + up*(sign*1.8*smooth(age/.46)+lift*age+.34*curl)
+            axis = (-nose+right*(.55*sign*curl)+up*.25).normalized()
+            turn = axis.to_track_quat('X','Z') @ Quaternion((1,0,0), j+age*2.3)
+            flicker = .72+.22*math.sin(age*43+j)+.06*math.sin(age*79)
+            alpha = smooth(age/.08)*(1-smooth((age-.48)/.52))
+            yield pos, turn, size*(.7+.36*flicker), (flicker,)*3, alpha
+        elif pattern == "mist":
             tint = spectrum(colors, age*1.34)
             yield at, camera, size*(.76+.24*age), tint, .74*(1-smooth((age-.62)/.38))
         elif pattern == "drift":
@@ -225,8 +290,8 @@ def render(scene, path, measure=False):
 
 def preview(scene, rig, tail, spec, name, out, stills, fps, life, normal, boost, frame_at, growth, aim, look, lin):
     assert life == 1 and all(p["life"] == [1,1] for p in spec["pieces"])
-    pool = Pool(scene, spec["pieces"], look, lin)
     skin = set(rig.children)
+    pool = Pool(scene, spec["pieces"], look, lin, skin)
     # Keep the moving side camera clear of foreground scenery.
     for ob in scene.objects:
         if ob.type == "MESH" and ob not in skin and abs(ob.location.x) > 40:
@@ -255,23 +320,19 @@ def preview(scene, rig, tail, spec, name, out, stills, fps, life, normal, boost,
             mid = (p+back)/2
             distance_side = (p-back).length*.80+17
             eye = mid+side*distance_side-nose*23+Z*(distance_side*.46)
+            if name == "spirit_wake":
+                zoom = 1-smooth((t-4.96)/1.13)
+                target = past(t-min(.76,max(0,t-11/2.6)))[0]-nose*3
+                eye, mid = approach(eye, mid, target, side*15-nose*8+Z*4, zoom)
             if name == "shard_dust":
                 # Follow one chip through its glint, then pull back to see the full colour change.
                 zoom = 1-smooth((t-4.66)/1.12)
                 target = past(t-min(.80, max(0, t-4.02)))[0]
-                offset = eye-mid
-                close = side*12-nose*5+Z*3
-                mid = mix(mid, target, zoom)
-                radius = offset.length**(1-zoom)*close.length**zoom
-                eye = mid + offset.normalized().slerp(close.normalized(), zoom)*radius
+                eye, mid = approach(eye, mid, target, side*12-nose*5+Z*3, zoom)
             if name == "beam_rings":
                 zoom = smooth((t-5.05)/.95)*(1-smooth((t-7)/.9))
                 target = past(t)[0]-nose*mix(13,4,smooth(t-6))
-                offset = eye-mid
-                close = side*8-nose*3+Z*1.6
-                mid = mix(mid, target, zoom)
-                radius = offset.length**(1-zoom)*close.length**zoom
-                eye = mid + offset.normalized().slerp(close.normalized(), zoom)*radius
+                eye, mid = approach(eye, mid, target, side*8-nose*3+Z*1.6, zoom)
             aim(eye, mid, 40)
         else:
             aim(p-nose*30+Z*4.5, p, 70)
