@@ -651,6 +651,18 @@
   **Uploaded (Alan's go, 2026-12-09: "Yes, upload them"):** Alan ran the upload in his PowerShell (Claude's shell gets an
   SSL error from apis.roblox.com); all eight Approved, records `assets/models/trails/upload-<piece>.json`, inner mesh
   ids read in Studio into `config/trails.json` `meshes`.
+- **The eleven trails get redone one at a time, watched live (Alan, 2026-12-09).** Claude's first Studio pass (sizes
+  matched to the approved trails, sheet `.planning/skins/trails/eleven-in-studio.jpg`) was turned down: "yours just
+  don't look like that. At all. In fact, all of them look the same"; "Codex was doing a better job generating it from
+  the concept image." Method: one trail at a time, game running, no bots, the plane flying a circle, checked from the
+  player's seat and from far enough to see the whole trail. **"We don't do any 2D images. It all has to be 3D"**: smoke
+  as 3D puffs, the Doodles line and the Falling Leaves made 3D; leaves much denser. Order starts with Rocket Smoke.
+- **Rocket Smoke (Alan, 2026-12-09):** like a real launch (his photo, `.planning/skins/trails/reference-rocket-launch.jpg`):
+  "a very bright fire at first, and then it turns into a very thick plume of smoke", but smoke alone is "very boring".
+  Planets, satellites and falling fuel tubes tried and dropped ("that's just not going to work"). Now: **sound-barrier
+  rings that show up one after another, each stronger** ("like it breaking the sound barrier"). When they show is
+  open: not only on boost, maybe as the plane gains speed (diving). Concept picture first
+  (`codex-rocket-smoke-v3-prompt.md`), then the build.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
