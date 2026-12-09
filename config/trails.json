@@ -158,15 +158,15 @@
       "pieces": [
         {"model": "soft", "look": "soft", "rate": 55, "life": [0.8, 1.0], "size": [2.0, 3.0], "shrink": 1.5, "vanish": 0.5, "spread": 0.7, "drift": 0.6, "spin": 20, "colors": [[255, 214, 110], [255, 198, 80], [255, 228, 150]]},
         {"model": "spark", "look": "glow", "rate": 150, "life": [0.4, 1.0], "size": [0.15, 0.4], "shrink": 0.4, "spread": 1.3, "drift": 1.2, "spin": 60, "twinkle": 10, "colors": [[255, 230, 90], [255, 246, 170]]},
-        {"model": "daisy", "look": "paper", "rate": 8, "life": [0.7, 1.0], "size": [0.9, 1.4], "shrink": 0.6, "spread": 1.2, "drift": 1.4, "spin": 160, "rise": -4, "colors": [[255, 255, 255]]},
-        {"model": "blossom", "look": "paper", "rate": 6, "life": [0.7, 1.0], "size": [0.9, 1.3], "shrink": 0.6, "spread": 1.2, "drift": 1.4, "spin": 160, "rise": -4, "colors": [[255, 255, 255]]}
+        {"model": "daisy", "look": "paper", "rate": 16, "life": [0.7, 1.0], "size": [1.4, 2.4], "shrink": 0.6, "spread": 1.2, "drift": 1.4, "spin": 160, "rise": -4, "colors": [[255, 255, 255]]},
+        {"model": "blossom", "look": "paper", "rate": 14, "life": [0.7, 1.0], "size": [1.4, 2.2], "shrink": 0.6, "spread": 1.2, "drift": 1.4, "spin": 160, "rise": -4, "colors": [[255, 255, 255]]}
       ]
     },
     "steam_bolts": {
       "pieces": [
         {"model": "soft", "look": "soft", "rate": 80, "life": [0.8, 1.0], "size": [2.2, 3.4], "shrink": 1.8, "vanish": 0.5, "spread": 0.6, "drift": 0.7, "spin": 24, "colors": [[236, 239, 243], [214, 218, 224]]},
-        {"model": "screw_bolt", "look": "steel", "rate": 10, "life": [0.7, 1.0], "size": [0.7, 1.0], "shrink": 0.7, "spread": 1.0, "drift": 1.6, "spin": 420, "rise": -8, "colors": [[150, 156, 166]], "finish": "brushed"},
-        {"model": "nut", "look": "steel", "rate": 9, "life": [0.7, 1.0], "size": [0.55, 0.85], "shrink": 0.7, "spread": 1.0, "drift": 1.6, "spin": 420, "rise": -8, "colors": [[140, 146, 156]], "finish": "brushed"},
+        {"model": "screw_bolt", "look": "steel", "rate": 12, "life": [0.7, 1.0], "size": [1.3, 2.0], "shrink": 0.7, "spread": 1.0, "drift": 1.6, "spin": 420, "rise": -8, "colors": [[150, 156, 166]], "finish": "brushed"},
+        {"model": "nut", "look": "steel", "rate": 11, "life": [0.7, 1.0], "size": [1.1, 1.7], "shrink": 0.7, "spread": 1.0, "drift": 1.6, "spin": 420, "rise": -8, "colors": [[140, 146, 156]], "finish": "brushed"},
         {"model": "spark", "look": "glow", "rate": 55, "life": [0.2, 0.5], "size": [0.2, 0.5], "shrink": 0.3, "spread": 0.8, "drift": 2.0, "spin": 60, "twinkle": 12, "colors": [[255, 170, 60], [255, 220, 120]]}
       ]
     },
@@ -174,13 +174,13 @@
       "pieces": [
         {"model": "soft", "look": "soft", "rate": 80, "life": [0.75, 1.0], "size": [1.8, 2.9], "shrink": 1.5, "vanish": 0.55, "spread": 0.6, "drift": 1.0, "rise": -2, "spin": 22, "colors": [[236, 248, 250], [204, 234, 240]]},
         {"model": "droplet", "look": "glass", "align": true, "rate": 36, "life": [0.6, 1.0], "size": [0.12, 0.45], "shrink": 0.4, "spread": 0.9, "drift": 2.5, "rise": -9, "spin": 0, "colors": [[190, 232, 236], [237, 250, 243]]},
-        {"model": "coin", "look": "foil", "rate": 13, "life": [0.7, 1.0], "size": [0.8, 1.15], "shrink": 0.7, "spread": 1.0, "drift": 1.5, "spin": 300, "rise": -7, "colors": [[255, 194, 48], [255, 212, 88]]},
+        {"model": "coin", "look": "foil", "rate": 18, "life": [0.7, 1.0], "size": [1.4, 2.3], "shrink": 0.7, "spread": 1.0, "drift": 1.5, "spin": 300, "rise": -7, "colors": [[255, 194, 48], [255, 212, 88]]},
         {"model": "spark", "look": "glow", "rate": 35, "life": [0.2, 0.6], "size": [0.3, 0.7], "shrink": 0.4, "spread": 1.0, "drift": 1.4, "spin": 60, "twinkle": 14, "colors": [[255, 248, 210]]}
       ]
     },
     "cherry_petals": {
       "pieces": [
-        {"model": "petal", "look": "paper", "rate": 50, "life": [0.7, 1.0], "size": [0.9, 1.7], "shrink": 0.6, "spread": 1.3, "drift": 1.6, "spin": 200, "rise": -5, "colors": [[255, 183, 206], [255, 207, 222], [248, 160, 190], [255, 228, 236]]},
+        {"model": "petal", "look": "paper", "rate": 50, "life": [0.7, 1.0], "size": [1.4, 2.8], "shrink": 0.6, "spread": 1.3, "drift": 1.6, "spin": 200, "rise": -5, "colors": [[255, 150, 188], [255, 182, 208], [244, 124, 170], [255, 206, 224]]},
         {"model": "soft", "look": "soft", "rate": 35, "life": [0.7, 1.0], "size": [1.8, 2.8], "shrink": 1.4, "vanish": 0.5, "spread": 0.5, "drift": 0.6, "spin": 20, "colors": [[255, 214, 228], [255, 228, 238]]}
       ]
     },
@@ -192,16 +192,16 @@
     },
     "map_path": {
       "pieces": [
-        {"model": "strip", "look": "paper", "align": true, "rate": 18, "life": [1.0, 1.0], "size": [0.9, 0.9], "shrink": 1.0, "vanish": 0.35, "spread": 0.05, "drift": 0, "spin": 0, "colors": [[92, 58, 30]]},
-        {"model": "soft", "look": "soft", "rate": 28, "life": [0.7, 1.0], "size": [1.4, 2.2], "shrink": 1.4, "vanish": 0.5, "spread": 0.5, "drift": 0.5, "spin": 15, "colors": [[232, 212, 168], [222, 198, 150]]},
-        {"model": "x_mark", "look": "paper", "align": true, "rate": 1.2, "life": [1.0, 1.0], "size": [1.0, 1.0], "shrink": 1.0, "vanish": 0.35, "spread": 0.05, "drift": 0, "spin": 0, "colors": [[208, 40, 30]]}
+        {"model": "strip", "look": "paper", "align": true, "rate": 30, "life": [1.0, 1.0], "size": [1.6, 1.6], "shrink": 1.0, "vanish": 0.35, "spread": 0.05, "drift": 0, "spin": 0, "colors": [[92, 58, 30]]},
+        {"model": "soft", "look": "soft", "rate": 45, "life": [0.7, 1.0], "size": [1.4, 2.2], "shrink": 1.4, "vanish": 0.5, "spread": 0.5, "drift": 0.5, "spin": 15, "colors": [[255, 196, 120], [250, 176, 96]]},
+        {"model": "x_mark", "look": "paper", "align": true, "rate": 1.5, "life": [1.0, 1.0], "size": [1.9, 1.9], "shrink": 1.0, "vanish": 0.35, "spread": 0.05, "drift": 0, "spin": 0, "colors": [[208, 40, 30]]}
       ]
     },
     "volcano": {
       "pieces": [
         {"model": "soft", "look": "soft", "rate": 80, "life": [0.85, 1.0], "size": [2.2, 3.4], "shrink": 1.6, "vanish": 0.5, "spread": 0.6, "drift": 0.6, "spin": 20, "colors": [[46, 40, 38], [64, 52, 46], [36, 32, 32]]},
         {"model": "soft", "look": "fire", "rate": 70, "life": [0.3, 0.6], "size": [1.2, 1.9], "shrink": 0.6, "vanish": 0.5, "spread": 0.4, "drift": 0.6, "spin": 30, "rainbow": 1, "colors": [[255, 200, 70], [255, 120, 26], [200, 50, 16]]},
-        {"model": "chip", "look": "fire", "rate": 13, "life": [0.6, 1.0], "size": [0.35, 0.6], "shrink": 0.6, "spread": 0.8, "drift": 2.6, "spin": 220, "rise": -5, "colors": [[255, 140, 30], [255, 96, 20]]},
+        {"model": "chip", "look": "incandescent", "rate": 13, "life": [0.6, 1.0], "size": [0.6, 1.1], "shrink": 0.6, "spread": 0.8, "drift": 2.6, "spin": 220, "rise": -5, "colors": [[255, 140, 30], [255, 96, 20]]},
         {"model": "soft", "look": "fire", "rate": 110, "life": [0.4, 0.8], "size": [0.25, 0.5], "shrink": 0.4, "spread": 0.9, "drift": 2.4, "spin": 0, "rise": -3, "colors": [[255, 170, 50], [255, 110, 25]]}
       ]
     },
@@ -212,15 +212,15 @@
     },
     "doodle_line": {
       "pieces": [
-        {"model": "bar", "look": "paper", "align": true, "rate": 120, "life": [1.0, 1.0], "size": [0.9, 0.9], "shrink": 1.0, "vanish": 0.35, "spread": 0.08, "drift": 0, "spin": 0, "colors": [[84, 84, 92]]},
-        {"model": "star", "look": "paper", "rate": 9, "life": [0.6, 1.0], "size": [0.5, 0.9], "shrink": 0.6, "spread": 1.1, "drift": 1.2, "spin": 120, "colors": [[84, 84, 92]]},
-        {"model": "heart", "look": "paper", "rate": 7, "life": [0.6, 1.0], "size": [0.5, 0.8], "shrink": 0.6, "spread": 1.1, "drift": 1.2, "spin": 120, "colors": [[84, 84, 92]]},
-        {"model": "curl", "look": "paper", "rate": 7, "life": [0.6, 1.0], "size": [0.4, 0.7], "shrink": 0.6, "spread": 1.1, "drift": 1.2, "spin": 160, "colors": [[84, 84, 92]]}
+        {"model": "bar", "look": "paper", "align": true, "rate": 120, "life": [1.0, 1.0], "size": [1.4, 1.4], "shrink": 1.0, "vanish": 0.35, "spread": 0.08, "drift": 0, "spin": 0, "colors": [[84, 84, 92]]},
+        {"model": "star", "look": "paper", "rate": 10, "life": [0.6, 1.0], "size": [1.1, 1.9], "shrink": 0.6, "spread": 1.1, "drift": 1.2, "spin": 120, "colors": [[84, 84, 92]]},
+        {"model": "heart", "look": "paper", "rate": 8, "life": [0.6, 1.0], "size": [1.0, 1.7], "shrink": 0.6, "spread": 1.1, "drift": 1.2, "spin": 120, "colors": [[84, 84, 92]]},
+        {"model": "curl", "look": "paper", "rate": 8, "life": [0.6, 1.0], "size": [0.9, 1.5], "shrink": 0.6, "spread": 1.1, "drift": 1.2, "spin": 160, "colors": [[84, 84, 92]]}
       ]
     },
     "leaf_flutter": {
       "pieces": [
-        {"model": "leaf", "look": "paper", "rate": 40, "life": [0.7, 1.0], "size": [0.7, 1.3], "shrink": 0.6, "spread": 1.2, "drift": 1.6, "spin": 260, "rise": -4, "colors": [[80, 170, 60], [110, 190, 70], [60, 140, 50], [220, 200, 60]]}
+        {"model": "leaf", "look": "paper", "rate": 40, "life": [0.7, 1.0], "size": [1.3, 2.3], "shrink": 0.6, "spread": 1.2, "drift": 1.6, "spin": 260, "rise": -4, "colors": [[80, 170, 60], [110, 190, 70], [60, 140, 50], [220, 200, 60]]}
       ]
     }
   }
