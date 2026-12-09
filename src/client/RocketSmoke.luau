@@ -167,8 +167,8 @@ end
 -- root: the plane's Root while it flies, nil otherwise (the fire goes out; smoke and rings already made fade on).
 function RocketSmoke.step(t, now: number, dt: number, root: BasePart?)
 	local camera = workspace.CurrentCamera
-	local eye = if camera then camera.CFrame.Position else Vector3.zero
-	if root and now - t.measuredAt > 1 then
+	local eye = t.previewEye or (if camera then camera.CFrame.Position else Vector3.zero)
+	if root and not t.outlet and now - t.measuredAt > 1 then
 		t.measuredAt = now
 		local tail, len, span = RocketSmoke.measure(t.plane, root.CFrame)
 		if tail then t.tail, t.len, t.span = tail, len, span end
@@ -282,6 +282,31 @@ function RocketSmoke.step(t, now: number, dt: number, root: BasePart?)
 			end
 		end
 	end
+end
+
+-- Flight supplies the same measured outlet as every other trail. In the
+-- stationary binder move the emitted smoke back by the virtual flight speed.
+function RocketSmoke.atOutlet(t, now, dt, frame, eye)
+	t.outlet = true
+	t.tail = Vector3.zero
+	t.previewEye = eye
+	if t.previewSpeed then
+		t.other = false
+		t.len = math.min(4,t.previewSpeed*0.19)
+		t.span = math.min(5,t.previewSpeed*0.26)
+		local shift = frame.ZVector*t.previewSpeed*dt*0.47
+		if t.last then t.last += shift end
+		for _,p in t.puffs do p.at += shift end
+		for _,g in t.rings do g.centre += shift end
+	elseif now-t.measuredAt>1 then
+		t.measuredAt = now
+		local root = t.plane:FindFirstChild("Root")
+		if root then
+			local tail,len,span = RocketSmoke.measure(t.plane,root.CFrame)
+			if tail then t.len,t.span = len,span end
+		end
+	end
+	RocketSmoke.step(t,now,dt,{Position=frame.Position,CFrame=frame})
 end
 
 function RocketSmoke.destroy(t)

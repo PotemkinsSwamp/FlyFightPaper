@@ -221,6 +221,7 @@ render=function()
   state.snapshot=snap
  end)
  Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
+  local oldLooks=state.profile and state.profile.looks
   local previous=state.profile and state.profile.chests
   state.profile=profile;Options.apply(profile.settings)
   -- Today's gift not opened yet (Alan 2026-12-02: it pops up on joining, as in other games): the gift page opens once a
@@ -233,15 +234,27 @@ render=function()
    if FirstVisit.isNew() then state.giftHeld=true else state.giftAsked=today;Menu.show("gift") end
   end
   if profile.kept then RewardNotice.keep(profile.kept) end -- missions paid without a Claim!: told at the main menu
+  local function wearPrize(prize)
+   if PlaneLooks.devSkin ~= nil then PlaneLooks.setDevSkin(nil) end
+   if player:GetAttribute("DevTrail") ~= nil then player:SetAttribute("DevTrail", nil) end
+   action:FireServer("wearLook",{kind=prize.kind,id=prize.id})
+  end
   local wallet=profile.chests
+  local chestPrize
   if previous and wallet and wallet.opened>previous.opened then
    local item,chest=Looks.item(wallet.lastSkin),Looks.chest(wallet.lastChest)
    if item and chest then
-    ChestOpening.show(wallet.opened,chest,item,wallet.lastRefund,function(prize)
-     if PlaneLooks.devSkin ~= nil then PlaneLooks.setDevSkin(nil) end
-     if player:GetAttribute("DevTrail") ~= nil then player:SetAttribute("DevTrail", nil) end
-     action:FireServer("wearLook",{kind=prize.kind,id=prize.id})
-    end)
+    chestPrize=item.id
+    ChestOpening.show(wallet.opened,chest,item,wallet.lastRefund,wearPrize)
+   end
+  end
+  -- Ignore the initial inventory and the prize already being shown.
+  if oldLooks and profile.looks then
+   for id,owned in profile.looks.owned do
+    if owned and not oldLooks.owned[id] and id~=chestPrize then
+     local item=Looks.item(id)
+     if item and item.kind=="trail" then ChestOpening.unlock(item,wearPrize) end
+    end
    end
   end
   render() -- screens skip the redraw themselves when nothing they show changed

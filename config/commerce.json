@@ -786,6 +786,105 @@
       "enabled": false
     },
     {
+      "key": "look_rocket_smoke",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "rocket_smoke",
+      "roblox_product_id": 3742155890,
+      "approved_robux_price": 449,
+      "enabled": false
+    },
+    {
+      "key": "look_pollen_bloom",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "pollen_bloom",
+      "roblox_product_id": 3742155908,
+      "approved_robux_price": 449,
+      "enabled": false
+    },
+    {
+      "key": "look_steam_bolts",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "steam_bolts",
+      "roblox_product_id": 3742155922,
+      "approved_robux_price": 449,
+      "enabled": false
+    },
+    {
+      "key": "look_coin_spray",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "coin_spray",
+      "roblox_product_id": 3742155937,
+      "approved_robux_price": 449,
+      "enabled": false
+    },
+    {
+      "key": "look_cherry_petals",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "cherry_petals",
+      "roblox_product_id": 3742155947,
+      "approved_robux_price": 149,
+      "enabled": false
+    },
+    {
+      "key": "look_spray_paint",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "spray_paint",
+      "roblox_product_id": 3742155959,
+      "approved_robux_price": 149,
+      "enabled": false
+    },
+    {
+      "key": "look_map_path",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "map_path",
+      "roblox_product_id": 3742155980,
+      "approved_robux_price": 149,
+      "enabled": false
+    },
+    {
+      "key": "look_volcano",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "volcano",
+      "roblox_product_id": 3742155995,
+      "approved_robux_price": 149,
+      "enabled": false
+    },
+    {
+      "key": "look_dye_swirl",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "dye_swirl",
+      "roblox_product_id": 3742156010,
+      "approved_robux_price": 49,
+      "enabled": false
+    },
+    {
+      "key": "look_doodle_line",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "doodle_line",
+      "roblox_product_id": 3742156022,
+      "approved_robux_price": 49,
+      "enabled": false
+    },
+    {
+      "key": "look_leaf_flutter",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "leaf_flutter",
+      "roblox_product_id": 3742156040,
+      "approved_robux_price": 49,
+      "enabled": false
+    },
+    {
       "key": "look_gold_stars",
       "kind": "developer_product",
       "benefit": "look_unlock",

@@ -1,0 +1,24 @@
+{
+  "path": "operations/3dbedf3d-c717-49f3-b808-cf6525063286",
+  "operationId": "3dbedf3d-c717-49f3-b808-cf6525063286",
+  "done": true,
+  "response": {
+    "path": "assets/115278638993434",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-09T21:08:58.203Z",
+    "assetId": "115278638993434",
+    "displayName": "FFP trail spirit_wisp.fbx",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Model",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Approved"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

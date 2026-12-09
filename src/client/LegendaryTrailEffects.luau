@@ -1,5 +1,7 @@
 -- Continuous Legendary effects use the recent flight path of the plane wearing them.
 -- Work stays on this client. All pieces for one plane disappear together when it lands or changes trails.
+local Mythical = require(script.Parent.MythicalTrailEffects)
+local Rocket = require(script.Parent.RocketSmoke)
 local Effects = {}
 local random = Random.new()
 local OFF = CFrame.new(0, 1e5, 0)
@@ -32,7 +34,7 @@ local function remember(s, now, frame, growth)
 		local last = h[#h]
 		last.time, last.frame, last.growth = now, frame, growth
 	end
-	if #h > 2 and h[2].time < now - 0.85 then table.remove(h, 1) end
+	if #h > 2 and h[2].time < now - 1.05 then table.remove(h, 1) end
 end
 
 local function past(s, time)
@@ -1617,7 +1619,7 @@ local function brush(s,now,eye)
 	end
 end
 
-function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette)
+function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette, plane)
 	local anchor = Instance.new("Part")
 	anchor.Name = "Trail-" .. kind
 	anchor.Anchored, anchor.CanCollide, anchor.CanTouch, anchor.CanQuery, anchor.CastShadow = true, false, false, false, false
@@ -1629,6 +1631,12 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette)
 	if palette then
 		s.palette = {}
 		for i, rgb in palette do s.palette[i] = Color3.fromRGB(rgb[1], rgb[2], rgb[3]) end
+	end
+	if kind == "rocket_smoke" then
+		s.rocket = Rocket.new(anchor,plane or anchor)
+		s.rocket.previewSpeed = previewSpeed
+		s.rocket.cycleStart = now
+		s.previous = now
 	end
 	if kind == "leaves" then s.sprigs,s.air = {},{} end
 	if kind == "pencil" then
@@ -1661,7 +1669,11 @@ end
 
 function Effects.step(s, now, frame, growth, previewEye)
 	if s.previewSpeed then s.now, s.frame = now, frame else remember(s, now, frame, growth) end
-	if s.kind == "shark_jet" then jaws(s, now)
+	if s.rocket then
+		Rocket.atOutlet(s.rocket,now,math.min(0.1,now-s.previous),frame,previewEye)
+		s.previous = now
+	elseif Mythical.supports(s.kind) then Mythical.step(s,now,frame)
+	elseif s.kind == "shark_jet" then jaws(s, now)
 	elseif s.kind == "grinding_sparks" then sparks(s, now)
 	elseif s.kind == "cloak" then cloak(s, now)
 	elseif s.sprigs then
@@ -1683,6 +1695,8 @@ function Effects.step(s, now, frame, growth, previewEye)
 end
 
 function Effects.destroy(s)
+	if s.closeSpirit then s.closeSpirit() end
+	if s.rocket then Rocket.destroy(s.rocket) end
 	s.anchor:Destroy()
 	clearDyeMeshes(s)
 	if s.mesh then s.mesh:Destroy() end

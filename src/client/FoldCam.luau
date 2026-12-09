@@ -64,7 +64,7 @@ local WHO, AGAIN = 0, 68 -- their tops
 local WAITING, READY = Color3.fromRGB(214, 240, 206), Color3.fromRGB(34, 96, 52)
 local WHITE, YELLOW = Color3.new(1, 1, 1), Color3.fromRGB(255, 222, 40)
 -- The printed cards. The prints: sheets of 15 cells (3 x 5 of 341 x 187, every 341 x 204: the box's own size, so
--- nothing is blown up and the torn edges stay crisp), skins then trails in the config's order
+-- nothing is blown up and the torn edges stay crisp), fixed slots in the looks config
 -- (.planning/first-minutes/fold-cards/cards.py pack). The plates: the Hangar's white label paper in charcoal, its
 -- own shape (never stretched): what it is, then the name; a long name drops to SMALL, then its plate grows (Alan
 -- 2026-12-04: bigger words; the sizes match cards.py's KIND, NAME, SMALL).
@@ -222,7 +222,7 @@ function FoldCam.start(getPlane)
 			paper.ImageRectSize = sheet and cell or Vector2.zero
 			paper.ImageRectOffset = sheet and offset or Vector2.zero
 			look[2](item and item.name or look[4])
-			if item then buy(paper, look[3]:lower(), item.id, Looks.owns(profile, item.id) and "Yours" or nil) end
+			if item then buy(paper, look[3]:lower(), item.id, Looks.owns(profile, item.id) and "Yours" or item.pendingSkin and "Soon" or nil) end
 		end
 		local item
 		for _, each in Unlock.items(0, 999) do if each.part.id == weapon then item = each end end

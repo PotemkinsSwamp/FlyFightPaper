@@ -1,0 +1,24 @@
+{
+  "path": "operations/3f019a05-4a95-434f-ac0a-9f905e74e03b",
+  "operationId": "3f019a05-4a95-434f-ac0a-9f905e74e03b",
+  "done": true,
+  "response": {
+    "path": "assets/113015974809824",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-09T21:09:21.761Z",
+    "assetId": "113015974809824",
+    "displayName": "FFP trail spirit_veil.png",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

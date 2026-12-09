@@ -46,7 +46,7 @@ def load_trail():
     # Load the repository modules in Play only, with the generated dependency
     # pointed at its temporary sibling. No trail settings live in this preview.
     lu((here/'review_modules.lua').read_text()+'\nreturn "OK"')
-    for name,source in [('JSONTypes','generated/JSONTypes'),('Trails','generated/Trails'),('LegendaryTrailEffects','client/LegendaryTrailEffects'),('PlaneTrails','client/PlaneTrails')]:
+    for name,source in [('JSONTypes','generated/JSONTypes'),('Trails','generated/Trails'),('RocketSmoke','client/RocketSmoke'),('MythicalTrailEffects','client/MythicalTrailEffects'),('LegendaryTrailEffects','client/LegendaryTrailEffects'),('PlaneTrails','client/PlaneTrails')]:
         text=(root/'src'/(source+'.luau')).read_text(encoding='utf-8')
         assert ']====]' not in text
         lu('local name="'+name+'";local source=[====['+text+']====]\n'+r"""

@@ -1,0 +1,24 @@
+{
+  "path": "operations/08876767-25e5-4a70-baa9-5d87fabfd61a",
+  "operationId": "08876767-25e5-4a70-baa9-5d87fabfd61a",
+  "done": true,
+  "response": {
+    "path": "assets/70955726856933",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-09T21:11:22.176Z",
+    "assetId": "70955726856933",
+    "displayName": "FFP printed trail cards",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

@@ -60,7 +60,7 @@ function Spec.run()
 		local paper = Looks.chestOdds("paper", {})
 		assert(paper.mythical == .01 and paper.legendary == .24)
 		local pool = Looks.chestItems("trail_paper")
-		assert(#pool == 16)
+		assert(#pool == 27)
 		for _, item in pool do assert(item.kind == "trail" and item.tier ~= "mythical") end
 	end)
 	test("each skin can occupy its tier slot and copies have the advertised Paper value", function()
@@ -77,7 +77,7 @@ function Spec.run()
 	test("looks config and item identities are cached frozen and match the approved prices", function()
 		local cfg = Looks.config()
 		assert(cfg == Looks.config() and table.isfrozen(cfg) and table.isfrozen(cfg.skins[1]) and table.isfrozen(cfg.tiers.common))
-		assert(#cfg.skins == 35 and #cfg.trails == 18)
+		assert(#cfg.skins == 35 and #cfg.trails == 33)
 		for tier, prices in pairs({ common = {2800,49}, rare = {5600,199}, legendary = {30000,599}, mythical = {60000,999}, trail = {900,49}, rare_trail = {1900,149}, legendary_trail = {1900,449} }) do
 			assert(cfg.tiers[tier].paper == prices[1] and cfg.tiers[tier].robux == prices[2])
 		end
@@ -94,6 +94,17 @@ function Spec.run()
 		end
 		assert(Looks.item("missing") == nil and Looks.item(nil) == nil and not Looks.owns(nil, "dragon"))
 		assert(not pcall(function() cfg.tiers.common.paper = 1 end))
+	end)
+	test("printed cells stay unique across skins and trails, including pending bundles", function()
+		local seen = {}
+		for _,list in {Looks.config().skins,Looks.config().trails} do
+			for _,entry in list do
+				local slot = entry.card
+				assert(slot and slot%1==0 and slot>=0 and slot<75 and not seen[slot],entry.id)
+				seen[slot]=entry.id
+			end
+		end
+		assert(seen[52]=="folded_petals" and seen[60]=="rocket_smoke" and seen[74]=="spirit_wake")
 	end)
 	test("cosmetic grants preserve the balance and return detached immutable ownership", function()
 		local p = fresh(900123)
@@ -129,8 +140,13 @@ function Spec.run()
 			if skin.trail then bundles[skin.trail] = skin.id end
 		end
 		for id, effect in Trails.trails do
-			assert(#effect.pieces > 0 or effect.effect == "cloak", id)
+			assert(#effect.pieces > 0 or type(effect.effect)=="string", id)
 			local item = assert(Looks.item(id), id)
+			if item.pendingSkin then
+				assert(item.tier=="mythical" and not item.sold and not bundles[id])
+				assert(not Looks.grant(fresh(),id,"pending"))
+				continue
+			end
 			local purchase = if item.sold then id else assert(bundles[id], id)
 			local p = assert(Looks.grant(fresh(60000000), purchase, "buy")).profile
 			local worn = assert(Looks.wear(p, "", id, "trail-only")).profile

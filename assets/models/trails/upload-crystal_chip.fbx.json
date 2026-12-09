@@ -1,0 +1,24 @@
+{
+  "path": "operations/d566f738-1edc-477c-9598-0e4fac274402",
+  "operationId": "d566f738-1edc-477c-9598-0e4fac274402",
+  "done": true,
+  "response": {
+    "path": "assets/123586352131609",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-09T21:08:48.190Z",
+    "assetId": "123586352131609",
+    "displayName": "FFP trail crystal_chip.fbx",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Model",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Approved"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

@@ -57,6 +57,8 @@ def skin_print(name):
 
 
 def trail_print(index):
+    if LOOKS["trails"][index]["card"] >= 60:
+        return square_crop(cards.trail_print(index))
     name = LOOKS["trails"][index]["id"]
     if name in cards.REDRAWN:
         page, place = cards.REDRAWN[name]

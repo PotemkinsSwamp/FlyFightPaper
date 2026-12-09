@@ -1,0 +1,591 @@
+-- Shared by flight and the hangar. Each instance owns its motion history.
+-- A stationary display advances a short virtual flight path behind the tail.
+local Trails = {}
+local assets = game:GetService("AssetService")
+local V,C,A = Vector3.new,CFrame.new,CFrame.Angles
+local rgb,white = Color3.fromRGB,Color3.new(1,1,1)
+local function smooth(x)
+ x=math.clamp(x,0,1)
+ return x*x*(3-2*x)
+end
+local function visual(folder,template)
+ local o=if template then template:Clone() else Instance.new("Part")
+ o.Anchored=true
+ o.CanCollide,o.CanQuery,o.CanTouch,o.CastShadow=false,false,false,false
+ o.Transparency=1
+ o.Parent=folder
+ return o
+end
+local function pool(folder,shape)
+ local parts,used={},0
+ local function draw(cf,size,col,alpha,ball)
+  used+=1
+  local o=parts[used]
+  if not o then
+   o=visual(folder,shape and shape.part)
+   if ball then o.Shape=Enum.PartType.Ball end
+   o.Material=Enum.Material.Neon
+   parts[used]=o
+  end
+  o.CFrame,o.Size,o.Color,o.Transparency=cf,size,col,alpha or 0
+ end
+ return draw,function()
+  for i=used+1,#parts do parts[i].Transparency=1 end
+  used=0
+ end
+end
+
+local function pixels(folder,anchor,preview)
+ local ease=smooth
+ local palette={rgb(255,6,166),rgb(0,215,255),rgb(255,197,0)}
+ local draw,finish=pool(folder)
+ if not preview then
+  local holder=anchor
+local function attach(x)
+ local a=Instance.new("Attachment",holder) a.Position=V(x,0,0) return a
+end
+local line=Instance.new("Trail",holder)
+line.Attachment0=attach(-.035) line.Attachment1=attach(.035) line.FaceCamera=true
+line.Color=ColorSequence.new(palette[2]) line.Lifetime=1 line.LightEmission=.75 line.LightInfluence=0
+line.Transparency=NumberSequence.new(.05,1) line.WidthScale=NumberSequence.new(1,0)
+local dust={}
+for i,col in palette do
+ local e=Instance.new("ParticleEmitter",attach(0))
+ e.Enabled=true e.Texture="rbxasset://textures/particles/SquareParticle.png"
+ e.Color=ColorSequence.new(col) e.LightInfluence=0 e.LightEmission=.32
+ e.Rate=350 e.Lifetime=NumberRange.new(1) e.Speed=NumberRange.new(.3,2.1)
+ e.SpreadAngle=Vector2.new(180,180) e.Rotation=NumberRange.new(0,90) e.RotSpeed=NumberRange.new(-90,90)
+ e.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,.082,.035),NumberSequenceKeypoint.new(.44,.068,.03),NumberSequenceKeypoint.new(1,0)})
+ e.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.03),NumberSequenceKeypoint.new(.72,.08),NumberSequenceKeypoint.new(1,1)})
+ table.insert(dust,e)
+end
+local haze=Instance.new("ParticleEmitter",attach(0))
+haze.Enabled=true haze.Texture="rbxasset://textures/particles/smoke_main.dds" haze.Rate=210
+haze.Lifetime=NumberRange.new(1) haze.Speed=NumberRange.new(0) haze.LightEmission=.65 haze.LightInfluence=0
+haze.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,.86),NumberSequenceKeypoint.new(.12,2.5),NumberSequenceKeypoint.new(.55,2.4),NumberSequenceKeypoint.new(1,0)})
+haze.Transparency=NumberSequence.new(.88,1) haze.Color=ColorSequence.new(Color3.fromRGB(54,193,255),Color3.fromRGB(209,75,255))
+table.insert(dust,haze)
+
+ end
+ return function(clock,path,scale)
+  local function cube(cf,size,col,_,alpha)
+   draw(cf,Vector3.one*size*scale,col,alpha)
+  end
+  local newest=math.floor(clock*16)
+  for j=newest-16,newest do
+   local a=clock-j/16
+   local cf=path(a*100,true)
+   if not cf then continue end
+   local x,y,s=math.sin(j*4.7),math.cos(j*7.4),1
+    -- Four founders orbit an irregular centre. Each division starts
+    -- with coincident children, then separates them as their size falls.
+    for n=1,4 do
+     local seed=j*7.129+n*13.37
+     local function wave(h) return math.sin(seed*h+h*3.17) end
+     local theta=j*2.4+n*1.5708+.27*wave(2)
+     local age=a/(.91+.08*wave(3))
+     if age>=1 then continue end
+     local radius=(.44+.10*wave(4)+.45*age)*s
+     local origin=V(math.cos(theta)*radius+.16*x,math.sin(theta)*radius+.16*y,.57*wave(5)+.22*wave(6)*age)
+     local size=(.35+.055*wave(7))*s
+     local opacity=ease((age-.025*(1+wave(8)))/.115)*(1-ease((age-.60)/.40))
+     local tint=palette[(j+n+(n==4 and j%3 or 0))%3+1]
+     local function divide(pos,d,level,key)
+      local angle=theta+level*1.96+math.sin(key*4.3)*1.6
+      local split=.19+(level-1)*.24+.078*math.sin(key*7.13)
+      if level<=3 and age>split then
+       local f=ease((age-split)/.14)
+       local offset=V(math.cos(angle),math.sin(angle),.7*math.sin(key*2.7))*d*(.48*f+.82*(age-split))
+       local child=d*(1-.33*f)
+       divide(pos+offset,child,level+1,key+2.41)
+       divide(pos-offset,child,level+1,key-1.71)
+      else
+       local light=opacity*(.88+.12*math.cos(age*12+seed))
+       if light>.015 then
+        cube(cf*C(pos*scale)*CFrame.Angles(.17,.24+age*.31,.13*wave(9)),1.50*d*(1-.32*ease((age-.76)/.24)),tint,false,1-light)
+       end
+      end
+     end
+     divide(origin,size,1,seed)
+    end
+
+  end
+  -- Small cubes keep depth when viewed across the wake. The binder
+  -- cannot draw emitters, so it uses the same scattered cubes.
+  local rate=if preview then 95 else 420
+  for j=math.floor(clock*rate)-rate+1,math.floor(clock*rate) do
+   local age=clock-j/rate
+   local cf=path(age*100,true)
+   if not cf then continue end
+   local fade=1-ease((age-.48)/.52)
+   local radius=(.32+.93*ease(age/.085))*fade
+   local pos=V(math.sin(j*37)*radius,math.cos(j*23)*radius*.73,0)
+   draw(cf*C(pos*scale)*A(j+age*2,j*6+age,0),Vector3.one*(.055+.13*math.sin(j)^2)*scale,palette[j%3+1],1-fade)
+  end
+  finish()
+ end
+end
+
+local function beam(folder,anchor,preview,ring,cowModel)
+ local rings,cow={},{}
+ for i=1,15 do
+  local o=visual(folder,ring.part)
+  o.Material=Enum.Material.Neon
+  o.Color=rgb(79,255,141)
+  rings[i]=o
+ end
+ if cowModel then
+  for _,part in cowModel:GetChildren() do
+   table.insert(cow,{visual(folder,part),part.CFrame,part.Size})
+  end
+ end
+ if not preview then
+local function particles(texture,rate,speed,size,alpha)
+ local e=Instance.new("ParticleEmitter")
+ e.Enabled=true e.Texture="rbxasset://textures/particles/"..texture
+ e.Rate=rate e.Lifetime=NumberRange.new(1) e.Speed=speed
+ e.SpreadAngle=Vector2.new(180,180) e.LightInfluence=0 e.LightEmission=.65
+ e.Color=ColorSequence.new(rgb(74,255,156),rgb(49,244,110))
+ e.Size=size e.Transparency=alpha e.Parent=anchor
+ return e
+end
+local K,S=NumberSequenceKeypoint.new,NumberSequence.new
+local mist=particles("smoke_main.dds",290,NumberRange.new(0,.12),
+ S({K(0,1.6),K(.34,3.8),K(1,6.3)}),S({K(0,.90),K(.4,.95),K(1,1)}))
+local dust=particles("sparkles_main.dds",185,NumberRange.new(.45,3.7),S(.14,.045),S(.04,1))
+
+ end
+ local bearing=Vector3.zAxis
+ return function(clock,path,scale,dt,now)
+  for i,o in rings do
+   local age=clock-(math.floor(clock*14)-i+1)/14
+   local cf=path(age*100,true)
+   if cf then
+    local width=(1.34+5.4*(1-math.exp(-3.2*age)))*scale
+    o.Size=V(width,(if preview then .055 else .021)*width,width)
+    o.CFrame=cf*A(math.pi/2,0,0)
+    o.Transparency=1-smooth(age/.036)*(1-smooth(age))*.93
+   else o.Transparency=1 end
+  end
+  local phase=((clock+.05)%3)/2
+  local progress=.55*phase+.45*smooth(phase)
+  local distance=17-8.8*progress
+  local cf=path(distance)
+  local aim=cf and now:PointToObjectSpace(cf.Position) or Vector3.zAxis
+  if aim.Magnitude>.001 then bearing=bearing:Lerp(aim.Unit,1-math.exp(-dt/.10)) end
+  local dir=if bearing.Magnitude>.001 then bearing.Unit else Vector3.zAxis
+  local base=now*C(dir*distance*scale)*A(.10,-.83+.62*phase,.24+.17*math.sin(phase*5))
+  local alpha=1-smooth(phase/.18)*(1-smooth((phase-.76)/.24))
+  for _,v in cow do
+   v[1].Transparency=alpha
+   if alpha<1 then
+    local size=(2.24-.35*phase)*scale
+    v[1].Size=v[3]*size
+    v[1].CFrame=base*C(v[2].Position*size)*v[2].Rotation
+   end
+  end
+ end
+end
+
+local function crystal(folder,anchor,preview,chip)
+ local clock,path,travel,scale=0,nil,0,1
+local palette={rgb(26,255,255),rgb(11,176,255),rgb(64,75,255),rgb(156,44,255),rgb(255,73,206)}
+local function tint(d)
+ local q=math.clamp(d/3.35,0,3.999)
+ local k=math.floor(q)
+ return palette[k+1]:Lerp(palette[k+2],q-k)
+end
+local function billboard(parent)
+ if parent==anchor then parent=Instance.new("Attachment",anchor) end
+ local b=Instance.new("BillboardGui")
+ b.LightInfluence=0 b.AlwaysOnTop=false b.Enabled=false b.Parent=parent
+ return b
+end
+local function image(b,texture)
+ local i=Instance.new("ImageLabel")
+ i.BackgroundTransparency=1 i.Size=UDim2.fromScale(1,1)
+ i.Image="rbxasset://textures/particles/"..texture
+ i.Parent=b
+ return i
+end
+local function star(parent)
+ local b=billboard(parent)
+ local halo=image(b,"smoke_main.dds")
+ halo.ImageTransparency=.18
+ for _,dim in {{.055,1},{.79,.055},{.24,.24}} do
+  local f=Instance.new("Frame")
+  f.AnchorPoint=Vector2.new(.5,.5) f.Position=UDim2.fromScale(.5,.5)
+  f.Size=UDim2.fromScale(dim[1],dim[2]) f.BorderSizePixel=0 f.BackgroundColor3=white
+  if dim[1]==dim[2] then f.Rotation=45 end
+  local min=Instance.new("UISizeConstraint",f) min.MinSize=Vector2.new(1,1)
+  f.Parent=b
+ end
+ return b
+end
+
+ local mist={}
+ local distance=0
+ while not preview and distance<105 do
+  local row={d=distance}
+  for k=1,5 do
+   local b=billboard(anchor)
+   row[k]={b=b,i=image(b,"smoke_main.dds")}
+  end
+  table.insert(mist,row)
+  distance+=distance<18 and .30 or .85
+ end
+ local chips={}
+ for i=1,(if preview then 36 else 120) do
+  local o=visual(folder,chip.part)
+  o.Color=rgb(201,204,222)
+  chips[i]={o=o,size=chip.unit*.90}
+ end
+ local glitter={}
+ for i=1,(if preview then 0 else 140) do
+  local b=billboard(anchor)
+  glitter[i]={b=b,i=image(b,"smoke_main.dds"),star=i%5==0 and star(anchor) or nil}
+ end
+local function helix(d,side)
+ local a=d*.80-clock*1.85+side*math.pi
+ local width=.40+.60*smooth(d/4.8)
+ local offset=V(math.cos(a),math.sin(a),0)*(.84*width)
+ local cool=math.min(d*.52,10.3)
+ local warm=math.min(d*1.72,13.4)
+ local color=tint(side==0 and cool or warm)
+ return offset,color,width,a
+end
+local function aura()
+ local camera=workspace.CurrentCamera.CFrame
+ local eye=camera.Position
+ for _,row in mist do
+  local d=row.d
+  local cf,age=path(d)
+  local fade=age and (1-smooth((age-.58)/.42)) or 0
+  if cf and (cf.Position-eye):Dot(camera.LookVector)<-3 then fade=0 end
+  if fade<.01 then
+   if row[1].b.Enabled then for k=1,5 do row[k].b.Enabled=false end end
+   continue
+  end
+  for k=1,5 do
+   local b,i=row[k].b,row[k].i
+   local core,outer=k==1,k>3
+   local offset,color,wide,a=helix(d,k%2)
+   if core then offset=Vector3.zero color=tint(d) end
+   local pos=cf:PointToWorldSpace(offset)
+   b.Enabled=true
+   b.Parent.WorldPosition=pos+(pos-eye).Unit*(core and 1.8 or .72)
+   local width=(core and 2.65 or outer and 2.12 or 1.06)*wide*(d>18 and 1.22 or 1)
+   b.Size=UDim2.fromScale(width,width)
+   i.Rotation=math.deg(a*.29)
+   i.ImageColor3=color
+   local opacity=core and .10 or outer and .18 or .60
+   i.ImageTransparency=1-fade*opacity*(d>18 and 1.7 or 1)
+  end
+ end
+ for j,v in glitter do
+  local d=(j*.173+clock*(8.8+(j%5)*.56))%24
+  local cf=path(d)
+  local pulse=.24+.76*(.5+.5*math.sin(j*31+clock*(4+j%5)))^3
+  pulse*=smooth(d/.55)*(1-smooth((d-20)/4))
+  v.b.Enabled=cf~=nil and pulse>.02
+  if v.star then v.star.Enabled=v.b.Enabled and pulse>.40 end
+  if v.b.Enabled then
+   local offset,color,wide,a=helix(d,j%2)
+   local angle=j*2.4+a
+   local scatter=V(math.cos(angle),math.sin(angle),0)*wide*(.06+.36*((j*37)%101)/100)
+   local pos=cf:PointToWorldSpace(offset+scatter)
+   v.b.Parent.WorldPosition=pos+(eye-pos).Unit*.36
+   if v.star then
+    v.star.Parent.WorldPosition=v.b.Parent.WorldPosition
+    local span=.24*pulse
+    v.star.Size=UDim2.fromScale(span,span)
+   end
+   local w=.085+.135*pulse
+   v.b.Size=UDim2.fromScale(w,w)
+   v.i.ImageColor3=color:Lerp(white,.86)
+   v.i.ImageTransparency=1-math.sqrt(pulse)
+  end
+ end
+end
+local function fragments()
+ -- Keep about 17 chips in the first 15 studs regardless of flight speed.
+ local newest=math.floor(travel/.86)
+ local count=0
+ for j=newest-math.min(newest,#chips-1),newest do
+  local v=chips[j%#chips+1]
+  local d=travel-j*.86
+  local cf,age=path(d)
+  if cf and age<1 and (d<25 or j%2==0) then
+   if v.id~=j then
+    local r=Random.new(1709*j+51)
+    v.id=j v.a=j*2.4+r:NextNumber(-.55,.55)
+    v.radius=r:NextNumber(.40,1.22)
+    v.spin=r:NextNumber(2,5)*(j%2==0 and 1 or -1)
+    v.scale=r:NextNumber(.37,.72)
+    end
+   local fade=smooth(d/.85)*(1-smooth((age-.62)/.38))*(j%2==0 and 1 or 1-smooth((d-16)/9))
+   local r=v.radius*(.37+.63*smooth(d/4))
+   local t=v.a+age*.61
+   local pos=V(r*math.cos(t),r*.74*math.sin(t)-.32*age*age,0)
+   local spin=v.spin*age
+   v.o.CFrame=cf*C(pos*scale)*A(v.a+spin,1.7*v.a+spin*.82,v.a*.47-spin*.5)
+   v.o.Size=v.size*scale*v.scale*(.56+.44*fade)
+   v.o.Transparency=1-fade
+   if d<15 then count+=1 end
+  else v.o.Transparency=1 end
+ end
+ return count
+end
+
+ local draw,finish=pool(folder)
+ return function(t,sample,width,dt,now,dist)
+  clock,path,scale,travel=t,sample,width,dist
+  if preview then
+   for j=1,64 do
+    local d=j*.55
+    local cf=path(d)
+    if not cf then continue end
+    for side=0,1 do
+     local offset,col,w=helix(d,side)
+     local fade=smooth((d-20)/15)
+     draw(cf*C(offset*scale),Vector3.one*1.5*w*scale,col,.52+.48*fade,true)
+     local sparkle=math.sin(j*31+t*6)^4
+     draw(cf*C((offset+V(math.sin(j),math.cos(j),0)*.6)*scale),Vector3.one*.13*scale,white,math.max(fade,1-sparkle),true)
+    end
+   end
+   finish()
+  else aura() end
+  fragments()
+ end
+end
+
+local function spirit(folder,anchor,preview,wisp)
+ local clock,path,travel,scale=0,nil,0,1
+ local p={field=Content.fromUri("rbxassetid://119036538052338"),outer=Content.fromUri("rbxassetid://113015974809824")}
+ local N,M,LENGTH=60,9,38
+ local layers={}
+ local meshes={}
+local function volume(name,opacity,emission)
+ local mesh=assert(assets:CreateEditableMesh(),"No editable mesh memory for "..name)
+ table.insert(meshes,mesh)
+ local rows={}
+ for i=0,N do
+  local row={tint=mesh:AddColor(white,1)}
+  rows[i]=row
+  for j=0,M do
+   local a=j*2*math.pi/M
+   local v=j==M and row[0].v or mesh:AddVertex(V(math.cos(a),math.sin(a),LENGTH*i/N))
+   row[j]={v=v,uv=mesh:AddUV(Vector2.new(j/M,i/N))}
+  end
+  if i>0 then
+   local prev=rows[i-1]
+   local function tri(a,b,c,ca,cb,cc)
+    local f=mesh:AddTriangle(a.v,b.v,c.v)
+    mesh:SetFaceUVs(f,{a.uv,b.uv,c.uv})
+    mesh:SetFaceColors(f,{ca,cb,cc})
+   end
+   for j=0,M-1 do
+    tri(prev[j],prev[j+1],row[j+1],prev.tint,prev.tint,row.tint)
+    tri(prev[j],row[j+1],row[j],prev.tint,row.tint,row.tint)
+   end
+  end
+ end
+ local o=assets:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
+ if not folder.Parent then o:Destroy() error("closed") end
+ o.Name=name o.Anchored=true o.CanCollide=false o.CanTouch=false o.CanQuery=false o.CastShadow=false
+ o.DoubleSided=true o.Color=white o.Transparency=1
+ local surface=Instance.new("SurfaceAppearance")
+ surface.AlphaMode=Enum.AlphaMode.Transparency
+ local texture=(name=="Vapour" or name=="Countercurl") and p.outer or p.field
+ surface.ColorMapContent=texture
+ surface.EmissiveMaskContent=texture
+ surface.EmissiveStrength=emission
+ if name=="Curl" then surface.Color=Color3.fromRGB(72,174,162) end
+ surface.Parent=o o.Parent=folder
+ return {mesh=mesh,rows=rows,o=o,opacity=opacity}
+end
+
+ local closed=false
+ task.spawn(function()
+  local ok,result=pcall(function()
+   return {volume("Spirit",.91,.83),volume("Curl",.64,.36),
+    volume("Countercurl",.43,.26),volume("Vapour",.34,.18)}
+  end)
+  if ok and not closed then layers=result
+  elseif not closed then warn("Spirit Wake using simple mist: "..tostring(result)) end
+ end)
+local wisps={}
+for i=1,24 do
+ local o=visual(folder,wisp.part)
+ o.Material=Enum.Material.Neon o.Color=white o.CastShadow=false
+ o.Transparency=1 o.Parent=folder
+ o.TextureContent=Content.none
+ o.Color=Color3.fromRGB(106,255,65)
+ local halo=Instance.new("BillboardGui",o)
+ halo.LightInfluence=0 halo.Size=UDim2.fromScale(1.45,1.45)
+ halo.StudsOffsetWorldSpace=V(0,.04,0)
+ local soft=Instance.new("ImageLabel",halo)
+ soft.Size=UDim2.fromScale(1,1) soft.BackgroundTransparency=1
+ soft.Image="rbxasset://textures/particles/smoke_main.dds"
+ soft.ImageColor3=Color3.fromRGB(111,255,69)
+ soft.ImageTransparency=1
+ local glow=Instance.new("PointLight",o)
+ glow.Color=Color3.fromRGB(58,250,45) glow.Range=1.6 glow.Brightness=.65
+ wisps[i]={o=o,size=wisp.unit*.858,glow=glow,soft=soft}
+end
+local function bend(d)
+ local t=d*.54-clock*6.4
+ local grow=smooth(d/5)
+ return V((.24*math.sin(t)+.12*math.sin(t*.53))*grow,.19*math.cos(t*.79)*grow,0),t
+end
+local function wake(now)
+ local length=math.min(LENGTH,travel)
+ for _,l in layers do l.o.CFrame=now l.o.Transparency=1-l.opacity end
+ for i=0,N do
+  local u=i/N
+  local d=length*u
+  local cf,age=path(d)
+  if not cf then cf=now age=1 end
+  local relative=now:ToObjectSpace(cf)
+  local offset,t=bend(d)
+  local fade=smooth(d/1.9)*(1-smooth((d-14)/24))*(1-smooth((age-.6)/.4))
+  local width=(.29+.71*smooth(d/5.4))*(1-.79*smooth((d-16)/22))
+  if i==0 or i==N then width=0 fade=0 end
+  for k,l in layers do
+   local row=l.rows[i]
+   local a=t*.85+(k-2)*math.pi+.36*math.sin(t*.71+k)
+   local orbit=(k==2 or k==3) and .62 or .06
+   local centre=offset+V(math.cos(a),math.sin(a),0)*(orbit*width)
+   local radius=(k==1 and .53 or k==4 and 1.42 or .59)*width
+   local v=d/(18+2*k)-(clock*(1.06+.07*k))%1
+   l.mesh:SetColorAlpha(row.tint,fade)
+   for j=0,M do
+    local q=j/M
+    if j<M then
+     local angle=2*math.pi*q+.21*math.sin(t+k)
+     local r=radius*(1+.19*math.sin(3*angle+t)+.15*math.cos(2*angle-t*.7+k))
+     local point=centre+V(math.cos(angle)*r,math.sin(angle)*r*.91,0)
+     l.mesh:SetPosition(row[j].v,relative:PointToWorldSpace(point*scale))
+    end
+    l.mesh:SetUV(row[j].uv,Vector2.new(q+k*.21+.08*math.sin(a),v))
+   end
+  end
+ end
+end
+local function drift()
+ local count=0
+ for i,w in wisps do
+  local serial=math.floor((clock*21-i)/#wisps)*#wisps+i
+  local age=clock-serial/21
+  local d=age*(32+5*math.sin(serial*7))
+  local cf=path(d)
+  local visible=serial>=0 and age<1 and cf~=nil and d<LENGTH
+  w.glow.Enabled=visible and serial%4==0
+  if visible then
+   local offset,t=bend(d)
+   local peel=serial%4==0
+   local angle=serial*2.4+age*2.3
+   local radius=(.32+.64*smooth(d/5))*(peel and 1+1.04*smooth(d/14) or .60+.88*((serial*37)%101)/100)
+   local pos=offset+V(math.cos(angle)*radius,math.sin(angle)*radius+.26*age,0)
+   local flicker=.88+.08*math.sin(31*age+serial)+.04*math.sin(47*age)
+   local fade=smooth(d/2.3)*(1-smooth((d-14)/23))*(1-smooth((age-.65)/.35))
+   w.o.CFrame=cf*C(pos*scale)*A(.26*math.sin(t+angle),.33*math.cos(angle),serial*.91+age*2)
+   local amount=(peel and 1.45 or .83)+.21*math.sin(serial*4)
+   w.o.Size=w.size*scale*amount*flicker*(.48+.52*fade)
+   w.o.Transparency=1-fade*flicker
+   w.glow.Brightness=.35*fade*flicker
+   w.soft.ImageTransparency=1-.53*fade*flicker
+   count+=1
+  else w.o.Transparency=1 w.soft.ImageTransparency=1 end
+ end
+ return count
+end
+
+
+ local draw,finish=pool(folder)
+ return function(t,sample,width,dt,now,dist)
+  clock,path,scale,travel=t,sample,width,dist
+  if #layers>0 then wake(now)
+  else
+   for i=1,55 do
+    local d=i*.68
+    local cf=path(d)
+    if cf then
+     local offset=bend(d)
+     local fade=smooth((d-14)/24)
+     draw(cf*C(offset*scale),Vector3.one*1.5*scale,rgb(99,253,54),.38+.62*fade,true)
+     draw(cf*C(offset*scale),Vector3.one*2.6*scale,rgb(7,91,67),.86+.14*fade,true)
+    end
+   end
+  end
+  finish()
+  drift()
+ end,function()
+  closed=true
+  for _,mesh in meshes do mesh:Destroy() end
+ end
+end
+
+function Trails.supports(kind)
+ return kind=="pixel_burst" or kind=="beam_rings" or kind=="shard_dust" or kind=="spirit_wake"
+end
+
+-- Look up a distance down the actual curved flight path. Pixels and
+-- ripples instead sample elapsed time, as in the approved flight studies.
+local function sample(s,d,timed)
+ if s.previewSpeed then
+  if d>s.displayRange then return nil end
+  return s.frame*C(0,0,d*s.displayScale),d/s.displayRange
+ end
+ local h=s.history
+ local newest=h[#h]
+ local key=if timed then "time" else "distance"
+ local target=newest[key]-(if timed then d/100 else d)
+ if target<h[1][key] then return nil end
+ local lo,hi=1,#h
+ while hi-lo>1 do
+  local mid=math.floor((lo+hi)/2)
+  if h[mid][key]<target then lo=mid else hi=mid end
+ end
+ local a,b=h[lo],h[hi]
+ local u=math.clamp((target-a[key])/math.max(.00001,b[key]-a[key]),0,1)
+ return a.frame:Lerp(b.frame,u),newest.time-(a.time+(b.time-a.time)*u)
+end
+
+function Trails.step(s,now,frame)
+ local preview=s.previewSpeed
+ local dt=math.max(.001,now-(s.lastTime or now))
+ s.lastTime=now
+ if not preview then
+  local h=s.history
+  local prev=h[#h-1]
+  h[#h].distance=if prev then prev.distance+(frame.Position-prev.frame.Position).Magnitude else 0
+ end
+ if not s.draw then
+  local folder=s.anchor
+  local kind=s.kind
+  s.displayRange=if kind=="spirit_wake" or kind=="shard_dust" then 38 else 100
+  s.displayScale=if preview then math.min(1,preview*.65/s.displayRange) else 1
+  s.sample=function(d,timed) return sample(s,d,timed) end
+  local anchor=visual(folder)
+  anchor.Size=Vector3.one*.01
+  if kind=="pixel_burst" then s.draw=pixels(folder,anchor,preview)
+  elseif kind=="beam_rings" and s.shapes.beam_ring then
+   s.draw=beam(folder,anchor,preview,s.shapes.beam_ring,s.assets and s.assets:FindFirstChild("TrailCow"))
+  elseif kind=="shard_dust" and s.shapes.crystal_chip then
+   s.draw=crystal(folder,anchor,preview,s.shapes.crystal_chip)
+  elseif kind=="spirit_wake" and s.shapes.spirit_wisp then
+   s.draw,s.closeSpirit=spirit(folder,anchor,preview,s.shapes.spirit_wisp)
+  end
+  if not s.draw then anchor:Destroy() return end
+  s.emitter=anchor
+ end
+ s.emitter.CFrame=frame
+ local elapsed=now-s.start
+ local dist=if preview then 38+elapsed*14 else s.history[#s.history].distance
+ -- Compress the path to fit the card, but keep individual objects legible.
+ local width=if preview then math.clamp(s.displayScale*4,.48,.75) else 1
+ s.draw(elapsed,s.sample,width,dt,frame,dist)
+end
+
+return Trails

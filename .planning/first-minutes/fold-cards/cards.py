@@ -218,6 +218,14 @@ REDRAWN = {"storm_sparks": (4, 0), "photo_finish": (4, 1), "confetti": (5, 0), "
 def trail_print(index):
     """Trail `index` (in config/looks.json order) off Codex's pages trails-1..3.png (six a page), cut to the card's shape."""
     name = LOOKS["trails"][index]["id"]
+    slot = LOOKS["trails"][index]["card"]
+    if slot >= 60:
+        j = slot - 60
+        x = (0,437,873,1310)
+        y = (0,240,468,689,914,1200)
+        col,row = j%3,j//3
+        return Image.open(HERE / "trail-patterns.png").crop((x[col]+5,y[row]+6,x[col+1]-5,y[row+1]-6))
+    index = slot - 35
     picture = sheet(HERE / ("trails-%d.png" % REDRAWN[name][0]), REDRAWN[name][1], rows=1, least=60, white=250) if name in REDRAWN else sheet(HERE / ("trails-%d.png" % (index // 6 + 1)), index % 6)
     w, h = picture.size
     keep = min(w, round(h * 350 / 192)); tall = round(keep * 192 / 350)
@@ -241,14 +249,20 @@ def in_box():
 
 
 def pack():
-    """Every skin and trail print without plates (the game draws those), 15 a sheet (3 x 5 cells of 341x187 every 341x204: the
-    card's own shape at the size the box shows it, so it is not blown up and stays crisp), skins then trails in config
-    order: pack-1..N.png for upload (a new skin moves every cell after it)."""
-    prints = [bake(skin_print(s["id"]), i % 2 == 1) for i, s in enumerate(LOOKS["skins"])]
-    prints += [bake(trail_print(i), i % 2 == 0) for i in range(len(LOOKS["trails"]))]
-    for n in range(0, len(prints), 15):
-        out = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
-        for k, one in enumerate(prints[n:n + 15]): out.paste(one.resize((341, 187), Image.LANCZOS), (k % 3 * 341, k // 3 * 204))
+    """Fixed slots keep existing prints stable when the catalog grows."""
+    prints = {}
+    for item in LOOKS["skins"]:
+        slot = item["card"]
+        prints[slot] = bake(skin_print(item["id"]), slot%2 == 1)
+    for i,item in enumerate(LOOKS["trails"]):
+        slot = item["card"]
+        assert slot not in prints
+        prints[slot] = bake(trail_print(i), slot%2 == 1)
+    for n in range(0, max(prints)+1, 15):
+        out = Image.new("RGBA", (1024, 1024))
+        for k in range(15):
+            if n+k in prints:
+                out.paste(prints[n+k].resize((341,187), Image.LANCZOS), (k%3*341,k//3*204))
         out.save(HERE / f"pack-{n // 15 + 1}.png")
         ground = Image.new("RGBA", out.size, (98, 122, 148, 255)); ground.alpha_composite(out)
         ground.convert("RGB").save(HERE / f"pack-{n // 15 + 1}-look.jpg", quality=90)

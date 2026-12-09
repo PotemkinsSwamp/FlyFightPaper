@@ -71,7 +71,7 @@ function LooksRules.config()
 			local item = { id = entry.id, name = entry.name, kind = kind, tier = entry.tier,
 				paper = prices.paper, robux = prices.robux, trail = entry.trail, sold = entry.sold == true,
 				matchingTrail = entry.matching_trail or entry.trail,
-				picture = entry.picture }
+				picture = entry.picture, pendingSkin = entry.pending_skin }
 			assert(entry.picture == nil or integer(entry.picture), "invalid look picture")
 			byID[item.id] = item
 			if kind == "skin" then

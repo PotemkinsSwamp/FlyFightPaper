@@ -160,7 +160,7 @@ local function lookCards(content, ctx)
 		card.ImageColor3 = locked and row.tint:Lerp(LOCKED_TINT, 0.64) or row.tint
 		local matching = slot == "trail" and not item.sold and bundledWith(item.id)
 		local status = worn and "Wearing" or state.tryLook == item and (slot == "trail" and "Preview" or "Trying it on") or ownsLook(ctx, item.id) and "Owned"
-			or matching and "Comes with " .. matching.name or "In chests"
+			or item.pendingSkin and ("Soon with " .. item.pendingSkin) or matching and "Comes with " .. matching.name or "In chests"
 		if locked then padlock(ctx.ui, card, 26, 74, 27) end
 		local line = words(card, "Status", status, locked and 53 or 24, 72, locked and 175 or 204, 34, 30)
 		line.TextScaled = true
@@ -231,6 +231,10 @@ local function lookControls(content, ctx, about)
 		-- One line at full size, as the line for a look you don't own (below): with the name in front it wrapped and
 		-- shrank (Alan 2026-12-07: "cramped"); the ringed card already says which look.
 		return "Yours. Wear puts it on every plane."
+	end
+	if item.pendingSkin then
+		cancel(995, 980, 240, 70, 40)
+		return "Coming with " .. item.pendingSkin .. "."
 	end
 	local skin = kind == "trail" and bundledWith(item.id)
 	if skin then

@@ -19,12 +19,12 @@ local TIER = { common = "Common", rare = "Rare", legendary = "Legendary", mythic
 -- The binder's tier colours (HangarCustomize's TIERS; requiring it from here would loop through HangarChests).
 local TINT = { common = Color3.fromRGB(236, 235, 213), rare = Color3.fromRGB(155, 218, 250),
 	legendary = Color3.fromRGB(255, 195, 105), mythical = Color3.fromRGB(219, 169, 246) }
--- The printed cards (FoldCam's too): sheets of 15 cells (3 x 5 of 341 x 187, every 341 x 204), skins then trails in
--- the config's order (.planning/first-minutes/fold-cards/cards.py pack).
+-- The printed cards (FoldCam's too): sheets of 15 cells (3 x 5 of 341 x 187, every 341 x 204), fixed slots in
+-- the looks config (.planning/first-minutes/fold-cards/cards.py pack).
 local CELL, PITCH, PER, ACROSS = Vector2.new(341, 187), Vector2.new(341, 204), 15, 3
-local cells, count = {}, 0
+local cells = {}
 for _, list in { AllLooks.skins, AllLooks.trails } do
-	for _, look in ipairs(list) do cells[look.id] = count; count += 1 end
+	for _, look in ipairs(list) do cells[look.id] = look.card end
 end
 -- A look's print: its sheet and where its cell sits, or nil (no look, or its sheet not uploaded).
 function Opening.print(id)
@@ -98,7 +98,7 @@ local function showPrize(request)
 	stage.Size, cover.Visible = UDim2.fromScale(1,1), true
 	Audio.quiet("chest", true) -- the music turns right down under the opening and comes back after (Alan 2026-11-29)
 	local chest, item = request.chest, request.item
-	local art = Artwork.rig(stage, chest)
+	local art = chest and Artwork.rig(stage, chest)
 	local quiet = Root:GetAttribute("ReducedShake")
 	local glints = {}
 	for i = 1, quiet and 3 or 7 do
@@ -115,7 +115,7 @@ local function showPrize(request)
 	local note = frame(stage,"PrizeSheet",2)
 	note.AnchorPoint, note.Size, note.Visible = Vector2.new(.5,.5), UDim2.fromOffset(1322,590), false
 	local cardScale = .8 -- (the sheet clear of the screen's top, the chest clear of its bottom)
-	local cardCenterY = 276
+	local cardCenterY = if chest then 276 else 540
 	note.Position = UDim2.fromOffset(960, cardCenterY)
 	local noteScale = Instance.new("UIScale")
 	noteScale.Scale, noteScale.Parent = cardScale, note
@@ -155,6 +155,7 @@ local function showPrize(request)
 	local notePlate = plate("AwardPlate",CY+CH/2+26,460,0.6*lean,3)
 	local h = 460/PLATE
 	local owners = say(notePlate,"RecordedOwners","Counting owners",h*.16,h*.3,30)
+	if not chest then owners.Text = "Unlocked" end
 	local refund = request.refund
 	local message = if refund > 0 then "Duplicate  +"..PaperUI.commas(refund).." Paper" else "Added to your collection"
 	say(notePlate,"Award",message,h*.44,h*.4,38)
@@ -180,7 +181,7 @@ local function showPrize(request)
 	local waitPlate = PaperUI.image(note,"PreviewPlate",Assets.hangarShelf.statLabel,190,250,360,360/PLATE,-1)
 	waitPlate.ImageColor3, waitPlate.ScaleType, waitPlate.ZIndex, waitPlate.Visible = Color3.fromRGB(58,54,52), Enum.ScaleType.Stretch, 3, false
 	local previewMessage = say(waitPlate,"PreviewStatus","",0,360/PLATE,36)
-	local clock, revealed, dismissed, soundPhase = 0,false,false,0
+	local clock, revealed, dismissed, soundPhase = if chest then 0 else 2.33,false,false,if chest then 0 else 2
 	local render
 	local function close(wear)
 		if not revealed or dismissed then return end
@@ -201,7 +202,7 @@ local function showPrize(request)
 	render=Run.RenderStepped:Connect(function(dt)
 		-- If the network is still fetching the sheet, hold the closed pose briefly.
 		-- The prize and its buttons remain reachable if an image request fails.
-		if clock + dt >= 1.40 and clock < 1.40 and not art.open.IsLoaded and loadWait < 1.5 then
+		if art and clock + dt >= 1.40 and clock < 1.40 and not art.open.IsLoaded and loadWait < 1.5 then
 			clock = 1.39
 			loadWait += dt
 		else
@@ -216,15 +217,18 @@ local function showPrize(request)
 		local bottom=(cover.AbsolutePosition.Y+cover.AbsoluteSize.Y-sheet.AbsolutePosition.Y)/unit
 		local shakeAmount=math.sin(shake*math.pi)^1.5*(quiet and .18 or 1)
 		local x=960+math.sin(shake*10*math.pi)*7*shakeAmount
-		local startWidth = 640
-		local prizeBottom = cardCenterY + 318*cardScale -- (the sheet's torn bottom, and a gap)
-		local heldWidth = math.clamp((bottom-prizeBottom-20)/(art.foot-art.top), 1, startWidth)
-		local width = startWidth + (heldWidth-startWidth)*prize
-		local startRail = bottom + 95 - art.closedFoot*startWidth
-		local heldRail = bottom - 10 - art.foot*heldWidth
-		local y = startRail + (heldRail-startRail)*prize + SIZE*(1-rise)
-		local tilt = math.sin(shake*9*math.pi)*5.3*shakeAmount
-		art.draw(x, y, width, tilt, ease(pop))
+		local y = cardCenterY
+		if art then
+			local startWidth = 640
+			local prizeBottom = cardCenterY + 318*cardScale -- (the sheet's torn bottom, and a gap)
+			local heldWidth = math.clamp((bottom-prizeBottom-20)/(art.foot-art.top), 1, startWidth)
+			local width = startWidth + (heldWidth-startWidth)*prize
+			local startRail = bottom + 95 - art.closedFoot*startWidth
+			local heldRail = bottom - 10 - art.foot*heldWidth
+			y = startRail + (heldRail-startRail)*prize + SIZE*(1-rise)
+			local tilt = math.sin(shake*9*math.pi)*5.3*shakeAmount
+			art.draw(x, y, width, tilt, ease(pop))
+		end
 		local burst = math.clamp((clock-1.47)/.72,0,1)
 		for i, glint in glints do
 			glint.Visible = burst > 0 and burst < 1
@@ -262,6 +266,13 @@ startNext=function()
 end
 
 function Opening.busy() return active end -- (a prize is up: WelcomeChest waits for it)
+
+-- A direct unlock uses the same printed card, live preview and Wear button.
+-- It has no chest animation and does not advance the chest sequence.
+function Opening.unlock(item,onWear)
+	table.insert(queue,{item=item,refund=0,onWear=onWear})
+	startNext()
+end
 
 function Opening.show(openedSequence,chest,item,refund,onWear,onClose)
 	if type(openedSequence)~="number" or openedSequence<=lastSequence or not chest or not item then return end

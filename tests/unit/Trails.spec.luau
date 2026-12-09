@@ -375,7 +375,7 @@ function Spec.run()
 		local trails = 0
 		for id, trail in Config.trails do
 			trails += 1
-			assert(trail.ribbons == nil and (#trail.pieces > 0 or trail.effect == "cloak" or trail.effect == "map" or trail.effect == "dye" or trail.effect == "pencil"), id .. ": missing pieces or continuous wake")
+			assert(trail.ribbons == nil and (#trail.pieces > 0 or trail.effect == "cloak" or trail.effect == "map" or trail.effect == "dye" or trail.effect == "pencil" or trail.effect == "rocket_smoke" or trail.effect == "pixel_burst" or trail.effect == "beam_rings" or trail.effect == "shard_dust" or trail.effect == "spirit_wake"), id .. ": missing pieces or continuous wake")
 			for i, spec in trail.pieces do
 				local name = id .. " piece " .. i
 				-- a particle (one of Roblox's own pictures) with a particle look, or a part (plain shape or uploaded model) with a material

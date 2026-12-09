@@ -367,5 +367,16 @@
  "look_treasure_map": 3740992273,
  "look_cherry_blossom": 3740992304,
  "look_chrome": 3741025359,
- "look_graffiti": 3741025368
+ "look_graffiti": 3741025368,
+ "look_rocket_smoke": 3742155890,
+ "look_pollen_bloom": 3742155908,
+ "look_steam_bolts": 3742155922,
+ "look_coin_spray": 3742155937,
+ "look_cherry_petals": 3742155947,
+ "look_spray_paint": 3742155959,
+ "look_map_path": 3742155980,
+ "look_volcano": 3742155995,
+ "look_dye_swirl": 3742156010,
+ "look_doodle_line": 3742156022,
+ "look_leaf_flutter": 3742156040
 }
