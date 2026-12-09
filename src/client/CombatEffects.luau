@@ -14,6 +14,7 @@ local Audio=require(script.Parent.Audio)
 local ScorePopups=require(script.Parent.ScorePopups)
 local Motion=require(script.Parent.WeaponMotion)
 local FireShot=require(script.Parent.FireShot)
+local MythicalMotion=require(script.Parent.MythicalMotion)
 local FlightState=require(script.Parent.FlightController).state
 local AimHelp=require(Root.Shared.AimHelp)
 local Touch=require(script.Parent.TouchControls)
@@ -146,6 +147,8 @@ function Effects.start(getPlane)
    -- (Deaths have their own animation: PlaneDeaths.) Bigger hits tear off more paper: a pellet a few scraps, a pencil a shower.
    -- A soaking spitball (CombatService:soak) only sheds a few scraps: no hit marker or sound.
    burst(event.position,math.clamp(math.floor(3+event.damage/2),3,30),event.damage>=20 and 2 or 1,event.damage>=20 and 1.6 or 1)
+   -- A fireball goes out in a little smoke where it hit (the hit does not say which weapon: a middling shot's width).
+   if event.kind=="hit" and FireShot.themed(workspace.Planes:FindFirstChild(event.owner)) then FireShot.smoke(event.position,.7) end
   end
   local gui=Players.LocalPlayer.PlayerGui:FindFirstChild("FlightHUD");if not gui then return end
   if event.kind=="hit" and event.owner==myId then
@@ -245,11 +248,11 @@ function Effects.start(getPlane)
      if (event.lead or 1)==1 then Motion.fired(workspace.Planes:FindFirstChild(event.owner),event.slot) end
      local shooter=workspace.Planes:FindFirstChild(event.owner);local move=shooter and shooter:FindFirstChild("Root") and shooter:GetAttribute("SkinGunMove"..tostring(event.slot))
      drawShot(event.id,event.weapon,event.position,event.direction,event.speed,event.expires,event.time,hostile(event.owner),event.fan,shooter)
-     if move and active[event.id] then active[event.id].slide=shooter.Root.CFrame:VectorToWorldSpace(move) end
+     if move and active[event.id] then active[event.id].slide=shooter.Root.CFrame:VectorToWorldSpace(move)+MythicalMotion.offset(shooter,event.slot) end -- (+ where a hovering gun is right now)
     end
    elseif event.kind=="end" then
     local shot=active[event.id]
-    if shot and event.wall then burst(event.position,2,2,.8) end
+    if shot and event.wall then burst(event.position,2,2,.8);if shot.fire then FireShot.smoke(event.position,shot.fire.size) end end
     if shot then
      -- A close hit can be received in the same packet as its shot. Give its trail one visible pulse.
      shot.position=event.position;shot.time=workspace:GetServerTimeNow();shot.speed=0;shot.ballistic=nil;shot.expires=shot.time+.08
@@ -395,7 +398,7 @@ function Effects.start(getPlane)
   local factor=plane:GetAttribute("MountScale") or 1
   local position=body.CFrame:PointToWorldSpace(Aircraft.muzzleOffset(mount.slot,factor,mount.weapon.id,Aircraft.fitOf(plane)))
   -- Under a shape skin the gun you see hangs lower (SkinShapes): the drawn shot starts there and slides onto the real path.
-  local move=body.CFrame:VectorToWorldSpace(plane:GetAttribute("SkinGunMove"..mount.slot) or Vector3.zero)
+  local move=body.CFrame:VectorToWorldSpace(plane:GetAttribute("SkinGunMove"..mount.slot) or Vector3.zero)+MythicalMotion.offset(plane,mount.slot) -- (+ where a hovering gun is right now)
   local aim,range=Effects.aim(body,weapon)
   local direction=Aircraft.converge(body,position,aim,range or convergence)
   if weapon.spread_deg>0 then
@@ -415,7 +418,10 @@ function Effects.start(getPlane)
     if wall then hitAfter=life*(i-1+wall.Distance/(at-last).Magnitude)/steps;wallAt=wall.Position;break end
     last=at
    end
-   if hitAfter then task.delay(hitAfter,burst,wallAt,2,2,.8) end
+   if hitAfter then
+    task.delay(hitAfter,burst,wallAt,2,2,.8)
+    if FireShot.themed(plane) then task.delay(hitAfter,FireShot.smoke,wallAt,math.max(2*(weapon.projectile_radius or .3),.5)) end
+   end
    drawShot("local"..serial,weapon.id,position,direction,weapon.projectile_speed,now+(hitAfter or life),now,nil,fan,plane)
    if move.Magnitude>0 and active["local"..serial] then active["local"..serial].slide=move end
   end

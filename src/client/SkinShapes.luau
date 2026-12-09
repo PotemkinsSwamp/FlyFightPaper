@@ -4,12 +4,14 @@
 -- measuring and fitting is shared with the server (src/shared/SkinFit.luau), which turns the wings' hit and crash shapes
 -- and moves the guns' and booster's to match; the plane's flight and where shots leave never change.
 -- A Mythical with its own gun (config/skin-shapes.json "gun") hides the plane's guns and draws that gun at its fixed
--- spots instead, sized by the weapon's weight; the drawn shot starts at it.
+-- spots instead, sized by the weapon's weight; the drawn shot starts at it. A gun that hovers (the Dragon's
+-- hatchlings) is held by a Weld that MythicalMotion moves each frame.
 local AssetService = game:GetService("AssetService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local SkinFit = require(Root:WaitForChild("Shared"):WaitForChild("SkinFit"))
 local NinjaMotion = require(script.Parent.NinjaMotion)
 local LegendarySkinMotion = require(script.Parent.LegendarySkinMotion)
+local MythicalMotion = require(script.Parent.MythicalMotion)
 local Shapes = SkinFit.shapes
 local SkinShapes = {}
 local meshes = {} -- mesh id -> MeshPart to copy (false while loading)
@@ -18,6 +20,7 @@ SkinShapes.has = SkinFit.has
 function SkinShapes.step(t, eye, near)
 	NinjaMotion.step(t, eye, near)
 	LegendarySkinMotion.step(t, eye, near)
+	MythicalMotion.step(t, eye, near)
 end
 
 local function meshOf(id)
@@ -56,6 +59,7 @@ end
 function SkinShapes.clear(model)
 	NinjaMotion.clear(model)
 	LegendarySkinMotion.clear(model)
+	MythicalMotion.clear(model)
 	local appearance = model:FindFirstChild("Appearance")
 	if not appearance then return end
 	for _, part in appearance:GetChildren() do
@@ -87,14 +91,18 @@ function SkinShapes.wear(model, id)
 	if shape.rig and not rig then return false end
 	local pieces = {}
 	local preview = rootPart == nil or (appearance:FindFirstChildWhichIsA("BasePart") and appearance:FindFirstChildWhichIsA("BasePart").Anchored)
-	local function attach(part, cf)
+	local function attach(part, cf, moving) -- moving: held by a Weld a motion module moves (returned), not fixed
 		part.CFrame = frame * cf
 		part.Anchored, part.Massless, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = preview, true, false, false, false, true
 		part.Parent = appearance
 		if rootPart and not preview then
-			local weld = Instance.new("WeldConstraint")
-			weld.Part0, weld.Part1, weld.Parent = rootPart, part, part
+			local weld = Instance.new(moving and "Weld" or "WeldConstraint")
+			weld.Part0, weld.Part1 = rootPart, part
+			if moving then weld.C0 = cf end
+			weld.Parent = part
+			return weld
 		end
+		return nil
 	end
 	for name, at in fitted.placed do
 		if name == shape.hitPiece then continue end
@@ -165,6 +173,7 @@ function SkinShapes.wear(model, id)
 	end
 	-- A Mythical's own gun at each spot that holds one (its look is made ahead too: SkinLooks/<id>/Gun).
 	local gunLook = looks and looks:FindFirstChild(id) and looks[id]:FindFirstChild("Gun")
+	local hovering = {}
 	for mount, gun in fitted.themed or {} do
 		local mesh = meshOf(gun.mesh)
 		if not (mesh and model.Parent and appearance.Parent) then continue end
@@ -173,8 +182,10 @@ function SkinShapes.wear(model, id)
 		part.Size = gun.size
 		part:SetAttribute("SkinPiece", true)
 		if gunLook then gunLook:Clone().Parent = part end
-		attach(part, gun.cf)
+		local weld = attach(part, gun.cf, shape.gun.hover)
+		if weld and shape.gun.hover then hovering[mount] = { weld = weld, length = gun.size.Z } end
 	end
+	if next(hovering) then MythicalMotion.wear(model, rootPart, hovering) end
 	return true
 end
 

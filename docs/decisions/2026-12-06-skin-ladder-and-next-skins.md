@@ -684,6 +684,17 @@
   a row by the tail. Now: two under each wing, halfway along the wing's chord, just below its underside, facing ahead
   (Claude's numbers, `config/skin-shapes.json` dragon `gun`); the drawn shot starts inside the mouth. Sizes by weight
   are Claude's (0.75, 0.9, 1.05). **Not built:** the fire shot's look; its beats wait for his yes.
+- **The Dragon after Alan flew it (2026-12-09): four fixes, beats agreed ("Yes, build them").** His words: "the dragon
+  needs a slight IK to make the wings just slightly flap like a birds wings shake when they fly, same thing needs to
+  happen to the hatchlings also the hatchlings should have a little inertia like they are hover and flying closely to
+  the dragon, then the projectiles should also have a tiny black ember trail and when they hit dissipate into a tiny
+  smoke plume." Agreed beats: (1) tiny black specks shed behind each fireball, each staying where it fell, gone in a
+  third of a second; (2) on a hit the sparks stay and a small grey puff, about one and a half fireballs wide, drifts
+  up and fades in half a second; a fireball that only runs out of range makes none; (3) each hatchling bobs on its
+  own rhythm and lags a little behind the Dragon's turns, then catches up, never touching the wing or its neighbour,
+  and its fire still leaves from its mouth; (4) the Dragon's and the hatchlings' wings rise and fall a little from the
+  shoulder about twice a second with a faint quicker tremble, on screen only. (4) needs both models re-made with
+  bones and uploaded again (his go). Numbers are Claude's (`FireShot.luau`, `MythicalMotion.luau`).
 - **The Dragon's and the Crane's gun models are uploaded (Alan, 2026-12-09: "go ahead you upload them"):** 11 files,
   all Approved; records in `assets/models/skins/guns/`. The gun swap is built for these two (planes and hangar page).
 - **Rocket Smoke v2 flown and approved (Alan, 2026-12-09): "Looks good."** He flew it on his own plane and chased the

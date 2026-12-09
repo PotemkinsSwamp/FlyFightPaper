@@ -1,7 +1,10 @@
 -- The Dragon's themed shot (Alan's four beats, 2026-12-09), for any skin whose gun says shot = "fire" in
 -- config/skin-shapes.json: (1) a flash of fire in the hatchling's mouth, (2) a small fireball the size of the real
 -- shot, white-hot in the middle and orange outside, (3) a short flame tail thinning to nothing, (4) a pop of sparks
--- where it ends. All 3D glowing shapes, on this screen only. The shot itself (path, speed, damage, hits) stays
+-- where it ends. Added the same day, after he flew it: (5) tiny black embers shed behind the fireball, each staying
+-- where it fell and gone in a third of a second, (6) a small grey puff of smoke where a fireball hits a plane or a
+-- wall (none when it only runs out of range). The fire is 3D glowing shapes; the embers and smoke are particles
+-- (Roblox's own, as the Eraser's smoke is). On this screen only. The shot itself (path, speed, damage, hits) stays
 -- CombatEffects' and the server's: this only draws over it.
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
@@ -14,7 +17,15 @@ local ORANGE, EMBER = Color3.fromRGB(255, 140, 40), Color3.fromRGB(235, 80, 20)
 local TAIL, SPARKS = 3, 6
 local rng = Random.new()
 local spare, brief = {}, {} -- brief: mouth flashes and sparks, each living a fraction of a second
+-- Alan's to change: a speck every EMBER_GAP studs of the fireball's path, EMBER_SIZE studs wide.
+local EMBER_GAP, EMBER_SIZE, EMBER_POOL = 6, 0.16, 160
+local embers, emberTurn, emberBudget = {}, 0, EMBER_POOL
+local puffs, puffTurn = {}, 0 -- a few smoke emitters taken in turn, as CombatEffects' bursts are
 local folder
+
+local function fades(from, to, hold) -- a particle's see-through over its life
+	return NumberSequence.new({ NumberSequenceKeypoint.new(0, from), NumberSequenceKeypoint.new(hold, to), NumberSequenceKeypoint.new(1, 1) })
+end
 
 local function ball(color, transparency)
 	local b = table.remove(spare)
@@ -29,12 +40,68 @@ local function ball(color, transparency)
 end
 local function free(b) b.CFrame = FAR; table.insert(spare, b) end
 
+-- One black speck at `position`. Roblox drops every particle an emitter is asked for in a frame at the one spot the
+-- emitter is in when the frame is drawn, and a pellet flies 25 studs a frame: so a pool of emitters, each used once a
+-- frame. ponytail: at most EMBER_POOL specks a frame over every fire shot; raise it if a sky full of Dragons thins out.
+local function ember(position)
+	if emberBudget <= 0 then return end
+	emberBudget -= 1
+	emberTurn = emberTurn % EMBER_POOL + 1
+	local a = embers[emberTurn]
+	if not a then
+		a = Instance.new("Attachment")
+		a.Name = "FireShotEmber"
+		local e = Instance.new("ParticleEmitter")
+		e.Name, e.Rate = "Embers", 0
+		e.Texture = "rbxasset://textures/particles/SquareParticle.png"
+		e.Color = ColorSequence.new(Color3.fromRGB(24, 20, 18))
+		e.LightEmission, e.LightInfluence = 0, 0 -- black in any light
+		e.Lifetime, e.Speed, e.SpreadAngle = NumberRange.new(0.25, 0.4), NumberRange.new(0, 1.5), Vector2.new(180, 180)
+		e.Rotation, e.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-240, 240)
+		e.Acceleration, e.Drag = Vector3.new(0, -4, 0), 2
+		e.Size = NumberSequence.new(EMBER_SIZE, EMBER_SIZE * 0.3)
+		e.Transparency = fades(0, 0, 0.6)
+		e.Parent = a
+		a.Parent = workspace.Terrain
+		embers[emberTurn] = a
+	end
+	a.WorldPosition = position
+	a.Embers:Emit(1)
+end
+
+-- A small grey puff where a fireball hit. size: the shot's width in studs.
+function FireShot.smoke(position, size)
+	if not position then return end
+	puffTurn = puffTurn % 6 + 1
+	local a = puffs[puffTurn]
+	if not a then
+		a = Instance.new("Attachment")
+		a.Name = "FireShotSmoke"
+		local e = Instance.new("ParticleEmitter")
+		e.Name, e.Rate = "Smoke", 0
+		e.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		e.Color = ColorSequence.new(Color3.fromRGB(70, 66, 62), Color3.fromRGB(150, 146, 140))
+		e.LightEmission = 0
+		e.Lifetime, e.Speed, e.SpreadAngle = NumberRange.new(0.4, 0.55), NumberRange.new(0.5, 2), Vector2.new(180, 180)
+		e.Rotation, e.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-60, 60)
+		e.Acceleration, e.Drag = Vector3.new(0, 5, 0), 3 -- it drifts up
+		e.Transparency = fades(0.45, 0.65, 0.5)
+		e.Parent = a
+		a.Parent = workspace.Terrain
+		puffs[puffTurn] = a
+	end
+	a.WorldPosition = position
+	a.Smoke.Size = NumberSequence.new(size * 0.8, size * 1.6) -- ends about one and a half fireballs wide
+	a.Smoke:Emit(if Root:GetAttribute("Quality") == "Low" then 2 else 4)
+end
+
 local function start()
 	if folder then return end
 	folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "FireShots", workspace
 	RunService.RenderStepped:Connect(function()
 		local now = os.clock()
+		emberBudget = EMBER_POOL
 		for i = #brief, 1, -1 do
 			local q = brief[i]
 			local k = (now - q.born) / q.life
@@ -69,6 +136,7 @@ function FireShot.new(size, shooter)
 	fire.core = ball(WHITE_HOT, 0)
 	local count = low and 1 or TAIL
 	for i = 1, count do fire.tail[i] = ball(YELLOW:Lerp(EMBER, i / count), 0.25 + 0.5 * i / count) end
+	fire.gap = if low then nil elseif Root:GetAttribute("Quality") == "Medium" then EMBER_GAP * 2 else EMBER_GAP
 	return fire
 end
 
@@ -87,6 +155,17 @@ function FireShot.place(fire, position, look)
 		local k = i / count
 		b.Size = Vector3.one * d * (1.05 - 0.7 * k)
 		b.CFrame = CFrame.new(position - look * (length * k * grown))
+	end
+	if fire.gap then -- embers: laid along the path the tail's end has flown since the last frame
+		local tail = position - look * (length * grown)
+		local flown = tail - (fire.shed or tail)
+		local count = math.floor(flown.Magnitude / fire.gap)
+		if count > 12 then -- a jump, not flight (a hitch, a homing shot's correction)
+			fire.shed = tail
+		else
+			for i = 1, count do ember(fire.shed + flown.Unit * (fire.gap * (i + rng:NextNumber(-0.4, 0.4))) + rng:NextUnitVector() * 0.4) end -- (loosely: not ruled dots)
+			fire.shed = if count > 0 then fire.shed + flown.Unit * (fire.gap * count) else fire.shed or tail
+		end
 	end
 	if not fire.flashed then
 		fire.flashed = true
