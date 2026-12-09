@@ -17,3 +17,5 @@ Alan said the first dark plume looked like cloth. The next solo preview uses ove
 Alan rejected the camera-facing Tie-Dye patterns. The revised trail wraps the colours around three nested moving layers. Both player and side views were checked in solo flight. Alan wanted the spirals and fractals in the structure. He rejected the straight spine with separate curls. The latest version uses nested crystal lattices turning in opposite directions. Alan preferred this shape and asked for more transparency outside. Alan approved Tie-Dye after the spiral colours were restored across the lattice.
 
 Alan approved Notebook Doodles after the two pencils slowed down. Each finishes its sketch before the drawing drifts down its rotating graphite line.
+
+Alan approved Leaves after the gust itself became visible. The deeper green leaves, forked twigs and brush ride the same moving curves as the pale streaks. All 18 trail checks passed in the solo Studio review.

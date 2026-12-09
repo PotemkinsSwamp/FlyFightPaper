@@ -127,16 +127,19 @@ function Spec.run()
 		local template = {part=body,unit=Vector3.one}
 		preview.effect.shapes = {leaf=template,bar=template}
 		preview:step(0.1,camera)
+		local wind = assert(preview.effect.air[3][6]).line
+		assert(wind.Transparency>0 and wind.Transparency<1)
+		local breeze = wind.Position
 		local sprigs = preview.effect.sprigs
 		assert(#sprigs==6 and #sprigs[1]==6 and #sprigs[2]==3)
 		local stem,leaf = sprigs[3][1].part,sprigs[3][4].part
 		local start = stem.Position
 		local attached = stem.CFrame:PointToObjectSpace(leaf.Position)/stem.Size.X
 		preview:step(0.15,camera)
-		assert(stem.Position~=start)
+		assert(stem.Position~=start and wind.Position~=breeze)
 		assert((stem.CFrame:PointToObjectSpace(leaf.Position)/stem.Size.X-attached).Magnitude<0.001)
 		preview:destroy()
-		assert(not stem.Parent and not leaf.Parent)
+		assert(not stem.Parent and not leaf.Parent and not wind.Parent)
 		camera:Destroy()
 		world:Destroy()
 	end)

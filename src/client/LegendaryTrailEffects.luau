@@ -1506,6 +1506,83 @@ local function makeSprig(s,index)
 	return pieces
 end
 
+-- Short, tapered streams travel at the speed of the gust crest. Sample
+-- the same moving centre as the foliage so the air wraps through turns.
+local airTint = ColorSequence.new(Color3.fromRGB(202,244,232),Color3.fromRGB(251,255,238))
+local airFade = {}
+for i=0,64 do airFade[i] = NumberSequence.new(1-i/64) end
+
+local function airSegment(s,row,index,a,b,w0,w1,opacity)
+	local pair = row[index]
+	if opacity<0.012 or (b-a).Magnitude<0.002 then
+		if pair then
+			if pair.line then pair.line.Transparency=1
+			else pair.core.Enabled,pair.haze.Enabled=false,false end
+		end
+		return
+	end
+	if not pair then
+		pair = {}
+		row[index] = pair
+		if s.previewSpeed then
+			-- ViewportFrames cannot show Beams.
+			pair.line = cinderPart(s,"Wind",Enum.Material.SmoothPlastic,Color3.fromRGB(229,255,241))
+		else
+			local q = makeBeam(s,"Wind",airTint,airFade[0])
+			pair.a,pair.b,pair.core = q.a,q.b,q.beam
+			q.beam.LightEmission,q.beam.Segments = 0.12,1
+			pair.haze = q.beam:Clone()
+			pair.haze.Name,pair.haze.Parent = "WindMist",s.anchor
+		end
+	end
+	if pair.line then
+		local width = math.max(0.01,(w0+w1)/2)
+		pair.line.Size = Vector3.new(width,width,(b-a).Magnitude)
+		pair.line.CFrame = CFrame.lookAt((a+b)/2,b)
+		pair.line.Transparency = 1-opacity
+	else
+		pair.a.WorldPosition,pair.b.WorldPosition = a,b
+		pair.core.Width0,pair.core.Width1 = w0,w1
+		pair.haze.Width0,pair.haze.Width1 = w0*5,w1*5
+		pair.core.Transparency = airFade[math.round(64*opacity)]
+		pair.haze.Transparency = airFade[math.round(10*opacity)]
+		pair.core.Enabled,pair.haze.Enabled = true,true
+	end
+end
+
+local function visibleGust(s,now,eye)
+	local elapsed = now-s.start
+	local scale = if s.previewSpeed then math.min(1,s.previewSpeed*DURATION/36) else 1
+	for i=1,9 do
+		local row = s.air[i]
+		if not row then row={} s.air[i]=row end
+		local length = 0.17+0.13*(0.5+0.5*math.sin(i*4))
+		local head = ((elapsed*2.65/6.4+i*1.27/9)%1.27)
+		local previous,width,alpha
+		for j=0,12 do
+			local u = j/12
+			local k = head-length*(1-u)
+			local t = math.clamp(k,0,1)
+			local centre,f,_,pulse = Effects.wakePoint(s,now,t*DURATION)
+			local angle = i*2.4+8*t-1.25*elapsed
+			-- Some streamers curl back over themselves like little eddies.
+			local curl = if i%3==0 then smooth((u-0.18)/0.74)*5.6 else 0
+			local radius = (0.83+0.42*math.sin(i*2)+0.55*t)*smooth(t/0.09)
+			local offset = Vector3.new(radius*math.cos(angle+curl),radius*math.sin(angle+curl),
+				-1.12*math.sin(curl))
+			local at = centre+f:VectorToWorldSpace(offset*scale)
+			local taper = math.sin(math.pi*u)
+			local w = scale*(0.095+0.047*math.cos(i*3)+0.052*pulse)*taper
+			local opacity = (0.46+0.27*pulse)*smooth(t/0.05)*(1-smooth((t-0.69)/0.31))
+			if not s.previewSpeed then
+				opacity *= smooth((elapsed-t*DURATION)/0.1)*smooth(((eye-at).Magnitude-5)/10)
+			end
+			if j>0 then airSegment(s,row,j,previous,at,width,w,(alpha+opacity)*0.5) end
+			previous,width,alpha = at,w,opacity
+		end
+	end
+end
+
 local function brush(s,now,eye)
 	if not (s.shapes.leaf and s.shapes.bar) then return end
 	local elapsed = now-s.start
@@ -1553,7 +1630,7 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette)
 		s.palette = {}
 		for i, rgb in palette do s.palette[i] = Color3.fromRGB(rgb[1], rgb[2], rgb[3]) end
 	end
-	if kind == "leaves" then s.sprigs = {} end
+	if kind == "leaves" then s.sprigs,s.air = {},{} end
 	if kind == "pencil" then
 		s.pencilScale = if previewSpeed then math.min(1,previewSpeed*DURATION/38) else 1
 		s.lines,s.drawings = {},{star={},heart={},curl={}}
@@ -1589,7 +1666,9 @@ function Effects.step(s, now, frame, growth, previewEye)
 	elseif s.kind == "cloak" then cloak(s, now)
 	elseif s.sprigs then
 		local camera = workspace.CurrentCamera
-		brush(s,now,previewEye or (camera and camera.CFrame.Position) or frame.Position+frame.ZVector*12)
+		local eye = previewEye or (camera and camera.CFrame.Position) or frame.Position+frame.ZVector*12
+		visibleGust(s,now,eye)
+		brush(s,now,eye)
 	elseif s.drawings then
 		local camera = workspace.CurrentCamera
 		pencil(s,now,frame,previewEye or (camera and camera.CFrame.Position) or frame.Position+frame.ZVector*12)
