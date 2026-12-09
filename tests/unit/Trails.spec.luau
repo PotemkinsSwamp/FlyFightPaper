@@ -40,12 +40,38 @@ function Spec.run()
 			assert(piece.wind and piece.model ~= "soft")
 			seen[piece.model] = true
 		end
-		assert(seen.spark and seen.daisy and seen.blossom)
+		assert(seen.spark and seen.ball and seen.daisy and seen.blossom)
 		local a = PlaneTrails.wind(CFrame.identity, 0)
 		local b = PlaneTrails.wind(CFrame.identity, 0.16)
 		assert(a.Magnitude > 0 and a:Dot(b) < 0 and math.abs(a.Magnitude - b.Magnitude) < 1e-4)
 		local bank = CFrame.Angles(0.3, 1, 0.4)
 		assert((PlaneTrails.wind(bank, 0.16) - bank:VectorToWorldSpace(b)).Magnitude < 1e-4)
+	end)
+	test("flowers drift more slowly along the bent wake and stay put when it ends", function()
+		local anchor = Instance.new("Folder", workspace)
+		local part = Instance.new("Part", anchor)
+		local wake = {anchor = anchor, history = {
+			{time = 0, frame = CFrame.new(0, 0, 0), growth = 1},
+			{time = 0.25, frame = CFrame.new(25, 0, 0), growth = 1},
+			{time = 0.5, frame = CFrame.new(25, 0, -25), growth = 1},
+		}}
+		for _, spec in Config.trails.pollen_bloom.pieces do
+			if spec.model ~= "daisy" and spec.model ~= "blossom" then continue end
+			assert(spec.travel > 0 and spec.travel < 1)
+			local q = PlaneTrails.newPiece(spec, part, {unit = Vector3.one}, Vector3.zero, CFrame.identity, 0, 1)
+			q.wake, q.offset, q.vel = wake, Vector3.zero, Vector3.zero
+			local lag = 0.5 * spec.travel
+			local t = 0.5 - lag
+			local path = Vector3.new(math.min(25, t * 100), 0, -math.max(0, t * 100 - 25))
+			PlaneTrails.piecePose(q, 0.5, 0.5, 0.5, nil)
+			assert((q.at - path - PlaneTrails.wind(CFrame.identity, t) * lag).Magnitude < 0.001)
+			local last = q.at
+			anchor.Parent = nil
+			PlaneTrails.piecePose(q, 0.6, 0.6, 0.6, nil)
+			assert(q.at == last)
+			anchor.Parent = workspace
+		end
+		anchor:Destroy()
 	end)
 	test("every trail row is one the game can draw", function()
 		local trails = 0

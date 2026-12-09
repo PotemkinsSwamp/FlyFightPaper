@@ -157,9 +157,10 @@
     "pollen_bloom": {
       "effect": "pollen",
       "pieces": [
-        {"model": "spark", "look": "glow", "rate": 310, "life": [0.42, 0.62], "size": [0.38, 0.78], "shrink": 0.4, "spread": 1.48, "drift": 1.2, "spin": 60, "twinkle": 10, "colors": [[255, 230, 90], [255, 246, 170]], "wind": true},
-        {"model": "daisy", "look": "paper", "rate": 28, "life": [0.48, 0.64], "size": [1.55, 2.45], "shrink": 0.15, "spread": 1.55, "drift": 1.4, "spin": 160, "rise": -2, "colors": [[255, 255, 255]], "wind": true},
-        {"model": "blossom", "look": "paper", "rate": 26, "life": [0.48, 0.64], "size": [1.55, 2.35], "shrink": 0.15, "spread": 1.55, "drift": 1.4, "spin": 160, "rise": -2, "colors": [[255, 255, 255]], "wind": true}
+        {"model": "spark", "look": "glow", "rate": 360, "life": [0.42, 0.62], "size": [0.35, 0.72], "shrink": 0.4, "spread": 1.8, "drift": 2.5, "spin": 60, "twinkle": 10, "colors": [[255, 230, 90], [255, 246, 170]], "wind": true},
+        {"model": "ball", "look": "glow", "rate": 145, "life": [0.32, 0.56], "size": [0.115, 0.24], "shrink": 0.12, "spread": 2.05, "drift": 3.2, "spin": 0, "colors": [[255, 178, 31], [255, 215, 56], [255, 240, 128]], "wind": true},
+        {"model": "daisy", "look": "paper", "rate": 16, "life": [0.82, 1.0], "size": [1.55, 2.45], "shrink": 0.15, "spread": 1.55, "drift": 0.52, "spin": 54, "rise": -0.9, "colors": [[255, 255, 255]], "wind": true, "travel": 0.57},
+        {"model": "blossom", "look": "paper", "rate": 15, "life": [0.82, 1.0], "size": [1.55, 2.35], "shrink": 0.15, "spread": 1.55, "drift": 0.52, "spin": 54, "rise": -0.9, "colors": [[255, 255, 255]], "wind": true, "travel": 0.57}
       ]
     },
     "steam_bolts": {

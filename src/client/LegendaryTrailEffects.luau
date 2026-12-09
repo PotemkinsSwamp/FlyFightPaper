@@ -249,12 +249,12 @@ end
 -- same gust as the flowers born there, even when the plane banks away.
 Effects.windSpeed = 7.8
 function Effects.wind(frame, born)
-	local angle = born * 17 + 0.45 * math.sin(born * 4)
+	local angle = born * 12 + 0.35 * math.sin(born * 3)
 	return (frame.RightVector * math.cos(angle) + frame.UpVector * math.sin(angle)) * Effects.windSpeed
 end
 
 local STATIONS, SIDES, DURATION = 30, 8, 0.58
-local density = {0.16, 0.14, 0.10, 0.065, 0.032}
+local density = {0.115, 0.11, 0.095, 0.065, 0.032}
 local honey = Color3.fromRGB(235, 132, 25)
 local sun = Color3.fromRGB(255, 209, 88)
 local function buildPollen(s)
@@ -292,6 +292,12 @@ local function buildPollen(s)
 	part.Parent, s.volume = s.anchor, part
 end
 
+-- Use the same point on the curved wake for the volume and the slower flowers.
+function Effects.pollenPoint(s, now, age)
+	local f, growth = past(s, now - age)
+	return f.Position + Effects.wind(f, now - age) * age, f, growth
+end
+
 local function pollen(s, now, frame)
 	if not s.volume and not s.lines then return end
 	local duration = if s.previewSpeed then DURATION else math.min(DURATION, now - s.start)
@@ -305,17 +311,16 @@ local function pollen(s, now, frame)
 	for i = 0, STATIONS do
 		local age = duration * i / STATIONS
 		local k = age / DURATION
-		local f, growth = past(s, now - age)
-		local centre = f.Position + Effects.wind(f, now - age) * age
-		local radius = growth * (0.23 + 1.05 * smooth(k * 4)) * (1 - 0.72 * k ^ 2)
-		local fade = (1 - smooth((k - 0.32) / 0.68)) * (1 - smooth((i / STATIONS - 0.88) / 0.12))
+		local centre, f, growth = Effects.pollenPoint(s, now, age)
+		local radius = growth * (0.32 + 1.17 * smooth(k * 5) + 1.52 * k)
+		local fade = ((1 - k) ^ 1.35) * (1 - smooth((i / STATIONS - 0.88) / 0.12))
 		-- Dissolve before the chase camera flies inside the wake.
 		if eye then fade *= smooth(((centre - eye).Magnitude - 4) / 12) end
 		if s.volume then
 			local localFrame = frame:ToObjectSpace(CFrame.new(centre) * f.Rotation)
 			local twist = now * 4 - k * 9
 			local c, d = math.cos(twist), math.sin(twist)
-			local shimmer = 0.88 + 0.12 * math.sin(now * 6 - k * 19)
+			local shimmer = 0.95 + 0.05 * math.sin(now * 4 - k * 14)
 			for layer, rows in s.shells do
 				s.mesh:SetColorAlpha(rows[i].tint, fade * density[layer] * shimmer)
 			end

@@ -274,7 +274,10 @@ local function emit(w, root, tail, dt, eye, focalPixels)
 				local part, shape = take(spec)
 				if not part then row.owed %= 1; break end
 				local q = PlaneTrails.newPiece(spec, part, shape, at, root.CFrame, now, size)
-				if wind then q.vel += wind end
+				if spec.travel then
+					q.wake, q.offset = w.effect, Vector3.new(across, above, 0)
+					q.born = now - dt * (1 - t)
+				elseif wind then q.vel += wind end
 				table.insert(live, q)
 			end
 		end
@@ -326,6 +329,12 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 	if spec.flash and not (k < 0.3 or (k > 0.42 and k < 0.7)) then return FAR end
 	local size = math.max(q.size * PlaneTrails.sizeAt(spec, k), 0.02)
 	if math.abs(size - q.shown) > STEP * q.shown then q.shown = size; q.part.Size = q.unit * size end
+	-- Sample a shorter distance back as the flower ages. Following the stored
+	-- path keeps it inside a turn. On landing it drifts from its last position.
+	if q.wake and q.wake.anchor.Parent then
+		local centre, frame = Legendary.pollenPoint(q.wake, now, age * spec.travel)
+		q.at = centre + frame:VectorToWorldSpace(q.offset) * (0.42 + k)
+	end
 	local at = q.at + q.vel * age + Vector3.new(0, 0.5 * (spec.rise or 0) * age * age, 0)
 	if spec.run then at -= q.nose * (spec.run * age) end -- races back along the path, like a light along a wire
 	if spec.jump then at += q.right * (spec.jump * PlaneTrails.snap(q.seed, now)) end

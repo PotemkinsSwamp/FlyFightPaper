@@ -193,8 +193,12 @@ local function respawn(self, row, slot, born)
 			slot.part.Parent = self.folder
 		end
 		local q = Trails.newPiece(spec, slot.part, shape, at, self.frame, born, size)
-		q.vel -= self.frame.LookVector * self.speed
-		if spec.wind then q.vel += Trails.wind(self.frame, born) end
+		if spec.travel then
+			q.wake, q.offset = self.effect, Vector3.new(across, above, 0)
+		else
+			q.vel -= self.frame.LookVector * self.speed
+			if spec.wind then q.vel += Trails.wind(self.frame, born) end
+		end
 		-- A traveling circuit LED covers a proportion of the shorter display path.
 		if spec.run then q.vel += self.frame.LookVector * spec.run * (1 - self.speed / 105) end
 		slot.piece, slot.life = q, q.life
@@ -230,6 +234,7 @@ function Preview:step(dt, camera)
 	self.clock += math.min(self.elapsed, 0.1)
 	self.elapsed = 0
 	local now = self.clock
+	if self.effect then Legendary.step(self.effect, now, self.frame, 1) end
 	for _, row in self.rows do
 		-- Fill over the first few frames, with staggered ages. Even cold card changes leave input responsive.
 		if row.nextSlot <= row.count and (Trails.pictures[row.spec.model] or Trails.meshShapes[row.spec.model]) then
@@ -259,7 +264,6 @@ function Preview:step(dt, camera)
 		end
 	end
 	if self.sourceRow then smokeAtNozzle(self, now, camera) end
-	if self.effect then Legendary.step(self.effect, now, self.frame, 1) end
 	if self.glass then refractPaper(self, camera, now) end
 end
 
