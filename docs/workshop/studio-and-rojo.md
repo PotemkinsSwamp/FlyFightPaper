@@ -50,6 +50,11 @@ Open the copy with `explorer.exe <file>` (Studio started from Claude's shell can
 unpublished, so `LoadLog`'s start-up `GetDataStore` errors and the round never starts: wrap that line in a `pcall` in the
 copy only. For a clean trail or skin look, clone a plane into `workspace.Planes` on the client, set `State` FLYING and
 move it in a straight line with your own camera bound after the game's (2026-12-09).
+**When Alan flies something himself** (a clean test room): never the practice/tutorial path (it runs Flight School by
+itself). In the copy only, in Edit, add `if workspace:GetAttribute("DevNoBots") then return end` as the first line of
+`BotService`'s `fill`, set workspace `DevNoBots` and `DevMute`, start Play, then fire RoundAction "mapReady" and
+"join": a normal match with only his plane. Look at his screen before telling him it is ready (2026-12-09).
+`execute_luau` shows only the first of several returned values: return one string.
 
 ## Related
 - [Tools](tools.md) · [Testing](testing.md) · [Lessons learned](lessons.md)

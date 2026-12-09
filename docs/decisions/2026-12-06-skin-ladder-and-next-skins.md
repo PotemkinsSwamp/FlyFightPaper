@@ -664,6 +664,20 @@
   open: not only on boost, maybe as the plane gains speed (diving). Concept picture first
   (`codex-rocket-smoke-v3-prompt.md`), then the build. **Picture `concepts/rocket_smoke-v3.png` approved: "Yes, build
   this."** Claude's notes for the build: rings a little thicker and softly glowing so they read from the chase seat.
+- **Rocket Smoke, after flying the first build (Alan, 2026-12-09):** rings come **always, on a loop**: small ring "boom",
+  bigger, bigger again, all fade, pause, again. **Fair play:** a trail must never hide the plane from someone chasing it
+  ("if those rings obscure the view too much, then it becomes an advantageous trail"); the first build's thick cotton
+  plume hid the plane from a chaser 50 studs back (7% of it showed). Claude's fix in the test copy: smoke between your
+  camera and another plane turns see-through. The fire must flow into the smoke with no gap. Verdict on the cotton
+  build: "not very special... it kind of just looks eh", and its plume and rings got in the wearer's own view. From his
+  real sound-barrier photos (shared in chat: thin vapor rings, a shuttle's vapor cone, rainbow sheen), **approved
+  redo, "Yes, build this":** (1) fire longer and brighter, white-hot middle, orange edge, soft glow round the nozzle;
+  (2) smoke a thin wispy see-through trail, no thick plume; (3) three stages each bigger, each a thin see-through vapor
+  ring with a faint rainbow edge, popping behind the plane, drifting back, fading; (4) on the third boom a see-through
+  vapor cone flashes round the plane itself; (5) in your own view your rings and cone are faint and never cover your
+  plane. Ring and cone are new 3D pieces: free Creator Store shape first, else simple Blender pieces (upload on his go).
+  He tests it himself: the trail on his own plane **and** on a harmless dummy plane flying a square that he can chase,
+  in a clean match room with no bots and no tutorial.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
