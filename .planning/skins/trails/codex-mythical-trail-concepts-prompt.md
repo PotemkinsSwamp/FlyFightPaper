@@ -51,8 +51,11 @@ References: `D:\FlyFightPaper\.planning\skins\ufo\build\r08\hero.png`,
 `D:\FlyFightPaper\.planning\skins\ufo\build\r08\chase.png`. A brushed stainless steel saucer-jet with green lights.
 - A soft green glowing haze streams back from the saucer like a levitation (tractor) beam.
 - Green rings of light leave it one after another, widening like ripples as they fall back, and fading.
-- Inside the beam, a little way behind the UFO: ONE tiny cartoon cow (white with black patches, pink nose), floating
-  and slowly turning, half faded in, as if being pulled up into the beam. Small: about a third of a ring across.
+- The rings are SEPARATE flat circles with clear sky between them, each one wider and fainter than the one before:
+  never joined into one coil or spring, never a spiral.
+- Inside the beam, a little way behind the UFO: ONE small cartoon cow (white with black patches, pink nose), floating
+  and slowly turning, as if being pulled up into the beam. Clearly readable as a cow at a glance: about half the
+  width of the ring around it, seen from the side so its legs, head and patches show, glowing faintly green.
 - Not the ship's shots: green laser bolts.
 
 ### 3. Crystal Jet: `shard_dust`
