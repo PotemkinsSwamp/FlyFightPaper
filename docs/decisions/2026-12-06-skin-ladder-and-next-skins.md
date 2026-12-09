@@ -597,6 +597,11 @@
 - **The Dragon's hatchling is taken (Alan, 2026-12-09):** "the dragon is good lets move on." Codex's build:
   `.planning/skins/dragon/gun/hatchling/` (page `hatchling-for-alan.jpg`). Not uploaded; spots, sizes, hover and the
   fireball are Roblox work, later.
+- **The Crane's blossoms are taken (Alan, 2026-12-09):** "the crane flower is done it looks good." The prompt asked
+  for one picture; Codex drew it and also built the models: bud, half open, full bloom (132, 262, 262 triangles), four
+  rigid flowers per stage with origins at the wing tabs, inner pair 34.5% and outer pair 57% out along the half-span.
+  `.planning/skins/crane/gun/stem/` (page `blossoms-for-alan.jpg`, notes `notes.md`). From the chase camera the wing
+  hides part of each flower. Not uploaded.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
