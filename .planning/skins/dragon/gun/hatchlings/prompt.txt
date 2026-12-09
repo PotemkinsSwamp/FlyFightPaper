@@ -1,0 +1,17 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Three pictures are attached, all of the SAME finished 3D model: the Dragon, a MYTHICAL skin in a Roblox game where players fly paper planes. It replaces the plane, so it flies stretched out like a dart. `views.png`: its side and top views (ignore the coloured measuring marks and letters). `above.png`, `chase.png`: the model from above and from behind.
+
+THE JOB: paint a concept picture of THIS dragon with its weapons. Keep the dragon exactly: bright green overlapping scales, gold horns, gold spines, gold wing ribs and claws, cream belly, big swept wings, the fan tail, the same long dart-like body, its four legs tucked against the belly. Do NOT redesign it. No armour, harness, metal, guns or orbs.
+
+THE WEAPONS: FOUR HATCHLINGS. Four baby dragons fly with it, TWO under each wing, side by side, out to the side of the body.
+1. Each hatchling is THE SAME DRAGON scaled down: same green scales, gold horns, gold wing ribs, cream belly, fan tail, same stretched dart pose, wings spread. About one fifth of the big dragon's length.
+2. Each hovers just BELOW the wing, with a small clear gap of air between it and the wing: flying in formation, not touching, not held, not hanging.
+3. All four face forward, the same way as the big dragon, level with each other.
+4. Nothing sits on top of the big dragon.
+
+LAYOUT: TWO drawings of equal size, side by side, no frames, no labels. LEFT: three-quarter view from the FRONT and a little BELOW, so the underside of both wings and all four hatchlings are plainly seen. RIGHT: the same scene from the SIDE, flying toward the left, showing the gap between the wing and the hatchlings under it. Both drawings must be the same object. No fire, no shots, no trail.
+
+Plain soft sky-blue background. Landscape 16:9, at least 1600 pixels wide. No text at all: no letters, numbers, logos or watermarks. No people. Keep patterns plain: no crosses with bent arms, no square spirals, no hooked or bent shapes in pairs, no paired lightning bolts.
+
+When done, say in one line that the picture is generated and anything you could not keep.

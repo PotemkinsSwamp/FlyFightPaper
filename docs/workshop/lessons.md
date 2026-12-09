@@ -695,6 +695,11 @@ mistake would be easy to make twice.
   the design reads as a Mythical from the chase camera (the first five rounds matched the painting and were still
   "legendary range"), and a 30,000-token concept picture drawn from the current model settles a direction faster
   than another build round.
+- **Matching front and rear views from the picture tool: two steps** (2026-12-09, Boombox): asked for two views in
+  one picture, Codex's image tool draws two different crafts. Draw the front view alone, then a second job with that
+  picture attached ("THE EXACT SAME CRAFT as `front.png`, from behind") and a counted list of parts. Script:
+  `.planning/skins/boombox/edge/c/run.sh`. And look at the real model before proposing a design on it: the Dragon
+  has four tucked legs, which Alan and the first proposal both had as two.
 - **A Codex picture brief must forbid every other tool** (2026-11-28): when its shell failed, Codex tried its own screen-control tool (`cua_repl`) to save the picture, on a PC Alan was using. The calls failed. The brief that worked (34,000 tokens, one clean pass, `.planning/playtime/codex-chest-open.txt`): "Use your image generation tool only ... do NOT run shell commands, do NOT use computer-use or screen-control tools, do NOT try any other way to save files. One generated picture is the whole job." A job left flailing: stop only the `codex.exe` whose path is `D:
 pm-global` (the Codex app's own are in `WindowsApps`).
 - **Things "inside" a drawn container** (2026-11-28, the notes in the chest's coins): draw the container once behind, then its own whole front pieces again in front. `pack_pick.py` finds whole coins in the chest picture (connected patches of gold between the dark crayon outlines, grown by the outline's width) and keeps those under a note that do not reach its words; a straight cut would slice coins. A one-picture Codex job with the no-other-tools brief costs about 35,000 Codex tokens and five minutes; say what is wrong in words on a redraw ("more wood, less yellow; the lid tipped back, not a wall") and attach the first try.

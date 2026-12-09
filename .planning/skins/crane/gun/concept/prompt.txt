@@ -1,0 +1,18 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Two pictures are attached, both of the SAME finished 3D model: the Origami Crane, a MYTHICAL skin in a Roblox game where players fly paper planes. `crane.jpg` shows it from many angles; `overview.jpg` shows it again. It is folded from indigo paper printed with white wave lines and white cherry blossoms; its wings rise in a V. IGNORE the small grey box-shaped guns under it and the red shapes in the last row: they are not part of the design.
+
+THE JOB: paint a concept picture of THIS crane with its weapons. Keep the crane exactly: the same folds, long neck and beak, raised V wings, tail, the same indigo paper with white waves and white blossoms. Do NOT redesign it. No metal, no boxes, no guns.
+
+THE WEAPONS: FOUR FOLDED PAPER BLOSSOMS. Under the wings sit four origami flowers, TWO under each wing, side by side, out to the side of the body.
+1. Each is a folded paper cherry blossom or lotus, made of the SAME indigo paper with white lines, its petals crisp flat folds, its heart a small white-gold glow.
+2. Each is tucked up against the UNDERSIDE of the wing, joined to it by a small paper pleat, as if it were one more fold of the same sheet. No bracket, no stalk, no gap.
+3. Each faces forward, open toward the front: the shots will leave from its heart.
+4. Nothing is added on top of the crane.
+5. In a small row at the bottom right, with no labels: the same flower three times, as a closed bud, half open, and in full bloom, small, medium and large.
+
+LAYOUT: TWO drawings of equal size, side by side, no frames, no labels. LEFT: three-quarter view from the FRONT and a little BELOW, so the underside of both wings and all four flowers are plainly seen. RIGHT: the same crane from the SIDE, flying toward the left, showing how the flowers tuck under the wing. Both drawings must be the same object. No shots, no trail.
+
+Plain soft sky-blue background. Landscape 16:9, at least 1600 pixels wide. No text at all: no letters, numbers, logos or watermarks. No people. Keep patterns plain: no crosses with bent arms, no square spirals, no hooked or bent shapes in pairs, no paired lightning bolts.
+
+When done, say in one line that the picture is generated and anything you could not keep.

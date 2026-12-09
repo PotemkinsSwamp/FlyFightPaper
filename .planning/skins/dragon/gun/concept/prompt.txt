@@ -1,0 +1,22 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+Four pictures are attached, all of the SAME finished 3D model: the Dragon, a MYTHICAL skin in a Roblox game where players fly paper planes. It replaces the plane, so it flies stretched out like a dart.
+- `views.png`: its side view and top view (ignore the coloured measuring marks and letters).
+- `above.png` and `chase.png`: the model seen from above and from behind.
+- `legs.jpg`: its FOUR legs as built today: a front pair and a hind pair, each tucked flat against the cream belly with three gold claws pointing back.
+
+THE JOB: paint a concept picture of THIS dragon carrying its weapons. Keep the dragon exactly: bright green overlapping scales, gold horns, gold spines, gold wing ribs and gold claws, cream belly plates, big swept wings with green membrane, the fan tail, the same long dart-like body and proportions. Do NOT redesign it, do not make it rounder, cuter, shorter or fatter, do not add armour, saddles, harness, metal or guns.
+
+THE CHANGE, the only one: its four feet now HOLD its weapons.
+1. Each of the four feet grips ONE glowing orb in its three gold claws, like a dragon clutching a pearl. Four feet, four orbs.
+2. The orb: a smooth round ball of glowing orange-gold fire, bright at its heart, with a soft warm glow that lights the claws and scales around it. Completely plain: NO stars, NO dots, NO marks, NO symbols, NO letters or numbers on it.
+3. The front legs are no longer tucked back. They reach FORWARD and a little outward, under the roots of the wings, each holding its orb out ahead like a clawed hand presenting it, the orb facing forward.
+4. The hind legs stay close under the hips, bent, each gripping its orb just under the body, the orb facing forward.
+5. The claws wrap round the orb so it is plainly held, with the orb's front left open: the shots will fly out of it forward.
+6. Everything stays UNDER the dragon. Nothing is added on top of it.
+
+LAYOUT: TWO drawings of equal size, side by side, no frames, no labels. LEFT: the dragon in a three-quarter view from the FRONT and BELOW, so the belly, all four legs and all four orbs are plainly seen. RIGHT: the same dragon from the SIDE, flying toward the left, showing one front leg reaching forward with its orb and one hind leg gripping its orb. Both drawings must be the same object, left and right halves mirrored. No shots, no trail, no fire from the mouth.
+
+Plain soft sky-blue background. Landscape 16:9, at least 1600 pixels wide. No text at all: no letters, numbers, logos or watermarks. No people. Keep patterns plain: no crosses with bent arms, no square spirals, no hooked or bent shapes in pairs, no paired lightning bolts.
+
+When done, say in one line that the picture is generated and anything you could not keep.

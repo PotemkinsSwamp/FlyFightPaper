@@ -556,6 +556,16 @@
   get matching views from the picture tool). That leaves six Mythicals: Dragon and Origami Crane in the game; Pixel
   Invader, UFO, Crystal Jet and Phantom built in Blender and taken, not uploaded. The ladder's seventh Mythical is
   open: his call whether to stop at six or pick another idea.
+- **Six Mythicals; weapons for the Dragon and the Crane (Alan, 2026-12-09).** "All right, we'll stop at 6." The
+  Dragon and the Origami Crane were built before the themed-gun plan, so each needs a gun that looks natural.
+  **Crane:** folded paper blossoms under the wings ("that one works. That one's easy. We just put 4 flowers").
+  **Dragon:** not orbs held in its feet (Claude's idea; he liked the grip and "an orange ball", but "it doesn't make
+  sense in the back legs. It's too far back ... It needs to be to the side"). His ruling: **hatchlings**, "take the
+  same dragon and scale it down", under the wings, "slightly hovering below. So it's like they're flying with them
+  under the wing." Not on top of the wing (he considered it, then dropped it). Claude's reading, his to change: two
+  under each wing, three sizes by the weapon's weight, the shot leaves from the hatchling. Still open: whether shots
+  leave from the themed gun's spot or from where the plane's guns sit today (Claude recommends the themed gun's
+  spot). Concept pictures: `.planning/skins/dragon/gun/hatchlings/`, `.planning/skins/crane/gun/concept/`.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
