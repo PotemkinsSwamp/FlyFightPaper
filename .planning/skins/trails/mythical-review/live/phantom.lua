@@ -11,31 +11,35 @@ local folder=Instance.new("Folder",workspace)
 folder.Name="SpiritWakeLocalReview"
 for _,m in {p.phantom,p.flames} do
  m.ship.Color=white m.ship.Transparency=1 m.ship.Parent=folder
- local img=m.img
- local copy=assets:CreateEditableImage({Size=img.Size})
- copy:WritePixelsBuffer(Vector2.zero,img.Size,img:ReadPixelsBuffer(Vector2.zero,img.Size))
- m.img=copy m.ship.TextureContent=Content.fromObject(copy)
 end
 local anchor=Instance.new("Part")
 anchor.Anchored=true anchor.CanCollide=false anchor.CanQuery=false anchor.CanTouch=false
 anchor.Transparency=1 anchor.Size=V(.01,.01,.01) anchor.Parent=folder
 local light=Instance.new("PointLight",anchor)
-light.Range=4 light.Brightness=1.1 light.Color=Color3.fromRGB(58,255,146)
+light.Range=4 light.Brightness=1.1 light.Color=Color3.fromRGB(58,250,45)
 if not p.field then
  p.field=assets:CreateEditableImage({Size=Vector2.new(256,1024)})
  p.field:WritePixelsBuffer(Vector2.zero,p.field.Size,buffer.fromstring(table.concat(p.smoke)))
  p.smoke=nil
 end
-local N=164
-local function ribbon(name,opacity)
- local mesh=assets:CreateEditableMesh()
+if p.veil then
+ p.outer=assets:CreateEditableImage({Size=Vector2.new(256,1024)})
+ p.outer:WritePixelsBuffer(Vector2.zero,p.outer.Size,buffer.fromstring(table.concat(p.veil)))
+ p.veil=nil
+end
+-- Each layer has a full circumference. The same geometry is visible
+-- from every direction, including along the flight path.
+local N,M,LENGTH=60,9,38
+local function volume(name,opacity,emission)
+ local mesh=assert(assets:CreateEditableMesh(),"No editable mesh memory for "..name)
  local rows={}
  for i=0,N do
-  local row={}
+  local row={tint=mesh:AddColor(white,1)}
   rows[i]=row
-  row.tint=mesh:AddColor(white,1)
-  for j=0,1 do
-   row[j]={v=mesh:AddVertex(V((j-.5)*4,.001*i,i)),uv=mesh:AddUV(Vector2.new(j,i/N))}
+  for j=0,M do
+   local a=j*2*math.pi/M
+   local v=j==M and row[0].v or mesh:AddVertex(V(math.cos(a),math.sin(a),LENGTH*i/N))
+   row[j]={v=v,uv=mesh:AddUV(Vector2.new(j/M,i/N))}
   end
   if i>0 then
    local prev=rows[i-1]
@@ -44,8 +48,10 @@ local function ribbon(name,opacity)
     mesh:SetFaceUVs(f,{a.uv,b.uv,c.uv})
     mesh:SetFaceColors(f,{ca,cb,cc})
    end
-   tri(prev[0],row[0],row[1],prev.tint,row.tint,row.tint)
-   tri(prev[0],row[1],prev[1],prev.tint,row.tint,prev.tint)
+   for j=0,M-1 do
+    tri(prev[j],prev[j+1],row[j+1],prev.tint,prev.tint,row.tint)
+    tri(prev[j],row[j+1],row[j],prev.tint,row.tint,row.tint)
+   end
   end
  end
  local o=assets:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
@@ -53,13 +59,17 @@ local function ribbon(name,opacity)
  o.DoubleSided=true o.Color=white o.Transparency=1
  local surface=Instance.new("SurfaceAppearance")
  surface.AlphaMode=Enum.AlphaMode.Transparency
- surface.ColorMapContent=Content.fromObject(p.field)
- surface.EmissiveMaskContent=Content.fromObject(p.field)
- surface.EmissiveStrength=1.14
+ local texture=(name=="Vapour" or name=="Countercurl") and p.outer or p.field
+ surface.ColorMapContent=Content.fromObject(texture)
+ surface.EmissiveMaskContent=Content.fromObject(texture)
+ surface.EmissiveStrength=emission
+ if name=="Curl" then surface.Color=Color3.fromRGB(72,174,162) end
  surface.Parent=o o.Parent=folder
  return {mesh=mesh,rows=rows,o=o,opacity=opacity}
 end
-local layers={ribbon("Shroud",.94),ribbon("Drift",.48)}
+local layers={volume("Spirit",.91,.83),volume("Curl",.64,.36),
+ volume("Countercurl",.43,.26),volume("Vapour",.34,.18)}
+
 local function luminous(o,img,strength)
  local surface=Instance.new("SurfaceAppearance")
  surface.ColorMapContent=Content.fromObject(img)
@@ -71,21 +81,22 @@ local old=p.flames.ship:FindFirstChildOfClass("SurfaceAppearance")
 if old then old:Destroy() end
 luminous(p.flames.ship,p.flames.img,1.6)
 local wisps={}
-for i=1,7 do
+for i=1,24 do
  local o=p.wisp.ship:Clone()
  o.Material=Enum.Material.Neon o.Color=white o.CastShadow=false
  o.Transparency=1 o.Parent=folder
- luminous(o,p.wisp.img,4.5)
+ o.TextureContent=Content.none
+ o.Color=Color3.fromRGB(106,255,65)
  local halo=Instance.new("BillboardGui",o)
  halo.LightInfluence=0 halo.Size=UDim2.fromScale(1.45,1.45)
  halo.StudsOffsetWorldSpace=V(0,.04,0)
  local soft=Instance.new("ImageLabel",halo)
  soft.Size=UDim2.fromScale(1,1) soft.BackgroundTransparency=1
  soft.Image="rbxasset://textures/particles/smoke_main.dds"
- soft.ImageColor3=Color3.fromRGB(79,255,154)
+ soft.ImageColor3=Color3.fromRGB(111,255,69)
  soft.ImageTransparency=1
  local glow=Instance.new("PointLight",o)
- glow.Color=Color3.fromRGB(71,255,122) glow.Range=1.6 glow.Brightness=.65
+ glow.Color=Color3.fromRGB(58,250,45) glow.Range=1.6 glow.Brightness=.65
  wisps[i]={o=o,size=o.Size,glow=glow,soft=soft}
 end
 local hidden,history={},{}
@@ -125,41 +136,40 @@ local function path(d)
  return a.cf:Lerp(b.cf,u),clock-(a.t+(b.t-a.t)*u)
 end
 local function bend(d)
- local t=d*.58-clock*3.1
- local grow=smooth(d/6)
- return V((.31*math.sin(t)+.18*math.sin(t*.53))*grow,.20*math.cos(t*.79)*grow,0),t
+ local t=d*.54-clock*6.4
+ local grow=smooth(d/5)
+ return V((.24*math.sin(t)+.12*math.sin(t*.53))*grow,.19*math.cos(t*.79)*grow,0),t
 end
 local function wake(now)
- local eye=workspace.CurrentCamera.CFrame.Position
- local length=travel-history[1].s
+ local length=math.min(LENGTH,travel-history[1].s)
  for _,l in layers do l.o.CFrame=now l.o.Transparency=1-l.opacity end
- local lastRight=nil
  for i=0,N do
   local u=i/N
-  local d=length*(.24*u+.76*u*u)
+  local d=length*u
   local cf,age=path(d)
   if not cf then cf=history[1].cf age=1 end
+  local relative=now:ToObjectSpace(cf)
   local offset,t=bend(d)
-  local centre=cf:PointToWorldSpace(offset)
-  local view=eye-centre
-  local right=cf.ZVector:Cross(view)
-  if right.Magnitude<.01 then right=lastRight or cf.RightVector else right=right.Unit end
-  if lastRight and right:Dot(lastRight)<0 then right=-right end
-  lastRight=right
-  local fade=smooth(d/2.6)*(1-smooth((age-.60)/.40))
-  local width=(.34+.66*smooth(d/6))*(1-.68*smooth((age-.64)/.36))
+  local fade=smooth(d/1.9)*(1-smooth((d-14)/24))*(1-smooth((age-.6)/.4))
+  local width=(.29+.71*smooth(d/5.4))*(1-.79*smooth((d-16)/22))
+  if i==0 or i==N then width=0 fade=0 end
   for k,l in layers do
    local row=l.rows[i]
-   local outer=k==2
-   local spread=(outer and 2.65 or 2.17)*width*(1+.12*math.sin(t*.82+k))
-   local mid=centre+right*(outer and .37*math.sin(t*1.12) or 0)
-   if outer then mid+=cf.UpVector*(.22*math.cos(t)-.13) end
-   local axis=right+cf.UpVector*(.19*math.sin(t*.7+k))
-   local v=d/(outer and 27 or 22)-(clock*(outer and .22 or .31))%1
+   local a=t*.85+(k-2)*math.pi+.36*math.sin(t*.71+k)
+   local orbit=(k==2 or k==3) and .62 or .06
+   local centre=offset+V(math.cos(a),math.sin(a),0)*(orbit*width)
+   local radius=(k==1 and .53 or k==4 and 1.42 or .59)*width
+   local v=d/(18+2*k)-(clock*(1.06+.07*k))%1
    l.mesh:SetColorAlpha(row.tint,fade)
-   for j=0,1 do
-    l.mesh:SetPosition(row[j].v,now:PointToObjectSpace(mid+axis*((2*j-1)*spread)))
-    l.mesh:SetUV(row[j].uv,Vector2.new(outer and 1-j or j,v))
+   for j=0,M do
+    local q=j/M
+    if j<M then
+     local angle=2*math.pi*q+.21*math.sin(t+k)
+     local r=radius*(1+.19*math.sin(3*angle+t)+.15*math.cos(2*angle-t*.7+k))
+     local point=centre+V(math.cos(angle)*r,math.sin(angle)*r*.91,0)
+     l.mesh:SetPosition(row[j].v,relative:PointToWorldSpace(point))
+    end
+    l.mesh:SetUV(row[j].uv,Vector2.new(q+k*.21+.08*math.sin(a),v))
    end
   end
  end
@@ -167,30 +177,32 @@ end
 local function drift()
  local count=0
  for i,w in wisps do
-  local serial=math.floor((clock*4-i)/#wisps)*#wisps+i
-  local age=clock-serial/4
-  local d=age*(30+5*math.sin(serial*7))
+  local serial=math.floor((clock*21-i)/#wisps)*#wisps+i
+  local age=clock-serial/21
+  local d=age*(32+5*math.sin(serial*7))
   local cf=path(d)
-  local visible=serial>=0 and age<1 and cf~=nil
-  w.glow.Enabled=visible
+  local visible=serial>=0 and age<1 and cf~=nil and d<LENGTH
+  w.glow.Enabled=visible and serial%4==0
   if visible then
-   local side=serial%2==0 and 1 or -1
    local offset,t=bend(d)
-   local lift=smooth(age/.38)
-   local flicker=.91+.06*math.sin(31*age+serial)+.03*math.sin(47*age)
-   local fade=smooth(age/.17)*(1-smooth((age-.59)/.41))
-   local x=side*(.48+2.12*lift+.15*math.sin(t))
-   local y=.35*math.sin(serial*3.7)+.66*age+.14*math.cos(t)
-   w.o.CFrame=cf*C(offset+V(x,y,0))*A(.24*math.sin(t),side*(.65-.44*lift),serial*.91+age)
-   w.o.Size=w.size*(1.36+.18*math.sin(serial*4))*flicker*(.42+.58*fade)
+   local peel=serial%4==0
+   local angle=serial*2.4+age*2.3
+   local radius=(.32+.64*smooth(d/5))*(peel and 1+1.04*smooth(d/14) or .60+.88*((serial*37)%101)/100)
+   local pos=offset+V(math.cos(angle)*radius,math.sin(angle)*radius+.26*age,0)
+   local flicker=.88+.08*math.sin(31*age+serial)+.04*math.sin(47*age)
+   local fade=smooth(d/2.3)*(1-smooth((d-14)/23))*(1-smooth((age-.65)/.35))
+   w.o.CFrame=cf*C(pos)*A(.26*math.sin(t+angle),.33*math.cos(angle),serial*.91+age*2)
+   local scale=(peel and 1.45 or .83)+.21*math.sin(serial*4)
+   w.o.Size=w.size*scale*flicker*(.48+.52*fade)
    w.o.Transparency=1-fade*flicker
-   w.glow.Brightness=.75*fade*flicker
-   w.soft.ImageTransparency=1-.40*fade*flicker
+   w.glow.Brightness=.35*fade*flicker
+   w.soft.ImageTransparency=1-.53*fade*flicker
    count+=1
   else w.o.Transparency=1 w.soft.ImageTransparency=1 end
  end
  return count
 end
+
 local function step(dt)
  local planes=workspace:FindFirstChild("Planes")
  local plane=planes and planes:FindFirstChild(id)
@@ -226,9 +238,9 @@ local function step(dt)
    local aim,back=root.Position,root.CFrame.ZVector
    if mode==1 then cam.CFrame=C(aim+back*30+V(0,4.5,0),aim)
    else
-    local tail=history[1].cf.Position
+    local tail=(path(math.min(36,travel-history[1].s)) or history[1].cf).Position
     local mid=aim:Lerp(tail,.39)
-    cam.CFrame=C(mid+root.CFrame.RightVector*math.max(27,(aim-tail).Magnitude*.31)+V(0,16,0)+back*11,mid)
+    cam.CFrame=C(mid+root.CFrame.RightVector*math.max(17,(aim-tail).Magnitude*.38)+V(0,9,0)+back*5,mid)
    end
   end
   wake(now)

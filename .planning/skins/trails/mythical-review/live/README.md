@@ -6,11 +6,11 @@ Alan approved Beam Rings in Play on 2026-12-09. The round 8 UFO leaves separate 
 
 Alan approved Shard Dust in Play on 2026-12-09 after doubling glitter travel speed. The normal chase view showed about 15 studs behind the outlet. The blue and pink gradients wind around each other once every 7.85 studs. Glitter travels along those same curves. Only the loose glitter flashes. The fragments keep their painted highlights at reduced brightness. Each fragment uses actual painted triangles from the round 9 jet. Its colour stays with the chip as it turns. The body and all six hovering stones use their original artwork.
 
-Spirit Wake is ready for review in the [player view](phantom-chase.png), [detail](phantom-detail.png) and [side view](phantom-side.png). Two continuous translucent surfaces follow the last second of flight. The flowing material comes from smoke.py. Four small drifting wisps use the same painted mesh as the hovering flames. The shroud is static in this local preview.
+Spirit Wake is ready for review in the [player view](phantom-chase.png), [detail](phantom-detail.png) and [side view](phantom-side.png). Four translucent 3D layers follow the flight path independently of the camera. The bright centre uses the green sampled inside the shroud. The outer smoke has a dark emerald tint. It starts fading at 14 studs and ends by 38. Small moving wisps use the original flame shape. The soft halos are camera-facing. The shroud is static in this local preview.
 
 ## Repeat in Studio
 
-Start Play in FlyFightPaper. From the repo root run
+Start private solo Play in FlyFightPaper. The preview launcher removes bots and stops replacements in this Play session only. Stop Play to restore normal matches. From the repo root run
 `python .planning/skins/trails/mythical-review/live/preview.py ufo STUDIO_ID`
 using the current FlyFightPaper Studio ID. Substitute pixel for Pixel Burst, crystal for Shard Dust or phantom for Spirit Wake. Crystal and Phantom also need Blender to read their original floating pieces. Requires the project Studio bridge, NumPy and Pillow. Launch normally. J cycles player, close and side views. F7 toggles the existing Studio autopilot.
 

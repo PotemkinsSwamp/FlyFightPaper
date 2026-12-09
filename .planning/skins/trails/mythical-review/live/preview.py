@@ -6,11 +6,11 @@ here=Path(__file__).resolve().parent
 skin,studio=sys.argv[1:3]
 models={'pixel':'pixel-invader/build/r03','ufo':'ufo/build/r08','crystal':'crystal-jet/build/r09','phantom':'phantom/build/r11'}
 root=Path.cwd()
-def lu(code):
+def lu(code,side='Client'):
     with tempfile.TemporaryDirectory() as temp:
         script=Path(temp)/'client.lua'
         script.write_text(code,encoding='utf-8')
-        args=dict(studio_id=studio,datamodel_type='Client',code=str(script))
+        args=dict(studio_id=studio,datamodel_type=side,code=str(script))
         result=subprocess.check_output([sys.executable,'tools/studio_cli.py','execute_luau',json.dumps(args)],text=True)
         if result.strip().strip('"')!='OK':
             raise RuntimeError(result[:300])
@@ -44,6 +44,7 @@ def send(key,path,texture,centre=.5,scale=1,side=1024):
 skins=root/'.planning/skins'
 if skin not in models:
     raise SystemExit('Choose pixel, ufo, crystal or phantom')
+lu((here/'solo.lua').read_text(), 'Server')
 lu('if _G.PXTest and _G.PXTest.stop then _G.PXTest.stop() end; _G.PXTest={};return "OK"')
 if skin in ('pixel','ufo'):
     d=skins/models[skin]
@@ -65,11 +66,12 @@ else:
             flame=skins/'phantom/floaters/skin-color.png'
             send('flames',Path(temp)/'flames.npz',flame,.5,1,256)
             send('wisp',Path(temp)/'wisp.npz',flame,0,1,256)
-            raw=material()
-            lu('_G.PXTest.smoke={};return "OK"')
-            for i in range(0,len(raw),180000):
-                data=base64.b64encode(raw[i:i+180000]).decode()
-                lu('local d=game:GetService("EncodingService"):Base64Decode(buffer.fromstring("'+data+'"));table.insert(_G.PXTest.smoke,buffer.tostring(d));return "OK"')
+            for key in ('smoke','veil'):
+                raw=material(veil=key=='veil')
+                lu('_G.PXTest.'+key+'={};return "OK"')
+                for i in range(0,len(raw),180000):
+                    data=base64.b64encode(raw[i:i+180000]).decode()
+                    lu('local d=game:GetService("EncodingService"):Base64Decode(buffer.fromstring("'+data+'"));table.insert(_G.PXTest.'+key+',buffer.tostring(d));return "OK"')
         else:
             send('crystal',d/'mesh.npz',d/'skin-color.png',.4028777)
             send('stones',Path(temp)/'stones.npz',skins/'crystal-jet/floaters/crystal-color.png',.4028777,1,256)
