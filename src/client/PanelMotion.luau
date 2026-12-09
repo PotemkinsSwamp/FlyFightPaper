@@ -101,7 +101,7 @@ function Panel.new(kind,body,groups,stones)
 	return w
 end
 
-function Panel.step(w,s,frame,dt)
+function Panel.step(w,s,frame,dt,braking)
 	local t=s.time
 	if w.kind=="pixel" then
 		s.phase += dt*(2.4+1.8*s.wind)
@@ -122,7 +122,19 @@ function Panel.step(w,s,frame,dt)
 			w.lights[side].Brightness=.2+1.9*pulse+2*s.push
 		end
 		for i=1,4 do tint(w,tostring(i),math.min(1,.69+.3*sin(s.phase-i*.87)+.28*s.push)) end
-		return frame*C(0,.105*sin(t*2.25),0)
+		-- Lift into a slow hover on the brake. Start each lift on the upward
+		-- stroke, then let the hull settle smoothly when thrust resumes.
+		local held = braking == true
+		local hover = w.hover or 0
+		if held and not w.held and hover < .08 then w.wave = 0 end
+		w.held = held
+		hover += ((held and 1 or 0)-hover)*(1-math.exp(-dt*(held and 6 or 4.5)))
+		w.hover = hover
+		w.wave = ((w.wave or 0)+dt*3.45)%(2*math.pi)
+		local lift = .105*sin(t*2.25)*(1-hover)+hover*(.52+.48*sin(w.wave))
+		local pitch = math.rad(hover*(3.1+1.9*sin(w.wave-.45)))
+		local roll = math.rad(hover*2.1*sin(w.wave*.57))
+		return frame*C(0,lift,0)*R(pitch,0,roll)
 	elseif w.kind=="crystal" then
 		local pulse=.5+.5*sin(t*2.7)
 		tint(w,"core",.76+.24*pulse)

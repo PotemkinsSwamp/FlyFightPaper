@@ -98,7 +98,7 @@ local function step(dt)
    p.flight.sample(p.drive,root.CFrame,dt,state=="FLYING" or state=="TAKEOFF")
    local height=({rocket=.04,pixel=.04,ufo=.006,mech=.06,crystal=.005})[p.kind]
    local frame=root.CFrame*C(0,-height*16.83,root.Size.Z/2-8.38)
-   frame=p.panels.step(p.panel,p.drive,frame,dt)
+   frame=p.panels.step(p.panel,p.drive,frame,dt,state=="FLYING" and plane:GetAttribute("Braking"))
    for _,m in pieces do m.ship.Transparency=0 m.ship.CFrame=frame end
   end
  else

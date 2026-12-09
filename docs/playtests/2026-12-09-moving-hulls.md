@@ -12,10 +12,12 @@ Original Studio solo check on December 9, awaiting Alan's judgment. Launch norma
 | Bumblebee | Four quick wing beats in offset pairs, stronger on acceleration. |
 | Crystal Jet | Six shards drift separately and lag turns. The core light pulses. |
 | Mech | Side vents lift, the bands slide and steam escapes. |
-| UFO | Rear lights alternate, wing lights run in sequence and the hull hovers slightly. |
+| UFO | Hold Space to lift the nose and hover with a slow rise, fall and slight rocking. Release to settle into cruise. The lights keep their sequence. |
 | Pixel Invader | Rear blocks alternate in steps, with a periodic blink on the wings. |
 | Rocket | The nozzle flickers and brightens with acceleration. |
 
 Checked all nine in the player view. Sampled the Shark tail and Crane wing over time. Sampled the Race Car spoiler in the hangar and in flight, including two readings during a held brake and one after release. The last six are local model reviews. They still need fitting, catalog integration and hangar checks. Full-room performance and a second player's view remain unchecked. No trail tuning changed.
+
+Alan could barely see the UFO hover in cruise. The stronger motion now follows the held brake. In solo flight the hull moved through 0.96 studs vertically while braking, with a peak offset of about 27 pixels from the flight centre in an 824-pixel-high chase view. The extra motion faded on release. This changes only the drawn hull.
 
 Repeated the nine-way switch in one solo session after changing the review to release inactive models. Run `check_tour.lua` on the Studio client at the desk after loading the tour described in `.planning/skins/trails/mythical-review/live/README.md`. It checks the fitted hulls and samples a changing surface or light on each review model.
