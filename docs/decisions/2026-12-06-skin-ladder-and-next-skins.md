@@ -594,6 +594,9 @@
   green flame (flicker and glow strength in Roblox); one glass pane facing straight ahead, shots from its centre;
   small, medium, large by the weapon's weight; a few hundred triangles with one small picture (Claude's number).
   Picture prompt he pastes: `.planning/skins/phantom/gun/codex-lantern-prompt.md`.
+- **The Dragon's hatchling is taken (Alan, 2026-12-09):** "the dragon is good lets move on." Codex's build:
+  `.planning/skins/dragon/gun/hatchling/` (page `hatchling-for-alan.jpg`). Not uploaded; spots, sizes, hover and the
+  fireball are Roblox work, later.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
