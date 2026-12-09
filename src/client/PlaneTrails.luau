@@ -164,6 +164,12 @@ local function grid(frame, axes)
 	return turn * CFrame.Angles(rng:NextInteger(0, 3) * math.pi / 2, 0, 0)
 end
 
+-- For pieces carried along a recorded path, life measures how far back
+-- they travel in seconds of flight. Slower drift takes longer to get there.
+function PlaneTrails.lifetime(spec, pathAge)
+	return pathAge / (spec.travel or 1)
+end
+
 -- Both the world and the binder render the same part meshes, orientation and movement.
 PlaneTrails.meshShapes = shapes
 function PlaneTrails.newPiece(spec, part, shape, at, frame, now, size)
@@ -171,7 +177,7 @@ function PlaneTrails.newPiece(spec, part, shape, at, frame, now, size)
 	part.Material = MATERIAL[spec.look]
 	part.Color = if spec.finish then WHITE else color(spec.colors[rng:NextInteger(1, #spec.colors)])
 	part.Transparency, part.Reflectance = CLEAR[spec.look] or 0, SHINE[spec.look] or 0
-	local q = { part = part, model = spec.model, spec = spec, unit = shape.unit, born = now, life = rng:NextNumber(spec.life[1], spec.life[2]), at = at,
+	local q = { part = part, model = spec.model, spec = spec, unit = shape.unit, born = now, life = PlaneTrails.lifetime(spec, rng:NextNumber(spec.life[1], spec.life[2])), at = at,
 		vel = rng:NextUnitVector() * rng:NextNumber(0, spec.drift or 0), shown = 0, right = right, nose = nose, seed = rng:NextNumber(0, 1000),
 		size = size } -- more small ones than big
 	if spec.model == "wavelet" then
@@ -225,7 +231,7 @@ local function emit(w, root, tail, dt, eye, focalPixels)
 	if resize then w.g = g end
 	local now = os.clock()
 	local pixelsPerStud
-	if eye and w.trail.tail then
+	if eye and (w.trail.tail or w.trail.effect == "pollen") then
 		local distance = (tail - eye).Magnitude
 		if distance > DETAIL_RANGE then pixelsPerStud = focalPixels / distance end
 	end
@@ -237,7 +243,10 @@ local function emit(w, root, tail, dt, eye, focalPixels)
 			if row.other then for _, e in row.other do e.Size = sizes end end
 		end
 		local count = spec.rate * far / normal -- as many a stud at any speed, so the spacing stays even
-		if pixelsPerStud and DETAILED_MESH[spec.model] and spec.model ~= "droplet" then
+		if pixelsPerStud and spec.wind and (spec.model == "ball" or spec.model == "square") then
+			-- Thin distant dust once individual grains are smaller than a pixel.
+			count *= math.clamp(spec.size[2] * pixelsPerStud, 0.08, 1)
+		elseif pixelsPerStud and DETAILED_MESH[spec.model] and spec.model ~= "droplet" then
 			-- Distant adjacent pieces occupy the same few pixels. Keep a sequence of distinct pieces.
 			local spacing = normal / spec.rate * pixelsPerStud
 			count *= math.clamp(spacing / 5, 0.35, 1)

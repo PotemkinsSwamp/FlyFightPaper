@@ -249,37 +249,35 @@ end
 -- same gust as the flowers born there, even when the plane banks away.
 Effects.windSpeed = 7.8
 function Effects.wind(frame, born)
-	local angle = born * 12 + 0.35 * math.sin(born * 3)
+	local angle = born * 7 + 0.35 * math.sin(born * 2)
 	return (frame.RightVector * math.cos(angle) + frame.UpVector * math.sin(angle)) * Effects.windSpeed
 end
 
-local STATIONS, SIDES, DURATION = 30, 8, 0.58
-local density = {0.115, 0.11, 0.095, 0.065, 0.032}
+local STATIONS, PLANES, DURATION = 30, 6, 0.58
+local profile = {0, 0.055, 0.30, 0.74, 1, 0.74, 0.30, 0.055, 0}
 local honey = Color3.fromRGB(235, 132, 25)
 local sun = Color3.fromRGB(255, 209, 88)
 local function buildPollen(s)
 	local service = game:GetService("AssetService")
 	local mesh = assert(service:CreateEditableMesh(), "No editable mesh memory")
-	s.mesh, s.shells = mesh, {}
-	-- Nested surfaces share a spine. Thin pale gold inside, diffuse amber outside.
-	for layer = 1, #density do
+	s.mesh, s.slices = mesh, {}
+	-- Intersecting longitudinal slices fill the wake in 3D. Interpolate opacity
+	-- across every slice down to zero on both sides, so no shell has a hard edge.
+	for layer = 1, PLANES do
 		local rows = {}
-		s.shells[layer] = rows
+		s.slices[layer] = rows
 		for i = 0, STATIONS do
-			local row = { tint = mesh:AddColor(sun:Lerp(honey, (layer - 1) / (#density - 1)), 0) }
+			local row = { tint = {} }
 			rows[i] = row
-			for j = 1, SIDES do
-				local a = j * 2 * math.pi / SIDES
-				row[j] = mesh:AddVertex(Vector3.new(math.cos(a), math.sin(a), i))
-			end
-			local prev = rows[i - 1]
-			if prev then
-				for j = 1, SIDES do
-					local k = j % SIDES + 1
-					local f = mesh:AddTriangle(prev[j], prev[k], row[k])
-					mesh:SetFaceColors(f, {prev.tint, prev.tint, row.tint})
-					f = mesh:AddTriangle(prev[j], row[k], row[j])
-					mesh:SetFaceColors(f, {prev.tint, row.tint, row.tint})
+			for j, weight in profile do
+				row.tint[j] = mesh:AddColor(honey:Lerp(sun, weight), 0)
+				row[j] = mesh:AddVertex(Vector3.new(j - 5, layer, i))
+				local prev = rows[i - 1]
+				if prev and j > 1 then
+					local f = mesh:AddTriangle(prev[j-1], prev[j], row[j])
+					mesh:SetFaceColors(f, {prev.tint[j-1], prev.tint[j], row.tint[j]})
+					f = mesh:AddTriangle(prev[j-1], row[j], row[j-1])
+					mesh:SetFaceColors(f, {prev.tint[j-1], row.tint[j], row.tint[j-1]})
 				end
 			end
 		end
@@ -318,23 +316,20 @@ local function pollen(s, now, frame)
 		if eye then fade *= smooth(((centre - eye).Magnitude - 4) / 12) end
 		if s.volume then
 			local localFrame = frame:ToObjectSpace(CFrame.new(centre) * f.Rotation)
-			local twist = now * 4 - k * 9
-			local c, d = math.cos(twist), math.sin(twist)
-			local shimmer = 0.95 + 0.05 * math.sin(now * 4 - k * 14)
-			for layer, rows in s.shells do
-				s.mesh:SetColorAlpha(rows[i].tint, fade * density[layer] * shimmer)
-			end
-			for j = 1, SIDES do
-				local a = j * 2 * math.pi / SIDES
-				local x = math.cos(a) * (1 + 0.15 * math.sin(3 * a + twist))
-				local y = 0.77 * math.sin(a)
-				local outward = Vector3.new(x * c - y * d, x * d + y * c, 0)
-				-- The brighter inner dust curls within the wider translucent veil.
-				local curl = Vector3.new(c, d, 0) * 0.32
-				for layer, rows in s.shells do
-					local t = layer / #density
-					local point = radius * (outward * t + curl * (1 - t))
-					s.mesh:SetPosition(rows[i][j], localFrame * point)
+			local twist = now * 1.8 - k * 5
+			local offset = Vector3.new(math.cos(twist), math.sin(twist), 0) * (0.18 * radius)
+			local view = eye and f:VectorToObjectSpace(eye - centre)
+			for layer, rows in s.slices do
+				local row = rows[i]
+				local a = layer * math.pi / PLANES
+				local x, y = math.cos(a), math.sin(a)
+				local direction = Vector3.new(x, y, 0) * radius * (1.11 + 0.13 * math.cos(2 * (a - twist)))
+				-- Suppress slices seen edge-on, especially looking down the wake.
+				local facing = if view then math.abs(view.Y * x - view.X * y) / math.max(0.01, view.Magnitude) else 0.65
+				local opacity = fade * 0.22 * smooth(facing / 0.48)
+				for j, weight in profile do
+					s.mesh:SetColorAlpha(row.tint[j], opacity * weight)
+					s.mesh:SetPosition(row[j], localFrame * (offset + direction * ((j - 5) / 4)))
 				end
 			end
 		elseif last then
@@ -352,7 +347,7 @@ local function startPollen(s)
 	if ok or not s.anchor.Parent then return end
 	warn("Pollen mesh unavailable, using connected strokes: " .. tostring(err))
 	if s.mesh then s.mesh:Destroy(); s.mesh = nil end
-	s.shells, s.lines = nil, {}
+	s.slices, s.lines = nil, {}
 	for i = 1, STATIONS do
 		s.lines[i] = makeBeam(s, "Pollen", ColorSequence.new(sun, honey), NumberSequence.new(1))
 	end

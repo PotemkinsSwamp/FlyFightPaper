@@ -49,8 +49,8 @@ function Preview.new(world, plane, id, paper)
 	-- Density is scaled to the short run behind the still model. Thin filler has a smaller screen budget.
 	for _, spec in trail.pieces do
 		local density = if spec.model == "spark" or spec.model == "square" then 0.16 else 0.50
-		local count = math.clamp(math.ceil(spec.rate * (spec.life[1] + spec.life[2]) * 0.5 * density), 2, 54)
-		local row = {spec = spec, count = count, slots = {}, nextSlot = 1}
+		local count = math.clamp(math.ceil(spec.rate * Trails.lifetime(spec, (spec.life[1] + spec.life[2]) * 0.5) * density), 2, 54)
+		local row = {spec = spec, period = Trails.lifetime(spec, spec.life[2]), count = count, slots = {}, nextSlot = 1}
 		if spec.rainbow then row.palette = Trails.rainbow(spec, id == "backfire").Keypoints end
 		if spec.model == "soft" and not self.sourceRow then
 			self.sourceRow, self.sourcePuffs = row, {}
@@ -240,7 +240,7 @@ function Preview:step(dt, camera)
 		if row.nextSlot <= row.count and (Trails.pictures[row.spec.model] or Trails.meshShapes[row.spec.model]) then
 			for i = row.nextSlot, math.min(row.count, row.nextSlot + 7) do
 				local slot = {}
-				local period = row.spec.life[2]
+				local period = row.period
 				local age = (now + (i - 0.5) * period / row.count) % period
 				respawn(self, row, slot, now - age)
 				table.insert(row.slots, slot)
@@ -249,7 +249,7 @@ function Preview:step(dt, camera)
 		end
 		for _, slot in row.slots do
 			local age = now - slot.born
-			local period = row.spec.life[2]
+			local period = row.period
 			if age >= period then
 				respawn(self, row, slot, slot.born + period)
 				age = now - slot.born
