@@ -413,13 +413,15 @@ local ready -- { kid = the real kid, stage, double } for the desk the plane wait
 local playing = false
 
 -- Each joint's turn in the chair, read off the real kid (Roblox's sit, held by AvatarService). nil until it sits.
+local RoomLife = require(script.Parent.RoomLife)
 local function seatedTurns(kid)
 	local turns, any = {}, false
 	for _, j in kid:GetDescendants() do
 		local part = j:IsA("Motor6D") and j.Part1 or j:IsA("AnimationConstraint") and j.Attachment1 and j.Attachment1.Parent
 		if part then
-			turns[part.Name] = j.Transform
-			local _, angle = j.Transform:ToAxisAngle()
+			local turn = RoomLife.resting(j) -- (the plain sitting pose, not this moment of the kid's fidgeting)
+			turns[part.Name] = turn
+			local _, angle = turn:ToAxisAngle()
 			any = any or angle > 0.2 -- (still standing: the sit hasn't reached this screen yet)
 		end
 	end

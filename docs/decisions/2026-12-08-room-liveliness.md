@@ -1,8 +1,11 @@
 # Room liveliness: the seated kids are never still
 
 **Decided:** 2026-12-08 (Alan)  
-**Status:** the how-it-works note is approved; **not built** (Alan: "Let's not build yet"). Before the beta
-([before-the-beta decision](2026-12-07-before-the-beta-engagement.md)).
+**Status:** **pass 1 built 2026-12-09** on Alan's go (`src/client/RoomLife.luau`, all in code, no clips): the always-on
+layer, the fidgets, looking around and watching their own plane; not yet seen by Alan. Checked in the test copy: all 12
+kids move, each differently, no errors; the head scratch, tap, foot and shrug were not judged by eye (the copy's Play
+was stopped mid-recording) and the frame-rate cost was not measured cleanly. **Pass 2 not built:** doodling, drawing,
+reactions. Before the beta ([before-the-beta decision](2026-12-07-before-the-beta-engagement.md)).
 
 ## Decision
 - **Every seated kid, players' and bots' alike, and your own, is always moving.** Alan: "They should never be sitting

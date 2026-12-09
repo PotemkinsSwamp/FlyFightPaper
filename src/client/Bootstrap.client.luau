@@ -82,6 +82,7 @@ planes.ChildAdded:Connect(attach)
 for _, model in ipairs(planes:GetChildren()) do attach(model) end
 Camera.start(function() return plane end)
 require(script.Parent.FoldCam).start(function() return plane end)
+require(script.Parent.RoomLife).start() -- the kids at the desks are never still
 -- LAUNCH (the desk's button or Enter) goes through the launch throw, which sends it on and plays over the takeoff.
 local Throw = require(script.Parent.LaunchThrow)
 Throw.start(function() return plane end, Camera.VIEW, require(script.Parent.Audio).play)

@@ -54,6 +54,7 @@ function DevTools.menu()
 	for id in require(Root.Generated.Trails).trails do table.insert(trailIds, id) end
 	table.sort(trailIds)
 	local loudness -- the "Booster loudness" panel (made below, once the menu's own pieces exist)
+	local ROOM_MOVES, roomMove = { "look", "tap", "foot", "shrug", "scratch", "chin" }, 0
 	local CATEGORIES = {
 		{ "Match", {
 			{ "Fold cam (a bot folds you)", function() round("devFoldMe") end, close = true },
@@ -79,6 +80,16 @@ function DevTools.menu()
 					return "Your bot level: " .. (player:GetAttribute("DevPilotLevel") or "saved") .. " (" .. (Root:GetAttribute("DevBotMix") or "?") .. ")"
 				end,
 				function() round("devPilotLevel") end, studio = true },
+		} },
+		{ "Room", {
+			-- The kids at the desks (RoomLife): off shows the old frozen sitting pose, to compare.
+			{ function() return "Room life: " .. (player:GetAttribute("DevRoomLifeOff") and "off" or "on") end,
+				function() player:SetAttribute("DevRoomLifeOff", not player:GetAttribute("DevRoomLifeOff") or nil) end, studio = true },
+			-- Every kid does this move now; each click shows the next one.
+			{ function() return "Show a move: " .. ROOM_MOVES[roomMove % #ROOM_MOVES + 1] end, function()
+				roomMove = roomMove % #ROOM_MOVES + 1
+				player:SetAttribute("DevRoomMove", ROOM_MOVES[roomMove]); player:SetAttribute("DevRoomMoveAt", os.clock())
+			end, studio = true },
 		} },
 		{ "Account", {
 			{ function()
