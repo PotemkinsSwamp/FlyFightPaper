@@ -586,6 +586,14 @@
   the weapon's weight. This also settles the open rule for every themed gun: **shots leave from the themed gun's
   spot** (the bloom's centre, the hatchling), not from where the plane's guns sit today. Picture prompt he pastes:
   `.planning/skins/crane/gun/codex-blossom-prompt.md`.
+- **The Phantom's lanterns hang from iron hook brackets (Alan, 2026-12-09).** The chosen painting floats the lanterns
+  under the wings with nothing holding them (the Crane's problem again). Of three ways offered (iron hook bracket,
+  short chain, torn cloth strip) he picked the **iron hook bracket**, then a yes to the whole plan: four lanterns, two
+  under each wing (inner near the body, outer about halfway), each under a spar; a rigid dark iron arm that drops and
+  curls forward into a hook, the lantern hanging from it by its cap ring; the painting's square iron cage with a still
+  green flame (flicker and glow strength in Roblox); one glass pane facing straight ahead, shots from its centre;
+  small, medium, large by the weapon's weight; a few hundred triangles with one small picture (Claude's number).
+  Picture prompt he pastes: `.planning/skins/phantom/gun/codex-lantern-prompt.md`.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
