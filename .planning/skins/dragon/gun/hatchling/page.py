@@ -42,17 +42,19 @@ for n,title,h in [('front','From the front, just below the wings',590),('side','
  y+=h+48
 label(52,y,'The feet and small spines merge into the body. Painted ribs and scales replace most of the raised detail.',30,white,False)
 rest=page.crop((0,0,W,y+84))
-page=Image.new('RGB',(W,1280),navy);draw=ImageDraw.Draw(page)
+page=Image.new('RGB',(W,1810),navy);draw=ImageDraw.Draw(page)
 label(52,43,'DRAGON    /    HATCHLING',28,gold)
-label(50,101,'A slight opening between the jaws',55)
-for j,(name,title) in enumerate([('jaw-angle','At rest'),('jaw-lit','With a temporary amber light')]):
- x=50+860*j;label(x,205,title,33,gold);box(x,264,840,446)
- put(read(name,False),x,264,840,446)
-label(52,758,'Side view',32,gold);box(50,814,840,410);put(read('jaw-side',False),50,814,840,410)
-label(910,758,'At one-fifth scale',32,gold);box(910,814,840,410)
+label(50,101,'A wider mouth and a shorter lower jaw',55)
+for y,panels in [(205,[('previous-side','Previous jaw'),('jaw-side','Revised jaw')]),(752,[('jaw-angle','At rest'),('jaw-lit','With a temporary amber light')])]:
+ for j,(name,title) in enumerate(panels):
+  x=50+860*j;label(x,y,title,33,gold);box(x,y+59,840,446)
+  put(read(name,False),x,y+59,840,446)
+label(50,1301,'Full profile',32,gold);box(50,1355,840,395)
+put(read('copy-side'),75,1380,790,345)
+label(910,1301,'At one-fifth scale',32,gold);box(910,1355,840,395)
 for j,n in enumerate(['copy-side','lit-profile']):
- put(read(n),955,882+150*j,320,110,288/read('dragon-side').width)
- label(1310,918+150*j,['At rest','Preview light'][j],29,navy)
+ put(read(n),955,1420+150*j,320,110,288/read('dragon-side').width)
+ label(1310,1456+150*j,['At rest','Preview light'][j],29,navy)
 page.save(D/'mouth-for-alan.jpg',quality=97,subsampling=0)
-whole=Image.new('RGB',(W,1280+rest.height),navy);whole.paste(page);whole.paste(rest,(0,1280))
+whole=Image.new('RGB',(W,1810+rest.height),navy);whole.paste(page);whole.paste(rest,(0,1810))
 whole.save(D/'hatchling-for-alan.jpg',quality=96,subsampling=0)

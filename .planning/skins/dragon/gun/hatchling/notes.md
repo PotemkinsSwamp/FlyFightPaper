@@ -12,7 +12,7 @@ Use color.png (256 by 256 RGB) and glow.png (256 by 256 greyscale, eyes only). T
 
 ## What changed
 
-Alan requested a slightly open mouth. The upper and lower jaws separate at the tip and meet at the cheeks. Two inward-facing surfaces close the mesh. The gap is about 0.06 studs at the tip at this size. Mouth-for-alan.jpg compares the dark opening with a temporary amber light. The light is only in the review, and there is no fire effect in the asset.
+Alan asked for a wider opening and a more distinct jaw. The lower jaw now ends behind the snout, with a blunt chin and a bend where it joins the throat. At the same point just behind the nose tip (drawing x = 0.022), the vertical opening increased from 0.047 to 0.086 studs at the review size. The amber light in mouth-for-alan.jpg is temporary. The saved asset has no light or fire effect. To keep 600 triangles, jaw.py removes redundant vertices on flatter surfaces behind the head.
 
 The wing scallops and fan follow the original outlines. The two main horns, back fins and folded leg masses remain in the silhouette. The separate toes and little projections merge into those masses. The ribs, scales and belly plates get their detail from the original colour pictures, with soft shadow sampled from the reduced shape.
 
@@ -26,9 +26,9 @@ Silhouette intersection divided by union, centred on the bounds at equal length,
 
 | View | Overlap |
 |---|---:|
-| Above | 0.96816 |
-| Side | 0.92039 |
-| Behind | 0.92711 |
+| Above | 0.96599 |
+| Side | 0.90688 |
+| Behind | 0.92784 |
 
 In outlines.png pale areas agree, red belongs only to the original and blue only to the copy.
 

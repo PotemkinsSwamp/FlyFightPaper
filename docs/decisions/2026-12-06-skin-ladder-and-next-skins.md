@@ -572,7 +572,7 @@
   at a fifth of the size); the spots under the wings, the three sizes, the hover with inertia and the fireball shot
   are Roblox work, Claude's, later with the other Mythical guns. Prompt:
   `.planning/skins/dragon/gun/codex-hatchling-prompt.md`.
-  The [600-triangle hatchling](../../.planning/skins/dragon/gun/hatchling/hatchling-for-alan.jpg) now has its mouth slightly open at Alan's request so the fire can show between the jaws. It awaits his review (2026-12-09).
+  The [600-triangle hatchling](../../.planning/skins/dragon/gun/hatchling/hatchling-for-alan.jpg) now has a wider mouth opening and a shaped lower jaw at Alan's request so the fire can show between the jaws. It awaits his review (2026-12-09).
 - **The Crane's gun picture is not accepted (Alan, 2026-12-09):** "the concept image is really poor for the origami
   crane." The flowers were his yes in words; what was poor is not yet said. He wants to plan the remaining guns in
   conversation while Codex builds the hatchling.
