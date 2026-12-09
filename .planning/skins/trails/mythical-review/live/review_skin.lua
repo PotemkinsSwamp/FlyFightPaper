@@ -42,17 +42,18 @@ local function restore()
 end
 local mode=0
 local key=game:GetService("UserInputService").InputBegan:Connect(function(i,processed)
- if not processed and i.KeyCode==Enum.KeyCode.J then mode=(mode+1)%3 end
+ if not processed and i.KeyCode==Enum.KeyCode.J then mode=(mode+1)%(p.cloth and 4 or 3) end
 end)
 p.setView=function(v) mode=v end
 p.stop=function()
  rs:UnbindFromRenderStep("SkinTrailLocalReview")
  key:Disconnect() restore()
+ if p.clothModule then p.clothModule:Destroy() end
  if p.renderer then p.renderer.stopReview() p.modules:Destroy() p.renderer=nil end
  if player:GetAttribute("DevTrail")==p.trail then player:SetAttribute("DevTrail",previous) end
  folder:Destroy()
 end
-local function step()
+local function step(dt)
  local planes=workspace:FindFirstChild("Planes")
  local plane=planes and planes:FindFirstChild(id)
  local root=plane and plane:FindFirstChild("Root")
@@ -76,10 +77,14 @@ local function step()
    m.ship.CFrame=root.CFrame*C(0,-height*16.83,root.Size.Z/2-aft*16.83)
   end
  end
+ if p.cloth and visible then p.motion.step(p.cloth,root.CFrame,dt,state=="FLYING" or state=="TAKEOFF") end
  if visible and state=="FLYING" and mode>0 then
   local cam=workspace.CurrentCamera
   local aim,back=root.Position,root.CFrame.ZVector
   if mode==1 then cam.CFrame=C(aim+back*30+V(0,4.5,0),aim)
+  elseif mode==3 then
+   local focus=root.CFrame*V(0,2.8,1)
+   cam.CFrame=CFrame.lookAt(focus+root.CFrame:VectorToWorldSpace(V(7,2.4,6)),focus,root.CFrame.UpVector)
   else
    local mid=aim+back*32
    cam.CFrame=C(mid+root.CFrame.RightVector*32+V(0,16,0)+back*10,mid)
@@ -87,8 +92,8 @@ local function step()
  end
  p.status={state=state,mode=mode,trail=player:GetAttribute("DevTrail")}
 end
-rs:BindToRenderStep("SkinTrailLocalReview",Enum.RenderPriority.Last.Value-1,function()
- local ok,err=pcall(step)
+rs:BindToRenderStep("SkinTrailLocalReview",Enum.RenderPriority.Last.Value-1,function(dt)
+ local ok,err=pcall(step,dt)
  if not ok then p.error=tostring(err) end
 end)
 return "ready"

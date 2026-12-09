@@ -1,6 +1,6 @@
 """Read the approved mesh, separating translucent wings when needed for Studio."""
 from pathlib import Path
-import sys
+import sys, json
 import bpy
 import numpy as np
 
@@ -18,6 +18,15 @@ uv=np.array([[tuple(mesh.uv_layers.active.data[i].uv) for i in f.loop_indices] f
 labels=model['names'][model['part']]
 if skin=='pirate':
     groups={'pirate':np.ones(len(faces),dtype=bool)}
+    # The original grid order pairs the front and back of each cloth panel.
+    ids=np.unique(faces)
+    cloth={}
+    for name,count in [('sail_front',126),('sail_rear',126),('flag',42)]:
+        panel=np.unique(faces[labels==name])
+        assert len(panel)==count and not np.intersect1d(panel,faces[labels!=name]).size
+        assert np.max(np.linalg.norm(vertices[panel[:count//2]]-vertices[panel[count//2:]],axis=1))<.006
+        cloth[name]=(np.searchsorted(ids,panel)+1).tolist()
+    (out/'cloth.json').write_text(json.dumps(cloth))
 else:
     right=vertices[faces,1].mean(axis=1)>0
     groups={'bee':~np.isin(labels,['forewing','hindwing'])}

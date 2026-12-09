@@ -14,10 +14,12 @@ Alan approved Bumblebee Pollen Bloom in Play on 2026-12-09. See the [player view
 
 Alan approved Pirate Coin Spray in Play on 2026-12-09. See the [player view](pirate-chase.png), [detail](pirate-detail.png), [side view](pirate-side.png) and [concept](../../concepts/coin_spray.png). The shared launcher fits the r13 ship with its stern at the game trail origin. The shared game renderer draws the water, raised foam, bubbles and slow gold coins.
 
+Alan also approved the [Pirate cloth motion](pirate-cloth.png). The launcher reads the original cloth grids and runs src/client/PirateCloth.luau. The top edges and flag hoist stay pinned. Speed drives the ripples and a damped spring swings the flag opposite steering. Run check_pirate.lua in the Play client to replay both turns at four frame rates. This is preview wiring until Pirate joins the fitted skin catalog.
+
 ## Repeat in Studio
 
 Start private solo Play in FlyFightPaper. The preview launcher removes bots and stops replacements in this Play session only. Stop Play to restore normal matches. From the repo root run
 `python .planning/skins/trails/mythical-review/live/preview.py ufo STUDIO_ID`
-using the current FlyFightPaper Studio ID. Substitute pixel for Pixel Burst, crystal for Shard Dust, phantom for Spirit Wake, mech for Steam Bolts, bee for Pollen Bloom or pirate for Coin Spray. Crystal, Phantom, Mech, Bumblebee and Pirate also need Blender to read their original assets. Requires the project Studio bridge, NumPy and Pillow. Launch normally. J cycles player, close and side views. F7 toggles the existing Studio autopilot.
+using the current FlyFightPaper Studio ID. Substitute pixel for Pixel Burst, crystal for Shard Dust, phantom for Spirit Wake, mech for Steam Bolts, bee for Pollen Bloom or pirate for Coin Spray. Crystal, Phantom, Mech, Bumblebee and Pirate also need Blender to read their original assets. Requires the project Studio bridge, NumPy and Pillow. Launch normally. J cycles player, close and side views, plus a rigging close-up for Pirate. F7 toggles the existing Studio autopilot.
 
 Only the local Play client changes. Stop clears the preview. These studies use the real skin mesh and colour map with approximate lighting, without the production material maps. They have no inventory integration or multiplayer performance sign-off. cow.json lists each Roblox block by name, colour, centre, size and rotations around Z and X in degrees. One cow width is 32 units. Check visibility, especially through the beam, before production.

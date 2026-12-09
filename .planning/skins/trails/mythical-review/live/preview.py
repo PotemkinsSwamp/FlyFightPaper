@@ -65,6 +65,13 @@ else:
             lu('_G.PXTest.trail="'+trail+'";return "OK"')
             if skin=='pirate':
                 send('pirate',Path(temp)/'pirate.npz',d/'skin-color.png',.486667)
+                groups=(Path(temp)/'cloth.json').read_text()
+                source=(root/'src/client/PirateCloth.luau').read_text(encoding='utf-8')
+                lu('local p=_G.PXTest;local m=Instance.new("ModuleScript");m.Name="PirateCloth";'
+                   'm.Source=[====['+source+']====];m.Parent=game.Players.LocalPlayer.PlayerScripts;'
+                   'p.clothModule=m;p.motion=require(m);'
+                   'p.groups=game:GetService("HttpService"):JSONDecode([=['+groups+']=]);'
+                   'p.cloth=p.motion.new(p.pirate.em,p.groups);return "OK"')
             else:
                 send('bee',Path(temp)/'bee.npz',d/'skin-color.png',.49814815)
                 for wing in ('forewingR','forewingL','hindwingR','hindwingL'):
