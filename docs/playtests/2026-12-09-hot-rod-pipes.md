@@ -10,4 +10,4 @@ Only the four upper pipes fire. A single pipe or a pair flashes, occasionally fo
 
 Alan found the three solid shapes in the first visible burst too rigid. Removed all three. The current flight effect emits a bright ignition, an expanding orange front and a smaller follow-up pulse, then clears to smoke. The binder uses rotating transparent pictures with the same short fade.
 
-Checked the binder at ignition, slowed the particles for a chase view, then froze a firing frame about 0.04 seconds after ignition to check the side at the final brightness. Restarted Play to clear the temporary camera and timing changes. Saved privately to First Fold version 1637. Alan's review is pending.
+Checked the binder at ignition, slowed the particles for a chase view, then froze a firing frame about 0.04 seconds after ignition to check the side at the final brightness. Restarted Play to clear the temporary camera and timing changes. Alan approved the particle version on 2026-12-09. Saved privately to First Fold version 1638. No playable update was published.
