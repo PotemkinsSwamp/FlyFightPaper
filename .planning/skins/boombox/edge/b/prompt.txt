@@ -1,0 +1,23 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+The attached picture `design.png` is the current concept of one MYTHICAL skin, the "Boombox", for a Roblox game where players fly paper planes in a giant classroom town: a matte black jet with hot pink and cyan neon trim, five round speakers down each side of the body like windows, glowing equaliser bars on the wings, two speaker guns under the wings that fire rings of sound, and a trail of music notes.
+
+THE PROBLEM: in the game the camera flies BEHIND and a little above the craft, so the player sees its back nearly all the time. From behind, this design is a plain black triangle with a pattern on it: the speakers are on the sides of the body and cannot be seen. It must read as a boombox, and as the rarest tier, FROM BEHIND.
+
+THE JOB: paint a new concept of the SAME craft with the change below. Keep its body plan and proportions: the long pointed nose, two flat swept wings, the low long body, the matte black with hot pink and cyan neon, the five speakers down each side, the speaker guns, the sound rings, the music notes, the name. Do NOT make it taller, rounder, cuter or shorter, and no upright fins: nothing stands up above the body.
+
+THE CHANGE: AN UNSPOOLED CASSETTE.
+- On top of the body, between the two neon stripes, sits a large cassette deck: a clear window with two big tape reels, readable from behind and above. It is the centrepiece of the back.
+- From the two reels, two long ribbons of glossy dark cassette tape stream out past the tail and trail behind the craft, twisting gently, each with a thin edge of pink or cyan light. They replace the two small tail spikes. Each ribbon is about a third of the body's length.
+- A low carry handle lies flat along the top of the body behind the deck, swept back, not standing up.
+- Each wing tip carries a small horn tweeter pointing backward, ringed in light.
+- The equaliser bars on the wings are REAL: low raised blocks of different heights lying along each wing like a bar chart, tallest near the body, with glowing tops. The tallest is no higher than half the body's height.
+- Three or four small loose glowing music notes hover close behind the wing tips and the tail, not touching the craft.
+- Real depth everywhere: speakers are cones sunk into the body, lights are set into grooves, panels have real edges. Neon is a soft glow from the lights, not a bright line drawn round every shape.
+- Everything sweeps BACK and stays LOW.
+
+LAYOUT: TWO drawings of equal size, side by side, no frames, no labels. LEFT: the craft in the same three-quarter view as `design.png`. RIGHT: the same finished craft seen from directly BEHIND and only a little above (about 30 degrees), flying away from the viewer: the game's camera. This is the view that matters most. The two drawings must be the SAME object in every part, left and right halves mirrored. The name "Boombox" small at the bottom, in the same lettering as `design.png`. Same plain soft sky-blue background.
+
+Landscape 16:9, at least 1600 pixels wide. No other text, logos, brand names or watermarks. No people. No letters or numbers anywhere except the name: displays and dials show bars and lights only. Keep patterns plain: no crosses with bent arms, no square spirals, no hooked or bent shapes in pairs, no paired lightning bolts.
+
+When done, say in one line that the picture is generated and anything you could not keep.

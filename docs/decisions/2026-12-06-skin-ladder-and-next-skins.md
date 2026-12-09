@@ -550,6 +550,12 @@
   deep folds were flattened when it was fitted and painted; depth must be real AND its shadow baked, because
   Roblox casts no shadows that small). Wing spars sit on top of the wing cloth; the lantern's bars stay inside.
   The Boombox's design is still not settled; it gets the "from behind" check before any build.
+- **The Boombox is dropped (Alan, 2026-12-09, on the redrawn concept):** "I think the boombox is going to be too
+  complex. I think we can't do that one. I think we move on from that one." Its pictures stay in
+  `.planning/skins/boombox/edge/` (the two-step redraw, front view then the rear view drawn from it, is the way to
+  get matching views from the picture tool). That leaves six Mythicals: Dragon and Origami Crane in the game; Pixel
+  Invader, UFO, Crystal Jet and Phantom built in Blender and taken, not uploaded. The ladder's seventh Mythical is
+  open: his call whether to stop at six or pick another idea.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

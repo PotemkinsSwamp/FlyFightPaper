@@ -1,0 +1,23 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. Do not open Roblox Studio. One generated picture is the whole job.
+
+This is the concept of one MYTHICAL skin, the "Boombox", for a Roblox game where players fly paper planes in a giant classroom town. The craft replaces the folded paper plane.
+
+THE CRAFT, exactly (count every item):
+- Body plan and size: the same as the game's plain paper plane in `our-plane.png`: a long sharp pointed nose, a long low body, two flat swept wings. The craft's length is about 1.15 times its wingspan. Do not make it short, stubby, tall or toy-like.
+- Finish: matte black, with hot pink and cyan neon light set into grooves. Soft glow from the lights, never a bright outline round every shape.
+- Body sides: FIVE round speakers in a row down EACH side of the body, like windows, each a dark cone sunk into the body with a thin ring of light, alternating cyan and pink.
+- Body top: TWO long neon stripes along the top of the body, one pink and one cyan. Between them, about the middle of the body, ONE cassette deck: a clear window with TWO tape reels side by side.
+- Rear face: the tail end of the body is a low, wide boombox cabinet no taller than the body. Set into its rear face: TWO big speaker cones side by side, the left ringed in pink light and the right in cyan, and BETWEEN them ONE narrow dark slot, like a cassette slot: the exhaust. NO tape comes out of it in this picture.
+- Wings: plain matte black on top. Along the front edge of each wing, ONE strip of pink neon. Just behind it, ONE thin glowing wavy line (a sound wave) running the length of the wing. NO equaliser bars, no bar charts, no other pattern on the wings. NO speakers, horns or pods on the wing tips.
+- Tail: two short thin spikes pointing straight back at the rear corners of the body, low.
+- Under each wing: ONE small speaker-shaped gun pointing forward.
+- Around it: FOUR small loose glowing music notes hovering in the air just behind the wings, beside the exhaust, two pink and two cyan, not touching the craft.
+- Nothing stands up above the body.
+
+Attached: `front.png`: the finished craft from the front quarter. `our-plane.png`: the game's plain plane, for size.
+
+THE VIEW: ONE drawing only, large, filling the picture: THE EXACT SAME CRAFT as `front.png`, seen from directly BEHIND and a little above (about 30 degrees), flying straight away from the viewer, nose pointing up the picture. This is the game's camera. The whole length of the craft is visible; do not shorten it. Draw the same object, part for part: the same rear cabinet with its two big speakers and the slot between them nearest the viewer, the same cassette deck with two reels in the same place on top, the same two neon stripes, the same plain black wings with one pink edge strip and one wavy line each, the same two tail spikes, the same four music notes in the same places. The five side speakers are on the sides of the body and are mostly hidden from this view. The left and right halves mirror each other. No shots, no sound rings, no trail.
+
+Plain soft sky-blue background. Landscape 16:9, at least 1600 pixels wide. No text at all: no name, no letters, no numbers, no logos, no brand names, no watermarks. No people. Keep patterns plain: no crosses with bent arms, no square spirals, no hooked or bent shapes in pairs, no paired lightning bolts.
+
+When done, say in one line that the picture is generated and anything you could not keep.

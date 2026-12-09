@@ -1,9 +1,10 @@
 # Codex job: build one Mythical skin in Blender, start to finish
 
-**SKIN = `phantom`** (every path below uses it as `<id>`. Built and taken already, all by you: the Pixel Invader
-(`.planning/skins/pixel-invader/`), the UFO (`.planning/skins/ufo/`, round 8) and the Crystal Jet
-(`.planning/skins/crystal-jet/`, round 9; Alan: "alright crystal is done lets move on to the next one"). The Boombox
-is not ready: its design still waits for his OK.)
+**SKIN = none queued.** Built and taken already, all by you: the Pixel Invader (`.planning/skins/pixel-invader/`),
+the UFO (`.planning/skins/ufo/`, round 8), the Crystal Jet (`.planning/skins/crystal-jet/`, round 9) and the Phantom
+(`.planning/skins/phantom/`, round 11). The Golden Scarab and the Boombox are dropped (Alan, 2026-12-07 and
+2026-12-09). Do not start a skin from this file until Alan names one; section 3b below is the Phantom's, kept as the
+worked example of a per-skin section.
 
 **One small job first (ten minutes):** the Crystal Jet's gun is not built yet. Build it as section 4 says: the
 small faceted blue crystal jet of its painting (`.planning/skins/next-round/short-fins/crystal-jet/crystal-jet.png`,
