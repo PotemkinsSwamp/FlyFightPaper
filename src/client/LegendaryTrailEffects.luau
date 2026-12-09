@@ -762,7 +762,9 @@ local function outline(source)
 	local mesh = assert(service:CreateEditableMesh())
 	local span = math.max(source.MeshSize.X,source.MeshSize.Z)
 	local edges = 0
+	local segments = {}
 	local function edge(a,b)
+		table.insert(segments,{a,b})
 		local axis = (b-a).Unit
 		local side = axis:Cross(Vector3.yAxis).Unit
 		local w = 0.024+0.004*math.sin(edges*4)
@@ -796,12 +798,68 @@ local function outline(source)
 	assert(edges>=10,"Missing folded paper outline")
 	local part = service:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
 	part.DoubleSided = true
-	return {part=part,mesh=mesh,unit=part.MeshSize,edges=edges}
+	-- Imported faces have no drawing order. Walk the connected rim from
+	-- its lowest point, where the sketch sits on the graphite line.
+	local start = segments[1][1]
+	for _,pair in segments do
+		for _,v in pair do if v.Z<start.Z then start=v end end
+	end
+	local path = {start}
+	while #segments>0 do
+		local found
+		for i,pair in segments do
+			for j,v in pair do
+				if (v-path[#path]).Magnitude<0.001 then
+					table.insert(path,pair[3-j])
+					found=i
+					break
+				end
+			end
+			if found then break end
+		end
+		assert(found,"Broken doodle outline")
+		table.remove(segments,found)
+	end
+	return {part=part,mesh=mesh,unit=part.MeshSize,path=path}
+end
+
+-- The streamer is a coiled strip. Average opposite edges of each
+-- cross-section, then follow the coil from one end to the other.
+local function curlPath(part)
+	local mesh = game:GetService("AssetService"):CreateEditableMeshAsync(part.MeshContent)
+	local size = part.MeshSize
+	local span = math.max(size.X,size.Y,size.Z)
+	local rows = {}
+	for _,id in mesh:GetVertices() do
+		local v = mesh:GetPosition(id)/span
+		local row
+		for _,r in rows do
+			if Vector2.new(v.X-r.low.X,v.Y-r.low.Y).Magnitude<0.055 then row=r break end
+		end
+		if row then row.low,row.high = row.low:Min(v),row.high:Max(v)
+		else table.insert(rows,{low=v,high=v}) end
+	end
+	mesh:Destroy()
+	local path = {}
+	for _,r in rows do table.insert(path,(r.low+r.high)*0.5) end
+	table.sort(path,function(a,b) return a.Z<b.Z end)
+	assert(#path>=2,"Missing curl path")
+	return path
 end
 
 local function pencilShape(s,name)
 	local source = s.shapes[name]
-	if not source or name=="curl" then return source end
+	if not source then return nil end
+	if name=="curl" then
+		if source.path==nil then
+			source.path=false
+			task.spawn(function()
+				local ok,path = pcall(curlPath,source.part)
+				if ok then source.path=path else warn("Doodle curl: "..tostring(path)) end
+			end)
+		end
+		return source
+	end
 	if outlines[name]==nil then
 		outlines[name] = false
 		task.spawn(function()
@@ -828,9 +886,9 @@ local function mark(s,id)
 	if m and m.id==id then return m end
 	local rng = Random.new(s.pencilSeed+id*7919)
 	m = {
-		id=id, time=id+rng:NextNumber(0.02,0.98),
+		id=id, time=id+rng:NextNumber(0.22,0.78),
 		name=symbols[rng:NextInteger(1,#symbols)], tilt=rng:NextNumber(-1,1),
-		size=rng:NextNumber(1.19,1.96), strand=rng:NextInteger(1,2),
+		size=rng:NextNumber(1.19,1.96), strand=id%2+1,
 	}
 	s.marks[slot] = m
 	return m
@@ -843,6 +901,55 @@ local function pencilWave(k,elapsed)
 	local radius = 1.85+0.19*math.sin(2.4*angle)
 	return radius*math.cos(angle)+0.045*math.sin(9*angle),
 		0.75*radius*math.sin(angle)+0.04*math.cos(7*angle)
+end
+
+-- The classroom pencil mesh points along local +Y. Place its graphite
+-- tip exactly at the last visible stroke, then lift it to the next sketch.
+local function writeMark(s,pen,pose,path,size,progress,opacity,basis,side)
+	local template = s.shapes.drawing_pencil
+	if not template then return end
+	if not pen.part then
+		pen.part = template.part:Clone()
+		pen.part.Name = "DrawingPencil"
+		pen.part.Color = WHITE
+		pen.part.Size = template.unit*Vector3.new(1.32,1,1.32)*s.pencilScale*2.65
+		pen.part.Parent = s.anchor
+	end
+	local ink = math.min(1,progress/0.76)
+	local tip = pose.Position
+	if path then
+		tip = pose*(path[1]*size)
+		for j=2,#path do
+			local fraction = math.clamp(ink*(#path-1)-(j-2),0,1)
+			if fraction<=0 then break end
+			local finish = pose*(path[j-1]:Lerp(path[j],fraction)*size)
+			local delta = finish-tip
+			if ink<1 and delta.Magnitude>0.001 then
+				local i = pen.used+1
+				local stroke = pen.ink[i]
+				if not stroke then
+					stroke = cinderPart(s,"FreshGraphite",Enum.Material.SmoothPlastic,graphite)
+					pen.ink[i] = stroke
+				end
+				pen.used = i
+				local w = size*0.049
+				stroke.Size = Vector3.new(w,w,delta.Magnitude+w*0.4)
+				stroke.CFrame = CFrame.lookAlong((finish+tip)*0.5,delta)
+				stroke.Transparency = 1-opacity
+			end
+			tip = finish
+		end
+	end
+	local lift = math.clamp((progress-0.76)/0.24,0,1)
+	if pen.nextTip then
+		tip = tip:Lerp(pen.nextTip,smooth(lift))+basis.ZVector*(math.sin(math.pi*lift)*0.35*s.pencilScale)
+	end
+	local axis = basis:VectorToWorldSpace(Vector3.new(side*0.82,0.48+0.09*math.sin(ink*6.28),0.58)).Unit
+	local y = -axis
+	local x = y:Cross(basis.ZVector).Unit
+	pen.part.CFrame = CFrame.fromMatrix(tip+axis*pen.part.Size.Y/2,x,y)
+	pen.part.Transparency = 1-opacity
+	pen.active = true
 end
 
 local function pencil(s,now,frame,eye)
@@ -880,11 +987,17 @@ local function pencil(s,now,frame,eye)
 		end
 	end
 	for _,pool in s.drawings do pool.used = 0 end
+	for _,pen in s.pens do
+		pen.used,pen.active,pen.nextTip = 0,false,nil
+	end
+	-- Leave space behind the tail for the two tips to be visible in chase.
+	local drawingStart = 0.12
 	local first = math.floor(-phase)
-	for id = first,first+MARKS do
+	for id = first-3,first+MARKS do
 		local m = mark(s,id)
-		local k = (m.time+phase)/MARKS
-		if k<0 or k>=duration then continue end
+		local age = m.time+phase
+		local k = drawingStart+(1-drawingStart)*math.max(0,age)/MARKS
+		if k>=duration or age< -3 then continue end
 		local name = m.name
 		local shape = pencilShape(s,name)
 		if not shape then continue end
@@ -915,7 +1028,24 @@ local function pencil(s,now,frame,eye)
 		part.CFrame = CFrame.new(at)*upright*CFrame.Angles(-1.0+0.17*m.tilt,0,0.47*math.sin(m.time+4*k))
 		local opacity = fade(at,k)*smooth(k/0.022)
 		if not s.previewSpeed then opacity *= smooth((elapsed-k*DURATION)/0.07) end
-		part.Transparency = 1-opacity
+		local pen = s.pens[m.strand]
+		if age<0 then
+			pen.nextTip = if shape.path then part.CFrame*(shape.path[1]*size) else at
+			part.Transparency = 1
+		else
+			local interval = m.time-mark(s,id-2).time
+			local progress = age/interval
+			if progress<1 then
+				writeMark(s,pen,part.CFrame,shape.path,size,progress,opacity,f.Rotation*spin,if m.strand==1 then 1 else -1)
+				if pen.active and shape.path and progress<0.76 then opacity=0
+				elseif not shape.path then opacity*=smooth(progress/0.76) end
+			end
+			part.Transparency = 1-opacity
+		end
+	end
+	for _,pen in s.pens do
+		if pen.part and not pen.active then pen.part.Transparency=1 end
+		for i=pen.used+1,#pen.ink do pen.ink[i].Transparency=1 end
 	end
 	for _,pool in s.drawings do
 		for i=pool.used+1,#pool do pool[i].Transparency = 1 end
@@ -1321,6 +1451,7 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette)
 		s.lines,s.drawings = {},{star={},heart={},curl={}}
 		s.marks,s.pencilSeed = {},random:NextInteger(1,100000000)
 		s.mirror,s.strokePoints = {},{{},{}}
+		s.pens = {{ink={}},{ink={}}}
 		for i = 1,72 do
 			s.lines[i] = cinderPart(s,"PencilLine",Enum.Material.SmoothPlastic,graphite)
 			s.mirror[i] = cinderPart(s,"PencilMirror",Enum.Material.SmoothPlastic,graphite)

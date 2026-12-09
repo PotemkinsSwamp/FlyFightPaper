@@ -8,6 +8,7 @@ return JSONTypes.map({
     ["hangar_length"] = 34,
     ["life"] = 1.0,
     ["meshTextures"] = JSONTypes.map({
+        ["drawing_pencil"] = 93247731052572,
         ["droplet"] = 104895931101760,
         ["forked_flame"] = 104895931101760,
         ["lower_jaw"] = 104895931101760,
@@ -24,6 +25,7 @@ return JSONTypes.map({
         ["curl"] = 90703643323031,
         ["daisy"] = 80337418671734,
         ["dart"] = 116108899096484,
+        ["drawing_pencil"] = 137235493838193,
         ["droplet"] = 136509100151262,
         ["forked_flame"] = 82977544359397,
         ["heart"] = 127201263482641,

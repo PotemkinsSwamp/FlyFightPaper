@@ -166,7 +166,32 @@ function Spec.run()
 			local a,b = lines[i-1],lines[i]
 			assert((a.Position-b.Position).Magnitude <= (a.Size.Z+b.Size.Z)/2+0.001)
 		end
+		-- A known open stroke tests the tip placement without loading assets.
+		local template = Instance.new("Part")
+		local path = {Vector3.zero,Vector3.xAxis*0.3,Vector3.zAxis*0.4}
+		preview.effect.shapes = {
+			drawing_pencil={part=template,unit=Vector3.new(0.1,1,0.1)},
+			curl={part=template,unit=Vector3.one,path=path},
+		}
+		local touched = {}
+		for _=1,22 do
+			for _,m in preview.effect.marks do m.name="curl" end
+			preview:step(0.016,camera)
+			for i,pen in preview.effect.pens do
+				if pen.used>0 then
+					local last = pen.ink[pen.used]
+					local tip = pen.part.Position+pen.part.CFrame.UpVector*pen.part.Size.Y/2
+					local finish = last.Position+last.CFrame.LookVector*last.Size.Z/2
+					assert((tip-finish).Magnitude<0.05,"lead detached from fresh graphite")
+					touched[i] = true
+				end
+			end
+		end
+		assert(touched[1] and touched[2],"both pencils must draw")
+		local pens = preview.effect.pens
+		template:Destroy()
 		preview:destroy()
+		assert(not pens[1].part.Parent and not pens[2].part.Parent)
 		assert(not lines[1].Parent and not mirror[1].Parent)
 		camera:Destroy()
 		world:Destroy()
