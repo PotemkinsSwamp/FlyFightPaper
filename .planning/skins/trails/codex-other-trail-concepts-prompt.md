@@ -81,7 +81,10 @@ Reference for all three: `D:\FlyFightPaper\.planning\skins\concepts\our-plane.pn
 Rares: cheerful, light, few kinds of piece.
 
 ### `dye_swirl`: Tie-Dye
-- A soft swirl of rainbow dye smoke, the colours twisting around each other as it streams back.
+- Blotchy clouds of dye in pink, purple, teal and orange that bloom and spread as they fall back, like drops of dye
+  spreading in water, the colours bleeding into each other in soft swirls.
+- Blotches, NOT a rainbow: no stripes, no bands, no colours in rainbow order, no ribbon. Each blotch is mostly one
+  colour, uneven at its edges, with a darker rim where the dye gathers.
 
 ### `doodle_line`: Notebook Doodles
 - A wobbly pencil-grey line streams back, as if drawn by hand, with little doodled stars, hearts and tiny curls
