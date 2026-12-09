@@ -1,15 +1,18 @@
 # Codex job: a concept picture of the Phantom's gun (lanterns on iron hook brackets)
 
-Alan pastes everything below the line into Codex and attaches four pictures:
-`.planning/skins/phantom/build/r11/hero.png`, `.planning/skins/phantom/build/r11/under.png`,
-`.planning/skins/phantom/build/r11/chase.png` (the finished model) and `.planning/skins/phantom/edge/d/concept-d.png`
-(the painting he chose; it is used for the lantern's look only).
+Alan pastes everything below the line into Codex; Codex opens the pictures itself from the paths given.
 
 ---
 
-Use your image generation tool only. One generated picture is the whole job. Save it as
-`.planning/skins/phantom/gun/concept/concept.png`; if you cannot save files, just show it and Alan saves it. Do not run
-other commands, do not open Roblox Studio, do not change any other file.
+Open these four pictures first and look at them; use them as the reference for your image tool:
+- `D:\FlyFightPaper\.planning\skins\phantom\build\r11\hero.png`
+- `D:\FlyFightPaper\.planning\skins\phantom\build\r11\under.png`
+- `D:\FlyFightPaper\.planning\skins\phantom\build\r11\chase.png`
+- `D:\FlyFightPaper\.planning\skins\phantom\edge\d\concept-d.png`
+
+Then use your image generation tool. One generated picture is the whole job. Save it as
+`D:\FlyFightPaper\.planning\skins\phantom\gun\concept\concept.png`; if you cannot save files, just show it and Alan
+saves it. Do not open Roblox Studio and do not change any other file.
 
 The first three pictures show the finished 3D model of the Phantom, a MYTHICAL skin in a Roblox game where players fly
 paper planes: a ghost under a torn teal shroud, a long pointed hood with glowing green eyes, torn cloth bat wings with

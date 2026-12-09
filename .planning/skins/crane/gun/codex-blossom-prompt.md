@@ -1,16 +1,19 @@
 # Codex job: a concept picture of the Origami Crane's gun (paper blossoms on folded stems)
 
-Alan pastes everything below the line into Codex and attaches two pictures:
-`.planning/skins/crane/gun/concept/crane.jpg` and `.planning/skins/crane/gun/concept/overview.jpg`.
-Do not attach the old `concept.png`: it hung the flowers from a flap the real Crane does not have.
+Alan pastes everything below the line into Codex; Codex opens the pictures itself from the paths given.
+Not the old `concept.png`: it hung the flowers from a flap the real Crane does not have.
 
 ---
 
-Use your image generation tool only. One generated picture is the whole job. Save it as
-`.planning/skins/crane/gun/stem/concept.png`; if you cannot save files, just show it and Alan saves it. Do not run
-other commands, do not open Roblox Studio, do not change any other file.
+Open these two pictures first and look at them; use them as the reference for your image tool:
+- `D:\FlyFightPaper\.planning\skins\crane\gun\concept\crane.jpg`
+- `D:\FlyFightPaper\.planning\skins\crane\gun\concept\overview.jpg`
 
-The two attached pictures show the SAME finished 3D model: the Origami Crane, a MYTHICAL skin in a Roblox game where
+Then use your image generation tool. One generated picture is the whole job. Save it as
+`D:\FlyFightPaper\.planning\skins\crane\gun\stem\concept.png`; if you cannot save files, just show it and Alan saves
+it. Do not open Roblox Studio and do not change any other file. Do not use the old `concept.png` in that folder.
+
+Both pictures show the SAME finished 3D model: the Origami Crane, a MYTHICAL skin in a Roblox game where
 players fly paper planes. It is folded from indigo paper printed with white wave lines and white cherry blossoms; long
 neck and beak; its wings are flat folded sheets that rise in a V. IGNORE the small grey box-shaped guns under it and
 the red shapes in the last row: they are not part of the design.
