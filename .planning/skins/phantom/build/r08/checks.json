@@ -1,0 +1,44 @@
+{
+  "Lower shroud": {
+    "triangles": 358,
+    "open": 0,
+    "degenerate": 0,
+    "intersections": 0,
+    "volume": 0.00027132030256213135
+  },
+  "Centre fold": {
+    "triangles": 430,
+    "open": 0,
+    "degenerate": 0,
+    "intersections": 0,
+    "volume": 9.548738192004483e-05
+  },
+  "Near lower fold": {
+    "triangles": 868,
+    "open": 0,
+    "degenerate": 0,
+    "intersections": 0,
+    "volume": 3.683586050519927e-05
+  },
+  "Near spirit": {
+    "triangles": 60,
+    "open": 0,
+    "degenerate": 0,
+    "intersections": 0,
+    "volume": 2.5624974138643067e-07
+  },
+  "Far lower fold": {
+    "triangles": 868,
+    "open": 0,
+    "degenerate": 0,
+    "intersections": 0,
+    "volume": 3.6835860505199264e-05
+  },
+  "Far spirit": {
+    "triangles": 60,
+    "open": 0,
+    "degenerate": 0,
+    "intersections": 0,
+    "volume": 2.5624974138643067e-07
+  }
+}
