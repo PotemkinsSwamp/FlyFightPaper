@@ -177,6 +177,8 @@ and "made by" are out of date.
   soft rainbow smoke, the colours running through three times along the stream, foil flakes and sparkles). A trail must
   read as one thick body: a turning ribbon, wound cords, cotton balls and sparse crystals were all turned down.
 
+**More trails (2026-12-09):** 15 new ones, from concept pictures and without videos; eleven are in `config/trails.json`, the four Mythical ones wait for new drawing code. The list, rules and Alan's words: [skin ladder decision](../decisions/2026-12-06-skin-ladder-and-next-skins.md).
+
 ### Five new Legendary trails
 
 Alan approved the concepts on 2026-11-17. Each draft runs on its matching plane model, with one continuous plume leaving the exhaust. The videos use the same eight-second flight as the earlier trail previews. Both the chase and side views show cruise and boost. The combined reel is `legendary-trails.mp4` and the four new model shapes are on `legendary-pieces.png` in the same folder. Stealth reuses the existing strip. The first-round videos are retained for comparison. The latest picks and revisions are listed below.
