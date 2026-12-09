@@ -46,6 +46,85 @@ local function pipes(body, ports)
 	return jets
 end
 
+-- The original emitters still fire in flight. ViewportFrames skip particles,
+-- so draw the same short pulse at the fitted pipe mouth in both views.
+-- In flight the physics assembly can advance between animation and display.
+-- Keep offsets local to the hull. The anchored binder model has no assembly.
+local function mount(body, part, preview)
+	part.Massless = true
+	if preview then return nil end
+	local weld = Instance.new("Weld")
+	weld.Part0, weld.Part1 = body, part
+	part.Anchored = false
+	weld.Parent = part
+	return weld
+end
+
+local function place(layer, offset)
+	if layer.weld then
+		layer.weld.C0 = offset
+	else
+		layer.part.CFrame = layer.part.Parent.CFrame * offset
+	end
+end
+
+local function flashLayer(body, name, tint, preview)
+	local part = Instance.new("Part")
+	part.Name, part.Size, part.CFrame = name, Vector3.one*.02, body.CFrame
+	part.Anchored, part.Transparency = true, 1
+	part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = false,false,false,false
+	local image = Instance.new("Decal")
+	-- The layer shares the camera rotation, so its +Z face points back at the viewer.
+	image.Face, image.Texture = Enum.NormalId.Back, "rbxasset://textures/particles/smoke_main.dds"
+	image.Color3, image.Transparency, image.Parent = tint, 1, part
+	part.Parent = body
+	return {part=part, image=image, weld=mount(body,part,preview)}
+end
+
+local function showLayer(layer, at, rotation, diameter, opacity)
+	if opacity <= .001 then
+		if layer.image.Transparency < 1 then layer.image.Transparency = 1 end
+		return
+	end
+	place(layer,CFrame.new(at)*rotation)
+	layer.part.Size = Vector3.new(diameter,diameter,.02)
+	layer.image.Transparency = 1-opacity
+end
+
+local function flash(body, mouth, preview)
+	local core = Instance.new("Part")
+	core.Name, core.Material = "Pipe flash", Enum.Material.Neon
+	local shape = Instance.new("SpecialMesh")
+	shape.MeshType, shape.Scale, shape.Parent = Enum.MeshType.Sphere, Vector3.new(1,1,2.2), core
+	core.Color, core.Transparency = Color3.fromRGB(255,248,194), 1
+	core.Size, core.CFrame, core.Anchored = Vector3.one*.02, body.CFrame, true
+	core.CanCollide, core.CanQuery, core.CanTouch, core.CastShadow = false,false,false,false
+	core.Parent = body
+	return {mouth=mouth, part=core, weld=mount(body,core,preview),
+		fire=flashLayer(body,"Pipe fire",Color3.fromRGB(255,130,22),preview),
+		light=flashLayer(body,"Pipe light",Color3.fromRGB(255,225,117),preview),
+		smoke=flashLayer(body,"Pipe smoke",Color3.fromRGB(160,154,148),preview)}
+end
+
+local function pop(f, phase, length, rotation)
+	-- Same half-second cycle, sine envelope and reach as the approved skin.
+	local power = if phase < .55 then math.sin(math.pi*phase/.55) else 0
+	local pose = f.mouth.CFrame
+	local reach = length*.11*power
+	local width = length*.021*math.sqrt(power)
+	f.part.Transparency = 1-.88*math.min(1,power*3)
+	if power > 0 then
+		f.part.Size = Vector3.one*math.max(.01,width)
+		place(f,pose*CFrame.new(0,0,-width*.8))
+	end
+	showLayer(f.fire,pose.Position+pose.LookVector*reach*.45,rotation,reach*1.35,power)
+	showLayer(f.light,pose.Position+pose.LookVector*reach*.23,rotation,reach*.86,power)
+	-- A little exhaust expands after ignition and clears before the next pop.
+	local age = math.clamp((phase-.17)/.79,0,1)
+	local at = pose.Position + pose.LookVector*length*(.025+.125*age) + pose.UpVector*length*.025*age
+	showLayer(f.smoke,at,rotation,length*(.066+.10*age),.85*math.sin(math.pi*age)*(1-age*.5))
+end
+
 local function spray(body)
 	local result = {}
 	for i, side in {-1, 1} do
@@ -93,7 +172,8 @@ function Motion.wear(model, id, body, shape, layers, preview)
 			w.top.Transparency, w.bottom.Transparency = 0, 0
 		else
 			w.jets = pipes(body,shape.ports)
-			w.pulses = {}
+			w.pulses, w.flashes = {}, {}
+			for i = 2, #w.jets do w.flashes[i] = flash(body,w.jets[i].Parent,preview) end
 		end
 	elseif id == "shark_jet" then
 		w.top = layer(layers,"water",body,UP,1,.75)
@@ -168,10 +248,14 @@ function Motion.step(now, eye, near)
 				local strength = 1.5+.36*math.sin(t*math.pi/2)
 				w.top.EmissiveStrength, w.bottom.EmissiveStrength = strength, strength
 			elseif w.jets then
-				w.jets[1].Enabled = true
+				w.jets[1].Enabled = not w.preview
+				local view = w.preview and model:FindFirstAncestorWhichIsA("ViewportFrame")
+				local camera = (view and view.CurrentCamera) or workspace.CurrentCamera
+				local rotation = camera and w.body.CFrame.Rotation:ToObjectSpace(camera.CFrame.Rotation) or CFrame.identity
 				for i = 2, #w.jets do
 					local phase = (t*2+(i-2)*.25)%1
-					if phase < .55 and dt > 0 then
+					pop(w.flashes[i],phase,w.body.Size.Z,rotation)
+					if not w.preview and phase < .55 and dt > 0 then
 						local bucket = math.floor((t+(i-2)*.125)*32)
 						if w.pulses[i] ~= bucket then
 							w.pulses[i] = bucket
@@ -182,7 +266,10 @@ function Motion.step(now, eye, near)
 			end
 		elseif w.last then
 			w.last = nil
-			if w.jets then w.jets[1].Enabled = false end
+			if w.jets then
+				w.jets[1].Enabled = false
+				for _, f in w.flashes do pop(f,1,w.body.Size.Z,CFrame.identity) end
+			end
 		end
 	end
 end
