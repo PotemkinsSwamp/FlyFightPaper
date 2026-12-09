@@ -7,6 +7,7 @@
 -- spots instead, sized by the weapon's weight; the drawn shot starts at it. A gun that hovers (the Dragon's
 -- hatchlings) is held by a Weld that MythicalMotion moves each frame. A skin or gun with a "flap" entry is drawn with
 -- its boned model (same shape) and MythicalMotion flaps its wings, in the hangar's pictures too (Alan 2026-12-09).
+-- A gun with an "opens" entry (the Crane's blossom) is closed until it fires; MythicalMotion opens and closes it.
 local AssetService = game:GetService("AssetService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local SkinFit = require(Root:WaitForChild("Shared"):WaitForChild("SkinFit"))
@@ -176,23 +177,31 @@ function SkinShapes.wear(model, id)
 	end
 	-- A Mythical's own gun at each spot that holds one (its look is made ahead too: SkinLooks/<id>/Gun).
 	local gunLook = looks and looks:FindFirstChild(id) and looks[id]:FindFirstChild("Gun")
-	local hovering = {}
+	-- A gun that opens to fire (the Crane's blossom) is all its stages at the one spot, one shown at a time: closed in
+	-- flight until it fires (MythicalMotion), open in the hangar's pictures.
+	local hovering, opening = {}, {}
 	for mount, gun in fitted.themed or {} do
 		local gunFlap = shape.gun.flap
-		local mesh = meshOf(if gunFlap then gunFlap.mesh else gun.mesh)
-		if not (mesh and model.Parent and appearance.Parent) then continue end
-		local part = mesh:Clone()
-		part.Name = "Skin-gun" .. mount
-		part.Size = gun.size
-		part:SetAttribute("SkinPiece", true)
-		if gunLook then gunLook:Clone().Parent = part end
-		local weld = attach(part, gun.cf, shape.gun.hover)
-		if weld and shape.gun.hover then hovering[mount] = { weld = weld, length = gun.size.Z } end
-		if gunFlap then
-			for _, wing in MythicalMotion.bones(part, gunFlap, mount) do table.insert(wings, wing) end
+		local stages = {}
+		for i, stage in gun.stages or { gun } do
+			local mesh = meshOf(if gunFlap then gunFlap.mesh else stage.mesh)
+			if not (mesh and model.Parent and appearance.Parent) then break end
+			local part = mesh:Clone()
+			part.Name = "Skin-gun" .. mount .. (if gun.stages then "-" .. i else "")
+			part.Size = stage.size
+			part:SetAttribute("SkinPiece", true)
+			if gunLook then gunLook:Clone().Parent = part end
+			if gun.stages then part.Transparency = if i == (if preview then #gun.stages else 1) then 0 else 1 end
+			local weld = attach(part, stage.cf, shape.gun.hover)
+			if weld and shape.gun.hover then hovering[mount] = { weld = weld, length = stage.size.Z } end
+			if gunFlap then
+				for _, wing in MythicalMotion.bones(part, gunFlap, mount) do table.insert(wings, wing) end
+			end
+			stages[i] = part
 		end
+		if gun.stages and #stages == #gun.stages and not preview then opening[mount] = { parts = stages, shown = 1 } end
 	end
-	if next(hovering) or #wings > 0 then MythicalMotion.wear(model, rootPart, hovering, wings, preview) end
+	if next(hovering) or #wings > 0 or next(opening) then MythicalMotion.wear(model, rootPart, hovering, wings, preview, opening) end
 	return true
 end
 

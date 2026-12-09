@@ -253,6 +253,7 @@ function Effects.start(getPlane)
     -- The shooter already drew its own shots on the click frame (erasers wait for the server's lock check).
     if event.owner~=myId or event.weapon=="eraser" then
      if (event.lead or 1)==1 then Motion.fired(workspace.Planes:FindFirstChild(event.owner),event.slot) end
+     MythicalMotion.fired(workspace.Planes:FindFirstChild(event.owner),event.slot) -- a gun that opens to fire (the Crane's blossom)
      local shooter=workspace.Planes:FindFirstChild(event.owner);local move=shooter and shooter:FindFirstChild("Root") and shooter:GetAttribute("SkinGunMove"..tostring(event.slot))
      drawShot(event.id,event.weapon,event.position,event.direction,event.speed,event.expires,event.time,hostile(event.owner),event.fan,shooter)
      if move and active[event.id] then active[event.id].slide=shooter.Root.CFrame:VectorToWorldSpace(move)+MythicalMotion.offset(shooter,event.slot) end -- (+ where a hovering gun is right now)
@@ -406,7 +407,7 @@ function Effects.start(getPlane)
  local spreadRandom=Random.new()
  local function shoot(plane,mount,now)
   local body,weapon=plane.Root,mount.weapon
-  Motion.fired(plane,mount.slot)
+  Motion.fired(plane,mount.slot);MythicalMotion.fired(plane,mount.slot)
   local factor=plane:GetAttribute("MountScale") or 1
   local position=body.CFrame:PointToWorldSpace(Aircraft.muzzleOffset(mount.slot,factor,mount.weapon.id,Aircraft.fitOf(plane)))
   -- Under a shape skin the gun you see hangs lower (SkinShapes): the drawn shot starts there and slides onto the real path.

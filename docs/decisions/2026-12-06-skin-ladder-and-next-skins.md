@@ -731,6 +731,20 @@
   uploaded model: no upload. Seen in Play by Claude: against the classroom's pale walls the white petal is faint at
   speed, so the bead and the flecks were made bigger (Claude's numbers, his to change); the flecks are what show the
   shot's line. Built in the FlightTest copy; **not yet flown by Alan**, not in the First Fold place.
+- **The Crane's first petal shot is rejected; blue and white, and the flower opens to fire (Alan, 2026-12-09, after
+  flying it):** "It's not good. The projectile just looks like a bunch of snowballs. There needs to be tinges of blue
+  ... you're using the wrong weapon model. The flower is supposed to be open ... the flower needs to be open whenever
+  you're shooting ... we can't just have that big orange ball that indicates like fire or like a burst of energy. It
+  needs to look on theme, so it needs to be blue and white. And it needs to look more flowery than like an actual
+  explosion." This replaces "bud, half open, full bloom by the weapon's weight". His yes ("Yes, rebuild it") to the
+  corrected beats: the flower is a closed bud at rest, opens bud, half, full as it fires (the three approved models
+  shown in turn), stays open while firing and folds back half a second after; the weapon's weight shows as the flower's
+  size (Claude's numbers: 0.7, 0.85, 1); the hangar's pictures show it open. The shot has no gold or orange: five
+  small petals flick out of the flower in place of the glow ball, the petal is pale blue-white with three deep-blue
+  petals behind it and a small blue-white glint, the burst and the hit are blue and white petals. One change from the
+  beats, Claude's, his to reverse: the beats said "tiny" flecks, but tiny ones left the shot invisible in flight (seen
+  on film), so they are paper slivers about a third of a stud long in white and the Crane's blues, not lit. Built in
+  the FlightTest copy; **the second try is not yet flown by Alan**.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

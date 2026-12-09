@@ -4,11 +4,14 @@
 -- pop of sparks where it ends, (5) tiny black embers shed behind the fireball, carried forward at the firing plane's
 -- speed (so they stay ahead of the mouths) and gone in a third of a second, (6) a small grey puff of smoke where a
 -- fireball hits a plane or a wall (none when it only runs out of range).
--- petal (the Origami Crane; his yes to the beats, 2026-12-09): (1) the bloom's gold centre blinks, (2) one folded white
--- paper petal as wide as the real shot, point first, a gold bead of light in its fold, twisting about its flight line,
--- (3) three smaller petals close behind, each smaller and more see-through, pale blue at the end, (4) five little
--- petals burst and tumble where it ends, (5) tiny white paper flecks shed behind it, carried like the embers, (6) a
--- small puff of gold pollen where it hits a plane or a wall.
+-- petal (the Origami Crane; Alan's corrected beats, 2026-12-09: "it needs to be blue and white ... more flowery than
+-- an actual explosion", after a first try in white and gold read as snowballs and an energy ball): (1) five small
+-- petals flick out of the open flower's face and are gone in a sixth of a second (no glow ball), (2) one folded petal
+-- as wide as the real shot, pale blue-white, point first, a small blue-white glint in its fold, twisting about its
+-- flight line, (3) three smaller petals close behind running to the Crane's deep blue, (4) five little blue and white
+-- petals burst and tumble where it ends, (5) paper slivers shed behind it, white and blue, not lit, carried like
+-- the embers, (6) a small scatter of blue and white petal bits where it hits a plane or a wall. No gold
+-- or orange anywhere. (The flower itself opens to fire: MythicalMotion.)
 -- The fire and the petals are 3D shapes; the specks and puffs are particles (Roblox's own, as the Eraser's smoke is).
 -- On this screen only. The shot itself (path, speed, damage, hits) stays CombatEffects' and the server's: this only
 -- draws over it. ponytail: the file keeps its first name; both looks live here because they share every beat.
@@ -22,10 +25,12 @@ local FireShot = {}
 local FAR = CFrame.new(0, 1e5, 0)
 local WHITE_HOT, YELLOW = Color3.fromRGB(255, 250, 225), Color3.fromRGB(255, 214, 90)
 local ORANGE, EMBER = Color3.fromRGB(255, 140, 40), Color3.fromRGB(235, 80, 20)
--- PALE_BLUE is stronger than it sounds: see-through over the town's warm colours a paler blue went grey (seen in Play).
-local PAPER, PALE_BLUE, GOLD = Color3.fromRGB(250, 250, 255), Color3.fromRGB(80, 145, 255), Color3.fromRGB(255, 176, 40)
+-- The Crane's own paper: white print on indigo. TINGE is the lead petal, MID and DEEP the ones behind it (strong
+-- blues: see-through over the town's warm colours a pale blue went grey, seen in Play); GLINT is the light in the fold.
+local PAPER, TINGE = Color3.fromRGB(250, 250, 255), Color3.fromRGB(206, 224, 255)
+local MID, DEEP, GLINT = Color3.fromRGB(96, 142, 245), Color3.fromRGB(44, 78, 200), Color3.fromRGB(170, 210, 255)
 local TAIL, SPARKS = 3, 6
-local PETALS = 5 -- little petals in the burst where a petal shot ends
+local PETALS = 5 -- little petals in the flick at the flower and in the burst where a petal shot ends
 local TWIST = 2 * 2 * math.pi -- the petal's twist about its flight line: two turns a second (Alan's to change)
 local rng = Random.new()
 local spare, sparePetals, brief = {}, {}, {} -- brief: flashes, sparks and burst petals, each living a fraction of a second
@@ -43,17 +48,15 @@ end
 local LOOKS = {
 	fire = {
 		flash = YELLOW,
-		speck = Color3.fromRGB(24, 20, 18), speckGlow = 0, speckSize = 1, -- black in any light
-		puff = ColorSequence.new(Color3.fromRGB(70, 66, 62), Color3.fromRGB(150, 146, 140)), puffGlow = 0,
-		puffFade = fades(0.45, 0.65, 0.5), puffRise = 5, puffSize = 1, -- smoke drifts up
+		speck = { Color3.fromRGB(24, 20, 18) }, speckSize = 1, speckSquash = 0, -- black in any light
+		puff = ColorSequence.new(Color3.fromRGB(70, 66, 62), Color3.fromRGB(150, 146, 140)),
+		puffFade = fades(0.45, 0.65, 0.5), puffRise = 5, -- smoke drifts up
 	},
 	petal = {
-		flash = GOLD,
-		-- White on the classroom's pale walls is faint (seen in Play): the flecks are bigger and lit, and with the gold
-		-- bead they are what shows the shot's line at speed.
-		speck = PAPER, speckGlow = 1, speckSize = 1.6,
-		puff = ColorSequence.new(Color3.fromRGB(255, 200, 70), Color3.fromRGB(255, 234, 160)), puffGlow = 0.6,
-		puffFade = fades(0.3, 0.6, 0.5), puffRise = 1, puffSize = 0.8, -- pollen hangs
+		-- Paper slivers, white and the Crane's blues turn about, not lit. At a shot's speed the petal itself cannot be
+		-- followed by eye: these are what show its line, so they are big enough to see (tiny ones left the shot
+		-- invisible in flight; big lit white ones read as snowballs: "there needs to be tinges of blue").
+		speck = { PAPER, MID, TINGE, DEEP }, speckSize = 2, speckSquash = 1,
 	},
 }
 for _, look in LOOKS do look.specks, look.speckTurn, look.puffs, look.puffTurn = {}, 0, {}, 0 end
@@ -126,12 +129,13 @@ local function ember(look, position, velocity)
 		local e = Instance.new("ParticleEmitter")
 		e.Name, e.Rate = "Embers", 0
 		e.Texture = "rbxasset://textures/particles/SquareParticle.png"
-		e.Color = ColorSequence.new(look.speck)
-		e.LightEmission, e.LightInfluence = look.speckGlow, 0
+		e.Color = ColorSequence.new(look.speck[look.speckTurn % #look.speck + 1])
+		e.LightEmission, e.LightInfluence = 0, 0
 		e.Lifetime, e.SpreadAngle, e.EmissionDirection = NumberRange.new(0.25, 0.4), Vector2.new(0.6, 0.6), Enum.NormalId.Front
 		e.Rotation, e.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-240, 240)
 		e.Acceleration = Vector3.new(0, -4, 0)
 		e.Size = NumberSequence.new(EMBER_SIZE * look.speckSize, EMBER_SIZE * look.speckSize * 0.3)
+		e.Squash = NumberSequence.new(look.speckSquash) -- over 0: a sliver, not a square
 		e.Transparency = fades(0, 0, 0.6)
 		e.Parent = a
 		a.Parent = workspace.Terrain
@@ -143,11 +147,34 @@ local function ember(look, position, velocity)
 	a.Embers:Emit(1)
 end
 
--- A small puff where a themed shot hit: grey smoke for fire, gold pollen for a petal. size: the shot's width in
--- studs. kind: the shot's look (what FireShot.themed gave).
+local start
+
+-- Little petals thrown from `at`: the flick at the flower (root: they stay with that plane, `at` and `fly` in its own
+-- frame), the burst where a shot ends, the bits where it hits.
+local function scatter(count, at, long, speed, life, colors, root, around)
+	for i = 1, count do
+		local fly = rng:NextUnitVector()
+		if around then -- a ring about the flight line, a little ahead of the flower's face
+			local side = around:Cross(if math.abs(around.Y) < 0.9 then Vector3.yAxis else Vector3.xAxis).Unit
+			local angle = (i + rng:NextNumber()) * 2 * math.pi / count
+			fly = side * math.cos(angle) + around:Cross(side) * math.sin(angle) + around * 0.35
+		end
+		table.insert(brief, { part = petal(colors[i % #colors + 1], 0), born = os.clock(), life = life, size = long, unit = petalUnit,
+			tumble = rng:NextUnitVector(), at = at, fly = fly * speed, root = root })
+	end
+end
+
+-- A small puff where a themed shot hit: grey smoke for fire, a scatter of blue and white petal bits for a petal.
+-- size: the shot's width in studs. kind: the shot's look (what FireShot.themed gave).
 function FireShot.smoke(position, size, kind)
 	local look = LOOKS[kind]
 	if not position or not look then return end
+	if kind == "petal" then
+		if not petalTemplate then return end
+		start()
+		scatter(if Root:GetAttribute("Quality") == "Low" then 3 else 6, position, size * 0.9, size * 9, 0.3, { PAPER, MID, DEEP })
+		return
+	end
 	look.puffTurn = look.puffTurn % 6 + 1
 	local a = look.puffs[look.puffTurn]
 	if not a then
@@ -156,7 +183,7 @@ function FireShot.smoke(position, size, kind)
 		local e = Instance.new("ParticleEmitter")
 		e.Name, e.Rate = "Smoke", 0
 		e.Texture = "rbxasset://textures/particles/smoke_main.dds"
-		e.Color, e.LightEmission = look.puff, look.puffGlow
+		e.Color, e.LightEmission = look.puff, 0
 		e.Lifetime, e.Speed, e.SpreadAngle = NumberRange.new(0.4, 0.55), NumberRange.new(0.5, 2), Vector2.new(180, 180)
 		e.Rotation, e.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-60, 60)
 		e.Acceleration, e.Drag = Vector3.new(0, look.puffRise, 0), 3
@@ -166,12 +193,11 @@ function FireShot.smoke(position, size, kind)
 		look.puffs[look.puffTurn] = a
 	end
 	a.WorldPosition = position
-	size *= look.puffSize
 	a.Smoke.Size = NumberSequence.new(size * 0.8, size * 1.6) -- ends about one and a half shots wide
 	a.Smoke:Emit(if Root:GetAttribute("Quality") == "Low" then 2 else 4)
 end
 
-local function start()
+function start()
 	if folder then return end
 	folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "FireShots", workspace
@@ -181,8 +207,9 @@ local function start()
 		for i = #brief, 1, -1 do
 			local q = brief[i]
 			local k = (now - q.born) / q.life
-			-- a flash stays in the gun of the plane that fired; it goes if that plane does
-			local at = if q.root then (q.root.Parent and q.root.CFrame:PointToWorldSpace(q.at)) else q.at + q.fly * (now - q.born)
+			-- a flash or flick stays with the plane that fired; it goes if that plane does
+			local moved = if q.fly then q.at + q.fly * (now - q.born) else q.at
+			local at = if q.root then (q.root.Parent and q.root.CFrame:PointToWorldSpace(moved)) else moved
 			if k >= 1 or not at then
 				free(q.part); brief[i] = brief[#brief]; brief[#brief] = nil
 			else
@@ -213,9 +240,9 @@ function FireShot.new(kind, size, shooter)
 	local fire = { kind = kind, look = LOOKS[kind], size = size, shooter = shooter, born = os.clock(), tail = {}, sparks = low and 0 or SPARKS }
 	local count = low and 1 or TAIL
 	if kind == "petal" then
-		fire.shell = ball(GOLD, 0) -- the bead of light in the fold
-		fire.core = petal(PAPER, 0)
-		for i = 1, count do fire.tail[i] = petal(PAPER:Lerp(PALE_BLUE, i / count), 0.1 + 0.4 * i / count) end
+		fire.shell = ball(GLINT, 0.15) -- the glint of light in the fold
+		fire.core = petal(TINGE, 0)
+		for i = 1, count do fire.tail[i] = petal(MID:Lerp(DEEP, (i - 1) / math.max(count - 1, 1)), 0.05 + 0.3 * i / count) end
 		fire.sparks = low and 0 or PETALS
 	else
 		fire.shell = ball(ORANGE, 0.35)
@@ -238,7 +265,7 @@ function FireShot.place(fire, position, look)
 		local angle = (now - fire.born) * TWIST
 		fire.core.Size = petalUnit * long
 		fire.core.CFrame = along * CFrame.Angles(0, 0, angle) * petalTurn
-		fire.shell.Size = Vector3.one * fire.size * 0.6
+		fire.shell.Size = Vector3.one * fire.size * 0.34
 		fire.shell.CFrame = CFrame.new(position)
 		for i, b in fire.tail do
 			local k = i / count
@@ -275,8 +302,12 @@ function FireShot.place(fire, position, look)
 		fire.flashed = true
 		local root = fire.shooter
 		if root and root.Parent then
-			table.insert(brief, { part = ball(fire.look.flash, 0.1), born = now, life = 0.1, size = fire.size * 2.2, root = root,
-				at = root.CFrame:PointToObjectSpace(position) })
+			local at = root.CFrame:PointToObjectSpace(position)
+			if fire.kind == "petal" then -- petals shaken loose from the flower, not a burst of light
+				scatter(if fire.sparks == 0 then 3 else PETALS, at, fire.size * 1.3, fire.size * 7, 0.16, { PAPER, MID }, root, root.CFrame:VectorToObjectSpace(look))
+			else
+				table.insert(brief, { part = ball(fire.look.flash, 0.1), born = now, life = 0.1, size = fire.size * 2.2, root = root, at = at })
+			end
 		end
 	end
 end
@@ -288,14 +319,11 @@ function FireShot.release(fire, position)
 	for _, b in fire.tail do free(b) end
 	if not position then return end
 	for i = 1, fire.sparks do
-		local q = { born = os.clock(), life = 0.25, at = position, fly = rng:NextUnitVector() * fire.size * 14 }
-		if fire.kind == "petal" then
-			q.part, q.size, q.unit, q.tumble = petal(if i % 2 == 0 then PAPER else PAPER:Lerp(PALE_BLUE, 0.5), 0), fire.size * 1.1, petalUnit, rng:NextUnitVector()
-		else
-			q.part, q.size = ball(if i % 2 == 0 then YELLOW else ORANGE, 0), fire.size * 0.45
-		end
-		table.insert(brief, q)
+		if fire.kind == "petal" then break end
+		table.insert(brief, { part = ball(if i % 2 == 0 then YELLOW else ORANGE, 0), born = os.clock(), life = 0.25, size = fire.size * 0.45,
+			at = position, fly = rng:NextUnitVector() * fire.size * 14 })
 	end
+	if fire.kind == "petal" and fire.sparks > 0 then scatter(fire.sparks, position, fire.size * 1.1, fire.size * 14, 0.25, { PAPER, MID }) end
 end
 
 return FireShot

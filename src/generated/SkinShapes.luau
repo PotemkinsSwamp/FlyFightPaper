@@ -821,6 +821,19 @@ return JSONTypes.map({
                         }),
                     }),
                 }),
+                ["opens"] = JSONTypes.map({
+                    ["_comment"] = "The flower is open whenever it shoots (Alan 2026-12-09, replacing 'bud, half open, full bloom by the weapon's weight'): a closed bud at rest, it opens through these models, in this order, as it fires (src/client/MythicalMotion.luau) and the shot leaves from the open one's muzzle. scale: the weapon's weight now shows as the flower's size, every stage alike (Claude's numbers, his to change; the heavy bloom is the size it always was).",
+                    ["scale"] = JSONTypes.map({
+                        ["heavy"] = 1.0,
+                        ["light"] = 0.7,
+                        ["medium"] = 0.85,
+                    }),
+                    ["stages"] = JSONTypes.array({
+                        [1] = "light",
+                        [2] = "medium",
+                        [3] = "heavy",
+                    }),
+                }),
                 ["pictures"] = JSONTypes.map({
                     ["color"] = 111874089213822,
                     ["glow"] = 130925906279163,

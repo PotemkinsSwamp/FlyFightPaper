@@ -398,7 +398,7 @@ end
 -- strap wraps the body, so the strap's top tucks inside. `offsets[slot]`: how far that gun's top moved; `hinge`: the
 -- right wing's hinge (the left one mirrors it in x). nil when `id` has no shape or the plane's parts aren't there yet.
 -- A skin with its own gun (shape.gun, the Mythicals): `themed[slot]` = { cf, size, mesh }, the gun to draw there in
--- place of the plane's; `offsets[slot]` then runs from the real gun's front to the themed gun's muzzle.
+-- place of the plane's (with `stages`, closed to open, each { cf, size, mesh }, when the gun opens to fire); `offsets[slot]` then runs from the real gun's front to the themed gun's muzzle.
 function SkinFit.plane(id, appearance, frame)
 	local shape = type(id) == "string" and Shapes[id]
 	local o = shape and appearance and SkinFit.outline(appearance, frame)
@@ -452,13 +452,25 @@ function SkinFit.plane(id, appearance, frame)
 			local spot = themed.spots[(mount - 1) % #themed.spots + 1]
 			local piece, at = shape.pieces[spot.piece], placed[spot.piece]
 			local k = at[2].Z / (piece.max[3] - piece.min[3])
-			local model = themed.models[WeaponClass[parts[1]:GetAttribute("Look")] or "light"]
-			k *= model.scale or 1
+			-- A gun that opens to fire (config "opens": the Crane's blossom, Alan 2026-12-09) is always its open model, and
+			-- the weapon's weight sets its size; its other stages (closed first) share the spot and the size.
+			local class = WeaponClass[parts[1]:GetAttribute("Look")] or "light"
+			local opens = themed.opens
+			local model = themed.models[if opens then opens.stages[#opens.stages] else class]
+			k *= if opens then opens.scale[class] else model.scale or 1
 			local origin = at[1] * ((v3(spot.at) - (v3(piece.min) + v3(piece.max)) / 2) * (at[2].Z / (piece.max[3] - piece.min[3])))
 			local frame0 = CFrame.new(origin) * at[1].Rotation * CFrame.Angles(0, math.rad(themed.turn or 0), 0)
 			local centre = frame0 * CFrame.new(v3(model.centre) * k)
-			local mesh = model.mesh
-			result.themed[mount] = { cf = centre, size = v3(model.size) * k, mesh = if type(mesh) == "table" then mesh[origin.X < 0 and 1 or 2] else mesh }
+			local function side(mesh) return if type(mesh) == "table" then mesh[origin.X < 0 and 1 or 2] else mesh end
+			result.themed[mount] = { cf = centre, size = v3(model.size) * k, mesh = side(model.mesh) }
+			if opens then
+				local stages = {}
+				for i, name in opens.stages do
+					local stage = themed.models[name]
+					stages[i] = { cf = frame0 * CFrame.new(v3(stage.centre) * k), size = v3(stage.size) * k, mesh = side(stage.mesh) }
+				end
+				result.themed[mount].stages = stages
+			end
 			-- ponytail: the real muzzle is taken as the front middle of the real gun's box (a few tenths of a stud off for
 			-- a gun whose barrel is not centred); read Aircraft.muzzleOffset here if a drawn shot visibly starts off the gun.
 			result.offsets[mount] = frame0 * (v3(model.muzzle) * k) - Vector3.new((lo.X + hi.X) / 2, (lo.Y + hi.Y) / 2, lo.Z)

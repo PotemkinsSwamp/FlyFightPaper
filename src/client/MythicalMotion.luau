@@ -5,6 +5,9 @@
 -- * Its wings can flap (config "flap": the Dragon and its hatchlings, models with two bones a wing; "the wings have
 --   to look like a slight flap"): one slow beat, both wings together, swinging up and down from the shoulder with the
 --   outer half a moment behind. The hit and crash shape is the unboned model and does not move.
+-- * Its own gun can open to fire (config "opens": the Crane's blossom; "the flower needs to be open whenever you're
+--   shooting"): a closed bud at rest, it pops through half open to full bloom as its first shot leaves, stays open
+--   while it fires and folds back a moment after. The stages are whole models shown one at a time, like a paper flip.
 local Motion = {}
 local worn = {} -- model -> { root, velocity, pull, at, guns = { [slot] = { weld, rest, length, drift, speed, off } }, wings = { { bone, axis, sign, outer, small, phase } } }
 
@@ -20,6 +23,9 @@ local BOB = 0.07
 -- hatchlings beat faster, being small, each on its own count.
 local FLAP_INNER, FLAP_OUTER = math.rad(4), math.rad(3)
 local BEATS, SMALL_BEATS = 1.3, 2.1
+
+-- Opening: seconds a flower spends half open on the way (each way), and how long it stays open after its last shot.
+local HALF, STAY_OPEN = 0.08, 0.5
 
 local function stroke(at) return math.sin(at + 0.35 * math.sin(at)) end -- down a little quicker than up
 
@@ -55,11 +61,22 @@ end
 
 -- guns: { [slot] = { weld = the Weld holding it to root, length = its length in studs } }; wings: from Motion.bones.
 -- still: a hangar picture (no flight, perhaps no Root): its wings flap all the same, wherever the picture's world is.
-function Motion.wear(model, root, guns, wings, still)
+-- opening: { [slot] = { parts = its stages' parts, closed first; shown = the one showing } }, a gun that opens to fire.
+function Motion.wear(model, root, guns, wings, still, opening)
 	for _, g in guns do
 		g.rest, g.drift, g.speed, g.off = g.weld.C0, Vector3.zero, Vector3.zero, Vector3.zero
 	end
-	worn[model] = { root = root, still = still, velocity = if root then root.AssemblyLinearVelocity else Vector3.zero, pull = Vector3.zero, at = os.clock(), guns = guns, wings = wings or {} }
+	worn[model] = { root = root, still = still, velocity = if root then root.AssemblyLinearVelocity else Vector3.zero, pull = Vector3.zero, at = os.clock(), guns = guns, wings = wings or {}, opening = opening or {} }
+end
+
+-- Slot's gun on `model` has just fired: a gun that opens to fire opens (or stays open).
+function Motion.fired(model, slot)
+	local w = model and worn[model]
+	local o = w and w.opening[slot]
+	if not o then return end
+	local now = os.clock()
+	if not o.last or now - o.last > STAY_OPEN + HALF then o.opened = now end -- it was closed: it opens afresh
+	o.last = now
 end
 
 function Motion.clear(model)
@@ -97,6 +114,18 @@ function Motion.step(now, eye, near)
 			local bob = Vector3.new(math.sin(now * 1.9 + slot * 2.4) * 0.2, math.sin(now * 2.6 + slot * 1.7) - 0.4, 0) * (BOB * g.length) -- (-0.4: it bobs mostly below its spot, clear of the wing)
 			g.off = (g.drift + bob):Max(low):Min(high) -- the spring overshoots a little: the box is the promise
 			g.weld.C0 = g.rest + g.off
+		end
+		for _, o in w.opening do
+			local stage, full = 1, #o.parts
+			if o.last then
+				local clock = os.clock()
+				local since = clock - o.last
+				stage = if clock - o.opened < HALF then math.max(full - 1, 1) elseif since < STAY_OPEN then full elseif since < STAY_OPEN + HALF then math.max(full - 1, 1) else 1
+			end
+			if stage ~= o.shown then
+				o.parts[o.shown].Transparency, o.parts[stage].Transparency = 1, 0
+				o.shown = stage
+			end
 		end
 		for _, wing in w.wings do
 			local beat = 2 * math.pi * (if wing.small then SMALL_BEATS else BEATS) * now + wing.phase
