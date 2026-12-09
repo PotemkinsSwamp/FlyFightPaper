@@ -625,6 +625,12 @@
   peeling off). Trail cubes and chips must not look like the Pixel Invader's and Crystal Jet's shots. Preview
   prompt he pastes: `.planning/skins/trails/codex-mythical-trails-prompt.md` (adds a close-chaser shot with a
   pass mark of 75% of the skin visible, Claude's number).
+- **Trail concept pictures first, then videos (Alan, 2026-12-09).** On the first videos: "for all of these, look quite
+  awful"; they "need concept images ... in the middle of action". The other eleven trails' pictures
+  (`.planning/skins/trails/concepts/`): "everything else is pretty good"; Tie-Dye "just looks like a rainbow", so it
+  was redrawn as blotches of dye blooming like dye in water (`dye_swirl.png`; the rainbow kept as
+  `dye_swirl-rainbow.png`). New small 3D models these trails need (Claude's count): bolt and nut (Mech), spring flower
+  (Bumblebee), leaf (Leaves), ring and cow (UFO); coins are plain gold discs, the rest reuse existing pieces.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
