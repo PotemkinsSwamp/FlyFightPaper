@@ -58,6 +58,27 @@ function Spec.run()
 		assert(hi > 0.3 and lo < -0.3, "the tips go above and below their resting height")
 		assert(across < 1e-3, "and never fore or aft")
 	end)
+	test("a gun's screen is off at rest, snaps on when it fires and off half a second after its last shot", function()
+		local world, model, root, look = Instance.new("WorldModel"), Instance.new("Model"), Instance.new("Part"), Instance.new("SurfaceAppearance")
+		model.Parent = world
+		root.Name, root.Anchored, root.Parent = "Root", true, model
+		look.Color, look.EmissiveStrength = Color3.new(1, 1, 1), 1.5
+		local dim = Color3.new(0.5, 0.1, 0.4)
+		local screens = { [2] = { look = look, dim = dim } }
+		Motion.wear(model, root, {}, {}, false, {}, screens)
+		assert(look.Color == dim and look.EmissiveStrength == 0, "off at rest")
+		local now = os.clock()
+		Motion.fired(model, 3) -- another gun's shot does not light it
+		Motion.step(now + 0.02, root.Position, 1000)
+		assert(look.EmissiveStrength == 0)
+		Motion.fired(model, 2)
+		Motion.step(now + 0.04, root.Position, 1000)
+		assert(look.Color == Color3.new(1, 1, 1) and look.EmissiveStrength == 1.5, "lit at once, at its own colour and glow")
+		screens[2].last -= 0.6 -- as if its last shot left 0.6 s ago
+		Motion.step(now + 0.06, root.Position, 1000)
+		assert(look.Color == dim and look.EmissiveStrength == 0, "off again")
+		Motion.clear(model)
+	end)
 	return result
 end
 return Spec

@@ -19,15 +19,17 @@ def block(bounds,light):
     for i in range(8):
         v.append(tuple(bounds[j][(i>>j)&1]/480 for j in range(3)))
     for k,face in enumerate([(0,4,6,2),(1,3,7,5),(0,1,5,4),(2,6,7,3),(0,2,3,1),(4,5,7,6)]):
-        a,b=(1,1) if light and k==0 else (0,1) if light else (0,0) if k==0 else (1,0)
+        a,b=(1,1) if light is True and k==0 else (0,1) if light else (0,0) if k==0 else (1,0)
         for tri in [(0,1,2),(0,2,3)]:
             faces.append([start+face[t] for t in tri])
             uv.extend([((a+.025+.95*(t in (1,2)))/2,(b+.025+.95*(t>=2))/2) for t in tri])
 block([(-14,14),(-14,14),(-28,0)],False)
 block([(-14.8,-12.8),(-7,7),(-21,-7)],True)
+# The back square (Alan 2026-12-09): all magenta, lit with the screen, so the gun reads as on from behind too.
+block([(12.8,14.8),(-5,5),(-19,-9)],'pink')
 me=bpy.data.meshes.new('Arcade cube')
 me.from_pydata(v,[],faces);me.update()
-assert not me.validate() and len(me.polygons)==24
+assert not me.validate() and len(me.polygons)==36
 bm=bmesh.new();bm.from_mesh(me)
 assert all(e.is_manifold and e.is_contiguous for e in bm.edges) and bm.calc_volume(signed=True)>0
 bm.free()
@@ -83,6 +85,8 @@ for screen in bpy.data.screens:
 s.render.filepath='//preview.png'
 bpy.ops.wm.save_as_mainfile(filepath=str(G/'model.blend'))
 s.render.filepath=str(G/'preview.png');bpy.ops.render.render(write_still=True)
+cam.location=(.2,.125,.055);cam.rotation_euler=(Vector((0,0,-14/480))-cam.location).to_track_quat('-Z','Y').to_euler()
+s.render.filepath=str(G/'preview-back.png');bpy.ops.render.render(write_still=True)
 # Open the saved plane and show one cosmetic copy on each inner point.
 # The preview scene is never saved over either asset.
 bpy.ops.wm.open_mainfile(filepath=str(R/'model.blend'))

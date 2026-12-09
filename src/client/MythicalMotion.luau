@@ -8,6 +8,9 @@
 -- * Its own gun can open to fire (config "opens": the Crane's blossom; "the flower needs to be open whenever you're
 --   shooting"): a closed bud at rest, it pops through half open to full bloom as its first shot leaves, stays open
 --   while it fires and folds back a moment after. The stages are whole models shown one at a time, like a paper flip.
+-- * Its own gun can light to fire (config "screen": the Pixel Invader's cube; Alan's yes, 2026-12-09): its screen is
+--   off, a dim square, at rest; it snaps on as its first shot leaves, stays lit while it fires and snaps off a moment
+--   after. No fade: a pixel is on or off. One model: only its look's tint and glow change.
 local Motion = {}
 local worn = {} -- model -> { root, velocity, pull, at, guns = { [slot] = { weld, rest, length, drift, speed, off } }, wings = { { bone, axis, sign, outer, small, phase } } }
 
@@ -62,19 +65,26 @@ end
 -- guns: { [slot] = { weld = the Weld holding it to root, length = its length in studs } }; wings: from Motion.bones.
 -- still: a hangar picture (no flight, perhaps no Root): its wings flap all the same, wherever the picture's world is.
 -- opening: { [slot] = { parts = its stages' parts, closed first; shown = the one showing } }, a gun that opens to fire.
-function Motion.wear(model, root, guns, wings, still, opening)
+-- screens: { [slot] = { look = its SurfaceAppearance, dim = its tint while off } }, a gun that lights to fire.
+function Motion.wear(model, root, guns, wings, still, opening, screens)
+	for _, s in screens or {} do
+		s.lit, s.glow, s.on = s.look.Color, s.look.EmissiveStrength, false
+		s.look.Color, s.look.EmissiveStrength = s.dim, 0
+	end
 	for _, g in guns do
 		g.rest, g.drift, g.speed, g.off = g.weld.C0, Vector3.zero, Vector3.zero, Vector3.zero
 	end
-	worn[model] = { root = root, still = still, velocity = if root then root.AssemblyLinearVelocity else Vector3.zero, pull = Vector3.zero, at = os.clock(), guns = guns, wings = wings or {}, opening = opening or {} }
+	worn[model] = { root = root, still = still, velocity = if root then root.AssemblyLinearVelocity else Vector3.zero, pull = Vector3.zero, at = os.clock(), guns = guns, wings = wings or {}, opening = opening or {}, screens = screens or {} }
 end
 
--- Slot's gun on `model` has just fired: a gun that opens to fire opens (or stays open).
+-- Slot's gun on `model` has just fired: a gun that opens to fire opens (or stays open), a screen lights (or stays lit).
 function Motion.fired(model, slot)
 	local w = model and worn[model]
+	local now = os.clock()
+	local s = w and w.screens[slot]
+	if s then s.last = now end
 	local o = w and w.opening[slot]
 	if not o then return end
-	local now = os.clock()
 	if not o.last or now - o.last > STAY_OPEN + HALF then o.opened = now end -- it was closed: it opens afresh
 	o.last = now
 end
@@ -125,6 +135,13 @@ function Motion.step(now, eye, near)
 			if stage ~= o.shown then
 				o.parts[o.shown].Transparency, o.parts[stage].Transparency = 1, 0
 				o.shown = stage
+			end
+		end
+		for _, s in w.screens do
+			local on = s.last ~= nil and os.clock() - s.last < STAY_OPEN
+			if on ~= s.on then
+				s.on = on
+				s.look.Color, s.look.EmissiveStrength = if on then s.lit else s.dim, if on then s.glow else 0
 			end
 		end
 		for _, wing in w.wings do

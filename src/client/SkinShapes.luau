@@ -8,6 +8,8 @@
 -- hatchlings) is held by a Weld that MythicalMotion moves each frame. A skin or gun with a "flap" entry is drawn with
 -- its boned model (same shape) and MythicalMotion flaps its wings, in the hangar's pictures too (Alan 2026-12-09).
 -- A gun with an "opens" entry (the Crane's blossom) is closed until it fires; MythicalMotion opens and closes it.
+-- A gun with a "screen" entry (the Pixel Invader's cube) is unlit until it fires; MythicalMotion lights it. In the
+-- hangar's pictures it is lit.
 local AssetService = game:GetService("AssetService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local SkinFit = require(Root:WaitForChild("Shared"):WaitForChild("SkinFit"))
@@ -186,7 +188,8 @@ function SkinShapes.wear(model, id)
 	local gunLook = looks and looks:FindFirstChild(id) and looks[id]:FindFirstChild("Gun")
 	-- A gun that opens to fire (the Crane's blossom) is all its stages at the one spot, one shown at a time: closed in
 	-- flight until it fires (MythicalMotion), open in the hangar's pictures.
-	local hovering, opening = {}, {}
+	local hovering, opening, screens = {}, {}, {}
+	local screen = shape.gun and shape.gun.screen
 	for mount, gun in fitted.themed or {} do
 		local gunFlap = shape.gun.flap
 		local stages = {}
@@ -197,7 +200,9 @@ function SkinShapes.wear(model, id)
 			part.Name = "Skin-gun" .. mount .. (if gun.stages then "-" .. i else "")
 			part.Size = stage.size
 			part:SetAttribute("SkinPiece", true)
-			if gunLook then gunLook:Clone().Parent = part end
+			local worn = gunLook and gunLook:Clone()
+			if worn then worn.Parent = part end
+			if worn and screen and not preview then screens[mount] = { look = worn, dim = Color3.new(screen.dim[1], screen.dim[2], screen.dim[3]) } end
 			if gun.stages then part.Transparency = if i == (if preview then #gun.stages else 1) then 0 else 1 end
 			local weld = attach(part, stage.cf, shape.gun.hover)
 			if weld and shape.gun.hover then hovering[mount] = { weld = weld, length = stage.size.Z } end
@@ -208,7 +213,7 @@ function SkinShapes.wear(model, id)
 		end
 		if gun.stages and #stages == #gun.stages and not preview then opening[mount] = { parts = stages, shown = 1 } end
 	end
-	if next(hovering) or #wings > 0 or next(opening) then MythicalMotion.wear(model, rootPart, hovering, wings, preview, opening) end
+	if next(hovering) or #wings > 0 or next(opening) or next(screens) then MythicalMotion.wear(model, rootPart, hovering, wings, preview, opening, screens) end
 	return true
 end
 
