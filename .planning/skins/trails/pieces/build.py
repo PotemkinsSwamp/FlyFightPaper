@@ -85,6 +85,19 @@ def flower(bm, petals, length, width, cup):       # flat-faced flower facing +z:
     for v in {v for f in set(bm.faces) - before for v in f.verts}: v.co.z = v.co.z * 0.55 + 0.04
     for f in set(bm.faces) - before: f.material_index = 1
 
+def coin(bm, n=20):                              # a gold coin: raised rim, sunken face, ridged edge; faces up z
+    prof = [(0.36, 0.045), (0.37, 0.07), (0.455, 0.07), (0.5, 0.045)]          # (radius, height) from the face out
+    rings = []
+    for r, z in prof + [(r, -z) for r, z in reversed(prof)]:
+        edge = r == 0.5
+        rings.append([bm.verts.new(((r - (0.012 if edge and i % 2 else 0)) * math.cos(i * math.tau / n),
+                                    (r - (0.012 if edge and i % 2 else 0)) * math.sin(i * math.tau / n), z)) for i in range(n)])
+    for a, b in zip(rings, rings[1:]):
+        for i in range(n): bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    for ring, z in ((rings[0], 0.045), (rings[-1], -0.045)):                 # the two sunken faces
+        c = bm.verts.new((0, 0, z * 0.9))
+        for i in range(n): bm.faces.new((c, ring[(i + 1) % n], ring[i]) if z > 0 else (c, ring[i], ring[(i + 1) % n]))
+
 def daisy(bm): flower(bm, 8, 0.5, 0.15, 0.10)
 def blossom(bm): flower(bm, 5, 0.5, 0.36, 0.14)
 
@@ -92,6 +105,7 @@ PIECES = [  # name, builder, render colours (petal or plain, centre), plain shap
     ("screw_bolt", screw_bolt, [(0.62, 0.64, 0.68)], True),
     ("nut", nut, [(0.62, 0.64, 0.68)], True),
     ("leaf", leaf, [(0.30, 0.62, 0.20)], True),
+    ("coin", coin, [(1.0, 0.76, 0.22)], True),
     ("daisy", daisy, [(0.97, 0.97, 0.95), (1.0, 0.80, 0.15)], False),
     ("blossom", blossom, [(1.0, 0.62, 0.78), (1.0, 0.85, 0.25)], False),
 ]
@@ -133,4 +147,44 @@ sc.render.engine = "BLENDER_WORKBENCH"; sh = sc.display.shading
 sh.light, sh.color_type, sh.show_object_outline, sh.show_cavity, sh.show_shadows = "STUDIO", "MATERIAL", True, True, False
 sc.world = bpy.data.worlds.new("w"); sc.world.color = (0.55, 0.75, 0.95); sc.view_settings.view_transform = "Standard"
 sc.render.resolution_x, sc.render.resolution_y = 1600, 1000
-sc.render.filepath = str(HERE / "pieces-for-alan.png"); bpy.ops.render.render(write_still=True); print("DONE")
+sc.render.filepath = str(HERE / "pieces-for-alan.png"); bpy.ops.render.render(write_still=True)
+
+# The coin's shine: polished gold in a lit sky, tumbling in a little row, with a few star glints.
+for o in list(bpy.data.objects): bpy.data.objects.remove(o)
+gold = bpy.data.materials.new("gold"); gold.use_nodes = True
+p = gold.node_tree.nodes["Principled BSDF"]
+p.inputs["Base Color"].default_value = (1.0, 0.55, 0.06, 1); p.inputs["Metallic"].default_value = 1.0
+p.inputs["Roughness"].default_value = 0.16
+coin_me = meshes["coin"].copy(); coin_me.materials.clear(); coin_me.materials.append(gold)
+for k, (x, z, rot) in enumerate([(-2.4, 0.3, (0.3, 0.9, 0)), (-1.1, -0.2, (1.3, 0.2, 0.5)), (0.2, 0.25, (0.1, 0.1, 0)),
+                                  (1.5, -0.15, (1.57, 0, 0.3)), (2.7, 0.2, (0.8, -0.6, 1.0))]):
+    ob = bpy.data.objects.new("coin", coin_me); ob.location = (x, 0, z); ob.rotation_euler = rot; sc.collection.objects.link(ob)
+glint = bpy.data.materials.new("glint"); glint.use_nodes = True
+e = glint.node_tree.nodes["Principled BSDF"]; e.inputs["Emission Color"].default_value = (1, 0.95, 0.8, 1)
+e.inputs["Emission Strength"].default_value = 40.0; e.inputs["Base Color"].default_value = (1, 1, 1, 1)
+for x, z, s in ((-2.25, 0.62, 0.32), (0.45, 0.55, 0.26), (2.9, 0.45, 0.2)):     # four-point star glints on the rims
+    bm = bmesh.new(); pts = []
+    for i in range(8):
+        r = s if i % 2 == 0 else s * 0.12; a = i * math.tau / 8
+        pts.append(bm.verts.new((r * math.cos(a), 0, r * math.sin(a))))
+    bm.faces.new(pts); me = bpy.data.meshes.new("g"); bm.to_mesh(me); bm.free(); me.materials.append(glint)
+    ob = bpy.data.objects.new("glint", me); ob.location = (x, -0.6, z); sc.collection.objects.link(ob)
+cam = bpy.data.objects.new("cam2", bpy.data.cameras.new("cam2")); cam.data.lens = 50
+cam.location = (0, -10.5, 0.6); cam.rotation_euler = (math.radians(88), 0, 0); sc.collection.objects.link(cam); sc.camera = cam
+sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sun.data.energy = 4; sun.rotation_euler = (0.6, 0.3, 0.4)
+sc.collection.objects.link(sun)
+w = bpy.data.worlds.new("sky"); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes["Background"]
+lp = w.node_tree.nodes.new("ShaderNodeLightPath"); mix = w.node_tree.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"
+mix.inputs["B"].default_value = (0.45, 0.68, 0.98, 1)                                                     # backdrop sky blue
+tc = w.node_tree.nodes.new("ShaderNodeTexCoord"); sep = w.node_tree.nodes.new("ShaderNodeSeparateXYZ"); rp = w.node_tree.nodes.new("ShaderNodeValToRGB")
+w.node_tree.links.new(tc.outputs["Generated"], sep.inputs["Vector"]); w.node_tree.links.new(sep.outputs["Z"], rp.inputs["Fac"])
+rp.color_ramp.elements[0].position = 0.35; rp.color_ramp.elements[0].color = (0.3, 0.17, 0.05, 1)          # reflections: dark below
+rp.color_ramp.elements[1].position = 0.7; rp.color_ramp.elements[1].color = (1.6, 1.45, 1.2, 1)             # bright warm light above
+w.node_tree.links.new(rp.outputs["Color"], mix.inputs["A"])
+w.node_tree.links.new(lp.outputs["Is Camera Ray"], mix.inputs["Factor"]); w.node_tree.links.new(mix.outputs["Result"], bg.inputs["Color"])
+bg.inputs["Strength"].default_value = 1.0
+for eng in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
+    try: sc.render.engine = eng; break
+    except TypeError: pass
+sc.view_settings.view_transform = "Standard"; sc.view_settings.exposure = 0.0; sc.render.resolution_x, sc.render.resolution_y = 1600, 600
+sc.render.filepath = str(HERE / "coin-shine.png"); bpy.ops.render.render(write_still=True); print("DONE")
