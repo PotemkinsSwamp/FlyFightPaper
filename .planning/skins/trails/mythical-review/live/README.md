@@ -26,7 +26,7 @@ Alan approved Treasure Path on 2026-12-09 in the [player view](map-chase.png) an
 
 Alan approved Volcano on 2026-12-09 in the [player view](lava-chase.png), [detail](lava-detail.png) and [side view](lava-side.png). The [concept](../../concepts/volcano.png) shows fire inside dark ash. The eruption photo revision adds dense charcoal centres, smaller curls at the edges and a short orange fountain at the exhaust. The [cloud close-up](lava-cloud.png) shows the final overlapping banks with smaller rolls attached. The rocks start inside the cloud and arc out through it. Leave autopilot off for manual testing.
 
-Tie-Dye is awaiting review in the [player view](dye-chase.png), [detail](dye-detail.png) and [side view](dye-side.png). The [original concept](../../concepts/dye_swirl.png) evolved into two interlocking crystal lattices. They turn in opposite directions, with a more transparent outer layer. The preview uses the starter plane with its current match colours.
+Alan approved Tie-Dye on 2026-12-09 in the [player view](dye-chase.png), [detail](dye-detail.png) and [side view](dye-side.png). The [original concept](../../concepts/dye_swirl.png) evolved into two interlocking crystal lattices. They turn in opposite directions, with a more transparent outer layer. The preview uses the starter plane with its current match colours.
 
 Start private solo Play in FlyFightPaper. The preview launcher removes bots and stops replacements in this Play session only. Stop Play to restore normal matches. From the repo root run
 `python .planning/skins/trails/mythical-review/live/preview.py ufo STUDIO_ID`

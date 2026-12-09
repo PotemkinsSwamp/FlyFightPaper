@@ -137,7 +137,11 @@ function Spec.run()
 		local cell = effect.cells[4]
 		if cell.outer then
 			assert(cell.inner.Size.X < cell.outer.Size.X and cell.inner.Size.Z == cell.outer.Size.Z)
-			assert(#effect.mesh:GetFaces() > 200)
+			assert(#effect.dyeMeshes == 4 and effect.dyeImage)
+			for _,mesh in effect.dyeMeshes do
+				local faces = mesh:GetFaces()
+				assert(#faces > 200 and #mesh:GetFaceUVs(faces[1]) == 3)
+			end
 			assert(cell.outer.Transparency > cell.inner.Transparency and cell.outer.Transparency < 1)
 			local outer,inner = cell.outer.CFrame,cell.inner.CFrame
 			pose(0.21,Vector3.new(40,0,0))

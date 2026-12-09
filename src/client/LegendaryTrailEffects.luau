@@ -553,56 +553,102 @@ end
 -- centre. A second, counter-turning copy runs through the open interior.
 local DYE_STEPS = 24
 local TURN = math.pi/6
-local function buildDye(s)
-	local service = game:GetService("AssetService")
-	local mesh = assert(service:CreateEditableMesh())
-	s.mesh = mesh
-	local ink = s.inks
-	local function colour(p)
-		local h = (math.atan2(p.Y,p.X)/(2*math.pi)-p.Z/12)%1*#ink
-		local j = math.floor(h)
-		return ink[j+1]:Lerp(ink[(j+1)%#ink+1],h-j)
+-- A single repeating wash spans four consecutive lattice cells. The
+-- spiral centres and broken white fold marks cross the crystal edges.
+local DYE_REPEAT = 4
+local dyeImage
+local function dyeWash(service,inks)
+	if dyeImage then return dyeImage end
+	local side = 256
+	local size = Vector2.new(side,side)
+	local image = assert(service:CreateEditableImage({Size=size}))
+	local pixels = buffer.create(side*side*4)
+	local tau = 2*math.pi
+	for y = 0,side-1 do
+		for x = 0,side-1 do
+			local u,v = x/side,y/side
+			local row = math.floor(v+0.5)
+			local dx,dy = (u+0.5)%1-0.5,v-row
+			local r = math.sqrt(dx*dx+dy*dy)
+			local a = math.atan2(dy,dx)
+			local n = math.noise(13*dx,13*dy,0.53)
+			local grain = math.noise(86*dx,86*dy,0.27)
+			local whirl = a/tau+2.55*r
+			local join = 1-smooth((r-0.37)/0.13)
+			local base = u+v+0.12*math.sin(tau*(u-v))
+			local phase = base+((whirl-base+0.5)%1-0.5)*join
+			local band = ((phase+0.025*n+0.012*grain)%1)*#inks
+			local j = math.floor(band)
+			local ink = inks[j+1]:Lerp(inks[(j+1)%#inks+1],smooth((band-j-0.48)/0.51))
+			local rays = math.cos(19*a+5*r+1.7*n+0.8*grain)
+			local white = smooth((rays+0.85*n+0.38*grain-0.48)/0.5)*join*smooth(r/0.05)
+			local tint = ink:Lerp(WHITE,white*0.96)
+			local offset = 4*(y*side+x)
+			buffer.writeu8(pixels,offset,math.round(255*tint.R))
+			buffer.writeu8(pixels,offset+1,math.round(255*tint.G))
+			buffer.writeu8(pixels,offset+2,math.round(255*tint.B))
+			buffer.writeu8(pixels,offset+3,255)
+		end
 	end
+	image:WritePixelsBuffer(Vector2.zero,size,pixels)
+	dyeImage = image
+	return image
+end
+
+local function dyeSection(service,s,section)
+	local mesh = assert(service:CreateEditableMesh())
+	s.dyeMeshes[section+1] = mesh
 	local function triangle(a,b,c,shade,alpha)
 		local id = mesh:AddTriangle(a.id,b.id,c.id)
-		local colors = {}
+		local uv = {}
+		local start
 		for i,v in {a,b,c} do
-			local tint = colour(v.p)
-			local radius = Vector2.new(v.p.X,v.p.Y).Magnitude
-			local ridge = smooth((radius-0.93)/0.24)
-			tint = tint:Lerp(WHITE,0.52*ridge)
-			if shade>0 then tint = tint:Lerp(WHITE,shade)
-			else tint = tint:Lerp(Color3.new(0.12,0.02,0.26),-shade) end
-			colors[i] = mesh:AddColor(tint,alpha)
+			-- Undo the half-sector twist so the next cell picks up exactly
+			-- where this one ends. Unwrap triangles crossing the angle seam.
+			local z = v.p.Z+0.5
+			local u = v.u
+			start = start or u
+			u += math.round(start-u)
+			uv[i] = mesh:AddUV(Vector2.new(u,(section+z)/DYE_REPEAT))
 		end
-		mesh:SetFaceColors(id,colors)
+		local tint = WHITE:Lerp(Color3.new(0.45,0.38,0.63),math.clamp(0.11-shade*0.36,0,1))
+		local color = mesh:AddColor(tint,0.84+0.16*alpha)
+		mesh:SetFaceColors(id,{color,color,color})
+		mesh:SetFaceUVs(id,uv)
 	end
-	local function vertex(p)
-		return {p=p,id=mesh:AddVertex(p)}
+
+	local function vertex(p,u)
+		return {p=p,u=u,id=mesh:AddVertex(p)}
+	end
+	local function middle(a,b)
+		local du = b.u-a.u
+		return vertex((a.p+b.p)/2,a.u+(du-math.round(du))/2)
 	end
 	local function split(a,b,c,level,seed)
 		if level==0 then
 			triangle(a,b,c,({0.02,-0.32,0.12})[seed%3+1],0.95)
 			return
 		end
-		local ab,bc,ca = vertex((a.p+b.p)/2),vertex((b.p+c.p)/2),vertex((c.p+a.p)/2)
+		local ab,bc,ca = middle(a,b),middle(b,c),middle(c,a)
 		split(a,ab,ca,level-1,seed+1)
 		split(ab,b,bc,level-1,seed+2)
 		split(ca,bc,c,level-1,seed+3)
 		-- Recess each smaller triangle into the volume. The three planes
-		-- catch different amounts of light and leave the inner cage visible.
+		-- share the same dye coordinates, even at the bottom of the recess.
 		local p = (a.p+b.p+c.p)/3
-		local inset = vertex(Vector3.new(p.X,p.Y,0)*(if level==2 then 0.57 else 0.83)+Vector3.zAxis*p.Z)
+		local du,dv = b.u-a.u,c.u-a.u
+		local u = a.u+(du-math.round(du)+dv-math.round(dv))/3
+		local inset = vertex(Vector3.new(p.X,p.Y,0)*(if level==2 then 0.87 else 0.96)+Vector3.zAxis*p.Z,u)
 		triangle(ab,bc,inset,-0.42,0.48)
-		if level==1 then triangle(bc,ca,inset,0.04,0.19) end
+		triangle(bc,ca,inset,0.04,0.19)
 		triangle(ca,ab,inset,0.31,0.41)
 	end
 	local front,back = {},{}
 	for j = 1,6 do
 		local a = (j-1)*2*TURN
 		local r = if j%2==1 then 1.19 else 0.67
-		front[j] = vertex(Vector3.new(r*math.cos(a),r*math.sin(a),-0.5))
-		back[j] = vertex(Vector3.new(r*math.cos(a+TURN),r*math.sin(a+TURN),0.5))
+		front[j] = vertex(Vector3.new(r*math.cos(a),r*math.sin(a),-0.5),a/(2*math.pi))
+		back[j] = vertex(Vector3.new(r*math.cos(a+TURN),r*math.sin(a+TURN),0.5),a/(2*math.pi))
 	end
 	for j = 1,6 do
 		local k = j%6+1
@@ -615,19 +661,41 @@ local function buildDye(s)
 	part.Name,part.Color,part.Material = "DyeLattice",WHITE,Enum.Material.SmoothPlastic
 	part.Anchored,part.CanCollide,part.CanTouch,part.CanQuery,part.CastShadow = true,false,false,false,false
 	part.DoubleSided,part.Transparency = true,1
+	part.TextureContent = Content.fromObject(s.dyeImage)
+	return part
+end
+
+local function buildDye(s)
+	local service = game:GetService("AssetService")
+	s.dyeImage = dyeWash(service,s.inks)
+	s.dyeMeshes = {}
+	local sections = {}
+	for i = 1,DYE_REPEAT do
+		local part = dyeSection(service,s,i-1)
+		if not part then return end
+		part.Parent = s.anchor
+		sections[i] = part
+	end
 	for i = 1,DYE_STEPS do
-		local outer = if i==1 then part else part:Clone()
-		local inner = part:Clone()
+		local source = sections[1+(i-1)%DYE_REPEAT]
+		local outer = if i<=DYE_REPEAT then source else source:Clone()
+		local inner = source:Clone()
 		outer.Parent,inner.Parent = s.anchor,s.anchor
 		s.cells[i] = {outer=outer,inner=inner}
 	end
+end
+
+local function clearDyeMeshes(s)
+	if not s.dyeMeshes then return end
+	for _,mesh in s.dyeMeshes do mesh:Destroy() end
+	s.dyeMeshes = nil
 end
 
 local function startDye(s)
 	local ok,err = pcall(buildDye,s)
 	if ok or not s.anchor.Parent then return end
 	warn("Tie-Dye using a simpler crystal lattice: "..tostring(err))
-	if s.mesh then s.mesh:Destroy(); s.mesh=nil end
+	clearDyeMeshes(s)
 	for i = 1,DYE_STEPS do
 		local cell = {}
 		for j = 1,4 do
@@ -1112,6 +1180,7 @@ end
 
 function Effects.destroy(s)
 	s.anchor:Destroy()
+	clearDyeMeshes(s)
 	if s.mesh then s.mesh:Destroy() end
 	if s.foamMesh then s.foamMesh:Destroy() end
 end
