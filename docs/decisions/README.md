@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-09 Give shaped skins motion and keep Race Car wheel-free](2026-12-09-moving-hulls.md)
 - [2026-12-09 Continuous wakes and readable trail pieces](2026-12-09-continuous-wakes.md)
 - 2026-11-30: [Ranks you can see: ten fold ranks by level (Creased to Phoenix), prestige as stars on the badge](2026-11-30-ranks-by-level.md)
 - 2026-11-30: [Bring friends: invite button, invite gifts up to a Blue Ribbon chest, +10% Paper per friend in a match, a group ready for later](2026-11-30-bring-friends.md)

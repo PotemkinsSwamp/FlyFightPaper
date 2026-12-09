@@ -4,8 +4,10 @@ from PIL import Image
 import base64, sys, subprocess, json, tempfile
 here=Path(__file__).resolve().parent
 skin,studio=sys.argv[1:3]
+packing='--pack' in sys.argv
 models={'pixel':'pixel-invader/build/r03','ufo':'ufo/build/r08','crystal':'crystal-jet/build/r09','phantom':'phantom/build/r11','mech':'mech/build/whole-20','bee':'bumblebee/build/whole-08','pirate':'pirate/build/r13'}
 root=Path.cwd()
+models['rocket']='rocket/build/whole-06'
 def lu(code,side='Client'):
     with tempfile.TemporaryDirectory() as temp:
         script=Path(temp)/'client.lua'
@@ -16,6 +18,8 @@ def lu(code,side='Client'):
             raise RuntimeError(result[:300])
 
 def install(name):
+    if packing and name=='review_skin.lua':
+        return
     lu('local function install()\n'+(here/name).read_text()+'\nend; install();return "OK"')
 
 def send(key,path,texture,centre=.5,scale=1,side=1024):
@@ -23,21 +27,17 @@ def send(key,path,texture,centre=.5,scale=1,side=1024):
     v=a['V'][:,[1,2,0]].copy()*scale
     v[:,2]-=centre
     uv=a['uv'].copy()
-    if key=='chip':
-        # Each pair wraps the two faces of one broken edge. Use real painted
-        # wing, shoulder and crest triangles from the approved round 9 atlas.
-        atlas=np.load(skins/models['crystal']/'mesh.npz')['uv']
-        uv=atlas[[2836,2400,457,2876,2452,1628,1692,345,429,1902,1950,429,2400,1692]].copy()
-        uv=.94*uv+.06*uv.mean(axis=1,keepdims=True)
     uv[:,:,1]=1-uv[:,:,1]
     image=Image.open(texture).convert('RGBA').resize((side,side)) if texture else Image.new('RGBA',(side,side),'white')
     raw=v.astype('<f4').tobytes()+a['T'].astype('<u2').tobytes()+uv.astype('<f4').tobytes()+image.tobytes()
-    lu('local p={chunks={},nv=%d,nt=%d,side=%d,chip=%s};_G.PXTest.loading=p;return "OK"' %
-       (len(v),len(a['T']),side,str(key=='chip').lower()))
-    for i in range(0,len(raw),180000):
-        data=base64.b64encode(raw[i:i+180000]).decode()
+    lu('local p={chunks={},nv=%d,nt=%d,side=%d};_G.PXTest.loading=p;return "OK"' %
+       (len(v),len(a['T']),side))
+    a.close()
+    for i in range(0,len(raw),600000):
+        data=base64.b64encode(raw[i:i+600000]).decode()
         lu('local d=game:GetService("EncodingService"):Base64Decode(buffer.fromstring("'+data+'"));table.insert(_G.PXTest.loading.chunks,buffer.tostring(d));return "OK"')
-    install('mesh.lua')
+    if not packing:
+        install('mesh.lua')
     lu('local p=_G.PXTest;p.'+key+'=p.loading;p.loading=nil;return "OK"')
     print(key,'loaded',flush=True)
 
@@ -64,8 +64,22 @@ return "OK" """)
 
 skins=root/'.planning/skins'
 prints={'leaves':('','leaf_flutter'),'doodles':('','doodle_line'),'dye':('','dye_swirl'),'lava':('lava','volcano'),'map':('treasure_map','map_path'),'cherry':('cherry_blossom','cherry_petals'),'graffiti':('graffiti','spray_paint')}
+if skin=='tour':
+    items=('bee','crystal','mech','ufo','pixel','rocket')
+    if len(sys.argv)==3:
+        lu('assert(not _G.MotionTour,"Restart Play before another tour");_G.MotionTour={};return "OK"')
+        lu((here/'tour_server.lua').read_text(),'Server')
+    else:
+        items=items[items.index(sys.argv[3]):]
+    for item in items:
+        subprocess.run([sys.executable,__file__,item,studio,'--pack'],check=True)
+        lu('_G.MotionTour.'+item+'=_G.PXTest;_G.PXTest=nil;return "OK"')
+    for key,file in [('build','mesh.lua'),('dress','review_skin.lua')]:
+        lu('_G.MotionTour.'+key+'=function()\n'+(here/file).read_text()+'\nend;return "OK"')
+    install('tour.lua')
+    sys.exit()
 if skin not in models and skin not in prints:
-    raise SystemExit('Choose pixel, ufo, crystal, phantom, mech, bee, pirate, cherry, graffiti, map, lava, dye, doodles or leaves')
+    raise SystemExit('Choose tour, pixel, ufo, crystal, phantom, mech, rocket, bee, pirate, cherry, graffiti, map, lava, dye, doodles or leaves')
 lu((here/'solo.lua').read_text(), 'Server')
 lu('if _G.PXTest and _G.PXTest.stop then _G.PXTest.stop() end; _G.PXTest={};return "OK"')
 if skin in prints:
@@ -73,18 +87,35 @@ if skin in prints:
     lu('_G.PXTest.trail="'+trail+'";_G.PXTest.print="'+picture+'";return "OK"')
     load_trail()
     install('review_skin.lua')
-elif skin in ('pixel','ufo'):
+elif skin in ('pixel','ufo','rocket','mech','crystal'):
+    import shutil
+    sys.dont_write_bytecode=True
+    from panels import groups
     d=skins/models[skin]
-    send('body',d/'mesh.npz',d/'skin-color.png')
-    lu('_G.PXTest=_G.PXTest.body;return "OK"')
-    if skin=='ufo':
-        lu('_G.PXTest.cow=game:GetService("HttpService"):JSONDecode([['+(here/'cow.json').read_text()+']]);return "OK"')
-    install(skin+'.lua')
+    with tempfile.TemporaryDirectory() as temp:
+        path=d/'mesh.npz'
+        if skin in ('rocket','mech','crystal'):
+            blender=shutil.which('blender') or r'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
+            extractor='floaters.py' if skin=='crystal' else 'mech_assets.py'
+            subprocess.run([blender,'-b','--factory-startup','--python-exit-code','1','-P',str(here/extractor),'--',skin,temp],check=True)
+            if skin=='crystal':
+                send('stones',Path(temp)/'stones.npz',skins/'crystal-jet/floaters/crystal-color.png',.4028777,1,256)
+            else:
+                path=Path(temp)/(skin+'.npz')
+        centre={'mech':.48971963,'rocket':.49809161,'crystal':.4028777}.get(skin,.5)
+        labels=groups(skin,d/'mesh.npz',path)
+        send('body',path,d/'skin-color.png',centre,side=1024)
+        trail=dict(pixel='pixel_burst',ufo='beam_rings',rocket='rocket_smoke',mech='steam_bolts',crystal='shard_dust')[skin]
+        lu('local p=_G.PXTest;p.kind="'+skin+'";p.trail="'+trail+'";p.groups=game.HttpService:JSONDecode([=['+json.dumps(labels)+']=]);return "OK"')
+        for name,key in [('FlightMotion','flight'),('PanelMotion','panels')]:
+            source=(root/('src/client/'+name+'.luau')).read_text(encoding='utf-8')
+            lu('local m=Instance.new("ModuleScript");m.Source=[====['+source+']====];m.Parent=game.Players.LocalPlayer.PlayerScripts;_G.PXTest.'+key+'=require(m);m:Destroy();return "OK"')
+        install('review_skin.lua')
 else:
     import shutil
     blender=shutil.which('blender') or r'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
     with tempfile.TemporaryDirectory() as temp:
-        extractor={'mech':'mech_assets.py','bee':'review_assets.py','pirate':'review_assets.py'}.get(skin,'floaters.py')
+        extractor={'bee':'review_assets.py','pirate':'review_assets.py'}.get(skin,'floaters.py')
         subprocess.run([blender,'-b','--factory-startup','--python-exit-code','1','-P',str(here/extractor),'--',skin,temp],check=True)
         d=skins/models[skin]
         if skin in ('bee','pirate'):
@@ -103,11 +134,11 @@ else:
                 send('bee',Path(temp)/'bee.npz',d/'skin-color.png',.49814815)
                 for wing in ('forewingR','forewingL','hindwingR','hindwingL'):
                     send(wing,Path(temp)/(wing+'.npz'),None,.49814815,1,8)
+                source=(root/'src/client/FlightMotion.luau').read_text(encoding='utf-8')
+                lu('local p=_G.PXTest;local m=Instance.new("ModuleScript");m.Source=[====['+source+']====];'
+                   'm.Parent=game.Players.LocalPlayer.PlayerScripts;p.flight=require(m);m:Destroy();'
+                   'p.beat=p.flight.new();return "OK"')
             load_trail()
-        elif skin=='mech':
-            send('mech',Path(temp)/'mech.npz',d/'skin-color.png',.48971963)
-            for part in ('nut','screw_bolt'):
-                send(part,Path(temp)/(part+'.npz'),None,0,1/16.83,8)
         elif skin=='phantom':
             sys.dont_write_bytecode=True
             from smoke import material
@@ -123,10 +154,6 @@ else:
                 for i in range(0,len(raw),180000):
                     data=base64.b64encode(raw[i:i+180000]).decode()
                     lu('local d=game:GetService("EncodingService"):Base64Decode(buffer.fromstring("'+data+'"));table.insert(_G.PXTest.'+key+',buffer.tostring(d));return "OK"')
-        else:
-            send('crystal',d/'mesh.npz',d/'skin-color.png',.4028777)
-            send('stones',Path(temp)/'stones.npz',skins/'crystal-jet/floaters/crystal-color.png',.4028777,1,256)
-            send('chip',Path(temp)/'chip.npz',None,0,1/16.83,8)
     install('review_skin.lua' if skin in ('bee','pirate') else skin+'.lua')
     if skin=='phantom':
         install('motion.lua')

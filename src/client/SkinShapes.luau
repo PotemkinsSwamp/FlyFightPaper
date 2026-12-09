@@ -12,6 +12,7 @@ local AssetService = game:GetService("AssetService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local SkinFit = require(Root:WaitForChild("Shared"):WaitForChild("SkinFit"))
 local NinjaMotion = require(script.Parent.NinjaMotion)
+local PaperMotion = require(script.Parent.PaperMotion)
 local LegendarySkinMotion = require(script.Parent.LegendarySkinMotion)
 local MythicalMotion = require(script.Parent.MythicalMotion)
 local Shapes = SkinFit.shapes
@@ -20,6 +21,7 @@ local meshes = {} -- mesh id -> MeshPart to copy (false while loading)
 
 SkinShapes.has = SkinFit.has
 function SkinShapes.step(t, eye, near)
+	PaperMotion.step(t, eye, near)
 	NinjaMotion.step(t, eye, near)
 	LegendarySkinMotion.step(t, eye, near)
 	MythicalMotion.step(t, eye, near)
@@ -59,6 +61,7 @@ end
 
 -- Take the shape off: the real parts, guns and booster come back, the pieces and moved copies go.
 function SkinShapes.clear(model)
+	PaperMotion.clear(model)
 	NinjaMotion.clear(model)
 	LegendarySkinMotion.clear(model)
 	MythicalMotion.clear(model)
@@ -94,7 +97,9 @@ function SkinShapes.wear(model, id)
 	local pieces, wings = {}, {}
 	local flap = shape.flap
 	local preview = rootPart == nil or (appearance:FindFirstChildWhichIsA("BasePart") and appearance:FindFirstChildWhichIsA("BasePart").Anchored)
+	local paper = id=="origami_crane" and PaperMotion.new(model,shape,fitted.placed,preview)
 	local function attach(part, cf, moving) -- moving: held by a Weld a motion module moves (returned), not fixed
+		moving = moving or paper
 		part.CFrame = frame * cf
 		part.Anchored, part.Massless, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = preview, true, false, false, false, true
 		part.Parent = appearance
@@ -103,8 +108,10 @@ function SkinShapes.wear(model, id)
 			weld.Part0, weld.Part1 = rootPart, part
 			if moving then weld.C0 = cf end
 			weld.Parent = part
+			if paper then PaperMotion.add(paper,part,cf,weld) end
 			return weld
 		end
+		if paper then PaperMotion.add(paper,part,cf,nil) end
 		return nil
 	end
 	for name, at in fitted.placed do

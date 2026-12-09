@@ -29,10 +29,14 @@ local previous=player:GetAttribute("DevTrail")
 player:SetAttribute("DevTrail",p.trail)
 local folder=Instance.new("Folder",workspace)
 folder.Name="SkinTrailLocalReview"
-local pieces=if p.print then {} elseif p.pirate then {p.pirate} else {p.bee,p.forewingR,p.forewingL,p.hindwingR,p.hindwingL}
+local pieces=if p.print then {} elseif p.body then {p.body,p.stones} elseif p.pirate then {p.pirate} else {p.bee,p.forewingR,p.forewingL,p.hindwingR,p.hindwingL}
+if p.body then
+ p.drive=p.flight.new()
+ p.panel=p.panels.new(p.kind,p.body,p.groups,p.stones)
+end
 for _,m in pieces do
  m.ship.Color=Color3.new(1,1,1)
- m.ship.TextureContent=Content.fromObject(pieces[1].img)
+ m.ship.TextureContent=Content.fromObject((m==p.stones and m or pieces[1]).img)
  m.ship.Transparency=1 m.ship.Parent=folder
 end
 local hidden={}
@@ -82,14 +86,29 @@ local function step(dt)
    end
   end
  elseif next(hidden) then restore() end
- for i,m in pieces do
-  m.ship.Transparency=visible and (i==1 and 0 or .4) or 1
+ if p.panel then
+  folder.Parent=visible and workspace or nil
   if visible then
-   -- Place the game trail at the stern below the deck, or at the stinger.
-   local height = if p.pirate then .064 else .08333334
-   local aft = if p.pirate then .92644483-.486667 else .49814815
-   m.ship.CFrame=root.CFrame*C(0,-height*16.83,root.Size.Z/2-aft*16.83)
+   p.flight.sample(p.drive,root.CFrame,dt,state=="FLYING" or state=="TAKEOFF")
+   local height=({rocket=.04,pixel=.04,ufo=.006,mech=.06,crystal=.005})[p.kind]
+   local frame=root.CFrame*C(0,-height*16.83,root.Size.Z/2-8.38)
+   frame=p.panels.step(p.panel,p.drive,frame,dt)
+   for _,m in pieces do m.ship.Transparency=0 m.ship.CFrame=frame end
   end
+ else
+  for i,m in pieces do
+   m.ship.Transparency=visible and (i==1 and 0 or .4) or 1
+   if visible then
+    -- Place the game trail at the stern below the deck, or at the stinger.
+    local height = if p.pirate then .064 else .08333334
+    local aft = if p.pirate then .92644483-.486667 else .49814815
+    m.ship.CFrame=root.CFrame*C(0,-height*16.83,root.Size.Z/2-aft*16.83)
+   end
+  end
+ end
+ if p.beat and visible then
+  p.flight.sample(p.beat,root.CFrame,dt,state=="FLYING" or state=="TAKEOFF")
+  p.flight.bee(p.beat,p,p.bee.ship.CFrame,16.83,dt)
  end
  if p.cloth and visible then p.motion.step(p.cloth,root.CFrame,dt,state=="FLYING" or state=="TAKEOFF") end
  if visible and state=="FLYING" and mode>0 then
@@ -106,8 +125,9 @@ local function step(dt)
  end
  p.status={state=state,mode=mode,trail=player:GetAttribute("DevTrail")}
 end
-rs:BindToRenderStep("SkinTrailLocalReview",Enum.RenderPriority.Last.Value-1,function(dt)
+local function update(dt)
  local ok,err=pcall(step,dt)
  if not ok then p.error=tostring(err) end
-end)
+end
+rs:BindToRenderStep("SkinTrailLocalReview",Enum.RenderPriority.Last.Value-1,update)
 return "ready"

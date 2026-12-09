@@ -1,6 +1,7 @@
 -- The motion sheets were projected over one complete hull in the approved Blender previews.
 -- Decal maps are cloned from SkinLooks because their glow images require authoring permissions.
 local Motion = {}
+local Hull = require(script.Parent.HullMotion)
 local worn = {}
 local UP, DOWN = Enum.NormalId.Top, Enum.NormalId.Bottom
 
@@ -251,10 +252,12 @@ function Motion.wear(model, id, body, shape, layers, preview)
 	else
 		return
 	end
+	if id=="race_car" or id=="shark_jet" then Hull.new(w,box) end
 	worn[model] = w
 end
 
 function Motion.clear(model)
+	if worn[model] and worn[model].drive then Hull.clear(worn[model]) end
 	worn[model] = nil
 end
 
@@ -295,18 +298,19 @@ end
 function Motion.step(now, eye, near)
 	for model, w in worn do
 		if not model.Parent or not w.body.Parent then
-			worn[model] = nil
+			Motion.clear(model)
 		elseif w.preview or (w.body.Position - eye).Magnitude <= near then
 			local t = now-w.start
 			local dt = w.last and math.min(.1,now-w.last) or 0
 			w.last = now
 			if w.frames then flipbook(w,t) end
-			if w.id == "shark_jet" then
-				breach(w,t,dt)
-			elseif w.id == "race_car" then
-				local sweep = math.min(t%2,1)*2.05-.45
-				w.top.Transparency = 0
-				w.top.UVOffset = Vector2.new(0,.5+(sweep-w.tail)/.7)
+			if w.drive then
+				if w.preview then
+					local view = model:FindFirstAncestorWhichIsA("ViewportFrame")
+					if view and not visible(view) then Hull.sleep(w) continue end
+				end
+				Hull.step(w,model,dt)
+				if w.id=="shark_jet" then breach(w,t,dt) end
 			elseif w.id == "stealth" then
 				local strength = 1.5+.36*math.sin(t*math.pi/2)
 				w.top.EmissiveStrength, w.bottom.EmissiveStrength = strength, strength
@@ -315,6 +319,7 @@ function Motion.step(now, eye, near)
 			end
 		elseif w.last then
 			w.last = nil
+			if w.drive then Hull.sleep(w) end
 			if w.jets then
 				for _,jet in w.jets do clearPop(jet) end
 				w.nextPop,w.double = nil,nil

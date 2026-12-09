@@ -4,6 +4,8 @@ Hard-won rules from building this game. Each one cost real time (or, once, Alan'
 Claude's private memory on 2026-10-15 so everyone working on the game can see them. Add a lesson when the same
 mistake would be easy to make twice.
 
+**Release inactive editable art (2026-12-09).** The moving skins worked individually in Studio. Keeping several invisible models beside the hangar previews exhausted the client's editable memory. Both mesh and image creation could then return nil. Keep the packed source for a review switch, destroy the old editable objects and build only the selected look. Check several switches in the same Play session.
+
 ## Emotes on real bodies
 - **Look at a sitting pose from the side on Alan's own avatar before changing how it sits** (2026-11-25, Nap: two
   guessed fixes failed in his Play). Measure where the body really is: rays cast up at the avatar (`workspace:Raycast`

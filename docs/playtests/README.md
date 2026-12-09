@@ -3,6 +3,8 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-09 Moving hulls, Studio checks before Alan's review](2026-12-09-moving-hulls.md)
+
 - [2026-12-09 Bots at level 4 felt easy; room life pass 1 looks good](2026-12-09-bot-skill-and-room-life.md)
 - [2026-12-09 Bumblebee and Pirate trails approved](2026-12-09-continuous-wakes.md)
 - [2026-12-07 The three boosters in Play: the white streak behind a boosting plane goes; effects and sounds must last the whole hold; an airstream for the camera wanted](2026-12-07-boosters-in-play-effects-and-sounds.md)
