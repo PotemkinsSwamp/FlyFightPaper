@@ -600,6 +600,11 @@
   rigid flowers per stage with origins at the wing tabs, inner pair 34.5% and outer pair 57% out along the half-span.
   `.planning/skins/crane/gun/stem/` (page `blossoms-for-alan.jpg`, notes `notes.md`). From the chase camera the wing
   hides part of each flower. Not uploaded.
+- **Every skin gets its own matching trail (Alan, 2026-12-09):** "we need to make trails for every skin." Until now only
+  six Rares and the Legendaries and Mythicals had one; the five plain trails (Chalk Dust, Confetti, Music Notes, Mini
+  Planes, Gold Stars) matched no skin. Still to make: 16 Commons, 6 Rares (Lava, Comic Book, Treasure Map, Cherry
+  Blossom, Chrome, Graffiti), 4 Legendaries (Rocket, Bumblebee, Mech, Pirate), 4 Mythicals (Pixel Invader, UFO,
+  Crystal Jet, Phantom): 30 trails. The plain five stay as extras.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
