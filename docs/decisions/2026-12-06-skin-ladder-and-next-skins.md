@@ -745,6 +745,19 @@
   beats, Claude's, his to reverse: the beats said "tiny" flecks, but tiny ones left the shot invisible in flight (seen
   on film), so they are paper slivers about a third of a stud long in white and the Crane's blues, not lit. Built in
   the FlightTest copy. **Alan flew the second try: "its good except when I put a large weapon it doesn't make the flower bigger"**; the size steps were widened the same day and **he approved them ("Yes, sizes are good"): the Crane's flower and shot are done.** He then asked for it in the First Fold place before the handoff ("before i handoff you need to upload the files into the working copy"): its six scripts were already there, carried in by that place's Rojo link; not flown there, and no new save to Roblox.
+- **The Pixel Invader's gun and shot: ten beats (Alan, 2026-12-09: "Yes, build it").** Magenta and white only, as the
+  concept draws the shots; cyan and yellow stay with the Pixel Burst trail. The gun: (1) the cube's screen is off at
+  rest, a dim magenta square; (2) it snaps on, white in a magenta frame, as the first shot leaves, no fade; (3) it stays
+  lit while firing and snaps off half a second after; (4) the weapon's weight is the cube's size, 0.5, 0.75, 1. The
+  shot: (5) four small magenta squares jump out of the screen in a plus and blink off within a tenth of a second, on
+  the gun; (6) one square pixel, white with a magenta edge, as wide as the real shot, never spinning; (7) three smaller
+  squares behind it in a dotted line with clear gaps, each a deeper magenta; (8) small flat magenta and white squares
+  shed along the path, carried at the plane's speed, blinking off after a third of a second; (9) out of range it
+  breaks into four quarter-size squares that step outward once and blink off; (10) on a hit only, a square ring of
+  eight steps outward twice, like an old arcade explosion. Nothing fades or splits: those are the trail's. Claude's
+  pick, in the same yes: a small magenta square on the cube's back face that lights with the screen, since the screen
+  faces forward (the cube is now 36 triangles). Built in code the same day; the skin and the cube are exported for
+  upload (`.planning/skins/pixel-invader/roblox/`). **Not yet seen in Play, not uploaded, not flown.**
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
