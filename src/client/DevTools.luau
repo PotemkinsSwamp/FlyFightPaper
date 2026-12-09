@@ -54,7 +54,7 @@ function DevTools.menu()
 	for id in require(Root.Generated.Trails).trails do table.insert(trailIds, id) end
 	table.sort(trailIds)
 	local loudness -- the "Booster loudness" panel (made below, once the menu's own pieces exist)
-	local ROOM_MOVES, roomMove = { "look", "tap", "foot", "shrug", "scratch", "chin" }, 0
+	local ROOM_MOVES, roomMove = { "look", "tap", "foot", "shrug", "scratch", "chin", "pump", "slump" }, 0
 	local CATEGORIES = {
 		{ "Match", {
 			{ "Fold cam (a bot folds you)", function() round("devFoldMe") end, close = true },
