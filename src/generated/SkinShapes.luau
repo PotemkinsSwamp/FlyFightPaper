@@ -75,7 +75,7 @@ return JSONTypes.map({
                 }),
             }),
             ["gun"] = JSONTypes.map({
-                ["_comment"] = "The Dragon's themed gun (Alan 2026-12-09): hatchlings, the same dragon at a fifth of its size, flying under the wings where the guns usually hang (Alan, on first seeing them by the tail: 'under the wings where the weapons would usually be'), two a side, hovering just below the wing's underside, halfway along its chord. One model at three sizes by the weapon's weight (Claude's numbers: 0.75, 0.9, 1.05; at 1.05 two neighbours just touch). spots: by gun slot (1 left inner, 2 right inner, 3 left outer, 4 right outer), a point in the named piece's own mesh frame. centre: the model's box centre from that point; muzzle: where its shot is drawn leaving (inside the mouth: 'the flame projectiles should come from inside their mouths'); both in the model's own frame, as size is.",
+                ["_comment"] = "The Dragon's themed gun (Alan 2026-12-09): hatchlings, the same dragon at a fifth of its size, flying under the wings where the guns usually hang (Alan, on first seeing them by the tail: 'under the wings where the weapons would usually be'), two a side, hovering just below the wing's underside, halfway along its chord. One model at three sizes by the weapon's weight (Claude's numbers: 0.75, 0.9, 1.05; at 1.05 two neighbours just touch). spots: by gun slot (1 left inner, 2 right inner, 3 left outer, 4 right outer), a point in the named piece's own mesh frame. centre: the model's box centre from that point; muzzle: where its shot is drawn leaving (inside the mouth: 'the flame projectiles should come from inside their mouths'); both in the model's own frame, as size is. shot: the look of its drawn shot (fire: src/client/FireShot.luau).",
                 ["glow"] = JSONTypes.map({
                     ["strength"] = 0.8,
                     ["tint"] = JSONTypes.array({
@@ -147,6 +147,7 @@ return JSONTypes.map({
                     ["color"] = 122060984602109,
                     ["glow"] = 86927801367533,
                 }),
+                ["shot"] = "fire",
                 ["spots"] = JSONTypes.array({
                     [1] = JSONTypes.map({
                         ["at"] = JSONTypes.array({

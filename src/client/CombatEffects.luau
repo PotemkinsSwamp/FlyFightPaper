@@ -13,6 +13,7 @@ local NameLine=require(script.Parent.NameLine)
 local Audio=require(script.Parent.Audio)
 local ScorePopups=require(script.Parent.ScorePopups)
 local Motion=require(script.Parent.WeaponMotion)
+local FireShot=require(script.Parent.FireShot)
 local FlightState=require(script.Parent.FlightController).state
 local AimHelp=require(Root.Shared.AimHelp)
 local Touch=require(script.Parent.TouchControls)
@@ -74,6 +75,7 @@ function Effects.start(getPlane)
  end
  local function release(id)
   local shot=active[id];if not shot then return end
+  if shot.fire then FireShot.release(shot.fire,shot.last or shot.position) end -- a themed fire shot pops in sparks where it ends
   shot.part.Streak.Enabled=false;shot.part.Parent=nil;table.insert(pool[shot.part:GetAttribute("EffectKind")],shot.part);active[id]=nil;activeCount-=1
  end
  -- Paper shreds and dust puffs: a few pooled emitters moved to each impact and fired with Emit().
@@ -199,7 +201,8 @@ function Effects.start(getPlane)
   end
  end
  local SLIDE=15 -- studs over which a shot drawn from a moved (shape-skin) gun joins its real path
- local function drawShot(id,weapon,position,direction,speed,expires,time,enemy,fan)
+ -- shooter: the plane that fired, when known: a skin with its own shot (the Dragon's fire, FireShot) draws that instead.
+ local function drawShot(id,weapon,position,direction,speed,expires,time,enemy,fan,shooter)
   local part=acquire(weapon)
   if not part then return end
   -- Erasers are missiles: drawn big, with a smoke trail, so everyone can see one coming.
@@ -223,7 +226,10 @@ function Effects.start(getPlane)
   part.StreakEnd.Position=rotation:VectorToObjectSpace(Vector3.new(0,0,length))
   part.Streak.Color=ColorSequence.new(colors[weapon]);part.Streak.Enabled=true
   Audio.flight(part,weapon)
-  active[id]={part=part,position=position,direction=direction,speed=speed,expires=expires,time=time,homing=missile,ballistic=row and not missile and row or nil,flown=0,wobble=row and row.wobble_studs or 0,enemy=enemy,fan=fan}
+  local fire=FireShot.themed(shooter) and FireShot.new(math.max(2*(row and row.projectile_radius or .3),.5),shooter:FindFirstChild("Root")) or nil
+  part.LocalTransparencyModifier=fire and 1 or 0 -- the weapon's own shot hides under the fire (pooled: set every time)
+  if fire then part.Streak.Enabled=false end
+  active[id]={fire=fire,part=part,position=position,direction=direction,speed=speed,expires=expires,time=time,homing=missile,ballistic=row and not missile and row or nil,flown=0,wobble=row and row.wobble_studs or 0,enemy=enemy,fan=fan}
  end
  local function hostile(ownerId)
   local mine=workspace.Planes:FindFirstChild(myId);local other=workspace.Planes:FindFirstChild(ownerId)
@@ -238,7 +244,7 @@ function Effects.start(getPlane)
     if event.owner~=myId or event.weapon=="eraser" then
      if (event.lead or 1)==1 then Motion.fired(workspace.Planes:FindFirstChild(event.owner),event.slot) end
      local shooter=workspace.Planes:FindFirstChild(event.owner);local move=shooter and shooter:FindFirstChild("Root") and shooter:GetAttribute("SkinGunMove"..tostring(event.slot))
-     drawShot(event.id,event.weapon,event.position,event.direction,event.speed,event.expires,event.time,hostile(event.owner),event.fan)
+     drawShot(event.id,event.weapon,event.position,event.direction,event.speed,event.expires,event.time,hostile(event.owner),event.fan,shooter)
      if move and active[event.id] then active[event.id].slide=shooter.Root.CFrame:VectorToWorldSpace(move) end
     end
    elseif event.kind=="end" then
@@ -284,6 +290,7 @@ function Effects.start(getPlane)
     shot.last=position
     if shot.wobble and shot.wobble>0 then position+=CFrame.lookAt(Vector3.zero,shot.direction).RightVector*math.sin(elapsed*40)*shot.wobble end
     shot.part.CFrame=CFrame.lookAt(position,position+look)*(shot.part:GetAttribute("EffectRotation") or CFrame.identity)
+    if shot.fire then FireShot.place(shot.fire,position,look) end
    end
   end
  end)
@@ -409,7 +416,7 @@ function Effects.start(getPlane)
     last=at
    end
    if hitAfter then task.delay(hitAfter,burst,wallAt,2,2,.8) end
-   drawShot("local"..serial,weapon.id,position,direction,weapon.projectile_speed,now+(hitAfter or life),now,nil,fan)
+   drawShot("local"..serial,weapon.id,position,direction,weapon.projectile_speed,now+(hitAfter or life),now,nil,fan,plane)
    if move.Magnitude>0 and active["local"..serial] then active["local"..serial].slide=move end
   end
   local flash=acquire()
