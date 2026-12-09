@@ -2,7 +2,7 @@
 -- On this screen only, every frame, a few joints of each seated kid are turned a little on top of the sitting pose
 -- AvatarService froze them in. Two layers: always-on life (breathing, the head drifting, a new posture every so
 -- often) and moves on top that ease in and back out into it (watching their own plane, looking around, fidgets,
--- doodling on the desk, drawing on a sheet with a pencil, a fist pump or a slump when their plane folds or is folded).
+-- doodling and drawing on a sheet on the lap with a pencil, a fist pump or a slump when their plane folds or is folded).
 -- No clips: made in code, so it works on any R15 body and nothing is uploaded. Each kid has its own pace and timing
 -- from its pilot id. Studio: Dev > Room > Room life turns it off and on (player attribute DevRoomLifeOff), and
 -- Show a move makes every kid do one move now (DevRoomMove, DevRoomMoveAt).
@@ -15,21 +15,25 @@ local Arm = require(script.Parent.ArmBend)
 
 local Life = {}
 local TAU, rad = math.pi * 2, math.rad
-local USED = { "LowerTorso", "UpperTorso", "Head", "RightUpperArm", "LeftUpperArm", "RightLowerArm", "LeftLowerArm",
-	"RightHand", "LeftHand", "RightUpperLeg", "LeftUpperLeg", "RightLowerLeg", "LeftLowerLeg" }
--- How often each fidget is picked, and how long it lasts (seconds). `desk` ones need a hand to reach the desk.
+local USED = { "UpperTorso", "Head", "RightUpperArm", "LeftUpperArm", "RightLowerArm", "LeftLowerArm", "RightHand",
+	"LeftHand", "RightLowerLeg", "LeftLowerLeg" }
+-- How often each fidget is picked, and how long it lasts (seconds). `lap` ones need the sheet and the pencil: on the
+-- lap, not the desk (Alan 2026-12-09): the desk is a lean of 45 degrees away and the launch ramp fills it.
 local FIDGETS = {
 	{ kind = "tap", weight = 3, len = { 1.4, 2.6 } }, -- a hand drums on the leg
 	{ kind = "foot", weight = 3, len = { 3, 6 } }, -- a foot swings under the chair
 	{ kind = "shrug", weight = 2, len = { 1.8, 2.4 } }, -- both shoulders roll up and drop
 	{ kind = "scratch", weight = 1.5, len = { 3, 3.6 } }, -- a hand goes up and scratches the head
 	{ kind = "chin", weight = 1.5, len = { 7, 13 } }, -- leans in, chin on a hand
+	{ kind = "doodle", weight = 3, len = { 3.8, 4.8 }, lap = true }, -- hunches over a sheet on the lap: one short burst
+	{ kind = "draw", weight = 1.5, len = { 10, 16 }, lap = true }, -- the same, longer: bursts, looks up at their plane
 }
 local REACTIONS = { pump = 1.5, slump = 4.1 } -- their plane folded someone / was folded: how long each lasts
 local REACT_AFTER = 0.3 -- what they were doing lets go over this long, then the reaction starts
-local HIPS = 0.45 -- how much of a lean over the desk is at the hips; the rest is at the waist
+local HUNCH = rad(14) -- over the sheet
 -- Studs; every kid is scaled to the same height (avatars.standing_height_studs, 140).
-local EDGE, GRIP, PENCIL, SHEET = 10, 8, 26, Vector3.new(28, 0.4, 38)
+-- The pencil is a jumbo one: a true-size pencil is lost inside a Roblox fist.
+local PENCIL, SHEET = 46, Vector3.new(46, 0.6, 32)
 local PAPER = Color3.fromRGB(246, 243, 232)
 local kids = {} -- [seated model] = its state, or false for a body this can't pose
 local restOf = setmetatable({}, { __mode = "k" }) -- [joint] = its turn in the plain sitting pose
@@ -54,12 +58,8 @@ local function setup(model)
 	for _, name in USED do if not parts[name] then return false end end
 	local id, seed = tostring(model:GetAttribute("PilotId") or model.Name), 7
 	for i = 1, #id do seed = (seed * 31 + string.byte(id, i)) % 2147483647 end
-	local r, now, desk = Random.new(seed), os.clock(), nil
-	for _, part in model.Parent:GetChildren() do -- their own desk top: the nearest one
-		if part:IsA("BasePart") and part.Name:match("^Desk%a+%d+$")
-			and (not desk or (part.Position - model:GetPivot().Position).Magnitude < (desk.Position - model:GetPivot().Position).Magnitude) then desk = part end
-	end
-	return { model = model, id = id, joints = joints, at = at, parts = parts, r = r, wrote = {}, weight = 0, desk = desk,
+	local r, now = Random.new(seed), os.clock()
+	return { model = model, id = id, joints = joints, at = at, parts = parts, r = r, wrote = {}, weight = 0,
 		pace = r:NextNumber(0.8, 1.25), restless = r:NextNumber(0, 1), seed = r:NextNumber(0, 1000),
 		posture = { pitch = 0, roll = 0, yaw = 0 }, from = { pitch = 0, roll = 0, yaw = 0 }, to = { pitch = 0, roll = 0, yaw = 0 },
 		shiftT0 = now - 10, shiftAt = now + r:NextNumber(0.5, 5),
@@ -67,31 +67,32 @@ local function setup(model)
 		fidgetAt = now + r:NextNumber(1, 6) }
 end
 
--- Where a hand reaching from `from` rests on the kid's desk top: the nearest point, a little in from the edge.
-local function deskSpot(k, from)
-	local cf, half = k.desk.CFrame, k.desk.Size / 2
-	local p = cf:PointToObjectSpace(from)
-	return cf * Vector3.new(math.clamp(p.X, EDGE - half.X, half.X - EDGE), half.Y, math.clamp(p.Z, EDGE - half.Z, half.Z - EDGE))
+-- The middle of the kid's lap, on top of the thighs, and which way the kid faces; nothing for a body with no thighs.
+local function lapOf(k)
+	local P = k.parts
+	local one, two = P.RightUpperLeg, P.LeftUpperLeg
+	if not (one and two) then return end
+	local a, b = k.at(one).Position, k.at(two).Position
+	local look = (k.at(P.UpperTorso).LookVector * Vector3.new(1, 0, 1)).Unit
+	local top = math.max(a.Y, b.Y) + math.min(one.Size.X, one.Size.Z) / 2
+	return Vector3.new((a.X + b.X) / 2, top, (a.Z + b.Z) / 2) + look * 6, look, look:Cross(Vector3.yAxis)
 end
 
--- How far this body must lean for a hand to rest on its desk; false when its arms can't get there (long body,
--- short arms: that kid never doodles). Read once, from the plain sitting pose.
-local function leanFor(k)
-	if not k.desk then return false end
+-- How high a hand's middle sits over what it rests on: these hands are long, and point down at the lap.
+local function over(hand) return math.max(8, hand.Size.Y * 0.4) end
+
+-- Whether this body's hand gets down to its lap once it hunches (long body, short arms: that kid never draws).
+-- Read once, from the plain sitting pose.
+local function reaches(k)
 	local P, J = k.parts, k.joints
+	local lap = lapOf(k)
+	if not lap then return false end
 	local upper, lower = P.RightUpperArm, P.RightLowerArm
-	local across = k.at(P.UpperTorso).RightVector
 	local shoulder = (k.at(J[upper].parent) * J[upper].c0).Position
 	local elbow = (k.at(upper) * J[lower].c0).Position
-	local arm = ((elbow - shoulder).Magnitude + (k.at(P.RightHand).Position - elbow).Magnitude) * 0.96
-	local hip = (k.at(J[P.LowerTorso].parent) * J[P.LowerTorso].c0).Position
 	local waist = (k.at(J[P.UpperTorso].parent) * J[P.UpperTorso].c0).Position
-	for degrees = 12, 45, 3 do
-		local a = rad(degrees)
-		local bent = hip + CFrame.fromAxisAngle(across, -a * HIPS) * (waist + CFrame.fromAxisAngle(across, -a * (1 - HIPS)) * (shoulder - waist) - hip)
-		if (deskSpot(k, bent) + Vector3.yAxis * GRIP - bent).Magnitude + 6 <= arm then return a end
-	end
-	return false
+	local bent = waist + CFrame.fromAxisAngle(k.at(P.UpperTorso).RightVector, -HUNCH) * (shoulder - waist)
+	return (lap + Vector3.yAxis * over(P.RightHand) - bent).Magnitude + 8 <= ((elbow - shoulder).Magnitude + (k.at(P.RightHand).Position - elbow).Magnitude) * 0.97
 end
 
 local function drop(k) -- the sheet and the pencil go away
@@ -107,7 +108,7 @@ local function step(k, planes, now, dt, on, show, showAt)
 		local t = j.Transform
 		if not (k.wrote[j] and t:FuzzyEq(k.wrote[j], 1e-5)) then restOf[j] = t end
 	end
-	if k.lean == nil then k.lean = leanFor(k) end
+	if k.lap == nil then k.lap = reaches(k) end
 	k.weight = math.clamp(k.weight + (on and dt or -dt) * 1.5, 0, 1)
 	local w = k.weight
 	local size = P.UpperTorso.Size.Y
@@ -178,7 +179,7 @@ local function step(k, planes, now, dt, on, show, showAt)
 	end
 	if f and now >= f.t0 + f.len then k.fidget, f = nil, nil; k.fidgetAt = now + r:NextNumber(2, 7) / (0.6 + k.restless) end
 	if not f and now >= k.fidgetAt and not k.react then
-		local function can(each) return not each.desk or k.lean and (not each.pencil or pencil) end
+		local function can(each) return not each.lap or k.lap and pencil end
 		local total = 0
 		for _, each in FIDGETS do if can(each) then total += each.weight end end
 		local pick = r:NextNumber() * total
@@ -200,20 +201,17 @@ local function step(k, planes, now, dt, on, show, showAt)
 	local tap = amount("tap", 0.25) * math.max(0, math.sin(t * TAU * 4))
 	local foot = amount("foot", 0.6) * math.sin(t * TAU * 1.15)
 	local shrug, scratch, chin = amount("shrug", 0.7), amount("scratch", 0.7), amount("chin", 1.1)
-	local doodle, draw = amount("doodle", 0.9), amount("draw", 1.2)
+	local draw = amount("doodle", 0.9) + amount("draw", 1.2)
 	local pump, slump = amount("pump", 0.3, 0.45), amount("slump", 0.6, 1.5)
 	local sign = f and f.side == "Left" and -1 or 1
-	-- At the desk: `write` is the hand working. Drawing comes in bursts with a still moment between, and in every
-	-- other still moment the head comes up for a look at their plane (`glance`).
-	local desk, write, glance = math.max(doodle, draw), doodle * doodle, 0
-	if draw > 0 then
-		local beat = (t * k.pace) % 3.2
-		write = draw * smooth(beat / 0.25) * smooth((2.3 - beat) / 0.25)
-		glance = math.floor(t * k.pace / 3.2) % 2 == 1 and smooth((beat - 2.3) / 0.3) * smooth((3.2 - beat) / 0.3) or 0
-	end
-	local lean = ((k.lean or 0) + rad(4) * draw) * desk
-	local down = desk * (1 - glance) -- the head on the hand
-	local away = math.max(desk * (1 - 0.85 * glance), slump) -- the head not on the plane or the room
+	-- On the lap: `write` is the hand working, in bursts with a still moment between; in every other still moment
+	-- of a long drawing the head comes up for a look at their plane (`glance`).
+	local beat = (t * k.pace) % 3.2
+	local write = draw * smooth(beat / 0.25) * smooth((2.3 - beat) / 0.25)
+	local glance = draw > 0 and math.floor(t * k.pace / 3.2) % 2 == 1 and smooth((beat - 2.3) / 0.3) * smooth((3.2 - beat) / 0.3) or 0
+	local hunch = HUNCH * draw
+	local down = draw * (1 - glance) -- the head on the hand
+	local away = math.max(draw * (1 - 0.85 * glance), slump) -- the head not on the plane or the room
 
 	-- The turns, each on top of the sitting pose; `up` lifts a part along its parent.
 	local function turn(name, up, rx, ry, rz)
@@ -221,23 +219,21 @@ local function step(k, planes, now, dt, on, show, showAt)
 		local made = CFrame.new(0, up * w, 0) * restOf[j] * CFrame.fromOrientation(rx * w, ry * w, rz * w)
 		j.Transform, k.wrote[j] = made, made
 	end
-	turn("LowerTorso", 0, -lean * HIPS, 0, 0)
 	turn("UpperTorso", size * (0.03 * breath + 0.03 * pump - 0.03 * slump),
-		k.posture.pitch + rad(2) * breath + rad(3) * shrug - rad(13) * chin - lean * (1 - HIPS) + rad(5) * pump - rad(15) * slump,
+		k.posture.pitch + rad(2) * breath + rad(3) * shrug - rad(13) * chin - hunch + rad(5) * pump - rad(15) * slump,
 		k.posture.yaw + yaw * 0.25 * (1 - away), k.posture.roll)
-	turn("Head", 0, pitch * (1 - away) + driftPitch - rad(1.5) * breath + rad(7) * chin - rad(10) * down + lean * glance + rad(8) * pump - rad(24) * slump,
+	turn("Head", 0, pitch * (1 - away) + driftPitch - rad(1.5) * breath + rad(7) * chin - rad(22) * down + hunch * glance + rad(8) * pump - rad(24) * slump,
 		yaw * 0.75 * (1 - away) + driftYaw - sign * rad(8) * down, driftRoll - sign * rad(7) * scratch)
 	for _, side in { "Left", "Right" } do
 		local mine = f and f.side == side
 		turn(side .. "UpperArm", size * (0.025 * breath + 0.09 * shrug - 0.04 * slump), 0, 0, 0)
 		turn(side .. "LowerArm", 0, 0, 0, 0)
 		turn(side .. "Hand", 0, mine and rad(-16) * tap or 0, 0, 0)
-		turn(side .. "UpperLeg", 0, lean * HIPS, 0, 0) -- the legs stay on the chair while the hips lean
 		turn(side .. "LowerLeg", 0, mine and rad(15) * foot or 0, 0, 0)
 	end
 
-	-- A hand put on a point, on any body (ArmBend): on the head, under the chin, up for a pump, or on the desk.
-	local reach = math.max(scratch, chin, pump, desk) * w
+	-- A hand put on a point, on any body (ArmBend): on the head, under the chin, up for a pump, or on the lap.
+	local reach = math.max(scratch, chin, pump, draw) * w
 	if reach <= 0 then drop(k); return end
 	local head, torso, hs = k.at(P.Head), k.at(P.UpperTorso), P.Head.Size
 	local function place(side, target, pole)
@@ -257,36 +253,32 @@ local function step(k, planes, now, dt, on, show, showAt)
 		place(f.side, shoulder + torso.UpVector * size * (0.45 - 0.4 * pull) + torso.RightVector * sign * size * 0.15 + torso.LookVector * size * (0.5 - 0.15 * pull),
 			shoulder - torso.UpVector * size * 2 - torso.LookVector * size)
 	end
-	if desk <= 0 then drop(k); return end
-	-- On the desk: the working hand scribbles, the other rests beside it.
-	local look = (torso.LookVector * Vector3.new(1, 0, 1)).Unit
-	local right = look:Cross(Vector3.yAxis)
-	local hand, other = P[f.side .. "Hand"], f.side == "Left" and "Right" or "Left"
-	local flat = math.min(hand.Size.X, hand.Size.Y, hand.Size.Z) * 0.35
-	local spot = deskSpot(k, shoulder - right * sign * 6)
-	local tt = t * k.pace
-	local stroke = draw > 0 and right * (6 * math.sin(tt * TAU * 1.9) + 4 * math.sin(tt * TAU / 7)) + look * 4 * math.sin(tt * TAU * 2.7 + 1)
-		or right * 3 * math.sin(t * TAU * 3.3) + look * 2 * math.sin(t * TAU * 4.7 + 1)
-	place(f.side, spot + Vector3.yAxis * (draw > 0 and math.max(flat, GRIP) or flat) + stroke * write, shoulder + right * sign * size * 2 - Vector3.yAxis * size)
-	local far = k.at(P[other .. "UpperArm"]).Position
-	place(other, deskSpot(k, far + right * sign * 2) + Vector3.yAxis * flat, far - right * sign * size * 2 - Vector3.yAxis * size)
 	if draw <= 0 then drop(k); return end
-	-- The sheet lies where the hand first lands; the pencil goes through the hand, its tip down on the paper.
+	-- On the lap: a sheet across the thighs, one hand on its edge, the other drawing; the pencil goes through
+	-- that hand, its tip down on the paper.
+	local lap, look, right = lapOf(k)
+	local hand, other = P[f.side .. "Hand"], f.side == "Left" and "Right" or "Left"
+	local tt = t * k.pace
+	local stroke = right * (5 * math.sin(tt * TAU * 1.9) + 3 * math.sin(tt * TAU / 7)) + look * 3 * math.sin(tt * TAU * 2.7 + 1)
+	local grip = over(hand)
+	place(f.side, lap + right * sign * 6 + Vector3.yAxis * grip + stroke * write, shoulder + right * sign * size * 2 - Vector3.yAxis * size)
+	local far = k.at(P[other .. "UpperArm"]).Position
+	place(other, lap - right * sign * 19 + look * 3 + Vector3.yAxis * grip, far - right * sign * size * 2 - Vector3.yAxis * size)
 	if not k.props then
 		local sheet, pen = Instance.new("Part"), pencil:Clone()
 		sheet.Name, sheet.Size, sheet.Color, sheet.Material = "RoomLifeSheet", SHEET, PAPER, Enum.Material.SmoothPlastic
-		sheet.CFrame = CFrame.lookAt(spot, spot + look) * CFrame.new(-sign * 6, SHEET.Y / 2, 5 - SHEET.Z / 2) * CFrame.Angles(0, rad(-10) * sign, 0)
-		pen.Name, pen.Size = "RoomLifePencil", pencil.Size * (PENCIL / pencil.Size.Y)
+		sheet.CFrame = CFrame.lookAt(lap, lap + look) * CFrame.new(0, SHEET.Y / 2, 0) * CFrame.Angles(0, rad(-8) * sign, 0)
+		pen.Name, pen.Size, pen.Color = "RoomLifePencil", pencil.Size * (PENCIL / pencil.Size.Y), Color3.new(1, 1, 1)
 		for _, part in { sheet, pen } do
 			part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.Transparency = true, false, false, false, 1
 			part.Parent = folder
 		end
 		k.props = { sheet = sheet, pen = pen }
 	end
-	local along = (look * 5 - right * sign * 3 - Vector3.yAxis * GRIP).Unit -- from the hand down to the tip
+	local along = (look * 0.3 - right * sign * 0.8 - Vector3.yAxis).Unit -- from the hand down to the tip: the top leans out, away from the face
 	local seen = 1 - smooth((draw - 0.3) / 0.4) * w
 	k.props.sheet.Transparency, k.props.pen.Transparency = seen, seen
-	k.props.pen.CFrame = CFrame.fromMatrix(k.at(hand).Position + along * (GRIP * 1.24 - PENCIL / 2), along:Cross(Vector3.yAxis).Unit, along) -- the mesh's tip is its +Y end
+	k.props.pen.CFrame = CFrame.fromMatrix(k.at(hand).Position + along * (grip / -along.Y - PENCIL / 2), along:Cross(Vector3.yAxis).Unit, along) -- the mesh's tip is its +Y end
 end
 
 function Life.start()

@@ -5,11 +5,15 @@
 layer, the fidgets, looking around and watching their own plane. **Alan in his own Play, 2026-12-09: "looks good"**
 ([playtest](../playtests/2026-12-09-bot-skill-and-room-life.md)). The hand tap is on the leg (the sitting pose hangs the
 hands at the sides; the desk comes with doodling). The frame-rate cost was not measured cleanly (his game was running
-beside the test copy). **Pass 2, 2026-12-09 (Alan's go):** the fist pump and the slump are built and seen once in my own Play, not yet
-by Alan. **Doodling and drawing on the desk do not fit the room as written** (measured in Play): the desk edge is
-about 65 studs in front of a kid's shoulder and a typical arm is 46, so the hand only lands with a 45-degree lean,
-and each kid's launch ramp fills the desk right in front of them. Their code is in `RoomLife.luau` but switched
-off (no row in `FIDGETS`); waiting on Alan's pick of where the kid draws instead. Before the beta ([before-the-beta decision](2026-12-07-before-the-beta-engagement.md)).
+beside the test copy). **Pass 2 built 2026-12-09 on Alan's go**, seen in my own Play, not yet by Alan: the fist pump and the slump
+(a third of a second after a fold, cutting into whatever the kid was doing), and doodling and drawing **on the lap,
+not the desk** (Alan's pick, 2026-12-09: "on the lap"). The desk did not fit the room, measured in Play: its edge is
+about 65 studs in front of a kid's shoulder and a typical arm is 46, so the hand only lands with a 45-degree lean, and
+each kid's launch ramp fills the desk right in front of them. So a sheet lies across the thighs, the kid hunches with
+the head down, one hand holds the sheet and the other draws with a jumbo pencil (a true-size one is lost inside a
+Roblox fist); a doodle is one short burst, a drawing 10-16 s of bursts with looks up at their plane. 9 of the 12 bot
+bodies can reach their lap; the other 3 never draw. Frame time 16.67 ms with room life on and off (12 kids).
+Before the beta ([before-the-beta decision](2026-12-07-before-the-beta-engagement.md)).
 
 ## Decision
 - **Every seated kid, players' and bots' alike, and your own, is always moving.** Alan: "They should never be sitting
