@@ -22,10 +22,12 @@ Alan approved Graffiti on 2026-12-09 in the [player view](graffiti-chase.png) an
 
 ## Repeat in Studio
 
-Treasure Path is awaiting review in the [player view](map-chase.png) and [detail](map-detail.png). The [concept](../../concepts/map_path.png) uses a winding ink route over parchment dust. The thin dashes and original red X marks follow one spiral around the dust. The pattern turns once every ten seconds. See the [side view](map-side.png).
+Alan approved Treasure Path on 2026-12-09 in the [player view](map-chase.png) and [detail](map-detail.png). The [concept](../../concepts/map_path.png) uses a winding ink route over parchment dust. The thin dashes and original red X marks follow one spiral around the dust. The pattern turns once every ten seconds. See the [side view](map-side.png).
+
+Volcano is awaiting review in the [player view](lava-chase.png), [detail](lava-detail.png) and [side view](lava-side.png). The [concept](../../concepts/volcano.png) shows fire inside dark ash. The revised plume carries narrow hot streaks and throws pieces of glowing rock beyond the ash. Leave autopilot off for manual testing.
 
 Start private solo Play in FlyFightPaper. The preview launcher removes bots and stops replacements in this Play session only. Stop Play to restore normal matches. From the repo root run
 `python .planning/skins/trails/mythical-review/live/preview.py ufo STUDIO_ID`
-using the current FlyFightPaper Studio ID. Substitute pixel for Pixel Burst, crystal for Shard Dust, phantom for Spirit Wake, mech for Steam Bolts, bee for Pollen Bloom, pirate for Coin Spray, cherry for Cherry Petals, graffiti for Spray Paint or map for Treasure Path. Crystal, Phantom, Mech, Bumblebee and Pirate also need Blender to read their original assets. Requires the project Studio bridge, NumPy and Pillow. Launch normally. J cycles player, close and side views, plus a rigging close-up for Pirate. F7 toggles the existing Studio autopilot.
+using the current FlyFightPaper Studio ID. Substitute pixel for Pixel Burst, crystal for Shard Dust, phantom for Spirit Wake, mech for Steam Bolts, bee for Pollen Bloom, pirate for Coin Spray, cherry for Cherry Petals, graffiti for Spray Paint, map for Treasure Path or lava for Volcano. Crystal, Phantom, Mech, Bumblebee and Pirate also need Blender to read their original assets. Requires the project Studio bridge, NumPy and Pillow. Launch normally. J cycles player, close and side views, plus a rigging close-up for Pirate. F7 toggles the existing Studio autopilot.
 
 Only the local Play client changes. Stop clears the preview. These studies use the real skin mesh and colour map with approximate lighting, without the production material maps. They have no inventory integration or multiplayer performance sign-off. cow.json lists each Roblox block by name, colour, centre, size and rotations around Z and X in degrees. One cow width is 32 units. Check visibility, especially through the beam, before production.

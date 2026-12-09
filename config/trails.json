@@ -196,11 +196,9 @@
     },
     "map_path": {"effect": "map", "pieces": []},
     "volcano": {
+      "effect": "lava",
       "pieces": [
-        {"model": "soft", "look": "soft", "rate": 80, "life": [0.85, 1.0], "size": [2.2, 3.4], "shrink": 1.6, "vanish": 0.5, "spread": 0.6, "drift": 0.6, "spin": 20, "colors": [[46, 40, 38], [64, 52, 46], [36, 32, 32]]},
-        {"model": "soft", "look": "fire", "rate": 70, "life": [0.3, 0.6], "size": [1.2, 1.9], "shrink": 0.6, "vanish": 0.5, "spread": 0.4, "drift": 0.6, "spin": 30, "rainbow": 1, "colors": [[255, 200, 70], [255, 120, 26], [200, 50, 16]]},
-        {"model": "chip", "look": "incandescent", "rate": 13, "life": [0.6, 1.0], "size": [0.6, 1.1], "shrink": 0.6, "spread": 0.8, "drift": 2.6, "spin": 220, "rise": -5, "colors": [[255, 140, 30], [255, 96, 20]]},
-        {"model": "soft", "look": "fire", "rate": 110, "life": [0.4, 0.8], "size": [0.25, 0.5], "shrink": 0.4, "spread": 0.9, "drift": 2.4, "spin": 0, "rise": -3, "colors": [[255, 170, 50], [255, 110, 25]]}
+        {"model": "chip", "look": "incandescent", "travel": 0.46, "rate": 52, "life": [0.22, 0.56], "size": [0.08, 0.23], "shrink": 0.18, "spread": 1.8, "drift": 0, "spin": 145, "colors": [[255, 170, 45], [255, 83, 14], [243, 48, 9]]}
       ]
     },
     "dye_swirl": {

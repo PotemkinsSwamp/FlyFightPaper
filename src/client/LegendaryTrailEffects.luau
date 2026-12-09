@@ -342,6 +342,129 @@ local function paintSection(s, i, frame, k, now, width, fade)
 	end
 end
 
+-- A seamless moving ash texture breaks up the silhouette without emitting smoke balls.
+local ashImage
+local function ashMask(service)
+	if ashImage then return ashImage end
+	local size = Vector2.new(128, 384)
+	local image = service:CreateEditableImage({Size = size})
+	if not image then return nil end
+	local pixels = buffer.create(size.X*size.Y*4)
+	buffer.fill(pixels, 0, 255)
+	for y = 0, size.Y-1 do
+		local a = 2*math.pi*y/size.Y
+		for x = 0, size.X-1 do
+			local n, amp = 0, 1
+			for octave = 0, 3 do
+				local f = 2^octave
+				n += amp*math.noise(x*f/27, 2.4*f*math.cos(a), 2.4*f*math.sin(a))
+				amp *= 0.55
+			end
+			buffer.writeu8(pixels, 4*(y*size.X+x)+3, math.floor(255*smooth(0.56+n)))
+		end
+	end
+	image:WritePixelsBuffer(Vector2.zero, size, pixels)
+	ashImage = image
+	return image
+end
+
+local coal, ember, gold = Color3.fromRGB(16,15,19), Color3.fromRGB(255,65,9), Color3.fromRGB(255,189,44)
+local function lavaTint(k, weight)
+	local heat = (1-smooth(k/0.66))*weight^3
+	return coal:Lerp(ember, smooth(heat*1.6)):Lerp(gold, heat^4)
+end
+
+local function lavaSection(s, i, frame, k, now, fade)
+	local radius = (0.9 + 2.25*smooth(k*7) + 1.65*k)*s.lavaScale
+	local flow = 28*k-3.8*now
+	for layer, rows in s.slices do
+		local row = rows[i]
+		local a = layer*math.pi/PLANES + 0.42*math.sin(7*k-now)
+		local dir = Vector3.new(math.cos(a), math.sin(a), 0)
+		-- Broad overlapping sheets of soot share a continuous centre. Only
+		-- three carry fire, each along a winding seam that cools downstream.
+		local burning = layer%2 == 0
+		local billow = math.sin(flow+layer) + 0.45*math.sin(1.9*flow-layer)
+		local width = radius*(1+0.16*billow)
+		local drift = Vector3.new(math.sin(flow*0.63+layer),math.cos(0.81*flow-layer),0)
+		local shift = drift*width*(if burning then 0.36 else 0.19)
+		local heat = 0.84+0.16*math.sin(flow*1.7+layer*1.2)
+		for j = 1, #profile do
+			local u = (j-5)/4
+			local x = if burning and math.abs(u)==0.25 then u*0.48 else u
+			s.mesh:SetPosition(row[j], frame * (shift+dir*width*x))
+			if j == 5 and burning then
+				s.mesh:SetColor(row.tint[j], lavaTint(k, heat+0.28*(1-smooth(k/0.17))))
+			end
+			s.mesh:SetColorAlpha(row.tint[j], fade^0.44 * (1-u^4) * 0.94)
+			if s.mask then
+				s.mesh:SetUV(row.uv[j], Vector2.new(0.5+0.49*u, 1.8*k-(now*0.48 % 1)+layer*0.17))
+			end
+		end
+	end
+end
+
+local function cinderPart(s, name, material, tint, class)
+	local p = Instance.new(class or "Part")
+	p.Name, p.Material, p.Color = name, material, tint
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+	p.Transparency, p.Parent = 1, s.anchor
+	return p
+end
+
+local function meteorPoint(s, now, k, angle, reach)
+	local f = past(s, now-k*DURATION)
+	local arc = (1-(1-k)^9)*(1-k)*1.36*reach
+	return f * (Vector3.new(math.cos(angle)*arc, math.sin(angle)*arc-1.7*k*k, 0)*s.lavaScale)
+end
+
+local function meteors(s, now, eye)
+	local elapsed = now-s.start
+	local count = 16
+	for i = 1, count do
+		local q = s.rocks[i]
+		if not q then
+			q = {
+				crust = cinderPart(s, "Basalt", Enum.Material.Slate, coal, "WedgePart"),
+				cap = cinderPart(s, "Crust", Enum.Material.Slate, Color3.fromRGB(76,39,26), "CornerWedgePart"),
+				core = cinderPart(s, "Molten", Enum.Material.Neon, ember),
+				flame = makeBeam(s, "Fire", ColorSequence.new(ember,Color3.fromRGB(255,119,16)), NumberSequence.new(1)),
+			}
+			q.core.Shape = Enum.PartType.Ball
+			s.rocks[i] = q
+		end
+		local cycle = elapsed/2.65 + (i-1)/count + 0.016*math.sin(i*7)
+		local k = cycle%1
+		local seed = i*2.4 + math.floor(cycle)*1.71
+		local reach = 4.55 + 0.95*math.sin(seed*3)
+		local p = meteorPoint(s,now,k,seed,reach)
+		local opacity = smooth(k/0.05)*(1-smooth((k-0.55)/0.36))
+		if not s.previewSpeed then opacity *= smooth((elapsed-k*2.65)/0.08) end
+		if eye then opacity *= smooth(((p-eye).Magnitude-5)/10) end
+		if opacity < 0.005 then
+			q.crust.Transparency, q.cap.Transparency, q.core.Transparency = 1, 1, 1
+			hideStroke(q.flame)
+			continue
+		end
+		local tail = meteorPoint(s,now,math.max(0,k-0.046),seed,reach)
+		local size = (0.54+0.15*math.sin(seed*5))*(1-0.43*k)*s.lavaScale
+		local pose = CFrame.new(p)*CFrame.Angles(seed+4*k,6*k,seed)
+		-- Two broken pieces of crust leave the molten centre visible as the rock rolls.
+		q.crust.Size = Vector3.new(0.82,0.61,0.99)*size
+		q.cap.Size = Vector3.new(0.96,0.67,0.88)*size
+		q.core.Size = Vector3.one*0.79*size
+		q.crust.CFrame = pose*CFrame.new(0,-0.16*size,0)
+		q.cap.CFrame = pose*CFrame.new(0,0.22*size,0)*CFrame.Angles(math.pi,0.47,0.12)
+		q.core.CFrame = pose
+		q.crust.Transparency, q.cap.Transparency, q.core.Transparency = 1-opacity, 1-opacity, 1-opacity
+		stroke(q.flame,tail,p,0.01,size*0.70,1.35,1-opacity)
+		if q.flame.beam then
+			q.flame.beam.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0,1), NumberSequenceKeypoint.new(0.44,1-0.68*opacity), NumberSequenceKeypoint.new(1,1-opacity)})
+		end
+	end
+end
+
+
 local function buildSurface(s, first, last, foam)
 	local service = game:GetService("AssetService")
 	local mesh = assert(service:CreateEditableMesh(), "No editable mesh memory")
@@ -351,8 +474,8 @@ local function buildSurface(s, first, last, foam)
 		if ok then s.mask = mask end
 	else
 		s.mesh = mesh
-		if s.palette or s.route then
-			local ok, mask = pcall(paintMask, service)
+		if s.palette or s.route or s.rocks then
+			local ok, mask = pcall(if s.rocks then ashMask else paintMask, service)
 			if ok then s.mask = mask end
 		end
 	end
@@ -367,6 +490,8 @@ local function buildSurface(s, first, last, foam)
 				local tint = honey:Lerp(sun, weight)
 				if s.palette then
 					tint = s.palette[math.ceil(layer / 2)]
+				elseif s.rocks then
+					tint = coal:Lerp(Color3.fromRGB(54,48,51), (1-weight)*0.66)
 				elseif s.kind == "map" then
 					tint = Color3.fromRGB(222,151,72):Lerp(Color3.fromRGB(255,224,158),weight)
 				elseif s.kind == "blossom" then
@@ -408,7 +533,8 @@ local function buildSurface(s, first, last, foam)
 			part.Name, part.Material, part.Transparency = "PaintMist", Enum.Material.SmoothPlastic, 0.03
 			if s.mask then part.TextureContent = Content.fromObject(s.mask) end
 		end
-		if s.route then
+		if s.rocks then part.Name = "VolcanicAsh" end
+		if s.route or s.rocks then
 			part.Material = Enum.Material.SmoothPlastic
 			if s.mask then part.TextureContent = Content.fromObject(s.mask) end
 		end
@@ -441,7 +567,7 @@ function Effects.wakePoint(s, now, age)
 		local sway = 3.1 * smooth(k/0.24) * math.sin(14*k - now*1.1)
 		return f.Position + (f.RightVector*sway - f.UpVector*1.1*k)*scale, f, growth
 	end
-	if s.palette then return f.Position, f, growth end
+	if s.palette or s.rocks then return f.Position, f, growth end
 	if s.kind == "blossom" then
 		local k = age / DURATION
 		local sway = 1.15 * k * math.sin(2.1 * now - 6 * k)
@@ -588,6 +714,10 @@ local function volume(s, now, frame)
 		end
 		if s.volume then
 			local localFrame = frame:ToObjectSpace(CFrame.new(centre) * f.Rotation)
+			if s.rocks then
+				lavaSection(s,i,localFrame,k,now,fade)
+				continue
+			end
 			if s.palette then
 				paintSection(s, i, localFrame, k, now, radius, fade)
 				continue
@@ -653,7 +783,7 @@ local function startVolume(s)
 			end
 			continue
 		end
-		local colors = if s.route then ColorSequence.new(Color3.fromRGB(255,211,142)) elseif s.kind == "sea" then ColorSequence.new(sea, ocean) elseif s.kind == "blossom" then ColorSequence.new(blush:Lerp(WHITE, smooth((i-1)/STATIONS/0.78)), blush:Lerp(WHITE, smooth(i/STATIONS/0.78))) else ColorSequence.new(sun, honey)
+		local colors = if s.rocks then ColorSequence.new(lavaTint((i-1)/STATIONS,1),lavaTint(i/STATIONS,1)) elseif s.route then ColorSequence.new(Color3.fromRGB(255,211,142)) elseif s.kind == "sea" then ColorSequence.new(sea, ocean) elseif s.kind == "blossom" then ColorSequence.new(blush:Lerp(WHITE, smooth((i-1)/STATIONS/0.78)), blush:Lerp(WHITE, smooth(i/STATIONS/0.78))) else ColorSequence.new(sun, honey)
 		s.lines[i] = makeBeam(s, s.kind, colors, NumberSequence.new(1))
 	end
 end
@@ -675,7 +805,11 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette)
 		s.route, s.ink = {}, {dash = {}, cross = {}}
 		s.mapScale = if previewSpeed then math.min(1, previewSpeed * DURATION / 39) else 1
 	end
-	if s.route or kind == "pollen" or kind == "sea" or kind == "blossom" or s.palette then task.spawn(startVolume, s) end
+	if kind == "lava" then
+		s.rocks = {}
+		s.lavaScale = if previewSpeed then math.min(1, previewSpeed * DURATION / 39) else 1
+	end
+	if s.rocks or s.route or kind == "pollen" or kind == "sea" or kind == "blossom" or s.palette then task.spawn(startVolume, s) end
 	return s
 end
 
@@ -684,6 +818,9 @@ function Effects.step(s, now, frame, growth)
 	if s.kind == "shark_jet" then jaws(s, now)
 	elseif s.kind == "grinding_sparks" then sparks(s, now)
 	elseif s.kind == "cloak" then cloak(s, now)
+	elseif s.rocks then
+		volume(s,now,frame)
+		meteors(s,now,not s.previewSpeed and workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position)
 	elseif s.route or s.kind == "pollen" or s.kind == "sea" or s.kind == "blossom" or s.palette then volume(s, now, frame) end
 end
 

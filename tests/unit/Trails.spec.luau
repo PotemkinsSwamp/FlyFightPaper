@@ -113,6 +113,34 @@ function Spec.run()
 		assert(part.Transparency == 1)
 		part:Destroy()
 	end)
+	test("Volcano keeps the hot rocks close to the smoke and clears their tails", function()
+		local trail = Config.trails.volcano
+		assert(trail.effect == "lava" and #trail.pieces == 1 and trail.pieces[1].model == "chip")
+		local world = Instance.new("WorldModel")
+		local model = Instance.new("Model",world)
+		local body = Instance.new("Part",model)
+		body.Name, body.Size = "Root", Vector3.new(12,2,16)
+		local camera = Instance.new("Camera")
+		local preview = HangarPreview.new(world,model,"volcano")
+		local visible = 0
+		for _ = 1, 45 do
+			preview:step(1/30,camera)
+			for _, rock in preview.effect.rocks do
+				if rock.crust.Transparency < 0.8 then
+					local pos = preview.frame:PointToObjectSpace(rock.crust.Position)
+					assert(Vector2.new(pos.X,pos.Y).Magnitude < 6*preview.effect.lavaScale)
+					assert(rock.flame.line.Transparency < 1)
+					visible += 1
+				end
+			end
+		end
+		assert(visible > 0)
+		local rock = preview.effect.rocks[1]
+		preview:destroy()
+		assert(not rock.crust.Parent and not rock.flame.line.Parent)
+		camera:Destroy()
+		world:Destroy()
+	end)
 	test("Treasure Path uses moving ink on a continuous route and cleans up the preview", function()
 		assert(Config.trails.map_path.effect == "map" and Config.meshes.x_mark)
 		local world = Instance.new("WorldModel")

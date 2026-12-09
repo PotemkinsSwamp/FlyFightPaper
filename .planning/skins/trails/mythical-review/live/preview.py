@@ -63,9 +63,9 @@ end
 return "OK" """)
 
 skins=root/'.planning/skins'
-prints={'map':('treasure_map','map_path'),'cherry':('cherry_blossom','cherry_petals'),'graffiti':('graffiti','spray_paint')}
+prints={'lava':('lava','volcano'),'map':('treasure_map','map_path'),'cherry':('cherry_blossom','cherry_petals'),'graffiti':('graffiti','spray_paint')}
 if skin not in models and skin not in prints:
-    raise SystemExit('Choose pixel, ufo, crystal, phantom, mech, bee, pirate, cherry, graffiti or map')
+    raise SystemExit('Choose pixel, ufo, crystal, phantom, mech, bee, pirate, cherry, graffiti, map or lava')
 lu((here/'solo.lua').read_text(), 'Server')
 lu('if _G.PXTest and _G.PXTest.stop then _G.PXTest.stop() end; _G.PXTest={};return "OK"')
 if skin in prints:

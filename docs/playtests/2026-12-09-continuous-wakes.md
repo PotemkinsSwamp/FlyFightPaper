@@ -9,3 +9,5 @@ Alan also approved Pirate cloth motion in the local flight preview. Both sails r
 Alan approved Cherry Petals with more petals and a thicker pink-to-white haze attached to the printed tail opening. Keep the approved gradient.
 
 Alan approved Graffiti with five spray bands and matching drops in solo flight.
+
+Alan approved Treasure Path with the thin marks spiraling together around the dust. For Volcano he asked for heavier black ash with fire streaks and meteors emerging from it. The revised plume is waiting for his flight check. Before that revision, short solo samples measured about 15 FPS both at the desk and in flight. Full-match speed is still unknown.
