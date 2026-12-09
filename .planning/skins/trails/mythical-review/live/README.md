@@ -28,7 +28,7 @@ Alan approved Volcano on 2026-12-09 in the [player view](lava-chase.png), [detai
 
 Alan approved Tie-Dye on 2026-12-09 in the [player view](dye-chase.png), [detail](dye-detail.png) and [side view](dye-side.png). The [original concept](../../concepts/dye_swirl.png) evolved into two interlocking crystal lattices. They turn in opposite directions, with a more transparent outer layer. The preview uses the starter plane with its current match colours.
 
-Notebook Doodles is ready for Alan to review in the [player view](doodles-chase.png), [detail](doodles-detail.png) and [side view](doodles-side.png). Compared with the [concept](../../concepts/doodle_line.png), the pencil line bounces through a denser scatter of stars, hearts and curls.
+Notebook Doodles is ready for Alan to review in the [player view](doodles-chase.png), [detail](doodles-detail.png) and [side view](doodles-side.png). Compared with the [concept](../../concepts/doodle_line.png), two mirrored pencil spirals carry a denser scatter of stars, hearts and curls.
 
 Start private solo Play in FlyFightPaper. The preview launcher removes bots and stops replacements in this Play session only. Stop Play to restore normal matches. From the repo root run
 `python .planning/skins/trails/mythical-review/live/preview.py ufo STUDIO_ID`

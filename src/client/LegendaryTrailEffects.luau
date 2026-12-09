@@ -819,37 +819,28 @@ end
 local MARKS = 44
 local symbols = {"star","heart","star","curl","star","heart"}
 
--- Roll once per birth. Neighbouring bends share these same positions, even
--- while a turn carries the whole drawing around a corner.
+-- Keep each drawing stable as it travels along its stroke.
 local function mark(s,id)
 	local slot = id%(MARKS+12)
 	local m = s.marks[slot]
 	if m and m.id==id then return m end
 	local rng = Random.new(s.pencilSeed+id*7919)
-	local angle = id*0.57+rng:NextNumber(-0.51,0.51)
-	local radial = Vector3.new(math.cos(angle),0.83*math.sin(angle),0)
 	m = {
 		id=id, time=id+rng:NextNumber(0.02,0.98),
 		name=symbols[rng:NextInteger(1,#symbols)], tilt=rng:NextNumber(-1,1),
-		size=rng:NextNumber(1.19,1.96), radial=radial,
-		reach=rng:NextNumber(1.55,2.45),
+		size=rng:NextNumber(1.19,1.96), strand=rng:NextInteger(1,2),
 	}
 	s.marks[slot] = m
 	return m
 end
 
--- Visit the inside edge of every fourth drawing. Leave the others loose
--- around the stroke so the pencil never scribbles across the hollow centres.
-local function bend(s,t)
-	local id = math.floor(t/4)*4
-	if mark(s,id).time>t then id -= 4 end
-	local a,b = mark(s,id),mark(s,id+4)
-	local u = (t-a.time)/(b.time-a.time)
-	local start = a.radial*(a.reach-a.size*0.42)
-	local finish = b.radial*(b.reach-b.size*0.42)
-	local bow = Vector3.new(-a.radial.Y,a.radial.X,0)
-	return start:Lerp(finish,smooth(u))+bow*(0.6*math.sin(math.pi*u))
-		+Vector3.new(0.046*math.sin(5*t),0.039*math.cos(4*t),0)
+-- Reflect across the local vertical plane so the two spirals have opposite
+-- handedness even when the plane banks. Both keep the same pencil wobble.
+local function pencilWave(k,elapsed)
+	local angle = 21*k-2.35*elapsed
+	local radius = 1.85+0.19*math.sin(2.4*angle)
+	return radius*math.cos(angle)+0.045*math.sin(9*angle),
+		0.75*radius*math.sin(angle)+0.04*math.cos(7*angle)
 end
 
 local function pencil(s,now,frame,eye)
@@ -862,21 +853,27 @@ local function pencil(s,now,frame,eye)
 		if not s.previewSpeed then alpha *= smooth(((eye-p).Magnitude-4)/10) end
 		return alpha
 	end
-	local previous = frame.Position
-	for i,line in s.lines do
+	for _,points in s.strokePoints do points[0] = frame.Position end
+	for i = 1,#s.lines do
 		local k = duration*i/#s.lines
 		local f = past(s,now-k*DURATION)
-		local p = f*(bend(s,k*MARKS-phase)*scale*smooth(k/0.065))
-		local width = scale*(0.135+0.021*math.sin(41*k-3*elapsed))
-		local delta = p-previous
-		if delta.Magnitude>0.001 then
-			line.Size = Vector3.new(width,width,delta.Magnitude+width*0.38)
-			line.CFrame = CFrame.lookAlong((p+previous)*0.5,delta)
-			line.Transparency = 1-fade(p,k)
-		else
-			line.Transparency = 1
+		local x,y = pencilWave(k,elapsed)
+		local spread = scale*smooth(k/0.065)
+		local width = scale*(0.119+0.019*math.sin(41*k-3*elapsed))
+		for strand,points in s.strokePoints do
+			local line = if strand==1 then s.lines[i] else s.mirror[i]
+			local previous = points[i-1]
+			local p = f*Vector3.new((if strand==1 then x else -x)*spread,y*spread,0)
+			points[i] = p
+			local delta = p-previous
+			if delta.Magnitude>0.001 then
+				line.Size = Vector3.new(width,width,delta.Magnitude+width*0.38)
+				line.CFrame = CFrame.lookAlong((p+previous)*0.5,delta)
+				line.Transparency = 1-fade(p,k)
+			else
+				line.Transparency = 1
+			end
 		end
-		previous = p
 	end
 	for _,pool in s.drawings do pool.used = 0 end
 	local first = math.floor(-phase)
@@ -899,14 +896,19 @@ local function pencil(s,now,frame,eye)
 		end
 		local f = past(s,now-k*DURATION)
 		local pop = smooth(k/0.065)
-		local offset = m.radial*m.reach
-		if id%4~=0 then offset += bend(s,m.time)*0.65 end
-		local at = f*(offset*scale*pop)
+		-- Sample the rendered segment itself, including through tight turns.
+		-- Rest the bottom of the sketch on it to keep hollow centres readable.
+		local points = s.strokePoints[m.strand]
+		local sample = k/duration*#s.lines
+		local i = math.min(math.floor(sample),#s.lines-1)
+		local contact = points[i]:Lerp(points[i+1],sample-i)
 		local size = m.size*scale*(0.32+0.68*pop)
 		if name=="curl" then size *= 0.61 end
+		local roll = 0.55*m.tilt+0.22*math.sin(21*k-2.35*elapsed)
+		local upright = f.Rotation*CFrame.Angles(0,0,roll)
+		local at = contact+upright.UpVector*size*0.36
 		part.Size = shape.unit*size
-		part.CFrame = CFrame.new(at)*f.Rotation*CFrame.Angles(0,0,0.55*m.tilt+0.35*k)
-			*CFrame.Angles(-1.0+0.17*m.tilt,0,0.47*math.sin(m.time+4*k))
+		part.CFrame = CFrame.new(at)*upright*CFrame.Angles(-1.0+0.17*m.tilt,0,0.47*math.sin(m.time+4*k))
 		local opacity = fade(at,k)*smooth(k/0.022)
 		if not s.previewSpeed then opacity *= smooth((elapsed-k*DURATION)/0.07) end
 		part.Transparency = 1-opacity
@@ -1314,7 +1316,11 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette)
 		s.pencilScale = if previewSpeed then math.min(1,previewSpeed*DURATION/38) else 1
 		s.lines,s.drawings = {},{star={},heart={},curl={}}
 		s.marks,s.pencilSeed = {},random:NextInteger(1,100000000)
-		for i = 1,72 do s.lines[i] = cinderPart(s,"PencilLine",Enum.Material.SmoothPlastic,graphite) end
+		s.mirror,s.strokePoints = {},{{},{}}
+		for i = 1,72 do
+			s.lines[i] = cinderPart(s,"PencilLine",Enum.Material.SmoothPlastic,graphite)
+			s.mirror[i] = cinderPart(s,"PencilMirror",Enum.Material.SmoothPlastic,graphite)
+		end
 	end
 	if kind == "dye" then
 		local pink,purple,teal,orange = table.unpack(s.palette)

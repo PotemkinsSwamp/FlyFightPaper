@@ -113,7 +113,7 @@ function Spec.run()
 		assert(part.Transparency == 1)
 		part:Destroy()
 	end)
-	test("Doodles draws a connected moving pencil line and cleans up", function()
+	test("Doodles mirrors two connected moving spirals and cleans up", function()
 		assert(Config.trails.doodle_line.effect == "pencil")
 		local world = Instance.new("WorldModel")
 		local model = Instance.new("Model",world)
@@ -131,8 +131,18 @@ function Spec.run()
 			low,high = low:Min(line.Position),high:Max(line.Position)
 		end
 		assert(high.X-low.X>0.4 and high.Y-low.Y>0.4,"stroke must bounce in both directions")
-		local times = {}
-		for _,m in preview.effect.marks do table.insert(times,m.time) end
+		local mirror = preview.effect.mirror
+		assert(#mirror==#lines)
+		for i,line in lines do
+			local a,b = line.Position,mirror[i].Position
+			assert(math.abs(a.X+b.X)<0.001 and math.abs(a.Y-b.Y)+math.abs(a.Z-b.Z)<0.001)
+		end
+		local times,used = {},{}
+		for _,m in preview.effect.marks do
+			table.insert(times,m.time)
+			used[m.strand] = true
+		end
+		assert(used[1] and used[2])
 		table.sort(times)
 		local shortest,longest = math.huge,0
 		for i=2,#times do
@@ -145,7 +155,7 @@ function Spec.run()
 			assert((a.Position-b.Position).Magnitude <= (a.Size.Z+b.Size.Z)/2+0.001)
 		end
 		preview:destroy()
-		assert(not lines[1].Parent)
+		assert(not lines[1].Parent and not mirror[1].Parent)
 		camera:Destroy()
 		world:Destroy()
 	end)
