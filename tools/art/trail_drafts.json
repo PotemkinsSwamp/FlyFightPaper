@@ -4,8 +4,13 @@
     "pixel_burst": {
       "preview_skin": "pixel-invader", "mythical_round": "r03", "outlet": [0.94375, 0.0375],
       "pieces": [
-        {"model":"cube", "pattern":"split", "look":"bright", "rate":10, "life":[1,1], "size":[1.16,1.16], "colors":[[255,26,174],[0,231,255],[255,204,12]]},
-        {"model":"cube", "pattern":"thread", "look":"bright", "rate":96, "life":[1,1], "size":[0.115,0.115], "colors":[[0,215,255]]}
+        {"model":"cube", "pattern":"split", "look":"bright", "rate":10, "life":[1,1], "size":[1.13,1.13], "colors":[[255,0,175],[0,215,255],[255,186,0]]},
+        {"model":"cube", "pattern":"clusters", "look":"bright", "rate":8, "life":[1,1], "size":[0.26,0.34], "colors":[[255,0,180],[0,221,255],[255,194,0]]},
+        {"model":"cube", "pattern":"chips", "look":"bright", "rate":550, "life":[1,1], "size":[0.085,0.23], "colors":[[255,0,180],[0,221,255],[255,194,0]]},
+        {"model":"cube", "pattern":"spray", "look":"bright", "rate":2350, "life":[1,1], "size":[0.12,0.26], "colors":[[255,12,177],[0,211,255],[255,184,0],[255,55,228],[22,245,255],[255,226,12]]},
+        {"model":"soft", "pattern":"pixel_light", "look":"fire", "rate":220, "life":[1,1], "size":[2.7,2.7], "colors":[[255,26,174],[0,222,255],[255,190,12]]},
+        {"model":"cube", "pattern":"embers", "look":"bright", "rate":1950, "life":[1,1], "size":[0.045,0.145], "colors":[[255,0,180],[0,221,255],[255,194,0]]},
+        {"model":"cube", "pattern":"thread", "look":"bright", "rate":96, "life":[1,1], "size":[0.055,0.055], "colors":[[0,215,255]]}
       ]
     },
     "beam_rings": {

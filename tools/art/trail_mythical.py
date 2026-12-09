@@ -10,6 +10,7 @@ import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
 import trail_pieces
+import trail_pixel
 
 Z = Vector((0, 0, 1))
 
@@ -99,8 +100,14 @@ class Pool:
             mat = look(piece["look"])
             if piece["pattern"] == "ripple":
                 mat.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 3
-            if piece["pattern"] in ("split", "drift"):
+            if piece["pattern"] in ("split", "spray", "clusters", "chips", "embers"):
+                trail_pixel.luminous_faces(mat)
+            if piece["pattern"] == "drift":
                 mat.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .32
+            if piece["pattern"] == "thread":
+                mat.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 2.8
+            if piece["pattern"] == "pixel_light":
+                mat.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 1.6
             if piece["model"] == "soft":
                 mat.surface_render_method = "BLENDED"
             mesh.materials.append(mat)
@@ -139,22 +146,6 @@ class Pool:
                 ob.color = (*color[:3], min(1, alpha))
             for ob in pool[used:]:
                 ob.hide_render = True
-
-
-def bursts(at, right, up, age, size, color, seed):
-    # Both generations inherit the parent centre at the instant it splits.
-    stage = min(2, int(age*3))
-    for i in range(4**stage):
-        rng = random.Random(317*seed+i)
-        pos = at.copy()
-        for level in range(stage):
-            angle = (i//(4**level) % 4)*math.pi/2 + seed*1.73 + level*0.69
-            travel = (age-(level+1)/3)*(2.35 if level == 0 else 1.85)
-            pos += (right*math.cos(angle)+up*math.sin(angle)+right.cross(up)*(.66*math.cos(angle+.54)))*size*travel
-        if stage == 2 and age > .81+.19*rng.random():
-            continue
-        rot = Quaternion(up, .4+age*2+seed) @ Quaternion(right, age*2.4+stage*.6)
-        yield pos, rot, size*(1, .49, .205)[stage]*(1-.19*age), color, 1
 
 
 def spectrum(colors, age):
@@ -242,8 +233,19 @@ def particles(piece, t, past, camera, lin):
             basis = Matrix((r,n,u)).transposed().to_quaternion()
             turn = basis @ Quaternion(Z, -1.05+age*2.65) @ Quaternion((1,0,0), .34*math.sin(age*5))
             yield pos, turn, piece["size"][0]*scale, color, smooth(age/.18)*(1-smooth((age-.76)/.24))
+        elif pattern == "pixel_light":
+            yield from trail_pixel.light_field(at, age, size, camera, colors, born, nose)
+        elif pattern == "clusters":
+            yield from trail_pixel.clusters(at, right, up, age, size, color, j)
+        elif pattern == "embers":
+            yield from trail_pixel.embers(at, right, up, age, size, color, j)
+        elif pattern == "chips":
+            yield from trail_pixel.chips(at, right, up, age, size, color, j)
+        elif pattern == "spray":
+            yield from trail_pixel.spray(at, right, up, age, size, color, j)
         elif pattern == "split":
-            yield from bursts(at, right, up, age, size, color, j)
+            # Read the palette from the newest cube back along the wake.
+            yield from trail_pixel.split(at, right, up, age, size, colors[-j % len(colors)], j)
         else:
             raise ValueError(pattern)
 
@@ -291,6 +293,8 @@ def render(scene, path, measure=False):
 def preview(scene, rig, tail, spec, name, out, stills, fps, life, normal, boost, frame_at, growth, aim, look, lin):
     assert life == 1 and all(p["life"] == [1,1] for p in spec["pieces"])
     skin = set(rig.children)
+    if name == "pixel_burst":
+        trail_pixel.bloom(scene)
     pool = Pool(scene, spec["pieces"], look, lin, skin)
     # Keep the moving side camera clear of foreground scenery.
     for ob in scene.objects:
@@ -346,6 +350,8 @@ def preview(scene, rig, tail, spec, name, out, stills, fps, life, normal, boost,
             render(scene, out/f"{name}-f{f:03}.png" if stills else work/f"f{f:04}.png")
         checks = [f for f in frames if f >= 8*fps]
         if checks:
+            if name == "pixel_burst":
+                scene.compositing_node_group = None
             mask_materials(scene, skin, pool)
             scores = []
             for f in checks:
