@@ -29,14 +29,15 @@ local previous=player:GetAttribute("DevTrail")
 player:SetAttribute("DevTrail",p.trail)
 local folder=Instance.new("Folder",workspace)
 folder.Name="SkinTrailLocalReview"
-local pieces=if p.print then {} elseif p.body then {p.body,p.stones} elseif p.pirate then {p.pirate} else {p.bee,p.forewingR,p.forewingL,p.hindwingR,p.hindwingL}
+local pieces=if p.print then {} elseif p.body then {p.body,p.stones} elseif p.phantom then {p.phantom,p.flames} elseif p.pirate then {p.pirate} else {p.bee,p.forewingR,p.forewingL,p.hindwingR,p.hindwingL}
+if p.pirate then p.cloth=p.motion.new(p.pirate.em,p.groups) end
 if p.body then
  p.drive=p.flight.new()
  p.panel=p.panels.new(p.kind,p.body,p.groups,p.stones)
 end
 for _,m in pieces do
  m.ship.Color=Color3.new(1,1,1)
- m.ship.TextureContent=Content.fromObject((m==p.stones and m or pieces[1]).img)
+ m.ship.TextureContent=Content.fromObject(((m==p.stones or m==p.flames) and m or pieces[1]).img)
  m.ship.Transparency=1 m.ship.Parent=folder
 end
 local hidden={}
@@ -86,7 +87,12 @@ local function step(dt)
    end
   end
  elseif next(hidden) then restore() end
- if p.panel then
+ if p.phantom then
+  for _,m in pieces do
+   m.ship.Transparency=visible and 0 or 1
+   if visible then m.ship.CFrame=root.CFrame end
+  end
+ elseif p.panel then
   folder.Parent=visible and workspace or nil
   if visible then
    p.flight.sample(p.drive,root.CFrame,dt,state=="FLYING" or state=="TAKEOFF")

@@ -65,7 +65,7 @@ return "OK" """)
 skins=root/'.planning/skins'
 prints={'leaves':('','leaf_flutter'),'doodles':('','doodle_line'),'dye':('','dye_swirl'),'lava':('lava','volcano'),'map':('treasure_map','map_path'),'cherry':('cherry_blossom','cherry_petals'),'graffiti':('graffiti','spray_paint')}
 if skin=='tour':
-    items=('bee','crystal','mech','ufo','pixel','rocket')
+    items=('bee','crystal','mech','ufo','pixel','rocket','pirate','phantom')
     if len(sys.argv)==3:
         lu('assert(not _G.MotionTour,"Restart Play before another tour");_G.MotionTour={};return "OK"')
         lu((here/'tour_server.lua').read_text(),'Server')
@@ -74,9 +74,13 @@ if skin=='tour':
     for item in items:
         subprocess.run([sys.executable,__file__,item,studio,'--pack'],check=True)
         lu('_G.MotionTour.'+item+'=_G.PXTest;_G.PXTest=nil;return "OK"')
-    for key,file in [('build','mesh.lua'),('dress','review_skin.lua')]:
+    for key,file in [('build','mesh.lua'),('dress','review_skin.lua'),('animatePhantom','motion.lua')]:
         lu('_G.MotionTour.'+key+'=function()\n'+(here/file).read_text()+'\nend;return "OK"')
     install('tour.lua')
+    # Older open places still have the cycling-only menu. Use the repo menu
+    # for this Play session without saving or replacing the open place.
+    source=(root/'src/client/DevTools.luau').read_text(encoding='utf-8')
+    lu((here/'review_menu.lua').read_text().replace('-- MENU_SOURCE', 'm.Source=[====['+source+']====]'),'Server')
     sys.exit()
 if skin not in models and skin not in prints:
     raise SystemExit('Choose tour, pixel, ufo, crystal, phantom, mech, rocket, bee, pirate, cherry, graffiti, map, lava, dye, doodles or leaves')
@@ -129,7 +133,7 @@ else:
                    'm.Source=[====['+source+']====];m.Parent=game.Players.LocalPlayer.PlayerScripts;'
                    'p.clothModule=m;p.motion=require(m);'
                    'p.groups=game:GetService("HttpService"):JSONDecode([=['+groups+']=]);'
-                   'p.cloth=p.motion.new(p.pirate.em,p.groups);return "OK"')
+                   'return "OK"')
             else:
                 send('bee',Path(temp)/'bee.npz',d/'skin-color.png',.49814815)
                 for wing in ('forewingR','forewingL','hindwingR','hindwingL'):
@@ -145,6 +149,10 @@ else:
             send('phantom',d/'mesh.npz',d/'skin-color.png',.5,1/1040)
             flame=skins/'phantom/floaters/skin-color.png'
             send('flames',Path(temp)/'flames.npz',flame,.5,1,256)
+            if packing:
+                rig=(Path(temp)/'motion.json').read_text()
+                lu('_G.PXTest.trail="spirit_wake";_G.PXTest.rig=game:GetService("HttpService"):JSONDecode([=['+rig+']=]);return "OK"')
+                sys.exit()
             send('wisp',Path(temp)/'wisp.npz',flame,0,1,256)
             rig=(Path(temp)/'motion.json').read_text()
             lu('_G.PXTest.rig=game:GetService("HttpService"):JSONDecode([=['+rig+']=]);return "OK"')

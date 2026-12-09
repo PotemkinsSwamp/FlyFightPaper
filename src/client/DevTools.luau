@@ -44,12 +44,47 @@ DevTools.routes = {
 -- request it sends is checked on the server against the player's server-set Dev mark; `studio` rows need Studio's
 -- pretend save (the server refuses them live), so they are left out of a live server's menu.
 local ROW, WIDTH, GAP = 48, 300, 4
-function DevTools.menu()
+function DevTools.menu(initialCategory)
 	local player = Players.LocalPlayer
 	local studio = RunService:IsStudio()
 	local function round(action, value) Root:WaitForChild("RoundAction"):FireServer(action, value) end
 	local Looks = require(Root.Shared.LooksRules)
-	local skinTurn, trailTurn, rankTurn, chest = 0, 0, 0, nil
+	local trailTurn, rankTurn, chest = 0, 0, nil
+	-- Studio reviews register only models whose art is loaded in this Play session.
+	-- Keep them out of ownership, purchases and the normal hangar catalog.
+	local function reviews()
+		return player.PlayerScripts:FindFirstChild("ReviewSkins")
+	end
+	local function currentSkin()
+		local review = reviews()
+		return (review and review:GetAttribute("Selected")) or player:GetAttribute("DevSkin")
+	end
+	local function skinChoices()
+		local choices = {}
+		local review = reviews()
+		if review then
+			for _, item in review:GetChildren() do
+				table.insert(choices, {id=item.Name, name=item.Value, preview=true})
+			end
+			table.sort(choices, function(a,b) return a.name < b.name end)
+		end
+		local shapes = require(script.Parent.SkinShapes)
+		for _, skin in Looks.config().skins do
+			local item = Looks.item(skin.id)
+			if item.picture or shapes.has(skin.id) then
+				table.insert(choices, {id=skin.id, name=item.name})
+			end
+		end
+		table.insert(choices, {id="", name="Plain"})
+		return choices
+	end
+	local function chooseSkin(choice)
+		local review = reviews()
+		if review and not review:Invoke(choice.id) then return end
+		if choice.preview then return end
+		require(script.Parent.PlaneLooks).setDevSkin(choice.id)
+		round("devSkin", choice.id)
+	end
 	local trailIds = {}
 	for id in require(Root.Generated.Trails).trails do table.insert(trailIds, id) end
 	table.sort(trailIds)
@@ -104,20 +139,19 @@ function DevTools.menu()
 			{ "What next? card", function() require(script.Parent.MenuController).whatNext() end, close = true },
 		} },
 		{ "Looks", {
-			-- Each skin with a picture or a shape on your own plane in turn, unsaved; the server wears it too.
+			-- The shortcut and the named buttons use the same list.
 			{ function()
-				local id = player:GetAttribute("DevSkin")
-				local item = Looks.item(id)
-				return "Skin: " .. (item and item.name or id == "" and "plain" or "yours")
-			end, function()
-				local list, SkinShapes = {}, require(script.Parent.SkinShapes)
-				for _, skin in Looks.config().skins do
-					if Looks.item(skin.id).picture or SkinShapes.has(skin.id) then table.insert(list, skin.id) end
+				local id = currentSkin()
+				for _, choice in skinChoices() do
+					if choice.id == id then return "Skin: " .. choice.name end
 				end
-				table.insert(list, "")
-				skinTurn = skinTurn % #list + 1
-				require(script.Parent.PlaneLooks).setDevSkin(list[skinTurn])
-				round("devSkin", list[skinTurn])
+				return "Skin: yours"
+			end, function()
+				local choices, id, index = skinChoices(), currentSkin(), 0
+				for i, choice in choices do
+					if choice.id == id then index = i break end
+				end
+				chooseSkin(choices[index % #choices + 1])
 			end, studio = true },
 			-- Every plane wears each drawn trail in turn, then each its own again; unsaved.
 			{ function()
@@ -186,6 +220,7 @@ function DevTools.menu()
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.DisplayOrder = "DevMenu", false, true, 95
+	gui:SetAttribute("NamedSkinPicker", true)
 	gui.Parent = player:WaitForChild("PlayerGui")
 	local function button(parent, text, colour)
 		local b = Instance.new("TextButton")
@@ -301,6 +336,17 @@ function DevTools.menu()
 					task.spawn(row[2])
 				end })
 			end
+			if studio and open.name == "Looks" then
+				for _, choice in skinChoices() do
+					table.insert(rows, {
+						text=choice.name, colour=if currentSkin()==choice.id then OPEN else BLUE,
+						press=function()
+							list.Visible=false
+							task.spawn(chooseSkin,choice)
+						end,
+					})
+				end
+			end
 		else
 			for _, category in categories do
 				table.insert(rows, { text = category.name .. "  >", colour = BLUE, press = function() open = category end })
@@ -310,12 +356,21 @@ function DevTools.menu()
 			local b = button(list, row.text, row.colour)
 			b.LayoutOrder, b.Size = index, UDim2.new(1, 0, 0, ROW)
 			b.Activated:Connect(function()
+				local before = open
 				row.press()
+				if before ~= open then list.CanvasPosition = Vector2.zero end
 				if list.Visible then draw(); task.delay(0.4, function() if list.Visible then draw() end end) end -- labels that follow the server
 			end)
 		end
 		local tall = #rows * (ROW + GAP) - GAP + 12
 		list.Size = UDim2.fromOffset(WIDTH, math.min(tall, workspace.CurrentCamera.ViewportSize.Y - ROW - 20))
+	end
+	if studio and initialCategory then
+		for _, category in categories do
+			if category.name == initialCategory then open = category break end
+		end
+		list.Visible = true
+		draw()
 	end
 	corner.Activated:Connect(function()
 		list.Visible = not list.Visible

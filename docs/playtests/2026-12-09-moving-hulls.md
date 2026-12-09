@@ -1,6 +1,8 @@
 # Moving hulls in First Fold
 
-Studio solo check on December 9, awaiting Alan's judgment. Launch normally. In the temporary review, ] goes forward and [ goes back. Stop Play to remove those shortcuts.
+The expanded review adds Pirate and Phantom after Rocket. Alan found that Dev > Looks skipped the review skins. Checked the named list in Studio, selected all eight review models and returned to an installed skin. The eleven-way motion check passed. Review choices last only for the loaded Play session.
+
+Original Studio solo check on December 9, awaiting Alan's judgment. Launch normally. In the temporary review, ] goes forward and [ goes back. Stop Play to remove those shortcuts.
 
 | Order | What to look for |
 |---|---|

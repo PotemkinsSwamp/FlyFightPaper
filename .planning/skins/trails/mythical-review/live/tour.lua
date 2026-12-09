@@ -1,10 +1,21 @@
 local p=game.Players.LocalPlayer
 local tour=_G.MotionTour
-local order={"race_car","shark_jet","origami_crane","bee","crystal","mech","ufo","pixel","rocket"}
+local order={"race_car","shark_jet","origami_crane","bee","crystal","mech","ufo","pixel","rocket","pirate","phantom"}
+local labels={bee="Bumblebee",crystal="Crystal Jet",mech="Mech",ufo="UFO",pixel="Pixel Invader",rocket="Rocket",pirate="Pirate",phantom="Phantom"}
+if tour.key then tour.key:Disconnect() end
+local picker=Instance.new("BindableFunction")
+picker.Name="ReviewSkins"
+for id,label in labels do
+ if tour[id] then
+  local item=Instance.new("StringValue")
+  item.Name=id item.Value=label item.Parent=picker
+ end
+end
 local event=p.PlayerScripts:WaitForChild("ReviewHull",5)
 assert(event)
 local index,active,busy=1,nil,false
 local function release()
+ picker:SetAttribute("Selected",nil)
  if not active then return end
  if active.stop then active.stop() end
  for _,m in active do
@@ -39,6 +50,8 @@ local function selectSkin(i)
   end
   active.loading=nil
   tour.dress()
+  if active.phantom then tour.animatePhantom() end
+  picker:SetAttribute("Selected",name)
  end
  tour.current=name
 end
@@ -49,9 +62,18 @@ function tour.show(i)
  busy=false
  if not ok then release() error(err) end
 end
+picker.OnInvoke=function(id)
+ if busy then return false end
+ if labels[id] then tour.show(table.find(order,id))
+ else release() tour.current=id end
+ return true
+end
+local old=p.PlayerScripts:FindFirstChild(picker.Name)
+if old then old:Destroy() end
+picker.Parent=p.PlayerScripts
 tour.key=game:GetService("UserInputService").InputBegan:Connect(function(input,processed)
  if processed then return end
  if input.KeyCode==Enum.KeyCode.RightBracket then tour.show(index+1)
  elseif input.KeyCode==Enum.KeyCode.LeftBracket then tour.show(index-1) end
 end)
-tour.show(1)
+if not tour.current then tour.show(1) end

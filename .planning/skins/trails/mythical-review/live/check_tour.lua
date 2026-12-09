@@ -6,6 +6,8 @@ local plane=workspace.Planes[tostring(player.UserId)]
 assert(plane:GetAttribute("State")=="DESK")
 local function signal(name,p)
  if name=="bee" then return p.forewingR.ship.CFrame.RightVector.Y end
+ if name=="pirate" then return p.pirate.em:GetPosition(p.cloth.flag[7].a).X end
+ if name=="phantom" then return assert(p.motion,p.motionError).tip end
  local w=p.panel
  if name=="crystal" then return w.stones:GetPosition(next(w.groups[1].points)).Y end
  if name=="mech" then return w.mesh:GetPosition(next(w.groups.Lram.points)).Z end
@@ -13,7 +15,7 @@ local function signal(name,p)
  return w.mesh:GetColor(w.colors[name=="ufo" and "L" or "left"]).R
 end
 local checked={}
-for i=1,9 do
+for i=1,11 do
  tour.show(i)
  local name=tour.current
  local p=_G.PXTest
@@ -22,7 +24,7 @@ for i=1,9 do
   or (p and not plane:GetAttribute("Skin")) or os.clock()>deadline
  if p then
   assert(player:GetAttribute("DevTrail")==p.trail,name)
-  local ship=(p.body or p.bee).ship
+  local ship=(p.body or p.bee or p.pirate or p.phantom).ship
   assert(ship:IsDescendantOf(workspace) and ship.Transparency<1,name)
   local lo,hi=math.huge,-math.huge
   repeat
