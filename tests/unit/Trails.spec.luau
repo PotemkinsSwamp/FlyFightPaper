@@ -113,7 +113,7 @@ function Spec.run()
 		assert(part.Transparency == 1)
 		part:Destroy()
 	end)
-	test("Tie-Dye has depth and keeps its shape when the camera moves", function()
+	test("Tie-Dye has nested rigid cells that turn in opposite directions independently of the camera", function()
 		local trail = Config.trails.dye_swirl
 		assert(trail.effect == "dye" and #trail.colors == 4)
 		local world = Instance.new("WorldModel")
@@ -126,36 +126,28 @@ function Spec.run()
 		local effect = preview.effect
 		for _ = 1,60 do
 			preview:step(1/30,camera)
-			if effect.volume or effect.simple then break end
+			if #effect.cells > 0 then break end
 			task.wait()
 		end
-		preview:step(1/15,camera)
-		if effect.volume then
-			local effects = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.LegendaryTrailEffects)
-			local ring = effect.rings[3][10]
-			assert(ring[0].id == ring[#ring].id and #effect.rings == 3)
-			local function point(i) return effect.mesh:GetPosition(ring[i].id) end
-			local across,up = point(0)-point(10),point(5)-point(15)
-			assert(across:Cross(up).Magnitude > 0.1)
-			local before = point(3)
-			effects.step(effect,effect.now,effect.frame,1,Vector3.new(40,0,0))
-			assert((point(3)-before).Magnitude < 0.0001)
-			local image = effect.dyeImage
-			local pixels = image:ReadPixelsBuffer(Vector2.zero,image.Size)
-			local hues,white,clear = {},0,0
-			for offset = 0,buffer.len(pixels)-4,28 do
-				local alpha = buffer.readu8(pixels,offset+3)
-				local c = Color3.fromRGB(buffer.readu8(pixels,offset),buffer.readu8(pixels,offset+1),buffer.readu8(pixels,offset+2))
-				local h,s,v = c:ToHSV()
-				if alpha < 20 then clear += 1
-				elseif alpha > 160 and s < 0.25 and v > 0.9 then white += 1
-				elseif alpha > 160 and s > 0.6 then hues[math.floor(h*12)] = true end
-			end
-			local count = 0
-			for _ in hues do count += 1 end
-			assert(count >= 4 and white > 10 and clear > 100)
+		local effects = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.LegendaryTrailEffects)
+		local function pose(t,eye)
+			effects.step(effect,t,preview.frame,1,eye)
+		end
+		pose(0.21,Vector3.new(0,8,32))
+		local cell = effect.cells[4]
+		if cell.outer then
+			assert(cell.inner.Size.X < cell.outer.Size.X and cell.inner.Size.Z == cell.outer.Size.Z)
+			assert(#effect.mesh:GetFaces() > 200)
+			assert(cell.outer.Transparency > cell.inner.Transparency and cell.outer.Transparency < 1)
+			local outer,inner = cell.outer.CFrame,cell.inner.CFrame
+			pose(0.21,Vector3.new(40,0,0))
+			assert(cell.outer.CFrame:FuzzyEq(outer) and cell.inner.CFrame:FuzzyEq(inner))
+			pose(0.29,Vector3.new(40,0,0))
+			local a = outer.RightVector:Cross(cell.outer.CFrame.RightVector)
+			local b = inner.RightVector:Cross(cell.inner.CFrame.RightVector)
+			assert(a:Dot(b)<0)
 		else
-			assert(effect.simple[1].Shape == Enum.PartType.Ball)
+			assert(#cell==4 and cell[1]:IsA("WedgePart"))
 		end
 		preview:destroy()
 		assert(not effect.anchor.Parent)

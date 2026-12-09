@@ -548,154 +548,136 @@ local function cinderPart(s, name, material, tint, class)
 	return p
 end
 
--- One seamless pigment field wraps around the wake. Twist the folds in
--- both directions so the colour runs through neighbouring eddies.
-local dyeImage
-local function dyeMask(service,dyes)
-	if dyeImage then return dyeImage end
-	local pink,purple,teal,orange = table.unpack(dyes)
-	local palette = {pink,purple,Color3.fromRGB(36,94,246),teal,Color3.fromRGB(255,219,27),orange}
-	local size = Vector2.new(192,384)
-	local image = assert(service:CreateEditableImage({Size=size}))
-	local pixels = buffer.create(size.X*size.Y*4)
-	for y = 0,size.Y-1 do
-		for x = 0,size.X-1 do
-			local u,v = x/size.X,y/size.Y
-			local tau = 2*math.pi
-			local a,b = tau*u,tau*v
-			local n = math.noise(2*math.cos(a),2*math.sin(a),3*math.sin(b))
-			local grain = math.noise(20*math.cos(a),20*math.sin(a),18*math.cos(b))
-			local tx,ty = u,v*2
-			-- Advect one continuous wash around staggered centres. The
-			-- displacement vanishes at each boundary, leaving no disc edge.
-			local row = math.floor(ty*2+0.5)
-			local dx = (tx+0.25*row+0.25)%0.5-0.25
-			local dy = ty-row*0.5
-			local r = math.sqrt(dx*dx+dy*dy)
-			local twist = (if row%2==0 then 1 else -1)*7.2*(1-smooth(r/0.25))
-			tx += dx*(math.cos(twist)-1)-dy*math.sin(twist)
-			ty += dy*(math.cos(twist)-1)+dx*math.sin(twist)
-			local wave = math.sin(tau*(tx+ty))
-			local phase = (tx+ty+0.09*wave+0.045*n+0.012*grain)%1*#palette
-			local j = math.floor(phase)
-			local ink = palette[j+1]:Lerp(palette[(j+1)%#palette+1],smooth((phase-j-0.32)/0.68))
-			local fold = math.cos(tau*(13*tx-4*ty+0.31*wave+0.14*grain))
-			local white = smooth((fold+0.7*n+0.38*grain-0.72)/0.46)
-			local tint = ink:Lerp(WHITE,white*0.94)
-			local alpha = smooth(0.78+0.94*n+0.18*grain+0.22*wave)
-			local offset = 4*(y*size.X+x)
-			buffer.writeu8(pixels,offset,math.round(255*tint.R))
-			buffer.writeu8(pixels,offset+1,math.round(255*tint.G))
-			buffer.writeu8(pixels,offset+2,math.round(255*tint.B))
-			buffer.writeu8(pixels,offset+3,math.round(255*alpha))
-		end
-		if y%32 == 31 then task.wait() end
-	end
-	image:WritePixelsBuffer(Vector2.zero,size,pixels)
-	dyeImage = image
-	return image
-end
-
--- Three flowing layers have different depths. Every ring is joined to its
--- neighbours along the recorded flight path. Camera distance only fades it.
-local DYE_STEPS, DYE_SIDES = 40,20
+-- One repeat of the plume is a twisted hexagonal cage. Each triangular
+-- face splits into three smaller copies around a recessed, translucent
+-- centre. A second, counter-turning copy runs through the open interior.
+local DYE_STEPS = 24
+local TURN = math.pi/6
 local function buildDye(s)
 	local service = game:GetService("AssetService")
-	local image = dyeMask(service,s.dyes)
-	if not s.anchor.Parent then return end
-	s.dyeImage = image
 	local mesh = assert(service:CreateEditableMesh())
 	s.mesh = mesh
-	local function face(a,b,c)
-		local id = mesh:AddTriangle(a.id,b.id,c.id)
-		mesh:SetFaceUVs(id,{a.uv,b.uv,c.uv})
-		mesh:SetFaceColors(id,{a.tint,b.tint,c.tint})
+	local ink = s.inks
+	local function colour(p)
+		local h = (math.atan2(p.Y,p.X)/(2*math.pi)-p.Z/12)%1*#ink
+		local j = math.floor(h)
+		return ink[j+1]:Lerp(ink[(j+1)%#ink+1],h-j)
 	end
-	for layer = 1,3 do
-		local rings = {}
-		s.rings[layer] = rings
-		for i = 0,DYE_STEPS do
-			local row = {}
-			rings[i] = row
-			for j = 0,DYE_SIDES do
-				local a = 2*math.pi*j/DYE_SIDES
-				local point = Vector3.new(layer*math.cos(a),layer*math.sin(a),i)
-				row[j] = {
-					id = if j==DYE_SIDES then row[0].id else mesh:AddVertex(point),
-					tint = mesh:AddColor(WHITE,0), uv = mesh:AddUV(Vector2.zero),
-				}
-				if i>0 and j>0 then
-					local prev = rings[i-1]
-					face(prev[j-1],prev[j],row[j])
-					face(prev[j-1],row[j],row[j-1])
-				end
-			end
+	local function triangle(a,b,c,shade,alpha)
+		local id = mesh:AddTriangle(a.id,b.id,c.id)
+		local colors = {}
+		for i,v in {a,b,c} do
+			local tint = colour(v.p)
+			local radius = Vector2.new(v.p.X,v.p.Y).Magnitude
+			local ridge = smooth((radius-0.93)/0.24)
+			tint = tint:Lerp(WHITE,0.52*ridge)
+			if shade>0 then tint = tint:Lerp(WHITE,shade)
+			else tint = tint:Lerp(Color3.new(0.12,0.02,0.26),-shade) end
+			colors[i] = mesh:AddColor(tint,alpha)
 		end
+		mesh:SetFaceColors(id,colors)
+	end
+	local function vertex(p)
+		return {p=p,id=mesh:AddVertex(p)}
+	end
+	local function split(a,b,c,level,seed)
+		if level==0 then
+			triangle(a,b,c,({0.02,-0.32,0.12})[seed%3+1],0.95)
+			return
+		end
+		local ab,bc,ca = vertex((a.p+b.p)/2),vertex((b.p+c.p)/2),vertex((c.p+a.p)/2)
+		split(a,ab,ca,level-1,seed+1)
+		split(ab,b,bc,level-1,seed+2)
+		split(ca,bc,c,level-1,seed+3)
+		-- Recess each smaller triangle into the volume. The three planes
+		-- catch different amounts of light and leave the inner cage visible.
+		local p = (a.p+b.p+c.p)/3
+		local inset = vertex(Vector3.new(p.X,p.Y,0)*(if level==2 then 0.57 else 0.83)+Vector3.zAxis*p.Z)
+		triangle(ab,bc,inset,-0.42,0.48)
+		if level==1 then triangle(bc,ca,inset,0.04,0.19) end
+		triangle(ca,ab,inset,0.31,0.41)
+	end
+	local front,back = {},{}
+	for j = 1,6 do
+		local a = (j-1)*2*TURN
+		local r = if j%2==1 then 1.19 else 0.67
+		front[j] = vertex(Vector3.new(r*math.cos(a),r*math.sin(a),-0.5))
+		back[j] = vertex(Vector3.new(r*math.cos(a+TURN),r*math.sin(a+TURN),0.5))
+	end
+	for j = 1,6 do
+		local k = j%6+1
+		split(front[j],front[k],back[j],2,j)
+		split(back[j],front[k],back[k],2,j+1)
 	end
 	local part = service:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
 	if not s.anchor.Parent then part:Destroy(); return end
-	part.Name,part.Color,part.Material = "TieDye",WHITE,Enum.Material.SmoothPlastic
+	s.unitSize = part.MeshSize
+	part.Name,part.Color,part.Material = "DyeLattice",WHITE,Enum.Material.SmoothPlastic
 	part.Anchored,part.CanCollide,part.CanTouch,part.CanQuery,part.CastShadow = true,false,false,false,false
-	part.DoubleSided,part.Transparency = true,0.04
-	part.TextureContent = Content.fromObject(image)
-	part.Parent,s.volume = s.anchor,part
+	part.DoubleSided,part.Transparency = true,1
+	for i = 1,DYE_STEPS do
+		local outer = if i==1 then part else part:Clone()
+		local inner = part:Clone()
+		outer.Parent,inner.Parent = s.anchor,s.anchor
+		s.cells[i] = {outer=outer,inner=inner}
+	end
 end
 
 local function startDye(s)
 	local ok,err = pcall(buildDye,s)
 	if ok or not s.anchor.Parent then return end
-	warn("Tie-Dye using solid colour swirls: "..tostring(err))
+	warn("Tie-Dye using a simpler crystal lattice: "..tostring(err))
 	if s.mesh then s.mesh:Destroy(); s.mesh=nil end
-	s.simple = {}
-	for i = 0,DYE_STEPS do
-		local part = cinderPart(s,"Dye",Enum.Material.SmoothPlastic,WHITE)
-		part.Shape = Enum.PartType.Ball
-		s.simple[i] = part
+	for i = 1,DYE_STEPS do
+		local cell = {}
+		for j = 1,4 do
+			cell[j] = cinderPart(s,"DyeFacet",Enum.Material.SmoothPlastic,s.inks[1+(i+j)%#s.inks],"WedgePart")
+		end
+		s.cells[i] = cell
 	end
 end
 
+-- Advance rigid cells along the recorded path. The nested turns settle
+-- briefly at each sixth of a revolution. No vertex waves or scrolling UVs.
+local function latticeTurn(turns)
+	local whole = math.floor(turns)
+	return (whole+smooth((turns-whole)/0.84))*2*TURN
+end
+
 local function dye(s,now,frame,eye)
-	if not s.volume and not s.simple then return end
-	if not s.previewSpeed and (eye-frame.Position).Magnitude > 180 then
-		if now < (s.nextBend or 0) then return end
-		s.nextBend = now+1/20
-	end
+	if not s.cells[DYE_STEPS] then return end
 	local elapsed = now-s.start
 	local scale = if s.previewSpeed then math.min(1,s.previewSpeed*DURATION/38) else 1
-	local duration = if s.previewSpeed then DURATION else math.min(elapsed,DURATION)
-	if s.volume then s.volume.CFrame = frame end
-	for i = 0,DYE_STEPS do
-		local age = duration*i/DYE_STEPS
-		local k = age/DURATION
-		local f = past(s,now-age)
-		local flow = 12*k-2.3*elapsed
-		local width = (0.44+1.39*smooth(k/0.26)+1.08*k)*scale
-		local opacity = (1-smooth((k-0.42)/0.58))*(1-smooth((i/DYE_STEPS-0.92)/0.08))
-		if not s.previewSpeed then opacity *= smooth(((eye-f.Position).Magnitude-4)/9) end
-		local centre = f.Position+(f.RightVector*math.sin(flow)+f.UpVector*math.cos(flow*0.73))*width*0.27
-		if s.simple then
-			local part = s.simple[i]
-			local phase = (flow/math.pi)%#s.dyes
-			local j = math.floor(phase)
-			part.Color = s.dyes[j+1]:Lerp(s.dyes[(j+1)%#s.dyes+1],phase-j)
-			part.Size,part.Position,part.Transparency = Vector3.one*width*1.65,centre,1-0.34*opacity
-			continue
-		end
-		local pose = frame:ToObjectSpace(CFrame.new(centre)*f.Rotation)
-		for layer,rings in s.rings do
-			local row = rings[i]
-			local depth = 0.16+0.33*layer
-			for j = 0,DYE_SIDES do
-				local u = j/DYE_SIDES
-				local a = 2*math.pi*u+flow*0.62+layer*0.47
-				local curl = math.sin(3*a-flow*1.8+layer)+0.46*math.cos(5*a+flow)
-				local radius = width*depth*(1+0.12*curl)
-				local point = Vector3.new(math.cos(a)*radius,math.sin(a)*radius,0)
-				local q = row[j]
-				if j<DYE_SIDES then s.mesh:SetPosition(q.id,pose*point) end
-				local density = (if layer==2 then 0.97 elseif layer==1 then 0.78 else 0.49)*smooth(0.89+0.32*curl)
-				s.mesh:SetColorAlpha(q.tint,opacity*density)
-				s.mesh:SetUV(q.uv,Vector2.new(u+flow*0.065+0.045*layer,2.95*k-(elapsed*0.48%1)+0.009*curl))
+	local phase = elapsed*DYE_STEPS/4.4
+	local previous = frame
+	for j = 0,DYE_STEPS-1 do
+		local index = j-math.floor(phase)
+		local cell = s.cells[1+index%DYE_STEPS]
+		local k = (j+phase%1)/DYE_STEPS
+		local f = past(s,now-k*DURATION)
+		local delta = f.Position-previous.Position
+		local length = delta.Magnitude
+		local midpoint = previous.Position+delta*0.5
+		local up = previous.UpVector:Lerp(f.UpVector,0.5)
+		previous = f
+		local opacity = 1-smooth((k-0.51)/0.49)
+		if not s.previewSpeed then opacity *= smooth(((eye-midpoint).Magnitude-5)/10) end
+		if length<0.005 then opacity = 0 end
+		local pose = if length>0.005 then CFrame.lookAlong(midpoint,-delta,up) else f
+		local width = scale*(0.50+1.38*smooth(k/0.24)+0.77*k)
+		local angle = index*TURN+latticeTurn(elapsed*0.77)
+		if cell.outer then
+			cell.outer.Size = Vector3.new(s.unitSize.X*width,s.unitSize.Y*width,math.max(0.01,length*1.08))
+			cell.outer.CFrame = pose*CFrame.Angles(0,0,angle)
+			cell.outer.Transparency = 1-0.53*opacity
+			cell.inner.Size = Vector3.new(s.unitSize.X*width*0.56,s.unitSize.Y*width*0.56,math.max(0.01,length*1.08))
+			cell.inner.CFrame = pose*CFrame.Angles(0,0,index*TURN-latticeTurn(elapsed*1.31))
+			cell.inner.Transparency = 1-0.89*opacity
+		else
+			for m,part in cell do
+				part.Size = Vector3.new(width,0.64*width,math.max(0.01,length*1.08))
+				part.CFrame = pose*CFrame.Angles(0,0,angle+m*math.pi/2)*CFrame.new(0,width*0.38,0)
+				part.Transparency = 1-0.76*opacity
 			end
 		end
 	end
@@ -1097,7 +1079,8 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette)
 		for i, rgb in palette do s.palette[i] = Color3.fromRGB(rgb[1], rgb[2], rgb[3]) end
 	end
 	if kind == "dye" then
-		s.dyes,s.palette,s.rings = s.palette,nil,{}
+		local pink,purple,teal,orange = table.unpack(s.palette)
+		s.inks,s.palette,s.cells = {pink,purple,Color3.fromRGB(36,94,246),teal,Color3.fromRGB(255,219,27),orange},nil,{}
 		task.spawn(startDye,s)
 	end
 	if kind == "map" then
@@ -1117,7 +1100,7 @@ function Effects.step(s, now, frame, growth, previewEye)
 	if s.kind == "shark_jet" then jaws(s, now)
 	elseif s.kind == "grinding_sparks" then sparks(s, now)
 	elseif s.kind == "cloak" then cloak(s, now)
-	elseif s.dyes then
+	elseif s.cells then
 		local camera = workspace.CurrentCamera
 		dye(s,now,frame,previewEye or (camera and camera.CFrame.Position) or frame.Position+frame.ZVector*12)
 	elseif s.rocks then
