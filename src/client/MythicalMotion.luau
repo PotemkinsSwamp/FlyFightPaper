@@ -54,11 +54,12 @@ function Motion.bones(part, flap, slot)
 end
 
 -- guns: { [slot] = { weld = the Weld holding it to root, length = its length in studs } }; wings: from Motion.bones.
-function Motion.wear(model, root, guns, wings)
+-- still: a hangar picture (no flight, perhaps no Root): its wings flap all the same, wherever the picture's world is.
+function Motion.wear(model, root, guns, wings, still)
 	for _, g in guns do
 		g.rest, g.drift, g.speed, g.off = g.weld.C0, Vector3.zero, Vector3.zero, Vector3.zero
 	end
-	worn[model] = { root = root, velocity = root.AssemblyLinearVelocity, pull = Vector3.zero, at = os.clock(), guns = guns, wings = wings or {} }
+	worn[model] = { root = root, still = still, velocity = if root then root.AssemblyLinearVelocity else Vector3.zero, pull = Vector3.zero, at = os.clock(), guns = guns, wings = wings or {} }
 end
 
 function Motion.clear(model)
@@ -75,16 +76,17 @@ end
 function Motion.step(now, eye, near)
 	for model, w in worn do
 		local root = w.root
-		if not (model.Parent and root.Parent) then
+		local held = root or (w.wings[1] and w.wings[1].bone)
+		if not (model.Parent and held and held.Parent) then
 			worn[model] = nil
 			continue
 		end
 		local dt = math.min(now - w.at, 0.1)
 		w.at = now
-		if dt <= 0 or (root.Position - eye).Magnitude > near then continue end
+		if dt <= 0 or (not w.still and (root.Position - eye).Magnitude > near) then continue end
 		-- The plane's change of speed, seen from the plane and smoothed (other planes' speeds arrive in steps).
-		local velocity = root.AssemblyLinearVelocity
-		local change = root.CFrame:VectorToObjectSpace(velocity - w.velocity) / dt
+		local velocity = if root then root.AssemblyLinearVelocity else Vector3.zero
+		local change = if root then root.CFrame:VectorToObjectSpace(velocity - w.velocity) / dt else Vector3.zero
 		w.velocity = velocity
 		w.pull = w.pull:Lerp(change, 1 - math.exp(-8 * dt))
 		for slot, g in w.guns do

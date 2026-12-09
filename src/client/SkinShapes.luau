@@ -6,7 +6,7 @@
 -- A Mythical with its own gun (config/skin-shapes.json "gun") hides the plane's guns and draws that gun at its fixed
 -- spots instead, sized by the weapon's weight; the drawn shot starts at it. A gun that hovers (the Dragon's
 -- hatchlings) is held by a Weld that MythicalMotion moves each frame. A skin or gun with a "flap" entry is drawn with
--- its boned model (same shape) and MythicalMotion flaps its wings; in the hangar's still pictures it does not move.
+-- its boned model (same shape) and MythicalMotion flaps its wings, in the hangar's pictures too (Alan 2026-12-09).
 local AssetService = game:GetService("AssetService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local SkinFit = require(Root:WaitForChild("Shared"):WaitForChild("SkinFit"))
@@ -137,7 +137,7 @@ function SkinShapes.wear(model, id)
 		if look then look:Clone().Parent = part end
 		attach(part, at[1])
 		pieces[name] = part
-		if flap and flap.piece == name and rootPart and not preview then wings = MythicalMotion.bones(part, flap) end
+		if flap and flap.piece == name then wings = MythicalMotion.bones(part, flap) end
 	end
 	if id == "ninja" then
 		local foil = looks and looks:FindFirstChild("holographic")
@@ -188,11 +188,11 @@ function SkinShapes.wear(model, id)
 		if gunLook then gunLook:Clone().Parent = part end
 		local weld = attach(part, gun.cf, shape.gun.hover)
 		if weld and shape.gun.hover then hovering[mount] = { weld = weld, length = gun.size.Z } end
-		if gunFlap and rootPart and not preview then
+		if gunFlap then
 			for _, wing in MythicalMotion.bones(part, gunFlap, mount) do table.insert(wings, wing) end
 		end
 	end
-	if next(hovering) or #wings > 0 then MythicalMotion.wear(model, rootPart, hovering, wings) end
+	if next(hovering) or #wings > 0 then MythicalMotion.wear(model, rootPart, hovering, wings, preview) end
 	return true
 end
 
