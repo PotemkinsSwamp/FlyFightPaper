@@ -817,6 +817,7 @@ local function pencilShape(s,name)
 end
 
 local MARKS = 44
+local DOODLE_TRAVEL_SECONDS = 6
 local symbols = {"star","heart","star","curl","star","heart"}
 
 -- Keep each drawing stable as it travels along its stroke.
@@ -846,7 +847,7 @@ end
 local function pencil(s,now,frame,eye)
 	local elapsed = now-s.start
 	local scale = s.pencilScale
-	local phase = elapsed*MARKS/3.5
+	local phase = elapsed*MARKS/DOODLE_TRAVEL_SECONDS
 	local duration = if s.previewSpeed then 1 else math.min(1,elapsed/DURATION)
 	local function fade(p,k)
 		local alpha = 1-smooth((k-0.57)/0.43)
