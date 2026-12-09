@@ -113,7 +113,7 @@ function Spec.run()
 		assert(part.Transparency == 1)
 		part:Destroy()
 	end)
-	test("Tie-Dye spreads four ink colours in the hangar and cleans up", function()
+	test("Tie-Dye has depth and keeps its shape when the camera moves", function()
 		local trail = Config.trails.dye_swirl
 		assert(trail.effect == "dye" and #trail.colors == 4)
 		local world = Instance.new("WorldModel")
@@ -126,21 +126,37 @@ function Spec.run()
 		local effect = preview.effect
 		for _ = 1,60 do
 			preview:step(1/30,camera)
-			if effect.volume or effect.drops[1].fallback then break end
+			if effect.volume or effect.simple then break end
 			task.wait()
 		end
 		preview:step(1/15,camera)
-		local colors = {}
-		for _,q in effect.drops do
-			local tint = if effect.volume then effect.mesh:GetColor(q.tint) else q.fallback.Color3
-			local hue, saturation = tint:ToHSV()
-			local expected = q.color:ToHSV()
-			assert(saturation > 0.1 and math.abs(hue-expected) < 0.01)
-			colors[tostring(q.color)] = true
+		if effect.volume then
+			local effects = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.LegendaryTrailEffects)
+			local ring = effect.rings[3][10]
+			assert(ring[0].id == ring[#ring].id and #effect.rings == 3)
+			local function point(i) return effect.mesh:GetPosition(ring[i].id) end
+			local across,up = point(0)-point(10),point(5)-point(15)
+			assert(across:Cross(up).Magnitude > 0.1)
+			local before = point(3)
+			effects.step(effect,effect.now,effect.frame,1,Vector3.new(40,0,0))
+			assert((point(3)-before).Magnitude < 0.0001)
+			local image = effect.dyeImage
+			local pixels = image:ReadPixelsBuffer(Vector2.zero,image.Size)
+			local hues,white,clear = {},0,0
+			for offset = 0,buffer.len(pixels)-4,28 do
+				local alpha = buffer.readu8(pixels,offset+3)
+				local c = Color3.fromRGB(buffer.readu8(pixels,offset),buffer.readu8(pixels,offset+1),buffer.readu8(pixels,offset+2))
+				local h,s,v = c:ToHSV()
+				if alpha < 20 then clear += 1
+				elseif alpha > 160 and s < 0.25 and v > 0.9 then white += 1
+				elseif alpha > 160 and s > 0.6 then hues[math.floor(h*12)] = true end
+			end
+			local count = 0
+			for _ in hues do count += 1 end
+			assert(count >= 4 and white > 10 and clear > 100)
+		else
+			assert(effect.simple[1].Shape == Enum.PartType.Ball)
 		end
-		local count = 0
-		for _ in colors do count += 1 end
-		assert(count == 4)
 		preview:destroy()
 		assert(not effect.anchor.Parent)
 		camera:Destroy()
