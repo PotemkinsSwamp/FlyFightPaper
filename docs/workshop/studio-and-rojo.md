@@ -46,6 +46,10 @@ files in from a localhost file server with one Edit-mode `execute_luau` loop (st
 silently tests old code). Drive the game through player attributes read by `src/client/DevTools.luau`
 (`DevView`, `DevCamera`, `DevAutopilot`, `DevAim`, `DevPerf`). Start a match: client RoundAction "mapReady" then
 "join"; launch with FlightAction "launch"; FlightAction "mixedBots" for every bot skill. Stop its Play when done.
+Open the copy with `explorer.exe <file>` (Studio started from Claude's shell can't reach Roblox and quits). The copy is
+unpublished, so `LoadLog`'s start-up `GetDataStore` errors and the round never starts: wrap that line in a `pcall` in the
+copy only. For a clean trail or skin look, clone a plane into `workspace.Planes` on the client, set `State` FLYING and
+move it in a straight line with your own camera bound after the game's (2026-12-09).
 
 ## Related
 - [Tools](tools.md) · [Testing](testing.md) · [Lessons learned](lessons.md)
