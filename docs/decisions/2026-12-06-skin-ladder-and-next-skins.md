@@ -662,7 +662,8 @@
   Planets, satellites and falling fuel tubes tried and dropped ("that's just not going to work"). Now: **sound-barrier
   rings that show up one after another, each stronger** ("like it breaking the sound barrier"). When they show is
   open: not only on boost, maybe as the plane gains speed (diving). Concept picture first
-  (`codex-rocket-smoke-v3-prompt.md`), then the build.
+  (`codex-rocket-smoke-v3-prompt.md`), then the build. **Picture `concepts/rocket_smoke-v3.png` approved: "Yes, build
+  this."** Claude's notes for the build: rings a little thicker and softly glowing so they read from the chase seat.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
