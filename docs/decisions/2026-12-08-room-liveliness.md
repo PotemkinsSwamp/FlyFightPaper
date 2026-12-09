@@ -2,9 +2,10 @@
 
 **Decided:** 2026-12-08 (Alan)  
 **Status:** **pass 1 built 2026-12-09** on Alan's go (`src/client/RoomLife.luau`, all in code, no clips): the always-on
-layer, the fidgets, looking around and watching their own plane; not yet seen by Alan. Checked in the test copy: all 12
-kids move, each differently, no errors; the head scratch, tap, foot and shrug were not judged by eye (the copy's Play
-was stopped mid-recording) and the frame-rate cost was not measured cleanly. **Pass 2 not built:** doodling, drawing,
+layer, the fidgets, looking around and watching their own plane. **Alan in his own Play, 2026-12-09: "looks good"**
+([playtest](../playtests/2026-12-09-bot-skill-and-room-life.md)). The hand tap is on the leg (the sitting pose hangs the
+hands at the sides; the desk comes with doodling). The frame-rate cost was not measured cleanly (his game was running
+beside the test copy). **Pass 2 not built:** doodling, drawing,
 reactions. Before the beta ([before-the-beta decision](2026-12-07-before-the-beta-engagement.md)).
 
 ## Decision

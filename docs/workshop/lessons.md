@@ -877,6 +877,11 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   running; if Alan started it, read-only checks only. Even in a Play I started, he may join in and fly: before
   opening a test screen (`DevUnlock`) or sending mouse input, ask whether he is playing (2026-11-11: a test backpack
   popped over his match and a test drag went into his game).
+- **The test copy is shared between sessions (2026-12-09).** An open `FlightTest.rbxlx` may be another lane's: its Play
+  was stopped under a beta-lane recording, and its `DevNoBots` was the other lane's setting. Before using a copy you
+  did not open: read its workspace attributes, put back every one you change, and expect to lose the Play. Its pictures
+  and recordings work while Alan plays in the main Studio (the window need not be in front); a recording ends itself
+  at 30 s; a frame-rate reading taken while his game runs is noise.
 - **Claude's test copy.** For tests that need their own Play, build a copy of the place in the session scratchpad
   (`FlightTest.rbxlx`) and push code into it; details in [Studio and Rojo](studio-and-rojo.md).
 - **After Codex jobs, Studio tools can vanish** because Codex starts its own Studio link. Codex's Studio link is now
