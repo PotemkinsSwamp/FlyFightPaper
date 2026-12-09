@@ -2049,3 +2049,12 @@ Back to [HOME](../HOME.md)
   probe that counts frames with any `ShotVisual` (or its `StreakEnd`) behind the plane's Root found 36 in 237 before
   and 0 after. Roblox also drops every particle an emitter is asked for in a frame at the emitter's last spot of that
   frame, so a fast shot's trail needs a pool of emitters, each used once a frame.
+- **Getting a lane's work into the First Fold place when it has not arrived by itself (2026-12-09).** The main place
+  had every script current except the nine this lane had changed over two sessions, plus the two `SkinLooks/<id>/Gun`
+  looks: check it before telling Alan work is "in the game" (list each script's byte count in Studio, compare with the
+  repo, line ends as LF). The quick local fetch used on the test copy is refused there ("not in the Assistant HTTP
+  allowlist": leave that setting alone); `tools/studio_push.py` copies one script at a time (make a new module first;
+  push an LF copy). Ask Alan to click Connect in the Rojo plugin first: one click of his beats nine pushes, and he
+  said so. He may be in Play there: ask before stopping it, and say "leave it in Edit until I say saved". After the
+  copy, six tests failed there that pass in the test copy (the Legendaries' and the Ninja's precise hit hulls, and
+  CombatRules' wing-corner shot): none is a file this lane touched; not looked into.

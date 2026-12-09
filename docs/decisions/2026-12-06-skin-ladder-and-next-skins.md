@@ -708,7 +708,12 @@
   skin its all weapons". Three causes, all fixed: the Dragon's embers stood still in the air and the plane flew past
   them (now thrown forward at the plane's speed; this replaces the agreed beat "each speck stays where it was shed");
   every weapon's streak was drawn at full length from its first frame, reaching back through the plane (now it grows
-  out of the gun); a reused muzzle flash showed for a frame where the gun was a shot earlier.
+  out of the gun); a reused muzzle flash showed for a frame where the gun was a shot earlier. He flew it: "Yes,
+  fixed".
+- **The Dragon's four fixes approved (Alan, 2026-12-09):** "all look good, its tested with larger weapons too upload
+  them into the main published version then handoff". The wings also flap in the hangar's pictures ("it doesn't show
+  the actual dragon's animations in the hangar, which it's supposed to"). Copied into the First Fold place and saved
+  to Roblox, version 1629; releasing it to players is his File > Publish.
 - **The Dragon's and the Crane's gun models are uploaded (Alan, 2026-12-09: "go ahead you upload them"):** 11 files,
   all Approved; records in `assets/models/skins/guns/`. The gun swap is built for these two (planes and hangar page).
 - **Rocket Smoke v2 flown and approved (Alan, 2026-12-09): "Looks good."** He flew it on his own plane and chased the
