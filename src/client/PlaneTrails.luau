@@ -339,7 +339,7 @@ function PlaneTrails.exhaust(trail, appearance, skin, body, frame)
 			local length = outline.zT - outline.zN
 			-- The printed plane outlet sits at wing height under the fin.
 			-- Start just inside the lip so the plume meets the opening in turns.
-			if (trail.effect == "blossom" or trail.effect == "paint" or trail.effect == "map" or trail.effect == "lava") and not shaped then
+			if (trail.effect == "blossom" or trail.effect == "paint" or trail.effect == "map" or trail.effect == "lava" or trail.effect == "dye") and not shaped then
 				return Vector3.new(0, outline.wy - length * 0.0025, outline.zT - length * 0.012)
 			end
 			offset = if matches then Vector3.new(0, outline.wy + length * trail.tail[1], (outline.zT + outline.zN) / 2 + length * trail.tail[2])
@@ -351,7 +351,7 @@ end
 
 local function tailOffset(w, plane, root, now)
 	local trail = w.trail
-	if not trail.tail and trail.effect ~= "blossom" and trail.effect ~= "paint" and trail.effect ~= "map" and trail.effect ~= "lava" then return Vector3.new(0, 0, root.Size.Z / 2) end
+	if not trail.tail and trail.effect ~= "blossom" and trail.effect ~= "paint" and trail.effect ~= "map" and trail.effect ~= "lava" and trail.effect ~= "dye" then return Vector3.new(0, 0, root.Size.Z / 2) end
 	-- Refit after the build or skin changes, and retry briefly if the appearance is still streaming in.
 	if w.measureAt and now < w.measureAt then return w.offset end
 	local appearance = plane:FindFirstChild("Appearance")
@@ -478,7 +478,7 @@ local function step(dt)
 			end
 			if w.last then emit(w, root, tail, dt, eye, focalPixels) end
 			if w.trail.effect then
-				w.effect = w.effect or Legendary.new(w.trail.effect, folder, shapes, Root:FindFirstChild("Assets"), now, nil, w.trail.effect == "paint" and w.trail.pieces[1].colors or nil)
+				w.effect = w.effect or Legendary.new(w.trail.effect, folder, shapes, Root:FindFirstChild("Assets"), now, nil, w.trail.effect == "paint" and w.trail.pieces[1].colors or w.trail.colors)
 				Legendary.step(w.effect, now, CFrame.new(tail) * root.CFrame.Rotation, w.g)
 			end
 			w.last = tail

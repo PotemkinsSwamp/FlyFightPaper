@@ -1178,48 +1178,30 @@ return JSONTypes.map({
             }),
         }),
         ["dye_swirl"] = JSONTypes.map({
-            ["pieces"] = JSONTypes.array({
-                [1] = JSONTypes.map({
-                    ["colors"] = JSONTypes.array({
-                        [1] = JSONTypes.array({
-                            [1] = 255,
-                            [2] = 110,
-                            [3] = 190,
-                        }),
-                        [2] = JSONTypes.array({
-                            [1] = 160,
-                            [2] = 90,
-                            [3] = 240,
-                        }),
-                        [3] = JSONTypes.array({
-                            [1] = 40,
-                            [2] = 200,
-                            [3] = 200,
-                        }),
-                        [4] = JSONTypes.array({
-                            [1] = 255,
-                            [2] = 150,
-                            [3] = 60,
-                        }),
-                    }),
-                    ["drift"] = 0.7,
-                    ["life"] = JSONTypes.array({
-                        [1] = 0.85,
-                        [2] = 1.0,
-                    }),
-                    ["look"] = "soft",
-                    ["model"] = "soft",
-                    ["rate"] = 70,
-                    ["shrink"] = 1.8,
-                    ["size"] = JSONTypes.array({
-                        [1] = 2.2,
-                        [2] = 3.4,
-                    }),
-                    ["spin"] = 40,
-                    ["spread"] = 0.7,
-                    ["vanish"] = 0.5,
+            ["colors"] = JSONTypes.array({
+                [1] = JSONTypes.array({
+                    [1] = 255,
+                    [2] = 87,
+                    [3] = 192,
+                }),
+                [2] = JSONTypes.array({
+                    [1] = 145,
+                    [2] = 73,
+                    [3] = 240,
+                }),
+                [3] = JSONTypes.array({
+                    [1] = 40,
+                    [2] = 219,
+                    [3] = 212,
+                }),
+                [4] = JSONTypes.array({
+                    [1] = 255,
+                    [2] = 150,
+                    [3] = 58,
                 }),
             }),
+            ["effect"] = "dye",
+            ["pieces"] = JSONTypes.array({}),
         }),
         ["folded_petals"] = JSONTypes.map({
             ["pieces"] = JSONTypes.array({

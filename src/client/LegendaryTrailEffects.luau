@@ -548,6 +548,133 @@ local function cinderPart(s, name, material, tint, class)
 	return p
 end
 
+-- Watercolour blooms. Pigment collects at the centre and at the scalloped
+-- wet edge. Four different outlines share one texture across all planes.
+local dyeImage
+local function dyeMask(service)
+	if dyeImage then return dyeImage end
+	local side = 128
+	local size = Vector2.new(side*2,side*2)
+	local image = assert(service:CreateEditableImage({Size=size}))
+	local pixels = buffer.create(size.X*size.Y*4)
+	for variant = 0,3 do
+		for y = 0,side-1 do
+			for x = 0,side-1 do
+				local u,v = (x+0.5)/64-1,(y+0.5)/64-1
+				local r = math.sqrt(u*u+v*v)
+				local a = math.atan2(v,u)+0.32*r+variant
+				local n = math.noise(3*u,3*v,variant+0.3)
+				local fingers = math.abs(math.sin((5+variant)*a+1.7*n+0.4*math.sin(3*a)))
+				local edge = 0.72+0.12*fingers+0.11*n+0.04*math.sin(5*a)
+				local d = r/edge
+				local rim = math.exp(-((d-0.91)^2)/0.0025)
+				local tone = 0.67+0.33*smooth(d/0.55)-0.18*rim-0.08*(1-fingers)
+				local alpha = (0.61+0.29*(1-smooth(d/0.46))+0.21*rim+0.09*n)
+					*(1-smooth((d-0.88)/0.29))*(1-smooth((r-0.91)/0.085))
+				local offset = 4*((y+math.floor(variant/2)*side)*size.X+x+variant%2*side)
+				buffer.fill(pixels,offset,math.floor(255*tone),3)
+				buffer.writeu8(pixels,offset+3,math.floor(255*math.clamp(alpha,0,1)))
+			end
+		end
+	end
+	image:WritePixelsBuffer(Vector2.zero,size,pixels)
+	dyeImage = image
+	return image
+end
+
+local BLOOMS = 44
+local function buildDye(s)
+	local service = game:GetService("AssetService")
+	local image = dyeMask(service)
+	local mesh = assert(service:CreateEditableMesh())
+	s.mesh = mesh
+	for i,q in s.drops do
+		q.tint = mesh:AddColor(WHITE,0)
+		q.vertex = {}
+		local uv = {}
+		local variant = (i-1)%4
+		local function face(a,b,c)
+			local id = mesh:AddTriangle(q.vertex[a],q.vertex[b],q.vertex[c])
+			mesh:SetFaceUVs(id,{uv[a],uv[b],uv[c]})
+			mesh:SetFaceColors(id,{q.tint,q.tint,q.tint})
+		end
+		for y = 0,2 do
+			for x = 0,2 do
+				local j = 1+y*3+x
+				q.vertex[j] = mesh:AddVertex(Vector3.new(x,y,i))
+				uv[j] = mesh:AddUV(Vector2.new(variant%2+x/2,math.floor(variant/2)+y/2)/2)
+				if x>0 and y>0 then
+					face(j-4,j-3,j)
+					face(j-4,j,j-1)
+				end
+			end
+		end
+	end
+	local part = service:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
+	if not s.anchor.Parent then part:Destroy(); return end
+	part.Name,part.Color,part.Material = "TieDye",WHITE,Enum.Material.SmoothPlastic
+	part.Anchored,part.CanCollide,part.CanTouch,part.CanQuery,part.CastShadow = true,false,false,false,false
+	part.DoubleSided,part.Transparency = true,0.04
+	part.TextureContent = Content.fromObject(image)
+	part.Parent,s.volume = s.anchor,part
+end
+
+local function startDye(s)
+	local ok,err = pcall(buildDye,s)
+	if ok or not s.anchor.Parent then return end
+	warn("Tie-Dye using soft ink spots: "..tostring(err))
+	if s.mesh then s.mesh:Destroy(); s.mesh=nil end
+	for _,q in s.drops do
+		local p = cinderPart(s,"Dye",Enum.Material.SmoothPlastic,WHITE)
+		local ink = Instance.new("Decal")
+		ink.Texture,ink.Face,ink.Parent = "rbxasset://textures/particles/smoke_main.dds",Enum.NormalId.Front,p
+		q.fallback = ink
+	end
+end
+
+local function dye(s,now,frame,eye)
+	local elapsed = now-s.start
+	local scale = if s.previewSpeed then math.min(1,s.previewSpeed*DURATION/38) else 1
+	if s.volume then s.volume.CFrame = frame end
+	for i,q in s.drops do
+		local phase = elapsed/3.1+(i-1)/BLOOMS
+		local k = phase%1
+		local seed = i*2.39996+math.floor(phase)*2.17
+		local f = past(s,now-k*DURATION)
+		local angle = seed+0.65*math.sin(4*k+seed)
+		local spread = (0.17+1.48*smooth(k/0.42)+k)*scale
+		local centre = f.Position+(f.RightVector*math.cos(angle)+f.UpVector*math.sin(angle))*spread
+		local radius = (0.56+1.58*smooth(k/0.31)+1.55*k)*(1+0.2*math.sin(seed*3))*scale
+		local opacity = smooth(k/0.028)*(1-smooth((k-0.44)/0.56))
+		if not s.previewSpeed then
+			opacity *= smooth((elapsed-k*3.1)/0.08)*smooth(((eye-centre).Magnitude-5)/11)
+		end
+		-- Each drop spreads and rolls in its own plane, with a shallow bulge
+		-- towards the viewer. Its centre stays on the recorded flight path.
+		local toward = eye-centre
+		if toward.Magnitude < 0.001 then toward = f.ZVector end
+		local up = if math.abs(toward.Unit.Y) > 0.995 then Vector3.zAxis else Vector3.yAxis
+		local pose = CFrame.lookAlong(centre,toward,up)*CFrame.Angles(0,0,angle+k*0.9)
+			*CFrame.Angles(0.42*math.sin(seed),0.52*math.cos(seed*2),0)
+		local tint = q.color:Lerp(WHITE,0.12+0.16*k)
+		if s.volume then
+			local localPose = frame:ToObjectSpace(pose)
+			s.mesh:SetColor(q.tint,tint)
+			s.mesh:SetColorAlpha(q.tint,opacity)
+			for j,id in q.vertex do
+				local x,y = (j-1)%3-1,math.floor((j-1)/3)-1
+				local z = 0.34*(x*x+y*y-1)
+				s.mesh:SetPosition(id,localPose*(Vector3.new(x*1.14,y,z)*radius))
+			end
+		elseif q.fallback then
+			local part = q.fallback.Parent
+			part.Size,part.CFrame = Vector3.new(2*radius,2*radius,0.01),pose
+			q.fallback.Color3,q.fallback.Transparency = tint,1-opacity*0.74
+		end
+	end
+end
+
+
 local function meteorPoint(s, now, k, angle, reach)
 	local f = past(s, now-k*DURATION)
 	local arc = (1-(1-k)^9)*(1-k)*1.36*reach*smooth(k/0.09)
@@ -942,6 +1069,17 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette)
 		s.palette = {}
 		for i, rgb in palette do s.palette[i] = Color3.fromRGB(rgb[1], rgb[2], rgb[3]) end
 	end
+	if kind == "dye" then
+		s.dyes,s.palette,s.drops = s.palette,nil,{}
+		-- Shuffle each small group so no colour vanishes for a whole pass.
+		local bag = {}
+		local shuffle = Random.new(79)
+		for i = 1,BLOOMS do
+			if #bag == 0 then bag = table.clone(s.dyes) end
+			s.drops[i] = {color=table.remove(bag,shuffle:NextInteger(1,#bag))}
+		end
+		task.spawn(startDye,s)
+	end
 	if kind == "map" then
 		s.route, s.ink = {}, {dash = {}, cross = {}}
 		s.mapScale = if previewSpeed then math.min(1, previewSpeed * DURATION / 39) else 1
@@ -959,6 +1097,9 @@ function Effects.step(s, now, frame, growth, previewEye)
 	if s.kind == "shark_jet" then jaws(s, now)
 	elseif s.kind == "grinding_sparks" then sparks(s, now)
 	elseif s.kind == "cloak" then cloak(s, now)
+	elseif s.drops then
+		local camera = workspace.CurrentCamera
+		dye(s,now,frame,previewEye or (camera and camera.CFrame.Position) or frame.Position+frame.ZVector*12)
 	elseif s.rocks then
 		s.previewEye = previewEye
 		volume(s,now,frame)

@@ -113,6 +113,39 @@ function Spec.run()
 		assert(part.Transparency == 1)
 		part:Destroy()
 	end)
+	test("Tie-Dye spreads four ink colours in the hangar and cleans up", function()
+		local trail = Config.trails.dye_swirl
+		assert(trail.effect == "dye" and #trail.colors == 4)
+		local world = Instance.new("WorldModel")
+		local model = Instance.new("Model",world)
+		local body = Instance.new("Part",model)
+		body.Name, body.Size = "Root", Vector3.new(12,2,16)
+		local camera = Instance.new("Camera")
+		camera.CFrame = CFrame.new(0,8,32)
+		local preview = HangarPreview.new(world,model,"dye_swirl")
+		local effect = preview.effect
+		for _ = 1,60 do
+			preview:step(1/30,camera)
+			if effect.volume or effect.drops[1].fallback then break end
+			task.wait()
+		end
+		preview:step(1/15,camera)
+		local colors = {}
+		for _,q in effect.drops do
+			local tint = if effect.volume then effect.mesh:GetColor(q.tint) else q.fallback.Color3
+			local hue, saturation = tint:ToHSV()
+			local expected = q.color:ToHSV()
+			assert(saturation > 0.1 and math.abs(hue-expected) < 0.01)
+			colors[tostring(q.color)] = true
+		end
+		local count = 0
+		for _ in colors do count += 1 end
+		assert(count == 4)
+		preview:destroy()
+		assert(not effect.anchor.Parent)
+		camera:Destroy()
+		world:Destroy()
+	end)
 	test("Volcano keeps the hot rocks close to the smoke and clears their tails", function()
 		local trail = Config.trails.volcano
 		assert(trail.effect == "lava" and #trail.pieces == 2)
@@ -202,7 +235,7 @@ function Spec.run()
 		local trails = 0
 		for id, trail in Config.trails do
 			trails += 1
-			assert(trail.ribbons == nil and (#trail.pieces > 0 or trail.effect == "cloak" or trail.effect == "map"), id .. ": missing pieces or continuous wake")
+			assert(trail.ribbons == nil and (#trail.pieces > 0 or trail.effect == "cloak" or trail.effect == "map" or trail.effect == "dye"), id .. ": missing pieces or continuous wake")
 			for i, spec in trail.pieces do
 				local name = id .. " piece " .. i
 				-- a particle (one of Roblox's own pictures) with a particle look, or a part (plain shape or uploaded model) with a material

@@ -203,9 +203,9 @@
       ]
     },
     "dye_swirl": {
-      "pieces": [
-        {"model": "soft", "look": "soft", "rate": 70, "life": [0.85, 1.0], "size": [2.2, 3.4], "shrink": 1.8, "vanish": 0.5, "spread": 0.7, "drift": 0.7, "spin": 40, "colors": [[255, 110, 190], [160, 90, 240], [40, 200, 200], [255, 150, 60]]}
-      ]
+      "effect": "dye",
+      "colors": [[255, 87, 192], [145, 73, 240], [40, 219, 212], [255, 150, 58]],
+      "pieces": []
     },
     "doodle_line": {
       "pieces": [

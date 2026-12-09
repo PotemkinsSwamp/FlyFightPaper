@@ -58,7 +58,7 @@ function Preview.new(world, plane, id, paper)
 		table.insert(self.rows, row)
 	end
 	if trail.effect then
-		self.effect = Legendary.new(trail.effect, folder, Trails.meshShapes, Root.Assets, 0, self.speed, trail.effect == "paint" and trail.pieces[1].colors or nil)
+		self.effect = Legendary.new(trail.effect, folder, Trails.meshShapes, Root.Assets, 0, self.speed, trail.effect == "paint" and trail.pieces[1].colors or trail.colors)
 	end
 	if trail.effect == "cloak" and paper then
 		local glass = Instance.new("Frame")
