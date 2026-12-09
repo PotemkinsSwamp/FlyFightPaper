@@ -10,11 +10,11 @@ START HERE: Goal: a public beta that can reach the charts and go well. Built and
 
 Previous: [handoff-2026-12-08-0218-beta-lane-combo-chain-built-next-bots-skill-note.md](handoff-2026-12-08-0218-beta-lane-combo-chain-built-next-bots-skill-note.md)
 
-[Current skins handoff](handoff-2026-12-09-1823-skins-lane-crane-petal-shot-approved-in-flighttest.md)
+[Current skins handoff](handoff-2026-12-09-1828-skins-lane-crane-work-found-in-first-fold.md)
 
-START HERE (skins). The Dragon and the Crane are done and approved by Alan. The Crane's flower opens to fire and its shot is blue and white petals; that work is in the FlightTest copy only, not in the First Fold place (his ruling: it goes there with the lane's remaining work). Next: the four new Mythicals, one at a time, beats to Alan first in each skin's own colours.
+START HERE (skins). The Dragon and the Crane are done and approved by Alan. The Crane's flower opens to fire and its shot is blue and white petals; the work is in the FlightTest copy (flown) and in the open First Fold place (not flown there, not saved to Roblox since). Next: the four new Mythicals, one at a time, beats to Alan first in each skin's own colours.
 
-Previous (skins) [Dragon flaps and hovers, saved to First Fold](handoff-2026-12-09-1713-skins-lane-dragon-flaps-hovers-approved-saved-to-first-fold.md)
+Previous (skins) [Crane petal shot approved](handoff-2026-12-09-1823-skins-lane-crane-petal-shot-approved-in-flighttest.md)
 
 Second-map lane (side session) -> handoff-2026-12-06-0212-second-map-lane-tripo-references-done.md
 ★ START HERE (second map): every lab piece has its route and all Tripo references are made (Tripo done, 3,720 credits left; Alan cancelling). Next: ask Alan the next step (how-it-works notes for fog, hamster and tubes, cradle, extinguisher, fans; or building). Holds: uploads, place saves, Studio, inserting store models, new mechanics, more Codex/Tripo spend.

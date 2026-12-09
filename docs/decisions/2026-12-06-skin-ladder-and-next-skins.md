@@ -744,7 +744,7 @@
   petals behind it and a small blue-white glint, the burst and the hit are blue and white petals. One change from the
   beats, Claude's, his to reverse: the beats said "tiny" flecks, but tiny ones left the shot invisible in flight (seen
   on film), so they are paper slivers about a third of a stud long in white and the Crane's blues, not lit. Built in
-  the FlightTest copy. **Alan flew the second try: "its good except when I put a large weapon it doesn't make the flower bigger"**; the size steps were widened the same day and **he approved them ("Yes, sizes are good"): the Crane's flower and shot are done.** Not in the First Fold place: his ruling is that this lane's work goes there together, when the remaining skins tasks are done.
+  the FlightTest copy. **Alan flew the second try: "its good except when I put a large weapon it doesn't make the flower bigger"**; the size steps were widened the same day and **he approved them ("Yes, sizes are good"): the Crane's flower and shot are done.** He then asked for it in the First Fold place before the handoff ("before i handoff you need to upload the files into the working copy"): its six scripts were already there, carried in by that place's Rojo link; not flown there, and no new save to Roblox.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
