@@ -31,7 +31,7 @@ game is a beta must. Roblox's rules on a second copy checked 2026-12-07 ([findin
 | **Enough replayability** | Modes, daily Gift Calendar, Treasure Map, missions, tally marks, ranks, chests, friends' bonus | Built |
 | **Telemetry** | The list below | Plan approved; step 1 built 2026-12-05 (match numbers, Paper and XP, levels; [plan](TELEMETRY-PLAN.md)); steps 2-4 next |
 | **Goes well, not just measures** (Alan 2026-12-07) | The combo chain with rising hit pitch; room liveliness; the starting Paper chest; come-back reminders; bots at the players' skill ([decision](../decisions/2026-12-07-before-the-beta-engagement.md)) | Not started: a how-it-works note each first |
-| **Going public** | Store page (icon, pictures, title with "Beta", description: your rule, last) with the Roblox Events listing (E4), videos and pictures in the same pass; Roblox's maturity questionnaire (you, Creator Hub); the aim-cheat recording's second try (I2, shelved) | Not started |
+| **Going public** | Store page (icon, pictures, title with "Beta", description: your rule, last) with the Roblox Events listing (E4), videos and pictures in the same pass; Roblox's maturity questionnaire (you, Creator Hub); the aim-cheat recording's second try (I2, shelved) | [Store page note](STORE-PAGE-PLAN.md) written 2026-12-09, waiting on Alan; it found Roblox's rule that a new game opens to age-checked 16+ players only |
 
 ## 2. Update 1 (talked about, not built)
 Prestige and the "My profile" page; the season pass (F1); weapon mastery (its own plan); level-up rewards;
