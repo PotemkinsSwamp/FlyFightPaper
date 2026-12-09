@@ -752,6 +752,170 @@ local function dye(s,now,frame,eye)
 end
 
 
+-- Trace the equator of the existing folded star and heart. Their top
+-- and bottom fans share this outline, even when the import splits vertices.
+local outlines = {}
+local graphite = Color3.fromRGB(60,59,72)
+local function outline(source)
+	local service = game:GetService("AssetService")
+	local original = service:CreateEditableMeshAsync(source.MeshContent)
+	local mesh = assert(service:CreateEditableMesh())
+	local span = math.max(source.MeshSize.X,source.MeshSize.Z)
+	local edges = 0
+	local function edge(a,b)
+		local axis = (b-a).Unit
+		local side = axis:Cross(Vector3.yAxis).Unit
+		local w = 0.024+0.004*math.sin(edges*4)
+		local rings = {}
+		for j,p in {a-axis*w,(a+b)*0.5+side*(w*0.21),b+axis*w} do
+			local ring = {}
+			for k,d in {side,Vector3.yAxis,-side,-Vector3.yAxis} do
+				ring[k] = mesh:AddVertex(p+d*w*(if j==2 then 0.88 else 1))
+			end
+			if j>1 then
+				local prev = rings[j-1]
+				for k = 1,4 do
+					local n = k%4+1
+					mesh:AddTriangle(prev[k],prev[n],ring[n])
+					mesh:AddTriangle(prev[k],ring[n],ring[k])
+				end
+			end
+			rings[j] = ring
+		end
+		edges += 1
+	end
+	for _,id in original:GetFaces() do
+		local rim,top = {},false
+		for _,v in original:GetFaceVertices(id) do
+			local p = original:GetPosition(v)/span
+			if math.abs(p.Y)<0.001 then table.insert(rim,p) elseif p.Y>0 then top=true end
+		end
+		if top and #rim==2 then edge(rim[1],rim[2]) end
+	end
+	original:Destroy()
+	assert(edges>=10,"Missing folded paper outline")
+	local part = service:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
+	part.DoubleSided = true
+	return {part=part,mesh=mesh,unit=part.MeshSize,edges=edges}
+end
+
+local function pencilShape(s,name)
+	local source = s.shapes[name]
+	if not source or name=="curl" then return source end
+	if outlines[name]==nil then
+		outlines[name] = false
+		task.spawn(function()
+			local ok,result = pcall(outline,source.part)
+			if ok then outlines[name] = result
+			else
+				warn("Using folded "..name.." for Doodles: "..tostring(result))
+				outlines[name] = source
+			end
+		end)
+	end
+	return outlines[name]
+end
+
+local MARKS = 44
+local symbols = {"star","heart","star","curl","star","heart"}
+
+-- Roll once per birth. Neighbouring bends share these same positions, even
+-- while a turn carries the whole drawing around a corner.
+local function mark(s,id)
+	local slot = id%(MARKS+12)
+	local m = s.marks[slot]
+	if m and m.id==id then return m end
+	local rng = Random.new(s.pencilSeed+id*7919)
+	local angle = id*0.57+rng:NextNumber(-0.51,0.51)
+	local radial = Vector3.new(math.cos(angle),0.83*math.sin(angle),0)
+	m = {
+		id=id, time=id+rng:NextNumber(0.02,0.98),
+		name=symbols[rng:NextInteger(1,#symbols)], tilt=rng:NextNumber(-1,1),
+		size=rng:NextNumber(1.19,1.96), radial=radial,
+		reach=rng:NextNumber(1.55,2.45),
+	}
+	s.marks[slot] = m
+	return m
+end
+
+-- Visit the inside edge of every fourth drawing. Leave the others loose
+-- around the stroke so the pencil never scribbles across the hollow centres.
+local function bend(s,t)
+	local id = math.floor(t/4)*4
+	if mark(s,id).time>t then id -= 4 end
+	local a,b = mark(s,id),mark(s,id+4)
+	local u = (t-a.time)/(b.time-a.time)
+	local start = a.radial*(a.reach-a.size*0.42)
+	local finish = b.radial*(b.reach-b.size*0.42)
+	local bow = Vector3.new(-a.radial.Y,a.radial.X,0)
+	return start:Lerp(finish,smooth(u))+bow*(0.6*math.sin(math.pi*u))
+		+Vector3.new(0.046*math.sin(5*t),0.039*math.cos(4*t),0)
+end
+
+local function pencil(s,now,frame,eye)
+	local elapsed = now-s.start
+	local scale = s.pencilScale
+	local phase = elapsed*MARKS/3.5
+	local duration = if s.previewSpeed then 1 else math.min(1,elapsed/DURATION)
+	local function fade(p,k)
+		local alpha = 1-smooth((k-0.57)/0.43)
+		if not s.previewSpeed then alpha *= smooth(((eye-p).Magnitude-4)/10) end
+		return alpha
+	end
+	local previous = frame.Position
+	for i,line in s.lines do
+		local k = duration*i/#s.lines
+		local f = past(s,now-k*DURATION)
+		local p = f*(bend(s,k*MARKS-phase)*scale*smooth(k/0.065))
+		local width = scale*(0.135+0.021*math.sin(41*k-3*elapsed))
+		local delta = p-previous
+		if delta.Magnitude>0.001 then
+			line.Size = Vector3.new(width,width,delta.Magnitude+width*0.38)
+			line.CFrame = CFrame.lookAlong((p+previous)*0.5,delta)
+			line.Transparency = 1-fade(p,k)
+		else
+			line.Transparency = 1
+		end
+		previous = p
+	end
+	for _,pool in s.drawings do pool.used = 0 end
+	local first = math.floor(-phase)
+	for id = first,first+MARKS do
+		local m = mark(s,id)
+		local k = (m.time+phase)/MARKS
+		if k<0 or k>=duration then continue end
+		local name = m.name
+		local shape = pencilShape(s,name)
+		if not shape then continue end
+		local pool = s.drawings[name]
+		pool.used += 1
+		local part = pool[pool.used]
+		if not part then
+			part = shape.part:Clone()
+			part.Name,part.Color,part.Material = "Pencil-"..name,graphite,Enum.Material.SmoothPlastic
+			part.Anchored,part.CanCollide,part.CanTouch,part.CanQuery,part.CastShadow = true,false,false,false,false
+			part.Parent = s.anchor
+			pool[pool.used] = part
+		end
+		local f = past(s,now-k*DURATION)
+		local pop = smooth(k/0.065)
+		local offset = m.radial*m.reach
+		if id%4~=0 then offset += bend(s,m.time)*0.65 end
+		local at = f*(offset*scale*pop)
+		local size = m.size*scale*(0.32+0.68*pop)
+		if name=="curl" then size *= 0.61 end
+		part.Size = shape.unit*size
+		part.CFrame = CFrame.new(at)*f.Rotation*CFrame.Angles(0,0,0.55*m.tilt+0.35*k)
+			*CFrame.Angles(-1.0+0.17*m.tilt,0,0.47*math.sin(m.time+4*k))
+		local opacity = fade(at,k)*smooth(k/0.022)
+		if not s.previewSpeed then opacity *= smooth((elapsed-k*DURATION)/0.07) end
+		part.Transparency = 1-opacity
+	end
+	for _,pool in s.drawings do
+		for i=pool.used+1,#pool do pool[i].Transparency = 1 end
+	end
+end
+
 local function meteorPoint(s, now, k, angle, reach)
 	local f = past(s, now-k*DURATION)
 	local arc = (1-(1-k)^9)*(1-k)*1.36*reach*smooth(k/0.09)
@@ -1146,6 +1310,12 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette)
 		s.palette = {}
 		for i, rgb in palette do s.palette[i] = Color3.fromRGB(rgb[1], rgb[2], rgb[3]) end
 	end
+	if kind == "pencil" then
+		s.pencilScale = if previewSpeed then math.min(1,previewSpeed*DURATION/38) else 1
+		s.lines,s.drawings = {},{star={},heart={},curl={}}
+		s.marks,s.pencilSeed = {},random:NextInteger(1,100000000)
+		for i = 1,72 do s.lines[i] = cinderPart(s,"PencilLine",Enum.Material.SmoothPlastic,graphite) end
+	end
 	if kind == "dye" then
 		local pink,purple,teal,orange = table.unpack(s.palette)
 		s.inks,s.palette,s.cells = {pink,purple,Color3.fromRGB(36,94,246),teal,Color3.fromRGB(255,219,27),orange},nil,{}
@@ -1168,6 +1338,9 @@ function Effects.step(s, now, frame, growth, previewEye)
 	if s.kind == "shark_jet" then jaws(s, now)
 	elseif s.kind == "grinding_sparks" then sparks(s, now)
 	elseif s.kind == "cloak" then cloak(s, now)
+	elseif s.drawings then
+		local camera = workspace.CurrentCamera
+		pencil(s,now,frame,previewEye or (camera and camera.CFrame.Position) or frame.Position+frame.ZVector*12)
 	elseif s.cells then
 		local camera = workspace.CurrentCamera
 		dye(s,now,frame,previewEye or (camera and camera.CFrame.Position) or frame.Position+frame.ZVector*12)

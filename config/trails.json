@@ -207,14 +207,7 @@
       "colors": [[255, 87, 192], [145, 73, 240], [40, 219, 212], [255, 150, 58]],
       "pieces": []
     },
-    "doodle_line": {
-      "pieces": [
-        {"model": "bar", "look": "paper", "align": true, "rate": 120, "life": [1.0, 1.0], "size": [1.4, 1.4], "shrink": 1.0, "vanish": 0.35, "spread": 0.08, "drift": 0, "spin": 0, "colors": [[84, 84, 92]]},
-        {"model": "star", "look": "paper", "rate": 10, "life": [0.6, 1.0], "size": [1.1, 1.9], "shrink": 0.6, "spread": 1.1, "drift": 1.2, "spin": 120, "colors": [[84, 84, 92]]},
-        {"model": "heart", "look": "paper", "rate": 8, "life": [0.6, 1.0], "size": [1.0, 1.7], "shrink": 0.6, "spread": 1.1, "drift": 1.2, "spin": 120, "colors": [[84, 84, 92]]},
-        {"model": "curl", "look": "paper", "rate": 8, "life": [0.6, 1.0], "size": [0.9, 1.5], "shrink": 0.6, "spread": 1.1, "drift": 1.2, "spin": 160, "colors": [[84, 84, 92]]}
-      ]
-    },
+    "doodle_line": {"effect": "pencil", "pieces": []},
     "leaf_flutter": {
       "pieces": [
         {"model": "leaf", "look": "paper", "rate": 40, "life": [0.7, 1.0], "size": [1.3, 2.3], "shrink": 0.6, "spread": 1.2, "drift": 1.6, "spin": 260, "rise": -4, "colors": [[80, 170, 60], [110, 190, 70], [60, 140, 50], [220, 200, 60]]}

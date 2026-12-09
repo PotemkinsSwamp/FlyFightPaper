@@ -113,6 +113,42 @@ function Spec.run()
 		assert(part.Transparency == 1)
 		part:Destroy()
 	end)
+	test("Doodles draws a connected moving pencil line and cleans up", function()
+		assert(Config.trails.doodle_line.effect == "pencil")
+		local world = Instance.new("WorldModel")
+		local model = Instance.new("Model",world)
+		local body = Instance.new("Part",model)
+		body.Name,body.Size = "Root",Vector3.new(12,2,16)
+		local camera = Instance.new("Camera")
+		local preview = HangarPreview.new(world,model,"doodle_line")
+		preview:step(0.1,camera)
+		local lines = preview.effect.lines
+		local before = lines[20].Position
+		preview:step(0.1,camera)
+		assert(lines[20].Position ~= before)
+		local low,high = lines[1].Position,lines[1].Position
+		for _,line in lines do
+			low,high = low:Min(line.Position),high:Max(line.Position)
+		end
+		assert(high.X-low.X>0.4 and high.Y-low.Y>0.4,"stroke must bounce in both directions")
+		local times = {}
+		for _,m in preview.effect.marks do table.insert(times,m.time) end
+		table.sort(times)
+		local shortest,longest = math.huge,0
+		for i=2,#times do
+			local gap = times[i]-times[i-1]
+			shortest,longest = math.min(shortest,gap),math.max(longest,gap)
+		end
+		assert(#times>=43 and longest-shortest>0.1,"expected a dense, irregular sequence")
+		for i = 2,#lines do
+			local a,b = lines[i-1],lines[i]
+			assert((a.Position-b.Position).Magnitude <= (a.Size.Z+b.Size.Z)/2+0.001)
+		end
+		preview:destroy()
+		assert(not lines[1].Parent)
+		camera:Destroy()
+		world:Destroy()
+	end)
 	test("Tie-Dye has nested rigid cells that turn in opposite directions independently of the camera", function()
 		local trail = Config.trails.dye_swirl
 		assert(trail.effect == "dye" and #trail.colors == 4)
@@ -247,7 +283,7 @@ function Spec.run()
 		local trails = 0
 		for id, trail in Config.trails do
 			trails += 1
-			assert(trail.ribbons == nil and (#trail.pieces > 0 or trail.effect == "cloak" or trail.effect == "map" or trail.effect == "dye"), id .. ": missing pieces or continuous wake")
+			assert(trail.ribbons == nil and (#trail.pieces > 0 or trail.effect == "cloak" or trail.effect == "map" or trail.effect == "dye" or trail.effect == "pencil"), id .. ": missing pieces or continuous wake")
 			for i, spec in trail.pieces do
 				local name = id .. " piece " .. i
 				-- a particle (one of Roblox's own pictures) with a particle look, or a part (plain shape or uploaded model) with a material
