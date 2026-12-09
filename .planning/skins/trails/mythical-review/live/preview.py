@@ -4,7 +4,7 @@ from PIL import Image
 import base64, sys, subprocess, json, tempfile
 here=Path(__file__).resolve().parent
 skin,studio=sys.argv[1:3]
-models={'pixel':'pixel-invader/build/r03','ufo':'ufo/build/r08','crystal':'crystal-jet/build/r09','phantom':'phantom/build/r11'}
+models={'pixel':'pixel-invader/build/r03','ufo':'ufo/build/r08','crystal':'crystal-jet/build/r09','phantom':'phantom/build/r11','mech':'mech/build/whole-20'}
 root=Path.cwd()
 def lu(code,side='Client'):
     with tempfile.TemporaryDirectory() as temp:
@@ -43,7 +43,7 @@ def send(key,path,texture,centre=.5,scale=1,side=1024):
 
 skins=root/'.planning/skins'
 if skin not in models:
-    raise SystemExit('Choose pixel, ufo, crystal or phantom')
+    raise SystemExit('Choose pixel, ufo, crystal, phantom or mech')
 lu((here/'solo.lua').read_text(), 'Server')
 lu('if _G.PXTest and _G.PXTest.stop then _G.PXTest.stop() end; _G.PXTest={};return "OK"')
 if skin in ('pixel','ufo'):
@@ -57,9 +57,14 @@ else:
     import shutil
     blender=shutil.which('blender') or r'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
     with tempfile.TemporaryDirectory() as temp:
-        subprocess.run([blender,'-b','--factory-startup','--python-exit-code','1','-P',str(here/'floaters.py'),'--',skin,temp],check=True)
+        extractor='mech_assets.py' if skin=='mech' else 'floaters.py'
+        subprocess.run([blender,'-b','--factory-startup','--python-exit-code','1','-P',str(here/extractor),'--',skin,temp],check=True)
         d=skins/models[skin]
-        if skin=='phantom':
+        if skin=='mech':
+            send('mech',Path(temp)/'mech.npz',d/'skin-color.png',.48971963)
+            for part in ('nut','screw_bolt'):
+                send(part,Path(temp)/(part+'.npz'),None,0,1/16.83,8)
+        elif skin=='phantom':
             sys.dont_write_bytecode=True
             from smoke import material
             send('phantom',d/'mesh.npz',d/'skin-color.png',.5,1/1040)
