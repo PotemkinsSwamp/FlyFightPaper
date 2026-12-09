@@ -9,6 +9,8 @@ local Sizes = require(Generated:WaitForChild("SkinSizes")).skins
 local Hanging = require(Generated:WaitForChild("SkinUndersides"))
 local Undersides, Clips, Crowns = Hanging.skins, Hanging.clips, Hanging.crowns
 local SkinFit = { shapes = Shapes }
+local WeaponClass = {} -- weapon id -> light, medium or heavy: a themed gun's size
+for _, weapon in require(Generated:WaitForChild("Catalog")).weapons do WeaponClass[weapon.id] = weapon.class end
 
 local function v3(t) return Vector3.new(t[1], t[2], t[3]) end
 local function clamp(x, lo, hi) return math.min(math.max(x, lo), hi) end
@@ -395,6 +397,8 @@ end
 -- together, never turned, until its top touches the belly (Alan 2026-11-14: it floated below the crane); its tape
 -- strap wraps the body, so the strap's top tucks inside. `offsets[slot]`: how far that gun's top moved; `hinge`: the
 -- right wing's hinge (the left one mirrors it in x). nil when `id` has no shape or the plane's parts aren't there yet.
+-- A skin with its own gun (shape.gun, the Mythicals): `themed[slot]` = { cf, size, mesh }, the gun to draw there in
+-- place of the plane's; `offsets[slot]` then runs from the real gun's front to the themed gun's muzzle.
 function SkinFit.plane(id, appearance, frame)
 	local shape = type(id) == "string" and Shapes[id]
 	local o = shape and appearance and SkinFit.outline(appearance, frame)
@@ -402,6 +406,8 @@ function SkinFit.plane(id, appearance, frame)
 	local placed, under, rise, hinge, belly, hang = SkinFit.fit(shape, o, id)
 	local result, guns, boosters = { placed = placed, wings = {}, guns = {}, boosters = {}, offsets = {}, hinge = hinge,
 		covers = shape.even ~= nil }, {}, {} -- covers: the skin's pieces are the hit and crash shapes of the body, nose, wings and tail
+	local themed = shape.gun -- a Mythical's own gun: drawn at the skin's fixed spots in place of the plane's guns
+	if themed then result.themed = {} end
 	for _, part in appearance:GetChildren() do
 		if not part:IsA("BasePart") or part:GetAttribute("SkinPiece") then continue end
 		local mount = tonumber(string.match(part.Name, "^Mount(%d+)"))
@@ -441,6 +447,25 @@ function SkinFit.plane(id, appearance, frame)
 	local taken = { {}, {} }
 	for _, gun in order do
 		local mount, parts, lo, hi = gun.mount, gun.parts, gun.lo, gun.hi
+		if themed then
+			-- The spot is a point on one of the skin's pieces, so it follows that piece's place and size on this plane.
+			local spot = themed.spots[(mount - 1) % #themed.spots + 1]
+			local piece, at = shape.pieces[spot.piece], placed[spot.piece]
+			local k = at[2].Z / (piece.max[3] - piece.min[3])
+			local model = themed.models[WeaponClass[parts[1]:GetAttribute("Look")] or "light"]
+			k *= model.scale or 1
+			local origin = at[1] * ((v3(spot.at) - (v3(piece.min) + v3(piece.max)) / 2) * (at[2].Z / (piece.max[3] - piece.min[3])))
+			local frame0 = CFrame.new(origin) * at[1].Rotation * CFrame.Angles(0, math.rad(themed.turn or 0), 0)
+			local centre = frame0 * CFrame.new(v3(model.centre) * k)
+			local mesh = model.mesh
+			result.themed[mount] = { cf = centre, size = v3(model.size) * k, mesh = if type(mesh) == "table" then mesh[origin.X < 0 and 1 or 2] else mesh }
+			-- ponytail: the real muzzle is taken as the front middle of the real gun's box (a few tenths of a stud off for
+			-- a gun whose barrel is not centred); read Aircraft.muzzleOffset here if a drawn shot visibly starts off the gun.
+			result.offsets[mount] = frame0 * (v3(model.muzzle) * k) - Vector3.new((lo.X + hi.X) / 2, (lo.Y + hi.Y) / 2, lo.Z)
+			local move = CFrame.new(centre.Position - (lo + hi) / 2) -- the gun's hit and crash shapes go where the themed gun is drawn
+			for _, part in parts do result.guns[part] = move end
+			continue
+		end
 		local top = Vector3.new((lo.X + hi.X) / 2, hi.Y, (lo.Z + hi.Z) / 2)
 		local to = under(top.X, top.Z, (hi.Z - lo.Z) / 2)
 		local turn = CFrame.Angles(0, 0, to.X < 0 and -rise or rise)

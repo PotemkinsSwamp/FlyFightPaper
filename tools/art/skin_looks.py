@@ -66,6 +66,14 @@ for sid, shape in sorted(shapes.items()):
                  f'<float name="EmissiveStrength">{strength}</float>'
                  f'<Color3 name="EmissiveTint"><R>{tint[0]}</R><G>{tint[1]}</G><B>{tint[2]}</B></Color3>')
     folders.setdefault(sid, []).append(item("SurfaceAppearance", "Shape", maps) + "</Item>")
+    gun = shape.get("gun")  # a Mythical's own gun: its picture and glow, folder <id>/Gun
+    if gun:
+        tint, strength = gun["glow"]["tint"], gun["glow"]["strength"]
+        folders[sid].append(item("SurfaceAppearance", "Gun",
+                                 f'<Content name="ColorMap"><url>rbxassetid://{gun["pictures"]["color"]}</url></Content>'
+                                 f'<Content name="EmissiveMaskContent"><uri>rbxassetid://{gun["pictures"]["glow"]}</uri></Content>'
+                                 f'<float name="EmissiveStrength">{strength}</float>'
+                                 f'<Color3 name="EmissiveTint"><R>{tint[0]}</R><G>{tint[1]}</G><B>{tint[2]}</B></Color3>') + "</Item>")
     if shape.get("layers"):
         decals = []
         for name, image in shape["layers"].items():

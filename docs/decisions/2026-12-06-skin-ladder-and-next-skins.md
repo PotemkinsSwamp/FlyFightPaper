@@ -678,6 +678,14 @@
   plane. Ring and cone are new 3D pieces: free Creator Store shape first, else simple Blender pieces (upload on his go).
   He tests it himself: the trail on his own plane **and** on a harmless dummy plane flying a square that he can chase,
   in a clean match room with no bots and no tutorial.
+- **Hatchlings fly under the wings, fire from their mouths (Alan, 2026-12-09, on first seeing them in the test copy):**
+  "the hatchlings are meant to fly under the wings where the weapons would usually be and the flame projectiles should
+  come from inside their mouths and shoot out." Claude had put them where the approved page's formation drew them, in
+  a row by the tail. Now: two under each wing, halfway along the wing's chord, just below its underside, facing ahead
+  (Claude's numbers, `config/skin-shapes.json` dragon `gun`); the drawn shot starts inside the mouth. Sizes by weight
+  are Claude's (0.75, 0.9, 1.05). **Not built:** the fire shot's look; its beats wait for his yes.
+- **The Dragon's and the Crane's gun models are uploaded (Alan, 2026-12-09: "go ahead you upload them"):** 11 files,
+  all Approved; records in `assets/models/skins/guns/`. The gun swap is built for these two (planes and hangar page).
 - **Rocket Smoke v2 flown and approved (Alan, 2026-12-09): "Looks good."** He flew it on his own plane and chased the
   dummy around the whole town. One change from the beats after his first flight: the smoke is **a thick white plume**
   off the flame ("that thick white plumage"), not thin wisps. It fades right next to your own camera, and it still turns

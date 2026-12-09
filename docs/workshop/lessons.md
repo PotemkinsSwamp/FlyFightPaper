@@ -1999,6 +1999,11 @@ Back to [HOME](../HOME.md)
   in words, and test 3 fronts before drawing the rest (`.planning/second-map/views/run_views.py --front-only`).
 - **Front first, then the back drawn from that front, one Codex job each** (Alan's method): all 15 pairs agreed in size
   and mirrored sides (left fin on the front = right fin on the back). About 5,000-34,000 Codex tokens a picture.
+- **Uploads from Claude's shell work with the antivirus certificate (2026-12-09):** Python's `requests` failed on
+  `apis.roblox.com` with "certificate verify failed" because Norton inspects secure traffic with its own root
+  certificate, which Windows trusts and Python's bundle lacks (curl worked). Join `certifi`'s bundle and
+  `C:/ProgramData/Norton/Antivirus/wscert.pem` into one file in the scratchpad and run the upload with
+  `REQUESTS_CA_BUNDLE` pointing at it. Checking stays on; never turn verification off.
 - **Search the Creator Store without Studio:** `apis.roblox.com/toolbox-service/v2/assets:search` (no key) gives price,
   script count and triangles; `thumbnails.roblox.com/v1/assets` gives pictures for a contact sheet to judge by eye.
 - **Tripo Studio runs at most 10 models at once;** an eleventh opens an "Upgrade your plan" pop-up and is not charged.

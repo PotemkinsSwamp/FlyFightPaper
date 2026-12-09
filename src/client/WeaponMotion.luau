@@ -131,6 +131,11 @@ function Motion.start()
 				-- Under a shape skin the gun is drawn moved (SkinShapes' "SkinMount1-pellet" copy) and the real piece stays
 				-- hidden: the piece moves from the moved spot, and only the moved copy shows at the desk.
 				local skin = appearance and appearance:FindFirstChild("Skin" .. piece.original.Name)
+				if not skin and piece.original:GetAttribute("SkinHidden") then -- a Mythical's own gun stands in for this one
+					if piece.original.LocalTransparencyModifier ~= 1 then piece.original.LocalTransparencyModifier = 1 end
+					piece.copy.LocalTransparencyModifier = 1
+					continue
+				end
 				local still = skin or piece.original
 				-- Drawn by the copy while flying; the welded original shows again in the hangar (its preview copies it).
 				local hideOriginal = (shown or hidden) and 1 or 0

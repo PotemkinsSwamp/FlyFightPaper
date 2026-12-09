@@ -74,6 +74,114 @@ return JSONTypes.map({
                     [3] = 0.42,
                 }),
             }),
+            ["gun"] = JSONTypes.map({
+                ["_comment"] = "The Dragon's themed gun (Alan 2026-12-09): hatchlings, the same dragon at a fifth of its size, flying under the wings where the guns usually hang (Alan, on first seeing them by the tail: 'under the wings where the weapons would usually be'), two a side, hovering just below the wing's underside, halfway along its chord. One model at three sizes by the weapon's weight (Claude's numbers: 0.75, 0.9, 1.05; at 1.05 two neighbours just touch). spots: by gun slot (1 left inner, 2 right inner, 3 left outer, 4 right outer), a point in the named piece's own mesh frame. centre: the model's box centre from that point; muzzle: where its shot is drawn leaving (inside the mouth: 'the flame projectiles should come from inside their mouths'); both in the model's own frame, as size is.",
+                ["glow"] = JSONTypes.map({
+                    ["strength"] = 0.8,
+                    ["tint"] = JSONTypes.array({
+                        [1] = 0.12,
+                        [2] = 0.85,
+                        [3] = 0.42,
+                    }),
+                }),
+                ["models"] = JSONTypes.map({
+                    ["heavy"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = 0,
+                            [3] = 0,
+                        }),
+                        ["mesh"] = 85459870166370,
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.02,
+                            [3] = -0.8,
+                        }),
+                        ["scale"] = 1.05,
+                        ["size"] = JSONTypes.array({
+                            [1] = 1.38,
+                            [2] = 0.349,
+                            [3] = 1.68,
+                        }),
+                    }),
+                    ["light"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = 0,
+                            [3] = 0,
+                        }),
+                        ["mesh"] = 85459870166370,
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.02,
+                            [3] = -0.8,
+                        }),
+                        ["scale"] = 0.75,
+                        ["size"] = JSONTypes.array({
+                            [1] = 1.38,
+                            [2] = 0.349,
+                            [3] = 1.68,
+                        }),
+                    }),
+                    ["medium"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = 0,
+                            [3] = 0,
+                        }),
+                        ["mesh"] = 85459870166370,
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.02,
+                            [3] = -0.8,
+                        }),
+                        ["scale"] = 0.9,
+                        ["size"] = JSONTypes.array({
+                            [1] = 1.38,
+                            [2] = 0.349,
+                            [3] = 1.68,
+                        }),
+                    }),
+                }),
+                ["pictures"] = JSONTypes.map({
+                    ["color"] = 122060984602109,
+                    ["glow"] = 86927801367533,
+                }),
+                ["spots"] = JSONTypes.array({
+                    [1] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = -1.15,
+                            [2] = -0.6572,
+                            [3] = 0.4841,
+                        }),
+                        ["piece"] = "whole",
+                    }),
+                    [2] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = 1.15,
+                            [2] = -0.6572,
+                            [3] = 0.4841,
+                        }),
+                        ["piece"] = "whole",
+                    }),
+                    [3] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = -2.55,
+                            [2] = -0.6572,
+                            [3] = 1.233,
+                        }),
+                        ["piece"] = "whole",
+                    }),
+                    [4] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = 2.55,
+                            [2] = -0.6572,
+                            [3] = 1.233,
+                        }),
+                        ["piece"] = "whole",
+                    }),
+                }),
+            }),
             ["pictures"] = JSONTypes.map({
                 ["color"] = 122860590910073,
                 ["glow"] = 79976497080316,
@@ -472,6 +580,121 @@ return JSONTypes.map({
                 ["R0"] = 7.0,
                 ["RISE"] = 32.0,
                 ["SW"] = 0.8,
+            }),
+            ["gun"] = JSONTypes.map({
+                ["_comment"] = "The Crane's themed gun (Alan 2026-12-09): folded paper blossoms on stems under the wings, facing ahead; bud, half open, full bloom by the weapon's weight. mesh: [left wing's, right wing's] (the tab follows the wing's slope). spots: by gun slot, the tab's middle in the wing piece's own frame (inner pair 34.5%, outer pair 57% out; .planning/skins/crane/gun/stem/measurements.json on the starter, less the hinge, over ref.ks). size, centre and muzzle (the bloom's middle, at its face) are in the uploaded model's frame, over ref.ks; turn: the model's front is its +z, so it is turned half round when placed.",
+                ["glow"] = JSONTypes.map({
+                    ["strength"] = 1.0,
+                    ["tint"] = JSONTypes.array({
+                        [1] = 1.0,
+                        [2] = 0.86,
+                        [3] = 0.55,
+                    }),
+                }),
+                ["models"] = JSONTypes.map({
+                    ["heavy"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.65533,
+                            [3] = 0.25078,
+                        }),
+                        ["mesh"] = JSONTypes.array({
+                            [1] = 106533467033494,
+                            [2] = 134545564905511,
+                        }),
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.75634,
+                            [3] = 0.61555,
+                        }),
+                        ["size"] = JSONTypes.array({
+                            [1] = 1.25628,
+                            [2] = 1.45831,
+                            [3] = 0.72953,
+                        }),
+                    }),
+                    ["light"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.22104,
+                            [3] = 0.40584,
+                        }),
+                        ["mesh"] = JSONTypes.array({
+                            [1] = 131365285883702,
+                            [2] = 121338854112740,
+                        }),
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.30498,
+                            [3] = 0.92566,
+                        }),
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.42185,
+                            [2] = 0.58973,
+                            [3] = 1.03964,
+                        }),
+                    }),
+                    ["medium"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.43762,
+                            [3] = 0.37765,
+                        }),
+                        ["mesh"] = JSONTypes.array({
+                            [1] = 125503641771803,
+                            [2] = 119829165672796,
+                        }),
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.52709,
+                            [3] = 0.86928,
+                        }),
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.84395,
+                            [2] = 1.0229,
+                            [3] = 0.98326,
+                        }),
+                    }),
+                }),
+                ["pictures"] = JSONTypes.map({
+                    ["color"] = 111874089213822,
+                    ["glow"] = 130925906279163,
+                }),
+                ["spots"] = JSONTypes.array({
+                    [1] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = -1.3335,
+                            [2] = 0.8363,
+                            [3] = 1.7861,
+                        }),
+                        ["piece"] = "wingL",
+                    }),
+                    [2] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = 1.3335,
+                            [2] = 0.8363,
+                            [3] = 1.7861,
+                        }),
+                        ["piece"] = "wingR",
+                    }),
+                    [3] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = -2.9182,
+                            [2] = 1.8287,
+                            [3] = 1.137,
+                        }),
+                        ["piece"] = "wingL",
+                    }),
+                    [4] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = 2.9182,
+                            [2] = 1.8287,
+                            [3] = 1.137,
+                        }),
+                        ["piece"] = "wingR",
+                    }),
+                }),
+                ["turn"] = 180,
             }),
             ["pictures"] = JSONTypes.map({
                 ["color"] = 84766972761508,

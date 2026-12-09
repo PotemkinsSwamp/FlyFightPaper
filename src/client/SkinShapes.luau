@@ -3,6 +3,8 @@
 -- guns move under the wings (Alan 2026-11-13: nothing on top of a Mythical) and the booster up against the belly. The
 -- measuring and fitting is shared with the server (src/shared/SkinFit.luau), which turns the wings' hit and crash shapes
 -- and moves the guns' and booster's to match; the plane's flight and where shots leave never change.
+-- A Mythical with its own gun (config/skin-shapes.json "gun") hides the plane's guns and draws that gun at its fixed
+-- spots instead, sized by the weapon's weight; the drawn shot starts at it.
 local AssetService = game:GetService("AssetService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local SkinFit = require(Root:WaitForChild("Shared"):WaitForChild("SkinFit"))
@@ -146,6 +148,11 @@ function SkinShapes.wear(model, id)
 	for _, moves in { fitted.guns, fitted.boosters } do
 		for part, move in moves do
 			if part.Parent ~= appearance then continue end -- rebuilt while the pieces loaded
+			if fitted.themed and moves == fitted.guns then -- the skin draws its own gun: the real one only hides
+				part.LocalTransparencyModifier = 1
+				part:SetAttribute("SkinHidden", true)
+				continue
+			end
 			local copy = part:Clone()
 			for _, child in copy:GetChildren() do if child:IsA("WeldConstraint") then child:Destroy() end end
 			copy.Name = "Skin" .. part.Name -- "SkinBooster-boost_twin-labels": PlaneLooks finds the piece's printed copy by name
@@ -155,6 +162,18 @@ function SkinShapes.wear(model, id)
 			part:SetAttribute("SkinHidden", true)
 			attach(copy, move * frame:ToObjectSpace(part.CFrame))
 		end
+	end
+	-- A Mythical's own gun at each spot that holds one (its look is made ahead too: SkinLooks/<id>/Gun).
+	local gunLook = looks and looks:FindFirstChild(id) and looks[id]:FindFirstChild("Gun")
+	for mount, gun in fitted.themed or {} do
+		local mesh = meshOf(gun.mesh)
+		if not (mesh and model.Parent and appearance.Parent) then continue end
+		local part = mesh:Clone()
+		part.Name = "Skin-gun" .. mount
+		part.Size = gun.size
+		part:SetAttribute("SkinPiece", true)
+		if gunLook then gunLook:Clone().Parent = part end
+		attach(part, gun.cf)
 	end
 	return true
 end

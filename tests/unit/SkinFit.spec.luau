@@ -115,7 +115,7 @@ function Spec.run()
 			end
 			assert(wings >= 4, "no wings found")
 		end)
-		test(name .. ": gun shapes move by the screen's offsets and hang under the drawn wing", function()
+		test(name .. ": gun shapes move with the screen's guns, under the drawn wing", function()
 			local groups = {}
 			for i, part in parts do
 				local slot = tonumber(string.match(part.Name, "^Mount(%d+)"))
@@ -128,18 +128,12 @@ function Spec.run()
 			local count = 0
 			for slot, list in groups do
 				count += 1
-				-- The gun's top, measured the way the screen measures it (SkinShapes hangs a gun by its top).
-				local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
-				for _, i in list do
-					local p = frame:PointToObjectSpace(parts[i].Position)
-					lo, hi = lo:Min(p - parts[i].Size / 2), hi:Max(p + parts[i].Size / 2)
-				end
-				local top = Vector3.new((lo.X + hi.X) / 2, hi.Y, (lo.Z + hi.Z) / 2)
-				local offset = assert(fitted.offsets[slot], "no offset for slot " .. slot)
-				local to = fitted.guns[parts[list[1]]] * top
-				assert(near(to, top + offset), "slot " .. slot .. " top moved by " .. tostring(to - top) .. " not " .. tostring(offset))
-				local wingY = fitted.hinge.Y + (math.abs(to.X) - fitted.hinge.X) * math.tan(RISE)
-				assert(to.Y < wingY and to.Y > wingY - 0.2, "slot " .. slot .. " not just under the drawn wing")
+				-- The crane draws its own gun (blossoms) since 2026-12-09: the shapes go to it (checked below with the
+				-- Dragon's), and its middle hangs just under the drawn wing; only its glued tab touches the wing.
+				assert(fitted.offsets[slot], "no offset for slot " .. slot)
+				local at = fitted.themed[slot].cf.Position
+				local wingY = fitted.hinge.Y + (math.abs(at.X) - fitted.hinge.X) * math.tan(RISE)
+				assert(at.Y < wingY and at.Y > wingY - 1.2, "slot " .. slot .. ": the blossom's middle is " .. (wingY - at.Y) .. " under the drawn wing")
 			end
 			local want = 0
 			for _, id in loadout.weapon_mounts do if id then want += 1 end end
@@ -317,8 +311,14 @@ function Spec.run()
 			for _, part in model.Appearance:GetChildren() do if part:IsA("MeshPart") and string.match(part.Name, "^Mount") then want += 1 end end
 			assert(skins == 1 and guns == want, skins .. " Dragon shapes, " .. guns .. " gun shapes of " .. want)
 		end)
-		test(name .. ": guns hang touching the Dragon's underside, under drawn skin, apart (config/skin-undersides.json)", function()
-			local grid = require(Root.Generated.SkinUndersides).skins[DRAGON]
+		test(name .. ": guns hang touching the Shark Jet's underside, under drawn skin, apart (config/skin-undersides.json)", function()
+			-- (Checked on the Dragon until it got its own gun, 2026-12-09; the Legendaries still hang the plane's guns.)
+			local HUNG = "shark_jet"
+			local E, box = SkinFit.shapes[HUNG].even, SkinFit.shapes[HUNG].pieces.body
+			local fitted = assert(SkinFit.plane(HUNG, model.Appearance, frame))
+			local lo, hi = Vector3.new(table.unpack(box.min)), Vector3.new(table.unpack(box.max))
+			local k = fitted.placed.body[2].Z / (hi - lo).Z
+			local grid = require(Root.Generated.SkinUndersides).skins[HUNG]
 			-- the lowest drawn underside over a point of the plane's frame, in the plane's frame (nil: nothing above)
 			local midZ, zMid = (lo.Z + hi.Z) / 2, (o.zN + o.zT) / 2
 			local function underside(p)
@@ -427,6 +427,49 @@ function Spec.run()
 		model:Destroy()
 		assert(exact, "the first Ninja life should get its precise crash hull when the mesh loads")
 	end)
+	-- A Mythical draws its own gun (config/skin-shapes.json "gun") in place of the plane's: at the skin's fixed spots,
+	-- sized by the weapon's weight, the drawn shot leaving from it (Alan 2026-12-08 and 2026-12-09).
+	for _, skin in { "dragon", CRANE } do
+		test(skin .. ": its own gun takes each real gun's place, on its side, sized by weight, shots from its muzzle", function()
+			local model, frame = plane(swept) -- a crayon (heavy) on slot 3
+			local fitted = assert(SkinFit.plane(skin, model.Appearance, frame))
+			local gun = SkinFit.shapes[skin].gun
+			local boxes, count = {}, 0
+			for _, part in model.Appearance:GetChildren() do
+				local mount = part:IsA("BasePart") and tonumber(string.match(part.Name, "^Mount(%d+)"))
+				if not mount then continue end
+				local at = frame:PointToObjectSpace(part.Position)
+				local b = boxes[mount] or { lo = Vector3.one * math.huge, hi = -Vector3.one * math.huge }
+				b.lo, b.hi = b.lo:Min(at - part.Size / 2), b.hi:Max(at + part.Size / 2)
+				boxes[mount] = b
+			end
+			for _, part in model.Appearance:GetChildren() do
+				local mount = part:IsA("BasePart") and tonumber(string.match(part.Name, "^Mount(%d+)"))
+				if not mount then continue end
+				local themed = assert(fitted.themed[mount], "no themed gun on slot " .. mount)
+				local box = boxes[mount]
+				assert(near(fitted.guns[part] * ((box.lo + box.hi) / 2), themed.cf.Position, 0.01), part.Name .. ": its hit shape is not at the themed gun")
+			end
+			for mount, themed in fitted.themed do
+				count += 1
+				assert(boxes[mount], "a themed gun on empty slot " .. mount)
+				assert((themed.cf.Position.X < 0) == (mount % 2 == 1), "slot " .. mount .. " on the wrong side")
+				local b = boxes[mount]
+				local muzzle = Vector3.new((b.lo.X + b.hi.X) / 2, (b.lo.Y + b.hi.Y) / 2, b.lo.Z) + fitted.offsets[mount]
+				local inGun = themed.cf:PointToObjectSpace(muzzle)
+				assert(math.abs(inGun.X) <= themed.size.X / 2 + 0.01 and math.abs(inGun.Y) <= themed.size.Y / 2 + 0.01
+					and math.abs(inGun.Z) <= themed.size.Z / 2 + 0.01, "slot " .. mount .. " shot starts off its gun: " .. tostring(inGun))
+			end
+			assert(count >= 2, "expected guns on this build")
+			local heavy = gun.models.heavy.mesh
+			local mesh = fitted.themed[3].mesh
+			assert(mesh == heavy or (type(heavy) == "table" and (mesh == heavy[1] or mesh == heavy[2])), "the crayon should carry the heavy model")
+			for mount, themed in fitted.themed do
+				if mount ~= 3 then assert(themed.size.X < fitted.themed[3].size.X, "slot " .. mount .. " should be smaller than the heavy gun") end
+			end
+			model:Destroy()
+		end)
+	end
 	return result
 end
 return Spec
