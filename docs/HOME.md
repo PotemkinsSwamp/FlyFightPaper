@@ -40,7 +40,7 @@ otherwise.
 - [Bots in the town plan](plan/BOTS-IN-TOWN-PLAN.md): bots fly through the streets and holes, follow and hide, and stop crashing (approved 2026-11-25)
 - [Charts research plan](plan/CHARTS-RESEARCH-PLAN.md): the full pass on how Roblox picks games, then what moves those numbers, then what we change (research done; waiting on Alan's picks)
 - [Daily gift plan](plan/DAILY-GIFT-PLAN.md): the daily gift earned by a played match, bigger, shown on Rewards (how it works, waiting on Alan)
-- [Store page plan](plan/STORE-PAGE-PLAN.md) (draft, waiting on Alan): title, icon, pictures, video, description, and Roblox's 16+ launch rule
+- [Store page plan](plan/STORE-PAGE-PLAN.md) (parked until right before release): title, icon, pictures, video, description, and Roblox's 16+ launch rule
 - [Come-back reminders plan](plan/COMEBACK-REMINDERS-PLAN.md): a phone note the next day when the daily gift is waiting (how it works, waiting on Alan)
 - [Playtime rewards plan](plan/PLAYTIME-REWARDS-PLAN.md): the treasure map for time played; built at 2 hours, a 1-hour map that starts over proposed (numbers waiting on Alan)
 - [First three minutes plan](plan/FIRST-MINUTES-PLAN.md): what a new player meets in their first one and three minutes, and third note: arrows to Play, presets and LAUNCH, hints while flying, the throw and fold cam (waiting on Alan)

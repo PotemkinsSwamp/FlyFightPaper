@@ -1,6 +1,7 @@
 # Store page plan
 
-**Status:** draft, waiting on Alan (written 2026-12-09). Nothing made, nothing uploaded. The store page is the last
+**Status:** written 2026-12-09; **parked by Alan the same day** ("something we do right before we release"). Its
+questions wait until then. Nothing made, nothing uploaded. The store page is the last
 job before going public ([beta direction](../decisions/2026-11-29-beta-release-direction.md), the "Going public" bar
 on the [roadmap](BETA-ROADMAP.md)). Roblox's rules below were re-read on 2026-12-09.
 
