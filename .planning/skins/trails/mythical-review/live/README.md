@@ -12,10 +12,12 @@ Alan approved the local Mech Steam Bolts preview on 2026-12-09. See the [player 
 
 Alan approved Bumblebee Pollen Bloom in Play on 2026-12-09. See the [player view](bee-chase.png), [detail](bee-detail.png) and [side view](bee-side.png). Use the approved whole-08 Blender skin with four translucent wings held still. Pollen Bloom uses the game settings from config/trails.json through generated Trails, the game PlaneTrails renderer and the uploaded daisy and blossom. Make changes there. The shared effect now sweeps a continuous translucent gold plume along the flight path. Flowers and loose grains follow its rotating wind. It fades near the player camera. There is no separate preview recipe. Older sessions missing Pollen Bloom load the current project modules temporarily in Play. Restart Play after changing game files.
 
+Pirate is ready for review in the [player view](pirate-chase.png) and [side view](pirate-side.png). The same launcher reads the approved r13 ship, places the trail at the stern below the deck and runs the game Coin Spray settings unchanged. Compare the separate white puffs with the foam in the [concept](../../concepts/coin_spray.png).
+
 ## Repeat in Studio
 
 Start private solo Play in FlyFightPaper. The preview launcher removes bots and stops replacements in this Play session only. Stop Play to restore normal matches. From the repo root run
 `python .planning/skins/trails/mythical-review/live/preview.py ufo STUDIO_ID`
-using the current FlyFightPaper Studio ID. Substitute pixel for Pixel Burst, crystal for Shard Dust, phantom for Spirit Wake, mech for Steam Bolts or bee for Pollen Bloom. Crystal, Phantom, Mech and Bumblebee also need Blender to read their original assets. Requires the project Studio bridge, NumPy and Pillow. Launch normally. J cycles player, close and side views. F7 toggles the existing Studio autopilot.
+using the current FlyFightPaper Studio ID. Substitute pixel for Pixel Burst, crystal for Shard Dust, phantom for Spirit Wake, mech for Steam Bolts, bee for Pollen Bloom or pirate for Coin Spray. Crystal, Phantom, Mech, Bumblebee and Pirate also need Blender to read their original assets. Requires the project Studio bridge, NumPy and Pillow. Launch normally. J cycles player, close and side views. F7 toggles the existing Studio autopilot.
 
 Only the local Play client changes. Stop clears the preview. These studies use the real skin mesh and colour map with approximate lighting, without the production material maps. They have no inventory integration or multiplayer performance sign-off. cow.json lists each Roblox block by name, colour, centre, size and rotations around Z and X in degrees. One cow width is 32 units. Check visibility, especially through the beam, before production.

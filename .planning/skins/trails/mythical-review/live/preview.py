@@ -4,7 +4,7 @@ from PIL import Image
 import base64, sys, subprocess, json, tempfile
 here=Path(__file__).resolve().parent
 skin,studio=sys.argv[1:3]
-models={'pixel':'pixel-invader/build/r03','ufo':'ufo/build/r08','crystal':'crystal-jet/build/r09','phantom':'phantom/build/r11','mech':'mech/build/whole-20','bee':'bumblebee/build/whole-08'}
+models={'pixel':'pixel-invader/build/r03','ufo':'ufo/build/r08','crystal':'crystal-jet/build/r09','phantom':'phantom/build/r11','mech':'mech/build/whole-20','bee':'bumblebee/build/whole-08','pirate':'pirate/build/r13'}
 root=Path.cwd()
 def lu(code,side='Client'):
     with tempfile.TemporaryDirectory() as temp:
@@ -43,7 +43,7 @@ def send(key,path,texture,centre=.5,scale=1,side=1024):
 
 skins=root/'.planning/skins'
 if skin not in models:
-    raise SystemExit('Choose pixel, ufo, crystal, phantom, mech or bee')
+    raise SystemExit('Choose pixel, ufo, crystal, phantom, mech, bee or pirate')
 lu((here/'solo.lua').read_text(), 'Server')
 lu('if _G.PXTest and _G.PXTest.stop then _G.PXTest.stop() end; _G.PXTest={};return "OK"')
 if skin in ('pixel','ufo'):
@@ -57,17 +57,22 @@ else:
     import shutil
     blender=shutil.which('blender') or r'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
     with tempfile.TemporaryDirectory() as temp:
-        extractor={'mech':'mech_assets.py','bee':'bee_assets.py'}.get(skin,'floaters.py')
+        extractor={'mech':'mech_assets.py','bee':'review_assets.py','pirate':'review_assets.py'}.get(skin,'floaters.py')
         subprocess.run([blender,'-b','--factory-startup','--python-exit-code','1','-P',str(here/extractor),'--',skin,temp],check=True)
         d=skins/models[skin]
-        if skin=='bee':
-            send('bee',Path(temp)/'bee.npz',d/'skin-color.png',.49814815)
-            for wing in ('forewingR','forewingL','hindwingR','hindwingL'):
-                send(wing,Path(temp)/(wing+'.npz'),None,.49814815,1,8)
-            # Use the game's current renderer. Older open places lack Pollen Bloom.
+        if skin in ('bee','pirate'):
+            trail={'bee':'pollen_bloom','pirate':'coin_spray'}[skin]
+            lu('_G.PXTest.trail="'+trail+'";return "OK"')
+            if skin=='pirate':
+                send('pirate',Path(temp)/'pirate.npz',d/'skin-color.png',.486667)
+            else:
+                send('bee',Path(temp)/'bee.npz',d/'skin-color.png',.49814815)
+                for wing in ('forewingR','forewingL','hindwingR','hindwingL'):
+                    send(wing,Path(temp)/(wing+'.npz'),None,.49814815,1,8)
+            # Use the game's current renderer. Older open places may lack the trail.
             # Load the repository modules in Play only, with the generated dependency
             # pointed at its temporary sibling. No trail settings live in this preview.
-            lu((here/'bee_modules.lua').read_text()+'\nreturn "OK"')
+            lu((here/'review_modules.lua').read_text()+'\nreturn "OK"')
             for name,source in [('JSONTypes','generated/JSONTypes'),('Trails','generated/Trails'),('LegendaryTrailEffects','client/LegendaryTrailEffects'),('PlaneTrails','client/PlaneTrails')]:
                 text=(root/'src'/(source+'.luau')).read_text(encoding='utf-8')
                 assert ']====]' not in text
@@ -106,6 +111,6 @@ return "OK" """)
             send('crystal',d/'mesh.npz',d/'skin-color.png',.4028777)
             send('stones',Path(temp)/'stones.npz',skins/'crystal-jet/floaters/crystal-color.png',.4028777,1,256)
             send('chip',Path(temp)/'chip.npz',None,0,1/16.83,8)
-    install(skin+'.lua')
+    install('review_skin.lua' if skin in ('bee','pirate') else skin+'.lua')
     if skin=='phantom':
         install('motion.lua')

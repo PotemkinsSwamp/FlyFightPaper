@@ -1,4 +1,4 @@
--- Only fit the approved skin. Pollen Bloom is drawn by the game itself.
+-- Only fit the approved skin. The trail is drawn by the game itself.
 local p=_G.PXTest
 local rs=game:GetService("RunService")
 local player=game.Players.LocalPlayer
@@ -9,7 +9,7 @@ if p.modules then
  local dependency='require(Root:WaitForChild("Generated"):WaitForChild("Trails"))'
  local first,last=assert(renderer.Source:find(dependency,1,true))
  renderer.Source=renderer.Source:sub(1,first-1).."require(script.Parent.Trails)"..renderer.Source:sub(last+1)
- assert(require(p.modules.Trails).trails.pollen_bloom)
+ assert(require(p.modules.Trails).trails[p.trail])
  -- Capture the temporary connection so changing skins cannot leave two
  -- renderers drawing the next trail. All drawing and timing stay in the game.
  local hook="RunService.RenderStepped:Connect(step)"
@@ -26,13 +26,13 @@ if p.modules then
  p.renderer.start()
 end
 local previous=player:GetAttribute("DevTrail")
-player:SetAttribute("DevTrail","pollen_bloom")
+player:SetAttribute("DevTrail",p.trail)
 local folder=Instance.new("Folder",workspace)
-folder.Name="BumblebeeLocalReview"
-local pieces={p.bee,p.forewingR,p.forewingL,p.hindwingR,p.hindwingL}
+folder.Name="SkinTrailLocalReview"
+local pieces=if p.pirate then {p.pirate} else {p.bee,p.forewingR,p.forewingL,p.hindwingR,p.hindwingL}
 for _,m in pieces do
  m.ship.Color=Color3.new(1,1,1)
- m.ship.TextureContent=Content.fromObject(p.bee.img)
+ m.ship.TextureContent=Content.fromObject(pieces[1].img)
  m.ship.Transparency=1 m.ship.Parent=folder
 end
 local hidden={}
@@ -46,10 +46,10 @@ local key=game:GetService("UserInputService").InputBegan:Connect(function(i,proc
 end)
 p.setView=function(v) mode=v end
 p.stop=function()
- rs:UnbindFromRenderStep("BumblebeeLocalReview")
+ rs:UnbindFromRenderStep("SkinTrailLocalReview")
  key:Disconnect() restore()
  if p.renderer then p.renderer.stopReview() p.modules:Destroy() p.renderer=nil end
- if player:GetAttribute("DevTrail")=="pollen_bloom" then player:SetAttribute("DevTrail",previous) end
+ if player:GetAttribute("DevTrail")==p.trail then player:SetAttribute("DevTrail",previous) end
  folder:Destroy()
 end
 local function step()
@@ -70,8 +70,10 @@ local function step()
  for i,m in pieces do
   m.ship.Transparency=visible and (i==1 and 0 or .4) or 1
   if visible then
-   -- Match the stinger tip to the game's standard trail origin.
-   m.ship.CFrame=root.CFrame*C(0,-.08333334*16.83,root.Size.Z/2-.49814815*16.83)
+   -- Place the game trail at the stern below the deck, or at the stinger.
+   local height = if p.pirate then .064 else .08333334
+   local aft = if p.pirate then .92644483-.486667 else .49814815
+   m.ship.CFrame=root.CFrame*C(0,-height*16.83,root.Size.Z/2-aft*16.83)
   end
  end
  if visible and state=="FLYING" and mode>0 then
@@ -85,7 +87,7 @@ local function step()
  end
  p.status={state=state,mode=mode,trail=player:GetAttribute("DevTrail")}
 end
-rs:BindToRenderStep("BumblebeeLocalReview",Enum.RenderPriority.Last.Value-1,function()
+rs:BindToRenderStep("SkinTrailLocalReview",Enum.RenderPriority.Last.Value-1,function()
  local ok,err=pcall(step)
  if not ok then p.error=tostring(err) end
 end)
