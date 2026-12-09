@@ -123,6 +123,15 @@ function Spec.run()
 		local preview = HangarPreview.new(world,model,"doodle_line")
 		preview:step(0.1,camera)
 		local lines = preview.effect.lines
+		local function across()
+			local widest = Vector3.zero
+			for i,line in lines do
+				local span = line.Position-preview.effect.mirror[i].Position
+				if span.Magnitude>widest.Magnitude then widest = span end
+			end
+			return widest.Unit
+		end
+		local oldAxis = across()
 		local before = lines[20].Position
 		preview:step(0.1,camera)
 		assert(lines[20].Position ~= before)
@@ -133,9 +142,12 @@ function Spec.run()
 		assert(high.X-low.X>0.4 and high.Y-low.Y>0.4,"stroke must bounce in both directions")
 		local mirror = preview.effect.mirror
 		assert(#mirror==#lines)
+		local axis = across()
+		assert(math.abs(oldAxis:Dot(axis))<0.9999,"mirror plane must rotate")
+		assert(math.abs(axis.Z)<0.001)
 		for i,line in lines do
 			local a,b = line.Position,mirror[i].Position
-			assert(math.abs(a.X+b.X)<0.001 and math.abs(a.Y-b.Y)+math.abs(a.Z-b.Z)<0.001)
+			assert((a-2*a:Dot(axis)*axis-b).Magnitude<0.001,"strokes must stay mirrored as they roll")
 		end
 		local times,used = {},{}
 		for _,m in preview.effect.marks do

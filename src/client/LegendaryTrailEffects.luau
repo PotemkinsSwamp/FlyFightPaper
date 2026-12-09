@@ -818,6 +818,7 @@ end
 
 local MARKS = 44
 local DOODLE_TRAVEL_SECONDS = 6
+local DOODLE_TURN_SECONDS = 8
 local symbols = {"star","heart","star","curl","star","heart"}
 
 -- Keep each drawing stable as it travels along its stroke.
@@ -848,6 +849,8 @@ local function pencil(s,now,frame,eye)
 	local elapsed = now-s.start
 	local scale = s.pencilScale
 	local phase = elapsed*MARKS/DOODLE_TRAVEL_SECONDS
+	-- Roll both strokes and their riders together about the local flight axis.
+	local spin = CFrame.Angles(0,0,elapsed*2*math.pi/DOODLE_TURN_SECONDS)
 	local duration = if s.previewSpeed then 1 else math.min(1,elapsed/DURATION)
 	local function fade(p,k)
 		local alpha = 1-smooth((k-0.57)/0.43)
@@ -857,7 +860,7 @@ local function pencil(s,now,frame,eye)
 	for _,points in s.strokePoints do points[0] = frame.Position end
 	for i = 1,#s.lines do
 		local k = duration*i/#s.lines
-		local f = past(s,now-k*DURATION)
+		local f = past(s,now-k*DURATION)*spin
 		local x,y = pencilWave(k,elapsed)
 		local spread = scale*smooth(k/0.065)
 		local width = scale*(0.119+0.019*math.sin(41*k-3*elapsed))
@@ -906,7 +909,7 @@ local function pencil(s,now,frame,eye)
 		local size = m.size*scale*(0.32+0.68*pop)
 		if name=="curl" then size *= 0.61 end
 		local roll = 0.55*m.tilt+0.22*math.sin(21*k-2.35*elapsed)
-		local upright = f.Rotation*CFrame.Angles(0,0,roll)
+		local upright = f.Rotation*spin*CFrame.Angles(0,0,roll)
 		local at = contact+upright.UpVector*size*0.36
 		part.Size = shape.unit*size
 		part.CFrame = CFrame.new(at)*upright*CFrame.Angles(-1.0+0.17*m.tilt,0,0.47*math.sin(m.time+4*k))
