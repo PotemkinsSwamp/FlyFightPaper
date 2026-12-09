@@ -876,6 +876,1174 @@
           "tail_5": 1
         }
       }
+    },
+    "bumblebee": {
+      "body_heavy": {
+        "nose": {
+          "nose_4": 0.932,
+          "nose_3": 1.042,
+          "nose_1": 1.061,
+          "nose_5": 0.993,
+          "nose_2": 0.916
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.037,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.006
+        },
+        "wings": {
+          "wings_2": 0.877,
+          "wings_0": 1.028,
+          "wings_3": 1.002,
+          "wings_4": 1.068,
+          "wings_5": 0.886,
+          "wings_1": 0.831
+        }
+      },
+      "body_heavy_mk2": {
+        "nose": {
+          "nose_4": 0.933,
+          "nose_3": 1.041,
+          "nose_1": 1.062,
+          "nose_5": 0.993,
+          "nose_2": 0.916
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.042,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.004
+        },
+        "wings": {
+          "wings_2": 0.835,
+          "wings_0": 0.972,
+          "wings_3": 0.926,
+          "wings_4": 1.028,
+          "wings_5": 0.829,
+          "wings_1": 0.799
+        }
+      },
+      "body_slim": {
+        "nose": {
+          "nose_4": 0.963,
+          "nose_3": 1.027,
+          "nose_1": 1.04,
+          "nose_5": 1.001,
+          "nose_2": 0.963
+        },
+        "tail": {
+          "tail_2": 1.003,
+          "tail_3": 1.067,
+          "tail_1": 1.003,
+          "tail_5": 1.003,
+          "tail_4": 1.003
+        },
+        "wings": {
+          "wings_2": 0.915,
+          "wings_0": 1.013,
+          "wings_3": 0.956,
+          "wings_4": 1.14,
+          "wings_5": 0.872,
+          "wings_1": 0.76
+        }
+      },
+      "body_slim_mk2": {
+        "nose": {
+          "nose_4": 0.963,
+          "nose_3": 1.027,
+          "nose_1": 1.04,
+          "nose_5": 1.001,
+          "nose_2": 0.963
+        },
+        "tail": {
+          "tail_2": 1.003,
+          "tail_3": 1.067,
+          "tail_1": 1.003,
+          "tail_5": 1.003,
+          "tail_4": 1.003
+        },
+        "wings": {
+          "wings_2": 0.915,
+          "wings_0": 1.013,
+          "wings_3": 0.956,
+          "wings_4": 1.14,
+          "wings_5": 0.872,
+          "wings_1": 0.76
+        }
+      },
+      "body_standard": {
+        "nose": {
+          "nose_4": 0.947,
+          "nose_3": 1.028,
+          "nose_1": 1.038,
+          "nose_5": 0.993,
+          "nose_2": 0.945
+        },
+        "tail": {
+          "tail_2": 0.999,
+          "tail_3": 1.068,
+          "tail_1": 0.999,
+          "tail_5": 0.999,
+          "tail_4": 0.999
+        },
+        "wings": {
+          "wings_2": 0.902,
+          "wings_0": 1.021,
+          "wings_3": 0.954,
+          "wings_4": 1.125,
+          "wings_5": 0.861,
+          "wings_1": 0.775
+        }
+      },
+      "body_standard_mk2": {
+        "nose": {
+          "nose_4": 0.953,
+          "nose_3": 1.03,
+          "nose_1": 1.04,
+          "nose_5": 0.998,
+          "nose_2": 0.946
+        },
+        "tail": {
+          "tail_2": 1.001,
+          "tail_3": 1.068,
+          "tail_1": 1.001,
+          "tail_5": 1.001,
+          "tail_4": 1.001
+        },
+        "wings": {
+          "wings_2": 0.907,
+          "wings_0": 1.024,
+          "wings_3": 0.961,
+          "wings_4": 1.131,
+          "wings_5": 0.867,
+          "wings_1": 0.787
+        }
+      }
+    },
+    "pixel_invader": {
+      "body_heavy": {
+        "nose": {
+          "nose_4": 0.933,
+          "nose_3": 1.043,
+          "nose_1": 1.065,
+          "nose_5": 1,
+          "nose_2": 0.914
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.037,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.009
+        },
+        "wings": {
+          "wings_2": 0.832,
+          "wings_0": 0.974,
+          "wings_3": 0.947,
+          "wings_4": 1.014,
+          "wings_5": 0.839,
+          "wings_1": 0.787
+        }
+      },
+      "body_heavy_mk2": {
+        "nose": {
+          "nose_4": 0.927,
+          "nose_3": 1.038,
+          "nose_1": 1.06,
+          "nose_5": 0.993,
+          "nose_2": 0.912
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.038,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.005
+        },
+        "wings": {
+          "wings_2": 0.791,
+          "wings_0": 0.924,
+          "wings_3": 0.881,
+          "wings_4": 0.976,
+          "wings_5": 0.784,
+          "wings_1": 0.759
+        }
+      },
+      "body_slim": {
+        "nose": {
+          "nose_4": 0.964,
+          "nose_3": 1.037,
+          "nose_1": 1.04,
+          "nose_5": 1.005,
+          "nose_2": 0.953
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.064,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.001
+        },
+        "wings": {
+          "wings_2": 0.858,
+          "wings_0": 0.962,
+          "wings_3": 0.904,
+          "wings_4": 1.069,
+          "wings_5": 0.817,
+          "wings_1": 0.729
+        }
+      },
+      "body_slim_mk2": {
+        "nose": {
+          "nose_4": 0.964,
+          "nose_3": 1.037,
+          "nose_1": 1.04,
+          "nose_5": 1.005,
+          "nose_2": 0.953
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.064,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.001
+        },
+        "wings": {
+          "wings_2": 0.858,
+          "wings_0": 0.962,
+          "wings_3": 0.904,
+          "wings_4": 1.069,
+          "wings_5": 0.817,
+          "wings_1": 0.729
+        }
+      },
+      "body_standard": {
+        "nose": {
+          "nose_4": 0.97,
+          "nose_3": 1.044,
+          "nose_1": 1.052,
+          "nose_5": 1.009,
+          "nose_2": 0.948
+        },
+        "tail": {
+          "tail_2": 1.015,
+          "tail_3": 1.085,
+          "tail_1": 1.015,
+          "tail_5": 1.015,
+          "tail_4": 1.015
+        },
+        "wings": {
+          "wings_2": 0.843,
+          "wings_0": 0.958,
+          "wings_3": 0.903,
+          "wings_4": 1.062,
+          "wings_5": 0.815,
+          "wings_1": 0.731
+        }
+      },
+      "body_standard_mk2": {
+        "nose": {
+          "nose_4": 0.961,
+          "nose_3": 1.031,
+          "nose_1": 1.038,
+          "nose_5": 0.996,
+          "nose_2": 0.94
+        },
+        "tail": {
+          "tail_2": 1.005,
+          "tail_3": 1.069,
+          "tail_1": 1.005,
+          "tail_5": 1.005,
+          "tail_4": 1.005
+        },
+        "wings": {
+          "wings_2": 0.848,
+          "wings_0": 0.974,
+          "wings_3": 0.908,
+          "wings_4": 1.061,
+          "wings_5": 0.821,
+          "wings_1": 0.749
+        }
+      }
+    },
+    "crystal_jet": {
+      "body_heavy": {
+        "nose": {
+          "nose_4": 0.928,
+          "nose_3": 1.041,
+          "nose_1": 1.063,
+          "nose_5": 0.99,
+          "nose_2": 0.909
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.032,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.002
+        },
+        "wings": {
+          "wings_2": 0.85,
+          "wings_0": 1.003,
+          "wings_3": 0.977,
+          "wings_4": 1.036,
+          "wings_5": 0.866,
+          "wings_1": 0.81
+        }
+      },
+      "body_heavy_mk2": {
+        "nose": {
+          "nose_4": 0.928,
+          "nose_3": 1.042,
+          "nose_1": 1.063,
+          "nose_5": 0.992,
+          "nose_2": 0.91
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.036,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.004
+        },
+        "wings": {
+          "wings_2": 0.807,
+          "wings_0": 0.944,
+          "wings_3": 0.899,
+          "wings_4": 0.993,
+          "wings_5": 0.808,
+          "wings_1": 0.784
+        }
+      },
+      "body_slim": {
+        "nose": {
+          "nose_4": 0.953,
+          "nose_3": 1.027,
+          "nose_1": 1.039,
+          "nose_5": 0.994,
+          "nose_2": 0.949
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.057,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.001
+        },
+        "wings": {
+          "wings_2": 0.925,
+          "wings_0": 1.04,
+          "wings_3": 0.979,
+          "wings_4": 1.149,
+          "wings_5": 0.893,
+          "wings_1": 0.775
+        }
+      },
+      "body_slim_mk2": {
+        "nose": {
+          "nose_4": 0.953,
+          "nose_3": 1.027,
+          "nose_1": 1.039,
+          "nose_5": 0.994,
+          "nose_2": 0.949
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.057,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.001
+        },
+        "wings": {
+          "wings_2": 0.925,
+          "wings_0": 1.04,
+          "wings_3": 0.979,
+          "wings_4": 1.149,
+          "wings_5": 0.893,
+          "wings_1": 0.775
+        }
+      },
+      "body_standard": {
+        "nose": {
+          "nose_4": 0.95,
+          "nose_3": 1.031,
+          "nose_1": 1.052,
+          "nose_5": 0.997,
+          "nose_2": 0.946
+        },
+        "tail": {
+          "tail_2": 1.002,
+          "tail_3": 1.069,
+          "tail_1": 1.002,
+          "tail_5": 1.002,
+          "tail_4": 1.002
+        },
+        "wings": {
+          "wings_2": 0.906,
+          "wings_0": 1.027,
+          "wings_3": 0.961,
+          "wings_4": 1.13,
+          "wings_5": 0.87,
+          "wings_1": 0.789
+        }
+      },
+      "body_standard_mk2": {
+        "nose": {
+          "nose_4": 0.948,
+          "nose_3": 1.029,
+          "nose_1": 1.05,
+          "nose_5": 0.997,
+          "nose_2": 0.946
+        },
+        "tail": {
+          "tail_2": 0.999,
+          "tail_3": 1.06,
+          "tail_1": 0.999,
+          "tail_5": 0.999,
+          "tail_4": 0.999
+        },
+        "wings": {
+          "wings_2": 0.908,
+          "wings_0": 1.035,
+          "wings_3": 0.969,
+          "wings_4": 1.133,
+          "wings_5": 0.874,
+          "wings_1": 0.809
+        }
+      }
+    },
+    "pirate": {
+      "body_heavy": {
+        "nose": {
+          "nose_4": 0.933,
+          "nose_3": 1.04,
+          "nose_1": 1.061,
+          "nose_5": 0.992,
+          "nose_2": 0.916
+        },
+        "tail": {
+          "tail_2": 1.001,
+          "tail_3": 1.036,
+          "tail_1": 1.001,
+          "tail_5": 1.001,
+          "tail_4": 1.004
+        },
+        "wings": {
+          "wings_2": 0.672,
+          "wings_0": 0.791,
+          "wings_3": 0.77,
+          "wings_4": 0.818,
+          "wings_5": 0.682,
+          "wings_1": 0.639
+        }
+      },
+      "body_heavy_mk2": {
+        "nose": {
+          "nose_4": 0.932,
+          "nose_3": 1.041,
+          "nose_1": 1.06,
+          "nose_5": 0.993,
+          "nose_2": 0.917
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.036,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.004
+        },
+        "wings": {
+          "wings_2": 0.638,
+          "wings_0": 0.745,
+          "wings_3": 0.71,
+          "wings_4": 0.783,
+          "wings_5": 0.636,
+          "wings_1": 0.617
+        }
+      },
+      "body_slim": {
+        "nose": {
+          "nose_4": 0.953,
+          "nose_3": 1.021,
+          "nose_1": 1.036,
+          "nose_5": 0.992,
+          "nose_2": 0.954
+        },
+        "tail": {
+          "tail_2": 0.995,
+          "tail_3": 1.055,
+          "tail_1": 0.995,
+          "tail_5": 0.995,
+          "tail_4": 1.001
+        },
+        "wings": {
+          "wings_2": 0.714,
+          "wings_0": 0.801,
+          "wings_3": 0.752,
+          "wings_4": 0.887,
+          "wings_5": 0.685,
+          "wings_1": 0.592
+        }
+      },
+      "body_slim_mk2": {
+        "nose": {
+          "nose_4": 0.953,
+          "nose_3": 1.021,
+          "nose_1": 1.036,
+          "nose_5": 0.992,
+          "nose_2": 0.954
+        },
+        "tail": {
+          "tail_2": 0.995,
+          "tail_3": 1.055,
+          "tail_1": 0.995,
+          "tail_5": 0.995,
+          "tail_4": 1.001
+        },
+        "wings": {
+          "wings_2": 0.714,
+          "wings_0": 0.801,
+          "wings_3": 0.752,
+          "wings_4": 0.887,
+          "wings_5": 0.685,
+          "wings_1": 0.592
+        }
+      },
+      "body_standard": {
+        "nose": {
+          "nose_4": 0.953,
+          "nose_3": 1.027,
+          "nose_1": 1.041,
+          "nose_5": 0.997,
+          "nose_2": 0.948
+        },
+        "tail": {
+          "tail_2": 1.001,
+          "tail_3": 1.068,
+          "tail_1": 1.001,
+          "tail_5": 1.001,
+          "tail_4": 1.001
+        },
+        "wings": {
+          "wings_2": 0.703,
+          "wings_0": 0.797,
+          "wings_3": 0.747,
+          "wings_4": 0.877,
+          "wings_5": 0.675,
+          "wings_1": 0.608
+        }
+      },
+      "body_standard_mk2": {
+        "nose": {
+          "nose_4": 0.954,
+          "nose_3": 1.029,
+          "nose_1": 1.047,
+          "nose_5": 1.003,
+          "nose_2": 0.946
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.066,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1
+        },
+        "wings": {
+          "wings_2": 0.707,
+          "wings_0": 0.801,
+          "wings_3": 0.751,
+          "wings_4": 0.881,
+          "wings_5": 0.679,
+          "wings_1": 0.617
+        }
+      }
+    },
+    "phantom": {
+      "body_heavy": {
+        "nose": {
+          "nose_4": 0.93,
+          "nose_3": 1.045,
+          "nose_1": 1.063,
+          "nose_5": 0.993,
+          "nose_2": 0.914
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.039,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.006
+        },
+        "wings": {
+          "wings_2": 1.183,
+          "wings_0": 1.382,
+          "wings_3": 1.342,
+          "wings_4": 1.442,
+          "wings_5": 1.192,
+          "wings_1": 1.115
+        }
+      },
+      "body_heavy_mk2": {
+        "nose": {
+          "nose_4": 0.93,
+          "nose_3": 1.04,
+          "nose_1": 1.061,
+          "nose_5": 0.992,
+          "nose_2": 0.915
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.041,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.002
+        },
+        "wings": {
+          "wings_2": 1.128,
+          "wings_0": 1.315,
+          "wings_3": 1.252,
+          "wings_4": 1.391,
+          "wings_5": 1.121,
+          "wings_1": 1.081
+        }
+      },
+      "body_slim": {
+        "nose": {
+          "nose_4": 0.952,
+          "nose_3": 1.03,
+          "nose_1": 1.041,
+          "nose_5": 0.994,
+          "nose_2": 0.951
+        },
+        "tail": {
+          "tail_2": 1.001,
+          "tail_3": 1.063,
+          "tail_1": 1.001,
+          "tail_5": 1.001,
+          "tail_4": 1.001
+        },
+        "wings": {
+          "wings_2": 1.228,
+          "wings_0": 1.36,
+          "wings_3": 1.285,
+          "wings_4": 1.526,
+          "wings_5": 1.172,
+          "wings_1": 0.988
+        }
+      },
+      "body_slim_mk2": {
+        "nose": {
+          "nose_4": 0.952,
+          "nose_3": 1.03,
+          "nose_1": 1.041,
+          "nose_5": 0.994,
+          "nose_2": 0.951
+        },
+        "tail": {
+          "tail_2": 1.001,
+          "tail_3": 1.063,
+          "tail_1": 1.001,
+          "tail_5": 1.001,
+          "tail_4": 1.001
+        },
+        "wings": {
+          "wings_2": 1.228,
+          "wings_0": 1.36,
+          "wings_3": 1.285,
+          "wings_4": 1.526,
+          "wings_5": 1.172,
+          "wings_1": 0.988
+        }
+      },
+      "body_standard": {
+        "nose": {
+          "nose_4": 0.948,
+          "nose_3": 1.035,
+          "nose_1": 1.05,
+          "nose_5": 0.999,
+          "nose_2": 0.938
+        },
+        "tail": {
+          "tail_2": 1.002,
+          "tail_3": 1.08,
+          "tail_1": 1.002,
+          "tail_5": 1.002,
+          "tail_4": 1.002
+        },
+        "wings": {
+          "wings_2": 1.217,
+          "wings_0": 1.374,
+          "wings_3": 1.285,
+          "wings_4": 1.519,
+          "wings_5": 1.159,
+          "wings_1": 1.033
+        }
+      },
+      "body_standard_mk2": {
+        "nose": {
+          "nose_4": 0.95,
+          "nose_3": 1.034,
+          "nose_1": 1.045,
+          "nose_5": 0.998,
+          "nose_2": 0.938
+        },
+        "tail": {
+          "tail_2": 1.003,
+          "tail_3": 1.074,
+          "tail_1": 1.003,
+          "tail_5": 1.003,
+          "tail_4": 1.003
+        },
+        "wings": {
+          "wings_2": 1.223,
+          "wings_0": 1.383,
+          "wings_3": 1.293,
+          "wings_4": 1.531,
+          "wings_5": 1.173,
+          "wings_1": 1.056
+        }
+      }
+    },
+    "mech": {
+      "body_heavy": {
+        "nose": {
+          "nose_4": 0.936,
+          "nose_3": 1.04,
+          "nose_1": 1.062,
+          "nose_5": 0.994,
+          "nose_2": 0.92
+        },
+        "tail": {
+          "tail_2": 1.001,
+          "tail_3": 1.034,
+          "tail_1": 1.001,
+          "tail_5": 1.001,
+          "tail_4": 1.007
+        },
+        "wings": {
+          "wings_2": 0.743,
+          "wings_0": 0.876,
+          "wings_3": 0.858,
+          "wings_4": 0.907,
+          "wings_5": 0.758,
+          "wings_1": 0.71
+        }
+      },
+      "body_heavy_mk2": {
+        "nose": {
+          "nose_4": 0.935,
+          "nose_3": 1.039,
+          "nose_1": 1.057,
+          "nose_5": 0.993,
+          "nose_2": 0.918
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.035,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.004
+        },
+        "wings": {
+          "wings_2": 0.702,
+          "wings_0": 0.822,
+          "wings_3": 0.782,
+          "wings_4": 0.865,
+          "wings_5": 0.702,
+          "wings_1": 0.685
+        }
+      },
+      "body_slim": {
+        "nose": {
+          "nose_4": 0.957,
+          "nose_3": 1.016,
+          "nose_1": 1.035,
+          "nose_5": 0.989,
+          "nose_2": 0.95
+        },
+        "tail": {
+          "tail_2": 0.998,
+          "tail_3": 1.05,
+          "tail_1": 0.998,
+          "tail_5": 0.998,
+          "tail_4": 0.999
+        },
+        "wings": {
+          "wings_2": 0.804,
+          "wings_0": 0.905,
+          "wings_3": 0.849,
+          "wings_4": 0.999,
+          "wings_5": 0.774,
+          "wings_1": 0.673
+        }
+      },
+      "body_slim_mk2": {
+        "nose": {
+          "nose_4": 0.957,
+          "nose_3": 1.016,
+          "nose_1": 1.035,
+          "nose_5": 0.989,
+          "nose_2": 0.95
+        },
+        "tail": {
+          "tail_2": 0.998,
+          "tail_3": 1.05,
+          "tail_1": 0.998,
+          "tail_5": 0.998,
+          "tail_4": 0.999
+        },
+        "wings": {
+          "wings_2": 0.804,
+          "wings_0": 0.905,
+          "wings_3": 0.849,
+          "wings_4": 0.999,
+          "wings_5": 0.774,
+          "wings_1": 0.673
+        }
+      },
+      "body_standard": {
+        "nose": {
+          "nose_4": 0.952,
+          "nose_3": 1.028,
+          "nose_1": 1.038,
+          "nose_5": 0.995,
+          "nose_2": 0.94
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.071,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1
+        },
+        "wings": {
+          "wings_2": 0.789,
+          "wings_0": 0.898,
+          "wings_3": 0.84,
+          "wings_4": 0.982,
+          "wings_5": 0.76,
+          "wings_1": 0.69
+        }
+      },
+      "body_standard_mk2": {
+        "nose": {
+          "nose_4": 0.957,
+          "nose_3": 1.029,
+          "nose_1": 1.042,
+          "nose_5": 0.996,
+          "nose_2": 0.944
+        },
+        "tail": {
+          "tail_2": 1.003,
+          "tail_3": 1.068,
+          "tail_1": 1.003,
+          "tail_5": 1.003,
+          "tail_4": 1.003
+        },
+        "wings": {
+          "wings_2": 0.792,
+          "wings_0": 0.901,
+          "wings_3": 0.846,
+          "wings_4": 0.988,
+          "wings_5": 0.765,
+          "wings_1": 0.696
+        }
+      }
+    },
+    "rocket": {
+      "body_heavy": {
+        "nose": {
+          "nose_4": 0.927,
+          "nose_3": 1.044,
+          "nose_1": 1.064,
+          "nose_5": 0.992,
+          "nose_2": 0.909
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.031,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.004
+        },
+        "wings": {
+          "wings_2": 0.806,
+          "wings_0": 0.954,
+          "wings_3": 0.93,
+          "wings_4": 0.983,
+          "wings_5": 0.824,
+          "wings_1": 0.771
+        }
+      },
+      "body_heavy_mk2": {
+        "nose": {
+          "nose_4": 0.927,
+          "nose_3": 1.043,
+          "nose_1": 1.063,
+          "nose_5": 0.992,
+          "nose_2": 0.91
+        },
+        "tail": {
+          "tail_2": 1.001,
+          "tail_3": 1.032,
+          "tail_1": 1.001,
+          "tail_5": 1.001,
+          "tail_4": 1.003
+        },
+        "wings": {
+          "wings_2": 0.766,
+          "wings_0": 0.897,
+          "wings_3": 0.853,
+          "wings_4": 0.94,
+          "wings_5": 0.767,
+          "wings_1": 0.75
+        }
+      },
+      "body_slim": {
+        "nose": {
+          "nose_4": 0.955,
+          "nose_3": 1.028,
+          "nose_1": 1.041,
+          "nose_5": 0.995,
+          "nose_2": 0.952
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.053,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.001
+        },
+        "wings": {
+          "wings_2": 0.886,
+          "wings_0": 0.992,
+          "wings_3": 0.934,
+          "wings_4": 1.102,
+          "wings_5": 0.853,
+          "wings_1": 0.743
+        }
+      },
+      "body_slim_mk2": {
+        "nose": {
+          "nose_4": 0.955,
+          "nose_3": 1.028,
+          "nose_1": 1.041,
+          "nose_5": 0.995,
+          "nose_2": 0.952
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.053,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.001
+        },
+        "wings": {
+          "wings_2": 0.886,
+          "wings_0": 0.992,
+          "wings_3": 0.934,
+          "wings_4": 1.102,
+          "wings_5": 0.853,
+          "wings_1": 0.743
+        }
+      },
+      "body_standard": {
+        "nose": {
+          "nose_4": 0.947,
+          "nose_3": 1.034,
+          "nose_1": 1.048,
+          "nose_5": 0.994,
+          "nose_2": 0.94
+        },
+        "tail": {
+          "tail_2": 1.002,
+          "tail_3": 1.07,
+          "tail_1": 1.002,
+          "tail_5": 1.002,
+          "tail_4": 1.002
+        },
+        "wings": {
+          "wings_2": 0.866,
+          "wings_0": 0.984,
+          "wings_3": 0.923,
+          "wings_4": 1.08,
+          "wings_5": 0.835,
+          "wings_1": 0.758
+        }
+      },
+      "body_standard_mk2": {
+        "nose": {
+          "nose_4": 0.945,
+          "nose_3": 1.03,
+          "nose_1": 1.045,
+          "nose_5": 0.995,
+          "nose_2": 0.937
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.062,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1
+        },
+        "wings": {
+          "wings_2": 0.87,
+          "wings_0": 0.993,
+          "wings_3": 0.929,
+          "wings_4": 1.084,
+          "wings_5": 0.84,
+          "wings_1": 0.767
+        }
+      }
+    },
+    "ufo": {
+      "body_heavy": {
+        "nose": {
+          "nose_4": 0.924,
+          "nose_3": 1.046,
+          "nose_1": 1.067,
+          "nose_5": 0.993,
+          "nose_2": 0.908
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.038,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.007
+        },
+        "wings": {
+          "wings_2": 0.844,
+          "wings_0": 0.989,
+          "wings_3": 0.963,
+          "wings_4": 1.03,
+          "wings_5": 0.854,
+          "wings_1": 0.798
+        }
+      },
+      "body_heavy_mk2": {
+        "nose": {
+          "nose_4": 0.927,
+          "nose_3": 1.046,
+          "nose_1": 1.068,
+          "nose_5": 0.992,
+          "nose_2": 0.907
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.041,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1.004
+        },
+        "wings": {
+          "wings_2": 0.808,
+          "wings_0": 0.941,
+          "wings_3": 0.896,
+          "wings_4": 0.995,
+          "wings_5": 0.803,
+          "wings_1": 0.773
+        }
+      },
+      "body_slim": {
+        "nose": {
+          "nose_4": 0.95,
+          "nose_3": 1.028,
+          "nose_1": 1.042,
+          "nose_5": 0.993,
+          "nose_2": 0.952
+        },
+        "tail": {
+          "tail_2": 0.999,
+          "tail_3": 1.057,
+          "tail_1": 0.999,
+          "tail_5": 0.999,
+          "tail_4": 1
+        },
+        "wings": {
+          "wings_2": 0.875,
+          "wings_0": 0.976,
+          "wings_3": 0.919,
+          "wings_4": 1.088,
+          "wings_5": 0.838,
+          "wings_1": 0.723
+        }
+      },
+      "body_slim_mk2": {
+        "nose": {
+          "nose_4": 0.95,
+          "nose_3": 1.028,
+          "nose_1": 1.042,
+          "nose_5": 0.993,
+          "nose_2": 0.952
+        },
+        "tail": {
+          "tail_2": 0.999,
+          "tail_3": 1.057,
+          "tail_1": 0.999,
+          "tail_5": 0.999,
+          "tail_4": 1
+        },
+        "wings": {
+          "wings_2": 0.875,
+          "wings_0": 0.976,
+          "wings_3": 0.919,
+          "wings_4": 1.088,
+          "wings_5": 0.838,
+          "wings_1": 0.723
+        }
+      },
+      "body_standard": {
+        "nose": {
+          "nose_4": 0.943,
+          "nose_3": 1.03,
+          "nose_1": 1.043,
+          "nose_5": 0.991,
+          "nose_2": 0.937
+        },
+        "tail": {
+          "tail_2": 1,
+          "tail_3": 1.072,
+          "tail_1": 1,
+          "tail_5": 1,
+          "tail_4": 1
+        },
+        "wings": {
+          "wings_2": 0.866,
+          "wings_0": 0.978,
+          "wings_3": 0.914,
+          "wings_4": 1.079,
+          "wings_5": 0.824,
+          "wings_1": 0.745
+        }
+      },
+      "body_standard_mk2": {
+        "nose": {
+          "nose_4": 0.946,
+          "nose_3": 1.032,
+          "nose_1": 1.047,
+          "nose_5": 0.996,
+          "nose_2": 0.938
+        },
+        "tail": {
+          "tail_2": 1.003,
+          "tail_3": 1.072,
+          "tail_1": 1.003,
+          "tail_5": 1.003,
+          "tail_4": 1.003
+        },
+        "wings": {
+          "wings_2": 0.87,
+          "wings_0": 0.982,
+          "wings_3": 0.92,
+          "wings_4": 1.083,
+          "wings_5": 0.831,
+          "wings_1": 0.757
+        }
+      }
     }
   }
 }

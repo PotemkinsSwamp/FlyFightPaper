@@ -31,7 +31,7 @@ end
 
 -- Hinges measured on whole-08, in fractions of hull length from its origin.
 -- Both pairs stay attached. The smaller rear pair trails the leading stroke.
-function Motion.bee(s, pieces, base, length, dt)
+function Motion.beePose(s, length, dt, apply)
 	s.phase = (s.phase+dt*2*math.pi*(3.4+4.1*s.wind+1.6*s.push))%(2*math.pi)
 	local swing = math.rad(5+5*s.wind+2*s.push)
 	for _, side in {-1,1} do
@@ -41,8 +41,11 @@ function Motion.bee(s, pieces, base, length, dt)
 				else Vector3.new(side*.061,.101,-.109))*length
 			local stroke = math.sin(s.phase-(i-1)*.68)*swing
 			local roll = side*(stroke+.035-side*s.turn*.022)
-			pieces[name..suffix].ship.CFrame = base*CFrame.new(pivot)*CFrame.Angles(0,0,roll)*CFrame.new(-pivot)
+			apply(name..suffix,CFrame.new(pivot)*CFrame.Angles(0,0,roll)*CFrame.new(-pivot))
 		end
 	end
+end
+function Motion.bee(s,pieces,base,length,dt)
+	Motion.beePose(s,length,dt,function(name,cf) pieces[name].ship.CFrame=base*cf end)
 end
 return Motion

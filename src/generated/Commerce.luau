@@ -1555,6 +1555,78 @@ return JSONTypes.map({
             ["roblox_product_id"] = 3740579381,
         }),
         [144] = JSONTypes.map({
+            ["approved_robux_price"] = 599,
+            ["benefit"] = "look_unlock",
+            ["enabled"] = false,
+            ["key"] = "look_bumblebee",
+            ["kind"] = "developer_product",
+            ["look_id"] = "bumblebee",
+            ["roblox_product_id"] = 3742202044,
+        }),
+        [145] = JSONTypes.map({
+            ["approved_robux_price"] = 599,
+            ["benefit"] = "look_unlock",
+            ["enabled"] = false,
+            ["key"] = "look_mech",
+            ["kind"] = "developer_product",
+            ["look_id"] = "mech",
+            ["roblox_product_id"] = 3742202067,
+        }),
+        [146] = JSONTypes.map({
+            ["approved_robux_price"] = 599,
+            ["benefit"] = "look_unlock",
+            ["enabled"] = false,
+            ["key"] = "look_pirate",
+            ["kind"] = "developer_product",
+            ["look_id"] = "pirate",
+            ["roblox_product_id"] = 3742202096,
+        }),
+        [147] = JSONTypes.map({
+            ["approved_robux_price"] = 599,
+            ["benefit"] = "look_unlock",
+            ["enabled"] = false,
+            ["key"] = "look_rocket",
+            ["kind"] = "developer_product",
+            ["look_id"] = "rocket",
+            ["roblox_product_id"] = 3742202123,
+        }),
+        [148] = JSONTypes.map({
+            ["approved_robux_price"] = 999,
+            ["benefit"] = "look_unlock",
+            ["enabled"] = false,
+            ["key"] = "look_pixel_invader",
+            ["kind"] = "developer_product",
+            ["look_id"] = "pixel_invader",
+            ["roblox_product_id"] = 3742202146,
+        }),
+        [149] = JSONTypes.map({
+            ["approved_robux_price"] = 999,
+            ["benefit"] = "look_unlock",
+            ["enabled"] = false,
+            ["key"] = "look_ufo",
+            ["kind"] = "developer_product",
+            ["look_id"] = "ufo",
+            ["roblox_product_id"] = 3742202191,
+        }),
+        [150] = JSONTypes.map({
+            ["approved_robux_price"] = 999,
+            ["benefit"] = "look_unlock",
+            ["enabled"] = false,
+            ["key"] = "look_crystal_jet",
+            ["kind"] = "developer_product",
+            ["look_id"] = "crystal_jet",
+            ["roblox_product_id"] = 3742202236,
+        }),
+        [151] = JSONTypes.map({
+            ["approved_robux_price"] = 999,
+            ["benefit"] = "look_unlock",
+            ["enabled"] = false,
+            ["key"] = "look_phantom",
+            ["kind"] = "developer_product",
+            ["look_id"] = "phantom",
+            ["roblox_product_id"] = 3742202258,
+        }),
+        [152] = JSONTypes.map({
             ["approved_robux_price"] = 45,
             ["benefit"] = "chest_stock",
             ["enabled"] = false,
@@ -1562,7 +1634,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740579384,
         }),
-        [145] = JSONTypes.map({
+        [153] = JSONTypes.map({
             ["approved_robux_price"] = 135,
             ["benefit"] = "chest_stock",
             ["enabled"] = false,
@@ -1570,7 +1642,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740579393,
         }),
-        [146] = JSONTypes.map({
+        [154] = JSONTypes.map({
             ["approved_robux_price"] = 295,
             ["benefit"] = "chest_stock",
             ["enabled"] = false,
@@ -1578,7 +1650,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740579401,
         }),
-        [147] = JSONTypes.map({
+        [155] = JSONTypes.map({
             ["approved_robux_price"] = 539,
             ["benefit"] = "chest_stock",
             ["enabled"] = false,
@@ -1586,7 +1658,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740579412,
         }),
-        [148] = JSONTypes.map({
+        [156] = JSONTypes.map({
             ["approved_robux_price"] = 45,
             ["benefit"] = "chest_stock",
             ["enabled"] = false,
@@ -1594,7 +1666,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740579424,
         }),
-        [149] = JSONTypes.map({
+        [157] = JSONTypes.map({
             ["approved_robux_price"] = 99,
             ["benefit"] = "chest_stock",
             ["enabled"] = false,
@@ -1602,7 +1674,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740579435,
         }),
-        [150] = JSONTypes.map({
+        [158] = JSONTypes.map({
             ["approved_robux_price"] = 179,
             ["benefit"] = "chest_stock",
             ["enabled"] = false,
@@ -1610,7 +1682,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740579442,
         }),
-        [151] = JSONTypes.map({
+        [159] = JSONTypes.map({
             ["approved_robux_price"] = 399,
             ["benefit"] = "chest_stock",
             ["enabled"] = false,
@@ -1618,7 +1690,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740579449,
         }),
-        [152] = JSONTypes.map({
+        [160] = JSONTypes.map({
             ["approved_robux_price"] = 599,
             ["benefit"] = "emote_unlock",
             ["emote_id"] = "CameraFlick",
@@ -1627,7 +1699,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740587680,
         }),
-        [153] = JSONTypes.map({
+        [161] = JSONTypes.map({
             ["approved_robux_price"] = 449,
             ["benefit"] = "emote_unlock",
             ["emote_id"] = "BookKicker",
@@ -1636,7 +1708,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740587692,
         }),
-        [154] = JSONTypes.map({
+        [162] = JSONTypes.map({
             ["approved_robux_price"] = 449,
             ["benefit"] = "emote_unlock",
             ["emote_id"] = "Bubblegum",
@@ -1645,7 +1717,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740587707,
         }),
-        [155] = JSONTypes.map({
+        [163] = JSONTypes.map({
             ["approved_robux_price"] = 599,
             ["benefit"] = "emote_unlock",
             ["emote_id"] = "Magician",
@@ -1654,7 +1726,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740587724,
         }),
-        [156] = JSONTypes.map({
+        [164] = JSONTypes.map({
             ["approved_robux_price"] = 299,
             ["benefit"] = "emote_unlock",
             ["emote_id"] = "APlus",
@@ -1663,7 +1735,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740587744,
         }),
-        [157] = JSONTypes.map({
+        [165] = JSONTypes.map({
             ["approved_robux_price"] = 449,
             ["benefit"] = "emote_unlock",
             ["emote_id"] = "SkeetShoot",
@@ -1672,7 +1744,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740587760,
         }),
-        [158] = JSONTypes.map({
+        [166] = JSONTypes.map({
             ["approved_robux_price"] = 599,
             ["benefit"] = "emote_unlock",
             ["emote_id"] = "FoldItUp",
@@ -1681,7 +1753,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740587772,
         }),
-        [159] = JSONTypes.map({
+        [167] = JSONTypes.map({
             ["approved_robux_price"] = 249,
             ["benefit"] = "emote_unlock",
             ["emote_id"] = "Nap",
@@ -1690,7 +1762,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740587785,
         }),
-        [160] = JSONTypes.map({
+        [168] = JSONTypes.map({
             ["approved_robux_price"] = 149,
             ["benefit"] = "emote_unlock",
             ["emote_id"] = "NextOne",
@@ -1699,7 +1771,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740587799,
         }),
-        [161] = JSONTypes.map({
+        [169] = JSONTypes.map({
             ["approved_robux_price"] = 149,
             ["benefit"] = "emote_unlock",
             ["emote_id"] = "SoClose",
@@ -1708,7 +1780,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740587805,
         }),
-        [162] = JSONTypes.map({
+        [170] = JSONTypes.map({
             ["approved_robux_price"] = 149,
             ["benefit"] = "emote_unlock",
             ["emote_id"] = "SneakyToss",
@@ -1717,7 +1789,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740587816,
         }),
-        [163] = JSONTypes.map({
+        [171] = JSONTypes.map({
             ["approved_robux_price"] = 149,
             ["benefit"] = "emote_unlock",
             ["emote_id"] = "SoreLoser",
@@ -1726,7 +1798,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740587830,
         }),
-        [164] = JSONTypes.map({
+        [172] = JSONTypes.map({
             ["approved_robux_price"] = 249,
             ["benefit"] = "emote_unlock",
             ["emote_id"] = "TestFlight",
@@ -1735,7 +1807,7 @@ return JSONTypes.map({
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3740587846,
         }),
-        [165] = JSONTypes.map({
+        [173] = JSONTypes.map({
             ["approved_robux_price"] = 249,
             ["benefit"] = "emote_unlock",
             ["emote_id"] = "Doodler",

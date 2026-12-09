@@ -28,18 +28,25 @@ local function group(mesh,ids,vertices)
 end
 
 local function move(mesh,g,cf)
+	if g.pose then g.pose(cf) return end
 	for id,p in g.points do mesh:SetPosition(id,cf*p) end
 end
 
 local function tint(w,key,value)
+	if w.tint then w.tint(key,value) return end
 	local color=w.colors[key]
 	if color then w.mesh:SetColor(color,Color3.new(value,value,value)) end
 end
 
-function Panel.new(kind,body,groups,stones)
+function Panel.new(kind,body,groups,stones,fitted)
 	local mesh,part=body.em,body.ship
 	local w={kind=kind,mesh=mesh,colors={},groups={},lights={},length=16.83}
-	local faces,vertices=mesh:GetFaces(),mesh:GetVertices()
+	local faces,vertices
+	if fitted then
+		w.groups,w.tint=fitted.groups,fitted.tint
+	else
+		faces,vertices=mesh:GetFaces(),mesh:GetVertices()
+	end
 	for key,ids in groups do
 		if kind=="mech" then
 			w.groups[key]=group(mesh,ids,vertices)
@@ -49,7 +56,7 @@ function Panel.new(kind,body,groups,stones)
 			for _,index in ids do mesh:SetFaceColors(faces[index],{c,c,c}) end
 		end
 	end
-	if kind=="crystal" then
+	if kind=="crystal" and not fitted then
 		w.stones=stones.em
 		local v=w.stones:GetVertices()
 		assert(#v%6==0)
@@ -58,6 +65,8 @@ function Panel.new(kind,body,groups,stones)
 			for j=1,#v/6 do ids[j]=(i-1)*#v/6+j end
 			w.groups[i]=group(w.stones,ids,v)
 		end
+	end
+	if kind=="crystal" then
 		w.lights.core=light(part,V(0,.48,1),Color3.fromRGB(45,207,255),6)
 		w.lights.tail=light(part,V(0,.1,8.1),Color3.fromRGB(53,170,255),2.6)
 	elseif kind=="ufo" then
@@ -98,6 +107,15 @@ function Panel.new(kind,body,groups,stones)
 			table.insert(w.vents,steam)
 		end
 	end
+	if fitted then
+		w.fitted=fitted
+		for _,a in part:GetChildren() do
+			if a:IsA("Attachment") and (a:FindFirstChildOfClass("PointLight") or a:FindFirstChildOfClass("ParticleEmitter")) then
+				a.Position=(a.Position-fitted.center)*fitted.scale
+			end
+		end
+		for _,l in w.lights do l.Range*=fitted.scale end
+	end
 	return w
 end
 
@@ -134,7 +152,7 @@ function Panel.step(w,s,frame,dt,braking)
 		local lift = .105*sin(t*2.25)*(1-hover)+hover*(.52+.48*sin(w.wave))
 		local pitch = math.rad(hover*(3.1+1.9*sin(w.wave-.45)))
 		local roll = math.rad(hover*2.1*sin(w.wave*.57))
-		return frame*C(0,lift,0)*R(pitch,0,roll)
+		return frame*C(0,lift*(w.fitted and w.fitted.scale or 1),0)*R(pitch,0,roll)
 	elseif w.kind=="crystal" then
 		local pulse=.5+.5*sin(t*2.7)
 		tint(w,"core",.76+.24*pulse)
@@ -149,9 +167,10 @@ function Panel.step(w,s,frame,dt,braking)
 	elseif w.kind=="rocket" then
 		local heat=math.clamp(.27+.45*s.wind+.27*s.push+.05*sin(31*t)+.035*sin(47*t+.8*sin(9*t)),0,1)
 		local diameter=.84+.31*heat
-		w.flame.Size=V(.045,diameter,diameter)
+		local scale=w.fitted and w.fitted.scale or 1
+		w.flame.Size=V(.045,diameter,diameter)*scale
 		w.flame.Color=Color3.fromRGB(255,72,14):Lerp(Color3.fromRGB(255,245,153),heat)
-		w.flame.CFrame=frame*C(0,.67,8.39)*R(0,-math.pi/2,0)
+		w.flame.CFrame=frame*C(V(0,.67,8.39)*scale)*R(0,-math.pi/2,0)
 		w.lights.jet.Brightness=.5+3*heat
 	elseif w.kind=="mech" then
 		s.phase += dt*(.14+.055*s.wind)

@@ -66,18 +66,18 @@ function Spec.run()
 	test("each skin can occupy its tier slot and copies have the advertised Paper value", function()
 		local chest = Looks.chest("golden_star")
 		local odds, counts = Looks.chestOdds(chest.id)
-		assert(odds.rare == 0 and counts.rare == 0 and odds.legendary == 80 and odds.mythical == 20 and counts.mythical == 2)
+		assert(odds.rare == 0 and counts.rare == 0 and odds.legendary == 80 and odds.mythical == 20 and counts.mythical == 6 and counts.legendary == 9)
 		local trail = Looks.chestOdds("trail_golden_star")
 		assert(trail.rare == 0 and trail.legendary == 100)
-		for index, id in {"dragon", "origami_crane"} do
-			assert(Looks.drawChest(chest, function(n) return n == 2 and index or n end) == id)
+		for index, id in {"dragon", "origami_crane", "pixel_invader", "ufo", "crystal_jet", "phantom"} do
+			assert(Looks.drawChest(chest, function(n) return n == 6 and index or n end) == id)
 		end
 		assert(Looks.duplicateRefund("galaxy") == 280 and Looks.duplicateRefund("origami_crane") == 3000)
 	end)
 	test("looks config and item identities are cached frozen and match the approved prices", function()
 		local cfg = Looks.config()
 		assert(cfg == Looks.config() and table.isfrozen(cfg) and table.isfrozen(cfg.skins[1]) and table.isfrozen(cfg.tiers.common))
-		assert(#cfg.skins == 35 and #cfg.trails == 33)
+		assert(#cfg.skins == 43 and #cfg.trails == 33)
 		for tier, prices in pairs({ common = {2800,49}, rare = {5600,199}, legendary = {30000,599}, mythical = {60000,999}, trail = {900,49}, rare_trail = {1900,149}, legendary_trail = {1900,449} }) do
 			assert(cfg.tiers[tier].paper == prices[1] and cfg.tiers[tier].robux == prices[2])
 		end
@@ -100,11 +100,11 @@ function Spec.run()
 		for _,list in {Looks.config().skins,Looks.config().trails} do
 			for _,entry in list do
 				local slot = entry.card
-				assert(slot and slot%1==0 and slot>=0 and slot<75 and not seen[slot],entry.id)
+				assert(slot and slot%1==0 and slot>=0 and slot<90 and not seen[slot],entry.id)
 				seen[slot]=entry.id
 			end
 		end
-		assert(seen[52]=="folded_petals" and seen[60]=="rocket_smoke" and seen[74]=="spirit_wake")
+		assert(seen[52]=="folded_petals" and seen[60]=="rocket_smoke" and seen[74]=="spirit_wake" and seen[75]=="bumblebee" and seen[82]=="phantom")
 	end)
 	test("cosmetic grants preserve the balance and return detached immutable ownership", function()
 		local p = fresh(900123)
@@ -116,7 +116,9 @@ function Spec.run()
 	end)
 	test("Only Mythical rewards grant their matching trail and nothing is automatically worn", function()
 		for skin, trail in pairs({ shark_jet = "water_spray", ninja = "smoke_bomb", hot_rod = "backfire", stealth = "silver_chaff",
-			race_car = "photo_finish", dragon = "dragon_embers", origami_crane = "folded_petals" }) do
+			bumblebee="pollen_bloom", mech="steam_bolts", pirate="coin_spray", rocket="rocket_smoke",
+            pixel_invader="pixel_burst", ufo="beam_rings", crystal_jet="shard_dust", phantom="spirit_wake",
+            race_car = "photo_finish", dragon = "dragon_embers", origami_crane = "folded_petals" }) do
 			local bought = assert(Looks.grant(fresh(60000000), skin, "bundle"))
 			local value, err = Looks.buyWithPaper(fresh(60000000), skin, "direct-skin-buy")
 			rejected(value, err, "chest_only")
@@ -142,11 +144,7 @@ function Spec.run()
 		for id, effect in Trails.trails do
 			assert(#effect.pieces > 0 or type(effect.effect)=="string", id)
 			local item = assert(Looks.item(id), id)
-			if item.pendingSkin then
-				assert(item.tier=="mythical" and not item.sold and not bundles[id])
-				assert(not Looks.grant(fresh(),id,"pending"))
-				continue
-			end
+			assert(not item.pendingSkin, id)
 			local purchase = if item.sold then id else assert(bundles[id], id)
 			local p = assert(Looks.grant(fresh(60000000), purchase, "buy")).profile
 			local worn = assert(Looks.wear(p, "", id, "trail-only")).profile

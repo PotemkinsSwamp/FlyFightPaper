@@ -245,8 +245,8 @@ function Spec.run()
   profile.Data.paperMilli=2*price
   service.random=function(n)return n end
   local grant=apply(draw)
-  assert(grant.status=="ok" and grant.value.skin=="origami_crane",grant.code)
-  assert(profile.Data.chests.stock.golden_star==1 and profile.Data.looks.owned.folded_petals and profile.Data.paperMilli==price)
+  assert(grant.status=="ok" and grant.value.skin=="phantom",grant.code)
+  assert(profile.Data.chests.stock.golden_star==1 and profile.Data.looks.owned.spirit_wake and profile.Data.paperMilli==price)
   draw.opened=1
   local duplicate=apply(draw)
   assert(duplicate.status=="ok" and duplicate.value.refund==3000,duplicate.code)

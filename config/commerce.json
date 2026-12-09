@@ -1308,6 +1308,78 @@
       "enabled": false
     },
     {
+      "key": "look_bumblebee",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "bumblebee",
+      "roblox_product_id": 3742202044,
+      "approved_robux_price": 599,
+      "enabled": false
+    },
+    {
+      "key": "look_mech",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "mech",
+      "roblox_product_id": 3742202067,
+      "approved_robux_price": 599,
+      "enabled": false
+    },
+    {
+      "key": "look_pirate",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "pirate",
+      "roblox_product_id": 3742202096,
+      "approved_robux_price": 599,
+      "enabled": false
+    },
+    {
+      "key": "look_rocket",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "rocket",
+      "roblox_product_id": 3742202123,
+      "approved_robux_price": 599,
+      "enabled": false
+    },
+    {
+      "key": "look_pixel_invader",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "pixel_invader",
+      "roblox_product_id": 3742202146,
+      "approved_robux_price": 999,
+      "enabled": false
+    },
+    {
+      "key": "look_ufo",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "ufo",
+      "roblox_product_id": 3742202191,
+      "approved_robux_price": 999,
+      "enabled": false
+    },
+    {
+      "key": "look_crystal_jet",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "crystal_jet",
+      "roblox_product_id": 3742202236,
+      "approved_robux_price": 999,
+      "enabled": false
+    },
+    {
+      "key": "look_phantom",
+      "kind": "developer_product",
+      "benefit": "look_unlock",
+      "look_id": "phantom",
+      "roblox_product_id": 3742202258,
+      "approved_robux_price": 999,
+      "enabled": false
+    },
+    {
       "key": "chest_paper",
       "kind": "developer_product",
       "benefit": "chest_stock",

@@ -44,7 +44,15 @@
     { "id": "stealth", "card": 31, "name": "Stealth", "tier": "legendary", "matching_trail": "silver_chaff" },
     { "id": "race_car", "card": 32, "name": "Race Car", "tier": "legendary", "matching_trail": "photo_finish" },
     { "id": "dragon", "card": 33, "name": "Dragon", "tier": "mythical", "trail": "dragon_embers", "picture": 71720517887759 },
-    { "id": "origami_crane", "card": 34, "name": "Origami Crane", "tier": "mythical", "trail": "folded_petals", "picture": 86508406688555 }
+    { "id": "origami_crane", "card": 34, "name": "Origami Crane", "tier": "mythical", "trail": "folded_petals", "picture": 86508406688555 },
+    {"id": "bumblebee", "card": 75, "name": "Bumblebee", "tier": "legendary", "matching_trail": "pollen_bloom"},
+    {"id": "mech", "card": 76, "name": "Mech", "tier": "legendary", "matching_trail": "steam_bolts"},
+    {"id": "pirate", "card": 77, "name": "Pirate", "tier": "legendary", "matching_trail": "coin_spray"},
+    {"id": "rocket", "card": 78, "name": "Rocket", "tier": "legendary", "matching_trail": "rocket_smoke"},
+    {"id": "pixel_invader", "card": 79, "name": "Pixel Invader", "tier": "mythical", "trail": "pixel_burst"},
+    {"id": "ufo", "card": 80, "name": "UFO", "tier": "mythical", "trail": "beam_rings"},
+    {"id": "crystal_jet", "card": 81, "name": "Crystal Jet", "tier": "mythical", "trail": "shard_dust"},
+    {"id": "phantom", "card": 82, "name": "Phantom", "tier": "mythical", "trail": "spirit_wake"}
   ],
   "trails": [
     { "id": "chalk_dust", "card": 35, "name": "Chalk Dust", "tier": "common", "sold": true },
@@ -76,10 +84,10 @@
     { "id": "dye_swirl", "card": 68, "name": "Tie-Dye", "tier": "common", "sold": true },
     { "id": "doodle_line", "card": 69, "name": "Doodles", "tier": "common", "sold": true },
     { "id": "leaf_flutter", "card": 70, "name": "Falling Leaves", "tier": "common", "sold": true },
-    { "id": "pixel_burst", "card": 71, "name": "Pixel Burst", "tier": "mythical", "sold": false, "pending_skin": "Pixel Invader" },
-    { "id": "beam_rings", "card": 72, "name": "Beam Rings", "tier": "mythical", "sold": false, "pending_skin": "UFO" },
-    { "id": "shard_dust", "card": 73, "name": "Shard Dust", "tier": "mythical", "sold": false, "pending_skin": "Crystal Jet" },
-    { "id": "spirit_wake", "card": 74, "name": "Spirit Wake", "tier": "mythical", "sold": false, "pending_skin": "Phantom" }
+    { "id": "pixel_burst", "card": 71, "name": "Pixel Burst", "tier": "mythical", "sold": false },
+    { "id": "beam_rings", "card": 72, "name": "Beam Rings", "tier": "mythical", "sold": false },
+    { "id": "shard_dust", "card": 73, "name": "Shard Dust", "tier": "mythical", "sold": false },
+    { "id": "spirit_wake", "card": 74, "name": "Spirit Wake", "tier": "mythical", "sold": false }
   ],
   "duplicate_refund_percent": 5,
   "chests": [

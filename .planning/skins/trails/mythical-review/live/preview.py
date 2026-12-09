@@ -146,6 +146,8 @@ else:
         elif skin=='phantom':
             sys.dont_write_bytecode=True
             from smoke import material
+            source=(root/'src/client/PhantomCloth.luau').read_text(encoding='utf-8')
+            lu('local m=Instance.new("ModuleScript");m.Source=[====['+source+']====];m.Parent=game.Players.LocalPlayer.PlayerScripts;_G.PXTest.animateCloth=require(m);m:Destroy();return "OK"')
             send('phantom',d/'mesh.npz',d/'skin-color.png',.5,1/1040)
             flame=skins/'phantom/floaters/skin-color.png'
             send('flames',Path(temp)/'flames.npz',flame,.5,1,256)

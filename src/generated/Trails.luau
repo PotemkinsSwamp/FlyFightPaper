@@ -184,6 +184,11 @@ return JSONTypes.map({
         ["beam_rings"] = JSONTypes.map({
             ["effect"] = "beam_rings",
             ["pieces"] = JSONTypes.array({}),
+            ["preview_skin"] = "ufo",
+            ["tail"] = JSONTypes.array({
+                [1] = 0.006,
+                [2] = 0.49,
+            }),
         }),
         ["chalk_dust"] = JSONTypes.map({
             ["pieces"] = JSONTypes.array({
@@ -783,6 +788,11 @@ return JSONTypes.map({
                     ["spread"] = 1.35,
                     ["twinkle"] = 12,
                 }),
+            }),
+            ["preview_skin"] = "pirate",
+            ["tail"] = JSONTypes.array({
+                [1] = 0.064,
+                [2] = 0.44,
             }),
         }),
         ["confetti"] = JSONTypes.map({
@@ -1829,6 +1839,11 @@ return JSONTypes.map({
         ["pixel_burst"] = JSONTypes.map({
             ["effect"] = "pixel_burst",
             ["pieces"] = JSONTypes.array({}),
+            ["preview_skin"] = "pixel_invader",
+            ["tail"] = JSONTypes.array({
+                [1] = 0.04,
+                [2] = 0.442,
+            }),
         }),
         ["pollen_bloom"] = JSONTypes.map({
             ["effect"] = "pollen",
@@ -1990,6 +2005,11 @@ return JSONTypes.map({
                     ["wind"] = true,
                 }),
             }),
+            ["preview_skin"] = "bumblebee",
+            ["tail"] = JSONTypes.array({
+                [1] = 0.08333,
+                [2] = 0.498,
+            }),
         }),
         ["rainbow_marker"] = JSONTypes.map({
             ["pieces"] = JSONTypes.array({
@@ -2108,10 +2128,20 @@ return JSONTypes.map({
         ["rocket_smoke"] = JSONTypes.map({
             ["effect"] = "rocket_smoke",
             ["pieces"] = JSONTypes.array({}),
+            ["preview_skin"] = "rocket",
+            ["tail"] = JSONTypes.array({
+                [1] = 0.04,
+                [2] = 0.498,
+            }),
         }),
         ["shard_dust"] = JSONTypes.map({
             ["effect"] = "shard_dust",
             ["pieces"] = JSONTypes.array({}),
+            ["preview_skin"] = "crystal_jet",
+            ["tail"] = JSONTypes.array({
+                [1] = 0.005,
+                [2] = 0.469,
+            }),
         }),
         ["silver_chaff"] = JSONTypes.map({
             ["effect"] = "cloak",
@@ -2206,6 +2236,11 @@ return JSONTypes.map({
         ["spirit_wake"] = JSONTypes.map({
             ["effect"] = "spirit_wake",
             ["pieces"] = JSONTypes.array({}),
+            ["preview_skin"] = "phantom",
+            ["tail"] = JSONTypes.array({
+                [1] = 0.005,
+                [2] = 0.46,
+            }),
         }),
         ["spray_paint"] = JSONTypes.map({
             ["effect"] = "paint",
@@ -2487,6 +2522,11 @@ return JSONTypes.map({
                     ["spread"] = 0.8,
                     ["twinkle"] = 12,
                 }),
+            }),
+            ["preview_skin"] = "mech",
+            ["tail"] = JSONTypes.array({
+                [1] = 0.06,
+                [2] = 0.487,
             }),
         }),
         ["storm_sparks"] = JSONTypes.map({

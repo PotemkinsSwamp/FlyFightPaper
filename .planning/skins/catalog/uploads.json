@@ -1,0 +1,134 @@
+{
+  "bumblebee_color": {
+    "id": 139674332855149,
+    "sha": "0dacec42c13c5afd0b437490a31ab21898148a495489acd09201547384612f4a"
+  },
+  "bumblebee_normal": {
+    "id": 111825237265383,
+    "sha": "8312f353f86eb0e0943209f68bc0ecc0ce6faacd1365e63e2342be1c2cd9c1d1"
+  },
+  "mech_color": {
+    "id": 96574539153436,
+    "sha": "90798aeb11a3b4398af7aee57c8f73c2405014a0c3102e676e3e69d9b01f3f63"
+  },
+  "mech_normal": {
+    "id": 87951397747614,
+    "sha": "03101e179d61a4a65d44336bb2cf9f44e413b807e003e3f289371ef3046833e4"
+  },
+  "mech_glow": {
+    "id": 70809392570690,
+    "sha": "6326cce507e49e93dd76b9b8d0c0e0480e8cb191b8ff47c7d2b6665505737150"
+  },
+  "pirate_color": {
+    "id": 127377110907570,
+    "sha": "466f2e5b81fc4872921ff9a07665f02c79fecac6602175c5a4a7e53bb9def844"
+  },
+  "pirate_normal": {
+    "id": 84808907589088,
+    "sha": "b88b08fb3ee3905d4f2a6b3db7ba9ced75c89ba50613729a972819d4a739bd15"
+  },
+  "rocket_color": {
+    "id": 124003139933617,
+    "sha": "3da4f8084fcbc69c563e6aa483a0bca312602a12332cbd1f6b8e5dd102037971"
+  },
+  "rocket_normal": {
+    "id": 105182454323847,
+    "sha": "2ec77c86bc19a3b7c8944540bab9fb36f8b14e3e2e1d528ac738b0df9f5d40b2"
+  },
+  "pixel_invader_color": {
+    "id": 95808680321384,
+    "sha": "e8397eb8c4cda8d9237c7d8729679288f97d76e59f0e0e8f7b8e90ed18d5259d"
+  },
+  "pixel_invader_glow": {
+    "id": 110182405482106,
+    "sha": "845798420cf6bd6f8422b7936043dfa804e4e812b2bf40cf0205a0e9a925c4aa"
+  },
+  "ufo_color": {
+    "id": 72233550314240,
+    "sha": "2eb94f5511fc36006e63733cfe9165e7ec08f6467f62a094e4c408bb6c496def"
+  },
+  "ufo_normal": {
+    "id": 130967885945839,
+    "sha": "b1e94ec3c1ad3c2bb1261a3599c1555b35e48db090958735a6ea16c28a309492"
+  },
+  "ufo_glow": {
+    "id": 81817183889706,
+    "sha": "998e73d6e9eb06aee337619cd64ac0a2b6f69763f1b9ea5dde5e2f1d15f2b384"
+  },
+  "ufo_roughness": {
+    "id": 98649834825096,
+    "sha": "8810e82da99c81bc09d442644a1c5df31451c90ed1947a68060362b55291aa6f"
+  },
+  "ufo_metalness": {
+    "id": 99043927016407,
+    "sha": "8d8049194a7318186431f807856060ed20b9a840c8f86ff4c00c9633887613f9"
+  },
+  "crystal_jet_color": {
+    "id": 81257250918868,
+    "sha": "3aa91e599d837a4beb1854daf7619f87a7c7d3a65fe2d84ed3849750cd23cc88"
+  },
+  "crystal_jet_normal": {
+    "id": 81888635631951,
+    "sha": "c4699bb1cddded0d4d01ddb63fcb91120bf95ac77e6111feb05a9a36a0dea352"
+  },
+  "crystal_jet_glow": {
+    "id": 104104963642871,
+    "sha": "cce2214689427a30f2c042ca6e38b14d6c639de718bcb1e1ce4c826a7437d136"
+  },
+  "crystal_jet_roughness": {
+    "id": 99301044239660,
+    "sha": "f941bfce6172b0a21cc3b9362e344b70bb5ed48f03eb9601a482342ac909f6ef"
+  },
+  "crystal_jet_metalness": {
+    "id": 100349837390624,
+    "sha": "0f4b1668d119f77ceb6b86645573f088ab2341d7b284314d5df0be7226ea5d91"
+  },
+  "crystal_jet_float_color": {
+    "id": 105303741407352,
+    "sha": "c3890f22da7796791f9c6f4d8f6cc04c765dc71cd33b0bb364cbda1e7f5e33c3"
+  },
+  "crystal_jet_float_glow": {
+    "id": 75578094612887,
+    "sha": "d49cda8d2ad2612e14adfd2f1aef91f3e63462197d03fdfc056768f592b6cf3d"
+  },
+  "phantom_color": {
+    "id": 116407124443939,
+    "sha": "5030163344bfdb2662ff03f44a38b9717856b0dbda0f56efc5359e35494ef26a"
+  },
+  "phantom_normal": {
+    "id": 137766518702171,
+    "sha": "2800f2a1ee477cd76551e0440c07ef611e89bebe4479d2a0ea02a45005e98313"
+  },
+  "phantom_glow": {
+    "id": 126208791965533,
+    "sha": "edabd20671dcaace58c4837bf66d042f98bea80a6737f794e56605294b5d8825"
+  },
+  "phantom_roughness": {
+    "id": 111823292896094,
+    "sha": "f449f391a87968ec432122bbc058edb0d08abd768e77f0149bbe3564af874115"
+  },
+  "phantom_metalness": {
+    "id": 74259185961612,
+    "sha": "f252c8ac50a3e3b4844df62d61caf77fe0cf7e53659d9c7a1843a3557b42e09b"
+  },
+  "phantom_float_color": {
+    "id": 74525288735832,
+    "sha": "717f6828a7332d520cc3afef7abccb12022f979f731af7ff37c9ccd5cd950637"
+  },
+  "phantom_float_glow": {
+    "id": 92201352206794,
+    "sha": "806f25e4a32cd7e2a7f0533af2d2a85ce3675183a86dd2066b9ecfaf57ad853f"
+  },
+  "fold_hulls": {
+    "id": 119740251472372,
+    "sha": "77360b76abc889d2ebed8ddd0e9fc1091e4e992d326768a0acd07c96be0e401a"
+  },
+  "fold_cards_6": {
+    "id": 122959403606940,
+    "sha": "8efa9c02ed972cb8e5791946e4f148513cf5fc5b6924e7f5794f80fc341158cc"
+  },
+  "fold_cards_6_prints": {
+    "id": 78054807852171,
+    "sha": "b6adeff13c088a0804948370776c8a978280f0ae2f6cd36bab2c70d88b35fe04"
+  }
+}

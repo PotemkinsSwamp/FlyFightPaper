@@ -66,6 +66,15 @@ for sid, shape in sorted(shapes.items()):
                  f'<float name="EmissiveStrength">{strength}</float>'
                  f'<Color3 name="EmissiveTint"><R>{tint[0]}</R><G>{tint[1]}</G><B>{tint[2]}</B></Color3>')
     folders.setdefault(sid, []).append(item("SurfaceAppearance", "Shape", maps) + "</Item>")
+    if "floatPictures" in shape:
+        f = shape["floatPictures"]
+        maps = (f'<Content name="ColorMap"><url>rbxassetid://{f["color"]}</url></Content>'
+                f'<Content name="EmissiveMaskContent"><uri>rbxassetid://{f["glow"]}</uri></Content>'
+                '<float name="EmissiveStrength">1.5</float>')
+        folders[sid].append(item("SurfaceAppearance", "Floating", maps) + "</Item>")
+    if shape.get("motionKind") in ("pirate", "phantom"):
+        cloth = (ROOT / ".planning/skins/catalog" / (sid + "-cloth.json")).read_text()
+        folders[sid].append(item("StringValue", "Cloth", '<string name="Value">'+escape(cloth)+'</string>') + "</Item>")
     gun = shape.get("gun")  # a Mythical's own gun: its picture and glow, folder <id>/Gun
     if gun:
         tint, strength = gun["glow"]["tint"], gun["glow"]["strength"]

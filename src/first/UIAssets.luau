@@ -56,7 +56,7 @@ return {
 	-- The fold cam's printed skin and trail cards (.planning/first-minutes/fold-cards/cards.py pack): sheets of 15 prints
 	-- at the box's own size, skins then trails in config/looks.json's order (a new skin moves every card after it: re-pack
 	-- and re-upload). Uploaded 2026-12-07 with the 35 skins.
-	foldCards = { "rbxassetid://126601490850931", "rbxassetid://83453414108328", "rbxassetid://124839263730339", "rbxassetid://108587159755218", "rbxassetid://70955726856933" },
+	foldCards = { "rbxassetid://126601490850931", "rbxassetid://83453414108328", "rbxassetid://124839263730339", "rbxassetid://108587159755218", "rbxassetid://70955726856933", "rbxassetid://78054807852171" },
 	-- Each weapon drawn in crayon by Codex from its game model (.planning/weapon-pictures/; ready pieces in assets/ui/weapons/), shown instead of the model in
 	-- the fold cam's Weapon card, the backpack and the shop (UnlockMoment's view). A weapon not listed keeps its model.
 	weapons = { pellet = "rbxassetid://81719908097336", popper = "rbxassetid://103653471923097", staple = "rbxassetid://118333230187923", thumbtack = "rbxassetid://103311053686904",

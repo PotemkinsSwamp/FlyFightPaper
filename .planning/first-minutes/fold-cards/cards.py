@@ -133,7 +133,17 @@ def over(base, *layers):
 
 # Each skin's print: its flat sheet (or its own layers stacked as the game stacks them), the rectangle cut from it
 # (as wide as 1.82 times its height: the card's shape on screen), and a quarter turn where the pattern reads better lying down.
+def layered(name, box):
+    # Krita and GIMP save the visible result alongside the editable layers.
+    import io, zipfile
+    with zipfile.ZipFile(OWN / "catalog/layers" / (name + ".ora")) as source:
+        return Image.open(io.BytesIO(source.read("mergedimage.png"))).convert("RGB"), tuple(box), 0
+
+
+import json as _json
+_crops = _json.loads((OWN / "catalog/layers/crops.json").read_text())
 SKIN_PRINTS = {
+    **{k: (lambda name=k, box=v: layered(name, box)) for k, v in _crops.items()},
     "hazard_stripes": lambda: (Image.open(OWN / "sheet/test-skin-hazard.png"), (0, 0, 700, 384), 0),
     "carbon_fiber": lambda: (flat("carbon_fiber"), (120, 0, 760, 351), 0),
     "racing_stripe": lambda: (flat("racing_stripe"), (0, 253, 1024, 815), 90),

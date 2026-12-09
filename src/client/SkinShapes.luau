@@ -15,6 +15,7 @@ local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local SkinFit = require(Root:WaitForChild("Shared"):WaitForChild("SkinFit"))
 local NinjaMotion = require(script.Parent.NinjaMotion)
 local PaperMotion = require(script.Parent.PaperMotion)
+local FittedMotion = require(script.Parent.FittedMotion)
 local LegendarySkinMotion = require(script.Parent.LegendarySkinMotion)
 local MythicalMotion = require(script.Parent.MythicalMotion)
 local Shapes = SkinFit.shapes
@@ -23,6 +24,7 @@ local meshes = {} -- mesh id -> MeshPart to copy (false while loading)
 
 SkinShapes.has = SkinFit.has
 function SkinShapes.step(t, eye, near)
+	FittedMotion.step(t, eye, near)
 	PaperMotion.step(t, eye, near)
 	NinjaMotion.step(t, eye, near)
 	LegendarySkinMotion.step(t, eye, near)
@@ -63,6 +65,7 @@ end
 
 -- Take the shape off: the real parts, guns and booster come back, the pieces and moved copies go.
 function SkinShapes.clear(model)
+	FittedMotion.clear(model)
 	PaperMotion.clear(model)
 	NinjaMotion.clear(model)
 	LegendarySkinMotion.clear(model)
@@ -144,12 +147,17 @@ function SkinShapes.wear(model, id)
 			part.Size = at[2]
 		end
 		part:SetAttribute("SkinPiece", true)
-		if look then look:Clone().Parent = part end
-		attach(part, at[1])
+		local surface = look
+		if shape.floatPictures and (name=="flames" or name:match("^stone")) then surface=looks[id].Floating end
+		if surface then surface:Clone().Parent = part end
+		if shape.motionKind=="bee" and name~="body" then part.Transparency=.4 end
+		attach(part, at[1], shape.motionKind~=nil)
 		pieces[name] = part
 		if flap and flap.piece == name then wings = MythicalMotion.bones(part, flap) end
 	end
-	if id == "ninja" then
+	if shape.motionKind then
+		FittedMotion.wear(model,shape,pieces,fitted.placed,looks[id],preview)
+	elseif id == "ninja" then
 		local foil = looks and looks:FindFirstChild("holographic")
 		local layers = foil and foil:FindFirstChild("Layers")
 		NinjaMotion.wear(model, rootPart, pieces, shape, layers and layers:FindFirstChild("glint"), preview)
