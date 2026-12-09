@@ -113,6 +113,33 @@ function Spec.run()
 		assert(part.Transparency == 1)
 		part:Destroy()
 	end)
+	test("Treasure Path uses moving ink on a continuous route and cleans up the preview", function()
+		assert(Config.trails.map_path.effect == "map" and Config.meshes.x_mark)
+		local world = Instance.new("WorldModel")
+		local model = Instance.new("Model", world)
+		local body = Instance.new("Part", model)
+		body.Name, body.Size = "Root", Vector3.new(12,2,16)
+		local camera = Instance.new("Camera")
+		local preview = HangarPreview.new(world, model, "map_path")
+		-- Stand in for the uploaded X while its mesh loads independently.
+		local effect = preview.effect
+		local original = effect.shapes
+		effect.shapes = {x_mark = {part = body, unit = Vector3.new(1,0.05,1)}}
+		for _ = 1, 60 do
+			preview:step(1/30, camera)
+			if effect.ink.cross[1] then break end
+			task.wait()
+		end
+		local mark = assert(effect.ink.cross[1])
+		local before = mark.Position
+		preview:step(1/15, camera)
+		assert(#effect.ink.dash > 6 and mark.Position ~= before)
+		effect.shapes = original
+		preview:destroy()
+		assert(mark.Parent == nil)
+		camera:Destroy()
+		world:Destroy()
+	end)
 	test("Spray Paint matches drops to bands and returns the water texture on reuse", function()
 		local trail = Config.trails.spray_paint
 		assert(trail.effect == "paint" and #trail.pieces == 1)
@@ -139,7 +166,7 @@ function Spec.run()
 		local trails = 0
 		for id, trail in Config.trails do
 			trails += 1
-			assert(trail.ribbons == nil and (#trail.pieces > 0 or trail.effect == "cloak"), id .. ": missing pieces or cloaking wake")
+			assert(trail.ribbons == nil and (#trail.pieces > 0 or trail.effect == "cloak" or trail.effect == "map"), id .. ": missing pieces or continuous wake")
 			for i, spec in trail.pieces do
 				local name = id .. " piece " .. i
 				-- a particle (one of Roblox's own pictures) with a particle look, or a part (plain shape or uploaded model) with a material

@@ -194,13 +194,7 @@
         {"model": "droplet", "look": "bright", "align": true, "paint": true, "rate": 17, "life": [0.34, 0.58], "travel": 0.24, "size": [0.25, 0.60], "shrink": 0.4, "spread": 0.36, "drift": 0.26, "rise": -1.9, "spin": 0, "colors": [[255, 37, 63], [216, 23, 154], [140, 55, 245], [36, 237, 163], [27, 117, 255]]}
       ]
     },
-    "map_path": {
-      "pieces": [
-        {"model": "strip", "look": "paper", "align": true, "rate": 30, "life": [1.0, 1.0], "size": [1.6, 1.6], "shrink": 1.0, "vanish": 0.35, "spread": 0.05, "drift": 0, "spin": 0, "colors": [[92, 58, 30]]},
-        {"model": "soft", "look": "soft", "rate": 45, "life": [0.7, 1.0], "size": [1.4, 2.2], "shrink": 1.4, "vanish": 0.5, "spread": 0.5, "drift": 0.5, "spin": 15, "colors": [[255, 196, 120], [250, 176, 96]]},
-        {"model": "x_mark", "look": "paper", "align": true, "rate": 1.5, "life": [1.0, 1.0], "size": [1.9, 1.9], "shrink": 1.0, "vanish": 0.35, "spread": 0.05, "drift": 0, "spin": 0, "colors": [[208, 40, 30]]}
-      ]
-    },
+    "map_path": {"effect": "map", "pieces": []},
     "volcano": {
       "pieces": [
         {"model": "soft", "look": "soft", "rate": 80, "life": [0.85, 1.0], "size": [2.2, 3.4], "shrink": 1.6, "vanish": 0.5, "spread": 0.6, "drift": 0.6, "spin": 20, "colors": [[46, 40, 38], [64, 52, 46], [36, 32, 32]]},

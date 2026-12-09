@@ -351,7 +351,7 @@ local function buildSurface(s, first, last, foam)
 		if ok then s.mask = mask end
 	else
 		s.mesh = mesh
-		if s.palette then
+		if s.palette or s.route then
 			local ok, mask = pcall(paintMask, service)
 			if ok then s.mask = mask end
 		end
@@ -367,27 +367,32 @@ local function buildSurface(s, first, last, foam)
 				local tint = honey:Lerp(sun, weight)
 				if s.palette then
 					tint = s.palette[math.ceil(layer / 2)]
+				elseif s.kind == "map" then
+					tint = Color3.fromRGB(222,151,72):Lerp(Color3.fromRGB(255,224,158),weight)
 				elseif s.kind == "blossom" then
 					tint = rose:Lerp(blush, weight):Lerp(WHITE, smooth(i / STATIONS / 0.78))
 				end
 				row.tint[j] = mesh:AddColor(tint, 0)
 				row[j] = mesh:AddVertex(Vector3.new(j - 5, layer, i))
-				if (foam or s.palette) and s.mask then row.uv[j] = mesh:AddUV(Vector2.new(0.05, 0.5)) end
+				if s.mask then
+					local uv = if s.route then Vector2.new((j-1)/8, i/STATIONS*2 + layer*0.26) else Vector2.new(0.05, 0.5)
+					row.uv[j] = mesh:AddUV(uv)
+				end
 				local prev = rows[i - 1]
 				if prev and j > 1 then
 					local f = mesh:AddTriangle(prev[j-1], prev[j], row[j])
 					mesh:SetFaceColors(f, {prev.tint[j-1], prev.tint[j], row.tint[j]})
-					if (foam or s.palette) and s.mask then mesh:SetFaceUVs(f, {prev.uv[j-1], prev.uv[j], row.uv[j]}) end
+					if s.mask then mesh:SetFaceUVs(f, {prev.uv[j-1], prev.uv[j], row.uv[j]}) end
 					f = mesh:AddTriangle(prev[j-1], row[j], row[j-1])
 					mesh:SetFaceColors(f, {prev.tint[j-1], row.tint[j], row.tint[j-1]})
-					if (foam or s.palette) and s.mask then mesh:SetFaceUVs(f, {prev.uv[j-1], row.uv[j], row.uv[j-1]}) end
+					if s.mask then mesh:SetFaceUVs(f, {prev.uv[j-1], row.uv[j], row.uv[j-1]}) end
 				end
 			end
 		end
 	end
 	local part = service:CreateMeshPartAsync(Content.fromObject(mesh), {CollisionFidelity = Enum.CollisionFidelity.Box})
 	if not s.anchor.Parent then part:Destroy(); return end
-	part.Name = if s.kind == "sea" then "SeaWake" elseif s.kind == "blossom" then "PetalHaze" else "PollenPlume"
+	part.Name = if s.kind == "map" then "Parchment" elseif s.kind == "sea" then "SeaWake" elseif s.kind == "blossom" then "PetalHaze" else "PollenPlume"
 	part.Color = WHITE
 	part.Material = if s.kind == "sea" then Enum.Material.SmoothPlastic else Enum.Material.Neon
 	part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery, part.CastShadow = true, false, false, false, false
@@ -403,6 +408,10 @@ local function buildSurface(s, first, last, foam)
 			part.Name, part.Material, part.Transparency = "PaintMist", Enum.Material.SmoothPlastic, 0.03
 			if s.mask then part.TextureContent = Content.fromObject(s.mask) end
 		end
+		if s.route then
+			part.Material = Enum.Material.SmoothPlastic
+			if s.mask then part.TextureContent = Content.fromObject(s.mask) end
+		end
 		s.volume = part
 	end
 	part.Parent = s.anchor
@@ -414,7 +423,7 @@ local function buildVolume(s)
 		buildSurface(s, 4, 6, true)
 		if s.anchor.Parent then buildSurface(s, 1, 3, false) end
 	else
-		buildSurface(s, 1, if s.palette then #s.palette * 2 else PLANES, false)
+		buildSurface(s, 1, if s.route then 3 elseif s.palette then #s.palette * 2 else PLANES, false)
 	end
 end
 
@@ -425,6 +434,12 @@ function Effects.wakePoint(s, now, age)
 		local k = age / DURATION
 		local lift = 0.16 * math.sin(22 * k - 4 * now) - 1.25 * k * k
 		return f.Position + f.UpVector * lift, f, growth
+	end
+	if s.kind == "map" then
+		local k = age / DURATION
+		local scale = s.mapScale
+		local sway = 3.1 * smooth(k/0.24) * math.sin(14*k - now*1.1)
+		return f.Position + (f.RightVector*sway - f.UpVector*1.1*k)*scale, f, growth
 	end
 	if s.palette then return f.Position, f, growth end
 	if s.kind == "blossom" then
@@ -479,6 +494,59 @@ local function waterSection(s, i, frame, k, now, radius, fade)
 	end
 end
 
+-- Walk the same bent centreline as the parchment. Count distance around
+-- bends so marks keep their spacing even when flight speed changes.
+local function ink(s, now, eye)
+	local path = s.route
+	local scale = s.mapScale
+	local pitch = 1.65 * scale
+	local phase = (now - s.start) * 3.7
+	local d = (phase % 1) * pitch
+	local index = -math.floor(phase)
+	local used = {dash = 0, cross = 0}
+	for i = 1, STATIONS do
+		local a, b = path[i-1], path[i]
+		local delta = b.point - a.point
+		local length = delta.Magnitude
+		if length < 0.001 then continue end
+		while d < length do
+			local t = d / length
+			local p = a.point + delta * t
+			local up = a.up:Lerp(b.up, t)
+			local cross = index % 6 == 0
+			local key = if cross then "cross" else "dash"
+			local pool = s.ink[key]
+			used[key] += 1
+			local part = pool[used[key]]
+			local shape = s.shapes.x_mark
+			if not part and (not cross or shape) then
+				part = if cross then shape.part:Clone() else Instance.new("Part")
+				part.Name = "Map-" .. key
+				part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
+				part.Material = Enum.Material.SmoothPlastic
+				part.Color = if cross then Color3.fromRGB(241,46,23) else Color3.fromRGB(104,57,23)
+				part.Parent = s.anchor
+				pool[used[key]] = part
+			end
+			if part then
+				local k = a.k + (b.k-a.k)*t
+				local opacity = smooth(k*36) * (1-smooth((k-0.46)/0.54))
+				if eye then opacity *= smooth(((p-eye).Magnitude-3)/6) end
+				part.Size = (if cross then shape.unit*1.55 else Vector3.new(0.32,0.06,0.96))*scale
+				part.CFrame = CFrame.lookAlong(p + up*0.17*scale, -delta, up)
+				part.Transparency = 1-opacity
+			end
+			index += 1
+			d += pitch
+		end
+		d -= length
+	end
+	for key, pool in s.ink do
+		for i = used[key]+1, #pool do pool[i].Transparency = 1 end
+	end
+end
+
+
 local function volume(s, now, frame)
 	if not s.volume and not s.lines then return end
 	local duration = if s.previewSpeed then DURATION else math.min(DURATION, now - s.start)
@@ -497,6 +565,13 @@ local function volume(s, now, frame)
 		local radius = growth * (0.32 + 1.17 * smooth(k * 5) + 1.52 * k)
 		if s.kind == "sea" then radius = growth * (0.62 + 0.93 * smooth(k * 6) + 0.56 * k) end
 		if s.kind == "blossom" then radius = growth * (0.45 + 1.47 * smooth(k * 5) + 1.65 * k) end
+		if s.route then
+			local row = s.route[i] or {}
+			row.point, row.up, row.k = centre, f.UpVector, k
+			s.route[i] = row
+			local scale = s.mapScale
+			radius = (1.3 + 2.1*smooth(k*5) + k)*scale
+		end
 		if s.palette then radius = Effects.paintWidth(age)*growth end
 		local fade = ((1 - k) ^ 1.35) * (1 - smooth((i / STATIONS - 0.88) / 0.12))
 		-- Dissolve before the chase camera flies inside the wake.
@@ -518,6 +593,7 @@ local function volume(s, now, frame)
 			end
 			local twist = now * 1.8 - k * 5
 			local offset = Vector3.new(math.cos(twist), math.sin(twist), 0) * (0.18 * radius)
+			if s.route then offset = Vector3.new(0,-0.13*radius,0) end
 			local view = eye and f:VectorToObjectSpace(eye - centre)
 			for layer, rows in s.slices do
 				local row = rows[i]
@@ -529,6 +605,10 @@ local function volume(s, now, frame)
 				local opacity = fade * 0.22 * smooth(facing / 0.48)
 				if s.kind == "blossom" then
 					opacity = fade * 0.15 * smooth(facing / 0.38)
+				end
+				if s.route then
+					direction = Vector3.new(1, (layer-2)*0.19, 0)*radius
+					opacity = fade*(if s.mask then 0.68 else 0.39)
 				end
 				for j, weight in profile do
 					s.mesh:SetColorAlpha(row.tint[j], opacity * weight)
@@ -549,6 +629,7 @@ local function volume(s, now, frame)
 		end
 		last, width, opacity, previousRight = centre, radius, fade, f.RightVector
 	end
+	if s.route then ink(s, now, eye) end
 end
 
 local function startVolume(s)
@@ -567,7 +648,7 @@ local function startVolume(s)
 			end
 			continue
 		end
-		local colors = if s.kind == "sea" then ColorSequence.new(sea, ocean) elseif s.kind == "blossom" then ColorSequence.new(blush:Lerp(WHITE, smooth((i-1)/STATIONS/0.78)), blush:Lerp(WHITE, smooth(i/STATIONS/0.78))) else ColorSequence.new(sun, honey)
+		local colors = if s.route then ColorSequence.new(Color3.fromRGB(255,211,142)) elseif s.kind == "sea" then ColorSequence.new(sea, ocean) elseif s.kind == "blossom" then ColorSequence.new(blush:Lerp(WHITE, smooth((i-1)/STATIONS/0.78)), blush:Lerp(WHITE, smooth(i/STATIONS/0.78))) else ColorSequence.new(sun, honey)
 		s.lines[i] = makeBeam(s, s.kind, colors, NumberSequence.new(1))
 	end
 end
@@ -585,7 +666,11 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette)
 		s.palette = {}
 		for i, rgb in palette do s.palette[i] = Color3.fromRGB(rgb[1], rgb[2], rgb[3]) end
 	end
-	if kind == "pollen" or kind == "sea" or kind == "blossom" or s.palette then task.spawn(startVolume, s) end
+	if kind == "map" then
+		s.route, s.ink = {}, {dash = {}, cross = {}}
+		s.mapScale = if previewSpeed then math.min(1, previewSpeed * DURATION / 39) else 1
+	end
+	if s.route or kind == "pollen" or kind == "sea" or kind == "blossom" or s.palette then task.spawn(startVolume, s) end
 	return s
 end
 
@@ -594,7 +679,7 @@ function Effects.step(s, now, frame, growth)
 	if s.kind == "shark_jet" then jaws(s, now)
 	elseif s.kind == "grinding_sparks" then sparks(s, now)
 	elseif s.kind == "cloak" then cloak(s, now)
-	elseif s.kind == "pollen" or s.kind == "sea" or s.kind == "blossom" or s.palette then volume(s, now, frame) end
+	elseif s.route or s.kind == "pollen" or s.kind == "sea" or s.kind == "blossom" or s.palette then volume(s, now, frame) end
 end
 
 function Effects.destroy(s)
