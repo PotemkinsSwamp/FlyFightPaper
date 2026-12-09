@@ -53,13 +53,14 @@ local K,S=NumberSequenceKeypoint.new,NumberSequence.new
 local mist=particles("smoke_main.dds",290,NumberRange.new(0,.12),
  S({K(0,1.6),K(.34,3.8),K(1,6.3)}),S({K(0,.90),K(.4,.95),K(1,1)}))
 local dust=particles("sparkles_main.dds",185,NumberRange.new(.45,3.7),S(.14,.045),S(.04,1))
-local colors={milk=rgb(255,255,242),ink=rgb(28,22,35),pink=rgb(255,135,165),gold=rgb(255,215,104)}
+local colors={milk=rgb(255,255,242),ink=rgb(28,22,35),pink=rgb(255,135,165),gold=rgb(255,225,146),rose=rgb(244,103,134),plum=rgb(94,32,53)}
 local cow={}
 for _,row in p.cow do
  local o=visual(Instance.new("Part"))
- o.Shape=row[9]=="leg" and Enum.PartType.Block or Enum.PartType.Ball
- o.Material=Enum.Material.SmoothPlastic o.Color=colors[row[1]]
- cow[#cow+1]={o,C(row[2],row[3],row[4])*A(0,0,math.rad(row[8] or 0)),V(row[5],row[6],row[7])}
+ o.Name=row[1]
+ o.Shape=Enum.PartType.Block
+ o.Material=Enum.Material.SmoothPlastic o.Color=colors[row[2]]
+ cow[#cow+1]={o,C(V(row[3],row[4],row[5])/32)*A(math.rad(row[10]),0,math.rad(row[9])),V(row[6],row[7],row[8])/32}
 end
 local light=Instance.new("PointLight",anchor)
 light.Color=rgb(68,255,128) light.Range=4 light.Brightness=1.7
@@ -126,15 +127,16 @@ local function step(dt)
    o.Transparency=1-smooth(age/.036)*(1-smooth(age))*.93
   else o.Transparency=1 end
  end
- local phase=(clock+.05)%3
+ -- One two-second lift, then a second of clear beam.
+ local phase=((clock+.05)%3)/2
  local show=flying and phase<1 and clock>.18
  fill.Enabled=show
  local alpha=1-smooth(phase/.18)*(1-smooth((phase-.76)/.24))
- local base=show and path(clock-(.165-.085*smooth(phase)))*C(0,.09*math.sin(phase*6),0)*A(.10,-.65+.94*phase,.24+.17*math.sin(phase*5))
+ local base=show and path(clock-(.165-.085*(phase*.55+smooth(phase)*.45)))*C(0,.09*math.sin(phase*6),0)*A(.10,-.83+.62*phase,.24+.17*math.sin(phase*5))
  for _,v in cow do
   v[1].Transparency=show and alpha or 1
   if show then
-   local size=2.06-.35*phase
+   local size=2.24-.35*phase
    v[1].Size=v[3]*size
    v[1].CFrame=base*C(v[2].Position*size)*v[2].Rotation
   end
