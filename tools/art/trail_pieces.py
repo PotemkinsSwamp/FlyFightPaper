@@ -221,6 +221,17 @@ def forked_flame(bm):
         for a,b in zip(rows,rows[1:]):
             for j in range(4):
                 bm.faces.new((a[j],b[j],b[j+1],a[j+1])).material_index = int(tongue == 1)
+def rough_crystal(bm):
+    # A fractured plate with an off-centre crown and a snapped, blunt end.
+    rim = [bm.verts.new(v) for v in [(-.48,-.06,-.08),(-.25,-.35,.04),
+           (.18,-.26,-.07),(.42,-.09,.04),(.31,.26,-.12),(-.14,.31,.03),(-.43,.19,-.04)]]
+    top = bm.verts.new((.12,.02,.29))
+    bottom = bm.verts.new((-.16,-.05,-.26))
+    for a,b in zip(rim,rim[1:]+rim[:1]):
+        bm.faces.new((a,b,top))
+        bm.faces.new((b,a,bottom))
+
+
 def beam_ring(bm):
     loops = []
     for i in range(36):
@@ -257,7 +268,7 @@ def little_cow(bm):
             part(1, (x,side*.125,-.34), (.108,.105,.053))
 
 
-MODELS = {"beam_ring": (beam_ring, False), "little_cow": (little_cow, False),
+MODELS = {"rough_crystal": (rough_crystal, False), "beam_ring": (beam_ring, False), "little_cow": (little_cow, False),
           "jog": (jog, False), "dart": (dart, False), "butterfly": (butterfly, False), "trace": (block(1, 0.02, 0.02), False), "board": (block(1, 0.55, 0.03), False), "chip": (block(1, 0.6, 0.22), False),
           "heart": (heart, False), "note": (note, False), "notes": (notes, False), "petal": (petal, False), "curl": (curl, False), "ball": (ball, True),
           "cube": (block(1, 1, 1), False), "bar": (block(1, 0.045, 0.045), False), "strip": (block(1, 0.36, 0.02), False), "square": (soft, False),

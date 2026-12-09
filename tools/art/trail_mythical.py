@@ -41,7 +41,7 @@ def load_skin(root, rig, length, spec):
         stone, = [o for o in dst.objects if o.type == "MESH"]
         assert len(markers) == spec["count"]
         for marker in markers:
-            transforms.append((stone.copy(), Matrix.Translation(marker.location)))
+            transforms.append((stone.copy(), marker.matrix_basis @ Matrix.Scale(marker.get("PreviewLength", 1), 4)))
     fit = Matrix.Scale(scale, 4) @ Matrix.Rotation(-math.pi/2, 4, 'Z') @ Matrix.Translation((-centre, 0, 0))
     for ob, mat in transforms:
         bpy.context.scene.collection.objects.link(ob)
@@ -63,7 +63,7 @@ class Pool:
             mat = look(piece["look"])
             if piece["pattern"] == "ripple":
                 mat.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 3
-            if piece["pattern"] == "split":
+            if piece["pattern"] in ("split", "drift"):
                 mat.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .32
             if piece["model"] == "soft":
                 mat.surface_render_method = "BLENDED"
@@ -121,6 +121,11 @@ def bursts(at, right, up, age, size, color, seed):
         yield pos, rot, size*(1, .49, .205)[stage]*(1-.19*age), color, 1
 
 
+def spectrum(colors, age):
+    x = min(.9999, max(0, age))*(len(colors)-1)
+    return mix(colors[int(x)], colors[int(x)+1], x%1)
+
+
 def particles(piece, t, past, camera, lin):
     rate = piece["rate"]
     colors = [Vector(lin(c)[:3]) for c in piece["colors"]]
@@ -144,7 +149,22 @@ def particles(piece, t, past, camera, lin):
         size = g*rng.uniform(*piece["size"])
         color = colors[j % len(colors)]
         nose = up.cross(right)
-        if pattern == "haze":
+        if pattern == "mist":
+            tint = spectrum(colors, age*1.34)
+            yield at, camera, size*(.76+.24*age), tint, .74*(1-smooth((age-.62)/.38))
+        elif pattern == "drift":
+            angle = rng.uniform(0, math.tau)
+            outward = right*math.cos(angle)+up*math.sin(angle)
+            pos = at+outward*(.16+piece["drift"]*age*rng.uniform(.42,1))-Z*(.66*age)
+            axis = (outward+nose*rng.uniform(-1,1)).normalized()
+            turn = Quaternion(axis, angle+age*math.radians(piece["spin"])*rng.uniform(.55,1))
+            flash = rng.uniform(.21,.68)
+            glint = math.exp(-((age-flash)/.041)**2)
+            tint = spectrum(colors, age*1.15+rng.uniform(-.11,.11))
+            tint = mix(tint, Vector((1,1,1)), glint)
+            alpha = 1-smooth((age-flash-.045)/(1-flash-.045))
+            yield pos, turn, size, tint, alpha
+        elif pattern == "haze":
             yield at, camera, size*(.68+.32*smooth(age*4)), color, .29*(1-smooth(age))
         elif pattern == "ripple":
             diameter = size*(.61+.28*smooth(age/.12)+.11*smooth(age))
@@ -235,6 +255,15 @@ def preview(scene, rig, tail, spec, name, out, stills, fps, life, normal, boost,
             mid = (p+back)/2
             distance_side = (p-back).length*.80+17
             eye = mid+side*distance_side-nose*23+Z*(distance_side*.46)
+            if name == "shard_dust":
+                # Follow one chip through its glint, then pull back to see the full colour change.
+                zoom = 1-smooth((t-4.66)/1.12)
+                target = past(t-min(.80, max(0, t-4.02)))[0]
+                offset = eye-mid
+                close = side*12-nose*5+Z*3
+                mid = mix(mid, target, zoom)
+                radius = offset.length**(1-zoom)*close.length**zoom
+                eye = mid + offset.normalized().slerp(close.normalized(), zoom)*radius
             if name == "beam_rings":
                 zoom = smooth((t-5.05)/.95)*(1-smooth((t-7)/.9))
                 target = past(t)[0]-nose*mix(13,4,smooth(t-6))

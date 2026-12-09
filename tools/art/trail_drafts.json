@@ -16,6 +16,14 @@
         {"model":"little_cow","pattern":"lift","look":"paper","rate":0.3333333333333333,"life":[1,1],"size":[0.68,0.68],"colors":[[255,250,235],[24,18,33],[255,131,153],[255,223,135]]}
       ]
     },
+    "shard_dust": {
+      "preview_skin":"crystal-jet", "mythical_round":"r09", "outlet":[0.8723,0.0054],
+      "floater":"crystal.blend", "count":6,
+      "pieces":[
+        {"model":"soft","pattern":"mist","look":"fire","rate":260,"life":[1,1],"size":[1.26,1.54],"colors":[[50,250,255],[45,138,255],[144,62,255],[255,63,191]]},
+        {"model":"rough_crystal","pattern":"drift","look":"bright","rate":38,"life":[1,1],"size":[0.21,0.43],"spin":145,"drift":3.5,"colors":[[64,240,255],[63,124,255],[153,61,248],[255,67,189]]}
+      ]
+    },
     "smoke_bomb": {
       "preview_skin": "ninja",
       "pieces": [
