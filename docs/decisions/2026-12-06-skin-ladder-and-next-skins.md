@@ -648,6 +648,9 @@
   new pieces (daisy, blossom, bolt, nut, coin, red X, doodle heart, leaf) sit in `meshes` at 0, so they are not drawn
   until uploaded; smoke, sparkles and plain shapes draw now. Not yet seen in Studio. The four Mythical trails need new
   drawing code (Codex's preview uses patterns the game does not have) and wait for Codex's job.
+  **Uploaded (Alan's go, 2026-12-09: "Yes, upload them"):** Alan ran the upload in his PowerShell (Claude's shell gets an
+  SSL error from apis.roblox.com); all eight Approved, records `assets/models/trails/upload-<piece>.json`, inner mesh
+  ids read in Studio into `config/trails.json` `meshes`.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
