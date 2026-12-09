@@ -541,6 +541,15 @@
   For [round 2](../../.planning/skins/phantom/build/r02/notes.md) Alan kept the size, low profile, joints and markers.
   He asked for a broader hood, thin overlapping cloth with torn ends, covered spars and light through curled tears.
   Round 2 awaits his review.
+- **Phantom taken; the Boombox is next (Alan, 2026-12-08, on round 11):** "ok its done, lets do the next one."
+  Taken: `.planning/skins/phantom/build/r11/`. What the nose took (rounds 4 to 11), in his words: the eyes are
+  "inlaid, almost like there is a skull under the cloth"; "it's not the structure of the eye that makes the sockets
+  look like eyes, it's the shape of the cone that creates a ridge"; "look at all the edges here" (his marked picture,
+  `.planning/skins/phantom/eyes-edges-marked.png`: each eye is the gap between overlapping folds of cloth); and "the
+  cone is relying too much on texture and not structure, there's no depth or shadows" (the approved grey study's
+  deep folds were flattened when it was fitted and painted; depth must be real AND its shadow baked, because
+  Roblox casts no shadows that small). Wing spars sit on top of the wing cloth; the lantern's bars stay inside.
+  The Boombox's design is still not settled; it gets the "from behind" check before any build.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
