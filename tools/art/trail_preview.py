@@ -6,6 +6,7 @@ with boxes, at its normal speed, then boosting. First shot: the game's own chase
 70 degrees). Second shot: from another plane flying alongside. Pieces are the 3D models of trail_pieces.py (star, flake,
 shard, spark, puff, bolt; soft is a smoke card facing the camera), scattered at random sizes round the path and tumbling; a
 ribbon is a strip laid along the path, or several thin strands wound round each other.
+Mythical drafts add a measured close chase and write to trails/mythical-review.
 It imitates the game's drawing; the real look is confirmed in Studio after upload."""
 import sys, os, json, math, random, subprocess, tempfile, shutil, bpy
 import numpy as np
@@ -40,6 +41,9 @@ if option:
     OUT = OUT / "legendary-review"
     OUT.mkdir(exist_ok=True)
     TRAIL += "-" + option
+elif SPEC.get("mythical_round"):
+    OUT = OUT / "mythical-review"
+    OUT.mkdir(exist_ok=True)
 elif SPEC.get("preview_skin"):
     with open(pa.ROOT / "tools/art/legendary_trail_options.json") as file:
         option = json.load(file)[TRAIL]["approved"]
@@ -163,7 +167,10 @@ def matching_plane(skin):
     aft = vertices[vertices[:, 0] > vertices[:, 0].max() - 0.012]
     return Vector((0, (0.5 - aft[:, 0].max()) * LENGTH, np.median(aft[:, 2]) * LENGTH))
 
-if SPEC.get("preview_skin"):
+if SPEC.get("mythical_round"):
+    import trail_mythical as mythical
+    TAIL = mythical.load_skin(pa.ROOT, rig, LENGTH, SPEC)
+elif SPEC.get("preview_skin"):
     TAIL = matching_plane(SPEC["preview_skin"])
 
 def flat(color, rough=0.9):
@@ -183,6 +190,11 @@ sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sun.data.e
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.clip_end = 3000; cam.data.sensor_fit = "VERTICAL"
 def aim(eye, target, fov):
     cam.matrix_world = Matrix.Translation(eye) @ (target - eye).to_track_quat("-Z", "Y").to_matrix().to_4x4(); cam.data.angle_y = math.radians(fov)
+
+if SPEC.get("mythical_round"):
+    mythical.preview(sc, rig, TAIL, SPEC, TRAIL, OUT, STILLS, FPS, LIFE, NORMAL, BOOST,
+                     frame_at, growth, aim, look, lin)
+    raise SystemExit(0)
 
 # ---- the trail's parts ---------------------------------------------------------------------------------------------
 N = 56

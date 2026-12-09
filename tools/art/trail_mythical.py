@@ -1,0 +1,244 @@
+"""Mythical trail choreography and a measured close chase for trail_preview.py."""
+import math
+import random
+import subprocess
+import tempfile
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Quaternion, Vector
+
+import trail_pieces
+
+Z = Vector((0, 0, 1))
+
+
+def smooth(x):
+    x = min(1, max(0, x))
+    return x*x*(3-2*x)
+
+
+def mix(a, b, k):
+    return a + (b-a)*k
+
+
+def load_skin(root, rig, length, spec):
+    folder = root / ".planning/skins" / spec["preview_skin"]
+    with bpy.data.libraries.load(str(folder / "build" / spec["mythical_round"] / "model.blend")) as (src, dst):
+        dst.objects = src.objects
+    models = [o for o in dst.objects if o.type == "MESH" and not o.hide_render]
+    markers = [o for o in dst.objects if o.name.startswith("Float")]
+    for old in list(rig.children):
+        bpy.data.objects.remove(old, do_unlink=True)
+    transforms = [(o, o.matrix_world.copy()) for o in models]
+    xs = [(mat @ Vector(c)).x for o, mat in transforms for c in o.bound_box]
+    scale = length / (max(xs)-min(xs))
+    centre = (min(xs)+max(xs))/2
+    if markers:
+        with bpy.data.libraries.load(str(folder / "floaters" / spec["floater"])) as (src, dst):
+            dst.objects = src.objects
+        stone, = [o for o in dst.objects if o.type == "MESH"]
+        assert len(markers) == spec["count"]
+        for marker in markers:
+            transforms.append((stone.copy(), Matrix.Translation(marker.location)))
+    fit = Matrix.Scale(scale, 4) @ Matrix.Rotation(-math.pi/2, 4, 'Z') @ Matrix.Translation((-centre, 0, 0))
+    for ob, mat in transforms:
+        bpy.context.scene.collection.objects.link(ob)
+        ob.parent = rig
+        ob.matrix_basis = fit @ mat
+    x, z = spec["outlet"]
+    print("Skin", spec["preview_skin"], len(transforms), "meshes, length", length, flush=True)
+    return fit @ Vector((x, 0, z))
+
+
+class Pool:
+    """Reuse meshes and objects. Each tick is a pure function of flight time."""
+    def __init__(self, scene, pieces, look):
+        self.scene = scene
+        self.rows = []
+        self.objects = []
+        for piece in pieces:
+            mesh = trail_pieces.mesh(piece["model"])
+            mat = look(piece["look"])
+            if piece["pattern"] == "split":
+                mat.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .32
+            if piece["model"] == "soft":
+                mat.surface_render_method = "BLENDED"
+            mesh.materials.append(mat)
+            self.rows.append((piece, mesh, []))
+            print(piece["model"], len(mesh.loop_triangles), "triangles", flush=True)
+
+    def pose(self, t, past, camera, lin):
+        for piece, mesh, pool in self.rows:
+            used = 0
+            for at, rotation, size, color, alpha in particles(piece, t, past, camera, lin):
+                if alpha <= 0:
+                    continue
+                if used == len(pool):
+                    ob = bpy.data.objects.new(mesh.name, mesh)
+                    self.scene.collection.objects.link(ob)
+                    pool.append(ob)
+                    self.objects.append(ob)
+                ob = pool[used]
+                used += 1
+                ob.hide_render = False
+                xyz = size if isinstance(size, tuple) else (size,)*3
+                ob.matrix_world = Matrix.Translation(at) @ rotation.to_matrix().to_4x4() @ Matrix.Diagonal((*xyz, 1))
+                ob.color = (*color[:3], min(1, alpha))
+            for ob in pool[used:]:
+                ob.hide_render = True
+
+
+def bursts(at, right, up, age, size, color, seed):
+    # Both generations inherit the parent centre at the instant it splits.
+    stage = min(2, int(age*3))
+    for i in range(4**stage):
+        rng = random.Random(317*seed+i)
+        pos = at.copy()
+        for level in range(stage):
+            angle = (i//(4**level) % 4)*math.pi/2 + seed*1.73 + level*0.69
+            travel = (age-(level+1)/3)*(2.35 if level == 0 else 1.85)
+            pos += (right*math.cos(angle)+up*math.sin(angle)+right.cross(up)*(.66*math.cos(angle+.54)))*size*travel
+        if stage == 2 and age > .81+.19*rng.random():
+            continue
+        rot = Quaternion(up, .4+age*2+seed) @ Quaternion(right, age*2.4+stage*.6)
+        yield pos, rot, size*(1, .49, .205)[stage]*(1-.19*age), color, 1
+
+
+def particles(piece, t, past, camera, lin):
+    rate = piece["rate"]
+    colors = [Vector(lin(c)[:3]) for c in piece["colors"]]
+    pattern = piece["pattern"]
+    if pattern == "thread":
+        # Short overlapping lengths follow bends without gaps, even under boost.
+        end = past(t)[0]
+        for i in range(rate):
+            age = (i+1)/rate
+            start, _, _, g = past(t-age)
+            d = end-start
+            w = piece["size"][0]*g*(1-.6*age)
+            yield (start+end)/2, d.to_track_quat('Z','Y'), (w,w,d.length+.015), colors[0], 1-smooth(age)
+            end = start
+        return
+    for j in range(math.floor((t-1)*rate)+1, math.floor(t*rate)+1):
+        born = j/rate
+        age = t-born
+        at, right, up, g = past(born)
+        rng = random.Random(j+83173)
+        size = g*rng.uniform(*piece["size"])
+        color = colors[j % len(colors)]
+        if pattern == "split":
+            yield from bursts(at, right, up, age, size, color, j)
+        else:
+            raise ValueError(pattern)
+
+
+def mask_materials(scene, skin, pool):
+    # Preserve the actual animated alpha graph, depth ordering and camera.
+    # White means light from the skin survived. Everything else contributes zero.
+    scene.world.node_tree.nodes["Background"].inputs[1].default_value = 0
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "None"
+    for ob in scene.objects:
+        if ob.type == 'MESH' and ob not in skin and ob not in pool.objects:
+            ob.hide_render = True
+    white = bpy.data.materials.new("Silhouette")
+    white.use_nodes = True
+    nt = white.node_tree
+    nt.links.new(nt.nodes.new("ShaderNodeEmission").outputs[0], nt.nodes["Material Output"].inputs[0])
+    for ob in skin:
+        ob.data.materials.clear()
+        ob.data.materials.append(white)
+    for _, mesh, _ in pool.rows:
+        for mat in mesh.materials:
+            nt = mat.node_tree
+            alpha = nt.nodes["Principled BSDF"].inputs["Alpha"].links[0].from_socket
+            blend = nt.nodes.new("ShaderNodeMixShader")
+            black = nt.nodes.new("ShaderNodeEmission")
+            black.inputs[0].default_value = (0,0,0,1)
+            nt.links.new(alpha, blend.inputs[0])
+            nt.links.new(nt.nodes.new("ShaderNodeBsdfTransparent").outputs[0], blend.inputs[1])
+            nt.links.new(black.outputs[0], blend.inputs[2])
+            nt.links.new(blend.outputs[0], nt.nodes["Material Output"].inputs[0])
+
+
+def render(scene, path, measure=False):
+    scene.render.filepath = str(path)
+    bpy.ops.render.render(write_still=True)
+    if measure:
+        image = bpy.data.images.load(str(path), check_existing=False)
+        pixels = np.empty(len(image.pixels), dtype=np.float32)
+        image.pixels.foreach_get(pixels)
+        bpy.data.images.remove(image)
+        return pixels[::4]
+
+
+def preview(scene, rig, tail, spec, name, out, stills, fps, life, normal, boost, frame_at, growth, aim, look, lin):
+    assert life == 1 and all(p["life"] == [1,1] for p in spec["pieces"])
+    pool = Pool(scene, spec["pieces"], look)
+    skin = set(rig.children)
+    # Keep the moving side camera clear of foreground scenery.
+    for ob in scene.objects:
+        if ob.type == "MESH" and ob not in skin and abs(ob.location.x) > 40:
+            ob.location.x *= 4
+    # Each four-second shot starts at cruise and then boosts.
+    hz = 1200
+    def speed(t):
+        return mix(normal, boost, smooth((t%4-1.65)/.5)*(1-smooth((t%4-3.55)/.45)))
+    distance = np.cumsum([speed(i/hz-1)/hz for i in range(13*hz+2)])
+    def flight(t):
+        x = (t+1)*hz
+        i = int(x)
+        return frame_at(mix(distance[i], distance[i+1], x-i), speed(t))
+    def past(t):
+        p, right, nose, up = flight(t)
+        return p + nose*tail.y + up*tail.z, right, up, growth(speed(t))
+    def pose(f):
+        t = f/fps
+        p, right, nose, up = flight(t)
+        rig.matrix_world = Matrix.Translation(p) @ Matrix((right,nose,up)).transposed().to_4x4()
+        if t < 4:
+            aim(p-nose*24+Z*6, p+nose*60, 70)
+        elif t < 8:
+            side = nose.cross(Z).normalized()
+            back = past(t-1)[0]
+            mid = (p+back)/2
+            distance_side = (p-back).length*.80+17
+            aim(mid+side*distance_side-nose*23+Z*(distance_side*.46), mid, 40)
+        else:
+            aim(p-nose*30+Z*4.5, p, 70)
+        pool.pose(t, past, scene.camera.matrix_world.to_quaternion(), lin)
+
+    frames = stills or range(12*fps)
+    with tempfile.TemporaryDirectory(prefix="mythical-") as temp:
+        work = Path(temp)
+        for f in frames:
+            pose(f)
+            render(scene, out/f"{name}-f{f:03}.png" if stills else work/f"f{f:04}.png")
+        checks = [f for f in frames if f >= 8*fps]
+        if checks:
+            mask_materials(scene, skin, pool)
+            scores = []
+            for f in checks:
+                pose(f)
+                covered = render(scene, work/"with.png", True)
+                for ob in pool.objects:
+                    ob.hide_render = True
+                clean = render(scene, work/"clear.png", True)
+                assert clean.sum() > 100
+                # Count both surviving light and the area retaining at least half its contrast.
+                kept = np.minimum(covered, clean).sum()/clean.sum()
+                clear = clean[covered >= .5*clean].sum()/clean.sum()
+                scores.append((min(kept, clear), f, kept, clear))
+            for score, f, kept, clear in scores:
+                print(f"Visibility {f} {score:.6f} transmission {kept:.6f} clear {clear:.6f}")
+            score, f, _, _ = min(scores)
+            print(f"Worst visible {100*score:.3f}% frame {f} of {len(checks)} checked", flush=True)
+            if score < .75:
+                raise ValueError("Thin the trail before review")
+        if not stills:
+            subprocess.run(["ffmpeg","-y","-loglevel","error","-framerate",str(fps),"-i",str(work/"f%04d.png"),
+                            "-c:v","libx264","-pix_fmt","yuv420p","-crf","18","-movflags","+faststart",
+                            str(out/(name+".mp4"))], check=True)
+    print("DONE", name, flush=True)
