@@ -8,6 +8,14 @@
         {"model":"cube", "pattern":"thread", "look":"bright", "rate":96, "life":[1,1], "size":[0.115,0.115], "colors":[[0,215,255]]}
       ]
     },
+    "beam_rings": {
+      "preview_skin":"ufo", "mythical_round":"r08", "outlet":[0.994,0.028],
+      "pieces":[
+        {"model":"soft","pattern":"haze","look":"fire","rate":220,"life":[1,1],"size":[1.65,1.85],"colors":[[42,255,108]]},
+        {"model":"beam_ring","pattern":"ripple","look":"bright","rate":15,"life":[1,1],"size":[2.15,2.15],"colors":[[82,255,125]]},
+        {"model":"little_cow","pattern":"lift","look":"paper","rate":0.3333333333333333,"life":[1,1],"size":[0.68,0.68],"colors":[[255,250,235],[24,18,33],[255,131,153],[255,223,135]]}
+      ]
+    },
     "smoke_bomb": {
       "preview_skin": "ninja",
       "pieces": [

@@ -221,7 +221,44 @@ def forked_flame(bm):
         for a,b in zip(rows,rows[1:]):
             for j in range(4):
                 bm.faces.new((a[j],b[j],b[j+1],a[j+1])).material_index = int(tongue == 1)
-MODELS = {"jog": (jog, False), "dart": (dart, False), "butterfly": (butterfly, False), "trace": (block(1, 0.02, 0.02), False), "board": (block(1, 0.55, 0.03), False), "chip": (block(1, 0.6, 0.22), False),
+def beam_ring(bm):
+    loops = []
+    for i in range(36):
+        a = math.tau*i/36
+        loops.append([bm.verts.new((r*math.cos(a), r*math.sin(a), z))
+                      for r,z in ((.5,0),(.475,.018),(.45,0),(.475,-.018))])
+    for a,b in zip(loops, loops[1:]+loops[:1]):
+        for j in range(4):
+            bm.faces.new((a[j-1], b[j-1], b[j], a[j]))
+
+
+def little_cow(bm):
+    # White, coal, rose, cream. Broad patches wrap around the back.
+    def part(c, centre, dims):
+        before = set(bm.faces)
+        v, h = Vector(centre), Vector(dims)/2
+        box(bm, v-h, v+h)
+        for face in set(bm.faces)-before:
+            face.material_index = c
+    part(0, (-.10,0,0), (.64,.38,.38))
+    part(1, (-.26,0,.05), (.18,.388,.29))
+    part(1, (.035,0,-.065), (.15,.39,.18))
+    part(0, (.26,0,.15), (.34,.43,.36))
+    part(2, (.422,0,.066), (.156,.395,.148))
+    part(1, (-.455,0,.04), (.10,.05,.055))
+    part(1, (-.49,0,-.025), (.046,.055,.16))
+    for side in (-1,1):
+        part(1, (.425,side*.117,.205), (.032,.042,.055))
+        part(1, (.499,side*.096,.082), (.011,.029,.023))
+        part(1, (.238,side*.254,.256), (.125,.113,.075))
+        part(3, (.234,side*.154,.355), (.063,.062,.085))
+        for x in (-.31,.106):
+            part(0, (x,side*.125,-.249), (.105,.10,.17))
+            part(1, (x,side*.125,-.34), (.108,.105,.053))
+
+
+MODELS = {"beam_ring": (beam_ring, False), "little_cow": (little_cow, False),
+          "jog": (jog, False), "dart": (dart, False), "butterfly": (butterfly, False), "trace": (block(1, 0.02, 0.02), False), "board": (block(1, 0.55, 0.03), False), "chip": (block(1, 0.6, 0.22), False),
           "heart": (heart, False), "note": (note, False), "notes": (notes, False), "petal": (petal, False), "curl": (curl, False), "ball": (ball, True),
           "cube": (block(1, 1, 1), False), "bar": (block(1, 0.045, 0.045), False), "strip": (block(1, 0.36, 0.02), False), "square": (soft, False),
           "star": (star, False), "flake": (flake, False), "puff": (puff, True), "bolt": (bolt, False), "shard": (shard, False), "spark": (spark, False), "soft": (soft, False)}

@@ -54,18 +54,33 @@ def load_skin(root, rig, length, spec):
 
 class Pool:
     """Reuse meshes and objects. Each tick is a pure function of flight time."""
-    def __init__(self, scene, pieces, look):
+    def __init__(self, scene, pieces, look, lin):
         self.scene = scene
         self.rows = []
         self.objects = []
         for piece in pieces:
             mesh = trail_pieces.mesh(piece["model"])
             mat = look(piece["look"])
+            if piece["pattern"] == "ripple":
+                mat.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 3
             if piece["pattern"] == "split":
                 mat.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .32
             if piece["model"] == "soft":
                 mat.surface_render_method = "BLENDED"
             mesh.materials.append(mat)
+            if piece["model"] == "little_cow":
+                assert len(mesh.loop_triangles) < 300
+                for i, rgb in enumerate(piece["colors"]):
+                    if i:
+                        mesh.materials.append(look("paper"))
+                    m = mesh.materials[i]
+                    shader = m.node_tree.nodes["Principled BSDF"]
+                    for key in ("Base Color", "Emission Color"):
+                        socket = shader.inputs[key]
+                        m.node_tree.links.remove(socket.links[0])
+                        socket.default_value = lin(rgb)
+                    shader.inputs["Emission Strength"].default_value = .45
+                assert set(f.material_index for f in mesh.polygons) == set(range(4))
             self.rows.append((piece, mesh, []))
             print(piece["model"], len(mesh.loop_triangles), "triangles", flush=True)
 
@@ -128,7 +143,21 @@ def particles(piece, t, past, camera, lin):
         rng = random.Random(j+83173)
         size = g*rng.uniform(*piece["size"])
         color = colors[j % len(colors)]
-        if pattern == "split":
+        nose = up.cross(right)
+        if pattern == "haze":
+            yield at, camera, size*(.68+.32*smooth(age*4)), color, .29*(1-smooth(age))
+        elif pattern == "ripple":
+            diameter = size*(.61+.28*smooth(age/.12)+.11*smooth(age))
+            yield at, nose.to_track_quat('Z','Y'), diameter, color, 1-smooth(age)
+        elif pattern == "lift":
+            # Travel with the current tail while closing the gap. Vanish clear of the hull.
+            origin, r, u, scale = past(t)
+            n = u.cross(r)
+            pos = origin-n*mix(13, 4, smooth(age)) + u*(.17*math.sin(age*math.tau))
+            basis = Matrix((r,n,u)).transposed().to_quaternion()
+            turn = basis @ Quaternion(Z, -1.05+age*2.65) @ Quaternion((1,0,0), .34*math.sin(age*5))
+            yield pos, turn, piece["size"][0]*scale, color, smooth(age/.18)*(1-smooth((age-.76)/.24))
+        elif pattern == "split":
             yield from bursts(at, right, up, age, size, color, j)
         else:
             raise ValueError(pattern)
@@ -176,7 +205,7 @@ def render(scene, path, measure=False):
 
 def preview(scene, rig, tail, spec, name, out, stills, fps, life, normal, boost, frame_at, growth, aim, look, lin):
     assert life == 1 and all(p["life"] == [1,1] for p in spec["pieces"])
-    pool = Pool(scene, spec["pieces"], look)
+    pool = Pool(scene, spec["pieces"], look, lin)
     skin = set(rig.children)
     # Keep the moving side camera clear of foreground scenery.
     for ob in scene.objects:
@@ -205,7 +234,16 @@ def preview(scene, rig, tail, spec, name, out, stills, fps, life, normal, boost,
             back = past(t-1)[0]
             mid = (p+back)/2
             distance_side = (p-back).length*.80+17
-            aim(mid+side*distance_side-nose*23+Z*(distance_side*.46), mid, 40)
+            eye = mid+side*distance_side-nose*23+Z*(distance_side*.46)
+            if name == "beam_rings":
+                zoom = smooth((t-5.05)/.95)*(1-smooth((t-7)/.9))
+                target = past(t)[0]-nose*mix(13,4,smooth(t-6))
+                offset = eye-mid
+                close = side*8-nose*3+Z*1.6
+                mid = mix(mid, target, zoom)
+                radius = offset.length**(1-zoom)*close.length**zoom
+                eye = mid + offset.normalized().slerp(close.normalized(), zoom)*radius
+            aim(eye, mid, 40)
         else:
             aim(p-nose*30+Z*4.5, p, 70)
         pool.pose(t, past, scene.camera.matrix_world.to_quaternion(), lin)
