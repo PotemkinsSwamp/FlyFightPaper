@@ -66,6 +66,88 @@ return JSONTypes.map({
                 }),
                 ["wing_y"] = -0.336,
             }),
+            ["flap"] = JSONTypes.map({
+                ["_comment"] = "The Dragon's wings flap (Alan 2026-12-09, flap B of the third film): the same model uploaded again with two bones a wing (tools/art/wing_bones.py; record assets/models/skins/dragon-bones.json), drawn on screen in place of `piece`'s mesh, which stays the hit and crash shape. size: the boned mesh's own size; bones: name, parent, rest spot and turn (degrees, as CFrame.fromOrientation) in the parent's frame, as read back from the uploaded mesh. The motion's numbers are in src/client/MythicalMotion.luau.",
+                ["bones"] = JSONTypes.array({
+                    [1] = JSONTypes.array({
+                        [1] = "body",
+                        [2] = "",
+                        [3] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.2725,
+                            [3] = -0.04339,
+                        }),
+                        [4] = JSONTypes.array({
+                            [1] = 90,
+                            [2] = 0,
+                            [3] = 0,
+                        }),
+                    }),
+                    [2] = JSONTypes.array({
+                        [1] = "wing_a1",
+                        [2] = "body",
+                        [3] = JSONTypes.array({
+                            [1] = 0.38635,
+                            [2] = 0,
+                            [3] = 0,
+                        }),
+                        [4] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = 0,
+                            [3] = -90,
+                        }),
+                    }),
+                    [3] = JSONTypes.array({
+                        [1] = "wing_a2",
+                        [2] = "wing_a1",
+                        [3] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = 1.52074,
+                            [3] = 0,
+                        }),
+                        [4] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = 0,
+                            [3] = 0,
+                        }),
+                    }),
+                    [4] = JSONTypes.array({
+                        [1] = "wing_b1",
+                        [2] = "body",
+                        [3] = JSONTypes.array({
+                            [1] = -0.38635,
+                            [2] = 0,
+                            [3] = 0,
+                        }),
+                        [4] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = 0,
+                            [3] = 90,
+                        }),
+                    }),
+                    [5] = JSONTypes.array({
+                        [1] = "wing_b2",
+                        [2] = "wing_b1",
+                        [3] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = 1.52074,
+                            [3] = 0,
+                        }),
+                        [4] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = 0,
+                            [3] = 0,
+                        }),
+                    }),
+                }),
+                ["mesh"] = 94604940679959,
+                ["piece"] = "whole",
+                ["size"] = JSONTypes.array({
+                    [1] = 6.85564,
+                    [2] = 1.72268,
+                    [3] = 8.39881,
+                }),
+            }),
             ["glow"] = JSONTypes.map({
                 ["strength"] = 0.8,
                 ["tint"] = JSONTypes.array({
@@ -76,6 +158,87 @@ return JSONTypes.map({
             }),
             ["gun"] = JSONTypes.map({
                 ["_comment"] = "The Dragon's themed gun (Alan 2026-12-09): hatchlings, the same dragon at a fifth of its size, flying under the wings where the guns usually hang (Alan, on first seeing them by the tail: 'under the wings where the weapons would usually be'), two a side, hovering just below the wing's underside, halfway along its chord. One model at three sizes by the weapon's weight (Claude's numbers: 0.75, 0.9, 1.05; at 1.05 two neighbours just touch). spots: by gun slot (1 left inner, 2 right inner, 3 left outer, 4 right outer), a point in the named piece's own mesh frame. centre: the model's box centre from that point; muzzle: where its shot is drawn leaving (inside the mouth: 'the flame projectiles should come from inside their mouths'); both in the model's own frame, as size is. shot: the look of its drawn shot (fire: src/client/FireShot.luau). hover: it bobs and lags a little behind the plane's turns instead of sitting fixed (src/client/MythicalMotion.luau; Alan 2026-12-09).",
+                ["flap"] = JSONTypes.map({
+                    ["_comment"] = "The hatchling with wing bones (record assets/models/skins/guns/dragon-hatchling-bones.json): drawn in place of every model's mesh; same shape, same size. Fields as the skin's own flap.",
+                    ["bones"] = JSONTypes.array({
+                        [1] = JSONTypes.array({
+                            [1] = "body",
+                            [2] = "",
+                            [3] = JSONTypes.array({
+                                [1] = 0,
+                                [2] = -0.04173,
+                                [3] = -0.01172,
+                            }),
+                            [4] = JSONTypes.array({
+                                [1] = 90,
+                                [2] = 0,
+                                [3] = 0,
+                            }),
+                        }),
+                        [2] = JSONTypes.array({
+                            [1] = "wing_a1",
+                            [2] = "body",
+                            [3] = JSONTypes.array({
+                                [1] = 0.08399,
+                                [2] = 0,
+                                [3] = 0,
+                            }),
+                            [4] = JSONTypes.array({
+                                [1] = 0,
+                                [2] = 0,
+                                [3] = -90,
+                            }),
+                        }),
+                        [3] = JSONTypes.array({
+                            [1] = "wing_a2",
+                            [2] = "wing_a1",
+                            [3] = JSONTypes.array({
+                                [1] = 0,
+                                [2] = 0.303,
+                                [3] = 0,
+                            }),
+                            [4] = JSONTypes.array({
+                                [1] = 0,
+                                [2] = 0,
+                                [3] = 0,
+                            }),
+                        }),
+                        [4] = JSONTypes.array({
+                            [1] = "wing_b1",
+                            [2] = "body",
+                            [3] = JSONTypes.array({
+                                [1] = -0.08399,
+                                [2] = 0,
+                                [3] = 0,
+                            }),
+                            [4] = JSONTypes.array({
+                                [1] = 0,
+                                [2] = 0,
+                                [3] = 90,
+                            }),
+                        }),
+                        [5] = JSONTypes.array({
+                            [1] = "wing_b2",
+                            [2] = "wing_b1",
+                            [3] = JSONTypes.array({
+                                [1] = 0,
+                                [2] = 0.303,
+                                [3] = 0,
+                            }),
+                            [4] = JSONTypes.array({
+                                [1] = 0,
+                                [2] = 0,
+                                [3] = 0,
+                            }),
+                        }),
+                    }),
+                    ["mesh"] = 86120430894617,
+                    ["size"] = JSONTypes.array({
+                        [1] = 1.37998,
+                        [2] = 0.34905,
+                        [3] = 1.67976,
+                    }),
+                }),
                 ["glow"] = JSONTypes.map({
                     ["strength"] = 0.8,
                     ["tint"] = JSONTypes.array({

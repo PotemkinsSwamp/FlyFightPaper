@@ -700,6 +700,9 @@
   the wings has to look like a slight flap". He was right both times: Claude's films turned the wings about the wrong
   axis, so they swept fore and aft and never went up or down. Third film: a true flap about the chord, one slow beat
   (1.3 a second), the outer half a moment behind, in two amounts (A: 2 and 1.5 degrees, B: 4 and 3) for him to pick.
+  **He picked B ("B, the larger") and gave the go for both uploads ("Yes, upload both")**: the Dragon and the
+  hatchling with wing bones, same shapes, no pictures, both Approved. The hatchlings beat faster (2.1 a second,
+  Claude's number), each on its own count.
 - **The Dragon's and the Crane's gun models are uploaded (Alan, 2026-12-09: "go ahead you upload them"):** 11 files,
   all Approved; records in `assets/models/skins/guns/`. The gun swap is built for these two (planes and hangar page).
 - **Rocket Smoke v2 flown and approved (Alan, 2026-12-09): "Looks good."** He flew it on his own plane and chased the

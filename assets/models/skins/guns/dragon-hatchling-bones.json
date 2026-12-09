@@ -1,0 +1,24 @@
+{
+  "path": "operations/c692fc8b-c6cf-438c-9626-c9ec9388eee9",
+  "operationId": "c692fc8b-c6cf-438c-9626-c9ec9388eee9",
+  "done": true,
+  "response": {
+    "path": "assets/86045031367368",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-09T21:25:50.331Z",
+    "assetId": "86045031367368",
+    "displayName": "FFP Dragon hatchling with wing bones",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Model",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Approved"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

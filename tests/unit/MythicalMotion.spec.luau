@@ -32,6 +32,32 @@ function Spec.run()
 		Motion.clear(model)
 		assert(Motion.offset(model, 2) == Vector3.zero)
 	end)
+	test("boned wings flap up and down, both together, the tips most", function()
+		local world, model, root, body = Instance.new("WorldModel"), Instance.new("Model"), Instance.new("Part"), Instance.new("Part")
+		model.Parent = world
+		root.Name, root.Anchored, root.Parent = "Root", true, model
+		body.Size, body.Parent = Vector3.new(13.7, 3.4, 16.8), model -- twice the uploaded mesh's size
+		local flap = require(game.ReplicatedStorage.FlyFightPaper.Generated.SkinShapes).shapes.dragon.flap
+		local wings = Motion.bones(body, flap)
+		assert(#wings == 4 and #body:GetChildren() == 1 and body.body.wing_a1.wing_a2 and body.body.wing_b1.wing_b2)
+		assert(math.abs(body.body.wing_a1.wing_a2.Position.Y - 2 * 1.52074) < 1e-3, "bones scale with the part")
+		Motion.wear(model, root, {}, wings)
+		-- a tip's height in the mesh's own frame: the outer bone's frame, a wing's length further out
+		local function tip(side)
+			local b1, b2 = body.body["wing_" .. side .. "1"], body.body["wing_" .. side .. "1"]["wing_" .. side .. "2"]
+			return (body.body.CFrame * b1.CFrame * b1.Transform * b2.CFrame * b2.Transform * CFrame.new(0, 3, 0)).Position
+		end
+		local rest, now, lo, hi, across = tip("a"), os.clock(), math.huge, -math.huge, 0
+		for i = 1, 120 do
+			now += 1 / 60
+			Motion.step(now, root.Position, 1000)
+			local a, b = tip("a"), tip("b")
+			assert(math.abs(a.Y - b.Y) < 1e-3 and math.abs(a.X + b.X) < 1e-3, "left and right move as one, mirrored")
+			lo, hi, across = math.min(lo, a.Y - rest.Y), math.max(hi, a.Y - rest.Y), math.max(across, math.abs(a.Z - rest.Z))
+		end
+		assert(hi > 0.3 and lo < -0.3, "the tips go above and below their resting height")
+		assert(across < 1e-3, "and never fore or aft")
+	end)
 	return result
 end
 return Spec

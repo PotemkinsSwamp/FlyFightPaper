@@ -1,25 +1,64 @@
--- A Mythical's own gun can hover (config/skin-shapes.json gun "hover": the Dragon's hatchlings; Alan 2026-12-09,
--- after flying them: "a little inertia like they are hovering and flying closely to the dragon"). Each one bobs on
--- its own rhythm and, when the plane turns, climbs or changes speed, is thrown a little off its spot and springs back.
--- On this screen only: the gun's hit and crash shapes stay at its resting spot.
+-- What moves by itself on a Mythical (Alan 2026-12-09, after flying the Dragon), on this screen only:
+-- * Its own gun can hover (config/skin-shapes.json gun "hover": the Dragon's hatchlings; "a little inertia like
+--   they are hovering and flying closely to the dragon"). Each one bobs on its own rhythm and, when the plane turns,
+--   climbs or changes speed, is thrown a little off its spot and springs back. Its hit and crash shapes stay at rest.
+-- * Its wings can flap (config "flap": the Dragon and its hatchlings, models with two bones a wing; "the wings have
+--   to look like a slight flap"): one slow beat, both wings together, swinging up and down from the shoulder with the
+--   outer half a moment behind. The hit and crash shape is the unboned model and does not move.
 local Motion = {}
-local worn = {} -- model -> { root, velocity, pull, at, guns = { [slot] = { weld, rest, length, drift, speed, off } } }
+local worn = {} -- model -> { root, velocity, pull, at, guns = { [slot] = { weld, rest, length, drift, speed, off } }, wings = { { bone, axis, sign, outer, small, phase } } }
 
--- Alan's to change: how far it is thrown (of its own length) by FULL_PULL, the plane's change of speed in studs/s/s
--- (a hard turn is about 200); how fast and how loosely it springs back; the bob's height (of its length).
+-- Alan's to change. Hover: how far it is thrown (of its own length) by FULL_PULL, the plane's change of speed in
+-- studs/s/s (a hard turn is about 200); how fast and how loosely it springs back; the bob's height (of its length).
 -- LOW and HIGH box in where it may be, from its resting spot, in lengths (x across, y up, z back): little room up
 -- (the wing is just above) or sideways (its neighbour), a third of a length down, ahead or behind.
 local REACH, FULL_PULL = 0.33, 150
 local LOW, HIGH = Vector3.new(-0.12, -0.33, -0.33), Vector3.new(0.12, 0.05, 0.33)
 local SPRING, DAMP = 11, 0.55
 local BOB = 0.07
+-- Flap (his pick: B of the third film): degrees at the shoulder, more degrees past mid-span, beats a second; the
+-- hatchlings beat faster, being small, each on its own count.
+local FLAP_INNER, FLAP_OUTER = math.rad(4), math.rad(3)
+local BEATS, SMALL_BEATS = 1.3, 2.1
 
--- guns: { [slot] = { weld = the Weld holding it to root, length = its length in studs } }
-function Motion.wear(model, root, guns)
+local function stroke(at) return math.sin(at + 0.35 * math.sin(at)) end -- down a little quicker than up
+
+-- Gives `part` (a boned mesh sized already) its bones from the config's "flap" entry and returns its wing bones for
+-- Motion.wear. slot: a gun's slot (a hatchling), nil for the skin itself.
+function Motion.bones(part, flap, slot)
+	for _, child in part:GetChildren() do
+		if child:IsA("Bone") then child:Destroy() end
+	end
+	local k = part.Size.Z / flap.size[3]
+	local made, frames, wings = {}, {}, {}
+	for _, row in flap.bones do -- parents come first
+		local name, parent, at, turn = row[1], row[2], row[3], row[4]
+		local bone = Instance.new("Bone")
+		bone.Name = name
+		bone.CFrame = CFrame.new(at[1] * k, at[2] * k, at[3] * k) * CFrame.fromOrientation(math.rad(turn[1]), math.rad(turn[2]), math.rad(turn[3]))
+		bone.Parent = made[parent] or part
+		made[name] = bone
+		frames[name] = (frames[parent] or CFrame.identity) * bone.CFrame -- where it is in the mesh's own frame
+		if string.match(name, "^wing_") then
+			table.insert(wings, {
+				bone = bone,
+				axis = frames[name]:VectorToObjectSpace(Vector3.zAxis), -- the chord (nose to tail): turning about it is up and down
+				sign = if frames[name].Position.X > 0 then 1 else -1, -- so a positive stroke lifts both tips
+				outer = string.sub(name, -1) == "2",
+				small = slot ~= nil,
+				phase = (slot or 0) * 1.9,
+			})
+		end
+	end
+	return wings
+end
+
+-- guns: { [slot] = { weld = the Weld holding it to root, length = its length in studs } }; wings: from Motion.bones.
+function Motion.wear(model, root, guns, wings)
 	for _, g in guns do
 		g.rest, g.drift, g.speed, g.off = g.weld.C0, Vector3.zero, Vector3.zero, Vector3.zero
 	end
-	worn[model] = { root = root, velocity = root.AssemblyLinearVelocity, pull = Vector3.zero, at = os.clock(), guns = guns }
+	worn[model] = { root = root, velocity = root.AssemblyLinearVelocity, pull = Vector3.zero, at = os.clock(), guns = guns, wings = wings or {} }
 end
 
 function Motion.clear(model)
@@ -56,6 +95,11 @@ function Motion.step(now, eye, near)
 			local bob = Vector3.new(math.sin(now * 1.9 + slot * 2.4) * 0.2, math.sin(now * 2.6 + slot * 1.7) - 0.4, 0) * (BOB * g.length) -- (-0.4: it bobs mostly below its spot, clear of the wing)
 			g.off = (g.drift + bob):Max(low):Min(high) -- the spring overshoots a little: the box is the promise
 			g.weld.C0 = g.rest + g.off
+		end
+		for _, wing in w.wings do
+			local beat = 2 * math.pi * (if wing.small then SMALL_BEATS else BEATS) * now + wing.phase
+			local angle = if wing.outer then FLAP_OUTER * stroke(beat - 0.8) else FLAP_INNER * stroke(beat)
+			wing.bone.Transform = CFrame.fromAxisAngle(wing.axis, angle * wing.sign)
 		end
 	end
 end

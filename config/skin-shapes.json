@@ -318,8 +318,21 @@
           ]
         }
       },
+      "flap": {
+        "_comment": "The Dragon's wings flap (Alan 2026-12-09, flap B of the third film): the same model uploaded again with two bones a wing (tools/art/wing_bones.py; record assets/models/skins/dragon-bones.json), drawn on screen in place of `piece`'s mesh, which stays the hit and crash shape. size: the boned mesh's own size; bones: name, parent, rest spot and turn (degrees, as CFrame.fromOrientation) in the parent's frame, as read back from the uploaded mesh. The motion's numbers are in src/client/MythicalMotion.luau.",
+        "piece": "whole",
+        "mesh": 94604940679959,
+        "size": [6.85564, 1.72268, 8.39881],
+        "bones": [["body", "", [0, -0.2725, -0.04339], [90, 0, 0]], ["wing_a1", "body", [0.38635, 0, 0], [0, 0, -90]], ["wing_a2", "wing_a1", [0, 1.52074, 0], [0, 0, 0]], ["wing_b1", "body", [-0.38635, 0, 0], [0, 0, 90]], ["wing_b2", "wing_b1", [0, 1.52074, 0], [0, 0, 0]]]
+      },
       "gun": {
         "_comment": "The Dragon's themed gun (Alan 2026-12-09): hatchlings, the same dragon at a fifth of its size, flying under the wings where the guns usually hang (Alan, on first seeing them by the tail: 'under the wings where the weapons would usually be'), two a side, hovering just below the wing's underside, halfway along its chord. One model at three sizes by the weapon's weight (Claude's numbers: 0.75, 0.9, 1.05; at 1.05 two neighbours just touch). spots: by gun slot (1 left inner, 2 right inner, 3 left outer, 4 right outer), a point in the named piece's own mesh frame. centre: the model's box centre from that point; muzzle: where its shot is drawn leaving (inside the mouth: 'the flame projectiles should come from inside their mouths'); both in the model's own frame, as size is. shot: the look of its drawn shot (fire: src/client/FireShot.luau). hover: it bobs and lags a little behind the plane's turns instead of sitting fixed (src/client/MythicalMotion.luau; Alan 2026-12-09).",
+        "flap": {
+          "_comment": "The hatchling with wing bones (record assets/models/skins/guns/dragon-hatchling-bones.json): drawn in place of every model's mesh; same shape, same size. Fields as the skin's own flap.",
+          "mesh": 86120430894617,
+          "size": [1.37998, 0.34905, 1.67976],
+          "bones": [["body", "", [0, -0.04173, -0.01172], [90, 0, 0]], ["wing_a1", "body", [0.08399, 0, 0], [0, 0, -90]], ["wing_a2", "wing_a1", [0, 0.303, 0], [0, 0, 0]], ["wing_b1", "body", [-0.08399, 0, 0], [0, 0, 90]], ["wing_b2", "wing_b1", [0, 0.303, 0], [0, 0, 0]]]
+        },
         "pictures": {
           "color": 122060984602109,
           "glow": 86927801367533
