@@ -1999,6 +1999,13 @@ Back to [HOME](../HOME.md)
   in words, and test 3 fronts before drawing the rest (`.planning/second-map/views/run_views.py --front-only`).
 - **Front first, then the back drawn from that front, one Codex job each** (Alan's method): all 15 pairs agreed in size
   and mirrored sides (left fin on the front = right fin on the back). About 5,000-34,000 Codex tokens a picture.
+- **A gun's or add-on's spot comes from Alan's words, not from a builder's preview page (2026-12-09):** the Dragon's
+  hatchlings were first placed where Codex's approved page drew them (a row by the tail; its notes called the
+  formation "a Blender preview only"). Alan had said "under the wing"; he corrected it on first sight. Before placing,
+  find his sentence about where it goes; if there is none, ask.
+- **For a still of a shot effect, stage it at the desk (2026-12-09):** autopilot flights crash or cool the gun just as
+  the picture is taken. At the desk, `require` the effect's module from the client `execute_luau`, hold a few shots
+  frozen along the gun's line each frame, bind a camera after the game's, then capture. Close any open menu first.
 - **Uploads from Claude's shell work with the antivirus certificate (2026-12-09):** Python's `requests` failed on
   `apis.roblox.com` with "certificate verify failed" because Norton inspects secure traffic with its own root
   certificate, which Windows trusts and Python's bundle lacks (curl worked). Join `certifi`'s bundle and
