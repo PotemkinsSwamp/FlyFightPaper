@@ -209,8 +209,9 @@
     },
     "doodle_line": {"effect": "pencil", "pieces": []},
     "leaf_flutter": {
+      "effect": "leaves",
       "pieces": [
-        {"model": "leaf", "look": "paper", "rate": 40, "life": [0.7, 1.0], "size": [1.3, 2.3], "shrink": 0.6, "spread": 1.2, "drift": 1.6, "spin": 260, "rise": -4, "colors": [[80, 170, 60], [110, 190, 70], [60, 140, 50], [220, 200, 60]]}
+        {"model": "leaf", "look": "paper", "rate": 25, "life": [0.49, 0.61], "travel": 0.16, "flutter": true, "size": [1.18, 2.05], "shrink": 0.68, "spread": 0.95, "drift": 0.08, "spin": 52, "rise": -0.12, "colors": [[129, 202, 49], [163, 222, 58], [87, 177, 44], [113, 194, 51]]}
       ]
     }
   }

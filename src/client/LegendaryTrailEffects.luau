@@ -1225,7 +1225,7 @@ function Effects.wakePoint(s, now, age)
 		return f.Position + (f.RightVector*sway - f.UpVector*1.1*k)*scale, f, growth
 	end
 	if s.palette or s.rocks then return f.Position, f, growth end
-	if s.kind == "blossom" then
+	if s.kind == "blossom" or s.kind == "leaves" then
 		local k = age / DURATION
 		local sway = 1.15 * k * math.sin(2.1 * now - 6 * k)
 		return f.Position + f.RightVector * sway - f.UpVector * (0.8 * k * k), f, growth

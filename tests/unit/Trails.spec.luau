@@ -98,6 +98,24 @@ function Spec.run()
 		assert(part.Transparency == 1 and not q.glint.Enabled)
 		part:Destroy()
 	end)
+	test("Leaves flutter green and only selected leaves turn yellow near the end", function()
+		local trail = Config.trails.leaf_flutter
+		local spec = trail.pieces[1]
+		assert(trail.effect=="leaves" and spec.flutter and Config.meshes.leaf>0)
+		local part = Instance.new("Part")
+		local q = PlaneTrails.newPiece(spec,part,{unit=Vector3.one},Vector3.zero,CFrame.identity,0,1)
+		local green = part.Color
+		assert(green.G>green.R and q.life>3)
+		q.turnsGold = true
+		local a = PlaneTrails.piecePose(q,0,0,0.5,nil)
+		assert(part.Color==green)
+		local b = PlaneTrails.piecePose(q,2,2,0.8,nil)
+		assert(a.Rotation~=b.Rotation and part.Color.R>part.Color.G)
+		part.Color,q.turnsGold = green,false
+		PlaneTrails.piecePose(q,2,2,0.8,nil)
+		assert(part.Color==green)
+		part:Destroy()
+	end)
 	test("Cherry Petals uses the uploaded petal and a continuous haze", function()
 		local trail = Config.trails.cherry_petals
 		assert(trail.effect == "blossom" and #trail.pieces == 1)
