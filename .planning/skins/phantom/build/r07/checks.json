@@ -1,0 +1,17 @@
+{
+  "Folded shroud": {
+    "triangles": 580,
+    "open": 0,
+    "degenerate": 0,
+    "intersections": 0,
+    "volume": 9.018462721015586e-06
+  },
+  "One interior spirit": {
+    "triangles": 28,
+    "open": 0,
+    "degenerate": 0,
+    "intersections": 0,
+    "volume": 0.0001802149742594641
+  },
+  "crossings": 0
+}
