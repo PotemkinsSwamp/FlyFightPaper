@@ -6,11 +6,11 @@ START HERE: Goal: a public beta that can reach the charts and go well. The combo
 
 Previous: [handoff-2026-12-07-2354-beta-lane-free-chest-built-next-combo-chain-note.md](handoff-2026-12-07-2354-beta-lane-free-chest-built-next-combo-chain-note.md)
 
-[Current skins handoff](handoff-2026-12-08-1636-skins-phantom-round-two.md)
+[Current skins handoff](handoff-2026-12-09-0027-skins-lane-six-mythicals-dragon-and-crane-gun-pictures.md)
 
-START HERE (skins). Phantom round 2 awaits Alan. See .planning/skins/phantom/build/r02/phantom-for-alan.jpg and the nose and tail comparisons beside it. Nothing uploaded.
+START HERE (skins). Six Mythicals; four built in Blender and taken (Pixel Invader, UFO, Crystal Jet, Phantom), nothing uploaded. Get Alan's verdict on two gun concept pictures: hatchlings under the Dragon's wings (.planning/skins/dragon/gun/hatchlings/concept.png) and paper blossoms under the Crane's (.planning/skins/crane/gun/concept/concept.png). Then three small gun jobs for Codex.
 
-Previous (skins) [Phantom first build](handoff-2026-12-08-1612-skins-phantom-first-build.md)
+Previous (skins) [Crystal Jet taken, Phantom design picked](handoff-2026-12-08-1552-skins-lane-crystal-jet-taken-phantom-design-picked.md)
 
 Second-map lane (side session) -> handoff-2026-12-06-0212-second-map-lane-tripo-references-done.md
 ★ START HERE (second map): every lab piece has its route and all Tripo references are made (Tripo done, 3,720 credits left; Alan cancelling). Next: ask Alan the next step (how-it-works notes for fog, hamster and tubes, cradle, extinguisher, fans; or building). Holds: uploads, place saves, Studio, inserting store models, new mechanics, more Codex/Tripo spend.
