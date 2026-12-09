@@ -71,6 +71,16 @@ for name,hide in [('dragon',True),('copy',False)]:
  shoot(name,(-.64,-1.64,1.35),(.5,0,-.01),1400,980,1.14)
  shoot(name+'-side',(.5,-2,0),(.5,0,0),1440,390,1.09)
  shoot(name+'-rear',(2,0,0),(.5,0,0),1440,440,.92)
+# The saved mesh stays unlit inside the jaw. The amber light exists only in the review.
+def mouth():
+ shoot('jaw-side',(.117,-1,-.045),(.117,0,-.045),1300,690,.28)
+ shoot('jaw-angle',(-.58,-.88,-.17),(.109,0,-.043),1300,690,.29)
+ b.ops.object.light_add(type='POINT',location=(.021,0,-.0765))
+ lamp=b.context.object;lamp.data.energy=.95;lamp.data.color=(1,.35,.025);lamp.data.shadow_soft_size=.003
+ shoot('lit-profile',(.5,-2,0),(.5,0,0),1440,390,1.09)
+ shoot('jaw-lit',(-.58,-.88,-.17),(.109,0,-.043),1300,690,.29)
+ b.data.objects.remove(lamp,do_unlink=True)
+mouth()
 full.hide_render=False;mini.hide_render=True
 places=[]
 for side in [-1,1]:

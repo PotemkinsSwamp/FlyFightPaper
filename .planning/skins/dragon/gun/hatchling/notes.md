@@ -6,11 +6,13 @@ Built for Alan's review. Open hatchling-for-alan.jpg. The formation is a Blender
 
 Used the requested dragon/roblox/dragon.fbx and its up colour pictures and head glow. That file imports as ten pieces totalling 7,964 triangles. The separate game export also has 7,964 triangles. The comparison uses the requested file throughout.
 
-The hatchling is one rigid, connected, closed mesh with 299 vertices and 598 triangles, no bones and no animation. Four copies cost 2,392 triangles instead of 31,856. The Blender file contains only the hatchling. The FBX uses the parent's axes and scale convention, with the origin at the centre of the bounds. At a parent length of 16.8 studs, the copy measures 3.360 long, 2.760 wide and 0.698 high.
+The hatchling is one rigid, connected, closed mesh with 300 vertices and 600 triangles, no bones and no animation. Four copies cost 2,400 triangles instead of 31,856. The Blender file contains only the hatchling. The FBX uses the parent's axes and scale convention, with the origin at the centre of the bounds. At a parent length of 16.8 studs, the copy measures 3.360 long, 2.760 wide and 0.698 high.
 
 Use color.png (256 by 256 RGB) and glow.png (256 by 256 greyscale, eyes only). The Blender file has both packed. Supply the separate mask for the eyes on import. There are no other surface maps.
 
 ## What changed
+
+Alan requested a slightly open mouth. The upper and lower jaws separate at the tip and meet at the cheeks. Two inward-facing surfaces close the mesh. The gap is about 0.06 studs at the tip at this size. Mouth-for-alan.jpg compares the dark opening with a temporary amber light. The light is only in the review, and there is no fire effect in the asset.
 
 The wing scallops and fan follow the original outlines. The two main horns, back fins and folded leg masses remain in the silhouette. The separate toes and little projections merge into those masses. The ribs, scales and belly plates get their detail from the original colour pictures, with soft shadow sampled from the reduced shape.
 
@@ -25,7 +27,7 @@ Silhouette intersection divided by union, centred on the bounds at equal length,
 | View | Overlap |
 |---|---:|
 | Above | 0.96816 |
-| Side | 0.93264 |
+| Side | 0.92039 |
 | Behind | 0.92711 |
 
 In outlines.png pale areas agree, red belongs only to the original and blue only to the copy.
@@ -38,4 +40,4 @@ In exact profile all four project onto one another. The angled, underside and fr
 
 ## Rebuild
 
-Keep the parent files in place. Run Blender in background with reduce.py and trailing arguments -- .0025. Run Python on score.py and bake.py. Run Blender in background with model.py, then Python on page.py. The intermediate arrays and renders are local review files.
+Keep the parent files in place. Run Blender in background with reduce.py and trailing arguments -- .0025. Run Python on bake.py, then jaw.py, then score.py. Run Blender in background with model.py, then Python on page.py. The intermediate arrays and renders are local review files.

@@ -17,17 +17,17 @@ def put(a,x,y,w,h,scale=None):
  page.paste(a,(x+(w-a.width)//2,y+(h-a.height)//2),a)
 label(52,42,'DRAGON    /    HATCHLING',28,gold)
 label(50,98,'The same Dragon at one-fifth length',57)
-label(52,190,'One closed mesh and a 256-pixel colour map. Four hatchlings together use 2,392 triangles.',32,white,False)
-for j,(n,title) in enumerate([('dragon','Original    /    7,964 triangles'),('copy','Hatchling    /    598 triangles')]):
+label(52,190,'One closed mesh and a 256-pixel colour map. Four hatchlings together use 2,400 triangles.',32,white,False)
+for j,(n,title) in enumerate([('dragon','Original    /    7,964 triangles'),('copy','Hatchling    /    600 triangles')]):
  x=50+860*j;label(x,272,title,34,gold);box(x,330,840,940)
- put(read(n),x+20,350,800,430,785/read('dragon').width)
+ put(read(n),x+20,350,800,430,min(785/read('dragon').width,429/max(read(n).height for n in ['dragon','copy'])))
  put(read(n+'-side'),x+20,804,800,213,790/read('dragon-side').width)
  put(read(n+'-rear'),x+20,1046,800,210,779/read('dragon-rear').width)
 scores=json.loads((D/'scores.json').read_text())
 label(52,1305,'Outline overlap at equal length     '+ '       '.join(k.title()+'  '+format(v,'.1%') for k,v in scores.items()),32)
 label(52,1375,'Actual size beside the Dragon',36,gold)
 box(50,1438,1700,520)
-s=880/read('dragon').width
+s=min(880/read('dragon').width,489/read('dragon').height)
 put(read('dragon'),76,1450,900,490,s)
 for x,n,title in [(1030,'dragon','Original reduced'),(1390,'copy','Hatchling')]:
  put(read(n),x,1560,310,220,s*.2);label(x+155-int(draw.textlength(title,font=ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf',28))/2),1800,title,28,navy)
@@ -41,4 +41,18 @@ for n,title,h in [('front','From the front, just below the wings',590),('side','
  else:put(read(n),74,y+23,1652,h-46)
  y+=h+48
 label(52,y,'The feet and small spines merge into the body. Painted ribs and scales replace most of the raised detail.',30,white,False)
-page.crop((0,0,W,y+84)).save(D/'hatchling-for-alan.jpg',quality=96,subsampling=0)
+rest=page.crop((0,0,W,y+84))
+page=Image.new('RGB',(W,1280),navy);draw=ImageDraw.Draw(page)
+label(52,43,'DRAGON    /    HATCHLING',28,gold)
+label(50,101,'A slight opening between the jaws',55)
+for j,(name,title) in enumerate([('jaw-angle','At rest'),('jaw-lit','With a temporary amber light')]):
+ x=50+860*j;label(x,205,title,33,gold);box(x,264,840,446)
+ put(read(name,False),x,264,840,446)
+label(52,758,'Side view',32,gold);box(50,814,840,410);put(read('jaw-side',False),50,814,840,410)
+label(910,758,'At one-fifth scale',32,gold);box(910,814,840,410)
+for j,n in enumerate(['copy-side','lit-profile']):
+ put(read(n),955,882+150*j,320,110,288/read('dragon-side').width)
+ label(1310,918+150*j,['At rest','Preview light'][j],29,navy)
+page.save(D/'mouth-for-alan.jpg',quality=97,subsampling=0)
+whole=Image.new('RGB',(W,1280+rest.height),navy);whole.paste(page);whole.paste(rest,(0,1280))
+whole.save(D/'hatchling-for-alan.jpg',quality=96,subsampling=0)
