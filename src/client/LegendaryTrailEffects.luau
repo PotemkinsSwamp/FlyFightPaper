@@ -875,7 +875,8 @@ local function pencilShape(s,name)
 end
 
 local MARKS = 44
-local DOODLE_TRAVEL_SECONDS = 6
+local DOODLE_TRAVEL_SECONDS = 16
+local DRAW_SHARE = 0.75
 local DOODLE_TURN_SECONDS = 8
 local symbols = {"star","heart","star","curl","star","heart"}
 
@@ -886,7 +887,7 @@ local function mark(s,id)
 	if m and m.id==id then return m end
 	local rng = Random.new(s.pencilSeed+id*7919)
 	m = {
-		id=id, time=id+rng:NextNumber(0.22,0.78),
+		id=id, time=id+rng:NextNumber(0.37,0.63),
 		name=symbols[rng:NextInteger(1,#symbols)], tilt=rng:NextNumber(-1,1),
 		size=rng:NextNumber(1.19,1.96), strand=id%2+1,
 	}
@@ -915,12 +916,23 @@ local function writeMark(s,pen,pose,path,size,progress,opacity,basis,side)
 		pen.part.Size = template.unit*Vector3.new(1.32,1,1.32)*s.pencilScale*2.65
 		pen.part.Parent = s.anchor
 	end
-	local ink = math.min(1,progress/0.76)
+	-- Ease into contact and lift off gently. Follow distance along the rim
+	-- so short edges and long edges take proportionate time.
+	local u = math.min(1,progress/DRAW_SHARE)
+	local ink = u-0.11*math.sin(2*math.pi*u)
 	local tip = pose.Position
 	if path then
 		tip = pose*(path[1]*size)
+		if not path.length then
+			path.length = 0
+			for j=2,#path do path.length += (path[j]-path[j-1]).Magnitude end
+		end
+		local remaining = ink*path.length
 		for j=2,#path do
-			local fraction = math.clamp(ink*(#path-1)-(j-2),0,1)
+			local length = (path[j]-path[j-1]).Magnitude
+			if length<0.00001 then continue end
+			local fraction = math.clamp(remaining/length,0,1)
+			remaining -= length
 			if fraction<=0 then break end
 			local finish = pose*(path[j-1]:Lerp(path[j],fraction)*size)
 			local delta = finish-tip
@@ -940,11 +952,11 @@ local function writeMark(s,pen,pose,path,size,progress,opacity,basis,side)
 			tip = finish
 		end
 	end
-	local lift = math.clamp((progress-0.76)/0.24,0,1)
+	local lift = math.clamp((progress-DRAW_SHARE)/(1-DRAW_SHARE),0,1)
 	if pen.nextTip then
-		tip = tip:Lerp(pen.nextTip,smooth(lift))+basis.ZVector*(math.sin(math.pi*lift)*0.35*s.pencilScale)
+		tip = tip:Lerp(pen.nextTip,smooth(lift))+basis.ZVector*(math.sin(math.pi*lift)^2*0.15*s.pencilScale)
 	end
-	local axis = basis:VectorToWorldSpace(Vector3.new(side*0.82,0.48+0.09*math.sin(ink*6.28),0.58)).Unit
+	local axis = basis:VectorToWorldSpace(Vector3.new(side*0.82,0.48,0.58)).Unit
 	local y = -axis
 	local x = y:Cross(basis.ZVector).Unit
 	pen.part.CFrame = CFrame.fromMatrix(tip+axis*pen.part.Size.Y/2,x,y)
@@ -993,10 +1005,16 @@ local function pencil(s,now,frame,eye)
 	-- Leave space behind the tail for the two tips to be visible in chase.
 	local drawingStart = 0.12
 	local first = math.floor(-phase)
-	for id = first-3,first+MARKS do
+	for id = first-3,first+MARKS+4 do
 		local m = mark(s,id)
 		local age = m.time+phase
-		local k = drawingStart+(1-drawingStart)*math.max(0,age)/MARKS
+		-- Draw at a fixed spot on the moving strand. Only release the mark
+		-- once the lead lifts, so the pencil never races back up the trail.
+		local interval = m.time-mark(s,id-2).time
+		local progress = age/interval
+		local released = math.max(0,age-interval*DRAW_SHARE)
+		local travel = released*released/(released+0.55)
+		local k = drawingStart+(1-drawingStart)*travel/MARKS
 		if k>=duration or age< -3 then continue end
 		local name = m.name
 		local shape = pencilShape(s,name)
@@ -1012,14 +1030,13 @@ local function pencil(s,now,frame,eye)
 			pool[pool.used] = part
 		end
 		local f = past(s,now-k*DURATION)
-		local pop = smooth(k/0.065)
 		-- Sample the rendered segment itself, including through tight turns.
 		-- Rest the bottom of the sketch on it to keep hollow centres readable.
 		local points = s.strokePoints[m.strand]
 		local sample = k/duration*#s.lines
 		local i = math.min(math.floor(sample),#s.lines-1)
 		local contact = points[i]:Lerp(points[i+1],sample-i)
-		local size = m.size*scale*(0.32+0.68*pop)
+		local size = m.size*scale*(0.74+0.26*smooth(released/1.8))
 		if name=="curl" then size *= 0.61 end
 		local roll = 0.55*m.tilt+0.22*math.sin(21*k-2.35*elapsed)
 		local upright = f.Rotation*spin*CFrame.Angles(0,0,roll)
@@ -1033,12 +1050,10 @@ local function pencil(s,now,frame,eye)
 			pen.nextTip = if shape.path then part.CFrame*(shape.path[1]*size) else at
 			part.Transparency = 1
 		else
-			local interval = m.time-mark(s,id-2).time
-			local progress = age/interval
 			if progress<1 then
 				writeMark(s,pen,part.CFrame,shape.path,size,progress,opacity,f.Rotation*spin,if m.strand==1 then 1 else -1)
-				if pen.active and shape.path and progress<0.76 then opacity=0
-				elseif not shape.path then opacity*=smooth(progress/0.76) end
+				if pen.active and shape.path and progress<DRAW_SHARE then opacity=0
+				elseif not shape.path then opacity*=smooth(progress/DRAW_SHARE) end
 			end
 			part.Transparency = 1-opacity
 		end

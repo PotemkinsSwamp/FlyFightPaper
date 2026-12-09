@@ -174,7 +174,7 @@ function Spec.run()
 			curl={part=template,unit=Vector3.one,path=path},
 		}
 		local touched = {}
-		for _=1,22 do
+		for _=1,60 do
 			for _,m in preview.effect.marks do m.name="curl" end
 			preview:step(0.016,camera)
 			for i,pen in preview.effect.pens do
