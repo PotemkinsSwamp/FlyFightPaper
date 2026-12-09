@@ -187,6 +187,7 @@ function PlaneTrails.newPiece(spec, part, shape, at, frame, now, size)
 		vel = rng:NextUnitVector() * rng:NextNumber(0, spec.drift or 0), shown = 0, right = right, nose = nose, seed = rng:NextNumber(0, 1000),
 		size = size } -- more small ones than big
 	if spec.model == "leaf" then
+		q.unit = Legendary.leafUnit(shape.unit)
 		q.green,q.turnsGold = part.Color,rng:NextNumber()<0.17
 	end
 	if spec.paint then
@@ -384,11 +385,18 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 	if math.abs(size - q.shown) > STEP * q.shown then q.shown = size; q.part.Size = q.unit * size end
 	-- Slow pieces follow the recorded turns. On landing they drift from their last positions.
 	if q.wake and q.wake.anchor.Parent then
-		local centre, frame = Legendary.wakePoint(q.wake, now, age * spec.travel)
+		local centre, frame, _, pulse = Legendary.wakePoint(q.wake, now, age * spec.travel)
 		if spec.paint then
 			local width = Legendary.paintWidth(age * spec.travel)
 			q.turn = frame.Rotation * CFrame.Angles(0, -math.pi/2, 0) * CFrame.Angles(0, 0, -0.25 - 0.65*k)
 			q.at = centre + frame:VectorToWorldSpace(q.offset + Vector3.new(q.lane * width * (1 + 0.7*k), 0, 0))
+		elseif spec.model == "leaf" then
+			local wind = pulse or 0
+			local wave = q.seed+age*q.spin*2.4
+			local scatter = q.offset*(0.36+1.25*k)
+			local flutter = Vector3.new(math.sin(wave),0.55*math.cos(wave*1.7),0)
+			q.at = centre+frame:VectorToWorldSpace(scatter+flutter*(0.17+0.38*k))
+			q.turn = frame.Rotation*CFrame.Angles(0.65*wind,0.38*math.sin(wave),0.93*wind)
 		elseif spec.flutter then
 			q.turn = frame.Rotation
 			local wave = q.seed + age * q.spin * 3

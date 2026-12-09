@@ -1211,6 +1211,23 @@ local function buildVolume(s)
 end
 
 -- Sample the same curved path for the surface and its slower pieces.
+-- Deepen the existing leaf's central fold and widen its two faces slightly.
+local leafScale = Vector3.new(1,2.55,1.16)
+function Effects.leafUnit(unit)
+	return unit*leafScale
+end
+
+-- One travelling gust carries neighbouring leaves and twigs together.
+-- Its leading edge lifts them, then they roll sideways and settle.
+local function gust(s,now,k)
+	local phase = 2.65*(now-s.start)-6.4*k+s.phase
+	local pulse = (0.5+0.5*math.cos(phase))^2
+	local reach = smooth(k/0.22)*(0.55+0.68*k)
+	local across = 2.25*math.sin(phase)+0.72*math.sin(phase*0.47)
+	local lift = 2.15*pulse-0.65*k
+	return Vector3.new(across,lift,0)*reach,pulse
+end
+
 function Effects.wakePoint(s, now, age)
 	local f, growth = past(s, now - age)
 	if s.kind == "sea" then
@@ -1225,7 +1242,11 @@ function Effects.wakePoint(s, now, age)
 		return f.Position + (f.RightVector*sway - f.UpVector*1.1*k)*scale, f, growth
 	end
 	if s.palette or s.rocks then return f.Position, f, growth end
-	if s.kind == "blossom" or s.kind == "leaves" then
+	if s.kind == "leaves" then
+		local offset,pulse = gust(s,now,age/DURATION)
+		return f*offset,f,growth,pulse
+	end
+	if s.kind == "blossom" then
 		local k = age / DURATION
 		local sway = 1.15 * k * math.sin(2.1 * now - 6 * k)
 		return f.Position + f.RightVector * sway - f.UpVector * (0.8 * k * k), f, growth
@@ -1448,6 +1469,77 @@ local function startVolume(s)
 	end
 end
 
+-- Assemble a few forked twigs from the same bars and folded leaves already
+-- loaded for trails. Keep the stems and attached leaves together as they roll.
+local function makeSprig(s,index)
+	local pieces = {}
+	local function attach(template,name,tint,size,pose)
+		local part = template.part:Clone()
+		part.Name,part.Color,part.Size = name,tint,size
+		part.Material,part.Transparency = Enum.Material.SmoothPlastic,1
+		part.Parent = s.anchor
+		table.insert(pieces,{part=part,pose=pose,size=size})
+	end
+	local bark = Color3.fromRGB(121,79,42)
+	local function stick(a,b,width)
+		local d = b-a
+		attach(s.shapes.bar,"Twig",bark,Vector3.new(d.Magnitude+width*0.4,width,width),
+			CFrame.lookAlong((a+b)/2,d)*CFrame.Angles(0,math.pi/2,0))
+	end
+	local joint = Vector3.new(0.12,0,0)
+	local tip = Vector3.new(0.89,0.13,0)
+	local fork = Vector3.new(0.57,-0.36,0.15)
+	stick(Vector3.new(-0.94,-0.08,0),joint,0.09)
+	stick(joint,tip,0.066)
+	stick(joint,fork,0.054)
+	if index%2==1 then
+		local leaf = s.shapes.leaf
+		for j,base in {tip,fork,joint} do
+			local direction = if j==1 then 0.35 elseif j==2 then -0.72 else 1.12
+			local length = if j==1 then 0.94 else 0.74
+			-- The imported stem is at the positive X end.
+			local pose = CFrame.new(base)*CFrame.Angles(0,0,direction+math.pi)
+				*CFrame.Angles(0.54+j*0.56,0,0)*CFrame.new(-length*0.45,0,0)
+			attach(leaf,"SprigLeaf",Color3.fromRGB(82+18*j,147+15*j,41),Effects.leafUnit(leaf.unit)*length,pose)
+		end
+	end
+	return pieces
+end
+
+local function brush(s,now,eye)
+	if not (s.shapes.leaf and s.shapes.bar) then return end
+	local elapsed = now-s.start
+	for i=1,6 do
+		local pieces = s.sprigs[i]
+		if not pieces then
+			pieces = makeSprig(s,i)
+			s.sprigs[i] = pieces
+		end
+		local life = 3.45+0.22*math.sin(i*7)
+		local k = (elapsed/life+(i-1)/6+0.036*math.sin(i*11))%1
+		local centre,f,growth,pulse = Effects.wakePoint(s,now,k*DURATION)
+		local sway = Vector3.new(math.sin(i*4+3*k),0.45*math.cos(i*7+5*k)-1.3*k*k,0)
+		local at = centre+f:VectorToWorldSpace(sway*smooth(k/0.18))
+		local pose = CFrame.new(at)*f.Rotation*CFrame.Angles(0.4*math.sin(i+5*k),0.7*k,i*4+2.5*k+0.5*pulse)
+		local opacity = smooth(k/0.045)*(1-smooth((k-0.72)/0.28))
+		if not s.previewSpeed then
+			opacity *= smooth((elapsed-life*k)/0.1)*smooth(((eye-at).Magnitude-5)/10)
+		end
+		local scale = (0.95+0.18*math.sin(i*5))*(growth or 1)*(1-0.24*k)
+		-- Resize the whole sprig together only when the change is visible.
+		local resize = not pieces.scale or math.abs(scale-pieces.scale)>0.05*pieces.scale
+		if resize then pieces.scale = scale end
+		for _,piece in ipairs(pieces) do
+			piece.part.Transparency = 1-opacity
+			if resize then
+				piece.part.Size = piece.size*scale
+				piece.localPose = piece.pose.Rotation+piece.pose.Position*scale
+			end
+			if opacity>0 then piece.part.CFrame = pose*piece.localPose end
+		end
+	end
+end
+
 function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette)
 	local anchor = Instance.new("Part")
 	anchor.Name = "Trail-" .. kind
@@ -1461,6 +1553,7 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette)
 		s.palette = {}
 		for i, rgb in palette do s.palette[i] = Color3.fromRGB(rgb[1], rgb[2], rgb[3]) end
 	end
+	if kind == "leaves" then s.sprigs = {} end
 	if kind == "pencil" then
 		s.pencilScale = if previewSpeed then math.min(1,previewSpeed*DURATION/38) else 1
 		s.lines,s.drawings = {},{star={},heart={},curl={}}
@@ -1494,6 +1587,9 @@ function Effects.step(s, now, frame, growth, previewEye)
 	if s.kind == "shark_jet" then jaws(s, now)
 	elseif s.kind == "grinding_sparks" then sparks(s, now)
 	elseif s.kind == "cloak" then cloak(s, now)
+	elseif s.sprigs then
+		local camera = workspace.CurrentCamera
+		brush(s,now,previewEye or (camera and camera.CFrame.Position) or frame.Position+frame.ZVector*12)
 	elseif s.drawings then
 		local camera = workspace.CurrentCamera
 		pencil(s,now,frame,previewEye or (camera and camera.CFrame.Position) or frame.Position+frame.ZVector*12)

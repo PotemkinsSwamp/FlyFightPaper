@@ -106,6 +106,7 @@ function Spec.run()
 		local q = PlaneTrails.newPiece(spec,part,{unit=Vector3.one},Vector3.zero,CFrame.identity,0,1)
 		local green = part.Color
 		assert(green.G>green.R and q.life>3)
+		assert(q.unit.Y>2*q.unit.X,"preserve the deeper fold relative to the imported proportions")
 		q.turnsGold = true
 		local a = PlaneTrails.piecePose(q,0,0,0.5,nil)
 		assert(part.Color==green)
@@ -115,6 +116,29 @@ function Spec.run()
 		PlaneTrails.piecePose(q,2,2,0.8,nil)
 		assert(part.Color==green)
 		part:Destroy()
+	end)
+	test("Leaves carries forked twigs and attached foliage through the same moving wake", function()
+		local world = Instance.new("WorldModel")
+		local model = Instance.new("Model",world)
+		local body = Instance.new("Part",model)
+		body.Name,body.Size = "Root",Vector3.new(12,2,16)
+		local camera = Instance.new("Camera")
+		local preview = HangarPreview.new(world,model,"leaf_flutter")
+		local template = {part=body,unit=Vector3.one}
+		preview.effect.shapes = {leaf=template,bar=template}
+		preview:step(0.1,camera)
+		local sprigs = preview.effect.sprigs
+		assert(#sprigs==6 and #sprigs[1]==6 and #sprigs[2]==3)
+		local stem,leaf = sprigs[3][1].part,sprigs[3][4].part
+		local start = stem.Position
+		local attached = stem.CFrame:PointToObjectSpace(leaf.Position)/stem.Size.X
+		preview:step(0.15,camera)
+		assert(stem.Position~=start)
+		assert((stem.CFrame:PointToObjectSpace(leaf.Position)/stem.Size.X-attached).Magnitude<0.001)
+		preview:destroy()
+		assert(not stem.Parent and not leaf.Parent)
+		camera:Destroy()
+		world:Destroy()
 	end)
 	test("Cherry Petals uses the uploaded petal and a continuous haze", function()
 		local trail = Config.trails.cherry_petals
