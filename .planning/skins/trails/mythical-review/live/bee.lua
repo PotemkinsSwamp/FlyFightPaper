@@ -1,0 +1,92 @@
+-- Only fit the approved skin. Pollen Bloom is drawn by the game itself.
+local p=_G.PXTest
+local rs=game:GetService("RunService")
+local player=game.Players.LocalPlayer
+local id=tostring(player.UserId)
+local C,V=CFrame.new,Vector3.new
+if p.modules then
+ local renderer=p.modules.PlaneTrails
+ local dependency='require(Root:WaitForChild("Generated"):WaitForChild("Trails"))'
+ local first,last=assert(renderer.Source:find(dependency,1,true))
+ renderer.Source=renderer.Source:sub(1,first-1).."require(script.Parent.Trails)"..renderer.Source:sub(last+1)
+ assert(require(p.modules.Trails).trails.pollen_bloom)
+ -- Capture the temporary connection so changing skins cannot leave two
+ -- renderers drawing the next trail. All drawing and timing stay in the game.
+ local hook="RunService.RenderStepped:Connect(step)"
+ first,last=assert(renderer.Source:find(hook,1,true))
+ renderer.Source=renderer.Source:sub(1,first-1)..[[
+ local connection=RunService.RenderStepped:Connect(step)
+ function PlaneTrails.stopReview()
+  connection:Disconnect()
+  for plane in worn do dress(plane,nil) end
+  folder:Destroy()
+ end
+ ]]..renderer.Source:sub(last+1)
+ p.renderer=require(renderer)
+ p.renderer.start()
+end
+local previous=player:GetAttribute("DevTrail")
+player:SetAttribute("DevTrail","pollen_bloom")
+local folder=Instance.new("Folder",workspace)
+folder.Name="BumblebeeLocalReview"
+local pieces={p.bee,p.forewingR,p.forewingL,p.hindwingR,p.hindwingL}
+for _,m in pieces do
+ m.ship.Color=Color3.new(1,1,1)
+ m.ship.TextureContent=Content.fromObject(p.bee.img)
+ m.ship.Transparency=1 m.ship.Parent=folder
+end
+local hidden={}
+local function restore()
+ for o,v in hidden do if o.Parent then o.LocalTransparencyModifier=v end end
+ table.clear(hidden)
+end
+local mode=0
+local key=game:GetService("UserInputService").InputBegan:Connect(function(i,processed)
+ if not processed and i.KeyCode==Enum.KeyCode.J then mode=(mode+1)%3 end
+end)
+p.setView=function(v) mode=v end
+p.stop=function()
+ rs:UnbindFromRenderStep("BumblebeeLocalReview")
+ key:Disconnect() restore()
+ if p.renderer then p.renderer.stopReview() p.modules:Destroy() p.renderer=nil end
+ if player:GetAttribute("DevTrail")=="pollen_bloom" then player:SetAttribute("DevTrail",previous) end
+ folder:Destroy()
+end
+local function step()
+ local planes=workspace:FindFirstChild("Planes")
+ local plane=planes and planes:FindFirstChild(id)
+ local root=plane and plane:FindFirstChild("Root")
+ local app=plane and plane:FindFirstChild("Appearance")
+ local state=plane and plane:GetAttribute("State")
+ local visible=root and app and not plane:GetAttribute("InHand") and (state=="DESK" or state=="FLYING" or state=="TAKEOFF")
+ if visible then
+  for _,o in app:GetDescendants() do
+   if o:IsA("BasePart") or o:IsA("Decal") then
+    if hidden[o]==nil then hidden[o]=o.LocalTransparencyModifier end
+    o.LocalTransparencyModifier=1
+   end
+  end
+ elseif next(hidden) then restore() end
+ for i,m in pieces do
+  m.ship.Transparency=visible and (i==1 and 0 or .4) or 1
+  if visible then
+   -- Match the stinger tip to the game's standard trail origin.
+   m.ship.CFrame=root.CFrame*C(0,-.08333334*16.83,root.Size.Z/2-.49814815*16.83)
+  end
+ end
+ if visible and state=="FLYING" and mode>0 then
+  local cam=workspace.CurrentCamera
+  local aim,back=root.Position,root.CFrame.ZVector
+  if mode==1 then cam.CFrame=C(aim+back*30+V(0,4.5,0),aim)
+  else
+   local mid=aim+back*32
+   cam.CFrame=C(mid+root.CFrame.RightVector*32+V(0,16,0)+back*10,mid)
+  end
+ end
+ p.status={state=state,mode=mode,trail=player:GetAttribute("DevTrail")}
+end
+rs:BindToRenderStep("BumblebeeLocalReview",Enum.RenderPriority.Last.Value-1,function()
+ local ok,err=pcall(step)
+ if not ok then p.error=tostring(err) end
+end)
+return "ready"
