@@ -678,6 +678,11 @@
   plane. Ring and cone are new 3D pieces: free Creator Store shape first, else simple Blender pieces (upload on his go).
   He tests it himself: the trail on his own plane **and** on a harmless dummy plane flying a square that he can chase,
   in a clean match room with no bots and no tutorial.
+- **Rocket Smoke v2 flown and approved (Alan, 2026-12-09): "Looks good."** He flew it on his own plane and chased the
+  dummy around the whole town. One change from the beats after his first flight: the smoke is **a thick white plume**
+  off the flame ("that thick white plumage"), not thin wisps. It fades right next to your own camera, and it still turns
+  see-through between a chaser and the plane they're chasing. Built as `src/client/RocketSmoke.luau`: the ring is a free
+  Creator Store mesh, and the cone is an open shape built in code. Nothing was uploaded.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
