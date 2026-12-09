@@ -33,6 +33,15 @@ local DETAIL_RANGE = 140 -- beyond the player's chase view and a full second of 
 local DETAILED_MESH = { wavelet = true, droplet = true, ninja_star = true, forked_flame = true, tread_shred = true }
 local WHITE = Color3.new(1, 1, 1)
 local rng = Random.new()
+
+-- Distance until the next coin, measured in average spacings. The weighted
+-- mean is one, so bursts and pauses keep the same long-run amount of gold.
+function PlaneTrails.goldGap(random)
+	local roll = random:NextNumber()
+	if roll < .48 then return random:NextNumber(.12,.38) end
+	if roll < .84 then return random:NextNumber(.55,1.45) end
+	return random:NextNumber(2,4.5)
+end
 local folder
 local worn = {} -- plane -> { id, holder, rows = { { spec, emitters | model, owed } }, last (the tail a frame ago), g }
 local live, spare, shapes = {}, {}, {} -- flying parts; resting parts by model; model -> { part, unit, long }
@@ -292,8 +301,11 @@ local function emit(w, root, tail, dt, eye, focalPixels)
 			w.holder.WorldPosition = w.last + shift * 0.5
 			row.emitters[1]:Emit(batch)
 		end
-		while row.owed >= 1 do
-			row.owed -= 1
+		local gold = w.trail.effect == "dragon_embers" and spec.model == "coin"
+		row.gap = row.gap or (if gold then PlaneTrails.goldGap(rng) else 1)
+		while row.owed >= row.gap do
+			row.owed -= row.gap
+			if gold then row.gap = PlaneTrails.goldGap(rng) end
 			local across, above, other = PlaneTrails.birthOffset(spec)
 			-- Place births along the path even when a slow frame spans several pieces.
 			local t = if spec.wind or spec.travel or w.trail.effect == "sea" then 1 - row.owed / count else rng:NextNumber()
@@ -390,7 +402,9 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 	if math.abs(size - q.shown) > STEP * q.shown then q.shown = size; q.part.Size = q.unit * size end
 	-- Slow pieces follow the recorded turns. On landing they drift from their last positions.
 	if q.wake and q.wake.anchor.Parent then
-		local centre, frame, _, pulse = Legendary.wakePoint(q.wake, now, age * spec.travel)
+		local dragonGold = spec.model == "coin" and q.wake.kind == "dragon_embers"
+		local speed = if dragonGold then 0.95 + 0.24 * math.sin(q.seed * 13) else 1
+		local centre, frame, _, pulse = Legendary.wakePoint(q.wake, now, age * spec.travel * speed)
 		if spec.paint then
 			local width = Legendary.paintWidth(age * spec.travel)
 			q.turn = frame.Rotation * CFrame.Angles(0, -math.pi/2, 0) * CFrame.Angles(0, 0, -0.25 - 0.65*k)
@@ -407,6 +421,17 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 			local wave = q.seed + age * q.spin * 3
 			local sway = Vector3.new(0.48 * math.sin(wave), 0.19 * math.sin(2 * wave), 0)
 			q.at = centre + frame:VectorToWorldSpace((q.offset + sway) * (0.28 + 1.45 * math.sqrt(k)))
+		elseif dragonGold then
+			-- Break through either shoulder of the fire, crest, then fall past the embers.
+			q.turn = frame.Rotation
+			local side = if math.sin(q.seed) < 0 then -1 else 1
+			-- Sample once per coin through its seed. Never jitter the path between frames.
+			local launch = 5.2 + 2.8 * math.sin(q.seed * 11)
+			local spread = (2.95 + 1.30 * math.cos(q.seed * 7)) * (1 - math.exp(-launch * k))
+			local lift = 2.1 + 1.95 * math.sin(q.seed * 5)
+			local drop = 2.4 + 1.25 * math.cos(q.seed * 17)
+			local height = lift * 4 * k * (1 - k) - drop * k * k
+			q.at = centre + frame:VectorToWorldSpace(q.offset + Vector3.new(side * spread, height, 0))
 		elseif spec.model == "coin" then
 			q.turn = frame.Rotation
 			local lift = 0.67 + 0.37 * math.sin(age * 2.6 + q.seed)

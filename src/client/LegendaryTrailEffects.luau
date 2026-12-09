@@ -406,6 +406,7 @@ end
 -- The ash is a moving bank of overlapping, rounded lobes. Each has a
 -- turbulent skin, a soft silhouette and a hot inward side facing the fire.
 local BANKS = 32
+local dragonCoal, dragonAsh = Color3.fromRGB(19,12,15), Color3.fromRGB(76,49,44)
 local function addBillows(s)
 	local mesh = s.mesh
 	s.billows = {}
@@ -465,18 +466,20 @@ local function billows(s,now,frame,eye)
 	local mesh = s.mesh
 	local elapsed = now-s.start
 	local camera = eye or (frame * Vector3.new(0,12,18))
+	local dragon = s.kind == "dragon_embers"
+	local dark, lightAsh = if dragon then dragonCoal else coal, if dragon then dragonAsh else ashLight
 	for i,lobe in s.billows do
 		local bank = math.floor((i-1)/3)
 		local child = (i-1)%3
 		local phase = elapsed/2.3 + bank/BANKS
 		local k = phase%1
 		local seed = bank*2.39996 + math.floor(phase)*1.7
-		local opacity = smooth((k-0.065)/0.105)*(1-smooth((k-0.63)/0.37))
+		local opacity = (if dragon then smooth(k/0.068) else smooth((k-0.065)/0.105))*(1-smooth((k-0.63)/0.37))
 		if not s.previewSpeed then opacity *= smooth((elapsed-k*2.3)/0.12) end
 		local f = past(s,now-k*DURATION)
 		-- Each pair of smaller rolls grows out of the same parent and moves
 		-- with it. The broad centres overlap along the flight path.
-		local swell = (0.62+1.55*smooth(k/0.25)+0.84*k)*s.lavaScale
+		local swell = (if dragon then 0.72+1.27*smooth(k/0.16)+0.54*k else 0.62+1.55*smooth(k/0.25)+0.84*k)*s.lavaScale
 		local size = swell*(0.94+0.16*math.sin(bank*1.32)+0.07*math.sin(seed*3.2))
 		local a = seed+0.55*math.sin(4*k+seed)
 		local outward = f.RightVector*math.cos(a)+f.UpVector*math.sin(a)
@@ -503,20 +506,20 @@ local function billows(s,now,frame,eye)
 		local sight = roll:VectorToObjectSpace(view/math.max(view.Magnitude,0.01))
 		local inward = roll:VectorToObjectSpace(-outward)
 		local light = roll:VectorToObjectSpace(Vector3.new(-0.35,0.84,-0.41))
-		local heat = (1-smooth(k/0.28))*(0.82+0.18*math.sin(seed))
+		local heat = if dragon then (1-smooth(k/0.60))*(0.51+0.23*math.sin(seed)) else (1-smooth(k/0.28))*(0.82+0.18*math.sin(seed))
 		for _,v in lobe do
 			local facing = v.n:Dot(sight)
 			local alpha = opacity*smooth((facing+0.05)/0.79)
 			mesh:SetColorAlpha(v.tint,alpha)
 			local point = localPose*(v.offset*size)
 			if child == 0 then
-				point += axis*((point-localPose.Position):Dot(axis)*0.42)
+				point += axis*((point-localPose.Position):Dot(axis)*(if dragon then 0.85 else 0.42))
 			end
 			mesh:SetPosition(v.id,point)
 			if alpha > 0 then
 				local shade = smooth(0.46+0.50*v.n:Dot(light)+v.rough*0.36)
 				local hot = heat*smooth((v.n:Dot(inward)+0.53+v.rough*0.4)/0.85)
-				mesh:SetColor(v.tint,coal:Lerp(ashLight,shade):Lerp(ember:Lerp(gold,hot^4),hot))
+				mesh:SetColor(v.tint,dark:Lerp(lightAsh,shade):Lerp(ember:Lerp(gold,hot^4),hot))
 			end
 		end
 	end
@@ -1131,8 +1134,8 @@ local function buildSurface(s, first, last, foam)
 		if ok then s.mask = mask end
 	else
 		s.mesh = mesh
-		if s.palette or s.route or s.rocks then
-			local ok, mask = pcall(if s.rocks then ashMask else paintMask, service)
+		if s.palette or s.route or s.lavaScale then
+			local ok, mask = pcall(if s.lavaScale then ashMask else paintMask, service)
 			if ok then s.mask = mask end
 		end
 	end
@@ -1147,7 +1150,7 @@ local function buildSurface(s, first, last, foam)
 				local tint = honey:Lerp(sun, weight)
 				if s.palette then
 					tint = s.palette[math.ceil(layer / 2)]
-				elseif s.rocks then
+				elseif s.lavaScale then
 					tint = ember:Lerp(gold,weight*(1-smooth(i/STATIONS/0.24)))
 				elseif s.kind == "map" then
 					tint = Color3.fromRGB(222,151,72):Lerp(Color3.fromRGB(255,224,158),weight)
@@ -1172,7 +1175,7 @@ local function buildSurface(s, first, last, foam)
 			end
 		end
 	end
-	if s.rocks then addBillows(s) end
+	if s.lavaScale then addBillows(s) end
 	local part = service:CreateMeshPartAsync(Content.fromObject(mesh), {CollisionFidelity = Enum.CollisionFidelity.Box})
 	if not s.anchor.Parent then part:Destroy(); return end
 	part.Name = if s.kind == "map" then "Parchment" elseif s.kind == "sea" then "SeaWake" elseif s.kind == "blossom" then "PetalHaze" else "PollenPlume"
@@ -1191,10 +1194,10 @@ local function buildSurface(s, first, last, foam)
 			part.Name, part.Material, part.Transparency = "PaintMist", Enum.Material.SmoothPlastic, 0.03
 			if s.mask then part.TextureContent = Content.fromObject(s.mask) end
 		end
-		if s.rocks then part.Name, part.Transparency = "VolcanicAsh", 0.08 end
-		if s.route or s.rocks then
+		if s.lavaScale then part.Name, part.Transparency = "VolcanicAsh", 0.08 end
+		if s.route or s.lavaScale then
 			-- Ash has baked diffuse shading. Suppress glossy reflections on the clouds.
-			part.Material = if s.rocks then Enum.Material.Neon else Enum.Material.SmoothPlastic
+			part.Material = if s.lavaScale then Enum.Material.Neon else Enum.Material.SmoothPlastic
 			if s.mask then part.TextureContent = Content.fromObject(s.mask) end
 		end
 		s.volume = part
@@ -1208,7 +1211,7 @@ local function buildVolume(s)
 		buildSurface(s, 4, 6, true)
 		if s.anchor.Parent then buildSurface(s, 1, 3, false) end
 	else
-		buildSurface(s, 1, if s.route or s.rocks then 3 elseif s.palette then #s.palette * 2 else PLANES, false)
+		buildSurface(s, 1, if s.route or s.lavaScale then 3 elseif s.palette then #s.palette * 2 else PLANES, false)
 	end
 end
 
@@ -1243,7 +1246,7 @@ function Effects.wakePoint(s, now, age)
 		local sway = 3.1 * smooth(k/0.24) * math.sin(14*k - now*1.1)
 		return f.Position + (f.RightVector*sway - f.UpVector*1.1*k)*scale, f, growth
 	end
-	if s.palette or s.rocks then return f.Position, f, growth end
+	if s.palette or s.lavaScale then return f.Position, f, growth end
 	if s.kind == "leaves" then
 		local offset,pulse = gust(s,now,age/DURATION)
 		return f*offset,f,growth,pulse
@@ -1363,7 +1366,7 @@ local function volume(s, now, frame)
 	end
 	if s.volume then
 		s.volume.CFrame = frame
-		if s.rocks then billows(s,now,frame,eye or s.previewEye) end
+		if s.lavaScale then billows(s,now,frame,eye or s.previewEye) end
 	end
 	if s.foam then s.foam.CFrame = frame end
 	local last, width, opacity, previousRight
@@ -1397,7 +1400,7 @@ local function volume(s, now, frame)
 		end
 		if s.volume then
 			local localFrame = frame:ToObjectSpace(CFrame.new(centre) * f.Rotation)
-			if s.rocks then
+			if s.lavaScale then
 				lavaSection(s,i,localFrame,k,now,fade)
 				continue
 			end
@@ -1466,7 +1469,7 @@ local function startVolume(s)
 			end
 			continue
 		end
-		local colors = if s.rocks then ColorSequence.new(lavaTint((i-1)/STATIONS,1),lavaTint(i/STATIONS,1)) elseif s.route then ColorSequence.new(Color3.fromRGB(255,211,142)) elseif s.kind == "sea" then ColorSequence.new(sea, ocean) elseif s.kind == "blossom" then ColorSequence.new(blush:Lerp(WHITE, smooth((i-1)/STATIONS/0.78)), blush:Lerp(WHITE, smooth(i/STATIONS/0.78))) else ColorSequence.new(sun, honey)
+		local colors = if s.lavaScale then ColorSequence.new(lavaTint((i-1)/STATIONS,1),lavaTint(i/STATIONS,1)) elseif s.route then ColorSequence.new(Color3.fromRGB(255,211,142)) elseif s.kind == "sea" then ColorSequence.new(sea, ocean) elseif s.kind == "blossom" then ColorSequence.new(blush:Lerp(WHITE, smooth((i-1)/STATIONS/0.78)), blush:Lerp(WHITE, smooth(i/STATIONS/0.78))) else ColorSequence.new(sun, honey)
 		s.lines[i] = makeBeam(s, s.kind, colors, NumberSequence.new(1))
 	end
 end
@@ -1659,11 +1662,11 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette, p
 		s.route, s.ink = {}, {dash = {}, cross = {}}
 		s.mapScale = if previewSpeed then math.min(1, previewSpeed * DURATION / 39) else 1
 	end
-	if kind == "lava" then
-		s.rocks = {}
+	if kind == "lava" or kind == "dragon_embers" then
+		if kind == "lava" then s.rocks = {} end
 		s.lavaScale = if previewSpeed then math.min(1, previewSpeed * DURATION / 39) else 1
 	end
-	if s.rocks or s.route or kind == "pollen" or kind == "sea" or kind == "blossom" or s.palette then task.spawn(startVolume, s) end
+	if s.lavaScale or s.route or kind == "pollen" or kind == "sea" or kind == "blossom" or s.palette then task.spawn(startVolume, s) end
 	return s
 end
 
@@ -1687,10 +1690,10 @@ function Effects.step(s, now, frame, growth, previewEye)
 	elseif s.cells then
 		local camera = workspace.CurrentCamera
 		dye(s,now,frame,previewEye or (camera and camera.CFrame.Position) or frame.Position+frame.ZVector*12)
-	elseif s.rocks then
+	elseif s.lavaScale then
 		s.previewEye = previewEye
 		volume(s,now,frame)
-		meteors(s,now,not s.previewSpeed and workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position)
+		if s.rocks then meteors(s,now,not s.previewSpeed and workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position) end
 	elseif s.route or s.kind == "pollen" or s.kind == "sea" or s.kind == "blossom" or s.palette then volume(s, now, frame) end
 end
 

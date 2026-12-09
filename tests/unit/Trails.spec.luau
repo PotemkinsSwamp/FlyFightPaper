@@ -74,6 +74,45 @@ function Spec.run()
 		end
 		anchor:Destroy()
 	end)
+	test("Dragon gold clusters with pauses while keeping its average rate", function()
+		local random = Random.new(917)
+		local total, close, pauses = 0,0,0
+		for _ = 1,4096 do
+			local gap = PlaneTrails.goldGap(random)
+			total += gap
+			if gap < .4 then close += 1 end
+			if gap > 2 then pauses += 1 end
+		end
+		assert(close > 1500 and pauses > 400 and math.abs(total/4096-1) < .07)
+	end)
+	test("Dragon gold splits to both sides at different speeds and falls away", function()
+		local trail = Config.trails.dragon_embers
+		local coin = trail.pieces[1]
+		assert(trail.effect == "dragon_embers" and coin.model == "coin" and coin.travel < 0.25)
+		for _, piece in trail.pieces do assert(piece.model ~= "soft", "keep the connected ash cloud") end
+		local anchor = Instance.new("Folder", workspace)
+		local E = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.LegendaryTrailEffects)
+		local wake = E.new(trail.effect,anchor,{},nil,0)
+		assert(wake.lavaScale and not wake.rocks, "Dragon needs ash without meteors")
+		wake.history = {
+			{time = 0, frame = CFrame.identity, growth = 1},
+			{time = 1, frame = CFrame.new(0,0,-100), growth = 1},
+		}
+		local previousZ
+		for _, side in {-1,1} do
+			local part = Instance.new("Part", anchor)
+			local q = PlaneTrails.newPiece(coin,part,{unit=Vector3.one},Vector3.zero,CFrame.identity,0,1)
+			q.wake,q.offset,q.seed = wake,Vector3.zero,side
+			PlaneTrails.piecePose(q,1,1,.4,nil)
+			assert(q.at.X*side > 1.5 and q.at.Z > -90 and q.at.Z < -79)
+			if previousZ then assert(math.abs(previousZ-q.at.Z)>1) end
+			previousZ=q.at.Z
+			PlaneTrails.piecePose(q,1,2,.95,nil)
+			assert(q.at.Y < 0)
+		end
+		E.destroy(wake)
+		anchor:Destroy()
+	end)
 	test("Coin Spray uses continuous water, foam and slow coins with a turning glint", function()
 		local trail = Config.trails.coin_spray
 		assert(trail.effect == "sea")

@@ -242,6 +242,7 @@ function Preview:step(dt, camera)
 				local slot = {}
 				local period = row.period
 				local age = (now + (i - 0.5) * period / row.count) % period
+				if self.id == "dragon_embers" and row.spec.model == "coin" then age = rng:NextNumber() * period end
 				respawn(self, row, slot, now - age)
 				table.insert(row.slots, slot)
 				row.nextSlot = i + 1
@@ -249,9 +250,12 @@ function Preview:step(dt, camera)
 		end
 		for _, slot in row.slots do
 			local age = now - slot.born
-			local period = row.period
+			local period = slot.period or row.period
 			if age >= period then
 				respawn(self, row, slot, slot.born + period)
+				if self.id == "dragon_embers" and row.spec.model == "coin" then
+					slot.period = slot.life + rng:NextNumber(0, 1.6)
+				end
 				age = now - slot.born
 			end
 			if age >= slot.life then

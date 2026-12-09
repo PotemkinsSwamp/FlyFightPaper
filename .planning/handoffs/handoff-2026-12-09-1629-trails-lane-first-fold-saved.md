@@ -3,12 +3,12 @@
 **Labels:** kind=product · lane=trails · branch=main · issues=none · areas=src/client,config,assets/models/trails
 **Time:** 2026-12-09 16:29 -05:00
 
-★ START HERE: First Fold cloud version 1620 contains the trail integration. Leave publishing and sales off. Check ordinary equipment with two players before release.
+★ START HERE: First Fold cloud version 1623 contains the trail integration. Leave publishing and sales off. Check ordinary equipment with two players before release.
 
 ## STATE
 - Main 1fb7d0503 pushed through the snapshot hook. Other lanes are active. Check current changes before editing.
 - Studio saved to the existing private cloud place. The local WORKING file was deliberately left alone. Reopening that old file will not show this work.
-- All 114 focused checks passed. See docs/playtests/2026-12-09-trail-cards.md for coverage and limits.
+- Dragon Embers now carries irregular bursts of gold through dark rolling ash. All 116 focused checks passed. See docs/playtests/2026-12-09-trail-cards.md for coverage and limits.
 
 ## NEXT ACTION + PLAN
 - Compare ordinary equipped effects from the owner and another player. Check performance in a full match, especially editable meshes.
