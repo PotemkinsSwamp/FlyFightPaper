@@ -1,0 +1,5 @@
+# Bumblebee and Pirate trails approved
+
+2026-12-09
+
+Alan approved Pollen Bloom after the flower drift slowed, the gold bands softened and the loose pollen increased. He approved Coin Spray after the coins slowed, shrank by 33% and doubled in rate. The water now has a green centre, blue edges, bubbles and raised foam. These were solo Studio previews. Full-match performance remains unverified. See the [decision](../decisions/2026-12-09-continuous-wakes.md).

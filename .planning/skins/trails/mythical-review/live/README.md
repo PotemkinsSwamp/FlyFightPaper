@@ -12,7 +12,7 @@ Alan approved the local Mech Steam Bolts preview on 2026-12-09. See the [player 
 
 Alan approved Bumblebee Pollen Bloom in Play on 2026-12-09. See the [player view](bee-chase.png), [detail](bee-detail.png) and [side view](bee-side.png). Use the approved whole-08 Blender skin with four translucent wings held still. Pollen Bloom uses the game settings from config/trails.json through generated Trails, the game PlaneTrails renderer and the uploaded daisy and blossom. Make changes there. The shared effect now sweeps a continuous translucent gold plume along the flight path. Flowers and loose grains follow its rotating wind. It fades near the player camera. There is no separate preview recipe. Older sessions missing Pollen Bloom load the current project modules temporarily in Play. Restart Play after changing game files.
 
-Pirate is ready for review in the [player view](pirate-chase.png) and [side view](pirate-side.png). The same launcher reads the approved r13 ship, places the trail at the stern below the deck and runs the game Coin Spray settings unchanged. Compare the separate white puffs with the foam in the [concept](../../concepts/coin_spray.png).
+Alan approved Pirate Coin Spray in Play on 2026-12-09. See the [player view](pirate-chase.png), [detail](pirate-detail.png), [side view](pirate-side.png) and [concept](../../concepts/coin_spray.png). The shared launcher fits the r13 ship with its stern at the game trail origin. The shared game renderer draws the water, raised foam, bubbles and slow gold coins.
 
 ## Repeat in Studio
 

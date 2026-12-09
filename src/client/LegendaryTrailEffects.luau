@@ -257,46 +257,159 @@ local STATIONS, PLANES, DURATION = 30, 6, 0.58
 local profile = {0, 0.055, 0.30, 0.74, 1, 0.74, 0.30, 0.055, 0}
 local honey = Color3.fromRGB(235, 132, 25)
 local sun = Color3.fromRGB(255, 209, 88)
-local function buildPollen(s)
+local sea = Color3.fromRGB(12, 175, 133)
+local ocean = Color3.fromRGB(22, 125, 224)
+local aqua = Color3.fromRGB(101, 228, 239)
+-- One shared, vertically seamless foam mask. Broad banks of froth split into
+-- lace and pinholes. The image stays fixed while the crests move through it.
+local foamImage
+local function foamMask(service)
+	if foamImage then return foamImage end
+	local size = Vector2.new(128, 256)
+	local image = service:CreateEditableImage({Size = size})
+	if not image then return nil end
+	local pixels = buffer.create(size.X * size.Y * 4)
+	buffer.fill(pixels, 0, 255)
+	for y = 0, size.Y - 1 do
+		local angle = 2 * math.pi * y / size.Y
+		local v, w = math.cos(angle), math.sin(angle)
+		for x = 0, size.X - 1 do
+			local u = x / size.X
+			local bank = math.noise(u * 4, v * 1.9, w * 1.9)
+			local ripple = math.noise(u * 13, v * 5, w * 5)
+			local pores = math.noise(u * 35, v * 12, w * 12)
+			local grain = math.noise(u * 77, v * 28, w * 28)
+			local mass = 0.045 + bank + 0.52 * ripple + 0.21 * grain
+			local holes = math.abs(pores + 0.23 * grain)
+			local lace = smooth((0.24 + mass * 0.58 - holes) * 12)
+			local alpha = smooth((mass + 0.34) * 6) * math.max(lace, smooth((mass - 0.08) * 8))
+			buffer.writeu8(pixels, (y * size.X + x) * 4 + 3, math.floor(255 * alpha))
+		end
+	end
+	image:WritePixelsBuffer(Vector2.zero, size, pixels)
+	foamImage = image
+	return image
+end
+
+local function buildSurface(s, first, last, foam)
 	local service = game:GetService("AssetService")
 	local mesh = assert(service:CreateEditableMesh(), "No editable mesh memory")
-	s.mesh, s.slices = mesh, {}
+	if foam then
+		s.foamMesh = mesh
+		local ok, mask = pcall(foamMask, service)
+		if ok then s.mask = mask end
+	else
+		s.mesh = mesh
+	end
 	-- Intersecting longitudinal slices fill the wake in 3D. Interpolate opacity
 	-- across every slice down to zero on both sides, so no shell has a hard edge.
-	for layer = 1, PLANES do
+	for layer = first, last do
 		local rows = {}
 		s.slices[layer] = rows
 		for i = 0, STATIONS do
-			local row = { tint = {} }
+			local row = { tint = {}, uv = {} }
 			rows[i] = row
 			for j, weight in profile do
 				row.tint[j] = mesh:AddColor(honey:Lerp(sun, weight), 0)
 				row[j] = mesh:AddVertex(Vector3.new(j - 5, layer, i))
+				if foam and s.mask then row.uv[j] = mesh:AddUV(Vector2.new(0.05, 0.5)) end
 				local prev = rows[i - 1]
 				if prev and j > 1 then
 					local f = mesh:AddTriangle(prev[j-1], prev[j], row[j])
 					mesh:SetFaceColors(f, {prev.tint[j-1], prev.tint[j], row.tint[j]})
+					if foam and s.mask then mesh:SetFaceUVs(f, {prev.uv[j-1], prev.uv[j], row.uv[j]}) end
 					f = mesh:AddTriangle(prev[j-1], row[j], row[j-1])
 					mesh:SetFaceColors(f, {prev.tint[j-1], row.tint[j], row.tint[j-1]})
+					if foam and s.mask then mesh:SetFaceUVs(f, {prev.uv[j-1], row.uv[j], row.uv[j-1]}) end
 				end
 			end
 		end
 	end
 	local part = service:CreateMeshPartAsync(Content.fromObject(mesh), {CollisionFidelity = Enum.CollisionFidelity.Box})
 	if not s.anchor.Parent then part:Destroy(); return end
-	part.Name, part.Color, part.Material = "PollenPlume", WHITE, Enum.Material.Neon
+	part.Name = if s.kind == "sea" then "SeaWake" else "PollenPlume"
+	part.Color = WHITE
+	part.Material = if s.kind == "sea" then Enum.Material.SmoothPlastic else Enum.Material.Neon
 	part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery, part.CastShadow = true, false, false, false, false
 	part.Transparency, part.DoubleSided = 0.12, true
-	part.Parent, s.volume = s.anchor, part
+	if foam then
+		part.Name = "FoamCrests"
+		if s.mask then part.TextureContent = Content.fromObject(s.mask) end
+		part.Material = Enum.Material.Neon
+		part.Color = Color3.fromRGB(180, 189, 193)
+		s.foam = part
+	else
+		s.volume = part
+	end
+	part.Parent = s.anchor
 end
 
--- Use the same point on the curved wake for the volume and the slower flowers.
-function Effects.pollenPoint(s, now, age)
+local function buildVolume(s)
+	s.slices = {}
+	if s.kind == "sea" then
+		buildSurface(s, 4, 6, true)
+		if s.anchor.Parent then buildSurface(s, 1, 3, false) end
+	else
+		buildSurface(s, 1, PLANES, false)
+	end
+end
+
+-- Sample the same curved path for the surface and its slower pieces.
+function Effects.wakePoint(s, now, age)
 	local f, growth = past(s, now - age)
+	if s.kind == "sea" then
+		local k = age / DURATION
+		local lift = 0.16 * math.sin(22 * k - 4 * now) - 1.25 * k * k
+		return f.Position + f.UpVector * lift, f, growth
+	end
 	return f.Position + Effects.wind(f, now - age) * age, f, growth
 end
 
-local function pollen(s, now, frame)
+-- Three folded surfaces carry the water. Three narrower, broken crests
+-- run along it. Their height and whiteness change together as the waves pass.
+local function waterSection(s, i, frame, k, now, radius, fade)
+	local phase = 27 * k - now * 4.5
+	for layer, rows in s.slices do
+		local row = rows[i]
+		local foam = layer > 3
+		local mesh = if foam then s.foamMesh else s.mesh
+		local lane = (layer - 5) * 0.68
+		local crest = lane * (0.78 + 0.26 * math.sin(phase * 0.7)) + 0.29 * math.sin(phase + layer * 2) + 0.13 * math.sin(phase * 1.7)
+		for j = 1, #profile do
+			local u = (j - 5) / 4
+			local x = if foam then crest + u * 0.56 else u
+			local roll = math.sin(phase + x * 4) + 0.45 * math.sin(1.9 * phase - x * 7)
+			local y = 0.17 * x * x + 0.22 * roll
+			local edge = 1 - u ^ 4
+			local tint, opacity
+			if foam then
+				local buildup = smooth(0.56 + 0.32 * roll + 0.36 * math.sin(phase + layer * 3))
+				local froth = edge * buildup
+				y += 0.055 * edge + 0.19 * froth
+				tint = aqua:Lerp(WHITE, 0.66 + 0.34 * froth)
+				opacity = edge * (0.31 + 0.69 * buildup)
+				if s.mask then
+					-- Advect the pattern through each raised crest, stretching it
+					-- as the wake spreads. Wrap the whole strip together.
+					local v = k * (9 - 2 * k) - (now * 1.3 % 1) + layer * 0.31
+					mesh:SetUV(row.uv[j], Vector2.new(0.5 + u * 0.49, v + 0.08 * roll))
+				end
+			else
+				y -= (layer - 1) * 0.32 * edge
+				local cap = smooth((roll - 0.48 + 0.26 * math.sin(phase * 3 + j)) * 1.4)
+				local blue = smooth(math.abs(x) * 1.16 + k * 0.65)
+				local water = sea:Lerp(ocean, blue):Lerp(aqua, (3 - layer) * 0.13)
+				tint = water:Lerp(WHITE, cap)
+				opacity = edge * (0.43 + 0.43 * cap)
+			end
+			mesh:SetColor(row.tint[j], tint)
+			mesh:SetColorAlpha(row.tint[j], (if foam then fade ^ 0.65 else fade) * opacity)
+			mesh:SetPosition(row[j], frame * Vector3.new(radius * x, radius * y, 0))
+		end
+	end
+end
+
+local function volume(s, now, frame)
 	if not s.volume and not s.lines then return end
 	local duration = if s.previewSpeed then DURATION else math.min(DURATION, now - s.start)
 	local eye = not s.previewSpeed and workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position
@@ -305,17 +418,23 @@ local function pollen(s, now, frame)
 		s.nextBend = now + 1 / 20
 	end
 	if s.volume then s.volume.CFrame = frame end
+	if s.foam then s.foam.CFrame = frame end
 	local last, width, opacity
 	for i = 0, STATIONS do
 		local age = duration * i / STATIONS
 		local k = age / DURATION
-		local centre, f, growth = Effects.pollenPoint(s, now, age)
+		local centre, f, growth = Effects.wakePoint(s, now, age)
 		local radius = growth * (0.32 + 1.17 * smooth(k * 5) + 1.52 * k)
+		if s.kind == "sea" then radius = growth * (0.62 + 0.93 * smooth(k * 6) + 0.56 * k) end
 		local fade = ((1 - k) ^ 1.35) * (1 - smooth((i / STATIONS - 0.88) / 0.12))
 		-- Dissolve before the chase camera flies inside the wake.
 		if eye then fade *= smooth(((centre - eye).Magnitude - 4) / 12) end
 		if s.volume then
 			local localFrame = frame:ToObjectSpace(CFrame.new(centre) * f.Rotation)
+			if s.kind == "sea" then
+				waterSection(s, i, localFrame, k, now, radius, fade)
+				continue
+			end
 			local twist = now * 1.8 - k * 5
 			local offset = Vector3.new(math.cos(twist), math.sin(twist), 0) * (0.18 * radius)
 			local view = eye and f:VectorToObjectSpace(eye - centre)
@@ -342,14 +461,17 @@ local function pollen(s, now, frame)
 	end
 end
 
-local function startPollen(s)
-	local ok, err = pcall(buildPollen, s)
+local function startVolume(s)
+	local ok, err = pcall(buildVolume, s)
 	if ok or not s.anchor.Parent then return end
-	warn("Pollen mesh unavailable, using connected strokes: " .. tostring(err))
+	warn("Trail mesh unavailable, using connected strokes: " .. tostring(err))
 	if s.mesh then s.mesh:Destroy(); s.mesh = nil end
+	if s.foam then s.foam:Destroy(); s.foam = nil end
+	if s.foamMesh then s.foamMesh:Destroy(); s.foamMesh = nil end
 	s.slices, s.lines = nil, {}
 	for i = 1, STATIONS do
-		s.lines[i] = makeBeam(s, "Pollen", ColorSequence.new(sun, honey), NumberSequence.new(1))
+		local colors = if s.kind == "sea" then ColorSequence.new(sea, ocean) else ColorSequence.new(sun, honey)
+		s.lines[i] = makeBeam(s, s.kind, colors, NumberSequence.new(1))
 	end
 end
 
@@ -362,7 +484,7 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed)
 		kind = kind, anchor = anchor, shapes = shapes, assets = assets, history = {}, start = now, phase = random:NextNumber(0, 2.36), previewSpeed = previewSpeed,
 		jaws = {}, spare = {}, sparks = {}, glints = {}, nextBurst = now + random:NextNumber(0, 0.52), nextLoad = now,
 	}
-	if kind == "pollen" then task.spawn(startPollen, s) end
+	if kind == "pollen" or kind == "sea" then task.spawn(startVolume, s) end
 	return s
 end
 
@@ -371,12 +493,13 @@ function Effects.step(s, now, frame, growth)
 	if s.kind == "shark_jet" then jaws(s, now)
 	elseif s.kind == "grinding_sparks" then sparks(s, now)
 	elseif s.kind == "cloak" then cloak(s, now)
-	elseif s.kind == "pollen" then pollen(s, now, frame) end
+	elseif s.kind == "pollen" or s.kind == "sea" then volume(s, now, frame) end
 end
 
 function Effects.destroy(s)
 	s.anchor:Destroy()
 	if s.mesh then s.mesh:Destroy() end
+	if s.foamMesh then s.foamMesh:Destroy() end
 end
 
 return Effects

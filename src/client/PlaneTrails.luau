@@ -40,7 +40,7 @@ local movers, frames = {}, {}
 
 -- The share of its full size a piece has at share k of its life: it grows out of the tail, then shrinks (or swells).
 function PlaneTrails.sizeAt(spec, k)
-	local grow = if spec.wind then 0.045 elseif spec.model == "wavelet" then 0.055 else Config.grow_in
+	local grow = if spec.model == "coin" then 0.035 elseif spec.wind then 0.045 elseif spec.model == "wavelet" then 0.055 else Config.grow_in
 	return math.min(k / grow, 1) * (1 + (spec.shrink - 1) * math.max(0, (k - grow) / (1 - grow)) ^ 1.5)
 end
 -- How much bigger a trail is at this speed against the build's own.
@@ -180,7 +180,23 @@ function PlaneTrails.newPiece(spec, part, shape, at, frame, now, size)
 	local q = { part = part, model = spec.model, spec = spec, unit = shape.unit, born = now, life = PlaneTrails.lifetime(spec, rng:NextNumber(spec.life[1], spec.life[2])), at = at,
 		vel = rng:NextUnitVector() * rng:NextNumber(0, spec.drift or 0), shown = 0, right = right, nose = nose, seed = rng:NextNumber(0, 1000),
 		size = size } -- more small ones than big
-	if spec.model == "wavelet" then
+	if spec.sprayLift then q.vel += frame.UpVector * rng:NextNumber(spec.sprayLift[1], spec.sprayLift[2]) end
+	if spec.model == "coin" then
+		q.turn, q.gold = frame.Rotation, part.Color
+		local glint = part:FindFirstChild("RimGlint")
+		if not glint then
+			glint = Instance.new("BillboardGui")
+			glint.Name, glint.LightInfluence, glint.MaxDistance = "RimGlint", 0, 170
+		glint.Brightness, glint.Enabled = 4, false
+			local star = Instance.new("ImageLabel")
+			star.Name, star.BackgroundTransparency, star.Size = "Star", 1, UDim2.fromScale(1, 1)
+			star.Image, star.ImageColor3, star.Parent = PICTURE.spark, Color3.fromRGB(255, 249, 191), glint
+			glint.Parent = part
+		end
+		q.glint = glint
+		q.start = rng:NextNumber(0.8, 1.55)
+		q.spin = math.rad(spec.spin) * rng:NextNumber(0.84, 1.1) * (if rng:NextInteger(0, 1) == 0 then -1 else 1)
+	elseif spec.model == "wavelet" then
 		q.turn = frame.Rotation
 	elseif spec.model == "ninja_star" then
 		q.turn, q.start = frame.Rotation, rng:NextNumber(0, math.pi * 2)
@@ -231,7 +247,7 @@ local function emit(w, root, tail, dt, eye, focalPixels)
 	if resize then w.g = g end
 	local now = os.clock()
 	local pixelsPerStud
-	if eye and (w.trail.tail or w.trail.effect == "pollen") then
+	if eye and (w.trail.tail or w.trail.effect == "pollen" or w.trail.effect == "sea") then
 		local distance = (tail - eye).Magnitude
 		if distance > DETAIL_RANGE then pixelsPerStud = focalPixels / distance end
 	end
@@ -243,7 +259,7 @@ local function emit(w, root, tail, dt, eye, focalPixels)
 			if row.other then for _, e in row.other do e.Size = sizes end end
 		end
 		local count = spec.rate * far / normal -- as many a stud at any speed, so the spacing stays even
-		if pixelsPerStud and spec.wind and (spec.model == "ball" or spec.model == "square") then
+		if pixelsPerStud and (spec.wind or w.trail.effect == "sea") and (spec.model == "ball" or spec.model == "square") then
 			-- Thin distant dust once individual grains are smaller than a pixel.
 			count *= math.clamp(spec.size[2] * pixelsPerStud, 0.08, 1)
 		elseif pixelsPerStud and DETAILED_MESH[spec.model] and spec.model ~= "droplet" then
@@ -263,8 +279,8 @@ local function emit(w, root, tail, dt, eye, focalPixels)
 		while row.owed >= 1 do
 			row.owed -= 1
 			local across, above, other = PlaneTrails.birthOffset(spec)
-			-- Space flowers and grains evenly along the same gust as the plume.
-			local t = if spec.wind then 1 - row.owed / count else rng:NextNumber()
+			-- Place births along the path even when a slow frame spans several pieces.
+			local t = if spec.wind or w.trail.effect == "sea" then 1 - row.owed / count else rng:NextNumber()
 			local at = w.last + shift * t + right * across + up * above
 			local wind = spec.wind and PlaneTrails.wind(root.CFrame, now - dt * (1 - t))
 			if row.emitters then
@@ -338,17 +354,47 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 	if spec.flash and not (k < 0.3 or (k > 0.42 and k < 0.7)) then return FAR end
 	local size = math.max(q.size * PlaneTrails.sizeAt(spec, k), 0.02)
 	if math.abs(size - q.shown) > STEP * q.shown then q.shown = size; q.part.Size = q.unit * size end
-	-- Sample a shorter distance back as the flower ages. Following the stored
-	-- path keeps it inside a turn. On landing it drifts from its last position.
+	-- Slow pieces follow the recorded turns. On landing they drift from their last positions.
 	if q.wake and q.wake.anchor.Parent then
-		local centre, frame = Legendary.pollenPoint(q.wake, now, age * spec.travel)
-		q.at = centre + frame:VectorToWorldSpace(q.offset) * (0.42 + k)
+		local centre, frame = Legendary.wakePoint(q.wake, now, age * spec.travel)
+		if spec.model == "coin" then
+			q.turn = frame.Rotation
+			local lift = 0.67 + 0.37 * math.sin(age * 2.6 + q.seed)
+			q.at = centre + frame:VectorToWorldSpace(Vector3.new(q.offset.X, lift + q.offset.Y * 0.32, 0))
+		else
+			q.at = centre + frame:VectorToWorldSpace(q.offset) * (0.42 + k)
+		end
 	end
 	local at = q.at + q.vel * age + Vector3.new(0, 0.5 * (spec.rise or 0) * age * age, 0)
 	if spec.run then at -= q.nose * (spec.run * age) end -- races back along the path, like a light along a wire
 	if spec.jump then at += q.right * (spec.jump * PlaneTrails.snap(q.seed, now)) end
 	local turn
-	if spec.model == "wavelet" then
+	if spec.model == "coin" then
+		-- The uploaded coin is thin along Y. Tilt its face through the light
+		-- and keep the flash tied to the turning surface, even from the side.
+		local angle = q.start + age * q.spin
+		turn = q.turn * CFrame.Angles(0, 0, q.seed) * CFrame.Angles(angle, 0, age * 0.42)
+		local view = if eye then eye - at else q.turn.ZVector
+		local light = Vector3.new(-0.38, 0.84, 0.39)
+		local sight = if view.Magnitude > 0.001 then view.Unit else q.turn.ZVector
+		local half = sight + light
+		local shine = if half.Magnitude > 0.001 then math.abs(turn.UpVector:Dot(half.Unit)) ^ 12 else 0
+		local face = math.abs(turn.UpVector:Dot(sight))
+		shine = math.max(shine, 0.86 * face ^ 14)
+		q.part.Color = q.gold:Lerp(Color3.fromRGB(255, 252, 193), shine)
+		q.part.Reflectance = 0.045 + 0.24 * shine
+		local near = if eye and not (q.wake and q.wake.previewSpeed) then math.clamp((view.Magnitude - 5) / 10, 0, 1) else 1
+		q.part.Transparency = 1 - near * math.clamp((1 - k) / 0.22, 0, 1)
+		local flash = math.min(1, 1.6 * shine) * (1 - q.part.Transparency)
+		q.glint.Enabled = flash > 0.05
+		if q.glint.Enabled then
+			local rim = light - turn.UpVector * turn.UpVector:Dot(light)
+			local side = if rim.Magnitude > 0.001 then rim.Unit else turn.RightVector
+			q.glint.StudsOffsetWorldSpace = (side * 0.45 + sight * 0.13) * size
+			q.glint.Size = UDim2.fromScale(size * 1.6, size * 1.6)
+			q.glint.Star.ImageTransparency = 1 - flash
+		end
+	elseif spec.model == "wavelet" then
 		local bank = 0.30 * math.sin(q.born * 7 + age * 4) + 2.1 * math.sin(q.born * 4 - age * 5)
 		turn = q.turn * CFrame.Angles(0, 0, -bank)
 	elseif spec.model == "ninja_star" then

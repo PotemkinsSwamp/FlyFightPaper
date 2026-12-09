@@ -74,6 +74,30 @@ function Spec.run()
 		end
 		anchor:Destroy()
 	end)
+	test("Coin Spray uses continuous water, foam and slow coins with a turning glint", function()
+		local trail = Config.trails.coin_spray
+		assert(trail.effect == "sea")
+		local pieces = {}
+		for _, spec in trail.pieces do
+			assert(spec.model ~= "soft", "no smoke puffs in the wake")
+			pieces[spec.model] = spec
+		end
+		assert(pieces.ball and pieces.droplet and pieces.coin)
+		local coin = pieces.coin
+		assert(coin.rate == 5.6 and math.abs(coin.size[2] - 1.9 * 0.67) < 1e-5)
+		local part = Instance.new("Part")
+		local q = PlaneTrails.newPiece(coin, part, {unit = Vector3.one}, Vector3.zero, CFrame.identity, 0, 1)
+		assert(q.life > 3 and q.life * coin.travel <= 0.581)
+		q.start, q.spin, q.seed, q.vel = math.pi / 2, math.pi / 2, 0, Vector3.zero
+		local eye = Vector3.new(0, 0, 30)
+		PlaneTrails.piecePose(q, 0, 0, 0.2, eye)
+		assert(q.glint.Enabled and part.Transparency == 0)
+		PlaneTrails.piecePose(q, 1, 1, 0.4, eye)
+		assert(not q.glint.Enabled)
+		PlaneTrails.piecePose(q, 2, 2, 0.6, Vector3.zAxis)
+		assert(part.Transparency == 1 and not q.glint.Enabled)
+		part:Destroy()
+	end)
 	test("every trail row is one the game can draw", function()
 		local trails = 0
 		for id, trail in Config.trails do
