@@ -628,7 +628,7 @@
 - **Trail concept pictures first, then videos (Alan, 2026-12-09).** On the first videos: "for all of these, look quite
   awful"; they "need concept images ... in the middle of action". The other eleven trails' pictures
   (`.planning/skins/trails/concepts/`): "everything else is pretty good"; Tie-Dye "just looks like a rainbow", so it
-  was redrawn as blotches of dye blooming like dye in water (`dye_swirl.png`; the rainbow kept as
+  was redrawn as blotches of dye blooming like dye in water and passed ("Yes, it's good"; `dye_swirl.png`; the rainbow kept as
   `dye_swirl-rainbow.png`). New small 3D models these trails need (Claude's count): bolt and nut (Mech), spring flower
   (Bumblebee), leaf (Leaves), ring and cow (UFO); coins are plain gold discs, the rest reuse existing pieces.
 
