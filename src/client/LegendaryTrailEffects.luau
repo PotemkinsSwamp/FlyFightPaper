@@ -1,4 +1,4 @@
--- The three continuous Legendary effects use the recent flight path of the plane wearing them.
+-- Continuous Legendary effects use the recent flight path of the plane wearing them.
 -- Work stays on this client. All pieces for one plane disappear together when it lands or changes trails.
 local Effects = {}
 local random = Random.new()
@@ -245,26 +245,138 @@ local function cloak(s, now)
 	end
 end
 
+-- The stinger leaves one connected volume. Each cross-section follows the
+-- same gust as the flowers born there, even when the plane banks away.
+Effects.windSpeed = 7.8
+function Effects.wind(frame, born)
+	local angle = born * 17 + 0.45 * math.sin(born * 4)
+	return (frame.RightVector * math.cos(angle) + frame.UpVector * math.sin(angle)) * Effects.windSpeed
+end
+
+local STATIONS, SIDES, DURATION = 30, 8, 0.58
+local density = {0.16, 0.14, 0.10, 0.065, 0.032}
+local honey = Color3.fromRGB(235, 132, 25)
+local sun = Color3.fromRGB(255, 209, 88)
+local function buildPollen(s)
+	local service = game:GetService("AssetService")
+	local mesh = assert(service:CreateEditableMesh(), "No editable mesh memory")
+	s.mesh, s.shells = mesh, {}
+	-- Nested surfaces share a spine. Thin pale gold inside, diffuse amber outside.
+	for layer = 1, #density do
+		local rows = {}
+		s.shells[layer] = rows
+		for i = 0, STATIONS do
+			local row = { tint = mesh:AddColor(sun:Lerp(honey, (layer - 1) / (#density - 1)), 0) }
+			rows[i] = row
+			for j = 1, SIDES do
+				local a = j * 2 * math.pi / SIDES
+				row[j] = mesh:AddVertex(Vector3.new(math.cos(a), math.sin(a), i))
+			end
+			local prev = rows[i - 1]
+			if prev then
+				for j = 1, SIDES do
+					local k = j % SIDES + 1
+					local f = mesh:AddTriangle(prev[j], prev[k], row[k])
+					mesh:SetFaceColors(f, {prev.tint, prev.tint, row.tint})
+					f = mesh:AddTriangle(prev[j], row[k], row[j])
+					mesh:SetFaceColors(f, {prev.tint, row.tint, row.tint})
+				end
+			end
+		end
+	end
+	local part = service:CreateMeshPartAsync(Content.fromObject(mesh), {CollisionFidelity = Enum.CollisionFidelity.Box})
+	if not s.anchor.Parent then part:Destroy(); return end
+	part.Name, part.Color, part.Material = "PollenPlume", WHITE, Enum.Material.Neon
+	part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery, part.CastShadow = true, false, false, false, false
+	part.Transparency, part.DoubleSided = 0.12, true
+	part.Parent, s.volume = s.anchor, part
+end
+
+local function pollen(s, now, frame)
+	if not s.volume and not s.lines then return end
+	local duration = if s.previewSpeed then DURATION else math.min(DURATION, now - s.start)
+	local eye = not s.previewSpeed and workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position
+	if eye and (frame.Position - eye).Magnitude > 180 then
+		if now < (s.nextBend or 0) then return end
+		s.nextBend = now + 1 / 20
+	end
+	if s.volume then s.volume.CFrame = frame end
+	local last, width, opacity
+	for i = 0, STATIONS do
+		local age = duration * i / STATIONS
+		local k = age / DURATION
+		local f, growth = past(s, now - age)
+		local centre = f.Position + Effects.wind(f, now - age) * age
+		local radius = growth * (0.23 + 1.05 * smooth(k * 4)) * (1 - 0.72 * k ^ 2)
+		local fade = (1 - smooth((k - 0.32) / 0.68)) * (1 - smooth((i / STATIONS - 0.88) / 0.12))
+		-- Dissolve before the chase camera flies inside the wake.
+		if eye then fade *= smooth(((centre - eye).Magnitude - 4) / 12) end
+		if s.volume then
+			local localFrame = frame:ToObjectSpace(CFrame.new(centre) * f.Rotation)
+			local twist = now * 4 - k * 9
+			local c, d = math.cos(twist), math.sin(twist)
+			local shimmer = 0.88 + 0.12 * math.sin(now * 6 - k * 19)
+			for layer, rows in s.shells do
+				s.mesh:SetColorAlpha(rows[i].tint, fade * density[layer] * shimmer)
+			end
+			for j = 1, SIDES do
+				local a = j * 2 * math.pi / SIDES
+				local x = math.cos(a) * (1 + 0.15 * math.sin(3 * a + twist))
+				local y = 0.77 * math.sin(a)
+				local outward = Vector3.new(x * c - y * d, x * d + y * c, 0)
+				-- The brighter inner dust curls within the wider translucent veil.
+				local curl = Vector3.new(c, d, 0) * 0.32
+				for layer, rows in s.shells do
+					local t = layer / #density
+					local point = radius * (outward * t + curl * (1 - t))
+					s.mesh:SetPosition(rows[i][j], localFrame * point)
+				end
+			end
+		elseif last then
+			-- Devices without editable mesh access still get a connected wake.
+			local q = s.lines[i]
+			stroke(q, last, centre, width, radius, 0.6, 1 - fade * 0.45)
+			if q.beam then q.beam.Transparency = NumberSequence.new(1 - opacity * 0.45, 1 - fade * 0.45) end
+		end
+		last, width, opacity = centre, radius, fade
+	end
+end
+
+local function startPollen(s)
+	local ok, err = pcall(buildPollen, s)
+	if ok or not s.anchor.Parent then return end
+	warn("Pollen mesh unavailable, using connected strokes: " .. tostring(err))
+	if s.mesh then s.mesh:Destroy(); s.mesh = nil end
+	s.shells, s.lines = nil, {}
+	for i = 1, STATIONS do
+		s.lines[i] = makeBeam(s, "Pollen", ColorSequence.new(sun, honey), NumberSequence.new(1))
+	end
+end
+
 function Effects.new(kind, folder, shapes, assets, now, previewSpeed)
 	local anchor = Instance.new("Part")
 	anchor.Name = "Trail-" .. kind
 	anchor.Anchored, anchor.CanCollide, anchor.CanTouch, anchor.CanQuery, anchor.CastShadow = true, false, false, false, false
 	anchor.Size, anchor.Transparency, anchor.Parent = Vector3.one, 1, folder
-	return {
+	local s = {
 		kind = kind, anchor = anchor, shapes = shapes, assets = assets, history = {}, start = now, phase = random:NextNumber(0, 2.36), previewSpeed = previewSpeed,
 		jaws = {}, spare = {}, sparks = {}, glints = {}, nextBurst = now + random:NextNumber(0, 0.52), nextLoad = now,
 	}
+	if kind == "pollen" then task.spawn(startPollen, s) end
+	return s
 end
 
 function Effects.step(s, now, frame, growth)
 	if s.previewSpeed then s.now, s.frame = now, frame else remember(s, now, frame, growth) end
 	if s.kind == "shark_jet" then jaws(s, now)
 	elseif s.kind == "grinding_sparks" then sparks(s, now)
-	elseif s.kind == "cloak" then cloak(s, now) end
+	elseif s.kind == "cloak" then cloak(s, now)
+	elseif s.kind == "pollen" then pollen(s, now, frame) end
 end
 
 function Effects.destroy(s)
 	s.anchor:Destroy()
+	if s.mesh then s.mesh:Destroy() end
 end
 
 return Effects

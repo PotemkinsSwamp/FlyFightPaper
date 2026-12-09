@@ -182,6 +182,7 @@ local function respawn(self, row, slot, born)
 		slot.decal.Color3 = color(spec.colors[rng:NextInteger(1, #spec.colors)])
 		slot.life = rng:NextNumber(spec.life[1], spec.life[2])
 		slot.velocity = rng:NextUnitVector() * rng:NextNumber(0, spec.drift or 0) - self.frame.LookVector * self.speed
+		if spec.wind then slot.velocity += Trails.wind(self.frame, born) end
 		slot.at, slot.size, slot.startAngle = at, size, rng:NextNumber(0, math.pi * 2)
 		slot.spin = math.rad(spec.spin or 0) * rng:NextNumber(-1, 1)
 	else
@@ -193,6 +194,7 @@ local function respawn(self, row, slot, born)
 		end
 		local q = Trails.newPiece(spec, slot.part, shape, at, self.frame, born, size)
 		q.vel -= self.frame.LookVector * self.speed
+		if spec.wind then q.vel += Trails.wind(self.frame, born) end
 		-- A traveling circuit LED covers a proportion of the shorter display path.
 		if spec.run then q.vel += self.frame.LookVector * spec.run * (1 - self.speed / 105) end
 		slot.piece, slot.life = q, q.life
@@ -262,6 +264,7 @@ function Preview:step(dt, camera)
 end
 
 function Preview:destroy()
+	if self.effect then Legendary.destroy(self.effect) end
 	if self.glass then self.glass:Destroy() end
 	self.folder:Destroy()
 	table.clear(self.rows)

@@ -40,7 +40,7 @@ local movers, frames = {}, {}
 
 -- The share of its full size a piece has at share k of its life: it grows out of the tail, then shrinks (or swells).
 function PlaneTrails.sizeAt(spec, k)
-	local grow = if spec.model == "wavelet" then 0.055 else Config.grow_in
+	local grow = if spec.wind then 0.045 elseif spec.model == "wavelet" then 0.055 else Config.grow_in
 	return math.min(k / grow, 1) * (1 + (spec.shrink - 1) * math.max(0, (k - grow) / (1 - grow)) ^ 1.5)
 end
 -- How much bigger a trail is at this speed against the build's own.
@@ -86,6 +86,11 @@ local function emitter(spec, tint, holder)
 	e.Lifetime, e.Speed, e.SpreadAngle = NumberRange.new(spec.life[1], spec.life[2]), NumberRange.new(0, spec.drift or 0), Vector2.new(180, 180)
 	e.Rotation, e.RotSpeed = NumberRange.new(0, spin > 0 and 360 or 0), NumberRange.new(-spin, spin) -- no spin: a square stays square
 	e.Acceleration, e.LightEmission, e.LightInfluence = Vector3.new(0, spec.rise or 0, 0), lit.emission, lit.influence
+	if spec.wind then
+		e.EmissionDirection = Enum.NormalId.Front
+		e.SpreadAngle = Vector2.new(12, 12)
+		e.Speed = NumberRange.new(Legendary.windSpeed - spec.drift, Legendary.windSpeed + spec.drift)
+	end
 	local gone = spec.vanish or 0
 	e.Transparency = gone > 0 and NumberSequence.new({ NumberSequenceKeypoint.new(0, lit.clear), NumberSequenceKeypoint.new(1 - gone, lit.clear), NumberSequenceKeypoint.new(1, 1) })
 		or NumberSequence.new(lit.clear)
@@ -207,6 +212,8 @@ function PlaneTrails.birthOffset(spec)
 	return across, above, other
 end
 
+PlaneTrails.wind = Legendary.wind
+
 local function emit(w, root, tail, dt, eye, focalPixels)
 	local shift = tail - w.last
 	local far = shift.Magnitude
@@ -247,18 +254,27 @@ local function emit(w, root, tail, dt, eye, focalPixels)
 		while row.owed >= 1 do
 			row.owed -= 1
 			local across, above, other = PlaneTrails.birthOffset(spec)
-			local at = w.last + shift * rng:NextNumber() + right * across + up * above
+			-- Space flowers and grains evenly along the same gust as the plume.
+			local t = if spec.wind then 1 - row.owed / count else rng:NextNumber()
+			local at = w.last + shift * t + right * across + up * above
+			local wind = spec.wind and PlaneTrails.wind(root.CFrame, now - dt * (1 - t))
 			if row.emitters then
 				local emitters = if other then row.other else row.emitters
 				local holder = if other then w.track else w.holder
-				holder.WorldPosition = at
-				emitters[rng:NextInteger(1, #emitters)]:Emit(1)
+				local e = emitters[rng:NextInteger(1, #emitters)]
+				if wind then
+					holder.WorldCFrame = CFrame.lookAlong(at, wind, root.CFrame.LookVector)
+				else
+					holder.WorldPosition = at
+				end
+				e:Emit(1)
 			else
 				local size = (spec.size[1] + (spec.size[2] - spec.size[1]) * rng:NextNumber() ^ 2) * g
 				if pixelsPerStud and spec.model == "droplet" and size * pixelsPerStud < 1 then continue end
 				local part, shape = take(spec)
 				if not part then row.owed %= 1; break end
 				local q = PlaneTrails.newPiece(spec, part, shape, at, root.CFrame, now, size)
+				if wind then q.vel += wind end
 				table.insert(live, q)
 			end
 		end

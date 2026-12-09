@@ -2057,43 +2057,9 @@ return JSONTypes.map({
             }),
         }),
         ["pollen_bloom"] = JSONTypes.map({
+            ["effect"] = "pollen",
             ["pieces"] = JSONTypes.array({
                 [1] = JSONTypes.map({
-                    ["colors"] = JSONTypes.array({
-                        [1] = JSONTypes.array({
-                            [1] = 255,
-                            [2] = 214,
-                            [3] = 110,
-                        }),
-                        [2] = JSONTypes.array({
-                            [1] = 255,
-                            [2] = 198,
-                            [3] = 80,
-                        }),
-                        [3] = JSONTypes.array({
-                            [1] = 255,
-                            [2] = 228,
-                            [3] = 150,
-                        }),
-                    }),
-                    ["drift"] = 0.6,
-                    ["life"] = JSONTypes.array({
-                        [1] = 0.8,
-                        [2] = 1.0,
-                    }),
-                    ["look"] = "soft",
-                    ["model"] = "soft",
-                    ["rate"] = 55,
-                    ["shrink"] = 1.5,
-                    ["size"] = JSONTypes.array({
-                        [1] = 2.0,
-                        [2] = 3.0,
-                    }),
-                    ["spin"] = 20,
-                    ["spread"] = 0.7,
-                    ["vanish"] = 0.5,
-                }),
-                [2] = JSONTypes.map({
                     ["colors"] = JSONTypes.array({
                         [1] = JSONTypes.array({
                             [1] = 255,
@@ -2108,20 +2074,47 @@ return JSONTypes.map({
                     }),
                     ["drift"] = 1.2,
                     ["life"] = JSONTypes.array({
-                        [1] = 0.4,
-                        [2] = 1.0,
+                        [1] = 0.42,
+                        [2] = 0.62,
                     }),
                     ["look"] = "glow",
                     ["model"] = "spark",
-                    ["rate"] = 150,
+                    ["rate"] = 310,
                     ["shrink"] = 0.4,
                     ["size"] = JSONTypes.array({
-                        [1] = 0.15,
-                        [2] = 0.4,
+                        [1] = 0.38,
+                        [2] = 0.78,
                     }),
                     ["spin"] = 60,
-                    ["spread"] = 1.3,
+                    ["spread"] = 1.48,
                     ["twinkle"] = 10,
+                    ["wind"] = true,
+                }),
+                [2] = JSONTypes.map({
+                    ["colors"] = JSONTypes.array({
+                        [1] = JSONTypes.array({
+                            [1] = 255,
+                            [2] = 255,
+                            [3] = 255,
+                        }),
+                    }),
+                    ["drift"] = 1.4,
+                    ["life"] = JSONTypes.array({
+                        [1] = 0.48,
+                        [2] = 0.64,
+                    }),
+                    ["look"] = "paper",
+                    ["model"] = "daisy",
+                    ["rate"] = 28,
+                    ["rise"] = -2,
+                    ["shrink"] = 0.15,
+                    ["size"] = JSONTypes.array({
+                        [1] = 1.55,
+                        [2] = 2.45,
+                    }),
+                    ["spin"] = 160,
+                    ["spread"] = 1.55,
+                    ["wind"] = true,
                 }),
                 [3] = JSONTypes.map({
                     ["colors"] = JSONTypes.array({
@@ -2133,45 +2126,21 @@ return JSONTypes.map({
                     }),
                     ["drift"] = 1.4,
                     ["life"] = JSONTypes.array({
-                        [1] = 0.7,
-                        [2] = 1.0,
-                    }),
-                    ["look"] = "paper",
-                    ["model"] = "daisy",
-                    ["rate"] = 16,
-                    ["rise"] = -4,
-                    ["shrink"] = 0.6,
-                    ["size"] = JSONTypes.array({
-                        [1] = 1.4,
-                        [2] = 2.4,
-                    }),
-                    ["spin"] = 160,
-                    ["spread"] = 1.2,
-                }),
-                [4] = JSONTypes.map({
-                    ["colors"] = JSONTypes.array({
-                        [1] = JSONTypes.array({
-                            [1] = 255,
-                            [2] = 255,
-                            [3] = 255,
-                        }),
-                    }),
-                    ["drift"] = 1.4,
-                    ["life"] = JSONTypes.array({
-                        [1] = 0.7,
-                        [2] = 1.0,
+                        [1] = 0.48,
+                        [2] = 0.64,
                     }),
                     ["look"] = "paper",
                     ["model"] = "blossom",
-                    ["rate"] = 14,
-                    ["rise"] = -4,
-                    ["shrink"] = 0.6,
+                    ["rate"] = 26,
+                    ["rise"] = -2,
+                    ["shrink"] = 0.15,
                     ["size"] = JSONTypes.array({
-                        [1] = 1.4,
-                        [2] = 2.2,
+                        [1] = 1.55,
+                        [2] = 2.35,
                     }),
                     ["spin"] = 160,
-                    ["spread"] = 1.2,
+                    ["spread"] = 1.55,
+                    ["wind"] = true,
                 }),
             }),
         }),

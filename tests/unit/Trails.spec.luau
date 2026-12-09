@@ -32,6 +32,21 @@ function Spec.run()
 		world:Destroy()
 		camera:Destroy()
 	end)
+	test("Pollen Bloom carries both flowers and grains in a turning wind without smoke puffs", function()
+		local trail = Config.trails.pollen_bloom
+		assert(trail.effect == "pollen")
+		local seen = {}
+		for _, piece in trail.pieces do
+			assert(piece.wind and piece.model ~= "soft")
+			seen[piece.model] = true
+		end
+		assert(seen.spark and seen.daisy and seen.blossom)
+		local a = PlaneTrails.wind(CFrame.identity, 0)
+		local b = PlaneTrails.wind(CFrame.identity, 0.16)
+		assert(a.Magnitude > 0 and a:Dot(b) < 0 and math.abs(a.Magnitude - b.Magnitude) < 1e-4)
+		local bank = CFrame.Angles(0.3, 1, 0.4)
+		assert((PlaneTrails.wind(bank, 0.16) - bank:VectorToWorldSpace(b)).Magnitude < 1e-4)
+	end)
 	test("every trail row is one the game can draw", function()
 		local trails = 0
 		for id, trail in Config.trails do
