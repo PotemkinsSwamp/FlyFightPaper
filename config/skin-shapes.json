@@ -124,6 +124,7 @@
           "strength": 1.0
         },
         "turn": 180,
+        "shot": "petal",
         "models": {
           "light": {
             "mesh": [

@@ -825,6 +825,7 @@ return JSONTypes.map({
                     ["color"] = 111874089213822,
                     ["glow"] = 130925906279163,
                 }),
+                ["shot"] = "petal",
                 ["spots"] = JSONTypes.array({
                     [1] = JSONTypes.map({
                         ["at"] = JSONTypes.array({

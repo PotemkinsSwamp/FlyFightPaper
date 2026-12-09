@@ -76,7 +76,7 @@ function Effects.start(getPlane)
  end
  local function release(id)
   local shot=active[id];if not shot then return end
-  if shot.fire then FireShot.release(shot.fire,shot.last or shot.position) end -- a themed fire shot pops in sparks where it ends
+  if shot.fire then FireShot.release(shot.fire,shot.last or shot.position) end -- a themed shot pops in sparks (or little petals) where it ends
   shot.part.Streak.Enabled=false;shot.part.Parent=nil;table.insert(pool[shot.part:GetAttribute("EffectKind")],shot.part);active[id]=nil;activeCount-=1
  end
  -- Paper shreds and dust puffs: a few pooled emitters moved to each impact and fired with Emit().
@@ -147,8 +147,9 @@ function Effects.start(getPlane)
    -- (Deaths have their own animation: PlaneDeaths.) Bigger hits tear off more paper: a pellet a few scraps, a pencil a shower.
    -- A soaking spitball (CombatService:soak) only sheds a few scraps: no hit marker or sound.
    burst(event.position,math.clamp(math.floor(3+event.damage/2),3,30),event.damage>=20 and 2 or 1,event.damage>=20 and 1.6 or 1)
-   -- A fireball goes out in a little smoke where it hit (the hit does not say which weapon: a middling shot's width).
-   if event.kind=="hit" and FireShot.themed(workspace.Planes:FindFirstChild(event.owner)) then FireShot.smoke(event.position,.7) end
+   -- A themed shot goes out in a little puff (smoke, pollen) where it hit (the hit does not say which weapon: a middling shot's width).
+   local themed=event.kind=="hit" and FireShot.themed(workspace.Planes:FindFirstChild(event.owner))
+   if themed then FireShot.smoke(event.position,.7,themed) end
   end
   local gui=Players.LocalPlayer.PlayerGui:FindFirstChild("FlightHUD");if not gui then return end
   if event.kind=="hit" and event.owner==myId then
@@ -204,7 +205,7 @@ function Effects.start(getPlane)
   end
  end
  local SLIDE=15 -- studs over which a shot drawn from a moved (shape-skin) gun joins its real path
- -- shooter: the plane that fired, when known: a skin with its own shot (the Dragon's fire, FireShot) draws that instead.
+ -- shooter: the plane that fired, when known: a skin with its own shot (the Dragon's fire, the Crane's petal: FireShot) draws that instead.
  local function drawShot(id,weapon,position,direction,speed,expires,time,enemy,fan,shooter)
   local part=acquire(weapon)
   if not part then return end
@@ -234,8 +235,9 @@ function Effects.start(getPlane)
   part.Parent=folder
   part.Streak.Color=ColorSequence.new(colors[weapon]);part.Streak.Enabled=true
   Audio.flight(part,weapon)
-  local fire=FireShot.themed(shooter) and FireShot.new(math.max(2*(row and row.projectile_radius or .3),.5),shooter:FindFirstChild("Root")) or nil
-  part.LocalTransparencyModifier=fire and 1 or 0 -- the weapon's own shot hides under the fire (pooled: set every time)
+  local themed=FireShot.themed(shooter)
+  local fire=themed and FireShot.new(themed,math.max(2*(row and row.projectile_radius or .3),.5),shooter:FindFirstChild("Root")) or nil
+  part.LocalTransparencyModifier=fire and 1 or 0 -- the weapon's own shot hides under the themed one (pooled: set every time)
   if fire then part.Streak.Enabled=false end
   active[id]={fire=fire,part=part,length=length,rotation=rotation,position=position,direction=direction,speed=speed,expires=expires,time=time,homing=missile,ballistic=row and not missile and row or nil,flown=0,wobble=row and row.wobble_studs or 0,enemy=enemy,fan=fan}
  end
@@ -257,7 +259,7 @@ function Effects.start(getPlane)
     end
    elseif event.kind=="end" then
     local shot=active[event.id]
-    if shot and event.wall then burst(event.position,2,2,.8);if shot.fire then FireShot.smoke(event.position,shot.fire.size) end end
+    if shot and event.wall then burst(event.position,2,2,.8);if shot.fire then FireShot.smoke(event.position,shot.fire.size,shot.fire.kind) end end
     if shot then
      -- A close hit can be received in the same packet as its shot. Give its trail one visible pulse.
      shot.position=event.position;shot.time=workspace:GetServerTimeNow();shot.speed=0;shot.ballistic=nil;shot.expires=shot.time+.08
@@ -430,7 +432,8 @@ function Effects.start(getPlane)
    end
    if hitAfter then
     task.delay(hitAfter,burst,wallAt,2,2,.8)
-    if FireShot.themed(plane) then task.delay(hitAfter,FireShot.smoke,wallAt,math.max(2*(weapon.projectile_radius or .3),.5)) end
+    local themed=FireShot.themed(plane)
+    if themed then task.delay(hitAfter,FireShot.smoke,wallAt,math.max(2*(weapon.projectile_radius or .3),.5),themed) end
    end
    drawShot("local"..serial,weapon.id,position,direction,weapon.projectile_speed,now+(hitAfter or life),now,nil,fan,plane)
    if move.Magnitude>0 and active["local"..serial] then active["local"..serial].slide=move end

@@ -721,6 +721,16 @@
   off the flame ("that thick white plumage"), not thin wisps. It fades right next to your own camera, and it still turns
   see-through between a chaser and the plane they're chasing. Built as `src/client/RocketSmoke.luau`: the ring is a free
   Creator Store mesh, and the cone is an open shape built in code. Nothing was uploaded.
+- **The Crane's themed shot: a folded paper petal (Alan, 2026-12-09: "Yes, build it").** His yes to six beats written
+  first: (1) the bloom's gold centre blinks for a tenth of a second and stays on the flower; (2) one folded white paper
+  petal, as wide as the real shot, leaves point first with a gold bead of light in its fold, twisting about two turns a
+  second; (3) three smaller petals close behind, each smaller and more see-through, pale blue at the end, growing out
+  of the bloom so nothing is drawn behind it; (4) tiny white paper flecks, carried at the plane's speed, gone in a
+  third of a second; (5) five little petals burst and tumble where it ends; (6) a puff of gold pollen on a hit only.
+  White and gold, not pink (Claude's pick, offered to him: pink is nowhere else on the Crane). The petal is the trails'
+  uploaded model: no upload. Seen in Play by Claude: against the classroom's pale walls the white petal is faint at
+  speed, so the bead and the flecks were made bigger (Claude's numbers, his to change); the flecks are what show the
+  shot's line. Built in the FlightTest copy; **not yet flown by Alan**, not in the First Fold place.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
