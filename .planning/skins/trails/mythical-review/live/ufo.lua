@@ -87,6 +87,27 @@ local function path(t)
  end
  return history[1][2]
 end
+-- History tells us which way the wake bends. Never use the spacing
+-- of network samples to decide how far the cow is from the outlet.
+local bearing=Vector3.zAxis
+local function lift(now,phase,dt)
+ local progress=.55*phase+.45*smooth(phase)
+ local distance=17-8.8*progress
+ local aim=Vector3.zAxis
+ for i=#history-1,1,-1 do
+  local older=now:PointToObjectSpace(history[i][2].Position)
+  if older.Magnitude>=distance then
+   local newer=now:PointToObjectSpace(history[i+1][2].Position)
+   local span=older.Magnitude-newer.Magnitude
+   local point=newer:Lerp(older,(distance-newer.Magnitude)/span)
+   if point.Magnitude>.001 then aim=point.Unit end
+   break
+  end
+ end
+ local blended=bearing:Lerp(aim,1-math.exp(-dt/.10))
+ bearing=blended.Magnitude>.001 and blended.Unit or aim
+ return now*C(bearing*distance)*A(.10,-.83+.62*phase,.24+.17*math.sin(phase*5))
+end
 local function step(dt)
  local planes=workspace:FindFirstChild("Planes")
  local plane=planes and planes:FindFirstChild(id)
@@ -109,7 +130,7 @@ local function step(dt)
  if visible then anchor.CFrame=now end
  light.Enabled=flying
  if flying~=active or dt>.4 or (flying and #history>0 and (now.Position-history[#history][2].Position).Magnitude>65) then
-  active=flying clock=0 table.clear(history)
+  active=flying clock=0 bearing=Vector3.zAxis table.clear(history)
   for _,e in {mist,dust} do e.Enabled=flying e:Clear() end
  end
  if flying then
@@ -132,7 +153,8 @@ local function step(dt)
  local show=flying and phase<1 and clock>.18
  fill.Enabled=show
  local alpha=1-smooth(phase/.18)*(1-smooth((phase-.76)/.24))
- local base=show and path(clock-(.165-.085*(phase*.55+smooth(phase)*.45)))*C(0,.09*math.sin(phase*6),0)*A(.10,-.83+.62*phase,.24+.17*math.sin(phase*5))
+ local base
+ if show then base=lift(now,phase,dt) else bearing=Vector3.zAxis end
  for _,v in cow do
   v[1].Transparency=show and alpha or 1
   if show then
