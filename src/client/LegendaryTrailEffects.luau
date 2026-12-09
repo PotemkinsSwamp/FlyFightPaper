@@ -351,42 +351,46 @@ local function ashMask(service)
 	local size = Vector2.new(side,side)
 	local image = service:CreateEditableImage({Size = size})
 	if not image then return nil end
-	local heights = table.create(side*side)
+	ashImage = image -- Share the texture even while its layers are being baked.
+	local heights = table.create(side*side,0)
 	local function index(x,y)
 		return (y%side)*side+x%side+1
 	end
-	for y = 0,side-1 do
-		for x = 0,side-1 do
-			-- Periodic noise in both directions keeps the rolling seam invisible.
-			local u,v = x/side,y/side
-			local h,amp = 0,1
-			for octave = 0,4 do
-				local f = 10*2^octave
-				local a,b = u*f+0.31+h*0.18,v*f+0.73-h*0.14
-				local z = octave+0.39
-				local n = (math.noise(a,b,z)*(1-u)+math.noise(a-f,b,z)*u)*(1-v)
-					+ (math.noise(a,b-f,z)*(1-u)+math.noise(a-f,b-f,z)*u)*v
-				h += amp*math.sqrt(math.clamp(0.32+n,0,1))
-				amp *= 0.54
+	-- Stack rounded caps at successively smaller scales. Taking the highest
+	-- surface at each scale leaves a crease where neighbouring curls meet.
+	local rng = Random.new(418)
+	for _,radius in {35,16,7,3,1.5} do
+		local caps = table.create(side*side,0)
+		for _ = 1,math.ceil(1.6*side*side/(radius*radius)) do
+			local x,y = rng:NextNumber(0,side),rng:NextNumber(0,side)
+			local r = radius*rng:NextNumber(0.54,1.31)
+			for py = math.floor(y-r),math.ceil(y+r) do
+				for px = math.floor(x-r),math.ceil(x+r) do
+					local h = r*r-(px-x)^2-(py-y)^2
+					local i = index(px,py)
+					if h > caps[i] then caps[i] = h end
+				end
 			end
-			heights[index(x,y)] = h
 		end
+		for i,h in caps do heights[i] += math.sqrt(h)*radius^(-0.25) end
+		task.wait()
 	end
 	local pixels = buffer.create(side*side*4)
 	for y = 0,side-1 do
 		for x = 0,side-1 do
 			local i = index(x,y)
 			local h = heights[i]
-			local slope = (heights[index(x+2,y+3)]-heights[index(x-2,y-3)])
-			local light = smooth(0.48+0.66*slope+0.48*(h-1.06))
-			local tone = math.floor(76+179*light)
+			local slope = (h-heights[index(x-1,y-2)])/2.24
+			local shadow = math.max(0,(heights[index(x-4,y-8)]-h)/9,
+				(heights[index(x-9,y-18)]-h)/20)
+			local light = smooth(0.55+0.36*slope-0.51*shadow+0.13*math.noise(x*0.45,y*0.45,1))
 			local offset = (i-1)*4
-			buffer.fill(pixels,offset,tone,3)
-			buffer.writeu8(pixels,offset+3,math.floor(255*(0.48+0.52*smooth((h-0.36)/0.72))))
+			buffer.fill(pixels,offset,math.floor(68+187*light),3)
+			buffer.writeu8(pixels,offset+3,math.floor(255*(0.85+0.15*light)))
 		end
 	end
+
 	image:WritePixelsBuffer(Vector2.zero,size,pixels)
-	ashImage = image
 	return image
 end
 
@@ -399,44 +403,54 @@ end
 
 -- The ash is a moving bank of overlapping, rounded lobes. Each has a
 -- turbulent skin, a soft silhouette and a hot inward side facing the fire.
-local LOBES, SIDES, RINGS = 48, 9, 6
+local BANKS = 32
 local function addBillows(s)
 	local mesh = s.mesh
 	s.billows = {}
-	for i = 1, LOBES do
+	for i = 1, BANKS*3 do
+		local small = i%3 ~= 1
+		local sides, rings = if small then 6 else 8, if small then 4 else 5
+		local repeatX = if small then 1 else 2
 		local lobe = {}
 		s.billows[i] = lobe
 		local function vertex(n, u, v)
 			local rough = math.noise(n.X*2+i, n.Y*2, n.Z*2)
 			local q = {n=n, offset=n*(1+0.16*rough), rough=rough,
 				id=mesh:AddVertex(n), tint=mesh:AddColor(coal,0)}
-			if s.mask then q.uv = mesh:AddUV(Vector2.new(2*u+i*0.37, v*1.25+i*0.21)) end
+			if s.mask then q.uv = mesh:AddUV(Vector2.new(repeatX*u+i*0.37, v*repeatX*0.52+i*0.21)) end
 			table.insert(lobe,q)
 			return q
 		end
-		local function face(a,b,c)
+		local function face(a,b,c,poleUV)
 			local id = mesh:AddTriangle(a.id,b.id,c.id)
 			mesh:SetFaceColors(id,{a.tint,b.tint,c.tint})
-			if s.mask then mesh:SetFaceUVs(id,{a.uv,b.uv,c.uv}) end
+			if s.mask then mesh:SetFaceUVs(id,{poleUV or a.uv,b.uv,c.uv}) end
+		end
+		-- Give each polar triangle its own centre longitude. Sharing one UV
+		-- here stretches the curls into long stripes as a cloud rolls over.
+		local function pole(j,v)
+			if s.mask then
+				return mesh:AddUV(Vector2.new(repeatX*(j-0.5)/sides+i*0.37,v*repeatX*0.52+i*0.21))
+			end
 		end
 		local top = vertex(Vector3.yAxis,0.5,0)
 		local bottom = vertex(-Vector3.yAxis,0.5,1)
 		local previous
-		for r = 1,RINGS-1 do
+		for r = 1,rings-1 do
 			local ring = {}
-			local lat = math.pi*r/RINGS
-			for j = 0,SIDES do
-				local a = 2*math.pi*j/SIDES
+			local lat = math.pi*r/rings
+			for j = 0,sides do
+				local a = 2*math.pi*j/sides
 				local n = Vector3.new(math.sin(lat)*math.cos(a),math.cos(lat),math.sin(lat)*math.sin(a))
-				ring[j] = vertex(n,j/SIDES,r/RINGS)
+				ring[j] = vertex(n,j/sides,r/rings)
 				if j > 0 then
 					if previous then
 						face(previous[j-1],previous[j],ring[j])
 						face(previous[j-1],ring[j],ring[j-1])
 					else
-						face(top,ring[j],ring[j-1])
+						face(top,ring[j],ring[j-1],pole(j,0))
 					end
-					if r == RINGS-1 then face(bottom,ring[j-1],ring[j]) end
+					if r == rings-1 then face(bottom,ring[j-1],ring[j],pole(j,1)) end
 				end
 			end
 			previous = ring
@@ -444,39 +458,61 @@ local function addBillows(s)
 	end
 end
 
-local ashLight = Color3.fromRGB(129,127,140)
+local ashLight = Color3.fromRGB(166,166,188)
 local function billows(s,now,frame,eye)
 	local mesh = s.mesh
 	local elapsed = now-s.start
 	local camera = eye or (frame * Vector3.new(0,12,18))
 	for i,lobe in s.billows do
-		local phase = elapsed/2.3 + (i-1)/LOBES
+		local bank = math.floor((i-1)/3)
+		local child = (i-1)%3
+		local phase = elapsed/2.3 + bank/BANKS
 		local k = phase%1
-		local seed = i*2.39996 + math.floor(phase)*1.7
+		local seed = bank*2.39996 + math.floor(phase)*1.7
 		local opacity = smooth((k-0.065)/0.105)*(1-smooth((k-0.63)/0.37))
 		if not s.previewSpeed then opacity *= smooth((elapsed-k*2.3)/0.12) end
 		local f = past(s,now-k*DURATION)
-		local swell = (0.48+1.37*smooth(k/0.24)+0.68*k)*s.lavaScale
-		local fringe = i%3 == 0
-		local size = swell*(if fringe then 0.57 else 1.04+0.16*math.sin(seed*3.2))
+		-- Each pair of smaller rolls grows out of the same parent and moves
+		-- with it. The broad centres overlap along the flight path.
+		local swell = (0.62+1.55*smooth(k/0.25)+0.84*k)*s.lavaScale
+		local size = swell*(0.94+0.16*math.sin(bank*1.32)+0.07*math.sin(seed*3.2))
 		local a = seed+0.55*math.sin(4*k+seed)
 		local outward = f.RightVector*math.cos(a)+f.UpVector*math.sin(a)
-		local centre = f.Position + outward*swell*(if fringe then 1.26 else 0.56+0.21*math.sin(seed*2))
+		local centre = f.Position + outward*swell*0.23
+		if child > 0 then
+			local angle = a+(child-1)*2.75+0.65*k
+			outward = f.RightVector*math.cos(angle)+f.UpVector*math.sin(angle)
+			centre += size*(outward*0.91+f.LookVector*0.32*math.sin(seed+child))
+			size *= 0.68+0.16*math.sin(seed*2+child)
+		end
 		local view = camera-centre
 		if eye and not s.previewSpeed then opacity *= smooth((view.Magnitude-5)/9) end
+		if opacity < 0.002 then
+			if not lobe[1].hidden then
+				for _,v in lobe do mesh:SetColorAlpha(v.tint,0) end
+				lobe[1].hidden = true
+			end
+			continue
+		end
+		lobe[1].hidden = false
 		local roll = f.Rotation*CFrame.Angles(k*2,seed+k,seed+2*k)
 		local localPose = frame:ToObjectSpace(CFrame.new(centre)*roll)
+		local axis = frame:VectorToObjectSpace(f.ZVector)
 		local sight = roll:VectorToObjectSpace(view/math.max(view.Magnitude,0.01))
 		local inward = roll:VectorToObjectSpace(-outward)
 		local light = roll:VectorToObjectSpace(Vector3.new(-0.35,0.84,-0.41))
-		local heat = (1-smooth(k/0.38))*(0.82+0.18*math.sin(seed))
+		local heat = (1-smooth(k/0.28))*(0.82+0.18*math.sin(seed))
 		for _,v in lobe do
 			local facing = v.n:Dot(sight)
-			local alpha = opacity*smooth((facing+0.04)/0.83)
+			local alpha = opacity*smooth((facing+0.05)/0.79)
 			mesh:SetColorAlpha(v.tint,alpha)
-			mesh:SetPosition(v.id,localPose*(v.offset*size))
+			local point = localPose*(v.offset*size)
+			if child == 0 then
+				point += axis*((point-localPose.Position):Dot(axis)*0.42)
+			end
+			mesh:SetPosition(v.id,point)
 			if alpha > 0 then
-				local shade = smooth(0.48+0.44*v.n:Dot(light)+v.rough*0.52)
+				local shade = smooth(0.46+0.50*v.n:Dot(light)+v.rough*0.36)
 				local hot = heat*smooth((v.n:Dot(inward)+0.53+v.rough*0.4)/0.85)
 				mesh:SetColor(v.tint,coal:Lerp(ashLight,shade):Lerp(ember:Lerp(gold,hot^4),hot))
 			end
