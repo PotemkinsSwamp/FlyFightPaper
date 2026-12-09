@@ -66,6 +66,8 @@ else:
             flame=skins/'phantom/floaters/skin-color.png'
             send('flames',Path(temp)/'flames.npz',flame,.5,1,256)
             send('wisp',Path(temp)/'wisp.npz',flame,0,1,256)
+            rig=(Path(temp)/'motion.json').read_text()
+            lu('_G.PXTest.rig=game:GetService("HttpService"):JSONDecode([=['+rig+']=]);return "OK"')
             for key in ('smoke','veil'):
                 raw=material(veil=key=='veil')
                 lu('_G.PXTest.'+key+'={};return "OK"')
@@ -77,3 +79,5 @@ else:
             send('stones',Path(temp)/'stones.npz',skins/'crystal-jet/floaters/crystal-color.png',.4028777,1,256)
             send('chip',Path(temp)/'chip.npz',None,0,1/16.83,8)
     install(skin+'.lua')
+    if skin=='phantom':
+        install('motion.lua')
