@@ -586,14 +586,12 @@
   the weapon's weight. This also settles the open rule for every themed gun: **shots leave from the themed gun's
   spot** (the bloom's centre, the hatchling), not from where the plane's guns sit today. Picture prompt he pastes:
   `.planning/skins/crane/gun/codex-blossom-prompt.md`.
-- **The Phantom's lanterns hang from iron hook brackets (Alan, 2026-12-09).** The chosen painting floats the lanterns
-  under the wings with nothing holding them (the Crane's problem again). Of three ways offered (iron hook bracket,
-  short chain, torn cloth strip) he picked the **iron hook bracket**, then a yes to the whole plan: four lanterns, two
-  under each wing (inner near the body, outer about halfway), each under a spar; a rigid dark iron arm that drops and
-  curls forward into a hook, the lantern hanging from it by its cap ring; the painting's square iron cage with a still
-  green flame (flicker and glow strength in Roblox); one glass pane facing straight ahead, shots from its centre;
-  small, medium, large by the weapon's weight; a few hundred triangles with one small picture (Claude's number).
-  Picture prompt he pastes: `.planning/skins/phantom/gun/codex-lantern-prompt.md`.
+- **The Phantom's lanterns hang on two short iron links (Alan, 2026-12-09).** The cap sits just below
+  the wing. Two square lanterns hang under each wing, each beneath a spar. The green flame stays still
+  in the art. Roblox controls flicker and glow strength. The forward pane faces straight ahead.
+  The same model scales to small, medium and large by weight. The
+  [comparison](../../.planning/skins/phantom/gun/lantern/lanterns-for-alan.jpg) shows proposed positions
+  farther out to clear the tail. The original Phantom retains its markers pending review.
 - **The Dragon's hatchling is taken (Alan, 2026-12-09):** "the dragon is good lets move on." Codex's build:
   `.planning/skins/dragon/gun/hatchling/` (page `hatchling-for-alan.jpg`). Not uploaded; spots, sizes, hover and the
   fireball are Roblox work, later.

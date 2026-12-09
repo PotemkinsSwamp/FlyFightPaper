@@ -1,0 +1,50 @@
+[
+  {
+    "x": 443,
+    "y": -170.7,
+    "z": -6.702728271484375,
+    "cloth": "Shroud",
+    "above": "SparL2",
+    "visible": {
+      "chase": 1.0,
+      "rear": 1.0,
+      "straight": 1.0
+    }
+  },
+  {
+    "x": 443,
+    "y": 170.7,
+    "z": -6.702759265899658,
+    "cloth": "Shroud",
+    "above": "SparR2",
+    "visible": {
+      "chase": 1.0,
+      "rear": 1.0,
+      "straight": 1.0
+    }
+  },
+  {
+    "x": 451,
+    "y": -274.5,
+    "z": -6.198263168334961,
+    "cloth": "Shroud",
+    "above": "SparL1",
+    "visible": {
+      "chase": 1.0,
+      "rear": 1.0,
+      "straight": 1.0
+    }
+  },
+  {
+    "x": 451,
+    "y": 274.5,
+    "z": -6.198263168334961,
+    "cloth": "Shroud",
+    "above": "SparR1",
+    "visible": {
+      "chase": 1.0,
+      "rear": 1.0,
+      "straight": 1.0
+    }
+  }
+]
