@@ -19,7 +19,7 @@ from pathlib import Path
 
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / ".planning/skins/dragon/wings"
@@ -30,6 +30,9 @@ MODELS = {
 }
 args = sys.argv[sys.argv.index("--") + 1:]
 name, render = args[0], "render" in args
+# The flap to film: degrees at the shoulder, more degrees past mid-span, beats a second (e.g. flap=2.5,2,1.3).
+FLAP = next(([float(x) for x in a[5:].split(",")] for a in args if a.startswith("flap=")), [2.5, 2, 1.3])
+TAG = next((a[4:] for a in args if a.startswith("tag=")), "")
 spec = MODELS[name]
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -136,22 +139,27 @@ for o in list(bpy.context.selected_objects):
 print(f"WING_BONES {name}: {int(wing.sum())} of {len(V)} points are wing; read back within {off:.1e} m; bones {record['bones']}")
 
 if render:
-    # The proposed motion: the wings rise and fall from the shoulder about twice a second, tips most and a touch late.
-    # Alan on the first film (3 and 2.5 degrees with a tremble): "very slightly up and down, very very slightly": now
-    # 1 and 0.6 degrees, no tremble. The same sums go into the game's code.
+    # The proposed motion: one slow wingbeat, both wings together, swinging from the shoulder with the outer half a
+    # moment behind (the tip's small whip is what reads as a flap). Alan on the first film (3 and 2.5 degrees, twice a
+    # second, with a tremble): "very slightly up and down, very very slightly"; on the second (1 and 0.6 degrees): "it's
+    # not moving up and down, the wings have to look like a slight flap". The same sums go into the game's code.
     FPS, SECONDS = 30, 4
     scene = bpy.context.scene
     scene.render.fps, scene.frame_start, scene.frame_end = FPS, 1, FPS * SECONDS
     for frame in range(1, FPS * SECONDS + 1):
         t = frame / FPS
         for side, sign in (("a", -1), ("b", 1)):
-            for label, degrees in ((f"wing_{side}1", 1.0 * sin(2 * pi * 2 * t)), (f"wing_{side}2", 0.6 * sin(2 * pi * 2 * t - 0.7))):
+            beat = 2 * pi * FLAP[2] * t
+            stroke = lambda at: sin(at + 0.35 * sin(at))  # down a little quicker than up
+            for label, degrees in ((f"wing_{side}1", FLAP[0] * stroke(beat)), (f"wing_{side}2", FLAP[1] * stroke(beat - 0.8))):
                 pb = rig.pose.bones[label]
-                pb.rotation_mode = "XYZ"
-                pb.rotation_euler = (0, 0, 0)
-                # the bone lies along the span: its own z axis is the chord, so turning about it lifts the tip
-                pb.rotation_euler[2] = radians(degrees) * (1 if sign < 0 else -1)
-                pb.keyframe_insert("rotation_euler", frame=frame)
+                # Up and down means turning about the chord (the nose-to-tail line, y here), wherever the bone's own
+                # axes happen to point: the first two films turned about the bone's z, which swept the wings fore and
+                # aft instead (Alan: "it's not moving up and down").
+                chord = pb.bone.matrix_local.to_3x3().inverted() @ Vector((0, 1, 0))
+                pb.rotation_mode = "QUATERNION"
+                pb.rotation_quaternion = Quaternion(chord, radians(degrees) * -sign)  # + lifts the tip on both sides
+                pb.keyframe_insert("rotation_quaternion", frame=frame)
     material = bpy.data.materials.new("look")
     material.use_nodes = True
     image = material.node_tree.nodes.new("ShaderNodeTexImage")
@@ -179,11 +187,11 @@ if render:
     scene.collection.objects.link(camera)
     scene.camera = camera
     centre = Vector((0, (V[:, 1].min() + V[:, 1].max()) / 2, 0))
-    # the nose is at -y: "behind" is the game's chase view, a little above; "quarter" is from ahead and to one side
+    # the nose is at -y: "level" is from straight behind (up and down reads plainly); "chase" is the game's view, above
     camera.data.lens = 50
-    for view, at in (("behind", Vector((0, 1.55 * length, 0.5 * length))), ("quarter", Vector((1.05 * length, -1.05 * length, 0.33 * length)))):
+    for view, at in (("level", Vector((0, 1.6 * length, 0.06 * length))), ("chase", Vector((0, 1.55 * length, 0.5 * length)))):
         camera.location = centre + at
         camera.rotation_euler = (centre - camera.location).to_track_quat("-Z", "Y").to_euler()
-        scene.render.filepath = str(OUT / f"{name}-flutter-{view}.mp4")
+        scene.render.filepath = str(OUT / f"{name}-flap{TAG}-{view}.mp4")
         bpy.ops.render.render(animation=True)
     print("WING_BONES rendered")

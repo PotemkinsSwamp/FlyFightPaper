@@ -696,7 +696,10 @@
   shoulder about twice a second with a faint quicker tremble, on screen only. (4) needs both models re-made with
   bones and uploaded again (his go). Numbers are Claude's (`FireShot.luau`, `MythicalMotion.luau`). On the first flutter film (wing 3 degrees at the shoulder, 2.5 more past mid-span, with a
   tremble) Alan said: "the wings need to flap very slightly up and down, very very slightly": cut to 1 and 0.6
-  degrees, plain up and down, no tremble (`tools/art/wing_bones.py`).
+  degrees, plain up and down, no tremble (`tools/art/wing_bones.py`). On that second film: "its not moving up and down
+  the wings has to look like a slight flap". He was right both times: Claude's films turned the wings about the wrong
+  axis, so they swept fore and aft and never went up or down. Third film: a true flap about the chord, one slow beat
+  (1.3 a second), the outer half a moment behind, in two amounts (A: 2 and 1.5 degrees, B: 4 and 3) for him to pick.
 - **The Dragon's and the Crane's gun models are uploaded (Alan, 2026-12-09: "go ahead you upload them"):** 11 files,
   all Approved; records in `assets/models/skins/guns/`. The gun swap is built for these two (planes and hangar page).
 - **Rocket Smoke v2 flown and approved (Alan, 2026-12-09): "Looks good."** He flew it on his own plane and chased the

@@ -2037,3 +2037,8 @@ Back to [HOME](../HOME.md)
   from `earnings()`, which needs a running round, so the group chest (given at the main menu) sat unsent and Alan's
   sister got nothing. It is now stepped every server step. Check that any new reward path is delivered with no match
   running: in Studio, read the profile at the main menu after it should have arrived.
+- **Check which way a bone turns from a level view before filming it** (2026-12-09, the Dragon's wing flap): a Blender
+  bone lying along the wing has its own axes, and "turn about z" swept the wings fore and aft instead of up and down.
+  Seen from the chase camera's height a sweep and a flap look alike, so two films went to Alan wrong and a reviewer
+  passed the first. Turn about the world axis you mean (the chord), converted into the bone's frame, and look at one
+  up frame and one down frame from straight behind, level, before anything is shown.
