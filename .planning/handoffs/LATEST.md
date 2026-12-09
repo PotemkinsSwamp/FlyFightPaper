@@ -1,6 +1,6 @@
 # Latest FlyFightPaper handoffs
 
-[Trail reviews complete](handoff-2026-12-09-1601-trails-lane-flight-looks-approved.md). All concept looks approved. Next check ordinary equipment against the solo previews.
+[First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1620, unpublished. Next check ordinary equipment with two players.
 
 [Current beta handoff](handoff-2026-12-09-1620-beta-lane-bot-skill-built-room-life-pass-1-approved.md)
 
