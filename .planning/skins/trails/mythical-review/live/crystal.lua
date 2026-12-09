@@ -159,7 +159,7 @@ local function aura()
   end
  end
  for j,v in glitter do
-  local d=(j*.173+clock*(4.4+(j%5)*.28))%24
+  local d=(j*.173+clock*(8.8+(j%5)*.56))%24
   local cf=path(d)
   local pulse=.24+.76*(.5+.5*math.sin(j*31+clock*(4+j%5)))^3
   pulse*=smooth(d/.55)*(1-smooth((d-20)/4))
