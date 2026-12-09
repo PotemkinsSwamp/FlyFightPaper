@@ -4,7 +4,7 @@ from PIL import Image
 import base64, sys, subprocess, json, tempfile
 here=Path(__file__).resolve().parent
 skin,studio=sys.argv[1:3]
-models={'pixel':'pixel-invader/build/r03','ufo':'ufo/build/r08','crystal':'crystal-jet/build/r09'}
+models={'pixel':'pixel-invader/build/r03','ufo':'ufo/build/r08','crystal':'crystal-jet/build/r09','phantom':'phantom/build/r11'}
 root=Path.cwd()
 def lu(code):
     with tempfile.TemporaryDirectory() as temp:
@@ -43,7 +43,7 @@ def send(key,path,texture,centre=.5,scale=1,side=1024):
 
 skins=root/'.planning/skins'
 if skin not in models:
-    raise SystemExit('Choose pixel, ufo or crystal')
+    raise SystemExit('Choose pixel, ufo, crystal or phantom')
 lu('if _G.PXTest and _G.PXTest.stop then _G.PXTest.stop() end; _G.PXTest={};return "OK"')
 if skin in ('pixel','ufo'):
     d=skins/models[skin]
@@ -56,9 +56,22 @@ else:
     import shutil
     blender=shutil.which('blender') or r'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
     with tempfile.TemporaryDirectory() as temp:
-        subprocess.run([blender,'-b','--factory-startup','--python-exit-code','1','-P',str(here/'floaters.py'),'--',temp],check=True)
-        d=skins/models['crystal']
-        send('crystal',d/'mesh.npz',d/'skin-color.png',.4028777)
-        send('stones',Path(temp)/'stones.npz',skins/'crystal-jet/floaters/crystal-color.png',.4028777,1,256)
-        send('chip',Path(temp)/'chip.npz',None,0,1/16.83,8)
-    install('crystal.lua')
+        subprocess.run([blender,'-b','--factory-startup','--python-exit-code','1','-P',str(here/'floaters.py'),'--',skin,temp],check=True)
+        d=skins/models[skin]
+        if skin=='phantom':
+            sys.dont_write_bytecode=True
+            from smoke import material
+            send('phantom',d/'mesh.npz',d/'skin-color.png',.5,1/1040)
+            flame=skins/'phantom/floaters/skin-color.png'
+            send('flames',Path(temp)/'flames.npz',flame,.5,1,256)
+            send('wisp',Path(temp)/'wisp.npz',flame,0,1,256)
+            raw=material()
+            lu('_G.PXTest.smoke={};return "OK"')
+            for i in range(0,len(raw),180000):
+                data=base64.b64encode(raw[i:i+180000]).decode()
+                lu('local d=game:GetService("EncodingService"):Base64Decode(buffer.fromstring("'+data+'"));table.insert(_G.PXTest.smoke,buffer.tostring(d));return "OK"')
+        else:
+            send('crystal',d/'mesh.npz',d/'skin-color.png',.4028777)
+            send('stones',Path(temp)/'stones.npz',skins/'crystal-jet/floaters/crystal-color.png',.4028777,1,256)
+            send('chip',Path(temp)/'chip.npz',None,0,1/16.83,8)
+    install(skin+'.lua')
