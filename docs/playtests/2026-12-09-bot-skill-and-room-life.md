@@ -17,3 +17,6 @@
   Cardboard Tank too strong, or aces not hard enough for a strong player).
 - Room life pass 1 stays as built ([decision](../decisions/2026-12-08-room-liveliness.md)); pass 2 (doodling, drawing,
   reactions) is next.
+- **Room life pass 2**, later on 2026-12-09, in his own Play with Dev > Room > Show a move (drawing and doodling on a
+  sheet on the lap with a jumbo pencil, the fist pump, the slump): "looks good lets move on". It stays as built; the
+  desk was dropped for the lap on his pick ([decision](../decisions/2026-12-08-room-liveliness.md)).

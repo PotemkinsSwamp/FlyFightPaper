@@ -5,7 +5,7 @@
 layer, the fidgets, looking around and watching their own plane. **Alan in his own Play, 2026-12-09: "looks good"**
 ([playtest](../playtests/2026-12-09-bot-skill-and-room-life.md)). The hand tap is on the leg (the sitting pose hangs the
 hands at the sides; the desk comes with doodling). The frame-rate cost was not measured cleanly (his game was running
-beside the test copy). **Pass 2 built 2026-12-09 on Alan's go**, seen in my own Play, not yet by Alan: the fist pump and the slump
+beside the test copy). **Pass 2 built 2026-12-09 on Alan's go; Alan the same day: "looks good lets move on":** the fist pump and the slump
 (a third of a second after a fold, cutting into whatever the kid was doing), and doodling and drawing **on the lap,
 not the desk** (Alan's pick, 2026-12-09: "on the lap"). The desk did not fit the room, measured in Play: its edge is
 about 65 studs in front of a kid's shoulder and a typical arm is 46, so the hand only lands with a 45-degree lean, and
