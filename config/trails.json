@@ -189,9 +189,9 @@
       ]
     },
     "spray_paint": {
+      "effect": "paint",
       "pieces": [
-        {"model": "soft", "look": "soft", "rate": 85, "life": [0.8, 1.0], "size": [2.0, 3.2], "shrink": 1.6, "vanish": 0.5, "spread": 0.7, "drift": 0.8, "spin": 30, "colors": [[255, 60, 120], [40, 200, 255], [255, 210, 40], [120, 240, 90], [170, 80, 255]]},
-        {"model": "droplet", "look": "matte", "align": true, "rate": 30, "life": [0.5, 0.9], "size": [0.15, 0.4], "shrink": 0.5, "spread": 0.8, "drift": 1.0, "rise": -11, "spin": 0, "colors": [[255, 60, 120], [40, 200, 255], [255, 210, 40], [120, 240, 90], [170, 80, 255]]}
+        {"model": "droplet", "look": "bright", "align": true, "paint": true, "rate": 17, "life": [0.34, 0.58], "travel": 0.24, "size": [0.25, 0.60], "shrink": 0.4, "spread": 0.36, "drift": 0.26, "rise": -1.9, "spin": 0, "colors": [[255, 37, 63], [216, 23, 154], [140, 55, 245], [36, 237, 163], [27, 117, 255]]}
       ]
     },
     "map_path": {

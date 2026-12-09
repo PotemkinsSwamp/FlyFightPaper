@@ -293,6 +293,55 @@ local function foamMask(service)
 	return image
 end
 
+-- A fine spray thins to isolated flecks at the sides. Reuse the same
+-- seamless alpha mask across colours, with different offsets per band.
+local paintImage
+local function paintMask(service)
+	if paintImage then return paintImage end
+	local size = Vector2.new(128, 512)
+	local image = service:CreateEditableImage({Size = size})
+	if not image then return nil end
+	local pixels = buffer.create(size.X * size.Y * 4)
+	buffer.fill(pixels, 0, 255)
+	local random = Random.new(73)
+	for y = 0, size.Y - 1 do
+		for x = 0, size.X - 1 do
+			local core = 1 - smooth(math.abs((x + 0.5)/64 - 1))
+			local grain = random:NextNumber()
+			local alpha = if grain < 0.09 + core * 0.48 then 1 else core * 0.36 * grain
+			buffer.writeu8(pixels, 4*(y*size.X+x)+3, math.floor(255*alpha))
+		end
+	end
+	image:WritePixelsBuffer(Vector2.zero, size, pixels)
+	paintImage = image
+	return image
+end
+
+function Effects.paintWidth(age)
+	local k = math.clamp(age / DURATION, 0, 1)
+	return 0.33 + 1.65 * (1 - (1-k)^3) + 0.36*k
+end
+
+local function paintSection(s, i, frame, k, now, width, fade)
+	for layer, rows in s.slices do
+		local row = rows[i]
+		local band = math.ceil(layer / 2)
+		local lane = 2 * (band-1) / (#s.palette-1) - 1
+		local tilt = if layer % 2 == 0 then 0.84 else -0.84
+		local wave = 0.08 * math.sin(13*k - 2*now + band)
+		for j = 1, #profile do
+			local u = (j-5)/4
+			local x = lane + 0.54*u
+			local y = wave + u*tilt*0.58 + 0.07*math.sin(18*k + band + u*2 - now*3)
+			s.mesh:SetPosition(row[j], frame * Vector3.new(width*x, width*y, 0))
+			s.mesh:SetColorAlpha(row.tint[j], fade * (1-u^4) * 0.91)
+			if s.mask then
+				s.mesh:SetUV(row.uv[j], Vector2.new(0.5 + 0.49*u, 6*k - (now*1.8 % 1) + 0.13*layer))
+			end
+		end
+	end
+end
+
 local function buildSurface(s, first, last, foam)
 	local service = game:GetService("AssetService")
 	local mesh = assert(service:CreateEditableMesh(), "No editable mesh memory")
@@ -302,9 +351,12 @@ local function buildSurface(s, first, last, foam)
 		if ok then s.mask = mask end
 	else
 		s.mesh = mesh
+		if s.palette then
+			local ok, mask = pcall(paintMask, service)
+			if ok then s.mask = mask end
+		end
 	end
-	-- Intersecting longitudinal slices fill the wake in 3D. Interpolate opacity
-	-- across every slice down to zero on both sides, so no shell has a hard edge.
+	-- Each continuous surface has its own colour and opacity across the wake.
 	for layer = first, last do
 		local rows = {}
 		s.slices[layer] = rows
@@ -312,18 +364,23 @@ local function buildSurface(s, first, last, foam)
 			local row = { tint = {}, uv = {} }
 			rows[i] = row
 			for j, weight in profile do
-				local tint = if s.kind == "blossom" then rose:Lerp(blush, weight):Lerp(WHITE, smooth(i / STATIONS / 0.78)) else honey:Lerp(sun, weight)
+				local tint = honey:Lerp(sun, weight)
+				if s.palette then
+					tint = s.palette[math.ceil(layer / 2)]
+				elseif s.kind == "blossom" then
+					tint = rose:Lerp(blush, weight):Lerp(WHITE, smooth(i / STATIONS / 0.78))
+				end
 				row.tint[j] = mesh:AddColor(tint, 0)
 				row[j] = mesh:AddVertex(Vector3.new(j - 5, layer, i))
-				if foam and s.mask then row.uv[j] = mesh:AddUV(Vector2.new(0.05, 0.5)) end
+				if (foam or s.palette) and s.mask then row.uv[j] = mesh:AddUV(Vector2.new(0.05, 0.5)) end
 				local prev = rows[i - 1]
 				if prev and j > 1 then
 					local f = mesh:AddTriangle(prev[j-1], prev[j], row[j])
 					mesh:SetFaceColors(f, {prev.tint[j-1], prev.tint[j], row.tint[j]})
-					if foam and s.mask then mesh:SetFaceUVs(f, {prev.uv[j-1], prev.uv[j], row.uv[j]}) end
+					if (foam or s.palette) and s.mask then mesh:SetFaceUVs(f, {prev.uv[j-1], prev.uv[j], row.uv[j]}) end
 					f = mesh:AddTriangle(prev[j-1], row[j], row[j-1])
 					mesh:SetFaceColors(f, {prev.tint[j-1], row.tint[j], row.tint[j-1]})
-					if foam and s.mask then mesh:SetFaceUVs(f, {prev.uv[j-1], row.uv[j], row.uv[j-1]}) end
+					if (foam or s.palette) and s.mask then mesh:SetFaceUVs(f, {prev.uv[j-1], row.uv[j], row.uv[j-1]}) end
 				end
 			end
 		end
@@ -342,6 +399,10 @@ local function buildSurface(s, first, last, foam)
 		part.Color = Color3.fromRGB(180, 189, 193)
 		s.foam = part
 	else
+		if s.palette then
+			part.Name, part.Material, part.Transparency = "PaintMist", Enum.Material.SmoothPlastic, 0.03
+			if s.mask then part.TextureContent = Content.fromObject(s.mask) end
+		end
 		s.volume = part
 	end
 	part.Parent = s.anchor
@@ -353,7 +414,7 @@ local function buildVolume(s)
 		buildSurface(s, 4, 6, true)
 		if s.anchor.Parent then buildSurface(s, 1, 3, false) end
 	else
-		buildSurface(s, 1, PLANES, false)
+		buildSurface(s, 1, if s.palette then #s.palette * 2 else PLANES, false)
 	end
 end
 
@@ -365,6 +426,7 @@ function Effects.wakePoint(s, now, age)
 		local lift = 0.16 * math.sin(22 * k - 4 * now) - 1.25 * k * k
 		return f.Position + f.UpVector * lift, f, growth
 	end
+	if s.palette then return f.Position, f, growth end
 	if s.kind == "blossom" then
 		local k = age / DURATION
 		local sway = 1.15 * k * math.sin(2.1 * now - 6 * k)
@@ -427,7 +489,7 @@ local function volume(s, now, frame)
 	end
 	if s.volume then s.volume.CFrame = frame end
 	if s.foam then s.foam.CFrame = frame end
-	local last, width, opacity
+	local last, width, opacity, previousRight
 	for i = 0, STATIONS do
 		local age = duration * i / STATIONS
 		local k = age / DURATION
@@ -435,16 +497,21 @@ local function volume(s, now, frame)
 		local radius = growth * (0.32 + 1.17 * smooth(k * 5) + 1.52 * k)
 		if s.kind == "sea" then radius = growth * (0.62 + 0.93 * smooth(k * 6) + 0.56 * k) end
 		if s.kind == "blossom" then radius = growth * (0.45 + 1.47 * smooth(k * 5) + 1.65 * k) end
+		if s.palette then radius = Effects.paintWidth(age)*growth end
 		local fade = ((1 - k) ^ 1.35) * (1 - smooth((i / STATIONS - 0.88) / 0.12))
 		-- Dissolve before the chase camera flies inside the wake.
 		if eye then
 			local near = smooth(((centre - eye).Magnitude - 4) / 12)
 			-- Preserve the first few studs when inspecting the exhaust up close.
-			if s.kind == "blossom" then near = math.max(near, 1 - smooth(k / 0.14)) end
+			if s.kind == "blossom" or s.palette then near = math.max(near, 1 - smooth(k / 0.14)) end
 			fade *= near
 		end
 		if s.volume then
 			local localFrame = frame:ToObjectSpace(CFrame.new(centre) * f.Rotation)
+			if s.palette then
+				paintSection(s, i, localFrame, k, now, radius, fade)
+				continue
+			end
 			if s.kind == "sea" then
 				waterSection(s, i, localFrame, k, now, radius, fade)
 				continue
@@ -468,13 +535,19 @@ local function volume(s, now, frame)
 					s.mesh:SetPosition(row[j], localFrame * (offset + direction * ((j - 5) / 4)))
 				end
 			end
+		elseif last and s.palette then
+			for band, q in s.lines[i] do
+				local lane = 2 * (band-1) / (#s.palette-1) - 1
+				stroke(q, last + previousRight*width*lane, centre + f.RightVector*radius*lane, width*0.5, radius*0.5, 0.5, 1-fade)
+				if q.beam then q.beam.Transparency = NumberSequence.new(1-opacity, 1-fade) end
+			end
 		elseif last then
 			-- Devices without editable mesh access still get a connected wake.
 			local q = s.lines[i]
 			stroke(q, last, centre, width, radius, 0.6, 1 - fade * 0.45)
 			if q.beam then q.beam.Transparency = NumberSequence.new(1 - opacity * 0.45, 1 - fade * 0.45) end
 		end
-		last, width, opacity = centre, radius, fade
+		last, width, opacity, previousRight = centre, radius, fade, f.RightVector
 	end
 end
 
@@ -487,12 +560,19 @@ local function startVolume(s)
 	if s.foamMesh then s.foamMesh:Destroy(); s.foamMesh = nil end
 	s.slices, s.lines = nil, {}
 	for i = 1, STATIONS do
+		if s.palette then
+			s.lines[i] = {}
+			for band, tint in s.palette do
+				s.lines[i][band] = makeBeam(s, "Paint", ColorSequence.new(tint), NumberSequence.new(1))
+			end
+			continue
+		end
 		local colors = if s.kind == "sea" then ColorSequence.new(sea, ocean) elseif s.kind == "blossom" then ColorSequence.new(blush:Lerp(WHITE, smooth((i-1)/STATIONS/0.78)), blush:Lerp(WHITE, smooth(i/STATIONS/0.78))) else ColorSequence.new(sun, honey)
 		s.lines[i] = makeBeam(s, s.kind, colors, NumberSequence.new(1))
 	end
 end
 
-function Effects.new(kind, folder, shapes, assets, now, previewSpeed)
+function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette)
 	local anchor = Instance.new("Part")
 	anchor.Name = "Trail-" .. kind
 	anchor.Anchored, anchor.CanCollide, anchor.CanTouch, anchor.CanQuery, anchor.CastShadow = true, false, false, false, false
@@ -501,7 +581,11 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed)
 		kind = kind, anchor = anchor, shapes = shapes, assets = assets, history = {}, start = now, phase = random:NextNumber(0, 2.36), previewSpeed = previewSpeed,
 		jaws = {}, spare = {}, sparks = {}, glints = {}, nextBurst = now + random:NextNumber(0, 0.52), nextLoad = now,
 	}
-	if kind == "pollen" or kind == "sea" or kind == "blossom" then task.spawn(startVolume, s) end
+	if palette then
+		s.palette = {}
+		for i, rgb in palette do s.palette[i] = Color3.fromRGB(rgb[1], rgb[2], rgb[3]) end
+	end
+	if kind == "pollen" or kind == "sea" or kind == "blossom" or s.palette then task.spawn(startVolume, s) end
 	return s
 end
 
@@ -510,7 +594,7 @@ function Effects.step(s, now, frame, growth)
 	if s.kind == "shark_jet" then jaws(s, now)
 	elseif s.kind == "grinding_sparks" then sparks(s, now)
 	elseif s.kind == "cloak" then cloak(s, now)
-	elseif s.kind == "pollen" or s.kind == "sea" or s.kind == "blossom" then volume(s, now, frame) end
+	elseif s.kind == "pollen" or s.kind == "sea" or s.kind == "blossom" or s.palette then volume(s, now, frame) end
 end
 
 function Effects.destroy(s)

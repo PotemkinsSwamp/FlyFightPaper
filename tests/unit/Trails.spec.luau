@@ -113,6 +113,28 @@ function Spec.run()
 		assert(part.Transparency == 1)
 		part:Destroy()
 	end)
+	test("Spray Paint matches drops to bands and returns the water texture on reuse", function()
+		local trail = Config.trails.spray_paint
+		assert(trail.effect == "paint" and #trail.pieces == 1)
+		local spec = trail.pieces[1]
+		local template = Instance.new("MeshPart")
+		template.TextureID = "rbxassetid://" .. Config.meshTextures.droplet
+		local part = template:Clone()
+		local shape = {part = template, unit = Vector3.one, long = "X"}
+		local q = PlaneTrails.newPiece(spec, part, shape, Vector3.zero, CFrame.identity, 0, 1)
+		assert(part.TextureID == "" and math.abs(q.lane) <= 1)
+		local index = math.round((q.lane + 1) * (#spec.colors - 1) / 2) + 1
+		local rgb = spec.colors[index]
+		assert(part.Color:ToHex() == Color3.fromRGB(rgb[1], rgb[2], rgb[3]):ToHex())
+		for _, water in Config.trails.coin_spray.pieces do
+			if water.model == "droplet" then
+				PlaneTrails.newPiece(water, part, shape, Vector3.zero, CFrame.identity, 0, 1)
+			end
+		end
+		assert(part.TextureID == template.TextureID)
+		part:Destroy()
+		template:Destroy()
+	end)
 	test("every trail row is one the game can draw", function()
 		local trails = 0
 		for id, trail in Config.trails do

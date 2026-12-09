@@ -40,7 +40,7 @@ local movers, frames = {}, {}
 
 -- The share of its full size a piece has at share k of its life: it grows out of the tail, then shrinks (or swells).
 function PlaneTrails.sizeAt(spec, k)
-	local grow = if spec.model == "coin" then 0.035 elseif spec.wind or spec.flutter then 0.045 elseif spec.model == "wavelet" then 0.055 else Config.grow_in
+	local grow = if spec.model == "coin" then 0.035 elseif spec.wind or spec.flutter or spec.paint then 0.045 elseif spec.model == "wavelet" then 0.055 else Config.grow_in
 	return math.min(k / grow, 1) * (1 + (spec.shrink - 1) * math.max(0, (k - grow) / (1 - grow)) ^ 1.5)
 end
 -- How much bigger a trail is at this speed against the build's own.
@@ -175,11 +175,20 @@ PlaneTrails.meshShapes = shapes
 function PlaneTrails.newPiece(spec, part, shape, at, frame, now, size)
 	local right, nose = frame.RightVector, frame.LookVector
 	part.Material = MATERIAL[spec.look]
-	part.Color = if spec.finish then WHITE else color(spec.colors[rng:NextInteger(1, #spec.colors)])
+	local tint = if spec.finish then 1 else rng:NextInteger(1, #spec.colors)
+	part.Color = if spec.finish then WHITE else color(spec.colors[tint])
+	if spec.model == "droplet" then
+		-- The water atlas hides paint colour. Restore it when a pooled drop returns to water.
+		local texture = if spec.paint then "" else shape.part.TextureID
+		if part.TextureID ~= texture then part.TextureID = texture end
+	end
 	part.Transparency, part.Reflectance = CLEAR[spec.look] or 0, SHINE[spec.look] or 0
 	local q = { part = part, model = spec.model, spec = spec, unit = shape.unit, born = now, life = PlaneTrails.lifetime(spec, rng:NextNumber(spec.life[1], spec.life[2])), at = at,
 		vel = rng:NextUnitVector() * rng:NextNumber(0, spec.drift or 0), shown = 0, right = right, nose = nose, seed = rng:NextNumber(0, 1000),
 		size = size } -- more small ones than big
+	if spec.paint then
+		q.lane = 2 * (tint - 1) / (#spec.colors - 1) - 1
+	end
 	if spec.sprayLift then q.vel += frame.UpVector * rng:NextNumber(spec.sprayLift[1], spec.sprayLift[2]) end
 	if spec.flutter then
 		q.turn = frame.Rotation
@@ -330,7 +339,7 @@ function PlaneTrails.exhaust(trail, appearance, skin, body, frame)
 			local length = outline.zT - outline.zN
 			-- The printed plane outlet sits at wing height under the fin.
 			-- Start just inside the lip so the plume meets the opening in turns.
-			if trail.effect == "blossom" and not shaped then
+			if (trail.effect == "blossom" or trail.effect == "paint") and not shaped then
 				return Vector3.new(0, outline.wy - length * 0.0025, outline.zT - length * 0.012)
 			end
 			offset = if matches then Vector3.new(0, outline.wy + length * trail.tail[1], (outline.zT + outline.zN) / 2 + length * trail.tail[2])
@@ -342,7 +351,7 @@ end
 
 local function tailOffset(w, plane, root, now)
 	local trail = w.trail
-	if not trail.tail and trail.effect ~= "blossom" then return Vector3.new(0, 0, root.Size.Z / 2) end
+	if not trail.tail and trail.effect ~= "blossom" and trail.effect ~= "paint" then return Vector3.new(0, 0, root.Size.Z / 2) end
 	-- Refit after the build or skin changes, and retry briefly if the appearance is still streaming in.
 	if w.measureAt and now < w.measureAt then return w.offset end
 	local appearance = plane:FindFirstChild("Appearance")
@@ -373,7 +382,11 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 	-- Slow pieces follow the recorded turns. On landing they drift from their last positions.
 	if q.wake and q.wake.anchor.Parent then
 		local centre, frame = Legendary.wakePoint(q.wake, now, age * spec.travel)
-		if spec.flutter then
+		if spec.paint then
+			local width = Legendary.paintWidth(age * spec.travel)
+			q.turn = frame.Rotation * CFrame.Angles(0, -math.pi/2, 0) * CFrame.Angles(0, 0, -0.25 - 0.65*k)
+			q.at = centre + frame:VectorToWorldSpace(q.offset + Vector3.new(q.lane * width * (1 + 0.7*k), 0, 0))
+		elseif spec.flutter then
 			q.turn = frame.Rotation
 			local wave = q.seed + age * q.spin * 3
 			local sway = Vector3.new(0.48 * math.sin(wave), 0.19 * math.sin(2 * wave), 0)
@@ -434,6 +447,7 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 	else
 		turn = q.turn or (q.lean and CFrame.Angles(0, q.start + q.spin * age, 0) * q.lean) or CFrame.fromAxisAngle(q.axis, q.start + q.spin * age)
 	end
+	if spec.paint then q.part.Transparency = wakeTransparency(q, at, eye, k, 0.25) end
 	if spec.finish and spec.vanish and k > 1 - spec.vanish then
 		q.part.Transparency = (k - 1 + spec.vanish) / spec.vanish
 	end
@@ -464,7 +478,7 @@ local function step(dt)
 			end
 			if w.last then emit(w, root, tail, dt, eye, focalPixels) end
 			if w.trail.effect then
-				w.effect = w.effect or Legendary.new(w.trail.effect, folder, shapes, Root:FindFirstChild("Assets"), now)
+				w.effect = w.effect or Legendary.new(w.trail.effect, folder, shapes, Root:FindFirstChild("Assets"), now, nil, w.trail.effect == "paint" and w.trail.pieces[1].colors or nil)
 				Legendary.step(w.effect, now, CFrame.new(tail) * root.CFrame.Rotation, w.g)
 			end
 			w.last = tail

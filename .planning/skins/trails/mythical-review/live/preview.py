@@ -63,12 +63,14 @@ end
 return "OK" """)
 
 skins=root/'.planning/skins'
-if skin not in models and skin!='cherry':
-    raise SystemExit('Choose pixel, ufo, crystal, phantom, mech, bee, pirate or cherry')
+prints={'cherry':('cherry_blossom','cherry_petals'),'graffiti':('graffiti','spray_paint')}
+if skin not in models and skin not in prints:
+    raise SystemExit('Choose pixel, ufo, crystal, phantom, mech, bee, pirate, cherry or graffiti')
 lu((here/'solo.lua').read_text(), 'Server')
 lu('if _G.PXTest and _G.PXTest.stop then _G.PXTest.stop() end; _G.PXTest={};return "OK"')
-if skin=='cherry':
-    lu('_G.PXTest.trail="cherry_petals";_G.PXTest.print="cherry_blossom";return "OK"')
+if skin in prints:
+    picture,trail=prints[skin]
+    lu('_G.PXTest.trail="'+trail+'";_G.PXTest.print="'+picture+'";return "OK"')
     load_trail()
     install('review_skin.lua')
 elif skin in ('pixel','ufo'):

@@ -18,10 +18,12 @@ Alan also approved the [Pirate cloth motion](pirate-cloth.png). The launcher rea
 
 Alan approved Cherry Blossom on 2026-12-09. See the [player view](cherry-chase.png) and [side view](cherry-side.png). The game draws the existing moving print. Cherry Petals uses the uploaded petal mesh and the shared trail renderer. Compare the [concept](../../concepts/cherry_petals.png).
 
+Graffiti is awaiting review in the [player view](graffiti-chase.png) and [detail](graffiti-detail.png). The game draws the original moving print and the uploaded droplet shape. The five spray colours follow the [concept](../../concepts/spray_paint.png). Each drop takes the colour of its band.
+
 ## Repeat in Studio
 
 Start private solo Play in FlyFightPaper. The preview launcher removes bots and stops replacements in this Play session only. Stop Play to restore normal matches. From the repo root run
 `python .planning/skins/trails/mythical-review/live/preview.py ufo STUDIO_ID`
-using the current FlyFightPaper Studio ID. Substitute pixel for Pixel Burst, crystal for Shard Dust, phantom for Spirit Wake, mech for Steam Bolts, bee for Pollen Bloom, pirate for Coin Spray or cherry for Cherry Petals. Crystal, Phantom, Mech, Bumblebee and Pirate also need Blender to read their original assets. Requires the project Studio bridge, NumPy and Pillow. Launch normally. J cycles player, close and side views, plus a rigging close-up for Pirate. F7 toggles the existing Studio autopilot.
+using the current FlyFightPaper Studio ID. Substitute pixel for Pixel Burst, crystal for Shard Dust, phantom for Spirit Wake, mech for Steam Bolts, bee for Pollen Bloom, pirate for Coin Spray, cherry for Cherry Petals or graffiti for Spray Paint. Crystal, Phantom, Mech, Bumblebee and Pirate also need Blender to read their original assets. Requires the project Studio bridge, NumPy and Pillow. Launch normally. J cycles player, close and side views, plus a rigging close-up for Pirate. F7 toggles the existing Studio autopilot.
 
 Only the local Play client changes. Stop clears the preview. These studies use the real skin mesh and colour map with approximate lighting, without the production material maps. They have no inventory integration or multiplayer performance sign-off. cow.json lists each Roblox block by name, colour, centre, size and rotations around Z and X in degrees. One cow width is 32 units. Check visibility, especially through the beam, before production.
