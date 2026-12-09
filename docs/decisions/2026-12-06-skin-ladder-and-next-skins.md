@@ -575,6 +575,16 @@
 - **The Crane's gun picture is not accepted (Alan, 2026-12-09):** "the concept image is really poor for the origami
   crane." The flowers were his yes in words; what was poor is not yet said. He wants to plan the remaining guns in
   conversation while Codex builds the hatchling.
+- **The Crane's flowers hang on folded paper stems; shots leave from the themed gun (Alan, 2026-12-09).** What was
+  poor: the picture hung the flowers from an underflap the real Crane does not have ("It needs to be attached to the
+  wing in some method"), and "the bloom needs to be facing forward, because that's where the projectile will come
+  from." Of three ways offered (folded stem, paper pocket, washi tape) he picked the **folded paper stem**: a small
+  foot glued flat under the wing, a stem that drops and bends forward, the bloom facing ahead. Then a yes to the whole
+  plan: four origami cherry blossoms (five notched petals, like the wing print), inner pair near the body, outer pair
+  about halfway out; the back of each flower designed (folded sepals, white edge line); bud, half open, full bloom by
+  the weapon's weight. This also settles the open rule for every themed gun: **shots leave from the themed gun's
+  spot** (the bloom's centre, the hatchling), not from where the plane's guns sit today. Picture prompt he pastes:
+  `.planning/skins/crane/gun/codex-blossom-prompt.md`.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
