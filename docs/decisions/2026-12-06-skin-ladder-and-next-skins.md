@@ -739,12 +739,12 @@
   explosion." This replaces "bud, half open, full bloom by the weapon's weight". His yes ("Yes, rebuild it") to the
   corrected beats: the flower is a closed bud at rest, opens bud, half, full as it fires (the three approved models
   shown in turn), stays open while firing and folds back half a second after; the weapon's weight shows as the flower's
-  size (Claude's numbers: 0.7, 0.85, 1); the hangar's pictures show it open. The shot has no gold or orange: five
+  size (Claude's numbers: 0.5, 0.75, 1; first 0.7, 0.85, 1, which he could not tell apart: "when I put a large weapon it doesn't make the flower bigger"); the hangar's pictures show it open. The shot has no gold or orange: five
   small petals flick out of the flower in place of the glow ball, the petal is pale blue-white with three deep-blue
   petals behind it and a small blue-white glint, the burst and the hit are blue and white petals. One change from the
   beats, Claude's, his to reverse: the beats said "tiny" flecks, but tiny ones left the shot invisible in flight (seen
   on film), so they are paper slivers about a third of a stud long in white and the Crane's blues, not lit. Built in
-  the FlightTest copy; **the second try is not yet flown by Alan**.
+  the FlightTest copy. **Alan flew the second try: "its good except when I put a large weapon it doesn't make the flower bigger"**; the size steps were widened the same day.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

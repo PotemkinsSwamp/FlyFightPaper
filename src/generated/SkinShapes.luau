@@ -822,11 +822,11 @@ return JSONTypes.map({
                     }),
                 }),
                 ["opens"] = JSONTypes.map({
-                    ["_comment"] = "The flower is open whenever it shoots (Alan 2026-12-09, replacing 'bud, half open, full bloom by the weapon's weight'): a closed bud at rest, it opens through these models, in this order, as it fires (src/client/MythicalMotion.luau) and the shot leaves from the open one's muzzle. scale: the weapon's weight now shows as the flower's size, every stage alike (Claude's numbers, his to change; the heavy bloom is the size it always was).",
+                    ["_comment"] = "The flower is open whenever it shoots (Alan 2026-12-09, replacing 'bud, half open, full bloom by the weapon's weight'): a closed bud at rest, it opens through these models, in this order, as it fires (src/client/MythicalMotion.luau) and the shot leaves from the open one's muzzle. scale: the weapon's weight now shows as the flower's size, every stage alike (Claude's numbers, his to change; the heavy bloom is the size it always was, the biggest that clears the wing and its neighbour, so the lighter ones step down from it; 0.7 and 0.85 were too close to tell apart, Alan: 'it doesn't make the flower bigger').",
                     ["scale"] = JSONTypes.map({
                         ["heavy"] = 1.0,
-                        ["light"] = 0.7,
-                        ["medium"] = 0.85,
+                        ["light"] = 0.5,
+                        ["medium"] = 0.75,
                     }),
                     ["stages"] = JSONTypes.array({
                         [1] = "light",
