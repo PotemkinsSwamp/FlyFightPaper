@@ -1,13 +1,14 @@
--- Rocket Smoke prototype v2 (test copy only): on the player's own plane, and on a harmless dummy plane flying a
--- rounded square ahead of them, so the trail can be seen from your own seat and from behind.
--- v2 (approved beats, 2026-12-09): longer brighter fire with a nozzle glow; thin wispy see-through smoke; three thin
+-- Rocket Smoke prototype v2 (test copy only): on the player's own plane, and on a harmless dummy plane flying a loop
+-- round the whole town over the rooftops, so the trail can be seen from your own seat and from behind.
+-- v2 (approved beats, 2026-12-09): longer brighter fire with a nozzle glow; a thick white plume off the flame (Alan after flying v2:
+-- "that thick white plumage"; it fades next to your camera and goes see-through for chasers); three thin
 -- vapor rings with a faint rainbow edge on a loop; a vapor cone flashes round the plane on the third boom; your own
 -- rings and cone stay faint. Fair play: anything between a camera and another plane goes see-through.
 -- Needs game.ReplicatedStorage.RS_RingA (free Creator Store ring 471124085, a thin round tube). The vapor cone is an
 -- open bell made in code: every free Creator Store cone has a closed base that would cap the plane from behind.
 if _G.RocketStop then _G.RocketStop() end
 local RS = game:GetService("RunService")
-local R = game.ReplicatedStorage.FlyFightPaper
+local R = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Aircraft = require(R.Shared.Aircraft)
 local Catalog = require(R.Shared.Catalog).new(require(R.Generated.Catalog), require(R.Generated.Gameplay))
 local RING = game.ReplicatedStorage:WaitForChild("RS_RingA"):FindFirstChildWhichIsA("MeshPart", true)
@@ -32,7 +33,7 @@ local function lerpc(a, b, t) return a:Lerp(b, math.clamp(t, 0, 1)) end
 local WHITE_HOT, YELLOW, ORANGE = Color3.fromRGB(255, 252, 235), Color3.fromRGB(255, 220, 100), Color3.fromRGB(255, 120, 25)
 local VAPOR = Color3.fromRGB(240, 246, 255)
 local WARM_EDGE, COOL_EDGE = Color3.fromRGB(255, 170, 200), Color3.fromRGB(150, 225, 255)
-local WARM, SMOKE = Color3.fromRGB(255, 210, 160), Color3.fromRGB(235, 236, 240)
+local WARM, SMOKE = Color3.fromRGB(255, 214, 170), Color3.fromRGB(250, 250, 252)
 local spareBalls, spareRings = {}, {}
 local function puff() return table.remove(spareBalls) or ball() end
 local function releaseBall(b) b.Material = Enum.Material.SmoothPlastic; b.CFrame = FAR; table.insert(spareBalls, b) end
@@ -146,15 +147,15 @@ local function newTrail(other) -- other: it belongs to someone else's plane (ful
 			local birth = tail + back * flen * flick * 0.92
 			if T.last and (birth - T.last).Magnitude < 60 then
 				local shift = birth - T.last
-				T.owed += shift.Magnitude * p("puffsPerStud", 3)
+				T.owed += shift.Magnitude * p("puffsPerStud", 2.2)
 				while T.owed >= 1 do
 					T.owed -= 1
 					local t = rng:NextNumber()
 					local side = rng:NextUnitVector(); side = (side - fwd * side:Dot(fwd))
 					local big = rng:NextNumber(0.6, 1.3)
 					table.insert(T.puffs, { b = puff(), at = T.last + shift * t + side * 0.3, born = clock - dt * (1 - t),
-						out = side * p("swell", 3.5) * rng:NextNumber(0.3, 1),
-						life = rng:NextNumber(0.8, 1) * p("puffLife", 1.3), s0 = big * p("puffStart", 0.5), s1 = big * p("puffEnd", 2.0),
+						out = side * p("swell", 5) * rng:NextNumber(0.3, 1),
+						life = rng:NextNumber(0.8, 1) * p("puffLife", 1.3), s0 = big * p("puffStart", 1.6), s1 = big * p("puffEnd", 6.5),
 						drift = rng:NextUnitVector() * 1.2 })
 				end
 			end
@@ -197,8 +198,9 @@ local function newTrail(other) -- other: it belongs to someone else's plane (ful
 				q.b.Material = if hot then Enum.Material.Neon else Enum.Material.SmoothPlastic
 				q.b.Color = if hot then lerpc(Color3.fromRGB(255, 200, 110), WARM, k / p("hotShare", 0.04)) else lerpc(WARM, SMOKE, k / 0.25)
 				local at = q.at + q.drift * (clock - q.born) + q.out * k ^ 0.8
-				local tr = p("smokeClear", 0.7) + (1 - p("smokeClear", 0.7)) * k ^ 1.2
+				local tr = p("smokeClear", 0.08) + (1 - p("smokeClear", 0.08)) * k ^ 2.2
 				if hot then tr = 0.35 end
+				tr = math.max(tr, 1 - math.clamp(((eye - at).Magnitude - size / 2 - 4) / 10, 0, 1)) -- fades right next to the camera
 				q.b.Transparency = clearBall(T.other, eye, target, SPAN, at, size / 2, tr)
 				q.b.CFrame = CFrame.new(at)
 			end
@@ -241,6 +243,25 @@ local function measure(model, cf)
 	return Vector3.new(0, rel.Position.Y, rel.Position.Z + LEN / 2), LEN, SPAN
 end
 
+-- Your plane, from the parts actually with it: while you launch, the game shows your plane on the desk for a moment,
+-- and measuring that put the fire 900 studs away (Alan's first flight of v2).
+local function measureNear(plane, cf)
+	local lo, hi
+	for _, d in (plane:FindFirstChild("Appearance") or plane):GetDescendants() do
+		if d:IsA("BasePart") and (d.Position - cf.Position).Magnitude < 40 then
+			local rc, h = cf:ToObjectSpace(d.CFrame), d.Size / 2
+			local e = Vector3.new(
+				math.abs(rc.XVector.X) * h.X + math.abs(rc.YVector.X) * h.Y + math.abs(rc.ZVector.X) * h.Z,
+				math.abs(rc.XVector.Y) * h.X + math.abs(rc.YVector.Y) * h.Y + math.abs(rc.ZVector.Y) * h.Z,
+				math.abs(rc.XVector.Z) * h.X + math.abs(rc.YVector.Z) * h.Y + math.abs(rc.ZVector.Z) * h.Z)
+			lo = if lo then lo:Min(rc.Position - e) else rc.Position - e
+			hi = if hi then hi:Max(rc.Position + e) else rc.Position + e
+		end
+	end
+	if not lo then return nil end
+	return Vector3.new(0, (lo.Y + hi.Y) / 2, hi.Z), hi.Z - lo.Z, hi.X - lo.X
+end
+
 -- The dummy: a plain plane flying a rounded square, never fighting (it is not one of the game's planes).
 local dummy = Instance.new("Model"); dummy.Name = "TrailDummy"; dummy.Parent = folder
 local droot = Instance.new("Part"); droot.Name = "Root"; droot.Anchored = true; droot.CanCollide = false; droot.CanQuery = false; droot.Transparency = 1
@@ -249,22 +270,80 @@ Aircraft.build(dummy, Catalog:starterLoadout(), Catalog, true)
 for _, d in dummy:GetDescendants() do if d:IsA("BasePart") then d.CanQuery = false; d.CanTouch = false end end
 local dTail, dLen, dSpan = measure(dummy, droot.CFrame)
 dummy:PivotTo(FAR)
-local path, total -- points of a rounded square, and its length
-local function makePath(centre)
-	local half, Rr = p("square", 130), p("corner", 45)
-	path = {}
-	local corners = { Vector3.new(half - Rr, 0, half - Rr), Vector3.new(-(half - Rr), 0, half - Rr), Vector3.new(-(half - Rr), 0, -(half - Rr)), Vector3.new(half - Rr, 0, -(half - Rr)) }
-	for c = 1, 4 do
+-- The dummy's route: one big rounded loop round the whole town, at the lowest height that clears every building
+-- under it (measured), climbing before a building and coming down gently after it. Built once, a few points a frame.
+local path, total, arcAt -- points of the loop (closed), its length, and the distance along it at each point
+local function buildLoop()
+	local hx, hz, rc, stepLen = p("loopX", 820), p("loopZ", 540), p("loopCorner", 220), 12
+	local flat = {}
+	local corners = { Vector2.new(hx - rc, hz - rc), Vector2.new(-(hx - rc), hz - rc), Vector2.new(-(hx - rc), -(hz - rc)), Vector2.new(hx - rc, -(hz - rc)) }
+	for c = 1, 4 do -- each corner arc, then the straight side to the next corner
 		local a0 = (c - 1) * math.pi / 2
-		for i = 0, 12 do
-			local a = a0 + i / 12 * math.pi / 2
-			table.insert(path, centre + corners[c] + Vector3.new(math.cos(a), 0, math.sin(a)) * Rr)
+		for i = 0, 17 do
+			local a = a0 + i / 18 * math.pi / 2
+			table.insert(flat, corners[c] + Vector2.new(math.cos(a), math.sin(a)) * rc)
 		end
+		local from = corners[c] + Vector2.new(math.cos(a0 + math.pi / 2), math.sin(a0 + math.pi / 2)) * rc
+		local nxt = corners[c % 4 + 1]
+		local a1 = c * math.pi / 2
+		local to = nxt + Vector2.new(math.cos(a1), math.sin(a1)) * rc
+		local n = math.max(1, math.floor((to - from).Magnitude / stepLen))
+		for i = 0, n - 1 do table.insert(flat, from:Lerp(to, i / n)) end
 	end
-	table.insert(path, path[1])
-	total = 0
-	for i = 2, #path do total += (path[i] - path[i - 1]).Magnitude end
+	local prm = OverlapParams.new(); prm.FilterType = Enum.RaycastFilterType.Exclude
+	prm.FilterDescendantsInstances = { folder, workspace:FindFirstChild("Planes"), workspace:FindFirstChild("SpeedPickups") }
+	local box = Vector3.new(34, 28, 34) -- the dummy plus room to spare
+	local function clear(at)
+		for _, part in workspace:GetPartBoundsInBox(CFrame.new(at), box, prm) do
+			if part.Transparency < 0.9 then return false end
+		end
+		return true
+	end
+	local ys, minY, maxY = {}, p("loopMinY", 70), p("loopMaxY", 520)
+	for i, q in flat do
+		local y = minY
+		while y < maxY and not clear(Vector3.new(q.X, y, q.Y)) do y += 12 end
+		ys[i] = y + 4
+		if i % 12 == 0 then task.wait() end
+	end
+	local n, slope = #ys, 0.45 -- at most 0.45 studs up or down per stud along the loop
+	for _ = 1, 2 do
+		for i = 1, n do local j = (i - 2) % n + 1; ys[i] = math.max(ys[i], ys[j] - stepLen * slope) end
+		for i = n, 1, -1 do local j = i % n + 1; ys[i] = math.max(ys[i], ys[j] - stepLen * slope) end
+	end
+	local pts = {}
+	for i, q in flat do pts[i] = Vector3.new(q.X, ys[i], q.Y) end
+	-- Last check along every stretch between points (thin things like the monorail beam slip between samples):
+	-- lift any stretch that touches something, and its neighbours, until none does.
+	local function touches(a, b)
+		local m = math.ceil((b - a).Magnitude / 3)
+		for k = 0, m do
+			local at = a:Lerp(b, k / m)
+			for _, part in workspace:GetPartBoundsInBox(CFrame.lookAt(at, b + Vector3.new(0, 0.01, 0)), Vector3.new(20, 10, 20), prm) do
+				if part.Transparency < 0.9 then return true end
+			end
+		end
+		return false
+	end
+	for _ = 1, 10 do
+		local bad = 0
+		for i = 1, n do
+			if touches(pts[i], pts[i % n + 1]) then
+				bad += 1
+				for d = -3, 3 do local j = (i + d - 1) % n + 1; pts[j] += Vector3.new(0, 10 * (1 - math.abs(d) / 4), 0) end
+			end
+			if i % 30 == 0 then task.wait() end
+		end
+		if bad == 0 then break end
+	end
+	table.insert(pts, pts[1])
+	arcAt = { 0 }
+	for i = 2, #pts do arcAt[i] = arcAt[i - 1] + (pts[i] - pts[i - 1]).Magnitude end
+	total = arcAt[#pts]
+	path = pts
+	_G.RocketLoop = { points = #pts, length = total, lowest = math.min(table.unpack(ys)), highest = math.max(table.unpack(ys)) }
 end
+task.spawn(buildLoop)
 local function along(s)
 	s %= total
 	for i = 2, #path do
@@ -275,10 +354,15 @@ local function along(s)
 	end
 	return path[1], (path[2] - path[1]).Unit
 end
+local function aheadOf(pos) -- the distance along the loop of the point nearest pos
+	local best, at = math.huge, 0
+	for i, q in path do local d = (q - pos).Magnitude; if d < best then best, at = d, arcAt[i] end end
+	return at
+end
 
 local mine, theirs = newTrail(false), newTrail(true)
 local me = tostring(game.Players.LocalPlayer.UserId)
-local clock, s, measuredAt, myTail, myLen, mySpan = 0, 0, -1, Vector3.zero, 8, 8
+local clock, s, measuredAt, myTail, myLen, mySpan, placed, flewFor = 0, 0, -1, Vector3.zero, 8, 8, false, 0
 local conn
 conn = RS.RenderStepped:Connect(function(dt)
 	if P.paused then return end
@@ -290,15 +374,19 @@ conn = RS.RenderStepped:Connect(function(dt)
 	local flying = root and plane:GetAttribute("State") == "FLYING" and not plane:GetAttribute("InHand")
 	if flying and clock - measuredAt > 1 then
 		measuredAt = clock
-		myTail, myLen, mySpan = measure(plane:FindFirstChild("Appearance") or plane, root.CFrame)
+		local t, l, w = measureNear(plane, root.CFrame)
+		if t then myTail, myLen, mySpan = t, l, w end
 	end
+	_G.RocketMineState = plane and plane:GetAttribute("State")
 	mine.step(clock, dt, flying and root.CFrame or nil, myTail, myLen, mySpan, eye)
-	if flying and not path then -- the square starts just ahead of you, at your height
-		local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
-		makePath(root.Position + (if look.Magnitude > 0.1 then look.Unit else Vector3.xAxis) * (p("square", 130) + 40))
-	end
+	-- a second after each launch the dummy joins the loop at the point nearest you, a little ahead
+	flewFor = if flying then flewFor + dt else 0
+	if path and flewFor > 1 and not placed then placed = true; s = aheadOf(root.Position) + p("headStart", 90) end
+	if not flying then placed = false end
 	if path then
-		s += p("dummySpeed", 85) * dt
+		-- it waits for you: slower when you fall behind, its full speed when you are close
+		local gapTo = if flying and placed and _G.RocketDummyCf then (_G.RocketDummyCf.Position - root.Position).Magnitude else 0
+		s += p("dummySpeed", 85) * math.clamp(1.4 - gapTo / 250, 0.25, 1) * dt
 		local pos, dir = along(s)
 		local cf = CFrame.lookAlong(pos, dir)
 		local ahead = select(2, along(s + 20))
@@ -312,6 +400,5 @@ conn = RS.RenderStepped:Connect(function(dt)
 end)
 _G.RocketTrails = { mine = mine, theirs = theirs } -- theirs.other = false shows the dummy's trail as your own
 _G.RocketStop = function() conn:Disconnect(); folder:Destroy() end
-_G.RocketRestartSquare = function() path = nil end
-_G.RocketStartSquare = function(at) makePath(at) end
+_G.RocketRestart = function() placed = false end -- the dummy jumps back to just ahead of you
 return "ready"
