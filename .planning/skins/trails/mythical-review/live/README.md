@@ -4,7 +4,7 @@ Alan approved the Pixel Burst look in Play on 2026-12-09. Use pixel.lua for its 
 
 Alan approved Beam Rings in Play on 2026-12-09. The round 8 UFO leaves separate green rings, mist and specks. The [block cow](cow-chase.png) turns and draws closer over two seconds, then leaves one second of clear beam. The cow can lose contrast against pale scenery. The original concept is ../../mythical-concepts/beam_rings.png.
 
-Shard Dust is under review on its own. The normal chase view showed about 15 studs behind the outlet. The colour crosses from cyan to pink in the first 13.4 studs. Broad overlapping fields shift the transitions around the path. Each fragment uses actual painted triangles from the round 9 jet. Its colour stays with the chip as it turns. The body and all six hovering stones use their original artwork. Phantom waits for Crystal Jet approval.
+Shard Dust is under review on its own. The normal chase view showed about 15 studs behind the outlet. The blue and pink gradients wind around each other once every 7.85 studs. Glitter travels along those same curves. Only the loose glitter flashes. The fragments keep their painted highlights at reduced brightness. Each fragment uses actual painted triangles from the round 9 jet. Its colour stays with the chip as it turns. The body and all six hovering stones use their original artwork. Phantom waits for Crystal Jet approval.
 
 ## Repeat in Studio
 

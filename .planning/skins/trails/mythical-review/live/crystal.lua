@@ -74,7 +74,9 @@ local chips={}
 for i=1,164 do
  local o=p.chip.ship:Clone()
  o.CastShadow=false o.Transparency=1 o.Parent=folder
- chips[i]={o=o,size=o.Size,star=star(o)}
+ o.Color=rgb(201,204,222)
+ o.Reflectance=0
+ chips[i]={o=o,size=o.Size}
 end
 local glitter={}
 for i=1,140 do
@@ -91,7 +93,7 @@ end
 local function reset()
  clock=0 travel=0 table.clear(history)
  for _,row in mist do for k=1,5 do row[k].b.Enabled=false end end
- for _,v in chips do v.id=nil v.o.Transparency=1 v.star.Enabled=false end
+ for _,v in chips do v.id=nil v.o.Transparency=1 end
  for _,v in glitter do v.b.Enabled=false if v.star then v.star.Enabled=false end end
 end
 local key=game:GetService("UserInputService").InputBegan:Connect(function(i,processed)
@@ -117,58 +119,67 @@ local function path(d)
  local u=math.clamp((target-a.s)/math.max(.00001,b.s-a.s),0,1)
  return a.cf:Lerp(b.cf,u),clock-(a.t+(b.t-a.t)*u)
 end
-local function wave(d)
- return d*.68-clock*4.7+.55*math.sin(d*.32+clock*2.4)
+-- Two broad coloured lobes orbit the same centre. A soft outer layer
+-- shares each lobe's colour. Glitter follows the very same 3D curves.
+local function helix(d,side)
+ local a=d*.80-clock*1.85+side*math.pi
+ local width=.40+.60*smooth(d/4.8)
+ local offset=V(math.cos(a),math.sin(a),0)*(.84*width)
+ local cool=math.min(d*.52,10.3)
+ local warm=math.min(d*1.72,13.4)
+ local color=tint(side==0 and cool or warm)
+ return offset,color,width,a
 end
-local function aura(now)
- local eye=workspace.CurrentCamera.CFrame.Position
+local function aura()
+ local camera=workspace.CurrentCamera.CFrame
+ local eye=camera.Position
  for _,row in mist do
   local d=row.d
   local cf,age=path(d)
-  local a=wave(d)
-  local wide=.42+.58*smooth(d/6)
   local fade=age and (1-smooth((age-.58)/.42)) or 0
-  local color=tint(d)
+  if cf and (cf.Position-eye):Dot(camera.LookVector)<-3 then fade=0 end
+  if fade<.01 then
+   if row[1].b.Enabled then for k=1,5 do row[k].b.Enabled=false end end
+   continue
+  end
   for k=1,5 do
    local b,i=row[k].b,row[k].i
-   b.Enabled=fade>.01
-   if b.Enabled then
-    local core=k==1
-    local t=(k-2)*math.pi/2
-    local r=core and 0 or .48
-    local offset=V(math.cos(t)*r,math.sin(t)*r,0)*wide
-    local pos=cf:PointToWorldSpace(offset)
-    b.Parent.WorldPosition=pos+(pos-eye).Unit*1.25
-    local width=(core and 3.08 or 1.95)*wide*(d>18 and 1.16 or 1)
-    b.Size=UDim2.fromScale(width,width)
-    i.Rotation=math.deg(.24*a+t)
-    -- Shift the colour along the path, without drawing a helix over it.
-    local shift=2.25*math.cos(t-a*.65)*smooth(d/2)
-    i.ImageColor3=core and color or tint(d+shift)
-    i.ImageTransparency=1-fade*(core and .19 or .14)*(d>18 and 1.5 or 1)
-   end
+   local core,outer=k==1,k>3
+   local offset,color,wide,a=helix(d,k%2)
+   if core then offset=Vector3.zero color=tint(d) end
+   local pos=cf:PointToWorldSpace(offset)
+   b.Enabled=true
+   b.Parent.WorldPosition=pos+(pos-eye).Unit*(core and 1.8 or .72)
+   local width=(core and 2.65 or outer and 2.12 or 1.06)*wide*(d>18 and 1.22 or 1)
+   b.Size=UDim2.fromScale(width,width)
+   i.Rotation=math.deg(a*.29)
+   i.ImageColor3=color
+   local opacity=core and .10 or outer and .18 or .60
+   i.ImageTransparency=1-fade*opacity*(d>18 and 1.7 or 1)
   end
  end
  for j,v in glitter do
-  local d=(j*.173+clock*(7+j%5))%24
+  local d=(j*.173+clock*(4.4+(j%5)*.28))%24
   local cf=path(d)
-  local pulse=math.max(0,math.sin(j*31+clock*(5+j%8)))^2
-  v.b.Enabled=cf~=nil and pulse>.025
-  if v.star then v.star.Enabled=v.b.Enabled and pulse>.30 end
+  local pulse=.24+.76*(.5+.5*math.sin(j*31+clock*(4+j%5)))^3
+  pulse*=smooth(d/.55)*(1-smooth((d-20)/4))
+  v.b.Enabled=cf~=nil and pulse>.02
+  if v.star then v.star.Enabled=v.b.Enabled and pulse>.40 end
   if v.b.Enabled then
-   local t=j*2.4+wave(d)*.38
-   local r=(.26+1.28*((j*37)%101)/100)*(.38+.62*smooth(d/4))
-   local pos=cf:PointToWorldSpace(V(math.cos(t)*r,math.sin(t)*r,0))
-   v.b.Parent.WorldPosition=pos+(eye-pos).Unit*1.28
+   local offset,color,wide,a=helix(d,j%2)
+   local angle=j*2.4+a
+   local scatter=V(math.cos(angle),math.sin(angle),0)*wide*(.06+.36*((j*37)%101)/100)
+   local pos=cf:PointToWorldSpace(offset+scatter)
+   v.b.Parent.WorldPosition=pos+(eye-pos).Unit*.36
    if v.star then
     v.star.Parent.WorldPosition=v.b.Parent.WorldPosition
-    local span=.27*pulse
+    local span=.24*pulse
     v.star.Size=UDim2.fromScale(span,span)
    end
-   local w=.045+.085*pulse
+   local w=.085+.135*pulse
    v.b.Size=UDim2.fromScale(w,w)
-   v.i.ImageColor3=tint(d):Lerp(white,.78)
-   v.i.ImageTransparency=1-pulse
+   v.i.ImageColor3=color:Lerp(white,.86)
+   v.i.ImageTransparency=1-math.sqrt(pulse)
   end
  end
 end
@@ -187,8 +198,7 @@ local function fragments()
     v.radius=r:NextNumber(.40,1.22)
     v.spin=r:NextNumber(2,5)*(j%2==0 and 1 or -1)
     v.scale=r:NextNumber(.37,.72)
-    v.flash=r:NextNumber(2,14)
-   end
+    end
    local fade=smooth(d/.85)*(1-smooth((age-.62)/.38))*(j%2==0 and 1 or 1-smooth((d-16)/9))
    local r=v.radius*(.37+.63*smooth(d/4))
    local t=v.a+age*.61
@@ -196,17 +206,9 @@ local function fragments()
    local spin=v.spin*age
    v.o.CFrame=cf*C(pos)*A(v.a+spin,1.7*v.a+spin*.82,v.a*.47-spin*.5)
    v.o.Size=v.size*v.scale*(.56+.44*fade)
-   v.o.Color=white
    v.o.Transparency=1-fade
-   local pulse=1-smooth(math.abs(d-v.flash)/2.1)
-   v.star.Enabled=pulse>.06 and j%3~=0
-   if v.star.Enabled then
-    local w=.49*pulse
-    v.star.Size=UDim2.fromScale(w,w)
-    v.star.StudsOffset=V(.08,.08,1.2)
-   end
    if d<15 then count+=1 end
-  else v.o.Transparency=1 v.star.Enabled=false end
+  else v.o.Transparency=1 end
  end
  return count
 end
@@ -250,7 +252,7 @@ local function step(dt)
     cam.CFrame=C(mid+root.CFrame.RightVector*math.max(27,(aim-tail).Magnitude*.31)+V(0,16,0)+back*11,mid)
    end
   end
-  aura(now)
+  aura()
   count=fragments()
  elseif #history>0 then reset() end
  p.status={state=state,mode=mode,clock=clock,nearChips=count}
