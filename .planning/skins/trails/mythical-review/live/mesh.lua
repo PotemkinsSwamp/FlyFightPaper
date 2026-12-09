@@ -1,4 +1,4 @@
-local p=_G.PXTest
+local p=_G.PXTest.loading or _G.PXTest
 local a=game:GetService("AssetService")
 local data=buffer.fromstring(table.concat(p.chunks))
 local em=a:CreateEditableMesh()
@@ -20,9 +20,10 @@ for i=0,p.nt-1 do
  em:SetFaceNormals(face,{n,n,n})
  if i%500==0 then task.wait() end
 end
-local image=a:CreateEditableImage({Size=Vector2.new(1024,1024)})
-local pixels=buffer.create(4194304)
-buffer.copy(pixels,0,data,uv+24*p.nt,4194304)
+local side=p.side or 1024
+local image=a:CreateEditableImage({Size=Vector2.new(side,side)})
+local pixels=buffer.create(4*side*side)
+buffer.copy(pixels,0,data,uv+24*p.nt,4*side*side)
 image:WritePixelsBuffer(Vector2.zero,image.Size,pixels)
 p.chunks=nil
 p.em=em p.img=image

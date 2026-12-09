@@ -625,7 +625,7 @@
   peeling off). Trail cubes and chips must not look like the Pixel Invader's and Crystal Jet's shots. Preview
   prompt he pastes: `.planning/skins/trails/codex-mythical-trails-prompt.md` (adds a close-chaser shot with a
   pass mark of 75% of the skin visible, Claude's number).
-- **Pixel Burst passes in Play (Alan, 2026-12-09).** Replace the big single cubes above with separated mixed-colour groups that divide like cells and fade. Keep the fine cloud. The approved size and density are in `.planning/skins/trails/mythical-review/live/pixel.lua`. Beam Rings is up for review. Both are local previews.
+- **Pixel Burst passes in Play (Alan, 2026-12-09).** Replace the big single cubes above with separated mixed-colour groups that divide like cells and fade. Keep the fine cloud. The approved size and density are in `.planning/skins/trails/mythical-review/live/pixel.lua`. Beam Rings also passed in Play after the block cow was given a smooth two-second lift. Both are local previews. Review Crystal Jet alone before Phantom, then return to the other skins.
 - **Trail concept pictures first, then videos (Alan, 2026-12-09).** On the first videos: "for all of these, look quite
   awful"; they "need concept images ... in the middle of action". The other eleven trails' pictures
   (`.planning/skins/trails/concepts/`): "everything else is pretty good"; Tie-Dye "just looks like a rainbow", so it

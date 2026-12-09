@@ -4,7 +4,7 @@ from PIL import Image
 import base64, sys, subprocess, json, tempfile
 here=Path(__file__).resolve().parent
 skin,studio=sys.argv[1:3]
-model={'pixel':'pixel-invader/build/r03','ufo':'ufo/build/r08'}[skin]
+models={'pixel':'pixel-invader/build/r03','ufo':'ufo/build/r08','crystal':'crystal-jet/build/r09'}
 root=Path.cwd()
 def lu(code):
     with tempfile.TemporaryDirectory() as temp:
@@ -15,20 +15,50 @@ def lu(code):
         if result.strip().strip('"')!='OK':
             raise RuntimeError(result[:300])
 
-d=root/'.planning/skins'/model
-a=np.load(d/'mesh.npz')
-v=a['V'][:,[1,2,0]].copy()
-v[:,2]-=.5
-uv=a['uv'].copy();uv[:,:,1]=1-uv[:,:,1]
-raw=v.astype('<f4').tobytes()+a['T'].astype('<u2').tobytes()+uv.astype('<f4').tobytes()+Image.open(d/'skin-color.png').convert('RGBA').resize((1024,1024)).tobytes()
-lu('if _G.PXTest and _G.PXTest.stop then _G.PXTest.stop() end; _G.PXTest={chunks={},nv=%d,nt=%d};return "OK"'%(len(v),len(a['T'])))
-for i in range(0,len(raw),180000):
- data=base64.b64encode(raw[i:i+180000]).decode()
- lu('local d=game:GetService("EncodingService"):Base64Decode(buffer.fromstring("'+data+'"));table.insert(_G.PXTest.chunks,buffer.tostring(d));return "OK"')
- if i%1800000==0:print(i,flush=True)
-print('sent',len(raw))
-if skin=='ufo':
- lu('_G.PXTest.cow=game:GetService("HttpService"):JSONDecode([['+(here/'cow.json').read_text()+']]);return "OK"')
-for filename in ['mesh.lua',skin+'.lua']:
- lu('local function install()\n'+(here/filename).read_text()+'\nend; install();return "OK"')
+def install(name):
+    lu('local function install()\n'+(here/name).read_text()+'\nend; install();return "OK"')
 
+def send(key,path,texture,centre=.5,scale=1,side=1024):
+    a=np.load(path)
+    v=a['V'][:,[1,2,0]].copy()*scale
+    v[:,2]-=centre
+    uv=a['uv'].copy()
+    if key=='chip':
+        # Each pair wraps the two faces of one broken edge. Use real painted
+        # wing, shoulder and crest triangles from the approved round 9 atlas.
+        atlas=np.load(skins/models['crystal']/'mesh.npz')['uv']
+        uv=atlas[[2836,2400,457,2876,2452,1628,1692,345,429,1902,1950,429,2400,1692]].copy()
+        uv=.94*uv+.06*uv.mean(axis=1,keepdims=True)
+    uv[:,:,1]=1-uv[:,:,1]
+    image=Image.open(texture).convert('RGBA').resize((side,side)) if texture else Image.new('RGBA',(side,side),'white')
+    raw=v.astype('<f4').tobytes()+a['T'].astype('<u2').tobytes()+uv.astype('<f4').tobytes()+image.tobytes()
+    lu('local p={chunks={},nv=%d,nt=%d,side=%d,chip=%s};_G.PXTest.loading=p;return "OK"' %
+       (len(v),len(a['T']),side,str(key=='chip').lower()))
+    for i in range(0,len(raw),180000):
+        data=base64.b64encode(raw[i:i+180000]).decode()
+        lu('local d=game:GetService("EncodingService"):Base64Decode(buffer.fromstring("'+data+'"));table.insert(_G.PXTest.loading.chunks,buffer.tostring(d));return "OK"')
+    install('mesh.lua')
+    lu('local p=_G.PXTest;p.'+key+'=p.loading;p.loading=nil;return "OK"')
+    print(key,'loaded',flush=True)
+
+skins=root/'.planning/skins'
+if skin not in models:
+    raise SystemExit('Choose pixel, ufo or crystal')
+lu('if _G.PXTest and _G.PXTest.stop then _G.PXTest.stop() end; _G.PXTest={};return "OK"')
+if skin in ('pixel','ufo'):
+    d=skins/models[skin]
+    send('body',d/'mesh.npz',d/'skin-color.png')
+    lu('_G.PXTest=_G.PXTest.body;return "OK"')
+    if skin=='ufo':
+        lu('_G.PXTest.cow=game:GetService("HttpService"):JSONDecode([['+(here/'cow.json').read_text()+']]);return "OK"')
+    install(skin+'.lua')
+else:
+    import shutil
+    blender=shutil.which('blender') or r'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
+    with tempfile.TemporaryDirectory() as temp:
+        subprocess.run([blender,'-b','--factory-startup','--python-exit-code','1','-P',str(here/'floaters.py'),'--',temp],check=True)
+        d=skins/models['crystal']
+        send('crystal',d/'mesh.npz',d/'skin-color.png',.4028777)
+        send('stones',Path(temp)/'stones.npz',skins/'crystal-jet/floaters/crystal-color.png',.4028777,1,256)
+        send('chip',Path(temp)/'chip.npz',None,0,1/16.83,8)
+    install('crystal.lua')
