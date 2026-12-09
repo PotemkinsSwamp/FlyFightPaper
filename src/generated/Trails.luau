@@ -327,7 +327,7 @@ return JSONTypes.map({
                     }),
                     ["look"] = "paper",
                     ["model"] = "petal",
-                    ["rate"] = 35,
+                    ["rate"] = 46,
                     ["rise"] = -0.18,
                     ["shrink"] = 0.64,
                     ["size"] = JSONTypes.array({

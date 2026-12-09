@@ -185,7 +185,7 @@
     "cherry_petals": {
       "effect": "blossom",
       "pieces": [
-        {"model": "petal", "look": "paper", "rate": 35, "life": [0.44, 0.58], "travel": 0.19, "flutter": true, "size": [0.68, 1.46], "shrink": 0.64, "spread": 2.1, "drift": 0.14, "spin": 63, "rise": -0.18, "colors": [[255, 150, 188], [255, 182, 208], [244, 124, 170], [255, 206, 224]]}
+        {"model": "petal", "look": "paper", "rate": 46, "life": [0.44, 0.58], "travel": 0.19, "flutter": true, "size": [0.68, 1.46], "shrink": 0.64, "spread": 2.1, "drift": 0.14, "spin": 63, "rise": -0.18, "colors": [[255, 150, 188], [255, 182, 208], [244, 124, 170], [255, 206, 224]]}
       ]
     },
     "spray_paint": {

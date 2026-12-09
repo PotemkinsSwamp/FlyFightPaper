@@ -16,7 +16,7 @@ Alan approved Pirate Coin Spray in Play on 2026-12-09. See the [player view](pir
 
 Alan also approved the [Pirate cloth motion](pirate-cloth.png). The launcher reads the original cloth grids and runs src/client/PirateCloth.luau. The top edges and flag hoist stay pinned. Speed drives the ripples and a damped spring swings the flag opposite steering. Run check_pirate.lua in the Play client to replay both turns at four frame rates. This is preview wiring until Pirate joins the fitted skin catalog.
 
-Cherry Blossom is awaiting review in the [player view](cherry-chase.png) and [side view](cherry-side.png). The game draws the existing moving print. Cherry Petals uses the uploaded petal mesh and the shared trail renderer. Compare the [concept](../../concepts/cherry_petals.png).
+Alan approved Cherry Blossom on 2026-12-09. See the [player view](cherry-chase.png) and [side view](cherry-side.png). The game draws the existing moving print. Cherry Petals uses the uploaded petal mesh and the shared trail renderer. Compare the [concept](../../concepts/cherry_petals.png).
 
 ## Repeat in Studio
 

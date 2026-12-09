@@ -255,8 +255,8 @@ end
 
 local STATIONS, PLANES, DURATION = 30, 6, 0.58
 local profile = {0, 0.055, 0.30, 0.74, 1, 0.74, 0.30, 0.055, 0}
-local blush = Color3.fromRGB(255, 184, 211)
-local rose = Color3.fromRGB(249, 112, 168)
+local blush = Color3.fromRGB(255, 89, 156)
+local rose = Color3.fromRGB(242, 42, 121)
 local honey = Color3.fromRGB(235, 132, 25)
 local sun = Color3.fromRGB(255, 209, 88)
 local sea = Color3.fromRGB(12, 175, 133)
@@ -312,7 +312,7 @@ local function buildSurface(s, first, last, foam)
 			local row = { tint = {}, uv = {} }
 			rows[i] = row
 			for j, weight in profile do
-				local tint = if s.kind == "blossom" then rose:Lerp(blush, weight) else honey:Lerp(sun, weight)
+				local tint = if s.kind == "blossom" then rose:Lerp(blush, weight):Lerp(WHITE, smooth(i / STATIONS / 0.78)) else honey:Lerp(sun, weight)
 				row.tint[j] = mesh:AddColor(tint, 0)
 				row[j] = mesh:AddVertex(Vector3.new(j - 5, layer, i))
 				if foam and s.mask then row.uv[j] = mesh:AddUV(Vector2.new(0.05, 0.5)) end
@@ -434,9 +434,15 @@ local function volume(s, now, frame)
 		local centre, f, growth = Effects.wakePoint(s, now, age)
 		local radius = growth * (0.32 + 1.17 * smooth(k * 5) + 1.52 * k)
 		if s.kind == "sea" then radius = growth * (0.62 + 0.93 * smooth(k * 6) + 0.56 * k) end
+		if s.kind == "blossom" then radius = growth * (0.45 + 1.47 * smooth(k * 5) + 1.65 * k) end
 		local fade = ((1 - k) ^ 1.35) * (1 - smooth((i / STATIONS - 0.88) / 0.12))
 		-- Dissolve before the chase camera flies inside the wake.
-		if eye then fade *= smooth(((centre - eye).Magnitude - 4) / 12) end
+		if eye then
+			local near = smooth(((centre - eye).Magnitude - 4) / 12)
+			-- Preserve the first few studs when inspecting the exhaust up close.
+			if s.kind == "blossom" then near = math.max(near, 1 - smooth(k / 0.14)) end
+			fade *= near
+		end
 		if s.volume then
 			local localFrame = frame:ToObjectSpace(CFrame.new(centre) * f.Rotation)
 			if s.kind == "sea" then
@@ -453,7 +459,10 @@ local function volume(s, now, frame)
 				local direction = Vector3.new(x, y, 0) * radius * (1.11 + 0.13 * math.cos(2 * (a - twist)))
 				-- Suppress slices seen edge-on, especially looking down the wake.
 				local facing = if view then math.abs(view.Y * x - view.X * y) / math.max(0.01, view.Magnitude) else 0.65
-				local opacity = fade * (if s.kind == "blossom" then 0.075 else 0.22) * smooth(facing / 0.48)
+				local opacity = fade * 0.22 * smooth(facing / 0.48)
+				if s.kind == "blossom" then
+					opacity = fade * 0.15 * smooth(facing / 0.38)
+				end
 				for j, weight in profile do
 					s.mesh:SetColorAlpha(row.tint[j], opacity * weight)
 					s.mesh:SetPosition(row[j], localFrame * (offset + direction * ((j - 5) / 4)))
@@ -478,7 +487,7 @@ local function startVolume(s)
 	if s.foamMesh then s.foamMesh:Destroy(); s.foamMesh = nil end
 	s.slices, s.lines = nil, {}
 	for i = 1, STATIONS do
-		local colors = if s.kind == "sea" then ColorSequence.new(sea, ocean) elseif s.kind == "blossom" then ColorSequence.new(blush, rose) else ColorSequence.new(sun, honey)
+		local colors = if s.kind == "sea" then ColorSequence.new(sea, ocean) elseif s.kind == "blossom" then ColorSequence.new(blush:Lerp(WHITE, smooth((i-1)/STATIONS/0.78)), blush:Lerp(WHITE, smooth(i/STATIONS/0.78))) else ColorSequence.new(sun, honey)
 		s.lines[i] = makeBeam(s, s.kind, colors, NumberSequence.new(1))
 	end
 end
