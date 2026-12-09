@@ -600,11 +600,24 @@
   rigid flowers per stage with origins at the wing tabs, inner pair 34.5% and outer pair 57% out along the half-span.
   `.planning/skins/crane/gun/stem/` (page `blossoms-for-alan.jpg`, notes `notes.md`). From the chase camera the wing
   hides part of each flower. Not uploaded.
-- **Every skin gets its own matching trail (Alan, 2026-12-09):** "we need to make trails for every skin." Until now only
-  six Rares and the Legendaries and Mythicals had one; the five plain trails (Chalk Dust, Confetti, Music Notes, Mini
-  Planes, Gold Stars) matched no skin. Still to make: 16 Commons, 6 Rares (Lava, Comic Book, Treasure Map, Cherry
-  Blossom, Chrome, Graffiti), 4 Legendaries (Rocket, Bumblebee, Mech, Pirate), 4 Mythicals (Pixel Invader, UFO,
-  Crystal Jet, Phantom): 30 trails. The plain five stay as extras.
+- **New trails: 15, not one per skin (Alan, 2026-12-09).** He first asked for a trail for every skin, then, on the list
+  of 30 ideas: "we don't need to match all of them. We need to come up with the ones that have the best ideas."
+  Commons never had matching trails, so three more plain Common trails take the count from 5 to 8.
+  - **Mythicals (come with the skin):** Pixel Invader, big glowing cubes that break into smaller ones. UFO, green rings
+    rippling out of a haze like a levitation beam, with a tiny 3D cow now and then inside it, fading in and out ("they
+    abduct cows, that's the pop culture thing"). Crystal Jet, mist and tumbling crystal chips in the crystal's own
+    colours. Phantom, curling teal-green ghost smoke with wisps peeling off.
+  - **Legendaries (come with the skin):** Rocket, white smoke puffs that grow as they fall back. Bumblebee, a
+    honey-gold haze with pollen and little spring flowers. Mech, steam puffs with small bolts and sparks. Pirate, gold
+    coins tumbling in sea spray.
+  - **Rares (matching, sold apart):** Cherry Blossom (soft pink petals), Graffiti (spray-paint mist with drips),
+    Treasure Map (a dotted path with a small red X now and then), Lava: fiery meteors and dark smoke, "if you were to
+    turn the plane upside down ... it would look like a volcano exploding out." Comic Book and Chrome get none.
+  - **Commons (plain, any skin):** a rainbow swirl of dye smoke, notebook doodles, green leaves fluttering. No 8-bit
+    trail: too close to the Pixel Invader's.
+  - **Rule for every trail:** it must not plume out, grow too big or reach too far back: "If you're chasing a plane and
+    you're right behind them, it actually makes it hard to see them and aim." A trail that hides its plane is an
+    unfair advantage. Every trail preview gets a view from a plane chasing right behind.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
