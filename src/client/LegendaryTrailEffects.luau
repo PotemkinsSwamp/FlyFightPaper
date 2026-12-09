@@ -342,33 +342,56 @@ local function paintSection(s, i, frame, k, now, width, fade)
 	end
 end
 
--- Fine turbulence breaks up each cloud surface.
+-- Bake small, overlapping curls into the soot once. Their relief changes
+-- brightness much more than opacity, so scenery cannot show through the ash.
 local ashImage
 local function ashMask(service)
 	if ashImage then return ashImage end
-	local size = Vector2.new(128, 384)
+	local side = 192
+	local size = Vector2.new(side,side)
 	local image = service:CreateEditableImage({Size = size})
 	if not image then return nil end
-	local pixels = buffer.create(size.X*size.Y*4)
-	buffer.fill(pixels, 0, 255)
-	for y = 0, size.Y-1 do
-		local a = 2*math.pi*y/size.Y
-		for x = 0, size.X-1 do
-			local n, amp = 0, 1
-			for octave = 0, 3 do
-				local f = 2^octave
-				n += amp*math.noise(x*f/27, 2.4*f*math.cos(a), 2.4*f*math.sin(a))
-				amp *= 0.55
+	local heights = table.create(side*side)
+	local function index(x,y)
+		return (y%side)*side+x%side+1
+	end
+	for y = 0,side-1 do
+		for x = 0,side-1 do
+			-- Periodic noise in both directions keeps the rolling seam invisible.
+			local u,v = x/side,y/side
+			local h,amp = 0,1
+			for octave = 0,4 do
+				local f = 10*2^octave
+				local a,b = u*f+0.31+h*0.18,v*f+0.73-h*0.14
+				local z = octave+0.39
+				local n = (math.noise(a,b,z)*(1-u)+math.noise(a-f,b,z)*u)*(1-v)
+					+ (math.noise(a,b-f,z)*(1-u)+math.noise(a-f,b-f,z)*u)*v
+				h += amp*math.sqrt(math.clamp(0.32+n,0,1))
+				amp *= 0.54
 			end
-			buffer.writeu8(pixels, 4*(y*size.X+x)+3, math.floor(255*smooth(0.65+n*0.95)))
+			heights[index(x,y)] = h
 		end
 	end
-	image:WritePixelsBuffer(Vector2.zero, size, pixels)
+	local pixels = buffer.create(side*side*4)
+	for y = 0,side-1 do
+		for x = 0,side-1 do
+			local i = index(x,y)
+			local h = heights[i]
+			local slope = (heights[index(x+2,y+3)]-heights[index(x-2,y-3)])
+			local light = smooth(0.48+0.66*slope+0.48*(h-1.06))
+			local tone = math.floor(76+179*light)
+			local offset = (i-1)*4
+			buffer.fill(pixels,offset,tone,3)
+			buffer.writeu8(pixels,offset+3,math.floor(255*(0.48+0.52*smooth((h-0.36)/0.72))))
+		end
+	end
+	image:WritePixelsBuffer(Vector2.zero,size,pixels)
 	ashImage = image
 	return image
 end
 
-local coal, ember, gold = Color3.fromRGB(16,15,19), Color3.fromRGB(255,65,9), Color3.fromRGB(255,189,44)
+
+local coal, ember, gold = Color3.fromRGB(29,26,34), Color3.fromRGB(255,65,9), Color3.fromRGB(255,189,44)
 local function lavaTint(k, weight)
 	local heat = (1-smooth(k/0.66))*weight^3
 	return coal:Lerp(ember, smooth(heat*1.6)):Lerp(gold, heat^4)
@@ -385,9 +408,9 @@ local function addBillows(s)
 		s.billows[i] = lobe
 		local function vertex(n, u, v)
 			local rough = math.noise(n.X*2+i, n.Y*2, n.Z*2)
-			local q = {n=n, offset=n*(1+0.28*rough), rough=rough,
+			local q = {n=n, offset=n*(1+0.16*rough), rough=rough,
 				id=mesh:AddVertex(n), tint=mesh:AddColor(coal,0)}
-			if s.mask then q.uv = mesh:AddUV(Vector2.new(u*0.93, v*0.32+i*0.21)) end
+			if s.mask then q.uv = mesh:AddUV(Vector2.new(2*u+i*0.37, v*1.25+i*0.21)) end
 			table.insert(lobe,q)
 			return q
 		end
@@ -421,7 +444,7 @@ local function addBillows(s)
 	end
 end
 
-local ashLight = Color3.fromRGB(67,62,64)
+local ashLight = Color3.fromRGB(129,127,140)
 local function billows(s,now,frame,eye)
 	local mesh = s.mesh
 	local elapsed = now-s.start
@@ -430,31 +453,32 @@ local function billows(s,now,frame,eye)
 		local phase = elapsed/2.3 + (i-1)/LOBES
 		local k = phase%1
 		local seed = i*2.39996 + math.floor(phase)*1.7
-		local opacity = smooth(k/0.06)*(1-smooth((k-0.45)/0.55))
+		local opacity = smooth((k-0.065)/0.105)*(1-smooth((k-0.63)/0.37))
 		if not s.previewSpeed then opacity *= smooth((elapsed-k*2.3)/0.12) end
 		local f = past(s,now-k*DURATION)
-		local swell = (0.55+1.1*smooth(k/0.23)+0.7*k)*s.lavaScale
-		local size = swell*(1.03+0.23*math.sin(seed*3.2))
+		local swell = (0.48+1.37*smooth(k/0.24)+0.68*k)*s.lavaScale
+		local fringe = i%3 == 0
+		local size = swell*(if fringe then 0.57 else 1.04+0.16*math.sin(seed*3.2))
 		local a = seed+0.55*math.sin(4*k+seed)
 		local outward = f.RightVector*math.cos(a)+f.UpVector*math.sin(a)
-		local centre = f.Position + outward*swell*(0.68+0.27*math.sin(seed*2))
+		local centre = f.Position + outward*swell*(if fringe then 1.26 else 0.56+0.21*math.sin(seed*2))
 		local view = camera-centre
-		if eye and not s.previewSpeed then opacity *= smooth((view.Magnitude-4)/10) end
+		if eye and not s.previewSpeed then opacity *= smooth((view.Magnitude-5)/9) end
 		local roll = f.Rotation*CFrame.Angles(k*2,seed+k,seed+2*k)
 		local localPose = frame:ToObjectSpace(CFrame.new(centre)*roll)
 		local sight = roll:VectorToObjectSpace(view/math.max(view.Magnitude,0.01))
 		local inward = roll:VectorToObjectSpace(-outward)
 		local light = roll:VectorToObjectSpace(Vector3.new(-0.35,0.84,-0.41))
-		local heat = (1-smooth(k/0.53))*(0.65+0.35*math.sin(seed))
+		local heat = (1-smooth(k/0.38))*(0.82+0.18*math.sin(seed))
 		for _,v in lobe do
 			local facing = v.n:Dot(sight)
-			local alpha = opacity*smooth((facing-0.05)/0.89)
+			local alpha = opacity*smooth((facing+0.04)/0.83)
 			mesh:SetColorAlpha(v.tint,alpha)
 			mesh:SetPosition(v.id,localPose*(v.offset*size))
 			if alpha > 0 then
-				local shade = smooth(0.35+0.51*v.n:Dot(light)+v.rough*0.52)
-				local hot = 0.66*heat*smooth((v.n:Dot(inward)+0.12+v.rough*0.4)/0.87)
-				mesh:SetColor(v.tint,coal:Lerp(ashLight,shade):Lerp(ember,hot))
+				local shade = smooth(0.48+0.44*v.n:Dot(light)+v.rough*0.52)
+				local hot = heat*smooth((v.n:Dot(inward)+0.53+v.rough*0.4)/0.85)
+				mesh:SetColor(v.tint,coal:Lerp(ashLight,shade):Lerp(ember:Lerp(gold,hot^4),hot))
 			end
 		end
 	end
@@ -468,12 +492,12 @@ local function lavaSection(s,i,frame,k,now,fade)
 		local a = layer*math.pi/3 + 0.5*math.sin(7*k-now)
 		local dir = Vector3.new(math.cos(a),math.sin(a),0)
 		local shift = Vector3.new(math.sin(flow+layer*2),math.cos(flow*0.8+layer),0)
-		local width = (0.46+0.45*math.sin(flow+layer)^2)*s.lavaScale
+		local width = (0.64+0.8*smooth(k/0.14)+0.27*math.sin(flow+layer)^2)*s.lavaScale
 		for j,weight in profile do
-			s.mesh:SetPosition(row[j],frame*(shift*0.44*s.lavaScale+dir*width*((j-5)/4)))
-			s.mesh:SetColorAlpha(row.tint[j],fade*weight*(1-smooth(k/0.63)))
+			s.mesh:SetPosition(row[j],frame*(shift*(0.12+0.6*smooth(k/0.15))*s.lavaScale+dir*width*((j-5)/4)))
+			s.mesh:SetColorAlpha(row.tint[j],fade*math.sqrt(weight)*(1-smooth(k/0.42)))
 			if s.mask then
-				s.mesh:SetUV(row.uv[j],Vector2.new((j-1)/8,1.8*k-(now*0.48%1)+layer*0.17))
+				s.mesh:SetUV(row.uv[j],Vector2.new((j-1)/42,0.76*k-(now*0.21%1)+layer*0.17))
 			end
 		end
 	end
@@ -567,7 +591,7 @@ local function buildSurface(s, first, last, foam)
 				if s.palette then
 					tint = s.palette[math.ceil(layer / 2)]
 				elseif s.rocks then
-					tint = ember:Lerp(gold,weight*(1-smooth(i/STATIONS/0.45))):Lerp(Color3.new(),0.23)
+					tint = ember:Lerp(gold,weight*(1-smooth(i/STATIONS/0.24)))
 				elseif s.kind == "map" then
 					tint = Color3.fromRGB(222,151,72):Lerp(Color3.fromRGB(255,224,158),weight)
 				elseif s.kind == "blossom" then
@@ -610,7 +634,7 @@ local function buildSurface(s, first, last, foam)
 			part.Name, part.Material, part.Transparency = "PaintMist", Enum.Material.SmoothPlastic, 0.03
 			if s.mask then part.TextureContent = Content.fromObject(s.mask) end
 		end
-		if s.rocks then part.Name = "VolcanicAsh" end
+		if s.rocks then part.Name, part.Transparency = "VolcanicAsh", 0.08 end
 		if s.route or s.rocks then
 			-- Ash has baked diffuse shading. Suppress glossy reflections on the clouds.
 			part.Material = if s.rocks then Enum.Material.Neon else Enum.Material.SmoothPlastic

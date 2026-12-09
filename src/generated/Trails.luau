@@ -2778,6 +2778,41 @@ return JSONTypes.map({
                     ["colors"] = JSONTypes.array({
                         [1] = JSONTypes.array({
                             [1] = 255,
+                            [2] = 212,
+                            [3] = 66,
+                        }),
+                        [2] = JSONTypes.array({
+                            [1] = 255,
+                            [2] = 115,
+                            [3] = 12,
+                        }),
+                        [3] = JSONTypes.array({
+                            [1] = 255,
+                            [2] = 63,
+                            [3] = 6,
+                        }),
+                    }),
+                    ["drift"] = 0,
+                    ["life"] = JSONTypes.array({
+                        [1] = 0.04,
+                        [2] = 0.13,
+                    }),
+                    ["look"] = "incandescent",
+                    ["model"] = "chip",
+                    ["rate"] = 125,
+                    ["shrink"] = 0.28,
+                    ["size"] = JSONTypes.array({
+                        [1] = 0.05,
+                        [2] = 0.16,
+                    }),
+                    ["spin"] = 210,
+                    ["spread"] = 1.15,
+                    ["travel"] = 0.24,
+                }),
+                [2] = JSONTypes.map({
+                    ["colors"] = JSONTypes.array({
+                        [1] = JSONTypes.array({
+                            [1] = 255,
                             [2] = 170,
                             [3] = 45,
                         }),

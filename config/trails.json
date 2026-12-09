@@ -198,6 +198,7 @@
     "volcano": {
       "effect": "lava",
       "pieces": [
+        {"model": "chip", "look": "incandescent", "travel": 0.24, "rate": 125, "life": [0.04, 0.13], "size": [0.05, 0.16], "shrink": 0.28, "spread": 1.15, "drift": 0, "spin": 210, "colors": [[255, 212, 66], [255, 115, 12], [255, 63, 6]]},
         {"model": "chip", "look": "incandescent", "travel": 0.46, "rate": 52, "life": [0.22, 0.56], "size": [0.08, 0.23], "shrink": 0.18, "spread": 1.8, "drift": 0, "spin": 145, "colors": [[255, 170, 45], [255, 83, 14], [243, 48, 9]]}
       ]
     },

@@ -115,7 +115,9 @@ function Spec.run()
 	end)
 	test("Volcano keeps the hot rocks close to the smoke and clears their tails", function()
 		local trail = Config.trails.volcano
-		assert(trail.effect == "lava" and #trail.pieces == 1 and trail.pieces[1].model == "chip")
+		assert(trail.effect == "lava" and #trail.pieces == 2)
+		local spray, embers = trail.pieces[1], trail.pieces[2]
+		assert(spray.model == "chip" and spray.life[2] < embers.life[1])
 		local world = Instance.new("WorldModel")
 		local model = Instance.new("Model",world)
 		local body = Instance.new("Part",model)
