@@ -12,7 +12,8 @@ local Audio={}
 -- "Zip Bys Airy Rips 26". `after` = {sound, seconds later} plays a second sound (pencil: band thwap, then the pencil).
 -- The newer weapons' own sounds (Alan's picks 2026-11-07, ProSoundEffects): Popper "Balloon Pops 2", Thumbtack "Nail Gun
 -- Pneumatic Air Bursts 4", Crayon "Magic Poofs Thumpy Wheezy Exhale 2", Spitball "Cake Wet Splats 4".
--- Weapons share one loudness (WEAPON); missiles (eraser, pencil) are louder (MISSILE); the stapler a touch quieter.
+-- Weapons' recordings are levelled to one loudness (WEAPON); missiles (eraser, pencil) are louder (MISSILE); the stapler
+-- a touch quieter. On top of that a shot's loudness goes by the weapon's weight (LOUD, Audio.shot).
 local WEAPON,MISSILE=.4,.7
 local FAN_WHOOSH_SHARE=.25 -- how much of the speed whoosh plays inside a fan's updraft
 local WEAPON_HEARING_STUDS=250 -- other planes' weapons are heard only this close (Alan's note 12)
@@ -22,10 +23,9 @@ local definitions={
  -- used to be a quiet zap with the ting 0.15 s later, after the shot had gone).
  paperclip={9116163687,1.25,WEAPON*1.5,.6,after={"paperclipzap",0}},paperclipzap={9114237705,1.4,WEAPON*.7,.35},
  eraser={9125648149,1,MISSILE,.7},pencil={12222103,.75,WEAPON,.25,after={"pencilflight",.06}},pencilflight={"impact_explosion_03.mp3",1.8,MISSILE},
- -- The UFO's shot: three candidates for Alan's pick by ear (Dev menu, Sound; 2026-12-09), all Pro Sound Effects, each
- -- begun at its loud part and set to the pellet's loudness (measured in Play): "Toy Ray Gun 1", "Sci- Fi Weapon 9",
- -- "Electronic Zing Pass By Fast Zaps Short Bursts". The two not picked and the Dev row go once he has picked.
- laser1={9120221105,1,WEAPON*2.5,.3,start=.62},laser2={9118797813,1,WEAPON*.75,.4,start=.2},laser3={9125543567,1,WEAPON*1.3,.2},
+ -- The UFO's shot (Alan's pick of three by ear, 2026-12-09): Pro Sound Effects "Electronic Zing Pass By Fast Zaps
+ -- Short Bursts", as loud as the pellet's recording (measured in Play).
+ laser={9125543567,1,WEAPON*1.3,.2},
  flight={9120989898,1,.3,1},tear={9125724621,1.2,.25,.35},
  lock={12221990,1.3,.5},lockbeep={12221990,1.8,.25},incoming={12221990,.8,.5},empty={"action_falling.ogg",1.4,.15},
  fan={9114185133,1.2,.15,1},land={9113563828,1,.5,.6},service={"volume_slider.ogg",1.9,.2},
@@ -153,6 +153,17 @@ function Audio.quiet(who,on) quietBy[who]=on or nil;Root:SetAttribute("MusicQuie
 function Audio.seconds(name) local definition=definitions[name];return definition and (definition[4] or .22) or 0 end -- how long `name` plays
 -- `group` (any table, optional): Audio.hush(group) stops its sounds early (the emote shop's TV, switched to another emote).
 function Audio.hush(group) for sound,token in busy do if token.group==group then sound:Stop() end end end
+-- A weapon's firing sound. Its loudness goes by its weight (Alan 2026-12-09: "the paper pellet gun is obnoxiously loud
+-- because it shoots so fast ... a medium weapon should be louder than a light weapon, and a heavy weapon should be
+-- louder than a medium"): light guns fire fast and their sounds pile up. Alan's to change. A UFO's shots zap in place
+-- of the weapon's own sound (plane: the one that fired).
+local LOUD={light=.5,medium=1,heavy=1.5}
+local Class={};for _,weapon in require(Root:WaitForChild("Generated"):WaitForChild("Catalog")).weapons do Class[weapon.id]=weapon.class end
+function Audio.shot(weapon,plane,position,reach)
+ local sound=Audio.play(require(script.Parent.FireShot).themed(plane)=="laser" and "laser" or weapon,position,reach)
+ if sound then sound.Volume*=LOUD[Class[weapon]] or 1 end
+ return sound
+end
 function Audio.play(name,position,reach,group)
  local definition=definitions[name];if not definition then return end
  if definition.after then task.delay(definition.after[2],Audio.play,definition.after[1],position,reach) end
@@ -313,7 +324,7 @@ function Audio.start(getPlane)
   for _,event in ipairs(events) do
    -- Own shots already played on the click frame (except erasers, which wait for the server).
    local own=event.owner==tostring(Players.LocalPlayer.UserId) and event.weapon~="eraser"
-   if event.kind=="shot" and not own and (event.position-workspace.CurrentCamera.CFrame.Position).Magnitude<WEAPON_HEARING_STUDS then Audio.play(event.weapon,event.position,WEAPON_HEARING_STUDS)
+   if event.kind=="shot" and not own and (event.position-workspace.CurrentCamera.CFrame.Position).Magnitude<WEAPON_HEARING_STUDS then Audio.shot(event.weapon,workspace.Planes:FindFirstChild(event.owner),event.position,WEAPON_HEARING_STUDS)
    elseif event.kind=="death" and (event.position-workspace.CurrentCamera.CFrame.Position).Magnitude<450 then Audio.play("death",event.position) end
   end
  end

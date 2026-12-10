@@ -8,6 +8,8 @@ landing, lock-on pings, an end-of-round whistle and a music track (with its own 
 tracers, impact puffs, paper-shred deaths, fan wind swirls, damage smoke.
 
 ## Where it stands (2026-11-21)
+**A shot's loudness goes by the weapon's weight (Alan, 2026-12-09; built, not yet heard by him):** light weapons play at half their old loudness, medium unchanged, heavy one and a half times (`LOUD` in `src/client/Audio.luau`, `Audio.shot`; the weight is the weapon's `class` in `config/catalog.json`). His words: "the paper pellet gun is obnoxiously loud because it shoots so fast ... a medium weapon should be louder than a light weapon, and a heavy weapon should be louder than a medium". The same for your own shots and other planes'. Known wrinkle: the Pencil's launch thwap (heavy) now equals the Paperclip's ting (medium, already set loud by him); the Pencil's flight sound after it is louder than both.
+
 **The winners' moment has its new sound, heard by Alan in Play ("all fine", [playtest](../playtests/2026-11-21-winners-sound.md)):** quiet in the dark, an echoing switch for each spotlight, then one of four upbeat songs in the background with the emotes' own sounds over it; the party crowd is gone. Details in the Code table's `WinnersSound` row.
 Older, from 2026-10-22:
 The match playlist now moves on to the next song (it went silent after the first one), and the classroom children are

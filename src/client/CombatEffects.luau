@@ -447,9 +447,7 @@ function Effects.start(getPlane)
    flash.CFrame=CFrame.lookAt(position,position+direction);flash.Parent=folder -- (at the gun from its first frame: a reused one was last at the gun a shot ago, 10 studs back)
    active["flash"..serial]={part=flash,position=position,direction=direction,speed=0,expires=now+.05,time=now,follow=body,offset=body.CFrame:PointToObjectSpace(position)}
   end
-  -- The UFO's laser sound is Alan's pick, pending: in Studio the Dev menu's "UFO shot sound" row steps through three.
-  local laser=FireShot.themed(plane)=="laser" and Root:GetAttribute("DevLaserSound") or 0
-  Audio.play(laser>0 and "laser"..laser or weapon.id)
+  Audio.shot(weapon.id,plane)
  end
  -- Phones: FIRE held keeps the one-shot-per-click weapons firing as each is ready (CombatService.receive).
  local repeating=false

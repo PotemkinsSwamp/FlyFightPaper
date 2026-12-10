@@ -221,6 +221,7 @@ render=function()
  Root:WaitForChild("RoundView").OnClientEvent:Connect(function(snap)
   state.snapshot=snap
  end)
+ local devAll=player:GetAttribute("DevAll")
  Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
   local oldLooks=state.profile and state.profile.looks
   local previous=state.profile and state.profile.chests
@@ -249,8 +250,10 @@ render=function()
     ChestOpening.show(wallet.opened,chest,item,wallet.lastRefund,wearPrize)
    end
   end
-  -- Ignore the initial inventory and the prize already being shown.
-  if oldLooks and profile.looks then
+  -- Ignore the initial inventory, the prize already being shown, and Studio's Dev account button, which owns every
+  -- trail at once (Alan 2026-12-09: it walked him through every trail's unlock screen).
+  local switched=player:GetAttribute("DevAll")~=devAll;devAll=player:GetAttribute("DevAll")
+  if oldLooks and profile.looks and not switched then
    for id,owned in profile.looks.owned do
     if owned and not oldLooks.owned[id] and id~=chestPrize then
      local item=Looks.item(id)

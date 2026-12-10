@@ -165,13 +165,6 @@ function DevTools.menu(initialCategory)
 		{ "Sound", {
 			-- A booster's sound on a loop with a slider for how loud it is (Alan 2026-12-07); press again to close.
 			{ "Booster loudness", function() loudness() end, close = true },
-			-- The UFO's shot sound, for Alan's pick by ear: the paper one it has now, then three candidates (Audio.luau),
-			-- a step a press; heard on his own shots while he flies the UFO. Goes once he has picked.
-			{ function()
-				return "UFO shot sound: " .. ({ [0] = "paper (now)", "1 toy ray gun", "2 sci-fi shot", "3 short zap" })[Root:GetAttribute("DevLaserSound") or 0]
-			end, function()
-				Root:SetAttribute("DevLaserSound", ((Root:GetAttribute("DevLaserSound") or 0) + 1) % 4)
-			end, studio = true },
 		} },
 		{ "Rewards", {
 			{ "+1 tally mark", function() round("devTally", 1) end, studio = true },
