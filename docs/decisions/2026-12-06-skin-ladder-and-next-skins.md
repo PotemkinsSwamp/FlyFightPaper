@@ -802,6 +802,16 @@
   hole (the game's UFO body has no lenses built in), and at light size the grooves' green is too thin to see, only
   the tip glows. **Not seen by Claude: the flare while firing and the laser leaving the UFO's own guns** (its
   remote-control launch left its test screen out of step with the server); that is Alan's flight.
+  **Alan flew it (2026-12-09): the gun is fine, the shot is not.** "The ray gun looks okay, but it's still got the
+  paper sound. It still looks like it's shooting paper projectiles. They might be green." He wants it to "kind of look
+  like this trail that goes with the UFO": "the projectile is a green ball and then there's a ring around it", and on
+  a hit "it expands, and then maybe it makes a little ball and it expands and then implodes or something". At the
+  gun: "a green orb, kind of just hovering there the whole time ... when the gun is shooting"; "right now it's just
+  the paper pellet blast. It's like a little orange puff ... coming from just under the UFO. It needs to be coming
+  from the tip of the ray gun, and it needs to be like a glowing green orb." So the dashes (and "no rings") are
+  dropped. Causes found in `CombatEffects.luau`: the player's own muzzle flash is a pale orange block drawn at the
+  plane's real gun spot for every skin, themed or not (never moved to the themed gun); the shot's sound is the
+  weapon's own. New beats written back to him; **not built until his yes.**
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
