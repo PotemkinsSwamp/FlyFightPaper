@@ -45,7 +45,7 @@ balance aside). Strike items here as they are done.
 
 **Smaller backlog "Take" rows, not built**
 5. The daily gift opens by itself on a returning visit when one is waiting (A4).
-6. The report card that counts up: where your Paper came from, and what's waiting (C1-C5).
+6. ~~The report card that counts up (C1-C5)~~: dropped by Alan 2026-12-09 ("we don't need to show what the points added up to be").
 7. Sound muffled while folded (H2).
 8. One short opening sound on every reward screen (H4).
 9. Buttons say why they're greyed out (G3); pop-ups pop in (G4).

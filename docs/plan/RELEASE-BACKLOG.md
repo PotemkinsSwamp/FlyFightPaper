@@ -42,7 +42,7 @@ suggestion: **Take**, **Adapt** (take the idea, change the form), **Skip**, **As
 ## C. End of the round
 | # | Theirs | Ours | My lean |
 |---|---|---|---|
-| C1 | Results list where every coin came from (kills, streak, hits, combo, rank-up) | Report card with grades and Paper | **Take:** a "where your Paper came from" list on the report card |
+| C1 | Results list where every coin came from (kills, streak, hits, combo, rank-up) | Report card with grades and Paper | **Dropped (Alan 2026-12-09)**, with C2-C4 |
 | C2 | Rows tick in one by one, numbers count up, coins fly to the wallet | Star slam, confetti | **Take** the count-up and flying Paper |
 | C3 | Clicking early jumps to the totals instead of hiding them | — | **Take** (small) |
 | C4 | Results name the next unlock and "3 crates to open" | Level bar with next unlock | **Take:** also show what's waiting (chest, mission, map stop) |
