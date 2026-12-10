@@ -1977,6 +1977,122 @@
         }
       },
       "motionKind": "pixel",
+      "gun": {
+        "_comment": "The Pixel Invader's themed gun (Alan's yes to ten beats, 2026-12-09): a dark cube with a square screen, hung by its top under the wings at the model's four gun marks (.planning/skins/pixel-invader/roblox/export.py: spots, size, centre and muzzle, the screen's middle at its face, all in the uploaded meshes' own frames). One model at three sizes by the weapon's weight (0.5, 0.75, 1: the approved picture is the heavy one). shot: its drawn shot is square pixels (src/client/FireShot.luau). screen: off at rest, the look tinted to `dim` with no glow; lit while it fires (src/client/MythicalMotion.luau).",
+        "pictures": {
+          "color": 124948438304179,
+          "glow": 109153357911635
+        },
+        "glow": {
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "strength": 1.4
+        },
+        "models": {
+          "light": {
+            "mesh": 78328858236169,
+            "size": [
+              0.49,
+              0.49,
+              0.518
+            ],
+            "centre": [
+              0.0,
+              -0.245,
+              0.0
+            ],
+            "muzzle": [
+              0,
+              -0.245,
+              -0.259
+            ],
+            "scale": 0.5
+          },
+          "medium": {
+            "mesh": 78328858236169,
+            "size": [
+              0.49,
+              0.49,
+              0.518
+            ],
+            "centre": [
+              0.0,
+              -0.245,
+              0.0
+            ],
+            "muzzle": [
+              0,
+              -0.245,
+              -0.259
+            ],
+            "scale": 0.75
+          },
+          "heavy": {
+            "mesh": 78328858236169,
+            "size": [
+              0.49,
+              0.49,
+              0.518
+            ],
+            "centre": [
+              0.0,
+              -0.245,
+              0.0
+            ],
+            "muzzle": [
+              0,
+              -0.245,
+              -0.259
+            ],
+            "scale": 1
+          }
+        },
+        "spots": [
+          {
+            "piece": "body",
+            "at": [
+              -1.2075,
+              0.28,
+              0.455
+            ]
+          },
+          {
+            "piece": "body",
+            "at": [
+              1.2075,
+              0.28,
+              0.455
+            ]
+          },
+          {
+            "piece": "body",
+            "at": [
+              -2.3275,
+              0.28,
+              1.2425
+            ]
+          },
+          {
+            "piece": "body",
+            "at": [
+              2.3275,
+              0.28,
+              1.2425
+            ]
+          }
+        ],
+        "shot": "pixel",
+        "screen": {
+          "dim": [
+            0.5,
+            0.1,
+            0.4
+          ]
+        }
+      },
       "pictures": {
         "color": 95808680321384,
         "glow": 110182405482106

@@ -429,7 +429,7 @@ function Spec.run()
 	end)
 	-- A Mythical draws its own gun (config/skin-shapes.json "gun") in place of the plane's: at the skin's fixed spots,
 	-- sized by the weapon's weight, the drawn shot leaving from it (Alan 2026-12-08 and 2026-12-09).
-	for _, skin in { "dragon", CRANE } do
+	for _, skin in { "dragon", CRANE, "pixel_invader" } do
 		test(skin .. ": its own gun takes each real gun's place, on its side, sized by weight, shots from its muzzle", function()
 			local model, frame = plane(swept) -- a crayon (heavy) on slot 3
 			local fitted = assert(SkinFit.plane(skin, model.Appearance, frame))

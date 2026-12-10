@@ -1,4 +1,4 @@
-"""Uploads the Mythical skins' themed gun models and their pictures (and the Pixel Invader skin itself) through tools/upload_texture.py.
+"""Uploads the Mythical skins' themed gun models and their pictures through tools/upload_texture.py.
 Run by Alan after his go (his PowerShell; Claude's shell cannot reach apis.roblox.com):
     python tools/upload_mythical_guns.py
 One record per file in assets/models/skins/guns/; a file that already has a record is skipped, so a stopped run
@@ -18,16 +18,13 @@ FILES = [  # record name, file, is a model
     ("crane-blossom-glow", SKINS / "crane/gun/stem/glow.png", False),
 ] + [(f"crane-{stage}-{side}", SKINS / f"crane/gun/stem/fbx/{stage}-{side}-inner.fbx", True)
      for stage in ("bud", "half", "bloom") for side in ("left", "right")]
-# The Pixel Invader (Alan's go, 2026-12-09): its gun cube, and the skin itself (records one folder up, beside the
-# Dragon's). Both normal pictures are flat, so none is uploaded. Files: .planning/skins/pixel-invader/roblox/export.py.
+# The Pixel Invader's gun cube (Alan's go, 2026-12-09). Its normal picture is flat, so none is uploaded. The skin
+# itself is the skin-motion lane's upload (config/skin-shapes.json). File: .planning/skins/pixel-invader/roblox/export.py.
 PIXEL = SKINS / "pixel-invader"
 FILES += [
     ("pixel-invader-cube", PIXEL / "roblox/cube.fbx", True),
     ("pixel-invader-cube-color", PIXEL / "gun/cube-color.png", False),
     ("pixel-invader-cube-glow", PIXEL / "gun/cube-glow.png", False),
-    ("../pixel-invader", PIXEL / "roblox/pixel-invader.fbx", True),
-    ("../pixel-invader-color", PIXEL / "build/r03/skin-color.png", False),
-    ("../pixel-invader-glow", PIXEL / "build/r03/skin-glow.png", False),
 ]
 
 

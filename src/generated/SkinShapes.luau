@@ -1911,6 +1911,122 @@ return JSONTypes.map({
                     [3] = 1,
                 }),
             }),
+            ["gun"] = JSONTypes.map({
+                ["_comment"] = "The Pixel Invader's themed gun (Alan's yes to ten beats, 2026-12-09): a dark cube with a square screen, hung by its top under the wings at the model's four gun marks (.planning/skins/pixel-invader/roblox/export.py: spots, size, centre and muzzle, the screen's middle at its face, all in the uploaded meshes' own frames). One model at three sizes by the weapon's weight (0.5, 0.75, 1: the approved picture is the heavy one). shot: its drawn shot is square pixels (src/client/FireShot.luau). screen: off at rest, the look tinted to `dim` with no glow; lit while it fires (src/client/MythicalMotion.luau).",
+                ["glow"] = JSONTypes.map({
+                    ["strength"] = 1.4,
+                    ["tint"] = JSONTypes.array({
+                        [1] = 1,
+                        [2] = 1,
+                        [3] = 1,
+                    }),
+                }),
+                ["models"] = JSONTypes.map({
+                    ["heavy"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.245,
+                            [3] = 0.0,
+                        }),
+                        ["mesh"] = 78328858236169,
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.245,
+                            [3] = -0.259,
+                        }),
+                        ["scale"] = 1,
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.49,
+                            [2] = 0.49,
+                            [3] = 0.518,
+                        }),
+                    }),
+                    ["light"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.245,
+                            [3] = 0.0,
+                        }),
+                        ["mesh"] = 78328858236169,
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.245,
+                            [3] = -0.259,
+                        }),
+                        ["scale"] = 0.5,
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.49,
+                            [2] = 0.49,
+                            [3] = 0.518,
+                        }),
+                    }),
+                    ["medium"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.245,
+                            [3] = 0.0,
+                        }),
+                        ["mesh"] = 78328858236169,
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.245,
+                            [3] = -0.259,
+                        }),
+                        ["scale"] = 0.75,
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.49,
+                            [2] = 0.49,
+                            [3] = 0.518,
+                        }),
+                    }),
+                }),
+                ["pictures"] = JSONTypes.map({
+                    ["color"] = 124948438304179,
+                    ["glow"] = 109153357911635,
+                }),
+                ["screen"] = JSONTypes.map({
+                    ["dim"] = JSONTypes.array({
+                        [1] = 0.5,
+                        [2] = 0.1,
+                        [3] = 0.4,
+                    }),
+                }),
+                ["shot"] = "pixel",
+                ["spots"] = JSONTypes.array({
+                    [1] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = -1.2075,
+                            [2] = 0.28,
+                            [3] = 0.455,
+                        }),
+                        ["piece"] = "body",
+                    }),
+                    [2] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = 1.2075,
+                            [2] = 0.28,
+                            [3] = 0.455,
+                        }),
+                        ["piece"] = "body",
+                    }),
+                    [3] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = -2.3275,
+                            [2] = 0.28,
+                            [3] = 1.2425,
+                        }),
+                        ["piece"] = "body",
+                    }),
+                    [4] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = 2.3275,
+                            [2] = 0.28,
+                            [3] = 1.2425,
+                        }),
+                        ["piece"] = "body",
+                    }),
+                }),
+            }),
             ["hitPiece"] = "hullHit",
             ["motionKind"] = "pixel",
             ["pictures"] = JSONTypes.map({
