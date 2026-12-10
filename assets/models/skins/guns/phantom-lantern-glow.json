@@ -1,0 +1,24 @@
+{
+  "path": "operations/adde9c68-0123-4bfb-aeaf-425fe12e7450",
+  "operationId": "adde9c68-0123-4bfb-aeaf-425fe12e7450",
+  "done": true,
+  "response": {
+    "path": "assets/121894016894100",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-10T05:54:31.137Z",
+    "assetId": "121894016894100",
+    "displayName": "FFP themed gun 27",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

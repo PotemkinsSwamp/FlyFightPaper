@@ -230,6 +230,124 @@ return JSONTypes.map({
                     [3] = 1,
                 }),
             }),
+            ["gun"] = JSONTypes.map({
+                ["_comment"] = "The Crystal Jet's themed gun (Alan's yes, 2026-12-10): a blue jewel with a glowing cyan face, hung by its top under the wings at the model's four gun marks (.planning/skins/export_hung_guns.py: spots, size, centre and muzzle, the face's middle, all in the uploaded meshes' own frames). One model at three sizes by the weapon's weight (1, 1.6, 2.4: Alan on first seeing 0.5 to 1, 2026-12-10: 'the crystal weapons should be larger, for large weapons it should be like a cannon'; at 2.4 it is about 3 studs long and two neighbours on a wing just clear each other). shot: its drawn shot is a long blue crystal shard (src/client/FireShot.luau). screen: the face glows softly at rest (`rest`, no tint: `dim` white), flares to the glow's full strength while it fires and sinks back over `fade` seconds (src/client/MythicalMotion.luau).",
+                ["glow"] = JSONTypes.map({
+                    ["strength"] = 4,
+                    ["tint"] = JSONTypes.array({
+                        [1] = 1,
+                        [2] = 1,
+                        [3] = 1,
+                    }),
+                }),
+                ["models"] = JSONTypes.map({
+                    ["heavy"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.15133,
+                            [3] = 0.0,
+                        }),
+                        ["mesh"] = 100014664819459,
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.15133,
+                            [3] = -0.315,
+                        }),
+                        ["scale"] = 2.4,
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.30266,
+                            [2] = 0.30266,
+                            [3] = 0.63,
+                        }),
+                    }),
+                    ["light"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.15133,
+                            [3] = 0.0,
+                        }),
+                        ["mesh"] = 100014664819459,
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.15133,
+                            [3] = -0.315,
+                        }),
+                        ["scale"] = 1.0,
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.30266,
+                            [2] = 0.30266,
+                            [3] = 0.63,
+                        }),
+                    }),
+                    ["medium"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.15133,
+                            [3] = 0.0,
+                        }),
+                        ["mesh"] = 100014664819459,
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.15133,
+                            [3] = -0.315,
+                        }),
+                        ["scale"] = 1.6,
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.30266,
+                            [2] = 0.30266,
+                            [3] = 0.63,
+                        }),
+                    }),
+                }),
+                ["pictures"] = JSONTypes.map({
+                    ["color"] = 78768362550654,
+                    ["glow"] = 122769476854811,
+                }),
+                ["screen"] = JSONTypes.map({
+                    ["dim"] = JSONTypes.array({
+                        [1] = 1,
+                        [2] = 1,
+                        [3] = 1,
+                    }),
+                    ["fade"] = 0.5,
+                    ["rest"] = 1.2,
+                }),
+                ["shot"] = "shard",
+                ["spots"] = JSONTypes.array({
+                    [1] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = -1.20863,
+                            [2] = -0.14982,
+                            [3] = 0.99712,
+                        }),
+                        ["piece"] = "body",
+                    }),
+                    [2] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = 1.20863,
+                            [2] = -0.14982,
+                            [3] = 0.99712,
+                        }),
+                        ["piece"] = "body",
+                    }),
+                    [3] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = -2.03957,
+                            [2] = -0.08536,
+                            [3] = 1.78273,
+                        }),
+                        ["piece"] = "body",
+                    }),
+                    [4] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = 2.03957,
+                            [2] = -0.08536,
+                            [3] = 1.78273,
+                        }),
+                        ["piece"] = "body",
+                    }),
+                }),
+            }),
             ["hitPiece"] = "hullHit",
             ["motionKind"] = "crystal",
             ["pictures"] = JSONTypes.map({
@@ -1680,6 +1798,126 @@ return JSONTypes.map({
                     [2] = 1,
                     [3] = 1,
                 }),
+            }),
+            ["gun"] = JSONTypes.map({
+                ["_comment"] = "The Phantom's themed gun (Alan 2026-12-09; his yes to its beats 2026-12-10): a square iron lantern with a green flame, hung on two short links under each wing, each beneath a spar (.planning/skins/phantom/gun/lantern/fit.json, the spots farther out than the skin's first marks so the tail does not hide them; .planning/skins/export_hung_guns.py: spots, size, centre and muzzle, the front pane's middle, all in the uploaded meshes' own frames). One model at three sizes by the weapon's weight (Claude's numbers: 0.6, 0.8, 1). shot: its drawn shot is a green spirit wisp (src/client/FireShot.luau). swing: it swings from its top behind the plane's turns. screen: the flame glows at rest (`rest`) and wavers by `flicker`, flares while it fires and sinks back over `fade` seconds (src/client/MythicalMotion.luau).",
+                ["glow"] = JSONTypes.map({
+                    ["strength"] = 4,
+                    ["tint"] = JSONTypes.array({
+                        [1] = 1,
+                        [2] = 1,
+                        [3] = 1,
+                    }),
+                }),
+                ["models"] = JSONTypes.map({
+                    ["heavy"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.23564,
+                            [3] = 0.0,
+                        }),
+                        ["mesh"] = 126915086451683,
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.33519,
+                            [3] = -0.12681,
+                        }),
+                        ["scale"] = 1,
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.30692,
+                            [2] = 0.48179,
+                            [3] = 0.30692,
+                        }),
+                    }),
+                    ["light"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.23564,
+                            [3] = 0.0,
+                        }),
+                        ["mesh"] = 126915086451683,
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.33519,
+                            [3] = -0.12681,
+                        }),
+                        ["scale"] = 0.6,
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.30692,
+                            [2] = 0.48179,
+                            [3] = 0.30692,
+                        }),
+                    }),
+                    ["medium"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.23564,
+                            [3] = 0.0,
+                        }),
+                        ["mesh"] = 126915086451683,
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = -0.33519,
+                            [3] = -0.12681,
+                        }),
+                        ["scale"] = 0.8,
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.30692,
+                            [2] = 0.48179,
+                            [3] = 0.30692,
+                        }),
+                    }),
+                }),
+                ["pictures"] = JSONTypes.map({
+                    ["color"] = 84585498175876,
+                    ["glow"] = 121894016894100,
+                }),
+                ["screen"] = JSONTypes.map({
+                    ["dim"] = JSONTypes.array({
+                        [1] = 1,
+                        [2] = 1,
+                        [3] = 1,
+                    }),
+                    ["fade"] = 0.5,
+                    ["flicker"] = 0.3,
+                    ["rest"] = 1.5,
+                }),
+                ["shot"] = "wisp",
+                ["spots"] = JSONTypes.array({
+                    [1] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = -1.37873,
+                            [2] = -0.05414,
+                            [3] = -0.62192,
+                        }),
+                        ["piece"] = "body",
+                    }),
+                    [2] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = 1.37873,
+                            [2] = -0.05414,
+                            [3] = -0.62192,
+                        }),
+                        ["piece"] = "body",
+                    }),
+                    [3] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = -2.21712,
+                            [2] = -0.05006,
+                            [3] = -0.55731,
+                        }),
+                        ["piece"] = "body",
+                    }),
+                    [4] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = 2.21712,
+                            [2] = -0.05006,
+                            [3] = -0.55731,
+                        }),
+                        ["piece"] = "body",
+                    }),
+                }),
+                ["swing"] = true,
             }),
             ["hitPiece"] = "hullHit",
             ["motionKind"] = "phantom",

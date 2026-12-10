@@ -842,6 +842,12 @@
   is a spirit wisp, a small teal-green flame head with a thin tail wavering side to side, no face; (5) a few tiny
   green embers drift up from its path and fade in a third of a second, no smoke (not the Spirit Wake trail); (6) on a
   hit a quick curl of green flame rises and vanishes, on a miss it thins out and fades.
+- **Jewel and lantern uploaded; the jewel is bigger (Alan, 2026-12-10).** "Yes, upload": one model and two pictures
+  each. On first seeing the jewels under the Crystal Jet (0.5 to 1): "the crystal weapons should be larger, for large
+  weapons it should be like a cannon what you have there is way to small". Now 1, 1.6 and 2.4 (light about 1.3 studs
+  long, heavy about 3). Two changes from his beats, told to him: the wisp's body is the Spirit Wake trail's own model
+  (green glow balls read as generic), and the path marks glow a quarter as much (at full glow they went white over the
+  town). The lantern's sizes (0.6, 0.8, 1) are Claude's and may get the same note.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
