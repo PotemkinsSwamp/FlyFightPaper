@@ -1,10 +1,13 @@
 -- Load recorder (docs/plan/LOAD-PLAN.md step 2): each join's loading times, saved so slow phone joins can be read in
 -- Studio later: require(game.ServerScriptService.FlyFightPaper.LoadLog).recent() in the Server VM.
 -- ponytail: one key holding the newest 50 joins; a store per day if we ever need more history.
-local Store=game:GetService("DataStoreService"):GetDataStore("LoadTimes")
+-- An unpublished Studio copy has no data stores (asking for one is an error, which stopped the whole match server
+-- there, 2026-12-09): the recorder then keeps nothing and the game runs.
+local ok,Store=pcall(function() return game:GetService("DataStoreService"):GetDataStore("LoadTimes") end)
 local KEEP=50
 local LoadLog={}
 local function add(entry)
+ if not ok then return end
  task.spawn(pcall,Store.UpdateAsync,Store,"recent",function(list)
   list=type(list)=="table" and list or {}
   table.insert(list,1,entry)
@@ -38,7 +41,7 @@ end
 
 -- Newest first, one line per join.
 function LoadLog.recent()
- local list=Store:GetAsync("recent") or {}
+ local list=ok and Store:GetAsync("recent") or {}
  local lines={}
  for _,e in list do
   if e.note then table.insert(lines,string.format("%s v%s %s room user %d: %s",os.date("!%m-%d %H:%M",e.at),tostring(e.place),tostring(e.room),e.user,e.note));continue end
