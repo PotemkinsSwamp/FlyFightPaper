@@ -824,6 +824,24 @@
   sound stays until he picks a laser sound: three licensed candidates on a dev button, a separate step. **Built the same night** (`FireShot.luau`, look `laser`; the orb in `MythicalMotion.luau` and `SkinShapes.luau`, `orb` in the gun's `screen` entry; the ring is the Beam Rings trail's own model, so nothing was uploaded). The game's orange muzzle flash is no longer drawn for any skin with its own shot (`CombatEffects.luau`): each has its own flash at its own gun. Claude flew it in the First Fold place (tests 932 pass, 0 fail, no errors): from behind the plane the shots read as green balls with a ring and fainter rings behind them. **Not seen by Claude: the orb on the gun's tip** (the wing hides the guns from behind, and its close cameras missed); at the agreed size it is a fifth of a stud across on light guns, which may be too small to see from the seat (`orb.width` in `config/skin-shapes.json` is the one number). Waiting on his flight. **Three laser sounds are on the Dev menu** (Sound, "UFO shot sound": the paper one, then 1 [Toy Ray Gun 1](https://create.roblox.com/store/asset/9120221105), 2 [Sci-Fi Weapon 9](https://create.roblox.com/store/asset/9118797813), 3 [Electronic Zing](https://create.roblox.com/store/asset/9125543567); all Pro Sound Effects, each begun at its loud part and set to the pellet's loudness, measured in Play; `Audio.luau` `laser1` to `laser3`). **Alan picked 3 ("I think it should be sound 3", 2026-12-09):** the Electronic Zing is the UFO's shot sound for its own pilot and for planes nearby, in place of the weapon's own sound, at the [loudness of the weapon's weight](../systems/sound-and-effects.md); the other two and the Dev row are deleted.
   The same day he moved this lane's testing to the main First Fold place ("we're done on the other thing that was
   taking it up"); it already held the gun's code, config and look through its Rojo link.
+- **The UFO is done; the Crystal Jet's and the Phantom's shots are a yes (Alan, 2026-12-10).** "The UFO shot, it looks
+  good ... we're done with the UFO as long as you fix that sound problem" (the sounds cut to a click, fixed the night
+  before); the loudness numbers he set stay (light 0.4, medium 0.8, heavy 1, zap 1.5) and the four Dev rows are gone.
+  His rule from here: **every Mythical gets its own shot sound, at the UFO zap's loudness** ("not the sound of the
+  sound, but the volume level"), done once the shots are built. "Yes, the Crystal Jet" (its blue jewel gun,
+  `.planning/skins/crystal-jet/gun/preview.png`, and its beats) and "Yes, the Phantom shot". The lanterns' spots
+  farther out were shown with the same message and not objected to: Claude's reading, his to change.
+  **Crystal Jet beats:** (1) at rest the jewel's front face glows softly cyan; (2) it flares for as long as fire is
+  held and fades half a second after; (3) four or five thin crystal splinters flick out of the face as a shot leaves,
+  no glow ball, no orange puff; (4) the shot is one long flat-sided shard, point first, deep blue with a cyan core,
+  slowly rolling, bigger for heavier weapons; (5) short cyan glints on its path that fade fast, no chips or dust (not
+  the Shard Dust trail); (6) on a hit it shatters into five or six angular pieces gone in a third of a second, on a
+  miss it cracks in two and fades. **Phantom beats:** (1) at rest each lantern's green flame flickers and the
+  lanterns sway a little behind the plane's turns; (2) the flame flares and the glow grows while fire is held,
+  settling half a second after; (3) a small lick of green flame out of the front pane as a shot leaves; (4) the shot
+  is a spirit wisp, a small teal-green flame head with a thin tail wavering side to side, no face; (5) a few tiny
+  green embers drift up from its path and fade in a third of a second, no smoke (not the Spirit Wake trail); (6) on a
+  hit a quick curl of green flame rises and vanishes, on a miss it thins out and fades.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

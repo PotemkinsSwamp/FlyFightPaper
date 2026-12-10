@@ -159,8 +159,9 @@ function Audio.hush(group) for sound,token in busy do if token.group==group then
 -- own sound (plane: the one that fired); `zap` is that sound's own extra, on top of the weight.
 -- Half for light guns left them under the music (pellet 26 against the music's 73, loudness times volume, measured in
 -- Play; Alan: "so quiet that I can't hear it"). Light, medium and heavy are his numbers by ear from the Dev menu's
--- Sound rows (2026-12-10: 0.4, 0.8 and "0.1", read as 1: the row has no 0.1), set while sounds were still being cut
--- to a click (Audio.play), so the rows stay until he has heard them whole; `zap` is still Claude's first setting.
+-- Sound rows (2026-12-10: 0.4, 0.8 and "0.1", read as 1: the row had no 0.1), kept by him after the cut-off fault
+-- was fixed ("the UFO is good"); `zap` is Claude's 1.5, heard by him with them. Every Mythical's own shot sound is to
+-- sit at the UFO zap's level (Alan 2026-12-10: "match ... the volume level", not how it sounds).
 Audio.loud={light=.4,medium=.8,heavy=1,zap=1.5}
 local Class={};for _,weapon in require(Root:WaitForChild("Generated"):WaitForChild("Catalog")).weapons do Class[weapon.id]=weapon.class end
 function Audio.shot(weapon,plane,position,reach)
