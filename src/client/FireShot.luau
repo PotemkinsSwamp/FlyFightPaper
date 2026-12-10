@@ -1,4 +1,4 @@
--- A Mythical's themed shot, for any skin whose gun says `shot` in config/skin-shapes.json. The same six beats, three looks:
+-- A Mythical's themed shot, for any skin whose gun says `shot` in config/skin-shapes.json. The same six beats, four looks:
 -- fire (the Dragon; Alan's beats, 2026-12-09): (1) a flash of fire in the hatchling's mouth, (2) a small fireball the
 -- size of the real shot, white-hot in the middle and orange outside, (3) a short flame tail thinning to nothing, (4) a
 -- pop of sparks where it ends, (5) tiny black embers shed behind the fireball, carried forward at the firing plane's
@@ -20,6 +20,13 @@
 -- of a second, (6) on a hit a square ring of eight steps outward twice, like an old arcade explosion. Magenta and
 -- white only (cyan and yellow are its trail's); nothing fades, turns or splits: it blinks and steps. (The cube's
 -- screen lights to fire: MythicalMotion.)
+-- laser (the UFO; Alan's yes, 2026-12-09): green and white-green only, no rings (those are its trail's). (1) no
+-- flash of its own: the ray gun's tip ball flares (MythicalMotion), (2) one straight dash as wide as the real shot
+-- and about four times as long, white-hot middle, bright green edge, never wobbling, (3) two shorter, deeper-green
+-- dashes behind it with clear gaps, (4) out of range it thins to a point and three tiny green sparks slide on ahead,
+-- (5) thin green slivers shed along its path, lying along the flight line, carried like the embers, gone in a third
+-- of a second, (6) on a hit only, six thin green needles flick outward and are gone in a fifth of a second: no smoke,
+-- no ring.
 -- The fire and the petals are 3D shapes; the specks and puffs are particles (Roblox's own, as the Eraser's smoke is).
 -- On this screen only. The shot itself (path, speed, damage, hits) stays CombatEffects' and the server's: this only
 -- draws over it. ponytail: the file keeps its first name; both looks live here because they share every beat.
@@ -39,11 +46,14 @@ local PAPER, TINGE = Color3.fromRGB(250, 250, 255), Color3.fromRGB(206, 224, 255
 local MID, DEEP, GLINT = Color3.fromRGB(96, 142, 245), Color3.fromRGB(44, 78, 200), Color3.fromRGB(170, 210, 255)
 -- The Pixel Invader's shot colours, off its gun cube's own picture: the screen's pink-white, its magenta, a deeper one.
 local PIXEL, MAGENTA, PLUM = Color3.fromRGB(255, 235, 249), Color3.fromRGB(255, 30, 196), Color3.fromRGB(176, 0, 150)
+-- The UFO's laser: white-hot, its lights' green, two deeper greens for the dashes behind.
+local HOT, LASER, LASER_MID, LASER_DEEP = Color3.fromRGB(225, 255, 232), Color3.fromRGB(40, 255, 120), Color3.fromRGB(0, 205, 90), Color3.fromRGB(0, 150, 70)
+local ROD_TURN = CFrame.Angles(0, math.pi / 2, 0) -- a cylinder is long along its own X: this lays it along a CFrame's front
 local TAIL, SPARKS = 3, 6
 local PETALS = 5 -- little petals in the flick at the flower and in the burst where a petal shot ends
 local TWIST = 2 * 2 * math.pi -- the petal's twist about its flight line: two turns a second (Alan's to change)
 local rng = Random.new()
-local spare, sparePetals, spareBlocks, brief = {}, {}, {}, {} -- brief: flashes, sparks and burst petals, each living a fraction of a second
+local spare, sparePetals, spareBlocks, spareRods, brief = {}, {}, {}, {}, {} -- brief: flashes, sparks and burst petals, each living a fraction of a second
 -- Alan's to change: a speck every EMBER_GAP studs of the shot's path, EMBER_SIZE studs wide.
 local EMBER_GAP, EMBER_SIZE, EMBER_POOL = 6, 0.16, 160
 local emberBudget = EMBER_POOL
@@ -70,7 +80,10 @@ local LOOKS = {
 	},
 	-- Flat squares, magenta and white turn about: they do not turn, shrink or fade (`still`), they blink off.
 	pixel = { speck = { MAGENTA, PIXEL }, speckSize = 2, speckSquash = 0, still = true },
+	-- Thin lit slivers lying along the flight line (`along`): they do not turn or fall.
+	laser = { speck = { LASER, HOT, LASER_MID }, speckSize = 1.5, speckSquash = 2.5, along = true },
 }
+local struck = {} -- where laser hits were just drawn: { at, time }, so a dash that hit does not also fade out ahead
 for _, look in LOOKS do look.specks, look.speckTurn, look.puffs, look.puffTurn = {}, 0, {}, 0 end
 
 -- The folded petal is the trails' own uploaded piece (config/trails.json meshes.petal): nothing new to upload.
@@ -97,28 +110,20 @@ task.spawn(function()
 	petalTemplate = made
 end)
 
-local function ball(color, transparency)
-	local b = table.remove(spare)
+local function shaped(pool, shape, color, transparency)
+	local b = table.remove(pool)
 	if not b then
 		b = Instance.new("Part")
-		b.Shape, b.Material = Enum.PartType.Ball, Enum.Material.Neon
+		b.Shape, b.Material = shape, Enum.Material.Neon
 		b.Anchored, b.CanCollide, b.CanQuery, b.CanTouch, b.CastShadow = true, false, false, false, false
 		b.Parent = folder
 	end
 	b.Color, b.Transparency = color, transparency
 	return b
 end
-local function block(color, transparency)
-	local b = table.remove(spareBlocks)
-	if not b then
-		b = Instance.new("Part")
-		b.Material = Enum.Material.Neon
-		b.Anchored, b.CanCollide, b.CanQuery, b.CanTouch, b.CastShadow = true, false, false, false, false
-		b.Parent = folder
-	end
-	b.Color, b.Transparency = color, transparency
-	return b
-end
+local function ball(color, transparency) return shaped(spare, Enum.PartType.Ball, color, transparency) end
+local function block(color, transparency) return shaped(spareBlocks, Enum.PartType.Block, color, transparency) end
+local function rod(color, transparency) return shaped(spareRods, Enum.PartType.Cylinder, color, transparency) end -- a round bar
 local function petal(color, transparency)
 	local p = table.remove(sparePetals)
 	if not p then
@@ -130,7 +135,7 @@ local function petal(color, transparency)
 end
 local function free(part)
 	part.CFrame = FAR
-	table.insert(if part:IsA("MeshPart") then sparePetals elseif part.Shape == Enum.PartType.Block then spareBlocks else spare, part)
+	table.insert(if part:IsA("MeshPart") then sparePetals elseif part.Shape == Enum.PartType.Block then spareBlocks elseif part.Shape == Enum.PartType.Cylinder then spareRods else spare, part)
 end
 
 -- One speck at `position` (a black ember, a white paper fleck). Roblox drops every particle an emitter is asked for in
@@ -163,6 +168,10 @@ local function ember(look, position, velocity)
 		if look.still then -- a pixel: upright, one size, there and then gone
 			e.Rotation, e.RotSpeed, e.Acceleration = NumberRange.new(0), NumberRange.new(0), Vector3.zero
 			e.Size, e.Transparency = NumberSequence.new(EMBER_SIZE * look.speckSize), fades(0, 0, 0.98)
+		end
+		if look.along then -- a laser's sliver: lit, long the way it flies, never turning or falling
+			e.Orientation, e.SpreadAngle, e.LightEmission = Enum.ParticleOrientation.VelocityParallel, Vector2.zero, 1
+			e.Rotation, e.RotSpeed, e.Acceleration = NumberRange.new(0), NumberRange.new(0), Vector3.zero
 		end
 		e.Parent = a
 		a.Parent = workspace.Terrain
@@ -205,8 +214,17 @@ local function steps(count, at, frame, size, reach, jumps, life, root)
 	end
 end
 
+-- Thin green needles thrown from `at`, each lying the way it flies: `ways` are their directions.
+local function needles(ways, at, long, wide, speed, life)
+	for i, way in ways do
+		table.insert(brief, { part = rod(if i % 2 == 0 then HOT else LASER, 0), born = os.clock(), life = life, size = 1,
+			unit = Vector3.new(long, wide, wide), at = at, fly = way * speed, turn = CFrame.lookAt(Vector3.zero, way) * ROD_TURN })
+	end
+end
+
 -- A small puff where a themed shot hit: grey smoke for fire, a scatter of blue and white petal bits for a petal, a
--- square ring stepping outward for a pixel (flat to the screen, so it reads as a square from anywhere).
+-- square ring stepping outward for a pixel (flat to the screen, so it reads as a square from anywhere), six thin green
+-- needles for a laser.
 -- size: the shot's width in studs. kind: the shot's look (what FireShot.themed gave).
 function FireShot.smoke(position, size, kind)
 	local look = LOOKS[kind]
@@ -219,6 +237,13 @@ function FireShot.smoke(position, size, kind)
 	elseif kind == "pixel" then
 		start()
 		steps(if Root:GetAttribute("Quality") == "Low" then 4 else 8, position, workspace.CurrentCamera.CFrame, size * 0.55, size * 2.4, 2, 0.24)
+		return
+	elseif kind == "laser" then
+		start()
+		local ways = {}
+		for i = 1, if Root:GetAttribute("Quality") == "Low" then 3 else 6 do ways[i] = rng:NextUnitVector() end
+		needles(ways, position, size * 1.6, size * 0.12, size * 12, 0.2)
+		table.insert(struck, { at = position, time = os.clock() })
 		return
 	end
 	look.puffTurn = look.puffTurn % 6 + 1
@@ -265,13 +290,13 @@ function start()
 			else
 				q.part.Size = (q.unit or Vector3.one) * q.size * (if q.root then 0.6 + 0.4 * k else 1 - 0.6 * k)
 				q.part.Transparency = if q.root then 0.1 + 0.9 * k else k
-				q.part.CFrame = if q.tumble then CFrame.new(at) * CFrame.fromAxisAngle(q.tumble, (now - q.born) * 22) else CFrame.new(at)
+				q.part.CFrame = if q.tumble then CFrame.new(at) * CFrame.fromAxisAngle(q.tumble, (now - q.born) * 22) else CFrame.new(at) * (q.turn or CFrame.identity)
 			end
 		end
 	end)
 end
 
--- Does this plane's skin draw its own shot? Its look ("fire", "petal", "pixel") or nil.
+-- Does this plane's skin draw its own shot? Its look ("fire", "petal", "pixel", "laser") or nil.
 -- In Studio, the attribute DevShot on the game's root folder gives every plane that look: a shot can be flown before
 -- its skin is in the game.
 function FireShot.themed(plane): string?
@@ -301,6 +326,11 @@ function FireShot.new(kind, size, shooter)
 		fire.core = block(PIXEL, 0)
 		for i = 1, count do fire.tail[i] = block(MAGENTA:Lerp(PLUM, (i - 1) / math.max(count - 1, 1)), 0) end
 		fire.sparks = low and 0 or 4
+	elseif kind == "laser" then
+		fire.shell = rod(LASER, 0.3) -- the bright green edge round the white-hot middle
+		fire.core = rod(HOT, 0)
+		for i = 1, math.min(count, 2) do fire.tail[i] = rod(if i == 1 then LASER_MID else LASER_DEEP, 0.1) end
+		fire.sparks = low and 0 or 3
 	else
 		fire.shell = ball(ORANGE, 0.35)
 		fire.core = ball(WHITE_HOT, 0)
@@ -340,6 +370,22 @@ function FireShot.place(fire, position, look)
 			b.Size = Vector3.one * fire.size * (0.72 - 0.36 * k) -- smaller than the gaps between them: a dotted line
 			b.CFrame = along - look * (length * k * grown)
 		end
+	elseif fire.kind == "laser" then
+		-- Dashes on the flight line, nothing wobbling: the lead one four shots long, then a gap, a shorter one, a gap,
+		-- a shorter one still. `length` is where the last one ends (the slivers are shed from there).
+		local along = CFrame.lookAt(position, position + look) * ROD_TURN
+		local w, lead = fire.size, fire.size * 4 * math.max(grown, 0.2)
+		fire.way = look
+		fire.core.Size, fire.core.CFrame = Vector3.new(lead, w * 0.5, w * 0.5), along - look * (lead / 2)
+		fire.shell.Size, fire.shell.CFrame = Vector3.new(lead * 1.04, w, w), along - look * (lead / 2)
+		local back = lead
+		for i, b in fire.tail do
+			local long = w * (2.6 - 0.8 * i) * grown
+			back += w * 1.3 * grown -- a clear gap
+			b.Size, b.CFrame = Vector3.new(math.max(long, 0.05), w * (0.85 - 0.2 * i), w * (0.85 - 0.2 * i)), along - look * (back + long / 2)
+			back += long
+		end
+		length = back / math.max(grown, 0.01)
 	else
 		local d = fire.size * (0.92 + 0.16 * math.noise(now * 14, fire.born))
 		fire.core.Size = Vector3.one * d * 0.7
@@ -374,7 +420,7 @@ function FireShot.place(fire, position, look)
 				scatter(if fire.sparks == 0 then 3 else PETALS, at, fire.size * 1.3, fire.size * 7, 0.16, { PAPER, MID }, root, root.CFrame:VectorToObjectSpace(look))
 			elseif fire.kind == "pixel" then -- four squares jump out of the screen in a plus, and blink off
 				steps(4, at, root.CFrame:ToObjectSpace(CFrame.lookAt(position, position + look)), fire.size * 0.4, fire.size * 1.1, 1, 0.1, root)
-			else
+			elseif fire.kind ~= "laser" then -- (a laser's flash is the ray gun's own tip ball)
 				table.insert(brief, { part = ball(fire.look.flash, 0.1), born = now, life = 0.1, size = fire.size * 2.2, root = root, at = at })
 			end
 		end
@@ -389,6 +435,21 @@ function FireShot.release(fire, position)
 	if not position then return end
 	if fire.kind == "pixel" then -- it breaks into four quarter-size squares that step outward once
 		if fire.sparks > 0 then steps(4, position, fire.along or CFrame.new(position), fire.size * 0.5, fire.size * 1.2, 1, 0.14) end
+		return
+	elseif fire.kind == "laser" then
+		local now = os.clock()
+		for i = #struck, 1, -1 do -- it hit something just now and here: the needles are its end
+			if now - struck[i].time > 0.3 then table.remove(struck, i) elseif (struck[i].at - position).Magnitude < 12 then return end
+		end
+		-- Out of range: the dash thins to a point, and three tiny sparks slide on ahead of it.
+		local way = fire.way or Vector3.zAxis
+		local turn = CFrame.lookAt(Vector3.zero, way) * ROD_TURN
+		table.insert(brief, { part = rod(LASER, 0), born = now, life = 0.15, size = 1, unit = Vector3.new(fire.size * 3, fire.size * 0.6, fire.size * 0.6),
+			at = position - way * (fire.size * 1.5), fly = way * (fire.size * 6), turn = turn })
+		for i = 1, fire.sparks do
+			table.insert(brief, { part = ball(if i == 2 then HOT else LASER, 0), born = now, life = 0.12 + 0.05 * i, size = fire.size * 0.22,
+				at = position, fly = way * (fire.size * (14 + 10 * i)) })
+		end
 		return
 	end
 	for i = 1, fire.sparks do

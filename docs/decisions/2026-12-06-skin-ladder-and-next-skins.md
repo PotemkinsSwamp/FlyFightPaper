@@ -780,7 +780,19 @@
   slivers shed along the path, lying along the flight line, carried at the plane's speed, gone in a third of a
   second; out of range it thins to a point with three tiny green sparks sliding on ahead; on a hit only, six thin
   green needles flick outward and vanish in a fifth of a second, no smoke, no ring. He sees the ray gun on the UFO
-  beside his picture before any upload (one model, two pictures; his go). **Not built.**
+  beside his picture before any upload (his go).
+  **Built in Blender the same evening, shown to him, not uploaded** (`.planning/skins/ufo/gun/make.py`; page
+  `review/ray-gun-for-alan.jpg`). What the build settled, his to change: the four sockets each face a different way
+  along the swept wing (25 and 38 degrees off straight ahead) while every gun points straight ahead, so the collar is
+  a ball the size of the socket with a stepped, beveled boss on its front: one model fits all four. The collar is the
+  same in every size, so the three sizes are three models (three uploads) wearing the same pictures, four of them
+  (colour, glow, metal, roughness: a gun's look takes only the first two today). About 1,700 triangles each. The heavy
+  gun is 27 long on the UFO's 478 ruler (about half a stud). Told to him with the page: the game camera behind the
+  plane sees only the green tips over the wing; at light weight the collar is bigger than the barrel. One reviewer
+  pass before he saw it (plain dark collar, streaky steel, third disc melting into the cone, sizes too alike: fixed).
+  **The laser dash is written** (`FireShot.luau`, look `laser`): in the FlightTest copy every plane fired it in a bot
+  match (`DevShot`), no errors, tests 931 pass, 0 fail; the dashes seen still, the slivers, needles and fade-out not
+  yet seen by anyone. The tip ball's flare while firing waits for the uploaded gun.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
