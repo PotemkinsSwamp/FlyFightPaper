@@ -2086,6 +2086,11 @@ Back to [HOME](../HOME.md)
   it on the desk: no shots drew and `DevFire` did nothing. The Launch button runs the client's own throw first
   (`Bootstrap.client.luau`). For a firing check, press Launch through the client's path or let Alan fly; a themed
   shot's look can still be forced onto the bots with `DevShot`.
+  **How (same night):** the Studio tools can press keys and click buttons in Play (`user_keyboard_input`,
+  `user_mouse_input`): close the pop-ups by their buttons, click Play, press Return on the desk, then `DevAutopilot`
+  "loop" and `DevFire`. To see a shot as Alan does but larger, set the player's `DevCamera` behind the plane each
+  frame and bind the camera's FieldOfView to about 22 one step after DevTools' own bind. Close cameras on the UFO's
+  guns ended inside its hull five times (the guns sit in the hollow of its front edge): not worth the calls.
 - **A themed gun's shot that reads as "paper" (2026-12-09, the UFO).** Thin dashes half a stud wide vanish at flight
   speed, and the player's own muzzle flash (`CombatEffects.luau`, `shoot`) is a pale orange block at the plane's real
   gun spot for every skin: with a themed gun it shows away from the gun. Check both from Alan's seat before calling
