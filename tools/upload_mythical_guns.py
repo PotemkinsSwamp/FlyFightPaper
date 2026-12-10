@@ -31,6 +31,16 @@ FILES += [
 UFO = SKINS / "ufo/gun"
 FILES += [(f"ufo-ray-gun-{size}", UFO / f"roblox/ray-gun-{size}.fbx", True) for size in ("light", "medium", "heavy")]
 FILES += [(f"ufo-ray-gun-{name}", UFO / f"ray-{name}.png", False) for name in ("color", "glow", "metal", "rough")]
+# The Crystal Jet's jewel and the Phantom's lantern (Alan's yes to both, 2026-12-10): one model each, scaled by the
+# weapon's weight in the game, and two pictures each. Files: .planning/skins/export_hung_guns.py.
+FILES += [
+    ("crystal-jet-jewel", SKINS / "crystal-jet/gun/roblox/jewel.fbx", True),
+    ("crystal-jet-jewel-color", SKINS / "crystal-jet/gun/color.png", False),
+    ("crystal-jet-jewel-glow", SKINS / "crystal-jet/gun/glow.png", False),
+    ("phantom-lantern", SKINS / "phantom/gun/roblox/lantern.fbx", True),
+    ("phantom-lantern-color", SKINS / "phantom/gun/lantern/color.png", False),
+    ("phantom-lantern-glow", SKINS / "phantom/gun/lantern/glow.png", False),
+]
 
 
 def main():

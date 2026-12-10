@@ -224,11 +224,12 @@ function SkinShapes.wear(model, id)
 					attach(orb, stage.cf * CFrame.new(0, 0, -stage.size.Z / 2 + orb.Size.X / 4), shape.gun.hover)
 					orb.CastShadow = false
 				end
-				screens[mount] = { look = worn, dim = Color3.new(screen.dim[1], screen.dim[2], screen.dim[3]), rest = screen.rest or 0, orb = orb }
+				screens[mount] = { look = worn, dim = Color3.new(screen.dim[1], screen.dim[2], screen.dim[3]), rest = screen.rest or 0, orb = orb, fade = screen.fade, flicker = screen.flicker }
 			end
 			if gun.stages then part.Transparency = if i == (if preview then #gun.stages else 1) then 0 else 1 end
-			local weld = attach(part, stage.cf, shape.gun.hover)
-			if weld and shape.gun.hover then hovering[mount] = { weld = weld, length = stage.size.Z } end
+			local moves = shape.gun.hover or shape.gun.swing -- (swing: hung by its top, the Phantom's lanterns)
+			local weld = attach(part, stage.cf, moves)
+			if weld and moves then hovering[mount] = { weld = weld, length = stage.size.Z, swing = shape.gun.swing and stage.size.Y / 2 } end
 			if gunFlap then
 				for _, wing in MythicalMotion.bones(part, gunFlap, mount) do table.insert(wings, wing) end
 			end

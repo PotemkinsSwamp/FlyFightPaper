@@ -14,7 +14,11 @@
 --   the same switch with a resting glow (`rest`) and no tint: its grooves and tip ball glow softly, and flare
 --   while it fires (Alan's yes, 2026-12-09). A screen with an `orb` (the ray gun; his yes the same day, after the
 --   game's orange puff under the plane) also has a glowing ball on its tip: there while it fires, fading out over
---   half a second once it stops, never there at rest.
+--   half a second once it stops, never there at rest. A screen with `fade` (the Crystal Jet's jewel, the Phantom's
+--   lantern; Alan's yes to their beats, 2026-12-10) does not snap: it flares while it fires and sinks back to its
+--   resting glow over that many seconds. One with `flicker` (the lantern's flame) wavers by that share, lit or not.
+-- * Its own gun can swing (config gun "swing": the Phantom's lanterns, hung on two links): the same spring as the
+--   hover, but it turns about the top of the gun, where it hangs, instead of sliding; no bob.
 local Motion = {}
 local worn = {} -- model -> { root, velocity, pull, at, guns = { [slot] = { weld, rest, length, drift, speed, off } }, wings = { { bone, axis, sign, outer, small, phase } } }
 
@@ -35,6 +39,7 @@ local BEATS, SMALL_BEATS = 1.3, 2.1
 local HALF, STAY_OPEN = 0.08, 0.5
 -- A tip orb: seconds after a shot it still counts as firing (so it does not flicker between shots), then its fade.
 local ORB_HOLD, ORB_FADE = 0.2, 0.5
+local SWING_MOST = 0.45 -- the furthest a hung gun swings from straight down, radians
 
 local function stroke(at) return math.sin(at + 0.35 * math.sin(at)) end -- down a little quicker than up
 
@@ -68,10 +73,12 @@ function Motion.bones(part, flap, slot)
 	return wings
 end
 
--- guns: { [slot] = { weld = the Weld holding it to root, length = its length in studs } }; wings: from Motion.bones.
+-- guns: { [slot] = { weld = the Weld holding it to root, length = its length in studs, swing = nil, or half its
+-- height in studs when it hangs by its top and swings } }; wings: from Motion.bones.
 -- still: a hangar picture (no flight, perhaps no Root): its wings flap all the same, wherever the picture's world is.
 -- opening: { [slot] = { parts = its stages' parts, closed first; shown = the one showing } }, a gun that opens to fire.
--- screens: { [slot] = { look = its SurfaceAppearance, dim = its tint while off, rest = its glow then, orb = its tip orb's part or nil } }, a gun that lights to fire.
+-- screens: { [slot] = { look = its SurfaceAppearance, dim = its tint while off, rest = its glow then, orb = its tip
+-- orb's part or nil, fade = seconds it takes to sink back (nil: it snaps), flicker = how much its glow wavers } }, a gun that lights to fire.
 function Motion.wear(model, root, guns, wings, still, opening, screens)
 	for _, s in screens or {} do
 		s.lit, s.glow, s.on = s.look.Color, s.look.EmissiveStrength, false
@@ -128,6 +135,14 @@ function Motion.step(now, eye, near)
 			local target = (-w.pull * (g.length * REACH / FULL_PULL)):Max(low):Min(high)
 			g.speed += ((target - g.drift) * SPRING * SPRING - g.speed * (2 * DAMP * SPRING)) * dt
 			g.drift += g.speed * dt
+			if g.swing then -- hung by its top: its foot is thrown `drift` off, so it turns about its top by that much
+				local tall = 2 * g.swing
+				local pitch = math.clamp(-g.drift.Z / tall, -SWING_MOST, SWING_MOST)
+				local roll = math.clamp(g.drift.X / tall, -SWING_MOST, SWING_MOST)
+				g.off = Vector3.new(g.drift.X, 0, g.drift.Z) * 0.7 -- about where its front pane is: the drawn shot leaves from there
+				g.weld.C0 = g.rest * CFrame.new(0, g.swing, 0) * CFrame.Angles(pitch, 0, roll) * CFrame.new(0, -g.swing, 0)
+				continue
+			end
 			local bob = Vector3.new(math.sin(now * 1.9 + slot * 2.4) * 0.2, math.sin(now * 2.6 + slot * 1.7) - 0.4, 0) * (BOB * g.length) -- (-0.4: it bobs mostly below its spot, clear of the wing)
 			g.off = (g.drift + bob):Max(low):Min(high) -- the spring overshoots a little: the box is the promise
 			g.weld.C0 = g.rest + g.off
@@ -144,7 +159,15 @@ function Motion.step(now, eye, near)
 				o.shown = stage
 			end
 		end
-		for _, s in w.screens do
+		for slot, s in w.screens do
+			if s.fade or s.flicker then -- a glow that sinks back and may waver: set each frame
+				local since = if s.last then os.clock() - s.last else math.huge
+				local level = if s.fade then math.clamp(1 - (since - ORB_HOLD) / s.fade, 0, 1) elseif since < STAY_OPEN then 1 else 0
+				local waver = if s.flicker then 1 + s.flicker * math.noise(now * 6, slot * 7.3) else 1
+				s.look.Color, s.look.EmissiveStrength = s.dim:Lerp(s.lit, level), (s.rest + (s.glow - s.rest) * level) * waver
+				if s.orb then s.orb.Transparency = if s.last then math.clamp((since - ORB_HOLD) / ORB_FADE, 0, 1) else 1 end
+				continue
+			end
 			local on = s.last ~= nil and os.clock() - s.last < STAY_OPEN
 			if on ~= s.on then
 				s.on = on
