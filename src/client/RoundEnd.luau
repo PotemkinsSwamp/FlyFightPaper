@@ -324,7 +324,7 @@ function RoundEnd.start()
 		local inside = player:GetAttribute("PaperJar") or 0
 		local added = math.max(0, inside - (state.jarStart or inside))
 		local full = inside >= JarRules.cap_paper
-		jarRow.Visible = layout ~= nil and RunService:IsStudio() and state.mine ~= nil and (added > 0 or full)
+		jarRow.Visible = layout ~= nil and Prices.selling and state.mine ~= nil and (added > 0 or full)
 		state.jarInside, state.jarAdded = inside, added
 		offer.Position = UDim2.fromOffset(jarRow.Visible and OFFER_AT.besideJar or OFFER_AT.home, 942)
 		shapeOffer(jarRow.Visible, offerSelling)
@@ -521,7 +521,7 @@ function RoundEnd.start()
 		-- pressed: "One moment..." until it pays; back to the offer if nothing came within 10 s (a cancelled buy)
 		local pressed = not paid and pressedFor == offerMatch and os.clock() - pressedAt < 10
 		if not pressed and not paid and pressedFor == offerMatch then pressedFor = nil end
-		offer.Visible = price ~= nil and (paid or pressed or (player:GetAttribute("BuysToday") or 0) < 3)
+		offer.Visible = Prices.selling and price ~= nil and (paid or pressed or (player:GetAttribute("BuysToday") or 0) < 3)
 		if offer.Visible then
 			offerLine.Text = paid and "Doubled! Thanks!" or pressed and "One moment..." or "Double this match!"
 			offerLeft = nil -- (the time left goes back on next frame)

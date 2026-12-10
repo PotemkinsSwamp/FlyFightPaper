@@ -7,7 +7,10 @@ Never prints credentials. Usage:
   python tools/make_products.py --dry LIST.json   write the list for review, touch nothing
   python tools/make_products.py [--only KEY]      make what's missing, off sale
   python tools/make_products.py --list            print what's on Roblox
-  python tools/make_products.py --picture KEY     send a redrawn picture to every product whose key starts with KEY"""
+  python tools/make_products.py --picture KEY     send a redrawn picture to every product whose key starts with KEY
+  python tools/make_products.py --check           read every made product back: name, price, picture, sale (changes nothing)
+  python tools/make_products.py --sync [--live]   send today's names, descriptions and prices to every made product;
+                                                  --live also puts them on sale (Alan's go only: "live")"""
 from pathlib import Path
 import argparse
 import json
@@ -165,8 +168,36 @@ def main():
     parser.add_argument("--dry", type=Path, help="write the list here and stop")
     parser.add_argument("--only")
     parser.add_argument("--list", action="store_true", help="print what's on Roblox and stop")
+    parser.add_argument("--check", action="store_true", help="compare every made product with today's list, change nothing")
+    parser.add_argument("--sync", action="store_true", help="send today's name, description and price to every made product")
+    parser.add_argument("--live", action="store_true", help="with --sync: put every product on sale (Alan's go only)")
     parser.add_argument("--picture", help="send today's picture again to every made product whose key starts with this, change nothing else")
     args = parser.parse_args()
+    if args.check or args.sync:  # the shop going live (docs/plan/SHOP-LIVE-PLAN.md)
+        s, ids, wrong = session(), json.loads(IDS.read_text()), 0
+        for row in rows():
+            if row["key"] not in ids:
+                print(row["key"], "NOT MADE"); wrong += 1; continue
+            path, _, _, iconfield = KINDS[row["kind"]]
+            url = f"{API}{path}/{ids[row['key']]}"
+            if args.sync:
+                fields = {"name": row["name"], "description": row["description"], "price": str(row["price"]),
+                          "isForSale": "true" if args.live else "false"}
+                check(s.patch(url, data=fields, timeout=30), f"Updating {row['key']}"); time.sleep(0.4)
+            for wait in (0, 5, 15, 30, 60):  # Roblox answers 429 when read too fast
+                time.sleep(wait or 0.3)
+                response = s.get(url + "/creator", timeout=30)
+                if response.status_code != 429: break
+            got = check(response, f"Reading {row['key']}").json()
+            price = got["priceInformation"]["defaultPriceInRobux"]
+            problems = [f"name {got['name']!r} (list: {row['name']!r})"] if got["name"] != row["name"] else []
+            problems += [f"price {price} (list: {row['price']})"] if price != row["price"] else []
+            problems += [] if got[iconfield] else ["no picture"]
+            problems += [] if got["isForSale"] == (args.sync and args.live) else ["on sale" if got["isForSale"] else "off sale"]
+            if problems:
+                wrong += 1; print(row["key"], ids[row["key"]], "; ".join(problems))
+        print(f"{len(rows())} on the list, {wrong} differ")
+        return
     if args.picture:  # a redrawn item (the rebuilt boosters, 2026-12-07): its part, skips and gifts all wear it
         s, ids = session(), json.loads(IDS.read_text())
         for row in rows():

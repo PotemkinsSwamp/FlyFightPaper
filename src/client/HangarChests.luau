@@ -300,7 +300,7 @@ local function oddsPage(ctx, sheet)
 			text.TextWrapped = true
 		end
 	elseif robux then
-		local practice = ctx.profile.mock == true
+		local practice = ctx.profile.mock == true and not Prices.live
 		local key = starter and "starter_pack" or "chest_" .. selected.id
 		local price = starter and panel.previewPrice or Prices.robux("chest_" .. selected.id, selected.robux)
 		local label = practice and ("Practice buy " .. tostring(price)) or "Buy with Robux"

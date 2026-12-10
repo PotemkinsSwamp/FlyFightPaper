@@ -75,6 +75,13 @@ permissions added: Alan's to do).
    carry-over to the full game, and a Paper payback if a price ever drops (Alan's call then). Needs data-store read on
    the key.
 6. A test buy is yours: Studio's buys are free and practice only; a real one on the live game costs real Robux.
+7. **Built 2026-12-09 (Alan: "let's just make the live shop work"): one switch.** `config/commerce.json` `mode` "live"
+   with `live_sales_authorized` true (and `enabled` on each product) sells for real; `RobuxPrices.selling` /
+   `buyAction` make every screen follow it (the menu's Shop strip, the shop's Passes, Boosts, Paper and gift a friend,
+   emotes, the report card's Double and jar; Studio's practice buys step aside). Before it, outside Studio only parts,
+   chests and looks showed a Robux button. On Roblox: `make_products.py --check` reads every product back;
+   `--sync` sends today's names and prices (the renames: Alan's go); `--sync --live` puts everything on sale (Alan's
+   "live" only). Python needs `REQUESTS_CA_BUNDLE` set to Norton's certificate ([lessons](../workshop/lessons.md)).
 
 ## Cost
 This plan: Opus only, no subagents beyond one page lookup (Roblox Plus). Building: Opus in about two sessions; Play runs

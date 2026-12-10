@@ -350,7 +350,7 @@ function EmoteShop.new(playerGui, api)
 		elseif owned then
 			use.Visible = true
 		else
-			if RunService:IsStudio() then -- practice buys only until live sales are approved (docs/systems/economy-and-shop.md)
+			if Prices.selling then -- Studio practice buys, or the live shop (RobuxPrices)
 				buyRobux = PaperUI.robuxButton(sheet, "BuyRobux", W / 2 - BUTTON_W / 2, by, BUTTON_W, BUTTON_H, "", Prices.robux("emote_" .. id, price.robux), 38, function() api.buy("emote_" .. id) end)
 			end
 		end

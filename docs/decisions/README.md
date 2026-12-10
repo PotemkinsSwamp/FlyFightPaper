@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-09 The average match stays until the beta measures it](2026-12-09-average-match-left-for-the-beta.md)
 - [2026-12-09 Editable skin prints and the remaining shapes](2026-12-09-fitted-skins.md)
 - [2026-12-09 Give shaped skins motion and keep Race Car wheel-free](2026-12-09-moving-hulls.md)
 - [2026-12-09 Continuous wakes and readable trail pieces](2026-12-09-continuous-wakes.md)

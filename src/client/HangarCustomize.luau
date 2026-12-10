@@ -253,7 +253,7 @@ local function lookControls(content, ctx, about)
 		Chests.show(ctx, item.tier, kind)
 	end, 36) -- lettered like Cancel beside it; the strip is wider than a part's Paper button to hold it
 	ctx.ui.robuxButton(content, "BuyLook", 955, 978, 136, 76, "", Prices.robux("look_" .. item.id, item.robux), 38, function()
-		ctx.api.action:FireServer(ctx.profile.mock == true and "mockProduct" or "buyProduct", "look_" .. item.id)
+		ctx.api.action:FireServer(ctx.profile.mock == true and Prices.buyAction or "buyProduct", "look_" .. item.id)
 	end)
 	cancel(1099, 978, 136, 76, 36)
 	local trail = item.trail and Looks.item(item.trail)

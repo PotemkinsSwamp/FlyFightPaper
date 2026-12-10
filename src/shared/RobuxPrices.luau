@@ -7,6 +7,13 @@ local catalog = Rules.catalog(require(Root.Generated.Commerce))
 local known = {} -- product or pass id -> Robux
 local Prices = {}
 
+-- The one shop switch (docs/plan/SHOP-LIVE-PLAN.md): config/commerce.json mode "live" with live_sales_authorized sells
+-- for real; mode "mock" keeps Robux buying to Studio's practice buys. Screens show buying where `selling` is true and
+-- send `buyAction` (the server checks the same config again).
+Prices.live = catalog ~= nil and catalog.mode == "live" and catalog.authorized == true
+Prices.selling = Prices.live or game:GetService("RunService"):IsStudio()
+Prices.buyAction = Prices.live and "buyProduct" or "mockProduct"
+
 -- The product a key sells; for a part `away` levels early, its "+ skip n levels" product (the last for anything farther).
 function Prices.id(key, away)
 	local offer = catalog and catalog.byKey[key]

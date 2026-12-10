@@ -532,7 +532,7 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | `src/shared/EconomyRules.luau` | Points to Paper and XP, bonuses, levels, purchases |
 | `tools/pacing.py` | The pacing test (backlog D9): Paper and XP a day for a sparing, average and keen player, when each weapon, all parts and a skin come within reach; `--match`, `--boxes`, `--treasure`, `--gift`, `--missions`, `--weekly`, `--xp` and `--parts` try other numbers; it also prints the longest wait for something new |
 | `src/shared/CommerceRules.luau` | Shop products and 2x passes |
-| `src/shared/RobuxPrices.luau` | The Robux price Roblox gives this player (Plus, countries, price tests), read once at join; every screen's Robux number goes through it, the approved price until then or while off sale |
+| `src/shared/RobuxPrices.luau` | The Robux price Roblox gives this player (Plus, countries, price tests), read once at join; every screen's Robux number goes through it, the approved price until then or while off sale. Also the one shop switch (`selling`, `buyAction`; [shop live plan](../plan/SHOP-LIVE-PLAN.md)) |
 | `src/shared/PlaytimeRules.luau` | Playtime map stops, claims, starting over and treasure chest prizes |
 | `src/shared/TallyMarks.luau` | Draws the 20 tally marks (four bundles of five, the fifth across) as thin tilted strokes, returns `set(marks, faint)` and each mark's frames: pencil on the report card's top box (`RoundEnd`); `carve`: only the marks held, scratched rough into a desk (each stroke its own angle, a kink, a shadow line inside and a lit lip; `DeskTally`) |
 | `src/shared/DevClock.luau` | The game's day clock: `unix()` (server) and `now()` (client). In Studio the shared folder's `DevDays` attribute moves it on whole days ("Dev: next day") |

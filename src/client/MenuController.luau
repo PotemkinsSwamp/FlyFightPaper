@@ -12,6 +12,7 @@ local SettingsScreen=require(script.Parent.SettingsScreen)
 local PauseScreen=require(script.Parent.PauseScreen)
 local ShopScreen=require(script.Parent.ShopScreen)
 local EmoteShop=require(script.Parent.EmoteShop)
+local Prices=require(game.ReplicatedStorage.FlyFightPaper.Shared.RobuxPrices) -- the shop switch
 local MissionsScreen=require(script.Parent.MissionsScreen)
 local TreasureMap=require(script.Parent.TreasureMap)
 local DailyGiftScreen=require(script.Parent.DailyGiftScreen)
@@ -86,7 +87,7 @@ function Menu.start()
  local hangarScreen
  hangarScreen=Hangar.new(gui.Parent,{
   action=action,
-  shop=game:GetService("RunService"):IsStudio() and function()state.screen="shop";render()end or nil, -- "Get Paper" (Studio only, like the board's)
+  shop=Prices.selling and function()state.screen="shop";render()end or nil, -- "Get Paper" (Studio, or once the shop is live: RobuxPrices)
   -- Opened with Edit at the desk, Back (and Save & fly) go straight back to the desk.
   back=function()if state.fromDesk then home();overlay(false) else home() end end,
   flown=function()home();overlay(false)end,
@@ -114,10 +115,10 @@ function Menu.start()
   tutorial=function()Tutorial.choose(function()overlay(false)end)end, -- the Training board
   leave=function()if not Tutorial.quit() then action:FireServer("withdraw",true) end;overlay(false);home()end,
  })
- local shopScreen=ShopScreen.new(gui.Parent,{action=action,buy=function(key)action:FireServer("mockProduct",key)end,
+ local shopScreen=ShopScreen.new(gui.Parent,{action=action,buy=function(key)action:FireServer(Prices.buyAction,key)end,
   back=function()home()end})
  -- Buying and putting on the winners' emotes (opened from the main menu, under Missions).
- local emoteScreen=EmoteShop.new(gui.Parent,{action=action,buy=function(key)action:FireServer("mockProduct",key)end,back=function()home()end})
+ local emoteScreen=EmoteShop.new(gui.Parent,{action=action,buy=function(key)action:FireServer(Prices.buyAction,key)end,back=function()home()end})
  local waitScreen=WaitScreen.new(gui.Parent,{cancel=function()action:FireServer("withdraw",true)end})
  local missionsScreen=MissionsScreen.new(gui.Parent,{
   claim=function(list,index)action:FireServer("missionClaim",{list=list,index=index})end,

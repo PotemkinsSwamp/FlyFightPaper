@@ -24,7 +24,7 @@ local K = PaperUI.W / 1672 -- concept pixels -> sheet units
 local TEXT = 1.3 -- Kalam draws smaller letters than the concept's lettering at the same size
 local INK, WHITE, CHALK = PaperUI.INK, Color3.new(1, 1, 1), Color3.fromRGB(240, 240, 232)
 local CHALKY = { color = CHALK }
-local PREVIEW = RunService:IsStudio()
+local PREVIEW = Prices.selling -- the whole shop (RobuxPrices); outside Studio before "live", only Featured and Chests
 local ROBUX_ICON = "rbxasset://textures/ui/common/robux@3x.png" -- Roblox's own Robux symbol, shipped with the client
 -- The Robux prices Alan approved (docs/plan/SHOP-PRICES-PLAN.md). Display only: real prices must come from Roblox's
 -- product info once live sales are approved (docs/systems/economy-and-shop.md).
