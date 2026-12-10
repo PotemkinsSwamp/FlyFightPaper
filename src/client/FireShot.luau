@@ -28,6 +28,18 @@
 -- ball shrinks to nothing while its ring widens and fades, (5) on a hit a green ball swells to three shots wide in a
 -- tenth of a second with a ring spreading from it, then snaps back to a point: a third of a second in all, (6) no
 -- specks. The ring is the Beam Rings trail's own model.
+-- shard (the Crystal Jet; Alan's yes to six beats, 2026-12-10): the jewel's blues and cyan only. (1, 2: the jewel's
+-- face glows and flares: MythicalMotion.) (3) four or five thin crystal splinters flick outward from the face, no glow
+-- ball, (4) one long flat-sided shard as wide as the real shot, point first, deep blue and a little see-through with a
+-- cyan-lit core inside, slowly rolling, (5) short thin cyan glints on its path that fade fast, no chips or dust (those
+-- are its trail's), (6) on a hit it shatters into five or six angular pieces gone in a third of a second; out of
+-- range it cracks in two and fades. The shard is the Shard Dust trail's chip model, drawn long and thin.
+-- wisp (the Phantom; Alan's yes to six beats, 2026-12-10): the lantern flame's greens running to the shroud's teal.
+-- (1, 2: the lantern's flame flickers and flares: MythicalMotion.) (3) a small lick of green flame out of the front
+-- pane, (4) a spirit wisp: a small flame head, pale in the middle, and a thin tail that wavers side to side, no face,
+-- (5) a few tiny green embers that drift up and fade in a third of a second, no smoke (that is its trail's), (6) on a
+-- hit a quick curl of green flame rises and vanishes; out of range it thins out and fades. The wisp is the Spirit
+-- Wake trail's own model.
 -- The fire and the petals are 3D shapes; the specks and puffs are particles (Roblox's own, as the Eraser's smoke is).
 -- On this screen only. The shot itself (path, speed, damage, hits) stays CombatEffects' and the server's: this only
 -- draws over it. ponytail: the file keeps its first name; both looks live here because they share every beat.
@@ -49,13 +61,20 @@ local MID, DEEP, GLINT = Color3.fromRGB(96, 142, 245), Color3.fromRGB(44, 78, 20
 local PIXEL, MAGENTA, PLUM = Color3.fromRGB(255, 235, 249), Color3.fromRGB(255, 30, 196), Color3.fromRGB(176, 0, 150)
 -- The UFO's laser: its white-green middle, its lights' green.
 local HOT, LASER = Color3.fromRGB(225, 255, 232), Color3.fromRGB(40, 255, 120)
+-- The Crystal Jet's shard, off its jewel's own picture: its deep blue, the cyan light in it, a lighter blue for its glints.
+local SAPPHIRE, CYAN, SKY = Color3.fromRGB(30, 84, 245), Color3.fromRGB(40, 240, 255), Color3.fromRGB(70, 150, 255)
+-- The Phantom's wisp, off its lantern's flame: the pale middle, the flame's green, the shroud's teal at the tail's end.
+local GHOST, SPIRIT, TEAL, LIME = Color3.fromRGB(236, 255, 205), Color3.fromRGB(96, 240, 76), Color3.fromRGB(22, 150, 124), Color3.fromRGB(150, 255, 110)
+local SHARD_THIN = 0.3 -- the shard's width as a share of its length (Alan's to change)
+local SHARD_ROLL = 2.5 -- its roll about its flight line, radians a second: slow enough to see a face catch the light
+local WAVER, WAVER_BEATS, WAVER_SWING = 0.55, 16, 0.22 -- the wisp: how far its thread's end swings (in shot widths), how fast (radians a second), how far its body swings from its head (radians)
 local RING_TURN = CFrame.Angles(math.pi / 2, 0, 0) -- the ring's hole is along its own Y: this lays it along a CFrame's front
 local RING_THIN = 0.06 -- the ring's depth along the flight line, as a share of its width (Alan's to change)
 local TAIL, SPARKS = 3, 6
 local PETALS = 5 -- little petals in the flick at the flower and in the burst where a petal shot ends
 local TWIST = 2 * 2 * math.pi -- the petal's twist about its flight line: two turns a second (Alan's to change)
 local rng = Random.new()
-local spare, sparePetals, spareBlocks, spareRings, brief = {}, {}, {}, {}, {} -- brief: flashes, sparks and burst petals, each living a fraction of a second
+local spare, sparePetals, spareBlocks, spareRings, spareShards, spareWisps, brief = {}, {}, {}, {}, {}, {}, {} -- brief: flashes, sparks and burst petals, each living a fraction of a second
 -- Alan's to change: a speck every EMBER_GAP studs of the shot's path, EMBER_SIZE studs wide.
 local EMBER_GAP, EMBER_SIZE, EMBER_POOL = 6, 0.16, 160
 local emberBudget = EMBER_POOL
@@ -83,6 +102,14 @@ local LOOKS = {
 	-- Flat squares, magenta and white turn about: they do not turn, shrink or fade (`still`), they blink off.
 	pixel = { speck = { MAGENTA, PIXEL }, speckSize = 2, speckSquash = 0, still = true },
 	laser = {}, -- no specks: it leaves rings
+	-- Glints: thin slivers of cyan and blue, gone in a sixth of a second (light off a facet, not dust). lit: how much
+	-- they glow; at full glow they went white over the town's warm colours (seen in Play), and so did the wisp's embers.
+	shard = { speck = { CYAN, SKY }, speckSize = 1.6, speckSquash = 2.5, lit = 0.25, life = NumberRange.new(0.12, 0.18) },
+	-- Tiny green embers that drift up; where it hits, a curl of green flame that rises.
+	wisp = {
+		speck = { SPIRIT, LIME }, speckSize = 0.9, speckSquash = 0, lit = 0.25, rise = 7,
+		puff = ColorSequence.new(GHOST, SPIRIT), puffFade = fades(0.2, 0.5, 0.4), puffRise = 16, puffLit = 1,
+	},
 }
 local struck = {} -- where laser hits were just drawn: { at, time }, so a ball that hit does not also fade out there
 for _, look in LOOKS do look.specks, look.speckTurn, look.puffs, look.puffTurn = {}, 0, {}, 0 end
@@ -92,8 +119,16 @@ for _, look in LOOKS do look.specks, look.speckTurn, look.puffs, look.puffTurn =
 -- model so its long side lies along the flight line. Until it has loaded, a petal shot is not drawn (the weapon's own
 -- shot shows instead).
 -- The laser's ring is the Beam Rings trail's (meshes.beam_ring), the same way.
+-- The shard is the Shard Dust trail's chip (meshes.crystal_chip), drawn SHARD_THIN as wide as it is long, its pointed
+-- end first; untextured, so its colour is the part's own.
 local petalTemplate, petalUnit, petalWide, petalTurn, ringTemplate
+local shardTemplate, shardUnit, shardTurn
+-- The wisp is the Spirit Wake trail's (meshes.spirit_wisp): a tadpole of a shape, its blunt head first, its curled
+-- tail behind; lit green all over, so its outline is what reads.
+local wispTemplate, wispUnit, wispWide, wispTurn
 local PETAL_LEAD = 1 -- which end of the model's long side flies first: 1 or -1 (the narrow stem end leads)
+local SHARD_LEAD = 1 -- the chip's pointed end
+local WISP_LEAD = -1 -- the wisp's head (its tail curls at the other end)
 local function loaded(mesh, name, material)
 	local id = require(Generated:WaitForChild("Trails")).meshes[mesh]
 	local ok, made = pcall(AssetService.CreateMeshPartAsync, AssetService, Content.fromUri("rbxassetid://" .. id), { CollisionFidelity = Enum.CollisionFidelity.Box })
@@ -103,19 +138,35 @@ local function loaded(mesh, name, material)
 	return made
 end
 task.spawn(function() ringTemplate = loaded("beam_ring", "FireShotRing", Enum.Material.Neon) end)
-task.spawn(function()
-	local made = loaded("petal", "FireShotPetal", Enum.Material.SmoothPlastic)
-	if not made then return end
+-- A model flown long side first: its box when its long side is 1 stud, its width as a share of its length, and the
+-- turn that lays its long side along the flight line (lead: which end flies first, 1 or -1).
+local function lengthwise(mesh, name, material, lead)
+	local made = loaded(mesh, name, material)
+	if not made then return nil end
 	local s = made.Size
 	local sides = { s.X, s.Y, s.Z }
 	table.sort(sides)
-	petalUnit, petalWide = s / sides[3], sides[2] / sides[3]
 	local long = if sides[3] == s.X then Vector3.xAxis elseif sides[3] == s.Y then Vector3.yAxis else Vector3.zAxis
 	local flat = if sides[1] == s.X then Vector3.xAxis elseif sides[1] == s.Y then Vector3.yAxis else Vector3.zAxis
 	-- the leading end to the flight line (a CFrame's front is -Z), thin side up
-	local back = long * -PETAL_LEAD
-	petalTurn = CFrame.fromMatrix(Vector3.zero, flat:Cross(back), flat, back):Inverse()
-	petalTemplate = made
+	local back = long * -lead
+	return made, s / sides[3], sides[2] / sides[3], CFrame.fromMatrix(Vector3.zero, flat:Cross(back), flat, back):Inverse(), long
+end
+task.spawn(function()
+	local made, unit, wide, turn = lengthwise("petal", "FireShotPetal", Enum.Material.SmoothPlastic, PETAL_LEAD)
+	if made then petalUnit, petalWide, petalTurn, petalTemplate = unit, wide, turn, made end
+end)
+task.spawn(function()
+	local made, unit, wide, turn, long = lengthwise("crystal_chip", "FireShotShard", Enum.Material.SmoothPlastic, SHARD_LEAD)
+	if not made then return end
+	made.TextureID = "" -- (the chip's own picture is the trail's; the shard is one clear blue)
+	-- squeezed across its length: its wider cross side SHARD_THIN of its length, its faces kept flat
+	shardUnit = unit * (long + (Vector3.one - long) * (SHARD_THIN / wide))
+	shardTurn, shardTemplate = turn, made
+end)
+task.spawn(function()
+	local made, unit, wide, turn = lengthwise("spirit_wisp", "FireShotWisp", Enum.Material.Neon, WISP_LEAD)
+	if made then wispUnit, wispWide, wispTurn, wispTemplate = unit, wide, turn, made end
 end)
 
 local function shaped(pool, shape, color, transparency)
@@ -142,9 +193,16 @@ local function meshed(pool, template, color, transparency)
 end
 local function petal(color, transparency) return meshed(sparePetals, petalTemplate, color, transparency) end
 local function ring(color, transparency) return meshed(spareRings, ringTemplate, color, transparency) end
+local function shard(color, transparency, lit) -- lit: the light inside it
+	local p = meshed(spareShards, shardTemplate, color, transparency)
+	p.Material = if lit then Enum.Material.Neon else Enum.Material.SmoothPlastic
+	return p
+end
+local function wisp(color, transparency) return meshed(spareWisps, wispTemplate, color, transparency) end
 local function free(part)
 	part.CFrame = FAR
-	table.insert(if part.Name == "FireShotRing" then spareRings elseif part:IsA("MeshPart") then sparePetals elseif part.Shape == Enum.PartType.Block then spareBlocks else spare, part)
+	table.insert(if part.Name == "FireShotRing" then spareRings elseif part.Name == "FireShotShard" then spareShards elseif part.Name == "FireShotWisp" then spareWisps
+		elseif part:IsA("MeshPart") then sparePetals elseif part.Shape == Enum.PartType.Block then spareBlocks else spare, part)
 end
 
 -- One speck at `position` (a black ember, a white paper fleck). Roblox drops every particle an emitter is asked for in
@@ -167,10 +225,10 @@ local function ember(look, position, velocity)
 		e.Name, e.Rate = "Embers", 0
 		e.Texture = "rbxasset://textures/particles/SquareParticle.png"
 		e.Color = ColorSequence.new(look.speck[look.speckTurn % #look.speck + 1])
-		e.LightEmission, e.LightInfluence = 0, 0
-		e.Lifetime, e.SpreadAngle, e.EmissionDirection = NumberRange.new(0.25, 0.4), Vector2.new(0.6, 0.6), Enum.NormalId.Front
+		e.LightEmission, e.LightInfluence = look.lit or 0, 0
+		e.Lifetime, e.SpreadAngle, e.EmissionDirection = look.life or NumberRange.new(0.25, 0.4), Vector2.new(0.6, 0.6), Enum.NormalId.Front
 		e.Rotation, e.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-240, 240)
-		e.Acceleration = Vector3.new(0, -4, 0)
+		e.Acceleration = Vector3.new(0, look.rise or -4, 0)
 		e.Size = NumberSequence.new(EMBER_SIZE * look.speckSize, EMBER_SIZE * look.speckSize * 0.3)
 		e.Squash = NumberSequence.new(look.speckSquash) -- over 0: a sliver, not a square
 		e.Transparency = fades(0, 0, 0.6)
@@ -191,8 +249,8 @@ end
 local start
 
 -- Little petals thrown from `at`: the flick at the flower (root: they stay with that plane, `at` and `fly` in its own
--- frame), the burst where a shot ends, the bits where it hits.
-local function scatter(count, at, long, speed, life, colors, root, around)
+-- frame), the burst where a shot ends, the bits where it hits. shards: crystal splinters in place of petals.
+local function scatter(count, at, long, speed, life, colors, root, around, shards)
 	for i = 1, count do
 		local fly = rng:NextUnitVector()
 		if around then -- a ring about the flight line, a little ahead of the flower's face
@@ -200,7 +258,8 @@ local function scatter(count, at, long, speed, life, colors, root, around)
 			local angle = (i + rng:NextNumber()) * 2 * math.pi / count
 			fly = side * math.cos(angle) + around:Cross(side) * math.sin(angle) + around * 0.35
 		end
-		table.insert(brief, { part = petal(colors[i % #colors + 1], 0), born = os.clock(), life = life, size = long, unit = petalUnit,
+		local color = colors[i % #colors + 1]
+		table.insert(brief, { part = if shards then shard(color, 0.15) else petal(color, 0), born = os.clock(), life = life, size = long, unit = if shards then shardUnit else petalUnit,
 			tumble = rng:NextUnitVector(), at = at, fly = fly * speed, root = root })
 	end
 end
@@ -253,6 +312,11 @@ function FireShot.smoke(position, size, kind)
 		hoop(position, workspace.CurrentCamera.CFrame.LookVector, size, 5, 0.1, 0.33)
 		table.insert(struck, { at = position, time = now })
 		return
+	elseif kind == "shard" then -- it shatters: angular pieces fly out and are gone in a third of a second
+		if not shardTemplate then return end
+		start()
+		scatter(if Root:GetAttribute("Quality") == "Low" then 3 else 6, position, size * 1.3, size * 9, 0.33, { SAPPHIRE, CYAN, SAPPHIRE }, nil, nil, true)
+		return
 	end
 	look.puffTurn = look.puffTurn % 6 + 1
 	local a = look.puffs[look.puffTurn]
@@ -262,7 +326,7 @@ function FireShot.smoke(position, size, kind)
 		local e = Instance.new("ParticleEmitter")
 		e.Name, e.Rate = "Smoke", 0
 		e.Texture = "rbxasset://textures/particles/smoke_main.dds"
-		e.Color, e.LightEmission = look.puff, 0
+		e.Color, e.LightEmission = look.puff, look.puffLit or 0
 		e.Lifetime, e.Speed, e.SpreadAngle = NumberRange.new(0.4, 0.55), NumberRange.new(0.5, 2), Vector2.new(180, 180)
 		e.Rotation, e.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-60, 60)
 		e.Acceleration, e.Drag = Vector3.new(0, look.puffRise, 0), 3
@@ -322,7 +386,7 @@ end
 -- kind: the look (from FireShot.themed). size: the real shot's width in studs. shooter: the firing plane's Root (the
 -- flash stays with it). Nil when the look's model has not loaded yet: the weapon's own shot is drawn.
 function FireShot.new(kind, size, shooter)
-	if (kind == "petal" and not petalTemplate) or (kind == "laser" and not ringTemplate) then return nil end
+	if (kind == "petal" and not petalTemplate) or (kind == "laser" and not ringTemplate) or (kind == "shard" and not shardTemplate) or (kind == "wisp" and not wispTemplate) then return nil end
 	start()
 	-- ponytail: one CFrame write a part, five parts a shot (three at Low quality). If several Dragons at once cost
 	-- frames, move them with workspace:BulkMoveTo like WeaponMotion does.
@@ -345,6 +409,16 @@ function FireShot.new(kind, size, shooter)
 		fire.tail[1] = ring(LASER, 0) -- the ring round it
 		-- Alan's to change: seconds between the rings it leaves on its path (each lasts a quarter second)
 		fire.leave = if low then nil elseif Root:GetAttribute("Quality") == "Medium" then 0.25 else 0.125
+	elseif kind == "shard" then
+		fire.shell = shard(CYAN, 0, true) -- the light inside it
+		fire.core = shard(SAPPHIRE, 0.2)
+		fire.sparks = low and 0 or 2
+	elseif kind == "wisp" then
+		fire.shell = ball(GHOST, 0) -- the pale middle of its head
+		fire.core = wisp(SPIRIT, 0.05)
+		count = low and 0 or 3 -- a thread of small flames past its curled tail, running to the shroud's teal
+		for i = 1, count do fire.tail[i] = ball(SPIRIT:Lerp(TEAL, i / count), 0.3 + 0.5 * i / count) end
+		fire.sparks = 0
 	else
 		fire.shell = ball(ORANGE, 0.35)
 		fire.core = ball(WHITE_HOT, 0)
@@ -395,6 +469,25 @@ function FireShot.place(fire, position, look)
 			fire.left = now
 			hoop(position, look, 2 * w, 0.4, 0.5, 0.25)
 		end
+	elseif fire.kind == "shard" then
+		local long = fire.size / SHARD_THIN -- as wide as the real shot
+		local at = CFrame.lookAt(position, position + look) * CFrame.Angles(0, 0, (now - fire.born) * SHARD_ROLL) * shardTurn
+		fire.core.Size, fire.core.CFrame = shardUnit * long, at
+		fire.shell.Size, fire.shell.CFrame = shardUnit * long * 0.5, at
+	elseif fire.kind == "wisp" then
+		local long = fire.size / wispWide -- as wide as the real shot
+		local beat = (now - fire.born) * WAVER_BEATS
+		local along = CFrame.lookAt(position, position + look)
+		-- its head leads at the shot; its body swings from the head, side to side
+		fire.core.Size = wispUnit * long * (0.94 + 0.12 * math.noise(now * 14, fire.born))
+		fire.core.CFrame = along * CFrame.Angles(0, math.sin(beat) * WAVER_SWING, 0) * CFrame.new(0, 0, long / 2) * wispTurn
+		fire.shell.Size, fire.shell.CFrame = Vector3.one * fire.size * 0.42, along * CFrame.new(0, 0, long * 0.22)
+		for i, b in fire.tail do
+			local k = i / count
+			b.Size = Vector3.one * fire.size * (0.4 - 0.28 * k) -- thinning to a thread
+			-- each a little later in the swing and swinging wider: the thread snakes behind the body
+			b.CFrame = along * CFrame.new(math.sin(beat - 0.9 - 1.2 * k) * WAVER * fire.size * (0.6 + k), 0, long * (0.95 + 0.5 * k * grown))
+		end
 	else
 		local d = fire.size * (0.92 + 0.16 * math.noise(now * 14, fire.born))
 		fire.core.Size = Vector3.one * d * 0.7
@@ -429,6 +522,14 @@ function FireShot.place(fire, position, look)
 				scatter(if fire.sparks == 0 then 3 else PETALS, at, fire.size * 1.3, fire.size * 7, 0.16, { PAPER, MID }, root, root.CFrame:VectorToObjectSpace(look))
 			elseif fire.kind == "pixel" then -- four squares jump out of the screen in a plus, and blink off
 				steps(4, at, root.CFrame:ToObjectSpace(CFrame.lookAt(position, position + look)), fire.size * 0.4, fire.size * 1.1, 1, 0.1, root)
+			elseif fire.kind == "shard" then -- thin splinters flick outward from the jewel's face
+				scatter(if fire.sparks == 0 then 3 else 5, at, fire.size * 1.5, fire.size * 7, 0.16, { CYAN, SAPPHIRE }, root, root.CFrame:VectorToObjectSpace(look), true)
+			elseif fire.kind == "wisp" then -- a lick of flame out of the front pane: three small flames, the first thrown furthest
+				local ahead = root.CFrame:VectorToObjectSpace(look)
+				for i = 1, 3 do
+					table.insert(brief, { part = ball(if i == 1 then GHOST else SPIRIT, 0.1), born = now, life = 0.14, size = fire.size * (0.5 + 0.25 * i), root = root,
+						at = at, fly = ahead * (fire.size * (16 - 4 * i)) })
+				end
 			elseif fire.kind ~= "laser" then -- (a laser's flash is the orb on the ray gun's tip: MythicalMotion)
 				table.insert(brief, { part = ball(fire.look.flash, 0.1), born = now, life = 0.1, size = fire.size * 2.2, root = root, at = at })
 			end
@@ -453,6 +554,12 @@ function FireShot.release(fire, position)
 		-- Out of range: the ball shrinks to nothing while its ring widens and fades.
 		table.insert(brief, { part = ball(LASER, 0.3), born = now, life = 0.2, size = fire.size, at = position, grow = 0, faint = 0.3 })
 		hoop(position, fire.way or Vector3.zAxis, fire.size * 2, 2.5, 0.2, 0.2)
+		return
+	elseif fire.kind == "shard" then -- it cracks in two and fades (on a hit FireShot.smoke shatters it besides)
+		if fire.sparks > 0 then scatter(2, position, fire.size * 1.8, fire.size * 3, 0.3, { SAPPHIRE, CYAN }, nil, nil, true) end
+		return
+	elseif fire.kind == "wisp" then -- it thins out and fades
+		table.insert(brief, { part = ball(SPIRIT, 0.3), born = os.clock(), life = 0.25, size = fire.size, at = position, faint = 0.3 })
 		return
 	end
 	for i = 1, fire.sparks do
