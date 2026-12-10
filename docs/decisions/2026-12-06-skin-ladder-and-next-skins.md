@@ -756,8 +756,11 @@
   breaks into four quarter-size squares that step outward once and blink off; (10) on a hit only, a square ring of
   eight steps outward twice, like an old arcade explosion. Nothing fades or splits: those are the trail's. Claude's
   pick, in the same yes: a small magenta square on the cube's back face that lights with the screen, since the screen
-  faces forward (the cube is now 36 triangles). Built in code the same day; the skin and the cube are exported for
-  upload (`.planning/skins/pixel-invader/roblox/`). **Not yet seen in Play, not uploaded, not flown.**
+  faces forward (the cube is now 36 triangles). Built in code the same day. **The cube is uploaded (Alan: "Yes, upload")**: its model
+  and two pictures, records in `assets/models/skins/guns/`; the gun is in `config/skin-shapes.json` at the model's
+  four gun marks. Claude's mistake: it also uploaded its own copy of the skin (model 121751801334107, pictures
+  120854800538921 and 117925994117219) minutes after the skin-motion lane had put the Pixel Invader into the game
+  with its own upload; those three are unused. **Not yet seen in Play, not flown.**
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
