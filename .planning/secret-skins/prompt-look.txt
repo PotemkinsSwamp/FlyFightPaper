@@ -1,50 +1,57 @@
-Use your built-in image generation to make finished concept pictures and save each as a PNG in the current folder
-with exactly the file names given. Each picture landscape 16:9, at least 1600 pixels wide. Do nothing else (no code,
-no other files, no shell commands, do not open Roblox Studio). Make each picture as a separate image generation.
+Use your built-in image generation to make three finished concept pictures. Each picture landscape 16:9, at least
+1600 pixels wide, each a separate image generation. Do nothing else: no code, no shell commands, no screen-control or
+computer-use tools, do not open Roblox Studio. If you cannot save into the folder, just leave the pictures where your
+image tool puts them; they are collected by hand.
 
-These are concepts for a SECRET skin in a Roblox game where players fly folded paper planes through a giant
-classroom town. Secret is the top rarity, above Mythical: it can never be bought, and this one is the reward for the
-game's beta testers. Its idea: "old Roblox", the way Roblox looked in 2007-2009. It must make a Roblox player who
-remembers those years grin, and look rare and cool to everyone else.
+ATTACHED REFERENCES (look at every one before drawing):
+- our-plane.png: OUR plane. Left: three-quarter view from above and in front. Right: seen from directly above.
+- refs/ref-1-bricks-studs.jpg, ref-3-baseplate.jpg: REAL Roblox bricks, plates, a wedge and the green baseplate,
+  rendered in Roblox Studio. Copy this exact stud look.
+- refs/ref-2-noob.jpg: the REAL classic Roblox "noob" character.
+- refs/ref-4-sword.jpg: the REAL classic Roblox Linked Sword (dark blade, gold crossguard and pommel).
+- refs/ref-5-rocket-launcher.jpg: the REAL classic Roblox rocket launcher (a plain dark tube).
+- refs/ref-6-sparkles-fire-smoke-hinge.jpg: the REAL classic Roblox Sparkles (pink-violet star sparkles), Fire,
+  Smoke, and a yellow hinge knob on the side of a dark brick.
 
-Every other skin in our game is papercraft. THIS ONE IS NOT. It is a flying contraption a 2008 Roblox player built
-out of classic 2008 Roblox things, with a classic 2008 Roblox character (the "noob" look: Bright yellow head and
-arms, Bright blue torso, Bright green legs, blocky body, the classic smiley face) sitting in it as the pilot.
-The 2008 Roblox look, used in every picture:
-- Smooth, slightly shiny plastic in the classic bright palette: Bright red, Bright blue, Bright yellow, Bright green,
-  Medium stone grey, Dark stone grey, Black, White. Flat simple colours, no texture, no wear.
-- Classic STUDS (small round raised bumps in a regular grid) on top surfaces, INLETS (small round holes in a grid) on
-  bottom surfaces, exactly like old Roblox bricks; simple blocky shapes, crisp edges, bright even lighting.
-- The classic smiley face: two black oval eyes and a simple black curved smile.
-No Roblox logo, no letters or numbers on the craft, no modern Roblox look (no gradients, no realistic materials).
+WHAT IT IS: a SECRET skin for a Roblox game where players fly folded paper planes through a giant classroom town.
+Secret is the top rarity; this one is the reward for beta testers, themed "old Roblox" (2007-2009).
 
-It does NOT need to look like a paper plane. It only keeps the plane's rough footprint and size from
-our-plane.png: front where the plane's nose is, something wing-like spread out to the left and right where the
-wings are, a back end where the tail is, about the same length and width overall. Tail pieces point BACK, never
-tall and upright. It must look like one finished, desirable craft, not a pile of parts.
+THE MOST IMPORTANT RULE: IT MUST LOOK LIKE ROBLOX, NOT LEGO.
+- Studs are exactly as in the references: a flat grid of small rounded-square bumps pressed into the surface, low and
+  subtle, part of the surface texture. NEVER tall round cylinder studs, never hollow tubes underneath, never toy-brick
+  clutch details. Bottoms are flat (at most the faint square inlet pattern).
+- Smooth matte plastic, simple flat colours (Bright red, Bright blue, Bright yellow, Bright green, Medium stone grey,
+  Dark stone grey, Black), soft even lighting, exactly like the Roblox Studio renders attached.
+- The pilot is the classic noob exactly as in ref-2-noob.jpg: rounded yellow block head with the simple smiley
+  face, blue block torso, yellow block arms with no hands, green block legs. NOT a LEGO figure (no hands, no hips,
+  no cylinder head with a stud on top).
+No Roblox logo, no letters or numbers on the craft.
 
-Layout of every picture: one plain soft sky-blue background (about RGB 160, 195, 225). The craft big on the left two
-thirds, in the same three-quarter view as the left half of our-plane.png (from above and in front, nose towards the
-lower left, flying). On the right third, smaller and stacked: the same craft seen from directly BEHIND (as a player
-chasing it would see it), and the craft from directly BELOW. Its trail streams behind it in the big view. Under the
-big view, its name in clear dark hand lettering. Exact wording only as written in quotes; no other text, numbers,
-logos or watermarks anywhere. No people other than the blocky pilot.
+SHAPE: it keeps the outline of OUR plane in our-plane.png, like every other skin in our game: seen from above it is
+the same long pointed nose, the same narrow body, the same two swept-back triangular wings at the same size, and two
+short tail fins that point BACK (never tall and upright). Same size and proportions as our plane. It is simply that
+plane outline BUILT out of classic Roblox parts, with the noob sitting in it as the pilot, about one third back from
+the nose, sitting low so the outline stays sleek.
 
-PICTURE 1: look-a.png: "Baseplate Flyer": the body is a Bright green classic baseplate folded into a long pointed
-paper-plane shape, studs on top, inlets underneath. The noob pilot sits in a classic grey 2008 vehicle seat in the
-middle, hands on the sides. A classic grey rocket launcher tube is fixed under each wing. Small Bright yellow classic
-hinge pieces join the wings to the body. Trail: classic old Roblox "Sparkles" (small four-pointed orange and white
-sparkle stars) mixed with soft grey classic "Smoke" puffs.
+LAYOUT of every picture: one plain soft sky-blue background (about RGB 160, 195, 225). The craft big on the left two
+thirds, in the same three-quarter view as the left half of our-plane.png (nose towards the lower left, flying), its
+trail streaming behind. On the right third, smaller and stacked: the craft from directly BEHIND (as a chasing player
+sees it) and from directly ABOVE (to compare the outline with our plane). Under the big view its name in clear dark
+hand lettering. Exact wording only as written in quotes; no other text, numbers, logos or watermarks. No people other
+than the noob.
 
-PICTURE 2: look-b.png: "Brick Builder": a plane built out of separate classic bricks, plates and wedges in Bright
-red, Bright blue and Medium stone grey, the joins between bricks visible: a brick body, long flat plate wings with
-wedge tips, a propeller on a Bright yellow classic motor hinge at the nose. The noob pilot sits in an open brick
-cockpit wearing a yellow builder's hard hat. Two classic black cylinder wheels hang under the body. Trail: classic
-old Roblox "Fire" (flat orange and yellow cartoon flames) from two exhaust bricks at the back.
+PICTURE 1 (save as look-a.png): "Baseplate Fighter": both wings are cut from the green baseplate (ref-3), studs on
+top; the body is a narrow stack of Medium stone grey bricks; the nose is the classic Linked Sword (ref-4) pointing
+forward, its gold crossguard where it meets the body; a classic rocket launcher tube (ref-5) under each wing; yellow
+hinge knobs (ref-6) where the wings join the body. Trail: classic pink-violet Sparkles (ref-6).
 
-PICTURE 3: look-c.png: "Sword Rider": the noob pilot rides a giant classic 2008 grey sword like a broom, the blade
-pointing forward as the nose; Bright blue and Bright red wedge-brick wings are bolted across the hilt; a big
-bouncy classic red "superball" glows as an engine on each wing tip; a classic baseplate-green tail plate at the back.
-Trail: classic old Roblox "Sparkles", "Smoke" and "Fire" together, in a short bright stream.
+PICTURE 2 (save as look-b.png): "Noob Jet": the plane in the noob's own colours: Bright blue body, Bright yellow
+wings, Bright green tail fins and a Bright yellow wedge nose; studs on every top; a Dark stone grey exhaust brick at
+the back. Trail: classic Fire (ref-6) from the exhaust brick, trailing into classic grey Smoke.
 
-When done, say in one line that all three pictures are generated and anything you could not keep the same.
+PICTURE 3 (save as look-c.png): "Brickbattle Bomber": the body is Bright red bricks, the wings Medium stone grey
+plates with Bright red wedge tips, the nose a Dark stone grey wedge; a classic Linked Sword strapped along each wing
+like a blade, gold crossguard at the wing root; a classic rocket launcher tube on top behind the noob. Trail: classic
+Sparkles, Fire and Smoke together in a short stream.
+
+When done, say in one line which pictures were made, where each was saved, and anything you could not keep.
