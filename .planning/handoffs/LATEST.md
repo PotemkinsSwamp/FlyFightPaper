@@ -1,6 +1,6 @@
 # Latest FlyFightPaper handoffs
 
-★ START HERE for [the fitted catalog](handoff-2026-12-09-1901-fitted-skins.md). Repo and Roblox products ready. First Fold Play check and unpublished save pending. See also the [earlier motion review](handoff-2026-12-09-1821-skin-motion-solo-review.md).
+★ START HERE for [First Fold catalog saved](handoff-2026-12-09-1938-first-fold-catalog-saved.md). Version 1651, unpublished. Studio is in Edit. The earlier pending-save note is superseded.
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
