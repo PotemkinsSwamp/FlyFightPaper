@@ -12,7 +12,9 @@
 --   off, a dim square, at rest; it snaps on as its first shot leaves, stays lit while it fires and snaps off a moment
 --   after. No fade: a pixel is on or off. One model: only its look's tint and glow change. The UFO's ray gun uses
 --   the same switch with a resting glow (`rest`) and no tint: its grooves and tip ball glow softly, and flare
---   while it fires (Alan's yes, 2026-12-09).
+--   while it fires (Alan's yes, 2026-12-09). A screen with an `orb` (the ray gun; his yes the same day, after the
+--   game's orange puff under the plane) also has a glowing ball on its tip: there while it fires, fading out over
+--   half a second once it stops, never there at rest.
 local Motion = {}
 local worn = {} -- model -> { root, velocity, pull, at, guns = { [slot] = { weld, rest, length, drift, speed, off } }, wings = { { bone, axis, sign, outer, small, phase } } }
 
@@ -31,6 +33,8 @@ local BEATS, SMALL_BEATS = 1.3, 2.1
 
 -- Opening: seconds a flower spends half open on the way (each way), and how long it stays open after its last shot.
 local HALF, STAY_OPEN = 0.08, 0.5
+-- A tip orb: seconds after a shot it still counts as firing (so it does not flicker between shots), then its fade.
+local ORB_HOLD, ORB_FADE = 0.2, 0.5
 
 local function stroke(at) return math.sin(at + 0.35 * math.sin(at)) end -- down a little quicker than up
 
@@ -67,10 +71,11 @@ end
 -- guns: { [slot] = { weld = the Weld holding it to root, length = its length in studs } }; wings: from Motion.bones.
 -- still: a hangar picture (no flight, perhaps no Root): its wings flap all the same, wherever the picture's world is.
 -- opening: { [slot] = { parts = its stages' parts, closed first; shown = the one showing } }, a gun that opens to fire.
--- screens: { [slot] = { look = its SurfaceAppearance, dim = its tint while off, rest = its glow then } }, a gun that lights to fire.
+-- screens: { [slot] = { look = its SurfaceAppearance, dim = its tint while off, rest = its glow then, orb = its tip orb's part or nil } }, a gun that lights to fire.
 function Motion.wear(model, root, guns, wings, still, opening, screens)
 	for _, s in screens or {} do
 		s.lit, s.glow, s.on = s.look.Color, s.look.EmissiveStrength, false
+		s.rest = s.rest or 0
 		s.look.Color, s.look.EmissiveStrength = s.dim, s.rest
 	end
 	for _, g in guns do
@@ -145,6 +150,7 @@ function Motion.step(now, eye, near)
 				s.on = on
 				s.look.Color, s.look.EmissiveStrength = if on then s.lit else s.dim, if on then s.glow else s.rest
 			end
+			if s.orb then s.orb.Transparency = if s.last then math.clamp((os.clock() - s.last - ORB_HOLD) / ORB_FADE, 0, 1) else 1 end
 		end
 		for _, wing in w.wings do
 			local beat = 2 * math.pi * (if wing.small then SMALL_BEATS else BEATS) * now + wing.phase

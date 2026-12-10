@@ -79,6 +79,27 @@ function Spec.run()
 		assert(look.Color == dim and look.EmissiveStrength == 0, "off again")
 		Motion.clear(model)
 	end)
+	test("a gun's tip orb is unseen at rest, there while it fires and gone within a second of its last shot", function()
+		local world, model, root, look, orb = Instance.new("WorldModel"), Instance.new("Model"), Instance.new("Part"), Instance.new("SurfaceAppearance"), Instance.new("Part")
+		model.Parent = world
+		root.Name, root.Anchored, root.Parent = "Root", true, model
+		orb.Transparency = 1
+		local screens = { [1] = { look = look, dim = Color3.new(1, 1, 1), rest = 1.2, orb = orb } }
+		Motion.wear(model, root, {}, {}, false, {}, screens)
+		local now = os.clock()
+		Motion.step(now + 0.02, root.Position, 1000)
+		assert(orb.Transparency == 1, "unseen at rest")
+		Motion.fired(model, 1)
+		Motion.step(now + 0.04, root.Position, 1000)
+		assert(orb.Transparency == 0, "there at once")
+		screens[1].last -= 0.45 -- as if its last shot left 0.45 s ago
+		Motion.step(now + 0.06, root.Position, 1000)
+		assert(orb.Transparency > 0.3 and orb.Transparency < 0.8, "fading")
+		screens[1].last -= 0.5
+		Motion.step(now + 0.08, root.Position, 1000)
+		assert(orb.Transparency == 1, "gone")
+		Motion.clear(model)
+	end)
 	return result
 end
 return Spec

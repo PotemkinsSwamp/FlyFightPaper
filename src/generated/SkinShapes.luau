@@ -2671,7 +2671,7 @@ return JSONTypes.map({
                 }),
             }),
             ["gun"] = JSONTypes.map({
-                ["_comment"] = "The UFO's themed gun (Alan's yes, 2026-12-09): a little steel ray gun pointing straight ahead out of each socket in the wing's front edge, at the model's four gun marks (.planning/skins/ufo/gun/export.py: spots, size, centre and muzzle, the tip ball's front, all in the uploaded meshes' own frames). One model a weapon weight: the ball collar stays the socket's size while the barrel, discs and tip ball grow (0.5, 0.75, 1), so each is its own mesh at scale 1. shot: its drawn shot is green laser dashes (src/client/FireShot.luau). screen: the grooves and tip ball glow softly at rest (`rest`, the glow's strength then, no tint: `dim` white) and flare to the glow's full strength while it fires (src/client/MythicalMotion.luau).",
+                ["_comment"] = "The UFO's themed gun (Alan's yes, 2026-12-09): a little steel ray gun pointing straight ahead out of each socket in the wing's front edge, at the model's four gun marks (.planning/skins/ufo/gun/export.py: spots, size, centre and muzzle, the tip ball's front, all in the uploaded meshes' own frames). One model a weapon weight: the ball collar stays the socket's size while the barrel, discs and tip ball grow (0.5, 0.75, 1), so each is its own mesh at scale 1. shot: its drawn shot is a green ball with a ring round it (src/client/FireShot.luau). screen: the grooves and tip ball glow softly at rest (`rest`, the glow's strength then, no tint: `dim` white) and flare to the glow's full strength while it fires (src/client/MythicalMotion.luau); orb: a glowing ball on the gun's tip while it fires and for half a second after (Alan's yes, 2026-12-09), `width` across as a share of the gun's length (0.28 is about twice the tip ball), in `color`.",
                 ["glow"] = JSONTypes.map({
                     ["strength"] = 5,
                     ["tint"] = JSONTypes.array({
@@ -2750,6 +2750,14 @@ return JSONTypes.map({
                         [1] = 1,
                         [2] = 1,
                         [3] = 1,
+                    }),
+                    ["orb"] = JSONTypes.map({
+                        ["color"] = JSONTypes.array({
+                            [1] = 0.157,
+                            [2] = 1,
+                            [3] = 0.471,
+                        }),
+                        ["width"] = 0.28,
                     }),
                     ["rest"] = 1.2,
                 }),

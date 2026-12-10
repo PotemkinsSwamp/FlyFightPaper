@@ -212,7 +212,20 @@ function SkinShapes.wear(model, id)
 			part:SetAttribute("SkinPiece", true)
 			local worn = gunLook and gunLook:Clone()
 			if worn then worn.Parent = part end
-			if worn and screen and not preview then screens[mount] = { look = worn, dim = Color3.new(screen.dim[1], screen.dim[2], screen.dim[3]), rest = screen.rest or 0 } end
+			if worn and screen and not preview then
+				local orb -- a glowing ball on the gun's tip while it fires (MythicalMotion): unseen until then
+				if screen.orb then
+					orb = Instance.new("Part")
+					orb.Name, orb.Shape, orb.Material, orb.Transparency = "Skin-orb" .. mount, Enum.PartType.Ball, Enum.Material.Neon, 1
+					orb.Color = Color3.new(screen.orb.color[1], screen.orb.color[2], screen.orb.color[3])
+					orb.Size = Vector3.one * (stage.size.Z * screen.orb.width)
+					orb:SetAttribute("SkinPiece", true)
+					-- centred a quarter of its width behind the gun's front: on the tip ball, which is half its size
+					attach(orb, stage.cf * CFrame.new(0, 0, -stage.size.Z / 2 + orb.Size.X / 4), shape.gun.hover)
+					orb.CastShadow = false
+				end
+				screens[mount] = { look = worn, dim = Color3.new(screen.dim[1], screen.dim[2], screen.dim[3]), rest = screen.rest or 0, orb = orb }
+			end
 			if gun.stages then part.Transparency = if i == (if preview then #gun.stages else 1) then 0 else 1 end
 			local weld = attach(part, stage.cf, shape.gun.hover)
 			if weld and shape.gun.hover then hovering[mount] = { weld = weld, length = stage.size.Z } end

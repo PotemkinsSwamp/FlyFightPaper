@@ -439,7 +439,9 @@ function Effects.start(getPlane)
    drawShot("local"..serial,weapon.id,position,direction,weapon.projectile_speed,now+(hitAfter or life),now,nil,fan,plane)
    if move.Magnitude>0 and active["local"..serial] then active["local"..serial].slide=move end
   end
-  local flash=acquire()
+  -- A skin with its own shot has its own flash at its own gun (FireShot, MythicalMotion): the plane's guns are hidden
+  -- under it, so this one showed as an orange puff from under the plane (Alan, flying the UFO, 2026-12-09).
+  local flash=not FireShot.themed(plane) and acquire()
   if flash then
    flash.Material=Enum.Material.Neon;flash.Color=Color3.fromRGB(255,240,180);flash.Size=Vector3.new(.7,.7,1.6)
    flash.CFrame=CFrame.lookAt(position,position+direction);flash.Parent=folder -- (at the gun from its first frame: a reused one was last at the gun a shot ago, 10 studs back)
