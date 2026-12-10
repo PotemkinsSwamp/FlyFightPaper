@@ -2070,3 +2070,18 @@ Back to [HOME](../HOME.md)
 - **Size steps under a fifth cannot be seen (2026-12-09).** The Crane's flower at 0.7, 0.85 and 1 by weapon weight:
   "it doesn't make the flower bigger". 0.5, 0.75 and 1 was a yes. Measure the parts before guessing at a bug: the sizes
   were changing all along.
+- **The FlightTest copy after a full Rojo sync (2026-12-09).** Hand-pushed scripts fall behind as soon as another lane
+  adds a skin: ask Alan for Stop and Rojo's Connect in that window instead (one sync brings code, generated config and
+  the made-ahead looks). An unpublished copy has no data stores: a script that asks for one as it loads stops every
+  script that requires it (`LoadLog.luau` stopped the whole match server; it now skips recording there). Claude's
+  Stop and Play of that copy can be refused by the app's permission check: then each restart is Alan's click.
+- **A themed shot's look can be checked with no match running (2026-12-09).** In Play's Client, require the player's
+  own `FireShot` and call `new`, `place` along a slow path in front of the camera, `release` and `smoke`: every beat
+  draws, slowed down enough to see. It proves the look, not the speed: in flight only the shed specks' line reads.
+- **Before moving the camera or hiding screens in a shared Play, read the plane's `State` (2026-12-09).** Alan pressed
+  Launch while Claude was setting up a close-up; `FLYING` with no `DevFire` set means he is at the controls: film
+  passively (`video_capture`) and touch nothing.
+- **Check the other lanes right before an upload (2026-12-09).** Claude uploaded its own copy of the Pixel Invader
+  minutes after another lane had put the skin in the game: `git log --oneline -5` and the skin's entry in
+  `config/skin-shapes.json` first. Uploads from Claude's shell need
+  `REQUESTS_CA_BUNDLE=C:/ProgramData/Norton/Antivirus/wscert.pem` (the antivirus re-signs web traffic; checking stays on).
