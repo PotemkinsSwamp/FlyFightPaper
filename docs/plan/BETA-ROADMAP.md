@@ -40,7 +40,7 @@ balance aside). Strike items here as they are done.
 1. The Mythicals worth $15-20 ([backlog](RELEASE-BACKLOG.md) H9): the game swapping a plane's guns for a skin's themed
    gun; the Phantom's lantern gun; the Dragon's and Crane's gun pictures (Alan's look).
 2. The four new Legendaries (Rocket, Bumblebee, Mech, Pirate): sizes, movement, trails, uploads.
-3. The beta tester reward (J2, J3): what earns it; the "old Roblox" skin or not.
+3. The beta tester reward (J2, J3): [plan](BETA-TESTER-REWARD-PLAN.md) (time capsule, goals, Secret category, the 2008 skin).
 4. The Missions screen redo ("boring", Alan 2026-12-04).
 
 **Smaller backlog "Take" rows, not built**

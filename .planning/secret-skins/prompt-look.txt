@@ -1,0 +1,45 @@
+Use your built-in image generation to make finished concept pictures and save each as a PNG in the current folder
+with exactly the file names given. Each picture landscape 16:9, at least 1600 pixels wide. Do nothing else (no code,
+no other files, no shell commands, do not open Roblox Studio). Make each picture as a separate image generation.
+
+These are concepts for a SECRET skin in a Roblox game where players fly folded paper planes through a giant
+classroom town. Secret skins can never be bought; this one is the reward for the game's beta testers. Its idea:
+"old Roblox", the way Roblox looked in 2007-2009. It must make a Roblox player who remembers those years grin, and
+look rare and cool to everyone else.
+
+Every other skin in our game is papercraft. THIS ONE IS NOT: it is made of classic 2008 Roblox plastic bricks.
+The 2008 Roblox look, used in every picture:
+- Smooth, slightly shiny plastic in the classic bright palette: Bright red, Bright blue, Bright yellow, Bright green,
+  Medium stone grey, Dark stone grey, Black, White. Flat, simple colours, no texture, no wear.
+- Classic STUDS (small round raised bumps in a regular grid) on every top surface, and INLETS (small round holes in a
+  grid) on every bottom surface, exactly like old Roblox bricks.
+- Simple blocky shapes with crisp straight edges, bright even lighting, a soft hard-edged shadow.
+- The classic 2008 Roblox smiley face (two black oval eyes and a simple black curved smile) where it fits.
+No Roblox logo, no letters on the plane, no modern Roblox look (no smooth gradients, no realistic materials).
+
+The input image our-plane.png shows OUR plane: left a three-quarter view from above and in front, right seen from
+directly above. Every design keeps THIS plane's shape and size (long pointed nose, narrow body with two raised
+ridges, swept-back wings, two small tail fins pointing BACK, not up), in the same three-quarter view as the left
+half of our-plane.png, nose towards the lower left, flying. It must still read as a paper plane's outline from far
+away.
+
+Layout of every picture: one plain soft sky-blue background (about RGB 160, 195, 225). The plane big on the left
+two thirds, in the three-quarter view. On the right third, smaller: the same plane seen from directly BELOW (its
+underside), and under that its trail on its own. Under the big plane, its name in clear dark hand lettering. Exact
+wording only as written in quotes; no other text, numbers, logos or watermarks anywhere. No people.
+
+PICTURE 1: look-a.png: "Folded Baseplate": the plane folded, like paper, out of a classic Bright green Roblox
+baseplate: studs over the whole top, inlets over the whole underside, the folds as crisp creases in the plastic.
+A classic smiley face decal on the nose. Trail: classic old Roblox "Sparkles" (small four-pointed orange and white
+sparkle stars drifting behind).
+
+PICTURE 2: look-b.png: "Noob Flyer": the plane in the colours of the classic 2008 default Roblox character: Bright
+yellow nose and wing tips, Bright blue body and wings, Bright green tail fins; studs on top, inlets underneath; the
+classic smiley face on the nose like a head. Trail: classic old Roblox grey "Smoke" puffs, round and soft, fading.
+
+PICTURE 3: look-c.png: "Brick Built": the plane built by a 2008 player out of separate classic bricks and plates
+(2x4 bricks, 1x2 plates, wedge pieces for the wings and nose) in Bright red and Medium stone grey, with the joins
+between bricks visible and studs on every top; a small Bright yellow classic hinge piece at each wing root. Trail:
+classic old Roblox "Fire" (flat orange and yellow flame shapes, simple, not realistic).
+
+When done, say in one line that all three pictures are generated and anything you could not keep the same.
