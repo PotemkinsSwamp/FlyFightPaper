@@ -761,6 +761,26 @@
   four gun marks. Claude's mistake: it also uploaded its own copy of the skin (model 121751801334107, pictures
   120854800538921 and 117925994117219) minutes after the skin-motion lane had put the Pixel Invader into the game
   with its own upload; those three are unused. Seen in Play in the FlightTest copy the same evening (screen off at rest, lit while firing, the pixel line in flight); **Alan flew it and approved it: "Yes, it's good" (2026-12-09).** Told to him and left as is: the light cube is small, and from his own chase camera the wing hides the cubes.
+- **The UFO's gun is a little ray gun, not a dome (Alan, 2026-12-09: "Yes, build it").** On the dome beats he asked:
+  "what if instead of the domes ... we still use the socket that's there for the domes on the UFO, but we build what
+  looks like a little ray gun", then sent a picture of a retro ray gun ("something like this";
+  `.planning/skins/ufo/gun/ray-gun-reference.jpg`: only its barrel end applies). Agreed shape, pointing forward out
+  of each socket in the wing's front edge: (1) a beveled collar that fills the socket; (2) three thick, rounded
+  discs round the barrel, close together like the picture's, the largest just above the base, then a smaller, then
+  the smallest (Claude first wrote thin spaced hoops; the picture corrected it); (3) the barrel narrows to a thin
+  neck; (4) a ball on the tip (his words; the picture's pronged cup was offered and not taken); (5) sleek steel like
+  the UFO's body, green light in the grooves between the discs, the ball glowing green. Firing: grooves and ball glow
+  soft green at rest; the ball flares white-green as each shot leaves (that is the muzzle flash), stays bright while
+  firing, settles half a second after. Claude's picks in the same yes, his to change: it always sticks out (no
+  sliding in and out: harder, rarely seen at speed); the base always fills the socket and the barrel, discs and ball
+  grow with the weapon's weight (0.5, 0.75, 1); an empty slot shows the socket's lens; the dome
+  (`.planning/skins/ufo/gun/model.blend`) is dropped. **The shot, in the same yes:** green and white-green only, no
+  rings (the Beam Rings trail's); one straight dash as wide as the real shot and about four times as long, white-hot
+  middle, bright green edge, never wobbling; two shorter, deeper-green dashes behind it with clear gaps; thin green
+  slivers shed along the path, lying along the flight line, carried at the plane's speed, gone in a third of a
+  second; out of range it thins to a point with three tiny green sparks sliding on ahead; on a hit only, six thin
+  green needles flick outward and vanish in a fifth of a second, no smoke, no ring. He sees the ray gun on the UFO
+  beside his picture before any upload (one model, two pictures; his go). **Not built.**
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
