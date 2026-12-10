@@ -1,8 +1,9 @@
 # Shop live plan: every product on Roblox, its price and its picture
 
-**Status:** 2026-12-06: Alan decided the open prices and where the beta lives
-([decision](../decisions/2026-12-06-shop-live-prices-and-beta-account.md)); the whole list waits for his OK. Nothing
-made on Roblox or uploaded before his go. The first step of the "Prices that work" bar on the
+**Status:** **live since 2026-12-09 (Alan: "live")**: the game's settings sell for real and every product is on sale
+on Roblox; players see it once Alan publishes. Left: his one real test buy. In Studio, buys now go through Roblox's
+own test box (free) instead of the practice buys. Prices: 2026-12-06
+([decision](../decisions/2026-12-06-shop-live-prices-and-beta-account.md)). The "Prices that work" bar on the
 [beta roadmap](BETA-ROADMAP.md). Back to [HOME](../HOME.md).
 
 Dollars use 400 R$ = $4.99. Other games' prices come from our earlier research ([pricing](../research/PRICING-RESEARCH-2026-10-18.md),
