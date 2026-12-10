@@ -158,9 +158,10 @@ function Audio.hush(group) for sound,token in busy do if token.group==group then
 -- louder than a medium"): light guns fire fast and their sounds pile up. A UFO's shots zap in place of the weapon's
 -- own sound (plane: the one that fired); `zap` is that sound's own extra, on top of the weight.
 -- Half for light guns left them under the music (pellet 26 against the music's 73, loudness times volume, measured in
--- Play; Alan: "so quiet that I can't hear it"). These are first settings: Alan sets all four by ear with the Dev
--- menu's Sound rows (DevTools), reads them out, and they are written here.
-Audio.loud={light=.7,medium=1,heavy=1.5,zap=1.5}
+-- Play; Alan: "so quiet that I can't hear it"). Light, medium and heavy are his numbers by ear from the Dev menu's
+-- Sound rows (2026-12-10: 0.4, 0.8 and "0.1", read as 1: the row has no 0.1), set while sounds were still being cut
+-- to a click (Audio.play), so the rows stay until he has heard them whole; `zap` is still Claude's first setting.
+Audio.loud={light=.4,medium=.8,heavy=1,zap=1.5}
 local Class={};for _,weapon in require(Root:WaitForChild("Generated"):WaitForChild("Catalog")).weapons do Class[weapon.id]=weapon.class end
 function Audio.shot(weapon,plane,position,reach)
  local zap=require(script.Parent.FireShot).themed(plane)=="laser"
@@ -171,23 +172,41 @@ end
 function Audio.play(name,position,reach,group)
  local definition=definitions[name];if not definition then return end
  if definition.after then task.delay(definition.after[2],Audio.play,definition.after[1],position,reach) end
- local sound=table.remove(available)
+ -- A player is reused only for the recording it last played, so it is loaded and starts at once. Given another
+ -- recording it loads again first and starts late, and the stop below then cut it to a click or to nothing (Alan
+ -- 2026-12-10: "sometimes it'll just be like a click ... very noticeable" on one-shot weapons like the Pencil).
+ local recording=id(definition)
+ local sound=available[recording] and table.remove(available[recording])
  if not sound then
-  if #pool>=24 then return end
-  sound=Instance.new("Sound");sound.RollOffMinDistance=40
-  spots[sound]=Instance.new("Attachment");spots[sound].Name="SoundSpot";table.insert(pool,sound)
+  if #pool<24 then
+   sound=Instance.new("Sound");sound.RollOffMinDistance=40
+   spots[sound]=Instance.new("Attachment");spots[sound].Name="SoundSpot";table.insert(pool,sound)
+  else -- all 24 made: take a free one that played something else (it loads again; the stop waits for it)
+   for _,free in available do sound=table.remove(free);if sound then break end end
+   if not sound then return end
+  end
  end
  sound.RollOffMaxDistance=reach or 450
  local spot=spots[sound]
  if position then spot.WorldPosition=position;spot.Parent=workspace.Terrain;sound.Parent=spot else sound.Parent=Sounds end
- sound.SoundId=id(definition);sound.PlaybackSpeed=definition[2];sound.Volume=definition[3]*(Root:GetAttribute("SoundVolume") or 1)
+ if sound.SoundId~=recording then sound.SoundId=recording end
+ sound.PlaybackSpeed=definition[2];sound.Volume=definition[3]*(Root:GetAttribute("SoundVolume") or 1)
  local token={group=group};busy[sound]=token;sound:Play()
- if definition.start then -- (a recording whose sound comes late; one still loading takes its place once it has loaded)
-  if sound.IsLoaded then sound.TimePosition=definition.start else
-   local loaded;loaded=sound.Loaded:Connect(function()loaded:Disconnect();if busy[sound]==token then sound.TimePosition=definition.start end end)
-  end
+ local function stop()
+  if busy[sound]~=token then return end
+  sound:Stop();busy[sound]=nil
+  available[recording]=available[recording] or {};table.insert(available[recording],sound)
  end
- task.delay(definition[4] or .22,function()if busy[sound]==token then sound:Stop();busy[sound]=nil;table.insert(available,sound) end end)
+ -- Its seconds are counted from when it sounds, not from the call: one still loading starts when it has loaded.
+ local function sounding()
+  if busy[sound]~=token then return end
+  if definition.start then sound.TimePosition=definition.start end -- (a recording whose sound comes late)
+  task.delay(definition[4] or .22,stop)
+ end
+ if sound.IsLoaded then sounding() else
+  sound.Loaded:Once(sounding)
+  task.delay(5,stop) -- (a recording that never loads gives its player back)
+ end
  return sound -- (to fade it early; it goes back in the pool by itself)
 end
 -- A shot heard as it flies: the sound rides on its visual, so it passes you (missiles louder).

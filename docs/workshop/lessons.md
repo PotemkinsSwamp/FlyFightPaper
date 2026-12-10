@@ -2031,6 +2031,7 @@ Back to [HOME](../HOME.md)
 - **Roblox never tells a game whether the player said yes to its notification box:** `PromptOptIn` returns nothing, `OptInPromptClosed` carries nothing. Whether `CanPromptOptInAsync` counts the 30-day pause is undocumented, so the live game records it after each box (`NotifyBox` telemetry). Alan: no reward for the box unless a yes can be told.
 - **Group joins can be checked:** `GroupService:PromptJoinAsync` returns the status and the server checks `IsInGroupAsync`. Likes can't be asked or checked; Roblox's favorite box is for avatar items only.
 - **Sounds don't play in Edit** (`PlaybackLoudness` stays 0): measure a sound's loud part in Play with a muted `SoundGroup`.
+- **A Sound given a new SoundId loads again before it plays (2026-12-10).** `IsLoaded` goes false, the sound starts late, and a stop timed from the call cuts it to a click: heard as weapons that sometimes make no sound. Reuse a Sound only for the recording it last played, and time its length from `Loaded`. When Alan says a sound is quiet or missing, count loud frames per play before touching any volume.
 - **Group membership is cached per server session** (2026-12-07): `Player:IsInGroupAsync` keeps its first answer on the
   server for the whole visit (Roblox clears it only on the client that showed `PromptJoinAsync`), so a player who joins
   mid-visit reads "not a member" and the join reward never came (tested on a real phone). Ask `GroupService:GetGroupsAsync(userId)`
