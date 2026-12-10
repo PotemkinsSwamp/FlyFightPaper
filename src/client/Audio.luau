@@ -155,13 +155,17 @@ function Audio.seconds(name) local definition=definitions[name];return definitio
 function Audio.hush(group) for sound,token in busy do if token.group==group then sound:Stop() end end end
 -- A weapon's firing sound. Its loudness goes by its weight (Alan 2026-12-09: "the paper pellet gun is obnoxiously loud
 -- because it shoots so fast ... a medium weapon should be louder than a light weapon, and a heavy weapon should be
--- louder than a medium"): light guns fire fast and their sounds pile up. Alan's to change. A UFO's shots zap in place
--- of the weapon's own sound (plane: the one that fired).
-local LOUD={light=.5,medium=1,heavy=1.5}
+-- louder than a medium"): light guns fire fast and their sounds pile up. A UFO's shots zap in place of the weapon's
+-- own sound (plane: the one that fired); `zap` is that sound's own extra, on top of the weight.
+-- Half for light guns left them under the music (pellet 26 against the music's 73, loudness times volume, measured in
+-- Play; Alan: "so quiet that I can't hear it"). These are first settings: Alan sets all four by ear with the Dev
+-- menu's Sound rows (DevTools), reads them out, and they are written here.
+Audio.loud={light=.7,medium=1,heavy=1.5,zap=1.5}
 local Class={};for _,weapon in require(Root:WaitForChild("Generated"):WaitForChild("Catalog")).weapons do Class[weapon.id]=weapon.class end
 function Audio.shot(weapon,plane,position,reach)
- local sound=Audio.play(require(script.Parent.FireShot).themed(plane)=="laser" and "laser" or weapon,position,reach)
- if sound then sound.Volume*=LOUD[Class[weapon]] or 1 end
+ local zap=require(script.Parent.FireShot).themed(plane)=="laser"
+ local sound=Audio.play(zap and "laser" or weapon,position,reach)
+ if sound then sound.Volume*=(Audio.loud[Class[weapon]] or 1)*(zap and Audio.loud.zap or 1) end
  return sound
 end
 function Audio.play(name,position,reach,group)

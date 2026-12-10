@@ -89,6 +89,12 @@ function DevTools.menu(initialCategory)
 	for id in require(Root.Generated.Trails).trails do table.insert(trailIds, id) end
 	table.sort(trailIds)
 	local loudness -- the "Booster loudness" panel (made below, once the menu's own pieces exist)
+	local function loudRow(key, label, steps) -- one of Audio.loud's numbers on a row: a press steps it
+		local function loud() return require(script.Parent.Audio).loud end
+		return { function() return label .. ": x" .. loud()[key] end, function()
+			loud()[key] = steps[(table.find(steps, loud()[key]) or 0) % #steps + 1]
+		end, studio = true }
+	end
 	local ROOM_MOVES, roomMove = { "look", "tap", "foot", "shrug", "scratch", "chin", "doodle", "draw", "pump", "slump" }, 0
 	local CATEGORIES = {
 		{ "Match", {
@@ -165,6 +171,13 @@ function DevTools.menu(initialCategory)
 		{ "Sound", {
 			-- A booster's sound on a loop with a slider for how loud it is (Alan 2026-12-07); press again to close.
 			{ "Booster loudness", function() loudness() end, close = true },
+			-- Shot loudness by ear (Alan 2026-12-09): each press steps one number up (it wraps round to the lowest) and is
+			-- heard on the next shot. Studio keeps nothing: he reads the four out and Claude writes them into Audio.loud;
+			-- then these rows go.
+			loudRow("light", "Light guns", { 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1 }),
+			loudRow("medium", "Medium guns", { 0.6, 0.8, 1, 1.2, 1.4, 1.6 }),
+			loudRow("heavy", "Heavy guns", { 1, 1.25, 1.5, 1.75, 2, 2.5 }),
+			loudRow("zap", "UFO zap", { 0.5, 1, 1.5, 2, 2.5, 3, 4 }),
 		} },
 		{ "Rewards", {
 			{ "+1 tally mark", function() round("devTally", 1) end, studio = true },
