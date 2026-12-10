@@ -22,6 +22,10 @@ local definitions={
  -- used to be a quiet zap with the ting 0.15 s later, after the shot had gone).
  paperclip={9116163687,1.25,WEAPON*1.5,.6,after={"paperclipzap",0}},paperclipzap={9114237705,1.4,WEAPON*.7,.35},
  eraser={9125648149,1,MISSILE,.7},pencil={12222103,.75,WEAPON,.25,after={"pencilflight",.06}},pencilflight={"impact_explosion_03.mp3",1.8,MISSILE},
+ -- The UFO's shot: three candidates for Alan's pick by ear (Dev menu, Sound; 2026-12-09), all Pro Sound Effects, each
+ -- begun at its loud part and set to the pellet's loudness (measured in Play): "Toy Ray Gun 1", "Sci- Fi Weapon 9",
+ -- "Electronic Zing Pass By Fast Zaps Short Bursts". The two not picked and the Dev row go once he has picked.
+ laser1={9120221105,1,WEAPON*2.5,.3,start=.62},laser2={9118797813,1,WEAPON*.75,.4,start=.2},laser3={9125543567,1,WEAPON*1.3,.2},
  flight={9120989898,1,.3,1},tear={9125724621,1.2,.25,.35},
  lock={12221990,1.3,.5},lockbeep={12221990,1.8,.25},incoming={12221990,.8,.5},empty={"action_falling.ogg",1.4,.15},
  fan={9114185133,1.2,.15,1},land={9113563828,1,.5,.6},service={"volume_slider.ogg",1.9,.2},
