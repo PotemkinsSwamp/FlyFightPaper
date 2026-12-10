@@ -80,7 +80,7 @@ permissions added: Alan's to do).
    `buyAction` make every screen follow it (the menu's Shop strip, the shop's Passes, Boosts, Paper and gift a friend,
    emotes, the report card's Double and jar; Studio's practice buys step aside). Before it, outside Studio only parts,
    chests and looks showed a Robux button. On Roblox: `make_products.py --check` reads every product back;
-   `--sync` sends today's names and prices (the renames: Alan's go); `--sync --live` puts everything on sale (Alan's
+   `--sync` sends today's names and prices (`--only` a key start; the 27 boosters renamed on Alan's go 2026-12-09, Roblox wants a multipart form); `--sync --live` puts everything on sale (Alan's
    "live" only). Python needs `REQUESTS_CA_BUNDLE` set to Norton's certificate ([lessons](../workshop/lessons.md)).
 
 ## Cost

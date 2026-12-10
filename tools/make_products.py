@@ -176,6 +176,7 @@ def main():
     if args.check or args.sync:  # the shop going live (docs/plan/SHOP-LIVE-PLAN.md)
         s, ids, wrong = session(), json.loads(IDS.read_text()), 0
         for row in rows():
+            if args.only and not row["key"].startswith(args.only): continue  # here --only is a key prefix
             if row["key"] not in ids:
                 print(row["key"], "NOT MADE"); wrong += 1; continue
             path, _, _, iconfield = KINDS[row["kind"]]
@@ -183,7 +184,8 @@ def main():
             if args.sync:
                 fields = {"name": row["name"], "description": row["description"], "price": str(row["price"]),
                           "isForSale": "true" if args.live else "false"}
-                check(s.patch(url, data=fields, timeout=30), f"Updating {row['key']}"); time.sleep(0.4)
+                # (multipart, as Roblox's update wants: a plain form answers 415)
+                check(s.patch(url, files={k: (None, v) for k, v in fields.items()}, timeout=30), f"Updating {row['key']}"); time.sleep(0.4)
             for wait in (0, 5, 15, 30, 60):  # Roblox answers 429 when read too fast
                 time.sleep(wait or 0.3)
                 response = s.get(url + "/creator", timeout=30)
