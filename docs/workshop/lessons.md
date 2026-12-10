@@ -2081,6 +2081,15 @@ Back to [HOME](../HOME.md)
 - **Before moving the camera or hiding screens in a shared Play, read the plane's `State` (2026-12-09).** Alan pressed
   Launch while Claude was setting up a close-up; `FLYING` with no `DevFire` set means he is at the controls: film
   passively (`video_capture`) and touch nothing.
+- **Launching by remote call leaves the test screen out of step (2026-12-09, the UFO's ray gun).** Firing
+  `FlightAction` "launch" from `execute_luau` put the plane in the air on the server while this client still showed
+  it on the desk: no shots drew and `DevFire` did nothing. The Launch button runs the client's own throw first
+  (`Bootstrap.client.luau`). For a firing check, press Launch through the client's path or let Alan fly; a themed
+  shot's look can still be forced onto the bots with `DevShot`.
+- **A themed gun's shot that reads as "paper" (2026-12-09, the UFO).** Thin dashes half a stud wide vanish at flight
+  speed, and the player's own muzzle flash (`CombatEffects.luau`, `shoot`) is a pale orange block at the plane's real
+  gun spot for every skin: with a themed gun it shows away from the gun. Check both from Alan's seat before calling
+  a themed shot done.
 - **Check the other lanes right before an upload (2026-12-09).** Claude uploaded its own copy of the Pixel Invader
   minutes after another lane had put the skin in the game: `git log --oneline -5` and the skin's entry in
   `config/skin-shapes.json` first. Uploads from Claude's shell need

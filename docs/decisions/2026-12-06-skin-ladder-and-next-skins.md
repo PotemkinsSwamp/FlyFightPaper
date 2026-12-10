@@ -811,7 +811,19 @@
   from the tip of the ray gun, and it needs to be like a glowing green orb." So the dashes (and "no rings") are
   dropped. Causes found in `CombatEffects.luau`: the player's own muzzle flash is a pale orange block drawn at the
   plane's real gun spot for every skin, themed or not (never moved to the themed gun); the shot's sound is the
-  weapon's own. New beats written back to him; **not built until his yes.**
+  weapon's own.
+  **The UFO's shot, second version (Alan, 2026-12-09: "Yes, build it"), green and white-green only:** (1) at the gun,
+  while fire is held, a glowing green orb sits on the tip of each firing ray gun, about twice the tip ball's size,
+  riding with the plane, fading out about half a second after firing stops; the orange puff is gone; (2) the shot is
+  a glowing green ball as wide as the real shot, white-green in the middle, with one thin bright green ring round
+  it, square to its flight line, about twice the ball's width; (3) two fainter rings left on its path, shrinking and
+  fading within a quarter second (Claude's addition, told to him: the ball alone is too fast to see; they replace
+  the slivers); (4) out of range the ball shrinks to nothing while its ring widens and fades; (5) on a hit a green
+  ball swells to about three shots wide in a tenth of a second with a ring spreading from it, then snaps back to a
+  point and is gone, a third of a second in all; the hit plane still sheds its usual paper scraps; (6) the paper
+  sound stays until he picks a laser sound: three licensed candidates on a dev button, a separate step. **Not built.**
+  The same day he moved this lane's testing to the main First Fold place ("we're done on the other thing that was
+  taking it up"); it already held the gun's code, config and look through its Rojo link.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
