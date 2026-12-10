@@ -12,11 +12,11 @@ START HERE: Goal: a public beta that can reach the charts and go well. Built and
 
 Previous: [handoff-2026-12-08-0218-beta-lane-combo-chain-built-next-bots-skill-note.md](handoff-2026-12-08-0218-beta-lane-combo-chain-built-next-bots-skill-note.md)
 
-[Current skins handoff](handoff-2026-12-09-2209-skins-lane-ufo-ray-gun-on-shot-to-rebuild.md)
+[Current skins handoff](handoff-2026-12-10-0020-skins-lane-ufo-shot-built-zap-picked-sound-cutoff-fixed.md)
 
-START HERE (skins). The UFO's ray gun is uploaded, on the UFO and approved ("looks okay"). Its shot is agreed in a second version and not built: a green ball with a ring, a green orb on the gun's tip while it fires, a swell-and-implode on a hit; the orange muzzle flash moves off the plane's hidden gun spot. Work from the main First Fold place now. Holds: uploads, place saves, publishing, each design.
+START HERE (skins). The UFO's shot is rebuilt to Alan's six beats (green ball with a ring, an orb on the gun tip while it fires, a swell-and-snap on a hit) and he has flown it; its zap is his pick of three; shot loudness goes by weapon weight; sounds no longer cut to a click. Ask him two things: is the look a yes (can he see the orb), and the heavy-gun loudness number (he said "0.1", written as 1). Then write the numbers in and delete the four Dev loudness rows. Holds: uploads, place saves, publishing, each design.
 
-Previous (skins) [Pixel Invader approved, UFO ray gun agreed](handoff-2026-12-09-1957-skins-lane-pixel-invader-gun-approved-ufo-ray-gun-agreed.md)
+Previous (skins) [UFO ray gun on, shot to rebuild](handoff-2026-12-09-2209-skins-lane-ufo-ray-gun-on-shot-to-rebuild.md)
 
 Second-map lane (side session) -> handoff-2026-12-06-0212-second-map-lane-tripo-references-done.md
 ★ START HERE (second map): every lab piece has its route and all Tripo references are made (Tripo done, 3,720 credits left; Alan cancelling). Next: ask Alan the next step (how-it-works notes for fog, hamster and tubes, cradle, extinguisher, fans; or building). Holds: uploads, place saves, Studio, inserting store models, new mechanics, more Codex/Tripo spend.
