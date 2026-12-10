@@ -33,6 +33,27 @@ game is a beta must. Roblox's rules on a second copy checked 2026-12-07 ([findin
 | **Goes well, not just measures** (Alan 2026-12-07) | The combo chain with rising hit pitch; room liveliness; the starting Paper chest; come-back reminders; bots at the players' skill ([decision](../decisions/2026-12-07-before-the-beta-engagement.md)) | Built: the combo chain (2026-12-08), the welcome chest (OK'd 2026-12-07), come-back reminders (2026-12-07; the next-day note stays off until you send the `DailyGift` string's id), bots at the players' skill (2026-12-08), room life (2026-12-09, both passes "looks good") |
 | **Going public** | Store page (icon, pictures, title with "Beta", description: your rule, last) with the Roblox Events listing (E4), videos and pictures in the same pass; Roblox's maturity questionnaire (you, Creator Hub); the aim-cheat recording's second try (I2, shelved) | [Store page note](STORE-PAGE-PLAN.md) written 2026-12-09 and **parked by Alan the same day: it is done right before release, after everything else.** It found Roblox's rule that a new game opens to age-checked 16+ players only |
 
+## 1b. The "what's next" list (Alan, 2026-12-09)
+When Alan asks what's next or what else we can do, the answer comes from this list (store page, publishing and
+balance aside). Strike items here as they are done.
+**Agreed before the beta, not finished**
+1. The Mythicals worth $15-20 ([backlog](RELEASE-BACKLOG.md) H9): the game swapping a plane's guns for a skin's themed
+   gun; the Phantom's lantern gun; the Dragon's and Crane's gun pictures (Alan's look).
+2. The four new Legendaries (Rocket, Bumblebee, Mech, Pirate): sizes, movement, trails, uploads.
+3. The beta tester reward (J2, J3): what earns it; the "old Roblox" skin or not.
+4. The Missions screen redo ("boring", Alan 2026-12-04).
+
+**Smaller backlog "Take" rows, not built**
+5. The daily gift opens by itself on a returning visit when one is waiting (A4).
+6. The report card that counts up: where your Paper came from, and what's waiting (C1-C5).
+7. Sound muffled while folded (H2).
+8. One short opening sound on every reward screen (H4).
+9. Buttons say why they're greyed out (G3); pop-ups pop in (G4).
+10. The day-7 chest drawn bigger on the Gift Calendar (E7).
+
+Known bugs alongside: the Shark's fin through walls; the Toilet Roll shake. Settled the same day: no BOT tag, voice
+chat on ([decision](../decisions/2026-12-09-no-bot-tag-voice-chat-on.md)). Still Alan's: respawn wait 4 s or 2.5 s (A5).
+
 ## 2. Update 1 (talked about, not built)
 Prestige and the "My profile" page; the season pass (F1); weapon mastery (its own plan); level-up rewards;
 Mythicals worth $15-20 (H9); more skins (H10);

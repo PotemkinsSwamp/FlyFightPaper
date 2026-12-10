@@ -178,3 +178,4 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-12-08: [Room liveliness: the seated kids are never still](2026-12-08-room-liveliness.md)
 - 2026-12-09: [Approved trail appearances in flight](2026-12-09-trail-flight-looks.md)
 - 2026-12-09: [Trail bundles, prices and pictures](2026-12-09-trail-catalog.md)
+- 2026-12-09: [No BOT tag; voice chat on](2026-12-09-no-bot-tag-voice-chat-on.md)
