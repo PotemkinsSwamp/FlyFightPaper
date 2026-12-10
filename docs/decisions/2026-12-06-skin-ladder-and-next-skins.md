@@ -760,7 +760,7 @@
   and two pictures, records in `assets/models/skins/guns/`; the gun is in `config/skin-shapes.json` at the model's
   four gun marks. Claude's mistake: it also uploaded its own copy of the skin (model 121751801334107, pictures
   120854800538921 and 117925994117219) minutes after the skin-motion lane had put the Pixel Invader into the game
-  with its own upload; those three are unused. **Not yet seen in Play, not flown.**
+  with its own upload; those three are unused. Seen in Play in the FlightTest copy the same evening (screen off at rest, lit while firing, the pixel line in flight); **his verdict after flying it is still owed.**
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
