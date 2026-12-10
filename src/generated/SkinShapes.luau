@@ -2670,6 +2670,125 @@ return JSONTypes.map({
                     [3] = 1,
                 }),
             }),
+            ["gun"] = JSONTypes.map({
+                ["_comment"] = "The UFO's themed gun (Alan's yes, 2026-12-09): a little steel ray gun pointing straight ahead out of each socket in the wing's front edge, at the model's four gun marks (.planning/skins/ufo/gun/export.py: spots, size, centre and muzzle, the tip ball's front, all in the uploaded meshes' own frames). One model a weapon weight: the ball collar stays the socket's size while the barrel, discs and tip ball grow (0.5, 0.75, 1), so each is its own mesh at scale 1. shot: its drawn shot is green laser dashes (src/client/FireShot.luau). screen: the grooves and tip ball glow softly at rest (`rest`, the glow's strength then, no tint: `dim` white) and flare to the glow's full strength while it fires (src/client/MythicalMotion.luau).",
+                ["glow"] = JSONTypes.map({
+                    ["strength"] = 5,
+                    ["tint"] = JSONTypes.array({
+                        [1] = 1,
+                        [2] = 1,
+                        [3] = 1,
+                    }),
+                }),
+                ["models"] = JSONTypes.map({
+                    ["heavy"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = 0.0,
+                            [3] = -0.20825,
+                        }),
+                        ["mesh"] = 133368203347329,
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = 0,
+                            [3] = -0.47273,
+                        }),
+                        ["scale"] = 1,
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.19682,
+                            [2] = 0.19682,
+                            [3] = 0.52896,
+                        }),
+                    }),
+                    ["light"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = 0.0,
+                            [3] = -0.11964,
+                        }),
+                        ["mesh"] = 138175740545117,
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = 0,
+                            [3] = -0.29552,
+                        }),
+                        ["scale"] = 1,
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.18919,
+                            [2] = 0.18919,
+                            [3] = 0.35175,
+                        }),
+                    }),
+                    ["medium"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0.0,
+                            [2] = 0.0,
+                            [3] = -0.16608,
+                        }),
+                        ["mesh"] = 75622857162375,
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = 0,
+                            [3] = -0.3884,
+                        }),
+                        ["scale"] = 1,
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.18977,
+                            [2] = 0.18977,
+                            [3] = 0.44463,
+                        }),
+                    }),
+                }),
+                ["pictures"] = JSONTypes.map({
+                    ["color"] = 114530656977051,
+                    ["glow"] = 119204219432961,
+                    ["metalness"] = 121425233973461,
+                    ["roughness"] = 120514194880366,
+                }),
+                ["screen"] = JSONTypes.map({
+                    ["dim"] = JSONTypes.array({
+                        [1] = 1,
+                        [2] = 1,
+                        [3] = 1,
+                    }),
+                    ["rest"] = 1.2,
+                }),
+                ["shot"] = "laser",
+                ["spots"] = JSONTypes.array({
+                    [1] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = -1.441,
+                            [2] = -0.04921,
+                            [3] = -0.78601,
+                        }),
+                        ["piece"] = "body",
+                    }),
+                    [2] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = 1.441,
+                            [2] = -0.04921,
+                            [3] = -0.78601,
+                        }),
+                        ["piece"] = "body",
+                    }),
+                    [3] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = -2.31967,
+                            [2] = 0.02636,
+                            [3] = -0.23464,
+                        }),
+                        ["piece"] = "body",
+                    }),
+                    [4] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = 2.31967,
+                            [2] = 0.02636,
+                            [3] = -0.23464,
+                        }),
+                        ["piece"] = "body",
+                    }),
+                }),
+            }),
             ["hitPiece"] = "hullHit",
             ["motionKind"] = "ufo",
             ["pictures"] = JSONTypes.map({

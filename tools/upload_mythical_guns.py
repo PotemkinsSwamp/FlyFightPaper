@@ -26,6 +26,11 @@ FILES += [
     ("pixel-invader-cube-color", PIXEL / "gun/cube-color.png", False),
     ("pixel-invader-cube-glow", PIXEL / "gun/cube-glow.png", False),
 ]
+# The UFO's ray gun (Alan's go, 2026-12-09): one model a weapon weight (the collar stays socket-sized while the barrel
+# grows) and four pictures, the steel's metal and roughness among them. Files: .planning/skins/ufo/gun/export.py.
+UFO = SKINS / "ufo/gun"
+FILES += [(f"ufo-ray-gun-{size}", UFO / f"roblox/ray-gun-{size}.fbx", True) for size in ("light", "medium", "heavy")]
+FILES += [(f"ufo-ray-gun-{name}", UFO / f"ray-{name}.png", False) for name in ("color", "glow", "metal", "rough")]
 
 
 def main():

@@ -793,6 +793,15 @@
   **The laser dash is written** (`FireShot.luau`, look `laser`): in the FlightTest copy every plane fired it in a bot
   match (`DevShot`), no errors, tests 931 pass, 0 fail; the dashes seen still, the slivers, needles and fade-out not
   yet seen by anyone. The tip ball's flare while firing waits for the uploaded gun.
+  **Uploaded and on the UFO (Alan: "Yes, upload it", 2026-12-09):** three models (light, medium, heavy) and four
+  pictures through `tools/upload_mythical_guns.py`, records `assets/models/skins/guns/ufo-ray-gun-*.json`; the `gun`
+  entry on `ufo` in `config/skin-shapes.json` (spots at the four gun marks, `shot: laser`, a `screen` entry with a
+  resting glow: grooves and ball glow at 1.2 and flare to 5 while it fires). A gun's look now takes metal and
+  roughness pictures too (`tools/art/skin_looks.py`). Seen in Play in the FlightTest copy on the desk: two light guns
+  seated in the inner sockets, steel, tip ball glowing; tests 931 pass, 0 fail. Found there: an empty socket is a dark
+  hole (the game's UFO body has no lenses built in), and at light size the grooves' green is too thin to see, only
+  the tip glows. **Not seen by Claude: the flare while firing and the laser leaving the UFO's own guns** (its
+  remote-control launch left its test screen out of step with the server); that is Alan's flight.
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

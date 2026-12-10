@@ -1,0 +1,24 @@
+{
+  "path": "operations/44e9b541-0d7f-4866-a849-97ab7852b19f",
+  "operationId": "44e9b541-0d7f-4866-a849-97ab7852b19f",
+  "done": true,
+  "response": {
+    "path": "assets/85343601744003",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-10T01:54:16.117Z",
+    "assetId": "85343601744003",
+    "displayName": "FFP themed gun 16",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Model",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Approved"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

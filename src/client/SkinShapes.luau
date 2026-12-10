@@ -212,7 +212,7 @@ function SkinShapes.wear(model, id)
 			part:SetAttribute("SkinPiece", true)
 			local worn = gunLook and gunLook:Clone()
 			if worn then worn.Parent = part end
-			if worn and screen and not preview then screens[mount] = { look = worn, dim = Color3.new(screen.dim[1], screen.dim[2], screen.dim[3]) } end
+			if worn and screen and not preview then screens[mount] = { look = worn, dim = Color3.new(screen.dim[1], screen.dim[2], screen.dim[3]), rest = screen.rest or 0 } end
 			if gun.stages then part.Transparency = if i == (if preview then #gun.stages else 1) then 0 else 1 end
 			local weld = attach(part, stage.cf, shape.gun.hover)
 			if weld and shape.gun.hover then hovering[mount] = { weld = weld, length = stage.size.Z } end

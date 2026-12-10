@@ -2278,6 +2278,125 @@
         }
       },
       "motionKind": "ufo",
+      "gun": {
+        "_comment": "The UFO's themed gun (Alan's yes, 2026-12-09): a little steel ray gun pointing straight ahead out of each socket in the wing's front edge, at the model's four gun marks (.planning/skins/ufo/gun/export.py: spots, size, centre and muzzle, the tip ball's front, all in the uploaded meshes' own frames). One model a weapon weight: the ball collar stays the socket's size while the barrel, discs and tip ball grow (0.5, 0.75, 1), so each is its own mesh at scale 1. shot: its drawn shot is green laser dashes (src/client/FireShot.luau). screen: the grooves and tip ball glow softly at rest (`rest`, the glow's strength then, no tint: `dim` white) and flare to the glow's full strength while it fires (src/client/MythicalMotion.luau).",
+        "pictures": {
+          "color": 114530656977051,
+          "glow": 119204219432961,
+          "metalness": 121425233973461,
+          "roughness": 120514194880366
+        },
+        "glow": {
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "strength": 5
+        },
+        "models": {
+          "light": {
+            "mesh": 138175740545117,
+            "size": [
+              0.18919,
+              0.18919,
+              0.35175
+            ],
+            "centre": [
+              0.0,
+              0.0,
+              -0.11964
+            ],
+            "muzzle": [
+              0,
+              0,
+              -0.29552
+            ],
+            "scale": 1
+          },
+          "medium": {
+            "mesh": 75622857162375,
+            "size": [
+              0.18977,
+              0.18977,
+              0.44463
+            ],
+            "centre": [
+              0.0,
+              0.0,
+              -0.16608
+            ],
+            "muzzle": [
+              0,
+              0,
+              -0.3884
+            ],
+            "scale": 1
+          },
+          "heavy": {
+            "mesh": 133368203347329,
+            "size": [
+              0.19682,
+              0.19682,
+              0.52896
+            ],
+            "centre": [
+              0.0,
+              0.0,
+              -0.20825
+            ],
+            "muzzle": [
+              0,
+              0,
+              -0.47273
+            ],
+            "scale": 1
+          }
+        },
+        "spots": [
+          {
+            "piece": "body",
+            "at": [
+              -1.441,
+              -0.04921,
+              -0.78601
+            ]
+          },
+          {
+            "piece": "body",
+            "at": [
+              1.441,
+              -0.04921,
+              -0.78601
+            ]
+          },
+          {
+            "piece": "body",
+            "at": [
+              -2.31967,
+              0.02636,
+              -0.23464
+            ]
+          },
+          {
+            "piece": "body",
+            "at": [
+              2.31967,
+              0.02636,
+              -0.23464
+            ]
+          }
+        ],
+        "shot": "laser",
+        "screen": {
+          "dim": [
+            1,
+            1,
+            1
+          ],
+          "rest": 1.2
+        }
+      },
       "pictures": {
         "color": 72233550314240,
         "normal": 130967885945839,

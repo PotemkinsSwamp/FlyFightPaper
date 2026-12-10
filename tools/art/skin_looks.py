@@ -80,6 +80,9 @@ for sid, shape in sorted(shapes.items()):
         tint, strength = gun["glow"]["tint"], gun["glow"]["strength"]
         folders[sid].append(item("SurfaceAppearance", "Gun",
                                  f'<Content name="ColorMap"><url>rbxassetid://{gun["pictures"]["color"]}</url></Content>'
+                                 + "".join(f'<Content name="{key}"><url>rbxassetid://{gun["pictures"][k]}</url></Content>'
+                                           for key, k in (("RoughnessMap", "roughness"), ("MetalnessMap", "metalness"))
+                                           if k in gun["pictures"]) +  # steel (the UFO's ray gun)
                                  f'<Content name="EmissiveMaskContent"><uri>rbxassetid://{gun["pictures"]["glow"]}</uri></Content>'
                                  f'<float name="EmissiveStrength">{strength}</float>'
                                  f'<Color3 name="EmissiveTint"><R>{tint[0]}</R><G>{tint[1]}</G><B>{tint[2]}</B></Color3>') + "</Item>")
