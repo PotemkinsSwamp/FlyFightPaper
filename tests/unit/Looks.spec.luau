@@ -273,7 +273,7 @@ function Spec.run()
 		for result, chance in pairs(odds) do assert(seen[result] == chance * 10, result .. ": " .. seen[result]) end
 		assert(not pcall(Looks.botLooks, "rookie", function() return 0 end) and not pcall(Looks.botLooks, "rookie", function() return 101 end))
 	end)
-	test("every skin and sold trail has a disabled priced product granting a frozen lookUnlock", function()
+	test("every skin and sold trail has an on-sale priced product granting a frozen lookUnlock", function()
 		local commerce = assert(Commerce.catalog(CommerceConfig)); local count = 0
 		local prices = {}
 		for _, list in { Looks.config().skins, Looks.config().trails } do
@@ -286,7 +286,7 @@ function Spec.run()
 			if product.benefit == "look_unlock" then
 				count += 1
 				assert(prices[product.look_id] and product.key == "look_" .. product.look_id and product.kind == "developer_product")
-				assert(product.enabled == false and product.roblox_product_id ~= JSON.Null and product.approved_robux_price == prices[product.look_id])
+				assert(product.enabled == true and product.roblox_product_id ~= JSON.Null and product.approved_robux_price == prices[product.look_id])
 				local offer = assert(commerce.byKey[product.key]); local op = Commerce.operation(offer)
 				local fields = 0; for _ in pairs(op) do fields += 1 end
 				assert(offer.lookID == product.look_id and offer.approvedPrice == prices[product.look_id] and offer.productID == product.roblox_product_id)
@@ -297,7 +297,8 @@ function Spec.run()
 		local priced = 0; for _ in pairs(prices) do priced += 1 end
 		assert(count == priced and commerce.byKey.look_shark_jet and commerce.byKey.look_dragon and not commerce.byKey.look_dragon_embers)
 		local owned = assert(Looks.grant(fresh(), "water_spray", "preview-grant")).profile
-		local dto = Commerce.preview(commerce, owned.boosts, owned)
+		local practice = table.clone(CommerceConfig); practice.mode = "mock" -- (the preview describes the practice shop; the real one is live)
+		local dto = Commerce.preview(assert(Commerce.catalog(practice)), owned.boosts, owned)
 		for _, offer in ipairs(dto.offers) do
 			if offer.benefit == "look_unlock" then
 				assert(offer.available == (offer.lookID ~= "water_spray") and offer.owned == (offer.lookID == "water_spray") and not offer.ownedPermanent)

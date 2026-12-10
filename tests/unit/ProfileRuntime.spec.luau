@@ -59,6 +59,8 @@ local function savingFixture(messages)
 end
 function Spec.run()
  local result,test=Suite.new()
+ -- Studio practice buys run only while the shop is off (live since 2026-12-09, Alan); then Roblox's test box takes them.
+ local practiceTest=require(Root.Generated.Commerce).mode=="mock" and test or function() end
  test("finished mission notifications go only to the player and skip operation retries",function()
   local runtime,players=fixture()
   local player=players[1];player.Parent=game:GetService("Players")
@@ -323,7 +325,7 @@ function Spec.run()
   assert(#entry.queue==0 and not processed and #profile.Data.giftIds==0 and player.attributes.GiftInbox=="[]")
   runtime.entries[player]=nil;runtime.service:detach(entry.account)
  end)
- test("the practice self gift follows the selected store message handler and receipt path",function()
+ practiceTest("the practice self gift follows the selected store message handler and receipt path",function()
   local runtime,player,profile=savingFixture();local entry=runtime.entries[player]
   runtime.mock=true;player.DisplayName="Alex";local before=profile.Data.paperMilli
   local store=Fake.store({["Player_"..player.UserId]=profile});runtime.store=store

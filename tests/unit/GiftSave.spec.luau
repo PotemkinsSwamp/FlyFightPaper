@@ -26,8 +26,8 @@ function Spec.run()
    local base=Rules.giftBase(offer.key)
    if base then
     count+=1;assert(Rules.giftable(base) and offer.key=="gift_"..base and offer.kind=="developer_product")
-    -- On Roblox (off sale) at the same price as buying it for yourself.
-    assert(offer.benefit=="gift" and not offer.enabled and offer.productID and offer.approvedPrice==catalog.byKey[base].approvedPrice)
+    -- On Roblox (on sale since 2026-12-09) at the same price as buying it for yourself.
+    assert(offer.benefit=="gift" and offer.enabled and offer.productID and offer.approvedPrice==catalog.byKey[base].approvedPrice)
     assert(Rules.operation(offer).kind=="giftSent" and Rules.resource(offer)==nil)
    else
     local allowed=offer.benefit=="paper_balance" or offer.benefit=="xp_seconds" or offer.benefit=="paper_seconds"

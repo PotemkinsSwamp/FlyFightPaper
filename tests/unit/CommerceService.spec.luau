@@ -102,7 +102,8 @@ end
 function Spec.run()
  local result,test=Suite.new()
  test("real mock config binds nothing and every public Roblox method refuses without marketplace calls",function()
-  local f=fixture({config=require(Root.Generated.Commerce)})
+  local mock=assert(Schema.copy(require(Root.Generated.Commerce)));mock.mode="mock";mock.live_sales_authorized=false
+  local f=fixture({config=mock})
   assert(f.commerce.live==false and f.marketplace.ProcessReceipt==nil)
   assert(f.marketplace.PromptGamePassPurchaseFinished.connections==0 and f.players.PlayerAdded.connections==0)
   local ok,why=f.commerce:prompt(f.player,"paper_pack_1500");assert(not ok and why=="off")

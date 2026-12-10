@@ -26,6 +26,14 @@ function Spec.run()
  end
  local product
  for _,p in ipairs(require(Root.Generated.Commerce).products) do if p.benefit=="paper_balance" then product=p;break end end
+ -- Studio's practice shop only exists while the shop is off; live (Alan 2026-12-09) it refuses every practice buy.
+ if require(Root.Generated.Commerce).mode=="live" then
+  test("live shop: Studio practice buys grant nothing",function()
+   local f=fixture(true);f.hangar:handle(f.player,"mockProduct","paper_pack_1500");f.hangar:handle(f.player,"mockProduct","starter_pack")
+   assert(f.calls==0);f.player:Destroy()
+  end)
+  return result
+ end
  test("mock shop refuses a real profile even inside Studio",function()
   local f=fixture(false);f.hangar:handle(f.player,"mockProduct",product.key)
   assert(f.calls==0);f.player:Destroy()

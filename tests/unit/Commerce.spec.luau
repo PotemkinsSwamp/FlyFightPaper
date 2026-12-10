@@ -12,6 +12,9 @@ local function copy(v)
     if v==JSON.Null or type(v)~="table" then return v end
     local t={}; for k,x in pairs(v) do t[k]=copy(x) end; return t
 end
+-- The practice (mock) catalog the preview tests read: the real one is live since 2026-12-09 (Alan).
+local Mock=copy(Config); Mock.mode="mock"; Mock.live_sales_authorized=false
+for _,p in ipairs(Mock.products) do p.enabled=false end
 -- Counted from the config, so adding a skin or trail never needs a number changed here.
 local function lookProducts() local n=0;for _,p in ipairs(Config.products) do if p.benefit=="look_unlock" then n+=1 end end;return n end
 local function emoteProducts() local n=0;for _,emote in Emotes.list() do if Emotes.price(emote.id) then n+=1 end end;return n end
@@ -20,10 +23,10 @@ function Spec.run()
     local result,test=Suite.new()
     test("all immutable configured offers and generated null sentinel",function()
         local c=assert(Rules.catalog(Config)); assert(#c.offers==#Config.products and #c.offers>15)
-        assert(c.mode=="mock" and not c.authorized)
-        -- Every offer is on Roblox (off sale; the emotes since 2026-12-06); nothing is enabled.
+        assert(c.mode=="live" and c.authorized) -- the shop went live on Alan's word (2026-12-09)
+        -- Every offer is on Roblox and enabled.
         for _,p in ipairs(Config.products) do
-            assert(not p.enabled,p.key)
+            assert(p.enabled,p.key)
             assert(p.roblox_product_id~=JSON.Null and p.approved_robux_price~=JSON.Null,p.key)
         end
         for _,o in ipairs(c.offers) do if o.skipIDs then for _,id in ipairs(o.skipIDs) do assert(c.byID[id]==o) end end end
@@ -62,7 +65,7 @@ function Spec.run()
         end
     end)
     test("match doubling grants carry only a real price key without boost ownership",function()
-        local catalog=assert(Rules.catalog(Config));local b=boosts();b.permanentXP=true;b.permanentPaper=true
+        local catalog=assert(Rules.catalog(Mock));local b=boosts();b.permanentXP=true;b.permanentPaper=true
         local dto=Rules.preview(catalog,b)
         for _,step in ipairs(Rules.MATCH_DOUBLE_STEPS) do
             local offer=catalog.byKey["match_double_"..step];local op=Rules.operation(offer,"unused",7)
@@ -146,7 +149,7 @@ function Spec.run()
         end
     end)
     test("mock disabled offers preview without a real price or fabricated entitlement",function()
-        local dto=Rules.preview(assert(Rules.catalog(Config)),boosts())
+        local dto=Rules.preview(assert(Rules.catalog(Mock)),boosts())
         assert(dto.label=="DEVELOPMENT ONLY - no real purchase" and dto.remainingTimeBasis=="last_durable")
         assert(#dto.offers==#Config.products)
         for _,p in ipairs(dto.offers) do
@@ -157,7 +160,7 @@ function Spec.run()
     end)
     test("permanent disables redundant resource offers while preserving dormant indicators and two cap",function()
         local b=boosts(); b.permanentXP=true
-        local dto=Rules.preview(assert(Rules.catalog(Config)),b)
+        local dto=Rules.preview(assert(Rules.catalog(Mock)),b)
         assert(dto.xp.multiplier==2 and dto.paper.multiplier==2 and dto.xp.remainingSeconds==1800)
         for _,p in ipairs(dto.offers) do
             if p.benefit=="xp_seconds" or p.benefit=="permanent_xp" then assert(not p.available and p.reason=="permanent_owned")
@@ -196,7 +199,7 @@ function Spec.run()
         assert(c.offers[1].amount==900 and table.isfrozen(c) and table.isfrozen(c.offers[1]))
         assert(not pcall(function() c.offers[1].amount=1 end))
     end)
-    test("only paid emotes have product keys, each mapped to its product at its group's price, all disabled",function()
+    test("only paid emotes have product keys, each mapped to its product at its group's price, all on sale",function()
         local c=assert(Rules.catalog(Config))
         local profile={emotes={owned={Nap=true}}}
         for _,emote in Emotes.list() do
@@ -204,7 +207,7 @@ function Spec.run()
             local offer=c.byKey[key]
             if Emotes.price(emote.id) then
                 assert(offer and offer.emoteID==emote.id and offer.benefit=="emote_unlock" and offer.kind=="developer_product")
-                assert(not offer.enabled and type(offer.productID)=="number" and offer.approvedPrice==Emotes.price(emote.id).robux)
+                assert(offer.enabled and type(offer.productID)=="number" and offer.approvedPrice==Emotes.price(emote.id).robux)
                 local grant=Rules.operation(offer)
                 assert(grant.kind=="emoteUnlock" and grant.emoteID==emote.id)
                 assert(Rules.owned(offer,boosts(),profile)==(emote.id=="Nap"))

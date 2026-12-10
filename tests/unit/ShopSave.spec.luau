@@ -50,6 +50,8 @@ local function fixture(options)
 end
 function Spec.run()
  local result,test=Suite.new()
+ -- Studio practice buys run only while the shop is off (live since 2026-12-09, Alan); then Roblox's test box takes them.
+ local practiceTest=require(Root.Generated.Commerce).mode=="mock" and test or function() end
  test("emote Paper purchases are refused as Robux only without changing the save",function()
   local f=fixture({setup=function(data)data.paperMilli=999999*Economy.MILLI end})
   local before=Schema.canonical(f.profile.Data)
@@ -516,7 +518,7 @@ function Spec.run()
   f.profile.Data.paperJarMilli=3000000;hangar:handle(f.player,"buyProduct","paper_jar")
   assert(calls==1 and f.player.attributes.MenuMessage=="Your Paper jar breaks at 1,500 Paper. Play a match to fill it.")
  end)
- test("Hangar practice jars refuse empty and racing buys and enqueue only the jar kind",function()
+ practiceTest("Hangar practice jars refuse empty and racing buys and enqueue only the jar kind",function()
   local f=fixture({mock=true});local inputs={};local race=false
   local profiles={mock=true,view=function()return f.service:view("user").value end}
   function profiles:enqueue(_,input,_,callback)

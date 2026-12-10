@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "mode": "mock",
-  "live_sales_authorized": false,
+  "mode": "live",
+  "live_sales_authorized": true,
   "allow_real_spend_tests": false,
   "offline_countdown": false,
   "loaded_online_menu_countdown": true,
@@ -15,7 +15,7 @@
       "amount": 900,
       "roblox_product_id": 3740577010,
       "approved_robux_price": 10,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "xp_boost_30m",
@@ -24,7 +24,7 @@
       "amount": 1800,
       "roblox_product_id": 3740577016,
       "approved_robux_price": 15,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "xp_boost_60m",
@@ -33,7 +33,7 @@
       "amount": 3600,
       "roblox_product_id": 3740577024,
       "approved_robux_price": 25,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "xp_boost_180m",
@@ -42,7 +42,7 @@
       "amount": 10800,
       "roblox_product_id": 3740577031,
       "approved_robux_price": 69,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "xp_boost_300m",
@@ -51,7 +51,7 @@
       "amount": 18000,
       "roblox_product_id": 3740577040,
       "approved_robux_price": 99,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "paper_boost_15m",
@@ -60,7 +60,7 @@
       "amount": 900,
       "roblox_product_id": 3740577046,
       "approved_robux_price": 10,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "paper_boost_30m",
@@ -69,7 +69,7 @@
       "amount": 1800,
       "roblox_product_id": 3740577052,
       "approved_robux_price": 15,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "paper_boost_60m",
@@ -78,7 +78,7 @@
       "amount": 3600,
       "roblox_product_id": 3740577057,
       "approved_robux_price": 25,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "paper_boost_180m",
@@ -87,7 +87,7 @@
       "amount": 10800,
       "roblox_product_id": 3740577062,
       "approved_robux_price": 69,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "paper_boost_300m",
@@ -96,7 +96,7 @@
       "amount": 18000,
       "roblox_product_id": 3740577068,
       "approved_robux_price": 99,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "paper_pack_1500",
@@ -105,7 +105,7 @@
       "amount": 1500,
       "roblox_product_id": 3740576355,
       "approved_robux_price": 99,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "paper_pack_5000",
@@ -114,7 +114,7 @@
       "amount": 5000,
       "roblox_product_id": 3740577074,
       "approved_robux_price": 299,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "paper_pack_15000",
@@ -123,7 +123,7 @@
       "amount": 15000,
       "roblox_product_id": 3740577078,
       "approved_robux_price": 799,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "permanent_2x_xp",
@@ -132,7 +132,7 @@
       "amount": 2,
       "roblox_product_id": 2111288978,
       "approved_robux_price": 1499,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "permanent_2x_paper",
@@ -141,7 +141,7 @@
       "amount": 2,
       "roblox_product_id": 2109746112,
       "approved_robux_price": 999,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_body_slim",
@@ -151,7 +151,7 @@
       "roblox_product_id": 3740577098,
       "approved_robux_price": 79,
       "skip_product_ids": [3740577112, 3740577125, 3740577134],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_body_heavy",
@@ -161,7 +161,7 @@
       "roblox_product_id": 3740577147,
       "approved_robux_price": 799,
       "skip_product_ids": [3740577159, 3740577167, 3740577178, 3740577185, 3740577199, 3740577206, 3740577216, 3740577225, 3740577237, 3740577242],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_body_standard_mk2",
@@ -171,7 +171,7 @@
       "roblox_product_id": 3740577251,
       "approved_robux_price": 279,
       "skip_product_ids": [3740577257, 3740577266, 3740577274, 3740577281, 3740577288, 3740577296, 3740577305, 3740577314, 3740577322, 3740577332],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_body_slim_mk2",
@@ -181,7 +181,7 @@
       "roblox_product_id": 3740577351,
       "approved_robux_price": 599,
       "skip_product_ids": [3740577360, 3740577377, 3740577383, 3740577390, 3740577395, 3740577399, 3740577407, 3740577412, 3740577422, 3740577432],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_body_heavy_mk2",
@@ -191,7 +191,7 @@
       "roblox_product_id": 3740577441,
       "approved_robux_price": 199,
       "skip_product_ids": [3740577448, 3740577453, 3740577456, 3740577459, 3740577467, 3740577471, 3740577475],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_nose_1",
@@ -201,7 +201,7 @@
       "roblox_product_id": 3740577486,
       "approved_robux_price": 49,
       "skip_product_ids": [3740577495],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_nose_2",
@@ -211,7 +211,7 @@
       "roblox_product_id": 3740577503,
       "approved_robux_price": 79,
       "skip_product_ids": [3740577513, 3740577519, 3740577530, 3740577545],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_nose_3",
@@ -221,7 +221,7 @@
       "roblox_product_id": 3740577552,
       "approved_robux_price": 129,
       "skip_product_ids": [3740577559, 3740577565, 3740577574, 3740577581, 3740577586, 3740577593, 3740577597, 3740577605, 3740577614],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_nose_4",
@@ -231,7 +231,7 @@
       "roblox_product_id": 3740577622,
       "approved_robux_price": 279,
       "skip_product_ids": [3740577626, 3740577633, 3740577638, 3740577648, 3740577654, 3740577658, 3740577664, 3740577668, 3740577672, 3740577673],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_nose_5",
@@ -241,7 +241,7 @@
       "roblox_product_id": 3740577676,
       "approved_robux_price": 449,
       "skip_product_ids": [3740577680, 3740577683, 3740577690, 3740577699, 3740577703, 3740577705, 3740577714, 3740577715, 3740577718, 3740577723],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_wings_1",
@@ -251,7 +251,7 @@
       "roblox_product_id": 3740577731,
       "approved_robux_price": 49,
       "skip_product_ids": [3740577735],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_wings_2",
@@ -261,7 +261,7 @@
       "roblox_product_id": 3740577740,
       "approved_robux_price": 79,
       "skip_product_ids": [3740577743, 3740577749, 3740577755, 3740577759],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_wings_3",
@@ -271,7 +271,7 @@
       "roblox_product_id": 3740577764,
       "approved_robux_price": 129,
       "skip_product_ids": [3740577773, 3740577780, 3740577787, 3740577795, 3740577801, 3740577808, 3740577810, 3740577818, 3740577822],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_wings_4",
@@ -281,7 +281,7 @@
       "roblox_product_id": 3740577831,
       "approved_robux_price": 279,
       "skip_product_ids": [3740577840, 3740577848, 3740577860, 3740577870, 3740577873, 3740577880, 3740577888, 3740577894, 3740577900, 3740577906],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_wings_5",
@@ -291,7 +291,7 @@
       "roblox_product_id": 3740577908,
       "approved_robux_price": 449,
       "skip_product_ids": [3740577913, 3740577921, 3740577926, 3740577930, 3740577939, 3740577948, 3740577954, 3740577966, 3740577976, 3740577984],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_tail_1",
@@ -301,7 +301,7 @@
       "roblox_product_id": 3740577992,
       "approved_robux_price": 49,
       "skip_product_ids": [3740578001],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_tail_2",
@@ -311,7 +311,7 @@
       "roblox_product_id": 3740578004,
       "approved_robux_price": 79,
       "skip_product_ids": [3740578010, 3740578016, 3740578022, 3740578026],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_tail_3",
@@ -321,7 +321,7 @@
       "roblox_product_id": 3740578032,
       "approved_robux_price": 129,
       "skip_product_ids": [3740578035, 3740578044, 3740578051, 3740578058, 3740578066, 3740578075, 3740578089, 3740578097, 3740578100],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_tail_4",
@@ -331,7 +331,7 @@
       "roblox_product_id": 3740578108,
       "approved_robux_price": 279,
       "skip_product_ids": [3740578111, 3740578113, 3740578118, 3740578121, 3740578127, 3740578140, 3740578147, 3740578152, 3740578157, 3740578167],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_tail_5",
@@ -341,7 +341,7 @@
       "roblox_product_id": 3740578176,
       "approved_robux_price": 449,
       "skip_product_ids": [3740578180, 3740578186, 3740578194, 3740578196, 3740578207, 3740578213, 3740578217, 3740578226, 3740578235, 3740578242],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_crayon",
@@ -351,7 +351,7 @@
       "roblox_product_id": 3740578252,
       "approved_robux_price": 129,
       "skip_product_ids": [3740578258, 3740578263, 3740578271, 3740578276, 3740578283, 3740578287, 3740578290, 3740578301, 3740578307, 3740578313],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_spitball",
@@ -361,7 +361,7 @@
       "roblox_product_id": 3740578320,
       "approved_robux_price": 129,
       "skip_product_ids": [3740578328, 3740578342, 3740578355, 3740578361, 3740578370],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_rubber",
@@ -371,7 +371,7 @@
       "roblox_product_id": 3740578375,
       "approved_robux_price": 129,
       "skip_product_ids": [3740578383, 3740578389, 3740578393, 3740578401, 3740578406, 3740578414],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_paperclip",
@@ -381,7 +381,7 @@
       "roblox_product_id": 3740578420,
       "approved_robux_price": 199,
       "skip_product_ids": [3740578430, 3740578433, 3740578439, 3740578448, 3740578454, 3740578466, 3740578473, 3740578477],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_eraser",
@@ -391,7 +391,7 @@
       "roblox_product_id": 3740578485,
       "approved_robux_price": 599,
       "skip_product_ids": [3740578495, 3740578501, 3740578504, 3740578510, 3740578518, 3740578526, 3740578528, 3740578538, 3740578547, 3740578555],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_pencil",
@@ -401,7 +401,7 @@
       "roblox_product_id": 3740578562,
       "approved_robux_price": 799,
       "skip_product_ids": [3740578569, 3740578575, 3740578582, 3740578587, 3740578598, 3740578602, 3740578606, 3740578609, 3740578619, 3740578628],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_boost_band",
@@ -411,7 +411,7 @@
       "roblox_product_id": 3740578637,
       "approved_robux_price": 79,
       "skip_product_ids": [3740578639, 3740578649, 3740578655, 3740578671],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_boost_spool",
@@ -421,7 +421,7 @@
       "roblox_product_id": 3740578681,
       "approved_robux_price": 279,
       "skip_product_ids": [3740578686, 3740578696, 3740578705, 3740578713, 3740578726, 3740578739, 3740578750, 3740578754, 3740578762, 3740578765],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "part_boost_twin",
@@ -431,7 +431,7 @@
       "roblox_product_id": 3740578773,
       "approved_robux_price": 599,
       "skip_product_ids": [3740578783, 3740578792, 3740578799, 3740578805, 3740578809, 3740578816, 3740578823, 3740578828, 3740578840, 3740578847],
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "paper_pack_7500",
@@ -440,7 +440,7 @@
       "amount": 7500,
       "roblox_product_id": 3740578854,
       "approved_robux_price": 549,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "paper_pack_40000",
@@ -449,7 +449,7 @@
       "amount": 40000,
       "roblox_product_id": 3740578863,
       "approved_robux_price": 1999,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "starter_pack",
@@ -457,7 +457,7 @@
       "benefit": "starter_pack",
       "roblox_product_id": 3740578876,
       "approved_robux_price": 99,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "paper_jar",
@@ -465,7 +465,7 @@
       "benefit": "paper_jar",
       "roblox_product_id": 3740578885,
       "approved_robux_price": 199,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "streak_save_1",
@@ -474,7 +474,7 @@
       "amount": 1,
       "roblox_product_id": 3740591381,
       "approved_robux_price": 25,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "streak_save_2",
@@ -483,7 +483,7 @@
       "amount": 2,
       "roblox_product_id": 3740591394,
       "approved_robux_price": 50,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "streak_save_3",
@@ -492,7 +492,7 @@
       "amount": 3,
       "roblox_product_id": 3740591414,
       "approved_robux_price": 75,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "streak_save_4",
@@ -501,7 +501,7 @@
       "amount": 4,
       "roblox_product_id": 3740591424,
       "approved_robux_price": 100,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "streak_save_5",
@@ -510,7 +510,7 @@
       "amount": 5,
       "roblox_product_id": 3740591439,
       "approved_robux_price": 125,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "streak_save_6",
@@ -519,7 +519,7 @@
       "amount": 6,
       "roblox_product_id": 3740591450,
       "approved_robux_price": 150,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "streak_save_7",
@@ -528,7 +528,7 @@
       "amount": 7,
       "roblox_product_id": 3740591461,
       "approved_robux_price": 175,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "match_double_10",
@@ -537,7 +537,7 @@
       "amount": 10,
       "roblox_product_id": 3740578893,
       "approved_robux_price": 10,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "match_double_15",
@@ -546,7 +546,7 @@
       "amount": 15,
       "roblox_product_id": 3740578897,
       "approved_robux_price": 15,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "match_double_25",
@@ -555,7 +555,7 @@
       "amount": 25,
       "roblox_product_id": 3740578911,
       "approved_robux_price": 25,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "match_double_35",
@@ -564,7 +564,7 @@
       "amount": 35,
       "roblox_product_id": 3740578915,
       "approved_robux_price": 35,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "match_double_49",
@@ -573,7 +573,7 @@
       "amount": 49,
       "roblox_product_id": 3740578922,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "match_double_69",
@@ -582,7 +582,7 @@
       "amount": 69,
       "roblox_product_id": 3740578926,
       "approved_robux_price": 69,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "match_double_99",
@@ -591,7 +591,7 @@
       "amount": 99,
       "roblox_product_id": 3740578933,
       "approved_robux_price": 99,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "match_double_149",
@@ -600,7 +600,7 @@
       "amount": 149,
       "roblox_product_id": 3740578939,
       "approved_robux_price": 149,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "match_double_199",
@@ -609,7 +609,7 @@
       "amount": 199,
       "roblox_product_id": 3740578945,
       "approved_robux_price": 199,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "match_double_249",
@@ -618,7 +618,7 @@
       "amount": 249,
       "roblox_product_id": 3740578954,
       "approved_robux_price": 249,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "match_double_299",
@@ -627,7 +627,7 @@
       "amount": 299,
       "roblox_product_id": 3740578963,
       "approved_robux_price": 299,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "gift_xp_boost_15m",
@@ -635,7 +635,7 @@
       "benefit": "gift",
       "roblox_product_id": 3740578971,
       "approved_robux_price": 10,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "gift_xp_boost_30m",
@@ -643,7 +643,7 @@
       "benefit": "gift",
       "roblox_product_id": 3740578982,
       "approved_robux_price": 15,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "gift_xp_boost_60m",
@@ -651,7 +651,7 @@
       "benefit": "gift",
       "roblox_product_id": 3740578990,
       "approved_robux_price": 25,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "gift_xp_boost_180m",
@@ -659,7 +659,7 @@
       "benefit": "gift",
       "roblox_product_id": 3740579001,
       "approved_robux_price": 69,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "gift_xp_boost_300m",
@@ -667,7 +667,7 @@
       "benefit": "gift",
       "roblox_product_id": 3740579005,
       "approved_robux_price": 99,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "gift_paper_boost_15m",
@@ -675,7 +675,7 @@
       "benefit": "gift",
       "roblox_product_id": 3740579008,
       "approved_robux_price": 10,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "gift_paper_boost_30m",
@@ -683,7 +683,7 @@
       "benefit": "gift",
       "roblox_product_id": 3740579015,
       "approved_robux_price": 15,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "gift_paper_boost_60m",
@@ -691,7 +691,7 @@
       "benefit": "gift",
       "roblox_product_id": 3740579021,
       "approved_robux_price": 25,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "gift_paper_boost_180m",
@@ -699,7 +699,7 @@
       "benefit": "gift",
       "roblox_product_id": 3740579025,
       "approved_robux_price": 69,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "gift_paper_boost_300m",
@@ -707,7 +707,7 @@
       "benefit": "gift",
       "roblox_product_id": 3740579030,
       "approved_robux_price": 99,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "gift_paper_pack_1500",
@@ -715,7 +715,7 @@
       "benefit": "gift",
       "roblox_product_id": 3740579039,
       "approved_robux_price": 99,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "gift_paper_pack_5000",
@@ -723,7 +723,7 @@
       "benefit": "gift",
       "roblox_product_id": 3740579045,
       "approved_robux_price": 299,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "gift_paper_pack_15000",
@@ -731,7 +731,7 @@
       "benefit": "gift",
       "roblox_product_id": 3740579053,
       "approved_robux_price": 799,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "gift_paper_pack_7500",
@@ -739,7 +739,7 @@
       "benefit": "gift",
       "roblox_product_id": 3740579060,
       "approved_robux_price": 549,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "gift_paper_pack_40000",
@@ -747,7 +747,7 @@
       "benefit": "gift",
       "roblox_product_id": 3740579069,
       "approved_robux_price": 1999,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_chalk_dust",
@@ -756,7 +756,7 @@
       "look_id": "chalk_dust",
       "roblox_product_id": 3740579081,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_confetti",
@@ -765,7 +765,7 @@
       "look_id": "confetti",
       "roblox_product_id": 3740579086,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_music_notes",
@@ -774,7 +774,7 @@
       "look_id": "music_notes",
       "roblox_product_id": 3740579094,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_mini_planes",
@@ -783,7 +783,7 @@
       "look_id": "mini_planes",
       "roblox_product_id": 3740579111,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_rocket_smoke",
@@ -792,7 +792,7 @@
       "look_id": "rocket_smoke",
       "roblox_product_id": 3742155890,
       "approved_robux_price": 449,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_pollen_bloom",
@@ -801,7 +801,7 @@
       "look_id": "pollen_bloom",
       "roblox_product_id": 3742155908,
       "approved_robux_price": 449,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_steam_bolts",
@@ -810,7 +810,7 @@
       "look_id": "steam_bolts",
       "roblox_product_id": 3742155922,
       "approved_robux_price": 449,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_coin_spray",
@@ -819,7 +819,7 @@
       "look_id": "coin_spray",
       "roblox_product_id": 3742155937,
       "approved_robux_price": 449,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_cherry_petals",
@@ -828,7 +828,7 @@
       "look_id": "cherry_petals",
       "roblox_product_id": 3742155947,
       "approved_robux_price": 149,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_spray_paint",
@@ -837,7 +837,7 @@
       "look_id": "spray_paint",
       "roblox_product_id": 3742155959,
       "approved_robux_price": 149,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_map_path",
@@ -846,7 +846,7 @@
       "look_id": "map_path",
       "roblox_product_id": 3742155980,
       "approved_robux_price": 149,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_volcano",
@@ -855,7 +855,7 @@
       "look_id": "volcano",
       "roblox_product_id": 3742155995,
       "approved_robux_price": 149,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_dye_swirl",
@@ -864,7 +864,7 @@
       "look_id": "dye_swirl",
       "roblox_product_id": 3742156010,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_doodle_line",
@@ -873,7 +873,7 @@
       "look_id": "doodle_line",
       "roblox_product_id": 3742156022,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_leaf_flutter",
@@ -882,7 +882,7 @@
       "look_id": "leaf_flutter",
       "roblox_product_id": 3742156040,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_gold_stars",
@@ -891,7 +891,7 @@
       "look_id": "gold_stars",
       "roblox_product_id": 3740579119,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_stardust",
@@ -900,7 +900,7 @@
       "look_id": "stardust",
       "roblox_product_id": 3740579123,
       "approved_robux_price": 149,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_goo_bubbles",
@@ -909,7 +909,7 @@
       "look_id": "goo_bubbles",
       "roblox_product_id": 3740579134,
       "approved_robux_price": 149,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_rainbow_marker",
@@ -918,7 +918,7 @@
       "look_id": "rainbow_marker",
       "roblox_product_id": 3740579145,
       "approved_robux_price": 149,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_glitch_pixels",
@@ -927,7 +927,7 @@
       "look_id": "glitch_pixels",
       "roblox_product_id": 3740579150,
       "approved_robux_price": 149,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_storm_sparks",
@@ -936,7 +936,7 @@
       "look_id": "storm_sparks",
       "roblox_product_id": 3740579157,
       "approved_robux_price": 149,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_circuit_trace",
@@ -945,7 +945,7 @@
       "look_id": "circuit_trace",
       "roblox_product_id": 3740579163,
       "approved_robux_price": 149,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_water_spray",
@@ -954,7 +954,7 @@
       "look_id": "water_spray",
       "roblox_product_id": 3740579176,
       "approved_robux_price": 449,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_smoke_bomb",
@@ -963,7 +963,7 @@
       "look_id": "smoke_bomb",
       "roblox_product_id": 3740579188,
       "approved_robux_price": 449,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_backfire",
@@ -972,7 +972,7 @@
       "look_id": "backfire",
       "roblox_product_id": 3740579200,
       "approved_robux_price": 449,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_silver_chaff",
@@ -981,7 +981,7 @@
       "look_id": "silver_chaff",
       "roblox_product_id": 3740579210,
       "approved_robux_price": 449,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_photo_finish",
@@ -990,7 +990,7 @@
       "look_id": "photo_finish",
       "roblox_product_id": 3740579223,
       "approved_robux_price": 449,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_hazard_stripes",
@@ -999,7 +999,7 @@
       "look_id": "hazard_stripes",
       "roblox_product_id": 3740579231,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_carbon_fiber",
@@ -1008,7 +1008,7 @@
       "look_id": "carbon_fiber",
       "roblox_product_id": 3740579235,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_racing_stripe",
@@ -1017,7 +1017,7 @@
       "look_id": "racing_stripe",
       "roblox_product_id": 3740579242,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_eight_bit",
@@ -1026,7 +1026,7 @@
       "look_id": "eight_bit",
       "roblox_product_id": 3740579247,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_neon_grid",
@@ -1035,7 +1035,7 @@
       "look_id": "neon_grid",
       "roblox_product_id": 3740579251,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_flame_decals",
@@ -1044,7 +1044,7 @@
       "look_id": "flame_decals",
       "roblox_product_id": 3740579259,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_tie_dye",
@@ -1053,7 +1053,7 @@
       "look_id": "tie_dye",
       "roblox_product_id": 3740579264,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_jungle_camo",
@@ -1062,7 +1062,7 @@
       "look_id": "jungle_camo",
       "roblox_product_id": 3740579271,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_checkered_flag",
@@ -1071,7 +1071,7 @@
       "look_id": "checkered_flag",
       "roblox_product_id": 3740588537,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_tiger_stripes",
@@ -1080,7 +1080,7 @@
       "look_id": "tiger_stripes",
       "roblox_product_id": 3740588547,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_desert_camo",
@@ -1089,7 +1089,7 @@
       "look_id": "desert_camo",
       "roblox_product_id": 3740588555,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_digital_camo",
@@ -1098,7 +1098,7 @@
       "look_id": "digital_camo",
       "roblox_product_id": 3740588568,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_plaid",
@@ -1107,7 +1107,7 @@
       "look_id": "plaid",
       "roblox_product_id": 3740588578,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_denim",
@@ -1116,7 +1116,7 @@
       "look_id": "denim",
       "roblox_product_id": 3740588592,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_notebook_doodles",
@@ -1125,7 +1125,7 @@
       "look_id": "notebook_doodles",
       "roblox_product_id": 3740588602,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_leopard_spots",
@@ -1134,7 +1134,7 @@
       "look_id": "leopard_spots",
       "roblox_product_id": 3740588616,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_lava",
@@ -1143,7 +1143,7 @@
       "look_id": "lava",
       "roblox_product_id": 3740579282,
       "approved_robux_price": 199,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_galaxy",
@@ -1152,7 +1152,7 @@
       "look_id": "galaxy",
       "roblox_product_id": 3740579291,
       "approved_robux_price": 199,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_slime",
@@ -1161,7 +1161,7 @@
       "look_id": "slime",
       "roblox_product_id": 3740579296,
       "approved_robux_price": 199,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_holographic",
@@ -1170,7 +1170,7 @@
       "look_id": "holographic",
       "roblox_product_id": 3740579300,
       "approved_robux_price": 199,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_glitch",
@@ -1179,7 +1179,7 @@
       "look_id": "glitch",
       "roblox_product_id": 3740579309,
       "approved_robux_price": 199,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_thunderstorm",
@@ -1188,7 +1188,7 @@
       "look_id": "thunderstorm",
       "roblox_product_id": 3740579314,
       "approved_robux_price": 199,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_circuit_board",
@@ -1197,7 +1197,7 @@
       "look_id": "circuit_board",
       "roblox_product_id": 3740579320,
       "approved_robux_price": 199,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_comic_book",
@@ -1206,7 +1206,7 @@
       "look_id": "comic_book",
       "roblox_product_id": 3740579325,
       "approved_robux_price": 199,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_treasure_map",
@@ -1215,7 +1215,7 @@
       "look_id": "treasure_map",
       "roblox_product_id": 3740992273,
       "approved_robux_price": 199,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_cherry_blossom",
@@ -1224,7 +1224,7 @@
       "look_id": "cherry_blossom",
       "roblox_product_id": 3740992304,
       "approved_robux_price": 199,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_chrome",
@@ -1233,7 +1233,7 @@
       "look_id": "chrome",
       "roblox_product_id": 3741025359,
       "approved_robux_price": 199,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_graffiti",
@@ -1242,7 +1242,7 @@
       "look_id": "graffiti",
       "roblox_product_id": 3741025368,
       "approved_robux_price": 199,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_shark_jet",
@@ -1251,7 +1251,7 @@
       "look_id": "shark_jet",
       "roblox_product_id": 3740579332,
       "approved_robux_price": 599,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_ninja",
@@ -1260,7 +1260,7 @@
       "look_id": "ninja",
       "roblox_product_id": 3740579341,
       "approved_robux_price": 599,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_hot_rod",
@@ -1269,7 +1269,7 @@
       "look_id": "hot_rod",
       "roblox_product_id": 3740579350,
       "approved_robux_price": 599,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_stealth",
@@ -1278,7 +1278,7 @@
       "look_id": "stealth",
       "roblox_product_id": 3740579358,
       "approved_robux_price": 599,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_race_car",
@@ -1287,7 +1287,7 @@
       "look_id": "race_car",
       "roblox_product_id": 3740579363,
       "approved_robux_price": 599,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_dragon",
@@ -1296,7 +1296,7 @@
       "look_id": "dragon",
       "roblox_product_id": 3740579373,
       "approved_robux_price": 999,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_origami_crane",
@@ -1305,7 +1305,7 @@
       "look_id": "origami_crane",
       "roblox_product_id": 3740579381,
       "approved_robux_price": 999,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_bumblebee",
@@ -1314,7 +1314,7 @@
       "look_id": "bumblebee",
       "roblox_product_id": 3742202044,
       "approved_robux_price": 599,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_mech",
@@ -1323,7 +1323,7 @@
       "look_id": "mech",
       "roblox_product_id": 3742202067,
       "approved_robux_price": 599,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_pirate",
@@ -1332,7 +1332,7 @@
       "look_id": "pirate",
       "roblox_product_id": 3742202096,
       "approved_robux_price": 599,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_rocket",
@@ -1341,7 +1341,7 @@
       "look_id": "rocket",
       "roblox_product_id": 3742202123,
       "approved_robux_price": 599,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_pixel_invader",
@@ -1350,7 +1350,7 @@
       "look_id": "pixel_invader",
       "roblox_product_id": 3742202146,
       "approved_robux_price": 999,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_ufo",
@@ -1359,7 +1359,7 @@
       "look_id": "ufo",
       "roblox_product_id": 3742202191,
       "approved_robux_price": 999,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_crystal_jet",
@@ -1368,7 +1368,7 @@
       "look_id": "crystal_jet",
       "roblox_product_id": 3742202236,
       "approved_robux_price": 999,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "look_phantom",
@@ -1377,7 +1377,7 @@
       "look_id": "phantom",
       "roblox_product_id": 3742202258,
       "approved_robux_price": 999,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "chest_paper",
@@ -1385,7 +1385,7 @@
       "benefit": "chest_stock",
       "roblox_product_id": 3740579384,
       "approved_robux_price": 45,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "chest_sticker",
@@ -1393,7 +1393,7 @@
       "benefit": "chest_stock",
       "roblox_product_id": 3740579393,
       "approved_robux_price": 135,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "chest_blue_ribbon",
@@ -1401,7 +1401,7 @@
       "benefit": "chest_stock",
       "roblox_product_id": 3740579401,
       "approved_robux_price": 295,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "chest_golden_star",
@@ -1409,7 +1409,7 @@
       "benefit": "chest_stock",
       "roblox_product_id": 3740579412,
       "approved_robux_price": 539,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "chest_trail_paper",
@@ -1417,7 +1417,7 @@
       "benefit": "chest_stock",
       "roblox_product_id": 3740579424,
       "approved_robux_price": 45,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "chest_trail_sticker",
@@ -1425,7 +1425,7 @@
       "benefit": "chest_stock",
       "roblox_product_id": 3740579435,
       "approved_robux_price": 99,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "chest_trail_blue_ribbon",
@@ -1433,7 +1433,7 @@
       "benefit": "chest_stock",
       "roblox_product_id": 3740579442,
       "approved_robux_price": 179,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "chest_trail_golden_star",
@@ -1441,7 +1441,7 @@
       "benefit": "chest_stock",
       "roblox_product_id": 3740579449,
       "approved_robux_price": 399,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "emote_CameraFlick",
@@ -1450,7 +1450,7 @@
       "emote_id": "CameraFlick",
       "roblox_product_id": 3740587680,
       "approved_robux_price": 599,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "emote_BookKicker",
@@ -1459,7 +1459,7 @@
       "emote_id": "BookKicker",
       "roblox_product_id": 3740587692,
       "approved_robux_price": 449,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "emote_Bubblegum",
@@ -1468,7 +1468,7 @@
       "emote_id": "Bubblegum",
       "roblox_product_id": 3740587707,
       "approved_robux_price": 449,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "emote_Magician",
@@ -1477,7 +1477,7 @@
       "emote_id": "Magician",
       "roblox_product_id": 3740587724,
       "approved_robux_price": 599,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "emote_APlus",
@@ -1486,7 +1486,7 @@
       "emote_id": "APlus",
       "roblox_product_id": 3740587744,
       "approved_robux_price": 299,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "emote_SkeetShoot",
@@ -1495,7 +1495,7 @@
       "emote_id": "SkeetShoot",
       "roblox_product_id": 3740587760,
       "approved_robux_price": 449,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "emote_FoldItUp",
@@ -1504,7 +1504,7 @@
       "emote_id": "FoldItUp",
       "roblox_product_id": 3740587772,
       "approved_robux_price": 599,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "emote_Nap",
@@ -1513,7 +1513,7 @@
       "emote_id": "Nap",
       "roblox_product_id": 3740587785,
       "approved_robux_price": 249,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "emote_NextOne",
@@ -1522,7 +1522,7 @@
       "emote_id": "NextOne",
       "roblox_product_id": 3740587799,
       "approved_robux_price": 149,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "emote_SoClose",
@@ -1531,7 +1531,7 @@
       "emote_id": "SoClose",
       "roblox_product_id": 3740587805,
       "approved_robux_price": 149,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "emote_SneakyToss",
@@ -1540,7 +1540,7 @@
       "emote_id": "SneakyToss",
       "roblox_product_id": 3740587816,
       "approved_robux_price": 149,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "emote_SoreLoser",
@@ -1549,7 +1549,7 @@
       "emote_id": "SoreLoser",
       "roblox_product_id": 3740587830,
       "approved_robux_price": 149,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "emote_TestFlight",
@@ -1558,7 +1558,7 @@
       "emote_id": "TestFlight",
       "roblox_product_id": 3740587846,
       "approved_robux_price": 249,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "emote_Doodler",
@@ -1567,7 +1567,7 @@
       "emote_id": "Doodler",
       "roblox_product_id": 3740587859,
       "approved_robux_price": 249,
-      "enabled": false
+      "enabled": true
     }
   ],
   "paper_pack_amounts_status": "approved by Alan 2026-11-11 and 2026-11-12 (docs/plan/SHOP-PRICES-PLAN.md, docs/plan/SHOP-MONEY-PLAN.md); live activation requires owner authorization",
