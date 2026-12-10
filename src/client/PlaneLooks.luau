@@ -1,7 +1,7 @@
 -- Skins drawn on each player's own screen only (skins plan, "Keeping skins cheap"): the server marks a plane with a
 -- Skin attribute; here every paper and trim piece of it swaps, on this screen, to its printed-sheet copy
 -- (assets/models/planes/skin-sheet) wearing the skin's picture plus the piece's own creases. The server's pieces and
--- hitbox never change. Boosters wear it too. Skins cover the team stickers; tape and weapons keep their own look.
+-- hitbox never change. Boosters wear it too. Selected accessory paper takes the same print.
 -- Skins that change the plane's shape (the Origami Crane) are fitted by SkinShapes. A Rare's moving layers are Decals over
 -- the sheet, slid, turned and lit here (SkinMotion has the sums).
 local AssetService = game:GetService("AssetService")
@@ -12,6 +12,7 @@ local Looks = require(Root.Shared.LooksRules)
 local SkinFit = require(Root.Shared.SkinFit)
 local Pieces = require(Root:WaitForChild("Generated"):WaitForChild("SkinPieces")).pieces
 local SkinShapes = require(script.Parent.SkinShapes)
+local AccessoryPrint = require(script.Parent.AccessoryPrint)
 local SkinMotion = require(Root.Shared.SkinMotion)
 local PlaneLooks = {}
 local meshes = {} -- piece -> MeshPart carrying the copy's mesh
@@ -161,6 +162,10 @@ local function isTeamMark(part)
 	return part:GetAttribute("TeamSticker") or part:GetAttribute("Region") == "sticker"
 end
 local function dressPart(model, part)
+	if part:IsA("MeshPart") and part:GetAttribute("Look") then
+		local skin=skinOf(model)
+		AccessoryPrint.apply(part,skin,skin and SkinFit.shapes[skin.id])
+	end
 	if isTeamMark(part) then
 		-- Death and winner scenes clone Transparency and reset LocalTransparencyModifier. Restore from the
 		-- paint job's authored value, even when this is the first time we see a respawned or cloned marker.
@@ -243,11 +248,18 @@ local function shape(model)
 			busy[model] = true
 			task.wait(0.2)
 			local skin = skinOf(model)
-			if not (skin and SkinShapes.has(skin.id)) then SkinShapes.clear(model)
+			if not (skin and SkinShapes.has(skin.id)) then
+				SkinShapes.clear(model)
 			elseif SkinShapes.wear(model, skin.id) then
 				-- The moved booster's copies wear the sheet too, even when copied before their real part was dressed.
 				for _, part in model.Appearance:GetChildren() do
 					if string.match(part.Name, "^SkinBooster%-") then task.spawn(dressPart, model, part) end
+				end
+			end
+			local appearance=model:FindFirstChild("Appearance")
+			if appearance then
+				for _,part in appearance:GetChildren() do
+					if part:GetAttribute("Look") then task.spawn(dressPart,model,part) end
 				end
 			end
 		until busy[model] ~= "again" or not model.Parent

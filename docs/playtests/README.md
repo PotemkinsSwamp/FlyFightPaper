@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-09 Matching prints in Studio](2026-12-09-matching-prints.md)
 - [2026-12-09 Skin sizing, prints and product checks](2026-12-09-fitted-skins.md)
 - [2026-12-09 Moving hulls, Studio checks before Alan's review](2026-12-09-moving-hulls.md)
 

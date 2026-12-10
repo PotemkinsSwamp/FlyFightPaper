@@ -183,6 +183,8 @@ function SkinShapes.wear(model, id)
 				continue
 			end
 			local copy = part:Clone()
+			local printLayer = copy:FindFirstChild("PaperPrint")
+			if printLayer then printLayer:Destroy() end
 			for _, child in copy:GetChildren() do if child:IsA("WeldConstraint") then child:Destroy() end end
 			copy.Name = "Skin" .. part.Name -- "SkinBooster-boost_twin-labels": PlaneLooks finds the piece's printed copy by name
 			copy:SetAttribute("SkinPiece", true)

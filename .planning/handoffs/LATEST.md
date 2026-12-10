@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+★ START HERE for [matching 3D prints](handoff-2026-12-09-2044-matching-prints.md). Temporary comparison open in Play for Alan. No new place save by Codex.
+
 ★ START HERE for [First Fold catalog saved](handoff-2026-12-09-1938-first-fold-catalog-saved.md). Version 1651, unpublished. Studio is in Edit. The earlier pending-save note is superseded.
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
