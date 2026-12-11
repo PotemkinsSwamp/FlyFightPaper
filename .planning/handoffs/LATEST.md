@@ -12,11 +12,11 @@ START HERE: The Noob Blade sword-craft is built in Blender and Alan OK'd its sha
 
 Previous: [handoff-2026-12-09-1620-beta-lane-bot-skill-built-room-life-pass-1-approved.md](handoff-2026-12-09-1620-beta-lane-bot-skill-built-room-life-pass-1-approved.md)
 
-[Current skins handoff](handoff-2026-12-11-1335-skins-lane-crystal-and-phantom-sounds-third-try.md)
+[Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 
-START HERE (skins). The Crystal Jet and Phantom shot sounds are open again: three candidates each on Dev, Sound (crystal = a ting with a break under it; Phantom = the breath higher, a musical saw, or both). Backlog B12 added (show the plane changing so LAUNCH reads as ready). Tests 932 pass; the open place is ahead of saved version 1701. Next: Alan flies both with the Paper Pellet and picks a number each; then his look at the two hangar trail pictures and his pitch numbers. Holds: a place save, any upload, any new Robux product, publishing, each design.
+START HERE (skins). Every Mythical shot sound is picked (Crystal Jet: glass clink with a glass break under it; Phantom: the breath played higher). Tests 932 pass; the open place is ahead of saved version 1701. Next: Alan's look at the rebuilt hangar pictures for Shard Dust and Spirit Wake, and his two pitch numbers for medium and heavy guns. Holds: a place save, any upload, any new Robux product, publishing, each design.
 
-Previous (skins) [Shot sounds re-picked, hangar pictures rebuilt](handoff-2026-12-11-1254-skins-lane-shot-sounds-repicked-hangar-pictures-rebuilt.md)
+Previous (skins) [Crystal Jet and Phantom candidates](handoff-2026-12-11-1335-skins-lane-crystal-and-phantom-sounds-third-try.md)
 
 Second-map lane (side session) -> handoff-2026-12-06-0212-second-map-lane-tripo-references-done.md
 ★ START HERE (second map): every lab piece has its route and all Tripo references are made (Tripo done, 3,720 credits left; Alan cancelling). Next: ask Alan the next step (how-it-works notes for fog, hamster and tubes, cradle, extinguisher, fans; or building). Holds: uploads, place saves, Studio, inserting store models, new mechanics, more Codex/Tripo spend.
