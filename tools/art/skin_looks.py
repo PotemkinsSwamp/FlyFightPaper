@@ -76,7 +76,7 @@ for sid, shape in sorted(shapes.items()):
         cloth = (ROOT / ".planning/skins/catalog" / (sid + "-cloth.json")).read_text()
         folders[sid].append(item("StringValue", "Cloth", '<string name="Value">'+escape(cloth)+'</string>') + "</Item>")
     gun = shape.get("gun")  # a Mythical's own gun: its picture and glow, folder <id>/Gun
-    if gun:
+    if gun and "pictures" in gun:  # (the Noob Blade's guns are plain parts: no look)
         tint, strength = gun["glow"]["tint"], gun["glow"]["strength"]
         folders[sid].append(item("SurfaceAppearance", "Gun",
                                  f'<Content name="ColorMap"><url>rbxassetid://{gun["pictures"]["color"]}</url></Content>'

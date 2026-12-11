@@ -456,13 +456,15 @@ function SkinFit.plane(id, appearance, frame)
 			-- the weapon's weight sets its size; its other stages (closed first) share the spot and the size.
 			local class = WeaponClass[parts[1]:GetAttribute("Look")] or "light"
 			local opens = themed.opens
-			local model = themed.models[if opens then opens.stages[#opens.stages] else class]
+			-- A skin with a gun a weapon (the Noob Blade's old Roblox tools) names its models by the weapon, not its weight.
+			local model = if opens then themed.models[opens.stages[#opens.stages]] else themed.models[parts[1]:GetAttribute("Look")] or themed.models[class]
 			k *= if opens then opens.scale[class] else model.scale or 1
 			local origin = at[1] * ((v3(spot.at) - (v3(piece.min) + v3(piece.max)) / 2) * (at[2].Z / (piece.max[3] - piece.min[3])))
 			local frame0 = CFrame.new(origin) * at[1].Rotation * CFrame.Angles(0, math.rad(themed.turn or 0), 0)
 			local centre = frame0 * CFrame.new(v3(model.centre) * k)
 			local function side(mesh) return if type(mesh) == "table" then mesh[origin.X < 0 and 1 or 2] else mesh end
-			result.themed[mount] = { cf = centre, size = v3(model.size) * k, mesh = side(model.mesh) }
+			-- kit: a gun built from plain parts at its hang point (src/client/NoobGuns.luau), not one uploaded mesh
+			result.themed[mount] = { cf = centre, size = v3(model.size) * k, mesh = side(model.mesh), kit = model.kit, hang = frame0, scale = k }
 			if opens then
 				local stages = {}
 				for i, name in opens.stages do

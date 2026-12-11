@@ -1552,6 +1552,225 @@ return JSONTypes.map({
                     [3] = 0.73,
                 }),
             }),
+            ["gun"] = JSONTypes.map({
+                ["_comment"] = "The Noob Blade's guns (Alan's OK of the ten looks, 2026-12-11): one per weapon, each built with or on top of a real old Roblox tool from plain parts (src/client/NoobGuns.luau holds the kits; nothing uploaded, so no pictures here). models: by weapon id, not by weight; kit: the kit's name; size, centre (the kit's middle, where the gun's hit and crash shapes go) and muzzle (where its drawn shot leaves) are in the kit's own frame: the hang point is the origin, front -z, studs at the craft's uploaded length (Claude's measurements of the built kits). spots: by gun slot (1 left inner, 2 right inner, 3 left outer, 4 right outer), the hang point on the crossguard's underside, in the mesh's own frame.",
+                ["models"] = JSONTypes.map({
+                    ["crayon"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.6,
+                            [3] = 0,
+                        }),
+                        ["kit"] = "crayon",
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.692,
+                            [3] = 0,
+                        }),
+                        ["size"] = JSONTypes.array({
+                            [1] = 1.0,
+                            [2] = 1.2,
+                            [3] = 1.0,
+                        }),
+                    }),
+                    ["eraser"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.5,
+                            [3] = -0.1,
+                        }),
+                        ["kit"] = "eraser",
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.38,
+                            [3] = -0.9,
+                        }),
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.8,
+                            [2] = 1.05,
+                            [3] = 1.6,
+                        }),
+                    }),
+                    ["paperclip"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.55,
+                            [3] = -0.45,
+                        }),
+                        ["kit"] = "paperclip",
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.43,
+                            [3] = -1.7,
+                        }),
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.4,
+                            [2] = 1.1,
+                            [3] = 2.5,
+                        }),
+                    }),
+                    ["pellet"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.47,
+                            [3] = -0.22,
+                        }),
+                        ["kit"] = "pellet",
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.3,
+                            [3] = -1.0,
+                        }),
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.5,
+                            [2] = 0.93,
+                            [3] = 1.55,
+                        }),
+                    }),
+                    ["pencil"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.4,
+                            [3] = -0.3,
+                        }),
+                        ["kit"] = "pencil",
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.42,
+                            [3] = -1.8,
+                        }),
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.7,
+                            [2] = 0.8,
+                            [3] = 3.0,
+                        }),
+                    }),
+                    ["popper"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.35,
+                            [3] = 0.1,
+                        }),
+                        ["kit"] = "popper",
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.55,
+                            [3] = -0.9,
+                        }),
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.5,
+                            [2] = 0.7,
+                            [3] = 1.95,
+                        }),
+                    }),
+                    ["rubber"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.45,
+                            [3] = 0,
+                        }),
+                        ["kit"] = "rubber",
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.22,
+                            [3] = -0.6,
+                        }),
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.85,
+                            [2] = 0.9,
+                            [3] = 1.1,
+                        }),
+                    }),
+                    ["spitball"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.82,
+                            [3] = 0,
+                        }),
+                        ["kit"] = "spitball",
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.7,
+                            [3] = -1.03,
+                        }),
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.45,
+                            [2] = 1.55,
+                            [3] = 2.07,
+                        }),
+                    }),
+                    ["staple"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.55,
+                            [3] = 0,
+                        }),
+                        ["kit"] = "staple",
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.43,
+                            [3] = -0.8,
+                        }),
+                        ["size"] = JSONTypes.array({
+                            [1] = 0.4,
+                            [2] = 1.1,
+                            [3] = 1.6,
+                        }),
+                    }),
+                    ["thumbtack"] = JSONTypes.map({
+                        ["centre"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -0.75,
+                            [3] = 0,
+                        }),
+                        ["kit"] = "thumbtack",
+                        ["muzzle"] = JSONTypes.array({
+                            [1] = 0,
+                            [2] = -1.15,
+                            [3] = 0,
+                        }),
+                        ["size"] = JSONTypes.array({
+                            [1] = 1.0,
+                            [2] = 1.5,
+                            [3] = 0.3,
+                        }),
+                    }),
+                }),
+                ["spots"] = JSONTypes.array({
+                    [1] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = -1.45,
+                            [2] = -0.07,
+                            [3] = 0.8,
+                        }),
+                        ["piece"] = "whole",
+                    }),
+                    [2] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = 1.45,
+                            [2] = -0.07,
+                            [3] = 0.8,
+                        }),
+                        ["piece"] = "whole",
+                    }),
+                    [3] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = -2.6,
+                            [2] = -0.07,
+                            [3] = 0.8,
+                        }),
+                        ["piece"] = "whole",
+                    }),
+                    [4] = JSONTypes.map({
+                        ["at"] = JSONTypes.array({
+                            [1] = 2.6,
+                            [2] = -0.07,
+                            [3] = 0.8,
+                        }),
+                        ["piece"] = "whole",
+                    }),
+                }),
+            }),
             ["pictures"] = JSONTypes.map({
                 ["color"] = 107780197784736,
                 ["glow"] = 113230406101422,

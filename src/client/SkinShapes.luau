@@ -19,6 +19,7 @@ local FittedMotion = require(script.Parent.FittedMotion)
 local LegendarySkinMotion = require(script.Parent.LegendarySkinMotion)
 local MythicalMotion = require(script.Parent.MythicalMotion)
 local NoobRider = require(script.Parent.NoobRider)
+local NoobGuns = require(script.Parent.NoobGuns)
 local Shapes = SkinFit.shapes
 local SkinShapes = {}
 local meshes = {} -- mesh id -> MeshPart to copy (false while loading)
@@ -208,6 +209,14 @@ function SkinShapes.wear(model, id)
 	local hovering, opening, screens = {}, {}, {}
 	local screen = shape.gun and shape.gun.screen
 	for mount, gun in fitted.themed or {} do
+		if gun.kit then -- built from plain parts (the Noob Blade's old Roblox tools)
+			for i, piece in NoobGuns.build(gun.kit, gun.scale) do
+				piece.part.Name = "Skin-gun" .. mount .. "-" .. i
+				piece.part:SetAttribute("SkinPiece", true)
+				attach(piece.part, gun.hang * piece.cf)
+			end
+			continue
+		end
 		local gunFlap = shape.gun.flap
 		local stages = {}
 		for i, stage in gun.stages or { gun } do
