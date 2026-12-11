@@ -361,7 +361,7 @@ end
 
 -- looks: Assets.TrailSpirit, one finished SurfaceAppearance a layer (assets/models/trails/spirit-looks.rbxmx). A game
 -- script may not set a SurfaceAppearance's pictures (found in Play 2026-12-10: every flight drew the plain mist).
-local function spirit(folder,anchor,preview,wisp,looks)
+local function spirit(folder,anchor,preview,wisp,looks,soul)
  local clock,path,travel,scale=0,nil,0,1
  local N,M,LENGTH=60,9,38
  local layers={}
@@ -495,6 +495,44 @@ local function drift()
  end
  return count
 end
+-- Souls trapped in the wake (Alan, 2026-12-10, watching it fly: "they should be swirling around the plume like they
+-- are trapped in a vortex", and they came out too fast). Each soul circles the plume as it slides slowly back along
+-- it, head first round the circle; now and then it strains outward and is pulled back in. The mesh
+-- (meshes.spirit_soul) looks along +X with its crown at +Y and its tail behind and below.
+local SOULS,SOUL_EVERY,SOUL_SLIDE,SOUL_TURNS,SOUL_TALL,SOUL_OPACITY=8,.6,7.5,.75,1.5,.5
+local souls={}
+if soul then
+ for i=1,SOULS do
+  local o=visual(folder,soul.part)
+  -- Green over the mesh's own colours: left white, the pale head glows out to a white blob.
+  o.Material=Enum.Material.Neon o.Color=rgb(96,240,128)
+  souls[i]=o
+ end
+end
+local function escape()
+ for i,o in souls do
+  local serial=math.floor((clock/SOUL_EVERY-i)/SOULS)*SOULS+i
+  local age=clock-serial*SOUL_EVERY
+  local d=1.5+age*(SOUL_SLIDE+1.2*math.sin(serial*5))
+  local cf=path(d)
+  if serial>=0 and cf and d<LENGTH then
+   local offset=bend(d)
+   local width=(.29+.71*smooth(d/5.4))*(1-.79*smooth((d-16)/22))
+   local way=serial%2==0 and 1 or -1
+   local angle=serial*2.4+way*age*2*math.pi*SOUL_TURNS
+   local out=V(math.cos(angle),math.sin(angle),0)
+   local strain=math.max(0,math.sin(age*1.7+serial*1.3))^3
+   local pos=offset+out*(width*(1.15+.55*strain)+.25)
+   local crown=(V(-math.sin(angle),math.cos(angle),0)*way+out*(.15+.6*strain)+V(0,0,.25)).Unit
+   local look=out+V(0,0,.75)
+   local face=(look-crown*look:Dot(crown)).Unit
+   local fade=smooth((d-1.5)/3)*(1-smooth((d-22)/14))
+   o.CFrame=cf*CFrame.fromMatrix(pos*scale,face,crown)
+   o.Size=soul.unit*SOUL_TALL*scale*(.45+.55*smooth(d/8))
+   o.Transparency=1-SOUL_OPACITY*fade
+  else o.Transparency=1 end
+ end
+end
 
 
  local draw,finish=pool(folder)
@@ -515,6 +553,7 @@ end
   end
   finish()
   drift()
+  escape()
  end,function()
   closed=true
   for _,mesh in meshes do mesh:Destroy() end
@@ -570,7 +609,7 @@ function Trails.step(s,now,frame)
   elseif kind=="shard_dust" and s.shapes.crystal_chip then
    s.draw=crystal(folder,anchor,preview,s.shapes.crystal_chip)
   elseif kind=="spirit_wake" and s.shapes.spirit_wisp then
-   s.draw,s.closeSpirit=spirit(folder,anchor,preview,s.shapes.spirit_wisp,s.assets and s.assets:FindFirstChild("TrailSpirit"))
+   s.draw,s.closeSpirit=spirit(folder,anchor,preview,s.shapes.spirit_wisp,s.assets and s.assets:FindFirstChild("TrailSpirit"),s.shapes.spirit_soul)
   end
   if not s.draw then anchor:Destroy() return end
   s.emitter=anchor
