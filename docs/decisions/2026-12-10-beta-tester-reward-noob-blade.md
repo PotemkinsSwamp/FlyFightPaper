@@ -19,7 +19,8 @@
   to change to look like the classic 2008 roblox sword". The colour reference is the Studio render of the real sword
   (`.planning/secret-skins/refs/ref-4-sword.jpg`), not the concept picture's shiny gold.
 - **Colours OK; the glow stays but subtle** (Alan, 2026-12-10, on the sheet beside the real sword): the real sword's
-  plain paint is right; the glowing edges and pommel were "way too strong", so they are a thin pale light now.
+  plain paint is right. The glow was not the problem: "the solid white stripe ... exists to make it look sharp but it
+  just stands out too much", so the blade's edge is a thin steel line and only the pommel's light glows, softly.
 
 ## Why
 Alan turned down every design that stuck 2008 props onto a plane shape ("we just threw all the ideas at the wall"):

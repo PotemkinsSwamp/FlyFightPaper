@@ -52,13 +52,15 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   angle:
   `.planning/secret-skins/noob-blade-colours-for-alan.jpg`. The paint is made in Blender's material, so it still has
   to be baked into the one 1024 picture for Roblox. Also fixed: the blade's root no longer shows through the guard
-  (top or underneath). **The glow stays but subtle** (Alan: it was "way too strong"): a thin, half see-through pale
-  edge and pommel light with a faint halo (`GLOW` in `build.py`); waiting on his look at the subtle version.
+  (top or underneath). **The blade's edge is a thin steel line** (Alan, 2026-12-10: the glow was not the problem, "the
+  solid white stripe ... exists to make it look sharp but it just stands out too much"): half as wide, plain
+  grey-blue paint, part of the main mesh; only the pommel's light still glows, softly (`GLOW` in `build.py`). Waiting
+  on his look.
 
 - **Roblox-ready (2026-12-10, not uploaded: the upload is Alan's go):** `.planning/secret-skins/build/export.py` joins the
-  craft into one mesh (2,134 triangles; 7.2 wide, 8.4 long, 1.4 tall in studs) wearing one 1024 picture
+  craft into one mesh (2,190 triangles; 7.1 wide, 8.4 long, 1.4 tall in studs) wearing one 1024 picture
   (`.planning/secret-skins/roblox/noob-blade.png`: the paint with soft crevice shadows baked in, every gap between
-  islands filled so nothing sits as a shape on black), and the glow pieces as a second mesh (100 triangles, no picture;
+  islands filled so nothing sits as a shape on black), and the pommel's light as a second mesh (44 triangles, no picture;
   its light is set in Studio). `check.png` there is the mesh wearing only that picture. The Blender noob is left out.
 
 ## Open

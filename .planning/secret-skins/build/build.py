@@ -24,7 +24,7 @@ S_PX = 1542.0                                    # one unit in three_quarter pix
 # ------------------------------------------------------------------ the numbers (shares of the slab span)
 # Origin: on the blade's line, level with the middle of the two stud rows (the camera fit's origin), on the middle plane.
 BLADE = dict(root=0.09, back=0.05, tip=0.805, half_w=0.128, half_t=0.03, shoulder=(0.5, 0.6))
-EDGE = dict(start=0.325, inset=0.006, out=0.011, half_t=0.005)
+EDGE = dict(start=0.325, inset=0.004, out=0.005, half_t=0.004)   # Alan, 2026-12-10: the sharpened edge is a thin steel line, not a white stripe
 GUARD = dict(notch=0.09, spike_x=0.086, spike_y=0.32, lead=0.05, flare=((0.07, 0.035), (0.136, 0.25)), back=-0.058,
              t=0.012, lip=(0.05, 0.011, 0.003), lean=0.8, deck_front=(0.058, 0.05), back_face=0.005, bevel_f=0.022, bevel_b=0.008,
              stations=[0, 0.03, 0.06, 0.086, 0.105, 0.12, 0.14, 0.17, 0.21, 0.26, 0.32, 0.4, 0.445])
@@ -35,7 +35,7 @@ HANDLE = dict(collar=[(-0.02, 0.03), (-0.062, 0.054), (-0.105, 0.054)], grip_sta
               pommel=[(0.004, 0.042), (-0.022, 0.072), (-0.075, 0.072), (-0.115, 0.046)], glow=(0.043, 0.011))   # pommel: from the grip's end
 # Measured on ref-4-sword.jpg (dark / mid / light): yellow 146,97,9 / 189,139,9 / 251,208,11; grip 61,56,53 / 167,158,145;
 # blade 34,37,42 / 60,55,49 / 91,81,65.
-COL = dict(yellow=(255, 214, 12), blade=(90, 68, 58), blade_edge=(36, 39, 46), grip=(72, 68, 58), grip_ring=(172, 164, 152), glow=(255, 232, 186),
+COL = dict(yellow=(255, 214, 12), blade=(90, 68, 58), blade_edge=(36, 39, 46), grip=(72, 68, 58), grip_ring=(172, 164, 152), edge=(128, 131, 138), glow=(255, 232, 186),
            noob_yellow=(245, 205, 48), noob_blue=(13, 105, 172), noob_green=(164, 189, 71))
 
 lerp = lambda a, b, k: a + (b - a) * max(0.0, min(1.0, k))
@@ -106,7 +106,7 @@ def edge(side):
         w, _ = blade_wt(y); k = max(0.3, (BLADE["tip"] - y) / (BLADE["tip"] - BLADE["root"])) ** 0.5
         return [(side * (w - EDGE["inset"] * k), y, EDGE["half_t"] * k), (side * (w + EDGE["out"] * k), y, 0), (side * (w - EDGE["inset"] * k), y, -EDGE["half_t"] * k)]
     ys = [EDGE["start"], 0.45, 0.6, 0.72, 0.775]
-    return to_point([ring(y) for y in ys], (0, BLADE["tip"] + 0.012, 0))
+    return to_point([ring(y) for y in ys], (0, BLADE["tip"] + 0.006, 0))
 
 
 def guard_front(x):
@@ -224,7 +224,7 @@ PIECES = {}                                       # map id -> objects
 def add(pid, name, shape, mat): ob = make("p%02d_%s" % (pid, name), shape[0], shape[1], mat); PIECES.setdefault(pid, []).append(ob); return ob
 
 add(1, "blade", blade(), "blade")
-for s in (-1, 1): add(2, "edge", edge(s), "glow")
+for s in (-1, 1): add(2, "edge", edge(s), "edge")
 soften(add(3, "guard_centre_and_wings", guard(), "yellow"), 9)
 for sgn in (1, -1): add(3, "boss", boss(sgn), "yellow")
 for x, y, face in stud_spots():
