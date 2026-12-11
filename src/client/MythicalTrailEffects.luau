@@ -499,7 +499,7 @@ end
 -- are trapped in a vortex", and they came out too fast). Each soul circles the plume as it slides slowly back along
 -- it, head first round the circle; now and then it strains outward and is pulled back in. The mesh
 -- (meshes.spirit_soul) looks along +X with its crown at +Y and its tail behind and below.
-local SOULS,SOUL_EVERY,SOUL_SLIDE,SOUL_TURNS,SOUL_TALL,SOUL_OPACITY=8,.6,7.5,.75,1.5,.5
+local SOULS,SOUL_EVERY,SOUL_SLIDE,SOUL_TURNS,SOUL_TALL,SOUL_OPACITY=8,.6,7.5,.75,1.1,.32
 local souls={}
 if soul then
  for i=1,SOULS do
