@@ -878,6 +878,7 @@
   the game". Tools and the one trap: `.planning/skins/trails/mythical-review/live/README.md` ("Edit a trail while it
   flies").
 - **Shot sounds for the other five Mythicals picked (Alan, 2026-12-10, night): "3, 3, 2, 2, 1."** From three licensed
+- **Three of those picked again after flying them (Alan, 2026-12-11): "2, 1, 2."** The Crane: [soft swish](https://create.roblox.com/store/asset/9119703221); the Crystal Jet: [big ice crack](https://create.roblox.com/store/asset/9114858583); the Phantom: [passing breath](https://create.roblox.com/store/asset/1845391135). The Dragon's stays ("sounded fine"). His test for any shot sound: a fast gun, since "when they're multiplied and shot consecutively, like from the paper pellet, it's going to sound kind of awful". On medium and heavy guns a Mythical's shot plays lower (his ask for the Pixel Invader and UFO: "the sound should sound heavier"; applied to all six, numbers still his to set). [His notes](../playtests/2026-12-11-mythical-shot-sounds-and-trail-pictures.md).
   candidates each, heard from their Creator Store links: Crane [breathy poof](https://create.roblox.com/store/asset/9125639499),
   Dragon [torch burst with hiss](https://create.roblox.com/store/asset/9114446183), Pixel Invader
   [toy ray gun](https://create.roblox.com/store/asset/9120221105), Crystal Jet

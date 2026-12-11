@@ -26,26 +26,17 @@ local definitions={
  -- The UFO's shot (Alan's pick of three by ear, 2026-12-09): Pro Sound Effects "Electronic Zing Pass By Fast Zaps
  -- Short Bursts", as loud as the pellet's recording (measured in Play).
  laser={9125543567,1,WEAPON*1.3,.2},
- -- The other Mythicals' shots (Alan's picks of three each by ear, 2026-12-10), the UFO's way: each begun at its loud
- -- part and set to the pellet's loudness (measured in Play). Pro Sound Effects: Crane "Magic Poofs Short Breathy Bursts
- -- Wheezy Exha", Dragon "Fire Whoosh 2", Pixel Invader "Toy Ray Gun 1", Crystal Jet "Tea Cup Impacts 14", Phantom
- -- "Spirit Trails 10".
- -- Peak loudness read in Play, 2026-12-10 (PlaybackLoudness): pellet 131, the UFO's 106, Crane 95, Dragon 62, Pixel
- -- Invader 55, Crystal Jet 35, Phantom 104; each one's volume is the pellet's peak over its own.
- petal={9125639499,1,WEAPON*1.4,.35},fire={9114446183,1,WEAPON*2.1,.3,start=.28},pixel={9120221105,1,WEAPON*2.5,.3,start=.62},
- shard={9119937112,1,WEAPON*3.7,.25,start=.04},wisp={9119470999,1,WEAPON*1.25,.35,start=.68}, -- (.5 s held six of the 24 players for one pellet gun)
- -- Second try for three of them (Alan 2026-12-11, after flying: the Crane's is "too strong ... they are flower petals",
- -- the Crystal Jet's clink "doesn't work ... ice cracking, like a giant ice sheet", the Phantom's "sounds like you're
- -- dropping sand ... a wispy sound or like a haunting sound"; all to be judged on a fast gun). Three candidates each
- -- for his pick by ear (Dev menu, Sound: DevShotSound_<look>); the ones not picked and the rows go once he has picked.
- -- Starts and loudness measured in Play against the pellet's 139; `soft` fades each in and out so fast shots run
- -- together as one breath. Pro Sound Effects but wisp2 (APM "Passing Breath").
- -- Crane: "Swish Paddle Swish Very Soft 3", "Swish Paddle Swish Soft 14", "Bellows 16" (an air puff).
- petal1={9126014226,1,WEAPON*5,.2,start=.18,soft={.03,.08}},petal2={9119703221,1,WEAPON*4.5,.15,soft={0,.06}},petal3={9113418772,1,WEAPON*1.4,.3,start=.1,soft={.04,.1}},
- -- Crystal Jet: "Ice Crackle Large Block Cracks 1" (its big crack), "... 3" (one sharp crack), "Ice Freeze Large Piece Crackles 3".
- shard1={9114858583,1,WEAPON*.35,.25,start=.38},shard2={9114858588,1,WEAPON*.35,.25,start=.42},shard3={9125611419,1,WEAPON*.24,.25,start=.48},
- -- Phantom: "Whoosh By Howling Wind Light Rumbling 5", "Passing Breath", "Airy Pass By Fast Breathing Rush Of Air 2".
- wisp1={9120697982,1,WEAPON*.65,.3,start=1,soft={.06,.12}},wisp2={1845391135,1,WEAPON*1.8,.35,start=.5,soft={.06,.12}},wisp3={9113080102,1,WEAPON*.55,.3,start=.5,soft={.06,.12}},
+ -- The other Mythicals' shots, the UFO's way: each begun at its loud part and set to the pellet's loudness (peaks
+ -- read in Play with PlaybackLoudness; its volume is the pellet's peak over its own). Alan's picks of three by ear:
+ -- the Dragon's and Pixel Invader's on 2026-12-10 (Pro Sound Effects "Fire Whoosh 2", "Toy Ray Gun 1"; pellet 131,
+ -- Dragon 62, Pixel Invader 55); the Crane's, Crystal Jet's and Phantom's again on 2026-12-11 after flying the first
+ -- picks on a fast gun ("2, 1, 2": the Crane's was "too strong ... they are flower petals", the Crystal Jet's clink
+ -- "doesn't work ... ice cracking, like a giant ice sheet", the Phantom's "sounds like you're dropping sand"): Pro Sound
+ -- Effects "Swish Paddle Swish Soft 14" and "Ice Crackle Large Block Cracks 1" (its big crack), APM "Passing Breath"
+ -- (pellet 139, Crane 27, Crystal Jet 389, Phantom 74). `soft` fades one in and out (seconds), so a fast gun's shots
+ -- run together as one breath.
+ fire={9114446183,1,WEAPON*2.1,.3,start=.28},pixel={9120221105,1,WEAPON*2.5,.3,start=.62},
+ petal={9119703221,1,WEAPON*4.5,.15,soft={0,.06}},shard={9114858583,1,WEAPON*.35,.25,start=.38},wisp={1845391135,1,WEAPON*1.8,.35,start=.5,soft={.06,.12}},
  flight={9120989898,1,.3,1},tear={9125724621,1.2,.25,.35},
  lock={12221990,1.3,.5},lockbeep={12221990,1.8,.25},incoming={12221990,.8,.5},empty={"action_falling.ogg",1.4,.15},
  fan={9114185133,1.2,.15,1},land={9113563828,1,.5,.6},service={"volume_slider.ogg",1.9,.2},
@@ -190,8 +181,6 @@ local Class={};for _,weapon in require(Root:WaitForChild("Generated"):WaitForChi
 Audio.deep={medium=.85,heavy=.7}
 function Audio.shot(weapon,plane,position,reach)
  local own=require(script.Parent.FireShot).themed(plane)
- local try=own and Root:GetAttribute("DevShotSound_"..own) or 0
- if try>0 then own=own..try end
  if not definitions[own] then own=nil end
  local sound=Audio.play(own or weapon,position,reach,nil,own and Audio.deep[Class[weapon]])
  if sound then sound.Volume*=(Audio.loud[Class[weapon]] or 1)*(own and Audio.loud.zap or 1) end

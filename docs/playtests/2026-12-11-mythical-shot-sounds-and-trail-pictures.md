@@ -24,6 +24,10 @@ Before the flight the game was silent: Studio had lost its Windows sound output 
 - A Mythical's shot now plays lower and slower on medium and heavy guns (0.85 and 0.7 of its pitch: Claude's numbers), for every Mythical. Two Dev menu rows (Sound) step the numbers by ear.
 - Three new candidates each for the Crane, Crystal Jet and Phantom on Dev menu rows (Sound), heard on the next shots in that skin. The soft ones fade in and out so fast shots run together. Each starts at its loud part and is set against the pellet's loudness, measured in Play. Details on the [sound page](../systems/sound-and-effects.md).
 
+## His picks
+
+After listening to the candidates the same day: **"2, 1, 2"**: the Crane's soft swish, the Crystal Jet's big ice crack, the Phantom's passing breath. They are the skins' shot sounds now; the other six candidates and their Dev rows are removed.
+
 ## Still to check
 
-Alan's ear on the nine candidates with a fast gun, and on the lower pitch with medium and heavy guns. The two trail pictures are not yet looked at. Claude heard nothing: the candidates were checked in a muted Play by their numbers only (right recording, start, fade, length; tests 932 pass).
+His two pitch numbers for medium and heavy guns (the two Dev rows stay until then). The two trail pictures are not yet looked at. Claude heard nothing: the sounds were checked in a muted Play by their numbers only (right recording, start, fade, length; tests 932 pass), and the picks were written in without another Play run.
