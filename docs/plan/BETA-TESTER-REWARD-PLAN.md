@@ -99,6 +99,20 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
 - **Gun plan OK'd (Alan, 2026-12-10):** the skin draws its own gun picked by the weapon itself (ten small 2008-style
   guns, one a weapon) in place of the three-by-weight models; each fires its shot from the list above; the classic
   click on every shot, the oof on a fold; damage, speed, where the shot starts and the hit shapes do not change.
+- **The guns are the real old Roblox tools (Alan, 2026-12-11).** Claude first drew ten block guns in Blender; Alan: "I
+  thought the guns didn't need to be built in blender? And if we are they need to look more like the 2008 models they
+  are representing." The classic tools are Roblox's own models, free, and six use shapes built into Roblox
+  (`rbxasset://fonts/rocketlauncher.mesh`, `slingshot.mesh`, `PaintballGun.mesh`, `trowel.mesh`, `timebomb.mesh`; the
+  Superball is a plain ball): no Blender, no upload. Found in the free pack "Classic Brickbattle Weapons" (`17145671024`)
+  and the Hyperlaser Guns (blue `130226880`, red `162707145`; mesh `130099641`); their scripts are stripped, only the
+  handles are used. His rulings: "Pushing to 2013 is ok" (the lasers); the Eraser "cant use the same rocket launcher, it
+  needs to look different it can use the rocket launcher partially but we can get creative with it"; "We don't have to
+  use the exact modles just build with them or on top of them." First set shown to him built in Studio
+  (`.planning/secret-skins/guns/guns-studio.jpg`, `guns-on-sword-studio.jpg`; `studio_sheet.py` rebuilds the sheets):
+  Pencil = Rocket Launcher made fatter; Eraser = two small launcher tubes with the Timebomb as a seeker eye; Crayon =
+  Superball in a brick socket; Paperclip = blue Hyperlaser with a long barrel; Staple = red Hyperlaser; Thumbtack =
+  Slingshot hung fork down; Spitball = Paintball Gun; Popper = Trowel carrying tiny bricks; Pellet and Rubber Band =
+  plain bricks (a tube of little superballs; a stack of flat plates). **Waiting on his OK of the looks.**
 - **Next (Alan 2026-12-11: "lets do the weapons now"):** the ten guns (their looks to Alan first:
   they have no concept picture), its trail. Still owed besides: the hidden Secret's crayon drawing redrawn with the
   noob on it, then its upload (Alan's go); Alan's own look at the skin in flight (size, the pommel light's strength, the
