@@ -22,15 +22,15 @@ S_PX = 1542.0                                    # one unit in three_quarter pix
 # ------------------------------------------------------------------ the numbers (shares of the slab span)
 # Origin: on the blade's line, level with the middle of the two stud rows (the camera fit's origin), on the middle plane.
 BLADE = dict(root=0.09, back=0.05, tip=0.805, half_w=0.128, half_t=0.03, shoulder=(0.5, 0.6))
-EDGE = dict(start=0.262, inset=0.006, out=0.011, half_t=0.005)
-GUARD = dict(notch=0.09, spike_x=0.093, spike_y=0.256, lead=0.05, flare=((0.07, 0.035), (0.136, 0.25)), back=-0.058,
-             t=0.015, lip=(0.05, 0.014, 0.004), lean=0.8, deck_front=(0.045, 0.10), back_face=0.005, bevel_f=0.022, bevel_b=0.008,
-             stations=[0, 0.03, 0.06, 0.093, 0.105, 0.12, 0.14, 0.17, 0.21, 0.26, 0.32, 0.4, 0.445])
-STUD = dict(side=0.035, high=0.007, sunk=0.0015, first=0.090, pitch=0.047, n=8, rows=(-0.021, 0.025))
+EDGE = dict(start=0.305, inset=0.006, out=0.011, half_t=0.005)
+GUARD = dict(notch=0.09, spike_x=0.09, spike_y=0.30, lead=0.05, flare=((0.07, 0.035), (0.136, 0.25)), back=-0.058,
+             t=0.012, lip=(0.05, 0.02, 0.003), lean=0.8, deck_front=(0.05, 0.04), back_face=0.005, bevel_f=0.022, bevel_b=0.008,
+             stations=[0, 0.03, 0.06, 0.09, 0.105, 0.12, 0.14, 0.17, 0.21, 0.26, 0.32, 0.4, 0.445])
+STUD = dict(side=0.031, high=0.007, sunk=0.0015, first=0.090, pitch=0.047, n=8, rows=(-0.025, 0.025))
 HORN = dict(start=0.44, centre_z=0.07, radius=0.07, a0=-90, a1=78, rings=12, bulge=0.0, back=0.8, taper=1.7, thin=1.8)
-HANDLE = dict(collar=[(-0.02, 0.03), (-0.065, 0.05), (-0.095, 0.05)], grip_start=-0.09, ring=(0.026, 0.010, 0.050, 0.037), rings=5,
-              pommel=[(-0.266, 0.042), (-0.292, 0.072), (-0.345, 0.072), (-0.385, 0.046)], glow=(0.043, 0.011))
-COL = dict(gold=(255, 186, 34), steel=(44, 43, 50), steel_light=(98, 95, 108), grip=(58, 56, 64), collar=(70, 68, 76), glow=(255, 246, 225),
+HANDLE = dict(collar=[(-0.02, 0.03), (-0.062, 0.054), (-0.105, 0.054)], grip_start=-0.10, ring=(0.028, 0.010, 0.050, 0.037), rings=5,
+              pommel=[(0.004, 0.042), (-0.022, 0.072), (-0.075, 0.072), (-0.115, 0.046)], glow=(0.043, 0.011))   # pommel: from the grip's end
+COL = dict(gold=(255, 190, 38), steel=(36, 35, 42), steel_light=(86, 84, 96), grip=(58, 56, 64), collar=(70, 68, 76), glow=(255, 246, 225),
            noob_yellow=(245, 205, 48), noob_blue=(13, 105, 172), noob_green=(164, 189, 71))
 
 lerp = lambda a, b, k: a + (b - a) * max(0.0, min(1.0, k))
@@ -182,6 +182,7 @@ for name, rgb in COL.items():
     b.inputs["Base Color"].default_value = lin
     metal, rough = dict(gold=(1.0, 0.24), steel=(0.55, 0.3), steel_light=(0.55, 0.3), grip=(0, 0.55), collar=(0.6, 0.45)).get(name, (0, 0.6))
     b.inputs["Metallic"].default_value = metal; b.inputs["Roughness"].default_value = rough
+    if name == "gold": b.inputs["Coat Weight"].default_value = 0.45; b.inputs["Coat Roughness"].default_value = 0.12
     if name == "glow": b.inputs["Emission Color"].default_value = lin; b.inputs["Emission Strength"].default_value = 6
     MATS[name] = m
 
@@ -191,15 +192,16 @@ def add(pid, name, shape, mat): ob = make("p%02d_%s" % (pid, name), shape[0], sh
 bl = add(1, "blade", blade(), "steel"); bl.data.materials.append(MATS["steel_light"])
 for j in (0, 2, 5, 7): bl.data.polygons[j].material_index = bl.data.polygons[9 + j].material_index = 1            # the picture's light and dark facets either side of the ridge
 for s in (-1, 1): add(2, "edge", edge(s), "glow")
-soften(add(3, "guard_centre_and_wings", guard(), "gold"))
+soften(add(3, "guard_centre_and_wings", guard(), "gold"), 18)
 for x, y, face in stud_spots():
     z = face * (GUARD["t"] + STUD["high"] / 2 - STUD["sunk"] / 2)
     add(6, "stud", box((x, y, z), (STUD["side"], STUD["side"], STUD["high"] + STUD["sunk"])), "gold")
 for s in (-1, 1): soften(add(5, "horn", horn(s), "gold"))
 add(7, "collar", lathe(HANDLE["collar"]), "collar")
 add(8, "grip", lathe(grip_profile()), "grip")
-add(9, "pommel", lathe(HANDLE["pommel"]), "gold")
-gy, gr = HANDLE["pommel"][-1][0], HANDLE["glow"][0]
+grip_end = grip_profile()[-1][0]; pommel = [(grip_end + y, r) for y, r in HANDLE["pommel"]]
+add(9, "pommel", lathe(pommel), "gold")
+gy, gr = pommel[-1][0], HANDLE["glow"][0]
 add(10, "glow_face", lathe([(gy + 0.004, gr), (gy - 0.002, gr), (gy - HANDLE["glow"][1], gr * 0.45)]), "glow")
 # Pieces 3 and 4 are one closed shell (centre block running into both wings): the map's wing slab is measured on it.
 PIECES[4] = PIECES[3][:1]
@@ -233,11 +235,11 @@ sc.render.film_transparent = True; sc.view_settings.view_transform = "Standard"
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"
 w = bpy.data.worlds.new("sky"); sc.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes["Background"]
 tc, sp, mr, cr = (nt.nodes.new(k) for k in ("ShaderNodeTexCoord", "ShaderNodeSeparateXYZ", "ShaderNodeMapRange", "ShaderNodeValToRGB"))
-mr.inputs["From Min"].default_value = -1; e = cr.color_ramp.elements; e[0].color = (0.10, 0.06, 0.02, 1); e[1].color = (0.40, 0.52, 0.75, 1)
-for pos, c in [(0.44, (0.14, 0.08, 0.03, 1)), (0.5, (0.6, 0.38, 0.14, 1)), (0.55, (1.0, 0.95, 0.85, 1)), (0.63, (1.0, 0.97, 0.9, 1)), (0.7, (0.42, 0.36, 0.3, 1)), (0.8, (1.0, 0.96, 0.88, 1)), (0.9, (0.5, 0.6, 0.8, 1))]: e.new(pos).color = c
+mr.inputs["From Min"].default_value = -1; e = cr.color_ramp.elements; e[0].color = (0.04, 0.025, 0.01, 1); e[1].color = (0.40, 0.52, 0.75, 1)
+for pos, c in [(0.44, (0.06, 0.035, 0.012, 1)), (0.5, (0.45, 0.27, 0.09, 1)), (0.55, (1.0, 0.95, 0.85, 1)), (0.62, (1.0, 0.97, 0.9, 1)), (0.69, (0.3, 0.26, 0.2, 1)), (0.8, (1.0, 0.96, 0.88, 1)), (0.9, (0.5, 0.6, 0.8, 1))]: e.new(pos).color = c
 for a, b in [(tc.outputs["Generated"], sp.inputs[0]), (sp.outputs["Z"], mr.inputs["Value"]), (mr.outputs["Result"], cr.inputs["Fac"]), (cr.outputs["Color"], bg.inputs["Color"])]: nt.links.new(a, b)
 bg.inputs[1].default_value = 1.15
-sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sc.collection.objects.link(sun); sun.data.energy = 3.6; sun.data.angle = 0.3
+sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sc.collection.objects.link(sun); sun.data.energy = 4.2; sun.data.angle = 0.3
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.clip_start = 0.01; cam.data.clip_end = 100
 
 
