@@ -65,3 +65,10 @@ a new one is needed). `run_lua.py STUDIO_ID Server|Client FILE ...` runs script 
 cost. `join.lua` (Client) wears the Phantom with Spirit Wake and joins; `launch.lua` (Client) launches from the desk
 without the Return key. `room.lua` (Client, full room, no `solo.lua`) puts each trail in `_G.RoomTrails` on every plane
 for seven seconds and reports what drew, the warnings, and how many growable editable meshes are still free.
+
+## Edit a hangar trail picture while Play runs (2026-12-11)
+
+Open the Hangar, Customize, Trails page in Play, then from the project root run
+`python .planning/skins/trails/mythical-review/live/hot_hangar.py STUDIO_ID TRAIL_ID` after each edit of
+`src/client/MythicalTrailEffects.luau` or `src/client/HangarTrailPreview.luau`: both are swapped into the running
+game and the page shows that trail again. Nothing is saved; Stop Play clears it.
