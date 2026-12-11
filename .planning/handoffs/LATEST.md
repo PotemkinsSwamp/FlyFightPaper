@@ -12,11 +12,11 @@ START HERE: The Noob Blade sword-craft is built in Blender and Alan OK'd its sha
 
 Previous: [handoff-2026-12-09-1620-beta-lane-bot-skill-built-room-life-pass-1-approved.md](handoff-2026-12-09-1620-beta-lane-bot-skill-built-room-life-pass-1-approved.md)
 
-[Current skins handoff](handoff-2026-12-10-2250-skins-lane-spirit-wake-souls-approved-trail-memory-fixed.md)
+[Current skins handoff](handoff-2026-12-11-1254-skins-lane-shot-sounds-repicked-hangar-pictures-rebuilt.md)
 
-START HERE (skins). Spirit Wake is done: modeled souls swirl round the plume, faces to the viewer (Alan: "It's right"). Trails no longer run out of editable-mesh room (fixed-size copies; a full room of twelve drew every trail). Place saved as version 1695, not published; tests 932 pass. Next: ask Alan about the red plane through the Phantom in team matches, then look. Holds: a place save, any upload, any new Robux product, publishing, each design.
+START HERE (skins). Three Mythical shot sounds re-picked by Alan (Crane soft swish, Crystal Jet ice crack, Phantom passing breath); Mythical shots play lower on medium and heavy guns; the hangar pictures for Shard Dust and Spirit Wake are rebuilt (longer, with mist, glitter and souls that read). Tests 932 pass. The open place is ahead of saved version 1701. Next: ask Alan for his look at the two pictures and his two pitch numbers. Holds: a place save, any upload, any new Robux product, publishing, each design.
 
-Previous (skins) [Spirit Wake plume fixed](handoff-2026-12-10-2146-skins-lane-spirit-wake-plume-fixed-modeled-souls-next.md)
+Previous (skins) [Spirit Wake souls approved](handoff-2026-12-10-2250-skins-lane-spirit-wake-souls-approved-trail-memory-fixed.md)
 
 Second-map lane (side session) -> handoff-2026-12-06-0212-second-map-lane-tripo-references-done.md
 ★ START HERE (second map): every lab piece has its route and all Tripo references are made (Tripo done, 3,720 credits left; Alan cancelling). Next: ask Alan the next step (how-it-works notes for fog, hamster and tubes, cradle, extinguisher, fans; or building). Holds: uploads, place saves, Studio, inserting store models, new mechanics, more Codex/Tripo spend.
