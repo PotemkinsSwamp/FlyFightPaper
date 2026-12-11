@@ -5,6 +5,13 @@ Every pilot has a desk. You launch from it and can fly back to land: Lift and Bo
 the preview shows it; **Edit build** opens the full hangar on it; a full refold flies it.
 
 ## Where it stands
+**Fault fixed (2026-12-10; Alan: "the character begins to pick it up, and then I'm back at the hangar"):** LAUNCH
+pressed while the desk was still busy with a repair or a refold (3 s each; "Fly this build" from the hangar starts a
+refold) began the throw, but the server refuses a launch during a service, so 1.2 s after asking the throw found no
+takeoff and dropped back to the desk. The throw now does not start while the plane carries `ServiceBusy`: LAUNCH
+does nothing until the service is done, as it did before the throw existed. Reproduced and checked in Play with a
+repair. Not covered: on a PC too busy to keep up (another project's jobs filling every core), the server's answer
+can arrive more than 1.2 s late and the throw gives up the same way while the plane takes off without it.
 **Fault fixed (2026-12-03; Alan in Play: "its good"):** during the throw the real plane's moving gun pieces
 went down the runway beside the thrown one (drawn apart from the plane, so the hide missed them; the trail too), and
 after the throw a shape skin's hidden body showed again. While the plane carries `InHand` they now hide with it
@@ -18,7 +25,8 @@ launch is sent so the takeoff ends about a second after the release: you get the
 always, up to a second later than without the throw. Bots and other players see the old takeoff. The kid on
 screen is a stand-in: your own body when its arm reaches the plane, else Roblox's plain body wearing your head, hair,
 hats and clothes. A click, tap, Space or Enter skips it; Settings > Launch throw turns it off. No throw from a
-friend's desk or a spare pad (your kid isn't there), in the lesson rooms, or before your kid has sat down.
+friend's desk or a spare pad (your kid isn't there), in the lesson rooms, before your kid has sat down, or while
+the desk is busy with a repair or refold (that launch is refused).
 **Tally marks carved in the desk top (built 2026-12-02, Alan's pick of the cut look in a 2x2 block):** each player's
 held marks are scratched into their desk on the pilot's left of the runway beside the hangar, seen by everyone; approved
 in Play. Match bots carry marks too so they look like real players (Alan 2026-12-02): a third sit down with none, the

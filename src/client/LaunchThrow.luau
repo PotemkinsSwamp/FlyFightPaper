@@ -472,8 +472,10 @@ function Throw.launch(fire)
 	local plane = getPlane and getPlane()
 	local body = plane and plane:FindFirstChild("Root")
 	local copy, size
+	-- (not while the desk is busy with a repair or refold: the server refuses that launch, and the throw would
+	-- start, find no takeoff and drop back to the desk; Alan 2026-12-10)
 	if ready and body and Root:GetAttribute("LaunchThrow") ~= false and plane:GetAttribute("State") == "DESK"
-		and ready.kid.Parent and (ready.stage.spot.Position - body.Position).Magnitude <= 1 then copy, size = Throw.planeCopy(plane) end
+		and not plane:GetAttribute("ServiceBusy") and ready.kid.Parent and (ready.stage.spot.Position - body.Position).Magnitude <= 1 then copy, size = Throw.planeCopy(plane) end
 	if not copy then fire(); return end
 	local stage, double = ready.stage, ready.double
 	local Moves = Throw.Moves
