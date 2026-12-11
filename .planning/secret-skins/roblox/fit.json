@@ -1,0 +1,18 @@
+{
+ "triangles": {
+  "noob-blade": 2134,
+  "noob-blade-glow": 100
+ },
+ "size_studs": {
+  "noob-blade": [
+   7.1581,
+   8.4,
+   1.3581
+  ],
+  "noob-blade-glow": [
+   1.3182,
+   8.5597,
+   0.5516
+  ]
+ }
+}

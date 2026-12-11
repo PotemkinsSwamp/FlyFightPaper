@@ -55,6 +55,12 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   (top or underneath). **The glow stays but subtle** (Alan: it was "way too strong"): a thin, half see-through pale
   edge and pommel light with a faint halo (`GLOW` in `build.py`); waiting on his look at the subtle version.
 
+- **Roblox-ready (2026-12-10, not uploaded: the upload is Alan's go):** `.planning/secret-skins/build/export.py` joins the
+  craft into one mesh (2,134 triangles; 7.2 wide, 8.4 long, 1.4 tall in studs) wearing one 1024 picture
+  (`.planning/secret-skins/roblox/noob-blade.png`: the paint with soft crevice shadows baked in, every gap between
+  islands filled so nothing sits as a shape on black), and the glow pieces as a second mesh (100 triangles, no picture;
+  its light is set in Studio). `check.png` there is the mesh wearing only that picture. The Blender noob is left out.
+
 ## Open
 1. The skin's own gun per weapon: the game already swaps a skin's guns, but by weight (three models, light / medium /
    heavy; [planes and hangar](../systems/planes-and-hangar.md)); this skin needs one per weapon, and its own shots.
