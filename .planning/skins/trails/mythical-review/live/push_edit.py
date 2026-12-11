@@ -1,4 +1,5 @@
-"""Put repo files into the open place's scripts in Edit (unsaved), as a Rojo sync would. Args: STUDIO_ID."""
+"""Put repo files into the open place's scripts in Edit (unsaved), as a Rojo sync would, and say if each compiles.
+Args: STUDIO_ID [path:Name:Service ...] (no files named: the trail scripts)."""
 import json, subprocess, sys, tempfile
 from pathlib import Path
 
@@ -10,6 +11,8 @@ FILES = {"src/client/CompactMesh.luau": ("CompactMesh", "StarterPlayer", "Mythic
          "src/client/LegendaryTrailEffects.luau": ("LegendaryTrailEffects", "StarterPlayer", None),
          "src/client/RocketSmoke.luau": ("RocketSmoke", "StarterPlayer", None),
          "src/generated/Trails.luau": ("Trails", "ReplicatedStorage", None)}
+if sys.argv[2:]:
+    FILES = {a.split(":")[0]: (a.split(":")[1], a.split(":")[2], None) for a in sys.argv[2:]}
 parts = []
 for path, (name, service, beside) in FILES.items():
     source = (root / path).read_text(encoding="utf-8")
@@ -37,7 +40,8 @@ local function put(name,service,beside,source)
  assert(#found==1,name.." found "..#found.." times")
  local same=found[1].Source:gsub("\r","")==source
  found[1].Source=source
- table.insert(out,found[1]:GetFullName()..(same and " (already equal)" or " updated"))
+ local compiled,problem=loadstring(source)
+ table.insert(out,found[1]:GetFullName()..(same and " (already equal)" or " updated")..(compiled and "" or " DOES NOT COMPILE: "..tostring(problem)))
 end
 ''' + "\n".join(parts) + '\nreturn table.concat(out,"\\n")\n'
 with tempfile.TemporaryDirectory() as temp:
