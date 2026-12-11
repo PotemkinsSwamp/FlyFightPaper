@@ -27,6 +27,10 @@
   of the light reflection, and just because it's black doesn't change it"). It is "a piece of paper with the drawing on
   it, kind of like taped onto the notebook": a crayon drawing of the silhouette from a side-top angle, vague enough
   that only a good guesser gets it, never a 3D model.
+- **The noob's motion (Alan, 2026-12-11, from films):** first build turned down in part: "make his whole body move when
+  he's flapping barely holding on, right now it looks like he's swimming in the air, also his legs move too fast", and
+  "smooth animations between each pose". Second build (hands fixed on the handle, the whole of him flapping behind like
+  a flag at about a quarter of the speed, a longer eased move between poses): "It looks good to me".
 
 ## Why
 Alan turned down every design that stuck 2008 props onto a plane shape ("we just threw all the ideas at the wall"):

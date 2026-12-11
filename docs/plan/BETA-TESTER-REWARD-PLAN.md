@@ -80,7 +80,7 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   bare shape from a side-top angle) and `crayon.py` (details rubbed out, wobbly outline, fat strokes with bare paper
   between); shown to Alan on the real screen (`.planning/secret-skins/mystery/hangar-mock.jpg`); **not uploaded yet**, so
   the game shows a "?" on the sheet until its picture id is in `config/looks.json` (`mystery`).
-- **The noob (2026-12-11, first build; waiting on Alan's look):** Alan, on the first pictures: "the lack of the noob in
+- **The noob (2026-12-11; OK'd by Alan on the second film: "It looks good to me lets do the weapons now"):** Alan, on the first pictures: "the lack of the noob in
   the image and also on the model". Built in the game as six plain Roblox parts with the old face
   (`src/client/NoobRider.luau`; no upload): hanging on face down over the grip with his legs flapping, and sitting up
   facing backwards, waving, for 3 seconds after an enemy's shot passes within 12 studs (both numbers Claude's). His size
@@ -93,14 +93,17 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   handle and the whole of him streams behind like a flag (the body swings about 1.7 times a second, a quarter of the
   old kick's speed, the legs a beat behind, a little fishtail, head held level); the move up takes 0.9 s and the drop
   0.75 s, eased at both ends, rising first and turning as he rises. Film redone at 24 pictures a second, with
-  `noob-rider-frames.jpg` (one flap beat, the move, the wave). The hidden Secret's crayon drawing has no noob in it
+  `noob-rider-frames.jpg` (one flap beat, the move, the wave). **Alan OK'd this build from the film** (he was away from
+  the PC; not yet watched by him in flight). The hidden Secret's crayon drawing has no noob in it
   yet: it is redrawn with him once his poses are OK'd, then uploaded.
 - **Gun plan OK'd (Alan, 2026-12-10):** the skin draws its own gun picked by the weapon itself (ten small 2008-style
   guns, one a weapon) in place of the three-by-weight models; each fires its shot from the list above; the classic
   click on every shot, the oof on a fold; damage, speed, where the shot starts and the hit shapes do not change.
-- **Next:** Alan's look at it in the chase view (Dev menu, Skin: Noob Blade) and at the glow's strength; the drawing's
-  upload (with the noob in it); the noob in flight; then the ten guns (their looks to Alan first:
-  they have no concept picture), its trail. A place save is needed before any of it is in the published game.
+- **Next (Alan 2026-12-11: "lets do the weapons now"):** the ten guns (their looks to Alan first:
+  they have no concept picture), its trail. Still owed besides: the hidden Secret's crayon drawing redrawn with the
+  noob on it, then its upload (Alan's go); Alan's own look at the skin in flight (size, the pommel light's strength, the
+  noob at chase distance, the shot-at trigger in a real match); the line's wording. A place save is needed before any
+  of it is in the published game.
 
 ## Open
 1. The skin's own gun per weapon: the game already swaps a skin's guns, but by weight (three models, light / medium /
