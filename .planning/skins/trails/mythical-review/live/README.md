@@ -39,3 +39,22 @@ Start private solo Play in FlyFightPaper. The preview launcher removes bots and 
 using the current FlyFightPaper Studio ID. Substitute pixel for Pixel Burst, crystal for Shard Dust, phantom for Spirit Wake, mech for Steam Bolts, bee for Pollen Bloom, pirate for Coin Spray, cherry for Cherry Petals, graffiti for Spray Paint, map for Treasure Path, lava for Volcano, dye for Tie-Dye, doodles for Notebook Doodles or leaves for Leaves. Crystal, Phantom, Mech, Bumblebee and Pirate also need Blender to read their original assets. Requires the project Studio bridge, NumPy and Pillow. Launch normally. J cycles player, close and side views, plus a rigging close-up for Pirate. F7 toggles the existing Studio autopilot.
 
 Only the local Play client changes. Stop clears the preview. These studies use the real skin mesh and colour map with approximate lighting, without the production material maps. They have no inventory integration or multiplayer performance sign-off. cow.json lists each Roblox block by name, colour, centre, size and rotations around Z and X in degrees. One cow width is 32 units. Check visibility, especially through the beam, before production.
+
+## Edit a trail while it flies (2026-12-10)
+
+Alan watches the plane fly and gives notes; the change shows in seconds, with no restart. In a private solo Play at the
+desk, from the project root, with the Studio's id:
+
+- `solo.lua` (Server) removes the bots; `endless_lift.lua` (Server) keeps the plane's lift full; `long_match.lua`
+  (Server) makes the next match last ten hours (the report card stopped a flight after eight minutes).
+- `route.lua` (Client) flies a rectangle that touches nothing (y 260, x +-1150, z +-750, checked with thick rays; the
+  game's own "loop" route crossed the town). `views.lua` (Client): J cycles player, follower and side views.
+- `python .planning/skins/trails/mythical-review/live/hot.py STUDIO_ID` after each edit of
+  `src/client/MythicalTrailEffects.luau`: the game's own copy of the trail code is swapped and the trail is put on
+  again. The new code runs as an ordinary game script.
+
+**Why not a tool-run preview:** `phantom.lua` above ran through Studio's tool, which has rights a game script lacks
+(setting a SurfaceAppearance's pictures). Its plume was approved, then ported, and the game drew the plain fallback on
+every flight until the looks were made ahead (`assets/models/trails/spirit-looks.rbxmx`). The whole-skin previews here
+also hold several growable editable meshes; the client has room for about seven, so `preview.py phantom` can fail
+with "No editable mesh memory" in a room with bots.

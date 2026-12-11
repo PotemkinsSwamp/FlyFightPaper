@@ -359,13 +359,14 @@ end
  end
 end
 
-local function spirit(folder,anchor,preview,wisp)
+-- looks: Assets.TrailSpirit, one finished SurfaceAppearance a layer (assets/models/trails/spirit-looks.rbxmx). A game
+-- script may not set a SurfaceAppearance's pictures (found in Play 2026-12-10: every flight drew the plain mist).
+local function spirit(folder,anchor,preview,wisp,looks)
  local clock,path,travel,scale=0,nil,0,1
- local p={field=Content.fromUri("rbxassetid://119036538052338"),outer=Content.fromUri("rbxassetid://113015974809824")}
  local N,M,LENGTH=60,9,38
  local layers={}
  local meshes={}
-local function volume(name,opacity,emission)
+local function volume(name,opacity)
  local mesh=assert(assets:CreateEditableMesh(),"No editable mesh memory for "..name)
  table.insert(meshes,mesh)
  local rows={}
@@ -394,22 +395,16 @@ local function volume(name,opacity,emission)
  if not folder.Parent then o:Destroy() error("closed") end
  o.Name=name o.Anchored=true o.CanCollide=false o.CanTouch=false o.CanQuery=false o.CastShadow=false
  o.DoubleSided=true o.Color=white o.Transparency=1
- local surface=Instance.new("SurfaceAppearance")
- surface.AlphaMode=Enum.AlphaMode.Transparency
- local texture=(name=="Vapour" or name=="Countercurl") and p.outer or p.field
- surface.ColorMapContent=texture
- surface.EmissiveMaskContent=texture
- surface.EmissiveStrength=emission
- if name=="Curl" then surface.Color=Color3.fromRGB(72,174,162) end
- surface.Parent=o o.Parent=folder
+ assert(looks,"no TrailSpirit looks")[name]:Clone().Parent=o
+ o.Parent=folder
  return {mesh=mesh,rows=rows,o=o,opacity=opacity}
 end
 
  local closed=false
  task.spawn(function()
   local ok,result=pcall(function()
-   return {volume("Spirit",.91,.83),volume("Curl",.64,.36),
-    volume("Countercurl",.43,.26),volume("Vapour",.34,.18)}
+   return {volume("Spirit",.91),volume("Curl",.64),
+    volume("Countercurl",.43),volume("Vapour",.34)}
   end)
   if ok and not closed then layers=result
   elseif not closed then warn("Spirit Wake using simple mist: "..tostring(result)) end
@@ -575,7 +570,7 @@ function Trails.step(s,now,frame)
   elseif kind=="shard_dust" and s.shapes.crystal_chip then
    s.draw=crystal(folder,anchor,preview,s.shapes.crystal_chip)
   elseif kind=="spirit_wake" and s.shapes.spirit_wisp then
-   s.draw,s.closeSpirit=spirit(folder,anchor,preview,s.shapes.spirit_wisp)
+   s.draw,s.closeSpirit=spirit(folder,anchor,preview,s.shapes.spirit_wisp,s.assets and s.assets:FindFirstChild("TrailSpirit"))
   end
   if not s.draw then anchor:Destroy() return end
   s.emitter=anchor

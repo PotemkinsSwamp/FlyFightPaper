@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<roblox version="4">
+<Item class="Folder"><Properties><string name="Name">TrailSpirit</string></Properties>
+<Item class="SurfaceAppearance"><Properties><string name="Name">Spirit</string><token name="AlphaMode">1</token><Content name="ColorMap"><url>rbxassetid://119036538052338</url></Content><Content name="EmissiveMaskContent"><uri>rbxassetid://119036538052338</uri></Content><float name="EmissiveStrength">0.83</float></Properties></Item>
+<Item class="SurfaceAppearance"><Properties><string name="Name">Curl</string><token name="AlphaMode">1</token><Content name="ColorMap"><url>rbxassetid://119036538052338</url></Content><Content name="EmissiveMaskContent"><uri>rbxassetid://119036538052338</uri></Content><float name="EmissiveStrength">0.36</float><Color3 name="Color"><R>0.282353</R><G>0.682353</G><B>0.635294</B></Color3></Properties></Item>
+<Item class="SurfaceAppearance"><Properties><string name="Name">Countercurl</string><token name="AlphaMode">1</token><Content name="ColorMap"><url>rbxassetid://113015974809824</url></Content><Content name="EmissiveMaskContent"><uri>rbxassetid://113015974809824</uri></Content><float name="EmissiveStrength">0.26</float></Properties></Item>
+<Item class="SurfaceAppearance"><Properties><string name="Name">Vapour</string><token name="AlphaMode">1</token><Content name="ColorMap"><url>rbxassetid://113015974809824</url></Content><Content name="EmissiveMaskContent"><uri>rbxassetid://113015974809824</uri></Content><float name="EmissiveStrength">0.18</float></Properties></Item>
+</Item>
+</roblox>

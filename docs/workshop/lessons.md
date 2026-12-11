@@ -1499,6 +1499,25 @@ Back to [HOME](../HOME.md)
 - **A flat card in Blender needs Object coordinates** for a round fading patch (Generated gives nothing on a flat quad),
   and Eevee's "Shadow buffer full" lines are harmless: send the output to a log and read only the last lines.
 
+- **A look approved in a tool-run preview may be one the game cannot draw (2026-12-10, Spirit Wake).** Codex's live
+  preview ran through `execute_luau`, which has plugin rights; the port into `MythicalTrailEffects` set
+  `SurfaceAppearance.ColorMapContent` from a game script, which is refused ("lacking capability Plugin"), and its
+  `pcall` quietly drew the fallback: a lime ball in a dark green ball, repeated (Alan: "really poor ... just a bunch of
+  continuous puffs"). Looks with pictures are made ahead and cloned (`assets/models/trails/spirit-looks.rbxmx`, as
+  `tools/art/skin_looks.py` does for skins). After porting a previewed effect, fly it in the real game and read the
+  output for its fallback warning before calling it done. For live editing use
+  `.planning/skins/trails/mythical-review/live/hot.py`: it swaps the game's own code, run with a game script's rights.
+- **The client holds about seven growable editable meshes (measured 2026-12-10 in Studio Play: 7 from
+  `CreateEditableMesh()`, about 76 MB of editable memory in all; 3000+ small fixed-size ones fit, 95 fixed copies of one
+  Spirit Wake layer).** Spirit Wake takes four, Tie-Dye, the doodle outlines and Rocket Smoke take more, so in a room of
+  bots a later trail or a skin's cloth can get none and draw its fallback ("No editable memory for cloth"). Not fixed
+  yet: build, then swap for a fixed-size copy (`CreateEditableMeshAsync(Content.fromObject(mesh), {FixedSize=true})`;
+  vertex ids and positions carry over, UV and colour ids do not: read them back per face), as `AccessoryPrint` does.
+- **A second session may own the running Play (2026-12-10).** A Play that was already running was a side session's
+  test, not Alan's; list the sessions before touching a Play you did not start. A batch of jobs from another project
+  (14 `luau.exe`, all 16 cores) left the Play client 30 to 90 s behind its server: check `Get-Process luau` and the
+  frame rate before judging anything on screen.
+
 ## Scripted Play tests (2026-11-16, the skins and trails check)
 - **A client module `require`d from the Studio link is a second copy with its own state** (2026-11-30, ranks): calling
   `Loading.town(...)` from `execute_luau` showed a fresh loading screen that never heard the town was ready, so Play
