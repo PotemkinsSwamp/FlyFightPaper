@@ -20,6 +20,15 @@ pictures). Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3)
 - **Sound:** the guns fire with a classic old gun click; **the oof plays when you fold someone** (Alan's pick C). Roblox brought the original "oof" back in July 2025 as its own
   "Official OOF Sound Effect" on the Creator Store, free for any game (to confirm the asset before use).
 
+- **The look (Alan, 2026-12-10): "Noob Blade".** The classic Linked Sword is the craft (dark blade with a glowing
+  edge as the nose, the gold crossguard swept back as studded wings, the glowing pommel as the engine, pink Sparkles
+  trail) with the classic noob on it (`.planning/secret-skins/idea-4-noob-blade.png`). Earlier tries with props stuck
+  on a plane shape were turned down: one idea must make the whole shape, like the Mythicals.
+- **The noob moves between two poses:** flying normally he hangs on to the pommel for dear life, body flapping
+  behind; when an enemy has shot at him in the last 2 seconds (trigger A) he pulls himself up, turns to sit facing
+  backwards and waves at the chaser; a few seconds after the chase ends he flips back. The hit area never changes.
+  The hangar cycles both poses.
+
 ## Open
 1. The skin's look: three directions in pictures first (`.planning/secret-skins/prompt-look.txt`).
 2. The goal list and how it is shown; how the capsule arrives on the desk; the cheeky line's wording.
