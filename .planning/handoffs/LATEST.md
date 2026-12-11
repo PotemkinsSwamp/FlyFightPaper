@@ -6,11 +6,11 @@
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-09-1620-beta-lane-bot-skill-built-room-life-pass-1-approved.md)
+[Current beta handoff](handoff-2026-12-10-2125-beta-lane-shop-live-noob-blade-picked.md)
 
-START HERE: Goal: a public beta that can reach the charts and go well. Built and seen by Alan: bots at the players' skill (a saved pilot rating from every fight; bots a little below the room's average; "we can move on") and room life pass 1 (kids never still; "looks good"). Next: room life pass 2 (doodling, drawing, reactions), on Alan's go; done when he has looked in his own Play. Then the store page. Holds: any new mechanic or number, uploads, place saves, sales, publish, going public, the screen while he is at the PC.
+START HERE: The shop is live (v1661, Alan's test buy worked). The beta tester reward is chosen: a time capsule holding the "Noob Blade" (classic Linked Sword craft, the noob hangs on, then turns and waves when shot at). Next (on Fable): build the sword-craft in Blender from `.planning/secret-skins/idea-4-noob-blade.png`; after Alan's OK, the skin's own gun per weapon. Ask Alan about his second join (the first took 72 s). Holds: uploads, place saves, publish, new mechanics or numbers, the shop, the screen while he is at the PC.
 
-Previous: [handoff-2026-12-08-0218-beta-lane-combo-chain-built-next-bots-skill-note.md](handoff-2026-12-08-0218-beta-lane-combo-chain-built-next-bots-skill-note.md)
+Previous: [handoff-2026-12-09-1620-beta-lane-bot-skill-built-room-life-pass-1-approved.md](handoff-2026-12-09-1620-beta-lane-bot-skill-built-room-life-pass-1-approved.md)
 
 [Current skins handoff](handoff-2026-12-10-1955-skins-lane-crystal-jet-phantom-guns-on-trail-and-launch-reports.md)
 

@@ -1,0 +1,22 @@
+# Beta tester reward: a time capsule holding the Noob Blade
+
+**Decided:** 2026-12-10 (Alan)  
+**Status:** decided; the Blender build is next, then the skin's own guns
+
+## Decision
+- **Time capsule**, earned in the beta by a few simple goals chosen from what the beta must measure (never buying);
+  it opens at launch. A new **Secret** rarity above Mythical, never sold; unowned Secret skins show only a blacked-out
+  silhouette with a cheeky line or a riddle.
+- **The skin is the "Noob Blade"** (`.planning/secret-skins/idea-4-noob-blade.png`): the classic Linked Sword as the
+  craft (blade nose with a glowing edge, gold crossguard wings with Roblox studs, glowing pommel, pink Sparkles) with
+  the classic noob on it. He hangs on close up the handle; when shot at in the last 2 seconds he turns round and
+  waves at the chaser, then flips back. The hit area never changes.
+- **Sound:** a classic gun click on firing; Roblox's official oof when you fold someone.
+- **Guns:** each weapon gets its 2008 version (list on the [plan](../plan/BETA-TESTER-REWARD-PLAN.md)).
+- **Order:** the Blender model first; once Alan OKs it, the game learns to give this skin a gun per weapon.
+
+## Why
+Alan turned down every design that stuck 2008 props onto a plane shape ("we just threw all the ideas at the wall"):
+like the Mythicals, one idea must make the whole shape. The noob's turn-and-wave makes the chase view the funny one.
+
+Back to [decisions](README.md)

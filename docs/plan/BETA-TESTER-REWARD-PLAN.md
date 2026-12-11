@@ -1,7 +1,7 @@
 # Beta tester reward plan
 
-**Status:** idea being shaped with Alan (2026-12-10). The settled parts are below; the skin's look is next (concept
-pictures). Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backlog](RELEASE-BACKLOG.md) J2-J3.
+**Status:** look chosen 2026-12-10 ([decision](../decisions/2026-12-10-beta-tester-reward-noob-blade.md)); the Blender build is next.
+Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backlog](RELEASE-BACKLOG.md) J2-J3.
 
 ## Settled (Alan, 2026-12-10)
 - **A time capsule.** Earned in the beta, it cannot be opened until launch. At launch it opens and gives the skin.
@@ -33,7 +33,8 @@ pictures). Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3)
   `idea-4-noob-blade.png` (not the pose sheet, whose crossguard drifted shorter); the poses from the pose sheet.
 
 ## Open
-1. The skin's look: three directions in pictures first (`.planning/secret-skins/prompt-look.txt`).
+1. The skin's own gun per weapon: the game already swaps a skin's guns, but by weight (three models, light / medium /
+   heavy; [planes and hangar](../systems/planes-and-hangar.md)); this skin needs one per weapon, and its own shots.
 2. The goal list and how it is shown; how the capsule arrives on the desk; the cheeky line's wording.
 3. How it is recorded: a "Beta Tester" badge (free, on the player's Roblox profile; a full game can read it at join,
    checked in Roblox's docs) plus a mark in the save.
