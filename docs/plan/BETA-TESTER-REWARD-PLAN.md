@@ -46,13 +46,14 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   2008 roblox sword".** The colour target is now the real sword's own colours (`.planning/secret-skins/refs/ref-4-sword.jpg`,
   a Studio render of it), not the concept picture's shiny gold.
 
-- **The recolour (2026-12-10, waiting on Alan's look):** plain paint with no metal, measured against the real sword
+- **The recolour (2026-12-10; Alan OK'd the colours):** plain paint with no metal, measured against the real sword
   (dark / middle / light of each part): yellow guard with soft orange-brown streaks, a red-brown blade fading to
   blue-black edges, a dark grip with a thin light line in each groove. Shown beside the real sword from the same
-  angle, with and without the glowing edges and pommel (the real sword has none; the concept has them):
+  angle:
   `.planning/secret-skins/noob-blade-colours-for-alan.jpg`. The paint is made in Blender's material, so it still has
   to be baked into the one 1024 picture for Roblox. Also fixed: the blade's root no longer shows through the guard
-  (top or underneath). Open for Alan: the colours, and whether the glow stays.
+  (top or underneath). **The glow stays but subtle** (Alan: it was "way too strong"): a thin, half see-through pale
+  edge and pommel light with a faint halo (`GLOW` in `build.py`); waiting on his look at the subtle version.
 
 ## Open
 1. The skin's own gun per weapon: the game already swaps a skin's guns, but by weight (three models, light / medium /

@@ -18,6 +18,8 @@
 - **The Blender model's shape is OK; the colours follow the real 2008 sword (Alan, 2026-12-10):** "only the color needs
   to change to look like the classic 2008 roblox sword". The colour reference is the Studio render of the real sword
   (`.planning/secret-skins/refs/ref-4-sword.jpg`), not the concept picture's shiny gold.
+- **Colours OK; the glow stays but subtle** (Alan, 2026-12-10, on the sheet beside the real sword): the real sword's
+  plain paint is right; the glowing edges and pommel were "way too strong", so they are a thin pale light now.
 
 ## Why
 Alan turned down every design that stuck 2008 props onto a plane shape ("we just threw all the ideas at the wall"):

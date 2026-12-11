@@ -1,6 +1,6 @@
 """The sheet for judging a round's colours: the real 2008 sword beside the model from the same angle, then the game's views.
 
-    python show.py ROUND [OUT.jpg]      (ROUND/noglow holds the same build made with --noglow)
+    python show.py ROUND [OUT.jpg]
 """
 import os, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
@@ -11,13 +11,13 @@ F = lambda n, b=True: ImageFont.truetype("C:/Windows/Fonts/segoeui%s.ttf" % ("b"
 real = Image.open(".planning/secret-skins/refs/ref-4-sword.jpg").convert("RGB")
 
 
-def view(name, folder=rd):
-    """A render on the sky, with a soft warm halo round the glow pieces (when the round has them)."""
-    m = Image.open(os.path.join(folder, "view-%s.png" % name)).convert("RGBA"); base = Image.new("RGBA", m.size, SKY + (255,)); base.alpha_composite(m)
-    base = base.convert("RGB"); g = os.path.join(folder, "glow-%s.png" % name)
+def view(name):
+    """A render on the sky, with a faint warm halo round the glow pieces (subtle: Alan, 2026-12-10)."""
+    m = Image.open(os.path.join(rd, "view-%s.png" % name)).convert("RGBA"); base = Image.new("RGBA", m.size, SKY + (255,)); base.alpha_composite(m)
+    base = base.convert("RGB"); g = os.path.join(rd, "glow-%s.png" % name)
     if os.path.exists(g):
         a = Image.open(g).convert("RGBA").getchannel("A")
-        for radius, tint, gain in ((6, (255, 242, 205), 1.0), (22, (255, 210, 125), 1.0), (60, (255, 185, 95), 0.6)):
+        for radius, tint, gain in ((12, (255, 226, 170), 0.5),):
             halo = a.filter(ImageFilter.GaussianBlur(radius)).point(lambda v: min(255, int(v * gain * 1.6)))
             base = ImageChops.screen(base, Image.merge("RGB", [halo.point(lambda v, c=c: v * c // 255) for c in tint]))
     return base
@@ -26,10 +26,9 @@ def view(name, folder=rd):
 def fit(im, h): return im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
 
 
-ng = os.path.join(rd, "noglow")
-rows = [[("The real 2008 sword", fit(real, 1000)), ("The model, same angle", fit(view("from_tip"), 1000)), ("Same, without the glow", fit(view("from_tip", ng), 1000))],
-        [("From the chase camera", fit(view("chase"), 760)), ("Chase camera, without the glow", fit(view("chase", ng), 760))],
-        [("The concept picture's camera", fit(view("three_quarter"), 760)), ("From underneath (lit from below to show the paint)", fit(view("under"), 760))]]
+rows = [[("The real 2008 sword", fit(real, 1000)), ("The model, same angle", fit(view("from_tip"), 1000))],
+        [("From the chase camera", fit(view("chase"), 760)), ("The concept picture's camera", fit(view("three_quarter"), 760))],
+        [("From underneath (lit from below to show the paint)", fit(view("under"), 760))]]
 M, T = 30, 56
 W = M + max(sum(im.width + M for _, im in r) for r in rows); H = M + sum(T + max(im.height for _, im in r) + M for r in rows)
 page = Image.new("RGB", (W, H), PAPER); dr = ImageDraw.Draw(page); y = M

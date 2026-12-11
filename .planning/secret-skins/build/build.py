@@ -1,6 +1,6 @@
 """Noob Blade sword-craft, built from the numbers read off idea-4-noob-blade.png (map.json beside this file).
 
-    blender -b --python build.py -- ROUND_FOLDER [--only blade|guard|horns|handle] [--noob] [--noglow] [--views three_quarter,rear,chase,under,from_tip]
+    blender -b --python build.py -- ROUND_FOLDER [--only blade|guard|horns|handle] [--noob] [--views three_quarter,rear,chase,under,from_tip]
 
 Shape from the concept; colours from the real 2008 sword (refs/ref-4-sword.jpg): plain paint, no metal, soft smudges.
 
@@ -16,7 +16,7 @@ from mathutils import Vector, Matrix
 argv = sys.argv[sys.argv.index("--") + 1:]
 ROUND = os.path.abspath(argv[0]); os.makedirs(ROUND, exist_ok=True)
 opt = lambda k, d=None: argv[argv.index(k) + 1] if k in argv else d
-ONLY, NOOB, GLOW, VIEWS = opt("--only"), "--noob" in argv, "--noglow" not in argv, opt("--views", "three_quarter,rear").split(",")
+ONLY, NOOB, VIEWS = opt("--only"), "--noob" in argv, opt("--views", "three_quarter,rear").split(",")
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAP = json.load(open(os.path.join(HERE, "map.json"), encoding="utf-8"))
 S_PX = 1542.0                                    # one unit in three_quarter pixels (cards are in these)
@@ -35,7 +35,7 @@ HANDLE = dict(collar=[(-0.02, 0.03), (-0.062, 0.054), (-0.105, 0.054)], grip_sta
               pommel=[(0.004, 0.042), (-0.022, 0.072), (-0.075, 0.072), (-0.115, 0.046)], glow=(0.043, 0.011))   # pommel: from the grip's end
 # Measured on ref-4-sword.jpg (dark / mid / light): yellow 146,97,9 / 189,139,9 / 251,208,11; grip 61,56,53 / 167,158,145;
 # blade 34,37,42 / 60,55,49 / 91,81,65.
-COL = dict(yellow=(255, 214, 12), blade=(90, 68, 58), blade_edge=(36, 39, 46), grip=(72, 68, 58), grip_ring=(172, 164, 152), glow=(255, 246, 225),
+COL = dict(yellow=(255, 214, 12), blade=(90, 68, 58), blade_edge=(36, 39, 46), grip=(72, 68, 58), grip_ring=(172, 164, 152), glow=(255, 232, 186),
            noob_yellow=(245, 205, 48), noob_blue=(13, 105, 172), noob_green=(164, 189, 71))
 
 lerp = lambda a, b, k: a + (b - a) * max(0.0, min(1.0, k))
@@ -191,6 +191,7 @@ def noob(parts):
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; MATS = {}
 srgb = lambda c: ((c / 255 + 0.055) / 1.055) ** 2.4 if c / 255 > 0.04045 else c / 255 / 12.92
+GLOW = (1.6, 0.45)                                # strength, how solid. Alan, 2026-12-10: the glow is subtle (it was 6, fully solid)
 SMUDGE = dict(yellow=((160, 90, 6), (1.7, 3.4, 3.4), (0.3, 0.74)), blade=((48, 45, 45), (5.5, 1.6, 5.5), (0.38, 0.7)))   # second colour, blotch size on X/Y/Z (small = stretched that way), how much
 for name, rgb in COL.items():
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
@@ -216,14 +217,14 @@ for name, rgb in COL.items():
             rp2, mx2 = nt.nodes.new("ShaderNodeValToRGB"), nt.nodes.new("ShaderNodeMix"); rp2.color_ramp.elements[0].position = 0.3; rp2.color_ramp.elements[1].position = 0.85
             mx2.data_type = "RGBA"; mx2.inputs[7].default_value = [srgb(c) for c in COL["blade_edge"]] + [1]
             for a, c in [(across, rp2.inputs["Fac"]), (rp2.outputs["Color"], mx2.inputs[0]), (mx.outputs[2], mx2.inputs[6]), (mx2.outputs[2], b.inputs["Base Color"])]: nt.links.new(a, c)
-    if name == "glow": b.inputs["Emission Color"].default_value = lin; b.inputs["Emission Strength"].default_value = 6
+    if name == "glow": b.inputs["Emission Color"].default_value = lin; b.inputs["Emission Strength"].default_value = GLOW[0]; b.inputs["Alpha"].default_value = GLOW[1]; b.inputs["Base Color"].default_value = (0, 0, 0, 1)
     MATS[name] = m
 
 PIECES = {}                                       # map id -> objects
 def add(pid, name, shape, mat): ob = make("p%02d_%s" % (pid, name), shape[0], shape[1], mat); PIECES.setdefault(pid, []).append(ob); return ob
 
 add(1, "blade", blade(), "blade")
-for s in (-1, 1): add(2, "edge", edge(s), "glow" if GLOW else "blade_edge")
+for s in (-1, 1): add(2, "edge", edge(s), "glow")
 soften(add(3, "guard_centre_and_wings", guard(), "yellow"), 9)
 for sgn in (1, -1): add(3, "boss", boss(sgn), "yellow")
 for x, y, face in stud_spots():
@@ -238,7 +239,7 @@ for i in range(3 * HANDLE["rings"]):             # the real grip: dark rings wit
 grip_end = grip_profile()[-1][0]; pommel = [(grip_end + y, r) for y, r in HANDLE["pommel"]]
 add(9, "pommel", lathe(pommel), "yellow")
 gy, gr = pommel[-1][0], HANDLE["glow"][0]
-add(10, "glow_face", lathe([(gy + 0.004, gr), (gy - 0.002, gr), (gy - HANDLE["glow"][1], gr * 0.45)]), "glow" if GLOW else "yellow")
+add(10, "glow_face", lathe([(gy + 0.004, gr), (gy - 0.002, gr), (gy - HANDLE["glow"][1], gr * 0.45)]), "glow")
 # Pieces 3 and 4 are one closed shell (centre block running into both wings): the map's wing slab is measured on it.
 PIECES[4] = PIECES[3][:1]
 
@@ -312,7 +313,7 @@ CAMS = {
 }
 for v in VIEWS:
     CAMS[v](); sc.render.filepath = os.path.join(ROUND, "view-%s%s.png" % (v, "-" + ONLY if ONLY else "")); bpy.ops.render.render(write_still=True)
-    if GLOW and not ONLY:                          # the glow pieces alone, everything else masking them: compose.py makes the halo from it
+    if not ONLY:                          # the glow pieces alone, everything else masking them: compose.py makes the halo from it
         solid = [o for o in sc.objects if o.type == "MESH" and o.data.materials[0].name != "glow"]
         for o in solid: o.is_holdout = True
         sc.cycles.samples = 8; sc.render.filepath = os.path.join(ROUND, "glow-%s.png" % v); bpy.ops.render.render(write_still=True); sc.cycles.samples = 48
