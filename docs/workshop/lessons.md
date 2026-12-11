@@ -1535,6 +1535,10 @@ Back to [HOME](../HOME.md)
   Tint the part (`Color` multiplies the mesh's own colours; the souls use 96, 240, 128) and judge faintness in
   flight, not on a render. An uploaded FBX's mesh came in mirrored front to back (the face built at -X looks along
   +X): read the facing off the mesh in Studio before writing the code that aims it.
+- **A piece drawn about one stud tall gets one outside review, then the game (the soul, 2026-12-10).** Two reviewers
+  on the Blender page (about 240,000 tokens) both asked for a rounder side profile; in flight the soul is 1.1 studs,
+  a third solid and always face-on, and Alan's notes were all about pace, swirl, size and faintness, none about the
+  shape. For a trail piece: one review for faults a player could see at that size, then judge it flying.
 - **A second session may own the running Play (2026-12-10).** A Play that was already running was a side session's
   test, not Alan's; list the sessions before touching a Play you did not start. A batch of jobs from another project
   (14 `luau.exe`, all 16 cores) left the Play client 30 to 90 s behind its server: check `Get-Process luau` and the

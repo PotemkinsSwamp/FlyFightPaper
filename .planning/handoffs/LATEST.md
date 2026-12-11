@@ -12,11 +12,11 @@ START HERE: The Noob Blade sword-craft is built in Blender and Alan OK'd its sha
 
 Previous: [handoff-2026-12-09-1620-beta-lane-bot-skill-built-room-life-pass-1-approved.md](handoff-2026-12-09-1620-beta-lane-bot-skill-built-room-life-pass-1-approved.md)
 
-[Current skins handoff](handoff-2026-12-10-2146-skins-lane-spirit-wake-plume-fixed-modeled-souls-next.md)
+[Current skins handoff](handoff-2026-12-10-2250-skins-lane-spirit-wake-souls-approved-trail-memory-fixed.md)
 
-START HERE (skins). Spirit Wake's real 3D plume draws in the game now (it drew green fallback puffs on every flight: a game script may not set the smoke's pictures; the looks are made ahead). Alan: "almost good ... souls are escaping"; his ruling: modeled 3D souls. First ask him for the place save (the open Studio holds the fix unsaved), then show a soul design before any build. Trails are worked out live now (`.planning/skins/trails/mythical-review/live/README.md`).
+START HERE (skins). Spirit Wake is done: modeled souls swirl round the plume, faces to the viewer (Alan: "It's right"). Trails no longer run out of editable-mesh room (fixed-size copies; a full room of twelve drew every trail). Place saved as version 1695, not published; tests 932 pass. Next: ask Alan about the red plane through the Phantom in team matches, then look. Holds: a place save, any upload, any new Robux product, publishing, each design.
 
-Previous (skins) [Crystal Jet and Phantom guns on](handoff-2026-12-10-1955-skins-lane-crystal-jet-phantom-guns-on-trail-and-launch-reports.md)
+Previous (skins) [Spirit Wake plume fixed](handoff-2026-12-10-2146-skins-lane-spirit-wake-plume-fixed-modeled-souls-next.md)
 
 Second-map lane (side session) -> handoff-2026-12-06-0212-second-map-lane-tripo-references-done.md
 ★ START HERE (second map): every lab piece has its route and all Tripo references are made (Tripo done, 3,720 credits left; Alan cancelling). Next: ask Alan the next step (how-it-works notes for fog, hamster and tubes, cradle, extinguisher, fans; or building). Holds: uploads, place saves, Studio, inserting store models, new mechanics, more Codex/Tripo spend.

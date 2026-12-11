@@ -58,3 +58,10 @@ desk, from the project root, with the Studio's id:
 every flight until the looks were made ahead (`assets/models/trails/spirit-looks.rbxmx`). The whole-skin previews here
 also hold several growable editable meshes; the client has room for about seven, so `preview.py phantom` can fail
 with "No editable mesh memory" in a room with bots.
+
+**More tools (2026-12-10, later).** `push_edit.py STUDIO_ID` puts the repo's trail scripts and trail config into the open
+place in Edit, as a Rojo sync would (unsaved; it makes `CompactMesh` if the place lacks it; add a file to its list when
+a new one is needed). `run_lua.py STUDIO_ID Server|Client FILE ...` runs script files in the Play in order, at no token
+cost. `join.lua` (Client) wears the Phantom with Spirit Wake and joins; `launch.lua` (Client) launches from the desk
+without the Return key. `room.lua` (Client, full room, no `solo.lua`) puts each trail in `_G.RoomTrails` on every plane
+for seven seconds and reports what drew, the warnings, and how many growable editable meshes are still free.
