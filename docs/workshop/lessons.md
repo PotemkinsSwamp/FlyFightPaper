@@ -1521,6 +1521,14 @@ Back to [HOME](../HOME.md)
   bots a later trail or a skin's cloth can get none and draw its fallback ("No editable memory for cloth"). Not fixed
   yet: build, then swap for a fixed-size copy (`CreateEditableMeshAsync(Content.fromObject(mesh), {FixedSize=true})`;
   vertex ids and positions carry over, UV and colour ids do not: read them back per face), as `AccessoryPrint` does.
+  A two-triangle test in Edit (2026-12-10, later) kept every id, UV and colour ids too, with no merging of equal
+  colours, and the fixed copy took `SetPosition`, `SetUV` and `SetColorAlpha`: so the swap may be three lines a
+  trail. Not proven in Play, where the first measurement was made.
+- **A pale mesh on a Neon part glows out to white (Spirit Wake's souls, 2026-12-10).** Blender vertex colours do
+  show on Neon (the dark eyes and mouth read), but a mint-white head with the part left white drew as a white blob.
+  Tint the part (`Color` multiplies the mesh's own colours; the souls use 96, 240, 128) and judge faintness in
+  flight, not on a render. An uploaded FBX's mesh came in mirrored front to back (the face built at -X looks along
+  +X): read the facing off the mesh in Studio before writing the code that aims it.
 - **A second session may own the running Play (2026-12-10).** A Play that was already running was a side session's
   test, not Alan's; list the sessions before touching a Play you did not start. A batch of jobs from another project
   (14 `luau.exe`, all 16 cores) left the Play client 30 to 90 s behind its server: check `Get-Process luau` and the

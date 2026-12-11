@@ -865,7 +865,13 @@
   that were kind of barely visible in there, and they were swirling around?" Two tries built from round shapes failed
   ("they are just a ball attached to an oval it looks horrible") and were removed.
   **Ruling: the souls are modeled 3D souls** (a small ghost made in Blender, drifting round the plume), chosen over
-  faint faces drawn into the smoke. Not built; the model's design and its upload each need his go.
+  faint faces drawn into the smoke.
+  **Built and approved the same night.** Of three designs (`.planning/skins/trails/souls/soul-choices.png`) the
+  right-hand one was built: round eyes, wide grin (the left one looked too much like the Scream film mask). First
+  flown escaping outward; his notes, watching it fly: "the spirits come out too fast and they should be swirling
+  around the plume like they are trapped in a vortex"; "their faces should still be facing the player's pov";
+  "a little too large and should be more transparent". With those in (one new soul every 0.6 s, circling the
+  plume, faces to the viewer, 1.1 studs tall, a third solid) he said "It's right".
 - **How trails are worked out from now on (Alan, 2026-12-10):** the plane flies a rectangle that hits nothing, with no
   bots and endless lift; he watches, presses J for the player, follower and side views, and gives notes while the
   trail is changed with the game still running; "once I say it's good, you just replicate what I see and put it into
