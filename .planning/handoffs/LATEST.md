@@ -6,9 +6,9 @@
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-10-2125-beta-lane-shop-live-noob-blade-picked.md)
+[Current beta handoff](handoff-2026-12-10-2211-beta-lane-noob-blade-shape-ok-recolour-next.md)
 
-START HERE: The shop is live (v1661, Alan's test buy worked). The beta tester reward is chosen: a time capsule holding the "Noob Blade" (classic Linked Sword craft, the noob hangs on, then turns and waves when shot at). Next (on Fable): build the sword-craft in Blender from `.planning/secret-skins/idea-4-noob-blade.png`; after Alan's OK, the skin's own gun per weapon. Ask Alan about his second join (the first took 72 s). Holds: uploads, place saves, publish, new mechanics or numbers, the shop, the screen while he is at the PC.
+START HERE: The Noob Blade sword-craft is built in Blender and Alan OK'd its shape; "only the color needs to change to look like the classic 2008 roblox sword". Next: recolour it to the real sword (`.planning/secret-skins/refs/ref-4-sword.jpg`) and show it beside that render. Then one Roblox-ready mesh, the real noob, the gun per weapon (how-it-works note first). Holds: uploads, place saves, publish, new mechanics or numbers, the shop, the screen while he is at the PC.
 
 Previous: [handoff-2026-12-09-1620-beta-lane-bot-skill-built-room-life-pass-1-approved.md](handoff-2026-12-09-1620-beta-lane-bot-skill-built-room-life-pass-1-approved.md)
 
