@@ -225,16 +225,27 @@ local function star(parent)
  return b
 end
 
+ -- The hangar's window draws no BillboardGuis, so there the mist and glitter are thin parts with the same pictures on
+ -- their fronts, turned to the window's camera (Alan 2026-12-11: its stand-in of plain balls "does not really
+ -- represent what it looks like in game").
+ local function card(texture)
+  local o=visual(folder)
+  o.Size=V(1,1,.02)
+  local d=Instance.new("Decal")
+  d.Face=Enum.NormalId.Front d.Texture="rbxasset://textures/particles/"..texture d.Transparency=1 d.Parent=o
+  return {o=o,d=d}
+ end
  local mist={}
  local distance=0
- while not preview and distance<105 do
+ while distance<(if preview then 38 else 105) do
   local row={d=distance}
   for k=1,5 do
+   if preview then row[k]=card("smoke_main.dds") continue end
    local b=billboard(anchor)
    row[k]={b=b,i=image(b,"smoke_main.dds")}
   end
   table.insert(mist,row)
-  distance+=distance<18 and .30 or .85
+  distance+=if preview then (distance<18 and .5 or 1.2) else (distance<18 and .30 or .85)
  end
  local chips={}
  for i=1,(if preview then 36 else 120) do
@@ -243,7 +254,8 @@ end
   chips[i]={o=o,size=chip.unit*.90}
  end
  local glitter={}
- for i=1,(if preview then 0 else 140) do
+ for i=1,(if preview then 70 else 140) do
+  if preview then glitter[i]={card=card("sparkles_main.dds"),star=i%5==0 and card("sparkles_main.dds") or nil} continue end
   local b=billboard(anchor)
   glitter[i]={b=b,i=image(b,"smoke_main.dds"),star=i%5==0 and star(anchor) or nil}
  end
@@ -309,6 +321,57 @@ local function aura()
   end
  end
 end
+-- aura() for the hangar's window: the same curves and colours on the cards. GLINT: the glitter drawn bigger, or it
+-- is a pixel at the page's size.
+local GLINT,BODY,CHIP=4.5,3,1.7
+local function auraCards(eye)
+ for _,row in mist do
+  local d=row.d
+  local cf,age=path(d)
+  local fade=cf and (1-smooth((age-.58)/.42)) or 0
+  for k=1,5 do
+   local c=row[k]
+   if fade<.01 then c.d.Transparency=1 continue end
+   local core,outer=k==1,k>3
+   local offset,color,wide,a=helix(d,k%2)
+   if core then offset=Vector3.zero color=tint(d) end
+   local pos=cf:PointToWorldSpace(offset*scale)
+   pos+=(pos-eye).Unit*(core and 1.8 or .72)*scale
+   local width=(core and 2.65 or outer and 2.12 or 1.06)*wide*(d>18 and 1.22 or 1)*scale*1.25
+   c.o.Size=V(width,width,.02)
+   c.o.CFrame=CFrame.lookAt(pos,eye)*A(0,0,a*.29)
+   c.d.Color3=color
+   c.d.Transparency=1-math.min(1,fade*BODY*(core and .10 or outer and .18 or .60)*(d>18 and 1.7 or 1))
+  end
+ end
+ for j,v in glitter do
+  local d=(j*.346+clock*(8.8+(j%5)*.56))%24
+  local cf=path(d)
+  local pulse=.24+.76*(.5+.5*math.sin(j*31+clock*(4+j%5)))^3
+  pulse*=smooth(d/.55)*(1-smooth((d-20)/4))
+  local on=cf~=nil and pulse>.02
+  v.card.d.Transparency=1
+  if v.star then v.star.d.Transparency=1 end
+  if on then
+   local offset,color,wide,a=helix(d,j%2)
+   local angle=j*2.4+a
+   local scatter=V(math.cos(angle),math.sin(angle),0)*wide*(.06+.36*((j*37)%101)/100)
+   local pos=cf:PointToWorldSpace((offset+scatter)*scale)
+   pos+=(eye-pos).Unit*.36*scale
+   local w=(.085+.135*pulse)*scale*GLINT
+   v.card.o.Size=V(w,w,.02)
+   v.card.o.CFrame=CFrame.lookAt(pos,eye)
+   v.card.d.Color3=color:Lerp(white,.86)
+   v.card.d.Transparency=1-math.sqrt(pulse)
+   if v.star and pulse>.40 then
+    local span=.24*pulse*scale*GLINT*1.6
+    v.star.o.Size=V(span,span,.02)
+    v.star.o.CFrame=CFrame.lookAt(pos,eye)
+    v.star.d.Transparency=0
+   end
+  end
+ end
+end
 local function fragments()
  -- Keep about 17 chips in the first 15 studs regardless of flight speed.
  local newest=math.floor(travel/.86)
@@ -331,7 +394,7 @@ local function fragments()
    local pos=V(r*math.cos(t),r*.74*math.sin(t)-.32*age*age,0)
    local spin=v.spin*age
    v.o.CFrame=cf*C(pos*scale)*A(v.a+spin,1.7*v.a+spin*.82,v.a*.47-spin*.5)
-   v.o.Size=v.size*scale*v.scale*(.56+.44*fade)
+   v.o.Size=v.size*scale*v.scale*(.56+.44*fade)*(if preview then CHIP else 1)
    v.o.Transparency=1-fade
    if d<15 then count+=1 end
   else v.o.Transparency=1 end
@@ -339,24 +402,9 @@ local function fragments()
  return count
 end
 
- local draw,finish=pool(folder)
- return function(t,sample,width,dt,now,dist)
+ return function(t,sample,width,dt,now,dist,eye)
   clock,path,scale,travel=t,sample,width,dist
-  if preview then
-   for j=1,64 do
-    local d=j*.55
-    local cf=path(d)
-    if not cf then continue end
-    for side=0,1 do
-     local offset,col,w=helix(d,side)
-     local fade=smooth((d-20)/15)
-     draw(cf*C(offset*scale),Vector3.one*1.5*w*scale,col,.52+.48*fade,true)
-     local sparkle=math.sin(j*31+t*6)^4
-     draw(cf*C((offset+V(math.sin(j),math.cos(j),0)*.6)*scale),Vector3.one*.13*scale,white,math.max(fade,1-sparkle),true)
-    end
-   end
-   finish()
-  else aura() end
+  if preview then auraCards((eye or workspace.CurrentCamera.CFrame).Position) else aura() end
   fragments()
  end
 end
@@ -505,6 +553,10 @@ end
 -- it, head first round the circle; now and then it strains outward and is pulled back in. The mesh
 -- (meshes.spirit_soul) looks along +X with its crown at +Y and its tail behind and below.
 local SOULS,SOUL_EVERY,SOUL_SLIDE,SOUL_TURNS,SOUL_TALL,SOUL_OPACITY=8,.6,7.5,.75,1.1,.32
+-- In the hangar's window a soul is drawn bigger and less see-through, or it cannot be made out at the page's size
+-- (Alan 2026-12-11: "you can't see the spirits"); `eye` is that window's camera.
+local SOUL_SHOW,SOUL_SOLID=if preview then 1.5 else 1,if preview then 2 else 1
+local eye
 local souls={}
 if soul then
  for i=1,SOULS do
@@ -530,21 +582,50 @@ local function escape()
    local pos=offset+out*(width*(1.15+.55*strain)+.25)
    local crown=(V(-math.sin(angle),math.cos(angle),0)*way+out*(.15+.6*strain)).Unit
    -- Alan: "their faces should still be facing the player's pov": each face turns to whoever is watching.
-   local look=cf:PointToObjectSpace(workspace.CurrentCamera.CFrame.Position)-pos*scale
+   local look=cf:PointToObjectSpace((eye or workspace.CurrentCamera.CFrame).Position)-pos*scale
    local face=look-crown*look:Dot(crown)
    face=if face.Magnitude>.01 then face.Unit else out
    local fade=smooth((d-1.5)/3)*(1-smooth((d-22)/14))
    o.CFrame=cf*CFrame.fromMatrix(pos*scale,face,crown)
-   o.Size=soul.unit*SOUL_TALL*scale*(.45+.55*smooth(d/8))
-   o.Transparency=1-SOUL_OPACITY*fade
+   o.Size=soul.unit*SOUL_TALL*SOUL_SHOW*scale*(.45+.55*smooth(d/8))
+   o.Transparency=1-math.min(1,SOUL_OPACITY*SOUL_SOLID)*fade
   else o.Transparency=1 end
  end
 end
-
+-- The hangar's window draws no glow, lights or BillboardGuis, and the plume came out thin and grey there: a row of
+-- soft green pictures down the plume stands in for the wisps' halos.
+local glows={}
+if preview then
+ for i=1,44 do
+  local o=visual(folder)
+  o.Size=V(1,1,.02)
+  local d=Instance.new("Decal")
+  d.Face=Enum.NormalId.Front d.Texture="rbxasset://textures/particles/smoke_main.dds" d.Transparency=1 d.Parent=o
+  glows[i]={o=o,d=d}
+ end
+end
+local function halo()
+ local at=eye.Position
+ for i,g in glows do
+  local d=1+(i-1)*.62
+  local cf=path(d)
+  if not cf then g.d.Transparency=1 continue end
+  local offset=bend(d)
+  local width=(.29+.71*smooth(d/5.4))*(1-.79*smooth((d-16)/22))
+  local fade=smooth(d/1.9)*(1-smooth((d-14)/24))
+  local pos=cf:PointToWorldSpace(offset*scale)
+  pos+=(pos-at).Unit*.8*scale
+  local w=2.4*width*scale
+  g.o.Size=V(w,w,.02)
+  g.o.CFrame=CFrame.lookAt(pos,at)*A(0,0,i*2.4+clock*.4)
+  g.d.Color3=rgb(99,253,54):Lerp(rgb(18,150,84),smooth(d/20))
+  g.d.Transparency=1-.5*fade
+ end
+end
 
  local draw,finish=pool(folder)
- return function(t,sample,width,dt,now,dist)
-  clock,path,scale,travel=t,sample,width,dist
+ return function(t,sample,width,dt,now,dist,camera)
+  clock,path,scale,travel,eye=t,sample,width,dist,camera
   if #layers>0 then wake(now)
   else
    for i=1,55 do
@@ -561,6 +642,7 @@ end
   finish()
   drift()
   escape()
+  if preview and eye then halo() end
  end,function()
   closed=true
   for _,mesh in meshes do mesh:Destroy() end
@@ -606,7 +688,8 @@ function Trails.step(s,now,frame)
   local folder=s.anchor
   local kind=s.kind
   s.displayRange=if kind=="spirit_wake" or kind=="shard_dust" then 38 else 100
-  s.displayScale=if preview then math.min(1,preview*.65/s.displayRange) else 1
+  -- (Shard Dust and Spirit Wake fade out over their last third, so their run is stretched to fill the page's.)
+  s.displayScale=if preview then math.min(1,preview*(if s.displayRange==38 then 1.12 else .65)/s.displayRange) else 1
   s.sample=function(d,timed) return sample(s,d,timed) end
   local anchor=visual(folder)
   anchor.Size=Vector3.one*.01
@@ -625,8 +708,8 @@ function Trails.step(s,now,frame)
  local elapsed=now-s.start
  local dist=if preview then 38+elapsed*14 else s.history[#s.history].distance
  -- Compress the path to fit the card, but keep individual objects legible.
- local width=if preview then math.clamp(s.displayScale*4,.48,.75) else 1
- s.draw(elapsed,s.sample,width,dt,frame,dist)
+ local width=if preview then math.clamp(s.displayScale*4,.48,if s.kind=="spirit_wake" then 1 else .75) else 1
+ s.draw(elapsed,s.sample,width,dt,frame,dist,s.previewEye)
 end
 
 return Trails

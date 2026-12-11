@@ -30,4 +30,4 @@ After listening to the candidates the same day: **"2, 1, 2"**: the Crane's soft 
 
 ## Still to check
 
-His two pitch numbers for medium and heavy guns (the two Dev rows stay until then). The two trail pictures are not yet looked at. Claude heard nothing: the sounds were checked in a muted Play by their numbers only (right recording, start, fade, length; tests 932 pass), and the picks were written in without another Play run.
+His two pitch numbers for medium and heavy guns (the two Dev rows stay until then). The two trail pictures were rebuilt the same day ([planes and hangar](../systems/planes-and-hangar.md), `HangarTrailPreview.luau` row) and wait for his look. Claude heard nothing: the sounds were checked in a muted Play by their numbers only (right recording, start, fade, length; tests 932 pass), and the picks were written in without another Play run.

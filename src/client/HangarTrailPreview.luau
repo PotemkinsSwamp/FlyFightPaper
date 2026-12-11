@@ -39,7 +39,10 @@ function Preview.new(world, plane, id, paper)
 	local folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "TrailPreview", world
 	folder:SetAttribute("Trail", id)
-	local length = math.min(Config.hangar_length, math.max(10, size.Z * 1.06))
+	-- Shard Dust and Spirit Wake are long, slow wakes: squeezed into one plane length they were a stub (Alan
+	-- 2026-12-11: "too short ... you can't see the spirits"), so theirs runs longer down the page.
+	local run = if trail.effect == "shard_dust" or trail.effect == "spirit_wake" then 1.8 else 1.06
+	local length = math.min(Config.hangar_length, math.max(10, size.Z * run))
 	local self = setmetatable({
 		tail = tail, length = length, speed = length / Config.life, id = id,
 		frame = CFrame.new(tail) * baseFrame.Rotation,
@@ -234,7 +237,10 @@ function Preview:step(dt, camera)
 	self.clock += math.min(self.elapsed, 0.1)
 	self.elapsed = 0
 	local now = self.clock
-	if self.effect then Legendary.step(self.effect, now, self.frame, 1, camera.CFrame.Position) end
+	if self.effect then
+		self.effect.previewEye = camera.CFrame -- (the window's own camera: MythicalTrailEffects turns its cards and souls to it)
+		Legendary.step(self.effect, now, self.frame, 1, camera.CFrame.Position)
+	end
 	for _, row in self.rows do
 		-- Fill over the first few frames, with staggered ages. Even cold card changes leave input responsive.
 		if row.nextSlot <= row.count and (Trails.pictures[row.spec.model] or Trails.meshShapes[row.spec.model]) then
