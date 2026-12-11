@@ -80,11 +80,20 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   bare shape from a side-top angle) and `crayon.py` (details rubbed out, wobbly outline, fat strokes with bare paper
   between); shown to Alan on the real screen (`.planning/secret-skins/mystery/hangar-mock.jpg`); **not uploaded yet**, so
   the game shows a "?" on the sheet until its picture id is in `config/looks.json` (`mystery`).
+- **The noob (2026-12-11, first build; waiting on Alan's look):** Alan, on the first pictures: "the lack of the noob in
+  the image and also on the model". Built in the game as six plain Roblox parts with the old face
+  (`src/client/NoobRider.luau`; no upload): hanging on face down over the grip with his legs flapping, and sitting up
+  facing backwards, waving, for 3 seconds after an enemy's shot passes within 12 studs (both numbers Claude's). His size
+  is 0.45 studs a stud of his, between the Blender stand-in (0.35) and the pose sheet's chaser view (0.49). Shown to
+  Alan: `.planning/secret-skins/noob-rider-poses.jpg` (six views), `noob-rider-flip.mp4` (the move), and
+  `noob-rider-hangar.jpg` (in the hangar's photo). Seen in Studio's Edit and in the hangar in Play; **not yet seen in
+  flight, and the shot-at trigger has not been run in a match.** The hidden Secret's crayon drawing has no noob in it
+  yet: it is redrawn with him once his poses are OK'd, then uploaded.
 - **Gun plan OK'd (Alan, 2026-12-10):** the skin draws its own gun picked by the weapon itself (ten small 2008-style
   guns, one a weapon) in place of the three-by-weight models; each fires its shot from the list above; the classic
   click on every shot, the oof on a fold; damage, speed, where the shot starts and the hit shapes do not change.
 - **Next:** Alan's look at it in the chase view (Dev menu, Skin: Noob Blade) and at the glow's strength; the drawing's
-  upload; then the real noob and his two poses as the skin's own motion, then the ten guns (their looks to Alan first:
+  upload (with the noob in it); the noob in flight; then the ten guns (their looks to Alan first:
   they have no concept picture), its trail. A place save is needed before any of it is in the published game.
 
 ## Open

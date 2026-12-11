@@ -1571,6 +1571,10 @@ return JSONTypes.map({
                     }),
                 }),
             }),
+            ["rider"] = JSONTypes.map({
+                ["_comment"] = "The classic noob rides it (src/client/NoobRider.luau: six plain parts, his two poses and their numbers): on the handle of this piece.",
+                ["piece"] = "whole",
+            }),
         }),
         ["origami_crane"] = JSONTypes.map({
             ["const"] = JSONTypes.map({

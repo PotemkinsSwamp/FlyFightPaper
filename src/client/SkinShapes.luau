@@ -18,6 +18,7 @@ local PaperMotion = require(script.Parent.PaperMotion)
 local FittedMotion = require(script.Parent.FittedMotion)
 local LegendarySkinMotion = require(script.Parent.LegendarySkinMotion)
 local MythicalMotion = require(script.Parent.MythicalMotion)
+local NoobRider = require(script.Parent.NoobRider)
 local Shapes = SkinFit.shapes
 local SkinShapes = {}
 local meshes = {} -- mesh id -> MeshPart to copy (false while loading)
@@ -29,6 +30,7 @@ function SkinShapes.step(t, eye, near)
 	NinjaMotion.step(t, eye, near)
 	LegendarySkinMotion.step(t, eye, near)
 	MythicalMotion.step(t, eye, near)
+	NoobRider.step(t, eye, near)
 end
 
 local function meshOf(id)
@@ -70,6 +72,7 @@ function SkinShapes.clear(model)
 	NinjaMotion.clear(model)
 	LegendarySkinMotion.clear(model)
 	MythicalMotion.clear(model)
+	NoobRider.clear(model)
 	local appearance = model:FindFirstChild("Appearance")
 	if not appearance then return end
 	for _, part in appearance:GetChildren() do
@@ -154,6 +157,10 @@ function SkinShapes.wear(model, id)
 		attach(part, at[1], shape.motionKind~=nil)
 		pieces[name] = part
 		if flap and flap.piece == name then wings = MythicalMotion.bones(part, flap) end
+	end
+	if shape.rider and pieces[shape.rider.piece] then -- someone riding it (the Noob Blade's noob): drawn parts only
+		local box = shape.pieces[shape.rider.piece]
+		NoobRider.wear(model, pieces[shape.rider.piece], (Vector3.new(table.unpack(box.min)) + Vector3.new(table.unpack(box.max))) / 2, preview)
 	end
 	if shape.motionKind then
 		FittedMotion.wear(model,shape,pieces,fitted.placed,looks[id],preview)

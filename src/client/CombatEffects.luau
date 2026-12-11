@@ -15,6 +15,7 @@ local ScorePopups=require(script.Parent.ScorePopups)
 local Motion=require(script.Parent.WeaponMotion)
 local FireShot=require(script.Parent.FireShot)
 local MythicalMotion=require(script.Parent.MythicalMotion)
+local NoobRider=require(script.Parent.NoobRider)
 local FlightState=require(script.Parent.FlightController).state
 local AimHelp=require(Root.Shared.AimHelp)
 local Touch=require(script.Parent.TouchControls)
@@ -239,7 +240,7 @@ function Effects.start(getPlane)
   local fire=themed and FireShot.new(themed,math.max(2*(row and row.projectile_radius or .3),.5),shooter:FindFirstChild("Root")) or nil
   part.LocalTransparencyModifier=fire and 1 or 0 -- the weapon's own shot hides under the themed one (pooled: set every time)
   if fire then part.Streak.Enabled=false end
-  active[id]={fire=fire,part=part,length=length,rotation=rotation,position=position,direction=direction,speed=speed,expires=expires,time=time,homing=missile,ballistic=row and not missile and row or nil,flown=0,wobble=row and row.wobble_studs or 0,enemy=enemy,fan=fan}
+  active[id]={fire=fire,part=part,length=length,rotation=rotation,position=position,direction=direction,speed=speed,expires=expires,time=time,homing=missile,ballistic=row and not missile and row or nil,flown=0,wobble=row and row.wobble_studs or 0,enemy=enemy,fan=fan,shooter=shooter}
  end
  local function hostile(ownerId)
   local mine=workspace.Planes:FindFirstChild(myId);local other=workspace.Planes:FindFirstChild(ownerId)
@@ -295,6 +296,7 @@ function Effects.start(getPlane)
       if os.clock()-nearMissAt>.25 then nearMissAt=os.clock();Players.LocalPlayer:SetAttribute("NearMissAt",nearMissAt) end
      end
     end
+    if shot.last then NoobRider.passing(shot.shooter,shot.last,position) end -- the Noob Blade's rider turns to wave at whoever shoots at him
     -- A falling shot noses down along its arc.
     local step=shot.ballistic and shot.last and position-shot.last
     local look=step and step.Magnitude>.01 and step.Unit or shot.direction
