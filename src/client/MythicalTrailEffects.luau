@@ -251,11 +251,21 @@ end
  for i=1,(if preview then 36 else 120) do
   local o=visual(folder,chip.part)
   o.Color=rgb(201,204,222)
+  if preview then o.Material=Enum.Material.Neon end -- (the window's light left them dark specks on the page)
   chips[i]={o=o,size=chip.unit*.90}
  end
  local glitter={}
  for i=1,(if preview then 70 else 140) do
-  if preview then glitter[i]={card=card("sparkles_main.dds"),star=i%5==0 and card("sparkles_main.dds") or nil} continue end
+  if preview then -- a white speck; every fifth also a star of two crossed bars, as the flight's
+   local function lit(ball)
+    local o=visual(folder)
+    o.Material=Enum.Material.Neon o.Color=white
+    if ball then o.Shape=Enum.PartType.Ball end
+    return o
+   end
+   glitter[i]={dot=lit(true),bars=i%5==0 and {lit(),lit()} or nil}
+   continue
+  end
   local b=billboard(anchor)
   glitter[i]={b=b,i=image(b,"smoke_main.dds"),star=i%5==0 and star(anchor) or nil}
  end
@@ -323,7 +333,7 @@ local function aura()
 end
 -- aura() for the hangar's window: the same curves and colours on the cards. GLINT: the glitter drawn bigger, or it
 -- is a pixel at the page's size.
-local GLINT,BODY,CHIP=4.5,3,1.7
+local GLINT,BODY,CHIP,WIDE=4.5,4.5,2.6,1.6
 local function auraCards(eye)
  for _,row in mist do
   local d=row.d
@@ -337,7 +347,7 @@ local function auraCards(eye)
    if core then offset=Vector3.zero color=tint(d) end
    local pos=cf:PointToWorldSpace(offset*scale)
    pos+=(pos-eye).Unit*(core and 1.8 or .72)*scale
-   local width=(core and 2.65 or outer and 2.12 or 1.06)*wide*(d>18 and 1.22 or 1)*scale*1.25
+   local width=(core and 2.65 or outer and 2.12 or 1.06)*wide*(d>18 and 1.22 or 1)*scale*WIDE
    c.o.Size=V(width,width,.02)
    c.o.CFrame=CFrame.lookAt(pos,eye)*A(0,0,a*.29)
    c.d.Color3=color
@@ -350,24 +360,25 @@ local function auraCards(eye)
   local pulse=.24+.76*(.5+.5*math.sin(j*31+clock*(4+j%5)))^3
   pulse*=smooth(d/.55)*(1-smooth((d-20)/4))
   local on=cf~=nil and pulse>.02
-  v.card.d.Transparency=1
-  if v.star then v.star.d.Transparency=1 end
+  v.dot.Transparency=1
+  if v.bars then v.bars[1].Transparency=1 v.bars[2].Transparency=1 end
   if on then
    local offset,color,wide,a=helix(d,j%2)
    local angle=j*2.4+a
    local scatter=V(math.cos(angle),math.sin(angle),0)*wide*(.06+.36*((j*37)%101)/100)
    local pos=cf:PointToWorldSpace((offset+scatter)*scale)
    pos+=(eye-pos).Unit*.36*scale
-   local w=(.085+.135*pulse)*scale*GLINT
-   v.card.o.Size=V(w,w,.02)
-   v.card.o.CFrame=CFrame.lookAt(pos,eye)
-   v.card.d.Color3=color:Lerp(white,.86)
-   v.card.d.Transparency=1-math.sqrt(pulse)
-   if v.star and pulse>.40 then
-    local span=.24*pulse*scale*GLINT*1.6
-    v.star.o.Size=V(span,span,.02)
-    v.star.o.CFrame=CFrame.lookAt(pos,eye)
-    v.star.d.Transparency=0
+   local w=(.085+.135*pulse)*scale*GLINT*.5
+   v.dot.Size=Vector3.one*w
+   v.dot.CFrame=C(pos)
+   v.dot.Color=color:Lerp(white,.86)
+   v.dot.Transparency=1-math.sqrt(pulse)
+   if v.bars and pulse>.40 then
+    local span=.24*pulse*scale*GLINT
+    local face=CFrame.lookAt(pos,eye)
+    v.bars[1].Size=V(span*.09,span,.02) v.bars[2].Size=V(span*.79,span*.09,.02)
+    v.bars[1].CFrame=face v.bars[2].CFrame=face
+    v.bars[1].Transparency=0 v.bars[2].Transparency=0
    end
   end
  end
@@ -555,7 +566,7 @@ end
 local SOULS,SOUL_EVERY,SOUL_SLIDE,SOUL_TURNS,SOUL_TALL,SOUL_OPACITY=8,.6,7.5,.75,1.1,.32
 -- In the hangar's window a soul is drawn bigger and less see-through, or it cannot be made out at the page's size
 -- (Alan 2026-12-11: "you can't see the spirits"); `eye` is that window's camera.
-local SOUL_SHOW,SOUL_SOLID=if preview then 1.5 else 1,if preview then 2 else 1
+local SOUL_SHOW,SOUL_SOLID=if preview then 2.4 else 1,if preview then 3 else 1
 local eye
 local souls={}
 if soul then
@@ -615,11 +626,11 @@ local function halo()
   local fade=smooth(d/1.9)*(1-smooth((d-14)/24))
   local pos=cf:PointToWorldSpace(offset*scale)
   pos+=(pos-at).Unit*.8*scale
-  local w=2.4*width*scale
+  local w=3*width*scale
   g.o.Size=V(w,w,.02)
   g.o.CFrame=CFrame.lookAt(pos,at)*A(0,0,i*2.4+clock*.4)
-  g.d.Color3=rgb(99,253,54):Lerp(rgb(18,150,84),smooth(d/20))
-  g.d.Transparency=1-.5*fade
+  g.d.Color3=rgb(120,255,70):Lerp(rgb(30,190,90),smooth(d/22))
+  g.d.Transparency=1-.85*fade
  end
 end
 
