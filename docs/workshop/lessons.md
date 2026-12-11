@@ -2158,3 +2158,11 @@ Back to [HOME](../HOME.md)
   that keeps state in a local table is tested by the game's own event (`DevFire`), not by calling it from the tool.
   Modules with no kept state (`FireShot`) can be driven from the tool.
 - **The hangar window draws less than a flight (2026-12-11).** The Customize page shows trails in a ViewportFrame: no BillboardGuis, particles, glow or lights. A trail whose flight look is made of those (Shard Dust mist and glitter, the glow round Spirit Wake) shows as a stub or a grey smudge there unless it has its own hangar drawing: thin parts with the picture on the front turned to the window camera (`effect.previewEye`), lit Neon parts for white glints. White glitter cannot read on the pale page without a saturated body behind it. Approving a trail in flight is not approving its hangar picture: look at both. Tune it live with `.planning/skins/trails/mythical-review/live/hot_hangar.py`.
+- **A film of a moving piece without a Play run (2026-12-11, the Noob Blade's rider).** Give the motion module one
+  function that places every part for a given time (`NoobRider.show(rider, blend, t)`), build the piece in Edit from a
+  fresh clone of the module, then step the time and take one `screen_capture` a frame through a single Studio MCP
+  connection (so no picture passes through the chat) and join them with ffmpeg at the same frame rate. 196 frames took
+  about 4 minutes. It shows the real code's motion frame by frame; it is not a check of real speed or of flight.
+  Scripts: `.planning/secret-skins/build/noob_look.lua`, `noob_shoot.py`. The screen must be awake (`tools/keep_screen_awake.ps1`).
+- **`git status --short | grep -v '^??' && next` skips `next` when nothing is modified (2026-12-11).** grep exits 1 on no
+  match, so the chained edit never ran and nothing said so. Never put a filter that may print nothing in front of `&&`.
