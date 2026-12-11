@@ -16,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "mystery/shape.png"
 OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE.parent / "mystery/noob-blade-mystery.png"
 RUB, WOBBLE, SLANT, OUT_SIZE = 13, 0.2, 38, 512     # px of detail rubbed out; how far the outline wanders; stroke angle
+if len(sys.argv) > 3: RUB = int(sys.argv[3])  # (a third argument rubs out less or more)
 CRAYON = (30, 27, 30)
 rng = np.random.default_rng(84)
 
