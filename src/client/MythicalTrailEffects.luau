@@ -523,9 +523,11 @@ local function escape()
    local out=V(math.cos(angle),math.sin(angle),0)
    local strain=math.max(0,math.sin(age*1.7+serial*1.3))^3
    local pos=offset+out*(width*(1.15+.55*strain)+.25)
-   local crown=(V(-math.sin(angle),math.cos(angle),0)*way+out*(.15+.6*strain)+V(0,0,.25)).Unit
-   local look=out+V(0,0,.75)
-   local face=(look-crown*look:Dot(crown)).Unit
+   local crown=(V(-math.sin(angle),math.cos(angle),0)*way+out*(.15+.6*strain)).Unit
+   -- Alan: "their faces should still be facing the player's pov": each face turns to whoever is watching.
+   local look=cf:PointToObjectSpace(workspace.CurrentCamera.CFrame.Position)-pos*scale
+   local face=look-crown*look:Dot(crown)
+   face=if face.Magnitude>.01 then face.Unit else out
    local fade=smooth((d-1.5)/3)*(1-smooth((d-22)/14))
    o.CFrame=cf*CFrame.fromMatrix(pos*scale,face,crown)
    o.Size=soul.unit*SOUL_TALL*scale*(.45+.55*smooth(d/8))
