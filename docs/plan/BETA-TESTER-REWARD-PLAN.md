@@ -87,7 +87,13 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   is 0.45 studs a stud of his, between the Blender stand-in (0.35) and the pose sheet's chaser view (0.49). Shown to
   Alan: `.planning/secret-skins/noob-rider-poses.jpg` (six views), `noob-rider-flip.mp4` (the move), and
   `noob-rider-hangar.jpg` (in the hangar's photo). Seen in Studio's Edit and in the hangar in Play; **not yet seen in
-  flight, and the shot-at trigger has not been run in a match.** The hidden Secret's crayon drawing has no noob in it
+  flight, and the shot-at trigger has not been run in a match.** **Alan's notes on the first film (2026-12-11):** "smooth
+  animations between each pose", "make his whole body move when he's flapping barely holding on, right now it looks
+  like he's swimming in the air", "his legs move too fast". Second build: his hands and shoulders stay fixed on the
+  handle and the whole of him streams behind like a flag (the body swings about 1.7 times a second, a quarter of the
+  old kick's speed, the legs a beat behind, a little fishtail, head held level); the move up takes 0.9 s and the drop
+  0.75 s, eased at both ends, rising first and turning as he rises. Film redone at 24 pictures a second, with
+  `noob-rider-frames.jpg` (one flap beat, the move, the wave). The hidden Secret's crayon drawing has no noob in it
   yet: it is redrawn with him once his poses are OK'd, then uploaded.
 - **Gun plan OK'd (Alan, 2026-12-10):** the skin draws its own gun picked by the weapon itself (ten small 2008-style
   guns, one a weapon) in place of the three-by-weight models; each fires its shot from the list above; the classic

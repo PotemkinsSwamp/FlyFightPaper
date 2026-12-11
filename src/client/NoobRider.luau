@@ -1,6 +1,6 @@
 -- The Noob Blade's rider (docs/plan/BETA-TESTER-REWARD-PLAN.md; Alan 2026-12-10): the classic blocky noob, six plain
 -- parts and the old face, drawn on each player's screen only. Flying, he hangs on for dear life: face down along the
--- handle, arms round it, legs flapping behind. When an enemy's shot passes close to his craft he pulls himself up, turns
+-- handle, arms round it, the whole of him streaming and flapping behind. When an enemy's shot passes close to his craft he pulls himself up, turns
 -- to sit facing backwards and waves at the chaser; HOLD seconds after the last such shot he flips back. The hangar's
 -- pictures go back and forth between the two. He is never a hit or crash shape and changes nothing about the plane.
 -- Everything here is in the craft's own frame (config/skin-shapes.json: studs at its uploaded length, nose to -z, up +y),
@@ -12,19 +12,26 @@ local U = 0.45 -- one of his studs (he is 2 wide, about 5 tall), at the craft's 
 -- stand-in (0.35) and the pose sheet's chaser view (0.49, his body against the wingspan)
 local NEAR_SHOT = 12 -- studs: a shot passing this close counts as shot at (the camera's near-miss distance, CombatEffects)
 local HOLD = 3 -- seconds he keeps waving after the last close shot (Claude's number)
-local UP, DOWN = 0.6, 0.45 -- seconds to get up and turn; to drop back
+local UP, DOWN = 0.9, 0.75 -- seconds to get up and turn; to drop back (each eased in and out)
 local SHOW = 3.2 -- seconds in each pose in the hangar's pictures
 local YELLOW, BLUE, GREEN = Color3.fromRGB(245, 205, 48), Color3.fromRGB(13, 105, 172), Color3.fromRGB(164, 189, 71)
 local rad, A = math.rad, CFrame.Angles
 
--- Two poses. The body: where his middle is (y up, z back along the handle), nose-down tilt and turn. Limbs: turns at
--- the shoulder or hip in his own frame (arms and legs hang down at rest; his left is -x).
+-- Hanging on (Alan 2026-12-11: "his whole body move ... barely holding on", not kicking legs, which read as swimming):
+-- his hands and shoulders stay put on the handle and the rest of him streams out behind like a flag: the body swings up
+-- and down about the shoulders, the legs follow a beat late, the whole of him fishtails a little, his head stays level.
 local HANG = {
-	y = 0.62, z = 2.55, pitch = rad(-97), yaw = 0, -- chest down on the grip, head to the nose
-	head = A(rad(58), 0, 0), -- chin up: he looks where he is going
-	armL = A(rad(62), 0, rad(-34)), armR = A(rad(62), 0, rad(34)), -- wrapped down round the handle
-	legL = A(rad(-24), 0, rad(-17)), legR = A(rad(-24), 0, rad(17)), -- legs flying up behind him in the wind
+	shoulders = Vector3.new(0, 0.62, 2.2), -- over the front of the grip (y up, z back along the handle)
+	lift = rad(22), -- the wind holds his legs this far above level
+	swing = { rad(12), 10.5, rad(4), 17.3 }, -- up and down: a big slow beat (about 1.7 a second) and a small quicker one
+	legs = { rad(15), 1.3, rad(4), 8.2 }, -- the legs' own bend, this far behind the body's beat; and a small scissor
+	sway = { rad(6), 6.6 }, -- side to side
+	head = rad(72), -- chin up: he looks where he is going
+	arm = { rad(10), rad(14) }, -- arms straight down from the shoulders, hands pressed in on the handle's sides
+	spread = rad(12), -- legs apart
 }
+-- Sitting and waving. The body: where his middle is, lean and turn. Limbs: turns at the shoulder or hip in his own
+-- frame (arms and legs hang down at rest; his left is -x).
 local SIT = {
 	y = 0.83, z = 2.72, pitch = rad(9), yaw = rad(180), -- astride the grip, facing back, leaning back a little
 	head = A(rad(-6), 0, rad(7)),
@@ -32,27 +39,37 @@ local SIT = {
 	legL = A(rad(42), 0, rad(-40)), legR = A(rad(42), 0, rad(40)), -- knees out round the handle
 }
 
-local function ease(x) x = math.clamp(x, 0, 1); return x * x * (3 - 2 * x) end
+local function ease(x) x = math.clamp(x, 0, 1); return x * x * x * (x * (6 * x - 15) + 10) end -- (no jolt at either end)
 
 -- Every part's place for a blend (0 hanging on .. 1 sitting and waving) at time t.
 local function places(b, t)
-	local rise, turn = ease(b / 0.6), ease((b - 0.3) / 0.7) -- up first, then round
-	local hang, sit = 1 - b, b
-	local pitch = HANG.pitch + (SIT.pitch - HANG.pitch) * rise + hang * rad(2.5) * math.sin(t * 31)
-	local yaw = HANG.yaw + (SIT.yaw - HANG.yaw) * turn
-	local y = HANG.y + (SIT.y - HANG.y) * rise + 0.3 * math.sin(math.pi * b) -- a hop as he swings round
-	local z = HANG.z + (SIT.z - HANG.z) * ease(b)
-	local torso = CFrame.new(0, y, z) * A(0, yaw, 0) * A(pitch, 0, hang * rad(3) * math.sin(t * 23))
-	local function joint(name) return HANG[name]:Lerp(SIT[name], ease(b)) end
-	local flap = hang * rad(13) * math.sin(t * 42) -- legs in the wind
-	local wave = sit * rad(19) * math.sin(t * 13) -- about two waves a second
+	local go, rise, turn = ease(b), ease(b / 0.6), ease((b - 0.22) / 0.78) -- up first, then round, the two overlapping
+	local wind = (1 - go) ^ 2 -- the flapping dies away as he gets a seat
+	local sw, lg, sy = HANG.swing, HANG.legs, HANG.sway
+	local swing = (sw[1] * math.sin(t * sw[2]) + sw[3] * math.sin(t * sw[4] + 1)) * wind
+	local trail = (lg[1] * math.sin(t * sw[2] - lg[2]) + sw[3] * math.sin(t * sw[4] + 1 - lg[2])) * wind
+	local scissor = lg[3] * math.sin(t * lg[4]) * wind
+	local sway = sy[1] * math.sin(t * sy[2]) * wind
+	-- the body: from streaming off his shoulders to sitting, his middle carried over in an arc
+	local hangPitch = rad(-90) - HANG.lift - swing
+	local hangMiddle = HANG.shoulders + (A(0, sway, 0) * A(hangPitch, 0, 0)):VectorToWorldSpace(Vector3.new(0, -0.5 * U, 0))
+	local middle = hangMiddle:Lerp(Vector3.new(0, SIT.y, SIT.z), go) + Vector3.new(0, 0.28 * math.sin(math.pi * go), 0)
+	local pitch = hangPitch + (SIT.pitch - hangPitch) * rise + rad(7) * math.sin(math.pi * math.clamp((b - 0.6) / 0.4, 0, 1)) -- rocks back as he lands
+	local torso = CFrame.new(middle) * A(0, sway + (SIT.yaw - sway) * turn, 0) * A(pitch, 0, 0)
+	local wave = go * rad(19) * math.sin(t * 13) -- about two waves a second
+	local function arm(side, sit, extra) -- hanging: fixed to the handle whatever his body does; sitting: on his shoulder
+		local held = CFrame.new(HANG.shoulders + Vector3.new(side * 1.5 * U, 0, 0)) * A(HANG.arm[1], 0, -side * HANG.arm[2])
+		return held:Lerp(torso * CFrame.new(side * 1.5 * U, 0.5 * U, 0) * sit * extra, go) * CFrame.new(0, -0.5 * U, 0)
+	end
+	local function leg(side, sit)
+		local flying = A(-trail - side * scissor, 0, side * HANG.spread)
+		return torso * CFrame.new(side * 0.5 * U, -U, 0) * flying:Lerp(sit, go) * CFrame.new(0, -U, 0)
+	end
 	return {
 		torso = torso,
-		head = torso * CFrame.new(0, U, 0) * joint("head") * A(0, 0, sit * rad(5) * math.sin(t * 13)) * CFrame.new(0, 0.62 * U, 0),
-		armL = torso * CFrame.new(-1.5 * U, 0.5 * U, 0) * joint("armL") * A(0, 0, wave) * CFrame.new(0, -0.5 * U, 0),
-		armR = torso * CFrame.new(1.5 * U, 0.5 * U, 0) * joint("armR") * CFrame.new(0, -0.5 * U, 0),
-		legL = torso * CFrame.new(-0.5 * U, -U, 0) * joint("legL") * A(flap, 0, 0) * CFrame.new(0, -U, 0),
-		legR = torso * CFrame.new(0.5 * U, -U, 0) * joint("legR") * A(-flap, 0, 0) * CFrame.new(0, -U, 0),
+		head = torso * CFrame.new(0, U, 0) * A(HANG.head + 0.6 * swing, 0, 0):Lerp(SIT.head * A(0, 0, rad(5) * math.sin(t * 13)), go) * CFrame.new(0, 0.62 * U, 0),
+		armL = arm(-1, SIT.armL, A(0, 0, wave)), armR = arm(1, SIT.armR, CFrame.identity),
+		legL = leg(-1, SIT.legL), legR = leg(1, SIT.legR),
 	}
 end
 
