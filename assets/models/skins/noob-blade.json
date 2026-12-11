@@ -1,0 +1,24 @@
+{
+  "path": "operations/cf9a4b4f-1eab-493f-9cac-116690623fa8",
+  "operationId": "cf9a4b4f-1eab-493f-9cac-116690623fa8",
+  "done": true,
+  "response": {
+    "path": "assets/96985105812018",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-11T03:40:06.581Z",
+    "assetId": "96985105812018",
+    "displayName": "FFP secret skin 02",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Model",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Approved"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}
