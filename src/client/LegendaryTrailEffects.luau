@@ -2,6 +2,7 @@
 -- Work stays on this client. All pieces for one plane disappear together when it lands or changes trails.
 local Mythical = require(script.Parent.MythicalTrailEffects)
 local Rocket = require(script.Parent.RocketSmoke)
+local Compact = require(script.Parent.CompactMesh)
 local Effects = {}
 local random = Random.new()
 local OFF = CFrame.new(0, 1e5, 0)
@@ -660,6 +661,9 @@ local function dyeSection(service,s,section)
 		split(front[j],front[k],back[j],2,j)
 		split(back[j],front[k],back[k],2,j+1)
 	end
+	mesh = Compact(mesh) -- built: from here its points only move
+	if not s.dyeMeshes then mesh:Destroy(); return end
+	s.dyeMeshes[section+1] = mesh
 	local part = service:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
 	if not s.anchor.Parent then part:Destroy(); return end
 	s.unitSize = part.MeshSize
@@ -801,6 +805,7 @@ local function outline(source)
 	end
 	original:Destroy()
 	assert(edges>=10,"Missing folded paper outline")
+	mesh = Compact(mesh)
 	local part = service:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
 	part.DoubleSided = true
 	-- Imported faces have no drawing order. Walk the connected rim from
@@ -1176,6 +1181,9 @@ local function buildSurface(s, first, last, foam)
 		end
 	end
 	if s.lavaScale then addBillows(s) end
+	mesh = Compact(mesh) -- built: from here its points only move
+	if not s.anchor.Parent then mesh:Destroy(); return end
+	if foam then s.foamMesh = mesh else s.mesh = mesh end
 	local part = service:CreateMeshPartAsync(Content.fromObject(mesh), {CollisionFidelity = Enum.CollisionFidelity.Box})
 	if not s.anchor.Parent then part:Destroy(); return end
 	part.Name = if s.kind == "map" then "Parchment" elseif s.kind == "sea" then "SeaWake" elseif s.kind == "blossom" then "PetalHaze" else "PollenPlume"

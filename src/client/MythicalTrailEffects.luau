@@ -2,6 +2,8 @@
 -- A stationary display advances a short virtual flight path behind the tail.
 local Trails = {}
 local assets = game:GetService("AssetService")
+-- (The second place is where the live-editing tool, hot.py, loads this file from.)
+local compact = require(script.Parent:FindFirstChild("CompactMesh") or script.Parent.Parent:FindFirstChild("CompactMesh"))
 local V,C,A = Vector3.new,CFrame.new,CFrame.Angles
 local rgb,white = Color3.fromRGB,Color3.new(1,1,1)
 local function smooth(x)
@@ -391,6 +393,9 @@ local function volume(name,opacity)
    end
   end
  end
+ mesh=compact(mesh) -- built: from here its points only move
+ meshes[#meshes]=mesh
+ if not folder.Parent then mesh:Destroy() error("closed") end
  local o=assets:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
  if not folder.Parent then o:Destroy() error("closed") end
  o.Name=name o.Anchored=true o.CanCollide=false o.CanTouch=false o.CanQuery=false o.CastShadow=false

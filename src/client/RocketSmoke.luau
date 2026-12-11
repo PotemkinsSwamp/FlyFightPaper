@@ -6,6 +6,7 @@
 -- Use: local t = RocketSmoke.new(folder, plane); RocketSmoke.step(t, now, dt, root or nil); RocketSmoke.destroy(t)
 local AssetService = game:GetService("AssetService")
 local Players = game:GetService("Players")
+local Compact = require(script.Parent.CompactMesh)
 
 local RocketSmoke = {}
 
@@ -53,6 +54,7 @@ local function makeCone(): MeshPart
 			f = em:AddTriangle(a.v, c.v, d.v); em:SetFaceColors(f, { a.c, c.c, d.c })
 		end
 	end
+	em = Compact(em)
 	local part = AssetService:CreateMeshPartAsync(Content.fromObject(em), { CollisionFidelity = Enum.CollisionFidelity.Box })
 	part.DoubleSided = true; part.Material = Enum.Material.SmoothPlastic; part.Color = Color3.new(1, 1, 1)
 	return part

@@ -1522,8 +1522,14 @@ Back to [HOME](../HOME.md)
   yet: build, then swap for a fixed-size copy (`CreateEditableMeshAsync(Content.fromObject(mesh), {FixedSize=true})`;
   vertex ids and positions carry over, UV and colour ids do not: read them back per face), as `AccessoryPrint` does.
   A two-triangle test in Edit (2026-12-10, later) kept every id, UV and colour ids too, with no merging of equal
-  colours, and the fixed copy took `SetPosition`, `SetUV` and `SetColorAlpha`: so the swap may be three lines a
-  trail. Not proven in Play, where the first measurement was made.
+  colours, and the fixed copy took `SetPosition`, `SetUV` and `SetColorAlpha`.
+  **Fixed 2026-12-10 (`src/client/CompactMesh.luau`):** every trail builder swaps its finished mesh for a fixed-size
+  copy just before `CreateMeshPartAsync` (a part stays tied to the mesh it was made from); the helper checks the first
+  and last face's ids and keeps the growable mesh if they ever differ. Proven in Play with a full room and one trail
+  on every plane (`DevTrail`): 12 of 12 planes drew the real Spirit Wake plume (48 layers; one or two planes before),
+  and Tie-Dye, doodles, Rocket Smoke, Pollen, the map and the Dragon's ash all drew, with no fallback warning in the
+  log. Free growable meshes, counted by making them until refused: 8 in the menu, 5 in a match (something else in a
+  match takes three; not found), 3 with twelve Spirit Wakes, 2 with ten ash plumes.
 - **A pale mesh on a Neon part glows out to white (Spirit Wake's souls, 2026-12-10).** Blender vertex colours do
   show on Neon (the dark eyes and mouth read), but a mint-white head with the part left white drew as a white blob.
   Tint the part (`Color` multiplies the mesh's own colours; the souls use 96, 240, 128) and judge faintness in
