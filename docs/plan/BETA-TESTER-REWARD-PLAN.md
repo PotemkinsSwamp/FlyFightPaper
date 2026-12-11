@@ -57,11 +57,25 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   grey-blue paint, part of the main mesh; only the pommel's light still glows, softly (`GLOW` in `build.py`). Waiting
   on his look.
 
-- **Roblox-ready (2026-12-10, not uploaded: the upload is Alan's go):** `.planning/secret-skins/build/export.py` joins the
+- **Roblox-ready and uploaded (2026-12-10, Alan's "yes upload it"):** `.planning/secret-skins/build/export.py` joins the
   craft into one mesh (2,190 triangles; 7.1 wide, 8.4 long, 1.4 tall in studs) wearing one 1024 picture
   (`.planning/secret-skins/roblox/noob-blade.png`: the paint with soft crevice shadows baked in, every gap between
   islands filled so nothing sits as a shape on black), and the pommel's light as a second mesh (44 triangles, no picture;
   its light is set in Studio). `check.png` there is the mesh wearing only that picture. The Blender noob is left out.
+  **Uploaded:** records in `assets/models/skins/noob-blade*.json`; all three approved by Roblox. Read in Studio: the
+  craft's mesh is `76475460044545` (box 7.1228 x 1.3514 x 8.4, middle at 0, 0.2162, 0; nose to -z), the pommel light's
+  `72200085497276` (0.5489 x 0.5489 x 0.1036 at 0, 0, 4.2242), the picture `95487640247858`. Not yet seen in Studio
+  wearing its picture (another lane was working live in the place).
+- **Gun plan OK'd (Alan, 2026-12-10):** the skin draws its own gun picked by the weapon itself (ten small 2008-style
+  guns, one a weapon) in place of the three-by-weight models; each fires its shot from the list above; the classic
+  click on every shot, the oof on a fold; damage, speed, where the shot starts and the hit shapes do not change.
+- **Next, to get it into the game** (each as the other whole-shape skins do it; see
+  [planes and hangar](../systems/planes-and-hangar.md)): an entry in `config/skin-shapes.json` (pieces with their
+  boxes and mesh ids, the wing and keel numbers measured as `.planning/skins/catalog/export.py` does; no `hitPiece`,
+  so the drawn pieces are the hit shapes, as on the Dragon), its look built into the place by
+  `tools/art/skin_looks.py`, a row in `config/looks.json` (the Secret tier does not exist yet), the size rows
+  (`tools/skin_sizes.lua`) and underside (`tools/skin_undersides.lua`) measured in Studio, then the real noob and his
+  two poses as the skin's own motion, then the ten guns (their looks to Alan first: they have no concept picture).
 
 ## Open
 1. The skin's own gun per weapon: the game already swaps a skin's guns, but by weight (three models, light / medium /
