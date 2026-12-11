@@ -62,7 +62,8 @@ House rules: [lessons, "Making 3D models"](../../../docs/workshop/lessons.md#mak
 - **Briefing a new sheet:** one flat background colour that appears nowhere in the design (bright magenta), all views
   at one scale, side, top, bottom and front plus a three-quarter view, no glow or outline round the shapes, nothing
   laid flat for show.
-- A single-angle concept (no sheet): read its camera first (yaw and pitch from two slopes, `measure.py`'s notes).
+- A single-angle concept (no sheet): read its camera first (yaw and pitch from two slopes, `measure.py`'s notes). If it is a close
+  shot (near parts drawn big), fit a perspective camera first: [lessons, "Making 3D models"](../../../docs/workshop/lessons.md#making-3d-models).
 
 ## 2. Break the sheet into a numbered piece map, grouped into modules
 Wrong counts, places and directions show from every angle, and no shape polish fixes them.

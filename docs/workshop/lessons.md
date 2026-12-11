@@ -178,6 +178,14 @@ mistake would be easy to make twice.
   Run it with `REQUESTS_CA_BUNDLE` pointing at certifi's bundle plus Norton's `wscert.pem` (see Norton above).
 
 ## Making 3D models
+- **A one-angle concept picture is a close wide-angle shot: fit a real camera before reading any size** (2026-12-10,
+  Noob Blade). Read as a flat (orthographic) view, the picture gave a blade a third too long and wings twice too deep,
+  and the first two builds were wrong everywhere. What worked: fit a perspective camera to something in the picture
+  whose true shape is known (the grid of square studs, both wings, plus the tip and wing ends) with
+  `.planning/secret-skins/build/measure/camera_fit.py`, render the model through that camera at the picture's own
+  size, and lay it over the picture. A second small view of the same thing disagrees by perspective too (the far end
+  small in one view, big in the other): build between them. Judge a comparison at full size, never on a thumbnail of
+  the whole sheet: two wrong "re-measurements" came from thumbnails.
 - **A see-through shell with a level inside: what the bottles taught** (2026-12-07, Twin Bottle Rockets): (1) a liquid
   piece squashed toward the bottom comes out through the wall wherever the wall's bottom line rises (a shoulder): cut
   the liquid there and draw that piece back toward the cut by the same factor, so its bottom line slides along itself;

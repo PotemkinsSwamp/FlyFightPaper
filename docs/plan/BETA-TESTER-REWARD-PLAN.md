@@ -32,6 +32,16 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
 - **Next: the Blender build** (Alan 2026-12-10, no more concept pictures; next session on Fable). The craft is built from
   `idea-4-noob-blade.png` (not the pose sheet, whose crossguard drifted shorter); the poses from the pose sheet.
 
+- **The Blender build (2026-12-10, waiting on Alan's look):** the sword-craft is built to the picture through a camera
+  fitted to it (`.planning/secret-skins/build/`: `build.py` holds every size, `map.json` the pieces and the picture's
+  impossible bits, `show.py` the sheet). About 2,200 triangles, ten kinds of piece; the glowing edges and the pommel's
+  back face are their own pieces so they can really glow in the game. **Underside (Alan, 2026-12-10): "just mirror the
+  top"**: the same two rows of eight studs under each wing. The handle and pommel are sized between the picture's two
+  views, which disagree by perspective; the handle is straight (the picture bends it). Shown to Alan beside the
+  picture, from the chase camera and from underneath: `.planning/secret-skins/noob-blade-model-for-alan.jpg`. Colour
+  and shine are a Blender preview only; they get set in Studio. Not done: one mesh with its picture for Roblox, the
+  real noob, the size rows.
+
 ## Open
 1. The skin's own gun per weapon: the game already swaps a skin's guns, but by weight (three models, light / medium /
    heavy; [planes and hangar](../systems/planes-and-hangar.md)); this skin needs one per weapon, and its own shots.

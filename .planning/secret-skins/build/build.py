@@ -22,12 +22,13 @@ S_PX = 1542.0                                    # one unit in three_quarter pix
 # ------------------------------------------------------------------ the numbers (shares of the slab span)
 # Origin: on the blade's line, level with the middle of the two stud rows (the camera fit's origin), on the middle plane.
 BLADE = dict(root=0.09, back=0.05, tip=0.805, half_w=0.128, half_t=0.03, shoulder=(0.5, 0.6))
-EDGE = dict(start=0.305, inset=0.006, out=0.011, half_t=0.005)
-GUARD = dict(notch=0.09, spike_x=0.09, spike_y=0.30, lead=0.05, flare=((0.07, 0.035), (0.136, 0.25)), back=-0.058,
-             t=0.012, lip=(0.05, 0.02, 0.003), lean=0.8, deck_front=(0.05, 0.04), back_face=0.005, bevel_f=0.022, bevel_b=0.008,
-             stations=[0, 0.03, 0.06, 0.09, 0.105, 0.12, 0.14, 0.17, 0.21, 0.26, 0.32, 0.4, 0.445])
-STUD = dict(side=0.031, high=0.007, sunk=0.0015, first=0.090, pitch=0.047, n=8, rows=(-0.025, 0.025))
-HORN = dict(start=0.44, centre_z=0.07, radius=0.07, a0=-90, a1=78, rings=12, bulge=0.0, back=0.8, taper=1.7, thin=1.8)
+EDGE = dict(start=0.325, inset=0.006, out=0.011, half_t=0.005)
+GUARD = dict(notch=0.09, spike_x=0.086, spike_y=0.32, lead=0.05, flare=((0.07, 0.035), (0.136, 0.25)), back=-0.058,
+             t=0.012, lip=(0.05, 0.011, 0.003), lean=0.8, deck_front=(0.058, 0.05), back_face=0.005, bevel_f=0.022, bevel_b=0.008,
+             stations=[0, 0.03, 0.06, 0.086, 0.105, 0.12, 0.14, 0.17, 0.21, 0.26, 0.32, 0.4, 0.445])
+STUD = dict(side=0.031, high=0.007, sunk=0.0015, first=0.090, pitch=0.047, n=8, rows=(-0.019, 0.031))
+HORN = dict(start=0.44, centre_z=0.068, radius=0.068, a0=-90, a1=64, rings=12, bulge=0.0, back=0.8, taper=1.25, thin=1.25)
+BOSS = dict(front=0.045, side=0.07, back=-0.05, rise=0.03, sunk=0.003)
 HANDLE = dict(collar=[(-0.02, 0.03), (-0.062, 0.054), (-0.105, 0.054)], grip_start=-0.10, ring=(0.028, 0.010, 0.050, 0.037), rings=5,
               pommel=[(0.004, 0.042), (-0.022, 0.072), (-0.075, 0.072), (-0.115, 0.046)], glow=(0.043, 0.011))   # pommel: from the grip's end
 COL = dict(gold=(255, 190, 38), steel=(36, 35, 42), steel_light=(86, 84, 96), grip=(58, 56, 64), collar=(70, 68, 76), glow=(255, 246, 225),
@@ -133,6 +134,13 @@ def guard():
     return loft([slab_ring(x) for x in xs])
 
 
+def boss(sign):
+    """The raised faceted diamond on the guard's middle, behind the lip (one on top, one underneath)."""
+    z0 = sign * (GUARD["t"] - BOSS["sunk"]); z1 = sign * (GUARD["t"] + BOSS["rise"]); mid = (BOSS["front"] + BOSS["back"]) / 2
+    V = [(0, BOSS["front"], z0), (BOSS["side"], mid, z0), (0, BOSS["back"], z0), (-BOSS["side"], mid, z0), (0, mid + 0.012, z1), (0, mid - 0.012, z1)]
+    return V, [(0, 1, 4), (1, 5, 4), (1, 2, 5), (2, 3, 5), (3, 4, 5), (3, 0, 4), (0, 3, 2, 1)]
+
+
 def stud_spots():
     return [(side * (STUD["first"] + i * STUD["pitch"]), r, face) for side in (-1, 1) for face in (1, -1) for r in STUD["rows"] for i in range(STUD["n"])]
 
@@ -192,7 +200,8 @@ def add(pid, name, shape, mat): ob = make("p%02d_%s" % (pid, name), shape[0], sh
 bl = add(1, "blade", blade(), "steel"); bl.data.materials.append(MATS["steel_light"])
 for j in (0, 2, 5, 7): bl.data.polygons[j].material_index = bl.data.polygons[9 + j].material_index = 1            # the picture's light and dark facets either side of the ridge
 for s in (-1, 1): add(2, "edge", edge(s), "glow")
-soften(add(3, "guard_centre_and_wings", guard(), "gold"), 18)
+soften(add(3, "guard_centre_and_wings", guard(), "gold"), 9)
+for sgn in (1, -1): add(3, "boss", boss(sgn), "gold")
 for x, y, face in stud_spots():
     z = face * (GUARD["t"] + STUD["high"] / 2 - STUD["sunk"] / 2)
     add(6, "stud", box((x, y, z), (STUD["side"], STUD["side"], STUD["high"] + STUD["sunk"])), "gold")
