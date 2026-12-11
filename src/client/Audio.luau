@@ -37,6 +37,22 @@ local definitions={
  -- run together as one breath.
  fire={9114446183,1,WEAPON*2.1,.3,start=.28},pixel={9120221105,1,WEAPON*2.5,.3,start=.62},
  petal={9119703221,1,WEAPON*4.5,.15,soft={0,.06}},shard={9114858583,1,WEAPON*.35,.25,start=.38},wisp={1845391135,1,WEAPON*1.8,.35,start=.5,soft={.06,.12}},
+ -- Third try for the Crystal Jet (Alan 2026-12-11, after the ice crack: "it needs to sound like a crystal, like two
+ -- crystals being tapped together, or like a crystal being broken apart ... the combination of that glass tinging and
+ -- ice shattering or glass shattering"): three mixes of a ting with a break under it (`also`: played with it, at the
+ -- same weight and pitch), for his pick by ear (Dev menu, Sound: DevShotSound_shard). Pro Sound Effects: "Glass Tinks
+ -- 2" (it rings on) with "Ice Crackle Large Block Cracks 3"; "Glass Clinks 11" with "Glass Breaks 2"; "Tea Cup Impacts
+ -- 14" (his first pick) with "Debris Glass 4". Starts and loudness measured in Play; the breaks sit at about half.
+ shard1={9114619050,1,WEAPON*3.3,.35,start=.12,soft={0,.15},also="shard1b"},shard1b={9114858588,1,WEAPON*.2,.25,start=.42},
+ shard2={9114596112,1,WEAPON*1.2,.2,start=.12,also="shard2b"},shard2b={9114591515,1,WEAPON*.12,.3,start=1.05,soft={0,.12}},
+ shard3={9119937112,1,WEAPON*4.5,.25,start=.04,also="shard3b"},shard3b={9114031948,1,WEAPON*.25,.25,start=.5,soft={0,.1}},
+ -- Second try for the Phantom (Alan 2026-12-11, of the passing breath: "a little too deep ... whenever you first start
+ -- shooting, because it's deep, it has a low bass, it sounds extremely loud ... jarring ... like a bunch of sandbags
+ -- being thrown"): the breath played higher with a slower start; Pro Sound Effects "Saw Theremin Bow On Saw Rising 4"
+ -- (a musical saw, the old ghost-film sound); the saw over the higher breath (`also`). Dev menu: DevShotSound_wisp.
+ wisp1={1845391135,1.35,WEAPON*1.3,.3,start=.5,soft={.12,.12}},
+ wisp2={9118776073,1,WEAPON*.65,.3,start=.2,soft={.06,.12}},
+ wisp3={9118776073,1,WEAPON*.5,.3,start=.2,soft={.06,.12},also="wisp3b"},wisp3b={1845391135,1.35,WEAPON*.8,.3,start=.5,soft={.12,.12}},
  flight={9120989898,1,.3,1},tear={9125724621,1.2,.25,.35},
  lock={12221990,1.3,.5},lockbeep={12221990,1.8,.25},incoming={12221990,.8,.5},empty={"action_falling.ogg",1.4,.15},
  fan={9114185133,1.2,.15,1},land={9113563828,1,.5,.6},service={"volume_slider.ogg",1.9,.2},
@@ -181,9 +197,15 @@ local Class={};for _,weapon in require(Root:WaitForChild("Generated"):WaitForChi
 Audio.deep={medium=.85,heavy=.7}
 function Audio.shot(weapon,plane,position,reach)
  local own=require(script.Parent.FireShot).themed(plane)
+ local try=own and Root:GetAttribute("DevShotSound_"..own) or 0
+ if try>0 then own=own..try end
  if not definitions[own] then own=nil end
+ local level=(Audio.loud[Class[weapon]] or 1)*(own and Audio.loud.zap or 1)
  local sound=Audio.play(own or weapon,position,reach,nil,own and Audio.deep[Class[weapon]])
- if sound then sound.Volume*=(Audio.loud[Class[weapon]] or 1)*(own and Audio.loud.zap or 1) end
+ if sound then sound.Volume*=level end
+ local also=own and definitions[own].also -- (a second recording under the first: the Crystal Jet's break under its ting)
+ local under=also and Audio.play(also,position,reach,nil,Audio.deep[Class[weapon]])
+ if under then under.Volume*=level end
  return sound
 end
 -- `speed` (optional): plays it that much slower and lower, for as much of the recording.

@@ -28,6 +28,10 @@ Before the flight the game was silent: Studio had lost its Windows sound output 
 
 After listening to the candidates the same day: **"2, 1, 2"**: the Crane's soft swish, the Crystal Jet's big ice crack, the Phantom's passing breath. They are the skins' shot sounds now; the other six candidates and their Dev rows are removed.
 
+## Later the same day
+
+After flying the picks: the Crystal Jet's ice crack is still not right ("it needs to sound like a crystal, like two crystals being tapped together, or like a crystal being broken apart ... the combination of that glass tinging and ice shattering or glass shattering"); the Phantom's breath is "a little too deep", with a bass that makes the first shot "extremely loud ... jarring", and "it just sounds like a bunch of sandbags being thrown". Three new candidates each went on the Dev menu ([sound page](../systems/sound-and-effects.md)). He also asked for a backlog item: a visible sign that the plane is still being changed after a Hangar change mid-match, since LAUNCH does nothing until it is done ([backlog](../plan/RELEASE-BACKLOG.md) B12).
+
 ## Still to check
 
 His two pitch numbers for medium and heavy guns (the two Dev rows stay until then). The two trail pictures were rebuilt the same day ([planes and hangar](../systems/planes-and-hangar.md), `HangarTrailPreview.luau` row) and wait for his look. Claude heard nothing: the sounds were checked in a muted Play by their numbers only (right recording, start, fade, length; tests 932 pass), and the picks were written in without another Play run.

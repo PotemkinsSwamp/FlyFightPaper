@@ -44,6 +44,16 @@ DevTools.routes = {
 -- request it sends is checked on the server against the player's server-set Dev mark; `studio` rows need Studio's
 -- pretend save (the server refuses them live), so they are left out of a live server's menu.
 local ROW, WIDTH, GAP = 48, 300, 4
+-- A Dev row that steps one Mythical's shot sound through three candidates (Audio.shot reads DevShotSound_<look>).
+local function shotSound(skin, look, now, names)
+	local key = "DevShotSound_" .. look
+	return { function()
+		local n = Root:GetAttribute(key) or 0
+		return skin .. " shot: " .. (n == 0 and now .. " (now)" or n .. " " .. names[n])
+	end, function()
+		Root:SetAttribute(key, ((Root:GetAttribute(key) or 0) + 1) % 4)
+	end, studio = true }
+end
 -- A Dev row that steps how much lower a Mythical's shot plays on medium or heavy guns (Audio.deep).
 local function deepRow(key, label)
 	local steps = { 1, 0.9, 0.85, 0.8, 0.7, 0.6, 0.5 }
@@ -177,6 +187,10 @@ function DevTools.menu(initialCategory)
 			-- press, heard on the next shot (Alan 2026-12-11). Studio keeps nothing: he reads the two numbers out, Claude
 			-- writes them into Audio.deep and these rows go.
 			deepRow("medium", "Medium guns"), deepRow("heavy", "Heavy guns"),
+			-- Third try at the Crystal Jet's shot and second at the Phantom's (Alan 2026-12-11): three candidates each
+			-- (Audio.luau); the rows go once he has picked.
+			shotSound("Crystal Jet", "shard", "ice crack", { "ringing tink + ice crack", "clink + glass break", "cup ting + glass debris" }),
+			shotSound("Phantom", "wisp", "deep breath", { "breath, higher", "musical saw", "saw + higher breath" }),
 		} },
 		{ "Rewards", {
 			{ "+1 tally mark", function() round("devTally", 1) end, studio = true },

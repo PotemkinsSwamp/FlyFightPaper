@@ -50,6 +50,7 @@ balance aside). Strike items here as they are done.
 8. One short opening sound on every reward screen (H4).
 9. Buttons say why they're greyed out (G3); pop-ups pop in (G4).
 10. The day-7 chest drawn bigger on the Gift Calendar (E7).
+11. The plane shown changing after a Hangar change mid-match, so you can see when LAUNCH will work (B12; Alan 2026-12-11).
 
 Known bugs alongside: the Shark's fin through walls; the Toilet Roll shake. Settled the same day: no BOT tag, voice
 chat on ([decision](../decisions/2026-12-09-no-bot-tag-voice-chat-on.md)). Still Alan's: respawn wait 4 s or 2.5 s (A5).

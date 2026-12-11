@@ -38,6 +38,7 @@ suggestion: **Take**, **Adapt** (take the idea, change the form), **Skip**, **As
 | B9 | Most Wanted bounty | Revenge, streak, first-fold bonuses | **Decided:** backlog, with skill bonuses |
 | B10 | Pickups on light beams; power-ups | Speed bolts | **Decided:** backlog, as a power-up mode |
 | B11 | Ships and a boss that pay big | — | **Decided:** boss in the backlog as a maybe |
+| B12 | — | Change your plane in the Hangar mid-match, go to launch, and the LAUNCH button does nothing while the new plane is still being made; only a small line above the button says so | **Backlog (Alan 2026-12-11):** show the plane itself going through the change, so you can see when it is done and know when LAUNCH will work ("because there's no visual indicator, it's hard to know") |
 
 ## C. End of the round
 | # | Theirs | Ours | My lean |
