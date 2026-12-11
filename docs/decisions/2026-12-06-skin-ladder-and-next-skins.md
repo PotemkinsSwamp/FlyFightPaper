@@ -877,6 +877,15 @@
   trail is changed with the game still running; "once I say it's good, you just replicate what I see and put it into
   the game". Tools and the one trap: `.planning/skins/trails/mythical-review/live/README.md` ("Edit a trail while it
   flies").
+- **Shot sounds for the other five Mythicals picked (Alan, 2026-12-10, night): "3, 3, 2, 2, 1."** From three licensed
+  candidates each, heard from their Creator Store links: Crane [breathy poof](https://create.roblox.com/store/asset/9125639499),
+  Dragon [torch burst with hiss](https://create.roblox.com/store/asset/9114446183), Pixel Invader
+  [toy ray gun](https://create.roblox.com/store/asset/9120221105), Crystal Jet
+  [cup ting](https://create.roblox.com/store/asset/9119937112), Phantom
+  [spirit hiss](https://create.roblox.com/store/asset/9119470999). "Make sure the sounds follow the volume and methods
+  of the ufo": how that was done is on the [sound page](../systems/sound-and-effects.md). The same message closed three
+  open questions: "the green bursts on a hit, the weapon sizes are good" (the UFO's hit, the jewels and the lanterns),
+  and the red plane seen through the Phantom in team matches: "No, it's clean" (never reproduced, no change made).
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so

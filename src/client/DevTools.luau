@@ -44,21 +44,6 @@ DevTools.routes = {
 -- request it sends is checked on the server against the player's server-set Dev mark; `studio` rows need Studio's
 -- pretend save (the server refuses them live), so they are left out of a live server's menu.
 local ROW, WIDTH, GAP = 48, 300, 4
--- A Dev row that steps one Mythical's shot sound through its candidates (Audio.shot reads DevShotSound_<look>).
-local SHOT_SOUNDS = {
-	petal = { "wood tick", "soft poof", "breathy poof" }, fire = { "torch burst", "longer burst", "burst with hiss" },
-	pixel = { "glitch zap", "toy ray gun", "arcade ping" }, shard = { "glass clink", "cup ting", "glass tink" },
-	wisp = { "spirit hiss", "spirit rattle", "rush of air" },
-}
-local function shotSound(skin, look)
-	local key = "DevShotSound_" .. look
-	return { function()
-		local n = Root:GetAttribute(key) or 0
-		return skin .. " shot: " .. (n == 0 and "weapon's (now)" or n .. " " .. (SHOT_SOUNDS[look] and SHOT_SOUNDS[look][n] or ""))
-	end, function()
-		Root:SetAttribute(key, ((Root:GetAttribute(key) or 0) + 1) % 4)
-	end, studio = true }
-end
 function DevTools.menu(initialCategory)
 	local player = Players.LocalPlayer
 	local studio = RunService:IsStudio()
@@ -180,10 +165,6 @@ function DevTools.menu(initialCategory)
 		{ "Sound", {
 			-- A booster's sound on a loop with a slider for how loud it is (Alan 2026-12-07); press again to close.
 			{ "Booster loudness", function() loudness() end, close = true },
-			-- A Mythical's own shot sound, for Alan's pick by ear: the weapon's own sound it has now, then three
-			-- candidates (Audio.luau), a step a press; heard on his shots while he flies that skin. Go once he has picked.
-			shotSound("Crane", "petal"), shotSound("Dragon", "fire"), shotSound("Pixel Invader", "pixel"),
-			shotSound("Crystal Jet", "shard"), shotSound("Phantom", "wisp"),
 		} },
 		{ "Rewards", {
 			{ "+1 tally mark", function() round("devTally", 1) end, studio = true },

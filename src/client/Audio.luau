@@ -26,20 +26,14 @@ local definitions={
  -- The UFO's shot (Alan's pick of three by ear, 2026-12-09): Pro Sound Effects "Electronic Zing Pass By Fast Zaps
  -- Short Bursts", as loud as the pellet's recording (measured in Play).
  laser={9125543567,1,WEAPON*1.3,.2},
- -- The other Mythicals' shots: three candidates each for Alan's pick by ear (Dev menu, Sound; 2026-12-10), Pro Sound
- -- Effects but pixel3 (Roblox's built-in ping, pitched up). NOT YET MEASURED: loudness, length and where each starts
- -- are guesses until set against the pellet's in Play. The ones not picked and the Dev rows go once he has picked.
- -- Crane: "Wood Impacts Soft Impacts On Temple Blocks 8", "Magic Poofs Short Breathy Bursts Punchy 2", "... Wheezy Exha".
- petal1={9120917978,1,WEAPON,.3},petal2={9116405618,1,WEAPON,.3},petal3={9125639499,1,WEAPON,.3},
- -- Dragon: "Fire Whoosh 6", "Fire Whoosh 7", "Fire Whoosh 2" (short torch bursts).
- fire1={9114444125,1,WEAPON,.35},fire2={9114444126,1,WEAPON,.35},fire3={9114446183,1,WEAPON,.35},
- -- Pixel Invader (the library has no arcade blips): "Synth Zap High Pitch Video Breakup Glitch 1", "Toy Ray Gun 1"
- -- (measured for the UFO's pick), the built-in ping.
- pixel1={9119901727,1,WEAPON,.25},pixel2={9120221105,1,WEAPON*2.5,.3,start=.62},pixel3={"electronicpingshort.wav",1.6,WEAPON,.2},
- -- Crystal Jet: "Glass Clinks 11", "Tea Cup Impacts 14", "Glass Tinks 2" (its first ting).
- shard1={9114596112,1,WEAPON,.3},shard2={9119937112,1,WEAPON,.3},shard3={9114619050,1,WEAPON,.3},
- -- Phantom: "Spirit Trails 10", "Spirit Trails 17", "Airy Pass By Fast Breathing Rush Of Air 2" (all over 2 s: a part of each).
- wisp1={9119470999,1,WEAPON,.4},wisp2={9119471684,1,WEAPON,.4},wisp3={9113080102,1,WEAPON,.4},
+ -- The other Mythicals' shots (Alan's picks of three each by ear, 2026-12-10), the UFO's way: each begun at its loud
+ -- part and set to the pellet's loudness (measured in Play). Pro Sound Effects: Crane "Magic Poofs Short Breathy Bursts
+ -- Wheezy Exha", Dragon "Fire Whoosh 2", Pixel Invader "Toy Ray Gun 1", Crystal Jet "Tea Cup Impacts 14", Phantom
+ -- "Spirit Trails 10".
+ -- Peak loudness read in Play, 2026-12-10 (PlaybackLoudness): pellet 131, the UFO's 106, Crane 95, Dragon 62, Pixel
+ -- Invader 55, Crystal Jet 35, Phantom 104; each one's volume is the pellet's peak over its own.
+ petal={9125639499,1,WEAPON*1.4,.35},fire={9114446183,1,WEAPON*2.1,.3,start=.28},pixel={9120221105,1,WEAPON*2.5,.3,start=.62},
+ shard={9119937112,1,WEAPON*3.7,.25,start=.04},wisp={9119470999,1,WEAPON*1.25,.35,start=.68}, -- (.5 s held six of the 24 players for one pellet gun)
  flight={9120989898,1,.3,1},tear={9125724621,1.2,.25,.35},
  lock={12221990,1.3,.5},lockbeep={12221990,1.8,.25},incoming={12221990,.8,.5},empty={"action_falling.ogg",1.4,.15},
  fan={9114185133,1.2,.15,1},land={9113563828,1,.5,.6},service={"volume_slider.ogg",1.9,.2},
@@ -178,13 +172,10 @@ function Audio.hush(group) for sound,token in busy do if token.group==group then
 -- sit at the UFO zap's level (Alan 2026-12-10: "match ... the volume level", not how it sounds).
 Audio.loud={light=.4,medium=.8,heavy=1,zap=1.5}
 local Class={};for _,weapon in require(Root:WaitForChild("Generated"):WaitForChild("Catalog")).weapons do Class[weapon.id]=weapon.class end
--- A Mythical's own shot sound, by its shot's look (FireShot.themed). The others' candidates are tried from the Dev
--- menu (Sound: "<look>1" to "<look>3", DevShotSound_<look>) until Alan picks; a pick moves its name in here.
-local OWN={laser="laser"}
+-- A Mythical's own shot sound has its shot's look for a name (FireShot.themed): it plays in place of the weapon's.
 function Audio.shot(weapon,plane,position,reach)
- local look=require(script.Parent.FireShot).themed(plane)
- local try=look and Root:GetAttribute("DevShotSound_"..look) or 0
- local own=look and (try>0 and look..try or OWN[look])
+ local own=require(script.Parent.FireShot).themed(plane)
+ if not definitions[own] then own=nil end
  local sound=Audio.play(own or weapon,position,reach)
  if sound then sound.Volume*=(Audio.loud[Class[weapon]] or 1)*(own and Audio.loud.zap or 1) end
  return sound
