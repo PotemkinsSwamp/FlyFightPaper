@@ -42,6 +42,10 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   and shine are a Blender preview only; they get set in Studio. Not done: one mesh with its picture for Roblox, the
   real noob, the size rows.
 
+- **Alan's look at the model (2026-12-10): the shape is OK; "only the color needs to change to look like the classic
+  2008 roblox sword".** The colour target is now the real sword's own colours (`.planning/secret-skins/refs/ref-4-sword.jpg`,
+  a Studio render of it), not the concept picture's shiny gold. Next: recolour, show it beside that render.
+
 ## Open
 1. The skin's own gun per weapon: the game already swaps a skin's guns, but by weight (three models, light / medium /
    heavy; [planes and hangar](../systems/planes-and-hangar.md)); this skin needs one per weapon, and its own shots.

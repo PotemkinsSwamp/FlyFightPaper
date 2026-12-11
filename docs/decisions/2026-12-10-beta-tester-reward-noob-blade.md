@@ -14,6 +14,10 @@
 - **Sound:** a classic gun click on firing; Roblox's official oof when you fold someone.
 - **Guns:** each weapon gets its 2008 version (list on the [plan](../plan/BETA-TESTER-REWARD-PLAN.md)).
 - **Order:** the Blender model first; once Alan OKs it, the game learns to give this skin a gun per weapon.
+- **Underside (Alan, 2026-12-10): "just mirror the top"**: the same studs under each wing.
+- **The Blender model's shape is OK; the colours follow the real 2008 sword (Alan, 2026-12-10):** "only the color needs
+  to change to look like the classic 2008 roblox sword". The colour reference is the Studio render of the real sword
+  (`.planning/secret-skins/refs/ref-4-sword.jpg`), not the concept picture's shiny gold.
 
 ## Why
 Alan turned down every design that stuck 2008 props onto a plane shape ("we just threw all the ideas at the wall"):
