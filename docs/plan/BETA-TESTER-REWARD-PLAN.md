@@ -112,7 +112,7 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   Pencil = Rocket Launcher made fatter; Eraser = two small launcher tubes with the Timebomb as a seeker eye; Crayon =
   Superball in a brick socket; Paperclip = blue Hyperlaser with a long barrel; Staple = red Hyperlaser; Thumbtack =
   Slingshot hung fork down; Spitball = Paintball Gun; Popper = Trowel carrying tiny bricks; Pellet and Rubber Band =
-  plain bricks (a tube of little superballs; a stack of flat plates). **Crayon ruling (Alan, 2026-12-11): the first ball (1.3 studs) was "way too large"; half size (0.65 studs, plate and collar shrunk the same) "is better" (`.planning/secret-skins/guns/crayon-size.jpg`). Waiting on his OK of the other nine looks.**
+  plain bricks (a tube of little superballs; a stack of flat plates). **Crayon ruling (Alan, 2026-12-11): the first ball (1.3 studs) was "way too large"; half size (0.65 studs) looked better, but he then asked whether the ball leaves with the shot: it does (every weapon's shot piece leaves and slides back on reload, `WeaponMotion.luau`), so the ball on the gun is the ball that flies and "does need to be large". The crayon's hit ball is 1.0 studs across (`projectile_radius` 0.5); three sizes shown (0.65 / 1.0 / 1.3, `.planning/secret-skins/guns/crayon-size.jpg`), 1.0 recommended. Waiting on his size pick and his OK of the other nine looks.**
 - **Next (Alan 2026-12-11: "lets do the weapons now"):** the ten guns (their looks to Alan first:
   they have no concept picture), its trail. Still owed besides: the hidden Secret's crayon drawing redrawn with the
   noob on it, then its upload (Alan's go); Alan's own look at the skin in flight (size, the pommel light's strength, the
