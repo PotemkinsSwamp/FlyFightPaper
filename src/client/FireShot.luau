@@ -38,7 +38,8 @@
 -- (1, 2: the lantern's flame flickers and flares: MythicalMotion.) (3) a small lick of green flame out of the front
 -- pane, (4) a spirit wisp: a small flame head, pale in the middle, and a thin tail that wavers side to side, no face,
 -- (5) a few tiny green embers that drift up and fade in a third of a second, no smoke (that is its trail's), (6) on a
--- hit a quick curl of green flame rises and vanishes; out of range it thins out and fades. The wisp is the Spirit
+-- hit green plasma is left on the spot, spreading and fading, with a quick curl of green flame rising from it (no
+-- paper shreds); out of range it thins out and fades. The wisp is the Spirit
 -- Wake trail's own model.
 -- The fire and the petals are 3D shapes; the specks and puffs are particles (Roblox's own, as the Eraser's smoke is).
 -- On this screen only. The shot itself (path, speed, damage, hits) stays CombatEffects' and the server's: this only
@@ -288,7 +289,8 @@ end
 -- A small puff where a themed shot hit: grey smoke for fire, a scatter of blue and white petal bits for a petal, a
 -- square ring stepping outward for a pixel (flat to the screen, so it reads as a square from anywhere); for a laser
 -- a green ball that swells and snaps back to a point, a ring spreading from it (flat to the screen too).
--- size: the shot's width in studs. kind: the shot's look (what FireShot.themed gave).
+-- size: the shot's width in studs. kind: the shot's look (what FireShot.themed gave). Returns true when the look
+-- stands in for the game's own paper burst on a wall (the wisp: a spirit leaves plasma, not paper).
 function FireShot.smoke(position, size, kind)
 	local look = LOOKS[kind]
 	if not position or not look then return end
@@ -317,6 +319,19 @@ function FireShot.smoke(position, size, kind)
 		start()
 		scatter(if Root:GetAttribute("Quality") == "Low" then 3 else 6, position, size * 1.3, size * 9, 0.33, { SAPPHIRE, CYAN, SAPPHIRE }, nil, nil, true)
 		return
+	elseif kind == "wisp" then
+		-- Plasma left where it hit (Alan, on flying it: the wall hit showed the game's paper shreds; "it needs to look
+		-- more like ... plasma left behind, because it's like you're shooting the soul of the plane"): a green glow that
+		-- stays on the spot, spreads and fades over most of a second, its pale middle going first, small blobs of it
+		-- drifting off and up. The curl of green flame below rises out of it.
+		start()
+		local now = os.clock()
+		table.insert(brief, { part = ball(SPIRIT, 0.25), born = now, life = 0.9, size = size * 1.3, at = position, grow = 2.1, faint = 0.25 })
+		table.insert(brief, { part = ball(LIME, 0.1), born = now, life = 0.45, size = size * 0.8, at = position, grow = 1.4, faint = 0.1 }) -- (its pale middle: the flame's palest green went white here, seen in Play)
+		for i = 1, if Root:GetAttribute("Quality") == "Low" then 0 else 3 do
+			table.insert(brief, { part = ball(if i == 1 then LIME else SPIRIT, 0.2), born = now, life = 0.6 + 0.1 * i, size = size * 0.55, at = position,
+				fly = rng:NextUnitVector() * size * 1.6 + Vector3.new(0, size * 1.8, 0), faint = 0.2 })
+		end
 	end
 	look.puffTurn = look.puffTurn % 6 + 1
 	local a = look.puffs[look.puffTurn]
@@ -338,6 +353,7 @@ function FireShot.smoke(position, size, kind)
 	a.WorldPosition = position
 	a.Smoke.Size = NumberSequence.new(size * 0.8, size * 1.6) -- ends about one and a half shots wide
 	a.Smoke:Emit(if Root:GetAttribute("Quality") == "Low" then 2 else 4)
+	return kind == "wisp" -- true: this look is the whole hit; the game's paper burst on a wall is not drawn with it
 end
 
 function start()

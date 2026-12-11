@@ -260,7 +260,7 @@ function Effects.start(getPlane)
     end
    elseif event.kind=="end" then
     local shot=active[event.id]
-    if shot and event.wall then burst(event.position,2,2,.8);if shot.fire then FireShot.smoke(event.position,shot.fire.size,shot.fire.kind) end end
+    if shot and event.wall and not (shot.fire and FireShot.smoke(event.position,shot.fire.size,shot.fire.kind)) then burst(event.position,2,2,.8) end -- (a look whose hit is all its own, the wisp's plasma, has no paper burst)
     if shot then
      -- A close hit can be received in the same packet as its shot. Give its trail one visible pulse.
      shot.position=event.position;shot.time=workspace:GetServerTimeNow();shot.speed=0;shot.ballistic=nil;shot.expires=shot.time+.08
@@ -432,9 +432,8 @@ function Effects.start(getPlane)
     last=at
    end
    if hitAfter then
-    task.delay(hitAfter,burst,wallAt,2,2,.8)
     local themed=FireShot.themed(plane)
-    if themed then task.delay(hitAfter,FireShot.smoke,wallAt,math.max(2*(weapon.projectile_radius or .3),.5),themed) end
+    task.delay(hitAfter,function() if not (themed and FireShot.smoke(wallAt,math.max(2*(weapon.projectile_radius or .3),.5),themed)) then burst(wallAt,2,2,.8) end end)
    end
    drawShot("local"..serial,weapon.id,position,direction,weapon.projectile_speed,now+(hitAfter or life),now,nil,fan,plane)
    if move.Magnitude>0 and active["local"..serial] then active["local"..serial].slide=move end

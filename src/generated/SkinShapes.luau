@@ -231,7 +231,7 @@ return JSONTypes.map({
                 }),
             }),
             ["gun"] = JSONTypes.map({
-                ["_comment"] = "The Crystal Jet's themed gun (Alan's yes, 2026-12-10): a blue jewel with a glowing cyan face, hung by its top under the wings at the model's four gun marks (.planning/skins/export_hung_guns.py: spots, size, centre and muzzle, the face's middle, all in the uploaded meshes' own frames). One model at three sizes by the weapon's weight (1, 1.6, 2.4: Alan on first seeing 0.5 to 1, 2026-12-10: 'the crystal weapons should be larger, for large weapons it should be like a cannon'; at 2.4 it is about 3 studs long and two neighbours on a wing just clear each other). shot: its drawn shot is a long blue crystal shard (src/client/FireShot.luau). screen: the face glows softly at rest (`rest`, no tint: `dim` white), flares to the glow's full strength while it fires and sinks back over `fade` seconds (src/client/MythicalMotion.luau).",
+                ["_comment"] = "The Crystal Jet's themed gun (Alan's yes, 2026-12-10): a blue jewel with a glowing cyan face, hung by its top under the wings at the model's four gun marks (.planning/skins/export_hung_guns.py: spots, size, centre and muzzle, the face's middle, all in the uploaded meshes' own frames). One model at three sizes by the weapon's weight (1.2, 1.56, 1.92: Alan's numbers after flying 1, 1.6 and 2.4, 2026-12-10: 'make the large weapon probably 20% smaller, and then make the light weapon 20% larger, and then make the medium weapon the middle between those two'; before that, on 0.5 to 1: 'the crystal weapons should be larger, for large weapons it should be like a cannon'). shot: its drawn shot is a long blue crystal shard (src/client/FireShot.luau). screen: the face glows softly at rest (`rest`, no tint: `dim` white), flares to the glow's full strength while it fires and sinks back over `fade` seconds (src/client/MythicalMotion.luau).",
                 ["glow"] = JSONTypes.map({
                     ["strength"] = 4,
                     ["tint"] = JSONTypes.array({
@@ -253,7 +253,7 @@ return JSONTypes.map({
                             [2] = -0.15133,
                             [3] = -0.315,
                         }),
-                        ["scale"] = 2.4,
+                        ["scale"] = 1.92,
                         ["size"] = JSONTypes.array({
                             [1] = 0.30266,
                             [2] = 0.30266,
@@ -272,7 +272,7 @@ return JSONTypes.map({
                             [2] = -0.15133,
                             [3] = -0.315,
                         }),
-                        ["scale"] = 1.0,
+                        ["scale"] = 1.2,
                         ["size"] = JSONTypes.array({
                             [1] = 0.30266,
                             [2] = 0.30266,
@@ -291,7 +291,7 @@ return JSONTypes.map({
                             [2] = -0.15133,
                             [3] = -0.315,
                         }),
-                        ["scale"] = 1.6,
+                        ["scale"] = 1.56,
                         ["size"] = JSONTypes.array({
                             [1] = 0.30266,
                             [2] = 0.30266,

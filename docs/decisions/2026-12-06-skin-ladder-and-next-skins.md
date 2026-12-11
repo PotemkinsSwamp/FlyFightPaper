@@ -848,6 +848,14 @@
   long, heavy about 3). Two changes from his beats, told to him: the wisp's body is the Spirit Wake trail's own model
   (green glow balls read as generic), and the path marks glow a quarter as much (at full glow they went white over the
   town). The lantern's sizes (0.6, 0.8, 1) are Claude's and may get the same note.
+- **After flying both (Alan, 2026-12-10): "The weapons look fine."** Jewel sizes: "make the large weapon probably 20%
+  smaller, and then make the light weapon 20% larger, and then make the medium weapon the middle between those two"
+  (now 1.2, 1.56, 1.92). The Phantom's hit: "whenever it hits it dissipates, it turns into paper ... you can see the
+  paper shreds hitting the wall. It needs to look more like ... plasma left behind, because it's like you're shooting
+  the soul of the plane": the wisp's hit now leaves a green glow on the spot and the game's paper burst is not drawn
+  for it. Two reports outside these guns, not yet looked into: the Phantom's trail is "really, really, really poor
+  ... this is not what we created before" (this lane did not edit it), and the launch sometimes cancels ("the
+  character begins to pick it up, and then I'm back at the hangar").
 
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
