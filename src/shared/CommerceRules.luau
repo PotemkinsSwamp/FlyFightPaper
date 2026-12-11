@@ -214,7 +214,7 @@ function Rules.catalog(config)
             end
         elseif look then
             local item=Looks.item(p.look_id)
-            if p.kind~="developer_product" or not item or (item.kind=="trail" and not item.sold)
+            if p.kind~="developer_product" or not item or (item.kind=="trail" and not item.sold) or item.tier=="secret" -- a Secret is never sold
                 or p.key~="look_"..p.look_id or type(p.enabled)~="boolean" then return nil,"invalid_look_offer" end
         else
             local e=expected[p.key]

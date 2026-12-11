@@ -77,7 +77,12 @@ local TIERS = {
 	{ id = "rare", label = "Rare", tint = Color3.fromRGB(155, 218, 250) },
 	{ id = "legendary", label = "Legendary", tint = Color3.fromRGB(255, 195, 105) },
 	{ id = "mythical", label = "Mythical", tint = Color3.fromRGB(219, 169, 246) },
+	-- Secret (Alan 2026-12-10): never sold, in no chest. Dark paper, the one dark group: it is hidden, not good news.
+	{ id = "secret", label = "Secret", tint = Color3.fromRGB(96, 88, 124) },
 }
+-- A Secret skin you don't own shows nothing of itself: no name, a crayon drawing of its shape in place of the plane
+-- photo (Hangar's preview, `mystery`), its line for a price.
+local function hidden(ctx, item) return item.tier == "secret" and not (ctx.profile and ctx.profile.looks and ctx.profile.looks.owned[item.id] == true) end
 -- A rarity's card tint (FoldCam's box wears the binder's cards).
 function Customize.tint(tier)
 	for _, each in TIERS do if each.id == tier then return each.tint end end
@@ -154,13 +159,14 @@ local function lookCards(content, ctx)
 			ring.ScaleType, ring.SliceCenter, ring.SliceScale, ring.ZIndex = Enum.ScaleType.Slice, Rect.new(48, 48, 432, 432), 0.5, 3
 		end
 		-- Inside the card picture's paper (9-87% across, 10-88% down), as the other cards.
-		local name = PaperUI.loud(words(card, "Name", item.name, 24, 17, 204, 42, 35))
+		local name = PaperUI.loud(words(card, "Name", hidden(ctx, item) and "???" or item.name, 24, 17, 204, 42, 35))
 		name.TextScaled = true
 		local locked = not ownsLook(ctx, item.id)
 		card.ImageColor3 = locked and row.tint:Lerp(LOCKED_TINT, 0.64) or row.tint
 		local matching = slot == "trail" and not item.sold and bundledWith(item.id)
 		local status = worn and "Wearing" or state.tryLook == item and (slot == "trail" and "Preview" or "Trying it on") or ownsLook(ctx, item.id) and "Owned"
-			or item.pendingSkin and ("Soon with " .. item.pendingSkin) or matching and "Comes with " .. matching.name or "In chests"
+			or item.pendingSkin and ("Soon with " .. item.pendingSkin) or matching and "Comes with " .. matching.name
+			or item.tier == "secret" and "Secret" or "In chests"
 		if locked then padlock(ctx.ui, card, 26, 74, 27) end
 		local line = words(card, "Status", status, locked and 53 or 24, 72, locked and 175 or 204, 34, 30)
 		line.TextScaled = true
@@ -203,6 +209,8 @@ local function lookControls(content, ctx, about)
 	end
 	if kind == "trail" then
 		about(item and item.name or "Choose a trail to see it behind your plane.")
+	elseif item and hidden(ctx, item) then
+		about("A Secret skin. Not sold, not in any chest.")
 	elseif item then
 		local trail = item.trail and Looks.item(item.trail)
 		about(item.name .. (trail and " comes with " .. trail.name .. "." or " changes the look of every plane you fly."))
@@ -235,6 +243,10 @@ local function lookControls(content, ctx, about)
 	if item.pendingSkin then
 		cancel(995, 980, 240, 70, 40)
 		return "Coming with " .. item.pendingSkin .. "."
+	end
+	if item.tier == "secret" then -- nothing to buy and no chest to find it in: its line, and Cancel
+		cancel(865, 980, 240, 70, 40)
+		return item.line
 	end
 	local skin = kind == "trail" and bundledWith(item.id)
 	if skin then
@@ -457,7 +469,8 @@ function Customize.draw(content, ctx)
 	end
 	-- An empty trail ID still opens the held, draggable chase view.
 	local trail = state.slot == "trail" and (state.tryLook and state.tryLook.id or saved(ctx).trail or "") or nil
-	ctx.preview(candidate or draft, PHOTO, diagram, true, nil, content, Customize.shownSkin(ctx), trail)
+	local mystery = state.tryLook ~= nil and state.tryLook.kind == "skin" and hidden(ctx, state.tryLook) and (state.tryLook.mystery or true)
+	ctx.preview(candidate or draft, PHOTO, diagram, true, nil, content, Customize.shownSkin(ctx), trail, mystery or nil)
 	local valid, reason = builder:validate(draft)
 	local stats = ctx.catalog:deriveStats(draft)
 	local note = builder.message ~= "" and builder.message or (not valid and tostring(reason))

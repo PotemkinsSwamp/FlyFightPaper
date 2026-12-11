@@ -496,8 +496,9 @@ function DevTools.start(menu)
 		if player:GetAttribute("DevFoldCam") then foldCam(player:GetAttribute("DevFoldCam")) end
 	end)
 	player:GetAttributeChangedSignal("DevScreen"):Connect(function()
-		local screen, page = string.match(player:GetAttribute("DevScreen") or "", "^([^:]+):?(.*)$")
-		if menu and screen then menu.show(screen, false, page ~= "" and page or nil) end
+		-- "shop", "hangar:customize", or "hangar:customize:skin:dragon" (screen, page, Customize tab, item to open trying on)
+		local at = string.split(player:GetAttribute("DevScreen") or "", ":")
+		if menu and at[1] ~= "" then menu.show(at[1], false, at[2] ~= "" and at[2] or nil, at[3], at[4]) end
 	end)
 	player:GetAttributeChangedSignal("DevPractice"):Connect(function() require(script.Parent.Tutorial).begin() end)
 	player:GetAttributeChangedSignal("DevAutopilot"):Connect(function() DevTools.autopilot(player:GetAttribute("DevAutopilot")) end)

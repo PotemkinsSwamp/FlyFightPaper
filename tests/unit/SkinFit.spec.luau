@@ -370,7 +370,7 @@ function Spec.run()
 	for _, skin in require(Root.Generated.Looks).skins do
 		test(skin.name .. ": the hangar card has installed plane art", function()
 			local folder = assert(Root.Assets.SkinLooks:FindFirstChild(skin.id), skin.id)
-			if skin.tier == "legendary" or skin.tier == "mythical" then
+			if skin.tier == "legendary" or skin.tier == "mythical" or skin.tier == "secret" then -- the whole-shape tiers
 				assert(SkinFit.has(skin.id) and folder:FindFirstChild("Shape"), skin.id)
 			else
 				assert(skin.picture and folder:FindFirstChildWhichIsA("SurfaceAppearance"), skin.id)

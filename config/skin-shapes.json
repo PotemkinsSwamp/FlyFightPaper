@@ -2983,6 +2983,97 @@
         "color": 74525288735832,
         "glow": 92201352206794
       }
-    }
+    },
+      "noob_blade": {
+        "pictures": {
+          "color": 107780197784736,
+          "glow": 113230406101422
+        },
+        "glow": {
+          "_comment": "The pommel's back face, a soft warm light (Alan 2026-12-10: subtle). strength is Claude's number.",
+          "tint": [
+            1,
+            0.91,
+            0.73
+          ],
+          "strength": 0.6
+        },
+        "even": {
+          "_comment": "The Secret beta-tester skin (docs/plan/BETA-TESTER-REWARD-PLAN.md): the classic sword as the craft, one mesh; it IS the plane's hit and crash shape, as the Dragon is (no hidden hit copy). Numbers in the uploaded mesh's own frame (studs, nose to -z), from .planning/secret-skins/build/export.py (roblox/fit.json).",
+          "wing_y": 0.07188,
+          "half_span": 3.52945,
+          "body_x": 0.91766,
+          "wing": {
+            "root_x": 0.91766,
+            "front_z": -0.1316,
+            "back_z": 1.74914,
+            "tip_x": 3.52945,
+            "tip_z": 1.33075,
+            "under_y": -0.07188
+          },
+          "keel_comment": "The underside down its middle, front to back, as [y, z].",
+          "keel": [
+            [
+              -0.015,
+              -3.577
+            ],
+            [
+              -0.015,
+              -2.7555
+            ],
+            [
+              -0.0193,
+              -1.7286
+            ],
+            [
+              -0.1537,
+              -0.4963
+            ],
+            [
+              -0.156,
+              -0.2378
+            ],
+            [
+              -0.2492,
+              0.386
+            ],
+            [
+              -0.3423,
+              1.0098
+            ],
+            [
+              -0.3415,
+              1.7765
+            ],
+            [
+              -0.3162,
+              2.2626
+            ],
+            [
+              -0.4554,
+              3.488
+            ],
+            [
+              -0.4554,
+              3.8509
+            ]
+          ]
+        },
+        "pieces": {
+          "whole": {
+            "mesh": 94009962897084,
+            "min": [
+              -3.52945,
+              -0.45539,
+              -4.2
+            ],
+            "max": [
+              3.52945,
+              0.88393,
+              4.2
+            ]
+          }
+        }
+      }
   }
 }

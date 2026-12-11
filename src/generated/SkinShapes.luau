@@ -1481,6 +1481,97 @@ return JSONTypes.map({
             }),
             ["rig"] = "NinjaRig",
         }),
+        ["noob_blade"] = JSONTypes.map({
+            ["even"] = JSONTypes.map({
+                ["_comment"] = "The Secret beta-tester skin (docs/plan/BETA-TESTER-REWARD-PLAN.md): the classic sword as the craft, one mesh; it IS the plane's hit and crash shape, as the Dragon is (no hidden hit copy). Numbers in the uploaded mesh's own frame (studs, nose to -z), from .planning/secret-skins/build/export.py (roblox/fit.json).",
+                ["body_x"] = 0.91766,
+                ["half_span"] = 3.52945,
+                ["keel"] = JSONTypes.array({
+                    [1] = JSONTypes.array({
+                        [1] = -0.015,
+                        [2] = -3.577,
+                    }),
+                    [2] = JSONTypes.array({
+                        [1] = -0.015,
+                        [2] = -2.7555,
+                    }),
+                    [3] = JSONTypes.array({
+                        [1] = -0.0193,
+                        [2] = -1.7286,
+                    }),
+                    [4] = JSONTypes.array({
+                        [1] = -0.1537,
+                        [2] = -0.4963,
+                    }),
+                    [5] = JSONTypes.array({
+                        [1] = -0.156,
+                        [2] = -0.2378,
+                    }),
+                    [6] = JSONTypes.array({
+                        [1] = -0.2492,
+                        [2] = 0.386,
+                    }),
+                    [7] = JSONTypes.array({
+                        [1] = -0.3423,
+                        [2] = 1.0098,
+                    }),
+                    [8] = JSONTypes.array({
+                        [1] = -0.3415,
+                        [2] = 1.7765,
+                    }),
+                    [9] = JSONTypes.array({
+                        [1] = -0.3162,
+                        [2] = 2.2626,
+                    }),
+                    [10] = JSONTypes.array({
+                        [1] = -0.4554,
+                        [2] = 3.488,
+                    }),
+                    [11] = JSONTypes.array({
+                        [1] = -0.4554,
+                        [2] = 3.8509,
+                    }),
+                }),
+                ["keel_comment"] = "The underside down its middle, front to back, as [y, z].",
+                ["wing"] = JSONTypes.map({
+                    ["back_z"] = 1.74914,
+                    ["front_z"] = -0.1316,
+                    ["root_x"] = 0.91766,
+                    ["tip_x"] = 3.52945,
+                    ["tip_z"] = 1.33075,
+                    ["under_y"] = -0.07188,
+                }),
+                ["wing_y"] = 0.07188,
+            }),
+            ["glow"] = JSONTypes.map({
+                ["_comment"] = "The pommel's back face, a soft warm light (Alan 2026-12-10: subtle). strength is Claude's number.",
+                ["strength"] = 0.6,
+                ["tint"] = JSONTypes.array({
+                    [1] = 1,
+                    [2] = 0.91,
+                    [3] = 0.73,
+                }),
+            }),
+            ["pictures"] = JSONTypes.map({
+                ["color"] = 107780197784736,
+                ["glow"] = 113230406101422,
+            }),
+            ["pieces"] = JSONTypes.map({
+                ["whole"] = JSONTypes.map({
+                    ["max"] = JSONTypes.array({
+                        [1] = 3.52945,
+                        [2] = 0.88393,
+                        [3] = 4.2,
+                    }),
+                    ["mesh"] = 94009962897084,
+                    ["min"] = JSONTypes.array({
+                        [1] = -3.52945,
+                        [2] = -0.45539,
+                        [3] = -4.2,
+                    }),
+                }),
+            }),
+        }),
         ["origami_crane"] = JSONTypes.map({
             ["const"] = JSONTypes.map({
                 ["C0"] = 6.0,

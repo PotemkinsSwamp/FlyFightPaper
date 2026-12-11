@@ -383,10 +383,27 @@ function Hangar.new(playerGui, api)
 	-- left page, which is blue already) it fills the box with no paper (Alan 2026-10-21: a stretched photo looked bad).
 	-- diagram (Gear page): a still view from above and behind (nose up) with a numbered tag on every mount.
 	-- under: room kept free at the photo's bottom (its name tape sits there, on the photo).
-	local function preview(draft, box, diagram, bare, under, parent, skin, trailID)
+	-- mystery: an unowned Secret skin (Alan 2026-12-11): no plane at all, a crayon drawing of its shape (that picture's id,
+	-- or true for a "?" until it has one) on a ruled sheet taped to the page, the sheet the Trails tab lays there.
+	local function preview(draft, box, diagram, bare, under, parent, skin, trailID, mystery)
 		local content = parent or content
 		local px, py, pw, ph = table.unpack(box)
 		local vx, vy, vw, vh = px, py, pw, ph
+		if mystery then
+			if pending then pending:Destroy(); pending = nil end
+			if displayed then displayed.Parent = nil end -- (kept: the next plane photo shows it again)
+			local w = math.min(pw, ph * 720 / 800)
+			local h = w * 800 / 720
+			local sheet = image(content, "MysteryPaper", Shelf.statsPaper, px + (pw - w) / 2, py + (ph - h) / 2, w, h)
+			sheet.ScaleType, sheet.ImageColor3 = Enum.ScaleType.Stretch, Color3.fromRGB(249, 249, 250)
+			if mystery == true then -- (inside the sheet's clear area: 15-95.5% across, 15.6-94% down)
+				PaperUI.loud(ui.words(sheet, "Unknown", "?", w * 0.3, h * 0.3, w * 0.5, h * 0.5, 220)).TextXAlignment = Enum.TextXAlignment.Center
+			else
+				local drawing = image(sheet, "Drawing", "rbxassetid://" .. mystery, w * 0.17, h * 0.25, w * 0.76, h * 0.56)
+				drawing.ScaleType = Enum.ScaleType.Fit
+			end
+			return
+		end
 		local trailPage = trailID ~= nil
 		local trailPaper
 		if trailPage then

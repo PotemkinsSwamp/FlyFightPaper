@@ -1,5 +1,5 @@
 {
-  "_comment": "Skins and trails stay owned through prestige. Only Mythical skins grant their trail. Skin and trail chests share earned tier stock. Paid chest stock stays family-specific. Live sales stay disabled.",
+  "_comment": "Skins and trails stay owned through prestige. Only Mythical skins grant their trail. Secret skins (tier secret) have no price, are in no chest and on no bot: the game grants them; `line` is what an unowned one says in place of a price (the beta one is a stand-in until Alan words it). Skin and trail chests share earned tier stock. Paid chest stock stays family-specific. Live sales stay disabled.",
   "tiers": {
     "common": { "paper": 2800, "robux": 49 },
     "rare": { "paper": 5600, "robux": 199 },
@@ -52,7 +52,8 @@
     {"id": "pixel_invader", "card": 79, "name": "Pixel Invader", "tier": "mythical", "trail": "pixel_burst"},
     {"id": "ufo", "card": 80, "name": "UFO", "tier": "mythical", "trail": "beam_rings"},
     {"id": "crystal_jet", "card": 81, "name": "Crystal Jet", "tier": "mythical", "trail": "shard_dust"},
-    {"id": "phantom", "card": 82, "name": "Phantom", "tier": "mythical", "trail": "spirit_wake"}
+    {"id": "phantom", "card": 82, "name": "Phantom", "tier": "mythical", "trail": "spirit_wake"},
+    {"id": "noob_blade", "card": 84, "name": "Noob Blade", "tier": "secret", "line": "You slept in that day and missed school."}
   ],
   "trails": [
     { "id": "chalk_dust", "card": 35, "name": "Chalk Dust", "tier": "common", "sold": true },

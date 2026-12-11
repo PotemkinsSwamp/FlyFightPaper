@@ -3,7 +3,9 @@ local DefaultLooks = require(script.Parent.Parent.Generated.Looks)
 local Economy = require(script.Parent.EconomyRules)
 local LooksRules = {}
 local config, items, skinsByTier, soldTrails
-local skinTiers = { common = true, rare = true, legendary = true, mythical = true }
+-- Secret (Alan 2026-12-10, docs/plan/BETA-TESTER-REWARD-PLAN.md): above Mythical, only ever granted by the game. It has no
+-- price, is in no chest (tierOrder is what chests draw from) and no bot wears it; unowned it shows its `line`, not a price, and its `mystery` picture (a crayon drawing of its shape), not itself.
+local skinTiers = { common = true, rare = true, legendary = true, mythical = true, secret = true }
 local tierOrder = { "common", "rare", "legendary", "mythical" }
 local chests = {}
 local trailPools = {}
@@ -52,7 +54,7 @@ function LooksRules.config()
 	local raw = detached(DefaultLooks)
 	assert(type(raw.tiers) == "table" and type(raw.bot_tiers) == "table", "missing looks tiers")
 	for tier, prices in pairs(raw.tiers) do
-		assert(skinTiers[tier] or tier == "trail" or tier == "rare_trail" or tier == "legendary_trail", "unknown look tier: " .. tostring(tier))
+		assert((skinTiers[tier] and tier ~= "secret") or tier == "trail" or tier == "rare_trail" or tier == "legendary_trail", "unknown look tier: " .. tostring(tier))
 		assert(type(prices) == "table" and integer(prices.paper) and integer(prices.robux), "invalid look prices")
 		assert(prices.paper <= math.floor(Economy.MAX_SAFE_INTEGER / Economy.MILLI), "look price exceeds safe milliunits")
 	end
@@ -67,11 +69,15 @@ function LooksRules.config()
 			assert(skinTiers[entry.tier], "unknown look tier")
 			assert(kind == "skin" or type(entry.sold) == "boolean", "missing trail sold flag")
 			assert(entry.price_tier == nil or (kind == "trail" and entry.sold and (entry.price_tier == "rare_trail" or entry.price_tier == "legendary_trail")), "invalid trail price tier")
-			local prices = raw.tiers[entry.price_tier or (kind == "trail" and "trail") or entry.tier]
+			local secret = entry.tier == "secret"
+			assert(not secret or (kind == "skin" and type(entry.line) == "string" and #entry.line > 0 and #entry.line <= 60), "a Secret is a skin with its line")
+			assert(secret or (entry.line == nil and entry.mystery == nil), "only a Secret has a line and a mystery drawing")
+			assert(entry.mystery == nil or integer(entry.mystery), "invalid mystery drawing")
+			local prices = if secret then {} else raw.tiers[entry.price_tier or (kind == "trail" and "trail") or entry.tier]
 			local item = { id = entry.id, name = entry.name, kind = kind, tier = entry.tier,
 				paper = prices.paper, robux = prices.robux, trail = entry.trail, sold = entry.sold == true,
 				matchingTrail = entry.matching_trail or entry.trail,
-				picture = entry.picture, pendingSkin = entry.pending_skin }
+				picture = entry.picture, pendingSkin = entry.pending_skin, line = entry.line, mystery = entry.mystery }
 			assert(entry.picture == nil or integer(entry.picture), "invalid look picture")
 			byID[item.id] = item
 			if kind == "skin" then
@@ -113,7 +119,7 @@ function LooksRules.config()
 	end
 	for skill, tier in pairs(raw.bot_tiers) do
 		assert(skill == "rookie" or skill == "regular" or skill == "experienced" or skill == "ace", "unknown bot skill")
-		assert(skinTiers[tier] and byTier[tier] and #byTier[tier] > 0, "bot tier has no skins")
+		assert(skinTiers[tier] and tier ~= "secret" and byTier[tier] and #byTier[tier] > 0, "bot tier has no skins")
 	end
 	for _, skill in ipairs({ "rookie", "regular", "experienced", "ace" }) do assert(raw.bot_tiers[skill], "missing bot skill") end
 	assert(#trails > 0, "bots need a sold trail")

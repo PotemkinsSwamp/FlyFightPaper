@@ -103,6 +103,18 @@ fly, opens on the flown build, unsaved-changes warning. Checked in Studio Play 2
 Weapons tab: clicking the weapon already on the picked mount takes it off; the button reads "Clear weapon spot"
 (checked in Studio Play 2026-10-17).
 
+**Secret skins (Alan 2026-12-10 and 2026-12-11; [decision](../decisions/2026-12-10-beta-tester-reward-noob-blade.md),
+[plan](../plan/BETA-TESTER-REWARD-PLAN.md)):** a fifth rarity above Mythical, `tier: "secret"` in `config/looks.json`.
+It has no price, no chest draws it (chests only read the four older rarities), no bot wears it and a shop product for
+one is refused (`LooksRules`, `CommerceRules`); the only way to own one is the game granting it (`LooksRules.grant`).
+In Customize it is its own dark "Secret" group under Mythical. One you don't own shows nothing of itself: the card says
+"???", and in place of the plane photo a ruled sheet is taped to the page (the sheet the Trails tab uses) with a crayon
+drawing of its shape (`mystery`, a picture id on its row; a "?" until it has one), its `line` where the price would be,
+and only Cancel. Owned, it is a skin like any other. The first one is the Noob Blade (`noob_blade`): one mesh that is
+its own hit shape, as the Dragon is. To see both states in Studio: the Dev account switch (everything unlocked owns it,
+the level account does not); the player attribute `DevScreen` = `hangar:customize:skin:noob_blade` opens the binder on
+it (`DevTools.luau`: screen, page, tab, item).
+
 ## Rules
 *Moved word for word from the old rulebook (GAME_SPEC.md, version 1.0). Starting tuning, not tested balance.*
 

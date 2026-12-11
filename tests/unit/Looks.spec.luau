@@ -77,14 +77,15 @@ function Spec.run()
 	test("looks config and item identities are cached frozen and match the approved prices", function()
 		local cfg = Looks.config()
 		assert(cfg == Looks.config() and table.isfrozen(cfg) and table.isfrozen(cfg.skins[1]) and table.isfrozen(cfg.tiers.common))
-		assert(#cfg.skins == 43 and #cfg.trails == 33)
+		assert(#cfg.skins == 44 and #cfg.trails == 33)
 		for tier, prices in pairs({ common = {2800,49}, rare = {5600,199}, legendary = {30000,599}, mythical = {60000,999}, trail = {900,49}, rare_trail = {1900,149}, legendary_trail = {1900,449} }) do
 			assert(cfg.tiers[tier].paper == prices[1] and cfg.tiers[tier].robux == prices[2])
 		end
 		for _, entry in ipairs(cfg.skins) do
 			local item = assert(Looks.item(entry.id))
 			assert(item.id == entry.id and item.name == entry.name and item.kind == "skin" and item.tier == entry.tier and not item.sold)
-			assert(item.paper == cfg.tiers[item.tier].paper and item.robux == cfg.tiers[item.tier].robux and item.trail == entry.trail)
+			local prices = cfg.tiers[item.tier] or {} -- a Secret has no price
+			assert(item.paper == prices.paper and item.robux == prices.robux and item.trail == entry.trail)
 			assert(table.isfrozen(item))
 		end
 		for _, entry in ipairs(cfg.trails) do
@@ -279,7 +280,7 @@ function Spec.run()
 		for _, list in { Looks.config().skins, Looks.config().trails } do
 			for _, entry in list do
 				local item = Looks.item(entry.id)
-				if item.kind == "skin" or item.sold then prices[item.id] = item.robux end
+				if (item.kind == "skin" and item.tier ~= "secret") or item.sold then prices[item.id] = item.robux end
 			end
 		end
 		for _, product in ipairs(CommerceConfig.products) do
@@ -305,6 +306,26 @@ function Spec.run()
 				if offer.owned then assert(offer.reason == "owned") end
 			end
 		end
+	end)
+	test("a Secret skin has no price, is in no chest, on no bot and in no shop: the game grants it", function()
+		local item = assert(Looks.item("noob_blade"))
+		assert(item.tier == "secret" and item.kind == "skin" and item.paper == nil and item.robux == nil and #item.line > 0)
+		assert(Looks.config().tiers.secret == nil)
+		for _, chest in Looks.config().chests do
+			for _, prize in Looks.chestItems(chest.id) do assert(prize.tier ~= "secret") end
+		end
+		for _, tier in pairs(Looks.config().bot_tiers) do assert(tier ~= "secret") end
+		assert(Commerce.catalog(CommerceConfig).byKey.look_noob_blade == nil)
+		local raw = configCopy(CommerceConfig) -- a product for it is refused, whatever its price
+		for _, product in ipairs(raw.products) do
+			if product.key == "look_confetti" then product.look_id = "noob_blade"; product.key = "look_noob_blade"; break end
+		end
+		assert(Commerce.catalog(raw) == nil)
+		local p = fresh(500)
+		local value, err = Looks.wear(Schema.freeze(p), "noob_blade", "", "wear-unowned"); rejected(value, err, "not_owned")
+		local granted = assert(Looks.grant(Schema.freeze(p), "noob_blade", "beta-capsule")).profile
+		assert(granted.looks.owned.noob_blade and granted.paperMilli == 500)
+		assert(assert(Looks.wear(granted, "noob_blade", "", "wear-secret")).profile.looks.skin == "noob_blade")
 	end)
 	test("look offer validation rejects malformed identities fields prices and unmapped enabled sales", function()
 		for _, change in ipairs({ function(p) p.look_id = "missing" end, function(p) p.look_id = "folded_petals"; p.key = "look_folded_petals" end,

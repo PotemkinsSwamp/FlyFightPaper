@@ -66,16 +66,26 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   craft's mesh is `76475460044545` (box 7.1228 x 1.3514 x 8.4, middle at 0, 0.2162, 0; nose to -z), the pommel light's
   `72200085497276` (0.5489 x 0.5489 x 0.1036 at 0, 0, 4.2242), the picture `95487640247858`. Not yet seen in Studio
   wearing its picture (another lane was working live in the place).
+- **One mesh, in the game (2026-12-11, Alan's go for the re-upload and the Secret level):** the pommel's light is now part
+  of the one mesh with a glow picture, the Dragon's way (no new code; its strength is one number in
+  `config/skin-shapes.json`, 0.6 for now). Uploaded again: mesh `94009962897084` (box 7.0589 x 1.3393 x 8.4), colour
+  picture `107780197784736`, glow picture `113230406101422` (a single white dot on black); the three earlier assets are
+  unused. Seen in Studio wearing its picture. Registered as `noob_blade` (it is its own hit shape, as the Dragon is),
+  with its screen-size rows for all six bodies and its underside measured. No noob, no own guns and no trail yet: it
+  flies with the plane's own guns under it.
+- **The Secret level (2026-12-11):** rules and hangar as the
+  [decision](../decisions/2026-12-10-beta-tester-reward-noob-blade.md) says; details on
+  [planes and hangar](../systems/planes-and-hangar.md). The line is a stand-in ("You slept in that day and missed
+  school.") until Alan words it. The crayon drawing is made by `.planning/secret-skins/build/shape.py` (Blender: the
+  bare shape from a side-top angle) and `crayon.py` (details rubbed out, wobbly outline, fat strokes with bare paper
+  between); shown to Alan on the real screen (`.planning/secret-skins/mystery/hangar-mock.jpg`); **not uploaded yet**, so
+  the game shows a "?" on the sheet until its picture id is in `config/looks.json` (`mystery`).
 - **Gun plan OK'd (Alan, 2026-12-10):** the skin draws its own gun picked by the weapon itself (ten small 2008-style
   guns, one a weapon) in place of the three-by-weight models; each fires its shot from the list above; the classic
   click on every shot, the oof on a fold; damage, speed, where the shot starts and the hit shapes do not change.
-- **Next, to get it into the game** (each as the other whole-shape skins do it; see
-  [planes and hangar](../systems/planes-and-hangar.md)): an entry in `config/skin-shapes.json` (pieces with their
-  boxes and mesh ids, the wing and keel numbers measured as `.planning/skins/catalog/export.py` does; no `hitPiece`,
-  so the drawn pieces are the hit shapes, as on the Dragon), its look built into the place by
-  `tools/art/skin_looks.py`, a row in `config/looks.json` (the Secret tier does not exist yet), the size rows
-  (`tools/skin_sizes.lua`) and underside (`tools/skin_undersides.lua`) measured in Studio, then the real noob and his
-  two poses as the skin's own motion, then the ten guns (their looks to Alan first: they have no concept picture).
+- **Next:** Alan's look at it in the chase view (Dev menu, Skin: Noob Blade) and at the glow's strength; the drawing's
+  upload; then the real noob and his two poses as the skin's own motion, then the ten guns (their looks to Alan first:
+  they have no concept picture), its trail. A place save is needed before any of it is in the published game.
 
 ## Open
 1. The skin's own gun per weapon: the game already swaps a skin's guns, but by weight (three models, light / medium /

@@ -21,6 +21,12 @@
 - **Colours OK; the glow stays but subtle** (Alan, 2026-12-10, on the sheet beside the real sword): the real sword's
   plain paint is right. The glow was not the problem: "the solid white stripe ... exists to make it look sharp but it
   just stands out too much", so the blade's edge is a thin steel line and only the pommel's light glows, softly.
+- **The Secret level and how an unowned one shows (Alan, 2026-12-11):** OK to build Secret as a fifth rarity no chest
+  draws from and no bot wears, granted only by the game. In the hangar it is its own group under Mythical. Unowned, the
+  card says "???" and the plane photo is replaced: a black 3D shape was turned down ("it's obvious what it is because
+  of the light reflection, and just because it's black doesn't change it"). It is "a piece of paper with the drawing on
+  it, kind of like taped onto the notebook": a crayon drawing of the silhouette from a side-top angle, vague enough
+  that only a good guesser gets it, never a 3D model.
 
 ## Why
 Alan turned down every design that stuck 2008 props onto a plane shape ("we just threw all the ideas at the wall"):
