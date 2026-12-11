@@ -1,22 +1,22 @@
 {
-  "path": "operations/76dccd74-a4ca-4bf3-b618-35c3af192d33",
-  "operationId": "76dccd74-a4ca-4bf3-b618-35c3af192d33",
+  "path": "operations/78d442fb-1fc9-4099-802a-fde13cabc81f",
+  "operationId": "78d442fb-1fc9-4099-802a-fde13cabc81f",
   "done": true,
   "response": {
-    "path": "assets/139523247327127",
+    "path": "assets/113230406101422",
     "revisionId": "1",
-    "revisionCreateTime": "2026-12-11T03:40:24.523Z",
-    "assetId": "139523247327127",
-    "displayName": "FFP secret skin 03",
+    "revisionCreateTime": "2026-12-11T18:59:27.471Z",
+    "assetId": "113230406101422",
+    "displayName": "FFP secret skin 05",
     "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
-    "assetType": "Model",
+    "assetType": "Image",
     "creationContext": {
       "creator": {
         "userId": "52064999"
       }
     },
     "moderationResult": {
-      "moderationState": "Approved"
+      "moderationState": "Reviewing"
     },
     "state": "Active",
     "isPublished": true
