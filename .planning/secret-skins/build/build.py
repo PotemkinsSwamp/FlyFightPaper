@@ -1,6 +1,8 @@
 """Noob Blade sword-craft, built from the numbers read off idea-4-noob-blade.png (map.json beside this file).
 
-    blender -b --python build.py -- ROUND_FOLDER [--only blade|guard|horns|handle] [--noob] [--views three_quarter,rear,chase,under]
+    blender -b --python build.py -- ROUND_FOLDER [--only blade|guard|horns|handle] [--noob] [--noglow] [--views three_quarter,rear,chase,under,from_tip]
+
+Shape from the concept; colours from the real 2008 sword (refs/ref-4-sword.jpg): plain paint, no metal, soft smudges.
 
 Units: 1 = the wing slab's span (tip to tip without the horns). Blender axes: +Y nose, +X the craft's right, +Z up;
 origin where the blade's line crosses the wings' line, on the middle plane. Every piece is its own closed object named
@@ -14,7 +16,7 @@ from mathutils import Vector, Matrix
 argv = sys.argv[sys.argv.index("--") + 1:]
 ROUND = os.path.abspath(argv[0]); os.makedirs(ROUND, exist_ok=True)
 opt = lambda k, d=None: argv[argv.index(k) + 1] if k in argv else d
-ONLY, NOOB, VIEWS = opt("--only"), "--noob" in argv, opt("--views", "three_quarter,rear").split(",")
+ONLY, NOOB, GLOW, VIEWS = opt("--only"), "--noob" in argv, "--noglow" not in argv, opt("--views", "three_quarter,rear").split(",")
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAP = json.load(open(os.path.join(HERE, "map.json"), encoding="utf-8"))
 S_PX = 1542.0                                    # one unit in three_quarter pixels (cards are in these)
@@ -31,7 +33,9 @@ HORN = dict(start=0.44, centre_z=0.068, radius=0.068, a0=-90, a1=64, rings=12, b
 BOSS = dict(front=0.045, side=0.07, back=-0.05, rise=0.03, sunk=0.003)
 HANDLE = dict(collar=[(-0.02, 0.03), (-0.062, 0.054), (-0.105, 0.054)], grip_start=-0.10, ring=(0.028, 0.010, 0.050, 0.037), rings=5,
               pommel=[(0.004, 0.042), (-0.022, 0.072), (-0.075, 0.072), (-0.115, 0.046)], glow=(0.043, 0.011))   # pommel: from the grip's end
-COL = dict(gold=(255, 190, 38), steel=(36, 35, 42), steel_light=(86, 84, 96), grip=(58, 56, 64), collar=(70, 68, 76), glow=(255, 246, 225),
+# Measured on ref-4-sword.jpg (dark / mid / light): yellow 146,97,9 / 189,139,9 / 251,208,11; grip 61,56,53 / 167,158,145;
+# blade 34,37,42 / 60,55,49 / 91,81,65.
+COL = dict(yellow=(255, 214, 12), blade=(90, 68, 58), blade_edge=(36, 39, 46), grip=(72, 68, 58), grip_ring=(172, 164, 152), glow=(255, 246, 225),
            noob_yellow=(245, 205, 48), noob_blue=(13, 105, 172), noob_green=(164, 189, 71))
 
 lerp = lambda a, b, k: a + (b - a) * max(0.0, min(1.0, k))
@@ -88,11 +92,13 @@ def blade_wt(y):
 
 def blade():
     sx, sz = BLADE["shoulder"]
-    def ring(y, flat=1.0):
-        w, h = blade_wt(y); h *= flat
-        return [(-w, y, 0), (-sx * w, y, sz * h), (0, y, h), (sx * w, y, sz * h), (w, y, 0), (sx * w, y, -sz * h), (0, y, -h), (-sx * w, y, -sz * h)]
-    # the root thins to a wedge inside the guard, so it never pokes through the deck behind the lip
-    return to_point([ring(BLADE["back"], 0.25), ring(BLADE["root"] + 0.03)], (0, BLADE["tip"], 0))
+    def ring(y, ridge=1.0, shoulder=1.0, pinch=1.0):
+        w, h = blade_wt(y); h = min(h, ridge); s = min(sz * h, shoulder); x = sx * w * pinch
+        return [(-w, y, 0), (-x, y, s), (0, y, h), (x, y, s), (w, y, 0), (x, y, -s), (0, y, -h), (-x, y, -s)]
+    # Inside the guard the blade stays lower than the deck: the ridge until the lip's notch covers it, the shoulders
+    # (pulled in toward the ridge there) until the lip's arms do. So it never pokes through the guard, top or underneath.
+    low = GUARD["t"] - 0.003
+    return to_point([ring(BLADE["back"], ridge=low - 0.001), ring(BLADE["root"] - 0.008, ridge=low), ring(BLADE["root"] + 0.03, shoulder=low, pinch=0.6), ring(0.27)], (0, BLADE["tip"], 0))
 
 
 def edge(side):
@@ -184,34 +190,55 @@ def noob(parts):
 # ------------------------------------------------------------------ scene
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; MATS = {}
+srgb = lambda c: ((c / 255 + 0.055) / 1.055) ** 2.4 if c / 255 > 0.04045 else c / 255 / 12.92
+SMUDGE = dict(yellow=((160, 90, 6), (1.7, 3.4, 3.4), (0.3, 0.74)), blade=((48, 45, 45), (5.5, 1.6, 5.5), (0.38, 0.7)))   # second colour, blotch size on X/Y/Z (small = stretched that way), how much
 for name, rgb in COL.items():
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
-    lin = [((c / 255 + 0.055) / 1.055) ** 2.4 if c / 255 > 0.04045 else c / 255 / 12.92 for c in rgb] + [1]
+    lin = [srgb(c) for c in rgb] + [1]
     b.inputs["Base Color"].default_value = lin
-    metal, rough = dict(gold=(1.0, 0.24), steel=(0.55, 0.3), steel_light=(0.55, 0.3), grip=(0, 0.55), collar=(0.6, 0.45)).get(name, (0, 0.6))
-    b.inputs["Metallic"].default_value = metal; b.inputs["Roughness"].default_value = rough
-    if name == "gold": b.inputs["Coat Weight"].default_value = 0.45; b.inputs["Coat Roughness"].default_value = 0.12
+    b.inputs["Metallic"].default_value = 0; b.inputs["Roughness"].default_value = 0.7; b.inputs["Specular IOR Level"].default_value = 0
+    if name in SMUDGE:                              # the old sword's painted look: soft blotches of a second colour, stretched along the blade
+        rgb2, scale, (lo, hi) = SMUDGE[name]; nt = m.node_tree
+        tc, mp, no, rp, mx = (nt.nodes.new(k) for k in ("ShaderNodeTexCoord", "ShaderNodeMapping", "ShaderNodeTexNoise", "ShaderNodeValToRGB", "ShaderNodeMix"))
+        mp.inputs["Scale"].default_value = scale; no.inputs["Detail"].default_value = 0.6
+        rp.color_ramp.elements[0].position = lo; rp.color_ramp.elements[1].position = hi
+        mx.data_type = "RGBA"; mx.inputs[6].default_value = lin; mx.inputs[7].default_value = [srgb(c) for c in rgb2] + [1]
+        for a, c in [(tc.outputs["Object"], mp.inputs["Vector"]), (mp.outputs["Vector"], no.inputs["Vector"]), (no.outputs[0], rp.inputs["Fac"]),
+                     (rp.outputs["Color"], mx.inputs[0]), (mx.outputs[2], b.inputs["Base Color"])]: nt.links.new(a, c)
+        if name == "blade":                         # how far across the blade (0 ridge, 1 edge), wobbled by the same blotches
+            def math_node(op, *ins):
+                n = nt.nodes.new("ShaderNodeMath"); n.operation = op
+                for i, v in enumerate(ins): nt.links.new(v, n.inputs[i]) if hasattr(v, "node") else setattr(n.inputs[i], "default_value", v)
+                return n.outputs[0]
+            xyz = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], xyz.inputs[0])
+            half = math_node("MULTIPLY", math_node("SUBTRACT", BLADE["tip"], xyz.outputs["Y"]), BLADE["half_w"] / (BLADE["tip"] - BLADE["root"]))
+            across = math_node("ADD", math_node("DIVIDE", math_node("ABSOLUTE", xyz.outputs["X"]), math_node("MAXIMUM", half, 0.004)), math_node("MULTIPLY_ADD", no.outputs[0], 0.7, -0.35))
+            rp2, mx2 = nt.nodes.new("ShaderNodeValToRGB"), nt.nodes.new("ShaderNodeMix"); rp2.color_ramp.elements[0].position = 0.3; rp2.color_ramp.elements[1].position = 0.85
+            mx2.data_type = "RGBA"; mx2.inputs[7].default_value = [srgb(c) for c in COL["blade_edge"]] + [1]
+            for a, c in [(across, rp2.inputs["Fac"]), (rp2.outputs["Color"], mx2.inputs[0]), (mx.outputs[2], mx2.inputs[6]), (mx2.outputs[2], b.inputs["Base Color"])]: nt.links.new(a, c)
     if name == "glow": b.inputs["Emission Color"].default_value = lin; b.inputs["Emission Strength"].default_value = 6
     MATS[name] = m
 
 PIECES = {}                                       # map id -> objects
 def add(pid, name, shape, mat): ob = make("p%02d_%s" % (pid, name), shape[0], shape[1], mat); PIECES.setdefault(pid, []).append(ob); return ob
 
-bl = add(1, "blade", blade(), "steel"); bl.data.materials.append(MATS["steel_light"])
-for j in (0, 2, 5, 7): bl.data.polygons[j].material_index = bl.data.polygons[9 + j].material_index = 1            # the picture's light and dark facets either side of the ridge
-for s in (-1, 1): add(2, "edge", edge(s), "glow")
-soften(add(3, "guard_centre_and_wings", guard(), "gold"), 9)
-for sgn in (1, -1): add(3, "boss", boss(sgn), "gold")
+add(1, "blade", blade(), "blade")
+for s in (-1, 1): add(2, "edge", edge(s), "glow" if GLOW else "blade_edge")
+soften(add(3, "guard_centre_and_wings", guard(), "yellow"), 9)
+for sgn in (1, -1): add(3, "boss", boss(sgn), "yellow")
 for x, y, face in stud_spots():
     z = face * (GUARD["t"] + STUD["high"] / 2 - STUD["sunk"] / 2)
-    add(6, "stud", box((x, y, z), (STUD["side"], STUD["side"], STUD["high"] + STUD["sunk"])), "gold")
-for s in (-1, 1): soften(add(5, "horn", horn(s), "gold"))
-add(7, "collar", lathe(HANDLE["collar"]), "collar")
-add(8, "grip", lathe(grip_profile()), "grip")
+    add(6, "stud", box((x, y, z), (STUD["side"], STUD["side"], STUD["high"] + STUD["sunk"])), "yellow")
+for s in (-1, 1): soften(add(5, "horn", horn(s), "yellow"))
+add(7, "collar", lathe(HANDLE["collar"]), "grip")
+gr = add(8, "grip", lathe(grip_profile()), "grip"); gr.data.materials.append(MATS["grip_ring"])
+for i in range(3 * HANDLE["rings"]):             # the real grip: dark rings with a thin light line in each groove
+    if i % 3 != 1:
+        for k in range(8): gr.data.polygons[i * 8 + k].material_index = 1
 grip_end = grip_profile()[-1][0]; pommel = [(grip_end + y, r) for y, r in HANDLE["pommel"]]
-add(9, "pommel", lathe(pommel), "gold")
+add(9, "pommel", lathe(pommel), "yellow")
 gy, gr = pommel[-1][0], HANDLE["glow"][0]
-add(10, "glow_face", lathe([(gy + 0.004, gr), (gy - 0.002, gr), (gy - HANDLE["glow"][1], gr * 0.45)]), "glow")
+add(10, "glow_face", lathe([(gy + 0.004, gr), (gy - 0.002, gr), (gy - HANDLE["glow"][1], gr * 0.45)]), "glow" if GLOW else "yellow")
 # Pieces 3 and 4 are one closed shell (centre block running into both wings): the map's wing slab is measured on it.
 PIECES[4] = PIECES[3][:1]
 
@@ -243,12 +270,8 @@ sc.render.engine = "CYCLES"; sc.cycles.samples = 48; sc.cycles.use_denoising = T
 sc.render.film_transparent = True; sc.view_settings.view_transform = "Standard"
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"
 w = bpy.data.worlds.new("sky"); sc.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes["Background"]
-tc, sp, mr, cr = (nt.nodes.new(k) for k in ("ShaderNodeTexCoord", "ShaderNodeSeparateXYZ", "ShaderNodeMapRange", "ShaderNodeValToRGB"))
-mr.inputs["From Min"].default_value = -1; e = cr.color_ramp.elements; e[0].color = (0.04, 0.025, 0.01, 1); e[1].color = (0.40, 0.52, 0.75, 1)
-for pos, c in [(0.44, (0.06, 0.035, 0.012, 1)), (0.5, (0.45, 0.27, 0.09, 1)), (0.55, (1.0, 0.95, 0.85, 1)), (0.62, (1.0, 0.97, 0.9, 1)), (0.69, (0.3, 0.26, 0.2, 1)), (0.8, (1.0, 0.96, 0.88, 1)), (0.9, (0.5, 0.6, 0.8, 1))]: e.new(pos).color = c
-for a, b in [(tc.outputs["Generated"], sp.inputs[0]), (sp.outputs["Z"], mr.inputs["Value"]), (mr.outputs["Result"], cr.inputs["Fac"]), (cr.outputs["Color"], bg.inputs["Color"])]: nt.links.new(a, b)
-bg.inputs[1].default_value = 1.15
-sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sc.collection.objects.link(sun); sun.data.energy = 4.2; sun.data.angle = 0.3
+bg.inputs[0].default_value = (1, 1, 1, 1); bg.inputs[1].default_value = 0.45
+sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sc.collection.objects.link(sun); sun.data.energy = 2.2; sun.data.angle = 0.3
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.clip_start = 0.01; cam.data.clip_end = 100
 
 
@@ -282,13 +305,14 @@ CAMS = {
     "three_quarter": lambda: fitted((1672, 941)),
     "rear": lambda: persp((0, -2.03, 0.96), (0, -0.05, 0), 25.6, (1672, 941), (-0.2805, 0.107)),
     "chase": lambda: persp((0, -1.75, 0.82), (0, 0.25, 0.02), 50, (1280, 720)),
-    "under": lambda: persp((0.9, 1.3, -0.75), (0, 0.2, 0), 50, (1280, 720)),
+    "under": lambda: (persp((0.9, 1.3, -0.75), (0, 0.2, 0), 50, (1280, 720)), setattr(sun, "rotation_euler", (math.radians(215), 0, math.radians(150)))),   # lit from below: a look at the paint
+    "from_tip": lambda: persp((0.55, 1.25, 0.85), (0.02, 0.22, 0), 42, (1280, 1170)),      # the angle of ref-4-sword.jpg: past the tip, looking back at the hilt
     "side": lambda: ortho((0, -1, 0), (0, 0, 1), (300, 360), 800, (1280, 720)),
     "top": lambda: ortho((1, 0, 0), (0, 1, 0), (640, 560), 560, (1280, 720)),
 }
 for v in VIEWS:
     CAMS[v](); sc.render.filepath = os.path.join(ROUND, "view-%s%s.png" % (v, "-" + ONLY if ONLY else "")); bpy.ops.render.render(write_still=True)
-    if not ONLY:                                   # the glow pieces alone, everything else masking them: compose.py makes the halo from it
+    if GLOW and not ONLY:                          # the glow pieces alone, everything else masking them: compose.py makes the halo from it
         solid = [o for o in sc.objects if o.type == "MESH" and o.data.materials[0].name != "glow"]
         for o in solid: o.is_holdout = True
         sc.cycles.samples = 8; sc.render.filepath = os.path.join(ROUND, "glow-%s.png" % v); bpy.ops.render.render(write_still=True); sc.cycles.samples = 48
