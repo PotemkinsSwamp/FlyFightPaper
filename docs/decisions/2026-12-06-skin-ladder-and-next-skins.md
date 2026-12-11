@@ -857,6 +857,21 @@
   ... this is not what we created before" (this lane did not edit it), and the launch sometimes cancels ("the
   character begins to pick it up, and then I'm back at the hangar").
 
+- **Spirit Wake, 2026-12-10 (late):** what Alan saw was the game's fallback, not the approved plume: "just a bunch of
+  continuous puffs ... a center green ball and an outside darker green ball. This is not at all what it's supposed to
+  look like"; he sent the concept picture again (bright green core, darker teal smoke, flame wisps). The real plume
+  draws now (lessons: "A look approved in a tool-run preview"). Seen flying, he said: "it's almost good. It's just
+  missing something ... it's supposed to look like souls are escaping. What if there was like little soul-like faces
+  that were kind of barely visible in there, and they were swirling around?" Two tries built from round shapes failed
+  ("they are just a ball attached to an oval it looks horrible") and were removed.
+  **Ruling: the souls are modeled 3D souls** (a small ghost made in Blender, drifting round the plume), chosen over
+  faint faces drawn into the smoke. Not built; the model's design and its upload each need his go.
+- **How trails are worked out from now on (Alan, 2026-12-10):** the plane flies a rectangle that hits nothing, with no
+  bots and endless lift; he watches, presses J for the player, follower and side views, and gives notes while the
+  trail is changed with the game still running; "once I say it's good, you just replicate what I see and put it into
+  the game". Tools and the one trap: `.planning/skins/trails/mythical-review/live/README.md` ("Edit a trail while it
+  flies").
+
 ## Why
 A tier ladder keeps rarity believable: the rarer the tier, the fewer skins in it. The Dragon cost dozens of rounds, so
 new Mythicals are chosen for shapes Claude can build well.
