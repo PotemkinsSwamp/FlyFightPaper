@@ -1,0 +1,579 @@
+{
+ "sheet": ".planning/secret-skins/idea-4-noob-blade.png",
+ "out": ".planning/secret-skins/build/measure",
+ "zoom": 1,
+ "_units": "Card sizes are true lengths, in units of 1/1542 of the wing slab's span (so 1542 = the span). They come from the perspective camera fitted to the big view's stud grid (measure/camera_fit.py: camera 1.7 spans away, 38 degrees wide, 25 degrees above), not from the first flat-camera reading, which made the blade a third too long and the wings twice too deep. Model axes in build.py: +Y nose, +X the craft's right, +Z up; origin on the blade's line, level with the middle of the two stud rows.",
+ "crops": {
+  "three_quarter": [
+   0,
+   30,
+   1672,
+   880
+  ],
+  "rear": [
+   1000,
+   500,
+   1650,
+   800
+  ]
+ },
+ "count_in": [
+  "three_quarter"
+ ],
+ "cameras": {
+  "three_quarter": "measure/camera.json (perspective)",
+  "rear": "build.py CAMS['rear'] (set by eye)"
+ },
+ "modules": {
+  "blade": {
+   "pieces": [
+    1,
+    2
+   ],
+   "views": [
+    "three_quarter"
+   ]
+  },
+  "guard": {
+   "pieces": [
+    3,
+    4,
+    6
+   ],
+   "views": [
+    "three_quarter",
+    "rear"
+   ]
+  },
+  "horns": {
+   "pieces": [
+    5
+   ],
+   "views": [
+    "three_quarter",
+    "rear"
+   ]
+  },
+  "handle": {
+   "pieces": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "views": [
+    "three_quarter",
+    "rear"
+   ]
+  }
+ },
+ "pieces": [
+  {
+   "id": 1,
+   "name": "blade: wide flat diamond, crisp ridge top and bottom, straight taper to a point",
+   "kind": "plate",
+   "count": 1,
+   "marks": {
+    "three_quarter": [
+     [
+      400,
+      590
+     ]
+    ],
+    "rear": []
+   },
+   "note": "rear view: hidden behind the guard and the noob",
+   "size": [
+    1164,
+    416,
+    97
+   ],
+   "min_thick": 60
+  },
+  {
+   "id": 2,
+   "name": "glowing cutting edge: white core, warm gold fringe, whole blade length",
+   "kind": "tube",
+   "count": 2,
+   "marks": {
+    "three_quarter": [
+     [
+      300,
+      612
+     ],
+     [
+      520,
+      642
+     ]
+    ],
+    "rear": []
+   },
+   "note": "a separate glow piece (Neon in the game)",
+   "size": [
+    871,
+    26,
+    15
+   ],
+   "parent": 1,
+   "of_parent": 1.0,
+   "min_thick": 10
+  },
+  {
+   "id": 3,
+   "name": "guard: one gold shell, flat stud deck, raised lip round the blade's root with a spike up each blade edge, running into both wings",
+   "kind": "plate",
+   "count": 1,
+   "marks": {
+    "three_quarter": [
+     [
+      850,
+      335
+     ]
+    ],
+    "rear": [
+     [
+      1305,
+      652
+     ]
+    ]
+   },
+   "note": "rear: mostly under the noob",
+   "size": [
+    1419,
+    484,
+    185
+   ]
+  },
+  {
+   "id": 4,
+   "name": "wing slab: flat top, bevelled front face, chord narrows root to tip",
+   "kind": "plate",
+   "count": 2,
+   "marks": {
+    "three_quarter": [
+     [
+      500,
+      225
+     ],
+     [
+      1250,
+      405
+     ]
+    ],
+    "rear": [
+     [
+      1150,
+      658
+     ],
+     [
+      1470,
+      658
+     ]
+    ]
+   },
+   "size": [
+    493,
+    324,
+    62
+   ],
+   "parent": 3,
+   "min_thick": 40,
+   "note": "measured on the guard's shell, the part beyond the lip (x > 0.16)"
+  },
+  {
+   "id": 5,
+   "name": "horn: crescent curling up and inward from the wing tip, thick base to a point",
+   "kind": "tube",
+   "count": 2,
+   "marks": {
+    "three_quarter": [
+     [
+      285,
+      110
+     ],
+     [
+      1640,
+      390
+     ]
+    ],
+    "rear": [
+     [
+      1048,
+      640
+     ],
+     [
+      1606,
+      640
+     ]
+    ]
+   },
+   "size": [
+    247,
+    200,
+    108
+   ],
+   "parent": 4,
+   "of_parent": 0.33,
+   "min_thick": 20
+  },
+  {
+   "id": 6,
+   "name": "stud: square, low, flat top (2008 Roblox stud), 2 rows of 8 a wing",
+   "kind": "plate",
+   "count": 32,
+   "marks": {
+    "three_quarter": [
+     [
+      340,
+      155
+     ],
+     [
+      385,
+      165
+     ],
+     [
+      432,
+      177
+     ],
+     [
+      482,
+      190
+     ],
+     [
+      535,
+      205
+     ],
+     [
+      592,
+      217
+     ],
+     [
+      655,
+      232
+     ],
+     [
+      715,
+      245
+     ],
+     [
+      310,
+      171
+     ],
+     [
+      351,
+      182
+     ],
+     [
+      395,
+      197
+     ],
+     [
+      443,
+      212
+     ],
+     [
+      492,
+      227
+     ],
+     [
+      547,
+      245
+     ],
+     [
+      605,
+      260
+     ],
+     [
+      670,
+      275
+     ],
+     [
+      970,
+      320
+     ],
+     [
+      1037,
+      340
+     ],
+     [
+      1110,
+      355
+     ],
+     [
+      1180,
+      370
+     ],
+     [
+      1247,
+      385
+     ],
+     [
+      1315,
+      397
+     ],
+     [
+      1380,
+      411
+     ],
+     [
+      1440,
+      425
+     ],
+     [
+      930,
+      355
+     ],
+     [
+      1002,
+      374
+     ],
+     [
+      1077,
+      391
+     ],
+     [
+      1152,
+      405
+     ],
+     [
+      1227,
+      419
+     ],
+     [
+      1295,
+      430
+     ],
+     [
+      1362,
+      441
+     ],
+     [
+      1427,
+      452
+     ]
+    ],
+    "rear": []
+   },
+   "note": "rear view draws about 7 a row, smaller: the big view governs",
+   "size": [
+    52,
+    52,
+    13
+   ],
+   "parent": 4,
+   "of_parent": 0.09,
+   "min_thick": 8
+  },
+  {
+   "id": 7,
+   "name": "collar: dark grey eight-sided ring between guard and grip",
+   "kind": "tube",
+   "count": 1,
+   "marks": {
+    "three_quarter": [
+     [
+      965,
+      270
+     ]
+    ],
+    "rear": []
+   },
+   "note": "rear: under the noob's legs",
+   "size": [
+    142,
+    142,
+    116
+   ],
+   "parent": 3
+  },
+  {
+   "id": 8,
+   "name": "grip: black, 5 raised rings",
+   "kind": "tube",
+   "count": 1,
+   "marks": {
+    "three_quarter": [
+     [
+      1075,
+      225
+     ]
+    ],
+    "rear": [
+     [
+      1305,
+      672
+     ]
+    ]
+   },
+   "size": [
+    278,
+    142,
+    142
+   ],
+   "parent": 3
+  },
+  {
+   "id": 9,
+   "name": "pommel: eight-sided gold nut, tapers front and back",
+   "kind": "tube",
+   "count": 1,
+   "marks": {
+    "three_quarter": [
+     [
+      1105,
+      190
+     ]
+    ],
+    "rear": [
+     [
+      1305,
+      712
+     ]
+    ]
+   },
+   "size": [
+    217,
+    217,
+    183
+   ],
+   "parent": 8
+  },
+  {
+   "id": 10,
+   "name": "pommel rear face: white-hot glow disc",
+   "kind": "plate",
+   "count": 1,
+   "marks": {
+    "three_quarter": [
+     [
+      1172,
+      195
+     ]
+    ],
+    "rear": [
+     [
+      1305,
+      735
+     ]
+    ]
+   },
+   "note": "a separate glow piece (Neon in the game)",
+   "size": [
+    122,
+    122,
+    23
+   ],
+   "parent": 9,
+   "min_thick": 8
+  }
+ ],
+ "questions": [
+  "Underside: no view shows it. Recommended: wings get the square holes old Roblox bricks have underneath, blade the same as on top.",
+  "Not built in Blender: the noob (Roblox's own body, in the game), the pink sparkle trail (game effect)."
+ ],
+ "exceptions": [
+  {
+   "view": "rear",
+   "box": [
+    1030,
+    590,
+    1620,
+    690
+   ],
+   "why": "The small rear view draws about 7 studs a row and the wings drooping a little to the tips; the big view draws 8 and flat wings.",
+   "governs": "three_quarter"
+  },
+  {
+   "view": "rear",
+   "box": [
+    1250,
+    500,
+    1360,
+    640
+   ],
+   "why": "The small rear view hides the blade completely; from behind and above the real blade shows past the noob (it does from the game's chase camera).",
+   "governs": "three_quarter"
+  },
+  {
+   "view": "three_quarter",
+   "box": [
+    1000,
+    100,
+    1200,
+    280
+   ],
+   "why": "The handle is drawn bent down from the blade's line (about 55 px at the pommel under the fitted camera); a sword is straight, so the model's is.",
+   "governs": "model"
+  }
+ ],
+ "colours": {
+  "blade_dark": [
+   69,
+   68,
+   77
+  ],
+  "blade_light": [
+   134,
+   130,
+   144
+  ],
+  "edge": [
+   254,
+   254,
+   254
+  ],
+  "gold_top": [
+   248,
+   174,
+   31
+  ],
+  "gold_stud": [
+   254,
+   199,
+   50
+  ],
+  "gold_front": [
+   224,
+   152,
+   23
+  ],
+  "gold_under": [
+   170,
+   110,
+   14
+  ],
+  "grip": [
+   61,
+   59,
+   66
+  ],
+  "pommel_lit": [
+   250,
+   187,
+   45
+  ],
+  "pommel_dark": [
+   145,
+   89,
+   1
+  ],
+  "glow": [
+   254,
+   251,
+   242
+  ]
+ },
+ "_perspective": "The two views disagree on the handle by perspective: pommel 0.096 of the span in the big view (far from that camera), 0.163 in the rear view (near that camera); grip 0.063 against 0.115. Built between the two: pommel 0.136, grip 0.10. The wing's flat deck re-read at 0.13 of the span (first reading 0.09 was wrong).",
+ "_fit": {
+  "blade_tip_ahead_of_stud_rows": 0.805,
+  "spike_tip": [
+   0.093,
+   0.256
+  ],
+  "stud_pitch": 0.047,
+  "row_half_gap": 0.03,
+  "horn_tip_above_deck": 0.083,
+  "pommel_diameter": "0.12 (big view, depth-corrected) to 0.134 (rear view, depth-corrected); built 0.141 across corners",
+  "grip_diameter": "0.076 to 0.098; built 0.092"
+ }
+}
