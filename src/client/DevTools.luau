@@ -44,6 +44,28 @@ DevTools.routes = {
 -- request it sends is checked on the server against the player's server-set Dev mark; `studio` rows need Studio's
 -- pretend save (the server refuses them live), so they are left out of a live server's menu.
 local ROW, WIDTH, GAP = 48, 300, 4
+-- A Dev row that steps one Mythical's shot sound through its candidates (Audio.shot reads DevShotSound_<look>).
+local SHOT_SOUNDS = {
+	petal = { "very soft swish", "soft swish", "air puff" }, shard = { "big ice crack", "one sharp crack", "freezing crackle" },
+	wisp = { "howling wind", "passing breath", "rush of air" },
+}
+local function shotSound(skin, look)
+	local key = "DevShotSound_" .. look
+	return { function()
+		local n = Root:GetAttribute(key) or 0
+		return skin .. " shot: " .. (n == 0 and "the old one" or n .. " " .. SHOT_SOUNDS[look][n])
+	end, function()
+		Root:SetAttribute(key, ((Root:GetAttribute(key) or 0) + 1) % 4)
+	end, studio = true }
+end
+-- A Dev row that steps how much lower a Mythical's shot plays on medium or heavy guns (Audio.deep).
+local function deepRow(key, label)
+	local steps = { 1, 0.9, 0.85, 0.8, 0.7, 0.6, 0.5 }
+	local function deep() return require(script.Parent.Audio).deep end
+	return { function() return label .. " pitch: x" .. deep()[key] end, function()
+		deep()[key] = steps[(table.find(steps, deep()[key]) or 0) % #steps + 1]
+	end, studio = true }
+end
 function DevTools.menu(initialCategory)
 	local player = Players.LocalPlayer
 	local studio = RunService:IsStudio()
@@ -165,6 +187,12 @@ function DevTools.menu(initialCategory)
 		{ "Sound", {
 			-- A booster's sound on a loop with a slider for how loud it is (Alan 2026-12-07); press again to close.
 			{ "Booster loudness", function() loudness() end, close = true },
+			-- Second try at three Mythical shot sounds (Alan 2026-12-11), for his pick by ear on a fast gun: the old
+			-- sound, then three candidates (Audio.luau), a step a press, heard on his next shots in that skin. And how
+			-- much lower every Mythical's shot plays on medium and heavy guns (x1 = same as a light gun). Studio keeps
+			-- nothing: he reads his picks out, Claude writes them into Audio.luau and these rows go.
+			shotSound("Crane", "petal"), shotSound("Crystal Jet", "shard"), shotSound("Phantom", "wisp"),
+			deepRow("medium", "Medium guns"), deepRow("heavy", "Heavy guns"),
 		} },
 		{ "Rewards", {
 			{ "+1 tally mark", function() round("devTally", 1) end, studio = true },

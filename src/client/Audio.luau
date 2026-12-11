@@ -34,6 +34,18 @@ local definitions={
  -- Invader 55, Crystal Jet 35, Phantom 104; each one's volume is the pellet's peak over its own.
  petal={9125639499,1,WEAPON*1.4,.35},fire={9114446183,1,WEAPON*2.1,.3,start=.28},pixel={9120221105,1,WEAPON*2.5,.3,start=.62},
  shard={9119937112,1,WEAPON*3.7,.25,start=.04},wisp={9119470999,1,WEAPON*1.25,.35,start=.68}, -- (.5 s held six of the 24 players for one pellet gun)
+ -- Second try for three of them (Alan 2026-12-11, after flying: the Crane's is "too strong ... they are flower petals",
+ -- the Crystal Jet's clink "doesn't work ... ice cracking, like a giant ice sheet", the Phantom's "sounds like you're
+ -- dropping sand ... a wispy sound or like a haunting sound"; all to be judged on a fast gun). Three candidates each
+ -- for his pick by ear (Dev menu, Sound: DevShotSound_<look>); the ones not picked and the rows go once he has picked.
+ -- Starts and loudness measured in Play against the pellet's 139; `soft` fades each in and out so fast shots run
+ -- together as one breath. Pro Sound Effects but wisp2 (APM "Passing Breath").
+ -- Crane: "Swish Paddle Swish Very Soft 3", "Swish Paddle Swish Soft 14", "Bellows 16" (an air puff).
+ petal1={9126014226,1,WEAPON*5,.2,start=.18,soft={.03,.08}},petal2={9119703221,1,WEAPON*4.5,.15,soft={0,.06}},petal3={9113418772,1,WEAPON*1.4,.3,start=.1,soft={.04,.1}},
+ -- Crystal Jet: "Ice Crackle Large Block Cracks 1" (its big crack), "... 3" (one sharp crack), "Ice Freeze Large Piece Crackles 3".
+ shard1={9114858583,1,WEAPON*.35,.25,start=.38},shard2={9114858588,1,WEAPON*.35,.25,start=.42},shard3={9125611419,1,WEAPON*.24,.25,start=.48},
+ -- Phantom: "Whoosh By Howling Wind Light Rumbling 5", "Passing Breath", "Airy Pass By Fast Breathing Rush Of Air 2".
+ wisp1={9120697982,1,WEAPON*.65,.3,start=1,soft={.06,.12}},wisp2={1845391135,1,WEAPON*1.8,.35,start=.5,soft={.06,.12}},wisp3={9113080102,1,WEAPON*.55,.3,start=.5,soft={.06,.12}},
  flight={9120989898,1,.3,1},tear={9125724621,1.2,.25,.35},
  lock={12221990,1.3,.5},lockbeep={12221990,1.8,.25},incoming={12221990,.8,.5},empty={"action_falling.ogg",1.4,.15},
  fan={9114185133,1.2,.15,1},land={9113563828,1,.5,.6},service={"volume_slider.ogg",1.9,.2},
@@ -173,14 +185,20 @@ function Audio.hush(group) for sound,token in busy do if token.group==group then
 Audio.loud={light=.4,medium=.8,heavy=1,zap=1.5}
 local Class={};for _,weapon in require(Root:WaitForChild("Generated"):WaitForChild("Catalog")).weapons do Class[weapon.id]=weapon.class end
 -- A Mythical's own shot sound has its shot's look for a name (FireShot.themed): it plays in place of the weapon's.
+-- On a heavier gun that sound plays lower and so slower, a thud for the bigger shot (Alan 2026-12-11, of the Pixel
+-- Invader and the UFO: "the sound should sound heavier ... we lower the pitch"). Claude's numbers, his to set by ear.
+Audio.deep={medium=.85,heavy=.7}
 function Audio.shot(weapon,plane,position,reach)
  local own=require(script.Parent.FireShot).themed(plane)
+ local try=own and Root:GetAttribute("DevShotSound_"..own) or 0
+ if try>0 then own=own..try end
  if not definitions[own] then own=nil end
- local sound=Audio.play(own or weapon,position,reach)
+ local sound=Audio.play(own or weapon,position,reach,nil,own and Audio.deep[Class[weapon]])
  if sound then sound.Volume*=(Audio.loud[Class[weapon]] or 1)*(own and Audio.loud.zap or 1) end
  return sound
 end
-function Audio.play(name,position,reach,group)
+-- `speed` (optional): plays it that much slower and lower, for as much of the recording.
+function Audio.play(name,position,reach,group,speed)
  local definition=definitions[name];if not definition then return end
  if definition.after then task.delay(definition.after[2],Audio.play,definition.after[1],position,reach) end
  -- A player is reused only for the recording it last played, so it is loaded and starts at once. Given another
@@ -201,7 +219,9 @@ function Audio.play(name,position,reach,group)
  local spot=spots[sound]
  if position then spot.WorldPosition=position;spot.Parent=workspace.Terrain;sound.Parent=spot else sound.Parent=Sounds end
  if sound.SoundId~=recording then sound.SoundId=recording end
- sound.PlaybackSpeed=definition[2];sound.Volume=definition[3]*(Root:GetAttribute("SoundVolume") or 1)
+ speed=speed or 1
+ local seconds=(definition[4] or .22)/speed
+ sound.PlaybackSpeed=definition[2]*speed;sound.Volume=definition[3]*(Root:GetAttribute("SoundVolume") or 1)
  local token={group=group};busy[sound]=token;sound:Play()
  local function stop()
   if busy[sound]~=token then return end
@@ -212,7 +232,17 @@ function Audio.play(name,position,reach,group)
  local function sounding()
   if busy[sound]~=token then return end
   if definition.start then sound.TimePosition=definition.start end -- (a recording whose sound comes late)
-  task.delay(definition[4] or .22,stop)
+  task.delay(seconds,stop)
+  if definition.soft then -- fades in and out (after the caller has set its loudness: Audio.shot)
+   task.defer(function()
+    if busy[sound]~=token then return end
+    local full,Tween=sound.Volume,game:GetService("TweenService")
+    if definition.soft[1]>0 then sound.Volume=0;Tween:Create(sound,TweenInfo.new(definition.soft[1]),{Volume=full}):Play() end
+    task.delay(seconds-definition.soft[2]-.02,function()
+     if busy[sound]==token then Tween:Create(sound,TweenInfo.new(definition.soft[2]),{Volume=0}):Play() end
+    end)
+   end)
+  end
  end
  if sound.IsLoaded then sounding() else
   sound.Loaded:Once(sounding)
