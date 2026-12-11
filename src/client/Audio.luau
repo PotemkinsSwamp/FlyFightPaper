@@ -27,32 +27,18 @@ local definitions={
  -- Short Bursts", as loud as the pellet's recording (measured in Play).
  laser={9125543567,1,WEAPON*1.3,.2},
  -- The other Mythicals' shots, the UFO's way: each begun at its loud part and set to the pellet's loudness (peaks
- -- read in Play with PlaybackLoudness; its volume is the pellet's peak over its own). Alan's picks of three by ear:
- -- the Dragon's and Pixel Invader's on 2026-12-10 (Pro Sound Effects "Fire Whoosh 2", "Toy Ray Gun 1"; pellet 131,
- -- Dragon 62, Pixel Invader 55); the Crane's, Crystal Jet's and Phantom's again on 2026-12-11 after flying the first
- -- picks on a fast gun ("2, 1, 2": the Crane's was "too strong ... they are flower petals", the Crystal Jet's clink
- -- "doesn't work ... ice cracking, like a giant ice sheet", the Phantom's "sounds like you're dropping sand"): Pro Sound
- -- Effects "Swish Paddle Swish Soft 14" and "Ice Crackle Large Block Cracks 1" (its big crack), APM "Passing Breath"
- -- (pellet 139, Crane 27, Crystal Jet 389, Phantom 74). `soft` fades one in and out (seconds), so a fast gun's shots
- -- run together as one breath.
- fire={9114446183,1,WEAPON*2.1,.3,start=.28},pixel={9120221105,1,WEAPON*2.5,.3,start=.62},
- petal={9119703221,1,WEAPON*4.5,.15,soft={0,.06}},shard={9114858583,1,WEAPON*.35,.25,start=.38},wisp={1845391135,1,WEAPON*1.8,.35,start=.5,soft={.06,.12}},
- -- Third try for the Crystal Jet (Alan 2026-12-11, after the ice crack: "it needs to sound like a crystal, like two
- -- crystals being tapped together, or like a crystal being broken apart ... the combination of that glass tinging and
- -- ice shattering or glass shattering"): three mixes of a ting with a break under it (`also`: played with it, at the
- -- same weight and pitch), for his pick by ear (Dev menu, Sound: DevShotSound_shard). Pro Sound Effects: "Glass Tinks
- -- 2" (it rings on) with "Ice Crackle Large Block Cracks 3"; "Glass Clinks 11" with "Glass Breaks 2"; "Tea Cup Impacts
- -- 14" (his first pick) with "Debris Glass 4". Starts and loudness measured in Play; the breaks sit at about half.
- shard1={9114619050,1,WEAPON*3.3,.35,start=.12,soft={0,.15},also="shard1b"},shard1b={9114858588,1,WEAPON*.2,.25,start=.42},
- shard2={9114596112,1,WEAPON*1.2,.2,start=.12,also="shard2b"},shard2b={9114591515,1,WEAPON*.12,.3,start=1.05,soft={0,.12}},
- shard3={9119937112,1,WEAPON*4.5,.25,start=.04,also="shard3b"},shard3b={9114031948,1,WEAPON*.25,.25,start=.5,soft={0,.1}},
- -- Second try for the Phantom (Alan 2026-12-11, of the passing breath: "a little too deep ... whenever you first start
- -- shooting, because it's deep, it has a low bass, it sounds extremely loud ... jarring ... like a bunch of sandbags
- -- being thrown"): the breath played higher with a slower start; Pro Sound Effects "Saw Theremin Bow On Saw Rising 4"
- -- (a musical saw, the old ghost-film sound); the saw over the higher breath (`also`). Dev menu: DevShotSound_wisp.
- wisp1={1845391135,1.35,WEAPON*1.3,.3,start=.5,soft={.12,.12}},
- wisp2={9118776073,1,WEAPON*.65,.3,start=.2,soft={.06,.12}},
- wisp3={9118776073,1,WEAPON*.5,.3,start=.2,soft={.06,.12},also="wisp3b"},wisp3b={1845391135,1.35,WEAPON*.8,.3,start=.5,soft={.12,.12}},
+ -- read in Play with PlaybackLoudness; its volume is the pellet's peak over its own). Alan's picks by ear: the Dragon's
+ -- and Pixel Invader's on 2026-12-10 (Pro Sound Effects "Fire Whoosh 2", "Toy Ray Gun 1"); the Crane's on 2026-12-11
+ -- after flying the first pick on a fast gun ("too strong ... they are flower petals": Pro Sound Effects "Swish Paddle
+ -- Swish Soft 14"); the Crystal Jet's and Phantom's the same day at the third and second tries, heard as a full held
+ -- burst of the Paper Pellet ("Crystal 2, Phantom 1"). The Crystal Jet is two recordings at once (`also`, same weight
+ -- and pitch), as he asked ("the combination of that glass tinging and ice shattering or glass shattering"): Pro Sound
+ -- Effects "Glass Clinks 11" with "Glass Breaks 2" under it at about half. The Phantom is APM "Passing Breath" played
+ -- 1.35 times faster with a slower start (it was "a little too deep ... a low bass ... extremely loud ... jarring").
+ -- `soft` fades one in and out (seconds), so a fast gun's shots run together as one breath.
+ fire={9114446183,1,WEAPON*2.1,.3,start=.28},pixel={9120221105,1,WEAPON*2.5,.3,start=.62},petal={9119703221,1,WEAPON*4.5,.15,soft={0,.06}},
+ shard={9114596112,1,WEAPON*1.2,.2,start=.12,also="shardbreak"},shardbreak={9114591515,1,WEAPON*.12,.3,start=1.05,soft={0,.12}},
+ wisp={1845391135,1.35,WEAPON*1.3,.3,start=.5,soft={.12,.12}},
  flight={9120989898,1,.3,1},tear={9125724621,1.2,.25,.35},
  lock={12221990,1.3,.5},lockbeep={12221990,1.8,.25},incoming={12221990,.8,.5},empty={"action_falling.ogg",1.4,.15},
  fan={9114185133,1.2,.15,1},land={9113563828,1,.5,.6},service={"volume_slider.ogg",1.9,.2},
@@ -190,7 +176,7 @@ function Audio.hush(group) for sound,token in busy do if token.group==group then
 -- was fixed ("the UFO is good"); `zap` is Claude's 1.5, heard by him with them. Every Mythical's own shot sound is to
 -- sit at the UFO zap's level (Alan 2026-12-10: "match ... the volume level", not how it sounds).
 Audio.loud={light=.4,medium=.8,heavy=1,zap=1.5}
-local Class,Weapon={},{};for _,weapon in require(Root:WaitForChild("Generated"):WaitForChild("Catalog")).weapons do Class[weapon.id]=weapon.class;Weapon[weapon.id]=weapon end
+local Class={};for _,weapon in require(Root:WaitForChild("Generated"):WaitForChild("Catalog")).weapons do Class[weapon.id]=weapon.class end
 -- A Mythical's own shot sound has its shot's look for a name (FireShot.themed): it plays in place of the weapon's.
 -- On a heavier gun that sound plays lower and so slower, a thud for the bigger shot (Alan 2026-12-11, of the Pixel
 -- Invader and the UFO: "the sound should sound heavier ... we lower the pitch"). Claude's numbers, his to set by ear.
@@ -208,27 +194,10 @@ local function ownShot(own,weapon,position,reach)
 end
 function Audio.shot(weapon,plane,position,reach)
  local own=require(script.Parent.FireShot).themed(plane)
- local try=own and Root:GetAttribute("DevShotSound_"..own) or 0
- if try>0 then own=own..try end
  if definitions[own] then return ownShot(own,weapon,position,reach) end
  local sound=Audio.play(weapon,position,reach)
  if sound then sound.Volume*=Audio.loud[Class[weapon]] or 1 end
  return sound
-end
--- Dev menu (Alan 2026-12-11): a Mythical's shot sound `own` as if fire were held on `weapon` (default the Paper
--- Pellet) until it overheats, at that gun's rate and loudness, without flying. A new hold stops the one playing.
-local holding
-function Audio.hold(own,weapon)
- weapon=weapon or "pellet"
- local gun=Weapon[weapon]
- local token={};holding=token
- task.spawn(function()
-  for _=1,gun.shots_before_cooldown or 10 do
-   if holding~=token then return end
-   ownShot(own,weapon)
-   task.wait(gun.shot_interval or .1)
-  end
- end)
 end
 -- `speed` (optional): plays it that much slower and lower, for as much of the recording.
 function Audio.play(name,position,reach,group,speed)
