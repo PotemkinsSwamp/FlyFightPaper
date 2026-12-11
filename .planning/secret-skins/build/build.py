@@ -24,13 +24,13 @@ S_PX = 1542.0                                    # one unit in three_quarter pix
 BLADE = dict(root=0.09, back=0.05, tip=0.805, half_w=0.128, half_t=0.03, shoulder=(0.5, 0.6))
 EDGE = dict(start=0.262, inset=0.006, out=0.011, half_t=0.005)
 GUARD = dict(notch=0.09, spike_x=0.093, spike_y=0.256, lead=0.05, flare=((0.07, 0.035), (0.136, 0.25)), back=-0.058,
-             t=0.02, lip=(0.06, 0.012, 0.004), deck_front=(0.045, 0.10), back_face=0.006, bevel_f=0.02, bevel_b=0.008,
+             t=0.015, lip=(0.05, 0.014, 0.004), lean=0.8, deck_front=(0.045, 0.10), back_face=0.005, bevel_f=0.022, bevel_b=0.008,
              stations=[0, 0.03, 0.06, 0.093, 0.105, 0.12, 0.14, 0.17, 0.21, 0.26, 0.32, 0.4, 0.445])
-STUD = dict(side=0.034, high=0.007, sunk=0.0015, first=0.092, pitch=0.046, n=8, rows=(-0.024, 0.024))
-HORN = dict(start=0.44, centre_z=0.07, radius=0.07, a0=-90, a1=78, rings=12, bulge=0.0, back=0.8, taper=1.7, thin=0.75)
-HANDLE = dict(collar=[(-0.02, 0.03), (-0.065, 0.05), (-0.095, 0.05)], grip_start=-0.09, ring=(0.028, 0.008, 0.050, 0.043), rings=5,
+STUD = dict(side=0.035, high=0.007, sunk=0.0015, first=0.090, pitch=0.047, n=8, rows=(-0.021, 0.025))
+HORN = dict(start=0.44, centre_z=0.07, radius=0.07, a0=-90, a1=78, rings=12, bulge=0.0, back=0.8, taper=1.7, thin=1.8)
+HANDLE = dict(collar=[(-0.02, 0.03), (-0.065, 0.05), (-0.095, 0.05)], grip_start=-0.09, ring=(0.026, 0.010, 0.050, 0.037), rings=5,
               pommel=[(-0.266, 0.042), (-0.292, 0.072), (-0.345, 0.072), (-0.385, 0.046)], glow=(0.043, 0.011))
-COL = dict(gold=(255, 186, 40), steel=(92, 90, 102), grip=(40, 39, 44), collar=(70, 68, 76), glow=(255, 246, 225),
+COL = dict(gold=(255, 186, 34), steel=(44, 43, 50), steel_light=(98, 95, 108), grip=(58, 56, 64), collar=(70, 68, 76), glow=(255, 246, 225),
            noob_yellow=(245, 205, 48), noob_blue=(13, 105, 172), noob_green=(164, 189, 71))
 
 lerp = lambda a, b, k: a + (b - a) * max(0.0, min(1.0, k))
@@ -87,10 +87,11 @@ def blade_wt(y):
 
 def blade():
     sx, sz = BLADE["shoulder"]
-    def ring(y):
-        w, h = blade_wt(y)
+    def ring(y, flat=1.0):
+        w, h = blade_wt(y); h *= flat
         return [(-w, y, 0), (-sx * w, y, sz * h), (0, y, h), (sx * w, y, sz * h), (w, y, 0), (sx * w, y, -sz * h), (0, y, -h), (-sx * w, y, -sz * h)]
-    return to_point([ring(BLADE["back"])], (0, BLADE["tip"], 0))
+    # the root thins to a wedge inside the guard, so it never pokes through the deck behind the lip
+    return to_point([ring(BLADE["back"], 0.25), ring(BLADE["root"] + 0.03)], (0, BLADE["tip"], 0))
 
 
 def edge(side):
@@ -111,13 +112,15 @@ def guard_back(x): return GUARD["back"]
 def guard_lip(x):
     a, b, c = GUARD["lip"]; x = abs(x)
     return lerp(a, b, x / GUARD["spike_x"]) if x <= GUARD["spike_x"] else lerp(b, c, (x - GUARD["spike_x"]) / 0.06)
-def guard_top_front(x): a, k = GUARD["deck_front"]; return min(guard_front(x) - GUARD["bevel_f"], a + k * max(0.0, 0.45 - abs(x)))
+def guard_crest(x): return guard_front(x) - GUARD["lean"] * max(guard_lip(x), 0.004)      # the lip's top edge, set back: its front face leans
+def guard_top_front(x): a, k = GUARD["deck_front"]; return min(guard_crest(x) - GUARD["bevel_f"], a + k * max(0.0, 0.45 - abs(x)))
 
 
 def slab_ring(x, scale=1.0, lift=(0, 0), tilt=0.0, about=0.5, thin=1.0):
     """The wing's six-sided section at span x. For the horn: scaled round its middle, lifted, and tilted (degrees)."""
-    f, b, tf, t, lip, e = guard_front(x), guard_back(x), guard_top_front(x), GUARD["t"], guard_lip(x), GUARD["back_face"]
-    mid = lerp(f, b, about); pts = [(b, e), (b + GUARD["bevel_b"], t), (tf, t), (f, lip), (f, -lip), (tf, -t), (b + GUARD["bevel_b"], -t), (b, -e)]
+    f, b, tf, t, lip, e, cr = guard_front(x), guard_back(x), guard_top_front(x), GUARD["t"], guard_lip(x), GUARD["back_face"], guard_crest(x)
+    mid = lerp(f, b, about); n = 0.003
+    pts = [(b, e), (b + GUARD["bevel_b"], t), (tf, t), (cr, lip), (f, n), (f, -n), (cr, -lip), (tf, -t), (b + GUARD["bevel_b"], -t), (b, -e)]
     c, s = math.cos(math.radians(tilt)), math.sin(math.radians(tilt)); sign = 1 if x >= 0 else -1; out = []
     for y, z in pts:
         y, z = mid + (y - mid) * scale, z * scale * thin
@@ -141,7 +144,7 @@ def horn(side):
         bulge = 1 + h["bulge"] * math.sin(math.pi * min(1.0, s / 0.55)) * (1 - s)
         scale = (1 - s ** h["taper"]) * bulge if i < h["rings"] - 1 else 0.0
         lift = (h["radius"] * math.cos(a), h["centre_z"] + h["radius"] * math.sin(a))
-        rings.append(slab_ring(side * x0, scale=max(scale, 1e-4), lift=lift, tilt=math.degrees(a) + 90, about=lerp(0.5, h["back"], s), thin=lerp(1.0, h["thin"], s * 3)))
+        rings.append(slab_ring(side * x0, scale=max(scale, 1e-4), lift=lift, tilt=math.degrees(a) + 90, about=lerp(0.5, h["back"], s), thin=lerp(1.0, h["thin"], s * 2.5)))
     tip = rings.pop(); V, F = to_point(rings, tip[0]); return V, F
 
 
@@ -177,7 +180,7 @@ for name, rgb in COL.items():
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
     lin = [((c / 255 + 0.055) / 1.055) ** 2.4 if c / 255 > 0.04045 else c / 255 / 12.92 for c in rgb] + [1]
     b.inputs["Base Color"].default_value = lin
-    metal, rough = dict(gold=(1, 0.3), steel=(0.9, 0.28), grip=(0, 0.55), collar=(0.6, 0.45)).get(name, (0, 0.6))
+    metal, rough = dict(gold=(1.0, 0.24), steel=(0.55, 0.3), steel_light=(0.55, 0.3), grip=(0, 0.55), collar=(0.6, 0.45)).get(name, (0, 0.6))
     b.inputs["Metallic"].default_value = metal; b.inputs["Roughness"].default_value = rough
     if name == "glow": b.inputs["Emission Color"].default_value = lin; b.inputs["Emission Strength"].default_value = 6
     MATS[name] = m
@@ -185,7 +188,8 @@ for name, rgb in COL.items():
 PIECES = {}                                       # map id -> objects
 def add(pid, name, shape, mat): ob = make("p%02d_%s" % (pid, name), shape[0], shape[1], mat); PIECES.setdefault(pid, []).append(ob); return ob
 
-add(1, "blade", blade(), "steel")
+bl = add(1, "blade", blade(), "steel"); bl.data.materials.append(MATS["steel_light"])
+for j in (0, 2, 5, 7): bl.data.polygons[j].material_index = bl.data.polygons[9 + j].material_index = 1            # the picture's light and dark facets either side of the ridge
 for s in (-1, 1): add(2, "edge", edge(s), "glow")
 soften(add(3, "guard_centre_and_wings", guard(), "gold"))
 for x, y, face in stud_spots():
@@ -224,15 +228,15 @@ if ONLY:
         for o in obs: o.hide_render = pid not in keep and not (pid == 4 and 3 in keep)
 
 # ------------------------------------------------------------------ light and cameras
-sc.render.engine = "CYCLES"; sc.cycles.samples = 48; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4
+sc.render.engine = "CYCLES"; sc.cycles.samples = 48; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4; sc.cycles.glossy_bounces = 2
 sc.render.film_transparent = True; sc.view_settings.view_transform = "Standard"
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"
 w = bpy.data.worlds.new("sky"); sc.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes["Background"]
 tc, sp, mr, cr = (nt.nodes.new(k) for k in ("ShaderNodeTexCoord", "ShaderNodeSeparateXYZ", "ShaderNodeMapRange", "ShaderNodeValToRGB"))
 mr.inputs["From Min"].default_value = -1; e = cr.color_ramp.elements; e[0].color = (0.10, 0.06, 0.02, 1); e[1].color = (0.40, 0.52, 0.75, 1)
-for pos, c in [(0.44, (0.14, 0.08, 0.03, 1)), (0.5, (0.6, 0.38, 0.14, 1)), (0.55, (1.0, 0.95, 0.85, 1)), (0.7, (1.0, 0.97, 0.9, 1)), (0.86, (0.5, 0.6, 0.8, 1))]: e.new(pos).color = c
+for pos, c in [(0.44, (0.14, 0.08, 0.03, 1)), (0.5, (0.6, 0.38, 0.14, 1)), (0.55, (1.0, 0.95, 0.85, 1)), (0.63, (1.0, 0.97, 0.9, 1)), (0.7, (0.42, 0.36, 0.3, 1)), (0.8, (1.0, 0.96, 0.88, 1)), (0.9, (0.5, 0.6, 0.8, 1))]: e.new(pos).color = c
 for a, b in [(tc.outputs["Generated"], sp.inputs[0]), (sp.outputs["Z"], mr.inputs["Value"]), (mr.outputs["Result"], cr.inputs["Fac"]), (cr.outputs["Color"], bg.inputs["Color"])]: nt.links.new(a, b)
-bg.inputs[1].default_value = 1.25
+bg.inputs[1].default_value = 1.15
 sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sc.collection.objects.link(sun); sun.data.energy = 3.6; sun.data.angle = 0.3
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.clip_start = 0.01; cam.data.clip_end = 100
 

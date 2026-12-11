@@ -17,7 +17,7 @@ def view(name):
     base = base.convert("RGB"); g = os.path.join(rd, "glow-%s.png" % name)
     if os.path.exists(g):
         a = Image.open(g).convert("RGBA").getchannel("A")
-        for radius, tint, gain in ((5, (255, 244, 214), 1.0), (16, (255, 214, 150), 0.75), (40, (255, 190, 120), 0.4)):
+        for radius, tint, gain in ((5, (255, 240, 200), 1.0), (18, (255, 205, 120), 0.9), (46, (255, 180, 90), 0.5)):
             halo = a.filter(ImageFilter.GaussianBlur(radius)).point(lambda v: min(255, int(v * gain * 1.6)))
             base = ImageChops.screen(base, Image.merge("RGB", [halo.point(lambda v, c=c: v * c // 255) for c in tint]))
     return base
