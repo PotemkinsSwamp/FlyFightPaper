@@ -191,6 +191,14 @@ function DevTools.menu(initialCategory)
 			-- (Audio.luau); the rows go once he has picked.
 			shotSound("Crystal Jet", "shard", "ice crack", { "ringing tink + ice crack", "clink + glass break", "cup ting + glass debris" }),
 			shotSound("Phantom", "wisp", "deep breath", { "breath, higher", "musical saw", "saw + higher breath" }),
+			-- Each candidate as a full held burst of the Paper Pellet (Alan 2026-12-11: "make it sound like the paper
+			-- pellet shooting like a full continous hold of the fire button"), heard where you stand, no flying.
+			{ "Hear Crystal 1: tink + ice crack", function() require(script.Parent.Audio).hold("shard1") end, studio = true },
+			{ "Hear Crystal 2: clink + glass break", function() require(script.Parent.Audio).hold("shard2") end, studio = true },
+			{ "Hear Crystal 3: cup ting + debris", function() require(script.Parent.Audio).hold("shard3") end, studio = true },
+			{ "Hear Phantom 1: breath, higher", function() require(script.Parent.Audio).hold("wisp1") end, studio = true },
+			{ "Hear Phantom 2: musical saw", function() require(script.Parent.Audio).hold("wisp2") end, studio = true },
+			{ "Hear Phantom 3: saw + breath", function() require(script.Parent.Audio).hold("wisp3") end, studio = true },
 		} },
 		{ "Rewards", {
 			{ "+1 tally mark", function() round("devTally", 1) end, studio = true },

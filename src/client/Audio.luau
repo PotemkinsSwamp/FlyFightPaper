@@ -190,23 +190,45 @@ function Audio.hush(group) for sound,token in busy do if token.group==group then
 -- was fixed ("the UFO is good"); `zap` is Claude's 1.5, heard by him with them. Every Mythical's own shot sound is to
 -- sit at the UFO zap's level (Alan 2026-12-10: "match ... the volume level", not how it sounds).
 Audio.loud={light=.4,medium=.8,heavy=1,zap=1.5}
-local Class={};for _,weapon in require(Root:WaitForChild("Generated"):WaitForChild("Catalog")).weapons do Class[weapon.id]=weapon.class end
+local Class,Weapon={},{};for _,weapon in require(Root:WaitForChild("Generated"):WaitForChild("Catalog")).weapons do Class[weapon.id]=weapon.class;Weapon[weapon.id]=weapon end
 -- A Mythical's own shot sound has its shot's look for a name (FireShot.themed): it plays in place of the weapon's.
 -- On a heavier gun that sound plays lower and so slower, a thud for the bigger shot (Alan 2026-12-11, of the Pixel
 -- Invader and the UFO: "the sound should sound heavier ... we lower the pitch"). Claude's numbers, his to set by ear.
 Audio.deep={medium=.85,heavy=.7}
+-- One Mythical's own shot sound `own` fired from `weapon`: its weight's loudness and pitch, and the second recording
+-- under it if it has one (`also`: the Crystal Jet's break under its ting).
+local function ownShot(own,weapon,position,reach)
+ local level=(Audio.loud[Class[weapon]] or 1)*Audio.loud.zap
+ local sound=Audio.play(own,position,reach,nil,Audio.deep[Class[weapon]])
+ if sound then sound.Volume*=level end
+ local also=definitions[own].also
+ local under=also and Audio.play(also,position,reach,nil,Audio.deep[Class[weapon]])
+ if under then under.Volume*=level end
+ return sound
+end
 function Audio.shot(weapon,plane,position,reach)
  local own=require(script.Parent.FireShot).themed(plane)
  local try=own and Root:GetAttribute("DevShotSound_"..own) or 0
  if try>0 then own=own..try end
- if not definitions[own] then own=nil end
- local level=(Audio.loud[Class[weapon]] or 1)*(own and Audio.loud.zap or 1)
- local sound=Audio.play(own or weapon,position,reach,nil,own and Audio.deep[Class[weapon]])
- if sound then sound.Volume*=level end
- local also=own and definitions[own].also -- (a second recording under the first: the Crystal Jet's break under its ting)
- local under=also and Audio.play(also,position,reach,nil,Audio.deep[Class[weapon]])
- if under then under.Volume*=level end
+ if definitions[own] then return ownShot(own,weapon,position,reach) end
+ local sound=Audio.play(weapon,position,reach)
+ if sound then sound.Volume*=Audio.loud[Class[weapon]] or 1 end
  return sound
+end
+-- Dev menu (Alan 2026-12-11): a Mythical's shot sound `own` as if fire were held on `weapon` (default the Paper
+-- Pellet) until it overheats, at that gun's rate and loudness, without flying. A new hold stops the one playing.
+local holding
+function Audio.hold(own,weapon)
+ weapon=weapon or "pellet"
+ local gun=Weapon[weapon]
+ local token={};holding=token
+ task.spawn(function()
+  for _=1,gun.shots_before_cooldown or 10 do
+   if holding~=token then return end
+   ownShot(own,weapon)
+   task.wait(gun.shot_interval or .1)
+  end
+ end)
 end
 -- `speed` (optional): plays it that much slower and lower, for as much of the recording.
 function Audio.play(name,position,reach,group,speed)
