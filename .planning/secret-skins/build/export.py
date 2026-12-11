@@ -1,9 +1,11 @@
-"""The Noob Blade as Roblox uploads: one mesh wearing one 1024 picture, and the glow pieces as a second mesh.
+"""The Noob Blade as Roblox uploads: one mesh wearing one 1024 picture, and a second picture of which bits glow.
 
     blender -b ROUND/model.blend --python export.py
 
-Writes ../roblox/noob-blade.fbx, noob-blade.png (the paint with soft crevice shadows baked in), noob-blade-glow.fbx,
-check.png (the baked mesh through the round's last camera) and fit.json. Same units, nose direction and Open Cloud
+Writes ../roblox/noob-blade.fbx, noob-blade.png (the paint with soft crevice shadows baked in), noob-blade-glow.png
+(white where it glows: the pommel's back face; the Dragon's way, config/skin-shapes.json `pictures.glow`), check.png
+(the baked mesh through the round's last camera) and fit.json (its box and the wing and keel numbers, measured as
+.planning/skins/catalog/export.py does). Same units, nose direction and Open Cloud
 half-turn compensation as .planning/skins/pixel-invader/roblox/export.py (mesh 8.4 long, nose to -z once in Roblox).
 The Blender noob is a stand-in and is left out. Nothing is uploaded here.
 """
@@ -21,7 +23,6 @@ sc = bpy.context.scene
 meshes = [o for o in sc.objects if o.type == "MESH"]
 for o in [o for o in meshes if o.name.startswith("noob_")]: bpy.data.objects.remove(o)
 meshes = [o for o in sc.objects if o.type == "MESH"]
-is_glow = lambda o: o.data.materials[0].name == "glow"
 
 
 def join(objs, name):
@@ -32,13 +33,27 @@ def join(objs, name):
     return ob
 
 
-glow_bits, body_bits = [o for o in meshes if is_glow(o)], [o for o in meshes if not is_glow(o)]
-glow, body = join(glow_bits, "Noob Blade glow"), join(body_bits, "Noob Blade")
+body = join(meshes, "Noob Blade")
+slot = [m.name for m in body.data.materials].index("glow")
+lit = bpy.data.materials.new("lit"); lit.use_nodes = True     # the glowing face's own paint: its light's colour, plain
+lit.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (1.0, 0.807, 0.491, 1)   # 255, 232, 186
+body.data.materials[slot] = lit
 
 # ---- one picture: unwrap (few, big islands: lessons.md, Dragon 2026-11-15), bake the paint, bake the crevice shadows flat
-bpy.context.view_layer.objects.active = body; body.select_set(True); glow.select_set(False)
+bpy.context.view_layer.objects.active = body; body.select_set(True)
 bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
 bpy.ops.uv.smart_project(angle_limit=np.radians(66), island_margin=0.004); bpy.ops.object.mode_set(mode="OBJECT")
+# The glowing face is ONE island, seen straight on from behind (its thin rim folds under it): alone on the glow picture
+# it is one plain octagon, never a scatter of small white shapes on black (lessons.md, the image check).
+me = body.data; uv = me.uv_layers.active.data
+def uv_area(q): a, b, c = (np.array(uv[i].uv) for i in q.loop_indices[:3]); return abs(np.cross(b - a, c - a)) / 2
+plain = [q for q in me.polygons if q.material_index != slot]
+k = np.sqrt(sum(uv_area(q) for q in plain) / sum(q.area for q in plain))          # the picture's scale: uv per unit of model
+for q in me.polygons:
+    if q.material_index == slot:
+        for i in q.loop_indices: c = me.vertices[me.loops[i].vertex_index].co; uv[i].uv = (.5 + k * c.x, .5 + k * c.z)
+bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.select_all(action="SELECT")
+bpy.ops.uv.pack_islands(margin=0.004); bpy.ops.object.mode_set(mode="OBJECT")
 
 
 def bake(kind, name, **kw):
@@ -51,7 +66,7 @@ def bake(kind, name, **kw):
     return np.array(img.pixels[:]).reshape(SIZE, SIZE, 4)[..., :3]
 
 
-sc.render.engine = "CYCLES"; sc.cycles.samples = 64; glow.hide_render = True
+sc.render.engine = "CYCLES"; sc.cycles.samples = 64
 paint = bake("DIFFUSE", "paint", pass_filter={"COLOR"})
 smooth = [p.use_smooth for p in body.data.polygons]
 for p in body.data.polygons: p.use_smooth = False
@@ -62,23 +77,47 @@ final = paint * (1 - SHADOW * (1 - shade))        # both linear
 pic = bpy.data.images.new("noob-blade", SIZE, SIZE, alpha=False)
 pic.pixels = np.dstack([final, np.ones((SIZE, SIZE))]).ravel(); pic.filepath_raw = str(OUT / "noob-blade.png"); pic.file_format = "PNG"; pic.save()
 
+# ---- which bits glow: white on the pommel's back face, black everywhere else
+for i in range(len(body.data.materials)):
+    e = bpy.data.materials.new("mask"); e.use_nodes = True; e.node_tree.nodes.clear()
+    em, o = e.node_tree.nodes.new("ShaderNodeEmission"), e.node_tree.nodes.new("ShaderNodeOutputMaterial")
+    em.inputs["Color"].default_value = (1, 1, 1, 1) if i == slot else (0, 0, 0, 1); e.node_tree.links.new(em.outputs[0], o.inputs["Surface"])
+    body.data.materials[i] = e
+mask = bake("EMIT", "mask")
+mpic = bpy.data.images.new("noob-blade-glow", SIZE, SIZE, alpha=False)
+mpic.pixels = np.dstack([mask, np.ones((SIZE, SIZE))]).ravel(); mpic.filepath_raw = str(OUT / "noob-blade-glow.png"); mpic.file_format = "PNG"; mpic.save()
+
 # ---- the check: the mesh wearing only that picture, through the round's last camera
 m = bpy.data.materials.new("picture"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
 t = m.node_tree.nodes.new("ShaderNodeTexImage"); t.image = pic; m.node_tree.links.new(t.outputs["Color"], b.inputs["Base Color"])
 b.inputs["Roughness"].default_value = 0.7; b.inputs["Specular IOR Level"].default_value = 0
-body.data.materials.clear(); body.data.materials.append(m); glow.hide_render = False
+g = m.node_tree.nodes.new("ShaderNodeTexImage"); g.image = mpic; m.node_tree.links.new(g.outputs["Color"], b.inputs["Emission Color"])
+b.inputs["Emission Strength"].default_value = 1.0
+body.data.materials.clear(); body.data.materials.append(m)
 sc.cycles.samples = 48; sc.render.filepath = str(OUT / "check.png"); bpy.ops.render.render(write_still=True)
 
 # ---- the uploads: this build's frame (+y nose, +x right, +z up) to the skins' (x nose to tail in lengths, y right, z up), then theirs to FBX
 pts = np.array([v.co[:] for v in body.data.vertices]); lo, hi = pts.min(0), pts.max(0); length = hi[1] - lo[1]
 to_skin = Matrix(((0, -1 / length, 0, hi[1] / length), (1 / length, 0, 0, 0), (0, 0, 1 / length, 0), (0, 0, 0, 1)))
 to_fbx = Matrix(((0, -L, 0, 0), (L, 0, 0, -L / 2), (0, 0, L, 0), (0, 0, 0, 1)))
-for ob, name in ((body, "noob-blade"), (glow, "noob-blade-glow")):
-    ob.data.materials.clear(); ob.data.transform(to_fbx @ to_skin)
-    bpy.ops.object.select_all(action="DESELECT"); ob.select_set(True)
-    bpy.ops.export_scene.fbx(filepath=str(OUT / (name + ".fbx")), use_selection=True, object_types={"MESH"}, global_scale=.01,
-        apply_unit_scale=False, apply_scale_options="FBX_SCALE_NONE", axis_forward="-Z", axis_up="Y",
-        use_mesh_modifiers=False, use_triangles=True, mesh_smooth_type="EDGE", bake_anim=False, path_mode="STRIP", embed_textures=False)
-size = lambda ob: [round(float(k), 4) for k in (np.array([v.co[:] for v in ob.data.vertices]).max(0) - np.array([v.co[:] for v in ob.data.vertices]).min(0))]
-fit = {"triangles": {"noob-blade": len(body.data.polygons), "noob-blade-glow": len(glow.data.polygons)}, "size_studs": {"noob-blade": size(body), "noob-blade-glow": size(glow)}}
+body.data.materials.clear(); body.data.transform(to_fbx @ to_skin)
+bpy.ops.object.select_all(action="DESELECT"); body.select_set(True)
+bpy.ops.export_scene.fbx(filepath=str(OUT / "noob-blade.fbx"), use_selection=True, object_types={"MESH"}, global_scale=.01,
+    apply_unit_scale=False, apply_scale_options="FBX_SCALE_NONE", axis_forward="-Z", axis_up="Y",
+    use_mesh_modifiers=False, use_triangles=True, mesh_smooth_type="EDGE", bake_anim=False, path_mode="STRIP", embed_textures=False)
+
+# ---- its numbers in the uploaded mesh's own frame (studs; x right, y up, nose to -z), measured as the catalog's skins are
+v = np.array([w.co[:] for w in body.data.vertices])[:, [0, 2, 1]]; x, y, z = v.T
+half = float(abs(x).max()); outer = abs(x) > .53 * half; wy = float(np.median(y[outer])); root = half * .26
+chord = (abs(x) > .20 * half) & (abs(x) < .54 * half) & (abs(y - wy) < .45); tip = abs(x) > .95 * half
+keel = []
+for low in np.linspace(z.min(), z.max(), 14)[:-1]:
+    band = (z >= low) & (z <= low + np.ptp(z) / 13 + .00001) & (abs(x) < root)
+    if band.any():
+        ix = np.flatnonzero(band)[y[band].argmin()]; keel.append([round(float(y[ix]), 4), round(float(z[ix]), 4)])
+keel.sort(key=lambda p: p[1])
+r = lambda k: round(float(k), 5)
+even = dict(wing_y=r(wy), half_span=r(half), body_x=r(root), wing=dict(root_x=r(root), front_z=r(z[chord].min()), back_z=r(z[chord].max()),
+    tip_x=r(half), tip_z=r(np.mean(z[tip])), under_y=r(np.percentile(y[outer], 15))), keel=keel)
+fit = {"triangles": len(body.data.polygons), "min": [r(k) for k in v.min(0)], "max": [r(k) for k in v.max(0)], "even": even}
 (OUT / "fit.json").write_text(json.dumps(fit, indent=1)); print("FIT", json.dumps(fit))
