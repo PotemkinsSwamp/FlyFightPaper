@@ -2100,3 +2100,15 @@ Back to [HOME](../HOME.md)
   minutes after another lane had put the skin in the game: `git log --oneline -5` and the skin's entry in
   `config/skin-shapes.json` first. Uploads from Claude's shell need
   `REQUESTS_CA_BUNDLE=C:/ProgramData/Norton/Antivirus/wscert.pem` (the antivirus re-signs web traffic; checking stays on).
+- **Seeing a themed shot without a dogfight (2026-12-10, shard and wisp).** In the Client VM require `FireShot` and
+  call `new`, `place` and `smoke` from a `RenderStepped` loop at points in front of the camera: still and close for
+  its shape, then moving away at 1,500 studs a second (a pellet's speed) for what a pilot sees. At that speed only the
+  path marks show, so judge their colour there. The test plane crashes seconds after Return unless `DevAutopilot` is
+  set to nil and then "loop" straight away; the autopilot drives `DevFire` itself.
+- **Particles at full glow go white over the town (2026-12-10).** Cyan and green specks with `LightEmission` 1 read
+  as white and pale yellow against the warm room; 0.25 kept their colour. A pale neon ball does the same: use the
+  theme's mid colour for a flash's middle.
+- **The Studio tools seem to get their own copy of a client module (2026-12-10).** `MythicalMotion.fired(plane, 1)`
+  called from `execute_luau` changed nothing on the plane (its glow stayed at rest), while real fire did: a module
+  that keeps state in a local table is tested by the game's own event (`DevFire`), not by calling it from the tool.
+  Modules with no kept state (`FireShot`) can be driven from the tool.
