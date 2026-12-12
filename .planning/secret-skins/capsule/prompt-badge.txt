@@ -1,0 +1,51 @@
+Use your built-in image generation to make three finished badge pictures. Each picture exactly square (1:1), at
+least 1024 x 1024 pixels, each a separate image generation. Do nothing else: no code, no shell commands, no
+screen-control or computer-use tools, do not open Roblox Studio. If you cannot save into the folder, just leave the
+pictures where your image tool puts them; they are collected by hand.
+
+ATTACHED REFERENCES (look at both before drawing):
+- menu.jpg: a real screenshot of our game's main menu. THIS IS THE LOOK TO MATCH: a kid's hand-made school craft
+  world. A cork board; the title lettered in thick wax crayon on a torn strip of cream paper held by masking tape;
+  buttons that are torn strips of coloured construction paper held by round push pins; a white folded paper plane
+  with blue crayon stars; a little paper prize rosette with a gold star. Everything looks cut, torn, folded, taped
+  and coloured by a child, photographed with soft warm light. Nothing glossy, nothing digital-looking.
+- box.png: our game's "time capsule": a blue toy-brick gift box with a green studded lid, a yellow ribbon and bow, a
+  grey padlock, and an old dark sword leaning on its side.
+
+WHAT THESE ARE: three different designs for ONE achievement badge icon. Players who tested the game early, in its
+beta test (the beta is called "First Fold"), earn this badge. Anyone who sees it on a player's profile must
+understand at one glance: THIS PLAYER WAS A BETA TESTER. So the words BETA TESTER are the most important thing in
+every picture.
+
+RULES FOR ALL THREE (a badge icon is cropped to a circle and shown very small, about the size of a coin):
+- Keep everything that matters inside a centred circle that leaves a clear margin to the picture's edges. The four
+  corners hold only the plain background, because they get cut off.
+- One big simple shape per badge, bold and readable when tiny. No small details that turn to mush.
+- The words BETA TESTER, spelled exactly like that, in thick hand-drawn wax crayon capital letters, as big as the
+  design allows, dark letters on light paper or white letters with a dark crayon edge on coloured paper. No other
+  words, letters or numbers anywhere, except where a picture below asks for them.
+- Made of the same things as menu.jpg: construction paper, torn edges, folds, masking tape, push pins, wax crayon.
+- Background: one plain calm colour of flat paper (soft sky blue), a little paper grain, nothing else on it.
+- Bright crayon colours, not neon. No Roblox logo. No borders, captions or labels outside the badge itself.
+
+PICTURE 1, "paper rosette": a prize rosette (a school-fair award ribbon) made of pleated folded construction paper,
+seen from the front: a big round pleated rosette in bright red and yellow with two short ribbon tails hanging down.
+In its round cream-paper centre: the white folded paper plane with blue crayon stars from menu.jpg, flying up to the
+right. Across the rosette, below the middle, a wide strip of torn cream paper like a banner, held by a piece of
+masking tape at each end, with the words BETA TESTER in thick dark crayon capitals.
+
+PICTURE 2, "rubber stamp": a round piece of torn cream notebook paper (faint blue ruled lines) with a big round
+rubber-stamp print on it in red ink, a little uneven and patchy like a real stamp, tilted a few degrees: a thick
+double ring, and inside it two big lines of blocky stamp capitals, BETA on top and TESTER under it. Above the word
+BETA, inside the ring, a small simple paper plane shape in the same red ink. One gold foil star sticker stuck on the
+paper at the lower right, overlapping the ring. A strip of masking tape holds the paper at the top.
+
+PICTURE 3, "the sealed box": the time capsule from box.png in the middle, drawn the hand-made way: as if cut and
+folded from coloured construction paper and coloured with crayon (blue box, green lid, yellow ribbon and bow, grey
+padlock on the front, the dark sword leaning on its left side). Behind it, short thick yellow crayon rays like a
+child's drawing of a shining sun. Across the lower third, in front of the box, a wide banner of torn cream paper,
+taped at both ends, with the words BETA TESTER in thick dark crayon capitals. On the small paper tag hanging from
+the padlock: nothing (blank).
+
+STYLE: each picture looks like a photo of a real paper craft lying flat, soft warm light, soft small shadows under
+the paper pieces. Not a vector logo, not a 3D render, not glossy.
