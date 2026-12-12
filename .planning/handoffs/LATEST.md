@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [Room 14 and two eruptions](handoff-2026-12-12-1337-second-map-lane-room-14.md). Local ScienceLab FlightTest only. Animated announcement deferred.
+
 START HERE for the [four measured exhibits and meteor hits](handoff-2026-12-12-1314-second-map-lane-four-exhibits.md). Local ScienceLab FlightTest only. Check difficulty and foreground performance with Alan.
 
 ★ START HERE for the [science fair and eruption](handoff-2026-12-12-second-map-lane-science-fair.md). Isolated FlightTest only. No desktop control or First Fold integration.

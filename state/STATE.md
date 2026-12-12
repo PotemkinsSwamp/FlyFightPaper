@@ -1,11 +1,11 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked (2026-12-12)
-- Rebuilt the four [measured exhibits](../future/science-lab/concepts/index.html) and fitted the first map's Room 12 door. Saved only the local lab. First Fold and the base FlightTest are unchanged.
-- The volcano now throws more rocks, faster and for longer. Direct hits fold a plane. The [Play checks](../docs/playtests/2026-12-12-lab-models.md) cover impacts and shelter. Background frame rate stayed around 15 even between events. Foreground performance is unverified.
+- Room 14 has new classroom displays and desk kits, a planted conservatory and a repaired Star Lab gallery. Saved only the local lab.
+- The [two liquid bursts and denser eruptions](../future/science-lab/README.md) are in Play. The [checks](../docs/playtests/2026-12-12-room-14.md) covered damage, Lift, launch count and solo performance. No full match result.
 
 ## Waiting on Alan
-- Fly past the observatory, greenhouse, mill and radio. Try dodging the eruption in open air and flying under it through a tube.
+- Fly through a green or blue gush above the glass. Try a low pass near the crater during one of the two eruptions. Check the Star Lab deck while banking.
 
 ## Decisions to review
-- The [eruption tuning](../future/science-lab/README.md) is provisional. Keep the lab isolated until Alan requests integration.
+- Room number, exact timing, force and arc mix are provisional. The [animated warning](../docs/plan/SECOND-MAP-PLAN.md) is for later. Keep this branch separate from the working game.
