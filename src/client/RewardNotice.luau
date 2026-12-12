@@ -63,6 +63,11 @@ local function show(lines)
 	if note then note:Destroy() end
 	local h
 	note, h = MissionsScreen.note(gui.sheet, 1300)
+	-- A phone: the same note 1.4 times as big, so its words are a readable size (17 px tall before; the screen has the room).
+	if PaperUI.isPhone() then
+		note.AnchorPoint, note.Position = Vector2.new(0.5, 0.5), UDim2.fromOffset(PaperUI.W / 2, PaperUI.H / 2)
+		Instance.new("UIScale", note).Scale = 1.4
+	end
 	local step = (h - 150) / #lines -- the lines spread evenly above the button
 	for i, line in lines do
 		local label = PaperUI.words(note, "Line" .. i, line, 50, 26 + (i - 1) * step, 1200, step, i == 1 and 64 or 50)

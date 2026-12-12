@@ -16,6 +16,7 @@ local PlaneLooks = require(script.Parent.PlaneLooks)
 local Chests = require(script.Parent.HangarChests)
 local Capsule = require(Root.Shared.Capsule)
 local BetaWelcome = require(script.Parent.BetaWelcome)
+local ScreenFit = require(script.Parent.ScreenFit)
 local Customize = {}
 
 -- slot = the build part it edits; Gear is the weapons (Alan 2026-10-20). Tints follow the concept's tabs.
@@ -108,25 +109,36 @@ local function collectionLayout(slot, ctx)
 end
 -- An unowned Secret skin picked (the "???" card): the beta time capsule's goals in the stats paper's place, on the
 -- welcome's own sheet (BetaWelcome; docs/decisions/2026-12-12-time-capsule.md), made again only when a goal moves.
-local function capsuleSheet(content, ctx)
+local function capsuleSheet(ctx, stacked)
 	local state = ctx.profile and ctx.profile.capsule
 	local rows, done = Capsule.progress(state)
-	local key = tostring(Capsule.earned(state))
+	local w, h = BetaWelcome.SHEET_W, BetaWelcome.SHEET_H
+	-- A phone: the whole sheet's writing came out 7 px tall there, so it gets the short list (the goals only, in big
+	-- writing) on a paper as big as the screen has room for (Alan 2026-12-12: "it needs to be legible ... make the
+	-- note a lot bigger and move the save loadout button down"): from the top of the screen, from the binder's tabs
+	-- (the picked one ends at 1360) to the screen's edge (a wide phone has room right of the 1920 sheet), down to where Save
+	-- loadout can still fit under it. stacked: a second button sits under Save (the desk, the Range), so Save stays.
+	local phone = PaperUI.isPhone()
+	local view = ScreenFit.view()
+	local spare = phone and math.max(0, (view.X / math.min(view.X / 1920, view.Y / 1080) - 1920) / 2) or 0
+	local top, bottom = phone and 10 or STATS_Y, (phone and not stacked) and 930 or 780
+	local s = math.min((phone and 535 + spare or STATS_W) / w, (bottom - top) / h) -- (a PC: as wide as the stats paper)
+	local saveY = math.max(790, top + h * s + 10) -- Save loadout's place (790), or under a taller paper
+	local key = tostring(Capsule.earned(state)) .. tostring(phone) .. s
 	for _, row in rows do key ..= "," .. row.have end
-	local holder = ctx.ui.instance(content, "CapsuleSheet", "Frame")
-	if holder:GetAttribute("Key") == key then return end
+	local holder = ctx.ui.instance(ctx.side, "CapsuleSheet", "Frame") -- (the unshrunk sheet, where the stats paper is)
+	if holder:GetAttribute("Key") == key then return saveY end
 	holder:SetAttribute("Key", key)
 	holder:ClearAllChildren()
-	local w, h = BetaWelcome.SHEET_W, BetaWelcome.SHEET_H
-	local s = math.min(STATS_W / w, (780 - STATS_Y) / h) -- as wide as the stats paper, ending above Save loadout (790)
 	holder.BackgroundTransparency, holder.ZIndex = 1, 2
 	-- Against the right edge: this sheet's paper fills its picture, so centred it would touch the binder's tabs.
-	holder.Position, holder.Size = UDim2.fromOffset(STATS_X + STATS_W - w * s, STATS_Y), UDim2.fromOffset(w * s, h * s)
-	local sheet = BetaWelcome.capsuleSheet(ctx.profile, Capsule.earned(state) and { "All " .. #rows .. " done! It's sealed in your hangar." }
-		or { done .. " of " .. #rows .. " done." })
+	holder.Position, holder.Size = UDim2.fromOffset(STATS_X + STATS_W + spare - w * s, top), UDim2.fromOffset(w * s, h * s)
+	local sheet = BetaWelcome.capsuleSheet(ctx.profile, Capsule.earned(state) and { phone and "All " .. #rows .. " done!" or "All " .. #rows .. " done! It's sealed in your hangar." }
+		or { done .. " of " .. #rows .. " done." }, phone)
 	local scale = Instance.new("UIScale")
 	scale.Scale, scale.Parent = s, sheet
 	sheet.Rotation, sheet.Parent = 1.2, holder
+	return saveY
 end
 local function saved(ctx) return ctx.profile and ctx.profile.looks or { owned = {}, skin = "", trail = "" } end
 local function ownsLook(ctx, id) return saved(ctx).owned[id] == true end
@@ -189,10 +201,10 @@ local function lookCards(content, ctx)
 		card.ImageColor3 = locked and row.tint:Lerp(LOCKED_TINT, 0.64) or row.tint
 		local matching = slot == "trail" and not item.sold and bundledWith(item.id)
 		-- The hidden Secret's card carries the time capsule's count, so the page shows progress before the card is picked
-		-- (Alan 2026-12-12: after "All goals done" the Secret group looked the same); picking it shows the goals.
+		-- (Alan 2026-12-12: after "All goals done" the Secret group looked the same); picking it shows the goals. A phone's earned line is short: the long one shrank to 7 px there.
 		local capsule = hidden(ctx, item) and ctx.profile and ctx.profile.capsule
 		local _, goalsDone = Capsule.progress(capsule or nil)
-		local status = hidden(ctx, item) and (Capsule.earned(capsule or nil) and "Earned! Opens at release" or goalsDone .. " of " .. #Capsule.GOALS .. " goals done")
+		local status = hidden(ctx, item) and (Capsule.earned(capsule or nil) and (PaperUI.isPhone() and "Earned!" or "Earned! Opens at release") or goalsDone .. " of " .. #Capsule.GOALS .. " goals done")
 			or worn and "Wearing" or state.tryLook == item and (slot == "trail" and "Preview" or "Trying it on") or ownsLook(ctx, item.id) and "Owned"
 			or item.pendingSkin and ("Soon with " .. item.pendingSkin) or matching and "Comes with " .. matching.name
 			or item.tier == "secret" and "Secret" or "In chests"
@@ -502,6 +514,7 @@ function Customize.draw(content, ctx)
 	ctx.preview(candidate or draft, PHOTO, diagram, true, nil, content, Customize.shownSkin(ctx), trail, mystery or nil)
 	local valid, reason = builder:validate(draft)
 	local stats = ctx.catalog:deriveStats(draft)
+	local saveY = 790 -- Save loadout's top (lower under a phone's taller goals paper)
 	local note = builder.message ~= "" and builder.message or (not valid and tostring(reason))
 		or state.dropAsk and "You have changes you haven't saved. Click Back again to drop them."
 		or game.Players.LocalPlayer:GetAttribute("MenuMessage") or (ctx.range and "Range loadouts: every part works here, only in the Range." or "")
@@ -558,7 +571,7 @@ function Customize.draw(content, ctx)
 		end
 		button(content, "CancelTry", Art.buttonRed, "Cancel", 1099, 978, 136, 76, -1, function() state.trying = nil; ctx.render() end, 36)
 	elseif mystery then
-		capsuleSheet(content, ctx)
+		saveY = capsuleSheet(ctx, ctx.range or ctx.atDesk())
 	else
 		ctx.statSheet(stats, nil, STATS_X, STATS_Y, STATS_W, "tall")
 		if state.slot == "weapons" then
@@ -660,10 +673,10 @@ function Customize.draw(content, ctx)
 	local second = ctx.range and "Test in Range" or ctx.atDesk() and "Save & fly - " .. PaperUI.commas(require(Root.Generated.Gameplay).service.full_refold_paper) .. " Paper"
 	-- The main menu's big Save loadout everywhere; at the desk (or in the Range) the second button sits under it
 	-- (Alan 2026-12-05: the desk's two small buttons side by side looked wrong).
-	button(ctx.side, "SavePreset", Art.buttonGreen, "Save loadout", MID - 230, 790, 460, 122, -1, function() ctx.save(false) end, 60)
+	button(ctx.side, "SavePreset", Art.buttonGreen, "Save loadout", MID - 230, saveY, 460, 122, -1, function() ctx.save(false) end, 60)
 	if second then
 		button(ctx.side, "SaveFly", Art.buttonGreen, second, MID - 200, 925, 400, 90, 1, function() ctx.save(true) end, 38)
-	elseif ctx.dev and not ctx.range then -- Studio only: fly the draft straight away, nothing saved.
+	elseif ctx.dev and not ctx.range and saveY == 790 then -- Studio only: fly the draft straight away, nothing saved.
 		button(ctx.side, "FlyBuild", Art.buttonGreen, "Fly this build", MID - 165, 945, 330, 88, -2, function() ctx.api.fly() end, 40)
 	end
 end

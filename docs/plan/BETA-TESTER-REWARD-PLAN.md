@@ -250,7 +250,7 @@ Studio: Dev > Time capsule > "Next goal done", "All goals done", "Start over". *
 capsule > "Beta welcome"): two notebook sheets over the dimmed menu, the letter and the capsule's list with a taped
 photo of the real box (the model, now in both project files as `Assets.TimeCapsule`), goals already done ticked, one
 "Got it" button; a real save shows it once (`betaWelcome`), before the first-visit arrow. Seen in Play at PC size
-and at a phone's size (it fills the width there and scrolls down to the button). **Alan's look at the first build (2026-12-12): not passed.** "It needs to look like it was written on that
+and at a phone's size (that first build scrolled down to the button there; it no longer scrolls, see the phone check below). **Alan's look at the first build (2026-12-12): not passed.** "It needs to look like it was written on that
 piece of paper": the words crossed the sheet's red margin line, the goal counts hugged the torn right edge, the box
 sat off-centre in its photo. Rebuilt the same day: every line is broken by hand and stands on one of the sheet's 20
 ruled lines (each measured on the picture; they are not evenly spaced), starts right of the red line and ends short
@@ -266,7 +266,19 @@ Play; the placing numbers are Claude's). **The goals on the hangar's Secret page
 the eight goals ticked with counts, the "stays locked" lines, the box's photo, then "3 of 8 done." or "All 8 done!
 It's sealed in your hangar."), and the tape under the cards reads "Comes in your beta time capsule." in place of
 the stand-in line (`secret-page-goals.jpg`; seen in Play). Claude's calls, Alan has not seen them: the sheet takes
-the stats paper's place while that card is picked; the tape's wording; on a phone the sheet's writing is small.
+the stats paper's place while that card is picked; the tape's wording.
+**The phone check (2026-12-12, iPhone 17 Pro and Galaxy A06 sizes in Studio; pictures in `.planning/phone-check/`).**
+Alan, on his own phone: the welcome "needs to fit on the entire screen. There should be no scrolling", and the
+hangar's goals paper was too small to read ("make the note a lot bigger and move the save loadout button down";
+the smallest writing is about the skins' names). So: the welcome never scrolls on any screen, both sheets show
+whole and "Got it" is taped on the letter's empty last lines (writing 13 px on the iPhone size; the skins' names
+are 14); on a phone the Secret page shows a short list on the same sheet (title, the eight goals with ticks and
+counts on every second ruled line, "3 of 8 done." or "All 8 done!"; no intro lines, no photo) as big as the screen
+has room for, with Save loadout moved under it (writing 16 px, was 7); the goal note at the menu is 1.4 times as
+big on a phone (writing 24 px, was 17); the card's earned line reads "Earned!" on a phone (the long line shrank to
+7 px); the box at the desk stands 16 studs right of the plane on a phone (24 put its padlock under the Repair
+button). Two faults found on the way and fixed: the goals paper was drawn inside the binder's shrunk area (5%
+small and left of its place, on a PC too), and the open hangar did not redraw when a goal was ticked.
 **The badge's giving is built, switched off** (`ProfileRuntime.luau` `update`): once `time_capsule.badge` in
 `config/economy.json` holds the badge's id, a player whose capsule is earned is given it, asked again a minute
 after a refusal and on every later visit (Roblox gives a badge only once). It cannot be tried before the badge

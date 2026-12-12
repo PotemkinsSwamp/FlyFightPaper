@@ -65,7 +65,7 @@ local BLUE = { 41 / 464, 50 / 384, 422 / 464, 306 / 384 }
 local BIG_TILT, BUILD_TILTS = -2, { -4, 3, -2, 4, -3 }
 local PHOTO_Y = 56 -- the big photo's top in the left group (which starts 8 px down, level with the match strip)
 -- The time capsule's box in the hangar: the plane's own scale; studs right of and ahead of the plane; its turn in degrees.
-local BOX = { scale = 2.26, right = 24, ahead = 17, turn = 195 }
+local BOX = { scale = 2.26, right = 24, ahead = 17, turn = 195, phoneRight = 16 } -- phoneRight: a phone's bigger desk buttons covered its padlock at 24
 
 -- api = { flight(action) = FlightAction, round = RoundAction remote, feed = the kill feed's frame (FlightHUD) }
 function DeskHangar.new(playerGui, api)
@@ -387,7 +387,7 @@ function DeskHangar.new(playerGui, api)
 		end
 		boxAt = body.Position
 		local _, yaw = body.CFrame:ToOrientation()
-		local spot = (CFrame.new(body.Position) * CFrame.Angles(0, yaw, 0) * CFrame.new(BOX.right, 0, -BOX.ahead)).Position
+		local spot = (CFrame.new(body.Position) * CFrame.Angles(0, yaw, 0) * CFrame.new(PaperUI.isPhone() and BOX.phoneRight or BOX.right, 0, -BOX.ahead)).Position
 		local ignore = RaycastParams.new()
 		ignore.FilterDescendantsInstances = { plane, box }
 		local floor = workspace:Raycast(spot + Vector3.yAxis * 4, Vector3.yAxis * -40, ignore)
