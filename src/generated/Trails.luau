@@ -2708,6 +2708,7 @@ return JSONTypes.map({
                     }),
                     ["spin"] = 70,
                     ["spread"] = 2.2,
+                    ["swirl"] = 0.6,
                     ["travel"] = 0.16,
                 }),
                 [4] = JSONTypes.map({
@@ -2742,6 +2743,7 @@ return JSONTypes.map({
                     }),
                     ["spin"] = 45,
                     ["spread"] = 2.6,
+                    ["swirl"] = 0.6,
                     ["travel"] = 0.15,
                     ["vanish"] = 0.25,
                 }),

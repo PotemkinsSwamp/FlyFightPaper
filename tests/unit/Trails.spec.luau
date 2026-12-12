@@ -113,6 +113,25 @@ function Spec.run()
 		E.destroy(wake)
 		anchor:Destroy()
 	end)
+	test("the Noob Blade's tickets and old Roblox things circle the path as they ride it", function()
+		local trail = Config.trails.tix_sparkles
+		local E = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.LegendaryTrailEffects)
+		local anchor = Instance.new("Folder", workspace)
+		local wake = E.new(trail.effect, anchor, {}, nil, 0)
+		wake.history = {{time = 0, frame = CFrame.identity, growth = 1}, {time = 10, frame = CFrame.identity, growth = 1}}
+		for _, spec in trail.pieces do
+			if not spec.travel then continue end
+			assert(spec.swirl > 0, spec.model)
+			local q = PlaneTrails.newPiece(spec, Instance.new("Part", anchor), {unit = Vector3.one}, Vector3.zero, CFrame.identity, 0, 1)
+			q.wake, q.offset, q.vel = wake, Vector3.new(0.1, 0, 0), Vector3.zero
+			PlaneTrails.piecePose(q, 5, 0, 0.5, nil)
+			local a = q.at
+			PlaneTrails.piecePose(q, 5, 0.5 / spec.swirl, 0.5, nil) -- half a turn later: the other side of the path
+			assert(a.Magnitude > spec.spread * 0.3 and a:Dot(q.at) < 0, spec.model)
+		end
+		E.destroy(wake)
+		anchor:Destroy()
+	end)
 	test("Coin Spray uses continuous water, foam and slow coins with a turning glint", function()
 		local trail = Config.trails.coin_spray
 		assert(trail.effect == "sea")

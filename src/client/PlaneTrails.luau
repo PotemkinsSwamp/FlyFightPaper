@@ -439,6 +439,11 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 		local dragonGold = spec.model == "coin" and q.wake.kind == "dragon_embers"
 		local speed = if dragonGold then 0.95 + 0.24 * math.sin(q.seed * 13) else 1
 		local centre, frame, _, pulse = Legendary.wakePoint(q.wake, now, age * spec.travel * speed)
+		local offset = q.offset
+		if spec.swirl then -- caught in a vortex (Alan 2026-12-11): circles the path, `swirl` turns a second, never down the middle
+			local r = math.max(offset.Magnitude, 0.01)
+			offset = CFrame.Angles(0, 0, age * 2 * math.pi * spec.swirl) * (offset * ((spec.spread + r) / (2 * r)))
+		end
 		if spec.paint then
 			local width = Legendary.paintWidth(age * spec.travel)
 			q.turn = frame.Rotation * CFrame.Angles(0, -math.pi/2, 0) * CFrame.Angles(0, 0, -0.25 - 0.65*k)
@@ -454,7 +459,7 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 			q.turn = frame.Rotation
 			local wave = q.seed + age * q.spin * 3
 			local sway = Vector3.new(0.48 * math.sin(wave), 0.19 * math.sin(2 * wave), 0)
-			q.at = centre + frame:VectorToWorldSpace((q.offset + sway) * (0.28 + 1.45 * math.sqrt(k)))
+			q.at = centre + frame:VectorToWorldSpace((offset + sway) * (0.28 + 1.45 * math.sqrt(k)))
 		elseif dragonGold then
 			-- Break through either shoulder of the fire, crest, then fall past the embers.
 			q.turn = frame.Rotation
@@ -471,7 +476,7 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 			local lift = 0.67 + 0.37 * math.sin(age * 2.6 + q.seed)
 			q.at = centre + frame:VectorToWorldSpace(Vector3.new(q.offset.X, lift + q.offset.Y * 0.32, 0))
 		else
-			q.at = centre + frame:VectorToWorldSpace(q.offset) * (0.42 + k)
+			q.at = centre + frame:VectorToWorldSpace(offset) * (0.42 + k)
 		end
 	end
 	local at = q.at + q.vel * age + Vector3.new(0, 0.5 * (spec.rise or 0) * age * age, 0)
