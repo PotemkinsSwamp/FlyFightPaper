@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for the [four measured exhibits and meteor hits](handoff-2026-12-12-1314-second-map-lane-four-exhibits.md). Local ScienceLab FlightTest only. Check difficulty and foreground performance with Alan.
+
 ★ START HERE for the [science fair and eruption](handoff-2026-12-12-second-map-lane-science-fair.md). Isolated FlightTest only. No desktop control or First Fold integration.
 
 ★ START HERE for [matching 3D prints](handoff-2026-12-09-2044-matching-prints.md). Temporary comparison open in Play for Alan. No new place save by Codex.

@@ -1,13 +1,11 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked (2026-12-12)
-- The [local lab](../future/science-lab/README.md) has four new tables, wall art, a classroom entrance, a centered clock, lower fog, a working planet cradle and volcano weather.
-- [Play checks](../docs/playtests/2026-12-12-lab-science-fair.md) cover the layout, motion, launch warning and damage. No phone or full match result.
-- The local place was saved. First Fold and the original FlightTest are untouched.
+- Rebuilt the four [measured exhibits](../future/science-lab/concepts/index.html) and fitted the first map's Room 12 door. Saved only the local lab. First Fold and the base FlightTest are unchanged.
+- The volcano now throws more rocks, faster and for longer. Direct hits fold a plane. The [Play checks](../docs/playtests/2026-12-12-lab-models.md) cover impacts and shelter. Background frame rate stayed around 15 even between events. Foreground performance is unverified.
 
 ## Waiting on Alan
-- Launch toward the volcano, watch the warning and try a high pass beside the end planets. Check whether the new side lanes leave enough turning room.
+- Fly past the observatory, greenhouse, mill and radio. Try dodging the eruption in open air and flying under it through a tube.
 
 ## Decisions to review
-- The door is scenery. The extra tables, 24-stud drop in fog, cradle speed and eruption settings are trial choices.
-- Keep this branch state out of the main game. See the main checkout for current game status.
+- The [eruption tuning](../future/science-lab/README.md) is provisional. Keep the lab isolated until Alan requests integration.

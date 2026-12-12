@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-12 Exhibits and meteor contact in FlightTest](2026-12-12-lab-models.md)
 - [2026-12-12 Science fair, swinging planets and weather in FlightTest](2026-12-12-lab-science-fair.md)
 - [2026-12-12 Raised lab, printed art and fog](2026-12-12-lab-fog.md)
 - [2026-12-12 Science lab in isolated FlightTest](2026-12-12-lab-flight-test.md)

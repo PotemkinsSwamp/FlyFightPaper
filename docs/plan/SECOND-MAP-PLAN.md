@@ -11,6 +11,8 @@ The [room and fog revision](../decisions/2026-12-12-lab-fog.md) replaces the ori
 
 Alan then asked for the [science fair room, planet motion and weather](../decisions/2026-12-12-lab-science-fair.md). This supersedes the earlier fog elevation, bench count and deferral of the eruption in FlightTest. See the [local Play check](../playtests/2026-12-12-lab-science-fair.md).
 
+Alan approved the [four exhibit sheets and revised meteor rules](../decisions/2026-12-12-lab-models.md). The [latest Play check](../playtests/2026-12-12-lab-models.md) covers the rebuilt projects, the original classroom door and full damage on contact.
+
 ## What the player sees
 The concept picture is `.planning/second-map/lab-room-b.png` (Alan, 2026-12-05: "a good starting point", like the
 town's concept was; the map won't look exactly like it). Its look (soft sunny render, Roblox avatars, paper planes)
