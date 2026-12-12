@@ -77,7 +77,7 @@ function Spec.run()
 	test("looks config and item identities are cached frozen and match the approved prices", function()
 		local cfg = Looks.config()
 		assert(cfg == Looks.config() and table.isfrozen(cfg) and table.isfrozen(cfg.skins[1]) and table.isfrozen(cfg.tiers.common))
-		assert(#cfg.skins == 44 and #cfg.trails == 33)
+		assert(#cfg.skins == 44 and #cfg.trails == 34)
 		for tier, prices in pairs({ common = {2800,49}, rare = {5600,199}, legendary = {30000,599}, mythical = {60000,999}, trail = {900,49}, rare_trail = {1900,149}, legendary_trail = {1900,449} }) do
 			assert(cfg.tiers[tier].paper == prices[1] and cfg.tiers[tier].robux == prices[2])
 		end
@@ -90,7 +90,7 @@ function Spec.run()
 		end
 		for _, entry in ipairs(cfg.trails) do
 			local item = assert(Looks.item(entry.id))
-			local prices = cfg.tiers[entry.price_tier or "trail"]
+			local prices = if entry.tier == "secret" then {} else cfg.tiers[entry.price_tier or "trail"] -- a Secret has no price
 			assert(item.kind == "trail" and item.sold == entry.sold and item.paper == prices.paper and item.robux == prices.robux)
 		end
 		assert(Looks.item("missing") == nil and Looks.item(nil) == nil and not Looks.owns(nil, "dragon"))
@@ -326,6 +326,12 @@ function Spec.run()
 		local value, err = Looks.wear(Schema.freeze(p), "noob_blade", "", "wear-unowned"); rejected(value, err, "not_owned")
 		local granted = assert(Looks.grant(Schema.freeze(p), "noob_blade", "beta-capsule")).profile
 		assert(granted.looks.owned.noob_blade and granted.paperMilli == 500)
+		-- its trail comes with it, as a Mythical's does: a Secret too, never sold or granted alone
+		local trail = assert(Looks.item(item.trail))
+		assert(trail.kind == "trail" and trail.tier == "secret" and not trail.sold and trail.paper == nil and trail.robux == nil and #trail.line > 0)
+		assert(granted.looks.owned[trail.id] and not p.looks.owned[trail.id])
+		value, err = Looks.grant(Schema.freeze(p), trail.id, "trail-alone"); rejected(value, err, "not_sold")
+		assert(assert(Looks.wear(granted, "", trail.id, "wear-secret-trail")).profile.looks.trail == trail.id)
 		assert(assert(Looks.wear(granted, "noob_blade", "", "wear-secret")).profile.looks.skin == "noob_blade")
 	end)
 	test("look offer validation rejects malformed identities fields prices and unmapped enabled sales", function()

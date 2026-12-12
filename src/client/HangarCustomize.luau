@@ -88,14 +88,14 @@ function Customize.tint(tier)
 	for _, each in TIERS do if each.id == tier then return each.tint end end
 	return TIERS[1].tint
 end
-local function collectionLayout(slot)
+local function collectionLayout(slot, ctx)
 	local catalog = slot == "skin" and Looks.config().skins or Looks.config().trails
 	local cards, dividers, top = {}, {}, 10
 	for _, tier in TIERS do
 		local count = 0
 		for _, entry in catalog do
 			local item = Looks.item(entry.id)
-			if item.tier ~= tier.id then continue end
+			if item.tier ~= tier.id or (slot == "trail" and hidden(ctx, item)) then continue end -- a Secret's trail is not on the page until it is yours
 			if count == 0 then table.insert(dividers, { tier = tier, y = top }); top += 66 end
 			table.insert(cards, { item = item, tint = tier.tint, x = 14 + count % 2 * 272, y = top + math.floor(count / 2) * 126 })
 			count += 1
@@ -123,7 +123,7 @@ local function lookCards(content, ctx)
 	local state, image, words, button = ctx.state, ctx.ui.image, ctx.ui.words, ctx.ui.button
 	local slot = state.slot
 	local on = saved(ctx)[slot] or ""
-	local list, dividers, height = collectionLayout(slot)
+	local list, dividers, height = collectionLayout(slot, ctx)
 	-- The cards' own scrolling window (Roblox's ScrollingFrame), 14 wider all round than the cards for the try-on ring.
 	-- A redraw (every click) keeps its place: CanvasPosition is in screen pixels (as ShopScreen), stored as read.
 	local page = ctx.ui.instance(content, "Looks", "ScrollingFrame")

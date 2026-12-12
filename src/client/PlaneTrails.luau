@@ -20,7 +20,9 @@ local PICTURE = { soft = "rbxasset://textures/particles/smoke_main.dds", spark =
 local LIT = { soft = { emission = 0.3, influence = 0.8, clear = 0.2 }, glow = { emission = 1, influence = 0, clear = 0 }, paper = { emission = 0, influence = 1, clear = 0 },
 	fire = { emission = 1, influence = 0, clear = 0.1 } } -- fire is its own light: never shaded by the room
 -- Part pieces: plain shapes made here (size at 1 stud; true = a ball), or the uploaded models in the config's `meshes`.
-local PLAIN = { flake = Vector3.new(1, 0.07, 0.6), strip = Vector3.new(1, 0.02, 0.36), cube = Vector3.one, bar = Vector3.new(1, 0.045, 0.045), chip = Vector3.new(1, 0.22, 0.6), ball = true }
+local PLAIN = { flake = Vector3.new(1, 0.07, 0.6), strip = Vector3.new(1, 0.02, 0.36), cube = Vector3.one, bar = Vector3.new(1, 0.045, 0.045), chip = Vector3.new(1, 0.22, 0.6), ball = true,
+	tix = Vector3.new(1, 0.5, 0.03) } -- a Tix ticket: the free Creator Store model "TIX" (777737698: a yellow brick, the old Tix picture on its front) made thin, the picture on both sides (start)
+local TIX_PICTURE = "rbxassetid://53709155"
 local MATERIAL = { foil = Enum.Material.Foil, glow = Enum.Material.Neon, matte = Enum.Material.Fabric, paper = Enum.Material.SmoothPlastic, bright = Enum.Material.SmoothPlastic, glass = Enum.Material.SmoothPlastic, steel = Enum.Material.Metal, incandescent = Enum.Material.Neon }
 local CLEAR, SHINE = { glass = 0.38 }, { glass = 0.25 } -- a goo bubble is see-through and shiny
 PlaneTrails.pictures, PlaneTrails.lit, PlaneTrails.plain, PlaneTrails.materials = PICTURE, LIT, PLAIN, MATERIAL
@@ -46,6 +48,7 @@ local folder
 local worn = {} -- plane -> { id, holder, rows = { { spec, emitters | model, owed } }, last (the tail a frame ago), g }
 local live, spare, shapes = {}, {}, {} -- flying parts; resting parts by model; model -> { part, unit, long }
 local movers, frames = {}, {}
+local itemSpecs = setmetatable({}, { __mode = "k" }) -- a collection row -> the same row once for each of its items
 
 -- The share of its full size a piece has at share k of its life: it grows out of the tail, then shrinks (or swells).
 function PlaneTrails.sizeAt(spec, k)
@@ -173,6 +176,20 @@ local function grid(frame, axes)
 	return turn * CFrame.Angles(rng:NextInteger(0, 3) * math.pi / 2, 0, 0)
 end
 
+-- A collection row (`items`, `show`: the Noob Blade's old Roblox things; Alan 2026-12-11): one of its items that is not
+-- out already (`out`: model -> true) and whose model has loaded, as a row of its own; nil when there is none.
+function PlaneTrails.pickItem(spec, out)
+	local specs = itemSpecs[spec]
+	if not specs then
+		specs = {}
+		for i, name in spec.items do specs[i] = table.clone(spec); specs[i].model = name end
+		itemSpecs[spec] = specs
+	end
+	local free = {}
+	for _, item in specs do if not out[item.model] and shapes[item.model] then table.insert(free, item) end end
+	return free[rng:NextInteger(1, math.max(#free, 1))]
+end
+
 -- For pieces carried along a recorded path, life measures how far back
 -- they travel in seconds of flight. Slower drift takes longer to get there.
 function PlaneTrails.lifetime(spec, pathAge)
@@ -203,6 +220,7 @@ function PlaneTrails.newPiece(spec, part, shape, at, frame, now, size)
 		q.lane = 2 * (tint - 1) / (#spec.colors - 1) - 1
 	end
 	if spec.sprayLift then q.vel += frame.UpVector * rng:NextNumber(spec.sprayLift[1], spec.sprayLift[2]) end
+	if spec.model == "tix" then q.faces = part:GetChildren() end -- (a part's see-through does not reach its pictures)
 	if spec.flutter then
 		q.turn = frame.Rotation
 		q.spin = math.rad(spec.spin) * rng:NextNumber(0.7, 1.3)
@@ -278,6 +296,21 @@ local function emit(w, root, tail, dt, eye, focalPixels)
 	end
 	for _, row in w.rows do
 		local spec = row.spec
+		if spec.items then -- a collection: `show` of them in the trail at a time, never two the same; as one fades the next comes out
+			row.out = row.out or {}
+			local out = 0
+			for _ in row.out do out += 1 end
+			local pick = out < spec.show and now >= (row.nextItem or 0) and PlaneTrails.pickItem(spec, row.out)
+			if pick then
+				local part, shape = take(pick)
+				local across, above = PlaneTrails.birthOffset(pick)
+				local q = PlaneTrails.newPiece(pick, part, shape, tail + right * across + up * above, root.CFrame, now, rng:NextNumber(pick.size[1], pick.size[2]) * g)
+				q.out, row.out[pick.model] = row.out, true
+				row.nextItem = now + (pick.life[1] + pick.life[2]) / 2 / spec.show -- evenly spaced down the trail
+				table.insert(live, q)
+			end
+			continue
+		end
 		if resize and row.emitters then
 			local sizes = PlaneTrails.sizes(spec, g)
 			for _, e in row.emitters do e.Size = sizes end
@@ -348,7 +381,7 @@ function PlaneTrails.exhaust(trail, appearance, skin, body, frame)
 	local offset
 	local matches = trail.tail ~= nil and (skin == trail.preview_skin or (skin == "shark_jet" and trail.preview_skin == "shark"))
 	if matches and body and shaped and (shaped.hitPiece or shaped.even) then
-		local box = shaped.pieces.body
+		local box = shaped.pieces.body or shaped.pieces.whole -- (whole: a craft of one piece, the Noob Blade)
 		local span = 8.4 -- every whole skin was built 8.4 studs nose to tail (the Ninja's scarf trails past that)
 		local mid = Vector3.new(box.min[1]+box.max[1], box.min[2]+box.max[2], box.min[3]+box.max[3]) * 0.5
 		local exhaust = Vector3.new(0, trail.tail[1], trail.tail[2]) * span
@@ -377,7 +410,7 @@ local function tailOffset(w, plane, root, now)
 	if w.measureAt and now < w.measureAt then return w.offset end
 	local appearance = plane:FindFirstChild("Appearance")
 	local skin = plane:GetAttribute("Skin")
-	local body = appearance and appearance:FindFirstChild("Skin-body")
+	local body = appearance and (appearance:FindFirstChild("Skin-body") or appearance:FindFirstChild("Skin-whole"))
 	local build = appearance and appearance:GetAttribute("Build")
 	w.measureAt = now + 0.35
 	if w.offset and appearance == w.appearance and build == w.build and skin == w.skin and body == w.body and w.measured then return w.offset end
@@ -453,6 +486,7 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 		turn = q.turn * CFrame.Angles(0, 0, q.seed + age * q.spin)
 			* CFrame.Angles(0.83 + 0.72 * math.sin(wave), 0.52 * math.cos(wave), 0)
 		q.part.Transparency = wakeTransparency(q, at, eye, k, 0.24)
+		if q.faces then for _, face in q.faces do face.Transparency = q.part.Transparency end end
 	elseif spec.model == "coin" then
 		-- The uploaded coin is thin along Y. Tilt its face through the light
 		-- and keep the flash tied to the turning surface, even from the side.
@@ -550,6 +584,7 @@ local function step(dt)
 		if k >= 1 then
 			frames[n] = FAR
 			table.insert(spare[q.model], q.part)
+			if q.out then q.out[q.model] = nil end
 			live[i] = live[#live]; live[#live] = nil
 		else
 			frames[n] = PlaneTrails.piecePose(q, now, age, k, eye)
@@ -573,6 +608,12 @@ function PlaneTrails.start()
 	for model, size in PLAIN do
 		local part = Instance.new("Part")
 		if size == true then part.Shape, part.Size = Enum.PartType.Ball, Vector3.one else part.Size = size end
+		if model == "tix" then
+			for _, side in { Enum.NormalId.Front, Enum.NormalId.Back } do
+				local face = Instance.new("Decal")
+				face.Face, face.Texture, face.Parent = side, TIX_PICTURE, part
+			end
+		end
 		shape(model, part)
 	end
 	for model, id in Config.meshes do

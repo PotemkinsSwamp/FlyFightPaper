@@ -62,7 +62,7 @@ to human figures. Respawn delay starts at four seconds (a player watching the [f
 | `src/server/CombatService.luau` | Kill and assist credit, hit tests; the Range's card targets (their Health and hits) |
 | `src/server/HitShapes.luau` | Exact plane hitboxes on the server (and the pieces of the crash shapes); a shot starting inside a plane counts; under a shape skin the wings turn and the guns move as drawn ([planes and hangar](planes-and-hangar.md)); the Range card's flat box |
 | `tests/unit/HitShapes.spec.luau` | Plane hits: starting inside, hitting from outside, missing above. The Propeller Booster on all six bodies: at its measured spot, resting at 45 degrees, strap in the plane's colours, seven hit shapes (no spare band). The Balloon Booster on all six bodies: seven pieces fitted (no limp balloon), its planned size on the starter, strap in the plane's colours, six hit shapes (shots pass the balloon) |
-| `src/client/PlaneDeaths.luau` | Paper ball and shred death visuals |
+| `src/client/PlaneDeaths.luau` | Paper ball and shred death visuals; the Noob Blade's rider breaks into his six pieces, which fall as the ball does ([plan](../plan/BETA-TESTER-REWARD-PLAN.md)) |
 
 ## Tuning numbers
 `config/gameplay.json` `combat` (collision thresholds, credit window).

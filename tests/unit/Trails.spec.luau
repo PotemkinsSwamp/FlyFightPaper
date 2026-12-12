@@ -432,6 +432,70 @@ function Spec.run()
 		end
 		assert(trails >= 18)
 	end)
+	test("the Noob Blade's collection never has two of one item out, and takes only loaded models", function()
+		local trail = Config.trails.tix_sparkles
+		local row
+		for _, spec in trail.pieces do if spec.items then row = spec end end
+		assert(trail.preview_skin == "noob_blade" and row and row.show < #row.items, "needs more items than it shows at once")
+		local shapes, was = PlaneTrails.meshShapes, {}
+		for _, name in row.items do
+			assert(Config.meshes[name] > 0 and Config.meshTextures[name] > 0, name)
+			was[name] = shapes[name]
+			shapes[name] = was[name] or {} -- (stand-ins: the test loads no models)
+		end
+		local out = {}
+		for _ = 1, #row.items do
+			local pick = assert(PlaneTrails.pickItem(row, out), "an item is free")
+			assert(not out[pick.model] and pick.items == row.items and pick.size == row.size)
+			out[pick.model] = true
+		end
+		assert(PlaneTrails.pickItem(row, out) == nil, "all out: none to give")
+		local first = row.items[1]
+		out[first] = nil
+		local loaded = shapes[first]
+		shapes[first] = nil
+		assert(PlaneTrails.pickItem(row, out) == nil, "a model that has not loaded is not picked")
+		shapes[first] = loaded
+		assert(PlaneTrails.pickItem(row, out).model == first)
+		for _, name in row.items do shapes[name] = was[name] end
+	end)
+	test("the hangar's picture of the Noob Blade's trail shows tickets and the collection, no two items the same", function()
+		local row
+		for _, spec in Config.trails.tix_sparkles.pieces do if spec.items then row = spec end end
+		local shapes, was, names = PlaneTrails.meshShapes, {}, table.clone(row.items)
+		table.insert(names, "tix")
+		for _, name in names do -- (stand-ins: the test loads no models)
+			was[name] = shapes[name]
+			if not was[name] then
+				local part = Instance.new("Part")
+				part.Anchored = true
+				shapes[name] = { part = part, unit = Vector3.one, long = "X" }
+			end
+		end
+		local world, model, body = Instance.new("WorldModel"), Instance.new("Model"), Instance.new("Part")
+		model.Parent = world
+		body.Size, body.Anchored, body.Parent = Vector3.new(12, 2, 16), true, model
+		local camera = Instance.new("Camera")
+		camera.CFrame = CFrame.lookAt(Vector3.new(0, 60, 0), Vector3.zero, Vector3.zAxis)
+		local preview = HangarPreview.new(world, model, "tix_sparkles")
+		local most, tickets = 0, 0
+		for _ = 1, 120 do -- four seconds: every slot is filled and has come round again
+			preview:step(1 / 30, camera)
+			for _, shown in preview.rows do
+				if shown.spec.model == "tix" then tickets = math.max(tickets, #shown.slots) end
+				if not shown.spec.items then continue end
+				local seen = {}
+				for _, slot in shown.slots do
+					assert(slot.item and slot.part and not seen[slot.item], "two of one item in the picture")
+					seen[slot.item] = true
+				end
+				most = math.max(most, #shown.slots)
+			end
+		end
+		assert(most == row.show and tickets > 5, "the collection and the tickets are drawn")
+		preview:destroy()
+		for _, name in names do shapes[name] = was[name] end
+	end)
 	test("Legendary effects have their source shapes, finishes and exhaust positions", function()
 		local used = {}
 		for _, model in { "ninja_star", "forked_flame", "wavelet", "upper_jaw", "lower_jaw", "droplet", "tread_shred", "cloak_stream" } do

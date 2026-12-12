@@ -168,7 +168,22 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   and Roblox's own account):** "TIX" `777737698` (a flat brown and gold ticket, by LeoGamer482, no scripts), "tix and
   robux" `110234253704865`, "Tix Pile" `8569466579`, "Box with Tix" `1811289304`. Next: insert, look at it and its
   picture, use it as the trail's ticket if it is clean. No upload needed.
-- **Next:** the trail and the break-apart. Still owed besides: Alan's own look at the skin in flight (size, the pommel light's strength, the
+- **Break-apart built (2026-12-11, late; seen by Claude in Play, not yet by Alan).** On any fold of a Noob Blade (a crash
+  or shot down) the noob's six pieces leave the craft as it goes: they pop apart at 4 to 8 studs a second, tumble, fall
+  with the paper ball's own start and gravity, bounce dully on the floor and fade with the ball (`PlaneDeaths.luau`
+  `breakApart`; the pop and tumble are Claude's numbers). Shot down there is no ball (the craft tears as every plane
+  does); the pieces drop the same way. Claude's call, for Alan to overrule.
+- **Trail built: Tix Sparkles (`tix_sparkles`, 2026-12-11, late; seen by Claude in Play, not yet by Alan).** Out of the
+  pommel: Roblox's own sparkle picture in pink, thick and short-lived at the pommel with a thinner long stream; Tix
+  tickets fluttering (the free model "TIX" `777737698` read first: one yellow brick, the old Tix picture `53709155`
+  on its front, no scripts; made thin here with the picture on both sides, nothing uploaded); and the collection of
+  five old Roblox things (hard hat, Bloxy Cola, Gravity Coil, Cheezburger, Tix Bling, their own meshes and pictures),
+  three in the trail at a time, never two the same, the next out as one fades. All numbers are Claude's first try,
+  for the live workshop with Alan. The hangar's trail picture draws the same pieces. **How it is owned (Claude's
+  call, for Alan to overrule):** it comes with the Noob Blade as a Mythical's trail comes with its skin, so its owner
+  may wear it on any plane; it is a Secret too, never sold, and is not on the Trails page at all until owned. Its
+  name "Tix Sparkles" is a stand-in. To see both in Studio: Dev > Looks > "Noob Blade + its trail".
+- **Next:** Alan watches the trail and both folds in Studio. Still owed besides: Alan's own look at the skin in flight (size, the pommel light's strength, the
   noob at chase distance, the shot-at trigger in a real match); the line's wording. A place save is needed before any
   of it is in the published game.
 

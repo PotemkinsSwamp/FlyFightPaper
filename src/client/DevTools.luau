@@ -168,10 +168,16 @@ function DevTools.menu(initialCategory)
 				end
 				chooseSkin(choices[index % #choices + 1])
 			end, studio = true },
+			-- The beta reward as its owner flies it: the Noob Blade on your plane, its trail on every plane; unsaved.
+			-- (Press "Skin" and "Trail" above and below to go back.)
+			{ "Noob Blade + its trail", function()
+				chooseSkin({ id = "noob_blade" })
+				player:SetAttribute("DevTrail", "tix_sparkles")
+			end, studio = true, close = true },
 			-- Every plane wears each drawn trail in turn, then each its own again; unsaved.
 			{ function()
 				local item = Looks.item(player:GetAttribute("DevTrail"))
-				return "Trail: " .. (item and item.name or "each its own")
+				return "Trail: " .. (item and item.name or player:GetAttribute("DevTrail") or "each its own") -- (a trail that is no item yet shows its id)
 			end, function()
 				trailTurn = (trailTurn + 1) % (#trailIds + 1)
 				player:SetAttribute("DevTrail", trailIds[trailTurn])

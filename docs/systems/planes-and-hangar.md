@@ -111,7 +111,10 @@ In Customize it is its own dark "Secret" group under Mythical. One you don't own
 "???", and in place of the plane photo a ruled sheet is taped to the page (the sheet the Trails tab uses) with a crayon
 drawing of its shape (`mystery`, a picture id on its row; a "?" until it has one), its `line` where the price would be,
 and only Cancel. Owned, it is a skin like any other. The first one is the Noob Blade (`noob_blade`): one mesh that is
-its own hit shape, as the Dragon is, ridden by the classic noob (`NoobRider.luau`, in the Code table). Its guns are one a weapon, not one a weight: each is
+its own hit shape, as the Dragon is, ridden by the classic noob (`NoobRider.luau`, in the Code table). It brings its own trail, Tix Sparkles
+(`tix_sparkles`, a Secret too: not sold, and not on the Trails page until owned; a Secret trail must come with a Secret skin, `LooksRules`). The trail's fourth row is a
+collection (`items`, `show` in `config/trails.json`): `PlaneTrails.pickItem` keeps `show` of its items in the trail, never two the same.
+Dev > Looks > "Noob Blade + its trail" wears both in Studio. Its guns are one a weapon, not one a weight: each is
 built with or on top of a real old Roblox tool (`NoobGuns.luau`; the `gun` entry of its `config/skin-shapes.json` row
 names a model per weapon id, and `SkinFit` picks by the weapon before falling back to its weight). To see both states in Studio: the Dev account switch (everything unlocked owns it,
 the level account does not); the player attribute `DevScreen` = `hangar:customize:skin:noob_blade` opens the binder on

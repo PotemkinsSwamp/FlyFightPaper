@@ -70,7 +70,7 @@ function LooksRules.config()
 			assert(kind == "skin" or type(entry.sold) == "boolean", "missing trail sold flag")
 			assert(entry.price_tier == nil or (kind == "trail" and entry.sold and (entry.price_tier == "rare_trail" or entry.price_tier == "legendary_trail")), "invalid trail price tier")
 			local secret = entry.tier == "secret"
-			assert(not secret or (kind == "skin" and type(entry.line) == "string" and #entry.line > 0 and #entry.line <= 60), "a Secret is a skin with its line")
+			assert(not secret or ((kind == "skin" or entry.sold == false) and type(entry.line) == "string" and #entry.line > 0 and #entry.line <= 60), "a Secret is a skin, or a trail that is not sold, with its line")
 			assert(secret or (entry.line == nil and entry.mystery == nil), "only a Secret has a line and a mystery drawing")
 			assert(entry.mystery == nil or integer(entry.mystery), "invalid mystery drawing")
 			local prices = if secret then {} else raw.tiers[entry.price_tier or (kind == "trail" and "trail") or entry.tier]
@@ -94,7 +94,8 @@ function LooksRules.config()
 		if item.matchingTrail then
 			local trail = byID[item.matchingTrail]
 			assert(item.kind == "skin" and trail and trail.kind == "trail", "unknown matching trail")
-			assert((item.tier == "mythical") == (item.trail ~= nil) and trail.sold == (item.trail == nil), "only Mythical trails are bundled")
+			assert((item.tier == "mythical" or item.tier == "secret") == (item.trail ~= nil) and trail.sold == (item.trail == nil) and (trail.tier == "secret") == (item.tier == "secret"),
+				"only Mythical and Secret skins bring their trail, and a Secret trail comes with a Secret skin")
 			-- Legendary trails drop separately. Bots only use those with the matching skin.
 			local index = table.find(trails, item.matchingTrail)
 			if index then table.remove(trails, index) end
@@ -209,14 +210,14 @@ function LooksRules.buyWithPaper(_, id, operationID)
 	local ok, err = validateOperationID(operationID); if not ok then return nil, err end
 	local item = LooksRules.item(id)
 	if not item then return failure("unknown_look", "look id is not in the server catalog") end
-	if item.kind == "trail" and not item.sold then return failure("not_sold", "this trail comes with its Mythical skin") end
+	if item.kind == "trail" and not item.sold then return failure("not_sold", "this trail comes with its skin") end
 	return failure("chest_only", "individual cosmetics come from chests")
 end
 function LooksRules.grant(profile, id, operationID)
 	local ok, err = validateOperationID(operationID); if not ok then return nil, err end
 	local item = LooksRules.item(id)
 	if not item then return failure("unknown_look", "look id is not in the server catalog") end
-	if item.kind == "trail" and not item.sold then return failure("not_sold", "this trail comes with its Mythical skin") end
+	if item.kind == "trail" and not item.sold then return failure("not_sold", "this trail comes with its skin") end
 	local updated, rejected = cloneProfile(profile); if not updated then return nil, rejected end
 	local alreadyOwned = updated.looks.owned[id] == true
 	updated.looks.owned[id] = true

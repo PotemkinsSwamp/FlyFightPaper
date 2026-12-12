@@ -16,7 +16,7 @@ end
 local function nozzle(plane, trail, baseFrame)
 	local skin = plane:GetAttribute("Skin")
 	local appearance = plane:FindFirstChild("Appearance")
-	local body = appearance and appearance:FindFirstChild("Skin-body")
+	local body = appearance and (appearance:FindFirstChild("Skin-body") or appearance:FindFirstChild("Skin-whole"))
 	for _, spec in Config.trails do
 		if spec.preview_skin and (spec.preview_skin == skin or (skin == "shark_jet" and spec.preview_skin == "shark")) then
 			trail = spec
@@ -52,8 +52,8 @@ function Preview.new(world, plane, id, paper)
 	-- Density is scaled to the short run behind the still model. Thin filler has a smaller screen budget.
 	for _, spec in trail.pieces do
 		local density = if spec.model == "spark" or spec.model == "square" then 0.16 else 0.50
-		local count = math.clamp(math.ceil(spec.rate * Trails.lifetime(spec, (spec.life[1] + spec.life[2]) * 0.5) * density), 2, 54)
-		local row = {spec = spec, period = Trails.lifetime(spec, spec.life[2]), count = count, slots = {}, nextSlot = 1}
+		local count = if spec.items then spec.show else math.clamp(math.ceil(spec.rate * Trails.lifetime(spec, (spec.life[1] + spec.life[2]) * 0.5) * density), 2, 54)
+		local row = {spec = spec, period = Trails.lifetime(spec, spec.life[2]), count = count, slots = {}, nextSlot = 1, out = {}}
 		if spec.rainbow then row.palette = Trails.rainbow(spec, id == "backfire").Keypoints end
 		if spec.model == "soft" and not self.sourceRow then
 			self.sourceRow, self.sourcePuffs = row, {}
@@ -177,6 +177,13 @@ end
 
 local function respawn(self, row, slot, born)
 	local spec = row.spec
+	if spec.items then -- a collection (PlaneTrails.pickItem): each slot shows another item than the other slots do
+		if slot.item then row.out[slot.item] = nil end
+		spec = Trails.pickItem(spec, row.out)
+		if not spec then return false end
+		if slot.item ~= spec.model and slot.part then slot.part:Destroy(); slot.part = nil end
+		slot.item, row.out[spec.model] = spec.model, true
+	end
 	local across, above = Trails.birthOffset(spec)
 	local at = self.frame * Vector3.new(across, above, 0)
 	local size = spec.size[1] + (spec.size[2] - spec.size[1]) * rng:NextNumber() ^ 2
