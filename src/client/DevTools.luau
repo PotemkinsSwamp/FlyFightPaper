@@ -52,13 +52,6 @@ local function deepRow(key, label)
 		deep()[key] = steps[(table.find(steps, deep()[key]) or 0) % #steps + 1]
 	end, studio = true }
 end
--- Dev rows for the folded muffle (Audio.muffle): one steps a band's decibels, heard at once while the muffle is on.
-local function muffleRow(key, label, steps)
-	local function muffle() return require(script.Parent.Audio).muffle end
-	return { function() return label .. ": " .. muffle()[key] .. " dB" end, function()
-		muffle()[key] = steps[(table.find(steps, muffle()[key]) or 0) % #steps + 1]
-	end, studio = true }
-end
 function DevTools.menu(initialCategory)
 	local player = Players.LocalPlayer
 	local studio = RunService:IsStudio()
@@ -197,13 +190,6 @@ function DevTools.menu(initialCategory)
 			-- press, heard on the next shot (Alan 2026-12-11). Studio keeps nothing: he reads the two numbers out, Claude
 			-- writes them into Audio.deep and these rows go.
 			deepRow("medium", "Medium guns"), deepRow("heavy", "Heavy guns"),
-			-- The folded muffle by ear (Alan 2026-12-12): hold it on while flying, and step how much of the middle and
-			-- the low sound is left. Studio keeps nothing: he reads the numbers out, Claude writes them into Audio.muffle.
-			{ function() return "Muffle now: " .. (require(script.Parent.Audio).muffleNow and "ON" or "off") end, function()
-				local Audio = require(script.Parent.Audio)
-				Audio.muffleNow = not Audio.muffleNow
-			end, studio = true },
-			muffleRow("MidGain", "Muffle middle", { -20, -26, -32, -40, -8, -14 }), muffleRow("LowGain", "Muffle low", { 3, 6, 9, 0 }),
 			-- The Noob Blade's ten gun sounds from the menu, no match (Alan 2026-12-11): each as if fire were held for a
 			-- second at the gun's own rate. The first row plays the gun it names, then names the next; the second plays
 			-- all ten in turn, the Pencil's rocket with its boom, and the oof last.

@@ -183,9 +183,9 @@ local pool,available,busy,spots={},{},{},{}
 -- are back at your desk (Audio.start). (First try: high -40, middle -8. Alan: "it just kind of fades out, and then you
 -- can still hear it. It's supposed to be a muffling". Second: the music faded to nothing. Alan: "the music just
 -- completely disappeared. It didn't muffle ... the muffle needs to fade back in".)
--- Audio.muffle = decibels (below 400 Hz, 400 to 4000, above): Claude's numbers, Alan's by ear from the Dev menu's
--- Sound rows; Audio.muffleNow (Dev) holds the muffle on while you fly, to hear it against the plain sound.
-Audio.muffle={LowGain=3,MidGain=-20,HighGain=-80}
+-- MUFFLE = decibels (below 400 Hz, 400 to 4000, above). Alan, hearing these: "the muffle's good now".
+local MUFFLE={LowGain=3,MidGain=-20,HighGain=-80}
+local CLEAR={LowGain=0,MidGain=0,HighGain=0}
 local world=Instance.new("SoundGroup");world.Name="World";world.Parent=Sounds
 local muffle=Instance.new("EqualizerSoundEffect");muffle.Name="Folded";muffle.LowGain,muffle.MidGain,muffle.HighGain=0,0,0;muffle.Parent=world
 local function id(definition)
@@ -412,7 +412,6 @@ function Audio.start(getPlane)
  end
  -- The winners' moment has its own sound (WinnersSound): the match music fades out over its banner and comes back after.
  local function folded()
-  if Audio.muffleNow then return true end
   local plane=getPlane()
   return plane~=nil and plane.Parent~=nil and plane:GetAttribute("State")=="DESTROYED" and game:GetService("Players").LocalPlayer:GetAttribute("InMatch")==true
    and not inLesson() and Root:GetAttribute("WinnersMoment")~=true
@@ -437,16 +436,13 @@ function Audio.start(getPlane)
  Root:GetAttributeChangedSignal("TutorialOpen"):Connect(function() nextTrack();volumes() end)
  volumes();nextTrack()
  -- Folded: the muffle goes on over half a second (your own fold's crumple is heard first) and fades off over one.
- -- (Checked every quarter second against the numbers too, so a Dev row's change is heard at once.)
  task.spawn(function()
-  local was,applied
+  local was,wasDown
   while true do
    task.wait(.25)
    local now,down=inClassroom(),folded()
    if now~=was then was=now;volumes() end
-   local goal=down and Audio.muffle or {LowGain=0,MidGain=0,HighGain=0}
-   local key=goal.LowGain..","..goal.MidGain..","..goal.HighGain
-   if key~=applied then applied=key;game:GetService("TweenService"):Create(muffle,TweenInfo.new(down and .5 or 1),{LowGain=goal.LowGain,MidGain=goal.MidGain,HighGain=goal.HighGain}):Play() end
+   if down~=wasDown then wasDown=down;game:GetService("TweenService"):Create(muffle,TweenInfo.new(down and .5 or 1),down and MUFFLE or CLEAR):Play() end
   end
  end)
  local lastPhase

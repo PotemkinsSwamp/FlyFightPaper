@@ -60,9 +60,8 @@ through one SoundGroup ("World") with an equaliser on it (`Audio.muffle`: low +3
 a second so your own crumple is heard first, fading back to clear over one second). Alan on the first try (high -40,
 middle -8): "it just kind of fades out, and then you can still hear it. It's supposed to be a muffling"; on the second
 (the music faded to nothing): "the music just completely disappeared. It didn't muffle ... the muffle needs to fade
-back in". The numbers are Claude's; the Dev menu's Sound rows "Muffle now", "Muffle middle" and "Muffle low" set them
-by ear while flying (Studio keeps nothing: the numbers he settles on get written into `Audio.muffle`, then the rows
-go). Seen switching in Play; **the third try not yet heard by Alan**.
+back in". Alan on the third (the music muffled with the rest,
+the fade back): "the muffle's good now".
 The paperclip fires with two sounds at once (Alan 2026-10-19): the metal ting ("Key Dings Metal Clinking 11", louder than
 the other guns) and a soft railgun zap under it ("Electric Arcing 6").
 

@@ -50,7 +50,7 @@ balance aside). Strike items here as they are done.
 5. ~~The daily gift opens by itself on a returning visit when one is waiting (A4)~~: built (the gift page opens once a
    day at the main menu; seen in Play 2026-12-12).
 6. ~~The report card that counts up (C1-C5)~~: dropped by Alan 2026-12-09 ("we don't need to show what the points added up to be").
-7. Sound muffled while folded (H2): built 2026-12-12 ([sound](../systems/sound-and-effects.md)); waits for Alan's ear.
+7. ~~Sound muffled while folded (H2)~~: done 2026-12-12 ([sound](../systems/sound-and-effects.md); Alan: "the muffle's good now").
 8. One short opening sound on every reward screen (H4).
 9. Buttons say why they're greyed out (G3).
 10. Pop-ups pop in (G4).
