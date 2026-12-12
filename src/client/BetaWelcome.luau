@@ -3,6 +3,10 @@
 -- change; the time capsule, its goals and where to see them again. "Got it" saves it as read (the save's betaWelcome).
 -- Everything behind is dimmed and takes no taps. A PC shows both sheets whole; a phone shows them at a readable size
 -- and scrolls down to the button. Studio saves nothing, so there it shows from Dev > Time capsule > "Beta welcome".
+--
+-- Written ON the notebook paper (Alan 2026-12-12: "it needs to look like it was written on that piece of paper"):
+-- every line sits on one of the sheet's ruled lines, starts right of its red margin line and ends short of its torn
+-- right edge. So the lines are broken by hand here, one per ruled line, and never wrap.
 local Players = game:GetService("Players")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local UIArt = require(Root.Shared.UIAssets)
@@ -13,48 +17,89 @@ local BetaWelcome = {}
 
 local SHEET_W, SHEET_H, GAP = 650, 872, 50 -- the unlock moment's notebook sheet (763 x 1024 picture), twice
 local W, H = SHEET_W * 2 + GAP, SHEET_H + 24 + 104 -- the two sheets and the button under them
-local LEFT, RIGHT, TOP = 62, 34, 74 -- the sheet's plain paper: right of its holes, under its torn top
-local INNER = SHEET_W - LEFT - RIGHT
-local BODY, LETTER_BODY = 34, 40 -- the letter has fewer words than the list: bigger, so both sheets are full
+-- Measured on assets/ui/unlock/ready/sheet.png and brought to SHEET_W: the red margin line is at x 75 to 78, the torn
+-- right edge comes in as far as x 621, and its 20 ruled lines are level but not evenly spaced (40 apart at the top,
+-- 45 at the bottom), so each one's own height is kept (RULE, in the picture's pixels).
+local K = SHEET_W / 763
+local LEFT, RIGHT_EDGE = 92, 596 -- where words start (clear of the red line) and where they must end (clear of the edge)
+local INNER = RIGHT_EDGE - LEFT
+local RULE = { [0] = 144, 184, 224, 263, 306, 345, 386, 424, 464, 504, 550, 591, 632, 674, 720, 762, 805, 848, 892, 937 }
+for k, y in RULE do RULE[k] = y * K end
+local PITCH = 40 * K -- a line of writing's box
+local BODY = 33 -- the writing, sized for the lines' spacing
+local DROP = 13 -- a line of writing's box ends this far under its ruled line, so its letters stand on the line
 -- The photo piece's sky-blue picture area, as shares of the piece (DeskHangar's measure of deskmenu/photo.png).
 local BLUE = { 41 / 464, 50 / 384, 422 / 464, 306 / 384 }
-local PHOTO_W, PHOTO_H = 236, 195
+local PHOTO_W, PHOTO_H = 200, 165
 
-local LETTER = { -- (Alan's OK'd draft 2, 2026-12-12)
-	"This game isn't finished. You are playing it early, and that helps us make it better.",
-	"Things will change. Updates may change how weapons work, what things cost and how the game plays.",
-	"We want you to keep your progress when the full game comes out. If the beta shows we need big changes, it may have to be reset. Your time capsule is yours either way.",
-	"Thank you for testing it with us.",
+-- (Alan's OK'd draft 2, 2026-12-12.) [ruled line, counted from 0] = its words.
+local LETTER = {
+	[0] = "The beta test of Fly Fight Paper",
+	[2] = "This game isn't finished. You are playing it",
+	[3] = "early, and that helps us make it better.",
+	[5] = "Things will change. Updates may change how",
+	[6] = "weapons work, what things cost and how the",
+	[7] = "game plays.",
+	[9] = "We want you to keep your progress when the",
+	[10] = "full game comes out. If the beta shows we",
+	[11] = "need big changes, it may have to be reset.",
+	[12] = "Your time capsule is yours either way.",
+	[14] = "Thank you for testing it with us.",
 }
+local CAPSULE = {
+	[0] = "Finish these before the beta ends and the",
+	[1] = "capsule is yours:",
+	-- (lines 2 to 9: the eight goals)
+	[11] = "It stays locked until the",
+	[12] = "full game comes out. Then it",
+	[13] = "opens: a secret skin and",
+	[14] = "trail that will never be",
+	[15] = "given out again.",
+	[17] = "See your progress any time:",
+	[18] = "Hangar > Customize > Skins > Secret.",
+}
+local GOALS_FROM = 2
 
 local showing = false
 function BetaWelcome.showing() return showing end
 
--- A column of pieces down a sheet's plain paper, each as tall as its words.
-local function column(sheet, width, gap)
-	local box = Instance.new("Frame")
-	box.Name, box.BackgroundTransparency = "Column", 1
-	box.Position, box.Size, box.Parent = UDim2.fromOffset(LEFT, TOP), UDim2.fromOffset(width, SHEET_H - TOP - 40), sheet
-	local list = Instance.new("UIListLayout")
-	list.SortOrder, list.Padding, list.Parent = Enum.SortOrder.LayoutOrder, UDim.new(0, gap or 14), box
-	return box
+-- One line of writing standing on ruled line k, from x to x + w.
+local function write(sheet, name, text, k, x, w, align)
+	return PaperUI.ink(sheet, name, text, x, RULE[k] + DROP - PITCH, w, PITCH, BODY, align or Enum.TextXAlignment.Left)
 end
-local order = 0
-local function line(box, name, text, size, align, loud)
-	order += 1
-	local label
-	if loud then
-		label = PaperUI.loud(PaperUI.words(box, name, text, 0, 0, box.Size.X.Offset, 0, size))
-		label.TextXAlignment = align
-	else
-		label = PaperUI.ink(box, name, text, 0, 0, box.Size.X.Offset, 0, size, align)
-	end
-	label.TextWrapped, label.AutomaticSize, label.LayoutOrder = true, Enum.AutomaticSize.Y, order
-	label.TextYAlignment = Enum.TextYAlignment.Top
+local function title(sheet, text)
+	local label = PaperUI.loud(PaperUI.words(sheet, "Title", text, LEFT, RULE[0] - 80, INNER, 66, 54))
+	label.TextXAlignment = Enum.TextXAlignment.Center -- (centred: clear of the tape on both top corners)
 	return label
 end
 
--- The time capsule itself, as a taped photo: the real box (assets/models/capsule) seen from its padlock side.
+-- Turns and moves a viewport's camera until the model sits in the middle of the picture and fills `fill` of it.
+local function centre(view, camera, model, fill)
+	local corners = {}
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			local half = part.Size / 2
+			for _, sx in { -1, 1 } do for _, sy in { -1, 1 } do for _, sz in { -1, 1 } do
+				table.insert(corners, part.CFrame * Vector3.new(half.X * sx, half.Y * sy, half.Z * sz))
+			end end end
+		end
+	end
+	local tan = math.tan(math.rad(camera.FieldOfView / 2))
+	local aspect = view.Size.X.Offset / view.Size.Y.Offset
+	for _ = 1, 4 do
+		local lowX, highX, lowY, highY, depth = math.huge, -math.huge, math.huge, -math.huge, 0
+		for _, point in corners do
+			local p = camera.CFrame:PointToObjectSpace(point)
+			local x, y = p.X / -p.Z, p.Y / -p.Z
+			lowX, highX, lowY, highY = math.min(lowX, x), math.max(highX, x), math.min(lowY, y), math.max(highY, y)
+			depth += -p.Z / #corners
+		end
+		local need = math.max((highX - lowX) / 2 / (tan * aspect), (highY - lowY) / 2 / tan) / fill
+		camera.CFrame *= CFrame.new((lowX + highX) / 2 * depth, (lowY + highY) / 2 * depth, depth * (need - 1))
+	end
+end
+
+-- The time capsule itself, as a taped photo: the real box (assets/models/capsule), its padlock and the sword showing.
 local function photo(sheet, x, y)
 	local piece = PaperUI.image(sheet, "Photo", UIArt.deskMenu.photo, x, y, PHOTO_W, PHOTO_H, 3)
 	piece.ScaleType = Enum.ScaleType.Stretch -- (as the desk's photo is drawn)
@@ -73,13 +118,12 @@ local function photo(sheet, x, y)
 	local camera = Instance.new("Camera")
 	camera.FieldOfView, camera.Parent, view.CurrentCamera = 30, view, camera
 	local box, size = model:GetBoundingBox()
-	local distance = math.max(size.X, size.Y, size.Z) / 2 * 1.02 / math.sin(math.rad(15))
-	-- From the padlock's side, a little above and to one side, rolled with the photo's turn.
-	camera.CFrame = CFrame.new(box.Position) * CFrame.Angles(0, math.rad(BetaWelcome.YAW), 0) * CFrame.Angles(math.rad(-18), 0, 0)
-		* CFrame.new(0, 0, distance) * CFrame.Angles(0, 0, math.rad(3))
+	-- The padlock is on the model's -Z side and the sword on its +X side: both show from here, a little above.
+	camera.CFrame = CFrame.new(box.Position) * CFrame.Angles(0, math.rad(150), 0) * CFrame.Angles(math.rad(-18), 0, 0)
+		* CFrame.new(0, 0, size.Magnitude * 2)
+	centre(view, camera, model, 0.84)
 	return piece
 end
-BetaWelcome.YAW = 150 -- degrees: the padlock is on the model's -Z side, the sword on its +X side; both show from here
 
 -- profile: the player's save as the menu has it (its capsule ticks the goals already done). done(): after "Got it".
 function BetaWelcome.show(playerGui, profile, done)
@@ -102,46 +146,29 @@ function BetaWelcome.show(playerGui, profile, done)
 	local letter = Instance.new("Frame")
 	letter.Name, letter.BackgroundTransparency, letter.Size, letter.Rotation, letter.Parent = "Letter", 1, UDim2.fromOffset(SHEET_W, SHEET_H), -1, group
 	PaperUI.image(letter, "Sheet", UIArt.unlock.sheet, 0, 0, SHEET_W, SHEET_H)
-	local a = column(letter, INNER - 18, 26) -- (its long lines stay clear of the torn right edge)
-	line(a, "Title", "Welcome to First Fold!", 70, Enum.TextXAlignment.Center, true)
-	line(a, "Under", "The beta test of Fly Fight Paper", 42, Enum.TextXAlignment.Center)
-	for i, text in LETTER do line(a, "Line" .. i, text, LETTER_BODY, Enum.TextXAlignment.Left) end
+	title(letter, "Welcome to First Fold!")
+	for k, text in LETTER do write(letter, "Line" .. k, text, k, LEFT, INNER, k == 0 and Enum.TextXAlignment.Center or nil) end
 
-	-- Sheet 2: the time capsule, its photo beside the title, the goals with their boxes.
+	-- Sheet 2: the time capsule: the goals, a box to tick on each line, and the capsule's photo.
 	local capsule = Instance.new("Frame")
 	capsule.Name, capsule.BackgroundTransparency, capsule.Size, capsule.Rotation = "Capsule", 1, UDim2.fromOffset(SHEET_W, SHEET_H), 1.2
 	capsule.Position, capsule.Parent = UDim2.fromOffset(SHEET_W + GAP, 0), group
 	PaperUI.image(capsule, "Sheet", UIArt.unlock.sheet, 0, 0, SHEET_W, SHEET_H)
-	photo(capsule, SHEET_W - RIGHT - PHOTO_W - 4, TOP + 8)
-	local b = column(capsule, INNER, 9) -- (tight: its last line must clear the tape on the bottom corner)
-	local head = Instance.new("Frame") -- (beside the photo)
-	head.Name, head.BackgroundTransparency, head.Size, head.AutomaticSize = "Head", 1, UDim2.fromOffset(INNER - PHOTO_W - 16, 0), Enum.AutomaticSize.Y
-	local headList = Instance.new("UIListLayout")
-	headList.SortOrder, headList.Padding, headList.Parent = Enum.SortOrder.LayoutOrder, UDim.new(0, 4), head
-	order += 1
-	head.LayoutOrder, head.Parent = order, b
-	line(head, "Title", "Your beta time capsule", 56, Enum.TextXAlignment.Left, true)
-	line(head, "Intro", "Finish these before the beta ends and the capsule is yours:", BODY, Enum.TextXAlignment.Left)
-	local goals = Instance.new("Frame")
-	goals.Name, goals.BackgroundTransparency = "Goals", 1
-	order += 1
-	goals.LayoutOrder, goals.Parent = order, b
-	local rows = Capsule.progress(profile and profile.capsule)
-	local ROW = 40
-	goals.Size = UDim2.fromOffset(INNER, #rows * ROW)
-	for i, row in rows do
-		local y = (i - 1) * ROW
-		local tick = Instance.new("Frame") -- a hand-drawn box, a little turned
+	title(capsule, "Your beta time capsule")
+	for k, text in CAPSULE do write(capsule, "Line" .. k, text, k, LEFT, INNER) end
+	for i, row in Capsule.progress(profile and profile.capsule) do
+		local k = GOALS_FROM + i - 1
+		local y = RULE[k] -- its ruled line
+		local tick = Instance.new("Frame") -- a hand-drawn box standing on the line, a little turned
 		tick.Name, tick.BackgroundTransparency, tick.Rotation = "Box" .. i, 1, (i % 2 == 0) and 3 or -2
-		tick.Position, tick.Size, tick.Parent = UDim2.fromOffset(4, y + 7), UDim2.fromOffset(26, 26), goals
+		tick.Position, tick.Size, tick.Parent = UDim2.fromOffset(LEFT + 4, y - 23), UDim2.fromOffset(20, 20), capsule -- (inside its own row: clear of the line above)
 		local edge = Instance.new("UIStroke")
 		edge.Color, edge.Thickness, edge.LineJoinMode, edge.Parent = PaperUI.INK, 3, Enum.LineJoinMode.Round, tick
-		if row.done then PaperUI.image(goals, "Tick" .. i, UIArt.settings.check, 0, y - 4, 44, 44) end
-		PaperUI.ink(goals, "Goal" .. i, row.text, 48, y, INNER - 48 - 86, ROW, 31, Enum.TextXAlignment.Left)
-		if row.counted then PaperUI.ink(goals, "Count" .. i, row.have .. "/" .. row.need, INNER - 86, y, 86, ROW, 31, Enum.TextXAlignment.Right) end
+		if row.done then PaperUI.image(capsule, "Tick" .. i, UIArt.settings.check, LEFT + 1, y - 31, 32, 32) end
+		write(capsule, "Goal" .. i, row.text, k, LEFT + 36, INNER - 36 - 80)
+		if row.counted then write(capsule, "Count" .. i, row.have .. "/" .. row.need, k, RIGHT_EDGE - 80, 80, Enum.TextXAlignment.Right) end
 	end
-	line(b, "Locked", "It stays locked until the full game comes out. Then it opens: a secret skin and trail that will never be given out again.", BODY, Enum.TextXAlignment.Left)
-	line(b, "Where", "See your progress any time:\nHangar > Customize > Skins > Secret.", BODY, Enum.TextXAlignment.Left)
+	photo(capsule, RIGHT_EDGE - PHOTO_W + 4, RULE[10] + 14) -- beside the "stays locked" lines
 
 	local function close()
 		if not showing then return end
@@ -163,8 +190,7 @@ function BetaWelcome.show(playerGui, profile, done)
 		local whole = math.min(wide, (view.Y - 30) / H, 1.15)
 		local s = PaperUI.isPhone() and math.min(wide, 0.62) or whole
 		fit.Scale = s
-		local tall = H * s + 30
-		scroll.CanvasSize = UDim2.fromOffset(0, math.max(tall, view.Y))
+		scroll.CanvasSize = UDim2.fromOffset(0, math.max(H * s + 30, view.Y))
 		group.Position = UDim2.new(0.5, 0, 0, math.max(15, (view.Y - H * s) / 2))
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(size)
@@ -172,5 +198,9 @@ function BetaWelcome.show(playerGui, profile, done)
 	gui.Parent = playerGui
 	size()
 end
+
+-- For the checks: every line of writing, to prove none is wider than the paper allows.
+BetaWelcome.LINES = { LETTER, CAPSULE }
+BetaWelcome.INNER, BetaWelcome.BODY = INNER, BODY
 
 return BetaWelcome

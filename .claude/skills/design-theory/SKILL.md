@@ -130,6 +130,13 @@ Run it each time a piece goes in, not once at the end (Alan 2026-12-07: these mi
      level line together), not just the one on screen: e.g. the Weapons tape with the Spitball Straw plus its price
      line, and a locked weapon plus its skip line.
    - Every piece sits fully on its parent paper, nothing overlaps.
+   - **Words on printed paper are written ON it** (Alan 2026-12-12, the beta welcome: "it needs to look like it was
+     written on that piece of paper"). On a notebook sheet every line stands on a ruled line, starts right of the red
+     margin line and ends well short of the torn edge; nothing (words, tick boxes, numbers) crosses the red line or
+     hugs an edge. Measure the picture file first (red line, each ruled line's height: they are not evenly spaced,
+     the paper's real edges) and place from those numbers; break the lines by hand so nothing wraps.
+   - **Check on a full-size crop, never the whole-screen capture** (same day: the capture is shrunk, and the words
+     over the red line passed my look). Crop each card from the capture, enlarge it, and read it before Alan sees it.
    - **UI realism: nothing floats** (Alan 2026-12-07, the chest prize). A pop-up over the dimmed screen is one sheet of
      paper holding everything; every word and button is on that sheet, a plate or a taped strip on it. Words with
      only an ink edge over the dim are a fail (the moving game's HUD is the one exception).
