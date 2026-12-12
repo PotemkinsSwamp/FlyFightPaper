@@ -46,6 +46,11 @@
 - **A day counts when you finish a match on it** ("it counts when you finish the match"). **No head start for
   earlier testers:** "there's not really any current testers". **A goal ticking shows the small reward note on the
   menu** ("we can reuse the small note").
+- **The badge is a beta tester's badge, given only with the capsule (Alan, 2026-12-12):** a plain picture of the box
+  "doesn't say that you're a beta tester"; and "you should only get the badge if you did everything to receive the
+  skin", "because they really did test the game". Of three concept pictures (paper rosette, rubber stamp, the sealed
+  box with a BETA TESTER banner; `.planning/secret-skins/capsule/badge-concepts/three-as-badges.png`) he picked the
+  third: "this shows the actual box, because it represents that you beta tested".
 - **The beta is called First Fold:** "welcome to the first fold, the beta test of" the game.
 - **The welcome's wording:** Claude's draft "works. I think it's concise". Add that progress may be reset when the
   full game comes out, with the intention to keep it depending on how the beta goes (Claude to word it).

@@ -272,8 +272,11 @@ the stats paper's place while that card is picked; the tape's wording; on a phon
 after a refusal and on every later visit (Roblox gives a badge only once). It cannot be tried before the badge
 exists and the game is published. **A new game can read it:** Roblox's BadgeService page says a server can check
 any badge for a player who is in that server. **Waiting on Alan:** he makes the badge in the Creator Dashboard
-(free: 5 a day per game); its icon, for his go, is `.planning/secret-skins/capsule/badge-icon-512.png` (how Roblox
-crops it: `badge-icon-as-circle.png`).
+(free: 5 a day per game), or Claude makes it through Roblox's badge API on his go (the call exists; it needs the
+"manage badges and spend Robux" permission, sent with expected cost 0). Its icon is his pick of three Codex concept
+pictures ([decision](../decisions/2026-12-12-time-capsule.md)): the sealed box with a BETA TESTER banner, shrunk
+onto more of its own blue paper so the banner sits inside Roblox's circle crop (`fit_badge.py`; the artwork is not
+redrawn): `.planning/secret-skins/capsule/badge-icon-512.png`, as Roblox crops it `badge-icon-as-circle.png`.
 
 ## The beta welcome, draft 2 (2026-12-12; Alan: draft 1 "works", with the name and the reset line added)
 Shown once, on a beta player's first visit, before the menu. Two papers and one button.
