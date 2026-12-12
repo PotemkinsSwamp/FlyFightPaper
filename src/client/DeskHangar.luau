@@ -418,7 +418,7 @@ function DeskHangar.new(playerGui, api)
 			if part:IsA("BasePart") and not part:GetAttribute("SkinHidden") then
 				local copy = part:Clone()
 				copy:ClearAllChildren()
-				for _, look in part:GetChildren() do if look:IsA("SurfaceAppearance") or look:IsA("Decal") then look:Clone().Parent = copy end end
+				for _, look in part:GetChildren() do if look:IsA("SurfaceAppearance") or look:IsA("Decal") or look:IsA("DataModelMesh") then look:Clone().Parent = copy end end -- (DataModelMesh: the Noob Blade's round head and old tools)
 				copy.Anchored, copy.CFrame, copy.Parent = true, body.CFrame:ToObjectSpace(part.CFrame), model
 			end
 		end

@@ -179,7 +179,9 @@ function Throw.planeCopy(plane)
 		if part:IsA("BasePart") and not part:GetAttribute("SkinHidden") and part.Transparency < 1 then
 			local piece = part:Clone()
 			for _, child in piece:GetChildren() do
-				if not (child:IsA("SurfaceAppearance") or child:IsA("Decal") or child:IsA("Texture")) then child:Destroy() end
+				-- (DataModelMesh: a part drawn by a mesh inside it, the Noob Blade's round head and old tools; without it the
+				-- head was a block for the whole throw, Alan 2026-12-11)
+				if not (child:IsA("SurfaceAppearance") or child:IsA("Decal") or child:IsA("Texture") or child:IsA("DataModelMesh")) then child:Destroy() end
 			end
 			piece.Anchored, piece.CanCollide, piece.CanQuery, piece.CanTouch, piece.LocalTransparencyModifier = true, false, false, false, 0
 			piece.Parent = copy

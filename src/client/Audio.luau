@@ -46,9 +46,13 @@ local definitions={
  -- whoosh, cut short; old_boom is its explosion, played where the Pencil hits (FireShot.smoke). `plain`: never
  -- pitched down by the gun's weight, it is the real sound. oof: Roblox's "Official OOF Sound Effect" (79348298352567),
  -- when a Noob Blade folds someone (CombatEffects). Pitch and loudness are Claude's numbers, Alan's to set by ear.
+ -- Alan, flying them (2026-12-11): the Staple's laser "substantially louder than everything else", the Paperclip's too
+ -- (the same recording): both halved; the Thumbtack "10% more quiet". "No weapon should have the same exact two
+ -- sounds": two weapons on one recording always differ in pitch (Staple 1.4 against Paperclip 0.7, the three clicks,
+ -- the two whooshes).
  old_pellet={"clickfast.wav",1.2,WEAPON*1.5,.29,plain=true},old_popper={"clickfast.wav",.8,WEAPON*1.5,.29,plain=true},old_rubber={"clickfast.wav",1.5,WEAPON*1.5,.29,plain=true},
- old_staple={130113322,1.25,WEAPON*1.2,.3,plain=true},old_paperclip={130113322,.85,WEAPON*1.5,.52,plain=true},
- old_thumbtack={"Rubber band sling shot.mp3",1,WEAPON*1.5,.5,plain=true},old_spitball={"paintball.wav",1,WEAPON*1.5,.5,plain=true},
+ old_staple={130113322,1.4,WEAPON*.6,.3,plain=true},old_paperclip={130113322,.7,WEAPON*.75,.74,plain=true},
+ old_thumbtack={"Rubber band sling shot.mp3",1,WEAPON*1.35,.5,plain=true},old_spitball={"paintball.wav",1,WEAPON*1.5,.5,plain=true},
  old_crayon={"short spring sound.wav",1,WEAPON*1.5,.62,plain=true},
  old_eraser={"Rocket whoosh 01.wav",1.2,MISSILE,1.2,plain=true,soft={0,.4}},old_pencil={"Rocket whoosh 01.wav",1,MISSILE,1.6,plain=true,soft={0,.4}},
  old_boom={"collide.wav",1,MISSILE*1.4,1.2},oof={79348298352567,1,.6,.4},

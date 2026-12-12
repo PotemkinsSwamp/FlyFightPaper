@@ -124,6 +124,16 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   flight (ball gone on the shot, back 1.7 s later, a 1-stud red ball drawn). **Not yet:** Alan's ear on any sound
   (pitch and loudness are Claude's numbers) and his look at the shots in flight; a paintball does not stay stuck to a
   plane (the game's own spit splatter does that), its splat only marks where it hit for a second.
+- **Alan flew it (2026-12-11): "everything seems to be pretty okay", with notes, all done the same day.** The Staple's
+  laser sound was "substantially louder than everything else" and the Paperclip's too (one recording): both halved, and
+  pitched further apart (Staple 1.4, Paperclip 0.7): **"no weapon should have the same exact two sounds"**, so two
+  weapons on one recording always differ in pitch. Thumbtack 10% quieter. The noob's head was a block all through the
+  launch throw: the throw's copy of the plane dropped the mesh inside a part; fixed there and in the fold's and the
+  desk photo's copies (`LaunchThrow`, `PlaneDeaths`, `DeskHangar`), which also keeps the old tools' shapes. **No bot may
+  wear a Secret skin:** bots only draw from the four tiers in `config/looks.json` `bot_tiers`; a test now refuses
+  "secret" there.
+- **Trail (Alan, 2026-12-11):** mainly Tix and Roblox's sparkles, with a few old Roblox things floating in it now and
+  then (Builderman's hat, classic gear): not constant, but about one in sight at a time.
 - **Crayon drawing: A picked (Alan, 2026-12-11: "use drawing A"),** the same angle with the noob as a lump on the handle
   (`.planning/secret-skins/mystery/noob-blade-mystery-a.png`). Its upload still needs his go.
 - **Next:** its trail. Still owed besides: the upload of drawing A (Alan's go); Alan's own look at the skin in flight (size, the pommel light's strength, the

@@ -41,7 +41,7 @@ local function pieces(model)
 		if part:IsA("BasePart") and not part:GetAttribute("SkinHidden") then -- under a shape skin: the skin crumples instead
 			local copy = part:Clone()
 			for _, child in ipairs(copy:GetChildren()) do
-				if not (child:IsA("SurfaceAppearance") or child:IsA("Decal") or child:IsA("Texture")) then child:Destroy() end
+				if not (child:IsA("SurfaceAppearance") or child:IsA("Decal") or child:IsA("Texture") or child:IsA("DataModelMesh")) then child:Destroy() end -- (DataModelMesh: the Noob Blade's round head and old tools)
 			end
 			copy.Anchored, copy.CanCollide, copy.CanQuery, copy.CanTouch = true, false, false, false
 			copy.LocalTransparencyModifier = 0

@@ -253,6 +253,7 @@ function Spec.run()
 	end)
 	test("bots make one roll: a skin and a trail, a skin only, a trail only or neither, at the config's chances", function()
 		local odds = Looks.config().bot_looks
+		for _, tier in Looks.config().bot_tiers do assert(tier ~= "secret", "a Secret skin is never a bot's (Alan 2026-12-11)") end
 		assert(odds.both == 35 and odds.skin == 35 and odds.trail == 15 and odds.neither == 15)
 		local seen = { both = 0, skin = 0, trail = 0, neither = 0 }
 		for skill, tier in pairs({ rookie = "common", regular = "rare", experienced = "legendary", ace = "mythical", unknown = "common" }) do
