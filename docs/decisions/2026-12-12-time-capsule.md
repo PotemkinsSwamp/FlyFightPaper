@@ -31,9 +31,16 @@
   2. When the game releases as version 1, everyone who earned the capsule receives a key.
   3. In the hangar they click the box and it opens for them, with "a full animation and everything", and gives the
      secret skin and trail.
-- **More goals:** he asked whether more simple goals can be added from what the beta is testing; Claude's list of
-  candidates is on the plan, his pick pending.
-- **The welcome's wording:** Claude drafts it (on the plan), he changes it.
+- **More goals (Alan, 2026-12-12):** add **open a chest** (the free welcome chest counts: "basically a free check
+  off", and "getting the open a chest one immediately might actually push them to do the rest"; it also shows how
+  chest rewards really fall against their percentages) and **find a hidden paper target** (later: a badge, maybe a
+  skin, for finding them all). Not "reach level 5": finishing the others shows it. **His test for any goal:** "do we
+  need a mission to test this, or are they going to do it in the process of doing the other missions?" **His
+  limit:** all of them must be doable in a week of playtime at the average playtime; to be checked against real
+  numbers when they are built.
+- **The beta is called First Fold:** "welcome to the first fold, the beta test of" the game.
+- **The welcome's wording:** Claude's draft "works. I think it's concise". Add that progress may be reset when the
+  full game comes out, with the intention to keep it depending on how the beta goes (Claude to word it).
 - **Same game at launch?** "It'll depend": if the beta goes well it stays the same game with "beta" taken off the name
   and a major update; if not, a new game, "and we figure out how to carry over the progress". So the capsule is
   recorded both in the save and as a Roblox badge, which a new game can read.

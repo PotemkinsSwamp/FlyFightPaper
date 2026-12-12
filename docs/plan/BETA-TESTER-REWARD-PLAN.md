@@ -215,13 +215,25 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   noob at chase distance, the shot-at trigger in a real match); the line's wording. A place save is needed before any
   of it is in the published game.
 
-## The beta welcome, draft 1 (Claude's words, 2026-12-12; Alan's to change)
+## The goals (Alan, 2026-12-12)
+Seven decided: open a chest (the free welcome chest counts); finish 10 matches; fold 25 planes; play on 3 different
+days; fold a plane with 3 different weapons; finish in the top 4 once; find a hidden paper target. An eighth is
+Claude's call by his test (nothing else makes a player do it), his to overrule: save your own plane build in the
+hangar. Dropped by the same test: reach level 5, an assist, finish 3 missions (all happen while doing the others);
+each mode once and scoring in the zone (the room's vote picks the mode, so a week may not offer it; the match
+records already show modes). **To check when built:** every goal reachable in a week at the average playtime; a new
+player owns three weapons early enough; what "top 4" means in the two team modes.
+
+## The beta welcome, draft 2 (2026-12-12; Alan: draft 1 "works", with the name and the reset line added)
 Shown once, on a beta player's first visit, before the menu. Two papers and one button.
 
-**Paper 1, "Welcome to the beta!"**
+**Paper 1, "Welcome to First Fold!"** (under it, smaller: "The beta test of Fly Fight Paper")
 > This game isn't finished. You are playing it early, and that helps us make it better.
 >
 > Things will change. Updates may change how weapons work, what things cost and how the game plays.
+>
+> We want you to keep your progress when the full game comes out. If the beta shows we need big changes, it may
+> have to be reset. Your time capsule is yours either way.
 >
 > Thank you for testing it with us.
 
@@ -235,9 +247,9 @@ Shown once, on a beta player's first visit, before the menu. Two papers and one 
 
 **Button:** "Got it"
 
-Not said, his call: whether beta progress (levels, Paper, parts) carries into the full game.
+"Your time capsule is yours either way" is a promise: it is why the capsule is also a Roblox badge.
 
-## More goals: candidates (Claude's list, 2026-12-12; Alan's pick pending)
+## More goals: the candidates Alan chose from (2026-12-12)
 Each produces a number the beta is already set up to count. More goals means fewer players finish; the number to
 watch (share of 3-match players who earn the capsule) shows if it is too many.
 - Play each of the three modes once (which modes get voted in and finished).
