@@ -54,10 +54,14 @@ still too loud; 2026-11-29: "the music needs to dim out for all animations and c
 Sounds without a place play straight in SoundService (before 2026-10-18 they sat at the room's middle and faded with
 distance); every sound is loaded when the game starts.
 **Sound is muffled while you are folded** (the small-things list, 2026-12-12): from your fold until you are back at your
-desk, in a match only (never in a lesson or over the winners), everything `Audio.luau` plays, music included, loses its
-high sound and some of its middle, as if heard through a wall. All of its sounds play through one SoundGroup ("World")
-with an equaliser on it; the cut (`MUFFLE`: high -40 dB, middle -8 dB, on over half a second so your own crumple is
-heard first, off in a quarter) is Claude's numbers. Seen switching on and off in Play; **not yet heard by Alan**.
+desk, in a match only (never in a lesson or over the winners), the music fades right out (half a second; back over one)
+and everything else `Audio.luau` plays loses all its high sound and most of its middle: the low thump of things, as if
+heard through a wall. All of its sounds play through one SoundGroup ("World") with an equaliser on it (`Audio.muffle`:
+low +3 dB, middle -20, high -80; on over half a second so your own crumple is heard first, off in a quarter). Alan on
+the first try (high -40, middle -8, music left in): "it just kind of fades out, and then you can still hear it. It's
+supposed to be a muffling". The numbers are Claude's; the Dev menu's Sound rows "Muffle now", "Muffle middle" and
+"Muffle low" set them by ear while flying (Studio keeps nothing: the numbers he settles on get written into
+`Audio.muffle`, then the rows go). Seen switching in Play; **the second try not yet heard by Alan**.
 The paperclip fires with two sounds at once (Alan 2026-10-19): the metal ting ("Key Dings Metal Clinking 11", louder than
 the other guns) and a soft railgun zap under it ("Electric Arcing 6").
 
