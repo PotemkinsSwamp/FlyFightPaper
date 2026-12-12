@@ -97,6 +97,13 @@ function DevTools.menu(initialCategory)
 	for id in require(Root.Generated.Trails).trails do table.insert(trailIds, id) end
 	table.sort(trailIds)
 	local loudness -- the "Booster loudness" panel (made below, once the menu's own pieces exist)
+	local noobGuns, noobTurn = require(Root.Generated.Catalog).weapons, 1
+	local function hearNoob(gun) -- false: another one was started meanwhile
+		local Audio = require(script.Parent.Audio)
+		if not Audio.hold("old_" .. gun.id, gun.id, 1) then return false end
+		if gun.id == "pencil" then task.wait(0.5); Audio.play("old_boom") end
+		return true
+	end
 	local ROOM_MOVES, roomMove = { "look", "tap", "foot", "shrug", "scratch", "chin", "doodle", "draw", "pump", "slump" }, 0
 	local CATEGORIES = {
 		{ "Match", {
@@ -177,6 +184,23 @@ function DevTools.menu(initialCategory)
 			-- press, heard on the next shot (Alan 2026-12-11). Studio keeps nothing: he reads the two numbers out, Claude
 			-- writes them into Audio.deep and these rows go.
 			deepRow("medium", "Medium guns"), deepRow("heavy", "Heavy guns"),
+			-- The Noob Blade's ten gun sounds from the menu, no match (Alan 2026-12-11): each as if fire were held for a
+			-- second at the gun's own rate. The first row plays the gun it names, then names the next; the second plays
+			-- all ten in turn, the Pencil's rocket with its boom, and the oof last.
+			{ function() return "Hear Noob gun: " .. noobGuns[noobTurn].name end, function()
+				local gun = noobGuns[noobTurn]
+				noobTurn = noobTurn % #noobGuns + 1
+				task.spawn(hearNoob, gun)
+			end, studio = true },
+			{ "Hear all ten Noob guns + oof", function()
+				task.spawn(function()
+					for _, gun in noobGuns do
+						if not hearNoob(gun) then return end
+						task.wait(0.6)
+					end
+					require(script.Parent.Audio).play("oof")
+				end)
+			end, studio = true },
 		} },
 		{ "Rewards", {
 			{ "+1 tally mark", function() round("devTally", 1) end, studio = true },

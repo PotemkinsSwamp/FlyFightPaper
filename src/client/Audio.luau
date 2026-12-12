@@ -193,7 +193,7 @@ function Audio.hush(group) for sound,token in busy do if token.group==group then
 -- was fixed ("the UFO is good"); `zap` is Claude's 1.5, heard by him with them. Every Mythical's own shot sound is to
 -- sit at the UFO zap's level (Alan 2026-12-10: "match ... the volume level", not how it sounds).
 Audio.loud={light=.4,medium=.8,heavy=1,zap=1.5}
-local Class={};for _,weapon in require(Root:WaitForChild("Generated"):WaitForChild("Catalog")).weapons do Class[weapon.id]=weapon.class end
+local Class,Weapon={},{};for _,weapon in require(Root:WaitForChild("Generated"):WaitForChild("Catalog")).weapons do Class[weapon.id]=weapon.class;Weapon[weapon.id]=weapon end
 -- A Mythical's own shot sound has its shot's look for a name (FireShot.themed): it plays in place of the weapon's.
 -- On a heavier gun that sound plays lower and so slower, a thud for the bigger shot (Alan 2026-12-11, of the Pixel
 -- Invader and the UFO: "the sound should sound heavier ... we lower the pitch"). Claude's numbers, his to set by ear.
@@ -209,6 +209,26 @@ local function ownShot(own,weapon,position,reach)
  local under=also and Audio.play(also,position,reach,nil,deep)
  if under then under.Volume*=level end
  return sound
+end
+-- Dev menu (Alan 2026-12-11: "shot for like a second ... with their rate of fire", from the menu, no match): the
+-- skin's own shot sound `own` as if fire were held on `weapon` for `seconds`, at that gun's own rate (the Staple in
+-- its bursts of three) and loudness. Waits until it is done; a new hold stops the one playing (then it returns false).
+local holding
+function Audio.hold(own,weapon,seconds)
+ local gun=Weapon[weapon];local token={};holding=token
+ local started=os.clock()
+ while holding==token do
+  for _=1,gun.burst_count or 1 do
+   if holding~=token then return false end
+   ownShot(own,weapon)
+   if gun.burst_count then task.wait(gun.burst_spacing) end
+  end
+  local left=seconds-(os.clock()-started)
+  if left<=0 then break end
+  task.wait(math.min(gun.burst_period or gun.shot_interval,left))
+  if os.clock()-started>=seconds then break end
+ end
+ return holding==token
 end
 function Audio.shot(weapon,plane,position,reach)
  local own=require(script.Parent.FireShot).themed(plane,weapon)

@@ -1,0 +1,46 @@
+Use your built-in image generation to make two finished concept pictures. Each picture landscape 16:9, at least
+1600 pixels wide, each a separate image generation. Do nothing else: no code, no shell commands, no screen-control or
+computer-use tools, do not open Roblox Studio. If you cannot save into the folder, just leave the pictures where your
+image tool puts them; they are collected by hand.
+
+ATTACHED REFERENCES (look at every one before drawing):
+- idea-4-noob-blade.png: the approved concept of OUR craft, a flying skin for a paper-plane game. It is themed "old
+  Roblox, 2008": dark pointed nose, gold swept wings with studs, a black wrapped handle as the tail, a glowing gold
+  ball at the very back, and the classic Roblox "noob" riding on it.
+- noob-blade-in-studio.jpg: the same craft as it really is in our game today (Roblox Studio). Draw the craft like
+  this one: same shape, same colours, same proportions.
+- ref-2-noob.jpg: the REAL classic Roblox "noob": rounded yellow block head with the simple smiley face, blue block
+  torso, yellow block arms, green block legs. He rides on the tail handle, holding on.
+- ref-6-sparkles-fire-smoke-hinge.jpg: the REAL classic Roblox "Sparkles" effect: small pink-violet four-point star
+  sparkles. Copy these sparkles exactly.
+- real-items.jpg: REAL old Roblox items, exactly as they look in the game engine: the jewelled "TIX" plate on a gold
+  chain, a yellow tie printed with little Tix tickets, Builderman's yellow hard hat with the blue stripe, the Bloxy
+  Cola can, the blue Gravity Coil spring, the Cheezburger.
+- classroom-city-approved-v1.png: the look of our game's world: a toy town built on the floor of a giant classroom.
+
+WHAT TO DRAW: the TRAIL this craft leaves behind it while it flies. The trail is a celebration of old Roblox
+(2008 to 2013). It streams out of the glowing gold ball at the very back of the craft and hangs in the air behind it
+as a loose 3D cloud of separate little objects (never a flat ribbon, never a smoke line, never a solid band):
+1. Pink-violet star sparkles, the classic Roblox Sparkles from the reference, thickest right at the gold ball and
+   thinning out along the trail.
+2. TIX, the main thing: many small yellow-gold paper tickets with notched ends, the old Roblox "Tix" ticket (like the
+   little tickets printed on the tie in real-items.jpg). They pour out steadily, flutter and tumble at every angle,
+   and get smaller and fainter toward the far end of the trail. There are far more tickets than anything else.
+3. A FEW old Roblox items floating among the tickets, each bigger than a ticket, slowly turning, well spaced apart,
+   only two or three in sight at once: Builderman's yellow hard hat with the blue stripe, a Bloxy Cola can, a blue
+   Gravity Coil spring, a Cheezburger. Draw them exactly as in real-items.jpg: simple, chunky, low-detail old Roblox
+   models with flat colours. They are occasional surprises in the stream, not a parade.
+The trail is about three craft-lengths long and fades out at its far end. It must not hide the craft or the noob.
+
+STYLE: it must look like a screenshot of a Roblox game, not a painting: smooth matte plastic, simple flat colours,
+soft even lighting, chunky low-detail shapes. No Roblox logo. No words or letters anywhere except the tiny "TIX" on
+the tickets. No captions, no labels, no borders.
+
+PICTURE 1, "from behind": what the player sees while flying. The camera is behind and a little above the craft,
+looking forward over the toy town in the giant classroom. The craft is small, in the middle of the picture, flying
+away from us; the trail comes back from its gold ball toward the camera, spreading a little, so the nearest tickets
+and one floating item are the biggest things in the trail.
+
+PICTURE 2, "from the side": the same craft and the same trail seen from the side and slightly above, craft on the
+right flying to the right, the whole length of the trail stretched across the picture to the left over the toy town:
+sparkles thick at the gold ball, the stream of tickets, two or three items floating in it, fading at the far left.

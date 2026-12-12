@@ -139,7 +139,11 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   `10470600`); Gravity Coil (`16688968`: mesh `16606212`, picture `16606141`); Cheezburger (`16726030`: mesh `16646125`,
   picture `16432575`); Tix Bling (`382881521`: mesh `382877431`, picture `382877506`), Roblox's own Tix item, a jewelled
   TIX plate on a chain. Roblox made no plain Tix ticket model that Claude could find: the ticket itself is Alan's call.
-  Beats sent to him for a yes; not built.
+  Beats sent to him for a yes; not built. **Concept pictures (Codex, at his ask, 2026-12-11):**
+  `.planning/secret-skins/trail/trail-concept-behind.png` and `trail-concept-side.png` (brief: `prompt-trail.txt`;
+  42,596 Codex tokens). They show yellow notched tickets printed "TIX", pink sparkles thick at the pommel, and one or
+  two items floating (hard hat, coil, burger, cola). The craft and the noob in them are stand-ins, not our model.
+  Waiting on his verdict.
 - **Crayon drawing: A picked (Alan, 2026-12-11: "use drawing A"),** the same angle with the noob as a lump on the handle
   (`.planning/secret-skins/mystery/noob-blade-mystery-a.png`). Its upload still needs his go.
 - **Next:** its trail. Still owed besides: the upload of drawing A (Alan's go); Alan's own look at the skin in flight (size, the pommel light's strength, the
