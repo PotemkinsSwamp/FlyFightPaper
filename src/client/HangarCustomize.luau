@@ -14,6 +14,8 @@ local Looks = require(Root.Shared.LooksRules)
 local PaperUI = require(script.Parent.PaperUI)
 local PlaneLooks = require(script.Parent.PlaneLooks)
 local Chests = require(script.Parent.HangarChests)
+local Capsule = require(Root.Shared.Capsule)
+local BetaWelcome = require(script.Parent.BetaWelcome)
 local Customize = {}
 
 -- slot = the build part it edits; Gear is the weapons (Alan 2026-10-20). Tints follow the concept's tabs.
@@ -103,6 +105,28 @@ local function collectionLayout(slot, ctx)
 		if count > 0 then top += math.ceil(count / 2) * 126 + 10 end
 	end
 	return cards, dividers, top
+end
+-- An unowned Secret skin picked (the "???" card): the beta time capsule's goals in the stats paper's place, on the
+-- welcome's own sheet (BetaWelcome; docs/decisions/2026-12-12-time-capsule.md), made again only when a goal moves.
+local function capsuleSheet(content, ctx)
+	local state = ctx.profile and ctx.profile.capsule
+	local rows, done = Capsule.progress(state)
+	local key = tostring(Capsule.earned(state))
+	for _, row in rows do key ..= "," .. row.have end
+	local holder = ctx.ui.instance(content, "CapsuleSheet", "Frame")
+	if holder:GetAttribute("Key") == key then return end
+	holder:SetAttribute("Key", key)
+	holder:ClearAllChildren()
+	local w, h = BetaWelcome.SHEET_W, BetaWelcome.SHEET_H
+	local s = math.min(STATS_W / w, (780 - STATS_Y) / h) -- as wide as the stats paper, ending above Save loadout (790)
+	holder.BackgroundTransparency, holder.ZIndex = 1, 2
+	-- Against the right edge: this sheet's paper fills its picture, so centred it would touch the binder's tabs.
+	holder.Position, holder.Size = UDim2.fromOffset(STATS_X + STATS_W - w * s, STATS_Y), UDim2.fromOffset(w * s, h * s)
+	local sheet = BetaWelcome.capsuleSheet(ctx.profile, Capsule.earned(state) and { "All " .. #rows .. " done! It's sealed in your hangar." }
+		or { done .. " of " .. #rows .. " done." })
+	local scale = Instance.new("UIScale")
+	scale.Scale, scale.Parent = s, sheet
+	sheet.Rotation, sheet.Parent = 1.2, holder
 end
 local function saved(ctx) return ctx.profile and ctx.profile.looks or { owned = {}, skin = "", trail = "" } end
 local function ownsLook(ctx, id) return saved(ctx).owned[id] == true end
@@ -246,7 +270,7 @@ local function lookControls(content, ctx, about)
 	end
 	if item.tier == "secret" then -- nothing to buy and no chest to find it in: its line, and Cancel
 		cancel(865, 980, 240, 70, 40)
-		return item.line
+		return "Comes in your beta time capsule." -- (while the beta runs; the skin's own `line` is for after it)
 	end
 	local skin = kind == "trail" and bundledWith(item.id)
 	if skin then
@@ -528,6 +552,8 @@ function Customize.draw(content, ctx)
 			end
 		end
 		button(content, "CancelTry", Art.buttonRed, "Cancel", 1099, 978, 136, 76, -1, function() state.trying = nil; ctx.render() end, 36)
+	elseif mystery then
+		capsuleSheet(content, ctx)
 	else
 		ctx.statSheet(stats, nil, STATS_X, STATS_Y, STATS_W, "tall")
 		if state.slot == "weapons" then

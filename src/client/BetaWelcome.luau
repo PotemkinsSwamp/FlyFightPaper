@@ -55,9 +55,9 @@ local CAPSULE = {
 	[13] = "opens: a secret skin and",
 	[14] = "trail that will never be",
 	[15] = "given out again.",
-	[17] = "See your progress any time:",
-	[18] = "Hangar > Customize > Skins > Secret.",
 }
+-- The sheet's last two ruled lines (17 and 18). The hangar's Secret page writes its own there (HangarCustomize).
+local FOOT = { "See your progress any time:", "Hangar > Customize > Skins > Secret." }
 local GOALS_FROM = 2
 
 local showing = false
@@ -125,6 +125,32 @@ local function photo(sheet, x, y)
 	return piece
 end
 
+-- The time capsule's sheet (SHEET_W x SHEET_H, not yet on a parent): the goals, a box to tick on each line, their
+-- counts and the capsule's photo. profile: the player's save (its capsule ticks the goals already done). foot: its
+-- last two lines, when not the welcome's. Also the hangar's Secret page (HangarCustomize).
+function BetaWelcome.capsuleSheet(profile, foot)
+	local capsule = Instance.new("Frame")
+	capsule.Name, capsule.BackgroundTransparency, capsule.Size = "Capsule", 1, UDim2.fromOffset(SHEET_W, SHEET_H)
+	PaperUI.image(capsule, "Sheet", UIArt.unlock.sheet, 0, 0, SHEET_W, SHEET_H)
+	title(capsule, "Your beta time capsule")
+	for k, text in CAPSULE do write(capsule, "Line" .. k, text, k, LEFT, INNER) end
+	for n, text in foot or FOOT do write(capsule, "Foot" .. n, text, 16 + n, LEFT, INNER) end
+	for i, row in Capsule.progress(profile and profile.capsule) do
+		local k = GOALS_FROM + i - 1
+		local y = RULE[k] -- its ruled line
+		local tick = Instance.new("Frame") -- a hand-drawn box standing on the line, a little turned
+		tick.Name, tick.BackgroundTransparency, tick.Rotation = "Box" .. i, 1, (i % 2 == 0) and 3 or -2
+		tick.Position, tick.Size, tick.Parent = UDim2.fromOffset(LEFT + 4, y - 23), UDim2.fromOffset(20, 20), capsule -- (inside its own row: clear of the line above)
+		local edge = Instance.new("UIStroke")
+		edge.Color, edge.Thickness, edge.LineJoinMode, edge.Parent = PaperUI.INK, 3, Enum.LineJoinMode.Round, tick
+		if row.done then PaperUI.image(capsule, "Tick" .. i, UIArt.settings.check, LEFT + 1, y - 31, 32, 32) end
+		write(capsule, "Goal" .. i, row.text, k, LEFT + 36, INNER - 36 - 80)
+		if row.counted then write(capsule, "Count" .. i, row.have .. "/" .. row.need, k, RIGHT_EDGE - 80, 80, Enum.TextXAlignment.Right) end
+	end
+	photo(capsule, RIGHT_EDGE - PHOTO_W + 4, RULE[10] + 14) -- beside the "stays locked" lines
+	return capsule
+end
+
 -- profile: the player's save as the menu has it (its capsule ticks the goals already done). done(): after "Got it".
 function BetaWelcome.show(playerGui, profile, done)
 	if showing then return end
@@ -149,26 +175,9 @@ function BetaWelcome.show(playerGui, profile, done)
 	title(letter, "Welcome to First Fold!")
 	for k, text in LETTER do write(letter, "Line" .. k, text, k, LEFT, INNER, k == 0 and Enum.TextXAlignment.Center or nil) end
 
-	-- Sheet 2: the time capsule: the goals, a box to tick on each line, and the capsule's photo.
-	local capsule = Instance.new("Frame")
-	capsule.Name, capsule.BackgroundTransparency, capsule.Size, capsule.Rotation = "Capsule", 1, UDim2.fromOffset(SHEET_W, SHEET_H), 1.2
-	capsule.Position, capsule.Parent = UDim2.fromOffset(SHEET_W + GAP, 0), group
-	PaperUI.image(capsule, "Sheet", UIArt.unlock.sheet, 0, 0, SHEET_W, SHEET_H)
-	title(capsule, "Your beta time capsule")
-	for k, text in CAPSULE do write(capsule, "Line" .. k, text, k, LEFT, INNER) end
-	for i, row in Capsule.progress(profile and profile.capsule) do
-		local k = GOALS_FROM + i - 1
-		local y = RULE[k] -- its ruled line
-		local tick = Instance.new("Frame") -- a hand-drawn box standing on the line, a little turned
-		tick.Name, tick.BackgroundTransparency, tick.Rotation = "Box" .. i, 1, (i % 2 == 0) and 3 or -2
-		tick.Position, tick.Size, tick.Parent = UDim2.fromOffset(LEFT + 4, y - 23), UDim2.fromOffset(20, 20), capsule -- (inside its own row: clear of the line above)
-		local edge = Instance.new("UIStroke")
-		edge.Color, edge.Thickness, edge.LineJoinMode, edge.Parent = PaperUI.INK, 3, Enum.LineJoinMode.Round, tick
-		if row.done then PaperUI.image(capsule, "Tick" .. i, UIArt.settings.check, LEFT + 1, y - 31, 32, 32) end
-		write(capsule, "Goal" .. i, row.text, k, LEFT + 36, INNER - 36 - 80)
-		if row.counted then write(capsule, "Count" .. i, row.have .. "/" .. row.need, k, RIGHT_EDGE - 80, 80, Enum.TextXAlignment.Right) end
-	end
-	photo(capsule, RIGHT_EDGE - PHOTO_W + 4, RULE[10] + 14) -- beside the "stays locked" lines
+	-- Sheet 2: the time capsule.
+	local capsule = BetaWelcome.capsuleSheet(profile)
+	capsule.Rotation, capsule.Position, capsule.Parent = 1.2, UDim2.fromOffset(SHEET_W + GAP, 0), group
 
 	local function close()
 		if not showing then return end
@@ -200,7 +209,8 @@ function BetaWelcome.show(playerGui, profile, done)
 end
 
 -- For the checks: every line of writing, to prove none is wider than the paper allows.
-BetaWelcome.LINES = { LETTER, CAPSULE }
+BetaWelcome.LINES = { LETTER, CAPSULE, FOOT }
 BetaWelcome.INNER, BetaWelcome.BODY = INNER, BODY
+BetaWelcome.SHEET_W, BetaWelcome.SHEET_H = SHEET_W, SHEET_H
 
 return BetaWelcome

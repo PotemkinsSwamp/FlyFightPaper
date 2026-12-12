@@ -209,7 +209,7 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   put the actual Roblox sword. And lean it on the side of the box ... the flat part on the flat part of the box."
   So the model now carries the real Linked Sword (Roblox's own `rbxasset://fonts/sword.mesh` and
   `SwordTexture.png`, part `Sword`, 1.5 times its own size), tip on the floor, its flat against the box's side,
-  leaning 22 degrees: `box-with-real-sword.jpg` (seen in Edit; not yet in the desk view, not yet seen by Alan). **Not in the game yet:** the model is in no project file and no code places it. Waiting on Alan's look,
+  leaning 22 degrees: `box-with-real-sword.jpg` (seen in Edit, and from the desk camera in Play: `box-real-sword-desk-view.jpg`; not yet seen by Alan there). The game now places it (below). Waiting on Alan's look,
   then the build (goals and save, the welcome, the hangar page, the box in the hangar, the opening, the badge).
   Still owed besides: Alan's own look at the skin in flight (size, the pommel light's strength, the
   noob at chase distance, the shot-at trigger in a real match); the line's wording. A place save is needed before any
@@ -257,7 +257,17 @@ ruled lines (each measured on the picture; they are not evenly spaced), starts r
 of the edge; tick boxes stay in their own rows; the photo's camera centres the box
 (`.planning/secret-skins/capsule/welcome-on-the-lines.jpg`). Waiting on his second look. Still Claude's call: both
 sheets are the same notebook picture. **Also from his look:** after "All goals done" no box stood in his hangar:
-that piece is not built yet, and the note's "sealed in your hangar" line is ahead of it. **Not built yet:** the goals on the hangar's Secret page, the box in the desk's hangar, the badge.
+that piece is not built yet, and the note's "sealed in your hangar" line is ahead of it. **The box in the desk's hangar is built** (2026-12-12, `DeskHangar.luau` `showBox`): once the capsule is earned the
+box with the sword stands right of the plane (24 studs) and ahead of it (17), on the floor, padlock to the desk
+camera, at the plane's scale. Only its owner sees it (made on the player's own screen), nothing can hit it, and it
+stays there while the plane is out. Dev "All goals done" puts it there at once, "Start over" takes it away (seen in
+Play; the placing numbers are Claude's). **The goals on the hangar's Secret page are built** (`HangarCustomize.luau`
+`capsuleSheet`): picking the "???" card shows the welcome's own capsule sheet in the stats paper's place (title,
+the eight goals ticked with counts, the "stays locked" lines, the box's photo, then "3 of 8 done." or "All 8 done!
+It's sealed in your hangar."), and the tape under the cards reads "Comes in your beta time capsule." in place of
+the stand-in line (`secret-page-goals.jpg`; seen in Play). Claude's calls, Alan has not seen them: the sheet takes
+the stats paper's place while that card is picked; the tape's wording; on a phone the sheet's writing is small.
+**Not built yet:** the badge.
 
 ## The beta welcome, draft 2 (2026-12-12; Alan: draft 1 "works", with the name and the reset line added)
 Shown once, on a beta player's first visit, before the menu. Two papers and one button.
