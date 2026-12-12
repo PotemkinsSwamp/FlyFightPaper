@@ -200,8 +200,15 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   on the hangar's crayon-drawing page, the sealed box in the desk's own hangar with the sword leaning on it, never
   obtainable again, a badge as well as the save, the opening built now:
   [decision](../decisions/2026-12-12-time-capsule.md). The number to watch: of players who finish 3 matches, the
-  share who earn the capsule (not counted today; counting it is the first build step). **Next: the box's design**
-  (concept pictures, `.planning/secret-skins/capsule/`), then the build. Still owed besides: Alan's own look at the skin in flight (size, the pommel light's strength, the
+  share who earn the capsule (not counted today; counting it is the first build step). **The box (his pick, "3 but with a lock"):** built as 38 plain Roblox parts, no Blender and no upload
+  (`assets/models/capsule/time-capsule.rbxmx`, written by `.planning/secret-skins/capsule/build_box.py`, which holds
+  every size): blue body, green lid with 16 studs, yellow ribbon and an open blocky bow, a grey padlock on a hasp at
+  the front, a blank paper tag. Tried in the desk's own view in Play at the plane's scale (2.26), 24 studs right of
+  the plane and 17 ahead of it, turned 15 degrees to the camera, the real Noob Blade standing on its nose with one
+  wing on the lid: `.planning/secret-skins/capsule/box-in-hangar-desk-view.jpg`. Those placing numbers are
+  Claude's. **Not in the game yet:** the model is in no project file and no code places it. Waiting on Alan's look,
+  then the build (goals and save, the welcome, the hangar page, the box in the hangar, the opening, the badge).
+  Still owed besides: Alan's own look at the skin in flight (size, the pommel light's strength, the
   noob at chase distance, the shot-at trigger in a real match); the line's wording. A place save is needed before any
   of it is in the published game.
 
