@@ -1,0 +1,47 @@
+Use your built-in image generation to make three finished concept pictures. Each picture landscape 16:9, at least
+1600 pixels wide, each a separate image generation. Do nothing else: no code, no shell commands, no screen-control or
+computer-use tools, do not open Roblox Studio. If you cannot save into the folder, just leave the pictures where your
+image tool puts them; they are collected by hand.
+
+ATTACHED REFERENCES (look at every one before drawing):
+- desk-hangar-now.jpg: a real screenshot of our game (blurry, low detail). A giant school classroom; on a pale wooden
+  school desk sits a little HANGAR for a paper plane: a half-dome shell made of cream paper with a red-and-white
+  striped front rim, open at the front, with a brown cardboard runway with a yellow dashed line running out of it.
+- noob-blade-in-studio.jpg: OUR craft as it really is in the game: the classic old Roblox sword made into a flying
+  craft: dark pointed blade as the nose, yellow crossguard swept back as wings with Roblox studs on them, a dark
+  wrapped handle, a gold ball pommel. (Ignore any figure riding on it: draw the sword alone.)
+- ref-2-noob.jpg: the REAL classic Roblox "noob" of 2008: rounded yellow block head with the simple smiley face,
+  blue block torso, yellow block arms, green block legs. These three colours (yellow, blue, green) are "the noob's
+  colours".
+- ref-1-bricks-studs.jpg: REAL classic Roblox bricks of 2008 with their round studs on top.
+
+WHAT TO DRAW: a TIME CAPSULE for the players who test our game early. It is an actual BOX, sealed shut: it cannot be
+opened until the game launches. It is a 2008 "old Roblox" object: built from chunky classic Roblox bricks, smooth
+matte plastic, flat colours, round studs where a brick's top shows. It wears the noob's colours: yellow, blue and
+green, the same shades as the noob in ref-2-noob.jpg. It is about half as long as the sword.
+
+THE SCENE, the same in all three pictures: we look into the paper hangar on the school desk from the front and a
+little above, close enough that the box is the star of the picture. The box sits INSIDE the hangar on its RIGHT
+side, on the cardboard floor. The sword craft from noob-blade-in-studio.jpg leans against the box: its blade point
+down on the floor, its pommel up, resting on the box's side like a sword left leaning on a chest. No noob figure.
+The middle and left of the hangar floor are empty (a paper plane parks there). Soft warm classroom light.
+
+THREE DIFFERENT BOX DESIGNS, one per picture:
+
+PICTURE 1, "brick crate": a sturdy square crate stacked the way the noob is: a green base, a blue middle, a yellow
+lid with a grid of round studs on top. A chunky old grey padlock hangs on the front where lid meets body, and one
+broad grey strap goes round the box over the lid. A small blank cream paper tag hangs from the padlock on a string.
+
+PICTURE 2, "noob box": the box looks like the noob himself turned into a chest: the yellow lid is rounded at its
+edges like his head and carries his simple classic smiley face on its front; the body under it is blue; it stands on
+two short green block feet. It is shut tight with two little yellow block latches at the sides. A small blank cream
+paper tag hangs from one latch on a string.
+
+PICTURE 3, "old gift": the old Roblox gift box: a plain blue cube with a slightly wider green lid, tied with a broad
+yellow ribbon crossing over the top and down all four sides, with a big simple blocky yellow bow on the lid. The
+ribbon's knot is sealed with a round grey stud like a wax seal. A small blank cream paper tag hangs from the bow on a
+string.
+
+STYLE: each picture must look like a screenshot of a Roblox game, not a painting: smooth matte plastic, simple flat
+colours, soft even lighting, chunky low-detail shapes, no fine ornament. No Roblox logo. No words, letters or numbers
+anywhere (the tag is blank). No captions, no labels, no borders.

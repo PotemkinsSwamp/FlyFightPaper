@@ -196,15 +196,20 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   lunge 0.3 s later (`old_slash`, `old_lunge` in `Audio.luau`, both files Roblox still ships) in place of the
   explosion (`kill`), at 0.8 against the slash's old 0.6; every other sound of a fold stays. To hear it: Dev > Sound >
   "Hear Noob sword (fold someone)". **Alan: "sounds good"** (2026-12-11); 937 of 937 unit tests after it.
-- **Next:** the time capsule (Open 2 and 3): how it is shown, where it is kept, what earns it. Still owed besides: Alan's own look at the skin in flight (size, the pommel light's strength, the
+- **The time capsule's rules are decided (Alan, 2026-12-12):** the five goals, the beta welcome at first join, progress
+  on the hangar's crayon-drawing page, the sealed box in the desk's own hangar with the sword leaning on it, never
+  obtainable again, a badge as well as the save, the opening built now:
+  [decision](../decisions/2026-12-12-time-capsule.md). The number to watch: of players who finish 3 matches, the
+  share who earn the capsule (not counted today; counting it is the first build step). **Next: the box's design**
+  (concept pictures, `.planning/secret-skins/capsule/`), then the build. Still owed besides: Alan's own look at the skin in flight (size, the pommel light's strength, the
   noob at chase distance, the shot-at trigger in a real match); the line's wording. A place save is needed before any
   of it is in the published game.
 
 ## Open
 1. The skin's own gun per weapon: the game already swaps a skin's guns, but by weight (three models, light / medium /
    heavy; [planes and hangar](../systems/planes-and-hangar.md)); this skin needs one per weapon, and its own shots.
-2. The goal list and how it is shown; how the capsule arrives on the desk; the cheeky line's wording.
-3. How it is recorded: a "Beta Tester" badge (free, on the player's Roblox profile; a full game can read it at join,
-   checked in Roblox's docs) plus a mark in the save.
+2. The box's design; the welcome's wording; whether the box is in the hangar from the first visit or only once
+   earned; the cheeky line's wording.
+3. The badge's icon and its making (Alan's go given 2026-12-12).
 
 Back to [HOME](../HOME.md)
