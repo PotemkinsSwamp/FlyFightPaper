@@ -6,11 +6,11 @@
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-12-0138-beta-lane-time-capsule-goals-note-and-welcome-built.md)
+[Current beta handoff](handoff-2026-12-12-1338-beta-lane-time-capsule-built-badge-made-phone-check-next.md)
 
-START HERE: The time capsule's eight goals are counted and saved (tests 945 pass), a goal done shows the yellow note on the menu, and the beta welcome is built (rebuilt after Alan's first look failed it: now written on the notebook's lines). Next: his second look at the welcome (Dev > Time capsule > "Beta welcome"), then the box in the desk's hangar when all goals are done, the goals on the hangar's Secret page, the badge. No place save, no publish. Holds: uploads, place saves, publish, any new mechanic or number, the shop, taking the screen while he is at the PC.
+START HERE: The time capsule is built end to end (goals, note, welcome, the box at the desk, the Secret page and its card's count) and the badge "First Fold Beta Tester" is made on Roblox; tests 945 pass at the badge code. Next: the phone check of everything that came with the time capsule, then the small things on the roadmap's list one by one. No place save, no publish.
 
-Previous: [handoff-2026-12-12-0040-beta-lane-noob-blade-done-time-capsule-rules-and-box-built.md](handoff-2026-12-12-0040-beta-lane-noob-blade-done-time-capsule-rules-and-box-built.md)
+Previous: [handoff-2026-12-12-0138-beta-lane-time-capsule-goals-note-and-welcome-built.md](handoff-2026-12-12-0138-beta-lane-time-capsule-goals-note-and-welcome-built.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 
