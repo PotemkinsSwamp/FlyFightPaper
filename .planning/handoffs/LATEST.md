@@ -6,11 +6,11 @@
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-11-2034-beta-lane-noob-blade-shots-sounds-done-trail-and-break-apart-next.md)
+[Current beta handoff](handoff-2026-12-12-0040-beta-lane-noob-blade-done-time-capsule-rules-and-box-built.md)
 
-START HERE: The Noob Blade's ten guns, their old Roblox shots and sounds are in the game's code (Alan flew it: "everything seems to be pretty okay"; his sound notes done). Drawing A is uploaded as the hidden skin's picture. Next: run the tests (the last two commits were not run), then build the noob breaking apart on a fold and the trail, both already OK'd by Alan (beats and concept pictures in the handoff). No place save, no publish. Holds: uploads, place saves, publish, any new mechanic or number, the shop, taking the screen while he is at the PC.
+START HERE: The Noob Blade is finished to Alan's OK (trail, break-apart, sword sound; tests 937 pass). The time capsule's rules are decided and its box (gift box, padlock, the real old Roblox sword leaning on its side) is built as a model, not in the game yet. Next: show Alan the box from his desk camera and get three yeses (the box, the eighth goal, the welcome's reset line), then the how-it-works note and the build (goals and save, welcome, hangar page, box in the desk's hangar, badge). No place save, no publish. Holds: uploads, place saves, publish, any new mechanic or number, the shop, taking the screen while he is at the PC.
 
-Previous: [handoff-2026-12-11-1512-beta-lane-noob-blade-in-game-noob-ok-guns-next.md](handoff-2026-12-11-1512-beta-lane-noob-blade-in-game-noob-ok-guns-next.md)
+Previous: [handoff-2026-12-11-2034-beta-lane-noob-blade-shots-sounds-done-trail-and-break-apart-next.md](handoff-2026-12-11-2034-beta-lane-noob-blade-shots-sounds-done-trail-and-break-apart-next.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 

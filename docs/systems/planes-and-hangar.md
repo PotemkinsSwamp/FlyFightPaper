@@ -114,6 +114,9 @@ and only Cancel. Owned, it is a skin like any other. The first one is the Noob B
 its own hit shape, as the Dragon is, ridden by the classic noob (`NoobRider.luau`, in the Code table). It brings its own trail, Tix Sparkles
 (`tix_sparkles`, a Secret too: not sold, and not on the Trails page until owned; a Secret trail must come with a Secret skin, `LooksRules`). The trail's fourth row is a
 collection (`items`, `show` in `config/trails.json`): `PlaneTrails.pickItem` keeps `show` of its items in the trail, never two the same.
+Its tickets and items ride along behind the craft and circle the trail like a vortex (Alan's OK on video, 2026-12-11): the trail's
+`effect` is `path` (nothing drawn, only the recorded flight path), and a row's `travel` and `swirl` do the rest (`PlaneTrails.piecePose`).
+When a Noob Blade folds someone its pilot hears the old sword's two hits in place of the explosion (`old_slash`, `Audio.luau`, `CombatEffects.luau`).
 Dev > Looks > "Noob Blade + its trail" wears both in Studio. Its guns are one a weapon, not one a weight: each is
 built with or on top of a real old Roblox tool (`NoobGuns.luau`; the `gun` entry of its `config/skin-shapes.json` row
 names a model per weapon id, and `SkinFit` picks by the weapon before falling back to its weight). To see both states in Studio: the Dev account switch (everything unlocked owns it,
