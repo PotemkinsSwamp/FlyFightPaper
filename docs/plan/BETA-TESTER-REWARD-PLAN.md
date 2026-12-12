@@ -157,8 +157,18 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   `382877506`, 256 px), which a `Texture` could show cut down to the plate on a flat part with no upload. A paper
   ticket printed TIX as in the concept needs one small upload. His pick pending.
 - **Crayon drawing: A picked (Alan, 2026-12-11: "use drawing A"),** the same angle with the noob as a lump on the handle
-  (`.planning/secret-skins/mystery/noob-blade-mystery-a.png`). Its upload still needs his go.
-- **Next:** its trail. Still owed besides: the upload of drawing A (Alan's go); Alan's own look at the skin in flight (size, the pommel light's strength, the
+  (`.planning/secret-skins/mystery/noob-blade-mystery-a.png`). **Uploaded on his go ("yes on the drawing"), 2026-12-11:**
+  picture `84179323601717` (record `upload-a.json`), set as the Noob Blade's `mystery` in `config/looks.json`. In
+  Roblox's review when uploaded; not yet seen on the hangar sheet in Play.
+- **Noob breaks apart on a fold: beats OK'd (Alan, 2026-12-11: "yes on the noob"), not built.** (1) the oof; (2) the
+  sword crumples into the paper ball as every plane does; (3) at the same moment the noob comes apart into his six
+  pieces, popping a little apart and tumbling; (4) the pieces fall with the ball at its speed in a loose cluster and
+  vanish when it does.
+- **Tix for the trail: free Creator Store models exist (Alan found them, 2026-12-11; Claude had searched only pictures
+  and Roblox's own account):** "TIX" `777737698` (a flat brown and gold ticket, by LeoGamer482, no scripts), "tix and
+  robux" `110234253704865`, "Tix Pile" `8569466579`, "Box with Tix" `1811289304`. Next: insert, look at it and its
+  picture, use it as the trail's ticket if it is clean. No upload needed.
+- **Next:** the trail and the break-apart. Still owed besides: Alan's own look at the skin in flight (size, the pommel light's strength, the
   noob at chase distance, the shot-at trigger in a real match); the line's wording. A place save is needed before any
   of it is in the published game.
 

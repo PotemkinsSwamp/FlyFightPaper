@@ -53,7 +53,7 @@
     {"id": "ufo", "card": 80, "name": "UFO", "tier": "mythical", "trail": "beam_rings"},
     {"id": "crystal_jet", "card": 81, "name": "Crystal Jet", "tier": "mythical", "trail": "shard_dust"},
     {"id": "phantom", "card": 82, "name": "Phantom", "tier": "mythical", "trail": "spirit_wake"},
-    {"id": "noob_blade", "card": 84, "name": "Noob Blade", "tier": "secret", "line": "You slept in that day and missed school."}
+    {"id": "noob_blade", "card": 84, "name": "Noob Blade", "tier": "secret", "line": "You slept in that day and missed school.", "mystery": 84179323601717}
   ],
   "trails": [
     { "id": "chalk_dust", "card": 35, "name": "Chalk Dust", "tier": "common", "sold": true },

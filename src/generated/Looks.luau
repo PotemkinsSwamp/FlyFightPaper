@@ -437,6 +437,7 @@ return JSONTypes.map({
             ["card"] = 84,
             ["id"] = "noob_blade",
             ["line"] = "You slept in that day and missed school.",
+            ["mystery"] = 84179323601717,
             ["name"] = "Noob Blade",
             ["tier"] = "secret",
         }),
