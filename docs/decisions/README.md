@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-12 Science lab in FlightTest only](2026-12-12-science-lab-flight-test.md)
 - [2026-12-09 Match selected 3D surfaces to the plane print](2026-12-09-matching-prints.md)
 - [2026-12-09 The average match stays until the beta measures it](2026-12-09-average-match-left-for-the-beta.md)
 - [2026-12-09 Editable skin prints and the remaining shapes](2026-12-09-fitted-skins.md)
