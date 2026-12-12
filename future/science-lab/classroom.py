@@ -34,29 +34,14 @@ def print_tile(p,index,x,y,d,size,slant):
 
 def classroom_door(m):
     p=mount(m,'Lab entrance',-1600,0,875,pi/2)
-    p.draw('Door shadow',(0,313,3),(302,626,6),DARK,solid=True)
-    p.draw('Painted door',(0,310,8),(290,616,8),'238684',solid=True)
+    # The complete framed Room 12 mesh is borrowed from the original town.
+    # Continue the casing into an oak reveal. Keep the switch off the jamb.
+    p.draw('Door recess',(0,320,3),(340,640,6),'785035',solid=True)
     for s in [-1,1]:
-        p.draw('Casing',(s*162,322,12),(24,644,24),EDGE,solid=True)
-        p.draw('Casing bead',(s*162,322,25),(10,644,4),MAPLE)
-        p.draw('Window rail',(s*91,444,16),(12,204,12),CREAM)
-        p.draw('Window header',(0,444+s*103,16),(194,12,12),CREAM)
-        p.draw('Panel bevel',(s*114,190,15),(6,195,6),'1A6767')
-    p.draw('Safety glass',(0,444,14),(174,196,4),'73B4CC')
-    p.draw('Hall light',(0,505,17),(158,14,2),'C9EFF9')
-    p.draw('Hall horizon',(0,391,17),(170,84,1.8),'52859A')
-    for x in [-51,-26]:p.draw('Reflection',(x,446,18),(10 if x==-51 else 4,148,1), 'C8EBEE',roll(-.36))
-    p.draw('Lintel',(0,634,12),(360,27,24),EDGE,solid=True)
-    p.draw('Cornice',(0,653,15),(372,12,30),MAPLE)
-    for h in [88,290]:p.draw('Inset',(0,h,15),(235,6,6),'1A6767')
-    for h in [80,285,568]:p.draw('Hinge',(145,h,17),(9,38,9),'C88C42',metal=True)
-    p.draw('Lock plate',(-112,308,14),(29,80,6),STEEL,metal=True)
-    p.bar('Spindle',(-112,325,15),(-112,325,39),14,DARK,round=True)
-    p.bar('Lever',(-112,325,39),(-55,325,39),10,STEEL,round=True,metal=True)
-    p.draw('Keyhole',(-112,292,18),(6,10,3),DARK)
-    p.draw('Closer',(78,589,26),(84,27,27),STEEL,metal=True)
-    p.bar('Link arm',(99,602,38),(51,633,47),5,DARK)
-    p.bar('Link arm',(51,633,47),(10,633,20),5,DARK)
+        p.draw('Oak reveal',(s*171,326,7),(14,652,14),EDGE,solid=True)
+        p.draw('Bead',(s*174,326,15),(5,652,3),MAPLE)
+    p.draw('Lintel',(0,647,8),(357,14,16),EDGE,solid=True)
+    p.draw('Crown',(0,656,9),(367,6,18),MAPLE)
     p.draw('Switch plate',(223,310,5),(41,60,10),CREAM)
     for s in [-1,1]:p.draw('Rocker',(223+9*s,310,12),(12,26,5),STEEL)
 

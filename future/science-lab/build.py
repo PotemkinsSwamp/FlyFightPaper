@@ -58,6 +58,14 @@ def reuse(old,arena,m):
             if field is not None:field.text=v
         arena.append(i)
     toys=item(arena,'Model','CityToys')
+    door=child(child(old,'CityToys'),'classroom-door')
+    # Original front points along local -Z. Mount flush with the west reveal.
+    scale=640/370
+    pose=door.find('Properties/CoordinateFrame[@name="CFrame"]')
+    for field,value in zip(pose,[-1594+10*scale,320,875,0,0,-1,0,1,0,1,0,0],strict=True):
+        field.text=str(value)
+    place(door,'size',(190*scale,640,20*scale))
+    child(arena,'Lab entrance').append(door)
     supports=[]
     old_x=np.array([-1125,-675,-225,225,675,1125])
     for i in child(old,'CityToys').findall('Item'):

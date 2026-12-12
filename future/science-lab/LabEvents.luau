@@ -40,11 +40,17 @@ end
 
 local Lines=require(script.Parent.Lines)
 Lines.ways.labMeteor={"{v} got caught in the eruption"}
-local WARN,COUNT,INTERVAL,PERIOD=4,48,.29,82
+local WARN,COUNT,INTERVAL,PERIOD=4,225,.11,82
+local PACE=1.55
 local DURATION=WARN+COUNT*INTERVAL
-local HALF_G=57
+local HALF_G=57*PACE^2
 local WARNING="Volcano! Dodge the falling rocks!"
-local arena,vent,rock,params
+local arena,vent,rock,params,probe
+local sweep=RaycastParams.new()
+sweep.FilterType=Enum.RaycastFilterType.Include
+local overlap=OverlapParams.new()
+overlap.FilterType=Enum.RaycastFilterType.Include
+overlap.MaxParts=1
 local stoneList={}
 local epoch
 local function point(s,t)
@@ -61,7 +67,7 @@ local function pattern(start)
         local speed=rand:NextNumber(78,222)
         local rise=rand:NextNumber(204,292)
         list[i]={birth=start+WARN+(i-1)*INTERVAL,
-            speed=Vector3.new(math.cos(a)*speed,rise,math.sin(a)*speed),
+            speed=Vector3.new(math.cos(a)*speed,rise,math.sin(a)*speed)*PACE,
             scale=rand:NextNumber(.8,1.38),spin=rand:NextNumber(-4,4)}
     end
     return list
@@ -74,7 +80,7 @@ local function stopAt(s,top)
     local floor=top+radius
     local life=(s.speed.Y+math.sqrt(s.speed.Y^2+4*HALF_G*(vent.Y-floor)))/(2*HALF_G)
     local prev=vent
-    local n=math.ceil(life/.1)
+    local n=math.ceil(life*PACE/.1)
     for i=1,n do
         local pos=point(s,life*i/n)
         local diff=pos-prev
@@ -100,17 +106,34 @@ local function serverTick(now)
     end
 end
 
-local function near(s,age,dt,a,b)
-    -- Test the relative swept path. A plane can cross a stone between frames.
+local function near(s,age,dt,p)
+    -- Cast against the same wing, hull and tail pieces used for plane contact.
+    -- Map each endpoint into the current pose to account for banking.
     local from=math.max(0,age-dt)
     local untilTime=math.min(s.life,age)
     if untilTime<from then return false end
-    local u=math.clamp(1-(age-from)/dt,0,1)
-    local v=math.clamp(1-(age-untilTime)/dt,0,1)
-    local delta=a:Lerp(b,u)-point(s,from)
-    local motion=a:Lerp(b,v)-point(s,untilTime)-delta
-    local fraction=math.clamp(-delta:Dot(motion)/math.max(1e-6,motion:Dot(motion)),0,1)
-    return (delta+motion*fraction).Magnitude<12*s.scale+6
+    local root=p.body.CFrame
+    local last=p.lastCFrame or root
+    local function relative(t)
+        local pose=last:Lerp(root,math.clamp(1-(age-t)/dt,0,1))
+        return root:PointToWorldSpace(pose:PointToObjectSpace(point(s,t)))
+    end
+    local a,b=relative(from),relative(untilTime)
+    local d=b-a
+    local radius=12*s.scale
+    local reach=(p.model:GetAttribute("ContactSize") or p.body.Size).Magnitude*.5
+    local u=math.clamp((root.Position-a):Dot(d)/math.max(1e-6,d:Dot(d)),0,1)
+    if (a+d*u-root.Position).Magnitude>radius+reach then return false end
+    local filter={p.model:FindFirstChild("Colliders") or p.body}
+    if d.Magnitude>.001 then
+        sweep.FilterDescendantsInstances=filter
+        if workspace:Spherecast(a,radius,d,sweep) then return true end
+    end
+    -- Roblox casts omit an overlap at the start of a sweep.
+    overlap.FilterDescendantsInstances=filter
+    probe.Size=Vector3.one*(2*radius)
+    probe.Position=a
+    return #workspace:GetPartsInPart(probe,overlap)>0
 end
 
 function Events.step(flight,p,dt,state,top,insideTube)
@@ -136,13 +159,14 @@ function Events.step(flight,p,dt,state,top,insideTube)
         p.warnedAt=start
         p.model:SetAttribute("Message",WARNING)
     end
-    if age<WARN or epoch~=start or p.body.Position.Y<top or insideTube or now<(p.rockUntil or 0) then return false end
-    for i,s in stoneList do
+    if age<WARN or epoch~=start or p.body.Position.Y<top or insideTube then return false end
+    local last=math.min(COUNT,1+math.floor((age-WARN)/INTERVAL))
+    for i=math.max(1,last-math.ceil((4.5+dt)/INTERVAL)),last do
+        local s=stoneList[i]
         local t=now-s.birth
-        if s.life and t>=0 and t<=s.life+dt and not s.hit and near(s,t,dt,p.lastPosition or p.body.Position,p.body.Position) then
-            local lost=flight:damage(p,p.stats.health*.4,"collision",false,{kind="labMeteor"})
+        if s.life and t>=0 and t<=s.life+dt and not s.hit and near(s,t,dt,p) then
+            local lost=flight:damage(p,p.model:GetAttribute("Health"),"collision",false,{kind="labMeteor"})
             if lost>0 then
-                p.rockUntil=now+.9
                 s.hit=true
                 rock:SetAttribute("Stop"..i,t)
                 return p.model:GetAttribute("State")=="DESTROYED"
@@ -308,6 +332,10 @@ function Events.start()
     if client then
         visuals(pool)
     else
+        probe=rock.Core:Clone()
+        probe.Name="Meteor overlap"
+        probe.Transparency=1
+        probe.Parent=workspace
         Run.Heartbeat:Connect(function() serverTick(workspace:GetServerTimeNow()) end)
     end
 end

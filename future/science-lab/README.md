@@ -18,13 +18,13 @@ The room measures 3,200 by 2,600 by 960. Worktops are at 176. The six launch cou
 
 The bottom 138 studs hold dry ice. Open fog allows one second without damage, then removes one seventh of maximum health per second. A full plane folds at eight seconds of continuous exposure. Leaving the fog or entering the tube stops damage and resets the timer without restoring health. The temporary limit lives in layout.py.
 
-Four extra project benches straddle the pipes on steel legs. The sky observatory and seed library are by the windows. Waterworks and radio club face the fair display. The classroom door is a prop. The wall displays use six squares from prints/posters.png on one shared texture.
+Four extra project benches straddle the pipes on steel legs. The [measured concept drawings](concepts/index.html) set the scale of the observatory, sunflower conservatory, waterworks and radio. Each has a separate native part builder in the lab directory. The first two face inward from the windows, the others from the fair display. The first map's Room 12 door, including the original surface maps, sits inside an oak casing on the west wall. It remains scenery. The wall displays use six squares from prints/posters.png on one shared texture.
 
 The flat slate, periodic table and mist use the Roblox images in layout.py. The originals are in prints. The generated chart had incorrect cells. Its illustrated header sits above the 118 elements in chart.html, printed to chart.png. To change a print later, update its source and the corresponding image ID.
 
 ## Eruption trial
 
-LabEvents starts a warning one second after the first plane reaches free flight. Four seconds later the crater throws 48 stones in a spread over 14 seconds. Subsequent warnings are 82 seconds apart while flying. The server calculates the first contact with the room using sphere casts, stopping intact meteors at the fog surface. A swept plane crossing counts even between frames. A hit costs 40% of full health with a short gap between hits. The tube interior, desk, launch and landing are exempt. Client effects reuse the clinker under the crater. The timing and damage are for this test only.
+LabEvents starts a warning one second after the first plane reaches free flight. Four seconds later the crater throws 225 stones at 0.11 second intervals over about 25 seconds. Subsequent warnings are 82 seconds apart while flying. The speed multiplier is 1.55. Gravity scales by its square so the rocks still reach the same lanes. The server stops each meteor at its first solid contact or the fog surface. A sphere swept relative to the moving plane checks its individual collision parts, including the wings. An overlap check covers the beginning of the sweep. A hit immediately folds an unprotected plane. The tube interior, desk, launch and landing are exempt. Client effects reuse the clinker under the crater. The timing is for this test only.
 
 ## Measurements
 
