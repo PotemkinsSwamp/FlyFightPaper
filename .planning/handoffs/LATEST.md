@@ -6,11 +6,11 @@
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-11-1512-beta-lane-noob-blade-in-game-noob-ok-guns-next.md)
+[Current beta handoff](handoff-2026-12-11-2034-beta-lane-noob-blade-shots-sounds-done-trail-and-break-apart-next.md)
 
-START HERE: The Noob Blade is in the game as the first Secret skin (a fifth rarity only the game grants), with its classic noob rider; Alan OK'd the noob's motion from the film: "It looks good to me lets do the weapons now". Next: show him the looks of the ten 2008-style guns, one per weapon, as pictures before building any (he was away from the PC: pictures and MP4s only). Tests 934 pass; no place save, no publish. Holds: uploads, place saves, publish, new mechanics or numbers, the shop, the screen while he is at the PC.
+START HERE: The Noob Blade's ten guns, their old Roblox shots and sounds are in the game's code (Alan flew it: "everything seems to be pretty okay"; his sound notes done). Drawing A is uploaded as the hidden skin's picture. Next: run the tests (the last two commits were not run), then build the noob breaking apart on a fold and the trail, both already OK'd by Alan (beats and concept pictures in the handoff). No place save, no publish. Holds: uploads, place saves, publish, any new mechanic or number, the shop, taking the screen while he is at the PC.
 
-Previous: [handoff-2026-12-10-2211-beta-lane-noob-blade-shape-ok-recolour-next.md](handoff-2026-12-10-2211-beta-lane-noob-blade-shape-ok-recolour-next.md)
+Previous: [handoff-2026-12-11-1512-beta-lane-noob-blade-in-game-noob-ok-guns-next.md](handoff-2026-12-11-1512-beta-lane-noob-blade-in-game-noob-ok-guns-next.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 
