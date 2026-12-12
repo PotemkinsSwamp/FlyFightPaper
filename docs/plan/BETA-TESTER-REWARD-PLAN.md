@@ -273,7 +273,9 @@ after a refusal and on every later visit (Roblox gives a badge only once). It ca
 exists and the game is published. **A new game can read it:** Roblox's BadgeService page says a server can check
 any badge for a player who is in that server. **Waiting on Alan:** he makes the badge in the Creator Dashboard
 (free: 5 a day per game), or Claude makes it through Roblox's badge API on his go (the call exists; it needs the
-"manage badges and spend Robux" permission, sent with expected cost 0). Its icon is his pick of three Codex concept
+"manage badges and spend Robux" permission, sent with expected cost 0). Tried 2026-12-12 on his go with the name
+"First Fold Beta Tester": Roblox refused ("Scope not authorized"), the `.env` key has no badge permission, so
+nothing was created; he adds `legacy-universe.badge:manage-and-spend-robux` to the key, or makes the badge himself. Its icon is his pick of three Codex concept
 pictures ([decision](../decisions/2026-12-12-time-capsule.md)): the sealed box with a BETA TESTER banner, shrunk
 onto more of its own blue paper so the banner sits inside Roblox's circle crop (`fit_badge.py`; the artwork is not
 redrawn): `.planning/secret-skins/capsule/badge-icon-512.png`, as Roblox crops it `badge-icon-as-circle.png`.
