@@ -45,7 +45,9 @@ local definitions={
  -- Staple and Paperclip: the Hyperlaser's shot (Roblox's upload 130113322). Eraser and Pencil: the Rocket Launcher's
  -- whoosh, cut short; old_boom is its explosion, played where the Pencil hits (FireShot.smoke). `plain`: never
  -- pitched down by the gun's weight, it is the real sound. oof: Roblox's "Official OOF Sound Effect" (79348298352567),
- -- when a Noob Blade folds someone (CombatEffects). Pitch and loudness are Claude's numbers, Alan's to set by ear.
+ -- heard from a Noob Blade as it is folded (below); old_slash: the Linked Sword's slash, heard by a Noob Blade's pilot
+ -- who folds someone (CombatEffects). Alan, 2026-12-11; first it was the oof on folding someone. Pitch and loudness are
+ -- Claude's numbers, Alan's to set by ear.
  -- Alan, flying them (2026-12-11): the Staple's laser "substantially louder than everything else", the Paperclip's too
  -- (the same recording): both halved; the Thumbtack "10% more quiet". "No weapon should have the same exact two
  -- sounds": two weapons on one recording always differ in pitch (Staple 1.4 against Paperclip 0.7, the three clicks,
@@ -55,7 +57,7 @@ local definitions={
  old_thumbtack={"Rubber band sling shot.mp3",1,WEAPON*1.35,.5,plain=true},old_spitball={"paintball.wav",1,WEAPON*1.5,.5,plain=true},
  old_crayon={"short spring sound.wav",1,WEAPON*1.5,.62,plain=true},
  old_eraser={"Rocket whoosh 01.wav",1.2,MISSILE,1.2,plain=true,soft={0,.4}},old_pencil={"Rocket whoosh 01.wav",1,MISSILE,1.6,plain=true,soft={0,.4}},
- old_boom={"collide.wav",1,MISSILE*1.4,1.2},oof={79348298352567,1,.6,.4},
+ old_boom={"collide.wav",1,MISSILE*1.4,1.2},oof={79348298352567,1,.6,.4},old_slash={"swordslash.wav",1,.6,.65},
  flight={9120989898,1,.3,1},tear={9125724621,1.2,.25,.35},
  lock={12221990,1.3,.5},lockbeep={12221990,1.8,.25},incoming={12221990,.8,.5},empty={"action_falling.ogg",1.4,.15},
  fan={9114185133,1.2,.15,1},land={9113563828,1,.5,.6},service={"volume_slider.ogg",1.9,.2},
@@ -429,7 +431,11 @@ function Audio.start(getPlane)
    -- Own shots already played on the click frame (except erasers, which wait for the server).
    local own=event.owner==tostring(Players.LocalPlayer.UserId) and event.weapon~="eraser"
    if event.kind=="shot" and not own and (event.position-workspace.CurrentCamera.CFrame.Position).Magnitude<WEAPON_HEARING_STUDS then Audio.shot(event.weapon,workspace.Planes:FindFirstChild(event.owner),event.position,WEAPON_HEARING_STUDS)
-   elseif event.kind=="death" and (event.position-workspace.CurrentCamera.CFrame.Position).Magnitude<450 then Audio.play("death",event.position) end
+   elseif event.kind=="death" and (event.position-workspace.CurrentCamera.CFrame.Position).Magnitude<450 then
+    Audio.play("death",event.position)
+    local folded=workspace.Planes:FindFirstChild(event.victimId) -- a folded Noob Blade oofs (Alan 2026-12-11)
+    if folded and folded:GetAttribute("Skin")=="noob_blade" then Audio.play("oof",event.position) end
+   end
   end
  end
  Root:WaitForChild("CombatEvents").OnClientEvent:Connect(combat)

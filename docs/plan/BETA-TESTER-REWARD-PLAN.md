@@ -144,6 +144,18 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   42,596 Codex tokens). They show yellow notched tickets printed "TIX", pink sparkles thick at the pommel, and one or
   two items floating (hard hat, coil, burger, cola). The craft and the noob in them are stand-ins, not our model.
   Waiting on his verdict.
+- **Fold rulings (Alan, 2026-12-11, replacing "the oof when you fold someone"):** a Noob Blade that IS folded makes the
+  oof; its pilot hears the old sword slash when they fold someone ("because you're flying a sword"). Both in the code
+  (`Audio.luau`, `CombatEffects.luau`), not yet heard by him. **Not built:** on a fold "the paper plane folds up, but the
+  noob on the plane breaks apart like the old Roblox ... he falls apart and then falls at the same speed as the paper
+  ball", his parts seen with the ball. Beats to him first.
+- **Trail concept OK'd (Alan, 2026-12-11: "that concept image looks fine ... make it look like that").** Items: a
+  collection that rotates at random, never two of the same item in sight, 2 to 3 in the trail at a time; as one fades
+  another comes out (not one a second). Tix asset, his question: Roblox made no Tix picture or ticket model for games
+  (the icon lived on the website; nothing by the Roblox account on the Creator Store). Its own Tix art is on two
+  avatar items: tiny printed tickets on the Tickets Tie, and the jewelled TIX plate of the Tix Bling (picture
+  `382877506`, 256 px), which a `Texture` could show cut down to the plate on a flat part with no upload. A paper
+  ticket printed TIX as in the concept needs one small upload. His pick pending.
 - **Crayon drawing: A picked (Alan, 2026-12-11: "use drawing A"),** the same angle with the noob as a lump on the handle
   (`.planning/secret-skins/mystery/noob-blade-mystery-a.png`). Its upload still needs his go.
 - **Next:** its trail. Still owed besides: the upload of drawing A (Alan's go); Alan's own look at the skin in flight (size, the pommel light's strength, the
