@@ -1113,6 +1113,12 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   pieces near the size they are stored at; a bigger master picture makes it worse.
 
 ## Working with Alan
+- **Words on printed paper are written on it, and a screen is checked on an enlarged crop (2026-12-12, the beta
+  welcome):** the first build put words across the notebook sheet's red margin line and numbers against its torn
+  edge, and passed my look because the whole-screen capture is shrunk. Measure the paper's picture first (the red
+  line, each ruled line's own height: the unlock sheet's 20 lines run 40 apart at the top and 45 at the bottom,
+  the real paper edges), break the lines by hand and stand each on a ruled line; then cut each card out of the
+  capture, enlarge it and read it before Alan sees it. The rule is in the `design-theory` skill's house rules.
 - **A screen claim names the sizes it was checked at (2026-12-06):** a ruling was made "phones only" because we had said
   the vote cards sat clear of the stats sheet on a computer; Play at 1366 x 768 and 1920 x 1080 showed them on top. Before
   telling Alan a screen is fine "on a computer", check those two sizes (Device Simulator `average_windows`, `hd_1080`).
