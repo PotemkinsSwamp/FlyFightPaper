@@ -4,6 +4,8 @@ Hard-won rules from building this game. Each one cost real time (or, once, Alan'
 Claude's private memory on 2026-10-15 so everyone working on the game can see them. Add a lesson when the same
 mistake would be easy to make twice.
 
+- **FlightTest room swaps (2026-12-12).** Disable world.monorail.enabled when a room has no track. FlightService tests moving car collisions even without their visible models. Measure widths with Aircraft.build after wingFit. The science lab sketch assumed 26 studs but the second heavy body with wings 2 spans 31.10. See the [Play check](../playtests/2026-12-12-lab-flight-test.md).
+
 **Release inactive editable art (2026-12-09).** The moving skins worked individually in Studio. Keeping several invisible models beside the hangar previews exhausted the client's editable memory. Both mesh and image creation could then return nil. Keep the packed source for a review switch, destroy the old editable objects and build only the selected look. Check several switches in the same Play session.
 
 ## Emotes on real bodies

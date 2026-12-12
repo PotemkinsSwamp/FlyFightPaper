@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+★ START HERE for the [isolated lab](handoff-2026-12-12-second-map-lane-science-lab-flight-test.md). Local FlightTest only, ready for Alan's hand-steered tube check. Keep this branch out of First Fold.
+
 ★ START HERE for [matching 3D prints](handoff-2026-12-09-2044-matching-prints.md). Temporary comparison open in Play for Alan. No new place save by Codex.
 
 ★ START HERE for [First Fold catalog saved](handoff-2026-12-09-1938-first-fold-catalog-saved.md). Version 1651, unpublished. Studio is in Edit. The earlier pending-save note is superseded.

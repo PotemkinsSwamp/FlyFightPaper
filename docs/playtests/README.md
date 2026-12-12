@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-12 Science lab in isolated FlightTest](2026-12-12-lab-flight-test.md)
 - [2026-12-09 Shop live: the first real buy worked; one slow join (72 s)](2026-12-09-shop-live-first-buy-and-slow-join.md)
 - [2026-12-09 Matching prints in Studio](2026-12-09-matching-prints.md)
 - [2026-12-09 Skin sizing, prints and product checks](2026-12-09-fitted-skins.md)
