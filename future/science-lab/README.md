@@ -1,18 +1,26 @@
 # Science lab | isolated FlightTest
 
-This is a future map, outside all live projects. The [approved sketch](../../.planning/second-map/layout/index.html) sets the layout and [flight plan](../../.planning/second-map/layout/flight-plan.svg) shows this trial. No new game scripts, fog, moving hamster, swinging planets, or interactive exhibits. Two existing updrafts and six speed pickups use the game's systems.
+This is a future map, outside all live projects. The [approved sketch](../../.planning/second-map/layout/index.html) sets the layout and [flight plan](../../.planning/second-map/layout/flight-plan.svg) shows this trial. Dry ice is the only new mechanic. The hamster, planets and other exhibits are stationary. Two existing updrafts and six speed pickups use the game's systems.
 
 ## Rebuild
 
 Use a directory named science-lab containing the isolated FlyFightPaper checkout and a sibling FlightTest folder. Keep the unedited December 10 FlightTest.rbxlx in FlightTest. Close only the generated test, then run `python -B future/science-lab/build.py` from the checkout with Python and NumPy. The build checks all routes before exporting.
 
 - Open FlightTest/ScienceLab-FlightTest.rbxlx in Studio. Keep Rojo disconnected. This is a solo local preview with sound muted and bots off. It omits unbaked cosmetic swatches so the editor doesn't try to create thousands of texture packs. The original test remains intact.
-- FlightTest/ScienceLab/Arena.rbxmx is the separate script-free map asset. Its sibling map.json records the settings for a future integration. Keep them together. That future work needs a map loader, desk and game settings, performance checks and Alan's approval. Importing the model alone would leave the old train collisions and pickup locations in effect.
+- FlightTest/ScienceLab/Arena.rbxmx is the separate script-free map asset. Keep it with map.json and LabFog.luau. The build adds the shared module to the disposable test only. The server calls its step from FlightService and the client starts its watch after Camera.start. Airway data comes from the tube geometry under Arena/Dry ice. That future work needs a map loader, desk and game settings, performance checks and Alan's approval. Importing the model alone would leave the old train collisions and pickup locations in effect.
 - The archive does not need Tripo or Blender to run. All new geometry uses Roblox parts. Hangars, runway pieces, school chairs and fans are reused from the test.
+
+## Current room
+
+The room measures 3,200 by 2,600 by 960. Worktops are at 176. The six launch counters are 600 by 228 and two side counters are 250 by 420. Gameplay desk markers remain per hangar. The folded runway tips wrap down the front. The 290 by 164 habitat bench has a 46-stud square cutout and a collar under the top. Two book crossings span the gaps between the fan islands and project benches.
+
+The bottom 162 studs hold dry ice. Open fog allows one second without damage, then removes one seventh of maximum health per second. A full plane folds at eight seconds of continuous exposure. Leaving the fog or entering the tube stops damage and resets the timer without restoring health. The temporary limit lives in layout.py.
+
+The flat slate, periodic table and mist use the Roblox images in layout.py. The originals are in prints. The generated chart had incorrect cells. Its illustrated header sits above the 118 elements in chart.html, printed to chart.png. To change a print later, update its source and the corresponding image ID.
 
 ## Measurements
 
-The cage follows the second Tripo model, 280 by 125 at the base, with the top open. The old sketch had a deeper tray. The entrance is centered at X -450, Z 950 in the rear bench gap. Turn toward the center of the lab on the way down. The cage has about 38 studs clear at the lip. The inner tube has 54 clear, Y 30 at the center, with the wall below the planned Y 60 fog line except at the mouths. The five other mouths face up. Every climb has a 42-stud center radius. The loop corners have 140-stud radii except for two 118-stud bends around the southeast fork. The branch elbows have 126 and each fork gives a 106-stud turning radius in either direction.
+The cage follows the second Tripo model, 280 by 125 at the base, with the top open. The old sketch had a deeper tray. The entrance is centered at X -450, Z 1000 in the rear bench gap. Turn toward the center of the lab on the way down. The cage has about 38 studs clear at the lip. The inner tube has 54 clear, Y 30 at the center, with the wall below the Y 162 fog line except at the mouths. The five other mouths face up at Y 170. The six risers meet the fog at Y 162. Frost behind the submerged plastic hides the room while the inner bands trace the turns. The underpasses are now in hazardous fog. Every climb has a 42-stud center radius. The loop corners have 140-stud radii except for two 118-stud bends around the southeast fork. The branch elbows have 126 and each fork gives a 106-stud turning radius in either direction.
 
 Across all 36 body and wing fits, the broadest is the second heavy body with wings 2 at 31.10 studs, the narrowest the slim body with wings 4 at 12.66. Measured again on the assembled planes in Roblox. Two planes leave 10.24 studs to divide between walls and wingtips. The clearance tests use 32 by 12 by 28 and 13 by 8 by 20 boxes and exchange lanes at every sample. Mouths and vertical elbows are single file.
 

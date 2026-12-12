@@ -2,8 +2,37 @@
 from parts import *
 from habitat import EXITS, UP, unit
 from room import SEATS
+from layout import *
+
+def audit_support(m):
+    # The full hangar box must land on a solid part at counter height.
+    tops=[]
+    for label,p,half,axes in m.solids:
+        if label!='Worktop':continue
+        d=abs(axes)@half
+        if abs((p+d)[1]-TABLE)<.01:tops.append((p-d,p+d))
+    n=0
+    for k,lo,hi in m.supports:
+        if k in ('desk-hangar','floor-fan','desk-runway-droop'):
+            start=lo.copy()
+            end=hi.copy()
+            if k=='desk-runway-droop':
+                # The last 8-10 studs are the deliberate turn down the front face.
+                dim=2 if abs(lo[2])>250 else 0
+                if lo[dim]>0:start[dim]+=10
+                else:end[dim]-=10
+                assert TABLE<=hi[1]<=TABLE+1
+            else:assert abs(lo[1]-TABLE)<.05
+            assert any(np.all(start[[0,2]]>=a[[0,2]]-.05) and np.all(end[[0,2]]<=b[[0,2]]+.05)
+                       for a,b in tops),(k,lo,hi)
+            n+=1
+        if k=='school-chair':
+            assert abs(lo[1]-RISE)<.05 and max(abs(lo[2]),abs(hi[2]))<1250
+    assert n==34
+    print('16 hangars, 16 cardboard strips, 2 fans supported')
 
 def check(m):
+    audit_support(m)
     names,centers,extents,axes=zip(*m.solids)
     centers,axes=np.array(centers),np.array(axes)
     extents=np.array(extents)
@@ -27,14 +56,14 @@ def check(m):
         tests.append(label)
     for x in SEATS:
         for s in [-1,1]:
-            corridor('runway',(x,110.8,s*900),(x,110.8,s*771),(16,2,0))
-            corridor('climb',(x,128,s*771),(x,128,s*570),(16,15,0))
+            corridor('runway',(x,TABLE+2.8,s*(DESK+69)),(x,TABLE+2.8,s*(DESK-105)),(16,2,0))
+            corridor('climb',(x,TABLE+20,s*(DESK-105)),(x,TABLE+20,s*(DESK-330)),(16,15,0))
     # Check the complete plane at each position. A banked or diving plane
     # cannot be represented by a line through the centers of the elbows.
     poses=0
     for a,b,start,end in m.paths:
         vertical=max(start[1],end[1])>.001
-        cross=unit(np.cross(start,UP))
+        cross=unit(np.cross(start,UP)) if abs(start[1])<.9999 else V([1.,0.,0.])
         count=max(1,math.ceil(np.linalg.norm(b-a)/2))
         ids=np.where((abs(centers-(a+b)*.5)<world+abs(b-a)*.5+35).all(axis=1))[0]
         localAxes,scales=axes[ids],extents[ids]
@@ -64,17 +93,18 @@ def check(m):
         tests.append('tube')
     print(poses,'plane clearance samples')
     for x,z in EXITS:
-        corridor('exit',(x,72,z),(x,260,z),(16,0,6))
-    corridor('volcano',( -335,133,0),(335,133,0),(0,11,13))
-    corridor('underpass',(-335,79,0),(335,79,0),(0,14,13))
-    corridor('magnet',(-550,180,410),(-550,180,522),(13,10,0))
-    corridor('magnifier',(740,300,-84),(895,300,-84),(0,11,16))
-    corridor('tape',(-808,335,-145),(-808,335,-78),(16,8,0))
+        corridor('exit',(x,72,z),(x,380,z),(16,0,6))
+    corridor('volcano',( -335,133+RISE,0),(335,133+RISE,0),(0,11,13))
+    corridor('underpass',(-335,116,0),(335,116,0),(0,14,13))
+    corridor('magnet',(-550,180+RISE,410),(-550,180+RISE,522),(13,10,0))
+    corridor('magnifier',(740,300+RISE,-84),(895,300+RISE,-84),(0,11,16))
+    corridor('tape',(-808,335+RISE,-145),(-808,335+RISE,-78),(16,8,0))
     for z in (-560,540):
-        corridor('cart',(0,82,z-85),(0,82,z+85),(16,12,0))
-    corridor('cart',(-1280,82,520),(-1120,82,520),(0,12,16))
+        corridor('cart',(0,116,z-85),(0,116,z+85),(16,12,0))
+    corridor('cart',(-1280,116,520),(-1120,116,520),(0,12,16))
     for s in [-1,1]:
-        corridor('books',(530*s,82,-270*s),(675*s,82,-270*s),(0,12,13))
+        corridor('books',(530*s,116,-270*s),(675*s,116,-270*s),(0,12,13))
     for h in (143,243,343):
         corridor('ring',(-360,h-22,760),(-360,h+22,760),(13,0,13))
+    corridor('eruption',(0,490,0),(0,920,0),(100,0,100))
     print(len(tests),'clear corridors, incl. 12 launches and 6 tube openings')

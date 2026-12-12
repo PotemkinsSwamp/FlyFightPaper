@@ -4,6 +4,24 @@ from parts import *
 BOLTS=[(0,140,0),(0,80,-290),(-550,180,470),(990,200,0),(-990,200,40),(0,160,700)]
 
 def bridges(m):
+    m.group('Textbook crossings')
+    # Continuous backing and two bearers sit on the facing counter edges.
+    for side in [-1,1]:
+        x,z=side*608,-side*270
+        m.part('Book bridge deck',(x,111,z),(60,6,250),OAK)
+        for a in [-23,23]:
+            m.part('Rail',(x+a,103,z),(6,10,240),WOOD)
+        for k,c in enumerate((BLUE,GREEN,GOLD,RED,'34AFAF')):
+            b=z+(k-2)*48
+            m.part('Paper block',(x,123,b),(57,15,46),WHITE)
+            m.part('Cloth spine',(x-side*29,123,b),(4,18,47),c)
+            for h in [115,131]:
+                m.part('Book cover',(x,h,b),(62,2,47),c)
+            for j in [-15,15]:
+                m.part('Spine foil',(x-side*31,123,b+j),(1,16,1.7),GOLD,solid=False)
+            m.part('School label',(x,132.2,b),(25,.6,12),WHITE,solid=False)
+            for j in [-3,0,3]:
+                m.part('Title',(x,132.6,b+j),(17,.4,.7),INK,solid=False)
     m.group('Maple ruler')
     # Span from a stack of books to a smaller one. The ruler clears the hut,
     # and stops before the dish stack instead of spearing either roof.

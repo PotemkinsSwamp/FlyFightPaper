@@ -1,5 +1,6 @@
 """Offline Studio XML parts for the lab. All positions are in studs, Y up."""
 import math
+from contextlib import contextmanager
 import xml.etree.ElementTree as ET
 import numpy as np
 
@@ -42,11 +43,21 @@ class Parts:
         self.parent=self.arena
         self.solids=[]
         self.count=0
+        self.offset=np.zeros(3)
+
+    @contextmanager
+    def raised(self,height):
+        self.offset[1]+=height
+        try:
+            yield
+        finally:
+            self.offset[1]-=height
 
     def group(self,name):
         self.parent=item(self.arena,'Model',name)
 
     def part(self,name,pos,size,color,rot=I,shape=1,alpha=0,solid=True,material=272):
+        pos=self.offset+pos
         assert 0<min(size) and max(size)<=2048 and np.allclose(rot.T@rot,I,atol=1e-6) and np.linalg.det(rot)>0
         obj=item(self.parent,'Part',name)
         p=obj.find('Properties')

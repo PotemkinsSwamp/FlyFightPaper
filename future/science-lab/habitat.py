@@ -1,11 +1,14 @@
 """Clear loop with tangent elbows, flared three-way joins and open vertical mouths."""
 from parts import *
 from cage import cage
+from layout import CAGE_Z, CAGE_RISE, FOG, PORT_Y, MIST
+from graphics import decal
 
-EXITS=[(-440,30),(460,-10),(450,900),(450,-900),(1110,745),(-450,950)]
+EXITS=[(-440,30),(460,-10),(450,900),(450,-900),(1110,745),(-450,CAGE_Z)]
 UP=V([0.,1.,0.])
 X,Z=V([1.,0.,0.]),V([0.,0.,1.])
 CLEAR='84CCE3'
+FROST='9CC9D6'
 N=14
 R=27.5/math.cos(math.pi/N) # 54 clear between opposite walls, plus one stud wall
 J=106.
@@ -20,8 +23,16 @@ def wall(m,a,b,c,d):
     span=unit(np.cross(f,n))
     v=V([a,b,c,d])
     length,width=np.ptp(v@f),np.ptp(v@span)
-    m.part('Polycarbonate',(a+b+c+d)/4,(length+.24,1,width+.14),CLEAR,
-           np.column_stack([f,n,span]),alpha=.75)
+    center=(a+b+c+d)/4
+    # Bake the dense mist behind the plastic into its submerged surface.
+    # There must be no line of sight through to the ground, even at a bend.
+    clear=center[1]>FOG
+    tone=FROST if abs(n[1])<.5 else ('BDDCE5' if center[1]>30 else '81B8CB')
+    obj=m.part('Polycarbonate',center,(length+.24,1,width+.14),CLEAR if clear else tone,
+               np.column_stack([f,n,span]),alpha=.75 if clear else 0)
+    if length>37 and not clear:
+        for face in (1,4):
+            decal(obj,MIST,face,94,(center@f,center@span))
 
 def hoop(m,p,f,color='E4F0EC',r=R):
     across=unit(np.cross(f,UP))
@@ -29,8 +40,8 @@ def hoop(m,p,f,color='E4F0EC',r=R):
         t=(j+.5)*math.tau/N
         n=UP*math.cos(t)+across*math.sin(t)
         rot=np.column_stack([f,n,np.cross(f,n)])
-        m.part('White cuff',p+n*28.7,(6,1.6,13.4),color,rot,solid=False)
-        m.part('Rubber seal',p+n*29.5,(2,.9,13.7),'508EB2',rot,solid=False)
+        m.part('White cuff',p+n*27.4,(6,1.5,12.6),color,rot,solid=False)
+        m.part('Rubber seal',p+n*26.7,(2,.6,12.4),'508EB2',rot,solid=False)
 
 def section(p,side,top=UP,r=R):
     return [p+r*(math.sin(t)*side+math.cos(t)*top) for t in np.arange(N+1)*math.tau/N]
@@ -80,10 +91,10 @@ def cover(m,o,s,b,edge):
         for y in [-R,R]:
             a=o+UP*y
             if z1>.01:
-                m.part('Junction',a+s*((x1+x0)/2)+b*(z1/2),(x1-x0,1,z1),CLEAR,
-                       np.column_stack([s,UP,np.cross(s,UP)]),alpha=.75)
+                m.part('Junction',a+s*((x1+x0)/2)+b*(z1/2),(x1-x0,1,z1),FROST,
+                       np.column_stack([s,UP,np.cross(s,UP)]))
             obj=m.part('Gusset',a+s*((x1+x0)/2)+b*((z1+z0)/2),
-                       (1,z0-z1,x1-x0),CLEAR,np.column_stack([np.cross(b,-s),b,-s]),alpha=.75)
+                       (1,z0-z1,x1-x0),FROST,np.column_stack([np.cross(b,-s),b,-s]))
             obj.set('class','WedgePart')
             props=obj.find('Properties')
             props.remove(props.find('token[@name="shape"]'))
@@ -113,6 +124,16 @@ def mouth(m,pos,f,paths,cage_end):
             join(m,last,q)
             paths.append((old,p,axis,g))
         last,old,axis=q,p,g
+    # Extend all six shafts up through the fog, exposing only the top collars.
+    high=p[1]+CAGE_RISE if cage_end else PORT_Y
+    for height in (FOG,high):
+        end=p+UP*(height-p[1])
+        current=section(end,np.cross(f,UP),-f,r_end)
+        join(m,last,current)
+        paths.append((p,end,UP,UP))
+        last,p=current,end
+    for height in (80,116,150):
+        m.ring('Collar',p+UP*(height-high),r_end-.3,2.4,'E6F4F3',n=24,solid=False)
     for h,d,c in [(-4,3,'E9F1F0'),(0,4.5,'F49424'),(2.7,1.8,'FFBC42')]:
         m.ring('Open lip',p+UP*h,r_end+1.8,d,c,n=24)
     for i in range(16):
@@ -140,6 +161,7 @@ def tubes(m):
     se2=elbow(o+f*161,f,-X,118)
     forks=[(at(-990,-300),Z,X),(at(990,270),Z,-X),(at(450,670),X,Z),
            (at(450,-680),X,-Z),(o,f,b),(at(-450,670),X,Z)]
+    m.forks=[[p[0],p[1],p[2],h[0],h[2],J] for p,_,h in forks]
     for i,(p,g,h) in enumerate(forks):
         junction(m,p,g,h,paths)
         a=p+h*J

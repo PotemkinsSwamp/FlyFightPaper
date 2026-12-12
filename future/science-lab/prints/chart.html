@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8"><title>Periodic table of the elements</title>
+<style>
+body{margin:0;background:#fff8df}
+main{position:absolute;inset:24px 30px;display:grid;grid-template-columns:repeat(18,1fr);grid-template-rows:repeat(7,1fr) 12px repeat(2,1fr);gap:5px}
+img{grid-area:1/3/4/13;width:100%;height:100%;object-fit:contain}
+div{background:var(--tint);border-radius:5px;font:bold 2.4vw/1 Georgia;color:#10254b;display:grid;place-items:center;position:relative}
+small{font:bold .78vw/1 Arial;position:absolute;left:5px;top:4px}span{padding-top:7px}
+</style>
+<main><img alt="Periodic Table" src="heading.png"></main>
+<script>
+const rows=[
+'H He','Li Be B C N O F Ne','Na Mg Al Si P S Cl Ar',
+'K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr',
+'Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe',
+'Cs Ba * Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn',
+'Fr Ra ** Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og',
+'La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu',
+'Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr']
+const start=[1,3,11,19,37,55,87,57,89]
+const numbers=new Set()
+rows.forEach((r,j)=>r.split(' ').forEach((s,i)=>{
+ const c=j===0&&i?18:j<3&&i>1?i+11:j>6?i+4:i+1
+ const el=document.createElement('div')
+ const n=start[j]+i+([5,6].includes(j)&&c>3?14:0)
+ const tint=j>6?['#b6ebbd','#8ddce6'][j-7]:c===1?'#ff8f82':c===2?'#ffbb71':c<13?['#ffdc6e','#c1e96d','#80deba'][Math.floor((c-3)*.3)]:['#6cdbdf','#84c9f9','#9ea9f7','#cca0ef','#ea95c6','#ff98ab'][c-13]
+ el.style.cssText='grid-column:'+c+';grid-row:'+(j>6?j+2:j+1)+';--tint:'+tint
+ if(!s.includes('*')){numbers.add(n);el.innerHTML='<small>'+n+'</small>'}
+ el.innerHTML+='<span>'+s+'</span>'
+ document.querySelector('main').append(el)
+}))
+if(numbers.size!==118||Math.max(...numbers)!==118)throw Error('Table is incomplete')
+</script>

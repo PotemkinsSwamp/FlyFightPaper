@@ -7,7 +7,7 @@ Started 2026-12-05 with Alan. Whether it ships on beta day 1 or in Update 1 is o
 
 The [isolated build](../../future/science-lab/README.md) uses the [measured plan](../../.planning/second-map/layout/flight-plan.svg).
 Alan's [tube and isolation decision](../decisions/2026-12-12-science-lab-flight-test.md) supersedes the sketch's tube clearances below.
-The original drawing remains the design history. First Fold does not load this map.
+The [room and fog revision](../decisions/2026-12-12-lab-fog.md) replaces the original elevations, desk footprints and static-only rule for dry ice. See the [Play check](../playtests/2026-12-12-lab-fog.md). The original drawing remains the design history. First Fold does not load this map.
 
 ## What the player sees
 The concept picture is `.planning/second-map/lab-room-b.png` (Alan, 2026-12-05: "a good starting point", like the

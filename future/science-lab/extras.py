@@ -1,6 +1,8 @@
 """Static classroom displays. Coordinates match the Science Lab flight plan."""
 from math import cos, sin, pi, tau
 import numpy as np
+from layout import LIFT_LIGHTS, RISE, POSTER
+from graphics import decal
 from parts import V, yaw
 from north import Project, pitch, roll, SHINE, INK, TAPE, GLAZE, FIRE
 from south import trio, funnel, battery
@@ -243,27 +245,18 @@ def cradle(m):
 
 def banner(m):
     p=display(m,'Hanging periodic table',-700,490,-300)
-    p.draw('Canvas',(0,0,0),(300,120,3),'FAF1D6',solid=True)
+    sheet=m.part('Canvas',(-700,490,-300),(316,137,2),'FFFAEB')
+    for face in [2,5]:
+        decal(sheet,POSTER,face)
     for s in (-1,1):
-        p.bar('Hem',(-154,60*s,0),(154,60*s,0),4.14,BRASS,round=True)
-        p.disc('Thread',s*122,60,0,.81,70,SLATE)
-    # The same paper swatches project through the sheet so both approaches carry the pattern.
-    palette=['FF7871','F7B538','F8E461','99C969','64CFAE','69BDE4','AD8AD6','F994CE']
-    for r in range(7):
-        for c in range(18):
-            if (r==0 and 0<c<17) or (r in (1,2) and 1<c<12):continue
-            family=4 if (r,c)==(0,0) else c if c<2 else 7 if c==17 else 6 if c==16 else (
-                2 if c<12 else 3 if c-r<10 else 4 if c-r<12 else 5)
-            p.draw('Color patch',((c-8.5)*15.77,47.5-11.35*r,0),(14.44,9.84,3.75),palette[family])
-    for r in range(2):
-        for c in range(15):
-            p.draw('Lower series',((c-5.5)*14.78,-37-r*10.33,0),(13.52,8.7,3.75),
-                   ['A6DFBD','82DCCC'][r])
+        p.bar('Hem',(-162,68.5*s,0),(162,68.5*s,0),4.14,BRASS,round=True)
+        p.disc('Thread',s*126,68.5,0,.81,61.5,SLATE)
+        p.disc('Ceiling anchor',s*126,126,0,4,4,BRASS)
 
 
 def plant(m):
-    # The stool fits between the back counter and the cabinet, clear of the chair at X1070.
-    p=display(m,'Corner plant',950,0,994)
+    # On a plinth between the bench and rear cupboard.
+    p=display(m,'Corner plant',950,0,1170)
     p.disc('Stool seat',0,50,0,31,6,'A86638',solid=True)
     for i in range(4):
         a=yaw((i+.5)*pi/2)
@@ -299,7 +292,7 @@ def plant(m):
 
 
 def cabinet(m):
-    p=display(m,'Supply cabinet',1180,0,-720)
+    p=display(m,'Supply cabinet',1310,0,-720)
     p.draw('Enamel case',(0,190,-3),(160,380,84),STEEL,solid=True,metal=True)
     p.draw('Plinth',(0,7,40),(158,14,7),SLATE)
     p.draw('Crown',(0,374,42),(160,12,6),CHROME)
@@ -318,12 +311,16 @@ def cabinet(m):
 
 
 def ladder(m):
-    p=display(m,'Rolling ladder',1200,0,340)
+    p=display(m,'Rolling ladder',1350,0,400)
     for s in (-1,1):
         x=38*s
         p.draw('Roller',(x,9,14),(7,18,18),RUBBER,kind=2,solid=True)
         p.draw('Hub',(x,9,14),(8,9,9),STEEL,kind=2)
         p.bar('Ladder',(x,10,13.7),(x,316,-114),7,STEEL,depth=9,solid=True,metal=True)
+        p.draw('Rear roller',(x,9,-156),(7,18,18),RUBBER,kind=2,solid=True)
+        p.draw('Rear hub',(x,9,-156),(8,9,9),STEEL,kind=2)
+        p.bar('Rear leg',(x,10,-156),(x,306,-110),6,STEEL,solid=True,metal=True)
+        p.bar('Stay',(x,80,-15),(x,80,-145),5,SLATE,solid=True)
         p.bar('Handrail',(x,102,0),(x,313,-87),4.25,SLATE,round=True,metal=True)
         for h,z in [(102,0),(313,-87)]:p.bar('Standoff',(x,h,z),(x,h,z-29),5,STEEL,round=True)
     for j in range(6):
@@ -349,7 +346,7 @@ def rings(m):
 
 
 def extinguisher(m):
-    p=display(m,'Fire extinguisher',-600,160,1076,turn=pi)
+    p=display(m,'Fire extinguisher',-600,235,1276,turn=pi)
     p.draw('Bracket',(0,30,-20),(14,51,8),SLATE)
     p.disc('Tank',0,2,0,16,54,'D82524',solid=True)
     p.disc('Base',0,0,0,16.22,4,RUBBER)
@@ -372,7 +369,7 @@ def extinguisher(m):
 def cart(m,name,x,z,turn=0):
     p=display(m,name,x,0,z,turn=turn)
     # Leave Y36 to 104 clear through the middle of the cart.
-    for h in (33,107):
+    for h in (33,107+RISE):
         p.draw('Shelf',(0,h,0),(200,6,120),STEEL,solid=True,metal=True)
         for s in (-1,1):
             p.draw('Folded edge',(0,h,59.9*s),(198,4.4,1.56),CHROME,metal=True)
@@ -380,27 +377,34 @@ def cart(m,name,x,z,turn=0):
     for s in (-1,1):
         for t in (-1,1):
             a,b=94*s,54*t
-            p.disc('Upright',a,17,b,3.25,93,STEEL,metal=True,solid=True)
+            p.disc('Upright',a,17,b,3.25,93+RISE,STEEL,metal=True,solid=True)
             p.disc('Caster',a,13,b,4.54,7.67,SLATE)
             p.draw('Wheel',(a,8,b),(6.76,16,16),RUBBER,kind=2,solid=True)
             p.draw('Hub',(a,8,b),(8.7,7.5,7.5),CHROME,kind=2,metal=True)
-            p.disc('Cap',a,109.96,b,3.64,1.71,CHROME)
-    path(p,'Handle',[(94,110,-54),(94,125,-54),(94,125,54),(94,110,54)],5.38,STEEL,metal=True)
-    p.bar('Grip',(94,125,-32),(94,125,32),6.61,RUBBER,round=True)
+            p.disc('Cap',a,109.96+RISE,b,3.64,1.71,CHROME)
+    path(p,'Handle',[(94,110+RISE,-54),(94,125+RISE,-54),(94,125+RISE,54),(94,110+RISE,54)],5.38,STEEL,metal=True)
+    p.bar('Grip',(94,125+RISE,-32),(94,125+RISE,32),6.61,RUBBER,round=True)
 
 
 def carts(m):
     cart(m,'North cart',0,-560)
-    goggles(m)
-    trio(m,49,-560,105,110)
+    with m.raised(RISE):goggles(m)
+    trio(m,49,-560,105,110+RISE)
     cart(m,'South cart',0,540)
-    funnel(m,-40,540,132,110,pi)
-    trio(m,49,540,102,110,pi)
+    funnel(m,-40,540,132,110+RISE,pi)
+    trio(m,49,540,102,110+RISE,pi)
     cart(m,'West cart',-1200,520,pi/2)
     for offset in (-50,0,50):
-        battery(m,-1200,520+offset,112,110,pi/2)
+        battery(m,-1200,520+offset,112,110+RISE,pi/2)
 
 
 def extras(m):
-    for make in (carts,cabinet,ladder,rings,skeleton,extinguisher,plant,cradle,dna,molecule,banner):
+    for make in (cabinet,ladder,rings,skeleton,extinguisher):
         make(m)
+    m.group('Plant riser')
+    m.cyl('Stand',950,0,1170,35,RISE,'AD7245')
+    with m.raised(RISE):plant(m)
+    with m.raised(LIFT_LIGHTS):
+        for make in (cradle,dna,molecule,banner):
+            make(m)
+    carts(m)

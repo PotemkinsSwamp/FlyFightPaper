@@ -7,7 +7,9 @@ import struct
 
 from room import room, SEATS
 from parts import *
-from habitat import tubes
+from habitat import tubes, EXITS
+from layout import *
+from graphics import dry_ice
 from landmarks import bridges, BOLTS
 from north import north
 from south import south, corners
@@ -34,43 +36,57 @@ def place(i,k,v):
     for j,n in zip('XYZ',v):
         i.find(f'Properties/*[@name="{k}"]/{j}').text=str(n)
 
-def reuse(old,arena):
+def reuse(old,arena,m):
     # Desk centers define the live home locations. Preserve the game's 69-stud
     # runway offset and ring distance even though the visible bench is shared.
     for i in old.findall('Item'):
         match=re.fullmatch(r'(Desk|Chair)(South|North)([1-6])',name(i))
         if not match and not re.fullmatch(r'NeutralDesk[12]',name(i)): continue
         p=vector(i,'CFrame')
+        p[1]+=RISE
         if match:
             p[0]=SEATS[int(match[3])-1]
-            p[2]=np.sign(p[2])*(985 if match[1]=='Chair' else 831)
-            if match[1]=='Desk':place(i,'size',(200,10,150))
+            p[2]=np.sign(p[2])*(DESK+155 if match[1]=='Chair' else DESK)
+            if match[1]=='Desk':place(i,'size',(260,12,210))
         else:
-            p[0]=np.sign(p[0])*1180
-            place(i,'size',(420,10,150))
+            p[0]=np.sign(p[0])*SIDE_DESK
+            place(i,'size',(420,12,230))
         place(i,'CFrame',p)
         for k,v in [('Transparency','1'),('CanCollide','false'),('CanQuery','false')]:
             field=i.find(f'Properties/*[@name="{k}"]')
             if field is not None:field.text=v
         arena.append(i)
     toys=item(arena,'Model','CityToys')
+    supports=[]
     old_x=np.array([-1125,-675,-225,225,675,1125])
     for i in child(old,'CityToys').findall('Item'):
         k=name(i)
         if k not in ('school-chair','desk-hangar','desk-runway-droop','landing-ring',
                      'runway-light','runway-light-tip','floor-fan','floor-fan-blades'):continue
         p=vector(i,'CFrame')
+        p[1]+=RISE
         if k.startswith('floor-fan'):
             p[0]+=np.sign(p[0])*120
             p[1]+=108
         elif abs(p[2])<250:
-            p[0]+=np.sign(p[0])*20
+            p[0]+=np.sign(p[0])*(SIDE_DESK-1160)
         else:
             j=np.argmin(abs(old_x-p[0]))
             p[0]+=SEATS[j]-old_x[j]
-            p[2]-=np.sign(p[2])*(20 if k=='school-chair' else 19)
+            p[2]+=np.sign(p[2])*(DESK-850)
         place(i,'CFrame',p)
         toys.append(i)
+        if k in ('desk-hangar','desk-runway-droop','school-chair','floor-fan'):
+            axes=np.array([float(v.text) for v in i.find('Properties/CoordinateFrame[@name="CFrame"]')][3:]).reshape(3,3)
+            half=abs(axes)@vector(i,'size')/2
+            supports.append((k,p-half,p+half))
+        if k=='school-chair':
+            # Raise the entire original chair on a matching metal footrest.
+            m.group('Chair base')
+            x,_,z=p
+            m.part('Seat pedestal',(x,RISE/2,z),(104,RISE,107),'495B70')
+            m.part('Vinyl rim',(x,RISE-3,z),(114,6,117),'688AA3')
+    m.supports=supports
     assert sum(name(i)=='desk-hangar' for i in toys.findall('Item'))==16
     assert sum(name(i)=='landing-ring' for i in toys.findall('Item'))==16
     assert sum(name(i)=='school-chair' for i in toys.findall('Item'))==12
@@ -91,10 +107,15 @@ def settings(root,world):
         start=src.text.index(' '*indent+'["'+key+'"] = JSONTypes.array({',src.text.index(anchor))
         end=src.text.index('\n'+' '*indent+'}),',start)+indent+3
         src.text=src.text[:start]+' '*indent+'["'+key+'"] = '+array(data)+src.text[end:]
+    for key,value in [('width_studs',WIDTH),('depth_studs',DEPTH),('height_studs',CEILING),
+                      ('desk_top_y',TABLE),('floor_y',CEILING+8)]:
+        src.text,n=re.subn(r'(?m)^( +\["'+key+r'"\] = )\d+,',lambda match:match[1]+str(value)+',',src.text)
+        assert n==1,(key,n)
+    replace('desk_size',[260,12,210],'["world"] =',8)
     replace('fans',world['fans'],'["world"] =',8)
     replace('desk_x_positions',list(SEATS),'["world"] =',8)
-    replace('desk_z_positions',[-831,831],'["world"] =',8)
-    replace('neutral_desk_x_positions',[-1180,1180],'["world"] =',8)
+    replace('desk_z_positions',[-DESK,DESK],'["world"] =',8)
+    replace('neutral_desk_x_positions',[-SIDE_DESK,SIDE_DESK],'["world"] =',8)
     replace('paper_targets',[],'["world"] =',8)
     replace('spots',world['speed_pickups']['spots'],'["speed_pickups"] =',12)
     replace('spots',[],'["ducts"] =',16)
@@ -103,6 +124,25 @@ def settings(root,world):
     flag=src.text.index('["enabled"] = true',at)
     assert flag<src.text.index('\n        }),',at)
     src.text=src.text[:flag]+src.text[flag:].replace('["enabled"] = true','["enabled"] = false',1)
+
+def fog_runtime(root,package):
+    # Build from the separate map module. Only the disposable copy receives hooks.
+    shared=child(child(root.find('Item[@class="ReplicatedStorage"]'),'FlyFightPaper'),'Shared')
+    module=item(shared,'ModuleScript','LabFog')
+    module.set('referent','LABFOG')
+    prop(module.find('Properties'),'ProtectedString','Source',(HERE/'LabFog.luau').read_text())
+    def hook(kind,label,anchor,after):
+        script,=[i for i in root.iter('Item') if i.get('class')==kind and name(i)==label]
+        field=script.find('Properties/ProtectedString[@name="Source"]')
+        assert field.text.count(anchor)==1,anchor
+        field.text=field.text.replace(anchor,anchor+'\n'+after)
+    hook('ModuleScript','FlightService','local Service={};Service.__index=Service',
+         'local LabFog=require(Root.Shared.LabFog)')
+    hook('ModuleScript','FlightService','local state=p.model:GetAttribute("State")\n  p.model:SetAttribute("Protected",self:protected(p,now))',
+         '  if LabFog.step(self,p,dt,state) then continue end')
+    hook('LocalScript','Bootstrap','Camera.start(function() return plane end)',
+         'require(Root.Shared.LabFog).watch(function() return plane end)')
+    (package/'LabFog.luau').write_bytes((HERE/'LabFog.luau').read_bytes())
 
 def attributes(ws):
     attr=ws.find('Properties/BinaryString[@name="AttributesSerialize"]')
@@ -117,17 +157,19 @@ def model(root):
     for k in ['null','nil']: ET.SubElement(asset,'External').text=k
     m=Parts(asset)
     room(m)
-    volcano(m)
-    north(m)
-    south(m)
-    corners(m)
-    islands(m)
-    bridges(m)
+    with m.raised(RISE):
+        volcano(m)
+        north(m)
+        south(m)
+        corners(m)
+        islands(m)
+        bridges(m)
     extras(m)
     m.paths=tubes(m)
+    dry_ice(m,EXITS)
     ws=root.find('Item[@class="Workspace"]')
     old=child(ws,'Arena')
-    reuse(old,m.arena)
+    reuse(old,m.arena,m)
     assert not any(k.get('class') in ['LocalScript','Script','ModuleScript'] for k in asset.iter('Item'))
     need={s.text for s in asset.iter('SharedString')}
     if need:
@@ -162,8 +204,8 @@ def local_preview(root):
                     ET.SubElement(tex,'uri').text=uri
             parent.remove(surface)
     camera=root.find('Item[@class="Workspace"]/Item[@class="Camera"]/Properties')
-    eye=V([-780.,380.,742.])
-    target=V([-283.,156.,290.])
+    eye=V([-853.,516.,851.])
+    target=V([-150.,240.,193.])
     z=(eye-target)/np.linalg.norm(eye-target)
     x=np.cross([0,1,0],z)
     x/=np.linalg.norm(x)
@@ -177,8 +219,8 @@ def main():
     asset,m=model(root)
     world=json.loads((HERE.parents[1]/'config/gameplay.json').read_text(encoding='utf-8'))['world']
     for f,x in zip(world['fans'],[-720,720],strict=True):
-        f['center']=[x,338,0]
-    world['speed_pickups']['spots']=[dict(at=list(p),box=[16,60,60]) for p in BOLTS]
+        f['center']=[x,338+RISE,0]
+    world['speed_pickups']['spots']=[dict(at=[x,y+RISE,z],box=[16,60,60]) for x,y,z in BOLTS]
     settings(root,world)
     for i in root.iter('Item'):
         if i.get('class') in ('Script','LocalScript') and name(i) not in ('LoadingFirst','Bootstrap'):
@@ -188,10 +230,12 @@ def main():
     check(m)
     package=OUT/'ScienceLab'
     package.mkdir(exist_ok=True)
+    fog_runtime(root,package)
     (package/'map.json').write_text(json.dumps({'fans':world['fans'],'pickups':world['speed_pickups']['spots'],
-                                   'ducts':False,'monorail':False,'paper_targets':[],
-                                   'desk_x_positions':SEATS,'desk_z_positions':[-831,831],
-                                   'neutral_desk_x_positions':[-1180,1180]},indent=2))
+                                   'width_studs':WIDTH,'height_studs':CEILING,'depth_studs':DEPTH,
+                                   'desk_top_y':TABLE,'desk_size':[260,12,210],'ducts':False,'monorail':False,'paper_targets':[],
+                                   'desk_x_positions':SEATS,'desk_z_positions':[-DESK,DESK],
+                                   'neutral_desk_x_positions':[-SIDE_DESK,SIDE_DESK]},indent=2))
     ET.ElementTree(asset).write(package/'Arena.rbxmx',encoding='utf-8')
     local_preview(root)
     ET.ElementTree(root).write(TEST,encoding='utf-8')
