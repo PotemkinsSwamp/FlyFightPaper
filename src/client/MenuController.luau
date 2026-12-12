@@ -30,6 +30,7 @@ local WhatNext=require(script.Parent.WhatNext)
 local RewardNotice=require(script.Parent.RewardNotice)
 local ChestsScreen=require(script.Parent.ChestsScreen)
 local WelcomeChest=require(script.Parent.WelcomeChest)
+local BetaWelcome=require(script.Parent.BetaWelcome)
 local Menu={}
 function Menu.start()
  local player=Players.LocalPlayer
@@ -193,7 +194,7 @@ render=function()
   if current==missionsScreen then missionsScreen.float(state.fromDesk==true) end -- the same for Missions (Alan 2026-12-04)
   if current then current.update(player,state.profile,snap);current.frame.Visible=true end
   Report.screen(not current and "game" or key=="hangar" and hangarScreen.screen() or key) -- telemetry: seconds on each screen, shop visits
-  FirstVisit.atMenu=current==board -- the arrow at Play shows only with nothing over the main menu
+  FirstVisit.atMenu=current==board and not BetaWelcome.showing() -- the arrow at Play shows only with nothing over the main menu
   -- Things unlocked and not yet opened: the backpack when the main menu shows (Alan 2026-11-11: not the in-match menu).
   if current and key=="home" and #Unlock.waiting(state.profile)>0 and not Tutorial.arriving then Unlock.offer(state.profile) end
   -- A friend's gift: the plane brings it when the main menu shows (after the backpack).
@@ -234,6 +235,11 @@ render=function()
   if state.giftAsked~=today and state.screen=="home" and not state.overlay and not player:GetAttribute("InMatch") and not Tutorial.arriving
    and profile.dailyGift and profile.dailyGift.lastDay<today and not autoPlay then
    if FirstVisit.isNew() then state.giftHeld=true else state.giftAsked=today;Menu.show("gift") end
+  end
+  -- The beta's welcome (BetaWelcome): once, before anything else on the menu. A Studio save keeps nothing, so there
+  -- it shows from the dev menu (workspace DevBetaWelcome) and not on every Play.
+  if not profile.mock and profile.lessons and not profile.lessons.betaWelcome and not state.betaWelcomed then
+   state.betaWelcomed=true;BetaWelcome.show(gui.Parent,profile,render)
   end
   if profile.kept then RewardNotice.keep(profile.kept) end -- missions paid without a Claim!: told at the main menu
   local function wearPrize(prize)
@@ -287,6 +293,7 @@ render=function()
    open=function() local wallet=state.profile and state.profile.chests;if wallet then action:FireServer("openChest",{chest="paper",opened=wallet.opened,source="earned"}) end end})
   return true
  end
+ workspace:GetAttributeChangedSignal("DevBetaWelcome"):Connect(function() if workspace:GetAttribute("DevBetaWelcome") then BetaWelcome.show(gui.Parent,state.profile,render) end end)
  -- (Studio: workspace DevWelcomeChest, set by the dev menu's Welcome chest, plays it now)
  if game:GetService("RunService"):IsStudio() then
   workspace:GetAttributeChangedSignal("DevWelcomeChest"):Connect(function() if workspace:GetAttribute("DevWelcomeChest") then task.spawn(Menu.welcome,true) end end)

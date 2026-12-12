@@ -35,7 +35,8 @@
           },
           "EquipmentParts": {
             "$path": "assets/models/equipment/equipment.rbxmx"
-          }
+          },
+          "TimeCapsule": { "$path": "assets/models/capsule/time-capsule.rbxmx" }
         }
       }
     },

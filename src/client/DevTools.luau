@@ -242,6 +242,8 @@ function DevTools.menu(initialCategory)
 			{ "Next goal done", function() round("devCapsule", "next") end, studio = true },
 			{ "All goals done", function() round("devCapsule", "all") end, studio = true },
 			{ "Start over", function() round("devCapsule", "reset") end, studio = true },
+			-- The beta's two welcome papers (BetaWelcome), as a first visit shows them, with the goals done so far ticked.
+			{ "Beta welcome", function() workspace:SetAttribute("DevBetaWelcome", os.clock()) end, close = true },
 		} },
 		{ "Missions", {
 			{ "Finish missions", function() round("devFinishMissions") end, studio = true },

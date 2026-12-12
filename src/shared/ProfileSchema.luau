@@ -24,9 +24,9 @@ Schema.integer = integer
 -- Match Tips (MatchTips.luau) save the same way, one tick per tip shown; they can be saved from any room.
 Schema.TIPS = table.freeze({ tipFfa = true, tipTeam = true, tipControl = true, tipDesk = true, tipFold = true, tipFolded = true,
 	tipWall = true, tipEdge = true, tipLift = true, tipVote = true, tipTally = true, tipFirstVisit = true,
-	tipEnemy = true, tipFan = true, tipRefill = true }) -- tipTally: the report card's tally help (TallyHelp) -- tipFirstVisit: the first visit's arrows were followed to LAUNCH (FirstVisit) -- tipEnemy/tipFan/tipRefill: the in-flight hints, saved once done (MatchTips) -- tipLift: replaced by them 2026-12-03 -- tipVote: retired 2026-10-23 (the vote card says it), kept so saves that have it stay valid
+	tipEnemy = true, tipFan = true, tipRefill = true, betaWelcome = true }) -- betaWelcome: the beta's welcome papers were read (client BetaWelcome; here because it saves from the main menu) -- tipTally: the report card's tally help (TallyHelp) -- tipFirstVisit: the first visit's arrows were followed to LAUNCH (FirstVisit) -- tipEnemy/tipFan/tipRefill: the in-flight hints, saved once done (MatchTips) -- tipLift: replaced by them 2026-12-03 -- tipVote: retired 2026-10-23 (the vote card says it), kept so saves that have it stay valid
 Schema.LESSONS = (function()
-	local all = { flight = true, combat = true, hangar = true, rangeNotes = true, firstFold = true, welcomeChest = true, betaWelcome = true } -- betaWelcome: the beta's welcome papers were read (client BetaWelcome) -- rangeNotes: the Range's first-visit notes were seen -- firstFold: the first fold's Paper gift was paid (ProfileService firstFoldGift) -- welcomeChest: the welcome chest was given, or the save was past its first match when it came in (ProfileService welcomeChest)
+	local all = { flight = true, combat = true, hangar = true, rangeNotes = true, firstFold = true, welcomeChest = true } -- rangeNotes: the Range's first-visit notes were seen -- firstFold: the first fold's Paper gift was paid (ProfileService firstFoldGift) -- welcomeChest: the welcome chest was given, or the save was past its first match when it came in (ProfileService welcomeChest)
 	for tip in Schema.TIPS do all[tip] = true end
 	return table.freeze(all)
 end)()

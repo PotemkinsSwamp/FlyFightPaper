@@ -36,6 +36,7 @@
           "EquipmentParts": {
             "$path": "assets/models/equipment/equipment.rbxmx"
           },
+          "TimeCapsule": { "$path": "assets/models/capsule/time-capsule.rbxmx" },
           "SpeedBolt": {
             "$path": "assets/models/toys/speed-bolt/speed-bolt.rbxmx"
           },

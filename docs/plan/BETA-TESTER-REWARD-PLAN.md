@@ -246,8 +246,13 @@ matches.
 
 **Built (2026-12-12):** the goals, their save and the count, 945 of 945 unit tests; the goal note on the main menu
 (the yellow reward note: "Time capsule: 5 of 8 done!", the goal, where to see the rest; seen in Play). To try it in
-Studio: Dev > Time capsule > "Next goal done", "All goals done", "Start over". **Not built yet:** the welcome, the
-goals on the hangar's Secret page, the box in the desk's hangar, the badge.
+Studio: Dev > Time capsule > "Next goal done", "All goals done", "Start over". **The welcome is built** (`src/client/BetaWelcome.luau`; Dev > Time
+capsule > "Beta welcome"): two notebook sheets over the dimmed menu, the letter and the capsule's list with a taped
+photo of the real box (the model, now in both project files as `Assets.TimeCapsule`), goals already done ticked, one
+"Got it" button; a real save shows it once (`betaWelcome`), before the first-visit arrow. Seen in Play at PC size
+and at a phone's size (it fills the width there and scrolls down to the button). Claude's calls for Alan's look: both
+sheets are the same notebook picture; the letter's words are a little bigger than the list's so both sheets are
+full. **Not built yet:** the goals on the hangar's Secret page, the box in the desk's hangar, the badge.
 
 ## The beta welcome, draft 2 (2026-12-12; Alan: draft 1 "works", with the name and the reset line added)
 Shown once, on a beta player's first visit, before the menu. Two papers and one button.
