@@ -7,6 +7,7 @@ import struct
 
 from room import room, SEATS
 from projects import projects
+from decor import dress
 from parts import *
 from habitat import tubes, EXITS
 from layout import *
@@ -154,6 +155,11 @@ def fog_runtime(root,package):
          '  if LabFog.step(self,p,dt,state) then continue end')
     hook('LocalScript','Bootstrap','Camera.start(function() return plane end)',
          'require(Root.Shared.LabFog).watch(function() return plane end)')
+    # One shared epoch per match, including late joins and respawns.
+    hook('ModuleScript','RoundRuntime','assert(self.engine:startRound(mode or "FFA"))',
+         ' workspace.Arena:SetAttribute("LabStart",workspace:GetServerTimeNow())')
+    hook('ModuleScript','RoundRuntime','self.flight:setSafe(true);self.combat.enabled=false;self.bots.enabled=false',
+         ' workspace.Arena:SetAttribute("LabStart",nil)')
 
 
 def attributes(ws):
@@ -169,6 +175,7 @@ def model(root):
     for k in ['null','nil']: ET.SubElement(asset,'External').text=k
     m=Parts(asset)
     room(m)
+    dress(m)
     projects(m)
     with m.raised(RISE):
         volcano(m)

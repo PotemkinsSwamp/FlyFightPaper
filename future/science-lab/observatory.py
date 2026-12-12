@@ -60,13 +60,14 @@ def arch(p,center,angle,w,h,door=False):
 
 def gallery(p):
     x,_,z=ORIGIN
-    p.disc('Fluted gallery',x,90,z,92,7,CUT,solid=True)
-    for h in (90,96.18):p.disc('Card facing',x,h,z,93,.82,PAPER)
+    # One exposed surface per side. Keep the core and corrugation inside the skins.
+    p.disc('Fluted gallery',x,91,z,92,5,CUT,solid=True)
+    for h in (90,96):p.disc('Card facing',x,h,z,93,1,PAPER,solid=True)
     def point(t,r,y):
         return ORIGIN+yaw(t)@V((0,y,r))
     for j in range(112):
-        p.bar('View deck flute',point(tau*j/112,92.54,91 if j%2 else 96),
-              point(tau*(j+1)/112,92.54,96 if j%2 else 91),.94,PAPER,round=True)
+        p.bar('View deck flute',point(tau*j/112,92.54,91.28 if j%2 else 95.72),
+              point(tau*(j+1)/112,92.54,95.72 if j%2 else 91.28),.94,PAPER,round=True)
     n=12
     for j in range(n):
         t=(j+.46)*tau/n

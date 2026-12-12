@@ -51,9 +51,17 @@ def pot(p,x,y,z,r,planted=True):
     p.disc('Potting soil',x,y+2.08*r,z,r*.81,.07*r,SOIL)
     if planted:
         for j in range(4):
-            p.draw('Sprout',(x+cos(j*1.57)*r*.4,y+2.76*r,z+sin(j*1.57)*r*.4),
-                   (r*.79,r*2.6,r*.84),[LEAF,STEM,'72AC27','B2D333'][j],
-                   yaw(-j*pi/2)@roll(-.58),0)
+            spike(p,V((x,y+2.08*r,z)),yaw(-j*1.57)@roll(-.34-j*.17),
+                  r*(1.72+j*.19),r*1.2,.9,[LEAF,STEM,'72AC27','B2D333'][j],'Seedling')
+
+
+def frond(p,start,r,length,tone):
+    # A broad folded blade with a lighter central vein. Each half tapers
+    # toward the stem as well as the tip, like the pressed leaves in the study.
+    middle=start+r@(0,length*.48,0)
+    for j in (-1,1):
+        spike(p,middle,r@roll((j+1)*pi/2),length*.53,length*.54,1.45,tone,'Folded blade')
+    p.bar('Midrib',start,r@(0,length*.95,0)+start,1.25,'B5CC41',round=True)
 
 
 def garden(p):
@@ -83,17 +91,29 @@ def garden(p):
                 box('Corner key',(s*106,y,z),(11 if y!=20.5 else 9,10,11),CREAM)
     for x in range(-50,51,10):
         box('Plank',(x,24.5,-4),(9.67,.7,114),'B47C42' if x%20 else 'B98247')
-    # A collection of tropical leaves rises behind the small nursery pots.
-    for x,z,h in [(-45,-34,135),(11,-43,103),(47,-29,124),(-53,13,81),(53,8,74)]:
+    # Two growing benches frame a narrow walk back to a propagation shelf.
+    for side in (-1,1):
+        x=side*39
+        box('Nursery bench',(x,53,-.5),(28,4,84),'A95E2F')
+        box('Apron',(x,49,40),(28,5,3),'864628')
+        box('Lower shelf',(x,34,-.5),(26,2,81),'D38643')
+        for a in (x-11,x+11):
+            for z in (-39,38):box('Oak leg',(a,39,z),(4,28,4),'81401D')
+        for z in (-30,-10,10,31):pot(p,x,55,z,7)
+        for z in (-18,20,32):pot(p,x,35,z,4,False)
+    box('Potting shelf',(0,73,-50),(66,4,19),'B97736')
+    for x in (-26,26):box('Post',(x,49,-50),(4,48,7),'754022')
+    for x in (-21,-7,7,21):pot(p,x,75,-50,5)
+    for x,z,h in [(-49,-49,139),(4,-29,138),(49,-49,123),(-60,12,98),(60,8,104)]:
         pot(p,x,25,z,10,False)
         p.bar('Stalk',(x,43,z),(x,h,z),3.2,STEM,round=True)
-        for i in range(9):
+        for i in range(7):
             r=yaw(i*2.4)@roll(.65+(i%3)*.26)
             start=V((x,48+(h-48)*i/9,z))
-            l=30-(i%4)*3
+            l=min(24 if abs(x)>45 else 43,24+i*3)
+            if z<-40:r=yaw(-1.5+i*.51)@roll(-.85)@yaw(pi/2)
             tone=['789D29','4D8026','83B527','497A1D','94C22C'][i%5]
-            box('Leaf',start+r@(0,l*.43,0),(11,l,4.5),tone,r,0)
-            spike(p,start+r@(0,l*.49,0),r,l*.65,10,1,tone,'Leaf tip')
+            frond(p,start,r,l,tone)
     # Glazing, wall bars, sloping panes and their purlins.
     for s in (-1,1):
         for x,h in [(110,111),(61,147)]:
@@ -143,8 +163,7 @@ def garden(p):
         pot(p,s*86,54,0,8,False)
         for j in range(7):
             rot=yaw(j*2.4)@roll(.83)
-            box('Canopy leaf',V((s*86,68+j*6,4))+rot@(0,10,0),(10,27,6),
-                LEAF if j%2 else STEM,rot,0)
+            frond(p,V((s*86,68+j*5,4)),rot,26,LEAF if j%2 else STEM)
         sunflower(p,s,1 if s<0 else .60)
     for z in (-63,55):
         box('King post',(0,202,z),(5,70,5),TEAL)

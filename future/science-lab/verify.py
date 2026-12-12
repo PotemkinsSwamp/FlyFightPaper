@@ -31,7 +31,40 @@ def audit_support(m):
     assert n==34
     print('16 hangars, 16 cardboard strips, 2 fans supported')
 
+def audit_exhibits(m):
+    # Check the actual disc faces, including painted layers. A core with the
+    # same top or bottom as a facing flickers as the camera changes angle.
+    def label(obj):return obj.findtext('Properties/string[@name="Name"]')
+    def vec(obj,key):
+        return np.array([float(obj.findtext(f'Properties/*[@name="{key}"]/{a}')) for a in 'XYZ'])
+    gallery=[]
+    kits=0
+    for group in m.arena.findall('Item'):
+        if label(group)=='Sky observatory':
+            for obj in group.findall('Item'):
+                if label(obj) in ('Card facing','Fluted gallery'):
+                    h=vec(obj,'size')[0]
+                    y=vec(obj,'CFrame')[1]-TABLE
+                    gallery.append((y-h/2,y+h/2))
+        elif label(group).startswith('Desk kit '):
+            kits+=1
+            for obj in group.findall('Item'):
+                pos=vec(obj,'CFrame')
+                size=vec(obj,'size')
+                # Project the rotated box onto the worktop. Preserve the strip
+                # between hangars and clear the inset sink.
+                pose=obj.find('Properties/CoordinateFrame')
+                axes=np.array([float(v.text) for v in pose][3:]).reshape(3,3)
+                half=abs(axes)@size/2
+                assert min(abs(pos[0]-x) for x in (-900,0,900))+half[0]<50
+                dz=abs(abs(pos[2])-1000)
+                assert dz+half[2]<114 and dz-half[2]>39,(pos,half)
+    assert sorted(gallery)==[(90,91),(91,96),(96,97)],gallery
+    assert kits==12
+
+
 def check(m):
+    audit_exhibits(m)
     audit_support(m)
     names,centers,extents,axes=zip(*m.solids)
     centers,axes=np.array(centers),np.array(axes)

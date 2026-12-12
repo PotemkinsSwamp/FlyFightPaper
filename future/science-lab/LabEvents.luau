@@ -40,12 +40,14 @@ end
 
 local Lines=require(script.Parent.Lines)
 Lines.ways.labMeteor={"{v} got caught in the eruption"}
-local WARN,COUNT,INTERVAL,PERIOD=4,225,.11,82
+Lines.ways.labGush={"{v} got soaked by the fountain"}
+local WARN,COUNT,INTERVAL=4,1080,1/18
 local PACE=1.55
 local DURATION=WARN+COUNT*INTERVAL
 local HALF_G=57*PACE^2
 local WARNING="Volcano! Dodge the falling rocks!"
 local arena,vent,rock,params,probe
+local mistLevel
 local sweep=RaycastParams.new()
 sweep.FilterType=Enum.RaycastFilterType.Include
 local overlap=OverlapParams.new()
@@ -64,8 +66,10 @@ local function pattern(start)
     for i=1,COUNT do
         -- Change direction between throws so successive shots spread over the lab.
         local a=phase+i*2.4+rand:NextNumber(-.42,.42)
-        local speed=rand:NextNumber(78,222)
-        local rise=rand:NextNumber(204,292)
+        -- Low, wide arcs cross the bench lanes. High arcs still reach the ceiling route.
+        local low=i%3~=0
+        local speed=low and rand:NextNumber(125,304) or rand:NextNumber(90,241)
+        local rise=low and rand:NextNumber(95,192) or rand:NextNumber(204,292)
         list[i]={birth=start+WARN+(i-1)*INTERVAL,
             speed=Vector3.new(math.cos(a)*speed,rise,math.sin(a)*speed)*PACE,
             scale=rand:NextNumber(.8,1.38),spin=rand:NextNumber(-4,4)}
@@ -91,17 +95,89 @@ local function stopAt(s,top)
     return life
 end
 
+-- Keep the visible top and the damage region on the same clock.
+local jets={
+    {tower="Beaker tower",lip="Beaded lip",surface="Meniscus",offset=12,period=31,height=165,radius=32,
+        tint=Color3.fromRGB(156,224,22),foam=Color3.fromRGB(245,255,152)},
+    {tower="Flask tower",lip="Flare",surface="Surface",offset=24,period=37,height=208,radius=23,
+        tint=Color3.fromRGB(7,174,218),foam=Color3.fromRGB(159,255,253)}
+}
+local function spout(j,round,now)
+    local age=now-round-j.offset
+    local turn=math.floor(age/j.period)
+    local t=age-turn*j.period
+    if t>j.period-1.3 then t-=j.period turn+=1 end
+    local pressure=math.clamp(math.min(t/.31,(2.65-t)/.48),0,1)
+    return round+j.offset+turn*j.period,t,pressure*j.height*(.94+.06*math.sin(14*t))
+end
+
+local function catches(p,origin,height,radius)
+    local a=(p.lastCFrame or p.body.CFrame).Position-origin
+    local d=p.body.Position-origin-a
+    local low,high=0,1
+    if math.abs(d.Y)<.0001 then
+        if a.Y<0 or a.Y>height then return false end
+    else
+        local u,v=-a.Y/d.Y,(height-a.Y)/d.Y
+        low,high=math.max(0,math.min(u,v)),math.min(1,math.max(u,v))
+        if low>high then return false end
+    end
+    local t=math.clamp(-(a.X*d.X+a.Z*d.Z)/math.max(1e-6,d.X*d.X+d.Z*d.Z),low,high)
+    return (a.X+d.X*t)^2+(a.Z+d.Z*t)^2<=radius^2
+end
+
+local function splash(flight,p,now,round)
+    for _,j in jets do
+        local stamp,_,height=spout(j,round,now)
+        if height>0 and (not p.labSplashes or p.labSplashes[j]~=stamp)
+            and catches(p,j.origin,height,j.radius) then
+            p.labSplashes=p.labSplashes or {}
+            p.labSplashes[j]=stamp
+            local m=p.model
+            local full=m:GetAttribute("OriginalHealth") or p.stats.health
+            flight:damage(p,full/3,"collision",true,{kind="labGush",part=j.tower})
+            if m:GetAttribute("State")=="DESTROYED" then return true end
+            p.liftDrain=0
+            m:SetAttribute("Lift",m:GetAttribute("LiftMax") or p.stats.lift)
+            m:SetAttribute("Knock",Vector3.yAxis*math.min(132,p.stats.speed*.77))
+            m:SetAttribute("KnockUntil",now+.62)
+            m:SetAttribute("Message","Lab splash! Lift refilled")
+            p.splashNoteUntil=now+1.65
+        end
+    end
+    return false
+end
+
+-- Stop times roll through a small buffer. The slot holds the shot index so
+-- a late client cannot display another rock's impact as this one's.
+local function slot(i) return "Stop"..(i%128) end
+local function record(i,life)
+    rock:SetAttribute(slot(i),Vector2.new(i,life))
+end
+local function stormAt(now,round)
+    if round then
+        for _,at in {60,300} do
+            local start=round+at-WARN
+            if now>=start and now<start+DURATION+6 then return start end
+        end
+    end
+    return nil
+end
 local function serverTick(now)
-    local start=arena:GetAttribute("EruptionAt")
+    local start=stormAt(now,arena:GetAttribute("LabStart"))
     if start~=epoch then
         epoch=start
+        arena:SetAttribute("EruptionAt",start)
         stoneList=start and pattern(start) or {}
     end
-    if not epoch or now<epoch or now>epoch+DURATION then return end
-    for i,s in stoneList do
-        if not s.life and now>=s.birth-.6 then
-            s.life=stopAt(s,arena:GetAttribute("MistLevel"))
-            rock:SetAttribute("Stop"..i,s.life)
+    if not epoch then return end
+    local elapsed=now-epoch-WARN
+    local last=math.min(COUNT,1+math.floor((elapsed+.6)/INTERVAL))
+    for i=math.max(1,math.floor((elapsed-4.5)/INTERVAL)),last do
+        local s=stoneList[i]
+        if not s.life then
+            s.life=stopAt(s,mistLevel)
+            record(i,s.life)
         end
     end
 end
@@ -137,19 +213,18 @@ local function near(s,age,dt,p)
 end
 
 function Events.step(flight,p,dt,state,top,insideTube)
-    if not rock then return false end
-    if flight.safe then
-        if arena:GetAttribute("EruptionAt") then arena:SetAttribute("EruptionAt",nil) end
-        return false
-    end
+    if not rock or flight.safe then return false end
     if state~="FLYING" or p.held or p.drill or p.pin or p.gentle or dt<=0 then return false end
     local now=workspace:GetServerTimeNow()
-    local start=arena:GetAttribute("EruptionAt")
-    if not start or now-start>=PERIOD then
-        start=now+(start and 0 or 1)
-        arena:SetAttribute("MistLevel",top)
-        arena:SetAttribute("EruptionAt",start)
+    local round=arena:GetAttribute("LabStart")
+    if not round then return false end
+    if p.splashNoteUntil and now>=p.splashNoteUntil then
+        p.splashNoteUntil=nil
+        if p.model:GetAttribute("Message")=="Lab splash! Lift refilled" then p.model:SetAttribute("Message","") end
     end
+    if not insideTube and splash(flight,p,now,round) then return true end
+    local start=arena:GetAttribute("EruptionAt")
+    if not start then return false end
     local age=now-start
     if age>=WARN and p.model:GetAttribute("Message")==WARNING then
         p.model:SetAttribute("Message","")
@@ -168,7 +243,7 @@ function Events.step(flight,p,dt,state,top,insideTube)
             local lost=flight:damage(p,p.model:GetAttribute("Health"),"collision",false,{kind="labMeteor"})
             if lost>0 then
                 s.hit=true
-                rock:SetAttribute("Stop"..i,t)
+                record(i,math.min(t,s.life))
                 return p.model:GetAttribute("State")=="DESTROYED"
             end
         end
@@ -199,6 +274,94 @@ local function emitter(host,name,color,finish,size,alpha,speed,life,spread,gravi
     e.SpreadAngle=Vector2.new(spread,spread)
     e.Parent=host
     return e
+end
+
+local function fountains()
+    local bubble=arena["Beaker tower"]:WaitForChild("Glass bubble")
+    for _,j in jets do
+        local function pin()
+            local a=Instance.new("Attachment")
+            a.Parent=j.host
+            a.WorldPosition=j.origin
+            return a
+        end
+        j.base=pin()
+        -- Raise the liquid through the glass and slightly above the lip, then
+        -- fall back to the actual liquid surface as the pressure subsides.
+        local surface=arena[j.tower]:WaitForChild(j.surface)
+        j.fill=surface:Clone()
+        j.fill.Name="Rising solution"
+        j.fill.Color=j.tint
+        j.fill.Transparency=1
+        j.fill.Parent=j.host
+        j.level=surface.Position
+        j.bore=j.host.Size.Y*.76
+        j.foamRing=emitter(j.base,"Fizz",j.foam,Color3.new(1,1,1),envelope(4,10,8,2),
+            envelope(.36,.1,.4,1),55,.68,42,-114,.16)
+        j.columns={}
+        for k=1,9 do
+            local a=k*2.4
+            local side=Vector3.new(math.cos(a),0,math.sin(a))
+            local bottom,tip=pin(),pin()
+            bottom.WorldPosition=j.origin+side*(k==1 and 0 or j.radius*.54)
+            local b=Instance.new("Beam")
+            b.Attachment0=bottom
+            b.Attachment1=tip
+            b.FaceCamera=true
+            b.Segments=12
+            b.Width0=j.radius*(k==1 and 1.25 or .49)
+            b.Width1=j.radius*(k==1 and .8 or .12)
+            b.Color=ColorSequence.new(k%3==0 and j.foam or j.tint,j.foam)
+            b.Transparency=envelope(.12,.06,.19,1)
+            b.LightEmission=.18
+            b.Enabled=false
+            b.Parent=bottom
+            j.columns[k]={beam=b,side=side,tip=tip}
+        end
+        j.drops={}
+        for k=1,46 do
+            local v=bubble:Clone()
+            v.Name="Spray"
+            v.Color=k%3==0 and j.foam or j.tint
+            v.Transparency=1
+            v.Size=Vector3.one*(2+(k*7)%7)
+            v.Parent=j.host
+            j.drops[k]=v
+        end
+    end
+    Run.PreRender:Connect(function()
+        local round=arena:GetAttribute("LabStart")
+        local now=workspace:GetServerTimeNow()
+        for _,j in jets do
+            local _,t,h=spout(j,round or now,now)
+            local active=round and t>=-1.3 and t<2.65
+            if not active and not j.running then continue end
+            j.running=active
+            local fraction=active and math.clamp(math.min((t+1.3)/1.1,(2.65-t)/.38),0,1) or 0
+            local depth=(j.origin.Y-j.level.Y+3)*fraction
+            j.fill.Transparency=depth>.1 and .12 or 1
+            j.fill.Size=Vector3.new(math.max(.1,depth),j.bore,j.bore)
+            j.fill.Position=j.level+Vector3.yAxis*(depth*.5)
+            j.foamRing.Rate=active and (t<0 and 52 or 94) or 0
+            for k,column in j.columns do
+                column.beam.Enabled=h>0
+                if h>0 then
+                    local spread=k==1 and 0 or j.radius*(.82+.42*math.sin(t*6+k))
+                    column.tip.WorldPosition=j.origin+column.side*spread+
+                        Vector3.yAxis*h*(k==1 and 1 or .83+.14*math.sin(t*10+k*3))
+                end
+            end
+            for k,drop in j.drops do
+                drop.Transparency=active and .09 or 1
+                if not active then continue end
+                local a=k*2.4
+                local u=(now*(.81+(k%5)*.09)+k*.618)%1
+                local r=j.radius*(.12+.55*(k%7)/7+u*(h>0 and 1.34 or .22))
+                local peak=h>0 and h*(.75+(k%9)*.036) or 5+(k%9)
+                drop.Position=j.origin+Vector3.new(r*math.cos(a),4*u*(1-u)*peak,r*math.sin(a))
+            end
+        end
+    end)
 end
 
 local function visuals(pool)
@@ -268,6 +431,7 @@ local function visuals(pool)
         s.model=nil
     end
     local start,shots=nil,{}
+    local first=1
     local sleeping=true
     Run.PreRender:Connect(function()
         local at=arena:GetAttribute("EruptionAt")
@@ -275,6 +439,7 @@ local function visuals(pool)
             sleeping=false
             for _,s in shots do release(s) end
             start=at
+            first=1
             shots=start and pattern(start) or {}
         end
         local now=workspace:GetServerTimeNow()
@@ -295,12 +460,18 @@ local function visuals(pool)
         tint.TintColor=rgb(255,255,255):Lerp(rgb(255,216,191),hot)
         tint.Contrast=hot*.09
         if elapsed<WARN then return end
-        for i,s in shots do
+        local last=math.min(#shots,1+math.floor((elapsed-WARN)/INTERVAL))
+        while first<last-math.ceil(5.5/INTERVAL) do
+            release(shots[first])
+            first+=1
+        end
+        for i=first,last do
+            local s=shots[i]
             local t=now-s.birth
-            if t<0 then break end
             if sleeping or s.done then continue end
-            local life=rock:GetAttribute("Stop"..i)
-            if not life then continue end
+            local value=rock:GetAttribute(slot(i))
+            if not value or value.X~=i then continue end
+            local life=value.Y
             if t<life then
                 if not s.model then spawnStone(s) end
                 s.model:PivotTo(CFrame.new(point(s,t))*CFrame.Angles(t*s.spin,t*3,t*2))
@@ -321,6 +492,10 @@ local function visuals(pool)
 end
 function Events.start()
     arena=workspace:WaitForChild("Arena")
+    if not client then
+        local airways=arena:WaitForChild("Dry ice"):WaitForChild("Airways")
+        mistLevel=game:GetService("HttpService"):JSONDecode(airways.Value).top
+    end
     task.spawn(cradle,arena)
     local pool=arena:WaitForChild("Volcano"):WaitForChild("Lava pool")
     vent=pool.Position+Vector3.yAxis*43
@@ -328,8 +503,13 @@ function Events.start()
     params.FilterType=Enum.RaycastFilterType.Include
     params.FilterDescendantsInstances={arena}
     params.RespectCanCollide=true
+    for _,j in jets do
+        j.host=arena:WaitForChild(j.tower):WaitForChild(j.lip)
+        j.origin=j.host.Position+Vector3.yAxis*(j.host.Size.X/2)
+    end
     rock=arena:WaitForChild("Eruption kit")
     if client then
+        fountains()
         visuals(pool)
     else
         probe=rock.Core:Clone()

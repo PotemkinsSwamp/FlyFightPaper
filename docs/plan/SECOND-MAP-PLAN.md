@@ -13,6 +13,15 @@ Alan then asked for the [science fair room, planet motion and weather](../decisi
 
 Alan approved the [four exhibit sheets and revised meteor rules](../decisions/2026-12-12-lab-models.md). The [latest Play check](../playtests/2026-12-12-lab-models.md) covers the rebuilt projects, the original classroom door and full damage on contact.
 
+## Volcano announcement for a later map update
+
+Alan wants an animated warning for everyone before the crater opens. This is planned work. The local trial still uses the short flight message.
+
+- Trigger once per eruption from the shared round clock. Use the four warning seconds before each burst. The [lab rules](../../future/science-lab/README.md) own the schedule.
+- Animate a small paper volcano opening on a classroom notice above the flight view. Show "Volcano erupting!" and the seconds remaining. Keep the aiming point, plane, controls and lift gauge clear. Fold the notice away as the first rocks leave.
+- Include players at desks, pilots, spectators and anyone refolding. A late join during the warning sees only the seconds left. Rejoining during active weather must not replay the countdown. Clear the notice at round end.
+- Check both warnings in an eight-minute match, including a phone, a late join and a fold during the countdown. Check reduced motion with a still notice. Verify no notices in the first classroom.
+
 ## What the player sees
 The concept picture is `.planning/second-map/lab-room-b.png` (Alan, 2026-12-05: "a good starting point", like the
 town's concept was; the map won't look exactly like it). Its look (soft sunny render, Roblox avatars, paper planes)
