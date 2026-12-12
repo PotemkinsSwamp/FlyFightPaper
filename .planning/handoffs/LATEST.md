@@ -1,6 +1,6 @@
 # Latest FlyFightPaper handoffs
 
-★ START HERE for the [isolated lab](handoff-2026-12-12-second-map-lane-science-lab-flight-test.md). Local FlightTest only, ready for Alan's hand-steered tube check. Keep this branch out of First Fold.
+★ START HERE for the [raised lab and fog](handoff-2026-12-12-second-map-lane-lab-fog.md). Local FlightTest only. No desktop control. Keep this branch out of First Fold.
 
 ★ START HERE for [matching 3D prints](handoff-2026-12-09-2044-matching-prints.md). Temporary comparison open in Play for Alan. No new place save by Codex.
 
