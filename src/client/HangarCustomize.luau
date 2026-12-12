@@ -188,7 +188,12 @@ local function lookCards(content, ctx)
 		local locked = not ownsLook(ctx, item.id)
 		card.ImageColor3 = locked and row.tint:Lerp(LOCKED_TINT, 0.64) or row.tint
 		local matching = slot == "trail" and not item.sold and bundledWith(item.id)
-		local status = worn and "Wearing" or state.tryLook == item and (slot == "trail" and "Preview" or "Trying it on") or ownsLook(ctx, item.id) and "Owned"
+		-- The hidden Secret's card carries the time capsule's count, so the page shows progress before the card is picked
+		-- (Alan 2026-12-12: after "All goals done" the Secret group looked the same); picking it shows the goals.
+		local capsule = hidden(ctx, item) and ctx.profile and ctx.profile.capsule
+		local _, goalsDone = Capsule.progress(capsule or nil)
+		local status = hidden(ctx, item) and (Capsule.earned(capsule or nil) and "Earned! Opens at release" or goalsDone .. " of " .. #Capsule.GOALS .. " goals done")
+			or worn and "Wearing" or state.tryLook == item and (slot == "trail" and "Preview" or "Trying it on") or ownsLook(ctx, item.id) and "Owned"
 			or item.pendingSkin and ("Soon with " .. item.pendingSkin) or matching and "Comes with " .. matching.name
 			or item.tier == "secret" and "Secret" or "In chests"
 		if locked then padlock(ctx.ui, card, 26, 74, 27) end
