@@ -1,0 +1,78 @@
+"""Export the Update 1 preview beside this checkout. No place or upload APIs."""
+from pathlib import Path
+from itertools import count
+import xml.etree.ElementTree as ET
+import shutil
+import json
+import math
+import argparse
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+OUT = REPO.parent / "Vault"
+assert (REPO.parent.name, REPO.name)==("update-one","FlyFightPaper")
+OUT.mkdir(exist_ok=True)
+parser=argparse.ArgumentParser()
+parser.add_argument("--stage",action="store_true",help="Check the export while the trial is open")
+place = OUT / ("staged.rbxlx" if parser.parse_args().stage else "UpdateOne-Profile.rbxlx")
+assert not place.with_suffix(".rbxlx.lock").exists(), "Close only the vault preview before rebuilding"
+root=ET.Element("roblox", version="4")
+ids=count(1)
+for label in ("null","nil"): ET.SubElement(root,"External").text=label
+
+def node(parent,kind,name):
+    obj=ET.SubElement(parent,"Item",{"class":kind,"referent":f"V{next(ids)}"})
+    props=ET.SubElement(obj,"Properties")
+    ET.SubElement(props,"string",name="Name").text=name
+    return obj
+
+def script(parent,source,kind="ModuleScript"):
+    name=source.name.split(".")[0]
+    code=source.read_text(encoding="utf-8")
+    if name=="ProfileCard":
+        # Give the sandbox card an explicit balance and rank. It must never
+        # read a real account or need a change to beta profile attributes.
+        for old,new in [('player:GetAttribute("Paper")','profile.paper'),
+                        ('player:GetAttribute("Prestige")','profile.prestige'),
+                        ('Everything unlocked!', 'All level requirements met')]:
+            assert code.count(old)==1
+            code=code.replace(old,new)
+    obj=node(parent,kind,name)
+    ET.SubElement(obj.find("Properties"),"ProtectedString",name="Source").text=code
+
+def modules(parent,folder,names):
+    for name in names.split():
+        script(parent,REPO/"src"/folder/(name+".luau"))
+
+first=node(node(root,"ReplicatedFirst","ReplicatedFirst"),"Folder","FlyFightPaper")
+modules(first,"first","UIAssets UISheets BoardPlate")
+rs=node(node(root,"ReplicatedStorage","ReplicatedStorage"),"Folder","FlyFightPaper")
+modules(node(rs,"Folder","Generated"),"generated","JSONTypes Gameplay Catalog Economy")
+modules(node(rs,"Folder","Shared"),"shared","FlightRules CombatRules EconomyRules Catalog UIAssets Ranks")
+trial=node(rs,"Folder","Trial")
+for name in ("Progress","Samples","Checks"):
+    script(trial,HERE/(name+".luau"))
+server=node(root,"ServerScriptService","ServerScriptService")
+script(server,HERE/"Preview.server.luau","Script")
+player=node(root,"StarterPlayer","StarterPlayer")
+client=node(player,"StarterPlayerScripts","StarterPlayerScripts")
+modules(client,"client","PaperUI ProfileCard LevelBar ScreenFit")
+script(client,HERE/"ProfileView.luau")
+script(client,HERE/"Practice.client.luau","LocalScript")
+players=node(root,"Players","Players")
+ET.SubElement(players.find("Properties"),"bool",name="CharacterAutoLoads").text="false"
+for entry in root.iter("ProtectedString"):
+    for forbidden in ("DataStoreService","MarketplaceService","MessagingService","MemoryStoreService","HttpService:Post","AnalyticsService","TeleportService"):
+        assert forbidden not in entry.text,forbidden
+ET.ElementTree(root).write(place,encoding="utf-8")
+package=OUT/"Profile"
+package.mkdir(exist_ok=True)
+for file in ("Progress.luau","ProfileView.luau","README.md"):
+    if (HERE/file).is_file(): shutil.copyfile(HERE/file,package/file)
+economy=json.loads((REPO/"config/economy.json").read_text(encoding="utf-8"))
+levels=[dict(n=n,xp=economy["xp_next_level_base"]+math.floor(economy["xp_next_level_step"]*(n-2)**economy["xp_next_level_power"]),
+             gap=29<=n<=39 or 41<=n<=50) for n in range(2,economy["level_cap"]+1)]
+assert len(levels)==49 and sum(row["xp"] for row in levels)==153928, "Review planner groups against the changed curve"
+template=(HERE/"RewardPlan.html").read_text(encoding="utf-8")
+(OUT/"RewardPlan.html").write_text(template.replace("__LEVELS__",json.dumps(levels)),encoding="utf-8")
+print(place, len(list(root.iter("ProtectedString"))),"isolated scripts")

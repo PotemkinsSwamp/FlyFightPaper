@@ -1,0 +1,24 @@
+# Update 1 vault | pilot progress
+
+Local Studio experiment. Run **Play** in UpdateOne-Profile.rbxlx. The sample starts at level 9. Play a sample match to cross two level boundaries, or jump to level 50 and hold the green button for two seconds. Compare the equipment notes, then play one more sample match to reach level 5 again. Reset restores the sample. Stopping Play discards everything.
+
+## What is isolated
+
+The export is an independent place. There is no place loader, Studio sync, shop call, account save, badge, receipt handler, combat or live match code. It uses the player's Roblox display name and portrait on the sample ID. All numbers and purchase records are synthetic. The local server checks for Studio and place ID zero. Never publish this test place. Run it from the local file.
+
+## Rebuild
+
+From the isolated checkout in update-one/FlyFightPaper run `python -B future/update-one/build.py` while the preview is closed. The sibling Vault folder receives the playable place, RewardPlan.html and the integration pieces in Profile. The optional --stage switch produces staged.rbxlx for comparison while testing. It leaves the open preview alone. Open RewardPlan.html in a browser to try a budget and mark chest levels. It has no connection to Studio. The template in this folder needs the build step.
+
+## What can move later
+
+- Progress.luau owns the new rules. It reads the existing EconomyRules, Catalog and level curve. Feed the server an ordered, validated match settlement with a per-player sequence cursor. A fresh level is counted once per climb. Supply an approved level table only after tuning. With no plan there are no payouts. The fixture in Checks.luau exercises rounding-free integer Paper and chest credits, including multi-level jumps and replays. Fixture numbers are not design choices.
+- ProfileView.luau builds the three pages from existing 2D pieces. The quick ID receives the sample's Paper and Prestige fields through two isolated substitutions in build.py. A third adjusts the cap message. In a release use a real read-only profile snapshot and the existing main menu return flow, replace the planner with approved player-facing rewards, and exclude all practice controls.
+- Exclude Practice.client.luau, Preview.server.luau, Samples.luau and Checks.luau from a release. Checks run before the preview endpoint starts. The server chooses each practice result, checks the revision and enforces a two-second Prestige hold. Sample rounds are shortcuts, not a flight simulator.
+
+## Integration decisions still needed
+
+1. Store the extra totals from Update 1 forward. Preserve real existing counters and label their start dates. Do not invent historical per-match details from analytics. Map trusted scored rounds to the six requested stats plus deaths, wins, podium finishes and best results. Add settled XP and Paper exactly once. During production integration process every source of XP, including late bonuses, through the reward cursor in the same save transaction.
+2. Preserve proof of Robux purchases separately from the equipped set. Earlier purchases remain usable. Later purchases unlock again at their level without another purchase. Revalidate saved builds after restoring exempt gear. Audit old receipt coverage first. Never infer payment source from mere ownership. Show the new rule at purchase before enabling Prestige. The skip-only purchase path needs a separate review.
+3. Use the actual profile writer, pending-refold check and menu-only server gate. Use a bounded migration and a persistent settlement journal to prevent duplicates on reconnect. Map earned chest entitlements to the approved opening flow. Check every device, party flow, reconnect and multiple players before release. The badge stars and existing calendar ladder are previewed. Rank-exclusive prizes, budgets, chest tiers and whether rewards repeat after each Prestige remain open.
+4. Keep the other Update 1 ideas separate. The beta roadmap lists the season pass, mastery, cosmetics, weekly and surprise events, fold-card looks, the winners' emote link and a later group move. Recheck current beta coverage before starting any of them. The lab and weather have their own checkout.
