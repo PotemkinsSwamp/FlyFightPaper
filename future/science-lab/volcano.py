@@ -154,3 +154,16 @@ def volcano(m):
                        (size[0]*.91,size[1]*.47,size[2]*.56),
                        'FF6713' if h>192 else 'FB490B',rot,shape=0,solid=False)
             last,prev=p,r
+
+    # A reusable clinker, stored out of sight beneath the pool. All animation
+    # and emission use the location of the actual crater in the exported map.
+    from north import roll,pitch
+    m.group('Eruption kit')
+    c=V([0,330,0])
+    m.part('Core',c,(23,23,23),'FF6D17',shape=0,solid=False,material=288)
+    for i in range(8):
+        rot=yaw(i*math.pi/2+(i//4)*.65)@pitch(.59 if i<4 else -.59)
+        m.part('Basalt',c+rot[:,2]*9,(13,12,7),['472732','622D29','372333'][i%3],
+               rot@roll(.23*i),solid=False)
+    for s in (-1,1):
+        m.part('Crust',c+V([0,s*10,0]),(11,6,13),'482336',yaw(s*.5),solid=False)

@@ -38,5 +38,6 @@ def dry_ice(m,ports):
     for a,b,f,g in m.paths:
         r=20 if min(a[1],b[1])>=71 and abs(a[2]-ports[5][1])<1 else 28
         data['runs'].append([*(round(float(t),3) for t in [*a,*b]),r])
+    data['tubeTop']=max(max(s[1],s[4])+s[6] for s in data['runs'])
     config=item(m.parent,'StringValue','Airways')
     prop(config.find('Properties'),'string','Value',json.dumps(data,separators=(',',':')))

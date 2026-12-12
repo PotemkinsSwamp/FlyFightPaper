@@ -22,6 +22,10 @@ Four extra project benches straddle the pipes on steel legs. The sky observatory
 
 The flat slate, periodic table and mist use the Roblox images in layout.py. The originals are in prints. The generated chart had incorrect cells. Its illustrated header sits above the 118 elements in chart.html, printed to chart.png. To change a print later, update its source and the corresponding image ID.
 
+## Eruption trial
+
+LabEvents starts a warning one second after the first plane reaches free flight. Four seconds later the crater throws 48 stones in a spread over 14 seconds. Subsequent warnings are 82 seconds apart while flying. The server calculates the first contact with the room using sphere casts, stopping intact meteors at the fog surface. A swept plane crossing counts even between frames. A hit costs 40% of full health with a short gap between hits. The tube interior, desk, launch and landing are exempt. Client effects reuse the clinker under the crater. The timing and damage are for this test only.
+
 ## Measurements
 
 The cage follows the second Tripo model, 280 by 125 at the base, with the top open. The old sketch had a deeper tray. The entrance is centered at X -450, Z 1000 in the rear bench gap. Turn toward the center of the lab on the way down. The cage has about 38 studs clear at the lip. The inner tube has 54 clear, Y 30 at the center, with the wall below the Y 138 fog line except at the mouths. The five other mouths face up at Y 146. The six risers meet the fog at Y 138. Frost behind the submerged plastic hides the room while the inner bands trace the turns. The underpasses are now in hazardous fog. Every climb has a 42-stud center radius. The loop corners have 140-stud radii except for two 118-stud bends around the southeast fork. The branch elbows have 126 and each fork gives a 106-stud turning radius in either direction.

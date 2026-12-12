@@ -53,7 +53,9 @@ function Fog.step(flight,p,dt,state)
     local map = load()
     if not map then return false end
     local pos = p.body.Position
-    if state~="FLYING" or p.held or p.drill or p.pin or flight.safe or pos.Y>=map.top or Fog.insideTube(pos) then
+    local sheltered=pos.Y<=map.tubeTop and Fog.insideTube(pos)
+    if Events.step(flight,p,dt,state,map.top,sheltered) then return true end
+    if state~="FLYING" or p.held or p.drill or p.pin or flight.safe or pos.Y>=map.top or sheltered then
         p.fogTime=nil
         return false
     end
