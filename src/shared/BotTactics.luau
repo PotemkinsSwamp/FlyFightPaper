@@ -39,4 +39,12 @@ function Tactics.shouldSteal(current, candidate, smart)
 	return candidate < current
 end
 
+-- Shot at: what a bot does about it (Alan 2026-12-12: good bots fight back; "run only when losing"). healthShare =
+-- its health left (0-1); runs and fights = this attacker's rolls (town_dive_chance, fight_back). "run": a street run
+-- away, only when hurt; "fight": turn on the attacker; "dodge": a dodge, then back to what it was doing.
+function Tactics.onShot(healthShare, runBelow, runs, fights)
+	if runs and healthShare < runBelow then return "run" end
+	return fights and "fight" or "dodge"
+end
+
 return Tactics

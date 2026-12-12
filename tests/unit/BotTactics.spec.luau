@@ -35,6 +35,18 @@ function Spec.run()
 		assert(Tactics.shouldSteal(.45,.3,false)) -- a poor pilot hops
 		assert(not Tactics.shouldSteal(.2,.3,false))
 	end)
+	test("shot at: a bot runs only when hurt, fights when its roll says so, else dodges; better bots fight more (Alan 2026-12-12)",function()
+		assert(Tactics.onShot(.9,.4,true,true)=="fight" and Tactics.onShot(.9,.4,true,false)=="dodge")
+		assert(Tactics.onShot(.3,.4,true,true)=="run" and Tactics.onShot(.3,.4,false,true)=="fight" and Tactics.onShot(.3,.4,false,false)=="dodge")
+		assert(Tactics.onShot(.4,.4,true,false)=="dodge") -- at the line is not under it
+		local previous
+		for _,tier in ipairs(ORDER) do
+			local chance=Config.bots.profiles[tier].fight_back
+			assert(chance>0 and chance<=1 and (not previous or chance>previous),tier)
+			previous=chance
+		end
+		assert(Config.bots.profiles.ace.fight_back>=.9 and Config.bots.profiles.rookie.fight_back<=.2)
+	end)
 	test("better bots fly tricks more often and more exactly, steal and judge switches better (Alan 2026-11-08)",function()
 		local previous
 		for _,tier in ipairs(ORDER) do

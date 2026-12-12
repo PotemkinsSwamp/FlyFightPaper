@@ -354,6 +354,7 @@ return JSONTypes.map({
     }),
     ["bots"] = JSONTypes.map({
         ["early_graduation_enabled"] = false,
+        ["fight_comment"] = "Bots fight back (Alan 2026-12-12: 'if you attack them, they just run away ... there's no difference between the ace and the rookie'): fight_back = how often a bot that is shot at turns on its attacker and makes it its target for one hunt (Ace 90%, Veteran 75%, Regular 40%, Rookie 15%), rolled once per attacker like town_dive_chance; the shots tell it where from, as the red marker tells a player. run_below_health = a bot makes a street run (town_dive_chance) only with less than this share of its health left; above it, it fights or dodges.",
         ["hard_placement_cap"] = false,
         ["objective_comment"] = "Airspace Control (Alan 2026-10-14): every bot splits its time between holding the zone and hunting. Each stint (objective_stint_seconds) it rolls objective_drive (by skill, plus the personality objective_bonus) to decide which. On the zone it circles at objective_orbit x radius and only chases enemies within objective_leash x radius of it; veterans (objective_preposition) head for the next zone during the warning.",
         ["objective_stint_seconds"] = JSONTypes.array({
@@ -417,6 +418,7 @@ return JSONTypes.map({
                     ["split_s"] = 2,
                     ["wingover"] = 1,
                 }),
+                ["fight_back"] = 0.9,
                 ["hand_delay_seconds"] = JSONTypes.array({
                     [1] = 0.06,
                     [2] = 0.1,
@@ -475,6 +477,7 @@ return JSONTypes.map({
                     ["split_s"] = 2,
                     ["wingover"] = 1,
                 }),
+                ["fight_back"] = 0.75,
                 ["hand_delay_seconds"] = JSONTypes.array({
                     [1] = 0.15,
                     [2] = 0.2,
@@ -532,6 +535,7 @@ return JSONTypes.map({
                     ["snake"] = 2,
                     ["split_s"] = 1,
                 }),
+                ["fight_back"] = 0.4,
                 ["hand_delay_seconds"] = JSONTypes.array({
                     [1] = 0.075,
                     [2] = 0.15,
@@ -587,6 +591,7 @@ return JSONTypes.map({
                     ["break_turn"] = 4,
                     ["snake"] = 2,
                 }),
+                ["fight_back"] = 0.15,
                 ["hand_delay_seconds"] = JSONTypes.array({
                     [1] = 0.16,
                     [2] = 0.26,
@@ -665,6 +670,7 @@ return JSONTypes.map({
         ["regular_human_team_min"] = 4,
         ["reward_factor"] = 1,
         ["rookie_qualifying_matches"] = 5,
+        ["run_below_health"] = 0.4,
         ["second_quirk_chance"] = JSONTypes.map({
             ["ace"] = 0.6,
             ["experienced"] = 0.5,

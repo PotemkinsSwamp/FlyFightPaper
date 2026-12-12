@@ -4,8 +4,16 @@
 Computer pilots fill empty seats so a match always has up to 12 planes. They fly with the same controls and limits as you, can't see behind them, and come in skill levels (rookie, regular, veteran) with separate personalities and quirks. They never wear an "AI" label. New players face rookies until they graduate.
 
 ## Where it stands (2026-11-08)
+**Bots fight back (2026-12-12, [decision](../decisions/2026-12-12-bots-fight-back.md)):** a bot that is shot at rolls
+once per attacker (`fight_back`: Ace 90%, Veteran 75%, Regular 40%, Rookie 15%) to turn on it: the attacker becomes its
+target for one hunt (`pursuit_seconds`), and if it is behind, the bot comes round toward it with one of its reversing
+moves. It knows where from the shots only (each new shot tells it again, like a player's red marker) and cannot fire
+until it has turned and sees the plane. Fighting back comes before holding the zone. A bot that does not fight dodges
+as before; it runs only when hurt (below). The choice is `BotTactics.onShot`. 946 tests pass; **not yet flown against
+by Alan**.
 **In the town (2026-11-25, [plan, steps and numbers](../plan/BOTS-IN-TOWN-PLAN.md)):** bots fly routes low over the
-town (60 and 95 studs) and through 20 holes the server finds at start; shot at, a bot may make a 10-15 s **street run**
+town (60 and 95 studs) and through 20 holes the server finds at start; shot at **with under 40% of its health left**
+(`run_below_health`, since 2026-12-12), a bot may make a 10-15 s **street run**
 low and away from its attacker, through a low hole ahead (`town_dive_chance`, 80/70/50/30%), and it may follow its
 target through a hole (`hole_follow_chance`, 90/70/45/20%); cruising picks low points 70% of the time
 (`patrol_low_chance`) and a bot that loses a low target searches low; a scrape or getting nowhere for 2 s climbs it to

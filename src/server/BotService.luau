@@ -452,25 +452,46 @@ function Service:decide(p,b,now)
   b.nextEvade=b.evadeUntil+b.profile.evade_cooldown_seconds*b.style.evade_cooldown_factor
  end
  local shotAt=math.max(p.lastHitAt or 0,p.shotAtAt or 0)
+ local attacker=(p.shotAtAt or 0)>(p.lastHitAt or 0) and p.shotAtBy or p.lastHitBy
  if b.run and now>=b.run.untilAt then b.run=nil end
+ -- Each new shot from the plane it is fighting back at says again where that plane is (a player's red marker).
+ if shotAt>(b.heardShot or 0) then
+  b.heardShot=shotAt
+  if b.avenge and b.avenge.who==attacker and attacker.body then b.lastSeen,b.lastKnown,b.lastVelocity=now,attacker.body.Position,attacker.body.AssemblyLinearVelocity end
+ end
  if now>=(b.nextEvade or 0) and shotAt>(b.lastEvadedHit or 0) then
   b.lastEvadedHit=shotAt
   -- Inside the ducts and on a street run it never dodges (a dodge among the buildings is a crash).
   if not b.duct and not b.run then
    -- Good pilots turn into the attacker (the shots show where from), forcing an overshoot; rookies pick at random.
-   local attacker=(p.shotAtAt or 0)>(p.lastHitAt or 0) and p.shotAtBy or p.lastHitBy
    local side=b.random:NextNumber()<.5 and -1 or 1
    if attacker and attacker.body and b.random:NextNumber()<b.profile.read_attacker then
     side=forward:Cross(Vector3.yAxis):Dot(attacker.body.Position-position)>=0 and 1 or -1
    end
-   -- A street run (plan step 5, Alan 2026-11-25): once per attacker (again after 20 s), town_dive_chance to drop to the
-   -- low routes and run away from it for 10-15 s, through a hole if one comes up ahead, instead of a dodge.
-   local spot
-   if attacker and attacker.body and not (b.diveRoll and b.diveRoll.by==attacker and now-b.diveRoll.at<20) then
-    b.diveRoll={by=attacker,at=now}
-    if b.random:NextNumber()<b.profile.town_dive_chance then spot=self.routes:runSpot(position,forward,attacker.body.Position) end
+   -- Run, fight or dodge (Tactics.onShot), rolled once per attacker (again after 20 s). A street run (plan step 5, Alan
+   -- 2026-11-25; since 2026-12-12 only when hurt): town_dive_chance to drop to the low routes and run away from it for
+   -- 10-15 s, through a hole if one comes up ahead. Fighting back (Alan 2026-12-12: "if you attack them, they just run
+   -- away ... an above-average player will ... turn around ... and start attacking the plane that was attacking me"):
+   -- fight_back to make the attacker its target for one hunt (b.avenge), reversing toward it if it is behind.
+   local answer,spot="dodge",nil
+   if attacker and attacker.body then
+    local fresh=not (b.diveRoll and b.diveRoll.by==attacker and now-b.diveRoll.at<20)
+    if fresh then b.diveRoll={by=attacker,at=now,fights=b.random:NextNumber()<b.profile.fight_back} end
+    answer=Tactics.onShot(model:GetAttribute("Health")/p.stats.health,Config.bots.run_below_health,fresh and b.random:NextNumber()<b.profile.town_dive_chance,b.diveRoll.fights)
+    if answer=="run" then
+     spot=self.routes:runSpot(position,forward,attacker.body.Position)
+     if not spot then answer=b.diveRoll.fights and "fight" or "dodge" end
+    end
    end
    if spot then b.run={spot=spot,by=attacker,threat=attacker.body.Position,untilAt=now+b.random:NextNumber(10,15)};b.evadeUntil=now
+   elseif answer=="fight" then
+    b.target=attacker;b.pursueUntil=now+b.random:NextNumber(b.profile.pursuit_seconds[1],b.profile.pursuit_seconds[2])*b.style.pursuit_factor
+    b.avenge={who=attacker,untilAt=b.pursueUntil}
+    b.lastSeen,b.lastKnown,b.lastVelocity=now,attacker.body.Position,attacker.body.AssemblyLinearVelocity
+    local toward=attacker.body.Position-position
+    if forward:Dot(toward.Unit)<0 then -- it is behind: come round toward it
+     b.evadeUntil=self:startMove(b,now,"evade",{self:pickMove(b,b.profile.reverse_moves,position)},forward:Cross(Vector3.yAxis):Dot(toward)>=0 and 1 or -1)
+    else b.evadeUntil=now end
    else b.evadeUntil=self:startMove(b,now,"evade",{self:pickMove(b,b.profile.evade_moves,position)},side) end
    -- The rest starts once the move is flown, so long moves don't chain into one endless dodge.
    b.nextEvade=b.evadeUntil+b.profile.evade_cooldown_seconds*b.style.evade_cooldown_factor
@@ -480,8 +501,10 @@ function Service:decide(p,b,now)
  if kills>(b.kills or kills) and b.quirks.waggle then b.celebrateUntil=now+2;b.celebrateForward=forward end
  b.kills=kills
  if b.target and not (self.combat:targetable(b.target,now) and b.target.model:GetAttribute("State")=="FLYING") then b.target=nil end
+ -- Fighting back lasts one hunt of that plane; it comes before holding the zone (a player shot at in the zone turns too).
+ if b.avenge and (b.target~=b.avenge.who or now>=b.avenge.untilAt) then b.avenge=nil end
  local zone=self:objectiveZone(b,now)
- if zone and b.target and not nearZone(b.target.body.Position,zone,b.profile.objective_leash) then b.target=nil end
+ if zone and b.target and not b.avenge and not nearZone(b.target.body.Position,zone,b.profile.objective_leash) then b.target=nil end
  local seen=b.target and self:sees(p,b.target)
  if seen then b.lastSeen=now;b.lastKnown=b.target.body.Position;b.lastVelocity=b.target.body.AssemblyLinearVelocity end
  -- Give up a run that is taking too long or got stuck, but only before the vent: once inside, the only way is through.
@@ -533,7 +556,7 @@ function Service:decide(p,b,now)
  else
   -- Keep chasing a hurt target a little longer; otherwise re-pick when the pursuit time runs out.
   if seen and now>(b.pursueUntil or 0) and b.target.model:GetAttribute("Health")<b.target.stats.health*.65 then b.pursueUntil=now+4 end
-  if not seen or now>(b.pursueUntil or 0) then
+  if (not seen or now>(b.pursueUntil or 0)) and not b.avenge then -- (fighting back: it turns to where the shots came from)
    local previous=b.target;self:chooseTarget(p,b,now,zone)
    if not b.target and previous and not zone and now-(b.lastSeen or 0)<5 then b.target=previous end
    seen=b.target and self:sees(p,b.target)
@@ -586,7 +609,7 @@ function Service:decide(p,b,now)
    end
   elseif b.target and self:followDuct(p,b,now) then
    b.mode="duct";b.goal=b.duct.points[1]
-  elseif not zone and b.target and b.lastKnown and now-(b.lastSeen or 0)<5 then
+  elseif (not zone or b.avenge) and b.target and b.lastKnown and now-(b.lastSeen or 0)<5 then
    b.mode="search";b.goal=b.lastKnown+b.lastVelocity*math.min(2,now-b.lastSeen)
    if (position-b.goal).Magnitude<90 then b.target=nil end
   elseif zone then
