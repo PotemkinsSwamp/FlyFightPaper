@@ -58,6 +58,12 @@
   and a major update; if not, a new game, "and we figure out how to carry over the progress". So the capsule is
   recorded both in the save and as a Roblox badge, which a new game can read.
 
+**On a phone (Alan, 2026-12-12, on his own phone).** The welcome "needs to fit on the entire screen. There should be
+no scrolling." The hangar's goals paper must be legible: "make the note a lot bigger and move the save loadout
+button down"; the smallest writing is about the skins' names. After the fixes: "ok looks done". He also asked that
+the welcome is sure to show on a first visit; it is proven in Play with a real-looking save, and in Studio it
+stays on the Dev button (he was told why and did not ask for a change).
+
 ## Why
 A below-average player must be able to earn it. The capsule in every desk's hangar keeps it the owner's own thing.
 
