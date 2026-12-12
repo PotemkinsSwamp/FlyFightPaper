@@ -36,28 +36,36 @@ game is a beta must. Roblox's rules on a second copy checked 2026-12-07 ([findin
 ## 1b. The "what's next" list (Alan, 2026-12-09)
 When Alan asks what's next or what else we can do, the answer comes from this list (store page, publishing and
 balance aside). Strike items here as they are done.
-**Agreed before the beta, not finished**
-1. The Mythicals worth $15-20 ([backlog](RELEASE-BACKLOG.md) H9): the game swapping a plane's guns for a skin's themed
-   gun; the Phantom's lantern gun; the Dragon's and Crane's gun pictures (Alan's look).
-2. The four new Legendaries (Rocket, Bumblebee, Mech, Pirate): sizes, movement, trails, uploads.
-3. The beta tester reward (J2, J3): [plan](BETA-TESTER-REWARD-PLAN.md). **Built 2026-12-12:** the time capsule (goals,
-   welcome, the box at the desk, the Secret page, the badge made on Roblox). Left: Alan's looks at the welcome and the
-   box, a place save and publish, and the Noob Blade's leftovers (his look in flight, nine guns not fired in a real
-   flight, the cheeky line, the hangar's trail picture).
-4. The Missions screen redo ("boring", Alan 2026-12-04).
+**Agreed before the beta** (Alan 2026-12-12: all four are finished; checked against the code and history the same day)
+1. ~~The Mythicals' own guns (H9)~~: done. All six Mythicals carry their own guns, shots and shot sounds
+   (`config/skin-shapes.json` `gun`).
+2. ~~The four new Legendaries (Rocket, Bumblebee, Mech, Pirate)~~: done, in the game.
+3. ~~The beta tester reward (J2, J3)~~: [plan](BETA-TESTER-REWARD-PLAN.md). The time capsule is built (goals, welcome,
+   the box at the desk, the Secret page and its card's count, the badge made on Roblox). **Next: a phone check of
+   everything that came with it** (the welcome, the goal note, the Secret page, the box at the desk; Alan 2026-12-12),
+   then a place save and publish on his go.
+4. ~~The Missions screen redo~~: done (the Mission Planner, 2026-12-04 and 05).
 
-**Smaller backlog "Take" rows, not built**
+**The small things, one by one, after the phone check (Alan 2026-12-12)**
 5. ~~The daily gift opens by itself on a returning visit when one is waiting (A4)~~: built (the gift page opens once a
    day at the main menu; seen in Play 2026-12-12).
 6. ~~The report card that counts up (C1-C5)~~: dropped by Alan 2026-12-09 ("we don't need to show what the points added up to be").
 7. Sound muffled while folded (H2).
 8. One short opening sound on every reward screen (H4).
-9. Buttons say why they're greyed out (G3); pop-ups pop in (G4).
-10. The day-7 chest drawn bigger on the Gift Calendar (E7).
+9. Buttons say why they're greyed out (G3).
+10. Pop-ups pop in (G4).
 11. The plane shown changing after a Hangar change mid-match, so you can see when LAUNCH will work (B12; Alan 2026-12-11).
+12. The kill feed marks your own rows: your fold, your death, your assist (B5).
+13. A check that a crash right after a hit always credits the hitter (B4).
+- ~~The day-7 chest drawn bigger on the Gift Calendar (E7)~~: dropped by Alan 2026-12-12 ("we don't need to do 9").
+- ~~A better FIRST FOLD! stamp (A9)~~: dropped by Alan 2026-12-12 ("I said it was fine").
 
-Known bugs alongside: the Shark's fin through walls; the Toilet Roll shake. Settled the same day: no BOT tag, voice
-chat on ([decision](../decisions/2026-12-09-no-bot-tag-voice-chat-on.md)). Still Alan's: respawn wait 4 s or 2.5 s (A5).
+Known bugs alongside: the Shark's fin through walls; **the shake** (not only the Toilet Roll: Alan 2026-12-12, it
+"happens sometimes with anything", usually the Cardboard body or the Toilet Roll, the slow planes, and sometimes when
+his PC is under load; tried several times, source never found; his guess: the camera moving too fast for a slow
+plane, or a slow frame rate or high ping). Settled: no BOT tag, voice chat on
+([decision](../decisions/2026-12-09-no-bot-tag-voice-chat-on.md)); the respawn wait stays 4 s, balance waits for the
+beta's numbers, the content is enough for the beta ([decision](../decisions/2026-12-12-before-the-beta-rulings.md)).
 
 ## 2. Update 1 (talked about, not built)
 Prestige and the "My profile" page; the season pass (F1); weapon mastery (its own plan); level-up rewards;
