@@ -133,7 +133,13 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   wear a Secret skin:** bots only draw from the four tiers in `config/looks.json` `bot_tiers`; a test now refuses
   "secret" there.
 - **Trail (Alan, 2026-12-11):** mainly Tix and Roblox's sparkles, with a few old Roblox things floating in it now and
-  then (Builderman's hat, classic gear): not constant, but about one in sight at a time.
+  then (Builderman's hat, classic gear): not constant, but about one in sight at a time. Real Roblox pieces found,
+  all loading with no upload (`.planning/secret-skins/trail/real-items.jpg`): Builderman's hat is the Builders Club
+  Hard Hat (`1080951`, mesh `1073659`, picture `112346870`); Bloxy Cola (`10472779`: mesh `10470609`, picture
+  `10470600`); Gravity Coil (`16688968`: mesh `16606212`, picture `16606141`); Cheezburger (`16726030`: mesh `16646125`,
+  picture `16432575`); Tix Bling (`382881521`: mesh `382877431`, picture `382877506`), Roblox's own Tix item, a jewelled
+  TIX plate on a chain. Roblox made no plain Tix ticket model that Claude could find: the ticket itself is Alan's call.
+  Beats sent to him for a yes; not built.
 - **Crayon drawing: A picked (Alan, 2026-12-11: "use drawing A"),** the same angle with the noob as a lump on the handle
   (`.planning/secret-skins/mystery/noob-blade-mystery-a.png`). Its upload still needs his go.
 - **Next:** its trail. Still owed besides: the upload of drawing A (Alan's go); Alan's own look at the skin in flight (size, the pommel light's strength, the
