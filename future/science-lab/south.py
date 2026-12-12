@@ -7,6 +7,7 @@ All finished geometry is native Roblox, with no external asset or Lua dependency
 from math import pi, sin, cos, tau
 import numpy as np
 from parts import I, V, basis, yaw
+from layout import MAGNET
 
 CARD, TAPE, PAPER = 'E59C50','FFE19D','FFF3D9'
 NAVY, BLACK, BLUE, AQUA = '132856','282333','1545B6','08CDD2'
@@ -114,7 +115,7 @@ class Project:
                     self.ball('Panel rivet',(x+dx*w*.33,y+dy*h*.33,z-1),w*.054,bolts)
 
 
-def magnet(m,x=-550,z=470,h=176,y=108,heading=0):
+def magnet(m,x=MAGNET[0],z=MAGNET[1],h=176,y=108,heading=0):
     p=Project(m,'S1 Horseshoe magnet',x,y,z,h/176,heading)
     # The square pole faces retain the full 72-stud clear central opening.
     for s in (-1,1):

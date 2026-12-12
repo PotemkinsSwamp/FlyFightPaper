@@ -1,6 +1,8 @@
 """All physical and engine dimensions for the isolated science room."""
 WIDTH,DEPTH,CEILING=3200,2600,960
 TABLE=176
+MAGNET=(-580,-470)
+BEAKER=(-550,470)
 RISE=TABLE-108
 LIFT_LIGHTS=CEILING-620
 DESK=991          # control point, 69 studs behind this is the plane

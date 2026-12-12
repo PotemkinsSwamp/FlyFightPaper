@@ -24,7 +24,9 @@ The flat slate, periodic table and mist use the Roblox images in layout.py. The 
 
 ## Tower gushes and eruption trial
 
-Both towers fizz for 1.3 seconds before a 2.65-second gush. The green beaker first bursts at 12 seconds and repeats every 31 seconds. The blue flask starts at 24 seconds and repeats every 37 seconds. The liquid rises through the glass. The spray and swept contact volume use the same time and lip position. Crossing the main column costs a third of OriginalHealth, once per gush. A survivor gets full Lift and an upward push for 0.62 seconds. Loose droplets are decorative.
+The green beaker sits on the south bench beside the battery, across the lab from the blue flask. Its previous spot beside the test tubes now holds the magnet and its speed pickup. The beaker first bursts at 12 seconds and repeats every 31 seconds. The flask starts at 24 seconds and repeats every 37 seconds.
+
+Small bubbles rise continuously. Over the six seconds before a gush the level climbs and the boil accelerates. A pale foam cap spreads across the mouth in the last second. The buildup is safe. Only the 2.65-second jet can hit a plane. Its spray and swept contact volume use the same clock and lip position. Crossing the main column costs a third of OriginalHealth, once per gush. A survivor gets full Lift and an upward push for 0.62 seconds. Loose droplets are decorative.
 
 The eight-minute round has two eruptions. The flight message warns at 0:56 and 4:56. Rocks launch from 1:00 to 2:00 and 5:00 to 6:00 at 18 per second, 1,080 per eruption. The last rocks finish their arcs before cleanup. Two in three follow lower paths. Times follow the match even if nobody is flying. See the [later announcement plan](../../docs/plan/SECOND-MAP-PLAN.md).
 

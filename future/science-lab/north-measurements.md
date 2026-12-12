@@ -4,7 +4,7 @@ I measured each Tripo v1 mesh directly and checked its two concept faces. Coordi
 
 | Project | GLB width / depth per 100 high | Bench X, Z | Built X x Y x Z in studs | Parts | Front / side overlap |
 |---|---:|---:|---:|---:|---:|
-| Beaker | 69.87 / 69.57 | -580, -470 | 126.94 x 179.86 x 127.94 | 339 | 95% / 95% |
+| Beaker (now on south bench) | 69.87 / 69.57 | -550, 470 | 126.94 x 179.86 x 127.94 | 339 | 95% / 95% |
 | Test tube rack | 146.62 / 46.72 | -430, -470 | 149.19 x 102.05 x 47.44 | 168 | 94% / 92% |
 | Petri dish stack | 36.55 / 41.07 | -310, -492 | 72.92 x 200 x 82.90 | 296 | 98% / 81% |
 | Flask | 66.89 / 67.36 | 320, -470 | 128.11 x 189.98 x 128.24 | 346 | 97% / 97% |

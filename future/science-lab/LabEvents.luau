@@ -96,6 +96,7 @@ local function stopAt(s,top)
 end
 
 -- Keep the visible top and the damage region on the same clock.
+local LEAD=6
 local jets={
     {tower="Beaker tower",lip="Beaded lip",surface="Meniscus",offset=12,period=31,height=165,radius=32,
         tint=Color3.fromRGB(156,224,22),foam=Color3.fromRGB(245,255,152)},
@@ -106,7 +107,7 @@ local function spout(j,round,now)
     local age=now-round-j.offset
     local turn=math.floor(age/j.period)
     local t=age-turn*j.period
-    if t>j.period-1.3 then t-=j.period turn+=1 end
+    if t>=j.period-LEAD then t-=j.period turn+=1 end
     local pressure=math.clamp(math.min(t/.31,(2.65-t)/.48),0,1)
     return round+j.offset+turn*j.period,t,pressure*j.height*(.94+.06*math.sin(14*t))
 end
@@ -276,6 +277,59 @@ local function emitter(host,name,color,finish,size,alpha,speed,life,spread,gravi
     return e
 end
 
+-- The original glass beads become moving bubbles. Keep their paths on the
+-- liquid's curved surface, tapering inward on the blue flask. A few break
+-- free at the top even between bursts, so a quiet tower is never frozen.
+local function bubbles(j,now,head,pressure)
+    local fill=head.Y-j.level.Y
+    local spread=j.bore*.5
+    local radius=j.surfaceRadius
+    for k,v in j.beads do
+        local u=(now*(.28+.045*(k%5))+k*.618034)%1
+        local a=k*2.4+.13*math.sin(7*u+k)
+        local size=(2.7+.63*(k%4))*(1+.41*pressure)
+        local y=-j.poolDepth+u*(j.poolDepth+fill+8+pressure*12)
+        local r=radius+math.max(0,-y)*j.taper
+        if y>0 then r+=(spread-radius)*math.min(1,y/10) end
+        local fade=math.min(1,u*7,(1-u)*6)
+        v.Size=Vector3.one*size
+        v.Transparency=1-.82*fade
+        v.Position=j.level+Vector3.new(r*math.cos(a),y,r*math.sin(a))
+    end
+end
+
+-- The boil moves with the liquid, so it reads from above as well as from
+-- the side. The last second forms a bright cap just before the jet starts.
+local function boil(j,t,pressure,head)
+    local elapsed=t+LEAD
+    local cap=pressure^3
+    for k,v in j.froth do
+        local u=(elapsed*(.39+.037*(k%5))+elapsed^2*.059+k*.618034)%1
+        local a=k*2.4+.25*math.sin(4*u+k)
+        local size=(4.1+(k%6)*.91)*(.72+.87*pressure)
+        local r=j.bore*(.12+.31*((k*17)%31)/30)
+        local lift=u^2*(6+pressure*17+cap*34)
+        v.Size=Vector3.one*size
+        v.Transparency=1-.94*math.min(1,pressure*3,(1-u)*4,u*7)
+        v.Position=head+Vector3.new(r*math.cos(a),lift,r*math.sin(a))
+    end
+    -- Pilots looking straight down cannot see the level in the neck. Foam
+    -- spreads across the mouth in the last second and breaks as the jet rises.
+    local crest=math.clamp(math.min(1+t,1-t/.27),0,1)
+    if crest>0 or j.capped then
+        for k,v in j.crown do
+            local a=k*2.4+t*.55
+            local r=j.bore*.54*math.sqrt(k/#j.crown)*(.68+.32*crest)
+            local wave=math.sin(9*t+k*3.7)
+            local diameter=(j.bore*.16+6+2*wave)*math.sqrt(crest)
+            v.Transparency=1-.96*math.min(1,crest*3)
+            v.Size=Vector3.one*math.max(.1,diameter)
+            v.Position=head+Vector3.new(r*math.cos(a),3+wave*1.7,r*math.sin(a))
+        end
+        j.capped=crest>0
+    end
+end
+
 local function fountains()
     local bubble=arena["Beaker tower"]:WaitForChild("Glass bubble")
     for _,j in jets do
@@ -289,6 +343,16 @@ local function fountains()
         -- Raise the liquid through the glass and slightly above the lip, then
         -- fall back to the actual liquid surface as the pressure subsides.
         local surface=arena[j.tower]:WaitForChild(j.surface)
+        j.surfaceRadius=surface.Size.Y/2-.5
+        j.poolDepth=j.surface=="Meniscus" and 49 or 35
+        j.taper=j.surface=="Meniscus" and 0 or .392
+        j.beads={}
+        for _,v in arena[j.tower]:GetChildren() do
+            if v.Name=="Glass bubble" or v.Name=="Effervescence" or v.Name=="Bubble" then
+                table.insert(j.beads,v)
+                v.Color=j.foam
+            end
+        end
         j.fill=surface:Clone()
         j.fill.Name="Rising solution"
         j.fill.Color=j.tint
@@ -296,6 +360,24 @@ local function fountains()
         j.fill.Parent=j.host
         j.level=surface.Position
         j.bore=j.host.Size.Y*.76
+        j.crown={}
+        for k=1,21 do
+            local v=bubble:Clone()
+            v.Name="Foam cap"
+            v.Color=j.foam:Lerp(Color3.new(1,1,1),.35+.13*(k%4))
+            v.Transparency=1
+            v.Parent=j.host
+            j.crown[k]=v
+        end
+        j.froth={}
+        for k=1,32 do
+            local v=bubble:Clone()
+            v.Name="Boil"
+            v.Color=k%3==0 and j.tint or j.foam
+            v.Transparency=1
+            v.Parent=j.host
+            j.froth[k]=v
+        end
         j.foamRing=emitter(j.base,"Fizz",j.foam,Color3.new(1,1,1),envelope(4,10,8,2),
             envelope(.36,.1,.4,1),55,.68,42,-114,.16)
         j.columns={}
@@ -324,7 +406,7 @@ local function fountains()
             v.Name="Spray"
             v.Color=k%3==0 and j.foam or j.tint
             v.Transparency=1
-            v.Size=Vector3.one*(2+(k*7)%7)
+            v.Size=Vector3.one*(2+(k*5)%7)
             v.Parent=j.host
             j.drops[k]=v
         end
@@ -334,15 +416,19 @@ local function fountains()
         local now=workspace:GetServerTimeNow()
         for _,j in jets do
             local _,t,h=spout(j,round or now,now)
-            local active=round and t>=-1.3 and t<2.65
+            local active=round and t>=-LEAD and t<2.65
+            local pressure=active and math.clamp(math.min(1+t/LEAD,(2.65-t)/.42),0,1) or 0
+            local depth=(j.origin.Y-j.level.Y+3)*pressure
+            local head=j.level+Vector3.yAxis*depth
+            bubbles(j,now,head,pressure)
             if not active and not j.running then continue end
             j.running=active
-            local fraction=active and math.clamp(math.min((t+1.3)/1.1,(2.65-t)/.38),0,1) or 0
-            local depth=(j.origin.Y-j.level.Y+3)*fraction
             j.fill.Transparency=depth>.1 and .12 or 1
             j.fill.Size=Vector3.new(math.max(.1,depth),j.bore,j.bore)
             j.fill.Position=j.level+Vector3.yAxis*(depth*.5)
-            j.foamRing.Rate=active and (t<0 and 52 or 94) or 0
+            boil(j,t,pressure,head)
+            j.base.WorldPosition=head
+            j.foamRing.Rate=94*pressure^3
             for k,column in j.columns do
                 column.beam.Enabled=h>0
                 if h>0 then
@@ -352,8 +438,8 @@ local function fountains()
                 end
             end
             for k,drop in j.drops do
-                drop.Transparency=active and .09 or 1
-                if not active then continue end
+                drop.Transparency=h>0 and .09 or 1
+                if h<=0 then continue end
                 local a=k*2.4
                 local u=(now*(.81+(k%5)*.09)+k*.618)%1
                 local r=j.radius*(.12+.55*(k%7)/7+u*(h>0 and 1.34 or .22))

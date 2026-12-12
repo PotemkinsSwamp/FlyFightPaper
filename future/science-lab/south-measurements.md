@@ -4,7 +4,7 @@ The six bench projects and the four corner projects sit on Y 108. I used the raw
 
 | Landmark | GLB width / depth per 100 high | X, Z | Built width x height x depth in studs | Parts | Front / side overlap |
 |---|---:|---:|---:|---:|---:|
-| Magnet | Store picture | -550, 470 | 136 x 176 x 40.45 | 54 | |
+| Magnet (now on north bench) | Store picture | -580, -470 | 136 x 176 x 40.45 | 54 | |
 | Battery | 19.57 / 25.22 | -420, 470 | 35.53 x 180 x 43.37 | 81 | 97% / 91% |
 | Notebook | Town kit | -340, 470 | 106.83 x 179.12 x 101 | 265 | |
 | Elements | 66.00 / 30.32 | 320, 470 | 134.42 x 200 x 59.55 | 311 | 99% / 90% |

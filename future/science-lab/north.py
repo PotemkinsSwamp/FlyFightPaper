@@ -2,6 +2,7 @@
 from math import atan2, cos, hypot, pi, sin, tan, tau
 import numpy as np
 from parts import I, V, yaw, basis
+from layout import BEAKER
 
 
 KRAFT, EDGE, LIP, TAPE = 'DB9453', '935027', 'F5BD78', 'FFDBA8'
@@ -96,7 +97,7 @@ def lip(p,h,r,t):
 
 
 def beaker(m):
-    p=Project(m,'Beaker tower',-580,-470,180)
+    p=Project(m,'Beaker tower',*BEAKER,180)
     for y,r,n in [(0,34,14),(22,30.5,13)]:
         p.disc('Corrugated sleeve',0,y,0,r,22,KRAFT,solid=True)
         for h in [y,y+20.9]:

@@ -38,8 +38,27 @@ def audit_exhibits(m):
     def vec(obj,key):
         return np.array([float(obj.findtext(f'Properties/*[@name="{key}"]/{a}')) for a in 'XYZ'])
     gallery=[]
+    intervals={}
     kits=0
     for group in m.arena.findall('Item'):
+        if label(group) in ('Beaker tower','S1 Horseshoe magnet','Rocket test tubes','S2 Power tower'):
+            edges=[]
+            for obj in group.findall('Item'):
+                pos=vec(obj,'CFrame')
+                axes=np.array([float(v.text) for v in obj.find('Properties/CoordinateFrame')][3:]).reshape(3,3)
+                radius=vec(obj,'size')/2
+                if obj.get('class')=='WedgePart':
+                    # The arch's diagonal cuts away the two high -Z corners.
+                    edges.extend(pos+axes@(radius*[x,y,z]) for x in (-1,1)
+                                 for y,z in ((-1,-1),(-1,1),(1,1)))
+                else:
+                    half=abs(axes)@radius
+                    edges.extend([pos-half,pos+half])
+            low,high=np.min(edges,axis=0),np.max(edges,axis=0)
+            # Exclude the three smaller batteries mounted on the west cart.
+            if label(group)=='S2 Power tower' and high[0]<-650:continue
+            assert label(group) not in intervals
+            intervals[label(group)]=(low,high)
         if label(group)=='Sky observatory':
             for obj in group.findall('Item'):
                 if label(obj) in ('Card facing','Fluted gallery'):
@@ -61,6 +80,13 @@ def audit_exhibits(m):
                 assert dz+half[2]<114 and dz-half[2]>39,(pos,half)
     assert sorted(gallery)==[(90,91),(91,96),(96,97)],gallery
     assert kits==12
+    for name,neighbor,location in [('Beaker tower','S2 Power tower',BEAKER),
+                                    ('S1 Horseshoe magnet','Rocket test tubes',MAGNET)]:
+        lo,hi=intervals[name]
+        margin=min(lo[0]+650,location[1]+80-hi[2],lo[2]-location[1]+80)
+        gap=intervals[neighbor][0][0]-hi[0]
+        assert margin>0 and gap>0 and abs(lo[1]-TABLE)<.1,(name,lo,hi)
+        print(name,'table margin',round(margin,2),'neighbor gap',round(gap,2))
 
 
 def check(m):
@@ -129,7 +155,12 @@ def check(m):
         corridor('exit',(x,72,z),(x,380,z),(16,0,6))
     corridor('volcano',( -335,133+RISE,0),(335,133+RISE,0),(0,11,13))
     corridor('underpass',(-335,116,0),(335,116,0),(0,14,13))
-    corridor('magnet',(-550,180+RISE,410),(-550,180+RISE,522),(13,10,0))
+    from landmarks import BOLTS
+    assert (MAGNET[0],180,MAGNET[1]) in BOLTS
+    x,z=MAGNET
+    corridor('magnet',(x,180+RISE,z-120),(x,180+RISE,z+120),(16,10,0))
+    for x,z in (BEAKER,(320,-470)):
+        corridor('gush',(x,390,z),(x,600,z),(36,10,36))
     corridor('magnifier',(740,300+RISE,-84),(895,300+RISE,-84),(0,11,16))
     corridor('tape',(-808,335+RISE,-145),(-808,335+RISE,-78),(16,8,0))
     for z in (-560,540):
