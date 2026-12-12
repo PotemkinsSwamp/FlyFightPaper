@@ -41,6 +41,11 @@
 - **"Yes to all three" (Alan, 2026-12-12, after the handoff):** the box with the real sword as pictured
   (`.planning/secret-skins/capsule/box-with-real-sword.jpg`); an eighth goal, save your own plane build in the
   hangar; the welcome's reset wording, with its promise "Your time capsule is yours either way".
+- **Top half, not top 4 (Alan, 2026-12-12, on the how-it-works note):** a room holds 12 planes, so "it's just top
+  half. Top half of the leaderboard", in every mode, win or lose. The goal reads "Finish in the top half once".
+- **A day counts when you finish a match on it** ("it counts when you finish the match"). **No head start for
+  earlier testers:** "there's not really any current testers". **A goal ticking shows the small reward note on the
+  menu** ("we can reuse the small note").
 - **The beta is called First Fold:** "welcome to the first fold, the beta test of" the game.
 - **The welcome's wording:** Claude's draft "works. I think it's concise". Add that progress may be reset when the
   full game comes out, with the intention to keep it depending on how the beta goes (Claude to word it).

@@ -8,6 +8,7 @@ local Http = game:GetService("HttpService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Economy = require(Root.Shared.EconomyRules)
 local Looks = require(Root.Shared.LooksRules)
+local Capsule = require(Root.Shared.Capsule)
 local CatalogData = require(Root.Generated.Catalog)
 local WEAPONS, PARTS = {}, {} -- (byGear also counts the plane's parts; the weapon records are weapons only)
 for _, w in CatalogData.weapons do WEAPONS[w.id] = true end
@@ -259,6 +260,17 @@ function Telemetry.saved(player, op, before, after, result)
 		Telemetry.event(player, "GiftStreak", 1, "Choice - " .. op.choice)
 	end
 	if op.kind == "inviteJoin" then Telemetry.event(player, "Friends", 1, "Step - joined by invite") end
+	-- The beta time capsule (shared/Capsule): each goal as it is done, the capsule earned, and the player's 3rd match.
+	-- The number to watch: users with "Earned" over users with "Reached 3 matches" (Custom events, by label).
+	if after.capsule ~= before.capsule then
+		local was, now = Capsule.progress(before.capsule), Capsule.progress(after.capsule)
+		for i, goal in now do
+			if goal.done and not was[i].done then Telemetry.event(player, "Capsule", 1, "Goal - " .. goal.id) end
+		end
+		if Capsule.earned(after.capsule) and not Capsule.earned(before.capsule) then Telemetry.event(player, "Capsule", 1, "Earned") end
+	end
+	local played, plays = before.statistics and before.statistics.matches or 0, after.statistics and after.statistics.matches or 0
+	if played < 3 and plays >= 3 then Telemetry.event(player, "Capsule", 1, "Reached 3 matches") end
 	if op.kind == "equipmentPurchase" or op.kind == "openChest" and op.source == "paper" then Telemetry.shopStep(player, 4) end
 	local paper = math.floor((after.paperMilli or 0) / Economy.MILLI) - math.floor((before.paperMilli or 0) / Economy.MILLI)
 	if paper ~= 0 then economy(player, "Paper", paper, math.floor(after.paperMilli / Economy.MILLI), op) end

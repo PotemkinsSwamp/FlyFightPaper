@@ -224,6 +224,29 @@ each mode once and scoring in the zone (the room's vote picks the mode, so a wee
 records already show modes). **To check when built:** every goal reachable in a week at the average playtime; a new
 player owns three weapons early enough; what "top 4" means in the two team modes.
 
+## The time capsule in the game
+How it works, OK'd by Alan 2026-12-12 (his answers: [decision](../decisions/2026-12-12-time-capsule.md)).
+
+| Goal | Counts when |
+|---|---|
+| Open a chest | any chest opens, the free welcome chest included |
+| Finish 10 matches | a match that counted ends (the missions' rule: 2 minutes flown, 3 things done) |
+| Fold 25 planes | that match's folds are added at its end; bots count |
+| Play on 3 different days | a counted match is finished on that day (the game's day, as missions count it) |
+| Fold a plane with 3 different weapons | at the match's end, each weapon that got a fold |
+| Finish in the top half once | the top half of the end scoreboard, every mode, win or lose |
+| Find a hidden paper target | one is hit in a counted match |
+| Save your own plane build | the hangar saves a build that is not the starter plane |
+
+Leaving mid-match loses that match's progress, as with missions. The numbers are `time_capsule` in
+`config/economy.json`; the rules are `src/shared/Capsule.luau`. The save holds one small `capsule` record (missing =
+nothing started); all eight done marks it earned for good. Counted for the dashboard as the custom event `Capsule`
+(each goal done, "Earned", "Reached 3 matches"): the number to watch is users with Earned over users with Reached 3
+matches.
+
+**Built (2026-12-12):** the goals, their save and the count, 945 of 945 unit tests. **Not built yet:** the welcome,
+the goals on the hangar's Secret page, the goal note on the menu, the box in the desk's hangar, the badge.
+
 ## The beta welcome, draft 2 (2026-12-12; Alan: draft 1 "works", with the name and the reset line added)
 Shown once, on a beta player's first visit, before the menu. Two papers and one button.
 

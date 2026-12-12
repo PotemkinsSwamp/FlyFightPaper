@@ -7,6 +7,7 @@ local Economy=require(Root.Shared.EconomyRules)
 local Looks=require(Root.Shared.LooksRules)
 local Emotes=require(Root.Shared.EmoteRules)
 local Missions=require(Root.Shared.Missions)
+local Capsule=require(Root.Shared.Capsule)
 local MissionConfig=require(Root.Generated.Missions)
 local Commerce=require(Root.Shared.CommerceRules)
 local Playtime=require(Root.Shared.PlaytimeRules)
@@ -470,6 +471,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		p.paperMilli=balance
 		if stock then stock[stockKey]-=1 end
 		p.chests.opened,p.chests.lastSkin,p.chests.lastChest,p.chests.lastRefund=opened,id,chest.id,refund
+		p.capsule=Capsule.tick(p.capsule,"chest") -- the beta time capsule's "open a chest"
 		result={type="ChestOpened",skin=id,chest=chest.id,opened=opened,refund=refund,source=op.source}
 		-- The first earned chest of the invite gift's kind opened after it came thanks the friend who invited (Alan 2026-11-30).
 		local f=p.friends
@@ -579,6 +581,8 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 	elseif op.kind=="preset" then
 		if not Schema.integer(op.slot) or op.slot<1 or op.slot>Gameplay.menus.saved_loadouts then return nil,"invalid_slot" end
 		p.presets[op.slot]={name=op.name,loadout=op.loadout}; result={type="PresetSaved",slot=op.slot}
+		-- The beta time capsule's "save your own plane build": any saved build that isn't the starter plane.
+		if Schema.canonical(op.loadout)~=Schema.canonical(self.catalog:starterLoadout()) then p.capsule=Capsule.tick(p.capsule,"build") end
 	elseif op.kind=="rangePreset" then
 		if not Schema.integer(op.slot) or op.slot<1 or op.slot>Gameplay.menus.saved_loadouts then return nil,"invalid_slot" end
 		p.rangePresets[op.slot]={name=op.name,loadout=op.loadout}; result={type="RangePresetSaved",slot=op.slot}
@@ -698,6 +702,8 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 			if type(op.rating)~="number" or op.rating%1~=0 or math.abs(op.rating)>1000 then return nil,"invalid_rating" end
 			p.statistics.rating=math.clamp(p.statistics.rating+op.rating,0,4000);p.statistics.rated+=1
 		end
+		-- The beta time capsule's match goals (shared/Capsule): a match that counted, from its own summary.
+		p.capsule=Capsule.match(p.capsule,op.missions,function(id) return table.find(self.catalog.weapons,self.catalog:get(id))~=nil end)
 		result={type="StatisticsApplied"}
 	end
 	if err then return nil,err.code end

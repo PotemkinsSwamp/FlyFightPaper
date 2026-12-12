@@ -6,6 +6,7 @@ local Missions = require(script.Parent.Missions)
 local Looks = require(script.Parent.LooksRules)
 local Emotes = require(script.Parent.EmoteRules)
 local Rating = require(script.Parent.PilotRating)
+local Capsule = require(script.Parent.Capsule)
 local EconomyConfig = require(script.Parent.Parent.Generated.Economy)
 local Config = require(script.Parent.Parent.Generated.Server)
 local Gameplay = require(script.Parent.Parent.Generated.Gameplay)
@@ -25,7 +26,7 @@ Schema.TIPS = table.freeze({ tipFfa = true, tipTeam = true, tipControl = true, t
 	tipWall = true, tipEdge = true, tipLift = true, tipVote = true, tipTally = true, tipFirstVisit = true,
 	tipEnemy = true, tipFan = true, tipRefill = true }) -- tipTally: the report card's tally help (TallyHelp) -- tipFirstVisit: the first visit's arrows were followed to LAUNCH (FirstVisit) -- tipEnemy/tipFan/tipRefill: the in-flight hints, saved once done (MatchTips) -- tipLift: replaced by them 2026-12-03 -- tipVote: retired 2026-10-23 (the vote card says it), kept so saves that have it stay valid
 Schema.LESSONS = (function()
-	local all = { flight = true, combat = true, hangar = true, rangeNotes = true, firstFold = true, welcomeChest = true } -- rangeNotes: the Range's first-visit notes were seen -- firstFold: the first fold's Paper gift was paid (ProfileService firstFoldGift) -- welcomeChest: the welcome chest was given, or the save was past its first match when it came in (ProfileService welcomeChest)
+	local all = { flight = true, combat = true, hangar = true, rangeNotes = true, firstFold = true, welcomeChest = true, betaWelcome = true } -- betaWelcome: the beta's welcome papers were read (client BetaWelcome) -- rangeNotes: the Range's first-visit notes were seen -- firstFold: the first fold's Paper gift was paid (ProfileService firstFoldGift) -- welcomeChest: the welcome chest was given, or the save was past its first match when it came in (ProfileService welcomeChest)
 	for tip in Schema.TIPS do all[tip] = true end
 	return table.freeze(all)
 end)()
@@ -160,7 +161,7 @@ function Schema.validate(record, catalog)
 	local p, err = Schema.copy(record); if not p then return nil, err end
 	local ok, message = pcall(function()
 		exact(p, { schemaVersion=1, version=1, generation=1, lease=0, paperMilli=1, earnedPaperMilli=1, purchasedPaperMilli=1, paperJarMilli=1,
-			xpMilli=1, prestige=1, unlocksSeen=1, ownership=1, looks=1, emotes=1, chests=1, missions=1, presets=1, rangePresets=1, rangeSlot=1, settings=1, qualification=1, boosts=1, dailyGift=1, playtime=1, seenAt=1, tallyMarks=1, starterPack=1, firstBuys=1, buysToday=1, doubleLocks=1, statistics=1, operationIds=1, operationSessions=1, receiptIds=1, giftIds=1, lessons=1, friends=1, extensions=0, refolds=0 })
+			xpMilli=1, prestige=1, unlocksSeen=1, ownership=1, looks=1, emotes=1, chests=1, missions=1, presets=1, rangePresets=1, rangeSlot=1, settings=1, qualification=1, boosts=1, dailyGift=1, playtime=1, seenAt=1, tallyMarks=1, starterPack=1, firstBuys=1, buysToday=1, doubleLocks=1, statistics=1, operationIds=1, operationSessions=1, receiptIds=1, giftIds=1, lessons=1, friends=1, extensions=0, refolds=0, capsule=0 }) -- capsule: the beta time capsule's goals (shared/Capsule); missing = none started
 		assert(p.schemaVersion == Schema.VERSION, "unsupported_schema")
 		assert(integer(p.version) and integer(p.generation), "invalid_version")
 		assert(integer(p.prestige) and p.prestige<=EconomyConfig.prestige_max, "invalid_prestige")
@@ -176,6 +177,7 @@ function Schema.validate(record, catalog)
 		for id, owned in pairs(p.emotes.owned) do assert(Emotes.price(id) and owned==true, "invalid_emote_ownership") end
 		assert(p.emotes.leader==Emotes.worn(p.emotes,"leader") and p.emotes.runnerUp==Emotes.worn(p.emotes,"runner_up"), "invalid_worn_emote")
 		assert(Missions.valid(p.missions), "invalid_mission_state")
+		assert(Capsule.valid(p.capsule), "invalid_capsule")
 		local chests = p.chests
 		exact(chests, {paidStock=1, stock=1, opened=1, lastSkin=1, lastChest=1, lastRefund=1})
 		exact(chests.stock, {paper=1, sticker=1, blue_ribbon=1, golden_star=1})

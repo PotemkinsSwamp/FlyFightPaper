@@ -29,6 +29,7 @@ local SUMMARY_KEYS = {
 	eligible = true, completedAt = true, mode = true, folds = true, assists = true, damage = true,
 	paper = true, seconds = true, wins = true, top3 = true, targets = true, boosts = true,
 	zone_points = true, zone_folds = true, deaths = true, best_life = true, byGear = true,
+	top_half = true, -- the time capsule's goal (shared/Capsule); missing on summaries queued before it existed
 }
 local GEAR_KEYS = {folds = true, assists = true, damage = true, seconds = true}
 
@@ -347,6 +348,7 @@ local function validSummary(summary)
 		or not wholeInRange(summary.completedAt, TIME.max_timestamp) or not table.find(MODES, summary.mode)
 		or not numberInRange(summary.damage, MAX_INTEGER) or not numberInRange(summary.seconds, MAX_INTEGER)
 		or not wholeInRange(summary.wins, 1) or not wholeInRange(summary.top3, 1)
+		or (summary.top_half ~= nil and not wholeInRange(summary.top_half, 1))
 		or not plainTable(summary.byGear) then
 		return false
 	end

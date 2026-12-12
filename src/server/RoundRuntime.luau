@@ -309,12 +309,17 @@ function Runtime:missionSummary(row,r)
  local points=Economy.points
  local byGear={}
  for id,g in pairs(s.byGear) do byGear[id]={folds=g.folds,assists=g.assists,damage=math.floor(g.damage),seconds=math.floor(g.seconds)} end
+ -- The time capsule's "finish in the top half" (shared/Capsule; Alan 2026-12-12): the top half of the end scoreboard,
+ -- every mode, win or lose. No scoreboard yet while the match is still on (the live missions view).
+ local rows=r.result and r.result.participants
+ local spot=rows and table.find(rows,row)
+ local half=row.completion==true and spot~=nil and spot<=#rows*Economy.time_capsule.top_fraction
  return {eligible=row.completion==true,completedAt=r.completedAtUnix,mode=r.mode,folds=row.kills,assists=row.assists,
   damage=math.floor(row.damage),paper=row.contribution*Economy.paper_per_point+(row.finalPaper or 0),seconds=math.floor(row.activeSeconds),
   wins=row.victory and row.completion and 1 or 0,top3=row.completion and not r.result.draw and row.place and row.place<=3 and 1 or 0,
   targets=row.targetPoints//points.target,boosts=s.boosts,
   zone_points=math.min(row.zoneEvents*points.zone_per_5_eligible_seconds,Economy.control_personal_points_max_per_match),
-  zone_folds=row.zoneFolds or 0,deaths=row.deaths,best_life=row.bestStreak,byGear=byGear}
+  zone_folds=row.zoneFolds or 0,deaths=row.deaths,best_life=row.bestStreak,byGear=byGear,top_half=half and 1 or 0}
 end
 -- Live missions (Alan 2026-11-18): while a match is played, the profile view shows the saved missions plus this match's
 -- running counts (Missions.applyMatch live). Never saved: the match's own statistics save it once at the end.
@@ -1003,7 +1008,7 @@ function Runtime:sendProfile(player)
   local boost=self.profiles.service:liveBoostView(e.account)
   self.profileView:FireClient(player,{paper=math.floor(profile.paperMilli/1000),xp=math.floor(profile.xpMilli/1000),ownership=profile.ownership,looks=profile.looks,chests=profile.chests,dailyGift=profile.dailyGift,
    missions=self:liveMissions(player,profile.missions),chestPaperAllowed=self.profiles.service:chestPaperAllowed(e.account,player),
-   presets=profile.presets,rangePresets=profile.rangePresets,settings=profile.settings,lessons=profile.lessons,unlocksSeen=profile.unlocksSeen,qualification=profile.qualification,statistics=profile.statistics,boosts=boost.status=="ok" and boost.value.boosts or profile.boosts,mock=self.profiles.mock,
+   presets=profile.presets,rangePresets=profile.rangePresets,settings=profile.settings,lessons=profile.lessons,unlocksSeen=profile.unlocksSeen,qualification=profile.qualification,statistics=profile.statistics,capsule=profile.capsule,boosts=boost.status=="ok" and boost.value.boosts or profile.boosts,mock=self.profiles.mock,
    friends=profile.friends and {thanked=#profile.friends.rewarded,group=profile.friends.group} or nil,
    kept=self.profiles.service:takeKept(e.account)}) -- missions paid by a day change, for the client's notice
  end

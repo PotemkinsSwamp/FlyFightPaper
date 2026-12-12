@@ -338,6 +338,15 @@ return JSONTypes.map({
         ["paper_per_mark"] = 0.01,
         ["top_fraction"] = 0.5,
     }),
+    ["time_capsule"] = JSONTypes.map({
+        ["_comment"] = "The beta time capsule (docs/decisions/2026-12-12-time-capsule.md): the counted goals' numbers. top_fraction: 'finish in the top half' of the end scoreboard, every mode, win or lose (Alan 2026-12-12). badge: its Roblox badge id, 0 until the badge is made.",
+        ["badge"] = 0,
+        ["days"] = 3,
+        ["folds"] = 25,
+        ["matches"] = 10,
+        ["top_fraction"] = 0.5,
+        ["weapons"] = 3,
+    }),
     ["welcome_chest"] = JSONTypes.map({
         ["_comment"] = "A new player's first chest (Alan 2026-12-05/07, docs/plan/PROGRESS-EVERY-DAY-PLAN.md item 1): given once, at the end of their first match ever; the plane carries it in (WelcomeChest). Saves that had already played a match when it was added are marked without a chest.",
         ["chest"] = "paper",
