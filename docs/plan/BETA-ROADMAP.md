@@ -67,7 +67,10 @@ plane, or a slow frame rate or high ping). Settled: no BOT tag, voice chat on
 ([decision](../decisions/2026-12-09-no-bot-tag-voice-chat-on.md)); the respawn wait stays 4 s, balance waits for the
 beta's numbers, the content is enough for the beta ([decision](../decisions/2026-12-12-before-the-beta-rulings.md)).
 
-## 2. Update 1 (talked about, not built)
+## 2. Update 1
+
+The [isolated pilot progress preview](../../future/update-one/README.md) is on the Update 1 branch only. See the [decision](../decisions/2026-12-12-update-one-vault.md) and [local Studio checks](../playtests/2026-12-12-update-one-vault.md). Beta is unchanged.
+
 Prestige and the "My profile" page; the season pass (F1); weapon mastery (its own plan); level-up rewards;
 Mythicals worth $15-20 (H9); more skins (H10);
 weekly live and surprise events; the fold card selling
