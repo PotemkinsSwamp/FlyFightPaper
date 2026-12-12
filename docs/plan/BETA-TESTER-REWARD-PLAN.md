@@ -279,6 +279,11 @@ big on a phone (writing 24 px, was 17); the card's earned line reads "Earned!" o
 7 px); the box at the desk stands 16 studs right of the plane on a phone (24 put its padlock under the Repair
 button). Two faults found on the way and fixed: the goals paper was drawn inside the binder's shrunk area (5%
 small and left of its place, on a PC too), and the open hangar did not redraw when a goal was ticked.
+**The welcome on a first visit, proven (2026-12-12; Alan: "make sure the beta note pops up on first visit").** A
+Studio save never shows it, so in Play the game's own save was sent back to the menu marked as a real one that
+had not read it: the welcome came up, "Got it" closed it, the server answered with it saved as read, and a second
+never-read save in the same visit did not bring it back. It now shows only at the main menu (not over a match or
+a lesson a player was sent straight into); such a player gets it at their next menu.
 **The badge's giving is built, switched off** (`ProfileRuntime.luau` `update`): once `time_capsule.badge` in
 `config/economy.json` holds the badge's id, a player whose capsule is earned is given it, asked again a minute
 after a refusal and on every later visit (Roblox gives a badge only once). It cannot be tried before the badge

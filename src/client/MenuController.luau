@@ -238,7 +238,10 @@ render=function()
   end
   -- The beta's welcome (BetaWelcome): once, before anything else on the menu. A Studio save keeps nothing, so there
   -- it shows from the dev menu (workspace DevBetaWelcome) and not on every Play.
-  if not profile.mock and profile.lessons and not profile.lessons.betaWelcome and not state.betaWelcomed then
+  -- Only at the main menu: a player sent straight into a match or a lesson (from a server still on the old version,
+  -- say) gets it at their next menu, not over the flight.
+  if not profile.mock and profile.lessons and not profile.lessons.betaWelcome and not state.betaWelcomed
+   and not player:GetAttribute("InMatch") and not Tutorial.arriving and not autoPlay then
    state.betaWelcomed=true;BetaWelcome.show(gui.Parent,profile,render)
   end
   if profile.kept then RewardNotice.keep(profile.kept) end -- missions paid without a Claim!: told at the main menu
