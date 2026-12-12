@@ -694,6 +694,13 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 			p.lessons.welcomeChest=true
 		end
 		result={type="WelcomeChest",chest=chest}
+	elseif op.kind=="devCapsule" then
+		-- Studio's dev buttons (mock saves only, checked in apply): the next goal done, all of them, or none.
+		if op.step=="reset" then p.capsule=nil
+		elseif op.step=="next" then p.capsule=Capsule.finishNext(p.capsule)
+		elseif op.step=="all" then for _=1,#Capsule.GOALS do p.capsule=Capsule.finishNext(p.capsule) end
+		else return nil,"invalid_operation" end
+		result={type="DevCapsule"}
 	elseif op.kind=="statistics" then
 		if type(op.deltas)~="table" then return nil,"invalid_statistics" end
 		for k,n in pairs(op.deltas) do if p.statistics[k]==nil then return nil,"invalid_statistic" end; local value=safeAdd(p.statistics[k],n); if not value then return nil,"overflow" end; p.statistics[k]=value end
@@ -718,7 +725,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 	return assert(Schema.copy(result))
 end
 local allowed={tally=true,seen=true,paidChest=true,receipt=true,streakSave=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
- qualification=true,purchasedPaper=true,boostIntent=true,statistics=true,missionClaim=true,missionSwap=true,devFinishMissions=true,refoldIntent=true,lookPurchase=true,lookWear=true,lookUnlock=true,openChest=true,
+ qualification=true,purchasedPaper=true,boostIntent=true,statistics=true,missionClaim=true,missionSwap=true,devFinishMissions=true,devCapsule=true,refoldIntent=true,lookPurchase=true,lookWear=true,lookUnlock=true,openChest=true,
  emotePurchase=true,emoteWear=true,emoteUnlock=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true,
  refoldDeliver=true,refoldCancel=true,refoldRetire=true,refoldRefund=true,refoldApplied=true}
 local function appliedOutcome(value,replayed)
@@ -748,7 +755,7 @@ function Service:apply(account,input)
   for key in pairs(op) do
    if key~="kind" and key~="id" and key~="list" and key~="index" then return outcome("error","invalid_operation") end
   end
- elseif op.kind=="devFinishMissions" and not self.mock then
+ elseif (op.kind=="devFinishMissions" or op.kind=="devCapsule") and not self.mock then
   return outcome("error","studio_only")
  end
  local mockBuy=op.kind=="paidChest" or op.kind=="purchasedPaper" or op.kind=="boostIntent" or op.kind=="starterPack" or op.kind=="paperJar" or op.kind=="matchDouble" or op.kind=="emoteUnlock" or op.kind=="lookUnlock" or op.kind=="streakSave"

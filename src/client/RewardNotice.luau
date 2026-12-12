@@ -4,12 +4,37 @@ local Assets = require(game.ReplicatedStorage.FlyFightPaper.Shared.UIAssets)
 local Looks = require(game.ReplicatedStorage.FlyFightPaper.Shared.LooksRules)
 local PaperUI = require(script.Parent.PaperUI)
 local MissionsScreen = require(script.Parent.MissionsScreen)
+local Capsule = require(game.ReplicatedStorage.FlyFightPaper.Shared.Capsule)
 
 local RewardNotice = {}
 local CHESTS = { "paper", "sticker", "blue_ribbon", "golden_star" } -- earned stock, cheapest first
 local MISSION_CHESTS = { "sticker", "blue_ribbon" } -- a mission reward's chest keys ("paper" there is Paper, not a chest)
 
 local kept, waitingTold, gui, note = {}, false, nil, nil
+local capsuleTold -- the beta time capsule's goals already done or told this visit, by id (nil until the first save is seen)
+
+-- The time capsule's goals done since the last look (Alan 2026-12-12: "reuse the small note"): the lines to show, or nil.
+local function capsuleLines(profile)
+	if not profile then return nil end
+	local rows, done = Capsule.progress(profile.capsule)
+	local fresh = {}
+	local first = capsuleTold == nil
+	capsuleTold = capsuleTold or {}
+	for _, row in rows do
+		if row.done and not capsuleTold[row.id] and not first then table.insert(fresh, row.text) end
+		capsuleTold[row.id] = row.done or nil -- (a goal undone again, Studio's "Start over", can be told again)
+	end
+	if #fresh == 0 then return nil end
+	local lines = { "Time capsule: " .. done .. " of " .. #rows .. " done!" }
+	-- The note's paper holds three lines (never stretched): several goals from one match share the middle one.
+	table.insert(lines, "Done: " .. fresh[1] .. (#fresh > 1 and (", and " .. #fresh - 1 .. " more") or ""))
+	if done == #rows then
+		table.insert(lines, "It's sealed in your hangar until the full game comes out.")
+	else
+		table.insert(lines, "See what is left: Hangar > Customize > Skins > Secret.")
+	end
+	return lines
+end
 
 -- "Sticker chest", "2 Sticker chests", "1 Sticker chest, 1 Blue Ribbon chest"; and how many chests in all.
 local function chestWords(counts, numbered)
@@ -79,6 +104,11 @@ function RewardNotice.offer(profile)
 		end
 		kept = {}
 		show(lines)
+		return
+	end
+	local capsule = capsuleLines(profile)
+	if capsule then
+		show(capsule)
 	elseif not waitingTold and profile and profile.chests then
 		waitingTold = true
 		local words, count = chestWords(profile.chests.stock, true)

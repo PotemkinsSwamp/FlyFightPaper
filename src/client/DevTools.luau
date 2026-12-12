@@ -237,6 +237,12 @@ function DevTools.menu(initialCategory)
 			-- Two pretend gifts from pretend friends, shown at the main menu (only here; nothing is given).
 			{ "Send me a gift", function() require(script.Parent.GiftMoment).pretend("xp_boost_60m,paper_pack_5000") end, close = true },
 		} },
+		-- The beta time capsule (shared/Capsule): its goals without the matches. A goal done shows its note at the main menu.
+		{ "Time capsule", {
+			{ "Next goal done", function() round("devCapsule", "next") end, studio = true },
+			{ "All goals done", function() round("devCapsule", "all") end, studio = true },
+			{ "Start over", function() round("devCapsule", "reset") end, studio = true },
+		} },
 		{ "Missions", {
 			{ "Finish missions", function() round("devFinishMissions") end, studio = true },
 			-- One daily at a time (Alan 2026-12-04: press twice for the day's gold star).

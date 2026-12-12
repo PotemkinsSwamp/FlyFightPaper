@@ -73,6 +73,22 @@ function Capsule.tick(state, id)
 	return settle(s)
 end
 
+-- Studio's dev buttons (ProfileService devCapsule): the first goal not yet done is done. Returns the state unchanged
+-- when none is left.
+function Capsule.finishNext(state)
+	for _, row in Capsule.progress(state) do
+		if not row.done then
+			local s = copy(state)
+			if row.id == "days" then s.days = {}; for day = 1, Config.days do s.days[day] = day end
+			elseif row.id == "weapons" then s.weapons = {}; for n = 1, Config.weapons do s.weapons[n] = "dev" .. n end
+			elseif row.counted then s[row.id] = row.need
+			else s[row.id] = true end
+			return settle(s)
+		end
+	end
+	return state
+end
+
 -- A match that counted. summary: RoundRuntime:missionSummary's table; isWeapon(id): its byGear also holds the plane's
 -- parts. Returns the state unchanged for a match that didn't count or a summary it can't read.
 function Capsule.match(state, summary, isWeapon)
