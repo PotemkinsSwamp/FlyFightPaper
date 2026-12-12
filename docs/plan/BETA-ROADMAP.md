@@ -40,11 +40,15 @@ balance aside). Strike items here as they are done.
 1. The Mythicals worth $15-20 ([backlog](RELEASE-BACKLOG.md) H9): the game swapping a plane's guns for a skin's themed
    gun; the Phantom's lantern gun; the Dragon's and Crane's gun pictures (Alan's look).
 2. The four new Legendaries (Rocket, Bumblebee, Mech, Pirate): sizes, movement, trails, uploads.
-3. The beta tester reward (J2, J3): [plan](BETA-TESTER-REWARD-PLAN.md) (time capsule, goals, Secret category, the 2008 skin).
+3. The beta tester reward (J2, J3): [plan](BETA-TESTER-REWARD-PLAN.md). **Built 2026-12-12:** the time capsule (goals,
+   welcome, the box at the desk, the Secret page, the badge made on Roblox). Left: Alan's looks at the welcome and the
+   box, a place save and publish, and the Noob Blade's leftovers (his look in flight, nine guns not fired in a real
+   flight, the cheeky line, the hangar's trail picture).
 4. The Missions screen redo ("boring", Alan 2026-12-04).
 
 **Smaller backlog "Take" rows, not built**
-5. The daily gift opens by itself on a returning visit when one is waiting (A4).
+5. ~~The daily gift opens by itself on a returning visit when one is waiting (A4)~~: built (the gift page opens once a
+   day at the main menu; seen in Play 2026-12-12).
 6. ~~The report card that counts up (C1-C5)~~: dropped by Alan 2026-12-09 ("we don't need to show what the points added up to be").
 7. Sound muffled while folded (H2).
 8. One short opening sound on every reward screen (H4).
