@@ -177,6 +177,12 @@ local definitions={
 -- the rest sit straight in SoundService, heard the same anywhere. (Until 2026-10-18 those sat in an attachment
 -- outside the room, which put them at the room's middle: far away they faded out, e.g. the tutorial's chimes.)
 local pool,available,busy,spots={},{},{},{}
+-- Folded (Alan's list 2026-12-12, "sound muffled while folded"): every sound made here plays through one group, and
+-- while your own plane is folded in a match that group loses its high and some of its middle sound, as if heard through
+-- a wall; it clears when you are back at your desk (Audio.start). MUFFLE = decibels cut: Claude's numbers, Alan's by ear.
+local MUFFLE={HighGain=-40,MidGain=-8}
+local world=Instance.new("SoundGroup");world.Name="World";world.Parent=Sounds
+local muffle=Instance.new("EqualizerSoundEffect");muffle.Name="Folded";muffle.LowGain,muffle.MidGain,muffle.HighGain=0,0,0;muffle.Parent=world
 local function id(definition)
  return type(definition[1])=="number" and "rbxassetid://"..definition[1] or "rbxasset://sounds/"..definition[1]
 end
@@ -253,7 +259,7 @@ function Audio.play(name,position,reach,group,speed)
  local sound=available[recording] and table.remove(available[recording])
  if not sound then
   if #pool<24 then
-   sound=Instance.new("Sound");sound.RollOffMinDistance=40
+   sound=Instance.new("Sound");sound.SoundGroup=world;sound.RollOffMinDistance=40
    spots[sound]=Instance.new("Attachment");spots[sound].Name="SoundSpot";table.insert(pool,sound)
   else -- all 24 made: take a free one that played something else (it loads again; the stop waits for it)
    for _,free in available do sound=table.remove(free);if sound then break end end
@@ -300,7 +306,7 @@ function Audio.flight(part,weapon)
  local sound=part:FindFirstChild("Flight")
  if not sound then
   local definition=definitions.flight
-  sound=Instance.new("Sound");sound.Name="Flight";sound.SoundId=id(definition);sound.PlaybackSpeed=definition[2]
+  sound=Instance.new("Sound");sound.Name="Flight";sound.SoundGroup=world;sound.SoundId=id(definition);sound.PlaybackSpeed=definition[2]
   sound.RollOffMinDistance,sound.RollOffMaxDistance=15,WEAPON_HEARING_STUDS;sound.Parent=part
  end
  local missile=weapon=="eraser" or weapon=="pencil"
@@ -316,7 +322,7 @@ local rides,fades=setmetatable({},{__mode="k"}),setmetatable({},{__mode="k"})
 function Audio.ride(name,part)
  local definition=definitions[name];if not (definition and part) then return end
  local sound=part:FindFirstChild("Ride")
- if not sound then sound=Instance.new("Sound");sound.Name="Ride";sound.RollOffMinDistance,sound.RollOffMaxDistance=40,WEAPON_HEARING_STUDS;sound.Parent=part end
+ if not sound then sound=Instance.new("Sound");sound.Name="Ride";sound.SoundGroup=world;sound.RollOffMinDistance,sound.RollOffMaxDistance=40,WEAPON_HEARING_STUDS;sound.Parent=part end
  if fades[sound] then fades[sound]:Cancel();fades[sound]=nil end
  sound.SoundId=id(definition);sound.PlaybackSpeed=definition[2];sound.Volume=definition[3]*(Root:GetAttribute("SoundVolume") or 1)
  local start,loop=definition.start or 0,definition.loop
@@ -363,9 +369,9 @@ end
 function Audio.start(getPlane)
  -- Classroom ambience: Pro Sound Effects "Kids Walla 2" (children in a school room), in the background but still heard
  -- under the music (Alan 2026-10-22: the music drowned it).
- local ambience=Instance.new("Sound");ambience.Name="ClassroomAmbience";ambience.SoundId="rbxassetid://9112811182";ambience.Looped=true;ambience.Parent=Sounds;ambience:Play()
+ local ambience=Instance.new("Sound");ambience.Name="ClassroomAmbience";ambience.SoundGroup=world;ambience.SoundId="rbxassetid://9112811182";ambience.Looped=true;ambience.Parent=Sounds;ambience:Play()
  -- Paper whoosh: airy wind (Pro Sound Effects "Plasma Trails Constant Airy Whooshing 2") that rises with speed.
- local whoosh=Instance.new("Sound");whoosh.Name="PaperWhoosh";whoosh.SoundId="rbxassetid://9125742262";whoosh.Looped=true;whoosh.Volume=0;whoosh.Parent=Sounds;whoosh:Play()
+ local whoosh=Instance.new("Sound");whoosh.Name="PaperWhoosh";whoosh.SoundGroup=world;whoosh.SoundId="rbxassetid://9125742262";whoosh.Looped=true;whoosh.Volume=0;whoosh.Parent=Sounds;whoosh:Play()
  -- Background music: a shuffled playlist of free APM tracks licensed for Roblox games (Alan: faster, playful, a
  -- playlist). Add or remove ids here. The Music slider sets it; the classroom hum follows the Sound slider.
  -- Sprint, Comedy Clip (a), Tough Guys (A) and Silly Chase: Alan's picks by ear 2026-10-18.
@@ -379,7 +385,7 @@ function Audio.start(getPlane)
  -- child-like), Combat School APM "Liberty Bell (a) 60".
  local LESSON_SONGS={flight=1839864816,combat=105397100521450}
  local function inLesson() return Root:GetAttribute("TutorialOpen")==true end
- local music=Instance.new("Sound");music.Name="Music";music.Parent=Sounds
+ local music=Instance.new("Sound");music.Name="Music";music.SoundGroup=world;music.Parent=Sounds
  local track=0
  local function nextTrack()
   music.Looped=inLesson()
@@ -419,7 +425,21 @@ function Audio.start(getPlane)
  Root:GetAttributeChangedSignal("WinnersMoment"):Connect(volumes);Root:GetAttributeChangedSignal("Cutscene"):Connect(volumes)
  Root:GetAttributeChangedSignal("TutorialOpen"):Connect(function() nextTrack();volumes() end)
  volumes();nextTrack()
- task.spawn(function() local was;while true do task.wait(.25);local now=inClassroom();if now~=was then was=now;volumes() end end end)
+ -- Folded: the muffle goes on over half a second (your own fold's crumple is heard first) and off in a quarter.
+ local function folded()
+  local plane=getPlane()
+  return plane~=nil and plane.Parent~=nil and plane:GetAttribute("State")=="DESTROYED" and game:GetService("Players").LocalPlayer:GetAttribute("InMatch")==true
+   and not inLesson() and Root:GetAttribute("WinnersMoment")~=true
+ end
+ task.spawn(function()
+  local was,wasFolded
+  while true do
+   task.wait(.25)
+   local now=inClassroom();if now~=was then was=now;volumes() end
+   local down=folded()
+   if down~=wasFolded then wasFolded=down;game:GetService("TweenService"):Create(muffle,TweenInfo.new(down and .5 or .25),down and MUFFLE or {HighGain=0,MidGain=0}):Play() end
+  end
+ end)
  local lastPhase
  local Players=game:GetService("Players")
  Players.LocalPlayer:GetAttributeChangedSignal("MenuMessage"):Connect(function()
