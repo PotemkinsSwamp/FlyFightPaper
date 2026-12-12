@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-12 Science fair tables, swinging planets and an eruption](2026-12-12-lab-science-fair.md)
 - [2026-12-12 Raise the lab and test dry ice](2026-12-12-lab-fog.md)
 - [2026-12-12 Science lab in FlightTest only](2026-12-12-science-lab-flight-test.md)
 - [2026-12-09 Match selected 3D surfaces to the plane print](2026-12-09-matching-prints.md)

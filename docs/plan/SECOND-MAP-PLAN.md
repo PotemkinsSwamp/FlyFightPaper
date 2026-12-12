@@ -9,6 +9,8 @@ The [isolated build](../../future/science-lab/README.md) uses the [measured plan
 Alan's [tube and isolation decision](../decisions/2026-12-12-science-lab-flight-test.md) supersedes the sketch's tube clearances below.
 The [room and fog revision](../decisions/2026-12-12-lab-fog.md) replaces the original elevations, desk footprints and static-only rule for dry ice. See the [Play check](../playtests/2026-12-12-lab-fog.md). The original drawing remains the design history. First Fold does not load this map.
 
+Alan then asked for the [science fair room, planet motion and weather](../decisions/2026-12-12-lab-science-fair.md). This supersedes the earlier fog elevation, bench count and deferral of the eruption in FlightTest. See the [local Play check](../playtests/2026-12-12-lab-science-fair.md).
+
 ## What the player sees
 The concept picture is `.planning/second-map/lab-room-b.png` (Alan, 2026-12-05: "a good starting point", like the
 town's concept was; the map won't look exactly like it). Its look (soft sunny render, Roblox avatars, paper planes)
