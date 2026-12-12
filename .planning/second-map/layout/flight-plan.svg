@@ -76,10 +76,9 @@
 <rect x="996.53" y="628.58" width="32.78" height="113.24" rx="2" fill="#b4c7cb" />
 <rect x="996.53" y="747.78" width="32.78" height="113.24" rx="2" fill="#b4c7cb" />
 <rect x="211.3" y="940.288" width="149" height="13.112" rx="2" fill="#b4c7cb" />
-<rect x="467.58" y="940.288" width="65.56" height="13.112" rx="2" fill="#b4c7cb" />
-<rect x="568.9" y="940.288" width="149" height="13.112" rx="2" fill="#b4c7cb" />
 <rect x="747.7" y="940.288" width="149" height="13.112" rx="2" fill="#b4c7cb" />
 <rect x="77.2" y="431.9" width="7.152" height="268.2" rx="2" fill="#10786f" />
+<rect x="77.2" y="774.6" width="7.152" height="104.3" rx="2" fill="#f7b452" />
 <g transform="translate(554,566) scale(0.298)">
 <path d="M-850 -680 H850 A140 140 0 0 1 990 -540 V393 Q990 442 955 477 L797 635 Q762 670 713 670 H-850 A140 140 0 0 1 -990 530 V-540 A140 140 0 0 1 -850 -680Z" fill="none" stroke="#2663b6" stroke-width="56" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M-450 670 V1000" fill="none" stroke="#2663b6" stroke-width="56" stroke-linejoin="round" stroke-linecap="round"/>
@@ -136,6 +135,8 @@
 <line x1="339.44" y1="566" x2="351.44" y2="566" stroke="#b63f20" stroke-width="7" />
 <line x1="339.44" y1="566" x2="333.44" y2="576.392" stroke="#b63f20" stroke-width="7" />
 <line x1="339.44" y1="566" x2="333.44" y2="555.608" stroke="#b63f20" stroke-width="7" />
+<rect x="233.65" y="399.716" width="83.44" height="61.388" rx="4" fill="#243e50" />
+<rect x="233.65" y="670.002" width="83.44" height="61.388" rx="4" fill="#243e50" />
 <rect x="360.3" y="402.1" width="119.2" height="47.68" rx="4" fill="#243e50" />
 <rect x="360.3" y="682.22" width="119.2" height="47.68" rx="4" fill="#243e50" />
 <rect x="363.578" y="609.21" width="18.476" height="74.5" rx="2" fill="#cd9748" />
@@ -174,13 +175,15 @@
 <line x1="768.56" y1="566" x2="780.56" y2="566" stroke="#b63f20" stroke-width="7" />
 <line x1="768.56" y1="566" x2="762.56" y2="576.392" stroke="#b63f20" stroke-width="7" />
 <line x1="768.56" y1="566" x2="762.56" y2="555.608" stroke="#b63f20" stroke-width="7" />
+<rect x="790.91" y="399.716" width="83.44" height="61.388" rx="4" fill="#243e50" />
+<rect x="790.91" y="670.002" width="83.44" height="61.388" rx="4" fill="#243e50" />
 <rect x="628.5" y="402.1" width="119.2" height="47.68" rx="4" fill="#243e50" />
 <rect x="628.5" y="682.22" width="119.2" height="47.68" rx="4" fill="#243e50" />
 <rect x="725.946" y="448.29" width="18.476" height="74.5" rx="2" fill="#cd9748" />
 <rect x="524.2" y="381.24" width="59.6" height="35.76" rx="2" fill="#8299a0" />
 <rect x="524.2" y="709.04" width="59.6" height="35.76" rx="2" fill="#8299a0" />
 <rect x="178.52" y="691.16" width="35.76" height="59.6" rx="2" fill="#8299a0" />
-<rect x="881.8" y="338.03" width="47.68" height="26.82" rx="2" fill="#859ca7" />
+<rect x="920.54" y="338.03" width="47.68" height="26.82" rx="2" fill="#859ca7" />
 <rect x="376.69" y="839.564" width="86.42" height="48.872" rx="2" fill="#243e50" />
 <rect x="378.18" y="845.375" width="83.44" height="37.25" rx="2" fill="#e3b477" />
 <rect x="382.054" y="848.355" width="75.692" height="31.29" rx="2" fill="#f7e5c7" />
@@ -228,9 +231,9 @@
 <text x="1155" y="200" font-size="18" fill="#17374a" text-anchor="start" font-weight="500">Two hangars per bench.</text>
 <circle cx="1127" cy="248" r="14" fill="#17374a" stroke="none" stroke-width="1"/>
 <text x="1127" y="254" font-size="16" fill="#fff" text-anchor="middle" font-weight="800">2</text>
-<text x="1155" y="254" font-size="21" fill="#17374a" text-anchor="start" font-weight="700">Four middle benches</text>
-<text x="1155" y="282" font-size="18" fill="#17374a" text-anchor="start" font-weight="500">400 × 160 each. Keep all 12</text>
-<text x="1155" y="306" font-size="18" fill="#17374a" text-anchor="start" font-weight="500">launch paths open.</text>
+<text x="1155" y="254" font-size="21" fill="#17374a" text-anchor="start" font-weight="700">Eight project benches</text>
+<text x="1155" y="282" font-size="18" fill="#17374a" text-anchor="start" font-weight="500">Four original displays and</text>
+<text x="1155" y="306" font-size="18" fill="#17374a" text-anchor="start" font-weight="500">four new 280 × 206 tables.</text>
 <circle cx="1127" cy="354" r="14" fill="#17374a" stroke="none" stroke-width="1"/>
 <text x="1127" y="360" font-size="16" fill="#fff" text-anchor="middle" font-weight="800">3</text>
 <text x="1155" y="360" font-size="21" fill="#17374a" text-anchor="start" font-weight="700">Volcano table</text>
@@ -255,9 +258,9 @@
 <text x="1127" y="784" font-size="16" fill="#fff" text-anchor="middle" font-weight="800">7</text>
 <text x="1155" y="784" font-size="21" fill="#17374a" text-anchor="start" font-weight="700">Planet cradle</text>
 <text x="1155" y="812" font-size="18" fill="#17374a" text-anchor="start" font-weight="500">Five planets over the south</text>
-<text x="1155" y="836" font-size="18" fill="#17374a" text-anchor="start" font-weight="500">lane. Check clearance at rest.</text>
+<text x="1155" y="836" font-size="18" fill="#17374a" text-anchor="start" font-weight="500">lane. Watch the end swings.</text>
 <line x1="1120" y1="868" x2="1485" y2="868" stroke="#b6cbc8" stroke-width="2" />
-<text x="1120" y="903" font-size="21" fill="#17374a" text-anchor="start" font-weight="700">Dry ice at desk height</text>
-<text x="1120" y="935" font-size="18" fill="#17374a" text-anchor="start" font-weight="500">Fog at 162, desktops at 176</text>
+<text x="1120" y="903" font-size="21" fill="#17374a" text-anchor="start" font-weight="700">Below the desktops</text>
+<text x="1120" y="935" font-size="18" fill="#17374a" text-anchor="start" font-weight="500">Fog at 138, desktops at 176</text>
 <text x="1120" y="968" font-size="22" fill="#10786f" text-anchor="start" font-weight="750">6 clear tube entrances</text>
 </svg>

@@ -132,7 +132,7 @@ def mouth(m,pos,f,paths,cage_end):
         join(m,last,current)
         paths.append((p,end,UP,UP))
         last,p=current,end
-    for height in (80,116,150):
+    for height in (80,106,131):
         m.ring('Collar',p+UP*(height-high),r_end-.3,2.4,'E6F4F3',n=24,solid=False)
     for h,d,c in [(-4,3,'E9F1F0'),(0,4.5,'F49424'),(2.7,1.8,'FFBC42')]:
         m.ring('Open lip',p+UP*h,r_end+1.8,d,c,n=24)

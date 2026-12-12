@@ -106,5 +106,11 @@ def check(m):
         corridor('books',(530*s,116,-270*s),(675*s,116,-270*s),(0,12,13))
     for h in (143,243,343):
         corridor('ring',(-360,h-22,760),(-360,h+22,760),(13,0,13))
+    # Protect the bypass lanes beside the new tables at wing height.
+    for sx in (-1,1):
+        for sz in (-1,1):
+            for x in (715,1137):
+                corridor('island side',(x*sx,245,300*sz),(x*sx,245,626*sz),(19,10,0))
+            corridor('island front',(720*sx,242,258*sz),(1170*sx,242,258*sz),(0,10,19))
     corridor('eruption',(0,490,0),(0,920,0),(100,0,100))
     print(len(tests),'clear corridors, incl. 12 launches and 6 tube openings')

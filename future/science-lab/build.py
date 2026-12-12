@@ -6,6 +6,7 @@ import re
 import struct
 
 from room import room, SEATS
+from projects import projects
 from parts import *
 from habitat import tubes, EXITS
 from layout import *
@@ -157,6 +158,7 @@ def model(root):
     for k in ['null','nil']: ET.SubElement(asset,'External').text=k
     m=Parts(asset)
     room(m)
+    projects(m)
     with m.raised(RISE):
         volcano(m)
         north(m)

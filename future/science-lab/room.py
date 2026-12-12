@@ -168,15 +168,15 @@ def blackboard(m):
         m.beam('Chalk stick',(-1580,166,62+i*20),(-1580,166,78+i*20),3.7,3.7,c,round=True,solid=False)
     # Wall clock mounted flush above the frame.
     def disk(name,x,r,d,col):
-        m.part(name,(x,530,-118),(d,r*2,r*2),col,shape=2)
+        m.part(name,(x,530,0),(d,r*2,r*2),col,shape=2)
     disk('Clock',-1593,45.5,14,CHARCOAL)
     disk('Clock face',-1585.5,40,1.8,WHITE)
     for i in range(12):
         a=i*tau/12
-        m.beam('Clock tick',(-1584,530+31*cos(a),-118-31*sin(a)),
-               (-1584,530+37*cos(a),-118-37*sin(a)),2.1,2.1,INK,solid=False)
+        m.beam('Clock tick',(-1584,530+31*cos(a),-31*sin(a)),
+               (-1584,530+37*cos(a),-37*sin(a)),2.1,2.1,INK,solid=False)
     for t,r in ((-.93,20),(.69,31)):
-        m.beam('Clock hand',(-1583,530,-118),(-1583,530+r*cos(t),-118-r*sin(t)),
+        m.beam('Clock hand',(-1583,530,0),(-1583,530+r*cos(t),-r*sin(t)),
                3.4,3.4,CHARCOAL,solid=False)
     disk('Spindle',-1581.5,3.4,4,RED)
 
@@ -243,10 +243,12 @@ def room(m):
     shell(m)
     with m.raised(135):blackboard(m)
     m.group('Glass cabinets')
-    for z in range(-800,801,400):
+    for z in (-800,0,800):
         cabinet(m,1540,z,380,110,True)
-    for x,w in [(-900,500),(-180,220),(300,500),(900,500)]:
+    for x,w in [(-900,500),(900,500)]:
         cabinet(m,x,1278,w,44,False)
+    from classroom import furnish
+    furnish(m)
     with m.raised(RISE):
         m.group('Outer workstations')
         for s in SIDES:
