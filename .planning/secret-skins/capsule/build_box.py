@@ -19,8 +19,8 @@ UP = rz(90)  # a cylinder's axis is its x: stood up
 parts = []
 
 
-def add(name, size, at, color, rot=I, shape="Block"):
-    parts.append(dict(name=name, size=size, at=at, color=color, rot=rot, shape=shape))
+def add(name, size, at, color, rot=I, shape="Block", mesh=None):
+    parts.append(dict(name=name, size=size, at=at, color=color, rot=rot, shape=shape, mesh=mesh))
 
 
 W, H, LID, LH, R = 4.0, 3.2, 4.4, 1.0, 0.9  # body width, body height, lid width, lid height, ribbon width
@@ -57,6 +57,17 @@ add("KeySlot", (0.1, 0.26, 0.05), (0, H - 0.62, F - 0.49), DARK)
 # The paper tag on its string, hanging from the padlock.
 add("TagString", (0.04, 0.7, 0.04), (0.62, H - 0.45, F - 0.3), STRING, rz(-28))
 add("Tag", (0.62, 0.95, 0.04), (0.92, H - 1.2, F - 0.3), CREAM, rz(-14))
+# The real old Roblox sword (Alan 2026-12-12: "the actual Roblox sword", not the craft): the Linked Sword's own mesh
+# and picture, which Roblox still ships, leaning on the box's side: tip on the floor, its flat against the box's flat
+# side. SWORD is its size against the mesh's own; LEAN is degrees off upright; SWORD_LONG the mesh's own length.
+SWORD, LEAN, SWORD_LONG = 1.5, 22, 4.6
+t = math.radians(LEAN)
+edge = LID / 2 + 0.06 + 0.1  # the lid ribbon's side face, plus half the blade's thickness
+half = SWORD * SWORD_LONG / 2
+add("Sword", (1.0 * SWORD, 0.8 * SWORD, 4.0 * SWORD),
+    (edge + TOP * math.tan(t) - math.sin(t) * half, math.cos(t) * half, 0.3), GREY,
+    (0, -math.cos(t), math.sin(t), 0, -math.sin(t), -math.cos(t), 1, 0, 0),
+    mesh=("rbxasset://fonts/sword.mesh", "rbxasset://textures/SwordTexture.png", SWORD))
 
 SHAPE = {"Ball": 0, "Block": 1, "Cylinder": 2}
 root = "D:/FlyFightPaper"
@@ -75,7 +86,15 @@ for i, p in enumerate(parts):
     out += [f"          <{k}>{v:.6f}</{k}>" for k, v in zip(("R00", "R01", "R02", "R10", "R11", "R12", "R20", "R21", "R22"), p["rot"])]
     out += ["        </CoordinateFrame>", '        <Vector3 name="size">']
     out += [f"          <{k}>{v:.5f}</{k}>" for k, v in zip("XYZ", p["size"])]
-    out += ["        </Vector3>", "      </Properties>", "    </Item>"]
+    out += ["        </Vector3>", "      </Properties>"]
+    if p["mesh"]:
+        out += [f'      <Item class="SpecialMesh" referent="M{i}">', "        <Properties>",
+                '          <token name="MeshType">5</token>',
+                f'          <Content name="MeshId"><url>{p["mesh"][0]}</url></Content>',
+                f'          <Content name="TextureId"><url>{p["mesh"][1]}</url></Content>', '          <Vector3 name="Scale">']
+        out += [f"            <{k}>{p['mesh'][2]:.5f}</{k}>" for k in "XYZ"]
+        out += ["          </Vector3>", "        </Properties>", "      </Item>"]
+    out += ["    </Item>"]
 out += ["  </Item>", "</roblox>", ""]
 open(root + "/assets/models/capsule/time-capsule.rbxmx", "w", newline="\n").write("\n".join(out))
 
@@ -84,9 +103,11 @@ lua = ["-- Made by build_box.py: the box in Studio's Edit, for a look. Returns t
 for p in parts:
     lua.append("do local q = Instance.new('Part') q.Name = %r q.Anchored = true q.CanCollide = false q.Shape = Enum.PartType.%s "
                "q.Size = Vector3.new(%s) q.Color = Color3.fromRGB(%s) q.CFrame = CFrame.new(%s) q.TopSurface = Enum.SurfaceType.Smooth "
-               "q.BottomSurface = Enum.SurfaceType.Smooth q.Parent = m end"
+               "q.BottomSurface = Enum.SurfaceType.Smooth q.Parent = m %s end"
                % (p["name"], p["shape"], ",".join(f"{v:.4f}" for v in p["size"]), ",".join(map(str, p["color"])),
-                  ",".join(f"{v:.5f}" for v in tuple(p["at"]) + tuple(p["rot"]))))
+                  ",".join(f"{v:.5f}" for v in tuple(p["at"]) + tuple(p["rot"])),
+                  p["mesh"] and ("local s = Instance.new('SpecialMesh') s.MeshType = Enum.MeshType.FileMesh s.MeshId = %r "
+                                 "s.TextureId = %r s.Scale = Vector3.one * %s s.Parent = q" % p["mesh"]) or ""))
 lua.append("return m")
 open(root + "/.planning/secret-skins/capsule/preview.lua", "w", newline="\n").write("\n".join(lua) + "\n")
 print(len(parts), "parts")

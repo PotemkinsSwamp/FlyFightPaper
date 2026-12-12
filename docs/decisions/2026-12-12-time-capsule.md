@@ -15,7 +15,8 @@
 - **Progress lives in the hangar,** on the page with the crayon drawing of the silhouette (the Noob Blade's Secret
   card in Customize > Skins).
 - **The sealed capsule sits in the physical hangar on the player's desk,** on its right side, beside where the plane
-  sits; not out on the desk, so it is not seen on every desk. The model sword leans on it.
+  sits; not out on the desk, so it is not seen on every desk. The sword leans on it: "the actual Roblox sword" (the
+  old Linked Sword, not the Noob Blade craft), on the box's side, "the flat part on the flat part of the box".
 - **The box: "an actual box", in the noob's colours.** Of three concept pictures (brick crate, noob box, old gift;
   `.planning/secret-skins/capsule/box-*.png`) he picked **"3 but with a lock"**: the old gift box (blue box, green
   studded lid, yellow ribbon and bow) with a padlock.

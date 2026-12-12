@@ -1143,5 +1143,47 @@
         </Vector3>
       </Properties>
     </Item>
+    <Item class="Part" referent="P38">
+      <Properties>
+        <string name="Name">Sword</string>
+        <bool name="Anchored">true</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CanTouch">false</bool>
+        <Color3uint8 name="Color3uint8">4288914085</Color3uint8>
+        <token name="shape">1</token>
+        <CoordinateFrame name="CFrame">
+          <X>2.76452</X>
+          <Y>3.19878</Y>
+          <Z>0.30000</Z>
+          <R00>0.000000</R00>
+          <R01>-0.927184</R01>
+          <R02>0.374607</R02>
+          <R10>0.000000</R10>
+          <R11>-0.374607</R11>
+          <R12>-0.927184</R12>
+          <R20>1.000000</R20>
+          <R21>0.000000</R21>
+          <R22>0.000000</R22>
+        </CoordinateFrame>
+        <Vector3 name="size">
+          <X>1.50000</X>
+          <Y>1.20000</Y>
+          <Z>6.00000</Z>
+        </Vector3>
+      </Properties>
+      <Item class="SpecialMesh" referent="M38">
+        <Properties>
+          <token name="MeshType">5</token>
+          <Content name="MeshId"><url>rbxasset://fonts/sword.mesh</url></Content>
+          <Content name="TextureId"><url>rbxasset://textures/SwordTexture.png</url></Content>
+          <Vector3 name="Scale">
+            <X>1.50000</X>
+            <Y>1.50000</Y>
+            <Z>1.50000</Z>
+          </Vector3>
+        </Properties>
+      </Item>
+    </Item>
   </Item>
 </roblox>
