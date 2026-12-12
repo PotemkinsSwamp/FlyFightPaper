@@ -18,7 +18,7 @@ local Playtime=require(Root.Shared.PlaytimeRules)
 local Gameplay=require(Root.Generated.Gameplay)
 local Config=require(Root.Generated.Server).profiles
 local Capsule=require(Root.Shared.Capsule)
-local CapsuleBadge=require(Root.Generated.Economy).time_capsule.badge -- 0 until the badge is made
+local CapsuleBadge=require(Root.Generated.Economy).time_capsule.badge -- "First Fold Beta Tester"; 0 = none
 local Runtime={};Runtime.__index=Runtime
 local rewardKinds={tally=true,contribution=true,finalBonus=true,qualification=true,statistics=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true}
 function Runtime.new(catalog)
@@ -336,7 +336,7 @@ function Runtime:update(e)
  e.snapshot=view.value
  -- The time capsule's badge (docs/decisions/2026-12-12-time-capsule.md): given once the capsule is earned. An award can
  -- fail, so a refusal is asked again a minute later, and an earned capsule asks again on every visit (Roblox gives a
- -- badge only once). None in Studio, none until the badge is made.
+ -- badge only once). None in Studio.
  if CapsuleBadge~=0 and not self.mock and not e.badged and Capsule.earned(e.snapshot.capsule) then
   e.badged=true
   task.spawn(function()

@@ -275,7 +275,9 @@ any badge for a player who is in that server. **Waiting on Alan:** he makes the 
 (free: 5 a day per game), or Claude makes it through Roblox's badge API on his go (the call exists; it needs the
 "manage badges and spend Robux" permission, sent with expected cost 0). Tried 2026-12-12 on his go with the name
 "First Fold Beta Tester": Roblox refused ("Scope not authorized"), the `.env` key has no badge permission, so
-nothing was created; he adds `legacy-universe.badge:manage-and-spend-robux` to the key, or makes the badge himself. Its icon is his pick of three Codex concept
+nothing was created. He then gave the key badge access and the same call went through: **the badge exists**,
+"First Fold Beta Tester", id 3689029982141738, enabled, free, with the picked icon; its id is in
+`config/economy.json`. Players get it only after a publish (his go). Its icon is his pick of three Codex concept
 pictures ([decision](../decisions/2026-12-12-time-capsule.md)): the sealed box with a BETA TESTER banner, shrunk
 onto more of its own blue paper so the banner sits inside Roblox's circle crop (`fit_badge.py`; the artwork is not
 redrawn): `.planning/secret-skins/capsule/badge-icon-512.png`, as Roblox crops it `badge-icon-as-circle.png`.

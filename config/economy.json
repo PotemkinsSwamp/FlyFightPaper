@@ -123,13 +123,13 @@
   },
   "away_seconds": 900,
   "time_capsule": {
-    "_comment": "The beta time capsule (docs/decisions/2026-12-12-time-capsule.md): the counted goals' numbers. top_fraction: 'finish in the top half' of the end scoreboard, every mode, win or lose (Alan 2026-12-12). badge: its Roblox badge id, 0 until the badge is made.",
+    "_comment": "The beta time capsule (docs/decisions/2026-12-12-time-capsule.md): the counted goals' numbers. top_fraction: 'finish in the top half' of the end scoreboard, every mode, win or lose (Alan 2026-12-12). badge: its Roblox badge id (First Fold Beta Tester, made 2026-12-12); 0 = none.",
     "matches": 10,
     "folds": 25,
     "days": 3,
     "weapons": 3,
     "top_fraction": 0.5,
-    "badge": 0
+    "badge": 3689029982141738
   },
   "tally": {
     "_comment": "docs/plan/TALLY-MARKS-PLAN.md (Alan 2026-12-01): a mark per properly played match, two in the top half of the match's scoreboard; each mark adds paper_per_mark of the match's Paper, up to max_marks; away_seconds away rubs them out.",

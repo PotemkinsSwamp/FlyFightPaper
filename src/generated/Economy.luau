@@ -339,8 +339,8 @@ return JSONTypes.map({
         ["top_fraction"] = 0.5,
     }),
     ["time_capsule"] = JSONTypes.map({
-        ["_comment"] = "The beta time capsule (docs/decisions/2026-12-12-time-capsule.md): the counted goals' numbers. top_fraction: 'finish in the top half' of the end scoreboard, every mode, win or lose (Alan 2026-12-12). badge: its Roblox badge id, 0 until the badge is made.",
-        ["badge"] = 0,
+        ["_comment"] = "The beta time capsule (docs/decisions/2026-12-12-time-capsule.md): the counted goals' numbers. top_fraction: 'finish in the top half' of the end scoreboard, every mode, win or lose (Alan 2026-12-12). badge: its Roblox badge id (First Fold Beta Tester, made 2026-12-12); 0 = none.",
+        ["badge"] = 3689029982141738,
         ["days"] = 3,
         ["folds"] = 25,
         ["matches"] = 10,
