@@ -267,7 +267,13 @@ the eight goals ticked with counts, the "stays locked" lines, the box's photo, t
 It's sealed in your hangar."), and the tape under the cards reads "Comes in your beta time capsule." in place of
 the stand-in line (`secret-page-goals.jpg`; seen in Play). Claude's calls, Alan has not seen them: the sheet takes
 the stats paper's place while that card is picked; the tape's wording; on a phone the sheet's writing is small.
-**Not built yet:** the badge.
+**The badge's giving is built, switched off** (`ProfileRuntime.luau` `update`): once `time_capsule.badge` in
+`config/economy.json` holds the badge's id, a player whose capsule is earned is given it, asked again a minute
+after a refusal and on every later visit (Roblox gives a badge only once). It cannot be tried before the badge
+exists and the game is published. **A new game can read it:** Roblox's BadgeService page says a server can check
+any badge for a player who is in that server. **Waiting on Alan:** he makes the badge in the Creator Dashboard
+(free: 5 a day per game); its icon, for his go, is `.planning/secret-skins/capsule/badge-icon-512.png` (how Roblox
+crops it: `badge-icon-as-circle.png`).
 
 ## The beta welcome, draft 2 (2026-12-12; Alan: draft 1 "works", with the name and the reset line added)
 Shown once, on a beta player's first visit, before the menu. Two papers and one button.
