@@ -163,9 +163,10 @@ function Effects.start(getPlane)
   elseif event.kind=="death" or event.kind=="prop" then
    if event.kind=="death" then
    if event.killerId==myId then
-    marker(gui,true);Audio.play("kill")
+    -- The Noob Blade: the old sword's two hits in place of the explosion when you fold someone ("because you're
+    -- flying a sword"; "that explosion should be replaced with the sword sound", Alan 2026-12-11).
     local mine=workspace.Planes:FindFirstChild(myId)
-    if mine and mine:GetAttribute("Skin")=="noob_blade" then Audio.play("old_slash") end -- the Noob Blade: the old sword's slash when you fold someone ("because you're flying a sword", Alan 2026-12-11)
+    marker(gui,true);Audio.play(mine and mine:GetAttribute("Skin")=="noob_blade" and "old_slash" or "kill")
    end
    -- Lesson crashes and leaving a lesson never reach the kill feed (Alan: they carried into the next match).
    -- The list fills from the top down, newest at the bottom (Alan 2026-10-29); four slips, the oldest drops off the top.

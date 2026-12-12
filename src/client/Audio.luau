@@ -57,7 +57,10 @@ local definitions={
  old_thumbtack={"Rubber band sling shot.mp3",1,WEAPON*1.35,.5,plain=true},old_spitball={"paintball.wav",1,WEAPON*1.5,.5,plain=true},
  old_crayon={"short spring sound.wav",1,WEAPON*1.5,.62,plain=true},
  old_eraser={"Rocket whoosh 01.wav",1.2,MISSILE,1.2,plain=true,soft={0,.4}},old_pencil={"Rocket whoosh 01.wav",1,MISSILE,1.6,plain=true,soft={0,.4}},
- old_boom={"collide.wav",1,MISSILE*1.4,1.2},oof={79348298352567,1,.6,.4},old_slash={"swordslash.wav",1,.6,.65},
+ old_boom={"collide.wav",1,MISSILE*1.4,1.2},oof={79348298352567,1,.6,.4},
+ -- The sword's two hits (Alan 2026-12-11: one "is too short to recognize", "a little bit louder"): the Linked Sword's
+ -- slash, then its lunge. It stands in for the explosion ("kill") when a Noob Blade folds someone (CombatEffects).
+ old_slash={"swordslash.wav",1,.8,.65,after={"old_lunge",.3}},old_lunge={"swordlunge.wav",1,.8,.78},
  flight={9120989898,1,.3,1},tear={9125724621,1.2,.25,.35},
  lock={12221990,1.3,.5},lockbeep={12221990,1.8,.25},incoming={12221990,.8,.5},empty={"action_falling.ogg",1.4,.15},
  fan={9114185133,1.2,.15,1},land={9113563828,1,.5,.6},service={"volume_slider.ogg",1.9,.2},

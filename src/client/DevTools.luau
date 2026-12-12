@@ -207,6 +207,8 @@ function DevTools.menu(initialCategory)
 					require(script.Parent.Audio).play("oof")
 				end)
 			end, studio = true },
+			-- What a Noob Blade's pilot hears on folding someone: the two hits, in place of the explosion.
+			{ "Hear Noob sword (fold someone)", function() require(script.Parent.Audio).play("old_slash") end, studio = true },
 		} },
 		{ "Rewards", {
 			{ "+1 tally mark", function() round("devTally", 1) end, studio = true },
