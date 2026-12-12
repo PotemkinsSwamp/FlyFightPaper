@@ -173,17 +173,24 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   with the paper ball's own start and gravity, bounce dully on the floor and fade with the ball (`PlaneDeaths.luau`
   `breakApart`; the pop and tumble are Claude's numbers). Shot down there is no ball (the craft tears as every plane
   does); the pieces drop the same way. Claude's call, for Alan to overrule.
-- **Trail built: Tix Sparkles (`tix_sparkles`, 2026-12-11, late; seen by Claude in Play, not yet by Alan).** Out of the
+- **Trail built: Tix Sparkles (`tix_sparkles`, 2026-12-11, late).** Out of the
   pommel: Roblox's own sparkle picture in pink, thick and short-lived at the pommel with a thinner long stream; Tix
   tickets fluttering (the free model "TIX" `777737698` read first: one yellow brick, the old Tix picture `53709155`
   on its front, no scripts; made thin here with the picture on both sides, nothing uploaded); and the collection of
   five old Roblox things (hard hat, Bloxy Cola, Gravity Coil, Cheezburger, Tix Bling, their own meshes and pictures),
-  three in the trail at a time, never two the same, the next out as one fades. All numbers are Claude's first try,
-  for the live workshop with Alan. The hangar's trail picture draws the same pieces. **How it is owned (Claude's
+  three in the trail at a time, never two the same, the next out as one fades. The hangar's trail picture draws the
+  same pieces. **How it is owned (Claude's
   call, for Alan to overrule):** it comes with the Noob Blade as a Mythical's trail comes with its skin, so its owner
   may wear it on any plane; it is a Secret too, never sold, and is not on the Trails page at all until owned. Its
   name "Tix Sparkles" is a stand-in. To see both in Studio: Dev > Looks > "Noob Blade + its trail".
-- **Next:** Alan watches the trail and both folds in Studio. Still owed besides: Alan's own look at the skin in flight (size, the pommel light's strength, the
+- **Trail's movement OK'd (Alan, 2026-12-11, on video: "i think its good").** His two notes on the way: "everything
+  comes out too fast you cant tell what it is", then "they should swirl like they are stuck in a vortex". So the
+  tickets and the old Roblox things ride along behind the sword (the trail's `effect` is `path`: nothing drawn, only
+  the flight path; rows with `travel`, as the Pirate's coins), each in view about three and a half seconds, and circle
+  the trail 0.6 turns a second in a funnel that widens to about the sword's length (`swirl`, in
+  `PlaneTrails.piecePose`). A ticket only rocks, so its word reads. The pink sparkles stay where they are dropped.
+  Not yet seen on screen since: the hangar's picture of the trail.
+- **Next:** Alan watches both folds. Still owed besides: Alan's own look at the skin in flight (size, the pommel light's strength, the
   noob at chase distance, the shot-at trigger in a real match); the line's wording. A place save is needed before any
   of it is in the published game.
 
