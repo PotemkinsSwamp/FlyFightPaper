@@ -177,11 +177,12 @@ local definitions={
 -- the rest sit straight in SoundService, heard the same anywhere. (Until 2026-10-18 those sat in an attachment
 -- outside the room, which put them at the room's middle: far away they faded out, e.g. the tutorial's chimes.)
 local pool,available,busy,spots={},{},{},{}
--- Folded (Alan's list 2026-12-12, "sound muffled while folded"): every sound made here plays through one group. While
--- your own plane is folded in a match the music fades right out and that group loses all its high sound and most of
--- its middle: what is left is the low thump of things, as if heard through a wall. It clears when you are back at your
--- desk (Audio.start). (First try: high -40, middle -8, music left in. Alan: "it just kind of fades out, and then you
--- can still hear it. It's supposed to be a muffling ... fade out to where you don't hear the music".)
+-- Folded (Alan's list 2026-12-12, "sound muffled while folded"): every sound made here, the music too, plays through
+-- one group. While your own plane is folded in a match that group loses all its high sound and most of its middle:
+-- what is left is the low thump of things, as if heard through a wall. It fades back to clear over a second when you
+-- are back at your desk (Audio.start). (First try: high -40, middle -8. Alan: "it just kind of fades out, and then you
+-- can still hear it. It's supposed to be a muffling". Second: the music faded to nothing. Alan: "the music just
+-- completely disappeared. It didn't muffle ... the muffle needs to fade back in".)
 -- Audio.muffle = decibels (below 400 Hz, 400 to 4000, above): Claude's numbers, Alan's by ear from the Dev menu's
 -- Sound rows; Audio.muffleNow (Dev) holds the muffle on while you fly, to hear it against the plain sound.
 Audio.muffle={LowGain=3,MidGain=-20,HighGain=-80}
@@ -416,7 +417,7 @@ function Audio.start(getPlane)
   return plane~=nil and plane.Parent~=nil and plane:GetAttribute("State")=="DESTROYED" and game:GetService("Players").LocalPlayer:GetAttribute("InMatch")==true
    and not inLesson() and Root:GetAttribute("WinnersMoment")~=true
  end
- local wasThrowing,wasDown=false,false
+ local wasThrowing=false
  local function volumes()
   local winners=Root:GetAttribute("WinnersMoment")==true
   -- The launch throw (LaunchThrow sets Cutscene): the music fades out in under half a second and swells back over
@@ -424,29 +425,28 @@ function Audio.start(getPlane)
   -- then, of a quarter-second cut both ways: "it feels like the music just turns on and off").
   local throwing=not winners and Root:GetAttribute("Cutscene")==true
   local back=wasThrowing and not throwing;wasThrowing=throwing
-  local down=folded();local up=wasDown and not down;wasDown=down -- folded: the music goes out in half a second, back over one
   game:GetService("TweenService"):Create(ambience,glide,{Volume=(inClassroom() and .08 or 0)*(Root:GetAttribute("SoundVolume") or 1)}):Play()
   -- A moment over the menu (a gift arriving, the unlock backpack) turns the music right down, like the dimmed board
   -- behind it (Alan 2026-11-13), so its own sounds are heard.
   local quiet=Root:GetAttribute("MusicQuiet")==true
-  game:GetService("TweenService"):Create(music,throwing and TweenInfo.new(.4,Enum.EasingStyle.Sine,Enum.EasingDirection.Out) or down and TweenInfo.new(.5) or up and TweenInfo.new(1) or back and TweenInfo.new(2,Enum.EasingStyle.Sine,Enum.EasingDirection.In) or winners and TweenInfo.new(1.2) or quiet and TweenInfo.new(.5) or glide,{Volume=((winners or throwing or down) and 0 or inLesson() and .067 or .2)*(quiet and .1 or 1)*(Root:GetAttribute("MusicVolume") or 1)}):Play()
+  game:GetService("TweenService"):Create(music,throwing and TweenInfo.new(.4,Enum.EasingStyle.Sine,Enum.EasingDirection.Out) or back and TweenInfo.new(2,Enum.EasingStyle.Sine,Enum.EasingDirection.In) or winners and TweenInfo.new(1.2) or quiet and TweenInfo.new(.5) or glide,{Volume=((winners or throwing) and 0 or inLesson() and .067 or .2)*(quiet and .1 or 1)*(Root:GetAttribute("MusicVolume") or 1)}):Play()
  end
  Root:GetAttributeChangedSignal("MusicQuiet"):Connect(volumes)
  Root:GetAttributeChangedSignal("MusicVolume"):Connect(volumes);Root:GetAttributeChangedSignal("SoundVolume"):Connect(volumes)
  Root:GetAttributeChangedSignal("WinnersMoment"):Connect(volumes);Root:GetAttributeChangedSignal("Cutscene"):Connect(volumes)
  Root:GetAttributeChangedSignal("TutorialOpen"):Connect(function() nextTrack();volumes() end)
  volumes();nextTrack()
- -- Folded: the muffle goes on over half a second (your own fold's crumple is heard first) and off in a quarter.
+ -- Folded: the muffle goes on over half a second (your own fold's crumple is heard first) and fades off over one.
  -- (Checked every quarter second against the numbers too, so a Dev row's change is heard at once.)
  task.spawn(function()
-  local was,wasDown,applied
+  local was,applied
   while true do
    task.wait(.25)
    local now,down=inClassroom(),folded()
-   if now~=was or down~=wasDown then was,wasDown=now,down;volumes() end
+   if now~=was then was=now;volumes() end
    local goal=down and Audio.muffle or {LowGain=0,MidGain=0,HighGain=0}
    local key=goal.LowGain..","..goal.MidGain..","..goal.HighGain
-   if key~=applied then applied=key;game:GetService("TweenService"):Create(muffle,TweenInfo.new(down and .5 or .25),{LowGain=goal.LowGain,MidGain=goal.MidGain,HighGain=goal.HighGain}):Play() end
+   if key~=applied then applied=key;game:GetService("TweenService"):Create(muffle,TweenInfo.new(down and .5 or 1),{LowGain=goal.LowGain,MidGain=goal.MidGain,HighGain=goal.HighGain}):Play() end
   end
  end)
  local lastPhase
