@@ -120,7 +120,7 @@ def windows(m):
 
 def lights(m):
     for x in (-700,0,700):
-        for z in (-450,450):
+        for z in (-450,730 if x==0 else 450):
             for s in SIDES:
                 m.cyl('Ceiling boss',x+85*s,615,z,6,5,STEEL)
                 m.cyl('Hanger',x+85*s,530,z,1.8,85,CHARCOAL)

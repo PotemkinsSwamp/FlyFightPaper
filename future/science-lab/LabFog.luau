@@ -1,5 +1,7 @@
 -- Read only the current lab's exported tube centerlines. No town dependencies.
 local Fog = {}
+local Events=require(script.Parent.LabEvents)
+task.spawn(Events.start)
 local Lines = require(script.Parent.Lines)
 Lines.ways.labFog = {"{v} stayed in the fog too long"}
 local config

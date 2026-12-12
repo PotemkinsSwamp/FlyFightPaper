@@ -129,9 +129,12 @@ def settings(root,world):
 def fog_runtime(root,package):
     # Build from the separate map module. Only the disposable copy receives hooks.
     shared=child(child(root.find('Item[@class="ReplicatedStorage"]'),'FlyFightPaper'),'Shared')
-    module=item(shared,'ModuleScript','LabFog')
-    module.set('referent','LABFOG')
-    prop(module.find('Properties'),'ProtectedString','Source',(HERE/'LabFog.luau').read_text())
+    for label in ('LabFog','LabEvents'):
+        module=item(shared,'ModuleScript',label)
+        module.set('referent',label.upper())
+        source=HERE/(label+'.luau')
+        prop(module.find('Properties'),'ProtectedString','Source',source.read_text())
+        (package/source.name).write_bytes(source.read_bytes())
     def hook(kind,label,anchor,after):
         script,=[i for i in root.iter('Item') if i.get('class')==kind and name(i)==label]
         field=script.find('Properties/ProtectedString[@name="Source"]')
@@ -143,7 +146,7 @@ def fog_runtime(root,package):
          '  if LabFog.step(self,p,dt,state) then continue end')
     hook('LocalScript','Bootstrap','Camera.start(function() return plane end)',
          'require(Root.Shared.LabFog).watch(function() return plane end)')
-    (package/'LabFog.luau').write_bytes((HERE/'LabFog.luau').read_bytes())
+
 
 def attributes(ws):
     attr=ws.find('Properties/BinaryString[@name="AttributesSerialize"]')

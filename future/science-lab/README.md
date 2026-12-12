@@ -1,16 +1,18 @@
 # Science lab | isolated FlightTest
 
-This is a future map, outside all live projects. The [approved sketch](../../.planning/second-map/layout/index.html) sets the layout and [flight plan](../../.planning/second-map/layout/flight-plan.svg) shows this trial. Dry ice is the only new mechanic. The hamster, planets and other exhibits are stationary. Two existing updrafts and six speed pickups use the game's systems.
+This is a future map, outside all live projects. The [approved sketch](../../.planning/second-map/layout/index.html) sets the layout and [flight plan](../../.planning/second-map/layout/flight-plan.svg) shows this trial. The planet cradle swings continuously. The hamster is stationary. Two existing updrafts and six speed pickups use the game's systems.
 
 ## Rebuild
 
 Use a directory named science-lab containing the isolated FlyFightPaper checkout and a sibling FlightTest folder. Keep the unedited December 10 FlightTest.rbxlx in FlightTest. Close only the generated test, then run `python -B future/science-lab/build.py` from the checkout with Python and NumPy. The build checks all routes before exporting.
 
 - Open FlightTest/ScienceLab-FlightTest.rbxlx in Studio. Keep Rojo disconnected. This is a solo local preview with sound muted and bots off. It omits unbaked cosmetic swatches so the editor doesn't try to create thousands of texture packs. The original test remains intact.
-- FlightTest/ScienceLab/Arena.rbxmx is the separate script-free map asset. Keep it with map.json and LabFog.luau. The build adds the shared module to the disposable test only. The server calls its step from FlightService and the client starts its watch after Camera.start. Airway data comes from the tube geometry under Arena/Dry ice. That future work needs a map loader, desk and game settings, performance checks and Alan's approval. Importing the model alone would leave the old train collisions and pickup locations in effect.
+- FlightTest/ScienceLab/Arena.rbxmx is the separate script-free map asset. Keep it with map.json, LabFog.luau and LabEvents.luau. The build adds both shared modules to the disposable test only. The server calls its step from FlightService and the client starts its watch after Camera.start. Airway data comes from the tube geometry under Arena/Dry ice. That future work needs a map loader, desk and game settings, performance checks and Alan's approval. Importing the model alone would leave the old train collisions and pickup locations in effect.
 - The archive does not need Tripo or Blender to run. All new geometry uses Roblox parts. Hangars, runway pieces, school chairs and fans are reused from the test.
 
 ## Current room
+
+The two outside planets swing about 157 studs from rest, passing motion across the three center planets every 1.48 seconds. The server moves the collision spheres. Each client uses the same clock and pivots to swing the wires and paint.
 
 The room measures 3,200 by 2,600 by 960. Worktops are at 176. The six launch counters are 600 by 228 and two side counters are 250 by 420. Gameplay desk markers remain per hangar. The folded runway tips wrap down the front. The 290 by 164 habitat bench has a 46-stud square cutout and a collar under the top. Two book crossings span the gaps between the fan islands and project benches.
 

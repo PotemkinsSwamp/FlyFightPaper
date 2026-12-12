@@ -224,7 +224,8 @@ def cradle(m):
         ('E2A948','FFD87D','BE7941'),('247CCC','62BC6B','397B51'),('D94E35','E78454','AB4231'),
         ('C48857','ECC995','9C6545'),('8757B7','AC86D9','5E4088')]):
         x=(i-2)*60
-        p.ball('Planet',(x,0,0),29,col,solid=True)
+        start=len(m.parent)
+        p.ball('Planet',(x,0,0),30,col,solid=True)
         for s in (-1,1):
             p.bar('Wire',(x,26,4.49*s),(x,232,40*s),1.84,RUBBER,round=True)
             p.bar('Collar',(x-4,233,40*s),(x+4,233,40*s),9,CHROME,round=True,metal=True)
@@ -232,15 +233,21 @@ def cradle(m):
         if i in (0,3,4):
             for j,h in enumerate((-13,-6,6,15)):
                 thick=(3,2,3,1.7)[j]
-                r=(29**2-h**2)**.5
+                r=(30**2-h**2)**.5
                 p.disc('Paint stripe',x,h-thick/2,0,r+.86,thick,light if j%2 else dark)
         else:
             for j in range(10):
                 a=yaw(j*2.36)
                 h=13*sin(1.96*j)
-                u=V((x,h,0))+a@V((0,0,(28.22**2-h*h)**.5))
+                u=V((x,h,0))+a@V((0,0,(29.22**2-h*h)**.5))
                 p.draw('Patch',u,(9+6*(j%2),12,3.44),dark if j%3==0 else light,
-                       a@pitch(-h/29)@roll(j),kind=0)
+                       a@pitch(-h/30)@roll(j),kind=0)
+        if i in (0,4):
+            # The collar is the fixed hinge. All other parts share its pivot.
+            for child in list(m.parent)[start:]:
+                label=child.find('Properties/string[@name="Name"]')
+                if label.text!='Collar':
+                    label.text=('West ' if i==0 else 'East ')+label.text
 
 
 def banner(m):
