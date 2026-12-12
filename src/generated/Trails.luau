@@ -2612,6 +2612,7 @@ return JSONTypes.map({
         }),
         ["tix_sparkles"] = JSONTypes.map({
             ["_comment"] = "The Noob Blade's own (docs/plan/BETA-TESTER-REWARD-PLAN.md; Alan's OK of the concept pictures 2026-12-11): pink Roblox sparkles thick at the pommel, mainly Tix tickets fluttering, and a collection of old Roblox things floating in it. tix: the free Creator Store model 'TIX' 777737698 made thin (PlaneTrails). items + show: a collection row; `show` of them are in the trail at a time, never two the same, and as one fades the next comes out. The items are Roblox's own old hats and gear (their mesh and picture ids in `meshes` and `meshTextures`).",
+            ["effect"] = "path",
             ["pieces"] = JSONTypes.array({
                 [1] = JSONTypes.map({
                     ["colors"] = JSONTypes.array({
@@ -2691,23 +2692,23 @@ return JSONTypes.map({
                             [3] = 48,
                         }),
                     }),
-                    ["drift"] = 2.5,
+                    ["drift"] = 0.3,
                     ["flutter"] = true,
                     ["life"] = JSONTypes.array({
-                        [1] = 0.7,
-                        [2] = 1.0,
+                        [1] = 0.42,
+                        [2] = 0.55,
                     }),
                     ["look"] = "paper",
                     ["model"] = "tix",
-                    ["rate"] = 30,
-                    ["rise"] = -4,
+                    ["rate"] = 7,
                     ["shrink"] = 0.8,
                     ["size"] = JSONTypes.array({
                         [1] = 1.6,
                         [2] = 2.6,
                     }),
-                    ["spin"] = 200,
+                    ["spin"] = 70,
                     ["spread"] = 2.2,
+                    ["travel"] = 0.16,
                 }),
                 [4] = JSONTypes.map({
                     ["colors"] = JSONTypes.array({
@@ -2717,7 +2718,7 @@ return JSONTypes.map({
                             [3] = 255,
                         }),
                     }),
-                    ["drift"] = 1.5,
+                    ["drift"] = 0.2,
                     ["finish"] = "plain",
                     ["items"] = JSONTypes.array({
                         [1] = "hard_hat",
@@ -2727,8 +2728,8 @@ return JSONTypes.map({
                         [5] = "tix_bling",
                     }),
                     ["life"] = JSONTypes.array({
-                        [1] = 0.9,
-                        [2] = 1.0,
+                        [1] = 0.55,
+                        [2] = 0.6,
                     }),
                     ["look"] = "paper",
                     ["model"] = "hard_hat",
@@ -2739,8 +2740,9 @@ return JSONTypes.map({
                         [1] = 3.2,
                         [2] = 4.2,
                     }),
-                    ["spin"] = 110,
+                    ["spin"] = 45,
                     ["spread"] = 2.6,
+                    ["travel"] = 0.15,
                     ["vanish"] = 0.25,
                 }),
             }),

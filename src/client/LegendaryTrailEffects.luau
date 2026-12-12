@@ -1254,7 +1254,7 @@ function Effects.wakePoint(s, now, age)
 		local sway = 3.1 * smooth(k/0.24) * math.sin(14*k - now*1.1)
 		return f.Position + (f.RightVector*sway - f.UpVector*1.1*k)*scale, f, growth
 	end
-	if s.palette or s.lavaScale then return f.Position, f, growth end
+	if s.palette or s.lavaScale or s.kind == "path" then return f.Position, f, growth end -- (path: nothing drawn, only the flight path for riding pieces)
 	if s.kind == "leaves" then
 		local offset,pulse = gust(s,now,age/DURATION)
 		return f*offset,f,growth,pulse

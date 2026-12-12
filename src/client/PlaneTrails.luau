@@ -306,7 +306,8 @@ local function emit(w, root, tail, dt, eye, focalPixels)
 				local across, above = PlaneTrails.birthOffset(pick)
 				local q = PlaneTrails.newPiece(pick, part, shape, tail + right * across + up * above, root.CFrame, now, rng:NextNumber(pick.size[1], pick.size[2]) * g)
 				q.out, row.out[pick.model] = row.out, true
-				row.nextItem = now + (pick.life[1] + pick.life[2]) / 2 / spec.show -- evenly spaced down the trail
+				if pick.travel then q.wake, q.offset = w.effect, Vector3.new(across, above, 0) end
+				row.nextItem = now + PlaneTrails.lifetime(pick, (pick.life[1] + pick.life[2]) / 2) / spec.show -- evenly spaced down the trail
 				table.insert(live, q)
 			end
 			continue
@@ -483,7 +484,8 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 			q.part.Color = q.green:Lerp(Color3.fromRGB(255,218,48),u*u*(3-2*u))
 		end
 		local wave = q.seed + age * q.spin * 3
-		turn = q.turn * CFrame.Angles(0, 0, q.seed + age * q.spin)
+		-- A ticket only rocks: turned over, its word cannot be read (Alan 2026-12-11: "you can't tell what it is").
+		turn = q.turn * CFrame.Angles(0, 0, if q.faces then 0.35 * math.sin(q.seed + age * q.spin) else q.seed + age * q.spin)
 			* CFrame.Angles(0.83 + 0.72 * math.sin(wave), 0.52 * math.cos(wave), 0)
 		q.part.Transparency = wakeTransparency(q, at, eye, k, 0.24)
 		if q.faces then for _, face in q.faces do face.Transparency = q.part.Transparency end end
@@ -527,7 +529,9 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 		turn = q.turn or (q.lean and CFrame.Angles(0, q.start + q.spin * age, 0) * q.lean) or CFrame.fromAxisAngle(q.axis, q.start + q.spin * age)
 	end
 	if spec.paint then q.part.Transparency = wakeTransparency(q, at, eye, k, 0.25) end
-	if spec.finish and spec.vanish and k > 1 - spec.vanish then
+	if spec.finish and spec.vanish and q.wake then
+		q.part.Transparency = wakeTransparency(q, at, eye, k, spec.vanish) -- (a riding piece also clears as it passes the camera)
+	elseif spec.finish and spec.vanish and k > 1 - spec.vanish then
 		q.part.Transparency = (k - 1 + spec.vanish) / spec.vanish
 	end
 	return CFrame.new(at) * turn

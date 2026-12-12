@@ -149,12 +149,12 @@
       ]
     },
     "tix_sparkles": {"_comment": "The Noob Blade's own (docs/plan/BETA-TESTER-REWARD-PLAN.md; Alan's OK of the concept pictures 2026-12-11): pink Roblox sparkles thick at the pommel, mainly Tix tickets fluttering, and a collection of old Roblox things floating in it. tix: the free Creator Store model 'TIX' 777737698 made thin (PlaneTrails). items + show: a collection row; `show` of them are in the trail at a time, never two the same, and as one fades the next comes out. The items are Roblox's own old hats and gear (their mesh and picture ids in `meshes` and `meshTextures`).",
-      "preview_skin": "noob_blade", "tail": [0, 0.5],
+      "preview_skin": "noob_blade", "tail": [0, 0.5], "effect": "path",
       "pieces": [
         {"model": "spark", "look": "glow", "rate": 420, "life": [0.12, 0.3], "size": [0.7, 1.7], "shrink": 0.5, "spread": 0.8, "drift": 3, "spin": 90, "twinkle": 14, "colors": [[255, 30, 190], [255, 90, 225], [214, 50, 255]]},
         {"model": "spark", "look": "glow", "rate": 130, "life": [0.5, 1.0], "size": [0.7, 1.8], "shrink": 0.4, "spread": 2.4, "drift": 2, "spin": 60, "twinkle": 12, "colors": [[255, 30, 190], [255, 90, 225], [214, 50, 255]]},
-        {"model": "tix", "look": "paper", "rate": 30, "life": [0.7, 1.0], "size": [1.6, 2.6], "shrink": 0.8, "spread": 2.2, "drift": 2.5, "spin": 200, "rise": -4, "flutter": true, "colors": [[245, 205, 48]]},
-        {"model": "hard_hat", "items": ["hard_hat", "bloxy_cola", "gravity_coil", "cheezburger", "tix_bling"], "show": 3, "look": "paper", "finish": "plain", "rate": 3, "life": [0.9, 1.0], "size": [3.2, 4.2], "shrink": 1, "vanish": 0.25, "spread": 2.6, "drift": 1.5, "spin": 110, "colors": [[255, 255, 255]]}
+        {"model": "tix", "look": "paper", "rate": 7, "life": [0.42, 0.55], "travel": 0.16, "size": [1.6, 2.6], "shrink": 0.8, "spread": 2.2, "drift": 0.3, "spin": 70, "flutter": true, "colors": [[245, 205, 48]]},
+        {"model": "hard_hat", "items": ["hard_hat", "bloxy_cola", "gravity_coil", "cheezburger", "tix_bling"], "show": 3, "look": "paper", "finish": "plain", "rate": 3, "life": [0.55, 0.6], "travel": 0.15, "size": [3.2, 4.2], "shrink": 1, "vanish": 0.25, "spread": 2.6, "drift": 0.2, "spin": 45, "colors": [[255, 255, 255]]}
       ]
     },
     "rocket_smoke": {"preview_skin": "rocket", "tail": [0.04, 0.498], "effect": "rocket_smoke", "pieces": []},
