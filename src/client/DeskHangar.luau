@@ -14,6 +14,7 @@ local Root = game.ReplicatedStorage.FlyFightPaper
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 local Aircraft = require(Root.Shared.Aircraft)
 local Rules = require(Root.Shared.ServiceRules)
+local Capsule = require(Root.Shared.Capsule)
 local Builder = require(Root.Shared.BuilderModel)
 local Assets = require(Root.Shared.UIAssets)
 local Shelf, Desk = Assets.hangarShelf, Assets.deskMenu
@@ -63,6 +64,8 @@ end
 local BLUE = { 41 / 464, 50 / 384, 422 / 464, 306 / 384 }
 local BIG_TILT, BUILD_TILTS = -2, { -4, 3, -2, 4, -3 }
 local PHOTO_Y = 56 -- the big photo's top in the left group (which starts 8 px down, level with the match strip)
+-- The time capsule's box in the hangar: the plane's own scale; studs right of and ahead of the plane; its turn in degrees.
+local BOX = { scale = 2.26, right = 24, ahead = 17, turn = 195 }
 
 -- api = { flight(action) = FlightAction, round = RoundAction remote, feed = the kill feed's frame (FlightHUD) }
 function DeskHangar.new(playerGui, api)
@@ -363,7 +366,36 @@ function DeskHangar.new(playerGui, api)
 			if build and build.loadout then showBuild(slot.view, build.loadout, 0.85, slot.tilt, worn) else slot.view:ClearAllChildren() end
 		end
 	end
+	-- The earned time capsule (shared/Capsule; docs/decisions/2026-12-12-time-capsule.md): the sealed box, the sword
+	-- leaning on it, stands in this desk's own hangar, right of the plane and a little ahead, its padlock to the desk
+	-- camera. Only its owner sees it (made here, never on the server), and nothing can hit it.
+	local earned, box, boxAt = false, nil, nil
+	local function showBox(plane)
+		local body = plane and plane:FindFirstChild("Root")
+		if not earned or not body then
+			if box then box:Destroy(); box, boxAt = nil, nil end
+			return
+		end
+		if plane:GetAttribute("State") ~= "DESK" or (boxAt and (boxAt - body.Position).Magnitude < 1) then return end
+		local source = Root:FindFirstChild("Assets") and Root.Assets:FindFirstChild("TimeCapsule")
+		if not source then return end
+		if not box then
+			box = source:Clone()
+			box:ScaleTo(BOX.scale)
+			for _, part in box:GetDescendants() do if part:IsA("BasePart") then part.CanQuery, part.CanTouch = false, false end end
+			box.Parent = workspace
+		end
+		boxAt = body.Position
+		local _, yaw = body.CFrame:ToOrientation()
+		local spot = (CFrame.new(body.Position) * CFrame.Angles(0, yaw, 0) * CFrame.new(BOX.right, 0, -BOX.ahead)).Position
+		local ignore = RaycastParams.new()
+		ignore.FilterDescendantsInstances = { plane, box }
+		local floor = workspace:Raycast(spot + Vector3.yAxis * 4, Vector3.yAxis * -40, ignore)
+		local _, size = box:GetBoundingBox()
+		box:PivotTo(CFrame.new(spot.X, (floor and floor.Position.Y or spot.Y) + size.Y / 2, spot.Z) * CFrame.Angles(0, yaw + math.rad(BOX.turn), 0))
+	end
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
+		earned = profile ~= nil and Capsule.earned(profile.capsule)
 		if profile and profile.presets then showPresets(profile.presets) end
 		if profile and profile.missions then missionsFlag.Visible = require(script.Parent.MissionsScreen).ready(profile.missions) end
 	end)
@@ -429,6 +461,7 @@ function DeskHangar.new(playerGui, api)
 	local lastMessage, messageAt = nil, -9 -- service results ("Service complete", "You need N Paper") show for 4 s
 	-- Called by the HUD every 0.1 s: shown while the plane is in its hangar.
 	function self.update(plane, visible)
+		showBox(plane)
 		cover.Visible = visible
 		if not visible then shownPlane = nil; return end
 		local skin = PlaneLooks.devSkin

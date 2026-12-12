@@ -112,7 +112,7 @@ A free fresh plane ends the life/streak and respawns normally. Streak has no esc
 |---|---|
 | `src/server/DeskService.luau` | Refill, repair, refold, fresh plane |
 | `src/shared/ServiceRules.luau` | Repair math, protection, landing ring and takeoff path |
-| `src/client/DeskHangar.luau` | The desk quick menu (pieces round the screen edges) |
+| `src/client/DeskHangar.luau` | The desk quick menu (pieces round the screen edges); the earned time capsule's box in the desk's hangar (`showBox`) |
 | `src/client/DeskPieces.luau` | Landing rings and runway lights |
 | `src/client/RoomLife.luau` | The kids at the desks are never still ([decision](../decisions/2026-12-08-room-liveliness.md)): on this screen, each frame, joints turned on top of the frozen sitting pose. Always on: breathing, head drift, a new posture every 6-12 s. On top: watching their own plane, looking around, fidgets (hand tap, foot swing, shrug, head scratch, chin on a hand), doodling and drawing on a sheet on the lap with a pencil in the hand (the drawing trail's pencil mesh, made jumbo; bodies whose arms can't reach the lap never draw), a fist pump when their plane folds someone and a slump when it is folded (pass 2, 2026-12-09). Studio: Dev > Room > Room life on/off, Show a move |
 | `src/client/ArmBend.luau` | A hand put on a point on any body (two-bone arm, after the animation's pose); shared by the winners' emotes and RoomLife |

@@ -332,7 +332,7 @@ function Service:handle(player,action,value)
   end)
  elseif action=="devCapsule" and (value=="next" or value=="all" or value=="reset") and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   -- Studio only: the beta time capsule's goals (shared/Capsule) without the matches: the next one, all eight, or none.
-  self:enqueue(player,{kind="devCapsule",step=value})
+  self:enqueue(player,{kind="devCapsule",step=value},function() if self.onAnswer then self.onAnswer(player) end end) -- (the box at the desk comes and goes at once)
  elseif action=="devMissionNextMatch" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   -- RoundRuntime reads and clears this at the player's next match end: that match finishes one daily mission.
   player:SetAttribute("DevMissionNextMatch",true)
