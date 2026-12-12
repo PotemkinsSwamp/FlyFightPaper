@@ -57,6 +57,13 @@ balance aside). Strike items here as they are done.
 11. The plane shown changing after a Hangar change mid-match, so you can see when LAUNCH will work (B12; Alan 2026-12-11).
 12. The kill feed marks your own rows: your fold, your death, your assist (B5).
 13. A check that a crash right after a hit always credits the hitter (B4).
+14. **Before beta, show the Prestige warning on Robux part purchases** (Alan, 2026-12-12). Claude, put it beside
+    the purchase action before the Roblox prompt, including Hangar, Shop and any fold offer. Use the actual part
+    level. Suggested copy for a skip is "You own this part forever. After Prestige, reach Level 20 to use it again
+    for free. Only the level skip expires." Omit the skip sentence when no skip is being sold. Keep the part price
+    and optional skip price separate. Check the longest wording on phone and PC, plus an at-level purchase.
+    Record which purchases received the warning. Keep the [part ownership rule](../decisions/2026-12-05-hangar-buy-row-and-skip-level-price.md)
+    separate from the skip. Do not enable Prestige, change prices or change existing players' access in this task.
 - ~~The day-7 chest drawn bigger on the Gift Calendar (E7)~~: dropped by Alan 2026-12-12 ("we don't need to do 9").
 - ~~A better FIRST FOLD! stamp (A9)~~: dropped by Alan 2026-12-12 ("I said it was fine").
 
