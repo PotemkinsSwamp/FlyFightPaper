@@ -38,6 +38,9 @@
   need a mission to test this, or are they going to do it in the process of doing the other missions?" **His
   limit:** all of them must be doable in a week of playtime at the average playtime; to be checked against real
   numbers when they are built.
+- **"Yes to all three" (Alan, 2026-12-12, after the handoff):** the box with the real sword as pictured
+  (`.planning/secret-skins/capsule/box-with-real-sword.jpg`); an eighth goal, save your own plane build in the
+  hangar; the welcome's reset wording, with its promise "Your time capsule is yours either way".
 - **The beta is called First Fold:** "welcome to the first fold, the beta test of" the game.
 - **The welcome's wording:** Claude's draft "works. I think it's concise". Add that progress may be reset when the
   full game comes out, with the intention to keep it depending on how the beta goes (Claude to word it).

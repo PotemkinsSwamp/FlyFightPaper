@@ -217,9 +217,9 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
 
 ## The goals (Alan, 2026-12-12)
 Seven decided: open a chest (the free welcome chest counts); finish 10 matches; fold 25 planes; play on 3 different
-days; fold a plane with 3 different weapons; finish in the top 4 once; find a hidden paper target. An eighth is
-Claude's call by his test (nothing else makes a player do it), his to overrule: save your own plane build in the
-hangar. Dropped by the same test: reach level 5, an assist, finish 3 missions (all happen while doing the others);
+days; fold a plane with 3 different weapons; finish in the top 4 once; find a hidden paper target. The eighth, by
+his test (nothing else makes a player do it) and his yes the same day: save your own plane build in the hangar.
+The box with the real sword and the welcome's reset wording have his yes too. Dropped by the same test: reach level 5, an assist, finish 3 missions (all happen while doing the others);
 each mode once and scoring in the zone (the room's vote picks the mode, so a week may not offer it; the match
 records already show modes). **To check when built:** every goal reachable in a week at the average playtime; a new
 player owns three weapons early enough; what "top 4" means in the two team modes.
