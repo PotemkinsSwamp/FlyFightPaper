@@ -6,6 +6,7 @@ import shutil
 import json
 import math
 import argparse
+from index_page import build_index
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -50,14 +51,15 @@ rs=node(node(root,"ReplicatedStorage","ReplicatedStorage"),"Folder","FlyFightPap
 modules(node(rs,"Folder","Generated"),"generated","JSONTypes Gameplay Catalog Economy")
 modules(node(rs,"Folder","Shared"),"shared","FlightRules CombatRules EconomyRules Catalog UIAssets Ranks")
 trial=node(rs,"Folder","Trial")
-for name in ("Progress","Samples","Checks"):
+for name in ("Ladder","Progress","Samples","Checks"):
     script(trial,HERE/(name+".luau"))
 server=node(root,"ServerScriptService","ServerScriptService")
 script(server,HERE/"Preview.server.luau","Script")
 player=node(root,"StarterPlayer","StarterPlayer")
 client=node(player,"StarterPlayerScripts","StarterPlayerScripts")
 modules(client,"client","PaperUI ProfileCard LevelBar ScreenFit")
-script(client,HERE/"ProfileView.luau")
+for name in ("PrestigeFrame","PrestigeBoard","ProfileView"):
+    script(client,HERE/(name+".luau"))
 script(client,HERE/"Practice.client.luau","LocalScript")
 players=node(root,"Players","Players")
 ET.SubElement(players.find("Properties"),"bool",name="CharacterAutoLoads").text="false"
@@ -67,7 +69,8 @@ for entry in root.iter("ProtectedString"):
 ET.ElementTree(root).write(place,encoding="utf-8")
 package=OUT/"Profile"
 package.mkdir(exist_ok=True)
-for file in ("Progress.luau","ProfileView.luau","README.md"):
+for file in ("Progress.luau","Ladder.luau","PrestigeFrame.luau","PrestigeBoard.luau","ProfileView.luau",
+             "README.md","PRESTIGE-PLAN.md","HANGAR-PLAN.md","COSMETICS.md"):
     if (HERE/file).is_file(): shutil.copyfile(HERE/file,package/file)
 economy=json.loads((REPO/"config/economy.json").read_text(encoding="utf-8"))
 levels=[dict(n=n,xp=economy["xp_next_level_base"]+math.floor(economy["xp_next_level_step"]*(n-2)**economy["xp_next_level_power"]),
@@ -75,4 +78,5 @@ levels=[dict(n=n,xp=economy["xp_next_level_base"]+math.floor(economy["xp_next_le
 assert len(levels)==49 and sum(row["xp"] for row in levels)==153928, "Review planner groups against the changed curve"
 template=(HERE/"RewardPlan.html").read_text(encoding="utf-8")
 (OUT/"RewardPlan.html").write_text(template.replace("__LEVELS__",json.dumps(levels)),encoding="utf-8")
+build_index(HERE,OUT)
 print(place, len(list(root.iter("ProtectedString"))),"isolated scripts")

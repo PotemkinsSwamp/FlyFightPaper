@@ -1,5 +1,6 @@
 -- Practice data only. This module is excluded from the integration package.
 local P=require(script.Parent.Progress)
+local Ladder=require(script.Parent.Ladder)
 local Samples={}
 function Samples.fresh()
     local p=P.new()
@@ -16,10 +17,12 @@ function Samples.round(p,plan)
     local n=p.settled+1
     local place=({3,7,1,5,2,6})[(n-1)%6+1]
     local folds=12-place
+    local xp,paper=(740+50*folds)*1000,(155+17*folds)*1000
+    local extraPaper,extraXP=Ladder.matchBonus(p.prestige,paper,xp)
     return assert(P.record(p,{
         sequence=n,place=place,eliminations=folds,assists=1+n%4,damage=folds*92+58,
         deaths=2+place,zonePoints=25*(n%5),targets=n%6,
-        xpMilli=(740+50*folds)*1000,paperMilli=(155+17*folds)*1000,
+        xpMilli=xp+extraXP,paperMilli=paper+extraPaper,extraXP=extraXP,extraPaper=extraPaper,
     },plan))
 end
 function Samples.untilLevel(p,level)

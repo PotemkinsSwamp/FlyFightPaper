@@ -1,0 +1,55 @@
+# Prestige and the achievement board | Update 1 vault
+
+**Alan's direction, 12 December 2026.** Start here when the project resumes. Keep this work out of the current beta. [How to play the local prototype](README.md) · [Hangar and achievement plan](HANGAR-PLAN.md) · [Skin inventory](COSMETICS.md). The timing, contents and economy still need a pilot review. None of these rewards is on sale.
+
+## What the player should understand
+
+"I can see what I will earn, what I will keep and what I will have to earn again." Show the first interesting reward before the reset rules. The player who first opens My Profile should be able to look all the way to the Secret at Prestige 10. The harder rewards should get noticed by other pilots, both on the desk and in flight.
+
+From My Profile, **Prestige** opens a dedicated school achievement board. A horizontal track alternates rewards above and below. Each number can be opened even while locked. Keep the next goal visible, mark completed ranks, give 5 and 10 extra space and make the return to My Profile obvious. Tapping a preview never spends anything. A separate review step shows the current player's actual gains, retained items and resets before a two-second hold. At Prestige 10 the player finishes the last climb to level 50, with no eleventh reset.
+
+## Reward ladder
+
+Each row adds to earlier rows. The vault represents the art with labeled mystery prizes. No cosmetic design, production entitlement or uploaded model is implied. Ranks 4 and 5 form a set. The hangar at 5 is a lasting change other people can see, giving the midpoint its own identity without putting the Mythical before the end stretch.
+
+| Prestige | Prize to make later | New lasting benefit at this step |
+|---|---|---|
+| 1 | Rare skin A | Fourth saved build. A missed, unsaved gift goes back 21 days. |
+| 2 | Trail A matching the Rare skin | Missed gift goes back 14 days. Duplicate refund rises to 12%. |
+| 3 | Exclusive winner emote | Fifth saved build. One free mission reroll per day. Missed gift goes back seven days. |
+| 4 | Legendary skin B | Duplicate refund rises to 14%. |
+| 5 | Matching trail B and the first earned hangar transformation | Sixth saved build. Playtime progress runs 5% faster. Free streak save every ten days. |
+| 6 | Exclusive fold effect visible to the folded pilot | Duplicate refund rises to 16%. |
+| 7 | Special launch effect visible from the desk and classroom | Two free mission rerolls per day in total. |
+| 8 | Mythical skin and matching trail as a single bundle | Duplicate refund rises to 18%. |
+| 9 | Animated desk and hangar decorations | Improve selected calendar gifts. Select days and values after reviewing overlap with weekly and playtime rewards. |
+| 10 | Secret skin bundle and the ultimate earned hangar transformation | Duplicate refund reaches 20%. Playtime progress runs 10% faster. Free streak save every seven days. |
+
+### What advances every time
+
+- Trial values are +1.5 percentage points of match Paper and +2 percentage points of match XP per rank. A player at 5 gets +7.5% and +10%. At 10 the caps are +15% and +20%. Add the steps linearly. Exclude bought Paper, mission rewards, chests, calendar, Treasure Map and level rewards. Check interaction with 2x passes and temporary boosts before connecting any real settlement.
+- Start from a 10% duplicate refund. Add two percentage points on each even rank. The existing calendar starts with a free save every 14 days and a missed streak reset to day 1. Never drop below day 1. When previewing a perk distinguish the new benefit from its cumulative value.
+- Keep the level badge in the center and change its surround. Bronze at 1 and 2, silver at 3 and 4, gold with folded wings at 5 and 6, platinum at 7 and 8, iridescent at 9 and a special animated surround at 10. Test the frame on a small name tag, the quick ID, fold card, winners and results. Make the Prestige number readable without counting ten tiny stars. Respect reduced motion. At zero retain the current badge.
+- Do not increase damage, health, handling or flight speed. No extra emote slots. All trails already move. Matching trails are part of their skin set, not a separate "animated" tier.
+
+## Prestige review and ownership
+
+Use the existing menu-only level-50 rule. No action while a refold payout is pending. Show the affected item count and names, the fallback for unavailable saved builds and the next rank's gains. Return to level 1 with zero XP. Preserve Paper, purchased entitlements, looks, boosts, passes, trophy history and lifetime statistics. Paper equipment must be bought again. Preserve template names and the player's earned slots. Make the level skip separate from the purchase of a part.
+
+The Robux price buys permanent ownership. After a disclosed reset the item is locked until its normal level, then becomes usable for free. A repeat early unlock can charge only for the skip. No second charge for ownership. Preview the new rule beside the buy action before Roblox's dialog, even on a direct fold offer. Claude's beta task is BETA-ROADMAP section 1b item 14 on main. The earlier "skip levels" wording did not promise a future re-lock. Keep the earlier exception in the trial until receipt history, warning coverage and the transition date are checked with Alan. Never take an item away to fix missing history.
+
+## What needs a decision later
+
+- **Level rewards** belong to a climb. They are separate from Prestige. Use the [reward planner notes](README.md) before setting the budget, chest tiers or repeat policy. Paper on each level and chests inside long gaps are candidates. A Golden Star chest at 50 is undecided.
+- **Treasure Map and daily gifts.** Trial the speed benefit against time played per visit. Extra map stops or an improved reward at existing stops are options. Model total daily supply before combining either with calendar upgrades. Mission rerolls must not erase a completed mission or roll the same task twice in a row.
+- **Chest luck** is a research item. Compare earned chest rarity distributions, duplicate value, inflation, spending and player understanding before approving any change. Keep the present odds in the meantime. A mission payout multiplier is another alternative, not in the base totals.
+- **Paid Prestige** was raised as an expensive option. There is no price, listing or authorization to sell it. Selling the whole rank could weaken the public signal that the desk and Secret were earned. Compare earned-only, paid acceleration with earned milestones still required, and direct rank purchase. Decide how resets, earned-only decorations, repeat purchases and fairness would work before any commercial test. Keep completion proofs separate from purchases.
+- **Seasonal goals** could later count Prestiges within a season. No core reward depends on a season. First resolve what someone already at rank 10 could earn. Do not reset permanent progress as a shortcut.
+- Other Update 1 ideas remain in the [roadmap](../../docs/plan/BETA-ROADMAP.md). Keep the separate Science Lab map and weather plan independent.
+
+## Return checklist
+
+1. Show someone the board without narration. Ask them to find the next reward, the Secret and what happens to a paid part. Record what they misunderstand.
+2. Review all ten ranks on a phone and desktop. Try the full reset and return to level 5. Check the cap, account transitions, a late payout, an accidental tap and a canceled hold.
+3. Pick the reward budget and repeated payouts with beta data. Test the prestige math and paid ownership migration in a disposable save. Get the reward art and models approved individually.
+4. Verify display distance and performance with other pilots using the [physical display checks](HANGAR-PLAN.md). Ship only after explicit integration approval.

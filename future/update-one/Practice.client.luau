@@ -7,7 +7,7 @@ pcall(function() game.StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All,false) e
 local function invoke(action,revision)
     return endpoint:InvokeServer(action,revision)
 end
-for _,name in {"PaperUI","ProfileCard","ScreenFit","LevelBar","ProfileView"} do
+for _,name in {"PaperUI","ProfileCard","ScreenFit","LevelBar","ProfileView","PrestigeFrame","PrestigeBoard"} do
     script.Parent:WaitForChild(name)
 end
 local show=require(script.Parent.ProfileView)
@@ -17,6 +17,7 @@ local preview=Instance.new("BindableFunction")
 preview.Name="Review"
 preview.OnInvoke=function(action)
     if type(action)=="number" then view.show(action)
+    elseif type(action)=="string" and action:match("^rank%d+$") then view.show(3,tonumber(action:sub(5)))
     elseif action=="short" then view.reviewHold(.4)
     elseif action=="confirm" then view.reviewHold(2.4)
     elseif action=="reset" or action=="round" or action=="cap" then view.action(action) end

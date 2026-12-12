@@ -5,6 +5,9 @@ local P=require(root.Trial.Progress)
 local Ranks=require(root.Shared.Ranks)
 local UI=require(script.Parent.PaperUI)
 local Card=require(script.Parent.ProfileCard)
+local Board=require(script.Parent.PrestigeBoard)
+local Medal=require(script.Parent.PrestigeFrame)
+local Ladder=require(root.Trial.Ladder)
 local input=game:GetService("UserInputService")
 local run=game:GetService("RunService")
 local colors={ink=UI.INK,red=Color3.fromRGB(158,45,33),green=Color3.fromRGB(21,102,65),
@@ -59,6 +62,7 @@ local function badge(parent,level,prestige,x,y,d)
     b.Size=UDim2.fromOffset(d,d)
     b.Position=UDim2.fromOffset(x,y)
     b.Parent=parent
+    Medal.apply(b,level,prestige)
 end
 
 -- Compare shares of the same unspecified budget, never actual currency.
@@ -75,7 +79,7 @@ return function(gui,request,practice)
     local state=request("read")
     local tab,choice,busy,message=1,3,false,nil
     local pageRoot,hold,holding
-    local gearIndex=1
+    local selected,gearIndex=nil,1
     local function cancel()
         if holding then
             holding=nil
@@ -96,23 +100,24 @@ return function(gui,request,practice)
             message="Try again"
         elseif key=="hold" then
             message="Prestige "..state.prestige.." earned!"
-            gearIndex=1
+            gearIndex,selected,tab=1,state.prestige,3
         elseif key=="reset" then
             message="Sample restored"
             tab=1
         elseif key=="cap" then
             message="Level "..state.level.." reached"
-            tab=3
+            tab=4
         else
             message=if state.lastLevels>0 then "Level "..state.level.." reached!" else "+"..number(state.summary.xpMilli/1000).." XP"
         end
         draw()
     end
 
-    local function change(n)
+    local function change(n,detail)
         if busy then return end
         cancel()
-        tab=n
+        tab,selected=n,detail
+        gearIndex=1
         message=nil
         draw()
     end
@@ -129,7 +134,7 @@ return function(gui,request,practice)
         line(9,"Best place",stats.best>0 and "#"..stats.best or "None")
         line(10,"Most folds in a match",number(stats.mostFolds))
         line(11,"Win rate",stats.matches>0 and string.format("%.1f%%",stats.wins*100/stats.matches) or "0%")
-        line(12,"Prestige stars",state.prestige,colors.green)
+        line(12,"Prestige",state.prestige,colors.green)
         local rank,delta=Ranks.next(state.level)
         note(pageRoot,rank and "Next rank" or "Highest rank",1330,267,392,73)
         badge(pageRoot,delta and state.level+delta or state.level,state.prestige,1432,345,184)
@@ -158,57 +163,62 @@ return function(gui,request,practice)
             end)
         end
     end
-    local function prestige(line)
-        local maxed=state.prestige>=P.max
-        local ready=not maxed and state.level>=P.cap
-        local nextRank=math.min(state.prestige+1,P.max)
-        local row=P.gift(nextRank)
-        line(1,maxed and "Top Prestige" or "Earn Prestige "..nextRank,nil,colors.red)
-        line(2,maxed and "All stars earned!" or "Restart at level 1 with 0 XP.")
-        line(3,"Keep Paper, looks and stats.",nil,colors.green)
-        line(4,"Keep boosts and passes.",nil,colors.green)
-        local lost=0
-        for _,item in state.gear do if item.era=="paper" then lost+=1 end end
-        line(5,"Paper parts reset",lost,colors.red)
-        line(6,"Earlier Robux parts stay usable.")
-        line(7,"New Robux parts stay yours.")
-        line(8,"They reopen at their level.")
-        line(9,"Locked builds use starter parts.")
-        line(10,"Gift calendar",nil,colors.blue)
-        line(11,"Unsaved missed day","-"..row.back_days.." days")
-        line(12,"Free save every",row.free_save_days.." days")
-        local pages=math.max(1,math.ceil(#state.gear/3))
+    local function review()
+        local n=state.prestige+1
+        if n>P.max then return end
+        local ready=state.level==P.cap
+        local prize=Ladder.rows[n]
+        local earned=Ladder.changes(n)
+        local function panel(index,title,tint)
+            local x=156+547*(index-1)
+            local paper=UI.image(pageRoot,title,A.shop.itemSquare,x,260,516,493)
+            paper.ScaleType=Enum.ScaleType.Stretch
+            paper.ImageColor3=tint
+            UI.image(paper,"Pin",A.hud.pinBlue,238,-9,41,41)
+            word(paper,title,25,39,466,65,59,nil,colors.blue)
+            return function(i,text,color)
+                word(paper,text,27,107+(i-1)*60,462,57,43,nil,color)
+            end
+        end
+        strip(pageRoot,"Back to board",161,123,368,92,"blue",function() change(3) end)
+        strip(pageRoot,"Prestige "..n,704,116,512,110,"yellow")
+        strip(pageRoot,"My profile",1381,123,364,92,"blue",function() change(1) end)
+        local gains=panel(1,"You get",Color3.fromRGB(255,231,139))
+        gains(1,prize.name,colors.green)
+        gains(2,"+1.5% match Paper")
+        gains(3,"+2% match XP")
+        for i,text in earned do gains(3+i,text) end
+        local kept=panel(2,"You keep",Color3.fromRGB(196,246,201))
+        kept(1,number(state.paper).." Paper",colors.green)
+        kept(2,"Looks, boosts and passes")
+        kept(3,"Stats and earned slots")
+        kept(4,"All Robux purchases")
+        kept(5,"Earlier purchases stay usable.")
+        kept(6,"No second part charge.")
+        local reset=panel(3,"What resets",Color3.fromRGB(255,216,194))
+        local items={}
+        for _,item in state.gear do
+            if item.era=="paper" or item.era=="new" then table.insert(items,item) end
+        end
+        reset(1,"Level 50 to level 1, zero XP",colors.red)
+        reset(2,"New skips expire at Prestige.")
+        reset(3,"Locked builds use starter parts.")
+        local pages=math.max(1,math.ceil(#items/2))
         gearIndex=math.min(gearIndex,pages)
+        for i=(gearIndex-1)*2+1,math.min(gearIndex*2,#items) do
+            local item=items[i]
+            reset(4+(i-1)%2,item.name..(item.era=="paper" and "   Buy again" or "   Free at level "..item.level),colors.red)
+        end
         if pages>1 then
-            strip(pageRoot,"Gear  "..gearIndex.." / "..pages.."    >",1310,252,438,81,"blue",function()
+            strip(pageRoot,"Parts "..gearIndex.." / "..pages,1348,661,345,80,"blue",function()
                 cancel()
                 gearIndex=gearIndex%pages+1
                 draw()
             end)
-        else
-            note(pageRoot,#state.gear>0 and "Your equipment" or "Starter parts only",1310,261,438,68)
-        end
-        local order={legacy=1,new=2,paper=3}
-        local items=table.clone(state.gear)
-        table.sort(items,function(a,b)
-            if a.era==b.era then return a.name<b.name end
-            return order[a.era]<order[b.era]
-        end)
-        for i=(gearIndex-1)*3+1,math.min(#items,gearIndex*3) do
-            local item=items[i]
-            local y=333+((i-1)%3)*98
-            local caption
-            if maxed and item.usable then caption="Available"
-            elseif item.era=="new" then caption=(item.usable and "Usable again at " or "Locked until ").."level "..item.level
-            elseif item.era=="legacy" then caption="Always usable"
-            else caption="Buy again with Paper" end
-            local tag=UI.image(pageRoot,"Equipment",A.mainmenu.cardWhite,1310,y,438,94)
-            tag.ScaleType=Enum.ScaleType.Stretch
-            word(tag,item.name,24,5,390,42,39)
-            word(tag,caption,22,45,394,39,34,nil,item.era=="legacy" and colors.green or colors.red)
-        end
+        else reset(6,#items..(#items==1 and " affected part" or " affected parts"),colors.red) end
         if ready then
-            local b,ink=strip(pageRoot,"Hold 2s to Prestige",204,810,418,98,"green")
+            note(pageRoot,"Hold to restart. Release to cancel.",182,804,861,93)
+            local b,ink=strip(pageRoot,"Hold 2s to Prestige",1112,792,594,120,"green")
             b.Selectable=true
             hold={b=b,ink=ink}
             hold.begin=function(e)
@@ -225,7 +235,10 @@ return function(gui,request,practice)
             b.InputBegan:Connect(hold.begin)
             b.MouseLeave:Connect(cancel)
         else
-            note(pageRoot,maxed and "10 stars earned!" or "Ready at level "..P.cap,200,814,420,80)
+            note(pageRoot,"Reach level "..P.cap.." to Prestige. You are level "..state.level..".",187,807,974,91)
+            strip(pageRoot,practice and "Jump to level 50" or "My profile",1207,791,490,120,"green",function()
+                if practice then action("cap") else change(1) end
+            end)
         end
     end
     local id=Card.new(sheet,194,262)
@@ -237,16 +250,18 @@ return function(gui,request,practice)
         pageRoot.Parent=sheet
         hold=nil
         id.update(state)
+        Medal.apply(id.frame:FindFirstChild("RankBadge",true),state.level,state.prestige)
+        id.frame.Visible=tab<=2
+        if tab==3 then
+            Board.draw(pageRoot,state,selected,change,word,strip,note)
+            return
+        elseif tab==4 then review() return end
         for i,title in {"My profile","Level rewards","Prestige"} do
             strip(pageRoot,title,({196,755,1310})[i],113,433,106,tab==i and "yellow" or "blue",function() change(i) end)
         end
         local line=page(pageRoot)
-        if tab==1 then flightLog(line) elseif tab==2 then rewardPlan(line) else prestige(line) end
-        if tab~=3 then
-            note(pageRoot,message or (practice and "Practice profile" or "My pilot card"),193,810,438,84)
-        elseif message then
-            note(pageRoot,message,204,915,414,58,colors.cream,35)
-        end
+        if tab==1 then flightLog(line) else rewardPlan(line) end
+        note(pageRoot,message or (practice and "Practice profile" or "My pilot card"),193,810,438,84)
         if practice then
             strip(pageRoot,"Play sample match",1314,651,422,91,"green",function() action("round") end)
             strip(pageRoot,"Jump to level 50",1314,752,422,91,"yellow",function() action("cap") end)
