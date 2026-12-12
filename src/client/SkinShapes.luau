@@ -213,7 +213,8 @@ function SkinShapes.wear(model, id)
 			for i, piece in NoobGuns.build(gun.kit, gun.scale) do
 				piece.part.Name = "Skin-gun" .. mount .. "-" .. i
 				piece.part:SetAttribute("SkinPiece", true)
-				attach(piece.part, gun.hang * piece.cf)
+				local weld = attach(piece.part, gun.hang * piece.cf, piece.from ~= nil) -- (its shot piece moves: NoobGuns.fired)
+				if weld and piece.from then NoobGuns.loaded(model, mount, piece.part, weld, gun.hang * (piece.cf + piece.from)) end
 			end
 			continue
 		end

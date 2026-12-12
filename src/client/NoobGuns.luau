@@ -5,6 +5,7 @@
 -- Drawn on each player's screen only, in place of the plane's guns (SkinShapes); they are never a hit or crash shape.
 -- A kit is written in the gun's own frame: the hang point under the wing is the origin, front is -z, down is -y, studs
 -- at the craft's uploaded length. Where each kit's middle and muzzle are: config/skin-shapes.json noob_blade.gun.
+local TweenService = game:GetService("TweenService")
 local NoobGuns = {}
 local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
 local ALONG = A(0, math.pi / 2, 0) -- lays a cylinder (long along its own x) front to back
@@ -27,13 +28,17 @@ local BALLS = { "Bright yellow", "Bright red", "Bright blue", "Bright green" }
 local PLATES = { "Bright red", "Bright blue", "Bright green", "White", "Bright red" }
 
 -- Each kit lists its pieces through `b`: brick / cylinder / ball (size, place, colour, see-through, neon) and
--- real (tool, place, how much of its real size, an extra turn).
+-- real (tool, place, how much of its real size, an extra turn). leaves (after a piece): that piece is the shot. It
+-- goes when the gun fires and the next one slides in from that far off as the gun comes ready (NoobGuns.fired).
 local KITS = {
 	pellet = function(b) -- plain bricks: a grey gun with a clear tube of coloured balls under it
 		b.brick(V(0.5, 0.4, 0.8), C(0, -0.3, 0), "Medium stone grey")
 		b.cylinder(V(0.6, 0.24, 0.24), C(0, -0.3, -0.7) * ALONG, "Black")
 		b.cylinder(V(1, 0.36, 0.36), C(0, -0.72, 0) * ALONG, "Institutional white", 0.85)
-		for i, colour in BALLS do b.ball(0.24, C(0, -0.72, -0.36 + (i - 1) * 0.24), colour) end
+		for i, colour in BALLS do
+			b.ball(0.24, C(0, -0.72, -0.36 + (i - 1) * 0.24), colour)
+			if i == 1 then b.leaves(V(0, 0, 0.24)) end -- the front ball; the next rolls up
+		end
 		for _, z in { -0.52, 0.52 } do b.cylinder(V(0.06, 0.42, 0.42), C(0, -0.72, z) * ALONG, "Bright red") end
 	end,
 	popper = function(b) -- the Trowel, carrying tiny bricks
@@ -43,6 +48,7 @@ local KITS = {
 			b.brick(V(0.16, 0.16, 0.16), C(at[1], -0.59, at[2]), at[3])
 		end
 		b.brick(V(0.16, 0.16, 0.16), C(0, -0.43, -0.5), "White")
+		b.leaves(V(0, 0, 0.3))
 	end,
 	staple = function(b) -- the red Hyperlaser
 		b.brick(V(0.25, 0.15, 0.5), C(0, -0.07, 0), "Dark stone grey")
@@ -61,6 +67,7 @@ local KITS = {
 		b.brick(V(0.1, 0.55, 0.1), C(0, -0.6, 0.1), "Dark stone grey")
 		for i, colour in PLATES do b.brick(V(0.5, 0.07, 0.5), C(0, -0.39 - (i - 1) * 0.085, 0.1), colour) end
 		b.brick(V(0.5, 0.07, 0.5), C(0, -0.22, -0.62) * A(0, 0.5, 0), "Bright blue")
+		b.leaves(V(0, 0, 0.5)) -- from inside the box
 	end,
 	paperclip = function(b) -- the blue Hyperlaser with a long barrel
 		b.brick(V(0.25, 0.15, 0.5), C(0, -0.07, 0.2), "Dark stone grey")
@@ -72,6 +79,7 @@ local KITS = {
 		b.brick(V(0.9, 0.16, 0.9) * CRAYON, C(0, -0.08 * CRAYON, 0), "Bright blue")
 		b.cylinder(V(0.25, 0.85, 0.85) * CRAYON, C(0, -0.27 * CRAYON, 0) * A(0, 0, math.pi / 2), "Bright yellow")
 		b.ball(1.3 * CRAYON, C(0, -0.9 * CRAYON, 0), "Bright red").Reflectance = 0.2
+		b.leaves(V(0, 0.55 * CRAYON, 0)) -- down out of the collar
 	end,
 	eraser = function(b) -- two small launcher tubes with the Timebomb between them as a seeker eye
 		b.brick(V(0.8, 0.26, 0.6), C(0, -0.13, 0), "Bright red")
@@ -85,7 +93,8 @@ local KITS = {
 	end,
 }
 
--- The pieces of `kit` at `scale` (the craft's size on this plane): a list of { part, cf }, cf from the hang point.
+-- The pieces of `kit` at `scale` (the craft's size on this plane): a list of { part, cf, from }, cf from the hang
+-- point; from (the shot piece only): where the next one slides in from, off its resting place, in the gun's frame.
 function NoobGuns.build(kit, scale)
 	local pieces = {}
 	local function add(shape, size, cf, colour, transparency, neon)
@@ -111,8 +120,34 @@ function NoobGuns.build(kit, scale)
 		drawn.Parent = part
 		return part
 	end
+	function b.leaves(from) pieces[#pieces].from = from * scale end
 	if KITS[kit] then KITS[kit](b) end
 	return pieces
+end
+
+-- The shot piece of slot's gun on `model` (SkinShapes, on a flying plane): held by `weld`; `start` is the weld's C0
+-- where the next one slides in from.
+local loaded = setmetatable({}, { __mode = "k" })
+function NoobGuns.loaded(model, slot, part, weld, start)
+	loaded[model] = loaded[model] or {}
+	loaded[model][slot] = { part = part, weld = weld, rest = weld.C0, start = start }
+end
+
+-- Slot's gun on `model` fired (interval: the weapon's seconds between shots): its shot piece has gone with the shot,
+-- and the next slides in as the gun comes ready. A gun held firing shows it only between shots.
+function NoobGuns.fired(model, slot, interval)
+	local piece = model and loaded[model] and loaded[model][slot]
+	if not (piece and piece.part.Parent) then return end
+	interval = interval or 0.2
+	local now, slide = os.clock(), math.min(interval * 0.4, 0.3)
+	piece.at = now
+	piece.part.Transparency = 1
+	task.delay(interval - slide, function()
+		if piece.at ~= now or not piece.part.Parent then return end
+		piece.weld.C0 = piece.start
+		piece.part.Transparency = 0
+		TweenService:Create(piece.weld, TweenInfo.new(slide, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { C0 = piece.rest }):Play()
+	end)
 end
 
 return NoobGuns

@@ -39,6 +39,19 @@ local definitions={
  fire={9114446183,1,WEAPON*2.1,.3,start=.28},pixel={9120221105,1,WEAPON*2.5,.3,start=.62},petal={9119703221,1,WEAPON*4.5,.15,soft={0,.06}},
  shard={9114596112,1,WEAPON*1.2,.2,start=.12,also="shardbreak"},shardbreak={9114591515,1,WEAPON*.12,.3,start=1.05,soft={0,.12}},
  wisp={1845391135,1.35,WEAPON*1.3,.3,start=.5,soft={.12,.12}},
+ -- The Noob Blade's shots (FireShot's "old" looks; Alan's yes 2026-12-11: "each tool's own sound"): the sound the real
+ -- old tool's script plays, from the files Roblox still ships (the Slingshot's is an .mp3 now). Pellet, Popper and
+ -- Rubber Band are plain bricks with no tool of their own: the old fast click (the Timebomb's tick), at three pitches.
+ -- Staple and Paperclip: the Hyperlaser's shot (Roblox's upload 130113322). Eraser and Pencil: the Rocket Launcher's
+ -- whoosh, cut short; old_boom is its explosion, played where the Pencil hits (FireShot.smoke). `plain`: never
+ -- pitched down by the gun's weight, it is the real sound. oof: Roblox's "Official OOF Sound Effect" (79348298352567),
+ -- when a Noob Blade folds someone (CombatEffects). Pitch and loudness are Claude's numbers, Alan's to set by ear.
+ old_pellet={"clickfast.wav",1.2,WEAPON*1.5,.29,plain=true},old_popper={"clickfast.wav",.8,WEAPON*1.5,.29,plain=true},old_rubber={"clickfast.wav",1.5,WEAPON*1.5,.29,plain=true},
+ old_staple={130113322,1.25,WEAPON*1.2,.3,plain=true},old_paperclip={130113322,.85,WEAPON*1.5,.52,plain=true},
+ old_thumbtack={"Rubber band sling shot.mp3",1,WEAPON*1.5,.5,plain=true},old_spitball={"paintball.wav",1,WEAPON*1.5,.5,plain=true},
+ old_crayon={"short spring sound.wav",1,WEAPON*1.5,.62,plain=true},
+ old_eraser={"Rocket whoosh 01.wav",1.2,MISSILE,1.2,plain=true,soft={0,.4}},old_pencil={"Rocket whoosh 01.wav",1,MISSILE,1.6,plain=true,soft={0,.4}},
+ old_boom={"collide.wav",1,MISSILE*1.4,1.2},oof={79348298352567,1,.6,.4},
  flight={9120989898,1,.3,1},tear={9125724621,1.2,.25,.35},
  lock={12221990,1.3,.5},lockbeep={12221990,1.8,.25},incoming={12221990,.8,.5},empty={"action_falling.ogg",1.4,.15},
  fan={9114185133,1.2,.15,1},land={9113563828,1,.5,.6},service={"volume_slider.ogg",1.9,.2},
@@ -185,15 +198,16 @@ Audio.deep={medium=.85,heavy=.7}
 -- under it if it has one (`also`: the Crystal Jet's break under its ting).
 local function ownShot(own,weapon,position,reach)
  local level=(Audio.loud[Class[weapon]] or 1)*Audio.loud.zap
- local sound=Audio.play(own,position,reach,nil,Audio.deep[Class[weapon]])
+ local deep=if definitions[own].plain then nil else Audio.deep[Class[weapon]]
+ local sound=Audio.play(own,position,reach,nil,deep)
  if sound then sound.Volume*=level end
  local also=definitions[own].also
- local under=also and Audio.play(also,position,reach,nil,Audio.deep[Class[weapon]])
+ local under=also and Audio.play(also,position,reach,nil,deep)
  if under then under.Volume*=level end
  return sound
 end
 function Audio.shot(weapon,plane,position,reach)
- local own=require(script.Parent.FireShot).themed(plane)
+ local own=require(script.Parent.FireShot).themed(plane,weapon)
  if definitions[own] then return ownShot(own,weapon,position,reach) end
  local sound=Audio.play(weapon,position,reach)
  if sound then sound.Volume*=Audio.loud[Class[weapon]] or 1 end

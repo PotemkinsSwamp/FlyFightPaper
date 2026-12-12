@@ -41,6 +41,9 @@
 -- hit green plasma is left on the spot, spreading and fading, with a quick curl of green flame rising from it (no
 -- paper shreds); out of range it thins out and fades. The wisp is the Spirit
 -- Wake trail's own model.
+-- old (the Noob Blade; Alan's yes to the table of ten, 2026-12-11): old Roblox, a look a weapon, each the real tool's
+-- own shot as its script makes it (read from Classic Brickbattle Weapons 17145671024): plain plastic parts, no flash,
+-- sparks or specks. See OLD below. The Pencil's rocket ends in Roblox's own Explosion (the old round one).
 -- The fire and the petals are 3D shapes; the specks and puffs are particles (Roblox's own, as the Eraser's smoke is).
 -- On this screen only. The shot itself (path, speed, damage, hits) stays CombatEffects' and the server's: this only
 -- draws over it. ponytail: the file keeps its first name; both looks live here because they share every beat.
@@ -112,6 +115,27 @@ local LOOKS = {
 		puff = ColorSequence.new(GHOST, SPIRIT), puffFade = fades(0.2, 0.5, 0.4), puffRise = 16, puffLit = 1,
 	},
 }
+-- The Noob Blade's ten shots, by weapon. colors: BrickColor names, taken in turn. unit: a brick's size in shot widths
+-- (none: a ball, `wide` shot widths across); a long one (z over 2) flies front first and grows out of the gun.
+-- Paper Pellet: the tube's balls, in the tube's order. Popper: tiny bricks off the trowel, tumbling. Staple: the red
+-- Hyperlaser's bolt, short. Thumbtack: the Slingshot's grey pellet. Spitball: a paintball in the Paintball Gun's own
+-- seven colours; where it hits it leaves that gun's flat splat. Rubber Band: flat plates, spinning. Paperclip: one long
+-- thin blue bolt. Crayon: the Superball. Eraser and Pencil: the Rocket Launcher's bright blue 1 x 1 x 4 rocket, small
+-- and big; the Pencil's ends in an Explosion. Sizes past the real things' are Claude's, Alan's to change.
+local V = Vector3.new
+local OLD = {
+	pellet = { colors = { "Bright yellow", "Bright red", "Bright blue", "Bright green" } },
+	popper = { colors = { "Bright red", "Bright yellow", "Bright blue", "Bright green", "White" }, unit = V(0.75, 0.75, 0.75), tumble = 14 },
+	staple = { colors = { "Really red" }, unit = V(0.4, 0.4, 5), neon = true },
+	thumbtack = { colors = { "Grey" }, wide = 0.9 },
+	spitball = { colors = { "Light blue", "Br. yellowish green", "Bright red", "Bright yellow", "Bright blue", "Br. yellowish orange", "Bright violet" }, splat = true },
+	rubber = { colors = { "Bright red", "Bright blue", "Bright green", "White" }, unit = V(1.6, 0.25, 1.6), spin = 20 },
+	paperclip = { colors = { "Toothpaste" }, unit = V(0.3, 0.3, 24), neon = true },
+	crayon = { colors = { "Bright red" }, shine = 0.2 },
+	eraser = { colors = { "Bright blue" }, unit = V(0.6, 0.6, 2.4) },
+	pencil = { colors = { "Bright blue" }, unit = V(0.85, 0.85, 3.4), boom = true },
+}
+for weapon, old in OLD do LOOKS["old_" .. weapon] = { old = old } end
 local struck = {} -- where laser hits were just drawn: { at, time }, so a ball that hit does not also fade out there
 for _, look in LOOKS do look.specks, look.speckTurn, look.puffs, look.puffTurn = {}, 0, {}, 0 end
 
@@ -170,19 +194,20 @@ task.spawn(function()
 	if made then wispUnit, wispWide, wispTurn, wispTemplate = unit, wide, turn, made end
 end)
 
-local function shaped(pool, shape, color, transparency)
+local function shaped(pool, shape, color, transparency, plastic, shine) -- plastic, shine: an old Roblox shot (else it glows)
 	local b = table.remove(pool)
 	if not b then
 		b = Instance.new("Part")
-		b.Shape, b.Material = shape, Enum.Material.Neon
+		b.Shape = shape
 		b.Anchored, b.CanCollide, b.CanQuery, b.CanTouch, b.CastShadow = true, false, false, false, false
 		b.Parent = folder
 	end
 	b.Color, b.Transparency = color, transparency
+	b.Material, b.Reflectance = if plastic then Enum.Material.Plastic else Enum.Material.Neon, shine or 0
 	return b
 end
-local function ball(color, transparency) return shaped(spare, Enum.PartType.Ball, color, transparency) end
-local function block(color, transparency) return shaped(spareBlocks, Enum.PartType.Block, color, transparency) end
+local function ball(...) return shaped(spare, Enum.PartType.Ball, ...) end
+local function block(...) return shaped(spareBlocks, Enum.PartType.Block, ...) end
 local function meshed(pool, template, color, transparency)
 	local p = table.remove(pool)
 	if not p then
@@ -294,6 +319,22 @@ end
 function FireShot.smoke(position, size, kind)
 	local look = LOOKS[kind]
 	if not position or not look then return end
+	if look.old then
+		if look.old.boom then -- Roblox's own old explosion: looks only (no push, no broken joints, no crater)
+			local explosion = Instance.new("Explosion")
+			explosion.BlastPressure, explosion.BlastRadius, explosion.DestroyJointRadiusPercent = 0, 0, 0
+			explosion.ExplosionType, explosion.Position = Enum.ExplosionType.NoCraters, position
+			explosion.Parent = workspace
+			task.delay(3, explosion.Destroy, explosion)
+			require(script.Parent.Audio).play("old_boom", position)
+		elseif look.old.splat then -- the Paintball Gun's flat splat (1 x 0.4 x 1 in its script), left where it hit for a moment
+			start()
+			local colors = look.old.colors
+			table.insert(brief, { part = block(BrickColor.new(colors[rng:NextInteger(1, #colors)]).Color, 0, true), born = os.clock(), life = 1.2,
+				size = size * 1.4, unit = V(1, 0.4, 1), at = position, grow = 1, hold = 0.7 })
+		end
+		return
+	end
 	if kind == "petal" then
 		if not petalTemplate then return end
 		start()
@@ -382,20 +423,24 @@ function start()
 					elseif q.grow then 1 + (q.grow - 1) * k elseif q.root then 0.6 + 0.4 * k else 1 - 0.6 * k
 				local faint = q.faint or 0
 				q.part.Size = (q.unit or Vector3.one) * q.size * swell
-				q.part.Transparency = if q.pulse then faint elseif q.root then 0.1 + 0.9 * k else faint + (1 - faint) * k
+				q.part.Transparency = if q.pulse then faint elseif q.root then 0.1 + 0.9 * k
+					elseif q.hold then math.max(0, (k - q.hold) / (1 - q.hold)) -- (a splat: there, then fading)
+					else faint + (1 - faint) * k
 				q.part.CFrame = if q.tumble then CFrame.new(at) * CFrame.fromAxisAngle(q.tumble, (now - q.born) * 22) else CFrame.new(at) * (q.turn or CFrame.identity)
 			end
 		end
 	end)
 end
 
--- Does this plane's skin draw its own shot? Its look ("fire", "petal", "pixel", "laser") or nil.
+-- Does this plane's skin draw its own shot? Its look ("fire", "petal", "pixel", "laser") or nil. A skin whose shot is
+-- "old" (the Noob Blade) has a look a weapon, "old_pellet" and so on: nil when `weapon` (its id) is not given.
 -- In Studio, the attribute DevShot on the game's root folder gives every plane that look: a shot can be flown before
 -- its skin is in the game.
-function FireShot.themed(plane): string?
+function FireShot.themed(plane, weapon): string?
 	local skin = plane and plane:GetAttribute("Skin")
 	local shape = skin and Shapes[skin]
 	local kind = (plane and RunService:IsStudio() and Root:GetAttribute("DevShot")) or (shape and shape.gun and shape.gun.shot)
+	if kind == "old" then kind = weapon and "old_" .. weapon end
 	return if LOOKS[kind] then kind else nil
 end
 
@@ -409,6 +454,14 @@ function FireShot.new(kind, size, shooter)
 	local low = Root:GetAttribute("Quality") == "Low"
 	local fire = { kind = kind, look = LOOKS[kind], size = size, shooter = shooter, born = os.clock(), tail = {}, sparks = low and 0 or SPARKS }
 	local count = low and 1 or TAIL
+	local old = fire.look.old
+	if old then -- one plain part; no flash at the gun, no sparks where it ends
+		old.turn = (old.turn or 0) % #old.colors + 1
+		local color = BrickColor.new(old.colors[old.turn]).Color
+		fire.core = if old.unit then block(color, 0, not old.neon) else ball(color, 0, true, old.shine)
+		fire.flashed, fire.sparks = true, 0
+		return fire
+	end
 	if kind == "petal" then
 		fire.shell = ball(GLINT, 0.15) -- the glint of light in the fold
 		fire.core = petal(TINGE, 0)
@@ -450,7 +503,20 @@ function FireShot.place(fire, position, look)
 	local length = math.clamp(fire.size * 6, 2.5, 6)
 	local grown = math.min(1, (now - fire.born) / 0.1) -- the tail grows out, so it never pokes back through the gun
 	local count = #fire.tail
-	if fire.kind == "petal" then
+	local old = fire.look.old
+	if old and old.unit then
+		local unit, along = old.unit * fire.size, CFrame.lookAt(position, position + look)
+		if old.unit.Z > 2 then -- a bolt or a rocket: its front at the shot, growing out so it never pokes back through the gun
+			local long = math.max(unit.Z * grown, 0.05)
+			fire.core.Size, fire.core.CFrame = V(unit.X, unit.Y, long), along * CFrame.new(0, 0, long / 2)
+		else -- a plate spins flat, a tiny brick tumbles
+			local t = now - fire.born
+			fire.core.Size = unit
+			fire.core.CFrame = along * (if old.spin then CFrame.Angles(0, t * old.spin, 0) else CFrame.fromAxisAngle(V(0.6, 0.64, 0.48), t * old.tumble))
+		end
+	elseif old then
+		fire.core.Size, fire.core.CFrame = Vector3.one * fire.size * (old.wide or 1), CFrame.new(position)
+	elseif fire.kind == "petal" then
 		local long = fire.size / petalWide -- as wide as the real shot
 		local along = CFrame.lookAt(position, position + look)
 		local angle = (now - fire.born) * TWIST
@@ -556,7 +622,9 @@ end
 -- The shot is over (it hit, or ran out of range): its picture goes, and sparks (or little petals) pop at `position`
 -- if there is one.
 function FireShot.release(fire, position)
-	free(fire.core); free(fire.shell)
+	free(fire.core)
+	if fire.look.old then return end -- an old Roblox shot is just gone (where it hit: FireShot.smoke)
+	free(fire.shell)
 	for _, b in fire.tail do free(b) end
 	if not position then return end
 	if fire.kind == "pixel" then -- it breaks into four quarter-size squares that step outward once

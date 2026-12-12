@@ -16,6 +16,7 @@ local Motion=require(script.Parent.WeaponMotion)
 local FireShot=require(script.Parent.FireShot)
 local MythicalMotion=require(script.Parent.MythicalMotion)
 local NoobRider=require(script.Parent.NoobRider)
+local NoobGuns=require(script.Parent.NoobGuns)
 local FlightState=require(script.Parent.FlightController).state
 local AimHelp=require(Root.Shared.AimHelp)
 local Touch=require(script.Parent.TouchControls)
@@ -149,7 +150,7 @@ function Effects.start(getPlane)
    -- A soaking spitball (CombatService:soak) only sheds a few scraps: no hit marker or sound.
    burst(event.position,math.clamp(math.floor(3+event.damage/2),3,30),event.damage>=20 and 2 or 1,event.damage>=20 and 1.6 or 1)
    -- A themed shot goes out in a little puff (smoke, pollen) where it hit (the hit does not say which weapon: a middling shot's width).
-   local themed=event.kind=="hit" and FireShot.themed(workspace.Planes:FindFirstChild(event.owner))
+   local themed=event.kind=="hit" and FireShot.themed(workspace.Planes:FindFirstChild(event.owner),event.weapon)
    if themed then FireShot.smoke(event.position,.7,themed) end
   end
   local gui=Players.LocalPlayer.PlayerGui:FindFirstChild("FlightHUD");if not gui then return end
@@ -161,7 +162,11 @@ function Effects.start(getPlane)
    incoming(gui,event.owner)
   elseif event.kind=="death" or event.kind=="prop" then
    if event.kind=="death" then
-   if event.killerId==myId then marker(gui,true);Audio.play("kill") end
+   if event.killerId==myId then
+    marker(gui,true);Audio.play("kill")
+    local mine=workspace.Planes:FindFirstChild(myId)
+    if mine and mine:GetAttribute("Skin")=="noob_blade" then Audio.play("oof") end -- the Noob Blade: the old oof when you fold someone (Alan's pick)
+   end
    -- Lesson crashes and leaving a lesson never reach the kill feed (Alan: they carried into the next match).
    -- The list fills from the top down, newest at the bottom (Alan 2026-10-29); four slips, the oldest drops off the top.
    if event.practice then return end
@@ -236,7 +241,7 @@ function Effects.start(getPlane)
   part.Parent=folder
   part.Streak.Color=ColorSequence.new(colors[weapon]);part.Streak.Enabled=true
   Audio.flight(part,weapon)
-  local themed=FireShot.themed(shooter)
+  local themed=FireShot.themed(shooter,weapon)
   local fire=themed and FireShot.new(themed,math.max(2*(row and row.projectile_radius or .3),.5),shooter:FindFirstChild("Root")) or nil
   part.LocalTransparencyModifier=fire and 1 or 0 -- the weapon's own shot hides under the themed one (pooled: set every time)
   if fire then part.Streak.Enabled=false end
@@ -255,7 +260,9 @@ function Effects.start(getPlane)
     if event.owner~=myId or event.weapon=="eraser" then
      if (event.lead or 1)==1 then Motion.fired(workspace.Planes:FindFirstChild(event.owner),event.slot) end
      MythicalMotion.fired(workspace.Planes:FindFirstChild(event.owner),event.slot) -- a gun that opens to fire (the Crane's blossom)
-     local shooter=workspace.Planes:FindFirstChild(event.owner);local move=shooter and shooter:FindFirstChild("Root") and shooter:GetAttribute("SkinGunMove"..tostring(event.slot))
+     local shooter=workspace.Planes:FindFirstChild(event.owner);local fired=Catalog:get(event.weapon)
+     NoobGuns.fired(shooter,event.slot,fired and fired.shot_interval) -- the Noob Blade: the piece that is the shot leaves its gun
+     local move=shooter and shooter:FindFirstChild("Root") and shooter:GetAttribute("SkinGunMove"..tostring(event.slot))
      drawShot(event.id,event.weapon,event.position,event.direction,event.speed,event.expires,event.time,hostile(event.owner),event.fan,shooter)
      if move and active[event.id] then active[event.id].slide=shooter.Root.CFrame:VectorToWorldSpace(move)+MythicalMotion.offset(shooter,event.slot) end -- (+ where a hovering gun is right now)
     end
@@ -409,7 +416,7 @@ function Effects.start(getPlane)
  local spreadRandom=Random.new()
  local function shoot(plane,mount,now)
   local body,weapon=plane.Root,mount.weapon
-  Motion.fired(plane,mount.slot);MythicalMotion.fired(plane,mount.slot)
+  Motion.fired(plane,mount.slot);MythicalMotion.fired(plane,mount.slot);NoobGuns.fired(plane,mount.slot,weapon.shot_interval)
   local factor=plane:GetAttribute("MountScale") or 1
   local position=body.CFrame:PointToWorldSpace(Aircraft.muzzleOffset(mount.slot,factor,mount.weapon.id,Aircraft.fitOf(plane)))
   -- Under a shape skin the gun you see hangs lower (SkinShapes): the drawn shot starts there and slides onto the real path.
@@ -434,7 +441,7 @@ function Effects.start(getPlane)
     last=at
    end
    if hitAfter then
-    local themed=FireShot.themed(plane)
+    local themed=FireShot.themed(plane,weapon.id)
     task.delay(hitAfter,function() if not (themed and FireShot.smoke(wallAt,math.max(2*(weapon.projectile_radius or .3),.5),themed)) then burst(wallAt,2,2,.8) end end)
    end
    drawShot("local"..serial,weapon.id,position,direction,weapon.projectile_speed,now+(hitAfter or life),now,nil,fan,plane)
@@ -442,7 +449,7 @@ function Effects.start(getPlane)
   end
   -- A skin with its own shot has its own flash at its own gun (FireShot, MythicalMotion): the plane's guns are hidden
   -- under it, so this one showed as an orange puff from under the plane (Alan, flying the UFO, 2026-12-09).
-  local flash=not FireShot.themed(plane) and acquire()
+  local flash=not FireShot.themed(plane,weapon.id) and acquire()
   if flash then
    flash.Material=Enum.Material.Neon;flash.Color=Color3.fromRGB(255,240,180);flash.Size=Vector3.new(.7,.7,1.6)
    flash.CFrame=CFrame.lookAt(position,position+direction);flash.Parent=folder -- (at the gun from its first frame: a reused one was last at the gun a shot ago, 10 studs back)

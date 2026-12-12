@@ -113,9 +113,20 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   Superball in a brick socket; Paperclip = blue Hyperlaser with a long barrel; Staple = red Hyperlaser; Thumbtack =
   Slingshot hung fork down; Spitball = Paintball Gun; Popper = Trowel carrying tiny bricks; Pellet and Rubber Band =
   plain bricks (a tube of little superballs; a stack of flat plates). **Crayon ruling (Alan, 2026-12-11): the first ball (1.3 studs) was "way too large"; half size (0.65 studs) looked better, but he then asked whether the ball leaves with the shot: it does (every weapon's shot piece leaves and slides back on reload, `WeaponMotion.luau`), so the ball on the gun is the ball that flies and "does need to be large". The crayon's hit ball is 1.0 studs across (`projectile_radius` 0.5); three sizes shown (0.65 / 1.0 / 1.3, `.planning/secret-skins/guns/crayon-size.jpg`), **1.0 picked by Alan** (plate and collar scaled to match, factor 1/1.3 of the first build). **All ten looks OK'd by Alan 2026-12-11 ("The other nine are ok, build them")**.**
-- **Next (Alan 2026-12-11: "lets do the weapons now"):** the ten guns (their looks to Alan first:
-  they have no concept picture), its trail. Still owed besides: the hidden Secret's crayon drawing redrawn with the
-  noob on it, then its upload (Alan's go); Alan's own look at the skin in flight (size, the pommel light's strength, the
+- **Shots and sounds built (Alan's yes to the table, 2026-12-11: "Yes build the shots and sounds").** Each weapon fires
+  its old tool's own shot, as that tool's script makes it (colours and sizes read from the pack): `FireShot.luau`
+  (`OLD`), picture `.planning/secret-skins/guns/shots-in-game.jpg`. **Sound changed from the plan above, his yes:** each
+  real tool's own sound in place of one click for all (Paintball Gun, Slingshot, Superball's spring, the Rocket
+  Launcher's whoosh and its explosion's boom, the Hyperlaser's shot for Staple and Paperclip); the three with no tool
+  (Pellet, Popper, Rubber Band) keep the old fast click at three pitches. The oof is Roblox's `79348298352567`, heard
+  by the Noob Blade's pilot on a fold. The shot piece leaves its gun and the next slides in on reload (`NoobGuns.fired`).
+  Checked: 934 of 934 unit tests; all ten looks, the splat and the explosion staged in Play; the Crayon fired in a real
+  flight (ball gone on the shot, back 1.7 s later, a 1-stud red ball drawn). **Not yet:** Alan's ear on any sound
+  (pitch and loudness are Claude's numbers) and his look at the shots in flight; a paintball does not stay stuck to a
+  plane (the game's own spit splatter does that), its splat only marks where it hit for a second.
+- **Crayon drawing: A picked (Alan, 2026-12-11: "use drawing A"),** the same angle with the noob as a lump on the handle
+  (`.planning/secret-skins/mystery/noob-blade-mystery-a.png`). Its upload still needs his go.
+- **Next:** its trail. Still owed besides: the upload of drawing A (Alan's go); Alan's own look at the skin in flight (size, the pommel light's strength, the
   noob at chase distance, the shot-at trigger in a real match); the line's wording. A place save is needed before any
   of it is in the published game.
 

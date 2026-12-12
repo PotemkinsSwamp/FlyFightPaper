@@ -347,7 +347,7 @@ function Service:hit(attacker,target,amount,now,position,weaponId,far,soak)
  if homing and attacker.practice and attacker.player then attacker.player:SetAttribute("EraserHits",(attacker.player:GetAttribute("EraserHits") or 0)+1) end
  local health=target.model:GetAttribute("Health")
  local actual=math.min(amount,attacker.foeOf==target.id and health-1 or health);if actual<=0 then return end
- if target.card then return self:cardHit(attacker,target,health-actual,actual,position) end
+ if target.card then return self:cardHit(attacker,target,health-actual,actual,position,weaponId) end
  local history=self.info[target.id].history
  for i=#history,1,-1 do if now-history[i].at>Config.assist_window_seconds then table.remove(history,i) end end
  table.insert(history,{attacker=attacker.id,at=now,damage=actual,identity=attacker.identity,weapon=weaponId,far=far or nil})
@@ -356,14 +356,14 @@ function Service:hit(attacker,target,amount,now,position,weaponId,far,soak)
  if self.onDamage then self.onDamage(attacker,target,actual,os.clock(),weaponId) end
  self.flight:damage(target,actual,"weapon",nil,{kind="weapon",weapon=weaponId})
  if not soak and weaponId and self.flight.catalog:get(weaponId).sticks and target.model:GetAttribute("State")=="FLYING" then self.flight:spit(target,now,attacker.id) end
- self:emit({kind=soak and "soak" or "hit",owner=attacker.id,target=target.id,damage=actual,position=position or target.body.Position})
+ self:emit({kind=soak and "soak" or "hit",owner=attacker.id,target=target.id,damage=actual,position=position or target.body.Position,weapon=weaponId}) -- (weapon: which shot's hit to draw, FireShot)
 end
 -- A Range card takes the hit itself; folded, it tears (client RangeTargets) and is cleared after the respawn wait, and
 -- RoundRuntime:rangeTargets puts up a fresh one.
-function Service:cardHit(attacker,c,left,actual,position)
+function Service:cardHit(attacker,c,left,actual,position,weaponId)
  if attacker.player then attacker.player:SetAttribute("RangeHits",(attacker.player:GetAttribute("RangeHits") or 0)+1) end
  c.model:SetAttribute("Health",left)
- self:emit({kind="hit",owner=attacker.id,target=c.id,damage=actual,position=position or c.body.Position})
+ self:emit({kind="hit",owner=attacker.id,target=c.id,damage=actual,position=position or c.body.Position,weapon=weaponId})
  if left>0 then return end
  c.model:SetAttribute("State","DESTROYED")
  self:emit({kind="death",victim=c.name,victimId=c.id,killer=attacker.name,killerId=attacker.id,cause="weapon",position=c.body.Position,practice=true})

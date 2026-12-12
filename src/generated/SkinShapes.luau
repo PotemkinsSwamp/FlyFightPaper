@@ -1736,6 +1736,7 @@ return JSONTypes.map({
                         }),
                     }),
                 }),
+                ["shot"] = "old",
                 ["spots"] = JSONTypes.array({
                     [1] = JSONTypes.map({
                         ["at"] = JSONTypes.array({
