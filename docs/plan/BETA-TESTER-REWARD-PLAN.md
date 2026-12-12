@@ -195,8 +195,8 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   ... because it's too short to recognize". So a Noob Blade's pilot hears the Linked Sword's slash and then its
   lunge 0.3 s later (`old_slash`, `old_lunge` in `Audio.luau`, both files Roblox still ships) in place of the
   explosion (`kill`), at 0.8 against the slash's old 0.6; every other sound of a fold stays. To hear it: Dev > Sound >
-  "Hear Noob sword (fold someone)". Not yet heard by Alan; the tests were not re-run after it (his Play was on).
-- **Next:** Alan's ear on the sword's two hits. Still owed besides: Alan's own look at the skin in flight (size, the pommel light's strength, the
+  "Hear Noob sword (fold someone)". **Alan: "sounds good"** (2026-12-11); 937 of 937 unit tests after it.
+- **Next:** the time capsule (Open 2 and 3): how it is shown, where it is kept, what earns it. Still owed besides: Alan's own look at the skin in flight (size, the pommel light's strength, the
   noob at chase distance, the shot-at trigger in a real match); the line's wording. A place save is needed before any
   of it is in the published game.
 
