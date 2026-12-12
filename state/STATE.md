@@ -2,6 +2,7 @@
 
 ## Since Alan last checked (2026-12-12)
 - Room 14 has new classroom displays and desk kits, a planted conservatory and a repaired Star Lab gallery. Saved only the local lab.
+- The green beaker traded places with the magnet. Watch for rising liquid and a pale foam cap just before each burst.
 - The [two liquid bursts and denser eruptions](../future/science-lab/README.md) are in Play. The [checks](../docs/playtests/2026-12-12-room-14.md) covered damage, Lift, launch count and solo performance. No full match result.
 
 ## Waiting on Alan
