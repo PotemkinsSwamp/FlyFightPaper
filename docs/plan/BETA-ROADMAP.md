@@ -69,6 +69,8 @@ beta's numbers, the content is enough for the beta ([decision](../decisions/2026
 
 ## 2. Update 1
 
+**Revisit here.** [Ten-rank Prestige plan](../../future/update-one/PRESTIGE-PLAN.md), [public achievements and themes](../../future/update-one/HANGAR-PLAN.md), [future cosmetics and all 16 skin ideas](../../future/update-one/COSMETICS.md). StartHere.html in the local Vault folder combines the plans and the [Play review](../playtests/2026-12-12-prestige-board.md).
+
 The [isolated pilot progress preview](../../future/update-one/README.md) is on the Update 1 branch only. See the [decision](../decisions/2026-12-12-update-one-vault.md) and [local Studio checks](../playtests/2026-12-12-update-one-vault.md). Beta is unchanged.
 
 Prestige and the "My profile" page; the season pass (F1); weapon mastery (its own plan); level-up rewards;

@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-12 Ten-rank Prestige board in the local vault](2026-12-12-prestige-board.md)
+
 - [2026-12-12 Update 1 profile and Prestige preview](2026-12-12-update-one-vault.md)
 
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is

@@ -1,12 +1,13 @@
 # Update 1 vault only
 
 ## Since Alan last checked
-- [My Profile, Prestige and level planning](../future/update-one/README.md) are a standalone Studio preview. This branch is isolated from the beta and the science lab.
-- [Studio and planner checks](../docs/playtests/2026-12-12-update-one-vault.md) passed on the sample data. No real purchases or player saves.
+- StartHere.html in the sibling Vault folder combines the [ten-rank plan](../future/update-one/PRESTIGE-PLAN.md), [hangar collection](../future/update-one/HANGAR-PLAN.md), [future cosmetics](../future/update-one/COSMETICS.md) and screenshots.
+- My Profile opens a separate Prestige board. Choose any prize, My perks or How to Prestige. [Play checks](../docs/playtests/2026-12-12-prestige-board.md) covered the board, frames, hold and ladder.
+- Claude's active beta roadmap has the purchase disclosure in section 1b, item 14. No gameplay changes to beta or the lab.
 
 ## Waiting on Alan
-- In the local preview play a sample match, jump to 50, hold Prestige and play another sample. Check the three equipment notes.
-- Use RewardPlan.html in the sibling Vault folder to compare distributions. The amount, chest levels, chest tiers and repeats after Prestige remain open.
+- Check whether the first prize, the midpoint and the final Secret are clear. Review the permanent rates and the before-beta question about saved build capacity.
+- The reward budget, chest schedule, timing of the purchase warning and older receipt history still need review before release.
 
 ## Decisions to review
-- A half equal, half XP split is the suggested starting point. Keep release decisions out of the prototype until beta data can guide them.
+- The 65/35 public/interior target is the planning default. Paid Prestige, themes, seasonal goals and chest luck remain options. No prize designs or products were created.
