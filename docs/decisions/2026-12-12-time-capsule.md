@@ -22,7 +22,18 @@
   studded lid, yellow ribbon and bow) with a padlock.
 - **Never obtainable again:** "Yes, the skin will never be obtainable again."
 - **The badge:** "You have my permission to create the badge."
-- **The opening at launch is built now.**
+- **The box appears in the hangar once all the goals are done** ("let's have it show up whenever all 5 are done"),
+  the sword leaning on it.
+- **How the beta ends and the box opens (Alan, 2026-12-12; replaces "the opening is built now": "We don't need to do
+  all that now, but that's the plan"):**
+  1. Once the beta has given enough numbers, players get a warning about a week ahead: the beta is almost over,
+     there is a week until the first update, so a week left to finish the beta goals.
+  2. When the game releases as version 1, everyone who earned the capsule receives a key.
+  3. In the hangar they click the box and it opens for them, with "a full animation and everything", and gives the
+     secret skin and trail.
+- **More goals:** he asked whether more simple goals can be added from what the beta is testing; Claude's list of
+  candidates is on the plan, his pick pending.
+- **The welcome's wording:** Claude drafts it (on the plan), he changes it.
 - **Same game at launch?** "It'll depend": if the beta goes well it stays the same game with "beta" taken off the name
   and a major update; if not, a new game, "and we figure out how to carry over the progress". So the capsule is
   recorded both in the save and as a Roblox badge, which a new game can read.

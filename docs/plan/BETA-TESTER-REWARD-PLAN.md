@@ -215,11 +215,45 @@ Nothing built. From the [beta roadmap](BETA-ROADMAP.md) list (item 3) and [backl
   noob at chase distance, the shot-at trigger in a real match); the line's wording. A place save is needed before any
   of it is in the published game.
 
+## The beta welcome, draft 1 (Claude's words, 2026-12-12; Alan's to change)
+Shown once, on a beta player's first visit, before the menu. Two papers and one button.
+
+**Paper 1, "Welcome to the beta!"**
+> This game isn't finished. You are playing it early, and that helps us make it better.
+>
+> Things will change. Updates may change how weapons work, what things cost and how the game plays.
+>
+> Thank you for testing it with us.
+
+**Paper 2, "Your beta time capsule"** (the box's picture beside it)
+> Finish these before the beta ends and the capsule is yours: (the goals, each with its tick box)
+>
+> It stays locked until the full game comes out. Then it opens: a secret skin and trail that will never be given
+> out again.
+>
+> See your progress any time: Hangar > Customize > Skins > Secret.
+
+**Button:** "Got it"
+
+Not said, his call: whether beta progress (levels, Paper, parts) carries into the full game.
+
+## More goals: candidates (Claude's list, 2026-12-12; Alan's pick pending)
+Each produces a number the beta is already set up to count. More goals means fewer players finish; the number to
+watch (share of 3-match players who earn the capsule) shows if it is too many.
+- Play each of the three modes once (which modes get voted in and finished).
+- Save your own plane build in the hangar (do players use the builder).
+- Finish 3 missions (do the daily and weekly missions get used).
+- Reach level 5 (how many matches a level takes).
+- Open a chest (do earned chests get opened).
+- Help fold a plane, an assist (team play).
+- Find a hidden paper target (do players find them at all).
+- Score in Airspace Control's zone (does the zone mode make sense to players).
+
 ## Open
 1. The skin's own gun per weapon: the game already swaps a skin's guns, but by weight (three models, light / medium /
    heavy; [planes and hangar](../systems/planes-and-hangar.md)); this skin needs one per weapon, and its own shots.
-2. The box's design; the welcome's wording; whether the box is in the hangar from the first visit or only once
-   earned; the cheeky line's wording.
+2. Which extra goals; the welcome's wording (draft above); the cheeky line's wording. Later, at the beta's end: the
+   week's warning, the key, the click-to-open animation ([decision](../decisions/2026-12-12-time-capsule.md)).
 3. The badge's icon and its making (Alan's go given 2026-12-12).
 
 Back to [HOME](../HOME.md)
