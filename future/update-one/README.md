@@ -1,5 +1,7 @@
 # Update 1 vault | pilot progress
 
+Use the [integration checklist](INTEGRATION.md) for the feature register, dependencies, release tests and rollback steps.
+
 **Start with [the Prestige ladder](PRESTIGE-PLAN.md), [physical hangars and achievements](HANGAR-PLAN.md), and [the future skin list](COSMETICS.md).** The local StartHere.html combines these notes with [the board](board/PrestigeBoard.png) and the [badge frame sheet](board/BadgeShelf.png).
 
 ## Combined FlightTest

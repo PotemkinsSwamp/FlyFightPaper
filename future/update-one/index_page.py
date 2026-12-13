@@ -5,7 +5,7 @@ import re
 from shutil import copyfile
 
 def build_index(here, out):
-    sections={"PRESTIGE-PLAN.md":"ladder","HANGAR-PLAN.md":"hangar","COSMETICS.md":"skins","README.md":"rebuild"}
+    sections={"INTEGRATION.md":"integration","PRESTIGE-PLAN.md":"ladder","HANGAR-PLAN.md":"hangar","COSMETICS.md":"skins","README.md":"rebuild"}
     def inline(s):
         s=html.escape(s)
         s=re.sub(r'\*\*(.+?)\*\*',r'<strong>\1</strong>',s)
@@ -66,8 +66,8 @@ details{padding:13px;background:#fffdf6}summary{color:#085848;cursor:pointer;fon
 #skins img{aspect-ratio:1.5;object-fit:contain;background:#efe9dc;margin-bottom:6px}code{overflow-wrap:anywhere}
 @media(max-width:640px){.pair{grid-template-columns:1fr}body{font-size:16px}td,th{padding:9px}}
 </style><main><header>FIRST FOLD &nbsp; / &nbsp; UPDATE 1 &nbsp; / &nbsp; PRIVATE VAULT</header>
-<h1>Update 1 FlightTest</h1><p>Open <a href="../../science-lab/FlightTest/UpdateOne-FlightTest.rbxlx">the combined Studio preview</a> and press Play. Choose My profile to try Rank badges or Prestige. Choose Play on the menu to fly in Room 14. The practice rewards use sample matches.</p>
-<nav><a href="#ladder">Ten rewards</a><a href="#frames">Badge frames</a><a href="#hangar">Hangars and achievements</a><a href="#skins">Sixteen skin ideas</a><a href="RewardPlan.html">Pace and rewards</a><a href="#rebuild">Rebuild</a></nav>"""
+<h1>Update 1 FlightTest</h1><p>Open <a href="../../science-lab/FlightTest/UpdateOne-FlightTest.rbxlx">the combined Studio preview</a> and press Play. Choose My profile to try Rank badges or Prestige. Choose Play on the menu to fly in Room 14. The combined test uses one temporary pilot.</p>
+<nav><a href="#integration">Integration checklist</a><a href="#ladder">Ten rewards</a><a href="#frames">Badge frames</a><a href="#hangar">Hangars and achievements</a><a href="#skins">Sixteen skin ideas</a><a href="RewardPlan.html">Pace and rewards</a><a href="#rebuild">Rebuild</a></nav>"""
     page+=image('PrestigeBoard','Ten Prestige ranks on the school board')
     page+='<div class="pair">'+image('EarnedFive','Halfway celebration')+image('EarnedTen','Final reset')+'</div>'
     page+='<div class="pair">'+image('Prize5','Try a preview from a reward card')+image('ExamplesMax','Example payouts')+'</div>'
@@ -84,5 +84,6 @@ details{padding:13px;background:#fffdf6}summary{color:#085848;cursor:pointer;fon
     skins=re.sub(r'<li><a href="([^"]+\.png)">([^<]+)</a></li>',link,skins)
     assert skins.count('loading="lazy"')==16
     page+='<section id="skins"><h2>Cosmetics to revisit</h2>'+skins+'</section>'
+    page+='<section id="integration"><h2>Integration checklist</h2>'+read('INTEGRATION.md')+'</section>'
     page+='<section id="rebuild"><h2>Rebuild and integration</h2>'+read('README.md')+'</section></main></html>'
     (out/'StartHere.html').write_text(page,encoding='utf8')
