@@ -1,6 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
+- The [Flight Pass proposal](../future/update-one/README.md) has both tracks, a printable table and an adjustable schedule. No season code in either place.
 - The [integration checklist](../future/update-one/INTEGRATION.md) and [career goals](../docs/playtests/2026-12-12-career-goals.md) are in the vault. The combined test is open at Career goals > Skins.
 - [Prestige gameplay perks](../docs/playtests/2026-12-12-flight-perks.md) use one temporary flight account, including level gifts, chests, slots, missions, match bonuses, map progress and calendar changes. Keep the [four-month target](../docs/decisions/2026-12-12-prestige-economy.md) under review after beta.
 - StartHere.html in the sibling Vault folder combines the [ten-rank plan](../future/update-one/PRESTIGE-PLAN.md), [hangar collection](../future/update-one/HANGAR-PLAN.md), [future cosmetics](../future/update-one/COSMETICS.md) and screenshots.
@@ -8,6 +9,7 @@
 - Claude's active beta roadmap has the purchase disclosure in section 1b, item 14. The beta and original map exports are unchanged.
 
 ## Waiting on Alan
+- Review season length, rewards, price, cosmetics workload and whether unfinished weekly missions should carry forward.
 - Compare the six decoration goals with the paired trail and skin requirements. The solo test has no opponents. The earlier [starter title checks](../docs/playtests/2026-12-12-pilot-achievements.md) still apply.
 - Try My profile > Test level 50. Hold to Prestige. Look in the hangar for the fourth build and in Treasure chests for both earned prizes. Switch back from Everything to the level account before testing a reset.
 - Compare Prestige 3 and 7 mission swaps. Inspect the Prestige 9 calendar. Play in Room 14 and check how the perks feel.

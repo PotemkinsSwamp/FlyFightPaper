@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for the [Flight Pass planning worksheet](handoff-2026-12-13-0006-update-one-lane-flight-pass-plan.md). No Studio changes.
+
 START HERE for [career goals and reserved cosmetics](handoff-2026-12-12-2332-update-one-lane-career-goals.md). Local Update 1 test only.
 
 START HERE for [pilot achievements and integration checklist](handoff-2026-12-12-2303-update-one-lane-pilot-achievements.md). Update 1 vault only.
