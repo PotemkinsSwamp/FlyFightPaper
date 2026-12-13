@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [the Update 2 desk split and proposed Toybox rewards](handoff-2026-12-13-1708-update-one-lane-desk-split.md). Vault only. Prize changes await Alan.
+
 START HERE for [the two-map desk and tally test](handoff-2026-12-13-1646-update-one-lane-two-map-desk.md). Update 1 vault only.
 
 START HERE for [the full-size desk and launch test](handoff-2026-12-13-1602-update-one-lane-full-desk.md). Update 1 vault only.
