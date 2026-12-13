@@ -1,7 +1,7 @@
 # Chests show their best prize and what it is worth
 
 **Decided:** 2026-12-13 (Alan)
-**Status:** wording built; the badge's look waits on Codex concept pictures and his pick
+**Status:** his pick A built and checked in Play (PC and phone) with a Studio-only picture; the upload waits on his go
 
 ## Decision
 - Every chest sold for Robux says what it might give and what that is worth, so it reads as worth it beside the skin
@@ -22,9 +22,13 @@
   smear shape they share ("I just don't like this smudge look"), and wants the badge ON the card's paper at a corner,
   close to the card, not on the chalkboard (shops put it above the buy button, but here that covers the name).
 - **Stars only from our own 2D star art** (`tab-star.png`, `gold-star.png`), never new ones.
-- **Next:** concept pictures from Codex (run by me; Alan: "you are the one who is supposed to use Codex"), three
-  options on the real card (`.planning/chest-pitch/concepts/`); build his pick and remove the three trial looks and
-  their Dev row.
+- **Codex concepts** (run by me; Alan: "you are the one who is supposed to use Codex"): A a red die-cut sticker with
+  a white wavy border, B a price tag on a string, C a folded ribbon (`.planning/chest-pitch/concepts/badge-options.png`).
+  **He picked A.** Built: the blank sticker (`concepts/badge-a.png`, drawn alone by Codex) on each card's top-right
+  corner, tilted right, wobbling, with a soft shadow; the words in white with a dark edge; the chest's name, stock line
+  and picture moved down so nothing is covered (`.planning/chest-pitch/badge-a-in-play.jpg`). The trial looks and their
+  Dev row are gone. The picture is a Studio-only stand-in (`UIAssets.shop.chestBadge`, `rbxasset://`): **it must be
+  uploaded before any publish** (his go).
 
 ## Why
 His point (2026-12-13): a Paper chest at 36 R$ beside a Common skin at 40 R$ ("just to buy them and choose which one")

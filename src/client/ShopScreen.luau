@@ -514,7 +514,7 @@ function ShopScreen.new(playerGui, api)
 	local function selectChest(chest, page)
 		if lastProfile then Chests.show(chestCtx, nil, chest.family, chest.id, page, page == "starter" and Prices.robux("starter_pack", STARTER.price) or nil) end
 	end
-	local STICK = 80 -- room over each row of chest cards for their value stickers
+	local STICK = 70 -- room over each row of chest cards for their value badges
 	local function chestSection(y)
 		heading(y, "TREASURE CHESTS")
 		y += 60
@@ -529,58 +529,42 @@ function ShopScreen.new(playerGui, api)
 				local x, top = 51 + (n % 2) * 597, y + STICK + math.floor(n / 2) * (292 + STICK)
 				local card = pic(content, "Chest_" .. chest.id, Art.itemSquare, x, top, x + 574, top + 271)
 				local details = press(card, "Details", "", 22, 12, 552, 136, function() selectChest(chest) end)
-				ChestOpening.picture(pic(details, "ChestPicture", Assets.hangarShelf.chestAtlas, 16, 3, 178, 119), chest)
-				say(details, "Name", Chests.baseName(chest), 183, 8, 510, 71, 47, {loud = true})
 				local canPay = lastProfile and lastProfile.chestPaperAllowed == true
+				local robuxLabel = canPay and Chests.purchaseLabel(lastProfile, "chest_" .. chest.id, chest.robux)
+				local pitch, worth = nil, nil
+				if robuxLabel then pitch, worth = Chests.pitch(chest) end
+				-- With the badge on the corner, the name and the stock line sit lower (the badge must not cover the name).
+				local low = pitch and 54 or 0
+				ChestOpening.picture(pic(details, "ChestPicture", Assets.hangarShelf.chestAtlas, 16, 3 + low * 0.45, 178, 119 + low * 0.45), chest)
+				say(details, "Name", Chests.baseName(chest), 183, 8 + low, 510, 64 + low, 47, {loud = true})
 				local wallet = lastProfile and lastProfile.chests
 				local owned = wallet and wallet.stock[chest.base] or 0
 				local paid = wallet and wallet.paidStock and wallet.paidStock[chest.id] or 0
 				local stock = {}
 				if owned > 0 then table.insert(stock, owned .. " earned") end
 				if canPay and paid > 0 then table.insert(stock, paid .. " purchased") end
-				say(details, "Stock", #stock > 0 and table.concat(stock, " / ") or "View chest", 174, 73, 517, 115, 30)
+				say(details, "Stock", #stock > 0 and table.concat(stock, " / ") or "View chest", 174, 73 + low * 0.8, 517, 115 + low * 0.65, 30)
 				if canPay then
-					local robuxLabel = Chests.purchaseLabel(lastProfile, "chest_" .. chest.id, chest.robux)
 					local right = robuxLabel and 316 or 523
 					local paper = press(card, "BuyPaper", Art.labelDark, 44, 165, right, 250, function() selectChest(chest, "buy") end)
 					say(paper, "Cost", commas(chest.cost) .. " Paper", 10, 5, right - 54, 80, 35, {color = WHITE})
 					if robuxLabel then
 						buy(card, "BuyRobux", 335, 165, 529, 250, Prices.robux("chest_" .. chest.id, chest.robux), 38,
 							function() selectChest(chest, "robux") end, nil, true)
-						-- What it might give and what that is worth (Alan 2026-12-13), so the chest reads as worth it beside
-						-- the skin bought outright: a value sticker over the card's corner, as the Paper packs' stickers.
-						-- Alan, the same day: blue on white doesn't pop; it must pull the eye: loud colours, tilted right, moving.
-						-- Three looks to pick from (Dev > Looks > Chest sticker); the two he doesn't pick go. Two lines, the
-						-- words well inside the sticker's visible paper.
-						local pitch, worth = Chests.pitch(chest)
-						if pitch then
-							local style = game.Players.LocalPlayer:GetAttribute("DevPitchStyle") or 1
-							local x0, y0, x1, y1 = 226, -STICK - 14, 590, 26
-							if style == 1 then -- sun rays turning behind it, under the card's words
-								-- (they flicker in place: turning, the wide rays swept over the cards' buttons)
-								move(pic(card, "PitchRays", Art.rays, 240, -92, 576, 34), "twist", n).ZIndex = 0
-							end
-							local tag = pic(card, "Sticker", Art.stickerWhite, x0, y0, x1, y1, 9)
-							tag.ZIndex = 3
-							local ink = {}
-							if style == 1 then
-								tag.ImageColor3 = Color3.fromRGB(255, 214, 0) -- crayon yellow; dark ink on it
-								ink = { loud = true }
-							elseif style == 2 then -- the "Most Value" rainbow, sliding
-								table.insert(rainbow, Instance.new("UIGradient", tag))
-								ink = { loud = true }
-							else
-								tag.ImageColor3 = Color3.fromRGB(236, 32, 120) -- hot pink; white words with a dark edge
-								ink = { color = WHITE, loud = true }
-								for i, at in { { x0 - 14, y0 - 12 }, { x1 - 44, y1 - 34 } } do
-									move(pic(card, "PitchSpark" .. i, Art.sparkle, at[1], at[2], at[1] + 58, at[2] + 58), "twinkle", n + i * 1.7).ZIndex = 4
-								end
-							end
-							-- The headline big, the worth under it smaller.
-							say(tag, "Words", pitch, 34, 30, 330, 70, 40, ink).ZIndex = 3
-							say(tag, "Worth", worth, 34, 66, 330, 94, 28, ink).ZIndex = 3
-							move(tag, style == 2 and "pulse" or "wobble", n)
-						end
+					end
+					if pitch then
+						-- What it might give and what that is worth (Alan 2026-12-13: so the chest reads as worth it beside the
+						-- skin bought outright). His pick A of Codex's three (.planning/chest-pitch/concepts/): a red die-cut
+						-- sticker with a white border on the card's top-right corner, tilted right, wobbling slowly, with its
+						-- own soft shadow; punchy words in white with a dark edge.
+						local x0, y0, x1, y1 = 312, -52, 592, 69
+						local shade = pic(card, "BadgeShadow", Art.chestBadge, x0 + 4, y0 + 6, x1 + 4, y1 + 6, 8)
+						shade.ImageColor3, shade.ImageTransparency, shade.ZIndex = Color3.new(0, 0, 0), 0.75, 3
+						local tag = pic(card, "Badge", Art.chestBadge, x0, y0, x1, y1, 8)
+						tag.ZIndex = 3
+						say(tag, "Words", pitch, 31, 22, 249, 66, 40, { color = WHITE, loud = true }).ZIndex = 3
+						say(tag, "Worth", worth, 45, 63, 235, 99, 29, { color = WHITE, loud = true }).ZIndex = 3
+						move(tag, "wobble", n); move(shade, "wobble", n)
 					end
 				else
 					local earn = press(card, "HowToEarn", Art.labelDark, 73, 165, 501, 250, function() selectChest(chest, "progress") end)
@@ -968,7 +952,7 @@ function ShopScreen.new(playerGui, api)
 			me:GetAttribute("Paper"), me:GetAttribute("Level"), me:GetAttribute("FoldGoal"), now() // 86400, profile and profile.chestPaperAllowed == true,
 			stock.paper or 0, stock.sticker or 0, stock.blue_ribbon or 0, stock.golden_star or 0, purchased,
 			math.floor((boosts.xpSeconds or 0) / 60), math.floor((boosts.paperSeconds or 0) / 60),
-			me:GetAttribute("StarterPackEnds"), me:GetAttribute("FirstBuysUsed"), me:GetAttribute("PaperJar"), giftFor and giftFor.id, me:GetAttribute("DevPitchStyle") })
+			me:GetAttribute("StarterPackEnds"), me:GetAttribute("FirstBuysUsed"), me:GetAttribute("PaperJar"), giftFor and giftFor.id })
 		if key == shown then return end
 		shown = key
 		for _, child in content:GetChildren() do child:Destroy() end

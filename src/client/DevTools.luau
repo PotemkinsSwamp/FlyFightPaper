@@ -181,13 +181,6 @@ function DevTools.menu(initialCategory)
 				end
 				chooseSkin(choices[index % #choices + 1])
 			end, studio = true },
-			-- The shop chest cards' value sticker: three looks to pick from (Alan 2026-12-13), with the shop open.
-			{ function()
-				return "Chest sticker: " .. ({ "yellow + rays", "rainbow", "pink + sparkles" })[player:GetAttribute("DevPitchStyle") or 1]
-			end, function()
-				player:SetAttribute("DevPitchStyle", (player:GetAttribute("DevPitchStyle") or 1) % 3 + 1)
-				round("profile") -- the profile's answer redraws the open shop
-			end, studio = true },
 			-- The beta reward as its owner flies it: the Noob Blade on your plane, its trail on every plane; unsaved.
 			-- (Press "Skin" and "Trail" above and below to go back.)
 			{ "Noob Blade + its trail", function()
