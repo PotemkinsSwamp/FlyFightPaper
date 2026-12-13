@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [gameplay rewards on the FlightTest pilot](handoff-2026-12-12-2231-update-one-lane-flight-perks.md). Local combined test only.
+
 START HERE for [Prestige economy and ceremony](handoff-2026-12-12-2144-update-one-lane-prestige-economy.md). Local combined FlightTest only.
 
 START HERE for the [combined Room 14 and badge test](handoff-2026-12-12-2114-update-one-lane-combined-flight.md). Isolated UpdateOne-FlightTest.rbxlx.

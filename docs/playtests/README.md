@@ -1,5 +1,6 @@
 # Playtests
 
+- [2026-12-12 Gameplay perks in FlightTest](2026-12-12-flight-perks.md)
 - [2026-12-12 Prestige cycle in the combined FlightTest](2026-12-12-prestige-cycle.md)
 
 - [2026-12-12 Combined Update 1 FlightTest](2026-12-12-combined-flight.md)
