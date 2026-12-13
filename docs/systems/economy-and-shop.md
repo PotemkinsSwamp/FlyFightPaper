@@ -83,8 +83,9 @@ The Shop and Hangar share the chest prize list and the opening animation. **The 
 holds everything: the live plane on its left; on its right the Hangar's printed rarity card (the fold cam's prints,
 `ChestOpening.print`) laid on cardboard of its tier's colour with an even border, "Common Skin" overlapping the name's
 plate as one label, the owners count and the award on a charcoal plate, Wear / Done under it. The sheet is the shop's
-item square widened from its own torn ends (`.planning/prize-card/make_paper.py`); a Studio-only local picture
-(`UIAssets.ingame.prizePaper`) until Alan's go to upload it. Sound as the lid pops: a crumpled newspaper flutter
+item square widened from its own torn ends (`.planning/prize-card/make_paper.py`); uploaded 2026-12-12 on Alan's go
+(`UIAssets.ingame.prizePaper`; with the welcome chest's banner, `welcomeBanner`). Until then both were local files in
+Studio's own folder, which a Studio update wiped: the prize showed with no paper, in the published game too. Sound as the lid pops: a crumpled newspaper flutter
 (`chestPaper`, his pick; it replaced the chime he called "horrible"). The Shop keeps the player in its own window. Light lettering, including the white Paper price on a disabled purchase, has a black outline.
 
 **Gift a friend** is built to the [approved gift rules](../decisions/2026-11-13-gift-a-friend.md) (Studio only until

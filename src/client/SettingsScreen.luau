@@ -118,6 +118,19 @@ function SettingsScreen.new(playerGui, api)
 	tabs("reducedShake", "Reduced shake", 720, { true, false }, { "On", "Off" }, Art.tabGreen)
 	tabs("matchTips", "Match tips", 720, { true, false }, { "On", "Off" }, Art.tabGreen, 1440) -- the tips in your first matches
 	tabs("quality", "Graphics quality", 895, { "Low", "Medium", "High" }, { "Low", "Medium", "High" }, Art.tabOn)
+	-- Touch screens: Match tips is one tab (tap to switch, like Auto-fire), which leaves room beside it for Launch throw.
+	-- (Launch throw used to take the Phone buttons' corner there and sat on top of Move, which could not be tapped.)
+	local tipsOne = PaperUI.button(sheet, "MatchTipsOne", Art.tabOff, "On", 1440, 720, 185, 82, 0,
+		function() settings.matchTips = not settings.matchTips; refresh.matchTips(); save() end, 40)
+	PaperUI.phone(tipsOne, { Size = UDim2.fromOffset(185, 104) })
+	PaperUI.phone(tipsOne.Label, { TextSize = 48 })
+	local tipsPair = refresh.matchTips
+	refresh.matchTips = function()
+		tipsPair()
+		local touch = Touch.active()
+		sheet.matchTipstrue.Visible, sheet.matchTipsfalse.Visible, tipsOne.Visible = not touch, not touch, touch
+		tipsOne.Image, tipsOne.Label.Text = settings.matchTips and Art.tabGreen or Art.tabOff, settings.matchTips and "On" or "Off"
+	end
 	-- Touch screens only: FIRE shoots by itself while the dot is on target (CombatController). One tab: tap to switch.
 	local autoLabel = words(sheet, "AutoFireLabel", "Auto-fire", 1640, 468, 260, 60, 52)
 	local auto = PaperUI.button(sheet, "AutoFire", Art.tabOff, "On", 1640, 540, 185, 82, 0,
@@ -195,9 +208,8 @@ function SettingsScreen.new(playerGui, api)
 		matchLabel.Visible, match.Visible = Touch.active(), Touch.active()
 		match.Image, match.Label.Text = settings.speedMatch and Art.tabGreen or Art.tabOff, settings.speedMatch and "On" or "Off"
 	end
-	-- The kid's throw when you press LAUNCH (LaunchThrow): one tab, tap to switch. It takes the corner the device
-	-- leaves free: beside the crosshair sizes on a PC (a phone has Auto-fire there), the Controls corner on a phone
-	-- (which has no keys to set).
+	-- The kid's throw when you press LAUNCH (LaunchThrow): one tab, tap to switch. It takes the room the device leaves
+	-- free: beside the crosshair sizes on a PC (a phone has Auto-fire there), beside Match tips' one tab on a phone.
 	local throwLabel = words(sheet, "LaunchThrowLabel", "Launch throw", 1640, 468, 320, 60, 52)
 	local throw = PaperUI.button(sheet, "LaunchThrow", Art.tabOff, "On", 1640, 540, 185, 82, 0,
 		function() settings.launchThrow = not settings.launchThrow; refresh.launchThrow(); save() end, 40)
@@ -205,7 +217,7 @@ function SettingsScreen.new(playerGui, api)
 	PaperUI.phone(throw.Label, { TextSize = 48 })
 	refresh.launchThrow = function()
 		local x, y = 1640, 468
-		if Touch.active() then x, y = 1775, 262 end
+		if Touch.active() then x, y = 1720, 648 end
 		throwLabel.Position, throw.Position = UDim2.fromOffset(x, y), UDim2.fromOffset(x + 185 / 2, y + 72 + 82 / 2)
 		throw.Image, throw.Label.Text = settings.launchThrow and Art.tabGreen or Art.tabOff, settings.launchThrow and "On" or "Off"
 	end

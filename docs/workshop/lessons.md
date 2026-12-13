@@ -2192,3 +2192,11 @@ Back to [HOME](../HOME.md)
 - **Did a sound play? Look for its player.** `Audio.play` keeps a pooled `Sound` with the recording's id in `SoundService` after it has played, so a `Sound` with that `SoundId` there is proof, even muted and after it ended.
 - **While Alan's own Play runs** the Edit datamodel is closed to the tool and a Play of mine would end his: measure in his Play only through a `SoundGroup` of my own at `Volume = 0`, change nothing he can see or hear, and say plainly which changes have not been run. New code loads on his next Play, not the one running.
 - **A read-only search agent over 25 screens cost about 296,000 tokens** (the greyed-buttons audit). Name the cost before sending one; a narrower list of files would have done.
+
+## A stand-in picture in Studio's own folder does not last (2026-12-12)
+- **`rbxasset://textures/<ours>/...` is a file inside Studio's install folder.** A Studio update replaces that folder, and
+  the published game never had the file: the chest prize lost its cream sheet and the welcome chest its banner, and
+  Alan found it ("it's just free spinning"). Use it for a same-day preview only; when the piece is approved, ask for the
+  upload go in the same sitting and put the id in `UIAssets`. `grep -rn "rbxasset://textures" src/first` should list
+  none of ours before a publish.
+- **Uploads from the new PC need no certificate setting** (the Norton file is not there).

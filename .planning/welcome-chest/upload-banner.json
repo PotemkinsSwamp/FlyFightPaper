@@ -1,0 +1,24 @@
+{
+  "path": "operations/79c26613-e069-4563-803f-8fd1712a6a2a",
+  "operationId": "79c26613-e069-4563-803f-8fd1712a6a2a",
+  "done": true,
+  "response": {
+    "path": "assets/94614935610293",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-13T02:53:54.302Z",
+    "assetId": "94614935610293",
+    "displayName": "Welcome banner",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

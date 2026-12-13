@@ -209,7 +209,7 @@ render=function()
   -- A friend's invite: the welcome note first (once), then the gifts.
   if current and key=="home" and not Tutorial.arriving and not Unlock.playing() then InviteWelcome.offer();if not InviteWelcome.showing() then GiftMoment.offer() end end
   -- Rewards kept for the player (missions nobody claimed), then chests still waiting in the Hangar (Alan 2026-12-04).
-  if current and key=="home" and not Tutorial.arriving and not Unlock.playing() and not InviteWelcome.showing() and not GiftMoment.playing() then RewardNotice.offer(state.profile) end
+  if current and key=="home" and not Tutorial.arriving and not Unlock.playing() and not InviteWelcome.showing() and not GiftMoment.playing() and not ChestOpening.busy() then RewardNotice.offer(state.profile) end -- (one pop-up at a time: a note waits for the chest prize to be put away)
  end
  -- Menu.pause: the Menu button's job, also for the Range's crosshair-as-cursor (RangeBoard).
  -- The pause clipboard's opening sound: only when it really opens (in a match, with no menu up).
@@ -266,7 +266,7 @@ render=function()
    local item,chest=Looks.item(wallet.lastSkin),Looks.chest(wallet.lastChest)
    if item and chest then
     chestPrize=item.id
-    ChestOpening.show(wallet.opened,chest,item,wallet.lastRefund,wearPrize)
+    ChestOpening.show(wallet.opened,chest,item,wallet.lastRefund,wearPrize,function() task.defer(render) end) -- (Done: the notes held back are offered now)
    end
   end
   -- Ignore the initial inventory, the prize already being shown, and Studio's Dev account button, which owns every

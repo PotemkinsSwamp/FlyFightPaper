@@ -192,8 +192,11 @@ Built 2026-12-12 (second sitting), each seen in a Play of Claude's on a phone-si
   watches: the same sentence twice in a row is no change to `MenuMessage`, so the second never arrived.
 - To see them: Dev menu > Account > **Refuse next** (Studio only): the server says no to your next save, gift claim or
   chest prize.
-Found on the way, not fixed (a layout choice): on a phone, Settings draws "Launch throw" on top of "Phone buttons",
-so Move can't be tapped. On hold with the shop (Alan's go needed): "Get Paper" doing nothing, Emotes with a price and no Buy, the
+Found on the way and fixed the same day (Alan: "you need to fix that"): on a touch screen, Settings drew "Launch
+throw" on top of "Phone buttons", so Move could not be tapped. The phone sheet had no free spot, so there Match tips
+is one On/Off tab (like Auto-fire) and Launch throw sits beside it. **One pop-up at a time:** a main-menu note
+(`RewardNotice`) waits while a chest prize is up and is offered when it is put away (the time capsule's note showed
+under the prize). On hold with the shop (Alan's go needed): "Get Paper" doing nothing, Emotes with a price and no Buy, the
 fold card's "Buy now", all only while the shop is not selling. Not audited: the Range board, the Training board.
 **Live standings (Alan 2026-11-06):** during a round, Tab (a tap on the score strip on a phone) opens and closes every
 pilot's Folds, Assists, Crashes and Pts on the Results pages, small at each side so the middle stays clear to fly. Each
