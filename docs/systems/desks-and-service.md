@@ -105,7 +105,7 @@ before accepting. Initial values supersede earlier illustrative 100→90 example
 build the same day: the sheet was two thirds hidden, "super white" and "very jarring", and a skin change still
 blinked: "there's never be like an instant swap ... it's being refolded"). Whenever the plane at your desk changes
 (a paid refold, a plane swapped before the first launch, a skin put on or taken off) the old plane presses flat
-(1 s), a sheet of notebook paper lies where it was (at least 0.6 s, and until the server is done and the new plane
+(1 s), a sheet of plain off-white card lies where it was (at least 0.6 s, and until the server is done and the new plane
 has stopped changing), and the new plane springs up out of it already wearing its skin (0.45 s). Your screen only,
 on copies; the real plane hides meanwhile (`RefoldShow`, which keeps a copy of the finished plane ready, because a
 swapped plane is gone before the show starts). The plane presses flat at about its wings' height, not its belly or
@@ -115,9 +115,16 @@ says "Folding..." and waits (`Refolding` on the shared folder), which adds about
 is greyed there too with the job as its word (the plane's `Service` attribute with `ServiceBusy`: Taping...,
 Refilling...). A refused refold (too little Paper) presses and springs back. A new plane after a fold, or your first
 one, just appears. Studio: Dev > Room > "Refold show (at your desk)" plays a 3 s refold on the plane you have,
-nothing changed or charged. Seen in Play 2026-12-12 ([frames](../../.planning/item11-refold-strip.jpg)): a skin put
-on, a shape skin (Dragon), a class picked before the first launch, and the Dev button; not a paid refold after a
-real flight, and not "Taping..." or "Refilling...". Alan's second look pending.
+nothing changed or charged. **His notes on the second build (same day):** it played behind the Hangar menu when he
+clicked a skin ("I can hear it rebuilding while I'm still in the hanger menu"), so back at the desk "the new plane
+was already there, and then it redid it"; and the notebook sheet "looks bad. It has tape on it ... it should be like
+cardstock". So a change made while a menu covers the desk (`OverlayOpen`) waits and plays once the desk is on screen
+again, starting from the copy of the plane as he left it; a change that leaves the plane looking the same plays
+nothing; and the sheet is a plain card-coloured slab (Plaster, 226/217/198), no picture. Seen in Play 2026-12-12 ([frames](../../.planning/item11-refold-strip.jpg)): a skin put
+on, a shape skin (Dragon), a class picked before the first launch, the Dev button, and a skin changed while the
+menu flag was set by hand (nothing played until it cleared, then the old plane pressed and the new one rose); not a
+paid refold after a real flight, not a change made through the real Hangar screen, and not "Taping..." or
+"Refilling...". Alan's third look pending.
 
 Full refold costs 120 Paper initially, takes three seconds, restores selected eligible build's original health
 and reserves, and can change loadout while preserving life/streak/protection allowance. Validate affordability,

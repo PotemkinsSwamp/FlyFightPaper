@@ -2,7 +2,7 @@
 -- change LAUNCH did nothing for 3 s and only a line of words said why; 2026-12-12: "there's never an instant swap",
 -- a new skin showed bare first and then blinked on). Whenever the plane at your desk changes (a paid refold, a plane
 -- swapped before the first launch, a skin put on or taken off) the old plane presses down flat,
--- a sheet of notebook paper lies there, and the new plane, already wearing what it wears, springs up out of it.
+-- a sheet of off-white card lies there, and the new plane, already wearing what it wears, springs up out of it.
 -- On this screen only, on copies (LaunchThrow.planeCopy); the real plane hides meanwhile, as in the launch throw.
 -- While it plays Root's Refolding is set: LAUNCH is greyed and waits (DeskHangar, Bootstrap).
 local RunService = game:GetService("RunService")
@@ -10,7 +10,9 @@ local TweenService = game:GetService("TweenService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Throw = require(script.Parent.LaunchThrow)
 local PlaneLooks = require(script.Parent.PlaneLooks)
-local PAPER = require(Root.Shared.UIAssets).unlock.sheet -- the notebook sheet (763 x 1024, torn edge and all)
+-- The sheet: off-white card. Plaster's faint mottling reads as card stock from the desk's camera (looked at beside
+-- Cardboard and Concrete, which went grey, Fabric, a dark weave, Sand, ripples, and SmoothPlastic, flat and bright).
+local CARD = { material = Enum.Material.Plaster, colour = Color3.fromRGB(226, 217, 198) }
 
 local Refold = {}
 local FLATTEN, RISE, FLAT = 1, 0.45, 0.04 -- seconds down, seconds up, the pressed plane's share of its height
@@ -71,6 +73,8 @@ function Refold.start(getPlane, play)
 	local spare -- the plane as it last stood finished on the desk: { copy, word }, kept off screen to press when it changes
 	local seen = {} -- the plane last seen at the desk: { plane, at, key, born }
 	local idle = { word = "", at = 0, checked = 0 }
+	local pending -- when a change was noticed that hasn't been shown yet (a menu was over the desk, or nothing looks different so far)
+	local awayAt = 0 -- when a menu last covered the desk
 
 	local function drop()
 		if show.copy then show.copy.model:Destroy() end
@@ -85,7 +89,7 @@ function Refold.start(getPlane, play)
 	end
 	local function paper(grow) -- the sheet at `grow` of its size (0: gone)
 		show.sheet.Size = Vector3.new(show.full.X * grow, 0.05, show.full.Y * grow)
-		show.sheet.Decal.Transparency = grow > 0 and 0 or 1
+		show.sheet.Transparency = grow > 0 and 0 or 1
 	end
 	local function begin(plane, now)
 		local old = spare and spare.copy or pressable(plane)
@@ -96,14 +100,14 @@ function Refold.start(getPlane, play)
 		local floor = LEVEL
 		local sheet = Instance.new("Part")
 		sheet.Name, sheet.Anchored, sheet.CanCollide, sheet.CanQuery, sheet.CanTouch = "RefoldSheet", true, false, false, false
-		sheet.Transparency, sheet.CastShadow = 1, false -- only its picture shows: the sheet's own torn edge
-		local picture = Instance.new("Decal")
-		picture.Face, picture.Texture, picture.Color3, picture.Parent = Enum.NormalId.Top, PAPER, Color3.fromRGB(238, 230, 214), sheet
+		-- Plain off-white card with a little grain (Alan 2026-12-12: not notebook paper, no tape, "the planes aren't even
+		-- made in notebook paper"; the first one, smooth and near white, was "very jarring").
+		sheet.Material, sheet.Color, sheet.CastShadow = CARD.material, CARD.colour, false
 		sheet.CFrame = body * CFrame.new(0, floor + 0.06, AHEAD)
 		sheet.Parent = workspace
 		local wide = math.clamp((old.high.X - old.low.X) * 0.7, 8, 16)
 		old.model.Parent = workspace
-		show = { plane = plane, copy = old, sheet = sheet, full = Vector2.new(wide, wide * 1024 / 763), floor = floor, stage = "down", at = now, began = now, word = "", wordAt = now }
+		show = { plane = plane, copy = old, sheet = sheet, full = Vector2.new(wide, wide * 1.3), floor = floor, stage = "down", at = now, began = now, word = "", wordAt = now }
 		paper(0)
 		Root:SetAttribute("Refolding", true)
 		play("pageOpen")
@@ -133,8 +137,19 @@ function Refold.start(getPlane, play)
 		if show and show.plane ~= plane then show.plane = plane end -- (the swapped-in plane is the one that hides and rises)
 
 		if not show then
-			if changed then
-				begin(plane, now)
+			-- A change made while a menu covers the desk (the Hangar: a skin tried on, Save & fly) waits, with the copy of
+			-- the plane as you left it, and plays once you are looking at the desk again (Alan 2026-12-12: it played
+			-- behind the Hangar, "the new plane was already there, and then it redid it").
+			if changed then pending = pending or now end
+			if Root:GetAttribute("OverlayOpen") or Root:GetAttribute("PhotoMode") then awayAt = now; return end
+			if pending then
+				-- Only if the plane looks different from the one you left (a paid refold always shows: LAUNCH waits for it).
+				if busy or not spare or looks(plane) ~= spare.word then
+					pending = nil
+					begin(plane, now)
+				elseif now - math.max(pending, awayAt) > 0.5 then
+					pending = nil
+				end
 			elseif now - idle.checked > 0.25 then
 				-- Standing finished: keep a copy of it for the next change (the old plane is gone by the time a swap shows).
 				idle.checked = now
