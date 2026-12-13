@@ -2274,3 +2274,11 @@ Back to [HOME](../HOME.md)
   `RoundAction` "profile". A spinning `Art.rays` stretched wide sweeps over the next card; use "twist" (flicker in place).
 - **A piece from a concept is built from its layers even when small** (Alan, the chest badge): Codex draws each paper
   layer alone on a see-through sheet; the game lays each on the one under it with its own soft shadow.
+- **A `ScreenGui` made with `Instance.new` uses Global layering** (2026-12-13, the fold cam's buy card): giving one card
+  a higher `ZIndex` to stand over its neighbours drew its paper over its own words, picture and button. Set
+  `ZIndexBehavior = Sibling` on the screen (children always draw on their parent, siblings by `ZIndex`).
+- **A strip wider than its picture's shape looks stretched and blurry even with 9-slice ends** (same day, Alan: "awful"):
+  every green strip file is about 4 to 1; keep that shape, or get a wider picture drawn and uploaded.
+- **Timing over the Studio link is seconds, not frames:** each `execute_luau` / input call takes a second or more, so "the
+  desk came early" after a scripted tap was only the usual 10 s fold cam ending. Log the server's remote events
+  (`OnServerEvent` from the Server VM) before calling something a bug.
