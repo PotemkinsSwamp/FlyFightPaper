@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for the [confirmed calendar and proposed Flight Pass pace](handoff-2026-12-13-0036-update-one-lane-flight-pass-pace.md). Planning only.
+
 START HERE for [Flight Pass stages and season length](handoff-2026-12-13-0026-update-one-lane-flight-pass-stages.md). Vault planning only.
 
 START HERE for the [Flight Pass planning worksheet](handoff-2026-12-13-0006-update-one-lane-flight-pass-plan.md). No Studio changes.
