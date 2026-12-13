@@ -53,14 +53,23 @@ still too loud; 2026-11-29: "the music needs to dim out for all animations and c
 (Root attribute `MusicQuiet`; `Audio.luau` does the fade). A new moment with its own sounds does the same.
 Sounds without a place play straight in SoundService (before 2026-10-18 they sat at the room's middle and faded with
 distance); every sound is loaded when the game starts.
-**A reward page opens with one short sound** (the small-things list, 2026-12-12): the Gift Calendar, the Treasure Map,
-the Mission Planner (all through `Menu.show`), the missions-paid note and the invite chest's note opened in silence;
-each now calls `Audio.opened()`. The moments with opening sounds of their own (the chests, "Pick one!", the backpack,
-a friend's gift, the welcome chest, the first fold) are left as they are. Three sounds to pick from by ear, all Pro
-Sound Effects, under half a second, begun at their loud part and faded at the end: two single page turns ("Scrapbook
-Open And Turn Pages" 5 and 2) and a quick paper crinkle ("Bag Grab Quick 6"). Dev > Sound > **Reward page sound** steps
-through them and plays each; Studio keeps nothing, so Alan says which and the other two and the row come out. Seen
-playing as the Gift Calendar opened in Play; **not yet heard by Alan**.
+**Everything that opens something has an opening sound, by what it is made of** (Alan 2026-12-12, grown from the
+small-things list's "one short opening sound on every reward screen": "we're building transitionary sounds, depending
+on what it is ... everything that opens something else should have a transitionary sound"). `Audio.opened(what)`:
+- **paper** (a page turned, his "sound 1"): Missions, the Treasure Map, the Gift Calendar, Customize (the binder, from
+  the desk or the Hangar's button), "See how it works" on Bring a friend, the missions-paid note, the invite chest's
+  note; Settings too (Claude's call: lined paper).
+- **board** (a quick knock and crinkle, his "sound 3", which "sounds more like a board"): the Shop, the Hangar, the
+  Training board; the Chests page too (Claude's call: it is the Hangar's shelf; Alan first said paper).
+- **cart** (the Emotes page: its TV rolled in, "something heavy on a cart being rolled on a tile floor"): three to pick
+  from by ear, Dev > Sound > **Emotes cart sound**; Studio keeps nothing, so Alan says which and the other two and
+  the row come out.
+The menu pages get theirs in `Menu.show` (`MenuController.luau`, table `OPENS`); none on the way back from the Gift
+Calendar to the map. The moments with opening sounds of their own (the chests, "Pick one!", the backpack, a friend's
+gift, the welcome chest, the first fold) are left as they are. Not yet given one: the pause clipboard, the profile
+card, the Range. All Pro Sound Effects, begun at their loud part and faded at the end, never cut off. Alan heard the
+paper and board sounds on the reward pages and picked them; **the rest not yet heard, and not yet run in Play** (his
+Play was running).
 **Sound is muffled while you are folded** (the small-things list, 2026-12-12): from your fold until you are back at your
 desk, in a match only (never in a lesson or over the winners), everything `Audio.luau` plays, the music too, loses all
 its high sound and most of its middle: the low thump of things, as if heard through a wall. All of its sounds play

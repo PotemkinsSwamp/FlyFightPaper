@@ -280,6 +280,7 @@ function Tutorial.start(getPlane)
   ask.Visible=false;boardBefore=before
   for key,card in cards do local done=Lessons[key]~=nil and Tutorial.lessons[key]==true;card.tick.Visible=done;card.button.Label.Text=done and "Replay" or "Play" end
   boardCover.Visible=true
+  Audio.opened("board")
  end
 
  -- Slow motion (the Aiming lesson, Alan 2026-10-19): the server slows the plane and targets; this screen shows it.

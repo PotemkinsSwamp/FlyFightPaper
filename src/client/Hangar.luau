@@ -695,6 +695,7 @@ function Hangar.new(playerGui, api)
 			end
 			local open = button(content, "Customize", Shelf.buttonOrange, classes and "Skins & trails" or "Customize", 1235, 564, 600, PaperUI.isPhone() and 130 or 120, -1, function()
 				state.page, state.slot, state.trying, state.tryLook = "customize", classes and "skin" or "body", nil, nil
+				require(script.Parent.Audio).opened("paper") -- the binder opens
 				render()
 			end, 72)
 			open.ZIndex = 2

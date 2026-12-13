@@ -56,6 +56,8 @@ function Menu.start()
  dock();GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(dock)
  require(script.Parent.ScreenFit).inRow(openButton) -- the top row: notes stack under it
  local state={screen="home",snapshot=nil,profile=nil,overlay=false,lastPhase=nil}
+ local Audio=require(script.Parent.Audio)
+ local OPENS={missions="paper",gift="paper",playtime="paper",shop="board",chests="board",emotes="cart"} -- (Menu.show)
  require(script.Parent.FriendsTag).start(player.PlayerGui,function()return state.tagWhere end) -- (where: set by render)
  local render
  local function overlay(open)
@@ -73,7 +75,7 @@ function Menu.start()
  local board=Board.new(gui.Parent,{
   play=function()Loading.town(function()action:FireServer("join")end)end,
   hangar=function()Menu.show("hangar")end,
-  settings=function()state.screen="settings";render()end,
+  settings=function()Audio.opened("paper");state.screen="settings";render()end,
   tutorial=function()Loading.town(function()Tutorial.choose(function()overlay(false)end)end)end, -- the Training board
   shop=function()Menu.show("shop")end,
   missions=function()Menu.show("missions")end,
@@ -88,7 +90,7 @@ function Menu.start()
  local hangarScreen
  hangarScreen=Hangar.new(gui.Parent,{
   action=action,
-  shop=Prices.selling and function()state.screen="shop";render()end or nil, -- "Get Paper" (Studio, or once the shop is live: RobuxPrices)
+  shop=Prices.selling and function()Audio.opened("board");state.screen="shop";render()end or nil, -- "Get Paper" (Studio, or once the shop is live: RobuxPrices)
   -- Opened with Edit at the desk, Back (and Save & fly) go straight back to the desk.
   back=function()if state.fromDesk then home();overlay(false) else home() end end,
   flown=function()home();overlay(false)end,
@@ -112,7 +114,7 @@ function Menu.start()
  local pauseScreen=PauseScreen.new(gui.Parent,{
   resume=function()if state.under then back() else overlay(false) end end,
   hangar=function()Menu.show("hangar")end,
-  settings=function()state.screen="settings";render()end,
+  settings=function()Audio.opened("paper");state.screen="settings";render()end,
   tutorial=function()Tutorial.choose(function()overlay(false)end)end, -- the Training board
   leave=function()if not Tutorial.quit() then action:FireServer("withdraw",true) end;overlay(false);home()end,
  })
@@ -168,7 +170,9 @@ function Menu.start()
   state.under=nil
   if screen=="hangar" then hangarScreen.open(page,slot,part) end
   if (screen=="missions" or screen=="gift") and state.screen~=screen then player:SetAttribute("MenuMessage",nil) end
-  if (screen=="missions" or screen=="gift" or screen=="playtime") and state.screen~=screen then require(script.Parent.Audio).opened() end -- a reward page's opening sound
+  -- Its opening sound, by what the page is made of (Audio.opened); not on the way back from the Gift Calendar to the map.
+  local sound=screen=="hangar" and (page=="customize" and "paper" or "board") or OPENS[screen]
+  if sound and state.screen~=screen and state.screen~="gift" then Audio.opened(sound) end
   if screen~="gift" then state.giftFrom=nil end
   state.screen=screen;state.fromDesk=fromDesk==true;action:FireServer("profile");render()
   if screen=="shop" and page then shopScreen.jump(page) end -- page: a shop section ("Paper") or card ("PaperJar")
@@ -190,7 +194,10 @@ render=function()
    or key=="gift" and (state.giftFrom and paper[state.giftFrom] or not state.fromDesk and paper.home)
    -- Missions and the Treasure Map are overlays too (Alan 2026-12-04): the main menu stays behind them, dimmed.
    or (key=="missions" or key=="playtime" or key=="chests") and not state.fromDesk and paper.home
-  for _,screen in pairs(paper) do if screen~=current and screen~=under then screen.frame.Visible=false end end
+  -- The main menu stays behind an overlay's own overlay too: the Gift Calendar opened from the Treasure Map hid it, so
+  -- the street showed behind both, and the board popped in afresh on the way out (Alan 2026-12-12).
+  local base=under and under~=paper.home and not state.fromDesk and not inMatch and paper.home or nil
+  for _,screen in pairs(paper) do if screen~=current and screen~=under and screen~=base then screen.frame.Visible=false end end
   if current==mapScreen then mapScreen.float(state.fromDesk==true) end -- from the desk: just the map, over the live game
   if current==missionsScreen then missionsScreen.float(state.fromDesk==true) end -- the same for Missions (Alan 2026-12-04)
   if current then current.update(player,state.profile,snap);current.frame.Visible=true end

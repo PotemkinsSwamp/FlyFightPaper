@@ -266,6 +266,7 @@ function Board.new(playerGui, actions)
 		if busy then return end
 		busy = true
 		local toBack = not flipped
+		if toBack then require(script.Parent.Audio).opened("paper") end -- "See how it works": the note turned over
 		front.Visible, back.Visible = false, false
 		local squash = TweenService:Create(inviteNote, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
 			{ Size = UDim2.fromOffset(0, inviteNote.Size.Y.Offset) })
