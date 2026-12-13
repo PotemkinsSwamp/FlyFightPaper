@@ -1,7 +1,7 @@
 # Chests show their best prize and what it is worth
 
 **Decided:** 2026-12-13 (Alan)
-**Status:** his pick A built and checked in Play (PC and phone) with a Studio-only picture; the upload waits on his go
+**Status:** his pick A built, its two layers uploaded on his go and checked in Play
 
 ## Decision
 - Every chest sold for Robux says what it might give and what that is worth, so it reads as worth it beside the skin
@@ -29,7 +29,7 @@
   `badge-a-piece2.png` red paper); the game lays the red on the white with an even rim, each with its own soft shadow,
   then the words (`.planning/chest-pitch/badge-a-layered-vs-concept.jpg`); on each card's top-right corner, tilted right, wobbling, with a soft shadow; the words in white with a dark edge; the chest's name, stock line
   and picture moved down so nothing is covered (`.planning/chest-pitch/badge-a-in-play.jpg`). The trial looks and their
-  Dev row are gone. The two layers are Studio-only stand-ins (`UIAssets.shop.chestBadgeBack/Red`, `rbxasset://`): **they must be uploaded before any publish** (his go).
+  Dev row are gone. The two layers were uploaded on his go (`UIAssets.shop.chestBadgeBack/Red`; files `assets/ui/shop/ready/chest-badge-*.png`).
 
 ## Why
 His point (2026-12-13): a Paper chest at 36 R$ beside a Common skin at 40 R$ ("just to buy them and choose which one")

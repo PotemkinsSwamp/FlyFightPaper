@@ -255,9 +255,8 @@ return {
 		itemSquare = "rbxassetid://73215115302648", labelDark = "rbxassetid://126046584555047", pin = "rbxassetid://100661516398576",
 		rays = "rbxassetid://79649352891291", scrollbar = "rbxassetid://82145966556765", sparkle = "rbxassetid://136882312783616",
 		stickerWhite = "rbxassetid://125124188558418",
-		-- The chest cards' value badge (Alan's pick A, 2026-12-13), two paper layers: Studio-only stand-ins until uploaded
-		-- on his go (pieces in .planning/chest-pitch/concepts/).
-		chestBadgeBack = "rbxasset://textures/chestbadge/back-1.png", chestBadgeRed = "rbxasset://textures/chestbadge/red-1.png", tabClock = "rbxassetid://78927535946546", tabCream = "rbxassetid://75306423156269",
+		-- The chest cards' value badge (Alan's pick A, 2026-12-13), its two paper layers (uploaded on his go).
+		chestBadgeBack = "rbxassetid://102576750433871", chestBadgeRed = "rbxassetid://119504448217936", tabClock = "rbxassetid://78927535946546", tabCream = "rbxassetid://75306423156269",
 		tabPaper = "rbxassetid://137070263152385", tabStar = "rbxassetid://132455149895242", tabTicket = "rbxassetid://73862554497521",
 		tabYellow = "rbxassetid://124853096598673", ticks = "rbxassetid://110888203612570",
 	},

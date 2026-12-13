@@ -1,0 +1,24 @@
+{
+  "path": "operations/57237f35-b8a6-4257-bc4c-66a9ad523033",
+  "operationId": "57237f35-b8a6-4257-bc4c-66a9ad523033",
+  "done": true,
+  "response": {
+    "path": "assets/119504448217936",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-13T20:58:37.285Z",
+    "assetId": "119504448217936",
+    "displayName": "FlyFightPaper shop chest-badge-red",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}
