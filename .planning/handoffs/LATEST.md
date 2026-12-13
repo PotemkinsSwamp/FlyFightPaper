@@ -6,11 +6,11 @@
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-13-beta-lane-item-10-done-screens-load-whole-item-11-quick-folds-next.md)
+[Current beta handoff](handoff-2026-12-13-0101-beta-lane-item-11-done-printed-paper-refold-item-12-next.md)
 
-START HERE: Item 10 is done (pop-ups pop in: "it looks good"). Screens no longer open half-built: every screen's pictures load and are drawn once behind the menu, and an early open waits up to half a second and arrives whole (his look still owed). Item 11 was built three times on his notes: every change to the plane at the desk presses flat into an off-white card and springs up, from the plane he left, once he is back at the desk. Next: build the refold as he described and agreed ("looks good, build"): four quick folds into a dart, a pop into the new plane, the skin sweeps on ([decision](../../docs/decisions/2026-12-13-refold-you-can-watch.md)). Then items 12 to 14. Tests 946 pass; nothing saved or published since the time capsule. Holds: uploads, place saves, publish, any new mechanic or number, the shop, taking the screen while he is at the PC.
+START HERE: Item 11 is done ("looks good, lets move on"): every change to the plane at the desk presses flat into a sheet of paper printed with the new skin's colours, which folds into a dart in four quick folds and pops into the new plane. Tests 946 pass; Studio in Edit, unmuted; nothing saved or published since the time capsule. Next: item 12, the kill feed's slips about you in colour (gold your fold, red your death, blue your assist; the scope is Claude's reading of "lets move on"), then items 13 and 14, each told to Alan in plain words first. Holds: uploads, place saves, publish, any new mechanic or number, the shop, taking the screen while he is at the PC.
 
-Previous: [handoff-2026-12-12-2215-beta-lane-item-9-done-prize-paper-uploaded-item-10-next.md](handoff-2026-12-12-2215-beta-lane-item-9-done-prize-paper-uploaded-item-10-next.md)
+Previous: [handoff-2026-12-13-beta-lane-item-10-done-screens-load-whole-item-11-quick-folds-next.md](handoff-2026-12-13-beta-lane-item-10-done-screens-load-whole-item-11-quick-folds-next.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 
