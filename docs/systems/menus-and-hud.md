@@ -181,7 +181,8 @@ never ran them in a Play of its own; the used-up Swap is the one state he may no
 - Chests: with no earned chest the page's status line says "Earn chests from missions, gifts and the map."
 - Locked preset planes (desk photos and Hangar cubbies): "Unlocks at level N" in place of "Level N".
 - The free chest's "Join our group" strip reads "Checking..." while it waits for the chest (up to 20 s).
-Built 2026-12-12 (second sitting), each seen in a Play of Claude's on a phone-size screen; waiting on Alan's look:
+Built 2026-12-12 (second sitting), each seen in a Play of Claude's on a phone-size screen; Alan saw the pictures and tried Refuse next ("it works",
+"ok lets move on"; he did not say he flew with the phone layout):
 - The phone's buttons: FIRE and 2 read "Too hot" while the gun cools and "Reloading" once a reload has lasted 0.6 s
   (said at once, a fast gun's button flickered); BOOST reads "Empty". The reason takes the place of the button's own
   word (on the weapon-name line under it, it was about 1.5 mm tall); the word comes back when the button works.

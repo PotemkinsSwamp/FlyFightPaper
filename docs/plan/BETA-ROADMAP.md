@@ -52,7 +52,7 @@ balance aside). Strike items here as they are done.
 6. ~~The report card that counts up (C1-C5)~~: dropped by Alan 2026-12-09 ("we don't need to show what the points added up to be").
 7. ~~Sound muffled while folded (H2)~~: done 2026-12-12 ([sound](../systems/sound-and-effects.md); Alan: "the muffle's good now").
 8. ~~One short opening sound on every reward screen (H4)~~: done 2026-12-12, grown by Alan into an opening sound for everything that opens, by what it is made of ([sound](../systems/sound-and-effects.md); "it's good").
-9. Buttons say why they're greyed out (G3): six built 2026-12-12 and OK'd by Alan ("looks good to me"); the phone's FIRE and BOOST words and the rare refusals built the same day, **waiting on Alan's look** ([menus](../systems/menus-and-hud.md), Rules).
+9. ~~Buttons say why they're greyed out (G3)~~: done 2026-12-12. Six OK'd by Alan ("looks good to me"); the phone's FIRE and BOOST words and the rare refusals built the same day, shown to him in pictures, his answer "ok lets move on" (he tried Refuse next himself: "it works") ([menus](../systems/menus-and-hud.md), Rules).
 10. Pop-ups pop in (G4).
 11. The plane shown changing after a Hangar change mid-match, so you can see when LAUNCH will work (B12; Alan 2026-12-11).
 12. The kill feed marks your own rows: your fold, your death, your assist (B5).
