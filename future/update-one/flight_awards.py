@@ -93,6 +93,11 @@ def install(module, patch):
             end)
             return
         end
-        for i,title in {"My profile","Level rewards","Prestige","Achievements"} do''')
-    edit('ProfileView','({196,755,1310})[i],113,433,106,tab==i and "yellow" or "blue"',
-         '({164,565,966,1367})[i],113,389,106,tab==i and "yellow" or (i==4 and firstNew) and "green" or "blue"')
+        -- Layout order is independent of routing. Page 4 is the reset review.
+        local tabs={{"My profile",1},{"Level rewards",2},{"Prestige",3},{"Achievements",9}}
+        for i,entry in tabs do
+            local title,destination=entry[1],entry[2]''')
+    edit('ProfileView','({196,755,1310})[i],113,433,106,tab==i and "yellow" or "blue",function() change(i) end',
+         '''({164,565,966,1367})[i],113,389,106,
+                tab==destination and "yellow" or (destination==9 and firstNew) and "green" or "blue",
+                function() change(destination) end''')

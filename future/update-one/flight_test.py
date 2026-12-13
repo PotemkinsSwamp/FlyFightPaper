@@ -114,6 +114,27 @@ connect(module,patch,boot,root,named,source,add,HERE)
 add(folder,'ModuleScript','Achievements',(HERE/'Achievements.luau').read_text(encoding='utf8'))
 from flight_awards import install
 install(module,patch)
+# Keep the full wooden frame on a desktop. Studio can resize the viewport
+# during startup and while a menu is hidden. Read the live safe area on show.
+ui=module('PaperUI')
+patch(ui,'if full.X < 2 or room.X < 2 or not sheet.Parent',
+      'if math.min(full.X,full.Y,room.X,room.Y) < 2 or not sheet.Parent')
+patch(ui,'backdrop.UIScale.Scale = math.max(full.X / PaperUI.W, full.Y / PaperUI.H)',
+      '''if (name=="MenuBoard" or name=="MyProfile") and not PaperUI.isPhone() then
+                cover.BackgroundColor3=Color3.fromRGB(58,43,36)
+                backdrop.AnchorPoint=Vector2.new(.5,.5)
+                backdrop.Position=sheet.Position
+                backdrop.UIScale.Scale=sheet.UIScale.Scale
+                return
+            end
+            backdrop.UIScale.Scale = math.max(full.X / PaperUI.W, full.Y / PaperUI.H)''')
+patch(ui,'for _, gui in { layer, safe } do','''cover:GetPropertyChangedSignal("Visible"):Connect(function()
+        if cover.Visible then
+            fit()
+            task.defer(fit)
+        end
+    end)
+    for _, gui in { layer, safe } do''')
 # Preserve all of the room's binary properties and shared collision data.
 tmp=OUT.with_suffix('.building')
 doc.write(tmp,encoding='utf-8')

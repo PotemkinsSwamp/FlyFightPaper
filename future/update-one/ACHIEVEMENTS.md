@@ -15,6 +15,8 @@ Earn a title automatically, then choose Wear title. It appears under the pilot n
 
 ## Code
 
+Run NavigationChecks.luau through the Studio client connection on a fresh combined main menu. It uses Roblox virtual input to press the buttons and verify their destinations. Start desktop tests in the default window. Leave fixed-resolution simulation off when returning the game to Alan.
+
 Achievements.luau owns the twelve IDs, targets, names and counters. AwardBoard.luau draws one group at a time. flight_awards.py wires the combined export to the server's flight events and validated profile operations. FlightEconomy.luau exposes a copy for display. FlightProgress.luau accepts equipped IDs and the server checks them again inside the profile operation. PerkChecks.luau exercises the rules against fresh records.
 
 ## Next decisions
