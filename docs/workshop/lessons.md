@@ -1114,6 +1114,7 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   pieces near the size they are stored at; a bigger master picture makes it worse.
 
 ## Working with Alan
+- **A dark-edged word on a dark plate reads badly even when its contrast number passes (2026-12-13, the buy note).** Yellow letters on the dark label plate measured 11:1, fill against plate, and Alan still found the name "incredibly difficult to see": the house letters' black edge measured 1.4:1 against the plate, so the edge vanished and the letter shapes went soft. Measure the edge against the backing too (3:1 or better), or put loud words on a middle-bright paper (the blue strip: white 3.8:1, edge 5.4:1). And run the design pass before showing, not after he points.
 - **Words on printed paper are written on it, and a screen is checked on an enlarged crop (2026-12-12, the beta
   welcome):** the first build put words across the notebook sheet's red margin line and numbers against its torn
   edge, and passed my look because the whole-screen capture is shrunk. Measure the paper's picture first (the red
