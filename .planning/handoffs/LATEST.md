@@ -6,11 +6,11 @@
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-12-1750-beta-lane-phone-check-done-welcome-proven-save-and-publish-next.md)
+[Current beta handoff](handoff-2026-12-12-2107-beta-lane-small-things-7-8-done-bots-fight-back-item-9-half-done.md)
 
-START HERE: The time capsule now reads right on phones (the welcome fits the screen with no scrolling, a readable goals list on the Secret page, a bigger goal note, the box clear of the desk's buttons; Alan: "ok looks done") and the welcome's first-visit pop-up is proven in Play; tests 945 pass at `0b4f9d9bc`. Open by asking Alan for his go on a place save and a publish (nothing of the capsule is in the published game), then the small things in BETA-ROADMAP section 1b, items 7 to 13, one by one.
+START HERE: Alan saved and published the time capsule. Since then, in Studio only (not saved, not published): small things 7 (sound muffled while folded) and 8 (an opening sound for everything that opens, by what it is made of) are done, the bots fight back when shot at (his ask, flown and OK'd), the main menu stays behind the Gift Calendar opened from the map, and six buttons that can't be used say why. Tests 946 pass at `ec13a489a`. Open by finishing item 9 (the phone's FIRE and BOOST words; the rare refusals), then items 10 to 13 of `docs/plan/BETA-ROADMAP.md` section 1b, each with his look. Holds: uploads, place saves, publish, any new mechanic or number, the shop, taking the screen while he is at the PC.
 
-Previous: [handoff-2026-12-12-1338-beta-lane-time-capsule-built-badge-made-phone-check-next.md](handoff-2026-12-12-1338-beta-lane-time-capsule-built-badge-made-phone-check-next.md)
+Previous: [handoff-2026-12-12-1750-beta-lane-phone-check-done-welcome-proven-save-and-publish-next.md](handoff-2026-12-12-1750-beta-lane-phone-check-done-welcome-proven-save-and-publish-next.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 
