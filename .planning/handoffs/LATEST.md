@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [the two-map desk and tally test](handoff-2026-12-13-1646-update-one-lane-two-map-desk.md). Update 1 vault only.
+
 START HERE for [the full-size desk and launch test](handoff-2026-12-13-1602-update-one-lane-full-desk.md). Update 1 vault only.
 
 START HERE for [My Desk and launch clearance](handoff-2026-12-13-1544-update-one-lane-desk-measurements.md). Update 1 measurements only.
