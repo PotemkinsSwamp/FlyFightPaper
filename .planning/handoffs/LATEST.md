@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [the Flight Pass player view](handoff-2026-12-13-0132-update-one-lane-pass-player-view.md). Update 1 vault only.
+
 START HERE for [the playable Flight Pass](handoff-2026-12-13-0109-update-one-lane-pass-flight-test.md). Update 1 vault only.
 
 START HERE for the [confirmed calendar and proposed Flight Pass pace](handoff-2026-12-13-0036-update-one-lane-flight-pass-pace.md). Planning only.
