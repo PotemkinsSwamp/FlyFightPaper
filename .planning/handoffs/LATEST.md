@@ -6,11 +6,11 @@
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-13-0101-beta-lane-item-11-done-printed-paper-refold-item-12-next.md)
+[Current beta handoff](handoff-2026-12-13-1430-beta-lane-items-12-14-built-shake-fixed.md)
 
-START HERE: Item 11 is done ("looks good, lets move on"): every change to the plane at the desk presses flat into a sheet of paper printed with the new skin's colours, which folds into a dart in four quick folds and pops into the new plane. Tests 946 pass; Studio in Edit, unmuted; nothing saved or published since the time capsule. Next: item 12, the kill feed's slips about you in colour (gold your fold, red your death, blue your assist; the scope is Claude's reading of "lets move on"), then items 13 and 14, each told to Alan in plain words first. Holds: uploads, place saves, publish, any new mechanic or number, the shop, taking the screen while he is at the PC.
+START HERE: Items 12 and 13 are done and OK'd; item 14 (the layered note before Roblox's buy box on Robux parts: part price, early-access price, the Prestige words) is built and waits on Alan's look from the four real buttons and a phone size. The shake is fixed: Workspace physics stepping Fixed (240), wobble down to a fifth, under 1 ms a frame; Alan is saving and publishing it. Next: confirm his publish carried the setting, his item 14 look, then the Shark's fin. Holds: uploads, place saves, publish, any new mechanic or number, the shop, taking the screen while he is at the PC.
 
-Previous: [handoff-2026-12-13-beta-lane-item-10-done-screens-load-whole-item-11-quick-folds-next.md](handoff-2026-12-13-beta-lane-item-10-done-screens-load-whole-item-11-quick-folds-next.md)
+Previous: [handoff-2026-12-13-0101-beta-lane-item-11-done-printed-paper-refold-item-12-next.md](handoff-2026-12-13-0101-beta-lane-item-11-done-printed-paper-refold-item-12-next.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 
