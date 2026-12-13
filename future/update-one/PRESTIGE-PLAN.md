@@ -34,29 +34,26 @@ Each row adds to earlier rows. The vault represents the art with labeled mystery
 
 ## Frame concepts
 
-### Proposed alternative for review
+### Raised cutouts in FlightTest
 
-Alan chose the raised cutout for a [ten-rank preview](../../future/update-one/frames/AllRanks.png). [Compare each rank with its original](../../future/update-one/frames/RankPairs.png) and [check all 100 combinations at small size](../../future/update-one/frames/SmallRanks.png). In the [interactive study](../../future/update-one/frames/ShapeStudy.html) select a Prestige, then click any rank for the layers. Check Falcon and Eagle in particular at feed size. These are browser concepts only, pending review before any game changes.
+Alan chose the raised cutout for a [ten-rank preview](../../future/update-one/frames/AllRanks.png). [Compare each rank with its original](../../future/update-one/frames/RankPairs.png) and [check all 100 combinations at small size](../../future/update-one/frames/SmallRanks.png). In the [interactive study](../../future/update-one/frames/ShapeStudy.html) select a Prestige, then click any rank for the layers. Check Falcon and Eagle in particular at feed size. The [FlightTest gallery](board/BadgeShelf.png) now uses these ten designs.
 
 The pointed backing left cream triangles against the rim. [Compare the two alternatives](../../future/update-one/frames/Backings.png) and [see Phoenix up close](../../future/update-one/frames/PhoenixFit.png). Option 2 fills the circle to the rim with colored paper and uses a raised cutout following the rank silhouette. See [its layers](../../future/update-one/frames/RaisedBadge.png) and [ten Prestige steps](../../future/update-one/frames/RaisedRanks.png).
 
 Earlier studies for reference include [the flat and pointed versions](../../future/update-one/frames/Layered.png), [the starburst layers](../../future/update-one/frames/PhoenixLayers.png) and [their progression](../../future/update-one/frames/LayeredProgression.png).
 
-[Compare the shapes](../../future/update-one/frames/ShapeStudy.html) on Dart, Hawk and Phoenix. A [follows the original white edge](../../future/update-one/frames/Contour.png). B [fits the motifs to round paper](../../future/update-one/frames/Circles.png). Both try three steps per color in bronze, silver and gold. Reserve rainbow and the fourth star for Prestige 10, with two large stars in the middle flanked by two smaller stars. This removes platinum and decouples the halfway reward from the start of gold. Neither change is in Studio.
+[Compare the shapes](../../future/update-one/frames/ShapeStudy.html) on Dart, Hawk and Phoenix. A [follows the original white edge](../../future/update-one/frames/Contour.png). B [fits the motifs to round paper](../../future/update-one/frames/Circles.png). Both try three steps per color in bronze, silver and gold. Reserve rainbow and the fourth star for Prestige 10, with two large stars in the middle flanked by two smaller stars. This removes platinum and decouples the halfway reward from the start of gold. The trial uses this sequence.
 
 ### Current Studio preview
 
-Each new paper color starts with one star. Stars count steps within that color. At three, the middle star is larger and the outer two sit higher. Only gold has three steps, keeping gold at the halfway milestone and reserving rainbow for the Secret. The paper rim overlaps the very edge of the rank emblem. Open a prize to see the color and star count in words.
-
 | Prestige | Frame | Stars in order |
 |---|---|---|
-| 1, 2 | Bronze | 1, 2 |
-| 3, 4 | Silver | 1, 2 |
-| 5, 6, 7 | Gold with two tabs per side | 1, 2, 3 |
-| 8, 9 | Icy blue platinum with three tabs per side | 1, 2 |
-| 10 | Rainbow paper with four tabs per side | 1 |
+| 1, 2, 3 | Bronze | 1, 2, 3 |
+| 4, 5, 6 | Silver | 1, 2, 3 |
+| 7, 8, 9 | Gold | 1, 2, 3 |
+| 10 | Rainbow | 4 |
 
-The icy blue and the tabs distinguish platinum from plain silver. The rainbow is static for now. Before release try a gentle holographic shimmer with a reduced motion option. Check the actual name tag, fold feed, winners and results with enough space around the symbol. [Small-size check](board/FeedSize.png) uses 24 px art on a test sheet. The [original three-way study](../../future/update-one/frames/index.html) predates the decision.
+The rainbow is static. Before release check the fold feed, winners and results and try a gentle holographic shimmer with reduced motion support.
 
 ## Prestige review and ownership
 

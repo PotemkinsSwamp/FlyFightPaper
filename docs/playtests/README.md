@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-12 Combined Update 1 FlightTest](2026-12-12-combined-flight.md)
+
 - [2026-12-12 Ten-rank Prestige board in the local vault](2026-12-12-prestige-board.md)
 
 - [2026-12-12 Update 1 profile and Prestige preview](2026-12-12-update-one-vault.md)

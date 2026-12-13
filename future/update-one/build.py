@@ -57,7 +57,7 @@ rs=node(node(root,"ReplicatedStorage","ReplicatedStorage"),"Folder","FlyFightPap
 modules(node(rs,"Folder","Generated"),"generated","JSONTypes Gameplay Catalog Economy")
 modules(node(rs,"Folder","Shared"),"shared","FlightRules CombatRules EconomyRules Catalog UIAssets Ranks")
 trial=node(rs,"Folder","Trial")
-for name in ("Ladder","Progress","Samples","Checks"):
+for name in ("Ladder","Progress","Samples","Checks","RankSheet"):
     script(trial,HERE/(name+".luau"))
 server=node(root,"ServerScriptService","ServerScriptService")
 script(server,HERE/"Preview.server.luau","Script")
@@ -75,7 +75,7 @@ for entry in root.iter("ProtectedString"):
 ET.ElementTree(root).write(place,encoding="utf-8")
 package=OUT/"Profile"
 package.mkdir(exist_ok=True)
-for file in ("Progress.luau","Ladder.luau","PrestigeFrame.luau","PrestigeBoard.luau","ProfileView.luau",
+for file in ("Progress.luau","Ladder.luau","PrestigeFrame.luau","PrestigeBoard.luau","ProfileView.luau","RankSheet.luau","BadgeShelf.luau",
              "README.md","PRESTIGE-PLAN.md","HANGAR-PLAN.md","COSMETICS.md"):
     if (HERE/file).is_file(): shutil.copyfile(HERE/file,package/file)
 economy=json.loads((REPO/"config/economy.json").read_text(encoding="utf-8"))

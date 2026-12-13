@@ -66,14 +66,14 @@ details{padding:13px;background:#fffdf6}summary{color:#085848;cursor:pointer;fon
 #skins img{aspect-ratio:1.5;object-fit:contain;background:#efe9dc;margin-bottom:6px}code{overflow-wrap:anywhere}
 @media(max-width:640px){.pair{grid-template-columns:1fr}body{font-size:16px}td,th{padding:9px}}
 </style><main><header>FIRST FOLD &nbsp; / &nbsp; UPDATE 1 &nbsp; / &nbsp; PRIVATE VAULT</header>
-<h1>Prestige and the pilot's desk</h1><p>Open <a href="UpdateOne-Profile.rbxlx">the Studio preview</a> and press Play. Choose Prestige on My Profile, then tap any prize. The bonuses use sample matches. Gift boxes stand in for future designs.</p>
+<h1>Update 1 FlightTest</h1><p>Open <a href="../../science-lab/FlightTest/UpdateOne-FlightTest.rbxlx">the combined Studio preview</a> and press Play. Choose My profile to try Rank badges or Prestige. Choose Play on the menu to fly in Room 14. The practice rewards use sample matches.</p>
 <nav><a href="#ladder">Ten rewards</a><a href="#frames">Badge frames</a><a href="#hangar">Hangars and achievements</a><a href="#skins">Sixteen skin ideas</a><a href="RewardPlan.html">Level budget</a><a href="#rebuild">Rebuild</a></nav>"""
     page+=image('PrestigeBoard','Ten Prestige ranks on the school board')
-    page+='<div class="pair">'+image('Midpoint','The halfway milestone')+image('SecretRank','Prestige 10')+'</div>'
+    page+='<div class="pair">'+image('Room14','Room 14 in flight')+image('SecretRank','Prestige 10')+'</div>'
     page+='<section id="ladder"><h2>The ten steps</h2>'+read('PRESTIGE-PLAN.md')+'</section>'
-    page+='<section id="frames"><h2>One level badge, ten frames</h2>'+image('PrestigeFrames','Frame study with the same level badge at every rank')
-    page+='<details><summary>Small badges and the phone board</summary>'+image('FeedSize','All 100 combinations with 24 pixel rank symbols')+image('PhoneBoard','Simulated iPhone 14 in landscape')+'</details>'
-    page+='<div class="pair">'+image('FirstStar','First earned badge')+image('PrestigeReview','Reset review')+'</div></section>'
+    page+='<section id="frames"><h2>Ten rank badges</h2>'+image('BadgeShelf','Choose a badge in FlightTest')
+    page+='<details><summary>Previous prototype before the raised badges</summary>'+image('FeedSize','Early badge shapes')+image('PhoneBoard','Earlier phone layout')+'</details>'
+    page+=image('PrestigeReview','Reset review')+'</section>'
     page+='<section id="hangar"><h2>What other pilots see</h2>'+read('HANGAR-PLAN.md')+'</section>'
     skins=read('COSMETICS.md')
     def link(m):

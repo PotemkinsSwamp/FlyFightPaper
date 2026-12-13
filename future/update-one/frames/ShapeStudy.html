@@ -210,6 +210,13 @@ function emblem(i,n,mode,width,stage=4){
 let returnTo='ranks'
 q('back').onclick=()=>{q('page').value=returnTo; render()}
 function render(){
+ if(q('page').value==='' && params.get('mode')==='atlas' && params.has('still')){
+    // Transparent 4 by 3 grid for the offline Studio preview, in game rank order.
+    document.body.style.background='transparent'
+    q('board').style.cssText='display:grid;grid-template-columns:repeat(4,256px);width:1024px;height:768px;padding:0;background:none;box-shadow:none'
+    q('board').innerHTML=order.map(i=>emblem(i,+q('step').value,'cut',256)).join('')
+    return
+ }
  const mode=q('page').value,n=+q('step').value,r=+q('rank').value,comp=mode==='compare',paper=mode==='paper',steps=mode==='steps'||mode==='build',parts=mode==='build'?'cut':'layered'
  const fitStudy=mode==='fit',close=mode==='close'
  const all=mode==='ranks'||mode==='pairs',matrix=mode==='matrix'
@@ -287,7 +294,7 @@ function render(){
 for(let i=1;i<=10;i++)q('step').add(new Option(i,i))
 order.forEach(i=>q('rank').add(new Option(ranks[i],i)))
 q('page').value=params.get('mode')||'ranks';q('rank').value=params.get('rank')||'2';q('step').value=params.get('tier')||'10'
-let fit=true;function resize(){q('board').style.zoom=fit?Math.min(1,innerWidth/1500):1}
+let fit=params.get('mode')!=='atlas';function resize(){q('board').style.zoom=fit?Math.min(1,innerWidth/1500):1}
 q('scale').onclick=()=>{fit=!fit;q('scale').textContent=fit?'View at 100%':'Fit to window';resize()}
 if(params.has('still'))document.querySelector('nav').style.display='none'
 window.onresize=resize;q('step').onchange=q('rank').onchange=q('page').onchange=render;render();resize()

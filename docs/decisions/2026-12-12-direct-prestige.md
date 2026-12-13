@@ -8,4 +8,4 @@ The purchase completes one Prestige in one operation. The player never takes con
 ## Why
 The sample jump simulates matches. It is a developer control and would be the wrong action for a purchase. The development reward calculator is also excluded from the player experience. Nothing about these choices enables purchases.
 
-Alan selected construction paper. Keep numbers on the reward cards. The ring color and curved row of stars together identify Prestige. Start each new color at one star. The frame's inner edge sits over the level emblem. Keep the artwork large. See the [vault plan](../../future/update-one/PRESTIGE-PLAN.md) for the trial sequence and small-screen checks.
+Alan picked the raised construction paper cutout and approved seeing all ten designs in a combined Update 1 FlightTest with Room 14. Numbers belong on reward cards. Reserve four stars for the rainbow cap. See the [vault plan](../../future/update-one/PRESTIGE-PLAN.md) for the trial sequence. Keep all work separate from the beta.

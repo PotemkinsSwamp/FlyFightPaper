@@ -74,7 +74,7 @@ for i,r in groups do
     total+=costs[i]
 end
 
-return function(gui,request,practice)
+return function(gui,request,practice,exit)
     local cover,sheet=UI.screen(gui,"MyProfile",A.mainmenu.bg)
     local state=request("read")
     local tab,choice,busy,message=1,3,false,nil
@@ -252,16 +252,24 @@ return function(gui,request,practice)
         id.update(state)
         Medal.apply(id.frame:FindFirstChild("RankBadge",true),state.level,state.prestige)
         id.frame.Visible=tab<=2
-        if tab==3 then
+        if tab==5 then
+            require(script.Parent.BadgeShelf).draw(pageRoot,change,word,strip,note)
+            return
+        elseif tab==3 then
             Board.draw(pageRoot,state,selected,change,word,strip,note)
             return
         elseif tab==4 then review() return end
-        for i,title in {"My profile","Level rewards","Prestige"} do
+        for i,title in {exit and "Sample profile" or "My profile","Level rewards","Prestige"} do
             strip(pageRoot,title,({196,755,1310})[i],113,433,106,tab==i and "yellow" or "blue",function() change(i) end)
         end
         local line=page(pageRoot)
         if tab==1 then flightLog(line) else rewardPlan(line) end
-        note(pageRoot,message or (practice and "Practice profile" or "My pilot card"),193,810,438,84)
+        if exit then
+            strip(pageRoot,"Rank badges",192,791,441,87,"green",function() change(5) end)
+            strip(pageRoot,"Back to menu",192,886,441,82,"red",exit)
+        else
+            note(pageRoot,message or (practice and "Practice profile" or "My pilot card"),193,810,438,84)
+        end
         if practice then
             strip(pageRoot,"Play sample match",1314,651,422,91,"green",function() action("round") end)
             strip(pageRoot,"Jump to level 50",1314,752,422,91,"yellow",function() action("cap") end)
@@ -280,8 +288,11 @@ return function(gui,request,practice)
         if elapsed>=2 then task.spawn(action,"hold") end
     end)
     draw()
-    cover.Visible=true
-    return {show=change,action=action,reviewHold=practice and function(seconds)
+    cover.Visible=exit==nil
+    cover:GetPropertyChangedSignal("Visible"):Connect(function()
+        if not cover.Visible then cancel() end
+    end)
+    return {frame=cover,update=function() end,show=change,action=action,reviewHold=practice and function(seconds)
         assert(hold)
         hold.begin({UserInputType=Enum.UserInputType.Touch})
         task.wait(seconds)

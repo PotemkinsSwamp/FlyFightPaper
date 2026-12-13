@@ -1,0 +1,112 @@
+"""Compose the offline Update 1 trial with an existing Room 14 FlightTest."""
+from pathlib import Path
+import subprocess
+import sys
+from xml.etree import ElementTree as ET
+
+HERE=Path(__file__).resolve().parent
+WORK=HERE.parents[2]
+assert WORK.name=='update-one'
+LAB=WORK.parent/'science-lab'/'FlightTest'
+OUT=(WORK/'Vault'/'trial-room.rbxlx') if '--stage' in sys.argv else LAB/'UpdateOne-FlightTest.rbxlx'
+assert not OUT.with_suffix('.rbxlx.lock').exists(), 'Combined test is open'
+subprocess.run([sys.executable,'-B',str(HERE/'build.py'),'--stage'],check=True)
+trial=ET.parse(WORK/'Vault'/'staged.rbxlx').getroot()
+doc=ET.parse(LAB/'ScienceLab-FlightTest.rbxlx')
+base=doc.getroot()
+def key(i):
+    return i.findtext('Properties/string[@name="Name"]')
+def named(parent,name,kind=None):
+    choices=[o for o in parent.iter('Item') if (not kind or o.get('class')==kind) and key(o)==name]
+    assert len(choices)==1,(name,len(choices))
+    return choices[0]
+def source(obj):
+    return obj.find('Properties/ProtectedString[@name="Source"]')
+def module(name):
+    return source(named(base,name,'ModuleScript'))
+def patch(field,old,new):
+    assert field.text.count(old)==1,(old,field.text.count(old))
+    field.text=field.text.replace(old,new)
+def add(parent,kind,name,body=None):
+    assert not any(key(c)==name for c in parent.findall('Item')),name
+    o=ET.SubElement(parent,'Item',{'class':kind,'referent':'UPDATEONE_'+name})
+    props=ET.SubElement(o,'Properties')
+    ET.SubElement(props,'string',name="Name").text=name
+    if body is not None:
+        ET.SubElement(props,'ProtectedString',name="Source").text=body
+    return o
+server=base.find('Item[@class="ServerScriptService"]')
+client=named(base.find('Item[@class="StarterPlayer"]/Item[@class="StarterPlayerScripts"]'),'FlyFightPaper','Folder')
+root=named(base.find('Item[@class="ReplicatedStorage"]'),'FlyFightPaper','Folder')
+folder=add(root,'Folder','Trial')
+for name in ('Ladder','Progress','Samples','Checks','RankSheet'):
+    add(folder,'ModuleScript',name,source(named(trial,name)).text)
+add(folder,'ModuleScript','FlightBadge',(HERE/'FlightBadge.luau').read_text())
+for name in ('PrestigeFrame','PrestigeBoard','ProfileView','BadgeShelf'):
+    add(client,'ModuleScript',name,(HERE/(name+'.luau')).read_text(encoding='utf8'))
+add(client,'ModuleScript','PracticeID',source(named(trial,'ProfileCard')).text)
+patch(module("ProfileView"),'require(script.Parent.ProfileCard)','require(script.Parent.PracticeID)')
+# Keep the sample economy completely separate from the practice match.
+boot=source(named(server,'Bootstrap','Script'))
+boot.text='assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio(),"Local FlightTest only")\n'+boot.text
+patch(boot,'child.Name ~= "Assets"','child.Name ~= "Assets" and child.Name ~= "Trial"')
+patch(boot,'flight.active=false','flight.active=false\nrequire(root.Trial.FlightBadge)(root,flight)')
+rank=module('Ranks')
+patch(rank,'local player = p and p.player','''local player = p and p.player
+    if typeof(player)=="Instance" and player:GetAttribute("TrialTier") then
+        return player:GetAttribute("TrialLevel"),player:GetAttribute("TrialTier")
+    end''')
+patch(rank,'badge.Image = UIAssets.ranks[Ranks.of(level)]','''if prestige and prestige>0 then
+        require(script.Parent.Parent.Trial.RankSheet)(badge,Ranks.of(level),prestige)
+        return badge
+    end
+    badge.ImageRectSize, badge.ImageRectOffset = Vector2.zero, Vector2.zero
+    badge.Image = UIAssets.ranks[Ranks.of(level)]''')
+preview=source(named(trial,'Preview')).text
+add(server,'Script','UpdateOnePractice',preview.replace('endpoint.Parent=root','endpoint.Parent=root.Trial'))
+assert 'local mock=Run:IsStudio()' in module('ProfileRuntime').text
+assert 'LabFog.step' in module('FlightService').text and 'LabStart' in module('RoundRuntime').text
+assert 'LabFog).watch' in source(named(client,'Bootstrap','LocalScript')).text
+assert named(base,'RocketSmokeTest','LocalScript').findtext('Properties/bool[@name="Disabled"]')=='true'
+menu=module('MenuController')
+patch(menu,' local board=Board.new(gui.Parent,{',''' function Menu.playLab()
+  home()
+  Loading.town(function()action:FireServer("join")end)
+ end
+ local board=Board.new(gui.Parent,{
+  profile=function() Menu.updateOne(1) end,''')
+patch(menu,'play=function()Loading.town(function()action:FireServer("join")end)end,','play=Menu.playLab,')
+patch(menu,' local pauseScreen=PauseScreen.new(gui.Parent,{',''' local pauseScreen=PauseScreen.new(gui.Parent,{
+  profile=function() Menu.updateOne(1) end,''')
+patch(menu,' function Menu.show(screen,fromDesk,page,slot,part)',''' function Menu.updateOne(tab)
+  if not paper.updateOne then
+   local preview=assert(Root.Trial:WaitForChild("Preview",12),"Practice checks failed")
+   paper.updateOne=require(script.Parent.ProfileView)(gui.Parent,function(verb,rev)
+    return preview:InvokeServer(verb,rev)
+   end,true,home)
+   Menu.practice=paper.updateOne
+  end
+  paper.updateOne.show(tab or 1)
+  Menu.show("updateOne")
+ end
+ function Menu.show(screen,fromDesk,page,slot,part)''')
+# Skip the automatic gift overlay on the disposable room's first menu.
+patch(menu,'if state.giftAsked~=today and','if not game:GetService("RunService"):IsStudio() and state.giftAsked~=today and')
+patch(module('MenuBoard'),'buttons.Parent = sheet','''buttons.Parent = sheet
+    table.insert(pieces,button(buttons,"MyProfile",Art.strip.green,"My profile",CARD_X+20,111,392,91,0,actions.profile,53))''')
+patch(module('PauseScreen'),'local pieces = { board, title, note,','''local pieces = { board, title, note,
+        button(sheet, "MyProfile", strip.blue, "My profile", 155, 410, 410, 108, -2, api.profile, 60),''')
+# Also show the selected badge on the local ID and level bar.
+# Never replace XP or rank attributes with a simulated value.
+card=module("ProfileCard")
+practice=module("PracticeID").text
+card.text=practice.replace('profile.paper or 0','player:GetAttribute("Paper") or 0').replace('profile.prestige or 0','player:GetAttribute("Prestige") or 0')
+assert 'player:GetAttribute("Paper")' in card.text and 'player:GetAttribute("Prestige")' in card.text
+patch(card,'local rank = Ranks.name(at)','local rank = require(script.Parent.BadgeShelf).fit(badge,at,prestige)')
+patch(module("LevelBar"),'Ranks.set(badge, at, prestige)','Ranks.set(badge, at, prestige)\n        require(script.Parent.BadgeShelf).fit(badge,at,prestige)')
+# Preserve all of the room's binary properties and shared collision data.
+tmp=OUT.with_suffix('.building')
+doc.write(tmp,encoding='utf-8')
+assert not OUT.with_suffix('.rbxlx.lock').exists()
+tmp.replace(OUT)
+print(OUT,OUT.stat().st_size)
