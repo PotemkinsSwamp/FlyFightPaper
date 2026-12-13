@@ -15,20 +15,20 @@ Each row adds to earlier rows. The vault represents the art with labeled mystery
 | Prestige | Prize to make later | New lasting benefit at this step |
 |---|---|---|
 | 1 | Rare skin A | Fourth saved build. A missed, unsaved gift goes back 21 days. |
-| 2 | Trail A matching the Rare skin | Missed gift goes back 14 days. Duplicate refund rises to 12%. |
+| 2 | Trail A matching the Rare skin | Missed gift goes back 14 days. Duplicate refund rises to 8%. |
 | 3 | Exclusive winner emote | Fifth saved build. One free mission reroll per day. Missed gift goes back seven days. |
-| 4 | Legendary skin B | Duplicate refund rises to 14%. |
+| 4 | Legendary skin B | Duplicate refund rises to 11%. |
 | 5 | Matching trail B and the first earned hangar transformation | Sixth saved build. Playtime progress runs 5% faster. Free streak save every ten days. |
-| 6 | Exclusive fold effect visible to the folded pilot | Duplicate refund rises to 16%. |
+| 6 | Exclusive fold effect visible to the folded pilot | Duplicate refund rises to 14%. |
 | 7 | Special launch effect visible from the desk and classroom | Two free mission rerolls per day in total. |
-| 8 | Mythical skin and matching trail as a single bundle | Duplicate refund rises to 18%. |
+| 8 | Mythical skin and matching trail as a single bundle | Duplicate refund rises to 17%. |
 | 9 | Animated desk and hangar decorations | Improve selected calendar gifts. Select days and values after reviewing overlap with weekly and playtime rewards. |
 | 10 | Secret skin bundle and the ultimate earned hangar transformation | Duplicate refund reaches 20%. Playtime progress runs 10% faster. Free streak save every seven days. |
 
 ### What advances every time
 
 - Trial values are +1.5 percentage points of match Paper and +2 percentage points of match XP per rank. A player at 5 gets +7.5% and +10%. At 10 the caps are +15% and +20%. Add the steps linearly. Exclude bought Paper, mission rewards, chests, calendar, Treasure Map and level rewards. Check interaction with 2x passes and temporary boosts before connecting any real settlement.
-- Start from a 10% duplicate refund. Add two percentage points on each even rank. The existing calendar starts with a free save every 14 days and a missed streak reset to day 1. Never drop below day 1. When previewing a perk distinguish the new benefit from its cumulative value.
+- Start from the beta's 5% duplicate refund. Add three percentage points on each even rank. The existing calendar starts with a free save every 14 days and a missed streak reset to day 1. Never drop below day 1. When previewing a perk distinguish the new benefit from its cumulative value.
 - Keep the current level badge alone at zero. After the first Prestige, use the [construction paper frames](board/PrestigeFrames.png). The number belongs on the reward card. Keep all numbers off the emblem, even at feed size.
 - Do not increase damage, health, handling or flight speed. No extra emote slots. All trails already move. Matching trails are part of their skin set, not a separate "animated" tier.
 
@@ -61,9 +61,23 @@ Use the existing menu-only level-50 rule. No action while a refold payout is pen
 
 The Robux price buys permanent ownership. After a disclosed reset the item is locked until its normal level, then becomes usable for free. A repeat early unlock can charge only for the skip. No second charge for ownership. Preview the new rule beside the buy action before Roblox's dialog, even on a direct fold offer. Claude's beta task is BETA-ROADMAP section 1b item 14 on main. The earlier "skip levels" wording did not promise a future re-lock. Keep the earlier exception in the trial until receipt history, warning coverage and the transition date are checked with Alan. Never take an item away to fix missing history.
 
+## Economy trial and beta review
+
+[Target and duplicate refund decision](../../docs/decisions/2026-12-12-prestige-economy.md). Open RewardPlan.html beside StartHere.html for the interactive forecast and optional price calculation. The game has no shared level prize pot.
+
+The curve needs 153,928 XP. At the project's assumed 1,190 XP per match it takes 130 full matches without other earnings. The daily model uses the existing pacing tool, flat bonuses on base match earnings, average free boosts, daily missions, a fresh Treasure Map and immediate resets. It estimates day 13 for the first reset, day 62 for the fifth, day 119 for the tenth and day 130 for the last level 50 at one hour daily. Thirty minutes daily takes about 263 days to Prestige 10, two hours takes 62. These are average rates with no paid skips. Time spent at the cap, missed days and rounding at the final match can lengthen a climb.
+
+- **Main balance risk.** Treasure takes 64m at zero, 60m 58s at five, and 58m 11s at ten. For 60 active minutes and choosing Paper, the last step opens one more 2,000 Paper payout. The total increase from zero to ten is about 2,347 Paper per visit. Only about 347 comes from the match perk. Keep the speed boost in preview until data shows the share of visits in the 58 to 64 minute range. Also check time away, idle exclusions, treasure choice and re-entry.
+- **After beta.** Compare earned XP per active hour, sessions per week, actual visit lengths, completion, level 12/28/40/50 arrival, and cash earned versus spent on parts and refolds. Split paid boosts and mission XP out. Compare median and lower and upper quartiles. Do not extrapolate the fastest testers to the whole game. Refit the worksheet before adjusting the curve. Measure duplicate frequency and refunds by rarity, including accounts that own most items. Check refund farming and late-level chest supply before approving the two repeat chests.
+- **Early Prestige.** The test hold below 50 resets immediately after confirmation. No playable intermediate level, free skipped gifts, receipt, charge or purchase. The separate worksheet scales a proposed first-level price by remaining XP, rounding up to one whole Robux or more before 50. Product and pricing decisions stay open. A real implementation must also account for partial progress, a pending purchase across a level-up, repeat receipts and reconciliation on reconnect.
+
+## Ceremony
+
+[First reset](board/EarnedFirst.png), [halfway](board/EarnedFive.png) and [final](board/EarnedTen.png). The old level icon flips into the newly framed Creased badge. Paper confetti comes from each side. At five and ten, extra sheets and paper planes mark the milestones. Honor reduced motion. The audio cues are wired to the existing game audio and respect the lab mute. A reward preview never resets or grants anything. The real sample ceremony follows server confirmation only. The Secret and hangar transformations are still placeholders.
+
 ## What needs a decision later
 
-- **Level rewards** belong to an earned climb. Pick the actual reward at each level first. The percentage calculator was a developer exercise. The game has no shared Paper pot. Add up the chosen rewards afterward to check the effect on progression. Never show the planner to players. Paper on each level and chests in long gaps are candidates. A Golden Star chest at 50 is undecided.
+- **Level rewards in practice.** Give 10 Paper at levels 2 to 9, then 20, 30, 40 and 50 per level in each decade. Give 250 at level 50. Also credit a Sticker chest at 35 and a Blue Ribbon at 45. This totals 1,730 per climb. The isolated ledger records earned credits. There is no chest opening or real inventory grant. These amounts and repeats are proposals.
 - **Treasure Map and daily gifts.** Trial the speed benefit against time played per visit. Extra map stops or an improved reward at existing stops are options. Model total daily supply before combining either with calendar upgrades. Mission rerolls must not erase a completed mission or roll the same task twice in a row.
 - **Chest luck** is a research item. Compare earned chest rarity distributions, duplicate value, inflation, spending and player understanding before approving any change. Keep the present odds in the meantime. A mission payout multiplier is another alternative, not in the base totals.
 - **Paid Prestige design** follows the [direct Prestige decision](../../docs/decisions/2026-12-12-direct-prestige.md). No price, product, checkout or sale is authorized. Keep paid and earned completion records distinguishable. Decide final pricing and which later achievements require earned progress.

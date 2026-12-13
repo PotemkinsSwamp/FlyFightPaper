@@ -39,10 +39,10 @@ server=base.find('Item[@class="ServerScriptService"]')
 client=named(base.find('Item[@class="StarterPlayer"]/Item[@class="StarterPlayerScripts"]'),'FlyFightPaper','Folder')
 root=named(base.find('Item[@class="ReplicatedStorage"]'),'FlyFightPaper','Folder')
 folder=add(root,'Folder','Trial')
-for name in ('Ladder','Progress','Samples','Checks','RankSheet'):
+for name in ('Ladder','Progress','Samples','Checks','RankSheet','LevelGifts'):
     add(folder,'ModuleScript',name,source(named(trial,name)).text)
 add(folder,'ModuleScript','FlightBadge',(HERE/'FlightBadge.luau').read_text())
-for name in ('PrestigeFrame','PrestigeBoard','ProfileView','BadgeShelf'):
+for name in ('PrestigeFrame','PrestigeBoard','ProfileView','BadgeShelf','Ceremony'):
     add(client,'ModuleScript',name,(HERE/(name+'.luau')).read_text(encoding='utf8'))
 add(client,'ModuleScript','PracticeID',source(named(trial,'ProfileCard')).text)
 patch(module("ProfileView"),'require(script.Parent.ProfileCard)','require(script.Parent.PracticeID)')

@@ -1,48 +1,83 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>First Fold | Level rewards workshop</title>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First Fold | How long to Prestige?</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#192e3b;background:#f7f4ea;font:17px/1.48 "Segoe UI",sans-serif}main{max-width:1160px;padding:40px 5% 80px;margin:auto}h1,h2{font-family:Georgia,serif;line-height:1.1}h1{font-size:clamp(36px,5vw,61px);margin:14px 0}h2{font-size:30px;margin:28px 0 9px}p{max-width:75ch;margin:9px 0 20px}header{color:#13604f;font-weight:750;letter-spacing:.12em;font-size:14px}
-section{background:#fffef9;border:1px solid #c6c5b9;padding:22px;margin:26px 0;box-shadow:3px 4px 0 #dfdbcb}label{font-weight:650;display:block}input,select,button{font:inherit;color:inherit;border-radius:6px;border:1px solid #948d77;background:white;padding:9px 12px}select,input{display:block;margin:5px 0 0;width:100%}button{cursor:pointer}button:hover{background:#f6cf54}button[aria-pressed=true]{background:#f6cf54;border-color:#634616}
-.inputs{display:grid;grid-template-columns:1fr 1fr;gap:17px}figure{margin:22px 0 0}figcaption,small{color:#49616b;font-size:15px}#bars{display:flex;align-items:end;gap:3px;height:176px;border-bottom:2px solid}#bars i{display:block;flex:1;min-height:2px;background:#527d98}#bars i.late,.legend b{background:#11715f}.legend b,.legend em{display:inline-block;width:14px;height:14px;margin:0 6px 0 10px;vertical-align:middle}.legend em{background:#527d98}.axis{display:flex;justify-content:space-between;font-size:14px;margin:4px 0 12px}.emph{font-size:22px;font-weight:650;color:#135448;margin:16px 0 5px}table{border-collapse:collapse;text-align:right;width:100%;font-variant-numeric:tabular-nums}th,td{padding:9px;border-bottom:1px solid #d4d3c9}th:first-child,td:first-child{text-align:left}th{font-size:14px;color:#365974}tr.gap{background:#e6f4ef}.scroll{overflow:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:7px}#chosen{font-weight:650}details{margin:22px 0}summary{cursor:pointer;color:#135448;font-weight:bold}.row{display:flex;justify-content:space-between;align-items:center;gap:15px}.grid .gap{border:2px solid #11715f}#bars i.chest{border-top:5px solid #e8a308}a{color:#006c65}li{margin:9px 0}button:focus-visible{outline:3px solid #11715f}
-@media(max-width:660px){.inputs{grid-template-columns:1fr}body{font-size:16px}main{padding:26px 4%}section{padding:14px}.grid{grid-template-columns:repeat(6,1fr)}.grid button{padding:9px 0}.row{flex-wrap:wrap}#bars{gap:1px}}
-</style><main><header>FIRST FOLD &nbsp; / &nbsp; UPDATE 1 &nbsp; / &nbsp; PRIVATE VAULT</header>
-<h1>What should a level earn?</h1>
-<p>Keep a little Paper on every level. Give the slower stretch toward level 50 more weight. Try the same budget three ways, then mark where a chest would give a pilot something to look forward to.</p>
-<section><div class="inputs"><label>Paper for one run to level 50<input type="number" min="0" max="1000000" step="1" id="fund" placeholder="Leave blank to compare shares"></label><label>How to split it<select id="rule"><option value=".5">Half equal, half by XP</option><option value="0">Equal per level</option><option value="1">By XP required</option></select></label></div>
-<figure><div id="bars" aria-label="Share of budget per level"></div><div class="axis"><span>2</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span></div><figcaption class="legend"><em></em>Other levels <b></b>Long gaps between unlocks</figcaption></figure>
-<div id="take" class="emph" aria-live="polite"></div><small id="hint"></small>
-<div class="scroll"><table><thead><tr><th>Levels</th><th>XP needed</th><th>XP share</th><th>Budget share</th><th>Paper</th></tr></thead><tbody id="bands"></tbody></table></div>
-<details><summary>See all 49 level rewards</summary><div class="scroll"><table><thead><tr><th>Level</th><th>XP needed</th><th>Share</th><th>Paper</th><th>Chest</th></tr></thead><tbody id="all"></tbody></table></div></details></section>
-<h2>Where should the chests land?</h2><p>Tap a level to add or remove a chest. Green borders mark the long gaps. A chest here is just a planning marker. Its tier, contents and price are undecided.</p>
-<div class="grid" id="grid"></div><div class="row"><p id="chosen" aria-live="polite"></p><button id="clear">Clear picks</button></div>
-<h2>My recommendation</h2>
-<ol><li><strong>Set the budget before setting prizes.</strong> Compare the Paper earned by level 50 with the cost of the gear players are saving for. Check normal accounts and double-XP accounts separately.</li>
-<li><strong>Start with the split plan.</strong> Equal gifts put a large share in the opening matches. XP alone makes the first prizes very small. A split keeps a base reward and increases it as the levels take longer.</li>
-<li><strong>Test chests inside the long gaps.</strong> Levels 29 through 39 and 41 through 50 have no new part to unlock. Watch whether players return after the chest. Decide the level 50 chest after checking the existing gift calendar and weekly rewards.</li>
-<li><strong>Review repeat rewards.</strong> Paying again after every Prestige could fund 11 full runs. Compare the first climb and repeat climbs before deciding which chests can be earned again.</li></ol>
-<p><small>Calculated from the vault copy of First Fold's level curve. Shares are rounded for display. Whole Paper is split by largest remainder. No payout amount or chest is selected by default. Changes here stay on this page and do not change Roblox.</small></p>
-</main><script>
-const levels=__LEVELS__, byId=id=>document.getElementById(id), selected=new Set();
-const total=levels.reduce((s,r)=>s+r.xp,0), sum=(l,key)=>l.reduce((s,r)=>s+r[key],0), fmt=x=>x.toLocaleString('en-US'), pct=x=>(x*100).toFixed(1)+'%';
-for(const r of levels){
- const b=document.createElement('button');b.textContent=r.n;b.className=r.gap?'gap':'';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Chest at level '+r.n);
- b.onclick=()=>{if(selected.has(r.n)) selected.delete(r.n);else selected.add(r.n);b.setAttribute('aria-pressed',String(selected.has(r.n)));render()};byId('grid').append(b)
+*{box-sizing:border-box}body{margin:0;background:#e9eee9;color:#1b3044;font:17px/1.48 "Segoe UI",sans-serif}
+main{margin:auto;max-width:1120px;padding:32px 24px 68px}header{color:#086555;font-weight:800;letter-spacing:2px;font-size:13px}
+h1,h2,p{margin:.45em 0}h1{font:700 clamp(32px,5vw,48px)/1.13 Georgia,serif}h2{font-size:23px}
+section{background:#fffdf6;box-shadow:0 3px 0 #132d3818;border-radius:12px;margin:19px 0;padding:20px 26px}
+.controls,.highlights{display:grid;gap:18px;grid-template-columns:repeat(3,1fr)}
+select,input{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid #828e8c;border-radius:6px;margin-top:7px;padding:9px}
+label{font-size:15px;font-weight:650}.highlights{background:#12394a;color:white;gap:26px;padding:26px}
+.highlights b{display:block;font:700 34px/1.3 Georgia,serif;color:#ffe18a}small{display:block;color:#475e6a;font-size:15px;margin-top:9px}
+.overflow{overflow:auto}table{font-size:16px;border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;border-bottom:1px solid #dedbd2}th:first-child,td:first-child{text-align:left}th{color:#425764;font-size:14px}
+tr.major{background:#ffefbd;font-weight:700}td.bar{width:26%;padding:0 14px}td.bar span{height:12px;display:block;background:#197568;border-radius:2px}
+a{color:#07594f}summary{cursor:pointer;color:#07594f;font-weight:bold}strong{color:#115a4f}
+@media(max-width:700px){main{padding:20px 10px}section{padding:15px}.controls,.highlights{grid-template-columns:1fr;gap:10px}.highlights b{font-size:26px}td.bar,th.bar{display:none}}
+</style>
+<main>
+<header>FIRST FOLD &nbsp; / &nbsp; UPDATE 1 &nbsp; / &nbsp; PRIVATE BALANCE TEST</header>
+<h1>How long to Prestige?</h1>
+<p>The first target is about four months to Prestige 10 at one hour every day. Change the assumptions to test it. These estimates use the game's tuning data. Beta results will replace them.</p>
+<section>
+<div class="controls">
+<label>Minutes per visit<select id="visit"><option value="0">30 minutes</option><option selected value="1">60 minutes</option><option value="2">120 minutes</option></select></label>
+<label>Days played per week<select id="week"></select></label>
+<label>Base XP per match<input id="xp" type="number" min="1" max="100000" step="10"></label>
+</div>
+<small id="details"></small>
+</section>
+<section class="highlights" aria-live="polite"><div>First Prestige<b id="first"></b></div><div>Halfway, Prestige 5<b id="half"></b></div><div>Prestige 10<b id="end"></b></div></section>
+<section><h2>Ten climbs, then a final run to level 50</h2>
+<div class="overflow"><table><thead><tr><th>Goal</th><th>Match XP bonus</th><th>Days to climb</th><th class="bar">Time from start</th><th>Reach by</th><th>Paper per visit</th></tr></thead><tbody id="pace"></tbody></table></div>
+<small>Each row uses the perks in effect before reaching that goal. Paper includes match earnings and the project's modeled missions, free boosts, gifts and map rewards. It excludes spending, paid boosts, duplicate refunds and the separate level gifts. Times use average daily rates and immediate resets. A missed day can change streaks or weekly eligibility, which this estimate holds fixed.</small>
+</section>
+<section><h2>What changes at an hour?</h2><p id="timer"></p><p id="difference"></p>
+<small>The model assumes uninterrupted eligible play, a fresh map each visit and the Paper choice at every treasure. A weekly schedule changes projected calendar time only. No early purchases are assumed.</small></section>
+<section><h2>What a pilot keeps</h2>
+<p>Level gifts add <strong>1,730 Paper per earned climb</strong>. That is 17,300 Paper and 20 chest credits by Prestige 10. An early reset skips unearned gifts. The final climb adds one more set.</p>
+<div class="overflow"><table><thead><tr><th>Earned levels</th><th>Paper each</th><th>Extra chest</th></tr></thead>
+<tbody><tr><td>2 to 9</td><td>10</td><td></td></tr><tr><td>10 to 19</td><td>20</td><td></td></tr><tr><td>20 to 29</td><td>30</td><td></td></tr><tr><td>30 to 39</td><td>40</td><td>Sticker at 35</td></tr><tr><td>40 to 49</td><td>50</td><td>Blue Ribbon at 45</td></tr><tr><td>50</td><td>250</td><td></td></tr></tbody></table></div>
+<p id="refund"></p></section>
+<section><h2>Early Prestige price study</h2>
+<p>Only the preview runs in FlightTest. This worksheet uses the remaining XP at the start of a level. Example prices stay here. No sale or checkout.</p>
+<div class="controls"><label>Level<input type="number" id="level" min="1" max="50" value="20"></label><label>Proposed price at level 1<input type="number" id="full" min="1" max="100000" placeholder="Enter Robux to compare"></label><div><b id="quote"></b><small id="remain"></small></div></div>
+<small>Round any nonzero price up to a whole Robux. Free at 50. This is a design calculation only. The future purchase would go straight to the next Prestige at level 1, with no skipped rewards or playable level 50.</small></section>
+<a href="StartHere.html">Return to the vault</a>
+</main>
+<script>
+const d=__INPUT__,el=id=>document.getElementById(id),fmt=n=>Math.round(n).toLocaleString('en-US')
+const cap=d.levels.reduce((a,b)=>a+b.xp,0)
+for(let i=7;i>=1;i--)el('week').add(new Option(i+' day'+(i===1?'':'s'),i))
+el('xp').value=d.matchXP
+function draw(){
+ const v=d.days[+el('visit').value],days=+el('week').value,base=Math.max(1,Math.min(100000,+el('xp').value||d.matchXP))
+ const hours=[],rows=[]
+ let sum=0
+ for(let n=0;n<=10;n++){
+   const row=v.rows[Math.floor(n/5)]
+   const xp=(row.xp-row.missionXP)*base/d.matchXP+row.missionXP+row.matches*base*n*.02
+   const paper=row.paper+row.matches*d.paper*n*.015
+   const duration=cap/xp*7/days
+   sum+=duration
+   hours.push({duration,sum,paper})
+ }
+ const by=i=>'Day '+fmt(Math.ceil(hours[i].sum))
+ el('first').textContent=by(0);el('half').textContent=by(4);el('end').textContent=by(9)
+ el('details').textContent=v.rows[0].matches+' matches and '+v.missions+' daily mission'+(v.missions===1?'':'s')+' per visit. '+fmt(cap)+' XP per climb. Match XP rises by 2 percentage points per Prestige.'
+ hours.forEach((h,i)=>rows.push('<tr class="'+([4,9].includes(i)?'major':'')+'"><td>'+(i===10?'Last level 50':'Prestige '+(i+1))+'</td><td>+'+(i*2)+'%</td><td>'+h.duration.toFixed(1)+'</td><td class="bar"><span style="width:'+100*h.sum/sum+'%"></span></td><td>'+by(i)+'</td><td>'+fmt(h.paper)+'</td></tr>'))
+ el('pace').innerHTML=rows.join('')
+ const time=r=>{const s=Math.ceil(d.mapSeconds/r);return Math.floor(s/60)+'m '+s%60+'s'}
+ el('timer').textContent='Treasure Map time drops from '+time(1)+' to '+time(1.05)+' at Prestige 5 and '+time(1.1)+' at Prestige 10. Only the last one fits a 60-minute visit.'
+ const delta=hours[10].paper-hours[0].paper
+ el('difference').textContent='At '+v.minutes+' minutes, Prestige 10 adds about '+fmt(delta)+' Paper per visit. The match bonus accounts for '+fmt(v.rows[0].matches*d.paper*.15)+' of that. The rest comes from map timing. One treasure pays '+fmt(d.treasure)+' Paper if chosen.'
+ el('refund').textContent='A duplicate Rare skin worth '+fmt(d.rare)+' Paper returns '+[0,2,4,6,8,10].map(t=>fmt(d.rare*(d.refund+t*1.5)/100)+' at Prestige '+t).join(', ')+'.'
+ const level=Math.min(50,Math.max(1,Math.floor(+el('level').value))),full=Math.min(100000,+el('full').value)
+ const left=d.levels.filter(x=>x.n>level).reduce((a,b)=>a+b.xp,0)
+ el('quote').textContent=left===0?'Free':full>0?fmt(Math.ceil(full*left/cap))+' Robux':'No price set'
+ el('remain').textContent=fmt(left)+' XP remaining'
 }
-byId('clear').onclick=()=>{selected.clear();for(const b of byId('grid').children)b.setAttribute('aria-pressed','false');render()};
-function render(){
- const k=Number(byId('rule').value),input=byId('fund'), valid=input.validity.valid&&input.value!=='',budget=valid?input.valueAsNumber:0
- for(const r of levels){r.weight=(1-k)/levels.length+k*r.xp/total;r.paper=Math.floor(budget*r.weight);r.rem=budget*r.weight-r.paper}
- const rest=budget-sum(levels,'paper')
- for(const r of [...levels].sort((a,b)=>b.rem-a.rem||b.n-a.n).slice(0,rest))r.paper++
- const peak=Math.max(...levels.map(r=>r.weight));
- byId('bars').innerHTML=levels.map(r=>'<i class="'+(r.gap?'late ':'')+(selected.has(r.n)?'chest':'')+'" style="height:'+100*r.weight/peak+'%" title="Level '+r.n+' · '+pct(r.weight)+(valid?' · '+r.paper+' Paper':'')+'"></i>').join('')
- byId('bands').innerHTML=[[2,10],[11,28],[29,39],[40,40],[41,50]].map(([a,b])=>{
- const l=levels.filter(r=>r.n>=a&&r.n<=b)
- return '<tr class="'+(l[0].gap?'gap':'')+'"><td>'+(a===b?a:a+' to '+b)+'</td><td>'+fmt(sum(l,'xp'))+'</td><td>'+pct(sum(l,'xp')/total)+'</td><td>'+pct(sum(l,'weight'))+'</td><td>'+(valid?fmt(sum(l,'paper')):'')+'</td></tr>'}).join('')
- byId('all').innerHTML=levels.map(r=>'<tr><td>'+r.n+'</td><td>'+fmt(r.xp)+'</td><td>'+pct(r.weight)+'</td><td>'+(valid?fmt(r.paper):'')+'</td><td>'+(selected.has(r.n)?'Yes':'')+'</td></tr>').join('')
- byId('take').textContent=pct(sum(levels.filter(r=>r.gap),'weight'))+' goes to the two long gaps.'
- byId('hint').textContent=!input.validity.valid?'Enter a whole number from 0 to 1,000,000.':!valid?'Total XP required is '+fmt(total)+'. Enter a trial budget to see whole Paper.':fmt(budget)+' Paper in one run. '+fmt(11*budget)+' if paid on every run through Prestige 10. '+(levels.some(r=>!r.paper)?'Some levels would give no Paper.':'')
- byId('chosen').textContent=selected.size?'Chest levels · '+[...selected].sort((a,b)=>a-b).join(', '):'No chest levels selected.'
-}
-byId('fund').oninput=byId('rule').onchange=render;render()
-</script>
+for(const x of document.querySelectorAll('input,select'))x.oninput=draw
+draw()
+</script></html>

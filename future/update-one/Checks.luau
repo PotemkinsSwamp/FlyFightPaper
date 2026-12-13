@@ -5,12 +5,18 @@ return function()
     assert(#ladder.rows==P.max)
     for rank=1,P.max do
         local t=ladder.totals(rank)
-        assert(t.paper==rank*1.5 and t.xp==rank*2 and t.refund==10+2*(rank//2))
+        assert(t.paper==rank*1.5 and t.xp==rank*2 and t.refund==5+3*(rank//2))
         assert(t.slots==math.min(6,3+(rank+1)//2))
         assert(t.rerolls==(rank<3 and 0 or rank<7 and 1 or 2))
         assert(t.free==P.gift(rank).free_save_days and t.back==P.gift(rank).back_days)
         assert(t.playtime==rank//5*5 and t.upgraded==(rank>=9))
         assert(#ladder.changes(rank)>0 and #ladder.changes(rank)<=3)
+    end
+    local refunds={280,280,448,448,616,616,784,784,952,952,1120}
+    for n=0,10 do
+        local test=ladder.example(n)
+        assert(test.refund==refunds[n+1])
+        assert(test.mapSeconds==(n==10 and 3491 or n>=5 and 3658 or 3840))
     end
     local paper,xp=ladder.matchBonus(10,100000,200000)
     assert(paper==15000 and xp==40000)
@@ -40,7 +46,16 @@ return function()
     local again=S.untilLevel(promoted,5)
     assert(again.last.extraXP>0 and again.last.extraPaper>0)
     assert(again.ownership.nose_2 and again.ownership.wings_2 and not again.ownership.tail_1)
-    assert(again.rewards.slots==48+P.level(again) and again.rewards.paper==1274)
+    assert(again.rewards.slots==48+P.level(again) and again.rewards.paper==1274+(P.level(again)-1)*10)
+    local partial=S.untilLevel(p,20)
+    local skipped=assert(P.prestige(partial,false,true))
+    assert(skipped.early==1 and skipped.earned==0 and skipped.xpMilli==0)
+    assert(skipped.paperMilli==partial.paperMilli and skipped.rewards.slots==partial.rewards.slots)
+    assert(not next(skipped.rewards.chests) and not skipped.ownership.nose_2 and skipped.ownership.wings_2)
+    assert(not P.prestige(partial,true,true) and not P.prestige(r,false,true))
+    local blocked=table.clone(partial)
+    blocked.refolds={pending=true}
+    assert(not P.prestige(blocked,false,true))
     local last=table.clone(r)
     last.prestige=P.max
     assert(not P.prestige(last,false))
@@ -57,5 +72,10 @@ return function()
     end
     pilot=S.untilLevel(pilot,P.cap)
     assert(pilot.rewards.slots==49*(P.max+1) and not P.prestige(pilot,false))
+    assert(pilot.earned==10 and pilot.early==0 and pilot.rewards.paper==1730*11)
+    assert(pilot.rewards.chests.Sticker==11 and pilot.rewards.chests["Blue Ribbon"]==11)
+    local nextRound=S.round(pilot)
+    assert(nextRound.lastGift==0 and nextRound.rewards.paper==pilot.rewards.paper)
+    assert(not P.record(nextRound,nextRound.last,require(script.Parent.LevelGifts)))
     return true
 end

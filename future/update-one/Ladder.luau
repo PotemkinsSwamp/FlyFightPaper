@@ -20,7 +20,7 @@ function Ladder.totals(rank)
         if row.rank<=rank then gift=row end
     end
     return {
-        paper=rank*1.5,xp=rank*2,refund=10+2*math.floor(rank/2),
+        paper=rank*1.5,xp=rank*2,refund=5+3*math.floor(rank/2),
         slots=3+(rank>=1 and 1 or 0)+(rank>=3 and 1 or 0)+(rank>=5 and 1 or 0),
         rerolls=rank>=7 and 2 or rank>=3 and 1 or 0,
         playtime=rank>=10 and 10 or rank>=5 and 5 or 0,
@@ -43,5 +43,16 @@ end
 function Ladder.matchBonus(rank,paperMilli,xpMilli)
     local rates=Ladder.totals(rank)
     return math.floor(paperMilli*rates.paper/100+.5),math.floor(xpMilli*rates.xp/100+.5)
+end
+function Ladder.example(rank)
+    local t=Ladder.totals(rank)
+    local map=config.playtime
+    local seconds=math.ceil(map.box_seconds*#map.boxes*100/(100+t.playtime))
+    local bonusPaper,bonusXP=Ladder.matchBonus(rank,330000,1190000)
+    return {
+        paper=330+bonusPaper/1000,xp=1190+bonusXP/1000,
+        mapSeconds=seconds,refund=math.floor(5600*t.refund/100),
+        dayAfterMiss=math.max(1,28-t.back),slots=t.slots,rerolls=t.rerolls,
+    }
 end
 return Ladder

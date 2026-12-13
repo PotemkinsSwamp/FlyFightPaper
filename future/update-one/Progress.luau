@@ -53,7 +53,7 @@ function Progress.new()
         presets={{name="First fold",loadout=catalog:starterLoadout()}},
         statistics={matches=0,wins=0,eliminations=0,assists=0,damage=0,zonePoints=0,
             targets=0,deaths=0,best=0,podiums=0,mostFolds=0},
-        settled=0, rewards={through=1,slots=0,paper=0,chests={}},
+        settled=0, rewards={through=1,slots=0,paper=0,chests={}},earned=0,early=0,
     }
 end
 
@@ -63,6 +63,7 @@ local function advance(p,oldLevel,plan)
     local level=Progress.level(p)
     local ledger=p.rewards
     assert(ledger.through==oldLevel and level>=oldLevel)
+    p.lastGift=0
     for at=oldLevel+1,level do
         ledger.slots+=1
         if plan then
@@ -74,6 +75,7 @@ local function advance(p,oldLevel,plan)
                 ledger.chests[gift.chest]=(ledger.chests[gift.chest] or 0)+1
             end
             ledger.paper+=amount
+            p.lastGift+=amount
             p.paperMilli+=1000*amount
             p.earnedPaperMilli+=1000*amount
         end
@@ -109,11 +111,19 @@ function Progress.record(before,row,plan)
     return p
 end
 
-function Progress.prestige(before,inMatch)
+function Progress.prestige(before,inMatch,early)
     if inMatch then return nil,"in_match" end
+    -- Practice-only early reset. The private cap check never enters the session,
+    -- never advances the level ledger and cannot return a playable capped state.
+    local candidate=before
+    if early then
+        if Progress.level(before)>=Progress.cap then return nil,"already_free" end
+        candidate=copy(before)
+        candidate.xpMilli=Progress.threshold(Progress.cap)
+    end
     -- The existing rule validates cap, rank limit and unfinished refolds. Keep
     -- the original presets until the grandfathered items have been restored.
-    local result,err=economy.prestige(before,catalog,"vault:"..tostring(before.prestige+1))
+    local result,err=economy.prestige(candidate,catalog,"vault:"..tostring(before.prestige+1))
     if not result then return nil,err end
     local p=copy(result.profile)
     unlockPaid(p)
@@ -123,6 +133,9 @@ function Progress.prestige(before,inMatch)
         end
     end
     p.rewards.through=Progress.level(p)
+    if early then p.early+=1 else p.earned+=1 end
+    p.lastGift=0
+    p.last=nil
     p.lastLevels=0
     return p
 end
@@ -141,7 +154,8 @@ function Progress.describe(p)
     table.sort(gear,function(a,b) return a.id<b.id end)
     return {statistics=p.statistics,level=level,xp=p.xpMilli/1000,into=into/1000,need=need/1000,
         paper=p.paperMilli//1000,prestige=p.prestige,gear=gear,slots=p.rewards.slots,summary=p.last,
-        lastLevels=p.lastLevels or 0,sequence=p.settled}
+        lastLevels=p.lastLevels or 0,sequence=p.settled,levelPaper=p.rewards.paper,
+        chests=p.rewards.chests,lastGift=p.lastGift or 0,earned=p.earned,early=p.early}
 end
 
 return Progress

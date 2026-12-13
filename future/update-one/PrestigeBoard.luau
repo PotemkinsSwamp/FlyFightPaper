@@ -41,7 +41,7 @@ local function tack(p,x,y,red)
 end
 
 local B={}
-function B.draw(parent,state,selected,go,word,strip,note)
+function B.draw(parent,state,selected,go,word,strip,note,exampleRank)
     local rank=state.prestige
     local nextRank=math.min(P.max,rank+1)
     local ready=rank<P.max and state.level==P.cap
@@ -51,10 +51,11 @@ function B.draw(parent,state,selected,go,word,strip,note)
     local function action()
         if rank==P.max then go(1) else go(4) end
     end
-    if selected==0 then
+    if selected==0 or exampleRank then
+        rank=exampleRank or rank
         local t=Ladder.totals(rank)
         strip(parent,"Back to board",164,124,358,92,"blue",function() go(3) end)
-        strip(parent,"My perks",697,115,523,114,"yellow")
+        strip(parent,exampleRank and "Prestige "..rank or "My perks",697,115,523,114,"yellow")
         strip(parent,"My profile",1393,124,350,92,"blue",function() go(1) end)
         local function list(x,title,entries)
             local host=paper(parent,x,276,750,498,color("FFF8E2"))
@@ -66,11 +67,23 @@ function B.draw(parent,state,selected,go,word,strip,note)
                 word(host,pair[2],470,y,218,60,47,Enum.TextXAlignment.Right,green)
             end
         end
+        if exampleRank then
+            local e=Ladder.example(rank)
+            list(167,"Example payouts",{{"330 match Paper",tostring(e.paper)},{"1,190 match XP",tostring(e.xp)},
+                 {"5,600 Paper duplicate",e.refund.." back"},{"Refund rate",t.refund.."%"}})
+            list(993,"Time and streaks",{{"Treasure Map",string.format("%dm %02ds",e.mapSeconds//60,e.mapSeconds%60)},
+                 {"Miss day 28","Day "..e.dayAfterMiss},{"Free streak save",t.free.." days"},{"Daily rerolls",tostring(e.rerolls)}})
+            strip(parent,"Previous",186,842,348,92,"blue",function() go(8,(rank+10)%11) end)
+            strip(parent,"My perks",724,842,468,92,"green",function() go(3,0) end)
+            strip(parent,"Next",1386,842,348,92,"blue",function() go(8,(rank+1)%11) end)
+            return
+        end
         list(167,"Prestige "..rank.." totals",{{"Match Paper","+"..t.paper.."%"},{"Match XP","+"..t.xp.."%"},
              {"Duplicate refunds",t.refund.."%"},{"Treasure Map speed","+"..t.playtime.."%"}})
         list(993,"Other benefits",{{"Saved planes",t.slots.." slots"},{"Daily rerolls",t.rerolls},
              {"Missed gift setback",rank==0 and "Day 1" or t.back.." days"},{"Free streak save","Every "..t.free.." days"}})
-        note(parent,"Sample matches use these Paper and XP bonuses. Other perks are previews.",253,841,1414,85,cream,44)
+        note(parent,"Matches pay sample Paper and XP. Other perks are previews.",170,841,1016,85,cream,41)
+        strip(parent,"See examples",1244,834,481,102,"green",function() go(8,rank) end)
         return
     elseif selected then
         local n=selected
@@ -105,7 +118,7 @@ function B.draw(parent,state,selected,go,word,strip,note)
         if n==nextRank and ready then
             strip(parent,caption,724,833,480,107,"green",action)
         else
-            note(parent,caption,738,840,447,86,color("FFF3D3"),48)
+            strip(parent,"Preview ceremony",676,836,570,104,"green",function() go(7,n) end)
         end
         if n<P.max then strip(parent,"Next reward",1386,842,348,92,"blue",function() go(3,n+1) end) end
         return

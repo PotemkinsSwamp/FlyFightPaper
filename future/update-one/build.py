@@ -57,14 +57,14 @@ rs=node(node(root,"ReplicatedStorage","ReplicatedStorage"),"Folder","FlyFightPap
 modules(node(rs,"Folder","Generated"),"generated","JSONTypes Gameplay Catalog Economy")
 modules(node(rs,"Folder","Shared"),"shared","FlightRules CombatRules EconomyRules Catalog UIAssets Ranks")
 trial=node(rs,"Folder","Trial")
-for name in ("Ladder","Progress","Samples","Checks","RankSheet"):
+for name in ("Ladder","Progress","Samples","Checks","RankSheet","LevelGifts"):
     script(trial,HERE/(name+".luau"))
 server=node(root,"ServerScriptService","ServerScriptService")
 script(server,HERE/"Preview.server.luau","Script")
 player=node(root,"StarterPlayer","StarterPlayer")
 client=node(player,"StarterPlayerScripts","StarterPlayerScripts")
 modules(client,"client","PaperUI ProfileCard LevelBar ScreenFit")
-for name in ("PrestigeFrame","PrestigeBoard","ProfileView"):
+for name in ("PrestigeFrame","PrestigeBoard","ProfileView","Ceremony"):
     script(client,HERE/(name+".luau"))
 script(client,HERE/"Practice.client.luau","LocalScript")
 players=node(root,"Players","Players")
@@ -75,14 +75,39 @@ for entry in root.iter("ProtectedString"):
 ET.ElementTree(root).write(place,encoding="utf-8")
 package=OUT/"Profile"
 package.mkdir(exist_ok=True)
-for file in ("Progress.luau","Ladder.luau","PrestigeFrame.luau","PrestigeBoard.luau","ProfileView.luau","RankSheet.luau","BadgeShelf.luau",
+for file in ("Progress.luau","Ladder.luau","PrestigeFrame.luau","PrestigeBoard.luau","ProfileView.luau","RankSheet.luau","BadgeShelf.luau","LevelGifts.luau","Ceremony.luau",
              "README.md","PRESTIGE-PLAN.md","HANGAR-PLAN.md","COSMETICS.md"):
     if (HERE/file).is_file(): shutil.copyfile(HERE/file,package/file)
 economy=json.loads((REPO/"config/economy.json").read_text(encoding="utf-8"))
 levels=[dict(n=n,xp=economy["xp_next_level_base"]+math.floor(economy["xp_next_level_step"]*(n-2)**economy["xp_next_level_power"]),
              gap=29<=n<=39 or 41<=n<=50) for n in range(2,economy["level_cap"]+1)]
 assert len(levels)==49 and sum(row["xp"] for row in levels)==153928, "Review planner groups against the changed curve"
+import sys
+from types import SimpleNamespace
+sys.path.insert(0,str(REPO/"tools"))
+import pacing
+
+# Reuse the project's daily missions, free boost coverage and map assumptions.
+# Only the length of a Treasure Map stop varies. Base bonuses never multiply boosts.
+args=SimpleNamespace(**dict.fromkeys("match boxes treasure gift missions weekly xp".split(),1))
+scenarios=[]
+play=pacing.econ["playtime"]
+for profile in pacing.PROFILES:
+    name,minutes,missions,weekly=profile
+    rows=[]
+    for rate in (0,5,10):
+        play["box_seconds"]=economy["playtime"]["box_seconds"]/(1+rate/100)
+        result=pacing.day(profile,args)
+        missionXP=sum(pacing.missions["tiers"][t]["reward"]["xp"] for t in ["easy","medium","hard"][:missions])
+        rows.append(dict(**result,missionXP=missionXP))
+    scenarios.append(dict(name=name,minutes=minutes,rows=rows,missions=missions))
+play["box_seconds"]=economy["playtime"]["box_seconds"]
+assert sum(l["xp"] for l in levels)==pacing.level_xp()[50]
+data=dict(levels=levels,days=scenarios,matchXP=pacing.MATCH_XP,paper=pacing.AVG["paper"],
+          seconds=pacing.MATCH_SECONDS,mapSeconds=play["box_seconds"]*len(play["boxes"]),
+          treasure=play["chest"]["paper"]["paper"],rare=pacing.looks["tiers"]["rare"]["paper"],
+          refund=pacing.looks["duplicate_refund_percent"])
 template=(HERE/"RewardPlan.html").read_text(encoding="utf-8")
-(OUT/"RewardPlan.html").write_text(template.replace("__LEVELS__",json.dumps(levels)),encoding="utf-8")
+(OUT/"RewardPlan.html").write_text(template.replace("__INPUT__",json.dumps(data)),encoding="utf-8")
 build_index(HERE,OUT)
 print(place, len(list(root.iter("ProtectedString"))),"isolated scripts")

@@ -16,8 +16,10 @@ function endpoint.OnServerInvoke(player,verb,expected)
     local s=sessions[player] or fresh()
     sessions[player]=s
     if expected==s.rev then
-        if verb=="arm" and P.level(s.p)==P.cap and s.p.prestige<P.max then
+        if (verb=="arm" or verb=="armEarly") and s.p.prestige<P.max
+            and (P.level(s.p)==P.cap)==(verb=="arm") and not player:GetAttribute("InMatch") then
             s.start=os.clock()
+            s.early=verb=="armEarly"
             return true
         elseif verb=="cancel" then
             s.start=nil
@@ -26,8 +28,11 @@ function endpoint.OnServerInvoke(player,verb,expected)
             local elapsed=s.start and os.clock()-s.start
             s.start=nil
             if elapsed and elapsed>=2 and elapsed<=8 then
-                s.p=assert(P.prestige(s.p,false))
-                s.rev+=1
+                local promoted=P.prestige(s.p,player:GetAttribute("InMatch"),s.early)
+                if promoted then
+                    s.p=promoted
+                    s.rev+=1
+                end
             end
         elseif verb=="round" or verb=="cap" or verb=="reset" then
             s.start=nil

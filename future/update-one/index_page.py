@@ -67,8 +67,10 @@ details{padding:13px;background:#fffdf6}summary{color:#085848;cursor:pointer;fon
 @media(max-width:640px){.pair{grid-template-columns:1fr}body{font-size:16px}td,th{padding:9px}}
 </style><main><header>FIRST FOLD &nbsp; / &nbsp; UPDATE 1 &nbsp; / &nbsp; PRIVATE VAULT</header>
 <h1>Update 1 FlightTest</h1><p>Open <a href="../../science-lab/FlightTest/UpdateOne-FlightTest.rbxlx">the combined Studio preview</a> and press Play. Choose My profile to try Rank badges or Prestige. Choose Play on the menu to fly in Room 14. The practice rewards use sample matches.</p>
-<nav><a href="#ladder">Ten rewards</a><a href="#frames">Badge frames</a><a href="#hangar">Hangars and achievements</a><a href="#skins">Sixteen skin ideas</a><a href="RewardPlan.html">Level budget</a><a href="#rebuild">Rebuild</a></nav>"""
+<nav><a href="#ladder">Ten rewards</a><a href="#frames">Badge frames</a><a href="#hangar">Hangars and achievements</a><a href="#skins">Sixteen skin ideas</a><a href="RewardPlan.html">Pace and rewards</a><a href="#rebuild">Rebuild</a></nav>"""
     page+=image('PrestigeBoard','Ten Prestige ranks on the school board')
+    page+='<div class="pair">'+image('EarnedFive','Halfway celebration')+image('EarnedTen','Final reset')+'</div>'
+    page+='<div class="pair">'+image('Prize5','Try a preview from a reward card')+image('ExamplesMax','Example payouts')+'</div>'
     page+='<div class="pair">'+image('Room14','Room 14 in flight')+image('SecretRank','Prestige 10')+'</div>'
     page+='<section id="ladder"><h2>The ten steps</h2>'+read('PRESTIGE-PLAN.md')+'</section>'
     page+='<section id="frames"><h2>Ten rank badges</h2>'+image('BadgeShelf','Choose a badge in FlightTest')
