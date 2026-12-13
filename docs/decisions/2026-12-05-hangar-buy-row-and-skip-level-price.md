@@ -38,7 +38,10 @@ prestige re-locking a paid part.
 - **The Prestige words before the buy box: built 2026-12-13** (Alan 2026-12-12: before the beta; 2026-12-13: "too
   wordy to put as the bottom note", so "the note pops up and then they have to press buy again", and it shows the
   part's price and the price of getting it early). Every Robux part button (the Hangar's buy row and its "Not enough
-  Paper" note, the fold offer card, the shop's Featured and Today's parts cards) opens one sticky note: the part's
+  Paper" note, the fold offer card, the shop's Featured and Today's parts cards) opens one note of layered paper
+  (his word the same day on the first build: no sticky note and tape, "something with layers": a cream sheet, the
+  name on a pinned paper strip over its top edge, each price on a pinned notebook slip; yellow on a dark plate
+  was "incredibly difficult to see", so the name is white with a dark edge and the strip's colour is his pick, open): the part's
   name, "The part: 599 Robux", above your level "To get it before Level 26: 600 Robux", then "You own this part
   forever. After Prestige, reach Level 26 to use it again for free." and, when a skip is sold, "Only the level skip
   expires."; Buy (the total) opens Roblox's box, Cancel closes (`src/client/PartBuyNote.luau`, words in
