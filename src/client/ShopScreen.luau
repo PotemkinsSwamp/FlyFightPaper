@@ -514,7 +514,7 @@ function ShopScreen.new(playerGui, api)
 	local function selectChest(chest, page)
 		if lastProfile then Chests.show(chestCtx, nil, chest.family, chest.id, page, page == "starter" and Prices.robux("starter_pack", STARTER.price) or nil) end
 	end
-	local STICK = 70 -- room over each row of chest cards for their value stickers
+	local STICK = 80 -- room over each row of chest cards for their value stickers
 	local function chestSection(y)
 		heading(y, "TREASURE CHESTS")
 		y += 60
@@ -549,13 +549,37 @@ function ShopScreen.new(playerGui, api)
 							function() selectChest(chest, "robux") end, nil, true)
 						-- What it might give and what that is worth (Alan 2026-12-13), so the chest reads as worth it beside
 						-- the skin bought outright: a value sticker over the card's corner, as the Paper packs' stickers.
-						-- Taller than the packs' (two lines), the words well inside its visible blue, white with a dark edge
-						-- (ink on this blue is under 4.5:1).
-						local pitch = Chests.pitch(chest, true)
+						-- Alan, the same day: blue on white doesn't pop; it must pull the eye: loud colours, tilted right, moving.
+						-- Three looks to pick from (Dev > Looks > Chest sticker); the two he doesn't pick go. Two lines, the
+						-- words well inside the sticker's visible paper.
+						local pitch, worth = Chests.pitch(chest)
 						if pitch then
-							local tag = pic(card, "Sticker", Art.stickerWhite, 226, -STICK - 14, 590, 26, 3)
-							tag.ZIndex, tag.ImageColor3 = 3, Color3.fromRGB(40, 110, 240) -- the value stickers' blue
-							say(tag, "Words", pitch, 34, 33, 330, 92, 32, { color = WHITE, loud = true }).ZIndex = 3
+							local style = game.Players.LocalPlayer:GetAttribute("DevPitchStyle") or 1
+							local x0, y0, x1, y1 = 226, -STICK - 14, 590, 26
+							if style == 1 then -- sun rays turning behind it, under the card's words
+								-- (they flicker in place: turning, the wide rays swept over the cards' buttons)
+								move(pic(card, "PitchRays", Art.rays, 240, -92, 576, 34), "twist", n).ZIndex = 0
+							end
+							local tag = pic(card, "Sticker", Art.stickerWhite, x0, y0, x1, y1, 9)
+							tag.ZIndex = 3
+							local ink = {}
+							if style == 1 then
+								tag.ImageColor3 = Color3.fromRGB(255, 214, 0) -- crayon yellow; dark ink on it
+								ink = { loud = true }
+							elseif style == 2 then -- the "Most Value" rainbow, sliding
+								table.insert(rainbow, Instance.new("UIGradient", tag))
+								ink = { loud = true }
+							else
+								tag.ImageColor3 = Color3.fromRGB(236, 32, 120) -- hot pink; white words with a dark edge
+								ink = { color = WHITE, loud = true }
+								for i, at in { { x0 - 14, y0 - 12 }, { x1 - 44, y1 - 34 } } do
+									move(pic(card, "PitchSpark" .. i, Art.sparkle, at[1], at[2], at[1] + 58, at[2] + 58), "twinkle", n + i * 1.7).ZIndex = 4
+								end
+							end
+							-- The headline big, the worth under it smaller.
+							say(tag, "Words", pitch, 34, 30, 330, 70, 40, ink).ZIndex = 3
+							say(tag, "Worth", worth, 34, 66, 330, 94, 28, ink).ZIndex = 3
+							move(tag, style == 2 and "pulse" or "wobble", n)
 						end
 					end
 				else
@@ -944,7 +968,7 @@ function ShopScreen.new(playerGui, api)
 			me:GetAttribute("Paper"), me:GetAttribute("Level"), me:GetAttribute("FoldGoal"), now() // 86400, profile and profile.chestPaperAllowed == true,
 			stock.paper or 0, stock.sticker or 0, stock.blue_ribbon or 0, stock.golden_star or 0, purchased,
 			math.floor((boosts.xpSeconds or 0) / 60), math.floor((boosts.paperSeconds or 0) / 60),
-			me:GetAttribute("StarterPackEnds"), me:GetAttribute("FirstBuysUsed"), me:GetAttribute("PaperJar"), giftFor and giftFor.id })
+			me:GetAttribute("StarterPackEnds"), me:GetAttribute("FirstBuysUsed"), me:GetAttribute("PaperJar"), giftFor and giftFor.id, me:GetAttribute("DevPitchStyle") })
 		if key == shown then return end
 		shown = key
 		for _, child in content:GetChildren() do child:Destroy() end

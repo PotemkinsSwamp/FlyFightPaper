@@ -26,14 +26,13 @@ function Chests.purchaseLabel(profile, key, previewPrice)
 	return nil
 end
 
--- What the chest might give, at Roblox's price for this player (LooksRules.chestPitch; Alan 2026-12-13):
--- "1 in 5: a Rare skin (199 R$)", or on two lines "1 in 5: a Rare skin" / "worth 199 R$".
-function Chests.pitch(chest, twoLines)
+-- What the chest might give, at Roblox's price for this player (LooksRules.chestPitch; Alan 2026-12-13, short and punchy:
+-- "too robotic" as a sentence): the headline "1 in 5 RARE!" / "ALWAYS LEGENDARY!" and "Worth 199 R$".
+function Chests.pitch(chest)
 	local words, item = Looks.chestPitch(chest.id)
 	if not words then return nil end
-	local price = PaperUI.commas(Prices.robux("look_" .. item.id, item.robux)) .. " R$"
-	local prize = string.format(words == "Always" and "%s a %s %s" or "%s: a %s %s", words, TIER_NAMES[item.tier], chest.family)
-	return twoLines and prize .. "\nworth " .. price or prize .. " (" .. price .. ")"
+	return (words == "Always" and "ALWAYS" or words) .. " " .. TIER_NAMES[item.tier]:upper() .. "!",
+		"Worth " .. PaperUI.commas(Prices.robux("look_" .. item.id, item.robux)) .. " R$"
 end
 
 function Chests.baseName(chest)
@@ -272,7 +271,8 @@ local function oddsPage(ctx, sheet)
 	end
 	columns(sheet, "Heading", listX, 332, familyName(selected), "Chance", "If duplicate", "Collection", true)
 	local list = ui.instance(sheet, "PossibleSkins", "ScrollingFrame")
-	local pitch = robux and not starter and Chests.pitch(selected)
+	local pitch, worth = nil, nil
+	if robux and not starter then pitch, worth = Chests.pitch(selected) end
 	local listHeight = pitch and 281 or (costsPaper or robux) and 371 or 471 -- (the pitch's slip takes the list's foot)
 	list.Position, list.Size = UDim2.fromOffset(listX, 394), UDim2.fromOffset(listWidth, listHeight)
 	list.BackgroundTransparency, list.BorderSizePixel = 1, 0
@@ -308,7 +308,7 @@ local function oddsPage(ctx, sheet)
 		local slip = ui.image(sheet, "Pitch", Assets.hud.slip, 340, 740, 1000, 80)
 		slip.ScaleType, slip.Rotation = Enum.ScaleType.Stretch, -0.6
 		ui.image(slip, "Pin", Assets.hud.pinRed, 16, -12, 46, 46)
-		local words = center(PaperUI.loud(ui.words(slip, "Words", pitch, 100, 8, 860, 64, 48))) -- right of the holes and red line
+		local words = center(PaperUI.loud(ui.words(slip, "Words", pitch .. "  " .. worth, 100, 8, 860, 64, 48))) -- right of the holes and red line
 		PaperUI.fitWords(words, 860)
 	end
 	if costsPaper then

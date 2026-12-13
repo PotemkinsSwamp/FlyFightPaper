@@ -1,7 +1,7 @@
 # Chests show their best prize and what it is worth
 
 **Decided:** 2026-12-13 (Alan)
-**Status:** built and checked in Play (PC and phone); waiting on his look
+**Status:** wording built; the badge's look waits on Codex concept pictures and his pick
 
 ## Decision
 - Every chest sold for Robux says what it might give and what that is worth, so it reads as worth it beside the skin
@@ -10,9 +10,20 @@
 - The line names the chest's most valuable prize with at least a 1-in-5 chance, the chance rounded down to a small
   fraction (never up), at Roblox's price for that player: "1 in 5: a Rare skin / worth 199 R$"; the trail Golden Star
   says "Always a Legendary trail".
-- Where: a blue value sticker over each shop chest card's corner (the Paper packs' sticker style), and a pinned slip
-  over Buy with Robux on the chest's confirm page. Only for players who can buy chests with Robux.
+- Where (first build): a value sticker over each shop chest card's corner, and a pinned slip over Buy with Robux on
+  the chest's confirm page. Only for players who can buy chests with Robux.
 - No price changed.
+
+## Later the same day (his notes on the first build)
+- **Wording short and punchy** ("too robotic"): the headline is the rarity, "1 in 5 RARE!" / "ALWAYS LEGENDARY!", with
+  "Worth 160 R$" smaller under it; the confirm slip reads the same on one line. Built.
+- **The look must pop** ("blue on white doesn't really do that"): loud colours, tilted right, moving. Three looks
+  were built behind Dev > Looks > Chest sticker (yellow with rays, rainbow, pink with stars); he turned down the torn
+  smear shape they share ("I just don't like this smudge look"), and wants the badge ON the card's paper at a corner,
+  close to the card, not on the chalkboard (shops put it above the buy button, but here that covers the name).
+- **Stars only from our own 2D star art** (`tab-star.png`, `gold-star.png`), never new ones.
+- **Next:** concept pictures from Codex, three options on the real card (`.planning/chest-pitch/codex-badge-prompt.md`,
+  pasted by Alan); build his pick and remove the three trial looks and their Dev row.
 
 ## Why
 His point (2026-12-13): a Paper chest at 36 R$ beside a Common skin at 40 R$ ("just to buy them and choose which one")
