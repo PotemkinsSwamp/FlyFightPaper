@@ -32,6 +32,10 @@ Each row adds to earlier rows. The vault represents the art with labeled mystery
 - Keep the level badge in the center and change its surround. Bronze at 1 and 2, silver at 3 and 4, gold with folded wings at 5 and 6, platinum at 7 and 8, iridescent at 9 and a special animated surround at 10. Test the frame on a small name tag, the quick ID, fold card, winners and results. Make the Prestige number readable without counting ten tiny stars. Respect reduced motion. At zero retain the current badge.
 - Do not increase damage, health, handling or flight speed. No extra emote slots. All trails already move. Matching trails are part of their skin set, not a separate "animated" tier.
 
+## Frame concepts
+
+[Compare the materials on any rank](../../future/update-one/frames/index.html) or open the [comparison sheet](../../future/update-one/frames/Comparison.png). All ten rank files and the gold star are the existing game art. The border grows outward. Keep the ring and side pieces, changing the finish from classroom paper to foil or ribbon. At feed size reserve room for the unshrunk emblem and try a slim ring with the number beside it. These are static design studies. The current Studio frame has not been replaced.
+
 ## Prestige review and ownership
 
 Use the existing menu-only level-50 rule. No action while a refold payout is pending. Show the affected item count and names, the fallback for unavailable saved builds and the next rank's gains. Return to level 1 with zero XP. Preserve Paper, purchased entitlements, looks, boosts, passes, trophy history and lifetime statistics. Paper equipment must be bought again. Preserve template names and the player's earned slots. Make the level skip separate from the purchase of a part.
@@ -40,10 +44,10 @@ The Robux price buys permanent ownership. After a disclosed reset the item is lo
 
 ## What needs a decision later
 
-- **Level rewards** belong to a climb. They are separate from Prestige. Use the [reward planner notes](README.md) before setting the budget, chest tiers or repeat policy. Paper on each level and chests inside long gaps are candidates. A Golden Star chest at 50 is undecided.
+- **Level rewards** belong to an earned climb. Pick the actual reward at each level first. The percentage calculator was a developer exercise. The game has no shared Paper pot. Add up the chosen rewards afterward to check the effect on progression. Never show the planner to players. Paper on each level and chests in long gaps are candidates. A Golden Star chest at 50 is undecided.
 - **Treasure Map and daily gifts.** Trial the speed benefit against time played per visit. Extra map stops or an improved reward at existing stops are options. Model total daily supply before combining either with calendar upgrades. Mission rerolls must not erase a completed mission or roll the same task twice in a row.
 - **Chest luck** is a research item. Compare earned chest rarity distributions, duplicate value, inflation, spending and player understanding before approving any change. Keep the present odds in the meantime. A mission payout multiplier is another alternative, not in the base totals.
-- **Paid Prestige** was raised as an expensive option. There is no price, listing or authorization to sell it. Selling the whole rank could weaken the public signal that the desk and Secret were earned. Compare earned-only, paid acceleration with earned milestones still required, and direct rank purchase. Decide how resets, earned-only decorations, repeat purchases and fairness would work before any commercial test. Keep completion proofs separate from purchases.
+- **Paid Prestige design** follows the [direct Prestige decision](../../docs/decisions/2026-12-12-direct-prestige.md). No price, product, checkout or sale is authorized. Keep paid and earned completion records distinguishable. Decide final pricing and which later achievements require earned progress.
 - **Seasonal goals** could later count Prestiges within a season. No core reward depends on a season. First resolve what someone already at rank 10 could earn. Do not reset permanent progress as a shortcut.
 - Other Update 1 ideas remain in the [roadmap](../../docs/plan/BETA-ROADMAP.md). Keep the separate Science Lab map and weather plan independent.
 
@@ -51,5 +55,5 @@ The Robux price buys permanent ownership. After a disclosed reset the item is lo
 
 1. Show someone the board without narration. Ask them to find the next reward, the Secret and what happens to a paid part. Record what they misunderstand.
 2. Review all ten ranks on a phone and desktop. Try the full reset and return to level 5. Check the cap, account transitions, a late payout, an accidental tap and a canceled hold.
-3. Pick the reward budget and repeated payouts with beta data. Test the prestige math and paid ownership migration in a disposable save. Get the reward art and models approved individually.
+3. Pick each earned reward and review repeat payouts with beta data. Test the prestige math and paid ownership migration in a disposable save. Get the reward art and models approved individually.
 4. Verify display distance and performance with other pilots using the [physical display checks](HANGAR-PLAN.md). Ship only after explicit integration approval.

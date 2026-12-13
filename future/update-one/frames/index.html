@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Fold | Prestige frame study</title>
+<style>
+@font-face{font-family:Hand;src:local('Kalam Bold'),url('file:///D:/FlyFightPaper/.planning/profile-sheet/fonts/Kalam-Bold.ttf')}*{box-sizing:border-box}
+:root{--sheet:url('materials.png');--stock:url('../../../assets/ui/shop/ready/item-square.png');--pin:url('../../../assets/ui/hud/ready/pin-blue.png');--star:url('../../../assets/ui/results/ready/gold-star.png');--cream:#fff6dc;--ink:#32241c}
+body{margin:0;background:#192837;color:var(--ink);font:700 20px/1.2 'Segoe UI',sans-serif}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3,.hand{font-family:Hand,'Segoe Print',sans-serif;font-weight:bold}
+button,select{font:inherit;padding:8px 16px;background:#fff7d9;color:inherit;border:2px solid #453325;border-radius:7px;cursor:pointer}
+#page{width:1500px;transform-origin:left top;position:relative}
+.board{width:1500px;position:relative;padding:36px 55px 48px;background:#ad7047;isolation:isolate}
+.board:before{content:"";position:absolute;inset:0;z-index:-1;background:url('../../../assets/ui/mainmenu/ready/bg-1.png') bottom right/191% auto;box-shadow:inset 0 0 45px #39160083}
+.head{display:flex;justify-content:space-between;align-items:center;margin:0 2px 28px;gap:18px}
+h1{background:url('../../../assets/ui/mainmenu/ready/strip-yellow.png') center/100% 100% no-repeat;font-size:51px;padding:27px 70px 15px;min-width:590px;text-align:center;filter:drop-shadow(0 6px 4px #452d2055)}
+.desc{margin-left:auto;width:695px;line-height:1.2;padding:14px 26px 10px;position:relative;text-align:center;font:700 27px/1.3 Hand,'Segoe Print',sans-serif}
+.desc:before,.label:before{content:"";position:absolute;inset:0;z-index:-1;background:url('../../../assets/ui/mainmenu/ready/card-white.png') center/100% 100% no-repeat;filter:drop-shadow(2px 4px 3px #33110052)}
+.desc,.label{isolation:isolate}
+.columns{display:grid;grid-template-columns:230px repeat(3,1fr);gap:20px;align-items:stretch}
+.stock{position:relative;isolation:isolate}
+.stock:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--stock) center/100% 100% no-repeat;filter:drop-shadow(2px 6px 4px #34120055)}
+.pin:after{content:"";position:absolute;width:41px;height:41px;top:-6px;left:calc(50% - 20px);background:var(--pin) center/contain no-repeat}
+.col{display:grid;grid-template-rows:103px repeat(3,297px);padding:18px 10px 10px;text-align:center}
+.col:before{background-size:100% 100%;background-color:#fff9ec00}
+h2{font-size:36px;align-self:center;padding-top:10px;line-height:1.14}
+.col h2 span{display:block;color:#7c4b33;font:800 16px/1.6 'Segoe UI',sans-serif;letter-spacing:.14em}
+.slot{display:grid;place-items:center;position:relative}
+.slot:not(:last-child):after{content:"";position:absolute;bottom:0;left:11%;right:11%;height:2px;background:#90604033}
+.emblem{width:1em;height:1em;position:relative;flex-shrink:0;isolation:isolate;display:block;line-height:1}
+.emblem .art{width:1em;height:1em;position:absolute;left:0;top:0;filter:drop-shadow(0 .013em .007em #230f0b66)}
+.frame{position:absolute;left:50%;top:50%;background-image:var(--sheet);background-repeat:no-repeat;filter:drop-shadow(0 .022em .014em #391b1566);transform:translate(-50%,-50%)}
+.star{display:block;position:absolute;background:var(--star) center/contain no-repeat;width:.245em;height:.235em;transform:translate(-50%,-50%);filter:drop-shadow(0 .012em .008em #351805ae)}
+.num{position:absolute;left:50%;top:50%;transform:translate(-50%,.524em);width:.46em;height:.285em;box-sizing:border-box;display:flex;justify-content:center;align-items:center;isolation:isolate}
+.num:before,.num:after{position:absolute;content:"";inset:0;z-index:-1;background:var(--stock) center/100% 100% no-repeat;filter:brightness(.24) drop-shadow(0 .015em .013em #3519006b)}
+.num:after{inset:.018em .022em .026em;background-color:var(--number);background-blend-mode:multiply;filter:none;clip-path:polygon(3% 3%,96% 2%,99% 12%,98% 99%,2% 97%,0 58%)}
+.board .num b{color:#241f32;font:1000 .213em/.94 'Arial Black',system-ui,sans-serif;letter-spacing:-.045em;transform:translateY(-.06em)}
+.base .art{filter:drop-shadow(1px 3px 3px #27130074)}
+.original{background:none}.original h2{font-size:31px;align-self:center;padding:18px 7px 9px;position:relative}
+.base{display:grid;place-items:center;padding:0;margin:8px 0}
+.base h3{position:absolute;bottom:25px;font-size:30px}.base small{position:absolute;top:22px;font-size:17px;color:#714434}
+#controls{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:#f6f0dc;padding:19px 30px}
+#controls label{display:flex;align-items:center;gap:12px}#controls a{color:#205266}
+.grid10{display:grid;grid-template-columns:repeat(5,1fr);gap:24px 16px}
+.card{height:301px;padding-top:20px;display:flex;flex-direction:column;align-items:center}
+.card .emblem{margin:56px 0 0}.card h3{font-size:29px;position:absolute;bottom:17px}
+.sizes{margin-top:30px;display:flex;justify-content:space-between;align-items:center;gap:18px}
+.case{padding:25px 26px 19px;width:33.33%;display:flex;flex-direction:column;align-items:center;height:238px;gap:4px;justify-content:space-between}
+.case h3{font-size:28px}.case p{font-weight:600;font-size:17px;color:#733e22}.case .icons,.case .line{display:flex;align-items:center;justify-content:center;gap:23px;min-height:126px}
+.case:first-child .icons{gap:62px;padding-right:32px}.case .line{gap:14px}.line{font-size:26px;line-height:1.1}
+.compact{display:flex;align-items:center;gap:7px}.compact img{border-radius:50%;box-sizing:content-box;border:2px solid #213349;outline:2px solid #cf7920;background:#213349}
+.compact b{font:900 15px 'Arial Black',sans-serif;background:#24334a;color:#fff4cf;padding:1px 4px;border-radius:4px}
+@media print{#controls{display:none}}
+</style>
+<main id="page"><div id="controls"><label>View <select id="mode"><option value="compare">Compare all three</option><option value="0">A · Construction paper</option><option value="1">B · Foil stickers</option><option value="2">C · Award ribbons</option></select></label><label id="choose">Prestige <select id="tier"><option value="0">1 · Copper</option><option value="1">5 · Gold</option><option value="2" selected>10 · Rainbow</option></select></label><label id="pilot">Level badge <select id="rank"><option value="-1">Three examples</option></select></label><button id="actual">View at 100%</button></div>
+<section id="study" class="board"></section></main>
+<script>
+const q=id=>document.getElementById(id),params=new URLSearchParams(location.search);
+const names=['Creased','Folded','Dart','Glider','Swift','Hawk','Falcon','Eagle','Thunderbird','Phoenix'];
+const labels=['Construction paper','Foil stickers','Award ribbons'], sub=['WAX CRAYON','WRINKLED FOIL','FOLDED PLEATS'];
+const outline=[[[249.5,179,236],[759.5,179,236],[1263,178,235]],[[249,515,238],[759,515,238],[1263,513,237]],[[249,850,224],[758,850,229],[1265,849,227]]];
+const tiers=[1,5,10], stars=[1,1,4], tone=['#ffba82','#ffe881','#ebbef7'], ring=['#cb6a30','#e6ae0c','#a668e7'];
+const badgePath=i=>'../../../assets/ui/ranks/ready/'+names[i].toLowerCase()+'.png';
+function badge(i,size,m,t){
+ let back='';
+ if(m>=0){
+  const [x,y,d]=outline[m][t],f=1.11/d,hw=230,hh=166;
+  back='<i class="frame" style="width:'+hw*2*f+'em;height:'+hh*2*f+'em;background-size:'+1536*f+'em '+1024*f+'em;background-position:'+((hw-x)*f)+'em '+((hh-y)*f)+'em"></i>';
+  for(let j=0;j<stars[t];j++){
+   const a=(j-(stars[t]-1)/2)*.355;
+   back+='<i class="star" style="left:'+(50+70*Math.sin(a))+'%;top:'+(50-70*Math.cos(a))+'%"></i>'
+  }
+  back+='<span class="num" style="--number:'+tone[t]+'"><b>'+tiers[t]+'</b></span>'
+ }
+ return '<span class="emblem" style="font-size:'+size+'px">'+back+'<img alt="'+names[i]+'" class="art" src="'+badgePath(i)+'"></span>'
+}
+function cardHead(title,desc){return '<div class="head"><h1>'+title+'</h1><div class="desc">'+desc+'</div></div>'}
+function compare(index){
+ const ids=index<0?[2,4,9]:[index,index,index];
+ let s=cardHead('Prestige frames','Same rank, same size in each row.<br>Compare the materials around the badge.');
+ s+='<div class="columns"><div class="col original"><h2 class="label">Original</h2>';
+ for(let t=0;t<3;t++)s+='<div class="base stock">'+badge(ids[t],148,-1,t)+'<h3>'+names[ids[t]]+'</h3><small>Prestige '+tiers[t]+' study</small></div>';
+ s+='</div>';
+ for(let m=0;m<3;m++){
+  s+='<div class="col stock pin"><h2><span>'+String.fromCharCode(65+m)+' &nbsp; / &nbsp; '+sub[m]+'</span>'+labels[m]+'</h2>'
+  for(let t=0;t<3;t++)s+='<div class="slot">'+badge(ids[t],148,m,t)+'</div>';
+  s+='</div>'
+ }
+ return s+'</div>'
+}
+function compact(i,s,t){
+ return '<span class="compact"><img src="'+badgePath(i)+'" style="outline-color:'+ring[t]+'" width="'+s+'" height="'+s+'" alt="'+names[i]+'"><b>'+tiers[t]+'</b></span>'
+}
+function full(m,t){
+ let html=cardHead(String.fromCharCode(65+m)+' · '+labels[m],'Prestige '+tiers[t]+' on all ten existing level badges.<br>Each original emblem is 112 pixels square.')+'<div class="grid10">';
+ for(let i=0;i<10;i++)html+='<div class="stock card pin">'+badge(i,112,m,t)+'<h3>'+names[i]+'</h3></div>';
+ html+='</div><div class="sizes">';
+ html+='<div class="case stock"><h3>Profile</h3><div class="icons">'+badge(9,76,-1,t)+badge(9,76,m,t)+'</div><p>76 px · original and framed</p></div>';
+ html+='<div class="case stock"><h3>Phone</h3><div class="icons">'+badge(9,34,-1,t)+badge(9,34,m,t)+badge(2,34,-1,t)+badge(2,34,m,t)+'</div><p>34 px · original and framed</p></div>';
+ html+='<div class="case stock"><h3>Fold feed</h3><div class="line hand">'+compact(9,24,t)+' Alex folded '+compact(2,24,t)+' Jo</div><p>24 px · slim ring and separate number</p></div>';
+ return html+'</div>'
+}
+for(let i=0;i<names.length;i++)q('rank').add(new Option(names[i],i));
+let fit=true;
+function scale(){
+ const z=fit?Math.min(1,window.innerWidth/1500):1;
+ q('page').style.zoom=z;
+}
+function render(){
+ const first=q('mode').value==='compare';
+ q('choose').style.display=first?'none':'flex';q('pilot').style.display=first?'flex':'none';
+ q('study').innerHTML=first?compare(+q('rank').value):full(+q('mode').value,+q('tier').value);scale()
+}
+if(params.has('mode'))q('mode').value=params.get('mode');
+if(params.has('tier'))q('tier').value=params.get('tier');
+if(params.has('still'))q('controls').style.display='none';
+q('mode').onchange=q('tier').onchange=q('rank').onchange=render;
+q('actual').onclick=()=>{fit=!fit;q('actual').textContent=fit?'View at 100%':'Fit to window';scale()};window.onresize=scale;render()
+</script></html>

@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-12 Direct Prestige and full-size level badges](2026-12-12-direct-prestige.md)
+
 - [2026-12-12 The Prestige board and public achievement displays](2026-12-12-prestige-board.md)
 
 - [2026-12-12 Update 1 vault and earlier purchases](2026-12-12-update-one-vault.md)
