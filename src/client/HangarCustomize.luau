@@ -16,6 +16,7 @@ local PlaneLooks = require(script.Parent.PlaneLooks)
 local Chests = require(script.Parent.HangarChests)
 local Capsule = require(Root.Shared.Capsule)
 local BetaWelcome = require(script.Parent.BetaWelcome)
+local PartBuyNote = require(script.Parent.PartBuyNote)
 local ScreenFit = require(script.Parent.ScreenFit)
 local Customize = {}
 
@@ -565,7 +566,7 @@ function Customize.draw(content, ctx)
 					lv.TextXAlignment = Enum.TextXAlignment.Center
 				end
 				ctx.ui.robuxButton(content, "UnlockNow", 922, 978, 165, 76, "", robux, 38, function()
-					ctx.api.action:FireServer("buyProduct", "part_" .. part.id)
+					PartBuyNote.show(part, function() ctx.api.action:FireServer("buyProduct", "part_" .. part.id) end)
 				end)
 			end
 		end
@@ -660,7 +661,7 @@ function Customize.draw(content, ctx)
 		end, 46)
 		ctx.ui.robuxButton(card, "UnlockNow", 722 - 175, 312 - 40, 350, 80, "Unlock now", ask.robux, 40, function()
 			close()
-			ctx.api.action:FireServer("buyProduct", "part_" .. ask.part.id)
+			PartBuyNote.show(ask.part, function() ctx.api.action:FireServer("buyProduct", "part_" .. ask.part.id) end)
 		end)
 		button(card, "Close", Assets.mainmenu.boxRed, "X", 980, 75, 62, 62, 2, close, 38)
 		dim.ZIndex = 40

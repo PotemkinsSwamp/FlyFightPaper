@@ -35,7 +35,15 @@ prestige re-locking a paid part.
 ## Still to do
 - Before live sales: create the skip products (about 29 parts x 10 steps) and switch them on; until then the server
   refuses a locked part's plain product (`CommerceService` "skip_unmapped"), so it is never sold at the part's price.
-- Update 1: the honesty line beside the buy button ("Bought with Robux, it's yours for good. A prestige locks it again
-  until Level 20.") and the prestige screen's line. Not shown now: there is no prestige in the game.
+- **The Prestige words before the buy box: built 2026-12-13** (Alan 2026-12-12: before the beta; 2026-12-13: "too
+  wordy to put as the bottom note", so "the note pops up and then they have to press buy again", and it shows the
+  part's price and the price of getting it early). Every Robux part button (the Hangar's buy row and its "Not enough
+  Paper" note, the fold offer card, the shop's Featured and Today's parts cards) opens one sticky note: the part's
+  name, "The part: 599 Robux", above your level "To get it before Level 26: 600 Robux", then "You own this part
+  forever. After Prestige, reach Level 26 to use it again for free." and, when a skip is sold, "Only the level skip
+  expires."; Buy (the total) opens Roblox's box, Cancel closes (`src/client/PartBuyNote.luau`, words in
+  `CommerceRules.prestigeWarning`). Seen in Play in both versions, shown from a script; the four buttons' taps and a
+  phone screen not yet seen. Prestige stays off; no price changed.
+- Update 1: the prestige screen's line.
 - Open for Alan: parts bought with Robux before Update 1 never saw the prestige line; whether they ever re-lock.
 - Starter pack's crossed-out price keeps the wings' plain part price (the lower, safe anchor).

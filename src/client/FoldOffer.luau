@@ -79,7 +79,10 @@ function FoldOffer.new(playerGui)
 		words(card, "Line", (myLevel < part.min_level and "Unlocks at level " .. part.min_level .. "  -  " or "")
 			.. PaperUI.commas(part.paper_price) .. " Paper", 320, 142, 840, 52, 42, WHITE, 3)
 		local robux = (Prices.part(part, myLevel))
-		local function buyRobux() Report.offer("fold card", "tapped"); action:FireServer("buyProduct", "part_" .. part.id) end
+		local function buyRobux()
+			Report.offer("fold card", "tapped")
+			require(script.Parent.PartBuyNote).show(part, function() action:FireServer("buyProduct", "part_" .. part.id) end)
+		end
 		local canBuy = myLevel >= part.min_level and short <= 0
 		if canBuy then -- Paper first, then Robux, side by side
 			PaperUI.button(card, "BuyPaper", Assets.mainmenu.strip.green, "Buy: " .. PaperUI.commas(part.paper_price) .. " Paper",

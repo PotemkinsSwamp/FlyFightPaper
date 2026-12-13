@@ -244,6 +244,11 @@ function Spec.run()
         local dto=Rules.preview(assert(Rules.catalog(c)),boosts())
         for _,p in ipairs(dto.offers) do assert(not p.available and p.robuxPrice==nil) end
     end)
+    test("Prestige warning on a Robux part: the skip sentence only when a skip is being sold",function()
+        local own="You own this part forever. After Prestige, reach Level 20 to use it again for free."
+        assert(Rules.prestigeWarning(20,20)==own and Rules.prestigeWarning(20,31)==own)
+        assert(Rules.prestigeWarning(20,19)==own.." Only the level skip expires.")
+    end)
     test("part Robux: the part's price, plus 10% a level away to skip, capped at the part's price, ending in 9",function()
         local function is(t,b,s,total,base,skip) assert(total==t and base==b and skip==s,("%d %d %d"):format(total,base,skip)) end -- (the call goes last: only a last call passes all its answers)
         is(799,799,0,Rules.partRobux(18500,20,20)) -- capped at 799 (Alan 2026-12-06)

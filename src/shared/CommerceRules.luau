@@ -156,6 +156,12 @@ function Rules.partRobux(paperPrice, minLevel, level)
     local total = math.ceil((base + math.min(base, base * away / 10) + 1) / 10) * 10 - 1
     return total, base, total - base
 end
+-- What a Robux part purchase says about Prestige before Roblox's buy box (Alan's words, 2026-12-12): the part is
+-- yours for good; only a level skip runs out.
+function Rules.prestigeWarning(minLevel, level)
+    return string.format("You own this part forever. After Prestige, reach Level %d to use it again for free.", minLevel)
+        .. (level < minLevel and " Only the level skip expires." or "")
+end
 function Rules.positiveInteger(n)
     return type(n)=="number" and n==n and n>0 and n<=MAX and n%1==0
 end

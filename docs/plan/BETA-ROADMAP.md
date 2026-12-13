@@ -64,6 +64,8 @@ balance aside). Strike items here as they are done.
     and optional skip price separate. Check the longest wording on phone and PC, plus an at-level purchase.
     Record which purchases received the warning. Keep the [part ownership rule](../decisions/2026-12-05-hangar-buy-row-and-skip-level-price.md)
     separate from the skip. Do not enable Prestige, change prices or change existing players' access in this task.
+    **Built 2026-12-13** as a note that pops up before the buy box (his call: too wordy for a line), on every Robux
+    part button; waiting on his look ([decision](../decisions/2026-12-05-hangar-buy-row-and-skip-level-price.md)).
 - ~~The day-7 chest drawn bigger on the Gift Calendar (E7)~~: dropped by Alan 2026-12-12 ("we don't need to do 9").
 - ~~A better FIRST FOLD! stamp (A9)~~: dropped by Alan 2026-12-12 ("I said it was fine").
 

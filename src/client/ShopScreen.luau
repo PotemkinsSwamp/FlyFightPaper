@@ -645,7 +645,9 @@ function ShopScreen.new(playerGui, api)
 		if short > 0 then preview(string.format("%s costs %s Paper. You need %s more.", part.name, commas(part.paper_price), commas(short)))
 		else api.action:FireServer("purchasePart", part.id) end
 	end
-	local function unlockNow(part) api.action:FireServer("buyProduct", "part_" .. part.id) end
+	local function unlockNow(part)
+		require(script.Parent.PartBuyNote).show(part, function() api.action:FireServer("buyProduct", "part_" .. part.id) end)
+	end
 	-- The parts you don't have yet (not the free ones or presets), lowest level first.
 	local function lockedParts(owned)
 		local list = {}
