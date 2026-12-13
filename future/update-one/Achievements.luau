@@ -58,7 +58,7 @@ function A.complete(row,counts)
     return (counts[row.key] or 0)>=row.goal and (not row.stat or (counts[row.stat] or 0)>=row.times)
 end
 function A.title(id)
-    if id=="pass_ace" then return "After-School Ace" end
+    if id=="pass_ace" then return require(script.Parent.PassCatalogue).rows[1][1].name end
     return index[id] and index[id].title or ""
 end
 local function owns(p,a,id)

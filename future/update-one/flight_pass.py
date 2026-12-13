@@ -14,10 +14,13 @@ def reward(text):
         assert key in ("golden_star","blue_ribbon","paper","sticker")
         return dict(kind="chest",id=key,name=tier,label="Treasure chest")
     label,name=text.split(" / ")
-    ident="pass_ace" if label=="Title" else "bell_"+re.sub("[^a-z0-9]+","_",name.lower())
+    def key(value):
+        return "toybox_"+re.sub("[^a-z0-9]+","_",value.lower())
+    ident="pass_ace" if label=="Title" else key(name)
     item=dict(kind="look",id=ident,name=name,label=label)
     if label=="Mythical set":
-        item.update(id="bell_night_owl",bundle="bell_night_owl_trail",name="Night Owl",label="Mythical + trail")
+        skin,trail=name.split(" + ")
+        item.update(id=key(skin),bundle=key(trail),name=skin,label="Mythical + trail")
     return item
 
 def catalogue(here):
@@ -36,8 +39,8 @@ def connect_pass(here,module,patch,add,folder,client,boot):
     data=json.dumps(catalogue(here),separators=(',',':'))
     assert ']==]' not in data
     add(folder,'ModuleScript','PassCatalogue','return game:GetService("HttpService"):JSONDecode([==['+data+']==])')
-    for name in ('FlightPass','PassEndpoint','PassBoard','PassTrack'):
-        add(client if name in ('PassBoard','PassTrack') else folder,'ModuleScript',name,(here/(name+'.luau')).read_text(encoding='utf8'))
+    for name in ('FlightPass','PassEndpoint','PassBoard','PassTrack','ToyboxScene'):
+        add(client if name in ('PassBoard','PassTrack','ToyboxScene') else folder,'ModuleScript',name,(here/(name+'.luau')).read_text(encoding='utf8'))
     anchor='require(root.Trial.FlightProgress)(profiles,rounds)'
     patch(boot,anchor,anchor+'\nrequire(root.Trial.PassEndpoint)(profiles,rounds)')
     def edit(name,old,new):

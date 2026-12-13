@@ -1,4 +1,4 @@
--- After the Bell. The Studio export supplies the worksheet's rows and costs.
+-- Toybox Takeover. The Studio export supplies the worksheet's rows and costs.
 local Pass=require(script.Parent.PassCatalogue)
 local daySeconds=86400
 local origin=os.time()//daySeconds
@@ -118,7 +118,7 @@ function Pass.apply(p,op,now)
         if not s.items.pass_ace then return nil,"title_locked" end
         local equipped,why=require(script.Parent.Achievements).equip(p,title)
         if not equipped then return nil,why end
-        s.last=mode=="wear" and "After-School Ace equipped" or "Title removed"
+        s.last=mode=="wear" and Pass.rows[1][1].name.." equipped" or "Title removed"
     elseif d<1 or d>42 then return nil,"season_closed"
     elseif mode=="premium" then
         if s.premium then return nil,"already_premium" end

@@ -43,17 +43,16 @@ local function art(parent,row,x,y,w,h)
     return base
 end
 return function(gui,home,chests)
-    local cover,page=UI.screen(gui,"FlightPass",{})
-    cover.BackgroundTransparency=0
-    cover.BackgroundColor3=Color3.fromHex("293C69")
-    local sky=Instance.new("ImageLabel")
-    sky.Image=prefix.."Dusk.png"
-    sky.Name="Twilight"
-    sky.ZIndex=0
-    sky.Size=UDim2.fromScale(1,1)
-    sky.BackgroundTransparency=1
-    sky.ScaleType=Enum.ScaleType.Stretch
-    sky.Parent=cover
+    local cover,sheetFrame=UI.screen(gui,"FlightPass",{})
+    local page=Instance.new("Frame")
+    page.Name="Notebook"
+    page.Size=UDim2.fromOffset(1920,1080)
+    page.AnchorPoint=Vector2.new(.5,.5)
+    page.Position=UDim2.fromScale(.5,.5)
+    page.BackgroundTransparency=1
+    Instance.new("UIScale",page)
+    page.Parent=sheetFrame
+    require(script.Parent.ToyboxScene)(cover,page,A.mainmenu.plane,prefix)
     image(page,"Book","Book",0,0,1920,1080)
     local self={frame=cover}
     local data,body,mode,item,track,offset,busy,notice
@@ -95,7 +94,7 @@ return function(gui,home,chests)
         end)
         local name=sheet(body,"Season",1230,28,603,128,cream,1)
         image(name,"Star",A.results.goldStar,26,28,67,67,-9)
-        text(name,"After the Bell",104,6,460,64,54,true)
+        text(name,"Toybox Takeover",104,6,460,64,51,true)
         text(name,data.day<=42 and "Day "..data.day.." of 42" or data.day<=49 and "Season break" or "Season over",98,69,469,47,39)
     end
     local function book()

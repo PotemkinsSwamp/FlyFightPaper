@@ -5,7 +5,13 @@ Alan asked to try both rows and the [Golden Star change at Stage 48](../decision
 
 ## What was checked
 
-### Player view
+### Toybox Takeover
+
+- In local Play at 2177 x 812, checked the [opening screen](../../future/update-one/board/ToyboxStart.jpg) and [completed tracks](../../future/update-one/board/ToyboxEnd.jpg). Sampled 11 moving elements and confirmed they all stopped when leaving the pass. The default menu plane stayed in its own layer. The train passes behind the purchase strips.
+- Fit checks used a 1280 x 720 and an 844 x 390 pass frame inside the real Play client. The smaller screens give less space to the side toys. Physical touch and the device's reduced-motion toggle are still untested.
+- PassChecks and PassNavigation passed again, including late Premium, the Stage 48 chest, and the renamed finale. Equipped Toybox Boss in My prizes. Verified the five saved modules against the staged local build. Restarted on a fresh pilot.
+
+### Earlier player view
 
 - The [original board](../../future/update-one/board/FlightPassReady.png) reused the main menu. The [new pass](../../future/update-one/board/DuskPass.png) uses a dusk town, crayon title, spiral notebook, two taped rows and the game's outlined lettering. The shared canvas keeps both rewards with their marker as the pilot scrolls. No test shortcuts appear on this screen.
 - Verified in desktop Play with virtual input on the local client. PassNavigation moved the wheel, dragged across the cards, pressed the arrow and canceled a purchase. Five confirmed skips reached Stage 50 with Premium still locked. Buying Premium then filled both rows and put one Golden Star in stock. Verified a separate purchase after Stage 10 held the same stage and only added missing rewards. See [full progress](../../future/update-one/board/PassAtEnd.png).

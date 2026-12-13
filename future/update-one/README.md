@@ -2,9 +2,9 @@
 
 ## Flight Pass in the combined test
 
-Open [Flight Pass](board/DuskPass.png) on the main menu or the in-match clipboard. Drag the reward cards sideways, turn the mouse wheel, swipe on touch screens or use the arrows. Both rows scroll together. Tap any card for details. How to earn takes you back to your stage. My prizes holds saved boosts and the title. Chests opens the regular shelf.
+Open [Toybox Takeover](board/ToyboxStart.jpg) on the main menu or the in-match clipboard. Drag the reward cards sideways, turn the mouse wheel, swipe on touch screens or use the arrows. Both rows scroll together. Tap any card for details. How to earn takes you back to your stage. My prizes holds saved boosts and the title. Chests opens the regular shelf.
 
-From the menu, try +10 Stages and then Buy Premium. The first purchase advances the free track. The second grants earlier Premium prizes while keeping your stage. Both buttons show a quote and a confirmation. Both are simulations. A fresh pilot can also skip five times and activate Premium at Stage 50 to collect the [Golden Star at 48](board/PassAtEnd.png). Nothing costs real Robux. Stop Play to start over. The pass has no test panel.
+From the menu, try +10 Stages and then Buy Premium. The first purchase advances the free track. The second grants earlier Premium prizes while keeping your stage. Both buttons show a quote and a confirmation. Both are simulations. A fresh pilot can also skip five times and activate Premium at Stage 50 to collect the [Golden Star at 48](board/ToyboxEnd.jpg). Nothing costs real Robux. Stop Play to start over. The pass has no test panel.
 
 The [Flight Pass calculator](../../future/update-one/FlightPass.html) supplies the two prize rows and default costs when building the combined export. Its controls only affect the forecast. [Print the full plan](../../future/update-one/FlightPass.pdf) or export the table to CSV from the calculator. See the [Studio checks](../../docs/playtests/2026-12-13-flight-pass.md).
 
@@ -40,7 +40,7 @@ For the combined test keep the independent science-lab checkout and its ScienceL
 
 With Studio running, run `./future/update-one/rank_cache.ps1` in the update-one checkout before Play and after a Studio update. The workshop draws ten transparent sheets with headless Chrome. Without the local textures the badges can appear blank. Use -Clean when retiring the preview. The former preview_frames.ps1 is only for the older two-sheet standalone study. Release needs approved asset IDs.
 
-Run `./future/update-one/pass_cache.ps1` with Studio open before the first Play and after updating Studio. It renders PassArt.html into five editable-source layers for the local test. The builder reuses existing paper, town, star and folded plane artwork. The cache uses only the firstfold_vault_paper subfolder. Use -Clean to retire these layers. Obtain approved asset IDs before shipping.
+Run `./future/update-one/pass_cache.ps1` with Studio open before the first Play and after updating Studio. PassArt.html renders the notebook, title, two tickets and [toy sheet](toybox/Toys.png). The cache copies [daylight and rail](toybox/Day.png), [chest](toybox/Chest.png), [block fort](toybox/Castle.png) and [train](toybox/Train.png). ToyboxScene.luau positions the pieces, adds the original menu plane and moves them only while the pass is visible and motion is enabled. Keep the side groups separate when adapting to other screens. The cache uses only the firstfold_vault_paper subfolder. Use -Clean to retire these layers. Obtain approved asset IDs before shipping.
 
 ## What can move later
 

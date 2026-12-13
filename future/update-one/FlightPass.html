@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flight Pass | After the Bell | Update 1 planning</title>
+<title>Flight Pass | Toybox Takeover | Update 1 planning</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#172c42;--muted:#3f5565;--teal:#08665d;--soft:#e0f3ec;--gold:#ffc75a;--paper:#fffef9;--rule:#ced9d8;--rust:#873c20}
@@ -75,7 +75,7 @@ td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
 <nav><a href="#pace">Pacing</a><a href="#first">Stages 1 to 25</a><a href="#last">Stages 26 to 50</a><a href="#budget">Reward totals</a><a href="#length">Stage costs</a><button id="csv">Export CSV</button><button class="primary" onclick="window.print()">Print plan</button></nav>
 <section id="pace">
 <header><span>First Fold &nbsp; / &nbsp; Update 1 &nbsp; / &nbsp; Flight Pass</span><span>Proposal &nbsp; 13 Dec 2026</span></header>
-<div class="hero"><h1>After the Bell</h1><p><span id="season"></span> Both tracks use pass XP. Pilot level, boosts and Prestige have no effect.</p>
+<div class="hero"><h1>Toybox Takeover</h1><p><span id="season"></span> Both tracks use pass XP. Pilot level, boosts and Prestige have no effect.</p>
 <svg viewBox="0 0 210 140" aria-hidden="true">
 <circle cx="143" cy="65" r="54" fill="#ffcc67"/><path d="M0 125Q-5 35 60 48Q100 60 48 91Q20 108 34 76L118 53" fill="none" stroke="#a5d6cf" stroke-dasharray="6 5" stroke-width="2"/>
 <path fill="#fcf9ef" d="M58 36L199 20 106 100 98 61Z"/><path fill="#56b7af" d="M98 61L199 20 114 70 106 100Z"/><path fill="#22597a" d="M106 100L114 70 133 78Z"/><path fill="#daefed" d="M114 70L199 20 167 86Z"/>
@@ -115,11 +115,11 @@ td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
 <h2>What one player takes home</h2>
 <p class="one">FlightTest simulates Premium for free. The proposed price is <strong>499 Robux</strong>. A purchase at any point grants every Premium reward already earned this season, then both rewards going forward.</p>
 <table><thead><tr><th>At stage 50</th><th>Free</th><th>Premium adds</th><th>Both tracks</th></tr></thead><tbody id="totals"></tbody></table>
-<p class="hint">The Night Owl bundle counts as one skin and one trail. Free chests are two Paper, four Sticker and two Blue Ribbon. Premium Stage 48 adds a Golden Star chest. The chest is guaranteed. Its contents are random.</p>
+<p class="hint">The Wind-Up Rex bundle counts as one skin and one trail. Free chests are two Paper, four Sticker and two Blue Ribbon. Premium Stage 48 adds a Golden Star chest. The chest is guaranteed. Its contents are random.</p>
 <div class="box"><div class="row"><strong id="lateHeader"></strong><label class="screen">Buy at stage <input id="late" aria-label="Premium purchase stage" type="range" min="0" max="50" value="25"></label></div><p id="catch"></p><p id="lateItems" class="hint"></p></div>
 <h3>Three skins, each with a different role</h3>
-<p><strong>Stage 25.</strong> Sunset Sketch is a free Rare skin. Its matching Citrus Clouds trail sits on the Premium row at the same stage. Both are marked clearly so players can see exactly what comes with each track.</p>
-<p><strong>Stage 50.</strong> Every finisher gets the Night Owl Mythical and its trail. Premium finishers also get the Midnight Bell Secret skin. Its Chime Sparks trail arrives on Premium at Stage 45. Keep Midnight Bell distinct from the Secret earned through Prestige.</p>
+<p><strong>Stage 25.</strong> Playmat is a free Rare skin. Its matching Rush Hour trail sits on the Premium row at the same stage. Both are marked clearly so players can see exactly what comes with each track.</p>
+<p><strong>Stage 50.</strong> Every finisher gets the Wind-Up Rex Mythical and Snap Attack trail. Premium finishers also get the Cursed Plush Secret skin. Its Loose Threads trail arrives on Premium at Stage 45. Keep Cursed Plush distinct from the Secret earned through Prestige.</p>
 <h3>Production and shop checks</h3>
 <ol>
 <li><strong>Seven skins become three.</strong> The pass now has five emotes, three desk items and three hangar pieces. The full list still needs 23 guaranteed rewards. Scope the two finale models and emote animations for the seven-week release cycle.</li>
@@ -128,7 +128,7 @@ td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
 </ol>
 <div class="box warm"><strong>Paper earned by the five-hour example</strong><p>189 matches at 330 Paper each yield 62,370 base Paper. The pass adds 4,150 free or 11,350 with Premium, before boosts or refunds. Review the later Paper amounts if they crowd out regular earnings.</p></div>
 <p class="hint"><strong>Model inputs</strong> &nbsp; First Fold's economy config budgets 510 seconds per round with intermission. The mission config suggests 1, 2 and 3 matches for daily goals and 6, 9 and 13 for weekly goals. Activities overlap. Real mission conditions and late joins will change the result. All season rates, names, artwork and price are proposals.</p>
-<footer><span>After the Bell &nbsp; / &nbsp; Update 1 vault</span><span>04 &nbsp; / &nbsp; 05</span></footer>
+<footer><span>Toybox Takeover &nbsp; / &nbsp; Update 1 vault</span><span>04 &nbsp; / &nbsp; 05</span></footer>
 </section>
 <section id="length">
 <header><span>First Fold &nbsp; / &nbsp; 42 days of play</span><span>7 days off</span></header>
@@ -154,8 +154,8 @@ td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
 <script>
 const rows=[
  [
-  "Title / After-School Ace",
-  "Emote / Victory lap"
+  "Title / Toybox Boss",
+  "Emote / Wind Me Up"
  ],
  [
   "100 Paper",
@@ -170,8 +170,8 @@ const rows=[
   "250 Paper"
  ],
  [
-  "Desk / Bent pencil flag",
-  "Rare trail / Pencil Shavings"
+  "Desk / Block Fort",
+  "Rare trail / Bubble Trouble"
  ],
  [
   "100 Paper",
@@ -190,8 +190,8 @@ const rows=[
   "300 Paper"
  ],
  [
-  "Emote / Backpack shuffle",
-  "Emote / Desk drum solo"
+  "Emote / Yo-Yo Pro",
+  "Emote / Robot Mode"
  ],
  [
   "150 Paper",
@@ -210,8 +210,8 @@ const rows=[
   "300 Paper"
  ],
  [
-  "Common trail / Torn Edges",
-  "Hangar roof / Neon school bell"
+  "Common trail / Paper Chain",
+  "Hangar roof / Rooftop Railway"
  ],
  [
   "15 min of 2x Paper",
@@ -230,8 +230,8 @@ const rows=[
   "20 min of 2x Paper"
  ],
  [
-  "Emote / Pencil flip",
-  "Desk / Mini arcade"
+  "Emote / Bear Hug",
+  "Desk / Claw Catcher"
  ],
  [
   "200 Paper",
@@ -250,8 +250,8 @@ const rows=[
   "25 min of 2x pilot XP"
  ],
  [
-  "Rare skin / Sunset Sketch",
-  "Rare trail / Citrus Clouds"
+  "Rare skin / Playmat",
+  "Rare trail / Rush Hour"
  ],
  [
   "200 Paper",
@@ -270,8 +270,8 @@ const rows=[
   "25 min of 2x Paper"
  ],
  [
-  "Hangar / Sunset awning",
-  "Launch effect / Locker burst"
+  "Hangar / Brick Arch",
+  "Launch effect / Spring Loaded"
  ],
  [
   "250 Paper",
@@ -290,8 +290,8 @@ const rows=[
   "30 min of 2x pilot XP"
  ],
  [
-  "Hangar / Class photo",
-  "Fold effect / Comic book pop"
+  "Hangar / Toy Shelf",
+  "Fold effect / Stuffing Burst"
  ],
  [
   "250 Paper",
@@ -311,7 +311,7 @@ const rows=[
  ],
  [
   "Blue Ribbon chest",
-  "Emote / Zero gravity"
+  "Emote / Jack Attack"
  ],
  [
   "300 Paper",
@@ -330,8 +330,8 @@ const rows=[
   "30 min of 2x pilot XP"
  ],
  [
-  "Legendary trail / Star Dust",
-  "Secret trail / Chime Sparks"
+  "Legendary trail / Roller Rush",
+  "Secret trail / Loose Threads"
  ],
  [
   "300 Paper",
@@ -347,11 +347,11 @@ const rows=[
  ],
  [
   "500 Paper",
-  "Desk / Animated moon lamp"
+  "Desk / Marble Mania"
  ],
  [
-  "Mythical set / Night Owl + trail",
-  "Secret skin / Midnight Bell"
+  "Mythical set / Wind-Up Rex + Snap Attack",
+  "Secret skin / Cursed Plush"
  ]
 ]
 const cases=[["Weekend",60,[6,7],2,2],["Three days",30,[1,3,5],1,1],["Baseline",30,[1,2,3,4,5],1,1],["Daily",30,[1,2,3,4,5,6,7],1,1],["Regular",60,[1,2,3,4,5],2,3],["Keen",120,[1,2,3,4,5,6,7],3,3],["No missions",30,[1,2,3,4,5],0,0],["Weekend+",90,[6,7],2,3],["2 evenings + weekend",60,[2,4,6,7],2,3]]
@@ -421,13 +421,13 @@ function preset(i){
  draw()
 }
 const articles=[
- ['First bell to sunset','Five emotes and six desk or hangar items feature across the season. At Stage 25, every pilot gets Sunset Sketch. Premium adds its matching Citrus Clouds trail.'],
- ['Sunset to midnight','Stage 45 gives Premium pilots Chime Sparks. At Stage 50 everyone earns Night Owl with its trail. Premium pilots also earn the Midnight Bell Secret skin.']
+ ['Open the toy chest','Five emotes and six desk or hangar items feature across the season. At Stage 25, every pilot gets Playmat. Premium adds its matching Rush Hour trail.'],
+ ['The toybox finale','Stage 45 gives Premium pilots Loose Threads. At Stage 50 everyone earns Wind-Up Rex with Snap Attack. Premium pilots also earn the Cursed Plush Secret skin.']
 ]
 function label(s){return s.includes(' / ')?'<b>'+s.replace(' / ','</b> / '):s}
 function page(i,r){
  const start=25*i+1,end=start+24
- return '<section id="'+(i?'last':'first')+'"><header><span>Flight Pass &nbsp; / &nbsp; Stages '+start+' to '+end+'</span><span>After the Bell</span></header><h2>'+articles[i][0]+'</h2><p>'+articles[i][1]+'</p><div class="rewardwrap"><table class="rewards"><thead><tr><th>Stage</th><th>Total XP</th><th>Day</th><th>Free reward</th><th>Premium adds</th></tr></thead><tbody>'+rows.slice(start-1,end).map((pair,j)=>{
+ return '<section id="'+(i?'last':'first')+'"><header><span>Flight Pass &nbsp; / &nbsp; Stages '+start+' to '+end+'</span><span>Toybox Takeover</span></header><h2>'+articles[i][0]+'</h2><p>'+articles[i][1]+'</p><div class="rewardwrap"><table class="rewards"><thead><tr><th>Stage</th><th>Total XP</th><th>Day</th><th>Free reward</th><th>Premium adds</th></tr></thead><tbody>'+rows.slice(start-1,end).map((pair,j)=>{
  const n=start+j,h=r.hits[n-1]
  return '<tr class="'+(n%10===0?'big':n%5===0||n===1?'focus':'')+'"><td>'+n+'</td><td>'+fmt(r.thresholds[n-1])+'</td><td>'+(h?h.day:'Short')+'</td><td>'+label(pair[0])+'</td><td>'+label(pair[1])+'</td></tr>'
  }).join('')+'</tbody></table></div><p class="hint">Total XP is cumulative pass XP. Days use the schedule on page 1. Short means the season ends first. Pilot XP boosts only affect pilot rank. All items are proposals.</p><footer><span>Both tracks use the same pass XP</span><span>0'+(i+2)+' &nbsp; / &nbsp; 05</span></footer></section>'

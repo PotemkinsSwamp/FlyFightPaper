@@ -1,7 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
-- [Flight Pass is playable](../docs/playtests/2026-12-13-flight-pass.md) in the combined local test only. The [approved calendar and prizes](../docs/decisions/2026-12-13-flight-pass.md) include a Golden Star at Premium Stage 48. No actual payments or new cosmetic artwork.
+- [Flight Pass is playable](../docs/playtests/2026-12-13-flight-pass.md) in the combined local test only. The [approved calendar and prizes](../docs/decisions/2026-12-13-flight-pass.md) include a Golden Star at Premium Stage 48. The animated Toybox Takeover scene is installed. Payments are simulated. The prize art is still pending.
 - The [integration checklist](../future/update-one/INTEGRATION.md) and [career goals](../docs/playtests/2026-12-12-career-goals.md) are in the vault.
 - [Prestige gameplay perks](../docs/playtests/2026-12-12-flight-perks.md) use one temporary flight account, including level gifts, chests, slots, missions, match bonuses, map progress and calendar changes. Keep the [four-month target](../docs/decisions/2026-12-12-prestige-economy.md) under review after beta.
 - StartHere.html in the sibling Vault folder combines the [ten-rank plan](../future/update-one/PRESTIGE-PLAN.md), [hangar collection](../future/update-one/HANGAR-PLAN.md), [future cosmetics](../future/update-one/COSMETICS.md) and screenshots.
@@ -9,7 +9,7 @@
 - Claude's active beta roadmap has the purchase disclosure in section 1b, item 14. The beta and original map exports are unchanged.
 
 ## Waiting on Alan
-- [After the Bell](../future/update-one/board/DuskPass.png) is open at the start of the local pass. Drag the cards or use the wheel, try +10 Stages, then Buy Premium. No real purchases. Review the increasing prices and title styling.
+- [Toybox Takeover](../future/update-one/board/ToyboxStart.jpg) is open. Watch the train cross from the block fort to the toy chest and check the waving paw and balloons. Drag the cards or use the wheel, try +10 Stages, then Buy Premium. No real purchases. Review the increasing prices and title styling.
 - Review the proposed 80,000 pass XP total. At five hours a week, seven matches per visit and three weeklies finish on day 37. Six matches and two weeklies stop at Stage 47. Check against beta data before settling the costs.
 - Compare the six decoration goals with the paired trail and skin requirements. The solo test has no opponents. The earlier [starter title checks](../docs/playtests/2026-12-12-pilot-achievements.md) still apply.
 - Try My profile > Test level 50. Hold to Prestige. Look in the hangar for the fourth build and in Treasure chests for both earned prizes. Switch back from Everything to the level account before testing a reset.

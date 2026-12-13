@@ -3,7 +3,10 @@
 ## What the player sees
 Every screen is made of classroom crafts: a bulletin-board main menu, a kraft-folder hangar, lined-paper results, crayon lettering. In flight the HUD shows the aim circle and nose dot, health, Lift and boost, weapon readiness and heat, lock-on warnings, enemy markers with edge arrows, the kill feed and the round strip.
 
-## Where it stands (2026-12-04)
+## Where it stands (2026-12-13)
+
+The [Toybox Takeover Flight Pass](../../future/update-one/README.md) is isolated in the Update 1 worktree. Its [Play checks](../playtests/2026-12-13-flight-pass.md) cover the animated scene and local checkout. The beta menu below is unchanged.
+
 **Phones and the desk (2026-12-04, Alan's phone-view notes; seen in Claude's Play on iPhone 16 Pro Max / 17 Pro and 1080p):**
 the desk's Repair / Fresh plane / Full refold / Customize sit at the bottom right, Customize level with LAUNCH (PC too,
 `DeskHangar` `rightUsed`); on a phone the friends tag sits above Repair (`FriendsTag`), the four left strips are 420 x 112

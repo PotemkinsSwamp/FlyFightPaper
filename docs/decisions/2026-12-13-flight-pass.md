@@ -9,6 +9,8 @@ Alan chose a Golden Star chest instead of the 500 Paper on Premium Stage 48. Kee
 
 Alan chose two independent offers. Premium grants its row through the current stage immediately without advancing the pilot. The repeatable +10 Stages advances only the tracks owned. No Premium bundle or separate Finish button. Raise the price as the stages get more valuable. Use a separate seasonal backdrop, the game's crayon lettering and layered paper art, a single scrollable track and no test controls in the player view.
 
+Alan picked Toybox Takeover for the first season. Combine Block Town's train and railway with Plush Parade's toy chest. Use the game's ordinary menu plane in the sky. The background needs independent cutouts for motion. The [worksheet](../../future/update-one/FlightPass.html) lists the themed working names in the same stage slots.
+
 ## Why
 A distinct stage count avoids confusion with the permanent pilot progression. Fewer plane designs make room for other forms of expression. Premium can complete an optional look without gating the free plane.
 

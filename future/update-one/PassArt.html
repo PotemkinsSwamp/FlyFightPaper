@@ -1,14 +1,13 @@
 <!doctype html>
-<meta charset="utf-8"><title>After the Bell | cut paper workshop</title>
+<meta charset="utf-8"><title>Toybox Takeover | cut paper workshop</title>
 <style>*{margin:0}canvas{display:block}</style><canvas></canvas>
 <script>
 // Individual layers for the local Flight Pass. All photographs and cutouts
 // are the game's existing art, drawn here at their original aspect ratios.
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
 const art={},assets={
- paper:'shop/ready/item-square',plane:'mainmenu/ready/plane',star:'results/ready/gold-star',
- clock:'range/ready/town-clock',row:'range/ready/town-row-a',row2:'range/ready/town-row-c',
- bridge:'range/ready/town-twin',hedge:'range/ready/bushes',tape:'ingame/ready/tape-label',
+ paper:'shop/ready/item-square',star:'results/ready/gold-star',
+ tape:'ingame/ready/tape-label',
  grain:'playtime/raw/crayon-fill',sky:'shop/ready/card-boost-blue',gold:'shop/ready/card-pack-orange'
 }
 let seed=28
@@ -40,41 +39,6 @@ function fibers(power=16){
  for(let i=0;i<a.length;i+=4){if(!a[i+3])continue
  const n=(rand()+rand()+rand()-1.5)*power;for(let j=0;j<3;j++)a[i+j]+=n}
  ctx.putImageData(map,0,0)
-}
-function dusk(){
- start(3072,1080)
- const g=ctx.createLinearGradient(0,0,0,1080)
- for(const [k,c] of [[0,'#19345e'],[.26,'#435ca4'],[.51,'#a55d9d'],[.76,'#f58b6b'],[.96,'#ffcd6e']])g.addColorStop(k,c)
- ctx.fillStyle=g;ctx.fillRect(0,0,3072,1080)
- texture(.25)
- for(let i=0;i<145;i++){
-   const x=rand()*3072,y=rand()*560
-   if(i%9===0)image('star',x,y,23+rand()*25,rand()*38-19,3)
-   else disc(x,y,1+rand()*2.4,'#fff1b7cc')
- }
- ctx.save();shadow(14);disc(2695,188,119,'#ffe39e');ctx.restore()
- for(let i=0;i<13;i++){
-  let x=2610+rand()*160,y=112+rand()*150
-  if(Math.hypot(x-2695,y-188)<93)disc(x,y,4+rand()*14,'#e7b1635c')
- }
- const cloud='M0 70 Q-6 28 44 35 Q62 -21 115 12 Q164 -22 183 28 Q227 8 243 47 Q290 28 308 69 Q138 80 0 70Z'
- for(const [x,y,z,col] of [[-80,234,1.4,'#f8d2d9'],[288,342,1.2,'#e9c4d7'],[2490,266,1,'#ffe7cf'],[2820,170,1.4,'#f9d9ca'],[10,617,1.6,'#f9b88b'],[2400,581,1,'#fec79e'],[2777,475,1.55,'#ffe3be']]){
- ctx.save();ctx.translate(x,y);ctx.scale(z,z);fill(cloud,col,12);ctx.restore()}
- line('M-30 513 C248 581 473 256 299 309 C161 352 331 571 511 154','#ffe7b8',5,[12,18])
- line('M3140 644 C2866 598 2758 306 2949 352 C3047 388 2790 586 2654 417','#ffe7b8',5,[12,18])
- image('plane',371,68,186,-20,12)
- ctx.save();ctx.translate(5333,0);ctx.scale(-1,1);image('plane',2576,338,173,8,10);ctx.restore()
- for(let i=0;i<2;i++){
-  let x=0,y=806+i*84,p='M-5 1085 L-5 '+y
-  while(x<3100){let top=y-rand()*143,width=32+rand()*100
-   p+=' L'+x+' '+top+' h'+width+' V'+y;x+=width}
-  fill(p+' V1085Z',i?'#473664':'#986185',7)
- }
- image('clock',151,390,204,0,13)
- image('bridge',2667,595,503,0,13)
- for(let i=0;i<6;i++)image(i%2?'row2':'row',i*552-48,862,590,0,9)
- for(let i=0;i<4;i++)image('hedge',i*980-113,1006,1050,0,6)
- texture(.11);fibers(17)
 }
 function book(){
  start(1920,1080)
@@ -136,9 +100,17 @@ function ticket(paid){
  fibers(8)
 }
 async function draw(){
+ if(location.search==='?Toys'){
+  start(1024,1024)
+  const sheet=new Image()
+  sheet.src='toybox/Toys.png'
+  await sheet.decode()
+  ctx.drawImage(sheet,0,0,1024,1024)
+  return
+ }
  await Promise.all(Object.entries(assets).map(([k,url])=>new Promise((res,rej)=>{
  const a=art[k]=new Image();a.onload=res;a.onerror=rej;a.src='../../assets/ui/'+url+'.png'})))
- const name=location.search.slice(1);({Dusk:dusk,Book:book,Logo:logo,Free:()=>ticket(false),Plus:()=>ticket(true)})[name]()
+ const name=location.search.slice(1);({Book:book,Logo:logo,Free:()=>ticket(false),Plus:()=>ticket(true)})[name]()
 }
 draw()
 </script>

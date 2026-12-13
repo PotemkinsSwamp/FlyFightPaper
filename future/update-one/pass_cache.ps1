@@ -6,8 +6,16 @@ $cache=Join-Path (Split-Path -Parent $studio.Path) 'content\textures\firstfold_v
 $vault=(Resolve-Path "$PSScriptRoot\..\..\..\Vault").Path
 $sheet=([Uri](Resolve-Path "$PSScriptRoot\PassArt.html").Path).AbsoluteUri
 if (!$Clean) {New-Item -ItemType Directory -Force -Path $cache | Out-Null}
-foreach ($piece in 'Dusk','Book','Logo','Free','Plus') {
-    $size=@{Dusk='3072,1080';Book='1920,1080';Logo='1040,218';Free='470,428';Plus='470,428'}[$piece]
+foreach ($piece in 'Day','Chest','Castle','Train') {
+    $file=Join-Path $cache "Flight$piece.png"
+    if ($Clean) {
+        if(Test-Path -LiteralPath $file){Remove-Item -LiteralPath $file}
+    } else {
+        Copy-Item -LiteralPath "$PSScriptRoot\toybox\$piece.png" -Destination $file -Force
+    }
+}
+foreach ($piece in 'Toys','Book','Logo','Free','Plus') {
+    $size=@{Toys='1024,1024';Book='1920,1080';Logo='1040,218';Free='470,428';Plus='470,428'}[$piece]
     $file=Join-Path $cache "Flight$piece.png"
     if ($Clean) {
         if(Test-Path -LiteralPath $file){Remove-Item -LiteralPath $file}

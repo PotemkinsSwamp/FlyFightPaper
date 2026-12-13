@@ -76,11 +76,12 @@ return function()
         assert(v.stock.golden_star==1 and v.stock.sticker==4 and v.stock.paper==base.stock.paper+2)
         local count=0
         for _ in v.items do count+=1 end
-        assert(count==23 and v.items.bell_midnight_bell and v.items.bell_night_owl and v.items.bell_night_owl_trail)
+        assert(count==23 and v.items.toybox_cursed_plush and v.items.toybox_wind_up_rex and v.items.toybox_snap_attack)
         send("premium","already_premium")
         send({kind="trialPass",mode="next",rev=v.rev-1},"stale_pass")
         send("wear")
         assert(require(root.Trial.Achievements).worn(rec.Data)=="pass_ace")
+        assert(require(root.Trial.Achievements).title("pass_ace")=="Toybox Boss" and state().last=="Toybox Boss equipped")
         send("remove")
         send("usePaper")
         send("useXP")
