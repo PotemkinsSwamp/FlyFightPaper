@@ -219,8 +219,12 @@ function MissionsScreen.new(playerGui, api)
 	end
 	local function button(name, paper, x, y, w, lines, size, loud, callback)
 		local box, hit = piece(paper, x, y, w, nil, "ImageButton")
-		hit.Activated:Connect(callback)
-		PaperUI.tapArea(hit).Activated:Connect(callback)
+		if callback then
+			hit.Activated:Connect(callback)
+			PaperUI.tapArea(hit).Activated:Connect(callback)
+		else -- switched off: the same paper greyed, its words say why
+			hit.ImageColor3, hit.AutoButtonColor = Color3.fromRGB(175, 170, 165), false
+		end
 		local b = paper == "swapTab" and inset(box, 12, 15, 5) or inset(box, 12, 14)
 		for i, line in lines do
 			local step = (b[4] - b[2]) / #lines
@@ -266,10 +270,13 @@ function MissionsScreen.new(playerGui, api)
 				api.claim(list, index)
 			end)
 		else
-			local price = m and api.swapPrice(missions, list, index)
+			local price, why
+			if m then price, why = api.swapPrice(missions, list, index) end
 			if price then
 				button(name .. "Swap", "swapTab", x, y, w, { "Swap", price == 0 and "free" or (PaperUI.commas(price) .. " Paper") }, size, false,
 					function() api.swap(list, index) end)
+			elseif why == "swap_limit" then -- the swaps are used up: the tab stays, greyed, and says so (Alan's list 2026-12-12)
+				button(name .. "Swap", "swapTab", x, y, w, { "No swaps", list == "daily" and "left today" or "left this week" }, size, false)
 			end
 		end
 	end

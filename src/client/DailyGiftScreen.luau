@@ -162,6 +162,7 @@ function DailyGiftScreen.new(playerGui, api)
 	-- squashes as one. The scratch-out sits in a frame that clips it, so it can be drawn in from the top.
 	-- Claiming: the Claim button, or a tap on today's day itself (Alan 2026-12-02: players "click the thing that's moving").
 	local claiming = false
+	local say -- (made below, with the plate it writes on)
 	local function claim()
 		if claiming then return end
 		claiming = true
@@ -173,7 +174,9 @@ function DailyGiftScreen.new(playerGui, api)
 		hit.Name, hit.Text, hit.BackgroundTransparency, hit.ZIndex = "Tap", "", 1, 9
 		hit.Size, hit.Parent = UDim2.fromScale(1, 1), group
 		PaperUI.pressable(m, hit)
-		hit.Activated:Connect(function() if m.ready then claim() else m.shakeAt = os.clock() end end)
+		-- A day that can't be opened shakes and says why (Alan's list 2026-12-12, "greyed buttons say why"): m.why,
+		-- set with m.ready below, shows on the "Every day's gift" plate for two and a half seconds (say).
+		hit.Activated:Connect(function() if m.ready then claim() else m.shakeAt = os.clock(); if m.why then say(m.why) end end end)
 	end
 	local days, order = {}, {}
 	local function scratchFrame(group, d, cx, cy, w, h)
@@ -278,7 +281,14 @@ function DailyGiftScreen.new(playerGui, api)
 	-- The bottom line: what coming back leads to, and Claim between.
 	local LEFT_NOTE, RIGHT_NOTE = 468, 1392 -- the long torn strips either side of Claim
 	shadow(plate("torn4", sheet, LEFT_NOTE, 963, 68), nil, 3)
-	ink(sheet, "Bigger", "Every day's gift is bigger than the last.", LEFT_NOTE, 963, 580, 39)
+	local BIGGER = "Every day's gift is bigger than the last."
+	local bigger = ink(sheet, "Bigger", BIGGER, LEFT_NOTE, 963, 580, 39)
+	local saidAt = 0
+	say = function(text)
+		local mine = os.clock()
+		saidAt, bigger.Text = mine, text
+		task.delay(2.5, function() if saidAt == mine then bigger.Text = BIGGER end end)
+	end
 	shadow(plate("torn5", sheet, RIGHT_NOTE, 963, 68), nil, 3)
 	local toGo = ink(sheet, "ToGo", "", RIGHT_NOTE, 963, 580, 39)
 	local claimButton = piece("claim", sheet, 927 - 150, 958 - 58, 300, 116, "ImageButton")
@@ -374,6 +384,7 @@ function DailyGiftScreen.new(playerGui, api)
 				entry.scratch.Visible = done
 			end
 			entry.m.ready = d == day and not opened and not saving
+			entry.m.why = done and "Already opened." or d > day and ("Come back on day " .. d .. ".") or nil
 		end
 		local todayEntry = days[day]
 		local spot = todayEntry.m.rest

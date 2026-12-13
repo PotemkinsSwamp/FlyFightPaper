@@ -170,6 +170,20 @@ strip on every screen, filling top down (newest at the bottom) and fading oldest
 screens. Match tip on a touch screen: tap the note (no Got it button).
 
 ## Rules
+**A button that can't be used says why** (the small-things list, item 9, Alan's go 2026-12-12). Built that day, each
+reusing words or paper the screen already has, **not yet run in Play or seen by Alan** (his Play was running):
+- Treasure Map: a stop not reached, a stop already taken and the chest not ready shake as before and the "Next stop"
+  line says why for 2.5 s ("Keep playing to reach this one.", "Already collected.", "Reach the last stop to open it.").
+- Gift Calendar: a day that isn't today shakes and the "Every day's gift" plate says "Come back on day N." or
+  "Already opened." for 2.5 s.
+- Mission Planner: when the swaps are used up the Swap tab stays, greyed, reading "No swaps left today" (or "this week").
+- Chests: with no earned chest the page's status line says "Earn chests from missions, gifts and the map."
+- Locked preset planes (desk photos and Hangar cubbies): "Unlocks at level N" in place of "Level N".
+- The free chest's "Join our group" strip reads "Checking..." while it waits for the chest (up to 20 s).
+Still to do from the same audit: words on the phone's FIRE and BOOST buttons ("Reloading", "Too hot", "Empty"); the
+rare refusals whose server words never show ("Pick one!" Take or Spin, the Gift Calendar's Claim, Settings not saved,
+Save & fly). On hold with the shop (Alan's go needed): "Get Paper" doing nothing, Emotes with a price and no Buy, the
+fold card's "Buy now", all only while the shop is not selling. Not audited: the Range board, the Training board.
 **Live standings (Alan 2026-11-06):** during a round, Tab (a tap on the score strip on a phone) opens and closes every
 pilot's Folds, Assists, Crashes and Pts on the Results pages, small at each side so the middle stays clear to fly. Each
 round starts with it closed. It reads the same round news as the score strip. On a phone (checked 2026-11-07, Device

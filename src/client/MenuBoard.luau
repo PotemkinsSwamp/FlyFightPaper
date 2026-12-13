@@ -138,15 +138,18 @@ function Board.new(playerGui, actions)
 	-- When the server's chest arrives (one more Paper chest in stock) the board opens it as a trail. A tap while one is
 	-- on its way does nothing; after 20 s with no chest a tap tries again.
 	local asked, paperStock = nil, 0 -- (asked: the Paper chests in stock at the tap)
+	local joinStrip
+	-- While it waits the strip says so (Alan's list 2026-12-12, "greyed buttons say why": taps did nothing, wordlessly).
+	local function waiting(on) joinStrip.Label.Text = on and "Checking..." or "Join our group" end
 	local function join()
 		if asked then return end
 		local before = paperStock
 		-- (the dev test skips Roblox's join box: Studio can't join, and its box hides from screenshots while it waits)
 		local dev = isStudio and workspace:GetAttribute("DevFreeChest")
 		if dev or InviteFriends.joinGroup() then
-			asked = before
+			asked = before;waiting(true)
 			if dev then Root.RoundAction:FireServer("groupJoined", true) end -- (what the join box's yes sends; true: Studio's again)
-			task.delay(20, function() if asked == before then asked = nil end end)
+			task.delay(20, function() if asked == before then asked = nil;waiting(false) end end)
 		end
 	end
 	local catch = Instance.new("TextButton") -- (taps on the chest, the rays and the plate)
@@ -154,7 +157,7 @@ function Board.new(playerGui, actions)
 	catch.Size, catch.Parent = UDim2.fromScale(1, 1), free
 	catch.Activated:Connect(join)
 	-- Drawn in this order: the strip and the plate, then the rays over them, the chest, the burst on top.
-	local joinStrip = button(free, "Join", Art.strip.green, "Join our group", 106, 31, 254, 80, 1, join, 38)
+	joinStrip = button(free, "Join", Art.strip.green, "Join our group", 106, 31, 254, 80, 1, join, 38)
 	-- The plate: one of the Gift Calendar's hand-torn plates, at its own shape (never stretched).
 	local torn = require(script.Parent.GiftCalendarLayout).pieces.torn4
 	local why = image(free, "Why", UIAssets.dailygift.sheets[torn.sheet], 4, 134, 46 * torn.w / torn.h, 46, -1)
@@ -325,7 +328,7 @@ function Board.new(playerGui, actions)
 		local stock = profile and profile.chests and profile.chests.stock or {}
 		paperStock = stock.paper or 0
 		if asked and paperStock > asked then -- the group's chest came: open it as a trail (ProfileView shows the prize)
-			asked = nil
+			asked = nil;waiting(false)
 			if isStudio then workspace:SetAttribute("DevFreeChest", nil) end
 			Root.RoundAction:FireServer("openChest", { chest = "trail_paper", opened = profile.chests.opened, source = "earned" })
 		end

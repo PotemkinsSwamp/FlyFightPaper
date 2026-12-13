@@ -81,7 +81,7 @@ function BuildShelf.new(parent, catalog, pick, width)
 				cubby = { x = x, view = view, name = name }
 				cubbies[i] = cubby
 			end
-			cubby.name.Text = build.locked and ("Level " .. build.locked) or build.name
+			cubby.name.Text = build.locked and ("Unlocks at level " .. build.locked) or build.name
 			cubby.view.ImageColor3 = build.locked and Color3.fromRGB(70, 70, 80) or Color3.new(1, 1, 1)
 			local key = HttpService:JSONEncode({ build.loadout, skin or "" })
 			if key ~= cubby.key then

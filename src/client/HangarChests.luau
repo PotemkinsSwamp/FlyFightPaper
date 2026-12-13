@@ -220,6 +220,8 @@ local function chestShelf(ctx, sheet)
 	else
 		notice = "Earn this chest through play."
 	end
+	-- No earned chest to open: the greyed button's reason (Alan's list 2026-12-12), unless the line has other news.
+	if not notice and count == 0 and not busy then notice = "Earn chests from missions, gifts and the map." end
 	if panel.retry then notice = game.Players.LocalPlayer:GetAttribute("MenuMessage") or "Still waiting. You can retry." end
 	if notice then
 		local line = center(ui.words(sheet, "Status", notice, 828, 837, 647, 69, 32))

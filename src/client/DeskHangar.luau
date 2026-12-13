@@ -275,7 +275,7 @@ function DeskHangar.new(playerGui, api)
 	local function showClasses()
 		for i, slot in classSlots do
 			local shut = locked(classes[i])
-			slot.tag.Text = shut and ("Level " .. classes[i].min_level) or classes[i].name
+			slot.tag.Text = shut and ("Unlocks at level " .. classes[i].min_level) or classes[i].name
 			slot.view.ImageColor3 = shut and Color3.fromRGB(70, 70, 80) or Color3.new(1, 1, 1)
 			if not slot.drawn then
 				slot.drawn = true

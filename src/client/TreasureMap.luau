@@ -169,9 +169,12 @@ function TreasureMap.new(playerGui, api)
 	-- screen goes, chosen or not.
 	local pick = PickOne.new(playerGui, { take = api.take, openChest = api.openChest })
 	local away = false
+	-- A tap that can't do anything says why (Alan's list 2026-12-12, "greyed buttons say why"): for two and a half
+	-- seconds the "Next stop" line gives the reason, then goes back (say, below; the line is made further down).
+	local say
 	local function pressChest()
 		if away then return end
-		if not chest.ready then chest.shakeAt = os.clock(); return end
+		if not chest.ready then chest.shakeAt = os.clock(); say("Reach the last stop to open it."); return end
 		away = true
 		local up = TweenService:Create(chest.gui, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 			{ Position = chest.rest - UDim2.fromOffset(0, 50) })
@@ -220,7 +223,10 @@ function TreasureMap.new(playerGui, api)
 		end
 		button.Activated:Connect(function()
 			if box == Rules.BOX_COUNT then return pressChest() end
-			if not stop.ready then stop.shakeAt = os.clock() end -- not reached yet, or taken already: a shake of the head
+			if not stop.ready then -- not reached yet, or taken already: a shake of the head and the reason
+				stop.shakeAt = os.clock()
+				say(stop.taken and "Already collected." or "Keep playing to reach this one.")
+			end
 			if not stop.taken then api.take(box) end -- (not reached: the server says "Keep playing to reach this one.")
 		end)
 		stops[box] = stop
@@ -236,6 +242,11 @@ function TreasureMap.new(playerGui, api)
 	local nextStop = ink("NextStop", "Next stop in 4:12", 1060, 104, 566, 56, 50, Enum.TextXAlignment.Right)
 	PaperUI.fitWords(nextStop, 566) -- (the longer "Open the treasure" line gets smaller to fit)
 	sizeWords({ nextStop }, { 412 })
+	local said, saidUntil = nil, 0
+	say = function(text)
+		said, saidUntil, nextStop.Text = text, os.clock() + 2.5, text
+		task.delay(2.55, function() if os.clock() >= saidUntil and cover.Visible then self.update(game.Players.LocalPlayer) end end)
+	end
 	-- Collect all (Alan 2026-11-28): every prize waiting, stamped one after another. The Missions' green Claim strip; it
 	-- shows only while something waits. The chest is not one of them (it asks for a choice). One word to the server,
 	-- which takes every stop reached: a take sent per stop ran into its click budget and some were dropped.
@@ -339,7 +350,7 @@ function TreasureMap.new(playerGui, api)
 		plane.Visible = earned < Rules.BOX_COUNT
 		draw()
 		local box, toGo = Rules.nextBox(chart)
-		nextStop.Text = box and ("Next stop in " .. clock(toGo)) or "Open the treasure to start a new map."
+		nextStop.Text = os.clock() < saidUntil and said or box and ("Next stop in " .. clock(toGo)) or "Open the treasure to start a new map."
 	end
 	function self.open() end
 	-- While the map shows: the stops pop on one after another, Start to the chest, then the trail catches up.
