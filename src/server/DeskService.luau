@@ -33,6 +33,7 @@ function Service:perform(p,action)
  local life=p.life
  if action=="fresh" then self.flight:destroy(p,{kind="fresh"},"fresh");return end
  if action=="refill" or action=="repair" then
+  p.model:SetAttribute("Service",action) -- which job, for the desk's greyed LAUNCH (client DeskHangar) and the plane's refold (RefoldShow)
   p.serviceBusy=true;p.model:SetAttribute("ServiceBusy",true)
   p.model:SetAttribute("Message",Lines.pick(action=="refill" and "refilling" or "repairing"))
   task.delay(action=="refill" and Config.refill_seconds or Config.repair_seconds,function()
@@ -53,6 +54,7 @@ function Service:perform(p,action)
   local intent=self.profiles.service:operationID()
   local loadout=self.flight.selectedLoadout and self.flight.selectedLoadout(p.player) or p.loadout
   if Builder.equal(loadout,p.loadout) then p.model:SetAttribute("Message","You already fly this one. Pick another, or Edit it first.");return end
+  p.model:SetAttribute("Service",action)
   p.serviceBusy=true;p.model:SetAttribute("ServiceBusy",true);p.model:SetAttribute("Message",Lines.pick("refolding"))
   local fence={nonce=profile.lease.nonce,generation=profile.generation,actorId=p.id,lifeId=tostring(life),matchId=p.identity.matchId,
    participationId=p.id,padId=p.padKey or tostring(p.seat),sessionGeneration=profile.generation}

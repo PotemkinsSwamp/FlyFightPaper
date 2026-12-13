@@ -100,6 +100,19 @@ This solves a 20%-of-restored-health wear rate without charging a full wear step
 and verify 0 <= health <= lifeMaximum <= H. At the floor, repair to the floor without further decay. Preview
 before accepting. Initial values supersede earlier illustrative 100→90 examples, which were not fixed math.
 
+**The plane shows a refold, and LAUNCH says why it waits** (roadmap item 11, backlog B12; Alan 2026-12-11: "because
+there's no visual indicator, it's hard to know"; his pick of option A 2026-12-12, built the same day, his look
+pending). While the desk is busy the server refuses LAUNCH, so the button is greyed and its word is the job: the
+plane's `Service` attribute ("refold" Folding..., "repair" Taping..., "refill" Refilling...) with `ServiceBusy`. During
+a refold the plane on the desk presses down flat into a cream sheet of paper (1 s), the sheet lies there until the
+server is done (the same 3 s), then the plane as it now is springs up out of the sheet (0.45 s) and LAUNCH is green
+again. Your screen only, on a copy; the real plane hides meanwhile. A refused refold (too little Paper) presses and
+springs back. Before your first launch a Hangar change still swaps the plane at once, with no wait and no show.
+Studio: Dev > Room > "Refold show (at your desk)" plays it on the plane you have, nothing changed or charged. Seen in
+Play 2026-12-12 through that button ([frames](../../.planning/item11-refold-strip.jpg)); not yet through a real
+refold after a flight. At the desk the note and LAUNCH cover the plane's lower half, so most of the pressing happens
+behind them.
+
 Full refold costs 120 Paper initially, takes three seconds, restores selected eligible build's original health
 and reserves, and can change loadout while preserving life/streak/protection allowance. Validate affordability,
 ownership and capacity before debit. Complete once per server-issued service transaction; a replay cannot
@@ -116,6 +129,7 @@ A free fresh plane ends the life/streak and respawns normally. Streak has no esc
 | `src/client/DeskPieces.luau` | Landing rings and runway lights |
 | `src/client/RoomLife.luau` | The kids at the desks are never still ([decision](../decisions/2026-12-08-room-liveliness.md)): on this screen, each frame, joints turned on top of the frozen sitting pose. Always on: breathing, head drift, a new posture every 6-12 s. On top: watching their own plane, looking around, fidgets (hand tap, foot swing, shrug, head scratch, chin on a hand), doodling and drawing on a sheet on the lap with a pencil in the hand (the drawing trail's pencil mesh, made jumbo; bodies whose arms can't reach the lap never draw), a fist pump when their plane folds someone and a slump when it is folded (pass 2, 2026-12-09). Studio: Dev > Room > Room life on/off, Show a move |
 | `src/client/ArmBend.luau` | A hand put on a point on any body (two-bone arm, after the animation's pose); shared by the winners' emotes and RoomLife |
+| `src/client/RefoldShow.luau` | The refold on your own screen: the plane's copy pressed flat into a sheet of paper and sprung back up; hides the real plane meanwhile |
 | `src/client/LaunchThrow.luau` | The launch throw on your own screen: the stand-in kid, the plane's copy, the hangar's doors, the camera; hides the real kid, plane and hangar meanwhile; skip and the Settings switch |
 | `src/shared/LaunchThrowMoves.luau` | The throw's moves as numbers: every joint's turn, the plane in the hand, the lens and its distance from the head, the thrown plane's path onto the real one |
 | `src/client/DeskTally.luau` | Carves each desk's tally marks (the desk's `TallyMarks` attribute: its player's marks, or a match bot's; kept by `FlightService`, bots' grown at a match's end in `RoundRuntime`) |

@@ -54,7 +54,7 @@ balance aside). Strike items here as they are done.
 8. ~~One short opening sound on every reward screen (H4)~~: done 2026-12-12, grown by Alan into an opening sound for everything that opens, by what it is made of ([sound](../systems/sound-and-effects.md); "it's good").
 9. ~~Buttons say why they're greyed out (G3)~~: done 2026-12-12. Six OK'd by Alan ("looks good to me"); the phone's FIRE and BOOST words and the rare refusals built the same day, shown to him in pictures, his answer "ok lets move on" (he tried Refuse next himself: "it works") ([menus](../systems/menus-and-hud.md), Rules).
 10. ~~Pop-ups pop in (G4)~~: done 2026-12-12 (Alan: "it looks good", "it does what it's supposed to"; applied to every dimmed pop-up: [menus](../systems/menus-and-hud.md), Rules).
-11. The plane shown changing after a Hangar change mid-match, so you can see when LAUNCH will work (B12; Alan 2026-12-11).
+11. The plane shown changing after a Hangar change mid-match, so you can see when LAUNCH will work (B12; Alan 2026-12-11). Built 2026-12-12 (his pick: it presses flat into a sheet and springs up; LAUNCH greyed with "Folding..."); his look pending ([desks](../systems/desks-and-service.md)).
 12. The kill feed marks your own rows: your fold, your death, your assist (B5).
 13. A check that a crash right after a hit always credits the hitter (B4).
 14. **Before beta, show the Prestige warning on Robux part purchases** (Alan, 2026-12-12). Claude, put it beside

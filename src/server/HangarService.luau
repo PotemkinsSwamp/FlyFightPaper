@@ -346,6 +346,15 @@ function Service:handle(player,action,value)
   self:enqueue(player,{kind="devCapsule",step=value},function() if self.onAnswer then self.onAnswer(player) end end) -- (the box at the desk comes and goes at once)
  elseif action=="devRefuse" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   self.refuse=player;player:SetAttribute("DevRefuse",true) -- (the attribute is for the Dev menu's "(set)")
+ elseif action=="devRefold" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
+  -- Studio only (Dev > Room > "Refold show"): the desk's 3 s refold on the plane as it is, nothing changed or charged,
+  -- to watch the plane press flat and spring up (client RefoldShow) without flying out and back first.
+  local p=self.flight.pilots[player]
+  if p and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then
+   p.serviceBusy=true;p.model:SetAttribute("Service","refold");p.model:SetAttribute("ServiceBusy",true)
+   p.model:SetAttribute("Message","Folding your new plane, crease by crease.")
+   task.delay(3,function() p.serviceBusy=false;if p.model.Parent then p.model:SetAttribute("Message","Refold done. (Dev: nothing changed.)");p.model:SetAttribute("ServiceBusy",false) end end)
+  end
  elseif action=="devMissionNextMatch" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   -- RoundRuntime reads and clears this at the player's next match end: that match finishes one daily mission.
   player:SetAttribute("DevMissionNextMatch",true)

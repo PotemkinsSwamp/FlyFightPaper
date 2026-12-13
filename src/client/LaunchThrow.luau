@@ -231,8 +231,9 @@ local function show(item, hidden)
 		if d:IsA("BasePart") or d:IsA("Decal") or d:IsA("Texture") then d.LocalTransparencyModifier = (hidden or d:GetAttribute("SkinHidden")) and 1 or 0
 		elseif d:IsA("BillboardGui") then d.Enabled = not hidden end
 	end
-	if item:IsA("BasePart") then item.LocalTransparencyModifier = hidden and 1 or 0 end
+	if item:IsA("BasePart") then item.LocalTransparencyModifier = hidden and 1 or 0 end -- (Throw.show below: RefoldShow hides the plane the same way)
 end
+Throw.show = show
 -- Does the line from `from` to `to` pass through this part's box (2 studs of room round it)?
 local function blocks(part, from, to)
 	local a, b = part.CFrame:PointToObjectSpace(from), part.CFrame:PointToObjectSpace(to)

@@ -86,6 +86,7 @@ require(script.Parent.RoomLife).start() -- the kids at the desks are never still
 -- LAUNCH (the desk's button or Enter) goes through the launch throw, which sends it on and plays over the takeoff.
 local Throw = require(script.Parent.LaunchThrow)
 Throw.start(function() return plane end, Camera.VIEW, require(script.Parent.Audio).play)
+require(script.Parent.RefoldShow).start(function() return plane end, require(script.Parent.Audio).play)
 HUD.start(function() return plane end, function(name,value)
  if name=="launch" then require(script.Parent.FirstVisit).launched();Throw.launch(function() action:FireServer("launch") end) else action:FireServer(name,value) end
 end)
