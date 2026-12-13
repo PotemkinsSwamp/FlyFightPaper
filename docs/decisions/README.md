@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-13 Flight Pass stages and finale](2026-12-13-flight-pass.md)
+
 - [2026-12-12 Long-term achievement rewards](2026-12-12-career-goals.md)
 
 - [2026-12-12 Prestige pacing, duplicate refunds and daily gifts](2026-12-12-prestige-economy.md)
