@@ -65,7 +65,7 @@ on what it is ... everything that opens something else should have a transitiona
   of three by ear, cut from 1.3 s to half a second because the page does not move as it opens ("either we need to
   animate the cart to come in or ... make the sound shorter, which I opt"; then "it's better now"). When the roll is
   done the TV clicks on by itself with the first card, Toy Pilot ("one clean transition, one clean opening";
-  `EmoteShop.luau`); **that not yet seen by him**.
+  `EmoteShop.luau`; Alan: "it's good").
 The menu pages get theirs in `Menu.show` (`MenuController.luau`, table `OPENS`); none on the way back from the Gift
 Calendar to the map. Also paper: the beta welcome, "What next?", the tally help note, the fold card; board: the
 pause clipboard. The moments with opening sounds of their own (the chests, "Pick one!", the backpack, a friend's
