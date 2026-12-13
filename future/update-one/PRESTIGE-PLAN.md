@@ -36,6 +36,8 @@ Each row adds to earlier rows. The vault represents the art with labeled mystery
 
 ### Proposed alternative for review
 
+Alan prefers the round frame of B and wants the layers of the original badge back. [Compare the original, flat and layered versions](../../future/update-one/frames/Layered.png). In the [interactive study](../../future/update-one/frames/ShapeStudy.html) choose B, Build a badge, to inspect the separate starburst, symbol and laurel cutouts. The [Phoenix breakdown](../../future/update-one/frames/PhoenixLayers.png) and [ten-step sample](../../future/update-one/frames/LayeredProgression.png) are proposals. Only Dart, Hawk and Phoenix have studies. No production art has changed.
+
 [Compare the shapes](../../future/update-one/frames/ShapeStudy.html) on Dart, Hawk and Phoenix. A [follows the original white edge](../../future/update-one/frames/Contour.png). B [fits the motifs to round paper](../../future/update-one/frames/Circles.png). Both try three steps per color in bronze, silver and gold. Reserve rainbow and the fourth star for Prestige 10, with two large stars in the middle flanked by two smaller stars. This removes platinum and decouples the halfway reward from the start of gold. Neither change is in Studio.
 
 ### Current Studio preview
