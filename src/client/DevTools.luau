@@ -140,7 +140,7 @@ function DevTools.menu(initialCategory)
 				roomMove = roomMove % #ROOM_MOVES + 1
 				player:SetAttribute("DevRoomMove", ROOM_MOVES[roomMove]); player:SetAttribute("DevRoomMoveAt", os.clock())
 			end, studio = true },
-			-- At your desk in a match: the 3 s refold on the plane you have (it presses flat, then springs up; RefoldShow).
+			-- At your desk in a match: the 3 s refold on the plane you have (pressed flat, folded into a dart, popped; RefoldShow).
 			{ "Refold show (at your desk)", function() round("devRefold") end, studio = true, close = true },
 		} },
 		{ "Account", {

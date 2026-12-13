@@ -2236,3 +2236,15 @@ Back to [HOME](../HOME.md)
   draw from it. Read the console after: a nil plane error there was mine and showed nowhere else.
 - **Do not change a server sentence to make it "new"** (a space on the end broke 15 tests that check the exact words).
   A screen that waits for an answer watches `MenuAnswer` (a count, then the words; `HangarService:message`).
+- **A shape nobody has drawn yet shows late (2026-12-13, the refold's pop).** A pattern skin swaps each piece for a
+  new mesh (`PlaneLooks.dressPart`, `CreateMeshPartAsync`). The real plane was hidden when the skin went on, so the
+  first thing to draw those meshes was the refold's copy: it showed three to nine frames late and half at a time.
+  The second pattern skin (same meshes) was fine. Fix: put the copy in the workspace early, tiny and behind
+  something, and move it in when wanted. Hidden (`LocalTransparencyModifier` 1) does not count as drawn.
+- **Check a test object is where the camera is before reading the film.** Three side-by-side probes at
+  `plane.Root.CFrame` showed nothing: the desk's safe time had run out and the plane's root was at the far end of
+  the runway. `Camera:WorldToViewportPoint` on the probe first.
+- **A thing that grows about its own middle at the desk is behind the note.** The small plane has to stand at the
+  sheet's height (the refold's `RAISED`) to be seen at all.
+- **Flat triangles are two WedgeParts** split at the foot of the triangle's height (`RefoldShow` `tri`): enough to
+  fold paper along any crease without a mesh or an upload.

@@ -1,7 +1,7 @@
 # The refold you can watch: every change at the desk folds, and how it should look
 
 **Decided:** 2026-12-12 and 2026-12-13 (Alan)
-**Status:** decided; the folding version is not built yet
+**Status:** decided; the folding version was built 2026-12-13 and waits for Alan's watch at his desk
 
 ## Decision
 - **Every change to the plane at your desk goes through a refold on screen**, never an instant swap: "It needs to go
@@ -36,6 +36,12 @@ quick folds.
   be instant (asked twice, not answered either way).
 - A change that leaves the plane looking the same plays nothing.
 - A new plane after a fold, and your first one, just appear.
+- Beat 2's first fold is a crease: the two halves lift into a V and open again, as a real dart is started. Folded
+  shut it would have hidden the next three folds.
+- A paid refold takes the desk 3 s, so its four folds are spaced out over them (each still a sixth of a second);
+  a skin or a swapped plane gets them back to back.
+- Beat 4 is a wash, not a hard edge: each piece's bare card fades off as the sweep passes it, nose to tail.
+- Sounds, not yet heard by anyone: the Fold It Up emote's paper flap on each fold, the gift's soft pop at the pop.
 
 ## Where
 Rules, what was seen in Play and the code: [desks and service](../systems/desks-and-service.md).
