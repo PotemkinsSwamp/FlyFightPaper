@@ -51,7 +51,7 @@ balance aside). Strike items here as they are done.
    day at the main menu; seen in Play 2026-12-12).
 6. ~~The report card that counts up (C1-C5)~~: dropped by Alan 2026-12-09 ("we don't need to show what the points added up to be").
 7. ~~Sound muffled while folded (H2)~~: done 2026-12-12 ([sound](../systems/sound-and-effects.md); Alan: "the muffle's good now").
-8. One short opening sound on every reward screen (H4): grown by Alan 2026-12-12 into an opening sound for everything that opens, by what it is made of (paper, board, the Emotes cart; [sound](../systems/sound-and-effects.md)); built, waits for his ear and his pick of the cart.
+8. One short opening sound on every reward screen (H4): grown by Alan 2026-12-12 into an opening sound for everything that opens, by what it is made of (paper, board, the Emotes cart; [sound](../systems/sound-and-effects.md)); built; Alan: "it overall sounds okay", cart picked and shortened, waits for his ear on the short cut.
 9. Buttons say why they're greyed out (G3).
 10. Pop-ups pop in (G4).
 11. The plane shown changing after a Hangar change mid-match, so you can see when LAUNCH will work (B12; Alan 2026-12-11).

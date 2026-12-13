@@ -175,13 +175,14 @@ local definitions={
  -- that opens something else should have a transitionary sound ... depending on what it is" (Audio.opened). A thing
  -- of paper opens with a page turned (his "sound 1": Pro Sound Effects "Scrapbook Open And Turn Pages 5"); a thing on a
  -- board with a quick knock and crinkle ("sound 3", it "sounds more like a board": "Bag Grab Quick 6"); the Emotes page
- -- with its TV rolled in, "something heavy on a cart being rolled on a tile floor": three to pick from by ear (Dev >
- -- Sound > Emotes cart sound), Pro Sound Effects "Shopping Cart Roll 11", "Shopping Cart Roll By 9" and "... By 7"
- -- (on linoleum). Each begins at its loud part and fades at its end, never cut off (measured in Play: the page turn
- -- peaks 78 at 0.8 s, the bag 39 at 0.1 s, the carts 43, 35 and 20 from 0.4, 0.6 and 1 s, against the coin ding's 185).
- -- Loudness: Claude's numbers from those peaks; Alan heard the first two and picked them.
+ -- with its TV rolled in, "something heavy on a cart being rolled on a tile floor": Alan's pick of three by ear, Pro
+ -- Sound Effects "Shopping Cart Roll By 7" (on linoleum), cut to half a second at its loudest ("you have this long
+ -- cart sound and it's just a still frame ... for everything else it works because it's a quick transitionary sound
+ -- ... make the sound shorter"; it was 1.3 s). Each begins at its loud part and fades at its end, never cut off
+ -- (measured in Play: the page turn peaks 78 at 0.8 s, the bag 39 at 0.1 s, the cart 20 at 1.6 s, against the coin
+ -- ding's 185). Loudness: Claude's numbers from those peaks; Alan heard them: "it overall sounds okay".
  pageOpen={9118835637,1,.8,.4,start=.75,soft={0,.12}},boardOpen={9113248978,1,1.5,.5,start=.05,soft={0,.12}},
- cartOpen1={9119092090,1,1.2,1.4,start=.35,soft={.05,.3}},cartOpen2={9119097056,1,1.5,1.3,start=.5,soft={.05,.3}},cartOpen3={9119096273,1,2.5,1.3,start=.9,soft={.05,.3}},
+ cartOpen={9119096273,1,2.5,.5,start=1.4,soft={.05,.15}},
  ggClap={9114772106,1,1.6,.9},napPop={9113263758,1.8,1.5,.3},napSnore={9113861981,1,1.4,2.2},fold={9125724963,1.4,1.4,.5},
 }
 -- Sounds with a position are heard from that spot in the room (3D: louder and on that side when it's near you);
@@ -207,10 +208,8 @@ end
 -- back after"). `who` names the moment: the music stays down until every moment that asked has let go.
 local quietBy={}
 function Audio.quiet(who,on) quietBy[who]=on or nil;Root:SetAttribute("MusicQuiet",next(quietBy)~=nil) end
--- Something opens: its sound by what it is made of. what = "paper" (the default), "board" or "cart" (the Emotes TV;
--- Audio.cartPick: which of the three, until Alan has picked).
-Audio.cartPick=1
-function Audio.opened(what) return Audio.play(what=="cart" and "cartOpen"..Audio.cartPick or what=="board" and "boardOpen" or "pageOpen") end
+-- Something opens: its sound by what it is made of. what = "paper" (the default), "board" or "cart" (the Emotes TV).
+function Audio.opened(what) return Audio.play(what=="cart" and "cartOpen" or what=="board" and "boardOpen" or "pageOpen") end
 function Audio.seconds(name) local definition=definitions[name];return definition and (definition[4] or .22) or 0 end -- how long `name` plays
 -- `group` (any table, optional): Audio.hush(group) stops its sounds early (the emote shop's TV, switched to another emote).
 function Audio.hush(group) for sound,token in busy do if token.group==group then sound:Stop() end end end

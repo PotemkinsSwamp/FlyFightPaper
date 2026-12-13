@@ -61,9 +61,9 @@ on what it is ... everything that opens something else should have a transitiona
   note; Settings too (Claude's call: lined paper).
 - **board** (a quick knock and crinkle, his "sound 3", which "sounds more like a board"): the Shop, the Hangar, the
   Training board; the Chests page too (Claude's call: it is the Hangar's shelf; Alan first said paper).
-- **cart** (the Emotes page: its TV rolled in, "something heavy on a cart being rolled on a tile floor"): three to pick
-  from by ear, Dev > Sound > **Emotes cart sound**; Studio keeps nothing, so Alan says which and the other two and
-  the row come out.
+- **cart** (the Emotes page: its TV rolled in, "something heavy on a cart being rolled on a tile floor"): Alan's pick
+  of three by ear, cut from 1.3 s to half a second because the page does not move as it opens ("either we need to
+  animate the cart to come in or ... make the sound shorter, which I opt"); **the short cut not yet heard by him**.
 The menu pages get theirs in `Menu.show` (`MenuController.luau`, table `OPENS`); none on the way back from the Gift
 Calendar to the map. Also paper: the beta welcome, "What next?", the tally help note, the fold card; board: the
 pause clipboard. The moments with opening sounds of their own (the chests, "Pick one!", the backpack, a friend's

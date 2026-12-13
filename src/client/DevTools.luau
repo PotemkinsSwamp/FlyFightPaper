@@ -190,13 +190,6 @@ function DevTools.menu(initialCategory)
 			-- press, heard on the next shot (Alan 2026-12-11). Studio keeps nothing: he reads the two numbers out, Claude
 			-- writes them into Audio.deep and these rows go.
 			deepRow("medium", "Medium guns"), deepRow("heavy", "Heavy guns"),
-			-- The Emotes page's opening sound, its TV rolled in on a cart (Alan 2026-12-12): a press steps to the next of
-			-- three and plays it; the one showing is what Emotes opens with. Studio keeps nothing: he says which.
-			{ function() return "Emotes cart sound: " .. require(script.Parent.Audio).cartPick .. " of 3" end, function()
-				local Audio = require(script.Parent.Audio)
-				Audio.cartPick = Audio.cartPick % 3 + 1
-				Audio.opened("cart")
-			end, studio = true },
 			-- The Noob Blade's ten gun sounds from the menu, no match (Alan 2026-12-11): each as if fire were held for a
 			-- second at the gun's own rate. The first row plays the gun it names, then names the next; the second plays
 			-- all ten in turn, the Pencil's rocket with its boom, and the oof last.
