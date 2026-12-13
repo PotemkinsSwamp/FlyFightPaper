@@ -36,7 +36,9 @@ Each row adds to earlier rows. The vault represents the art with labeled mystery
 
 ### Proposed alternative for review
 
-Alan prefers the round frame of B and the layers of the original rank. The starburst left distracting cream triangles against the rim. [Compare the two new backings](../../future/update-one/frames/Backings.png) and [see Phoenix up close](../../future/update-one/frames/PhoenixFit.png). Both fill the circle all the way to the rim. The second uses a raised paper cutout following the rank silhouette. [Its layers](../../future/update-one/frames/RaisedBadge.png) and [ten Prestige steps](../../future/update-one/frames/RaisedRanks.png) are proposals. In the [interactive study](../../future/update-one/frames/ShapeStudy.html), choose Build a raised badge to inspect individual layers. Only Dart, Hawk and Phoenix have studies. No production art has changed.
+Alan chose the raised cutout for a [ten-rank preview](../../future/update-one/frames/AllRanks.png). [Compare each rank with its original](../../future/update-one/frames/RankPairs.png) and [check all 100 combinations at small size](../../future/update-one/frames/SmallRanks.png). In the [interactive study](../../future/update-one/frames/ShapeStudy.html) select a Prestige, then click any rank for the layers. Check Falcon and Eagle in particular at feed size. These are browser concepts only, pending review before any game changes.
+
+The pointed backing left cream triangles against the rim. [Compare the two alternatives](../../future/update-one/frames/Backings.png) and [see Phoenix up close](../../future/update-one/frames/PhoenixFit.png). Option 2 fills the circle to the rim with colored paper and uses a raised cutout following the rank silhouette. See [its layers](../../future/update-one/frames/RaisedBadge.png) and [ten Prestige steps](../../future/update-one/frames/RaisedRanks.png).
 
 Earlier studies for reference include [the flat and pointed versions](../../future/update-one/frames/Layered.png), [the starburst layers](../../future/update-one/frames/PhoenixLayers.png) and [their progression](../../future/update-one/frames/LayeredProgression.png).
 

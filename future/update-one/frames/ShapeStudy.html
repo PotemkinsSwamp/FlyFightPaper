@@ -34,14 +34,32 @@ svg{display:block;overflow:visible}.large{filter:drop-shadow(0px 3px 1px #3e2016
 .grid.even{grid-template-columns:repeat(3,1fr)}.even .stamp{right:27px}
 .duo{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;height:975px}
 .duo .big{gap:18px}.duo h2{width:74%;height:86px}.mini{display:flex;align-items:center;gap:62px}
+.allRanks{display:grid;grid-template-columns:repeat(5,1fr);gap:22px 14px;grid-template-rows:repeat(2,366px) 143px}
+.allRanks button,.matrix button{border:0;background:transparent;border-radius:8px;padding:0}
+.allRanks button:hover:before{filter:sepia(.36) saturate(2.5)}
+.pilot{flex-direction:column;gap:12px;padding-top:17px!important}
+.pilot.pin:after{top:0;left:calc(50% - 17px)}
+.pilot h3{font-size:32px}
+.pilot span{display:flex;align-items:center;gap:8px}
+.sample{grid-column:1/-1;justify-content:space-evenly;padding:0 36px}
+.sample h3,.sample h4{font-size:30px}
+.pairs{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(5,188px);gap:10px 18px}
+.pairs .pilot{justify-content:space-evenly;flex-direction:row;padding:0 16px!important}
+.pairs .pilot h3{width:240px;font-size:34px}.pairs .pilot span{gap:38px}
+.pairs .pin:after{left:28px;top:16px;width:27px;height:27px}
+.matrix{display:grid;grid-template-columns:repeat(11,1fr);height:975px;place-items:center;padding:34px 42px}
+.matrix h4{font-size:21px}.matrix button{padding:6px 12px}.matrix button:hover{background:#ffe489}
 </style>
-<nav><label>Study <select id="page"><option value="fit">Compare backings</option><option value="close">Close-up</option><option value="stack">1 · Round paper progression</option><option value="cut">2 · Raised symbol progression</option><option value="paper">B · Before and after</option><option value="build">Build a raised badge</option><option value="steps">Previous · Build a badge</option><option value="layered">B · Layered progression</option><option value="compare">Compare shapes</option><option value="contour">A · All ten cutouts</option><option value="round">B · All ten circles</option></select></label>
+<nav><label>Study <select id="page"><option value="ranks">All ten ranks</option><option value="pairs">Original and raised</option><option value="matrix">All 100 combinations</option><option value="fit">Compare backings</option><option value="close">Close-up</option><option value="stack">1 · Round paper progression</option><option value="cut">2 · Raised symbol progression</option><option value="paper">B · Before and after</option><option value="build">Build a raised badge</option><option value="steps">Previous · Build a badge</option><option value="layered">B · Layered progression</option><option value="compare">Compare shapes</option><option value="contour">A · All ten cutouts</option><option value="round">B · All ten circles</option></select></label>
 <label id="pick">Prestige <select id="step"></select></label><label id="pilot">Rank <select id="rank"></select></label>
-<button id="scale">View at 100%</button></nav>
+<button id="back" hidden>Back to ranks</button><button id="scale">View at 100%</button></nav>
 <main id="board"></main>
 <script>
 const q=id=>document.getElementById(id), params=new URLSearchParams(location.search)
-const path='../../../assets/ui/', ranks=['Dart','Hawk','Phoenix'], colors=['Bronze','Silver','Gold','Rainbow']
+const path='../../../assets/ui/', ranks=['Dart','Hawk','Phoenix','Creased','Folded','Glider','Swift','Falcon','Eagle','Thunderbird'], colors=['Bronze','Silver','Gold','Rainbow']
+// Keep the three original studies addressable by their existing links.
+const order=[3,4,0,5,6,1,7,8,9,2], family=[0,1,2,3,3,0,1,4,4,2]
+const laurels=i=>[1,2,4].includes(family[i])
 const imgs=ranks.map(r=>path+'ranks/ready/'+r.toLowerCase()+'.png')
 const grad=[['#ca693a','#f4a060','#ab471e'],['#8995ae','#e1effe','#869cba'],['#ffd949','#ffec8a','#e99b10'],['#ff5985','#ff9156','#ffdd3d','#5ad7ac','#52c6ef','#9774ec','#ef76e2']]
 let uid=0
@@ -50,11 +68,59 @@ function halo(ref,r){
  for(let k=0;k<24;k++){let t=k*Math.PI/12;a+='<use href="#'+ref+'" x="'+(Math.cos(t)*r).toFixed(1)+'" y="'+(Math.sin(t)*r).toFixed(1)+'"/>'}
  return a
 }
+// Each additional motif follows its original 240-unit rank drawing.
+// Keep the symbol, the colored paper under it and the laurels independent.
+function rankSymbol(i){
+ const line=(d,fill='none',w=4.5)=>'<path d="'+d+'" fill="'+fill+'" stroke="#38221e" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'
+ const mirror=group=>group+'<g transform="translate(240 0) scale(-1 1)">'+group+'</g>'
+ const place=(centerY,cy,s,pieces)=>'<g transform="translate(200 '+cy+') scale('+s+') translate(-120 '+(-centerY)+')">'+pieces+'</g>'
+ switch(ranks[i]){
+ case 'Creased':
+   return place(121,175,1.19,line('M54 121 L121 54 189 120 121 187Z','#fff8eb')+
+     line('M89 156 L157 88 161 92 94 161Z','#dfcdbb',0)+line('M90 156 L158 89','none',4))
+ case 'Folded':
+   return place(122,173,1.03,line('M59 93 L120 59 181 93 185 184 120 153 55 184Z','#fff9e9')+
+     line('M120 61 L136 160 120 153Z','#cfbfb1',0)+line('M120 60 L120 153'))
+ case 'Glider':
+   return place(133,175,.896,line('M21 133 L46 108 98 105 120 73 142 105 194 108 219 133 144 156 120 196 96 156Z','#d9fb86')+
+     line('M96 156 L120 164 144 156 120 196Z','#99c548',3.8)+line('M120 74 L120 195','none',3.7))
+ case 'Swift':
+   return place(113,162,.931,line('M30 141 L101 74 120 45 139 74 210 141 134 114 153 184 120 143 88 184 107 114Z','#a3dcff')+
+     line('M120 45 L139 74 210 141 134 114 153 184 120 143Z','#81c6fa',0)+
+     line('M120 46 L139 74 210 141 134 114 153 184 120 143Z','none',4))
+ case 'Falcon': {
+   const wing=line('M113 156 Q70 123 67 116 L79 119 Q56 105 55 92 L72 102 Q52 80 45 52 Q88 74 112 115 L120 146Z','#d1abff',4)
+   const tail=line('M106 147 Q105 108 121 70 Q136 108 136 147Z','#c595ef',4)
+   const head=line('M101 156 Q102 140 119 138 Q136 139 137 155 L132 172 Q138 184 121 197 Q123 187 115 185 Q99 180 101 156Z','#d5b6ff',4)
+   return place(126,170,.864,mirror(wing)+tail+head+line('M111 160 L119 168 Q113 171 111 160Z','#3f211e',1.8))
+ }
+ case 'Eagle': {
+   const wing=line('M111 150 Q73 141 57 127 L72 126 Q50 116 46 101 L60 102 Q48 89 46 72 L63 80 Q50 63 47 47 L90 79 Q99 88 101 102 L120 132Z','#c89af8',4)
+   const tail=line('M115 132 L83 180 Q120 207 157 180 L125 132Z','#d5b0fa',4)+line('M120 145 L120 192 M112 146 L99 188 M128 146 L141 188','none',3.2)
+   const head=line('M98 111 Q105 88 115 76 L109 73 Q132 61 152 68 L160 74 163 86 Q153 76 145 90 Q136 100 141 122 L120 137Z','#d9b9ff',4)+line('M135 73 L144 72 Q138 79 135 73Z','#37201b',2)
+   return place(120,166,.85,tail+mirror(wing)+head)
+ }
+ case 'Thunderbird': {
+   const wing=line('M119 87 L35 77 51 96 44 96 58 114 54 114 72 125 120 128Z','#ffda42',4)+line('M49 96 L81 99 M57 113 L87 114','none',3)
+   const bolt=line('M92 155 L117 76 Q124 52 141 58 L147 65 Q132 65 132 79 L121 135 153 136 97 219 114 151Z','#ffd437',4)+line('M134 62 L138 62','#432415',2.6)
+   return place(137,179,.94,mirror(wing)+bolt)
+ }
+ }
+}
+function violetLaurels(){
+ const p='<g stroke="#38201c" stroke-width="3.5" stroke-linejoin="round" fill="#b57adb">'+
+ '<path d="M135 223 Q111 218 118 193 Q139 198 135 223Z"/>'+
+ '<path d="M151 238 Q130 225 140 205 Q158 217 151 238Z"/>'+
+ '<path d="M149 239 Q123 242 114 222 Q135 218 149 239Z"/>'+
+ '<path d="M177 246 Q153 263 133 244 Q150 228 177 246Z"/></g>'
+ return p+'<g transform="translate(400 0) scale(-1 1)">'+p+'</g>'
+}
 // B keeps the circular paper frame. Its center is a stack of independent cutouts.
 function paperParts(i,j,stage,mode){
  const spr=(u,v,w,h,x,y,d,e)=>'<svg style="overflow:hidden" x="'+x+'" y="'+y+'" width="'+d+'" height="'+e+'" viewBox="'+[u,v,w,h].join(' ')+'" preserveAspectRatio="none"><image href="rank-pieces.png" width="1254" height="1254"/></svg>'
- const color=['#116837','#183fb9','#b00932'][i],edge=['#0b4025','#162875','#7d1030'][i]
- const spikes=[5,8,14][i],cy=[177,167,166][i],radius=[102,99,98][i]
+ const f=family[i]
+ const color=['#116837','#183fb9','#b00932','#736f77','#742e9b'][f],edge=['#0b4025','#162875','#7d1030'][i]
+ const spikes=[5,8,14][i]||0,cy=[177,167,166][i],radius=[102,99,98][i]
  const points=Array.from({length:spikes*2},(_,k)=>{
     let a=k*Math.PI/spikes,r=radius*(k%2?[.54,.72,.773][i]:1)
     return (200+Math.sin(a)*r).toFixed(1)+','+(cy-Math.cos(a)*r*(i?.95:1)).toFixed(1)
@@ -69,15 +135,15 @@ function paperParts(i,j,stage,mode){
  part+=seat+'<g clip-path="url(#'+j+'disc)">'+paper+'<circle cx="200" cy="178" r="109" fill="none" stroke="#77402c" opacity=".23" stroke-width="9"/>'
     const dart='<g stroke="#3d231c" stroke-width="4" stroke-linejoin="round"><path d="M200 90 L153 234 L184 229 L200 260 L216 229 L247 234 Z" fill="#d8f88c"/><path d="M200 91 L184 229 L200 260 L216 229 Z" fill="#80b943"/><path d="M200 94 L200 256" fill="none"/><path d="M200 90 L216 229 L247 234 Z" fill="#b7e66c"/></g>'
  const original=mode==='layered'
- const motif=i===2?spr(69,4,513,706,130,83,140,185):i===1?
+ const motif=i>2?rankSymbol(i):i===2?spr(69,4,513,706,130,83,140,185):i===1?
     (original?spr(620,110,633,492,99,103,202,145):spr(620,110,633,492,108,107,184,137)):
     (original?dart:'<g transform="translate(200 0) scale(1.24 1) translate(-200 0)">'+dart+'</g>')
  if(mode!=='layered'){
    // The entire opening is colored. A round sheet or a die cut carries the motif.
-   const base=['#105332','#193c8b','#861433'][i]
-   const tinted=['#23824c','#2859bf','#bf2044'][i]
-   const bright=['#48ad68','#5789e5','#ef4f65'][i]
-   const ink=['#083824','#14235b','#630c25'][i]
+   const base=['#105332','#193c8b','#861433','#504d56','#54206d'][f]
+   const tinted=['#23824c','#2859bf','#bf2044','#96949e','#903daf'][f]
+   const bright=['#48ad68','#5789e5','#ef4f65','#d4ced4','#c175d9'][f]
+   const ink=['#083824','#14235b','#630c25','#362d34','#381142'][f]
    const circle=(r,y,c)=>'<circle cx="200" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
    const tint='<linearGradient id="'+j+'tone" x1=".25" y1="0" x2=".67" y2="1"><stop stop-color="'+bright+'"/><stop offset=".3" stop-color="'+tinted+'"/><stop offset="1" stop-color="'+color+'"/></linearGradient>'
    part+='<defs>'+tint+'</defs>'+circle(112,175,base)
@@ -97,9 +163,12 @@ function paperParts(i,j,stage,mode){
  }
  if(stage>=2){
     part+=depth(motif,5)
+    if(i>2){
+      part+='<defs><mask id="'+j+'grainMask" style="mask-type:alpha">'+motif+'</mask></defs><g mask="url(#'+j+'grainMask)"><rect x="88" y="63" width="224" height="224" filter="url(#'+j+'grain)" opacity=".18"/></g>'
+    }
  }
- if(stage>=3 && i){
-    const leaves=i===2?spr(16,808,250,298,110,190,61,66)+spr(342,808,250,298,229,190,61,66):
+ if(stage>=3 && laurels(i)){
+    const leaves=f===4?violetLaurels():f===2?spr(16,808,250,298,110,190,61,66)+spr(342,808,250,298,229,190,61,66):
       spr(650,818,259,294,111,191,61,65)+spr(975,818,259,294,228,191,61,65)
     part+=depth(leaves,3)
  }
@@ -138,12 +207,35 @@ function emblem(i,n,mode,width,stage=4){
  }
  return s+'<defs>'+defs+'</defs>'+layers+'</svg>'
 }
+let returnTo='ranks'
+q('back').onclick=()=>{q('page').value=returnTo; render()}
 function render(){
  const mode=q('page').value,n=+q('step').value,r=+q('rank').value,comp=mode==='compare',paper=mode==='paper',steps=mode==='steps'||mode==='build',parts=mode==='build'?'cut':'layered'
  const fitStudy=mode==='fit',close=mode==='close'
- q('pick').hidden=!(comp||paper||steps||fitStudy||close);q('pilot').hidden=comp||paper||fitStudy
+ const all=mode==='ranks'||mode==='pairs',matrix=mode==='matrix'
+ q('pick').hidden=!(all||comp||paper||steps||fitStudy||close);q('pilot').hidden=all||matrix||comp||paper||fitStudy
+ q('back').hidden=mode!=='build'
+ const legacy=['round','layered','contour','steps'].includes(mode)
+ for(const opt of q('rank').options)opt.hidden=legacy&&Number(opt.value)>2
+ if(legacy&&r>2){q('rank').value=2;return render()}
  let html='<header><h1>'+(comp?'Prestige '+n+'  /  '+colors[Math.floor((n-1)/3)]:mode==='stack'?'1   Round paper':mode==='cut'?'2   Raised cutout':mode==='layered'?'B   Layered ranks':mode==='round'?'B   Round ranks':'A   Cutout ranks')+'</h1><p>'+(comp?'Two ways to frame the same rank.<br>Small samples show a 24 px rank icon.':'Earn 1, 2, then 3 stars in bronze, silver and gold.<br>Prestige 10 gets a fourth star and a rainbow frame.')+'</p></header>'
- if(fitStudy||close){
+ if(all){
+   const pair=mode==='pairs'
+   html='<header><h1>'+(pair?'Rank comparison':'Raised paper ranks')+'</h1><p>Prestige '+n+'  /  '+colors[Math.floor((n-1)/3)]+'<br>'+(pair?'Original on the left, raised cutout on the right.':params.has('still')?'The same frame on all ten level badges.':'Pick a rank to inspect its paper layers.')+'</p></header>'
+   html+='<div class="allRanks '+(pair?'pairs':'')+'">'
+   for(const i of order){
+     const faces=(pair?emblem(i,0,'',128):'')+emblem(i,n,'cut',pair?184:240)
+     html+='<button class="card pin pilot" data-pilot="'+i+'" title="Inspect '+ranks[i]+'"><h3>'+ranks[i]+'</h3><span>'+faces+'</span></button>'
+   }
+   if(!pair) html+='<div class="card sample"><h3>Small size</h3>'+order.map(i=>emblem(i,n,'cut',42)).join('')+'<h4>24 px</h4></div>'
+ }else if(matrix){
+   html='<header><h1>Small badge check</h1><p>One rank per column. One Prestige per row.<br>Each rank symbol is shown at 24 px.</p></header><div class="matrix card"><h4>Prestige</h4>'
+   for(const i of order)html+='<h4>'+ranks[i]+'</h4>'
+   for(let level=1;level<=10;level++){
+     html+='<h4>'+level+'</h4>'
+     for(const i of order)html+='<button data-pilot="'+i+'" data-step="'+level+'" title="'+ranks[i]+', Prestige '+level+'">'+emblem(i,level,'cut',42)+'</button>'
+   }
+ }else if(fitStudy||close){
     const title=close?ranks[r]+'  /  Prestige '+n:'Paper backings'
     html='<header><h1>'+title+'</h1><p>'+(close?'The same rank and frame with two new paper backings.':'Prestige '+n+'  /  '+colors[Math.floor((n-1)/3)]+'<br>Small samples show the rank at 24 px.')+'</p></header>'
     if(close){
@@ -161,11 +253,11 @@ function render(){
     for(let m of ['round','layered']) html+='<div class="card pin">'+emblem(i,n,m,270)+'<div class="stamp">'+emblem(i,n,m,42)+'24 px</div></div>'
  }
  }else if(steps){
- const stages=r===0?['Paper frame','Green star','Folded dart','Prestige stars']:['Paper frame',r===2?'Red starburst':'Blue starburst',ranks[r],'Laurels','Prestige stars']
+ const stages=!laurels(r)?['Paper frame','Green star',ranks[r],'Prestige stars']:['Paper frame',r===2?'Red starburst':'Blue starburst',ranks[r],'Laurels','Prestige stars']
  if(mode==='build')stages[1]='Raised cutout'
  html='<header><h1>'+ranks[r]+'  /  Prestige '+n+'</h1><p>'+(params.has('still')?'From the paper frame to the final row of stars':'Choose a step to see how the paper pieces fit together.')+'</p></header><div class="studio"><div class="card pin big">'+emblem(r,n,parts,805)+'<h3>Finished badge</h3></div><div class="tray">'
  for(let k=0;k<stages.length;k++){
-   const id=(r===0&&k===3)?4:k
+   const id=(!laurels(r)&&k===3)?4:k
    html+='<button data-id="'+id+'" class="card layer" aria-pressed="'+(id===4)+'">'+emblem(r,n,parts,155,id)+'<h3>'+stages[k]+'</h3></button>'
  }
  html+='</div>'
@@ -180,14 +272,21 @@ function render(){
  for(let t=1;t<=10;t++)html+='<div class="prize pin '+(t===10?'special':'')+'"><h3>Prestige '+t+'</h3>'+emblem(r,t,mode,t===10?358:210)+'<h4>'+colors[Math.floor((t-1)/3)]+'</h4></div>'
  }
  q('board').innerHTML=html+'</div>'
+ for(const tile of document.querySelectorAll('[data-pilot]'))tile.onclick=()=>{
+   returnTo=mode
+   q('page').value='build'
+   q('rank').value=tile.dataset.pilot
+   if(tile.dataset.step)q('step').value=tile.dataset.step
+   render()
+ }
  if(steps) for(const b of document.querySelectorAll('.layer')) b.onclick=()=>{
    for(const other of document.querySelectorAll('.layer'))other.setAttribute('aria-pressed',String(b===other))
    document.querySelector('.big').innerHTML=emblem(r,n,parts,805,+b.dataset.id)+'<h3>'+b.querySelector('h3').textContent+'</h3>'
  }
 }
 for(let i=1;i<=10;i++)q('step').add(new Option(i,i))
-ranks.forEach((v,i)=>q('rank').add(new Option(v,i)))
-q('page').value=params.get('mode')||'fit';q('rank').value=params.get('rank')||'2';q('step').value=params.get('tier')||'10'
+order.forEach(i=>q('rank').add(new Option(ranks[i],i)))
+q('page').value=params.get('mode')||'ranks';q('rank').value=params.get('rank')||'2';q('step').value=params.get('tier')||'10'
 let fit=true;function resize(){q('board').style.zoom=fit?Math.min(1,innerWidth/1500):1}
 q('scale').onclick=()=>{fit=!fit;q('scale').textContent=fit?'View at 100%':'Fit to window';resize()}
 if(params.has('still'))document.querySelector('nav').style.display='none'
