@@ -1,0 +1,98 @@
+"""Connect only the combined preview to trusted flight and profile events."""
+def install(module, patch):
+    def edit(name,old,new):
+        patch(module(name),old,new)
+
+    rules='local Awards=require(game.ReplicatedStorage.FlyFightPaper.Trial.Achievements)\n'
+    for name in ('ProfileService','ProfileRuntime','FlightService'):
+        field=module(name)
+        field.text=rules+field.text
+
+    edit('ProfileService','local allowed={trialProgress=true',
+         'local allowed={trialFlight=true,trialTitle=true,trialProgress=true')
+    anchor='if self.mock and op.kind=="trialProgress" then return Benefits.apply(p,op) end'
+    edit('ProfileService',anchor,anchor+'''
+    if self.mock and op.kind=="trialTitle" then return Awards.equip(p,op.title) end
+    if self.mock and op.kind=="trialFlight" then
+        if op.event~="launches" and op.event~="landings" then return nil,"invalid_flight" end
+        return {type="FlightRecorded"}
+    end''')
+    edit('ProfileService','Benefits.advance(data)\n valid,validation=Schema.validate(data,self.catalog)',
+         '''Benefits.advance(data)
+ Awards.credit(data,op,result)
+ valid,validation=Schema.validate(data,self.catalog)''')
+    anchor='e.player:SetAttribute("Prestige",e.snapshot.prestige or 0)'
+    edit('ProfileRuntime',anchor,anchor+'\n e.player:SetAttribute("FlightTitle",Awards.worn(e.snapshot))')
+
+    # A tap can be refused. Count the transition out of takeoff, never the
+    # input event or an unfreeze after results. Landing counts after docking.
+    anchor='flight.onLaunch=function(player) self:firstMinutes(player,4) end'
+    edit('RoundRuntime',anchor,anchor+'''
+ flight.onMilestone=function(p,event)
+  local player=p.player
+  if player and not p.practice and not p.drill and self.joined[player] and not player:GetAttribute("DevAll")
+      and self.engine.phase=="ACTIVE" then
+   profiles:enqueue(player,{kind="trialFlight",event=event})
+  end
+ end''')
+    edit('FlightService','if not leg then p.takeoff=nil;self:fly(p);return end',
+         '''if not leg then
+  p.takeoff=nil
+  self:fly(p)
+  if self.onMilestone then self.onMilestone(p,"launches") end
+  return
+ end''')
+    anchor='if self.onLand then self.onLand(p) end'
+    edit('FlightService',anchor,'if self.onMilestone then self.onMilestone(p,"landings") end\n   '+anchor)
+    # Attach to the existing label so its hide and visibility rules still apply.
+    anchor='badge.Parent=text'
+    edit('FlightService',anchor,anchor+'''
+ if p.player then
+  local title=Instance.new("TextLabel")
+  title.Name="PilotTitle"
+  title.BackgroundTransparency=1
+  title.Size=UDim2.new(1,0,0,16)
+  title.AnchorPoint=Vector2.new(.5,0)
+  title.Position=UDim2.new(.5,-11,1,-3)
+  title.TextSize=13
+  title.Font=Enum.Font.GothamBold
+  title.TextColor3=Color3.fromRGB(255,231,145)
+  title.TextStrokeTransparency=.15
+  title.Parent=text
+  local function refresh()
+   title.Text=Awards.title(p.player:GetAttribute("FlightTitle"))
+   title.Visible=title.Text~=""
+  end
+  refresh()
+  local connection=p.player:GetAttributeChangedSignal("FlightTitle"):Connect(refresh)
+  title.Destroying:Once(function() connection:Disconnect() end)
+ end''')
+    edit('ProfileView','local tab,busy,message=1,false,nil',
+         'local tab,busy,message=1,false,nil\n    local seenTitles={}')
+    edit('ProfileView','for i,title in {"My profile","Level rewards","Prestige"} do',
+         '''local firstNew
+        local newGroups={}
+        if not game.Players.LocalPlayer:GetAttribute("DevAll") then
+            for i,row in require(root.Trial.Achievements).rows do
+                if state.awards.earned[row.id] and not seenTitles[row.id] then
+                    local group=math.ceil(i/3)
+                    firstNew=firstNew or group
+                    newGroups[group]=true
+                end
+            end
+        end
+        if tab==9 then
+            selected=selected or firstNew or 1
+            require(script.Parent.AwardBoard)(pageRoot,state.awards,selected,change,word,strip,note,newGroups,seenTitles,function(id)
+                if busy then return end
+                busy=true
+                local ok,data=pcall(request,"wear",state.rev,id)
+                busy=false
+                if ok and data then state=data end
+                draw()
+            end)
+            return
+        end
+        for i,title in {"My profile","Level rewards","Prestige","Achievements"} do''')
+    edit('ProfileView','({196,755,1310})[i],113,433,106,tab==i and "yellow" or "blue"',
+         '({164,565,966,1367})[i],113,389,106,tab==i and "yellow" or (i==4 and firstNew) and "green" or "blue"')

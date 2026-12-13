@@ -2,6 +2,7 @@
 local root=game.ReplicatedStorage.FlyFightPaper
 local P=require(root.Trial.Progress)
 local Ladder=require(root.Trial.Ladder)
+local Achievements=require(root.Trial.Achievements)
 local gifts=require(root.Trial.LevelGifts)
 local cfg=require(root.Generated.Economy)
 local E={}
@@ -31,6 +32,7 @@ function E.describe(p)
     local t=ledger(p) or ensure({xpMilli=p.xpMilli})
     local state=P.describe(extract(p,t))
     state.rev=t.revision
+    state.awards=Achievements.view(p)
     state.flight=true
     return state
 end

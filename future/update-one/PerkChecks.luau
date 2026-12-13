@@ -10,6 +10,7 @@ return function()
     local ladder=require(root.Trial.Ladder)
     local progress=require(root.Trial.Progress)
     local flight=require(root.Trial.FlightEconomy)
+    local awards=require(root.Trial.Achievements)
     local missions=require(root.Shared.Missions)
     local now=1728000000
     for n=0,10 do
@@ -48,6 +49,7 @@ return function()
         local f=apply({kind="finalBonus",basePaper=100,finalPaper=150,finalXP=200,multipliers={paper=1,xp=1}})
         assert(f.paperMilli==150000+1500*n and f.xpMilli==200000+4000*n,"final bonus")
         local s=flight.describe(holder.Data)
+        assert(s.awards.total==0,"XP is not an achievement")
         assert(s.slots==s.level-1 and s.levelPaper==s.slots*10)
         local price=holder.Data.paperMilli
         local gift=apply({kind="dailyGift",day=now//86400,played=true})
@@ -64,6 +66,21 @@ return function()
         local item=require(root.Shared.LooksRules).item(chest.skin)
         assert(duplicate.skin==chest.skin and duplicate.refund==math.floor(item.paper*perks.refund/100))
         assert(holder.Data.paperMilli==before+duplicate.refund*1000 and holder.Data.chests.stock.sticker==0)
+        local earned=awards.view(holder.Data)
+        assert(earned.earned.gift and earned.earned.box and earned.counts.chests==2 and earned.total==2)
+        apply({kind="trialTitle",title="landing"},"title_locked")
+        apply({kind="trialFlight",event="wins"},"invalid_flight")
+        for _=1,5 do apply({kind="trialFlight",event="launches"}) end
+        apply({kind="trialFlight",event="landings"})
+        apply({kind="statistics",deltas={wins=1,matches=1,eliminations=5}})
+        apply({kind="trialTitle",title="wings"})
+        assert(awards.worn(holder.Data)=="wings")
+        earned=awards.view(holder.Data)
+        assert(earned.counts.launches==5 and earned.counts.landings==1 and earned.total==8)
+        earned.earned.wings=nil
+        assert(awards.worn(holder.Data)=="wings","view mutated ownership")
+        apply({kind="trialTitle",title=""})
+        assert(awards.worn(holder.Data)=="")
         for i=1,6 do
             local want=({3,4,4,5,5,6,6,6,6,6,6})[n+1]
             apply({kind="preset",slot=i,name="Test "..i,loadout=catalog:starterLoadout()},i>want and "locked_loadout" or nil)
@@ -80,5 +97,15 @@ return function()
             assert(result.price==expected and holder.Data.paperMilli==balance-expected*1000 and holder.Data.missions.daily[1].action~=old)
         end
     end
+    local pilot={}
+    for _,row in awards.rows do assert(awards.title(row.id)==row.title) end
+    for _,kind in {"MissionClaimed","MissionClaimed","MissionClaimed","PlaytimeBoxTaken"} do
+        awards.credit(pilot,{}, {type=kind})
+    end
+    awards.credit(pilot,{mode="cap"},{type="TrialProgress"})
+    assert(awards.view(pilot).total==2)
+    awards.credit(pilot,{mode="hold"},{type="TrialProgress"})
+    for _=1,5 do awards.credit(pilot,{}, {type="ChestOpened"}) end
+    assert(awards.view(pilot).earned.graduate and awards.view(pilot).total==5)
     return true
 end

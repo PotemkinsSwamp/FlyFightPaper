@@ -13,12 +13,15 @@ return function(profiles,rounds)
         local p=profiles:view(player)
         if p then return rules.describe(p) end
     end
-    function ep.OnServerInvoke(player,verb,expected)
+    function ep.OnServerInvoke(player,verb,expected,title)
         local s=read(player)
         if not s then return nil end
         if verb=="read" or expected~=s.rev or active[player] then return s end
         if verb=="cancel" then pending[player]=nil return false end
-        if player:GetAttribute("InMatch") or player:GetAttribute("DevAll") then return s end
+        if player:GetAttribute("DevAll") then return s end
+        if verb=="wear" then
+            if typeof(title)~="string" or (title~="" and not s.awards.earned[title]) then return s end
+        elseif player:GetAttribute("InMatch") then return s end
         if verb=="arm" or verb=="armEarly" then
             if s.prestige>=P.max or (s.level<P.cap)~=(verb=="armEarly") then return false end
             pending[player]={start=os.clock(),rev=s.rev,rank=s.prestige,early=s.level<P.cap}
@@ -29,10 +32,11 @@ return function(profiles,rounds)
         if verb=="hold" then
             if not hold or hold.rev~=expected or hold.rank~=s.prestige or os.clock()-hold.start<2
                 or os.clock()-hold.start>8 then return s end
-        elseif verb~="cap" and verb~="round" then return s end
+        elseif verb~="cap" and verb~="round" and verb~="wear" then return s end
         active[player]=true
-        local op={kind="trialProgress",mode=verb,rev=s.rev,user=player.UserId,
+        local op={kind=verb=="wear" and "trialTitle" or "trialProgress",mode=verb,rev=s.rev,user=player.UserId,
             early=verb=="hold" and hold.early or false,rank=s.prestige}
+        if verb=="wear" then op.title=title end
         local done,ok=false,false
         local queued=profiles:enqueue(player,op,nil,function(success)
             done,ok=true,success

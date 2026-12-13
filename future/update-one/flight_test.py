@@ -49,7 +49,7 @@ folder=add(root,'Folder','Trial')
 for name in ('Ladder','Progress','Samples','Checks','RankSheet','LevelGifts'):
     add(folder,'ModuleScript',name,source(named(trial,name)).text)
 add(folder,'ModuleScript','FlightBadge',(HERE/'FlightBadge.luau').read_text())
-for name in ('PrestigeFrame','PrestigeBoard','ProfileView','BadgeShelf','Ceremony'):
+for name in ('PrestigeFrame','PrestigeBoard','ProfileView','BadgeShelf','Ceremony','AwardBoard'):
     add(client,'ModuleScript',name,(HERE/(name+'.luau')).read_text(encoding='utf8'))
 add(client,'ModuleScript','PracticeID',source(named(trial,'ProfileCard')).text)
 patch(module("ProfileView"),'require(script.Parent.ProfileCard)','require(script.Parent.PracticeID)')
@@ -86,8 +86,8 @@ patch(menu,' local pauseScreen=PauseScreen.new(gui.Parent,{',''' local pauseScre
 patch(menu,' function Menu.show(screen,fromDesk,page,slot,part)',''' function Menu.updateOne(tab)
   if not paper.updateOne then
    local preview=assert(Root.Trial:WaitForChild("Preview",12),"Practice checks failed")
-   paper.updateOne=require(script.Parent.ProfileView)(gui.Parent,function(verb,rev)
-    return preview:InvokeServer(verb,rev)
+   paper.updateOne=require(script.Parent.ProfileView)(gui.Parent,function(verb,rev,title)
+    return preview:InvokeServer(verb,rev,title)
    end,true,home)
    Menu.practice=paper.updateOne
   end
@@ -111,6 +111,9 @@ patch(card,'local rank = Ranks.name(at)','local rank = require(script.Parent.Bad
 patch(module("LevelBar"),'Ranks.set(badge, at, prestige)','Ranks.set(badge, at, prestige)\n        require(script.Parent.BadgeShelf).fit(badge,at,prestige)')
 from flight_perks import connect
 connect(module,patch,boot,root,named,source,add,HERE)
+add(folder,'ModuleScript','Achievements',(HERE/'Achievements.luau').read_text(encoding='utf8'))
+from flight_awards import install
+install(module,patch)
 # Preserve all of the room's binary properties and shared collision data.
 tmp=OUT.with_suffix('.building')
 doc.write(tmp,encoding='utf-8')
