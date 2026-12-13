@@ -23,7 +23,7 @@ Run a short Toybox Reunion alongside the then-current season. Put the six unship
 | Free 35 | Toy Shelf | G/H near the opening |
 | Premium 49 | Marble Mania | C including rolling marbles |
 
-Spring Loaded at Premium 30 is a possible event finale if launch effects move here. Decide separately. Use the throw release or runway exit, never both. Handle skipping, late viewers, simultaneous launches, reduced motion and existing paper particles. Test the lab eruption before promising a full-screen burst.
+Alan moved launch effects to Update 2. Spring Loaded, previously at Premium 30, is a possible event finale. The event itself remains a proposal. Use the throw release or runway exit, never both. Handle skipping, late viewers, simultaneous launches, reduced motion and existing paper particles. Test the lab eruption before promising a full-screen burst.
 
 ## Proposed retroactive grants
 

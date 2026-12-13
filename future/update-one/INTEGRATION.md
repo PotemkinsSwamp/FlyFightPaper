@@ -4,7 +4,7 @@
 
 ## Scope hold
 
-Desk and hangar customization is parked for Update 2. No desk fixtures, inspection controls or alternate launch cues belong in this build. The current reward tables are unchanged drafts. Resolve the [Toybox swaps](TOYBOX-PROPOSAL.md), six career displays and affected Prestige rewards before release. Do not sell or promise any of those entries.
+Desk and hangar customization and launch effects are parked for Update 2. No desk fixtures, inspection controls or alternate launch cues belong in this build. The current reward tables are unchanged drafts. Resolve the [Toybox swaps](TOYBOX-PROPOSAL.md), six career displays and affected Prestige rewards before release. Do not sell or promise any of those entries.
 
 ## Start a release rehearsal
 
