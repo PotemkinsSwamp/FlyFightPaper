@@ -65,11 +65,14 @@ on what it is ... everything that opens something else should have a transitiona
   from by ear, Dev > Sound > **Emotes cart sound**; Studio keeps nothing, so Alan says which and the other two and
   the row come out.
 The menu pages get theirs in `Menu.show` (`MenuController.luau`, table `OPENS`); none on the way back from the Gift
-Calendar to the map. The moments with opening sounds of their own (the chests, "Pick one!", the backpack, a friend's
-gift, the welcome chest, the first fold) are left as they are. Not yet given one: the pause clipboard, the profile
-card, the Range. All Pro Sound Effects, begun at their loud part and faded at the end, never cut off. Alan heard the
-paper and board sounds on the reward pages and picked them; **the rest not yet heard, and not yet run in Play** (his
-Play was running).
+Calendar to the map. Also paper: the beta welcome, "What next?", the tally help note, the fold card; board: the
+pause clipboard. The moments with opening sounds of their own (the chests, "Pick one!", the backpack, a friend's
+gift, the welcome chest, the first fold) are left as they are. Not yet given one: the Range, the "waiting for a desk"
+note. All Pro Sound Effects, begun at their loud part and faded at the end, never cut off.
+**The rule for every screen from now on** (Alan 2026-12-12): "if we add any more UI elements, there needs to be a
+transition sound for opening it. And if it does an animation to be closed, then also closing." A close that just
+vanishes has none. Today the one animated close is the Bring a friend note turning back: it plays the paper sound both
+ways. Alan heard the first set: "it overall sounds okay"; **the pop-ups added after that, and the cart, not yet heard**.
 **Sound is muffled while you are folded** (the small-things list, 2026-12-12): from your fold until you are back at your
 desk, in a match only (never in a lesson or over the winners), everything `Audio.luau` plays, the music too, loses all
 its high sound and most of its middle: the low thump of things, as if heard through a wall. All of its sounds play

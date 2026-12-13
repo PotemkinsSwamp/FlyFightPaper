@@ -48,6 +48,7 @@ function FoldOffer.new(playerGui)
 		if not item or item.free then return end
 		seen[part.id] = true
 		close()
+		require(script.Parent.Audio).opened("paper")
 		current, shownAt = part, os.clock()
 		local me = Players.LocalPlayer
 		local myLevel, paper = me:GetAttribute("Level") or 1, me:GetAttribute("Paper") or 0

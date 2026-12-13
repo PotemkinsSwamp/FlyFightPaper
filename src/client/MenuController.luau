@@ -212,11 +212,13 @@ render=function()
   if current and key=="home" and not Tutorial.arriving and not Unlock.playing() and not InviteWelcome.showing() and not GiftMoment.playing() then RewardNotice.offer(state.profile) end
  end
  -- Menu.pause: the Menu button's job, also for the Range's crosshair-as-cursor (RangeBoard).
- function Menu.pause() state.screen="home";overlay(true) end
+ -- The pause clipboard's opening sound: only when it really opens (in a match, with no menu up).
+ local function clipboard() if player:GetAttribute("InMatch") and not state.overlay then Audio.opened("board") end end
+ function Menu.pause() clipboard();state.screen="home";overlay(true) end
  local function escape()
   if state.under and state.screen=="home" then back()
   elseif state.overlay and state.screen=="hangar" then state.under,state.screen="hangar","home";render()
-  else state.screen="home";overlay(true) end
+  else clipboard();state.screen="home";overlay(true) end
  end
  -- (the Menu strip's own tap calls Menu.pause: on a phone its bigger Hit area takes the tap, and only the strip's
  -- callback hears that, Alan 2026-12-04: "it just gives feedback")

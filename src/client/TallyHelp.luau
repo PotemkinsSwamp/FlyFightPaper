@@ -155,6 +155,7 @@ function TallyHelp.new(playerGui)
 		note.Position = UDim2.fromOffset(x, y)
 		PaperUI.pointArrow(arrow, Vector2.new(x, (fLow.Y + fHigh.Y) / 2), fLow, fHigh, 1)
 		cover.Visible, dim.Enabled = true, true
+		require(script.Parent.Audio).opened("paper")
 		shade()
 		-- The mouse is free while it shows, even mid-flight, so Got it! can be clicked (Alan 2026-12-05); the plane holds
 		-- its fire meanwhile (the same switch as a menu over the game).

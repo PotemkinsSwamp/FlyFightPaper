@@ -173,6 +173,7 @@ end
 function BetaWelcome.show(playerGui, profile, done)
 	if showing then return end
 	showing = true
+	require(script.Parent.Audio).opened("paper")
 	local gui = Instance.new("ScreenGui")
 	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder = "BetaWelcome", true, false, 30
 	local dim = Instance.new("TextButton") -- (a button so taps behind it land nowhere)

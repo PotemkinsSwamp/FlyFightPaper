@@ -20,6 +20,7 @@ local ROWS = { -- picture, width, height (each strip's own shape), words, word s
 
 -- choices: hold(on): frees the mouse and pauses the controls (MenuController's); learn(), menu(): what those strips do.
 function WhatNext.show(choices)
+	require(script.Parent.Audio).opened("paper")
 	local gui = Instance.new("ScreenGui")
 	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder = "WhatNext", true, false, 8
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
