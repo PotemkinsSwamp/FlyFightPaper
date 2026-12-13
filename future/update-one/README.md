@@ -10,7 +10,7 @@ The profile uses sample data in both tests. The sample starts at level 9. My Pro
 
 ## What is isolated
 
-The standalone profile export is an independent place. There is no place loader, Studio sync, shop call, account save, badge, receipt handler, combat or live match code. It uses the player's Roblox display name and portrait on the sample ID. All numbers and purchase records are synthetic. The local server checks for Studio and place ID zero. Never publish this test place. Run it from the local file. The combined FlightTest retains the December lab game's menus, Studio mock profiles and local flight systems. The sample profile does not grant flight currency or items. Bots and audio are off.
+The standalone profile export is an independent place. There is no place loader, Studio sync, shop call, account save, badge, receipt handler, combat or live match code. It uses the player's Roblox display name and portrait on the sample ID. All numbers and purchase records are synthetic. The local server checks for Studio and place ID zero. Never publish this test place. Run it from the local file. The combined FlightTest retains the December lab game's menus, Studio mock profiles and local flight systems. The sample profile does not grant flight currency or items. The combined test has audio enabled for ceremony review. Bots remain off. The source lab stays muted.
 
 ## Rebuild
 

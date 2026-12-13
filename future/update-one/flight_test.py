@@ -1,5 +1,6 @@
 """Compose the offline Update 1 trial with an existing Room 14 FlightTest."""
 from pathlib import Path
+import base64
 import subprocess
 import sys
 from xml.etree import ElementTree as ET
@@ -14,6 +15,12 @@ subprocess.run([sys.executable,'-B',str(HERE/'build.py'),'--stage'],check=True)
 trial=ET.parse(WORK/'Vault'/'staged.rbxlx').getroot()
 doc=ET.parse(LAB/'ScienceLab-FlightTest.rbxlx')
 base=doc.getroot()
+# Unmute only this combined preview. The source lab and its no-bots setting stay intact.
+attrs=base.find('Item[@class="Workspace"]/Properties/BinaryString[@name="AttributesSerialize"]')
+flags=base64.b64decode(attrs.text)
+mute=b'\x07\x00\x00\x00DevMute\x03\x01'
+assert flags.count(mute)==1 and b'DevNoBots' in flags
+attrs.text=base64.b64encode((int.from_bytes(flags[:4],'little')-1).to_bytes(4,'little')+flags[4:].replace(mute,b'')).decode()
 def key(i):
     return i.findtext('Properties/string[@name="Name"]')
 def named(parent,name,kind=None):

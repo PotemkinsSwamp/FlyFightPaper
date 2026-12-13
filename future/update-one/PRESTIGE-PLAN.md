@@ -73,7 +73,7 @@ The curve needs 153,928 XP. At the project's assumed 1,190 XP per match it takes
 
 ## Ceremony
 
-[First reset](board/EarnedFirst.png), [halfway](board/EarnedFive.png) and [final](board/EarnedTen.png). The old level icon flips into the newly framed Creased badge. Paper confetti comes from each side. At five and ten, extra sheets and paper planes mark the milestones. Honor reduced motion. The audio cues are wired to the existing game audio and respect the lab mute. A reward preview never resets or grants anything. The real sample ceremony follows server confirmation only. The Secret and hangar transformations are still placeholders.
+[First reset](board/EarnedFirst.png), [halfway](board/EarnedFive.png) and [final](board/EarnedTen.png). The old level icon flips into the newly framed Creased badge. The badge slams into place with [a radial blast and two arcing showers](board/CeremonyBurst.png). Paper tumbles and fades over the center to reveal the bonuses. At five and ten, extra sheets and paper planes mark the milestones. Honor reduced motion. The audio cues are wired to the existing game audio and respect the effects setting. The combined test is unmuted. A reward preview never resets or grants anything. The real sample ceremony follows server confirmation only. The Secret and hangar transformations are still placeholders.
 
 ## What needs a decision later
 
