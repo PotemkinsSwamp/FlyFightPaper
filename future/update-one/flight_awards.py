@@ -3,6 +3,14 @@ def install(module, patch):
     def edit(name,old,new):
         patch(module(name),old,new)
 
+    # Capture the same immutable result as statistics. Do not depend on a
+    # missions payload, which the base server can drop independently.
+    edit('RoundRuntime','kind="statistics",trialPlace=row.place,deltas={matches=',
+         '''kind="statistics",trialPlace=row.place,
+    careerMatch=row.completion==true and not row.devFull and #r.result.participants>1,
+    careerFFA=r.mode=="FFA",careerAssists=row.assists or 0,careerStreak=row.bestStreak or 0,
+    deltas={matches=''')
+
     rules='local Awards=require(game.ReplicatedStorage.FlyFightPaper.Trial.Achievements)\n'
     for name in ('ProfileService','ProfileRuntime','FlightService'):
         field=module(name)

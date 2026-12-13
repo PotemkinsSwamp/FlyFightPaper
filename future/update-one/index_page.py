@@ -76,7 +76,7 @@ details{padding:13px;background:#fffdf6}summary{color:#085848;cursor:pointer;fon
     page+='<section id="frames"><h2>Ten rank badges</h2>'+image('BadgeShelf','Choose a badge in FlightTest')
     page+='<details><summary>Previous prototype before the raised badges</summary>'+image('FeedSize','Early badge shapes')+image('PhoneBoard','Earlier phone layout')+'</details>'
     page+=image('PrestigeReview','Reset review')+'</section>'
-    page+='<section id="titles"><h2>Pilot achievements</h2>'+image('PilotAwards','First Flight title earned')+read('ACHIEVEMENTS.md')+'</section>'
+    page+='<section id="titles"><h2>Pilot achievements</h2>'+image('PilotAwards','First Flight title earned')+image('CareerSkins','Career goals for three matching skin sets')+read('ACHIEVEMENTS.md')+'</section>'
     page+='<section id="hangar"><h2>What other pilots see</h2>'+read('HANGAR-PLAN.md')+'</section>'
     skins=read('COSMETICS.md')
     def link(m):

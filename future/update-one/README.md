@@ -2,7 +2,7 @@
 
 Use the [integration checklist](INTEGRATION.md) for the feature register, dependencies, release tests and rollback steps.
 
-Try [pilot achievements](ACHIEVEMENTS.md) in the combined export. Launch once in a match, then go to My profile > Achievements. Select Wear title on First Flight.
+Try [pilot achievements](ACHIEVEMENTS.md) in the combined export. Launch once in a match, then go to My profile > Achievements. Select Wear title on First Flight. Choose Career goals to compare the longer goals for display pieces, trails and matching skins.
 
 **Start with [the Prestige ladder](PRESTIGE-PLAN.md), [physical hangars and achievements](HANGAR-PLAN.md), and [the future skin list](COSMETICS.md).** The local StartHere.html combines these notes with [the board](board/PrestigeBoard.png) and the [badge frame sheet](board/BadgeShelf.png).
 

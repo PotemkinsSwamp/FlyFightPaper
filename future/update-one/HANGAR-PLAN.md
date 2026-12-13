@@ -2,6 +2,8 @@
 
 **Future work. Do not build the transformations, themes or decoration models during the board pass.** [Return to Prestige](PRESTIGE-PLAN.md).
 
+The [career goals board](ACHIEVEMENTS.md) now reserves six display pieces in the combined test. Its first four public pieces and two interior pieces are trial choices. The examples below still cover the larger future collection.
+
 ## The point
 
 Alan wants a player flying past a desk to notice what its owner achieved. The owner should enjoy showing off the space as much as seeing it themselves. A Prestige reward that only shows up in the owner's menu misses that purpose. The interior still deserves attention because the owner sees it before launching and every time they refold.

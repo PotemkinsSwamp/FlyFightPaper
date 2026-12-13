@@ -81,6 +81,31 @@ return function()
         assert(awards.worn(holder.Data)=="wings","view mutated ownership")
         apply({kind="trialTitle",title=""})
         assert(awards.worn(holder.Data)=="")
+        if n==0 then
+            -- Use separate Studio records. No shortcut is exposed to pilots.
+            local record=holder.Data.extensions.awards
+            record.counts.careerFolds=4985
+            record.counts.fifteenFolds=73
+            record.counts.careerMatches=999
+            record.counts.streakEight=149
+            local finish={kind="statistics",deltas={wins=1,matches=1,eliminations=15},
+                careerMatch=false,careerStreak=9,careerAssists=2,careerFFA=true}
+            apply(finish)
+            assert(awards.view(holder.Data).counts.careerFolds==4985,"solo or practice progress")
+            finish.careerMatch=true
+            apply(finish)
+            local first=awards.view(holder.Data)
+            assert(first.earned.nova_legend and first.reserved.skin_nova=="nova_legend")
+            assert(first.counts.ffaWins==1 and first.counts.careerAssists==2 and first.counts.careerMatches==1000)
+            assert(first.counts.careerFolds==5000 and not first.earned.ink_legend)
+            apply({kind="trialTitle",title="ink_legend"},"title_locked")
+            apply(finish)
+            local second=awards.view(holder.Data)
+            assert(second.earned.ink_legend and second.reserved.skin_ink=="ink_legend")
+            assert(second.counts.fifteenFolds==75 and second.counts.tenFolds==2)
+            apply({kind="trialTitle",title="ink_legend"})
+            assert(awards.worn(holder.Data)=="ink_legend" and not holder.Data.looks.owned.skin_ink)
+        end
         for i=1,6 do
             local want=({3,4,4,5,5,6,6,6,6,6,6})[n+1]
             apply({kind="preset",slot=i,name="Test "..i,loadout=catalog:starterLoadout()},i>want and "locked_loadout" or nil)
@@ -107,5 +132,25 @@ return function()
     awards.credit(pilot,{mode="hold"},{type="TrialProgress"})
     for _=1,5 do awards.credit(pilot,{}, {type="ChestOpened"}) end
     assert(awards.view(pilot).earned.graduate and awards.view(pilot).total==5)
+    assert(#awards.rows==24)
+    for _,row in awards.rows do
+        if not row.prize then continue end
+        local marks={[row.key]=row.goal-1}
+        if row.stat then marks[row.stat]=row.times end
+        assert(not awards.complete(row,marks),row.id)
+        marks[row.key]=row.goal
+        if row.stat then
+            marks[row.stat]-=1
+            assert(not awards.complete(row,marks),row.id)
+            marks[row.stat]+=1
+        end
+        local full={extensions={awards={counts=marks,earned={},wear=""}}}
+        awards.credit(full,{mode="hold"},{type="TrialProgress"})
+        assert(awards.view(full).reserved[row.prize]==row.id,row.id)
+        assert(awards.equip(full,row.id))
+        awards.credit(full,{mode="hold"},{type="TrialProgress"})
+        local after=awards.view(full)
+        assert(after.wear==row.id and after.counts[row.key]==row.goal and after.earned[row.id])
+    end
     return true
 end
