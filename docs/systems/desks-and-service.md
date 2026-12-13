@@ -124,7 +124,9 @@ nothing; and the sheet is a plain card-coloured slab (Plaster, 226/217/198), no 
 on, a shape skin (Dragon), a class picked before the first launch, the Dev button, and a skin changed while the
 menu flag was set by hand (nothing played until it cleared, then the old plane pressed and the new one rose); not a
 paid refold after a real flight, not a change made through the real Hangar screen, and not "Taping..." or
-"Refilling...". Alan's third look pending.
+"Refilling...". **Next (Alan 2026-12-13, beats agreed, not built):** the sheet folds itself into a dart in four
+quick folds, pops into the new plane, and the skin sweeps on
+([decision](../decisions/2026-12-13-refold-you-can-watch.md)).
 
 Full refold costs 120 Paper initially, takes three seconds, restores selected eligible build's original health
 and reserves, and can change loadout while preserving life/streak/protection allowance. Validate affordability,
