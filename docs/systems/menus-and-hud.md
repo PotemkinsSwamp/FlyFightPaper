@@ -171,7 +171,8 @@ screens. Match tip on a touch screen: tap the note (no Got it button).
 
 ## Rules
 **A button that can't be used says why** (the small-things list, item 9, Alan's go 2026-12-12). Built that day, each
-reusing words or paper the screen already has, **not yet run in Play or seen by Alan** (his Play was running):
+reusing words or paper the screen already has. Alan tapped through them in his own Play: "looks good to me" (Claude
+never ran them in a Play of its own; the used-up Swap is the one state he may not have reached):
 - Treasure Map: a stop not reached, a stop already taken and the chest not ready shake as before and the "Next stop"
   line says why for 2.5 s ("Keep playing to reach this one.", "Already collected.", "Reach the last stop to open it.").
 - Gift Calendar: a day that isn't today shakes and the "Every day's gift" plate says "Come back on day N." or
