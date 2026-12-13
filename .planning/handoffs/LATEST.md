@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [Prestige economy and ceremony](handoff-2026-12-12-2144-update-one-lane-prestige-economy.md). Local combined FlightTest only.
+
 START HERE for the [combined Room 14 and badge test](handoff-2026-12-12-2114-update-one-lane-combined-flight.md). Isolated UpdateOne-FlightTest.rbxlx.
 
 START HERE for the [construction paper frames](handoff-2026-12-12-1940-update-one-lane-paper-frames.md). Local Update 1 vault only.
