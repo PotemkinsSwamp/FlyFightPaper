@@ -1,16 +1,16 @@
 # Update 1 vault only
 
 ## Since Alan last checked
-- The [colored test desk](../docs/playtests/2026-12-13-desk-fit.md) is playable in separate local classroom and lab copies. Both use the same front shelf, adjusted C and double-sided score sign. The [placement study](../future/update-one/HANGAR-PLAN.md) includes a launch timeline.
+- [Desk customization](../future/update-two/README.md) is paused in Update 2. Both Update 1 copies use the ordinary desk again. Reward tables await review.
 - [Flight Pass is playable](../docs/playtests/2026-12-13-flight-pass.md) in the combined local test only. The [approved calendar and prizes](../docs/decisions/2026-12-13-flight-pass.md) include a Golden Star at Premium Stage 48. The animated Toybox Takeover scene is installed. Payments are simulated. The prize art is still pending.
 - The [integration checklist](../future/update-one/INTEGRATION.md) and [career goals](../docs/playtests/2026-12-12-career-goals.md) are in the vault.
 - [Prestige gameplay perks](../docs/playtests/2026-12-12-flight-perks.md) use one temporary flight account, including level gifts, chests, slots, missions, match bonuses, map progress and calendar changes. Keep the [four-month target](../docs/decisions/2026-12-12-prestige-economy.md) under review after beta.
-- StartHere.html in the sibling Vault folder combines the [ten-rank plan](../future/update-one/PRESTIGE-PLAN.md), [hangar collection](../future/update-one/HANGAR-PLAN.md), [future cosmetics](../future/update-one/COSMETICS.md) and screenshots.
+- StartHere.html in the sibling Vault folder combines the [ten-rank plan](../future/update-one/PRESTIGE-PLAN.md), [saved planes](../future/update-one/HANGAR-PLAN.md), [future cosmetics](../future/update-one/COSMETICS.md) and screenshots.
 - Open science-lab/FlightTest/UpdateOne-FlightTest.rbxlx for [the combined test](../docs/playtests/2026-12-12-combined-flight.md). Stop Play to clear the temporary pilot. Play flies in Room 14. The local rank art cache needs refreshing after a Studio update.
 - Claude's active beta roadmap has the purchase disclosure in section 1b, item 14. The beta and original map exports are unchanged.
 
 ## Waiting on Alan
-- Try V at the desk for views, T for the throw, Y for the direct roll and B in free flight to return. Press V three times and M twice to check a full sign from the flyby. Compare the purple G/H from the regular pilot seat.
+- Review the [Toybox replacement prizes](../future/update-one/TOYBOX-PROPOSAL.md) and whether launch effects should go with the status corner. No replacements have been approved.
 - [Toybox Takeover](../future/update-one/board/ToyboxStart.jpg) is saved. Check the red margin and drag halfway between cards. The notebook should settle on six whole stages. Drag the cards or use the wheel, try +10 Stages, then Buy Premium. No real purchases. Review the increasing prices and title styling.
 - Review the proposed 80,000 pass XP total. At five hours a week, seven matches per visit and three weeklies finish on day 37. Six matches and two weeklies stop at Stage 47. Check against beta data before settling the costs.
 - Compare the six decoration goals with the paired trail and skin requirements. The solo test has no opponents. The earlier [starter title checks](../docs/playtests/2026-12-12-pilot-achievements.md) still apply.

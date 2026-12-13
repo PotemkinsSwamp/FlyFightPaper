@@ -1,6 +1,6 @@
 # Prestige and the achievement board | Update 1 vault
 
-**Alan's direction, 12 December 2026.** Start here when the project resumes. Keep this work out of the current beta. [How to play the local prototype](README.md) · [Hangar and achievement plan](HANGAR-PLAN.md) · [Skin inventory](COSMETICS.md). The timing, contents and economy still need a pilot review. None of these rewards is on sale.
+**Alan's direction, 12 December 2026.** Start here when the project resumes. Keep this work out of the current beta. [How to play the local prototype](README.md) · [Saved plane capacity](HANGAR-PLAN.md) · [Skin inventory](COSMETICS.md). The timing, contents and economy still need a pilot review. None of these rewards is on sale.
 
 ## What the player should understand
 
@@ -9,6 +9,8 @@
 From My Profile, **Prestige** opens a dedicated school achievement board. A horizontal track alternates rewards above and below. Tap a numbered reward card or its unnumbered frame to inspect a locked reward. Keep the next goal visible, mark completed ranks, give 5 and 10 extra space and make the return to My Profile obvious. Tapping a preview never spends anything. A separate review step shows the current player's actual gains, retained items and resets before a two-second hold. At Prestige 10 the player finishes the last climb to level 50, with no eleventh reset.
 
 ## Reward ladder
+
+The rows below remain the old trial until the [scope review](TOYBOX-PROPOSAL.md). Do not commission desk or hangar models for Update 1.
 
 Each row adds to earlier rows. The vault represents the art with labeled mystery prizes. No cosmetic design, production entitlement or uploaded model is implied. Ranks 4 and 5 form a set. The hangar at 5 is a lasting change other people can see, giving the midpoint its own identity without putting the Mythical before the end stretch.
 
@@ -89,4 +91,4 @@ The curve needs 153,928 XP. At the project's assumed 1,190 XP per match it takes
 1. Show someone the board without narration. Ask them to find the next reward, the Secret and what happens to a paid part. Record what they misunderstand.
 2. Review all ten ranks on a phone and desktop. Try the full reset and return to level 5. Check the cap, account transitions, a late payout, an accidental tap and a canceled hold.
 3. Pick each earned reward and review repeat payouts with beta data. Test the prestige math and paid ownership migration in a disposable save. Get the reward art and models approved individually.
-4. Verify display distance and performance with other pilots using the [physical display checks](HANGAR-PLAN.md). Ship only after explicit integration approval.
+4. Verify display distance and performance with other pilots. Ship only after explicit integration approval.

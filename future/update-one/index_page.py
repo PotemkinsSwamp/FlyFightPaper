@@ -13,6 +13,7 @@ def build_index(here, out):
         def link(m):
             label,href=m.groups()
             if href in sections:href='#'+sections[href]
+            elif href=='TOYBOX-PROPOSAL.md':href='../FlyFightPaper/future/update-one/'+href
             elif href.startswith('board/'):href=Path(href).name
             elif href.startswith('../../'):href='../FlyFightPaper/'+href[6:]
             return f'<a href="{href}">{label}</a>'
@@ -67,7 +68,7 @@ details{padding:13px;background:#fffdf6}summary{color:#085848;cursor:pointer;fon
 @media(max-width:640px){.pair{grid-template-columns:1fr}body{font-size:16px}td,th{padding:9px}}
 </style><main><header>FIRST FOLD &nbsp; / &nbsp; UPDATE 1 &nbsp; / &nbsp; PRIVATE VAULT</header>
 <h1>Update 1 FlightTest</h1><p>Open <a href="../../science-lab/FlightTest/UpdateOne-FlightTest.rbxlx">the combined Studio preview</a> and press Play. Choose My profile to try Achievements, Rank badges or Prestige. Choose Play on the menu to fly in Room 14. The combined test uses one temporary pilot.</p>
-<nav><a href="#integration">Integration checklist</a><a href="#titles">Pilot titles</a><a href="#ladder">Ten rewards</a><a href="#frames">Badge frames</a><a href="#hangar">Hangars and achievements</a><a href="#skins">Sixteen skin ideas</a><a href="RewardPlan.html">Pace and rewards</a><a href="#rebuild">Rebuild</a></nav>"""
+<nav><a href="#integration">Integration checklist</a><a href="#titles">Pilot titles</a><a href="#ladder">Ten rewards</a><a href="#frames">Badge frames</a><a href="#hangar">Saved planes</a><a href="#skins">Sixteen skin ideas</a><a href="RewardPlan.html">Pace and rewards</a><a href="#rebuild">Rebuild</a></nav>"""
     page+=image('PrestigeBoard','Ten Prestige ranks on the school board')
     page+='<div class="pair">'+image('EarnedFive','Halfway celebration')+image('EarnedTen','Final reset')+'</div>'
     page+='<div class="pair">'+image('Prize5','Try a preview from a reward card')+image('ExamplesMax','Example payouts')+'</div>'
@@ -77,7 +78,7 @@ details{padding:13px;background:#fffdf6}summary{color:#085848;cursor:pointer;fon
     page+='<details><summary>Previous prototype before the raised badges</summary>'+image('FeedSize','Early badge shapes')+image('PhoneBoard','Earlier phone layout')+'</details>'
     page+=image('PrestigeReview','Reset review')+'</section>'
     page+='<section id="titles"><h2>Pilot achievements</h2>'+image('PilotAwards','First Flight title earned')+image('CareerSkins','Career goals for three matching skin sets')+read('ACHIEVEMENTS.md')+'</section>'
-    page+='<section id="hangar"><h2>What other pilots see</h2>'+read('HANGAR-PLAN.md')+'</section>'
+    page+='<section id="hangar"><h2>Saved plane capacity</h2>'+read('HANGAR-PLAN.md')+'</section>'
     skins=read('COSMETICS.md')
     def link(m):
         path,caption=m.groups()

@@ -147,8 +147,9 @@ patch(ui,'for _, gui in { layer, safe } do','''cover:GetPropertyChangedSignal("V
     for _, gui in { layer, safe } do''')
 from flight_pass import connect_pass
 connect_pass(HERE,module,patch,add,folder,client,boot)
-from desk_fit import install as install_desk_fit
-install_desk_fit(HERE,folder,client,source,named,module,patch,add)
+# Keep the regular desk, throw and flight controls on both maps.
+assert not any(key(i) in ('DeskFit','DeskFitKit') for i in base.iter('Item'))
+assert all('deskFitReturn' not in (p.text or '') for p in base.iter('ProtectedString'))
 # Preserve all of the room's binary properties and shared collision data.
 tmp=OUT.with_suffix('.building')
 doc.write(tmp,encoding='utf-8')

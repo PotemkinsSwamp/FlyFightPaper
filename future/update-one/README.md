@@ -1,12 +1,8 @@
 # Update 1 vault | pilot progress
 
-## My Desk fit test
-
-Use UpdateOne-Classroom-FlightTest.rbxlx for the original classroom or UpdateOne-FlightTest.rbxlx for Room 14. Press Play on the main menu. The purple G/H block is the combined left display. At your desk press **V** to cycle through overhead, runway, moving flyby, roof, left wall, right wall and back to the pilot. Press **M** in any inspection view for 13 marks, 20 marks or the real count. Samples affect only the sign and clear on return to the pilot. Reduced motion keeps the flyby still. The [inspector](board/TestDeskTop.jpg) shows both orange launch boxes at full size. The regular desk view keeps them hidden until the launch cue.
-
-**T** runs the character throw. **Y** takes off directly. Tap or press Space to skip during a throw. The normal Launch button follows Settings. In free flight, **B** puts a fresh plane at home for another test in a solo session. No preference changes are saved. See [the checks](../../docs/playtests/2026-12-13-desk-fit.md) and [measurements](HANGAR-PLAN.md).
-
 ## Flight Pass in the combined test
+
+The [Toybox replacement lineup](TOYBOX-PROPOSAL.md) is for review. Existing reward cards are unchanged. The colored fixtures and inspection keys have moved out of both Update 1 places.
 
 Open [Toybox Takeover](board/ToyboxStart.jpg) on the main menu or the in-match clipboard. Drag the reward cards sideways, turn the mouse wheel, swipe on touch screens or use the arrows. Both rows [fade into the ruled paper during scrolling](board/ToyboxScroll.jpg) and settle on six complete stages. Tap any card for details. How to earn takes you back to your stage. My prizes holds saved boosts and the title. Chests opens the regular shelf.
 
@@ -22,9 +18,9 @@ The [roadmap](../../docs/plan/BETA-ROADMAP.md) sets the timing. The proposed pas
 
 Use the [integration checklist](INTEGRATION.md) for the feature register, dependencies, release tests and rollback steps.
 
-Try [pilot achievements](ACHIEVEMENTS.md) in the combined export. Launch once in a match, then go to My profile > Achievements. Select Wear title on First Flight. Choose Career goals to compare the longer goals for display pieces, trails and matching skins.
+Try [pilot achievements](ACHIEVEMENTS.md) in the combined export. Launch once in a match, then go to My profile > Achievements. Select Wear title on First Flight. Choose Career goals to compare the longer goals for titles, trails and matching skins.
 
-**Start with [the Prestige ladder](PRESTIGE-PLAN.md), [physical hangars and achievements](HANGAR-PLAN.md), and [the future skin list](COSMETICS.md).** The local StartHere.html combines these notes with [the board](board/PrestigeBoard.png) and the [badge frame sheet](board/BadgeShelf.png).
+**Start with [the Prestige ladder](PRESTIGE-PLAN.md), [saved plane capacity](HANGAR-PLAN.md), and [the future skin list](COSMETICS.md).** The local StartHere.html combines these notes with [the board](board/PrestigeBoard.png) and the [badge frame sheet](board/BadgeShelf.png).
 
 ## Combined FlightTest
 

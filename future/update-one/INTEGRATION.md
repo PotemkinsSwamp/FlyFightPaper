@@ -2,9 +2,9 @@
 
 **Vault only. No feature has release approval.** The playable files are test copies of an older build. Keep the current game as the base. Transfer one reviewed feature at a time. Never upload the combined test as First Fold.
 
-## Omit the desk inspection rig
+## Scope hold
 
-Keep desk_fit.py, DeskFit.luau, DeskFitKit, the launch override, the release marker and the deskFitReturn action in the local preview only. The two-faced tally display is currently a local visibility test. For release use the replicated desk count on every occupied desk, remove samples, test both directions with two clients and reserve the sign base and both sizes of carving. Never transfer the test keys or instant replacement to a playable release. See the [desk fit results](../../docs/playtests/2026-12-13-desk-fit.md).
+Desk and hangar customization is parked for Update 2. No desk fixtures, inspection controls or alternate launch cues belong in this build. The current reward tables are unchanged drafts. Resolve the [Toybox swaps](TOYBOX-PROPOSAL.md), six career displays and affected Prestige rewards before release. Do not sell or promise any of those entries.
 
 ## Start a release rehearsal
 
@@ -23,13 +23,13 @@ A checked box means verified in a separate release rehearsal, including the test
 | [ ] Rank frames | RankSheet, PrestigeFrame and existing rank symbols. | Replace Studio-local sheets with approved assets. Check all ranks at fold feed, plane and ID sizes. Remove gallery overrides. |
 | [ ] Prestige | Progress, Ladder, review, ceremony and server transaction. | Audit prior purchases, disclosures and pending refolds. Verify free return at level, canceled holds, replay, cap and reconnect. No paid reset without a separate decision. |
 | [ ] Level gifts and perks | LevelGifts and FlightEconomy. Preserve the per-climb cursor, chest stock, saved slots, timers and receipt history. | Rehearse all XP sources, repeated save requests and stale servers. Run [reward checks](../../docs/playtests/2026-12-12-flight-perks.md) and review the [balance thresholds](PRESTIGE-PLAN.md). |
-| [ ] Achievements | [Pilot achievements](ACHIEVEMENTS.md), earned IDs, 12 reserved cosmetic keys and one equipped title. Depends on real flight, match and reward transactions. | Settle targets, ownership grants by ID and backfill rules. Keep awards through Prestige. Verify one grant, no client awards, reconnect, respawn, late joins and title visibility. |
-| [ ] Hangars and prize art | [Collection rules](HANGAR-PLAN.md) and [art list](COSMETICS.md) only. | Approve art and IDs. Check ownership, public visibility, desk swaps, cleanup and flight clearance. No mystery prizes as final rewards. |
+| [ ] Achievements | [Pilot achievements](ACHIEVEMENTS.md), earned IDs, 12 draft cosmetic keys and one equipped title. Depends on real flight, match and reward transactions. | Settle targets, ownership grants by ID and backfill rules. Keep awards through Prestige. Verify one grant, no client awards, reconnect, respawn, late joins and title visibility. |
+| [ ] Prize art | [Prestige art list](COSMETICS.md). | Approve art, ownership and IDs. No mystery prizes as final rewards. |
 | [ ] Season pass | [Local Flight Pass](README.md) tested with single-session records. Uses match results, mission completions, temporary inventory and a Studio clock. | Approve art, costs and calendar. Add a shared season ID, permanent grant history and cross-server receipt tests. Review paid random reward eligibility, disclosures and alternatives for the Golden Star chest before any sales. Test offline settlement, expiry, boost carryover and the next season. Remove every shortcut. |
 | [ ] Mastery | Planned. Needs approved progression rules and a separate record per item. | Decide scope, measure pace and verify Prestige retention. |
 | [ ] Events | Planned weekly and surprise events. | Define eligibility, schedules, warnings, payout IDs and a stop control. Check overlap, disconnect and late arrivals. |
 | [ ] Fold card and podium | Planned looks and emote links. Needs current catalog and ownership. | Check exact item previews, return path, unavailable items and owned items. Keep commerce simulated. |
-| [ ] Science Lab | Separate map preview. Earlier roadmap lists Update 2. Keep it optional. | Confirm release scope. Bring Arena, map settings, LabFog and LabEvents together. Switch desk, collision, pickup and weather logic by map. Check both maps, transitions, bot routes and performance. |
+| [ ] Science Lab | Plan for the lab and weather in Update 1. Includes the volcano eruption. | Confirm release scope. Bring Arena, map settings, LabFog and LabEvents together. Switch desk, collision, pickup and weather logic by map. Check both maps, transitions, bot routes and performance. |
 
 ## Final gates for every included row
 
