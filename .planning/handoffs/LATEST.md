@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [My Desk and launch clearance](handoff-2026-12-13-1544-update-one-lane-desk-measurements.md). Update 1 measurements only.
+
 START HERE for [Toybox Takeover and the animated train](handoff-2026-12-13-0232-update-one-lane-toybox-railway.md). Update 1 vault only.
 
 START HERE for [the Flight Pass player view](handoff-2026-12-13-0132-update-one-lane-pass-player-view.md). Update 1 vault only.
