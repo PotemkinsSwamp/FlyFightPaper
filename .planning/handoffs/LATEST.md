@@ -6,11 +6,11 @@
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-13-1430-beta-lane-items-12-14-built-shake-fixed.md)
+[Current beta handoff](handoff-2026-12-13-1636-beta-lane-buy-notes-and-chest-badge-done-fold-cam-buy-moment-next.md)
 
-START HERE: Items 12 and 13 are done and OK'd; item 14 (the layered note before Roblox's buy box on Robux parts: part price, early-access price, the Prestige words) is built and waits on Alan's look from the four real buttons and a phone size. The shake is fixed: Workspace physics stepping Fixed (240), wobble down to a fifth, under 1 ms a frame; Alan is saving and publishing it. Next: confirm his publish carried the setting, his item 14 look, then the Shark's fin. Holds: uploads, place saves, publish, any new mechanic or number, the shop, taking the screen while he is at the PC.
+START HERE: The buy notes are done and OK'd ("Not enough Paper" on layered paper; the Robux part buy note); the shop chest cards show their best prize on a layered red sticker (uploaded, OK'd); the Shark's fin stays. Next: Alan's pick A, the fold cam's gun card becomes the buy moment (bigger, a loud layered sticker, Buy now straight to the buy note): Codex looks first (Claude runs Codex), his pick, build from layers. Holds: uploads, place saves, publish, any new mechanic or number, the shop, taking the screen while he is at the PC.
 
-Previous: [handoff-2026-12-13-0101-beta-lane-item-11-done-printed-paper-refold-item-12-next.md](handoff-2026-12-13-0101-beta-lane-item-11-done-printed-paper-refold-item-12-next.md)
+Previous: [handoff-2026-12-13-1430-beta-lane-items-12-14-built-shake-fixed.md](handoff-2026-12-13-1430-beta-lane-items-12-14-built-shake-fixed.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 

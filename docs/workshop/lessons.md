@@ -2261,3 +2261,16 @@ Back to [HOME](../HOME.md)
 - **A Decal still shows on a part with Transparency 1**: hide the Decal too. And a picture first asked for when its
   sheet appears comes late (the sheet grew blank, then printed): `ContentProvider:PreloadAsync` on the Decal as soon
   as it is known, keep the thing drawn as a speck meanwhile, and wait for it.
+
+## Shop pieces, dev buttons and uploads (2026-12-13)
+- **`catalog.weapons` (and the other `Catalog` indexes) are not keyed by id:** iterate the values and use `w.id`. A dev
+  button that used the key as the id stopped with "attempt to index nil with 'min_level'" and did nothing at all; the
+  error shows only in the Play session's output, so read `get_console_output` before guessing.
+- **`tools/ui_pieces.py <screen> --upload` uploads EVERY piece in that folder without an `uploads/` record**, not only the
+  new one (the shop folder holds an unapproved `icon-streak-chain`). To upload only approved pieces, run
+  `tools/upload_texture.py <ready png> --creator 52064999 --name "FlyFightPaper <screen> <piece>" --output <record>` per
+  piece. Its plain prepare step also rewrites some already-uploaded `ready/` PNGs: `git checkout` them back.
+- **The Shop redraws only when the profile arrives** (a key of profile values): to see a change while it is open, fire
+  `RoundAction` "profile". A spinning `Art.rays` stretched wide sweeps over the next card; use "twist" (flicker in place).
+- **A piece from a concept is built from its layers even when small** (Alan, the chest badge): Codex draws each paper
+  layer alone on a see-through sheet; the game lays each on the one under it with its own soft shadow.
