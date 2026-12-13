@@ -32,14 +32,14 @@ table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.26}
 td,th{text-align:left;border-bottom:1px solid var(--rule);padding:9px 10px}
 th{background:var(--ink);color:white;font-size:14px;font-weight:600}tr:last-child td{border-bottom:0}
 tr.focus{background:#fff0cc;font-weight:700}tr.big{background:#ddf2e9;font-weight:700}
-.rewards{table-layout:fixed}.rewards th:nth-child(1){width:8%}.rewards th:nth-child(2){width:14%}.rewards th:nth-child(3){background:var(--teal);width:37%}.rewards th:nth-child(4){color:var(--ink);background:var(--gold)}
-.rewards td:nth-child(1){text-align:center;font-weight:800}.rewards td:nth-child(2){color:var(--muted)}.rewards td:nth-child(4){border-left:1px solid var(--rule)}
-.rewards td b{color:var(--teal)}.rewards td:nth-child(4) b{color:var(--rust)}
-.weeks{display:grid;grid-template-columns:repeat(var(--weeks,6),1fr);gap:5px;margin-top:10px}
+.rewards{table-layout:fixed}.rewards th:nth-child(1){width:8%}.rewards th:nth-child(2){width:13%}.rewards th:nth-child(3){width:11%}.rewards th:nth-child(4){background:var(--teal);width:33%}.rewards th:nth-child(5){color:var(--ink);background:var(--gold)}
+.rewards td:nth-child(1){text-align:center;font-weight:800}.rewards td:nth-child(2){color:var(--muted)}.rewards td:nth-child(5){border-left:1px solid var(--rule)}
+.rewards td b{color:var(--teal)}.rewards td:nth-child(5) b{color:var(--rust)}
+.weeks{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:10px}
 .week{padding:9px 2px;text-align:center;background:#e9eff3;color:var(--ink);font-size:12px;font-weight:600;border-radius:4px}.week b{display:block;font-size:19px}.done{background:var(--soft);color:var(--teal)}
 ol{padding-left:23px;margin:10px 0;color:var(--muted)}li{padding:3px 0 4px 4px}
 .one{font-size:18px}#catch{margin-top:7px}
-@media(max-width:720px){main{margin:0}nav{padding:12px}section{padding:20px 12px}.grid{grid-template-columns:repeat(2,1fr)}.weeks{grid-template-columns:repeat(4,1fr)}.hero{padding:18px}.hero svg{display:none}.hero p{max-width:100%}table{font-size:13px}th,td{padding:8px 4px}th{font-size:12px}.rewards td{overflow-wrap:anywhere}.rewards th:nth-child(2){width:16%}header,footer{font-size:10px}h2{font-size:30px}.scenarios{overflow-x:auto}.scenarios table{min-width:500px}}
+@media(max-width:720px){main{margin:0}nav{padding:12px}section{padding:20px 12px}.grid{grid-template-columns:repeat(2,1fr)}.weeks{grid-template-columns:repeat(3,1fr)}.hero{padding:18px}.hero svg{display:none}.hero p{max-width:100%}table{font-size:13px}th,td{padding:8px 4px}th{font-size:12px}.rewards td{overflow-wrap:anywhere}.rewards{min-width:645px}.rewardwrap{overflow-x:auto}header,footer{font-size:10px}h2{font-size:30px}.scenarios{overflow-x:auto}.scenarios table{min-width:500px}}
 @page{size:A4;margin:0}
 @media print{
 *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -61,21 +61,21 @@ p{margin:6px 0 10px}.hint{font-size:9.4pt}.one{font-size:11pt}.grid{margin:12px 
 .metric{padding:11px}.metric b{font-size:16pt}.metric small,.tag{font-size:8pt}
 .box{padding:11px 14px;margin:12px 0}
 td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
-.rewards td{height:30.8px;padding:4px 6px;font-size:9.8pt}
+.rewards td{height:30.8px;padding:4px 6px;font-size:9.5pt}
 .week{font-size:8.5pt}.week b{font-size:13pt}
 }
 #length a{padding:0;border:none;background:transparent;text-decoration:underline;text-underline-offset:2px}
 #length p{margin:8px 0 12px}#length table{margin-top:11px}
-@media print{#length td,#length th{padding:8px 7px}#length h3{margin:20px 0 6px}
+@media print{#length td,#length th{padding:6px 7px}#length h3{margin:12px 0 4px} #length p{margin:6px 0 8px}#length table{margin-top:8px} #length .box{padding:8px 13px}
 #pace .hero p{font-size:10pt}#pace .hero h1{font-size:34pt}#budget p{line-height:1.32}
 #pace .week b{font-size:12pt}
 }
 </style>
 <main>
-<nav><a href="#pace">Pacing</a><a href="#first">Stages 1 to 25</a><a href="#last">Stages 26 to 50</a><a href="#budget">Reward totals</a><a href="#length">Season length</a><button id="csv">Export CSV</button><button class="primary" onclick="window.print()">Print plan</button></nav>
+<nav><a href="#pace">Pacing</a><a href="#first">Stages 1 to 25</a><a href="#last">Stages 26 to 50</a><a href="#budget">Reward totals</a><a href="#length">Stage costs</a><button id="csv">Export CSV</button><button class="primary" onclick="window.print()">Print plan</button></nav>
 <section id="pace">
 <header><span>First Fold &nbsp; / &nbsp; Update 1 &nbsp; / &nbsp; Flight Pass</span><span>Proposal &nbsp; 13 Dec 2026</span></header>
-<div class="hero"><h1>After the Bell</h1><p><span id="season"></span> Only pass XP opens stages. Pilot level, XP boosts and Prestige have no effect. Premium adds a reward at each stage.</p>
+<div class="hero"><h1>After the Bell</h1><p><span id="season"></span> Both tracks use pass XP. Pilot level, boosts and Prestige have no effect.</p>
 <svg viewBox="0 0 210 140" aria-hidden="true">
 <circle cx="143" cy="65" r="54" fill="#ffcc67"/><path d="M0 125Q-5 35 60 48Q100 60 48 91Q20 108 34 76L118 53" fill="none" stroke="#a5d6cf" stroke-dasharray="6 5" stroke-width="2"/>
 <path fill="#fcf9ef" d="M58 36L199 20 106 100 98 61Z"/><path fill="#56b7af" d="M98 61L199 20 114 70 106 100Z"/><path fill="#22597a" d="M106 100L114 70 133 78Z"/><path fill="#daefed" d="M114 70L199 20 167 86Z"/>
@@ -83,11 +83,10 @@ td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
 <h3 class="screen">Try a play schedule</h3>
 <form id="form">
 <div class="row" style="margin-bottom:14px">
-<label>Season <select id="duration"><option value="4">4 weeks</option><option value="5">5 weeks</option><option value="6" selected>6 weeks</option><option value="7">7 weeks</option><option value="8">8 weeks</option></select></label>
-<label>Pass XP per stage <select id="step"><option>500</option><option>600</option><option selected>700</option><option>750</option><option>800</option><option>900</option><option>1000</option></select></label>
-<button type="button" id="previous">Original pace</button><button type="button" id="recommended">6-week proposal</button></div>
+<label>Pass progression <select id="curve"><option value="climb">Proposed climb · 80,000 XP</option><option value="easier">Lighter climb · 70,000 XP</option><option value="flat">Flat cost · 80,000 XP</option><option value="prior">Previous draft · 35,000 XP</option></select></label>
+<button type="button" id="recommended">Reset to the five-hour example</button></div>
 <div class="row"><label>Preset <select id="preset"></select></label>
-<label>Minutes per visit <input type="number" id="mins" min="9" max="240" value="30"></label>
+<label>Minutes per visit <input type="number" id="mins" min="9" max="240" value="60"></label>
 <label>Dailies per visit <select id="daily"></select></label>
 <label>Weeklies per week <select id="weekly"></select></label></div>
 <div class="row" id="dow"></div>
@@ -96,7 +95,7 @@ td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
 <div class="grid" id="stats" aria-live="polite"></div>
 <p id="summary" class="one"></p>
 <div id="weeks" class="weeks"></div>
-<p class="hint">Stages at the end of each week for both tracks. Day 1 is Monday. This schedule also sets the dates on pages 2 and 3.</p>
+<p class="hint">Day 1 is Monday. Stages close at the end of day 42. Days 43 to 49 are a break. The next pass starts on day 50.</p>
 <h3>How a player earns pass XP</h3>
 <table><thead><tr><th>Activity</th><th>Pass XP</th><th>When it counts</th></tr></thead><tbody>
 <tr><td>First completed match of the day</td><td><strong>600</strong></td><td>Includes the normal match award.</td></tr>
@@ -104,11 +103,11 @@ td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
 <tr><td>Daily mission</td><td><strong>250</strong></td><td>Each of the three regular cards.</td></tr>
 <tr><td>Weekly mission</td><td><strong>1,000</strong></td><td>Each of the three rotating cards.</td></tr>
 </tbody></table>
-<p class="hint"><strong id="rate"></strong> Extra XP carries over. The fixed weekly reward for completing 15 dailies keeps its normal chest. It adds no extra pass XP.</p>
+<p class="hint"><strong id="rate"></strong> Extra XP carries over. The 15-daily chest adds no pass XP.</p>
 <h3>Who finishes by day <span id="endDay"></span>?</h3>
 <div class="scenarios"><table><thead><tr><th>Schedule</th><th>Daily / weekly</th><th>XP per week</th><th>Result</th><th>Match time</th></tr></thead><tbody id="compare"></tbody></table></div>
 <p class="hint">Daily / weekly counts cards per visit and per week. Hours include intermissions until completion or season end. Time in menus is excluded.</p>
-<div class="box warm" id="weekend"></div>
+<div class="box warm" id="contrast"></div>
 <footer><span>Design study &nbsp; / &nbsp; no live rewards</span><span>01 &nbsp; / &nbsp; 05</span></footer>
 </section>
 <div id="tables" style="display:contents"></div><section id="budget">
@@ -123,33 +122,33 @@ td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
 <p><strong>Stage 50.</strong> Every finisher gets the Night Owl Mythical and its trail. Premium finishers also get the Midnight Bell Secret skin. Its Chime Sparks trail arrives on Premium at Stage 45. Keep Midnight Bell distinct from the Secret earned through Prestige.</p>
 <h3>Production and shop checks</h3>
 <ol>
-<li><strong>Seven skins become three.</strong> The pass now has five emotes, three desk items and three hangar pieces. The full list still needs 23 guaranteed rewards. Scope the two finale models and emote animations before promising a six-week cadence.</li>
+<li><strong>Seven skins become three.</strong> The pass now has five emotes, three desk items and three hangar pieces. The full list still needs 23 guaranteed rewards. Scope the two finale models and emote animations for the seven-week release cycle.</li>
 <li><strong>Keep the prizes exclusive.</strong> A shop Mythical costs 999 Robux. Watch shop purchases when a free seasonal Mythical and a 499 Robux Secret are both available. Use original seasonal designs and preserve career rewards.</li>
 <li><strong>Keep progress independent.</strong> Both tracks use one seasonal total. Bank boosts until activated. Grant rewards automatically. After the season, reset only pass XP and stage progress. Earned items stay owned.</li>
 </ol>
-<div class="box warm"><strong>Paper check for the six-week proposal</strong><p>72 matches at 330 Paper each yield 23,760 base Paper. The pass adds 4,150 free or 11,850 with Premium, before boosts or refunds. Review the later Paper amounts if they crowd out regular earnings.</p></div>
+<div class="box warm"><strong>Paper earned by the five-hour example</strong><p>189 matches at 330 Paper each yield 62,370 base Paper. The pass adds 4,150 free or 11,850 with Premium, before boosts or refunds. Review the later Paper amounts if they crowd out regular earnings.</p></div>
 <p class="hint"><strong>Model inputs</strong> &nbsp; First Fold's economy config budgets 510 seconds per round with intermission. The mission config suggests 1, 2 and 3 matches for daily goals and 6, 9 and 13 for weekly goals. Activities overlap. Real mission conditions and late joins will change the result. All season rates, names, artwork and price are proposals.</p>
 <footer><span>After the Bell &nbsp; / &nbsp; Update 1 vault</span><span>04 &nbsp; / &nbsp; 05</span></footer>
 </section>
 <section id="length">
-<header><span>First Fold &nbsp; / &nbsp; Season length</span><span>Planning references</span></header>
-<h2>How long should a season last?</h2>
-<p class="one">Try six weeks of play and a week between passes. The deciding factor is how many weekends a pilot needs to earn the final pair, along with how often the team can deliver two showcase skins.</p>
-<h3>What other Roblox games tried</h3>
-<p><a href="https://create.roblox.com/docs/production/game-design/season-pass-design">Roblox Creator Hub</a> suggests starting around a month, considering production capacity and leaving at least one week between seasons.</p>
-<table><thead><tr><th>Game and season</th><th>Recorded dates</th><th>Approx. length</th></tr></thead><tbody>
+<header><span>First Fold &nbsp; / &nbsp; 42 days of play</span><span>7 days off</span></header>
+<h2>Saving the finale for week six</h2>
+<p class="one">The proposed climb keeps the first unlock within reach of one completed match and one daily. It reserves 30% of the total XP for the final ten stages. These examples stay fixed when you change the calculator.</p>
+<table><thead><tr><th>Stages</th><th>XP each</th><th>Block XP</th><th>Total XP</th><th>End of block</th></tr></thead><tbody id="bands"></tbody></table>
+<p class="hint">The five-hour example plays seven matches and finishes two daily missions every weekday, plus three weekly missions. It earns 11,500 XP from weekday play and 3,000 from weeklies.</p>
+<h3>How much room is there to miss a session?</h3>
+<div class="scenarios"><table><thead><tr><th>Five weekdays, two dailies each</th><th>Weeklies</th><th>XP per week</th><th>Result</th></tr></thead><tbody id="alternatives"></tbody></table></div>
+<p class="hint">At full pace, one entire week away leaves 72,500 XP and Stage 46. A weekend player with two one-hour sessions, two dailies each visit and two weeklies earns Stage 31. Show the expected finish before a Premium purchase.</p>
+<div class="box"><strong>What changes for the fastest pilots?</strong><p>Two hours every day with all missions earns Stage 50 on day 18. There is no weekly lock. Someone who plays more can finish early, while a steady five-hour player has a reason to come back in the last week.</p></div>
+<h3>Why six weeks and a break?</h3>
+<p><a href="https://create.roblox.com/docs/production/game-design/season-pass-design">Roblox Creator Hub</a> suggests starting around one month, considering production capacity and allowing at least a week between seasons. These individual examples illustrate the range.</p>
+<table><thead><tr><th>Season history</th><th>Recorded dates</th><th>Approx. length</th></tr></thead><tbody>
 <tr><td><a href="https://dragon-adventures.fandom.com/wiki/Dragon_Seasons">Dragon Adventures, Season 4</a></td><td>Apr 3 to May 1, 2026</td><td>4 weeks</td></tr>
 <tr><td><a href="https://growagarden.fandom.com/wiki/Season_Pass/Season_2">Grow a Garden, Season 2</a></td><td>Nov 1 to Dec 6, 2025</td><td>5 weeks</td></tr>
 <tr><td><a href="https://jailbreak.fandom.com/wiki/Seasons">Jailbreak, Season 31</a></td><td>Feb 20 to Apr 21, 2026</td><td>8.5 weeks</td></tr>
 </tbody></table>
-<p class="hint">Dates come from community season histories linked above. These individual seasons illustrate different schedules. They do not establish a platform average or say how many players finished.</p>
-<h3>Same players, different deadlines</h3>
-<p>Each row compares the same three schedules over 50 stages. A stage number means time ran out. A day number means they finished. These fixed comparisons stay visible when you change the calculator.</p>
-<div class="scenarios"><table><thead><tr><th>Weeks</th><th>XP per stage</th><th>Weekdays</th><th>Weekends</th><th>Regular</th></tr></thead><tbody id="alternatives"></tbody></table></div>
-<p class="hint">Weekdays covers 30 minutes Monday to Friday with one daily and one weekly. Weekends covers one hour Saturday and Sunday with two dailies and two weeklies. Regular covers one hour Monday to Friday with two dailies and three weeklies.</p>
-<div class="box"><strong>Why 700 XP per stage?</strong><p>Six weeks at the old 1,000 XP leaves both lighter schedules short. At 700, the weekday pilot finishes on day 32 and the weekend pilot on day 41. A weekend pilot who completes only one weekly per week reaches Stage 48. Test a catch-up option for missed weekly missions.</p></div>
-<p><strong>Watch the fastest pilots too.</strong> Two hours daily with every mission can finish on day 8. Check how long those pilots keep playing after the finale before shortening the season again.</p>
-<footer><span>Reference dates &nbsp; / &nbsp; proposed pacing</span><span>05 &nbsp; / &nbsp; 05</span></footer>
+<p class="hint">Earned items stay owned through the break. Check stage costs against real match counts and mission completion after beta.</p>
+<footer><span>Fixed examples &nbsp; / &nbsp; proposed XP costs</span><span>05 &nbsp; / &nbsp; 05</span></footer>
 </section>
 </main>
 <script>
@@ -356,10 +355,20 @@ const rows=[
  ]
 ]
 const cases=[["Weekend",60,[6,7],2,2],["Three days",30,[1,3,5],1,1],["Baseline",30,[1,2,3,4,5],1,1],["Daily",30,[1,2,3,4,5,6,7],1,1],["Regular",60,[1,2,3,4,5],2,3],["Keen",120,[1,2,3,4,5,6,7],3,3],["No missions",30,[1,2,3,4,5],0,0],["Weekend+",90,[6,7],2,3],["2 evenings + weekend",60,[2,4,6,7],2,3]]
-function sim(minutes,days,dailies,weeklies,length=6,step=700){
- const hits=[],weeks=[],matches=Math.floor(minutes*60/510)
+const curves={
+ climb:[800,1200,1600,2000,2400],
+ easier:[800,1100,1400,1700,2000],
+ flat:[1600,1600,1600,1600,1600],
+ prior:[700,700,700,700,700]
+}
+function limits(curve){
+ let xp=0
+ return Array.from({length:50},(_,i)=>xp+=curves[curve][Math.floor(i/10)])
+}
+function sim(minutes,days,dailies,weeklies,curve='climb'){
+ const hits=[],weeks=[],matches=Math.floor(minutes*60/510),thresholds=limits(curve)
  let xp=0,games=0,visits=0,when=null,raw=0,daily=0,weekly=0
- for(let w=0;w<length;w++){
+ for(let w=0;w<6;w++){
   let played=0
   for(const dow of days){
    visits++
@@ -367,15 +376,15 @@ function sim(minutes,days,dailies,weeklies,length=6,step=700){
     games++;played++
     const d=m<=dailies?250:0, b=[6,9,13].slice(0,weeklies).includes(played)?1000:0
     raw+=m===1?600:200; daily+=d; weekly+=b; xp=raw+daily+weekly
-    while(hits.length<50 && xp>=(hits.length+1)*step){
+    while(hits.length<50 && xp>=thresholds[hits.length]){
      const mark={day:w*7+dow,week:w+1,visits,games,m,raw,daily,weekly,xp}
      hits.push(mark); if(hits.length===50) when=mark
     }
    }
   }
-  weeks.push(Math.min(50*step,xp))
+  weeks.push(hits.length)
  }
- return {hits,weeks,matches,when,xp,raw,daily,weekly,games,visits,stage:hits.length}
+ return {hits,weeks,thresholds,matches,when,xp,raw,daily,weekly,games,visits,stage:hits.length}
 }
 function total(rows,col) {
  let paper=0,xp=0,boost=0,chests=0,items=0,types={}
@@ -399,7 +408,7 @@ function price(stage){
 }
 const free=total(rows,0),premium=total(rows,1)
 el("totals").innerHTML=[['Paper','paper'],['2x Paper minutes','boost'],['2x pilot XP minutes','xp'],['Chests','chests'],['Guaranteed cosmetics and titles','items']].map(([label,k])=>'<tr><td>'+label+'</td><td>'+fmt(free[k])+'</td><td>'+fmt(premium[k])+'</td><td><b>'+fmt(free[k]+premium[k])+'</b></td></tr>').join('')
-const labels=['Weekends','Three short visits','Weekdays','Daily half hour','Five full hours','Daily two hours','No missions','Long weekends','Four days']
+const labels=['Weekends','Three short visits','Weekdays','Daily half hour','Five weekday hours','Daily two hours','No missions','Long weekends','Four days']
 cases.forEach((row,i)=>el("preset").add(new Option(labels[i],i)))
 el('preset').add(new Option("Custom","custom"))
 for(const k of ['daily','weekly'])for(let i=0;i<=3;i++)el(k).add(new Option(i,i))
@@ -418,56 +427,60 @@ const articles=[
 function label(s){return s.includes(' / ')?'<b>'+s.replace(' / ','</b> / '):s}
 function page(i,r){
  const start=25*i+1,end=start+24
- return '<section id="'+(i?'last':'first')+'"><header><span>Flight Pass &nbsp; / &nbsp; Stages '+start+' to '+end+'</span><span>After the Bell</span></header><h2>'+articles[i][0]+'</h2><p>'+articles[i][1]+'</p><table class="rewards"><thead><tr><th>Stage</th><th>Earned</th><th>Free reward</th><th>Premium adds</th></tr></thead><tbody>'+rows.slice(start-1,end).map((pair,j)=>{
+ return '<section id="'+(i?'last':'first')+'"><header><span>Flight Pass &nbsp; / &nbsp; Stages '+start+' to '+end+'</span><span>After the Bell</span></header><h2>'+articles[i][0]+'</h2><p>'+articles[i][1]+'</p><div class="rewardwrap"><table class="rewards"><thead><tr><th>Stage</th><th>Total XP</th><th>Day</th><th>Free reward</th><th>Premium adds</th></tr></thead><tbody>'+rows.slice(start-1,end).map((pair,j)=>{
  const n=start+j,h=r.hits[n-1]
- return '<tr class="'+(n%10===0?'big':n%5===0||n===1?'focus':'')+'"><td>'+n+'</td><td>'+(h?'Day '+h.day:'Short')+'</td><td>'+label(pair[0])+'</td><td>'+label(pair[1])+'</td></tr>'
- }).join('')+'</tbody></table><p class="hint">Each stage takes '+fmt(step)+' pass XP. Dates follow page 1. Short means the deadline arrives first. Pilot XP boosts only affect the pilot rank. All items are proposals.</p><footer><span>Both tracks use the same pass XP</span><span>0'+(i+2)+' &nbsp; / &nbsp; 05</span></footer></section>'
+ return '<tr class="'+(n%10===0?'big':n%5===0||n===1?'focus':'')+'"><td>'+n+'</td><td>'+fmt(r.thresholds[n-1])+'</td><td>'+(h?h.day:'Short')+'</td><td>'+label(pair[0])+'</td><td>'+label(pair[1])+'</td></tr>'
+ }).join('')+'</tbody></table></div><p class="hint">Total XP is cumulative pass XP. Days use the schedule on page 1. Short means the season ends first. Pilot XP boosts only affect pilot rank. All items are proposals.</p><footer><span>Both tracks use the same pass XP</span><span>0'+(i+2)+' &nbsp; / &nbsp; 05</span></footer></section>'
 }
-let active,step,lengthWeeks
+let active
 function draw(){
  const mins=Math.min(240,Math.max(9,Number(el("mins").value)||9)),on=boxes.filter(b=>b.checked).map(b=>+b.value)
  const a=+el("daily").value,b=+el("weekly").value
- lengthWeeks=+el("duration").value
- step=+el("step").value
- const cap=50*step,lastDay=lengthWeeks*7
- const r=active=sim(mins,on,a,b,lengthWeeks,step),z=r.when
- el("season").textContent=lengthWeeks+' weeks. 50 stages. '+fmt(cap)+' pass XP.'
- el("rate").textContent=fmt(step)+' pass XP per stage.'
+ const curve=el('curve').value
+ const r=active=sim(mins,on,a,b,curve),z=r.when
+ const cap=r.thresholds[49],lastDay=42
+ el("season").textContent='6 weeks on, 1 week off. 50 stages. '+fmt(cap)+' pass XP.'
+ el("rate").textContent='XP per stage in groups of ten  ·  '+curves[curve].map(fmt).join(' / ')+'.'
  el("endDay").textContent=lastDay
- el('weeks').style.setProperty('--weeks',lengthWeeks)
- const example=w=>result(sim(60,[6,7],2,w,lengthWeeks,step))
- el('weekend').innerHTML='<strong>Weekend test.</strong> One hour on Saturday and Sunday plus two daily missions per visit. With two weeklies, the result is '+example(2)+'. With one, it is '+example(1)+'.'
+ const same=c=>result(sim(mins,on,a,b,c))
+ el('contrast').innerHTML='<strong>Same play schedule.</strong> The earlier 700 XP cost gives '+same('prior')+'. The proposed climb gives '+same('climb')+'. The lighter option gives '+same('easier')+'.'
  const stop=z||r
- const m=[['Weekly XP',fmt(r.weeks[0])],['By day '+lastDay,'Stage '+r.stage],['Finish',z?'Day '+z.day:fmt(cap-r.xp)+' short'],['Match time',hours(stop.games)]]
+ const m=[['Weekly XP',fmt(r.xp/6)],['By day '+lastDay,'Stage '+r.stage],['Finish',z?'Day '+z.day:fmt(cap-r.xp)+' short'],['Match time',hours(stop.games)]]
  el('stats').innerHTML=m.map(([s,v])=>'<div class="metric"><small>'+s+'</small><b>'+v+'</b></div>').join('')
  const daily=Math.min(a,r.matches),weekly=[6,9,13].slice(0,b).filter(n=>n<=r.matches*on.length).length
  el('summary').innerHTML=on.length?'<strong>'+mins+' minutes on '+on.map(i=>days[i-1]).join(', ')+'.</strong> '+r.matches+' matches and '+daily+' daily mission'+(daily===1?'':'s')+' per visit, plus '+weekly+' weekly mission'+(weekly===1?'':'s')+'. '+(z?'Finish in week '+z.week+' after '+z.games+' matches across '+z.visits+' visits.':'After '+r.games+' matches, '+fmt(cap-r.xp)+' pass XP remains.'):'Choose at least one play day to estimate progression.'
- el('weeks').innerHTML=r.weeks.map((v,i)=>'<div class="week '+(v===cap?'done':'')+'">WEEK '+(i+1)+'<b>Stage '+Math.floor(v/step)+'</b></div>').join('')
+ el('weeks').innerHTML=r.weeks.map((v,i)=>'<div class="week '+(v===50?'done':'')+'">WEEK '+(i+1)+'<b>Stage '+v+'</b></div>').join('')
  el("tables").innerHTML=page(0,r)+page(1,r)
- el('compare').innerHTML=[1,6,0,2,3,4,5].map(i=>{
- const [,time,days,d,w]=cases[i],s=sim(time,days,d,w,lengthWeeks,step)
- return '<tr class="'+(i===2?'big':'')+'"><td>'+time+' min &times; '+days.length+' days</td><td>'+d+' / '+w+'</td><td>'+fmt(s.weeks[0])+'</td><td>'+(s.when?'Day '+s.when.day:'Stage '+s.stage)+'</td><td>'+hours((s.when||s).games)+'</td></tr>'
+ el('compare').innerHTML=[1,0,2,3,8,4,5].map(i=>{
+ const [,time,days,d,w]=cases[i],s=sim(time,days,d,w,curve)
+ return '<tr class="'+(i===4?'big':'')+'"><td>'+time+' min &times; '+days.length+' days</td><td>'+d+' / '+w+'</td><td>'+fmt(s.xp/6)+'</td><td>'+(s.when?'Day '+s.when.day:'Stage '+s.stage)+'</td><td>'+hours((s.when||s).games)+'</td></tr>'
  }).join('')
 }
 el('form').addEventListener('submit',e=>e.preventDefault())
 el('form').addEventListener('change',e=>{
- if(['step','duration'].includes(e.target.id)){draw();return}
+ if(e.target.id==='curve'){draw();return}
  if(e.target.id==='preset'){if(e.target.value!=='custom')preset(+e.target.value);return}
  el('preset').value='custom';el('mins').value=Math.max(9,Math.min(240,Math.floor(+el('mins').value||9)));draw()
 })
 el('late').oninput=()=>price(+el('late').value)
 el('csv').onclick=()=>{
- const out=[['Pass stage','Pass XP needed','Day earned','Free','Premium extra'],...rows.map((p,i)=>[i+1,(i+1)*step,active.hits[i]?.day||'After season',...p])]
+ const out=[['Pass stage','Stage XP','Cumulative pass XP','Day earned','Free','Premium extra'],...rows.map((p,i)=>[i+1,active.thresholds[i]-(active.thresholds[i-1]||0),active.thresholds[i],active.hits[i]?.day||'After season',...p])]
  const file=new Blob([out.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'})
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='FlightPass.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }
 function result(r){return r.when?'Day '+r.when.day:'Stage '+r.stage}
-el("alternatives").innerHTML=[[4,700],[5,700],[6,700],[6,1000],[8,1000]].map(([w,c])=>{
- const cells=[w,fmt(c),...[2,0,4].map(i=>result(sim(...cases[i].slice(1),w,c)))]
- return '<tr class="'+(w===6&&c===700?'big':'')+'">'+cells.map(t=>'<td>'+t+'</td>').join('')+'</tr>'
+function tableRow(cells,focus){
+ return '<tr class="'+(focus?'big':'')+'">'+cells.map(t=>'<td>'+t+'</td>').join('')+'</tr>'
+}
+const reference=sim(...cases[4].slice(1))
+el('bands').innerHTML=curves.climb.map((cost,i)=>{
+ const n=(i+1)*10
+ return tableRow([(n-9)+' to '+n,fmt(cost),fmt(cost*10),fmt(reference.thresholds[n-1]),'Day '+reference.hits[n-1].day],n===50)
 }).join('')
-function cadence(w,c){el('duration').value=w;el('step').value=c;draw()}
-el('previous').onclick=()=>cadence(8,1000)
-el('recommended').onclick=()=>cadence(6,700)
-preset(2);price(25)
+el("alternatives").innerHTML=[[7,3],[6,3],[7,2],[6,2],[7,1]].map(([matches,w])=>{
+ const s=sim(Math.ceil(matches*8.5),[1,2,3,4,5],2,w)
+ return tableRow([matches+' matches per visit',w,fmt(s.xp/6),result(s)],matches===7&&w===3)
+}).join('')
+el('recommended').onclick=()=>{el('curve').value='climb';preset(4)}
+preset(4);price(25)
 </script></html>

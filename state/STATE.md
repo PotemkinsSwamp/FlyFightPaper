@@ -1,7 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
-- The [Flight Pass proposal](../future/update-one/README.md) uses seasonal stages and [Alan's new finale](../docs/decisions/2026-12-13-flight-pass.md). The worksheet compares four to eight weeks. No season code in Studio.
+- The [Flight Pass proposal](../future/update-one/README.md) uses seasonal stages and [Alan's new finale](../docs/decisions/2026-12-13-flight-pass.md). The approved calendar is six weeks on, one off. The calculator compares XP costs. No season code in Studio.
 - The [integration checklist](../future/update-one/INTEGRATION.md) and [career goals](../docs/playtests/2026-12-12-career-goals.md) are in the vault. The combined test is open at Career goals > Skins.
 - [Prestige gameplay perks](../docs/playtests/2026-12-12-flight-perks.md) use one temporary flight account, including level gifts, chests, slots, missions, match bonuses, map progress and calendar changes. Keep the [four-month target](../docs/decisions/2026-12-12-prestige-economy.md) under review after beta.
 - StartHere.html in the sibling Vault folder combines the [ten-rank plan](../future/update-one/PRESTIGE-PLAN.md), [hangar collection](../future/update-one/HANGAR-PLAN.md), [future cosmetics](../future/update-one/COSMETICS.md) and screenshots.
@@ -9,7 +9,7 @@
 - Claude's active beta roadmap has the purchase disclosure in section 1b, item 14. The beta and original map exports are unchanged.
 
 ## Waiting on Alan
-- Review six weeks at 700 pass XP per stage, the weekend catch-up question, production workload and price. The eight-week pace remains available for comparison.
+- Review the proposed 80,000 pass XP total. At five hours a week, seven matches per visit and three weeklies finish on day 37. Six matches and two weeklies stop at Stage 47. Check against beta data before settling the costs.
 - Compare the six decoration goals with the paired trail and skin requirements. The solo test has no opponents. The earlier [starter title checks](../docs/playtests/2026-12-12-pilot-achievements.md) still apply.
 - Try My profile > Test level 50. Hold to Prestige. Look in the hangar for the fourth build and in Treasure chests for both earned prizes. Switch back from Everything to the level account before testing a reset.
 - Compare Prestige 3 and 7 mission swaps. Inspect the Prestige 9 calendar. Play in Room 14 and check how the perks feel.

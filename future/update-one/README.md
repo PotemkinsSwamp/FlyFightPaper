@@ -4,7 +4,7 @@
 
 Open the [Flight Pass calculator](../../future/update-one/FlightPass.html) or [print the 50-stage plan](../../future/update-one/FlightPass.pdf). These are planning documents only. The worksheet, price, items and season clock have no connection to Studio. Its reward table can be exported to CSV for the selected play schedule.
 
-The [roadmap](../../docs/plan/BETA-ROADMAP.md) sets the timing. The proposed pass uses [existing mission categories](../../docs/decisions/2026-11-18-daily-and-weekly-missions.md). Season-specific direct rewards would need a deliberate exception to the [shop and chest rules](../../docs/decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md). See [Alan's stage and prize direction](../../docs/decisions/2026-12-13-flight-pass.md). Page 5 compares season lengths and links each example. Review the weekend completion gap and production time for the 23 guaranteed items. Leave career, Prestige and catalog items outside the pass.
+The [roadmap](../../docs/plan/BETA-ROADMAP.md) sets the timing. The proposed pass uses [existing mission categories](../../docs/decisions/2026-11-18-daily-and-weekly-missions.md). Season-specific direct rewards would need a deliberate exception to the [shop and chest rules](../../docs/decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md). See [Alan's stage and prize direction](../../docs/decisions/2026-12-13-flight-pass.md). Page 5 shows the proposed stage costs, missed mission scenarios and the season references. Use the five-hour preset to compare the prior flat rate with the proposed climb. Check the final stage against real matches per hour and review production time for the 23 guaranteed items. Leave career, Prestige and catalog items outside the pass.
 
 ## Vault guides
 
