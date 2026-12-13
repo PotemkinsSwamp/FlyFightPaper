@@ -59,7 +59,7 @@ end
 
 -- A nil schedule marks preview levels without paying anything. A later approved
 -- schedule is indexed by destination level. Never pay again while replaying a result.
-local function advance(p,oldLevel,plan)
+function Progress.advance(p,oldLevel,plan)
     local level=Progress.level(p)
     local ledger=p.rewards
     assert(ledger.through==oldLevel and level>=oldLevel)
@@ -107,7 +107,7 @@ function Progress.record(before,row,plan)
     s.best=if s.best==0 then row.place else math.min(row.place,s.best)
     s.mostFolds=math.max(s.mostFolds,row.eliminations)
     p.last=copy(row)
-    advance(p,Progress.level(before),plan)
+    Progress.advance(p,Progress.level(before),plan)
     return p
 end
 

@@ -1,6 +1,6 @@
 # Decisions
 
-- [2026-12-12 Prestige pacing and duplicate refunds](2026-12-12-prestige-economy.md)
+- [2026-12-12 Prestige pacing, duplicate refunds and daily gifts](2026-12-12-prestige-economy.md)
 
 - [2026-12-12 Direct Prestige and full-size level badges](2026-12-12-direct-prestige.md)
 

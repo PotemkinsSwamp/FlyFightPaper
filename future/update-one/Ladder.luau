@@ -32,11 +32,11 @@ function Ladder.changes(rank)
     local list={}
     if old.slots~=now.slots then table.insert(list,"Saved planes   "..now.slots.." slots") end
     if old.refund~=now.refund then table.insert(list,"Duplicate refund   "..now.refund.."%") end
-    if old.rerolls~=now.rerolls then table.insert(list,now.rerolls==1 and "One free mission reroll a day" or "Two free mission rerolls a day") end
+    if old.rerolls~=now.rerolls then table.insert(list,(now.rerolls+1).." free swaps per day in total") end
     if old.playtime~=now.playtime then table.insert(list,"Treasure Map   "..now.playtime.."% faster") end
     if old.back~=now.back then table.insert(list,"Miss a gift   Go back "..now.back.." days") end
     if old.free~=now.free then table.insert(list,"Free streak save every "..now.free.." days") end
-    if old.upgraded~=now.upgraded then table.insert(list,"Better daily gifts") end
+    if old.upgraded~=now.upgraded then table.insert(list,"+10% Paper in daily gifts") end
     return list
 end
 -- Apply only to base earnings of a practice match. Thousandths, rounded once.
@@ -54,5 +54,19 @@ function Ladder.example(rank)
         mapSeconds=seconds,refund=math.floor(5600*t.refund/100),
         dayAfterMiss=math.max(1,28-t.back),slots=t.slots,rerolls=t.rerolls,
     }
+end
+-- The first daily swap is already free. Preserve the entire paid sequence.
+function Ladder.swapIndex(used,rank)
+    return math.max(1,used+1-Ladder.totals(rank or 0).rerolls)
+end
+function Ladder.calendar(reward,rank)
+    if not reward or not reward.paper or (rank or 0)<9 then return reward end
+    local gift=table.clone(reward)
+    gift.paper=math.floor((gift.paper*11+5)/10)
+    return gift
+end
+function Ladder.lock(slot,rank)
+    if slot<=Ladder.totals(rank or 0).slots then return nil end
+    return ({[4]=1,[5]=3,[6]=5})[slot]
 end
 return Ladder

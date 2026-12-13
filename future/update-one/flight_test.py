@@ -53,7 +53,7 @@ for name in ('PrestigeFrame','PrestigeBoard','ProfileView','BadgeShelf','Ceremon
     add(client,'ModuleScript',name,(HERE/(name+'.luau')).read_text(encoding='utf8'))
 add(client,'ModuleScript','PracticeID',source(named(trial,'ProfileCard')).text)
 patch(module("ProfileView"),'require(script.Parent.ProfileCard)','require(script.Parent.PracticeID)')
-# Keep the sample economy completely separate from the practice match.
+# Use the room's mock flight account for both menus and flight.
 boot=source(named(server,'Bootstrap','Script'))
 boot.text='assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio(),"Local FlightTest only")\n'+boot.text
 patch(boot,'child.Name ~= "Assets"','child.Name ~= "Assets" and child.Name ~= "Trial"')
@@ -69,8 +69,6 @@ patch(rank,'badge.Image = UIAssets.ranks[Ranks.of(level)]','''if prestige and pr
     end
     badge.ImageRectSize, badge.ImageRectOffset = Vector2.zero, Vector2.zero
     badge.Image = UIAssets.ranks[Ranks.of(level)]''')
-preview=source(named(trial,'Preview')).text
-add(server,'Script','UpdateOnePractice',preview.replace('endpoint.Parent=root','endpoint.Parent=root.Trial'))
 assert 'local mock=Run:IsStudio()' in module('ProfileRuntime').text
 assert 'LabFog.step' in module('FlightService').text and 'LabStart' in module('RoundRuntime').text
 assert 'LabFog).watch' in source(named(client,'Bootstrap','LocalScript')).text
@@ -111,6 +109,8 @@ card.text=practice.replace('profile.paper or 0','player:GetAttribute("Paper") or
 assert 'player:GetAttribute("Paper")' in card.text and 'player:GetAttribute("Prestige")' in card.text
 patch(card,'local rank = Ranks.name(at)','local rank = require(script.Parent.BadgeShelf).fit(badge,at,prestige)')
 patch(module("LevelBar"),'Ranks.set(badge, at, prestige)','Ranks.set(badge, at, prestige)\n        require(script.Parent.BadgeShelf).fit(badge,at,prestige)')
+from flight_perks import connect
+connect(module,patch,boot,root,named,source,add,HERE)
 # Preserve all of the room's binary properties and shared collision data.
 tmp=OUT.with_suffix('.building')
 doc.write(tmp,encoding='utf-8')

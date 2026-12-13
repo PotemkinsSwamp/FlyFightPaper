@@ -58,7 +58,7 @@ function draw(){
  for(let n=0;n<=10;n++){
    const row=v.rows[Math.floor(n/5)]
    const xp=(row.xp-row.missionXP)*base/d.matchXP+row.missionXP+row.matches*base*n*.02
-   const paper=row.paper+row.matches*d.paper*n*.015
+   const paper=row.paper+row.matches*d.paper*n*.015+(n>=9?d.dailyExtra:0)
    const duration=cap/xp*7/days
    sum+=duration
    hours.push({duration,sum,paper})
@@ -71,7 +71,7 @@ function draw(){
  const time=r=>{const s=Math.ceil(d.mapSeconds/r);return Math.floor(s/60)+'m '+s%60+'s'}
  el('timer').textContent='Treasure Map time drops from '+time(1)+' to '+time(1.05)+' at Prestige 5 and '+time(1.1)+' at Prestige 10. Only the last one fits a 60-minute visit.'
  const delta=hours[10].paper-hours[0].paper
- el('difference').textContent='At '+v.minutes+' minutes, Prestige 10 adds about '+fmt(delta)+' Paper per visit. The match bonus accounts for '+fmt(v.rows[0].matches*d.paper*.15)+' of that. The rest comes from map timing. One treasure pays '+fmt(d.treasure)+' Paper if chosen.'
+ el('difference').textContent='At '+v.minutes+' minutes, Prestige 10 adds about '+fmt(delta)+' Paper per visit. The match bonus accounts for '+fmt(v.rows[0].matches*d.paper*.15)+' of that. The rest comes from map timing and the 10% increase on daily Paper gifts starting at Prestige 9. One treasure pays '+fmt(d.treasure)+' Paper if chosen.'
  el('refund').textContent='A duplicate Rare skin worth '+fmt(d.rare)+' Paper returns '+[0,2,4,6,8,10].map(t=>fmt(d.rare*(d.refund+t*1.5)/100)+' at Prestige '+t).join(', ')+'.'
  const level=Math.min(50,Math.max(1,Math.floor(+el('level').value))),full=Math.min(100000,+el('full').value)
  const left=d.levels.filter(x=>x.n>level).reduce((a,b)=>a+b.xp,0)

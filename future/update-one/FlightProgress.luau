@@ -1,0 +1,55 @@
+-- Binds My profile to the flight server's existing Studio-only profile queue.
+local root=game.ReplicatedStorage.FlyFightPaper
+local rules=require(root.Trial.FlightEconomy)
+local P=require(root.Trial.Progress)
+return function(profiles,rounds)
+    assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio() and profiles.mock)
+    assert(require(root.Trial.Checks)())
+    local pending,active={},{}
+    local ep=Instance.new("RemoteFunction")
+    ep.Name="Preview"
+    game.Players.PlayerRemoving:Connect(function(player) pending[player],active[player]=nil,nil end)
+    local function read(player)
+        local p=profiles:view(player)
+        if p then return rules.describe(p) end
+    end
+    function ep.OnServerInvoke(player,verb,expected)
+        local s=read(player)
+        if not s then return nil end
+        if verb=="read" or expected~=s.rev or active[player] then return s end
+        if verb=="cancel" then pending[player]=nil return false end
+        if player:GetAttribute("InMatch") or player:GetAttribute("DevAll") then return s end
+        if verb=="arm" or verb=="armEarly" then
+            if s.prestige>=P.max or (s.level<P.cap)~=(verb=="armEarly") then return false end
+            pending[player]={start=os.clock(),rev=s.rev,rank=s.prestige,early=s.level<P.cap}
+            return true
+        end
+        local hold=pending[player]
+        pending[player]=nil
+        if verb=="hold" then
+            if not hold or hold.rev~=expected or hold.rank~=s.prestige or os.clock()-hold.start<2
+                or os.clock()-hold.start>8 then return s end
+        elseif verb~="cap" and verb~="round" then return s end
+        active[player]=true
+        local op={kind="trialProgress",mode=verb,rev=s.rev,user=player.UserId,
+            early=verb=="hold" and hold.early or false,rank=s.prestige}
+        local done,ok=false,false
+        local queued=profiles:enqueue(player,op,nil,function(success)
+            done,ok=true,success
+        end)
+        local limit=os.clock()+8
+        while queued and not done and player.Parent and os.clock()<limit do task.wait() end
+        active[player]=nil
+        if ok and player.Parent then
+            if verb=="hold" then
+                player:SetAttribute("SelectedClass",nil)
+                player:SetAttribute("TrialLevel",nil)
+                player:SetAttribute("TrialTier",nil)
+            end
+            rounds:sendProfile(player)
+        end
+        return read(player)
+    end
+    ep.Parent=root.Trial
+    root:SetAttribute("ChecksPassed",true)
+end

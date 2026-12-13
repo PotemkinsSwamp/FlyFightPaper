@@ -103,7 +103,9 @@ for profile in pacing.PROFILES:
     scenarios.append(dict(name=name,minutes=minutes,rows=rows,missions=missions))
 play["box_seconds"]=economy["playtime"]["box_seconds"]
 assert sum(l["xp"] for l in levels)==pacing.level_xp()[50]
-data=dict(levels=levels,days=scenarios,matchXP=pacing.MATCH_XP,paper=pacing.AVG["paper"],
+calendar=economy["daily_gift"]["rewards"]
+daily_extra=sum((row.get("paper",0)+5)//10 for row in calendar)/len(calendar)
+data=dict(levels=levels,days=scenarios,matchXP=pacing.MATCH_XP,paper=pacing.AVG["paper"],dailyExtra=daily_extra,
           seconds=pacing.MATCH_SECONDS,mapSeconds=play["box_seconds"]*len(play["boxes"]),
           treasure=play["chest"]["paper"]["paper"],rare=pacing.looks["tiers"]["rare"]["paper"],
           refund=pacing.looks["duplicate_refund_percent"])

@@ -1,0 +1,84 @@
+-- Execute in the combined Studio server against new, independent memory records.
+return function()
+    assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())
+    local root=game.ReplicatedStorage.FlyFightPaper
+    local modules=game.ServerScriptService.FlyFightPaper
+    local profiles=require(modules.ProfileService)
+    local schema=require(root.Shared.ProfileSchema)
+    local commerce=require(root.Shared.CommerceRules)
+    local catalog=require(root.Shared.Catalog).new(require(root.Generated.Catalog),require(root.Generated.Gameplay))
+    local ladder=require(root.Trial.Ladder)
+    local progress=require(root.Trial.Progress)
+    local flight=require(root.Trial.FlightEconomy)
+    local missions=require(root.Shared.Missions)
+    local now=1728000000
+    for n=0,10 do
+        local service=profiles.new({mock=true,catalog=catalog,unix=function() return now end,random=function() return 1 end})
+        local holder={Data=schema.defaults(catalog),IsActive=function()return true end}
+        holder.Data.prestige=n
+        holder.Data.chests.stock.sticker=2
+        local account="1001"
+        local ready=service:attach(account,holder,{connected=true,mapLoaded=true})
+        assert(ready.status=="ok",ready.code)
+        flight.seed(holder.Data)
+        local function apply(op,refused)
+            local prepared=assert(service:prepare(account,op))
+            local result=service:apply(account,prepared)
+            if refused then assert(result.status=="error" and result.code==refused,tostring(result.code)) return end
+            assert(result.status=="ok",op.kind.." "..tostring(result.code))
+            local balance=holder.Data.paperMilli
+            local xp=holder.Data.xpMilli
+            local again=service:apply(account,prepared)
+            assert(again.replayed and balance==holder.Data.paperMilli and xp==holder.Data.xpMilli,"replay")
+            return result.value
+        end
+        local perks=ladder.totals(n)
+        local pilot={GetAttribute=function(_,key) return ({PlaytimeSeconds=0,Prestige=n})[key] end,
+            SetAttribute=function() end}
+        local clock={playtimeTouch={[pilot]=os.clock()},playtimePending={}}
+        require(modules.RoundRuntime).countPlaytime(clock,pilot,10)
+        assert(math.abs(clock.playtimePending[pilot]-10*(1+perks.playtime/100))<1e-5)
+        clock.playtimeTouch[pilot]=nil
+        local counted=clock.playtimePending[pilot]
+        require(modules.RoundRuntime).countPlaytime(clock,pilot,10)
+        assert(counted==clock.playtimePending[pilot],"idle playtime")
+        -- One thousand points, with double boosts, cross several levels.
+        local r=apply({kind="contribution",points=1000,multipliers={paper=2,xp=2}})
+        assert(r.xpMilli==1360000+13600*n and r.paperMilli==364000+2730*n,"boosted bonus")
+        local f=apply({kind="finalBonus",basePaper=100,finalPaper=150,finalXP=200,multipliers={paper=1,xp=1}})
+        assert(f.paperMilli==150000+1500*n and f.xpMilli==200000+4000*n,"final bonus")
+        local s=flight.describe(holder.Data)
+        assert(s.slots==s.level-1 and s.levelPaper==s.slots*10)
+        local price=holder.Data.paperMilli
+        local gift=apply({kind="dailyGift",day=now//86400,played=true})
+        local daily=n>=9 and 110 or 100
+        assert(gift.paper==daily and holder.Data.paperMilli-price==daily*1000,"daily gift")
+        assert(commerce.dailyGiftReward(2,n).paper==(n>=9 and 138 or 125))
+        assert(commerce.dailyGiftReward(3,n).xp_seconds==900 and commerce.dailyGiftReward(7,n).chest=="paper")
+        local gap={next=28,lastDay=19998,playedDay=19998,freeSaveDay=0}
+        assert(commerce.giftDropped(gap,20000,n).next==math.max(1,28-perks.back))
+        assert(commerce.giftSaved(gap,20000,n).freeSaveDay==20000+perks.free)
+        local chest=apply({kind="openChest",opened=0,chest="sticker",source="earned"})
+        local before=holder.Data.paperMilli
+        local duplicate=apply({kind="openChest",opened=1,chest="sticker",source="earned"})
+        local item=require(root.Shared.LooksRules).item(chest.skin)
+        assert(duplicate.skin==chest.skin and duplicate.refund==math.floor(item.paper*perks.refund/100))
+        assert(holder.Data.paperMilli==before+duplicate.refund*1000 and holder.Data.chests.stock.sticker==0)
+        for i=1,6 do
+            local want=({3,4,4,5,5,6,6,6,6,6,6})[n+1]
+            apply({kind="preset",slot=i,name="Test "..i,loadout=catalog:starterLoadout()},i>want and "locked_loadout" or nil)
+            assert((holder.Data.presets[i].name=="Test "..i)==(i<=want))
+        end
+        assert(service:view(account,true).status=="ok")
+        local free=1+(n>=7 and 2 or n>=3 and 1 or 0)
+        for k=1,free+1 do
+            local old=holder.Data.missions.daily[1].action
+            local expected=k<=free and 0 or 150
+            local balance=holder.Data.paperMilli
+            assert(missions.swapPrice(holder.Data.missions,"daily",1,n)==expected)
+            local result=apply({kind="missionSwap",list="daily",index=1})
+            assert(result.price==expected and holder.Data.paperMilli==balance-expected*1000 and holder.Data.missions.daily[1].action~=old)
+        end
+    end
+    return true
+end
