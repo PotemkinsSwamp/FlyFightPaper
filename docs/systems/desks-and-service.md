@@ -128,7 +128,7 @@ nothing; and the sheet is a plain card-coloured slab (Plaster, 226/217/198), no 
 on, a shape skin (Dragon), a class picked before the first launch, the Dev button, and a skin changed while the
 menu flag was set by hand (nothing played until it cleared, then the old plane pressed and the new one rose); not a
 paid refold after a real flight, not a change made through the real Hangar screen, and not "Taping..." or
-"Refilling...". **The quick folds (Alan 2026-12-13, "looks good, build"; built the same day, his watch owed;
+"Refilling...". **The quick folds (Alan 2026-12-13, "looks good, build"; built the same day; his watch of the printed version: "looks good, lets move on";
 [decision](../decisions/2026-12-13-refold-you-can-watch.md)).** The sheet is fourteen flat card pieces hinged
 along the creases, made in the game, no upload; one dart for every plane. **The paper is printed (his idea the
 same day: "a piece of paper with all the colors the skin is made up of so it looks like the paper folds up into the

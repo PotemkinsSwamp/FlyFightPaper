@@ -1,7 +1,7 @@
 # The refold you can watch: every change at the desk folds, and how it should look
 
 **Decided:** 2026-12-12 and 2026-12-13 (Alan)
-**Status:** decided; the folding version with printed paper was built 2026-12-13 and waits for Alan's watch at his desk
+**Status:** decided, built and watched by Alan 2026-12-13 ("looks good, lets move on")
 
 ## Decision
 - **Every change to the plane at your desk goes through a refold on screen**, never an instant swap: "It needs to go
