@@ -34,6 +34,12 @@ Each row adds to earlier rows. The vault represents the art with labeled mystery
 
 ## Frame concepts
 
+### Proposed alternative for review
+
+[Compare the shapes](../../future/update-one/frames/ShapeStudy.html) on Dart, Hawk and Phoenix. A [follows the original white edge](../../future/update-one/frames/Contour.png). B [fits the motifs to round paper](../../future/update-one/frames/Circles.png). Both try three steps per color in bronze, silver and gold. Reserve rainbow and the fourth star for Prestige 10, with two large stars in the middle flanked by two smaller stars. This removes platinum and decouples the halfway reward from the start of gold. Neither change is in Studio.
+
+### Current Studio preview
+
 Each new paper color starts with one star. Stars count steps within that color. At three, the middle star is larger and the outer two sit higher. Only gold has three steps, keeping gold at the halfway milestone and reserving rainbow for the Secret. The paper rim overlaps the very edge of the rank emblem. Open a prize to see the color and star count in words.
 
 | Prestige | Frame | Stars in order |

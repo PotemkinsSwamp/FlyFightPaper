@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Fold | Prestige badge workshop</title>
+<style>
+@font-face{font-family:Hand;src:local('Kalam Bold'),url('file:///D:/FlyFightPaper/.planning/profile-sheet/fonts/Kalam-Bold.ttf')}
+*{box-sizing:border-box}body{margin:0;background:#252837;color:#32201c;font:700 20px/1.2 "Segoe UI",sans-serif}
+nav{display:flex;gap:14px;align-items:center;padding:16px 32px;background:#fffbec;flex-wrap:wrap}
+select,button{padding:8px 14px;background:#fff;border:2px solid #312322;border-radius:7px;font:inherit;color:inherit;cursor:pointer}
+label{display:flex;align-items:center;gap:8px}
+main{width:1500px;height:1190px;padding:34px 48px;background:#a76838 url('../../../assets/ui/mainmenu/ready/bg-1.png') right bottom/190% auto;box-shadow:inset 0 0 80px #56260889;position:relative;isolation:isolate}
+header{display:flex;align-items:center;justify-content:space-between;height:120px;margin:0 0 20px}
+h1,h2,h3,h4,p{margin:0;text-align:center;font:normal 37px/1.22 Hand,"Segoe Print",sans-serif}
+h1{background:url('../../../assets/ui/mainmenu/ready/strip-yellow.png') center/100% 100%;padding:30px 48px 19px;font-size:48px;min-width:555px;filter:drop-shadow(1px 4px 2px #43160955)}
+p{background:url('../../../assets/ui/mainmenu/ready/card-white.png') center/100% 100%;padding:19px 46px 11px;font-size:27px;width:780px}
+.grid{display:grid;grid-template-columns:326px repeat(2,1fr);gap:14px 20px;grid-template-rows:80px repeat(3,286px)}
+h2{font-size:34px;background:url('../../../assets/ui/mainmenu/ready/strip-blue.png') center/100% 100%;display:grid;place-items:center;padding-top:9px}
+.card,.prize{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center}
+.card:before,.prize:before{position:absolute;inset:0;content:"";background:url('../../../assets/ui/shop/ready/item-square.png') center/100% 100%;filter:drop-shadow(0 4px 3px #43160965);z-index:-1}
+.original{flex-direction:column}.original h3{font-size:32px;margin-top:-4px}
+.pin:after{content:"";position:absolute;width:35px;height:35px;top:8px;left:24px;background:url('../../../assets/ui/hud/ready/pin-blue.png') center/contain no-repeat}
+svg{display:block;overflow:visible}.large{filter:drop-shadow(0px 3px 1px #3e20163d)}
+.card .stamp{position:absolute;right:42px;bottom:35px;display:flex;align-items:center;flex-direction:column;gap:8px;color:#644631;font-size:16px}
+.prizes{display:grid;grid-template-columns:repeat(3,310px) 1fr;grid-template-rows:repeat(3,312px);gap:18px}
+.prize{flex-direction:column;gap:2px}.prize h3{font-size:29px}.prize h4{font-size:27px}
+.special{grid-column:4;grid-row:1/4;align-self:center;height:570px}
+.special:before{background-color:#fff4d3;background-blend-mode:multiply;clip-path:polygon(2% 1%,97% 0%,100% 98%,1% 100%)}
+.special h3{font-size:43px}.special h4{font-size:39px}.special:after{left:calc(50% - 21px);top:0;width:42px;height:42px;background-image:url('../../../assets/ui/hud/ready/pin-red.png')}
+</style>
+<nav><label>Study <select id="page"><option value="compare">Compare shapes</option><option value="contour">A · All ten cutouts</option><option value="round">B · All ten circles</option></select></label>
+<label id="pick">Prestige <select id="step"></select></label><label id="pilot">Rank <select id="rank"></select></label>
+<button id="scale">View at 100%</button></nav>
+<main id="board"></main>
+<script>
+const q=id=>document.getElementById(id), params=new URLSearchParams(location.search)
+const path='../../../assets/ui/', ranks=['Dart','Hawk','Phoenix'], colors=['Bronze','Silver','Gold','Rainbow']
+const imgs=ranks.map(r=>path+'ranks/ready/'+r.toLowerCase()+'.png')
+const grad=[['#ca693a','#f4a060','#ab471e'],['#8995ae','#e1effe','#869cba'],['#ffd949','#ffec8a','#e99b10'],['#ff5985','#ff9156','#ffdd3d','#5ad7ac','#52c6ef','#9774ec','#ef76e2']]
+let uid=0
+function halo(ref,r){
+ let a='<use href="#'+ref+'"/>'
+ for(let k=0;k<24;k++){let t=k*Math.PI/12;a+='<use href="#'+ref+'" x="'+(Math.cos(t)*r).toFixed(1)+'" y="'+(Math.sin(t)*r).toFixed(1)+'"/>'}
+ return a
+}
+function emblem(i,n,mode,width){
+ let j='s'+(uid++),g=Math.floor((n-1)/3),count=n===10?4:1+(n-1)%3
+ let s='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+width+'" viewBox="0 0 400 400" role="img" aria-label="'+ranks[i]+' '+colors[g]+' '+count+' stars" class="'+(width>90?'large':'')+'">'
+ if(!n)return s+'<image href="'+imgs[i]+'" x="20" y="20" width="360" height="360"/></svg>'
+ let defs='<linearGradient id="'+j+'fill" x1="0" x2="0" y1="0" y2="1">'+grad[g].map((c,k)=>'<stop stop-color="'+c+'" offset="'+k/(grad[g].length-1)+'"/>').join('')+'</linearGradient>'
+ defs+='<image id="'+j+'icon" href="'+imgs[i]+'" x="75" y="50" width="250" height="250"/>'
+ let layers=''
+ if(mode==='contour'){
+ for(const [d,paint] of [[30,'#fffbee'],[26,'#432619'],[21,'url(#'+j+'fill)'],[5,'#50281b']]){
+ let id=j+'cut'+d
+ defs+='<mask id="'+id+'" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400">'+halo(j+'icon',d)+'</mask>'
+ layers+='<rect x="25" y="21" width="350" height="310" mask="url(#'+id+')" fill="'+paint+'"/>'
+ }
+ layers+='<use href="#'+j+'icon"/>'
+ }else{
+ let [file,sw,sh,cx,cy,size]=[['materials',1536,1024,250,179,316],['cool',1774,887,396,444,676],['materials',1536,1024,760,179,316],['materials',1536,1024,1263,178,316]][g]
+ let k=294/size
+ defs+='<clipPath id="'+j+'clip"><rect x="0" y="22" width="400" height="306"/></clipPath>'
+ layers+='<image clip-path="url(#'+j+'clip)" href="'+file+'.png" x="'+(200-k*cx)+'" y="'+(175-k*cy)+'" width="'+(sw*k)+'" height="'+(sh*k)+'"/>'
+ layers+='<svg x="85" y="60" width="230" height="230" viewBox="'+(i*724)+' 0 724 724" overflow="hidden" style="overflow:hidden"><image href="round-art.png" width="2172" height="724" preserveAspectRatio="none"/></svg>'
+ }
+ const rows=[[],[[200,329,93,0]],[[155,321,89,-7],[245,321,89,7]],[[118,305,68,-14],[282,305,68,14],[200,333,92,0]],[[84,292,69,-19],[316,292,69,19],[155,327,94,-6],[245,327,94,6]]]
+ for(const [x,y,w,a] of rows[count]){
+ layers+='<g transform="translate('+x+' '+y+') rotate('+a+')">'
+ for(const [scale,c] of [[1.23,'#fffae2'],[1.14,'#422213']]){
+ const r=w*.55*scale,pts=Array.from({length:10},(_,t)=>{let b=Math.PI*t/5,rad=t%2?r*.465:r;return Math.sin(b)*rad+','+(-Math.cos(b)*rad)}).join(' ')
+ layers+='<polygon points="'+pts+'" fill="'+c+'" stroke="'+c+'" stroke-width="4" stroke-linejoin="round"/>'
+ }
+ layers+='<image x="'+(-w/2)+'" y="'+(-w*.5)+'" width="'+w+'" height="'+(w*.94)+'" href="'+path+(width<90?'shop/ready/sparkle.png':'results/ready/gold-star.png')+'"/></g>'
+ }
+ return s+'<defs>'+defs+'</defs>'+layers+'</svg>'
+}
+function render(){
+ const mode=q('page').value,n=+q('step').value,r=+q('rank').value,comp=mode==='compare'
+ q('pick').hidden=!comp;q('pilot').hidden=comp
+ let html='<header><h1>'+(comp?'Prestige '+n+'  /  '+colors[Math.floor((n-1)/3)]:mode==='round'?'B   Round ranks':'A   Cutout ranks')+'</h1><p>'+(comp?'Two ways to frame the same rank.<br>Small samples show a 24 px rank icon.':'Earn 1, 2, then 3 stars in bronze, silver and gold.<br>Prestige 10 gets a fourth star and a rainbow frame.')+'</p></header>'
+ if(comp){
+ html+='<div class="grid"><h2>Original</h2><h2>A   Follow the white edge</h2><h2>B   Round the backing</h2>'
+ for(let i=0;i<3;i++){
+ html+='<div class="card original">'+emblem(i,0,'',188)+'<h3>'+ranks[i]+'</h3></div>'
+ for(let m of ['contour','round']) html+='<div class="card pin">'+emblem(i,n,m,270)+'<div class="stamp">'+emblem(i,n,m,m==='round'?42:39)+'24 px</div></div>'
+ }
+ }else{
+ html+='<div class="prizes">'
+ for(let t=1;t<=10;t++)html+='<div class="prize pin '+(t===10?'special':'')+'"><h3>Prestige '+t+'</h3>'+emblem(r,t,mode,t===10?358:210)+'<h4>'+colors[Math.floor((t-1)/3)]+'</h4></div>'
+ }
+ q('board').innerHTML=html+'</div>'
+}
+for(let i=1;i<=10;i++)q('step').add(new Option(i,i))
+ranks.forEach((v,i)=>q('rank').add(new Option(v,i)))
+q('page').value=params.get('mode')||'compare';q('rank').value=params.get('rank')||'0';q('step').value=params.get('tier')||'10'
+let fit=true;function resize(){q('board').style.zoom=fit?Math.min(1,innerWidth/1500):1}
+q('scale').onclick=()=>{fit=!fit;q('scale').textContent=fit?'View at 100%':'Fit to window';resize()}
+if(params.has('still'))document.querySelector('nav').style.display='none'
+window.onresize=resize;q('step').onchange=q('rank').onchange=q('page').onchange=render;render();resize()
+</script></html>
