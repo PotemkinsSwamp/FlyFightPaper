@@ -12,7 +12,7 @@ Local UpdateOne-Profile.rbxlx saved and in Play on Prestige. Check git status -s
 Review the [proposed progression](../../future/update-one/PRESTIGE-PLAN.md) with Alan. Read the [small size test](../../docs/playtests/2026-12-12-prestige-board.md) before any wider integration. Reward amounts are still open.
 
 ## DECISIONS & WHY
-[Direct Prestige and the badge decision](../../docs/decisions/2026-12-12-direct-prestige.md). Card numbers teach the progression. Only stars and paper surround the level symbol.
+[Direct Prestige and the badge decision](../../docs/decisions/2026-12-12-direct-prestige.md). Card numbers teach the progression. Only stars and paper surround the level symbol. Follow the updated table in the plan. The earlier uneven star counts on the last three rewards are obsolete.
 
 ## GUARDRAILS
 Keep this local. No beta edits, uploads, purchases or publishing. Do not control the desktop.

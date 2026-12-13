@@ -13,3 +13,4 @@ Alan found the first Prestige sheet too compressed and asked for a visible ladde
 - Rechecked the isolated board with the level symbol enlarged and the number moved to each prize card. Checked the level 50 hold, the first earned frame, the profile ID and the wide rainbow frame.
 - [Phone simulation](../../future/update-one/board/PhoneBoard.png) showed textured stars blending into the cork. Spreading the stars and using the flat yellow star at small sizes improved separation.
 - [24 pixel study](../../future/update-one/board/FeedSize.png) uses the same Studio component for all ten ranks and all ten Prestige frames. Live fold feed, name tags and physical phones have not been tested.
+- [Before and after](../../future/update-one/board/StarChange.png). Checked that the front rim sits above each emblem and that all 100 combinations show the intended star count. Rechecked the phone board and the new color and star captions.

@@ -9,16 +9,19 @@ local silver={"cool",32,80,728,728,676,"CED5E6"}
 local gold={"materials",530,13,460,332,316,"FFC330"}
 local platinum={"cool",844,80,900,728,676,"2DD8F8"}
 local rainbow={"materials",1033,12,460,332,316,"F786AF"}
-local tiers={
-    {bronze,1},{bronze,2},{silver,1},{silver,2},
-    {gold,1},{gold,2},{gold,3},{platinum,3},{platinum,4},{rainbow,4},
-}
+-- Each new color starts at one star. Only gold has a third step.
+local tiers={}
+for _,group in {{"Bronze",bronze,2},{"Silver",silver,2},{"Gold",gold,3},
+    {"Platinum",platinum,2},{"Rainbow",rainbow,1}} do
+    for stars=1,group[3] do
+        table.insert(tiers,{title=group[1],sheet=group[2],stars=stars})
+    end
+end
 -- Star centers, widths and tilt in the ring's coordinate space.
 local rows={
     {{.5,.997,.347,0}},
     {{.351,.982,.312,-7},{.649,.982,.312,7}},
     {{.236,.914,.248,-16},{.764,.914,.248,16},{.5,1,.333,0}},
-    {{.14,.853,.234,-19},{.86,.853,.234,19},{.356,.994,.306,-6},{.644,.994,.306,6}},
 }
 local function piece(parent,kind,name,x,y,w,h,z)
     local obj=Instance.new(kind)
@@ -33,12 +36,17 @@ local function piece(parent,kind,name,x,y,w,h,z)
     return obj
 end
 local F={}
+function F.label(n)
+    local tier=tiers[n]
+    return tier.title..", "..tier.stars..(tier.stars==1 and " star" or " stars")
+end
 function F.draw(parent,level,n,diameter)
     local p=piece(parent,"Frame","PrestigeFrame",.5,.5,diameter,diameter,4)
-    local art=piece(p,"ImageLabel","LevelArt",.5,.5,n==0 and 1 or .84,n==0 and 1 or .84,6)
+    local aperture=n==0 and 1 or .77
+    local art=piece(p,"ImageLabel","LevelArt",.5,.5,aperture,aperture,6)
     art.Image=A.ranks[Ranks.of(level)]
     if n==0 then return p end
-    local sheet,count=table.unpack(tiers[n])
+    local sheet,count=tiers[n].sheet,tiers[n].stars
     local name,x,y,w,h,d,color=table.unpack(sheet)
     local paper=piece(p,"Frame","Paper",.5,.5,.95,.95,4)
     paper.BackgroundColor3=Color3.fromHex(color)
@@ -51,17 +59,30 @@ function F.draw(parent,level,n,diameter)
     crop.ClipsDescendants=true
     local ring=piece(crop,"ImageLabel","ConstructionPaper",(sw/2-x)/w,(sh/2-y)/h,sw/w,sh/h,5)
     ring.Image=base..name..".png"
+    -- Keep the full scale of the 256 px emblem. The .77 window shows the
+    -- central 234 px at the old .84 scale, with its points tucked under the rim.
+    art.ImageRectOffset=Vector2.new(11,11)
+    art.ImageRectSize=Vector2.new(234,234)
+    Instance.new("UICorner",art).CornerRadius=UDim.new(.5,0)
+    local lip=piece(p,"Frame","FrontRim",.5,.5,.773,.773,7)
+    Instance.new("UICorner",lip).CornerRadius=UDim.new(.5,0)
+    local seam=Instance.new("UIStroke")
+    seam.StrokeSizingMode=Enum.StrokeSizingMode.ScaledSize
+    seam.BorderStrokePosition=Enum.BorderStrokePosition.Inner
+    seam.Thickness=.019
+    seam.Color=Color3.fromHex("462A24")
+    seam.Parent=lip
     local stars={}
     for i,star in rows[count] do
         local sx,sy,size,tilt=table.unpack(star)
-        local edge=piece(p,"ImageLabel","CutEdge"..i,sx,sy+.006,size*1.29,size*1.21,7)
+        local edge=piece(p,"ImageLabel","CutEdge"..i,sx,sy+.006,size*1.29,size*1.21,8)
         edge.Image=A.shop.sparkle
         edge.Rotation=tilt
-        local backing=piece(p,"ImageLabel","Ink"..i,sx,sy+.006,size*1.16,size*1.09,8)
+        local backing=piece(p,"ImageLabel","Ink"..i,sx,sy+.006,size*1.16,size*1.09,9)
         backing.Image=A.results.goldStar
         backing.ImageColor3=Color3.fromHex("301F32")
         backing.Rotation=tilt
-        local item=piece(p,"ImageLabel","Star"..i,sx,sy,size,size*142/152,8+i)
+        local item=piece(p,"ImageLabel","Star"..i,sx,sy,size,size*142/152,9+i)
         item.Image=A.results.goldStar
         item.Rotation=tilt
         stars[i]={edge,backing,item}

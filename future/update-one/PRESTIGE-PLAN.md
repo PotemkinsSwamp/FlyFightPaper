@@ -34,15 +34,15 @@ Each row adds to earlier rows. The vault represents the art with labeled mystery
 
 ## Frame concepts
 
-Alan picked construction paper. Use the same level icon at every Prestige. Build a curved base out of gold stars with larger middle stars and smaller, raised outer stars. The star count repeats when the paper changes. This trial keeps gold with one star at the halfway milestone, introduces platinum at the Mythical bundle and reserves the rainbow for the Secret.
+Each new paper color starts with one star. Stars count steps within that color. At three, the middle star is larger and the outer two sit higher. Only gold has three steps, keeping gold at the halfway milestone and reserving rainbow for the Secret. The paper rim overlaps the very edge of the rank emblem. Open a prize to see the color and star count in words.
 
 | Prestige | Frame | Stars in order |
 |---|---|---|
 | 1, 2 | Bronze | 1, 2 |
 | 3, 4 | Silver | 1, 2 |
 | 5, 6, 7 | Gold with two tabs per side | 1, 2, 3 |
-| 8, 9 | Icy blue platinum with three tabs per side | 3, 4 |
-| 10 | Rainbow paper with four tabs per side | 4 |
+| 8, 9 | Icy blue platinum with three tabs per side | 1, 2 |
+| 10 | Rainbow paper with four tabs per side | 1 |
 
 The icy blue and the tabs distinguish platinum from plain silver. The rainbow is static for now. Before release try a gentle holographic shimmer with a reduced motion option. Check the actual name tag, fold feed, winners and results with enough space around the symbol. [Small-size check](board/FeedSize.png) uses 24 px art on a test sheet. The [original three-way study](../../future/update-one/frames/index.html) predates the decision.
 
