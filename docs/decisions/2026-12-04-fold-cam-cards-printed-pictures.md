@@ -47,3 +47,9 @@ pictures and photographs of the game cost a lot of work for nothing the player n
 ## Since
 - Plate colour: **charcoal** (Alan 2026-12-04, picked over kraft brown and walnut on all 41 cards: white words read on it
   over every print), words bigger than the first set. No rarity colour.
+- **The gun card becomes the buy moment (Alan 2026-12-13, his pick A of three):** the desk fold card (FoldOffer) shows only
+  when there is no fold cam, so it almost never shows ("that means the fold card will never show"). So when the gun that
+  folded you is a paid part you don't own, its card in the fold cam box grows and gets a loud layered sticker ("Folded by
+  this!", the chest badge's style), with a little wobble, and its small Buy strip becomes **Buy now**, opening the buy
+  note (PartBuyNote) directly instead of the Hangar. Not built: 2-3 looks from Codex on a real fold cam screenshot first,
+  then built in layers. The desk fold card stays as the no-fold-cam backup (Dev > Match > Fold card shows it).
