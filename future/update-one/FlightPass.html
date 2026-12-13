@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flight Pass | After the Bell | Update 1 planning</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172c42;--muted:#3f5565;--teal:#08665d;--soft:#e0f3ec;--gold:#ffc75a;--paper:#fffef9;--rule:#ced9d8;--rust:#873c20}
+body{margin:0;color:var(--ink);background:#e7ecea;font:16px/1.38 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1030px;margin:24px auto}
+section{position:relative;background:var(--paper);padding:34px 5% 40px;margin-bottom:24px;border-top:7px solid var(--teal);box-shadow:0 3px 14px #16304414}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;line-height:1.12;letter-spacing:-.025em}
+h1{font-size:clamp(37px,6vw,62px)}h2{font-size:38px}h3{font-size:20px;margin:22px 0 6px}
+p{color:var(--muted);margin:7px 0 12px}strong{color:var(--ink)}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:var(--teal)}
+header{margin-bottom:18px}footer{margin-top:22px;border-top:1px solid var(--rule);padding-top:11px}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:0 0 15px}a,button{font:inherit;font-weight:700;border:1px solid #b7cbc6;color:var(--teal);background:white;text-decoration:none;border-radius:6px;padding:8px 13px;cursor:pointer}
+button:hover,a:hover{background:var(--soft)}.primary{color:white;background:var(--teal)}.primary:hover{background:#084e45}
+.hero{position:relative;padding:22px 24px;background:#192e4a;color:white;overflow:hidden;border-radius:8px}
+.hero h1{position:relative;z-index:2}.hero p{margin-bottom:0;color:#deecee;max-width:72%}.hero svg{width:23%;position:absolute;right:2%;top:9%;height:81%}
+.box{background:var(--soft);padding:15px 19px;border-left:5px solid var(--teal);margin:16px 0 12px;border-radius:2px}
+.box p{margin:3px 0}.warm{background:#fff0cf;border-color:#e89228}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(4,1fr);margin:16px 0}
+.metric{background:#eff3f4;border-radius:5px;padding:14px}
+.metric small,.tag{display:block;text-transform:uppercase;font-size:12px;letter-spacing:.065em;font-weight:800;color:var(--muted)}
+.metric b{display:block;font-size:27px;color:var(--teal);line-height:1.12;margin-top:6px}
+form{padding:15px;border:1px solid var(--rule);border-radius:7px}
+form .row{justify-content:flex-start;gap:14px}label{font-weight:600;font-size:14px}select,input[type=number]{font:inherit;padding:5px;border-radius:3px;color:var(--ink);border:1px solid #8fa59f;background:white}select{max-width:100%}
+input[type=checkbox]{accent-color:var(--teal);width:17px;height:17px;vertical-align:middle}
+#dow{padding-top:14px}#dow label{cursor:pointer}.hint{font-size:14px;color:var(--muted);margin:9px 0}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.26}
+td,th{text-align:left;border-bottom:1px solid var(--rule);padding:9px 10px}
+th{background:var(--ink);color:white;font-size:14px;font-weight:600}tr:last-child td{border-bottom:0}
+tr.focus{background:#fff0cc;font-weight:700}tr.big{background:#ddf2e9;font-weight:700}
+.rewards{table-layout:fixed}.rewards th:nth-child(1){width:8%}.rewards th:nth-child(2){width:14%}.rewards th:nth-child(3){background:var(--teal);width:37%}.rewards th:nth-child(4){color:var(--ink);background:var(--gold)}
+.rewards td:nth-child(1){text-align:center;font-weight:800}.rewards td:nth-child(2){color:var(--muted)}.rewards td:nth-child(4){border-left:1px solid var(--rule)}
+.rewards td b{color:var(--teal)}.rewards td:nth-child(4) b{color:var(--rust)}
+.weeks{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:10px}
+.week{padding:9px 2px;text-align:center;background:#e9eff3;color:var(--ink);font-size:12px;font-weight:600;border-radius:4px}.week b{display:block;font-size:19px}.done{background:var(--soft);color:var(--teal)}
+ol{padding-left:23px;margin:10px 0;color:var(--muted)}li{padding:3px 0 4px 4px}
+.one{font-size:18px}#catch{margin-top:7px}
+@media(max-width:720px){main{margin:0}nav{padding:12px}section{padding:20px 12px}.grid{grid-template-columns:repeat(2,1fr)}.weeks{grid-template-columns:repeat(4,1fr)}.hero{padding:18px}.hero svg{display:none}.hero p{max-width:100%}table{font-size:13px}th,td{padding:8px 4px}th{font-size:12px}.rewards td{overflow-wrap:anywhere}.rewards th:nth-child(2){width:16%}header,footer{font-size:10px}h2{font-size:30px}.scenarios{overflow-x:auto}.scenarios table{min-width:500px}}
+@page{size:A4;margin:0}
+@media print{
+*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{background:white;font-size:10.6pt}main{margin:0;max-width:none}
+nav,form,button,.screen{display:none!important}section{box-shadow:none;margin:0;break-after:page;width:210mm;height:296.7mm;padding:12mm 14mm 16mm;border-width:6px}
+section:last-child{break-after:auto}
+#pace h3{margin:10px 0 4px}
+#pace .hero{padding:13px 17px}
+#pace .grid{margin:10px 0}
+#pace .metric{padding:9px}
+#pace .hint{margin:6px 0}
+#pace .week{padding:6px 0}
+#pace td,#pace th{padding:6px}
+#pace .box{margin:9px 0;padding:9px 12px}
+#budget li{padding-top:1px}
+#budget h3{margin-top:12px}header,footer{font-size:8.4pt}footer{position:absolute;left:14mm;right:14mm;bottom:10mm}
+h1{font-size:37pt}h2{font-size:27pt}h3{font-size:14pt;margin:15px 0 5px}.hero{padding:20px}
+p{margin:6px 0 10px}.hint{font-size:9.4pt}.one{font-size:11pt}.grid{margin:12px 0}
+.metric{padding:11px}.metric b{font-size:16pt}.metric small,.tag{font-size:8pt}
+.box{padding:11px 14px;margin:12px 0}
+td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
+.rewards td{height:30.8px;padding:4px 6px;font-size:9.8pt}
+.week{font-size:8.5pt}.week b{font-size:13pt}
+}
+</style>
+<main>
+<nav><a href="#pace">Pacing</a><a href="#first">Levels 1 to 25</a><a href="#last">Levels 26 to 50</a><a href="#budget">Reward totals</a><button id="csv">Export CSV</button><button class="primary" onclick="window.print()">Print plan</button></nav>
+<section id="pace">
+<header><span>First Fold &nbsp; / &nbsp; Update 1 &nbsp; / &nbsp; Flight Pass</span><span>Proposal &nbsp; 13 Dec 2026</span></header>
+<div class="hero"><h1>After the Bell</h1><p>Eight weeks. Fifty levels. A school day turns into a night flight. Everyone earns the free row. Premium adds a second reward at every level.</p>
+<svg viewBox="0 0 210 140" aria-hidden="true">
+<circle cx="143" cy="65" r="54" fill="#ffcc67"/><path d="M0 125Q-5 35 60 48Q100 60 48 91Q20 108 34 76L118 53" fill="none" stroke="#a5d6cf" stroke-dasharray="6 5" stroke-width="2"/>
+<path fill="#fcf9ef" d="M58 36L199 20 106 100 98 61Z"/><path fill="#56b7af" d="M98 61L199 20 114 70 106 100Z"/><path fill="#22597a" d="M106 100L114 70 133 78Z"/><path fill="#daefed" d="M114 70L199 20 167 86Z"/>
+</svg></div>
+<h3 class="screen">Try a play schedule</h3>
+<form id="form">
+<div class="row"><label>Preset <select id="preset"></select></label>
+<label>Minutes per visit <input type="number" id="mins" min="9" max="240" value="30"></label>
+<label>Dailies per visit <select id="daily"></select></label>
+<label>Weeklies per week <select id="weekly"></select></label></div>
+<div class="row" id="dow"></div>
+<p class="hint">Select play days. One session per checked day. The calculator counts full matches only and limits mission credit to the estimated matches needed.</p>
+</form>
+<div class="grid" id="stats" aria-live="polite"></div>
+<p id="summary" class="one"></p>
+<div id="weeks" class="weeks"></div>
+<p class="hint">Levels at the end of each week for both tracks. Day 1 is Monday. This schedule also sets the dates on pages 2 and 3.</p>
+<h3>How a player earns pass XP</h3>
+<table><thead><tr><th>Activity</th><th>Pass XP</th><th>When it counts</th></tr></thead><tbody>
+<tr><td>First completed match of the day</td><td><strong>600</strong></td><td>Includes the normal match award.</td></tr>
+<tr><td>Later matches that day</td><td><strong>200</strong></td><td>Finish an eligible match.</td></tr>
+<tr><td>Daily mission</td><td><strong>250</strong></td><td>Each of the three regular cards.</td></tr>
+<tr><td>Weekly mission</td><td><strong>1,000</strong></td><td>Each of the three rotating cards.</td></tr>
+</tbody></table>
+<p class="hint">Every level costs 1,000 pass XP. Excess carries into the next level. The fixed weekly reward for completing 15 dailies keeps its normal chest. It adds no extra pass XP.</p>
+<h3>Who finishes by day 56?</h3>
+<div class="scenarios"><table><thead><tr><th>Schedule</th><th>Daily / weekly</th><th>XP per week</th><th>Result</th><th>Match time</th></tr></thead><tbody id="compare"></tbody></table></div>
+<p class="hint">Daily / weekly counts cards per visit and per week. Hours include intermissions through completion or day 56. Time in menus is excluded.</p>
+<div class="box warm"><strong>Weekend players have little room.</strong> Two one-hour visits, two dailies per visit and two weeklies finish on the last Sunday. Drop to one weekly and the same player ends at level 44.</div>
+<footer><span>Design study &nbsp; / &nbsp; no live rewards</span><span>01 &nbsp; / &nbsp; 04</span></footer>
+</section>
+<div id="tables" style="display:contents"></div><section id="budget">
+<header><span>First Fold &nbsp; / &nbsp; Flight Pass</span><span>Reward review</span></header>
+<h2>What one player takes home</h2>
+<p class="one">The proposed price is <strong>499 Robux</strong> for the season. A purchase at any point grants every Premium reward already earned this season, then both rewards going forward.</p>
+<table><thead><tr><th>At level 50</th><th>Free</th><th>Premium adds</th><th>Both tracks</th></tr></thead><tbody id="totals"></tbody></table>
+<p class="hint">The Night Owl bundle counts as one skin and one trail. Free chests are two Paper, four Sticker and two Blue Ribbon. The extra Premium row contains only guaranteed rewards.</p>
+<div class="box"><div class="row"><strong id="lateHeader"></strong><label class="screen">Buy at level <input id="late" aria-label="Premium purchase level" type="range" min="0" max="50" value="25"></label></div><p id="catch"></p><p id="lateItems" class="hint"></p></div>
+<h3>Pair the rewards on purpose</h3>
+<p>Free pilots earn Notebook Margin with Torn Edges, Sunset Sketch with Citrus Clouds, and Star Dust with Chalk Comet. Premium adds Pencil Punk with Pencil Shavings, Arcade Detention with Extra Lives, Night Drive with City Lights and the Night Owl bundle.</p>
+<h3>What I would test before committing to the price</h3>
+<ol>
+<li><strong>Protect the value of a Mythical.</strong> A regular Mythical lists for 999 Robux. Offering a unique one plus three other skins for 499 could change shop sales. Test demand for the pass and the shop together. Keep the pass cosmetics separate from the permanent catalog and career sets.</li>
+<li><strong>Watch the extra Paper.</strong> The weekday example plays 103 matches. At 330 Paper each, that is 33,990 base Paper. The pass adds 4,150 free or 11,850 with Premium before boost gains or chest refunds. Reduce later Premium Paper first if spending on parts loses its purpose.</li>
+<li><strong>Keep progression separate.</strong> Pilot XP boosts, Prestige multipliers, purchases and test shortcuts never add pass XP. Prestige leaves the pass alone. Bank timed boosts until the pilot starts them. Grant earned items automatically, including any missed deliveries at season close.</li>
+</ol>
+<div class="box warm"><strong>First tuning decision</strong><p>Three matches and one daily each weekday earn exactly 50 levels in eight weeks, even with zero weeklies. Without any missions that same player ends at 40. Check weekly completion and return rates before adding another mission list or selling skips.</p></div>
+<p class="hint"><strong>Model inputs</strong> &nbsp; First Fold's economy config budgets 510 seconds per round with intermission. The mission config suggests 1, 2 and 3 matches for daily goals and 6, 9 and 13 for weekly goals. Activities overlap. Real mission conditions and late joins will change the result. All season rates, names, artwork and price are proposals.</p>
+<footer><span>After the Bell &nbsp; / &nbsp; Update 1 vault</span><span>04 &nbsp; / &nbsp; 04</span></footer>
+</section>
+</main>
+<script>
+const rows=[
+ [
+  "Title / After-School Ace",
+  "Rare skin / Pencil Punk"
+ ],
+ [
+  "100 Paper",
+  "250 Paper"
+ ],
+ [
+  "10 min of 2x pilot XP",
+  "15 min of 2x Paper"
+ ],
+ [
+  "Paper chest",
+  "250 Paper"
+ ],
+ [
+  "Desk / Bent pencil flag",
+  "Rare trail / Pencil Shavings"
+ ],
+ [
+  "100 Paper",
+  "15 min of 2x pilot XP"
+ ],
+ [
+  "10 min of 2x Paper",
+  "300 Paper"
+ ],
+ [
+  "150 Paper",
+  "15 min of 2x Paper"
+ ],
+ [
+  "10 min of 2x pilot XP",
+  "300 Paper"
+ ],
+ [
+  "Common skin / Notebook Margin",
+  "Emote / Desk drum solo"
+ ],
+ [
+  "150 Paper",
+  "20 min of 2x pilot XP"
+ ],
+ [
+  "10 min of 2x pilot XP",
+  "300 Paper"
+ ],
+ [
+  "Sticker chest",
+  "20 min of 2x Paper"
+ ],
+ [
+  "150 Paper",
+  "300 Paper"
+ ],
+ [
+  "Common trail / Torn Edges",
+  "Hangar roof / Neon school bell"
+ ],
+ [
+  "15 min of 2x Paper",
+  "350 Paper"
+ ],
+ [
+  "150 Paper",
+  "20 min of 2x pilot XP"
+ ],
+ [
+  "15 min of 2x pilot XP",
+  "350 Paper"
+ ],
+ [
+  "150 Paper",
+  "20 min of 2x Paper"
+ ],
+ [
+  "Emote / Pencil flip",
+  "Rare skin / Arcade Detention"
+ ],
+ [
+  "200 Paper",
+  "350 Paper"
+ ],
+ [
+  "15 min of 2x pilot XP",
+  "25 min of 2x Paper"
+ ],
+ [
+  "Sticker chest",
+  "400 Paper"
+ ],
+ [
+  "200 Paper",
+  "25 min of 2x pilot XP"
+ ],
+ [
+  "Rare skin / Sunset Sketch",
+  "Rare trail / Extra Lives"
+ ],
+ [
+  "200 Paper",
+  "400 Paper"
+ ],
+ [
+  "15 min of 2x Paper",
+  "25 min of 2x pilot XP"
+ ],
+ [
+  "Paper chest",
+  "400 Paper"
+ ],
+ [
+  "200 Paper",
+  "25 min of 2x Paper"
+ ],
+ [
+  "Rare trail / Citrus Clouds",
+  "Launch effect / Locker burst"
+ ],
+ [
+  "250 Paper",
+  "400 Paper"
+ ],
+ [
+  "20 min of 2x pilot XP",
+  "30 min of 2x Paper"
+ ],
+ [
+  "Sticker chest",
+  "450 Paper"
+ ],
+ [
+  "250 Paper",
+  "30 min of 2x pilot XP"
+ ],
+ [
+  "Hangar / Class photo",
+  "Fold effect / Comic book pop"
+ ],
+ [
+  "250 Paper",
+  "450 Paper"
+ ],
+ [
+  "20 min of 2x Paper",
+  "30 min of 2x pilot XP"
+ ],
+ [
+  "Sticker chest",
+  "450 Paper"
+ ],
+ [
+  "250 Paper",
+  "30 min of 2x Paper"
+ ],
+ [
+  "Blue Ribbon chest",
+  "Legendary skin / Night Drive"
+ ],
+ [
+  "300 Paper",
+  "500 Paper"
+ ],
+ [
+  "20 min of 2x pilot XP",
+  "30 min of 2x Paper"
+ ],
+ [
+  "20 min of 2x Paper",
+  "500 Paper"
+ ],
+ [
+  "300 Paper",
+  "30 min of 2x pilot XP"
+ ],
+ [
+  "Legendary trail / Star Dust",
+  "Legendary trail / City Lights"
+ ],
+ [
+  "300 Paper",
+  "500 Paper"
+ ],
+ [
+  "20 min of 2x Paper",
+  "30 min of 2x pilot XP"
+ ],
+ [
+  "Blue Ribbon chest",
+  "500 Paper"
+ ],
+ [
+  "500 Paper",
+  "Desk / Animated moon lamp"
+ ],
+ [
+  "Legendary skin / Chalk Comet",
+  "Mythical set / Night Owl + trail"
+ ]
+]
+const cases=[["Weekend",60,[6,7],2,2],["Three days",30,[1,3,5],1,1],["Baseline",30,[1,2,3,4,5],1,1],["Daily",30,[1,2,3,4,5,6,7],1,1],["Regular",60,[1,2,3,4,5],2,3],["Keen",120,[1,2,3,4,5,6,7],3,3],["No missions",30,[1,2,3,4,5],0,0],["Weekend+",90,[6,7],2,3],["2 evenings + weekend",60,[2,4,6,7],2,3]]
+function sim(minutes,days,dailies,weeklies){
+ const hits=[],weeks=[],matches=Math.floor(minutes*60/510)
+ let xp=0,games=0,visits=0,when=null,raw=0,daily=0,weekly=0
+ for(let w=0;w<8;w++){
+  let played=0
+  for(const dow of days){
+   visits++
+   for(let m=1;m<=matches;m++){
+    games++;played++
+    const d=m<=dailies?250:0, b=[6,9,13].slice(0,weeklies).includes(played)?1000:0
+    raw+=m===1?600:200; daily+=d; weekly+=b; xp=raw+daily+weekly
+    while(hits.length<50 && xp>=(hits.length+1)*1000){
+     const mark={day:w*7+dow,week:w+1,visits,games,m,raw,daily,weekly,xp}
+     hits.push(mark); if(hits.length===50) when=mark
+    }
+   }
+  }
+  weeks.push(Math.min(50000,xp))
+ }
+ return {hits,weeks,matches,when,xp,raw,daily,weekly,games,visits,level:hits.length}
+}
+function total(rows,col) {
+ let paper=0,xp=0,boost=0,chests=0,items=0,types={}
+ for(const pair of rows){
+   const s=pair[col],n=parseInt(s)
+   if(/^\d+ Paper$/.test(s))paper+=n
+   else if(s.includes('pilot XP'))xp+=n
+   else if(s.includes('2x Paper'))boost+=n
+   else if(s.endsWith('chest')){chests++;types[s]=(types[s]||0)+1}
+   else items+=s.includes('Mythical set')?2:1
+ }
+ return {paper,xp,boost,chests,items,types}
+}
+const el=id=>document.getElementById(id), fmt=n=>n.toLocaleString("en-US"), hours=n=>(n*8.5/60).toFixed(1)+' h'
+const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
+function price(level){
+ const a=total(rows.slice(0,level),1)
+ el('lateHeader').textContent='Buying Premium at level '+level
+ el('catch').textContent=level?'Instantly add '+fmt(a.paper)+' Paper, '+a.boost+' minutes of 2x Paper, '+a.xp+' minutes of 2x pilot XP and '+a.items+' cosmetic item'+(a.items===1?'':'s')+'.':'No tiers earned yet. Level 1 unlocks the first reward on each track.'
+ el('lateItems').textContent=rows.slice(0,level).map(p=>p[1].split(' / ')[1]).filter(Boolean).join('  ·  ')
+}
+const free=total(rows,0),premium=total(rows,1)
+el("totals").innerHTML=[['Paper','paper'],['2x Paper minutes','boost'],['2x pilot XP minutes','xp'],['Chests','chests'],['Guaranteed cosmetics and titles','items']].map(([label,k])=>'<tr><td>'+label+'</td><td>'+fmt(free[k])+'</td><td>'+fmt(premium[k])+'</td><td><b>'+fmt(free[k]+premium[k])+'</b></td></tr>').join('')
+const labels=['Weekends','Three short visits','Weekdays','Daily half hour','Five full hours','Daily two hours','No missions','Long weekends','Four days']
+cases.forEach((row,i)=>el("preset").add(new Option(labels[i],i)))
+el('preset').add(new Option("Custom","custom"))
+for(const k of ['daily','weekly'])for(let i=0;i<=3;i++)el(k).add(new Option(i,i))
+el('dow').innerHTML=days.map((d,i)=>'<label><input type="checkbox" value="'+(i+1)+'">'+d+'</label>').join('')
+const boxes=Array.from(document.querySelectorAll('#dow input'))
+function preset(i){
+ const [,mins,on,d,w]=cases[i]
+ el('mins').value=mins;el('daily').value=d;el('weekly').value=w
+ boxes.forEach(b=>b.checked=on.includes(+b.value));el('preset').value=i
+ draw()
+}
+const articles=[
+ ['First bell to sunset','A title and a premium print start the season. Both tracks reach a complete matching set by level 15. At 25, Sunset Sketch starts the second free set.'],
+ ['Sunset to midnight','Level 45 pairs City Lights with Night Drive and gives free pilots the trail for Chalk Comet. Level 50 adds the free Legendary skin and the premium Night Owl bundle.']
+]
+function label(s){return s.includes(' / ')?'<b>'+s.replace(' / ','</b> / '):s}
+function page(i,r){
+ const start=25*i+1,end=start+24
+ return '<section id="'+(i?'last':'first')+'"><header><span>Flight Pass &nbsp; / &nbsp; Levels '+start+' to '+end+'</span><span>After the Bell</span></header><h2>'+articles[i][0]+'</h2><p>'+articles[i][1]+'</p><table class="rewards"><thead><tr><th>Level</th><th>Earned</th><th>Free reward</th><th>Premium adds</th></tr></thead><tbody>'+rows.slice(start-1,end).map((pair,j)=>{
+ const n=start+j,h=r.hits[n-1]
+ return '<tr class="'+(n%10===0?'big':n%5===0||n===1?'focus':'')+'"><td>'+n+'</td><td>'+(h?'Day '+h.day:'Short')+'</td><td>'+label(pair[0])+'</td><td>'+label(pair[1])+'</td></tr>'
+ }).join('')+'</tbody></table><p class="hint">Each level needs 1,000 more pass XP. Days use the schedule on page 1. Short means the season ends before that level. All boost times are in minutes. Pilot XP affects regular levels only.</p><footer><span>Both tracks use the same pass XP</span><span>0'+(i+2)+' &nbsp; / &nbsp; 04</span></footer></section>'
+}
+let active
+function draw(){
+ const mins=Math.min(240,Math.max(9,Number(el("mins").value)||9)),on=boxes.filter(b=>b.checked).map(b=>+b.value)
+ const a=+el("daily").value,b=+el("weekly").value
+ const r=active=sim(mins,on,a,b),z=r.when
+ const stop=z||r
+ const m=[['Weekly XP',fmt(r.weeks[0])],['By day 56','Level '+r.level],['Finish',z?'Day '+z.day:fmt(50000-r.xp)+' short'],['Match time',hours(stop.games)]]
+ el('stats').innerHTML=m.map(([s,v])=>'<div class="metric"><small>'+s+'</small><b>'+v+'</b></div>').join('')
+ const daily=Math.min(a,r.matches),weekly=[6,9,13].slice(0,b).filter(n=>n<=r.matches*on.length).length
+ el('summary').innerHTML=on.length?'<strong>'+mins+' minutes on '+on.map(i=>days[i-1]).join(', ')+'.</strong> '+r.matches+' matches and '+daily+' daily mission'+(daily===1?'':'s')+' per visit, plus '+weekly+' weekly mission'+(weekly===1?'':'s')+'. '+(z?'Finish in week '+z.week+' after '+z.games+' matches across '+z.visits+' visits.':'After '+r.games+' matches, '+fmt(50000-r.xp)+' pass XP remains.'):'Choose at least one play day to estimate progression.'
+ el('weeks').innerHTML=r.weeks.map((v,i)=>'<div class="week '+(v===50000?'done':'')+'">WEEK '+(i+1)+'<b>Lv '+Math.floor(v/1000)+'</b></div>').join('')
+ el("tables").innerHTML=page(0,r)+page(1,r)
+ el('compare').innerHTML=[1,6,0,2,3,4,5].map(i=>{
+ const [,time,days,d,w]=cases[i],s=sim(time,days,d,w)
+ return '<tr class="'+(i===2?'big':'')+'"><td>'+time+' min &times; '+days.length+' days</td><td>'+d+' / '+w+'</td><td>'+fmt(s.weeks[0])+'</td><td>'+(s.when?'Day '+s.when.day:'Level '+s.level)+'</td><td>'+hours((s.when||s).games)+'</td></tr>'
+ }).join('')
+}
+el('form').addEventListener('submit',e=>e.preventDefault())
+el('form').addEventListener('change',e=>{
+ if(e.target.id==='preset'){if(e.target.value!=='custom')preset(+e.target.value);return}
+ el('preset').value='custom';el('mins').value=Math.max(9,Math.min(240,Math.floor(+el('mins').value||9)));draw()
+})
+el('late').oninput=()=>price(+el('late').value)
+el('csv').onclick=()=>{
+ const out=[['Pass level','Pass XP needed','Day earned','Free','Premium extra'],...rows.map((p,i)=>[i+1,(i+1)*1000,active.hits[i]?.day||'After season',...p])]
+ const file=new Blob([out.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'})
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='FlightPass.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+}
+preset(2);price(25)
+</script></html>

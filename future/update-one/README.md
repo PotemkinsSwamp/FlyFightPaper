@@ -1,5 +1,13 @@
 # Update 1 vault | pilot progress
 
+## Season pass proposal
+
+Open the [Flight Pass calculator](../../future/update-one/FlightPass.html) or [print the 50-level plan](../../future/update-one/FlightPass.pdf). These are planning documents only. The worksheet, price, items and season clock have no connection to Studio. Its reward table can be exported to CSV for the selected play schedule.
+
+The [roadmap](../../docs/plan/BETA-ROADMAP.md) sets the timing. The proposed pass uses [existing mission categories](../../docs/decisions/2026-11-18-daily-and-weekly-missions.md). Season-specific direct rewards would need a deliberate exception to the [shop and chest rules](../../docs/decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md). Review the weekend completion gap, the 23 guaranteed items per season and the value of the Mythical before any build. If the art load is too high, cut the second premium Rare set first. Leave career, Prestige and catalog items outside the pass.
+
+## Vault guides
+
 Use the [integration checklist](INTEGRATION.md) for the feature register, dependencies, release tests and rollback steps.
 
 Try [pilot achievements](ACHIEVEMENTS.md) in the combined export. Launch once in a match, then go to My profile > Achievements. Select Wear title on First Flight. Choose Career goals to compare the longer goals for display pieces, trails and matching skins.
