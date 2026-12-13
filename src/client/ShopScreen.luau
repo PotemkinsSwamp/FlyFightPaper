@@ -557,14 +557,21 @@ function ShopScreen.new(playerGui, api)
 						-- skin bought outright). His pick A of Codex's three (.planning/chest-pitch/concepts/): a red die-cut
 						-- sticker with a white border on the card's top-right corner, tilted right, wobbling slowly, with its
 						-- own soft shadow; punchy words in white with a dark edge.
-						local x0, y0, x1, y1 = 312, -52, 592, 69
-						local shade = pic(card, "BadgeShadow", Art.chestBadge, x0 + 4, y0 + 6, x1 + 4, y1 + 6, 8)
-						shade.ImageColor3, shade.ImageTransparency, shade.ZIndex = Color3.new(0, 0, 0), 0.75, 3
-						local tag = pic(card, "Badge", Art.chestBadge, x0, y0, x1, y1, 8)
+						-- Built from its paper layers (Alan: "it's a layered picture"): the white die-cut backing, the red paper
+						-- laid on it with an even white rim, each with its own soft shadow, then the words; the whole badge
+						-- turns as one (each layer at its own shape: 2.39 and 2.50 wide to 1 tall).
+						local tag = pic(card, "Badge", "", 312, -52, 592, 65, 8)
 						tag.ZIndex = 3
-						say(tag, "Words", pitch, 31, 22, 249, 66, 40, { color = WHITE, loud = true }).ZIndex = 3
-						say(tag, "Worth", worth, 45, 63, 235, 99, 29, { color = WHITE, loud = true }).ZIndex = 3
-						move(tag, "wobble", n); move(shade, "wobble", n)
+						local function layer(name, id, x0, y0, x1, y1, dx, dy)
+							local shade = pic(tag, name .. "Shadow", id, x0 + dx, y0 + dy, x1 + dx, y1 + dy)
+							shade.ImageColor3, shade.ImageTransparency, shade.ZIndex = Color3.new(0, 0, 0), 0.75, 3
+							pic(tag, name, id, x0, y0, x1, y1).ZIndex = 3
+						end
+						layer("Back", Art.chestBadgeBack, 0, 0, 280, 117, 4, 6)
+						layer("Red", Art.chestBadgeRed, 19.5, 10, 260.5, 106.6, 2, 3)
+						say(tag, "Words", pitch, 32, 20, 248, 62, 40, { color = WHITE, loud = true }).ZIndex = 3
+						say(tag, "Worth", worth, 44, 60, 236, 96, 29, { color = WHITE, loud = true }).ZIndex = 3
+						move(tag, "wobble", n)
 					end
 				else
 					local earn = press(card, "HowToEarn", Art.labelDark, 73, 165, 501, 250, function() selectChest(chest, "progress") end)

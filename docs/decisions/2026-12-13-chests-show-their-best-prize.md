@@ -24,8 +24,10 @@
 - **Stars only from our own 2D star art** (`tab-star.png`, `gold-star.png`), never new ones.
 - **Codex concepts** (run by me; Alan: "you are the one who is supposed to use Codex"): A a red die-cut sticker with
   a white wavy border, B a price tag on a string, C a folded ribbon (`.planning/chest-pitch/concepts/badge-options.png`).
-  **He picked A.** Built: the blank sticker (`concepts/badge-a.png`, drawn alone by Codex) on each card's top-right
-  corner, tilted right, wobbling, with a soft shadow; the words in white with a dark edge; the chest's name, stock line
+  **He picked A.** Built by the concept-to-screen method (his word: "it's a layered picture so you need to build it
+  from 2D assets"): Codex drew its two paper layers alone (`concepts/badge-a-piece1.png` white backing,
+  `badge-a-piece2.png` red paper); the game lays the red on the white with an even rim, each with its own soft shadow,
+  then the words (`.planning/chest-pitch/badge-a-layered-vs-concept.jpg`); on each card's top-right corner, tilted right, wobbling, with a soft shadow; the words in white with a dark edge; the chest's name, stock line
   and picture moved down so nothing is covered (`.planning/chest-pitch/badge-a-in-play.jpg`). The trial looks and their
   Dev row are gone. The picture is a Studio-only stand-in (`UIAssets.shop.chestBadge`, `rbxasset://`): **it must be
   uploaded before any publish** (his go).
