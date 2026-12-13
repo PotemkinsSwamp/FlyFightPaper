@@ -113,9 +113,9 @@ td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
 <div id="tables" style="display:contents"></div><section id="budget">
 <header><span>First Fold &nbsp; / &nbsp; Flight Pass</span><span>Reward review</span></header>
 <h2>What one player takes home</h2>
-<p class="one">The proposed price is <strong>499 Robux</strong> for the season. A purchase at any point grants every Premium reward already earned this season, then both rewards going forward.</p>
+<p class="one">FlightTest simulates Premium for free. The proposed price is <strong>499 Robux</strong>. A purchase at any point grants every Premium reward already earned this season, then both rewards going forward.</p>
 <table><thead><tr><th>At stage 50</th><th>Free</th><th>Premium adds</th><th>Both tracks</th></tr></thead><tbody id="totals"></tbody></table>
-<p class="hint">The Night Owl bundle counts as one skin and one trail. Free chests are two Paper, four Sticker and two Blue Ribbon. The extra Premium row contains only guaranteed rewards.</p>
+<p class="hint">The Night Owl bundle counts as one skin and one trail. Free chests are two Paper, four Sticker and two Blue Ribbon. Premium Stage 48 adds a Golden Star chest. The chest is guaranteed. Its contents are random.</p>
 <div class="box"><div class="row"><strong id="lateHeader"></strong><label class="screen">Buy at stage <input id="late" aria-label="Premium purchase stage" type="range" min="0" max="50" value="25"></label></div><p id="catch"></p><p id="lateItems" class="hint"></p></div>
 <h3>Three skins, each with a different role</h3>
 <p><strong>Stage 25.</strong> Sunset Sketch is a free Rare skin. Its matching Citrus Clouds trail sits on the Premium row at the same stage. Both are marked clearly so players can see exactly what comes with each track.</p>
@@ -126,7 +126,7 @@ td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
 <li><strong>Keep the prizes exclusive.</strong> A shop Mythical costs 999 Robux. Watch shop purchases when a free seasonal Mythical and a 499 Robux Secret are both available. Use original seasonal designs and preserve career rewards.</li>
 <li><strong>Keep progress independent.</strong> Both tracks use one seasonal total. Bank boosts until activated. Grant rewards automatically. After the season, reset only pass XP and stage progress. Earned items stay owned.</li>
 </ol>
-<div class="box warm"><strong>Paper earned by the five-hour example</strong><p>189 matches at 330 Paper each yield 62,370 base Paper. The pass adds 4,150 free or 11,850 with Premium, before boosts or refunds. Review the later Paper amounts if they crowd out regular earnings.</p></div>
+<div class="box warm"><strong>Paper earned by the five-hour example</strong><p>189 matches at 330 Paper each yield 62,370 base Paper. The pass adds 4,150 free or 11,350 with Premium, before boosts or refunds. Review the later Paper amounts if they crowd out regular earnings.</p></div>
 <p class="hint"><strong>Model inputs</strong> &nbsp; First Fold's economy config budgets 510 seconds per round with intermission. The mission config suggests 1, 2 and 3 matches for daily goals and 6, 9 and 13 for weekly goals. Activities overlap. Real mission conditions and late joins will change the result. All season rates, names, artwork and price are proposals.</p>
 <footer><span>After the Bell &nbsp; / &nbsp; Update 1 vault</span><span>04 &nbsp; / &nbsp; 05</span></footer>
 </section>
@@ -343,7 +343,7 @@ const rows=[
  ],
  [
   "Blue Ribbon chest",
-  "500 Paper"
+  "Golden Star chest"
  ],
  [
   "500 Paper",
@@ -403,7 +403,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
 function price(stage){
  const a=total(rows.slice(0,stage),1)
  el('lateHeader').textContent='Buying Premium at stage '+stage
- el('catch').textContent=stage?'Instantly add '+fmt(a.paper)+' Paper, '+a.boost+' minutes of 2x Paper, '+a.xp+' minutes of 2x pilot XP and '+a.items+' cosmetic item'+(a.items===1?'':'s')+'.':'No tiers earned yet. Stage 1 unlocks the first reward on each track.'
+ el('catch').textContent=stage?'Instantly add '+fmt(a.paper)+' Paper, '+a.boost+' minutes of 2x Paper, '+a.xp+' minutes of 2x pilot XP and '+a.items+' cosmetic item'+(a.items===1?'':'s')+(a.chests?' and one Golden Star chest':'')+'.':'No tiers earned yet. Stage 1 unlocks the first reward on each track.'
  el('lateItems').textContent=rows.slice(0,stage).map(p=>p[1].split(' / ')[1]).filter(Boolean).join('  ·  ')
 }
 const free=total(rows,0),premium=total(rows,1)

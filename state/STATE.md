@@ -1,14 +1,15 @@
 # Update 1 vault only
 
 ## Since Alan last checked
-- The [Flight Pass proposal](../future/update-one/README.md) uses seasonal stages and [Alan's new finale](../docs/decisions/2026-12-13-flight-pass.md). The approved calendar is six weeks on, one off. The calculator compares XP costs. No season code in Studio.
-- The [integration checklist](../future/update-one/INTEGRATION.md) and [career goals](../docs/playtests/2026-12-12-career-goals.md) are in the vault. The combined test is open at Career goals > Skins.
+- [Flight Pass is playable](../docs/playtests/2026-12-13-flight-pass.md) in the combined local test only. The [approved calendar and prizes](../docs/decisions/2026-12-13-flight-pass.md) include a Golden Star at Premium Stage 48. No actual payments or new cosmetic artwork.
+- The [integration checklist](../future/update-one/INTEGRATION.md) and [career goals](../docs/playtests/2026-12-12-career-goals.md) are in the vault.
 - [Prestige gameplay perks](../docs/playtests/2026-12-12-flight-perks.md) use one temporary flight account, including level gifts, chests, slots, missions, match bonuses, map progress and calendar changes. Keep the [four-month target](../docs/decisions/2026-12-12-prestige-economy.md) under review after beta.
 - StartHere.html in the sibling Vault folder combines the [ten-rank plan](../future/update-one/PRESTIGE-PLAN.md), [hangar collection](../future/update-one/HANGAR-PLAN.md), [future cosmetics](../future/update-one/COSMETICS.md) and screenshots.
 - Open science-lab/FlightTest/UpdateOne-FlightTest.rbxlx for [the combined test](../docs/playtests/2026-12-12-combined-flight.md). Stop Play to clear the temporary pilot. Play flies in Room 14. The local rank art cache needs refreshing after a Studio update.
 - Claude's active beta roadmap has the purchase disclosure in section 1b, item 14. The beta and original map exports are unchanged.
 
 ## Waiting on Alan
+- The local session is at Stage 48 on Free. Try Premium > Activate for free, then press the Golden Star and open it from the shelf. Stop Play clears the test. The FlightTest button can jump back to Stage 48.
 - Review the proposed 80,000 pass XP total. At five hours a week, seven matches per visit and three weeklies finish on day 37. Six matches and two weeklies stop at Stage 47. Check against beta data before settling the costs.
 - Compare the six decoration goals with the paired trail and skin requirements. The solo test has no opponents. The earlier [starter title checks](../docs/playtests/2026-12-12-pilot-achievements.md) still apply.
 - Try My profile > Test level 50. Hold to Prestige. Look in the hangar for the fourth build and in Treasure chests for both earned prizes. Switch back from Everything to the level account before testing a reset.

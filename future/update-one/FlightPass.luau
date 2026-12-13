@@ -1,0 +1,132 @@
+-- After the Bell. The Studio export supplies the worksheet's rows and costs.
+local Pass=require(script.Parent.PassCatalogue)
+local daySeconds=86400
+local origin=os.time()//daySeconds
+local daily={easy=true,medium=true,hard=true}
+local weekly={two_day=true,three_day=true,five_day=true}
+Pass.threshold={[0]=0}
+for i=1,50 do
+    Pass.threshold[i]=Pass.threshold[i-1]+Pass.costs[math.ceil(i/10)]
+end
+local cap=Pass.threshold[50]
+local function initial()
+    return {xp=0,stage=0,free=0,paid=0,premium=false,rev=0,offset=0,seenDays={},
+        bank={xp=0,paper=0},items={},last="",lastXP=0}
+end
+local function record(p)
+    return p.extensions and p.extensions.flightPass
+end
+local function ensure(p)
+    p.extensions=p.extensions or {}
+    if not record(p) then p.extensions.flightPass=initial() end
+    return record(p)
+end
+local function day(s,now)
+    return now//daySeconds-origin+1+s.offset
+end
+function Pass.view(p,now)
+    local s=record(p) or initial()
+    local d=day(s,now)
+    return {rev=s.rev,day=d,stage=s.stage,xp=s.xp,premium=s.premium,free=s.free,paid=s.paid,
+        bank=table.clone(s.bank),items=table.clone(s.items),stock=table.clone(p.chests.stock),
+        last=s.last,lastXP=s.lastXP,paper=p.paperMilli//1000,first=not s.seenDays[tostring(d)]}
+end
+local function pay(p,s,track,from,to)
+    for i=from,to do
+        local prize=Pass.rows[i][track]
+        if prize.kind=="paper" then
+            p.paperMilli+=prize.amount*1000
+            p.earnedPaperMilli+=prize.amount*1000
+        elseif prize.kind=="chest" then
+            p.chests.stock[prize.id]+=1
+        elseif prize.kind=="boost" then
+            s.bank[prize.id]+=prize.amount
+        else
+            s.items[prize.id]=true
+            if prize.bundle then s.items[prize.bundle]=true end
+        end
+    end
+end
+local function settle(p,s)
+    while s.stage<50 and s.xp>=Pass.threshold[s.stage+1] do s.stage+=1 end
+    pay(p,s,1,s.free+1,s.stage)
+    s.free=s.stage
+    if s.premium then
+        pay(p,s,2,s.paid+1,s.stage)
+        s.paid=s.stage
+    end
+end
+local function advance(p,s,amount,message)
+    local old=s.xp
+    s.xp=math.min(cap,s.xp+amount)
+    s.lastXP=s.xp-old
+    s.last=message
+    settle(p,s)
+    s.rev+=1
+end
+-- Runs only inside the profile operation, after mission settlement and before
+-- validation. A replay returns from ProfileService before this point.
+function Pass.match(p,stamp,finished)
+    local s=ensure(p)
+    local d=day(s,stamp)
+    if d<1 or d>42 or s.stage==50 then return end
+    local key=tostring(d)
+    local xp=s.seenDays[key] and 200 or 600
+    s.seenDays[key]=true
+    for _,m in finished or {} do
+        if daily[m.tier] then xp+=250 elseif weekly[m.tier] then xp+=1000 end
+    end
+    advance(p,s,xp,"Match and missions")
+end
+function Pass.boost(p,op)
+    local s=record(p)
+    if not s or op.rev~=s.rev then return nil end
+    local key=op.mode=="useXP" and "xp" or op.mode=="usePaper" and "paper"
+    if not key or s.bank[key]<=0 then return nil end
+    return {[key.."_seconds"]=math.min(s.bank[key],15)*60}
+end
+function Pass.apply(p,op,now)
+    local s=ensure(p)
+    if op.rev~=s.rev then return nil,"stale_pass" end
+    local mode=op.mode
+    local d=day(s,now)
+    if mode=="useXP" or mode=="usePaper" then
+        local grant=Pass.boost(p,op)
+        if not grant then return nil,"empty_bank" end
+        local key=mode=="useXP" and "xp" or "paper"
+        local amount=grant[key.."_seconds"]/60
+        s.bank[key]-=amount
+        s.last="Started "..amount.." min of 2x "..(key=="xp" and "pilot XP" or "Paper")
+    elseif mode=="wear" or mode=="remove" then
+        local title=mode=="wear" and "pass_ace" or ""
+        if not s.items.pass_ace then return nil,"title_locked" end
+        local equipped,why=require(script.Parent.Achievements).equip(p,title)
+        if not equipped then return nil,why end
+        s.last=mode=="wear" and "After-School Ace equipped" or "Title removed"
+    elseif d<1 or d>42 then return nil,"season_closed"
+    elseif mode=="premium" then
+        if s.premium then return nil,"already_premium" end
+        s.premium=true
+        settle(p,s)
+        s.last=s.stage==0 and "Both rows unlocked" or "Added Premium prizes through Stage "..s.stage
+    elseif mode=="match" and s.stage<50 then
+        Pass.match(p,now,{})
+        s.last="Test match"
+        return {type="PassApplied"}
+    elseif mode=="day" then
+        s.offset+=1
+        s.last="Next test day"
+    elseif mode=="end" then
+        s.offset+=43-d
+        s.last="Test break"
+    else
+        local target=({next=s.stage+1,half=25,gold=48,finish=50})[mode]
+        if not target or target<=s.stage or target>50 then return nil,"invalid_target" end
+        advance(p,s,Pass.threshold[target]-s.xp,"Test progress")
+        return {type="PassApplied"}
+    end
+    s.lastXP=0
+    s.rev+=1
+    return {type="PassApplied"}
+end
+return Pass

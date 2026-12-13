@@ -1,0 +1,118 @@
+"""Bind the pass only to the combined Studio export. Read the same 100 worksheet cells."""
+import json
+import re
+
+def reward(text):
+    if match:=re.fullmatch(r'(\d+) Paper',text):
+        return dict(kind="paper",amount=int(match[1]),name=text,label="Wallet")
+    if match:=re.fullmatch(r'(\d+) min of 2x (pilot XP|Paper)',text):
+        return dict(kind="boost",id="xp" if match[2]=="pilot XP" else "paper",
+                    amount=int(match[1]),name="2x "+match[2],label=match[1]+" minutes")
+    if text.endswith(" chest"):
+        tier=text[:-6]
+        key=tier.lower().replace(" ","_")
+        assert key in ("golden_star","blue_ribbon","paper","sticker")
+        return dict(kind="chest",id=key,name=tier,label="Treasure chest")
+    label,name=text.split(" / ")
+    ident="pass_ace" if label=="Title" else "bell_"+re.sub("[^a-z0-9]+","_",name.lower())
+    item=dict(kind="look",id=ident,name=name,label=label)
+    if label=="Mythical set":
+        item.update(id="bell_night_owl",bundle="bell_night_owl_trail",name="Night Owl",label="Mythical + trail")
+    return item
+
+def catalogue(here):
+    text=(here/'FlightPass.html').read_text(encoding='utf8')
+    rows=json.loads(text.split("const rows=",1)[1].split("const cases=",1)[0])
+    costs=json.loads(re.search(r'climb:(\[[0-9,]+\])',text)[1])
+    assert len(rows)==50 and all(len(pair)==2 for pair in rows)
+    assert rows[47]==["Blue Ribbon chest","Golden Star chest"] and sum(costs)*10==80000
+    table=[[reward(t) for t in pair] for pair in rows]
+    awards=[cell[k] for pair in table for cell in pair if cell["kind"]=="look"
+            for k in ("id","bundle") if k in cell]
+    assert len(awards)==len(set(awards))==23
+    return dict(costs=costs,rows=table)
+
+def connect_pass(here,module,patch,add,folder,client,boot):
+    data=json.dumps(catalogue(here),separators=(',',':'))
+    assert ']==]' not in data
+    add(folder,'ModuleScript','PassCatalogue','return game:GetService("HttpService"):JSONDecode([==['+data+']==])')
+    for name in ('FlightPass','PassEndpoint','PassBoard'):
+        add(client if name=='PassBoard' else folder,'ModuleScript',name,(here/(name+'.luau')).read_text(encoding='utf8'))
+    anchor='require(root.Trial.FlightProgress)(profiles,rounds)'
+    patch(boot,anchor,anchor+'\nrequire(root.Trial.PassEndpoint)(profiles,rounds)')
+    def edit(name,old,new):
+        patch(module(name),old,new)
+
+    service=module('ProfileService')
+    service.text='local FlightPass=require(game.ReplicatedStorage.FlyFightPaper.Trial.FlightPass)\n'+service.text
+    edit('ProfileService','local allowed={trialFlight=true','local allowed={trialPass=true,trialFlight=true')
+    # A bank withdrawal follows the same verified clock path as a gift.
+    edit('ProfileService','local timedReward,playtimeClaim\n if intent and intent.kind=="dailyGift" then',
+         '''local timedReward,playtimeClaim
+ if self.mock and op.kind=="trialPass" then
+  timedReward=FlightPass.boost(s.profile.Data,op)
+ elseif intent and intent.kind=="dailyGift" then''')
+    anchor='if boostState then p.boosts=assert(Schema.copy(boostState)) end'
+    edit('ProfileService',anchor,anchor+'''
+ if self.mock and op.kind=="trialPass" then
+  if op.user then
+   local pilot=game.Players:GetPlayerByUserId(op.user)
+   if not pilot or pilot:GetAttribute("InMatch") or pilot:GetAttribute("DevAll") then return nil,"trial_unavailable" end
+  end
+  return FlightPass.apply(p,op,os.time())
+ end''')
+    anchor='Awards.credit(data,op,result)'
+    edit('ProfileService',anchor,anchor+'''
+ if self.mock and op.kind=="statistics" and op.passTime and op.deltas.matches==1 then
+  FlightPass.match(data,op.passTime,op.devMission and {} or result.finishedMissions)
+ end''')
+    edit('RoundRuntime','kind="statistics",trialPlace=row.place,',
+         '''kind="statistics",trialPlace=row.place,
+    passTime=row.completion and not row.devFull and r.completedAtUnix or nil,''')
+    edit('MenuController','local board=Board.new(gui.Parent,{',
+         '''local board=Board.new(gui.Parent,{
+  pass=function()Menu.openFlightPass()end,''')
+    edit('MenuController','local pauseScreen=PauseScreen.new(gui.Parent,{',
+         '''local pauseScreen=PauseScreen.new(gui.Parent,{
+  pass=function()Menu.openFlightPass()end,''')
+    edit('MenuController',' function Menu.updateOne(tab)',
+         ''' function Menu.openFlightPass()
+  if not paper.pass then
+   paper.pass=require(script.Parent.PassBoard)(gui.Parent,home,function(id)
+    chestsScreen.pickPassChest(id)
+    Menu.show("chests")
+   end)
+  end
+  paper.pass.open()
+  Menu.show("pass")
+ end
+ function Menu.updateOne(tab)''')
+    edit('MenuBoard','image(sheet, "Drawing1", Art.drawing1, 105, 180, 390, 400, -4)',
+         'image(sheet, "Drawing1", Art.drawing1, 127, 122, 353, 315, -4)')
+    edit('MenuBoard','buttons.Parent = sheet','''buttons.Parent = sheet
+    table.insert(pieces,button(buttons,"FlightPass",Art.strip.yellow,"Flight Pass",129,458,424,110,-2,actions.pass,58))''')
+    edit('PauseScreen','local pieces = { board, title, note,','''local pieces = { board, title, note,
+        button(sheet,"FlightPass",strip.yellow,"Flight Pass",155,545,410,108,-1,api.pass,56),''')
+    edit('ChestsScreen','local self = { frame = cover }','''local self = { frame = cover }
+    local preferred
+    function self.pickPassChest(id) preferred=id end''')
+    edit('ChestsScreen','if state.chestPanel then ctx.render() else Chests.show(ctx, nil, "skin") end',
+         '''if preferred then
+            local id=preferred
+            preferred=nil
+            Chests.show(ctx,nil,"skin",id)
+        elseif state.chestPanel then ctx.render() else Chests.show(ctx, nil, "skin") end''')
+    edit('PaperUI','name=="MenuBoard" or name=="MyProfile"','name=="MenuBoard" or name=="MyProfile" or name=="FlightPass"')
+    # The standalone room drops unbaked surfaces. Keep the real shaped prize
+    # and its layers when the original diffuse map is present.
+    shapes,=[c for c in client.findall('Item') if c.findtext('Properties/string[@name="Name"]')=='SkinShapes']
+    code=shapes.find('Properties/ProtectedString[@name="Source"]')
+    patch(code,'if shape.layers and not (look and layers) then return false end',
+          'if shape.layers and not (layers and (look or shape.pictures and shape.pictures.color)) then return false end')
+    patch(code,'if surface then surface:Clone().Parent = part end',
+          '''if surface then surface:Clone().Parent = part
+        elseif shape.pictures and shape.pictures.color then part.TextureID="rbxassetid://"..shape.pictures.color end''')
+    anchor='e.player:SetAttribute("FlightTitle",Awards.worn(e.snapshot))'
+    edit('ProfileRuntime',anchor,anchor+'''
+ local pass=e.snapshot.extensions and e.snapshot.extensions.flightPass
+ e.player:SetAttribute("PassRevision",pass and pass.rev or 0)''')

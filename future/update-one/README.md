@@ -1,8 +1,14 @@
 # Update 1 vault | pilot progress
 
-## Season pass proposal
+## Flight Pass in the combined test
 
-Open the [Flight Pass calculator](../../future/update-one/FlightPass.html) or [print the 50-stage plan](../../future/update-one/FlightPass.pdf). These are planning documents only. The worksheet, price, items and season clock have no connection to Studio. Its reward table can be exported to CSV for the selected play schedule.
+Press Flight Pass on the main menu or the in-match clipboard. The Free and Premium rows share the same pass XP. Switch pages with Previous and Next. Press a card for details. My prizes holds timed boosts and the wearable title. Tap Chests to open the regular shelf.
+
+Try FlightTest > Stage 48 > See rewards from the menu. Press Try Premium and Activate for free. Tap the Golden Star card, Go to chest shelf and Open earned. A second way to test is to enable Premium first and then advance. The result should be identical. FlightTest > Stage 50 finishes the season. Preview season end asks before advancing to day 43. Stop Play to start over. The shortcuts only work outside matches on the temporary level account.
+
+The [Flight Pass calculator](../../future/update-one/FlightPass.html) supplies the two prize rows and default costs when building the combined export. Its controls only affect the forecast. [Print the full plan](../../future/update-one/FlightPass.pdf) or export the table to CSV from the calculator. See the [Studio checks](../../docs/playtests/2026-12-13-flight-pass.md).
+
+FlightPass.luau handles stage costs, completed matches, mission XP, banked boosts and grants. PassBoard.luau draws the book. PassEndpoint.luau accepts only named actions in the Studio mock. flight_pass.py converts the worksheet into PassCatalogue and connects the combined export to game menus, the profile writer, match results and the boost clock. PassChecks.luau runs against disposable profiles on the Play server. Keep the test routes out of live builds.
 
 The [roadmap](../../docs/plan/BETA-ROADMAP.md) sets the timing. The proposed pass uses [existing mission categories](../../docs/decisions/2026-11-18-daily-and-weekly-missions.md). Season-specific direct rewards would need a deliberate exception to the [shop and chest rules](../../docs/decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md). See [Alan's stage and prize direction](../../docs/decisions/2026-12-13-flight-pass.md). Page 5 shows the proposed stage costs, missed mission scenarios and the season references. Use the five-hour preset to compare the prior flat rate with the proposed climb. Check the final stage against real matches per hour and review production time for the 23 guaranteed items. Leave career, Prestige and catalog items outside the pass.
 

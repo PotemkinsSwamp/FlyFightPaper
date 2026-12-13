@@ -135,6 +135,8 @@ patch(ui,'for _, gui in { layer, safe } do','''cover:GetPropertyChangedSignal("V
         end
     end)
     for _, gui in { layer, safe } do''')
+from flight_pass import connect_pass
+connect_pass(HERE,module,patch,add,folder,client,boot)
 # Preserve all of the room's binary properties and shared collision data.
 tmp=OUT.with_suffix('.building')
 doc.write(tmp,encoding='utf-8')

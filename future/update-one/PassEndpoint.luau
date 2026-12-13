@@ -1,0 +1,36 @@
+-- Whitelisted Studio-only actions. The client never chooses XP or prizes.
+local Pass=require(script.Parent.FlightPass)
+local actions={match=true,next=true,half=true,gold=true,finish=true,day=true,["end"]=true,
+    premium=true,useXP=true,usePaper=true,wear=true,remove=true}
+return function(profiles,rounds)
+    assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio() and profiles.mock)
+    local remote=Instance.new("RemoteFunction")
+    remote.Name="PassRequest"
+    local busy={}
+    local function read(player)
+        local p=profiles:view(player)
+        if not p then return end
+        local view=Pass.view(p,os.time())
+        view.worn=player:GetAttribute("FlightTitle")=="pass_ace"
+        return view
+    end
+    function remote.OnServerInvoke(player,mode,revision)
+        local s=read(player)
+        if not s or mode=="read" then return s end
+        if type(mode)~="string" or not actions[mode] or busy[player] or revision~=s.rev
+            or player:GetAttribute("DevAll") or player:GetAttribute("InMatch") then return s end
+        busy[player]=true
+        local done,success=false,false
+        local queued=profiles:enqueue(player,{kind="trialPass",mode=mode,rev=s.rev,user=player.UserId},nil,function(ok)
+            done,success=true,ok
+        end)
+        local deadline=os.clock()+8
+        while queued and not done and player.Parent and os.clock()<deadline do task.wait() end
+        busy[player]=nil
+        if player.Parent then
+            if success then rounds:sendProfile(player) end
+            return read(player)
+        end
+    end
+    remote.Parent=script.Parent
+end

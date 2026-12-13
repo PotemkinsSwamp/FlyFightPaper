@@ -58,7 +58,15 @@ function A.complete(row,counts)
     return (counts[row.key] or 0)>=row.goal and (not row.stat or (counts[row.stat] or 0)>=row.times)
 end
 function A.title(id)
+    if id=="pass_ace" then return "After-School Ace" end
     return index[id] and index[id].title or ""
+end
+local function owns(p,a,id)
+    if id=="pass_ace" then
+        local pass=p.extensions and p.extensions.flightPass
+        return pass and pass.items.pass_ace
+    end
+    return index[id] and a.earned[id]
 end
 local function record(p)
     return p.extensions and p.extensions.awards
@@ -86,11 +94,11 @@ function A.view(p)
 end
 function A.worn(p)
     local a=record(p)
-    return a and a.earned[a.wear] and a.wear or ""
+    return a and owns(p,a,a.wear) and a.wear or ""
 end
 function A.equip(p,id)
     local a=ensure(p)
-    if id~="" and (not index[id] or not a.earned[id]) then return nil,"title_locked" end
+    if id~="" and not owns(p,a,id) then return nil,"title_locked" end
     a.wear=id
     return {type="TitleEquipped"}
 end

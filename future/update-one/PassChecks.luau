@@ -1,0 +1,100 @@
+-- Run via Studio on disposable server accounts. Never packaged in the game.
+return function()
+    assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())
+    local root=game.ReplicatedStorage.FlyFightPaper
+    local Pass=require(root.Trial.FlightPass)
+    local service=require(game.ServerScriptService.FlyFightPaper.ProfileService)
+    local schema=require(root.Shared.ProfileSchema)
+    local catalog=require(root.Shared.Catalog).new(require(root.Generated.Catalog),require(root.Generated.Gameplay))
+    local now=os.time()
+    assert(Pass.threshold[1]==800 and Pass.threshold[48]==75200 and Pass.threshold[50]==80000)
+    assert(Pass.rows[48][1].id=="blue_ribbon" and Pass.rows[48][2].id=="golden_star")
+    for _,when in {"before","after","end"} do
+        local store=service.new({mock=true,catalog=catalog,unix=function()return now end,random=function()return 1 end})
+        local rec={Data=schema.defaults(catalog),IsActive=function()return true end}
+        assert(store:attach("1001",rec,{connected=true,mapLoaded=true}).status=="ok")
+        require(root.Trial.FlightEconomy).seed(rec.Data)
+        local function state() return Pass.view(rec.Data,now) end
+        local function send(op,reason)
+            if type(op)=="string" then op={kind="trialPass",mode=op,rev=state().rev} end
+            local prepared=assert(store:prepare("1001",op))
+            local r=store:apply("1001",prepared)
+            if reason then assert(r.status=="error" and r.code==reason,tostring(r.code)) return end
+            assert(r.status=="ok",op.kind.." "..tostring(r.code))
+            local old=rec.Data
+            assert(store:apply("1001",prepared).replayed and old==rec.Data,"operation replay")
+            return r.value
+        end
+        local base=state()
+        send("useXP","empty_bank")
+        send("wear","title_locked")
+        if when=="before" then send("premium") end
+        for n=1,47 do send("next") assert(state().stage==n) end
+        assert(state().stock.golden_star==0)
+        send("gold")
+        assert(state().stock.blue_ribbon==2 and state().stock.golden_star==(when=="before" and 1 or 0))
+        if when=="after" then
+            assert(state().paper==base.paper+3650)
+            send("premium")
+            assert(state().paper==base.paper+10850 and state().stock.golden_star==1)
+        end
+        send("finish")
+        if when=="end" then send("premium") end
+        local v=state()
+        assert(v.xp==80000 and v.free==50 and v.paid==50)
+        assert(v.paper==base.paper+11350 and v.bank.paper==310 and v.bank.xp==325)
+        assert(v.stock.golden_star==1 and v.stock.sticker==4 and v.stock.paper==base.stock.paper+2)
+        local count=0
+        for _ in v.items do count+=1 end
+        assert(count==23 and v.items.bell_midnight_bell and v.items.bell_night_owl and v.items.bell_night_owl_trail)
+        send("premium","already_premium")
+        send({kind="trialPass",mode="next",rev=v.rev-1},"stale_pass")
+        send("wear")
+        assert(require(root.Trial.Achievements).worn(rec.Data)=="pass_ace")
+        send("remove")
+        send("usePaper")
+        send("useXP")
+        assert(state().bank.paper==295 and state().bank.xp==310)
+        assert(rec.Data.boosts.paperSeconds>890 and rec.Data.boosts.xpSeconds>890)
+        send({kind="openChest",source="earned",chest="golden_star",opened=0})
+        assert(state().stock.golden_star==0)
+        send("end")
+        assert(state().day==43 and state().stock.golden_star==0)
+        send("match","season_closed")
+        assert(state().xp==80000 and state().paper==v.paper)
+    end
+    local store=service.new({mock=true,catalog=catalog,unix=function()return now end})
+    local rec={Data=schema.defaults(catalog),IsActive=function()return true end}
+    assert(store:attach("1010",rec,{connected=true,mapLoaded=true}).status=="ok")
+    local function report(eligible)
+        local summary={eligible=eligible,completedAt=now,mode="FFA",folds=30,assists=10,damage=5000,paper=1000,
+            seconds=480,wins=1,top3=1,targets=9,boosts=20,zone_points=500,zone_folds=5,deaths=0,best_life=20,byGear={}}
+        local op=store:prepare("1010",{kind="statistics",passTime=eligible and now or nil,
+            deltas={matches=1,eliminations=30,deaths=0,wins=1},missions=summary})
+        local r=store:apply("1010",op)
+        assert(r.status=="ok",tostring(r.code))
+        assert(store:apply("1010",op).replayed)
+        return r.value.finishedMissions
+    end
+    report(false)
+    assert(Pass.view(rec.Data,now).xp==0)
+    local xp,missions=0,0
+    for i=1,4 do
+        local list=report(true)
+        xp+=i==1 and 600 or 200
+        for _,m in list do
+            missions+=1
+            xp+=if m.tier=="easy" or m.tier=="medium" or m.tier=="hard" then 250 else 1000
+        end
+        assert(Pass.view(rec.Data,now).xp==xp,"settled XP")
+    end
+    assert(missions>0,"mission fixture")
+    local pilot=schema.defaults(catalog)
+    Pass.match(pilot,now,{{tier="easy"},{tier="two_day"},{tier="fixed"}})
+    assert(Pass.view(pilot,now).xp==1850)
+    Pass.match(pilot,now+86400,{})
+    assert(Pass.view(pilot,now).xp==2450)
+    Pass.match(pilot,now+42*86400,{})
+    assert(Pass.view(pilot,now).xp==2450)
+    return "50 stages, both upgrade orders, all grants, boost clock and "..missions.." mission events"
+end
