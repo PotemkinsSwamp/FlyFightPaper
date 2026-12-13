@@ -2200,6 +2200,21 @@ Back to [HOME](../HOME.md)
   second. Count pictures by id instead (`PaperUI.arrived`).
 - **"Asset content representation is being generated"** in the output names pictures Roblox is still preparing; they
   load slowly however they were asked for (2026-12-12: the settings Back strip, a chest picture).
+- **At the desk, the note and LAUNCH cover everything below the plane's wings (2026-12-12, the refold sheet).** The
+  camera sits 8 up and 24 behind the plane. A flat thing at the plane's belly shows its far third; on the hangar
+  floor, a sliver. Alan saw it as "clipping into the hangar". Lay a desk effect at about +1 in the plane's own frame
+  and look at it with the desk menu on, never with it hidden.
+- **Rays pass through the desk hangar** (`CanQuery` off): a ray down from the plane lands on the desk. The hangar's
+  floor top is 0.4 to 0.5 above the desk, and a plain plane's belly hangs 1.4 above that floor. Found with coloured
+  strips at stepped heights and one screenshot.
+- **A look change in the Hangar reaches the real plane on the click, before Save & fly**, while the menu covers the
+  desk. Anything the desk shows about a change waits for the shared folder's `OverlayOpen` to clear, and keeps its
+  own copy of the plane as it stood (a swapped plane's model is gone by then).
+- **Before the first launch, picking a class or saving a build swaps the plane at once** (a new model, no refold),
+  so a scripted "refold" test at a fresh desk tests nothing. Set the plane's `ServiceBusy` and `Service` on the Server
+  datamodel, or use Dev > Room > "Refold show".
+- **Motion checks without Alan's eyes:** `video_capture` round the action, then
+  `ffmpeg -i x.mp4 -vf "fps=5,crop=...,scale=560:-1,tile=4x4" -frames:v 1 strip.jpg` gives one picture of the frames.
 - **A stand-in plane sets the client's own plane.** A bare `Model` named with the player's UserId, parented to `workspace.Planes` from the Client datamodel, becomes `plane` in `Bootstrap` (it waits for a `Root` that never comes, harmlessly); with `State` and the player's `InMatch` set locally, code that reads the plane's state can be proven at the main menu (the folded muffle).
 - **Did a sound play? Look for its player.** `Audio.play` keeps a pooled `Sound` with the recording's id in `SoundService` after it has played, so a `Sound` with that `SoundId` there is proof, even muted and after it ended.
 - **While Alan's own Play runs** the Edit datamodel is closed to the tool and a Play of mine would end his: measure in his Play only through a `SoundGroup` of my own at `Volume = 0`, change nothing he can see or hear, and say plainly which changes have not been run. New code loads on his next Play, not the one running.

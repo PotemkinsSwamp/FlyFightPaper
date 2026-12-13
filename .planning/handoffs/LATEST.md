@@ -6,11 +6,11 @@
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-12-2215-beta-lane-item-9-done-prize-paper-uploaded-item-10-next.md)
+[Current beta handoff](handoff-2026-12-13-beta-lane-item-10-done-screens-load-whole-item-11-quick-folds-next.md)
 
-START HERE: Item 9 is done ("ok lets move on"): the phone's FIRE and BOOST say why, and a refused chest prize, gift claim, settings save or Save & fly shows the server's own sentence (Dev > Account > Refuse next shows one). The chest prize has its cream paper again and the welcome chest its banner (never uploaded before; uploaded on Alan's go). On a phone, Settings' Launch throw no longer covers Phone buttons. Tests 946 pass. In Studio only: not saved, not published. Next: item 10, pop-ups pop in, then 11 to 14, each with his look. Holds: uploads, place saves, publish, new mechanics or numbers, the shop, his screen.
+START HERE: Item 10 is done (pop-ups pop in: "it looks good"). Screens no longer open half-built: every screen's pictures load and are drawn once behind the menu, and an early open waits up to half a second and arrives whole (his look still owed). Item 11 was built three times on his notes: every change to the plane at the desk presses flat into an off-white card and springs up, from the plane he left, once he is back at the desk. Next: build the refold as he described and agreed ("looks good, build"): four quick folds into a dart, a pop into the new plane, the skin sweeps on ([decision](../../docs/decisions/2026-12-13-refold-you-can-watch.md)). Then items 12 to 14. Tests 946 pass; nothing saved or published since the time capsule. Holds: uploads, place saves, publish, any new mechanic or number, the shop, taking the screen while he is at the PC.
 
-Previous: [handoff-2026-12-12-2107-beta-lane-small-things-7-8-done-bots-fight-back-item-9-half-done.md](handoff-2026-12-12-2107-beta-lane-small-things-7-8-done-bots-fight-back-item-9-half-done.md)
+Previous: [handoff-2026-12-12-2215-beta-lane-item-9-done-prize-paper-uploaded-item-10-next.md](handoff-2026-12-12-2215-beta-lane-item-9-done-prize-paper-uploaded-item-10-next.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 
