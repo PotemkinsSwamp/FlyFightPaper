@@ -240,6 +240,7 @@ function MissionsScreen.new(playerGui, api)
 	local choice = Instance.new("TextButton") -- catches the planner's taps while the note is up
 	choice.Name, choice.Text, choice.AutoButtonColor, choice.BackgroundTransparency = "ChestChoice", "", false, 1
 	choice.Size, choice.ZIndex, choice.Visible, choice.Parent = UDim2.fromOffset(PaperUI.W, PaperUI.H), 2, false, sheet
+	local choicePop = PaperUI.mover(choice).scale -- the note pops in like every pop-up
 	local note = MissionsScreen.note(choice, 1000)
 	local chestPicture = PaperUI.image(note, "Chest", Assets.hangarShelf.chestAtlas, 50, 52, 170, 170)
 	local chestName = PaperUI.loud(PaperUI.words(note, "ChestName", "", 250, 18, 700, 78, 72))
@@ -257,6 +258,7 @@ function MissionsScreen.new(playerGui, api)
 		Opening.picture(chestPicture, Looks.chest(chest))
 		chestName.Text = Looks.chest(chest).name:gsub(" Treasure Chest$", "") .. " chest!"
 		choice.Visible = true
+		PaperUI.popUp(function(k) choicePop.Scale = k end)
 	end
 	self.askChest = ask -- (Studio renders)
 

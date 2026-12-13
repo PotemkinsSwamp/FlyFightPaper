@@ -197,10 +197,11 @@ Found on the way and fixed the same day (Alan: "you need to fix that"): on a tou
 throw" on top of "Phone buttons", so Move could not be tapped. The phone sheet had no free spot, so there Match tips
 is one On/Off tab (like Auto-fire) and Launch throw sits beside it. **One pop-up at a time:** a main-menu note
 (`RewardNotice`) waits while a chest prize is up and is offered when it is put away (the time capsule's note showed
-under the prize). **Pop-ups pop in** (roadmap item 10, backlog G4; built 2026-12-12, Alan's look pending): every
+under the prize). **Pop-ups pop in** (roadmap item 10, backlog G4; built 2026-12-12): every
 dimmed pop-up over another screen opens at 94% of its size, swells to 101% and settles in a quarter second
 (`PaperUI.popUp`, called by `PaperUI.screen` for a screen with no background that is not floating; the beta
-welcome, "What next?" and the fold card call it themselves). Not popped: whole screens, floating layers that move
+welcome, "What next?", the fold card, the pause menu's "Leave the match?" note and the Missions chest choice call
+it themselves; Alan 2026-12-12: "it looks good", apply it everywhere it can be). Not popped: whole screens, floating layers that move
 their own pieces (Gift Calendar, report card) and the tally help note, whose frame must stay on its card. On hold with the shop (Alan's go needed): "Get Paper" doing nothing, Emotes with a price and no Buy, the
 fold card's "Buy now", all only while the shop is not selling. Not audited: the Range board, the Training board.
 **Live standings (Alan 2026-11-06):** during a round, Tab (a tap on the score strip on a phone) opens and closes every

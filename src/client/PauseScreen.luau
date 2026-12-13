@@ -20,12 +20,13 @@ function PauseScreen.new(playerGui, api)
 	local confirm = Instance.new("Frame")
 	confirm.Name, confirm.BackgroundTransparency, confirm.Size, confirm.Visible = "Confirm", 1, UDim2.fromOffset(PaperUI.W, PaperUI.H), false
 	confirm.ZIndex, confirm.Parent = 5, sheet
+	local confirmPop = PaperUI.mover(confirm).scale -- the note pops in like every pop-up
 	local pieces = { board, title, note,
 		button(sheet, "Resume", strip.yellow, "Keep flying", 700, 400, 520, 120, -1, api.resume, 72),
 		button(sheet, "Hangar", strip.blue, "Hangar", 715, 530, 490, 100, 1, api.hangar),
 		button(sheet, "Settings", strip.green, "Settings", 715, 640, 490, 100, -1, api.settings),
 		button(sheet, "Tutorial", strip.yellow, "Training", 715, 750, 490, 100, 0.5, api.tutorial),
-		button(sheet, "Leave", strip.red, "Leave match", 715, 860, 490, 100, -0.5, function() confirm.Visible = true end, 64),
+		button(sheet, "Leave", strip.red, "Leave match", 715, 860, 490, 100, -0.5, function() confirm.Visible = true; PaperUI.popUp(function(k) confirmPop.Scale = k end) end, 64),
 	}
 	-- The sticky note sits on top of the clipboard when you press Leave.
 	image(confirm, "Sticky", Art.ingame.stickyNote, 660, 260, 600, 540, 3)
