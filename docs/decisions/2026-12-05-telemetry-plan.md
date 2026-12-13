@@ -13,3 +13,7 @@
 ## Why
 Returns and minutes played already say whether players like it; the beta is its own game, so a save history from it
 matters less; nothing new on screen.
+
+## Since
+- **Count everything (Alan 2026-12-13):** "we need telemetry for everything, because we're going to test everything in
+  the beta." Every new offer, button or buy moment ships with its count (seen, tapped, bought) in the same change.

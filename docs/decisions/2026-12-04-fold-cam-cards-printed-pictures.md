@@ -56,4 +56,12 @@ pictures and photographs of the game cost a lot of work for nothing the player n
   ([three looks](../../.planning/fold-buy/three-looks.jpg)): the card grows and tilts in front of its neighbours, the
   sticker slapped across its top-left corner, a wide Buy now along its whole bottom. Built from it the same day
   ([beside the picture](../../.planning/fold-buy/b-concept-vs-built.jpg)), with the sticker's "!" and the card a little
-  higher so Buy now stays clear of the name line (both faults of Codex's picture). Waiting on his look in Play.
+  higher so Buy now stays clear of the name line (both faults of Codex's picture). His look in Play: "it looks
+  good"; asked for the slam he had pictured (built to his beats: the card swells and slams down with a knock, the
+  sticker slams on, Buy now pops in last), for it to grow evenly over both neighbours (it leaned left), and for Buy now
+  not to be stretched (now its paper's own shape, 4 to 1).
+- **Skin and trail cards get two buttons (Alan 2026-12-13):** their single Buy took you to the Hangar with no way back
+  to the fold cam ("a friction point for a buyer's moment"). Now each card that isn't yours gets **Find in Hangar**
+  (today's Hangar trip, where the chests are) and **Buy now** (Robux: Roblox's own purchase box over the fold cam),
+  "so you can click cancel on any one of those and then go to the other one". Counted from the start (seen, each
+  button tapped, bought). Not built yet.
