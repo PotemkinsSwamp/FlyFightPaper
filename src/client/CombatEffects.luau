@@ -114,6 +114,7 @@ function Effects.start(getPlane)
   if puffs>0 then a.Puff:Emit(puffs) end
  end
  local feed,feedAt,fading={},0,{}
+ local FEED_PAPER={fold=Color3.fromRGB(255,205,70),death=Color3.fromRGB(235,110,100),assist=Color3.fromRGB(110,165,240)} -- tints on the white slip
  local myId=tostring(Players.LocalPlayer.UserId)
  -- Damage direction: a red bar on a ring around the screen centre, on the side the shot came from.
  local function incoming(gui,attackerId)
@@ -177,7 +178,9 @@ function Effects.start(getPlane)
    local killer=event.killer and (event.killerId==myId and "you" or "\2")
    local raw=Lines.death(event.how or {kind=event.cause=="weapon" and "weapon" or "crash"},victim,killer)
    local parts=NameLine.parts(raw,{["\1"]={event.victim,event.victimLevel,event.victimPrestige},["\2"]={event.killer,event.killerLevel,event.killerPrestige}})
-   table.insert(feed,{text=raw:gsub("\1",event.victim or ""):gsub("\2",event.killer or ""),parts=parts})
+   -- A slip about you wears a colour (Alan 2026-12-13): red when you are folded, gold when you fold, blue for your assist.
+   local paper=event.victimId==myId and FEED_PAPER.death or event.killerId==myId and FEED_PAPER.fold or table.find(event.assists or {},myId) and FEED_PAPER.assist
+   table.insert(feed,{text=raw:gsub("\1",event.victim or ""):gsub("\2",event.killer or ""),parts=parts,paper=paper})
    while #feed>4 do table.remove(feed,1) end
    -- One notebook slip per line (FlightHUD makes Slip1..4), on FlightHUD's MatchInfo layer, which stays up at the desk too.
    local info=Players.LocalPlayer.PlayerGui:FindFirstChild("MatchInfo");local slips=info and info:FindFirstChild("KillFeed")
@@ -185,6 +188,7 @@ function Effects.start(getPlane)
    local function paint(i,clear)
     local slip=slips:FindFirstChild("Slip"..i);if not slip then return end
     slip.Visible=feed[i]~=nil;slip.Words.Text=feed[i] and feed[i].text or "" -- (plain, for FlightHUD's pin colour)
+    slip.ImageColor3=feed[i] and feed[i].paper or Color3.new(1,1,1)
     for _,piece in {slip,slip.Pin} do piece.ImageTransparency=clear end
     NameLine.draw(slip.Words,feed[i] and feed[i].parts,slip.Size.X.Offset*.82,clear)
    end

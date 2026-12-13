@@ -166,7 +166,9 @@ longer covers the kill feed on a phone: Alan 2026-12-04). The desk's
 stat sheet's top is level with the photo's on every screen (Alan 2026-10-24); the photo's plane rebuilds when more
 of its parts arrive from the server (it once showed without a wing). Kill feed: up to 4 slips, level with the match
 strip on every screen, filling top down (newest at the bottom) and fading oldest-first after 6 s with no new kill (Alan
-2026-10-29); the desk's service strips start under the feed's real bottom; edge arrows stay below Health and Lift on touch
+2026-10-29); a slip about you is coloured paper: gold when you fold someone, red when you are folded, blue for your
+assist (the server's death news names the assisting pilots; built 2026-12-13, seen in Play with test slips, waiting on
+Alan's look in a match); the desk's service strips start under the feed's real bottom; edge arrows stay below Health and Lift on touch
 screens. Match tip on a touch screen: tap the note (no Got it button).
 
 ## Rules
