@@ -74,12 +74,12 @@ local KIND, NAME, SMALL, EDGE = { 16, 150, 30 }, { 100, 262, 40 }, 33, 44 -- top
 -- The weapon's card as the buy moment (Alan 2026-12-13, his pick B of Codex's three: .planning/fold-buy/look-b.png).
 -- Folded by a paid gun you don't own, the card grows, turns a little and stands in front of its neighbours, a touch
 -- taller for the chest badge's red sticker "Folded by this!" slapped across its top-left corner (wobbling as the chest
--- badges do); "Weapon" moves right of the sticker, the picture and name move down, and a wide Buy now strip along its
+-- badges do); "Weapon" moves right of the sticker, the picture and name move down, and a big Buy now strip along its
 -- bottom opens the buy note (PartBuyNote) at once. It sits a little higher than in the picture so Buy now stays clear
 -- of the name line under the row (Codex's picture crowded it). It grows from its own middle, over both neighbours alike
 -- (Alan 2026-12-13: shifted left as in the picture it covered the skin and not the trail). Sizes in the card's own
 -- units, measured off the picture.
-local GROW, TURN, SELL_H, RISE = 1.3, -3, 210, 52 -- its scale, tilt, height; how much higher
+local GROW, TURN, SELL_H, RISE = 1.3, -3, 210, 56 -- its scale, tilt, height; how much higher
 local STICKER = { 119.5, 11.7, 270, 80, -12 } -- the sticker's middle, size and tilt
 local OVER, UNDER, INSET = 60, 20, 24 -- on a phone: room kept for the sticker above the card, the strip below it, its tip at the left
 
@@ -277,13 +277,12 @@ function FoldCam.start(getPlane)
 			return
 		end
 		Report.offer("fold card", "seen") -- (the fold offer, now on the fold cam: the same count)
-		local strip = PaperUI.button(gunCard, "BuyNow", Assets.mainmenu.strip.green, "", 41, 160, 373, 64, 2, function()
+		local strip = PaperUI.button(gunCard, "BuyNow", Assets.mainmenu.strip.green, "", 60, 152, 300, 75, 2, function()
 			Report.offer("fold card", "tapped")
 			require(script.Parent.PartBuyNote).show(part, function() Root.RoundAction:FireServer("buyProduct", "part_" .. part.id) end)
 		end, 50)
-		-- Wider than its file (499 x 125 on its sheet): the torn ends and their pins keep their shape, the plain middle stretches.
-		strip.ScaleType, strip.SliceCenter, strip.SliceScale = Enum.ScaleType.Slice, Rect.new(60, 0, 439, 125), 64 / 125
-		local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(strip, "Words", "Buy now", 0, 0, 373, 64, 60)))
+		-- (its own shape, 4 to 1: wider, as in the picture, stretched its paper and blurred it; Alan 2026-12-13)
+		local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(strip, "Words", "Buy now", 0, 0, 300, 75, 58)))
 		label.Size, label.TextColor3, label.TextXAlignment = UDim2.fromScale(1, 1), WHITE, Enum.TextXAlignment.Center
 		-- The sticker: the chest badge's two paper layers (white die-cut backing, red paper on it), each with its own soft
 		-- shadow, then the words; it turns as one. Flatter than the chest badge's (one line of words, as in the picture).
