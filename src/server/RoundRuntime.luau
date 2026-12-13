@@ -125,10 +125,11 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     if not bot then return end
     local weapon;for _,mount in bot.loadout.weapon_mounts or {} do weapon=weapon or mount or nil end
     if value=="paid" then -- "Fold card": the lowest-level paid gun you don't have names the fold (bots rarely carry one)
-     local owns=(self.profiles:view(player) or {}).ownership or {};weapon=nil
-     for id,w in flight.catalog.weapons do
-      if w.paper_price>0 and not owns[id] and (not weapon or w.min_level<flight.catalog:get(weapon).min_level) then weapon=id end
+     local owns=(self.profiles:view(player) or {}).ownership or {};local best
+     for _,w in flight.catalog.weapons do
+      if w.paper_price>0 and not owns[w.id] and (not best or w.min_level<best.min_level) then best=w end
      end
+     weapon=best and best.id
     end
     me.spawnProtectionUntil=0 -- dev only: the fresh launch's safety would block the hit
     combat:hit(bot,me,me.model:GetAttribute("Health"),workspace:GetServerTimeNow(),nil,weapon)
