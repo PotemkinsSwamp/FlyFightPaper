@@ -152,6 +152,24 @@ function Spec.run()
   assert(flight.records[folder.actorId].kills==1 and flight.records[finisher.actorId].assists==1)
   assert(flight.records[finisher.actorId].points==20+25,"20 for a fifth of the damage, 25 for the finishing shot")
  end)
+ test("a crash or a flight out of bounds right after a hit gives the hitter the fold (backlog B4)",function()
+  local Combat=require(Server.CombatService)
+  local now=workspace:GetServerTimeNow()
+  local function folder(cause,ago)
+   local flight={byId={},records={hitter={name="Hitter",kills=0,assists=0},victim={name="Victim",kills=0,assists=0}},spitCredit=function() end}
+   local combat=setmetatable({flight=flight,info={victim={history={{attacker="hitter",at=now-ago,damage=1,weapon="pencil"}}}},shots={},events={},cosmeticEvents={}},Combat)
+   combat:death({id="victim",name="Victim",stats={health=120},body={Position=Vector3.zero}},cause)
+   local news=combat.events[1]
+   assert(news.kind=="death" and news.victimId=="victim" and (news.killerId~=nil)==(flight.records.hitter.kills==1))
+   return news.killerId,news.killer
+  end
+  for _,cause in ipairs({"collision","bounds"}) do
+   local id,name=folder(cause,14)
+   assert(id=="hitter" and name=="Hitter",cause.." 14 s after one small hit: the hitter's fold")
+   assert(folder(cause,20)==nil,cause.." 20 s after the hit: nobody's fold")
+  end
+  assert(folder("round_end",1)==nil and folder("vacancy",1)==nil,"the round ending or the pilot leaving folds nobody")
+ end)
  test("human earning rows each send one score popup and record points match all earned kinds",function()
   local f=MatchSpec.fixture();f:join("a");f:join("b",true);f:join("helper",true);f:join("humanHelper")
   for i=1,3 do
