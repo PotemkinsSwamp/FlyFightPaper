@@ -22,8 +22,9 @@
   smear shape they share ("I just don't like this smudge look"), and wants the badge ON the card's paper at a corner,
   close to the card, not on the chalkboard (shops put it above the buy button, but here that covers the name).
 - **Stars only from our own 2D star art** (`tab-star.png`, `gold-star.png`), never new ones.
-- **Next:** concept pictures from Codex, three options on the real card (`.planning/chest-pitch/codex-badge-prompt.md`,
-  pasted by Alan); build his pick and remove the three trial looks and their Dev row.
+- **Next:** concept pictures from Codex (run by me; Alan: "you are the one who is supposed to use Codex"), three
+  options on the real card (`.planning/chest-pitch/concepts/`); build his pick and remove the three trial looks and
+  their Dev row.
 
 ## Why
 His point (2026-12-13): a Paper chest at 36 R$ beside a Common skin at 40 R$ ("just to buy them and choose which one")
