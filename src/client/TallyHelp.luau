@@ -44,7 +44,7 @@ function TallyHelp.new(playerGui)
 		shade.BackgroundColor3, shade.BackgroundTransparency, shade.Parent = DIM, 0.45, dim
 		shades[i] = shade
 	end
-	local cover, sheet = PaperUI.screen(playerGui, "TallyHelp", {})
+	local cover, sheet = PaperUI.screen(playerGui, "TallyHelp", {}, true) -- (floating: no pop-in, the frame stays on its card)
 	cover.Parent.DisplayOrder, cover.BackgroundTransparency = 8, 1 -- over the dim, under the menus
 	local self, onClosed = { showing = false }, nil
 	local function shade()

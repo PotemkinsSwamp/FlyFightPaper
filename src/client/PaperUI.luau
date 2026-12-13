@@ -40,10 +40,11 @@ function PaperUI.screen(playerGui, name, backgroundIds, floating)
 	-- sheet that always fits inside it, so on a phone's wide screen nothing is cut off at the top and bottom (2026-10-24).
 	local backdrop = #backgroundIds > 0 and not floating and page("Backdrop") or nil
 	local sheet = page("Sheet")
+	local grow = 1 -- the pop-in's share of the sheet's size
 	local function fit()
 		local full, room = layer.AbsoluteSize, safe.AbsoluteSize
 		if full.X < 2 or room.X < 2 or not sheet.Parent then return end -- (a screen that was destroyed: the safe area's signal outlives it)
-		sheet.UIScale.Scale = math.min(room.X / PaperUI.W, room.Y / PaperUI.H) * (type(floating) == "number" and floating or 1)
+		sheet.UIScale.Scale = math.min(room.X / PaperUI.W, room.Y / PaperUI.H) * (type(floating) == "number" and floating or 1) * grow
 		local middle = safe.AbsolutePosition + room / 2 - layer.AbsolutePosition
 		sheet.Position = UDim2.fromOffset(middle.X, middle.Y)
 		if backdrop then
@@ -58,6 +59,13 @@ function PaperUI.screen(playerGui, name, backgroundIds, floating)
 		gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(fit)
 	end
 	fit()
+	-- A pop-up over another screen (dimmed, no background of its own) pops in each time it shows. Whole screens and
+	-- floating layers don't: those move their own pieces, and a help note must stay on the thing it points at.
+	if #backgroundIds == 0 and not floating then
+		cover:GetPropertyChangedSignal("Visible"):Connect(function()
+			if cover.Visible then PaperUI.popUp(function(k) grow = k; fit() end) end
+		end)
+	end
 	-- Background plates come as a 2x2 grid of tiles, drawn as one 3D board (first/BoardPlate: ~7x smaller downloads).
 	if #backgroundIds > 0 then
 		local board = BoardPlate.new(backgroundIds)
@@ -377,6 +385,18 @@ function PaperUI.pointArrow(arrow, from, low, high, s)
 	local edge = math.min(math.abs(away.X) > 1e-3 and half.X / math.abs(away.X) or math.huge, math.abs(away.Y) > 1e-3 and half.Y / math.abs(away.Y) or math.huge)
 	local tip = middle + away * (edge + 70 * s)
 	arrow.Position, arrow.Rotation = UDim2.fromOffset(tip.X, tip.Y), math.deg(math.atan2(-away.Y, -away.X))
+end
+
+-- Pop-ups pop (backlog G4, Alan's Take): 94% of its size, up to 101%, settled at 100%, in a quarter second.
+-- size(k) draws the pop-up at k times its size.
+function PaperUI.popUp(size)
+	local began, step = os.clock(), nil
+	size(0.94)
+	step = game:GetService("RunService").RenderStepped:Connect(function()
+		local t = (os.clock() - began) / 0.25
+		if t >= 1 then step:Disconnect(); size(1); return end
+		size(t < 0.6 and 0.94 + 0.07 * (1 - (1 - t / 0.6) ^ 2) or 1.01 - 0.01 * ((t - 0.6) / 0.4) ^ 2)
+	end)
 end
 
 function PaperUI.popIn(cover, pieces)

@@ -56,8 +56,8 @@ function FoldOffer.new(playerGui)
 		card.Name, card.BackgroundTransparency, card.AnchorPoint = "Card", 1, Vector2.new(0.5, 0)
 		card.Size, card.Position = UDim2.fromOffset(W, H), UDim2.fromOffset(PaperUI.W / 2, 215) -- under the "folded by" note
 		local scale = Instance.new("UIScale")
-		scale.Scale, scale.Parent = SCALE, card
-		card.Parent = sheet
+		scale.Parent, card.Parent = card, sheet
+		PaperUI.popUp(function(k) scale.Scale = SCALE * k end)
 		PaperUI.image(card, "PaperL", Art.cardFeatured[1], 0, 0, 620, H).ScaleType = Enum.ScaleType.Stretch
 		PaperUI.image(card, "PaperR", Art.cardFeatured[2], 618, 0, 619, H).ScaleType = Enum.ScaleType.Stretch
 		-- No circle: a soft shadow under the part; it stays still as the part turns, like a real shadow under a spinning thing.

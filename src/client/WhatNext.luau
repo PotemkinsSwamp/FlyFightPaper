@@ -33,8 +33,10 @@ function WhatNext.show(choices)
 	card.Position, card.Size, card.Rotation = UDim2.fromScale(0.5, 0.52), UDim2.fromOffset(SHEET_W, SHEET_H), 1.2
 	local fit = Instance.new("UIScale")
 	fit.Parent, card.Parent = card, gui
-	local function size() fit.Scale = math.min(ScreenFit.scale(ScreenFit.NOTE), (gui.AbsoluteSize.Y - 60) / (SHEET_H + 60)) end
-	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(size); size()
+	local grow = 1
+	local function size() fit.Scale = math.min(ScreenFit.scale(ScreenFit.NOTE), (gui.AbsoluteSize.Y - 60) / (SHEET_H + 60)) * grow end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(size)
+	PaperUI.popUp(function(k) grow = k; size() end)
 
 	local closed = false
 	local function close()

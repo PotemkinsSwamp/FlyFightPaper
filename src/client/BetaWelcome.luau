@@ -209,14 +209,15 @@ function BetaWelcome.show(playerGui, profile, done)
 	PaperUI.blackOutline(got.Label)
 
 	-- Both sheets whole on every screen: as big as fits, never scrolled.
+	local grow = 1
 	local function size()
 		local view = gui.AbsoluteSize
 		if view.X < 2 then return end
-		fit.Scale = math.min((view.X - 30) / W, (view.Y - 16) / H, 1.15)
+		fit.Scale = math.min((view.X - 30) / W, (view.Y - 16) / H, 1.15) * grow
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(size)
 	gui.Parent = playerGui
-	size()
+	PaperUI.popUp(function(k) grow = k; size() end)
 end
 
 -- For the checks: every line of writing, to prove none is wider than the paper allows.
