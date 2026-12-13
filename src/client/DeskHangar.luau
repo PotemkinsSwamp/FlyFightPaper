@@ -491,7 +491,8 @@ function DeskHangar.new(playerGui, api)
 		local remaining = plane:GetAttribute("ProtectionRemaining") or 120
 		local repair = Rules.repair(plane:GetAttribute("OriginalHealth"), plane:GetAttribute("MaxHealth"), plane:GetAttribute("Health"))
 		-- While the desk is busy LAUNCH does nothing (the server refuses it): greyed, and its word says why (item 9's rule).
-		local busy = plane:GetAttribute("ServiceBusy") and BUSY[plane:GetAttribute("Service")]
+		-- (Refolding: the plane is still pressing flat or springing up on this screen, RefoldShow; LAUNCH waits for it)
+		local busy = plane:GetAttribute("ServiceBusy") and BUSY[plane:GetAttribute("Service")] or Root:GetAttribute("Refolding") and BUSY.refold
 		launch.Label.Text, launch.ImageColor3 = busy or "LAUNCH!", busy and Color3.fromRGB(175, 170, 165) or Color3.new(1, 1, 1)
 		local message = plane:GetAttribute("Message")
 		if message ~= lastMessage then lastMessage, messageAt = message, os.clock() end

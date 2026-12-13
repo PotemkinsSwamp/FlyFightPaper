@@ -100,18 +100,24 @@ This solves a 20%-of-restored-health wear rate without charging a full wear step
 and verify 0 <= health <= lifeMaximum <= H. At the floor, repair to the floor without further decay. Preview
 before accepting. Initial values supersede earlier illustrative 100→90 examples, which were not fixed math.
 
-**The plane shows a refold, and LAUNCH says why it waits** (roadmap item 11, backlog B12; Alan 2026-12-11: "because
-there's no visual indicator, it's hard to know"; his pick of option A 2026-12-12, built the same day, his look
-pending). While the desk is busy the server refuses LAUNCH, so the button is greyed and its word is the job: the
-plane's `Service` attribute ("refold" Folding..., "repair" Taping..., "refill" Refilling...) with `ServiceBusy`. During
-a refold the plane on the desk presses down flat into a cream sheet of paper (1 s), the sheet lies there until the
-server is done (the same 3 s), then the plane as it now is springs up out of the sheet (0.45 s) and LAUNCH is green
-again. Your screen only, on a copy; the real plane hides meanwhile. A refused refold (too little Paper) presses and
-springs back. Before your first launch a Hangar change still swaps the plane at once, with no wait and no show.
-Studio: Dev > Room > "Refold show (at your desk)" plays it on the plane you have, nothing changed or charged. Seen in
-Play 2026-12-12 through that button ([frames](../../.planning/item11-refold-strip.jpg)); not yet through a real
-refold after a flight. At the desk the note and LAUNCH cover the plane's lower half, so most of the pressing happens
-behind them.
+**Every change to the plane on your desk is a refold you can watch** (roadmap item 11, backlog B12; Alan 2026-12-11:
+"because there's no visual indicator, it's hard to know"; his pick of option A 2026-12-12; his notes on the first
+build the same day: the sheet was two thirds hidden, "super white" and "very jarring", and a skin change still
+blinked: "there's never be like an instant swap ... it's being refolded"). Whenever the plane at your desk changes
+(a paid refold, a plane swapped before the first launch, a skin put on or taken off) the old plane presses flat
+(1 s), a sheet of notebook paper lies where it was (at least 0.6 s, and until the server is done and the new plane
+has stopped changing), and the new plane springs up out of it already wearing its skin (0.45 s). Your screen only,
+on copies; the real plane hides meanwhile (`RefoldShow`, which keeps a copy of the finished plane ready, because a
+swapped plane is gone before the show starts). The plane presses flat at about its wings' height, not its belly or
+the hangar floor: from the desk's camera the note and LAUNCH cover everything lower. While it plays LAUNCH is greyed,
+says "Folding..." and waits (`Refolding` on the shared folder), which adds about 2 s to changes that were instant
+(Claude's call from "never an instant swap"). During a repair or a refill the server refuses LAUNCH, so the button
+is greyed there too with the job as its word (the plane's `Service` attribute with `ServiceBusy`: Taping...,
+Refilling...). A refused refold (too little Paper) presses and springs back. A new plane after a fold, or your first
+one, just appears. Studio: Dev > Room > "Refold show (at your desk)" plays a 3 s refold on the plane you have,
+nothing changed or charged. Seen in Play 2026-12-12 ([frames](../../.planning/item11-refold-strip.jpg)): a skin put
+on, a shape skin (Dragon), a class picked before the first launch, and the Dev button; not a paid refold after a
+real flight, and not "Taping..." or "Refilling...". Alan's second look pending.
 
 Full refold costs 120 Paper initially, takes three seconds, restores selected eligible build's original health
 and reserves, and can change loadout while preserving life/streak/protection allowance. Validate affordability,
