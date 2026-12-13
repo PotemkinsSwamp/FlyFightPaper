@@ -29,12 +29,67 @@ local function stamp(part,face,letter)
     return paper,label
 end
 
-local function setup(root,axes)
+-- Player-facing and runway-facing score cards read the same count. The sample
+-- only exists on these two surfaces. It never writes to the desk or the pilot.
+local function scoreboard(root,kit,desk)
+    local marks=require(root.Shared.TallyMarks)
+    local faces={}
+    for _,side in {Enum.NormalId.Front,Enum.NormalId.Back} do
+        local gui=Instance.new("SurfaceGui")
+        gui.Name="TallyFace"
+        gui.Face=side
+        gui.SizingMode=Enum.SurfaceGuiSizingMode.FixedSize
+        gui.CanvasSize=Vector2.new(280,120)
+        gui.LightInfluence=.1
+        gui.MaxDistance=900
+        gui.Parent=kit.TallyBoard
+        local slate=Instance.new("Frame")
+        slate.Name="Slate"
+        slate.Size=UDim2.fromOffset(266,106)
+        slate.Position=UDim2.fromOffset(7,7)
+        slate.BorderSizePixel=0
+        slate.BackgroundColor3=Color3.fromRGB(15,48,57)
+        slate.Parent=gui
+        local function chalk(name,x,y,w,h,color)
+            local label=Instance.new("TextLabel")
+            label.Name=name
+            label.Size=UDim2.fromOffset(w,h)
+            label.Position=UDim2.fromOffset(x,y)
+            label.TextColor3=color
+            if name=="Total" then label.Font=Enum.Font.FredokaOne else label.FontFace=UI.font end
+            label.BackgroundTransparency=1
+            label.TextScaled=true
+            label.Parent=slate
+            return label
+        end
+        table.insert(faces,{
+            title=chalk("Title",6,2,143,39,Color3.fromRGB(255,217,96)),
+            count=chalk("Total",153,2,109,102,Color3.fromRGB(255,249,224)),
+            draw=marks.new(slate,10,48,27,43,9,0,4,Color3.fromRGB(255,249,224)),
+        })
+    end
+    local function update()
+        local sample=kit:GetAttribute("SampleMarks")
+        local total=sample or desk:GetAttribute("TallyMarks") or 0
+        for _,face in faces do
+            face.title.Text=sample and "SAMPLE" or "TALLIES"
+            face.count.Text=tostring(total)
+            face.draw(total,.87)
+        end
+    end
+    local changed=desk:GetAttributeChangedSignal("TallyMarks"):Connect(update)
+    kit.Destroying:Once(function() changed:Disconnect() end)
+    kit:GetAttributeChangedSignal("SampleMarks"):Connect(update)
+    update()
+end
+
+local function setup(root,axes,desk)
     local kit=root.Trial.DeskFitKit:Clone()
     kit.Name="DeskClearance"
     for _,p in kit:GetChildren() do
         p.CFrame=axes*p.CFrame
         local n=p.Name
+        if n:sub(1,5)=="Tally" then continue end
         if n=="F" then
             -- The blue overlay leaves the takeoff markings visible.
             p.Transparency=1
@@ -55,8 +110,8 @@ local function setup(root,axes)
                 key(0,0),key(.45,0),key(.455,1),key(.545,1),key(.55,0),key(1,0),
             })
             stripe.Parent=finish
-        elseif n=="G" or n=="H" or n=="I" then
-            stamp(p,n=="I" and Enum.NormalId.Left or Enum.NormalId.Right,n)
+        elseif n=="GH" or n=="I" then
+            stamp(p,n=="I" and Enum.NormalId.Left or Enum.NormalId.Right,n=="GH" and "G/H" or n)
         elseif n=="EL" or n=="ER" then
             stamp(p,Enum.NormalId.Front,"E")
             stamp(p,Enum.NormalId.Back,"E")
@@ -72,6 +127,7 @@ local function setup(root,axes)
             end
         end
     end
+    scoreboard(root,kit,desk)
     kit.Parent=workspace
     return kit
 end
@@ -79,8 +135,9 @@ end
 local angles={
     {"Overhead",Vector3.new(0,444,-12),Vector3.new(0,0,-12),Vector3.new(0,0,-1),38},
     {"From runway",Vector3.new(100,124,-241),Vector3.new(0,17,6),Vector3.yAxis,51},
-    {"Roof",Vector3.new(-98,81,-19),Vector3.new(-14,37,52),Vector3.yAxis,48},
-    {"Left wall",Vector3.new(21,17,62),Vector3.new(-49,8,66),Vector3.yAxis,57},
+    {"Flyby",Vector3.new(0,48,-245),Vector3.new(-45,42,30),Vector3.yAxis,47},
+    {"Roof",Vector3.new(-61,94,4),Vector3.new(-16,39,56),Vector3.yAxis,48},
+    {"Left wall",Vector3.new(21,17,70),Vector3.new(-49,8,48),Vector3.yAxis,57},
     {"Right wall",Vector3.new(-19,16,65),Vector3.new(51,9,48),Vector3.yAxis,52},
 }
 
@@ -101,6 +158,7 @@ return function(root,throw,getPlane,remote)
     local info=UI.words(bar,"Controls","",30,6,710,41,26,true)
     info.TextXAlignment=Enum.TextXAlignment.Center
     local mode,kit,axes,desk,menu=0
+    local viewStart=0
     local nextTry,armed,fired,burst,prior,tracked=0,false,false,-10,nil,nil
     local function cameraMode(n)
         if menu then
@@ -108,6 +166,8 @@ return function(root,throw,getPlane,remote)
             menu=nil
         end
         mode=n
+        viewStart=os.clock()
+        if kit and n==0 then kit:SetAttribute("SampleMarks",nil) end
         if n>0 then
             menu=gui:FindFirstChild("DeskHangar")
             if menu then menu.Enabled=false end
@@ -148,6 +208,9 @@ return function(root,throw,getPlane,remote)
         if state~="DESK" or not layer or not layer.Cover.Visible or plane:GetAttribute("ServiceBusy") then return end
         if key==Enum.KeyCode.V then
             cameraMode((mode+1)%(#angles+1))
+        elseif key==Enum.KeyCode.M and mode>0 then
+            local count=kit:GetAttribute("SampleMarks")
+            kit:SetAttribute("SampleMarks",if not count then 13 elseif count==13 then 20 else nil)
         elseif key==Enum.KeyCode.T or key==Enum.KeyCode.Y then
             local full=key==Enum.KeyCode.T
             if os.clock()<nextTry then return end
@@ -187,7 +250,7 @@ return function(root,throw,getPlane,remote)
             if not kit then
                 desk=ownerAt(body)
                 if not desk then return end
-                kit=setup(root,axes)
+                kit=setup(root,axes,desk)
                 kit:SetAttribute("Desk",desk.Name)
                 lastAlpha=nil
             end
@@ -201,10 +264,14 @@ return function(root,throw,getPlane,remote)
         if mode>0 then
             local a=angles[mode]
             local cam=workspace.CurrentCamera
-            cam.CFrame=axes*CFrame.lookAt(a[2],a[3],a[4])
+            local eye=a[2]
+            if a[1]=="Flyby" and not game:GetService("GuiService").ReducedMotionEnabled then
+                eye+=Vector3.xAxis*(163*math.sin((now-viewStart)*.62))
+            end
+            cam.CFrame=axes*CFrame.lookAt(eye,a[3],a[4])
             cam.FieldOfView=math.deg(2*math.atan(math.tan(math.rad(a[5]/2))*math.max(1,1.53*cam.ViewportSize.Y/cam.ViewportSize.X)))
             fit.Scale=math.min(1,cam.ViewportSize.X/845)
-            info.Text=a[1].."    /    V  View     T  Throw     Y  Roll     B  Return in flight"
+            info.Text=a[1].."   /   V View    M Tally    T Throw    Y Roll    B Return"
         end
         local waiting=(hint:GetAttribute("WaitUntil") or 0)>now and state=="DESK" and not scene
         if waiting then info.Text="Pilot getting ready. Press T again in a moment." end

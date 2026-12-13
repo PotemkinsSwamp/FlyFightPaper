@@ -4,7 +4,7 @@
 
 ## Omit the desk inspection rig
 
-Keep desk_fit.py, DeskFit.luau, DeskFitKit, the launch override, the release marker and the deskFitReturn action in the local preview only. Never transfer the test keys or instant replacement to a playable release. See the [desk fit results](../../docs/playtests/2026-12-13-desk-fit.md).
+Keep desk_fit.py, DeskFit.luau, DeskFitKit, the launch override, the release marker and the deskFitReturn action in the local preview only. The two-faced tally display is currently a local visibility test. For release use the replicated desk count on every occupied desk, remove samples, test both directions with two clients and reserve the sign base and both sizes of carving. Never transfer the test keys or instant replacement to a playable release. See the [desk fit results](../../docs/playtests/2026-12-13-desk-fit.md).
 
 ## Start a release rehearsal
 

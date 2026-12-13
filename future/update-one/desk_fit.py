@@ -1,4 +1,4 @@
-"""Local FlightTest measuring blocks. Coordinates match DeskLayout sheet 5."""
+"""Local FlightTest measuring blocks. Pilot-relative X and station from the back of the desk."""
 import math
 from xml.etree import ElementTree as ET
 
@@ -7,15 +7,14 @@ def solids():
     # Name, center X / forward station, lower face, width / depth / height, finish.
     yield "A", -96, 167, 0, 52, 48, 40, "00937B"
     yield "B", 96, 167, 0, 52, 48, 40, "007F94"
-    yield "C", 96, 72, 0, 52, 64, 46, "146FB0"
+    yield "C", 96, 48, 0, 52, 64, 46, "146FB0"
     yield "D", -40, 57, 44, 16, 16, 10, "FFC12C"
     for side, sign in (("L",-1),("R",1)):
         yield "E"+side, 56*sign, 73, 0, 6, 4, 24, "3350C4"
         yield "FX"+side, 74*sign, 125, 0, 20, 20, 32, "FF771C"
     # The runway sheet has a measured high point of 0.51 above the desktop.
     yield "F", 0, 132, .56, 72, 108, .04, "3081DB"
-    yield "G", -49.5, 26, 1, 8, 24, 10, "9B45CD"
-    yield "H", -53, 58, 2, 1, 16, 10, "018879"
+    yield "GH", -49.5, 58, 1, 8, 16, 10, "9B45CD"
     yield "I", 53, 58, 2, 1, 16, 10, "007992"
 
 
@@ -44,6 +43,26 @@ def kit(parent,add):
             ET.SubElement(cf,"R%d%d"%divmod(k,3)).text=str(v)
     for spec in solids():
         part(*spec)
+    # The tally display is its own mount behind A. Turn both faces toward passing pilots.
+    yaw=math.radians(-12)
+    c,s=math.cos(yaw),math.sin(yaw)
+    # A single pedestal between the 100 by 90 carving and A. Only the
+    # elevated sign may extend over the left launch pad.
+    def sign(name,y,w,d,h,color):
+        x,f=-94,117
+        half_x=(w*c-d*s)/2
+        half_f=(d*c-w*s)/2
+        assert 107 < f-half_f and f+half_f < 143
+        assert x-half_x > -130 and (x+half_x < -84 or y > 32)
+        part(name,x,f,y,w,d,h,color)
+        cf=template.findall('Item')[-1].find('Properties/CoordinateFrame')
+        for k,v in [('R00',c),('R02',s),('R20',-s),('R22',c)]:
+            cf.find(k).text=str(v)
+    sign('TallyBoard',60,56,4,24,'E49A28')
+    sign('TallyBrace',57,10,4,3,'B3662A')
+    sign('TallyPost',5,4,4,52,'73432A')
+    sign('TallyCollar',2,7,8,3,'B3662A')
+    sign('TallyFoot',0,9,14,2,'73432A')
     arch=[(-55*math.cos(i*math.pi/16),14+36*math.sin(i*math.pi/16)) for i in range(9)]
     for i,((a,za),(b,zb)) in enumerate(zip(arch,arch[1:])):
         l,r=max(a,-48),min(b,-32)
@@ -62,6 +81,11 @@ def install(here,folder,client,source,named,module,patch,add):
     bootstrap=source(named(client,"Bootstrap","LocalScript"))
     anchor='Throw.start(function() return plane end, Camera.VIEW, require(script.Parent.Audio).play)'
     patch(bootstrap,anchor,anchor+'\nrequire(script.Parent.DeskFit)(Root,Throw,function() return plane end,action)')
+    # The classroom fits the original carvings. Lab pads lose 35 studs on either side.
+    tally=module("DeskTally")
+    patch(tally,"local carving, set",'''local carving, set
+        local SIZE = if desk.Size.X < 315 then Vector2.new(62,56) else SIZE
+        local SPOT = if desk.Size.X < 315 then CFrame.new(-94,6.03,43) else SPOT''')
     # Test keys override the throw for one attempt only. Ordinary LAUNCH still follows Settings.
     launch=module("LaunchThrow")
     patch(launch,"function Throw.launch(fire)",'''function Throw.launch(fire,forceThrow)

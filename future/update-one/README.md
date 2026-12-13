@@ -2,7 +2,7 @@
 
 ## My Desk fit test
 
-In the combined local test, press Play on the main menu. At your desk press **V** to cycle through overhead, runway, roof, left and right walls, then back to the pilot. The [inspector](board/TestDeskTop.jpg) shows both orange launch boxes at full size. The regular desk view keeps them hidden until the launch cue.
+Use UpdateOne-Classroom-FlightTest.rbxlx for the original classroom or UpdateOne-FlightTest.rbxlx for Room 14. Press Play on the main menu. The purple G/H block is the combined left display. At your desk press **V** to cycle through overhead, runway, moving flyby, roof, left wall, right wall and back to the pilot. Press **M** in any inspection view for 13 marks, 20 marks or the real count. Samples affect only the sign and clear on return to the pilot. Reduced motion keeps the flyby still. The [inspector](board/TestDeskTop.jpg) shows both orange launch boxes at full size. The regular desk view keeps them hidden until the launch cue.
 
 **T** runs the character throw. **Y** takes off directly. Tap or press Space to skip during a throw. The normal Launch button follows Settings. In free flight, **B** puts a fresh plane at home for another test in a solo session. No preference changes are saved. See [the checks](../../docs/playtests/2026-12-13-desk-fit.md) and [measurements](HANGAR-PLAN.md).
 
@@ -42,7 +42,7 @@ The standalone profile export is an independent place. There is no place loader,
 
 From the isolated checkout in update-one/FlyFightPaper run `python -B future/update-one/build.py` while the preview is closed. The sibling Vault folder receives the playable place, StartHere.html, the saved Studio views, RewardPlan.html and the integration pieces in Profile. Keep the sibling checkout for the linked skin library. The optional --stage switch produces staged.rbxlx for comparison while testing. It leaves the open preview alone. Open RewardPlan.html in a browser to test daily pacing and early reset estimates. It has no connection to Studio. The template in this folder needs the build step.
 
-For the combined test keep the independent science-lab checkout and its ScienceLab-FlightTest.rbxlx. Run `python -B future/update-one/flight_test.py` with the combined place closed. With --stage it exports a comparison file to Vault/trial-room.rbxlx instead. The builder preserves the two source places.
+For the combined test keep the independent science-lab checkout and its ScienceLab-FlightTest.rbxlx. Run `python -B future/update-one/flight_test.py` with the combined place closed. With --stage it exports a comparison file to Vault/trial-room.rbxlx instead. Add `--classroom` to build UpdateOne-Classroom-FlightTest.rbxlx from FlightTest.rbxlx or combine it with `--stage` for Vault/trial-classroom.rbxlx. Build the two versions one at a time. The builder preserves both source places.
 
 With Studio running, run `./future/update-one/rank_cache.ps1` in the update-one checkout before Play and after a Studio update. The workshop draws ten transparent sheets with headless Chrome. Without the local textures the badges can appear blank. Use -Clean when retiring the preview. The former preview_frames.ps1 is only for the older two-sheet standalone study. Release needs approved asset IDs.
 

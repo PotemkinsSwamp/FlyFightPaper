@@ -1,4 +1,4 @@
-"""Compose the offline Update 1 trial with an existing Room 14 FlightTest."""
+"""Compose the offline Update 1 trial with either isolated FlightTest map."""
 from pathlib import Path
 import base64
 import subprocess
@@ -9,18 +9,24 @@ HERE=Path(__file__).resolve().parent
 WORK=HERE.parents[2]
 assert WORK.name=='update-one'
 LAB=WORK.parent/'science-lab'/'FlightTest'
-OUT=(WORK/'Vault'/'trial-room.rbxlx') if '--stage' in sys.argv else LAB/'UpdateOne-FlightTest.rbxlx'
+town='--classroom' in sys.argv
+source_map='FlightTest.rbxlx' if town else 'ScienceLab-FlightTest.rbxlx'
+stage_name='trial-classroom.rbxlx' if town else 'trial-room.rbxlx'
+local_name='UpdateOne-Classroom-FlightTest.rbxlx' if town else 'UpdateOne-FlightTest.rbxlx'
+OUT=(WORK/'Vault'/stage_name) if '--stage' in sys.argv else LAB/local_name
 assert not OUT.with_suffix('.rbxlx.lock').exists(), 'Combined test is open'
 subprocess.run([sys.executable,'-B',str(HERE/'build.py'),'--stage'],check=True)
 trial=ET.parse(WORK/'Vault'/'staged.rbxlx').getroot()
-doc=ET.parse(LAB/'ScienceLab-FlightTest.rbxlx')
+doc=ET.parse(LAB/source_map)
 base=doc.getroot()
 # Unmute only this combined preview. The source lab and its no-bots setting stay intact.
 attrs=base.find('Item[@class="Workspace"]/Properties/BinaryString[@name="AttributesSerialize"]')
 flags=base64.b64decode(attrs.text)
 mute=b'\x07\x00\x00\x00DevMute\x03\x01'
-assert flags.count(mute)==1 and b'DevNoBots' in flags
-attrs.text=base64.b64encode((int.from_bytes(flags[:4],'little')-1).to_bytes(4,'little')+flags[4:].replace(mute,b'')).decode()
+assert b'DevNoBots\x03\x01' in flags
+if mute in flags:
+    assert flags.count(mute)==1
+    attrs.text=base64.b64encode((int.from_bytes(flags[:4],'little')-1).to_bytes(4,'little')+flags[4:].replace(mute,b'')).decode()
 def key(i):
     return i.findtext('Properties/string[@name="Name"]')
 def named(parent,name,kind=None):
@@ -70,8 +76,12 @@ patch(rank,'badge.Image = UIAssets.ranks[Ranks.of(level)]','''if prestige and pr
     badge.ImageRectSize, badge.ImageRectOffset = Vector2.zero, Vector2.zero
     badge.Image = UIAssets.ranks[Ranks.of(level)]''')
 assert 'local mock=Run:IsStudio()' in module('ProfileRuntime').text
-assert 'LabFog.step' in module('FlightService').text and 'LabStart' in module('RoundRuntime').text
-assert 'LabFog).watch' in source(named(client,'Bootstrap','LocalScript')).text
+if town:
+    assert 'LabFog.step' not in module('FlightService').text
+    assert sum(key(i)=='Cup_Cup_0' for i in base.iter('Item'))==6
+else:
+    assert 'LabFog.step' in module('FlightService').text and 'LabStart' in module('RoundRuntime').text
+    assert 'LabFog).watch' in source(named(client,'Bootstrap','LocalScript')).text
 assert named(base,'RocketSmokeTest','LocalScript').findtext('Properties/bool[@name="Disabled"]')=='true'
 menu=module('MenuController')
 patch(menu,' local board=Board.new(gui.Parent,{',''' function Menu.playLab()

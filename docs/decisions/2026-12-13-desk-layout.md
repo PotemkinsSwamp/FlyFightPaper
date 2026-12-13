@@ -6,5 +6,9 @@ Alan chose fixed positions with flexible compatibility for Update 1. Allow a dec
 ## Why
 A pilot should have a choice of where to show a reward. A limited set of checked spaces avoids testing every combination of items and avoids requiring a free placement editor for the first release.
 
+## Visibility revision
+
+Alan approved moving the hidden left shelf into the forward wall position, with one choice between shelf and picture. Keep the normal pilot camera. Reserve a separate tally treatment behind A so a full display does not displace the count. Use one layout on both maps and check new desks against it. See the [two local tests](../playtests/2026-12-13-desk-fit.md).
+
 ## Still open
-The [measured layout](../../future/update-one/HANGAR-PLAN.md) is a proposal. Confirm sizes, the roof design, tally fit and visibility with a fully occupied desk before commissioning any final decorations. No beta, place or gameplay changes were authorized for this measurement pass.
+The [measured layout](../../future/update-one/HANGAR-PLAN.md) is a proposal. Review the full-size mockups and sight lines before committing to reward art. No beta changes.
