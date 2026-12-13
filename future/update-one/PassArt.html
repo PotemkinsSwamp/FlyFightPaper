@@ -1,0 +1,144 @@
+<!doctype html>
+<meta charset="utf-8"><title>After the Bell | cut paper workshop</title>
+<style>*{margin:0}canvas{display:block}</style><canvas></canvas>
+<script>
+// Individual layers for the local Flight Pass. All photographs and cutouts
+// are the game's existing art, drawn here at their original aspect ratios.
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+const art={},assets={
+ paper:'shop/ready/item-square',plane:'mainmenu/ready/plane',star:'results/ready/gold-star',
+ clock:'range/ready/town-clock',row:'range/ready/town-row-a',row2:'range/ready/town-row-c',
+ bridge:'range/ready/town-twin',hedge:'range/ready/bushes',tape:'ingame/ready/tape-label',
+ grain:'playtime/raw/crayon-fill',sky:'shop/ready/card-boost-blue',gold:'shop/ready/card-pack-orange'
+}
+let seed=28
+function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function start(w,h){canvas.width=w;canvas.height=h;ctx.lineJoin='round';ctx.lineCap='round'}
+function shadow(y=5){ctx.shadowColor=y?'#1d153d73':'transparent';ctx.shadowOffsetY=y;ctx.shadowBlur=y*1.1}
+function image(key,x,y,w,tilt=0,shade=0){
+ const a=art[key],h=w*a.height/a.width
+ ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate(tilt*Math.PI/180)
+ shadow(shade);ctx.drawImage(a,-w/2,-h/2,w,h);ctx.restore()
+}
+function fill(path,colour,s=0){ctx.save();shadow(s);ctx.fillStyle=colour;ctx.fill(new Path2D(path));ctx.restore()}
+function line(path,colour,width,dash=[]){ctx.save();ctx.setLineDash(dash);ctx.strokeStyle=colour;ctx.lineWidth=width;ctx.stroke(new Path2D(path));ctx.restore()}
+function disc(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function texture(amount){
+ ctx.save();ctx.globalCompositeOperation='source-atop';ctx.globalAlpha=amount
+ ctx.globalCompositeOperation='soft-light'
+ ctx.drawImage(art.paper,-160,-80,canvas.width+320,canvas.height+160)
+ ctx.restore()
+}
+function rough(x,y,w,h,j=1.7){
+ let p='M'+x+' '+y
+ for(const [a,b,c,d,n] of [[x,y,w,0,w],[x+w,y,0,h,h],[x+w,y+h,-w,0,w],[x,y+h,0,-h,h]]){
+ for(let i=4;i<n;i+=4)p+=' L'+(a+c*i/n+(rand()-.5)*j*2)+' '+(b+d*i/n+(rand()-.5)*j*2)
+ }return p+'Z'
+}
+function fibers(power=16){
+ const map=ctx.getImageData(0,0,canvas.width,canvas.height),a=map.data
+ for(let i=0;i<a.length;i+=4){if(!a[i+3])continue
+ const n=(rand()+rand()+rand()-1.5)*power;for(let j=0;j<3;j++)a[i+j]+=n}
+ ctx.putImageData(map,0,0)
+}
+function dusk(){
+ start(3072,1080)
+ const g=ctx.createLinearGradient(0,0,0,1080)
+ for(const [k,c] of [[0,'#19345e'],[.26,'#435ca4'],[.51,'#a55d9d'],[.76,'#f58b6b'],[.96,'#ffcd6e']])g.addColorStop(k,c)
+ ctx.fillStyle=g;ctx.fillRect(0,0,3072,1080)
+ texture(.25)
+ for(let i=0;i<145;i++){
+   const x=rand()*3072,y=rand()*560
+   if(i%9===0)image('star',x,y,23+rand()*25,rand()*38-19,3)
+   else disc(x,y,1+rand()*2.4,'#fff1b7cc')
+ }
+ ctx.save();shadow(14);disc(2695,188,119,'#ffe39e');ctx.restore()
+ for(let i=0;i<13;i++){
+  let x=2610+rand()*160,y=112+rand()*150
+  if(Math.hypot(x-2695,y-188)<93)disc(x,y,4+rand()*14,'#e7b1635c')
+ }
+ const cloud='M0 70 Q-6 28 44 35 Q62 -21 115 12 Q164 -22 183 28 Q227 8 243 47 Q290 28 308 69 Q138 80 0 70Z'
+ for(const [x,y,z,col] of [[-80,234,1.4,'#f8d2d9'],[288,342,1.2,'#e9c4d7'],[2490,266,1,'#ffe7cf'],[2820,170,1.4,'#f9d9ca'],[10,617,1.6,'#f9b88b'],[2400,581,1,'#fec79e'],[2777,475,1.55,'#ffe3be']]){
+ ctx.save();ctx.translate(x,y);ctx.scale(z,z);fill(cloud,col,12);ctx.restore()}
+ line('M-30 513 C248 581 473 256 299 309 C161 352 331 571 511 154','#ffe7b8',5,[12,18])
+ line('M3140 644 C2866 598 2758 306 2949 352 C3047 388 2790 586 2654 417','#ffe7b8',5,[12,18])
+ image('plane',371,68,186,-20,12)
+ ctx.save();ctx.translate(5333,0);ctx.scale(-1,1);image('plane',2576,338,173,8,10);ctx.restore()
+ for(let i=0;i<2;i++){
+  let x=0,y=806+i*84,p='M-5 1085 L-5 '+y
+  while(x<3100){let top=y-rand()*143,width=32+rand()*100
+   p+=' L'+x+' '+top+' h'+width+' V'+y;x+=width}
+  fill(p+' V1085Z',i?'#473664':'#986185',7)
+ }
+ image('clock',151,390,204,0,13)
+ image('bridge',2667,595,503,0,13)
+ for(let i=0;i<6;i++)image(i%2?'row2':'row',i*552-48,862,590,0,9)
+ for(let i=0;i<4;i++)image('hedge',i*980-113,1006,1050,0,6)
+ texture(.11);fibers(17)
+}
+function book(){
+ start(1920,1080)
+ fill(rough(39,213,1840,678,2),'#142146',15)
+ fill(rough(36,205,1840,675,2),'#b04437',7)
+ fill(rough(45,200,1825,670,2),'#ee7252',4)
+ fill(rough(59,198,1802,665),'#cbb599',6)
+ fill(rough(56,189,1802,666),'#eee0bc',4)
+ fill(rough(53,180,1805,665),'#fff4d8',6)
+ for(let y=215;y<837;y+=38)line('M65 '+y+'h1780','#86b5c17d',1.8)
+ line('M134 187L134 836M140 187L140 836','#d8817480',2)
+ ctx.save();ctx.clip(new Path2D('M58 187h1794v652H58Z'));texture(.19);ctx.restore()
+ for(let i=0;i<12;i++){
+  let y=213+i*55;disc(96,y,13,'#a87a59');disc(96,y-1,11,'#342741')
+  const d='M92 '+y+' c-12 -18 -60 -12 -65 3 s11 21 19 18'
+  line(d,'#170f2580',17);line(d,'#33304a',13);line(d,'#b2a9b2',8);line(d,'#fffbe7',3)
+ }
+ fibers(10)
+}
+const strokes={
+ F:['M8 93L10 10L67 7','M12 49L52 47'],L:['M10 5L8 90L65 91'],
+ I:['M10 8L59 6','M34 8L33 91','M9 91L60 89'],
+ G:['M61 23Q47 0 24 12C-2 23 -3 86 30 91Q60 97 62 54L38 55'],
+ H:['M9 7L9 92','M62 7L63 91','M9 50L62 47'],T:['M3 9L68 8','M37 10L35 94'],
+ P:['M9 94L10 10C76 -6 87 53 11 55'],A:['M3 92L35 6L71 92','M16 63L55 62'],
+ S:['M61 19C35 -11 -18 35 32 47C91 62 46 114 8 80']
+}
+function logo(){
+ start(1040,218)
+ ctx.save();ctx.translate(522,110);ctx.rotate(-.022);ctx.translate(-522,-110)
+ fill(rough(48,33,942,151,4),'#fcedca',11)
+ ctx.save();ctx.clip(new Path2D(rough(52,34,934,147)));ctx.globalAlpha=.39;ctx.drawImage(art.paper,8,-245,1050,852);ctx.restore()
+ let x=93,k=0
+ for(const ch of 'FLIGHT PASS'){
+  if(ch==' '){x+=43;continue}
+  ctx.save();ctx.translate(x,56+rand()*7);ctx.rotate(rand()*.09-.045)
+  const c=['#d31727','#1263ad','#138246','#e99209','#733c99','#dc4c0d','#197a4a','#2449ac','#c61a34','#723499'][k++]
+  ctx.globalAlpha=.63
+  for(const d of strokes[ch]){line(d,c,12);for(let q=0;q<60;q++){
+    ctx.save();ctx.translate((rand()-.5)*17,(rand()-.5)*16);ctx.globalAlpha=rand()*.42+.16;line(d,c,rand()*2.2);ctx.restore()
+  }}
+  ctx.restore();x+=85
+ }
+ ctx.restore()
+ image('tape',3,45,148,-37,3);image('tape',894,31,143,33,3)
+ image('star',21,119,58,-11,5);image('star',961,101,62,9,4);fibers(12)
+}
+function ticket(paid){
+ start(470,428)
+ fill(rough(19,34,430,375),'#594531',7)
+ fill(rough(15,27,437,376),'#fff6de',6)
+ ctx.save();ctx.clip(new Path2D(rough(16,24,434,378,3)))
+ ctx.drawImage(paid?art.gold:art.sky,4,4,462,427)
+ ctx.restore()
+ fill(rough(28,36,409,351,2),paid?'#fff0be':'#ecf9ff',5)
+ ctx.save();ctx.clip(new Path2D(rough(29,39,406,344,1)));ctx.globalAlpha=.31
+ ctx.drawImage(art.paper,3,-14,464,450);ctx.restore()
+ image('tape',132,9,192,-3,2)
+ fibers(8)
+}
+async function draw(){
+ await Promise.all(Object.entries(assets).map(([k,url])=>new Promise((res,rej)=>{
+ const a=art[k]=new Image();a.onload=res;a.onerror=rej;a.src='../../assets/ui/'+url+'.png'})))
+ const name=location.search.slice(1);({Dusk:dusk,Book:book,Logo:logo,Free:()=>ticket(false),Plus:()=>ticket(true)})[name]()
+}
+draw()
+</script>

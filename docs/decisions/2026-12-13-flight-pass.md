@@ -7,8 +7,14 @@ Alan chose six weeks of play and one week off. The pass closes at the end of day
 
 Alan chose a Golden Star chest instead of the 500 Paper on Premium Stage 48. Keep the free Blue Ribbon on that stage. The combined test has eight free chests plus one Premium chest. Late Premium activation grants reached stages once.
 
+Alan chose two independent offers. Premium grants its row through the current stage immediately without advancing the pilot. The repeatable +10 Stages advances only the tracks owned. No Premium bundle or separate Finish button. Raise the price as the stages get more valuable. Use a separate seasonal backdrop, the game's crayon lettering and layered paper art, a single scrollable track and no test controls in the player view.
+
 ## Why
 A distinct stage count avoids confusion with the permanent pilot progression. Fewer plane designs make room for other forms of expression. Premium can complete an optional look without gating the free plane.
+
+## Trial prices
+
+Premium is 499 Robux in the mock checkout. A skipped stage costs 40, 55, 70, 85 or 100 depending on which ten-stage block it belongs to. Ten at a time from zero costs 400, 550, 700, 850 and 1,000. The total is 3,500 for all skips or 3,999 with Premium. Earned stages are excluded. Keep partial XP after a skip. When reaching the cap, deduct the value of progress within the current stage, rounding the discount down. None of these prices is approved for sale.
 
 ## Still open
 See the [adjustable worksheet](../../future/update-one/FlightPass.html) and [printable proposal](../../future/update-one/FlightPass.pdf). The proposed rising costs total 80,000 pass XP and target week six for that player. The precise costs, price, item names and exact placements remain open. Test six versus seven completed matches per hour and the number of weekly missions completed during beta. The prototype keeps the free Mythical's trail with it and tests the split on the Rare set. The Secret is a separate seasonal design from the Prestige 10 prize. [The combined test](../playtests/2026-12-13-flight-pass.md) uses these values on a disposable Studio pilot. No paid implementation or real transactions.

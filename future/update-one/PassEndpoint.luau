@@ -1,7 +1,6 @@
 -- Whitelisted Studio-only actions. The client never chooses XP or prizes.
 local Pass=require(script.Parent.FlightPass)
-local actions={match=true,next=true,half=true,gold=true,finish=true,day=true,["end"]=true,
-    premium=true,useXP=true,usePaper=true,wear=true,remove=true}
+local actions={skip=true,premium=true,useXP=true,usePaper=true,wear=true,remove=true}
 return function(profiles,rounds)
     assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio() and profiles.mock)
     local remote=Instance.new("RemoteFunction")
@@ -29,7 +28,9 @@ return function(profiles,rounds)
         busy[player]=nil
         if player.Parent then
             if success then rounds:sendProfile(player) end
-            return read(player)
+            local after=read(player)
+            if after then after.applied=success end
+            return after
         end
     end
     remote.Parent=script.Parent

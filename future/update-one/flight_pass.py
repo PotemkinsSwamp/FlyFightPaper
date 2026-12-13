@@ -36,8 +36,8 @@ def connect_pass(here,module,patch,add,folder,client,boot):
     data=json.dumps(catalogue(here),separators=(',',':'))
     assert ']==]' not in data
     add(folder,'ModuleScript','PassCatalogue','return game:GetService("HttpService"):JSONDecode([==['+data+']==])')
-    for name in ('FlightPass','PassEndpoint','PassBoard'):
-        add(client if name=='PassBoard' else folder,'ModuleScript',name,(here/(name+'.luau')).read_text(encoding='utf8'))
+    for name in ('FlightPass','PassEndpoint','PassBoard','PassTrack'):
+        add(client if name in ('PassBoard','PassTrack') else folder,'ModuleScript',name,(here/(name+'.luau')).read_text(encoding='utf8'))
     anchor='require(root.Trial.FlightProgress)(profiles,rounds)'
     patch(boot,anchor,anchor+'\nrequire(root.Trial.PassEndpoint)(profiles,rounds)')
     def edit(name,old,new):
@@ -102,7 +102,6 @@ def connect_pass(here,module,patch,add,folder,client,boot):
             preferred=nil
             Chests.show(ctx,nil,"skin",id)
         elseif state.chestPanel then ctx.render() else Chests.show(ctx, nil, "skin") end''')
-    edit('PaperUI','name=="MenuBoard" or name=="MyProfile"','name=="MenuBoard" or name=="MyProfile" or name=="FlightPass"')
     # The standalone room drops unbaked surfaces. Keep the real shaped prize
     # and its layers when the original diffuse map is present.
     shapes,=[c for c in client.findall('Item') if c.findtext('Properties/string[@name="Name"]')=='SkinShapes']

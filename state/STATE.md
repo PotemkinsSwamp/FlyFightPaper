@@ -9,7 +9,7 @@
 - Claude's active beta roadmap has the purchase disclosure in section 1b, item 14. The beta and original map exports are unchanged.
 
 ## Waiting on Alan
-- The local session is at Stage 48 on Free. Try Premium > Activate for free, then press the Golden Star and open it from the shelf. Stop Play clears the test. The FlightTest button can jump back to Stage 48.
+- [After the Bell](../future/update-one/board/DuskPass.png) is open at the start of the local pass. Drag the cards or use the wheel, try +10 Stages, then Buy Premium. No real purchases. Review the increasing prices and title styling.
 - Review the proposed 80,000 pass XP total. At five hours a week, seven matches per visit and three weeklies finish on day 37. Six matches and two weeklies stop at Stage 47. Check against beta data before settling the costs.
 - Compare the six decoration goals with the paired trail and skin requirements. The solo test has no opponents. The earlier [starter title checks](../docs/playtests/2026-12-12-pilot-achievements.md) still apply.
 - Try My profile > Test level 50. Hold to Prestige. Look in the hangar for the fourth build and in Treasure chests for both earned prizes. Switch back from Everything to the level account before testing a reset.

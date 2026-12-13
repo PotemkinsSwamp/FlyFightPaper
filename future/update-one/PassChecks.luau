@@ -9,6 +9,36 @@ return function()
     local now=os.time()
     assert(Pass.threshold[1]==800 and Pass.threshold[48]==75200 and Pass.threshold[50]==80000)
     assert(Pass.rows[48][1].id=="blue_ribbon" and Pass.rows[48][2].id=="golden_star")
+    assert(Pass.premiumPrice==499)
+    for _,early in {true,false} do
+        local pilot=schema.defaults(catalog)
+        local function advance(mode)
+            local s=Pass.view(pilot,now)
+            return assert(Pass.apply(pilot,{rev=s.rev,mode=mode},now))
+        end
+        if early then advance("premium") end
+        for k,price in {400,550,700,850,1000} do
+            local before=Pass.view(pilot,now)
+            local earned=advance("skip")
+            local after=Pass.view(pilot,now)
+            assert(earned.price==price and after.stage==k*10 and after.premium==early)
+            assert(not Pass.apply(pilot,{mode="skip",rev=before.rev},now))
+        end
+        local final=Pass.view(pilot,now)
+        assert(not Pass.skip(final) and final.stock.golden_star==(early and 1 or 0))
+        assert(not Pass.apply(pilot,{mode="skip",rev=final.rev},now))
+        if not early then advance("premium") end
+        local paid=Pass.view(pilot,now)
+        assert(paid.premium and paid.stock.golden_star==1 and paid.paper==11350)
+    end
+    for i=0,49 do
+        local partial=Pass.threshold[i]+100
+        local skip=Pass.skip({stage=i,xp=partial})
+        assert(skip.amount==math.min(10,50-i) and skip.price>0)
+        assert(skip.xp==Pass.threshold[skip.to]+(i<40 and 100 or 0))
+    end
+    assert(Pass.skip({stage=48,xp=75200}).price==200)
+    assert(Pass.skip({stage=49,xp=79999}).price==1)
     for _,when in {"before","after","end"} do
         local store=service.new({mock=true,catalog=catalog,unix=function()return now end,random=function()return 1 end})
         local rec={Data=schema.defaults(catalog),IsActive=function()return true end}

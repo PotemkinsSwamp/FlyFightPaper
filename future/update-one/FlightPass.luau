@@ -9,6 +9,22 @@ for i=1,50 do
     Pass.threshold[i]=Pass.threshold[i-1]+Pass.costs[math.ceil(i/10)]
 end
 local cap=Pass.threshold[50]
+Pass.premiumPrice=499
+local prices={40,55,70,85,100}
+-- Pay only for the stages crossed. Keep progress within the current
+-- stage, or discount it against the last purchase when there is no next stage.
+function Pass.skip(s)
+    if s.stage>=50 then return nil end
+    local last=math.min(s.stage+10,50)
+    local partial=s.xp-Pass.threshold[s.stage]
+    local price=0
+    for n=s.stage+1,last do price+=prices[math.ceil(n/10)] end
+    if last==50 then
+        price-=math.floor(partial*prices[5]/Pass.costs[5])
+        partial=0
+    end
+    return {to=last,amount=last-s.stage,price=price,xp=Pass.threshold[last]+partial}
+end
 local function initial()
     return {xp=0,stage=0,free=0,paid=0,premium=false,rev=0,offset=0,seenDays={},
         bank={xp=0,paper=0},items={},last="",lastXP=0}
@@ -108,7 +124,12 @@ function Pass.apply(p,op,now)
         if s.premium then return nil,"already_premium" end
         s.premium=true
         settle(p,s)
-        s.last=s.stage==0 and "Both rows unlocked" or "Added Premium prizes through Stage "..s.stage
+        s.last=s.stage==0 and "Both tracks are active" or "Premium rewards added through Stage "..s.stage
+    elseif mode=="skip" then
+        local offer=Pass.skip(s)
+        if not offer then return nil,"pass_complete" end
+        advance(p,s,offer.xp-s.xp,"Reached Stage "..offer.to)
+        return {type="PassApplied",stage=s.stage,price=offer.price}
     elseif mode=="match" and s.stage<50 then
         Pass.match(p,now,{})
         s.last="Test match"
