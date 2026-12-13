@@ -61,6 +61,7 @@ function Unlock.items(from, to)
 end
 
 -- The unlocked thing in 3D: the whole plane for a preset, otherwise the plane's pieces of that one part.
+local arrived = {} -- parts whose 3D picture has been fetched once this visit
 local KEEP = { body = "body", nose = "nose", wings = "wings", tail = "tail", weapons = "Mount1", boost = "Booster" }
 local function view(parent, item, x, y, w, h)
 	-- A weapon is a drawn picture, not its Blender model (Alan 2026-12-04: the models "look stupid" here). Same box, a
@@ -142,6 +143,19 @@ local function view(parent, item, x, y, w, h)
 		camera.CFrame = cf
 	end
 	turn(0.6)
+	-- Whole or not at all (Alan 2026-12-12: a part "being built piece by piece"): the first picture of a part stays
+	-- unseen until its shapes and paint are in (3 s at most: some pieces never report back), then fades in.
+	local key = item.kind .. item.part.id
+	if not arrived[key] then
+		frame.ImageTransparency = 1
+		task.spawn(function()
+			local back, began = false, os.clock()
+			task.spawn(function() pcall(function() game:GetService("ContentProvider"):PreloadAsync({ look }) end); back = true end)
+			while not back and os.clock() - began < 3 do task.wait() end
+			arrived[key] = true
+			TweenService:Create(frame, TweenInfo.new(0.15), { ImageTransparency = 0 }):Play()
+		end)
+	end
 	return frame, turn, size
 end
 Unlock.view = view -- (the shop shows a part the same way)

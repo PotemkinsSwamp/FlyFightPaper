@@ -2188,6 +2188,18 @@ Back to [HOME](../HOME.md)
 
 ## Checking screens and sounds without Alan's mouse (2026-12-12)
 - **A screen's own code runs when its cover is shown from the Studio tool.** Setting `PlayerGui.<Screen>.Cover.Visible = true` from the Client datamodel fires the screen's own `Visible` handler (the Emotes page switched its TV on); the player attribute `DevScreen` ("playtime", "gift", "missions", "chests", "hangar:customize") opens a page through `Menu.show`. No click needed.
+- **The main menu's `DevScreen` name is "home".** An unknown name ("main") hides every menu and shows the bare town.
+- **A fetched picture is not a ready picture (2026-12-12, measured in Play).** `PreloadAsync` on a label nothing draws
+  leaves the picture needing about 0.3 s the first time it is drawn (cold 17-19 frames, drawn once before 2 frames,
+  also 2 s after the first label was destroyed). So loading ahead means drawing ahead: small and 99% see-through is
+  enough on a PC (`PaperUI.warm`). On a phone a picture is fetched only as sharp as it is drawn, so expect soft, then
+  sharp, there.
+- **`IsLoaded` is per label, and only once it is drawn.** A new label says false for a frame or two even when its
+  picture is ready, and stays false while hidden, scaled to 0 (the Treasure Map's pop-in pieces) or scrolled out of
+  view (117 shop labels). Never use it to decide "this screen is still loading": that held every open back half a
+  second. Count pictures by id instead (`PaperUI.arrived`).
+- **"Asset content representation is being generated"** in the output names pictures Roblox is still preparing; they
+  load slowly however they were asked for (2026-12-12: the settings Back strip, a chest picture).
 - **A stand-in plane sets the client's own plane.** A bare `Model` named with the player's UserId, parented to `workspace.Planes` from the Client datamodel, becomes `plane` in `Bootstrap` (it waits for a `Root` that never comes, harmlessly); with `State` and the player's `InMatch` set locally, code that reads the plane's state can be proven at the main menu (the folded muffle).
 - **Did a sound play? Look for its player.** `Audio.play` keeps a pooled `Sound` with the recording's id in `SoundService` after it has played, so a `Sound` with that `SoundId` there is proof, even muted and after it ended.
 - **While Alan's own Play runs** the Edit datamodel is closed to the tool and a Play of mine would end his: measure in his Play only through a `SoundGroup` of my own at `Volume = 0`, change nothing he can see or hear, and say plainly which changes have not been run. New code loads on his next Play, not the one running.

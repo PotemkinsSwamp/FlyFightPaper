@@ -117,6 +117,9 @@ local function run()
 		Shelf.statBox, Shelf.statBoxEmpty, Shelf.statLabel, Shelf.outline, Shelf.buttonOrange }
 	local TRAIN = { "trainingboard", "tutorial" }
 	local SOON = { "hangar", "hangarShelf", "settings", "unlock", "range", "targets" }
+	-- Everything else, last in line (Alan 2026-12-12: a screen opened later showed its buttons before its paper):
+	-- these used to fetch only when first opened.
+	local LATER = { "planner", "dailygift", "playtime", "profile", "ranks", "foldCards", "weapons", "shop", "emoteshop" }
 	-- Pictures go in on picture labels: PreloadAsync doesn't fetch id text (see first/LoadingFirst).
 	local function image(id) local label = Instance.new("ImageLabel"); label.Image = id; return label end
 	-- A piece packed into a menu sheet (first/UISheets) loads as its sheet.
@@ -171,6 +174,8 @@ local function run()
 	walk(NEXT_EXTRA, play, true)
 	for _, name in TRAIN do walk(UIAssets[name], training, true) end
 	for _, name in SOON do walk(UIAssets[name], screens) end
+	local later = {}
+	for _, name in LATER do walk(UIAssets[name], later) end
 	local town, shapes = {}, {}
 	local function collect(parent)
 		-- Skin looks load when a plane wears one, not at join (Alan's phone v1170: ~1,800 of them were asked for).
@@ -234,6 +239,14 @@ local function run()
 				end)
 				local asked = os.clock()
 				while not back and os.clock() - asked < job.limit do task.wait() end
+				-- Fetched is not ready: a picture never drawn takes ~0.3 s to show the first time (Alan 2026-12-12: screens
+				-- opened with buttons before their paper). Each one not kept drawn is drawn small for 2 s (PaperUI.warm).
+				for _, item in job.batch do
+					if item:IsA("ImageLabel") then
+						PaperUI.arrived[item.Image] = true
+						if not show[item] then PaperUI.warm(item.Image, 2, Players.LocalPlayer.PlayerGui) end
+					end
+				end
 				local part = job.part
 				part.done += #job.batch; heard = os.clock()
 				progress()
@@ -246,6 +259,7 @@ local function run()
 	menuJobs = #queue
 	-- The other main-menu doors keep the line busy once the next tap's pictures are in.
 	add("other screens", screens, 1, 8, 0)
+	add("later screens", later, 1, 8, 0)
 	-- The loading screen stays until Play is ready: the main menu's pictures and the town's shapes are in (Alan
 	-- 2026-11-29: "I don't like that the menu pops up before the load is finished"). Other screens and the town's
 	-- pictures go on behind; pictures sharpen as you play.
@@ -298,6 +312,7 @@ local function run()
 				pcall(Content.PreloadAsync, Content, { item }, function(_, fetch)
 					if fetch ~= Enum.AssetFetchStatus.Success then failures += 1 end
 				end)
+				if item:IsA("ImageLabel") then PaperUI.arrived[item.Image] = true end -- (kept drawn: ready when a screen wants it)
 				part.done += 1; heard = os.clock()
 			end)
 		end

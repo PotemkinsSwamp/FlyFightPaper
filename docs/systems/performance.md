@@ -30,6 +30,13 @@ files, which jumped the line. Fixed in code (not yet on a phone; Alan republishe
   per shape (Roblox's fetch status said "None" for 613 of 747 shapes Studio was drawing; groups of 40 stalled).
   Studio Play 2026-11-29: menu 3.1 s, shapes 5.0, other screens 8.4, done 10.4; Play reaches the desk. The other
   screens stay faintly drawn (KeepDrawn) until the whole load is done, or their loading stopped.
+- **Every screen's pictures load behind the menu, and are drawn once (Alan 2026-12-12: screens opened with buttons
+  before their paper).** "later screens" (Missions, Gift Calendar, Treasure Map, profile, ranks, fold cards, weapon
+  pictures, shop, emote shop) follow "other screens" in the same line; they used to fetch on first open. Fetching is
+  not enough ([lessons](../workshop/lessons.md)): each picture not kept drawn is drawn small and 99% see-through for
+  2 s (`PaperUI.warm`). Studio Play 2026-12-12: later screens 11.2 s, done 11.2 (was 9.5); first open of Missions
+  and the Hangar ready in 1 frame (Missions was 274 ms). The net for an early tap is on
+  [menus and HUD](menus-and-hud.md) ("Never half-built"). Not measured on a phone.
 - Before its pictures arrive, each town piece shows its own average colour instead of grey
   (`config/town-colours.json`, measured from the colour maps without their black padding; the server paints it at
   start). Checked in Studio: the finished look is unchanged (0.17/255 mean difference); without pictures the rug

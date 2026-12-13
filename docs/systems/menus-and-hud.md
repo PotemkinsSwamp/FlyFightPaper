@@ -202,7 +202,16 @@ dimmed pop-up over another screen opens at 94% of its size, swells to 101% and s
 (`PaperUI.popUp`, called by `PaperUI.screen` for a screen with no background that is not floating; the beta
 welcome, "What next?", the fold card, the pause menu's "Leave the match?" note and the Missions chest choice call
 it themselves; Alan 2026-12-12: "it looks good", apply it everywhere it can be). Not popped: whole screens, floating layers that move
-their own pieces (Gift Calendar, report card) and the tally help note, whose frame must stay on its card. On hold with the shop (Alan's go needed): "Get Paper" doing nothing, Emotes with a price and no Buy, the
+their own pieces (Gift Calendar, report card) and the tally help note, whose frame must stay on its card.
+**Never half-built** (Alan 2026-12-12: "you'll see the buttons on top of it, but you won't see the background"; his
+go on both halves and the half second): when a screen's cover shows, `PaperUI.screen` looks for pictures on it that
+have not been drawn this visit (`PaperUI.missing`, by picture id). If there are any, the sheet stays out of sight
+while a small twin of each is drawn (`PaperUI.fetch`), `PaperUI.HOLD` = 0.5 s at most, then the screen arrives whole
+with the pop (whole screens too); a picture still on its way fades in when it lands. Each picture is waited for once
+a visit. A part's 3D picture on a card (`UnlockMoment`'s `view`: shop, backpack, fold card) stays unseen until its
+shapes and paint are in, 3 s at most, then fades in. The load behind the menu that makes this rare is on
+[performance](performance.md). Not looked at by Alan yet; the Hangar's big plane photo already swapped in whole and
+was not changed. On hold with the shop (Alan's go needed): "Get Paper" doing nothing, Emotes with a price and no Buy, the
 fold card's "Buy now", all only while the shop is not selling. Not audited: the Range board, the Training board.
 **Live standings (Alan 2026-11-06):** during a round, Tab (a tap on the score strip on a phone) opens and closes every
 pilot's Folds, Assists, Crashes and Pts on the Results pages, small at each side so the middle stays clear to fly. Each

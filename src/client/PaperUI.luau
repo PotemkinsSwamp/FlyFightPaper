@@ -1,6 +1,7 @@
 -- Shared pieces for the paper-and-crayon menu screens (concepts: assets/references/ui-concepts/).
 -- Each screen is a fixed 1920x1080 sheet that UIScale stretches to cover the screen; words are live text.
 local TweenService = game:GetService("TweenService")
+local Content = game:GetService("ContentProvider")
 local ScreenFit = require(script.Parent.ScreenFit)
 local BoardPlate = require(game.ReplicatedFirst:WaitForChild("FlyFightPaper"):WaitForChild("BoardPlate"))
 local PaperUI = {}
@@ -61,11 +62,33 @@ function PaperUI.screen(playerGui, name, backgroundIds, floating)
 	fit()
 	-- A pop-up over another screen (dimmed, no background of its own) pops in each time it shows. Whole screens and
 	-- floating layers don't: those move their own pieces, and a help note must stay on the thing it points at.
-	if #backgroundIds == 0 and not floating then
-		cover:GetPropertyChangedSignal("Visible"):Connect(function()
-			if cover.Visible then PaperUI.popUp(function(k) grow = k; fit() end) end
+	-- Never half-built (Alan 2026-12-12: buttons showed before their paper): a screen whose pictures aren't all in
+	-- waits for them out of sight, PaperUI.HOLD seconds at most, then arrives whole with the same pop. Checked a moment
+	-- after the cover shows, so what the screen draws as it opens counts too.
+	local shows = 0
+	cover:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not cover.Visible then return end
+		shows += 1
+		local this = shows
+		local pop = #backgroundIds == 0 and not floating
+		if pop then grow = 0.94; fit() end
+		task.defer(function()
+			if this ~= shows or not cover.Visible then return end
+			local late, same = {}, {}
+			if sheet.Visible then late, same = PaperUI.missing(layer) end
+			if #late > 0 then
+				sheet.Visible = false
+				if backdrop then backdrop.Visible = false end
+				PaperUI.fetch(late, same, layer.Parent)
+				if not sheet.Parent then return end
+				sheet.Visible = true
+				if backdrop then backdrop.Visible = true end
+				if this ~= shows or not cover.Visible then return end
+				pop = not floating
+			end
+			if pop then PaperUI.popUp(function(k) grow = k; fit() end) end
 		end)
-	end
+	end)
 	-- Background plates come as a 2x2 grid of tiles, drawn as one 3D board (first/BoardPlate: ~7x smaller downloads).
 	if #backgroundIds > 0 then
 		local board = BoardPlate.new(backgroundIds)
@@ -385,6 +408,89 @@ function PaperUI.pointArrow(arrow, from, low, high, s)
 	local edge = math.min(math.abs(away.X) > 1e-3 and half.X / math.abs(away.X) or math.huge, math.abs(away.Y) > 1e-3 and half.Y / math.abs(away.Y) or math.huge)
 	local tip = middle + away * (edge + 70 * s)
 	arrow.Position, arrow.Rotation = UDim2.fromOffset(tip.X, tip.Y), math.deg(math.atan2(-away.Y, -away.X))
+end
+
+-- Draws a picture small and almost see-through for `seconds`, under every screen. Fetching a picture (PreloadAsync)
+-- is not enough: one that was never drawn still takes ~0.3 s to show the first time, one drawn once shows in two
+-- frames, also after it has gone again (Play 2026-12-12). 0.99, not 1: the engine doesn't fetch what isn't drawn.
+function PaperUI.warm(id, seconds, playerGui)
+	local gui = playerGui:FindFirstChild("Warm")
+	if not gui then
+		gui = Instance.new("ScreenGui")
+		gui.Name, gui.ResetOnSpawn, gui.DisplayOrder, gui.Parent = "Warm", false, -10, playerGui
+	end
+	local twin = Instance.new("ImageLabel")
+	twin.Image, twin.BackgroundTransparency, twin.ImageTransparency, twin.Size = id, 1, 0.99, UDim2.fromOffset(64, 64)
+	twin.Parent = gui
+	task.delay(seconds, function() twin:Destroy() end)
+	return twin
+end
+
+-- What `root` shows right now that hasn't been drawn this visit: one label per picture to wait for, and every label
+-- by its picture. Kept by picture, not by label: a label drawn for the first time says "not loaded" for a frame or two
+-- even when its picture is ready (judged by the label, every open was held back). A 3D card or board (ViewportFrame)
+-- counts only while the join's background load is still running (Loading sets AssetLoadFailures when it's done; by
+-- then every menu board and card has been drawn).
+PaperUI.arrived = {} -- picture ids drawn, or waited for once, this visit (Loading adds what it warms)
+function PaperUI.missing(root)
+	local list, same, loading = {}, {}, workspace:GetAttribute("AssetLoadFailures") == nil
+	local function walk(gui)
+		for _, child in gui:GetChildren() do
+			if child:IsA("GuiObject") and not child.Visible then continue end
+			if child:IsA("ViewportFrame") then
+				if loading then table.insert(list, child) end
+				continue
+			end
+			if child:IsA("ImageLabel") or child:IsA("ImageButton") then
+				local id = child.Image
+				if child.IsLoaded then
+					PaperUI.arrived[id] = true
+				elseif id ~= "" and not PaperUI.arrived[id] then
+					if not same[id] then same[id] = {}; table.insert(list, child) end
+					table.insert(same[id], child)
+				end
+			end
+			walk(child)
+		end
+	end
+	walk(root)
+	return list, same
+end
+
+-- Waits until each is ready to draw (a picture: its small twin has loaded; a 3D card: its files are in), HOLD seconds
+-- at most. A picture is waited for once a visit, ready or not (a refused one would hold its screen back every time);
+-- one still on its way fades in when it lands instead of blinking on (only a label that was fully solid: a piece its
+-- screen fades itself is left alone).
+PaperUI.HOLD = 0.5
+function PaperUI.fetch(late, same, playerGui)
+	local ready, began = {}, os.clock()
+	for i, item in late do
+		if item:IsA("ViewportFrame") then
+			task.spawn(function() pcall(Content.PreloadAsync, Content, { item }); ready[i] = true end)
+		else
+			local twin = PaperUI.warm(item.Image, 3, playerGui)
+			task.spawn(function()
+				while twin.Parent and not twin.IsLoaded do task.wait() end
+				ready[i] = twin.IsLoaded
+			end)
+		end
+	end
+	local function all() for i in late do if not ready[i] then return false end end return true end
+	while not all() and os.clock() - began < PaperUI.HOLD do task.wait() end
+	for i, item in late do
+		if item:IsA("ViewportFrame") then continue end
+		PaperUI.arrived[item.Image] = true
+		if ready[i] then continue end
+		for _, label in same[item.Image] do
+			if label.ImageTransparency ~= 0 then continue end
+			label.ImageTransparency = 0.99
+			task.spawn(function()
+				local since = os.clock()
+				while label.Parent and not label.IsLoaded and os.clock() - since < 10 do task.wait(0.05) end
+				TweenService:Create(label, TweenInfo.new(0.2), { ImageTransparency = 0 }):Play()
+			end)
+		end
+	end
 end
 
 -- Pop-ups pop (backlog G4, Alan's Take): 94% of its size, up to 101%, settled at 100%, in a quarter second.
