@@ -21,6 +21,7 @@ local Assets = require(Root.Shared.UIAssets)
 local Looks = require(Root.Shared.LooksRules)
 local Ranks = require(Root.Shared.Ranks)
 local ScreenFit = require(script.Parent.ScreenFit)
+local Audio = require(script.Parent.Audio)
 
 -- Timing, in seconds.
 local WAIT = 0.9 -- your own plane tearing apart first
@@ -75,8 +76,10 @@ local KIND, NAME, SMALL, EDGE = { 16, 150, 30 }, { 100, 262, 40 }, 33, 44 -- top
 -- taller for the chest badge's red sticker "Folded by this!" slapped across its top-left corner (wobbling as the chest
 -- badges do); "Weapon" moves right of the sticker, the picture and name move down, and a wide Buy now strip along its
 -- bottom opens the buy note (PartBuyNote) at once. It sits a little higher than in the picture so Buy now stays clear
--- of the name line under the row (Codex's picture crowded it). Sizes in the card's own units, measured off the picture.
-local GROW, TURN, SELL_H, RISE, SHIFT = 1.3, -3, 210, 52, -13 -- its scale, tilt, height; how much higher and further left
+-- of the name line under the row (Codex's picture crowded it). It grows from its own middle, over both neighbours alike
+-- (Alan 2026-12-13: shifted left as in the picture it covered the skin and not the trail). Sizes in the card's own
+-- units, measured off the picture.
+local GROW, TURN, SELL_H, RISE = 1.3, -3, 210, 52 -- its scale, tilt, height; how much higher
 local STICKER = { 119.5, 11.7, 270, 80, -12 } -- the sticker's middle, size and tilt
 local OVER, UNDER, INSET = 60, 20, 24 -- on a phone: room kept for the sticker above the card, the strip below it, its tip at the left
 
@@ -186,15 +189,19 @@ function FoldCam.start(getPlane)
 	grow.Parent = gunCard
 	local gunKind = gunCard:FindFirstChild("Kind")
 	local plain = { gunKind.Position, gunKind.Size, gunName.Position, gunName.Size } -- (the card's words when it isn't selling)
-	local selling, sticker = false, nil -- this showing's weapon card is the buy moment; its sticker
+	-- This showing's weapon card is the buy moment; its sticker and Buy now, each with a UIScale for their slam and pop.
+	local selling, sticker, stickPop, buyNow, buyPop = false, nil, nil, nil, nil
+	local knocks = 0 -- (each of its two knocks sounds once a showing)
 	local stop -- (below: ends a showing)
 	local made = {} -- what one showing put in the box (the weapon's picture, the Buy strips): cleared with it
+	local rest = {} -- each card's place (`place`); the buy moment moves the cards from there
 	-- A row at the bottom (a computer) or a column at the left (a phone).
 	local function place(phone)
 		local at = { 0, SIDE.X + ROW_GAP, SIDE.X + MIDDLE.X + ROW_GAP * 2 }
 		local y = 0 -- (the column: down from the top, room kept round a selling card)
 		for k, paper in { skinCard, gunCard, trailCard } do
-			local size, sells = paper.Size, k == 2 and selling
+			local sells = k == 2 and selling
+			local size = if sells then UDim2.fromOffset(MIDDLE.X, SELL_H) else paper.Size -- (the grown size, whatever the moment's at)
 			local g = sells and GROW or 1
 			local w, h = size.X.Offset * g, size.Y.Offset * g
 			if phone then
@@ -202,8 +209,9 @@ function FoldCam.start(getPlane)
 				paper.Position = UDim2.fromOffset(w / 2 + (sells and INSET * g or 0), y + h / 2)
 				y += h + COL_GAP + (sells and UNDER * g or 0)
 			else
-				paper.Position = UDim2.fromOffset(at[k] + size.X.Offset / 2 + (sells and SHIFT or 0), size.Y.Offset / 2 - (sells and RISE or 0))
+				paper.Position = UDim2.fromOffset(at[k] + size.X.Offset / 2, size.Y.Offset / 2 - (sells and RISE or 0))
 			end
+			rest[paper] = paper.Position
 		end
 		column.Size = if phone then UDim2.fromOffset(COLUMN.X, y - COL_GAP) else UDim2.fromOffset(ROW.X, ROW.Y)
 		column.AnchorPoint = phone and Vector2.new(0, 0.5) or Vector2.new(0.5, 1)
@@ -235,7 +243,7 @@ function FoldCam.start(getPlane)
 	local function fill(folder, who, weapon)
 		for _, thing in made do thing:Destroy() end
 		table.clear(made)
-		selling, sticker = false, nil
+		selling, sticker, knocks = false, nil, 0
 		name.Text = who[1] or ""
 		NameLine.draw(name, who[2] and { { level = who[2], prestige = who[3] }, { text = " " .. Ranks.name(who[2]) .. "  ", colour = WHITE }, who[1] or "" } or nil, BOX_W)
 		-- (the box is narrow now: a long line shrinks to fit it)
@@ -296,6 +304,46 @@ function FoldCam.start(getPlane)
 		PaperUI.fitWords(words, s[3] - 64)
 		table.insert(made, strip)
 		table.insert(made, sticker)
+		-- Both wait for their beat (`moment`), each with its own scale for the slam and the pop.
+		stickPop, buyPop = Instance.new("UIScale"), Instance.new("UIScale")
+		stickPop.Parent, buyPop.Parent, buyNow = sticker, strip, strip
+		sticker.Visible, strip.Visible = false, false
+	end
+	-- The buy moment (Alan 2026-12-13, his beats): the row pops in with the weapon card plain-sized; a beat later it swells
+	-- past its size, tilting, then slams down with a knock, its neighbours jolted; the sticker slams on as it lands (the
+	-- FIRST FOLD! stamp's slam and knock), settles and wobbles; Buy now pops in last and breathes. `r`: seconds since the
+	-- camera arrived; `phone`: the column.
+	local SWELL_AT, SWELL, SLAM, PEAK = BOX_AT + POP + 0.3, 0.15, 0.12, 1.5 -- when it swells, for how long, the slam; how big
+	local LAND = SWELL_AT + SWELL + SLAM
+	local STICK, BUY_AT = 0.15, LAND + 0.15 -- the sticker's fall; Buy now's pop
+	local function knock(n) if knocks < n then knocks = n; Audio.play("chestKnock") end end
+	local function moment(r, phone)
+		local s -- the card's scale
+		if r < SWELL_AT then s = 1
+		elseif r < SWELL_AT + SWELL then s = 1 + (PEAK - 1) * outCubic((r - SWELL_AT) / SWELL)
+		elseif r < LAND then local x = (r - SWELL_AT - SWELL) / SLAM; s = PEAK + (GROW * 0.94 - PEAK) * x * x
+		else local u = r - LAND; s = GROW - GROW * 0.06 * math.exp(-8 * u) * math.cos(14 * u); knock(1) end
+		local f = (s - 1) / (GROW - 1) -- (0 plain, 1 grown; past 1 in the swell)
+		grow.Scale, gunCard.Rotation = s, TURN * f
+		gunCard.Size = UDim2.fromOffset(MIDDLE.X, MIDDLE.Y + (SELL_H - MIDDLE.Y) * math.clamp(f, 0, 1))
+		local at = rest[gunCard]
+		gunCard.Position = if phone then at + UDim2.fromOffset((MIDDLE.X / 2 + INSET) * (s - GROW), 0)
+			else UDim2.fromOffset(at.X.Offset, MIDDLE.Y / 2 + (at.Y.Offset - MIDDLE.Y / 2) * f)
+		local u = r - LAND -- the neighbours' jolt: pushed away at the hit, wobbling back
+		local d = if u > 0 and u < 0.5 then 10 * math.exp(-12 * u) * math.cos(24 * u) else 0
+		skinCard.Position = rest[skinCard] + (if phone then UDim2.fromOffset(0, -d) else UDim2.fromOffset(-d, 0))
+		trailCard.Position = rest[trailCard] + (if phone then UDim2.fromOffset(0, d) else UDim2.fromOffset(d, 0))
+		sticker.Visible = u > 0
+		if u > 0 then
+			local x = u / STICK
+			local w = u - STICK -- (after it lands: settling, then the chest badges' wobble)
+			stickPop.Scale = if x < 1 then 2 + (0.88 - 2) * x * x else 1 - 0.12 * math.exp(-6 * w) * math.cos(12 * w)
+			sticker.Rotation = STICKER[5] + (if x < 1 then -6 else -6 * math.exp(-5 * w) * math.cos(10 * w) + 5 * math.sin(3 * w) * math.clamp(w / 0.6, 0, 1))
+			if x >= 1 then knock(2) end
+		end
+		local b = r - BUY_AT
+		buyNow.Visible = b > 0
+		buyPop.Scale = outBack(b / 0.2) * (1 + 0.04 * math.sin(4 * math.max(0, b - 0.2)))
 	end
 
 	local focus = Instance.new("DepthOfFieldEffect")
@@ -455,7 +503,7 @@ function FoldCam.start(getPlane)
 		-- them swapped and kept this: the cards stay where the eye already is)
 		column.Position = if phone then UDim2.new(0, COL_X, 0.5, 0) else UDim2.new(0.5, 0, 1, -14 - (BOX_H + OUT.Y + 14) * pop.Scale)
 		gui.Enabled = ride > BOX_AT
-		if sticker and sticker.Parent then sticker.Rotation = STICKER[5] + 5 * math.sin(t * 3) end -- (the chest badges' wobble)
+		if selling and sticker then moment(ride, phone) end
 		local from = mine and mine:GetAttribute("RefoldAt")
 		local wait = Gameplay.combat.respawn_seconds
 		local left = if mine then (from and from - workspace:GetServerTimeNow() or wait) else wait - t
