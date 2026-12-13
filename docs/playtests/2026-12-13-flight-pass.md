@@ -5,6 +5,12 @@ Alan asked to try both rows and the [Golden Star change at Stage 48](../decision
 
 ## What was checked
 
+### Notebook margins
+
+- Moved both track labels and arrows past the red notebook margin. The scroll window previously exposed 90 extra design pixels. Checked six complete columns at all 45 positions, with less than one pixel of layout rounding. Verified [the edge transition mid-drag](../../future/update-one/board/ToyboxScroll.jpg) and release between stages.
+- PassNavigation passed with the new clearance and alignment checks, including both ends, the wheel, drag, arrows and reopening from the final chest. Verified Stages 45 to 50 stayed aligned after changing the pass frame to 1280 x 720 and 844 x 390 in Play. These were frame checks, with real touchscreen gestures still open.
+- Saved the isolated local test, compared PassBoard and PassTrack to the staged build and reopened on the first six stages.
+
 ### Toybox Takeover
 
 - In local Play at 2177 x 812, checked the [opening screen](../../future/update-one/board/ToyboxStart.jpg) and [completed tracks](../../future/update-one/board/ToyboxEnd.jpg). Sampled 11 moving elements and confirmed they all stopped when leaving the pass. The default menu plane stayed in its own layer. The train passes behind the purchase strips.

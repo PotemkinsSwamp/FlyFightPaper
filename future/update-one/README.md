@@ -2,7 +2,7 @@
 
 ## Flight Pass in the combined test
 
-Open [Toybox Takeover](board/ToyboxStart.jpg) on the main menu or the in-match clipboard. Drag the reward cards sideways, turn the mouse wheel, swipe on touch screens or use the arrows. Both rows scroll together. Tap any card for details. How to earn takes you back to your stage. My prizes holds saved boosts and the title. Chests opens the regular shelf.
+Open [Toybox Takeover](board/ToyboxStart.jpg) on the main menu or the in-match clipboard. Drag the reward cards sideways, turn the mouse wheel, swipe on touch screens or use the arrows. Both rows [fade into the ruled paper during scrolling](board/ToyboxScroll.jpg) and settle on six complete stages. Tap any card for details. How to earn takes you back to your stage. My prizes holds saved boosts and the title. Chests opens the regular shelf.
 
 From the menu, try +10 Stages and then Buy Premium. The first purchase advances the free track. The second grants earlier Premium prizes while keeping your stage. Both buttons show a quote and a confirmation. Both are simulations. A fresh pilot can also skip five times and activate Premium at Stage 50 to collect the [Golden Star at 48](board/ToyboxEnd.jpg). Nothing costs real Robux. Stop Play to start over. The pass has no test panel.
 

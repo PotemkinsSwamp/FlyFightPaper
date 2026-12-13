@@ -63,7 +63,7 @@ return function(gui,home,chests)
         draw()
     end
     local function focus(n)
-        offset=math.max(0,(n-3)*237)
+        offset=math.max(0,n-3)
     end
     local function shelf(id)
         chests(id or (data.stock.golden_star>0 and "golden_star" or "paper"))
@@ -112,7 +112,7 @@ return function(gui,home,chests)
             go("detail")
         end,function(x) offset=x end)
         local function label(id,caption,sub,asset,y)
-            local panel=image(body,id,asset,81,y,218,198)
+            local panel=image(body,id,asset,172,y,218,198)
             text(panel,caption,14,46,190,68,53,true)
             text(panel,sub,17,112,184,48,36)
         end
@@ -120,7 +120,7 @@ return function(gui,home,chests)
         label("GoldTrack","Premium",data.premium and "Active" or closed and "Closed" or "Locked","Plus",596)
         for _,dir in {-1,1} do
             local arrow=nav(dir<0 and "Previous" or "Next",dir<0 and "<" or ">","blue",
-                dir<0 and 94 or 194,519,94,77,function() move(dir*3) end)
+                dir<0 and 184 or 284,519,94,77,function() move(dir*3) end)
             arrow.Image=A.hangar.cardSquare
             arrow.ImageColor3=Color3.fromHex("76BDEB")
             arrow.ScaleType=Enum.ScaleType.Stretch
