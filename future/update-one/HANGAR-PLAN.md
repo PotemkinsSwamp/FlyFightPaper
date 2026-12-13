@@ -4,6 +4,20 @@
 
 The [career goals board](ACHIEVEMENTS.md) now reserves six display pieces in the combined test. Its first four public pieces and two interior pieces are trial choices. The examples below still cover the larger future collection.
 
+## Placement study | 2026-12-13
+
+[Top view](board/DeskLayout.png) / [Interactive measurements and launch comparison](DeskLayout.html) / [Five printable sheets](DeskLayout.pdf) / [Alan's decision](../../docs/decisions/2026-12-13-desk-layout.md)
+
+Sheet 5 is the proposed placement schedule. Derive X and F from the desk facing down the runway, with F zero at the chair-side edge. A and B accept the same objects. C can also hold the larger class. A shelf, picture, arch, runway print and roof topper each require their own type of support even if the dimensions would fit elsewhere. Keep small items at their authored scale. Mark incompatible positions before selection. Nine display choices plus one launch effect are proposed, including a conditional roof mount.
+
+**Launch and room checks.** All 12 player pads in UpdateOne-FlightTest were measured in Studio Edit via part transforms, including non-queryable pieces. The four neutral pads have no player display plan. Map 1 dimensions come from config/gameplay.json. The outer vault from tools/art/toys.py agrees with the bounds of the 244 faces in assets/models/toys/desk-hangar/doors/mesh-faces.txt. The shell is 110 wide, 70 deep and 50 high. Use the inside of the arch and folded feet on sheet 2 for interior height checks.
+
+**How the paths were checked.** Sampled LaunchThrowMoves and ServiceRules in Studio with a detached seated R15 rig at DeskNorth3. The photos show the same layout from DeskSouth4. The desk camera used 24 back, 6 up and 60 ahead. Wind-up poses use the game's camera. After release the lens follows Moves.ride toward an ideal chase target, without network smoothing, extra shake or camera collisions. The two numbers on sheet 4 mark release and the roof crossing. The blue and red paths on sheet 3 share the same flight geometry but have different starts. The samples end on the first frame at or past the planned handoff.
+
+The desk and interior solids, saddle, paired posts and both effect limits were checked for pairwise overlap. The trajectory check used conservative per-frame part boxes for the hands, arms, head, upper torso and held plane plus the camera center and 81 points along its center sight line. Checked the starter and a 31.1 by 24.09 by 7.98 test box. The 36 body and wing samples were built with nose_5 and tail_5. Speeds 75 and 134 bracketed the calculated structural combinations with starter mounts. This is an early rejection test. It cannot certify every avatar, skin, attachment or particle. The camera can pass through the roof. Hide its decorations in step with the local shell and never let the rear doors carry tall props.
+
+**Before building rewards.** Try full-sized blank blocks on every mount in both rooms. Recheck the right-hand capsule against the latest main build, preserve all runway lights, and test the largest moving skins, camera angles, landing, skip mid-throw and a second viewer. Room 14 still uses the 100 by 90 tally footprint. The proposed smaller panel is a separate change. The desk badges, moving decorations, burst animations, shop previews and saved placement are not built.
+
 ## The point
 
 Alan wants a player flying past a desk to notice what its owner achieved. The owner should enjoy showing off the space as much as seeing it themselves. A Prestige reward that only shows up in the owner's menu misses that purpose. The interior still deserves attention because the owner sees it before launching and every time they refold.

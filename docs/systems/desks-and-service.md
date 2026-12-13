@@ -5,6 +5,8 @@ Every pilot has a desk. You launch from it and can fly back to land: Lift and Bo
 the preview shows it; **Edit build** opens the full hangar on it; a full refold flies it.
 
 ## Where it stands
+**Update 1 vault study (2026-12-13).** [My Desk measurements and the throw](../../future/update-one/HANGAR-PLAN.md) cover both launch views. [Placement decision](../decisions/2026-12-13-desk-layout.md). The study introduces no runtime changes.
+
 **Fault fixed (2026-12-10; Alan: "the character begins to pick it up, and then I'm back at the hangar"):** LAUNCH
 pressed while the desk was still busy with a repair or a refold (3 s each; "Fly this build" from the hangar starts a
 refold) began the throw, but the server refuses a launch during a service, so 1.2 s after asking the throw found no
