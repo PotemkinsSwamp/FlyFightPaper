@@ -813,7 +813,7 @@ function HUD.start(getPlane, action)
 				-- Guns that overheat: ten green cells while cool, emptying as the gun heats; red while it cools down.
 				local cool, color = 1 - (plane:GetAttribute(name .. "Heat") or 0), plane:GetAttribute(name .. "Cooling") and "red" or "green"
 				row.show(tenths(cool, 1), color)
-				Touch.gauge(button, cool, color, weapon)
+				Touch.gauge(button, cool, color, weapon, color == "red" and "Too hot" or nil) -- (a button that can't be used says why)
 			else
 				-- One pip per weapon on this trigger: orange while reloading, green when ready; a ready eraser's pip
 				-- fills blue while it locks and turns red once locked.
@@ -827,7 +827,9 @@ function HUD.start(getPlane, action)
 				row.show(fills, color)
 				local total = 0
 				for _, share in fills do total += share end
-				Touch.gauge(button, #fills > 0 and total / #fills or 0, color, weapon)
+				-- "Reloading" once the wait is long enough to read: said at once, a fast gun's button would flicker.
+				row.waitSince = color == "orange" and (row.waitSince or os.clock()) or nil
+				Touch.gauge(button, #fills > 0 and total / #fills or 0, color, weapon, row.waitSince and os.clock() - row.waitSince > 0.6 and "Reloading" or nil)
 			end
 		end
 		-- Phones: the FIRE and 2 buttons stand where the weapons panel was and show its state; Health and Lift move up

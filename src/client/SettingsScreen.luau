@@ -223,8 +223,15 @@ function SettingsScreen.new(playerGui, api)
 	PaperUI.phone(back, { Position = UDim2.fromOffset(1740, 1012), Size = UDim2.fromOffset(330, 73) })
 	PaperUI.phone(back.Label, { TextSize = 48 })
 
+	-- A save the server refused says so, written on the sheet beside Back like the labels (it used to show nowhere).
+	local notSaved = words(sheet, "NotSaved", "", 1000, 988, 560, 60, 52)
+	notSaved.TextColor3 = Color3.fromRGB(190, 30, 30)
+	PaperUI.fitWords(notSaved, 560)
+
 	local self = { frame = cover }
-	function self.update(_, profile)
+	function self.update(player, profile)
+		local reply = player:GetAttribute("MenuMessage") or ""
+		notSaved.Text = reply:find("^Settings") and reply or ""
 		-- Take the saved settings only when the screen opens, so a background refresh can't undo a drag.
 		if not profile or not profile.settings or (settings and cover.Visible) then return end
 		settings = profile.settings

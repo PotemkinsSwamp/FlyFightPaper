@@ -167,11 +167,11 @@ function TreasureMap.new(playerGui, api)
 	-- The chest's choice ("Pick one!") plays over the dimmed map. A ready chest that is tapped leaves its X with a hop
 	-- and drops out of the bottom of the screen; it comes back up big there (PickOne), and is back on its X when that
 	-- screen goes, chosen or not.
-	local pick = PickOne.new(playerGui, { take = api.take, openChest = api.openChest })
+	local say
+	local pick = PickOne.new(playerGui, { take = api.take, openChest = api.openChest, refused = function(why) say(why) end })
 	local away = false
 	-- A tap that can't do anything says why (Alan's list 2026-12-12, "greyed buttons say why"): for two and a half
-	-- seconds the "Next stop" line gives the reason, then goes back (say, below; the line is made further down).
-	local say
+	-- seconds the "Next stop" line gives the reason, then goes back (say; the line is made further down).
 	local function pressChest()
 		if away then return end
 		if not chest.ready then chest.shakeAt = os.clock(); say("Reach the last stop to open it."); return end

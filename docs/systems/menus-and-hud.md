@@ -181,9 +181,19 @@ never ran them in a Play of its own; the used-up Swap is the one state he may no
 - Chests: with no earned chest the page's status line says "Earn chests from missions, gifts and the map."
 - Locked preset planes (desk photos and Hangar cubbies): "Unlocks at level N" in place of "Level N".
 - The free chest's "Join our group" strip reads "Checking..." while it waits for the chest (up to 20 s).
-Still to do from the same audit: words on the phone's FIRE and BOOST buttons ("Reloading", "Too hot", "Empty"); the
-rare refusals whose server words never show ("Pick one!" Take or Spin, the Gift Calendar's Claim, Settings not saved,
-Save & fly). On hold with the shop (Alan's go needed): "Get Paper" doing nothing, Emotes with a price and no Buy, the
+Built 2026-12-12 (second sitting), each seen in a Play of Claude's on a phone-size screen; waiting on Alan's look:
+- The phone's buttons: FIRE and 2 read "Too hot" while the gun cools and "Reloading" once a reload has lasted 0.6 s
+  (said at once, a fast gun's button flickered); BOOST reads "Empty". The reason takes the place of the button's own
+  word (on the weapon-name line under it, it was about 1.5 mm tall); the word comes back when the button works.
+- The rare refusals now show the server's own sentence: "Pick one!" goes back to the map, whose "Next stop" line says
+  it; the Gift Calendar's Claim says it on the "Every day's gift" plate; Settings writes it in red beside Back; Save &
+  fly keeps the Hangar open with the sentence under the cards (it closes only on the server's "Saved...").
+- The server's `MenuAnswer` (the same words with a count in front, `HangarService:message`) is what a waiting screen
+  watches: the same sentence twice in a row is no change to `MenuMessage`, so the second never arrived.
+- To see them: Dev menu > Account > **Refuse next** (Studio only): the server says no to your next save, gift claim or
+  chest prize.
+Found on the way, not fixed (a layout choice): on a phone, Settings draws "Launch throw" on top of "Phone buttons",
+so Move can't be tapped. On hold with the shop (Alan's go needed): "Get Paper" doing nothing, Emotes with a price and no Buy, the
 fold card's "Buy now", all only while the shop is not selling. Not audited: the Range board, the Training board.
 **Live standings (Alan 2026-11-06):** during a round, Tab (a tap on the score strip on a phone) opens and closes every
 pilot's Folds, Assists, Crashes and Pts on the Results pages, small at each side so the middle stays clear to fly. Each

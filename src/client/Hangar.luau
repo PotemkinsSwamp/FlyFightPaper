@@ -615,7 +615,19 @@ function Hangar.new(playerGui, api)
 		state.dropAsk = nil
 		local range = state.range and profile.rangePresets ~= nil
 		api.action:FireServer(range and "saveRangePreset" or "savePreset", { slot = state.preset, name = state.builds[state.preset].name, loadout = state.draft, fly = fly })
-		if fly then api.flown() end
+		if not fly then return end
+		-- Save & fly closes the Hangar once the server says "Saved..."; a refusal keeps it open with the server's words
+		-- (they used to arrive on a closed screen). No answer in time closes it as before.
+		local before, asked = player:GetAttribute("MenuAnswer"), os.clock()
+		while os.clock() - asked < 1.5 do
+			local reply = player:GetAttribute("MenuAnswer") -- (HangarService:message: a count, then the words)
+			if reply ~= before then
+				if not reply:find("^%d+\nSaved") then return end
+				break
+			end
+			task.wait(0.05)
+		end
+		api.flown()
 	end
 
 	-- The screen's name for telemetry (Report): the Range's hangar is practice, not a shop.

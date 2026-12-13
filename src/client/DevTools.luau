@@ -152,6 +152,10 @@ function DevTools.menu(initialCategory)
 			{ "First visit", function() Root:SetAttribute("DevFirstVisit", true) end, studio = true, close = true },
 			-- The first match's last card, on its own (normally once, after the report card and the Gift Calendar).
 			{ "What next? card", function() require(script.Parent.MenuController).whatNext() end, close = true },
+			-- The server says no to your next save, gift claim or chest prize, to see where each screen says why
+			-- (Settings, Save & fly, the Gift Calendar's Claim, "Pick one!").
+			{ function() return player:GetAttribute("DevRefuse") and "Refuse next (set)" or "Refuse next" end,
+				function() round("devRefuse") end, studio = true, close = true },
 		} },
 		{ "Looks", {
 			-- The shortcut and the named buttons use the same list.

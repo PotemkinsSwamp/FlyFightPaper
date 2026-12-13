@@ -61,6 +61,7 @@ function DailyGiftScreen.new(playerGui, api)
 	local self = { frame = cover }
 	local state -- { gift, today, prestige, now }
 	local message = "" -- the server's answer to Save / No thanks (MenuMessage), shown on the note
+	local answered -- the last MenuAnswer looked at (self.update)
 
 	-- One piece from the upload sheet, drawn at x, y (its top-left) and w, h (default: its packed size).
 	local function piece(name, parent, x, y, w, h, class)
@@ -460,6 +461,17 @@ function DailyGiftScreen.new(playerGui, api)
 	-- MenuController's redraw: the gift from the profile, the day and the clock from the server's time.
 	function self.update(player, profile)
 		message = player:GetAttribute("MenuMessage") or ""
+		-- A Claim the server refused says why on the "Every day's gift" plate, and can be pressed again at once.
+		-- (MenuAnswer: the same words with a count in front, so the same refusal twice is still news; HangarService:message.)
+		local answer = player:GetAttribute("MenuAnswer")
+		if answer ~= answered then
+			answered = answer
+			local reply = answer and answer:gsub("^%d+\n", "") or ""
+			if claiming and reply ~= "" and not reply:find("^Gift claimed") and not reply:find("earned!") then
+				claiming = false
+				say(reply)
+			end
+		end
 		if not (profile and profile.dailyGift) then return end
 		local now = Clock.now()
 		self.show({ gift = profile.dailyGift, today = now // 86400, prestige = player:GetAttribute("Prestige") or 0, now = now })

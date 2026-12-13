@@ -301,7 +301,7 @@ function PickOne.new(playerGui, api)
 	local function claim(choice)
 		if stage ~= "pick" then return nil end
 		stage = "busy"
-		local before, asked = player:GetAttribute("PlaytimePrize"), os.clock()
+		local before, said, asked = player:GetAttribute("PlaytimePrize"), player:GetAttribute("MenuAnswer"), os.clock()
 		api.take(choice)
 		while os.clock() - asked < 6 do
 			local now = player:GetAttribute("PlaytimePrize")
@@ -309,10 +309,16 @@ function PickOne.new(playerGui, api)
 				local ok, result = pcall(HttpService.JSONDecode, HttpService, now)
 				if ok and type(result) == "table" and result.box == Rules.BOX_COUNT then return result end
 			end
+			if player:GetAttribute("MenuAnswer") ~= said then break end -- (refused: the server's reason; HangarService:message)
 			task.wait(0.05)
 			if stage ~= "busy" then return nil end
 		end
-		stage = "pick" -- (refused: the server's reason shows on the menu's message line)
+		-- Refused, or no answer: back to the map, whose "Next stop" line says the server's words (they used to go to the
+		-- menu's message line, hidden under this screen).
+		stage = "pick"
+		local why = player:GetAttribute("MenuAnswer")
+		if api.refused then api.refused(why ~= said and why:gsub("^%d+\n", "") or "That didn't work. Try again shortly.") end
+		task.spawn(leave)
 		return nil
 	end
 	local function show(result)

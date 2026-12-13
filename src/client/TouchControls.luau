@@ -23,10 +23,11 @@ local CRAYON = { green = Color3.fromRGB(110, 200, 95), red = Color3.fromRGB(230,
 	blue = Color3.fromRGB(85, 150, 235) }
 local gauges = {}
 -- FlightHUD: button `name` ("Fire", "Fire2", "Boost") shows `share` (0-1) filled with crayon `color`, and `caption`
--- (the weapon's name) under its word.
-function Touch.gauge(name, share, color, caption)
+-- (the weapon's name) under its word. A button that can't be used says `why` in place of its word ("Too hot",
+-- "Reloading", "Empty": Alan's list 2026-12-12, "greyed buttons say why").
+function Touch.gauge(name, share, color, caption, why)
 	local gauge = gauges[name]
-	if gauge then gauge(share, color, caption) end
+	if gauge then gauge(share, color, caption, why) end
 end
 
 -- Studio: ReplicatedStorage.FlyFightPaper's DevTouch attribute shows the phone layout on a PC, to look at it.
@@ -84,12 +85,14 @@ function Touch.start(getPlane)
 		caption.AnchorPoint, caption.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.72)
 		caption.Size, caption.TextXAlignment, caption.TextScaled, caption.ZIndex = UDim2.fromScale(0.62, 0.16), Enum.TextXAlignment.Center, true, 4
 		-- The clip is the bottom `share` of the button; the crayon disc inside it stays put on the button's middle.
-		gauges[name] = function(share, tint, text)
+		gauges[name] = function(share, tint, text, why)
 			local edge = math.clamp(share, 0, 1)
 			clip.Visible, clip.Size = edge > 0.001, UDim2.fromScale(1, edge)
 			if edge > 0.001 then crayon.Position, crayon.Size = UDim2.fromScale(0.5, 1 - 0.5 / edge), UDim2.fromScale(0.9, 0.9 / edge) end
 			crayon.ImageColor3 = CRAYON[tint] or color
 			caption.Text = text or ""
+			-- (the reason gets more of the disc's width than the button's word: on the caption's line it was 1.5 mm tall)
+			words.Text, words.Size = why or label, UDim2.fromScale(why and 0.76 or 0.7, 0.34)
 		end
 		gauges[name](1, nil)
 		paper.BackgroundTransparency = 0.12 -- the game shows faintly through a small screen's biggest pieces
@@ -165,16 +168,16 @@ function Touch.start(getPlane)
 	stickWords.AnchorPoint, stickWords.Position, stickWords.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.85), UDim2.fromScale(0.9, 0.1)
 	stickWords.TextXAlignment, stickWords.TextColor3 = Enum.TextXAlignment.Center, Color3.new(1, 1, 1)
 	local note = Instance.new("ImageLabel")
-	note.Name, note.Image, note.ScaleType, note.BackgroundTransparency = "Note", UI.ingame.stickyNote, Enum.ScaleType.Stretch, 1
-	note.AnchorPoint, note.Position, note.Size, note.Rotation = Vector2.new(0.5, 0.5), UDim2.fromScale(0.25, 0.45), UDim2.fromOffset(330, 190), -1
+	note.Name, note.Image, note.ScaleType, note.BackgroundTransparency = "Note", UI.ingame.stickyWide, Enum.ScaleType.Fit, 1
+	note.AnchorPoint, note.Position, note.Size, note.Rotation = Vector2.new(0.5, 0.5), UDim2.fromScale(0.25, 0.45), UDim2.fromOffset(420, 148), -1 -- the wide note's own shape
 	note.Parent = editor
-	local noteWords = PaperUI.words(note, "Words", "Drag a button to move it.", 20, 22, 290, 60, 26)
+	local noteWords = PaperUI.words(note, "Words", "Drag a button to move it.", 16, 46, 388, 32, 24) -- under the tape
 	noteWords.TextXAlignment, noteWords.TextWrapped = Enum.TextXAlignment.Center, true
 	local strip = UI.mainmenu.strip
 	local finish -- finish(saveIt)
-	PaperUI.button(note, "Save", strip.green, "Save", 18, 112, 96, 48, 1, function() finish("save") end, 24)
-	PaperUI.button(note, "Reset", strip.yellow, "Reset", 117, 112, 96, 48, -1, function() finish("reset") end, 24)
-	PaperUI.button(note, "Cancel", strip.red, "Cancel", 216, 112, 96, 48, 1, function() finish("cancel") end, 24)
+	PaperUI.button(note, "Save", strip.green, "Save", 16, 100, 112, 29, 1, function() finish("save") end, 24)
+	PaperUI.button(note, "Reset", strip.yellow, "Reset", 136, 100, 112, 29, -1, function() finish("reset") end, 24)
+	PaperUI.button(note, "Cancel", strip.red, "Cancel", 256, 100, 112, 29, 1, function() finish("cancel") end, 24)
 	-- A see-through red disc over a button in a bad spot (tinting the art alone barely showed on blue or green).
 	local warns = {}
 	for name, frame in frames do
@@ -308,7 +311,10 @@ function Touch.start(getPlane)
 		if editing then return end
 		local boostMax = flying and plane:GetAttribute("BoostMax") or 0
 		boost.Visible = boostMax > 0
-		if boost.Visible then Touch.gauge("Boost", (plane:GetAttribute("Boost") or 0) / boostMax, "blue") end
+		if boost.Visible then
+			local left = plane:GetAttribute("Boost") or 0
+			Touch.gauge("Boost", left / boostMax, "blue", nil, left < 0.15 and "Empty" or nil)
+		end
 		fire2.Visible = flying and (plane:GetAttribute("AlternateName") or "None") ~= "None"
 		if controls and controlsOff ~= Touch.active() then
 			controlsOff = Touch.active()

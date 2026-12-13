@@ -21,7 +21,13 @@ function Service.new(flight,profiles,commerce,deps)
 end
 -- Every answer to a click also sends the fresh profile (Alan 2026-11-14: after Buy the screen waited for the 3-second
 -- refresh, then redrew). onAnswer: RoundRuntime's sendProfile.
-function Service:message(player,text) player:SetAttribute("MenuMessage",text);if self.onAnswer then self.onAnswer(player) end end
+function Service:message(player,text)
+ -- MenuAnswer: the same words with a count in front, so it changes every time. The same sentence twice in a row is
+ -- no change to MenuMessage, so a screen waiting for its answer never got the second one (PickOne, Save & fly, Claim).
+ self.answers=(self.answers or 0)+1
+ player:SetAttribute("MenuMessage",text);player:SetAttribute("MenuAnswer",self.answers.."\n"..text)
+ if self.onAnswer then self.onAnswer(player) end
+end
 function Service:giftSelf()
  return Run:IsStudio() and self.profiles.mock==true and workspace:GetAttribute("DevGiftSelf")==true
 end
@@ -158,6 +164,8 @@ local function missionRewardText(reward)
  return "Claimed: "..table.concat(units,", ")
 end
 
+local REFUSALS={savePreset="Loadout could not be saved.",saveRangePreset="Loadout could not be saved.",settings="Settings could not be saved.",
+ claimDailyGift="That didn't work. Try again shortly.",takePlaytime="That prize could not be taken. Try again shortly."}
 function Service:handle(player,action,value)
  -- The shop funnel's "Pressed Buy" (Telemetry: counted only inside a shop visit).
  if action=="purchasePart" or action=="buyProduct" or action=="buyGift" or action=="openChest" and type(value)=="table" and value.source=="paper" then Telemetry.shopStep(player,3) end
@@ -165,6 +173,9 @@ function Service:handle(player,action,value)
  if action=="buyGift" then self:buyGift(player,value);return end
  if action=="giftSeen" then self.profiles:giftSeen(player,value);return end
  local profile=self.profiles:view(player);if not profile then return end
+ -- Studio only (Dev > Account > "Refuse next", devRefuse below): the next save, gift claim or prize is refused in the
+ -- server's own words, to see where each screen says them. Nothing else sets DevRefuse.
+ if REFUSALS[action] and self.refuse==player then self.refuse=nil;player:SetAttribute("DevRefuse",nil);self:message(player,REFUSALS[action]);return end
  if action=="selectPreset" then
   if type(value)~="number" or value%1~=0 or value<1 or value>PresetCount then return end
   self:select(player,value)
@@ -333,6 +344,8 @@ function Service:handle(player,action,value)
  elseif action=="devCapsule" and (value=="next" or value=="all" or value=="reset") and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   -- Studio only: the beta time capsule's goals (shared/Capsule) without the matches: the next one, all eight, or none.
   self:enqueue(player,{kind="devCapsule",step=value},function() if self.onAnswer then self.onAnswer(player) end end) -- (the box at the desk comes and goes at once)
+ elseif action=="devRefuse" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
+  self.refuse=player;player:SetAttribute("DevRefuse",true) -- (the attribute is for the Dev menu's "(set)")
  elseif action=="devMissionNextMatch" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   -- RoundRuntime reads and clears this at the player's next match end: that match finishes one daily mission.
   player:SetAttribute("DevMissionNextMatch",true)
