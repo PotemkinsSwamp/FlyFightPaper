@@ -171,6 +171,13 @@ local definitions={
  -- 0.8 s, then an even spray to 3.2 s (it loops 1 to 3 s). Balloon: a hiss that dies away by 1.7 s, a quiet gap, a
  -- second burst; its steadiest stretch is 0.8 to 1.2 s, about a third as loud as its start.
  boostBalloon={9114887944,1,.15,3.9,start=.15,loop={.8,1.2}},boostPropeller={9120213846,1,.2,7,start=.5},boostBottles={9120560453,1,.15,.5,start=.1,loop={1,3}},
+ -- A reward page opening (Alan's list 2026-12-12, "one short opening sound on every reward screen"): the Gift Calendar,
+ -- the Treasure Map, the Mission Planner, the missions-paid note and the invite chest's note, which opened in silence.
+ -- Three to pick from by ear (Dev > Sound > Reward page sound), all Pro Sound Effects, each begun at its loud part
+ -- (measured in Play: the two page turns peak 78 and 39 at 0.8 s, the bag 39 at 0.1 s, against the coin ding's 185) and
+ -- faded at its end so it is never cut off: "Scrapbook Open And Turn Pages 5", "... Pages 2" (one page turned) and
+ -- "Bag Grab Quick 6" (a quick paper crinkle). Loudness: Claude's numbers from those peaks, about the tutorial ding's.
+ pageOpen1={9118835637,1,.8,.4,start=.75,soft={0,.12}},pageOpen2={9118835414,1,1.5,.45,start=.65,soft={0,.12}},pageOpen3={9113248978,1,1.5,.5,start=.05,soft={0,.12}},
  ggClap={9114772106,1,1.6,.9},napPop={9113263758,1.8,1.5,.3},napSnore={9113861981,1,1.4,2.2},fold={9125724963,1.4,1.4,.5},
 }
 -- Sounds with a position are heard from that spot in the room (3D: louder and on that side when it's near you);
@@ -196,6 +203,9 @@ end
 -- back after"). `who` names the moment: the music stays down until every moment that asked has let go.
 local quietBy={}
 function Audio.quiet(who,on) quietBy[who]=on or nil;Root:SetAttribute("MusicQuiet",next(quietBy)~=nil) end
+-- A reward page opens: its one short sound (Audio.openPick: which of the three, until Alan has picked).
+Audio.openPick=1
+function Audio.opened() return Audio.play("pageOpen"..Audio.openPick) end
 function Audio.seconds(name) local definition=definitions[name];return definition and (definition[4] or .22) or 0 end -- how long `name` plays
 -- `group` (any table, optional): Audio.hush(group) stops its sounds early (the emote shop's TV, switched to another emote).
 function Audio.hush(group) for sound,token in busy do if token.group==group then sound:Stop() end end end

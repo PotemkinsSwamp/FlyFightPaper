@@ -168,6 +168,7 @@ function Menu.start()
   state.under=nil
   if screen=="hangar" then hangarScreen.open(page,slot,part) end
   if (screen=="missions" or screen=="gift") and state.screen~=screen then player:SetAttribute("MenuMessage",nil) end
+  if (screen=="missions" or screen=="gift" or screen=="playtime") and state.screen~=screen then require(script.Parent.Audio).opened() end -- a reward page's opening sound
   if screen~="gift" then state.giftFrom=nil end
   state.screen=screen;state.fromDesk=fromDesk==true;action:FireServer("profile");render()
   if screen=="shop" and page then shopScreen.jump(page) end -- page: a shop section ("Paper") or card ("PaperJar")

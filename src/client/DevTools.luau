@@ -190,6 +190,13 @@ function DevTools.menu(initialCategory)
 			-- press, heard on the next shot (Alan 2026-12-11). Studio keeps nothing: he reads the two numbers out, Claude
 			-- writes them into Audio.deep and these rows go.
 			deepRow("medium", "Medium guns"), deepRow("heavy", "Heavy guns"),
+			-- The reward pages' opening sound (Alan 2026-12-12): a press steps to the next of three and plays it; the one
+			-- showing is what the Gift Calendar, Treasure Map and Missions open with. Studio keeps nothing: he says which.
+			{ function() return "Reward page sound: " .. require(script.Parent.Audio).openPick .. " of 3" end, function()
+				local Audio = require(script.Parent.Audio)
+				Audio.openPick = Audio.openPick % 3 + 1
+				Audio.opened()
+			end, studio = true },
 			-- The Noob Blade's ten gun sounds from the menu, no match (Alan 2026-12-11): each as if fire were held for a
 			-- second at the gun's own rate. The first row plays the gun it names, then names the next; the second plays
 			-- all ten in turn, the Pencil's rocket with its boom, and the oof last.

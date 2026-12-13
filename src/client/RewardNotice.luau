@@ -78,6 +78,7 @@ local function show(lines)
 		gui.cover.Visible = false
 	end, 60)
 	gui.cover.Visible = true
+	require(script.Parent.Audio).opened()
 end
 
 -- Missions paid without a Claim! (the profile's `kept`, sent once by the server): held until the main menu shows.

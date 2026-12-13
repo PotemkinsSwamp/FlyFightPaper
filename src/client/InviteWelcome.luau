@@ -133,6 +133,7 @@ function InviteWelcome.start(board)
 		showing = true
 		big.Position, big.Rotation, big.UIScale.Scale = home, 4, homeScale
 		note.Visible, cover.BackgroundTransparency, cover.Visible = true, 0.3, true -- (darker than usual: the board recedes)
+		require(script.Parent.Audio).opened()
 		refresh()
 	end
 	again.Activated:Connect(show)
