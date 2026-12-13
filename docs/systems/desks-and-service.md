@@ -5,7 +5,7 @@ Every pilot has a desk. You launch from it and can fly back to land: Lift and Bo
 the preview shows it; **Edit build** opens the full hangar on it; a full refold flies it.
 
 ## Where it stands
-**Update 1 vault study (2026-12-13).** [My Desk measurements and the throw](../../future/update-one/HANGAR-PLAN.md) cover both launch views. [Placement decision](../decisions/2026-12-13-desk-layout.md). The study introduces no runtime changes.
+**Update 1 vault study (2026-12-13).** [My Desk measurements and the throw](../../future/update-one/HANGAR-PLAN.md) cover both launch views. [Placement decision](../decisions/2026-12-13-desk-layout.md). The [full-size blocks and replay keys](../playtests/2026-12-13-desk-fit.md) are confined to the combined local FlightTest.
 
 **Fault fixed (2026-12-10; Alan: "the character begins to pick it up, and then I'm back at the hangar"):** LAUNCH
 pressed while the desk was still busy with a repair or a refold (3 s each; "Fly this build" from the hangar starts a
@@ -112,6 +112,7 @@ A free fresh plane ends the life/streak and respawns normally. Streak has no esc
 ## Code
 | File | What it does |
 |---|---|
+| `future/update-one/desk_fit.py` and `future/update-one/DeskFit.luau` | Build the local clearance kit and show its inspection cameras and launch cues in the isolated test only. |
 | `src/server/DeskService.luau` | Refill, repair, refold, fresh plane |
 | `src/shared/ServiceRules.luau` | Repair math, protection, landing ring and takeoff path |
 | `src/client/DeskHangar.luau` | The desk quick menu (pieces round the screen edges); the earned time capsule's box in the desk's hangar (`showBox`) |

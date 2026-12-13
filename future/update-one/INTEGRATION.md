@@ -2,6 +2,10 @@
 
 **Vault only. No feature has release approval.** The playable files are test copies of an older build. Keep the current game as the base. Transfer one reviewed feature at a time. Never upload the combined test as First Fold.
 
+## Omit the desk inspection rig
+
+Keep desk_fit.py, DeskFit.luau, DeskFitKit, the launch override, the release marker and the deskFitReturn action in the local preview only. Never transfer the test keys or instant replacement to a playable release. See the [desk fit results](../../docs/playtests/2026-12-13-desk-fit.md).
+
 ## Start a release rehearsal
 
 - [ ] Agree which rows belong to this release. Record the current beta revision, vault revisions, place backup and reviewer. Use a disposable copy of that beta with local test data.

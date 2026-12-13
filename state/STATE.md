@@ -1,7 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
-- Measured all 12 FlightTest player pads. The [placement study](../future/update-one/HANGAR-PLAN.md) includes a launch timeline. Planning only.
+- The [colored test desk](../docs/playtests/2026-12-13-desk-fit.md) is playable in the combined local FlightTest. The [placement study](../future/update-one/HANGAR-PLAN.md) includes a launch timeline.
 - [Flight Pass is playable](../docs/playtests/2026-12-13-flight-pass.md) in the combined local test only. The [approved calendar and prizes](../docs/decisions/2026-12-13-flight-pass.md) include a Golden Star at Premium Stage 48. The animated Toybox Takeover scene is installed. Payments are simulated. The prize art is still pending.
 - The [integration checklist](../future/update-one/INTEGRATION.md) and [career goals](../docs/playtests/2026-12-12-career-goals.md) are in the vault.
 - [Prestige gameplay perks](../docs/playtests/2026-12-12-flight-perks.md) use one temporary flight account, including level gifts, chests, slots, missions, match bonuses, map progress and calendar changes. Keep the [four-month target](../docs/decisions/2026-12-12-prestige-economy.md) under review after beta.
@@ -10,7 +10,7 @@
 - Claude's active beta roadmap has the purchase disclosure in section 1b, item 14. The beta and original map exports are unchanged.
 
 ## Waiting on Alan
-- Review [the proposed positions](../future/update-one/DeskLayout.pdf), especially the shelf, small roof mount and separate launch pads. Check the lab tally fix before any implementation.
+- Try V at the desk for views, T for the throw, Y for the direct roll and B in free flight to return. Check the two front blocks and the roof. The tally fit is still open.
 - [Toybox Takeover](../future/update-one/board/ToyboxStart.jpg) is saved. Check the red margin and drag halfway between cards. The notebook should settle on six whole stages. Drag the cards or use the wheel, try +10 Stages, then Buy Premium. No real purchases. Review the increasing prices and title styling.
 - Review the proposed 80,000 pass XP total. At five hours a week, seven matches per visit and three weeklies finish on day 37. Six matches and two weeklies stop at Stage 47. Check against beta data before settling the costs.
 - Compare the six decoration goals with the paired trail and skin requirements. The solo test has no opponents. The earlier [starter title checks](../docs/playtests/2026-12-12-pilot-achievements.md) still apply.

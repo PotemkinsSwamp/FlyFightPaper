@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-13 My Desk full-size fit test](2026-12-13-desk-fit.md)
+
 - [2026-12-13 Toybox Takeover and Flight Pass in Room 14](2026-12-13-flight-pass.md)
 
 - [2026-12-12 Pilot achievements in FlightTest](2026-12-12-pilot-achievements.md)

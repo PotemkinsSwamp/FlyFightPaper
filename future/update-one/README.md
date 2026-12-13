@@ -1,5 +1,11 @@
 # Update 1 vault | pilot progress
 
+## My Desk fit test
+
+In the combined local test, press Play on the main menu. At your desk press **V** to cycle through overhead, runway, roof, left and right walls, then back to the pilot. The [inspector](board/TestDeskTop.jpg) shows both orange launch boxes at full size. The regular desk view keeps them hidden until the launch cue.
+
+**T** runs the character throw. **Y** takes off directly. Tap or press Space to skip during a throw. The normal Launch button follows Settings. In free flight, **B** puts a fresh plane at home for another test in a solo session. No preference changes are saved. See [the checks](../../docs/playtests/2026-12-13-desk-fit.md) and [measurements](HANGAR-PLAN.md).
+
 ## Flight Pass in the combined test
 
 Open [Toybox Takeover](board/ToyboxStart.jpg) on the main menu or the in-match clipboard. Drag the reward cards sideways, turn the mouse wheel, swipe on touch screens or use the arrows. Both rows [fade into the ruled paper during scrolling](board/ToyboxScroll.jpg) and settle on six complete stages. Tap any card for details. How to earn takes you back to your stage. My prizes holds saved boosts and the title. Chests opens the regular shelf.
