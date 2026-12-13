@@ -73,7 +73,8 @@
     "Workspace": {
       "$ignoreUnknownInstances": true,
       "$properties": {
-        "StreamingEnabled": true
+        "StreamingEnabled": true,
+        "PhysicsSteppingMethod": "Fixed"
       },
       "Arena": {
         "$path": "assets/models/classroom.rbxmx",

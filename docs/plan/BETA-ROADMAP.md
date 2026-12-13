@@ -69,7 +69,7 @@ balance aside). Strike items here as they are done.
 - ~~The day-7 chest drawn bigger on the Gift Calendar (E7)~~: dropped by Alan 2026-12-12 ("we don't need to do 9").
 - ~~A better FIRST FOLD! stamp (A9)~~: dropped by Alan 2026-12-12 ("I said it was fine").
 
-Known bugs alongside: the Shark's fin through walls; **the shake** (not only the Toilet Roll: Alan 2026-12-12, it
+Known bugs alongside: the Shark's fin through walls; ~~**the shake**~~ (found and fixed 2026-12-13: Roblox stepped slow planes' physics at 60 a second; Workspace physics stepping set to Fixed, 240; [flight](../systems/flight.md); waiting on the place save and Alan's eye) (not only the Toilet Roll: Alan 2026-12-12, it
 "happens sometimes with anything", usually the Cardboard body or the Toilet Roll, the slow planes, and sometimes when
 his PC is under load; tried several times, source never found; his guess: the camera moving too fast for a slow
 plane, or a slow frame rate or high ping). Settled: no BOT tag, voice chat on

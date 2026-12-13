@@ -64,7 +64,8 @@
     "Workspace": {
       "$ignoreUnknownInstances": true,
       "$properties": {
-        "StreamingEnabled": true
+        "StreamingEnabled": true,
+        "PhysicsSteppingMethod": "Fixed"
       }
     },
     "ServerStorage": {
