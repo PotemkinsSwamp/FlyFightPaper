@@ -72,6 +72,7 @@ details{padding:13px;background:#fffdf6}summary{color:#085848;cursor:pointer;fon
     page+='<div class="pair">'+image('Midpoint','The halfway milestone')+image('SecretRank','Prestige 10')+'</div>'
     page+='<section id="ladder"><h2>The ten steps</h2>'+read('PRESTIGE-PLAN.md')+'</section>'
     page+='<section id="frames"><h2>One level badge, ten frames</h2>'+image('PrestigeFrames','Frame study with the same level badge at every rank')
+    page+='<details><summary>Small badges and the phone board</summary>'+image('FeedSize','All 100 combinations with 24 pixel rank symbols')+image('PhoneBoard','Simulated iPhone 14 in landscape')+'</details>'
     page+='<div class="pair">'+image('FirstStar','First earned badge')+image('PrestigeReview','Reset review')+'</div></section>'
     page+='<section id="hangar"><h2>What other pilots see</h2>'+read('HANGAR-PLAN.md')+'</section>'
     skins=read('COSMETICS.md')

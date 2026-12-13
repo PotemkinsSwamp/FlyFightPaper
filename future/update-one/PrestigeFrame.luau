@@ -1,18 +1,24 @@
--- The paper plane always shows the current level. Color, wings, stars and
--- the inked number belong to Prestige. The same component fits the ID and board.
-local root=game.ReplicatedStorage.FlyFightPaper.Shared
-local A=require(root.UIAssets)
-local Ranks=require(root.Ranks)
-local ts=game:GetService("TweenService")
-local function hex(c) return Color3.fromHex(c) end
-local ink=hex("362335")
-local cream=hex("FFF5CD")
-local grades={
-    {"B95C31","FFBE74","773823"},{"C76931","FFD48C","82331D"},
-    {"8296AC","F3FBFF","405474"},{"637FA4","E6FCFF","364773"},
-    {"EE9C0B","FFED74","873C17"},{"FFC31D","FFFB98","A94219"},
-    {"6AA7BD","ECFFFF","305072"},{"65CCCC","FFFFFF","254269"},
-    {"8566E3","8FFFE5","48256D"},{"F97FAE","FFE770","372262"},
+-- The paper ring and stars identify Prestige. The original badge identifies level.
+local shared=game.ReplicatedStorage.FlyFightPaper.Shared
+local A=require(shared.UIAssets)
+local Ranks=require(shared.Ranks)
+local base="rbxasset://textures/firstfold_vault_paper/"
+-- Sprite, crop, ring diameter and fallback paper color for an uncached Studio.
+local bronze={"materials",20,13,460,332,316,"E88B56"}
+local silver={"cool",32,80,728,728,676,"CED5E6"}
+local gold={"materials",530,13,460,332,316,"FFC330"}
+local platinum={"cool",844,80,900,728,676,"2DD8F8"}
+local rainbow={"materials",1033,12,460,332,316,"F786AF"}
+local tiers={
+    {bronze,1},{bronze,2},{silver,1},{silver,2},
+    {gold,1},{gold,2},{gold,3},{platinum,3},{platinum,4},{rainbow,4},
+}
+-- Star centers, widths and tilt in the ring's coordinate space.
+local rows={
+    {{.5,.997,.347,0}},
+    {{.351,.982,.312,-7},{.649,.982,.312,7}},
+    {{.236,.914,.248,-16},{.764,.914,.248,16},{.5,1,.333,0}},
+    {{.14,.853,.234,-19},{.86,.853,.234,19},{.356,.994,.306,-6},{.644,.994,.306,6}},
 }
 local function piece(parent,kind,name,x,y,w,h,z)
     local obj=Instance.new(kind)
@@ -26,76 +32,66 @@ local function piece(parent,kind,name,x,y,w,h,z)
     obj.Parent=parent
     return obj
 end
-local function disc(p,d,y,color,z)
-    local obj=piece(p,"Frame","Cutout",.5,y,d,d,z)
-    obj.BackgroundColor3=color
-    obj.BackgroundTransparency=0
-    Instance.new("UICorner",obj).CornerRadius=UDim.new(.5,0)
-    return obj
-end
-local function cut(p,id,x,y,w,h,tint,angle,z)
-    local obj=piece(p,"ImageLabel","Paper",x,y,w,h,z)
-    obj.Image=id
-    obj.ImageColor3=tint
-    obj.Rotation=angle
-    return obj
-end
 local F={}
-function F.draw(parent,level,n,diameter,numbered)
+function F.draw(parent,level,n,diameter)
     local p=piece(parent,"Frame","PrestigeFrame",.5,.5,diameter,diameter,4)
-    if n==0 then
-        cut(p,A.ranks[Ranks.of(level)],.5,.5,.98,.98,Color3.new(1,1,1),0,5)
-        return p
+    local art=piece(p,"ImageLabel","LevelArt",.5,.5,n==0 and 1 or .84,n==0 and 1 or .84,6)
+    art.Image=A.ranks[Ranks.of(level)]
+    if n==0 then return p end
+    local sheet,count=table.unpack(tiers[n])
+    local name,x,y,w,h,d,color=table.unpack(sheet)
+    local paper=piece(p,"Frame","Paper",.5,.5,.95,.95,4)
+    paper.BackgroundColor3=Color3.fromHex(color)
+    paper.BackgroundTransparency=0
+    Instance.new("UICorner",paper).CornerRadius=UDim.new(.5,0)
+    -- Relative crops survive Studio scaling a large texture to a smaller resolution.
+    local sw,sh=1536,1024
+    if name=="cool" then sw,sh=1774,887 end
+    local crop=piece(p,"Frame","Cut",.5,.5,w/d,h/d,5)
+    crop.ClipsDescendants=true
+    local ring=piece(crop,"ImageLabel","ConstructionPaper",(sw/2-x)/w,(sh/2-y)/h,sw/w,sh/h,5)
+    ring.Image=base..name..".png"
+    local stars={}
+    for i,star in rows[count] do
+        local sx,sy,size,tilt=table.unpack(star)
+        local edge=piece(p,"ImageLabel","CutEdge"..i,sx,sy+.006,size*1.29,size*1.21,7)
+        edge.Image=A.shop.sparkle
+        edge.Rotation=tilt
+        local backing=piece(p,"ImageLabel","Ink"..i,sx,sy+.006,size*1.16,size*1.09,8)
+        backing.Image=A.results.goldStar
+        backing.ImageColor3=Color3.fromHex("301F32")
+        backing.Rotation=tilt
+        local item=piece(p,"ImageLabel","Star"..i,sx,sy,size,size*142/152,8+i)
+        item.Image=A.results.goldStar
+        item.Rotation=tilt
+        stars[i]={edge,backing,item}
     end
-    local c=grades[n]
-    local metal,shine,dark=hex(c[1]),hex(c[2]),hex(c[3])
-    local wings=n<5 and 0 or n<7 and 2 or n<9 and 3 or 4
-    for _,s in {-1,1} do
-        for j=1,wings do
-            local x=.5+s*(.44+(wings-j)*.032)
-            local y=.52+(j-(wings+1)/2)*.118
-            local angle=-s*(12+(wings-j)*7)
-            local w=.32+.018*(wings-j)
-            cut(p,A.mainmenu.cardWhite,x,y+.023,w+.022,.148,ink,angle,1)
-            cut(p,A.mainmenu.cardWhite,x,y,w,.117,j%2==0 and metal or shine,angle,2)
-            cut(p,A.mainmenu.cardWhite,x,y-.029,w*.83,.026,cream,angle,3)
+    -- At phone and feed sizes, textured gold loses its points against the cork.
+    -- Spread the stars and use the game's flat yellow cutout over a dark silhouette.
+    local last
+    local function fitStars()
+        local small=p.AbsoluteSize.X<65
+        if last==small then return end
+        last=small
+        for i,parts in stars do
+            local edge,backing,item=table.unpack(parts)
+            local x,y,size=table.unpack(rows[count][i])
+            if small then
+                x=.5+(x-.5)*1.21
+                y+=.025
+                size*=1.06
+            end
+            edge.Visible=not small
+            item.Image=small and A.shop.sparkle or A.results.goldStar
+            item.Position=UDim2.fromScale(x,y)
+            item.Size=UDim2.fromScale(size,size*142/152)
+            backing.Position=UDim2.fromScale(x,y+.006)
+            local width=size*(small and 1.31 or 1.16)
+            backing.Size=UDim2.fromScale(width,width*.94)
         end
     end
-    disc(p,1.02,.527,ink,4)
-    disc(p,1.01,.5,cream,5)
-    disc(p,.96,.5,dark,6)
-    local foil=disc(p,.9,.5,metal,7)
-    local gradient=Instance.new("UIGradient")
-    foil.BackgroundColor3=Color3.new(1,1,1)
-    gradient.Rotation=42
-    gradient.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,metal),
-        ColorSequenceKeypoint.new(.35,shine),ColorSequenceKeypoint.new(.55,metal),
-        ColorSequenceKeypoint.new(.8,n>=9 and hex("79E6FF") or shine),
-        ColorSequenceKeypoint.new(1,n>=9 and hex("CD8CFE") or metal)})
-    gradient.Parent=foil
-    if n==10 and not game:GetService("GuiService").ReducedMotionEnabled then
-        local tw=ts:Create(gradient,TweenInfo.new(4,Enum.EasingStyle.Linear,Enum.EasingDirection.In,-1),{Rotation=402})
-        tw:Play()
-        p.Destroying:Once(function() tw:Cancel() end)
-    end
-    disc(p,.75,.5,ink,8)
-    disc(p,.689,.5,n>=9 and hex("2B2354") or hex("213552"),9)
-    cut(p,A.ranks[Ranks.of(level)],.5,.482,.626,.626,Color3.new(1,1,1),0,10)
-    local count=n>=9 and n-6 or n%2==1 and 1 or 2
-    for i=1,count do
-        local x=.5+(i-(count+1)/2)*.19
-        local y=.079+math.abs(x-.5)*.39
-        cut(p,A.results.goldStar,x,y,.222,.222,Color3.new(1,1,1),0,11)
-    end
-    if numbered then
-        cut(p,A.shop.itemSquare,.5,.966,.58,.342,ink,0,12)
-        cut(p,A.shop.itemSquare,.5,.95,.528,.305,shine,0,13)
-        local text=piece(p,"TextLabel","PrestigeNumber",.5,.944,.47,.39,14)
-        text.Text=tostring(n)
-        text.TextColor3=ink
-        text.Font=Enum.Font.GothamBlack
-        text.TextScaled=true
-    end
+    p:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitStars)
+    fitStars()
     return p
 end
 
@@ -105,8 +101,9 @@ function F.apply(badge,level,n)
     end
     badge.ImageTransparency=n==0 and 0 or 1
     if n>0 then
-        local framed=F.draw(badge,level,n,n<5 and .83 or .675,true)
-        framed.Position=UDim2.fromScale(.5,.455)
+        -- Expand out around the unchanged level icon. Reserve room below for stars.
+        local framed=F.draw(badge,level,n,1/.84)
+        framed.Position=UDim2.fromScale(.5,.425)
     end
 end
 return F

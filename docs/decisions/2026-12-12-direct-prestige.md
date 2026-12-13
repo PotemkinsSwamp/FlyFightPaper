@@ -8,4 +8,4 @@ The purchase completes one Prestige in one operation. The player never takes con
 ## Why
 The sample jump simulates matches. It is a developer control and would be the wrong action for a purchase. The development reward calculator is also excluded from the player experience. Nothing about these choices enables purchases.
 
-Retain the existing rank emblem, stars, circular surround and exterior accents. Make the border materials feel handmade. Protect the original rank's size, especially on phones and in the fold feed. See the [vault plan](../../future/update-one/PRESTIGE-PLAN.md) for the three material studies.
+Alan selected construction paper. Keep numbers on the reward cards. The ring color and curved row of stars together identify Prestige. Give four-star frames two larger center stars and two smaller outer stars. Keep the real level emblem prominent. See the [vault plan](../../future/update-one/PRESTIGE-PLAN.md) for the trial sequence and small-screen checks.

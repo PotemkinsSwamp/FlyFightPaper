@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for the [construction paper frames](handoff-2026-12-12-1940-update-one-lane-paper-frames.md). Local Update 1 vault only.
+
 START HERE for the [Prestige board and future hangar plans](handoff-2026-12-12-1850-update-one-lane-prestige-board.md). Isolated Update 1 only. The plan index is Vault/StartHere.html.
 
 START HERE for the [Update 1 vault](handoff-2026-12-12-1804-update-one-lane-pilot-progress.md). Local preview only. Next is Alan's reward plan.

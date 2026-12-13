@@ -6,7 +6,7 @@
 
 "I can see what I will earn, what I will keep and what I will have to earn again." Show the first interesting reward before the reset rules. The player who first opens My Profile should be able to look all the way to the Secret at Prestige 10. The harder rewards should get noticed by other pilots, both on the desk and in flight.
 
-From My Profile, **Prestige** opens a dedicated school achievement board. A horizontal track alternates rewards above and below. Each number can be opened even while locked. Keep the next goal visible, mark completed ranks, give 5 and 10 extra space and make the return to My Profile obvious. Tapping a preview never spends anything. A separate review step shows the current player's actual gains, retained items and resets before a two-second hold. At Prestige 10 the player finishes the last climb to level 50, with no eleventh reset.
+From My Profile, **Prestige** opens a dedicated school achievement board. A horizontal track alternates rewards above and below. Tap a numbered reward card or its unnumbered frame to inspect a locked reward. Keep the next goal visible, mark completed ranks, give 5 and 10 extra space and make the return to My Profile obvious. Tapping a preview never spends anything. A separate review step shows the current player's actual gains, retained items and resets before a two-second hold. At Prestige 10 the player finishes the last climb to level 50, with no eleventh reset.
 
 ## Reward ladder
 
@@ -29,12 +29,22 @@ Each row adds to earlier rows. The vault represents the art with labeled mystery
 
 - Trial values are +1.5 percentage points of match Paper and +2 percentage points of match XP per rank. A player at 5 gets +7.5% and +10%. At 10 the caps are +15% and +20%. Add the steps linearly. Exclude bought Paper, mission rewards, chests, calendar, Treasure Map and level rewards. Check interaction with 2x passes and temporary boosts before connecting any real settlement.
 - Start from a 10% duplicate refund. Add two percentage points on each even rank. The existing calendar starts with a free save every 14 days and a missed streak reset to day 1. Never drop below day 1. When previewing a perk distinguish the new benefit from its cumulative value.
-- Keep the level badge in the center and change its surround. Bronze at 1 and 2, silver at 3 and 4, gold with folded wings at 5 and 6, platinum at 7 and 8, iridescent at 9 and a special animated surround at 10. Test the frame on a small name tag, the quick ID, fold card, winners and results. Make the Prestige number readable without counting ten tiny stars. Respect reduced motion. At zero retain the current badge.
+- Keep the current level badge alone at zero. After the first Prestige, use the [construction paper frames](board/PrestigeFrames.png). The number belongs on the reward card. Keep all numbers off the emblem, even at feed size.
 - Do not increase damage, health, handling or flight speed. No extra emote slots. All trails already move. Matching trails are part of their skin set, not a separate "animated" tier.
 
 ## Frame concepts
 
-[Compare the materials on any rank](../../future/update-one/frames/index.html) or open the [comparison sheet](../../future/update-one/frames/Comparison.png). All ten rank files and the gold star are the existing game art. The border grows outward. Keep the ring and side pieces, changing the finish from classroom paper to foil or ribbon. At feed size reserve room for the unshrunk emblem and try a slim ring with the number beside it. These are static design studies. The current Studio frame has not been replaced.
+Alan picked construction paper. Use the same level icon at every Prestige. Build a curved base out of gold stars with larger middle stars and smaller, raised outer stars. The star count repeats when the paper changes. This trial keeps gold with one star at the halfway milestone, introduces platinum at the Mythical bundle and reserves the rainbow for the Secret.
+
+| Prestige | Frame | Stars in order |
+|---|---|---|
+| 1, 2 | Bronze | 1, 2 |
+| 3, 4 | Silver | 1, 2 |
+| 5, 6, 7 | Gold with two tabs per side | 1, 2, 3 |
+| 8, 9 | Icy blue platinum with three tabs per side | 3, 4 |
+| 10 | Rainbow paper with four tabs per side | 4 |
+
+The icy blue and the tabs distinguish platinum from plain silver. The rainbow is static for now. Before release try a gentle holographic shimmer with a reduced motion option. Check the actual name tag, fold feed, winners and results with enough space around the symbol. [Small-size check](board/FeedSize.png) uses 24 px art on a test sheet. The [original three-way study](../../future/update-one/frames/index.html) predates the decision.
 
 ## Prestige review and ownership
 

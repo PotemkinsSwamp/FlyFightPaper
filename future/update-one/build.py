@@ -35,6 +35,12 @@ def script(parent,source,kind="ModuleScript"):
         # read a real account or need a change to beta profile attributes.
         for old,new in [('player:GetAttribute("Paper")','profile.paper'),
                         ('player:GetAttribute("Prestige")','profile.prestige'),
+                        # Reserve space around the original icon for paper wings and stars.
+                        ('"Name", T(100)', '"Name", T(82)'),
+                        ('P(104))','P(81))'),
+                        ('P(160), P(-8)','P(144), P(47)'),
+                        ('P((AREA_L + AREA_R) / 2), P(244)), card','P((AREA_L + 48 + AREA_R) / 2), P(218)), card'),
+                        ('rank, P(AREA_R - AREA_L)', 'rank, P(AREA_R - AREA_L - 48)'),
                         ('Everything unlocked!', 'All level requirements met')]:
             assert code.count(old)==1
             code=code.replace(old,new)

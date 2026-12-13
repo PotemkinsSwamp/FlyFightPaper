@@ -84,7 +84,7 @@ function B.draw(parent,state,selected,go,word,strip,note)
         tack(left,655,23,true)
         label(left,r.name,45,37,622,75,63)
         local medal=container(left,"Frame sample",236,136,236,236)
-        Medal.draw(medal,state.level,n,1,true)
+        Medal.draw(medal,state.level,n,1)
         label(left,r.detail,39,433,634,61,42,blue)
         local right=paper(parent,914,264,831,536,color("FFF9E7"))
         tack(right,414,17,false)
@@ -126,7 +126,7 @@ function B.draw(parent,state,selected,go,word,strip,note)
         local big=n==5 or n==10
         local current=n==rank+1
         local earned=n<=rank
-        local d=big and 118 or n<5 and 110 or 94
+        local d=big and 118 or n<5 and 115 or 102
         local w=big and 288 or 241
         local h=big and 177 or 155
         local y=above and 330 or 699
@@ -143,12 +143,9 @@ function B.draw(parent,state,selected,go,word,strip,note)
             UI.image(card,"Small sparkle",A.shop.sparkle,w/2+33,25,24,24,30)
         end
         if r.art=="plane" then icon.ImageColor3=n==1 and color("7DCBFF") or color("FFB451") end
+        label(card,tostring(n),13,28,59,62,55,blue)
         if earned then UI.image(card,"Earned",A.trainingboard.tick,w-65,38,46,45)
         elseif current then
-            if r.art~="plane" then
-                local plane=UI.image(card,"Next",A.mainmenu.plane,14,37,42,38,25)
-                plane.ImageColor3=color("7BD1FF")
-            end
             label(card,"Next",w-73,36,62,48,37,green)
         else
             label(card,"?",w-60,25,45,59,52,blue)
@@ -156,7 +153,7 @@ function B.draw(parent,state,selected,go,word,strip,note)
         label(card,r.label,12,h-62,w-24,53,big and 46 or 41)
         click(parent,"Reward "..n,x-w/2,y-h/2,w,h,function() go(3,n) end)
         local medal=container(parent,"Rank "..n,x-d/2,middle-d/2,d,d)
-        Medal.draw(medal,state.level,n,1,true)
+        Medal.draw(medal,state.level,n,1)
         click(parent,"Inspect "..n,x-74,middle-69,148,156,function() go(3,n) end)
     end
     local t=Ladder.totals(rank)
