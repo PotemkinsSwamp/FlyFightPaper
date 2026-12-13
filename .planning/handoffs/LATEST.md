@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [Flight Pass stages and season length](handoff-2026-12-13-0026-update-one-lane-flight-pass-stages.md). Vault planning only.
+
 START HERE for the [Flight Pass planning worksheet](handoff-2026-12-13-0006-update-one-lane-flight-pass-plan.md). No Studio changes.
 
 START HERE for [career goals and reserved cosmetics](handoff-2026-12-12-2332-update-one-lane-career-goals.md). Local Update 1 test only.
