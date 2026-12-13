@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [career goals and reserved cosmetics](handoff-2026-12-12-2332-update-one-lane-career-goals.md). Local Update 1 test only.
+
 START HERE for [pilot achievements and integration checklist](handoff-2026-12-12-2303-update-one-lane-pilot-achievements.md). Update 1 vault only.
 
 START HERE for [gameplay rewards on the FlightTest pilot](handoff-2026-12-12-2231-update-one-lane-flight-perks.md). Local combined test only.

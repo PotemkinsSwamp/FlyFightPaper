@@ -1,6 +1,7 @@
 # Playtests
 
 - [2026-12-12 Pilot achievements in FlightTest](2026-12-12-pilot-achievements.md)
+- [2026-12-12 Career goals in FlightTest](2026-12-12-career-goals.md)
 - [2026-12-12 Gameplay perks in FlightTest](2026-12-12-flight-perks.md)
 - [2026-12-12 Prestige cycle in the combined FlightTest](2026-12-12-prestige-cycle.md)
 
