@@ -70,6 +70,15 @@ local WHITE, YELLOW = Color3.new(1, 1, 1), Color3.fromRGB(255, 222, 40)
 -- 2026-12-04: bigger words; the sizes match cards.py's KIND, NAME, SMALL).
 local BROWN, PLATE = Color3.fromRGB(58, 54, 52), 313 / 90 -- (charcoal: Alan's pick 2026-12-04, white words read on it over every print)
 local KIND, NAME, SMALL, EDGE = { 16, 150, 30 }, { 100, 262, 40 }, 33, 44 -- top (the name's: middle), width, letters; paper kept round the words
+-- The weapon's card as the buy moment (Alan 2026-12-13, his pick B of Codex's three: .planning/fold-buy/look-b.png).
+-- Folded by a paid gun you don't own, the card grows, turns a little and stands in front of its neighbours, a touch
+-- taller for the chest badge's red sticker "Folded by this!" slapped across its top-left corner (wobbling as the chest
+-- badges do); "Weapon" moves right of the sticker, the picture and name move down, and a wide Buy now strip along its
+-- bottom opens the buy note (PartBuyNote) at once. It sits a little higher than in the picture so Buy now stays clear
+-- of the name line under the row (Codex's picture crowded it). Sizes in the card's own units, measured off the picture.
+local GROW, TURN, SELL_H, RISE, SHIFT = 1.3, -3, 210, 52, -13 -- its scale, tilt, height; how much higher and further left
+local STICKER = { 119.5, 11.7, 270, 80, -12 } -- the sticker's middle, size and tilt
+local OVER, UNDER, INSET = 60, 20, 24 -- on a phone: room kept for the sticker above the card, the strip below it, its tip at the left
 
 local FoldCam = {}
 local planes = workspace:WaitForChild("Planes")
@@ -103,6 +112,7 @@ function FoldCam.start(getPlane)
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder, gui.Enabled = "FoldCam", true, false, 4, false
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling -- (a card's pieces always draw on it; the selling card over its neighbours)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local box = Instance.new("Frame")
 	box.Name, box.BackgroundTransparency, box.AnchorPoint = "Box", 1, Vector2.new(0.5, 1)
@@ -172,17 +182,30 @@ function FoldCam.start(getPlane)
 	local skinCard, skinName = printed("Skin", "Skin", 1)
 	local gunCard, gunName = card("Weapon", MIDDLE, "Weapon", 124)
 	local trailCard, trailName = printed("Trail", "Trail", -1)
+	local grow = Instance.new("UIScale")
+	grow.Parent = gunCard
+	local gunKind = gunCard:FindFirstChild("Kind")
+	local plain = { gunKind.Position, gunKind.Size, gunName.Position, gunName.Size } -- (the card's words when it isn't selling)
+	local selling, sticker = false, nil -- this showing's weapon card is the buy moment; its sticker
 	local stop -- (below: ends a showing)
 	local made = {} -- what one showing put in the box (the weapon's picture, the Buy strips): cleared with it
 	-- A row at the bottom (a computer) or a column at the left (a phone).
 	local function place(phone)
 		local at = { 0, SIDE.X + ROW_GAP, SIDE.X + MIDDLE.X + ROW_GAP * 2 }
+		local y = 0 -- (the column: down from the top, room kept round a selling card)
 		for k, paper in { skinCard, gunCard, trailCard } do
-			local size = paper.Size
-			local x, y = if phone then 0 else at[k], if phone then (MIDDLE.Y + COL_GAP) * (k - 1) else 0
-			paper.Position = UDim2.fromOffset(x + size.X.Offset / 2, y + size.Y.Offset / 2)
+			local size, sells = paper.Size, k == 2 and selling
+			local g = sells and GROW or 1
+			local w, h = size.X.Offset * g, size.Y.Offset * g
+			if phone then
+				y += sells and OVER * g or 0
+				paper.Position = UDim2.fromOffset(w / 2 + (sells and INSET * g or 0), y + h / 2)
+				y += h + COL_GAP + (sells and UNDER * g or 0)
+			else
+				paper.Position = UDim2.fromOffset(at[k] + size.X.Offset / 2 + (sells and SHIFT or 0), size.Y.Offset / 2 - (sells and RISE or 0))
+			end
 		end
-		column.Size = UDim2.fromOffset((phone and COLUMN or ROW).X, (phone and COLUMN or ROW).Y)
+		column.Size = if phone then UDim2.fromOffset(COLUMN.X, y - COL_GAP) else UDim2.fromOffset(ROW.X, ROW.Y)
 		column.AnchorPoint = phone and Vector2.new(0, 0.5) or Vector2.new(0.5, 1)
 	end
 	-- A card's Buy, a small strip over its bottom-right corner: it asks for your desk, ends the fold cam and opens the
@@ -212,6 +235,7 @@ function FoldCam.start(getPlane)
 	local function fill(folder, who, weapon)
 		for _, thing in made do thing:Destroy() end
 		table.clear(made)
+		selling, sticker = false, nil
 		name.Text = who[1] or ""
 		NameLine.draw(name, who[2] and { { level = who[2], prestige = who[3] }, { text = " " .. Ranks.name(who[2]) .. "  ", colour = WHITE }, who[1] or "" } or nil, BOX_W)
 		-- (the box is narrow now: a long line shrinks to fit it)
@@ -229,12 +253,49 @@ function FoldCam.start(getPlane)
 		for _, each in Unlock.items(0, 999) do if each.part.id == weapon then item = each end end
 		gunCard.Visible = item ~= nil
 		if not item then return end
-		gunName.Text, gunCard.ImageColor3 = item.part.name, Customize.tint()
-		local frame, turn = Unlock.view(gunCard, item, 34, 26, 140, 140)
+		local part, level = item.part, Players.LocalPlayer:GetAttribute("Level") or 1
+		selling = not owned[part.id] and not item.free
+		gunName.Text, gunCard.ImageColor3 = part.name, Customize.tint()
+		gunCard.Size = UDim2.fromOffset(MIDDLE.X, selling and SELL_H or MIDDLE.Y)
+		gunCard.ScaleType = selling and Enum.ScaleType.Stretch or Enum.ScaleType.Fit -- (its torn paper a touch taller)
+		gunCard.Rotation, gunCard.ZIndex, grow.Scale = selling and TURN or 0, selling and 2 or 1, selling and GROW or 1
+		gunKind.Position, gunKind.Size = if selling then UDim2.fromOffset(250, 24) else plain[1], if selling then UDim2.fromOffset(152, 50) else plain[2]
+		gunName.Position, gunName.Size = if selling then UDim2.fromOffset(160, 88) else plain[3], if selling then UDim2.fromOffset(226, 62) else plain[4]
+		local frame, turn = Unlock.view(gunCard, item, selling and 37 or 34, selling and 48 or 26, selling and 124 or 140, selling and 124 or 140)
 		turn(0.6, nil, nil, 0.92) -- (a steady three-quarter look, filling its space)
 		table.insert(made, frame)
-		local part, level = item.part, Players.LocalPlayer:GetAttribute("Level") or 1
-		buy(gunCard, "weapons", part.id, (owned[part.id] or item.free and level >= part.min_level) and "Yours" or item.free and "Level " .. part.min_level or nil)
+		if not selling then
+			buy(gunCard, "weapons", part.id, (owned[part.id] or item.free and level >= part.min_level) and "Yours" or item.free and "Level " .. part.min_level or nil)
+			return
+		end
+		Report.offer("fold card", "seen") -- (the fold offer, now on the fold cam: the same count)
+		local strip = PaperUI.button(gunCard, "BuyNow", Assets.mainmenu.strip.green, "", 41, 160, 373, 64, 2, function()
+			Report.offer("fold card", "tapped")
+			require(script.Parent.PartBuyNote).show(part, function() Root.RoundAction:FireServer("buyProduct", "part_" .. part.id) end)
+		end, 50)
+		-- Wider than its file (499 x 125 on its sheet): the torn ends and their pins keep their shape, the plain middle stretches.
+		strip.ScaleType, strip.SliceCenter, strip.SliceScale = Enum.ScaleType.Slice, Rect.new(60, 0, 439, 125), 64 / 125
+		local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(strip, "Words", "Buy now", 0, 0, 373, 64, 60)))
+		label.Size, label.TextColor3, label.TextXAlignment = UDim2.fromScale(1, 1), WHITE, Enum.TextXAlignment.Center
+		-- The sticker: the chest badge's two paper layers (white die-cut backing, red paper on it), each with its own soft
+		-- shadow, then the words; it turns as one. Flatter than the chest badge's (one line of words, as in the picture).
+		local s = STICKER
+		sticker = PaperUI.image(gunCard, "Sticker", "", s[1] - s[3] / 2, s[2] - s[4] / 2, s[3], s[4], s[5])
+		sticker.ZIndex = 3
+		local function layer(name, id, x, y, w, h, dx, dy)
+			for _, shade in { true, false } do
+				local piece = PaperUI.image(sticker, name .. (shade and "Shadow" or ""), id, x + (shade and dx or 0), y + (shade and dy or 0), w, h)
+				piece.ScaleType, piece.ZIndex = Enum.ScaleType.Stretch, 3
+				if shade then piece.ImageColor3, piece.ImageTransparency = Color3.new(0, 0, 0), 0.75 end
+			end
+		end
+		layer("Back", Assets.shop.chestBadgeBack, 0, 0, s[3], s[4], 4, 6)
+		layer("Red", Assets.shop.chestBadgeRed, s[3] * 0.0696, s[4] * 0.0855, s[3] * 0.861, s[4] * 0.826, 2, 3) -- (the chest badge's even rim)
+		local words = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(sticker, "Words", "Folded by this!", 32, 8, s[3] - 64, s[4] - 16, 40)))
+		words.TextColor3, words.TextXAlignment, words.ZIndex = WHITE, Enum.TextXAlignment.Center, 3
+		PaperUI.fitWords(words, s[3] - 64)
+		table.insert(made, strip)
+		table.insert(made, sticker)
 	end
 
 	local focus = Instance.new("DepthOfFieldEffect")
@@ -394,6 +455,7 @@ function FoldCam.start(getPlane)
 		-- them swapped and kept this: the cards stay where the eye already is)
 		column.Position = if phone then UDim2.new(0, COL_X, 0.5, 0) else UDim2.new(0.5, 0, 1, -14 - (BOX_H + OUT.Y + 14) * pop.Scale)
 		gui.Enabled = ride > BOX_AT
+		if sticker and sticker.Parent then sticker.Rotation = STICKER[5] + 5 * math.sin(t * 3) end -- (the chest badges' wobble)
 		local from = mine and mine:GetAttribute("RefoldAt")
 		local wait = Gameplay.combat.respawn_seconds
 		local left = if mine then (from and from - workspace:GetServerTimeNow() or wait) else wait - t

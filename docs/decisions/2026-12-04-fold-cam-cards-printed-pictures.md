@@ -51,5 +51,9 @@ pictures and photographs of the game cost a lot of work for nothing the player n
   when there is no fold cam, so it almost never shows ("that means the fold card will never show"). So when the gun that
   folded you is a paid part you don't own, its card in the fold cam box grows and gets a loud layered sticker ("Folded by
   this!", the chest badge's style), with a little wobble, and its small Buy strip becomes **Buy now**, opening the buy
-  note (PartBuyNote) directly instead of the Hangar. Not built: 2-3 looks from Codex on a real fold cam screenshot first,
-  then built in layers. The desk fold card stays as the no-fold-cam backup (Dev > Match > Fold card shows it).
+  note (PartBuyNote) directly instead of the Hangar. The desk fold card stays as the no-fold-cam backup (Dev > Match >
+  Fold card shows it). **His look: B** of Codex's three on a real fold cam screenshot
+  ([three looks](../../.planning/fold-buy/three-looks.jpg)): the card grows and tilts in front of its neighbours, the
+  sticker slapped across its top-left corner, a wide Buy now along its whole bottom. Built from it the same day
+  ([beside the picture](../../.planning/fold-buy/b-concept-vs-built.jpg)), with the sticker's "!" and the card a little
+  higher so Buy now stays clear of the name line (both faults of Codex's picture). Waiting on his look in Play.
