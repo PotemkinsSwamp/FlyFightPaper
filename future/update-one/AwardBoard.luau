@@ -26,20 +26,15 @@ local function careerCard(card,row,awards,word,earned)
         word(card,"Cosmetic reserved",45,254,425,50,37)
         return
     end
-    local function meter(y,taskName,key,target)
+    local function requirement(y,taskName,key,target)
         local done=math.min(awards.counts[key] or 0,target)
-        local tint=done==target and green or blue
-        word(card,taskName,32,y,451,46,40)
-        local track=UI.image(card,"Track",A.hangar.bar.empty,54,y+61,209,23)
-        track.ScaleType=Enum.ScaleType.Stretch
-        if done>0 then
-            local fill=UI.image(card,"Progress",done==target and A.hangar.bar.green or A.hangar.bar.blue,54,y+61,209*done/target,23)
-            fill.ScaleType=Enum.ScaleType.Stretch
-        end
-        word(card,count(done).." / "..count(target),270,y+47,193,49,41,nil,tint)
+        local text=count(done).." / "..count(target)
+        if done==target then text=text.."   Done!" end
+        word(card,taskName,32,y,451,47,41)
+        word(card,text,40,y+46,435,56,49,nil,done==target and green or blue)
     end
-    meter(row.stat and 188 or 242,row.task,row.key,row.goal)
-    if row.stat then meter(303,row.feat,row.stat,row.times) end
+    requirement(row.stat and 188 or 242,row.task,row.key,row.goal)
+    if row.stat then requirement(303,row.feat,row.stat,row.times) end
 end
 return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
     local group=selected or 1
