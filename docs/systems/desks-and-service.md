@@ -105,10 +105,10 @@ before accepting. Initial values supersede earlier illustrative 100→90 example
 build the same day: the sheet was two thirds hidden, "super white" and "very jarring", and a skin change still
 blinked: "there's never be like an instant swap ... it's being refolded"). Whenever the plane at your desk changes
 (a paid refold, a plane swapped before the first launch, a skin put on or taken off) the old plane presses flat
-into a sheet of plain off-white card (0.5 s); the sheet folds itself into a paper dart in four quick folds, a sixth
-of a second each (creased down the middle, the two front corners in, the sides in again, the middle pinched into a
-keel with the wings out); the dart pops into the new plane's shape in bare card (0.2 s); and the plane's colours
-wash over it from nose to tail (about a third of a second). About 1.8 s in all for a skin or a swapped plane. A paid
+into a sheet of card printed with the new plane's colours (0.5 s); the sheet folds itself into a paper dart in four
+quick folds, a sixth of a second each (creased down the middle, the two front corners in, the sides in again, the
+middle pinched into a keel with the wings out); and the dart pops into the new plane (0.2 s). About 1.4 s in all for
+a skin or a swapped plane. A paid
 refold takes the desk 3 s, so its four folds are spaced out to fill them, and the dart waits until the server is
 done and the new plane has stopped changing. Your screen only,
 on copies; the real plane hides meanwhile (`RefoldShow`, which keeps a copy of the finished plane ready, because a
@@ -130,14 +130,18 @@ menu flag was set by hand (nothing played until it cleared, then the old plane p
 paid refold after a real flight, not a change made through the real Hangar screen, and not "Taping..." or
 "Refilling...". **The quick folds (Alan 2026-12-13, "looks good, build"; built the same day, his watch owed;
 [decision](../decisions/2026-12-13-refold-you-can-watch.md)).** The sheet is fourteen flat card pieces hinged
-along the creases, made in the game, no upload; one dart for every plane. The colours go on piece by piece: as the
-sweep passes a piece its bare card fades off it (a plane has a dozen or so pieces and from the desk the wings are
-most of it, so a hard switch per piece was one blink). The new plane's two copies (bare card, and as worn) are made
-as soon as its look stands still and wait at a twentieth of their size under the sheet, and the small plane pops up
-from where the dart stood, above the note: both from what Play showed
+along the creases, made in the game, no upload; one dart for every plane. **The paper is printed (his idea the
+same day: "a piece of paper with all the colors the skin is made up of so it looks like the paper folds up into the
+plane"; "yes" to the beats).** A pattern skin's sheet wears that skin's own printed picture, running unbroken over
+all fourteen pieces; a whole-shape skin's sheet wears its colour picture, every colour it is made of in patches; with
+no skin each half is the colour of that side's wing. Printed on both sides, so the dart is in colour all the way,
+and it pops straight into the finished plane: the bare-card plane and the colour wash of the first build are gone.
+The picture is fetched as the show begins and the pressed plane waits up to 0.8 s for it, so the sheet never shows
+blank. The new plane's copy is made as soon as its look stands still and waits at a twentieth of its size under the
+sheet, and the small plane pops up from where the dart stood, above the note: both from what Play showed
 ([frames](../../.planning/item11-quickfolds-strip.jpg): no skin to Tiger Stripes). Seen in Play 2026-12-13, on
-film: no skin to a pattern skin, pattern to pattern, pattern to a shape skin (Dragon, Shark, Mech), a skin taken
-off, and the Dev button's 3 s refold. Not seen: the same list as above (a paid refold after a real flight, the real
+film: no skin to a pattern skin, a pattern skin to a shape skin (Dragon, Mech), a skin taken off, and the Dev
+button's 3 s refold. Not seen: the same list as above (a paid refold after a real flight, the real
 Hangar screen), and not heard: its sounds (a paper flap on each fold, a soft pop), my Plays are muted.
 
 Full refold costs 120 Paper initially, takes three seconds, restores selected eligible build's original health
@@ -156,7 +160,7 @@ A free fresh plane ends the life/streak and respawns normally. Streak has no esc
 | `src/client/DeskPieces.luau` | Landing rings and runway lights |
 | `src/client/RoomLife.luau` | The kids at the desks are never still ([decision](../decisions/2026-12-08-room-liveliness.md)): on this screen, each frame, joints turned on top of the frozen sitting pose. Always on: breathing, head drift, a new posture every 6-12 s. On top: watching their own plane, looking around, fidgets (hand tap, foot swing, shrug, head scratch, chin on a hand), doodling and drawing on a sheet on the lap with a pencil in the hand (the drawing trail's pencil mesh, made jumbo; bodies whose arms can't reach the lap never draw), a fist pump when their plane folds someone and a slump when it is folded (pass 2, 2026-12-09). Studio: Dev > Room > Room life on/off, Show a move |
 | `src/client/ArmBend.luau` | A hand put on a point on any body (two-bone arm, after the animation's pose); shared by the winners' emotes and RoomLife |
-| `src/client/RefoldShow.luau` | The refold on your own screen: the plane's copy pressed flat into a sheet of card, the sheet folded into a dart, the dart popped into the new plane and its colours washed on; hides the real plane meanwhile |
+| `src/client/RefoldShow.luau` | The refold on your own screen: the plane's copy pressed flat into a sheet of card printed with the new plane's colours, the sheet folded into a dart, the dart popped into the new plane; hides the real plane meanwhile |
 | `src/client/LaunchThrow.luau` | The launch throw on your own screen: the stand-in kid, the plane's copy, the hangar's doors, the camera; hides the real kid, plane and hangar meanwhile; skip and the Settings switch |
 | `src/shared/LaunchThrowMoves.luau` | The throw's moves as numbers: every joint's turn, the plane in the hand, the lens and its distance from the head, the thrown plane's path onto the real one |
 | `src/client/DeskTally.luau` | Carves each desk's tally marks (the desk's `TallyMarks` attribute: its player's marks, or a match bot's; kept by `FlightService`, bots' grown at a match's end in `RoundRuntime`) |

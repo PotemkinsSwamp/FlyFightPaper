@@ -1,7 +1,7 @@
 # The refold you can watch: every change at the desk folds, and how it should look
 
 **Decided:** 2026-12-12 and 2026-12-13 (Alan)
-**Status:** decided; the folding version was built 2026-12-13 and waits for Alan's watch at his desk
+**Status:** decided; the folding version with printed paper was built 2026-12-13 and waits for Alan's watch at his desk
 
 ## Decision
 - **Every change to the plane at your desk goes through a refold on screen**, never an instant swap: "It needs to go
@@ -24,6 +24,13 @@
   shape skins included), **built from flat pieces in the game, no upload.** If the folds look stiff, a Blender-made
   fold is the next step and needs his upload go.
 
+- **The paper is printed with the new plane's colours** (his idea once the folds were built, 2026-12-13: "what if
+  the blank paper started out as a a piece of paper with all the colors the skin is made up of so it looks like the
+  paper folds up into the plane"; "yes" to these beats): the old plane presses flat; the sheet that lies there is
+  printed with the new skin from the start; the same four folds; the dart pops into the new plane already wearing
+  the skin; LAUNCH turns green. This replaces beats 3 and 4 above (no bare-card plane, no colour sweep). The
+  off-white card rule now holds for the card under the print.
+
 ## Why
 Backlog B12 (2026-12-11): after a Hangar change mid-match LAUNCH did nothing for 3 s and only a line of words said
 why: "because there's no visual indicator, it's hard to know". Option A (the plane presses flat into a sheet and
@@ -40,7 +47,10 @@ quick folds.
   shut it would have hidden the next three folds.
 - A paid refold takes the desk 3 s, so its four folds are spaced out over them (each still a sixth of a second);
   a skin or a swapped plane gets them back to back.
-- Beat 4 is a wash, not a hard edge: each piece's bare card fades off as the sweep passes it, nose to tail.
+- The paper is printed on both sides, so a flap turned over shows colour, not an off-white back (offered to him as
+  off-white backs; both sides is simpler and keeps the dart in colour).
+- A whole-shape skin's paper wears that skin's own colour picture (patches of every colour it is made of) instead
+  of a hand-picked colour list; with no skin each half is the plain colour of that side's wing.
 - Sounds, not yet heard by anyone: the Fold It Up emote's paper flap on each fold, the gift's soft pop at the pop.
 
 ## Where

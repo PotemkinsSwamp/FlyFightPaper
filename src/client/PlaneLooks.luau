@@ -151,6 +151,7 @@ local function skinOf(model)
 	if model.Name == mine and PlaneLooks.devSkin ~= nil then return Looks.item(PlaneLooks.devSkin) end
 	return Looks.item(model:GetAttribute("Skin"))
 end
+PlaneLooks.skinOf = skinOf -- (RefoldShow prints its sheet with it)
 
 -- The printed sheet a plane's pieces wear now: its skin's id, or nil (no skin, or a skin with no picture yet).
 local function sheetOf(model)

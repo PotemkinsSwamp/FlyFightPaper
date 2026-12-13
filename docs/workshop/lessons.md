@@ -2248,3 +2248,14 @@ Back to [HOME](../HOME.md)
   sheet's height (the refold's `RAISED`) to be seen at all.
 - **Flat triangles are two WedgeParts** split at the foot of the triangle's height (`RefoldShow` `tri`): enough to
   fold paper along any crease without a mesh or an upload.
+- **A game script cannot read which picture a SurfaceAppearance wears** ("The current thread cannot read 'ColorMap'
+  (lacking capability Plugin)", Play 2026-12-13). In Edit the same line works. Its `Color` can be read. Take
+  picture ids from the config modules (`Generated.Looks` `picture`, `Generated.SkinShapes` `pictures.color`).
+- **One picture over many flat pieces, wedges included (the refold's printed sheet).** Give every piece a Decal on
+  its up-facing flat side (a Part's Top; a WedgePart's Right or Left, whichever X side points up) with
+  `UVScale` = the side's width and height over the sheet's length, `UVOffset` = the piece's middle on the picture
+  minus half the scale, `Rotation` = minus the angle of the side's across direction on the sheet (a Part's -X, a
+  wedge's -Z on its Right side and +Z on its Left). Right first time, checked from above in Edit.
+- **A Decal still shows on a part with Transparency 1**: hide the Decal too. And a picture first asked for when its
+  sheet appears comes late (the sheet grew blank, then printed): `ContentProvider:PreloadAsync` on the Decal as soon
+  as it is known, keep the thing drawn as a speck meanwhile, and wait for it.

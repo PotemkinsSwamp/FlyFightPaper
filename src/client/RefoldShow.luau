@@ -2,23 +2,28 @@
 -- change LAUNCH did nothing for 3 s and only a line of words said why; 2026-12-12: "there's never an instant swap",
 -- a new skin showed bare first and then blinked on). Whenever the plane at your desk changes (a paid refold, a plane
 -- swapped before the first launch, a skin put on or taken off) the old plane presses down flat into a sheet of
--- off-white card, the sheet folds itself into a dart in four quick folds, the dart pops into the new plane's shape,
--- still plain card, and the plane's colours sweep over it from nose to tail (Alan 2026-12-13, "looks good, build").
+-- card printed with the new plane's colours, the sheet folds itself into a dart in four quick folds, and the dart
+-- pops into the new plane (Alan 2026-12-13: the folds, "looks good, build"; then "what if the blank paper started
+-- out as a piece of paper with all the colors the skin is made up of so it looks like the paper folds up into the
+-- plane", and "yes" to the beats).
 -- On this screen only, on copies (LaunchThrow.planeCopy); the real plane hides meanwhile, as in the launch throw.
 -- While it plays Root's Refolding is set: LAUNCH is greyed and waits (DeskHangar, Bootstrap).
+local ContentProvider = game:GetService("ContentProvider")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Gameplay = require(Root.Generated.Gameplay)
+local Shapes = require(Root.Generated.SkinShapes)
 local Throw = require(script.Parent.LaunchThrow)
 local PlaneLooks = require(script.Parent.PlaneLooks)
--- The sheet: off-white card. Plaster's faint mottling reads as card stock from the desk's camera (looked at beside
+-- The sheet's card, under its print: off-white. Plaster's faint mottling reads as card stock from the desk's camera (looked at beside
 -- Cardboard and Concrete, which went grey, Fabric, a dark weave, Sand, ripples, and SmoothPlastic, flat and bright).
 local CARD = { material = Enum.Material.Plaster, colour = Color3.fromRGB(226, 217, 198) }
 
 local Refold = {}
 local FLATTEN, FLAT = 0.5, 0.04 -- seconds down, the pressed plane's share of its height
-local FOLD, POP, SWEEP, FADE = 1 / 6, 0.2, 0.25, 0.12 -- seconds: each of the four folds, the dart popping into the plane, the colours' sweep from nose to tail, each piece's own change
+local FOLD, POP = 1 / 6, 0.2 -- seconds: each of the four folds, the dart popping into the plane
+local INK = 0.8 -- the pressed plane waits up to this long for the sheet's picture before the sheet shows
 local SETTLED, LONGEST = 0.4, 8 -- the dart waits until the new look has stood still SETTLED s; LONGEST s in all
 local SWAP, NEWBORN = 0.6, 1 -- a new plane this soon after the last was a swap; its own first changes in NEWBORN s are it arriving
 -- Where the plane presses flat and the sheet lies, in the plane's own frame: about its wings' height, a little toward
@@ -30,7 +35,7 @@ local LEVEL, AHEAD = 1, -1.5
 -- of full size: where the dart stood. Grown about its own middle the small plane was behind the note, and the pop
 -- was a quarter second of nothing (Play 2026-12-13).
 local SMALL, RAISED = 0.55, 0.45
--- The new plane's copies are made EARLY s after its look last changed and wait under the sheet at SPECK of their
+-- The new plane's copy is made EARLY s after its look last changed and waits under the sheet at SPECK of its
 -- size: a pattern skin's pieces are new shapes, and a shape first drawn at the pop showed late and half at a time.
 local EARLY, SPECK = 0.15, 0.05
 
@@ -63,23 +68,67 @@ local function pressable(plane)
 	return { model = copy, press = press, root = root, low = low, high = high }
 end
 
--- The sheet as flat hinged pieces that fold themselves into a paper dart: W wide, L long, its nose toward -Z.
--- fold(base, f), f from 0 (flat) to 4: creased down the middle (up and open again), the two front corners in, the
--- sides in again, the middle pinched into a keel with the wings left out level. A flap that has landed is hidden:
--- it lies in the pieces under it.
-local function dart(W, L)
+-- What the sheet is printed with, for its right (1) and left (-1) half: { texture, colour }. A pattern skin: its own
+-- printed sheet. A skin that is a whole shape: its colour picture, every colour it is made of in patches. (Pictures
+-- the plane itself wears: nothing new to load.) No skin: each half is the colour of that side's wing, no picture (a
+-- game script may not read which picture a bare piece wears: "cannot read 'ColorMap'", Play 2026-12-13; in Edit it
+-- could).
+local function printOf(plane)
+	local skin = PlaneLooks.skinOf(plane)
+	local shape = skin and Shapes.shapes[skin.id]
+	local id = shape and shape.pictures and shape.pictures.color or skin and skin.picture
+	if id then
+		local ink = { texture = "rbxassetid://" .. id, colour = Color3.new(1, 1, 1) }
+		return { [1] = ink, [-1] = ink }
+	end
+	local print, look = {}, plane:FindFirstChild("Appearance")
+	for _, part in look and look:GetChildren() or {} do
+		if part:IsA("MeshPart") and string.find(part.Name, "wings") and string.find(part.Name, "paper") then
+			print[plane.Root.CFrame:PointToObjectSpace(part.Position).X >= 0 and 1 or -1] = { colour = part.Color }
+		end
+	end
+	return print
+end
+
+-- The sheet as flat hinged pieces that fold themselves into a paper dart: W wide, L long, its nose toward -Z, printed
+-- on both sides with `print` (printOf). fold(base, f, grown), f from 0 (flat) to 4: creased down the middle (up and
+-- open again), the two front corners in, the sides in again, the middle pinched into a keel with the wings left out
+-- level. A flap that has landed is hidden: it lies in the pieces under it. grown (0 to 1): the flat sheet's size;
+-- at 0 it is a speck, still drawn, so its picture is on the way before it is wanted (the first sheet grew blank and
+-- turned into tiger stripes at the first fold, Play 2026-12-13). inked(): has its picture arrived?
+local function dart(W, L, print)
 	local model = Instance.new("Model")
 	model.Name = "RefoldDart"
 	local h, k, e = W / 2, W * 0.12, W * 1.2071 -- half the width; the keel's depth; where the second crease meets the edge
 	local KEEL, DIHEDRAL = math.rad(80), math.rad(8)
 	local nose = Vector3.new(0, 0, -L / 2)
-	local sides = {}
+	local sides, inks, inked = {}, {}, false
 	for _, s in { 1, -1 } do
+		local ink = print[s]
 		local function at(u, v) return Vector3.new(s * u, 0, v - L / 2) end
 		local function add(group, part, cf, size)
 			part.Size, part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = size, true, false, false, false
-			part.Material, part.Color, part.Parent = CARD.material, CARD.colour, model
-			table.insert(group, { part = part, at = cf })
+			part.Material, part.Color = CARD.material, ink and not ink.texture and ink.colour or CARD.colour
+			local piece = { part = part, at = cf, size = size, ink = {}, grown = 1, hidden = false }
+			if ink and ink.texture then
+				-- One picture runs unbroken over every piece: each face shows its own patch of it, turned to lie as the
+				-- sheet lies (lessons.md "Where a Decal's picture lands"). A wedge's flat sides are its Right and Left.
+				local wedge = part:IsA("WedgePart")
+				local across = if not wedge then -cf.XVector elseif cf.XVector.Y > 0 then -cf.ZVector else cf.ZVector
+				local sx, sy = (wedge and size.Z or size.X) / L, (wedge and size.Y or size.Z) / L
+				for _, face in (wedge and { Enum.NormalId.Right, Enum.NormalId.Left } or { Enum.NormalId.Top, Enum.NormalId.Bottom }) do
+					local decal = Instance.new("Decal")
+					decal.Face, decal.Texture, decal.Color3 = face, ink.texture, ink.colour
+					decal.UVScale = Vector2.new(sx, sy)
+					decal.UVOffset = Vector2.new(0.5 + cf.X / L - sx / 2, 0.5 + cf.Z / L - sy / 2)
+					decal.Rotation = math.deg(-math.atan2(across.Z, across.X)) % 360
+					decal.Parent = part
+					table.insert(piece.ink, decal)
+					if #inks == 0 then table.insert(inks, decal) end
+				end
+			end
+			part.Parent = model
+			table.insert(group, piece)
 		end
 		local function rect(group, u0, u1, v0, v1)
 			add(group, Instance.new("Part"), CFrame.new((at(u0, v0) + at(u1, v1)) / 2), Vector3.new(u1 - u0, 0.05, v1 - v0))
@@ -105,58 +154,61 @@ local function dart(W, L)
 		tri(side.corner, at(0, 0), at(h, 0), at(h, h))
 		table.insert(sides, side)
 	end
-	local function put(group, cf, hidden)
-		for _, p in group do p.part.CFrame = cf * p.at; p.part.Transparency = hidden and 1 or 0 end
+	local function put(group, cf, hidden, grown)
+		for _, p in group do
+			p.part.CFrame = cf * (p.at.Rotation + p.at.Position * grown)
+			if grown ~= p.grown then p.grown = grown; p.part.Size = p.size * grown end
+			if hidden ~= p.hidden then
+				p.hidden = hidden
+				p.part.Transparency = hidden and 1 or 0
+				for _, decal in p.ink do decal.Transparency = hidden and 1 or 0 end -- (a Decal shows on a see-through part)
+			end
+		end
 	end
 	local function ease(x) return TweenService:GetValue(math.clamp(x, 0, 1), Enum.EasingStyle.Sine, Enum.EasingDirection.InOut) end
 	local function hinge(slope, turn) -- a turn about the crease that leaves the nose at this slope from the middle line
 		return CFrame.new(nose) * CFrame.fromAxisAngle(Vector3.new(math.sin(slope), 0, math.cos(slope)), turn) * CFrame.new(-nose)
 	end
-	local function fold(base, f)
+	local function fold(base, f, grown)
 		local crease, corner, flap, keel = math.sin(math.clamp(f, 0, 1) * math.pi) * math.rad(35), ease(f - 1), ease(f - 2), ease(f - 3)
+		grown = math.max(grown, 0.01)
 		for _, side in sides do
 			local s = side.s
 			local half = base * CFrame.Angles(0, 0, s * (crease + keel * KEEL))
-			put(side.keel, half)
-			put(side.wing, half * CFrame.new(s * k, 0, 0) * CFrame.Angles(0, 0, -s * keel * (KEEL - DIHEDRAL)) * CFrame.new(-s * k, 0, 0))
-			put(side.flap, half * hinge(s * math.rad(22.5), s * flap * math.pi), flap >= 1)
-			put(side.corner, half * hinge(s * math.rad(45), s * corner * math.pi), corner >= 1)
+			put(side.keel, half, false, grown)
+			put(side.wing, half * CFrame.new(s * k, 0, 0) * CFrame.Angles(0, 0, -s * keel * (KEEL - DIHEDRAL)) * CFrame.new(-s * k, 0, 0), false, grown)
+			put(side.flap, half * hinge(s * math.rad(22.5), s * flap * math.pi), flap >= 1, grown)
+			put(side.corner, half * hinge(s * math.rad(45), s * corner * math.pi), corner >= 1, grown)
 		end
 	end
-	return { model = model, fold = fold }
+	task.spawn(function()
+		pcall(function() ContentProvider:PreloadAsync(inks) end)
+		inked = true
+	end)
+	return { model = model, fold = fold, inked = function() return inked end }
 end
 
--- The new plane twice over: `worn`, as it is, and `plain`, the same shape in bare card. order[i]: how far back from
--- the nose (0 to 1) the i-th piece sits, for the colours' sweep. grow(k, up): the plain one at k of its size, `up`
--- studs higher (each piece sized and placed by hand, as the press does).
+-- A copy of the new plane that can pop up: grow(k, up) draws it at k of its size, `up` studs higher (each piece sized
+-- and placed by hand, as the press does).
 local function fresh(plane)
 	local worn = Throw.planeCopy(plane)
 	if not worn then return nil end
-	local plain = worn:Clone()
-	local root, pieces = plain.PrimaryPart, {}
-	for _, d in plain:GetDescendants() do
-		if d:IsA("SurfaceAppearance") or d:IsA("Decal") or d:IsA("Texture") then d:Destroy()
-		elseif d:IsA("SpecialMesh") then d.TextureId, d.VertexColor = "", Vector3.one
-		elseif d:IsA("BasePart") and d ~= root then
-			d.Material, d.Color, d.Transparency = CARD.material, CARD.colour, 0
-			if d:IsA("MeshPart") then d.TextureID = "" end
-			table.insert(pieces, { part = d, at = root.CFrame:ToObjectSpace(d.CFrame), size = d.Size })
+	local root, pieces = worn.PrimaryPart, {}
+	for _, d in worn:GetDescendants() do
+		if d:IsA("BasePart") and d ~= root then
+			local mesh = d:FindFirstChildWhichIsA("SpecialMesh") -- (the Noob Blade's head: a mesh inside a part keeps its own size)
+			if mesh and mesh.MeshType ~= Enum.MeshType.FileMesh then mesh = nil end
+			table.insert(pieces, { part = d, at = root.CFrame:ToObjectSpace(d.CFrame), size = d.Size, mesh = mesh, scale = mesh and mesh.Scale })
 		end
 	end
 	local function grow(k, up)
 		for _, p in pieces do
 			p.part.Size = p.size * k
 			p.part.CFrame = root.CFrame * (p.at.Rotation + p.at.Position * k + Vector3.new(0, up, 0))
+			if p.mesh then p.mesh.Scale = p.scale * k end
 		end
 	end
-	local a, b, order, low, high = worn:GetChildren(), plain:GetChildren(), {}, math.huge, -math.huge
-	for i, part in a do
-		order[i] = worn.PrimaryPart.CFrame:PointToObjectSpace(part.Position).Z
-		if part ~= worn.PrimaryPart then low, high = math.min(low, order[i]), math.max(high, order[i]) end
-	end
-	for i, z in order do order[i] = (z - low) / math.max(high - low, 0.01) end
-	Throw.show(worn, true)
-	return { worn = worn, plain = plain, a = a, b = b, order = order, grow = grow }
+	return { worn = worn, grow = grow }
 end
 
 -- What the plane looks like right now, as one word: it keeps changing while a skin or new parts are still going on.
@@ -175,7 +227,7 @@ end
 
 -- getPlane() returns your plane model; play = Audio.play.
 function Refold.start(getPlane, play)
-	local show -- the refold on screen: { plane, copy, sheet, dart, new, full, floor, stage = "down" | "fold" | "pop" | "sweep", at, began, slot, folds, word, wordAt }
+	local show -- the refold on screen: { plane, copy, base (where the sheet lies), dart, new, full, print, floor, stage = "down" | "fold" | "pop", at, began, slot, folds, word, wordAt }
 	local spare -- the plane as it last stood finished on the desk: { copy, word }, kept off screen to press when it changes
 	local seen = {} -- the plane last seen at the desk: { plane, at, key, born }
 	local idle = { word = "", at = 0, checked = 0 }
@@ -185,8 +237,7 @@ function Refold.start(getPlane, play)
 	local function drop()
 		if show.copy then show.copy.model:Destroy() end
 		if show.dart then show.dart.model:Destroy() end
-		if show.new then show.new.worn:Destroy(); show.new.plain:Destroy() end
-		show.sheet:Destroy()
+		if show.new then show.new.worn:Destroy() end
 		-- (a launch throw that began meanwhile has the plane hidden for itself, and shows it again when it ends)
 		if show.plane.Parent and not Root:GetAttribute("Cutscene") then
 			Throw.show(show.plane, false)
@@ -195,28 +246,21 @@ function Refold.start(getPlane, play)
 		show = nil
 		Root:SetAttribute("Refolding", nil)
 	end
-	local function paper(grow) -- the sheet at `grow` of its size (0: gone)
-		show.sheet.Size = Vector3.new(show.full.X * grow, 0.05, show.full.Y * grow)
-		show.sheet.Transparency = grow > 0 and 0 or 1
-	end
 	local function begin(plane, now)
 		local old = spare and spare.copy or pressable(plane)
 		spare = nil
 		if not old then return end
 		local body = plane.Root.CFrame
 		old.root.CFrame = body -- (a swapped plane stands where the last one stood; the copy's pieces follow on the first press)
-		local floor = LEVEL
-		local sheet = Instance.new("Part")
-		sheet.Name, sheet.Anchored, sheet.CanCollide, sheet.CanQuery, sheet.CanTouch = "RefoldSheet", true, false, false, false
-		-- Plain off-white card with a little grain (Alan 2026-12-12: not notebook paper, no tape, "the planes aren't even
-		-- made in notebook paper"; the first one, smooth and near white, was "very jarring").
-		sheet.Material, sheet.Color, sheet.CastShadow = CARD.material, CARD.colour, false
-		sheet.CFrame = body * CFrame.new(0, floor + 0.06, AHEAD)
-		sheet.Parent = workspace
 		local wide = math.clamp((old.high.X - old.low.X) * 0.7, 8, 16)
 		old.model.Parent = workspace
-		show = { plane = plane, copy = old, sheet = sheet, full = Vector2.new(wide, wide * 1.3), floor = floor, stage = "down", at = now, began = now, word = "", wordAt = now }
-		paper(0)
+		show = { plane = plane, copy = old, base = body * CFrame.new(0, LEVEL + 0.06, AHEAD), full = Vector2.new(wide, wide * 1.3), floor = LEVEL, stage = "down", at = now, began = now, word = "", wordAt = now }
+		-- The sheet is card printed with the plane it is about to become (the card itself off-white with a little grain,
+		-- Alan 2026-12-12: not notebook paper, no tape; smooth and near white was "very jarring").
+		show.print = printOf(plane)
+		show.dart = dart(wide, wide * 1.3, show.print)
+		show.dart.fold(show.base, 0, 0)
+		show.dart.model.Parent = workspace
 		Root:SetAttribute("Refolding", true)
 		play("pageOpen")
 	end
@@ -270,9 +314,9 @@ function Refold.start(getPlane, play)
 				end
 			end
 			if not show then return end
-		elseif changed and (show.stage == "pop" or show.stage == "sweep") then -- changed again as it popped: back to the folded dart, to pop again
-			show.new.worn:Destroy(); show.new.plain:Destroy()
-			show.new, show.dart, show.stage, show.at, show.slot, show.wordAt = nil, dart(show.full.X, show.full.Y), "fold", now - 4 * FOLD, FOLD, now
+		elseif changed and show.stage == "pop" then -- changed again as it popped: back to the folded dart, to pop again
+			show.new.worn:Destroy()
+			show.new, show.dart, show.stage, show.at, show.slot, show.wordAt = nil, dart(show.full.X, show.full.Y, show.print), "fold", now - 4 * FOLD, FOLD, now
 			show.dart.model.Parent = workspace
 		end
 
@@ -282,33 +326,36 @@ function Refold.start(getPlane, play)
 		if word ~= show.word then show.word, show.wordAt = word, now end
 		local t = now - show.at
 		if show.stage == "down" then
+			-- (the plane stops just short of flat until the sheet's picture is here: the sheet shows printed or not yet)
+			if t > 0.6 * FLATTEN and not show.dart.inked() and now - show.began < 0.6 * FLATTEN + INK then
+				show.at = now - 0.6 * FLATTEN
+				t = 0.6 * FLATTEN
+			end
 			local k = math.min(t / FLATTEN, 1)
 			show.copy.press(1 + (FLAT - 1) * TweenService:GetValue(k, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), show.floor) -- (Quad In left it standing for 0.7 s, then dropped)
-			paper(math.clamp((k - 0.6) / 0.4, 0, 1))
+			show.dart.fold(show.base, 0, math.clamp((k - 0.6) / 0.4, 0, 1))
 			if k >= 1 then
 				show.copy.model:Destroy()
-				paper(0)
 				-- A paid refold takes the desk 3 s: its folds are spaced out to fill them, crease by crease.
-				show.dart, show.slot = dart(show.full.X, show.full.Y), busy and (Gameplay.service.refold_seconds - FLATTEN - FOLD) / 3 or FOLD
-				show.dart.model.Parent = workspace
+				show.slot = busy and (Gameplay.service.refold_seconds - FLATTEN - FOLD) / 3 or FOLD
 				show.copy, show.stage, show.at, show.folds = nil, "fold", now, 0
 			end
 		elseif show.stage == "fold" then
 			local f = 0
 			for i = 0, 3 do f += math.clamp((t - i * show.slot) / FOLD, 0, 1) end
-			show.dart.fold(show.sheet.CFrame, f)
+			show.dart.fold(show.base, f, 1)
 			if show.folds and show.folds < 4 and t >= show.folds * show.slot then
 				show.folds += 1
 				play("foldFlap")
 			end
 			local late = now - show.began > LONGEST
 			if (late or (not busy and now - show.wordAt >= EARLY)) and not (show.new and show.new.word == word) then
-				if show.new then show.new.worn:Destroy(); show.new.plain:Destroy() end
+				if show.new then show.new.worn:Destroy() end
 				show.new = fresh(plane)
 				if not show.new then drop(); return end
 				show.new.word = word
 				show.new.grow(SPECK, LEVEL - 0.5)
-				show.new.worn.Parent, show.new.plain.Parent = workspace, workspace
+				show.new.worn.Parent = workspace
 			end
 			-- It pops once it is folded, the desk is done and the new plane has stopped changing.
 			if (f >= 4 and not busy and now - show.wordAt >= SETTLED) or late then
@@ -321,20 +368,7 @@ function Refold.start(getPlane, play)
 			local k = math.min(t / POP, 1)
 			local size = SMALL + (1 - SMALL) * TweenService:GetValue(k, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 			show.new.grow(size, (1 - size) * 10 * RAISED)
-			if k >= 1 then show.stage, show.at = "sweep", now end
-		else
-			-- The colours go on from nose to tail: as the sweep passes a piece its bare card fades off the piece itself.
-			-- (The plane has a dozen or so pieces, and from the desk the wings are most of it: changed in one frame each,
-			-- the whole sweep was one blink, Play 2026-12-13.)
-			local new = show.new
-			for i, part in new.a do
-				if part == new.worn.PrimaryPart then continue end
-				local f = (t - new.order[i] * SWEEP) / FADE
-				if f >= 0 and new.b[i].Transparency == 0 then Throw.show(part, false) end
-				new.b[i].Transparency = math.clamp(f, 0, 1)
-				for _, inner in new.b[i]:GetChildren() do if inner:IsA("BasePart") then inner.Transparency = math.clamp(f, 0, 1) end end
-			end
-			if t >= SWEEP + FADE then drop() end
+			if k >= 1 then drop() end
 		end
 	end
 	RunService.RenderStepped:Connect(function()
