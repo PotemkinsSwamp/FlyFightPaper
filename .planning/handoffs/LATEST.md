@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for the [combined Room 14 and badge test](handoff-2026-12-12-2114-update-one-lane-combined-flight.md). Isolated UpdateOne-FlightTest.rbxlx.
+
 START HERE for the [construction paper frames](handoff-2026-12-12-1940-update-one-lane-paper-frames.md). Local Update 1 vault only.
 
 START HERE for the [Prestige board and future hangar plans](handoff-2026-12-12-1850-update-one-lane-prestige-board.md). Isolated Update 1 only. The plan index is Vault/StartHere.html.
