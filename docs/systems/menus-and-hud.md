@@ -150,7 +150,7 @@ Play at phone size 2026-10-29.
 Dev mode: in Studio, and on the game owner's own account in live servers (server-set `Dev` attribute,
 [decision](../decisions/2026-10-29-dev-mode-on-alans-account.md)), a small "Dev" button in the bottom-right corner opens
 the **dev menu** (`DevTools.menu`, [decision](../decisions/2026-12-04-one-dev-menu.md); F8 hides or shows it): categories
-Match (fold cam = a real fold by the nearest enemy bot, `devFoldMe`; end match now; next mode; next Airspace spot), Bots
+Match (fold cam = a real fold by the nearest enemy bot, `devFoldMe`; fold card = the same fold named by the lowest-level paid gun you don't have, with no fold cam (`DevNoFoldCam`), so the desk card shows; end match now; next mode; next Airspace spot), Bots
 (High-level bots: Regulars, Veterans and Aces), Account (level account or everything unlocked, rank-up note, first
 visit), Looks (skin, trail), Rewards (tally marks, next day, playtime, treasure map, open chest, a pretend gift),
 Missions, Sound (Booster loudness: each booster's sound on a loop with a slider for how loud it is, `[` and `]` while flying; the three numbers show for Alan to read out) and Old (ace bots). Rows needing Studio's pretend save are left out live. Every other account gets no menu, and
@@ -286,7 +286,7 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/client/Loading.luau` | Loading screen |
 | `src/client/FlightHUD.luau` | Everything on screen while flying; hidden during the winners' moment (planes hold still, and the report card's Double and jar row sat where the weapon slip is; 2026-11-12) |
 | `src/client/FoldOffer.luau` | The "Folded by" card: the part that folded you, its level and price, Paper/Robux buy buttons |
-| `src/client/PartBuyNote.luau` | The layered paper note (no sticky note or tape, Alan 2026-12-13) before Roblox's buy box on every Robux part purchase: the part's price, the price of getting it early, the Prestige words, Buy and Cancel ([decision](../decisions/2026-12-05-hangar-buy-row-and-skip-level-price.md)) |
+| `src/client/PartBuyNote.luau` | The layered paper note (no sticky note or tape, Alan 2026-12-13) before Roblox's buy box on every Robux part purchase: the part's price, the price of getting it early, the Prestige words, Buy and Cancel; and the Hangar's "Not enough Paper" note on the same paper (`short`) ([decision](../decisions/2026-12-05-hangar-buy-row-and-skip-level-price.md)) |
 | `src/client/PaperUI.luau` | Shared builder for the paper screens; the Treasure Map's movement for any screen (`mover`, `pop`, `pressable`, `sway`: pop in, hop, shake, squash); phone sizes (`isPhone`, `phone`) and the notch-safe sheet; `button` draws its picture at its own shape (Fit) and `fitWords` shrinks words only when they're too long for their paper |
 | `tools/art/unlock_pieces.py` | The unlock backpack's pictures: sheet, its corner tapes, title tape, bags, pull, cream button and the 12 unzip frames (a real zipper's gap), plus the numbers UnlockMoment needs |
 | `tools/art/square_from_strip.py` | Cuts a little square of torn paper from a strip's plain middle (the notes' red X box), torn all round from the strip's own edge |

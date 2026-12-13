@@ -47,6 +47,10 @@ prestige re-locking a paid part.
   expires."; Buy (the total) opens Roblox's box, Cancel closes (`src/client/PartBuyNote.luau`, words in
   `CommerceRules.prestigeWarning`). Seen in Play in both versions, shown from a script; the four buttons' taps and a
   phone screen not yet seen. Prestige stays off; no price changed.
+  **His look, 2026-12-13:** the note works from the Hangar's buy row, its "Not enough Paper" note and the shop. That
+  "Not enough Paper" note was still the old sticky note ("I really hate it"; its layers had no depth): rebuilt the same day
+  on the buy note's paper (title on the pinned blue strip, the price and "You need N more." in red on pinned slips, Get
+  Paper on Paper's yellow strip, Unlock now, X). The fold card needed a bot with a paid part: Dev > Match > Fold card.
 - Update 1: the prestige screen's line.
 - Open for Alan: parts bought with Robux before Update 1 never saw the prestige line; whether they ever re-lock.
 - Starter pack's crossed-out price keeps the wings' plain part price (the lower, safe anchor).

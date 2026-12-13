@@ -84,6 +84,7 @@ local function outBack(x) x = math.clamp(x, 0, 1) - 1; return 1 + 2.7 * x * x * 
 -- The plane that folded you, when the fold cam should show it (FlightHUD holds the fold offer back until the desk).
 function FoldCam.folder(event)
 	local me = tostring(Players.LocalPlayer.UserId)
+	if Players.LocalPlayer:GetAttribute("DevNoFoldCam") then return nil end -- the dev menu's "Fold card": the desk card instead
 	if event.kind ~= "death" or event.practice or event.cause == "fresh" or event.victimId ~= me or not event.killerId or event.killerId == me then return nil end
 	local model = planes:FindFirstChild(tostring(event.killerId))
 	return model and model:GetAttribute("State") == "FLYING" and model:FindFirstChild("Root") and model or nil

@@ -348,7 +348,8 @@
   disadvantage"; every whole-shape skin is now exactly as big a target as its plane, scaled evenly (never stretched).
   **Next, his rule for what counts (same day):** body, wings, nose and tail count; extras (the Hot Rod's spoiler, the
   Shark's top fin, fins far taller than a normal plane's) are trimmed on the hidden hit copy only (to about a normal tail
-  fin's height), are never hit and pass through walls; the drawn skin keeps them in full. Marked pictures per skin first.
+  fin's height), are never hit and pass through walls; the drawn skin keeps them in full (Alan again 2026-12-13: "it's fine
+if it goes through walls"). Marked pictures per skin first.
   **His OK on the marked picture (`.planning/skins/hit-trim-preview.jpg`, "Green looks right, go for the 5 uploads")**, cut
   where a normal tail fin ends above the body (about half of each tall fin). Built the same day as one FBX (one upload,
   approved; mesh ids in `config/skin-shapes.json`): every Legendary is exactly its plane's target on every build; the

@@ -553,7 +553,8 @@ function Customize.draw(content, ctx)
 					if locked then return end
 					local paper = player:GetAttribute("Paper") or 0
 					if paper < part.paper_price then -- short of Paper: a pop-up with both ways to get it (Alan 2026-11-12)
-						state.ask = { part = part, robux = robux, paper = paper }
+						PartBuyNote.short(part, paper, function() if ctx.api.shop then ctx.api.shop() end end,
+							function() ctx.api.action:FireServer("buyProduct", "part_" .. part.id) end)
 					else
 						ctx.api.action:FireServer("purchasePart", part.id); state.trying = nil
 					end
@@ -638,34 +639,6 @@ function Customize.draw(content, ctx)
 		message = words(content, "Message", "", 700, 932, 540, 46, 26)
 	end
 	message.TextWrapped = true
-
-	-- Short of Paper (Alan 2026-11-12: a pop-up, not the small line under the cards): the welcome card's sticky note over
-	-- the whole sheet, the game dimmed, with both ways to get the part. Sizes: Tutorial's note, 1.3x on the sheet.
-	if state.ask then
-		local ask, side = state.ask, ctx.side
-		local dim = ctx.ui.instance(side, "Ask", "TextButton") -- takes the clicks under it
-		dim.Name, dim.Text, dim.AutoButtonColor, dim.BackgroundColor3, dim.BackgroundTransparency = "Ask", "", false, Color3.fromRGB(20, 14, 8), 0.45
-		dim.Position, dim.Size, dim.Parent = UDim2.fromOffset(-PaperUI.W, -PaperUI.H), UDim2.fromOffset(3 * PaperUI.W, 3 * PaperUI.H), side -- past the sheet: wide screens too
-		local X0, Y0 = PaperUI.W + (PaperUI.W - 1100) / 2, PaperUI.H + (PaperUI.H - 388) / 2 -- (the dim starts a sheet up and left)
-		local card = image(dim, "Note", Assets.ingame.stickyWide, X0, Y0, 1100, 388)
-		local head = PaperUI.loud(words(card, "Title", "Not enough Paper", 117, 112, 858, 64, 56))
-		head.TextXAlignment = Enum.TextXAlignment.Center
-		local short = ask.part.paper_price - ask.paper
-		local text = words(card, "Text", string.format("%s costs %s Paper. You need %s more.", ask.part.name,
-			PaperUI.commas(ask.part.paper_price), PaperUI.commas(short)), 117, 178, 858, 96, 42)
-		text.TextXAlignment, text.TextWrapped = Enum.TextXAlignment.Center, true
-		local function close() state.ask = nil; ctx.render() end
-		button(card, "GetPaper", Assets.mainmenu.strip.blue, "Get Paper", 370 - 160, 312 - 40, 320, 80, -1, function()
-			close()
-			if ctx.api.shop then ctx.api.shop() end
-		end, 46)
-		ctx.ui.robuxButton(card, "UnlockNow", 722 - 175, 312 - 40, 350, 80, "Unlock now", ask.robux, 40, function()
-			close()
-			PartBuyNote.show(ask.part, function() ctx.api.action:FireServer("buyProduct", "part_" .. ask.part.id) end)
-		end)
-		button(card, "Close", Assets.mainmenu.boxRed, "X", 980, 75, 62, 62, 2, close, 38)
-		dim.ZIndex = 40
-	end
 
 	-- Save, and a clearly separate second button: Save & fly at the desk (spends Paper, Alan 2026-10-17), Test in Range
 	-- in the Range (saves and drops you back in flying it, Alan 2026-10-20).

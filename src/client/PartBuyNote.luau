@@ -2,8 +2,9 @@
 -- beside the button, so a note pops up and Buy is pressed again on it). It shows the part's price and, above your
 -- level, the price of getting it early, then what Prestige does to the part (CommerceRules.prestigeWarning).
 -- Opened from the Hangar's buy row and its "Not enough Paper" note, the fold offer card and the shop's part cards.
--- Layered paper, no sticky note or tape (Alan 2026-12-13): a cream sheet, the part's name on a pinned blue strip laid
--- over its top edge (yellow on a dark plate was hard to read, his word), each price on a pinned notebook slip, the
+-- The "Not enough Paper" note (PartBuyNote.short) is the same paper: both ways to get the part.
+-- Layered paper, no sticky note or tape (Alan 2026-12-13): a cream sheet, the title on a pinned blue strip laid
+-- over its top edge (yellow on a dark plate was hard to read, his word), each line on a pinned notebook slip, the
 -- Prestige words on the sheet, the buttons on paper strips.
 local Players = game:GetService("Players")
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
@@ -15,8 +16,10 @@ local Audio = require(script.Parent.Audio)
 
 local PartBuyNote = {}
 local W, SIDE = 1400, 150 -- the sheet's width; clear paper beside the words
-local LINE, SLIP = 68, 100 -- one line of the 54-point words; a price slip's height
+local LINE, SLIP, GAP = 68, 100, 24 -- one line of the 54-point words; a slip's height; between slips (pins stay clear)
+local TOP = 136 -- the first slip, under the title strip
 local WHITE = Color3.new(1, 1, 1) -- the usual lettering on paper pieces: white with a dark edge (Alan 2026-12-02)
+local RED = Color3.fromRGB(170, 30, 30) -- can't afford: red words that also say how much (design rule 1.9)
 local cover, sheet, note
 
 -- A piece of paper lying on the one under it: its own soft shadow first, then the paper.
@@ -28,50 +31,81 @@ local function paper(parent, name, id, x, y, w, h, turn)
 	return piece
 end
 
--- part: the catalog's row; buy(): opens Roblox's buy box (the screen's own action).
-function PartBuyNote.show(part, buy)
+local function close() cover.Visible = false end
+
+-- A fresh cream sheet h tall in the middle of the screen, its title on the pinned blue strip over the top edge.
+local function sheetFor(h, title)
 	if not cover then
 		cover, sheet = PaperUI.screen(Players.LocalPlayer:WaitForChild("PlayerGui"), "PartBuyNote", {})
 		cover.Parent.DisplayOrder = 20 -- over every menu and the fold card it can be opened from
-		-- An overlay catches every tap: only Buy and Cancel leave it (docs/workshop/lessons.md).
+		-- An overlay catches every tap: only its own buttons leave it (docs/workshop/lessons.md).
 		local catch = Instance.new("TextButton")
 		catch.Name, catch.Text, catch.AutoButtonColor, catch.BackgroundTransparency = "Catch", "", false, 1
 		catch.Size, catch.ZIndex, catch.Parent = UDim2.fromScale(1, 1), 0, cover
 	end
 	if note then note:Destroy() end
-	local level = Players.LocalPlayer:GetAttribute("Level") or 1
-	local total, base, skip = Prices.part(part, level)
-	local priceLines = { string.format("The part: %s Robux", PaperUI.commas(base)) }
-	if skip > 0 then table.insert(priceLines, string.format("To get it before Level %d: %s Robux", part.min_level, PaperUI.commas(skip))) end
-	-- The paper fits its words: a skip adds a price slip and the warning's last sentence (one sentence a line).
-	local warnLines = skip > 0 and 3 or 2
-	local GAP = 24 -- between the two slips: the second one's pin stays clear of the first
-	local priceY = 136
-	local warnY = priceY + #priceLines * (SLIP + GAP) - GAP + 26
-	local buttonY = warnY + warnLines * LINE + 18
-	local H = buttonY + 104 + 72
 	-- The chest prize's cream sheet, sliced so its torn edges keep their shape at this size.
-	note = PaperUI.image(sheet, "Note", Assets.ingame.prizePaper, (PaperUI.W - W) / 2, (PaperUI.H - H) / 2, W, H)
+	note = PaperUI.image(sheet, "Note", Assets.ingame.prizePaper, (PaperUI.W - W) / 2, (PaperUI.H - h) / 2, W, h)
 	-- (Roblox keeps the 1650 x 760 picture at 1024 x 472: the slice is in those pixels.)
 	note.ScaleType, note.SliceCenter, note.SliceScale = Enum.ScaleType.Slice, Rect.new(93, 93, 931, 379), W / 1024
 	Instance.new("UIScale", note).Scale = PaperUI.isPhone() and 1.25 or 1 -- a phone's sheet is drawn at about a third: the note fills more of it
 	local plate = paper(note, "Plate", Assets.mainmenu.strip.blue, (W - 800) / 2, -34, 800, 124, -1.5)
-	local name = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(plate, "Name", part.name, 60, 12, 680, 96, 68)))
+	local name = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(plate, "Name", title, 60, 12, 680, 96, 68)))
 	name.TextColor3, name.TextXAlignment = WHITE, Enum.TextXAlignment.Center
-	for i, line in priceLines do
-		local slip = paper(note, "Price" .. i, Assets.hud.slip, (W - 1000) / 2 + (i == 1 and -8 or 8), priceY + (i - 1) * (SLIP + GAP), 1000, SLIP, i == 1 and -0.8 or 0.7)
-		PaperUI.image(slip, "Pin", Assets.hud.pinRed, 16, -12, 46, 46)
-		-- Dark crayon on the slip (white letters on white paper read as hollow outlines here, seen in Play 2026-12-13).
-		local words = PaperUI.loud(PaperUI.words(slip, "Words", line, 100, 12, 860, SLIP - 20, 56)) -- right of the slip's holes and red line
-		words.TextXAlignment = Enum.TextXAlignment.Center
-	end
-	local warning = PaperUI.words(note, "Prestige", (Rules.prestigeWarning(part.min_level, level):gsub("%. ", ".\n")), SIDE, warnY, W - 2 * SIDE, warnLines * LINE, 54)
-	warning.TextXAlignment, warning.TextWrapped = Enum.TextXAlignment.Center, true
-	local function close() cover.Visible = false end
-	PaperUI.robuxButton(note, "Buy", 290, buttonY, 480, 104, "Buy", PaperUI.commas(total), 52, function() close(); buy() end)
-	PaperUI.button(note, "Cancel", Assets.mainmenu.strip.red, "Cancel", 810, buttonY, 300, 104, 1, close, 52)
+	PaperUI.fitWords(name, 680)
+	return note
+end
+
+-- The i-th pinned notebook slip under the title, its words in dark crayon (white letters on white paper read as
+-- hollow outlines here, seen in Play 2026-12-13); returns the next free height.
+local function slip(i, text, colour)
+	local y = TOP + (i - 1) * (SLIP + GAP)
+	local piece = paper(note, "Slip" .. i, Assets.hud.slip, (W - 1000) / 2 + (i == 1 and -8 or 8), y, 1000, SLIP, i == 1 and -0.8 or 0.7)
+	PaperUI.image(piece, "Pin", Assets.hud.pinRed, 16, -12, 46, 46)
+	local words = PaperUI.loud(PaperUI.words(piece, "Words", text, 100, 12, 860, SLIP - 20, 56)) -- right of the slip's holes and red line
+	words.TextXAlignment, words.TextColor3 = Enum.TextXAlignment.Center, colour or PaperUI.INK
+	PaperUI.fitWords(words, 860)
+	return y + SLIP + GAP
+end
+
+local function shown()
 	cover.Visible = true
 	Audio.opened()
+end
+
+-- part: the catalog's row; buy(): opens Roblox's buy box (the screen's own action).
+function PartBuyNote.show(part, buy)
+	local level = Players.LocalPlayer:GetAttribute("Level") or 1
+	local total, base, skip = Prices.part(part, level)
+	local lines = { string.format("The part: %s Robux", PaperUI.commas(base)) }
+	if skip > 0 then table.insert(lines, string.format("To get it before Level %d: %s Robux", part.min_level, PaperUI.commas(skip))) end
+	-- The paper fits its words: a skip adds a price slip and the warning's last sentence (one sentence a line).
+	local warnLines = skip > 0 and 3 or 2
+	local warnY = TOP + #lines * (SLIP + GAP) - GAP + 26
+	local buttonY = warnY + warnLines * LINE + 18
+	sheetFor(buttonY + 104 + 72, part.name)
+	for i, line in lines do slip(i, line) end
+	local warning = PaperUI.words(note, "Prestige", (Rules.prestigeWarning(part.min_level, level):gsub("%. ", ".\n")), SIDE, warnY, W - 2 * SIDE, warnLines * LINE, 54)
+	warning.TextXAlignment, warning.TextWrapped = Enum.TextXAlignment.Center, true
+	PaperUI.robuxButton(note, "Buy", 290, buttonY, 480, 104, "Buy", PaperUI.commas(total), 52, function() close(); buy() end)
+	PaperUI.button(note, "Cancel", Assets.mainmenu.strip.red, "Cancel", 810, buttonY, 300, 104, 1, close, 52)
+	shown()
+end
+
+-- Short of Paper for a part (Alan 2026-11-12: a pop-up with both ways to get it, not a line under the cards; 2026-12-13:
+-- the same paper as the buy note, no sticky note). have: your Paper; getPaper(): the shop; buy(): as for show.
+function PartBuyNote.short(part, have, getPaper, buy)
+	local level = Players.LocalPlayer:GetAttribute("Level") or 1
+	sheetFor(TOP + 2 * (SLIP + GAP) + 26 + 104 + 72, "Not enough Paper")
+	slip(1, string.format("%s costs %s Paper.", part.name, PaperUI.commas(part.paper_price)))
+	local buttonY = slip(2, string.format("You need %s more.", PaperUI.commas(part.paper_price - have)), RED) + 26
+	-- Paper's own yellow (the Hangar's Paper buy button), so it isn't the title strip's blue.
+	PaperUI.button(note, "GetPaper", Assets.mainmenu.strip.yellow, "Get Paper", 230, buttonY, 400, 104, -1, function() close(); getPaper() end, 52)
+	PaperUI.robuxButton(note, "UnlockNow", 690, buttonY, 480, 104, "Unlock now", PaperUI.commas((Prices.part(part, level))), 48,
+		function() PartBuyNote.show(part, buy) end)
+	-- The close X in its usual top-right corner, on the sheet.
+	PaperUI.button(note, "Close", Assets.mainmenu.boxRed, "X", W - 130, 40, 72, 72, 2, close, 44)
+	shown()
 end
 
 return PartBuyNote

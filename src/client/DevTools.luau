@@ -108,6 +108,13 @@ function DevTools.menu(initialCategory)
 	local CATEGORIES = {
 		{ "Match", {
 			{ "Fold cam (a bot folds you)", function() round("devFoldMe") end, close = true },
+			-- The fold card (FoldOffer) and its Buy now (Alan 2026-12-13: bots rarely carry a paid part): the nearest bot
+			-- folds you with a paid gun you don't have, and no fold cam, so the desk card shows as after a fold cam-less fold.
+			{ "Fold card (a paid gun folds you)", function()
+				player:SetAttribute("DevNoFoldCam", true)
+				round("devFoldMe", "paid")
+				task.delay(20, function() player:SetAttribute("DevNoFoldCam", nil) end)
+			end, close = true },
 			-- You fold the bot ahead of you: your first fold of the Play shows the FIRST FOLD! stamp (FirstFold).
 			{ "Fold a bot (first fold)", function() round("devFoldBot") end, close = true },
 			{ "End match now", function()
