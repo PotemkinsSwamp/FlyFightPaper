@@ -151,6 +151,7 @@ function EmoteShop.new(playerGui, api)
 	-- ===== The two boards and their cards =====
 	local cards = {} -- id -> { button, price, view, emote }
 	local select
+	local first -- the first card (the free leader emote, Toy Pilot): what the TV shows as the page opens
 	for _, column in KINDS do
 		local head = PaperUI.loud(centred(PaperUI.words(sheet, "Head" .. column.kind, column.title, column.x, 160, GRID, 48, 44)))
 		head.TextColor3 = WHITE
@@ -166,6 +167,7 @@ function EmoteShop.new(playerGui, api)
 			if robux(a) ~= robux(b) then return robux(a) < robux(b) end
 			return place[a] < place[b]
 		end)
+		first = first or list[1].id
 		for i, emote in list do -- three across; the ninth spot on each board is a painted doodle
 			local x, y = column.x + ((i - 1) % 3) * (CARD_W + GAP), 236 + ((i - 1) // 3) * PITCH
 			local button = PaperUI.button(sheet, "Card" .. emote.id, Assets.hangar.cardSquare, "", x, y, CARD_W, CARD_H, 0, function() select(emote.id, true) end, 10)
@@ -391,6 +393,13 @@ function EmoteShop.new(playerGui, api)
 			fit()
 			Cutscene.tv.avatar() -- on its way before the first tap
 			refresh()
+			-- One clean opening (Alan 2026-12-12: "you hear the sound of it rolling, and then the TV clicks on for you,
+			-- and it's opened up to Toy Pilot"): once the cart's sound is done (MenuController plays it), the TV switches
+			-- on by itself with the first card, unless a card was tapped meanwhile.
+			local at = os.clock()
+			task.delay(Audio.seconds("cartOpen"), function()
+				if state.shown and not state.playing and state.tapped < at then select(first, false); play(first) end
+			end)
 		else
 			stop()
 		end
