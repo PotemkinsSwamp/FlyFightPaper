@@ -1,0 +1,14 @@
+Make ONE picture. Do not run any commands, do not write code, do not save files yourself: just generate the image.
+
+Image 1 is a real screenshot of our Roblox game, a paper-plane dogfight in a classroom, hand-made crayon-and-paper look. It shows the "fold cam": you were just shot down, the camera follows the plane that got you, and a row of three paper cards at the bottom shows that pilot's Skin, the Weapon that folded you, and their Trail. Under them: the pilot's rank and name, then "Tap to refold".
+
+Edit image 1. Keep EVERYTHING exactly as it is (same size and framing, the plane, the classroom, the top bar, the Skin card on the left, the Trail card on the right, the name line, "Tap to refold"), and change ONLY the middle card, the "Weapon / Spitball Straw" card, so it becomes the moment that sells this weapon to the player who was just folded by it.
+
+Rules for the new middle card:
+- It stays the same torn cream paper card with the same straw picture and the words "Weapon" and "Spitball Straw" (same font: chunky hand-lettered, white letters with a dark outline for "Weapon"; dark letters for the name), only bigger.
+- It gets a loud sticker that says "Folded by this!" in the exact style of image 2's red stickers: a red die-cut paper sticker with a wavy white paper rim around it, bold white hand-lettered words with a dark outline, a soft shadow under it, tilted a little. It is two real paper layers (white rim under, red paper on top), not a smear, not a smudge, not a brush stroke.
+- Its small green "Buy" strip becomes a "Buy now" strip: the same green torn paper strip with its little green pins, white words with a dark outline, bigger than the other cards' "Buy" strips.
+- The Skin and Trail cards keep their small "Buy" strips exactly as they are.
+- No stars, no tape, no sticky notes, no glow, no sparkles, no arrows, no extra words beyond "Folded by this!" and "Buy now".
+- Every word sits fully inside its paper with even room around it.
+
