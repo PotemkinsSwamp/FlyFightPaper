@@ -1,7 +1,7 @@
 # Bots fight back; they run only when hurt
 
 **Decided:** 2026-12-12 (Alan)  
-**Status:** built the same day; waits for Alan to fly against it
+**Status:** built and flown by Alan the same day: "they're where they're supposed to be at now"
 
 ## Decision
 - **A bot that is shot at turns on its attacker.** How often goes by skill: Ace 90%, Veteran 75%, Regular 40%, Rookie

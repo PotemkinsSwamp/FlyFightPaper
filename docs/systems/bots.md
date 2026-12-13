@@ -9,8 +9,8 @@ once per attacker (`fight_back`: Ace 90%, Veteran 75%, Regular 40%, Rookie 15%) 
 target for one hunt (`pursuit_seconds`), and if it is behind, the bot comes round toward it with one of its reversing
 moves. It knows where from the shots only (each new shot tells it again, like a player's red marker) and cannot fire
 until it has turned and sees the plane. Fighting back comes before holding the zone. A bot that does not fight dodges
-as before; it runs only when hurt (below). The choice is `BotTactics.onShot`. 946 tests pass; **not yet flown against
-by Alan**.
+as before; it runs only when hurt (below). The choice is `BotTactics.onShot`. Alan, flying against them the same day: "the bots definitely seem
+difficult now ... a lot more realistic. I think they're where they're supposed to be at now".
 **In the town (2026-11-25, [plan, steps and numbers](../plan/BOTS-IN-TOWN-PLAN.md)):** bots fly routes low over the
 town (60 and 95 studs) and through 20 holes the server finds at start; shot at **with under 40% of its health left**
 (`run_below_health`, since 2026-12-12), a bot may make a 10-15 s **street run**
