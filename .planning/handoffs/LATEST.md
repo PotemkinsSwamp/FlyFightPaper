@@ -6,11 +6,11 @@
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-12-2107-beta-lane-small-things-7-8-done-bots-fight-back-item-9-half-done.md)
+[Current beta handoff](handoff-2026-12-12-2215-beta-lane-item-9-done-prize-paper-uploaded-item-10-next.md)
 
-START HERE: Alan saved and published the time capsule. Since then, in Studio only (not saved, not published): small things 7 (sound muffled while folded) and 8 (an opening sound for everything that opens, by what it is made of) are done, the bots fight back when shot at (his ask, flown and OK'd), the main menu stays behind the Gift Calendar opened from the map, and six buttons that can't be used say why. Tests 946 pass at `ec13a489a`. Open by finishing item 9 (the phone's FIRE and BOOST words; the rare refusals), then items 10 to 13 of `docs/plan/BETA-ROADMAP.md` section 1b, each with his look. Holds: uploads, place saves, publish, any new mechanic or number, the shop, taking the screen while he is at the PC.
+START HERE: Item 9 is done ("ok lets move on"): the phone's FIRE and BOOST say why, and a refused chest prize, gift claim, settings save or Save & fly shows the server's own sentence (Dev > Account > Refuse next shows one). The chest prize has its cream paper again and the welcome chest its banner (never uploaded before; uploaded on Alan's go). On a phone, Settings' Launch throw no longer covers Phone buttons. Tests 946 pass. In Studio only: not saved, not published. Next: item 10, pop-ups pop in, then 11 to 14, each with his look. Holds: uploads, place saves, publish, new mechanics or numbers, the shop, his screen.
 
-Previous: [handoff-2026-12-12-1750-beta-lane-phone-check-done-welcome-proven-save-and-publish-next.md](handoff-2026-12-12-1750-beta-lane-phone-check-done-welcome-proven-save-and-publish-next.md)
+Previous: [handoff-2026-12-12-2107-beta-lane-small-things-7-8-done-bots-fight-back-item-9-half-done.md](handoff-2026-12-12-2107-beta-lane-small-things-7-8-done-bots-fight-back-item-9-half-done.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 

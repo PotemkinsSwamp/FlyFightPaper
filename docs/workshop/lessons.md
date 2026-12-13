@@ -2200,3 +2200,12 @@ Back to [HOME](../HOME.md)
   upload go in the same sitting and put the id in `UIAssets`. `grep -rn "rbxasset://textures" src/first` should list
   none of ours before a publish.
 - **Uploads from the new PC need no certificate setting** (the Norton file is not there).
+- **Clicking a phone-size screen from the Studio tool (2026-12-12).** With the Device Simulator on (iPhone 17 Pro, set in
+  Edit before Play), `user_mouse_input` arrives as a touch, and its x/y are not the screen's: send a button's
+  `AbsolutePosition + AbsoluteSize / 2 + (62, 20)` (the notch and the top bar); `instance_path` lands about 40 px high.
+  A probe on `UserInputService.InputBegan` in the Client datamodel shows where each click really landed.
+- **The phone HUD can be proven at the main menu** with the stand-in plane above: give it `State = "FLYING"`, `Mounts`,
+  `PrimaryHasHeat`, `PrimaryCooling`, `MountReady2`, `BoostMax`, `Boost`, and the real `FlightHUD` and `TouchControls`
+  draw from it. Read the console after: a nil plane error there was mine and showed nowhere else.
+- **Do not change a server sentence to make it "new"** (a space on the end broke 15 tests that check the exact words).
+  A screen that waits for an answer watches `MenuAnswer` (a count, then the words; `HangarService:message`).
