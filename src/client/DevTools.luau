@@ -108,6 +108,8 @@ function DevTools.menu(initialCategory)
 	local CATEGORIES = {
 		{ "Match", {
 			{ "Fold cam (a bot folds you)", function() round("devFoldMe") end, close = true },
+			-- The fold cam's weapon card as the buy moment (Alan's pick B, 2026-12-13): folded with a paid gun you don't have.
+			{ "Fold cam, paid gun (Buy now)", function() round("devFoldMe", "paid") end, close = true },
 			-- The fold card (FoldOffer) and its Buy now (Alan 2026-12-13: bots rarely carry a paid part): the nearest bot
 			-- folds you with a paid gun you don't have, and no fold cam, so the desk card shows as after a fold cam-less fold.
 			{ "Fold card (a paid gun folds you)", function()
