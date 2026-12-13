@@ -31,8 +31,11 @@ svg{display:block;overflow:visible}.large{filter:drop-shadow(0px 3px 1px #3e2016
 .tray{display:flex;flex-direction:column;justify-content:space-evenly;gap:12px}
 .layer{border:0;background:transparent;flex:1;max-height:185px;gap:20px;justify-content:flex-start;padding-left:40px}
 .layer h3{font-size:35px}.layer[aria-pressed=true]:before,.layer:hover:before{filter:sepia(0.52) saturate(2.5) drop-shadow(0 4px 3px #43160955)}
+.grid.even{grid-template-columns:repeat(3,1fr)}.even .stamp{right:27px}
+.duo{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;height:975px}
+.duo .big{gap:18px}.duo h2{width:74%;height:86px}.mini{display:flex;align-items:center;gap:62px}
 </style>
-<nav><label>Study <select id="page"><option value="paper">B · Before and after</option><option value="steps">B · Build a badge</option><option value="layered">B · Layered progression</option><option value="compare">Compare shapes</option><option value="contour">A · All ten cutouts</option><option value="round">B · All ten circles</option></select></label>
+<nav><label>Study <select id="page"><option value="fit">Compare backings</option><option value="close">Close-up</option><option value="stack">1 · Round paper progression</option><option value="cut">2 · Raised symbol progression</option><option value="paper">B · Before and after</option><option value="build">Build a raised badge</option><option value="steps">Previous · Build a badge</option><option value="layered">B · Layered progression</option><option value="compare">Compare shapes</option><option value="contour">A · All ten cutouts</option><option value="round">B · All ten circles</option></select></label>
 <label id="pick">Prestige <select id="step"></select></label><label id="pilot">Rank <select id="rank"></select></label>
 <button id="scale">View at 100%</button></nav>
 <main id="board"></main>
@@ -48,7 +51,7 @@ function halo(ref,r){
  return a
 }
 // B keeps the circular paper frame. Its center is a stack of independent cutouts.
-function paperParts(i,j,stage=3){
+function paperParts(i,j,stage,mode){
  const spr=(u,v,w,h,x,y,d,e)=>'<svg style="overflow:hidden" x="'+x+'" y="'+y+'" width="'+d+'" height="'+e+'" viewBox="'+[u,v,w,h].join(' ')+'" preserveAspectRatio="none"><image href="rank-pieces.png" width="1254" height="1254"/></svg>'
  const color=['#116837','#183fb9','#b00932'][i],edge=['#0b4025','#162875','#7d1030'][i]
  const spikes=[5,8,14][i],cy=[177,167,166][i],radius=[102,99,98][i]
@@ -64,12 +67,36 @@ function paperParts(i,j,stage=3){
  let part='<defs>'+grain+'<clipPath id="'+j+'starcut">'+shape+'/></clipPath><clipPath id="'+j+'disc"><circle cx="200" cy="175" r="109"/></clipPath></defs>'
  const paper='<image href="'+path+'shop/ready/item-square.png" x="63" y="38" width="274" height="274" opacity=".67"/>'
  part+=seat+'<g clip-path="url(#'+j+'disc)">'+paper+'<circle cx="200" cy="178" r="109" fill="none" stroke="#77402c" opacity=".23" stroke-width="9"/>'
- if(stage>=1){
+    const dart='<g stroke="#3d231c" stroke-width="4" stroke-linejoin="round"><path d="M200 90 L153 234 L184 229 L200 260 L216 229 L247 234 Z" fill="#d8f88c"/><path d="M200 91 L184 229 L200 260 L216 229 Z" fill="#80b943"/><path d="M200 94 L200 256" fill="none"/><path d="M200 90 L216 229 L247 234 Z" fill="#b7e66c"/></g>'
+ const original=mode==='layered'
+ const motif=i===2?spr(69,4,513,706,130,83,140,185):i===1?
+    (original?spr(620,110,633,492,99,103,202,145):spr(620,110,633,492,108,107,184,137)):
+    (original?dart:'<g transform="translate(200 0) scale(1.24 1) translate(-200 0)">'+dart+'</g>')
+ if(mode!=='layered'){
+   // The entire opening is colored. A round sheet or a die cut carries the motif.
+   const base=['#105332','#193c8b','#861433'][i]
+   const tinted=['#23824c','#2859bf','#bf2044'][i]
+   const bright=['#48ad68','#5789e5','#ef4f65'][i]
+   const ink=['#083824','#14235b','#630c25'][i]
+   const circle=(r,y,c)=>'<circle cx="200" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
+   const tint='<linearGradient id="'+j+'tone" x1=".25" y1="0" x2=".67" y2="1"><stop stop-color="'+bright+'"/><stop offset=".3" stop-color="'+tinted+'"/><stop offset="1" stop-color="'+color+'"/></linearGradient>'
+   part+='<defs>'+tint+'</defs>'+circle(112,175,base)
+   if(stage>=1){
+     if(mode==='stack'){
+        part+=depth(circle(101,177,ink)+circle(100,173,bright)+circle(99,175,'url(#'+j+'tone)'),3)
+     }else{
+        // A soft expansion of the symbol's own silhouette makes the second paper cut.
+        part+='<defs><filter id="'+j+'cutout" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feComponentTransfer><feFuncA type="linear" slope="65" intercept="-4"/></feComponentTransfer></filter><mask id="'+j+'raised" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="70" y="45" width="260" height="260"><g filter="url(#'+j+'cutout)">'+motif+'</g></mask></defs>'
+        const die=(dy,c)=>'<g transform="translate(0 '+dy+')" mask="url(#'+j+'raised)"><rect x="80" y="55" width="240" height="240" fill="'+c+'"/></g>'
+        part+=depth(die(4,ink)+die(-2,bright)+die(0,'url(#'+j+'tone)'),3)
+     }
+   }
+   part+='<rect x="88" y="63" width="224" height="224" filter="url(#'+j+'grain)" opacity=".25"/><g opacity=".05">'+paper+'</g>'
+ }else if(stage>=1){
    part+=depth(cut+' fill="'+edge+'" transform="translate(0 4)"/>'+cut+' fill="'+color+'"/><g clip-path="url(#'+j+'starcut)"><g opacity=".075">'+paper+'</g><rect x="87" y="66" width="226" height="214" filter="url(#'+j+'grain)" opacity=".21"/>'+shape+' fill="none" stroke="#fff1dc" stroke-width="11" opacity=".18"/></g>'+cut+' fill="none"/>',3)
  }
  if(stage>=2){
-    const dart='<g stroke="#3d231c" stroke-width="4" stroke-linejoin="round"><path d="M200 90 L153 234 L184 229 L200 260 L216 229 L247 234 Z" fill="#d8f88c"/><path d="M200 91 L184 229 L200 260 L216 229 Z" fill="#80b943"/><path d="M200 94 L200 256" fill="none"/><path d="M200 90 L216 229 L247 234 Z" fill="#b7e66c"/></g>'
-    part+=depth(i===2?spr(69,4,513,706,130,83,140,185):i===1?spr(620,110,633,492,99,103,202,145):dart,5)
+    part+=depth(motif,5)
  }
  if(stage>=3 && i){
     const leaves=i===2?spr(16,808,250,298,110,190,61,66)+spr(342,808,250,298,229,190,61,66):
@@ -97,7 +124,7 @@ function emblem(i,n,mode,width,stage=4){
  let k=294/size
  defs+='<clipPath id="'+j+'clip"><rect x="0" y="22" width="400" height="306"/></clipPath>'
  layers+='<image clip-path="url(#'+j+'clip)" href="'+file+'.png" x="'+(200-k*cx)+'" y="'+(175-k*cy)+'" width="'+(sw*k)+'" height="'+(sh*k)+'"/>'
- if(mode==='layered') layers+=paperParts(i,j,stage)
+ if(['layered','stack','cut'].includes(mode)) layers+=paperParts(i,j,stage,mode)
  else layers+='<svg x="85" y="60" width="230" height="230" viewBox="'+(i*724)+' 0 724 724" overflow="hidden" style="overflow:hidden"><image href="round-art.png" width="2172" height="724" preserveAspectRatio="none"/></svg>'
  }
  const rows=[[],[[200,329,93,0]],[[155,321,89,-7],[245,321,89,7]],[[118,305,68,-14],[282,305,68,14],[200,333,92,0]],[[84,292,69,-19],[316,292,69,19],[155,327,94,-6],[245,327,94,6]]]
@@ -112,10 +139,21 @@ function emblem(i,n,mode,width,stage=4){
  return s+'<defs>'+defs+'</defs>'+layers+'</svg>'
 }
 function render(){
- const mode=q('page').value,n=+q('step').value,r=+q('rank').value,comp=mode==='compare',paper=mode==='paper',steps=mode==='steps'
- q('pick').hidden=!(comp||paper||steps);q('pilot').hidden=comp||paper
- let html='<header><h1>'+(comp?'Prestige '+n+'  /  '+colors[Math.floor((n-1)/3)]:mode==='layered'?'B   Layered ranks':mode==='round'?'B   Round ranks':'A   Cutout ranks')+'</h1><p>'+(comp?'Two ways to frame the same rank.<br>Small samples show a 24 px rank icon.':'Earn 1, 2, then 3 stars in bronze, silver and gold.<br>Prestige 10 gets a fourth star and a rainbow frame.')+'</p></header>'
- if(paper){
+ const mode=q('page').value,n=+q('step').value,r=+q('rank').value,comp=mode==='compare',paper=mode==='paper',steps=mode==='steps'||mode==='build',parts=mode==='build'?'cut':'layered'
+ const fitStudy=mode==='fit',close=mode==='close'
+ q('pick').hidden=!(comp||paper||steps||fitStudy||close);q('pilot').hidden=comp||paper||fitStudy
+ let html='<header><h1>'+(comp?'Prestige '+n+'  /  '+colors[Math.floor((n-1)/3)]:mode==='stack'?'1   Round paper':mode==='cut'?'2   Raised cutout':mode==='layered'?'B   Layered ranks':mode==='round'?'B   Round ranks':'A   Cutout ranks')+'</h1><p>'+(comp?'Two ways to frame the same rank.<br>Small samples show a 24 px rank icon.':'Earn 1, 2, then 3 stars in bronze, silver and gold.<br>Prestige 10 gets a fourth star and a rainbow frame.')+'</p></header>'
+ if(fitStudy||close){
+    const title=close?ranks[r]+'  /  Prestige '+n:'Paper backings'
+    html='<header><h1>'+title+'</h1><p>'+(close?'The same rank and frame with two new paper backings.':'Prestige '+n+'  /  '+colors[Math.floor((n-1)/3)]+'<br>Small samples show the rank at 24 px.')+'</p></header>'
+    if(close){
+       html+='<div class="duo">'
+       for(const [m,name] of [['stack','1   Round paper'],['cut','2   Raised cutout']]) html+='<div class="card pin big"><h2>'+name+'</h2>'+emblem(r,n,m,646)+'<div class="mini">'+[132,78,42].map(w=>emblem(r,n,m,w)).join('')+'</div></div>'
+    }else{
+       html+='<div class="grid even"><h2>Previous</h2><h2>1   Round paper</h2><h2>2   Raised cutout</h2>'
+       for(const i of [2,1,0])for(const m of ['layered','stack','cut']) html+='<div class="card pin">'+emblem(i,n,m,270)+'<div class="stamp">'+emblem(i,n,m,42)+'24 px</div></div>'
+    }
+ }else if(paper){
  html='<header><h1>Layered paper ranks</h1><p>Prestige '+n+'  /  '+colors[Math.floor((n-1)/3)]+'<br>Small samples show the rank at 24 px.</p></header>'
  html+='<div class="grid"><h2>Original rank</h2><h2>B   Flat backing</h2><h2>B   Layered paper</h2>'
  for(let i of [2,1,0]){
@@ -124,10 +162,11 @@ function render(){
  }
  }else if(steps){
  const stages=r===0?['Paper frame','Green star','Folded dart','Prestige stars']:['Paper frame',r===2?'Red starburst':'Blue starburst',ranks[r],'Laurels','Prestige stars']
- html='<header><h1>'+ranks[r]+'  /  Prestige '+n+'</h1><p>'+(params.has('still')?'From the paper frame to the final row of stars':'Choose a step to see how the paper pieces fit together.')+'</p></header><div class="studio"><div class="card pin big">'+emblem(r,n,'layered',805)+'<h3>Finished badge</h3></div><div class="tray">'
+ if(mode==='build')stages[1]='Raised cutout'
+ html='<header><h1>'+ranks[r]+'  /  Prestige '+n+'</h1><p>'+(params.has('still')?'From the paper frame to the final row of stars':'Choose a step to see how the paper pieces fit together.')+'</p></header><div class="studio"><div class="card pin big">'+emblem(r,n,parts,805)+'<h3>Finished badge</h3></div><div class="tray">'
  for(let k=0;k<stages.length;k++){
    const id=(r===0&&k===3)?4:k
-   html+='<button data-id="'+id+'" class="card layer" aria-pressed="'+(id===4)+'">'+emblem(r,n,'layered',155,id)+'<h3>'+stages[k]+'</h3></button>'
+   html+='<button data-id="'+id+'" class="card layer" aria-pressed="'+(id===4)+'">'+emblem(r,n,parts,155,id)+'<h3>'+stages[k]+'</h3></button>'
  }
  html+='</div>'
  }else if(comp){
@@ -143,12 +182,12 @@ function render(){
  q('board').innerHTML=html+'</div>'
  if(steps) for(const b of document.querySelectorAll('.layer')) b.onclick=()=>{
    for(const other of document.querySelectorAll('.layer'))other.setAttribute('aria-pressed',String(b===other))
-   document.querySelector('.big').innerHTML=emblem(r,n,'layered',805,+b.dataset.id)+'<h3>'+b.querySelector('h3').textContent+'</h3>'
+   document.querySelector('.big').innerHTML=emblem(r,n,parts,805,+b.dataset.id)+'<h3>'+b.querySelector('h3').textContent+'</h3>'
  }
 }
 for(let i=1;i<=10;i++)q('step').add(new Option(i,i))
 ranks.forEach((v,i)=>q('rank').add(new Option(v,i)))
-q('page').value=params.get('mode')||'paper';q('rank').value=params.get('rank')||'2';q('step').value=params.get('tier')||'10'
+q('page').value=params.get('mode')||'fit';q('rank').value=params.get('rank')||'2';q('step').value=params.get('tier')||'10'
 let fit=true;function resize(){q('board').style.zoom=fit?Math.min(1,innerWidth/1500):1}
 q('scale').onclick=()=>{fit=!fit;q('scale').textContent=fit?'View at 100%':'Fit to window';resize()}
 if(params.has('still'))document.querySelector('nav').style.display='none'
