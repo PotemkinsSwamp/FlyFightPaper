@@ -29,8 +29,7 @@
   `badge-a-piece2.png` red paper); the game lays the red on the white with an even rim, each with its own soft shadow,
   then the words (`.planning/chest-pitch/badge-a-layered-vs-concept.jpg`); on each card's top-right corner, tilted right, wobbling, with a soft shadow; the words in white with a dark edge; the chest's name, stock line
   and picture moved down so nothing is covered (`.planning/chest-pitch/badge-a-in-play.jpg`). The trial looks and their
-  Dev row are gone. The picture is a Studio-only stand-in (`UIAssets.shop.chestBadge`, `rbxasset://`): **it must be
-  uploaded before any publish** (his go).
+  Dev row are gone. The two layers are Studio-only stand-ins (`UIAssets.shop.chestBadgeBack/Red`, `rbxasset://`): **they must be uploaded before any publish** (his go).
 
 ## Why
 His point (2026-12-13): a Paper chest at 36 R$ beside a Common skin at 40 R$ ("just to buy them and choose which one")
