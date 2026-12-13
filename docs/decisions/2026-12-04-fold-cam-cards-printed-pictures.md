@@ -64,4 +64,6 @@ pictures and photographs of the game cost a lot of work for nothing the player n
   to the fold cam ("a friction point for a buyer's moment"). Now each card that isn't yours gets **Find in Hangar**
   (today's Hangar trip, where the chests are) and **Buy now** (Robux: Roblox's own purchase box over the fold cam),
   "so you can click cancel on any one of those and then go to the other one". Counted from the start (seen, each
-  button tapped, bought). Not built yet.
+  button tapped, bought). Built 2026-12-13: yellow Find in Hangar and green Buy now side by side along the card's
+  bottom. My call, his to reverse: a look not sold for Robux (a trail that comes with its skin, a beta capsule skin)
+  shows Find in Hangar only, where the Hangar explains how to get it; Buy now says no price (Roblox's box shows it).

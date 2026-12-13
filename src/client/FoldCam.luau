@@ -19,6 +19,7 @@ local Customize = require(script.Parent.HangarCustomize)
 local Opening = require(script.Parent.ChestOpening) -- (the printed cards' sheets)
 local Assets = require(Root.Shared.UIAssets)
 local Looks = require(Root.Shared.LooksRules)
+local Prices = require(Root.Shared.RobuxPrices)
 local Ranks = require(Root.Shared.Ranks)
 local ScreenFit = require(script.Parent.ScreenFit)
 local Audio = require(script.Parent.Audio)
@@ -51,15 +52,20 @@ local LEAD = math.rad(4) -- the folder sits this far off the middle of the pictu
 -- the name, then "Tap to refold" on a paper that darkens from light to deep green over the wait before you may refold
 -- (a reload: no numbers, the colour counts it; deeper than the Buy's green, which means "buy"). The skin's and trail's
 -- cards are printed with a picture of the look, their words on two small plates
--- (docs/decisions/2026-12-04-fold-cam-cards-printed-pictures.md). Each card has a small Buy strip over its bottom-right
--- corner (or a plate saying it is yours) that takes you to the Hangar on that thing; the card's words stay clear of it.
+-- (docs/decisions/2026-12-04-fold-cam-cards-printed-pictures.md). A skin or trail that isn't yours has two buttons
+-- along its card's bottom, Find in Hangar and Buy now (`lookCard`); yours, or the weapon's card when it isn't selling,
+-- a plate over the bottom-right corner saying so. The card's words stay clear of them.
 local BOX_AT, POP = 0.15, 0.25 -- seconds after the camera arrives; its pop-in
 local SIDE, MIDDLE = Vector2.new(350, 192), Vector2.new(420, 192) -- the cards' sizes
 local ROW_GAP, COL_GAP, COL_X = 24, 30, 24 -- the gaps between cards in the row and the column; the column's gap from the left edge
 local ROW = Vector2.new(SIDE.X * 2 + MIDDLE.X + ROW_GAP * 2, MIDDLE.Y)
 local COLUMN = Vector2.new(MIDDLE.X, MIDDLE.Y * 3 + COL_GAP * 2)
-local BUY = Vector2.new(220, 55) -- the Buy strip (its own shape, never stretched), over a card's corner
-local OUT = Vector2.new(16, 18) -- how far it sticks out past the card's right and bottom edges
+local BUY = Vector2.new(220, 55) -- the plate saying it is yours, over a card's corner
+local OUT = Vector2.new(16, 18) -- how far it and the buttons stick out past the card's right and bottom edges
+-- The two buttons: Find in Hangar's width, Buy now's, their height, the gap between them, their letters. Each strip at
+-- its own picture's shape (yellow 539 x 140, green 499 x 125: never cut or stretched); the words fill ROOM of its width
+-- (its pins sit in the top corners).
+local HANGAR_W, BUYNOW_W, PAIR_H, PAIR_GAP, PAIR_SIZE, ROOM = 177, 184, 46, 6, 36, 0.84
 local BOX_W, BOX_H = 700, 166 -- name and "Tap to refold"
 local WHO, AGAIN = 0, 68 -- their tops
 local WAITING, READY = Color3.fromRGB(214, 240, 206), Color3.fromRGB(34, 96, 52)
@@ -82,6 +88,7 @@ local KIND, NAME, SMALL, EDGE = { 16, 150, 30 }, { 100, 262, 40 }, 33, 44 -- top
 local GROW, TURN, SELL_H, RISE = 1.3, -3, 210, 56 -- its scale, tilt, height; how much higher
 local STICKER = { 119.5, 11.7, 270, 80, -12 } -- the sticker's middle, size and tilt
 local OVER, UNDER, INSET = 60, 20, 24 -- on a phone: room kept for the sticker above the card, the strip below it, its tip at the left
+local SPREAD = 48 -- on a computer the side cards move this much apart while it sells, their buttons clear of it
 
 local FoldCam = {}
 local planes = workspace:WaitForChild("Planes")
@@ -133,11 +140,16 @@ function FoldCam.start(getPlane)
 		return label
 	end
 	local name = floating("Name", "", WHO, 62, 56, YELLOW)
+	-- White words with the dark edge filling a paper (a plate or a button), centred.
+	local function on(paper, key, text, w, h, size)
+		local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(paper, key, text, 0, 0, w, h, size)))
+		label.Size, label.TextColor3, label.TextXAlignment = UDim2.fromScale(1, 1), WHITE, Enum.TextXAlignment.Center
+		return label
+	end
 	local AGAIN_W = 340
 	local againPaper = PaperUI.image(box, "RefoldPaper", Assets.hangarShelf.statLabel, (BOX_W - AGAIN_W) / 2, AGAIN, AGAIN_W, AGAIN_W / PLATE)
 	againPaper.ScaleType = Enum.ScaleType.Stretch -- (sized to its own shape)
-	local again = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(againPaper, "Refold", "Tap to refold", 0, 0, AGAIN_W, AGAIN_W / PLATE, 44)))
-	again.Size, again.TextColor3, again.TextXAlignment = UDim2.fromScale(1, 1), WHITE, Enum.TextXAlignment.Center
+	local again = on(againPaper, "Refold", "Tap to refold", AGAIN_W, AGAIN_W / PLATE, 44)
 	-- One rarity card: a line saying what it is, the thing's name under it as big as fits (the binder's cards scale
 	-- their names the same way), its words ending above the Buy strip and centred in the room left (Alan 2026-12-04:
 	-- nothing ever covers the words; they shrink instead). `left`: room kept for a picture. Returns card and name.
@@ -161,9 +173,7 @@ function FoldCam.start(getPlane)
 		local function plate(name, text, y, w, size, turn)
 			local strip = PaperUI.image(paper, name, Assets.hangarShelf.statLabel, (SIDE.X - w) / 2, y, w, w / PLATE, turn)
 			strip.ImageColor3, strip.ScaleType = BROWN, Enum.ScaleType.Stretch
-			local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(strip, "Words", text, 0, 0, w, w / PLATE, size)))
-			label.Size, label.TextColor3, label.TextXAlignment = UDim2.fromScale(1, 1), WHITE, Enum.TextXAlignment.Center
-			return strip, label
+			return strip, on(strip, "Words", text, w, w / PLATE, size)
 		end
 		plate("Kind", what, KIND[1], KIND[2], KIND[3], 1.5 * lean)
 		local strip, label = plate("Name", "", NAME[1] - NAME[2] / PLATE / 2, NAME[2], NAME[3], -1.2 * lean)
@@ -197,7 +207,8 @@ function FoldCam.start(getPlane)
 	local rest = {} -- each card's place (`place`); the buy moment moves the cards from there
 	-- A row at the bottom (a computer) or a column at the left (a phone).
 	local function place(phone)
-		local at = { 0, SIDE.X + ROW_GAP, SIDE.X + MIDDLE.X + ROW_GAP * 2 }
+		local apart = selling and SPREAD or 0
+		local at = { -apart, SIDE.X + ROW_GAP, SIDE.X + MIDDLE.X + ROW_GAP * 2 + apart }
 		local y = 0 -- (the column: down from the top, room kept round a selling card)
 		for k, paper in { skinCard, gunCard, trailCard } do
 			local sells = k == 2 and selling
@@ -216,29 +227,59 @@ function FoldCam.start(getPlane)
 		column.Size = if phone then UDim2.fromOffset(COLUMN.X, y - COL_GAP) else UDim2.fromOffset(ROW.X, ROW.Y)
 		column.AnchorPoint = phone and Vector2.new(0, 0.5) or Vector2.new(0.5, 1)
 	end
-	-- A card's Buy, a small strip over its bottom-right corner: it asks for your desk, ends the fold cam and opens the
-	-- Hangar's Customize on that thing (`slot`, `id`), where you buy it and can put it on; Back there brings you straight
-	-- back to the game (Alan 2026-12-04). Yours already (or free gear that comes with its level): a plate says so.
-	local function buy(paper, slot, id, say)
+	-- A plate over a card's bottom-right corner: "Yours", "Soon" (a trail coming with a skin not out yet), or "Level N"
+	-- for free gear that comes with its level.
+	local function plate(paper, say)
 		local size = paper.Size
-		local x, y = size.X.Offset - BUY.X + OUT.X, size.Y.Offset - BUY.Y + OUT.Y
-		local strip
-		if say then
-			strip = PaperUI.image(paper, "Have", Assets.hangarShelf.statLabel, x, y - 8, BUY.X, BUY.X / PLATE, -2)
-			strip.ImageColor3, strip.ScaleType = BROWN, Enum.ScaleType.Stretch
-		else
-			strip = PaperUI.button(paper, "Buy", Assets.mainmenu.strip.green, "", x, y, BUY.X, BUY.Y, -2, function()
-				Root.FlightAction:FireServer("refold") -- (the desk comes after the usual wait; the Hangar is open on the way)
-				stop()
-				require(script.Parent.MenuController).show("hangar", true, "customize", slot, id)
-			end, 40)
-		end
-		local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(strip, "Words", say or "Buy", 0, 0, BUY.X, BUY.Y, 40)))
-		label.Size, label.TextColor3, label.TextXAlignment = UDim2.fromScale(1, 1), WHITE, Enum.TextXAlignment.Center
+		local strip = PaperUI.image(paper, "Have", Assets.hangarShelf.statLabel, size.X.Offset - BUY.X + OUT.X, size.Y.Offset - BUY.Y + OUT.Y - 8, BUY.X, BUY.X / PLATE, -2)
+		strip.ImageColor3, strip.ScaleType = BROWN, Enum.ScaleType.Stretch
+		on(strip, "Words", say, BUY.X, BUY.Y, 40)
 		table.insert(made, strip)
+		return strip
 	end
 	local owned, profile = {}, nil
-	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(view) profile = view; owned = view.ownership or owned end)
+	local onCard, showing = {}, {} -- each look card's plate or buttons, and the look it shows
+	-- What was sent to Roblox's purchase box from here: id -> its count's name (`bought` when it arrives).
+	-- ponytail: a box cancelled here and the same thing bought later elsewhere in the session counts here too; clear
+	-- `asked` on Roblox's purchase-finished signal if the dashboard shows that matters.
+	local asked = {}
+	-- A skin's or trail's card (Alan 2026-12-13): yours, a plate; not yours, two buttons along its bottom. Find in Hangar
+	-- asks for your desk, ends the fold cam and opens the Hangar's Customize on that look, where Back brings you straight
+	-- back to the game (Alan 2026-12-04). Buy now opens Roblox's purchase box over the fold cam, so a cancel on either
+	-- leaves the other ("you can click cancel on any one of those and then go to the other one"). A look not sold for
+	-- Robux (a trail that comes with its skin, a beta capsule skin) has Find in Hangar only: the Hangar says how to get it.
+	-- Counted from the start (Report.offer "fold skin" / "fold trail"): seen, each button, bought.
+	local function lookCard(paper, item)
+		for _, thing in onCard[paper] or {} do thing:Destroy() end
+		onCard[paper], showing[paper] = {}, item
+		if Looks.owns(profile, item.id) or item.pendingSkin then
+			table.insert(onCard[paper], plate(paper, item.pendingSkin and "Soon" or "Yours"))
+			return
+		end
+		local count = "fold " .. item.kind
+		Report.offer(count, "seen")
+		local function strip(key, art, text, x, w, turn, press)
+			local button = PaperUI.button(paper, key, art, "", x, SIDE.Y - PAIR_H + OUT.Y, w, PAIR_H, turn, press)
+			PaperUI.fitWords(on(button, "Words", text, w, PAIR_H, PAIR_SIZE), w * ROOM)
+			table.insert(onCard[paper], button)
+			table.insert(made, button)
+		end
+		-- (on its outer side: the skin's at its left, the trail's at its right, away from the weapon's card)
+		local left = if paper == skinCard then -OUT.X else SIDE.X + OUT.X - BUYNOW_W - PAIR_GAP - HANGAR_W
+		strip("FindInHangar", Assets.mainmenu.strip.yellow, "Find in Hangar", left, HANGAR_W, -2, function()
+			Report.offer(count, "find in hangar")
+			Root.FlightAction:FireServer("refold") -- (the desk comes after the usual wait; the Hangar is open on the way)
+			stop()
+			require(script.Parent.MenuController).show("hangar", true, "customize", item.kind, item.id)
+		end)
+		if item.robux and (item.kind == "skin" or item.sold) then
+			strip("BuyNow", Assets.mainmenu.strip.green, "Buy now", left + HANGAR_W + PAIR_GAP, BUYNOW_W, 2, function()
+				Report.offer(count, "buy now")
+				asked[item.id] = count
+				Root.RoundAction:FireServer(profile and profile.mock == true and Prices.buyAction or "buyProduct", "look_" .. item.id)
+			end)
+		end
+	end
 	-- Fills the box for a showing: `who` = name, level, prestige; `weapon` = the Catalog id of the part that folded you.
 	local function fill(folder, who, weapon)
 		for _, thing in made do thing:Destroy() end
@@ -255,7 +296,8 @@ function FoldCam.start(getPlane)
 			paper.ImageRectSize = sheet and cell or Vector2.zero
 			paper.ImageRectOffset = sheet and offset or Vector2.zero
 			look[2](item and item.name or look[4])
-			if item then buy(paper, look[3]:lower(), item.id, Looks.owns(profile, item.id) and "Yours" or item.pendingSkin and "Soon" or nil) end
+			onCard[paper], showing[paper] = nil, nil
+			if item then lookCard(paper, item) end
 		end
 		local item
 		for _, each in Unlock.items(0, 999) do if each.part.id == weapon then item = each end end
@@ -273,17 +315,19 @@ function FoldCam.start(getPlane)
 		turn(0.6, nil, nil, 0.92) -- (a steady three-quarter look, filling its space)
 		table.insert(made, frame)
 		if not selling then
-			buy(gunCard, "weapons", part.id, (owned[part.id] or item.free and level >= part.min_level) and "Yours" or item.free and "Level " .. part.min_level or nil)
+			plate(gunCard, (owned[part.id] or level >= part.min_level) and "Yours" or "Level " .. part.min_level) -- (owned, or free gear)
 			return
 		end
 		Report.offer("fold card", "seen") -- (the fold offer, now on the fold cam: the same count)
 		local strip = PaperUI.button(gunCard, "BuyNow", Assets.mainmenu.strip.green, "", 60, 152, 300, 75, 2, function()
 			Report.offer("fold card", "tapped")
-			require(script.Parent.PartBuyNote).show(part, function() Root.RoundAction:FireServer("buyProduct", "part_" .. part.id) end)
+			require(script.Parent.PartBuyNote).show(part, function()
+				asked[part.id] = "fold card"
+				Root.RoundAction:FireServer("buyProduct", "part_" .. part.id)
+			end)
 		end, 50)
 		-- (its own shape, 4 to 1: wider, as in the picture, stretched its paper and blurred it; Alan 2026-12-13)
-		local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(strip, "Words", "Buy now", 0, 0, 300, 75, 58)))
-		label.Size, label.TextColor3, label.TextXAlignment = UDim2.fromScale(1, 1), WHITE, Enum.TextXAlignment.Center
+		on(strip, "Words", "Buy now", 300, 75, 58)
 		-- The sticker: the chest badge's two paper layers (white die-cut backing, red paper on it), each with its own soft
 		-- shadow, then the words; it turns as one. Flatter than the chest badge's (one line of words, as in the picture).
 		local s = STICKER
@@ -375,6 +419,16 @@ function FoldCam.start(getPlane)
 		gui.Enabled = false
 		shot = nil
 	end
+	-- Your profile, and what you own. A buy started here that has arrived is counted, and a card showing it says Yours.
+	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(view)
+		profile, owned = view, view.ownership or owned
+		local got = false
+		for id, count in asked do
+			if owned[id] or Looks.owns(view, id) then asked[id], got = nil, true; Report.offer(count, "bought") end
+		end
+		if not (got and shot) then return end
+		for paper, item in showing do if Looks.owns(view, item.id) then lookCard(paper, item) end end
+	end)
 	-- "Tap to refold": asks the server for the desk (it never comes sooner than the usual wait; an early ask is remembered).
 	local flight = Root:WaitForChild("FlightAction")
 	local function refold() flight:FireServer("refold") end
@@ -496,7 +550,7 @@ function FoldCam.start(getPlane)
 		local phone = ScreenFit.kind() == "phone"
 		local grow = outBack((ride - BOX_AT) / POP)
 		pop.Scale = math.min(view.Y / 1080, view.X / 1400) * grow
-		popCards.Scale = (if phone then pop.Scale else math.min(view.Y / 1080, view.X / (ROW.X + 40)) * grow)
+		popCards.Scale = (if phone then pop.Scale else math.min(view.Y / 1080, view.X / (ROW.X + 40 + (selling and SPREAD * 2 or 0))) * grow)
 		if phone ~= shot.phone then shot.phone = phone; place(phone) end
 		-- (a computer: the row sits just over the name and "Tap to refold", clear of its Buy strips; Alan 2026-12-04 tried
 		-- them swapped and kept this: the cards stay where the eye already is)
