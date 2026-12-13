@@ -159,6 +159,27 @@ function LooksRules.chestItems(id)
 	end
 	return list
 end
+-- A chance as the largest "k in n" (n up to 5) not above it, so it never promises more than is true; 100 is "Always".
+function LooksRules.chanceWords(percent)
+	if percent >= 100 then return "Always" end
+	local words, value = nil, 0
+	for n = 2, 5 do
+		for k = 1, n - 1 do
+			if k / n * 100 <= percent + 1e-9 and k / n > value then words, value = k .. " in " .. n, k / n end
+		end
+	end
+	return words
+end
+-- What a chest's card says it might give (Alan 2026-12-13: "1 in 5 chance to get a rare ... worth 199 Robux", so a chest
+-- reads as worth it beside the skin bought outright): its most valuable prize with at least a 1-in-5 chance. Returns the
+-- chance's words and one item of that tier (the tier's Robux price is on it), or nil.
+function LooksRules.chestPitch(id)
+	local odds, best = LooksRules.chestOdds(id), nil
+	for _, item in LooksRules.chestItems(id) do
+		if odds[item.tier] >= 20 and (not best or item.robux > best.robux) then best = item end
+	end
+	return best and LooksRules.chanceWords(odds[best.tier]), best
+end
 function LooksRules.duplicateRefund(id)
 	local item = assert(LooksRules.item(id))
 	return math.floor(item.paper * config.duplicate_refund_percent / 100)

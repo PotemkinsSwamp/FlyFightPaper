@@ -184,3 +184,4 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - 2026-12-12: [Before the beta: respawn, balance, content, and what comes off the list](2026-12-12-before-the-beta-rulings.md)
 - 2026-12-12: [Bots fight back; they run only when hurt](2026-12-12-bots-fight-back.md)
 - 2026-12-13: [The refold you can watch: every change at the desk folds, and how it should look](2026-12-13-refold-you-can-watch.md)
+- 2026-12-13: [Chests show their best prize and what it is worth](2026-12-13-chests-show-their-best-prize.md)

@@ -26,6 +26,16 @@ function Chests.purchaseLabel(profile, key, previewPrice)
 	return nil
 end
 
+-- What the chest might give, at Roblox's price for this player (LooksRules.chestPitch; Alan 2026-12-13):
+-- "1 in 5: a Rare skin (199 R$)", or on two lines "1 in 5: a Rare skin" / "worth 199 R$".
+function Chests.pitch(chest, twoLines)
+	local words, item = Looks.chestPitch(chest.id)
+	if not words then return nil end
+	local price = PaperUI.commas(Prices.robux("look_" .. item.id, item.robux)) .. " R$"
+	local prize = string.format(words == "Always" and "%s a %s %s" or "%s: a %s %s", words, TIER_NAMES[item.tier], chest.family)
+	return twoLines and prize .. "\nworth " .. price or prize .. " (" .. price .. ")"
+end
+
 function Chests.baseName(chest)
 	return (chest.name:gsub(" Treasure Chest$", ""))
 end
@@ -262,7 +272,8 @@ local function oddsPage(ctx, sheet)
 	end
 	columns(sheet, "Heading", listX, 332, familyName(selected), "Chance", "If duplicate", "Collection", true)
 	local list = ui.instance(sheet, "PossibleSkins", "ScrollingFrame")
-	local listHeight = (costsPaper or robux) and 371 or 471
+	local pitch = robux and not starter and Chests.pitch(selected)
+	local listHeight = pitch and 281 or (costsPaper or robux) and 371 or 471 -- (the pitch's slip takes the list's foot)
 	list.Position, list.Size = UDim2.fromOffset(listX, 394), UDim2.fromOffset(listWidth, listHeight)
 	list.BackgroundTransparency, list.BorderSizePixel = 1, 0
 	list.ScrollBarImageColor3, list.ScrollBarThickness = PaperUI.INK, 13
@@ -290,6 +301,16 @@ local function oddsPage(ctx, sheet)
 		list.CanvasPosition = Vector2.zero
 	end
 	center(ui.words(sheet, "Rounding", "Item chances are rounded to four decimal places.", 208, 402 + listHeight, 1277, 48, 30))
+	if pitch then
+		-- What it might give (Alan 2026-12-13), on a pinned notebook slip over Buy with Robux, as the shop card's sticker.
+		local shade = ui.image(sheet, "PitchShadow", Assets.hud.slip, 344, 746, 1000, 80)
+		shade.ScaleType, shade.ImageColor3, shade.ImageTransparency = Enum.ScaleType.Stretch, Color3.new(0, 0, 0), 0.8
+		local slip = ui.image(sheet, "Pitch", Assets.hud.slip, 340, 740, 1000, 80)
+		slip.ScaleType, slip.Rotation = Enum.ScaleType.Stretch, -0.6
+		ui.image(slip, "Pin", Assets.hud.pinRed, 16, -12, 46, 46)
+		local words = center(PaperUI.loud(ui.words(slip, "Words", pitch, 100, 8, 860, 64, 48))) -- right of the holes and red line
+		PaperUI.fitWords(words, 860)
+	end
 	if costsPaper then
 		local busy = panel.expected ~= nil
 		local allowed = ctx.profile.chests ~= nil and balance >= selected.cost and (not busy or panel.retry)

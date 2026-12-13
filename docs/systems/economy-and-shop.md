@@ -5,7 +5,7 @@ You earn **Paper** (money) and **XP** (levels) from points in every match. Paper
 
 ## Classroom treasure chests
 
-The **Chests** tab in the Shop sells four Skin chests and four Trail chests. Tap a chest to inspect its possible prizes. Rarity dividers show the total chance of each tier. Each prize has its own chance, duplicate refund and collection status. The brown Paper price and green Robux button open separate confirmation pages. You can also reach these choices through Customize in the Hangar. Each opening draws one prize. A Mythical skin also grants its matching trail.
+The **Chests** tab in the Shop sells four Skin chests and four Trail chests. Each card's blue sticker, and a slip over Buy with Robux, names its best prize with at least a 1-in-5 chance and its Robux price ([decision](../decisions/2026-12-13-chests-show-their-best-prize.md)). Tap a chest to inspect its possible prizes. Rarity dividers show the total chance of each tier. Each prize has its own chance, duplicate refund and collection status. The brown Paper price and green Robux button open separate confirmation pages. You can also reach these choices through Customize in the Hangar. Each opening draws one prize. A Mythical skin also grants its matching trail.
 
 **An exact skin or trail is Robux only** ([decision](../decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md)):
 trying on one you don't own in Customize shows a yellow **Find in chests** button (the Paper route), a green Robux button

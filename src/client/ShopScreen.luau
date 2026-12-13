@@ -514,6 +514,7 @@ function ShopScreen.new(playerGui, api)
 	local function selectChest(chest, page)
 		if lastProfile then Chests.show(chestCtx, nil, chest.family, chest.id, page, page == "starter" and Prices.robux("starter_pack", STARTER.price) or nil) end
 	end
+	local STICK = 70 -- room over each row of chest cards for their value stickers
 	local function chestSection(y)
 		heading(y, "TREASURE CHESTS")
 		y += 60
@@ -525,7 +526,7 @@ function ShopScreen.new(playerGui, api)
 			local n = 0
 			for _, chest in Looks.config().chests do
 				if chest.family ~= family then continue end
-				local x, top = 51 + (n % 2) * 597, y + math.floor(n / 2) * 292
+				local x, top = 51 + (n % 2) * 597, y + STICK + math.floor(n / 2) * (292 + STICK)
 				local card = pic(content, "Chest_" .. chest.id, Art.itemSquare, x, top, x + 574, top + 271)
 				local details = press(card, "Details", "", 22, 12, 552, 136, function() selectChest(chest) end)
 				ChestOpening.picture(pic(details, "ChestPicture", Assets.hangarShelf.chestAtlas, 16, 3, 178, 119), chest)
@@ -546,6 +547,16 @@ function ShopScreen.new(playerGui, api)
 					if robuxLabel then
 						buy(card, "BuyRobux", 335, 165, 529, 250, Prices.robux("chest_" .. chest.id, chest.robux), 38,
 							function() selectChest(chest, "robux") end, nil, true)
+						-- What it might give and what that is worth (Alan 2026-12-13), so the chest reads as worth it beside
+						-- the skin bought outright: a value sticker over the card's corner, as the Paper packs' stickers.
+						-- Taller than the packs' (two lines), the words well inside its visible blue, white with a dark edge
+						-- (ink on this blue is under 4.5:1).
+						local pitch = Chests.pitch(chest, true)
+						if pitch then
+							local tag = pic(card, "Sticker", Art.stickerWhite, 226, -STICK - 14, 590, 26, 3)
+							tag.ZIndex, tag.ImageColor3 = 3, Color3.fromRGB(40, 110, 240) -- the value stickers' blue
+							say(tag, "Words", pitch, 34, 33, 330, 92, 32, { color = WHITE, loud = true }).ZIndex = 3
+						end
 					end
 				else
 					local earn = press(card, "HowToEarn", Art.labelDark, 73, 165, 501, 250, function() selectChest(chest, "progress") end)
@@ -553,7 +564,7 @@ function ShopScreen.new(playerGui, api)
 				end
 				n += 1
 			end
-			y += math.ceil(n / 2) * 292 + 12
+			y += STICK + math.ceil(n / 2) * (292 + STICK) + 12
 		end
 		return y + 16
 	end

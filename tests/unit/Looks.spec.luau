@@ -63,6 +63,16 @@ function Spec.run()
 		assert(#pool == 27)
 		for _, item in pool do assert(item.kind == "trail" and item.tier ~= "mythical") end
 	end)
+	test("each chest's pitch names its best prize with a 1-in-5 chance, never rounding the chance up", function()
+		local want = { paper = "1 in 5 rare 199", sticker = "2 in 5 rare 199", blue_ribbon = "1 in 4 legendary 599",
+			golden_star = "1 in 5 mythical 999", trail_paper = "1 in 5 rare 149", trail_sticker = "2 in 5 rare 149",
+			trail_blue_ribbon = "1 in 4 legendary 449", trail_golden_star = "Always legendary 449" }
+		for id, line in want do
+			local words, item = Looks.chestPitch(id)
+			assert(words .. " " .. item.tier .. " " .. item.robux == line, id .. ": " .. tostring(words))
+		end
+		assert(Looks.chanceWords(28) == "1 in 4" and Looks.chanceWords(66) == "3 in 5" and Looks.chanceWords(19.99) == nil)
+	end)
 	test("each skin can occupy its tier slot and copies have the advertised Paper value", function()
 		local chest = Looks.chest("golden_star")
 		local odds, counts = Looks.chestOdds(chest.id)
