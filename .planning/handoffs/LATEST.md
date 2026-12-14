@@ -6,11 +6,11 @@
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-14-0150-beta-lane-bright-look-phone-writing-next.md)
+[Current beta handoff](handoff-2026-12-14-0225-beta-lane-phone-screens-next.md)
 
-START HERE: The bright match look is done and published by Alan ("Good now"); the Gift Calendar's floating words and the failed sound preloads are fixed. Next, his order: phone writing (all four), skins load last or when opened, remove the four Creator Store models, then research phone aim assist like Wings Fight's (a strong guide, never a lock-on). Holds: uploads, place saves, publish, the shop, taking the screen while he is at the PC.
+START HERE: Phone writing grown to the skin names' size, skins warm up last, the aim guide's note written (waits for Alan's OK), four Creator Store models removed but not saved. Next, his order: phone screens first (the desk's loadout and preset names, no overlap on phones, Settings as a booklet), then the aim guide, the pellet tracers behind the plane and no game sounds at the menu. Holds: uploads, place saves, publish, the shop, taking the screen while he is at the PC.
 
-Previous: [handoff-2026-12-14-0055-beta-lane-shine-saved-mobile-check-next.md](handoff-2026-12-14-0055-beta-lane-shine-saved-mobile-check-next.md)
+Previous: [handoff-2026-12-14-0150-beta-lane-bright-look-phone-writing-next.md](handoff-2026-12-14-0150-beta-lane-bright-look-phone-writing-next.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 

@@ -2348,3 +2348,15 @@ Back to [HOME](../HOME.md)
   press Cancel: Alan checks anything that needs the box closed.
 - **`git add <path>` after `git rm <path>` fails the WHOLE add** (pathspec did not match): the next commit then holds
   only the deletion. Leave removed files out of the later `git add` list.
+- **Measuring phone writing (2026-12-14).** Size in points = `TextSize` x every `UIScale` above the label; for a
+  `TextScaled` label read `TextBounds.Y` instead (its `TextSize` is ignored). The first phone check used `TextSize` only
+  and missed the desk's loadout names at 6 points. Device Simulator: set `SetScalingModeAsync(ActualResolution)` from
+  the Client or the capture comes back 627 wide; put it back to `ScaleToPhysicalSize` after.
+- **Kalam's bold weight steps down under TextSize 40 (`PaperUI.crayon`'s heavy stroke: 0.03 at 40+, 0.018 below).**
+  A loud word that `fitWords` shrinks under 40 draws lighter than its neighbours (Emotes' "Camera Flick" on a phone):
+  give a row of names one size, the longest's.
+- **Two `TextSize` listeners on one `UIStroke`:** `PaperUI.ink` already makes its stroke follow `TextSize` (thin); a
+  screen that sets its own thickness on the same signal loses the race (the Gift Calendar's white words lost their
+  dark edge on a phone). Set yours in `task.defer`.
+- **Studio's pane at 2177x812: the Emotes page's X sits under Roblox's top bar** (centre y -2), so the tool's clicks
+  can't reach it; leave that page by stopping Play.

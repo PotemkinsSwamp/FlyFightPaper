@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-14 Phone check two: tiny desk names, overlap, Settings off its paper, pellet tracers, menu sounds](2026-12-14-phone-check-two.md)
 - [2026-12-14 Phone check; the match look as bright as the old one, whites toned down ("Good now")](2026-12-14-phone-check-and-bright-look.md)
 - [2026-12-14 Shine and the desk hangars look good; a filter on the phone; slow loads on low-storage phones](2026-12-14-shine-hangars-and-phone.md)
 - [2026-12-13 The match look's first flight: flat; all in on realistic graphics next](2026-12-13-match-look-first-flight.md)

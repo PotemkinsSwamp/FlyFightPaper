@@ -17,6 +17,9 @@ From his own phone, the same evening (after the phone writing change: [first dec
 - **Before the beta:** at the main menu the game's sounds (shooting and the rest) must not be heard: "I'm in the
   menu, not the game."
 
+- **Order (his ruling, same evening):** phone screens first (the desk's names, no overlap, Settings), then the
+  [phone aim guide](../plan/PHONE-AIM-GUIDE-PLAN.md) and the two fixes above.
+
 ## Why
 Phones are where the beta's players are; a screen must fit and read on them, and the menu should feel apart from the
 match.
