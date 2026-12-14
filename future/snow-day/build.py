@@ -1,6 +1,6 @@
 """Bake a removable winter finish for the local Classroom City rehearsal."""
 from pathlib import Path
-from math import sin, cos, pi, hypot
+from math import sin, cos, pi, hypot, sqrt
 import base64
 import struct
 import xml.etree.ElementTree as ET
@@ -184,63 +184,105 @@ def frozen(s):
             vein(s,[(.98,.03),(.84,.12),(.73,.08),(.67,.20),(.36+.04*j,.22)],.018,p)
             vein(s,[(.73,.08),(.71,-.03),(.62,-.11)],.012,p)
 
+def frost_patch(q):
+    return q*pi/2+[.295,1.29,.23,.32][q]
+
 def park(s):
-    # The ring path spans radii 53.3 to 58.3. Benches sit at 63, bushes 81.
-    for quadrant in range(4):
+    # Keep a ploughed edge on each spoke and on the 5-stud ring walk.
+    # The inner and outer banks are continuous across each lawn. The outer
+    # skirt runs toward the street, stopping short of the surrounding lots.
+    profile=[(0,-.2,0),(.013,.33,1),(.045,.75,2),(.11,1,4),(.24,.91,3),
+             (.40,.86,3),(.57,.9,3),(.74,.95,4),(.90,1,4),(.96,.74,3),
+             (.988,.32,1),(1,-.2,0)]
+    for q in range(4):
         for outer in (False,True):
-            rows=[[] for _ in range(9)]
-            # Different windswept ends on each quarter, leaving snow-free
-            # room for the translucent ice. Never bridge a path.
-            left,right=[(.42,1.40),(.16,1.16),(.26,1.45),(.46,1.32)][quadrant]
-            if outer: left,right=[(.08,1.46),(.19,1.49),(.094,1.19),(.38,1.47)][quadrant]
-            for i in range(27):
-                t=i/26
-                angle=quadrant*pi/2+left+(right-left)*t
-                phase=quadrant*3.9+outer
-                nib=sin(15*t+phase)+.42*cos(34*t+phase)+.22*sin(58*t)
-                fall=max(.0,sin(pi*t))**.32
-                # Cut around each bench and keep drift crests off tree trunks.
+            rows=[[] for _ in profile]
+            samples=46 if outer else 32
+            for k in range(samples+1):
+                t=k/samples
+                u=t*pi/2
                 if outer:
-                    side=abs(angle-quadrant*pi/2-pi/4)
-                    near=60+10*max(0,1-max(0,side-.115)*7) if quadrant!=3 else 60
+                    # Ease outward around the back of each bench.
+                    gap=max(0,abs(u-pi/4)-.055)
+                    near=58.65+(11.35*max(0,1-(gap/.103)**2)**2 if q!=3 else 0)
+                    far=[101,94,91,93][q]+[15,15,12,17][q]*sin(2*u)**2
+                    far+=1.48*sin(u*13+q)+.78*sin(27*u)
+                    if q==0:far-=6*t**2
+                    if q==1:
+                        # Southern pavement and the pencil-case bridge footprint.
+                        far-=6*(1-t)**2+4.3*max(0,1-abs(t-.34)*4)
+                        far=min(far,91+25*min(1,max(0,.91-t)*5))
+                    if q==3:far=min(far,92+38*t*t)
                 else:
-                    near=25+2.3*(1+sin(13*t+phase))
-                far=78.2 if outer else 52.4
-                mid=(near+far)/2+1.45*nib
-                thick=(far-near)/2*fall*(.91+.12*nib)
-                thick*=1-.32*max(0,cos(14*t+phase))**2
-                if outer and quadrant==3: thick*=.82
-                h=(2.32 if outer else 1.88)*(.80+.13*nib)*fall
-                for j,(frac,rise,c) in enumerate([(-1,-.16,0),(-.96,.29,1),(-.78,.76,3),(-.39,.97,4),(0,.78,3),(.48,.96,4),(.88,.53,3),(.99,.23,2),(1,-.18,0)]):
-                    r=mid+frac*max(.3,min(thick,mid-near,far-mid))
-                    y=.6+rise*h+.084*sin(i*1.2+j*.4)
-                    if j in (0,8) or i in (0,26):y=.48
-                    rows[j].append(s.point((-215+r*cos(angle),y,225+r*sin(angle)),color(SNOW,c+.31*nib)))
-            # Round small sawteeth in plan, without lifting the buried seam.
-            for row in rows:
-                centres=np.array([s.points[k][0] for k in row])
-                for _ in range(3):
-                    centres[1:-1]=centres[1:-1]*.5+.25*(centres[2:]+centres[:-2])
-                for idx,(x,_,z) in zip(row,centres):
-                    (_,y,_),c=s.points[idx]
-                    s.points[idx]=((x,y,z),c)
-            for a,b in zip(rows,rows[1:]): s.strip(a,b)
-        # Soft heaps collect at the outer rim of each lawn.
-        for k in range(6):
-            az=quadrant*pi/2+(.27,.69,1.04,1.39,.18,1.37)[k]+.045*sin(2*k+quadrant)
-            dist=[81,82,83,81,66,46][k]
-            x,z=-215+dist*cos(az),225+dist*sin(az)
-            size=.76+.26*sin(13.2*k+quadrant*2.5)
-            if k>=4: size*=.65
-            def pad(a,f,dy,tone):
-                r=f*size*(1+.11*cos(3*a+az)+.048*sin(5*a))
-                dx,dz=5.8*r*cos(a),8.4*r*sin(a)
-                return (x+dx*cos(az)-dz*sin(az),.6+dy*size, z+dx*sin(az)+dz*cos(az)),color(SNOW,tone)
-            radial(s,[(.01,1.94,4),(.56,1.54,3),(.88,.69,2),(1,-.14,0)],pad,14)
+                    near=24.48
+                    far=52.88
+                for j,(v,lip,tint) in enumerate(profile):
+                    r=near+v*(far-near)
+                    # The path is straight at both ends of a sector.
+                    inset=(2.99+.31*sin(r*.32+q)+.11*sin(r*.79))/r
+                    a=q*pi/2+inset+(pi/2-2*inset)*u/(pi/2)
+                    x,z=r*cos(a),r*sin(a)
+                    terrain=sin(.157*x+.093*z)+.52*cos(.31*z-.08*x)+.24*sin(.36*x+.46*z)
+                    h=(2.65 if outer else 2.14)+.52*terrain
+                    # A higher lee ridge builds against the outer trees.
+                    if outer:
+                        h+=1.50*max(0,1-abs(r-81)/13)**2
+                        # Just a dusting at the seats, full drifts behind them.
+                        if q!=3:h*=.43+.57*min(1,gap*6+abs(r-68)*.09)
+                    else:
+                        # Preserve small, uneven windows onto the existing ice.
+                        angle=a-frost_patch(q)
+                        basin=hypot((r*cos(angle)-37)/9.45,r*sin(angle)/6.2)
+                        h*=min(1,max(-.18,(basin-[.89,.67,.73,.62][q])*2.7))
+                    edge=min(1,k/2,(samples-k)/2)
+                    y=.6+lip*h*sqrt(edge)
+                    if j==0 or j==len(profile)-1 or k in (0,samples):y=.44
+                    shade=tint+.38*terrain-(1-edge)*2
+                    if h<1:shade-=1.15
+                    rows[j].append(s.point((-215+x,y,225+z),color(SNOW,shade)))
+            for a,b in zip(rows,rows[1:]):s.strip(a,b)
+
+def dusting(s,city):
+    # Work in each prop's own axes. Keep the seats and crowns attached
+    # even when individual trees have different sizes and rotations.
+    def cap(center,radius,thickness,phase,count):
+        def dome(a,f,h,tint):
+            extent=.84+.11*cos(3*a+phase)+.046*sin(5*a)
+            r=radius*f*extent
+            y=sqrt(radius**2-r**2)+h*thickness
+            return local(center[0]+r*cos(a),center[1]+y,center[2]+r*sin(a)),color(SNOW,tint)
+        radial(s,[(.015,1,4),(.6,.93,4),(.94,.60,3),(1,.20,2),(.87,-.75,0)],dome,count)
+    for it in city.findall('Item'):
+        kind=name(it)
+        if kind not in ('tree-bushy','tree-lollipop','bench'):continue
+        p=it.find('Properties')
+        cf=np.array([float(v.text) for v in p.find('CoordinateFrame[@name="CFrame"]')])
+        x,y,z=cf[:3]
+        if hypot(x+215,z-225)>133:continue
+        sx,sy,sz=[float(v.text) for v in p.find('Vector3[@name="size"]')]
+        def local(a,b,c):
+            return cf[:3]+cf[3:].reshape(3,3)@[a,b,c]
+        if kind=='tree-lollipop':
+            cap((0,sy*.123,0),sy*9.8/26,sy*.078,x,20)
+        elif kind=='tree-bushy':
+            for dx,dy,dz,r in [(0,.346,.11,4),(-.21,.27,.18,3.6),(.24,.273,.20,3.5)]:
+                cap((dx*sx,dy*sy,dz*sz),r*sy/26,sy*.057,z+dx,10)
+        else:
+            # Rounded packed snow along both slats and the narrow back rail.
+            for at,depth,top,h in [(-.15,.35,0,.66),(.225,.072,.45,.33)]:
+                last=None
+                for i in range(12):
+                    u=i/11
+                    edge=min(1,u*9,(1-u)*9)
+                    row=[]
+                    for v,th,c in [(-1,-.44,1),(-.93,.55,2),(-.53,1,4),(.68,.94,3),(.97,.52,2),(1,-.42,0)]:
+                        row.append(s.point(local((u-.5)*sx*.95,top*sy+h*(edge*th-.23*(1-edge)+.075*sin(i+z)),sz*(at+v*depth)),color(SNOW,c)))
+                    if last:s.strip(last,row)
+                    last=row
 
 def glaze(s):
     for q in range(4):
-        a0=q*pi/2+[.295,1.29,.23,.32][q]
+        a0=frost_patch(q)
         def local(x,z,y=.79):
             return (-215+x*cos(a0)-z*sin(a0),y,225+x*sin(a0)+z*cos(a0))
         def patch(a,f,y,c):
@@ -310,7 +352,7 @@ def check_clearance(n,skin):
     samples=np.vstack([a,b,c,(a+b+c)/3,(a+b)/2,(b+c)/2,(c+a)/2])
     xz=samples[samples[:,1]>.6][:,[0,2]]-[-215,225]
     radius=np.linalg.norm(xz,axis=1)
-    assert radius.min()>24 and radius.max()<90
+    assert radius.min()>24 and radius.max()<122
     assert np.abs(xz).min()>2.5 and np.abs(radius-55.8).min()>2.5
     for bench in [[44.5,44.5],[-44.5,44.5],[-44.5,-44.5]]:
         assert np.linalg.norm(xz-bench,axis=1).min()>5.4
@@ -320,8 +362,13 @@ def main():
     asset=ET.Element('roblox',version='4')
     script=add(asset,'LocalScript','SnowStudy')
     ET.SubElement(script.find('Properties'),'ProtectedString',name='Source').text=(HERE/'SnowStudy.luau').read_text('utf8')
+    doc=ET.parse(SOURCE)
+    validate_city(doc)
+    room=doc.find('Item[@class="Workspace"]')
+    city=next(it for it in room.iter('Item') if name(it)=='CityToys')
     count=0
-    for n,build in layers:
+    batches=layers+[('Dusting',lambda s:dusting(s,city))]
+    for n,build in batches:
         s=Skin()
         build(s)
         check_clearance(n,s)
@@ -330,9 +377,7 @@ def main():
         for i in range(0,len(raw),60000):add(folder,'StringValue',n+str(i//60000+1),raw[i:i+60000])
         count+=len(s.faces)
         print(n,len(s.points),len(s.faces))
-    print(count,'triangles across',len(layers),'parts')
-    doc=ET.parse(SOURCE)
-    validate_city(doc)
+    print(count,'triangles across',len(batches),'parts')
     preview_swatches(doc)
     parent=doc.find('Item[@class="StarterPlayer"]/Item[@class="StarterPlayerScripts"]')
     assert not any(name(it)=='SnowStudy' for it in parent)

@@ -10,7 +10,7 @@
 - No beta changes. Both individual room files remain available. Check real multi-client performance and memory before integration.
 
 ## Waiting on Alan
-- Fly the standalone SnowDay-FlightTest past the bell and below the clock. Check the frozen fountain and paths before extending the layer.
+- Try the [fresh snow](../docs/playtests/2026-12-14-snow-surfaces.md#fresh-snowfall) around the fountain from low flight before extending it outside the park.
 - Try an overhead run, the four craft bridges and the longer powder cover. Check the three book stacks and the framing of the winners.
 - Try repeated launches, check the volcano-side cover from the magnet and look for winners on the original west desk. The reported jumps did not recur in the [flight samples](../docs/playtests/2026-12-14-lab-worktop.md).
 - Fly past the window cards, storage wall and specimen cases. Check the case mounts and fly through the moved [opening 2](../future/science-lab/tube-openings.svg) near the skeleton.

@@ -8,5 +8,13 @@ The [standalone place](../../future/snow-day/README.md) uses the [existing class
 - Toggled the layer twice in each direction. Counts were 0, 7, 0, 7. All seven parts are anchored, noncolliding, untouchable and ignored by queries. The server has no winter folder. The final layer has 17,960 triangles. Compared serialized Workspace, Lighting and ServerScriptService with the source and found them identical.
 - Studio reported texture pack throttling on unbaked cosmetic swatches in early trials. The local fallback removed the errors. One client logged a chat initialization error which did not recur on restart. The final fresh session loaded all seven parts at the ordinary menu.
 
+## Fresh snowfall
+
+The first pass looked like thawing patches. The follow-up in FlightTest/SnowStudy/snowfall.html shows five pairs from matching cameras and the approach from the street. The same three-tier fountain, roof, ledges, icicles and ground ice are byte-identical in the packed geometry. Snow also settles on bench slats and nearby toy tree crowns.
+
+Clipped the bank triangles at rug height 0.6 and measured their combined top-down area inside the 90-stud park, excluding the central plaza, paths and three seat clearances. Coverage rose from 36.9% to 94.0%. Peak drift height went from 2.24 to 4.48 studs above the rug. The first wider skirt crossed two building footprints and the pavement. Rechecked the adjusted skirt against the city plan with zero overlap there or in the parking areas.
+
+In Play at 2177 by 812, toggling twice returned 0, 8, 0, 8 parts. The updated set has 23,020 triangles. All are visual only. No client errors during the final inspection. Restarted Play at the menu without test camera overrides.
+
 ## Still to check
 This session measured roughly 15 to 16 FPS with the winter layer off and on. That cannot establish 60 FPS. Review from a player's flight path and check independent device performance before expanding across the room.

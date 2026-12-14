@@ -6,9 +6,11 @@
 
 Open FlightTest/SnowDay-FlightTest.rbxlx in Studio and enter Play. The original room appears in Edit. The client adds a removable winter finish in Play. Look around the roof and open bell chamber, the ledge below the clocks and the three fountain tiers and paths in the park south of the tower. Icicles are static scenery. See [placement rules](../../docs/decisions/2026-12-14-snow-surfaces.md) and [checks](../../docs/playtests/2026-12-14-snow-surfaces.md).
 
+The [denser ground pass](../../docs/playtests/2026-12-14-snow-surfaces.md#fresh-snowfall) fits continuous banks around the walks and extends to the nearby trees and benches.
+
 ## Rebuild the standalone trial
 
-From the science-lab checkout run `python -B future/snow-day/build.py` with NumPy. It reads the independent update-one/Vault/trial-classroom.rbxlx generated in the [two-room rehearsal](../science-lab/README.md). It checks key dimensions, builds seven surface batches, checks path clearances and writes the client and packed data to FlightTest/SnowStudy.rbxmx and the separate local place. If the latter is open it stages a .building file. Close the trial and rerun to install. No other place is written. Don't promote the test place to production.
+From the science-lab checkout run `python -B future/snow-day/build.py` with NumPy. It reads the independent update-one/Vault/trial-classroom.rbxlx generated in the [two-room rehearsal](../science-lab/README.md). It checks key dimensions, builds eight surface batches, checks path clearances and writes the client and packed data to FlightTest/SnowStudy.rbxmx and the separate local place. If the latter is open it stages a .building file. Close the trial and rerun to install. No other place is written. Don't promote the test place to production.
 
 SnowStudy.luau is a Studio-only client loader. The packed geometry lives under it as asset data. It compacts one editable mesh at a time before displaying it outside Arena. Its local Only attribute can show a named batch alone for diagnostics. Set to Bare to hide all and clear it for the full layer. Remove the SnowStudy LocalScript from the source assembly to omit the entire winter layer. For a release use reviewed baked assets and the shared map lifecycle, then check memory and performance on phones.
 
