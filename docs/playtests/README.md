@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-13 The match look's first flight: flat; all in on realistic graphics next](2026-12-13-match-look-first-flight.md)
 - [2026-12-13 The shake, measured in Alan's own flights (fixed); the buy note's look](2026-12-13-the-shake-measured-in-alans-flights.md)
 - [2026-12-09 Shop live: the first real buy worked; one slow join (72 s)](2026-12-09-shop-live-first-buy-and-slow-join.md)
 - [2026-12-09 Matching prints in Studio](2026-12-09-matching-prints.md)

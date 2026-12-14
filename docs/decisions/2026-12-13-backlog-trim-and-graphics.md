@@ -40,6 +40,12 @@
 - Built ([classroom](../world/classroom.md)): Realistic style in the place, `RoomLook`'s match numbers, a lamp in
   each desk hangar, the carpet bump on the rug (asset 81135995961437) and the cardboard bump on both town cardboard
   materials (97739429672052). In Studio, not saved: his Ctrl+S keeps it.
+- **His flight (same evening):** flat, not yet like the concept or a AAA game ([playtest](../playtests/2026-12-13-match-look-first-flight.md)).
+- **Ruling: all in.** "go full realistic lighting, full realistic effects, full all of that. And then I press the dev
+  button and it goes to without any of it ... Make it as realistic as possible ... Make ambient [occlusion]. Make it
+  all. Make it look super good, like a AAA game." The Dev switch must give the exact look from before any of this
+  (Soft style included). Blur was not ruled on by name; "full realistic effects" is read as allowing a far-only
+  depth of field, behind the same switch (October's "no blur in gameplay" stands for near things).
 - **Undo, everything:** Lighting.LightingStyle back to Soft; remove `RoomLook`'s line in `Bootstrap.client.luau`;
   MaterialService "FFP Cardboard" NormalMap back to rbxassetid://109458590367756 and "FFP Cardboard Smooth" to empty;
   every `CityRug` SurfaceAppearance NormalMap back to rbxassetid://136120657902737 (10 every 25 s: texture packs).
