@@ -70,6 +70,8 @@ pictures and photographs of the game cost a lot of work for nothing the player n
 - **Looking at a buy keeps the fold cam (Alan 2026-12-13):** "if you pull up the Roblox one, you have to wait to click
   the buy", so while the mouse is on a button, or the buy note or Roblox's box is up, the fold cam stays, until "a
   couple seconds after we think their interest is over" (2 s; at most 60 s past the usual wait, a safety cap of mine).
+  A bought trail's unlock paper counts too, until Done (same night: he bought a trail, pressed Done, and the fold cam
+  had already gone, "so I had no time to look at the skin or weapon").
 - **The sticker's words rotate (Alan 2026-12-13):** "Folded by this!" is "obvious ... not punchy ... doesn't garner a
   buying moment". His pick of three: **Want it? / Payback time! / Check it out!**: one a fold cam, at random (corrected
   the same night: "only one phrase per cam ... it doesn't cycle IN the cam"); never the last showing's, my call.

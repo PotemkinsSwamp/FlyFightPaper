@@ -247,12 +247,13 @@ function FoldCam.start(getPlane)
 	-- ponytail: a box cancelled here and the same thing bought later elsewhere in the session counts here too; clear
 	-- `asked` on Roblox's purchase-finished signal if the dashboard shows that matters.
 	local asked = {}
-	-- Interest in a buy (Alan 2026-12-13): the mouse on one of the box's buttons, the buy note open, or Roblox's purchase
-	-- box open from here (it makes you wait before Buy). While it lasts the fold cam stays (the server holds your desk:
+	-- Interest in a buy (Alan 2026-12-13): the mouse on one of the box's buttons, the buy note open, Roblox's purchase
+	-- box open from here (it makes you wait before Buy), or the unlock paper of what you just bought. While it lasts the fold cam stays (the server holds your desk:
 	-- "foldHold"), and for combat.fold_cam_hold_seconds after, so you can go back and look.
 	local hovered, boxAt = nil, nil -- the button under the mouse; when Roblox's box was asked for (nil: closed)
 	local function interested()
 		return hovered ~= nil and hovered.Parent ~= nil or PartBuyNote.isOpen()
+			or Opening.busy() -- (a bought trail's unlock paper, up until Done: Alan 2026-12-13)
 			or boxAt ~= nil and os.clock() - boxAt < Gameplay.combat.fold_cam_hold_max_seconds -- (a box never heard closing)
 	end
 	local function watched(button)
