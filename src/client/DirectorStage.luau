@@ -8,6 +8,29 @@ local FlightRules = require(Root.Shared.FlightRules)
 
 local Stage = {}
 local DT = 1 / 60
+local SETTLE = require(Root.Generated.Gameplay).flight.autopilot_settle_per_s
+-- Maneuvers are flown, not aimed at, the way the game's bots fly theirs (the first five are BotService's own):
+-- each segment holds a turn for `t` seconds; `roll` says which way the lift pulls around the nose (0 right, 90 up,
+-- -90 down, 180 left), `pull` how hard (1 = full turn rate), `spin` rolls the pull around the nose (a barrel
+-- roll). A staged plane's wings follow the pull, as a player's do (the sky is where the pilot aims), so it rolls
+-- right over in a barrel roll and flies inverted over the top of a loop.
+local MOVES = {
+	break_turn = { { t = 2.2, roll = 10, pull = 1.1 } },
+	snake = { { t = 0.9, roll = 0, pull = 1 }, { t = 0.9, roll = 180, pull = 1 }, { t = 0.9, roll = 0, pull = 1 } },
+	barrel_roll = { { t = 2.4, roll = 0, pull = 0.75, spin = 160 } },
+	split_s = { { t = 0.8, roll = -75, pull = 1.1 }, { t = 1.4, roll = -10, pull = 1.1 }, { t = 0.8, roll = 90, pull = 0.8 } },
+	wingover = { { t = 1, roll = 75, pull = 1 }, { t = 1.4, roll = 15, pull = 1.1 } },
+	pull_up = { { t = 0.8, roll = 90, pull = 1.2 } }, -- nose to the sky
+	half_loop = { { t = 1.55, roll = 90, pull = 1.2 } }, -- up and over, ends upside down going back (rolls upright after)
+	loop = { { t = 3.1, roll = 90, pull = 1.2 } },
+}
+local function segment(step, mt)
+	for _, g in (step.segs or MOVES[step.move]) do
+		if mt < g.t then return g, mt end
+		mt -= g.t
+	end
+	return nil
+end
 -- How fast each weapon's shot flies (studs a second) and how long it lives (seconds), as a match sends them.
 local SHOT = { pellet = { 1500, 3.66 }, thumbtack = { 900, 3.92 }, crayon = { 600, 3.94 }, rubber = { 1400, 4 }, popper = { 500, 3.26 }, spitball = { 600, 3.88 } }
 
@@ -21,6 +44,8 @@ end
 -- A path step: { to = Vector3, near = 30, at = seconds (speed is trimmed to arrive then), speed = factor }
 --   or { ahead = studs, rise = studs } (straight on from where it is)
 --   or { follow = "name", gap = 45, side = 0, up = 0, till = seconds } (sits behind another actor until `till`).
+--   or { move = "barrel_roll" (a MOVES name) or segs = { ... }, side = 1 | -1 (mirrored), scale = 1 (slower > 1), speed = factor }
+--   A `to` / `ahead` step may add spin = degrees a second, rolls = turns (an aileron roll on the way).
 -- fire: { who, at (target name), from, to, every = .12, weapon, miss = Vector3 (aim this far off the target), hit = true }
 -- fold: { who, t, by, cause = "weapon" | "collision" }
 -- Returns the take and a report (waypoint arrival times, anything flown through, gaps between named pairs).
@@ -37,7 +62,7 @@ function Stage.build(script, solid)
 		local p = { times = table.create(frames), frames = table.create(frames), sets = { { t = 0, all = attrs } }, size = size }
 		take.planes[a.name] = p
 		actors[a.name] = { def = a, plane = p, pos = a.start, heading = (a.heading or Vector3.zAxis).Unit, bank = 0, step = 1,
-			speed = a.speed or attrs.Speed or 105, yaw = (attrs.YawRate or 130) * (a.turn or 1), pitch = (attrs.PitchRate or 120) * (a.turn or 1), arrived = {} }
+			sky = Vector3.yAxis, right = Vector3.xAxis, stepAt = 0, speed = a.speed or attrs.Speed or 105, yaw = (attrs.YawRate or 130) * (a.turn or 1), pitch = (attrs.PitchRate or 120) * (a.turn or 1), arrived = {} }
 	end
 	local folds = {}
 	for _, f in script.fold or {} do folds[f.who] = f end
@@ -51,18 +76,46 @@ function Stage.build(script, solid)
 				local step = a.path[s.step]
 				-- { ahead = studs, rise = studs }: straight on from wherever it is when this step starts.
 				if step and step.ahead and not step.to then step.to = s.pos + flat(s.heading) * step.ahead + Vector3.yAxis * (step.rise or 0) end
-				while step and ((step.to and (step.to - s.pos).Magnitude < (step.near or 30)) or (step.follow and t >= (step.till or math.huge))) do
-					table.insert(s.arrived, string.format("%d@%.1f", s.step, t))
+				local function isMove(st) return st and (st.move or st.segs) end
+				while step and ((step.to and (step.to - s.pos).Magnitude < (step.near or 30)) or (step.follow and t >= (step.till or math.huge))
+					or (isMove(step) and s.moveStep == s.step and not segment(step, (t - s.stepAt) / (step.scale or 1)))) do
+					table.insert(s.arrived, string.format("%d@%.1f(%d,%d,%d)", s.step, t, s.pos.X, s.pos.Y, s.pos.Z))
 					s.step += 1
+					s.stepAt = t
 					step = a.path[s.step]
 					if step and step.ahead and not step.to then step.to = s.pos + flat(s.heading) * step.ahead + Vector3.yAxis * (step.rise or 0) end
 				end
 				local aim, speed = s.heading, s.speed
-				if step and step.to then
+				local turn = step and step.turn or 1 -- (a step may turn lazier or harder than the build)
+				-- Which way the plane's own sky points: straight up in level flight, along the pull in a move.
+				local level = Vector3.yAxis - s.heading * s.heading.Y
+				local wantSky = level.Magnitude > 0.05 and level.Unit or s.sky
+				if isMove(step) then
+					local flatRight = s.heading:Cross(Vector3.yAxis)
+					if s.moveStep ~= s.step then
+						s.moveStep, s.stepAt = s.step, t
+						s.right = flatRight.Magnitude > 0.05 and flatRight.Unit or s.right
+					end
+					local g, mt = segment(step, (t - s.stepAt) / (step.scale or 1))
+					local roll = g.roll + (g.spin or 0) * mt
+					if (step.side or 1) < 0 then roll = 180 - roll end
+					-- (the same wing all the way round a loop: over the top the flat "right" would swap sides)
+					local right = flatRight.Magnitude > 0.05 and flatRight.Unit or s.right
+					if right:Dot(s.right) < 0 then right = -right end
+					s.right = right
+					local up = right:Cross(s.heading).Unit
+					local lift = right * math.cos(math.rad(roll)) + up * math.sin(math.rad(roll))
+					local angle = math.min(math.rad(60), g.pull * math.rad(s.yaw * turn) / SETTLE * 1.15)
+					aim = (s.heading * math.cos(angle) + lift * math.sin(angle)).Unit
+					speed *= step.speed or 1
+					wantSky = lift
+				elseif step and step.to then
 					local gap = step.to - s.pos
 					aim = gap.Unit
 					if step.at and step.at > t then speed = math.clamp(gap.Magnitude / (step.at - t), s.speed * 0.6, s.speed * 1.6) end
 					speed *= step.speed or 1
+					local turned = (step.spin or 0) * (t - s.stepAt)
+					if step.spin and math.abs(turned) < (step.rolls or 1) * 360 then wantSky = CFrame.fromAxisAngle(s.heading, math.rad(turned)) * wantSky end
 				elseif step and step.follow then
 					local lead = actors[step.follow]
 					local behind = lead.pos - lead.heading * (step.gap or 45) + flat(lead.heading):Cross(Vector3.yAxis) * (step.side or 0) + Vector3.yAxis * (step.up or 0)
@@ -71,9 +124,16 @@ function Stage.build(script, solid)
 					aim = gap.Magnitude > 12 and (gap.Unit + (lead.pos - s.pos).Unit * 0.6).Unit or (lead.pos - s.pos).Unit
 					speed = (lead.speedNow or lead.speed) * math.clamp(1 + gap:Dot(s.heading) / 60, 0.7, 1.5)
 				end
+				-- Roll the plane's sky round its nose towards where it should be, no faster than a plane rolls.
+				local sky = s.sky - s.heading * s.heading:Dot(s.sky)
+				sky = sky.Magnitude > 1e-3 and sky.Unit or wantSky
+				local off = math.atan2(sky:Cross(wantSky):Dot(s.heading), sky:Dot(wantSky))
+				local most = math.rad(step and step.rollRate or 420) * DT
+				s.sky = CFrame.fromAxisAngle(s.heading, math.clamp(off, -most, most)) * sky
+				-- (level and upright, it flies by the game's plain rules: its own banking, the pitch limit)
+				local free = isMove(step) or (step and step.spin) or math.abs(off) > 0.02 or math.abs(s.heading.Y) > 0.97
 				local frame
-				local turn = step and step.turn or 1 -- (a step may turn lazier or harder than the build)
-				s.heading, s.bank, frame = FlightRules.autopilot(s.heading, s.bank, aim, s.yaw * turn, s.pitch * turn, DT)
+				s.heading, s.bank, frame = FlightRules.autopilot(s.heading, s.bank, aim, s.yaw * turn, s.pitch * turn, DT, free and s.sky or nil)
 				s.pos += s.heading * speed * DT
 				s.speedNow = speed
 				s.cf = frame + s.pos

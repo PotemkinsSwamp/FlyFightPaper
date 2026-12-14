@@ -217,6 +217,7 @@ local function frame(shot, t, r)
 			local function ahead(key) return key.look and key.look.ahead or 0 end
 			a = { off = curve(k0.off, k1.off, k2.off, k3.off), fov = curve(k0.fov or 70, k1.fov or 70, k2.fov or 70, k3.fov or 70),
 				look = { on = shot.look and shot.look.on, with = shot.look and shot.look.with, mix = shot.look and shot.look.mix,
+					off = shot.look and shot.look.off,
 					ahead = curve(ahead(k0), ahead(k1), ahead(k2), ahead(k3)) } }
 			b, k = a, 0
 		end
@@ -315,6 +316,24 @@ local function hideScreens(hide)
 	if music then music.Volume = 0 end
 end
 
+-- Each shot's length, and any spot it names ahead of time: where an actor will be at replay second `t`, plus an
+-- offset (a camera waiting at the arch). Worked out before a replay or a scout.
+local function prepare(shots, from, to)
+	for i, s in shots do
+		s.spot, s.centre = nil, nil
+		local nextShot = shots[i + 1]
+		s.len = (nextShot and nextShot.at or to - from) - (s.at or 0)
+		for _, key in { "from", "to" } do
+			local v = s[key]
+			if type(v) == "table" and v.spot then
+				local sp = take.planes[v.spot.on or s.on]
+				local cf = sp and at(sp, math.clamp(from + (v.spot.t or 0), sp.times[1], sp.times[#sp.times]))
+				v.pos = cf and (v.spot.plane and cf:PointToWorldSpace(v.spot.off or Vector3.zero) or cf.Position + (v.spot.off or Vector3.zero))
+			end
+		end
+	end
+end
+
 -- options: from, to (seconds of the take), shots (the camera list), hero (plain chase when there is no list),
 -- dress ({name = {Skin=, Trail=}}). Returns how long it will run.
 function Director.replay(options)
@@ -326,21 +345,7 @@ function Director.replay(options)
 		shots = options.shots or { { at = 0, cam = "chase", on = options.hero or Director.heroes()[1] } },
 		start = now(), sets = {}, hints = {}, event = 1, shot = 0, track = {}, tall = options.tall }
 	lastTrack = playing.track
-	for i, s in playing.shots do
-		s.spot, s.centre = nil, nil
-		local nextShot = playing.shots[i + 1]
-		s.len = (nextShot and nextShot.at or playing.to - playing.from) - (s.at or 0)
-		-- A framing may name a spot ahead of time: where an actor will be at replay second `t`, plus an offset (a
-		-- camera waiting at the arch).
-		for _, key in { "from", "to" } do
-			local v = s[key]
-			if type(v) == "table" and v.spot then
-				local sp = take.planes[v.spot.on or s.on]
-				local cf = sp and at(sp, math.clamp(playing.from + (v.spot.t or 0), sp.times[1], sp.times[#sp.times]))
-				v.pos = cf and (v.spot.plane and cf:PointToWorldSpace(v.spot.off or Vector3.zero) or cf.Position + (v.spot.off or Vector3.zero))
-			end
-		end
-	end
+	prepare(playing.shots, playing.from, playing.to)
 	Root:SetAttribute("DevReplaying", true) -- CombatEffects stops drawing the live match
 	for _, model in planes:GetChildren() do putAway(model) end
 	playing.added = planes.ChildAdded:Connect(putAway)
@@ -798,6 +803,70 @@ function Director.stageFile(name) return Director.stage(planFile(name).stage) en
 function Director.filmFile(name, tall)
 	local plan = planFile(name)
 	return Director.replay({ from = plan.from or 0, to = plan.to, shots = plan.shots, dress = plan.dress, tall = tall })
+end
+
+-- A dry run of a plan's camera, with no picture: `every` seconds (0.25), for the tall frame, how big each plane is
+-- (w = % of the frame's width), where it sits (x, y: -100..100 is inside the frame), whether something hides it,
+-- how much of the frame is filled by things nearer than 90 studs (and the nearest and middle distances), and the
+-- one object that fills most of it. The
+-- whole table goes to the PC as NAME.scout.txt; the lines with a fault come back. Only "move" and "path" shots.
+-- (w is the plane's box: a skin shows at about 0.6 of it. A good frame: w 20-40, middle distance over 190.)
+function Director.scout(name, every)
+	local plan = planFile(name)
+	local from, to = plan.from or 0, math.min(plan.to or take.length, take.length)
+	prepare(plan.shots, from, to)
+	local lines, bad = {}, {}
+	for r = 0, to - from, every or 0.25 do
+		local t, i = from + r, 0
+		for n, s in plan.shots do if (s.at or 0) <= r then i = n end end
+		local shot = plan.shots[i]
+		local cf = shot and frame(shot, t, r)
+		if cf then
+			local tanV = math.tan(math.rad(shot.fovNow or shot.fov or 70) / 2)
+			local tanH = tanV * 9 / 16
+			local seen, fault = {}, nil
+			for pname, p in take.planes do
+				local pcf, alive = at(p, t), true
+				for _, set in p.sets do if set.t <= t and set.key == "State" then alive = set.value ~= "DESTROYED" end end
+				if pcf and alive then
+					local l = cf:PointToObjectSpace(pcf.Position)
+					local depth = -l.Z
+					local x, y = depth > 1 and l.X / (depth * tanH) * 100 or 999, depth > 1 and l.Y / (depth * tanV) * 100 or 999
+					local w = depth > 1 and p.size.X / (2 * depth * tanH) * 100 or 0
+					local hit = workspace:Raycast(cf.Position, (pcf.Position - cf.Position) * 0.95, solid)
+					local inFrame = math.abs(x) <= 100 and math.abs(y) <= 100
+					if pname == shot.on and (hit or w < 16 or w > 45 or math.abs(x) > 80 or math.abs(y) > 80) then fault = true end
+					table.insert(seen, string.format("%s w%d x%d y%d%s", pname, w, x, y, hit and " HIDDEN:" .. hit.Instance.Name or (inFrame and "" or " out")))
+				end
+			end
+			table.sort(seen)
+			local near, n, count, top, topName, dists = 0, 0, {}, 0, "", {}
+			for u = -0.8, 0.81, 0.4 do
+				for v = -0.85, 0.86, 0.2125 do
+					n += 1
+					local hit = workspace:Raycast(cf.Position, cf:VectorToWorldSpace(Vector3.new(u * tanH, v * tanV, -1)).Unit * 2000, solid)
+					table.insert(dists, hit and hit.Distance or 2000)
+					if hit then
+						if hit.Distance < 90 then near += 1 end
+						local names, inst = {}, hit.Instance
+						while inst and inst ~= workspace do table.insert(names, 1, inst.Name); inst = inst.Parent end
+						local key = table.concat(names, "/", math.min(2, #names), math.min(3, #names))
+						count[key] = (count[key] or 0) + 1
+						if count[key] > top then top, topName = count[key], key end
+					end
+				end
+			end
+			table.sort(dists)
+			if near / n > 0.35 or dists[1] < 12 or dists[#dists // 2] < 190 then fault = true end
+			local line = string.format("%5.2f #%d near %d%% min %d mid %d top %s %d%% | %s", r, i, near / n * 100, dists[1], dists[#dists // 2], topName, top / n * 100, table.concat(seen, " | "))
+			table.insert(lines, line)
+			if fault then table.insert(bad, line) end
+		else
+			table.insert(lines, string.format("%5.2f #%d no camera", r, i))
+		end
+	end
+	Director.put(name .. ".scout.txt", table.concat(lines, "\n"))
+	return string.format("%d of %d rows with a fault\n%s", #bad, #lines, table.concat(bad, "\n"))
 end
 
 -- Where every plane of the take is, four times a second ("name,t,x,y,z" lines), for drawing paths on a map.

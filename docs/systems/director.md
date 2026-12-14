@@ -91,6 +91,26 @@ The first clips (automatic replays cut every 2 s) were rejected: "way too choppy
   until its skin loads). Plans live on the PC as JSON (written by small Python files in
   `D:\FlyFightPaper-footage\shorts\`) and are loaded by name (`stageFile`, `filmFile`).
 
+## Fast-cut shorts (2026-12-14, Alan's second ruling)
+The flowing shorts were "very slow paced"; Alan wants film-dogfight pace
+([decision](../decisions/2026-12-14-clips-fast-paced-action.md)): a cut about every second, planes big in frame,
+real maneuvers, a clear reversal, the fold.
+- **Maneuvers in a staged take:** a path step `{ move = "barrel_roll" }` flies one of the bots' own moves
+  (BotService's break turn, snake, barrel roll, split-S, wingover) or `pull_up`, `half_loop`, `loop`; `segs` gives
+  the segments by hand (seconds, which way the lift pulls, how hard, spin); `side = -1` mirrors, `scale` stretches.
+  A `to` step may add `spin` and `rolls` (an aileron roll on the way). The plane's wings follow the pull, as a
+  player's do, so it rolls right over and flies inverted. The stage report gives each step's end time and place.
+- **`scout(name)`:** a dry run of a plan's camera with no picture: four times a second, each plane's size and place
+  in the tall frame, whether something hides it, how near the scenery is. A plane's box at w 30 shows at about a
+  fifth of the frame's width. Use it to catch hidden and off-frame planes; judge walls on a filmed sheet.
+- **Tall frame lessons:** a level camera behind a plane sits inside its trail (thick trails hide the plane and
+  everything ahead); two planes 50 studs apart never fit side by side; what works is close (15 to 30 studs) on one
+  plane, ahead of and above a victim looking back at its hunter (long lens, `fov` 60), high above and behind
+  looking down (both planes up the frame), and a still camera the planes rip past.
+- **Smoothness is measured in the game** (frames a second while the replay runs), not by counting repeated frames
+  in the recording: a still camera's frames count as repeats. Studio must be the front window: behind another
+  window it draws 15 frames a second. Picture and sound are filmed in two passes (the replay is the same every run).
+
 ## Code
 | File | What it does |
 |---|---|
