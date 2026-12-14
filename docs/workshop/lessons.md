@@ -2360,3 +2360,13 @@ Back to [HOME](../HOME.md)
   dark edge on a phone). Set yours in `task.defer`.
 - **Studio's pane at 2177x812: the Emotes page's X sits under Roblox's top bar** (centre y -2), so the tool's clicks
   can't reach it; leave that page by stopping Play.
+- **A paper screen's drawn background and its sheet scale differently on a phone (2026-12-14).** `PaperUI.screen` fills
+  the screen with the backdrop (scale = the larger of width/1920 and height/1080, cropped from the bottom on phones) but
+  fits the sheet inside the safe area (the smaller): on a 20:9 phone the backdrop is ~1.3x the sheet, so pieces placed
+  on the sheet miss the paper drawn in the backdrop. Pieces that must sit on drawn paper go in the backdrop's own
+  coordinates (Settings' booklet: `cover.Backdrop`).
+- **The masking tape label (`ingame.tapeLabel`, 984 x 134) keeps its shape, so its width sets its height** (214 wide =
+  29 tall). Words can use a box taller than the tape: Kalam's letters are ~55% of the line, so a 44 line fits a 29 tape.
+- **Studio tool scripts can't call the game's modules:** `require` from `execute_luau` in the Client returns a separate
+  copy (`MenuController.show` is nil there). Reach screens by clicks (`user_mouse_input` with `instance_path`; plain
+  x/y are viewport points, while `AbsolutePosition` in a safe-inset ScreenGui starts below the top bar).
