@@ -134,6 +134,35 @@ Builds on [how Roblox picks games](ROBLOX-DISCOVERY-2026-12-01.md) and the [stor
   telemetry already marks every fold and combo, so the best moments can be found without AI; ffmpeg (free) cuts and
   crops. Codex pictures run on Alan's ChatGPT plan. Higgsfield is connected but on its free plan with 0 credits.
 
+### Making dogfight clips exciting (filming and editing)
+- **Roblox's free camera** (Roblox docs): Left Shift + P in the live game, for the game's owner or editors; it
+  hides the screen writing; WASD moves, E/Q up and down, right mouse turns, scroll zooms, Shift for slow precise
+  moves, Z/C tilts the picture. Its fuller version (a settings menu, "Player Lock" that keeps the camera on a
+  player, blur behind the subject, colour grading, Screen GUI toggles) needs `Workspace.PlayerScriptsUseInputActionSystem`
+  set to Enabled; ours is at its default (0). Player Lock follows a player's character, and our planes fly apart from
+  the avatar at the desk, so it may not follow a plane (untested).
+  [Free camera docs](https://create.roblox.com/docs/workspace/camera/free-camera).
+- **Roblox's built-in recorder** (Captures, from the top-left menu): 30 s at most, no game sound or voice; the
+  right tool for Moments only. Full recordings with sound: OBS (free) or Windows Game Bar (Windows + Alt + R).
+  **Outside** ([guide](https://clip.dor.gg/en/blog/record-roblox-gameplay), [Microsoft](https://support.microsoft.com/en-us/help/4026387)).
+- **Music off Roblox:** tracks from Roblox's library (our game's music is free APM tracks from it) are licensed for
+  use on Roblox; putting them in a TikTok or YouTube video is not covered, and Epidemic Sound says the same of its
+  Roblox tracks. **Outside** ([DevForum](https://devforum.roblox.com/t/can-you-use-music-posted-by-roblox-for-game-trailers/2669922),
+  [Mubert on Epidemic](https://mubert.com/blog/roblox-epidemic-sound-music-creator-store-moments)). So: music
+  slider to zero when recording, music added in each app from its own library.
+- **Shots that make air combat read** (flight-game developers and modders, **outside**): over the attacker's
+  shoulder with its shots streaming toward the target, and the reverse view from the hunted plane looking back at
+  its pursuer ([Warbirds.io dev log](https://warbirds.io/blog/the-sinking-the-camera-never-watched)); a camera that
+  follows a shot to its hit (Heatseeker's "ImpactCam"); planes passing a still camera at a distance; a whoosh and a
+  little shake on near misses ([Ace Combat 8 camera mod](https://www.nexusmods.com/acecombat8wingsoftheve/mods/253)).
+- **What a flight-combat studio celebrates:** War Thunder's weekly community show picks "The Most Epic Video, The
+  Best Fail, The Funniest Video and ... The Most Original Video" ([War Thunder](https://warthunder.com/en/news/4489-video-thunder-show-one-versus-dozen-en)).
+- **Editing habits** (practitioner advice, **outside**, no measured data): open on the peak moment, not the build-up;
+  slow down just before the payoff and snap back after; a whoosh before a punch-in and an impact sound on its first
+  frame; sound matters as much as picture ([domer.io](https://domer.io/blog/viral-video-editing-workflow),
+  [clipspeed](https://www.clipspeed.ai/gta6/go-viral-with-gta-6.html)). Roblox trailers: 15-20 s suggested on the
+  DevForum ([thread](https://devforum.roblox.com/t/how-to-design-a-game-trailer/292543)).
+
 ### Rules that touch marketing
 - Store pictures and the page video: real gameplay only, no claims; no "weapons in or near schools" in icons and
   thumbnails ([store page plan](../plan/STORE-PAGE-PLAN.md)).
