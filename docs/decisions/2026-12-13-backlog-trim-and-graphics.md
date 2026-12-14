@@ -49,6 +49,14 @@
 - **Built all in (same night, [classroom](../world/classroom.md)):** the Dev switch is exact for numbers, rug and
   cardboard from the game's own code; the Soft style needs the Studio plugin (tools/studio), because Roblox refuses
   a game script that sets it. Live players have no Look button, so this matters only in Studio.
+- **After the second flight (same night):** the overhead version "looks good". Offered two modes (Performance = the
+  old look by default, Fancy in Settings), with the catch that one light style must serve everyone: "I don't think
+  we should do 2 modes. I think I need to look at the graphics and I need to make a decision." He wants one look
+  between the two, on the old Soft style: "We don't have those like sun rays coming out the windows, but we do have
+  more shadows, more texture, more realistic lights, more realistic lighting, more like reflections. Reflections are a
+  big thing. More quality looking", researched from how other Roblox developers do it. His lag spikes: not
+  reproduced on fresh joins (steady 60, no frame over 50 ms); my one bad reading came while Studio made the 280 rug
+  copies in the background, which also ran during his flight.
 - **Undo, everything:** Lighting.LightingStyle back to Soft; remove `RoomLook`'s line in `Bootstrap.client.luau`;
   MaterialService "FFP Cardboard" NormalMap back to rbxassetid://109458590367756 and "FFP Cardboard Smooth" to empty
   (or delete those two and rename their "... Old" twins); every `CityRug` SurfaceAppearance NormalMap back to

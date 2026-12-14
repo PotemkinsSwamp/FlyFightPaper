@@ -14,7 +14,7 @@ local Root = ReplicatedStorage:WaitForChild("FlyFightPaper")
 local RoomLook = {}
 
 -- The room is lit from above by its ceiling lights (Alan: "the light needs to be coming from above, not mainly the
--- windows"): Roblox lamps reach 60 studs and the ceiling is ~600 up, so the sun stands almost overhead as their light,
+-- windows"): Roblox lamps reach 120 studs and the ceiling is ~600 up, so the sun stands almost overhead as their light,
 -- soft-edged like many panels, with a bright fill so nothing sits in the dark.
 local MATCH = {
 	ClockTime = 12.7, GeographicLatitude = 15, Brightness = 2.6, ExposureCompensation = 0,

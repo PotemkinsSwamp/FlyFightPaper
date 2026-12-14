@@ -262,7 +262,8 @@ mistake would be easy to make twice.
   white sheets (three cobweb models); one with its own TextureId alpha worked. Read the mesh's size with
   `AssetService:CreateMeshPartAsync(...).MeshSize`; scale = wanted size / that. Rojo writes SpecialMesh ids as
   MeshContent/TextureContent, which Studio reads as MeshId/TextureId.
-- **A SpotLight reaches 60 studs at most**, whatever Range says; it shows in Play, barely in Edit captures.
+- **A Roblox light reaches 120 studs at most** (was 60 until Roblox doubled it in Sep 2025; checked 2026-12-13: Range
+  200 reads back 120 on Spot, Surface and Point lights); it shows in Play, barely in Edit captures.
 - **Style on the reference picture only**, never on buildings already in the game ([decision](../decisions/2026-10-01-art-target-reference-image.md)).
 - **Blender buildings: build the objects the picture shows, separately** (Alan, 2026-10-15, on 13 Blender
   buildings): stacked boxes sit on each other with lips, overhangs and tape, blocks keep gaps, never one merged block;
@@ -861,6 +862,11 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   switch, a local plugin (it runs in the Play client too) copies a player attribute into the style
   (`tools/studio/LookStyle.plugin.lua`). Swaps a game script can do: rename MaterialVariants (parts follow the name)
   and reparent SurfaceAppearances (clone a stored twin; a clone keeps its texture pack).
+- **What Soft gives up (research, 2026-12-13; Roblox's indoor-lighting tutorial and Unified Lighting post, 2025):**
+  under Soft, local lights cast no shadows and bump/material detail mostly vanishes; Realistic gives local-light
+  shadows, specular highlights and indoor reflection probes (with EnvironmentSpecularScale 1, shiny surfaces reflect
+  the room, not the sky). No screen-space reflections or real AO exist or are on the RDC26 roadmap. Soft vs
+  Realistic is the old Voxel/ShadowMap vs Future; PrioritizeLightingQuality only picks what drops first on weak devices.
 - **Realistic light has no ambient occlusion and no sky shading indoors (2026-12-13).** Ambient and OutdoorAmbient
   light every surface alike (a black-Ambient test lit the whole town evenly), so shade comes only from the sun.
   Fakes that work: flat black beams with a fading Transparency at building feet; a SurfaceGui with LightInfluence
