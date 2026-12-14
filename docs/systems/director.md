@@ -32,7 +32,8 @@ rebuild (the rebuilt town lives only in the online place).
   A plane back from a fold, or with a new build, is built again. Replays run at normal speed (shots move by the clock);
   slow motion is done in editing.
 - **Dressing:** a replay can give any plane another skin or trail (`dress`), for example the hero in the Dragon.
-- **The camera** follows a shot list on the replay's clock; each entry is a hard cut. Kinds: `chase` (behind),
+- **The camera** follows a shot list on the replay's clock; each entry is a hard cut, or a glide when it has
+  `blend = seconds` (the camera eases from where the shot before it would be now to the new one). Kinds: `chase` (behind),
   `back` (in front, looking back past the plane at its chaser), `shoulder` (behind and beside, looking at `to`),
   `side`, `pass` (a still camera where the plane will be `lead` seconds later, `side` studs over: it rips past),
   `hold` (a still camera beside where it is), `orbit` (circles that spot), `wide` (high over the room, or `from`).
@@ -91,22 +92,51 @@ The first clips (automatic replays cut every 2 s) were rejected: "way too choppy
   until its skin loads). Plans live on the PC as JSON (written by small Python files in
   `D:\FlyFightPaper-footage\shorts\`) and are loaded by name (`stageFile`, `filmFile`).
 
-## Fast-cut shorts (2026-12-14, Alan's second ruling)
-The flowing shorts were "very slow paced"; Alan wants film-dogfight pace
-([decision](../decisions/2026-12-14-clips-fast-paced-action.md)): a cut about every second, planes big in frame,
-real maneuvers, a clear reversal, the fold.
+## Action shorts (2026-12-14, Alan's second and third rulings)
+The flowing shorts were "very slow paced"; Alan wants film-dogfight action
+([decision](../decisions/2026-12-14-clips-fast-paced-action.md)): real maneuvers, a clear reversal, the fold. The
+first try at that, "Reversal" with 14 hard cuts and close cameras, was the right pace but "nauseating"
+([decision](../decisions/2026-12-14-clips-smooth-camera-pulled-back.md)): fewer hard cuts, smooth moves, pulled back.
+
+### Camera rules from the references (measured 2026-12-14)
+Red Tails (Me 262 intercept), the "Fighter" cobra short and Top Gun: Maverick's last dogfight, outside shots only
+(sheets in `D:\FlyFightPaper-footage\references\alan-2026-12-14\study\`):
+- **Outside shots almost never cut straight to another outside shot.** A cockpit shot sits between them. The "cut a
+  second" rhythm is cockpit, outside, cockpit. We have no cockpit, so our outside camera must change angle by moving.
+- **Outside shots are long and wide.** Red Tails: 1 to 10 s, middle about 3.5 s. Maverick: 1 to 4 s, middle about 2 s.
+  A plane is a twentieth to a third of the frame's width, and the key shots hold both planes.
+- **The speed comes from the planes and the camera's own move**, not the cut: planes cross the frame, fly at the
+  camera and rip past it, and the camera pans to follow (the size changes because they come closer).
+- **A still or slowly drifting camera is common**; when it moves, it tracks beside or pans. It is off to one side and
+  a little above or below, almost never straight behind.
+- **A hard cut lands on a steady frame the planes are flying towards** (or after a plane has wiped past the lens).
+
+What we do with it:
+- Four to seven camera set-ups in 15 s, joined by glides (`blend`, about a second). At most two or three hard cuts,
+  each onto a still camera the planes are coming at.
+- Cameras 40 to 100 studs out (a plane's box at w 15 to 35 in the scout), both planes in frame wherever the story is
+  about both. Close only when a plane passes a still camera.
+- The camera stays on one side of the flight (the planes' left) so they keep crossing the screen the same way.
+- A camera that keeps its place in the room (`space = "world"`, or a still `spot`) lets the planes turn under it;
+  a camera tied to a plane's heading swings round with every turn, which is the sickening part.
+- Measure the camera while a take replays: turn rate stays under about 120 degrees a second (a fly-by pan may reach
+  190), and a spike in the thousands is a hard cut.
+- Looking down on the town from above hides the planes in the busy colours; level or from below puts them against
+  the plain walls and ceiling. From straight above, over roads, works too (the whole wing shape shows).
+- No music (Alan adds it in his own tool); the game's sound effects stay.
+
 - **Maneuvers in a staged take:** a path step `{ move = "barrel_roll" }` flies one of the bots' own moves
   (BotService's break turn, snake, barrel roll, split-S, wingover) or `pull_up`, `half_loop`, `loop`; `segs` gives
   the segments by hand (seconds, which way the lift pulls, how hard, spin); `side = -1` mirrors, `scale` stretches.
   A `to` step may add `spin` and `rolls` (an aileron roll on the way). The plane's wings follow the pull, as a
   player's do, so it rolls right over and flies inverted. The stage report gives each step's end time and place.
 - **`scout(name)`:** a dry run of a plan's camera with no picture: four times a second, each plane's size and place
-  in the tall frame, whether something hides it, how near the scenery is. A plane's box at w 30 shows at about a
-  fifth of the frame's width. Use it to catch hidden and off-frame planes; judge walls on a filmed sheet.
+  in the tall frame, whether something hides it, how near the scenery is, glides included. A plane's box at w 30
+  shows at about a fifth of the frame's width. Use it to catch hidden and off-frame planes; judge walls on a filmed sheet.
 - **Tall frame lessons:** a level camera behind a plane sits inside its trail (thick trails hide the plane and
-  everything ahead); two planes 50 studs apart never fit side by side; what works is close (15 to 30 studs) on one
-  plane, ahead of and above a victim looking back at its hunter (long lens, `fov` 60), high above and behind
-  looking down (both planes up the frame), and a still camera the planes rip past.
+  everything ahead); two planes 50 studs apart never fit side by side, so a pair goes up the frame or on a slant
+  (behind, to the left and above); a still camera the planes rip past works; cameras 15 to 30 studs out are too
+  close (Alan, 2026-12-14).
 - **Smoothness is measured in the game** (frames a second while the replay runs), not by counting repeated frames
   in the recording: a still camera's frames count as repeats. Studio must be the front window: behind another
   window it draws 15 frames a second. Picture and sound are filmed in two passes (the replay is the same every run).

@@ -289,6 +289,26 @@ local function frame(shot, t, r)
 	return nil
 end
 
+-- The camera for replay second r: the last shot whose time has come. A new shot is a hard cut, unless it has
+-- `blend = seconds`: then the camera glides for that long from where the shot before it would be now to the new one
+-- (both keep following their planes meanwhile), so the angle changes without a jump.
+local function cameraFor(shots, t, r)
+	local i = 0
+	for n, s in shots do if (s.at or 0) <= r then i = n end end
+	local shot = shots[i]
+	local cf = shot and frame(shot, t, r)
+	if not cf then return nil, nil, i, shot end
+	local fov = shot.fovNow or shot.fov or 70
+	local before = shot.blend and shots[i - 1]
+	local k = before and (r - (shot.at or 0)) / shot.blend
+	if k and k < 1 then
+		local was = frame(before, t, r)
+		local wasFov = before.fovNow or before.fov or 70
+		if was then cf, fov = was:Lerp(cf, ease(k)), wasFov + (fov - wasFov) * ease(k) end
+	end
+	return cf, fov, i, shot
+end
+
 ------------------------------------------------------------------ replay
 -- No screen writing: every screen the game shows is moved out of PlayerGui until the replay stops. (Switching them
 -- off was not enough: the game turns some back on between our frame and the picture, and the first recordings
@@ -410,15 +430,12 @@ local function step()
 	end
 	playing.placed = t
 	hideScreens(true)
-	-- The camera: the last shot whose time has come; a new shot is a hard cut.
-	local shots, i, r = playing.shots, 0, t - playing.from
-	for n, s in shots do if (s.at or 0) <= r then i = n end end
-	local shot = shots[i]
-	local want = shot and frame(shot, t, r)
+	-- The camera: the last shot whose time has come (a hard cut, or a glide when the shot asks for one).
+	local r = t - playing.from
+	local want, fov, i, shot = cameraFor(playing.shots, t, r)
 	if want then
 		if i ~= playing.shot or not shot.smooth then camera.CFrame = want
 		else camera.CFrame = camera.CFrame:Lerp(want, 0.25) end
-		local fov = shot.cam == "move" and shot.fovNow or shot.fov or 70
 		if playing.tall then
 			-- A tall clip: the camera lies on its side, so the wide screen holds a tall picture (turned back in
 			-- editing); the screen's up-and-down view is the tall picture's side-to-side view.
@@ -810,19 +827,17 @@ end
 -- how much of the frame is filled by things nearer than 90 studs (and the nearest and middle distances), and the
 -- one object that fills most of it. The
 -- whole table goes to the PC as NAME.scout.txt; the lines with a fault come back. Only "move" and "path" shots.
--- (w is the plane's box: a skin shows at about 0.6 of it. A good frame: w 20-40, middle distance over 190.)
+-- (w is the plane's box: a skin shows at about 0.6 of it. A good frame: w 12-35, middle distance over 190.)
 function Director.scout(name, every)
 	local plan = planFile(name)
 	local from, to = plan.from or 0, math.min(plan.to or take.length, take.length)
 	prepare(plan.shots, from, to)
 	local lines, bad = {}, {}
 	for r = 0, to - from, every or 0.25 do
-		local t, i = from + r, 0
-		for n, s in plan.shots do if (s.at or 0) <= r then i = n end end
-		local shot = plan.shots[i]
-		local cf = shot and frame(shot, t, r)
+		local t = from + r
+		local cf, fov, i, shot = cameraFor(plan.shots, t, r)
 		if cf then
-			local tanV = math.tan(math.rad(shot.fovNow or shot.fov or 70) / 2)
+			local tanV = math.tan(math.rad(fov) / 2)
 			local tanH = tanV * 9 / 16
 			local seen, fault = {}, nil
 			for pname, p in take.planes do
@@ -835,7 +850,7 @@ function Director.scout(name, every)
 					local w = depth > 1 and p.size.X / (2 * depth * tanH) * 100 or 0
 					local hit = workspace:Raycast(cf.Position, (pcf.Position - cf.Position) * 0.95, solid)
 					local inFrame = math.abs(x) <= 100 and math.abs(y) <= 100
-					if pname == shot.on and (hit or w < 16 or w > 45 or math.abs(x) > 80 or math.abs(y) > 80) then fault = true end
+					if pname == shot.on and (hit or w < 10 or w > 45 or math.abs(x) > 80 or math.abs(y) > 80) then fault = true end
 					table.insert(seen, string.format("%s w%d x%d y%d%s", pname, w, x, y, hit and " HIDDEN:" .. hit.Instance.Name or (inFrame and "" or " out")))
 				end
 			end
