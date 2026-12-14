@@ -125,6 +125,11 @@ What we do with it:
   beam whenever the plane flies under it (the keep-out-of-buildings rule).
 - A glide must finish before its plane goes straight up: a camera tied to a plane's heading flips sides when the
   plane passes vertical, and the glide shows the jump.
+- The chase camera sits over the hunter's back (above it, its flame trail behind the camera): from further back the
+  hunter and its trail fill the frame and the plane ahead is a speck.
+- Changing how closely one plane follows another moves everything that plane does afterwards: stage again and read
+  the path report before filming (a tighter follow put the hunter through a monorail post).
+- A far, long-lens camera hears little: guns are quiet from there. Check the loudness per half second after the cut.
 - Before a take, replay a few seconds once and cut: on a cold replay the planes can stay invisible (only their
   trails) for the first six seconds. A Play that has run for hours loses frames; restart it before the finals.
 - Looking down on the town from above hides the planes in the busy colours; level or from below puts them against
