@@ -1,10 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current marketing handoff](handoff-2026-12-14-0453-marketing-lane-journal-1.md)
+[Current marketing handoff](handoff-2026-12-14-0527-marketing-lane-journal-2.md)
 
-START HERE (marketing): journal 1 of the overnight clip run (session still working). First clip sent; Director saves takes, finds moments, films tall cuts. Next: S1 from saved take 3 in looks A and B, then S2-S10, review, morning folder. Test copy has the old town (no file on disk has the new one). Holds: main-place saves or Play, uploads, posting, money.
+START HERE (marketing): journal 2 of the overnight clip run (session still working). 17 clips cut and end-carded in `D:\FlyFightPaper-footage\clips\2026-12-15`; review round 1 passed 12 of 14 (both fails fixed). Next: review round 2, morning folder and review sheet. Old town in all footage. Holds: main place, uploads, posting, money.
 
-Previous (marketing): [handoff-2026-12-14-0413-marketing-lane-journal-mode-first-clip.md](handoff-2026-12-14-0413-marketing-lane-journal-mode-first-clip.md)
+Previous (marketing): [handoff-2026-12-14-0453-marketing-lane-journal-1.md](handoff-2026-12-14-0453-marketing-lane-journal-1.md)
 
 ★ START HERE for [matching 3D prints](handoff-2026-12-09-2044-matching-prints.md). Temporary comparison open in Play for Alan. No new place save by Codex.
 
