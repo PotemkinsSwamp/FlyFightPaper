@@ -29,6 +29,11 @@ first guesses until bot matches measure them.
   by current rank": this follows measured skill, never rank, level, purchases or a wanted loss.
 - **Old saves** start from their lifetime folds per death (with 5 folds and 10 deaths added): 0.5 or less = level 1,
   each 0.5 more a level, 2.0 or more = level 4.
+- **Revised 2026-12-14 (Alan): every account starts at 1000; the folds-per-death seed for old saves goes.** His own
+  account read 1600 (ace) from the seed (44 folds, 11 deaths, mostly rookie bots), with 0 rated matches and 5
+  qualifying ones, so his solo games dealt veterans and aces ([playtest](../playtests/2026-12-14-aim-guide-real-thumb-and-strong-bots.md)).
+  Offered: start at 1000, keep the seed capped at regular, or no change; he picked "start everyone at 1000". Saves
+  whose rating no match has moved (`rated` = 0) go back to 1000. Not built yet.
 - Hidden: no one sees a rating or a bot's level. Alan's later idea, bot lobbies with a visible level, is on the
   [backlog](../plan/RELEASE-BACKLOG.md) (I5).
 
