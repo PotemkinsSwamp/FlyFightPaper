@@ -117,6 +117,7 @@ function Cloud.start()
             local size=radius*math.clamp(age/.38,.15,1)
             local fresh=seen~=untilAt
             seen=untilAt
+            if fresh and age<.4 then require(script.Parent.LabSound).play("labGas",can.Nozzle.Position,600,1) end
             bank.Position=center
             bank.Size=Vector3.one*size*1.55
             dust.Size=NumberSequence.new(size*.48,size*.98)

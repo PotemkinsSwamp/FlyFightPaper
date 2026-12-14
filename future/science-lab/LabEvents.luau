@@ -2,6 +2,7 @@
 local Run = game:GetService("RunService")
 local client = Run:IsClient()
 local Events = {}
+local Sound=require(script.Parent.LabSound)
 local function cradle(arena)
     local rail = arena:WaitForChild("Planet cradle")
     local ends = {}
@@ -20,7 +21,14 @@ local function cradle(arena)
         end
         ends[side]={hinge=pivot,parts=parts,offsets=offsets,frames={}}
     end
+    local beat
     local function sweep(t)
+        if rail.Parent~=workspace:FindFirstChild("Arena") then return end
+        local tick=math.floor(t/1.48)
+        if client and beat~=tick and arena:GetAttribute("LabStart") then
+            Sound.play("labClick",ends[1].hinge.Position-Vector3.yAxis*190,440,1)
+        end
+        beat=tick
         -- At zero the returning ball stops and the opposite ball leaves at
         -- the same speed. The three middle spheres stay in contact.
         local phase = math.sin(t*math.pi/1.48)
@@ -211,6 +219,47 @@ local function near(s,age,dt,p)
     probe.Size=Vector3.one*(2*radius)
     probe.Position=a
     return #workspace:GetPartsInPart(probe,overlap)>0
+end
+
+-- Same live paths as the rendered rocks. Only consider rocks already airborne.
+function Events.course(pos,velocity,lowLift,healthy)
+    local round=arena and arena:GetAttribute("LabStart")
+    if not round then return end
+    local now=workspace:GetServerTimeNow()
+    if epoch then
+        local last=math.min(COUNT,1+math.floor((now-epoch-WARN)/INTERVAL))
+        for i=math.max(1,last-81),last do
+            local s=stoneList[i]
+            local age=now-s.birth
+            if not s.life or age<0 or age>=s.life then continue end
+            for k=1,4 do
+                local t=k*.15
+                if age+t>s.life then break end
+                local diff=pos+velocity*t-point(s,age+t)
+                if diff.Magnitude<43 then
+                    return diff+Vector3.yAxis*(pos.Y<290 and 45 or 0),"dodge"
+                end
+            end
+        end
+    end
+    if pos.Y<300 then
+        local pet=Pet.where(now)
+        if pet and (pos+velocity*.42-pet).Magnitude<116 then return Vector3.yAxis,"pet" end
+    end
+    for _,j in jets do
+        if not j.origin then continue end
+        local _,t=spout(j,round,now)
+        if t< -LEAD or t>2.65 then continue end
+        local delta=j.origin-pos
+        local ahead=delta-velocity*.58
+        if math.abs(ahead.Y)<j.height+25 and Vector3.new(ahead.X,0,ahead.Z).Magnitude<j.radius+48 and t>-.8 and not (lowLift and healthy) then
+            return Vector3.new(-ahead.X,22,-ahead.Z),"avoid"
+        end
+        if lowLift and healthy and t<1 and delta.Magnitude<380 and delta:Dot(velocity)>0 then
+            local arrive=t+delta.Magnitude/math.max(velocity.Magnitude,1)
+            if arrive>.1 and arrive<2.15 then return delta+Vector3.yAxis*64,"splash" end
+        end
+    end
 end
 
 function Events.step(flight,p,dt,state,top,insideTube)
@@ -412,6 +461,12 @@ local function fountains()
             local _,t,h=spout(j,round or now,now)
             local active=round and t>=-LEAD and t<2.65
             local pressure=active and math.clamp(math.min(1+t/LEAD,(2.65-t)/.42),0,1) or 0
+            if active then
+                if t<0 and now>=(j.nextSound or 0) then
+                    j.nextSound=now+.21+.66*(1-pressure)
+                    Sound.play("labBloop",j.origin,530,.17)
+                elseif t>=0 and t<.22 then Sound.play("labJet",j.origin,680,1) end
+            end
             local depth=(j.origin.Y-j.level.Y+3)*pressure
             local head=j.level+Vector3.yAxis*depth
             bubbles(j,now,head,pressure)
@@ -524,6 +579,7 @@ local function visuals(pool)
         end
         local now=workspace:GetServerTimeNow()
         local elapsed=start and now-start or -1
+        if elapsed>=WARN and elapsed<WARN+.2 then Sound.play("labRumble",nil,1500,2) end
         if sleeping then return end
         if not start or elapsed>DURATION+8 then
             for _,s in shots do release(s) end
@@ -557,6 +613,7 @@ local function visuals(pool)
                 s.model:PivotTo(CFrame.new(point(s,t))*CFrame.Angles(t*s.spin,t*3,t*2))
             elseif s.model and not s.burst then
                 s.burst=true
+                Sound.play("labRock",point(s,life),340,.48)
                 s.model:PivotTo(CFrame.new(point(s,life)))
                 for _,p in s.model:GetDescendants() do
                     if p:IsA("BasePart") then p.Transparency=1

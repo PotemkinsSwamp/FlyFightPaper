@@ -112,6 +112,18 @@ def array(thing,indent=0):
             f'[{json.dumps(k)}]={array(v,indent+1)},' for k,v in rows)+'})'
     return json.dumps(thing)
 
+RINGS=[dict(mode=m,center=[1200,455,z]) for m,z in [('FFA',-500),('TDM',0),('CONTROL',500)]]
+ZONES=[dict(name=n,center=[x,y,z],half_height=h,radius=r) for n,x,y,z,h,r in [
+    ('Volcano',0,485,0,205,360),('Observatory',-935,380,-455,185,330),
+    ('Waterworks',-935,380,452,185,335),('Radio club',935,380,452,185,335),
+    ('Seed library',935,380,-455,185,335),('DNA helix',-365,675,260,165,370)]]
+TARGETS=[dict(design=d,at=[x,y,z],yaw=a) for d,x,y,z,a in [
+    ('homework',935,368,452,64),('broccoli',320,330,470,34),('alarm-clock',-40,273.98,-560,180),
+    ('spider',-1250,178,600,-64), ('bath',-640,210,107,0)]]
+ROUTES={'route_x_positions':list(range(-1360,1361,340)),
+        'route_y_positions':[244,410,610,785],'route_z_positions':list(range(-1050,1051,350))}
+LOW={'floor_studs':205,'spacing':100,'half_size':[1450,1100],'y_positions':[244,316]}
+
 def settings(root,world):
     # Replace only map data in the offline copy. No scripts in the map asset.
     cfg=child(child(child(root.find('Item[@class="ReplicatedStorage"]'),'FlyFightPaper'),'Generated'),'Gameplay')
@@ -129,7 +141,14 @@ def settings(root,world):
     replace('desk_x_positions',list(SEATS),'["world"] =',8)
     replace('desk_z_positions',[-DESK,DESK],'["world"] =',8)
     replace('neutral_desk_x_positions',[-SIDE_DESK,SIDE_DESK],'["world"] =',8)
-    replace('paper_targets',[],'["world"] =',8)
+    replace('paper_targets',TARGETS,'["world"] =',8)
+    replace('vote_rings',RINGS,'["rounds"] =',8)
+    replace('control_zones',ZONES,'["rounds"] =',8)
+    for key,value in ROUTES.items():
+        replace(key,value,'["world"] =',8)
+    start=src.text.index('["town_routes"] = JSONTypes.map({')
+    end=src.text.index('\n        }),',start)+11
+    src.text=src.text[:start]+'["town_routes"] = '+array(LOW)+src.text[end:]
     replace('spots',world['speed_pickups']['spots'],'["speed_pickups"] =',12)
     replace('spots',[],'["ducts"] =',16)
     # Removing the train meshes alone leaves moving invisible hit boxes.
@@ -146,7 +165,7 @@ def fog_runtime(root,package):
     kit=ET.Element('roblox',version='4')
     kit.append(pet)
     ET.ElementTree(kit).write(package/'LabHamster.rbxmx',encoding='utf-8')
-    for label in ('LabFog','LabEvents','LabRoute','LabGerbil','LabMotion','LabPrints','LabCloud','LabWarning'):
+    for label in ('LabFog','LabEvents','LabRoute','LabGerbil','LabMotion','LabPrints','LabCloud','LabWarning','LabPilot','LabSound'):
         module=item(shared,'ModuleScript',label)
         module.set('referent',label.upper())
         source=HERE/(label+'.luau')
@@ -172,6 +191,21 @@ def fog_runtime(root,package):
         field=script.find('Properties/ProtectedString[@name="Source"]')
         assert field.text.count(anchor)==1,anchor
         field.text=field.text.replace(anchor,anchor+'\n'+after)
+    hook('ModuleScript','Audio','local definitions={',"""
+ labRumble={"impact_explosion_03.mp3",.49,.27,2.2},labRock={"impact_explosion_03.mp3",1.45,.17,.6},
+ labJet={9125356690,1.28,.34,1.65},labBloop={9113663566,1.4,.095,.33},
+ labClick={9116163687,1.42,.14,.35},labScuff={9125724963,1.55,.14,.42},
+ labGas={9125356690,.87,.27,1.8},""")
+    hook('ModuleScript','BotService','local Root=RS.FlyFightPaper','local LabPilot=require(Root.Shared.LabPilot)')
+    hook('ModuleScript','BotService','local town=Config.world.town_routes\n local floor=math.abs(position.X)<town.half_size[1] and math.abs(position.Z)<town.half_size[2] and town.floor_studs or 75',
+         ' if town.floor_studs>175 then floor=town.floor_studs end')
+    hook('ModuleScript','BotService','-- A Pal ignores the rest of the brain: it only runs, so it is easy to find and shoot.',
+         ' if Config.world.town_routes.floor_studs>175 then LabPilot.dip(self,p,b,position,now) end')
+    hook('ModuleScript','BotService','if b.avoid then direction=b.avoid end',
+         ' if town.floor_studs>175 then direction=LabPilot.steer(self,p,b,position,direction,now) end')
+    air,=[s for s in root.iter('Item') if s.get('class')=='ModuleScript' and name(s)=='AirRoutes']
+    field=air.find('Properties/ProtectedString[@name="Source"]')
+    field.text='local limits=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).world.town_routes\n'+field.text.replace('p.Y<100','p.Y<limits.floor_studs+56')
     # Only the disposable lab maps the normal cloud interface to powder.
     cloud,=[s for s in root.iter('Item') if s.get('class')=='ModuleScript' and name(s)=='ChalkCloud']
     cloud.find('Properties/ProtectedString[@name="Source"]').text=(
@@ -292,7 +326,8 @@ def main():
     fog_runtime(root,package)
     (package/'map.json').write_text(json.dumps({'fans':world['fans'],'pickups':world['speed_pickups']['spots'],
                                    'width_studs':WIDTH,'height_studs':CEILING,'depth_studs':DEPTH,
-                                   'desk_top_y':TABLE,'desk_size':[260,12,210],'ducts':False,'monorail':False,'paper_targets':[],
+                                   'desk_top_y':TABLE,'desk_size':[260,12,210],'ducts':False,'monorail':False,'paper_targets':TARGETS,
+                                   'vote_rings':RINGS,'control_zones':ZONES,'town_routes':LOW,**ROUTES,
                                    'desk_x_positions':SEATS,'desk_z_positions':[-DESK,DESK],
                                    'neutral_desk_x_positions':[-SIDE_DESK,SIDE_DESK]},indent=2))
     ET.ElementTree(asset).write(package/'Arena.rbxmx',encoding='utf-8')

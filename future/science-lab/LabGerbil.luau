@@ -28,6 +28,11 @@ end
 local function position(state,t)
     return Route.pose(network,state.plan,t,state.move and state.move.pause)
 end
+function Pet.where(now)
+    if not network then return end
+    local state=sync()
+    return position(state,math.max(0,now-state.epoch)).Position
+end
 local function publish(state)
     arena:SetAttribute("GerbilMove",Http:JSONEncode(state.move))
 end
@@ -195,6 +200,9 @@ local function animate()
         local data=sync()
         local move=raw and Http:JSONDecode(raw)
         data.move=move and data.epoch==move.epoch and move or nil
+        if data.move and workspace:GetServerTimeNow()-data.epoch-move.at<.3 then
+            require(script.Parent.LabSound).play("labScuff",vec(move.origin),420,.7)
+        end
     end
     arena:GetAttributeChangedSignal("GerbilMove"):Connect(receive)
     arena:GetAttributeChangedSignal("LabStart"):Connect(receive)

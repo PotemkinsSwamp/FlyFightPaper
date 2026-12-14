@@ -6,6 +6,7 @@ local Lines = require(script.Parent.Lines)
 Lines.ways.labFog = {"{v} stayed in the fog too long"}
 local config
 local function load()
+    if workspace:GetAttribute("ActiveMap")=="Town" then return nil end
     if config then return config end
     local arena = workspace:FindFirstChild("Arena")
     local ice = arena and arena:FindFirstChild("Dry ice")
@@ -121,7 +122,7 @@ function Fog.watch(current)
         local map=load()
         local plane=current()
         local root=plane and plane.Parent and plane:FindFirstChild("Root")
-        if not map then return end
+        if not map or not workspace.Arena:FindFirstChild("Dry ice") then opacity=0 restore() return end
         if #textures==0 then
             for _,tex in workspace.Arena["Dry ice"]:GetDescendants() do
                 if tex:IsA("BasePart") then bank(tex) end

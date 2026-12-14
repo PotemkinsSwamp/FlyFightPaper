@@ -34,9 +34,12 @@ local function printRoom(setArt)
         if fallback then fallback.Enabled = false end
     end
     local arena = workspace:WaitForChild("Arena")
+    local mounted={}
     local function mount(group)
+        if mounted[group] then return end
         if group.Name=="Elements" or group.Name=="Fair board"
             or group.Name=="Spectrum" or group.Name=="Fair pennants" or group.Name:match("^Desk kit ") then
+            mounted[group]=true
             group.ChildAdded:Connect(apply)
             for _,part in group:GetChildren() do apply(part) end
         end

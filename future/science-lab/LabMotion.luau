@@ -189,7 +189,8 @@ function Motion.new(template)
         for name,v in joints do
             v.joint.Transform=v.base*b[v.parent]:ToObjectSpace(b[name])
         end
-        if not pet.Parent then pet.Parent=workspace end
+        local visible=workspace:GetAttribute("ActiveMap")~="Town"
+        if visible and not pet.Parent then pet.Parent=workspace elseif not visible and pet.Parent then pet.Parent=nil end
     end
     return pose
 end
