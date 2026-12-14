@@ -505,6 +505,7 @@ function FoldCam.start(getPlane)
 		if not body or state == "DESTROYED" or state == "DESK" then
 			-- Folded itself, or landed: the camera holds still, then your desk comes.
 			focus.Enabled = false
+			gui.Enabled = shot.shown == true and not Root:GetAttribute("OverlayOpen") -- (back from a menu: the cards again)
 			if not shot.last then refold(); stop(); return end
 			camera.CFrame, camera.FieldOfView = shot.last, shot.lens
 			shot.gone = shot.gone or t
@@ -587,7 +588,8 @@ function FoldCam.start(getPlane)
 		-- (a computer: the row sits just over the name and "Tap to refold", clear of its Buy strips; Alan 2026-12-04 tried
 		-- them swapped and kept this: the cards stay where the eye already is)
 		column.Position = if phone then UDim2.new(0, COL_X, 0.5, 0) else UDim2.new(0.5, 0, 1, -14 - (BOX_H + OUT.Y + 14) * pop.Scale)
-		gui.Enabled = ride > BOX_AT and not Root:GetAttribute("OverlayOpen") -- (hidden under a menu: Find in Hangar's)
+		shot.shown = ride > BOX_AT
+		gui.Enabled = shot.shown and not Root:GetAttribute("OverlayOpen") -- (hidden under a menu: Find in Hangar's)
 		if selling and sticker then moment(ride, phone) end
 		local from = mine and mine:GetAttribute("RefoldAt")
 		local wait = Gameplay.combat.respawn_seconds
