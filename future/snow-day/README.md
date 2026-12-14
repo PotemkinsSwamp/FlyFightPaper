@@ -1,0 +1,43 @@
+# Snow Day | FlightTest concept vault
+
+[Open the concept book](index.html) or read [Alan's choices](../../docs/decisions/2026-12-14-snow-day.md). This is a design study. Keep it outside live projects. No release date, model approval or gameplay tuning sign-off yet.
+
+## Art direction
+
+Use current Classroom City as the physical layout. The FlightTest references in the gallery came from the local classroom copy. The generated images change some shapes, lettering, distances and object counts. Keep existing signs, the original train, planes, roofs, supported rails, hangars and landmarks when building. Preserve navigable widths. Keep mobile supports anchored. Use one snowman, the pond version with a paper cup, buttons, pencil and craft sticks. Treat the heater positions as alternatives pending measurement. Show clear routes through the snow and one or two changed approaches with banks, never invisible collision.
+
+The heater's orange glow against blue snow draws attention (design C2 and L11). The grille, bare rug and wet reflections carry the cue when color is lost (C7). The thinner ice edges blend into roof snow at a distance. Reserve saturated cyan tips, a broad darkening crack, chips and positional sound for pieces that can drop. No need to outline every roof.
+
+## First playable experiment
+
+All numbers below are starting proposals. Build a single circuit past the bell tower and one heater before scaling up. Keep the base city shared. Track the selected variant independently so a same-room switch can reliably add or remove winter dressing, rules and effects.
+
+### Frost and warmth
+
+- Measure continuous exposed flight time, independent of score, rank and folds. Start after launch protection. First 30 seconds at full speed, then gradually reach a 12% cruise penalty over the next 90 seconds. Start a new life warm. Keep normal turn rate, boost control and braking. Do not penalize empty Lift twice. Measure actual speeds on the slowest and fastest builds.
+- Frost creeps from the outside corners of the existing health, Lift and boost strip. The backing shifts blue and small icicles grow below the strip. Keep numbers, icons, active fill and low-health warnings readable on phones. Never tint the whole view. Melt from the edges when warming.
+- Try four heaters, two active on opposite approaches. Stagger swaps, warn five seconds ahead with a fading coil and make the next heater light before the old one stops. Use a pass through the core to remove all accumulated chill. A glancing pass removes some. No need to stop or hover. A heater does not heal. Keep Lift refill on the fans initially to avoid replacing both resources with one stop.
+- Snow retreats in the warm footprint. Stop growth above it and break falling ice on entry. Keep hangars, scripted launches and sheltered ducts clear. Check that a pilot can reach warmth without crossing an entire map or camping in the scoring ring.
+
+### Ice and visibility
+
+- Place sockets on actual lips. Filter out the entire drop column over launch corridors, service approaches and required exits. Use quiet periods between clusters. First test one small cluster every 6 to 10 seconds across the room with long pauses per lane. No routine instant folds in the first test. Set damage and heavy-ice rarity after measuring.
+- Make a chip and crack phase obvious before gravity takes over. Stop at the first solid contact and shatter. Check fast crossings between frames. A falling piece can hit once. No damage through a desk or a roof.
+- Let a pilot deliberately release formed ice. Test a short delay on the bell ledge so the lead plane can clear it. Vary following distance and speed. Reward an intentional fold once, respect team rules, and leave natural drops uncredited. No random drops aimed at pilots.
+- Try two 45 to 60 second blizzards in an eight-minute match. Give a warning, keep the closest route legible and suppress long-range tags through heavy snow. Preserve objective direction. Avoid piling a storm, heater blackout and dense drops onto the same route. Restore visibility before podiums.
+- Try a human pursuing a bot, then reverse roles. Test cold recovery near a heater swap, repeat entry, warm-zone boundaries, slow phones, high latency, joining mid-storm, back-to-back votes and a map change during a drop. Bots use the same cold rules and warnings.
+
+## Students
+
+Use the existing seated reactions. Stagger short shoulder shivers, tucked elbows and rubbing hands on Snow Day. At the lab rumble turn toward the crater, then vary flinching, ducking or throwing hands up as the rocks arrive. Let students settle. Never interrupt launch, hangar interaction or winners. Clear the previous room's reaction on transition.
+
+## Crossing the courtyard
+
+Prototype a three-second travel shot within the existing countdown. The [storyboard](Transition.png) is a static direction study. A simplified exterior can stand in for Recess until the actual playable map is ready.
+
+1. Lift the sash and follow the paper planes through it. Keep the leader nearly fixed in frame. Nearby edges move faster than the distant school.
+2. Bank left across the yard. A close slide support or window frame briefly covers the view and hides the room swap. Let the next room's sound come in early.
+3. Enter the lab through its open window, head toward the volcano and peel away to the desk view. Reverse the geography going back. For Recess, end or start outside. Never show students moving between rooms.
+4. Between City and Snow Day keep the same landmark in view. Sweep frost across the pane or thaw it to reveal the changed room. Skip travel for a repeat map. Provide a short reduced-motion dissolve and hold only a covered frame if the destination is late. Clear hazards, camera effects and map-specific UI before the reveal.
+
+Test all six three-map pairings and the six valid two-map allocations with all modes present. Verify votes, ties, repeated modes, late joins and safe return to the original classroom without doubled props, frost, timers or old camera ownership.
