@@ -34,16 +34,18 @@ function Spec.run()
   assert(AimHelp.slowdown(Combat,cone*.75,10,true)==1)
   assert(AimHelp.slowdown(Combat,cone*.25,10,true)<1)
  end)
- test("the aim guide is full outside the close zone, gone inside it and past its reach, and eases in",function()
-  local ease,zero,full=Combat.touch_guide_ease_in_s,Combat.touch_guide_zone_zero_deg,Combat.touch_guide_zone_full_deg
-  assert(AimHelp.guide(Combat,full,300,ease)==1 and AimHelp.guide(Combat,(full+Combat.touch_guide_cone_deg)/2,300,ease)==1)
-  assert(AimHelp.guide(Combat,zero,300,ease)==0 and AimHelp.guide(Combat,zero/2,300,ease)==0)
-  assert(math.abs(AimHelp.guide(Combat,(zero+full)/2,300,ease)-.5)<1e-6)
+ test("the aim guide is full right up to the marker, none past its reach, and eases in",function()
+  local ease=Combat.touch_guide_ease_in_s
+  assert(AimHelp.guide(Combat,0,300,ease)==1 and AimHelp.guide(Combat,Combat.touch_guide_cone_deg-.1,300,ease)==1)
   assert(AimHelp.guide(Combat,Combat.touch_guide_cone_deg,300,ease)==0)
-  assert(AimHelp.guide(Combat,full,Combat.touch_assist_max_range_studs+1,ease)==0)
-  assert(AimHelp.guide(Combat,full,300,0)==0 and math.abs(AimHelp.guide(Combat,full,300,ease/2)-.5)<1e-6)
-  -- the close zone stops where shots start landing, so the guide never lands them by itself
-  assert(zero>=Combat.touch_gun_assist_deg*Combat.touch_assist_inner_fraction)
+  assert(AimHelp.guide(Combat,1,Combat.touch_assist_max_range_studs+1,ease)==0)
+  assert(AimHelp.guide(Combat,1,300,0)==0 and math.abs(AimHelp.guide(Combat,1,300,ease/2)-.5)<1e-6)
+ end)
+ test("the guide holds the marker it has until the other is clearly nearer; one weapon: the orange ring",function()
+  local d=Combat.touch_guide_switch_deg
+  assert(AimHelp.marker(Combat,2,1,nil)==1)
+  assert(AimHelp.marker(Combat,1,5,5-d/2)==1 and AimHelp.marker(Combat,1,5,5-d*2)==2)
+  assert(AimHelp.marker(Combat,2,5-d/2,5)==2 and AimHelp.marker(Combat,2,5-d*2,5)==1)
  end)
  test("trying: a thumb at rest or pointing at the ring is full, sideways half, away none",function()
   assert(AimHelp.trying(Combat,0,-1)==1)
@@ -100,14 +102,14 @@ function Spec.run()
   return on/3600
  end
  local function average(pilot,guided) local sum=0 for seed=1,5 do sum+=chase(pilot,guided,seed) end return sum/5 end
- test("the guide lifts a clumsy thumb and leaves a skilled thumb no better than a mouse",function()
+ -- (Alan 2026-12-14: all the way onto the marker, knowing a good phone pilot then beats a mouse; no cap at the mouse.)
+ test("the guide lifts both thumbs a lot",function()
   local clumsy={delay=.35,gain=4,wobble=45,top=Flight.touch_stick_deg_per_s,touch=true}
   local skilled={delay=.2,gain=8,wobble=15,top=Flight.touch_stick_deg_per_s,touch=true}
   local mouse={delay=.15,gain=10,wobble=10,top=400}
   local c0,c1,s0,s1,m=average(clumsy,false),average(clumsy,true),average(skilled,false),average(skilled,true),average(mouse,false)
   print(string.format("Aim guide chase, shots landing: clumsy thumb %d%% -> %d%%, skilled thumb %d%% -> %d%%, mouse %d%%",c0*100,c1*100,s0*100,s1*100,m*100))
-  assert(c1>=c0*1.5,"the guide should lift a clumsy thumb")
-  assert(s1<=m+.05,"a skilled thumb with the guide should not beat a mouse")
+  assert(c1>=c0*1.5 and s1>=s0*1.5,"the guide should lift both thumbs")
  end)
  test("a pilot pushing hard away from the plane gets away about as fast as with no guide: never a lock",function()
   local thumb={delay=.2,gain=8,wobble=15,top=Flight.touch_stick_deg_per_s,touch=true}

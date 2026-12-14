@@ -33,9 +33,9 @@ function Controller.start(plane)
 	-- A scrape's wobble: when it started and which way the plane rolls.
 	local wobbleAt, wobbleSide = -math.huge, 0
 	local slowSince = nil -- when the touch aim came within the slowdown cone of an enemy's lead (AimHelp)
-	-- The phone aim guide (AimHelp.guide): when the ring came in reach, and until when it stays off after the thumb
-	-- pushed away.
-	local guideSince, guideOffUntil = nil, 0
+	-- The phone aim guide (AimHelp.guide): when the marker came in reach, until when it stays off after the thumb pushed
+	-- away, and which marker it pulls onto (AimHelp.marker).
+	local guideSince, guideOffUntil, guideMarker = nil, 0, 1
 	-- Brake and speed matching: the share of cruise speed flown (eased), the brake as last sent, the plane followed.
 	local share, brakeSent, match = 1, false, {}
 	local planes = workspace:WaitForChild("Planes")
@@ -137,11 +137,15 @@ function Controller.start(plane)
 			end
 			delta += stick
 			if delta.Magnitude > 0 then aimFrame = aimFrame * CFrame.Angles(-delta.Y, -delta.X, 0); lastSteer = os.clock() end
-			-- The aim guide: phones, chasing a plane, thumb on the stick. It pulls the NOSE (where shots go) toward the lead
-			-- ring, as hard as the thumb points at it, and the aim circle turns with it so the two never fight.
+			-- The aim guide: phones, chasing a plane, thumb on the stick. It pulls the NOSE (where shots go) onto a weapon's
+			-- marker, as hard as the thumb points at it, and the aim circle turns with it so the two never fight. The orange
+			-- ring by default; steer to the blue diamond (the secondary's) and it holds you there instead (Alan 2026-12-14).
 			if state.leadPoint and steering and Touch.active() and Root:GetAttribute("AimGuide") ~= false and not plane:GetAttribute("Pinned") then
-				local range = (state.leadPoint - body.Position).Magnitude
-				local ring = (state.leadPoint - body.Position).Unit
+				local function off(point) return math.deg(math.acos(math.clamp(heading:Dot((point - body.Position).Unit), -1, 1))) end
+				guideMarker = AimHelp.marker(Gameplay.combat, guideMarker, off(state.leadPoint), state.leadPoint2 and off(state.leadPoint2))
+				local point = guideMarker == 2 and state.leadPoint2 or state.leadPoint
+				local range = (point - body.Position).Magnitude
+				local ring = (point - body.Position).Unit
 				local gap = math.acos(math.clamp(heading:Dot(ring), -1, 1))
 				guideSince = math.deg(gap) < Gameplay.combat.touch_guide_cone_deg and (guideSince or os.clock()) or nil
 				local toward = ring - heading -- the way the nose has to go, on screen (the stick's x is right, y down)

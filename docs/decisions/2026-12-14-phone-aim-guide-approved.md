@@ -34,6 +34,13 @@
   ring more, so keeps the guide on more); these numbers keep the skilled thumb about level with a mouse (clumsy 5% to
   9%, skilled 14% to 24%, mouse 22% of the time shots land). A version that pulls on to 2 degrees was offered and not
   recommended (skilled 38%, far past a mouse).
+- **After trying that build on his phone (published version 1958):** the nose ended on the plane, not the marker
+  ("the target is where the weapons are... that orange circle is the target, not the actual plane"): the close zone
+  stopped the pull 3 to 6 degrees short, and coming from behind that spot is the plane's body. His rules: the guide
+  pulls the nose **all the way onto the marker** ("all the way onto the marker, build it", knowing a good phone pilot
+  then beats a mouse); the orange ring (primary) by default; steer to the blue diamond (secondary) and it holds you
+  there instead, steer back and it returns to the orange ring. The skill is in choosing and switching markers. Built:
+  it takes the marker the nose is nearer, switching only once the other is 2 degrees nearer.
 - Not taken: a separate hidden skill score per device. Alan: real players will soon fill the rooms, so it would rarely
   matter.
 

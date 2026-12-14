@@ -27,14 +27,20 @@ function AimHelp.slowdown(combat, angle, inside, away)
 end
 
 -- The phone aim guide (Alan 2026-12-14, docs/decisions/2026-12-14-phone-aim-guide-approved.md): while the thumb tries,
--- it pulls the plane's NOSE (where shots go) toward the lead ring, and stops at a close zone so the last nudge that
--- lands the shots is the pilot's. How strong it is (0-1) with the nose `angle` degrees off the ring at `range` studs,
--- `inside` seconds after the ring came in reach: full outside the close zone, fading to nothing at its inner edge
--- (where shots start landing), none past the reach, eased in so it never snaps.
+-- it pulls the plane's NOSE (where shots go) all the way onto a weapon's marker (the lead ring or diamond, never the
+-- plane). How strong it is (0-1) with the nose `angle` degrees off the marker at `range` studs, `inside` seconds after
+-- the marker came in reach: full within the reach, none past it, eased in so it never snaps.
 function AimHelp.guide(combat, angle, range, inside)
-	local zero, full = combat.touch_guide_zone_zero_deg, combat.touch_guide_zone_full_deg
-	if angle <= zero or angle >= combat.touch_guide_cone_deg or range > combat.touch_assist_max_range_studs then return 0 end
-	return math.min(1, (angle - zero) / (full - zero)) * math.clamp(inside / combat.touch_guide_ease_in_s, 0, 1)
+	if angle >= combat.touch_guide_cone_deg or range > combat.touch_assist_max_range_studs then return 0 end
+	return math.clamp(inside / combat.touch_guide_ease_in_s, 0, 1)
+end
+
+-- Which marker the guide pulls onto (1 the primary's orange ring, 2 the secondary's blue diamond), the nose `a1` and
+-- `a2` degrees off them (`a2` nil: no secondary): it stays on the one it has until the other is clearly nearer.
+function AimHelp.marker(combat, current, a1, a2)
+	if not a2 then return 1 end
+	if current == 2 then return a1 < a2 - combat.touch_guide_switch_deg and 1 or 2 end
+	return a2 < a1 - combat.touch_guide_switch_deg and 2 or 1
 end
 
 -- How much the thumb is trying (0-1): `push` is how far the stick is pushed (0-1), `cos` how well it points at the ring
