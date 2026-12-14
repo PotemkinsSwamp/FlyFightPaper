@@ -6,11 +6,11 @@
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-13-2346-beta-lane-one-realistic-look-shine-next.md)
+[Current beta handoff](handoff-2026-12-14-0055-beta-lane-shine-saved-mobile-check-next.md)
 
-START HERE: The all-in match look is built in Studio, unsaved; Alan: "it looks good". Ruling: one look, Realistic style, no window sun shafts, more shine and reflections, bigger lamps (120 studs). All 560 rug pieces have texture packs; the place is ready to save on his go. Holds: uploads, place saves, publish, the shop, taking the screen while he is at the PC.
+START HERE: The one match look is done (shine, room reflections from six uploaded pictures, hangars lit inside; Alan: "it looks good") and saved as version 1896, not published. Next: a full mobile check (Gift Calendar floating over the menu on his phone; vignette fix to show him) and what we can do about slow loads on low-storage phones. Holds: uploads, place saves, publish, the shop, taking the screen while he is at the PC.
 
-Previous: [handoff-2026-12-13-2245-beta-lane-match-look-flat-all-in-graphics-next.md](handoff-2026-12-13-2245-beta-lane-match-look-flat-all-in-graphics-next.md)
+Previous: [handoff-2026-12-13-2346-beta-lane-one-realistic-look-shine-next.md](handoff-2026-12-13-2346-beta-lane-one-realistic-look-shine-next.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 

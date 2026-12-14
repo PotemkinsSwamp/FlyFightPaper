@@ -7,8 +7,8 @@ your desk). Two neutral desks serve anyone. Sun comes through the windows onto a
 Up high: hanging planets, rings, paper chains and tubes to fly through. The chalkboard reads FOLD / FLY / FIGHT.
 Outside the windows is a schoolyard.
 
-## Where it stands (2026-12-13)
-**The all-in match look, in Studio for Alan to fly (not saved;** [decision](../decisions/2026-12-13-backlog-trim-and-graphics.md)**):**
+## Where it stands (2026-12-14)
+**The one match look, saved to Roblox as version 1896, not published (Alan: "it looks good";** [decision](../decisions/2026-12-13-backlog-trim-and-graphics.md)**):**
 the place's Lighting style is Realistic. In a match `RoomLook` lights the room from above, as its ceiling lights
 would (the sun stands almost overhead, soft-edged, with a bright fill: Alan's second flight found a low window sun
 "so dark everywhere", [playtest](../playtests/2026-12-13-match-look-first-flight.md)), the ceiling lamps' panels

@@ -61,9 +61,15 @@
   everyone: Realistic style, the gentle overhead light he flew, no window sun shafts, more shine and reflections
   (Realistic's indoor reflection probes), bigger real lamps (120 studs now). The Dev Look button stays as his
   compare with the old look.
+- **Shine, hangars, uploads (2026-12-14):** Roblox reflects only the sky, so the reflections are a picture of the room
+  used as the match's sky ([classroom](../world/classroom.md)). The desk hangars: a hard light line at the mouth "looks
+  completely unrealistic"; a spill light at the mouth then read as light pouring out ("that's not how light works");
+  his fix, built: "have the inside of the hangar be lit up" (the hangar casts no shadow; no hangar lamps). After
+  flying both: "It looks good. Upload the 6 [room] pictures ... then save the place." Uploaded; saved to Roblox as
+  version 1896 (not published).
 - **Undo, everything:** Lighting.LightingStyle back to Soft; remove `RoomLook`'s line in `Bootstrap.client.luau`;
   MaterialService "FFP Cardboard" NormalMap back to rbxassetid://109458590367756 and "FFP Cardboard Smooth" to empty
-  (or delete those two and rename their "... Old" twins); every `CityRug` SurfaceAppearance NormalMap back to
+  (or delete those two and rename their "... Old" twins); delete MaterialService "FFP Carton Gloss"; every `CityRug` SurfaceAppearance NormalMap back to
   rbxassetid://136120657902737 (5 every 30 s: texture packs); delete `ReplicatedStorage.RoomLookOld`.
   Today's light numbers are the place's own and were never changed.
 

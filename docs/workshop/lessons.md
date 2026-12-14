@@ -864,9 +864,23 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   and reparent SurfaceAppearances (clone a stored twin; a clone keeps its texture pack).
 - **What Soft gives up (research, 2026-12-13; Roblox's indoor-lighting tutorial and Unified Lighting post, 2025):**
   under Soft, local lights cast no shadows and bump/material detail mostly vanishes; Realistic gives local-light
-  shadows, specular highlights and indoor reflection probes (with EnvironmentSpecularScale 1, shiny surfaces reflect
-  the room, not the sky). No screen-space reflections or real AO exist or are on the RDC26 roadmap. Soft vs
+  shadows and specular highlights. No screen-space reflections or real AO exist or are on the RDC26 roadmap. Soft vs
   Realistic is the old Voxel/ShadowMap vs Future; PrioritizeLightingQuality only picks what drops first on weak devices.
+  supersedes: "indoor reflection probes reflect the room" (tested 2026-12-14: a shiny classroom floor showed blue sky
+  and clouds under Realistic; Roblox reflects only the Sky).
+- **Room reflections = a picture of the room as the Sky (2026-12-14).** Six 90-degree captures from the room's middle
+  (Studio camera FieldOfView 90, centre square of a 1920x716 capture), `tools/art/room_reflection.py`. Which way each
+  face points, tested with labelled faces: Ft = -Z, Bk = +Z, Lf = +X, Rt = -X (camera up +Y); Up = looking +Y with the
+  camera's top toward +X; Dn = looking -Y with its top toward -X. Build camera frames right-handed
+  (`CFrame.fromMatrix(pos, right, up)` with right x up = backward) or the render comes out mirrored. The same Sky shows
+  through the windows, so paint sky where the faces look out of them. A stand-in face can be previewed from
+  `rbxasset://textures/<folder>/` in Studio's install folder before upload. Flat faces only show reflections with a
+  picture like this; a plain sky tint just washes them lighter. SmoothPlastic + Reflectance 0.2 reads as a polished
+  floor; WoodPlanks with the same Reflectance showed nothing.
+- **A light at an opening reads as glow coming out of it (2026-12-14, desk hangars).** To light a covered space like
+  the open floor beside it, turn off the cover's CastShadow (client-side is fine) instead of adding lamps.
+- **Full-screen overlays on phones need `ScreenInsets = None` (2026-12-14).** The default keeps a ScreenGui inside the
+  notch's safe area, so a vignette stopped short and left a lighter strip that Alan read as a filter.
 - **Realistic light has no ambient occlusion and no sky shading indoors (2026-12-13).** Ambient and OutdoorAmbient
   light every surface alike (a black-Ambient test lit the whole town evenly), so shade comes only from the sun.
   Fakes that work: flat black beams with a fading Transparency at building feet; a SurfaceGui with LightInfluence
