@@ -1,8 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current marketing handoff](handoff-2026-12-14-0410-marketing-lane-overnight-clip-run.md)
+[Current marketing handoff](handoff-2026-12-14-0413-marketing-lane-journal-mode-first-clip.md)
 
-START HERE (marketing): the Director (record a bots match, replay it exactly, film with scripted cameras) is built and passed its Play test. Overnight: make the clips in docs/plan/MARKETING-CLIP-SCRIPTS.md in Claude's test copy (never the main place), S1 the chase first, every script in basic and Mythical/Legendary looks, sound effects on, music off, adversarial review. Holds: main-place saves or Play, uploads, posting, money.
+START HERE (marketing): overnight clip run in journal mode (start the session with [journal-mode]): first ONE finished clip to Alan before he sleeps, then the clip scripts in Claude's test copy (never the main place), journal handoff every 400k tokens and keep working. Holds: main-place saves or Play, uploads, posting, money.
+
+Previous (marketing): [handoff-2026-12-14-0410-marketing-lane-overnight-clip-run.md](handoff-2026-12-14-0410-marketing-lane-overnight-clip-run.md)
 
 ★ START HERE for [matching 3D prints](handoff-2026-12-09-2044-matching-prints.md). Temporary comparison open in Play for Alan. No new place save by Codex.
 
