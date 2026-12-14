@@ -1,6 +1,6 @@
 -- The match look (Alan 2026-12-13, "all in ... make it look super good, like a AAA game"): in a match, Roblox's
 -- Realistic light with a strong warm sun and cool, darker shade (the room's even fill light is what read flat), haze,
--- glow, sun shafts through the windows, soft shadows at the foot of every town building (Roblox has no ambient
+-- glow, soft shadows at the foot of every town building (Roblox has no ambient
 -- occlusion), far-only focus blur, a vignette, lamps in the desk hangars, and the new carpet and cardboard bumps.
 -- Everywhere else, and with Dev > Room > "Look: today's", the exact look from before all of it: the place's own
 -- Lighting numbers, Soft style, the old rug and cardboard bumps. Undo steps: docs/decisions/2026-12-13-backlog-trim-and-graphics.md.
@@ -41,15 +41,13 @@ end
 
 local function beam(parent, from, to, side, width0, width1, color, transparency)
 	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
-	-- A flat beam's width runs along its attachments' Y axis: side = that direction, nil = always face the camera.
+	-- A flat beam's width runs along its attachments' Y axis: side = that direction.
 	local along = (to - from).Unit
-	a0.CFrame = side and CFrame.fromMatrix(from, along, side) or CFrame.new(from)
-	a1.CFrame = side and CFrame.fromMatrix(to, along, side) or CFrame.new(to)
+	a0.CFrame, a1.CFrame = CFrame.fromMatrix(from, along, side), CFrame.fromMatrix(to, along, side)
 	a0.Parent, a1.Parent = parent, parent
 	local b = Instance.new("Beam")
 	b.Attachment0, b.Attachment1, b.Width0, b.Width1, b.Segments = a0, a1, width0, width1, 1
-	b.FaceCamera, b.Color, b.Transparency, b.LightInfluence = side == nil, ColorSequence.new(color), transparency, 0
-	b.LightEmission = color == Color3.new() and 0 or 1
+	b.Color, b.Transparency, b.LightInfluence = ColorSequence.new(color), transparency, 0
 	b.Enabled, b.Parent = false, parent
 	table.insert(shown, b)
 end
@@ -89,23 +87,6 @@ local function footShadows(holder)
 				local from = frame * (Vector3.new(mid.X, y, mid.Z) + out * reach)
 				local to = from + frame:VectorToWorldSpace(out) * w
 				beam(holder, from, to, frame:VectorToWorldSpace(out:Cross(Vector3.yAxis)), length, length, Color3.new(), fade)
-			end
-		end
-	end
-end
-
--- Warm shafts of sun through the classroom windows, at the place's own afternoon angle (made before any match).
-local function sunShafts(holder)
-	local travel = -Lighting:GetSunDirection()
-	if travel.Y >= 0 then return end
-	local fade = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.86), NumberSequenceKeypoint.new(0.6, 0.92), NumberSequenceKeypoint.new(1, 1) })
-	for _, glass in workspace.Arena:GetChildren() do
-		if glass.Name == "WindowGlass" then
-			local s = glass.Size
-			for _, step in { -1, 0, 1 } do
-				local top = glass.CFrame * Vector3.new(0, s.Y / 2 - 25, step * s.Z / 3)
-				beam(holder, top, top + travel * ((top.Y - 1) / -travel.Y), nil, s.Z / 3 * 0.7, s.Z / 3 * 1.3,
-					Color3.fromRGB(255, 214, 150), fade)
 			end
 		end
 	end
@@ -237,7 +218,6 @@ function RoomLook.start()
 	lamps()
 	ceilingAndDucts()
 	footShadows(holder)
-	sunShafts(holder)
 	vignette(player)
 	focus = Instance.new("DepthOfFieldEffect")
 	focus.Name, focus.FarIntensity, focus.NearIntensity, focus.FocusDistance, focus.InFocusRadius = "MatchFocus", 0.25, 0, 200, 450
