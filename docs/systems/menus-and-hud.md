@@ -263,6 +263,11 @@ fake-pilot test there, not yet tried on a phone):** a wider gun assist that fade
 (`touch_slowdown_scale` 0.65 within `touch_slowdown_cone_deg` 8, easing in over `touch_slowdown_ease_in_s` 0.25) while
 the stick sweeps it over an enemy's ring, unless the stick is leaving it. The plane itself always turns at full speed.
 The nose dot turns yellow (and the ring fills faintly) when the shots land only thanks to that help.
+**Phone aim guide: to be rebuilt (2026-12-14).** On his phone (version 1932): "doesn't work at all". Measured with a
+moving test thumb ([playtest](../playtests/2026-12-14-aim-guide-real-thumb-and-strong-bots.md)): it moves only the aim
+circle, the nose trails it, so few more shots land. His design: it pulls the nose while the thumb tries, and stops at a
+close zone ([decision](../decisions/2026-12-14-phone-aim-guide-approved.md)); numbers to him first. The build below stays
+until then.
 **Phone aim guide (Alan's OK 2026-12-14, [plan](../plan/PHONE-AIM-GUIDE-PLAN.md); built, not yet tried on a phone):**
 while a thumb is on the stick (`Touch.steering`, pushed or still), the aim follows the target's lead ring
 (`touch_guide_follow` 0.9 of its sweep, at most `touch_guide_follow_max_deg_s` 80) and drifts onto it
