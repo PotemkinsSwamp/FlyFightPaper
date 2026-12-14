@@ -1,5 +1,22 @@
 # Toybox Takeover | Season rewards
 
+## Reward concept book
+
+Open the [illustrated guide](concepts/Toybox.html) or [portable PDF](concepts/Toybox.pdf). Pages 2 to 13 are new studies for review. Pages 14 to 16 show the existing reward art. The last two pages record all 50 stages as of 13 December. Use the [current table](FlightPass.html) if the lineup changes.
+
+| Stage | Free concept | Premium concept |
+|---|---|---|
+| 1 | | [Wind Me Up](concepts/wind-me-up.png) |
+| 10 | [Yo-Yo Pro](concepts/yo-yo-pro.png) | [Robot Mode](concepts/robot-mode.png) |
+| 20 | [Bear Hug](concepts/bear-hug.png) | |
+| 25 | [Playmat](concepts/playmat.png) | [Rush Hour](concepts/rush-hour.png) |
+| 35 | | [Stuffing Burst](concepts/stuffing-burst.png) |
+| 40 | | [Jack Attack](concepts/jack-attack.png) |
+| 45 | | [Loose Threads](concepts/loose-threads.png) |
+| 50 | [Wind-Up Rex](concepts/wind-up-rex.png) with [Snap Attack](concepts/snap-attack.png) | [Cursed Plush](concepts/cursed-plush.png) |
+
+These pictures have no connection to the running game. Review the silhouettes before making measurement sheets. The printed roads, key angle and seam positions vary between views. Resolve them against one approved drawing. The wide middle pose of Yo-Yo Pro needs a narrower stance on the actual podium. The emote actor is a stand-in for the player's avatar. Keep moving parts and camera clearance for a later test.
+
 ## Approved for FlightTest
 
 Alan chose these seven cells. See [the prize table](FlightPass.html) and [decision](../../docs/decisions/2026-12-13-flight-pass.md). The two starter cards and five starter stamps cost nothing. Pass grants appear in the same collection as achievement grants.

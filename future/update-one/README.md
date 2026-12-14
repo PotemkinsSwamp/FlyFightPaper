@@ -12,6 +12,8 @@ With Studio running, run `./future/update-one/album_cache.ps1` from the vault ch
 
 ## Flight Pass in the combined test
 
+[Season 1 concept book](concepts/Toybox.pdf) | [Original drawings by stage](TOYBOX-PROPOSAL.md). These are references for future work.
+
 The [eight album prizes in seven approved slots](TOYBOX-PROPOSAL.md) are connected. The same page lists chest placements and bonus titles. The colored fixtures and inspection keys have moved out of both Update 1 places.
 
 Open [Toybox Takeover](board/ToyboxStart.jpg) on the main menu or the in-match clipboard. Drag the reward cards sideways, turn the mouse wheel, swipe on touch screens or use the arrows. Both rows [fade into the ruled paper during scrolling](board/ToyboxScroll.jpg) and settle on six complete stages. Tap any card for details. How to earn takes you back to your stage. My prizes holds saved boosts and links to [Titles](board/ToyboxTitles.jpg). Preview any of the five titles there. A player earns one every ten stages even without Premium. Wear one at a time and remove it or change it as often as needed. Chests opens the regular shelf.
