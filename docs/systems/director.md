@@ -41,10 +41,18 @@ rebuild (the rebuilt town lives only in the online place).
   stop). From Studio's tools: `PlayerScripts.DirectorControl:Invoke(action, ...)` with `record`, `stop`, `replay`,
   `cut`, `log` (every fold with its second), `heroes`, `check` (the replayed planes' gap to the recording, in studs),
   `find` (`chases`, `combos`, `crashes`, `gaps`, `low`, `fights`: one line per moment with its seconds, best first),
-  `where` (a plane's spot at a second), `track` (the last replay's plane on screen, for the crop), `status`.
+  `where` (a plane's spot at a second), `track` (the last replay's plane on screen, for the crop), `status`,
+  `save` / `load` (a take to and from the PC by name, so a code change or a crash doesn't lose it), `put` (a text
+  file to the PC). Saving needs `tools/director_files.py` running and the test copy's HttpEnabled.
   Return one value per action (a second value does not arrive).
 - **A shot's own camera:** `offset` (plane-space studs: right, up, behind) moves a chase/back/shoulder/side camera;
-  `ahead` sets how far ahead a chase looks.
+  `ahead` sets how far ahead a chase looks. `shoulder` sits behind the plane on the line from its target (both stay in
+  frame; the first version put the camera behind the plane's own tail and lost it on turns). `pair` frames the plane
+  and `to` side by side (wide clips). Following cameras stop short of walls instead of going inside them.
+- **Filming:** Studio's `video_capture` stops at 30 s and starts about 6 s before the replay, so one capture holds
+  about 21 s of replay; longer clips are filmed in pieces split at a camera cut (the replay is exact, so the join
+  doesn't show). Studio only draws in front and with the screen awake: `tools/keep_screen_awake.ps1` while filming
+  when Alan is away (a sleeping screen also slowed a recording's clock to a crawl).
 - **Editing:** `tools/cut_clip.py` finds the replay's first frame in the recording, crops tall 9:16 around the plane
   (from `track`) or wide 16:9, slows a stretch to half speed, and levels the sound to -16 LUFS. Clips go to
   `D:\FlyFightPaper-footage\clips\<date>\`, raw recordings to `...\raw\<date>\`.
@@ -54,6 +62,8 @@ rebuild (the rebuilt town lives only in the online place).
 |---|---|
 | `src/client/Director.luau` | The recorder, the replay, the director camera and the moment finder (Studio only) |
 | `tools/cut_clip.py` | Cuts a replay recording into a tall or wide clip (crop on the plane, slow motion, sound level) |
+| `src/server/DirectorRelay.server.luau` | Studio only: carries the Director's takes and tracks between the client and the PC |
+| `tools/director_files.py` | The PC's side: a local file drop on 127.0.0.1:8766 (`D:\FlyFightPaper-footage\takes`) |
 
 Also touched: `CombatEffects` (its `replay` door; live messages ignored while `DevReplaying`), `PlaneDeaths` (a plane
 put away dies off screen), `DevTools` (the Director rows), `Bootstrap` (starts it).

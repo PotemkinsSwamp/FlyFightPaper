@@ -60,21 +60,24 @@ def main():
         cmds.write_text("".join(f"{i / 30:.4f} crop x {left(trim[0] + i / 30)};\n" for i in range(n)))
         size = "1920:1080" if wide else "1080:1920"
         v = (f"[0:v]fps=30,setpts=PTS-STARTPTS,sendcmd=f=crop.txt,"  # (ffmpeg runs in tmp: no drive colon to escape)
-             f"crop={crop_w}:{H}:{left(trim[0])}:0,scale={size}:flags=lanczos,unsharp=5:5:0.6,setsar=1")
+             f"crop={crop_w}:{H}:{left(trim[0])}:0")
+        post = f"scale={size}:flags=lanczos,unsharp=5:5:0.6,setsar=1"
         a = "[0:a]asetpts=PTS-STARTPTS"
         if slow:
             a0, a1 = slow[0] - trim[0], slow[1] - trim[0]
             vf = (f"{v},split=3[v1][v2][v3];[v1]trim=0:{a0},setpts=PTS-STARTPTS[p1];"
-                  f"[v2]trim={a0}:{a1},setpts=2*(PTS-STARTPTS)[p2];[v3]trim={a1},setpts=PTS-STARTPTS[p3];"
-                  f"[p1][p2][p3]concat=n=3:v=1:a=0[v]")
+                  # half speed with in-between frames made by motion blending (plain doubling looked choppy at 15 fps)
+                  f"[v2]trim={a0}:{a1},setpts=PTS-STARTPTS,minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,"
+                  f"setpts=2*PTS,fps=30[p2];[v3]trim={a1},setpts=PTS-STARTPTS[p3];"
+                  f"[p1][p2][p3]concat=n=3:v=1:a=0,{post}[v]")
             af = (f"{a},asplit=3[a1][a2][a3];[a1]atrim=0:{a0},asetpts=PTS-STARTPTS[q1];"
                   f"[a2]atrim={a0}:{a1},asetpts=PTS-STARTPTS,asetrate=24000,aresample=48000[q2];"
                   f"[a3]atrim={a1},asetpts=PTS-STARTPTS[q3];[q1][q2][q3]concat=n=3:v=0:a=1,loudnorm=I=-16:TP=-1.5[a]")
         else:
-            vf, af = f"{v}[v]", f"{a},loudnorm=I=-16:TP=-1.5[a]"
+            vf, af = f"{v},{post}[v]", f"{a},loudnorm=I=-16:TP=-1.5[a]"
         subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{start + trim[0]:.3f}",
                         "-t", f"{trim[1] - trim[0]:.3f}", "-i", str(Path(raw).resolve()), "-filter_complex", f"{vf};{af}",
-                        "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "slow", "-crf", "18",
+                        "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "slow", "-crf", "21",
                         "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
                         "-movflags", "+faststart", str(Path(out).resolve())], check=True, cwd=tmp)
     print(json.dumps({"out": out, "replay_start": start, "wide": wide}))

@@ -133,6 +133,8 @@ end
 
 ------------------------------------------------------------------ the camera
 local WIDE = Vector3.new(0, 590, 1080) -- high over the room (DevTools view 2)
+local solid = RaycastParams.new() -- what stops a following camera: anything solid but the planes (set in start)
+solid.RespectCanCollide = true
 local function rootOf(name)
 	local g = name and ghosts[name]
 	return g and g:FindFirstChild("Root")
@@ -146,16 +148,34 @@ local function frame(shot, t, r)
 	local cf, pos = root.CFrame, root.Position
 	local kind = shot.cam
 	local o = shot.offset -- (a shot may move its camera: plane-space studs, right / up / behind)
+	-- A following camera never goes inside a building: it stops just short of the first solid thing between it and
+	-- the plane.
+	local function clear(want)
+		local d = want - pos
+		local hit = d.Magnitude > 1 and workspace:Raycast(pos, d, solid)
+		return hit and hit.Position - d.Unit * 2 or want
+	end
 	if kind == "chase" then
-		return CFrame.lookAt(cf:PointToWorldSpace(o or Vector3.new(0, 9, 38)), pos + cf.LookVector * (shot.ahead or 70))
+		return CFrame.lookAt(clear(cf:PointToWorldSpace(o or Vector3.new(0, 9, 38))), pos + cf.LookVector * (shot.ahead or 70))
 	elseif kind == "back" then -- in front, looking back past the plane at whoever is behind it
-		return CFrame.lookAt(cf:PointToWorldSpace(o or Vector3.new(0, 7, -34)), pos - cf.LookVector * (shot.ahead or 60))
-	elseif kind == "shoulder" then -- behind and beside, looking at its target (or ahead)
+		return CFrame.lookAt(clear(cf:PointToWorldSpace(o or Vector3.new(0, 7, -34))), pos - cf.LookVector * (shot.ahead or 60))
+	elseif kind == "shoulder" then -- behind the plane on the line from its target, looking at the target: both in frame
 		local target = rootOf(shot.to)
 		local aim = target and target.Position or pos + cf.LookVector * 120
-		return CFrame.lookAt(cf:PointToWorldSpace(o or Vector3.new(9, 6, 24)), aim)
+		local back = (pos - aim).Unit
+		local side = back:Cross(Vector3.yAxis)
+		side = side.Magnitude > 0.1 and side.Unit or cf.RightVector
+		o = o or Vector3.new(9, 6, 24)
+		return CFrame.lookAt(clear(pos + back * o.Z + side * o.X + Vector3.yAxis * o.Y), aim)
 	elseif kind == "side" then
-		return CFrame.lookAt(cf:PointToWorldSpace(o or Vector3.new(30, 5, -6)), pos)
+		return CFrame.lookAt(clear(cf:PointToWorldSpace(o or Vector3.new(30, 5, -6))), pos)
+	elseif kind == "pair" then -- the plane and `to` side by side, from across the line between them (for wide clips)
+		local other = rootOf(shot.to)
+		local q = other and other.Position or pos + cf.LookVector * 60
+		local mid, gap = (pos + q) / 2, math.max((pos - q).Magnitude, 30)
+		local across = (q - pos).Unit:Cross(Vector3.yAxis)
+		across = across.Magnitude > 0.1 and across.Unit or cf.RightVector
+		return CFrame.lookAt(mid + across * (gap * 1.1 + 25) + Vector3.yAxis * ((o and o.Y) or 12), mid)
 	elseif kind == "pass" or kind == "hold" or kind == "wide" or kind == "orbit" then
 		if not shot.spot then
 			if kind == "pass" then -- where the plane will be `lead` seconds from now, a little to the side: it rips past
@@ -392,8 +412,9 @@ local function runs(step, least, test)
 end
 
 -- kind: "chases" (a plane within 80 studs behind another and pointing at it, 3+ s), "combos" (2+ folds by one plane
--- within 8 s), "crashes" (deaths by collision), "gaps" (flying fast with walls close on both sides, or over and
--- under: holes, arches, alleys), "low" (under `h` studs, default 45, for 1.5+ s), "fights" (4+ planes within
+-- within 8 s), "crashes" (deaths by collision), "gaps" (flying fast with walls within `h` studs, default 30, on both
+-- sides, or over and under: holes, arches, alleys), "low" (under `h` studs, default 45, for 1.5+ s; the room's floor
+-- is 0, the town's streets about 0-110, its tallest tower 530), "fights" (4+ planes within
 -- 200 studs, 2+ s). Returns one line per moment, best first, with the take's seconds.
 function Director.find(kind, h)
 	assert(take and take.length > 0, "record a take first")
@@ -458,7 +479,7 @@ function Director.find(kind, h)
 				if not cf then return false end
 				local speed = ((at(p, t + 0.1) or cf).Position - cf.Position).Magnitude * 10
 				if speed < 60 then return false end
-				local function hit(dir) return workspace:Raycast(cf.Position, dir * 30, params) ~= nil end
+				local function hit(dir) return workspace:Raycast(cf.Position, dir * (h or 30), params) ~= nil end
 				local sides = hit(cf.RightVector) and hit(-cf.RightVector)
 				local through = hit(cf.UpVector) and hit(-cf.UpVector)
 				return sides or through, through and 2 or 1
@@ -506,6 +527,93 @@ function Director.where(name, t)
 	return cf and string.format("%.0f,%.0f,%.0f %s", cf.Position.X, cf.Position.Y, cf.Position.Z, tostring(stateAt(states(p), t))) or "none"
 end
 
+------------------------------------------------------------------ keeping takes on the PC
+-- A take lives in this Play session; a code change (Play must stop) or a crash would lose it. Saved through the
+-- server's Studio-only relay (src/server/DirectorRelay.server.luau) to tools/director_files.py on the PC, in pieces.
+local PIECE = 200000
+local function pack(v) -- Vector3, CFrame and Color3 as tagged tables, so JSON can carry them
+	local kind = typeof(v)
+	if kind == "Vector3" then return { _v = { v.X, v.Y, v.Z } }
+	elseif kind == "CFrame" then return { _c = { v:GetComponents() } }
+	elseif kind == "Color3" then return { _k = { v.R, v.G, v.B } }
+	elseif kind == "table" then
+		local t = {}
+		for k, x in v do t[k] = pack(x) end
+		return t
+	end
+	return v
+end
+local function unpackValue(v)
+	if type(v) ~= "table" then return v end
+	if v._v then return Vector3.new(table.unpack(v._v)) end
+	if v._c then return CFrame.new(table.unpack(v._c)) end
+	if v._k then return Color3.new(table.unpack(v._k)) end
+	local t = {}
+	for k, x in v do t[k] = unpackValue(x) end
+	return t
+end
+local function relay() return game:GetService("ReplicatedStorage"):WaitForChild("DirectorFiles", 5) end
+
+-- Hands the PC a small text file (a replay's track, a finder's list) as `name`.
+function Director.put(name, text)
+	local files = relay()
+	if not files then return "no relay (Studio server)" end
+	local of = math.max(1, math.ceil(#text / PIECE))
+	for i = 1, of do
+		local ok, err = files:InvokeServer("put", name, i, of, text:sub((i - 1) * PIECE + 1, i * PIECE))
+		if not ok then return "failed at piece " .. i .. ": " .. tostring(err) end
+	end
+	return string.format("put %s: %d bytes", name, #text)
+end
+
+function Director.save(name)
+	assert(take and take.length > 0, "record a take first")
+	local out = { start = take.start, length = take.length, planes = {}, events = pack(take.events) }
+	for n, p in take.planes do
+		local f, t = table.create(#p.frames), table.create(#p.times)
+		for i, cf in p.frames do
+			local rx, ry, rz = cf:ToOrientation()
+			local q = cf.Position
+			f[i] = string.format("%.2f,%.2f,%.2f,%.5f,%.5f,%.5f", q.X, q.Y, q.Z, rx, ry, rz)
+		end
+		for i, v in p.times do t[i] = string.format("%.3f", v) end
+		out.planes[n] = { size = pack(p.size), times = table.concat(t, ","), frames = table.concat(f, ";"), sets = pack(p.sets) }
+	end
+	local ok, text = pcall(Http.JSONEncode, Http, out)
+	if not ok then return "could not write the take: " .. tostring(text) end
+	return Director.put(name, text)
+end
+
+function Director.load(name)
+	local files = relay()
+	if not files then return "no relay (Studio server)" end
+	local pieces = {}
+	for i = 1, 1000 do
+		local piece, err = files:InvokeServer("get", name, i, PIECE)
+		if not piece then
+			if i == 1 then return "failed: " .. tostring(err) end
+			break
+		end
+		table.insert(pieces, piece)
+		if #piece < PIECE then break end
+	end
+	local data = Http:JSONDecode(table.concat(pieces))
+	if recording then Director.stop() end
+	if playing then Director.cut() end
+	-- (start stays the recording's own: the shots' and hits' clock times are moved from it onto each replay's clock)
+	take = { start = data.start, length = data.length, planes = {}, events = unpackValue(data.events) }
+	for n, p in data.planes do
+		local times, frames = {}, {}
+		for v in p.times:gmatch("[^,]+") do table.insert(times, tonumber(v)) end
+		for s in p.frames:gmatch("[^;]+") do
+			local x, y, z, rx, ry, rz = s:match("([^,]+),([^,]+),([^,]+),([^,]+),([^,]+),([^,]+)")
+			table.insert(frames, CFrame.new(tonumber(x), tonumber(y), tonumber(z)) * CFrame.fromOrientation(tonumber(rx), tonumber(ry), tonumber(rz)))
+		end
+		take.planes[n] = { times = times, frames = frames, sets = unpackValue(p.sets), size = unpackValue(p.size) }
+	end
+	return string.format("loaded %s: %.1f s, %d planes, %d event batches", name, take.length, Director.count(), #take.events)
+end
+
 function Director.status()
 	return string.format("recording %s, take %.1f s, %d planes, playing %s", tostring(recording ~= nil), take and take.length or 0, Director.count(), tostring(playing ~= nil))
 end
@@ -515,7 +623,11 @@ function Director.start(combatEffects)
 	effects = combatEffects
 	Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 	camera = workspace.CurrentCamera
-	task.spawn(function() planes = workspace:WaitForChild("Planes") end) -- never holds up the game's start
+	task.spawn(function() -- (never holds up the game's start)
+		planes = workspace:WaitForChild("Planes")
+		solid.FilterType = Enum.RaycastFilterType.Exclude
+		solid.FilterDescendantsInstances = { planes }
+	end)
 	RunService:BindToRenderStep("Director", Enum.RenderPriority.Last.Value, step)
 	-- A door for Studio's command bar and tools (they run in their own world and can't share this module's table).
 	local door = Instance.new("BindableFunction")
