@@ -2385,3 +2385,14 @@ Back to [HOME](../HOME.md)
   Alan sees once cannot come from an earlier test run's saved settings.
 - **A Python write to a `src/` file can fail with `OSError 22` while Studio/Rojo hold it** (2026-12-14): the Edit tool
   still works; retry with it rather than a loop.
+- **`execute_luau` puts the camera back when a call ends if the game changed its type during the call** (2026-12-14):
+  launching inside a call (Fixed at the desk, Scriptable in flight) left the camera Fixed afterwards and the plane flew
+  into a wall seconds later. Launch with a key press (`user_keyboard_input` Return), then run the long check in ONE
+  call that starts once the plane is FLYING. A server loop that refills the plane's `Health` keeps bots from folding
+  the test plane (crashes still kill it).
+- **Studio's own Esc menu swallows every tool click and never shows in `screen_capture`** (2026-12-14): Esc in a match
+  opens it as well as the pause clipboard; `GuiService.MenuIsOpen` tells; Esc again closes it.
+- **Edit-mode `require` keeps old modules after Rojo syncs** (2026-12-14): new `config/*.json` numbers read as nil in
+  Edit; run tests on the Server in Play.
+- **A shot's part faces backward** (2026-12-14): `EffectRotation` turns the pellet model 180 degrees, so a ShotVisual's
+  LookVector points back; measure a shot's way by its movement between frames.

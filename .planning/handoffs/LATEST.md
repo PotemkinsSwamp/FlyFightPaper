@@ -12,11 +12,11 @@ Previous (marketing): [handoff-2026-12-14-0413-marketing-lane-journal-mode-first
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-14-0420-beta-lane-settings-binder-done.md)
+[Current beta handoff](handoff-2026-12-14-0520-beta-lane-boost-plate-aim-guide-tracers-done.md)
 
-START HERE: Settings is the blue binder, an overlay (Alan: "works great"). Next: find why the PC Boost key plate once said "Boost" instead of Shift (not reproduced); then the aim guide (his OK on numbers), pellet tracers behind the plane, no game sounds at the menu. Place not saved. Holds: uploads, place saves, publish, the shop, taking the screen while he is at the PC.
+START HERE: Boost plate fixed (phone words now turn back), phone aim guide built on Alan's OK (Settings > Controls "Aim guide"), pellet lines behind the plane fixed (a target on top of you drew your shots backward). Tests 954. Next: no game sounds at the main menu. Place not saved. Holds: uploads, place saves, publish, the shop, taking the screen while he is at the PC.
 
-Previous: [handoff-2026-12-14-0310-beta-lane-settings-redo-next.md](handoff-2026-12-14-0310-beta-lane-settings-redo-next.md)
+Previous: [handoff-2026-12-14-0420-beta-lane-settings-binder-done.md](handoff-2026-12-14-0420-beta-lane-settings-binder-done.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 
