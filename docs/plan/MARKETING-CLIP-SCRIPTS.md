@@ -2,7 +2,8 @@
 
 **Status:** written 2026-12-14 for Alan's overnight run ("keep building them, keep making scripts, building them,
 recording them, use adversary review, base it off of clips you find online ... let's just get some good clips").
-Waiting on his answers to the questions at the bottom. Why these clips: [creative plan](MARKETING-CREATIVE-PLAN.md).
+His answers (references yes, sound on with the music off, chase first, every script in several skin looks):
+[decision](../decisions/2026-12-14-overnight-clip-run.md). Why these clips: [creative plan](MARKETING-CREATIVE-PLAN.md).
 The tool: [Director](../systems/director.md) (first Play test passed 2026-12-14). Where they go:
 [marketing plan](MARKETING-PLAN.md).
 
@@ -15,6 +16,19 @@ The tool: [Director](../systems/director.md) (first Play test passed 2026-12-14)
 - **Two shapes:** tall 9:16 for TikTok, Reels, Shorts and Moments' style; wide 16:9 for the trailer and YouTube.
 - **No screen writing** in the footage (the Director switches the game's screens off).
 - **Nothing posts.** Clips land in a folder for Alan's morning look; posting is his tick.
+
+## The looks (every script, Alan 2026-12-14)
+Same replay, same cameras; only skins and trails change (the Director's `dress`), each skin with its own trail.
+- **Look A, basic:** plain planes and Common skins with Common trails (what a new player has or gets soon):
+  Flame Decal, Racing Stripe, Tiger Stripes, 8-Bit, Neon Grid, Checkered Flag; Confetti, Gold Stars, Mini Planes,
+  Music Notes.
+- **Look B, the best:** the hero in a Mythical with its own trail, the others in Legendaries with theirs. My first
+  picks for "most receptive" (the review judges them from the chase camera): Dragon + Dragon Embers, UFO + Beam Rings,
+  Pixel Invader + Pixel Burst, Crystal Jet + Shard Dust; Shark Jet + Water Spray, Rocket + Rocket Smoke, Mech + Steam
+  and Bolts, Ninja + Smoke Bomb, Pirate + Pirate Gold. (Trail pairs to be checked against `config/looks.json`.)
+- **Look C, a mix:** Rare and Legendary skins with a Mythical or two in the fight, for the "which one?" clips.
+- The chase (S1) gets Look A and two or three Look B versions with different Mythical heroes. Secret items (the Noob
+  Blade) stay out.
 
 ## The scripts
 Each script says what moment to find in the recordings (the "finder"), the shots, and its variants. Times are
@@ -77,15 +91,16 @@ whole classroom, the title. Roblox's page rules: real gameplay, no voice, little
 
 ## The overnight run, step by step
 1. **A copy of the place, not the main one** (Alan: "don't take control of main"): build Claude's test copy with
-   `tools/save_place.py` (PLACE pointed at the copy), open it, push `src/` in, DevMute on, Device Simulator off
+   `tools/save_place.py` (PLACE pointed at the copy), open it, push `src/` in, sound on but the music at zero, Device Simulator off
    ([how](../workshop/studio-and-rojo.md#claudes-test-copy)). Never save or publish the main place.
 2. **Finish the Director for batch work:** a moment finder (chases, folds by the same plane, holes and gaps, crashes,
    low flying near the room's edge, fights of 4+) from the recorded positions and messages; shot-list templates per
    script; recording each replay with Studio's video capture; a test of the capture's size, smoothness and sound.
 3. **Record takes:** several 3 to 5 minute Ace bots matches, free-for-all and team, kept in the Play session.
-4. **Render:** for each script, the best 3 moments × 2 or 3 camera variants.
+4. **Render:** for each script, the best 3 moments × 2 or 3 camera variants × the looks above.
 5. **Edit with ffmpeg** (installed): tall crop around the plane, slow motion and speed ramps, the hook line and the
-   end card in our lettering, no music (music is added in each app, by its licence); a silent version of each.
+   end card in our lettering; the game's sound effects kept, its music off (Play unmuted, music at zero), no music
+   added (each app adds its own, by its licence); a silent version of each too.
 6. **Adversarial review:** a fresh reviewer helper that never saw my reasoning gets each batch's frames (contact
    sheets) and this rubric, and tries to fail each clip: hook in the first second? plane readable and kept in frame?
    anything glitchy (popping planes, missing parts, camera inside a wall)? does it show the game's name? would it
@@ -105,13 +120,9 @@ whole classroom, the title. Roblox's page rules: real gameplay, no voice, little
 - Takes last one Play session; a Studio crash loses that session's takes (re-record).
 - Cost: one long session plus up to about 10 reviewer helpers; reported in the morning.
 
-## Questions for Alan (before the run)
-1. May I download a few public reference clips (YouTube or TikTok gameplay of plane and combat games, a few MB each,
-   with yt-dlp, which is installed) to study frame by frame? They're for study only, never reposted. Without them I
-   work from their pages' text.
-2. Sound overnight: Play muted as usual (clips silent, sound added later), or unmuted while you sleep so the capture
-   can keep the game's own sounds?
-3. Anything you want first: S1 (your chase) first, then the rest in order, is my plan.
+## Answered (2026-12-14)
+References: yes, a few public clips. Sound: on, music off, effects kept. Order: chase first. Looks: above.
+([decision](../decisions/2026-12-14-overnight-clip-run.md))
 
 ## Related
 [Creative plan](MARKETING-CREATIVE-PLAN.md) · [Director](../systems/director.md) · [Marketing plan](MARKETING-PLAN.md) ·
