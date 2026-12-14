@@ -12,10 +12,13 @@ Outside the windows is a schoolyard.
 the place's Lighting style is Realistic. In a match `RoomLook` lights the room from above, as its ceiling lights
 would (the sun stands almost overhead, soft-edged, with a bright fill: Alan's second flight found a low window sun
 "so dark everywhere", [playtest](../playtests/2026-12-13-match-look-first-flight.md)), the ceiling lamps' panels
-shine, the ceiling glows faintly, warm haze, glow, sun shafts through the four windows (beams), soft dark strips at
+shine, the ceiling glows faintly, warm haze, glow (no window sun shafts: Alan, 2026-12-13), soft dark strips at
 the foot of the 46 town buildings (Roblox has no ambient occlusion), a far-only focus blur that steps aside for the
 fold cam's and cutscenes' own, a light vignette, lamp pools with shadows along the air ducts, and brighter lamps in
-the desk hangars. 12-plane match in Studio: about 60 FPS over the town, in a duct and in a chase view. Everywhere else, and with Dev > Room > "Look: today's", the exact look from before: the place's own
+the desk hangars. **Shine (2026-12-14):** Roblox reflects only the sky, so in a match the sky is six pictures of the
+classroom from its middle (sky painted where they look out the windows); toy plastic turns smooth and a little shiny,
+glossy-object buildings use "FFP Carton Gloss", window panes, the floor and the desks reflect the room. The six
+pictures are stand-ins in Studio's own folder until uploaded. 12-plane match in Studio: about 60 FPS over the town, in a duct and in a chase view (before the shine). Everywhere else, and with Dev > Room > "Look: today's", the exact look from before: the place's own
 numbers, the old rug and cardboard bumps (stored twins: `ReplicatedStorage.RoomLookOld.Rug`, MaterialService
 "FFP Cardboard Old" / "FFP Cardboard Smooth Old"), and Soft style through a Studio plugin (a game script may not set
 the style). Main menu: a painted board, the room never shows behind it. Undo steps are in the decision.
@@ -43,6 +46,7 @@ Earlier: room, desks, avatars, lighting (Stage 4a) and decor are in; the ducts a
 | The match look and the swap back to the old look; Dev menu > Room > Look compares; the haze thickness rule is `Options.haze` | `src/client/RoomLook.luau`, `src/client/Options.luau` |
 | Studio plugin that switches the light style for the Look button (install: run `tools/studio/install_look_style.ps1`) | `tools/studio/LookStyle.plugin.lua` |
 | The rug's carpet bump and the town's cardboard bump (`assets/materials/room-bumps/`) | `tools/art/room_bumps.py` |
+| The room reflection's six sky pictures, cropped from Studio captures, sky painted out the windows (`assets/room-reflection/`) | `tools/art/room_reflection.py` |
 
 ## Tuning numbers
 `config/gameplay.json` `world` (room size, 12 desks, 2 neutral desks, desk positions, routes, fans, speed pickups).

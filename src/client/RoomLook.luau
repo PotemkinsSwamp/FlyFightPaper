@@ -1,7 +1,8 @@
 -- The match look (Alan 2026-12-13, "all in ... make it look super good, like a AAA game"): in a match, Roblox's
 -- Realistic light with a strong warm sun and cool, darker shade (the room's even fill light is what read flat), haze,
 -- glow, soft shadows at the foot of every town building (Roblox has no ambient
--- occlusion), far-only focus blur, a vignette, lamps in the desk hangars, and the new carpet and cardboard bumps.
+-- occlusion), far-only focus blur, a vignette, lamps in the desk hangars, the new carpet and cardboard bumps, and shine:
+-- glossy toys and a polished floor that reflect a picture of the room.
 -- Everywhere else, and with Dev > Room > "Look: today's", the exact look from before all of it: the place's own
 -- Lighting numbers, Soft style, the old rug and cardboard bumps. Undo steps: docs/decisions/2026-12-13-backlog-trim-and-graphics.md.
 local Players = game:GetService("Players")
@@ -30,6 +31,19 @@ local EFFECTS = {
 -- How thick the haze is belongs to Options.haze (none on Low graphics); this is its colour.
 local HAZE_DENSITY = 0.14
 local HAZE = { Offset = 0, Haze = 0, Glare = 0, Color = Color3.fromRGB(240, 212, 176), Decay = Color3.fromRGB(240, 212, 176) }
+-- Shine (Alan: "reflections are a big thing"). Roblox reflects only the sky, never the room, so in a match the sky is
+-- six pictures of this classroom from its middle (tools/art/room_reflection.py; sky painted where they look out the
+-- windows). Toy plastic (LEGO studs and bricks, caps, beads) turns smooth and a little shiny; buildings made of glossy
+-- things use the carton print with a glossy finish ("FFP Carton Gloss", the metal's flat roughness map); the town's
+-- window panes, the classroom floor and the desks reflect the room.
+-- ponytail: stand-in pictures in Studio's own folder (this PC only) until Alan's upload go; then rbxassetid ids here.
+local ROOM_SKY = {}
+for _, face in { "Bk", "Dn", "Ft", "Lf", "Rt", "Up" } do ROOM_SKY[face] = "rbxasset://textures/ffpsky/room2" .. face .. ".png" end
+local TOY_SHINE, PANE_SHINE, FLOOR_SHINE, DESK_SHINE = 0.08, 0.25, 0.2, 0.15
+local GLOSSY = {}
+for _, building in { "pencil-pillar-tower", "pencil-cup-tower", "pencil-tin-tower", "paint-jar-tower", "glue-tower",
+	"stacking-cup-tower", "crayon-box-tower", "tape-roll-tower", "tape-dispenser-depot", "sharpener-tower",
+	"stapler-offices", "ring-binder-tower", "juice-carton-tower", "milk-carton-tower" } do GLOSSY[building] = true end
 -- ponytail: newRug keeps a piece's own SurfaceAppearance while its twin shows; a strong table (a weak one loses
 -- entries: Roblox drops the Lua handle of a part no script holds), so streamed-out pieces leave a few small entries.
 local undo, shown, bumps, oldRug, newRug = {}, {}, {}, nil, {}
@@ -178,6 +192,21 @@ local function rugPiece(piece, on)
 	end
 end
 
+-- One town piece ("<building>/<piece>"); pieces that stream in during a match come here too.
+local function shine(part)
+	if not part:IsA("Part") then return end
+	local building, piece = part.Name:match("^(.-)/(.+)$")
+	if not piece then return end
+	if part.Material == Enum.Material.Plastic and part.MaterialVariant == "" and not piece:find("Eraser") then
+		set(part, "Material", Enum.Material.SmoothPlastic)
+		set(part, "Reflectance", TOY_SHINE)
+	elseif part.MaterialVariant == "FFP Carton" and GLOSSY[building] then
+		set(part, "MaterialVariant", "FFP Carton Gloss")
+	elseif piece:match("Pane$") or piece:match("Glass$") then
+		set(part, "Reflectance", PANE_SHINE)
+	end
+end
+
 local state = false
 local function apply(on)
 	state = on
@@ -207,6 +236,20 @@ local function apply(on)
 	end
 	local air = Lighting:FindFirstChildOfClass("Atmosphere")
 	if air then for property, value in HAZE do set(air, property, value) end end
+	local sky = Lighting:FindFirstChildOfClass("Sky")
+	if sky then
+		for face, id in ROOM_SKY do set(sky, "Skybox" .. face, id) end
+		set(sky, "CelestialBodiesShown", false)
+	end
+	for _, part in workspace.Arena.CityToys:GetDescendants() do shine(part) end
+	for _, part in workspace.Arena:GetChildren() do
+		local shiny = if part.Name == "Floor" then FLOOR_SHINE
+			elseif part.Name:match("^Desk%a+%d$") or part.Name:match("^NeutralDesk%d$") then DESK_SHINE else nil
+		if shiny then
+			set(part, "Material", Enum.Material.SmoothPlastic)
+			set(part, "Reflectance", shiny)
+		end
+	end
 end
 
 function RoomLook.start()
@@ -231,6 +274,7 @@ function RoomLook.start()
 	local function update() apply(player:GetAttribute("InMatch") == true and not player:GetAttribute("DevTodayLook")) end
 	player:GetAttributeChangedSignal("InMatch"):Connect(update)
 	player:GetAttributeChangedSignal("DevTodayLook"):Connect(update)
+	workspace.Arena.CityToys.DescendantAdded:Connect(function(part) if state then shine(part) end end)
 	-- The fold cam's and the cutscenes' own focus blur wins while it is on (two at once smeared the fold cam).
 	RunService.RenderStepped:Connect(function()
 		local other = false
