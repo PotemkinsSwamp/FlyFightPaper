@@ -1,0 +1,24 @@
+{
+  "path": "operations/f85c69da-f19c-48c4-963b-236adfca05ae",
+  "operationId": "f85c69da-f19c-48c4-963b-236adfca05ae",
+  "done": true,
+  "response": {
+    "path": "assets/137552395343454",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-14T05:50:45.230Z",
+    "assetId": "137552395343454",
+    "displayName": "FlyFightPaper room reflection Up",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

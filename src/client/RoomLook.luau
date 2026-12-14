@@ -36,9 +36,11 @@ local HAZE = { Offset = 0, Haze = 0, Glare = 0, Color = Color3.fromRGB(240, 212,
 -- windows). Toy plastic (LEGO studs and bricks, caps, beads) turns smooth and a little shiny; buildings made of glossy
 -- things use the carton print with a glossy finish ("FFP Carton Gloss", the metal's flat roughness map); the town's
 -- window panes, the classroom floor and the desks reflect the room.
--- ponytail: stand-in pictures in Studio's own folder (this PC only) until Alan's upload go; then rbxassetid ids here.
-local ROOM_SKY = {}
-for _, face in { "Bk", "Dn", "Ft", "Lf", "Rt", "Up" } do ROOM_SKY[face] = "rbxasset://textures/ffpsky/room2" .. face .. ".png" end
+-- Uploaded 2026-12-14 (records: assets/room-reflection/room<face>.json).
+local ROOM_SKY = {
+	Bk = "rbxassetid://135310552468881", Dn = "rbxassetid://83115980840802", Ft = "rbxassetid://116208428743622",
+	Lf = "rbxassetid://76126165608883", Rt = "rbxassetid://94469393222091", Up = "rbxassetid://137552395343454",
+}
 local TOY_SHINE, PANE_SHINE, FLOOR_SHINE, DESK_SHINE = 0.08, 0.25, 0.2, 0.15
 local GLOSSY = {}
 for _, building in { "pencil-pillar-tower", "pencil-cup-tower", "pencil-tin-tower", "paint-jar-tower", "glue-tower",

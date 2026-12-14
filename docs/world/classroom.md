@@ -19,7 +19,7 @@ lit inside like the desk outside: they cast no shadow (Alan, 2026-12-14: a hard 
 spilling out of it, both read wrong; no hangar lamps). **Shine (2026-12-14):** Roblox reflects only the sky, so in a match the sky is six pictures of the
 classroom from its middle (sky painted where they look out the windows); toy plastic turns smooth and a little shiny,
 glossy-object buildings use "FFP Carton Gloss", window panes, the floor and the desks reflect the room. The six
-pictures are stand-ins in Studio's own folder until uploaded. 12-plane match in Studio: about 60 FPS over the town, in a duct and in a chase view (before the shine). Everywhere else, and with Dev > Room > "Look: today's", the exact look from before: the place's own
+pictures are uploaded (ids in `RoomLook`; Alan flew it: "it looks good"). 12-plane match in Studio: about 60 FPS over the town, in a duct and in a chase view (before the shine). Everywhere else, and with Dev > Room > "Look: today's", the exact look from before: the place's own
 numbers, the old rug and cardboard bumps (stored twins: `ReplicatedStorage.RoomLookOld.Rug`, MaterialService
 "FFP Cardboard Old" / "FFP Cardboard Smooth Old"), and Soft style through a Studio plugin (a game script may not set
 the style). Main menu: a painted board, the room never shows behind it. Undo steps are in the decision.
