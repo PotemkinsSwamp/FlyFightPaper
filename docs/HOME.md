@@ -42,6 +42,7 @@ otherwise.
 - [Charts research plan](plan/CHARTS-RESEARCH-PLAN.md): the full pass on how Roblox picks games, then what moves those numbers, then what we change (research done; waiting on Alan's picks)
 - [Daily gift plan](plan/DAILY-GIFT-PLAN.md): the daily gift earned by a played match, bigger, shown on Rewards (how it works, waiting on Alan)
 - [Store page plan](plan/STORE-PAGE-PLAN.md) (parked until right before release): title, icon, pictures, video, description, and Roblox's 16+ launch rule
+- [Marketing plan](plan/MARKETING-PLAN.md) (waiting on Alan): players for the beta: 16+ first, Roblox Moments, our own TikTok/Instagram/Shorts, Roblox Ads, small creators, the clip machine
 - [Come-back reminders plan](plan/COMEBACK-REMINDERS-PLAN.md): a phone note the next day when the daily gift is waiting (how it works, waiting on Alan)
 - [Playtime rewards plan](plan/PLAYTIME-REWARDS-PLAN.md): the treasure map for time played; built at 2 hours, a 1-hour map that starts over proposed (numbers waiting on Alan)
 - [First three minutes plan](plan/FIRST-MINUTES-PLAN.md): what a new player meets in their first one and three minutes, and third note: arrows to Play, presets and LAUNCH, hints while flying, the throw and fold cam (waiting on Alan)
@@ -105,6 +106,7 @@ otherwise.
 - [Touch aim research 2026-10-23](research/TOUCH-AIM-RESEARCH-2026-10-23.md): how games give phone and controller players aim help, tuning numbers to start from, and how we'll measure it.
 - [How the hits climbed 2026-12-01](research/CHARTS-HITS-2026-12-01.md): Steal An Egg, Steal a Brainrot, Grow a Garden and autumn 2026's fastest new games: what held and grew them.
 - [How Roblox picks games 2026-12-01](research/ROBLOX-DISCOVERY-2026-12-01.md): Home's Recommended For You signals (days played, 60-minute playtime cap, bounce, co-play, spend days) and what each chart measures.
+- [Marketing research 2026-12-14](research/MARKETING-RESEARCH-2026-12-14.md): the 16+ start, Roblox Moments, Roblox Ads costs, share links, creator prices and a starter list of 30, posting automation, the rules.
 - [Daily and playtime rewards 2026-12-01](research/DAILY-AND-PLAYTIME-REWARDS-2026-12-01.md): our 28-day gift and playtime map next to Wings Fight and Adopt Me; what saving a missed day costs elsewhere.
 - [First minutes research 2026-12-02](research/FIRST-MINUTES-RESEARCH-2026-12-02.md): what keeps a new player past the first one and three minutes; beginners' rooms at the door with Roblox's custom matchmaking.
 - [Tutorial research 2026-10-18](research/TUTORIAL-RESEARCH-2026-10-18.md): how most games teach new players.
