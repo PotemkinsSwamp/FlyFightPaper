@@ -10,6 +10,18 @@ return function()
     local Route=require(shared.LabRoute)
     local arena=workspace.Arena
     local net=Route.new(game.HttpService:JSONDecode(arena["Dry ice"].Airways.Value))
+    -- Diagram numbers are stable even when the pathfinder sorts nodes by X.
+    local moved=Vector3.new(-1300,146,-600)
+    local oldMouth=Vector3.new(450,146,900)
+    local fog=require(shared.LabFog)
+    assert(fog.insideTube(moved-Vector3.yAxis*44))
+    assert(not fog.insideTube(oldMouth-Vector3.yAxis*44))
+    local found=false
+    for _,port in net.ports do
+        if port.p==moved then found=true end
+        assert(port.p~=oldMouth)
+    end
+    assert(found,"Missing opening 2 at the chalkboard/window corner")
     local routes={}
     local jumps=0
     for seed=1,30 do

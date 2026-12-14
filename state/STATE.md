@@ -7,7 +7,7 @@
 - The [two liquid bursts and denser eruptions](../future/science-lab/README.md) are in Play. The [checks](../docs/playtests/2026-12-12-room-14.md) covered damage, Lift, launch count and solo performance. No full match result.
 
 ## Waiting on Alan
-- Fly past the window cards, storage wall and specimen cases. Check the case mounts and decide whether to keep the original asymmetric tube layout.
+- Fly past the window cards, storage wall and specimen cases. Check the case mounts and fly through the moved [opening 2](../future/science-lab/tube-openings.svg) near the skeleton.
 - Use normal Launch. Try pelting the hamster near its wheel before it leaves at 30 seconds. Check the rim pose and try a straight pass versus a turn or boost.
 - Fly through a green or blue gush above the glass. Try a low pass near the crater during one of the two eruptions. Check the Star Lab deck while banking.
 

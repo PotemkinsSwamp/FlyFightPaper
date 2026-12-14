@@ -5,6 +5,8 @@ Started 2026-12-05 with Alan. Whether it ships on beta day 1 or in Update 1 is o
 
 ## FlightTest only
 
+[Current openings](../../future/science-lab/tube-openings.svg) include Alan's [December 14 relocation](../decisions/2026-12-14-lab-decor.md). Use this view for the outlets in place of the older sketch below.
+
 The [class pet decision](../decisions/2026-12-13-class-pet.md) replaces the store mesh and the old size-only rule. The [flight test](../playtests/2026-12-13-class-pet.md) covers the standalone and combined lab exports.
 
 The [isolated build](../../future/science-lab/README.md) uses the [measured plan](../../.planning/second-map/layout/flight-plan.svg).

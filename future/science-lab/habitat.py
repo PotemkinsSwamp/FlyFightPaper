@@ -4,7 +4,7 @@ from cage import cage
 from layout import CAGE_Z, CAGE_RISE, FOG, PORT_Y, MIST
 from graphics import decal
 
-EXITS=[(-440,30),(460,-10),(450,900),(450,-900),(1110,745),(-450,CAGE_Z)]
+EXITS=[(-440,30),(460,-10),(-1300,-600),(450,-900),(1110,745),(-450,CAGE_Z)]
 UP=V([0.,1.,0.])
 X,Z=V([1.,0.,0.]),V([0.,0.,1.])
 CLEAR='84CCE3'
@@ -150,7 +150,8 @@ def tubes(m):
         inset=r*math.tan(t*.5)
         n=unit(b-f*math.cos(t))
         return turn(m,a-f*inset+n*r,-n,f,r,t,paths)
-    nw=elbow(at(-990,-680),-Z,X,140)
+    # Leave a short tangent into the new fork under the observatory.
+    nw=elbow(at(-990,-680),-Z,X,96)
     ne=elbow(at(990,-680),X,Z,140)
     sw=elbow(at(-990,670),-X,-Z,140)
     # Offset the SE fork onto a tangent common to both 45 degree arcs.
@@ -159,7 +160,8 @@ def tubes(m):
     o=at(990,670)-161*b
     se1=elbow(o-f*161,Z,f,118)
     se2=elbow(o+f*161,f,-X,118)
-    forks=[(at(-990,-300),Z,X),(at(990,270),Z,-X),(at(450,670),X,Z),
+    # The two west turnouts face opposite ways and have separate throats.
+    forks=[(at(-990,-250),Z,X),(at(990,270),Z,-X),(at(-990,-476),Z,-X),
            (at(450,-680),X,-Z),(o,f,b),(at(-450,670),X,Z)]
     m.forks=[[p[0],p[1],p[2],h[0],h[2],J] for p,_,h in forks]
     for i,(p,g,h) in enumerate(forks):
@@ -171,13 +173,14 @@ def tubes(m):
             line(a,corner[0])
             a=corner[-1]
             h=Z if i==0 else -Z
-        if i==4:
-            # Turn gently back to the approved off-center mouth.
-            u,w=(end-a)@h,-(end-a)@f
+        if i in (2,4):
+            # Arc from the tangent at this fork to the start of the vertical elbow.
+            u,w=(end-a)@h,-(end-a)@g
             angle=2*math.atan(w/(u+LIFT))
             radius=(u-LIFT*math.cos(angle))/math.sin(angle)
-            bend=turn(m,a-f*radius,f,h,radius,angle,paths)
-            h=h*math.cos(angle)-f*math.sin(angle)
+            assert radius>J
+            bend=turn(m,a-g*radius,g,h,radius,angle,paths)
+            h=h*math.cos(angle)-g*math.sin(angle)
             # A straight approach precedes the climb.
             assert np.linalg.norm(end-bend[-1]-h*LIFT)<.001
         else:
@@ -192,10 +195,10 @@ def tubes(m):
             a=p+g*J
         assert (b-a)@g>0
         line(a,b)
-    thru(sw[-1],nw[0],[0])
+    thru(sw[-1],nw[0],[0,2])
     thru(nw[-1],ne[0],[3])
     thru(ne[-1],se1[0],[1])
     thru(se1[-1],se2[0],[4])
-    thru(se2[-1],sw[0],[2,5])
+    thru(se2[-1],sw[0],[5])
     cage(m)
     return paths
