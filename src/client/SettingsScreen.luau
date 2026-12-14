@@ -6,6 +6,7 @@
 -- something are the menu's green strip. Sliders are pencils on rulers.
 local Input = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
+local TextService = game:GetService("TextService")
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local UI = require(Root.Shared.UIAssets)
 local Art = UI.settings
@@ -23,7 +24,7 @@ local SWATCH = { green = Color3.fromRGB(60, 255, 90), red = Color3.fromRGB(255, 
 	yellow = Color3.fromRGB(255, 225, 40), purple = Color3.fromRGB(190, 110, 255), white = Color3.fromRGB(250, 250, 250) }
 local DARK = Color3.fromRGB(62, 66, 84) -- the stickers' and the preview's dark paper: every colour stands out on it
 local WHITE = Color3.new(1, 1, 1)
-local BX, BY = 276, 118 -- the binder's corner
+local BX, BY = 276, 90 -- the binder's corner
 local X = BX + 683 + 84 -- the cream page's writing, right of the rings
 -- Pieces cut from the Mission Planner's packed pictures (assets/ui/planner/ready/PlannerLayout.txt).
 -- Sizes here are the concept's (PIL's em); Roblox's TextSize is Kalam's whole line, 1.594 of that (MissionsScreen).
@@ -46,11 +47,11 @@ function SettingsScreen.new(playerGui, api)
 
 	-- Words written on the paper, their baseline at `line` (Kalam's line is 1.61 sizes tall, its baseline 1.07 down).
 	local function write(parent, name, text, x, line, size, w)
-		return words(parent, name, text, x, line - 1.07 * size, w or 540, 1.61 * size, T(size))
+		return PaperUI.ink(parent, name, text, x, line - 1.07 * size, w or 540, 1.61 * size, T(size), Enum.TextXAlignment.Left)
 	end
 	-- The game's white letters with the dark edge, centred on (cx, cy).
 	local function loud(parent, name, text, cx, cy, size, w)
-		local label = PaperUI.blackOutline(PaperUI.loud(words(parent, name, text, cx - w / 2, cy - 0.805 * size, w, 1.61 * size, T(size))))
+		local label = PaperUI.blackOutline(words(parent, name, text, cx - w / 2, cy - 0.805 * size, w, 1.61 * size, T(size)))
 		label.TextColor3, label.TextXAlignment = WHITE, Enum.TextXAlignment.Center
 		return label
 	end
@@ -59,12 +60,18 @@ function SettingsScreen.new(playerGui, api)
 		label.ImageRectOffset, label.ImageRectSize, label.ScaleType = Vector2.new(rect[1], rect[2]), Vector2.new(rect[3], rect[4]), Enum.ScaleType.Stretch
 		return label
 	end
-	-- A paper button with white words; tab papers keep their torn ends when drawn narrower than their file.
-	local function button(parent, name, id, text, x, y, w, h, size, callback)
-		local b = PaperUI.button(parent, name, id, text, x, y, w, h, 0, callback, T(size))
-		PaperUI.keepShape(b, id)
+	-- A paper button's words as the concept writes them: white with the dark edge, not the loud style's extra weight.
+	local function whiteWords(b)
+		b.Label:SetAttribute("Loud", false)
 		PaperUI.blackOutline(b.Label).TextColor3 = WHITE
 		return b
+	end
+	-- A paper button with white words, its paper drawn to the box as the concept draws it (on a phone a sliced tab
+	-- came out streaky with a flat bottom).
+	local function button(parent, name, id, text, x, y, w, h, size, callback)
+		local b = PaperUI.button(parent, name, id, text, x, y, w, h, 0, callback, T(size))
+		b.ScaleType = Enum.ScaleType.Stretch
+		return whiteWords(b)
 	end
 
 	-- The binder, its title tape and the close X (on the page's corner, as Missions has it).
@@ -91,15 +98,15 @@ function SettingsScreen.new(playerGui, api)
 	-- A pencil on a ruler. Drag the pencil (or press the ruler); the value saves when it's let go.
 	local function slider(page, key, x, y, lo, hi, step, show, minLabel, maxLabel)
 		local w, rh = 380, 25
-		local from, travel = 30, w - 90 -- the pencil's middle moves along here: its tip stops at the ruler's end, short of the tag
+		local from, travel = 30, w - 100 -- the pencil's middle moves along here: its tip stops at the ruler's end, short of the tag
 		local ruler = image(page, key .. "Ruler", Art.ruler, x, y, w, rh)
 		ruler.ScaleType = Enum.ScaleType.Stretch
 		local pencil = Instance.new("ImageButton")
 		pencil.Name, pencil.Image, pencil.BackgroundTransparency, pencil.AnchorPoint = key .. "Pencil", Art.pencil, 1, Vector2.new(0.5, 0.5)
 		pencil.Size, pencil.ScaleType, pencil.ZIndex, pencil.Parent = UDim2.fromOffset(140, 49), Enum.ScaleType.Fit, 3, page
 		local tag = image(page, key .. "Tag", Art.tag, x + w + 14, y + rh / 2 - 36, 132, 72)
-		local value = words(tag, "Value", "", 0, 0, 132, 72, T(44))
-		value.Size, value.TextXAlignment = UDim2.fromScale(1, 1), Enum.TextXAlignment.Center
+		local value = PaperUI.ink(tag, "Value", "", 0, 0, 132, 72, T(44))
+		value.Size = UDim2.fromScale(1, 1)
 		write(page, key .. "Min", minLabel, x + 6, y + rh + 48, 44, 160)
 		write(page, key .. "Max", maxLabel, x + w - 166, y + rh + 48, 44, 160).TextXAlignment = Enum.TextXAlignment.Right
 		refresh[key] = function()
@@ -146,24 +153,37 @@ function SettingsScreen.new(playerGui, api)
 		refresh[name] = function() tick.Visible = settings[key] == true end
 	end
 
-	-- A row of choices: the chosen one yellow with the red tick.
+	-- A row of choices: the chosen one yellow with the red tick. One word size for the row, the largest that fits
+	-- its longest word ("Medium") on the paper (about 13 points on a phone; was 11).
+	local CW, CH, STEP = 178, 92, 187
 	local function choices(page, key, y, options)
 		local row, tick = {}, cut(page, key .. "Tick", UI.planner.pieces2, TICK, 0, y - 30, 56, 55)
 		tick.ZIndex = 5
+		local longest = options[1]
 		for i, option in options do
-			row[option] = button(page, key .. option, Art.tabOff, option, X + (i - 1) * 179, y, 165, 80, 31, -- (one size: "Medium" fits)
+			row[option] = button(page, key .. option, Art.tabOff, option, X + (i - 1) * STEP, y, CW, CH, 40,
 				function() settings[key] = option; refresh[key](); save() end)
+			if #option > #longest then longest = option end
 		end
+		task.spawn(function()
+			local params = Instance.new("GetTextBoundsParams")
+			params.Text, params.Font, params.Size, params.Width = longest, PaperUI.font, T(40), 100000
+			local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
+			if not ok then return end
+			local size = math.min(T(40), math.floor(T(40) * CW * 0.7 / bounds.X))
+			for _, tab in row do tab.Label.TextSize = size end
+		end)
 		refresh[key] = function()
 			for option, tab in row do tab.Image = settings[key] == option and Art.tabOn or Art.tabOff end
 			local i = table.find(options, settings[key]) or 1
-			tick.Position = UDim2.fromOffset(X + (i - 1) * 179 + 165 - 34 + 28, y - 30 + 27.5)
+			tick.Position = UDim2.fromOffset(X + (i - 1) * STEP + CW - 56 + 28, y - 30 + 27.5) -- (inside the page's edge)
 		end
 	end
 
 	-- Controls. Touch screens: steering, their buttons' places, auto-fire, speed match; a PC: the mouse and its keys.
 	local controls = pages[1]
 	local touchOnly, pcOnly = Instance.new("Frame"), Instance.new("Frame")
+	touchOnly.Name, pcOnly.Name = "Touch", "PC"
 	for _, f in { touchOnly, pcOnly } do f.BackgroundTransparency, f.Size, f.Parent = 1, UDim2.fromScale(1, 1), controls end
 	local steer = write(controls, "SensitivityLabel", "", X, BY + 200, 52)
 	-- 1 (the default) in the middle; the top was 3 until Alan's phone run (2026-10-28).
@@ -177,26 +197,25 @@ function SettingsScreen.new(playerGui, api)
 			if layout ~= false then settings.touchLayout = layout; save() end
 		end)
 	end, T(48))
-	PaperUI.blackOutline(move.Label).TextColor3 = WHITE
+	whiteWords(move)
 	tickRow(touchOnly, "launchThrow", "Launch throw", BY + 560) -- the kid's throw when you press LAUNCH (LaunchThrow)
 	tickRow(touchOnly, "autoFire", "Auto-fire", BY + 690) -- FIRE shoots by itself while the dot is on target
 	tickRow(touchOnly, "speedMatch", "Speed match", BY + 820) -- close behind an enemy, your speed eases to theirs
 	-- A PC's keys (docs/plan/CONTROLS-PLAN.md part 2): click a key's tab, press the new key.
-	tickRow(pcOnly, "launchThrow", "Launch throw", BY + 420, "launchThrowPc")
-	write(pcOnly, "KeysLabel", "Keys", X, BY + 540, 52, 200)
+	tickRow(pcOnly, "launchThrow", "Launch throw", BY + 410, "launchThrowPc")
+	write(pcOnly, "KeysLabel", "Keys", X, BY + 520, 52, 200)
 	local waiting -- the action whose key the next key press sets
 	local keyTabs = {}
-	local hint = write(pcOnly, "NotAKey", "", X, BY + 880, 36, 560)
 	for i, a in { { "boost", "Boost" }, { "brake", "Brake" }, { "gotIt", "Got it" } } do
-		local line = BY + 640 + (i - 1) * 95
+		local line = BY + 610 + (i - 1) * 90
 		write(pcOnly, a[1] .. "Word", a[2], X + 10, line, 52, 230)
 		keyTabs[a[1]] = button(pcOnly, a[1] .. "Key", Art.tabOff, "", X + 250, line - 56, 190, 70, 40, function()
-			waiting = a[1]; hint.Text = ""; refresh.keys()
+			waiting = a[1]; refresh.keys()
 		end)
 	end
-	button(pcOnly, "ResetKeys", Art.tabOff, "Reset", X + 250, BY + 484, 190, 70, 40, function()
-		waiting, settings.keys, hint.Text = nil, nil, ""; refresh.keys(); save()
-	end)
+	whiteWords(PaperUI.button(pcOnly, "ResetKeys", UI.mainmenu.strip.green, "Reset keys", X, BY + 826, 260, 65, 0, function()
+		waiting, settings.keys = nil, nil; refresh.keys(); save()
+	end, T(36)))
 	refresh.keys = function()
 		local keys = KeyBinds.current(settings.keys)
 		for action, tab in keyTabs do
@@ -210,7 +229,7 @@ function SettingsScreen.new(playerGui, api)
 			settings.keys, waiting = KeyBinds.set(settings.keys, waiting, key), nil
 			refresh.keys(); save()
 		else
-			hint.Text = "That key has another job. Try a letter, Shift, Ctrl, Alt or Space."
+			keyTabs[waiting].Label.Text = "Not that key" -- (it has another job: a letter, Shift, Ctrl, Alt or Space)
 		end
 	end)
 	refresh.device = function()
@@ -297,11 +316,11 @@ function SettingsScreen.new(playerGui, api)
 		local rect = ROWS[(i - 1) % 3 + 1]
 		local plain = PaperUI.button(sheet, "Section" .. name, UI.planner.pieces1, name, BX + 66, y, 440, 440 * rect[4] / rect[3], 0, turn, T(50))
 		plain.ImageRectOffset, plain.ImageRectSize, plain.ScaleType = Vector2.new(rect[1], rect[2]), Vector2.new(rect[3], rect[4]), Enum.ScaleType.Stretch
-		PaperUI.blackOutline(plain.Label).TextColor3 = WHITE
+		whiteWords(plain)
 		plainTabs[i] = plain
 		local chosen = PaperUI.button(sheet, "Open" .. name, Art.tabOn, name, BX + 110, y - 6, 500, 142, 0, turn, T(54))
 		chosen.ScaleType = Enum.ScaleType.Stretch -- (wider than its file: as the concept draws it)
-		PaperUI.blackOutline(chosen.Label).TextColor3 = WHITE
+		whiteWords(chosen)
 		openTabs[i] = chosen
 	end
 	show(1)
