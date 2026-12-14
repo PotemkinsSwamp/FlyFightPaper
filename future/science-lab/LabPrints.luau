@@ -34,7 +34,7 @@ local function printRoom()
     end
     local arena = workspace:WaitForChild("Arena")
     local function mount(group)
-        if group.Name=="Elements" or group.Name=="Fair board" or group.Name=="Collection -1"
+        if group.Name=="Elements" or group.Name=="Fair board"
             or group.Name=="Spectrum" or group.Name=="Fair pennants" or group.Name:match("^Desk kit ") then
             group.ChildAdded:Connect(apply)
             for _,part in group:GetChildren() do apply(part) end

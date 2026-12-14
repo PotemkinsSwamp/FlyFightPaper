@@ -2,14 +2,14 @@
 from math import pi, tau, cos, sin
 from parts import V, yaw, item, prop, ET
 from north import pitch, roll
-from classroom import print_face, mount, DYES, CREAM, BLUE, TEAL, GOLD, DARK, RED, EDGE, MAPLE, STEEL
+from classroom import print_face, oval, mount, DYES, CREAM, BLUE, TEAL, GOLD, DARK, RED, EDGE, MAPLE, STEEL
 from layout import TABLE, CEILING
 import numpy as np
 
 MINT, WHITE, HONEY, PURPLE = '80DFB2','FFF9E5','F19730','8039A9'
 
 
-def label(p,name,pt,width,height,text,back,ink):
+def label(p,name,pt,width,height,text,back,ink,marker=False):
     board=p.m.part(name,p.origin+p.axes@V(pt),(width,height,1.5),back,p.axes,solid=False)
     gui=item(board,'SurfaceGui','Printing')
     g=gui.find('Properties')
@@ -19,11 +19,14 @@ def label(p,name,pt,width,height,text,back,ink):
     prop(g,'float','LightInfluence',.12)
     field=item(gui,'TextLabel','Type').find('Properties')
     prop(field,'string','Text',text)
-    prop(field,'token','Font',4)
+    prop(field,'token','Font',38 if marker else 4)  # PermanentMarker / SourceSansBold
     prop(field,'bool','TextScaled','true')
     prop(field,'float','BackgroundTransparency',1)
     prop(field,'Color3uint8','TextColor3',0xff000000+int(ink,16))
-    for key,w,h in [('Position',.06,.12),('Size',.88,.76)]:
+    # Roblox caps scaled type at 100 px. Keep the canvas near that cap.
+    inset=.179 if name=='Title' else .107 if marker else .06
+    pad=.04 if marker else .12
+    for key,w,h in [('Position',inset,pad),('Size',1-2*inset,1-2*pad)]:
         node=ET.SubElement(field,'UDim2',name=key)
         for k,v in zip(('XS','XO','YS','YO'),(w,0,h,0)):
             ET.SubElement(node,k).text=str(v)
@@ -61,11 +64,13 @@ def walls(m):
         width=208 if i==1 else 234
         p.draw('Oak frame',(0,0,5),(width,339,10),EDGE)
         p.draw('Felt',(0,0,12),(width-16,322,5),'1D325A')
-        label(p,'Name',(0,127,16),width-40,41,title,CREAM,DARK)
+        p.draw('Mounting tape',(0,128,15.1),(width-29,48,1.3),'D2933F',roll(-.017))
+        label(p,'Name',(0,128,16.55),width-34,44,title,CREAM,DARK,marker=True)
         for side in (-1,1):
             p.draw('Maple lip',(side*(width/2-5),0,12),(10,337,7),MAPLE)
             p.draw('Maple rail',(0,side*164,12),(width-20,10,7),MAPLE)
-            p.ball('Label pin',(side*(width/2-31),136,18),5,GOLD)
+            p.ball('Label pin',(side*(width/2-26),134,18.6),4.9,GOLD)
+            p.ball('Glint',(side*(width/2-26)-1,136,22.4),1.5,WHITE)
             p.ball('Felt pin',(side*(width/2-24),-147,18),4,GOLD)
         for j,(u,v) in enumerate(points):
             if j:p.bar('Thread',(*points[j-1],19),(u,v,19),3.4,'84D1F9',round=True)
@@ -78,22 +83,33 @@ def walls(m):
         p=mount(m,'Collection '+str(side),side*900,536,1300,pi)
         p.draw('Box',(0,0,7),(513,233,14),EDGE)
         p.draw('Lining',(0,0,15),(504,224,4),'172B46')
-        label(p,'Header',(0,84,19),462,37,'Mineral collection' if side==1 else 'Pollinator collection',CREAM,DARK)
+        label(p,'Header',(0,84,17.75),462,37,'Mineral collection' if side==1 else 'Pollinator collection',CREAM,DARK,marker=True)
         for end in (-1,1):
             p.draw('Upright',(end*252,0,25),(12,236,50),MAPLE)
             p.draw('Sill',(0,end*112,25),(492,12,50),MAPLE)
-            p.ball('Brass fastener',(end*222,85,22),5.1,GOLD)
+            p.ball('Brass fastener',(end*222,85,20),5.1,GOLD)
         for j in range(5):
             x=(j-2)*97
-            p.draw('Card',(x,-21,19),(92,154,3),'FFF2CA')
+            p.draw('Card',(x,-21,18.75),(92,154,3.5),'FFF2CA')
             if side==1:
                 mineral(p,j,x)
             else:
-                print_face(p,18+j,(x,-19,28),83,108,roll((j-2)*.036))
-                p.ball('Pin head',(x,-16,29),2.5,GOLD)
-                p.bar('Mounting pin',(x,-16,20),(x,-16,29),1.4,DARK,round=True)
+                butterfly(p,j,x)
     p=mount(m,'Spectrum',-1600,840,0,pi/2)
-    label(p,'Title',(0,0,8),426,84,'FLIGHT LAB',DARK,WHITE)
+    # A cut-paper title, centered on the clock. Tabs tuck under the face.
+    p.draw('Ribbon mat',(0,-2,9),(442,98,6),'12203C')
+    p.draw('Gold leaf',(0,0,12.9),(440,94,1.8),'EEAC32')
+    label(p,'Title',(0,0,14.55),432,86,'FLIGHT LAB','18355D',WHITE,marker=True)
+    for sign in (-1,1):
+        p.draw('Fold',(sign*222,0,7),(26,78,5),'0F2540')
+        p.draw('Foil stripe',(0,sign*39,15.6),(401,1.6,1),GOLD)
+        for i in range(5):
+            rot=roll(i*tau/5)
+            for side in (-1,1):
+                axes=np.column_stack((-side*rot[:,2],side*rot[:,0],-rot[:,1]))
+                p.draw('Folded star',V((sign*179,0,17))+rot@(side*3,13,0),
+                       (2,6,18),GOLD if side==1 else 'FFE389',axes,3)
+        p.draw('Foil center',(sign*179,0,17),(2.5,18,18),GOLD,yaw(pi/2),2)
     for s in (-1,1):
         for j,c in enumerate([RED,HONEY,GOLD,'7BAF37',TEAL,BLUE,PURPLE]):
             p.draw('Paper strip',(s*(290+155*j),0,3.3),(155,76,6),c)
@@ -105,21 +121,69 @@ def walls(m):
         print_face(p,23,(s*1018,10,12),112,91,roll(-.35 if s<0 else pi-.35))
 
 
+def butterfly(p,j,x):
+    # Paper specimens are authored into the place itself. Their centers
+    # touch the backing at 20.5. Only the outer wing tips lift off the card.
+    ink,color,accent,angle,fore,hind=[
+        ('372236','FF7B1D','FFCB42',.70,55,39),
+        ('392635','FFD727','FF9E2B',.59,57,36),
+        ('162447','198AE4','50E4FB',.79,53,43),
+        ('9D7041','FFFADE','EFCF8B',.67,48,37),
+        ('3C1833','C74128','FF9133',.83,51,42)][j]
+    center=V((x,-18,21.4))
+    for side in (-1,1):
+        fold=yaw(-side*.105)
+        for top,length in [(True,fore),(False,hind)]:
+            r=fold@roll(-side*(angle if top else pi-.64))
+            def on(u,v,z=0):return center+r@(side*u,v*length,z)
+            width=length*((.45,.51,.55,.56,.47)[j] if top else .62)
+            back=0 if top else .65
+            oval(p,'Upper wing' if top else 'Lower wing',on(0,.48,back),
+                 (width,length,1.8),ink,r)
+            oval(p,'Colored panel',on(0,.46,back+.61),(width-4.2,length-6,1.5),color,r)
+            for u in (-1,1):
+                p.bar('Wing vein',on(0,.13,back+1.2),on(width*.30*u,.76,back+1.2),
+                      .85,ink,round=True)
+            oval(p,'Wing light',on(0,.44,back+1.21),(width*.22,length*.47,.64),accent,r)
+            if j in (1,3,4) or (j==2 and not top):
+                radius=6.6 if j==4 and top else 4.5
+                for delta,size,c in [(1.47,radius,ink),(1.88,radius*.67,'FFE387'),(2.23,radius*.41,'1D3659')]:
+                    p.draw('Eyespot',on(0,.70,back+delta),(.49,size*2,size*2),c,r@yaw(pi/2),2)
+            else:
+                for n in (-1,0,1):
+                    p.draw('Pearl',on(n*width*.19,.86-.05*abs(n),back+1.3),
+                           (.65,2.5,2.5),WHITE,r@yaw(pi/2),2)
+            if j==1 and not top:
+                oval(p,'Swallowtail',on(2,1.0,back),(4.5,17,1.35),ink,r@roll(-side*.36))
+        p.bar('Antenna',center+(0,10,1),center+(side*8,24,2),1,ink,round=True)
+        p.ball('Club',center+(side*8,24,2),1.45,ink)
+    oval(p,'Abdomen',center+(0,-5,2),(6.2,31,5.8),'291A25',roll(0))
+    p.ball('Head',center+(0,10,2.7),4,'2E1C23')
+    p.bar('Mounting pin',(x,-18,16),(x,-18,29),1.8,STEEL,round=True)
+    p.ball('Pin head',(x,-18,29.2),3.65,'E3931A',metal=True)
+    p.ball('Pin glint',(x-1,-16.8,32.2),1.23,WHITE)
+
+
 def mineral(p,j,x):
     dark,mid,lit=[
         ('532081','963CC2','DF93FA'),('A25812','E4990D','FFDB56'),
         ('066982','12BCBE','86F8F8'),('A31828','DE2833','FF7161'),
         ('AE977D','E9D8BE','FFFEF1')][j]
+    # The sill's top is -106. Seat the sample shoe flat against the
+    # shelf and the card, with a solid stone bed underneath the rough chips.
+    p.draw('Sample foot',(x,-103,35),(86,6,29),'714028')
+    p.draw('Brass inlay',(x,-99,35),(84,2,29),'ECAB47')
+    p.draw('Stone bed',(x,-90,34),(77,16,27),'564133')
     for i in range(4):
-        p.draw('Basalt',(x+18*i-27,-84+(i%2)*3,36),(22,21,26),
+        p.draw('Basalt',(x+17*i-25.5,-83+(i%2)*3,34.5),(21,20,22),
                ['695349','947965','554437','76604D'][i],roll((i-2)*.16)@yaw(.21))
     if j==1:
         for i,(u,v) in enumerate([(-24,-63),(0,-63),(24,-63),(-11,-39),(12,-39),(1,-15)]):
-            p.draw('Pyrite',(x+u,v,39),(22,23,22),lit if i%2 else mid,roll(.24*sin(i*2))@yaw(.45)@pitch(.26))
+            p.draw('Pyrite',(x+u,v-4,34),(22,23,19),lit if i%2 else mid,roll(.24*sin(i*2))@yaw(.45)@pitch(.26))
         return
     for k,h in enumerate([(58,91,67),(),(66,105,46),(52,94,79),(71,101,60)][j]):
         r=roll((1-k)*.24+.035*sin(3*j))
-        base=V((x+(k-1)*11,-77,36+(k%2)*6))
+        base=V((x+(k-1)*11,-80,32+(k%2)*7))
         for side in (-1,1):
             col=dark if side==1 else mid
             p.draw('Facet',base+r@(side*5,h/2,0),(10,h,15),col,r)

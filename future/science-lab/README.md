@@ -26,7 +26,7 @@ The flat slate, periodic table and mist use the Roblox images in layout.py. The 
 
 Room 14 follows the [decoration decision](../../docs/decisions/2026-12-14-lab-decor.md). The local FlightTest/Room14-Decor directory has the concept gallery and the Play comparisons. The [playtest](../../docs/playtests/2026-12-14-lab-decor.md) describes the checks.
 
-The 1020-square prints/stationery.png has five columns of 204-pixel tiles. These are the first eighteen elements in order, five butterflies, a paper plane and a gold star. The editable source is prints/stationery.cjs. To redraw, use Node with @resvg/resvg-js and the Windows Comic Sans bold font. Only changes to the drawings require that step.
+The 1020-square prints/stationery.png has five columns of 204-pixel tiles. These are the first eighteen elements in order, five archived butterfly drawings, a paper plane and a gold star. The current butterfly case uses native parts built by decor.py. Its bodies and pins exist in Edit and on the server. The mineral feet touch the inner sill. The builder checks support and pin penetration. The editable source is prints/stationery.cjs. To redraw, use Node with @resvg/resvg-js and the Windows Comic Sans bold font. Only changes to the drawings require that step.
 
 The builder packs the sheet as compressed data under LabPrints. LabEvents starts it locally. One shared EditableImage feeds the SurfaceGui cutouts, even on streaming back in. Detailed artwork appears in Play. In Edit the elements have fallback letters. Before release, use a normal approved image asset instead of shipping the test packing and check mobile memory.
 

@@ -106,6 +106,28 @@ def audit_decor(m):
         shelves=[bounds(p) for p in groups[key].findall('Item') if p.findtext('Properties/string[@name="Name"]') in ('Back','Upright')]
         assert len(shelves)==(5 if key=='Glass cabinets' else 2)
         assert all(abs(l[1])<.01 and h[1]>FOG for l,h in shelves)
+    def fixtures(group,part):
+        rows=[bounds(o) for o in groups[group].findall('Item')
+              if o.findtext('Properties/string[@name="Name"]')==part]
+        assert len(rows)==5,(group,part,len(rows))
+        return sorted(rows,key=lambda pair:pair[0][0])
+    minerals='Collection 1'
+    sill=min(bounds(o)[1][1] for o in groups[minerals].findall('Item')
+             if o.findtext('Properties/string[@name="Name"]')=='Sill')
+    for base,brass,rock in zip(*(fixtures(minerals,k) for k in ('Sample foot','Brass inlay','Stone bed'))):
+        assert abs(base[0][1]-sill)<.01
+        for a,b in ((base,brass),(brass,rock)):
+            assert abs(a[1][1]-b[0][1])<.01 and min(a[1][0],b[1][0])>max(a[0][0],b[0][0])
+    bugs='Collection -1'
+    for card,body,pin,head in zip(*(fixtures(bugs,k) for k in ('Card','Abdomen','Mounting pin','Pin head'))):
+        # The display faces -Z. Each pin goes through a body and card.
+        assert abs(card[0][2]-body[1][2])<.01
+        assert pin[1][2]>=card[1][2] and pin[0][2]<=body[0][2]
+        for a in (body,card,head):
+            assert (np.minimum(pin[1],a[1])>np.maximum(pin[0],a[0])).all()
+    for part in ('Lower wing','Upper wing'):
+        assert sum(o.findtext('Properties/string[@name="Name"]')==part for o in groups[bugs].findall('Item'))==10
+    print('Five samples seated on sill, five pinned bodies and 20 shared wings')
     cards=[o.findtext('Properties/string[@name="Name"]') for o in groups['Elements'].findall('Item')]
     assert [n for n in cards if n.startswith('Paper art ')]==[f'Paper art {i}' for i in range(18)]
     print('18 element cards, seven shelf units rooted below fog, locker against baseboard')
