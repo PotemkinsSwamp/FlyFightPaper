@@ -10,6 +10,13 @@
   on more but still take effort. He OK'd stronger numbers: follow 90% (top 80 degrees a second), pull top 35, starts
   within 15 degrees, full strength within 7; a hard push away still lets go. Then "save and publish".
 
+- After that build on his phone: "doesn't work at all". Measured with a moving test thumb
+  ([playtest](../playtests/2026-12-14-aim-guide-real-thumb-and-strong-bots.md)): the guide puts the aim circle on the
+  ring more, but the shots go where the nose points and the nose trails the circle, so few more shots land. Offered
+  wider shot help, the guide steering the nose, both, or no change: **he picked "Guide steers the nose"** (the guide
+  also turns the plane's nose toward the lead ring, not only the aim circle). Next: a how-it-works note with its
+  numbers for his OK, then build, then shots-land measured guide on and off.
+
 ## Why
 Phone players could not stay on a weaving plane: the thumb has to chase every wiggle. Shooters on pads and phones solve
 it with a follow and a gentle pull that work only while the player is already steering toward the target.

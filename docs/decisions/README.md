@@ -6,7 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
-- [2026-12-14 Phone aim guide: built on Alan's OK](2026-12-14-phone-aim-guide-approved.md)
+- [2026-12-14 Phone aim guide: built on Alan's OK; then "steer the nose"](2026-12-14-phone-aim-guide-approved.md)
 - [2026-12-14 Settings: the blue binder, as an overlay](2026-12-14-settings-blue-binder-overlay.md)
 - [2026-12-14 Settings redo: a new concept built from the art we already have](2026-12-14-settings-redo-from-existing-art.md)
 - [2026-12-14 Marketing clips: fast-paced action, like film dogfights](2026-12-14-clips-fast-paced-action.md)
