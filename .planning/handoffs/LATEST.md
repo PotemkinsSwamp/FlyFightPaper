@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [Snow Day in the first FlightTest section](handoff-2026-12-14-second-map-lane-snow-surfaces.md). Standalone local preview.
+
 START HERE for [Snow Day concepts and the window transition](handoff-2026-12-14-second-map-lane-snow-day.md). Planning only.
 
 START HERE for [the lab winners camera and levitation replay](handoff-2026-12-14-second-map-lane-camera.md). Combined FlightTest only.
