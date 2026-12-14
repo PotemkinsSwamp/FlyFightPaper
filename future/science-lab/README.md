@@ -1,13 +1,13 @@
 # Science lab | isolated FlightTest
 
-This is a future map, outside all live projects. The [approved sketch](../../.planning/second-map/layout/index.html) sets the layout and [flight plan](../../.planning/second-map/layout/flight-plan.svg) shows this trial. The planet cradle swings continuously. The hamster is stationary. Two existing updrafts and six speed pickups use the game's systems.
+This is a future map, outside all live projects. The [approved sketch](../../.planning/second-map/layout/index.html) sets the layout and [flight plan](../../.planning/second-map/layout/flight-plan.svg) shows this trial. The planet cradle swings continuously. The [class hamster](../../docs/decisions/2026-12-13-class-pet.md) rests, runs the tunnels and grabs passing planes. Two existing updrafts and six speed pickups use the game's systems.
 
 ## Rebuild
 
 Use a directory named science-lab containing the isolated FlyFightPaper checkout and a sibling FlightTest folder. Keep the unedited December 10 FlightTest.rbxlx in FlightTest. Close only the generated test, then run `python -B future/science-lab/build.py` from the checkout with Python and NumPy. The build checks all routes before exporting.
 
 - Open FlightTest/ScienceLab-FlightTest.rbxlx in Studio. Keep Rojo disconnected. This is a solo local preview with sound muted and bots off. It omits unbaked cosmetic swatches so the editor doesn't try to create thousands of texture packs. The original test remains intact.
-- FlightTest/ScienceLab/Arena.rbxmx is the separate script-free map asset. Keep it with map.json, LabFog.luau and LabEvents.luau. The build adds both shared modules to the disposable test only. The server calls its step from FlightService and the client starts its watch after Camera.start. The generated RoundRuntime sets the LabStart attribute on Arena at the start of each round and clears it at the finish. Airway data comes from the tube geometry under Arena/Dry ice. That future work needs a map loader, desk and game settings, performance checks and Alan's approval. Importing the model alone would leave the old train collisions and pickup locations in effect.
+- FlightTest/ScienceLab/Arena.rbxmx is the separate script-free map asset. Keep it with map.json, LabFog.luau, LabEvents.luau, LabGerbil.luau, LabRoute.luau, LabMotion.luau and LabHamster.rbxmx. The build adds the shared modules and articulated pet to the disposable test only. The server calls its step from FlightService and the client starts its watch after Camera.start. The generated RoundRuntime sets the LabStart attribute on Arena at the start of each round and clears it at the finish. Airway data comes from the tube geometry under Arena/Dry ice. That future work needs a map loader, desk and game settings, performance checks and Alan's approval. Importing the model alone would leave the old train collisions and pickup locations in effect.
 - The archive does not need Tripo or Blender to run. All new geometry uses Roblox parts. Hangars, runway pieces, school chairs and fans are reused from the test.
 
 ## Current room
@@ -21,6 +21,16 @@ The bottom 138 studs hold dry ice. Open fog allows one second without damage, th
 Four extra project benches straddle the pipes on steel legs. The [measured concept drawings](concepts/index.html) set the scale of the observatory, sunflower conservatory, waterworks and radio. Each has a separate native part builder in the lab directory. The first two face inward from the windows, the others from the fair display. Room 14 reuses the first map's door behind an editable plaque. It remains scenery. The ceiling displays use suspended models with overhead anchors. Desk kits stay clear of sinks, hangars and runways. The observatory deck has one exposed face per side. The wall displays use six squares from prints/posters.png on one shared texture.
 
 The flat slate, periodic table and mist use the Roblox images in layout.py. The originals are in prints. The generated chart had incorrect cells. Its illustrated header sits above the 118 elements in chart.html, printed to chart.png. To change a print later, update its source and the corresponding image ID.
+
+## Class hamster
+
+Start a match. The pet rests next to the wheel for 30 seconds. It dives through the cage floor and moves along the exported airway curves. It gets back at 2:30, 5:00 and 7:30 elapsed, with another 30 seconds at home each time. A shuffled itinerary visits all five upward-facing ports in eight minutes. Three watches last a minute and two are nine-second peeks. The order and short stops change each round. At each fork it must take a forward-facing curve. The creature scans with its head and looks toward passing pilots.
+
+The cage is safe. In a level stretch of tunnel or while peeking, the first unprotected plane approaching within 48 studs and in clear view can draw a grab. The animal aims once, lifts its paws, strikes after 0.46 seconds, then misses or catches. The closing window lasts 0.15 seconds. A swept test against a 13-stud radius around the predicted point prevents skipping over the paw between frames. The gerbil takes 2.3 seconds between attempts. It cannot reach through solid barriers. A catch uses the normal collision fold. Speed or a late change of direction can carry any build past the grab. Timing, reach and the two short stops are trial choices.
+
+- hamster.py makes a script-free model of 85 native parts with 22 Motor6D joints. LabMotion.luau poses them in Play. The four feet have independent steps. The paws also brace and close on a catch.
+- LabRoute.luau builds connected paths from the same center lines used for fog safety. LabGerbil.luau shares the server clock and committed swat with the clients. LabEvents.luau starts the animal and passes the live flight step to it.
+- [Local checks](../../docs/playtests/2026-12-13-class-pet.md). Run PetChecks.luau only in an isolated local Studio server before joining. The test module stays outside the place.
 
 ## Tower gushes and eruption trial
 

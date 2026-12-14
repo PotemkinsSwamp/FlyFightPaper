@@ -5,6 +5,8 @@ Started 2026-12-05 with Alan. Whether it ships on beta day 1 or in Update 1 is o
 
 ## FlightTest only
 
+The [class pet decision](../decisions/2026-12-13-class-pet.md) replaces the store mesh and the old size-only rule. The [flight test](../playtests/2026-12-13-class-pet.md) covers the standalone and combined lab exports.
+
 The [isolated build](../../future/science-lab/README.md) uses the [measured plan](../../.planning/second-map/layout/flight-plan.svg).
 Alan's [tube and isolation decision](../decisions/2026-12-12-science-lab-flight-test.md) supersedes the sketch's tube clearances below.
 The [room and fog revision](../decisions/2026-12-12-lab-fog.md) replaces the original elevations, desk footprints and static-only rule for dry ice. See the [Play check](../playtests/2026-12-12-lab-fog.md). The original drawing remains the design history. First Fold does not load this map.
@@ -171,7 +173,7 @@ the hole hollow (Tripo has no top slot, so the top is a build reference). Tripo 
 the build cuts it open and fits the real tube below.
 
 **Tripo is done (Alan, 2026-12-06):** nothing else in the room needs a 3D reference; every other piece is plain parts,
-a Creator Store pick or reused from the town. **The hamster stays the Creator Store one** (`139186729462383`, Alan:
+a Creator Store pick or reused from the town. **Earlier hamster choice, replaced by the [jointed pet](../decisions/2026-12-13-class-pet.md)** (`139186729462383`, Alan:
 "it's a hamster"; it can't match the kid-built look and needn't). It is one mesh with no bones (4,940 triangles), so
 it can be rigged later: exported from Studio to Blender, bones and weights added, imported back as a skinned mesh,
 then animated; or moved as one piece (walk bob, pop up, duck), which may be enough inside the tubes. Before
@@ -232,8 +234,7 @@ kid-built buildings with no picture yet, about 3-4 jobs (roughly 75,000-125,000 
 
 ## Still open
 - Day 1 or Update 1.
-- The hamster and the cradle need a how-it-works note for Alan's OK before any build: tube width (sketch: 70), the
-  hamster's speed, how long it pops up, which planes count as small enough to pass it, the cradle's swing speed.
+- Review timing and reaction distance on the [working habitat](../../future/science-lab/README.md) with Alan.
 - Floor fans along the lanes: Alan unsure; out of the sketch.
 - Neighbouring rooms seen through the windows, and a fly-across animation between maps: backlog ([ideas](IDEAS.md)).
 - Size and layout of the lab (how big beside the town, where the lanes run).

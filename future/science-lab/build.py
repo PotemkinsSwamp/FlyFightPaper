@@ -10,6 +10,7 @@ from projects import projects
 from decor import dress
 from parts import *
 from habitat import tubes, EXITS
+from hamster import hamster
 from layout import *
 from graphics import dry_ice
 from landmarks import bridges, BOLTS
@@ -138,7 +139,12 @@ def settings(root,world):
 def fog_runtime(root,package):
     # Build from the separate map module. Only the disposable copy receives hooks.
     shared=child(child(root.find('Item[@class="ReplicatedStorage"]'),'FlyFightPaper'),'Shared')
-    for label in ('LabFog','LabEvents'):
+    pet=hamster()
+    shared.append(pet)
+    kit=ET.Element('roblox',version='4')
+    kit.append(pet)
+    ET.ElementTree(kit).write(package/'LabHamster.rbxmx',encoding='utf-8')
+    for label in ('LabFog','LabEvents','LabRoute','LabGerbil','LabMotion'):
         module=item(shared,'ModuleScript',label)
         module.set('referent',label.upper())
         source=HERE/(label+'.luau')

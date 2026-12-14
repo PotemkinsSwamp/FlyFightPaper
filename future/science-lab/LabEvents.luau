@@ -38,6 +38,7 @@ local function cradle(arena)
     signal:Connect(function() sweep(workspace:GetServerTimeNow()) end)
 end
 
+local Pet=require(script.Parent.LabGerbil)
 local Lines=require(script.Parent.Lines)
 Lines.ways.labMeteor={"{v} got caught in the eruption"}
 Lines.ways.labGush={"{v} got soaked by the fountain"}
@@ -214,6 +215,7 @@ local function near(s,age,dt,p)
 end
 
 function Events.step(flight,p,dt,state,top,insideTube)
+    if Pet.step(flight,p,dt,state,insideTube,workspace:GetServerTimeNow()) then return true end
     if not rock or flight.safe then return false end
     if state~="FLYING" or p.held or p.drill or p.pin or p.gentle or dt<=0 then return false end
     local now=workspace:GetServerTimeNow()
@@ -583,6 +585,7 @@ function Events.start()
         mistLevel=game:GetService("HttpService"):JSONDecode(airways.Value).top
     end
     task.spawn(cradle,arena)
+    task.spawn(Pet.start,arena)
     local pool=arena:WaitForChild("Volcano"):WaitForChild("Lava pool")
     vent=pool.Position+Vector3.yAxis*43
     params=RaycastParams.new()
