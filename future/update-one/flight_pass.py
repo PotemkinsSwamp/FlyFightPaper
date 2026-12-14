@@ -16,7 +16,9 @@ def reward(text):
     label,name=text.split(" / ")
     def key(value):
         return "toybox_"+re.sub("[^a-z0-9]+","_",value.lower())
-    ident="pass_ace" if label=="Title" else key(name)
+    album={"Block Town":"card_blocks","Building Brick":"stamp_brick","Teddy Bear":"stamp_bear",
+           "Dino Dash":"card_dino","All Aboard":"card_train","Golden Claw":"stamp_claw","Cursed Plush":"card_plush"}
+    ident="album_"+album[name] if label in ("Pilot card","Stamp") else key(name)
     item=dict(kind="look",id=ident,name=name,label=label)
     if label=="Mythical set":
         skin,trail=name.split(" + ")
@@ -33,7 +35,8 @@ def catalogue(here):
     awards=[cell[k] for pair in table for cell in pair if cell["kind"]=="look"
             for k in ("id","bundle") if k in cell]
     assert len(awards)==len(set(awards))==23
-    return dict(costs=costs,rows=table)
+    assert len([k for k in awards if k.startswith('album_')])==7
+    return dict(costs=costs,rows=table,bonusTitle="Toybox Boss",bonusStage=10)
 
 def connect_pass(here,module,patch,add,folder,client,boot):
     data=json.dumps(catalogue(here),separators=(',',':'))

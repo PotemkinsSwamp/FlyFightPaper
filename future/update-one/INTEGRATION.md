@@ -4,7 +4,7 @@
 
 ## Scope hold
 
-Desk and hangar customization and launch effects are parked for Update 2. No desk fixtures, inspection controls or alternate launch cues belong in this build. The current reward tables are unchanged drafts. Resolve the [Toybox swaps](TOYBOX-PROPOSAL.md), six career displays and affected Prestige rewards before release. Do not sell or promise any of those entries.
+Desk and hangar customization and launch effects are parked for Update 2. No desk fixtures, inspection controls or alternate launch cues belong in this build. Seven album swaps are active in FlightTest. Resolve the [remaining drafts](TOYBOX-PROPOSAL.md), six career displays and affected Prestige rewards before release.
 
 ## Start a release rehearsal
 
@@ -20,7 +20,7 @@ A checked box means verified in a separate release rehearsal, including the test
 | Gate | Vault contents and dependencies | Required before import |
 |---|---|---|
 | [ ] My profile | ProfileView, ID, level bar and menu hooks. Needs real match summaries and progress snapshots. | Check home and pause paths, long names and phone layout. Label new statistics from their start date. Keep prior totals. |
-| [ ] Pilot album | [Studio collection](README.md) with 15 test cards and 15 test stamps, mock profile only. | Replace the loaned list with server-owned items. Preserve stable keys and titles, allow no stamp, test mixed collections, unlocks and migrations. Verify joins and departing pilots in a two-client match. Refit to the current beta fold cam and its sales sticker. Replace local textures and static previews with approved assets before any release. |
+| [ ] Pilot album | [Studio collection](README.md) with 17 cards and 15 stamps, mock profile only. | Migrate trial ownership to durable records, retaining historical earned IDs. Preserve stable keys and titles, allow no stamp, test mixed collections, unlocks and migrations. Verify joins and departing pilots in a two-client match. Refit to the current beta fold cam and its sales sticker. Check both 3D scenes and replace local textures with approved assets before any release. |
 | [ ] Rank frames | RankSheet, PrestigeFrame and existing rank symbols. | Replace Studio-local sheets with approved assets. Check all ranks at fold feed, plane and ID sizes. Remove gallery overrides. |
 | [ ] Prestige | Progress, Ladder, review, ceremony and server transaction. | Audit prior purchases, disclosures and pending refolds. Verify free return at level, canceled holds, replay, cap and reconnect. No paid reset without a separate decision. |
 | [ ] Level gifts and perks | LevelGifts and FlightEconomy. Preserve the per-climb cursor, chest stock, saved slots, timers and receipt history. | Rehearse all XP sources, repeated save requests and stale servers. Run [reward checks](../../docs/playtests/2026-12-12-flight-perks.md) and review the [balance thresholds](PRESTIGE-PLAN.md). |

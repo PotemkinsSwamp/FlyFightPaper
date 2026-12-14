@@ -1,5 +1,7 @@
 # Flight Pass in the isolated Room 14 copy
 
+[Later prize and album checks](2026-12-13-pilot-album.md) cover the seven swaps and bonus title. Earlier screenshots below show the first pass draft.
+
 ## Feedback
 Alan asked to try both rows and the [Golden Star change at Stage 48](../decisions/2026-12-13-flight-pass.md). [How to use the pass](../../future/update-one/README.md).
 

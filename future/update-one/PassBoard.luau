@@ -27,6 +27,17 @@ local function sheet(parent,id,x,y,w,h,tint,angle)
     return p
 end
 local function art(parent,row,x,y,w,h)
+    if row.label=="Pilot card" or row.label=="Stamp" then
+        local book=require(root.Trial.PilotCollection)
+        local isCard=row.label=="Pilot card"
+        for _,v in (isCard and book.cards or book.stamps) do
+            if v.id==row.id then
+                local width=isCard and w or math.min(w,h)
+                local height=isCard and w/4 or width
+                return require(script.Parent.PilotCard).sprite(parent,"Sticker",v,x+(w-width)/2,y+(h-height)/2,width,height)
+            end
+        end
+    end
     local icon
     if row.kind=="paper" then
         icon=row.amount>=400 and A.shop.iconPaperBox or row.amount>=200 and A.shop.iconPaperPile or A.shop.iconPaperSmall
@@ -170,7 +181,10 @@ return function(gui,home,chests)
         art(card,row,456,109,254,161)
         text(card,row.name,40,279,1086,78,67,true)
         text(card,row.label.."    /    "..num(Pass.threshold[item]).." pass XP",55,363,1056,53,44)
-        local msg=if row.kind=="look" and row.id~="pass_ace" then
+        local msg=if row.label=="Pilot card" or row.label=="Stamp" then
+                (got and "Earned   /   " or "").."My profile   /   Pilot album"
+            elseif item==Pass.bonusStage and track==1 then "Bonus title   /   "..Pass.bonusTitle
+            elseif row.kind=="look" and row.id~="pass_ace" then
                 (got and "Earned   /   " or "").."Season exclusive"
             elseif row.kind=="chest" then "Choose skins or trails at the chest shelf."
             elseif row.kind=="boost" then "Saved until you start it in My prizes."

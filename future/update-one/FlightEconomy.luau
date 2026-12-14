@@ -33,7 +33,9 @@ function E.describe(p)
     local state=P.describe(extract(p,t))
     state.rev=t.revision
     state.awards=Achievements.view(p)
-    state.album=require(script.Parent.PilotCollection).current(p)
+    local book=require(script.Parent.PilotCollection)
+    state.album=book.current(p)
+    state.albumOwned=book.owned(p)
     state.flight=true
     return state
 end

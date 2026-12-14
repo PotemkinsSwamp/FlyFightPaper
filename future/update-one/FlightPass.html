@@ -122,7 +122,7 @@ td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
 <p><strong>Stage 50.</strong> Every finisher gets the Wind-Up Rex Mythical and Snap Attack trail. Premium finishers also get the Cursed Plush Secret skin. Its Loose Threads trail arrives on Premium at Stage 45. Keep Cursed Plush distinct from the Secret earned through Prestige.</p>
 <h3>Production and shop checks</h3>
 <ol>
-<li><strong>Seven skins become three.</strong> The pass now has five emotes, three desk items and three hangar pieces. The full list still needs 23 guaranteed rewards. Scope the two finale models and emote animations for the seven-week release cycle.</li>
+<li><strong>Seven album items.</strong> Four pilot cards and three stamps are in the prize rows. Toybox Boss is an extra title at Stage 10. The remaining unbuilt cosmetics still need a scope review.</li>
 <li><strong>Keep the prizes exclusive.</strong> A shop Mythical costs 999 Robux. Watch shop purchases when a free seasonal Mythical and a 499 Robux Secret are both available. Use original seasonal designs and preserve career rewards.</li>
 <li><strong>Keep progress independent.</strong> Both tracks use one seasonal total. Bank boosts until activated. Grant rewards automatically. After the season, reset only pass XP and stage progress. Earned items stay owned.</li>
 </ol>
@@ -154,7 +154,7 @@ td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
 <script>
 const rows=[
  [
-  "Title / Toybox Boss",
+  "Pilot card / Block Town",
   "Emote / Wind Me Up"
  ],
  [
@@ -170,7 +170,7 @@ const rows=[
   "250 Paper"
  ],
  [
-  "Desk / Block Fort",
+  "Stamp / Building Brick",
   "Rare trail / Bubble Trouble"
  ],
  [
@@ -211,7 +211,7 @@ const rows=[
  ],
  [
   "Common trail / Paper Chain",
-  "Hangar roof / Rooftop Railway"
+  "Pilot card / All Aboard"
  ],
  [
   "15 min of 2x Paper",
@@ -231,7 +231,7 @@ const rows=[
  ],
  [
   "Emote / Bear Hug",
-  "Desk / Claw Catcher"
+  "Stamp / Golden Claw"
  ],
  [
   "200 Paper",
@@ -290,7 +290,7 @@ const rows=[
   "30 min of 2x pilot XP"
  ],
  [
-  "Hangar / Toy Shelf",
+  "Stamp / Teddy Bear",
   "Fold effect / Stuffing Burst"
  ],
  [
@@ -330,7 +330,7 @@ const rows=[
   "30 min of 2x pilot XP"
  ],
  [
-  "Legendary trail / Roller Rush",
+  "Pilot card / Dino Dash",
   "Secret trail / Loose Threads"
  ],
  [
@@ -347,7 +347,7 @@ const rows=[
  ],
  [
   "500 Paper",
-  "Desk / Marble Mania"
+  "Pilot card / Cursed Plush"
  ],
  [
   "Mythical set / Wind-Up Rex + Snap Attack",
@@ -407,6 +407,7 @@ function price(stage){
  el('lateItems').textContent=rows.slice(0,stage).map(p=>p[1].split(' / ')[1]).filter(Boolean).join('  ·  ')
 }
 const free=total(rows,0),premium=total(rows,1)
+free.items+=1 // Stage 10 bonus title
 el("totals").innerHTML=[['Paper','paper'],['2x Paper minutes','boost'],['2x pilot XP minutes','xp'],['Chests','chests'],['Guaranteed cosmetics and titles','items']].map(([label,k])=>'<tr><td>'+label+'</td><td>'+fmt(free[k])+'</td><td>'+fmt(premium[k])+'</td><td><b>'+fmt(free[k]+premium[k])+'</b></td></tr>').join('')
 const labels=['Weekends','Three short visits','Weekdays','Daily half hour','Five weekday hours','Daily two hours','No missions','Long weekends','Four days']
 cases.forEach((row,i)=>el("preset").add(new Option(labels[i],i)))
@@ -421,7 +422,7 @@ function preset(i){
  draw()
 }
 const articles=[
- ['Open the toy chest','Five emotes and six desk or hangar items feature across the season. At Stage 25, every pilot gets Playmat. Premium adds its matching Rush Hour trail.'],
+ ['Open the toy chest','Toybox Boss is a bonus title at Stage 10. Look for four pilot cards and three stamps in the album. At Stage 25, every pilot gets Playmat. Premium adds its matching Rush Hour trail.'],
  ['The toybox finale','Stage 45 gives Premium pilots Loose Threads. At Stage 50 everyone earns Wind-Up Rex with Snap Attack. Premium pilots also earn the Cursed Plush Secret skin.']
 ]
 function label(s){return s.includes(' / ')?'<b>'+s.replace(' / ','</b> / '):s}

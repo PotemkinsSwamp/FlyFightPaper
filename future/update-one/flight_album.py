@@ -1,7 +1,7 @@
 """Connect the album only in the two temporary combined Studio places."""
 
 def install(here,folder,client,module,patch,add):
-    for name in ('PilotCollection','PilotCard','PilotAlbum'):
+    for name in ('PilotCollection','PilotCard','PilotScenes','PilotAlbum'):
         parent=folder if name=='PilotCollection' else client
         add(parent,'ModuleScript',name,(here/(name+'.luau')).read_text(encoding='utf8'))
     def edit(name,old,new):
@@ -59,6 +59,7 @@ def install(here,folder,client,module,patch,add):
         ''')
     # A projected plate never gets more than a third of the viewport.
     win=module('WinnersCutscene')
+    patch(win,'local TV = Cutscene.tv','local TV = Cutscene.tv\nTV.albumBooks=stackBooks')
     patch(win,'local PLATE_W, PLATE_H = 290, 106','local PilotCard=require(script.Parent.PilotCard)\nlocal PLATE_W, PLATE_H = 458, 145')
     start=win.text.index('local function words(text, y, h, color, outline)',win.text.index('local function makePlates'))
     end=win.text.index('plate.Parent = gui',start)

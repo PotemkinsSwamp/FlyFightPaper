@@ -12,7 +12,13 @@ return function(profiles,rounds)
     game.Players.PlayerRemoving:Connect(function(player) pending[player],active[player]=nil,nil end)
     local function read(player)
         local p=profiles:view(player)
-        if p then return rules.describe(p) end
+        if not p then return end
+        local state=rules.describe(p)
+        local active=p.presets[player:GetAttribute("SelectedPreset") or 1] or p.presets[1]
+        state.albumLoadout=active.loadout
+        state.albumSkin=p.looks.skin
+        state.albumTrail=p.looks.trail
+        return state
     end
     function ep.OnServerInvoke(player,verb,expected,title)
         local s=read(player)

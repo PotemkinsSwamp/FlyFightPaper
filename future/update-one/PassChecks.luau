@@ -10,6 +10,23 @@ return function()
     assert(Pass.threshold[1]==800 and Pass.threshold[48]==75200 and Pass.threshold[50]==80000)
     assert(Pass.rows[48][1].id=="blue_ribbon" and Pass.rows[48][2].id=="golden_star")
     assert(Pass.premiumPrice==499)
+    local album=require(root.Trial.PilotCollection)
+    local rows={{1,1,"card_blocks"},{5,1,"stamp_brick"},{35,1,"stamp_bear"},{45,1,"card_dino"},
+        {15,2,"card_train"},{20,2,"stamp_claw"},{49,2,"card_plush"}}
+    for _,r in rows do
+        local n,side,key=r[1],r[2],"album_"..r[3]
+        assert(Pass.rows[n][side].id==key)
+        local pilot=schema.defaults(catalog)
+        local before=Pass.view(pilot,now)
+        assert(Pass.apply(pilot,{mode="premium",rev=before.rev},now))
+        local pass=pilot.extensions.flightPass
+        pass.xp=Pass.threshold[n]-200
+        pass.seenDays[tostring(Pass.view(pilot,now).day)]=true
+        assert(not pass.items[key])
+        Pass.match(pilot,now,{})
+        assert(pass.stage==n and pass.items[key] and album.owned(pilot)[key],key)
+        assert((pass.items.pass_ace==true)==(n>=10))
+    end
     for _,early in {true,false} do
         local pilot=schema.defaults(catalog)
         local function advance(mode)
@@ -25,10 +42,12 @@ return function()
             assert(not Pass.apply(pilot,{mode="skip",rev=before.rev},now))
         end
         local final=Pass.view(pilot,now)
+        assert((final.items.album_card_plush==true)==early and final.items.album_card_dino)
         assert(not Pass.skip(final) and final.stock.golden_star==(early and 1 or 0))
         assert(not Pass.apply(pilot,{mode="skip",rev=final.rev},now))
         if not early then advance("premium") end
         local paid=Pass.view(pilot,now)
+        assert(album.apply(pilot,"plush:claw") and album.current(pilot)=="plush:claw")
         assert(paid.premium and paid.stock.golden_star==1 and paid.paper==11350)
     end
     for i=0,49 do
@@ -76,7 +95,7 @@ return function()
         assert(v.stock.golden_star==1 and v.stock.sticker==4 and v.stock.paper==base.stock.paper+2)
         local count=0
         for _ in v.items do count+=1 end
-        assert(count==23 and v.items.toybox_cursed_plush and v.items.toybox_wind_up_rex and v.items.toybox_snap_attack)
+        assert(count==24 and v.items.toybox_cursed_plush and v.items.toybox_wind_up_rex and v.items.toybox_snap_attack)
         send("premium","already_premium")
         send({kind="trialPass",mode="next",rev=v.rev-1},"stale_pass")
         send("wear")

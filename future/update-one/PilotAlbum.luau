@@ -24,48 +24,45 @@ local function button(parent,id,x,y,w,h,fn)
     b.Activated:Connect(fn)
     return b
 end
-local function paper(p,asset,w,h)
-    local shadow=image(p,"Shadow",asset,1,4,w,h)
-    shadow.ImageColor3=Color3.fromRGB(54,27,14)
-    shadow.ImageTransparency=.79
-    return image(p,"Paper",asset,0,0,w,h)
-end
 local function description(state)
     local p=Card.pilot(player.UserId,player.DisplayName,state.level,state.prestige)
     p.choice=state.album
     return p
 end
 
-local photos={
-    {"ProfileWithAwards.png","My profile",245,138,8,7,1920,1079},
-    {"fold-cam-real-fold.jpg","Fold cam",325,123,52,5,1920,726},
-    {"winners-laptop-shot.jpg","Podium",286,114,55,11,1568,624},
-}
-local function preview(p,mode,pilot,back)
-    local photo=photos[mode]
-    local w,h=photo[7],photo[8]
-    local scene=frame(p,"Preview",(1920-w)/2,(1070-h)/2,w,h)
-    image(scene,"Example",path..photo[1],0,0,w,h)
-    if mode==2 then
-        Card.draw(scene,pilot,781,594,358,60,true)
-    else
-        for i,x in {783,215,1352} do
-            local content=i==1 and pilot or Card.pilot("sample"..i,i==2 and "SkyScout" or "SkyJam",12+i*5,0)
-            local panel=frame(scene,"PreviewPlate"..i,x-167,524,334,98)
-            Instance.new("UIScale",panel).Scale=334/458
-            Card.plate(panel,content,({"1st","2nd","3rd"})[i],({82,60,54})[i],
-                Art.mainmenu.strip[({"yellow","blue","red"})[i]],458)
-        end
-    end
-    local b=button(p,"AlbumBack",777,932,366,94,back)
-    paper(b,Art.mainmenu.strip.yellow,366,94)
-    ink(b,"Back","Back to album",36,9,294,75,57)
+local Scenes=require(script.Parent.PilotScenes)
+local Tween=game:GetService("TweenService")
+local function sheet(p,kind,w,h)
+    return Card.paper(p,"Paper",kind,0,0,w,h)
+end
+local function action(p,id,text,x,y,w,h,callback)
+    local bt=button(p,id,x,y,w,h,callback)
+    sheet(bt,"strip",w,h)
+    ink(bt,"Caption",text,10,4,w-20,h-8,h*.74,blue)
+    return bt
+end
+local function flip(page,direction)
+    if game:GetService("GuiService").ReducedMotionEnabled then return end
+    local pageX=direction==1 and 1746 or 1016
+    local leaf=frame(page,"Leaf",pageX,149,730,743)
+    leaf.ZIndex=8
+    leaf.ClipsDescendants=true
+    leaf.AnchorPoint=Vector2.new(direction==1 and 1 or 0,0)
+    local paper=Card.paper(leaf,"Turn","mount",0,0,730,743)
+    paper.ImageColor3=Color3.fromRGB(255,247,227)
+    local gradient=Instance.new("UIGradient")
+    gradient.Color=ColorSequence.new(Color3.new(.74,.65,.54),Color3.new(1,1,1))
+    gradient.Rotation=direction==1 and 0 or 180
+    gradient.Parent=paper
+    Tween:Create(leaf,TweenInfo.new(.24,Enum.EasingStyle.Quad,Enum.EasingDirection.InOut),
+        {Size=UDim2.fromOffset(0,743)}):Play()
+    task.delay(.26,function() leaf:Destroy() end)
 end
 
 function Album.new(cover,request,change)
     local first={1,1}
     local tab=1
-    local view,content,state,mode
+    local view,content,state,mode,scenes,dispose,tryCard,tryStamp
     local busy,held,suppress,lastWheel=false,nil,0,0
     local background=image(cover,"AlbumDesk",path.."Desk.png",0,0,1,1)
     background.Position=UDim2.fromScale(.5,.5)
@@ -78,6 +75,8 @@ function Album.new(cover,request,change)
     end
     local function close()
         background.Visible=false
+        if dispose then dispose() dispose=nil end
+        tryCard,tryStamp=nil,nil
         held,mode,view=nil,nil,nil
     end
     local function layout()
@@ -95,12 +94,33 @@ function Album.new(cover,request,change)
         local target=math.clamp(current+dir,1,pages)
         if target==current then return end
         first[tab]=(target-1)*per+1
-        draw()
+        draw(nil,dir)
     end
-    local function choose(a,b)
+    local function selected()
+        local a,b=Book.indices(state.album)
+        return tryCard or a,tryStamp or b
+    end
+    local function pilot()
+        local p=description(state)
+        local a,b=selected()
+        p.choice=Book.cards[a].key..":"..(b==0 and "none" or Book.stamps[b].key)
+        return p
+    end
+    local function choose(i)
         if busy or not active() or os.clock()<suppress then return end
+        if i==0 and tryStamp then tryStamp=nil draw() return end
+        local choosing=if i==0 then 2 else tab
+        local item=(choosing==1 and Book.cards or Book.stamps)[i]
+        if i>0 then first[choosing]=i end
+        if item and not state.albumOwned[item.id] then
+            if choosing==1 then tryCard=i else tryStamp=i end
+            draw()
+            return
+        end
+        local a,b=Book.indices(state.album)
+        if choosing==1 then a=i tryCard=nil else b=i tryStamp=nil end
         local value=Book.cards[a].key..":"..(b==0 and "none" or Book.stamps[b].key)
-        if value==state.album then return end
+        if value==state.album then draw() return end
         busy=true
         local currentView=view
         local ok,response=pcall(request,"album",state.rev,value)
@@ -108,70 +128,101 @@ function Album.new(cover,request,change)
         if currentView~=view or not active() then return end
         if ok and response and response.album then state=response end
         if state.album==value then
-            if tab==1 then first[1]=a elseif b>0 then first[2]=b end
             draw()
         else
             draw("Switch to your level account to equip.")
         end
     end
     local function left(a,b,message)
-        local title=frame(content,"Heading",224,120,647,121)
-        title.Rotation=-2
-        paper(title,Art.mainmenu.cardWhite,647,121)
-        ink(title,"Heading","Pilot album",113,3,421,111,102,blue)
-        for _,x in {26,535} do
-            image(title,"Star",path.."gold-star.png",x,19,86,82,x==26 and -14 or 14)
+        action(content,"Back","< Back",188,156,179,80,function() change(1) end)
+        local title=frame(content,"Heading",392,124,481,138)
+        title.Rotation=-1
+        sheet(title,"ticket",481,138)
+        ink(title,"Heading","Pilot album",87,23,307,85,75,blue)
+        for _,x in {37,392} do
+            image(title,"Star",path.."gold-star.png",x,40,52,51,x==37 and -14 or 14)
         end
-        Card.draw(content,description(state),186,292,695,186,false).Rotation=-1
+        Card.draw(content,pilot(),187,278,690,181,false).Rotation=-1
         for i,titleText in {"Card","Stamp"} do
             local which=i==1 and a or b
             local model=(i==1 and Book.cards or Book.stamps)[which]
-            local row=frame(content,"Equipped"..titleText,208,522+(i-1)*100,670,89)
-            paper(row,Art.shop.itemSquare,670,89)
-            local link=button(row,"Find"..titleText,0,0,i==1 and 670 or 480,89,function()
+            local row=frame(content,"Equipped"..titleText,198,474+(i-1)*105,674,94)
+            sheet(row,"strip",674,94)
+            local link=button(row,"Find"..titleText,0,0,i==1 and 674 or 501,94,function()
                 tab=i
                 if which>0 then first[i]=which end
                 draw()
             end)
-            ink(link,"Type",titleText,21,8,135,73,53,blue).TextXAlignment=Enum.TextXAlignment.Left
-            ink(link,"Item",model and model.name or "No stamp",185,7,i==1 and 440 or 283,75,57).TextXAlignment=Enum.TextXAlignment.Left
+            ink(link,"Type",titleText,19,13,119,66,48,blue).TextXAlignment=Enum.TextXAlignment.Left
+            ink(link,"Item",model and model.name or "No stamp",159,4,333,49,47).TextXAlignment=Enum.TextXAlignment.Left
+            local origin="Choose a stamp"
+            local locked=model and not state.albumOwned[model.id]
+            if model then
+                origin=model.source
+                if model.goal then origin=origin.."  /  "..model.task end
+                if locked and model.pass then origin="Locked  /  "..origin end
+            end
+            ink(link,"Source",origin,159,49,i==1 and 494 or 340,38,31,locked and red or blue).TextXAlignment=Enum.TextXAlignment.Left
             if i==2 and b>0 then
-                local clear=button(row,"Remove",482,0,185,89,function() choose(a,0) end)
-                ink(clear,"Clear","Remove",5,7,175,72,50,red)
+                local clear=button(row,"Remove",507,0,159,94,function() choose(0) end)
+                ink(clear,"Clear",tryStamp and "Undo" or "Remove",5,7,149,73,49,red)
             end
         end
-        ink(content,"PreviewIn",message or "Preview in",197,733,682,68,56,message and red or blue)
-        for i,photo in photos do
-            local btt=button(content,photo[2],211+(i-1)*227,818,205,158,function()
-                if i==1 then change(1) else mode=i draw() end
-            end)
-            btt.Rotation=({-2,1,-1})[i]
-            paper(btt,path.."tab-cream.png",205,158)
-            local ratio=1024/photo[7]
-            local shot=image(btt,"Photo",path..photo[1],14,16,177,79)
-            shot.ImageRectOffset=Vector2.new(photo[5]*photo[7]/photo[3],photo[6]*photo[8]/photo[4])*ratio
-            shot.ImageRectSize=Vector2.new(177*photo[7]/photo[3],79*photo[8]/photo[4])*ratio
-            image(btt,"Tape",path.."tape-label.png",40,-10,123,29,-3)
-            ink(btt,"Caption",photo[2],9,98,187,54,46)
-        end
-    end
-    local function right(a,b)
-        for i,name in {"Pilot cards","Stamps"} do
-            local bt=button(content,name,1035+(i-1)*368,89,350,105,function()
-                tab=i
+        if tryCard or tryStamp then
+            action(content,"ResetTry","Preview only   /   Show equipped",241,691,586,69,function()
+                tryCard,tryStamp=nil,nil
                 draw()
             end)
-            paper(bt,path..(tab==i and "tab-selected.png" or "tab.png"),350,105)
-            ink(bt,"Caption",name,34,10,282,90,65)
+        else
+            ink(content,"PreviewIn",message or "Preview in",190,682,682,72,56,message and red or blue)
         end
-        for _,y in {199,898} do
+        for i,name in {"Fold cam","Podium"} do
+            local btt=button(content,name,198+(i-1)*349,782,324,195,function() mode=i draw() end)
+            sheet(btt,"mount",324,195)
+            scenes[i].mount(btt,13,10,298,127,false)
+            ink(btt,"Caption",name,9,139,306,50,45)
+        end
+    end
+    local function preview()
+        local p=pilot()
+        local stage=frame(content,"Preview",140,77,1640,830)
+        stage.BackgroundColor3=Color3.fromRGB(255,244,212)
+        stage.BackgroundTransparency=0
+        scenes[mode].mount(stage,35,27,1570,777,true)
+        if mode==1 then
+            Card.draw(stage,p,505,630,630,138,true)
+        else
+            local panel=frame(stage,"Winner",515,581,610,200)
+            Instance.new("UIScale",panel).Scale=610/458
+            Card.plate(panel,p,"1st",nil,Art.mainmenu.strip.yellow,458)
+        end
+        local caption=(mode==1 and "Fold cam" or "Podium")..((tryCard or tryStamp) and "   /   Try on" or "   /   Preview")
+        local heading=frame(stage,"Scene",57,53,481,82)
+        sheet(heading,"strip",481,82)
+        ink(heading,"Mode",caption,18,5,445,72,50)
+        action(content,"AlbumBack","< Back to album",679,923,562,95,function() mode=nil draw() end)
+    end
+    local function right(a,b)
+        local ownA,ownB=Book.indices(state.album)
+        for i,name in {"Pilot cards","Stamps"} do
+            local bt=button(content,name,1035+(i-1)*368,15,350,136,function()
+                if tab==i then return end
+                local direction=tab-i
+                tab=i
+                draw(nil,direction)
+            end)
+            image(bt,"Tab",path..(tab==i and "tab-selected.png" or "tab.png"),0,0,350,136)
+            ink(bt,"Caption",name,34,13,282,80,62)
+        end
+        image(content,"Right",path.."binder-right.png",960,88,863,964)
+        for _,y in {898} do
             local divider=frame(content,"Rule",1026,y,732,3)
             divider.BackgroundTransparency=.76
             divider.BackgroundColor3=Color3.fromRGB(113,68,33)
         end
-        local grid=frame(content,"Collection",1022,212,742,680)
+        local grid=frame(content,"Collection",1022,149,742,743)
         local list,cols,per,current,pages,from,to=layout()
-        local dx,dy=742/cols,680/(per/cols)
+        local dx,dy=742/cols,743/(per/cols)
         local w,h=math.floor(dx-19),math.floor(dy-16)
         local cards=tab==1
         for i=from,to do
@@ -179,16 +230,18 @@ function Album.new(cover,request,change)
             local slot=i-from
             local selected=i==(cards and a or b)
             local tile=button(grid,"Choice"..i,(slot%cols)*dx+10,math.floor(slot/cols)*dy+8,w,h,function()
-                choose(cards and i or a,cards and b or i)
+                choose(i)
             end)
-            tile:SetAttribute("Equipped",selected)
+            local locked=not state.albumOwned[item.id]
+            tile:SetAttribute("Equipped",i==(cards and ownA or ownB))
+            tile:SetAttribute("Locked",locked)
             if cards or selected then
-                local base=paper(tile,Art.shop.itemSquare,w,h)
+                local base=sheet(tile,"mount",w,h)
                 if selected then
                     base.ImageColor3=Color3.fromRGB(255,239,170)
                     local edge=frame(tile,"Edge",4,4,w-8,h-8)
                     local stroke=Instance.new("UIStroke")
-                    stroke.Color,stroke.Thickness,stroke.Parent=green,3,edge
+                    stroke.Color,stroke.Thickness,stroke.Parent=locked and blue or green,3,edge
                     Instance.new("UICorner",edge).CornerRadius=UDim.new(0,10)
                 end
             end
@@ -197,7 +250,12 @@ function Album.new(cover,request,change)
             Card.sprite(tile,"Collectible",item,(w-width)/2,(h-height-48)/2,width,height)
             local adjust=cards and selected and 16 or 0
             ink(tile,"Caption",item.name,7,h-(per==6 and 69 or 56),w-14-adjust*2,52,per==6 and 48 or 44)
-            if selected then
+            if locked then
+                local badge=frame(tile,"Source",w-83,7,77,37)
+                local label=sheet(badge,"strip",77,37)
+                label.ImageColor3=item.pass and Color3.fromRGB(255,223,121) or Color3.fromRGB(159,225,255)
+                ink(badge,"How",item.pass and "Pass" or "Goal",3,1,71,35,30,blue)
+            elseif selected then
                 local tick=frame(tile,"Selected",w-43,cards and h-43 or 10,34,34)
                 tick.BackgroundColor3,tick.BackgroundTransparency=green,0
                 Instance.new("UICorner",tick).CornerRadius=UDim.new(.5,0)
@@ -213,7 +271,7 @@ function Album.new(cover,request,change)
             local prev=direction<0
             local enabled=if prev then current>1 else current<pages
             local bt=button(content,prev and "Prev" or "Next",prev and 1034 or 1531,912,217,81,function() turn(direction) end)
-            local base=paper(bt,Art.mainmenu.cardWhite,217,81)
+            local base=sheet(bt,"strip",217,81)
             local words=ink(bt,"Caption",prev and "<  Prev" or "Next  >",10,6,197,69,54)
             if not enabled then
                 bt.Selectable=false
@@ -225,18 +283,19 @@ function Album.new(cover,request,change)
         ink(content,"Page","Page "..current.." of "..pages,1255,903,274,58,51,blue)
         ink(content,"Range",from.." to "..to.." of "..#list,1255,956,274,44,39)
     end
-    function draw(message)
+    function draw(message,direction)
+        for _,scene in scenes do scene.view.Parent=nil end
         if content then content:Destroy() end
         content=frame(view,"PilotAlbum",0,0,1920,1080)
         if mode then
-            preview(content,mode,description(state),function() mode=nil draw() end)
+            preview()
             return
         end
-        image(content,"Left",path.."binder-left.png",97,29,863,1022)
-        image(content,"Right",path.."binder-right.png",960,29,863,1022)
-        local a,b=Book.indices(state.album)
+        image(content,"Left",path.."binder-left.png",97,88,863,964)
+        local a,b=selected()
         left(a,b,message)
         right(a,b)
+        if direction then flip(content,direction) end
     end
     local function inside(point)
         if not active() or mode then return false end
@@ -278,6 +337,8 @@ function Album.new(cover,request,change)
         if active() then draw() end
     end)
     local function open(parent,s,which)
+        if dispose then dispose() end
+        scenes,dispose=Scenes.new(s)
         view,state,mode=parent,s,nil
         if which then tab=which end
         background.Visible=true

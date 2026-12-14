@@ -5,6 +5,8 @@ local function add(list,key,name,file,x,y,w,h)
     table.insert(list,item)
 end
 local C,T=Collection.cards,Collection.stamps
+add(C,"graph","Blue Grid","Paper",31,61,596,293)
+add(C,"ruled","Mint Lines","Paper",632,61,593,293)
 add(C,"train","All Aboard","Toybox",12,10,1228,312)
 add(C,"blocks","Block Town","Toybox",12,327,1228,305)
 add(C,"plush","Cursed Plush","Toybox",12,636,1228,295)
@@ -23,6 +25,67 @@ for i,pair in {
     add(C,pair[1],pair[2],"CardsAtlas",i%2==1 and 15 or 728,cr[1],706,cr[2]-cr[1])
     add(T,pair[1],pair[3],"StampsAtlas",8+360*((i-1)%4),sr[1],351,sr[2]-sr[1])
 end
+-- Ownership follows permanent earned keys. Equipping a title or opening a page
+-- does not spend it or confer a second entitlement.
+local Awards=require(script.Parent.Achievements)
+local goals={}
+for _,row in Awards.rows do goals[row.id]=row end
+local sources={
+    card={graph=true,ruled=true,train="pass",blocks="pass",plush="pass",dino="pass",
+        rocket="wings",duck="landing",race="regular",boat="bell",planet="podium",bee="box",
+        bloom="gift",ufo="collector",lava="folds",arcade="homework",plane="chart"},
+    stamp={plane=true,duck=true,race=true,boat=true,bee=true,brick="pass",claw="pass",bear="pass",
+        dino="regular",planet="gift",bloom="landing",ufo="homework",lava="podium",arcade="folds",rocket="wings"}
+}
+local passRows={}
+for i,pair in require(script.Parent.PassCatalogue).rows do
+    for track,item in pair do
+        if item.kind=="look" then passRows[item.id]=(track==1 and "Free" or "Premium").." Stage "..i end
+    end
+end
+local function prepare(list,kind)
+    for _,item in list do
+        local source=assert(sources[kind][item.key])
+        item.id="album_"..kind.."_"..item.key
+        if source==true then
+            item.source="Starter"
+        elseif source=="pass" then
+            item.pass=true
+            item.source=passRows[item.id] or "Future Flight Pass"
+        else
+            local goal=assert(goals[source])
+            item.goal=source
+            item.source=goal.title
+            item.task=goal.task
+        end
+    end
+end
+prepare(C,"card")
+prepare(T,"stamp")
+-- Keep the starter set together at the front.
+local function starterOrder(list)
+    local order={}
+    for i,item in list do order[item]=i+(item.source=="Starter" and 0 or #list) end
+    table.sort(list,function(a,b) return order[a]<order[b] end)
+end
+starterOrder(T)
+function Collection.owns(p,item)
+    if item.source=="Starter" then return true end
+    local ext=p.extensions or {}
+    if item.goal then
+        return ext.awards~=nil and ext.awards.earned[item.goal]==true
+    end
+    return ext.flightPass~=nil and ext.flightPass.items[item.id]==true
+end
+function Collection.owned(p)
+    local owned={}
+    for _,list in {C,T} do
+        for _,item in list do
+            if Collection.owns(p,item) then owned[item.id]=true end
+        end
+    end
+    return owned
+end
 local function find(list,key)
     for i,item in list do if item.key==key then return i end end
 end
@@ -32,13 +95,17 @@ function Collection.indices(value)
     local a,b=find(C,card),if stamp=="none" then 0 else find(T,stamp)
     if a and b then return a,b end
 end
+local function permitted(p,a,b)
+    return a and Collection.owns(p,C[a]) and (b==0 or Collection.owns(p,T[b]))
+end
 function Collection.current(p)
     local value=p.extensions and p.extensions.pilotAlbum
-    return if Collection.indices(value) then value else "train:claw"
+    return if permitted(p,Collection.indices(value)) then value else "graph:plane"
 end
--- All 30 are loaned to the temporary Studio pilot. No entitlement in the shop.
 function Collection.apply(p,value)
-    if not Collection.indices(value) then return nil,"invalid_album" end
+    local a,b=Collection.indices(value)
+    if not a then return nil,"invalid_album" end
+    if not permitted(p,a,b) then return nil,"locked_album" end
     p.extensions=p.extensions or {}
     p.extensions.pilotAlbum=value
     return {type="AlbumChanged"}

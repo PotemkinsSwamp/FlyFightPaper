@@ -49,9 +49,10 @@ then (the badges elsewhere are unaffected). Alan's first look (2026-11-30, [play
 | `src/client/WinnersCutscene.luau` | The badge before each winner's name on the plates |
 | `src/client/UnlockMoment.luau` | "RANK UP!" level-up note |
 | `tests/unit/Ranks.spec.luau` | Rank per level, next rank, bot spans, stars |
-| `future/update-one/PilotCollection.luau` | Sample catalogue, source rectangles, trial selection validation and page boundaries. |
+| `future/update-one/PilotCollection.luau` | Starter, achievement and pass ownership, source rectangles, trial selection validation and page boundaries. |
 | `future/update-one/PilotCard.luau` | Compose rank, name, optional title, backing and stamp for each use. |
 | `future/update-one/PilotAlbum.luau` | Profile entry, browsing, preview, remove and equip on the temporary account. |
+| `future/update-one/PilotScenes.luau` | Render the selected aircraft and the player avatar in the two interactive WorldModels. |
 | `future/update-one/flight_album.py` and `future/update-one/album_cache.ps1` | Local place integration and Studio texture cache. |
 | `future/update-one/AlbumChecks.luau` | Server checks on disposable memory records, excluded from the export. |
 

@@ -2,7 +2,7 @@
 
 ## Decision
 
-**Later scope decision, 13 December.** Desk and hangar customization and launch effects belong to [Update 2](../../future/update-two/README.md). Every seasonal trail needs a matching skin. Give everyone an additional title every ten stages, with progressively more impressive styling and names. Titles never occupy normal prize cells. Avoid adding more emotes to fill gaps. The [proposed swaps](../../future/update-one/TOYBOX-PROPOSAL.md) await Alan. The current Studio trial predates these rules.
+**Later scope decision, 13 December.** Desk and hangar customization and launch effects belong to [Update 2](../../future/update-two/README.md). Every seasonal trail needs a matching skin. Give everyone an additional title every ten stages, with progressively more impressive styling and names. Titles never occupy normal prize cells. Avoid adding more emotes to fill gaps. Only the [seven album swaps](../../future/update-one/TOYBOX-PROPOSAL.md) are approved for the local trial. Keep every other cell unchanged for this pass. The title formerly occupying Free 1 is now a bonus at 10 in the trial. The other titles and remaining replacements are pending.
 Alan wants separate seasonal stages. Pilot level does not gate pass rewards. Reduce the number of skins and leave room for other rewards. The last free stage awards a Mythical and the last Premium stage adds a Secret skin. A matching trail may be on Premium when the skin is free.
 
 Alan chose six weeks of play and one week off. The pass closes at the end of day 42. The break covers days 43 through 49 and the next season starts on day 50. Someone playing an hour on five days each week should have to work toward the finale well beyond the earlier day 16 estimate.

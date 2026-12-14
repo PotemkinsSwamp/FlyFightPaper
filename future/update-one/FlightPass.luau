@@ -66,6 +66,7 @@ end
 local function settle(p,s)
     while s.stage<50 and s.xp>=Pass.threshold[s.stage+1] do s.stage+=1 end
     pay(p,s,1,s.free+1,s.stage)
+    if s.stage>=Pass.bonusStage then s.items.pass_ace=true end
     s.free=s.stage
     if s.premium then
         pay(p,s,2,s.paid+1,s.stage)
@@ -118,7 +119,7 @@ function Pass.apply(p,op,now)
         if not s.items.pass_ace then return nil,"title_locked" end
         local equipped,why=require(script.Parent.Achievements).equip(p,title)
         if not equipped then return nil,why end
-        s.last=mode=="wear" and Pass.rows[1][1].name.." equipped" or "Title removed"
+        s.last=mode=="wear" and Pass.bonusTitle.." equipped" or "Title removed"
     elseif d<1 or d>42 then return nil,"season_closed"
     elseif mode=="premium" then
         if s.premium then return nil,"already_premium" end
