@@ -852,6 +852,12 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   players see the pack. Re-make the missing ones slowly (new SurfaceAppearance, 10 every 25 s). Scripts can't read
   `TexturePack`, but `SerializationService:SerializeInstancesAsync` of the SurfaceAppearance shows it
   ("TexturePack" then the id), so packs can be checked and collected without saving the place.
+- **A cloned SurfaceAppearance keeps its old texture pack (2026-12-13, rug carpet).** Clone + new NormalMap drew the
+  old bump in Play, and Studio's pack re-make hit HTTP 429 even at 10 every 25 s. Make a fresh one
+  (`Instance.new("SurfaceAppearance")`, copy ColorMap/NormalMap/RoughnessMap/MetalnessMap/AlphaMode/Color), 5 every
+  30 s, then check every pack with `SerializationService` before a save.
+- **Game scripts can't set `Lighting.LightingStyle` (2026-12-13).** It needs PluginOrOpenCloud: Studio MCP commands
+  can (plugin rights), a client script errors. The style lives in the place; scripts change the numbers.
 - **Skin looks' packs live only in the place (2026-11-30).** All 1,771 `SkinLooks` carry packs Studio made, but
   `tools/art/skin_looks.py` writes none, so a place rebuilt from `default.project.json` (or a re-made skin-looks file)
   starts without them and Studio asks for ~1,800 packs at once (429s). Collect them first (the check above) or re-make slowly.
