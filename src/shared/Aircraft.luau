@@ -255,9 +255,13 @@ function Aircraft.build(model,loadout,catalog,preview)
  return true
 end
 -- Guns on the wings are angled to meet `distance` studs ahead of the plane, like a real fighter's guns,
--- so both streams cross the aim point instead of flying past either side of it.
+-- so both streams cross the aim point instead of flying past either side of it. Never nearer than CONVERGE_MIN, the
+-- server's own floor for the range it is sent (CombatService): the guns sit about 3 studs ahead of the plane's middle,
+-- so a target closer than that (a plane on top of yours at a wall) put the drawn shots' meeting point behind them and
+-- both streams flew backward past the tail on the shooter's screen (Alan's clip, 2026-12-14).
+local CONVERGE_MIN=20
 function Aircraft.converge(body,position,direction,distance)
- return (body.Position+direction*distance-position).Unit
+ return (body.Position+direction*math.max(distance,CONVERGE_MIN)-position).Unit
 end
 -- Projectiles are drawn from their ammo model (erasers 2.5x so they read as missiles); hits use the same box.
 -- The newer weapons keep the hit box they were tested and balanced with (Alan 2026-11-07); their own models only change

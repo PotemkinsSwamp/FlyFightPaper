@@ -135,7 +135,9 @@ at service completion, and reused mounts retain any later prior readyAt. A real 
 with spawn rules. Do not use ordinary repair/refold to reset projectile counts.
 
 A player's guns meet at the range of the target they're aiming at (the client sends it with the aim; the server clamps
-it to 20-3000 studs); with no target, at the weapon's full reach, so the streams never cross on the way (Alan
+it to 20-3000 studs, and `Aircraft.converge` keeps the 20-stud floor for the shots drawn on the shooter's screen too:
+without it a target on top of your plane, at a wall, drew both streams backward past the tail, Alan's clip 2026-12-14);
+with no target, at the weapon's full reach, so the streams never cross on the way (Alan
 2026-11-06: an X past 150 studs); a bot's at its lead point (2026-11-08; until then bots kept
 `combat.gun_convergence_studs`, 150, which is now only the fallback). Fixed at 150, the two
 wing guns crossed and flew past either side of a plane seen from behind at 300 studs even with the dot red on the

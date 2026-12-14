@@ -22,6 +22,14 @@ function Spec.run()
 		service:attach(p)
 		return service,p,model
 	end
+	test("wing guns always shoot forward, even at a target on top of the plane",function()
+		local Aircraft=require(Root.Shared.Aircraft)
+		local body={Position=Vector3.zero}
+		local muzzle=Vector3.new(-1.94,0.1,-3.2) -- a plain plane's left gun, facing -Z
+		for _,range in {0,1,3,150} do
+			assert(Aircraft.converge(body,muzzle,Vector3.new(0,0,-1),range).Z<-0.5,"range "..range.." shot backward")
+		end
+	end)
 	test("trigger groups follow the lowest filled mount and repeat by weapon type",function()
 		for _,ids in ipairs({{"paperclip",false,"rubber","paperclip"},{false,"eraser","pellet","eraser"}}) do
 			local loadout={weapon_mounts=ids};local before=table.clone(ids)
