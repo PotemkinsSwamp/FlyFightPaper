@@ -8,8 +8,9 @@
   the Hangar, you'll see the Hangar."
 
 - After his own Play run of the build: "this new setting menu works great" (approved). He saw one fault: on a PC
-  the Boost key's plate showed "Boost", not Shift, until he clicked it and pressed Shift (not reproduced yet: a fresh
-  Studio profile showed Shift; being looked into).
+  the Boost key's plate showed "Boost", not Shift, until he clicked it and pressed Shift. Found and fixed the same day:
+  on a touch screen every text gets phone words ("Shift" becomes "BOOST"), and nothing turned them back when the mouse
+  took over again (Studio's Device Simulator was on a phone); now they turn back ([menus and HUD](../systems/menus-and-hud.md)).
 
 ## Why
 The binder reads as a real object at a glance and looks nothing like the lined-paper booklet he rejected; an overlay

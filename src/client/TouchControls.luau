@@ -249,14 +249,14 @@ function Touch.start(getPlane)
 	end
 
 	function releaseAll()
-		stickTouch, Touch.stick, base.Visible = nil, Vector2.zero, false
+		stickTouch, Touch.stick, base.Visible, Touch.steering = nil, Vector2.zero, false, false
 		for _, entry in buttons do entry.release() end
 	end
 	Input.TouchStarted:Connect(function(touch, processed)
 		if processed or stickTouch or not gui.Enabled or editing then return end
 		local at = Vector2.new(touch.Position.X, touch.Position.Y)
 		if at.X > workspace.CurrentCamera.ViewportSize.X * 0.5 then return end
-		stickTouch, stickFrom = touch, at
+		stickTouch, stickFrom, Touch.steering = touch, at, true -- (steering: a thumb on the stick, pushed or not: the aim guide)
 		base.Position, base.Visible = UDim2.fromOffset(at.X, at.Y), true
 		knob.Position = UDim2.fromScale(0.5, 0.5)
 	end)
@@ -270,7 +270,7 @@ function Touch.start(getPlane)
 		Touch.stick = push > 0.08 and offset.Unit * push ^ Config.touch_stick_curve or Vector2.zero
 	end)
 	Input.TouchEnded:Connect(function(touch)
-		if touch == stickTouch then stickTouch, Touch.stick, base.Visible = nil, Vector2.zero, false end
+		if touch == stickTouch then stickTouch, Touch.stick, base.Visible, Touch.steering = nil, Vector2.zero, false, false end
 		for _, entry in buttons do if entry.touch == touch then entry.release() end end
 	end)
 

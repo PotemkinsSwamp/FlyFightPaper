@@ -33,6 +33,9 @@ function Controller.start(plane)
 	-- A scrape's wobble: when it started and which way the plane rolls.
 	local wobbleAt, wobbleSide = -math.huge, 0
 	local slowSince = nil -- when the touch aim came within the slowdown cone of an enemy's lead (AimHelp)
+	-- The phone aim guide (AimHelp.guide): the plane it guides onto, its ring's direction last frame, when the ring came
+	-- in reach, and until when it stays off after the thumb pushed away.
+	local guided, ringWas, guideSince, guideOffUntil = nil, nil, nil, 0
 	-- Brake and speed matching: the share of cruise speed flown (eased), the brake as last sent, the plane followed.
 	local share, brakeSent, match = 1, false, {}
 	local planes = workspace:WaitForChild("Planes")
@@ -83,7 +86,9 @@ function Controller.start(plane)
 	local focusGained = Input.WindowFocused:Connect(function() focused = true end)
 	local connection = RunService.PreSimulation:Connect(function(dt)
 		if not plane.Parent or plane:GetAttribute("State") ~= "FLYING" then
-			wasFlying, state.aim, state.aimUp = false, nil, nil
+			-- The Range's aim point too (Alan 2026-11-09: left set, the Range note stayed on the main menu and the match
+			-- strip hid at the desk).
+			wasFlying, state.aim, state.aimUp, state.aimPoint = false, nil, nil, nil
 			lockMouse(false)
 			return
 		end
@@ -112,7 +117,10 @@ function Controller.start(plane)
 			-- Phones: the steering stick turns the aim at up to touch_stick_deg_per_s, the same way a mouse move does,
 			-- a little slower while the aim passes over an enemy's lead ring (AimHelp.slowdown) so small thumb moves can
 			-- settle on it. Only the aim slows: the plane itself turns as fast as ever.
-			local stick = Touch.stick * math.rad(Config.touch_stick_deg_per_s) * dt * (Root:GetAttribute("Sensitivity") or 1)
+			-- Studio: the DevStick attribute (a Vector2) is a thumb on the stick, for Claude's Play checks of the aim help.
+			local thumb, steering = Touch.stick, Touch.steering
+			if RunService:IsStudio() and typeof(Root:GetAttribute("DevStick")) == "Vector2" then thumb, steering = Root:GetAttribute("DevStick"), true end
+			local stick = thumb * math.rad(Config.touch_stick_deg_per_s) * dt * (Root:GetAttribute("Sensitivity") or 1)
 			if stick.Magnitude > 0 and state.leadPoint then
 				local toLead = (state.leadPoint - workspace.CurrentCamera.CFrame.Position).Unit
 				local function off(frame) return math.deg(math.acos(math.clamp(frame.LookVector:Dot(toLead), -1, 1))) end
@@ -120,11 +128,35 @@ function Controller.start(plane)
 				slowSince = angle < Gameplay.combat.touch_slowdown_cone_deg and (slowSince or os.clock()) or nil
 				local away = off(aimFrame * CFrame.Angles(-stick.Y, -stick.X, 0)) > angle
 				stick *= AimHelp.slowdown(Gameplay.combat, angle, slowSince and os.clock() - slowSince or 0, away)
+				-- A hard push away is a pilot leaving: the guide lets go. (A thumb a little late on a weaving plane also points
+				-- away for a moment; counting that kept the guide off most of the time in the chase test.)
+				if away and thumb.Magnitude >= Gameplay.combat.touch_guide_release_push then guideOffUntil = os.clock() + Gameplay.combat.touch_guide_release_s end
 			else
 				slowSince = nil
 			end
 			delta += stick
 			if delta.Magnitude > 0 then aimFrame = aimFrame * CFrame.Angles(-delta.Y, -delta.X, 0); lastSteer = os.clock() end
+			-- The aim guide: thumb on the stick (pushed or held still) and not pushing away; phones, chasing a plane.
+			local eye = workspace.CurrentCamera.CFrame.Position
+			local ring = state.leadPoint and (state.leadPoint - eye).Unit
+			if state.target ~= guided then guided, ringWas = state.target, nil end -- a new plane: its ring didn't sweep
+			if ring and steering and Touch.active() and Root:GetAttribute("AimGuide") ~= false and not plane:GetAttribute("Pinned") then
+				local look = aimFrame.LookVector
+				local gap = math.acos(math.clamp(look:Dot(ring), -1, 1))
+				guideSince = math.deg(gap) < Gameplay.combat.touch_guide_cone_deg and (guideSince or os.clock()) or nil
+				local strength = os.clock() < guideOffUntil and 0
+					or AimHelp.guide(Gameplay.combat, math.deg(gap), (state.leadPoint - body.Position).Magnitude, guideSince and os.clock() - guideSince or 0)
+				if strength > 0 then
+					local moved = ringWas and math.acos(math.clamp(ringWas:Dot(ring), -1, 1)) or 0
+					local follow, pull = AimHelp.guideTurns(Gameplay.combat, moved, gap, dt)
+					local sweep, toward = ringWas and ringWas:Cross(ring), look:Cross(ring)
+					if follow > 0 and sweep.Magnitude > 1e-6 then aimFrame = CFrame.fromAxisAngle(sweep.Unit, follow * strength) * aimFrame end
+					if pull > 0 and toward.Magnitude > 1e-6 then aimFrame = CFrame.fromAxisAngle(toward.Unit, pull * strength) * aimFrame end
+				end
+			else
+				guideSince = nil
+			end
+			ringWas = ring
 		end
 		if state.aimOverride then setAim(state.aimOverride(body)); lastSteer = os.clock() end
 		local pinned = plane:GetAttribute("Pinned")
@@ -234,7 +266,7 @@ function Controller.start(plane)
 		focusLost:Disconnect()
 		focusGained:Disconnect()
 		lockMouse(false)
-		state.aim, state.aimUp = nil, nil
+		state.aim, state.aimUp, state.aimPoint = nil, nil, nil
 	end
 end
 return Controller

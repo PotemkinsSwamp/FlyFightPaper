@@ -26,4 +26,24 @@ function AimHelp.slowdown(combat, angle, inside, away)
 	return 1 - (1 - combat.touch_slowdown_scale) * ease
 end
 
+-- The phone aim guide (Alan 2026-12-14, docs/plan/PHONE-AIM-GUIDE-PLAN.md): while the thumb steers toward the plane
+-- being chased, the aim follows its lead ring and drifts onto it; never a lock. How strong it is (0-1) with the aim
+-- `angle` degrees off the ring at `range` studs, `inside` seconds after the ring came in reach: full near the ring,
+-- fading to nothing at the cone's edge, eased in so it never snaps.
+function AimHelp.guide(combat, angle, range, inside)
+	local full, edge = combat.touch_guide_full_deg, combat.touch_guide_cone_deg
+	if angle >= edge or range > combat.touch_assist_max_range_studs then return 0 end
+	local fade = angle <= full and 1 or 1 - (angle - full) / (edge - full)
+	return fade * math.clamp(inside / combat.touch_guide_ease_in_s, 0, 1)
+end
+
+-- This frame's guide turns (radians), at full strength. `moved`: how far the ring swept across the view since the last
+-- frame; `gap`: the aim's distance from it now. Follow takes its share of the sweep, pull closes part of the gap; each
+-- has a top speed, together half the thumb's, so a deliberate turn always wins.
+function AimHelp.guideTurns(combat, moved, gap, dt)
+	local follow = math.min(moved * combat.touch_guide_follow, math.rad(combat.touch_guide_follow_max_deg_s) * dt)
+	local pull = math.min(gap * combat.touch_guide_pull_per_s * dt, math.rad(combat.touch_guide_pull_max_deg_s) * dt, gap)
+	return follow, pull
+end
+
 return AimHelp

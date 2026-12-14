@@ -263,6 +263,17 @@ fake-pilot test there, not yet tried on a phone):** a wider gun assist that fade
 (`touch_slowdown_scale` 0.65 within `touch_slowdown_cone_deg` 8, easing in over `touch_slowdown_ease_in_s` 0.25) while
 the stick sweeps it over an enemy's ring, unless the stick is leaving it. The plane itself always turns at full speed.
 The nose dot turns yellow (and the ring fills faintly) when the shots land only thanks to that help.
+**Phone aim guide (Alan's OK 2026-12-14, [plan](../plan/PHONE-AIM-GUIDE-PLAN.md); built, not yet tried on a phone):**
+while a thumb is on the stick (`Touch.steering`, pushed or still), the aim follows the target's lead ring
+(`touch_guide_follow` 0.7 of its sweep, at most `touch_guide_follow_max_deg_s` 40) and drifts onto it
+(`touch_guide_pull_per_s` 2.5 of the gap, at most `touch_guide_pull_max_deg_s` 15): full inside
+`touch_guide_full_deg` 4, none past `touch_guide_cone_deg` 10 or 800 studs, eased in over 0.3 s. A hard push away
+(`touch_guide_release_push`, 75% of the stick) lets go for `touch_guide_release_s` 0.5 s: counting every push away kept
+it off most of the time, because a thumb a little late on a weaving plane points away for a moment. Settings > Controls
+"Aim guide" (phones, on by default). Chase test in `AimHelp.spec`: on the plane 20% thumb, 36% thumb + guide, 33% mouse.
+In Play (still thumb after locking on): on the plane 41-52% of 4 s and lost after 2.1-3.8 s, against 13% and 1.4 s
+without; a full push away escapes in 0.11 s against 0.10 s. Studio's `DevStick` attribute (a Vector2) is a thumb on the
+stick for these checks.
 **Phone auto-fire (Alan 2026-10-28, built 2026-10-29):** on a touch screen FIRE (weapon 1) shoots by itself while its
 ring is red or yellow (the shots land), on by default, with an Auto-fire switch in Settings (touch screens only;
 `settings.autoFire`, missing = on). The 2 weapon stays hold-to-use. `FlightHUD` sets `onTarget`, `CombatController` fires.

@@ -1,6 +1,6 @@
 # Phone aim guide: staying on a plane you are chasing
 
-How-it-works note for Alan's OK before any code (2026-12-14). His ask, in the
+How-it-works note for Alan's OK before any code (2026-12-14). **Approved and built the same day** (what changed while building: [menus and HUD](../systems/menus-and-hud.md)). His ask, in the
 [decision note](../decisions/2026-12-14-phone-writing-loading-then-aim-assist.md): like Wings Fight's, "a strong guide"
 that keeps you on a plane while you are trying to follow it and lets go when you aren't; never a lock-on.
 
