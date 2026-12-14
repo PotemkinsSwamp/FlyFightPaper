@@ -1,5 +1,11 @@
 # Update 1 vault | pilot progress
 
+## Pilot album
+
+In either local combined FlightTest, open My profile and press Pilot album or the card itself. Pick a card and a stamp. Use the arrows, wheel or a swipe on the collection. Tap either equipped name to find it. Remove clears only the stamp. My profile returns to the live profile. Fold cam and Podium show layout previews. Choices stay on the mock pilot until Play ends. Use the level account. The loaned samples do not change shop ownership, achievements or pass rewards.
+
+With Studio running, run `./future/update-one/album_cache.ps1` from the vault checkout before the first Play and after Studio changes versions. The art lives under album and assets/ui. The script copies those files to a local content folder. Use -Clean only to retire the cache. See [the local checks](../../docs/playtests/2026-12-13-pilot-album.md).
+
 ## Flight Pass in the combined test
 
 The [Toybox replacement lineup](TOYBOX-PROPOSAL.md) is for review. Existing reward cards are unchanged. The colored fixtures and inspection keys have moved out of both Update 1 places.

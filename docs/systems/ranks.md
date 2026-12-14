@@ -1,5 +1,9 @@
 # Ranks
 
+## Update 1 vault
+
+The [pilot album](../decisions/2026-12-13-pilot-album.md) puts the earned rank on a custom card in the combined local FlightTests. It leaves the pilot's level, Prestige and title ownership alone. The [Studio check](../playtests/2026-12-13-pilot-album.md) covers the local scope.
+
 ## What the player sees
 A small cut-paper badge before every pilot's name, wherever a name shows (Alan 2026-11-30: "the ranks need to be
 everywhere there is a name"): over the planes, the kill feed, the report card rows and its "Top of the class" note,
@@ -45,6 +49,11 @@ then (the badges elsewhere are unaffected). Alan's first look (2026-11-30, [play
 | `src/client/WinnersCutscene.luau` | The badge before each winner's name on the plates |
 | `src/client/UnlockMoment.luau` | "RANK UP!" level-up note |
 | `tests/unit/Ranks.spec.luau` | Rank per level, next rank, bot spans, stars |
+| `future/update-one/PilotCollection.luau` | Sample catalogue, source rectangles, trial selection validation and page boundaries. |
+| `future/update-one/PilotCard.luau` | Compose rank, name, optional title, backing and stamp for each use. |
+| `future/update-one/PilotAlbum.luau` | Profile entry, browsing, preview, remove and equip on the temporary account. |
+| `future/update-one/flight_album.py` and `future/update-one/album_cache.ps1` | Local place integration and Studio texture cache. |
+| `future/update-one/AlbumChecks.luau` | Server checks on disposable memory records, excluded from the export. |
 
 ## Tuning numbers
 Bot level spans and the ace star share are in `Ranks.luau` (`BOT_LEVELS`, `botLevel`).

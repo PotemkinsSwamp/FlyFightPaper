@@ -147,6 +147,8 @@ patch(ui,'for _, gui in { layer, safe } do','''cover:GetPropertyChangedSignal("V
     for _, gui in { layer, safe } do''')
 from flight_pass import connect_pass
 connect_pass(HERE,module,patch,add,folder,client,boot)
+from flight_album import install as attach_album
+attach_album(HERE,folder,client,module,patch,add)
 # Keep the regular desk, throw and flight controls on both maps.
 assert not any(key(i) in ('DeskFit','DeskFitKit') for i in base.iter('Item'))
 assert all('deskFitReturn' not in (p.text or '') for p in base.iter('ProtectedString'))

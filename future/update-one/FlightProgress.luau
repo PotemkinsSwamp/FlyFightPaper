@@ -1,6 +1,7 @@
 -- Binds My profile to the flight server's existing Studio-only profile queue.
 local root=game.ReplicatedStorage.FlyFightPaper
 local rules=require(root.Trial.FlightEconomy)
+local Album=require(root.Trial.PilotCollection)
 local P=require(root.Trial.Progress)
 return function(profiles,rounds)
     assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio() and profiles.mock)
@@ -19,7 +20,9 @@ return function(profiles,rounds)
         if verb=="read" or expected~=s.rev or active[player] then return s end
         if verb=="cancel" then pending[player]=nil return false end
         if player:GetAttribute("DevAll") then return s end
-        if verb=="wear" then
+        if verb=="album" then
+            if not Album.indices(title) then return s end
+        elseif verb=="wear" then
             if typeof(title)~="string" or (title~="" and not s.awards.earned[title]) then return s end
         elseif player:GetAttribute("InMatch") then return s end
         if verb=="arm" or verb=="armEarly" then
@@ -32,11 +35,12 @@ return function(profiles,rounds)
         if verb=="hold" then
             if not hold or hold.rev~=expected or hold.rank~=s.prestige or os.clock()-hold.start<2
                 or os.clock()-hold.start>8 then return s end
-        elseif verb~="cap" and verb~="round" and verb~="wear" then return s end
+        elseif verb~="cap" and verb~="round" and verb~="wear" and verb~="album" then return s end
         active[player]=true
         local op={kind=verb=="wear" and "trialTitle" or "trialProgress",mode=verb,rev=s.rev,user=player.UserId,
             early=verb=="hold" and hold.early or false,rank=s.prestige}
         if verb=="wear" then op.title=title end
+        if verb=="album" then op.kind="trialAlbum" op.choice=title end
         local done,ok=false,false
         local queued=profiles:enqueue(player,op,nil,function(success)
             done,ok=true,success

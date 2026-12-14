@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-13 Pilot album and independent stamps](2026-12-13-pilot-album.md)
+
 - [2026-12-13 My Desk placement and launch effects](2026-12-13-desk-layout.md)
 
 - [2026-12-13 Toybox Takeover, Flight Pass stages and finale](2026-12-13-flight-pass.md)
