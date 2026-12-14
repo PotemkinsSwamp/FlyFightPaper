@@ -78,31 +78,41 @@ low through the town and its 20 holes, chase targets through gaps, turn on whoev
 make street runs when hurt, crash, and get torn into paper shreds when shot down ([bots](../systems/bots.md),
 [damage](../systems/damage-and-deaths.md)). Same planes, same weapons, same damage: nothing added that isn't in the game.
 
+**Full control (Alan, the same day: "script every second ... like a game maker, like an overseer, like a god").**
+Yes, by the way game makers do it: **record, then replay.** Steering live bots second by second still runs through
+physics, so a scripted shot can drift and miss. A replay can't: it puts every plane exactly where the recording
+says, every frame, the same every time. Our game is already built for it: other planes' shots, hits and smoke reach
+the screen as messages from the server (`CombatEffects`), and a plane tears into shreds or crumples when its state
+says it's destroyed (`PlaneDeaths`), so a replay feeds the same messages and states into the same code and the real
+effects play. Trails follow the planes by themselves.
+
 **What gets built (a Studio-only dev tool; players never see it):**
-1. **Casting.** A bots-only match in my Studio copy: Ace bots, the skins and trails we pick, one bot marked the
-   **hero**.
-2. **Light directing.** Orders the bots already understand: these two chase the hero; the hero takes the town
-   routes; this one comes in late. They still fly and shoot for real, so every take is different.
-3. **The director camera.** No screen writing; it cuts between angles when things happen: behind the hero; over
-   its shoulder with its shots streaming at the target; looking back at the chaser when the hero is shot at; a still
-   camera at the gap the hero is heading for, so it rips past; high and wide over the classroom; and on a fold, the
-   shreds, then through them. When the hero goes down it switches to the plane that got it, like our fold cam.
-4. **Takes.** Studio records long runs by itself and the game notes the second of every fold, chase, gap and crash.
-   A script cuts the best 15 to 30 seconds; I look over them; Alan gets the keepers.
+1. **The recorder.** While a real match runs in my Studio copy, it notes every plane's exact position and turn every
+   frame, every shot, hit, fold and crash, and each plane's build, skin and trail.
+2. **The takes.** Bots-only matches with Ace bots and the skins we pick; one bot is the **hero** and the others get
+   orders they already understand (chase the hero, take the town routes, come in late). Alan can also fly the hero
+   once himself, if he ever wants to. Many takes; the game notes where the good moments are.
+3. **The replay.** The chosen take plays back exactly, as often as we like, with the game's real planes, shots,
+   shreds, crumples, trails and sounds. In the replay we control everything: cut it, speed it up or slow it down,
+   remove planes that get in the way, keep background planes busy elsewhere, join two takes.
+4. **The director camera.** Written as a list of shots on the replay's clock ("0:00 behind the hero; 0:03 look back
+   at the chaser; 0:06 still camera at the gap ..."), no screen writing. Because the replay never changes, the same
+   moment can be filmed from ten angles and the best one kept.
+5. **Later, if needed: hand-made paths.** Drawing a plane's route through the city point by point, for a moment no
+   take ever gives us. Slower to make and less natural than real flying, so only when a take can't do it.
 
 **Honest limits:**
-- **Not identical every time.** Bots react and physics varies, so we don't force one perfect take: we run many and
-  keep the best. Perfect by picking, which also keeps it real.
-- **Slow motion is done in editing** (recorded smooth, slowed after); the game itself can't slow time.
-- **Sound:** whether Studio's recorder keeps the game's sound is untested; if it doesn't, the recording is done with
-  OBS while Studio plays, at a time Alan isn't using the PC (Play takes the mouse).
-- **Staging needs his say:** starting a target already damaged, "as if hit earlier in the match", makes a quick fold
-  likelier. It's real damage, but it's a setup.
+- **"Real gameplay":** a replay of a real fight is real gameplay (it happened). A hand-made path is the game's real
+  planes and effects in a made-up flight: fine for TikTok and ads if it only shows what the game really does; the
+  Roblox page video should stay with replays of real fights (its rules ask for authentic gameplay).
+- **Slow motion** comes from the replay itself (it can play at any speed) and from editing.
+- **Sound:** whether Studio's recorder keeps the sound is untested; if not, OBS records while the replay plays, at a
+  time Alan isn't using the PC (Play takes the mouse).
 - This is camera work; Alan has moved me to Fable for camera moments before.
 
-**Time (honest):** director camera 4 to 6 hours; casting and orders 2 to 3; takes, event notes and the cutter 2 to
-3; the sound test 1; the first reel 1 to 2. About 10 to 15 hours of mine over two sessions, and Alan's look at the
-beats and then at the first reel.
+**Time (honest):** recorder 2 to 3 hours; replay with the real planes, effects and sounds 5 to 8; director camera
+4 to 6; the first scene (takes, picking, the shot list, filming) 2 to 3. About 13 to 20 hours of mine over two or
+three sessions. Hand-made paths, if ever needed: 4 to 8 more.
 
 **Alan's first scene, as beats (for his yes before anything is built):**
 1. The hero flies over the city; a chaser is on its tail, shooting. Camera: behind the hero, then looking back at
@@ -149,15 +159,15 @@ per share link (Roblox). Keep and double the two series that bring players; drop
 
 ## First step: the first scene
 1. **Alan:** yes or changes on the first scene's beats and its choices (above).
-2. **Me:** the director tool, then a first reel of that scene (three or four of the best takes), cut as tall clips
+2. **Me:** the recorder, replay and director camera, then a first reel of that scene (three or four of the best takes), cut as tall clips
    and one wide 20-second trailer draft. Shown on a dev button in Studio when he's at the PC, or as videos.
 3. **Alan:** picks what works; then more scenes, one per clip series, and a weekly rhythm.
-Time: about 10 to 15 hours of mine; no playing needed from Alan.
+Time: about 13 to 20 hours of mine; no playing needed from Alan.
 
 ## What I need from Alan
 1. Yes or changes on the first scene's beats, and its choices: friend or enemy in beat 2; the ending; length;
    which planes star.
-2. Whether to start a target already damaged (a setup that makes a quick fold likelier).
+2. ~~Whether to start a target already damaged.~~ Not needed: the replay picks a take where the fold happens.
 3. Fable for the camera work, or keep going on this model.
 4. Any clips from other games whose feel you want us to match: a link or the game's name.
 
