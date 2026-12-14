@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-14 Snow Day tower and park](2026-12-14-snow-surfaces.md)
 - [2026-12-14 Science fair routes and winners](2026-12-14-lab-lanes.md)
 - [2026-12-14 Lab worktop and powder bank](2026-12-14-lab-worktop.md)
 - [2026-12-14 Lobby map and mode ballot](2026-12-14-room-ballots.md)
