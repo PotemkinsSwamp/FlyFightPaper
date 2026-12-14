@@ -4,13 +4,13 @@
 
 In either local combined FlightTest, open My profile > Pilot album or tap the card itself. Use the level account. The left page shows what is equipped or being tried on, and how to earn each item. Tap a card or stamp name to find it. Use the wheel, arrows or a swipe to change pages. Select an owned piece to equip it. Pass and Goal labels mark locked pieces. Try them without changing your equipped design. Show equipped cancels a preview. Remove clears an equipped stamp. Back returns to My Profile.
 
-The two moving thumbnails open larger views. Drag to rotate. Fold cam uses your selected build, skin and trail. Podium loads your avatar on the winner books. These are small 3D sets, independent of the live camera. Nothing persists after stopping Play.
+For lifetime goals, open [Achievements > Album goals](ACHIEVEMENTS.md). The two moving thumbnails open larger views. Drag to rotate. Fold cam uses your selected build, skin and trail. Podium loads your avatar on the winner books. These are small 3D sets, independent of the live camera. Nothing persists after stopping Play.
 
 With Studio running, run `./future/update-one/album_cache.ps1` from the vault checkout before the first Play and after Studio changes versions. The art lives under album and assets/ui. The script copies those files to a local content folder. Use -Clean only to retire the cache. See [the local checks](../../docs/playtests/2026-12-13-pilot-album.md).
 
 ## Flight Pass in the combined test
 
-The [seven approved album prizes](TOYBOX-PROPOSAL.md) are connected. Other reward cells are unchanged. The colored fixtures and inspection keys have moved out of both Update 1 places.
+The [eight album prizes in seven approved slots](TOYBOX-PROPOSAL.md) are connected. Other reward cells are unchanged. The colored fixtures and inspection keys have moved out of both Update 1 places.
 
 Open [Toybox Takeover](board/ToyboxStart.jpg) on the main menu or the in-match clipboard. Drag the reward cards sideways, turn the mouse wheel, swipe on touch screens or use the arrows. Both rows [fade into the ruled paper during scrolling](board/ToyboxScroll.jpg) and settle on six complete stages. Tap any card for details. How to earn takes you back to your stage. My prizes holds saved boosts and the title. Chests opens the regular shelf.
 

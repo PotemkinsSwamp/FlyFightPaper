@@ -20,6 +20,9 @@ def reward(text):
            "Dino Dash":"card_dino","All Aboard":"card_train","Golden Claw":"stamp_claw","Cursed Plush":"card_plush"}
     ident="album_"+album[name] if label in ("Pilot card","Stamp") else key(name)
     item=dict(kind="look",id=ident,name=name,label=label)
+    if label=="Card + stamp":
+        assert name=="Dino Dash + Tiny Rex"
+        item.update(id="album_card_dino",bundle="album_stamp_dino")
     if label=="Mythical set":
         skin,trail=name.split(" + ")
         item.update(id=key(skin),bundle=key(trail),name=skin,label="Mythical + trail")
@@ -34,8 +37,9 @@ def catalogue(here):
     table=[[reward(t) for t in pair] for pair in rows]
     awards=[cell[k] for pair in table for cell in pair if cell["kind"]=="look"
             for k in ("id","bundle") if k in cell]
-    assert len(awards)==len(set(awards))==23
-    assert len([k for k in awards if k.startswith('album_')])==7
+    assert len(awards)==len(set(awards))==24
+    assert len([k for k in awards if k.startswith('album_')])==8
+    assert table[44][0].get("bundle")=="album_stamp_dino"
     return dict(costs=costs,rows=table,bonusTitle="Toybox Boss",bonusStage=10)
 
 def connect_pass(here,module,patch,add,folder,client,boot):

@@ -11,4 +11,4 @@ Alan wants fitted paper for the title, identity and labels, tabs that sit behind
 A pilot should be able to show the same design in My Profile, on the fold cam and at the winners' stand. A stamp is a separate collectible. Changing one layer leaves the other alone.
 
 ## Still open
-[Local checks](../playtests/2026-12-13-pilot-album.md). The specific starter designs and achievement pairings are trial choices. Real sales, uploads and permanent ownership are outside the prototype.
+[Local checks](../playtests/2026-12-13-pilot-album.md). Alan approved [themed starter goals](../../future/update-one/ACHIEVEMENTS.md) after the first trial gave out designs in one match. Keep the cumulative counts through season changes and Prestige. Reserve extreme challenges for future designs built around those feats. Keep My Profile together. The rank goes before the name and a worn title keeps its own line at every width. Real sales, uploads and permanent ownership are outside the prototype.

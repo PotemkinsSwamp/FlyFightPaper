@@ -38,19 +38,71 @@ local function careerCard(card,row,awards,word,earned)
 end
 return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
     local group=selected or 1
-    local career=group>4
+    local album=group>8
+    local career=group>4 and not album
     local dev=game.Players.LocalPlayer:GetAttribute("DevAll")
     strip(page,"My profile",163,114,317,99,"blue",function() go(1) end)
-    for tier,name in {"Starter titles","Career goals"} do
-        local active=(tier==2)==career
-        local first=tier==1 and 1 or 5
+    for tier,name in {"Starter titles","Career goals","Album goals"} do
+        local first=1+(tier-1)*4
+        local active=album and tier==3 or group>=first and group<first+4
         local fresh
         for i=first,first+3 do if newGroups[i] then fresh=i break end end
-        strip(page,name,513+(tier-1)*434,114,423,99,active and "yellow" or fresh and "green" or "blue",function()
+        strip(page,name,497+(tier-1)*312,114,304,99,active and "yellow" or fresh and "green" or "blue",function()
             go(9,fresh or first)
         end)
     end
-    note(page,awards.total.." / "..#goals.rows.." titles",1405,119,349,88,cream,47)
+    if album then
+        local book=require(root.Trial.PilotCollection)
+        local Card=require(script.Parent.PilotCard)
+        local entries={}
+        local total=0
+        for _,list in {book.cards,book.stamps} do
+            for _,item in list do
+                if item.goal then
+                    entries[item.goal]=item
+                    if awards.earned[item.goal] then total+=1 end
+                end
+            end
+        end
+        note(page,total.." / "..#goals.album.." earned",1445,119,306,88,cream,44)
+        for i,name in goals.albumGroups do
+            strip(page,name,163+(i-1)*267,246,258,100,i+8==group and "yellow" or "blue",function() go(9,i+8) end)
+        end
+        local start=(group-9)*3
+        local n=math.min(3,#goals.album-start)
+        for pos=1,n do
+            local row=goals.album[start+pos]
+            local item=entries[row.id]
+            local got=awards.earned[row.id]
+            local card=UI.image(page,"Album_"..row.id,A.shop.itemSquare,161+(3-n)*270+(pos-1)*541,377,515,450)
+            card.ScaleType=Enum.ScaleType.Stretch
+            card.ImageColor3=got and mint or cream
+            UI.image(card,"Pin",A.hud.pinRed,239,9,37,37).ZIndex=4
+            word(card,row.title,35,51,445,58,50,nil,got and green or blue)
+            local isCard=string.find(row.id,"album_card_",1,true)
+            local w=isCard and 395 or 102
+            Card.sprite(card,"Prize",item,(515-w)/2,117,w,102)
+            word(card,item.name..(isCard and " card" or " stamp"),33,225,449,50,42)
+            word(card,row.task,31,282,453,54,41)
+            local done=math.min(awards.counts[row.key] or 0,row.goal)
+            word(card,got and "Earned" or done.." / "..row.goal,45,339,425,71,56,nil,got and green or blue)
+        end
+        local footer="Your album progress stays through every season and Prestige."
+        if group==10 then
+            local found={}
+            for i,name in goals.vents do if awards.counts["vent"..i] then table.insert(found,name) end end
+            footer=#found>0 and ("Found   /   "..table.concat(found,"   /   ")) or "Look inside the ceiling vents in Classroom City."
+        elseif group==11 then
+            local found={}
+            for i,name in {"Far left","Left","Middle","Right","Far right"} do
+                if awards.counts["lab"..i] then table.insert(found,name) end
+            end
+            footer=#found>0 and ("Lab planets   /   "..table.concat(found,"   /   ")) or "Fly close to the planets. The two on the ends swing!"
+        end
+        note(page,footer,194,854,1532,104,cream,45)
+        return
+    end
+    note(page,awards.total.." / "..#goals.rows.." titles",1445,119,306,88,cream,47)
     for i=1,4 do
         local target=i+(career and 4 or 0)
         strip(page,goals.groups[target],163+(i-1)*401,246,389,100,target==group and "yellow" or newGroups[target] and "green" or "blue",function() go(9,target) end)

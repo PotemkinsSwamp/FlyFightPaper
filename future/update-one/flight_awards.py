@@ -3,11 +3,16 @@ def install(module, patch):
     def edit(name,old,new):
         patch(module(name),old,new)
 
+    edit('MatchService','killer.kills += 1','killer.kills += 1; killer.lastFoldAt = event.at')
+    edit('MatchService','p[pointsField] += points; p.contribution += points',
+         'if kind=="target" then p.albumTargets=(p.albumTargets or 0)+1 end\n    p[pointsField] += points; p.contribution += points')
     # Capture the same immutable result as statistics. Do not depend on a
     # missions payload, which the base server can drop independently.
     edit('RoundRuntime','kind="statistics",trialPlace=row.place,deltas={matches=',
          '''kind="statistics",trialPlace=row.place,
     careerMatch=row.completion==true and not row.devFull and #r.result.participants>1,
+    albumRound=row.completion==true and not row.devFull,albumTargets=row.albumTargets or 0,
+    albumPoints=row.contribution or 0,albumLate=row.lastFoldAt~=nil and row.lastFoldAt>=r.result.endedAt-60,
     careerFFA=r.mode=="FFA",careerAssists=row.assists or 0,careerStreak=row.bestStreak or 0,
     deltas={matches=''')
 
@@ -22,7 +27,7 @@ def install(module, patch):
     edit('ProfileService',anchor,anchor+'''
     if self.mock and op.kind=="trialTitle" then return Awards.equip(p,op.title) end
     if self.mock and op.kind=="trialFlight" then
-        if op.event~="launches" and op.event~="landings" then return nil,"invalid_flight" end
+        if not Awards.flightEvent(op.event) then return nil,"invalid_flight" end
         return {type="FlightRecorded"}
     end''')
     edit('ProfileService','Benefits.advance(data)\n valid,validation=Schema.validate(data,self.catalog)',
@@ -40,9 +45,28 @@ def install(module, patch):
   local player=p.player
   if player and not p.practice and not p.drill and self.joined[player] and not player:GetAttribute("DevAll")
       and self.engine.phase=="ACTIVE" then
-   profiles:enqueue(player,{kind="trialFlight",event=event})
+   return profiles:enqueue(player,{kind="trialFlight",event=event})
   end
+ end
+ local routes=require(script.Parent.AlbumRoutes)
+ local markers=routes.new(workspace.Arena)
+ local visited={}
+ local lastRound
+ flight.onRoute=function(p,a,b)
+  if not p.player or p.practice or p.drill or not p.identity or p.player:GetAttribute("DevAll") then return end
+  if self.engine.phase~="ACTIVE" or not self.joined[p.player] then return end
+  if lastRound~=self.engine.round then lastRound=self.engine.round table.clear(visited) end
+  local seen=visited[p.id] or {}
+  visited[p.id]=seen
+  if seen.life~=p.identity then seen.history={} seen.life=p.identity a=b end
+  routes.trace(markers,seen.history,a,b,function(id)
+   if not seen[id] and flight.onMilestone(p,id) then seen[id]=true end
+  end)
  end''')
+    edit('FlightService','  for _,marker in ipairs(self.pickups) do',
+         '  if self.onRoute then self.onRoute(p,from,to) end\n  for _,marker in ipairs(self.pickups) do')
+    edit('FlightService','if self.onPickup then self.onPickup(p) end',
+         'if self.onPickup then self.onPickup(p) end\n    if self.onMilestone then self.onMilestone(p,"speed") end')
     edit('FlightService','if not leg then p.takeoff=nil;self:fly(p);return end',
          '''if not leg then
   p.takeoff=nil

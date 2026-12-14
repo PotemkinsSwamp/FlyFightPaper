@@ -159,7 +159,11 @@ function Album.new(cover,request,change)
             local locked=model and not state.albumOwned[model.id]
             if model then
                 origin=model.source
-                if model.goal then origin=origin.."  /  "..model.task end
+                if model.goal then
+                    local rule=model.rule
+                    local done=math.min(state.awards.counts[rule.key] or 0,rule.goal)
+                    origin=locked and (done.."/"..rule.goal.."   "..rule.task) or ("Earned   /   "..rule.title)
+                end
                 if locked and model.pass then origin="Locked  /  "..origin end
             end
             ink(link,"Source",origin,159,49,i==1 and 494 or 340,38,31,locked and red or blue).TextXAlignment=Enum.TextXAlignment.Left

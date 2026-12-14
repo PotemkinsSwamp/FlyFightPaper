@@ -6,6 +6,16 @@ Find Achievements under My profile in the [combined FlightTest](README.md). Star
 
 Earn a title automatically, then choose Wear title. It appears under the pilot name on the plane. A new choice replaces the previous one. Remove title clears the display only. No combat, Paper or XP bonus. All titles and counts survive a Prestige. Stopping Play clears the temporary profile. Everything mode is for equipment previews. Use the level account here.
 
+## Album goals
+
+Open My profile > Achievements > Album goals to see six pages of permanent card and stamp goals. Each prize unlocks automatically. Its goal name describes the challenge. The existing wearable titles stay separate. The album also shows progress when trying a locked design. [Pass items](TOYBOX-PROPOSAL.md) have their own sources.
+
+- The server checks the flight path about ten times a second in an active match. A crossing longer than 100 studs is discarded. Practice, the desk and the equipment preview do not generate discovery visits. An individual pond crossing counts once per match even after a new launch. Each planet and vent has a separate permanent mark.
+- In Classroom City fly 1 to 85 studs above the floor over the duck pond. AlbumRoutes uses the printed water boundary in assets/rug/replan-v4.json. The Explorer page lists discoveries at the north flashlight, west spider cluster, southeast race car, south rubber duck and east wrench. Pass through the air within 52 studs on both horizontal axes of the particular toy inside the ceiling ducts. A similar toy elsewhere does not count.
+- Fly within 40 studs of a hanging planet's surface. Space Cadet takes any three distinct planets. Astronomer takes the five in the Flight Lab. The two end planets move, so the server checks both the plane's and the planet's travel. The two local files have separate temporary accounts.
+- Fold twice in the same life without a timer. A match counts once toward each qualifying goal. For Photo Finish the last fold must fall in the final 60 seconds of the actual match, including early score finishes. Assists, folds and score milestones require a qualifying match with opponents. Ordinary speed pickups, completed daily missions, the final Treasure Map stop and confirmed hidden targets each use their own event.
+- Keep discoveries, partial counters, equipped choices and earned items outside the seasonal progress record. On rollout retain historical pass grants before replacing a season, including the bonus title. Stop Play still clears the entire test account.
+
 ## Trial rules
 
 - Flying counts successful transitions into flight and completed landings in a match. Repeated taps, Range practice and unfreezing at results do not count as launches.
@@ -27,10 +37,10 @@ The banner on each [career card](board/CareerSkins.png) names its future reward 
 
 Run NavigationChecks.luau through the Studio client connection on a fresh combined main menu. It uses Roblox virtual input to press the buttons and verify their destinations. Start desktop tests in the default window. Leave fixed-resolution simulation off when returning the game to Alan.
 
-Achievements.luau owns the 24 IDs, cosmetic keys, targets, names and counters. AwardBoard.luau draws one group at a time. flight_awards.py wires the combined export to the server's flight events and validated profile operations. FlightEconomy.luau exposes a copy for display. FlightProgress.luau accepts equipped IDs and the server checks them again inside the profile operation. PerkChecks.luau exercises the rules against fresh records.
+Achievements.luau owns the 24 title IDs and 17 album goals, cosmetic keys, targets, names and counters. AwardBoard.luau draws one group at a time. flight_awards.py wires the combined export to the server's flight events and validated profile operations. FlightEconomy.luau exposes a copy for display. FlightProgress.luau accepts equipped IDs and the server checks them again inside the profile operation. PerkChecks.luau exercises the rules against fresh records.
 
 ## Next decisions
 
 Review names and thresholds with Alan. Compare hours to unlock across skill bands with the beta data, especially free-for-all availability and long streaks. FlightTest has no permanent grants. For production, separate lifetime counters, permanent earned IDs and the single displayed ID. Backfill only trusted history. Verify visibility with multiple pilots and desk changes. A retired title needs a safe fallback. Keep the earned ID if an item becomes temporarily unavailable.
 
-Social goals need a real party. Exploration goals need map-specific triggers and a rotation policy. Decide how to hint at secret goals before adding them. Distance flown and daily streaks are candidates for another set of displays. Check [release gates](INTEGRATION.md) before transferring anything.
+Social goals need a real party. Keep the original classroom and lab available when planning map rotation. Decide how to hint at secret goals before adding them. Distance flown and daily streaks are candidates for another set of displays. Check [release gates](INTEGRATION.md) before transferring anything.

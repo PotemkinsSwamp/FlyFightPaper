@@ -27,6 +27,17 @@ return function()
         assert(pass.stage==n and pass.items[key] and album.owned(pilot)[key],key)
         assert((pass.items.pass_ace==true)==(n>=10))
     end
+    local free=schema.defaults(catalog)
+    Pass.match(free,now,{})
+    local season=free.extensions.flightPass
+    season.xp=Pass.threshold[45]-400
+    Pass.match(free,now,{})
+    assert(season.stage==44 and not season.items.album_stamp_dino and not season.items.album_card_dino)
+    Pass.match(free,now,{})
+    assert(season.stage==45 and not season.premium and season.items.album_stamp_dino and season.items.album_card_dino)
+    assert(album.apply(free,"dino:dino"))
+    free.extensions.flightPass=nil
+    assert(album.current(free)=="dino:dino")
     for _,early in {true,false} do
         local pilot=schema.defaults(catalog)
         local function advance(mode)
@@ -95,7 +106,7 @@ return function()
         assert(v.stock.golden_star==1 and v.stock.sticker==4 and v.stock.paper==base.stock.paper+2)
         local count=0
         for _ in v.items do count+=1 end
-        assert(count==24 and v.items.toybox_cursed_plush and v.items.toybox_wind_up_rex and v.items.toybox_snap_attack)
+        assert(count==25 and v.items.toybox_cursed_plush and v.items.toybox_wind_up_rex and v.items.toybox_snap_attack)
         send("premium","already_premium")
         send({kind="trialPass",mode="next",rev=v.rev-1},"stale_pass")
         send("wear")

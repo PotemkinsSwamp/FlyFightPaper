@@ -76,47 +76,40 @@ function Card.draw(parent,p,x,y,w,h,compact)
     shadow(f,"Background",Collection.cards[ca or 1],0,0,w,h)
     local stamp=Collection.stamps[st]
     local length=utf8.len(p.name) or #p.name
-    local long=length>12
     local sub=p.title or ""
     if sub=="" and not compact then sub=require(root.Shared.Ranks).name(p.level) end
-    if compact and (long or UI.isPhone()) then sub="" end
-    local left=if long then (compact and .18 or .245) else .309
-    local diameter=h*.815
-    local right=if stamp then math.min(.82,.966-diameter/w) else .94
-    local tw,th=w*(right-left),h*(compact and .78 or .66)
+    -- The rank shares the name's baseline at every width. Let the writing
+    -- paper grow into the illustration before reducing the lettering.
+    local extra=math.clamp((length-9)/11,0,1)
+    local left=.304-extra*(compact and .16 or .137)
+    local diameter=h*(.815-.10*extra)
+    local right=stamp and (.967-diameter/w) or .95
+    local tw,th=w*(right-left),h*(compact and .79 or .738)
     local tag=Card.paper(f,"Paper","label",w*left,h*.485-th/2,tw,th)
     local has=sub~=""
-    local lower=long and has
-    local d=th*(lower and .34 or has and .5 or long and .57 or .7)
-    local badge=Card.image(tag,"Badge","",tw*.068,(lower and .77 or has and .34 or .5)*th-d/2,d,d)
+    local mid=has and .353 or .5
+    local d=th*(has and .49 or .65)
+    local pad=tw*.061
+    local gap=th*.084
+    local badge=Card.image(tag,"Badge","",pad,mid*th-d/2,d,d)
     badge.ScaleType=Enum.ScaleType.Fit
     Medal.paint(badge,p.level,p.prestige)
-    local offset=tw*.08+(lower and 0 or d)
-    local rowH=has and .67*th or .84*th
-    local display=p.name
-    if compact and length>16 then
-        local split=utf8.offset(display,math.floor(length/2)+1)
-        if split then display=display:sub(1,split-1).."\n"..display:sub(split) end
-    end
-    local label=Card.ink(tag,"Pilot",display,offset,th*.5-rowH/2-(has and th*.145 or 0),
-        tw*.932-offset,rowH,rowH)
+    local offset=pad+d+gap
+    local width=tw-offset-pad
+    local rowH=th*(has and .55 or .79)
+    local label=Card.ink(tag,"Pilot",p.name,offset,mid*th-rowH/2,width,rowH,rowH)
+    label.UIStroke.Thickness=math.max(.35,math.min(rowH,width/(length*.62))*.018)
     label.TextTruncate=Enum.TextTruncate.None
-    if not lower then
-        -- Anchor the badge to the actual first letter rather than the name box.
-        local function position()
-            if label.AbsoluteSize.X<1 then return end
-            local spare=math.max(0,1-label.TextBounds.X/label.AbsoluteSize.X)
-            local width=tw*.932-offset
-            label.Position=UDim2.fromOffset(offset-spare*width*.22,label.Position.Y.Offset)
-            badge.Position=UDim2.fromOffset(offset-d*.5+spare*width*.28-tw*.016,badge.Position.Y.Offset)
-        end
-        label:GetPropertyChangedSignal("TextBounds"):Connect(position)
-        label:GetPropertyChangedSignal("AbsoluteSize"):Connect(position)
-        position()
+    local function position()
+        if label.AbsoluteSize.X<1 then return end
+        local spare=math.max(0,1-label.TextBounds.X/label.AbsoluteSize.X)*width
+        badge.Position=UDim2.fromOffset(pad+spare*.5+d/2,mid*th)
     end
+    label:GetPropertyChangedSignal("TextBounds"):Connect(position)
+    label:GetPropertyChangedSignal("AbsoluteSize"):Connect(position)
+    position()
     if has then
-        local l=tw*.075+(lower and d or 0)
-        Card.ink(tag,"Title",sub,l,th*.571,tw*.924-l,th*.366,th*.366,Color3.fromRGB(19,44,88))
+        Card.ink(tag,"Title",sub,pad,th*.574,tw-pad*2,th*.342,th*.342,Color3.fromRGB(19,44,88))
     end
     if stamp then
         shadow(f,"Stamp",stamp,w*.974-diameter,(h-diameter)*.48,diameter,diameter,5)

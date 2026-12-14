@@ -11,7 +11,7 @@ Alan chose these seven cells. See [the prize table](FlightPass.html) and [decisi
 | 15 | Premium | All Aboard card | Rooftop Railway |
 | 20 | Premium | Golden Claw stamp | Claw Catcher |
 | 35 | Free | Teddy Bear stamp | Toy Shelf |
-| 45 | Free | Dino Dash card | Roller Rush |
+| 45 | Free | Dino Dash card and Tiny Rex stamp | Roller Rush |
 | 49 | Premium | Cursed Plush card | Marble Mania |
 
 The Cursed Plush card has a separate ID from the Secret skin. Premium grants the reached stages when activated late. Toybox Boss remains wearable with its original ID. It is an extra at 10 in this trial so that it consumes no prize cell.

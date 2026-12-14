@@ -1,5 +1,6 @@
 """Compose the offline Update 1 trial with either isolated FlightTest map."""
 from pathlib import Path
+import json
 import base64
 import subprocess
 import sys
@@ -122,6 +123,10 @@ patch(module("LevelBar"),'Ranks.set(badge, at, prestige)','Ranks.set(badge, at, 
 from flight_perks import connect
 connect(module,patch,boot,root,named,source,add,HERE)
 add(folder,'ModuleScript','Achievements',(HERE/'Achievements.luau').read_text(encoding='utf8'))
+shore=json.loads((HERE.parents[1]/'assets/rug/replan-v4.json').read_text(encoding='utf8'))['pond']['coordinates'][0]
+assert shore[0]==shore[-1]
+routes=(HERE/'AlbumRoutes.luau').read_text(encoding='utf8').replace('POND_POLYGON',json.dumps(shore))
+add(named(server,'FlyFightPaper','Folder'),'ModuleScript','AlbumRoutes',routes)
 from flight_awards import install
 install(module,patch)
 # Keep the full wooden frame on a desktop. Studio can resize the viewport

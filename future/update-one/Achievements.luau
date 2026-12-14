@@ -43,6 +43,35 @@ A.rows={
     {id="nova_legend",title="Gravity Breaker",prize="skin_nova",item="Supernova",place="Skin",
         task="Matches finished",key="careerMatches",goal=1000,feat="Matches with an 8-fold streak",stat="streakEight",times=150},
 }
+-- Album goals are permanent unlocks, separate from wearable starter titles.
+A.albumGroups={"Takeoff","Explorer","Space","Teamwork","Streaks","Arcade"}
+A.album={}
+local function goal(id,title,task,key,n)
+    table.insert(A.album,{id="album_"..id,title=title,task=task,key=key,goal=n})
+end
+goal("card_plane","Cleared for Takeoff","Complete 3 matches","albumMatches",3)
+goal("stamp_rocket","Ignition","Collect 15 speed pickups","speed",15)
+goal("card_rocket","Full Throttle","Collect 50 speed pickups","speed",50)
+goal("card_duck","Flyby","Fly low over the duck pond in 3 matches","pond",3)
+goal("stamp_ufo","Close Encounter","Find 2 hidden spots in the vents","secrets",2)
+goal("card_ufo","Classified","Find all 5 hidden spots in the vents","secrets",5)
+goal("stamp_planet","Space Cadet","Fly past 3 different planets","planets",3)
+goal("card_planet","Astronomer","Fly past all 5 lab planets","labPlanets",5)
+goal("card_boat","Treasure Hunter","Complete a Treasure Map","treasures",1)
+goal("card_bee","Busy Bee","Earn 25 assists","careerAssists",25)
+goal("stamp_bloom","Fresh Start","Complete 5 daily missions","dailies",5)
+goal("card_bloom","Spring Cleaning","Hit 20 hidden classroom targets","targets",20)
+goal("stamp_lava","First Spark","Fold 2 in one life in 3 matches","doubles",3)
+goal("card_lava","Heating Up","Fold 2 in one life in 10 matches","doubles",10)
+goal("card_race","Photo Finish","Fold in the last minute of 5 matches","late",5)
+goal("stamp_arcade","Player One","Score 500 points in a match","highScores",1)
+goal("card_arcade","Arcade Champion","Score 500 points in 5 matches","highScores",5)
+A.vents={"Flashlight","Spiders","Race car","Rubber duck","Wrench"}
+function A.flightEvent(event)
+    if type(event)~="string" then return false end
+    return event=="launches" or event=="landings" or event=="speed" or event=="pond"
+        or event:match("^vent[1-5]$") or event:match("^lab[1-5]$") or event:match("^town[1-3]$")
+end
 local index={}
 local prizes={}
 for i,row in A.rows do
@@ -64,7 +93,7 @@ end
 local function owns(p,a,id)
     if id=="pass_ace" then
         local pass=p.extensions and p.extensions.flightPass
-        return pass and pass.items.pass_ace
+        return (p.extensions and p.extensions.collectibles and p.extensions.collectibles.pass_ace) or (pass and pass.items.pass_ace)
     end
     return index[id] and a.earned[id]
 end
@@ -105,7 +134,7 @@ end
 local events={ChestOpened="chests",PlaytimeBoxTaken="map",MissionClaimed="missions",DailyGiftClaimed="gifts"}
 function A.credit(p,op,result)
     local key=events[result.type]
-    if result.type=="FlightRecorded" then key=op.event end
+    if result.type=="FlightRecorded" and A.flightEvent(op.event) then key=op.event end
     if result.type=="TrialProgress" and op.mode=="hold" then key="resets" end
     if not key and result.type~="StatisticsApplied" then return end
     local a=ensure(p)
@@ -113,11 +142,24 @@ function A.credit(p,op,result)
         if n and n>0 then a.counts[k]=(a.counts[k] or 0)+n end
     end
     if key then
+        if key:match("^vent") or key:match("^lab") or key:match("^town") then
+            if a.counts[key] then return end
+            if key:match("^lab") then add("labPlanets",1) end
+            add(key:match("^vent") and "secrets" or "planets",1)
+        end
+        if key=="map" and op.box==require(script.Parent.Parent.Shared.PlaytimeRules).BOX_COUNT then add("treasures",1) end
         add(key,1)
     else
         add("matches",op.deltas.matches)
         add("wins",op.deltas.wins)
         add("folds",op.deltas.eliminations)
+        for _,m in result.finishedMissions or {} do
+            if not op.devMission and (m.tier=="easy" or m.tier=="medium" or m.tier=="hard") then add("dailies",1) end
+        end
+        if op.albumRound and op.deltas.matches==1 then
+            add("albumMatches",1)
+            add("targets",op.albumTargets)
+        end
         -- A round pays at most one mark per feat. Normal bots are opponents.
         -- No marks for solo rooms, withdrawals or a forced Studio finish.
         if op.careerMatch and op.deltas.matches==1 then
@@ -129,11 +171,17 @@ function A.credit(p,op,result)
             add("careerWins",wins)
             add("careerAssists",op.careerAssists)
             if op.careerFFA then add("ffaWins",wins) end
+            if streak>=2 then add("doubles",1) end
+            if op.albumLate then add("late",1) end
+            if (op.albumPoints or 0)>=500 then add("highScores",1) end
             if folds>=10 then add("tenFolds",1) end
             if folds>=15 then add("fifteenFolds",1) end
             if streak>=5 then add("streakFive",1) end
             if streak>=8 then add("streakEight",1) end
         end
+    end
+    for _,row in A.album do
+        if A.complete(row,a.counts) then a.earned[row.id]=true end
     end
     for _,row in A.rows do
         if not a.earned[row.id] and A.complete(row,a.counts) then

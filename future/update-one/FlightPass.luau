@@ -32,9 +32,20 @@ end
 local function record(p)
     return p.extensions and p.extensions.flightPass
 end
+-- A season's receipt book can be replaced without taking away its collectibles.
+local function retain(p,s)
+    local permanent=p.extensions.collectibles or {}
+    p.extensions.collectibles=permanent
+    for id in s.items do permanent[id]=true end
+    if s.free>=45 and s.items.album_card_dino then
+        permanent.album_stamp_dino=true
+        s.items.album_stamp_dino=true
+    end
+end
 local function ensure(p)
     p.extensions=p.extensions or {}
     if not record(p) then p.extensions.flightPass=initial() end
+    retain(p,record(p))
     return record(p)
 end
 local function day(s,now)
@@ -72,6 +83,7 @@ local function settle(p,s)
         pay(p,s,2,s.paid+1,s.stage)
         s.paid=s.stage
     end
+    retain(p,s)
 end
 local function advance(p,s,amount,message)
     local old=s.xp

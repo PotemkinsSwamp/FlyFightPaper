@@ -54,6 +54,7 @@ then (the badges elsewhere are unaffected). Alan's first look (2026-11-30, [play
 | `future/update-one/PilotAlbum.luau` | Profile entry, browsing, preview, remove and equip on the temporary account. |
 | `future/update-one/PilotScenes.luau` | Render the selected aircraft and the player avatar in the two interactive WorldModels. |
 | `future/update-one/flight_album.py` and `future/update-one/album_cache.ps1` | Local place integration and Studio texture cache. |
+| `future/update-one/AlbumRoutes.luau` | Server flight path checks for the pond, vent discoveries and hanging planets in the two local maps. |
 | `future/update-one/AlbumChecks.luau` | Server checks on disposable memory records, excluded from the export. |
 
 ## Tuning numbers

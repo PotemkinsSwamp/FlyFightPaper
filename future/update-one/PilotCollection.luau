@@ -29,32 +29,29 @@ end
 -- does not spend it or confer a second entitlement.
 local Awards=require(script.Parent.Achievements)
 local goals={}
-for _,row in Awards.rows do goals[row.id]=row end
-local sources={
-    card={graph=true,ruled=true,train="pass",blocks="pass",plush="pass",dino="pass",
-        rocket="wings",duck="landing",race="regular",boat="bell",planet="podium",bee="box",
-        bloom="gift",ufo="collector",lava="folds",arcade="homework",plane="chart"},
-    stamp={plane=true,duck=true,race=true,boat=true,bee=true,brick="pass",claw="pass",bear="pass",
-        dino="regular",planet="gift",bloom="landing",ufo="homework",lava="podium",arcade="folds",rocket="wings"}
-}
+for _,row in Awards.album do goals[row.id]=row end
+local starter={card={graph=true,ruled=true},stamp={plane=true,duck=true,race=true,boat=true,bee=true}}
 local passRows={}
 for i,pair in require(script.Parent.PassCatalogue).rows do
     for track,item in pair do
-        if item.kind=="look" then passRows[item.id]=(track==1 and "Free" or "Premium").." Stage "..i end
+        if item.kind=="look" then
+            passRows[item.id]=(track==1 and "Free" or "Premium").." Stage "..i
+            if item.bundle then passRows[item.bundle]=passRows[item.id] end
+        end
     end
 end
 local function prepare(list,kind)
     for _,item in list do
-        local source=assert(sources[kind][item.key])
         item.id="album_"..kind.."_"..item.key
-        if source==true then
+        if starter[kind][item.key] then
             item.source="Starter"
-        elseif source=="pass" then
+        elseif passRows[item.id] then
             item.pass=true
-            item.source=passRows[item.id] or "Future Flight Pass"
+            item.source=passRows[item.id]
         else
-            local goal=assert(goals[source])
-            item.goal=source
+            local goal=assert(goals[item.id],item.id)
+            item.goal=item.id
+            item.rule=goal
             item.source=goal.title
             item.task=goal.task
         end
@@ -75,7 +72,8 @@ function Collection.owns(p,item)
     if item.goal then
         return ext.awards~=nil and ext.awards.earned[item.goal]==true
     end
-    return ext.flightPass~=nil and ext.flightPass.items[item.id]==true
+    return (ext.collectibles~=nil and ext.collectibles[item.id]==true)
+        or (ext.flightPass~=nil and ext.flightPass.items[item.id]==true)
 end
 function Collection.owned(p)
     local owned={}
