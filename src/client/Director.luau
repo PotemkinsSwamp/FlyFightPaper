@@ -182,7 +182,9 @@ local function framing(shot, v, t)
 		elseif space == "plane" then stand = (cfNow.Rotation + pos):PointToWorldSpace(off)
 		else stand = CFrame.lookAt(pos, pos + (flatLook.Magnitude > 1e-3 and flatLook.Unit or Vector3.zAxis)):PointToWorldSpace(off) end
 		local d = stand - pos -- (never inside a building: stop short of the first solid thing on the way out from the plane)
-		local hit = d.Magnitude > 1 and workspace:Raycast(pos, d, solid)
+		-- (`through = true` on the shot skips this: a camera high above a plane that flies under the monorail would
+		-- otherwise snap down to the beam for a moment)
+		local hit = not shot.through and d.Magnitude > 1 and workspace:Raycast(pos, d, solid)
 		-- (and rise as it is squeezed in, so the wall it stopped at does not fill the picture)
 		if hit then stand = hit.Position - d.Unit * 4 + Vector3.yAxis * (1 - hit.Distance / d.Magnitude) * 16 end
 	end

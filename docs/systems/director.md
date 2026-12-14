@@ -121,6 +121,12 @@ What we do with it:
   a camera tied to a plane's heading swings round with every turn, which is the sickening part.
 - Measure the camera while a take replays: turn rate stays under about 120 degrees a second (a fly-by pan may reach
   190), and a spike in the thousands is a hard cut.
+- A camera high above a plane gets `through = true` on its shot: without it the camera snaps down to the monorail
+  beam whenever the plane flies under it (the keep-out-of-buildings rule).
+- A glide must finish before its plane goes straight up: a camera tied to a plane's heading flips sides when the
+  plane passes vertical, and the glide shows the jump.
+- Before a take, replay a few seconds once and cut: on a cold replay the planes can stay invisible (only their
+  trails) for the first six seconds. A Play that has run for hours loses frames; restart it before the finals.
 - Looking down on the town from above hides the planes in the busy colours; level or from below puts them against
   the plain walls and ceiling. From straight above, over roads, works too (the whole wing shape shows).
 - No music (Alan adds it in his own tool); the game's sound effects stay.
