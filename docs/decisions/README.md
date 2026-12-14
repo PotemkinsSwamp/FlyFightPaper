@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-14 Lobby map and mode ballot](2026-12-14-room-ballots.md)
 - [2026-12-14 Two rooms in FlightTest](2026-12-14-lab-rotation.md)
 - [2026-12-14 Room 14 decor](2026-12-14-lab-decor.md)
 - [2026-12-13 A moving class pet in Room 14](2026-12-13-class-pet.md)

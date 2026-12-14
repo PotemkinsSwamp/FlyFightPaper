@@ -1,15 +1,15 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked (2026-12-14)
-- [Both classrooms](../future/science-lab/README.md) now run in one local rehearsal. Play offers the starting room and a full roster or solo. Maps alternate after results and mode voting.
+- [Both classrooms](../future/science-lab/README.md) now run in one local rehearsal. Play joins the lobby. The [combined vote](../docs/playtests/2026-12-14-room-ballots.md) picks the next map and mode together.
 - The [weather and room tests](../docs/playtests/2026-12-14-lab-rotation.md) covered a full bot round, live hazard resets, map changes, visibility and blocked routes. The local Studio view was limited to about 15 FPS even when empty.
 - No beta changes. Both individual room files remain available. Check real multi-client performance and memory before integration.
 
 ## Waiting on Alan
-- Try Play, pick Science Lab and try the extinguisher and both warning timings. Check the sound mix and the next room after voting.
+- Check the lab podium, the extinguisher beside the goggles, flight near walls and the vote. The intermittent camera issue did not recur in the launch sample.
 - Fly past the window cards, storage wall and specimen cases. Check the case mounts and fly through the moved [opening 2](../future/science-lab/tube-openings.svg) near the skeleton.
 - Use normal Launch. Try pelting the hamster near its wheel before it leaves at 30 seconds. Check the rim pose and try a straight pass versus a turn or boost.
 - Fly through a green or blue gush above the glass. Try a low pass near the crater during one of the two eruptions. Check the Star Lab deck while banking.
 
 ## Decisions to review
-- First-join choice, automatic rotation, the sound mix and bot risk are provisional. The [animated warning](../docs/plan/SECOND-MAP-PLAN.md) and powder cover are in the trial. Keep this branch separate from the working game.
+- One choice per mode, both rooms on every ballot, the sound mix and bot risk are provisional. The [animated warning](../docs/plan/SECOND-MAP-PLAN.md) and powder cover are in the trial. Keep this branch separate from the working game.

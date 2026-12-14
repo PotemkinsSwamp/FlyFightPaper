@@ -19,7 +19,7 @@ Alan approved the [four exhibit sheets and revised meteor rules](../decisions/20
 
 ## Two rooms in one test
 
-The [local build and map rules](../../future/science-lab/README.md) cover the revised objectives, room selection, hazards and bots. See the [adversarial checks](../playtests/2026-12-14-lab-rotation.md) before integration. The old ideas below predate the live beaker and volcano decisions.
+The [local build and map rules](../../future/science-lab/README.md) cover the revised objectives, room selection, hazards and bots. The [lobby ballot](../decisions/2026-12-14-room-ballots.md) supersedes the temporary first-player choice and alternation. See the [adversarial checks](../playtests/2026-12-14-lab-rotation.md) before integration. The old ideas below predate the live beaker and volcano decisions.
 
 ## Volcano announcement in FlightTest
 
