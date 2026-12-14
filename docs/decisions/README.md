@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-14 Settings redo: a new concept built from the art we already have](2026-12-14-settings-redo-from-existing-art.md)
 - [2026-12-14 Marketing money for the beta launch: small, about $200](2026-12-14-marketing-budget-small.md)
 - [2026-12-14 Phone check two: tiny desk names, overlap, Settings, and two fixes before the beta](2026-12-14-phone-check-two-and-before-beta-fixes.md)
 - [2026-12-14 Phone writing and loading clean-up first, then phone aim assist like Wings Fight's](2026-12-14-phone-writing-loading-then-aim-assist.md)

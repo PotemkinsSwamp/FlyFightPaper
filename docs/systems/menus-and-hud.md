@@ -141,6 +141,9 @@ booklet (Alan's idea): three pages, Controls, Sound & screen and Crosshair, writ
 picture fills the screen, so its paper is what a phone shows; before, the settings sat on a smaller sheet over it and ran
 off its paper), labels on its ruled lines, turned with paper tabs along the top (the open page's tab yellow, the page
 sound), Back beside them; a phone that shows more paper moves the pages down whole lines. A PC keeps the one sheet.
+**Rejected by Alan the same day** ("not even a book"): the whole Settings screen is to be redone from a new concept
+built only from art already uploaded ([decision](../decisions/2026-12-14-settings-redo-from-existing-art.md)); the
+booklet stays in until then.
 Open: a touch tablet still gets the PC sheet with the touch settings, where "Phone buttons" and "Launch throw" run past
 the paper's right edge; Alan's Dev button sits over Customize on his phone (only his account sees it).
 Phones (2026-10-24, seen in Studio's Device Simulator, not yet on a real phone): every paper screen has phone sizes
