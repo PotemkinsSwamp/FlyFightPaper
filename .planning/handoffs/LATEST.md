@@ -1,10 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current marketing handoff](handoff-2026-12-14-0540-marketing-lane-overnight-done.md)
+[Current marketing handoff](handoff-2026-12-14-0619-marketing-lane-journal-3-directed-shorts.md)
 
-START HERE (marketing): overnight clip run done. 21 reviewed clips in `D:\FlyFightPaper-footage\clips\2026-12-15` (open REVIEW-SHEET.md and OVERVIEW.jpg); next is Alan's picks and notes. Old town in all footage (needs the legacy-asset:manage permission to re-film in today's town). Holds: posting, uploads, money, main place.
+START HERE (marketing): journal 3 (session still working, Alan asleep). The first 21 clips are rejected drafts; Alan's go is for directed, choreographed shorts with smooth cameras, plus music versions, filmed in the main place (never saved). Plan: docs/plan/MARKETING-DIRECTED-SHORTS.md. Holds: main-place saves, uploads, posting, money, outside downloads.
 
-Previous (marketing): [handoff-2026-12-14-0527-marketing-lane-journal-2.md](handoff-2026-12-14-0527-marketing-lane-journal-2.md)
+Previous (marketing): [handoff-2026-12-14-0540-marketing-lane-overnight-done.md](handoff-2026-12-14-0540-marketing-lane-overnight-done.md)
 
 ★ START HERE for [matching 3D prints](handoff-2026-12-09-2044-matching-prints.md). Temporary comparison open in Play for Alan. No new place save by Codex.
 
