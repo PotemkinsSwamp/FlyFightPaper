@@ -207,9 +207,13 @@ their own pieces (Gift Calendar, report card) and the tally help note, whose fra
 **Never half-built** (Alan 2026-12-12: "you'll see the buttons on top of it, but you won't see the background"; his
 go on both halves and the half second): when a screen's cover shows, `PaperUI.screen` looks for pictures on it that
 have not been drawn this visit (`PaperUI.missing`, by picture id). If there are any, the sheet stays out of sight
-while a small twin of each is drawn (`PaperUI.fetch`), `PaperUI.HOLD` = 0.5 s at most, then the screen arrives whole
-with the pop (whole screens too); a picture still on its way fades in when it lands. Each picture is waited for once
-a visit. A part's 3D picture on a card (`UnlockMoment`'s `view`: shop, backpack, fold cam) stays unseen until its
+while a small twin of each is drawn (`PaperUI.fetch`), then the screen arrives whole with the pop (whole screens
+too). A slow phone (2026-12-14: on Alan's phone, with "Connection is unstable", the Gift Calendar's days and prizes
+floated over the menu with no paper, because the wait gave up at half a second): past `PaperUI.HOLD` (0.5 s) an
+overlay switches its whole layer off, so the menu behind still answers taps, and keeps waiting until every picture
+is in or Roblox has given up on it (`GetAssetFetchStatus`), `PaperUI.LATE` = 30 s at most; a whole screen keeps its
+plain cover meanwhile. Proven in Studio with a held-back picture (out of the way at 1 s, back whole at 4 s) and a
+refused one (no hold); not yet seen on a real slow phone. Each picture is waited for once a visit. A part's 3D picture on a card (`UnlockMoment`'s `view`: shop, backpack, fold cam) stays unseen until its
 shapes and paint are in, 3 s at most, then fades in. The load behind the menu that makes this rare is on
 [performance](performance.md). Not looked at by Alan yet; the Hangar's big plane photo already swapped in whole and
 was not changed. On hold with the shop (Alan's go needed): "Get Paper" doing nothing, Emotes with a price and no Buy, the

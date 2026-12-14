@@ -63,8 +63,10 @@ function PaperUI.screen(playerGui, name, backgroundIds, floating)
 	-- A pop-up over another screen (dimmed, no background of its own) pops in each time it shows. Whole screens and
 	-- floating layers don't: those move their own pieces, and a help note must stay on the thing it points at.
 	-- Never half-built (Alan 2026-12-12: buttons showed before their paper): a screen whose pictures aren't all in
-	-- waits for them out of sight, PaperUI.HOLD seconds at most, then arrives whole with the same pop. Checked a moment
-	-- after the cover shows, so what the screen draws as it opens counts too.
+	-- waits for them out of sight and arrives whole with the same pop. Checked a moment after the cover shows, so what
+	-- the screen draws as it opens counts too. A slow phone (Alan 2026-12-14: the Gift Calendar's days and prizes
+	-- floated over the menu with no paper) waits longer than PaperUI.HOLD: an overlay then steps out entirely, so the
+	-- menu behind still answers taps, and comes back once its pictures are in.
 	local shows = 0
 	cover:GetPropertyChangedSignal("Visible"):Connect(function()
 		if not cover.Visible then return end
@@ -79,8 +81,12 @@ function PaperUI.screen(playerGui, name, backgroundIds, floating)
 			if #late > 0 then
 				sheet.Visible = false
 				if backdrop then backdrop.Visible = false end
-				PaperUI.fetch(late, same, layer.Parent)
+				local stepped = false
+				PaperUI.fetch(late, same, layer.Parent, function()
+					if not backdrop and layer.Enabled then layer.Enabled, stepped = false, true end
+				end)
 				if not sheet.Parent then return end
+				if stepped then layer.Enabled = true end
 				sheet.Visible = true
 				if backdrop then backdrop.Visible = true end
 				if this ~= shows or not cover.Visible then return end
@@ -457,26 +463,34 @@ function PaperUI.missing(root)
 	return list, same
 end
 
--- Waits until each is ready to draw (a picture: its small twin has loaded; a 3D card: its files are in), HOLD seconds
--- at most. A picture is waited for once a visit, ready or not (a refused one would hold its screen back every time);
--- one still on its way fades in when it lands instead of blinking on (only a label that was fully solid: a piece its
--- screen fades itself is left alone).
-PaperUI.HOLD = 0.5
-function PaperUI.fetch(late, same, playerGui)
-	local ready, began = {}, os.clock()
+-- Waits until each is ready to draw (a picture: its small twin has loaded, or Roblox gave up on it; a 3D card: its
+-- files are in). Past HOLD seconds it calls long() once and goes on waiting, LATE seconds at most. A picture is waited
+-- for once a visit, ready or not (a refused one would hold its screen back every time); one still on its way after
+-- LATE fades in when it lands instead of blinking on (only a label that was fully solid: a piece its screen fades
+-- itself is left alone).
+PaperUI.HOLD, PaperUI.LATE = 0.5, 30
+local function gaveUp(id)
+	local ok, status = pcall(Content.GetAssetFetchStatus, Content, id)
+	return ok and (status.Name == "Failure" or status.Name == "TimedOut")
+end
+function PaperUI.fetch(late, same, playerGui, long)
+	local ready, done, began = {}, {}, os.clock()
 	for i, item in late do
 		if item:IsA("ViewportFrame") then
-			task.spawn(function() pcall(Content.PreloadAsync, Content, { item }); ready[i] = true end)
+			task.spawn(function() pcall(Content.PreloadAsync, Content, { item }); ready[i], done[i] = true, true end)
 		else
-			local twin = PaperUI.warm(item.Image, 3, playerGui)
+			local twin = PaperUI.warm(item.Image, PaperUI.LATE + 1, playerGui)
 			task.spawn(function()
-				while twin.Parent and not twin.IsLoaded do task.wait() end
-				ready[i] = twin.IsLoaded
+				while twin.Parent and not twin.IsLoaded and not gaveUp(item.Image) do task.wait() end
+				ready[i], done[i] = twin.IsLoaded, true
+				twin:Destroy()
 			end)
 		end
 	end
-	local function all() for i in late do if not ready[i] then return false end end return true end
+	local function all() for i in late do if not done[i] then return false end end return true end
 	while not all() and os.clock() - began < PaperUI.HOLD do task.wait() end
+	if not all() and long then long() end
+	while not all() and os.clock() - began < PaperUI.LATE do task.wait(0.1) end
 	for i, item in late do
 		if item:IsA("ViewportFrame") then continue end
 		PaperUI.arrived[item.Image] = true
