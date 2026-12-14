@@ -7,16 +7,20 @@
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local MaterialService = game:GetService("MaterialService")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Options = require(script.Parent.Options)
 local Root = ReplicatedStorage:WaitForChild("FlyFightPaper")
 local RoomLook = {}
 
+-- The room is lit from above by its ceiling lights (Alan: "the light needs to be coming from above, not mainly the
+-- windows"): Roblox lamps reach 60 studs and the ceiling is ~600 up, so the sun stands almost overhead as their light,
+-- soft-edged like many panels, with a bright fill so nothing sits in the dark.
 local MATCH = {
-	Brightness = 3.3, ExposureCompensation = 0,
-	Ambient = Color3.new(0.40, 0.39, 0.44), OutdoorAmbient = Color3.new(0.44, 0.43, 0.48),
-	EnvironmentDiffuseScale = 0.2, EnvironmentSpecularScale = 1, ShadowSoftness = 0.15,
-	ColorShift_Top = Color3.new(1, 0.82, 0.6),
+	ClockTime = 12.7, GeographicLatitude = 15, Brightness = 2.6, ExposureCompensation = 0,
+	Ambient = Color3.new(0.55, 0.54, 0.56), OutdoorAmbient = Color3.new(0.58, 0.57, 0.59),
+	EnvironmentDiffuseScale = 0.2, EnvironmentSpecularScale = 1, ShadowSoftness = 0.55,
+	ColorShift_Top = Color3.new(1, 0.95, 0.88),
 }
 local EFFECTS = {
 	Bloom = { Intensity = 0.55, Size = 36, Threshold = 1.35 },
@@ -90,7 +94,7 @@ local function footShadows(holder)
 	end
 end
 
--- Warm shafts of sun through the classroom windows.
+-- Warm shafts of sun through the classroom windows, at the place's own afternoon angle (made before any match).
 local function sunShafts(holder)
 	local travel = -Lighting:GetSunDirection()
 	if travel.Y >= 0 then return end
@@ -129,7 +133,7 @@ local function lamps()
 			spot.Name, spot.Position = "HangarLamp", Vector3.new(0, 8, 0)
 			-- Pointing down: a lamp with no shadows that shines all round lights the hangar's roof from inside.
 			local lamp = Instance.new("SpotLight")
-			lamp.Face, lamp.Angle, lamp.Range, lamp.Brightness = Enum.NormalId.Bottom, 140, 40, 1.1
+			lamp.Face, lamp.Angle, lamp.Range, lamp.Brightness = Enum.NormalId.Bottom, 140, 50, 3
 			lamp.Color, lamp.Shadows, lamp.Enabled, lamp.Parent = Color3.new(1, 0.93, 0.82), false, false, spot
 			spot.Parent = hangar
 			table.insert(shown, lamp)
@@ -138,8 +142,20 @@ local function lamps()
 end
 
 -- The classroom ceiling faces away from the sun and read dark grey: it glows faintly, like light bounced up off the
--- sunny floor (the approved picture's bright ceiling). Pools of lamp light along the air ducts, with shadows of the ribs.
+-- sunny floor (the approved picture's bright ceiling). The ceiling lamps' panels shine. Pools of lamp light along the
+-- air ducts, with shadows of the ribs.
 local function ceilingAndDucts()
+	for _, fixture in workspace.Arena.CityToys:GetChildren() do
+		if fixture.Name == "ceiling-light" then
+			local panel = Instance.new("SurfaceGui")
+			panel.Name, panel.Face, panel.LightInfluence, panel.Brightness, panel.Enabled = "LampPanel", Enum.NormalId.Bottom, 0, 2.5, false
+			local glow = Instance.new("Frame")
+			glow.AnchorPoint, glow.Position, glow.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.86, 0.7)
+			glow.BorderSizePixel, glow.BackgroundColor3, glow.Parent = 0, Color3.fromRGB(255, 250, 238), panel
+			panel.Parent = fixture
+			table.insert(shown, panel)
+		end
+	end
 	for _, part in workspace.Arena.Ducts:GetChildren() do
 		if part.Name == "Ceiling" then
 			local glow = Instance.new("SurfaceGui")
@@ -190,11 +206,6 @@ local function apply(on)
 	end
 	table.clear(undo)
 	for _, thing in shown do thing.Enabled = on end
-	if focus then
-		local alone = true
-		for _, child in Lighting:GetChildren() do alone = alone and (child == focus or not child:IsA("DepthOfFieldEffect")) end
-		focus.Enabled = on and alone
-	end
 	-- Soft is the place's style before this work; a game script may not be allowed to change it, then the Studio
 	-- plugin in tools/studio/ does it from this attribute (Dev button, Studio only).
 	local style = on and Enum.LightingStyle.Realistic or Enum.LightingStyle.Soft
@@ -240,9 +251,16 @@ function RoomLook.start()
 	local function update() apply(player:GetAttribute("InMatch") == true and not player:GetAttribute("DevTodayLook")) end
 	player:GetAttributeChangedSignal("InMatch"):Connect(update)
 	player:GetAttributeChangedSignal("DevTodayLook"):Connect(update)
-	-- A cutscene's own focus blur wins while it plays.
-	Lighting.ChildAdded:Connect(function(child) if child:IsA("DepthOfFieldEffect") and child ~= focus then update() end end)
-	Lighting.ChildRemoved:Connect(function(child) if child:IsA("DepthOfFieldEffect") then update() end end)
+	-- The fold cam's and the cutscenes' own focus blur wins while it is on (two at once smeared the fold cam).
+	RunService.RenderStepped:Connect(function()
+		local other = false
+		for _, holder in { Lighting, workspace.CurrentCamera } do
+			for _, child in holder:GetChildren() do
+				other = other or child ~= focus and child:IsA("DepthOfFieldEffect") and child.Enabled
+			end
+		end
+		focus.Enabled = state and not other
+	end)
 	task.spawn(function()
 		local rug = workspace:WaitForChild("CityRug")
 		rug.ChildAdded:Connect(function(piece) rugPiece(piece, state) end)

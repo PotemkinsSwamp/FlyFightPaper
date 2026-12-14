@@ -13,6 +13,15 @@ desk hangar, the new cardboard and carpet bumps; [classroom](../world/classroom.
   piece while he flew, so only part of it had the pile.
 - "It doesn't look any different in the vents."
 
+## Second flight (same night, the all-in look with a low window sun)
+- "It completely ruins the fold cam, like really bad": the match's far blur and the fold cam's own blur were on at
+  once and smeared the shot.
+- "There's so many dark spots ... this is like the sun's at 12 o'clock and the lights are off ... The light needs to
+  be coming from above, not mainly the windows. And also the hangar should have illumination ... There are literally
+  lights above. You can see them. They're just not producing light."
+- Changed: light from above with a bright fill, the lamp panels shine, brighter hangar lamps, and the match blur
+  steps aside while another blur is on ([classroom](../world/classroom.md)).
+
 ## What changed because of it
 His ruling: all in on realistic graphics, with the Dev switch giving the exact look from before
 ([decision](../decisions/2026-12-13-backlog-trim-and-graphics.md)). Why it looked flat: the room's light was the

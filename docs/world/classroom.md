@@ -9,12 +9,13 @@ Outside the windows is a schoolyard.
 
 ## Where it stands (2026-12-13)
 **The all-in match look, in Studio for Alan to fly (not saved;** [decision](../decisions/2026-12-13-backlog-trim-and-graphics.md)**):**
-the place's Lighting style is Realistic. In a match `RoomLook` gives a strong warm sun with cooler, darker shade
-(the first version's even fill light read flat), warm haze, glow, sun shafts through the four windows (beams), soft
-dark strips at the foot of the 46 town buildings (Roblox has no ambient occlusion), a far-only focus blur, a light
-vignette, a faintly glowing ceiling (it faces away from the sun and read dark grey), lamp pools with shadows along
-the air ducts, and lamps in the desk hangars. 12-plane match in Studio: 60 FPS over the town, in a duct and in a
-chase view. Everywhere else, and with Dev > Room > "Look: today's", the exact look from before: the place's own
+the place's Lighting style is Realistic. In a match `RoomLook` lights the room from above, as its ceiling lights
+would (the sun stands almost overhead, soft-edged, with a bright fill: Alan's second flight found a low window sun
+"so dark everywhere", [playtest](../playtests/2026-12-13-match-look-first-flight.md)), the ceiling lamps' panels
+shine, the ceiling glows faintly, warm haze, glow, sun shafts through the four windows (beams), soft dark strips at
+the foot of the 46 town buildings (Roblox has no ambient occlusion), a far-only focus blur that steps aside for the
+fold cam's and cutscenes' own, a light vignette, lamp pools with shadows along the air ducts, and brighter lamps in
+the desk hangars. 12-plane match in Studio: about 60 FPS over the town, in a duct and in a chase view. Everywhere else, and with Dev > Room > "Look: today's", the exact look from before: the place's own
 numbers, the old rug and cardboard bumps (stored twins: `ReplicatedStorage.RoomLookOld.Rug`, MaterialService
 "FFP Cardboard Old" / "FFP Cardboard Smooth Old"), and Soft style through a Studio plugin (a game script may not set
 the style). Main menu: a painted board, the room never shows behind it. Undo steps are in the decision.
