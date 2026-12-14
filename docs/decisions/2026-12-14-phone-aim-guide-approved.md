@@ -14,8 +14,19 @@
   ([playtest](../playtests/2026-12-14-aim-guide-real-thumb-and-strong-bots.md)): the guide puts the aim circle on the
   ring more, but the shots go where the nose points and the nose trails the circle, so few more shots land. Offered
   wider shot help, the guide steering the nose, both, or no change: **he picked "Guide steers the nose"** (the guide
-  also turns the plane's nose toward the lead ring, not only the aim circle). Next: a how-it-works note with its
-  numbers for his OK, then build, then shots-land measured guide on and off.
+  also turns the plane's nose toward the lead ring, not only the aim circle). His words: "your aim is tied to your
+  nose, therefore it should have been pulling the nose from the beginning" (it was built on the aim circle: Claude's
+  mistake).
+- **The design he OK'd (2026-12-14):** the guide pulls the nose (and so the aim) firmly toward the lead ring, but only
+  while the thumb is pushing toward it or holding on it ("if you're actively trying, then it should aim you on there
+  pretty strongly"), stronger the better the push points at it; it stops at a close zone about the plane's size on
+  screen, inside which the pull fades to nothing, so the last placement is the player's ("even if you're a millimeter
+  off, your shots are going to miss"). Aim: lift a player new to the phone without lifting an expert past their skill.
+  Check before his phone test, in Play: a clumsy test thumb gains a lot, a skilled one a few points, and the skilled
+  one with the guide stays below a mouse pilot. **Next: the numbers (pull, close zone, what counts as trying) to him
+  first** ("Yes, write the numbers"), then build.
+- Not taken: a separate hidden skill score per device. Alan: real players will soon fill the rooms, so it would rarely
+  matter.
 
 ## Why
 Phone players could not stay on a weaving plane: the thumb has to chase every wiggle. Shooters on pads and phones solve
