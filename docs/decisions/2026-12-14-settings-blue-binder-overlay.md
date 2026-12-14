@@ -7,6 +7,10 @@
   screen it was opened from, dimmed, not a background picture of its own. "If you click the settings while you're in
   the Hangar, you'll see the Hangar."
 
+- After his own Play run of the build: "this new setting menu works great" (approved). He saw one fault: on a PC
+  the Boost key's plate showed "Boost", not Shift, until he clicked it and pressed Shift (not reproduced yet: a fresh
+  Studio profile showed Shift; being looked into).
+
 ## Why
 The binder reads as a real object at a glance and looks nothing like the lined-paper booklet he rejected; an overlay
 keeps the player where they were.
