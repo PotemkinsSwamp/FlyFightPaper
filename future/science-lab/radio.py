@@ -2,6 +2,7 @@
 from math import pi, tau, cos, sin, sqrt
 from parts import V, yaw
 from north import pitch, roll
+from supplies import book,pencil,tape
 
 CREAM,IVORY,HONEY,TRIM,BRASS='FFE1A6','FFF0C7','EBB563','A86625','ECA637'
 CARMINE,RED,DARK,EDGE='A31A23','D52728','511C27','771F1B'
@@ -41,20 +42,12 @@ def corrugation(p):
             p.bar('Fold',(129*s,h[0],a),(129*s,h[1],a+180/44),.7,'F1BD77',depth=1.6)
 
 def lobby(p):
-    p.draw('Lobby',(0,44,-9),(222,78,97),TAN,solid=True)
-    for y,h,w,d,c in [(12,14,226,101,TEAL),(19,2,226,102,AQUA),(69,7,227,103,TEAL),
-                      (73,2,227,103,AQUA),(78,8,228,104,HONEY),(83,2,229,105,CREAM)]:
-        p.draw('Cornice',(0,y,-9),(w,h,d),c)
-    # Twin ribbed terracotta piers, returning around both corners.
-    for s in [-1,1]:
-        x=s*100
-        for y,h,r,c in [(5,15,16,TEAL),(20,2,16,IVORY),(22,44,14,HONEY),(66,7,16.9,TEAL),
-                        (73,2,17,AQUA),(75,10,16.5,HONEY),(85,1,16.5,CREAM)]:
-            p.disc('Column',x,y,33,r,h,c,solid=h>12)
-        for i in range(18):
-            a=tau*i/18
-            if sin(a)>-.32 or cos(a)*s>.5:
-                p.disc('Flute',x+13.8*cos(a),22,33+13.8*sin(a),1.76,43,CREAM)
+    for y,h,c in [(5,20,'CE3529'),(25,37,'1C5A96'),(62,22,'209450')]:
+        book(p,0,y,-9,226,h,97,c,2)
+    for s in (-1,1):
+        pencil(p,(98*s,5,42),(98*s,91,42),13)
+    for y in (23,63):
+        p.draw('Trim',(0,y,41),(180,3,3),TEAL)
     def window(x,z,a,w=33):
         def panel(what,u,y,v,size,col):
             p.draw(what,V([x,y,z])+a@V([u,0,v]),size,col,a)
@@ -71,13 +64,15 @@ def lobby(p):
         for z in [-33,3]:window(111*s,z,yaw(s*pi/2),26)
     for x in [-78,-27,27,78]:window(x,-57.5,yaw(pi))
     p.draw('Entrance',(0,40,42),(61,52,8),TEAL)
+    for side in (-1,1):
+        pencil(p,(side*38,9,46),(side*38,80,46),9)
     for s in [-1,1]:
         p.draw('Door',(s*12,40,47),(23,44,3),EDGE)
         p.draw('Inset',(s*12,45,49),(17,21,1),'FFCA4B')
         p.draw('Panel',(s*12,27.5,49),(17,9,1),CARMINE)
         p.draw('Handle',(s*3,36,51),(2,8,3),BRASS,metal=True)
     for k in range(4):
-        p.draw('Stone step',(0,7+k*4,65-k*4),(73,4,39-k*8),TAN,solid=True)
+        p.draw('Folded step',(0,7+k*4,65-k*4),(73,4,39-k*8),'FFBF18',solid=True)
         p.draw('Step lip',(0,8.5+k*4,84-k*8),(73,1.4,2.2),CREAM)
     for s in [-1,1]:
         for k in range(4):
@@ -104,41 +99,50 @@ def receiver(p):
     rounded(p,'Case seam',0,138,-38,202,109,2,19,EDGE)
     rounded(p,'Face rim',0,138,28,202,109,3,19,CARMINE)
     rounded(p,'Face',0,138,30,199,105,3,17,RED)
-    rounded(p,'Bezel',0,138,33,181,82,5,14,CREAM)
-    rounded(p,'Panel',0,138,36,177,77,2,12,'F2C47F')
-    # Grille on a recessed disk, with alternating warp threads and brass lip.
+    # Exposed fluting between two sheets of red card.
+    for s in (-1,1):
+        p.draw('Cut edge',(0,138+s*51,31.8),(167,5.2,1),'77401B')
+        for j in range(44):
+            x=-83+j*3.75
+            p.bar('Corrugation',(x,138+s*51+2*(-1)**j,32.6),
+                  (x+3.75,138+s*51-2*(-1)**j,32.6),.96,'FFD68A')
+        for i in range(18):
+            p.bar('Side flutes',(s*98,104+i*3.75,31.6),(s*98,104+(i+1)*3.75,31.6),
+                  2.6,TRIM if i%2 else CREAM)
     x,y=-49,139
-    circle(p,'Felt',x,y,38,42,4,INK)
-    for i in range(-11,12):
-        length=2*sqrt(36**2-(3*i)**2)
-        p.draw('Loom',(x+3*i,y,40.4),(1.45,length,1),'524645')
-        p.draw('Weft',(x,y+3*i,40.8),(length,1,1),'685749')
-    ring(p,'Speaker surround',x,y,41,40,6,8,BRASS)
-    ring(p,'Lip',x,y,45,42,1.8,1,CREAM)
-    ring(p,'Liner',x,y,45,36.8,1.7,1,TRIM)
+    circle(p,'Black paper',x,y,33,41,4,INK)
+    ring(p,'Card speaker',x,y,37,40,6,10,'BD7430')
+    ring(p,'Cut edge',x,y,42,42,1.8,1,'FFE2A3')
+    ring(p,'Inside edge',x,y,42,36.8,1.7,1,'FFC469')
+    for i in range(60):
+        def pt(j):
+            a=tau*j/60
+            r=39.5+2*(-1)**j
+            return x+r*cos(a),y+r*sin(a),42.75
+        p.bar('Fluting',pt(i),pt(i+1),1.05,'FFDE96')
     for i in [-1,0,1]:
-        w=72-4*abs(i)
-        p.draw('Slat',(x,y+i*13,46),(w,4,4),STEEL,metal=True)
-        p.draw('Polish',(x,y+i*13+1,48),(w,1,1),CHROME)
-        for s in (-1,1):
-            circle(p,'Pin',x+w*.5*s,y+i*13,46,2.3,4,CHROME)
-    rounded(p,'Tuner surround',40,154,38,89,30,5,9,IVORY)
-    rounded(p,'Blue glass',40,154,41,85,26,3,7,NAVY)
-    rounded(p,'Blue inlay',40,153,43,80,19,1,5,BLUE)
-    p.draw('Line',(40,152,44),(68,1,1),'7DF5FB')
-    for j in range(-6,7):
-        h=5 if j%3 else 8
-        p.draw('Tuning mark',(40+j*5.3,152+h/2,44),(1,h,1.1),'B6F4FF')
-    p.draw('Red needle',(51,154,45),(2,20,1.6),RED,roll(-.19))
+        w=74-5*abs(i)
+        rounded(p,'Craft stick',x,y+i*16,45,w+7,6.6,3.6,3.2,'FFCF8B')
+        p.draw('Grain',(x,y+i*16+1.4,46.9),(w-4,.54,.25),'E7A967')
+    rounded(p,'Index card',40,154,34,89,30,4,4,IVORY)
+    for h in (146,153,160):
+        p.draw('Ruled line',(40,h,36.25),(84,.7,.3),'91C7E1')
+    p.draw('Marker',(40,150,36.6),(75,3,1),BLUE)
+    for j in range(-3,4):
+        h=12 if j%2 else 8
+        p.draw('Scale',(40+j*12,150+h/2,36.8),(1.8,h,1),BLUE)
+    p.draw('Pointer',(51,154,38),(3,20,1.6),'F53325',roll(-.28))
+    for j in (-1,1):tape(p,(40+j*42,166,37),-j*.66,19,7)
     for x in [19,62]:
-        circle(p,'Recess',x,120,38,15,4,TRIM)
-        circle(p,'Dial',x,120,44,13,13,HONEY)
+        cap='FFC518' if x==19 else '1679EE'
+        circle(p,'Recess',x,120,35,14,7,TRIM)
+        circle(p,'Bottle cap',x,120,44,13,13,cap)
         for i in range(24):
             a=tau*i/24
-            p.draw('Dial rib',(x+12.7*cos(a),120+12.7*sin(a),45),(1,1.5,11),CREAM,roll(a))
-        circle(p,'Cap',x,120,51,12,2,IVORY)
-        circle(p,'Inset',x,120,52,10,1,HONEY)
-        p.draw('Indicator',(x,128,52.7),(1.7,5,.5),TRIM)
+            p.draw('Dial rib',(x+12.7*cos(a),120+12.7*sin(a),45),(1,1.5,11),'F29102' if x==19 else '154BBB',roll(a))
+        circle(p,'Cap',x,120,51,12,2,cap)
+        circle(p,'Inset',x,120,52,10,1,cap)
+        p.draw('Indicator',(x,128,52.7),(1.7,5,.5),cap)
     # Rear service plate with vents, slotted screws, battery flap and feet.
     rounded(p,'Service panel',0,138,-48,171,81,4,10,CARMINE)
     for j in range(6):
@@ -157,19 +161,16 @@ def receiver(p):
     p.bar('Socket ring',(107,118,-3),(110,118,-3),11,BACK,round=True)
     def wire(t):return (109+14*sin(t*pi),118-34*t,-3+7*sin(t*pi))
     for j in range(26):
-        p.bar('Braid',wire(j/26),wire((j+1)/26),5.7 if j%2 else 6.3,STEEL if j%2 else BACK,round=True)
+        p.bar('Braid',wire(j/26),wire((j+1)/26),5.7 if j%2 else 6.3,IVORY if j%2 else 'EF4942',round=True)
     p.disc('Ferrule',109,84,-3,5,4,STEEL)
 
 def aerial(p):
     for s in [-1,1]:
-        p.draw('Handle foot',(-10+s*46,194,-6),(21,5,18),STEEL,metal=True)
-        p.bar('Stem',(-10+s*46,196,-6),(-10+s*46,204,-6),8,STEEL,round=True,metal=True)
-        def pos(t):return (-10+s*(34+12*cos(t)),204+12*sin(t),-6)
-        for i in range(8):
-            p.bar('Chromed elbow',pos(i*pi/16),pos((i+1)*pi/16),8,CHROME,round=True,metal=True)
-    p.bar('Grip',(-44,216,-6),(24,216,-6),14,TAN,round=True)
-    for s in [-1,1]:
-        p.bar('Grip seam',(-10+31*s,216,-6),(-10+33*s,216,-6),15,TRIM,round=True)
+        x=-10+s*37
+        p.draw('Handle foot',(x,194,-6),(19,4,16),'D59C5D')
+        p.draw('Folded tab',(x,203,-6),(10,20,12),'FFE3A5',solid=True)
+        tape(p,(x,211,1),.19*s,11,13)
+    pencil(p,(43,214,-6),(-63,214,-6),13)
     x,z=67,-7
     for i in range(3):
         y,r=193+i*30,16-5.5*i
@@ -178,16 +179,18 @@ def aerial(p):
         for j in range(4):
             a=yaw(pi*.5*j)
             def at(t,h):return V([x,y,z])+a@V([t*(r-5.5*h),30*h,r-5.5*h])
-            p.bar('Tower leg',at(1,0),at(1,1),4,RED)
+            for k in range(6):
+                p.bar('Striped straw',at(1,k/6),at(1,(k+1)/6),5,IVORY if k%2 else 'F13735',round=True)
             for s in [-1,1]:
                 p.bar('Cross brace',at(s,0),at(-s,1),2,IVORY)
-    p.disc('Lightning rod',x,256,z,4,19,STEEL,metal=True)
+    p.disc('Drinking straw',x,256,z,4,19,IVORY)
     for s in [-1,1]:
         y=260-s*9
-        p.bar('Crossarm',(x,y,z),(x+s*34,y,z),2.1,STEEL,round=True)
+        for i in range(7):
+            p.bar('Crossarm',(x+s*i*4.85,y,z),(x+s*(i+1)*4.85,y,z),3.6,IVORY if i%2 else RED,round=True)
         for k in range(3):
             px=x+s*(12+k*10)
-            p.disc('Element',px,y-6,z,1.1,12,CHROME,metal=True)
+            p.disc('Element',px,y-6,z,1.65,12,IVORY)
     p.disc('Beacon base',x,272,z,6,5,CHROME)
     p.ball('Red beacon',(x,281,z),6,RED)
 

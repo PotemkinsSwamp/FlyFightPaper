@@ -200,8 +200,12 @@ def check(m):
         corridor('exit',(x,72,z),(x,380,z),(16,0,6))
     corridor('volcano',( -335,133+RISE,0),(335,133+RISE,0),(0,11,13))
     corridor('underpass',(-335,116,0),(335,116,0),(0,14,13))
-    from landmarks import BOLTS
-    assert (MAGNET[0],180,MAGNET[1]) in BOLTS
+    from lanes import LANES,spots
+    pickup=spots()
+    assert len(set(tuple(mark['at']) for mark in pickup))==len(LANES)==20
+    for label,x,y,z,axis,reach,clear in LANES:
+        d=V((reach,0,0) if axis=='x' else (0,0,reach))
+        corridor(label,V((x,y,z))-d,V((x,y,z))+d,(0,12,17) if axis=='x' else (17,12,0))
     x,z=MAGNET
     corridor('magnet',(x,180+RISE,z-120),(x,180+RISE,z+120),(16,10,0))
     for x,z in (BEAKER,(320,-470)):

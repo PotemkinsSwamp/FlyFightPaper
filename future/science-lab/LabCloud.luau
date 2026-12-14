@@ -1,5 +1,4 @@
 -- Room 14 only. Use the town's sight-line rules with a lab-sized powder bank.
-local Rules=require(script.Parent.CombatRules)
 local Run=game:GetService("RunService")
 local Cloud={}
 local inFog
@@ -7,7 +6,13 @@ function Cloud.setFogTest(test) inFog=test end
 -- The long axis crosses the magnet aisle. The narrow one ends before the desks.
 local radii=Vector3.new(800,350,550)
 local drift=Vector3.new(-30,110,-95)
-local spec={radius=1,seconds=14,cooldown_seconds=45}
+local fade=12
+local spec={seconds=30+fade,cooldown_seconds=75}
+-- Server and clients sample the same clock, including a late join.
+function Cloud.strength(untilAt,now)
+    local u=math.clamp(((untilAt or 0)-now)/fade,0,1)
+    return u*u*(3-2*u)
+end
 local function room() return workspace:FindFirstChild("Arena") end
 
 local function reset(a)
@@ -36,7 +41,7 @@ end
 local function crosses(a,from,to)
     local center=a:GetAttribute("CloudAt")
     if not center then return false end
-    local size=Rules.chalkRadius(spec,a:GetAttribute("CloudUntil"),workspace:GetServerTimeNow())
+    local size=Cloud.strength(a:GetAttribute("CloudUntil"),workspace:GetServerTimeNow())
     if size<=0 then return false end
     local start=(from-center)/radii
     local delta=(to-from)/radii
@@ -135,7 +140,7 @@ function Cloud.start()
         end
         local untilAt=a:GetAttribute("CloudUntil")
         local center=a:GetAttribute("CloudAt")
-        local radius=Rules.chalkRadius(spec,untilAt,now)
+        local radius=Cloud.strength(untilAt,now)
         local camera=workspace.CurrentCamera
         if not camera then return end
         local at=camera.CFrame.Position
@@ -153,7 +158,8 @@ function Cloud.start()
                 jet:Clear()
             else
                 if age<.65 then jet:Emit(math.ceil(115*step)) end
-                scatter(if fresh and age>.8 then 190 else math.ceil(step*(if age<1.1 then 365 else 225)),size)
+                local count=if fresh and age>.8 then 190 else step*(if age<1.1 then 365 else 225)
+                scatter(math.floor(count*radius+random:NextNumber()),size)
             end
         elseif seen then
             dust:Clear()

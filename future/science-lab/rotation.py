@@ -129,6 +129,8 @@ replace(flight,'p.body.AssemblyLinearVelocity,elapsed,cruise*','p.body.AssemblyL
 replace(flight,'p.checkAt=now\n    if allowed then','FlightWindow.checked(p,now,allowed)\n    p.checkAt=now\n    if allowed then')
 replace(flight,'if p.model:GetAttribute("State")~="DESTROYED" then self:destroy(p,{kind="left"},cause) end',
     'if cause=="round_end" then self:clearLandingQueue(p) elseif p.model:GetAttribute("State")~="DESTROYED" then self:destroy(p,{kind="left"},cause) end')
+replace(flight,'marker:SetAttribute("ReadyAt",0);marker.Parent=pickupFolder',
+    'marker:SetAttribute("ReadyAt",0);if Gameplay.world.town_routes.floor_studs>175 and marker.Size.Y==80 then marker:SetAttribute("FlightLane",true) end;marker.Parent=pickupFolder')
 a=flight.text.index(' self.boundsCF,self.boundsSize=self.room:GetBoundingBox()')
 b=flight.text.index(' self.remote=Instance.new',a)
 body=flight.text[a:b].replace('local pickupFolder=Instance.new("Model")','local pickupFolder=workspace:FindFirstChild("SpeedPickups") or Instance.new("Model");pickupFolder:ClearAllChildren()')

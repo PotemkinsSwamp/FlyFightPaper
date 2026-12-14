@@ -1,8 +1,5 @@
 """Cross-lane bridges, resting on the edges of the north and volcano benches."""
 from parts import *
-from layout import MAGNET
-
-BOLTS=[(0,140,0),(0,80,-290),(MAGNET[0],180,MAGNET[1]),(990,200,0),(-990,200,40),(0,160,700)]
 
 def bridges(m):
     m.group('Textbook crossings')

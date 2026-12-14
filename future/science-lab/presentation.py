@@ -23,19 +23,16 @@ def connect(base,trial,module,replace):
         '''local center=Vector3.new(desk.Position.X,deskTop,desk.Position.Z)
         if lab then
             local lane=if place==1 then 0 elseif place==2 then -1 else 1
-            spots[place]=center+right*lane*desk.Size.Z/3+back*(place==1 and 76 or 55)
+            spots[place]=center+right*lane*(desk.Size.Z/2-48)+back*(place==1 and 74 or 4)
         else
             spots[place]=center+back*desk.Size.Z*(place==1 and FIRST_FORWARD or SIDE_FORWARD)
         end''')
-    replace(win,'local rise, stack = stackBooks(world, place, spot, scale)','''local rise,stack=0,{}
-    -- Only the book-kicking emote needs its own books on the bench.
-    if workspace:GetAttribute("ActiveMap")~="Lab" or (place==1 and Cutscene.emoteName(1)=="BookKicker") then
-        rise,stack=stackBooks(world,place,spot,scale)
-    end''')
-    replace(win,'local tilt = -math.rad(GROUP_TILT)','local tilt = -math.rad(lab and 13 or GROUP_TILT)')
-    replace(win,'deskTop + GROUP_EYE * height','deskTop + (lab and 1.22 or GROUP_EYE) * height')
+    # Use the game's original 6, 4 and 2 book piles. Clear the runway mouth
+    # behind first place and stay inside the 420 by 250 worktop.
+    replace(win,'local tilt = -math.rad(GROUP_TILT)','local tilt = -math.rad(lab and 11 or GROUP_TILT)')
+    replace(win,'deskTop + GROUP_EYE * height','deskTop + (lab and 1.59 or GROUP_EYE) * height')
     replace(win,'(across + SIDE_ROOM * height) / aspect, FRAME_TALL * height / 2',
-        '(across + (lab and .96 or SIDE_ROOM) * height) / aspect, (lab and (Cutscene.emoteName(1)=="BookKicker" and 3.4 or 2.68) or FRAME_TALL) * height / 2')
+        '(across + (lab and 1.12 or SIDE_ROOM) * height) / aspect, (lab and 3.45 or FRAME_TALL) * height / 2')
     replace(win,'local onDesk = desk.Size.Z / 2','local onDesk = (lab and desk.Size.X or desk.Size.Z) / 2')
     replace(win,'(desk.Position - spots[place]):Dot(back) + desk.Size.Z / 2','(desk.Position - spots[place]):Dot(back) + (lab and desk.Size.X or desk.Size.Z) / 2')
     replace(win,'1 - (1 - POOL_CLEAR) * level','1 - (1 - (workspace:GetAttribute("ActiveMap")=="Lab" and .91 or POOL_CLEAR)) * level')
@@ -49,6 +46,41 @@ def connect(base,trial,module,replace):
     replace(win,'if i % 400 == 0 then RunService.Heartbeat:Wait() end','if i % (lab and 2600 or 400) == 0 then RunService.Heartbeat:Wait() end')
     replace(win,'local chair = room:FindFirstChild("Chair" .. desk.Name:sub(5))','local chair = not lab and room:FindFirstChild("Chair" .. desk.Name:sub(5))')
 
+    # Lab scoring starts at the lower face. Projecting the ring onto the
+    # classroom floor would hide both the active and preview outlines in ice.
+    control=module('ControlZone')
+    replace(control,'local floating = c[2] - zone.half_height > FLOATING_ABOVE',
+        'local floating = workspace:GetAttribute("ActiveMap")=="Lab" or c[2] - zone.half_height > FLOATING_ABOVE')
+    replace(control,'local index, nextIndex, holder, moveAt, heardAt, drawnAt = nil, nil, false, 0, 0, 0',
+        '''local index, nextIndex, holder, moveAt, heardAt, drawnAt = nil, nil, false, 0, 0, 0
+    workspace:GetAttributeChangedSignal("ActiveMap"):Connect(function()
+        index,nextIndex,drawnAt=nil,nil,0
+        state.zone,state.nextZone,folder.Parent=nil,nil,nil
+    end)''')
+    pickups=module('SpeedPickups')
+    replace(pickups,'bolt.CastShadow = false','''bolt.CastShadow = false
+    -- The larger openings need a legible pickup from the preceding gate.
+    if marker:GetAttribute("FlightLane") then
+        bolt.Size *= if marker.Position.Y>540 then 1.9 else 1.35
+    end''')
+    # On a wide monitor the classroom's "one third per card" rule puts the
+    # outer cards far from their books. Project onto the stack and keep a gap.
+    start='plate.frame.Position = UDim2.fromOffset(math.clamp(at.X,'
+    a=win.text.index(start)
+    b=win.text.index('\n',win.text.index('screen.Y - PLATE_H',a))
+    original=win.text[a:b]
+    replace(win,original,'''if lab then
+                    local x=camera:WorldToViewportPoint(spots[place]).X
+                    local gap=math.min(screen.X/3,PLATE_W*fit*1.105+6)
+                    local mid=screen.X/2
+                    if place==2 then x=math.min(x,mid-gap)
+                    elseif place==3 then x=math.max(x,mid+gap)
+                    else x=mid end
+                    plate.frame.Position=UDim2.fromOffset(math.clamp(x,half,screen.X-half),
+                        math.min(at.Y+6,screen.Y-PLATE_H*plate.scale.Scale-8))
+                else
+                    '''+original+'''
+                end''')
     camera=module('ChaseCamera')
     replace(camera,'local position, look, up','local position, look, up\n local tracked,life,arm')
     replace(camera,'if not body then airstream(camera, dt, 0); return end','''if not body then tracked=nil airstream(camera,dt,0) return end

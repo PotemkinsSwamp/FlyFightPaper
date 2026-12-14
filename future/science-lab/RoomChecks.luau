@@ -21,6 +21,49 @@ return function()
     for i=1,6 do assert(covered[i]) end
     local window=require(root.Trial.FlightWindow)
     local rules=require(root.Shared.FlightRules)
+    local control=require(root.Shared.MatchRules)
+    local fog=game.HttpService:JSONDecode(room["Dry ice"].Airways.Value).top
+    local cfg=require(root.Generated.Gameplay)
+    for _,zone in cfg.rounds.control_zones do
+        local c=Vector3.new(table.unpack(zone.center))
+        local bottom=c-Vector3.yAxis*zone.half_height
+        assert(bottom.Y-22>fog and control.inZone(bottom,zone),zone.name)
+        assert(not control.inZone(bottom-Vector3.yAxis,zone))
+        assert(not control.inZone(Vector3.new(c.X,fog,c.Z),zone))
+    end
+    assert(#workspace.SpeedPickups:GetChildren()==20)
+    local flight=require(game.ServerScriptService.FlyFightPaper.FlightService)
+    local rig=Instance.new("Model")
+    rig:SetAttribute("State","FLYING")
+    rig:SetAttribute("BoostMax",90)
+    local hitCount=0
+    local match={fans={},spitballs=function()return 0 end,onPickup=function()hitCount+=1 end}
+    for _,marker in workspace.SpeedPickups:GetChildren() do
+        local at,size=marker.Position,marker.Size
+        local d=(if size.X==18 then Vector3.xAxis else Vector3.zAxis)*120
+        assert(at.Y-size.Y/2>fog and rules.segmentHitsBox(at,size,at+d,at-d),marker.Name)
+        assert(rules.segmentHitsBox(at,size,at-d,at+d))
+        local outside=at+Vector3.yAxis*(size.Y/2+1)
+        assert(not rules.segmentHitsBox(at,size,outside+d,outside-d))
+        -- A detached copy exercises the game's real speed and recharge code.
+        -- The check leaves the live pickup usable and grants no progress.
+        for _,dir in {-1,1} do
+            local token=marker:Clone()
+            token:SetAttribute("ReadyAt",0)
+            match.pickups={token}
+            local now=workspace:GetServerTimeNow()
+            local pos=at+d*dir
+            local sample={model=rig,body={Position=pos,CFrame=CFrame.new(pos)},launchAt=now,pickupFrom=at-d*dir}
+            rig:SetAttribute("Boost",0)
+            flight.regionsFor(match,sample,now)
+            assert(sample.pickupBonus>0 and sample.pickupUntil>now and rig:GetAttribute("Boost")>0)
+            sample.pickupFrom=at-d*dir
+            flight.regionsFor(match,sample,now+.1)
+            token:Destroy()
+        end
+    end
+    rig:Destroy()
+    assert(hitCount==40,"double collection")
     local zero=Vector3.zero
     local speed=106*require(root.Generated.Gameplay).flight.lift_dive_max_speed_factor
     local velocity=Vector3.xAxis*speed
@@ -53,7 +96,7 @@ return function()
                 settings.apply(key)
                 local town=key=="Town"
                 assert(g.world==w and w.paper_targets==signs and g.rounds.control_zones==zones)
-                assert(#signs==(town and 10 or 5) and #w.speed_pickups.spots==(town and 20 or 6))
+                assert(#signs==(town and 10 or 5) and #w.speed_pickups.spots==20)
                 assert(w.monorail.enabled==town and (#w.ducts.fans.spots>0)==town)
                 assert((zones[1].name=="Volcano")==not town)
             end
@@ -124,5 +167,5 @@ return function()
         pilot.dip(stub,p,b,V(0,194,0),10)
         assert((b.dip~=nil)==(blocked==4),"blind dive")
     end
-    return "Flight timing, worktop and two supports, 1200 ballots, all 6 slates, 8 map settings swaps, 5 targets on solid surfaces, 3 clear vote lanes, 3 blocked dives rejected and 1 clear pursuit"
+    return "6 lab zones, 40 two-way pickups, 20 misses, flight timing, worktop and two supports, 1200 ballots, all 6 slates, 8 map settings swaps, 5 targets on solid surfaces, 3 clear vote lanes, 3 blocked dives rejected and 1 clear pursuit"
 end

@@ -15,7 +15,8 @@ from habitat import tubes, EXITS
 from hamster import hamster
 from layout import *
 from graphics import dry_ice
-from landmarks import bridges, BOLTS
+from landmarks import bridges
+from lanes import routes, spots
 from north import north
 from south import south, corners
 from islands import islands
@@ -119,7 +120,7 @@ ZONES=[dict(name=n,center=[x,y,z],half_height=h,radius=r) for n,x,y,z,h,r in [
     ('Waterworks',-935,380,452,185,335),('Radio club',935,380,452,185,335),
     ('Seed library',935,380,-455,185,335),('DNA helix',-365,675,260,165,370)]]
 TARGETS=[dict(design=d,at=[x,y,z],yaw=a) for d,x,y,z,a in [
-    ('homework',935,368,452,64),('broccoli',320,330,470,34),('alarm-clock',-40,273.98,-560,180),
+    ('homework',1004,368,452,64),('broccoli',320,330,470,34),('alarm-clock',-40,273.98,-560,180),
     ('spider',-1250,178,600,-64), ('bath',-640,210,107,0)]]
 ROUTES={'route_x_positions':list(range(-1360,1361,340)),
         'route_y_positions':[244,410,610,785],'route_z_positions':list(range(-1050,1051,350))}
@@ -259,6 +260,7 @@ def model(root):
         islands(m)
         bridges(m)
     extras(m)
+    routes(m)
     m.paths=tubes(m)
     dry_ice(m,EXITS)
     ws=root.find('Item[@class="Workspace"]')
@@ -315,7 +317,7 @@ def main():
     world=json.loads((MAIN/'config/gameplay.json').read_text(encoding='utf-8'))['world']
     for f,x in zip(world['fans'],[-720,720],strict=True):
         f['center']=[x,338+RISE,0]
-    world['speed_pickups']['spots']=[dict(at=[x,y+RISE,z],box=[16,60,60]) for x,y,z in BOLTS]
+    world['speed_pickups']['spots']=spots()
     settings(root,world)
     for i in root.iter('Item'):
         if i.get('class') in ('Script','LocalScript') and name(i) not in ('LoadingFirst','Bootstrap'):

@@ -1,6 +1,6 @@
 # Science lab | isolated FlightTest
 
-This is a future map, outside all live projects. The [approved sketch](../../.planning/second-map/layout/index.html) sets the layout and [flight plan](../../.planning/second-map/layout/flight-plan.svg) shows this trial. The planet cradle swings continuously. The [class hamster](../../docs/decisions/2026-12-13-class-pet.md) rests, runs the tunnels and grabs passing planes. Two existing updrafts and six speed pickups use the game's systems.
+This is a future map, outside all live projects. The [approved sketch](../../.planning/second-map/layout/index.html) sets the layout and [flight plan](../../.planning/second-map/layout/flight-plan.svg) shows this trial. The planet cradle swings continuously. The [class hamster](../../docs/decisions/2026-12-13-class-pet.md) rests, runs the tunnels and grabs passing planes. Two existing updrafts and twenty speed pickups use the game's systems.
 
 ## Rebuild
 
@@ -18,9 +18,15 @@ refresh.py uses the original private classroom for geometry, baked surfaces and 
 
 Play joins the server directly. The server assigns an opening room and mode. RoomBallot.luau pairs each mode with a room for the whole vote. Both rooms must appear, and the entire slate changes each round. The existing mode vote owns eligibility, changes of mind, ties and totals. The winner determines the room as well. RoomCurtain.luau covers room switches during countdown. A repeat room keeps pilots in place. A changed room seats everyone at a new desk.
 
-MapRotation.luau and MapSettings.luau change the room and update existing references to its settings in place. Both rooms stay in memory in this test. presentation.py places all three winners on the existing west worktop in front of the chalkboard. The hangars and desk stay in place. Only the Book Kicker emote uses books as props. FlightWindow.luau restarts the motion sample with each takeoff and credits up to a quarter second of repeated position readings. TrialPullbacks and TrialPullbackAt on the pilot model record server corrections and seconds from takeoff for diagnosis. This applies only to the combined trial.
+MapRotation.luau and MapSettings.luau change the room and update existing references to its settings in place. Both rooms stay in memory in this test. presentation.py places all three winners on the existing west worktop in front of the chalkboard. The hangars and desk stay in place. The three normal stacks have six, four and two books. First stands 70 studs forward of the two runners-up, with 162 studs from the centerline to each side stack. The wider shot keeps the three emotes together. FlightWindow.luau restarts the motion sample with each takeoff and credits up to a quarter second of repeated position readings. TrialPullbacks and TrialPullbackAt on the pilot model record server corrections and seconds from takeoff for diagnosis. This applies only to the combined trial.
 
 LabSound.luau plays cues for the crater, nearby impacts, cradle, towers, powder and pet with the existing effect volume. LabPilot.luau reuses the game's steering, chooses hazards within reaction range and checks a way back out before a short dive. A lost target is estimated from the last sighting. The lab uses its own flight grid, control zones, voting lanes, fan columns, pickups and hidden paper signs. Run RoomChecks.luau on the combined Play server before joining. Restart Play after command checks so there is only one simulation.
+
+## Science fair lanes
+
+lanes.py defines the fly-through geometry and pickup positions together. Six lower boosts sit in the volcano, under the ruler, inside the magnet and rubber arch, and through the magnifier and tape roll. Four straw and craft-stick bridges connect the long benches to the exhibit tables. Two upper runs along X and two cross runs along Z contain ten hanging science mobiles. Follow the reels, pencils and atomic orbits around the room. The larger openings use larger bolt art. The normal speed bonus and timer apply.
+
+Airspace Control in the lab draws both circles at their scoring heights. The first classroom still uses the original surface projection. See [the approved materials](concepts/classroom-materials.html) for the greenhouse and radio and [the Play checks](../../docs/playtests/2026-12-14-lab-lanes.md) for the trials.
 
 ## Current room
 
@@ -55,7 +61,7 @@ The cage is safe. In a level stretch of tunnel or while peeking, the first unpro
 
 ## Powder cover
 
-The extinguisher stands beside the volcano on its northwest corner. The star beaker occupies the safety cart beside the goggles. The powder extends 800 studs along X, 350 vertically and 550 along Z from its center. At full size it passes the magnet without touching the hangars. The puff lasts 14 seconds, shrinking during the last seven, and takes 45 seconds to refill. Five lights show progress. A segment test through the oval suppresses tags, markers and outlines. The room remains visible inside. The denser floor fog and clear tubes are unchanged. Run WeatherChecks.luau on the local server before joining, then restart Play.
+The extinguisher stands beside the volcano on its northwest corner. The star beaker occupies the safety cart beside the goggles. The powder extends 800 studs along X, 350 vertically and 550 along Z from its center. At full size it passes the magnet without touching the hangars. The bank holds full strength for 30 seconds and fades over 12 more. The extinguisher can be triggered again 75 seconds from activation. Five lights show progress. A segment test through the oval suppresses tags, markers and outlines. The room remains visible inside. The denser floor fog and clear tubes are unchanged. Run WeatherChecks.luau on the local server before joining, then restart Play.
 ## Tower gushes and eruption trial
 
 The green beaker sits on the south bench beside the battery, across the lab from the blue flask. Its previous spot beside the test tubes now holds the magnet and its speed pickup. The beaker first bursts at 12 seconds and repeats every 31 seconds. The flask starts at 24 seconds and repeats every 37 seconds.

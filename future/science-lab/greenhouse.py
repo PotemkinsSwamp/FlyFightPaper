@@ -3,6 +3,7 @@ from math import cos, sin, pi, tau, atan2, hypot
 import numpy as np
 from parts import V, I, yaw, basis
 from north import roll, pitch
+from supplies import pencil,ruler,book,tape
 
 TEAL, DARK, RIM, GLASS = '08766D','044D4C','28A293','86DBE0'
 GOLD, CREAM, SOIL, STEM = 'FFB523','FFDAA5','482619','59841B'
@@ -27,27 +28,28 @@ def sunflower(p,s,scale):
         spike(p,pivot,roll(k*1.09),44*scale,24*scale,2.5*scale,LEAF if k==1 else STEM,'Folded leaf')
     rot=yaw(-.16*s)@pitch(-.17)@roll(-.14*s)
     center=V((x,y,z))
-    for j in range(20):
-        r=rot@roll(j*tau/20)
+    for j in range(12):
+        r=rot@roll(j*tau/12)
         at=center+r@V((0,8,-(j%2)*4))*scale
-        c=['FFCC16','EB8207','FFB710','FF9808'][j%4]
+        c=['FFD427','FFA60A','FFDF25','FFBA00'][j%4]
         p.draw('Petal base',at+r@(0,10*scale,0),V((15,27,4))*scale,c,r,0)
         spike(p,at+r@(0,9*scale,0),r,(20-j%2*3)*scale,16*scale,2.5*scale,c,'Golden petal')
     def face(name,offset,d,h,c,solid=False):
         p.draw(name,center+rot@V((0,0,offset))*scale,V((h,d,d))*scale,c,
                rot@yaw(pi/2),2,solid=solid)
-    face('Sunflower heart',0,29,13,'6A3115',True)
-    face('Seed bed',6.5,24,1.5,'412116')
-    for j in range(32):
-        a=j*2.4
-        d=1.83*(j+.5)**.5
-        p.draw('Seed',center+rot@V((d*cos(a),d*sin(a),7.5))*scale,
-               V((1.9,3.3,1.8))*scale,'CF7B31' if j%3 else 'F8B453',rot@roll(a),0)
-
+    face('Wooden button',0,32,13,'663821',True)
+    for side in (-1,1):
+        face('Button lip',6.6*side,32,1.4,'BF692E')
+        face('Button face',7.55*side,26,1,'965025')
+        for i in (-1,1):
+            for j in (-1,1):
+                p.draw('Thread hole',center+rot@V((i*4.6,j*4.6,8.2*side))*scale,
+                       V((.8,6,6))*scale,'221417',rot@yaw(pi/2),2)
 
 def pot(p,x,y,z,r,planted=True):
-    p.disc('Clay pot',x,y,z,r*.83,1.92*r,CLAY)
-    p.disc('Rolled rim',x,y+1.6*r,z,r,.48*r,ORANGE)
+    p.disc('Paper cup',x,y,z,r*.86,2*r,ORANGE)
+    p.disc('Rolled rim',x,y+1.86*r,z,r,.22*r,'FFF1CD')
+    p.disc('Folded foot',x,y,z,r*.88,.14*r,'FFE1B8')
     p.disc('Potting soil',x,y+2.08*r,z,r*.81,.07*r,SOIL)
     if planted:
         for j in range(4):
@@ -72,23 +74,9 @@ def garden(p):
         for i in range(52):
             p.bar('Folded card',(-130+5*i,2.5+1.8*(-1)**i,89.6*s),
                   (-125+5*i,2.5-1.8*(-1)**i,89.6*s),.68,'FFCB85')
-    # Staggered brickwork. The entry is set down into the sill by twelve studs.
-    box('Foundation',(0,14,-4),(220,18,117),'773020',solid=True)
-    box('Tiled floor',(0,23.5,-4),(219,1.5,117),'CA9C59')
-    for s in (-1,1):
-        for j in range(4):
-            for length,count,x0,z0,turn in [(221,11,0,s*57-4,0),(111,6,s*107.5,-4,pi/2)]:
-                r=yaw(turn)
-                for i in range(count+j%2):
-                    a=max(0,i-.5*(j%2))*length/count
-                    b=min(count,i+1-.5*(j%2))*length/count
-                    offset=(a+b-length)*.5
-                    if turn==0 and s==1 and j>1 and abs(offset)<37:continue
-                    box('Brick',V((x0,8.875+j*7.75,z0))+r@(offset,0,0),(b-a-.4,7.35,4.3),
-                        ['B74B28','C65B33','A94223','D36538'][(i+j)%4],r)
-        for z in (-59,51):
-            for y in (10,20.5,31):
-                box('Corner key',(s*106,y,z),(11 if y!=20.5 else 9,10,11),CREAM)
+    book(p,0,5,-4,221,18,118,'D03C31')
+    for sign in (-1,1):
+        book(p,sign*75,23,-4,70,13,118,'178448')
     for x in range(-50,51,10):
         box('Plank',(x,24.5,-4),(9.67,.7,114),'B47C42' if x%20 else 'B98247')
     # Two growing benches frame a narrow walk back to a propagation shelf.
@@ -118,8 +106,9 @@ def garden(p):
     for s in (-1,1):
         for x,h in [(110,111),(61,147)]:
             for z in (-63,55):
-                box('Post',(s*x,(h+36)/2,z),(5,h-36,5),TEAL,solid=True)
-                p.ball('Brass cap',(s*x,h,z),3.5,GOLD,metal=True)
+                pencil(p,(s*x,36,z),(s*x,h+9,z),9)
+                for level in (45,h-8):
+                    tape(p,(s*(x-10),level,z+(3.5 if z>0 else -3.5)),s*.25,12,5)
             box('Eaves',(s*x,h,-4),(6,6,123),TEAL,solid=True)
         box('Side glass',(110*s,73.5,-4),(1,75,118),GLASS,fade=.69,solid=True)
         for z in (-33.5,-4,25.5):
@@ -140,6 +129,7 @@ def garden(p):
             length=hypot(w,h)
             for j in range(5):
                 box('Glazing bar',(x*s,y,-63+29.5*j),(length+3,6 if j in (0,4) else 3,5 if j in (0,4) else 3),TEAL,rot,solid=True)
+            ruler(p,x*s,y,59, -s*atan2(h,w),length+4,13 if w==61 else 10)
             for j in range(4):
                 z=-48.25+29.5*j
                 if w==49 and j==2:
@@ -174,7 +164,9 @@ def garden(p):
     for x in range(-40,41,20):box('Rear sash',(x,91,-63),(3,110,3),TEAL)
     box('Front glazing',(0,148,55),(78,46,1),GLASS,fade=.65,solid=True)
     for s in (-1,1):
-        box('Jamb',(s*38,74,56),(5,101,6),DARK,solid=True)
+        pencil(p,(s*39,24,60),(s*39,132,60),8)
+        tape(p,(s*28,110,59),s*.19,12,7)
+        tape(p,(s*28,33,59),-s*.24,11,5)
         box('Door pane',(s*18.25,73.5,56),(35,99,1.2),GLASS,fade=.64,solid=True)
         for x in (2,34.5):box('Stile',(s*x,73.5,56),(4,99,6),TEAL)
         for y in (27,120):
@@ -183,8 +175,8 @@ def garden(p):
             p.disc('Barrel',s*36,y-sin(y)*4-5,60,1.35,10,'D58D11')
         p.ball('Door knob',(s*4,71,61),3.1,GOLD,metal=True)
         pot(p,s*57,5,69,11)
-        for j in range(2):box('Stone step',(s*22.75,9.75+j*9.5,72-j*8),(45.2,9.5,32-16*j),CREAM,solid=True)
-    box('Lintel',(0,126,56),(80,5,6),TEAL)
+        for j in range(2):box('Paper step',(s*22.75,9.75+j*9.5,72-j*8),(45.2,9.5,32-16*j),'75CB37' if j else '4EAF29',solid=True)
+    ruler(p,0,126,61,0,90,12)
     for j in range(18):
         a=pi*(j+.5)/18
         box('Arched transom',(38*cos(a),126+38*sin(a),57),(5,7.25,5),TEAL,roll(a))

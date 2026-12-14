@@ -30,7 +30,12 @@ return function()
         assert(not cloud.contact(a.Blackboard.Slate,now))
         service.chalkHit({},tank,now)
         local center=a:GetAttribute("CloudAt")
-        assert(center and a:GetAttribute("CloudUntil")==now+14)
+        assert(center and a:GetAttribute("CloudUntil")==now+42 and a:GetAttribute("CloudReadyAt")==now+75)
+        local finish=now+42
+        for t=0,30 do assert(cloud.strength(finish,now+t)==1) end
+        assert(cloud.strength(finish,now+36)==.5)
+        for t=31,42 do assert(cloud.strength(finish,now+t)<cloud.strength(finish,now+t-1)) end
+        assert(cloud.strength(finish,finish)==0 and cloud.strength(nil,now)==0)
         assert(cloud.inside(center))
         assert(cloud.inside(V(-580,322,-470)) and cloud.inside(V(-700,310,-515)))
         for _,axis in {V(800,0,0),V(0,350,0),V(0,0,550)} do
@@ -53,12 +58,12 @@ return function()
         local d=V(-1300,102,-600)
         assert(fog.insideTube(d) and not cloud.blocks(d,d-Vector3.yAxis*12))
         assert(cloud.blocks(d,V(450,100,900)))
-        assert(not cloud.contact(tank,now+44.9))
+        assert(not cloud.contact(tank,now+74.99))
         a:SetAttribute("CloudUntil",workspace:GetServerTimeNow()+1)
         assert(not cloud.inside(center+V(145,0,0)))
         a:SetAttribute("CloudUntil",now-1)
         assert(not cloud.inside(center))
-        assert(cloud.contact(tank,now+45))
+        assert(cloud.contact(tank,now+75))
     end
     local ok,why=pcall(checks)
     a:SetAttribute("LabStart",nil)

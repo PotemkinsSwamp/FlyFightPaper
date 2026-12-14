@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Room 14 | Classroom materials</title>
+<style>*{box-sizing:border-box}body{margin:24px auto;padding:0 3vw;max-width:1480px;background:#f6f1e6;color:#193744;font:17px/1.4 Segoe UI,sans-serif}h1,h2{margin:18px 0 5px}p{margin:6px 0 15px}a{color:#055e7c}svg{width:100%;border-radius:12px}g{cursor:pointer}rect{stroke:#036776;stroke-width:2;fill:transparent;stroke-dasharray:5 4}circle{fill:#073949;stroke:white;stroke-width:2}text{fill:white;font:bold 15px Segoe UI;text-anchor:middle}g:hover rect,.picked rect{stroke:#ff5200;stroke-width:5;stroke-dasharray:none}main{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{display:flex;align-items:center;background:white;padding:10px;margin:8px 0;border-radius:9px;gap:16px;cursor:pointer}article svg{width:135px;flex-shrink:0}article.picked{outline:3px solid #ff5200}b,small{display:block}small{color:#006859} @media(max-width:900px){main{display:block}}</style>
+<h1>Science fair builds | Room 14</h1>
+<p>Use the classroom supplies shown here on the <a href="index.html">measured originals</a>. Select a card to highlight its position. Sizes in studs use the existing parts, including the hidden side and back.</p>
+<svg id="sheet" viewBox="0 0 1536 1024"><image href="classroom-materials.png" width="1536" height="1024"/></svg>
+<h2>What stays from the old measurements</h2>
+<p>Both trays stay 260 × 180 × 5 on their 280 × 206 benches. Keep the clear approach, side lanes, rear details, greenhouse interior and the paper target on the radio. The single view exaggerates the book heights, shows a longer handle and omits the weather vane. Keep the existing footprint, heights, roof vents and vane. Replace the surface details within those limits.</p>
+<main><section id="g"><h2>Sunflower Conservatory</h2></section><section id="r"><h2>Radio Club</h2></section></main>
+<script>
+const rows=[
+['G1',38,737,732,199,'Book foundation','221 × 118 × 31','Layer green, red and blue covers around cream page blocks. Keep the central walk clear.'],
+['G2',220,126,455,330,'Ruler rafters','123 × 118 × 201 hall','Paired maple rulers with black graduations. Keep the original gable, ridge and vane.'],
+['G3',36,408,177,352,'Pencil corners','49 × 118 × 111 per wing','Yellow pencils with pink erasers, silver ferrules and graphite tips. Clear folder sheets with taped seams.'],
+['G4',310,310,329,495,'Door and arch','73 × 99 doors, 76 × 40 arch','Green folded card, brass paper fasteners and ruler header.'],
+['G5',92,7,285,375,'Paper flowers','74 and 46 wide','Cut yellow petals, four-hole button cores, straw stems. Keep both vents.'],
+['G6',193,715,481,234,'Cup planters and steps','91 × 32 × 19 steps','Green paper steps between two orange cups. Keep watering can and interior seed trays.'],
+['R1',811,596,688,352,'Schoolbooks','229 × 104 × 79','Three worn book spines with visible page edges. Keep the doorway and windows.'],
+['R2',851,607,555,320,'Pencil posts','82 tall, 113 wide awning','Pencil columns and red striped paper shade. Keep yellow lightning badge.'],
+['R3',832,273,635,338,'Cardboard case','201 × 76 × 108','Folded red shoebox with fluted card exposed at its cut edges.'],
+['R4',835,315,274,251,'Speaker','86 diameter','Black paper cone, card rim, three rounded craft sticks.'],
+['R5',1106,346,289,224,'Tuner and knobs','89 × 30 plate, 28 diameter knobs','Blue marks on lined paper, red pointer, yellow and blue bottle caps.'],
+['R6',939,193,347,115,'Handle','106 × 14 × 31','A pencil on bent cardboard tabs. Keep the old width for aerial clearance.'],
+['R7',1230,15,266,270,'Aerial','69 × 32 × 92','Striped straw tower with masking tape and a red pompom. Match the side cable.']]
+for(const [id,x,y,w,h,title,size,desc] of rows){
+const inset='<svg viewBox="'+[x,y,w,h].join(' ')+'"><image href="classroom-materials.png" width="1536" height="1024"/></svg>'
+const group=document.createElementNS('http://www.w3.org/2000/svg','g')
+group.innerHTML='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/><circle cx="'+(x+16)+'" cy="'+(y+16)+'" r="18"/><text x="'+(x+16)+'" y="'+(y+21)+'">'+id+'</text>'
+document.querySelector('#sheet').append(group)
+const card=document.createElement('article')
+card.innerHTML=inset+'<div><b>'+id+' · '+title+'</b><small>'+size+'</small>'+desc+'</div>'
+document.getElementById(id[0].toLowerCase()).append(card)
+card.onclick=group.onclick=()=>{document.querySelectorAll('.picked').forEach(n=>n.classList.remove('picked'));group.classList.add('picked');card.classList.add('picked')}
+}
+</script></html>
