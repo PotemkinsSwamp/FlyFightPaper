@@ -67,6 +67,11 @@
   his fix, built: "have the inside of the hangar be lit up" (the hangar casts no shadow; no hangar lamps). After
   flying both: "It looks good. Upload the 6 [room] pictures ... then save the place." Uploaded; saved to Roblox as
   version 1896 (not published).
+- **Brighter, like the old look (2026-12-14):** "when you go to the new look, everything becomes kind of like dim ...
+  It looks like a rainy day"; he wants the old look's "well lit, happy" light with the new materials, reflections and
+  shadows. Matched by measuring the same camera spots in both looks (`RoomLook` MATCH, EFFECTS, haze 0.14 -> 0.05;
+  pictures `.planning/match-look/`). Then "the whites are too bright ... like looking at snow on a sunny day": less
+  sun, more soft fill, half the sky shine, glow only on truly bright things. Waiting on his flight.
 - **Undo, everything:** Lighting.LightingStyle back to Soft; remove `RoomLook`'s line in `Bootstrap.client.luau`;
   MaterialService "FFP Cardboard" NormalMap back to rbxassetid://109458590367756 and "FFP Cardboard Smooth" to empty
   (or delete those two and rename their "... Old" twins); delete MaterialService "FFP Carton Gloss"; every `CityRug` SurfaceAppearance NormalMap back to

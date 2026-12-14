@@ -17,19 +17,26 @@ local RoomLook = {}
 -- The room is lit from above by its ceiling lights (Alan: "the light needs to be coming from above, not mainly the
 -- windows"): Roblox lamps reach 120 studs and the ceiling is ~600 up, so the sun stands almost overhead as their light,
 -- soft-edged like many panels, with a bright fill so nothing sits in the dark.
+-- As bright, warm and colourful as the old look (Alan 2026-12-14: the match look read "like a rainy day ... dreary";
+-- he wants the old look's happy light with the new shadows and shine). Matched by measuring the same camera spots in
+-- both looks: colour and warmth match, overall about 5% darker; shadows stay a little deeper. Light surfaces must not
+-- glare (Alan, same day: "the whites are too bright ... like looking at snow on a sunny day"): less sun and more soft
+-- fill, half the sky shine on surfaces, and glow only on truly bright things (the desk hangar's brightest tenth went
+-- from 220 to 202 of 255, under the old look's 232).
 local MATCH = {
-	ClockTime = 12.7, GeographicLatitude = 15, Brightness = 2.6, ExposureCompensation = 0,
-	Ambient = Color3.new(0.55, 0.54, 0.56), OutdoorAmbient = Color3.new(0.58, 0.57, 0.59),
-	EnvironmentDiffuseScale = 0.2, EnvironmentSpecularScale = 1, ShadowSoftness = 0.55,
-	ColorShift_Top = Color3.new(1, 0.95, 0.88),
+	ClockTime = 12.7, GeographicLatitude = 15, Brightness = 2.1, ExposureCompensation = 0.3,
+	Ambient = Color3.new(0.66, 0.62, 0.56), OutdoorAmbient = Color3.new(0.74, 0.7, 0.64),
+	EnvironmentDiffuseScale = 0.2, EnvironmentSpecularScale = 0.5, ShadowSoftness = 0.55,
+	ColorShift_Top = Color3.new(1, 0.94, 0.86),
 }
 local EFFECTS = {
-	Bloom = { Intensity = 0.55, Size = 36, Threshold = 1.35 },
+	Bloom = { Intensity = 0.3, Size = 36, Threshold = 2 },
 	SunRays = { Intensity = 0.12, Spread = 0.6 },
-	WarmTint = { Contrast = 0.12, Saturation = 0.08, Brightness = 0, TintColor = Color3.new(1, 0.96, 0.9) },
+	WarmTint = { Contrast = 0.08, Saturation = 0.2, Brightness = 0, TintColor = Color3.new(1, 0.96, 0.9) },
 }
--- How thick the haze is belongs to Options.haze (none on Low graphics); this is its colour.
-local HAZE_DENSITY = 0.14
+-- How thick the haze is belongs to Options.haze (none on Low graphics); this is its colour. Thin, as in the old look
+-- (0.14 greyed the room).
+local HAZE_DENSITY = 0.05
 local HAZE = { Offset = 0, Haze = 0, Glare = 0, Color = Color3.fromRGB(240, 212, 176), Decay = Color3.fromRGB(240, 212, 176) }
 -- Shine (Alan: "reflections are a big thing"). Roblox reflects only the sky, never the room, so in a match the sky is
 -- six pictures of this classroom from its middle (tools/art/room_reflection.py; sky painted where they look out the
