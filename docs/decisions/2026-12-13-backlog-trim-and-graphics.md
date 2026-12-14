@@ -46,9 +46,13 @@
   all. Make it look super good, like a AAA game." The Dev switch must give the exact look from before any of this
   (Soft style included). Blur was not ruled on by name; "full realistic effects" is read as allowing a far-only
   depth of field, behind the same switch (October's "no blur in gameplay" stands for near things).
+- **Built all in (same night, [classroom](../world/classroom.md)):** the Dev switch is exact for numbers, rug and
+  cardboard from the game's own code; the Soft style needs the Studio plugin (tools/studio), because Roblox refuses
+  a game script that sets it. Live players have no Look button, so this matters only in Studio.
 - **Undo, everything:** Lighting.LightingStyle back to Soft; remove `RoomLook`'s line in `Bootstrap.client.luau`;
-  MaterialService "FFP Cardboard" NormalMap back to rbxassetid://109458590367756 and "FFP Cardboard Smooth" to empty;
-  every `CityRug` SurfaceAppearance NormalMap back to rbxassetid://136120657902737 (10 every 25 s: texture packs).
+  MaterialService "FFP Cardboard" NormalMap back to rbxassetid://109458590367756 and "FFP Cardboard Smooth" to empty
+  (or delete those two and rename their "... Old" twins); every `CityRug` SurfaceAppearance NormalMap back to
+  rbxassetid://136120657902737 (5 every 30 s: texture packs); delete `ReplicatedStorage.RoomLookOld`.
   Today's light numbers are the place's own and were never changed.
 
 ## Why

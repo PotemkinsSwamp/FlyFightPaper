@@ -857,7 +857,19 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   (`Instance.new("SurfaceAppearance")`, copy ColorMap/NormalMap/RoughnessMap/MetalnessMap/AlphaMode/Color), 5 every
   30 s, then check every pack with `SerializationService` before a save.
 - **Game scripts can't set `Lighting.LightingStyle` (2026-12-13).** It needs PluginOrOpenCloud: Studio MCP commands
-  can (plugin rights), a client script errors. The style lives in the place; scripts change the numbers.
+  can (plugin rights), a client script errors. The style lives in the place; scripts change the numbers. For a Studio
+  switch, a local plugin (it runs in the Play client too) copies a player attribute into the style
+  (`tools/studio/LookStyle.plugin.lua`). Swaps a game script can do: rename MaterialVariants (parts follow the name)
+  and reparent SurfaceAppearances (clone a stored twin; a clone keeps its texture pack).
+- **Realistic light has no ambient occlusion and no sky shading indoors (2026-12-13).** Ambient and OutdoorAmbient
+  light every surface alike (a black-Ambient test lit the whole town evenly), so shade comes only from the sun.
+  Fakes that work: flat black beams with a fading Transparency at building feet; a SurfaceGui with LightInfluence
+  0.35 on surfaces facing away from the sun (the ceiling). EnvironmentDiffuseScale 1 with the default sky turned the
+  room blue and flat. ColorShift_Bottom and a big up-facing SurfaceLight did nothing visible.
+- **A flat Beam's width runs along its attachments' Y axis (2026-12-13).** For a strip lying on the ground, build each
+  attachment with `CFrame.fromMatrix(pos, along, side)`; with Y up the beam stands on edge.
+- **Never key a weak table by an Instance (2026-12-13).** Roblox can drop the Lua handle of a part no script holds, so
+  `__mode = "k"` entries vanish while the part lives: the rug lost 146 of its pictures after the look flipped twice.
 - **Skin looks' packs live only in the place (2026-11-30).** All 1,771 `SkinLooks` carry packs Studio made, but
   `tools/art/skin_looks.py` writes none, so a place rebuilt from `default.project.json` (or a re-made skin-looks file)
   starts without them and Studio asks for ~1,800 packs at once (429s). Collect them first (the check above) or re-make slowly.

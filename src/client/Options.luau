@@ -16,10 +16,14 @@ end
 -- Graphics quality: the game can't move the player's own Roblox graphics slider, so it turns its own heavier
 -- lighting off instead (these Lighting changes stay on this player's screen). Effects counts read the attribute.
 local Lighting=game:GetService("Lighting")
+-- The room's haze: none on Low graphics, the match look's (RoomLook sets Lighting's MatchHaze) or the place's 0.06.
+function Options.haze(quality)
+ local air=Lighting:FindFirstChildOfClass("Atmosphere");if air then air.Density=quality=="Low" and 0 or Lighting:GetAttribute("MatchHaze") or 0.06 end
+end
 local function applyQuality(quality)
  Lighting.GlobalShadows=quality~="Low"
  for _,name in ipairs({"SunRays","Bloom"}) do local effect=Lighting:FindFirstChild(name);if effect then effect.Enabled=quality=="High" end end
- local air=Lighting:FindFirstChildOfClass("Atmosphere");if air then air.Density=quality=="Low" and 0 or 0.06 end
+ Options.haze(quality)
 end
 function Options.apply(settings)
  applyQuality(settings.quality)
