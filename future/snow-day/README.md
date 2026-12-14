@@ -2,6 +2,10 @@
 
 [Open the concept book](index.html) or read [Alan's choices](../../docs/decisions/2026-12-14-snow-day.md). This is a design study. Keep it outside live projects. No release date, model approval or gameplay tuning sign-off yet.
 
+## First section
+
+The [tower and fountain measurement sheet](section.html) compares the paintings with six detail views of the real models. Preserve the tower cap and the full three-tier fountain. The first trial covers this section only.
+
 ## Art direction
 
 Use current Classroom City as the physical layout. The FlightTest references in the gallery came from the local classroom copy. The generated images change some shapes, lettering, distances and object counts. Keep existing signs, the original train, planes, roofs, supported rails, hangars and landmarks when building. Preserve navigable widths. Keep mobile supports anchored. Use one snowman, the pond version with a paper cup, buttons, pencil and craft sticks. Treat the heater positions as alternatives pending measurement. Show clear routes through the snow and one or two changed approaches with banks, never invisible collision.
