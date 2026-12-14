@@ -1,6 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
+- Flight Pass > Titles previews and equips the [five milestones](../future/update-one/TOYBOX-PROPOSAL.md). Free has four chests and Premium adds five.
 - The [Pilot album](../docs/playtests/2026-12-13-pilot-album.md) is in both local combined FlightTests. 17 cards and 15 stamps have starter, achievement or pass sources. Free 45 includes Tiny Rex and Dino Dash. Drag either 3D preview to rotate it.
 - [Desk customization](../future/update-two/README.md) is paused in Update 2. Both Update 1 copies use the ordinary desk again. Reward tables await review.
 - [Flight Pass is playable](../docs/playtests/2026-12-13-flight-pass.md) in the combined local test only. The [approved calendar and prizes](../docs/decisions/2026-12-13-flight-pass.md) include a Golden Star at Premium Stage 48. The animated Toybox Takeover scene is installed. Payments are simulated. The prize art is still pending.
@@ -12,7 +13,7 @@
 
 ## Waiting on Alan
 - Try My profile > Achievements > Album goals. Check Explorer in the classroom and Space in the lab. Review long names with a title.
-- Review [the four remaining Toybox slots](../future/update-one/TOYBOX-PROPOSAL.md) and the order of milestone titles.
+- Review the [Update 1 backlog](../future/update-one/BACKLOG.md). Title art needs another pass. Try Titles on a long pilot name and check the chest timing.
 - [Toybox Takeover](../future/update-one/board/ToyboxStart.jpg) is saved. Check the red margin and drag halfway between cards. The notebook should settle on six whole stages. Drag the cards or use the wheel, try +10 Stages, then Buy Premium. No real purchases. Review the increasing prices and title styling.
 - Review the proposed 80,000 pass XP total. At five hours a week, seven matches per visit and three weeklies finish on day 37. Six matches and two weeklies stop at Stage 47. Check against beta data before settling the costs.
 - Compare the six decoration goals with the paired trail and skin requirements. The solo test has no opponents. The earlier [starter title checks](../docs/playtests/2026-12-12-pilot-achievements.md) still apply.

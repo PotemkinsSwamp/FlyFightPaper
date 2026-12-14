@@ -86,15 +86,15 @@ assert(#A.rows==#A.groups*3)
 function A.complete(row,counts)
     return (counts[row.key] or 0)>=row.goal and (not row.stat or (counts[row.stat] or 0)>=row.times)
 end
+local Titles=require(script.Parent.PassTitles)
 function A.title(id)
-    if id=="pass_ace" then return require(script.Parent.PassCatalogue).bonusTitle end
+    local title=Titles.get(id)
+    if title then return title.name end
+    if id=="pass_ace" then return "Toybox Boss" end -- Honor earlier trial owners only.
     return index[id] and index[id].title or ""
 end
 local function owns(p,a,id)
-    if id=="pass_ace" then
-        local pass=p.extensions and p.extensions.flightPass
-        return (p.extensions and p.extensions.collectibles and p.extensions.collectibles.pass_ace) or (pass and pass.items.pass_ace)
-    end
+    if Titles.get(id) or id=="pass_ace" then return Titles.owns(p,id) end
     return index[id] and a.earned[id]
 end
 local function record(p)

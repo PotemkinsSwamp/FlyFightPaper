@@ -8,6 +8,8 @@ def reward(text):
     if match:=re.fullmatch(r'(\d+) min of 2x (pilot XP|Paper)',text):
         return dict(kind="boost",id="xp" if match[2]=="pilot XP" else "paper",
                     amount=int(match[1]),name="2x "+match[2],label=match[1]+" minutes")
+    if text=="20 min of both boosts":
+        return dict(kind="both",amount=20,name="Both boosts",label="20 minutes each")
     if text.endswith(" chest"):
         tier=text[:-6]
         key=tier.lower().replace(" ","_")
@@ -31,22 +33,32 @@ def reward(text):
 def catalogue(here):
     text=(here/'FlightPass.html').read_text(encoding='utf8')
     rows=json.loads(text.split("const rows=",1)[1].split("const cases=",1)[0])
+    titles=json.loads(text.split("const milestones=",1)[1].split("const rows=",1)[0])
+    assert [t["stage"] for t in titles]==[10,20,30,40,50] and len({t["id"] for t in titles})==5
     costs=json.loads(re.search(r'climb:(\[[0-9,]+\])',text)[1])
     assert len(rows)==50 and all(len(pair)==2 for pair in rows)
     assert rows[47]==["Blue Ribbon chest","Golden Star chest"] and sum(costs)*10==80000
     table=[[reward(t) for t in pair] for pair in rows]
     awards=[cell[k] for pair in table for cell in pair if cell["kind"]=="look"
             for k in ("id","bundle") if k in cell]
-    assert len(awards)==len(set(awards))==24
+    assert len(awards)==len(set(awards))==20
     assert len([k for k in awards if k.startswith('album_')])==8
     assert table[44][0].get("bundle")=="album_stamp_dino"
-    return dict(costs=costs,rows=table,bonusTitle="Toybox Boss",bonusStage=10)
+    for i in (0,1):
+        track=[pair[i] for pair in table]
+        assert sorted(r['id'] for r in track if r['kind']=='chest')==sorted(
+            ['paper','sticker','sticker','blue_ribbon']+['golden_star']*i)
+        assert sum(r['amount'] for r in track if r['kind']=='paper')==(4150,7200)[i]
+        for key,minutes in [('paper',(100,210)),('xp',(100,225))]:
+            assert sum(r['amount'] for r in track if r['kind']=='both' or
+                       r['kind']=='boost' and r['id']==key)==minutes[i]
+    return dict(costs=costs,rows=table,titles=titles)
 
 def connect_pass(here,module,patch,add,folder,client,boot):
     data=json.dumps(catalogue(here),separators=(',',':'))
     assert ']==]' not in data
     add(folder,'ModuleScript','PassCatalogue','return game:GetService("HttpService"):JSONDecode([==['+data+']==])')
-    for name in ('FlightPass','PassEndpoint','PassBoard','PassTrack','ToyboxScene'):
+    for name in ('FlightPass','PassTitles','PassEndpoint','PassBoard','PassTrack','ToyboxScene'):
         add(client if name in ('PassBoard','PassTrack','ToyboxScene') else folder,'ModuleScript',name,(here/(name+'.luau')).read_text(encoding='utf8'))
     anchor='require(root.Trial.FlightProgress)(profiles,rounds)'
     patch(boot,anchor,anchor+'\nrequire(root.Trial.PassEndpoint)(profiles,rounds)')

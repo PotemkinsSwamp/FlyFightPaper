@@ -11,6 +11,12 @@ return function()
     assert(Pass.rows[48][1].id=="blue_ribbon" and Pass.rows[48][2].id=="golden_star")
     assert(Pass.premiumPrice==499)
     local album=require(root.Trial.PilotCollection)
+    local names={"Toybox Rookie","Action Figure","Limited Edition","Master Collector","Toybox King"}
+    local awards=require(root.Trial.Achievements)
+    local function chestTotals(now,paid)
+        assert(now.paper==(paid and 2 or 1) and now.sticker==(paid and 4 or 2))
+        assert(now.blue_ribbon==(paid and 2 or 1) and now.golden_star==(paid and 1 or 0))
+    end
     local rows={{1,1,"card_blocks"},{5,1,"stamp_brick"},{35,1,"stamp_bear"},{45,1,"card_dino"},
         {15,2,"card_train"},{20,2,"stamp_claw"},{49,2,"card_plush"}}
     for _,r in rows do
@@ -25,7 +31,7 @@ return function()
         assert(not pass.items[key])
         Pass.match(pilot,now,{})
         assert(pass.stage==n and pass.items[key] and album.owned(pilot)[key],key)
-        assert((pass.items.pass_ace==true)==(n>=10))
+        for _,t in Pass.titles do assert((pass.items[t.id]==true)==(n>=t.stage)) end
     end
     local free=schema.defaults(catalog)
     Pass.match(free,now,{})
@@ -53,12 +59,15 @@ return function()
             assert(not Pass.apply(pilot,{mode="skip",rev=before.rev},now))
         end
         local final=Pass.view(pilot,now)
+        chestTotals(final.stock,early)
+        if not early then assert(final.paper==4150 and final.bank.xp==100 and final.bank.paper==100) end
         assert((final.items.album_card_plush==true)==early and final.items.album_card_dino)
         assert(not Pass.skip(final) and final.stock.golden_star==(early and 1 or 0))
         assert(not Pass.apply(pilot,{mode="skip",rev=final.rev},now))
         if not early then advance("premium") end
         local paid=Pass.view(pilot,now)
         assert(album.apply(pilot,"plush:claw") and album.current(pilot)=="plush:claw")
+        chestTotals(paid.stock,true)
         assert(paid.premium and paid.stock.golden_star==1 and paid.paper==11350)
     end
     for i=0,49 do
@@ -89,10 +98,20 @@ return function()
         send("useXP","empty_bank")
         send("wear","title_locked")
         if when=="before" then send("premium") end
-        for n=1,47 do send("next") assert(state().stage==n) end
+        for n=1,47 do
+            send("next")
+            local v=state()
+            assert(v.stage==n)
+            for i,t in Pass.titles do
+                assert(t.stage==i*10 and t.name==names[i] and v.unlocked[t.id]==(n>=t.stage))
+                if n==t.stage-1 then
+                    send({kind="trialPass",mode="wear",title=t.id,rev=v.rev},"title_locked")
+                end
+            end
+        end
         assert(state().stock.golden_star==0)
         send("gold")
-        assert(state().stock.blue_ribbon==2 and state().stock.golden_star==(when=="before" and 1 or 0))
+        assert(state().stock.blue_ribbon==(when=="before" and 2 or 1) and state().stock.golden_star==(when=="before" and 1 or 0))
         if when=="after" then
             assert(state().paper==base.paper+3650)
             send("premium")
@@ -106,13 +125,17 @@ return function()
         assert(v.stock.golden_star==1 and v.stock.sticker==4 and v.stock.paper==base.stock.paper+2)
         local count=0
         for _ in v.items do count+=1 end
-        assert(count==25 and v.items.toybox_cursed_plush and v.items.toybox_wind_up_rex and v.items.toybox_snap_attack)
+        assert(count==25 and not v.items.pass_ace and v.items.toybox_cursed_plush and v.items.toybox_wind_up_rex and v.items.toybox_snap_attack)
         send("premium","already_premium")
         send({kind="trialPass",mode="next",rev=v.rev-1},"stale_pass")
-        send("wear")
-        assert(require(root.Trial.Achievements).worn(rec.Data)=="pass_ace")
-        assert(require(root.Trial.Achievements).title("pass_ace")=="Toybox Boss" and state().last=="Toybox Boss equipped")
+        send({kind="trialPass",mode="wear",title="wings",rev=state().rev},"title_locked")
+        for _,i in {5,4,3,2,1,5} do
+            local t=Pass.titles[i]
+            send({kind="trialPass",mode="wear",title=t.id,rev=state().rev})
+            assert(awards.worn(rec.Data)==t.id and awards.title(t.id)==names[i] and state().last==names[i].." equipped")
+        end
         send("remove")
+        assert(awards.worn(rec.Data)=="")
         send("usePaper")
         send("useXP")
         assert(state().bank.paper==295 and state().bank.xp==310)
@@ -122,6 +145,8 @@ return function()
         send("end")
         assert(state().day==43 and state().stock.golden_star==0)
         send("match","season_closed")
+        send({kind="trialPass",mode="wear",title=Pass.titles[1].id,rev=state().rev})
+        assert(awards.worn(rec.Data)==Pass.titles[1].id)
         assert(state().xp==80000 and state().paper==v.paper)
     end
     local store=service.new({mock=true,catalog=catalog,unix=function()return now end})
@@ -157,5 +182,5 @@ return function()
     assert(Pass.view(pilot,now).xp==2450)
     Pass.match(pilot,now+42*86400,{})
     assert(Pass.view(pilot,now).xp==2450)
-    return "50 stages, both upgrade orders, all grants, boost clock and "..missions.." mission events"
+    return "50 stages, both upgrade orders, five titles, 4+5 chests, boost clock and "..missions.." mission events"
 end

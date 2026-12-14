@@ -109,14 +109,15 @@ return function()
     local pass=require(root.Trial.FlightPass)
     pass.match(data,now,{})
     for _=1,5 do assert(pass.apply(data,{mode="skip",rev=data.extensions.flightPass.rev},now)) end
-    assert(pass.apply(data,{mode="wear",rev=data.extensions.flightPass.rev},now))
+    assert(pass.apply(data,{mode="wear",title=pass.titles[5].id,rev=data.extensions.flightPass.rev},now))
     assert(book.apply(data,"dino:dino"))
     local player=game.Players:GetPlayers()[1]
     assert(flight.apply(data,{mode="hold",user=player.UserId,rank=data.prestige,rev=flight.describe(data).rev,early=true}))
     assert(data.prestige==1)
     data.extensions.flightPass=nil
     pass.match(data,now,{})
-    assert(book.current(data)=="dino:dino" and awards.worn(data)=="pass_ace")
+    assert(book.current(data)=="dino:dino" and awards.worn(data)==pass.titles[5].id)
+    for _,t in pass.titles do assert(pass.view(data,now).unlocked[t.id]) end
     assert(awards.view(data).counts.secrets==1 and awards.view(data).counts.planets==1 and awards.view(data).counts.pond==1)
     assert(book.owned(data).album_card_rocket and not book.owned(data).album_stamp_ufo)
     for i=1,5 do record("vent"..i) record("lab"..i) end

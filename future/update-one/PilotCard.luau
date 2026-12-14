@@ -4,6 +4,7 @@ local UI=require(script.Parent.PaperUI)
 local Medal=require(script.Parent.PrestigeFrame)
 local Collection=require(root.Trial.PilotCollection)
 local Awards=require(root.Trial.Achievements)
+local Titles=require(root.Trial.PassTitles)
 local Card={}
 Card.path="rbxasset://textures/firstfold_vault_paper/Album"
 function Card.frame(parent,id,x,y,w,h)
@@ -81,15 +82,15 @@ function Card.draw(parent,p,x,y,w,h,compact)
     -- The rank shares the name's baseline at every width. Let the writing
     -- paper grow into the illustration before reducing the lettering.
     local extra=math.clamp((length-9)/11,0,1)
-    local left=.304-extra*(compact and .16 or .137)
+    local left=.304-extra*.034
     local diameter=h*(.815-.10*extra)
     local right=stamp and (.967-diameter/w) or .95
     local tw,th=w*(right-left),h*(compact and .79 or .738)
     local tag=Card.paper(f,"Paper","label",w*left,h*.485-th/2,tw,th)
     local has=sub~=""
-    local mid=has and .353 or .5
-    local d=th*(has and .49 or .65)
-    local pad=tw*.061
+    local mid=has and .343 or .5
+    local d=th*(has and (.465-extra*.033) or .65)
+    local pad=tw*.074
     local gap=th*.084
     local badge=Card.image(tag,"Badge","",pad,mid*th-d/2,d,d)
     badge.ScaleType=Enum.ScaleType.Fit
@@ -109,7 +110,12 @@ function Card.draw(parent,p,x,y,w,h,compact)
     label:GetPropertyChangedSignal("AbsoluteSize"):Connect(position)
     position()
     if has then
-        Card.ink(tag,"Title",sub,pad,th*.574,tw-pad*2,th*.342,th*.342,Color3.fromRGB(19,44,88))
+        local band=th*.342
+        local widthLimit=(w*(.967-.815*h/w-.304))*.88
+        local widthArt=math.min(widthLimit,band*6.4)
+        if not Titles.picture(tag,sub,(tw-widthArt)*.5,th*.718-band*.5,widthArt,band) then
+            Card.ink(tag,"Title",sub,pad,th*.574,tw-pad*2,th*.342,th*.342,Color3.fromRGB(19,44,88))
+        end
     end
     if stamp then
         shadow(f,"Stamp",stamp,w*.974-diameter,(h-diameter)*.48,diameter,diameter,5)

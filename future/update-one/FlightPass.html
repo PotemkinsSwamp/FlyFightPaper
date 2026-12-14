@@ -61,7 +61,7 @@ p{margin:6px 0 10px}.hint{font-size:9.4pt}.one{font-size:11pt}.grid{margin:12px 
 .metric{padding:11px}.metric b{font-size:16pt}.metric small,.tag{font-size:8pt}
 .box{padding:11px 14px;margin:12px 0}
 td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
-.rewards td{height:30.8px;padding:4px 6px;font-size:9.5pt}
+.rewards td{height:29px;padding:3px 6px;font-size:9.5pt}
 .week{font-size:8.5pt}.week b{font-size:13pt}
 }
 #length a{padding:0;border:none;background:transparent;text-decoration:underline;text-underline-offset:2px}
@@ -115,14 +115,14 @@ td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
 <h2>What one player takes home</h2>
 <p class="one">FlightTest simulates Premium for free. The proposed price is <strong>499 Robux</strong>. A purchase at any point grants every Premium reward already earned this season, then both rewards going forward.</p>
 <table><thead><tr><th>At stage 50</th><th>Free</th><th>Premium adds</th><th>Both tracks</th></tr></thead><tbody id="totals"></tbody></table>
-<p class="hint">The Wind-Up Rex bundle counts as one skin and one trail. Free chests are two Paper, four Sticker and two Blue Ribbon. Premium Stage 48 adds a Golden Star chest. The chest is guaranteed. Its contents are random.</p>
+<p class="hint">The Wind-Up Rex bundle counts as one skin and one trail. Free gives one Paper, two Sticker and one Blue Ribbon chest. Premium adds the same set and a Golden Star at Stage 48. That makes nine chests total. Contents are random.</p>
 <div class="box"><div class="row"><strong id="lateHeader"></strong><label class="screen">Buy at stage <input id="late" aria-label="Premium purchase stage" type="range" min="0" max="50" value="25"></label></div><p id="catch"></p><p id="lateItems" class="hint"></p></div>
 <h3>Three skins, each with a different role</h3>
 <p><strong>Stage 25.</strong> Playmat is a free Rare skin. Its matching Rush Hour trail sits on the Premium row at the same stage. Both are marked clearly so players can see exactly what comes with each track.</p>
 <p><strong>Stage 50.</strong> Every finisher gets the Wind-Up Rex Mythical and Snap Attack trail. Premium finishers also get the Cursed Plush Secret skin. Its Loose Threads trail arrives on Premium at Stage 45. Keep Cursed Plush distinct from the Secret earned through Prestige.</p>
 <h3>Production and shop checks</h3>
 <ol>
-<li><strong>Eight album items.</strong> Four pilot cards and four stamps are in the prize rows. Toybox Boss is an extra title at Stage 10. The remaining unbuilt cosmetics still need a scope review.</li>
+<li><strong>Eight album items.</strong> Four pilot cards and four stamps are in the prize rows. Each tenth stage also grants everyone a permanent title. Title art is provisional.</li>
 <li><strong>Keep the prizes exclusive.</strong> A shop Mythical costs 999 Robux. Watch shop purchases when a free seasonal Mythical and a 499 Robux Secret are both available. Use original seasonal designs and preserve career rewards.</li>
 <li><strong>Keep progress independent.</strong> Both tracks use one seasonal total. Bank boosts until activated. Grant rewards automatically. After the season, reset only pass XP and stage progress. Earned items stay owned.</li>
 </ol>
@@ -152,6 +152,7 @@ td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
 </section>
 </main>
 <script>
+const milestones=[{"stage":10,"id":"toybox_title_rookie","name":"Toybox Rookie"},{"stage":20,"id":"toybox_title_action","name":"Action Figure"},{"stage":30,"id":"toybox_title_limited","name":"Limited Edition"},{"stage":40,"id":"toybox_title_collector","name":"Master Collector"},{"stage":50,"id":"toybox_title_king","name":"Toybox King"}]
 const rows=[
  [
   "Pilot card / Block Town",
@@ -159,7 +160,7 @@ const rows=[
  ],
  [
   "100 Paper",
-  "250 Paper"
+  "300 Paper"
  ],
  [
   "10 min of 2x pilot XP",
@@ -167,11 +168,11 @@ const rows=[
  ],
  [
   "Paper chest",
-  "250 Paper"
+  "300 Paper"
  ],
  [
   "Stamp / Building Brick",
-  "Rare trail / Bubble Trouble"
+  "Paper chest"
  ],
  [
   "100 Paper",
@@ -179,7 +180,7 @@ const rows=[
  ],
  [
   "10 min of 2x Paper",
-  "300 Paper"
+  "350 Paper"
  ],
  [
   "150 Paper",
@@ -187,7 +188,7 @@ const rows=[
  ],
  [
   "10 min of 2x pilot XP",
-  "300 Paper"
+  "350 Paper"
  ],
  [
   "Emote / Yo-Yo Pro",
@@ -199,35 +200,35 @@ const rows=[
  ],
  [
   "10 min of 2x pilot XP",
-  "300 Paper"
+  "350 Paper"
+ ],
+ [
+  "10 min of 2x Paper",
+  "20 min of 2x Paper"
+ ],
+ [
+  "150 Paper",
+  "350 Paper"
  ],
  [
   "Sticker chest",
-  "20 min of 2x Paper"
- ],
- [
-  "150 Paper",
-  "300 Paper"
- ],
- [
-  "Common trail / Paper Chain",
   "Pilot card / All Aboard"
  ],
  [
-  "15 min of 2x Paper",
-  "350 Paper"
+  "10 min of 2x Paper",
+  "400 Paper"
  ],
  [
   "150 Paper",
-  "20 min of 2x pilot XP"
+  "15 min of 2x pilot XP"
  ],
  [
-  "15 min of 2x pilot XP",
-  "350 Paper"
+  "10 min of 2x pilot XP",
+  "Sticker chest"
  ],
  [
   "150 Paper",
-  "20 min of 2x Paper"
+  "15 min of 2x Paper"
  ],
  [
   "Emote / Bear Hug",
@@ -235,19 +236,19 @@ const rows=[
  ],
  [
   "200 Paper",
-  "350 Paper"
- ],
- [
-  "15 min of 2x pilot XP",
-  "25 min of 2x Paper"
- ],
- [
-  "Sticker chest",
   "400 Paper"
  ],
  [
+  "10 min of 2x pilot XP",
+  "20 min of 2x Paper"
+ ],
+ [
+  "10 min of 2x Paper",
+  "500 Paper"
+ ],
+ [
   "200 Paper",
-  "25 min of 2x pilot XP"
+  "20 min of 2x pilot XP"
  ],
  [
   "Rare skin / Playmat",
@@ -255,78 +256,78 @@ const rows=[
  ],
  [
   "200 Paper",
-  "400 Paper"
+  "500 Paper"
  ],
  [
-  "15 min of 2x Paper",
-  "25 min of 2x pilot XP"
+  "10 min of 2x Paper",
+  "20 min of 2x pilot XP"
  ],
  [
-  "Paper chest",
-  "400 Paper"
+  "10 min of 2x pilot XP",
+  "Sticker chest"
  ],
  [
   "200 Paper",
-  "25 min of 2x Paper"
- ],
- [
-  "Hangar / Brick Arch",
-  "Launch effect / Spring Loaded"
- ],
- [
-  "250 Paper",
-  "400 Paper"
- ],
- [
-  "20 min of 2x pilot XP",
-  "30 min of 2x Paper"
+  "20 min of 2x Paper"
  ],
  [
   "Sticker chest",
-  "450 Paper"
+  "20 min of both boosts"
  ],
  [
   "250 Paper",
-  "30 min of 2x pilot XP"
+  "500 Paper"
+ ],
+ [
+  "15 min of 2x pilot XP",
+  "25 min of 2x Paper"
+ ],
+ [
+  "10 min of 2x Paper",
+  "550 Paper"
+ ],
+ [
+  "250 Paper",
+  "25 min of 2x pilot XP"
  ],
  [
   "Stamp / Teddy Bear",
   "Fold effect / Stuffing Burst"
  ],
  [
-  "250 Paper",
-  "450 Paper"
+  "200 Paper",
+  "550 Paper"
  ],
  [
-  "20 min of 2x Paper",
+  "10 min of 2x Paper",
   "30 min of 2x pilot XP"
  ],
  [
-  "Sticker chest",
-  "450 Paper"
+  "10 min of 2x pilot XP",
+  "Blue Ribbon chest"
+ ],
+ [
+  "200 Paper",
+  "30 min of 2x Paper"
  ],
  [
   "250 Paper",
-  "30 min of 2x Paper"
- ],
- [
-  "Blue Ribbon chest",
   "Emote / Jack Attack"
  ],
  [
-  "300 Paper",
-  "500 Paper"
+  "250 Paper",
+  "600 Paper"
  ],
  [
-  "20 min of 2x pilot XP",
+  "15 min of 2x pilot XP",
   "30 min of 2x Paper"
  ],
  [
-  "20 min of 2x Paper",
-  "500 Paper"
+  "15 min of 2x Paper",
+  "600 Paper"
  ],
  [
-  "300 Paper",
+  "250 Paper",
   "30 min of 2x pilot XP"
  ],
  [
@@ -334,11 +335,11 @@ const rows=[
   "Secret trail / Loose Threads"
  ],
  [
-  "300 Paper",
-  "500 Paper"
+  "250 Paper",
+  "600 Paper"
  ],
  [
-  "20 min of 2x Paper",
+  "15 min of 2x Paper",
   "30 min of 2x pilot XP"
  ],
  [
@@ -391,6 +392,7 @@ function total(rows,col) {
  for(const pair of rows){
    const s=pair[col],n=parseInt(s)
    if(/^\d+ Paper$/.test(s))paper+=n
+   else if(s.includes('both boosts')){xp+=n;boost+=n}
    else if(s.includes('pilot XP'))xp+=n
    else if(s.includes('2x Paper'))boost+=n
    else if(s.endsWith('chest')){chests++;types[s]=(types[s]||0)+1}
@@ -403,11 +405,11 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
 function price(stage){
  const a=total(rows.slice(0,stage),1)
  el('lateHeader').textContent='Buying Premium at stage '+stage
- el('catch').textContent=stage?'Instantly add '+fmt(a.paper)+' Paper, '+a.boost+' minutes of 2x Paper, '+a.xp+' minutes of 2x pilot XP and '+a.items+' cosmetic item'+(a.items===1?'':'s')+(a.chests?' and one Golden Star chest':'')+'.':'No tiers earned yet. Stage 1 unlocks the first reward on each track.'
+ el('catch').textContent=stage?'Instantly add '+fmt(a.paper)+' Paper, '+a.boost+' minutes of 2x Paper, '+a.xp+' minutes of 2x pilot XP and '+a.items+' cosmetic item'+(a.items===1?'':'s')+(a.chests?' and '+a.chests+' chest'+(a.chests===1?'':'s'):'')+'.':'No tiers earned yet. Stage 1 unlocks the first reward on each track.'
  el('lateItems').textContent=rows.slice(0,stage).map(p=>p[1].split(' / ')[1]).filter(Boolean).join('  ·  ')
 }
 const free=total(rows,0),premium=total(rows,1)
-free.items+=1 // Stage 10 bonus title
+free.items+=milestones.length
 el("totals").innerHTML=[['Paper','paper'],['2x Paper minutes','boost'],['2x pilot XP minutes','xp'],['Chests','chests'],['Guaranteed cosmetics and titles','items']].map(([label,k])=>'<tr><td>'+label+'</td><td>'+fmt(free[k])+'</td><td>'+fmt(premium[k])+'</td><td><b>'+fmt(free[k]+premium[k])+'</b></td></tr>').join('')
 const labels=['Weekends','Three short visits','Weekdays','Daily half hour','Five weekday hours','Daily two hours','No missions','Long weekends','Four days']
 cases.forEach((row,i)=>el("preset").add(new Option(labels[i],i)))
@@ -422,7 +424,7 @@ function preset(i){
  draw()
 }
 const articles=[
- ['Open the toy chest','Toybox Boss is a bonus title at Stage 10. Look for four pilot cards and four stamps in the album. At Stage 25, every pilot gets Playmat. Premium adds its matching Rush Hour trail.'],
+ ['Open the toy chest','Everyone earns a bonus title every ten stages. At Stage 25, every pilot gets Playmat. Premium adds its matching Rush Hour trail.'],
  ['The toybox finale','Stage 45 gives Premium pilots Loose Threads. At Stage 50 everyone earns Wind-Up Rex with Snap Attack. Premium pilots also earn the Cursed Plush Secret skin.']
 ]
 function label(s){return s.includes(' / ')?'<b>'+s.replace(' / ','</b> / '):s}
@@ -430,8 +432,8 @@ function page(i,r){
  const start=25*i+1,end=start+24
  return '<section id="'+(i?'last':'first')+'"><header><span>Flight Pass &nbsp; / &nbsp; Stages '+start+' to '+end+'</span><span>Toybox Takeover</span></header><h2>'+articles[i][0]+'</h2><p>'+articles[i][1]+'</p><div class="rewardwrap"><table class="rewards"><thead><tr><th>Stage</th><th>Total XP</th><th>Day</th><th>Free reward</th><th>Premium adds</th></tr></thead><tbody>'+rows.slice(start-1,end).map((pair,j)=>{
  const n=start+j,h=r.hits[n-1]
- return '<tr class="'+(n%10===0?'big':n%5===0||n===1?'focus':'')+'"><td>'+n+'</td><td>'+fmt(r.thresholds[n-1])+'</td><td>'+(h?h.day:'Short')+'</td><td>'+label(pair[0])+'</td><td>'+label(pair[1])+'</td></tr>'
- }).join('')+'</tbody></table></div><p class="hint">Total XP is cumulative pass XP. Days use the schedule on page 1. Short means the season ends first. Pilot XP boosts only affect pilot rank. All items are proposals.</p><footer><span>Both tracks use the same pass XP</span><span>0'+(i+2)+' &nbsp; / &nbsp; 05</span></footer></section>'
+ return '<tr class="'+(n%10===0?'big':n%5===0||n===1?'focus':'')+'"><td>'+n+'</td><td>'+fmt(r.thresholds[n-1])+'</td><td>'+(h?h.day:'Short')+'</td><td>'+label(pair[0])+(n%10===0?'<br><b>+ '+milestones[n/10-1].name+'</b>':'')+'</td><td>'+label(pair[1])+'</td></tr>'
+ }).join('')+'</tbody></table></div><p class="hint">XP is cumulative. Short means the season ends first. Bonus titles are free at every tenth stage.</p><footer><span>Both tracks use the same pass XP</span><span>0'+(i+2)+' &nbsp; / &nbsp; 05</span></footer></section>'
 }
 let active
 function draw(){
@@ -465,7 +467,7 @@ el('form').addEventListener('change',e=>{
 })
 el('late').oninput=()=>price(+el('late').value)
 el('csv').onclick=()=>{
- const out=[['Pass stage','Stage XP','Cumulative pass XP','Day earned','Free','Premium extra'],...rows.map((p,i)=>[i+1,active.thresholds[i]-(active.thresholds[i-1]||0),active.thresholds[i],active.hits[i]?.day||'After season',...p])]
+ const out=[['Pass stage','Stage XP','Cumulative pass XP','Day earned','Free','Premium extra','Bonus title'],...rows.map((p,i)=>[i+1,active.thresholds[i]-(active.thresholds[i-1]||0),active.thresholds[i],active.hits[i]?.day||'After season',...p,milestones.find(t=>t.stage===i+1)?.name||''])]
  const file=new Blob([out.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'})
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='FlightPass.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }

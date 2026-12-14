@@ -12,7 +12,7 @@ function Install-AlbumImage($from,$name) {
         Copy-Item -LiteralPath $from -Destination $target -Force
     }
 }
-foreach($name in 'Toybox.png','CardsAtlas.png','StampsAtlas.png','Desk.png','Paper.png'){
+foreach($name in 'Toybox.png','CardsAtlas.png','StampsAtlas.png','Desk.png','Paper.png','Milestones.png'){
     Install-AlbumImage "$PSScriptRoot\album\$name" $name
 }
 foreach($key in 'hangarshelf/binder-left','hangarshelf/binder-right','hangar/tab','hangar/tab-selected','ingame/tape-label','results/gold-star','shop/tab-cream'){

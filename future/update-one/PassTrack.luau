@@ -1,6 +1,7 @@
 -- A single two-row canvas keeps Premium, Free and the stage markers aligned.
 local UIS=game:GetService("UserInputService")
 local Tween=game:GetService("TweenService")
+local Titles=require(game.ReplicatedStorage.FlyFightPaper.Trial.PassTitles)
 local Pass=require(game.ReplicatedStorage.FlyFightPaper.Trial.FlightPass)
 local A=require(game.ReplicatedStorage.FlyFightPaper.Shared.UIAssets)
 local GuiService=game:GetService("GuiService")
@@ -120,7 +121,13 @@ return function(body,s,offset,write,image,illustrate,choose,remember)
             illustrate(tile,row,63,20,109,88)
             if owned then image(tile,"Earned",A.settings.check,171,28,43,43) end
             write(tile,row.name,20,108,195,48,39,true)
-            write(tile,row.label,20,153,195,38,30)
+            local bonus=t==1 and Titles.at(n)
+            if bonus then
+                Titles.picture(tile,bonus.name,18,155,199,34)
+                image(col,"BonusTitle",A.results.goldStar,192,243,31,31,7)
+            else
+                write(tile,row.label,20,153,195,38,30)
+            end
             hit(tile,(t==1 and "Free" or "Premium")..n,function()
                 if os.clock()>blockedUntil and not (drag and drag.moved) then choose(n,t) end
             end)

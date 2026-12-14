@@ -1,5 +1,6 @@
 -- Toybox Takeover. The Studio export supplies the worksheet's rows and costs.
 local Pass=require(script.Parent.PassCatalogue)
+local Titles=require(script.Parent.PassTitles)
 local daySeconds=86400
 local origin=os.time()//daySeconds
 local daily={easy=true,medium=true,hard=true}
@@ -36,6 +37,9 @@ end
 local function retain(p,s)
     local permanent=p.extensions.collectibles or {}
     p.extensions.collectibles=permanent
+    for _,milestone in Pass.titles do
+        if s.free>=milestone.stage then s.items[milestone.id]=true end
+    end
     for id in s.items do permanent[id]=true end
     if s.free>=45 and s.items.album_card_dino then
         permanent.album_stamp_dino=true
@@ -54,7 +58,9 @@ end
 function Pass.view(p,now)
     local s=record(p) or initial()
     local d=day(s,now)
-    return {rev=s.rev,day=d,stage=s.stage,xp=s.xp,premium=s.premium,free=s.free,paid=s.paid,
+    local unlocked={}
+    for _,title in Pass.titles do unlocked[title.id]=Titles.owns(p,title.id) end
+    return {unlocked=unlocked,worn=require(script.Parent.Achievements).worn(p),rev=s.rev,day=d,stage=s.stage,xp=s.xp,premium=s.premium,free=s.free,paid=s.paid,
         bank=table.clone(s.bank),items=table.clone(s.items),stock=table.clone(p.chests.stock),
         last=s.last,lastXP=s.lastXP,paper=p.paperMilli//1000,first=not s.seenDays[tostring(d)]}
 end
@@ -66,6 +72,9 @@ local function pay(p,s,track,from,to)
             p.earnedPaperMilli+=prize.amount*1000
         elseif prize.kind=="chest" then
             p.chests.stock[prize.id]+=1
+        elseif prize.kind=="both" then
+            s.bank.paper+=prize.amount
+            s.bank.xp+=prize.amount
         elseif prize.kind=="boost" then
             s.bank[prize.id]+=prize.amount
         else
@@ -77,7 +86,6 @@ end
 local function settle(p,s)
     while s.stage<50 and s.xp>=Pass.threshold[s.stage+1] do s.stage+=1 end
     pay(p,s,1,s.free+1,s.stage)
-    if s.stage>=Pass.bonusStage then s.items.pass_ace=true end
     s.free=s.stage
     if s.premium then
         pay(p,s,2,s.paid+1,s.stage)
@@ -127,11 +135,13 @@ function Pass.apply(p,op,now)
         s.bank[key]-=amount
         s.last="Started "..amount.." min of 2x "..(key=="xp" and "pilot XP" or "Paper")
     elseif mode=="wear" or mode=="remove" then
-        local title=mode=="wear" and "pass_ace" or ""
-        if not s.items.pass_ace then return nil,"title_locked" end
-        local equipped,why=require(script.Parent.Achievements).equip(p,title)
+        local awards=require(script.Parent.Achievements)
+        local title=mode=="wear" and op.title or ""
+        local target=Titles.get(mode=="wear" and title or awards.worn(p))
+        if not target or not Titles.owns(p,target.id) then return nil,"title_locked" end
+        local equipped,why=awards.equip(p,title)
         if not equipped then return nil,why end
-        s.last=mode=="wear" and Pass.bonusTitle.." equipped" or "Title removed"
+        s.last=mode=="wear" and target.name.." equipped" or "Title removed"
     elseif d<1 or d>42 then return nil,"season_closed"
     elseif mode=="premium" then
         if s.premium then return nil,"already_premium" end

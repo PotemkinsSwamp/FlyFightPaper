@@ -9,18 +9,17 @@ return function(profiles,rounds)
     local function read(player)
         local p=profiles:view(player)
         if not p then return end
-        local view=Pass.view(p,os.time())
-        view.worn=player:GetAttribute("FlightTitle")=="pass_ace"
-        return view
+        return Pass.view(p,os.time())
     end
-    function remote.OnServerInvoke(player,mode,revision)
+    function remote.OnServerInvoke(player,mode,revision,title)
         local s=read(player)
         if not s or mode=="read" then return s end
         if type(mode)~="string" or not actions[mode] or busy[player] or revision~=s.rev
             or player:GetAttribute("DevAll") or player:GetAttribute("InMatch") then return s end
+        if mode=="wear" and (type(title)~="string" or not s.unlocked[title]) then return s end
         busy[player]=true
         local done,success=false,false
-        local queued=profiles:enqueue(player,{kind="trialPass",mode=mode,rev=s.rev,user=player.UserId},nil,function(ok)
+        local queued=profiles:enqueue(player,{kind="trialPass",mode=mode,rev=s.rev,user=player.UserId,title=mode=="wear" and title or nil},nil,function(ok)
             done,success=true,ok
         end)
         local deadline=os.clock()+8

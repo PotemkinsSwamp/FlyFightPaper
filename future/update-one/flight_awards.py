@@ -92,8 +92,15 @@ def install(module, patch):
   title.TextStrokeTransparency=.15
   title.Parent=text
   local function refresh()
-   title.Text=Awards.title(p.player:GetAttribute("FlightTitle"))
-   title.Visible=title.Text~=""
+   title:ClearAllChildren()
+   local name=Awards.title(p.player:GetAttribute("FlightTitle"))
+   local art=require(game.ReplicatedStorage.FlyFightPaper.Trial.PassTitles).picture(title,name,0,0,126,20)
+   if art then
+    art.AnchorPoint=Vector2.new(.5,0)
+    art.Position=UDim2.fromScale(.5,0)
+   end
+   title.Text=art and "" or name
+   title.Visible=name~=""
   end
   refresh()
   local connection=p.player:GetAttributeChangedSignal("FlightTitle"):Connect(refresh)

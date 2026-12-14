@@ -1,5 +1,7 @@
 # Update 1 vault | pilot progress
 
+[Update 1 backlog](BACKLOG.md) | [Integration checklist](INTEGRATION.md)
+
 ## Pilot album
 
 In either local combined FlightTest, open My profile > Pilot album or tap the card itself. Use the level account. The left page shows what is equipped or being tried on, and how to earn each item. Tap a card or stamp name to find it. Use the wheel, arrows or a swipe to change pages. Select an owned piece to equip it. Pass and Goal labels mark locked pieces. Try them without changing your equipped design. Show equipped cancels a preview. Remove clears an equipped stamp. Back returns to My Profile.
@@ -10,9 +12,9 @@ With Studio running, run `./future/update-one/album_cache.ps1` from the vault ch
 
 ## Flight Pass in the combined test
 
-The [eight album prizes in seven approved slots](TOYBOX-PROPOSAL.md) are connected. Other reward cells are unchanged. The colored fixtures and inspection keys have moved out of both Update 1 places.
+The [eight album prizes in seven approved slots](TOYBOX-PROPOSAL.md) are connected. The same page lists chest placements and bonus titles. The colored fixtures and inspection keys have moved out of both Update 1 places.
 
-Open [Toybox Takeover](board/ToyboxStart.jpg) on the main menu or the in-match clipboard. Drag the reward cards sideways, turn the mouse wheel, swipe on touch screens or use the arrows. Both rows [fade into the ruled paper during scrolling](board/ToyboxScroll.jpg) and settle on six complete stages. Tap any card for details. How to earn takes you back to your stage. My prizes holds saved boosts and the title. Chests opens the regular shelf.
+Open [Toybox Takeover](board/ToyboxStart.jpg) on the main menu or the in-match clipboard. Drag the reward cards sideways, turn the mouse wheel, swipe on touch screens or use the arrows. Both rows [fade into the ruled paper during scrolling](board/ToyboxScroll.jpg) and settle on six complete stages. Tap any card for details. How to earn takes you back to your stage. My prizes holds saved boosts and links to [Titles](board/ToyboxTitles.jpg). Preview any of the five titles there. A player earns one every ten stages even without Premium. Wear one at a time and remove it or change it as often as needed. Chests opens the regular shelf.
 
 From the menu, try +10 Stages and then Buy Premium. The first purchase advances the free track. The second grants earlier Premium prizes while keeping your stage. Both buttons show a quote and a confirmation. Both are simulations. A fresh pilot can also skip five times and activate Premium at Stage 50 to collect the [Golden Star at 48](board/ToyboxEnd.jpg). Nothing costs real Robux. Stop Play to start over. The pass has no test panel.
 
@@ -20,7 +22,7 @@ The [Flight Pass calculator](../../future/update-one/FlightPass.html) supplies t
 
 FlightPass.luau handles stage costs, completed matches, mission XP, banked boosts and grants. PassBoard.luau draws the book. PassEndpoint.luau accepts only named actions in the Studio mock. flight_pass.py converts the worksheet into PassCatalogue and connects the combined export to game menus, the profile writer, match results and the boost clock. PassChecks.luau runs against disposable profiles on the Play server. Keep the test routes out of live builds. PassTrack.luau handles the shared scroll position and builds only the nearby cards. PassNavigation.luau tests actual hit targets on a fresh local Play client and is excluded from the export.
 
-The [roadmap](../../docs/plan/BETA-ROADMAP.md) sets the timing. The proposed pass uses [existing mission categories](../../docs/decisions/2026-11-18-daily-and-weekly-missions.md). Season-specific direct rewards would need a deliberate exception to the [shop and chest rules](../../docs/decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md). See [Alan's stage and prize direction](../../docs/decisions/2026-12-13-flight-pass.md). Page 5 shows the proposed stage costs, missed mission scenarios and the season references. Use the five-hour preset to compare the prior flat rate with the proposed climb. Check the final stage against real matches per hour and review production time for the 23 guaranteed items. Leave career, Prestige and catalog items outside the pass.
+The [roadmap](../../docs/plan/BETA-ROADMAP.md) sets the timing. The proposed pass uses [existing mission categories](../../docs/decisions/2026-11-18-daily-and-weekly-missions.md). Season-specific direct rewards would need a deliberate exception to the [shop and chest rules](../../docs/decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md). See [Alan's stage and prize direction](../../docs/decisions/2026-12-13-flight-pass.md). Page 5 shows the proposed stage costs, missed mission scenarios and the season references. Use the five-hour preset to compare the prior flat rate with the proposed climb. Check the final stage against real matches per hour and review production time for the 20 individual cosmetic items and five bonus titles. Leave career, Prestige and catalog items outside the pass.
 
 ## Vault guides
 

@@ -1,5 +1,7 @@
 -- Player-facing Flight Pass. All prices use the isolated Studio checkout.
 local root=game.ReplicatedStorage.FlyFightPaper
+local Titles=require(root.Trial.PassTitles)
+local Card=require(script.Parent.PilotCard)
 local Pass=require(root.Trial.FlightPass)
 local remote=root.Trial:WaitForChild("PassRequest")
 local UI=require(script.Parent.PaperUI)
@@ -48,6 +50,10 @@ local function art(parent,row,x,y,w,h)
             end
         end
     end
+    if row.kind=="both" then
+        image(parent,"PaperClock",A.shop.iconClockPaper,x,y+h*.05,w*.63,h*.86,-8)
+        return image(parent,"PilotClock",A.shop.iconClockStar,x+w*.4,y+h*.05,w*.63,h*.86,8)
+    end
     local icon
     if row.kind=="paper" then
         icon=row.amount>=400 and A.shop.iconPaperBox or row.amount>=200 and A.shop.iconPaperPile or A.shop.iconPaperSmall
@@ -77,11 +83,15 @@ return function(gui,home,chests)
     image(page,"Book","Book",0,0,1920,1080)
     local self={frame=cover}
     local data,body,mode,item,track,offset,busy,notice
-    local draw,send
+    local draw,send,selected
     local function go(to)
         mode=to
         notice=nil
         draw()
+    end
+    local function titles(target)
+        selected=target or Titles.get(data.worn) or Titles.at(math.clamp(math.floor(data.stage/10)*10,10,50))
+        go("titles")
     end
     local function focus(n)
         offset=math.max(0,n-3)
@@ -124,10 +134,11 @@ return function(gui,home,chests)
         local earned=Pass.threshold[stage]
         local summary=if closed then "Season closed" elseif stage==50 then "All 50 stages complete!"
             else num(data.xp-earned).." / "..num(Pass.threshold[stage+1]-earned).." XP to Stage "..(stage+1)
-        text(body,summary,148,199,651,82,53,true)
-        nav("Rules","How to earn","blue",837,194,306,93,function()go("rules")end)
-        nav("Wallet","My prizes","blue",1164,194,290,93,function()go("wallet")end)
-        nav("Chests","Chests","yellow",1479,194,321,93,function()shelf()end)
+        text(body,summary,155,199,523,82,51,true)
+        nav("Rules","How to earn","blue",697,194,289,93,function()go("rules")end)
+        nav("Wallet","My prizes","blue",1275,194,262,93,function()go("wallet")end)
+        nav("Titles","Titles","green",1000,194,261,93,function()titles()end)
+        nav("Chests","Chests","yellow",1550,194,250,93,function()shelf()end)
         local move=Track(body,data,offset,text,image,art,function(n,t)
             item,track=n,t
             go("detail")
@@ -191,19 +202,26 @@ return function(gui,home,chests)
         art(card,row,456,109,254,161)
         text(card,row.name,40,279,1086,78,67,true)
         text(card,row.label.."    /    "..num(Pass.threshold[item]).." pass XP",55,363,1056,53,44)
+        local bonus=track==1 and Titles.at(item)
         local msg=if row.label=="Pilot card" or row.label=="Stamp" or row.label=="Card + stamp" then
                 (got and "Earned   /   " or "").."My profile   /   Pilot album"
-            elseif item==Pass.bonusStage and track==1 then "Bonus title   /   "..Pass.bonusTitle
-            elseif row.kind=="look" and row.id~="pass_ace" then
+            elseif row.kind=="look" then
                 (got and "Earned   /   " or "").."Season exclusive"
             elseif row.kind=="chest" then "Choose skins or trails at the chest shelf."
-            elseif row.kind=="boost" then "Saved until you start it in My prizes."
+            elseif row.kind=="boost" or row.kind=="both" then "Saved until you start it in My prizes."
             elseif row.kind=="paper" then "Added automatically to your Paper."
             else "Wear this title under your pilot name."
-        text(card,msg,47,427,1072,53,43)
+        if bonus then
+            text(card,"Bonus title",210,416,272,67,47,true)
+            Titles.picture(card,bonus.name,502,416,436,68)
+        else
+            text(card,msg,47,427,1072,53,43)
+        end
         if got and row.kind=="chest" then
             nav("ViewChest","Go to chest shelf","green",679,694,562,91,function()shelf(row.id)end)
-        elseif got and (row.kind=="boost" or row.id=="pass_ace") then
+        elseif bonus then
+            nav("ViewTitles",got and "Choose title" or "Preview titles","blue",679,694,562,91,function()titles(bonus)end)
+        elseif got and (row.kind=="boost" or row.kind=="both") then
             nav("UseReward","My prizes","green",679,694,562,91,function()go("wallet")end)
         elseif not got and track==2 and not data.premium and data.day<=42 then
             paid("PreviewPremium","Buy Premium",Pass.premiumPrice,682,690,556,94,42,function()go("premium")end)
@@ -223,11 +241,53 @@ return function(gui,home,chests)
         if not blocked() then
             if data.bank.paper>0 then nav("UsePaper","Start 2x Paper","green",365,684,384,84,function()send("usePaper")end) end
             if data.bank.xp>0 then nav("UseXP","Start 2x pilot XP","green",769,684,390,84,function()send("useXP")end) end
-            if data.items.pass_ace then
-                nav("WearTitle",data.worn and "Remove title" or "Wear title","blue",1176,684,375,84,function()send(data.worn and "remove" or "wear")end)
-            end
         end
+        nav("TitleShelf","Pilot titles","blue",1176,684,375,84,function()titles()end)
         nav("ChestShelf","Chest shelf","yellow",685,896,550,105,function()shelf()end)
+    end
+    local function titlePage()
+        slip("Heading","Toybox Takeover titles",190,210,774,94,gold,57,-.7)
+        for i,title in Titles.list do
+            local worn=data.worn==title.id
+            local owned=data.unlocked[title.id]
+            local y=318+(i-1)*99
+            local row=sheet(body,"TitleRow"..i,190,y,774,90,selected==title and mint or cream)
+            text(row,"Stage "..title.stage,21,10,166,68,43,true)
+            Titles.picture(row,title.name,189,9,425,69)
+            text(row,worn and "Worn" or owned and "Earned" or "Locked",613,13,143,59,34,worn)
+            local b=Instance.new("TextButton")
+            b.Name="Title"..title.stage
+            b.BackgroundTransparency=1
+            b.Size=UDim2.fromScale(1,1)
+            b.Text=""
+            b.ZIndex=8
+            b.Parent=row
+            b.Activated:Connect(function() if not busy then titles(title) end end)
+        end
+        local holder=sheet(body,"Preview",987,217,778,580,cream)
+        image(holder,"Tape",A.ingame.tapeLabel,273,-6,232,32,-3)
+        local owned=data.unlocked[selected.id]
+        local worn=data.worn==selected.id
+        text(holder,"Your pilot card",45,45,688,71,57,true)
+        local pilot=Card.pilot(player.UserId,player.DisplayName)
+        pilot.title=selected.name
+        Card.draw(holder,pilot,44,132,690,181,false)
+        local message=if worn then "Currently wearing this title" elseif owned then "Earned at Stage "..selected.stage
+            elseif data.day>42 then "Season closed" else "Free at Stage "..selected.stage
+        text(holder,message,35,333,708,64,46,true)
+        if owned and not blocked() then
+            nav("WearTitle",worn and "Remove title" or "Wear title",worn and "yellow" or "green",1107,639,538,106,function()
+                send(worn and "remove" or "wear",selected.id)
+            end)
+        elseif owned then
+            text(holder,blocked(),39,423,700,65,44)
+        else
+            nav("FindTitle","See stage","blue",1107,639,538,106,function()
+                focus(selected.stage)
+                go("book")
+            end)
+        end
+        slip("Hint","Earn a permanent title every 10 stages",401,896,1118,107,cream,51,-.5)
     end
     local function checkout()
         local upgrade=mode=="premium"
@@ -265,6 +325,7 @@ return function(gui,home,chests)
         if mode=="book" then book()
         elseif mode=="detail" then detail()
         elseif mode=="wallet" then wallet()
+        elseif mode=="titles" then titlePage()
         elseif mode=="premium" or mode=="skip" then checkout()
         elseif mode=="receipt" then
             local line=panel(notice or "Rewards added")
@@ -283,10 +344,10 @@ return function(gui,home,chests)
             center("Current","Find my stage","blue",function()focus(data.stage) go("book")end)
         end
     end
-    function send(command)
+    function send(command,title)
         if busy then return end
         busy=true
-        local ok,s=pcall(remote.InvokeServer,remote,command,data.rev)
+        local ok,s=pcall(remote.InvokeServer,remote,command,data.rev,title)
         busy=false
         if not ok or not s or not s.applied then
             if ok and s then data=s end
@@ -294,7 +355,7 @@ return function(gui,home,chests)
             return
         end
         data=s
-        if mode=="wallet" then notice=data.last
+        if mode=="wallet" or mode=="titles" then notice=data.last
         else
             focus(data.stage)
             mode="receipt"
