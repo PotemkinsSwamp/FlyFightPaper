@@ -297,7 +297,7 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 |---|---|
 | `src/client/ClipGlint.luau` | The paperclip's warning glint (rules on the weapons page) |
 | `src/client/MenuController.luau` | Which screen shows; Esc; Tab opens the live standings |
-| `src/shared/TouchWords.luau` | Phone wording: "Click" becomes "Tap", "hold left click" "hold FIRE", key hints like [Space] go; TouchControls rewrites every text on screen with it on a touch screen (tests: `tests/unit/TouchWords.spec.luau`, which also checks every lesson's text) |
+| `src/shared/TouchWords.luau` | Phone wording: "Click" becomes "Tap", "hold left click" "hold FIRE", key hints like [Space] go; TouchControls rewrites every text on screen with it on a touch screen, and puts the PC words back when the mouse takes over again (a touch laptop, Studio's Device Simulator; Settings' Shift plate stayed "BOOST" before, 2026-12-14) (tests: `tests/unit/TouchWords.spec.luau`, which also checks every lesson's text) |
 | `src/shared/AimHelp.luau` | Phone aim help numbers: how far a shot bends to the ring, how much the stick slows over an enemy (tests: `tests/unit/AimHelp.spec.luau`) |
 | `src/client/MenuBoard.luau` | Bulletin-board main menu |
 | `src/client/ChestsScreen.luau` | The chest shelf (`HangarChests`) over the main menu, opened by the board's chest; skin chests first, Skins/Trails inside; X back to the menu |

@@ -275,11 +275,19 @@ function Touch.start(getPlane)
 	end)
 
 	-- Every text on screen says touch words on a phone ("Tap", "hold FIRE"; TouchWords), however it got there: menus,
-	-- lessons, tips, the HUD, messages from the server. Texts typed by the player (TextBoxes) are left alone.
+	-- lessons, tips, the HUD, messages from the server. Texts typed by the player (TextBoxes) are left alone. Back on a
+	-- mouse, a rewritten text gets its PC words again (Alan 2026-12-14: Settings' Shift plate stayed "BOOST" after the
+	-- Device Simulator went back to a PC; a touch laptop does the same).
+	local pcWords = setmetatable({}, { __mode = "k" }) -- label -> { its PC words, the touch words written over them }
 	local function fix(label)
-		if not Touch.active() then return end
+		local was = pcWords[label]
+		if was and label.Text ~= was[2] then pcWords[label], was = nil, nil end -- the game wrote new words since
+		if not Touch.active() then
+			if was then pcWords[label] = nil; label.Text = was[1] end
+			return
+		end
 		local said = Words.say(label.Text, true)
-		if said ~= label.Text then label.Text = said end
+		if said ~= label.Text then pcWords[label] = { was and was[1] or label.Text, said }; label.Text = said end
 	end
 	local function watch(object)
 		if not (object:IsA("TextLabel") or object:IsA("TextButton")) then return end
