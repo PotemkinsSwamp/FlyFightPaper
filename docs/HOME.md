@@ -75,6 +75,7 @@ otherwise.
 | [Performance](systems/performance.md) | 60 FPS with 12 planes, fast Play starts |
 | [Tutorial](systems/tutorial.md) | The first-join lesson (built last) |
 | [Core](systems/core.md) | Start-up code and shared helpers every system uses |
+| [Director](systems/director.md) | Studio-only: record a match, replay it exactly, film it with a scripted camera (marketing clips) |
 
 ## The world
 - [The classroom](world/classroom.md): room, desks, avatars, lighting, decor.

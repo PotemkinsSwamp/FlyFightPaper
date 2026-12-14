@@ -133,6 +133,26 @@ function DevTools.menu(initialCategory)
 				end,
 				function() round("devPilotLevel") end, studio = true },
 		} },
+		-- Marketing clips (Director): record the match, then replay it exactly with a scripted camera. The replay is
+		-- one-way: the live planes stay hidden until Play stops.
+		{ "Director", {
+			{ function()
+					local D = require(script.Parent.Director)
+					return D.recording() and "Stop recording" or "Record the match"
+				end,
+				function() require(script.Parent.Director).record() end, studio = true },
+			{ "Replay the take (follow the top pilot)", function() require(script.Parent.Director).replay() end, close = true, studio = true },
+			{ "Replay: next pilot", function()
+					local D = require(script.Parent.Director)
+					D.pick = (D.pick or 0) % math.max(#D.heroes(), 1) + 1
+					D.replay({ hero = D.heroes()[D.pick] })
+				end, close = true, studio = true },
+			{ "Replay: the scene's shots", function()
+					local D = require(script.Parent.Director)
+					D.replay(D.scene)
+				end, close = true, studio = true },
+			{ "Stop the replay", function() require(script.Parent.Director).cut() end, studio = true },
+		} },
 		{ "Room", {
 			-- The match look (RoomLook) against today's, while flying.
 			{ function() return "Look: " .. (player:GetAttribute("DevTodayLook") and "today's" or "new") end,

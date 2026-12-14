@@ -257,12 +257,14 @@ function Effects.start(getPlane)
   local team=mine and mine:GetAttribute("Team") or ""
   return ownerId~=myId and (team=="" or not other or other:GetAttribute("Team")~=team)
  end
- local function receive(events)
+ -- replay: the Director's recorded messages (Studio). While it replays, the live match's messages are not drawn.
+ local function receive(events,replay)
+  if not replay and Root:GetAttribute("DevReplaying") then return end
   for _,event in ipairs(events) do
    if event.kind=="shot" then
     if event.owner==myId and event.weapon=="eraser" then Players.LocalPlayer:SetAttribute("EraserAwayAt",os.clock()) end
     -- The shooter already drew its own shots on the click frame (erasers wait for the server's lock check).
-    if event.owner~=myId or event.weapon=="eraser" then
+    if replay or event.owner~=myId or event.weapon=="eraser" then
      if (event.lead or 1)==1 then Motion.fired(workspace.Planes:FindFirstChild(event.owner),event.slot) end
      MythicalMotion.fired(workspace.Planes:FindFirstChild(event.owner),event.slot) -- a gun that opens to fire (the Crane's blossom)
      local shooter=workspace.Planes:FindFirstChild(event.owner);local fired=Catalog:get(event.weapon)
@@ -283,6 +285,7 @@ function Effects.start(getPlane)
    else notify(event) end
   end
  end
+ Effects.replay=function(events) receive(events,true) end
  Root:WaitForChild("CombatEvents").OnClientEvent:Connect(receive)
  Root:WaitForChild("CombatCosmetics").OnClientEvent:Connect(receive)
  local nearMissAt=0

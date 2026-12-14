@@ -93,6 +93,7 @@ HUD.start(function() return plane end, function(name,value)
  if name=="launch" then require(script.Parent.FirstVisit).launched();Throw.launch(function() action:FireServer("launch") end) else action:FireServer(name,value) end
 end)
 local effects=require(script.Parent.CombatEffects).start(function() return plane end)
+require(script.Parent.Director).start(require(script.Parent.CombatEffects)) -- Studio only: record and replay for marketing clips
 require(script.Parent.Spitballs).start(function() return plane end)
 require(script.Parent.CombatController).start(function() return plane end,effects)
 require(script.Parent.TouchControls).start(function() return plane end)

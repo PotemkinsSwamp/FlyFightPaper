@@ -332,7 +332,8 @@ function Deaths.start()
 	local planes = workspace:WaitForChild("Planes")
 	local function watch(model)
 		model:GetAttributeChangedSignal("State"):Connect(function()
-			if model:GetAttribute("State") == "DESTROYED" and not started[model] then play(model, model:GetAttribute("DeathCause")) end
+			-- (model.Parent: a plane the Director put away during a replay dies off screen)
+			if model:GetAttribute("State") == "DESTROYED" and not started[model] and model.Parent == planes then play(model, model:GetAttribute("DeathCause")) end
 		end)
 		model.AncestryChanged:Connect(function()
 			if not model.Parent then started[model], predicted[model], remains[model] = nil, nil, nil end
