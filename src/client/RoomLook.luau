@@ -109,6 +109,8 @@ end
 local function vignette(player)
 	local gui = Instance.new("ScreenGui")
 	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder, gui.Enabled = "MatchVignette", true, false, -1, false
+	-- To the very edge on phones: inside the notch's safe area it left a lighter strip that read as a filter (Alan, 2026-12-14).
+	gui.ScreenInsets = Enum.ScreenInsets.None
 	for _, edge in { { UDim2.fromScale(1, 0.25), UDim2.new(), 90 }, { UDim2.fromScale(1, 0.25), UDim2.fromScale(0, 0.75), -90 },
 		{ UDim2.fromScale(0.2, 1), UDim2.new(), 0 }, { UDim2.fromScale(0.2, 1), UDim2.fromScale(0.8, 0), 180 } } do
 		local shade = Instance.new("Frame")
