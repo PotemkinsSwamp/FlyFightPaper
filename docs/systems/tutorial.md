@@ -5,7 +5,7 @@ A new player's first join goes straight into a guided lesson in an empty copy of
 fans, landing), shooting paper targets, then a fight with one enemy, then what every part of the HUD means, the
 hangar, each weapon, and how building a plane works. It can be skipped and replayed, and never pays rewards.
 
-## Where it stands (2026-12-05)
+## Where it stands (2026-12-13: the fold cam's buy moment, below)
 **First visit: guided, not asked (built 2026-12-03; seen in Claude's Play run at 2177 x 824, all four steps fit, [pictures](../../.planning/first-visit/first-visit-steps.jpg); not yet tried by Alan or at phone size; Alan's plan
 [first three minutes](../plan/FIRST-MINUTES-PLAN.md) pieces 1-3, [decision](../decisions/2026-12-02-first-visit-guided.md)).**
 The "Welcome, pilot! Want a quick tutorial?" question is gone (it replaced Alan's 2026-10-19 rule "ask, like most

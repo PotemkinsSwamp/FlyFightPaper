@@ -1553,6 +1553,14 @@ Back to [HOME](../HOME.md)
   frame rate before judging anything on screen.
 
 ## Scripted Play tests (2026-11-16, the skins and trails check)
+- **Timing a screen across MCP calls (2026-12-13, the fold cam hold).** Each tool call takes 2-5 s, so a stopwatch
+  started in the next `execute_luau` after a click is seconds late (the fold cam looked to close 4.8 s after Back; it
+  was 9.7). Connect listeners first that stamp `os.clock()` into player attributes (`OverlayOpen` turning false, the
+  screen's `Enabled` turning false, an untaken `MouseButton1`), then click, then read the stamps. Before a test tap on
+  "open space", check `PlayerGui:GetGuiObjectsAtPosition`: (300, 200) is the chat window, which takes the click.
+- **A render step with early returns must set what it hides on every branch (2026-12-13).** FoldCam hid its box under
+  a menu in the main path only; the "folder landed or folded" branch returns early, so after the Hangar the cards
+  stayed hidden over a frozen camera. Seen only by staying in the Hangar until the bot landed (80 s).
 - **A client module `require`d from the Studio link is a second copy with its own state** (2026-11-30, ranks): calling
   `Loading.town(...)` from `execute_luau` showed a fresh loading screen that never heard the town was ready, so Play
   looked stuck and Alan stopped it. To join a match from a script, fire `RoundAction:FireServer("join")` directly.

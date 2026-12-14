@@ -78,7 +78,10 @@ after the card shows; in team rounds your card's note gives the score. **Studio 
 rub out tally marks (`devTally`), next day (`devNextDay`, `DevDays` on the shared folder moves `DevClock`); the
 in-match "end" buttons count as a properly played match for the presser (`devFull`, `MatchService`).
 
-The Shop and Hangar share the chest prize list and the opening animation. **The prize (`ChestOpening`, OK'd by Alan 2026-12-07,
+The Shop and Hangar share the chest prize list and the opening animation. A look bought or given outside a chest shows
+the same paper without the chest (`ChestOpening.unlock`, from `MenuController`'s profile update): skins and trails
+alike since 2026-12-13 (Alan: "they're both shown the same way"); a trail that came with a new skin shows only the
+skin's paper. **The prize (`ChestOpening`, OK'd by Alan 2026-12-07,
 [decision](../decisions/2026-12-07-prize-card-hangar-rarity-card.md)):** one cream torn sheet over the dimmed screen
 holds everything: the live plane on its left; on its right the Hangar's printed rarity card (the fold cam's prints,
 `ChestOpening.print`) laid on cardboard of its tier's colour with an even border, "Common Skin" overlapping the name's
