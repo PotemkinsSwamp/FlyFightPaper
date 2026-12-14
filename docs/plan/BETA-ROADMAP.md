@@ -66,6 +66,9 @@ balance aside). Strike items here as they are done.
     separate from the skip. Do not enable Prestige, change prices or change existing players' access in this task.
     **Built 2026-12-13** as a note that pops up before the buy box (his call: too wordy for a line), on every Robux
     part button; waiting on his look ([decision](../decisions/2026-12-05-hangar-buy-row-and-skip-level-price.md)).
+15. **A better-looking game (Alan 2026-12-13):** the approved classroom-city picture pushed further, menus unchanged;
+    first a light-only test (Realistic in place of Soft), then materials on the Dragon, the plain plane, the rug and a
+    cardboard building ([decision](../decisions/2026-12-13-backlog-trim-and-graphics.md)).
 - ~~The day-7 chest drawn bigger on the Gift Calendar (E7)~~: dropped by Alan 2026-12-12 ("we don't need to do 9").
 - ~~A better FIRST FOLD! stamp (A9)~~: dropped by Alan 2026-12-12 ("I said it was fine").
 
