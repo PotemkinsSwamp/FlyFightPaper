@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [worktop winners, cover at the magnet and flight diagnostics](handoff-2026-12-14-second-map-lane-worktop.md). Combined FlightTest only.
+
 START HERE for [the new lobby ballots, lab podium and workspace refresh](handoff-2026-12-14-second-map-lane-ballots.md). Supersedes the temporary picker and automatic rotation in the earlier rehearsal.
 
 START HERE for [the two-room rehearsal, warning and powder cover](handoff-2026-12-14-second-map-lane-rotation.md). Local FlightTest only. Check performance and connected clients before integration.
