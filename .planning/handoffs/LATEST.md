@@ -1,10 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current marketing handoff](handoff-2026-12-14-0413-marketing-lane-journal-mode-first-clip.md)
+[Current marketing handoff](handoff-2026-12-14-0453-marketing-lane-journal-1.md)
 
-START HERE (marketing): overnight clip run in journal mode (start the session with [journal-mode]): first ONE finished clip to Alan before he sleeps, then the clip scripts in Claude's test copy (never the main place), journal handoff every 400k tokens and keep working. Holds: main-place saves or Play, uploads, posting, money.
+START HERE (marketing): journal 1 of the overnight clip run (session still working). First clip sent; Director saves takes, finds moments, films tall cuts. Next: S1 from saved take 3 in looks A and B, then S2-S10, review, morning folder. Test copy has the old town (no file on disk has the new one). Holds: main-place saves or Play, uploads, posting, money.
 
-Previous (marketing): [handoff-2026-12-14-0410-marketing-lane-overnight-clip-run.md](handoff-2026-12-14-0410-marketing-lane-overnight-clip-run.md)
+Previous (marketing): [handoff-2026-12-14-0413-marketing-lane-journal-mode-first-clip.md](handoff-2026-12-14-0413-marketing-lane-journal-mode-first-clip.md)
 
 ★ START HERE for [matching 3D prints](handoff-2026-12-09-2044-matching-prints.md). Temporary comparison open in Play for Alan. No new place save by Codex.
 

@@ -1,6 +1,7 @@
 """Cut one Director replay recording into a social clip (marketing lane; docs/systems/director.md).
 
     python tools/cut_clip.py RAW.mp4 TRACK.txt LENGTH OUT.mp4 [--wide] [--slow A-B] [--trim A-B]
+    python tools/cut_clip.py --join OUT.mp4 PIECE1.mp4 PIECE2.mp4 ...   (a clip filmed in pieces, end to end)
 
 RAW is Studio's video_capture of a replay (it starts on the hangar screen a few seconds before the replay). The replay's
 first frame is found as the first big picture change. TRACK is the hero's screen x logged during the replay
@@ -45,8 +46,21 @@ def centres(track, crop_w):
     return lambda t: int(min(max(at(t) - crop_w / 2, 0), W - crop_w))
 
 
+def join(out, parts):
+    """Pieces of one clip (each already cut) end to end, sound levelled again as one."""
+    n = len(parts)
+    inputs = sum((["-i", str(Path(x).resolve())] for x in parts), [])
+    graph = "".join(f"[{i}:v][{i}:a]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a0];[a0]loudnorm=I=-16:TP=-1.5[a]"
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *inputs, "-filter_complex", graph, "-map", "[v]",
+                    "-map", "[a]", "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-pix_fmt", "yuv420p", "-r", "30",
+                    "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", out], check=True)
+    print(json.dumps({"out": out, "pieces": n}))
+
+
 def main():
     args = sys.argv[1:]
+    if args[0] == "--join":  # python tools/cut_clip.py --join OUT.mp4 PIECE1.mp4 PIECE2.mp4 ...
+        return join(args[1], args[2:])
     raw, track, length, out = args[0], Path(args[1]).read_text(), float(args[2]), args[3]
     wide = "--wide" in args
     trim = [float(v) for v in args[args.index("--trim") + 1].split("-")] if "--trim" in args else [0, length]

@@ -1158,6 +1158,12 @@ pm-global` (the Codex app's own are in `WindowsApps`).
 - **Roblox shrinks and squashes pictures without smoothing** (2026-11-18): torn paper edges go jagged when a picture
   is drawn much smaller or squashed (an 866-wide tab drawn 220 wide; a 1000 x 236 strip drawn 1069 x 164). Draw
   pieces near the size they are stored at; a bigger master picture makes it worse.
+- **Every place file on disk has the old town (2026-12-14, marketing lane).** `FlyFightPaper-WORKING.rbxlx` (Nov 18)
+  and every test copy built from it predate the Nov 30 town rebuild: the rebuilt town lives only in the online place.
+  Check before filming or judging looks in a copy (`sweet-shop/1-ground-floor-front-left` as a MeshPart = old town).
+  Downloading the saved place needs the `legacy-asset:manage` scope (Open Cloud key or Assistant MCP Permissions);
+  neither had it. A sleeping screen also slowed a Play's clock to a crawl (a 100 s recording took several minutes);
+  Studio's `video_capture` stops at 30 s.
 
 ## Working with Alan
 - **A dark-edged word on a dark plate reads badly even when its contrast number passes (2026-12-13, the buy note).** Yellow letters on the dark label plate measured 11:1, fill against plate, and Alan still found the name "incredibly difficult to see": the house letters' black edge measured 1.4:1 against the plate, so the edge vanished and the letter shapes went soft. Measure the edge against the backing too (3:1 or better), or put loud words on a middle-bright paper (the blue strip: white 3.8:1, edge 5.4:1). And run the design pass before showing, not after he points.
