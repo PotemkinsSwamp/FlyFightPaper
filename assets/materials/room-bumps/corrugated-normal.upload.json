@@ -1,0 +1,24 @@
+{
+  "path": "operations/28576178-403d-4d86-bb19-bb05f5600011",
+  "operationId": "28576178-403d-4d86-bb19-bb05f5600011",
+  "done": true,
+  "response": {
+    "path": "assets/97739429672052",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-14T02:51:32.437Z",
+    "assetId": "97739429672052",
+    "displayName": "FFP corrugated normal",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

@@ -32,6 +32,19 @@
   test the dragon"), the plain basic plane, the rug and a cardboard building; uploads on his go; (3) he picks what
   stays.
 
+## The full pass (same day)
+- After the first test pictures: "there's lights in the classroom ... the whole classroom is lit up ... there should
+  still be shadows, but the classroom should still be well-lit", and light inside the desk hangars. Then: "So let's
+  just go for it ... remember what it looked like before so that if we don't like it, we can just remove everything.
+  And let's just give it the full pass." He decides by flying it, not from pictures.
+- Built ([classroom](../world/classroom.md)): Realistic style in the place, `RoomLook`'s match numbers, a lamp in
+  each desk hangar, the carpet bump on the rug (asset 81135995961437) and the cardboard bump on both town cardboard
+  materials (97739429672052). In Studio, not saved: his Ctrl+S keeps it.
+- **Undo, everything:** Lighting.LightingStyle back to Soft; remove `RoomLook`'s line in `Bootstrap.client.luau`;
+  MaterialService "FFP Cardboard" NormalMap back to rbxassetid://109458590367756 and "FFP Cardboard Smooth" to empty;
+  every `CityRug` SurfaceAppearance NormalMap back to rbxassetid://136120657902737 (10 every 25 s: texture packs).
+  Today's light numbers are the place's own and were never changed.
+
 ## Why
 The beta's checklist is finished; what is left that is not setting up the beta is how the game looks.
 
