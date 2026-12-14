@@ -28,5 +28,5 @@ automatic replays cut every two seconds.
   to 0.18 s); the recording method has to change too ([Director](../systems/director.md)).
 
 ## Affects
-[Overnight clip run rulings](2026-12-14-overnight-clip-run.md) · [Clip scripts](../plan/MARKETING-CLIP-SCRIPTS.md) ·
+[Directed shorts plan](../plan/MARKETING-DIRECTED-SHORTS.md) · [Overnight clip run rulings](2026-12-14-overnight-clip-run.md) · [Clip scripts](../plan/MARKETING-CLIP-SCRIPTS.md) ·
 [Creative plan](../plan/MARKETING-CREATIVE-PLAN.md)

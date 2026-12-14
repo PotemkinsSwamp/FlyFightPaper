@@ -1,5 +1,8 @@
 # Clip scripts and the overnight clip run
 
+**Superseded for how clips are made (2026-12-14):** Alan asked for directed, choreographed shorts instead:
+[the plan](MARKETING-DIRECTED-SHORTS.md). The first run's clips are unapproved drafts.
+
 **Status:** written 2026-12-14 for Alan's overnight run ("keep building them, keep making scripts, building them,
 recording them, use adversary review, base it off of clips you find online ... let's just get some good clips").
 His answers (references yes, sound on with the music off, chase first, every script in several skin looks):
