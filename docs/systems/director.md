@@ -13,6 +13,12 @@ paper shreds played on the replay planes; every camera kind cut as written; no s
 switched off every frame; a first version that switched them off once let them back). Not yet: framing tuned per
 shot, sound in a recording, takes kept across Play sessions. Takes live only for the Play session they were recorded
 in. Next: the clip scripts and Alan's first scene ([beats](../plan/MARKETING-CREATIVE-PLAN.md#scripted-scenes-the-bots-act-a-director-camera-films-alans-idea-2026-12-14)).
+**Overnight run (2026-12-14):** first clip made and sent to Alan (a triple fold, tall, 19 s) in Claude's test copy.
+Added for batch work: the moment finder, screen positions for the tall crop, camera offsets per shot, and screens
+moved out of PlayerGui during a replay (switching them off still let the score bar into a few recorded frames).
+Studio's `video_capture` gives 2176x800 at about 30 frames a second **with the game's sound** on this PC; it starts
+on the hangar screen a few seconds before the replay. The test copies on disk have the town from before the Nov 30
+rebuild (the rebuilt town lives only in the online place).
 
 ## Rules
 - **Recording** notes every plane in `workspace.Planes` 30 times a second (its `Root` position and turn), every
@@ -33,12 +39,21 @@ in. Next: the clip scripts and Alan's first scene ([beats](../plan/MARKETING-CRE
   `fov` sets the lens, `smooth` eases instead of locking. No list: a plain chase on the plane with the most folds.
 - **Controls:** Dev menu > Director (record / stop, replay following the top pilot, next pilot, the scene's shots,
   stop). From Studio's tools: `PlayerScripts.DirectorControl:Invoke(action, ...)` with `record`, `stop`, `replay`,
-  `cut`, `log` (every fold with its second), `heroes`, `check` (the replayed planes' gap to the recording, in studs).
+  `cut`, `log` (every fold with its second), `heroes`, `check` (the replayed planes' gap to the recording, in studs),
+  `find` (`chases`, `combos`, `crashes`, `gaps`, `low`, `fights`: one line per moment with its seconds, best first),
+  `where` (a plane's spot at a second), `track` (the last replay's plane on screen, for the crop), `status`.
+  Return one value per action (a second value does not arrive).
+- **A shot's own camera:** `offset` (plane-space studs: right, up, behind) moves a chase/back/shoulder/side camera;
+  `ahead` sets how far ahead a chase looks.
+- **Editing:** `tools/cut_clip.py` finds the replay's first frame in the recording, crops tall 9:16 around the plane
+  (from `track`) or wide 16:9, slows a stretch to half speed, and levels the sound to -16 LUFS. Clips go to
+  `D:\FlyFightPaper-footage\clips\<date>\`, raw recordings to `...\raw\<date>\`.
 
 ## Code
 | File | What it does |
 |---|---|
-| `src/client/Director.luau` | The recorder, the replay and the director camera (Studio only) |
+| `src/client/Director.luau` | The recorder, the replay, the director camera and the moment finder (Studio only) |
+| `tools/cut_clip.py` | Cuts a replay recording into a tall or wide clip (crop on the plane, slow motion, sound level) |
 
 Also touched: `CombatEffects` (its `replay` door; live messages ignored while `DevReplaying`), `PlaneDeaths` (a plane
 put away dies off screen), `DevTools` (the Director rows), `Bootstrap` (starts it).

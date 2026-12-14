@@ -22,6 +22,7 @@ local recording, playing -- connections while recording; the replay's state whil
 local ghosts = {} -- name -> replay model
 local away = {} -- live planes put away during a replay
 local effects -- CombatEffects (its replay door), set by start
+local lastTrack -- the last replay's screen positions (Director.track)
 
 local function now() return workspace:GetServerTimeNow() end
 
@@ -90,7 +91,14 @@ local function at(p, t, hint)
 	local times = p.times
 	if #times == 0 or t < times[1] or t > times[#times] then return nil, 1 end
 	local i = math.clamp(hint or 1, 1, #times)
-	if times[i] > t then i = 1 end
+	if not hint or times[i] > t then -- (no hint, or going back: halve the range, the finder asks at any second)
+		local lo, hi = 1, #times
+		while lo < hi do
+			local mid = (lo + hi + 1) // 2
+			if times[mid] <= t then lo = mid else hi = mid - 1 end
+		end
+		i = lo
+	end
 	while i < #times and times[i + 1] <= t do i += 1 end
 	if i == #times then return p.frames[i], i end
 	local k = (t - times[i]) / math.max(times[i + 1] - times[i], 1e-3)
@@ -137,16 +145,17 @@ local function frame(shot, t, r)
 	if not root then return nil end
 	local cf, pos = root.CFrame, root.Position
 	local kind = shot.cam
+	local o = shot.offset -- (a shot may move its camera: plane-space studs, right / up / behind)
 	if kind == "chase" then
-		return CFrame.lookAt(cf:PointToWorldSpace(Vector3.new(0, 9, 38)), pos + cf.LookVector * 70)
+		return CFrame.lookAt(cf:PointToWorldSpace(o or Vector3.new(0, 9, 38)), pos + cf.LookVector * (shot.ahead or 70))
 	elseif kind == "back" then -- in front, looking back past the plane at whoever is behind it
-		return CFrame.lookAt(cf:PointToWorldSpace(Vector3.new(0, 7, -34)), pos - cf.LookVector * 60)
+		return CFrame.lookAt(cf:PointToWorldSpace(o or Vector3.new(0, 7, -34)), pos - cf.LookVector * (shot.ahead or 60))
 	elseif kind == "shoulder" then -- behind and beside, looking at its target (or ahead)
 		local target = rootOf(shot.to)
 		local aim = target and target.Position or pos + cf.LookVector * 120
-		return CFrame.lookAt(cf:PointToWorldSpace(Vector3.new(9, 6, 24)), aim)
+		return CFrame.lookAt(cf:PointToWorldSpace(o or Vector3.new(9, 6, 24)), aim)
 	elseif kind == "side" then
-		return CFrame.lookAt(cf:PointToWorldSpace(Vector3.new(30, 5, -6)), pos)
+		return CFrame.lookAt(cf:PointToWorldSpace(o or Vector3.new(30, 5, -6)), pos)
 	elseif kind == "pass" or kind == "hold" or kind == "wide" or kind == "orbit" then
 		if not shot.spot then
 			if kind == "pass" then -- where the plane will be `lead` seconds from now, a little to the side: it rips past
@@ -171,16 +180,23 @@ local function frame(shot, t, r)
 end
 
 ------------------------------------------------------------------ replay
--- No screen writing: every screen the game shows (it may turn its own back on, so this runs every frame).
+-- No screen writing: every screen the game shows is moved out of PlayerGui until the replay stops. (Switching them
+-- off was not enough: the game turns some back on between our frame and the picture, and the first recordings
+-- caught the score bar in a few frames, 2026-12-14.)
 local function hideScreens(hide)
 	local gui = Players.LocalPlayer:FindFirstChild("PlayerGui")
 	if hide then
-		playing.screens = playing.screens or {}
-		for _, s in (gui and gui:GetChildren() or {}) do
-			if s:IsA("ScreenGui") and s.Enabled then s.Enabled = false; table.insert(playing.screens, s) end
+		if not playing.box then
+			playing.box = Instance.new("Folder")
+			playing.box.Name = "DirectorHidden"
+			playing.box.Parent = Players.LocalPlayer -- (not drawn there)
 		end
-	else
-		for _, s in playing.screens or {} do s.Enabled = true end
+		for _, s in (gui and gui:GetChildren() or {}) do
+			if s:IsA("LayerCollector") then s.Parent = playing.box end
+		end
+	elseif playing.box then
+		for _, s in playing.box:GetChildren() do s.Parent = gui end
+		playing.box:Destroy()
 	end
 	pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.All, not hide)
 end
@@ -194,7 +210,8 @@ function Director.replay(options)
 	options = options or {}
 	playing = { from = options.from or 0, to = math.min(options.to or take.length, take.length), dress = options.dress or {},
 		shots = options.shots or { { at = 0, cam = "chase", on = options.hero or Director.heroes()[1] } },
-		start = now(), sets = {}, hints = {}, event = 1, shot = 0 }
+		start = now(), sets = {}, hints = {}, event = 1, shot = 0, track = {} }
+	lastTrack = playing.track
 	for _, s in playing.shots do s.spot, s.centre = nil, nil end
 	Root:SetAttribute("DevReplaying", true) -- CombatEffects stops drawing the live match
 	for _, model in planes:GetChildren() do putAway(model) end
@@ -271,7 +288,17 @@ local function step()
 		camera.FieldOfView = shot.fov or 70
 	end
 	playing.shot = i
+	-- Where the shot's plane sits on screen, for the tall crop made in editing (tools/cut_clip.py).
+	local root = shot and rootOf(shot.on)
+	if root and r - (playing.tracked or -1) >= 0.05 then
+		playing.tracked = r
+		local v, on = camera:WorldToViewportPoint(root.Position)
+		table.insert(playing.track, string.format("%.2f,%.0f,%d", r, v.X, on and 1 or 0))
+	end
 end
+
+-- The last replay's plane positions on screen ("seconds,x,on;..."), for tools/cut_clip.py.
+function Director.track() return table.concat(lastTrack or {}, ";") end
 
 -- Stop the replay (the live planes stay away until Play stops).
 function Director.cut()
@@ -320,6 +347,167 @@ function Director.check()
 		if cf then worst = math.max(worst, (g.Root.Position - cf.Position).Magnitude); n += 1 end
 	end
 	return string.format("t=%.2f, %d planes, worst gap %.3f studs", t, n, worst)
+end
+
+------------------------------------------------------------------ the moment finder (docs/plan/MARKETING-CLIP-SCRIPTS.md)
+-- A plane's State over the take: { {t, state}, ... } from its recorded attribute changes.
+local function states(p)
+	local line = {}
+	for _, s in p.sets do
+		if s.all then table.insert(line, { s.t, s.all.State })
+		elseif s.key == "State" then table.insert(line, { s.t, s.value }) end
+	end
+	return line
+end
+local function stateAt(line, t)
+	local v
+	for _, e in line do if e[1] <= t then v = e[2] else break end end
+	return v
+end
+
+-- Every death heard: { t, victim, killer, cause }.
+local function deaths()
+	local out = {}
+	for _, batch in take.events do
+		for _, e in batch.list do
+			if e.kind == "death" then table.insert(out, { batch.t, e.victimId, e.killerId, e.cause }) end
+		end
+	end
+	return out
+end
+
+-- Runs of seconds where test(t) holds for at least `least` seconds, sampled every `step`: { {from, to, best} }.
+local function runs(step, least, test)
+	local out, from, best = {}, nil, 0
+	for t = 0, take.length, step do
+		local ok, score = test(t)
+		if ok then from = from or t; best = math.max(best, score or 0)
+		elseif from then
+			if t - step - from >= least then table.insert(out, { from, t - step, best }) end
+			from, best = nil, 0
+		end
+	end
+	if from and take.length - from >= least then table.insert(out, { from, take.length, best }) end
+	return out
+end
+
+-- kind: "chases" (a plane within 80 studs behind another and pointing at it, 3+ s), "combos" (2+ folds by one plane
+-- within 8 s), "crashes" (deaths by collision), "gaps" (flying fast with walls close on both sides, or over and
+-- under: holes, arches, alleys), "low" (under `h` studs, default 45, for 1.5+ s), "fights" (4+ planes within
+-- 200 studs, 2+ s). Returns one line per moment, best first, with the take's seconds.
+function Director.find(kind, h)
+	assert(take and take.length > 0, "record a take first")
+	local names, line = {}, {}
+	for name, p in take.planes do table.insert(names, name); line[name] = states(p) end
+	local function flying(name, t)
+		local cf = stateAt(line[name], t) == "FLYING" and at(take.planes[name], t)
+		return cf or nil
+	end
+	local out, dead = {}, deaths()
+	if kind == "chases" then
+		for _, a in names do
+			for _, b in names do
+				if a ~= b then
+					for _, run in runs(0.1, 3, function(t)
+						local ca, cb = flying(a, t), flying(b, t)
+						if not (ca and cb) then return false end
+						local d = ca.Position - cb.Position
+						local dist = d.Magnitude
+						return dist > 6 and dist < 80 and ca.LookVector:Dot(d.Unit) > 0.6 and cb.LookVector:Dot(d.Unit) > 0.8, 80 - dist
+					end) do
+						local after = {}
+						for _, e in dead do
+							if e[3] == a and e[1] >= run[1] and e[1] <= run[2] + 15 then table.insert(after, string.format("%s folds %s@%.1f", a, e[2], e[1])) end
+							if e[2] == a and e[1] >= run[1] and e[1] <= run[2] + 10 then table.insert(after, string.format("%s down@%.1f (%s) by %s", a, e[1], tostring(e[4]), tostring(e[3]))) end
+						end
+						table.insert(out, { run[2] - run[1] + #after * 3, string.format("%.1f-%.1f (%.1f s) %s chased by %s | %s", run[1], run[2], run[2] - run[1], a, b, table.concat(after, ", ")) })
+					end
+				end
+			end
+			task.wait() -- (keep the game drawing)
+		end
+	elseif kind == "combos" then
+		for i, e in dead do
+			if e[3] and e[4] == "weapon" then
+				local n, last = 1, e[1]
+				for j = i + 1, #dead do
+					local f = dead[j]
+					if f[3] == e[3] and f[4] == "weapon" and f[1] - e[1] <= 8 then n += 1; last = f[1] end
+				end
+				local first = true -- (only the window's first fold starts a combo)
+				for j = 1, i - 1 do if dead[j][3] == e[3] and e[1] - dead[j][1] <= 8 and dead[j][4] == "weapon" then first = false end end
+				if n >= 2 and first then table.insert(out, { n * 10 - (last - e[1]), string.format("%.1f-%.1f %s: %d folds", e[1], last, e[3], n) }) end
+			end
+		end
+	elseif kind == "crashes" then
+		for _, e in dead do
+			if e[4] == "collision" then
+				local p = take.planes[e[2]]
+				local cf = p and at(p, e[1] - 0.1)
+				table.insert(out, { 1, string.format("%.1f %s crashed (height %d)%s", e[1], e[2], cf and math.floor(cf.Position.Y) or -1, e[3] and (" chased by " .. e[3]) or "") })
+			end
+		end
+	elseif kind == "gaps" then
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = { planes }
+		for _, a in names do
+			local p = take.planes[a]
+			for _, run in runs(0.1, 0.4, function(t)
+				local cf = flying(a, t)
+				if not cf then return false end
+				local speed = ((at(p, t + 0.1) or cf).Position - cf.Position).Magnitude * 10
+				if speed < 60 then return false end
+				local function hit(dir) return workspace:Raycast(cf.Position, dir * 30, params) ~= nil end
+				local sides = hit(cf.RightVector) and hit(-cf.RightVector)
+				local through = hit(cf.UpVector) and hit(-cf.UpVector)
+				return sides or through, through and 2 or 1
+			end) do
+				table.insert(out, { run[3] * 10 + (run[2] - run[1]), string.format("%.1f-%.1f %s %s", run[1], run[2], a, run[3] == 2 and "through a hole or arch" or "between walls") })
+			end
+			task.wait() -- (rays: keep the game drawing)
+		end
+	elseif kind == "low" then
+		for _, a in names do
+			for _, run in runs(0.1, 1.5, function(t)
+				local cf = flying(a, t)
+				return cf ~= nil and cf.Position.Y < (h or 45), (h or 45) - (cf and cf.Position.Y or 0)
+			end) do
+				table.insert(out, { run[2] - run[1], string.format("%.1f-%.1f (%.1f s) %s low", run[1], run[2], run[2] - run[1], a) })
+			end
+		end
+	elseif kind == "fights" then
+		for _, run in runs(0.5, 2, function(t)
+			local spots = {}
+			for _, a in names do local cf = flying(a, t); if cf then table.insert(spots, cf.Position) end end
+			local most = 0
+			for _, s in spots do
+				local n = 0
+				for _, q in spots do if (q - s).Magnitude < 200 then n += 1 end end
+				most = math.max(most, n)
+			end
+			return most >= 4, most
+		end) do
+			table.insert(out, { run[3] * 3 + (run[2] - run[1]), string.format("%.1f-%.1f %d planes within 200 studs", run[1], run[2], run[3]) })
+		end
+	else
+		return "kinds: chases, combos, crashes, gaps, low, fights"
+	end
+	table.sort(out, function(x, y) return x[1] > y[1] end)
+	local lines = {}
+	for i = 1, math.min(#out, 30) do lines[i] = out[i][2] end
+	return #lines > 0 and table.concat(lines, "\n") or "none"
+end
+
+-- Where a plane was at a second of the take (for placing a still camera by hand): "x,y,z state".
+function Director.where(name, t)
+	local p = take and take.planes[name]
+	local cf = p and at(p, t)
+	return cf and string.format("%.0f,%.0f,%.0f %s", cf.Position.X, cf.Position.Y, cf.Position.Z, tostring(stateAt(states(p), t))) or "none"
+end
+
+function Director.status()
+	return string.format("recording %s, take %.1f s, %d planes, playing %s", tostring(recording ~= nil), take and take.length or 0, Director.count(), tostring(playing ~= nil))
 end
 
 function Director.start(combatEffects)
