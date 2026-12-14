@@ -77,6 +77,14 @@ The first clips (automatic replays cut every 2 s) were rejected: "way too choppy
   in `space` "heading" (default, level with the plane's direction), "plane", "world" or "line" (over the shoulder,
   on the line from its `look.on` target); or `pos` / `spot` (a still camera, or where an actor will be at a
   second); `look` = { on, ahead, with, mix }; `fov`. `lag` trails the camera, `roll` leans it with the bank.
+- **`path` shots:** one unbroken move through several framings (`keys` = time, offset, look-ahead, lens), on a
+  smooth curve: what makes a clip read as directed; a whole short can be one `path` shot.
+- **What the first directed night taught (2026-12-14):** tall frames are narrow, so a wide lens (`fov` 84) and
+  30 to 45 studs behind or beside the plane; keep cameras behind and above inside a street (a side camera is
+  squeezed against the buildings) or fly over the roofs; stay on the side away from a following villain; never
+  film a big-smoke trail (Dragon Embers) from behind; keep look-ahead under about 10 studs or the plane sinks to
+  the frame's edge; hanging planets and rings near the ceiling get in the way above y 370. The camera's aim is
+  averaged around the present, not behind it (aiming at where a fast plane was pushed it out of frame).
 - **Tall:** `tall = true` lays the camera on its side so the 2560 x 1080 screen holds a real tall picture.
 - **Recording:** ffmpeg's `ddagrab` screen capture of the game view at 60 fps (picture) + `video_capture` (sound),
   lined up on the replay's first frame by `tools/cut_short.py`; a 1.5 s lead-in is cut off (a plane is plain white

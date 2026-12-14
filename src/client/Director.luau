@@ -146,14 +146,16 @@ local function ease(k)
 	return k * k * (3 - 2 * k)
 end
 
--- An actor's spot and heading at take second t, averaged over the `lag` seconds before it (the camera trails a
--- little and never jitters), and where it really is now. Read from the take, not the models: the same every run.
+-- An actor's spot and heading at take second t, averaged over `lag` seconds around it (smooth, never jittery),
+-- and where it really is now. Read from the take, not the models: the same every run.
 local function subject(name, t, lag)
 	local p = take.planes[name]
 	if not p or #p.times == 0 then return nil end
 	local pos, look, n = Vector3.zero, Vector3.zero, 0
 	for i = 0, 4 do
-		local cf = at(p, math.clamp(t - (lag or 0) * i / 4, p.times[1], p.times[#p.times]))
+		-- (a window centred on now: the take is known ahead, so smoothing costs no delay. Trailing behind instead
+		-- pushed a fast plane to the frame's edge.)
+		local cf = at(p, math.clamp(t + (lag or 0) * (i / 4 - 0.5), p.times[1], p.times[#p.times]))
 		if cf then pos += cf.Position; look += cf.LookVector; n += 1 end
 	end
 	if n == 0 then return nil end
