@@ -1,8 +1,9 @@
 # Creative plan: making the game look like something people want to play
 
 **Status:** written 2026-12-14 after Alan's ask ("this is essentially a dogfighting shooter game ... what can we do
-to make it look cool"); waiting on Alan. Nothing filmed or edited yet. It replaces the "clip machine" idea: no new
-tool in the game; Alan records, Roblox's own free camera does the cinematic shots, I edit. Where the clips go and the
+to make it look cool"); waiting on Alan. Nothing filmed, edited or built yet. Main footage: scripted bot scenes filmed by a
+director camera (Alan's idea, same day: [below](#scripted-scenes-the-bots-act-a-director-camera-films-alans-idea-2026-12-14));
+Alan's own play and Roblox's free camera for the rest; I edit. Where the clips go and the
 money: [marketing plan](MARKETING-PLAN.md). Facts and sources: [marketing research](../research/MARKETING-RESEARCH-2026-12-14.md#making-dogfight-clips-exciting-filming-and-editing).
 
 ## The pitch in one line
@@ -70,7 +71,54 @@ Each one gets at least three posts before we judge it.
 - **Screen writing:** fine in gameplay clips (it shows it's a real game); hidden for cinematic shots, the store
   pictures and ads (no crosshair there, by Roblox's rules).
 
-## How we get the footage (no new game tools)
+## Scripted scenes: the bots act, a director camera films (Alan's idea, 2026-12-14)
+Alan: "different angles of real gameplay that could happen ... script it with bots ... and then we just record the
+bots so that nobody has to actually play". It works because the bots already do most of the acting: they fly routes
+low through the town and its 20 holes, chase targets through gaps, turn on whoever shoots them with reversing moves,
+make street runs when hurt, crash, and get torn into paper shreds when shot down ([bots](../systems/bots.md),
+[damage](../systems/damage-and-deaths.md)). Same planes, same weapons, same damage: nothing added that isn't in the game.
+
+**What gets built (a Studio-only dev tool; players never see it):**
+1. **Casting.** A bots-only match in my Studio copy: Ace bots, the skins and trails we pick, one bot marked the
+   **hero**.
+2. **Light directing.** Orders the bots already understand: these two chase the hero; the hero takes the town
+   routes; this one comes in late. They still fly and shoot for real, so every take is different.
+3. **The director camera.** No screen writing; it cuts between angles when things happen: behind the hero; over
+   its shoulder with its shots streaming at the target; looking back at the chaser when the hero is shot at; a still
+   camera at the gap the hero is heading for, so it rips past; high and wide over the classroom; and on a fold, the
+   shreds, then through them. When the hero goes down it switches to the plane that got it, like our fold cam.
+4. **Takes.** Studio records long runs by itself and the game notes the second of every fold, chase, gap and crash.
+   A script cuts the best 15 to 30 seconds; I look over them; Alan gets the keepers.
+
+**Honest limits:**
+- **Not identical every time.** Bots react and physics varies, so we don't force one perfect take: we run many and
+  keep the best. Perfect by picking, which also keeps it real.
+- **Slow motion is done in editing** (recorded smooth, slowed after); the game itself can't slow time.
+- **Sound:** whether Studio's recorder keeps the game's sound is untested; if it doesn't, the recording is done with
+  OBS while Studio plays, at a time Alan isn't using the PC (Play takes the mouse).
+- **Staging needs his say:** starting a target already damaged, "as if hit earlier in the match", makes a quick fold
+  likelier. It's real damage, but it's a setup.
+- This is camera work; Alan has moved me to Fable for camera moments before.
+
+**Time (honest):** director camera 4 to 6 hours; casting and orders 2 to 3; takes, event notes and the cutter 2 to
+3; the sound test 1; the first reel 1 to 2. About 10 to 15 hours of mine over two sessions, and Alan's look at the
+beats and then at the first reel.
+
+**Alan's first scene, as beats (for his yes before anything is built):**
+1. The hero flies over the city; a chaser is on its tail, shooting. Camera: behind the hero, then looking back at
+   the chaser.
+2. A second plane comes in. *Choice: another enemy joining the chase, or a friend coming to help?*
+3. The hero dives into the city and dashes through the streets and a gap. Camera: the still camera at the gap as it
+   rips past, then behind it again.
+4. The hero turns the tables and gets behind a chaser. Camera: over its shoulder, shots streaming ahead.
+5. Folds: the target tears into paper shreds. Camera: hold on the shreds, then the hero flies through them.
+6. Maybe a second fold. Angles keep changing.
+7. The ending: something goes wrong. *Choice: the hero smacks into a wall, the hero gets shot down, or both as two
+   versions.*
+8. The camera switches to the other plane (the one that got it) or a wide shot while the hero crumples.
+*Choices: length (15, 30 or 60 seconds); which planes star (Mythicals, the plain starter planes, or a mix).*
+
+## Other footage (no new game tools)
 - **Gameplay:** Alan plays normal matches and records with a full recorder that keeps sound and has no length limit
   (OBS, free, or Windows Game Bar: Windows + Alt + R; or his F12 if it does both). Music slider at zero. He just
   plays; no need to mark moments.
@@ -99,16 +147,19 @@ through the city, a fold in slow motion, a combo, two Mythicals, the wide of the
 Each series gets three posts. After three weeks: watch time and views per series (each app shows them) and players
 per share link (Roblox). Keep and double the two series that bring players; drop the rest.
 
-## First step: a pilot
-1. **Alan:** one 45-minute shoot (above).
-2. **Me:** three sample clips in three different series, plus a 20-second trailer draft, sent as videos.
-3. **Alan:** picks the style he likes; then we settle a weekly rhythm.
-Time: 45 minutes of his; about 3 to 4 hours of mine.
+## First step: the first scene
+1. **Alan:** yes or changes on the first scene's beats and its choices (above).
+2. **Me:** the director tool, then a first reel of that scene (three or four of the best takes), cut as tall clips
+   and one wide 20-second trailer draft. Shown on a dev button in Studio when he's at the PC, or as videos.
+3. **Alan:** picks what works; then more scenes, one per clip series, and a weekly rhythm.
+Time: about 10 to 15 hours of mine; no playing needed from Alan.
 
 ## What I need from Alan
-1. What your F12 records with: does it keep the game's sound, and does it run longer than 30 seconds?
-2. OK the pilot: you shoot, I make three samples and a trailer draft.
-3. Any clips from other games whose feel you want us to match: send a link or name the game.
+1. Yes or changes on the first scene's beats, and its choices: friend or enemy in beat 2; the ending; length;
+   which planes star.
+2. Whether to start a target already damaged (a setup that makes a quick fold likelier).
+3. Fable for the camera work, or keep going on this model.
+4. Any clips from other games whose feel you want us to match: a link or the game's name.
 
 ## Related
 [Marketing plan](MARKETING-PLAN.md) · [Marketing research](../research/MARKETING-RESEARCH-2026-12-14.md) ·
