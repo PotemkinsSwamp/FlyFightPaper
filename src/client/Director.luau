@@ -219,6 +219,11 @@ local function hideScreens(hide)
 		playing.box:Destroy()
 	end
 	pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.All, not hide)
+	-- No music in a recording, sound effects kept (Alan 2026-12-14). Every frame: the game's own volume code and each
+	-- profile update (Options.apply) put the music back, which is how it got into the first clips.
+	-- ponytail: stays at 0 after the replay until the game next sets its volume; Studio only.
+	local music = hide and game:GetService("SoundService"):FindFirstChild("Music")
+	if music then music.Volume = 0 end
 end
 
 -- options: from, to (seconds of the take), shots (the camera list), hero (plain chase when there is no list),
