@@ -83,9 +83,11 @@ function Menu.start()
   rewards=function()Menu.show("playtime")end, -- the Treasure Map
   chests=function()Menu.show("chests")end, -- the board's chest: the chest shelf over the menu
  })
+ -- Settings is an overlay (Alan 2026-12-14): X goes back to the screen it was opened over (the main menu, the pause
+ -- clipboard, or the pause clipboard over the Hangar).
  local settingsScreen=SettingsScreen.new(gui.Parent,{
   save=function(settings)action:FireServer("settings",settings);Options.apply(settings)end,
-  back=function()home()end,
+  back=function()state.screen="home";render()end,
  })
  local hangarScreen
  hangarScreen=Hangar.new(gui.Parent,{
@@ -194,6 +196,9 @@ render=function()
    or key=="gift" and (state.giftFrom and paper[state.giftFrom] or not state.fromDesk and paper.home)
    -- Missions and the Treasure Map are overlays too (Alan 2026-12-04): the main menu stays behind them, dimmed.
    or (key=="missions" or key=="playtime" or key=="chests") and not state.fromDesk and paper.home
+   -- Settings shows over what it was opened from (Alan 2026-12-14): the Hangar under the pause menu, the main menu, or
+   -- in a match the live game (the pause clipboard steps aside).
+   or key=="settings" and (state.under and paper[state.under] or not inMatch and paper.home)
   -- The main menu stays behind an overlay's own overlay too: the Gift Calendar opened from the Treasure Map hid it, so
   -- the street showed behind both, and the board popped in afresh on the way out (Alan 2026-12-12).
   local base=under and under~=paper.home and not state.fromDesk and not inMatch and paper.home or nil

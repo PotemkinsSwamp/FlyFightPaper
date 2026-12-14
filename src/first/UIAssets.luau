@@ -23,8 +23,7 @@ return {
 		-- A little square cut from the red strip's plain middle, torn all round (tools/art/square_from_strip.py): the note's X.
 		boxRed = "rbxassetid://92292383792282",
 	},
-	settings = {
-		bg = { "rbxassetid://104052162768654", "rbxassetid://111560859395578", "rbxassetid://138034606283227", "rbxassetid://131649016886064" },
+	settings = { -- (its own background picture went with the binder redo, 2026-12-14: Settings is an overlay now)
 		ruler = "rbxassetid://112102301676610",
 		pencil = "rbxassetid://131402918337135",
 		tag = "rbxassetid://94679570912477",

@@ -136,16 +136,22 @@ iPhone 17 Pro, Galaxy A06 and S25 Ultra, iPhone 7 and 16 Pro Max in Studio's Dev
 preset names are on tape the cork's width (the tape keeps its shape, so its height sets the words: 13 points, 11 on the
 small Galaxy; were 6 and 4), a locked preset's "level 5" on a second tape; the big photo's name 14 (was 8). The note and
 LAUNCH are a little smaller on phones and fit between the left strips and the right column (`DeskHangar` `fit`: centred
-while they fit, slid and shrunk into the gap on 16:9 phones, where they overlapped the strips). Settings on a phone is a
-booklet (Alan's idea): three pages, Controls, Sound & screen and Crosshair, written on the background's own paper (the
-picture fills the screen, so its paper is what a phone shows; before, the settings sat on a smaller sheet over it and ran
-off its paper), labels on its ruled lines, turned with paper tabs along the top (the open page's tab yellow, the page
-sound), Back beside them; a phone that shows more paper moves the pages down whole lines. A PC keeps the one sheet.
-**Rejected by Alan the same day** ("not even a book"): the whole Settings screen is to be redone from a new concept
-built only from art already uploaded ([decision](../decisions/2026-12-14-settings-redo-from-existing-art.md)); the
-booklet stays in until then.
-Open: a touch tablet still gets the PC sheet with the touch settings, where "Phone buttons" and "Launch throw" run past
-the paper's right edge; Alan's Dev button sits over Customize on his phone (only his account sees it).
+while they fit, slid and shrunk into the gap on 16:9 phones, where they overlapped the strips).
+**Settings is the blue binder** (Alan's pick B of three concepts, 2026-12-14,
+[decision](../decisions/2026-12-14-settings-blue-binder-overlay.md); concept and build pictures in
+`.planning/settings-redo/`): the Customize binder over a dim, an overlay like Missions (the main menu stays behind it; in
+a match the live game; opened from the pause menu over the Hangar, the Hangar). Four sections as plain cream strips
+(the Mission Planner's) on the blue page, the open one yellow, bigger and pulled toward the page; the open section's
+settings on the cream page. Controls: a touch screen gets Steering speed, Move buttons (the green strip), Launch throw,
+Auto-fire, Speed match; a PC gets Mouse sensitivity, Launch throw and its keys written on the page (Boost, Brake, Got
+it, Reset; the old sticky-note pop-up is gone). Sound: two pencil sliders. Screen: Graphics quality, Reduced shake,
+Match tips. Crosshair: six stickers on a dark backing sheet (the white one showed poorly on cream), the chosen one
+bigger with the red tick, and the crosshair drawn as the HUD draws it on a dark card. On/off settings are the
+planner's tick boxes; a chosen option is yellow with the red tick (not colour alone). One layout for PC, tablet and
+phone (the old touch-tablet overflow is gone): labels 18 points on an iPhone 17 Pro, 16 on a Galaxy A06; the
+smallest words 15 and 14. Its own background picture is no longer loaded. Text sizes in `SettingsScreen` are the
+concept's, times 1.594 (Roblox's TextSize is Kalam's whole line), as `MissionsScreen` does.
+Open: Alan's Dev button sits over Customize on his phone (only his account sees it).
 Phones (2026-10-24, seen in Studio's Device Simulator, not yet on a real phone): every paper screen has phone sizes
 (`PaperUI.phone`, a screen under 540 points tall; a PC keeps exactly what was drawn). Menu backgrounds reach past a
 phone's notch and crop from the bottom (titles stay whole); buttons stay in the safe area. Desk strips, lesson notes,

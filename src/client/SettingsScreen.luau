@@ -1,8 +1,9 @@
--- Settings on a taped sheet of lined paper (Alan's approved concept: assets/references/ui-concepts/settings.png).
--- Sliders are pencils on rulers, crosshair colours are dot stickers, choices are paper tabs.
--- Each setting is a block of pieces drawn round its own corner. A PC lays the blocks out on the one sheet as drawn. A
--- phone makes it a booklet (Alan 2026-12-14: on a phone settings sat off the paper; his idea): three pages written on
--- the background's own paper, so every setting sits on it, turned with tabs along its top line.
+-- Settings: the blue binder (Alan's pick B, 2026-12-14; concept .planning/settings-redo/B-blue-binder.jpg, drawn by
+-- .planning/settings-redo/concepts.py, whose numbers these are). An overlay: the screen it was opened from stays behind,
+-- dimmed (MenuController). The sections are paper strips on the blue page; the open one's settings are on the cream
+-- page. One layout for PCs, tablets and phones (the sheet fits the safe area; every word is 44 or more, about 15 points
+-- on a phone). On/off settings are tick boxes; a chosen option gets the red tick as well as yellow; buttons that do
+-- something are the menu's green strip. Sliders are pencils on rulers.
 local Input = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
@@ -12,74 +13,104 @@ local PaperUI = require(script.Parent.PaperUI)
 local Touch = require(script.Parent.TouchControls)
 local Audio = require(script.Parent.Audio)
 local KeyBinds = require(Root.Shared.KeyBinds)
+local Options = require(script.Parent.Options)
 local SettingsScreen = {}
 
+local SECTIONS = { "Controls", "Sound", "Screen", "Crosshair" }
 local COLORS = { "red", "blue", "green", "yellow", "purple", "white" }
+-- The crosshair's colours as FlightHUD draws them ("blue" is the light blue that shows best against the sky).
 local SWATCH = { green = Color3.fromRGB(60, 255, 90), red = Color3.fromRGB(255, 60, 70), blue = Color3.fromRGB(0, 235, 255),
 	yellow = Color3.fromRGB(255, 225, 40), purple = Color3.fromRGB(190, 110, 255), white = Color3.fromRGB(250, 250, 250) }
-local SIZES = { "Small", "Medium", "Large" }
-
--- The booklet's pages and where each block goes on them: { page, x, y } in the background picture's pixels. Its paper
--- spans 175-1815 across from 215 down, ruled every 40.7 from 281; a label's words sit on a ruled line when its top is 42
--- above it. Two rows a page, on the lines at 403 and 688 (a phone that shows more paper moves the pages down whole
--- lines); x stays right of the red margin line, either side of the middle rule (968) and clear of the notch.
-local PAGES = { "Controls", "Sound & screen", "Crosshair" }
-local LINE, ROW1, ROW2 = 40.7, 403 - 42, 688 - 42
-local BOOK = {
-	sensitivity = { 1, 300, ROW1 }, speedMatch = { 1, 300, ROW2 - 10 },
-	autoFire = { 1, 1030, ROW1 }, launchThrow = { 1, 1400, ROW1 }, phoneButtons = { 1, 1030, ROW2 }, controls = { 1, 1030, ROW2 },
-	matchTips = { 1, 1400, ROW2 },
-	sound = { 2, 300, ROW1 }, music = { 2, 300, ROW2 },
-	quality = { 2, 1030, ROW1 }, reducedShake = { 2, 1030, ROW2 },
-	color = { 3, 300, ROW1 }, crosshairSize = { 3, 300, ROW2 },
-}
-local CONTENT = { top = 334, bottom = 842 } -- the tabs' bottom edge, and the lowest words (Music's 0% and 100%)
-local OPEN_TAB = Color3.fromRGB(255, 214, 92) -- the open page's tab: yellow like a chosen setting
+local DARK = Color3.fromRGB(62, 66, 84) -- the stickers' and the preview's dark paper: every colour stands out on it
+local WHITE = Color3.new(1, 1, 1)
+local BX, BY = 276, 118 -- the binder's corner
+local X = BX + 683 + 84 -- the cream page's writing, right of the rings
+-- Pieces cut from the Mission Planner's packed pictures (assets/ui/planner/ready/PlannerLayout.txt).
+-- Sizes here are the concept's (PIL's em); Roblox's TextSize is Kalam's whole line, 1.594 of that (MissionsScreen).
+local function T(size) return size * 1.594 end
+local ROWS = { { 0, 0, 802, 249 }, { 0, 255, 802, 252 }, { 0, 513, 808, 251 } } -- plain cream strips (pieces1)
+local TICKBOX, TICK = { 587, 197, 147, 149 }, { 740, 197, 149, 146 } -- (pieces2)
 
 -- api = { save(settings), back() }
 function SettingsScreen.new(playerGui, api)
-	local cover, sheet = PaperUI.screen(playerGui, "SettingsScreen", Art.bg)
+	local cover, sheet = PaperUI.screen(playerGui, "SettingsScreen", {}) -- an overlay
+	cover.Parent.DisplayOrder = 11
+	-- It catches every tap, so the screen behind can't be pressed through it; only its X goes back.
+	local blocker = Instance.new("TextButton")
+	blocker.Name, blocker.Text, blocker.BackgroundTransparency, blocker.AutoButtonColor = "Blocker", "", 1, false
+	blocker.Size, blocker.ZIndex, blocker.Parent = UDim2.fromScale(1, 1), 0, cover
 	local image, words = PaperUI.image, PaperUI.words
 	local settings
 	local refresh = {}
 	local function save() api.save(settings) end
-	-- A setting's pieces, drawn round its top-left corner (x, y on the PC's sheet).
-	local blocks = {}
-	local function block(name, x, y)
-		local frame = Instance.new("Frame")
-		frame.Name, frame.BackgroundTransparency, frame.Size = name, 1, UDim2.fromOffset(0, 0)
-		frame.Position, frame.Parent = UDim2.fromOffset(x, y), sheet
-		blocks[name] = frame
-		return frame
+
+	-- Words written on the paper, their baseline at `line` (Kalam's line is 1.61 sizes tall, its baseline 1.07 down).
+	local function write(parent, name, text, x, line, size, w)
+		return words(parent, name, text, x, line - 1.07 * size, w or 540, 1.61 * size, T(size))
+	end
+	-- The game's white letters with the dark edge, centred on (cx, cy).
+	local function loud(parent, name, text, cx, cy, size, w)
+		local label = PaperUI.blackOutline(PaperUI.loud(words(parent, name, text, cx - w / 2, cy - 0.805 * size, w, 1.61 * size, T(size))))
+		label.TextColor3, label.TextXAlignment = WHITE, Enum.TextXAlignment.Center
+		return label
+	end
+	local function cut(parent, name, id, rect, x, y, w, h)
+		local label = image(parent, name, id, x, y, w, h)
+		label.ImageRectOffset, label.ImageRectSize, label.ScaleType = Vector2.new(rect[1], rect[2]), Vector2.new(rect[3], rect[4]), Enum.ScaleType.Stretch
+		return label
+	end
+	-- A paper button with white words; tab papers keep their torn ends when drawn narrower than their file.
+	local function button(parent, name, id, text, x, y, w, h, size, callback)
+		local b = PaperUI.button(parent, name, id, text, x, y, w, h, 0, callback, T(size))
+		PaperUI.keepShape(b, id)
+		PaperUI.blackOutline(b.Label).TextColor3 = WHITE
+		return b
 	end
 
-	local Options = require(script.Parent.Options)
-	-- A pencil on a ruler. Drag the pencil (or click the ruler); the value saves when the mouse is released.
-	local function slider(key, label, y, lo, hi, step, show, minLabel, maxLabel)
-		local at = block(key, 280, y - 72)
-		words(at, key .. "Label", label, 5, 0, 520, 60, 52)
-		local ruler = image(at, key .. "Ruler", Art.ruler, 0, 72, 510, 72) -- (the ruler keeps its own thin shape)
+	-- The binder, its title tape and the close X (on the page's corner, as Missions has it).
+	image(sheet, "BinderLeft", UI.hangarShelf.binderLeft, BX, BY, 683, 954)
+	image(sheet, "BinderRight", UI.hangarShelf.binderRight, BX + 683, BY, 684, 954)
+	image(sheet, "TitleTape", UI.ingame.tapeLabel, BX + 50, BY + 46, 560, 92, -2)
+	loud(sheet, "Title", "Settings", BX + 330, BY + 94, 70, 480).Rotation = -2
+	image(sheet, "Plane", UI.mainmenu.plane, BX + 450, BY + 790, 130, 113)
+	local closeBox = image(sheet, "CloseBox", UI.mainmenu.boxRed, BX + 683 + 548, BY + 34, 100, 98)
+	local close = Instance.new("ImageButton")
+	close.Name, close.BackgroundTransparency, close.Image, close.Size, close.Parent = "Close", 1, "", UDim2.fromScale(1, 1), closeBox
+	close.Activated:Connect(function() api.back() end)
+	PaperUI.tapArea(close).Activated:Connect(function() api.back() end)
+	loud(closeBox, "X", "X", 50, 53, 66, 100)
+
+	-- The pages, one per section.
+	local pages = {}
+	for i, name in SECTIONS do
+		local page = Instance.new("Frame")
+		page.Name, page.BackgroundTransparency, page.Size, page.Parent = name, 1, UDim2.fromScale(1, 1), sheet
+		pages[i] = page
+	end
+
+	-- A pencil on a ruler. Drag the pencil (or press the ruler); the value saves when it's let go.
+	local function slider(page, key, x, y, lo, hi, step, show, minLabel, maxLabel)
+		local w, rh = 380, 25
+		local from, travel = 30, w - 90 -- the pencil's middle moves along here: its tip stops at the ruler's end, short of the tag
+		local ruler = image(page, key .. "Ruler", Art.ruler, x, y, w, rh)
+		ruler.ScaleType = Enum.ScaleType.Stretch
 		local pencil = Instance.new("ImageButton")
 		pencil.Name, pencil.Image, pencil.BackgroundTransparency, pencil.AnchorPoint = key .. "Pencil", Art.pencil, 1, Vector2.new(0.5, 0.5)
-		pencil.Size, pencil.ScaleType, pencil.ZIndex, pencil.Parent = UDim2.fromOffset(150, 52), Enum.ScaleType.Fit, 3, at
-		local tag = image(at, key .. "Tag", Art.tag, 530, 64, 120, 88)
-		local value = words(tag, "Value", "", 0, 0, 120, 88, 44)
+		pencil.Size, pencil.ScaleType, pencil.ZIndex, pencil.Parent = UDim2.fromOffset(140, 49), Enum.ScaleType.Fit, 3, page
+		local tag = image(page, key .. "Tag", Art.tag, x + w + 14, y + rh / 2 - 36, 132, 72)
+		local value = words(tag, "Value", "", 0, 0, 132, 72, T(44))
 		value.Size, value.TextXAlignment = UDim2.fromScale(1, 1), Enum.TextXAlignment.Center
-		-- Phones: the ends' words were about 10 points.
-		PaperUI.phone(words(at, key .. "Min", minLabel, 5, 146, 120, 36, 30), { Size = UDim2.fromOffset(160, 50), TextSize = 42 })
-		local max = words(at, key .. "Max", maxLabel, 410, 146, 100, 36, 30)
-		max.TextXAlignment = Enum.TextXAlignment.Right
-		PaperUI.phone(max, { Position = UDim2.fromOffset(350, 146), Size = UDim2.fromOffset(160, 50), TextSize = 42 })
-		local left, width = 40, 510 - 80 -- the pencil's travel inside the ruler's ends
+		write(page, key .. "Min", minLabel, x + 6, y + rh + 48, 44, 160)
+		write(page, key .. "Max", maxLabel, x + w - 166, y + rh + 48, 44, 160).TextXAlignment = Enum.TextXAlignment.Right
 		refresh[key] = function()
 			local t = math.clamp((settings[key] - lo) / (hi - lo), 0, 1) -- (older saves' steering went to 3)
-			pencil.Position = UDim2.fromOffset(left + width * t, 108)
+			pencil.Position = UDim2.fromOffset(x + from + travel * t, y + rh / 2)
 			value.Text = show(settings[key])
 		end
-		local dragging = false -- the mouse button or the finger (phones) that holds the pencil
+		local dragging = false -- the mouse button or the finger that holds the pencil
 		local function follow(screenX)
 			local a, s = ruler.AbsolutePosition.X, ruler.AbsoluteSize.X
-			local t = math.clamp((screenX - a - s * 40 / 510) / (s * width / 510), 0, 1)
+			local t = math.clamp((screenX - a - s * from / w) / (s * travel / w), 0, 1)
 			settings[key] = math.clamp(math.round((lo + t * (hi - lo)) / step) * step, lo, hi)
 			refresh[key]()
 			Options.apply(settings) -- heard and felt while dragging; saved on release
@@ -88,7 +119,7 @@ function SettingsScreen.new(playerGui, api)
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = input; follow(input.Position.X) end
 		end
 		pencil.InputBegan:Connect(grab)
-		PaperUI.tapArea(pencil, true).InputBegan:Connect(grab) -- (a phone's finger-sized grab, PaperUI.tapArea)
+		PaperUI.tapArea(pencil, true).InputBegan:Connect(grab) -- (a phone's finger-sized grab)
 		ruler.InputBegan:Connect(grab)
 		Input.InputChanged:Connect(function(input)
 			if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input == dragging) then follow(input.Position.X) end
@@ -97,144 +128,81 @@ function SettingsScreen.new(playerGui, api)
 			if dragging and (input == dragging or input.UserInputType == Enum.UserInputType.MouseButton1 and dragging.UserInputType == Enum.UserInputType.MouseButton1) then dragging = false; save() end
 		end)
 	end
-	-- 1 (the default) in the middle; the top was 3 until Alan's phone run (2026-10-28: "no reason why anybody's using 3").
-	slider("sensitivity", "Mouse sensitivity", 345, 0.2, 1.8, 0.1, function(v) return string.format("%.1f", v) end, "0.2", "1.8")
-	slider("sound", "Sound", 580, 0, 1, 0.05, function(v) return string.format("%d%%", math.round(v * 100)) end, "0%", "100%")
-	slider("music", "Music", 805, 0, 1, 0.05, function(v) return string.format("%d%%", math.round(v * 100)) end, "0%", "100%")
+	local function percent(v) return string.format("%d%%", math.round(v * 100)) end
 
-	-- Crosshair colour: dot stickers, a check on the chosen one, and a live preview card.
-	local colour = block("color", 1010, 262)
-	words(colour, "ColorLabel", "Crosshair color", 10, 0, 520, 60, 52)
-	local check = image(colour, "Check", Art.check, 0, 0, 60, 60)
-	check.ZIndex = 3 -- above the stickers
-	for i, color in COLORS do
-		local dot = Instance.new("ImageButton")
-		dot.Name, dot.Image, dot.BackgroundTransparency = "Sticker" .. color, Art.sticker[color], 1
-		dot.Position, dot.Size, dot.Parent = UDim2.fromOffset((i - 1) * 88, 83), UDim2.fromOffset(82, 82), colour
-		local function pick() settings.crosshairColor = color; refresh.color(); save() end
-		dot.Activated:Connect(pick)
-		PaperUI.tapArea(dot, true).Activated:Connect(pick) -- (taller on a phone; the row is too close to grow sideways)
-	end
-	local card = image(colour, "CrosshairCard", Art.crosshairCard, 560, 8, 180, 180, 2)
-	-- The booklet's Crosshair page has the room: a bigger preview card right of the stickers.
-	PaperUI.phone(card, { Position = UDim2.fromOffset(1060, 220), Size = UDim2.fromOffset(340, 340) })
-	local ring = Instance.new("Frame")
-	ring.Name, ring.AnchorPoint, ring.Position, ring.BackgroundTransparency = "Ring", Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), 1
-	Instance.new("UICorner", ring).CornerRadius = UDim.new(0.5, 0)
-	local stroke = Instance.new("UIStroke", ring)
-	stroke.Thickness = 4
-	ring.Parent = card
-	local dotPreview = Instance.new("Frame")
-	dotPreview.AnchorPoint, dotPreview.Position, dotPreview.BackgroundColor3 = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), SWATCH.green
-	Instance.new("UICorner", dotPreview).CornerRadius = UDim.new(0.5, 0)
-	dotPreview.Parent = card
-	refresh.color = function()
-		local i = table.find(COLORS, settings.crosshairColor) or 2
-		check.Position = UDim2.fromOffset((i - 1) * 88 + 41, 124)
-		stroke.Color = SWATCH[settings.crosshairColor] or SWATCH.blue
+	-- A tick box and its words on a line; the whole row switches it. name: the row's own name when one setting has a
+	-- row on two pages (Launch throw: a PC's and a touch screen's Controls).
+	local function tickRow(page, key, label, line, name)
+		name = name or key
+		cut(page, name .. "Box", UI.planner.pieces2, TICKBOX, X, line - 54, 62, 62)
+		local tick = cut(page, name .. "Tick", UI.planner.pieces2, TICK, X - 3, line - 70, 71, 70)
+		write(page, name .. "Label", label, X + 84, line, 52, 420)
+		local row = Instance.new("TextButton")
+		row.Name, row.Text, row.BackgroundTransparency, row.AutoButtonColor = name .. "Row", "", 1, false
+		row.Position, row.Size, row.ZIndex, row.Parent = UDim2.fromOffset(X - 10, line - 72), UDim2.fromOffset(520, 92), 4, page
+		local function flip() settings[key] = not settings[key]; refresh[name](); save() end
+		row.Activated:Connect(flip)
+		PaperUI.tapArea(row, true).Activated:Connect(flip)
+		refresh[name] = function() tick.Visible = settings[key] == true end
 	end
 
-	-- A row of paper tabs; the chosen one is bright.
-	local rows = {}
-	local function tabs(key, label, y, options, names, onImage, x)
-		x = x or 1020
-		local at = block(key, x, y - 72)
-		words(at, key .. "Label", label, 0, 0, x == 1020 and 600 or 400, 60, 52)
-		local row = {}
+	-- A row of choices: the chosen one yellow with the red tick.
+	local function choices(page, key, y, options)
+		local row, tick = {}, cut(page, key .. "Tick", UI.planner.pieces2, TICK, 0, y - 30, 56, 55)
+		tick.ZIndex = 5
 		for i, option in options do
-			local tab = PaperUI.button(at, key .. tostring(option), Art.tabOff, names[i], (i - 1) * 200, 72, 185, 82, 0,
-				function() settings[key] = option; refresh[key](); save() end, 40)
-			PaperUI.phone(tab, { Size = UDim2.fromOffset(185, 104) }) -- taller for a finger on a phone
-			PaperUI.phone(tab.Label, { TextSize = 48 })
-			row[option] = tab
+			row[option] = button(page, key .. option, Art.tabOff, option, X + (i - 1) * 179, y, 165, 80, 31, -- (one size: "Medium" fits)
+				function() settings[key] = option; refresh[key](); save() end)
 		end
-		rows[key] = row
 		refresh[key] = function()
-			for option, tab in row do tab.Image = settings[key] == option and onImage or Art.tabOff end
+			for option, tab in row do tab.Image = settings[key] == option and Art.tabOn or Art.tabOff end
+			local i = table.find(options, settings[key]) or 1
+			tick.Position = UDim2.fromOffset(X + (i - 1) * 179 + 165 - 34 + 28, y - 30 + 27.5)
 		end
-		return at
 	end
-	tabs("crosshairSize", "Crosshair size", 540, SIZES, SIZES, Art.tabOn)
-	tabs("reducedShake", "Reduced shake", 720, { true, false }, { "On", "Off" }, Art.tabGreen)
-	local tips = tabs("matchTips", "Match tips", 720, { true, false }, { "On", "Off" }, Art.tabGreen, 1440) -- the tips in your first matches
-	tabs("quality", "Graphics quality", 895, { "Low", "Medium", "High" }, { "Low", "Medium", "High" }, Art.tabOn)
-	-- Touch screens: Match tips is one tab (tap to switch, like Auto-fire), which leaves room beside it for Launch throw.
-	-- (Launch throw used to take the Phone buttons' corner there and sat on top of Move, which could not be tapped.)
-	local tipsOne = PaperUI.button(tips, "MatchTipsOne", Art.tabOff, "On", 0, 72, 185, 82, 0,
-		function() settings.matchTips = not settings.matchTips; refresh.matchTips(); save() end, 40)
-	PaperUI.phone(tipsOne, { Size = UDim2.fromOffset(185, 104) })
-	PaperUI.phone(tipsOne.Label, { TextSize = 48 })
-	local tipsPair = refresh.matchTips
-	refresh.matchTips = function()
-		tipsPair()
-		local touch = Touch.active()
-		rows.matchTips[true].Visible, rows.matchTips[false].Visible, tipsOne.Visible = not touch, not touch, touch
-		tipsOne.Image, tipsOne.Label.Text = settings.matchTips and Art.tabGreen or Art.tabOff, settings.matchTips and "On" or "Off"
-	end
-	-- One tab under its label that switches a setting on and off (tap to switch).
-	local function toggle(key, name, label, x, y, labelWidth)
-		local at = block(key, x, y)
-		local word = words(at, name .. "Label", label, 0, 0, labelWidth, 60, 52)
-		local tab = PaperUI.button(at, name, Art.tabOff, "On", 0, 72, 185, 82, 0,
-			function() settings[key] = not settings[key]; refresh[key](); save() end, 40)
-		PaperUI.phone(tab, { Size = UDim2.fromOffset(185, 104) })
-		PaperUI.phone(tab.Label, { TextSize = 48 })
-		return at, word, tab
-	end
-	local function showToggle(key, tab)
-		tab.Image, tab.Label.Text = settings[key] and Art.tabGreen or Art.tabOff, settings[key] and "On" or "Off"
-	end
-	-- Touch screens only: FIRE shoots by itself while the dot is on target (CombatController).
-	local autoBlock, _, auto = toggle("autoFire", "AutoFire", "Auto-fire", 1640, 468, 260)
-	refresh.autoFire = function()
-		autoBlock.Visible = Touch.active()
-		showToggle("autoFire", auto)
-	end
-	-- Touch screens only: move FIRE, 2, BOOST and BRAKE (TouchControls' editor; docs/plan/CONTROLS-PLAN.md). The sheet
-	-- steps aside while you drag them over the game.
-	-- (Right of the crosshair card. The whole ScreenGui is switched off while editing: MenuController re-shows the
-	-- cover on every profile refresh.)
-	local phoneButtons = block("phoneButtons", 1775, 262)
-	words(phoneButtons, "PhoneButtonsLabel", "Phone buttons", 0, 0, 260, 60, 52)
-	local move = PaperUI.button(phoneButtons, "MoveButtons", Art.tabOn, "Move", 0, 72, 185, 82, 0, function()
+
+	-- Controls. Touch screens: steering, their buttons' places, auto-fire, speed match; a PC: the mouse and its keys.
+	local controls = pages[1]
+	local touchOnly, pcOnly = Instance.new("Frame"), Instance.new("Frame")
+	for _, f in { touchOnly, pcOnly } do f.BackgroundTransparency, f.Size, f.Parent = 1, UDim2.fromScale(1, 1), controls end
+	local steer = write(controls, "SensitivityLabel", "", X, BY + 200, 52)
+	-- 1 (the default) in the middle; the top was 3 until Alan's phone run (2026-10-28).
+	slider(controls, "sensitivity", X, BY + 236, 0.2, 1.8, 0.1, function(v) return string.format("%.1f", v) end, "0.2", "1.8")
+	-- Move FIRE, 2, BOOST and BRAKE over the game (TouchControls' editor; docs/plan/CONTROLS-PLAN.md). The whole layer
+	-- steps aside while they're dragged (MenuController re-shows the cover on every profile refresh).
+	local move = PaperUI.button(touchOnly, "MoveButtons", UI.mainmenu.strip.green, "Move buttons", X, BY + 350, 430, 108, 0, function()
 		cover.Parent.Enabled = false
 		Touch.editLayout(function(layout)
 			cover.Parent.Enabled = true
 			if layout ~= false then settings.touchLayout = layout; save() end
 		end)
-	end, 40)
-	PaperUI.phone(move, { Size = UDim2.fromOffset(185, 96) })
-	PaperUI.phone(move.Label, { TextSize = 48 })
-	refresh.moveButtons = function() phoneButtons.Visible = Touch.active() end
-	-- PC only: change your keys (docs/plan/CONTROLS-PLAN.md part 2): a sticky note over the sheet, one tab per action.
-	-- Click a tab, press a key. Clicking outside the note closes it.
-	local panel = Instance.new("TextButton")
-	panel.Name, panel.Text, panel.AutoButtonColor, panel.BackgroundTransparency = "KeysPanel", "", false, 1
-	panel.Size, panel.ZIndex, panel.Visible, panel.Parent = UDim2.fromScale(1, 1), 8, false, sheet
-	local note = image(panel, "Note", UI.ingame.stickyNote, 560, 170, 800, 740, -1)
-	note.Active = true -- (a click on the note isn't a click outside it)
-	local hint = words(note, "Hint", "", 70, 96, 660, 70, 44)
+	end, T(48))
+	PaperUI.blackOutline(move.Label).TextColor3 = WHITE
+	tickRow(touchOnly, "launchThrow", "Launch throw", BY + 560) -- the kid's throw when you press LAUNCH (LaunchThrow)
+	tickRow(touchOnly, "autoFire", "Auto-fire", BY + 690) -- FIRE shoots by itself while the dot is on target
+	tickRow(touchOnly, "speedMatch", "Speed match", BY + 820) -- close behind an enemy, your speed eases to theirs
+	-- A PC's keys (docs/plan/CONTROLS-PLAN.md part 2): click a key's tab, press the new key.
+	tickRow(pcOnly, "launchThrow", "Launch throw", BY + 420, "launchThrowPc")
+	write(pcOnly, "KeysLabel", "Keys", X, BY + 540, 52, 200)
 	local waiting -- the action whose key the next key press sets
 	local keyTabs = {}
-	local function row(action, label, i)
-		words(note, action .. "Word", label, 90, 40 + i * 130, 280, 80, 56)
-		keyTabs[action] = PaperUI.button(note, action .. "Key", Art.tabOff, "", 400, 40 + i * 130, 300, 100, 0, function() waiting = action; refresh.keys() end, 44)
+	local hint = write(pcOnly, "NotAKey", "", X, BY + 880, 36, 560)
+	for i, a in { { "boost", "Boost" }, { "brake", "Brake" }, { "gotIt", "Got it" } } do
+		local line = BY + 640 + (i - 1) * 95
+		write(pcOnly, a[1] .. "Word", a[2], X + 10, line, 52, 230)
+		keyTabs[a[1]] = button(pcOnly, a[1] .. "Key", Art.tabOff, "", X + 250, line - 56, 190, 70, 40, function()
+			waiting = a[1]; hint.Text = ""; refresh.keys()
+		end)
 	end
-	row("boost", "Boost", 1)
-	row("brake", "Brake", 2)
-	row("gotIt", "Got it", 3)
+	button(pcOnly, "ResetKeys", Art.tabOff, "Reset", X + 250, BY + 484, 190, 70, 40, function()
+		waiting, settings.keys, hint.Text = nil, nil, ""; refresh.keys(); save()
+	end)
 	refresh.keys = function()
 		local keys = KeyBinds.current(settings.keys)
 		for action, tab in keyTabs do
 			tab.Image, tab.Label.Text = waiting == action and Art.tabOn or Art.tabOff, waiting == action and "Press a key" or KeyBinds.name(keys[action])
 		end
-		hint.Text = waiting and "Press the key you want." or "Click a key to change it."
 	end
-	local function closeKeys() waiting, panel.Visible = nil, false end
-	panel.Activated:Connect(closeKeys)
-	cover:GetPropertyChangedSignal("Visible"):Connect(function() if not cover.Visible then closeKeys() end end)
-	PaperUI.button(note, "Reset", UI.mainmenu.strip.yellow, "Reset", 150, 590, 230, 80, -1, function() waiting, settings.keys = nil, nil; refresh.keys(); save() end, 44)
-	PaperUI.button(note, "Done", UI.mainmenu.strip.green, "Done", 420, 590, 230, 80, 1, closeKeys, 44)
 	Input.InputBegan:Connect(function(input)
 		if not waiting or input.UserInputType ~= Enum.UserInputType.Keyboard then return end
 		local key = input.KeyCode.Name
@@ -245,97 +213,101 @@ function SettingsScreen.new(playerGui, api)
 			hint.Text = "That key has another job. Try a letter, Shift, Ctrl, Alt or Space."
 		end
 	end)
-	local controls = block("controls", 1775, 262)
-	words(controls, "ControlsLabel", "Controls", 0, 0, 260, 60, 52)
-	PaperUI.button(controls, "ChangeKeys", Art.tabOn, "Keys", 0, 72, 185, 82, 0, function() panel.Visible = true; refresh.keys() end, 40)
-	refresh.controls = function() controls.Visible = not Touch.active() end
-	-- Touch screens only: close behind an enemy your speed eases down to its speed (FlightController, SpeedMatch).
-	local speedMatch = block("speedMatch", 285, 935)
-	words(speedMatch, "SpeedMatchLabel", "Speed match", 0, 10, 300, 60, 52)
-	local match = PaperUI.button(speedMatch, "SpeedMatch", Art.tabOff, "On", 315, 0, 185, 82, 0,
-		function() settings.speedMatch = not settings.speedMatch; refresh.speedMatch(); save() end, 40)
-	PaperUI.phone(match, { Size = UDim2.fromOffset(185, 104) })
-	PaperUI.phone(match.Label, { TextSize = 48 })
-	refresh.speedMatch = function()
-		speedMatch.Visible = Touch.active()
-		showToggle("speedMatch", match)
+	refresh.device = function()
+		local touch = Touch.active()
+		touchOnly.Visible, pcOnly.Visible = touch, not touch
+		steer.Text = touch and "Steering speed" or "Mouse sensitivity"
 	end
-	-- The kid's throw when you press LAUNCH (LaunchThrow): one tab, tap to switch. It takes the room the device leaves
-	-- free on a PC's sheet: beside the crosshair sizes on a PC (a touch screen has Auto-fire there), beside Match tips'
-	-- one tab on a touch screen. The booklet gives it its own place.
-	local throwBlock, _, throw = toggle("launchThrow", "LaunchThrow", "Launch throw", 1640, 468, 320)
-	refresh.launchThrow = function()
-		if not PaperUI.isPhone() then
-			throwBlock.Position = Touch.active() and UDim2.fromOffset(1720, 648) or UDim2.fromOffset(1640, 468)
-		end
-		showToggle("launchThrow", throw)
+	Input:GetPropertyChangedSignal("PreferredInput"):Connect(refresh.device) -- (a touch laptop switching mid-screen)
+	Root:GetAttributeChangedSignal("DevTouch"):Connect(refresh.device)
+
+	-- Sound
+	write(pages[2], "SoundLabel", "Sound", X, BY + 230, 52)
+	slider(pages[2], "sound", X, BY + 266, 0, 1, 0.05, percent, "0%", "100%")
+	write(pages[2], "MusicLabel", "Music", X, BY + 500, 52)
+	slider(pages[2], "music", X, BY + 536, 0, 1, 0.05, percent, "0%", "100%")
+
+	-- Screen (Graphics quality: Options.luau; Match tips: the notes in your first matches)
+	write(pages[3], "QualityLabel", "Graphics quality", X, BY + 230, 52)
+	choices(pages[3], "quality", BY + 262, { "Low", "Medium", "High" })
+	tickRow(pages[3], "reducedShake", "Reduced shake", BY + 500)
+	tickRow(pages[3], "matchTips", "Match tips", BY + 630)
+
+	-- Crosshair: six stickers on a dark backing sheet (the chosen one bigger, with the tick), and the crosshair itself.
+	local cross = pages[4]
+	write(cross, "ColorLabel", "Color", X, BY + 200, 52)
+	local sy = BY + 224
+	image(cross, "StickerSheet", UI.shop.tabCream, X, sy, 330, 280).ImageColor3 = DARK
+	local top = sy + (280 - (2 * 78 + 16)) / 2
+	local stickers = {}
+	for i, color in COLORS do
+		local dot = Instance.new("ImageButton")
+		dot.Name, dot.Image, dot.BackgroundTransparency, dot.AnchorPoint = "Sticker" .. color, Art.sticker[color], 1, Vector2.new(0.5, 0.5)
+		dot.Position = UDim2.fromOffset(X + 32 + ((i - 1) % 3) * 94 + 39, top + (i - 1) // 3 * 94 + 39)
+		dot.Size, dot.Parent = UDim2.fromOffset(78, 78), cross
+		local function pick() settings.crosshairColor = color; refresh.color(); save() end
+		dot.Activated:Connect(pick)
+		PaperUI.tapArea(dot).Activated:Connect(pick)
+		stickers[color] = dot
+	end
+	local pickedTick = cut(cross, "PickedTick", UI.planner.pieces2, TICK, 0, 0, 60, 59)
+	pickedTick.ZIndex = 3
+	local plate = image(cross, "Preview", UI.shop.tabCream, X + 354, sy + 45, 190, 161)
+	plate.ImageColor3 = DARK
+	local ring = image(plate, "Ring", UI.hud.ring, 95 - 38, 80 - 38, 76, 76)
+	write(cross, "SizeLabel", "Size", X, BY + 610, 52)
+	choices(cross, "crosshairSize", BY + 642, { "Small", "Medium", "Large" })
+	refresh.color = function()
+		local chosen = settings.crosshairColor
+		for color, dot in stickers do dot.Size = UDim2.fromOffset(color == chosen and 92 or 78, color == chosen and 92 or 78) end
+		local i = table.find(COLORS, chosen) or 2
+		-- (its corner of the sticker, clear of the next sticker)
+		pickedTick.Position = UDim2.fromOffset(X + 32 + ((i - 1) % 3) * 94 + 29 + 30, top + (i - 1) // 3 * 94 + 35 + 29.5)
+		ring.ImageColor3 = SWATCH[chosen] or SWATCH.blue
 	end
 	refresh.crosshairSize = (function(base)
 		return function()
 			base()
 			local s = ({ Small = 0.75, Medium = 1, Large = 1.4 })[settings.crosshairSize] or 1
-			s *= card.Size.X.Offset / 180 -- (the booklet's bigger card shows a bigger crosshair)
-			ring.Size, dotPreview.Size = UDim2.fromOffset(60 * s, 60 * s), UDim2.fromOffset(16 * s, 16 * s)
+			ring.Size = UDim2.fromOffset(76 * s, 76 * s)
 		end
 	end)(refresh.crosshairSize)
 
-	-- Red like every Back (Alan 2026-10-28: green, it looked like the tabs beside it).
-	-- At the strip's own shape, under the Graphics row (Alan 2026-11-09: it sat over the High tab).
-	local back = PaperUI.button(sheet, "Back", UI.range.stripRed, "Back", 1590, 985, 300, 66, 3, api.back, 44)
-	PaperUI.phone(back.Label, { TextSize = 48 })
-
-	-- A save the server refused says so, written on the sheet beside Back like the labels (it used to show nowhere).
-	local notSaved = words(sheet, "NotSaved", "", 1000, 988, 560, 60, 52)
+	-- A save the server refused says so, at the foot of the page (it used to show nowhere).
+	local notSaved = write(sheet, "NotSaved", "", X, BY + 900, 40, 560)
 	notSaved.TextColor3 = Color3.fromRGB(190, 30, 30)
 	PaperUI.fitWords(notSaved, 560)
 
-	-- The phone's booklet, on the background picture (it fills the screen, so its paper is what the phone shows).
-	local book = Instance.new("Frame")
-	book.Name, book.BackgroundTransparency, book.Size, book.Parent = "Booklet", 1, UDim2.fromScale(1, 1), cover:WaitForChild("Backdrop")
-	local body = Instance.new("Frame") -- the pages, moved down whole ruled lines on a phone that shows more of the paper
-	body.Name, body.BackgroundTransparency, body.Size, body.Parent = "Pages", 1, UDim2.fromScale(1, 1), book
-	local pages, pageTabs, open = {}, {}, 1
-	for i in PAGES do
-		local page = Instance.new("Frame")
-		page.Name, page.BackgroundTransparency, page.Size, page.Visible, page.Parent = "Page" .. i, 1, UDim2.fromScale(1, 1), i == 1, body
-		pages[i] = page
-	end
-	-- How much paper the phone shows: the picture fills the screen and is cropped from the bottom (PaperUI.screen); the
-	-- safe area's bottom (above a home bar) is the last row a finger can use. Paper ends at 1000.
-	local safe = playerGui:WaitForChild("SafeArea")
-	local function centre()
-		local full = cover.AbsoluteSize
-		if full.X < 2 then return end
-		local scale = math.max(full.X / PaperUI.W, full.Y / PaperUI.H)
-		local shown = math.min(1000, (safe.AbsolutePosition.Y + safe.AbsoluteSize.Y - cover.AbsolutePosition.Y) / scale)
-		local spare = shown - CONTENT.bottom - (ROW1 - CONTENT.top)
-		body.Position = UDim2.fromOffset(0, math.max(0, math.floor(spare / 2 / LINE + 0.5)) * LINE)
-	end
-	cover:GetPropertyChangedSignal("AbsoluteSize"):Connect(centre)
-	safe:GetPropertyChangedSignal("AbsoluteSize"):Connect(centre)
-	centre()
+	-- The sections on the blue page: plain cream strips; the open one yellow, bigger and pulled toward the page.
+	local open, plainTabs, openTabs = 1, {}, {}
 	local function show(i)
 		open = i
 		for k, page in pages do page.Visible = k == i end
-		for k, tab in pageTabs do tab.ImageColor3 = k == i and OPEN_TAB or Color3.new(1, 1, 1) end
+		for k in SECTIONS do plainTabs[k].Visible, openTabs[k].Visible = k ~= i, k == i end
 	end
-	-- A tab turns to its page: the paper's page sound, the page slides into place.
-	for i, name in PAGES do
-		-- (one size for the three names, the longest's: a row of names reads as one set)
-		pageTabs[i] = PaperUI.button(book, "Tab" .. i, UI.unlock.buttonCream, name, 300 + (i - 1) * 375, 238, 360, 104, i == 2 and 1 or -1, function()
+	for i, name in SECTIONS do
+		local y = BY + 196 + (i - 1) * 150
+		local function turn()
 			if open == i then return end
 			Audio.opened("paper")
 			show(i)
-			pages[i].Position = UDim2.fromOffset(40, 0)
+			pages[i].Position = UDim2.fromOffset(30, 0)
 			TweenService:Create(pages[i], TweenInfo.new(0.15, Enum.EasingStyle.Quad), { Position = UDim2.fromOffset(0, 0) }):Play()
-		end, 52)
+		end
+		local rect = ROWS[(i - 1) % 3 + 1]
+		local plain = PaperUI.button(sheet, "Section" .. name, UI.planner.pieces1, name, BX + 66, y, 440, 440 * rect[4] / rect[3], 0, turn, T(50))
+		plain.ImageRectOffset, plain.ImageRectSize, plain.ScaleType = Vector2.new(rect[1], rect[2]), Vector2.new(rect[3], rect[4]), Enum.ScaleType.Stretch
+		PaperUI.blackOutline(plain.Label).TextColor3 = WHITE
+		plainTabs[i] = plain
+		local chosen = PaperUI.button(sheet, "Open" .. name, Art.tabOn, name, BX + 110, y - 6, 500, 142, 0, turn, T(54))
+		chosen.ScaleType = Enum.ScaleType.Stretch -- (wider than its file: as the concept draws it)
+		PaperUI.blackOutline(chosen.Label).TextColor3 = WHITE
+		openTabs[i] = chosen
 	end
 	show(1)
-	for name, at in BOOK do PaperUI.phone(blocks[name], { Parent = pages[at[1]], Position = UDim2.fromOffset(at[2], at[3]) }) end
-	PaperUI.phone(back, { Parent = book, Position = UDim2.fromOffset(1600, 286), Size = UDim2.fromOffset(320, 70) })
-	PaperUI.phone(notSaved, { Parent = book, Position = UDim2.fromOffset(1030, 800) })
-	PaperUI.onPhone(function(phone) book.Visible = phone end)
-	cover:GetPropertyChangedSignal("Visible"):Connect(function() if cover.Visible then show(1) end end) -- opens on its first page
+	cover:GetPropertyChangedSignal("Visible"):Connect(function()
+		if cover.Visible then show(1) else waiting = nil end -- opens on Controls; a key wait ends when it closes
+	end)
 
 	local self = { frame = cover }
 	function self.update(player, profile)
