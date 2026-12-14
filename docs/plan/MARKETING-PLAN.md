@@ -1,6 +1,6 @@
 # Marketing plan: players for the beta
 
-**Status:** researched 2026-12-14, waiting on Alan's picks. Nothing posted, bought, built or sent. Every fact and its
+**Status:** researched 2026-12-14; money picked (B, about $200: [decision](../decisions/2026-12-14-marketing-budget-small.md)); the other picks wait on Alan. Nothing posted, bought, built or sent. Every fact and its
 source is on the [marketing research](../research/MARKETING-RESEARCH-2026-12-14.md) page; this page is what we do
 with it. Store page (title, pictures, video): its own [plan](STORE-PAGE-PLAN.md). What "going well" means: the
 [beta roadmap](BETA-ROADMAP.md).
@@ -105,7 +105,7 @@ can't look backwards, so recording has to start before the moment (for example t
 | | First month | What it buys |
 |---|---|---|
 | **A. Free** | $0 (plus Plus at $4.99 a month if not already covered) | Moments, our accounts, free creator asks, the group |
-| **B. Small (my pick)** | about $150 to $300 | A, plus Roblox Ads $50-100, two or three small creators, the scheduler |
+| **B. Small (Alan's pick)** | about $150 to $300 | A, plus Roblox Ads $50-100, two or three small creators, the scheduler |
 | **C. Push** | about $800 to $1,200 | B, plus a $500 pay-per-view campaign once all ages are open |
 
 ## My time (honest estimate)
@@ -114,7 +114,7 @@ Film button and cutter: 3 to 5 hours. First 30 clips: 1 to 2 hours (mostly the m
 Each week after: about an hour of mine, ten minutes of Alan's.
 
 ## What I need from Alan
-1. Money: A, B or C.
+1. ~~Money: A, B or C.~~ B, about $200 ([decision](../decisions/2026-12-14-marketing-budget-small.md)).
 2. The accounts: TikTok, Instagram and YouTube (my pick: all three, same clips), and the name to use.
 3. Go to build the film button and the cutter now (a dev tool; nothing players see).
 4. Write the how-it-works note for the players' "Share this clip" button: yes or later.
