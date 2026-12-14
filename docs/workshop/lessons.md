@@ -2282,3 +2282,15 @@ Back to [HOME](../HOME.md)
 - **Timing over the Studio link is seconds, not frames:** each `execute_luau` / input call takes a second or more, so "the
   desk came early" after a scripted tap was only the usual 10 s fold cam ending. Log the server's remote events
   (`OnServerEvent` from the Server VM) before calling something a bug.
+- **`PaperUI.keepShape` distorts a strip packed in a UI sheet** (2026-12-13, the fold cam's small Buy now): the
+  main-menu strips live on sheets (`UISheets`, an `ImageRectOffset`), and the 9-slice came out with the pins
+  stretched into tall ovals and a flat-cut top. Draw a sheet strip at its own picture's shape (yellow 539 x 140, green
+  499 x 125) and size the words to fit; the pins sit only in the top corners, so words may use about 84% of the width.
+- **Scripted clicks can't hit a 10-second screen:** `user_mouse_input` clicks land seconds late and
+  `VirtualInputManager` needs RobloxScript. Hovering works (a `moveTo` jiggle every second fires `MouseEnter`), and so
+  does starting the click sequence before the screen appears when something holds it open.
+- **The shop is live (config/commerce.json), so a Robux button in Studio opens Roblox's test purchase box, not the
+  practice buy.** `screen_capture` does not show that box and its buttons are not readable from the MCP, so I cannot
+  press Cancel: Alan checks anything that needs the box closed.
+- **`git add <path>` after `git rm <path>` fails the WHOLE add** (pathspec did not match): the next commit then holds
+  only the deletion. Leave removed files out of the later `git add` list.

@@ -6,11 +6,11 @@
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-13-1730-beta-lane-fold-cam-buy-moment-built-skin-trail-two-buttons-next.md)
+[Current beta handoff](handoff-2026-12-13-1925-beta-lane-fold-cam-two-buttons-hold-fold-card-gone-sticker-words-next.md)
 
-START HERE: The fold cam's buy moment is built (Alan's pick B: the gun card swells and slams in, "Folded by this!" sticker, Buy now straight to the buy note; his look: "looks good"). First check the 4:1 Buy now in a muted Play (changed during his Play, not yet seen). Then his ruling: skin and trail cards get Find in Hangar + Buy now (Roblox's box over the fold cam), with seen/tapped/bought counts. Holds: uploads, place saves, publish, any new mechanic or number, the shop, taking the screen while he is at the PC.
+START HERE: The fold cam's skin and trail cards have Find in Hangar and Buy now; the fold cam stays while you look at a buy (2 s after, 60 s cap); the desk fold card is removed. Next: Alan's sticker words (rotate Want it? / Payback time! / Check it out!), then his Cancel check of Roblox's box. Holds: uploads, place saves, publish, any new mechanic or number, the shop, taking the screen while he is at the PC.
 
-Previous: [handoff-2026-12-13-1636-beta-lane-buy-notes-and-chest-badge-done-fold-cam-buy-moment-next.md](handoff-2026-12-13-1636-beta-lane-buy-notes-and-chest-badge-done-fold-cam-buy-moment-next.md)
+Previous: [handoff-2026-12-13-1730-beta-lane-fold-cam-buy-moment-built-skin-trail-two-buttons-next.md](handoff-2026-12-13-1730-beta-lane-fold-cam-buy-moment-built-skin-trail-two-buttons-next.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 
