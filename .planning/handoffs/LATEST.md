@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-★ START HERE for [the Room 14 art pass](handoff-2026-12-14-second-map-lane-room-art.md). Lab FlightTest only. See the local concept and Play gallery.
+★ START HERE for [the corrected tube layout and display cases](handoff-2026-12-14-second-map-lane-opening-two.md). Local lab FlightTest only.
+
+START HERE for [the Room 14 art pass](handoff-2026-12-14-second-map-lane-room-art.md). Lab FlightTest only. See the local concept and Play gallery.
 
 START HERE for [the hamster grip and reactions](handoff-2026-12-14-second-map-lane-hamster-grip.md). Lab FlightTest only. Use normal Launch.
 
