@@ -151,9 +151,9 @@ def connect(module, patch, boot, root, named, source, add, here):
             end
             table.clear(cubbies)
         end''')
-    edit('BuildShelf','cubby.name.Text = build.locked and ("Level " .. build.locked) or build.name',
+    edit('BuildShelf','cubby.name.Text = build.locked and',
          '''local gate=groupName=="Loadouts" and Perks.lock(i,game.Players.LocalPlayer:GetAttribute("Prestige"))
-            cubby.name.Text = gate and ("Prestige "..gate) or build.locked and ("Level " .. build.locked) or build.name''')
+            cubby.name.Text = gate and ("Prestige "..gate) or build.locked and''')
     edit('BuildShelf','cubby.view.ImageColor3 = build.locked and','cubby.view.ImageColor3 = (gate or build.locked) and')
     header('DeskHangar',shared)
     edit('DeskHangar','photoBoard("Loadouts", 5, function(i)','photoBoard("Loadouts", 6, function(i)\n        if Perks.lock(i,Players.LocalPlayer:GetAttribute("Prestige")) then return end')

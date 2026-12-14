@@ -2,6 +2,10 @@
 
 [Update 1 backlog](BACKLOG.md) | [Integration checklist](INTEGRATION.md)
 
+## Current workspace rehearsal
+
+For the two-map trial, run the science-lab vault's build.py first. Then run `python -B future/update-one/flight_test.py --stage --current --classroom`, followed by `python -B future/update-one/flight_test.py --stage --current`. Finish with the science-lab vault's rotation.py. The current option is staging only. It reads the latest local source and uses the private classroom snapshot. It never targets Studio, a live profile, or an online place. Without the current option the original independent builds still use the older source.
+
 ## Pilot album
 
 In either local combined FlightTest, open My profile > Pilot album or tap the card itself. Use the level account. The left page shows what is equipped or being tried on, and how to earn each item. Tap a card or stamp name to find it. Use the wheel, arrows or a swipe to change pages. Select an owned piece to equip it. Pass and Goal labels mark locked pieces. Try them without changing your equipped design. Show equipped cancels a preview. Remove clears an equipped stamp. Back returns to My Profile.

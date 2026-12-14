@@ -16,9 +16,11 @@ stage_name='trial-classroom.rbxlx' if town else 'trial-room.rbxlx'
 local_name='UpdateOne-Classroom-FlightTest.rbxlx' if town else 'UpdateOne-FlightTest.rbxlx'
 OUT=(WORK/'Vault'/stage_name) if '--stage' in sys.argv else LAB/local_name
 assert not OUT.with_suffix('.rbxlx.lock').exists(), 'Combined test is open'
-subprocess.run([sys.executable,'-B',str(HERE/'build.py'),'--stage'],check=True)
+subprocess.run([sys.executable,'-B',str(HERE/'build.py'),'--stage',*(['--current'] if '--current' in sys.argv else [])],check=True)
 trial=ET.parse(WORK/'Vault'/'staged.rbxlx').getroot()
-doc=ET.parse(LAB/source_map)
+current='--current' in sys.argv
+if current: assert '--stage' in sys.argv
+doc=ET.parse(WORK/'Vault'/'current-classroom.rbxlx' if current and town else LAB/source_map)
 base=doc.getroot()
 # Unmute only this combined preview. The source lab and its no-bots setting stay intact.
 attrs=base.find('Item[@class="Workspace"]/Properties/BinaryString[@name="AttributesSerialize"]')

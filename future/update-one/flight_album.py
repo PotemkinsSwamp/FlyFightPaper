@@ -51,6 +51,9 @@ def install(here,folder,client,module,patch,add):
     fold=module('FoldCam')
     start=fold.text.index('local function floating(key, text')
     end=fold.text.index('local AGAIN_W',start)
+    # Newer refold and purchase buttons share on(). Keep the helper behind the old name.
+    helper=fold.text.find('local function on(paper, key',start,end)
+    if helper>=0: end=helper
     patch(fold,fold.text[start:end],'')
     start=fold.text.index('name.Text = who[1]')
     end=fold.text.index('for _, look in',start)
