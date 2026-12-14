@@ -4,8 +4,10 @@ local Run=game:GetService("RunService")
 local Cloud={}
 local inFog
 function Cloud.setFogTest(test) inFog=test end
-local drift=Vector3.new(0,100,174)
-local spec={radius=310,seconds=14,cooldown_seconds=45}
+-- The long axis crosses the magnet aisle. The narrow one ends before the desks.
+local radii=Vector3.new(800,350,550)
+local drift=Vector3.new(-30,110,-95)
+local spec={radius=1,seconds=14,cooldown_seconds=45}
 local function room() return workspace:FindFirstChild("Arena") end
 
 local function reset(a)
@@ -29,10 +31,24 @@ function Cloud.contact(part,now)
     return true
 end
 
+-- Scale the segment into a unit sphere. A camera inside loses markers even
+-- when the target is beyond the bank. A tangent outside keeps its markers.
+local function crosses(a,from,to)
+    local center=a:GetAttribute("CloudAt")
+    if not center then return false end
+    local size=Rules.chalkRadius(spec,a:GetAttribute("CloudUntil"),workspace:GetServerTimeNow())
+    if size<=0 then return false end
+    local start=(from-center)/radii
+    local delta=(to-from)/radii
+    local length2=delta:Dot(delta)
+    local u=if length2>1e-9 then math.clamp(-start:Dot(delta)/length2,0,1) else 0
+    return (start+delta*u).Magnitude<size
+end
+
 function Cloud.inside(point)
     local a=room()
     return a and a:GetAttribute("LabStart")~=nil and
-        Rules.chalkBlocks(a,point,point,workspace:GetServerTimeNow(),spec)
+        crosses(a,point,point)
 end
 
 function Cloud.blocks(from,to)
@@ -41,7 +57,7 @@ function Cloud.blocks(from,to)
     -- The dry ice also hides tags and target markers across its surface.
     -- Keep an unobstructed view down the length of a clear tube.
     if inFog and (inFog(from) or inFog(to)) then return true end
-    return Rules.chalkBlocks(a,from,to,workspace:GetServerTimeNow(),spec)
+    return crosses(a,from,to)
 end
 
 local function smoke(parent)
@@ -65,7 +81,6 @@ function Cloud.start()
     local planes=workspace:WaitForChild("Planes")
     local bank=Instance.new("Part")
     bank.Name="Powder bank"
-    bank.Shape=Enum.PartType.Ball
     bank.Anchored=true
     bank.CanCollide=false
     bank.CanTouch=false
@@ -73,9 +88,20 @@ function Cloud.start()
     bank.CastShadow=false
     bank.Transparency=1
     bank.Parent=workspace
-    local dust=smoke(bank)
-    dust.Shape=Enum.ParticleEmitterShape.Sphere
-    dust.ShapeStyle=Enum.ParticleEmitterShapeStyle.Volume
+    -- Emit in three dimensions. Unlocked particles stay behind when the
+    -- attachment moves. This also works on devices that render a sphere
+    -- emitter as a ball even when its parent is stretched.
+    local outlet=Instance.new("Attachment")
+    outlet.Parent=bank
+    local dust=smoke(outlet)
+    local random=Random.new()
+    local function scatter(count,scale)
+        for _=1,count do
+            local d=random:NextUnitVector()*random:NextNumber()^(1/3)
+            outlet.Position=d*(radii-Vector3.one*83)*scale
+            dust:Emit(1)
+        end
+    end
     dust.Lifetime=NumberRange.new(.95,1.65)
     dust.Speed=NumberRange.new(2,10)
     local nozzle=Instance.new("Attachment")
@@ -86,7 +112,7 @@ function Cloud.start()
     jet.EmissionDirection=Enum.NormalId.Front
     jet.SpreadAngle=Vector2.new(24,24)
     jet.Lifetime=NumberRange.new(.35,.56)
-    jet.Speed=NumberRange.new(290,410)
+    jet.Speed=NumberRange.new(230,295)
     jet.Size=NumberSequence.new(8,94)
     local ticks={}
     for i=1,5 do ticks[i]=can:WaitForChild("Charge "..i) end
@@ -115,19 +141,19 @@ function Cloud.start()
         local at=camera.CFrame.Position
         if radius>0 and center and a:GetAttribute("LabStart") then
             local age=now-untilAt+spec.seconds
-            local size=radius*math.clamp(age/.38,.15,1)
+            local growth=math.clamp(age/.78,.06,1)
+            local size=radius*growth*(2-growth)
             local fresh=seen~=untilAt
             seen=untilAt
             if fresh and age<.4 then require(script.Parent.LabSound).play("labGas",can.Nozzle.Position,600,1) end
             bank.Position=center
-            bank.Size=Vector3.one*size*1.55
-            dust.Size=NumberSequence.new(size*.48,size*.98)
+            dust.Size=NumberSequence.new(size*224,size*400)
             if Cloud.inside(at) then
                 dust:Clear()
                 jet:Clear()
             else
                 if age<.65 then jet:Emit(math.ceil(115*step)) end
-                dust:Emit(if fresh and age>.38 then 85 else math.ceil(step*(if age<.6 then 210 else 76)))
+                scatter(if fresh and age>.8 then 190 else math.ceil(step*(if age<1.1 then 365 else 225)),size)
             end
         elseif seen then
             dust:Clear()

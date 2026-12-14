@@ -1,52 +1,54 @@
 """Adapt the current client for the two-room preview only."""
-from math import pi
-from parts import Parts, yaw
-
-def platform(trial):
-    # Temporary science fair riser over the west demo bench. Local -Z is out
-    # toward the camera. The three work surfaces carry the existing book stacks.
-    m=Parts(trial)
-    m.arena.find('Properties/string[@name="Name"]').text='LabAwards'
-    def block(name,x,y,z,w,h,d,col):
-        m.part(name,(-1315+z,y,-x),(w,h,d),col,yaw(pi/2),solid=False)
-    block('Bench',0,184,0,866,16,236,'91582E')
-    block('Maple edge',0,195,0,874,6,242,'F0BA70')
-    for x in (-400,400):
-        for z in (-94,94): block('Apron',x,96,z,34,176,32,'794630')
-    for place,x,tint in [(1,0,'F7B626'),(2,-286,'74BCD8'),(3,286,'EE7851')]:
-        h=72
-        block('Box',x,198+h/2,0,278,h,220,'C4894B')
-        block('Face',x,234,111,268,57,3,tint)
-        block('Slot'+str(place),x,274,0,281,8,225,'263746')
-        block('Edging',x,266,111,279,6,5,'FDE1AE')
-        for sign in (-1,1):
-            block('Fold',x+sign*130,234,113,5,57,2,'FFF3D5')
-            block('Tab',x+sign*104,233,114,22,28,3,'FFE4A3')
-            block('Crease',x+sign*104,233,116,12,4,1,'C68834')
 
 def connect(base,trial,module,replace):
-    platform(trial)
     win=module('WinnersCutscene')
     replace(win,'local desks = {}\n\tfor i, name in Rounds.winner_desks do desks[i] = room and room:FindFirstChild(name) end','''local desks = {}
     local lab=workspace:GetAttribute("ActiveMap")=="Lab"
-    local riser=lab and Root.Trial.LabAwards:Clone()
-    for i, name in Rounds.winner_desks do
-        desks[i]=if lab then riser["Slot"..i] else room and room:FindFirstChild(name)
+    if lab and room then
+        -- One existing 420 stud worktop. Use its real surface and front edge.
+        local west=room:FindFirstChild("NeutralDesk1")
+        local benches=room:FindFirstChild("Outer workstations")
+        for _,part in benches and benches:GetChildren() or {} do
+            if west and part.Name=="Worktop" and (part.Position-west.Position).Magnitude<24 then
+                desks={part,part,part}
+                break
+            end
+        end
+    else
+        for i,name in Rounds.winner_desks do desks[i]=room and room:FindFirstChild(name) end
     end''')
-    replace(win,'local tilt = -math.rad(GROUP_TILT)','local tilt = -math.rad(lab and 12 or GROUP_TILT)')
-    replace(win,'deskTop + GROUP_EYE * height','deskTop + (lab and 1.49 or GROUP_EYE) * height')
+    replace(win,'local row = flat(desks[3].Position - desks[2].Position).Unit','local row = if lab then -Vector3.zAxis else flat(desks[3].Position - desks[2].Position).Unit')
     replace(win,'for place = 2, 3 do\n\t\tlocal desk = desks[place]','for place = 2, (lab and 1 or 3) do\n\t\tlocal desk = desks[place]')
-    replace(win,'local function clearShot()\n\t\tstate.added', '''local function clearShot()
-        if riser then riser.Parent=state.set end
-        state.added''')
+    replace(win,'spots[place] = Vector3.new(desk.Position.X, deskTop, desk.Position.Z) + back * desk.Size.Z * (place == 1 and FIRST_FORWARD or SIDE_FORWARD)',
+        '''local center=Vector3.new(desk.Position.X,deskTop,desk.Position.Z)
+        if lab then
+            local lane=if place==1 then 0 elseif place==2 then -1 else 1
+            spots[place]=center+right*lane*desk.Size.Z/3+back*(place==1 and 76 or 55)
+        else
+            spots[place]=center+back*desk.Size.Z*(place==1 and FIRST_FORWARD or SIDE_FORWARD)
+        end''')
+    replace(win,'local rise, stack = stackBooks(world, place, spot, scale)','''local rise,stack=0,{}
+    -- Only the book-kicking emote needs its own books on the bench.
+    if workspace:GetAttribute("ActiveMap")~="Lab" or (place==1 and Cutscene.emoteName(1)=="BookKicker") then
+        rise,stack=stackBooks(world,place,spot,scale)
+    end''')
+    replace(win,'local tilt = -math.rad(GROUP_TILT)','local tilt = -math.rad(lab and 13 or GROUP_TILT)')
+    replace(win,'deskTop + GROUP_EYE * height','deskTop + (lab and 1.22 or GROUP_EYE) * height')
+    replace(win,'(across + SIDE_ROOM * height) / aspect, FRAME_TALL * height / 2',
+        '(across + (lab and .96 or SIDE_ROOM) * height) / aspect, (lab and (Cutscene.emoteName(1)=="BookKicker" and 3.4 or 2.68) or FRAME_TALL) * height / 2')
+    replace(win,'local onDesk = desk.Size.Z / 2','local onDesk = (lab and desk.Size.X or desk.Size.Z) / 2')
+    replace(win,'(desk.Position - spots[place]):Dot(back) + desk.Size.Z / 2','(desk.Position - spots[place]):Dot(back) + (lab and desk.Size.X or desk.Size.Z) / 2')
+    replace(win,'1 - (1 - POOL_CLEAR) * level','1 - (1 - (workspace:GetAttribute("ActiveMap")=="Lab" and .91 or POOL_CLEAR)) * level')
+    replace(win,'local wide = CONE_WIDE * height * copy.big','local wide = (lab and .90 or CONE_WIDE) * height * copy.big')
+    replace(win,'1 - (1 - CURTAIN_CLEAR) *','1 - (1 - (lab and .31 or CURTAIN_CLEAR)) *')
     replace(win,'local rule = shotRule(item)','''local rule = shotRule(item)
     if workspace:GetAttribute("ActiveMap")=="Lab" and item:IsA("BasePart") and item:IsDescendantOf(workspace.Arena) then
-        -- Clear the entire sightline, including partial sets and the hanging mobile.
         local p=item.Position
-        if p.X> -1525 and p.X<350 and math.abs(p.Z)<710 and p.Y>120 then rule="always" end
+        if p.X < -1180 and math.abs(p.Z)<235 and item.Name~="landing-ring" then return end
     end''')
     replace(win,'if i % 400 == 0 then RunService.Heartbeat:Wait() end','if i % (lab and 2600 or 400) == 0 then RunService.Heartbeat:Wait() end')
     replace(win,'local chair = room:FindFirstChild("Chair" .. desk.Name:sub(5))','local chair = not lab and room:FindFirstChild("Chair" .. desk.Name:sub(5))')
+
     camera=module('ChaseCamera')
     replace(camera,'local position, look, up','local position, look, up\n local tracked,life,arm')
     replace(camera,'if not body then airstream(camera, dt, 0); return end','''if not body then tracked=nil airstream(camera,dt,0) return end

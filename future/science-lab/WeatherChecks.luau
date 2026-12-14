@@ -31,15 +31,31 @@ return function()
         service.chalkHit({},tank,now)
         local center=a:GetAttribute("CloudAt")
         assert(center and a:GetAttribute("CloudUntil")==now+14)
-        assert(cloud.inside(center) and cloud.inside(center+V(290,0,0)) and not cloud.inside(center+V(325,0,0)))
-        assert(cloud.blocks(center-340*Vector3.xAxis,center+340*Vector3.xAxis))
-        assert(not cloud.blocks(center+V(0,330,0),center+V(160,330,0)))
+        assert(cloud.inside(center))
+        assert(cloud.inside(V(-580,322,-470)) and cloud.inside(V(-700,310,-515)))
+        for _,axis in {V(800,0,0),V(0,350,0),V(0,0,550)} do
+            assert(cloud.inside(center+axis*.995) and not cloud.inside(center+axis*1.01))
+            assert(cloud.blocks(center-axis*2,center+axis*2))
+            assert(cloud.blocks(center,center+axis*2))
+        end
+        local hangars=0
+        for _,part in a.CityToys:GetChildren() do
+            if part.Name=="desk-hangar" then
+                hangars+=1
+                for x=-1,1 do for y=-1,1 do for z=-1,1 do
+                    assert(not cloud.inside(part.CFrame*(part.Size*V(x,y,z)/2)),"covered hangar")
+                end end end
+            end
+        end
+        assert(not cloud.blocks(center+V(-900,354,0),center+V(900,354,0)))
+        assert(not cloud.blocks(V(-940,230,-840),V(930,230,-840)))
+        assert(hangars==16,"missing hangar checks")
         local d=V(-1300,102,-600)
         assert(fog.insideTube(d) and not cloud.blocks(d,d-Vector3.yAxis*12))
         assert(cloud.blocks(d,V(450,100,900)))
         assert(not cloud.contact(tank,now+44.9))
         a:SetAttribute("CloudUntil",workspace:GetServerTimeNow()+1)
-        assert(not cloud.inside(center+V(120,0,0)))
+        assert(not cloud.inside(center+V(145,0,0)))
         a:SetAttribute("CloudUntil",now-1)
         assert(not cloud.inside(center))
         assert(cloud.contact(tank,now+45))

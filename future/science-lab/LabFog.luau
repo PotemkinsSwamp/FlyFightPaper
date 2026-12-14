@@ -149,12 +149,14 @@ function Fog.watch(current)
         wash.Enabled=true
         -- One owner for Atmosphere and classic fog, even on a dive through powder.
         if powder and opacity<=.001 then
-            wash.Saturation=-.47
-            wash.Contrast=-.25
-            wash.Brightness=.08
+            -- Powder conceals labels and targeting, but the pilot still
+            -- needs to see the room and nearby aircraft to fly through it.
+            wash.Saturation=-.2
+            wash.Contrast=-.09
+            wash.Brightness=.025
             light.FogColor=Color3.fromRGB(232,245,251)
-            light.FogStart=16
-            light.FogEnd=275
+            light.FogStart=52
+            light.FogEnd=1390
             return
         end
         wash.Saturation=-.5*opacity

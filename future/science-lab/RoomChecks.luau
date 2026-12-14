@@ -19,6 +19,30 @@ return function()
         assert(not pcall(ballot.resolve,slate,"Town"))
     end
     for i=1,6 do assert(covered[i]) end
+    local window=require(root.Trial.FlightWindow)
+    local rules=require(root.Shared.FlightRules)
+    local zero=Vector3.zero
+    local speed=106*require(root.Generated.Gameplay).flight.lift_dive_max_speed_factor
+    local velocity=Vector3.xAxis*speed
+    local dummy=Instance.new("Model")
+    local p={body={Position=zero},model=dummy,launchAt=12,checkAt=12,corrections=4,blink=true,seenPos=velocity*8}
+    window.launch(p)
+    assert(p.seenPos==zero and not p.blink and p.corrections==0)
+    -- A late sample of regular flight, with a repeat read at 250 ms.
+    -- The old clock credited only the second half of the movement.
+    window.checked(p,12.25,true)
+    p.checkAt=12.25
+    local dt=window.elapsed(p,12.5)
+    assert(dt==.5)
+    assert(not rules.movementAllowed(zero,velocity*.5,velocity,.25,speed))
+    assert(rules.movementAllowed(zero,velocity*.5,velocity,dt,speed))
+    assert(not rules.movementAllowed(zero,velocity*2,velocity,dt,speed))
+    assert(not rules.movementAllowed(zero,velocity*.5,velocity*5,dt,speed))
+    p.checkAt=99
+    assert(window.elapsed(p,99.25)==.5)
+    window.checked(p,99.25,false)
+    assert(dummy:GetAttribute("TrialPullbacks")==1)
+    dummy:Destroy()
     local settings=require(root.Trial.MapSettings)
     local g=require(root.Generated.Gameplay)
     local w,signs,zones=g.world,g.world.paper_targets,g.rounds.control_zones
@@ -61,6 +85,34 @@ return function()
         local a=V(table.unpack(row.center))
         assert(#workspace:GetPartBoundsInBox(CFrame.lookAt(a,V(0,a.Y,0)),V(280,280,110),box)==0,row.mode)
     end
+    assert(not root.Trial:FindFirstChild("LabAwards"))
+    local station=room.NeutralDesk1
+    local found=0
+    for _,part in room["Outer workstations"]:GetChildren() do
+        if part.Name=="Worktop" and (part.Position-station.Position).Magnitude<24 then
+            found+=1
+            assert(part.Size.Z>=420 and part.Position.Y+part.Size.Y*.5==176)
+        end
+    end
+    assert(found==1)
+    for _,spec in {{"Fire extinguisher","Volcano table",176},{"V1 Star beaker","Shelf",178}} do
+        local unit=room[spec[1]]
+        box.FilterType=Enum.RaycastFilterType.Exclude
+        box.FilterDescendantsInstances={unit}
+        local base=math.huge
+        for _,part in unit:GetChildren() do
+            if not part:IsA("BasePart") then continue end
+            assert(#workspace:GetPartsInPart(part,box)==0,part.Name.." intersects another model")
+            local cf=part.CFrame
+            local half=part.Size/2
+            local ext=cf.RightVector:Abs()*half.X+cf.UpVector:Abs()*half.Y+cf.LookVector:Abs()*half.Z
+            base=math.min(base,cf.Y-ext.Y)
+        end
+        assert(math.abs(base-spec[3])<.01)
+        local origin=unit:GetBoundingBox().Position
+        local hit=workspace:Raycast(V(origin.X,base+.1,origin.Z),-V(0,1,0),params)
+        assert(hit and hit.Instance.Name==spec[2],spec[1].." unsupported")
+    end
     local pilot=require(root.Shared.LabPilot)
     local b={mode="search",profile={duct_follow_chance=1},lastKnown=V(150,143,0),lastVelocity=V(120,0,0),random=Random.new(1)}
     local p={stats={health=120,lift=90,speed=125},body={CFrame=CFrame.lookAt(Vector3.zero,Vector3.xAxis)},
@@ -72,5 +124,5 @@ return function()
         pilot.dip(stub,p,b,V(0,194,0),10)
         assert((b.dip~=nil)==(blocked==4),"blind dive")
     end
-    return "1200 ballots, all 6 slates, 8 map settings swaps, 5 targets on solid surfaces, 3 clear vote lanes, 3 blocked dives rejected and 1 clear pursuit"
+    return "Flight timing, worktop and two supports, 1200 ballots, all 6 slates, 8 map settings swaps, 5 targets on solid surfaces, 3 clear vote lanes, 3 blocked dives rejected and 1 clear pursuit"
 end

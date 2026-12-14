@@ -56,7 +56,7 @@ for entry in town.find('SharedStrings'):
 for label,doc in [('TownSettings',town),('LabSettings',base)]:
     body=src(get(doc,'Gameplay','ModuleScript')).text
     add(trial,label,body.replace('script.Parent.JSONTypes','script.Parent.Parent.Generated.JSONTypes'))
-for label in ('MapSettings','MapRotation','RoomBallot','RoomCurtain'):
+for label in ('MapSettings','MapRotation','RoomBallot','RoomCurtain','FlightWindow'):
     add(client if label=='RoomCurtain' else trial,label,(HERE/(label+'.luau')).read_text('utf8'))
 boot=src(get(base,'Bootstrap','Script'))
 assert 'game.PlaceId==0' in boot.text
@@ -123,6 +123,10 @@ replace(runtime,' workspace.Arena:SetAttribute("LabStart",workspace:GetServerTim
         ' if workspace:GetAttribute("ActiveMap")=="Lab" then workspace.Arena:SetAttribute("LabStart",workspace:GetServerTimeNow()) end')
 replace(runtime,'then lastRound=self.engine.round table.clear(visited) end','then lastRound=self.engine.round markers=routes.new(workspace.Arena) table.clear(visited) end')
 flight=module('FlightService')
+flight.text='local FlightWindow=require(game.ReplicatedStorage.FlyFightPaper.Trial.FlightWindow)\n'+flight.text
+replace(flight,'p.checkAt=p.launchAt;p.checkCFrame=p.body.CFrame','p.checkAt=p.launchAt;FlightWindow.launch(p);p.checkCFrame=p.body.CFrame')
+replace(flight,'p.body.AssemblyLinearVelocity,elapsed,cruise*','p.body.AssemblyLinearVelocity,FlightWindow.elapsed(p,now),cruise*')
+replace(flight,'p.checkAt=now\n    if allowed then','FlightWindow.checked(p,now,allowed)\n    p.checkAt=now\n    if allowed then')
 replace(flight,'if p.model:GetAttribute("State")~="DESTROYED" then self:destroy(p,{kind="left"},cause) end',
     'if cause=="round_end" then self:clearLandingQueue(p) elseif p.model:GetAttribute("State")~="DESTROYED" then self:destroy(p,{kind="left"},cause) end')
 a=flight.text.index(' self.boundsCF,self.boundsSize=self.room:GetBoundingBox()')

@@ -18,7 +18,7 @@ refresh.py uses the original private classroom for geometry, baked surfaces and 
 
 Play joins the server directly. The server assigns an opening room and mode. RoomBallot.luau pairs each mode with a room for the whole vote. Both rooms must appear, and the entire slate changes each round. The existing mode vote owns eligibility, changes of mind, ties and totals. The winner determines the room as well. RoomCurtain.luau covers room switches during countdown. A repeat room keeps pilots in place. A changed room seats everyone at a new desk.
 
-MapRotation.luau and MapSettings.luau change the room and update existing references to its settings in place. Both rooms stay in memory in this test. presentation.py fits the winners to a temporary science fair platform at the chalkboard, limits sudden camera pullback and attaches the current room lighting.
+MapRotation.luau and MapSettings.luau change the room and update existing references to its settings in place. Both rooms stay in memory in this test. presentation.py places all three winners on the existing west worktop in front of the chalkboard. The hangars and desk stay in place. Only the Book Kicker emote uses books as props. FlightWindow.luau restarts the motion sample with each takeoff and credits up to a quarter second of repeated position readings. TrialPullbacks and TrialPullbackAt on the pilot model record server corrections and seconds from takeoff for diagnosis. This applies only to the combined trial.
 
 LabSound.luau plays cues for the crater, nearby impacts, cradle, towers, powder and pet with the existing effect volume. LabPilot.luau reuses the game's steering, chooses hazards within reaction range and checks a way back out before a short dive. A lost target is estimated from the last sighting. The lab uses its own flight grid, control zones, voting lanes, fan columns, pickups and hidden paper signs. Run RoomChecks.luau on the combined Play server before joining. Restart Play after command checks so there is only one simulation.
 
@@ -55,8 +55,7 @@ The cage is safe. In a level stretch of tunnel or while peeking, the first unpro
 
 ## Powder cover
 
-The extinguisher on the north safety cart covers the crossing between the crater and the project lanes. The powder radius is 310 studs. It conceals pilots for 14 seconds, thinning after seven. Five lights show its 45-second refill. The cloud shares the existing chalk sight test. Dry ice also conceals pilots, with the tube interiors exempt. One camera fog controller handles both effects. Run WeatherChecks.luau on a local Play server before joining.
-
+The extinguisher stands beside the volcano on its northwest corner. The star beaker occupies the safety cart beside the goggles. The powder extends 800 studs along X, 350 vertically and 550 along Z from its center. At full size it passes the magnet without touching the hangars. The puff lasts 14 seconds, shrinking during the last seven, and takes 45 seconds to refill. Five lights show progress. A segment test through the oval suppresses tags, markers and outlines. The room remains visible inside. The denser floor fog and clear tubes are unchanged. Run WeatherChecks.luau on the local server before joining, then restart Play.
 ## Tower gushes and eruption trial
 
 The green beaker sits on the south bench beside the battery, across the lab from the blue flask. Its previous spot beside the test tubes now holds the magnet and its speed pickup. The beaker first bursts at 12 seconds and repeats every 31 seconds. The flask starts at 24 seconds and repeats every 37 seconds.

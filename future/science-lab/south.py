@@ -606,5 +606,5 @@ def south(m):
 
 
 def corners(m):
-    for model in (hut,petri,trio,jar):
+    for model in (petri,trio,jar):
         model(m)

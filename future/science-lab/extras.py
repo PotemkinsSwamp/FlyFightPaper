@@ -6,7 +6,7 @@ from graphics import decal
 from parts import V, yaw
 from classroom import oval
 from north import Project, pitch, roll, SHINE, INK, TAPE, GLAZE, FIRE
-from south import trio, funnel, battery
+from south import trio, funnel, battery, hut
 
 STEEL, CHROME, SLATE, RUBBER='98A4AE','D4DDE1','647785','313039'
 BLUE, RED, GOLD, GREEN='0173C9','E83127','FFC713','41AE36'
@@ -369,8 +369,8 @@ def rings(m):
 
 
 def extinguisher(m):
-    # The safety cart faces the crater. Its right half has a steel carry rack.
-    p=display(m,'Fire extinguisher',46,110+RISE,-556,145)
+    # The northwest corner of the volcano table faces the magnet lane.
+    p=display(m,'Fire extinguisher',-235,108+RISE,-143,145,turn=pi)
     p.draw('Bracket',(0,29,-19),(14,58,5),SLATE,metal=True)
     p.draw('Rubber mat',(0,.6,0),(42,1.2,44),SLATE)
     p.draw('Backplate',(0,37,-22),(38,72,2),WHITE,metal=True)
@@ -424,6 +424,7 @@ def cart(m,name,x,z,turn=0):
 def carts(m):
     cart(m,'North cart',0,-560)
     with m.raised(RISE):goggles(m)
+    hut(m,x=46,y=110+RISE,z=-560,h=90)
     cart(m,'South cart',0,540)
     funnel(m,-40,540,132,110+RISE,pi)
     trio(m,49,540,102,110+RISE,pi)
