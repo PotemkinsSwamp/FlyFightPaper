@@ -24,7 +24,8 @@ from extras import extras
 
 HERE=Path(__file__).resolve().parent
 OUT=HERE.parents[2]/'FlightTest'
-BASE=OUT/'FlightTest.rbxlx'
+from refresh import VAULT, MAIN, sync
+BASE=VAULT/'current-classroom.rbxlx'
 TEST=OUT/'ScienceLab-FlightTest.rbxlx'
 assert HERE.parents[2].name=='science-lab', 'Only build from the isolated science-lab checkout'
 
@@ -308,9 +309,10 @@ def local_preview(root):
 
 def main():
     assert not TEST.with_suffix('.rbxlx.lock').exists(), 'Close only the lab before rebuilding'
+    sync()
     root=ET.parse(BASE).getroot()
     asset,m=model(root)
-    world=json.loads((HERE.parents[1]/'config/gameplay.json').read_text(encoding='utf-8'))['world']
+    world=json.loads((MAIN/'config/gameplay.json').read_text(encoding='utf-8'))['world']
     for f,x in zip(world['fans'],[-720,720],strict=True):
         f['center']=[x,338+RISE,0]
     world['speed_pickups']['spots']=[dict(at=[x,y+RISE,z],box=[16,60,60]) for x,y,z in BOLTS]

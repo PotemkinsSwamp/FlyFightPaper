@@ -37,6 +37,7 @@ for label in ['Arena','CityRug']:
     model=get(town.find('Item[@class="Workspace"]'),label,'Model')
     assert not any(o.get('class') in ('LocalScript','Script','ModuleScript') for o in model.iter('Item'))
     reserve.append(model)
+
 # Do not copy unrelated Toolbox models or code from either Studio session.
 refs={o.get('referent') for o in reserve.iter('Item') if o!=reserve}
 for i in reserve.iter('Item'):
@@ -55,8 +56,8 @@ for entry in town.find('SharedStrings'):
 for label,doc in [('TownSettings',town),('LabSettings',base)]:
     body=src(get(doc,'Gameplay','ModuleScript')).text
     add(trial,label,body.replace('script.Parent.JSONTypes','script.Parent.Parent.Generated.JSONTypes'))
-for label in ('MapSettings','MapRotation','RoomPicker'):
-    add(client if label=='RoomPicker' else trial,label,(HERE/(label+'.luau')).read_text('utf8'))
+for label in ('MapSettings','MapRotation','RoomBallot','RoomCurtain'):
+    add(client if label=='RoomCurtain' else trial,label,(HERE/(label+'.luau')).read_text('utf8'))
 boot=src(get(base,'Bootstrap','Script'))
 assert 'game.PlaceId==0' in boot.text
 replace(boot,'rounds.onBegin=function()',"""require(root.Trial.MapRotation).attach(rounds,function()
@@ -65,11 +66,59 @@ replace(boot,'rounds.onBegin=function()',"""require(root.Trial.MapRotation).atta
 end)
 rounds.onBegin=function()""")
 runtime=module('RoundRuntime')
-replace(runtime,'if action=="join" then self:join(player)','if action=="join" then self:join(player,value)')
-replace(runtime,'function Runtime:join(player)','function Runtime:join(player,roomChoice)')
-replace(runtime,' self.joined[player]=true;player:SetAttribute("InMatch",true)',
-        ' if not require(Trial.MapRotation).pick(self,player,roomChoice) then return end\n self.joined[player]=true;player:SetAttribute("InMatch",true)')
-replace(runtime,' assert(self.engine:startRound(mode or "FFA"))',' self:enterMap(self.openingMap)\n assert(self.engine:startRound(mode or "FFA"))')
+replace(runtime,' assert(self.engine:startRound(mode or "FFA"))',' mode=self:enterMap(mode or "FFA")\n assert(self.engine:startRound(mode or "FFA"))')
+replace(runtime,'if self.engine.phase=="VOTE" then self.rings:update(snapshot.voteTotals or {}) end','''if self.ballot then
+  if self.engine.phase=="VOTE" then
+   snapshot.rooms=self.ballot
+   self.rings:update(snapshot.voteTotals or {})
+  elseif self.engine.phase=="COUNTDOWN" then
+   snapshot.nextRoom=self.ballot[Root:GetAttribute("DevMode") or snapshot.nextMode]
+  end
+ end''')
+rings=module('VoteRings')
+replace(rings,'ring.words.Text = string.format("%d  %s\\n%d %s", table.find(KEYS, ring.mode), NAMES[ring.mode], count,',
+    '''local names=require(game.ReplicatedStorage.FlyFightPaper.Trial.RoomBallot).names
+        ring.words.Text = string.format("%d  %s\\n%s\\n%d %s", table.find(KEYS, ring.mode), NAMES[ring.mode],names[self.ballot[ring.mode]], count,''')
+ui=module('RoundEnd')
+replace(ui,'local MODES =','local mapNames=require(Root.Trial.RoomBallot).names\nlocal MODES =')
+replace(ui,'330 + (i - 1) * 430, 50, 400, 130','198 + (i - 1) * 514, 24, 496, 217')
+replace(ui,'Size = UDim2.fromOffset(400, 170), Position = strips','Size = UDim2.fromOffset(496, 217), Position = strips')
+replace(ui,'end, 38)\n\t\tPaperUI.phone(strips', 'end, 43)\n\t\tPaperUI.phone(strips')
+replace(ui,'360, 186, 1200, 50, 36','260, 246, 1400, 50, 36')
+replace(ui,'UIArt.results.strip[mode[3]]','UIArt.ingame.prizePaper')
+replace(ui,'local most = Instance.new("UITextSizeConstraint")\n\t\tmost.MaxTextSize, most.Parent = 50, strips[i].Label','''local btn=strips[i]
+        btn.ImageColor3=({Color3.fromRGB(169,218,255),Color3.fromRGB(255,189,194),Color3.fromRGB(169,245,197)})[i]
+        btn.Label.Visible=false
+        local function line(key,y,h,size)
+            local ink=PaperUI.ink(btn,key,"",35,y,426,h,size)
+            return ink
+        end
+        line("ModeName",26,57,48).Text=i.."  "..mode[2]
+        line("RoomName",79,61,51)
+        line("Count",141,54,42)
+        PaperUI.image(btn,"Tape",UIArt.ingame.tapeLabel,131,-13,234,43,-3)
+        ''')
+replace(ui,'UDim2.fromOffset(110, 236)','UDim2.fromOffset(110, 265)')
+replace(ui,'strips[i].Label.Text = string.format("%d  %s\\n%d %s%s", i, mode[2], count,',
+    '''local room=mapNames[snap.rooms and snap.rooms[mode[1]]] or ""
+                strips[i].RoomName.Text=room
+                strips[i].Count.Text = string.format("%d %s%s",count,''')
+replace(ui,'"Vote counted! Fly through another ring to change it." or "Fly through a ring to vote, or press 1, 2 or 3. Nothing can hurt you now."',
+    '"Vote counted! Choose again to change it." or (PaperUI.isPhone() and "Tap a card or fly through a ring." or "Fly through a ring, click a card or press 1, 2 or 3.")')
+hud=module('FlightHUD')
+replace(hud,'capture.Visible = control','capture.Visible = control and snapshot.phase=="ACTIVE"')
+replace(hud,'left.Visible = not plane:GetAttribute("Pinned")','left.Visible = not votePhase and not plane:GetAttribute("Pinned")')
+replace(hud,'status.Visible = message ~= ""','status.Visible = not votePhase and message ~= ""')
+replace(module('TouchControls'),'local showing = flying or editing ~= nil','local showing = (flying and not Root:GetAttribute("WinnersMoment") and not Root:GetAttribute("Cutscene")) or editing ~= nil')
+dev=module('DevTools')
+replace(dev,'local corner = button(gui, "Dev", BROWN)','''local corner = button(gui, "Dev", BROWN)
+    local flags=game.ReplicatedStorage.FlyFightPaper
+    flags:GetAttributeChangedSignal("WinnersMoment"):Connect(function()
+        corner.Visible=not flags:GetAttribute("WinnersMoment")
+    end)''')
+replace(ui,'Lines.stable("nextRound", snap.matchId and #snap.matchId or 0, modeName(Root:GetAttribute("DevMode") or snap.nextMode)), "Get ready to fight!"',
+    'mapNames[snap.nextRoom] or "Next round",modeName(Root:GetAttribute("DevMode") or snap.nextMode)')
+
 replace(runtime,' workspace.Arena:SetAttribute("LabStart",workspace:GetServerTimeNow())',
         ' if workspace:GetAttribute("ActiveMap")=="Lab" then workspace.Arena:SetAttribute("LabStart",workspace:GetServerTimeNow()) end')
 replace(runtime,'then lastRound=self.engine.round table.clear(visited) end','then lastRound=self.engine.round markers=routes.new(workspace.Arena) table.clear(visited) end')
@@ -83,8 +132,10 @@ flight.text=flight.text[:a]+' self:loadRoom()\n'+flight.text[b:]
 replace(flight,'function Service.new()', 'function Service:loadRoom()\n self.trainCars=nil\n'+body+'end\nfunction Service.new()')
 cb=src(get(base,'Bootstrap','LocalScript'))
 replace(cb,'require(script.Parent.Loading).show()','require(game.ReplicatedStorage.FlyFightPaper.Trial.MapSettings).client()\nrequire(script.Parent.Loading).show()')
-replace(module('MenuController'),'  Loading.town(function()action:FireServer("join")end)\n end',
-  '  require(script.Parent.RoomPicker).open(function(key) Loading.town(function()action:FireServer("join",key)end) end)\n end')
+replace(cb,'require(script.Parent.RoundEnd).start()','require(script.Parent.RoundEnd).start()\nrequire(script.Parent.RoomCurtain)()')
+from presentation import connect
+connect(base,trial,module,replace)
+
 replace(module('SpeedPickups'),'folder.ChildAdded:Connect(track)','''folder.ChildAdded:Connect(track)
  folder.ChildRemoved:Connect(function(marker)
   if tokens[marker] then tokens[marker]:Destroy() tokens[marker]=nil end

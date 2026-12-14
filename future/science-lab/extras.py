@@ -369,8 +369,17 @@ def rings(m):
 
 
 def extinguisher(m):
-    p=display(m,'Fire extinguisher',-600,235,1276,turn=pi)
-    p.draw('Bracket',(0,30,-20),(14,51,8),SLATE)
+    # The safety cart faces the crater. Its right half has a steel carry rack.
+    p=display(m,'Fire extinguisher',46,110+RISE,-556,145)
+    p.draw('Bracket',(0,29,-19),(14,58,5),SLATE,metal=True)
+    p.draw('Rubber mat',(0,.6,0),(42,1.2,44),SLATE)
+    p.draw('Backplate',(0,37,-22),(38,72,2),WHITE,metal=True)
+    for s in (-1,1):
+        p.draw('Reflective stripe',(s*17,37,-20.8),(2,70,.6),RED)
+        p.draw('Heel stop',(s*17,3,0),(1.5,5,29),STEEL,metal=True)
+        p.draw('Carry rail',(s*17,27,-14),(1.6,4,15),STEEL,metal=True)
+    p.draw('Safety cross',(0,66,-20.8),(10,3,.6),RED)
+    p.draw('Safety cross',(0,66,-20.8),(3,10,.62),RED)
     p.disc('Tank',0,2,0,16,54,'D82524',solid=True)
     p.disc('Base',0,0,0,16.22,4,RUBBER)
     p.draw('Dome',(0,55,0),(32,15,32),RED,kind=0,solid=True)
@@ -381,7 +390,9 @@ def extinguisher(m):
     p.bar('Dial',(0,65,8),(0,65,8.55),5.65,WHITE,round=True)
     p.draw('Needle',(0,65,8.92),(.64,3.1,.38),RED,roll(.48))
     path(p,'Hose',[(-4,66,0),(-14,70,0),(-21,65,0),(-22,47,0),(-21,26,0)],2.39,RUBBER)
-    p.disc('Nozzle',-21,19,0,2.47,8,RUBBER)
+    p.bar('Elbow',(-21,26,0),(-21,20,3),4.8,RUBBER,round=True)
+    p.bar('Nozzle',(-21,20,3),(-21,24,13),6,RUBBER,round=True)
+    p.bar('Mouth',(-21,24,13),(-21,24.8,15),7.3,SLATE,round=True)
     for i in range(-2,3):
         a=yaw(i*.243)
         p.draw('Label',a@V((0,31,16)),(3.98,29,.44),WHITE,a)
@@ -413,7 +424,6 @@ def cart(m,name,x,z,turn=0):
 def carts(m):
     cart(m,'North cart',0,-560)
     with m.raised(RISE):goggles(m)
-    trio(m,49,-560,105,110+RISE)
     cart(m,'South cart',0,540)
     funnel(m,-40,540,132,110+RISE,pi)
     trio(m,49,540,102,110+RISE,pi)

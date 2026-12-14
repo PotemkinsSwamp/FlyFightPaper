@@ -12,13 +12,13 @@ Use a directory named science-lab containing the isolated FlyFightPaper checkout
 
 ## Two-room rehearsal
 
-After building the standalone lab, run these in order. The two build steps use the same staging file.
+From this checkout run `python -B future/science-lab/rehearse.py --stage` to compose the two rooms under update-one/Vault. Without --stage it also installs the combined file when closed. The script reads the working game's local Luau, generated config, appearance models and current Update 1 changes. It never writes to the beta. Rebuild for each rehearsal. If source changes during assembly, repeat before installing. There is no automatic live sync.
 
-1. In the update-one checkout run `python -B future/update-one/flight_test.py --stage --classroom` and then `python -B future/update-one/flight_test.py --stage`.
-2. In this checkout run `python -B future/science-lab/rotation.py`. It assembles the two staged XML files under update-one/Vault. It only takes Arena, CityRug, town settings and the original chalk effect from the first classroom. It excludes unrelated Toolbox items and rejects scripts in either imported town model.
-3. With the local test closed, copy Vault/trial-room.rbxlx to science-lab/FlightTest/UpdateOne-FlightTest.rbxlx. Vault/lab-only.rbxlx and Vault/trial-classroom.rbxlx are independent fallbacks. Leave other Studio files, the working place and live sync alone.
+refresh.py uses the original private classroom for geometry, baked surfaces and collision data. It keeps the original rug finish to avoid Studio baking a new texture pack for every rug tile. Changes made only inside the cloud place are outside this import. The standalone lab remains local. Vault/lab-only.rbxlx and Vault/trial-classroom.rbxlx are independent fallbacks.
 
-Play opens RoomPicker.luau on the first join. Choose a room and optionally tap the lower note to change from a full roster to solo. The first accepted choice sets the room for all pilots. Later joins follow it. MapRotation.luau alternates rooms at the round boundary after settlement. Votes still select mode. The next room starts everyone at desks so nobody spawns inside a different landmark. MapSettings.luau updates existing references to the room settings in place. Both rooms stay in memory for this test only.
+Play joins the server directly. The server assigns an opening room and mode. RoomBallot.luau pairs each mode with a room for the whole vote. Both rooms must appear, and the entire slate changes each round. The existing mode vote owns eligibility, changes of mind, ties and totals. The winner determines the room as well. RoomCurtain.luau covers room switches during countdown. A repeat room keeps pilots in place. A changed room seats everyone at a new desk.
+
+MapRotation.luau and MapSettings.luau change the room and update existing references to its settings in place. Both rooms stay in memory in this test. presentation.py fits the winners to a temporary science fair platform at the chalkboard, limits sudden camera pullback and attaches the current room lighting.
 
 LabSound.luau plays cues for the crater, nearby impacts, cradle, towers, powder and pet with the existing effect volume. LabPilot.luau reuses the game's steering, chooses hazards within reaction range and checks a way back out before a short dive. A lost target is estimated from the last sighting. The lab uses its own flight grid, control zones, voting lanes, fan columns, pickups and hidden paper signs. Run RoomChecks.luau on the combined Play server before joining. Restart Play after command checks so there is only one simulation.
 
@@ -55,7 +55,7 @@ The cage is safe. In a level stretch of tunnel or while peeking, the first unpro
 
 ## Powder cover
 
-The south-wall extinguisher rolls a powder bank out into the aisle. It conceals pilots for 14 seconds, thinning after seven. Five lights show its 45-second refill. The cloud shares the existing chalk sight test. Dry ice also conceals pilots, with the tube interiors exempt. One camera fog controller handles both effects. Run WeatherChecks.luau on a local Play server before joining.
+The extinguisher on the north safety cart covers the crossing between the crater and the project lanes. The powder radius is 310 studs. It conceals pilots for 14 seconds, thinning after seven. Five lights show its 45-second refill. The cloud shares the existing chalk sight test. Dry ice also conceals pilots, with the tube interiors exempt. One camera fog controller handles both effects. Run WeatherChecks.luau on a local Play server before joining.
 
 ## Tower gushes and eruption trial
 

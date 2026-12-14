@@ -6,7 +6,7 @@ local assets=require(root.Shared.NativeAssets)
 local routes=require(root.Shared.AirRoutes)
 local shelf=game.ReplicatedStorage:WaitForChild("MapShelf")
 local Rotation={}
-local keys={Lab="Town",Town="Lab"}
+local ballot=require(root.Trial.RoomBallot)
 local function move(from,to)
     for _,part in from:GetChildren() do part.Parent=to end
 end
@@ -14,12 +14,20 @@ function Rotation.attach(rounds,refresh)
     assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())
     local flight,bots=rounds.flight,rounds.bots
     workspace:SetAttribute("ActiveMap","Lab")
-    workspace:SetAttribute("RoomBooked",false)
-    local function enter(self,requested)
+    workspace:SetAttribute("DevNoBots",false)
+    local rng=Random.new()
+    -- New lobbies draw an opening pair. ServerStorage allows repeatable local QA.
+    local function enter(self,mode)
         local old=workspace:GetAttribute("ActiveMap")
-        local dest=if self.engine.round or workspace:GetAttribute("RoomBooked") then keys[old] else requested or old
-        workspace:SetAttribute("RoomBooked",true)
-        if old==dest then return end
+        local choices=self.ballot
+        if not choices and not root:GetAttribute("DevMode") then
+            mode=ballot.modes[rng:NextInteger(1,3)]
+        end
+        local first=game.ServerStorage:GetAttribute("TrialFirstRoom")
+        local dest=if choices then ballot.resolve(choices,mode) elseif ballot.names[first] then first else (if rng:NextInteger(1,2)==1 then "Lab" else "Town")
+        self.ballot,self.mask=ballot.deal(rng,self.mask)
+        self.rings.ballot=self.ballot
+        if old==dest then return mode end
         self.rings:hide()
         flight:setSafe(true)
         for _,p in table.clone(flight.pilots) do
@@ -47,20 +55,8 @@ function Rotation.attach(rounds,refresh)
         local grid=routes.new(flight)
         bots.routes=grid
         task.defer(function() if grid==bots.routes then grid:buildTown() end end)
+        return mode
     end
     rounds.enterMap=enter
-end
-function Rotation.pick(self,player,value)
-    -- Only an admitted pilot can commit the first room. Later joins are always
-    -- routed into the current match. The client never picks the next round.
-    if value~=nil and type(value)~="string" then return false end
-    local solo=value=="TownSolo" or value=="LabSolo"
-    local key=if solo then string.sub(value,1,-5) else value
-    if key~=nil and not keys[key] then return false end
-    if not workspace:GetAttribute("RoomBooked") then
-        self.openingMap=key or "Lab"
-        if key then workspace:SetAttribute("DevNoBots",solo) end
-    end
-    return true
 end
 return Rotation

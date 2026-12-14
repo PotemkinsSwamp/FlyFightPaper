@@ -4,7 +4,8 @@ local Run=game:GetService("RunService")
 local Cloud={}
 local inFog
 function Cloud.setFogTest(test) inFog=test end
-local spec={radius=174,seconds=14,cooldown_seconds=45}
+local drift=Vector3.new(0,100,174)
+local spec={radius=310,seconds=14,cooldown_seconds=45}
 local function room() return workspace:FindFirstChild("Arena") end
 
 local function reset(a)
@@ -21,8 +22,8 @@ function Cloud.contact(part,now)
     if not a or not a:GetAttribute("LabStart") or now<(a:GetAttribute("CloudReadyAt") or 0) then return false end
     local can=a:FindFirstChild("Fire extinguisher")
     if not can or not part:IsDescendantOf(can) then return false end
-    -- Roll into the aisle rather than putting half the cloud behind the wall.
-    a:SetAttribute("CloudAt",can.Nozzle.Position+Vector3.new(0,40,-146))
+    -- Cover the crossing between the crater and both project lanes.
+    a:SetAttribute("CloudAt",can.Nozzle.Position+drift)
     a:SetAttribute("CloudReadyAt",now+spec.cooldown_seconds)
     a:SetAttribute("CloudUntil",now+spec.seconds)
     return true
@@ -80,7 +81,7 @@ function Cloud.start()
     local nozzle=Instance.new("Attachment")
     nozzle.Name="Powder outlet"
     nozzle.Parent=can:WaitForChild("Nozzle")
-    nozzle.WorldCFrame=CFrame.lookAt(can.Nozzle.Position,can.Nozzle.Position+Vector3.new(0,.24,-1))
+    nozzle.WorldCFrame=CFrame.lookAt(can.Nozzle.Position,can.Nozzle.Position+drift)
     local jet=smoke(nozzle)
     jet.EmissionDirection=Enum.NormalId.Front
     jet.SpreadAngle=Vector2.new(24,24)

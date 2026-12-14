@@ -4,7 +4,21 @@ return function()
     assert(game.PlaceId==0 and game.RunService:IsStudio() and game.RunService:IsServer())
     local root=game.ReplicatedStorage.FlyFightPaper
     local room=workspace.Arena
-    assert(not workspace:GetAttribute("RoomBooked") and room:FindFirstChild("Dry ice"))
+    assert(not room:GetAttribute("LabStart") and room:FindFirstChild("Dry ice"))
+    local ballot=require(root.Trial.RoomBallot)
+    local mask,covered=nil,{}
+    local rng=Random.new(2041)
+    for _=1,1200 do
+        local slate,draw=ballot.deal(rng,mask)
+        assert(draw~=mask and draw>=1 and draw<=6)
+        covered[draw]=true
+        mask=draw
+        local rooms={}
+        for _,id in ballot.modes do rooms[ballot.resolve(slate,id)]=true end
+        assert(rooms.Lab and rooms.Town)
+        assert(not pcall(ballot.resolve,slate,"Town"))
+    end
+    for i=1,6 do assert(covered[i]) end
     local settings=require(root.Trial.MapSettings)
     local g=require(root.Generated.Gameplay)
     local w,signs,zones=g.world,g.world.paper_targets,g.rounds.control_zones
@@ -58,5 +72,5 @@ return function()
         pilot.dip(stub,p,b,V(0,194,0),10)
         assert((b.dip~=nil)==(blocked==4),"blind dive")
     end
-    return "8 map settings swaps, 5 targets on solid surfaces, 3 clear vote lanes, 3 blocked dives rejected and 1 clear pursuit"
+    return "1200 ballots, all 6 slates, 8 map settings swaps, 5 targets on solid surfaces, 3 clear vote lanes, 3 blocked dives rejected and 1 clear pursuit"
 end
