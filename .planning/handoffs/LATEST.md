@@ -6,11 +6,11 @@
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-13-2245-beta-lane-match-look-flat-all-in-graphics-next.md)
+[Current beta handoff](handoff-2026-12-13-2346-beta-lane-one-realistic-look-shine-next.md)
 
-START HERE: The first match look is in Studio, unsaved, and Alan found it "kind of flat". His ruling: all in on realistic graphics (light with direction, ambient occlusion, full cinematic effects, a real carpet) with a Dev button that flips to the exact old look. First check the 280 rug texture packs; no save before. Holds: uploads, place saves, publish, the shop, taking the screen while he is at the PC.
+START HERE: The all-in match look is built in Studio, unsaved; Alan: "it looks good". Ruling: one look, Realistic style, no window sun shafts, more shine and reflections, bigger lamps (120 studs). All 560 rug pieces have texture packs; the place is ready to save on his go. Holds: uploads, place saves, publish, the shop, taking the screen while he is at the PC.
 
-Previous: [handoff-2026-12-13-2121-beta-lane-fold-cam-done-graphics-look-next.md](handoff-2026-12-13-2121-beta-lane-fold-cam-done-graphics-look-next.md)
+Previous: [handoff-2026-12-13-2245-beta-lane-match-look-flat-all-in-graphics-next.md](handoff-2026-12-13-2245-beta-lane-match-look-flat-all-in-graphics-next.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 

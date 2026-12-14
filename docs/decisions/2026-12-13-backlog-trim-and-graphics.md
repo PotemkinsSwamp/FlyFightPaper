@@ -57,6 +57,10 @@
   big thing. More quality looking", researched from how other Roblox developers do it. His lag spikes: not
   reproduced on fresh joins (steady 60, no frame over 50 ms); my one bad reading came while Studio made the 280 rug
   copies in the background, which also ran during his flight.
+- **Ruling, after the research (lessons.md "What Soft gives up"): "yes go with the realistic style."** One look for
+  everyone: Realistic style, the gentle overhead light he flew, no window sun shafts, more shine and reflections
+  (Realistic's indoor reflection probes), bigger real lamps (120 studs now). The Dev Look button stays as his
+  compare with the old look.
 - **Undo, everything:** Lighting.LightingStyle back to Soft; remove `RoomLook`'s line in `Bootstrap.client.luau`;
   MaterialService "FFP Cardboard" NormalMap back to rbxassetid://109458590367756 and "FFP Cardboard Smooth" to empty
   (or delete those two and rename their "... Old" twins); every `CityRug` SurfaceAppearance NormalMap back to
