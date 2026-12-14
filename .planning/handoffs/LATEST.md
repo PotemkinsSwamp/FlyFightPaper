@@ -1,5 +1,9 @@
 # Latest FlyFightPaper handoffs
 
+[Current marketing handoff](handoff-2026-12-14-0410-marketing-lane-overnight-clip-run.md)
+
+START HERE (marketing): the Director (record a bots match, replay it exactly, film with scripted cameras) is built and passed its Play test. Overnight: make the clips in docs/plan/MARKETING-CLIP-SCRIPTS.md in Claude's test copy (never the main place), S1 the chase first, every script in basic and Mythical/Legendary looks, sound effects on, music off, adversarial review. Holds: main-place saves or Play, uploads, posting, money.
+
 ★ START HERE for [matching 3D prints](handoff-2026-12-09-2044-matching-prints.md). Temporary comparison open in Play for Alan. No new place save by Codex.
 
 ★ START HERE for [First Fold catalog saved](handoff-2026-12-09-1938-first-fold-catalog-saved.md). Version 1651, unpublished. Studio is in Edit. The earlier pending-save note is superseded.
