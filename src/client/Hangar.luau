@@ -107,6 +107,9 @@ function Hangar.warmSkins(getProfile)
 	table.sort(order, function(a, b) return rank[a] < rank[b] end)
 	task.spawn(function()
 		while not (Loading.finished and getLoadout()) do task.wait(1) end
+		-- Last in line (Alan 2026-12-14): after the sounds too (60 s at most); a click builds its own skin at once anyway.
+		local since = os.clock()
+		while not workspace:GetAttribute("SoundsLoaded") and os.clock() - since < 60 do task.wait(1) end
 		local gui = Instance.new("ScreenGui")
 		gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "SkinsAhead", false, -10
 		gui.Parent = player.PlayerGui

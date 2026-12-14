@@ -402,7 +402,8 @@ function Audio.start(getPlane)
  task.spawn(function()
   while workspace:GetAttribute("AssetLoadFailures")==nil do task.wait(1) end
   local sounds={};for _,definition in definitions do local s=Instance.new("Sound");s.SoundId=id(definition);table.insert(sounds,s) end
-  game:GetService("ContentProvider"):PreloadAsync(sounds)
+  pcall(game:GetService("ContentProvider").PreloadAsync,game:GetService("ContentProvider"),sounds)
+  workspace:SetAttribute("SoundsLoaded",true) -- (the skins' warm-up waits for this: Hangar.warmSkins)
  end)
  -- Lessons have one calm song of their own (Alan: peaceful, focusing, playful, subtle, maybe classical; one song,
  -- not a playlist), looped, quiet, and no classroom chatter, so the step chimes stand out.
