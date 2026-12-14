@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [earned pilot cards, stamps and 3D previews](handoff-2026-12-13-2032-update-one-lane-earned-album.md). Update 1 vault only. Seven pass swaps approved.
+
 START HERE for [the Pilot album in both local FlightTests](handoff-2026-12-13-1955-update-one-lane-pilot-album.md). Vault only. The pass still awaits a lineup decision.
 
 START HERE for [the Update 2 desk split and proposed Toybox rewards](handoff-2026-12-13-1708-update-one-lane-desk-split.md). Vault only. Prize changes await Alan.
