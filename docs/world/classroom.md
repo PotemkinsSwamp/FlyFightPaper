@@ -14,8 +14,9 @@ would (the sun stands almost overhead, soft-edged, with a bright fill: Alan's se
 "so dark everywhere", [playtest](../playtests/2026-12-13-match-look-first-flight.md)), the ceiling lamps' panels
 shine, the ceiling glows faintly, warm haze, glow (no window sun shafts: Alan, 2026-12-13), soft dark strips at
 the foot of the 46 town buildings (Roblox has no ambient occlusion), a far-only focus blur that steps aside for the
-fold cam's and cutscenes' own, a light vignette, lamp pools with shadows along the air ducts, and brighter lamps in
-the desk hangars. **Shine (2026-12-14):** Roblox reflects only the sky, so in a match the sky is six pictures of the
+fold cam's and cutscenes' own, a light vignette, lamp pools with shadows along the air ducts, and the desk hangars
+lit inside like the desk outside: they cast no shadow (Alan, 2026-12-14: a hard line at the mouth, then a lamp glow
+spilling out of it, both read wrong; no hangar lamps). **Shine (2026-12-14):** Roblox reflects only the sky, so in a match the sky is six pictures of the
 classroom from its middle (sky painted where they look out the windows); toy plastic turns smooth and a little shiny,
 glossy-object buildings use "FFP Carton Gloss", window panes, the floor and the desks reflect the room. The six
 pictures are stand-ins in Studio's own folder until uploaded. 12-plane match in Studio: about 60 FPS over the town, in a duct and in a chase view (before the shine). Everywhere else, and with Dev > Room > "Look: today's", the exact look from before: the place's own
