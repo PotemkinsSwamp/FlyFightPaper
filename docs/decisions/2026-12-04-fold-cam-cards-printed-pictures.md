@@ -77,7 +77,7 @@ pictures and photographs of the game cost a lot of work for nothing the player n
   A bought skin shows its unlock paper as a trail does ("they're both shown the same way"; a skin's own trail shows no
   second paper). Find in Hangar no longer ends the fold cam: the Hangar opens over it and Back comes back to it, "so you
   can still look at those other things". My one-minute cap on the hold is gone (it brought his desk while he bought in
-  the Hangar); only a Roblox box the game never hears close stops counting after a minute.
+  the Hangar); only a Roblox box the game never hears close stops counting after a minute. Alan tried it all in Play the same night: "it's good".
 - **The sticker's words rotate (Alan 2026-12-13):** "Folded by this!" is "obvious ... not punchy ... doesn't garner a
   buying moment". His pick of three: **Want it? / Payback time! / Check it out!**: one a fold cam, at random (corrected
   the same night: "only one phrase per cam ... it doesn't cycle IN the cam"); never the last showing's, my call.
