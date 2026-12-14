@@ -155,6 +155,12 @@ def fog_runtime(root,package):
         field=script.find('Properties/ProtectedString[@name="Source"]')
         assert field.text.count(anchor)==1,anchor
         field.text=field.text.replace(anchor,anchor+'\n'+after)
+    # Observe the visible paper path in this lab copy only. No change to
+    # impact, flight, scores, or the source game's scripts.
+    hook('ModuleScript','CombatService','local Root=RS.FlyFightPaper',
+         'local LabPet=require(Root.Shared.LabGerbil)')
+    hook('ModuleScript','CombatService','local target,t=self:planeHit(shot,delta,now)',
+         '   LabPet.react(shot.position,delta,shot.radius,now,result,target and t or nil)')
     hook('ModuleScript','FlightService','local Service={};Service.__index=Service',
          'local LabFog=require(Root.Shared.LabFog)')
     hook('ModuleScript','FlightService','local state=p.model:GetAttribute("State")\n  p.model:SetAttribute("Protected",self:protected(p,now))',

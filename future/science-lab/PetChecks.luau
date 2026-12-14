@@ -47,7 +47,7 @@ return function()
     local hint=arena:GetAttribute("GerbilMove")
     assert(not old,"Run before joining a match")
     local cases=0
-    local function cross(tube,speed,protected,level,frequency)
+    local function cross(tube,speed,protected,level,frequency,dodge)
         cases+=1
         local epoch=workspace:GetServerTimeNow()-cases
         local plan=Route.plan(net,epoch)
@@ -72,16 +72,42 @@ return function()
         arena:SetAttribute("LabStart",epoch)
         for n=0,frequency do
             plane.body.Position=start+direction*speed*n/frequency
+            if dodge then
+                plane.body.Position+=Vector3.zAxis*math.max(0,(n/frequency-.08)*60)
+            end
             Pet.step(flight,plane,1/frequency,level,tube,epoch+t+n/frequency)
         end
         plane.model:Destroy()
-        assert(flight.hits==((speed<90 and level=="FLYING" and not protected) and 1 or 0),
+        assert(flight.hits==((speed<=108 and level=="FLYING" and not protected and not dodge) and 1 or 0),
             "wrong catch "..tostring(start).." "..tostring(tube).." "..speed.." "..frequency.." "..flight.hits)
     end
+    local mood=arena:GetAttribute("GerbilMood")
     local ok,why=pcall(function()
+        local epoch=workspace:GetServerTimeNow()-4
+        arena:SetAttribute("LabStart",epoch)
+        local cf=Route.pose(net,Route.plan(net,epoch),4)
+        local a=cf.Position+Vector3.yAxis*55
+        local d=-Vector3.yAxis*65
+        assert(not Pet.react(a+Vector3.xAxis*34,d,1,epoch+4))
+        assert(not Pet.react(a,d,1,epoch+4,nil,.18))
+        assert(Pet.react(a,d,1,epoch+4))
+        assert(arena:GetAttribute("GerbilMood").Y==1)
+        assert(Pet.react(a,d,1,epoch+4.2))
+        assert(arena:GetAttribute("GerbilMood").Y==2)
+        assert(Pet.react(a,d,1,epoch+4.35))
+        assert(arena:GetAttribute("GerbilMood").Y==2)
+        assert(Pet.react(a,d,1,epoch+8))
+        assert(arena:GetAttribute("GerbilMood").Y==1)
+        local wall=arena.Habitat:FindFirstChild("Wall")
+        assert(wall)
+        local behind=cf.Position+Vector3.zAxis*42
+        assert(Pet.react(behind,-Vector3.zAxis*3,1,epoch+8.2,{Instance=wall,Position=behind,Distance=1}))
+        assert(not Pet.react(behind,-Vector3.zAxis*3,1,epoch+8.2,{Instance=arena.Habitat:FindFirstChild("Litter"),Position=behind,Distance=1}))
         for _,tube in {false,true} do
             for _,fps in {20,60,120} do
                 cross(tube,62,false,"FLYING",fps)
+                cross(tube,108,false,"FLYING",fps)
+                if not tube then cross(false,108,false,"FLYING",fps,true) end
                 cross(tube,145,false,"FLYING",fps)
                 cross(tube,62,true,"FLYING",fps)
                 cross(tube,62,false,"DESK",fps)
@@ -90,6 +116,7 @@ return function()
     end)
     arena:SetAttribute("LabStart",old)
     arena:SetAttribute("GerbilMove",hint)
+    arena:SetAttribute("GerbilMood",mood)
     assert(ok,why)
     return {rounds=30,distinct=count,largestStep=jumps,passes=cases}
 end

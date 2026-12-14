@@ -85,6 +85,8 @@ def hamster():
                                     ('Fold',(.8,1,-1.52),(4,3.8,1.6),'FFA593')]:
             detail(ear,label,pt(*xyz),dims,col,roll(-.36*side))
         detail('Head','Cheek',pt(6.23,-2.65,-6.1),(11.6,10.3,11.55),cream)
+        brow=bone('Brow'+key,'Head',pt(5.4,8.3,-17.55))
+        detail(brow,'Brow fur',(0,0,0),(5.0,1.18,1.35),'773D22',yaw(-.36*side))
         detail('Head','Freckle',pt(7.4,-2.18,-11.63),(2.68,1.17,.46),'F6AE95',yaw(-.25*side))
         eye=bone('Eye'+key,'Head',pt(5.47,5.1,-18.23))
         detail(eye,'Iris',(0,0,0),(3.37,4.02,3.32),black)
@@ -100,15 +102,22 @@ def hamster():
             u=bone(upper+key,'Hips' if hind else 'Chest',pt(7.55,-.8,8 if hind else -5.7))
             l=bone(lower+key,u,pt(8,-6.1,6 if hind else -4.4))
             f=bone(foot+key,l,pt(7.4,-11.1,8 if hind else -9))
+            toes=bone(('HindDigits' if hind else 'Digits')+key,f,pt(7.4,-11.1,5.7 if hind else -11))
             detail(u,'Haunch' if hind else 'Sleeve',(0,-2.55,0),
-                   (8.9,12,11.9) if hind else (5.86,9.5,6.3),coat if hind else amber)
-            detail(l,'Sock',(0,-2.86,0),(5.9 if hind else 5.2,9.2,5.7),cream)
+                   (8.75,11.8,10.3) if hind else (5.9,10.2,6.5),coat if hind else amber)
+            detail(u,'Knee' if hind else 'Elbow',(0,-6.25,0),
+                   (7.35,6.3,7.7) if hind else (5.65,5.55,5.7),biscuit)
+            detail(l,'Sock',(0,-2.86,0),(5.6 if hind else 4.95,8.5,5.3),cream)
+            detail(l,'Hock' if hind else 'Wrist',(0,-5.88,.24),(4.15,4.4,4.45),'FFDBB2')
             detail(f,'Palm',(0,0,-.64),(5.4 if hind else 4.96,3.36,6.2 if hind else 5.23),pink)
             detail(f,'Pad',(0,-1.42,-.6),(3.5,.72,3.1),sole)
             for j in (-1,0,1):
-                detail(f,'Toe',(1.42*j,-.27,-(3.02 if hind else 2.5)+abs(j)*.32),(1.8,2.04,2.56),'FFB8A1')
+                detail(toes,'Toe',(1.47*j,-.27,-1.04+abs(j)*.32),(1.76,1.97,2.74),'FFB8A1',
+                       yaw(-.12*j))
+                detail(toes,'Nail',(1.56*j,-.47,-2.16+abs(j)*.32),(.86,.95,1.19),'FFE7CD',
+                       yaw(-.12*j)@tilt(-.35))
     prop(model.find('Properties'),'Ref','PrimaryPart',parts['Root'][0].get('referent'))
-    assert len(parts)==23
+    assert len(parts)==29
     return model
 
 

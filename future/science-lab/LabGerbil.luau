@@ -8,8 +8,8 @@ Lines.ways.labGerbil={"{v} got snatched by the class gerbil"}
 local Pet={}
 local V,CF,Y=Vector3.new,CFrame.new,Vector3.yAxis
 local clamp=math.clamp
-local REACT,END,RELEASE,RECOVER=.46,.61,.97,1.32
-local TRIGGER,REACH,GRIP=48,27,13
+local REACT,END,RELEASE,RECOVER=.39,.54,.92,1.27
+local TRIGGER,REACH,GRIP=52,27,13
 local arena,network,active,ray
 local function smooth(t)
     t=clamp(t,0,1)
@@ -20,6 +20,7 @@ local function vec(a) return V(a[1],a[2],a[3]) end
 local function sync()
     local epoch=arena:GetAttribute("LabStart") or 0
     if not active or active.epoch~=epoch then
+        if Run:IsServer() and arena:GetAttribute("GerbilMood") then arena:SetAttribute("GerbilMood",nil) end
         active={epoch=epoch,plan=Route.plan(network,epoch)}
     end
     return active
@@ -36,8 +37,10 @@ function Pet.aim(center,pos,velocity,tube)
     local delta=pos-center
     if delta.Magnitude>TRIGGER then return end
     if velocity.Magnitude>1 then
-        local v=velocity.Unit
-        delta+=v*clamp(-delta:Dot(v),0,32)
+        -- Meet cruising planes at closure. Cap anticipation so a fast pass
+        -- can outrun the paws and a turn can still beat the committed guess.
+        if delta:Dot(velocity)>0 and delta.Magnitude>GRIP then return end
+        delta+=velocity.Unit*math.min(39,velocity.Magnitude*REACT)
     end
     if tube then
         delta=V(delta.X,math.max(-3,delta.Y),delta.Z)
@@ -111,6 +114,80 @@ function Pet.step(flight,p,dt,state,inTube,now)
     return false
 end
 
+local function gesture(motion,t)
+    local age=motion and t-motion.at or math.huge
+    if age<0 or age>=RECOVER then return end
+    local origin,goal=vec(motion.origin),vec(motion.goal)
+    local target=motion.caught and vec(motion.caught) or goal
+    local v=goal-origin
+    local dir=V(v.X,0,v.Z)
+    if dir.Magnitude<.1 then dir=Vector3.xAxis end
+    local face=CFrame.lookAt(origin,origin+dir.Unit)
+    local reach=smooth((age-.17)/(REACT-.17))
+    local press=smooth((age-(motion.closed or REACT+.05))/.22)
+    local h=target.Y-origin.Y
+    local spring=motion.tube and 0 or 2.6*math.sin(math.pi*clamp((age-.17)/.6,0,1))
+    local rise=motion.tube and .29 or .76
+    local length=(target-origin):Dot(dir.Unit)
+    local extend=clamp(length-14,-9,13)
+    local tilt=clamp(math.atan2(h,15)+.46,.12,1.18)
+    local lean=face*CF(0,1,1)*CFrame.Angles(rise,0,0)
+    local lunge=face*CF(0,clamp(h-6+spring,0,17),-extend)*CFrame.Angles(tilt,0,0)
+    return {frame=lean:Lerp(lunge,reach),flat=face.Rotation,target=target,grip=press,
+        weight=smooth(age/.17)*(1-smooth((age-RELEASE)/(RECOVER-RELEASE))),
+        reach=reach,pitch=-.63*rise*(1-reach)-.72*tilt*reach}
+end
+
+-- Cosmetic only. Test the part of a paper shot's path visible before its
+-- first impact. The cage has a clear plane barrier across the wire gaps.
+function Pet.react(a,d,r,now,obstacle,planeFraction)
+    if not network or a.Y>260+d.Magnitude or d.Magnitude<.001 then return false end
+    local data=sync()
+    local t=now-data.epoch
+    if data.epoch==0 or t<0 then return false end
+    if data.sampleAt~=now then
+        local cf,s=position(data,t)
+        local swat=gesture(data.move,t)
+        if swat then cf=cf:Lerp(swat.frame,swat.weight) end
+        data.sampleAt=now
+        data.face=cf:PointToWorldSpace(V(0,4,-11))
+        data.back=cf:PointToWorldSpace(V(0,0,4))
+        data.rest=s.mode=="Rest"
+    end
+    local part=obstacle and obstacle.Instance
+    local cage=data.rest and part and part.Name=="Wall" and part.Parent==arena:FindFirstChild("Habitat") and not planeFraction
+    if (a-data.back).Magnitude>d.Magnitude+(cage and 190 or 32)+r then return false end
+    local cap=math.min(planeFraction or 1,1)
+    if obstacle then
+        if cage then
+            -- A knock on the invisible wall may startle the pet behind it.
+            -- No gameplay impact can travel through that wall.
+            cap=(obstacle.Distance+158)/d.Magnitude
+            local start=obstacle.Position+d.Unit*2
+            local block=workspace:Raycast(start,d.Unit*156,ray)
+            if block then cap=(obstacle.Distance+2+block.Distance)/d.Magnitude end
+        else
+            cap=math.min(cap,obstacle.Distance/d.Magnitude)
+        end
+    end
+    local function near(c,radius)
+        local along=clamp((c-a):Dot(d)/d:Dot(d),0,cap)
+        return (a+d*along-c).Magnitude<=radius+r
+    end
+    if not near(data.face,10.6) and not near(data.back,10.4) then return false end
+    local since=t-(data.lastHit or -10)
+    data.lastHit=t
+    if since>2.6 then data.count=0 end
+    data.count=math.min(3,(data.count or 0)+1)
+    if t>=(data.nextFlinch or 0) or (data.count>=2 and not data.angry) then
+        data.angry=data.count>=2
+        data.nextFlinch=t+(data.angry and 1.14 or .65)
+        data.side=-(data.side or 1)
+        arena:SetAttribute("GerbilMood",V(t,data.count,data.side))
+    end
+    return true
+end
+
 local function animate()
     local moveBody=require(script.Parent.LabMotion).new(script.Parent:WaitForChild("LabHamster"))
     local function receive()
@@ -126,32 +203,8 @@ local function animate()
         local state=sync()
         local now=workspace:GetServerTimeNow()
         local t=state.epoch>0 and now-state.epoch or 0
-        local pose,seg,travel=position(state,t)
-        local motion=state.move
-        local age=motion and t-motion.at or math.huge
-        local swat
-        if age>=0 and age<RECOVER then
-            local origin,goal=vec(motion.origin),vec(motion.goal)
-            local target=motion.caught and vec(motion.caught) or goal
-            local v=goal-origin
-            local dir=V(v.X,0,v.Z)
-            if dir.Magnitude<.1 then dir=Vector3.xAxis end
-            local face=CFrame.lookAt(origin,origin+dir.Unit)
-            local reach=smooth((age-.24)/(REACT-.24))
-            local press=smooth((age-(motion.closed or .51))/.22)
-            local h=target.Y-origin.Y
-            local spring=motion.tube and 0 or 3.2*math.sin(math.pi*clamp((age-.24)/.64,0,1))
-            local rise=motion.tube and .29 or 1.10
-            local length=(target-origin):Dot(dir.Unit)
-            local extend=clamp(length-14,-12,13)
-            local tilt=clamp(math.atan2(h,15)+.46,.12,1.28)
-            local lean=face*CF(0,1,2)*CFrame.Angles(rise,0,0)
-            local lunge=face*CF(0,clamp(h-6+spring,0,17),-extend)*CFrame.Angles(tilt,0,0)
-            swat={frame=lean:Lerp(lunge,reach),flat=face.Rotation,target=target,grip=press,
-                weight=smooth(age/.24)*(1-smooth((age-RELEASE)/(RECOVER-RELEASE))),
-                reach=reach,pitch=-.63*rise*(1-reach)-.72*tilt*reach}
-        end
-        moveBody(pose,now,seg,travel,t,swat)
+        local pose,seg,travel,_,rail=position(state,t)
+        moveBody(pose,now,seg,travel,t,gesture(state.move,t),rail,arena:GetAttribute("GerbilMood"))
     end)
 end
 function Pet.start(room)

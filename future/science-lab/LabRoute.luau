@@ -175,16 +175,19 @@ function Route.pose(net,plan,time,pause)
         local entering=s.mode=="Dive"
         return doorstep(s.leg,entering,entering and t/length or 1-t/length),s,t*37
     elseif s.mode=="Watch" then
-        local pos=net.ports[s.index].p+Y*(5.5+.43*math.sin(3*t))
-        local clock=clamp(t,.8,length-.8)
-        local yaw=math.atan2(pos.X,pos.Z)+.12*math.sin(clock*.8+s.seed)
-        local watch=CF(pos)*CFrame.Angles(0,yaw,0)*CF(0,0,-6.8)*CFrame.Angles(.88+.04*math.sin(2*clock),0,0)
-        if t<.8 then return Route.walk(s.leg,s.leg.length):Lerp(watch,smooth(t/.8)),s,0 end
-        if length-t<.8 then
+        -- Settle astride the far side, facing across the opening. Keep a fixed
+        -- rail frame so breathing and head turns cannot drag the toes sideways.
+        local pos=net.ports[s.index].p
+        local yaw=math.atan2(pos.X,pos.Z)+.18*math.sin(s.seed)
+        local rail=CF(pos)*CFrame.Angles(0,yaw,0)
+        local watch=rail*CF(0,13.75,23.2)*CFrame.Angles(.45,0,0)
+        if t<.8 or length-t<.8 then
             local out=net.paths[s.index][6]
-            return watch:Lerp(Route.walk(out,0),smooth(1-(length-t)/.8)),s,0
+            local shaft=t<.8 and Route.walk(s.leg,s.leg.length) or Route.walk(out,0)
+            local u=smooth(math.min(t,length-t)/.8)
+            return shaft:Lerp(watch,u)+Y*(9*math.sin(math.pi*u)),s,0,nil,rail
         end
-        return watch,s,0
+        return watch,s,0,nil,rail
     end
     if pause and pause.start==s.start and time>=pause.at then
         t=pause.elapsed+math.max(0,time-pause.resume)*(length-pause.elapsed)/(s.finish-pause.resume)

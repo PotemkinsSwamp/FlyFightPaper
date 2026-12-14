@@ -1,13 +1,13 @@
 # Science lab FlightTest only
 
-## Since Alan last checked (2026-12-13)
-- The [articulated class hamster](../docs/playtests/2026-12-13-class-pet.md) runs the tubes and can grab slow planes. Rebuilt the standalone lab. Saved the combined local Update 1 lab. No beta changes.
+## Since Alan last checked (2026-12-14)
+- The [articulated class hamster](../docs/playtests/2026-12-13-class-pet.md) grips the rim, anticipates passing planes and gets angry at paper hits. The failed table shortcut is gone. Rebuilt the standalone lab. Saved the combined local Update 1 lab. No beta changes.
 - Room 14 has new classroom displays and desk kits, a planted conservatory and a repaired Star Lab gallery. Saved only the local lab.
 - The green beaker traded places with the magnet. Watch for rising liquid and a pale foam cap just before each burst.
 - The [two liquid bursts and denser eruptions](../future/science-lab/README.md) are in Play. The [checks](../docs/playtests/2026-12-12-room-14.md) covered damage, Lift, launch count and solo performance. No full match result.
 
 ## Waiting on Alan
-- Watch the pet leave the cage after 30 seconds. Try a fast pass over its paws and compare it with braking there. Check the grab timing and movement.
+- Use normal Launch. Try pelting the hamster near its wheel before it leaves at 30 seconds. Check the rim pose and try a straight pass versus a turn or boost.
 - Fly through a green or blue gush above the glass. Try a low pass near the crater during one of the two eruptions. Check the Star Lab deck while banking.
 
 ## Decisions to review

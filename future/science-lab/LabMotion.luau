@@ -19,13 +19,13 @@ local function limb(bones,side,hind,start,goal,plane,rot)
     local u,l,f="Arm","Forearm","Paw"
     if hind then u,l,f="Thigh","Shin","Foot" end
     local v=goal-start
-    local d=clamp(v.Magnitude,.75,13.55)
+    local d=clamp(v.Magnitude,.75,14.8)
     local axis=v.Magnitude>.01 and v.Unit or -Y
     local pole=plane:VectorToWorldSpace(V(side*.48,.08,hind and -1 or 1))
     local bend=pole-pole:Dot(axis)*axis
     if bend.Magnitude<.01 then bend=plane.RightVector end
     local half=(d*.5)
-    local joint=start+axis*half+bend.Unit*math.sqrt(math.max(.1,6.85^2-half^2))
+    local joint=start+axis*half+bend.Unit*math.sqrt(math.max(.1,7.45^2-half^2))
     local endPos=start+axis*d
     bones[u..key]=aimDown(start,joint,plane.RightVector)
     bones[l..key]=aimDown(joint,endPos,plane.RightVector)
@@ -59,11 +59,11 @@ function Motion.new(template)
     -- Only the neck follows a passing plane. Do not rotate the whole body on the rim.
     local tracking,vertical,interest,lastScan,lastFrame=0,0,nil,0,0
     local wasClosed=false
-    local function pose(cf,now,seg,distance,clock,swat)
+    local function pose(cf,now,seg,distance,clock,swat,rail,mood)
         local age=clock-seg.start
         local edge=math.min(age,seg.finish-clock)
         local walk=seg.mode=="Crawl" and ease(edge/.8) or (seg.mode=="Dive" or seg.mode=="Return") and ease(edge/.3) or 0
-        local peek=seg.mode=="Watch" and ease(edge/.72) or 0
+        local peek=rail and ease((edge-.34)/.46) or 0
         local curl=seg.mode=="Rest" and ease(edge/.85) or 0
         local focus=swat and swat.weight or 0
         local reach=swat and swat.reach or 0
@@ -75,7 +75,12 @@ function Motion.new(template)
         local sniff=sin(2.32*now)
         local swivel=.66*sin(.85*now)+.18*sin(now*1.77)
         local stem=cf
-        local pitchAdjust=-.69*peek
+        local pitchAdjust=-.38*peek
+        -- A short, bounded flinch. Automatic fire never restarts it each frame.
+        local ageHit=mood and clock-mood.X or 9
+        local mad=ease(ageHit/.09)*(1-ease((ageHit-.84)/.54))
+        local shake=mad*sin(28*ageHit)*(1-ease((ageHit-.24)/.38))*(1-focus)
+        local tantrum=mad*(mood and mood.Y>=2 and 1 or 0)*(1-focus)*math.max(peek,curl)
         local look=swivel*(peek+.61*curl)
         local nod=.072*sin(3.7*now)-.26*curl*ease((sin(now*.99)-.47)/.42)
         local dt=clamp(now-lastFrame,0,.1)
@@ -95,7 +100,7 @@ function Motion.new(template)
         end
         local targetYaw,targetPitch=0,0
         if peek>0 and interest and interest.Parent then
-            local diff=interest.Position-cf.Position
+            local diff=interest.Position+interest.AssemblyLinearVelocity*.14-cf.Position
             local forward=V(cf.LookVector.X,0,cf.LookVector.Z).Unit
             targetYaw=clamp(math.atan2(-diff:Dot(cf.RightVector),diff:Dot(forward)),-1,1)-look
             targetPitch=clamp(math.atan2(diff.Y-10,math.max(4,diff.Magnitude)),-.32,.48)
@@ -109,6 +114,8 @@ function Motion.new(template)
             look*=1-focus
             pitchAdjust+=(swat.pitch-pitchAdjust)*focus
         end
+        look+=.49*shake
+        nod+=mad*(-.17+.073*sin(22*ageHit))
         b.Root=stem
         b.Hips=stem*CF(0,air*1.48,6)*angles(-.12*walk*cos(stride),.07*walk*sin(stride),0)
         b.Chest=stem*CF(0,.31*sniff+1.28*walk*(.5+.5*sin(stride+.72)),0)
@@ -117,34 +124,46 @@ function Motion.new(template)
             *angles(0,look,.09*sin(now*1.37)*(peek+curl))
         b.Tail=b.Hips*CF(0,0,10.4)*angles(.17*sin(now*5),.42*sin(now*8.7),0)
         b.Snout=b.Head*CF(0,-1+.12*sin(16*now),-11.45-.14*sin(now*17))
-        b.Jaw=b.Head*CF(0,-3.3-.26*(1+sin(7.2*now))-.62*focus,-10)
+        b.Jaw=b.Head*CF(0,-3.3-.26*(1+sin(7.2*now))-.62*focus+.85*mad,-10+.87*mad)
         for _,s in {-1,1} do
             local key=s<0 and "L" or "R"
             local flick=ease((sin(4.3*now+s)-.65)*3)*.33
-            b["Ear"..key]=b.Head*CF(s*8.2,6.1,-1.2)*angles(flick-.38*focus,-s*.24,-s*(.14+.09*sniff))
+            b["Ear"..key]=b.Head*CF(s*8.2,6.1,-1.2)*angles(flick-.38*focus-.69*mad,-s*.24,-s*(.14+.09*sniff+.32*mad))
+            b["Brow"..key]=b.Head*CF(s*5.35,4.16-1.69*mad,-9-2.91*mad)*angles(0,0,s*(.09+.4*mad))
             b["Eye"..key]=b.Head*CF(s*5.47,1.2,-10.23)
             local stagger=s<0 and 0 or .16
             local delta,flex=step(cycle+stagger+.45,walk)
             local foot=stem:PointToWorldSpace(V(s*7,-11.1,8)+delta)
-            if swat and peek>.5 then
-                -- Kick downward during the spring off the lip, tuck on the way back.
-                foot=foot:Lerp(stem.Position+swat.flat:VectorToWorldSpace(V(s*7,-17-2*reach,2-4*grip)),focus)
+            local sole=stem.Rotation*angles(flex,0,0)
+            if rail then
+                local pin=peek*(1-focus*ease(reach*1.6))
+                foot=foot:Lerp(rail:PointToWorldSpace(V(s*8.75,5.27,28.25)),pin)
+                sole=sole:Lerp(rail.Rotation*angles(0,.27*s,0),pin)
             end
             local haunch=b.Hips:PointToWorldSpace(V(s*7.55,-.8,2))
-            limb(b,s,true,haunch,foot,stem,stem.Rotation*angles(flex,0,0))
+            limb(b,s,true,haunch,foot,stem,sole)
+            b["HindDigits"..key]=b["Foot"..key]*CF(0,0,-2.3)*angles(-.82*peek*(1-focus)-.33*flex,0,0)
             local stepAt,bend=step(cycle+stagger,walk)
-            local shoulder=b.Chest:PointToWorldSpace(V(s*7.55,-.8,-5.7))
+            local seated=peek*(1-focus)
+            local shoulder=b.Chest:PointToWorldSpace(V(s*(7.55+seated),-.8-1.65*seated,-5.7+1.3*seated))
             local front=stem:PointToWorldSpace(V(s*7,-11.1,-9)+stepAt)
             local paw=stem.Rotation*angles(bend,0,0)
-            if peek>0 then
-                local brace=CF(cf.Position)*angles(0,math.atan2(-cf.LookVector.X,-cf.LookVector.Z),0)
-                front=front:Lerp(brace:PointToWorldSpace(V(s*7,-3.0,-21)),peek)
-                paw=paw:Lerp(brace.Rotation,peek)
+            if rail then
+                front=front:Lerp(rail:PointToWorldSpace(V(s*14.65,5.27,25.82)),peek)
+                paw=paw:Lerp(rail.Rotation*angles(0,s*.52,0),peek)
             end
             if curl>0 then
                 local groom=ease((sin(now*.99)-.46)/.36)*curl
                 front=front:Lerp(b.Head:PointToWorldSpace(V(s*2.35,-6.15+.6*sin(now*13),-10)),groom)
                 paw=paw:Lerp(stem.Rotation*angles(.85,0,0),groom)
+            end
+            if tantrum>0 then
+                -- Mock swipes are only a gesture, with no catch or damage.
+                local lead=mood.Z==s and 0 or .28
+                local phase=clamp((ageHit-.22-lead)/.55,0,1)
+                local wave=math.sin(math.pi*phase)^2*tantrum
+                front=front:Lerp(b.Chest:PointToWorldSpace(V(s*(18-9*phase),-5+4*cos(math.pi*phase),-19)),wave)
+                paw=paw:Lerp(b.Chest.Rotation*angles(.8,-s*.4,s),wave)
             end
             if swat then
                 local open=stem:PointToWorldSpace(V(9*s,-7,-13))
@@ -153,18 +172,19 @@ function Motion.new(template)
                 paw=paw:Lerp(swat.flat*angles(.61,.27*s,-s*1.16),focus)
             end
             limb(b,s,false,shoulder,front,stem,paw)
+            b["Digits"..key]=b["Paw"..key]*CF(0,0,-2)*angles(-.87*peek*(1-focus)-grip*focus-.28*bend,0,0)
         end
         local phase=(now+math.sin(now*.91)*.5)%3.16
         local closed=phase<.14
-        if closed or wasClosed then
-            local scale=1-.94*math.sin(math.min(1,phase/.14)*math.pi)
+        if closed or wasClosed or mad>0 then
+            local scale=(1-.94*math.sin(math.min(1,phase/.14)*math.pi))*(1-.25*mad)
             for _,v in eyes do
                 local a=v[4].Position
                 v[1].Size=v[2]*V(1,scale,1)
                 v[3].C0=CF(a.X,a.Y*scale,a.Z)
             end
         end
-        wasClosed=closed
+        wasClosed=closed or mad>0
         root.CFrame=stem
         for name,v in joints do
             v.joint.Transform=v.base*b[v.parent]:ToObjectSpace(b[name])
