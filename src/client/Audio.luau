@@ -484,7 +484,9 @@ function Audio.start(getPlane)
   local playing=Players.LocalPlayer:GetAttribute("InMatch")==true -- (the match's start and end jingles are the match's)
   if s.phase~=lastPhase then if playing and s.phase=="ACTIVE" then Audio.play("start") elseif playing and s.phase=="RESULTS" then Audio.play("finish") end;lastPhase=s.phase end
  end)
- local function combat(events)
+ -- replay: the Director's recorded or staged messages (Studio). While it replays, the live match is not heard.
+ local function combat(events,replay)
+  if not replay and Root:GetAttribute("DevReplaying") then return end
   for _,event in ipairs(events) do
    -- Own shots already played on the click frame (except erasers, which wait for the server).
    local own=event.owner==tostring(Players.LocalPlayer.UserId) and event.weapon~="eraser"
@@ -496,8 +498,9 @@ function Audio.start(getPlane)
    end
   end
  end
- Root:WaitForChild("CombatEvents").OnClientEvent:Connect(combat)
- Root:WaitForChild("CombatCosmetics").OnClientEvent:Connect(combat)
+ Audio.replay=function(events) combat(events,true) end
+ Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events) combat(events) end)
+ Root:WaitForChild("CombatCosmetics").OnClientEvent:Connect(function(events) combat(events) end)
  -- Being shot at: a soft paper tear when a shot passes close or hits you (Alan's note 13); at most one at a time,
  -- so a long scrape or a stream of pellets doesn't stack them.
  local tearAt=0

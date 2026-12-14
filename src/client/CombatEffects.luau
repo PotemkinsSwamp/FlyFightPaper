@@ -288,7 +288,7 @@ function Effects.start(getPlane)
    else notify(event) end
   end
  end
- Effects.replay=function(events) receive(events,true) end
+ Effects.replay=function(events) receive(events,true);if Audio.replay then Audio.replay(events) end end
  Root:WaitForChild("CombatEvents").OnClientEvent:Connect(receive)
  Root:WaitForChild("CombatCosmetics").OnClientEvent:Connect(receive)
  local nearMissAt=0

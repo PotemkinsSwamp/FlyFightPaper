@@ -25,7 +25,13 @@ waiting on Alan's verdict. Team rush (red against blue) is next after it.
 - Furball: how it is staged and what went wrong on the way is on the [Director](../systems/director.md) page
   ("Longer fights with several planes").
 
-## Still open
+## Alan's verdict on Reversal and Furball (same day)
 
-- The staged fights are nearly silent (see the Director page). Alan adds music himself, but a clip with no gun or
-  kill sounds is his call.
+"Pretty good." Two rulings:
+- **Both formats.** The clips were tall (phone). Videos on Roblox are landscape, so every clip is cut both ways.
+- **Weapon sounds stay in.** With the real weapon sounds on the clip he can mute or fade them and put music and
+  effects on top; without them they would have to be made again by hand, which is much harder.
+
+Done the same day: the films now carry the game's gun and kill sounds (they were close to silent because the
+filming tool skipped the sound step, not because of the game), and Street Fight, Reversal and Furball are each cut
+tall and landscape. How: [Director](../systems/director.md), "Tall and landscape".

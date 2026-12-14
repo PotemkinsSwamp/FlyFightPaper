@@ -160,8 +160,10 @@ distance, plain paper planes, each short in three looks.
   frames; the pencil is 0.9 studs wide). The filming script draws them bigger, on film only: pellets three times,
   their tracer four times as wide and nearly solid, the pencil four times. Tell Alan whenever a clip does this.
 - The pencil is fired from about 85 studs back: nearer, its flight is under six frames.
-- **Another plane's gun has no sound of its own in the game**: its shots are heard only as they pass the listener
-  (the camera). A chase filmed from behind the shooter is close to silent, and so is a kill 140 studs away.
+- **Guns and kills are heard in a film** (fixed 2026-12-14; before that every staged fight was close to silent and
+  this page wrongly blamed the game). The game plays another plane's gun within 250 studs of the camera and a kill
+  within 450, from the match's messages; the replay drew those messages but never handed them to the sound code.
+  Now `CombatEffects.replay` also calls `Audio.replay`, and while a film runs the live match under it is not heard.
 - A skinned plane can fail to draw for seconds in one take and be fine in the next: count the frames in which the
   lead's model is missing while filming, and look at the middle of every take, not only its ends.
 - Probe for a clear stretch before staging a kill (rays in sixteen directions from the spot): due east along
@@ -204,14 +206,29 @@ desks), with two more pairs crossing its nose, one chasing the other with its gu
   script moves every child of `workspace.Trails` far below the room in the take's first half second.
 - **Pellets fired past the camera** fill the lens at film size: a hunter behind the camera misses to the side away
   from it.
-- **Studio's capture keeps only its last 30 seconds.** A take over about 25 s loses its first frame in the sound
-  recording, and `cut_short.py` then lines the sound up on the first hard cut instead. Give the start by hand:
-  `--sound-start T` (`A0=T` for `finish2.sh`), T = a hard cut's time in the sound recording minus its time in the
-  short. Start the take at once after starting the capture, and stop the capture right after it ends.
-- **A staged fight is nearly silent** (measured on every capture of 2026-12-14: -50 dB and lower, long stretches of
-  nothing). Shots and kills written by the stage do not go through the game's own sound paths: another plane's gun
-  has no sound, and a staged fold plays no kill sound. Open with Alan: add those sounds for films, or leave the clips
-  to his music.
+- **Studio's capture stops by itself at 30 seconds.** A take over about 22 s does not fit if the film starts a tool
+  call after the capture (about 6 s late). Start the film first with a delay (`task.delay(2.5, ...)` in one call),
+  start the capture in the same batch, wait 29 s, stop. If the sound's start still cannot be found, give it by hand:
+  `--sound-start T` (`A0=T` for `finish2.sh`).
+- **The chalk eraser can fog a take.** The live match runs under the film; when its chalk cloud goes off where the
+  camera flies, the room turns white. The filming script sets `CloudUntil` to 0 on its own copy of
+  `workspace.Arena.ChalkEraser` before and during the take.
+- **Skins not drawn:** a take filmed right after its plan is staged can show no planes at all. Run the whole plan
+  once, cut, then film.
+
+### Tall and landscape (Alan, 2026-12-14: Roblox shows videos in landscape)
+Every short is cut both ways: tall (1080x1920, phones) and landscape (1920x1080). Same flying, same sound recording,
+two picture takes: `filmFile(name, true)` films tall (camera on its side), `filmFile(name, false)` landscape, cut with
+`cut_short.py --wide` (`WIDE=1` for `finish2.sh`). The landscape take has its own camera settings, made by the plan
+library when a plan is written with `WIDE=1` (the plan is saved as `name-wide`):
+- With the tall frame's lens a landscape picture shows the planes at half the size. The lens closes in: to 0.75 for
+  a camera within 50 studs of its plane, to 0.58 for a far or still one.
+- A camera behind a plane rides lower (0.6 of its height; 0.4 when it is under 30 studs behind, or the near plane
+  drops out of the bottom) and 1.4 times further to the side, where a wide picture has its room.
+- A shot can name its own height (`wup`): the last shot, flying at the kid at the desk, sits higher (1.2), or the
+  plane covers his face.
+- The dry run (`scout`) measures the tall frame only: judge a landscape take on a filmed sheet.
+- Record the sound in a landscape take (camera upright), so left and right are right.
 
 ## Code
 | File | What it does |
