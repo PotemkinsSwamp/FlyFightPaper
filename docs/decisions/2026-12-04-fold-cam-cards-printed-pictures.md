@@ -70,5 +70,9 @@ pictures and photographs of the game cost a lot of work for nothing the player n
 - **Looking at a buy keeps the fold cam (Alan 2026-12-13):** "if you pull up the Roblox one, you have to wait to click
   the buy", so while the mouse is on a button, or the buy note or Roblox's box is up, the fold cam stays, until "a
   couple seconds after we think their interest is over" (2 s; at most 60 s past the usual wait, a safety cap of mine).
+- **The sticker's words rotate (Alan 2026-12-13):** "Folded by this!" is "obvious ... not punchy ... doesn't garner a
+  buying moment". His pick of three: **Want it? / Payback time! / Check it out!**, each slapped on with a wobble about
+  every 1.5 s, the knock only on the first slap. Taste, not research; the weapon card's seen-to-tapped share tells.
+  Not built yet.
 - **The desk fold card is out (Alan 2026-12-13):** "we're not doing that anymore"; its code and dev button are deleted
   so it can never show by accident. A fold with no fold cam shows no card.
