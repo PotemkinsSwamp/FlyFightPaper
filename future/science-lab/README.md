@@ -4,10 +4,10 @@ This is a future map, outside all live projects. The [approved sketch](../../.pl
 
 ## Rebuild
 
-Use a directory named science-lab containing the isolated FlyFightPaper checkout and a sibling FlightTest folder. Keep the unedited December 10 FlightTest.rbxlx in FlightTest. Close only the generated test, then run `python -B future/science-lab/build.py` from the checkout with Python and NumPy. The build checks all routes before exporting.
+Use a directory named science-lab containing the isolated FlyFightPaper checkout and a sibling FlightTest folder. Keep the unedited December 10 FlightTest.rbxlx in FlightTest. Close only the generated test, then run `python -B future/science-lab/build.py` from the checkout with Python, NumPy, Pillow and Node 24 or newer with zlib.zstdCompressSync. The build checks all routes before exporting.
 
 - Open FlightTest/ScienceLab-FlightTest.rbxlx in Studio. Keep Rojo disconnected. This is a solo local preview with sound muted and bots off. It omits unbaked cosmetic swatches so the editor doesn't try to create thousands of texture packs. The original test remains intact.
-- FlightTest/ScienceLab/Arena.rbxmx is the separate script-free map asset. Keep it with map.json, LabFog.luau, LabEvents.luau, LabGerbil.luau, LabRoute.luau, LabMotion.luau and LabHamster.rbxmx. The build adds the shared modules and articulated pet to the disposable test only. The server calls its step from FlightService and the client starts its watch after Camera.start. The generated RoundRuntime sets the LabStart attribute on Arena at the start of each round and clears it at the finish. Airway data comes from the tube geometry under Arena/Dry ice. That future work needs a map loader, desk and game settings, performance checks and Alan's approval. Importing the model alone would leave the old train collisions and pickup locations in effect.
+- FlightTest/ScienceLab/Arena.rbxmx is the separate script-free map asset. Keep it with map.json, LabFog.luau, LabEvents.luau, LabGerbil.luau, LabRoute.luau, LabMotion.luau, LabPrints.luau, stationery.png and LabHamster.rbxmx. The build adds the shared modules and articulated pet to the disposable test only. The server calls its step from FlightService and the client starts its watch after Camera.start. The generated RoundRuntime sets the LabStart attribute on Arena at the start of each round and clears it at the finish. Airway data comes from the tube geometry under Arena/Dry ice. That future work needs a map loader, desk and game settings, performance checks and Alan's approval. Importing the model alone would leave the old train collisions and pickup locations in effect.
 - The archive does not need Tripo or Blender to run. All new geometry uses Roblox parts. Hangars, runway pieces, school chairs and fans are reused from the test.
 
 ## Current room
@@ -21,6 +21,14 @@ The bottom 138 studs hold dry ice. Open fog allows one second without damage, th
 Four extra project benches straddle the pipes on steel legs. The [measured concept drawings](concepts/index.html) set the scale of the observatory, sunflower conservatory, waterworks and radio. Each has a separate native part builder in the lab directory. The first two face inward from the windows, the others from the fair display. Room 14 reuses the first map's door behind an editable plaque. It remains scenery. The ceiling displays use suspended models with overhead anchors. Desk kits stay clear of sinks, hangars and runways. The observatory deck has one exposed face per side. The wall displays use six squares from prints/posters.png on one shared texture.
 
 The flat slate, periodic table and mist use the Roblox images in layout.py. The originals are in prints. The generated chart had incorrect cells. Its illustrated header sits above the 118 elements in chart.html, printed to chart.png. To change a print later, update its source and the corresponding image ID.
+
+## Classroom artwork
+
+Room 14 follows the [decoration decision](../../docs/decisions/2026-12-14-lab-decor.md). The local FlightTest/Room14-Decor directory has the concept gallery and the Play comparisons. The [playtest](../../docs/playtests/2026-12-14-lab-decor.md) describes the checks.
+
+The 1020-square prints/stationery.png has five columns of 204-pixel tiles. These are the first eighteen elements in order, five butterflies, a paper plane and a gold star. The editable source is prints/stationery.cjs. To redraw, use Node with @resvg/resvg-js and the Windows Comic Sans bold font. Only changes to the drawings require that step.
+
+The builder packs the sheet as compressed data under LabPrints. LabEvents starts it locally. One shared EditableImage feeds the SurfaceGui cutouts, even on streaming back in. Detailed artwork appears in Play. In Edit the elements have fallback letters. Before release, use a normal approved image asset instead of shipping the test packing and check mobile memory.
 
 ## Class hamster
 

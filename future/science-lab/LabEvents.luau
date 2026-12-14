@@ -584,6 +584,7 @@ function Events.start()
         local airways=arena:WaitForChild("Dry ice"):WaitForChild("Airways")
         mistLevel=game:GetService("HttpService"):JSONDecode(airways.Value).top
     end
+    if client then task.spawn(require(script.Parent.LabPrints)) end
     task.spawn(cradle,arena)
     task.spawn(Pet.start,arena)
     local pool=arena:WaitForChild("Volcano"):WaitForChild("Lava pool")

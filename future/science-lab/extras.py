@@ -4,6 +4,7 @@ import numpy as np
 from layout import LIFT_LIGHTS, RISE, POSTER
 from graphics import decal
 from parts import V, yaw
+from classroom import oval
 from north import Project, pitch, roll, SHINE, INK, TAPE, GLAZE, FIRE
 from south import trio, funnel, battery
 
@@ -209,7 +210,14 @@ def dna(m):
             p.bar('Base pair',mid+.11*(pt-mid),mid+.52*(pt-mid),5.36,pigment,round=True)
         prev=pair
     p.disc('Connector',0,200,0,3.41,4.1,STEEL,metal=True)
-    p.disc('Thread',0,204,0,.83,76,SLATE)
+    p.disc('Thread',0,204,0,1.22,76,SLATE)
+    p.disc('Anchor plate',0,276,0,10,4,STEEL,metal=True)
+    for y,h in [(-21,0),(196,180)]:
+        p.disc('Beech hub',0,y,0,14,6,'E8AC61')
+        p.disc('Brass lip',0,y+4,0,14.5,2,BRASS)
+        for s in (-1,1):
+            a=0 if h else 15*.7
+            p.bar('Hub support',(0,y+3,0),(30*s*cos(a),h,30*s*sin(a)),2.7,BRASS,round=True)
 
 
 def cradle(m):
@@ -220,6 +228,10 @@ def cradle(m):
         for a in (-1,1):
             p.disc('Hanger',s*150,236,a*40,2,16,STEEL,metal=True)
             p.disc('Bolt',s*150,249,a*40,5,3,SLATE,metal=True)
+            p.draw('Ceiling bracket',(s*150,250,a*40),(28,4,23),STEEL,metal=True)
+            for k in (-1,1):
+                p.disc('Bolt head',s*150+k*10,246,a*40,2.4,2,SLATE,metal=True)
+            p.ball('Cap nut',(s*190,233,a*40),5,BRASS,metal=True)
     for i,(col,light,dark) in enumerate([
         ('E2A948','FFD87D','BE7941'),('247CCC','62BC6B','397B51'),('D94E35','E78454','AB4231'),
         ('C48857','ECC995','9C6545'),('8757B7','AC86D9','5E4088')]):
@@ -228,7 +240,7 @@ def cradle(m):
         p.ball('Planet',(x,0,0),30,col,solid=True)
         for s in (-1,1):
             p.bar('Wire',(x,26,4.49*s),(x,232,40*s),1.84,RUBBER,round=True)
-            p.bar('Collar',(x-4,233,40*s),(x+4,233,40*s),9,CHROME,round=True,metal=True)
+            p.bar('Collar',(x-4,233,40*s),(x+4,233,40*s),11,BRASS,round=True,metal=True)
         p.disc('Eyelet',x,27.8,0,5.87,3.1,SLATE)
         if i in (0,3,4):
             for j,h in enumerate((-13,-6,6,15)):
@@ -240,8 +252,12 @@ def cradle(m):
                 a=yaw(j*2.36)
                 h=13*sin(1.96*j)
                 u=V((x,h,0))+a@V((0,0,(29.22**2-h*h)**.5))
-                p.draw('Patch',u,(9+6*(j%2),12,3.44),dark if j%3==0 else light,
-                       a@pitch(-h/30)@roll(j),kind=0)
+                oval(p,'Patch',u,(9+6*(j%2),12,3.44),dark if j%3==0 else light,a@pitch(-h/30)@roll(j))
+        if i==1:
+            for j in range(6):
+                r=yaw(j*1.2)
+                h=14*cos(j*1.4)
+                oval(p,'Cloud',V((x,h,0))+r@(0,0,(30**2-h*h)**.5),(14,4.6,2.7),WHITE,r@pitch(-h/30))
         if i in (0,4):
             # The collar is the fixed hinge. All other parts share its pivot.
             for child in list(m.parent)[start:]:
@@ -294,12 +310,12 @@ def plant(m):
             normal=np.cross(axis,lateral)
             normal/=np.linalg.norm(normal)
             mat=np.column_stack((axis,np.cross(normal,axis),normal))
-            p.draw('Blade',(v+w)*.5,(np.linalg.norm(w-v)*1.31,[6.2,10.8,6.1][j],2.3),
-                   col,mat,kind=0)
+            oval(p,'Blade',(v+w)*.5,(np.linalg.norm(w-v)*1.31,[6.2,10.8,6.1][j],2.3),col,mat)
 
 
 def cabinet(m):
-    p=display(m,'Supply cabinet',1310,0,-720)
+    # Back at Z 1295, against the five-stud baseboard. Face the aisle.
+    p=display(m,'Supply cabinet',1330,0,1250,turn=pi)
     p.draw('Enamel case',(0,190,-3),(160,380,84),STEEL,solid=True,metal=True)
     p.draw('Plinth',(0,7,40),(158,14,7),SLATE)
     p.draw('Crown',(0,374,42),(160,12,6),CHROME)

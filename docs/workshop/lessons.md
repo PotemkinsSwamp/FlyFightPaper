@@ -4,6 +4,8 @@ Hard-won rules from building this game. Each one cost real time (or, once, Alan'
 Claude's private memory on 2026-10-15 so everyone working on the game can see them. Add a lesson when the same
 mistake would be easy to make twice.
 
+- **Flattened leaves in Roblox (2026-12-14).** A Ball part can report three different dimensions and still render like a tiny bead. For decorative ellipsoids use a sphere SpecialMesh on a block sized on all three axes. Check in Play. [Lab decor](../playtests/2026-12-14-lab-decor.md).
+
 - **Staging a flight (2026-12-14).** A cast along a flight path can miss a starting position already inside a table. Check the starting volume separately with GetPartBoundsInBox and try a full release and retry before offering a shortcut. [Lab test](../playtests/2026-12-13-class-pet.md).
 
 - **FlightTest room swaps (2026-12-12).** Disable world.monorail.enabled when a room has no track. FlightService tests moving car collisions even without their visible models. Measure widths with Aircraft.build after wingFit. The science lab sketch assumed 26 studs but the second heavy body with wings 2 spans 31.10. See the [Play check](../playtests/2026-12-12-lab-flight-test.md).

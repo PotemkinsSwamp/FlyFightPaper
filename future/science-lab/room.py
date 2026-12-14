@@ -60,6 +60,8 @@ def faucet(m,x,z):
         m.part('Bowl side',(x,105,z+19.4*s),(58,6,1.2),STEEL,solid=False)
     m.cyl('Drain',x,102.4,z,5,.4,CHROME,solid=False)
     m.cyl('Strainer',x,102.8,z,3.6,.2,INK,solid=False)
+    for n in range(6):
+        m.cyl('Drain hole',x+2.45*cos(n*pi/3),103,z+2.45*sin(n*pi/3),.66,.18,STEEL,solid=False)
     for y,r,h,c in [(108,8.2,2.5,STEEL),(110.5,6.6,12,CHROME),(122.5,4.4,3,STEEL),(125.5,3,52.5,CHROME)]:
         m.cyl('Tap',x,y,z-31,r,h,c,material=1088)
     # The spout starts on the deck and ends over the drain.
@@ -95,6 +97,9 @@ def windows(m):
         m.part('Apron',(x,214,-1295),(432,11,10),HONEY)
         for k in (-140,0,140):
             m.part('Latch',(x+k,556,-1290),(15,4,7),STEEL,solid=False)
+        for s in SIDES:
+            m.part('Sill plate',(x+12*s,230,-1279),(12,3,11),OAK,solid=False)
+        m.part('Sash lift',(x,234,-1278),(30,5,4),'B38532',material=1088,solid=False)
     # Trees are outside the playable wall. Gaps in the branches show the game's sky.
     m.group('North courtyard')
     for j,x in enumerate((-1330,-920,-550,-25,410,935,1300)):
@@ -114,6 +119,11 @@ def windows(m):
                 for k in range(3):
                     m.sphere('Leaf cluster',(twig[0]+32*sin(a+k*2),twig[1]+28*k-20,twig[2]),
                              27+k*4,('A4BC3D','BCD245','E5D754')[k],solid=False)
+    # Layered foliage covers the gap below the sky without changing the skybox.
+    for j in range(24):
+        x=-2300+j*200
+        m.sphere('Hedgerow',(x,140+42*sin(j*2),-2060),170,
+                 ['579554','77AA42','6EA14D'][j%3],solid=False)
     for x in (-1100,0,1100):
         m.part('Distant lawn',(x,2,-2000),(1100,4,1400),'81B960',solid=False)
 
@@ -128,6 +138,9 @@ def lights(m):
                 m.part('Side flange',(x,518,z+18*s),(234,6,4),WHITE)
                 m.beam('Fluorescent tube',(x-115,517,z+s*8),(x+115,517,z+s*8),6,6,
                        'FFFCE6',round=True,material=288,solid=False)
+                m.part('Ceiling shoe',(x+85*s,618,z),(24,4,20),CHROME,solid=False)
+                for k in SIDES:
+                    m.cyl('Screw head',x+85*s+8*k,613,z,1.8,3,CHARCOAL,solid=False)
             m.part('Housing',(x,525,z),(232,10,40),'E3DBD2')
             m.part('Reflector',(x,519.5,z),(232,1,34),'FFF8DD',solid=False)
             m.part('Diffuser',(x,513,z),(232,2,34),'FFF5CF',material=288,solid=False)
@@ -165,7 +178,13 @@ def blackboard(m):
     m.part('Tray lip',(-1574,165,0),(4,4,924),OAK)
     m.part('Eraser',(-1581,168,152),(9,8,36),INK,solid=False)
     for i,c in enumerate([WHITE,'FCDE6E','F9AF91']):
-        m.beam('Chalk stick',(-1580,166,62+i*20),(-1580,166,78+i*20),3.7,3.7,c,round=True,solid=False)
+        m.beam('Chalk stick',(-1579,168,-92+i*42),(-1579,168,-57+i*42),7.5,7.5,c,round=True,solid=False)
+    for s in SIDES:
+        m.part('Maple edge',(-1586,320+s*157,0),(9,10,928),HONEY,solid=False)
+        m.part('Maple edge',(-1586,320,s*458),(9,305,10),HONEY,solid=False)
+        m.part('Inside bead',(-1583,320+s*151,0),(4,3,906),SHADE,solid=False)
+    m.part('Felt',(-1581,165,152),(10,3,37),CHARCOAL,solid=False)
+    m.part('Grip',(-1581,173,152),(10,3,37),BIRCH,solid=False)
     # Wall clock mounted flush above the frame.
     def disk(name,x,r,d,col):
         m.part(name,(x,530,0),(d,r*2,r*2),col,shape=2)
@@ -199,31 +218,59 @@ def cabinet(m,x,z,w,d,side):
         for k in SIDES:
             board('Door rail',a,209+195*k,front-2,w/2-3,21,7,HONEY)
             board('Door stile',a+k*(w/4-10),209,front-2,16,370,7,HONEY)
-        board('Pull',s*12,184,front-6,4,42,4,CHROME,solid=False)
-        for y in (165,203):
-            board('Pull mount',s*12,y,front-4,5,5,6,STEEL,solid=False)
-        for y in (81,336):
+        board('Pull',s*14,256,front-10,7,78,7,CHROME,solid=False)
+        board('Frame bead',a,392,front-6,w/2-27,3,2,BIRCH,solid=False)
+        for y in (220,292):
+            board('Pull mount',s*14,y,front-6,7,7,11,STEEL,solid=False)
+        for y in (180,336):
             board('Hinge',s*(w/2-5),y,front-5,5,20,4,STEEL,solid=False)
     for i in range(4):
         y=15+100*i
+        if not side and i>=2:
+            for s in SIDES:
+                board('Folded note',w*s*.25,y+6,-9,33,12,1.3,WHITE,solid=False)
+                board('Note foot',w*s*.25,y+.6,-6,33,1.2,7,WHITE,solid=False)
         for j,k in enumerate((-.35,-.155,.155,.35)):
-            idx=(i*5+j+int(x/75))%6
+            # Give each pair of shelves one related group of samples.
+            key=int(z/400)+int(x/100)+i*2+j
+            if i>=2 and side and key%4==0:
+                center=w*k
+                for rise in (2,27):
+                    board('Rack',center,y+rise,0,61,4,28,BIRCH,solid=False)
+                for u in (-26,26):board('Support',center+u,y+14,0,4,24,22,HONEY,solid=False)
+                for u in range(3):
+                    px,_,pz=pos(center+(u-1)*16,y,0)
+                    m.cyl('Sample',px,y+4,pz,5,28,['44B8DD','E36E9A','F0BC24'][u],solid=False)
+                    m.cyl('Tube neck',px,y+32,pz,5,20,GLASS,alpha=.45,solid=False)
+                    m.cyl('Lip',px,y+52,pz,6,3,WHITE,solid=False)
+                continue
+            idx=(i*5+j+int(x/75)+z//400)%6
             col=('48A9D7','EC8553','AD77C0','6CB88B','EFBA52','8ACFD4')[idx]
             a=w*k
-            xx,_,zz=pos(a,y,1)
-            r=(12 if side else 7)+idx%3
-            if (i+j)%3==0:
+            xx,_,zz=pos(a,y,1 if side else 0)
+            r=(17 if side else 13)+idx%3
+            if key%3==0:
                 # Round flask and short stopper.
                 m.cyl('Flat base',xx,y,zz,r*.69,5.5,col,solid=False)
-                m.sphere('Flask',(xx,y+r+.8,zz),r+2,col,alpha=.15,solid=False)
+                m.sphere('Flask',(xx,y+r+1.8,zz),r+1,col,alpha=.15,solid=False)
                 m.cyl('Neck',xx,y+r*2,zz,5.5,16,GLASS,alpha=.22,solid=False)
                 m.cyl('Stopper',xx,y+r*2+15,zz,6.9,5,HONEY,solid=False)
             else:
-                h=30+idx*4
-                m.cyl('Bottle',xx,y,zz,r,h,col,alpha=.16,solid=False)
+                h=38+idx*5
+                sample=i>=2 and key%2
+                m.cyl('Bottle',xx,y,zz,r,h,GLASS if sample else col,alpha=.67 if sample else .11,solid=False)
                 m.cyl('Shoulder',xx,y+h,zz,r*.8,4,GLASS,alpha=.21,solid=False)
-                m.cyl('Cap',xx,y+h+4,zz,r*.6,5,CHARCOAL,solid=False)
-                board('Paper label',a,y+h*.49,1-r,r,12,2,WHITE,solid=False)
+                m.cyl('Cap',xx,y+h+4,zz,r*.66,6,HONEY if key%2 else CHARCOAL,solid=False)
+                if sample:
+                    for n in range(10):
+                        a0=n*2.4
+                        m.part('Sample chip',(xx+r*.45*cos(a0),y+6+n*h*.069,zz+r*.45*sin(a0)),
+                               (r*.71,h*.25,r*.71),col if n%3 else ('BEE87A','C59CEE','FFE285')[idx%3],
+                               yaw(a0),solid=False)
+                    m.cyl('Glass foot',xx,y,zz,r+.3,2,GLASS,alpha=.29,solid=False)
+                    board('Highlight',a-r*.43,y+h*.6,-r,r*.14,h*.45,1,'FEFFFF',alpha=.32,solid=False)
+                else:
+                    board('Paper label',a,y+h*.49,1-r,r,12,2,WHITE,solid=False)
 
 
 def stool(m,x,z):
@@ -246,7 +293,7 @@ def room(m):
     for z in (-800,0,800):
         cabinet(m,1540,z,380,110,True)
     for x,w in [(-900,500),(900,500)]:
-        cabinet(m,x,1278,w,44,False)
+        cabinet(m,x,1273,w,54,False)
     from classroom import furnish
     furnish(m)
     with m.raised(RISE):

@@ -89,7 +89,30 @@ def audit_exhibits(m):
         print(name,'table margin',round(margin,2),'neighbor gap',round(gap,2))
 
 
+def audit_decor(m):
+    # Baseboard on the south wall is five studs deep. Keep the locker flush,
+    # on the floor and entirely outside the nearest launch counter and chair.
+    groups={g.findtext('Properties/string[@name="Name"]'):g for g in m.arena.findall('Item')}
+    def bounds(obj):
+        values=[float(t.text) for t in obj.find('Properties/CoordinateFrame')]
+        xyz=V(values[:3])
+        dims=V([float(t.text) for t in obj.find('Properties/Vector3')])
+        half=abs(V(values[3:]).reshape(3,3))@dims*.5
+        return xyz-half,xyz+half
+    locker=[bounds(p) for p in groups['Supply cabinet'].findall('Item')]
+    lo,hi=np.min([l for l,h in locker],axis=0),np.max([h for l,h in locker],axis=0)
+    assert lo[0]>1200 and abs(lo[1])<.01 and lo[2]>1114 and abs(hi[2]-(DEPTH/2-5))<.01,(lo,hi)
+    for key in ('Glass cabinets','Field books -400','Field books 400'):
+        shelves=[bounds(p) for p in groups[key].findall('Item') if p.findtext('Properties/string[@name="Name"]') in ('Back','Upright')]
+        assert len(shelves)==(5 if key=='Glass cabinets' else 2)
+        assert all(abs(l[1])<.01 and h[1]>FOG for l,h in shelves)
+    cards=[o.findtext('Properties/string[@name="Name"]') for o in groups['Elements'].findall('Item')]
+    assert [n for n in cards if n.startswith('Paper art ')]==[f'Paper art {i}' for i in range(18)]
+    print('18 element cards, seven shelf units rooted below fog, locker against baseboard')
+
+
 def check(m):
+    audit_decor(m)
     audit_exhibits(m)
     audit_support(m)
     names,centers,extents,axes=zip(*m.solids)

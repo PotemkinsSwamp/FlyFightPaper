@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import re
 import struct
+import subprocess
+from PIL import Image
 
 from room import room, SEATS
 from projects import projects
@@ -144,12 +146,27 @@ def fog_runtime(root,package):
     kit=ET.Element('roblox',version='4')
     kit.append(pet)
     ET.ElementTree(kit).write(package/'LabHamster.rbxmx',encoding='utf-8')
-    for label in ('LabFog','LabEvents','LabRoute','LabGerbil','LabMotion'):
+    for label in ('LabFog','LabEvents','LabRoute','LabGerbil','LabMotion','LabPrints'):
         module=item(shared,'ModuleScript',label)
         module.set('referent',label.upper())
         source=HERE/(label+'.luau')
         prop(module.find('Properties'),'ProtectedString','Source',source.read_text())
         (package/source.name).write_bytes(source.read_bytes())
+    # Pack once, outside Luau, for the offline test. Bounded StringValues
+    # keep the local place portable without a published decal or a web server.
+    art=HERE/'prints'/'stationery.png'
+    with Image.open(art) as atlas:
+        assert atlas.mode=='RGBA' and atlas.size==(1020,1020)
+        packed=subprocess.run(['node','-e',
+            "process.stdout.write(require('node:zlib').zstdCompressSync(require('node:fs').readFileSync(0)))"],
+            input=atlas.tobytes(),capture_output=True,check=True).stdout
+    encoded=base64.b64encode(packed).decode('ascii')
+    blocks=[encoded[i:i+48000] for i in range(0,len(encoded),48000)]
+    for k,v in [('Count',str(len(blocks))),*enumerate(blocks,1)]:
+        obj=item(child(shared,'LabPrints'),'StringValue',str(k))
+        obj.set('referent','WALLART'+str(k))
+        prop(obj.find('Properties'),'string','Value',v)
+    (package/art.name).write_bytes(art.read_bytes())
     def hook(kind,label,anchor,after):
         script,=[i for i in root.iter('Item') if i.get('class')==kind and name(i)==label]
         field=script.find('Properties/ProtectedString[@name="Source"]')
