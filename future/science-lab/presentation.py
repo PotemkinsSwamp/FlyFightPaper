@@ -27,12 +27,70 @@ def connect(base,trial,module,replace):
         else
             spots[place]=center+back*desk.Size.Z*(place==1 and FIRST_FORWARD or SIDE_FORWARD)
         end''')
-    # Use the game's original 6, 4 and 2 book piles. Clear the runway mouth
-    # behind first place and stay inside the 420 by 250 worktop.
-    replace(win,'local tilt = -math.rad(GROUP_TILT)','local tilt = -math.rad(lab and 11 or GROUP_TILT)')
-    replace(win,'deskTop + GROUP_EYE * height','deskTop + (lab and 1.59 or GROUP_EYE) * height')
-    replace(win,'(across + SIDE_ROOM * height) / aspect, FRAME_TALL * height / 2',
-        '(across + (lab and 1.12 or SIDE_ROOM) * height) / aspect, (lab and 3.45 or FRAME_TALL) * height / 2')
+    # The top green book still opens on impact. Keep the shop preview and
+    # Classroom City on the original stacks.
+    replace(win,'local BOOK_WIDE = 0.56','''local LAB_STACKS = {{1,7,3,8},{5,6,4},{8,5}}
+local BOOK_WIDE = 0.56''')
+    replace(win,'for i, id in STACKS[place] do','''local piles = if not Cutscene.tv.state and workspace:GetAttribute("ActiveMap")=="Lab" then LAB_STACKS else STACKS
+    for i, id in piles[place] do''')
+    # The front stack is closer than the other two. Fit the actual winner
+    # envelopes to the lens before the glide, then hold still through lift.
+    replace(win,'function Cutscene.play(winners, onStage, seed)','''local function labLens(room, winners, spots, middle, back, height, widthFit)
+    local pitch=math.rad(9)
+    -- Leave the lower 18% for the pilot cards and 10% above the highest pose.
+    local lens=math.tan(math.rad(SHOT_FOV/2))
+    local down=math.tan(pitch+math.atan(.64*lens))
+    local up=math.tan(math.atan(.80*lens)-pitch)
+    local front=(spots[1]-middle):Dot(back)+BOOK_WIDE*height/2
+    local distance=math.max(widthFit,4.32*height)
+    local books=Root.Assets:FindFirstChild("WinnerBooks")
+    for place,spot in spots do
+        local row=winners[place]
+        local feet,crown,forward=.60*height,.54*height,.30*height
+        for _,actor in room:GetChildren() do
+            if row and actor:IsA("Model") and actor:GetAttribute("PilotId")==row.actorId then
+                local root=actor:FindFirstChild("HumanoidRootPart")
+                local hum=actor:FindFirstChildOfClass("Humanoid")
+                if not root or not hum then break end
+                local leg=actor:FindFirstChild("Left Leg")
+                feet=math.max(feet,root.Size.Y/2+(leg and leg.Size.Y or hum.HipHeight))
+                -- Measure the visible outfit relative to the hips. A seated
+                -- avatar's total height misses the length of the legs.
+                for _,part in actor:GetDescendants() do
+                    if part:IsA("BasePart") and part.Transparency<1 and part.Name~="Collision" then
+                        local cf=part.CFrame
+                        local half=part.Size/2
+                        local ext=math.abs(cf.RightVector.Y)*half.X+math.abs(cf.UpVector.Y)*half.Y+math.abs(cf.LookVector.Y)*half.Z
+                        crown=math.max(crown,part.Position.Y-root.Position.Y+ext)
+                        if part.Position.Y>root.Position.Y then
+                            forward=math.max(forward,math.abs(root.CFrame:PointToObjectSpace(part.Position).Z)+half.Magnitude)
+                        end
+                    end
+                end
+                break
+            end
+        end
+        local rise=0
+        for _,id in LAB_STACKS[place] do
+            local book=books and books:FindFirstChild("Book"..id)
+            if book then rise+=book:GetAttribute("Thick")*BOOK_WIDE*height/10 end
+        end
+        local high=rise+feet+crown+.14*height
+        if place==1 and Cutscene.emoteName(1)=="Magician" then
+            -- World-space lift plus the pose's own rise on the scaled rig.
+            high+=MAGIC.lift*height+.42*feet
+        end
+        local nearest=(spot-middle):Dot(back)+forward
+        distance=math.max(distance,(high+front*down+nearest*up)/(up+down))
+    end
+    return distance,-pitch,(distance-front)*down
+end
+
+function Cutscene.play(winners, onStage, seed)''')
+    replace(win,'local eye = Vector3.new(middle.X, deskTop + GROUP_EYE * height,','''local eyeAbove=GROUP_EYE*height
+    if lab then groupDistance,tilt,eyeAbove=labLens(room,winners,spots,middle,back,height,(across+SIDE_ROOM*height)/aspect/tanHalf) end
+    local eye = Vector3.new(middle.X, deskTop + eyeAbove,''')
+    replace(win,'local drift = group + group.LookVector * groupDistance * PUSH_IN','local drift = if lab then group else group + group.LookVector * groupDistance * PUSH_IN')
     replace(win,'local onDesk = desk.Size.Z / 2','local onDesk = (lab and desk.Size.X or desk.Size.Z) / 2')
     replace(win,'(desk.Position - spots[place]):Dot(back) + desk.Size.Z / 2','(desk.Position - spots[place]):Dot(back) + (lab and desk.Size.X or desk.Size.Z) / 2')
     replace(win,'1 - (1 - POOL_CLEAR) * level','1 - (1 - (workspace:GetAttribute("ActiveMap")=="Lab" and .91 or POOL_CLEAR)) * level')
