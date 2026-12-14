@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [the lab winners camera and levitation replay](handoff-2026-12-14-second-map-lane-camera.md). Combined FlightTest only.
+
 START HERE for [the lab flight routes, powder timing, control rings and book stack emotes](handoff-2026-12-14-second-map-lane-flights.md). Combined FlightTest only.
 
 START HERE for [worktop winners, cover at the magnet and flight diagnostics](handoff-2026-12-14-second-map-lane-worktop.md). Combined FlightTest only.
