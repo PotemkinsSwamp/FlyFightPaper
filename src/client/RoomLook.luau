@@ -40,6 +40,9 @@ local HAZE = { Offset = 0, Haze = 0, Glare = 0, Color = Color3.fromRGB(240, 212,
 local ROOM_SKY = {}
 for _, face in { "Bk", "Dn", "Ft", "Lf", "Rt", "Up" } do ROOM_SKY[face] = "rbxasset://textures/ffpsky/room2" .. face .. ".png" end
 local TOY_SHINE, PANE_SHINE, FLOOR_SHINE, DESK_SHINE = 0.08, 0.25, 0.2, 0.15
+-- The desk hangars' light: the room's own warm white, and the spill at each mouth.
+local SPILL_COLOR = Color3.new(1, 0.97, 0.92)
+local SPILL = { Angle = 110, Range = 80, Brightness = 6 }
 local GLOSSY = {}
 for _, building in { "pencil-pillar-tower", "pencil-cup-tower", "pencil-tin-tower", "paint-jar-tower", "glue-tower",
 	"stacking-cup-tower", "crayon-box-tower", "tape-roll-tower", "tape-dispenser-depot", "sharpener-tower",
@@ -128,10 +131,21 @@ local function lamps()
 			spot.Name, spot.Position = "HangarLamp", Vector3.new(0, 8, 0)
 			-- Pointing down: a lamp with no shadows that shines all round lights the hangar's roof from inside.
 			local lamp = Instance.new("SpotLight")
-			lamp.Face, lamp.Angle, lamp.Range, lamp.Brightness = Enum.NormalId.Bottom, 140, 50, 3
-			lamp.Color, lamp.Shadows, lamp.Enabled, lamp.Parent = Color3.new(1, 0.93, 0.82), false, false, spot
+			lamp.Face, lamp.Angle, lamp.Range, lamp.Brightness = Enum.NormalId.Bottom, 140, 50, 1.2
+			lamp.Color, lamp.Shadows, lamp.Enabled, lamp.Parent = SPILL_COLOR, false, false, spot
 			spot.Parent = hangar
 			table.insert(shown, lamp)
+			-- Room light pours in at the mouth (Alan: no hard line between the sunny desk and the hangar floor):
+			-- bright at the opening, fading toward the back. The mouth faces the hangar's LookVector (its front).
+			local half = hangar.Size / 2
+			local mouth = Instance.new("Attachment")
+			mouth.Name = "HangarSpill"
+			mouth.CFrame = CFrame.lookAt(Vector3.new(0, half.Y * 0.6, -half.Z - 10), Vector3.new(0, -half.Y, -half.Z * 0.5))
+			local spill = Instance.new("SpotLight")
+			spill.Face, spill.Angle, spill.Range, spill.Brightness = Enum.NormalId.Front, SPILL.Angle, SPILL.Range, SPILL.Brightness
+			spill.Color, spill.Shadows, spill.Enabled, spill.Parent = SPILL_COLOR, false, false, mouth
+			mouth.Parent = hangar
+			table.insert(shown, spill)
 		end
 	end
 end
