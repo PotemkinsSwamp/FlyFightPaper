@@ -201,7 +201,7 @@ function SettingsScreen.new(playerGui, api)
 	tickRow(touchOnly, "launchThrow", "Launch throw", BY + 545) -- the kid's throw when you press LAUNCH (LaunchThrow)
 	tickRow(touchOnly, "autoFire", "Auto-fire", BY + 640) -- FIRE shoots by itself while the dot is on target
 	tickRow(touchOnly, "speedMatch", "Speed match", BY + 735) -- close behind an enemy, your speed eases to theirs
-	tickRow(touchOnly, "aimGuide", "Aim guide", BY + 830) -- the aim follows the plane you chase (AimHelp.guide)
+	tickRow(touchOnly, "aimGuide", "Aim guide", BY + 830) -- pulls the nose toward the plane you chase (AimHelp.guide)
 	-- A PC's keys (docs/plan/CONTROLS-PLAN.md part 2): click a key's tab, press the new key.
 	tickRow(pcOnly, "launchThrow", "Launch throw", BY + 410, "launchThrowPc")
 	write(pcOnly, "KeysLabel", "Keys", X, BY + 520, 52, 200)

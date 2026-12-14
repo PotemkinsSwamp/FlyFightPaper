@@ -25,6 +25,15 @@
   Check before his phone test, in Play: a clumsy test thumb gains a lot, a skilled one a few points, and the skilled
   one with the guide stays below a mouse pilot. **Next: the numbers (pull, close zone, what counts as trying) to him
   first** ("Yes, write the numbers"), then build.
+- **His OK on the numbers (2026-12-14, "yes, build it with those numbers"):** trying = thumb on the stick pushing toward
+  the ring (straight at it full, sideways half, away none; a thumb at rest counts as holding: full); the pull turns the
+  nose at 8 x the gap a second, at most 50 degrees a second; full until the nose is 6 degrees (about 6 mm on a phone)
+  from the ring, fading to nothing at 3 degrees, where shots start landing; reach 15 degrees and 800 studs; a hard push
+  away still lets go for half a second; the pull comes out of the plane's own turn speed, never extra. Told first: in
+  the simulation no setting gives "clumsy gains a lot, skilled a few points" at once (a skilled thumb points at the
+  ring more, so keeps the guide on more); these numbers keep the skilled thumb about level with a mouse (clumsy 5% to
+  9%, skilled 14% to 24%, mouse 22% of the time shots land). A version that pulls on to 2 degrees was offered and not
+  recommended (skilled 38%, far past a mouse).
 - Not taken: a separate hidden skill score per device. Alan: real players will soon fill the rooms, so it would rarely
   matter.
 

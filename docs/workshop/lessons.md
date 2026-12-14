@@ -2401,3 +2401,9 @@ Back to [HOME](../HOME.md)
   34/9 and 2/16). The Device Simulator switches from a Client `execute_luau` (`StudioDeviceSimulatorService`).
 - **A shot's part faces backward** (2026-12-14): `EffectRotation` turns the pellet model 180 degrees, so a ShotVisual's
   LookVector points back; measure a shot's way by its movement between frames.
+- **Scripted pilots, third round** (2026-12-14, nose guide check): a pilot that only steers while the lead ring shows
+  flies straight into the town between chases (1,500 chase frames in 90 s); steer toward the nearest flying enemy when
+  no ring shows and only measure ring frames. A `RenderStepped` loop started from a Client `execute_luau` keeps running
+  after the call; report through an attribute and poll. Take 15-s turns between pilots (interleaved) for 10 minutes:
+  match noise is large. A "mouse" made from `DevStick` (faster, steadier hand) scores no better than a skilled thumb,
+  because the nose lagging the aim limits every pilot more than hand speed.
