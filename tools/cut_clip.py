@@ -61,17 +61,19 @@ def join(out, parts):
 TITLE = Path(__file__).resolve().parents[1] / "assets/ui/mainmenu/ready/title.png"  # the game's own title art
 
 
-def endcard(src, out, hold=1.8):
-    """The game's name at the end: its title art fades in over the last `hold` seconds of the footage."""
+def endcard(src, out, hold=1.8, still=1.2):
+    """The game's name at the end: the last frame is held `still` seconds and the title art fades in over the last
+    `hold` seconds, so it covers little of the action (the first version hid the final folds; review 1, 2026-12-15)."""
     probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration",
                             "-of", "default=nw=1:nk=1", src], capture_output=True, text=True).stdout.split()
-    width, height, d = int(probe[0]), int(probe[1]), float(probe[2])
+    width, height, d = int(probe[0]), int(probe[1]), float(probe[2]) + still
     share = 0.86 if height > width else 0.45  # (tall: most of the width; wide: under half)
-    graph = (f"[1]scale={int(width * share)}:-1,format=rgba,fade=in:st=0:d=0.35:alpha=1,setpts=PTS+{d - hold:.3f}/TB[t];"
-             f"[0][t]overlay=(W-w)/2:(H-h)*0.86:eof_action=pass[v]")  # (low, clear of the plane)
+    graph = (f"[0:v]tpad=stop_mode=clone:stop_duration={still}[f];[0:a]apad=pad_dur={still}[a];"
+             f"[1]scale={int(width * share)}:-1,format=rgba,fade=in:st=0:d=0.35:alpha=1,setpts=PTS+{d - hold:.3f}/TB[t];"
+             f"[f][t]overlay=(W-w)/2:(H-h)*0.86:eof_action=pass[v]")  # (low, clear of the plane)
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", src, "-loop", "1", "-t", f"{hold}", "-i", str(TITLE),
-                    "-filter_complex", graph, "-map", "[v]", "-map", "0:a", "-c:v", "libx264", "-preset", "slow", "-crf", "21",
-                    "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", out], check=True)
+                    "-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "slow", "-crf", "21",
+                    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out], check=True)
 
 
 def main():

@@ -411,7 +411,8 @@ local function runs(step, least, test)
 	return out
 end
 
--- kind: "chases" (a plane within 80 studs behind another and pointing at it, 3+ s), "combos" (2+ folds by one plane
+-- kind: "chases" (a plane within `h` studs, default 80, behind another and pointing at it, 2.5+ s), "reversals" (a
+-- chased plane on its chaser's tail within 10 s), "combos" (2+ folds by one plane
 -- within 8 s), "crashes" (deaths by collision), "gaps" (flying fast with walls within `h` studs, default 30, on both
 -- sides, or over and under: holes, arches, alleys), "low" (under `h` studs, default 45, for 1.5+ s; the room's floor
 -- is 0, the town's streets about 0-110, its tallest tower 530), "fights" (4+ planes within
@@ -425,27 +426,47 @@ function Director.find(kind, h)
 		return cf or nil
 	end
 	local out, dead = {}, deaths()
-	if kind == "chases" then
+	-- Every chase: { a (chased), b (chaser), from, to } with b within `reach` studs behind a, both pointing the same way.
+	local function chaseRuns(reach, least)
+		local found = {}
 		for _, a in names do
 			for _, b in names do
 				if a ~= b then
-					for _, run in runs(0.1, 3, function(t)
+					for _, run in runs(0.1, least, function(t)
 						local ca, cb = flying(a, t), flying(b, t)
 						if not (ca and cb) then return false end
 						local d = ca.Position - cb.Position
 						local dist = d.Magnitude
-						return dist > 6 and dist < 80 and ca.LookVector:Dot(d.Unit) > 0.6 and cb.LookVector:Dot(d.Unit) > 0.8, 80 - dist
+						return dist > 6 and dist < reach and ca.LookVector:Dot(d.Unit) > 0.5 and cb.LookVector:Dot(d.Unit) > 0.75, reach - dist
 					end) do
-						local after = {}
-						for _, e in dead do
-							if e[3] == a and e[1] >= run[1] and e[1] <= run[2] + 15 then table.insert(after, string.format("%s folds %s@%.1f", a, e[2], e[1])) end
-							if e[2] == a and e[1] >= run[1] and e[1] <= run[2] + 10 then table.insert(after, string.format("%s down@%.1f (%s) by %s", a, e[1], tostring(e[4]), tostring(e[3]))) end
-						end
-						table.insert(out, { run[2] - run[1] + #after * 3, string.format("%.1f-%.1f (%.1f s) %s chased by %s | %s", run[1], run[2], run[2] - run[1], a, b, table.concat(after, ", ")) })
+						table.insert(found, { a, b, run[1], run[2] })
 					end
 				end
 			end
 			task.wait() -- (keep the game drawing)
+		end
+		return found
+	end
+	if kind == "chases" then -- h: how close behind (default 80 studs)
+		for _, c in chaseRuns(h or 80, 2.5) do
+			local a, b, from, to = c[1], c[2], c[3], c[4]
+			local after = {}
+			for _, e in dead do
+				if e[3] == a and e[1] >= from and e[1] <= to + 15 then table.insert(after, string.format("%s folds %s@%.1f", a, e[2], e[1])) end
+				if e[2] == a and e[1] >= from and e[1] <= to + 10 then table.insert(after, string.format("%s down@%.1f (%s) by %s", a, e[1], tostring(e[4]), tostring(e[3]))) end
+			end
+			table.insert(out, { to - from + #after * 3, string.format("%.1f-%.1f (%.1f s) %s chased by %s | %s", from, to, to - from, a, b, table.concat(after, ", ")) })
+		end
+	elseif kind == "reversals" then -- a chased plane gets behind its chaser within 10 s (S2 "Get off my tail")
+		local all = chaseRuns(h or 100, 1.5)
+		for _, c in all do
+			for _, r in all do
+				if r[1] == c[2] and r[2] == c[1] and r[3] > c[3] and r[3] - c[4] <= 10 then
+					local fold = ""
+					for _, e in dead do if e[3] == c[1] and e[2] == c[2] and e[1] >= r[3] and e[1] <= r[4] + 6 then fold = string.format(" | folds it @%.1f", e[1]) end end
+					table.insert(out, { (fold ~= "" and 20 or 0) + (r[4] - r[3]), string.format("%.1f-%.1f %s chased by %s, then %.1f-%.1f %s on its tail%s", c[3], c[4], c[1], c[2], r[3], r[4], c[1], fold) })
+				end
+			end
 		end
 	elseif kind == "combos" then
 		for i, e in dead do
