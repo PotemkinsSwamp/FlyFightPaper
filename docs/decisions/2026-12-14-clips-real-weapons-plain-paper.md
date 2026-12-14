@@ -3,8 +3,9 @@
 **Date:** 2026-12-14 · **Who:** Alan, after watching "Reversal" and "Street Fight" with the gliding camera.
 
 ## What he saw
-- "A stream of crayons under the plane in the beginning": I had staged the slow, heavy Stubby Crayon as a machine
-  gun (eight a second, aimed to miss), so a line of crayons hung under the lead plane.
+- "A stream of crayons under the plane in the beginning": a fault in my staging tool left every staged shot hanging
+  in the air where it was fired, and I had also staged the heavy Stubby Crayon as a machine gun. Both fixed
+  ([Director](../systems/director.md)).
 - "The trailing plane is just way too close", "no weapon firing from the trailer and no evasive maneuvers from the
   lead".
 - "The way they are destroying them is by ramming them which is silly, they should be using the actual weapons."
@@ -22,3 +23,5 @@
 - A staged shot uses each weapon at its real fire rate and speed ([Director](../systems/director.md)).
 - The plane behind sits 50 to 60 studs back; the lead jinks and rolls; the kill camera sits behind the firing plane.
 - The plain look is the game's own paper texture with its red and blue tint set to white, done only while filming.
+- Shots are drawn bigger on film only (pellets three times, the pencil four times): at their real size they do not
+  show on a phone-size clip.

@@ -172,14 +172,14 @@ function Stage.build(script, solid)
 			local cf = where(f.who, t)
 			local slot = slots[(n - 1) % #slots + 1]
 			local from = cf:PointToWorldSpace(Vector3.new((slot % 2 == 0 and 1 or -1) * 3, -0.4, -5))
-			local target = where(f.at, t)
-			local lead = (target.Position - from).Magnitude / speed
+			local lead = 0
+			for _ = 1, 3 do lead = (where(f.at, t + lead).Position - from).Magnitude / speed end -- (a slow shot at a fleeing target)
 			local aimAt = where(f.at, t + lead).Position + (f.miss or Vector3.zero)
 			local dir = (aimAt - from).Unit
 			if dir:Dot(cf.LookVector) < 0.9 then dir = cf.LookVector end -- (a gun only fires near its nose)
 			id += 1
 			emit(t, { kind = "shot", id = 90000 + id, owner = f.who, slot = slot, weapon = weapon, position = from, direction = dir,
-				speed = speed, time = start + t, expires = start + t + life, fan = Vector3.zero })
+				speed = speed, time = start + t, expires = start + t + life }) -- (no `fan`: a zero one stops the shot being drawn in flight)
 			local reach = (aimAt - from).Magnitude
 			local wall = workspace:Raycast(from, dir * speed * life, solid)
 			if f.hit and dir:Dot((aimAt - from).Unit) > 0.999 and not (wall and wall.Distance < reach) then

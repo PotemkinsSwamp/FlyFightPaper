@@ -141,11 +141,13 @@ Alan's [ruling](../decisions/2026-12-14-clips-real-weapons-plain-paper.md): real
 distance, plain paper planes, each short in three looks.
 
 - **Each weapon at its real rate** (numbers in `config/catalog.json`): pellets as a stream, ten a second, in bursts;
-  a heavy shot (crayon, pencil) as one shot (`from` and `to` a hundredth apart). A heavy weapon staged as rapid fire
-  and aimed to miss hangs a line of slow shots beside the target.
+  a heavy shot (crayon, pencil) as one shot (`from` and `to` a hundredth apart).
+- **Staged shots used to hang in the air** where they were fired (the "stream of crayons under the plane"): the
+  stage sent a zero `fan` with every shot, which broke the drawing of a shot in flight. Fixed 2026-12-14: no `fan`.
+  After any change to how shots are drawn, measure a staged shot's speed in Play before filming.
 - A dodged heavy shot is aimed a dozen studs to the side the lead is leaving (`miss`); the stage aims at where the
   target will really be, so without `miss` it always lands.
-- The stage knows the pencil's speed; `skin = ""` or `trail = ""` on an actor means none, whatever the cast wore.
+- The stage knows the pencil's speed and aims a slow shot at where a fleeing target will be; `skin = ""` or `trail = ""` on an actor means none, whatever the cast wore.
 - **Cast actors from a bot, never from the player's own recorded plane:** the game treats such an actor as the
   player's (the screen darkens near the ceiling, the plane is hidden from a camera behind it).
 - **Plain paper look:** a plane with no skin is tinted red on the left and blue on the right by the tint
@@ -154,7 +156,14 @@ distance, plain paper planes, each short in three looks.
 - The plane behind sits 50 to 60 studs back. The kill is filmed from behind the firing plane's shoulder: the shots
   go out, the scraps come off, the plane ahead tears apart, the camera's plane flies through.
 - A thick trail (Glitch Pixels) fills a camera that sits behind its own plane: rare skins fly without trails.
-- Pellets are small on film (a dot and a hairline streak): that is the game's own look.
+- **At their real size shots do not show on a phone-size clip** (a pellet is 0.6 studs and crosses the gap in two
+  frames; the pencil is 0.9 studs wide). The filming script draws them bigger, on film only: pellets three times,
+  their tracer four times as wide and nearly solid, the pencil four times. Tell Alan whenever a clip does this.
+- The pencil is fired from about 85 studs back: nearer, its flight is under six frames.
+- **Another plane's gun has no sound of its own in the game**: its shots are heard only as they pass the listener
+  (the camera). A chase filmed from behind the shooter is close to silent, and so is a kill 140 studs away.
+- A skinned plane can fail to draw for seconds in one take and be fine in the next: count the frames in which the
+  lead's model is missing while filming, and look at the middle of every take, not only its ends.
 - Probe for a clear stretch before staging a kill (rays in sixteen directions from the spot): due east along
   z 374 from the pencil-case bridge is clear for 600 studs; south of z 560 the rug ends under the desks.
 
