@@ -12,11 +12,11 @@ Previous (marketing): [handoff-2026-12-14-0410-marketing-lane-overnight-clip-run
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-14-0310-beta-lane-settings-redo-next.md)
+[Current beta handoff](handoff-2026-12-14-0420-beta-lane-settings-binder-done.md)
 
-START HERE: Phone desk fixed (names 13 pt, no overlaps on five phones); the phone Settings booklet was rejected ("not even a book"). Next: redo the whole Settings screen from a new concept built only from art already uploaded (no new uploads), Alan picks the concept; then the aim guide (his OK on numbers), pellet tracers behind the plane, no game sounds at the menu. Alan saved the place. Holds: uploads, place saves, publish, the shop, taking the screen while he is at the PC.
+START HERE: Settings is the blue binder, an overlay (Alan: "works great"). Next: find why the PC Boost key plate once said "Boost" instead of Shift (not reproduced); then the aim guide (his OK on numbers), pellet tracers behind the plane, no game sounds at the menu. Place not saved. Holds: uploads, place saves, publish, the shop, taking the screen while he is at the PC.
 
-Previous: [handoff-2026-12-14-0225-beta-lane-phone-screens-next.md](handoff-2026-12-14-0225-beta-lane-phone-screens-next.md)
+Previous: [handoff-2026-12-14-0310-beta-lane-settings-redo-next.md](handoff-2026-12-14-0310-beta-lane-settings-redo-next.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 

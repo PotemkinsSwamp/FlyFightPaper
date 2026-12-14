@@ -2370,3 +2370,12 @@ Back to [HOME](../HOME.md)
 - **Studio tool scripts can't call the game's modules:** `require` from `execute_luau` in the Client returns a separate
   copy (`MenuController.show` is nil there). Reach screens by clicks (`user_mouse_input` with `instance_path`; plain
   x/y are viewport points, while `AbsolutePosition` in a safe-inset ScreenGui starts below the top bar).
+- **Concept pictures drawn with PIL need TextSize = 1.594 x the PIL size in Roblox** (2026-12-14, Settings binder):
+  Roblox's TextSize is Kalam's whole line, PIL's size its em; the first build's words came out ~62% of the concept's.
+  `MissionsScreen`'s `T()` and `SettingsScreen`'s `T()` do it. Box for a baseline at `line`: top `line - 1.07 s`,
+  height `1.61 s`. The game's loud style (`PaperUI.loud`) is visibly fatter than plain white-with-dark-edge words; match
+  the concept's lettering (`blackOutline` without Loud; `PaperUI.ink` for words written on paper).
+- **Studio Play profiles start fresh every Play** (`Matchmaking`: `mock = Run:IsStudio()`, ProfileStore.Mock): a fault
+  Alan sees once cannot come from an earlier test run's saved settings.
+- **A Python write to a `src/` file can fail with `OSError 22` while Studio/Rojo hold it** (2026-12-14): the Edit tool
+  still works; retry with it rather than a loop.
