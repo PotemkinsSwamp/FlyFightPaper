@@ -6,6 +6,10 @@
   within 10 degrees and 800 studs, eased in over 0.3 s, letting go for half a second when the pilot pushes away;
   a Settings switch "Aim guide", on by default.
 
+- After his phone test the same day (published build): "it barely helps", too easy to shake; it must keep you locked
+  on more but still take effort. He OK'd stronger numbers: follow 90% (top 80 degrees a second), pull top 35, starts
+  within 15 degrees, full strength within 7; a hard push away still lets go. Then "save and publish".
+
 ## Why
 Phone players could not stay on a weaving plane: the thumb has to chase every wiggle. Shooters on pads and phones solve
 it with a follow and a gentle pull that work only while the player is already steering toward the target.
