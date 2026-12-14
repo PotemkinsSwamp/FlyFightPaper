@@ -81,7 +81,7 @@ local BROWN, PLATE = Color3.fromRGB(58, 54, 52), 313 / 90 -- (charcoal: Alan's p
 local KIND, NAME, SMALL, EDGE = { 16, 150, 30 }, { 100, 262, 40 }, 33, 44 -- top (the name's: middle), width, letters; paper kept round the words
 -- The weapon's card as the buy moment (Alan 2026-12-13, his pick B of Codex's three: .planning/fold-buy/look-b.png).
 -- Folded by a paid gun you don't own, the card grows, turns a little and stands in front of its neighbours, a touch
--- taller for the chest badge's red sticker "Folded by this!" slapped across its top-left corner (wobbling as the chest
+-- taller for the chest badge's red sticker (its words below) slapped across its top-left corner (wobbling as the chest
 -- badges do); "Weapon" moves right of the sticker, the picture and name move down, and a big Buy now strip along its
 -- bottom opens the buy note (PartBuyNote) at once. It sits a little higher than in the picture so Buy now stays clear
 -- of the name line under the row (Codex's picture crowded it). It grows from its own middle, over both neighbours alike
@@ -89,6 +89,9 @@ local KIND, NAME, SMALL, EDGE = { 16, 150, 30 }, { 100, 262, 40 }, 33, 44 -- top
 -- units, measured off the picture.
 local GROW, TURN, SELL_H, RISE = 1.3, -3, 210, 56 -- its scale, tilt, height; how much higher
 local STICKER = { 119.5, 11.7, 270, 80, -12 } -- the sticker's middle, size and tilt
+-- Its words: one of these a showing, at random, never the last showing's (Alan's pick, 2026-12-13).
+local SLAPS = { "Want it?", "Payback time!", "Check it out!" }
+local lastSlap = math.random(#SLAPS)
 local OVER, UNDER, INSET = 60, 20, 24 -- on a phone: room kept for the sticker above the card, the strip below it, its tip at the left
 local SPREAD = 48 -- on a computer the side cards move this much apart while it sells, their buttons clear of it
 
@@ -359,9 +362,10 @@ function FoldCam.start(getPlane)
 		end
 		layer("Back", Assets.shop.chestBadgeBack, 0, 0, s[3], s[4], 4, 6)
 		layer("Red", Assets.shop.chestBadgeRed, s[3] * 0.0696, s[4] * 0.0855, s[3] * 0.861, s[4] * 0.826, 2, 3) -- (the chest badge's even rim)
-		local words = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(sticker, "Words", "Folded by this!", 32, 8, s[3] - 64, s[4] - 16, 40)))
+		lastSlap = (lastSlap + math.random(1, #SLAPS - 1) - 1) % #SLAPS + 1
+		local words = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(sticker, "Words", SLAPS[lastSlap], 32, 8, s[3] - 64, s[4] - 16, 48)))
 		words.TextColor3, words.TextXAlignment, words.ZIndex = WHITE, Enum.TextXAlignment.Center, 3
-		PaperUI.fitWords(words, s[3] - 64)
+		PaperUI.fitWords(words, 170) -- (the short "Want it?" grows to fill as much red as the long ones, which shrink to about 40)
 		table.insert(made, strip)
 		table.insert(made, sticker)
 		-- Both wait for their beat (`moment`), each with its own scale for the slam and the pop.
