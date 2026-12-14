@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [the two-room rehearsal, warning and powder cover](handoff-2026-12-14-second-map-lane-rotation.md). Local FlightTest only. Check performance and connected clients before integration.
+
 ★ START HERE for [the corrected tube layout and display cases](handoff-2026-12-14-second-map-lane-opening-two.md). Local lab FlightTest only.
 
 START HERE for [the Room 14 art pass](handoff-2026-12-14-second-map-lane-room-art.md). Lab FlightTest only. See the local concept and Play gallery.

@@ -1,15 +1,15 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked (2026-12-14)
-- The [articulated class hamster](../docs/playtests/2026-12-13-class-pet.md) grips the rim, anticipates passing planes and gets angry at paper hits. The failed table shortcut is gone. Rebuilt the standalone lab. Saved the combined local Update 1 lab. No beta changes.
-- [Room 14 decor](../docs/playtests/2026-12-14-lab-decor.md) is in both local lab copies. The comparison gallery is in FlightTest/Room14-Decor/play.html. See cases/index.html there for the new mounted specimens, lettering and tube map. Used @resvg/resvg-js locally for the editable print sheet.
-- The green beaker traded places with the magnet. Watch for rising liquid and a pale foam cap just before each burst.
-- The [two liquid bursts and denser eruptions](../future/science-lab/README.md) are in Play. The [checks](../docs/playtests/2026-12-12-room-14.md) covered damage, Lift, launch count and solo performance. No full match result.
+- [Both classrooms](../future/science-lab/README.md) now run in one local rehearsal. Play offers the starting room and a full roster or solo. Maps alternate after results and mode voting.
+- The [weather and room tests](../docs/playtests/2026-12-14-lab-rotation.md) covered a full bot round, live hazard resets, map changes, visibility and blocked routes. The local Studio view was limited to about 15 FPS even when empty.
+- No beta changes. Both individual room files remain available. Check real multi-client performance and memory before integration.
 
 ## Waiting on Alan
+- Try Play, pick Science Lab and try the extinguisher and both warning timings. Check the sound mix and the next room after voting.
 - Fly past the window cards, storage wall and specimen cases. Check the case mounts and fly through the moved [opening 2](../future/science-lab/tube-openings.svg) near the skeleton.
 - Use normal Launch. Try pelting the hamster near its wheel before it leaves at 30 seconds. Check the rim pose and try a straight pass versus a turn or boost.
 - Fly through a green or blue gush above the glass. Try a low pass near the crater during one of the two eruptions. Check the Star Lab deck while banking.
 
 ## Decisions to review
-- Room number, exact timing, force and arc mix are provisional. The [animated warning](../docs/plan/SECOND-MAP-PLAN.md) and powder cover are in the trial. Keep this branch separate from the working game.
+- First-join choice, automatic rotation, the sound mix and bot risk are provisional. The [animated warning](../docs/plan/SECOND-MAP-PLAN.md) and powder cover are in the trial. Keep this branch separate from the working game.

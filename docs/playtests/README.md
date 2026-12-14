@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-14 Two rooms in FlightTest](2026-12-14-lab-rotation.md)
 - [2026-12-14 Room 14 decor](2026-12-14-lab-decor.md)
 - [2026-12-13 Class pet in Room 14](2026-12-13-class-pet.md)
 - [2026-12-12 Room 14 and the two tower bursts](2026-12-12-room-14.md)

@@ -17,6 +17,10 @@ Alan then asked for the [science fair room, planet motion and weather](../decisi
 
 Alan approved the [four exhibit sheets and revised meteor rules](../decisions/2026-12-12-lab-models.md). The [latest Play check](../playtests/2026-12-12-lab-models.md) covers the rebuilt projects, the original classroom door and full damage on contact.
 
+## Two rooms in one test
+
+The [local build and map rules](../../future/science-lab/README.md) cover the revised objectives, room selection, hazards and bots. See the [adversarial checks](../playtests/2026-12-14-lab-rotation.md) before integration. The old ideas below predate the live beaker and volcano decisions.
+
 ## Volcano announcement in FlightTest
 
 Alan wants an animated warning for everyone before the crater opens. The [lab trial](../../future/science-lab/README.md) now has the animated paper notice.
