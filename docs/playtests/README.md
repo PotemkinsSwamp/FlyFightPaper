@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-14 Phone aim guide "doesn't work at all": real chases measured; strong bots in a solo game](2026-12-14-aim-guide-real-thumb-and-strong-bots.md)
 - [2026-12-14 Pellet lines behind the plane: a target on top of yours drew your shots backward (fixed)](2026-12-14-pellet-lines-clip.md)
 - [2026-12-14 Phone check two: tiny desk names, overlap, Settings off its paper, pellet tracers, menu sounds](2026-12-14-phone-check-two.md)
 - [2026-12-14 Phone check; the match look as bright as the old one, whites toned down ("Good now")](2026-12-14-phone-check-and-bright-look.md)

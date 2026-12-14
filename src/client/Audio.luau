@@ -200,6 +200,9 @@ local MUFFLE={LowGain=3,MidGain=-20,HighGain=-80}
 local CLEAR={LowGain=0,MidGain=0,HighGain=0}
 local world=Instance.new("SoundGroup");world.Name="World";world.Parent=Sounds
 local muffle=Instance.new("EqualizerSoundEffect");muffle.Name="Folded";muffle.LowGain,muffle.MidGain,muffle.HighGain=0,0,0;muffle.Parent=world
+-- The match's sounds out in the room (shots, shots flying past, folds, boosters) are silent at the main menu (Alan
+-- 2026-12-14: "I'm in the menu, not the game"); music and menu sounds stay. Inside World, so the muffle reaches them.
+local match=Instance.new("SoundGroup");match.Name="Match";match.Parent=world
 local function id(definition)
  return type(definition[1])=="number" and "rbxassetid://"..definition[1] or "rbxasset://sounds/"..definition[1]
 end
@@ -288,6 +291,7 @@ function Audio.play(name,position,reach,group,speed)
  sound.RollOffMaxDistance=reach or 450
  local spot=spots[sound]
  if position then spot.WorldPosition=position;spot.Parent=workspace.Terrain;sound.Parent=spot else sound.Parent=Sounds end
+ sound.SoundGroup=position and match or world -- (a pooled player may have played the other kind last)
  if sound.SoundId~=recording then sound.SoundId=recording end
  speed=speed or 1
  local seconds=(definition[4] or .22)/speed
@@ -325,7 +329,7 @@ function Audio.flight(part,weapon)
  local sound=part:FindFirstChild("Flight")
  if not sound then
   local definition=definitions.flight
-  sound=Instance.new("Sound");sound.Name="Flight";sound.SoundGroup=world;sound.SoundId=id(definition);sound.PlaybackSpeed=definition[2]
+  sound=Instance.new("Sound");sound.Name="Flight";sound.SoundGroup=match;sound.SoundId=id(definition);sound.PlaybackSpeed=definition[2]
   sound.RollOffMinDistance,sound.RollOffMaxDistance=15,WEAPON_HEARING_STUDS;sound.Parent=part
  end
  local missile=weapon=="eraser" or weapon=="pencil"
@@ -341,7 +345,7 @@ local rides,fades=setmetatable({},{__mode="k"}),setmetatable({},{__mode="k"})
 function Audio.ride(name,part)
  local definition=definitions[name];if not (definition and part) then return end
  local sound=part:FindFirstChild("Ride")
- if not sound then sound=Instance.new("Sound");sound.Name="Ride";sound.SoundGroup=world;sound.RollOffMinDistance,sound.RollOffMaxDistance=40,WEAPON_HEARING_STUDS;sound.Parent=part end
+ if not sound then sound=Instance.new("Sound");sound.Name="Ride";sound.SoundGroup=match;sound.RollOffMinDistance,sound.RollOffMaxDistance=40,WEAPON_HEARING_STUDS;sound.Parent=part end
  if fades[sound] then fades[sound]:Cancel();fades[sound]=nil end
  sound.SoundId=id(definition);sound.PlaybackSpeed=definition[2];sound.Volume=definition[3]*(Root:GetAttribute("SoundVolume") or 1)
  local start,loop=definition.start or 0,definition.loop
@@ -458,8 +462,12 @@ function Audio.start(getPlane)
  volumes();nextTrack()
  -- Folded: the muffle goes on over half a second (your own fold's crumple is heard first) and fades off over one.
  task.spawn(function()
-  local was,wasDown
+  local was,wasDown,wasMenu
   while true do
+   -- At the main menu: not in a match and no plane of your own (a lesson or the Range has one).
+   local plane=getPlane()
+   local menu=game:GetService("Players").LocalPlayer:GetAttribute("InMatch")~=true and not (plane and plane.Parent)
+   if menu~=wasMenu then wasMenu=menu;game:GetService("TweenService"):Create(match,glide,{Volume=menu and 0 or 1}):Play() end
    task.wait(.25)
    local now,down=inClassroom(),folded()
    if now~=was then was=now;volumes() end
@@ -473,7 +481,8 @@ function Audio.start(getPlane)
   if value:find("Purchased") or value:find("simulation complete") or value:find("Part unlocked") then Audio.play("purchase") end
  end)
  Root:WaitForChild("RoundView").OnClientEvent:Connect(function(s)
-  if s.phase~=lastPhase then if s.phase=="ACTIVE" then Audio.play("start") elseif s.phase=="RESULTS" then Audio.play("finish") end;lastPhase=s.phase end
+  local playing=Players.LocalPlayer:GetAttribute("InMatch")==true -- (the match's start and end jingles are the match's)
+  if s.phase~=lastPhase then if playing and s.phase=="ACTIVE" then Audio.play("start") elseif playing and s.phase=="RESULTS" then Audio.play("finish") end;lastPhase=s.phase end
  end)
  local function combat(events)
   for _,event in ipairs(events) do

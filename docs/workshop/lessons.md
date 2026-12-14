@@ -2394,5 +2394,10 @@ Back to [HOME](../HOME.md)
   opens it as well as the pause clipboard; `GuiService.MenuIsOpen` tells; Esc again closes it.
 - **Edit-mode `require` keeps old modules after Rojo syncs** (2026-12-14): new `config/*.json` numbers read as nil in
   Edit; run tests on the Server in Play.
+- **Flight test kit, second round** (2026-12-14): planes in `workspace.Planes` are named by user id, not name. The
+  surest launch is `Root.FlightAction:FireServer("launch")` from the Client (Return and MCP clicks on LAUNCH often did
+  nothing). `Life` counts planes, not health: a test pilot flown by script crashes into the town every few seconds, so
+  relaunch inside the measuring loop. Match-to-match noise swamps 60-second guide-on/off samples (the same setup read
+  34/9 and 2/16). The Device Simulator switches from a Client `execute_luau` (`StudioDeviceSimulatorService`).
 - **A shot's part faces backward** (2026-12-14): `EffectRotation` turns the pellet model 180 degrees, so a ShotVisual's
   LookVector points back; measure a shot's way by its movement between frames.
