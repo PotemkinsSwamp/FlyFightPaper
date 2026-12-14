@@ -53,6 +53,13 @@ rebuild (the rebuilt town lives only in the online place).
   about 21 s of replay; longer clips are filmed in pieces split at a camera cut (the replay is exact, so the join
   doesn't show). Studio only draws in front and with the screen awake: `tools/keep_screen_awake.ps1` while filming
   when Alan is away (a sleeping screen also slowed a recording's clock to a crawl).
+- **What filmed well (2026-12-14 night, 4 outside reviews):** a fold reads when the camera cuts to a `hold` on the
+  plane being folded (a shoulder shot alone shows only far specks); shoulder shots on a big skin need
+  `offset = (12, 12, 50)` or the hero fills the frame; skins with big trails (Dragon Embers, Photo Finish, Holo
+  Rainbow, Smoke Bomb) are filmed from the front or side, never from behind; `pass` and `hold` can land inside hanging
+  props (a tube) and walls, so keep such stretches under a second; a replay started before the last one ends (no
+  wait) chains several replays into one capture with no game screens between them (S8); still cameras far from a
+  fight get blocked by buildings (no line-of-sight check yet), so wide battle shots aren't possible yet.
 - **Editing:** `tools/cut_clip.py` finds the replay's first frame in the recording, crops tall 9:16 around the plane
   (from `track`) or wide 16:9, levels the sound to -16 LUFS, joins pieces (`--join`) and adds the end card
   (`--endcard`: the game's title art fades in low over the last 1.8 s). Slow motion (`--slow`) is off by default:
