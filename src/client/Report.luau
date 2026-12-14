@@ -16,8 +16,8 @@ function Report.looking(id)
 	looking, since = id, os.clock()
 end
 
--- Something shown over the game for `seconds` ("report card", "fold cam"); an offer "seen" or "tapped" ("fold card");
--- the invite prompt opened.
+-- Something shown over the game for `seconds` ("report card", "fold cam"); an offer's step ("fold weapon", "fold skin",
+-- "fold trail": the server's allow-list says which steps); the invite prompt opened.
 function Report.view(name, seconds) send("view", name, seconds) end
 function Report.offer(name, step) send("offer", name, step) end
 function Report.invited() send("invite") end

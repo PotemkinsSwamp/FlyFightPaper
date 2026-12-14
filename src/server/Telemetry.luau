@@ -126,7 +126,7 @@ end
 
 -- ===== The shop (plan step 2) and time on each menu screen =====
 -- A shop visit starts when the shop board, Customize or the chests open, and lasts until another screen; one Shop
--- funnel run per visit. Buys outside a visit (fold card, report card) aren't in the funnel; their RobuxBox events are.
+-- funnel run per visit. Buys outside a visit (fold cam, report card) aren't in the funnel; their RobuxBox events are.
 -- Paper buys never show Roblox's box, so the box is the RobuxBox event, not a funnel step (a skipped step counts as done).
 local SHOP = { shop = true, customize = true, chests = true }
 local SCREENS = { game = true, home = true, pause = true, queued = true, settings = true, hangar = true, emotes = true,
@@ -135,7 +135,7 @@ for name in SHOP do SCREENS[name] = true end
 local VIEWS = { ["report card"] = true, ["fold cam"] = true } -- shown over the game, timed by the client
 -- The fold cam's offers and their steps: the weapon's buy moment; a skin's or trail's card and each of its buttons.
 local LOOK_STEPS = { seen = true, ["find in hangar"] = true, ["buy now"] = true, bought = true }
-local FOLD = { ["fold card"] = { seen = true, tapped = true, bought = true }, ["fold skin"] = LOOK_STEPS, ["fold trail"] = LOOK_STEPS }
+local FOLD = { ["fold weapon"] = { seen = true, tapped = true, bought = true }, ["fold skin"] = LOOK_STEPS, ["fold trail"] = LOOK_STEPS }
 local STEPS = { "Opened shop", "Looked at an item", "Pressed Buy", "Bought" }
 local LIMIT = 40 -- client reports a minute per player; more are dropped (a stuck or cheating client can't flood the dashboard)
 local players = setmetatable({}, { __mode = "k" })
@@ -180,7 +180,7 @@ function Telemetry.report(player, kind, a, b)
 	elseif kind == "view" and VIEWS[a] and type(b) == "number" and b == b then -- the report card, the fold cam
 		Telemetry.event(player, "ScreenSeconds", math.clamp(math.floor(b), 0, 600), "Screen - " .. a)
 	elseif kind == "offer" and FOLD[a] and FOLD[a][b] then -- the fold cam's cards (FoldCam)
-		Telemetry.event(player, a == "fold card" and "FoldOffer" or "FoldLook", 1, "Step - " .. b, a ~= "fold card" and "Kind - " .. a:sub(6) or nil)
+		Telemetry.event(player, a == "fold weapon" and "FoldWeapon" or "FoldLook", 1, "Step - " .. b, a ~= "fold weapon" and "Kind - " .. a:sub(6) or nil)
 	elseif kind == "invite" then
 		Telemetry.event(player, "Friends", 1, "Step - invite prompt")
 	elseif kind == "notify" and (a == "shown" or a == "can ask again" or a == "cannot ask again") then

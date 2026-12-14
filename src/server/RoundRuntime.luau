@@ -124,7 +124,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     end
     if not bot then return end
     local weapon;for _,mount in bot.loadout.weapon_mounts or {} do weapon=weapon or mount or nil end
-    if value=="paid" then -- "Fold card": the lowest-level paid gun you don't have names the fold (bots rarely carry one)
+    if value=="paid" then -- "Fold cam, paid gun": the lowest-level paid gun you don't have names the fold (bots rarely carry one)
      local owns=(self.profiles:view(player) or {}).ownership or {};local best
      for _,w in flight.catalog.weapons do
       if w.paper_price>0 and not owns[w.id] and (not best or w.min_level<best.min_level) then best=w end

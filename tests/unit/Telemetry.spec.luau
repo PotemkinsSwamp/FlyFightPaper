@@ -49,7 +49,7 @@ function Spec.run()
 			for _, r in Telemetry.recent do if r[1] == "Shop" then table.insert(list, r[2]) end end
 			return table.concat(list, ",")
 		end
-		Telemetry.shopStep(me, 3) -- a fold card's Buy, no visit
+		Telemetry.shopStep(me, 3) -- a fold cam Buy, no visit
 		assert(steps() == "", "no visit, no funnel")
 		Telemetry.report(me, "screen", "shop")
 		Telemetry.report(me, "screen", "customize") -- the same visit
@@ -143,20 +143,21 @@ function Spec.run()
 			.. "ChestOpened 1 Chest - sticker | Got - skin_x | Duplicate;MissionClaimed 1 List - daily;TallyMarks 5 4-7;"
 			.. "Friends 1 Step - joined by invite", table.concat(lines, ";"))
 	end)
-	test("client views, the fold card offer and invites are checked", function()
+	test("client views, the fold cam's offers and invites are checked", function()
 		table.clear(Telemetry.recent)
 		local me = {}
 		Telemetry.report(me, "view", "report card", 11.6)
 		Telemetry.report(me, "view", "secret screen", 3)
-		Telemetry.report(me, "offer", "fold card", "seen")
-		Telemetry.report(me, "offer", "fold card", "find in hangar") -- (a look card's button, not the weapon's)
+		Telemetry.report(me, "offer", "fold weapon", "seen")
+		Telemetry.report(me, "offer", "fold card", "seen") -- (the old desk card's name: gone)
+		Telemetry.report(me, "offer", "fold weapon", "find in hangar") -- (a look card's button, not the weapon's)
 		Telemetry.report(me, "offer", "fold trail", "buy now")
 		Telemetry.report(me, "offer", "fold skin", "tapped") -- (the weapon's step, not a look card's)
 		Telemetry.report(me, "offer", "fold hat", "seen")
 		Telemetry.report(me, "invite")
 		local lines = {}
 		for _, r in Telemetry.recent do table.insert(lines, r[1] .. " " .. r[2] .. " " .. r[3]) end
-		assert(table.concat(lines, ";") == "ScreenSeconds 11 Screen - report card;FoldOffer 1 Step - seen;FoldLook 1 Step - buy now | Kind - trail;Friends 1 Step - invite prompt", table.concat(lines, ";"))
+		assert(table.concat(lines, ";") == "ScreenSeconds 11 Screen - report card;FoldWeapon 1 Step - seen;FoldLook 1 Step - buy now | Kind - trail;Friends 1 Step - invite prompt", table.concat(lines, ";"))
 	end)
 	return output
 end

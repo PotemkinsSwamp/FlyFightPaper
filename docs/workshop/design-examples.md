@@ -148,7 +148,7 @@ cream above the price label.
   squares the same way on a screenshot.
 
 ## Fold card: the pale circle
-`src/client/FoldOffer.luau` puts the part on `Art.circlePale` on the Featured card's blue-violet crayon. Alan: the
+The fold card (removed 2026-12-13) put the part on `Art.circlePale` on the Featured card's blue-violet crayon. Alan: the
 white circle "just doesn't look good".
 
 Why it fails: it is the lightest, largest, flattest shape on a dark, busy, cool card, so it wins figure-ground and

@@ -40,7 +40,7 @@ then (the badges elsewhere are unaffected). Alan's first look (2026-11-30, [play
 | `src/client/Bootstrap.client.luau` | Rank words in Roblox's chat (`TextChatService.OnIncomingMessage`); colours are `Ranks.COLOURS` |
 | `src/client/NameLine.luau` | Draws a line that names pilots as words and badges (measured, shrinks to fit) |
 | `src/client/CombatEffects.luau` | Kill-feed lines through NameLine (slips 530 wide in `FlightHUD`) |
-| `src/client/FlightHUD.luau`, `src/client/FoldOffer.luau` | The lock strip's target and the "Folded by X's" card (the server sends `LockLevel`) |
+| `src/client/FlightHUD.luau` | The lock strip's target (the server sends `LockLevel`) |
 | `src/client/RoundEnd.luau`, `src/client/LevelBar.luau` | Report card rows, its note and the winner banner; your badge after "Level N"; the next-rank line |
 | `src/client/WinnersCutscene.luau` | The badge before each winner's name on the plates |
 | `src/client/UnlockMoment.luau` | "RANK UP!" level-up note |

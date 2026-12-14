@@ -267,9 +267,9 @@ function HUD.start(getPlane, action)
 		pin.Position = UDim2.new(x, 0, 0.5, -2)
 	end
 	status.Words.UIPadding.PaddingLeft, status.Words.UIPadding.PaddingRight = UDim.new(0.12, 0), UDim.new(0.12, 0) -- words stay clear of the pins
-	-- Folded by a part you don't have yet (docs/plan/SHOP-MONEY-PLAN.md N): a card with that part and how to get it
-	-- (FoldOffer), and a goal the shop's Featured card picks up.
-	local owned, foldOffer = {}, require(script.Parent.FoldOffer).new(gui.Parent)
+	-- Folded by a part you don't have yet (docs/plan/SHOP-MONEY-PLAN.md N): a goal the shop's Featured card picks up (the
+	-- fold cam's box offers the part itself: FoldCam).
+	local owned = {}
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile) owned = profile.ownership or owned end)
 	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
 		for _, event in events do
@@ -277,8 +277,6 @@ function HUD.start(getPlane, action)
 				and event.killerId ~= event.victimId and event.how and Catalog:get(event.how.weapon or "")
 			if part and not owned[part.id] then
 				Players.LocalPlayer:SetAttribute("FoldGoal", part.id) -- the shop's Featured card picks it up (this client only)
-				-- (with a fold cam its box offers the part: FoldCam; this desk card is for a fold with no fold cam)
-				if not require(script.Parent.FoldCam).folder(event) then foldOffer.show(part, event.killer, event.killerLevel, event.killerPrestige) end
 			end
 		end
 	end)
@@ -712,10 +710,6 @@ function HUD.start(getPlane, action)
 		-- In the hangar the hangar menu shows Lift, health, score and buttons, so the flight HUD steps aside.
 		local inHangar=shown and plane:GetAttribute("State")=="DESK"
 		desk.update(plane,inHangar)
-		if plane then -- the fold card: put away by a menu over the desk, photo mode or the report card
-			local roundEnd=gui.Parent:FindFirstChild("RoundEnd")
-			foldOffer.step(plane:GetAttribute("State"),Root:GetAttribute("OverlayOpen")==true or Root:GetAttribute("PhotoMode")==true or (roundEnd~=nil and roundEnd.Cover.Visible))
-		end
 		-- The fold cam: only the match strip and the kill feed stay over the shot (Alan 2026-12-04: no Lift, Health,
 		-- weapons or news note; its box says what happens next).
 		local foldCam=Players.LocalPlayer.PlayerGui:FindFirstChild("FoldCam")

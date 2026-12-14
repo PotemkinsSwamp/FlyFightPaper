@@ -126,7 +126,7 @@ our icon is shown versus clicked.
 - Tried it: previewed a skin or trail, tested a part in the Range.
 - Pressed Buy; Roblox's buy box shown; **bought or cancelled** (Roblox tells the game which).
 - Pressed a Paper buy without enough Paper.
-- Saw the fold card's Buy strip / tapped it; saw the starter pack / tapped it; opened Paper packs.
+- Saw the fold cam's buy buttons / tapped them; saw the starter pack / tapped it; opened Paper packs.
 - Every step in the shop as a step list, so we see exactly where people stop.
 We can see looking, trying and walking away; we can't see a thought.
 

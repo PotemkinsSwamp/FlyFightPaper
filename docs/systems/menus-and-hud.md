@@ -150,7 +150,7 @@ Play at phone size 2026-10-29.
 Dev mode: in Studio, and on the game owner's own account in live servers (server-set `Dev` attribute,
 [decision](../decisions/2026-10-29-dev-mode-on-alans-account.md)), a small "Dev" button in the bottom-right corner opens
 the **dev menu** (`DevTools.menu`, [decision](../decisions/2026-12-04-one-dev-menu.md); F8 hides or shows it): categories
-Match (fold cam = a real fold by the nearest enemy bot, `devFoldMe`; fold card = the same fold named by the lowest-level paid gun you don't have, with no fold cam (`DevNoFoldCam`), so the desk card shows; end match now; next mode; next Airspace spot), Bots
+Match (fold cam = a real fold by the nearest enemy bot, `devFoldMe`; fold cam, paid gun = the same fold named by the lowest-level paid gun you don't have, so the weapon card is the buy moment; end match now; next mode; next Airspace spot), Bots
 (High-level bots: Regulars, Veterans and Aces), Account (level account or everything unlocked, rank-up note, first
 visit), Looks (skin, trail), Rewards (tally marks, next day, playtime, treasure map, open chest, a pretend gift),
 Missions, Sound (Booster loudness: each booster's sound on a loop with a slider for how loud it is, `[` and `]` while flying; the three numbers show for Alan to read out) and Old (ace bots). Rows needing Studio's pretend save are left out live. Every other account gets no menu, and
@@ -201,7 +201,7 @@ is one On/Off tab (like Auto-fire) and Launch throw sits beside it. **One pop-up
 under the prize). **Pop-ups pop in** (roadmap item 10, backlog G4; built 2026-12-12): every
 dimmed pop-up over another screen opens at 94% of its size, swells to 101% and settles in a quarter second
 (`PaperUI.popUp`, called by `PaperUI.screen` for a screen with no background that is not floating; the beta
-welcome, "What next?", the fold card, the pause menu's "Leave the match?" note and the Missions chest choice call
+welcome, "What next?", the pause menu's "Leave the match?" note and the Missions chest choice call
 it themselves; Alan 2026-12-12: "it looks good", apply it everywhere it can be). Not popped: whole screens, floating layers that move
 their own pieces (Gift Calendar, report card) and the tally help note, whose frame must stay on its card.
 **Never half-built** (Alan 2026-12-12: "you'll see the buttons on top of it, but you won't see the background"; his
@@ -209,11 +209,11 @@ go on both halves and the half second): when a screen's cover shows, `PaperUI.sc
 have not been drawn this visit (`PaperUI.missing`, by picture id). If there are any, the sheet stays out of sight
 while a small twin of each is drawn (`PaperUI.fetch`), `PaperUI.HOLD` = 0.5 s at most, then the screen arrives whole
 with the pop (whole screens too); a picture still on its way fades in when it lands. Each picture is waited for once
-a visit. A part's 3D picture on a card (`UnlockMoment`'s `view`: shop, backpack, fold card) stays unseen until its
+a visit. A part's 3D picture on a card (`UnlockMoment`'s `view`: shop, backpack, fold cam) stays unseen until its
 shapes and paint are in, 3 s at most, then fades in. The load behind the menu that makes this rare is on
 [performance](performance.md). Not looked at by Alan yet; the Hangar's big plane photo already swapped in whole and
 was not changed. On hold with the shop (Alan's go needed): "Get Paper" doing nothing, Emotes with a price and no Buy, the
-fold card's "Buy now", all only while the shop is not selling. Not audited: the Range board, the Training board.
+fold cam's "Buy now", all only while the shop is not selling. Not audited: the Range board, the Training board.
 **Live standings (Alan 2026-11-06):** during a round, Tab (a tap on the score strip on a phone) opens and closes every
 pilot's Folds, Assists, Crashes and Pts on the Results pages, small at each side so the middle stays clear to fly. Each
 round starts with it closed. It reads the same round news as the score strip. On a phone (checked 2026-11-07, Device
@@ -285,7 +285,6 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/client/WaitScreen.luau` | "Waiting for a desk" note (only when 12 real players fill the server) |
 | `src/client/Loading.luau` | Loading screen |
 | `src/client/FlightHUD.luau` | Everything on screen while flying; hidden during the winners' moment (planes hold still, and the report card's Double and jar row sat where the weapon slip is; 2026-11-12) |
-| `src/client/FoldOffer.luau` | The "Folded by" card: the part that folded you, its level and price, Paper/Robux buy buttons |
 | `src/client/PartBuyNote.luau` | The layered paper note (no sticky note or tape, Alan 2026-12-13) before Roblox's buy box on every Robux part purchase: the part's price, the price of getting it early, the Prestige words, Buy and Cancel; and the Hangar's "Not enough Paper" note on the same paper (`short`) ([decision](../decisions/2026-12-05-hangar-buy-row-and-skip-level-price.md)) |
 | `src/client/PaperUI.luau` | Shared builder for the paper screens; the Treasure Map's movement for any screen (`mover`, `pop`, `pressable`, `sway`: pop in, hop, shake, squash); phone sizes (`isPhone`, `phone`) and the notch-safe sheet; `button` draws its picture at its own shape (Fit) and `fitWords` shrinks words only when they're too long for their paper |
 | `tools/art/unlock_pieces.py` | The unlock backpack's pictures: sheet, its corner tapes, title tape, bags, pull, cream button and the 12 unzip frames (a real zipper's gap), plus the numbers UnlockMoment needs |

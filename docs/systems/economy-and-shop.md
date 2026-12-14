@@ -123,7 +123,7 @@ and is switched off: with `mode` "mock" it never talks to Roblox's shop.
 - **Early part unlocks:** one Roblox product per part that costs Paper (29, `part_<id>` in `config/commerce.json`;
   free gear has none), all off; Robux prices in the [shop prices plan](../plan/SHOP-PRICES-PLAN.md). A part you own flies at any level; Paper purchases still need the level. Buying an owned part is refused.
   Above your level a part's Robux price is the part plus a skip, 10% of the part a level away, capped at the part
-  (`CommerceRules.partRobux`; Hangar, shop and fold offer show it); the skip products are not made yet, so the server
+  (`CommerceRules.partRobux`; Hangar, shop and the fold cam's buy note show it); the skip products are not made yet, so the server
   refuses a locked part's product ([decision](../decisions/2026-12-05-hangar-buy-row-and-skip-level-price.md)).
 - **Not built yet:** VIP pass (benefits not chosen), private
   servers (Roblox setting, Alan) and their match settings, special planes, drawing pass (paid outside check).
@@ -474,7 +474,7 @@ charts fill about a day after the first event; bots never count):
   In Studio nothing is sent; the last 300 records sit on ServerStorage's `TelemetryRecent` attribute (JSON).
 - **Step 2, the shop** (2026-12-06): the **Shop funnel**, one run per shop visit (the shop board, Customize or the
   chests open; it ends on any other screen): 1 Opened shop, 2 Looked at an item, 3 Pressed Buy, 4 Bought. Buys outside
-  a visit (fold card, report card's Double) are not in it. Roblox's purchase box is the **RobuxBox** event instead
+  a visit (fold cam, report card's Double) are not in it. Roblox's purchase box is the **RobuxBox** event instead
   (labels: the offer, `Shown` / `Bought` / `Cancelled`), since Paper buys never show it and a skipped funnel step counts
   as done. **ItemLooked** (value: seconds): a card you don't own tried on in Customize; **ItemTried** (`How - range`):
   a Range build flown with parts you don't own; **PaperShort** (value: Paper short, its band): a part, chest or refold
@@ -495,7 +495,7 @@ charts fill about a day after the first event; bots never count):
   **GiftClaimed** (value and label: the calendar day), **GiftStreak** (`Choice - save / drop`), **MapBox** (`Box 1-6`;
   the last is the treasure), **ChestOpened** (chest, what came out, `New` / `Duplicate`), **MissionClaimed**
   (`List - daily / weekly`), **TallyMarks** (marks held after a match). **Friends** (`Step - invite prompt / joined by
-  invite / played with a friend`), **FoldOffer** (the fold cam's weapon card: `Step - seen / tapped / bought`) and
+  invite / played with a friend`), **FoldWeapon** (the fold cam's weapon card: `Step - seen / tapped / bought`; the desk's fold card it replaced was removed 2026-12-13) and
   **FoldLook** (its skin and trail cards, 2026-12-13: `Step - seen / find in hangar / buy now / bought`, `Kind - skin /
   trail`; bought = a buy started there that arrived, told by the client) are events, not funnels: the steps happen
   to different players or need no order, and it keeps funnel slots free. The starter pack needs nothing new: shop visits

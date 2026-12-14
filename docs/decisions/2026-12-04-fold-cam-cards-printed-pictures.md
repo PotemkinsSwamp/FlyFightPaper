@@ -67,3 +67,8 @@ pictures and photographs of the game cost a lot of work for nothing the player n
   button tapped, bought). Built 2026-12-13: yellow Find in Hangar and green Buy now side by side along the card's
   bottom. My call, his to reverse: a look not sold for Robux (a trail that comes with its skin, a beta capsule skin)
   shows Find in Hangar only, where the Hangar explains how to get it; Buy now says no price (Roblox's box shows it).
+- **Looking at a buy keeps the fold cam (Alan 2026-12-13):** "if you pull up the Roblox one, you have to wait to click
+  the buy", so while the mouse is on a button, or the buy note or Roblox's box is up, the fold cam stays, until "a
+  couple seconds after we think their interest is over" (2 s; at most 60 s past the usual wait, a safety cap of mine).
+- **The desk fold card is out (Alan 2026-12-13):** "we're not doing that anymore"; its code and dev button are deleted
+  so it can never show by accident. A fold with no fold cam shows no card.

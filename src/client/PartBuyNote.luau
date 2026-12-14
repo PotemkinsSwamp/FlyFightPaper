@@ -1,7 +1,7 @@
 -- The note before Roblox's buy box on every Robux part purchase (Alan 2026-12-12 and 2026-12-13: too wordy for a line
 -- beside the button, so a note pops up and Buy is pressed again on it). It shows the part's price and, above your
 -- level, the price of getting it early, then what Prestige does to the part (CommerceRules.prestigeWarning).
--- Opened from the Hangar's buy row and its "Not enough Paper" note, the fold offer card and the shop's part cards.
+-- Opened from the Hangar's buy row and its "Not enough Paper" note, the fold cam's weapon card and the shop's part cards.
 -- The "Not enough Paper" note (PartBuyNote.short) is the same paper: both ways to get the part.
 -- Layered paper, no sticky note or tape (Alan 2026-12-13): a cream sheet, the title on a pinned blue strip laid
 -- over its top edge (yellow on a dark plate was hard to read, his word), each line on a pinned notebook slip, the
@@ -37,7 +37,7 @@ local function close() cover.Visible = false end
 local function sheetFor(h, title)
 	if not cover then
 		cover, sheet = PaperUI.screen(Players.LocalPlayer:WaitForChild("PlayerGui"), "PartBuyNote", {})
-		cover.Parent.DisplayOrder = 20 -- over every menu and the fold card it can be opened from
+		cover.Parent.DisplayOrder = 20 -- over every menu and the fold cam it can be opened from
 		-- An overlay catches every tap: only its own buttons leave it (docs/workshop/lessons.md).
 		local catch = Instance.new("TextButton")
 		catch.Name, catch.Text, catch.AutoButtonColor, catch.BackgroundTransparency = "Catch", "", false, 1
@@ -67,6 +67,8 @@ local function slip(i, text, colour)
 	PaperUI.fitWords(words, 860)
 	return y + SLIP + GAP
 end
+
+function PartBuyNote.isOpen() return cover ~= nil and cover.Visible end -- (the fold cam waits while it is)
 
 local function shown()
 	cover.Visible = true

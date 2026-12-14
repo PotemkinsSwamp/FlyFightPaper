@@ -322,6 +322,8 @@
     "spawn_protection_seconds": 3,
     "respawn_seconds": 4,
     "fold_cam_seconds": 10,
+    "fold_cam_hold_seconds": 2,
+    "fold_cam_hold_max_seconds": 60,
     "plane_contact_health_fraction": 0.1,
     "bounds_grace_seconds": 2,
     "input_delay_allowance_seconds": 0.4,

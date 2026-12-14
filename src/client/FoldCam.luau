@@ -3,7 +3,8 @@
 -- the camera and passes, and the camera settles behind it and follows. A box at the bottom shows that pilot's skin,
 -- the weapon that folded you and their trail, their name and rank; under it "Tap to refold" from the usual wait on
 -- (a tap, a click or Space; an early one is remembered). Do nothing and you watch for up to combat.fold_cam_seconds
--- (the server's rule: FlightService:watch). On your screen only. (No victory roll: Alan 2026-12-03.)
+-- (the server's rule: FlightService:watch); looking at a buy keeps it longer (`interested`). On your screen only. (No
+-- victory roll: Alan 2026-12-03.)
 -- No fold cam for practice, for a crash nobody gets the fold for, or when the folder is already down.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -23,6 +24,7 @@ local Prices = require(Root.Shared.RobuxPrices)
 local Ranks = require(Root.Shared.Ranks)
 local ScreenFit = require(script.Parent.ScreenFit)
 local Audio = require(script.Parent.Audio)
+local PartBuyNote = require(script.Parent.PartBuyNote)
 
 -- Timing, in seconds.
 local WAIT = 0.9 -- your own plane tearing apart first
@@ -100,10 +102,9 @@ local function inOutCubic(x)
 end
 local function outBack(x) x = math.clamp(x, 0, 1) - 1; return 1 + 2.7 * x * x * x + 1.7 * x * x end
 
--- The plane that folded you, when the fold cam should show it (FlightHUD holds the fold offer back until the desk).
+-- The plane that folded you, when the fold cam should show it.
 function FoldCam.folder(event)
 	local me = tostring(Players.LocalPlayer.UserId)
-	if Players.LocalPlayer:GetAttribute("DevNoFoldCam") then return nil end -- the dev menu's "Fold card": the desk card instead
 	if event.kind ~= "death" or event.practice or event.cause == "fresh" or event.victimId ~= me or not event.killerId or event.killerId == me then return nil end
 	local model = planes:FindFirstChild(tostring(event.killerId))
 	return model and model:GetAttribute("State") == "FLYING" and model:FindFirstChild("Root") and model or nil
@@ -243,6 +244,22 @@ function FoldCam.start(getPlane)
 	-- ponytail: a box cancelled here and the same thing bought later elsewhere in the session counts here too; clear
 	-- `asked` on Roblox's purchase-finished signal if the dashboard shows that matters.
 	local asked = {}
+	-- Interest in a buy (Alan 2026-12-13): the mouse on one of the box's buttons, the buy note open, or Roblox's purchase
+	-- box open from here (it makes you wait before Buy). While it lasts the fold cam stays (the server holds your desk:
+	-- "foldHold"), and for combat.fold_cam_hold_seconds after, so you can go back and look.
+	local hovered, boxAt = nil, nil -- the button under the mouse; when Roblox's box was asked for (nil: closed)
+	local function interested()
+		return hovered ~= nil and hovered.Parent ~= nil or PartBuyNote.isOpen()
+			or boxAt ~= nil and os.clock() - boxAt < Gameplay.combat.fold_cam_hold_max_seconds -- (a box never heard closing)
+	end
+	local function watched(button)
+		button.MouseEnter:Connect(function() hovered = button end)
+		button.MouseLeave:Connect(function() if hovered == button then hovered = nil end end)
+		return button
+	end
+	game:GetService("MarketplaceService").PromptProductPurchaseFinished:Connect(function(userId)
+		if userId == Players.LocalPlayer.UserId then boxAt = nil end
+	end)
 	-- A skin's or trail's card (Alan 2026-12-13): yours, a plate; not yours, two buttons along its bottom. Find in Hangar
 	-- asks for your desk, ends the fold cam and opens the Hangar's Customize on that look, where Back brings you straight
 	-- back to the game (Alan 2026-12-04). Buy now opens Roblox's purchase box over the fold cam, so a cancel on either
@@ -259,7 +276,7 @@ function FoldCam.start(getPlane)
 		local count = "fold " .. item.kind
 		Report.offer(count, "seen")
 		local function strip(key, art, text, x, w, turn, press)
-			local button = PaperUI.button(paper, key, art, "", x, SIDE.Y - PAIR_H + OUT.Y, w, PAIR_H, turn, press)
+			local button = watched(PaperUI.button(paper, key, art, "", x, SIDE.Y - PAIR_H + OUT.Y, w, PAIR_H, turn, press))
 			PaperUI.fitWords(on(button, "Words", text, w, PAIR_H, PAIR_SIZE), w * ROOM)
 			table.insert(onCard[paper], button)
 			table.insert(made, button)
@@ -275,7 +292,7 @@ function FoldCam.start(getPlane)
 		if item.robux and (item.kind == "skin" or item.sold) then
 			strip("BuyNow", Assets.mainmenu.strip.green, "Buy now", left + HANGAR_W + PAIR_GAP, BUYNOW_W, 2, function()
 				Report.offer(count, "buy now")
-				asked[item.id] = count
+				asked[item.id], boxAt = count, os.clock()
 				Root.RoundAction:FireServer(profile and profile.mock == true and Prices.buyAction or "buyProduct", "look_" .. item.id)
 			end)
 		end
@@ -318,14 +335,14 @@ function FoldCam.start(getPlane)
 			plate(gunCard, (owned[part.id] or level >= part.min_level) and "Yours" or "Level " .. part.min_level) -- (owned, or free gear)
 			return
 		end
-		Report.offer("fold card", "seen") -- (the fold offer, now on the fold cam: the same count)
-		local strip = PaperUI.button(gunCard, "BuyNow", Assets.mainmenu.strip.green, "", 60, 152, 300, 75, 2, function()
-			Report.offer("fold card", "tapped")
-			require(script.Parent.PartBuyNote).show(part, function()
-				asked[part.id] = "fold card"
+		Report.offer("fold weapon", "seen")
+		local strip = watched(PaperUI.button(gunCard, "BuyNow", Assets.mainmenu.strip.green, "", 60, 152, 300, 75, 2, function()
+			Report.offer("fold weapon", "tapped")
+			PartBuyNote.show(part, function()
+				asked[part.id], boxAt = "fold weapon", os.clock()
 				Root.RoundAction:FireServer("buyProduct", "part_" .. part.id)
 			end)
-		end, 50)
+		end, 50))
 		-- (its own shape, 4 to 1: wider, as in the picture, stretched its paper and blurred it; Alan 2026-12-13)
 		on(strip, "Words", "Buy now", 300, 75, 58)
 		-- The sticker: the chest badge's two paper layers (white die-cut backing, red paper on it), each with its own soft
@@ -417,7 +434,7 @@ function FoldCam.start(getPlane)
 		table.clear(made)
 		focus.Enabled = false
 		gui.Enabled = false
-		shot = nil
+		shot, hovered, boxAt = nil, nil, nil
 	end
 	-- Your profile, and what you own. A buy started here that has arrived is counted, and a card showing it says Yours.
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(view)
@@ -433,7 +450,8 @@ function FoldCam.start(getPlane)
 	local flight = Root:WaitForChild("FlightAction")
 	local function refold() flight:FireServer("refold") end
 	game:GetService("UserInputService").InputBegan:Connect(function(input, taken)
-		if taken or not (shot and shot.mine) then return end -- (a press on a button of the box is `taken`: never a refold)
+		-- (a press on a button of the box is `taken`: never a refold; nor one on Roblox's purchase box or the buy note)
+		if taken or not (shot and shot.mine) or interested() then return end
 		local kind, key = input.UserInputType, input.KeyCode
 		if kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch or key == Enum.KeyCode.Space
 			or key == Enum.KeyCode.Return or key == Enum.KeyCode.ButtonA then refold() end
@@ -460,8 +478,14 @@ function FoldCam.start(getPlane)
 	RunService:BindToRenderStep("FoldCam", Enum.RenderPriority.Camera.Value + 2, function(dt)
 		if not shot then return end
 		local t, mine = os.clock() - shot.began, shot.mine
+		-- Interested in a buy: the server holds your desk (every half second), and the shot stays a moment after.
+		if interested() then
+			shot.keen = os.clock()
+			if mine and os.clock() - (shot.held or 0) > 0.5 then shot.held = os.clock(); flight:FireServer("foldHold") end
+		end
+		local keen = os.clock() - (shot.keen or -math.huge) < Gameplay.combat.fold_cam_hold_seconds + 1
 		-- Your new plane is at the desk (or the watch ran out): the chase camera has it again.
-		if t > Gameplay.combat.fold_cam_seconds + (mine and 1 or 0)
+		if t > Gameplay.combat.fold_cam_seconds + (mine and 1 or 0) and not keen
 			or mine and (getPlane() ~= mine or not mine.Parent or mine:GetAttribute("State") ~= "DESTROYED") then
 			stop()
 			return
@@ -476,7 +500,7 @@ function FoldCam.start(getPlane)
 			if not shot.last then refold(); stop(); return end
 			camera.CFrame, camera.FieldOfView = shot.last, shot.lens
 			shot.gone = shot.gone or t
-			if t - shot.gone > GONE then refold() end
+			if t - shot.gone > GONE and not keen then refold() end
 			return
 		end
 		local at = body.Position

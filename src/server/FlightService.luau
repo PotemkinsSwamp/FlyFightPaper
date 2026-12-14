@@ -104,6 +104,16 @@ function Service.new()
    return
   end
   if action=="crashed" then self:crashed(p,value);return end
+  -- The fold cam held while its player looks at a buy (FoldCam, Alan 2026-12-13: the mouse on its buttons, the buy note
+  -- or Roblox's box open), sent every half second: the desk waits fold_cam_hold_seconds past the last one, and never
+  -- more than fold_cam_hold_max_seconds past the usual wait. (Before the throttle: it must not eat a refold tap.)
+  if action=="foldHold" then
+   if p.refoldAt and p.model:GetAttribute("State")=="DESTROYED" then
+    local combat=Gameplay.combat
+    p.respawnAt=math.min(math.max(p.respawnAt,workspace:GetServerTimeNow()+combat.fold_cam_hold_seconds),p.refoldAt+combat.fold_cam_hold_max_seconds)
+   end
+   return
+  end
   local now=workspace:GetServerTimeNow();if now-p.lastAction<0.35 then return end;p.lastAction=now
   if action=="launch" and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then self:launch(p);if self.onLaunch then self.onLaunch(player) end
   elseif action=="fresh" and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then self:destroy(p,{kind="fresh"},"fresh")
@@ -410,7 +420,8 @@ function Service:destroy(p,how,cause)
  if self.onDeath then self.onDeath(p,cause or "collision") end
 end
 -- The fold cam (Alan 2026-12-03): a player folded by a pilot who is still flying may watch that plane for up to
--- combat.fold_cam_seconds; "refold" brings the desk sooner. `RefoldAt` tells the client when "Tap to refold" may show.
+-- combat.fold_cam_seconds; "refold" brings the desk sooner, "foldHold" later. `RefoldAt` tells the client when "Tap to
+-- refold" may show.
 function Service:watch(p)
  p.refoldAt=p.respawnAt;p.respawnAt=workspace:GetServerTimeNow()+Gameplay.combat.fold_cam_seconds
  p.model:SetAttribute("RefoldAt",p.refoldAt)
