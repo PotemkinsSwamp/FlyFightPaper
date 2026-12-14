@@ -110,7 +110,8 @@ function DailyGiftScreen.new(playerGui, api)
 		-- the game's usual lettering: white with a dark edge (Alan 2026-12-02: dark-only "looks like dry erase marker")
 		local edge = label:FindFirstChildOfClass("UIStroke")
 		edge.Thickness = math.max(2, size * 0.08)
-		label:GetPropertyChangedSignal("TextSize"):Connect(function() edge.Thickness = math.max(2, label.TextSize * 0.08) end)
+		-- (deferred: PaperUI.ink's own thin stroke also follows TextSize and must not have the last word)
+		label:GetPropertyChangedSignal("TextSize"):Connect(function() task.defer(function() edge.Thickness = math.max(2, label.TextSize * 0.08) end) end)
 		return label
 	end
 	for i, t in Layout.tiles do
@@ -180,6 +181,21 @@ function DailyGiftScreen.new(playerGui, api)
 		hit.Activated:Connect(function() if m.ready then claim() else m.shakeAt = os.clock(); if m.why then say(m.why) end end end)
 	end
 	local days, order = {}, {}
+	-- A prize's words on a phone (Alan 2026-12-14: 11 points there, the skin names' 14 is the aim): bigger, two lines a
+	-- little further apart (dy), and never wider than room.
+	local function phoneWords(label, size, dy, room)
+		PaperUI.phone(label, { TextSize = size, Position = label.Position + UDim2.fromOffset(0, dy) })
+		PaperUI.fitWords(label, room)
+	end
+	-- A plate drawn h tall on a phone (its shape kept, its middle and its shadows' offsets kept).
+	local function phonePlate(image, h)
+		local size = image.Size
+		local w = h * size.X.Offset / size.Y.Offset
+		local shift = UDim2.fromOffset((size.X.Offset - w) / 2, (size.Y.Offset - h) / 2)
+		for _, p in { image, table.unpack(shadowsOf[image]) } do
+			PaperUI.phone(p, { Size = UDim2.fromOffset(w, h), Position = p.Position + shift })
+		end
+	end
 	local function scratchFrame(group, d, cx, cy, w, h)
 		local clip = Instance.new("Frame")
 		clip.Name, clip.BackgroundTransparency, clip.ClipsDescendants, clip.ZIndex = "Scratch", 1, true, 5
@@ -207,15 +223,28 @@ function DailyGiftScreen.new(playerGui, api)
 			local under = plate("torn9", group, 75, 80 + size / 2 + 24, 58)
 			under.ZIndex = 2
 			shadow(under, 4)
-			for i, line in lines do ink(group, "Words" .. i, line, 75, 80 + size / 2 + 24 + (i - 1.5) * 25, 120, 27) end
+			phonePlate(under, 64)
+			for i, line in lines do
+				local words = ink(group, "Words" .. i, line, 75, 80 + size / 2 + 24 + (i - 1.5) * 25, 136, 27)
+				phoneWords(words, 36, (i - 1.5) * -1, 136)
+			end
 			circle = Vector2.new(75, 80)
 		else
 			local stop = piece(stopPiece(reward), group, 75 - STOP_W / 2, 30, STOP_W, STOP_H)
 			stop.ZIndex = 2
 			shadow(stop, 4)
 			local below = 30 + STOP_H * 0.8 -- the label plate's middle
+			-- Phones: the bigger words get a torn plate of their own over the picture's (its plate is too small for
+			-- them), as the chest days have. (piece, not plate: plate's turn count would tilt the computer's plates anew)
+			local h = #lines == 1 and 58 or 62
+			local w = h * Layout.pieces.torn9.w / Layout.pieces.torn9.h
+			local own = piece("torn9", group, 75 - w / 2, below - h / 2, w, h)
+			own.Rotation, own.ZIndex = ((d * 3) % 5 - 2) * 0.8, 3
+			shadow(own, 4)
+			for _, p in { own, table.unpack(shadowsOf[own]) } do p.Visible = false; PaperUI.phone(p, { Visible = true }) end
 			for i, line in lines do
-				ink(group, "Words" .. i, line, 75, #lines == 1 and below or below + (i - 1.5) * 26, 116, 30)
+				local words = ink(group, "Words" .. i, line, 75, #lines == 1 and below or below + (i - 1.5) * 26, 116, 30)
+				phoneWords(words, #lines == 1 and 40 or 36, #lines == 1 and 0 or (i - 1.5) * -2, 116)
 			end
 			circle = Vector2.new(75, 30 + STOP_H * 0.3)
 		end

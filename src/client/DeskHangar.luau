@@ -136,7 +136,15 @@ function DeskHangar.new(playerGui, api)
 
 	-- Health, Lift and Boost show what is left now; Speed shows the build (Alan 2026-10-22: these four, no turning
 	-- or weight here; Customize has the full sheet). Rows sit clear of the paper's binder holes and edges.
-	local statsPaper = image(left, "StatsSheet", Shelf.statsPaper, 296, PHOTO_Y, 324, 330, 1)
+	-- The sheet in a frame of its own so a phone draws it half again bigger (Alan 2026-12-14: its words were 8 points
+	-- there; the skin names' 14 is the aim). The phone's four strips below sit lower to make room.
+	local statsCard = Instance.new("Frame")
+	statsCard.Name, statsCard.BackgroundTransparency, statsCard.Parent = "StatsCard", 1, left
+	statsCard.Position, statsCard.Size = UDim2.fromOffset(296, PHOTO_Y), UDim2.fromOffset(324, 330)
+	local statsGrow = Instance.new("UIScale")
+	statsGrow.Parent = statsCard
+	PaperUI.phone(statsGrow, { Scale = 1.5 })
+	local statsPaper = image(statsCard, "StatsSheet", Shelf.statsPaper, 0, 0, 324, 330, 1)
 	statsPaper.ScaleType = Enum.ScaleType.Stretch
 	ScreenFit.atSide(statsPaper) -- (notes over the game keep right of the photo and stats: Alan 2026-12-04, the match tip sat on them)
 	local statsPieces = { statsPaper } -- (hidden while the vote's cards lie over them, every screen: Alan 2026-12-05)
@@ -151,17 +159,18 @@ function DeskHangar.new(playerGui, api)
 		{ "Boost", colours.Swerve, function(p) return p:GetAttribute("Boost") or 0, p:GetAttribute("BoostMax") or 0 end },
 	}
 	for i, row in rows do
-		local y = PHOTO_Y + 66 + (i - 1) * 56
+		local y = 66 + (i - 1) * 56
 		-- The label at its own shape (313 x 90), the name inside its paper (Alan 2026-11-09: names filled the strip).
-		local strip = image(left, row[1] .. "Row", Shelf.statLabel, 340, y + 10, 125, 36)
+		local strip = image(statsCard, row[1] .. "Row", Shelf.statLabel, 44, y + 10, 125, 36)
 		strip.ImageColor3 = row[2]
-		local label = centred(words(left, row[1] .. "Name", row[1], 348, y + 14, 109, 28, 25), 25)
-		PaperUI.phone(label.UITextSizeConstraint, { MaxTextSize = 30 })
+		local label = centred(words(statsCard, row[1] .. "Name", row[1], 52, y + 14, 109, 28, 25), 25)
+		PaperUI.phone(label, { Position = UDim2.fromOffset(52, y + 12), Size = UDim2.fromOffset(109, 32) })
+		PaperUI.phone(label.UITextSizeConstraint, { MaxTextSize = 32 })
 		table.insert(statsPieces, strip)
 		table.insert(statsPieces, label)
 		row.cells = {}
 		for k = 1, 5 do
-			row.cells[k] = image(left, row[1] .. "Box" .. k, Shelf.statBoxEmpty, 474 + (k - 1) * 26, y + 16, 24, 24)
+			row.cells[k] = image(statsCard, row[1] .. "Box" .. k, Shelf.statBoxEmpty, 178 + (k - 1) * 26, y + 16, 24, 24)
 			row.cells[k].ImageColor3 = row[2]
 			table.insert(statsPieces, row.cells[k])
 		end
@@ -312,7 +321,7 @@ function DeskHangar.new(playerGui, api)
 	end, 34)
 	-- Phones: the four strips bigger and closer (Alan 2026-12-04: "too much space" between them): each paper fills its
 	-- tap, 112 tall (about 41 points), with a sliver of 12 between them so a tap never presses the next one.
-	PaperUI.phone(switch, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 448) })
+	PaperUI.phone(switch, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 618) })
 	PaperUI.phone(switch.Label, { TextSize = 46 })
 	-- Rewards (Alan 2026-11-28): between the switch and Missions. Opens the Treasure Map over the desk; a red "!" hops on
 	-- it while a prize waits there. Green, the colour of the map's Collect all and the Missions' Claim.
@@ -321,7 +330,7 @@ function DeskHangar.new(playerGui, api)
 	end, 36)
 	-- (Position is a strip's centre: 124 apart on a phone, the taps never overlapping; 2026-11-29 boxes 140 tall only
 	-- 100 apart overlapped, and Switch and Rewards pressed the strip below.)
-	PaperUI.phone(rewards, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 572) })
+	PaperUI.phone(rewards, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 742) })
 	PaperUI.phone(rewards.Label, { TextSize = 46 })
 	require(script.Parent.TreasureMap).notify(rewards, 44, 64)
 	-- Missions (Alan 2026-12-04): the strip opens the Mission Planner over the game, on a PC as on a phone (the
@@ -329,7 +338,7 @@ function DeskHangar.new(playerGui, api)
 	local missionsStrip = button(left, "Missions", Assets.unlock.buttonCream, "Missions", 226, 580, 300, 96, -1, function()
 		require(script.Parent.MenuController).show("missions", true)
 	end, 36)
-	PaperUI.phone(missionsStrip, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 696) })
+	PaperUI.phone(missionsStrip, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 866) })
 	PaperUI.phone(missionsStrip.Label, { TextSize = 46 })
 	-- A red "!" on the strip's corner while a mission is waiting to be claimed (a shape and a word, not colour alone).
 	local missionsFlag = PaperUI.bang(missionsStrip, 44, 64)
@@ -339,7 +348,7 @@ function DeskHangar.new(playerGui, api)
 	-- shows it so it can be checked). The Missions list drops down over it.
 	local invite = button(left, "Invite", Assets.unlock.buttonCream, "Invite friends", 226, 670, 300, 96, 1, require(script.Parent.InviteFriends).invite, 36)
 	invite.ImageColor3, invite.Visible = Color3.fromRGB(165, 205, 255), false
-	PaperUI.phone(invite, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 820) })
+	PaperUI.phone(invite, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 990) })
 	PaperUI.phone(invite.Label, { TextSize = 46 })
 	task.spawn(function() invite.Visible = require(script.Parent.InviteFriends).canInvite() or game:GetService("RunService"):IsStudio() end)
 	-- A preset picked in the Hangar shows here too.

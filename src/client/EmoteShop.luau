@@ -137,6 +137,8 @@ function EmoteShop.new(playerGui, api)
 	local nameWords = PaperUI.blackOutline(PaperUI.loud(centred(PaperUI.words(sheet, "Name", "Pick an emote", W / 2 - 290, 884, 580, 46, 42))))
 	local lineWords = PaperUI.blackOutline(centred(PaperUI.words(sheet, "Line", "Tap a card to watch it on the TV.", W / 2 - 290, 926, 580, 26, 22)))
 	nameWords.TextColor3, lineWords.TextColor3 = WHITE, CHALK
+	PaperUI.phone(lineWords, { TextSize = 36 }) -- (phones: 7 points was too small)
+	PaperUI.fitWords(lineWords, 580)
 	local strip = Assets.mainmenu.strip
 	local buyRobux -- (made per pick: PaperUI.robuxButton takes its price when made)
 	local use = PaperUI.button(sheet, "Use", strip.blue, "Use", W / 2 - BUTTON_W / 2, by, BUTTON_W, BUTTON_H, -1, function()
@@ -159,6 +161,7 @@ function EmoteShop.new(playerGui, api)
 		local sub = centred(PaperUI.words(sheet, "Sub" .. column.kind, column.line, column.x, 203, GRID, 30, 24))
 		sub.TextColor3 = CHALK
 		PaperUI.blackOutline(sub)
+		PaperUI.phone(sub, { TextSize = 38, Position = UDim2.fromOffset(column.x, 199) }) -- (phones: 8 points was too small)
 		-- Cheapest first, the free one leading (Alan 2026-11-25); same price: the config's order.
 		local list, place = table.clone(Emotes.list(column.kind)), {}
 		for i, emote in list do place[emote] = i end
@@ -177,8 +180,14 @@ function EmoteShop.new(playerGui, api)
 			view.Parent = button
 			local name = centred(PaperUI.words(button, "Name", emote.name, 8, 71, CARD_W - 16, 28, 22))
 			PaperUI.loud(name)
-			PaperUI.fitWords(name, CARD_W - 28)
+			PaperUI.fitWords(name, CARD_W - 30) -- (inside the card's torn edges)
 			local price = centred(PaperUI.words(button, "Price", "", 8, 94, CARD_W - 16, 22, 20))
+			-- Phones (Alan 2026-12-14: 7 points there, the skin names' 14 is the aim): the kid a little higher, the name
+			-- and price as big as the card's paper allows.
+			PaperUI.phone(view, { Position = UDim2.fromOffset(25, 5) })
+			-- (one size for every name, the longest's: a name shrunk under 40 drew lighter than its neighbours)
+			PaperUI.phone(name, { Position = UDim2.fromOffset(8, 54), Size = UDim2.fromOffset(CARD_W - 16, 40), TextSize = 36 })
+			PaperUI.phone(price, { Position = UDim2.fromOffset(8, 86), Size = UDim2.fromOffset(CARD_W - 16, 34), TextSize = 34 })
 			PaperUI.image(button, "Pin", Assets.hud[column.pin], CARD_W / 2 - 8, -9, 16, 16)
 			cards[emote.id] = { button = button, view = view, price = price, emote = emote, kind = column }
 		end

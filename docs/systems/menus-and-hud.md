@@ -126,6 +126,12 @@ was hidden: the Hangar shelf's "Range" tab looked like a blank second Back). A p
 button's resting size, so the hover grow can no longer switch it off mid-tap (that lost taps on the Range Hangar's Back).
 Phone screen check 2026-10-29 (Device Simulator): Training board, match desk, Range menu good; the vote's cards and
 help line were ~13 points, now taller cards with ~17-point words; the results card's names are ~14 points (heads crowd).
+Phone writing (2026-12-14, iPhone 17 Pro, measured as TextSize x the UIScale chain, or TextBounds for scaled words;
+the aim is the skin names' 14): the desk's stats card is drawn 1.5x (`StatsCard` frame) with its four strips lower,
+14; the main menu card's labels 14, "Planes downed" says "Folds" on phones (too long for its square at that size); the
+Gift Calendar's prizes 14 (two-line ones 13) on a torn plate of their own over the picture's; Emotes' card names 12
+(one size for all: under 40 Kalam's bold weight drops), prices 11, board lines 13. Still small: the desk's loadout
+photo names (6) and the big photo's name tape (8).
 Phones (2026-10-24, seen in Studio's Device Simulator, not yet on a real phone): every paper screen has phone sizes
 (`PaperUI.phone`, a screen under 540 points tall; a PC keeps exactly what was drawn). Menu backgrounds reach past a
 phone's notch and crop from the bottom (titles stay whole); buttons stay in the safe area. Desk strips, lesson notes,

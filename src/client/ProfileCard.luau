@@ -152,16 +152,18 @@ function ProfileCard.new(parent, x, y)
 	piece(card, "barOutline", 63, 397)
 	local nextLine = PaperUI.ink(card, "Next", "", P(66), P(466), P(639), P(54), T(44), Enum.TextXAlignment.Left)
 	PaperUI.fitWords(nextLine, P(639))
-	-- The four stats: picture at the left, the number big over its label in the room right of it.
+	-- The four stats: picture at the left, the number big over its label in the room right of it. On a phone the labels
+	-- grow to the skin names' size (Alan 2026-12-14: 10-11 points there), and "Planes downed", too long for its square at
+	-- that size, says "Folds" (the game's own word for downing a plane).
 	local SQ_H = 145
 	local numbers = {}
 	for _, s in {
 		{ "paper", 27, 540, "stat1", UIAssets.shop.iconPaperSmall, 118, 626 / 476, "Paper" },
-		{ "downed", 387, 540, "stat2", "iconDowned", 96, 124 / 111, "Planes downed" },
+		{ "downed", 387, 540, "stat2", "iconDowned", 96, 124 / 111, "Planes downed", "Folds" },
 		{ "wins", 27, 704, "stat3", UIAssets.results.goldStar, 108, 152 / 142, "Wins" },
 		{ "matches", 387, 704, "stat4", "iconFlag", 92, 1, "Matches" },
 	} do
-		local key, sx, sy, plate, icon, iw, shape, label = table.unpack(s)
+		local key, sx, sy, plate, icon, iw, shape, label, phoneLabel = table.unpack(s)
 		piece(card, plate, sx, sy, 376, SQ_H + 2 * PAD, true)
 		local ih = iw / shape
 		if PIECES[icon] then piece(card, icon, sx + 12, sy + (SQ_H - ih) / 2, iw, ih)
@@ -173,6 +175,7 @@ function ProfileCard.new(parent, x, y)
 		numbers[key] = number
 		local words = PaperUI.ink(card, "Label", label, P(left), P(sy + 84), P(right - left), P(SQ_H - 92), T(36))
 		PaperUI.fitWords(words, P(right - left))
+		PaperUI.phone(words, { TextSize = 35, Text = phoneLabel or label })
 	end
 	-- One pin holds the card to the board.
 	PaperUI.image(card, "PinTop", UIAssets.hud.pinBlue, P(365), P(-22), P(52), P(52))
