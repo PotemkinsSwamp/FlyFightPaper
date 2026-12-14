@@ -1,10 +1,10 @@
 # Latest FlyFightPaper handoffs
 
-[Current marketing handoff](handoff-2026-12-14-0619-marketing-lane-journal-3-directed-shorts.md)
+[Current marketing handoff](handoff-2026-12-14-0645-marketing-lane-journal-4-directed-shorts-working.md)
 
-START HERE (marketing): journal 3 (session still working, Alan asleep). The first 21 clips are rejected drafts; Alan's go is for directed, choreographed shorts with smooth cameras, plus music versions, filmed in the main place (never saved). Plan: docs/plan/MARKETING-DIRECTED-SHORTS.md. Holds: main-place saves, uploads, posting, money, outside downloads.
+START HERE (marketing): journal 4 (session still working, Alan asleep). The directed-shorts pipeline works in the main place (staged actors, flowing cameras, 60 fps recording, title and music versions). Short 1 "The chase" and Short 2 "One take" are in rehearsal; more shorts follow. My Play is running in the main place: never save it. Holds: main-place saves, uploads, posting, money, outside downloads.
 
-Previous (marketing): [handoff-2026-12-14-0540-marketing-lane-overnight-done.md](handoff-2026-12-14-0540-marketing-lane-overnight-done.md)
+Previous (marketing): [handoff-2026-12-14-0619-marketing-lane-journal-3-directed-shorts.md](handoff-2026-12-14-0619-marketing-lane-journal-3-directed-shorts.md)
 
 ★ START HERE for [matching 3D prints](handoff-2026-12-09-2044-matching-prints.md). Temporary comparison open in Play for Alan. No new place save by Codex.
 
