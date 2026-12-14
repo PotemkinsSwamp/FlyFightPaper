@@ -9,7 +9,10 @@ Outside the windows is a schoolyard.
 
 ## Where it stands (2026-12-14)
 **The one match look, saved to Roblox as version 1896, not published (Alan: "it looks good";** [decision](../decisions/2026-12-13-backlog-trim-and-graphics.md)**):**
-the place's Lighting style is Realistic. In a match `RoomLook` lights the room from above, as its ceiling lights
+since the later the same day its light is as bright, warm and colourful as the old look's, with light surfaces kept
+from glaring (Alan: "rainy day ... dreary", then "the whites are too bright", then "Good now"; measured against the
+old look from the same spots; Alan saved and published it).
+The place's Lighting style is Realistic. In a match `RoomLook` lights the room from above, as its ceiling lights
 would (the sun stands almost overhead, soft-edged, with a bright fill: Alan's second flight found a low window sun
 "so dark everywhere", [playtest](../playtests/2026-12-13-match-look-first-flight.md)), the ceiling lamps' panels
 shine, the ceiling glows faintly, warm haze, glow (no window sun shafts: Alan, 2026-12-13), soft dark strips at

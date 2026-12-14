@@ -71,7 +71,9 @@
   It looks like a rainy day"; he wants the old look's "well lit, happy" light with the new materials, reflections and
   shadows. Matched by measuring the same camera spots in both looks (`RoomLook` MATCH, EFFECTS, haze 0.14 -> 0.05;
   pictures `.planning/match-look/`). Then "the whites are too bright ... like looking at snow on a sunny day": less
-  sun, more soft fill, half the sky shine, glow only on truly bright things. Waiting on his flight.
+  sun, more soft fill, half the sky shine, glow only on truly bright things. His look after: "Good now"; he saved
+  and published it. Known: the shiny desk hides the wood grain, so the runway in the desk hangar reads paler
+  than the old orange wood (offered less desk shine; he kept it).
 - **Undo, everything:** Lighting.LightingStyle back to Soft; remove `RoomLook`'s line in `Bootstrap.client.luau`;
   MaterialService "FFP Cardboard" NormalMap back to rbxassetid://109458590367756 and "FFP Cardboard Smooth" to empty
   (or delete those two and rename their "... Old" twins); delete MaterialService "FFP Carton Gloss"; every `CityRug` SurfaceAppearance NormalMap back to

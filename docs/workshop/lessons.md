@@ -879,6 +879,14 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   floor; WoodPlanks with the same Reflectance showed nothing.
 - **A light at an opening reads as glow coming out of it (2026-12-14, desk hangars).** To light a covered space like
   the open floor beside it, turn off the cover's CastShadow (client-side is fine) instead of adding lamps.
+- **PreloadAsync with a sound's id as text fetches it as a picture and fails (2026-12-14):** "Asset type does not
+  match requested type", three tries per sound, every join; nothing preloaded. Hand it `Sound` instances (unparented
+  works). A run of those lines in the console at join is this.
+- **Comparing two looks by numbers (2026-12-14):** hold the camera on fixed spots (`BindToRenderStep` after the game's
+  camera, ScreenGuis off), capture both looks back to back, measure mean / middle / brightest tenth / colour / warmth
+  (`R - B`) of each JPEG. Wide shots hid the glare Alan saw; the desk hangar from the plane at the desk showed it.
+  `Options.haze` rewrites the Atmosphere density from Lighting's `MatchHaze`, so a live density test reverts; bots'
+  smoke can fog a held shot for seconds: retake.
 - **Full-screen overlays on phones need `ScreenInsets = None` (2026-12-14).** The default keeps a ScreenGui inside the
   notch's safe area, so a vignette stopped short and left a lighter strip that Alan read as a filter.
 - **Realistic light has no ambient occlusion and no sky shading indoors (2026-12-13).** Ambient and OutdoorAmbient
