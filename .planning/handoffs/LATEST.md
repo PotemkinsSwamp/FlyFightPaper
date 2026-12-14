@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-★ START HERE for [the rigged class pet in Room 14](handoff-2026-12-13-2327-second-map-lane-class-pet.md). Science lab vault and combined local lab only. Review movement and quick passes.
+★ START HERE for [the hamster grip and reactions](handoff-2026-12-14-second-map-lane-hamster-grip.md). Lab FlightTest only. Use normal Launch.
+
+START HERE for [the rigged class pet in Room 14](handoff-2026-12-13-2327-second-map-lane-class-pet.md). Science lab vault and combined local lab only. Review movement and quick passes.
 
 START HERE for [timing a lift pass in Room 14](handoff-2026-12-12-1717-second-map-lane-tower-timing.md). Local FlightTest only.
 
