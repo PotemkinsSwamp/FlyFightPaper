@@ -215,6 +215,10 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    local deadline=os.clock()+30
    while player.Parent and not self.profiles:view(player) and os.clock()<deadline do task.wait(.5) end
    if player.Parent then self:firstMinutes(player,1) end
+   -- The room move, decided as soon as the save is in, while the first loading screen is still up (it used to wait for
+   -- the client's mapReady, sent after the menu showed: Alan's phone, v1958, saw the menu, then the move's screen).
+   if player.Parent and self.matchmaking then self.matchmaking:arrived(player) end
+   player:SetAttribute("RoomSettled",true) -- (a move has set Routing first) the first loading screen may go: Loading.run
   end)
  end
  Players.PlayerAdded:Connect(meet);for _,player in Players:GetPlayers() do meet(player) end
@@ -541,7 +545,6 @@ function Runtime:firstJoin(player)
   local profile=self.profiles:view(player)
   if profile then self:firstMinutes(player,2,profile.statistics.matches);self:pilotRating(player,profile) end
   if profile then self:inviteChest(player,by,profile) end
-  self.matchmaking:arrived(player)
  end)
 end
 -- The player's pilot rating (PilotRating, Alan 2026-12-08), put on the Player so BotService can keep the room's

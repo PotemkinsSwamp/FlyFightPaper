@@ -40,7 +40,10 @@ the paper growing round them, no Got it button.
 so a new player never moves. Once a save loads (`Matchmaking:arrived`), anyone else goes to a room of their class
 (regular rooms are private rooms; the adapter's lists find one with space) while their first loading screen is still up,
 and Roblox shows the same screen through the move (`Loading.moving`): one longer loading screen, never the menu in
-between. A player with a friend in the room stays, whatever either one's level; one who followed a friend in (Roblox's
+between. **Fixed 2026-12-14:** on Alan's phone (v1958, every join) the menu showed, then the move's screen came back:
+the move waited for the client's `mapReady`, sent only after the menu was up, and a fast phone reaches the menu in
+1.3 s. Now the server decides the room as the save loads (`RoundRuntime`'s join, then the player's `RoomSettled`
+attribute), and `Loading.run` keeps the first screen until `RoomSettled` or `Routing` (at most 15 s). A player with a friend in the room stays, whatever either one's level; one who followed a friend in (Roblox's
 Join) or came by a beginner's invite goes to that friend. Play still checks (`admit`) as the back-up; a move from Play
 lands at the desk in the next room (teleport data `{play=true}`). Roblox's custom matchmaking isn't used: it only picks
 among open public rooms and can't open a beginners' room.

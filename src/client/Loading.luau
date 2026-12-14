@@ -447,7 +447,12 @@ function Loading.run()
 		local keep = Players.LocalPlayer.PlayerGui:FindFirstChild("KeepDrawn")
 		if keep then keep:Destroy() end
 	end)
-	while not finished and not menuReady do task.wait(0.1) end
+	-- ...and until the server has decided this room (RoomSettled; a move sets Routing first), so a moved player never
+	-- sees the menu before the move (Alan's phone, v1958: menu up in 1.3 s, the move a second later).
+	-- ponytail: 15 s cap so a lost answer never holds the menu; the server's own wait for the save is 30 s.
+	local player = Players.LocalPlayer
+	local function settled() return player:GetAttribute("RoomSettled") or player:GetAttribute("Routing") or os.clock() - shownAt > 15 end
+	while not ((finished or menuReady) and settled()) do task.wait(0.1) end
 	if not finished then workspace:SetAttribute("LoadSkippedAt", os.clock() - (game.ReplicatedFirst.FlyFightPaper:GetAttribute("FirstAt") or shownAt)) end
 	while Loading.isMoving do task.wait(0.1) end -- (moved to another room meanwhile: the screen stays up through it)
 	cover.Parent:Destroy()
