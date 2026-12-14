@@ -183,6 +183,36 @@ distance, plain paper planes, each short in three looks.
   in the recording: a still camera's frames count as repeats. Studio must be the front window: behind another
   window it draws 15 frames a second. Picture and sound are filmed in two passes (the replay is the same every run).
 
+### Longer fights with several planes (Alan's fifth ruling, 2026-12-14)
+[Decision](../decisions/2026-12-14-clips-rare-skins-cheering-room-longer-fights.md): rare skins are the keepers, the
+room watches and cheers, clips get longer with more planes. Furball (25 s): one plane, three fights in a row (a chase
+down the street, a pull-up over the bridge onto the hunter's tail, a climb to a head-on pass and a last chase to the
+desks), with two more pairs crossing its nose, one chasing the other with its guns going.
+- **The room cheers:** the filming script sets `DevRoomWatch` to the lead's name before the take and fires
+  `DevRoomMove` = "pump" at each kill's second ([desks](desks-and-service.md)). End on the kid: after the last kill the
+  lead's path is aimed at the head of the kid at the desk and the camera stays on its tail, zooming in, so the cheer
+  fills the picture. A still camera there loses the plane in a second and leaves the kid at the edge.
+- **Extra planes need their own clear lane.** A pair that only crosses is cheap (one flies a line, the other follows
+  38 studs behind and fires), but the town is tight: probe the lane with a sphere cast (radius 8) from Studio before
+  staging, several candidates in one call. A pair must cross 40 to 50 studs ahead of the lead to pass through the
+  picture; crossing right over the lead shows as a wing at the top edge.
+- **A camera aimed between two planes loses the near one** when the far one is hundreds of studs away and higher: the
+  aim point moves a fixed share of that distance. Look at the lead alone until the other plane is close; it flies
+  into the picture by itself.
+- **Clear old trail pieces at the start of a take.** Between takes the room's ordinary bots fly again, with their
+  trails; the pieces freeze in the air when a film starts (ribbons and squares hanging in the street). The filming
+  script moves every child of `workspace.Trails` far below the room in the take's first half second.
+- **Pellets fired past the camera** fill the lens at film size: a hunter behind the camera misses to the side away
+  from it.
+- **Studio's capture keeps only its last 30 seconds.** A take over about 25 s loses its first frame in the sound
+  recording, and `cut_short.py` then lines the sound up on the first hard cut instead. Give the start by hand:
+  `--sound-start T` (`A0=T` for `finish2.sh`), T = a hard cut's time in the sound recording minus its time in the
+  short. Start the take at once after starting the capture, and stop the capture right after it ends.
+- **A staged fight is nearly silent** (measured on every capture of 2026-12-14: -50 dB and lower, long stretches of
+  nothing). Shots and kills written by the stage do not go through the game's own sound paths: another plane's gun
+  has no sound, and a staged fold plays no kill sound. Open with Alan: add those sounds for films, or leave the clips
+  to his music.
+
 ## Code
 | File | What it does |
 |---|---|

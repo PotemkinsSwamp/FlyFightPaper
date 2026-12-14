@@ -99,7 +99,7 @@ local function drop(k) -- the sheet and the pencil go away
 	if k.props then k.props.sheet:Destroy(); k.props.pen:Destroy(); k.props = nil end
 end
 
-local function step(k, planes, now, dt, on, show, showAt)
+local function step(k, planes, now, dt, on, show, showAt, watch)
 	local P, r = k.parts, k.r
 	if P.Head.LocalTransparencyModifier >= 1 or not k.model:GetAttribute("SeatedPoseLoaded") then drop(k); return end -- hidden for a throw or an emote
 	-- The sitting pose under our own turns: whatever the animation wrote since our last write.
@@ -133,12 +133,17 @@ local function step(k, planes, now, dt, on, show, showAt)
 	local driftRoll = rad(6) * math.noise(now * 0.09 * k.pace, k.seed + 67)
 
 	-- Where the head wants to be: on their own plane while it flies, a look around, or nowhere much.
-	local plane = planes:FindFirstChild(k.id)
-	local body = plane and plane:GetAttribute("State") == "FLYING" and plane:FindFirstChild("Root")
+	-- (`watch`, the Director's films: every kid follows that plane instead, and keeps their hands still for it)
+	local plane = planes:FindFirstChild(watch or k.id)
+	local body = plane and (watch or plane:GetAttribute("State") == "FLYING") and plane:FindFirstChild("Root")
+	if watch and body then
+		if k.mode ~= "watch" then k.modeUntil = now end
+		k.fidgetAt = math.max(k.fidgetAt, now + 1)
+	end
 	if now >= k.modeUntil or (k.mode == "watch" and not body) then
 		local pick, look = r:NextNumber(), k.force == "look"
 		if look then k.force = nil end
-		if body and pick < 0.65 and not look then
+		if body and (watch or pick < 0.65) and not look then
 			k.mode, k.modeUntil = "watch", now + r:NextNumber(5, 10)
 		elseif look or pick < (body and 0.85 or 0.45) then
 			-- To one side, a hold, sometimes a glance the other way (the neighbour), then back.
@@ -316,9 +321,10 @@ function Life.start()
 	RunService.PreSimulation:Connect(function(dt)
 		local now, on = os.clock(), not player:GetAttribute("DevRoomLifeOff")
 		local show, showAt = player:GetAttribute("DevRoomMove"), player:GetAttribute("DevRoomMoveAt")
+		local watch = player:GetAttribute("DevRoomWatch")
 		for model, k in kids do
 			if k and model.Parent then
-				local ok, problem = pcall(step, k, planes, now, dt, on, show, showAt)
+				local ok, problem = pcall(step, k, planes, now, dt, on, show, showAt, watch)
 				if not ok then warn("RoomLife: " .. tostring(problem)); drop(k); kids[model] = false end
 			end
 		end
