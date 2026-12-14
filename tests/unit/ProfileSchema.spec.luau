@@ -287,19 +287,30 @@ function Spec.run()
 		local original=Schema.canonical(p); local expected=assert(Schema.copy(p))
 		expected.schemaVersion=Schema.VERSION; expected.prestige=0; expected.lessons={}
 		expected.unlocksSeen=assert(Economy.levelForXP(p.xpMilli))
-		expected.statistics.rating=1600; expected.statistics.rated=0 -- 45 folds over 22 deaths: an ace's start (PilotRating.seed)
+		expected.statistics.rating=1000; expected.statistics.rated=0 -- every account starts at the start rating (Alan 2026-12-14)
 		local migrated=assert(Schema.migrate(Schema.freeze(p),catalog))
 		assert(Schema.canonical(migrated)==Schema.canonical(expected),"v4 migration changed unrelated fields")
 		assert(Schema.canonical(p)==original,"v4 migration mutated input")
 		assert(Schema.canonical(Schema.migrate(migrated,catalog))==Schema.canonical(migrated))
 	end)
-	test("v20 migration starts the pilot rating from lifetime folds per death",function()
-		local p=fresh(); p.schemaVersion=20; p.statistics={matches=10,wins=1,eliminations=15,deaths=15}
+	test("v20 migration starts the pilot rating at the start, whatever the folds per death",function()
+		local p=fresh(); p.schemaVersion=20; p.statistics={matches=10,wins=1,eliminations=44,deaths=11}
 		local expected=assert(Schema.copy(p)); expected.schemaVersion=Schema.VERSION
-		expected.statistics.rating=1120; expected.statistics.rated=0
+		expected.statistics.rating=1000; expected.statistics.rated=0
 		local migrated=assert(Schema.migrate(Schema.freeze(p),catalog))
 		assert(Schema.canonical(migrated)==Schema.canonical(expected),"v20 migration changed unrelated fields")
 		assert(Schema.validate(migrated,catalog))
+	end)
+	test("v21 migration puts a rating no match has moved back to the start, and keeps one a match has",function()
+		-- Alan's own account (2026-12-14): seeded to 1600 from 44 folds and 11 deaths, no rated match since.
+		local p=fresh(); p.schemaVersion=21; p.statistics={matches=7,wins=4,eliminations=44,deaths=11,rating=1600,rated=0}
+		local expected=assert(Schema.copy(p)); expected.schemaVersion=Schema.VERSION; expected.statistics.rating=1000
+		local migrated=assert(Schema.migrate(Schema.freeze(p),catalog))
+		assert(Schema.canonical(migrated)==Schema.canonical(expected),"v21 migration changed unrelated fields")
+		assert(Schema.validate(migrated,catalog))
+		local played=fresh(); played.schemaVersion=21; played.statistics={matches=20,wins=5,eliminations=60,deaths=30,rating=1340,rated=12}
+		local kept=assert(Schema.migrate(Schema.freeze(played),catalog))
+		assert(kept.statistics.rating==1340 and kept.statistics.rated==12,"a rating matches have moved stays")
 	end)
 	test("v5 migration adds an empty lesson list and nothing else",function()
 		local p=fresh(); p.schemaVersion=5; p.lessons=nil; p.paperMilli=4321; p.statistics.matches=3

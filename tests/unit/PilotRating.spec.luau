@@ -22,11 +22,6 @@ function Spec.run()
 		assert(Rating.level(1000)==1 and Rating.level(1200)==2 and Rating.level(1400)==3 and Rating.level(1600)==4)
 		assert(Rating.level(1300)==2.5 and Rating.level(500)==1 and Rating.level(2500)==4)
 	end)
-	test("old saves start from their lifetime folds per death",function()
-		assert(Rating.seed(0,0)==1000) -- 0.5
-		assert(Rating.seed(15,15)==1120) -- 0.8: level 1.6
-		assert(Rating.seed(40,10)==1600) -- 2.25: ace
-	end)
 	test("bots draw around the room's level, a little below",function()
 		local function share(room,tier,beginners)
 			local n=0;for i=0,999 do if Rating.botTier(room,(i+.5)/1000,beginners)==tier then n+=1 end end;return n/1000

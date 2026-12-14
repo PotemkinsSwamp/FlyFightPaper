@@ -5,14 +5,13 @@ local Playtime = require(script.Parent.PlaytimeRules)
 local Missions = require(script.Parent.Missions)
 local Looks = require(script.Parent.LooksRules)
 local Emotes = require(script.Parent.EmoteRules)
-local Rating = require(script.Parent.PilotRating)
 local Capsule = require(script.Parent.Capsule)
 local EconomyConfig = require(script.Parent.Parent.Generated.Economy)
 local Config = require(script.Parent.Parent.Generated.Server)
 local Gameplay = require(script.Parent.Parent.Generated.Gameplay)
 local TouchLayout = require(script.Parent.TouchLayout)
 local KeyBinds = require(script.Parent.KeyBinds)
-local Schema = { VERSION = 21, MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
+local Schema = { VERSION = 22,MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
 	MAX_DEPTH = Config.schema.max_depth, MAX_OPERATION_ID = Config.schema.max_id_bytes,
 	-- ponytail: the thanked-friends list keeps every id so each friend pays once; 200 (40 rounds of chests, Roblox's
 	-- old friend limit) keeps it ~10 KB and 200 entries of the save's caps. Past it no more inviter chests; a count +
@@ -384,11 +383,19 @@ function Schema.migrate(record, catalog)
 		p.schemaVersion=20
 	end
 	if p.schemaVersion==20 then
-		-- The pilot rating (Alan 2026-12-08): an old save starts from its lifetime folds per death (PilotRating.seed).
+		-- The pilot rating (Alan 2026-12-08; every account starts at the start rating since 2026-12-14).
 		local st=p.statistics
-		if type(st)~="table" or type(st.eliminations)~="number" or type(st.deaths)~="number" then return nil,"missing_table" end
-		st.rating=Rating.seed(st.eliminations,st.deaths);st.rated=0
+		if type(st)~="table" then return nil,"missing_table" end
+		st.rating=Gameplay.bots.rating.start;st.rated=0
 		p.schemaVersion=21
+	end
+	if p.schemaVersion==21 then
+		-- Alan 2026-12-14: an old save's first rating came from its lifetime folds per death, which a record against
+		-- rookie bots made an ace's (his own account: 1600). A rating no match has moved yet goes back to the start.
+		local st=p.statistics
+		if type(st)~="table" or type(st.rated)~="number" then return nil,"missing_table" end
+		if st.rated==0 then st.rating=Gameplay.bots.rating.start end
+		p.schemaVersion=22
 	end
 	if p.schemaVersion==Schema.VERSION and type(p.emotes)=="table" then
 		p.emotes.leader=Emotes.worn(p.emotes,"leader")

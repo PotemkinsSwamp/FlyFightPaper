@@ -35,13 +35,6 @@ function Rating.matchChange(rating, rated, folds, deaths, above, below)
 	return math.round(change)
 end
 
--- A save from before ratings: a first guess from its lifetime folds per death (5 folds and 10 deaths added, so a few
--- lucky matches don't make an ace): 0.5 or less = level 1, each 0.5 more a level, 2.0 or more = level 4.
-function Rating.seed(eliminations, deaths)
-	local level = math.clamp(1 + 2 * ((eliminations + 5) / (deaths + 10) - 0.5), 1, #Rating.TIERS)
-	return math.round(Config.start + (level - 1) * Config.points_per_level)
-end
-
 -- A bot's skill as it takes a seat: the room's average bot level minus below_average, plus or minus spread
 -- (`sample` 0 to 1), rounded to a tier. `beginners`: someone in the room has fewer than 5 counted matches, so no
 -- veterans or aces.
