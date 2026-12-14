@@ -130,8 +130,19 @@ Phone writing (2026-12-14, iPhone 17 Pro, measured as TextSize x the UIScale cha
 the aim is the skin names' 14): the desk's stats card is drawn 1.5x (`StatsCard` frame) with its four strips lower,
 14; the main menu card's labels 14, "Planes downed" says "Folds" on phones (too long for its square at that size); the
 Gift Calendar's prizes 14 (two-line ones 13) on a torn plate of their own over the picture's; Emotes' card names 12
-(one size for all: under 40 Kalam's bold weight drops), prices 11, board lines 13. Still small: the desk's loadout
-photo names (6) and the big photo's name tape (8).
+(one size for all: under 40 Kalam's bold weight drops), prices 11, board lines 13.
+Phone screens (2026-12-14, [Alan's notes](../decisions/2026-12-14-phone-check-two-and-before-beta-fixes.md); measured on
+iPhone 17 Pro, Galaxy A06 and S25 Ultra, iPhone 7 and 16 Pro Max in Studio's Device Simulator): the desk's loadout and
+preset names are on tape the cork's width (the tape keeps its shape, so its height sets the words: 13 points, 11 on the
+small Galaxy; were 6 and 4), a locked preset's "level 5" on a second tape; the big photo's name 14 (was 8). The note and
+LAUNCH are a little smaller on phones and fit between the left strips and the right column (`DeskHangar` `fit`: centred
+while they fit, slid and shrunk into the gap on 16:9 phones, where they overlapped the strips). Settings on a phone is a
+booklet (Alan's idea): three pages, Controls, Sound & screen and Crosshair, written on the background's own paper (the
+picture fills the screen, so its paper is what a phone shows; before, the settings sat on a smaller sheet over it and ran
+off its paper), labels on its ruled lines, turned with paper tabs along the top (the open page's tab yellow, the page
+sound), Back beside them; a phone that shows more paper moves the pages down whole lines. A PC keeps the one sheet.
+Open: a touch tablet still gets the PC sheet with the touch settings, where "Phone buttons" and "Launch throw" run past
+the paper's right edge; Alan's Dev button sits over Customize on his phone (only his account sees it).
 Phones (2026-10-24, seen in Studio's Device Simulator, not yet on a real phone): every paper screen has phone sizes
 (`PaperUI.phone`, a screen under 540 points tall; a PC keeps exactly what was drawn). Menu backgrounds reach past a
 phone's notch and crop from the bottom (titles stay whole); buttons stay in the safe area. Desk strips, lesson notes,

@@ -105,6 +105,14 @@ function DeskHangar.new(playerGui, api)
 		local scale = math.min(s, (view.Y - 12 - top) / rightUsed)
 		right.AnchorPoint, right.UIScale.Scale = Vector2.new(1, 1), scale
 		right.Position = UDim2.new(1, -16, 1, -12 + (642 - rightUsed) * scale)
+		-- The note and LAUNCH fit between the left strips and the right column (Alan 2026-12-14: on a phone they
+		-- overlapped; LAUNCH and the note may be smaller): centred on the screen while they fit, slid and shrunk into
+		-- the gap when they don't (16:9 phones).
+		local from = 16 + (PaperUI.isPhone() and 646 or 526) * leftScale + ScreenFit.GAP * 2 -- the strips' right edge
+		local to = view.X - 16 - 490 * scale - ScreenFit.GAP * 2 -- Customize's left edge
+		local bottomScale = math.min(s, (to - from) / 760)
+		local middle = math.clamp(view.X / 2, from + 380 * bottomScale, to - 380 * bottomScale)
+		bottom.UIScale.Scale, bottom.Position = bottomScale, UDim2.new(0, middle, 1, -12)
 	end
 	ScreenFit.watch(fit)
 	api.feed:GetPropertyChangedSignal("AbsolutePosition"):Connect(fit)
@@ -128,11 +136,16 @@ function DeskHangar.new(playerGui, api)
 	-- tape, and beside it, its top level with the photo's (Alan 2026-10-24, every screen), the short stat sheet.
 	image(left, "Photo", Desk.photo, 0, PHOTO_Y, 300, 250, BIG_TILT).ScaleType = Enum.ScaleType.Stretch
 	local planeView = viewport(left, "Plane", 300 * BLUE[1], PHOTO_Y + 250 * BLUE[2], 300 * (BLUE[3] - BLUE[1]), 250 * (BLUE[4] - BLUE[2]))
-	local notYet = PaperUI.phone(words(left, "NotFlyingYet", "", 30, PHOTO_Y + 36, 240, 26, 24), { TextSize = 36 })
+	local notYet = PaperUI.phone(words(left, "NotFlyingYet", "", 30, PHOTO_Y + 36, 240, 26, 24), { TextSize = 40 })
 	notYet.TextXAlignment, notYet.TextColor3 = Enum.TextXAlignment.Center, Color3.fromRGB(190, 35, 30)
 	local tape = turned("NameTape", 25, PHOTO_Y + 204, 250, 48, BIG_TILT)
-	image(tape, "Tape", Assets.ingame.tapeLabel, 0, 0, 250, 48) -- (pictures keep their own shape)
+	local tapeArt = image(tape, "Tape", Assets.ingame.tapeLabel, 0, 0, 250, 48) -- (pictures keep their own shape)
 	local name = centred(words(tape, "BuildName", "", 30, 10, 190, 28, 26), 26) -- on the tape (drawn 250 x 34)
+	-- Phones: the photo's whole width of tape, the name as big as the skin names (Alan 2026-12-14: it was 8 points).
+	PaperUI.phone(tape, { Position = UDim2.fromOffset(150, PHOTO_Y + 226), Size = UDim2.fromOffset(310, 64) })
+	PaperUI.phone(tapeArt, { Position = UDim2.fromOffset(155, 32), Size = UDim2.fromOffset(310, 64) })
+	PaperUI.phone(name, { Position = UDim2.fromOffset(25, 9), Size = UDim2.fromOffset(260, 46) })
+	PaperUI.phone(name.UITextSizeConstraint, { MaxTextSize = 46 })
 
 	-- Health, Lift and Boost show what is left now; Speed shows the build (Alan 2026-10-22: these four, no turning
 	-- or weight here; Customize has the full sheet). Rows sit clear of the paper's binder holes and edges.
@@ -181,11 +194,14 @@ function DeskHangar.new(playerGui, api)
 	local notePaper = image(bottom, "NotePaper", Assets.ingame.tapeLabel, 13, -10, 734, 100)
 	local note = centred(words(bottom, "Note", "", 78, 4, 604, 72, 28), 28)
 	note.TextWrapped = true
-	-- Phones: wider and taller tape (reaching up over the runway) so the note reads at about 12 points.
-	PaperUI.phone(notePaper, { Position = UDim2.fromOffset(380, -10), Size = UDim2.fromOffset(820, 130) })
-	PaperUI.phone(note, { Position = UDim2.fromOffset(15, -60), Size = UDim2.fromOffset(730, 100) })
+	-- Phones: a taller tape (reaching up over the runway) so the note reads at about 12 points; no wider than LAUNCH,
+	-- and LAUNCH a little smaller (Alan 2026-12-14: neither needs to be as big; they overlapped the strips).
+	PaperUI.phone(notePaper, { Position = UDim2.fromOffset(380, 30), Size = UDim2.fromOffset(760, 120) })
+	PaperUI.phone(note, { Position = UDim2.fromOffset(35, -16), Size = UDim2.fromOffset(690, 92) })
 	PaperUI.phone(note.UITextSizeConstraint, { MaxTextSize = 40 })
 	local launch = button(bottom, "Launch", Desk.launch, "LAUNCH!", 0, 72, 760, 228, -1, function() api.flight("launch") end, 120)
+	PaperUI.phone(launch, { Position = UDim2.fromOffset(380, 201), Size = UDim2.fromOffset(660, 198) })
+	PaperUI.phone(launch.Label, { TextSize = 104 })
 
 	-- Down the right: the service strips, then Customize (the Hangar's orange). Alan 2026-10-22: the column curves.
 	-- No Refill Lift strip: landing fills Lift and Boost by itself (Alan 2026-11-06).
@@ -257,17 +273,22 @@ function DeskHangar.new(playerGui, api)
 			local front = turned("BuildTag" .. i, x, y, w, h, tilt, group)
 			local tape = image(front, "Tape", Assets.ingame.tapeLabel, 5 * k, 112 * k, 166 * k, 34 * k)
 			local tag = centred(PaperUI.loud(words(front, "Name", "", 22 * k, 119 * k, 132 * k, 20 * k, 18)), 18) -- on the tape (drawn 166 x 23)
-			-- Phones: a taller tape with bigger words (they were about 8 points).
-			PaperUI.phone(tape, { Position = UDim2.fromOffset(88 * k, 122 * k), Size = UDim2.fromOffset(176 * k, 52 * k) })
-			PaperUI.phone(tag, { Position = UDim2.fromOffset(14 * k, 112 * k), Size = UDim2.fromOffset(148 * k, 20 * k) })
-			PaperUI.phone(tag.UITextSizeConstraint, { MaxTextSize = 30 })
+			-- Phones (Alan 2026-12-14: the names were 6 points, the presets' 4): tape the cork's whole width (the tape
+			-- keeps its shape: drawn 214 x 29), the name as big as its letters fit on it. A locked preset's "level 5"
+			-- goes on a second tape under the first.
+			PaperUI.phone(tape, { Position = UDim2.fromOffset(w / 2, h - 18), Size = UDim2.fromOffset(214, 29) })
+			PaperUI.phone(tag, { Position = UDim2.fromOffset(w / 2 - 100, h - 39), Size = UDim2.fromOffset(200, 44) })
+			PaperUI.phone(tag.UITextSizeConstraint, { MaxTextSize = 44 })
+			local second = image(front, "Second", Assets.ingame.tapeLabel, w / 2 - 107, h - 30, 214, 29)
+			centred(PaperUI.loud(words(second, "Words", "", 7, -6, 200, 44, 44)), 44)
+			second.Visible = false
 			local outline = image(front, "Picked", Shelf.outline, -4, -4, w + 8, h + 8)
 			outline.ScaleType, outline.SliceCenter, outline.SliceScale = Enum.ScaleType.Slice, Rect.new(48, 48, 432, 432), 0.4
 			local hit = Instance.new("TextButton")
 			hit.Name, hit.Text, hit.BackgroundTransparency = "Pick", "", 1
 			hit.Size, hit.Parent = UDim2.fromScale(1, 1), front
 			hit.Activated:Connect(function() pick(i) end)
-			slots[i] = { view = view, tag = tag, outline = outline, tilt = tilt }
+			slots[i] = { view = view, tag = tag, tape = tape, second = second, outline = outline, tilt = tilt, h = h, w = w }
 		end
 		return group, slots
 	end
@@ -284,7 +305,16 @@ function DeskHangar.new(playerGui, api)
 	local function showClasses()
 		for i, slot in classSlots do
 			local shut = locked(classes[i])
-			slot.tag.Text = shut and ("Unlocks at level " .. classes[i].min_level) or classes[i].name
+			local level = classes[i].min_level
+			slot.tag.Text = shut and ("Unlocks at level " .. level) or classes[i].name
+			-- Phones: "Unlocks at" on the first tape, lifted, "level 5" on the second.
+			local two = shut and PaperUI.isPhone()
+			slot.second.Visible, slot.second.Words.Text = two, "level " .. level
+			if two then slot.tag.Text = "Unlocks at" end
+			if PaperUI.isPhone() then
+				local y = slot.h - (two and 46 or 18)
+				slot.tape.Position, slot.tag.Position = UDim2.fromOffset(slot.w / 2, y), UDim2.fromOffset(slot.w / 2 - 100, y - 21)
+			end
 			slot.view.ImageColor3 = shut and Color3.fromRGB(70, 70, 80) or Color3.new(1, 1, 1)
 			if not slot.drawn then
 				slot.drawn = true
