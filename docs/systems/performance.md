@@ -39,6 +39,15 @@ files, which jumped the line. Fixed in code (not yet on a phone; Alan republishe
   2 s (`PaperUI.warm`). Studio Play 2026-12-12: later screens 11.2 s, done 11.2 (was 9.5); first open of Missions
   and the Hangar ready in 1 frame (Missions was 274 ms). The net for an early tap is on
   [menus and HUD](menus-and-hud.md) ("Never half-built"). Not measured on a phone.
+- **The Gift Calendar loads with the main menu (2026-12-14):** it pops up over the menu on a returning player's first
+  join of the day, but its 4 files were last in line, so on Alan's phone its words floated with no paper. Now in the
+  menu group (`MENU` in `Loading`).
+- **Sounds preload properly, after the join (2026-12-14):** `Audio` asked for every sound (~100) by id text, which
+  Roblox fetches as a picture: each failed three times at every join, alongside the menu, and none was preloaded.
+  Now as Sounds once the join's load is done; Studio Play: those ~60 "asset type does not match" lines are gone.
+  Left: 17 files Roblox still reports as "being generated" (not found in the place's own properties; probably packs).
+- **A full join is about 2,000 files** (2026-12-14, counted in the place: 322 menu pictures, ~760 in the workspace,
+  ~755 in ReplicatedStorage, 219 for skin looks); the menu needs ~32 of them plus the loading screen's.
 - Before its pictures arrive, each town piece shows its own average colour instead of grey
   (`config/town-colours.json`, measured from the colour maps without their black padding; the server paints it at
   start). Checked in Studio: the finished look is unchanged (0.17/255 mean difference); without pictures the rug

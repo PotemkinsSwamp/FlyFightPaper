@@ -396,8 +396,14 @@ function Audio.start(getPlane)
  -- Sprint, Comedy Clip (a), Tough Guys (A) and Silly Chase: Alan's picks by ear 2026-10-18.
  local playlist={1844592742,1836626222,1842246698,1842172723,1837585595,1842172309,1840752122,1836289689} -- Action Kids, Frisky, Funky Thing, Disguise, Sprint, Comedy Clip, Tough Guys, Silly Chase
  for i=#playlist,2,-1 do local j=math.random(i);playlist[i],playlist[j]=playlist[j],playlist[i] end
- -- Every sound loads now, so the first play of each isn't cut short while it loads.
- task.spawn(function() local ids={};for _,definition in definitions do table.insert(ids,id(definition)) end;game:GetService("ContentProvider"):PreloadAsync(ids) end)
+ -- Every sound loads, so the first play of each isn't cut short while it loads: once the join's own load is done (Loading
+ -- sets AssetLoadFailures), so a phone's slow line serves the menu first. As Sounds: ids given as text are fetched as
+ -- pictures and fail (2026-12-14: ~100 sounds failed three times each at every join, and none was preloaded).
+ task.spawn(function()
+  while workspace:GetAttribute("AssetLoadFailures")==nil do task.wait(1) end
+  local sounds={};for _,definition in definitions do local s=Instance.new("Sound");s.SoundId=id(definition);table.insert(sounds,s) end
+  game:GetService("ContentProvider"):PreloadAsync(sounds)
+ end)
  -- Lessons have one calm song of their own (Alan: peaceful, focusing, playful, subtle, maybe classical; one song,
  -- not a playlist), looped, quiet, and no classroom chatter, so the step chimes stand out.
  -- Each lesson has its own (Alan's picks by ear 2026-10-18): Flight School APM "Daisy Fresh" (simple and

@@ -107,7 +107,9 @@ local function run()
 	-- v1170 waited 97 s for a menu that needed every screen first; v1232 still had ~800 files in line after the screen
 	-- went, the in-game menus blurry ~30 s.) PreloadAsync rejects mesh ids given as text, so the plane pieces go in as
 	-- the things themselves.
-	local MENU = { "mainmenu", "results" }
+	-- The Gift Calendar too: it pops up over the menu on a returning player's first join of the day (Alan's phone
+	-- 2026-12-14: its words floated with no paper; it was last in line). 4 files.
+	local MENU = { "mainmenu", "results", "dailygift" }
 	local MENU_EXTRA = { pin = UIAssets.hud.pinRed, giftNote = UIAssets.ingame.stickyWide } -- (on the main menu too)
 	local NEXT = { "hud", "ingame", "deskMenu", "touch" }
 	-- Pieces of other sets that Play's screens show (phone v1235: these came at 29 s, blurry at the desk): the desk menu's
@@ -119,7 +121,7 @@ local function run()
 	local SOON = { "hangar", "hangarShelf", "settings", "unlock", "range", "targets" }
 	-- Everything else, last in line (Alan 2026-12-12: a screen opened later showed its buttons before its paper):
 	-- these used to fetch only when first opened.
-	local LATER = { "planner", "dailygift", "playtime", "profile", "ranks", "foldCards", "weapons", "shop", "emoteshop" }
+	local LATER = { "planner", "playtime", "profile", "ranks", "foldCards", "weapons", "shop", "emoteshop" }
 	-- Pictures go in on picture labels: PreloadAsync doesn't fetch id text (see first/LoadingFirst).
 	local function image(id) local label = Instance.new("ImageLabel"); label.Image = id; return label end
 	-- A piece packed into a menu sheet (first/UISheets) loads as its sheet.
