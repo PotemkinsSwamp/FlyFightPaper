@@ -54,7 +54,9 @@ rebuild (the rebuilt town lives only in the online place).
   doesn't show). Studio only draws in front and with the screen awake: `tools/keep_screen_awake.ps1` while filming
   when Alan is away (a sleeping screen also slowed a recording's clock to a crawl).
 - **Editing:** `tools/cut_clip.py` finds the replay's first frame in the recording, crops tall 9:16 around the plane
-  (from `track`) or wide 16:9, slows a stretch to half speed, and levels the sound to -16 LUFS. Clips go to
+  (from `track`) or wide 16:9, levels the sound to -16 LUFS, joins pieces (`--join`) and adds the end card
+  (`--endcard`: the game's title art fades in low over the last 1.8 s). Slow motion (`--slow`) is off by default:
+  blended and motion-estimated in-between frames both left marks on the fast paper shreds (2026-12-14). Clips go to
   `D:\FlyFightPaper-footage\clips\<date>\`, raw recordings to `...\raw\<date>\`.
 
 ## Code

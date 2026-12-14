@@ -2,6 +2,7 @@
 
     python tools/cut_clip.py RAW.mp4 TRACK.txt LENGTH OUT.mp4 [--wide] [--slow A-B] [--trim A-B]
     python tools/cut_clip.py --join OUT.mp4 PIECE1.mp4 PIECE2.mp4 ...   (a clip filmed in pieces, end to end)
+    python tools/cut_clip.py --endcard IN.mp4 OUT.mp4   (the game's title art fades in over the last 1.8 s)
 
 RAW is Studio's video_capture of a replay (it starts on the hangar screen a few seconds before the replay). The replay's
 first frame is found as the first big picture change. TRACK is the hero's screen x logged during the replay
@@ -57,8 +58,25 @@ def join(out, parts):
     print(json.dumps({"out": out, "pieces": n}))
 
 
+TITLE = Path(__file__).resolve().parents[1] / "assets/ui/mainmenu/ready/title.png"  # the game's own title art
+
+
+def endcard(src, out, hold=1.8):
+    """The game's name at the end: its title art fades in over the last `hold` seconds of the footage."""
+    probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width:format=duration",
+                            "-of", "default=nw=1:nk=1", src], capture_output=True, text=True).stdout.split()
+    width, d = int(probe[0]), float(probe[1])
+    graph = (f"[1]scale={int(width * 0.86)}:-1,format=rgba,fade=in:st=0:d=0.35:alpha=1,setpts=PTS+{d - hold:.3f}/TB[t];"
+             f"[0][t]overlay=(W-w)/2:(H-h)*0.86:eof_action=pass[v]")  # (low, clear of the plane)
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", src, "-loop", "1", "-t", f"{hold}", "-i", str(TITLE),
+                    "-filter_complex", graph, "-map", "[v]", "-map", "0:a", "-c:v", "libx264", "-preset", "slow", "-crf", "21",
+                    "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", out], check=True)
+
+
 def main():
     args = sys.argv[1:]
+    if args[0] == "--endcard":  # python tools/cut_clip.py --endcard IN.mp4 OUT.mp4
+        return endcard(args[1], args[2])
     if args[0] == "--join":  # python tools/cut_clip.py --join OUT.mp4 PIECE1.mp4 PIECE2.mp4 ...
         return join(args[1], args[2:])
     raw, track, length, out = args[0], Path(args[1]).read_text(), float(args[2]), args[3]
@@ -80,8 +98,8 @@ def main():
         if slow:
             a0, a1 = slow[0] - trim[0], slow[1] - trim[0]
             vf = (f"{v},split=3[v1][v2][v3];[v1]trim=0:{a0},setpts=PTS-STARTPTS[p1];"
-                  # half speed with in-between frames made by motion blending (plain doubling looked choppy at 15 fps)
-                  f"[v2]trim={a0}:{a1},setpts=PTS-STARTPTS,minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,"
+                  # half speed, in-between frames blended (doubling looked choppy at 15 fps; motion-estimated frames warped the paper shreds)
+                  f"[v2]trim={a0}:{a1},setpts=PTS-STARTPTS,minterpolate=fps=60:mi_mode=blend,"
                   f"setpts=2*PTS,fps=30[p2];[v3]trim={a1},setpts=PTS-STARTPTS[p3];"
                   f"[p1][p2][p3]concat=n=3:v=1:a=0,{post}[v]")
             af = (f"{a},asplit=3[a1][a2][a3];[a1]atrim=0:{a0},asetpts=PTS-STARTPTS[q1];"
