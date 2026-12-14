@@ -33,29 +33,28 @@ def connect(base,trial,module,replace):
 local BOOK_WIDE = 0.56''')
     replace(win,'for i, id in STACKS[place] do','''local piles = if not Cutscene.tv.state and workspace:GetAttribute("ActiveMap")=="Lab" then LAB_STACKS else STACKS
     for i, id in piles[place] do''')
-    # The front stack is closer than the other two. Fit the actual winner
-    # envelopes to the lens before the glide, then hold still through lift.
+    # Plan both ends before the reveal. Keep the pilot's body at the center
+    # of the frame without following idle poses, limbs or individual props.
     replace(win,'function Cutscene.play(winners, onStage, seed)','''local function labLens(room, winners, spots, middle, back, height, widthFit)
-    local pitch=math.rad(9)
-    -- Leave the lower 18% for the pilot cards and 10% above the highest pose.
     local lens=math.tan(math.rad(SHOT_FOV/2))
-    local down=math.tan(pitch+math.atan(.64*lens))
-    local up=math.tan(math.atan(.80*lens)-pitch)
-    local front=(spots[1]-middle):Dot(back)+BOOK_WIDE*height/2
-    local distance=math.max(widthFit,4.32*height)
+    local lead=(spots[1]-middle):Dot(back)
     local books=Root.Assets:FindFirstChild("WinnerBooks")
+    local cast={}
     for place,spot in spots do
         local row=winners[place]
         local feet,crown,forward=.60*height,.54*height,.30*height
+        local torso=height
         for _,actor in room:GetChildren() do
             if row and actor:IsA("Model") and actor:GetAttribute("PilotId")==row.actorId then
                 local root=actor:FindFirstChild("HumanoidRootPart")
                 local hum=actor:FindFirstChildOfClass("Humanoid")
                 if not root or not hum then break end
                 local leg=actor:FindFirstChild("Left Leg")
-                feet=math.max(feet,root.Size.Y/2+(leg and leg.Size.Y or hum.HipHeight))
-                -- Measure the visible outfit relative to the hips. A seated
-                -- avatar's total height misses the length of the legs.
+                feet=root.Size.Y/2+(leg and leg.Size.Y or hum.HipHeight)
+                local head=actor:FindFirstChild("Head")
+                -- Aim at the body. Allow for the outfit separately so that
+                -- a tall hat can widen the frame without changing its focus.
+                if head then torso=feet+head.Position.Y-root.Position.Y+head.Size.Y/2 end
                 for _,part in actor:GetDescendants() do
                     if part:IsA("BasePart") and part.Transparency<1 and part.Name~="Collision" then
                         local cf=part.CFrame
@@ -75,22 +74,69 @@ local BOOK_WIDE = 0.56''')
             local book=books and books:FindFirstChild("Book"..id)
             if book then rise+=book:GetAttribute("Thick")*BOOK_WIDE*height/10 end
         end
-        local high=rise+feet+crown+.14*height
-        if place==1 and Cutscene.emoteName(1)=="Magician" then
-            -- World-space lift plus the pose's own rise on the scaled rig.
-            high+=MAGIC.lift*height+.42*feet
-        end
-        local nearest=(spot-middle):Dot(back)+forward
-        distance=math.max(distance,(high+front*down+nearest*up)/(up+down))
+        cast[place]={center=rise+torso*.50,body=torso,high=rise+feet+crown+.14*height,
+            near=(spot-middle):Dot(back)+forward,feet=feet}
     end
-    return distance,-pitch,(distance-front)*down
+    local first=cast[1]
+    local function frame(lift,pitch,minimum)
+        local aim=first.center+lift
+        local slope=math.tan(pitch)
+        -- Fit between the line just above the name cards and the top
+        -- margin. The front book is closer to the lens than its pilot.
+        local down=math.tan(pitch+math.atan(.66*lens))
+        local up=math.tan(math.atan(.80*lens)-pitch)
+        local distance=math.max(minimum,lead+(aim+BOOK_WIDE*height*.5*down)/(down-slope))
+        for place,actor in cast do
+            local top=actor.high
+            if place==1 and lift>0 then top+=MAGIC.lift*height+.42*first.feet end
+            distance=math.max(distance,(top-aim+lead*slope+actor.near*up)/(slope+up))
+        end
+        local target=spots[1]+Vector3.yAxis*aim
+        local eye=target+(back+Vector3.yAxis*slope)*(distance-lead)
+        return CFrame.lookAt(eye,target),distance
+    end
+    local pitch=math.rad(9)
+    local base,distance=frame(0,pitch,math.max(widthFit,3.95*height))
+    local name=Cutscene.emoteName(1)
+    local far,depth=base,distance
+    if name=="Magician" then
+        far,depth=frame(MAGIC.lift*height+first.body/6,math.rad(6),distance*1.09)
+    elseif name=="SkeetShoot" or name=="BookKicker" then
+        far,depth=frame(0,pitch,distance*(name=="SkeetShoot" and 1.105 or 1.065))
+    end
+    local opening=if name=="BookKicker" then far else base
+    local function at(state,t)
+        if state.magicAt then
+            local u=t-state.magicAt
+            local a=ease((u-MAGIC.up[1])/(MAGIC.up[2]-MAGIC.up[1]))
+            local b=ease((u-MAGIC.down[1])/(MAGIC.down[2]-MAGIC.down[1]))
+            return base:Lerp(far,a-b)
+        elseif state.kickAt then
+            return far:Lerp(base,ease(1+(t-state.kickAt)/1.55))
+        elseif name=="SkeetShoot" and state.extra then
+            local u=t-state.extraAt
+            local marks=state.extra.st.marks
+            return base:Lerp(far,ease(u/1.5)-ease((u-marks.Off)/(marks.Twirled-marks.Off)))
+        end
+        return opening
+    end
+    return {opening=opening,wide=far,depth=depth,at=at}
 end
 
 function Cutscene.play(winners, onStage, seed)''')
-    replace(win,'local eye = Vector3.new(middle.X, deskTop + GROUP_EYE * height,','''local eyeAbove=GROUP_EYE*height
-    if lab then groupDistance,tilt,eyeAbove=labLens(room,winners,spots,middle,back,height,(across+SIDE_ROOM*height)/aspect/tanHalf) end
-    local eye = Vector3.new(middle.X, deskTop + eyeAbove,''')
-    replace(win,'local drift = group + group.LookVector * groupDistance * PUSH_IN','local drift = if lab then group else group + group.LookVector * groupDistance * PUSH_IN')
+    replace(win,'local rect, near = onScreen(group, tanHalf, box, size)','''local plan
+    if lab then
+        plan=labLens(room,winners,spots,middle,back,height,(across+SIDE_ROOM*height)/aspect/tanHalf)
+        group,groupDistance=plan.opening,plan.depth
+    end
+    local rect, near = onScreen(group, tanHalf, box, size)''')
+    replace(win,'state.overhead = { view = group, depth = groupDistance,','''if plan and plan.wide~=group then
+        local r,z=onScreen(plan.wide,tanHalf,box,size)
+        table.insert(state.shots,{view=plan.wide,rect=r or {-1,-1,1,1},near=z,points=points,aspect=aspect,tanHalf=tanHalf,clear=NEAR_CLEAR})
+    end
+    state.overhead = { view = plan and plan.wide or group, depth = groupDistance,''')
+    replace(win,'local steady = group:Lerp(drift, ease(t / (leave - arrive)))',
+        'local steady = if plan then plan.at(state,t) else group:Lerp(drift, ease(t / (leave - arrive)))')
     replace(win,'local onDesk = desk.Size.Z / 2','local onDesk = (lab and desk.Size.X or desk.Size.Z) / 2')
     replace(win,'(desk.Position - spots[place]):Dot(back) + desk.Size.Z / 2','(desk.Position - spots[place]):Dot(back) + (lab and desk.Size.X or desk.Size.Z) / 2')
     replace(win,'1 - (1 - POOL_CLEAR) * level','1 - (1 - (workspace:GetAttribute("ActiveMap")=="Lab" and .91 or POOL_CLEAR)) * level')

@@ -1,7 +1,7 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked (2026-12-14)
-- The [tall Magician retest](../docs/playtests/2026-12-14-lab-lanes.md#tall-winner-recheck) caught clipping. The updated shot held even with a 25% larger winner.
+- The [winners camera](../docs/playtests/2026-12-14-lab-lanes.md#camera-motion) centers first place and follows Magician. The taller stress test kept all three visible.
 - [Flight lanes and winners](../docs/playtests/2026-12-14-lab-lanes.md) are in the local rehearsal. All 20 boosts are in openings. The greenhouse and radio use school supplies. The control rings are above the fog.
 - The [worktop and cover decision](../docs/decisions/2026-12-14-lab-worktop.md) replaces the temporary podium and cart location. The local build includes the latest phone changes.
 - [Both classrooms](../future/science-lab/README.md) now run in one local rehearsal. Play joins the lobby. The [combined vote](../docs/playtests/2026-12-14-room-ballots.md) picks the next map and mode together.
