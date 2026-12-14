@@ -22,6 +22,7 @@ local recording, playing -- connections while recording; the replay's state whil
 local ghosts = {} -- name -> replay model
 local away = {} -- live planes put away during a replay
 local effects -- CombatEffects (its replay door), set by start
+local library = {} -- cast: recorded planes' builds by name, kept for staged takes (Director.keep)
 local lastTrack -- the last replay's screen positions (Director.track)
 
 local function now() return workspace:GetServerTimeNow() end
@@ -140,9 +141,77 @@ local function rootOf(name)
 	return g and g:FindFirstChild("Root")
 end
 
+local function ease(k)
+	k = math.clamp(k, 0, 1)
+	return k * k * (3 - 2 * k)
+end
+
+-- An actor's spot and heading at take second t, averaged over the `lag` seconds before it (the camera trails a
+-- little and never jitters), and where it really is now. Read from the take, not the models: the same every run.
+local function subject(name, t, lag)
+	local p = take.planes[name]
+	if not p or #p.times == 0 then return nil end
+	local pos, look, n = Vector3.zero, Vector3.zero, 0
+	for i = 0, 4 do
+		local cf = at(p, math.clamp(t - (lag or 0) * i / 4, p.times[1], p.times[#p.times]))
+		if cf then pos += cf.Position; look += cf.LookVector; n += 1 end
+	end
+	if n == 0 then return nil end
+	return pos / n, look.Unit, at(p, math.clamp(t, p.times[1], p.times[#p.times]))
+end
+
+-- One end of a "move" shot: where the camera stands and what it looks at (docs/systems/director.md, Rules).
+local function framing(shot, v, t)
+	local pos, look, cfNow = subject(v.on or shot.on, t, shot.lag or 0.25)
+	if not pos then return nil end
+	local stand
+	if v.pos then stand = v.pos -- a still camera, or one end of a crane move
+	else
+		local off, space = v.off or Vector3.new(0, 9, 38), v.space or shot.space or "heading"
+		local flatLook = Vector3.new(look.X, 0, look.Z)
+		local over = space == "line" and subject((v.look and v.look.on) or "", t, shot.lag or 0.25)
+		if space == "world" then stand = pos + off
+		elseif over then -- over the shoulder: behind the plane on the line from what it looks at, so both stay in frame
+			local back = pos - over
+			back = back.Magnitude > 1 and back.Unit or -look
+			local side = back:Cross(Vector3.yAxis)
+			side = side.Magnitude > 0.1 and side.Unit or Vector3.xAxis
+			stand = pos + back * off.Z + side * off.X + Vector3.yAxis * off.Y
+		elseif space == "plane" then stand = (cfNow.Rotation + pos):PointToWorldSpace(off)
+		else stand = CFrame.lookAt(pos, pos + (flatLook.Magnitude > 1e-3 and flatLook.Unit or Vector3.zAxis)):PointToWorldSpace(off) end
+		local d = stand - pos -- (never inside a building: stop short of the first solid thing on the way out from the plane)
+		local hit = d.Magnitude > 1 and workspace:Raycast(pos, d, solid)
+		if hit then stand = hit.Position - d.Unit * 2 end
+	end
+	local l = v.look or {}
+	local lp, ll = subject(l.on or v.on or shot.on, t, shot.lag or 0.25)
+	local target = (lp or pos) + (ll or look) * (l.ahead or 0) + (l.off or Vector3.zero)
+	if l.with then
+		local wp = subject(l.with, t, shot.lag or 0.25)
+		if wp then target = target:Lerp(wp, l.mix or 0.5) end
+	end
+	return stand, target, cfNow
+end
+
 -- One shot of the list: where the camera is and what it looks at this frame (t: the take's clock; r: seconds into
 -- the replay, the clock the shot list is written on). A still camera keeps its spot for the whole shot.
 local function frame(shot, t, r)
+	if shot.cam == "move" then -- eased from one framing to another over the shot's length
+		local a, b = shot.from, shot.to or shot.from
+		local k = (r - (shot.at or 0)) / math.max(shot.len or 1, 0.01)
+		k = shot.linear and math.clamp(k, 0, 1) or ease(k)
+		local p1, l1, cfNow = framing(shot, a, t)
+		local p2, l2 = framing(shot, b, t)
+		if not (p1 and p2) then return nil end
+		local stand, target = p1:Lerp(p2, k), l1:Lerp(l2, k)
+		if (target - stand).Magnitude < 0.5 then return nil end
+		local cf = CFrame.lookAt(stand, target)
+		-- A little of the plane's bank, the way a chase camera leans into a turn (turned round when seen from the front).
+		local bank = math.asin(math.clamp(cfNow.RightVector.Y, -1, 1))
+		local facing = cf.LookVector:Dot(cfNow.LookVector) >= 0 and 1 or -1
+		shot.fovNow = (a.fov or shot.fov or 70) + ((b.fov or shot.fov or 70) - (a.fov or shot.fov or 70)) * k
+		return cf * CFrame.Angles(0, 0, bank * facing * (shot.roll or 0.25))
+	end
 	local root = rootOf(shot.on)
 	if not root then return nil end
 	local cf, pos = root.CFrame, root.Position
@@ -235,9 +304,23 @@ function Director.replay(options)
 	options = options or {}
 	playing = { from = options.from or 0, to = math.min(options.to or take.length, take.length), dress = options.dress or {},
 		shots = options.shots or { { at = 0, cam = "chase", on = options.hero or Director.heroes()[1] } },
-		start = now(), sets = {}, hints = {}, event = 1, shot = 0, track = {} }
+		start = now(), sets = {}, hints = {}, event = 1, shot = 0, track = {}, tall = options.tall }
 	lastTrack = playing.track
-	for _, s in playing.shots do s.spot, s.centre = nil, nil end
+	for i, s in playing.shots do
+		s.spot, s.centre = nil, nil
+		local nextShot = playing.shots[i + 1]
+		s.len = (nextShot and nextShot.at or playing.to - playing.from) - (s.at or 0)
+		-- A framing may name a spot ahead of time: where an actor will be at replay second `t`, plus an offset (a
+		-- camera waiting at the arch).
+		for _, key in { "from", "to" } do
+			local v = s[key]
+			if type(v) == "table" and v.spot then
+				local sp = take.planes[v.spot.on or s.on]
+				local cf = sp and at(sp, math.clamp(playing.from + (v.spot.t or 0), sp.times[1], sp.times[#sp.times]))
+				v.pos = cf and (v.spot.plane and cf:PointToWorldSpace(v.spot.off or Vector3.zero) or cf.Position + (v.spot.off or Vector3.zero))
+			end
+		end
+	end
 	Root:SetAttribute("DevReplaying", true) -- CombatEffects stops drawing the live match
 	for _, model in planes:GetChildren() do putAway(model) end
 	playing.added = planes.ChildAdded:Connect(putAway)
@@ -310,7 +393,14 @@ local function step()
 	if want then
 		if i ~= playing.shot or not shot.smooth then camera.CFrame = want
 		else camera.CFrame = camera.CFrame:Lerp(want, 0.25) end
-		camera.FieldOfView = shot.fov or 70
+		local fov = shot.cam == "move" and shot.fovNow or shot.fov or 70
+		if playing.tall then
+			-- A tall clip: the camera lies on its side, so the wide screen holds a tall picture (turned back in
+			-- editing); the screen's up-and-down view is the tall picture's side-to-side view.
+			camera.CFrame *= CFrame.Angles(0, 0, math.rad(90))
+			fov = math.deg(2 * math.atan(math.tan(math.rad(fov) / 2) * 9 / 16))
+		end
+		camera.FieldOfView = fov
 	end
 	playing.shot = i
 	-- Where the shot's plane sits on screen, for the tall crop made in editing (tools/cut_clip.py).
@@ -638,6 +728,68 @@ function Director.load(name)
 		take.planes[n] = { times = times, frames = frames, sets = unpackValue(p.sets), size = unpackValue(p.size) }
 	end
 	return string.format("loaded %s: %.1f s, %d planes, %d event batches", name, take.length, Director.count(), #take.events)
+end
+
+------------------------------------------------------------------ staged takes (choreographed shorts)
+-- Keeps every plane of the take in hand as a cast: its build and numbers, to give to a staged actor.
+function Director.keep()
+	local names = {}
+	for name, p in (take and take.planes or {}) do
+		local first = p.sets[1] and p.sets[1].all
+		if first and first.LoadoutData then
+			library[name] = { attrs = first, size = p.size }
+			table.insert(names, string.format("%s=%s", name, tostring(first.Loadout)))
+		end
+	end
+	table.sort(names)
+	return table.concat(names, ", ")
+end
+
+-- Writes a take from a script (src/client/DirectorStage.luau) and makes it the take in hand. An actor's `cast` is a
+-- name kept by Director.keep. Returns the stage's report.
+function Director.stage(plan)
+	if playing then Director.cut() end
+	if recording then Director.stop() end
+	for _, a in plan.actors do
+		local kept = assert(library[a.cast], "no such cast: " .. tostring(a.cast) .. " (load a take and call keep)")
+		a.cast, a.size = kept.attrs, kept.size
+	end
+	local staged, report = require(script.Parent.DirectorStage).build(plan, solid)
+	take = staged
+	return report
+end
+
+-- A plan file from the PC (JSON through the relay; Vector3s as { _v = {x, y, z} }): { stage = {...}, shots = {...},
+-- from, to, dress }. Plans are written on the PC so a short can be changed and run again without retyping it.
+local function planFile(name)
+	local files = relay()
+	assert(files, "no relay (Studio server)")
+	local pieces = {}
+	for i = 1, 100 do
+		local piece, err = files:InvokeServer("get", name, i, PIECE)
+		assert(piece or i > 1, "no such plan: " .. tostring(err))
+		if not piece then break end
+		table.insert(pieces, piece)
+		if #piece < PIECE then break end
+	end
+	return unpackValue(Http:JSONDecode(table.concat(pieces)))
+end
+function Director.stageFile(name) return Director.stage(planFile(name).stage) end
+function Director.filmFile(name, tall)
+	local plan = planFile(name)
+	return Director.replay({ from = plan.from or 0, to = plan.to, shots = plan.shots, dress = plan.dress, tall = tall })
+end
+
+-- Where every plane of the take is, four times a second ("name,t,x,y,z" lines), for drawing paths on a map.
+function Director.paths()
+	local lines = {}
+	for name, p in (take and take.planes or {}) do
+		for t = 0, take.length, 0.25 do
+			local cf = at(p, t)
+			if cf then table.insert(lines, string.format("%s,%.2f,%.0f,%.0f,%.0f", name, t, cf.Position.X, cf.Position.Y, cf.Position.Z)) end
+		end
+	end
+	return table.concat(lines, "\n")
 end
 
 function Director.status()

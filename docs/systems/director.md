@@ -66,12 +66,31 @@ rebuild (the rebuilt town lives only in the online place).
   blended and motion-estimated in-between frames both left marks on the fast paper shreds (2026-12-14). Clips go to
   `D:\FlyFightPaper-footage\clips\<date>\`, raw recordings to `...\raw\<date>\`.
 
+## Directed shorts (2026-12-14, Alan's redo)
+The first clips (automatic replays cut every 2 s) were rejected: "way too choppy", too close, no direction
+([decision](../decisions/2026-12-14-clips-redo-directed-shorts.md), [plan](../plan/MARKETING-DIRECTED-SHORTS.md)).
+- **Staged takes:** `stage` / `stageFile` write a take from a plan instead of recording a match: each actor (cast
+  from a recorded plane kept with `keep`) flies its waypoints by the game's own autopilot; `follow` sits behind
+  another actor; `fire` and `fold` write the combat messages; the report lists waypoint times, gaps, anything flown
+  through. A staged take is choreography with the game's planes, flight rules and effects, **not a recorded match**.
+- **`move` shots:** eased from one framing to another over the shot's length. A framing: `off` (right, up, behind)
+  in `space` "heading" (default, level with the plane's direction), "plane", "world" or "line" (over the shoulder,
+  on the line from its `look.on` target); or `pos` / `spot` (a still camera, or where an actor will be at a
+  second); `look` = { on, ahead, with, mix }; `fov`. `lag` trails the camera, `roll` leans it with the bank.
+- **Tall:** `tall = true` lays the camera on its side so the 2560 x 1080 screen holds a real tall picture.
+- **Recording:** ffmpeg's `ddagrab` screen capture of the game view at 60 fps (picture) + `video_capture` (sound),
+  lined up on the replay's first frame by `tools/cut_short.py`; a 1.5 s lead-in is cut off (a plane is plain white
+  until its skin loads). Plans live on the PC as JSON (written by small Python files in
+  `D:\FlyFightPaper-footage\shorts\`) and are loaded by name (`stageFile`, `filmFile`).
+
 ## Code
 | File | What it does |
 |---|---|
 | `src/client/Director.luau` | The recorder, the replay, the director camera and the moment finder (Studio only) |
 | `tools/cut_clip.py` | Cuts a replay recording into a tall or wide clip (crop on the plane, slow motion, sound level) |
 | `src/server/DirectorRelay.server.luau` | Studio only: carries the Director's takes and tracks between the client and the PC |
+| `src/client/DirectorStage.luau` | Writes a staged take from a plan: actors flown by `FlightRules.autopilot` along waypoints, their shots, hits and folds as match messages |
+| `tools/cut_short.py` | Cuts a directed short from the 60 fps screen recording (picture) and Studio's recording (sound); turns a sideways-filmed tall short upright |
 | `tools/director_files.py` | The PC's side: a local file drop on 127.0.0.1:8766 (`D:\FlyFightPaper-footage\takes`) |
 
 Also touched: `CombatEffects` (its `replay` door; live messages ignored while `DevReplaying`), `PlaneDeaths` (a plane

@@ -1,0 +1,66 @@
+"""Cut one directed short from its two recordings (marketing lane; docs/systems/director.md).
+
+    python tools/cut_short.py SCREEN.mkv SOUND.mp4 LENGTH OUT.mp4 [--wide] [--turn 1|2] [--skip S] [--check]
+
+SCREEN is the 60 fps screen recording of the game view (ffmpeg ddagrab), SOUND is Studio's video_capture of the same
+replay (used for its sound only: its picture drops frames). Both start a few seconds before the replay; the replay's
+first frame is found in each as the first big picture change, and the two are lined up on it. A tall short was
+filmed with the camera on its side (Director `tall`): the middle of the screen is cropped and turned upright
+(--turn 1 = clockwise, 2 = the other way), giving a true tall picture instead of a blown-up strip. --wide keeps the
+screen as it is (16:9 crop). --skip drops the replay's first S seconds (the lead-in while skins load: a plane is
+plain white for its first moment). --check prints how many frames in the replay repeat the one before (stutter).
+Sound: the game's effects only, levelled to -16 LUFS.
+"""
+import json, re, subprocess, sys
+
+
+def run(args):
+    return subprocess.run(args, capture_output=True, text=True)
+
+
+def replay_start(path):
+    out = run(["ffmpeg", "-hide_banner", "-i", path, "-t", "16", "-vf", "select='gt(scene,0.2)',showinfo", "-an", "-f", "null", "-"]).stderr
+    times = [float(m) for m in re.findall(r"pts_time:([\d.]+)", out) if float(m) > 0.4]
+    if not times:
+        raise SystemExit(f"no replay start found in {path}")
+    return times[0]
+
+
+def main():
+    a = sys.argv[1:]
+    screen, sound, length, out = a[0], a[1], float(a[2]), a[3]
+    wide = "--wide" in a
+    turn = a[a.index("--turn") + 1] if "--turn" in a else "2"
+    skip = float(a[a.index("--skip") + 1]) if "--skip" in a else 0
+    silent = sound == "-"  # a rehearsal: picture only
+    v0 = replay_start(screen) + skip
+    a0 = 0 if silent else replay_start(sound) + skip
+    probe = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", screen]).stdout.strip().split(",")
+    w, h = int(probe[0]), int(probe[1])
+    if wide:
+        cw = min(w, int(h * 16 / 9) // 2 * 2)
+        vf = f"crop={cw}:{h}:{(w - cw) // 2}:0,scale=1920:1080:flags=lanczos"
+    else:
+        cw = int(h * 16 / 9) // 2 * 2  # this much of the screen's width becomes the tall picture's height
+        vf = f"crop={cw}:{h}:{(w - cw) // 2}:0,transpose={turn},scale=1080:1920:flags=lanczos"
+    report = {"out": out, "screen_start": round(v0, 3), "sound_start": round(a0, 3)}
+    if "--check" in a:
+        d = run(["ffmpeg", "-hide_banner", "-ss", f"{v0:.3f}", "-t", f"{length:.3f}", "-i", screen, "-vf", "mpdecimate=hi=200:lo=100:frac=0.05", "-an", "-f", "null", "-"]).stderr
+        kept = re.findall(r"frame=\s*(\d+)", d)
+        report["frames"] = int(length * 60)
+        report["distinct"] = int(kept[-1]) if kept else None
+    if silent:
+        subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{v0:.3f}", "-t", f"{length:.3f}", "-i", screen,
+                        "-vf", f"{vf},fps=60,setsar=1", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", out], check=True)
+        print(json.dumps(report))
+        return
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{v0:.3f}", "-t", f"{length:.3f}", "-i", screen,
+                    "-ss", f"{a0:.3f}", "-t", f"{length:.3f}", "-i", sound, "-filter_complex",
+                    f"[0:v]{vf},fps=60,setsar=1[v];[1:a]loudnorm=I=-16:TP=-1.5[a]", "-map", "[v]", "-map", "[a]",
+                    "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+                    "-ar", "48000", "-movflags", "+faststart", out], check=True)
+    print(json.dumps(report))
+
+
+if __name__ == "__main__":
+    main()

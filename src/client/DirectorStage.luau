@@ -1,0 +1,157 @@
+-- Director's stage (Studio only, a marketing tool): writes a take from a script instead of recording a match, for
+-- choreographed shorts (docs/plan/MARKETING-DIRECTED-SHORTS.md). Each actor is flown along its ordered waypoints by
+-- the game's own FlightRules.autopilot (real turn rates and banking), 60 samples a second; its shots, hits and fold
+-- are written as the same combat messages a match sends, so the replay draws the game's real effects.
+-- A staged take is not a recorded match: say so wherever a clip made from one is described.
+local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
+local FlightRules = require(Root.Shared.FlightRules)
+
+local Stage = {}
+local DT = 1 / 60
+-- How fast each weapon's shot flies (studs a second) and how long it lives (seconds), as a match sends them.
+local SHOT = { pellet = { 1500, 3.66 }, thumbtack = { 900, 3.92 }, crayon = { 600, 3.94 }, rubber = { 1400, 4 }, popper = { 500, 3.26 }, spitball = { 600, 3.88 } }
+
+local function flat(v)
+	local f = Vector3.new(v.X, 0, v.Z)
+	return f.Magnitude > 1e-3 and f.Unit or Vector3.zAxis
+end
+
+-- script = { length, actors = { { name, cast (a recorded plane's attributes), skin, trail, team, start (Vector3),
+--   heading (Vector3), speed, turn (1 = the build's own turn rates), path = { step, ... } } }, fire = { ... }, fold = { ... } }
+-- A path step: { to = Vector3, near = 30, at = seconds (speed is trimmed to arrive then), speed = factor }
+--   or { ahead = studs, rise = studs } (straight on from where it is)
+--   or { follow = "name", gap = 45, side = 0, up = 0, till = seconds } (sits behind another actor until `till`).
+-- fire: { who, at (target name), from, to, every = .12, weapon, miss = Vector3 (aim this far off the target), hit = true }
+-- fold: { who, t, by, cause = "weapon" | "collision" }
+-- Returns the take and a report (waypoint arrival times, anything flown through, gaps between named pairs).
+function Stage.build(script, solid)
+	local start = workspace:GetServerTimeNow()
+	local take = { start = start, length = script.length, planes = {}, events = {}, staged = true }
+	local frames = math.floor(script.length / DT)
+	local actors, report = {}, {}
+	for _, a in script.actors do
+		local attrs = table.clone(a.cast)
+		attrs.State, attrs.Protected, attrs.ProtectionRemaining, attrs.Health = "FLYING", false, 0, attrs.MaxHealth
+		attrs.Skin, attrs.Trail, attrs.Team, attrs.Message, attrs.Rebuild = a.skin or attrs.Skin, a.trail or attrs.Trail, a.team or "", nil, true
+		local size = typeof(a.size) == "Vector3" and a.size or Vector3.new(15.4, 2.2, 16.5)
+		local p = { times = table.create(frames), frames = table.create(frames), sets = { { t = 0, all = attrs } }, size = size }
+		take.planes[a.name] = p
+		actors[a.name] = { def = a, plane = p, pos = a.start, heading = (a.heading or Vector3.zAxis).Unit, bank = 0, step = 1,
+			speed = a.speed or attrs.Speed or 105, yaw = (attrs.YawRate or 130) * (a.turn or 1), pitch = (attrs.PitchRate or 120) * (a.turn or 1), arrived = {} }
+	end
+	local folds = {}
+	for _, f in script.fold or {} do folds[f.who] = f end
+	-- Fly everyone, one sample at a time, in the order written (a follower reads its leader's newest spot).
+	for i = 0, frames do
+		local t = i * DT
+		for _, a in script.actors do
+			local s = actors[a.name]
+			local fold = folds[a.name]
+			if not (fold and t >= fold.t) then -- (a folded plane stays where it was hit: its paper falls from there)
+				local step = a.path[s.step]
+				-- { ahead = studs, rise = studs }: straight on from wherever it is when this step starts.
+				if step and step.ahead and not step.to then step.to = s.pos + flat(s.heading) * step.ahead + Vector3.yAxis * (step.rise or 0) end
+				while step and ((step.to and (step.to - s.pos).Magnitude < (step.near or 30)) or (step.follow and t >= (step.till or math.huge))) do
+					table.insert(s.arrived, string.format("%d@%.1f", s.step, t))
+					s.step += 1
+					step = a.path[s.step]
+					if step and step.ahead and not step.to then step.to = s.pos + flat(s.heading) * step.ahead + Vector3.yAxis * (step.rise or 0) end
+				end
+				local aim, speed = s.heading, s.speed
+				if step and step.to then
+					local gap = step.to - s.pos
+					aim = gap.Unit
+					if step.at and step.at > t then speed = math.clamp(gap.Magnitude / (step.at - t), s.speed * 0.6, s.speed * 1.6) end
+					speed *= step.speed or 1
+				elseif step and step.follow then
+					local lead = actors[step.follow]
+					local behind = lead.pos - lead.heading * (step.gap or 45) + flat(lead.heading):Cross(Vector3.yAxis) * (step.side or 0) + Vector3.yAxis * (step.up or 0)
+					local gap = behind - s.pos
+					-- Close on the spot behind the leader, then fly as it flies (aiming at the leader itself when near).
+					aim = gap.Magnitude > 12 and (gap.Unit + (lead.pos - s.pos).Unit * 0.6).Unit or (lead.pos - s.pos).Unit
+					speed = (lead.speedNow or lead.speed) * math.clamp(1 + gap:Dot(s.heading) / 60, 0.7, 1.5)
+				end
+				local frame
+				local turn = step and step.turn or 1 -- (a step may turn lazier or harder than the build)
+				s.heading, s.bank, frame = FlightRules.autopilot(s.heading, s.bank, aim, s.yaw * turn, s.pitch * turn, DT)
+				s.pos += s.heading * speed * DT
+				s.speedNow = speed
+				s.cf = frame + s.pos
+			end
+			table.insert(s.plane.times, t)
+			table.insert(s.plane.frames, s.cf)
+		end
+	end
+	local function where(name, t) return take.planes[name].frames[math.clamp(math.floor(t / DT) + 1, 1, frames + 1)] end
+	-- Anything an actor flies through (rays between samples a tenth of a second apart).
+	local blocked = {}
+	for _, a in script.actors do
+		local fold = folds[a.name]
+		for t = 0, (fold and fold.t or script.length) - 0.1, 0.1 do
+			local from, to = where(a.name, t).Position, where(a.name, t + 0.1).Position
+			local hit = (to - from).Magnitude > 0.01 and workspace:Raycast(from, to - from, solid)
+			if hit then table.insert(blocked, string.format("%s through %s @%.1f", a.name, hit.Instance.Name, t)); break end
+		end
+	end
+	-- Shots, hits and folds, as the messages a match sends.
+	local events, id = {}, 0
+	local function emit(t, e) table.insert(events, { t = t, e = e }) end
+	for _, f in script.fire or {} do
+		local s = actors[f.who]
+		local mounts = string.split(s.def.cast.Mounts or "pellet", ",")
+		local weapon = f.weapon or mounts[1]
+		local slots = {}
+		for i, m in mounts do if m == weapon then table.insert(slots, i) end end
+		if #slots == 0 then slots = { 1 } end
+		local speed, life = table.unpack(SHOT[weapon] or SHOT.pellet)
+		local n = 0
+		for t = f.from, f.to, f.every or 0.12 do
+			n += 1
+			local cf = where(f.who, t)
+			local slot = slots[(n - 1) % #slots + 1]
+			local from = cf:PointToWorldSpace(Vector3.new((slot % 2 == 0 and 1 or -1) * 3, -0.4, -5))
+			local target = where(f.at, t)
+			local lead = (target.Position - from).Magnitude / speed
+			local aimAt = where(f.at, t + lead).Position + (f.miss or Vector3.zero)
+			local dir = (aimAt - from).Unit
+			if dir:Dot(cf.LookVector) < 0.9 then dir = cf.LookVector end -- (a gun only fires near its nose)
+			id += 1
+			emit(t, { kind = "shot", id = 90000 + id, owner = f.who, slot = slot, weapon = weapon, position = from, direction = dir,
+				speed = speed, time = start + t, expires = start + t + life, fan = Vector3.zero })
+			local reach = (aimAt - from).Magnitude
+			local wall = workspace:Raycast(from, dir * speed * life, solid)
+			if f.hit and dir:Dot((aimAt - from).Unit) > 0.999 and not (wall and wall.Distance < reach) then
+				local at = t + reach / speed
+				emit(at, { kind = "end", id = 90000 + id, position = aimAt })
+				emit(at, { kind = "hit", owner = f.who, target = f.at, weapon = weapon, position = aimAt, damage = f.damage or 6 })
+			elseif wall then
+				emit(t + wall.Distance / speed, { kind = "end", id = 90000 + id, position = wall.Position, wall = true })
+			end
+		end
+	end
+	for _, f in script.fold or {} do
+		local p = take.planes[f.who]
+		local cause = f.cause or "weapon"
+		table.insert(p.sets, { t = f.t, key = "Health", value = 0 })
+		table.insert(p.sets, { t = f.t, key = "DeathCause", value = cause })
+		table.insert(p.sets, { t = f.t, key = "State", value = "DESTROYED" })
+		emit(f.t, { kind = "death", victim = f.who, victimId = f.who, killer = f.by, killerId = f.by, cause = cause, practice = true,
+			position = where(f.who, f.t).Position, how = { kind = cause } })
+	end
+	table.sort(events, function(a, b) return a.t < b.t end)
+	for _, e in events do
+		local last = take.events[#take.events]
+		if last and math.abs(last.t - e.t) < 1e-4 then table.insert(last.list, e.e) else table.insert(take.events, { t = e.t, list = { e.e } }) end
+	end
+	for _, a in script.actors do table.insert(report, a.name .. " waypoints " .. table.concat(actors[a.name].arrived, " ")) end
+	for _, pair in script.gaps or {} do
+		local line = {}
+		for t = 0, script.length, 1 do table.insert(line, string.format("%d", (where(pair[1], t).Position - where(pair[2], t).Position).Magnitude)) end
+		table.insert(report, pair[1] .. "-" .. pair[2] .. " gap each second: " .. table.concat(line, " "))
+	end
+	table.insert(report, #blocked > 0 and "BLOCKED: " .. table.concat(blocked, "; ") or "paths clear")
+	table.insert(report, string.format("%d shots and hits", #events))
+	return take, table.concat(report, "\n")
+end
+
+return Stage
