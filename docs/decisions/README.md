@@ -9,6 +9,7 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - [2026-12-14 Phone aim guide: built on Alan's OK; then "steer the nose"](2026-12-14-phone-aim-guide-approved.md)
 - [2026-12-14 Settings: the blue binder, as an overlay](2026-12-14-settings-blue-binder-overlay.md)
 - [2026-12-14 Settings redo: a new concept built from the art we already have](2026-12-14-settings-redo-from-existing-art.md)
+- [2026-12-14 Marketing clips: real weapon use, plain paper planes, three looks](2026-12-14-clips-real-weapons-plain-paper.md)
 - [2026-12-14 Marketing clips: fewer hard cuts, smooth camera moves, camera pulled back](2026-12-14-clips-smooth-camera-pulled-back.md)
 - [2026-12-14 Marketing clips: fast-paced action, like film dogfights](2026-12-14-clips-fast-paced-action.md)
 - [2026-12-14 Marketing clips: redo all as directed cinematic shorts](2026-12-14-clips-redo-directed-shorts.md)

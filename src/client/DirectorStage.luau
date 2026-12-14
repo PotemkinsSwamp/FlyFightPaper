@@ -32,7 +32,7 @@ local function segment(step, mt)
 	return nil
 end
 -- How fast each weapon's shot flies (studs a second) and how long it lives (seconds), as a match sends them.
-local SHOT = { pellet = { 1500, 3.66 }, thumbtack = { 900, 3.92 }, crayon = { 600, 3.94 }, rubber = { 1400, 4 }, popper = { 500, 3.26 }, spitball = { 600, 3.88 } }
+local SHOT = { pellet = { 1500, 3.66 }, thumbtack = { 900, 3.92 }, crayon = { 600, 3.94 }, rubber = { 1400, 4 }, popper = { 500, 3.26 }, spitball = { 600, 3.88 }, pencil = { 650, 6.2 } }
 
 local function flat(v)
 	local f = Vector3.new(v.X, 0, v.Z)
@@ -57,7 +57,9 @@ function Stage.build(script, solid)
 	for _, a in script.actors do
 		local attrs = table.clone(a.cast)
 		attrs.State, attrs.Protected, attrs.ProtectionRemaining, attrs.Health = "FLYING", false, 0, attrs.MaxHealth
-		attrs.Skin, attrs.Trail, attrs.Team, attrs.Message, attrs.Rebuild = a.skin or attrs.Skin, a.trail or attrs.Trail, a.team or "", nil, true
+		-- (skin = "" or trail = "": bare paper, whatever the cast wore)
+		local function worn(asked, had) if asked == "" then return nil end return asked or had end
+		attrs.Skin, attrs.Trail, attrs.Team, attrs.Message, attrs.Rebuild = worn(a.skin, attrs.Skin), worn(a.trail, attrs.Trail), a.team or "", nil, true
 		local size = typeof(a.size) == "Vector3" and a.size or Vector3.new(15.4, 2.2, 16.5)
 		local p = { times = table.create(frames), frames = table.create(frames), sets = { { t = 0, all = attrs } }, size = size }
 		take.planes[a.name] = p

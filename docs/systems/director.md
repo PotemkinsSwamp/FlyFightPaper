@@ -136,6 +136,28 @@ What we do with it:
   the plain walls and ceiling. From straight above, over roads, works too (the whole wing shape shows).
 - No music (Alan adds it in his own tool); the game's sound effects stay.
 
+### Weapons and looks in a staged fight (Alan's fourth ruling, 2026-12-14)
+Alan's [ruling](../decisions/2026-12-14-clips-real-weapons-plain-paper.md): real weapon use, kills by weapon from a
+distance, plain paper planes, each short in three looks.
+
+- **Each weapon at its real rate** (numbers in `config/catalog.json`): pellets as a stream, ten a second, in bursts;
+  a heavy shot (crayon, pencil) as one shot (`from` and `to` a hundredth apart). A heavy weapon staged as rapid fire
+  and aimed to miss hangs a line of slow shots beside the target.
+- A dodged heavy shot is aimed a dozen studs to the side the lead is leaving (`miss`); the stage aims at where the
+  target will really be, so without `miss` it always lands.
+- The stage knows the pencil's speed; `skin = ""` or `trail = ""` on an actor means none, whatever the cast wore.
+- **Cast actors from a bot, never from the player's own recorded plane:** the game treats such an actor as the
+  player's (the screen darkens near the ceiling, the plane is hidden from a camera behind it).
+- **Plain paper look:** a plane with no skin is tinted red on the left and blue on the right by the tint
+  (`SurfaceAppearance.Color`) on its paper texture; the part's own colour does nothing. While filming, set that tint
+  to white on the `paper` pieces and hide the sticker pieces, every frame. Nothing in the game changes.
+- The plane behind sits 50 to 60 studs back. The kill is filmed from behind the firing plane's shoulder: the shots
+  go out, the scraps come off, the plane ahead tears apart, the camera's plane flies through.
+- A thick trail (Glitch Pixels) fills a camera that sits behind its own plane: rare skins fly without trails.
+- Pellets are small on film (a dot and a hairline streak): that is the game's own look.
+- Probe for a clear stretch before staging a kill (rays in sixteen directions from the spot): due east along
+  z 374 from the pencil-case bridge is clear for 600 studs; south of z 560 the rug ends under the desks.
+
 - **Maneuvers in a staged take:** a path step `{ move = "barrel_roll" }` flies one of the bots' own moves
   (BotService's break turn, snake, barrel roll, split-S, wingover) or `pull_up`, `half_loop`, `loop`; `segs` gives
   the segments by hand (seconds, which way the lift pulls, how hard, spin); `side = -1` mirrors, `scale` stretches.
