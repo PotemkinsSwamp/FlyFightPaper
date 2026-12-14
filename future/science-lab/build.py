@@ -146,7 +146,7 @@ def fog_runtime(root,package):
     kit=ET.Element('roblox',version='4')
     kit.append(pet)
     ET.ElementTree(kit).write(package/'LabHamster.rbxmx',encoding='utf-8')
-    for label in ('LabFog','LabEvents','LabRoute','LabGerbil','LabMotion','LabPrints'):
+    for label in ('LabFog','LabEvents','LabRoute','LabGerbil','LabMotion','LabPrints','LabCloud','LabWarning'):
         module=item(shared,'ModuleScript',label)
         module.set('referent',label.upper())
         source=HERE/(label+'.luau')
@@ -172,6 +172,16 @@ def fog_runtime(root,package):
         field=script.find('Properties/ProtectedString[@name="Source"]')
         assert field.text.count(anchor)==1,anchor
         field.text=field.text.replace(anchor,anchor+'\n'+after)
+    # Only the disposable lab maps the normal cloud interface to powder.
+    cloud,=[s for s in root.iter('Item') if s.get('class')=='ModuleScript' and name(s)=='ChalkCloud']
+    cloud.find('Properties/ProtectedString[@name="Source"]').text=(
+        'return require(game:GetService("ReplicatedStorage").FlyFightPaper.Shared.LabCloud)')
+    hook('ModuleScript','CombatService','local Root=RS.FlyFightPaper',
+         'local LabCloud=require(Root.Shared.LabCloud)')
+    hook('ModuleScript','CombatService','function Service:visible(from,to)',
+         ' if LabCloud.blocks(from,to) then return false end')
+    hook('ModuleScript','CombatService','function Service:chalkHit(part,now)',
+         ' if LabCloud.contact(part,now) then return end')
     # Observe the visible paper path in this lab copy only. No change to
     # impact, flight, scores, or the source game's scripts.
     hook('ModuleScript','CombatService','local Root=RS.FlyFightPaper',

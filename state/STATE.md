@@ -12,4 +12,4 @@
 - Fly through a green or blue gush above the glass. Try a low pass near the crater during one of the two eruptions. Check the Star Lab deck while banking.
 
 ## Decisions to review
-- Room number, exact timing, force and arc mix are provisional. The [animated warning](../docs/plan/SECOND-MAP-PLAN.md) is for later. Keep this branch separate from the working game.
+- Room number, exact timing, force and arc mix are provisional. The [animated warning](../docs/plan/SECOND-MAP-PLAN.md) and powder cover are in the trial. Keep this branch separate from the working game.

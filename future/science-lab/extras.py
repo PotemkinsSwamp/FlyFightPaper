@@ -385,8 +385,9 @@ def extinguisher(m):
     for i in range(-2,3):
         a=yaw(i*.243)
         p.draw('Label',a@V((0,31,16)),(3.98,29,.44),WHITE,a)
-    for j in range(6):
-        p.draw('Ink',(0,22+j*3.57,16.41),(9 if j<5 else 12,1.37,.38),SLATE if j<5 else FIRE)
+    p.draw('Charge plate',(0,31,16.45),(15,25,.85),RUBBER)
+    for j in range(5):
+        p.draw('Charge '+str(j+1),(0,22+j*4.5,17),(12,3.1,.6),'65FFAC')
 
 
 def cart(m,name,x,z,turn=0):

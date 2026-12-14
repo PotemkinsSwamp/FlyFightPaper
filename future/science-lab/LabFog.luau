@@ -1,7 +1,7 @@
 -- Read only the current lab's exported tube centerlines. No town dependencies.
 local Fog = {}
+local Cloud=require(script.Parent.LabCloud)
 local Events=require(script.Parent.LabEvents)
-task.spawn(Events.start)
 local Lines = require(script.Parent.Lines)
 Lines.ways.labFog = {"{v} stayed in the fog too long"}
 local config
@@ -46,6 +46,12 @@ function Fog.insideTube(pos)
     end
     return false
 end
+
+Cloud.setFogTest(function(pos)
+    local map=load()
+    return map and pos.Y<map.top and not Fog.insideTube(pos)
+end)
+task.spawn(Events.start)
 
 -- Server. One second to dip in, then drain a full plane by the exposure limit.
 -- A clean exit stops the damage immediately. Lost health stays lost.
@@ -129,20 +135,27 @@ function Fog.watch(current)
             a[1].OffsetStudsU=a[2]+(t*(a[4] and 6 or -2))%a[1].StudsPerTileU
             a[1].OffsetStudsV=a[3]+(t*(a[4] and 2 or 1))%a[1].StudsPerTileV
         end
-        if not root or plane:GetAttribute("State")~="FLYING" then
-            restore()
-            opacity=0
-            return
-        end
-        local pos=root.Position
-        local target=if pos.Y>=map.top or Fog.insideTube(pos) then 0 else math.clamp((map.top-pos.Y)/10,.3,1)
+        local cam=workspace.CurrentCamera
+        local powder=cam and Cloud.inside(cam.CFrame.Position)
+        local pos=root and plane:GetAttribute("State")=="FLYING" and root.Position
+        local target=if not pos or pos.Y>=map.top or Fog.insideTube(pos) then 0 else math.clamp((map.top-pos.Y)/10,.3,1)
         opacity+=math.clamp(target-opacity,-step*7,step*5)
-        if opacity<=.001 then restore() return end
+        if opacity<=.001 and not powder then restore() return end
         if not saved then
             saved={color=light.FogColor,start=light.FogStart,finish=light.FogEnd,sky=light:FindFirstChildOfClass("Atmosphere")}
             if saved.sky then saved.sky.Parent=nil end
         end
         wash.Enabled=true
+        -- One owner for Atmosphere and classic fog, even on a dive through powder.
+        if powder and opacity<=.001 then
+            wash.Saturation=-.47
+            wash.Contrast=-.25
+            wash.Brightness=.08
+            light.FogColor=Color3.fromRGB(232,245,251)
+            light.FogStart=16
+            light.FogEnd=275
+            return
+        end
         wash.Saturation=-.5*opacity
         wash.Contrast=-.24*opacity
         wash.Brightness=.08*opacity

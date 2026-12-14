@@ -1,0 +1,53 @@
+-- Run on the solo FlightTest server before joining. No persistent changes.
+return function()
+    assert(game.PlaceId==0 and game.RunService:IsStudio() and game.RunService:IsServer())
+    local a=workspace.Arena
+    assert(not a:GetAttribute("LabStart"))
+    local shared=game.ReplicatedStorage.FlyFightPaper.Shared
+    local cloud=require(shared.LabCloud)
+    local notice=require(shared.LabWarning)
+    local fog=require(shared.LabFog)
+    local service=require(game.ServerScriptService.FlyFightPaper.CombatService)
+    local V=Vector3.new
+    local now=workspace:GetServerTimeNow()
+    local can=a["Fire extinguisher"]
+    local tank=can.Tank
+    local active=now-28
+    local function checks()
+        for _,at in {60,300} do
+            local begin=at-4
+            assert(not notice.remaining(begin-.01,begin,4))
+            for i=0,3 do
+                assert(math.ceil(notice.remaining(begin+i+.43,begin,4))==4-i)
+            end
+            assert(not notice.remaining(at,begin,4))
+            assert(not notice.remaining(at+.2,begin,4))
+        end
+        assert(not notice.remaining(0,nil,4))
+        assert(not cloud.contact(tank,now))
+        a:SetAttribute("LabStart",active)
+        task.wait()
+        assert(not cloud.contact(a.Blackboard.Slate,now))
+        service.chalkHit({},tank,now)
+        local center=a:GetAttribute("CloudAt")
+        assert(center and a:GetAttribute("CloudUntil")==now+14)
+        assert(cloud.inside(center))
+        assert(cloud.blocks(center-220*Vector3.xAxis,center+220*Vector3.xAxis))
+        assert(not cloud.blocks(center+V(0,220,0),center+V(160,220,0)))
+        local d=V(-1300,102,-600)
+        assert(fog.insideTube(d) and not cloud.blocks(d,d-Vector3.yAxis*12))
+        assert(cloud.blocks(d,V(450,100,900)))
+        assert(not cloud.contact(tank,now+44.9))
+        a:SetAttribute("CloudUntil",workspace:GetServerTimeNow()+1)
+        assert(not cloud.inside(center+V(90,0,0)))
+        a:SetAttribute("CloudUntil",now-1)
+        assert(not cloud.inside(center))
+        assert(cloud.contact(tank,now+45))
+    end
+    local ok,why=pcall(checks)
+    a:SetAttribute("LabStart",nil)
+    task.wait(.15)
+    assert(ok,why)
+    assert(not a:GetAttribute("CloudReadyAt") and not a:GetAttribute("CloudUntil"))
+    return "Both countdowns, late entry, cover, fog, tube, shrink, cooldown and reset passed"
+end

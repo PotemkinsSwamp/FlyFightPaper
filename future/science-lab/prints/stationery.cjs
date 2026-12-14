@@ -45,16 +45,26 @@ function card(i){
  const outline=icons[i].replace(/stroke="[^"]+"/g,'stroke="#fffbea"').replace(/stroke-width="[^"]+"/g,'stroke-width="5.5"')
  return body+group('translate(143 114) rotate(7 24 24)',outline+icons[i])
 }
-function butterfly(i){
- const base=['#ff8426','#ffd831','#33b3ef','#fff9d9','#ca4226'][i], dark=['#38212c','#36302d','#142751','#ac805c','#472237'][i]
- let side=path(['M98 102C72 100 14 106 8 27Q11 1 50 31Q81 52 98 102Z','M98 102Q16 120 8 12C45 27 87 26 98 102Z','M98 102C55 105 23 94 6 37Q8 3 34 16Q86 34 98 102Z','M98 102C54 120 -4 64 12 23C28 -1 75 41 98 102Z','M98 102C63 114 2 77 8 32L22 39 24 19Q79 42 98 102Z'][i],base,dark,7)
- side+=path(i===1?'M96 103Q27 85 32 132L18 183 49 157Q89 180 96 103Z':'M96 103C75 98 24 78 29 138Q50 197 86 148L96 103Z',base,dark,6)
- side+=repeat(4,j=>path('M96 105Q58 66 '+(17+13*j)+' '+[46,33,36,46][j]+'M95 104L'+(35+11*j)+' '+[126,146,158,150][j],'none',dark,i===3?1.2:2.4))
- side+=repeat(5,j=>dot(15+j*6,45+j*9,2.3,white)+dot(39+j*8,142+Math.sin(j*.72)*14,2.4,white))
- if(i===4||i===1||i===3)side+=dot(43,62,i===4?17:9,dark)+dot(43,62,i===4?11:5,'#ffe979')+dot(43,62,4,ink)+dot(55,129,10,dark)+dot(55,129,6,'#7ad2ec')
- return side+group('translate(204 0) scale(-1 1)',side)+path('M102 153Q92 128 97 87Q102 72 107 87Q112 128 102 153M102 90Q94 59 79 56M102 90Q110 59 125 56','#352322','#352322',3)+dot(102,85,7,'#291b21')
-}
+// The five former butterfly slots now hold the layered warning.
+const cone=path('M7 177L41 148 71 105 77 89Q107 82 137 93L147 115 195 172 180 181 102 188 21 184Z','#814427','#fff7db',9)
+ +path('M7 177L41 148 71 105 77 89Q107 82 137 93L147 115 195 172 180 181 102 188 21 184Z','#b76637','#472231',4)
+ +path('M10 176L61 159 79 122 73 148 89 129 66 178 129 171 114 119 157 157 149 132 193 171 155 182 90 185Z','#743c32','none')
+ +path('M54 128Q75 102 76 89Q105 80 138 91L163 135Q152 137 137 119L141 145Q132 157 122 132L108 111 92 154Q79 165 81 145L87 111 71 131Q57 138 54 128Z','#ff431b','#98231e',3)
+ +path('M79 93Q103 80 136 94Q117 102 101 99L86 143 92 101 64 127Z','#ffd337','none')
+ +path('M80 94Q105 86 132 94','#ff7032','#ffed72',4)
+const burst=path('M88 91L56 42 84 56 82 8 109 45 137 11 127 57 161 25 123 94Z','#ff6c15','#9f2417',4)
+ +path('M98 94L81 57 101 66 97 37 114 60 134 51 117 96Z','#ffdf26','none')
+ +path('M47 81L25 62M157 73L183 56M139 85L164 83M56 93L29 93','none','#9b3016',6)
+ +dot(46,40,8,'#ff7e19',ink)+dot(161,16,6,'#ff5424',ink)+dot(179,91,5,'#d33114')
+const note=path('M17 27L584 25 599 39 592 54 601 66 594 89 602 104 595 123 602 152 590 177 18 180 12 165 18 151 9 136 14 108 8 82 16 62 9 46Z','#49242180','none')
+ +path('M15 22L86 24 192 19 331 22 470 18 592 21 586 36 598 44 589 61 597 74 590 95 597 112 590 128 598 147 586 168 468 166 345 171 222 168 99 172 18 168 10 151 17 130 9 120 16 100 9 85 17 67 10 55 17 39 10 31Z','#cc3420','#74221e',3)
+ +path('M27 32L92 34 236 30 396 32 574 30 579 55 574 77 580 105 573 120 580 156 459 154 324 160 170 156 26 158 31 129 25 111 31 90 26 63Z','#ffe898','#fca726',4)
+ +repeat(14,i=>path('M'+(160+i*22)+' 44l10 -1','none','#dd932e',2.5))
+ +path('M145 131L441 127 437 134 153 137Z','#d95528','none')
+ +dot(513,96,52,'#9f261c')+dot(511,93,51,'#e43c22')+dot(511,93,45,'#cd2c18','#ffe797')
+ +path('M28 76L107 25 96 15 91 18 88 11 82 14 76 7 12 51 17 57 16 65Z','#fffcddc9','#b09b63a0')
+ +path('M532 19L591 63 606 38 555 5Z','#fffbe4cf','#b09b63a0')
 const plane=path('M7 74L198 17 89 170 75 124 40 145 45 105Z',white,'#b7a489',3)+path('M45 105L198 17 75 124 40 145Z','#b5a891','#968873')+path('M45 105L198 17 66 116 40 145Z','#e9dfc9','#c2b6a1')+path('M75 124L198 17 83 131Z','#e4dac8','none')
-const html='<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="1020" stroke-linejoin="round" stroke-linecap="round">'+repeat(25,i=>group('translate('+i%5*204+' '+Math.floor(i/5)*204+')',i<18?card(i):i<23?butterfly(i-18):i===23?plane:star(102,99,92,'#ffc423')))+'</svg>'
+const html='<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="1020" stroke-linejoin="round" stroke-linecap="round">'+repeat(25,i=>group('translate('+i%5*204+' '+Math.floor(i/5)*204+')',i<18?card(i):i===18?cone:i===19?burst:i===20?note:i<23?'':i===23?plane:star(102,99,92,'#ffc423')))+'</svg>'
 const atlas=new Resvg(html,{font:{fontFiles:['C:/Windows/Fonts/comicbd.ttf'],loadSystemFonts:false}}).render()
 fs.writeFileSync(__dirname+'/stationery.png',atlas.asPng())

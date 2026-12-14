@@ -46,7 +46,6 @@ local WARN,COUNT,INTERVAL=4,1080,1/18
 local PACE=1.55
 local DURATION=WARN+COUNT*INTERVAL
 local HALF_G=57*PACE^2
-local WARNING="Volcano! Dodge the falling rocks!"
 local arena,vent,rock,params,probe
 local mistLevel
 local sweep=RaycastParams.new()
@@ -229,14 +228,7 @@ function Events.step(flight,p,dt,state,top,insideTube)
     local start=arena:GetAttribute("EruptionAt")
     if not start then return false end
     local age=now-start
-    if age>=WARN and p.model:GetAttribute("Message")==WARNING then
-        p.model:SetAttribute("Message","")
-    end
     if age<0 or age>DURATION+7 then return false end
-    if p.warnedAt~=start and age<WARN then
-        p.warnedAt=start
-        p.model:SetAttribute("Message",WARNING)
-    end
     if age<WARN or epoch~=start or p.body.Position.Y<top or insideTube then return false end
     local last=math.min(COUNT,1+math.floor((age-WARN)/INTERVAL))
     for i=math.max(1,last-math.ceil((4.5+dt)/INTERVAL)),last do
@@ -584,7 +576,13 @@ function Events.start()
         local airways=arena:WaitForChild("Dry ice"):WaitForChild("Airways")
         mistLevel=game:GetService("HttpService"):JSONDecode(airways.Value).top
     end
-    if client then task.spawn(require(script.Parent.LabPrints)) end
+    if client then
+        local notice=require(script.Parent.LabWarning)
+        local setArt=notice.start(arena,stormAt,WARN)
+        task.spawn(require(script.Parent.LabPrints),setArt)
+    else
+        require(script.Parent.LabCloud).bind(arena)
+    end
     task.spawn(cradle,arena)
     task.spawn(Pet.start,arena)
     local pool=arena:WaitForChild("Volcano"):WaitForChild("Lava pool")

@@ -17,9 +17,9 @@ Alan then asked for the [science fair room, planet motion and weather](../decisi
 
 Alan approved the [four exhibit sheets and revised meteor rules](../decisions/2026-12-12-lab-models.md). The [latest Play check](../playtests/2026-12-12-lab-models.md) covers the rebuilt projects, the original classroom door and full damage on contact.
 
-## Volcano announcement for a later map update
+## Volcano announcement in FlightTest
 
-Alan wants an animated warning for everyone before the crater opens. This is planned work. The local trial still uses the short flight message.
+Alan wants an animated warning for everyone before the crater opens. The [lab trial](../../future/science-lab/README.md) now has the animated paper notice.
 
 - Trigger once per eruption from the shared round clock. Use the four warning seconds before each burst. The [lab rules](../../future/science-lab/README.md) own the schedule.
 - Animate a small paper volcano opening on a classroom notice above the flight view. Show "Volcano erupting!" and the seconds remaining. Keep the aiming point, plane, controls and lift gauge clear. Fold the notice away as the first rocks leave.

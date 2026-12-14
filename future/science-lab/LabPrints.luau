@@ -1,7 +1,7 @@
 -- One local atlas for the classroom's paper cutouts. No network or asset IDs.
 local Encoding = game:GetService("EncodingService")
 local Assets = game:GetService("AssetService")
-local function printRoom()
+local function printRoom(setArt)
     local chunks = {}
     for i = 1, tonumber(script:WaitForChild("Count").Value) do
         chunks[i] = script:WaitForChild(tostring(i)).Value
@@ -12,6 +12,7 @@ local function printRoom()
     assert(buffer.len(rgba) == 1020*1020*4)
     image:WritePixelsBuffer(Vector2.zero,image.Size,rgba)
     local content = Content.fromObject(image)
+    if setArt then setArt(content) end
     local function apply(part)
         local index = tonumber(part.Name:match("^Paper art (%d+)$"))
         if not index or not part:IsA("BasePart") or part:FindFirstChild("Paper print") then return end
