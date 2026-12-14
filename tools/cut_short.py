@@ -1,6 +1,7 @@
 """Cut one directed short from its two recordings (marketing lane; docs/systems/director.md).
 
     python tools/cut_short.py SCREEN.mkv SOUND.mp4 LENGTH OUT.mp4 [--wide] [--turn 1|2] [--skip S] [--check]
+    python tools/cut_short.py --music IN.mp4 MUSIC.wav OUT.mp4   (a version with the game's own music mixed under)
 
 SCREEN is the 60 fps screen recording of the game view (ffmpeg ddagrab), SOUND is Studio's video_capture of the same
 replay (used for its sound only: its picture drops frames). Both start a few seconds before the replay; the replay's
@@ -26,8 +27,21 @@ def replay_start(path):
     return times[0]
 
 
+def with_music(src, music, out):
+    """A music version: the game's own music (recorded from the game, levelled) under the short's sound effects,
+    faded out over the last 0.8 s. Apps add their own songs when a clip is posted; this is for a ready-made version."""
+    d = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src]).stdout)
+    graph = (f"[0:a]volume=0.9[fx];[1:a]atrim=0:{d:.3f},volume=0.7,afade=t=in:d=0.3,afade=t=out:st={d - 0.8:.3f}:d=0.8[m];"
+             f"[fx][m]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.8[a]")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", src, "-stream_loop", "-1", "-i", music, "-filter_complex", graph,
+                    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out], check=True)
+    print(json.dumps({"out": out, "music": music}))
+
+
 def main():
     a = sys.argv[1:]
+    if a[0] == "--music":  # python tools/cut_short.py --music IN.mp4 MUSIC.wav OUT.mp4
+        return with_music(a[1], a[2], a[3])
     screen, sound, length, out = a[0], a[1], float(a[2]), a[3]
     wide = "--wide" in a
     turn = a[a.index("--turn") + 1] if "--turn" in a else "2"

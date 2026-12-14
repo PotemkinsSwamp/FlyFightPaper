@@ -181,7 +181,8 @@ local function framing(shot, v, t)
 		else stand = CFrame.lookAt(pos, pos + (flatLook.Magnitude > 1e-3 and flatLook.Unit or Vector3.zAxis)):PointToWorldSpace(off) end
 		local d = stand - pos -- (never inside a building: stop short of the first solid thing on the way out from the plane)
 		local hit = d.Magnitude > 1 and workspace:Raycast(pos, d, solid)
-		if hit then stand = hit.Position - d.Unit * 2 end
+		-- (and rise as it is squeezed in, so the wall it stopped at does not fill the picture)
+		if hit then stand = hit.Position - d.Unit * 4 + Vector3.yAxis * (1 - hit.Distance / d.Magnitude) * 16 end
 	end
 	local l = v.look or {}
 	local lp, ll = subject(l.on or v.on or shot.on, t, shot.lag or 0.25)
@@ -196,10 +197,27 @@ end
 -- One shot of the list: where the camera is and what it looks at this frame (t: the take's clock; r: seconds into
 -- the replay, the clock the shot list is written on). A still camera keeps its spot for the whole shot.
 local function frame(shot, t, r)
-	if shot.cam == "move" then -- eased from one framing to another over the shot's length
+	if shot.cam == "move" or shot.cam == "path" then -- eased from one framing to another over the shot's length
 		local a, b = shot.from, shot.to or shot.from
 		local k = (r - (shot.at or 0)) / math.max(shot.len or 1, 0.01)
 		k = shot.linear and math.clamp(k, 0, 1) or ease(k)
+		if shot.cam == "path" then
+			-- One unbroken move through several framings (keys = { { t = seconds into the shot, off, look = { ahead },
+			-- fov }, ... }): the camera glides through them on a smooth curve, never stopping at one.
+			local keys, local_t = shot.keys, r - (shot.at or 0)
+			local i = 1
+			while keys[i + 2] and keys[i + 1].t <= local_t do i += 1 end
+			local k0, k1, k2, k3 = keys[math.max(i - 1, 1)], keys[i], keys[math.min(i + 1, #keys)], keys[math.min(i + 2, #keys)]
+			local u = math.clamp((local_t - k1.t) / math.max(k2.t - k1.t, 0.01), 0, 1)
+			local function curve(p0, p1, p2, p3) -- Catmull-Rom
+				return ((p1 * 2) + (p2 - p0) * u + (p0 * 2 - p1 * 5 + p2 * 4 - p3) * (u * u) + (p1 * 3 - p0 - p2 * 3 + p3) * (u * u * u)) * 0.5
+			end
+			local function ahead(key) return key.look and key.look.ahead or 0 end
+			a = { off = curve(k0.off, k1.off, k2.off, k3.off), fov = curve(k0.fov or 70, k1.fov or 70, k2.fov or 70, k3.fov or 70),
+				look = { on = shot.look and shot.look.on, with = shot.look and shot.look.with, mix = shot.look and shot.look.mix,
+					ahead = curve(ahead(k0), ahead(k1), ahead(k2), ahead(k3)) } }
+			b, k = a, 0
+		end
 		local p1, l1, cfNow = framing(shot, a, t)
 		local p2, l2 = framing(shot, b, t)
 		if not (p1 and p2) then return nil end
