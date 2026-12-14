@@ -171,10 +171,11 @@ local function frame(shot, t, r)
 end
 
 ------------------------------------------------------------------ replay
+-- No screen writing: every screen the game shows (it may turn its own back on, so this runs every frame).
 local function hideScreens(hide)
 	local gui = Players.LocalPlayer:FindFirstChild("PlayerGui")
 	if hide then
-		playing.screens = {}
+		playing.screens = playing.screens or {}
 		for _, s in (gui and gui:GetChildren() or {}) do
 			if s:IsA("ScreenGui") and s.Enabled then s.Enabled = false; table.insert(playing.screens, s) end
 		end
@@ -257,6 +258,8 @@ local function step()
 		playing.event += 1
 		if effects and effects.replay then effects.replay(list) end
 	end
+	playing.placed = t
+	hideScreens(true)
 	-- The camera: the last shot whose time has come; a new shot is a hard cut.
 	local shots, i, r = playing.shots, 0, t - playing.from
 	for n, s in shots do if (s.at or 0) <= r then i = n end end
@@ -311,7 +314,7 @@ end
 -- Proof the replay is exact: how far each replayed plane is from its recording right now (studs).
 function Director.check()
 	if not playing then return "not playing" end
-	local t, worst, n = playing.from + (now() - playing.start), 0, 0
+	local t, worst, n = playing.placed or playing.from, 0, 0 -- (the second the planes were last placed)
 	for name, g in ghosts do
 		local cf = at(take.planes[name], t)
 		if cf then worst = math.max(worst, (g.Root.Position - cf.Position).Magnitude); n += 1 end

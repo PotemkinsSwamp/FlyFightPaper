@@ -6,10 +6,13 @@ real match, then replays it exactly with the game's own planes, skins, trails, s
 films the replay with a scripted camera and no screen writing.
 
 ## Where it stands (2026-12-14)
-Built 2026-12-14 on Alan's go ("Yes, build it"): recorder, replay and director camera. **Not yet run in Play** (the
-main place's Play was busy with another session). Takes live only for the Play session they were recorded in.
-Next: the first Play test (record an Ace bots match, replay it, check the replay's gap to the recording), then Alan's
-first scene ([beats](../plan/MARKETING-CREATIVE-PLAN.md#scripted-scenes-the-bots-act-a-director-camera-films-alans-idea-2026-12-14)).
+Built 2026-12-14 on Alan's go ("Yes, build it"): recorder, replay and director camera. **First Play test passed
+(2026-12-14, main place, muted, not saved):** an Ace bots match recorded (50 s, 12 planes, 14 folds logged); the
+replay's planes sat **exactly** on the recording (gap 0.000 studs at the second they were placed); skins, trails and
+paper shreds played on the replay planes; every camera kind cut as written; no screen writing (the game's screens are
+switched off every frame; a first version that switched them off once let them back). Not yet: framing tuned per
+shot, sound in a recording, takes kept across Play sessions. Takes live only for the Play session they were recorded
+in. Next: the clip scripts and Alan's first scene ([beats](../plan/MARKETING-CREATIVE-PLAN.md#scripted-scenes-the-bots-act-a-director-camera-films-alans-idea-2026-12-14)).
 
 ## Rules
 - **Recording** notes every plane in `workspace.Planes` 30 times a second (its `Root` position and turn), every
