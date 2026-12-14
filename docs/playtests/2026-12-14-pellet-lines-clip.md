@@ -13,4 +13,10 @@ Found: the two guns' shots are aimed to meet at the target's distance; with the 
 server already keeps that distance at 20 studs or more). Fixed in `Aircraft.converge`
 ([weapons](../systems/weapons.md)); tests 954, and 200 shots fired in Play all went forward.
 
+**Still there after that (Alan, same day, live game on his phone: every shot, two lines a plane-length behind the
+guns, drawn first).** His test, run in Studio: with the shot streaks hidden the lines were gone (0 of 24 frames,
+against 5 of 24). Cause: a reused streak kept its last length (24 studs, pointing back) on screen for a frame or two,
+because its reset happened while the part was out of the world. The streak now turns on only once it has grown from
+the gun (`CombatEffects`); same flight after the fix: 0 of 32 frames, forward streaks unchanged.
+
 Back to [playtests](README.md)

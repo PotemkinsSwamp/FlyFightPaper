@@ -244,7 +244,10 @@ function Effects.start(getPlane)
   part.StreakEnd.Position=Vector3.zero
   part.CFrame=CFrame.lookAt(position,position+direction)*rotation
   part.Parent=folder
-  part.Streak.Color=ColorSequence.new(colors[weapon]);part.Streak.Enabled=true
+  -- Off until it has grown (the draw loop): a reused streak showed its last length behind the gun for a frame or two
+  -- each shot, as the reset above, made while the part is out of the world, did not reach the screen (Alan 2026-12-14,
+  -- every Paper Pellet shot; gone with the streak hidden).
+  part.Streak.Color=ColorSequence.new(colors[weapon]);part.Streak.Enabled=false
   Audio.flight(part,weapon)
   local themed=FireShot.themed(shooter,weapon)
   local fire=themed and FireShot.new(themed,math.max(2*(row and row.projectile_radius or .3),.5),shooter:FindFirstChild("Root")) or nil
@@ -320,7 +323,9 @@ function Effects.start(getPlane)
     shot.part.CFrame=CFrame.lookAt(position,position+look)*(shot.part:GetAttribute("EffectRotation") or CFrame.identity)
     if shot.length then -- the streak is never longer than the shot has flown since it was first drawn
      shot.origin=shot.origin or position
-     shot.part.StreakEnd.Position=shot.rotation:VectorToObjectSpace(Vector3.new(0,0,math.min(shot.length,(position-shot.origin).Magnitude)))
+     local grown=math.min(shot.length,(position-shot.origin).Magnitude)
+     shot.part.StreakEnd.Position=shot.rotation:VectorToObjectSpace(Vector3.new(0,0,grown))
+     shot.part.Streak.Enabled=grown>0 and not shot.fire
     end
     if shot.fire then FireShot.place(shot.fire,position,look) end
    end
