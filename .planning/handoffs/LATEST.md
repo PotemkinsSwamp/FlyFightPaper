@@ -1,8 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-★ START HERE for [themed album achievements and nameplates](handoff-2026-12-13-2116-update-one-lane-album-goals.md). Update 1 vault only. Classroom City is open on Explorer.
+★ START HERE for [Toybox titles and chests](handoff-2026-12-13-2206-update-one-lane-toybox-titles.md). Update 1 vault only. Lab in Play with all five unlocked. Review title art before release.
 
-START HERE for [earned pilot cards, stamps and 3D previews](handoff-2026-12-13-2032-update-one-lane-earned-album.md). Update 1 vault only. Seven pass swaps approved.
+Previous (Update 1) [album goals and pilot cards](handoff-2026-12-13-2116-update-one-lane-album-goals.md).
 
 ★ START HERE for [matching 3D prints](handoff-2026-12-09-2044-matching-prints.md). Temporary comparison open in Play for Alan. No new place save by Codex.
 
