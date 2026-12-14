@@ -9,6 +9,7 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - [2026-12-14 Phone aim guide: built on Alan's OK](2026-12-14-phone-aim-guide-approved.md)
 - [2026-12-14 Settings: the blue binder, as an overlay](2026-12-14-settings-blue-binder-overlay.md)
 - [2026-12-14 Settings redo: a new concept built from the art we already have](2026-12-14-settings-redo-from-existing-art.md)
+- [2026-12-14 Marketing clips: redo all as directed cinematic shorts](2026-12-14-clips-redo-directed-shorts.md)
 - [2026-12-14 Overnight clip run: references, sound, order and skin versions](2026-12-14-overnight-clip-run.md)
 - [2026-12-14 Marketing money for the beta launch: small, about $200](2026-12-14-marketing-budget-small.md)
 - [2026-12-14 Phone check two: tiny desk names, overlap, Settings, and two fixes before the beta](2026-12-14-phone-check-two-and-before-beta-fixes.md)
