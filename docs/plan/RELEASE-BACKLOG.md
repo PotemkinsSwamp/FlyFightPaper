@@ -56,7 +56,7 @@ suggestion: **Take**, **Adapt** (take the idea, change the form), **Skip**, **As
 | D2 | One title covers several ranks ("Lieutenant: ranks 9-11") | — | **Take** with D1; titles are Alan's |
 | D3 | PROMOTED! screen: badge, title, +900 coins, next unlock, all at once | Unlock backpack | **Adapt:** our backpack becomes the rank-up moment |
 | D4 | Every rank-up pays coins; a free boost pair every 5 ranks | Levels pay nothing, they open parts | **In the [progress every day plan](PROGRESS-EVERY-DAY-PLAN.md)** (Alan 2026-12-05), waiting on his OK |
-| D5 | "Next unlock" panel as a checklist with ticks | Level bar with next unlock | **Adapt:** a sticky note with crayon ticks |
+| D5 | "Next unlock" panel as a checklist with ticks | Level bar with next unlock | **Not doing (Alan 2026-12-13)** |
 | D6 | "Compare with yours": green and red pieces on each stat bar | Hangar stats | **Take** if ours lacks it |
 | D7 | Camos earned by folds with one plane (25 kills = bronze) | Skins from chests and the shop | **Ask:** kill-count looks, later |
 | D8 | XP bar and its number disagree | — | **Take** the lesson only |
@@ -101,18 +101,18 @@ the end,** once the game stops getting features ([decision](../decisions/2026-12
 ## G. Screens and look
 | # | Theirs | Ours | My lean |
 |---|---|---|---|
-| G1 | One popup layout everywhere: title, one line of "how it works", X top right, big button bottom right | Several layouts | **Adapt:** one paper-and-tape layout for every reward screen |
+| G1 | One popup layout everywhere: title, one line of "how it works", X top right, big button bottom right | Several layouts | **Not doing (Alan 2026-12-13)** |
 | G2 | One job per colour: gold spend, green free, red fight, blue XP, grey locked | Partly | **Take** into our design rules |
 | G3 | Buttons change state with a reason ("Claimed today", "Unlock this plane first") | Partly | **Take** |
 | G4 | Popups pop (94% → 101% → 100% in a quarter second) | Varies | **Take** |
-| G5 | Red number badges on everything waiting | Red "!" on Rewards | **Adapt:** fewer at once than their five |
+| G5 | Red number badges on everything waiting | Red "!" on Rewards | **Not doing (Alan 2026-12-13)** |
 | G6 | Something shines every second | Some | **Skip:** two or three moving things a screen |
 | G7 | Small faint narrow capitals; dark sheets for good news | Paper and crayon | **Skip:** ours is better |
 
 ## H. Art and sound
 | # | Theirs | Ours | My lean |
 |---|---|---|---|
-| H1 | One surface rule on everything, like one LEGO set | Paper and crayon on most things | **Take:** effects, debris and pickups in the paper look too |
+| H1 | One surface rule on everything, like one LEGO set | Paper and crayon on most things | **Take:** effects, debris and pickups in the paper look too. Alan 2026-12-13: "sounds kind of interesting", unsure what it would look like; goes with the graphics look ([decision](../decisions/2026-12-13-backlog-trim-and-graphics.md)) |
 | H2 | Death muffles high sounds until you respawn | — | **Take** (small) |
 | H3 | Hit sounds rise in pitch as hits chain | — | **Tried and dropped 2026-12-08:** the rising pitch moved to the combo chain's slams ([decision](../decisions/2026-12-08-combo-chain-6s-doubling.md)) |
 | H4 | One short open sound on every reward screen | Varies | **Adapt:** shorter than their 2.6 s, never cut off |
@@ -127,7 +127,7 @@ the end,** once the game stops getting features ([decision](../decisions/2026-12
 | # | Theirs | Ours | My lean |
 |---|---|---|---|
 | I1 | Bots tagged BOT on the scoreboard only | No tag (our rule) | **Decided 2026-12-09: no tag** ([decision](../decisions/2026-12-09-no-bot-tag-voice-chat-on.md)) |
-| I2 | A cheat video already exists | Server checks flight and hits | **Decided 2026-12-07:** no kicks or bans; the aim recording is shelved after a failed first test, revisit before the beta ([decision](../decisions/2026-12-07-cheaters-measure-first.md)) |
+| I2 | A cheat video already exists | Server checks flight and hits | **Decided 2026-12-07:** no kicks or bans ([decision](../decisions/2026-12-07-cheaters-measure-first.md)); **the aim recording is dropped (Alan 2026-12-13: "wasn't really worth it", [ruling](../decisions/2026-12-13-backlog-trim-and-graphics.md))** |
 | I3 | Voice chat on | — | **Decided 2026-12-09: on**, set on the beta game ([decision](../decisions/2026-12-09-no-bot-tag-voice-chat-on.md)) |
 | I4 | — (Alan's own, 2026-12-03) | Bots fill empty seats at the room's level | **Built 2026-12-08:** a pilot rating from every fight; bots spawn a little below the room's average ([decision](../decisions/2026-12-08-bots-at-players-skill.md)); Alan's check next |
 | I6 | — (Alan's own, 2026-12-08) | Bots at level 4 felt too easy | **Before the beta launch (or from the playtest):** look at balance again. Alan flew the Cardboard Tank against 8 aces and 3 veterans (checked: real ace brains). Either the Cardboard Tank is too strong (fix the weapon, never the bots) or aces aren't hard enough for a strong player (new bot behaviour, note first). First test: level 4 with a medium build such as the Fighter |
