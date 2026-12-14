@@ -704,7 +704,6 @@ return JSONTypes.map({
         ["eraser_slow_full_studs"] = 750,
         ["eraser_turn_deg_s"] = 90,
         ["fold_cam_hold_max_seconds"] = 60,
-        ["fold_cam_hold_seconds"] = 2,
         ["fold_cam_seconds"] = 10,
         ["fold_majority_fraction"] = 0.5,
         ["friendly_fire"] = false,

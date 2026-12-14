@@ -72,6 +72,11 @@ pictures and photographs of the game cost a lot of work for nothing the player n
   couple seconds after we think their interest is over" (2 s; at most 60 s past the usual wait, a safety cap of mine).
   A bought trail's unlock paper counts too, until Done (same night: he bought a trail, pressed Done, and the fold cam
   had already gone, "so I had no time to look at the skin or weapon").
+- **The timer resets; skins get the unlock paper; the Hangar comes back (Alan 2026-12-13, later):** 2 s after was "too
+  quick": once the looking ends, the fold cam's whole 10 s start again, and a tap off the buttons still refolds at once.
+  A bought skin shows its unlock paper as a trail does ("they're both shown the same way"; a skin's own trail shows no
+  second paper). Find in Hangar no longer ends the fold cam: the Hangar opens over it and Back comes back to it, "so you
+  can still look at those other things".
 - **The sticker's words rotate (Alan 2026-12-13):** "Folded by this!" is "obvious ... not punchy ... doesn't garner a
   buying moment". His pick of three: **Want it? / Payback time! / Check it out!**: one a fold cam, at random (corrected
   the same night: "only one phrase per cam ... it doesn't cycle IN the cam"); never the last showing's, my call.

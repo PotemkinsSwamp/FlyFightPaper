@@ -269,16 +269,18 @@ render=function()
     ChestOpening.show(wallet.opened,chest,item,wallet.lastRefund,wearPrize,function() task.defer(render) end) -- (Done: the notes held back are offered now)
    end
   end
-  -- Ignore the initial inventory, the prize already being shown, and Studio's Dev account button, which owns every
-  -- trail at once (Alan 2026-12-09: it walked him through every trail's unlock screen).
+  -- A new look (bought, or given) shows its unlock paper, skins as trails (Alan 2026-12-13: "they're both shown the
+  -- same way"); a trail that came with a new skin shows only the skin's. Ignore the initial inventory, the prize
+  -- already being shown, and Studio's Dev account button, which owns every look at once (Alan 2026-12-09: it walked
+  -- him through every trail's unlock screen).
   local switched=player:GetAttribute("DevAll")~=devAll;devAll=player:GetAttribute("DevAll")
   if oldLooks and profile.looks and not switched then
+   local fresh,withSkin={},{}
    for id,owned in profile.looks.owned do
-    if owned and not oldLooks.owned[id] and id~=chestPrize then
-     local item=Looks.item(id)
-     if item and item.kind=="trail" then ChestOpening.unlock(item,wearPrize) end
-    end
+    local item=owned and not oldLooks.owned[id] and id~=chestPrize and Looks.item(id)
+    if item then table.insert(fresh,item);if item.trail then withSkin[item.trail]=true end end
    end
+   for _,item in fresh do if not withSkin[item.id] then ChestOpening.unlock(item,wearPrize) end end
   end
   render() -- screens skip the redraw themselves when nothing they show changed
  end)

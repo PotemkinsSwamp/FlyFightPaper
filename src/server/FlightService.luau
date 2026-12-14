@@ -104,13 +104,14 @@ function Service.new()
    return
   end
   if action=="crashed" then self:crashed(p,value);return end
-  -- The fold cam held while its player looks at a buy (FoldCam, Alan 2026-12-13: the mouse on its buttons, the buy note
-  -- or Roblox's box open), sent every half second: the desk waits fold_cam_hold_seconds past the last one, and never
-  -- more than fold_cam_hold_max_seconds past the usual wait. (Before the throttle: it must not eat a refold tap.)
+  -- The fold cam held while its player looks at a buy (FoldCam, Alan 2026-12-13: the mouse on its buttons, the buy note,
+  -- Roblox's box, an unlock paper or a menu open), sent every half second: the desk waits a whole fold cam
+  -- (fold_cam_seconds) past the last one, "the timer resets", and never more than fold_cam_hold_max_seconds past the
+  -- usual wait. A refold tap still brings it at once. (Before the throttle: it must not eat a refold tap.)
   if action=="foldHold" then
    if p.refoldAt and p.model:GetAttribute("State")=="DESTROYED" then
     local combat=Gameplay.combat
-    p.respawnAt=math.min(math.max(p.respawnAt,workspace:GetServerTimeNow()+combat.fold_cam_hold_seconds),p.refoldAt+combat.fold_cam_hold_max_seconds)
+    p.respawnAt=math.min(math.max(p.respawnAt,workspace:GetServerTimeNow()+combat.fold_cam_seconds),p.refoldAt+combat.fold_cam_hold_max_seconds)
    end
    return
   end

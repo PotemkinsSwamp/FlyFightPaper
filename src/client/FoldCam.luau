@@ -248,12 +248,15 @@ function FoldCam.start(getPlane)
 	-- `asked` on Roblox's purchase-finished signal if the dashboard shows that matters.
 	local asked = {}
 	-- Interest in a buy (Alan 2026-12-13): the mouse on one of the box's buttons, the buy note open, Roblox's purchase
-	-- box open from here (it makes you wait before Buy), or the unlock paper of what you just bought. While it lasts the fold cam stays (the server holds your desk:
-	-- "foldHold"), and for combat.fold_cam_hold_seconds after, so you can go back and look.
+	-- box open from here (it makes you wait before Buy), the unlock paper of what you just bought, or a menu over it (Find
+	-- in Hangar opens the Hangar over the fold cam; Back comes back to it). While it lasts the fold cam stays (the server
+	-- holds your desk: "foldHold"), and a whole fold cam (combat.fold_cam_seconds) after: "the timer resets". A tap
+	-- off the buttons still refolds.
 	local hovered, boxAt = nil, nil -- the button under the mouse; when Roblox's box was asked for (nil: closed)
 	local function interested()
 		return hovered ~= nil and hovered.Parent ~= nil or PartBuyNote.isOpen()
-			or Opening.busy() -- (a bought trail's unlock paper, up until Done: Alan 2026-12-13)
+			or Opening.busy() -- (a bought look's unlock paper, up until Done: Alan 2026-12-13)
+			or Root:GetAttribute("OverlayOpen") == true -- (the Hangar from Find in Hangar, or any menu, over it)
 			or boxAt ~= nil and os.clock() - boxAt < Gameplay.combat.fold_cam_hold_max_seconds -- (a box never heard closing)
 	end
 	local function watched(button)
@@ -289,8 +292,8 @@ function FoldCam.start(getPlane)
 		local left = if paper == skinCard then -OUT.X else SIDE.X + OUT.X - BUYNOW_W - PAIR_GAP - HANGAR_W
 		strip("FindInHangar", Assets.mainmenu.strip.yellow, "Find in Hangar", left, HANGAR_W, -2, function()
 			Report.offer(count, "find in hangar")
-			Root.FlightAction:FireServer("refold") -- (the desk comes after the usual wait; the Hangar is open on the way)
-			stop()
+			hovered = nil -- (the Hangar covers the button: its MouseLeave may never come)
+			-- Over the fold cam, which waits behind it; Back comes back to it (Alan 2026-12-13).
 			require(script.Parent.MenuController).show("hangar", true, "customize", item.kind, item.id)
 		end)
 		if item.robux and (item.kind == "skin" or item.sold) then
@@ -488,7 +491,7 @@ function FoldCam.start(getPlane)
 			shot.keen = os.clock()
 			if mine and os.clock() - (shot.held or 0) > 0.5 then shot.held = os.clock(); flight:FireServer("foldHold") end
 		end
-		local keen = os.clock() - (shot.keen or -math.huge) < Gameplay.combat.fold_cam_hold_seconds + 1
+		local keen = os.clock() - (shot.keen or -math.huge) < Gameplay.combat.fold_cam_seconds + 1
 		-- Your new plane is at the desk (or the watch ran out): the chase camera has it again.
 		if t > Gameplay.combat.fold_cam_seconds + (mine and 1 or 0) and not keen
 			or mine and (getPlane() ~= mine or not mine.Parent or mine:GetAttribute("State") ~= "DESTROYED") then
@@ -584,7 +587,7 @@ function FoldCam.start(getPlane)
 		-- (a computer: the row sits just over the name and "Tap to refold", clear of its Buy strips; Alan 2026-12-04 tried
 		-- them swapped and kept this: the cards stay where the eye already is)
 		column.Position = if phone then UDim2.new(0, COL_X, 0.5, 0) else UDim2.new(0.5, 0, 1, -14 - (BOX_H + OUT.Y + 14) * pop.Scale)
-		gui.Enabled = ride > BOX_AT
+		gui.Enabled = ride > BOX_AT and not Root:GetAttribute("OverlayOpen") -- (hidden under a menu: Find in Hangar's)
 		if selling and sticker then moment(ride, phone) end
 		local from = mine and mine:GetAttribute("RefoldAt")
 		local wait = Gameplay.combat.respawn_seconds
