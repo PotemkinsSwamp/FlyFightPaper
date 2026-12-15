@@ -238,14 +238,13 @@ away ahead, and the word FIGHT behind the UFO.
 ## The ending: the burst becomes the emblem (your idea)
 
 **O29 · 44.8 s · beat 112 · the song's last hit · kill 4**
-Picture: the pencil hits on the song's last hit. The cut-paper impact frame, 0.08 s. Then the explosion, alone, for
-0.7 s: a torn-paper blast, white, then yellow, then red, bursting open at the hit and still growing, torn rays and
-scraps flying out, the film running on slowly behind it. Then the emblem rises out of the middle of it, back to front
-(the bursts, the pencils, the planes, the title plate last), and lands 1.8 s after the hit with one soft wobble while
-the film behind blurs and dims. (Alan on the first draft, 2026-12-15: "it needs to come up from the explosion, and it
-was a little too fast. Like, you don't really see the explosion".)
-Sound: the pencil's bang with the last hit; the song's held last note rings under the emblem; nothing else.
-Hold on the emblem to 48.1 s.
+**Open: being planned with Alan; nothing is filmed before it is agreed.** The rest of the clip is approved ("Everything's
+good except the ending", 2026-12-15).
+His ruling on the second draft (a torn-paper explosion drawn over the film, the emblem built up out of it piece by
+piece): "That ending was horrible. The other ending before was better ... we just need the paper plane to burst into its
+paper pieces. And then, from that point, we need a transition to the emblem popping out of it. Creating the, having
+that, fake paper explosion and stuff doesn't look good." So: the plane's own pieces, no drawn explosion. It is made in
+the edit.
 
 ---
 
