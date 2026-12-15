@@ -9,6 +9,7 @@ local Daily = require(Root.Generated.Economy).daily_gift
 local Opening = require(script.Parent.ChestOpening)
 local PaperUI = require(script.Parent.PaperUI)
 local ChanceBar = require(script.Parent.ChanceBar)
+local Widgets = require(script.Parent.HangarWidgets)
 
 local Chests = {}
 local TIERS = { "common", "rare", "legendary", "mythical" }
@@ -76,12 +77,14 @@ function Chests.show(ctx, tier, family, id, page, previewPrice)
 		end
 	end
 	if not selected then return end
-	ctx.state.chestPanel = {selected = selected, page = page, previewPrice = previewPrice}
+	-- direct: a page opened straight from a Shop card; leaving it goes back to the Shop, not to the chests' own page.
+	ctx.state.chestPanel = {selected = selected, page = page, previewPrice = previewPrice, direct = page ~= nil}
 	game.Players.LocalPlayer:SetAttribute("MenuMessage", nil)
 	ctx.render()
 end
 
 local open
+local last -- how the chest now opening was opened from a chest page (Chests.another repeats it)
 
 function Chests.receive(ctx)
 	local state, wallet = ctx.state, ctx.profile and ctx.profile.chests
@@ -95,9 +98,10 @@ function Chests.receive(ctx)
 		return
 	end
 	if panel.expected == nil or wallet.opened <= panel.expected then return end
-	-- The opening itself shows the prize; the binder stays where it was (Alan 2026-12-04: no "You found" sheet after
-	-- it, it showed through behind the opening and spoiled it; the player finds and wears the prize in the binder).
-	state.chestPanel = nil
+	-- The opening itself shows the prize (Alan 2026-12-04: no "You found" sheet after it). After it the player is back on
+	-- the page they came from (Alan 2026-12-15): the chests, on the same chest, or the Shop's cards.
+	if panel.direct then state.chestPanel = nil
+	else panel.expected, panel.retry, panel.source, panel.page = nil, nil, nil, nil end
 end
 
 local function go(ctx, page)
@@ -117,15 +121,35 @@ open = function(ctx, source)
 	panel.expected, panel.source, panel.retry = panel.expected or wallet.opened, source, nil
 	local sent = (panel.sent or 0) + 1
 	panel.sent = sent
+	last = { ctx = ctx, id = panel.selected.id, source = source, direct = panel.direct }
 	game.Players.LocalPlayer:SetAttribute("MenuMessage", nil)
 	ctx.api.action:FireServer("openChest", { chest = panel.selected.id, opened = panel.expected, source = source })
 	ctx.render()
 	task.delay(5, function()
-		if ctx.state.chestPanel == panel and panel.expected ~= nil and sent == panel.sent then
+		if ctx.state.chestPanel == panel and panel.expected ~= nil and sent == panel.sent and not Opening.busy() then -- (busy: it came, the prize is up)
 			panel.retry = true
 			ctx.render()
 		end
 	end)
+end
+
+-- Asks for the Robux purchase; the chest opens by itself once it arrives (Chests.receive).
+local asked -- the page waiting on Roblox's window
+game:GetService("MarketplaceService").PromptProductPurchaseFinished:Connect(function(_, _, bought)
+	-- Closed without buying: the page offers the button again instead of waiting.
+	local ctx, panel = asked and asked.ctx, asked and asked.panel
+	if bought or not panel or ctx.state.chestPanel ~= panel or panel.boughtAt == nil then return end
+	panel.boughtAt, asked = nil, nil
+	ctx.render()
+end)
+local function askRobux(ctx, key)
+	local panel = ctx.state.chestPanel
+	if panel.boughtAt ~= nil then return end
+	asked = { ctx = ctx, panel = panel }
+	panel.boughtAt = ctx.profile.chests.paidStock and ctx.profile.chests.paidStock[panel.selected.id] or 0
+	game.Players.LocalPlayer:SetAttribute("MenuMessage", nil)
+	ctx.api.action:FireServer(ctx.profile.mock == true and not Prices.live and "mockProduct" or "buyProduct", key)
+	ctx.render()
 end
 
 local function action(ui, parent, id, text, x, y, w, h, enabled, callback, size)
@@ -163,9 +187,50 @@ local function payment(ui, parent, id, currency, text, x, y, w, h, enabled, call
 	amount.AutomaticSize, amount.LayoutOrder = Enum.AutomaticSize.X, 2
 end
 
+-- "Buy another" on a chest's prize (Alan 2026-12-15: "continuously buy the same chest over and over without having to
+-- navigate"): the same chest again. Earned and bought ones still in stock open first ("Open another"); then its price in
+-- Paper with the Robux one under it. `latest` returns the newest profile. nil for a chest opened anywhere but a chest
+-- page. Each sign: draw(parent, x, y, w, h, size, pressed) puts it on the Shop's own payment sign; ready: it can be
+-- pressed; go: does it; leaves: Roblox's window comes next, not the chest.
+function Chests.another(chest, latest)
+	local how, profile = last, latest()
+	last = nil
+	if not how or how.id ~= chest.id then return nil end
+	local source, wallet = how.source, profile.chests
+	local left = source == "earned" and wallet.stock[chest.base] or source == "paidStock" and wallet.paidStock and wallet.paidStock[chest.id] or 0
+	local function page(name)
+		local ctx = how.ctx
+		ctx.profile = latest()
+		ctx.state.chestPanel = { selected = chest, page = name, direct = how.direct }
+		return ctx
+	end
+	local offer = { head = "Buy another", signs = {}, odds = function() page("odds").render() end }
+	if left > 0 then
+		offer.head = "Open another"
+		offer.signs[1] = { ready = true, go = function() open(page(nil), source) end, draw = function(parent, x, y, w, h, size, pressed)
+			action(Widgets.new(), parent, "Sign", left .. " left", x, y, w, h, true, pressed, size)
+		end }
+		return offer
+	end
+	if profile.chestPaperAllowed ~= true then return nil end
+	local function pay(currency, text, ready, leaves, go)
+		table.insert(offer.signs, { ready = ready, leaves = leaves, go = go, draw = function(parent, x, y, w, h, size, pressed)
+			payment(Widgets.new(), parent, "Sign_" .. currency, currency, text, x, y, w, h, ready, pressed, size)
+		end })
+	end
+	local short = chest.cost - (profile.paper or 0)
+	pay("paper", short > 0 and "Need " .. paperValue(short) or paperValue(chest.cost), short <= 0, false, function() open(page("buy"), "paper") end)
+	local key = "chest_" .. chest.id
+	if Chests.purchaseLabel(profile, key, chest.robux) then
+		pay("robux", tostring(Prices.robux(key, chest.robux)), true, true, function() askRobux(page("robux"), key) end)
+	end
+	return offer
+end
+
 local function backButton(ctx, sheet, x)
 	ctx.ui.button(sheet, "ChestBack", Assets.range.stripRed, "Back", x, 131, 262, 77, -1, function()
-		go(ctx, nil)
+		local panel = ctx.state.chestPanel
+		if panel.direct and panel.expected == nil then ctx.state.chestPanel = nil; ctx.render() else go(ctx, nil) end
 	end, 44)
 end
 
@@ -338,13 +403,8 @@ local function oddsPage(ctx, sheet)
 		local key = starter and "starter_pack" or "chest_" .. selected.id
 		local price = starter and panel.previewPrice or Prices.robux("chest_" .. selected.id, selected.robux)
 		local label = practice and ("Practice buy " .. tostring(price)) or "Buy with Robux"
-		payment(ui, sheet, "ConfirmRobux", "robux", label, 266, 829, 478, 103, panel.boughtAt == nil and Chests.purchaseLabel(ctx.profile, key, price) ~= nil, function()
-			if panel.boughtAt ~= nil then return end
-			panel.boughtAt = ctx.profile.chests.paidStock and ctx.profile.chests.paidStock[selected.id] or 0
-			game.Players.LocalPlayer:SetAttribute("MenuMessage", nil)
-			ctx.api.action:FireServer(practice and "mockProduct" or "buyProduct", key)
-			ctx.render()
-		end, 42)
+		payment(ui, sheet, "ConfirmRobux", "robux", label, 266, 829, 478, 103, panel.boughtAt == nil and Chests.purchaseLabel(ctx.profile, key, price) ~= nil,
+			function() askRobux(ctx, key) end, 42)
 		local help = practice and "Studio practice. No Robux are spent." or "Roblox shows the final price before purchase."
 		if panel.boughtAt ~= nil then help = game.Players.LocalPlayer:GetAttribute("MenuMessage") or "Waiting for the purchase. Back returns to the chests." end
 		local line = center(ui.words(sheet, "Status", help, 853, 828, 593, 98, 32))

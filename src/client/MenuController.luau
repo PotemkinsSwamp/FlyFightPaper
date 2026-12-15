@@ -29,6 +29,7 @@ local FirstVisit=require(script.Parent.FirstVisit)
 local WhatNext=require(script.Parent.WhatNext)
 local RewardNotice=require(script.Parent.RewardNotice)
 local ChestsScreen=require(script.Parent.ChestsScreen)
+local HangarChests=require(script.Parent.HangarChests)
 local WelcomeChest=require(script.Parent.WelcomeChest)
 local BetaWelcome=require(script.Parent.BetaWelcome)
 local Menu={}
@@ -205,7 +206,12 @@ render=function()
   for _,screen in pairs(paper) do if screen~=current and screen~=under and screen~=base then screen.frame.Visible=false end end
   if current==mapScreen then mapScreen.float(state.fromDesk==true) end -- from the desk: just the map, over the live game
   if current==missionsScreen then missionsScreen.float(state.fromDesk==true) end -- the same for Missions (Alan 2026-12-04)
-  if current then current.update(player,state.profile,snap);current.frame.Visible=true end
+  -- While a chest opens, the page behind it stays as it was: its new numbers gave the prize away (Alan 2026-12-15: back
+  -- to the page you were on); it catches up when the prize is put away.
+  if current then
+   if current~=state.drawn or not ChestOpening.busy() then state.drawn=current;current.update(player,state.profile,snap) end
+   current.frame.Visible=true
+  end
   Report.screen(not current and "game" or key=="hangar" and hangarScreen.screen() or key) -- telemetry: seconds on each screen, shop visits
   FirstVisit.atMenu=current==board and not BetaWelcome.showing() -- the arrow at Play shows only with nothing over the main menu
   -- Things unlocked and not yet opened: the backpack when the main menu shows (Alan 2026-11-11: not the in-match menu).
@@ -237,6 +243,7 @@ render=function()
  Root:WaitForChild("RoundView").OnClientEvent:Connect(function(snap)
   state.snapshot=snap
  end)
+ ChestOpening.closed=function() task.defer(render) end -- (the page behind catches up, and the notes held back are offered)
  local devAll=player:GetAttribute("DevAll")
  Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
   local oldLooks=state.profile and state.profile.looks
@@ -271,7 +278,7 @@ render=function()
    local item,chest=Looks.item(wallet.lastSkin),Looks.chest(wallet.lastChest)
    if item and chest then
     chestPrize=item.id
-    ChestOpening.show(wallet.opened,chest,item,wallet.lastRefund,previous.misses,wallet.misses,wearPrize,function() task.defer(render) end) -- (Done: the notes held back are offered now)
+    ChestOpening.show(wallet.opened,chest,item,wallet.lastRefund,previous.misses,wallet.misses,wearPrize,HangarChests.another(chest,function() return state.profile end))
    end
   end
   -- A new look (bought, or given) shows its unlock paper, skins as trails (Alan 2026-12-13: "they're both shown the

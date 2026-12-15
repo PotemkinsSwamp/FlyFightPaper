@@ -14,8 +14,9 @@ local TrailPreview = require(script.Parent.HangarTrailPreview)
 local Artwork = require(script.Parent.ChestArtwork)
 local AllLooks = require(Root.Generated.Looks)
 local LooksRules = require(Root.Shared.LooksRules)
-local GiftLayout = require(script.Parent.GiftCalendarLayout)
 local ChanceBar = require(script.Parent.ChanceBar)
+local Report = require(script.Parent.Report)
+local Papers = require(script.Parent.ChestPapers)
 local Opening = { picture = Artwork.picture, prepare = Artwork.prepare }
 
 local TIER = { common = "Common", rare = "Rare", legendary = "Legendary", mythical = "Mythical" }
@@ -36,11 +37,10 @@ function Opening.print(id)
 	if not sheet then return nil end
 	return sheet, CELL, Vector2.new(cell % ACROSS * CELL.X, cell % PER // ACROSS * PITCH.Y)
 end
-local TORN = GiftLayout.pieces.torn5 -- a whole torn strip from the Gift Calendar's sheet
-local STRIP = { rare = Color3.fromRGB(112, 205, 255), legendary = Color3.fromRGB(255, 184, 64), mythical = Color3.fromRGB(226, 140, 255) } -- (over its cream)
 local SIZE = 760
 local lastSequence, queue, active = 0, {}, false
 local cover, sheet
+local hurry, repeating -- a tap while the chest opens skips ahead; a chest opened from the last one's Buy another skips its rise
 
 local function frame(parent, name, z)
 	local f = Instance.new("Frame")
@@ -61,7 +61,7 @@ local function makePreview(view, item)
 	local trail = item.kind == "trail" and TrailPreview.new(world, model, item.id) or nil
 	local look = box.Position
 	if trail then look = look:Lerp(trail.tail + Vector3.new(0,0,trail.length), 0.48) end
-	camera.FieldOfView = 30
+	camera.FieldOfView = 36 -- (the plane at the size 30 gave in a window .62 high; .75 high, a long nose is never cut off)
 	local reach = math.max(size.X, size.Z)
 	local distance = trail and (size.Z + trail.length) * 1.55 or reach * 1.45
 	local function aim(t)
@@ -98,6 +98,7 @@ local function showPrize(request)
 		dim.Name, dim.Text, dim.AutoButtonColor, dim.BorderSizePixel = "Backdrop", "", false, 0
 		dim.BackgroundColor3, dim.BackgroundTransparency = Color3.fromRGB(26,21,29), 0.28
 		dim.Size, dim.ZIndex, dim.Parent, sheet.ZIndex = UDim2.fromScale(1,1), 0, cover, 1
+		dim.Activated:Connect(function() if hurry then hurry() end end)
 	end
 	local stage = frame(sheet,"OpeningStage",1)
 	stage.Size, cover.Visible = UDim2.fromScale(1,1), true
@@ -120,12 +121,13 @@ local function showPrize(request)
 	local note = frame(stage,"PrizeSheet",2)
 	note.AnchorPoint, note.Size, note.Visible = Vector2.new(.5,.5), UDim2.fromOffset(1322,590), false
 	local cardScale = .8 -- (the sheet clear of the screen's top, the chest clear of its bottom)
-	local cardCenterY = if chest then 276 else 540
+	local cardCenterY = if chest then 286 else 540 -- (the chest's papers show round the sheet, clear of the screen's top)
 	note.Position = UDim2.fromOffset(960, cardCenterY)
 	local noteScale = Instance.new("UIScale")
 	noteScale.Scale, noteScale.Parent = cardScale, note
 	local paper = PaperUI.image(note,"Paper",Assets.ingame.prizePaper,0,-9,1322,609) -- (its own shape: 1650 x 760)
 	paper.ZIndex = 0
+	if chest then Papers.under(note, chest.base, 0, -9, 1322, 609, -1) end -- the chest's own two papers showing round it
 	local tint = TINT[item.tier] or TINT.common
 	local lean = item.kind == "trail" and -1 or 1
 	local turn = -0.8*lean
@@ -180,21 +182,9 @@ local function showPrize(request)
 		local from, to = LooksRules.chestChance(chest.id, request.before), LooksRules.chestChance(chest.id, request.misses)
 		local won, tier = LooksRules.chanceWon(chest.id, item.tier), chest.climb.tier
 		local bw, bx = 540, 98
-		local h = bw * TORN.h / TORN.w
-		for i, shade in { true, false } do
-			local strip = PaperUI.image(note, shade and "ChanceShadow" or "ChanceStrip", Assets.dailygift.sheets[TORN.sheet], bx + (shade and 3 or 0), 416 + (shade and 5 or 0), bw, h)
-			strip.ImageRectOffset, strip.ImageRectSize = Vector2.new(TORN.rx, TORN.ry), Vector2.new(TORN.pw, TORN.ph)
-			strip.ScaleType, strip.ZIndex = Enum.ScaleType.Stretch, 2 + i
-			if shade then strip.ImageColor3, strip.ImageTransparency = Color3.new(0, 0, 0), .75
-			else
-				if won then strip.ImageColor3 = STRIP[item.tier] end
-				local words = centered(PaperUI.loud(PaperUI.words(strip, "Words", won and "You got a " .. TIER[item.tier] .. "!" or "Your chance went up!", 0, 0, bw, h, 44)))
-				words.ZIndex = 5
-				PaperUI.fitWords(words, bw * .88)
-			end
-		end
-		local bar = ChanceBar.draw(PaperUI, note, "Chance", chest, request.before, bx, 490, bw, 60)
-		bar.ZIndex, lift = 5, 76
+		Papers.strip(note, chest.base, "ChanceStrip", won and "You got a " .. TIER[item.tier] .. "!" or "Your chance went up!", bx+76, 392, 388, 46).ZIndex = 3
+		local bar = ChanceBar.draw(PaperUI, note, "Chance", chest, request.before, bx, 496, bw, 60)
+		bar.ZIndex, lift = 5, 108
 		local label, starSize, dinged = ChanceBar.words(chest), bar.Star.Size, false
 		moveBar = function(age)
 			if not won then ChanceBar.set(bar, from + (to - from) * ease((age - .35) / 1.1), tier, label); return end
@@ -219,23 +209,63 @@ local function showPrize(request)
 	local waitPlate = PaperUI.image(note,"PreviewPlate",Assets.hangarShelf.statLabel,190,250,360,360/PLATE,-1)
 	waitPlate.ImageColor3, waitPlate.ScaleType, waitPlate.ZIndex, waitPlate.Visible = Color3.fromRGB(58,54,52), Enum.ScaleType.Stretch, 3, false
 	local previewMessage = say(waitPlate,"PreviewStatus","",0,360/PLATE,36)
-	local clock, revealed, dismissed, soundPhase = if chest then 0 else 2.33,false,false,if chest then 0 else 2
+	local clock, revealed, dismissed, soundPhase = if not chest then 2.33 elseif repeating then .55 else 0,false,false,if chest then 0 else 2
+	repeating = false
 	local render, revealedAt
-	local function close(wear)
+	local function close(wear, another)
 		if not revealed or dismissed then return end
-		dismissed=true
+		dismissed,hurry=true,nil
 		render:Disconnect()
 		tallyConnection:Disconnect()
 		stage:Destroy()
-		cover.Visible=false
-		Audio.quiet("chest", false)
-		local callback=if wear then request.onWear else request.onClose
-		if callback then task.spawn(callback,item) end
+		if wear and request.onWear then task.spawn(request.onWear,item) end
 		active=false
+		-- Another one on its way keeps the dark (and the quiet music) until it comes, two seconds at most.
+		local hold = another ~= nil and not another.leaves
+		local function rest() if not active then cover.Visible=false; Audio.quiet("chest", false) end end
 		startNext()
+		if hold then repeating=true; task.delay(2,rest) else rest() end
+		if another then another.go() end
+		if not active and Opening.closed then Opening.closed() end -- (the pages behind catch up now: MenuController)
 	end
 	PaperUI.button(note,"Wear",Assets.hangar.buttonGreen,"Wear",745,474,230,78,-1,function() close(true) end,52).ZIndex = 3
 	PaperUI.button(note,"Done",Assets.hangar.buttonRed,"Done",995,474,230,78,1,function() close(false) end,52).ZIndex = 3
+	-- Beside the chest (Alan 2026-12-15), on papers made like it (ChestPapers): Buy another at the right, Paper over Robux;
+	-- the odds at the left (they moved, and Roblox wants them in reach of every buy).
+	local extras
+	local offer = request.again
+	if offer then
+		extras = frame(stage,"Extras",5)
+		extras.Size, extras.Visible = UDim2.fromScale(1,1), false
+		-- Bigger on a phone: the two prices' thumb-sized taps must not reach over each other (Paper's would open Robux).
+		local phone = PaperUI.isPhone()
+		local wide = phone and 600 or 480
+		local card, left, room = Papers.card(extras, chest.base, 1232, 800 - wide * .31, wide)
+		local w, h = card.Size.X.Offset, card.Size.Y.Offset
+		Papers.words(card, chest.base, "Head", offer.head, left, h*.08, room, h*.24, wide*.12)
+		local taken = false
+		local signs = frame(card,"Signs",6)
+		signs.Size = UDim2.fromScale(1,1)
+		for i, sign in offer.signs do
+			local y = #offer.signs == 1 and .46 or i == 1 and .33 or .62
+			sign.draw(signs, left+room*.03, h*y, room*.94, h*.26, wide*.092, function()
+				-- (a moment first: a tap meant for the last chest must not buy the next one)
+				if taken or not revealed or clock-revealedAt < .4 or not sign.ready then return end
+				taken = true
+				Report.view("buy another", clock-revealedAt)
+				close(false, sign)
+			end)
+		end
+		for _, sign in signs:GetChildren() do if sign:IsA("ImageButton") then sign.ZIndex = 2; Papers.lift(sign) end end
+		Papers.button(extras, chest.base, "Odds", "Prizes & odds", phone and 170 or 262, 748, phone and 490 or 410, phone and 54 or 46, function()
+			if clock-revealedAt >= .4 then close(false, { leaves = true, go = offer.odds }) end
+		end)
+	end
+	hurry = function()
+		if revealed or not chest or clock < .25 then return end
+		if clock >= 1.40 then clock = math.max(clock, 2.30)
+		elseif art and art.open.IsLoaded then clock, soundPhase = 1.40, 1 end
+	end
 	local loadWait = 0
 	render=Run.RenderStepped:Connect(function(dt)
 		-- If the network is still fetching the sheet, hold the closed pose briefly.
@@ -280,10 +310,17 @@ local function showPrize(request)
 			end
 		end
 		local w=math.max(1,600*cardScale*(.12+.88*prize)) -- (on the left of the paper)
-		view.Size,view.Position=UDim2.fromOffset(w,w*.62),UDim2.fromOffset(960-298*cardScale*prize,y+(cardCenterY+(12-lift)*cardScale-y)*prize)
+		view.Size,view.Position=UDim2.fromOffset(w,w*.75),UDim2.fromOffset(960-298*cardScale*prize,y+(cardCenterY+(12-lift)*cardScale-y)*prize)
 		if animate then animate(dt,clock); view.ImageTransparency=if prize>0 then 0 else .995 end
 		if clock>=2.32 and not revealed then
 			revealed,note.Visible=true,true
+			if extras then
+				extras.Visible = true
+				for _, sign in extras.ChestCard.Signs:GetChildren() do -- (the two prices' tap areas meet halfway, never overlap)
+					local hit = sign:FindFirstChild("Hit")
+					if hit then Instance.new("UISizeConstraint",hit).MaxSize = Vector2.new(math.huge, sign.Size.Y.Offset*.29/.26) end
+				end
+			end
 			stage:SetAttribute("Phase","Reward")
 			revealedAt = clock
 		elseif not revealed then
@@ -315,10 +352,12 @@ function Opening.unlock(item,onWear)
 end
 
 -- `before` and `misses`: the save's chests.misses just before this opening and after it.
-function Opening.show(openedSequence,chest,item,refund,before,misses,onWear,onClose)
+-- `again`: Chests.another's offer, for a chest opened from a chest page. Opening.closed (set by MenuController) runs when
+-- the last prize is put away.
+function Opening.show(openedSequence,chest,item,refund,before,misses,onWear,again)
 	if type(openedSequence)~="number" or openedSequence<=lastSequence or not chest or not item then return end
 	lastSequence=openedSequence
-	table.insert(queue,{sequence=openedSequence,chest=chest,item=item,refund=refund or 0,before=before,misses=misses,onWear=onWear,onClose=onClose})
+	table.insert(queue,{sequence=openedSequence,chest=chest,item=item,refund=refund or 0,before=before,misses=misses,onWear=onWear,again=again})
 	startNext()
 end
 

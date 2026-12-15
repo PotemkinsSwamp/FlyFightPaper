@@ -248,7 +248,8 @@ function Service:handle(player,action,value)
   for key in pairs(value) do if key~="chest" and key~="opened" and key~="source" then return end end
   self:enqueue(player,{kind="openChest",chest=value.chest,opened=value.opened,source=value.source},function(ok,result)
    if ok and result and result.type=="ChestOpened" then
-    self:message(player,result.refund>0 and ("Duplicate! You received "..result.refund.." Paper.") or Looks.item(result.skin).name.." is yours!")
+    -- (no words: the prize's own sheet says it, and a line on the page behind gave it away before the chest popped)
+    if self.onAnswer then self.onAnswer(player) end -- (the new save at once: the chest waits for it)
     -- Opened the chest a friend's invite brought (Alan 2026-11-30): that friend's thank-you chest (RoundRuntime wires `reward`).
     if value.source=="earned" and self.firstMinutes then self.firstMinutes(player,8) end
     if result.thank and self.reward then self.reward(result.thank,"invite:thanks:"..player.UserId,{kind="inviteReward",friend=player.UserId}) end

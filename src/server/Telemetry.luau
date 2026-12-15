@@ -132,7 +132,8 @@ local SHOP = { shop = true, customize = true, chests = true }
 local SCREENS = { game = true, home = true, pause = true, queued = true, settings = true, hangar = true, emotes = true,
 	missions = true, playtime = true, gift = true, range = true }
 for name in SHOP do SCREENS[name] = true end
-local VIEWS = { ["report card"] = true, ["fold cam"] = true, standings = true } -- shown over the game, timed by the client
+local VIEWS = { ["report card"] = true, ["fold cam"] = true, standings = true,
+	["buy another"] = true } -- shown over the game, timed by the client (buy another: pressed on a chest's prize, seconds after it showed)
 -- The fold cam's offers and their steps: the weapon's buy moment; a skin's or trail's card and each of its buttons.
 local LOOK_STEPS = { seen = true, ["find in hangar"] = true, ["buy now"] = true, bought = true }
 local FOLD = { ["fold weapon"] = { seen = true, tapped = true, bought = true }, ["fold skin"] = LOOK_STEPS, ["fold trail"] = LOOK_STEPS }

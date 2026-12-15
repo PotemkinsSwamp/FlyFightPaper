@@ -26,7 +26,7 @@ function Artwork.prepare(chest)
 	if warmed[prints] then return end
 	warmed[prints] = true
 	task.spawn(function()
-		local ids = {prints.closed.image or Assets.hangarShelf.chestAtlas, prints.half.image, prints.open.image}
+		local ids = {prints.closed.image or Assets.hangarShelf.chestAtlas, prints.half.image, prints.open.image, Assets.chestPapers[chest.base]}
 		local images = {}
 		for _, id in ids do
 			local image = Instance.new("ImageLabel")
