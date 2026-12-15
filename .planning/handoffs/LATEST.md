@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [the blizzard cycle](handoff-2026-12-14-second-map-lane-blizzard.md) in SnowDay-FlightTest.
+
 START HERE for [hanging ice and the heater map](handoff-2026-12-14-second-map-lane-ice-contact.md) in SnowDay-FlightTest.
 
 START HERE for [falling ice on the Snow Day flight routes](handoff-2026-12-14-second-map-lane-ice.md).
