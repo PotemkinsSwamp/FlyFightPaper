@@ -22,6 +22,10 @@ Only the disposable test copy skips unbaked cosmetic swatches under the replicat
 
 ## Art direction
 
+[Portable heater concept](Heater.png) for review. Alan wants each new prop or building drawn first and then assembled from Roblox parts. As with the fans, the heater should look like a manufactured appliance. The current trial unit is a placeholder. Favor the glowing view for the proportions and keep the same grille in both states. Resolve the stored cord before building. The active unit should look connected. Make warmth readable on a rear approach too.
+
+Desk observation for the next pass: Alan felt a brief catch in a drift and could not repeat it. The snow is visual only. Eight downward checks hit the original DeskSouth3 surface under the drifts. Consider a small powder spray on a skim, kept separate from the desk's usual impact rules.
+
 Use current Classroom City as the physical layout. The FlightTest references in the gallery came from the local classroom copy. The generated images change some shapes, lettering, distances and object counts. Keep existing signs, the original train, planes, roofs, supported rails, hangars and landmarks when building. Preserve navigable widths. Keep mobile supports anchored. Use one snowman, the pond version with a paper cup, buttons, pencil and craft sticks. Use the measured rug locations in Frost.luau. Show clear routes through the snow and one or two changed approaches with banks, never invisible collision.
 
 The heater's orange glow against blue snow draws attention (design C2 and L11). The grille, bare rug and wet reflections carry the cue when color is lost (C7). The thinner ice edges blend into roof snow at a distance. Reserve saturated cyan tips, a broad darkening crack, chips and positional sound for pieces that can drop. No need to outline every roof.
