@@ -25,8 +25,13 @@ function Rotation.attach(rounds,refresh)
             mode=ballot.modes[rng:NextInteger(1,3)]
         end
         local first=game.ServerStorage:GetAttribute("TrialFirstRoom")
-        local room=if choices then ballot.resolve(choices,mode) elseif ballot.names[first] then first else
+        local room=if self.quickRoom then self.quickRoom elseif choices then ballot.resolve(choices,mode) elseif ballot.names[first] then first else
             ({"Lab","Town","Snow"})[rng:NextInteger(1,if ballot.names.Snow then 3 else 2)]
+        if self.quickRoom then
+            mode=self.engine.nextMode or mode
+            self.quickRoom=nil
+            self.tripReadyAt=os.clock()+1.8
+        end
         local dest=if room=="Snow" then "Town" else room
         self.ballot,self.mask=ballot.deal(rng,self.mask)
         self.rings.ballot=self.ballot

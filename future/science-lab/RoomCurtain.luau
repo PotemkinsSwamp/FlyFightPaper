@@ -69,7 +69,7 @@ return function()
     tape.ImageTransparency=.16
     local trip
     local function clear()
-        if trip.scene then trip.scene:Destroy() end
+        if trip.restore then trip.restore() end
         for _,flake in trip.flakes do flake:Destroy() end
         gui.Enabled=false
         root:SetAttribute("RoomTrip",nil)
@@ -88,8 +88,8 @@ return function()
             mode.Text=modes[root:GetAttribute("DevMode") or s.nextMode]
             if not simple then
                 if travel then
-                    local ok,scene,step=pcall(require(script.Parent.Courtyard),gui,from=="Lab")
-                    if ok then j.scene,j.step=scene,step else j.simple=true warn(scene) end
+                    local ok,step,restore=pcall(require(script.Parent.Courtyard),from=="Lab")
+                    if ok then j.step,j.restore=step,restore else j.simple=true warn(step) end
                 else j.flakes=frost(gui) end
             end
         elseif trip and s.phase=="ACTIVE" and trip.to==active() then
@@ -112,7 +112,7 @@ return function()
         local now=os.clock()
         local age=now-j.since
         local arrival=if j.ready then now-j.ready else 0
-        if age>10 or not player:GetAttribute("InMatch") or arrival>1.06 or root:GetAttribute("Cutscene") and j.ready then clear() return end
+        if age>10 or not player:GetAttribute("InMatch") or arrival>(if j.step then 2.18 else 1.06) or root:GetAttribute("Cutscene") and j.ready then clear() return end
         gui.Enabled=true
         local cam=workspace.CurrentCamera
         local h=shade.AbsoluteSize.Y
@@ -121,23 +121,19 @@ return function()
         local show=ease(age/.24)*(1-ease(arrival/.45))
         scale.Scale=factor*math.max(.001,show)
         note.Position=if j.simple then UDim2.fromScale(.5,.5) else UDim2.new(.5,0,0,191*factor+4)
-        note.Visible=show>.01
+        note.Visible=show>.01 and (not j.step or age<1.45)
+        if j.step then scale.Scale*=math.max(.001,1-ease((age-1.20)/.25)) end
         if j.simple then
             shade.BackgroundTransparency=1-show
             wash.Transparency=NumberSequence.new(0)
             return
         end
         if j.travel then
-            j.step(math.min(age,2.92))
-            local alpha=ease(age/.24)*(1-ease((age-2.65)/.23))
-            j.scene.ImageTransparency=1-alpha
-            j.scene.BackgroundTransparency=1-alpha
-            shade.BackgroundTransparency=1-ease((age-2.57)/.26)*(1-ease(arrival/.28))
+            local ok,problem=pcall(j.step,age,j.ready~=nil,arrival)
+            if not ok then warn(problem) clear() return end
+            -- The matched full-size playground stays in view during the swap.
+            shade.BackgroundTransparency=1
             wash.Transparency=NumberSequence.new(0)
-            if arrival>0 and cam then
-                local blend=1-ease((arrival-.39)/.66)
-                cam.CFrame=cam.CFrame:Lerp(view(j.to,arrival),blend)
-            end
         else
             local cover=ease((age-1.02)/1.65)
             local reveal=ease(arrival/.63)

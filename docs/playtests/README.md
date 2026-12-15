@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-15 Window flights and Maps shortcuts](2026-12-15-window-flight.md)
 - [2026-12-15 Three maps, weather and room changes](2026-12-15-three-maps.md)
 - [2026-12-15 Banking past snowballs and winter desk poses](2026-12-15-overarm.md)
 - [2026-12-15 Snowman contact, throws and winter countdown](2026-12-15-pond-patrol.md)

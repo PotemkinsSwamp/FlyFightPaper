@@ -1,0 +1,60 @@
+-- The shortcut belongs to this local Studio rehearsal only.
+local root=game.ReplicatedStorage.FlyFightPaper
+local me=game.Players.LocalPlayer
+local ballot=require(root.Trial.RoomBallot)
+return function(gui,corner,list,button)
+	if game.PlaceId~=0 or not game:GetService("RunService"):IsStudio() then return end
+	local toggle=button(gui,"Maps",Color3.fromRGB(28,79,112))
+	toggle.Name="Maps"
+	toggle.AnchorPoint=Vector2.one
+	toggle.Position=UDim2.new(1,-69,1,0)
+	toggle.Size=UDim2.fromOffset(84,48)
+	local pane=Instance.new("Frame")
+	pane.Name="Destinations"
+	pane.AnchorPoint=Vector2.one
+	pane.Size=UDim2.fromOffset(244,164)
+	pane.Position=UDim2.new(1,-6,1,-55)
+	pane.BackgroundColor3=Color3.fromRGB(36,28,26)
+	pane.Visible=false
+	pane.Parent=gui
+	Instance.new("UICorner",pane)
+	local rows={}
+	local phase
+	local function update()
+		toggle.Visible=corner.Visible and me:GetAttribute("InMatch")==true and phase=="ACTIVE"
+			and not root:GetAttribute("RoomTrip") and not root:GetAttribute("Cutscene")
+		if not toggle.Visible or list.Visible then pane.Visible=false end
+		for id,b in rows do
+			local here=workspace:GetAttribute("ActiveRoom")==id
+			b.Text=ballot.names[id]..(if here then "  (here)" else "")
+			b.BackgroundColor3=if here then Color3.fromRGB(80,78,76) else Color3.fromRGB(39,77,122)
+			b.AutoButtonColor=not here
+		end
+	end
+	for i,id in {"Town","Snow","Lab"} do
+		local b=button(pane,ballot.names[id],Color3.fromRGB(39,77,122))
+		b.Name=id
+		b.Position=UDim2.fromOffset(6,6+52*(i-1))
+		b.Size=UDim2.fromOffset(232,48)
+		rows[id]=b
+		b.Activated:Connect(function()
+			if id==workspace:GetAttribute("ActiveRoom") or not toggle.Visible then return end
+			pane.Visible=false
+			root.RoundAction:FireServer("devTravel",id)
+		end)
+	end
+	toggle.Activated:Connect(function()
+		list.Visible=false
+		pane.Visible=not pane.Visible
+		update()
+	end)
+	root.RoundView.OnClientEvent:Connect(function(snapshot)
+		if phase~=snapshot.phase then phase=snapshot.phase update() end
+	end)
+	for _,key in {"RoomTrip","Cutscene"} do root:GetAttributeChangedSignal(key):Connect(update) end
+	me:GetAttributeChangedSignal("InMatch"):Connect(update)
+	corner:GetPropertyChangedSignal("Visible"):Connect(update)
+	list:GetPropertyChangedSignal("Visible"):Connect(update)
+	workspace:GetAttributeChangedSignal("ActiveRoom"):Connect(update)
+	update()
+end

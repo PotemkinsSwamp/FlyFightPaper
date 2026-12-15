@@ -194,9 +194,37 @@ if three:
     from tape_roll import fit_roll
     from snowman import build as giant
     winter=add(shelf,'Winter')
-    from courtyard import build as make_yard
-    make_yard(trial)
-    replace(hud,'matchInfo.Enabled=shown','matchInfo.Enabled=shown and snapshot.phase~="COUNTDOWN"')
+    add(client,'MapShortcuts',(HERE/'MapShortcuts.luau').read_text('utf8'))
+    replace(dev,'list.Parent = gui','list.Parent = gui\n if studio then require(script.Parent.MapShortcuts)(gui,corner,list,button) end')
+    replace(runtime,'  elseif action=="endMatch" and player:GetAttribute("Dev")==true then','''  elseif action=="devTravel" and game.PlaceId==0 and Run:IsStudio() and player:GetAttribute("Dev")==true then
+   local options=require(Root.Trial.RoomBallot)
+   if self.joined[player] and self.engine.phase=="ACTIVE" and not self.flight.tutorialRoom
+     and options.names[value] and value~=workspace:GetAttribute("ActiveRoom")
+     and not self.quickRoom and os.clock()>=(self.tripReadyAt or 0) then
+    self.quickRoom=value
+    self.engine:_close(self.engine:_clock(),"map_preview")
+   end
+  elseif action=="endMatch" and player:GetAttribute("Dev")==true then''')
+    replace(runtime,' self.finished=true\n self.lastRound=', ''' self.finished=true
+ if self.quickRoom then
+  -- Drain the old round normally. No winners, payout or vote for this preview.
+  self.flight:hold(true)
+  self.engine.phase="COUNTDOWN"
+  self.engine.phaseEndsAt=self.engine:_clock()+Config.rounds.launch_countdown_seconds
+  self.engine.nextMode=self.engine.round.mode
+  self.settled=true
+  return
+ end
+ self.lastRound=''')
+    replace(runtime,'snapshot.nextRoom=self.ballot[','snapshot.nextRoom=self.quickRoom or self.ballot[')
+    replace(runtime,' if self.engine.round and self.engine.round.result then\n  local result=table.clone(snapshot.result)', ''' if self.quickRoom then
+  snapshot.result=nil
+  snapshot.nextMode=self.engine.round.mode
+ elseif self.engine.round and self.engine.round.result then
+  local result=table.clone(snapshot.result)''')
+    replace(hud,'local voteArrow, votePhase =','local countingDown=false\n\tlocal voteArrow, votePhase =')
+    replace(hud,'votePhase = snapshot.phase == "VOTE"','votePhase = snapshot.phase == "VOTE"\n\t\tcountingDown = snapshot.phase=="COUNTDOWN"')
+    replace(hud,'matchInfo.Enabled=shown','matchInfo.Enabled=shown and not countingDown')
     replace(hud,'local shown=plane~=nil','local shown=not Root:GetAttribute("RoomTrip") and plane~=nil')
     replace(module('TouchControls'),'local showing = (flying and','local showing = (flying and not Root:GetAttribute("RoomTrip") and')
     replace(ui,'show(banner)','show(if snap.nextRoom==workspace:GetAttribute("ActiveRoom") then banner else nil)')

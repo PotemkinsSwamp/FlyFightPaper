@@ -43,11 +43,25 @@ return function(expected)
         assert((winter~=nil)==snow and (heaters~=nil)==snow)
         if snow then
             assert(winter:GetAttribute("Ready") and #heaters:GetChildren()==4)
-            assert(#winter.HangingIce:GetChildren()==#root.IceRoutes:GetChildren(),"ice not ready")
+            -- Detached chips share this folder briefly. Only count intact groups.
+            local groups={}
+            for _,v in winter.HangingIce:GetChildren() do
+                if v:IsA("Model") then
+                    assert(not groups[v.Name],"duplicate ice group")
+                    groups[v.Name]=true
+                else assert(v:IsA("MeshPart"),"unexpected ice visual") end
+            end
+            for _,v in root.IceRoutes:GetChildren() do
+                assert(groups[v.Name],"missing ice group "..v.Name)
+                groups[v.Name]=nil
+            end
+            assert(not next(groups),"extra ice group")
         end
         assert(not root:GetAttribute("RoomTrip"))
         local gui=game.Players.LocalPlayer.PlayerGui["Change classrooms"]
         assert(not gui.Enabled and not gui:FindFirstChild("Window flight"))
+        assert(not workspace.CurrentCamera:FindFirstChild("ClassroomFlyover"))
+        assert(not workspace.CurrentCamera:FindFirstChild("Passing wind"))
     end
     return expected.." passed"
 end

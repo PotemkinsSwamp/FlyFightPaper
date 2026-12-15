@@ -92,7 +92,7 @@ ColdDesk.luau joins the existing RoomLife fidget slot through warmth.py in the s
 
 ## Crossing the courtyard
 
-[The combined rehearsal](../science-lab/README.md#three-map-rehearsal) uses the existing three-second countdown. The [storyboard](Transition.png) guides the miniature school exterior. The following is the longer-term direction, including Recess.
+[The combined rehearsal](../science-lab/README.md#three-map-rehearsal) flies the actual schoolyard route with the game camera. The [storyboard](Transition.png) is a visual reference. The following is the longer-term direction, including Recess.
 
 1. Lift the sash and follow the paper planes through it. Keep the leader nearly fixed in frame. Nearby edges move faster than the distant school.
 2. Bank left across the yard. A close slide support or window frame briefly covers the view and hides the room swap. Let the next room's sound come in early.
