@@ -18,6 +18,12 @@ Run in Play, not Edit (Edit can reuse stale cached modules and report false fail
 | `tests/integration/` | Saving round-trip (ProfilePersistence) |
 | `tests/fixtures/` | Fake clock, fake save store with forced failures, assertion helper |
 
+### Quick check without Studio
+`python D:\FlyFightSteam\tools\run_rules.py` runs the same test files outside Roblox in about 8 seconds (820 pass,
+2026-12-15); add a word, such as `Economy`, for one file. It only reads this project. A line marked BROKEN is a real problem.
+It can't check collision, 3D models or screens, so the full Studio run still decides.
+What it covers: [the change-once list](../plan/STEAM-CHANGE-ONCE.md).
+
 ## Playing it (by eye)
 Flight feel, combat, visuals and frame rate are checked by playing in Studio:
 - Every change to feel or visuals is checked in real Play at 1280x720 or larger, with screenshots.

@@ -1,8 +1,8 @@
 # Steam plan: Fly Fight Paper on PC, with real servers
 
 **Status:** third version, 2026-12-15. Alan's rulings: [servers, money, platforms](../decisions/2026-12-14-steam-real-servers-free-cosmetics-unreal.md)
-and [Unity](../decisions/2026-12-15-steam-engine-unity.md). Nothing is installed, bought, signed up for
-or built. Web facts were read on 14 and 15 December 2026. Back to [HOME](../HOME.md).
+and [Unity](../decisions/2026-12-15-steam-engine-unity.md). Unity is installed and our rules run
+outside Roblox (2026-12-15); nothing is bought and there is no Unity project yet. Web facts were read on 14 and 15 December 2026. Back to [HOME](../HOME.md).
 
 ## The whole plan on one screen
 - **The order:** Roblox now. Steam next, as its own game. Then more places for more audience: Epic's store, Fortnite,
@@ -175,8 +175,8 @@ people on in August. Two lessons: don't build a platform, and fans don't follow 
 
 | What | Why | Your part |
 |---|---|---|
-| A Unity account, on the free Personal plan | The engine won't run without one | Make it, read and accept the terms |
-| Unity 6.7, the long-support version ([out since 4 December](https://discussions.unity.com/t/unity-6-7-lts-is-now-available/1743329), two years of fixes) | The engine, plus the part that makes the server program | Say go. About 5 GB to download and 12 GB on C, from Unity's own release list |
+| A Unity account, on the free Personal plan | The engine won't run without one | Done (2026-12-15) |
+| Unity 6.7, the long-support version ([out since 4 December](https://discussions.unity.com/t/unity-6-7-lts-is-now-available/1743329), two years of fixes) | The engine, plus the part that makes the server program | The engine is in (2026-12-15, 17 GB on C). The server part (0.5 GB) isn't; add it in Unity Hub when we first build the server program |
 | [Unity's add-on for Claude and Codex](https://docs.unity.com/en-us/ai/unity-plugin/about-unity-plugin) | So I can work inside the editor and follow Unity's own advice | Say go |
 | Two free add-ons inside the project: [NuLua](https://github.com/nuskey8/NuLua) (runs our Luau rules) and [Fish-Net](https://fish-networking.gitbook.io/docs/tutorials/simple/simulating-bad-network-connections) (online play) | Saves us building both | Say go |
 | **File > Save to File** in Studio, once | The rebuilt town only exists on Roblox | One click |
@@ -409,12 +409,13 @@ the game in two.
 | The tests that prove the rules | The player at the desk |
 
 By lines, the left side is about **30,800 of 77,400, or 40%** of today's code, plus nearly all the art. It should grow: each
-time we touch a rule we move it to the left side.
+time we touch a rule we move it to the left side. File by file, with what ran outside Roblox on 2026-12-15:
+[the change-once list](STEAM-CHANGE-ONCE.md).
 
 **The trick that makes it work.** Our rules are written in Luau, and Luau is free and
 [made to be built into other programs](https://github.com/luau-lang/luau): Alan Wake 2 and Warframe already do it. So the new game can run the **same files**
-Roblox runs. Change a weapon rule once and both games have it. Unity has a ready-made add-on for this, still a preview.
-It is the first thing to prove. If it fails, we translate the rules and use an
+Roblox runs. Change a weapon rule once and both games have it. The files already run outside Roblox (2026-12-15).
+Unity has a ready-made add-on for this, still a preview. Running them *inside Unity* is the next thing to prove. If it fails, we translate the rules and use an
 **answer key**: both versions get the same thousands of questions, and every answer must match.
 
 **What an update looks like**
@@ -496,16 +497,19 @@ servers hold", because Roblox runs the ones we use today. Steam's free
 [Crystalfall](https://crystalfall.com/news/6a313be76d8bfb8435a54c46) shows why: its servers broke in the first seconds of launch.
 
 ### The first night
-**On hold (Alan, 2026-12-14): talk first.** When it does start, it needs no new engine, no account and no money, and can't touch the Roblox game. It goes in its own new folder.
-1. **Run our rules outside Roblox.** Get the free official Luau program and run the 23 pure rule files and their tests
-   with it. **This helps the beta too:** those tests could run without opening Studio.
-2. **Make the other 22 run** with a small stand-in for Roblox's positions and directions, and list what can't.
-3. **Write the "change once" list:** every file, left side or right side.
+**Alan's go for 1 to 3: 2026-12-15. Done the same day**, in its own folder, `D:\FlyFightSteam`, which only reads the Roblox project.
+1. **Done: our rules run outside Roblox.** All 45 rule files and 22 server files open in the free official Luau program;
+   820 checks pass and none gives a wrong answer. **This helps the beta too:**
+   [a quick check without Studio](../workshop/testing.md#quick-check-without-studio).
+2. **Done: a small stand-in for Roblox's positions and objects**, and the list of what can't run yet.
+3. **Done: the ["change once" list](STEAM-CHANGE-ONCE.md).**
+
+Still to do, each on its own go:
 4. **Three concept pictures for the player at the desk** (ideas A, B and C).
 5. **One concept picture of "draw your own plane".**
 6. **The exact replacement list** for sounds, songs and free models, file by file.
 
-Unity itself starts on a later night, after your go and your sign-in.
+Unity 6.7 LTS is installed and signed in (Alan, 2026-12-15). No Unity project exists yet; it starts on your go.
 
 ### Who does what
 | Job | Who |
@@ -548,7 +552,7 @@ Nothing here is approved. Each line is your decision.
 ## Decisions for Alan
 My pick comes first.
 0. **The engine: answered.** Unity (Alan, 2026-12-15).
-1. **The first night's list:** on hold until we have talked (Alan, 2026-12-14).
+1. **The first night's list:** 1 to 3 done (Alan's go, 2026-12-15). Next: the three player-at-the-desk pictures, and starting the Unity project.
 2. **XP boosts: answered.** Sold alone and in bundles, and earned through other things; probably not for Paper (Alan, 2026-12-15).
 3. **The player at the desk?** Your own student, A. Or wait for the three pictures.
 4. **Servers: answered.** None until launch (Alan, 2026-12-15). How to pay for them then is a

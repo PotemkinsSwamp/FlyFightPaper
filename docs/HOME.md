@@ -55,6 +55,7 @@ otherwise.
 - [Shop money plan](plan/SHOP-MONEY-PLAN.md): the buying funnel: daily gift, starter pack, first-buy double, decoy and anchor packs, Paper jar (approved 2026-11-12)
 - [Shop screen plan](plan/SHOP-SCREEN-PLAN.md): the shop as a Roblox-style shop window in our materials, with movement (waiting for Alan's OK)
 - [Steam plan](plan/STEAM-PLAN.md) (waiting on Alan): the game on PC in Unity, with real servers at launch, free with cosmetics and XP boosts: what carries over, server bills, the player at the desk, Fortnite, one update for every version, steps and costs
+- [Steam change-once list](plan/STEAM-CHANGE-ONCE.md): which files the Roblox and Steam games share, and what already runs outside Roblox
 - [Release notes](plan/RELEASE_NOTES.md) (2026-10-07 build)
 
 ## The game, system by system
