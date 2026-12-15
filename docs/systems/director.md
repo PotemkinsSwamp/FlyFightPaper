@@ -432,8 +432,7 @@ Alan (2026-12-15): a finished clip "needs an edit pass ... exciting, cool, actio
 ... that whole cinematic pass". A first quick pass (music laid under the finished clip, the same zoom-shake-flash on
 every kill, a colour split, a speed-up) he refused: "you kind of just threw some things at a wall". What the research
 says works and why: [edit craft research](../research/EDIT-CRAFT-RESEARCH-2026-12-15.md).
-**Status: plan below waiting for his yes; nothing built.** The refused draft's script is `shorts/cinematic.py` in the
-footage folder; the pass that replaces it replaces that file.
+**Status: sample 1 sent 2026-12-15 (the opening to the first pencil hit and the kill after it, tall, 6 s: `.planning/clips-out/team-fight-edit-sample-1.mp4`), waiting for his verdict and his pick of impact frame; the whole clip is not built.** The refused first draft's script is gone.
 
 The rules the pass follows (each from the research page):
 - **The song leads.** Its section is chosen and its beats measured first; every kill lands on a beat, the biggest
@@ -448,6 +447,37 @@ The rules the pass follows (each from the research page):
   bright grade from start to finish. Nothing flashes more than three times a second; no accent longer than 8
   frames; the plane is never hidden.
 - A sample of one stretch goes to Alan before the whole clip is built.
+
+How it is made (`shorts/edit_pass.py` in the footage folder; `python edit_pass.py` alone runs its check that every
+kill lands on its beat, `python edit_pass.py OUT.mp4` renders):
+- **The spec is a timeline in frames**: `real` pieces (the footage as filmed), `curve` pieces (a rush through given
+  output-frame/raw-frame points, its speed easing to real speed where it meets a `real` piece), `hold` pieces
+  (hit-stop). Kills are given as raw frames and put on bar lines counted from the start of the edit.
+- **Read each kill's frame off a frame-numbered strip of the clip, not off the plan's times:** the clip's kills fell
+  0.15 to 0.4 s later than the plan's seconds (the slow-motion ride takes 1.17 s on screen, not 1.0).
+- **The music, measured** ("Volatile Reaction"): one beat 0.3869 s (155.07 a minute), the drop at 132.79 s with the
+  track's own quarter-second gap before it, the last chord at 159.285 s. Fold the track's high sounds over one beat
+  to find the beat; loudness jumps alone gave three different answers.
+- **The recorded clips repeat about one frame in four** (the screen capture misses them: 380 of the Team fight
+  clip's 1,299 frames are copies). At normal speed nobody sees it; slowed or re-timed it judders. So the tool finds
+  the copies and makes every picture from the REAL frames either side of its moment. Check a render for repeated
+  frames (frame-to-frame difference under 0.25 at 270 by 480) before anyone sees it.
+- **Motion blur and in-between pictures with what is installed:** OpenCV's DIS flow works out how the picture moves
+  between two real frames (it left half as much unexplained as Farneback on our footage); in-between pictures are
+  drawn along that movement, and a rush averages enough of them that no step is over 3 pixels. A fixed handful shows
+  as stepped copies on a fast pan.
+- **Where the movement cannot be found, draw nothing in between:** the result is a melted or double picture. The
+  tool measures what the movement leaves unexplained (over a quarter of the plain difference = not found). Inside a
+  rush, a whip pan (frames far apart) gets a real frame smeared along the pan, which reads as a whip; anywhere else
+  the real frame is shown again. A scrap burst and the last quarter second of a pencil ride are such places.
+- **A sound ceiling of 0.6** (the limiter) leaves the encoded file peaking at -1.4 dB; 0.95 came out 2.5 dB over
+  and clipped. ffmpeg wants `d=0.12`, not `d=.12`.
+- **The shake is a small turn** (at most 1.6 degrees, by strength squared, fading in under half a second) and keeps
+  running through a hold, so a freeze reads as a hit and not as a dropped frame.
+- **Sound follows the picture**; through a hold it keeps running and the next rush takes the difference back. The
+  music goes muffled for a pencil ride and is full again on the hit.
+- The drawn impact frames (crayon, chalk, cut paper; made by Codex from the real hit frame) are in
+  `.planning/edit-pass/`.
 
 ## Code
 | File | What it does |
