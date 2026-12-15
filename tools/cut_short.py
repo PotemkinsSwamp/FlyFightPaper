@@ -1,6 +1,6 @@
 """Cut one directed short from its two recordings (marketing lane; docs/systems/director.md).
 
-    python tools/cut_short.py SCREEN.mkv SOUND.mp4 LENGTH OUT.mp4 [--wide] [--turn 1|2] [--skip S] [--sound-start T] [--check]
+    python tools/cut_short.py SCREEN.mkv SOUND.mp4 LENGTH OUT.mp4 [--wide] [--turn 1|2] [--skip S] [--real R] [--sound-start T] [--check]
     python tools/cut_short.py --music IN.mp4 MUSIC.wav OUT.mp4   (a version with the game's own music mixed under)
 
 SCREEN is the 60 fps screen recording of the game view (ffmpeg ddagrab), SOUND is Studio's video_capture of the same
@@ -10,6 +10,8 @@ filmed with the camera on its side (Director `tall`): the middle of the screen i
 (--turn 1 = clockwise, 2 = the other way), giving a true tall picture instead of a blown-up strip. --wide keeps the
 screen as it is (16:9 crop). --skip drops the replay's first S seconds (the lead-in while skins load: a plane is
 plain white for its first moment). --check prints how many frames in the replay repeat the one before (stutter).
+--real R gives the replay's whole running time (what filmFile returns): the start is then the picture change that
+has the replay's end R seconds after it, so a game screen that pops up before the film cannot be taken for it.
 --sound-start T says where the short begins in SOUND, in seconds, instead of finding it: Studio's capture keeps only
 its last 30 seconds, so a replay longer than about 25 s has lost its first frame there (measure T from a hard cut:
 the cut's time in SOUND minus its time in the short).
@@ -22,11 +24,18 @@ def run(args):
     return subprocess.run(args, capture_output=True, text=True)
 
 
-def replay_start(path):
-    out = run(["ffmpeg", "-hide_banner", "-i", path, "-t", "16", "-vf", "select='gt(scene,0.2)',showinfo", "-an", "-f", "null", "-"]).stderr
+def replay_start(path, real=None):
+    """real: how long the replay ran, lead-in included. Then the start is the first big picture change that has
+    another one that long after it (the replay's end): a game screen popping up before the film no longer fools it."""
+    out = run(["ffmpeg", "-hide_banner", "-i", path, "-t", "60" if real else "16", "-vf", "select='gt(scene,0.2)',showinfo", "-an", "-f", "null", "-"]).stderr
     times = [float(m) for m in re.findall(r"pts_time:([\d.]+)", out) if float(m) > 0.4]
     if not times:
         raise SystemExit(f"no replay start found in {path}")
+    if real:
+        for a in times:
+            if any(abs(b - a - real) < 0.12 for b in times):
+                return a
+        raise SystemExit(f"no start with an end {real} s after it in {path}: changes at {times[:20]}")
     return times[0]
 
 
@@ -50,9 +59,10 @@ def main():
     turn = a[a.index("--turn") + 1] if "--turn" in a else "2"
     skip = float(a[a.index("--skip") + 1]) if "--skip" in a else 0
     silent = sound == "-"  # a rehearsal: picture only
-    v0 = replay_start(screen) + skip
+    real = float(a[a.index("--real") + 1]) if "--real" in a else None
+    v0 = replay_start(screen, real) + skip
     # (--sound-start T: the sound's first second, given by hand, when its recording holds no clean start to find)
-    a0 = 0 if silent else float(a[a.index("--sound-start") + 1]) if "--sound-start" in a else replay_start(sound) + skip
+    a0 = 0 if silent else float(a[a.index("--sound-start") + 1]) if "--sound-start" in a else replay_start(sound, real) + skip
     probe = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", screen]).stdout.strip().split(",")
     w, h = int(probe[0]), int(probe[1])
     if wide:

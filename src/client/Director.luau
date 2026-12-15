@@ -149,7 +149,7 @@ end
 -- An actor's spot and heading at take second t, averaged over `lag` seconds around it (smooth, never jittery),
 -- and where it really is now. Read from the take, not the models: the same every run.
 local function subject(name, t, lag)
-	local p = take.planes[name]
+	local p = take.planes[name] or (take.tracks and take.tracks[name]) -- (a track: a staged shot the camera can ride)
 	if not p or #p.times == 0 then return nil end
 	local pos, look, n = Vector3.zero, Vector3.zero, 0
 	for i = 0, 4 do
@@ -349,7 +349,7 @@ local function prepare(shots, from, to)
 		for _, key in { "from", "to" } do
 			local v = s[key]
 			if type(v) == "table" and v.spot then
-				local sp = take.planes[v.spot.on or s.on]
+				local sp = take.planes[v.spot.on or s.on] or (take.tracks and take.tracks[v.spot.on or s.on])
 				local cf = sp and at(sp, math.clamp(from + (v.spot.t or 0), sp.times[1], sp.times[#sp.times]))
 				v.pos = cf and (v.spot.plane and cf:PointToWorldSpace(v.spot.off or Vector3.zero) or cf.Position + (v.spot.off or Vector3.zero))
 			end
@@ -357,8 +357,22 @@ local function prepare(shots, from, to)
 	end
 end
 
+-- Slow motion: how fast the take's clock runs at take second x (1 = real time). options.slow = { { from, to, rate,
+-- ease } }: `rate` between from and to, eased in and out over `ease` take seconds either side. The planes, the camera
+-- and the messages all run on the take's clock, so they slow together; a shot the stage tracked (`track` on its fire
+-- line) is placed by the Director every frame, so it slows too. Other shots in flight, trails, scraps and sounds
+-- keep real time: fire nothing else inside a slow stretch.
+local function rateAt(slow, x)
+	local rate = 1
+	for _, s in slow do
+		local k = math.clamp(1 - math.max(s.from - x, x - s.to, 0) / math.max(s.ease or 0.03, 1e-3), 0, 1)
+		rate = math.min(rate, 1 + (s.rate - 1) * k)
+	end
+	return rate
+end
+
 -- options: from, to (seconds of the take), shots (the camera list), hero (plain chase when there is no list),
--- dress ({name = {Skin=, Trail=}}). Returns how long it will run.
+-- dress ({name = {Skin=, Trail=}}), slow (above). Returns how long it will run, in real seconds.
 function Director.replay(options)
 	assert(take and take.length > 0, "record a take first")
 	if recording then Director.stop() end
@@ -366,7 +380,8 @@ function Director.replay(options)
 	options = options or {}
 	playing = { from = options.from or 0, to = math.min(options.to or take.length, take.length), dress = options.dress or {},
 		shots = options.shots or { { at = 0, cam = "chase", on = options.hero or Director.heroes()[1] } },
-		start = now(), sets = {}, hints = {}, event = 1, shot = 0, track = {}, tall = options.tall }
+		last = now(), sets = {}, hints = {}, event = 1, shot = 0, track = {}, tall = options.tall, slow = options.slow or {} }
+	playing.t = playing.from
 	lastTrack = playing.track
 	prepare(playing.shots, playing.from, playing.to)
 	Root:SetAttribute("DevReplaying", true) -- CombatEffects stops drawing the live match
@@ -386,12 +401,20 @@ function Director.replay(options)
 	end
 	while take.events[playing.event] and take.events[playing.event].t < playing.from do playing.event += 1 end
 	camera.CameraType = Enum.CameraType.Scriptable
-	return playing.to - playing.from
+	local real, x = 0, playing.from
+	while x < playing.to do real += 1 / 240; x += rateAt(playing.slow, x) / 240 end
+	return real
 end
+
+-- The replay's take second now (nil when nothing plays): for a filming script that times things to the take.
+function Director.clock() return playing and playing.t - playing.from end
 
 local function step()
 	if not playing then return end
-	local t = playing.from + (now() - playing.start)
+	local real = now()
+	playing.t += (real - playing.last) * rateAt(playing.slow, playing.t)
+	playing.last = real
+	local t = playing.t
 	if t > playing.to then return Director.cut() end
 	for name, p in take.planes do
 		local state = playing.sets[name]
@@ -419,7 +442,7 @@ local function step()
 		if ghost and not cf then ghost:Destroy(); ghosts[name] = nil end
 	end
 	-- The shots, hits and folds heard while recording, moved onto this replay's clock.
-	local shift = playing.start - playing.from - take.start
+	local shift = real - take.start - t
 	while take.events[playing.event] and take.events[playing.event].t <= t do
 		local list = {}
 		for _, e in take.events[playing.event].list do
@@ -430,6 +453,15 @@ local function step()
 		end
 		playing.event += 1
 		if effects and effects.replay then effects.replay(list) end
+	end
+	-- A tracked shot is put where the take says it is, every frame, with the game's own "it is here now" message (a
+	-- time ahead of now: the game then draws it exactly there). So the camera riding it and the picture agree, and it
+	-- slows with the take.
+	for _, tr in (take.tracks or {}) do
+		if t >= tr.times[1] and t < tr.times[#tr.times] and effects and effects.replay then
+			local cf = at(tr, t)
+			effects.replay({ { kind = "update", id = tr.id, position = cf.Position, direction = cf.LookVector, time = real + 1 } })
+		end
 	end
 	playing.placed = t
 	hideScreens(true)
@@ -822,7 +854,7 @@ end
 function Director.stageFile(name) return Director.stage(planFile(name).stage) end
 function Director.filmFile(name, tall)
 	local plan = planFile(name)
-	return Director.replay({ from = plan.from or 0, to = plan.to, shots = plan.shots, dress = plan.dress, tall = tall })
+	return Director.replay({ from = plan.from or 0, to = plan.to, shots = plan.shots, dress = plan.dress, tall = tall, slow = plan.slow })
 end
 
 -- A dry run of a plan's camera, with no picture: `every` seconds (0.25), for the tall frame, how big each plane is

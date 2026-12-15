@@ -52,7 +52,7 @@ end
 -- Returns the take and a report (waypoint arrival times, anything flown through, gaps between named pairs).
 function Stage.build(script, solid)
 	local start = workspace:GetServerTimeNow()
-	local take = { start = start, length = script.length, planes = {}, events = {}, staged = true }
+	local take = { start = start, length = script.length, planes = {}, tracks = {}, events = {}, staged = true }
 	local frames = math.floor(script.length / DT)
 	local actors, report = {}, {}
 	for _, a in script.actors do
@@ -123,8 +123,11 @@ function Stage.build(script, solid)
 					local lead = actors[step.follow]
 					local behind = lead.pos - lead.heading * (step.gap or 45) + flat(lead.heading):Cross(Vector3.yAxis) * (step.side or 0) + Vector3.yAxis * (step.up or 0)
 					local gap = behind - s.pos
-					-- Close on the spot behind the leader, then fly as it flies (aiming at the leader itself when near).
-					aim = gap.Magnitude > 12 and (gap.Unit + (lead.pos - s.pos).Unit * 0.6).Unit or (lead.pos - s.pos).Unit
+					-- Steer for a point 60 studs ahead of that spot, the way the leader is heading: far off it closes on
+					-- the spot, on it it flies as the leader flies. (It used to aim at the spot, and at the leader itself
+					-- within 12 studs: the aim jumped each time it crossed that line and the plane's roll twitched, one
+					-- frame in six through a long follow. Alan 2026-12-14: "the plane is a little jittery".)
+					aim = (behind + lead.heading * 60 - s.pos).Unit
 					speed = (lead.speedNow or lead.speed) * math.clamp(1 + gap:Dot(s.heading) / 60, 0.7, 1.5)
 				end
 				-- Roll the plane's sky round its nose towards where it should be, no faster than a plane rolls.
@@ -203,6 +206,16 @@ function Stage.build(script, solid)
 			local wall = workspace:Raycast(from, dir * speed * life, solid)
 			if f.hit and dir:Dot((aimAt - from).Unit) > 0.999 and not (wall and wall.Distance < reach) then
 				local at = t + reach / speed
+				if f.track then -- a shot the camera can ride (and the Director can slow): where it is, launch to hit
+					local tr = { times = {}, frames = {}, id = 90000 + id }
+					local steps = math.max(1, math.ceil((at - t) / DT))
+					for k = 0, steps do
+						table.insert(tr.times, t + (at - t) * k / steps)
+						table.insert(tr.frames, CFrame.lookAt(from, from + dir) + dir * reach * k / steps)
+					end
+					take.tracks[f.track] = tr
+					table.insert(report, string.format("%s: fired %.3f, hits %.3f, flies %d studs", f.track, t, at, reach))
+				end
 				emit(at, { kind = "end", id = 90000 + id, position = aimAt })
 				emit(at, { kind = "hit", owner = f.who, target = f.at, weapon = weapon, position = aimAt, damage = f.damage or 6 })
 			elseif wall then

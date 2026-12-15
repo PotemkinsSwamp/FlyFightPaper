@@ -260,8 +260,12 @@ desks), with two more pairs crossing its nose, one chasing the other with its gu
   Music: Kevin MacLeod, "Volatile Reaction" (incompetech.com, CC BY 4.0): the credit line in
   `clips\trailer\MUSIC-CREDIT.txt` goes wherever the trailer is posted.
 - In a clip the kid at the desk cheers once, not on repeat (Alan, 2026-12-14: the repeated fist pump "looks very weird").
-- The screen recording repeats frames (5-9% of them in the keepers, counted with ffmpeg `mpdecimate`), which shows as a
-  jittery plane (Alan, 2026-12-14). Not fixed yet.
+- **The jittery plane (Alan, 2026-12-14) was the follower's flying, not the recording.** `follow` switched between two
+  aiming rules 12 studs from its place, so a plane sitting behind another twitched in roll: on Team rush 60 of 360
+  frames in the follow stretch had a jump in turn rate over 1.5 degrees (measured from the replayed plane's `Root`
+  each frame at 60 fps). It now steers for one point 60 studs ahead of its place: 0 of 84 frames. The screen
+  recording still repeats about 5% of frames (the game draws 59.7 a second on a 60 Hz screen); that is not what he
+  saw, and it is left alone.
 - Team rush (`shorts/teamrush.py`) is the worked example of all of this: six planes, lanes of their own, the camera
   at the middle of a half-circle turn, one circle round the plane for a kill behind it, one cut to the kid.
 
@@ -278,6 +282,40 @@ library when a plan is written with `WIDE=1` (the plan is saved as `name-wide`):
   plane covers his face.
 - The dry run (`scout`) measures the tall frame only: judge a landscape take on a filmed sheet.
 - Record the sound in a landscape take (camera upright), so left and right are right.
+
+### One unbroken take: slow motion and riding a shot (Alan, 2026-12-14)
+[His direction](../decisions/2026-12-14-clips-follow-the-plane-two-new-clips.md): stay with the main plane, no hard
+"click" change, the camera goes with the pencil and comes back. What the Director has for it:
+- **Slow motion:** a plan's `slow` list (`lib.slow(from, to, rate, ease)` in clip seconds). The take's own clock is
+  slowed, so planes, shots, scraps' start and the camera slow together. `filmFile` returns the film's real running
+  time; `clock` (the door's `"clock"`) gives the take second now, so a filming script times cheers by the take, not by
+  the wall clock.
+- **Tracks:** a `fire` line with `hit` and `track = "name"` writes the shot's flight (launch to hit) into the take as
+  a track. A camera shot can sit `on` a track like on a plane, and while the take plays the Director moves the game's
+  own shot along the track every frame (the game's "update" message), so the pencil the camera rides is the real one
+  and slows with the take. The stage report prints `name: fired, hits, flies N studs`: put the hit time back into the
+  plan (the fold and the slow motion end there).
+- **No cut onto the shot or back:** every shot of the take is a glide (`blend`, `through`). A glide given less time
+  than its neighbours' gap becomes a hard cut by accident: check the sheet.
+- **A shot's flight is a tenth of a second.** At a rate of 0.06 to 0.1 the camera has about 1.7 s to go round it; the
+  ride's camera keys are written as shares of the flight so they survive a change of range.
+- **A tall picture needs its own ride:** behind and above the pencil, close to its line; the landscape ride swings out
+  to the side.
+- **Recording a take with slow motion:** the film's start is found as the scene change that has the film's real
+  running time after it (`cut_short.py --real`, `REAL=` for `finish2.sh` and `look.sh`): a game screen that appears
+  before the film fooled the old finder. Record 40 s and have the filming script wait 1.5 s before `filmFile`
+  (tool calls arrive late by a varying amount).
+- **Look at what the recorder caught before cutting.** The screen recorder films whatever window is in front: when
+  Alan was at the PC in another Studio window, a clean-looking take was a recording of his game.
+- **The pencil's hit is silent in a staged take** (the game plays the pencil's bang at launch and the kill sound of a
+  distant plane very quietly): the filming script plays the game's own explosion recording once at the hit second.
+- **Loading new Director code without Rojo:** the main place has no live sync. Stop Play, replace the text in the
+  module's `Source` in Edit with `execute_luau` (check it with `loadstring` first), start Play. Nothing is saved.
+- **My reviewer's faults on the first cut, fixed before Alan saw it:** the plane behind us was too small to read (a
+  long lens from far ahead, held a second: both planes large); after the loop the plane ahead was a speck (it weaves
+  slower, we fire from 62 studs, the camera sits closer over our shoulder); in landscape the kid's raised paws were
+  under the frame (camera further back, aimed lower); our plane crossed his face (camera further left).
+`shorts/looppencil.py` is the worked example.
 
 ## Code
 | File | What it does |
