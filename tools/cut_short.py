@@ -24,9 +24,24 @@ def run(args):
     return subprocess.run(args, capture_output=True, text=True)
 
 
+def flash_end(path):
+    """The filming script shows a white screen for a few frames just before the film starts. Returns the second the
+    flash ends (None with no flash): surer than picture changes, which a still last shot or a busy lead-in fools."""
+    out = run(["ffmpeg", "-hide_banner", "-i", path, "-t", "30", "-vf", "scale=32:18,signalstats,metadata=print:key=lavfi.signalstats.YAVG", "-an", "-f", "null", "-"]).stderr
+    frames = [(float(t), float(y)) for t, y in re.findall(r"pts_time:([\d.]+)\s*\n.*?YAVG=([\d.]+)", out)]
+    first = next((i for i, (t, y) in enumerate(frames) if y > 225 and t > 0.4), None)
+    if first is None:
+        return None
+    last = next((i for i in range(first, len(frames)) if frames[i][1] <= 225), None)   # (the first run of white frames)
+    return frames[last][0] if last else None
+
+
 def replay_start(path, real=None):
     """real: how long the replay ran, lead-in included. Then the start is the first big picture change that has
     another one that long after it (the replay's end): a game screen popping up before the film no longer fools it."""
+    flash = flash_end(path)
+    if flash:
+        return flash
     out = run(["ffmpeg", "-hide_banner", "-i", path, "-t", "60" if real else "16", "-vf", "select='gt(scene,0.2)',showinfo", "-an", "-f", "null", "-"]).stderr
     times = [float(m) for m in re.findall(r"pts_time:([\d.]+)", out) if float(m) > 0.4]
     if not times:

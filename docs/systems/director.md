@@ -307,6 +307,21 @@ library when a plan is written with `WIDE=1` (the plan is saved as `name-wide`):
   (tool calls arrive late by a varying amount).
 - **Look at what the recorder caught before cutting.** The screen recorder films whatever window is in front: when
   Alan was at the PC in another Studio window, a clean-looking take was a recording of his game.
+- **The film's start is marked with a white flash.** The filming script shows a white screen for six frames just
+  before `filmFile`; `cut_short.py` cuts from the end of that flash and only falls back to scene changes when a
+  recording has none. A take whose last shot is still has no scene change at its end, which fooled the older finder.
+- **Studio must be the front window for a clean take, and stay there.** Behind another window it draws 15 frames a
+  second. `rec3.sh` with `MINIDLE=3` keeps it in front (15 never fires: the keeper's own nudge resets the idle
+  clock). While Alan is at the PC, rehearse with Studio's own video capture: 15 frames a second, but the framing,
+  timing and stage report are true; the clean takes wait until the PC is free.
+- **A paper plane seen from straight ahead is a thin line.** An opening camera sits ahead of AND above its plane
+  and looks back down at the skin.
+- **Bots in the room leave trails across the film.** A match is running behind the staged planes, and its bots'
+  trail pieces (lines of coloured squares) cross the picture. The filming script moves every piece in
+  `workspace.Trails` out of sight on each frame for the whole film; staged planes wear no trail.
+- **A second on a sheet is the least a kill needs.** A camera that leaves a tenth of a second after a hit shows no
+  burst: stay half a second. A victim 100 studs ahead reads on a long lens from well behind the shooter (60 studs
+  back, lens 40), not on a wide lens from its shoulder.
 - **The pencil's hit is silent in a staged take** (the game plays the pencil's bang at launch and the kill sound of a
   distant plane very quietly): the filming script plays the game's own explosion recording once at the hit second.
 - **Loading new Director code without Rojo:** the main place has no live sync. Stop Play, replace the text in the
@@ -315,6 +330,9 @@ library when a plan is written with `WIDE=1` (the plan is saved as `name-wide`):
   long lens from far ahead, held a second: both planes large); after the loop the plane ahead was a speck (it weaves
   slower, we fire from 62 studs, the camera sits closer over our shoulder); in landscape the kid's raised paws were
   under the frame (camera further back, aimed lower); our plane crossed his face (camera further left).
+- **My second reviewer's faults, fixed before Alan saw it:** a quarter-second camera whip at the pencil's launch
+  read as a hard cut (the ride's keys respaced: the swing takes 0.6 s); the plane ahead was out of the picture
+  through the loop (the loop shot starts wider and aims between the two planes).
 `shorts/looppencil.py` is the worked example.
 
 ## Code
