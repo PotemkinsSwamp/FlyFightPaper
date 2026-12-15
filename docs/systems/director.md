@@ -335,6 +335,39 @@ library when a plan is written with `WIDE=1` (the plan is saved as `name-wide`):
   through the loop (the loop shot starts wider and aims between the two planes).
 `shorts/looppencil.py` is the worked example.
 
+### A team fight in one take (Alan, 2026-12-14)
+
+Ten planes, seven kills, one unbroken camera (`shorts/teamfight.py`, 20 s with the title). What made it readable:
+
+- **Ten skins need a longer run-up.** With the usual 1.5 s lead-in the main plane was still bare paper in the first
+  quarter second. `lib.py` reads `LEAD` from the environment; the team fight is written and cut with `LEAD=2.5`
+  (`SKIP=2.5` for `look2.sh` and `finish2.sh`, and the filming script's last argument).
+- **Five planes 50 studs apart cannot all be large in one picture.** The opening starts large on the main plane
+  (from ahead and above) and draws back until the team is in frame; the eye then knows what the small shapes are.
+  A team comes in as a loose group stepped up towards the back (`z0`, `y0`), then fans out to its lanes.
+- **Lenses for a pair of planes are given as the angle from side to side.** `lib.py` lenses are written for the
+  tall picture's long side: a tall 40 is only 23 degrees across, so two planes side by side that the landscape
+  picture holds fall off both edges of the tall one. `fa()` in `teamfight.py` takes the side-to-side angle and
+  writes the right lens for each format (and a tighter angle for the tall picture where its planes still fit).
+- **First kills from behind an enemy.** After the opening the camera flies on backwards through the oncoming team
+  and settles 62 studs behind one of its planes on a long lens: that plane shoots down the plane ahead of it, then
+  is itself shot from the front and bursts at the lens. Seen from the side against a wall the same kills were specks.
+  A gun only fires inside about 26 degrees of its nose, so head-on kills happen at 100 studs or more.
+- **A chaser sits on the far side from the camera.** A plane that follows its target with `side=` on the camera's
+  side flies through the lens on its way in.
+- **One kill at a time.** Leave about a second between two kills in the same patch of sky (measure when the first
+  wreck has left the picture), or the two clouds of paper read as one.
+- **The live match changes under a long filming session.** Its control zone (800 red and blue squares in
+  `workspace.ControlZone`) appeared mid-session and drifted through two takes. Hide it once on the client with
+  `LocalTransparencyModifier = 1` (plus `DescendantAdded`); re-hiding 800 parts every frame cost 24 frames a second.
+  Look at the first sheet of every new take for anything that was not there before.
+- **Measure before recording.** A pass that plays the film and prints where each plane is on screen (inside the
+  16:9 cut or not, and its share of the width) at chosen seconds answers framing questions in 25 s, with no
+  recording and no sheet. Ten time points a pass; more times out the Studio link.
+- **The ending:** the camera swings round the winner's side 24 studs out (straight over the top it went through
+  the wing) onto a spot on the plane's own path a moment ahead; `finish2.sh` with `FADE=0.22 FADECOLOR=0xF2E8D0`
+  fades to paper colour under the title.
+
 ## Code
 | File | What it does |
 |---|---|
