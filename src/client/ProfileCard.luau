@@ -12,6 +12,7 @@ local EconomyConfig = require(Root.Generated.Economy)
 local Ranks = require(Root.Shared.Ranks)
 local PaperUI = require(script.Parent.PaperUI)
 local LevelBar = require(script.Parent.LevelBar)
+local GiftLayout = require(script.Parent.GiftCalendarLayout)
 local Art = UIAssets.profile
 
 local ProfileCard = {}
@@ -69,16 +70,36 @@ local function statSquare(card, sx, sy, plate, icon, iw, shape, label, phoneLabe
 	return number
 end
 -- The Paper square on its own, for other screens (Customize's top right, Alan 2026-12-14: spot A), `w` wide with its top
--- left at (0, 0) of `holder`. Returns set(amount).
+-- left at (0, 0) of `holder`: laid on a second torn paper, bigger, blue and a little turned, each with a soft shadow
+-- (Alan 2026-12-15: no pin, no tape, "just put another piece of paper under it and apply layering effects").
+-- Returns set(amount).
+local UNDER = GiftLayout.pieces.torn8 -- a whole torn plate from the Gift Calendar's sheet
+local UNDER_TINT = Color3.fromRGB(96, 176, 255) -- (over its cream: the profile card's sky blue)
+local function softShadow(image, depth) -- three faint copies stepping out, so the edge is soft (as DailyGiftScreen's)
+	for i = 1, 3 do
+		local copy = image:Clone()
+		copy.Name, copy.ImageColor3, copy.ImageTransparency = image.Name .. "Shadow", Color3.new(0, 0, 0), 0.84
+		copy.Position += UDim2.fromOffset(depth * i / 3 * 0.7, depth * i / 3)
+		copy.ZIndex, copy.Parent = image.ZIndex, image.Parent
+	end
+	image.ZIndex += 1
+end
 ProfileCard.PAPER_SHAPE = SQ_W / SQ_H
 function ProfileCard.paperSquare(holder, w)
 	local square = Instance.new("Frame")
 	square.Name, square.BackgroundTransparency, square.Size, square.Parent = "PaperSquare", 1, UDim2.fromOffset(P(SQ_W), P(SQ_H)), holder
 	local grow = Instance.new("UIScale")
 	grow.Scale, grow.Parent = w / P(SQ_W), square
+	local underW = P(SQ_W) * 1.17
+	local underH = underW * UNDER.h / UNDER.w
+	local under = PaperUI.image(square, "Under", UIAssets.dailygift.sheets[UNDER.sheet], (P(SQ_W) - underW) / 2, (P(SQ_H) - underH) / 2 + 1, underW, underH, -2.5)
+	under.ImageRectOffset, under.ImageRectSize = Vector2.new(UNDER.rx, UNDER.ry), Vector2.new(UNDER.pw, UNDER.ph)
+	under.ScaleType, under.ImageColor3, under.ZIndex = Enum.ScaleType.Stretch, UNDER_TINT, 0
+	softShadow(under, 5)
+	local top = Instance.new("Frame")
+	top.Name, top.BackgroundTransparency, top.Size, top.ZIndex, top.Parent = "Top", 1, UDim2.fromScale(1, 1), 3, square
 	local plate, icon, iw, shape, label = table.unpack(PAPER_STAT, 4)
-	local number = statSquare(square, 0, 0, plate, icon, iw, shape, label, nil, true)
-	PaperUI.image(square, "Pin", UIAssets.hud.pinBlue, P(6), P(-16), P(44), P(44)) -- (held to the board, as the card is)
+	local number = statSquare(top, 0, 0, plate, icon, iw, shape, label, nil, true)
 	return function(amount) number.Text = tostring(amount) end
 end
 -- A name cut out of cream paper round its letters (no plate): the letters' thick cream outline, a cream band filling

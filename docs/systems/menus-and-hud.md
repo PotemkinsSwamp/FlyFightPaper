@@ -305,9 +305,10 @@ the player attributes `DevFire1` and `DevFire2` are a finger on the phone's FIRE
 the tip before it ended. Launch rescue: a test wall and roof over the takeoff exit trapped the plane; 0.5 s stuck, it
 was put back on its path with no damage and the server note written.
 **Standings on phones (Alan 2026-12-14, built 2026-12-15, [decision](../decisions/2026-12-14-phone-gaps-order-standings-paper.md)):**
-a tap on the score strip opens the live standings (Tab on PC). A small slip tucked under the strip always says "Tap for
-standings" ("Tap to close" while they are open) and takes the tap too (`FlightHUD`, `TapStandings`; touch screens, while
-a round is on, not over the fold cam; the notes stack under it; letters about 14 points on a phone). A one-time match tip
+a tap on the score strip opens the live standings (Tab on PC). A blue strip (the Menu button's paper, at its own shape: a hair narrower
+and its painted pins squash) right under the score always says "Tap for
+standings" ("Tap to close" while they are open) and takes the tap too (real clicks on the paper and on the clock checked 2026-12-15; `FlightHUD`, `TapStandings`; touch screens, while
+a round is on, not over the fold cam; the notes stack under it; letters about 15 points on a phone). A one-time match tip
 says it once (`tipStandings`). Seconds the standings stay open are counted as the screen "standings". Not changed: while
 open, the right-hand card covers BRAKE on a small phone.
 **Phone auto-fire (Alan 2026-10-28, built 2026-10-29):** on a touch screen FIRE (weapon 1) shoots by itself while its

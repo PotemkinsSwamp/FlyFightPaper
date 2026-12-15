@@ -49,7 +49,7 @@ local PHOTO = { 75, 250, 530, 635 } -- the 3D plane on the left page, above its 
 local STATS_W, STATS_Y = 540, 160
 local STATS_X = 1900 - STATS_W
 local MID = STATS_X + STATS_W / 2
-local PAPER_Y, PAPER_H = 18, 112 -- the Paper count's square, clear of the stats paper's tape
+local PAPER_Y, PAPER_H = 24, 130 -- the Paper count's square (its under paper reaches about 13 past it all round), clear of the stats paper's tape
 local setPaper = setmetatable({}, { __mode = "k" }) -- its holder -> set(amount)
 
 -- A part's own Robux price, without any skip cost (CommerceRules.partRobux has the rule).

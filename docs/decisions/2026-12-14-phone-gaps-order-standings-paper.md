@@ -18,7 +18,9 @@ After his phone test ([playtest](../playtests/2026-12-14-phone-aim-guide-good-an
   [planes and hangar](../systems/planes-and-hangar.md)); pictures `.planning/standings-paper/`.
   **Alan, same day, on the standings paper:** "a really poor asset ... I would not use that asset" (the notebook slip).
   Three sharp papers from our own art sent to him (`for-alan-3-paper-options.jpg`: A the Gift Calendar's cream torn
-  plate `torn6`, Claude's pick; B the blue and C the green menu strip); his pick next, then swap it in `FlightHUD`.
+  plate `torn6`, Claude's pick; B the blue and C the green menu strip); **his pick: B, blue** ("Do the blue for the standings"), and
+  a tap on the clock or on the paper both open it. The Paper count: slightly bigger, no pin and no tape, "just put
+  another piece of paper under it and apply layering effects". Both built and checked the same day.
 - **What phones lack against PC (checked 2026-12-14):** only the standings hint above and the hangar's Paper count
   (missing on PC too). Every other PC key has a phone button (launch, fresh plane, menu, boost, brake, weapon 2,
   voting, the Range, skipping the tutorial).

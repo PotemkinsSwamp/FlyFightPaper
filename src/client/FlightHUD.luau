@@ -224,10 +224,10 @@ function HUD.start(getPlane, action)
 	local function toggleStandings() Root:SetAttribute("StandingsOpen", not Root:GetAttribute("StandingsOpen") or nil) end
 	standings.Activated:Connect(toggleStandings)
 	-- ... and a small paper right under the strip always says so (Alan 2026-12-14: he asked for a standings button while
-	-- the tap was already there). It takes the tap too. Its top tucks behind the pencil, so the two read as one; its
-	-- letters are about 14 points on a phone. How long they stay open is counted (telemetry, "standings").
-	local tapPaper = note(top, "TapStandings", UIArt.hud.slip, 310, 68, 80, 38)
-	tapPaper.ZIndex = 0
+	-- the tap was already there). It takes the tap too, right under the pencil. The Menu button's
+	-- paper in blue (Alan 2026-12-15: his pick; the notebook slip was "a really poor asset"), at its own shape; its letters
+	-- are about 15 points on a phone. How long they stay open is counted (telemetry, "standings").
+	local tapPaper = note(top, "TapStandings", UIArt.mainmenu.strip.blue, 372, 95, 88, 40) -- (3.91 wide to 1 high, the strip's own shape: any narrower and its pins squash)
 	local tapButton = standings:Clone()
 	tapButton.Parent = tapPaper
 	tapButton.Activated:Connect(toggleStandings)
