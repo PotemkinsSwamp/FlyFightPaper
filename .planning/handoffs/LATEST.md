@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-★ START HERE for [the FlightTest profile comparison](handoff-2026-12-15-update-one-lane-flight-log.md). Isolated Update 1 work only.
+★ START HERE for [the integrated ID and album Titles tab](handoff-2026-12-15-update-one-lane-integrated-id.md). Isolated Update 1 work only.
+
+Previous [the FlightTest profile comparison](handoff-2026-12-15-update-one-lane-flight-log.md).
 
 Previous [Toybox reward concepts](handoff-2026-12-13-2258-update-one-lane-toybox-concepts.md). Review drawings before any building.
 
