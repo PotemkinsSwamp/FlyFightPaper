@@ -368,7 +368,11 @@ def main():
     room=doc.find('Item[@class="Workspace"]')
     city=next(it for it in room.iter('Item') if name(it)=='CityToys')
     count=0
-    batches=layers+[('Dusting',lambda s:dusting(s,city))]
+    # Reuse the bell tower's ice. The client instances one shared asset.
+    def cluster(s):
+        for j,(x,z,h,r) in enumerate([(-7,0,9,2.7),(-4,1,14,2.5),(0,-.4,21,4),(4,0,11,2.5),(7,-1,15,2.4)]):
+            spire(s,x,z,0,r,h,j)
+    batches=[('IceCluster',cluster)]+layers+[('Dusting',lambda s:dusting(s,city))]
     pieces=[]
     for n,build in batches:
         s=Skin()

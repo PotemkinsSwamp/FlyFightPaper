@@ -77,6 +77,9 @@ local function decode(source)
         part.Transparency=if source.Name:match("^Rime") then .49 else .30
         part.DoubleSided=true
     end
+    if source.Name=="IceCluster" then
+        part.Transparency=1
+    end
     local index=source.Name:match("^Train(%d)_")
     local layer=source.Name:match("^Flakes(%d)_")
     if start<buffer.len(b) then
@@ -178,4 +181,6 @@ end)
 script.Destroying:Connect(clear)
 script:GetAttributeChangedSignal("Only"):Connect(show)
 show()
+local trial=game.ReplicatedStorage.FlyFightPaper:WaitForChild("Trial")
+require(trial.IceDisplay)(folder:WaitForChild("IceCluster"),folder)
 folder:SetAttribute("Ready",true)

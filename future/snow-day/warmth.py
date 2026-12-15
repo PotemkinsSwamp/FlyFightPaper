@@ -17,23 +17,36 @@ def install(doc,client,add,name):
         found = [it for it in doc.iter('Item') if it.get('class')==kind and name(it)==key]
         assert len(found)==1,(key,len(found))
         return found[0]
-    def patch(key,*pairs):
-        field=unique('ModuleScript',key).find('Properties/*[@name="Source"]')
+    def patch(key,*pairs,kind='ModuleScript'):
+        field=unique(kind,key).find('Properties/*[@name="Source"]')
         for a,b in pairs:
             assert field.text.count(a)==1,(key,a)
             field.text=field.text.replace(a,b)
     trial=unique('Folder','Trial')
     heater(trial)
-    for key in ['Frost','FrostBars','WarmAir']:
+    for key in ['Frost','FrostBars','WarmAir','Icefall','IceDisplay']:
         node = add(trial,'ModuleScript',key)
         ET.SubElement(node.find('Properties'),'ProtectedString',name='Source').text=(HERE/(key+'.luau')).read_text('utf8')
     server='local Root=RS:WaitForChild("FlyFightPaper")'
     tick='  p.model:SetAttribute("Protected",self:protected(p,now))'
     speed='*blown*CombatRules.spitballSpeed(spit))'
     patch('FlightService',
-          (server,server+'\nlocal Frost=require(Root.Trial.Frost)'),
+          (server,server+'\nlocal Frost=require(Root.Trial.Frost)\nlocal Icefall=require(Root.Trial.Icefall)'),
+          (' local train=Gameplay.world.monorail.enabled and MonorailRules.cars(now)',
+           ' Icefall.step(self,dt,now,Root:GetAttribute("SnowRound"))\n local train=Gameplay.world.monorail.enabled and MonorailRules.cars(now)'),
           (tick,tick+'\n  if state~="FLYING" and p.snow then p.snow.last,p.snow.entry=nil,nil end'),
           (speed,speed[:-1]+'*Frost.step(p,dt,now,Root:GetAttribute("SnowRound"),boosting))'))
+    props='local props=require(script.Parent.PropsService).new(flight.room)'
+    # Observe existing map impact notifications only in this rehearsal.
+    patch('Bootstrap',(props,props+"""
+local fallingIce=require(root.Trial.Icefall)
+local forward=combat.emit
+function combat:emit(event)
+ forward(self,event)
+ if event.kind=="end" and event.wall and event.position then
+  fallingIce.disturb(flight,event.position)
+ end
+end"""),kind='Script')
     start='assert(self.engine:startRound(mode or "FFA"))'
     stop='self.flight:setSafe(true);self.combat.enabled=false;self.bots.enabled=false'
     patch('RoundRuntime',(start,start+'\n Root:SetAttribute("SnowRound",workspace:GetServerTimeNow())'),

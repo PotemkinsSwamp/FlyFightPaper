@@ -1,10 +1,10 @@
 # Snow Day | FlightTest vault
 
-[Open the concept book](index.html) or read [Alan's choices](../../docs/decisions/2026-12-14-snow-day.md). Winter scenery, frostbite and four heaters now run together in a separate local place. [Flight checks](../../docs/playtests/2026-12-14-snow-warmth.md) and [next ice pass](../../docs/decisions/2026-12-14-snow-warmth.md).
+[Open the concept book](index.html) or read [Alan's choices](../../docs/decisions/2026-12-14-snow-day.md). Winter scenery, frostbite, heaters and falling ice now run together in a separate local place. [Flight checks](../../docs/playtests/2026-12-14-snow-warmth.md) and [ice placement](../../docs/decisions/2026-12-14-snow-warmth.md).
 
 ## Full classroom
 
-Open FlightTest/SnowDay-FlightTest.rbxlx in Studio and enter Play. The original room appears in Edit. The client adds a removable winter finish in Play. Fly over the pond, follow the train, check the windows and pass through the high hoops. The desk centers stay open. Icicles are static scenery. See [placement rules](../../docs/decisions/2026-12-14-snow-surfaces.md) and [checks](../../docs/playtests/2026-12-14-snow-room.md).
+Open FlightTest/SnowDay-FlightTest.rbxlx in Studio and enter Play. The original room appears in Edit. The client adds a removable winter finish in Play. Fly over the pond, follow the train, check the windows and pass through the high hoops. The desk centers stay open. Watch for clusters that shake and shed ice. The smaller roof fringes stay still. See [placement rules](../../docs/decisions/2026-12-14-snow-surfaces.md) and [checks](../../docs/playtests/2026-12-14-snow-room.md).
 
 The [denser ground pass](../../docs/playtests/2026-12-14-snow-surfaces.md#fresh-snowfall) fits continuous banks around the walks and extends to the nearby trees and benches.
 
@@ -43,11 +43,18 @@ warmth.py builds a shared heater model and adds the round clock, flight speed an
 - Four heaters alternate diagonal pairs every 40 seconds with two seconds of overlap. The warm region extends 156 studs sideways and 182 vertically from 94 studs up. The inner 59% clears cold. The coils pulse and fade in their last five seconds. Use a pass through the core to remove all accumulated chill. A glancing pass removes some. No need to stop or hover. A heater does not heal. Keep Lift refill on the fans initially to avoid replacing both resources with one stop.
 - The pad has a permanent snow clearance and is passable scenery. Future work includes dynamic melting. Stop growth above it and break falling ice on entry. Keep hangars, scripted launches and sheltered ducts clear. Check that a pilot can reach warmth without crossing an entire map or camping in the scoring ring.
 
-### Ice and visibility (planned)
+### Falling ice in FlightTest
 
-- Place sockets on actual lips. Filter out the entire drop column over launch corridors, service approaches and required exits. Use quiet periods between clusters. First test one small cluster every 6 to 10 seconds across the room with long pauses per lane. No routine instant folds in the first test. Set damage and heavy-ice rarity after measuring.
-- Make a chip and crack phase obvious before gravity takes over. Stop at the first solid contact and shatter. Check fast crossings between frames. A falling piece can hit once. No damage through a desk or a roof.
-- Let a pilot deliberately release formed ice. Test a short delay on the bell ledge so the lead plane can clear it. Vary following distance and speed. Reward an intentional fold once, respect team rules, and leave natural drops uncredited. No random drops aimed at pilots.
+[Studio checks](../../docs/playtests/2026-12-14-snow-ice.md). Icefall.luau locates the undersides above the existing speed pickups, the bell roof and the middle ceiling fixtures. Each pickup gets a pair of staggered clusters. The server samples the drop to the next solid surface. IceDisplay.luau animates clones of a shared ice shape baked by build.py and decoded by SnowStudy.luau. Run Icefall.spec.luau on the Studio server during a Snow Day match. It uses stand-ins for pilots and does not move the player.
+
+- Natural releases begin after seven seconds, then one every six to ten seconds across the room. Selection is independent of pilots. Watch for 1.45 seconds of chips and shaking. A server-reported impact on the supporting surface near an attachment can start a shorter 0.48 second warning. Ice has no solid collision of its own. Passing through a hanging tip does not activate it.
+- A falling cluster takes a quarter of starting health from the first unprotected plane it catches. The server checks relative motion between updates. No special scoring yet. The cluster shatters at contact, disappears for twelve seconds and grows back over seven. A heater can melt falling ice. Smaller static ice on the outside of buildings and desk-side light fixtures stays decorative.
+
+### Remaining ice and visibility work
+
+- Check coverage beyond the marked routes. Tune the delay and damage after a human flight. Add a stronger crack and positional sound if warnings are easy to miss.
+- Test glancing wing contact and moving surfaces. The first pass uses the plane center with a small margin and measures the floor at setup.
+- Check the short delay on the bell ledge so the lead plane can clear it. Vary following distance and speed. Reward an intentional fold once, respect team rules, and leave natural drops uncredited. No random drops aimed at pilots.
 - Try two 45 to 60 second blizzards in an eight-minute match. Give a warning, keep the closest route legible and suppress long-range tags through heavy snow. Preserve objective direction. Avoid piling a storm, heater blackout and dense drops onto the same route. Restore visibility before podiums.
 - Try a human pursuing a bot, then reverse roles. Test cold recovery near a heater swap, repeat entry, warm-zone boundaries, slow phones, high latency, joining mid-storm, back-to-back votes and a map change during a drop. Bots use the same cold rules and warnings.
 
