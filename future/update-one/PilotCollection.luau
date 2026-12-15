@@ -28,6 +28,37 @@ end
 -- Ownership follows permanent earned keys. Equipping a title or opening a page
 -- does not spend it or confer a second entitlement.
 local Awards=require(script.Parent.Achievements)
+local PassTitles=require(script.Parent.PassTitles)
+-- A title is a separate selection. The album never turns its preview into
+-- ownership, nor treats a card or stamp achievement as a wearable title.
+function Collection.titles(owned)
+    local list={}
+    local function addTitle(id,source)
+        table.insert(list,{id=id,name=Awards.title(id),source=source})
+    end
+    addTitle(Awards.rows[1].id,Awards.rows[1].task)
+    for _,item in PassTitles.list do addTitle(item.id,"Free Stage "..item.stage) end
+    for i=2,#Awards.rows do
+        local row=Awards.rows[i]
+        local source=i>Awards.starters and (row.goal.." "..string.lower(row.task)) or row.task
+        if row.feat then source..=" + "..row.times.." "..string.lower(row.feat) end
+        addTitle(row.id,source)
+    end
+    if owned.pass_ace then addTitle("pass_ace","Toybox Takeover") end
+    return list
+end
+function Collection.ownedTitles(p)
+    local owned={}
+    local a=p.extensions and p.extensions.awards
+    for _,row in Awards.rows do
+        if a and a.earned[row.id] then owned[row.id]=true end
+    end
+    for _,item in PassTitles.list do
+        if PassTitles.owns(p,item.id) then owned[item.id]=true end
+    end
+    if PassTitles.owns(p,"pass_ace") then owned.pass_ace=true end
+    return owned
+end
 local goals={}
 for _,row in Awards.album do goals[row.id]=row end
 local starter={card={graph=true,ruled=true},stamp={plane=true,duck=true,race=true,boat=true,bee=true}}

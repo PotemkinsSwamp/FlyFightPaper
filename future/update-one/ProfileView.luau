@@ -319,7 +319,7 @@ return function(gui,request,practice,exit)
     -- Card inserts share a parent with the four paper squares. A late
     -- square must never hide the flag or lifetime match count.
     for _,item in id.frame:GetChildren() do
-        if item.Name=="Number" or item.Name=="iconFlag" then item.ZIndex=2 end
+        if item.Name=="Number" or item.Name=="iconFlag" then item.ZIndex=math.max(item.ZIndex,2) end
     end
     function draw()
         if pageRoot then pageRoot:Destroy() end

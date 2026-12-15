@@ -8,17 +8,37 @@ return function()
     local flight=require(root.Trial.FlightEconomy)
     local catalogue=require(root.Shared.Catalog).new(require(root.Generated.Catalog),require(root.Generated.Gameplay))
     assert(#book.cards==17 and #book.stamps==15)
+    local all=schema.defaults(catalogue)
+    local t=require(root.Trial.PassTitles)
+    local title=t.at(40).id
+    local earned={}
+    local collectibles={[title]=true}
+    for _,list in {book.cards,book.stamps} do
+        for _,item in list do
+            if item.goal then earned[item.id]=true else collectibles[item.id]=true end
+        end
+    end
+    all.extensions={collectibles=collectibles,awards={counts={},earned=earned,wear=""}}
+    local titles=require(root.Trial.Achievements)
+    assert(titles.equip(all,title))
+    assert(not titles.equip(all,t.at(50).id))
+    assert(not titles.equip(all,"album_card_train"))
+    assert(#book.titles(book.ownedTitles(all))==#titles.rows+#t.list)
     local combinations=0
     for i,c in book.cards do
         for j=0,#book.stamps do
             local k=c.key..":"..(j>0 and book.stamps[j].key or "none")
             local a,b=book.indices(k)
             assert(a==i and b==j)
+            assert(book.apply(all,k) and book.current(all)==k)
+            assert(titles.worn(all)==title)
+            assert(titles.equip(all,"") and book.current(all)==k)
+            assert(titles.equip(all,title) and book.current(all)==k)
             combinations+=1
         end
     end
     for _,total in {1,3,4,5,6,8,9,15,30,101} do
-        for _,per in {6,8,9} do
+        for _,per in {5,6,8,9} do
             local seen=0
             for start=1,total,per do
                 local now,pages,first,last=book.page(total,per,start)
@@ -50,6 +70,7 @@ return function()
         return n
     end
     assert(owned(book.cards)==2 and owned(book.stamps)==5)
+    assert(not next(flight.describe(holder.Data).titleOwned))
     try("graph:claw",false,"locked_album")
     try("train:plane",false,"locked_album")
     try("ruled:duck",true)
@@ -117,6 +138,10 @@ return function()
     data.extensions.flightPass=nil
     pass.match(data,now,{})
     assert(book.current(data)=="dino:dino" and awards.worn(data)==pass.titles[5].id)
+    assert(flight.describe(data).titleOwned[title])
+    assert(flight.describe(data).wornTitle==t.at(50).id)
+    assert(awards.equip(data,"wings") and book.current(data)=="dino:dino")
+    assert(awards.equip(data,title) and book.current(data)=="dino:dino")
     for _,t in pass.titles do assert(pass.view(data,now).unlocked[t.id]) end
     assert(awards.view(data).counts.secrets==1 and awards.view(data).counts.planets==1 and awards.view(data).counts.pond==1)
     assert(book.owned(data).album_card_rocket and not book.owned(data).album_stamp_ufo)

@@ -29,7 +29,7 @@ return function(profiles,rounds)
         if verb=="album" then
             if not Album.indices(title) then return s end
         elseif verb=="wear" then
-            if typeof(title)~="string" or (title~="" and not s.awards.earned[title]) then return s end
+            if typeof(title)~="string" or (title~="" and not s.titleOwned[title]) then return s end
         elseif player:GetAttribute("InMatch") then return s end
         if verb=="arm" or verb=="armEarly" then
             if s.prestige>=P.max or (s.level<P.cap)~=(verb=="armEarly") then return false end

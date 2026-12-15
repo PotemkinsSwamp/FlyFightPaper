@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-15 Integrated pilot ID and Titles tab](2026-12-15-integrated-id.md)
+
 - [2026-12-15 Season and lifetime flight log](2026-12-15-flight-log.md)
 
 - [2026-12-15 Toybox Takeover title artwork](2026-12-15-toybox-titles.md)

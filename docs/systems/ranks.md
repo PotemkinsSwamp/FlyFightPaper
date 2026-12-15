@@ -52,8 +52,9 @@ then (the badges elsewhere are unaffected). Alan's first look (2026-11-30, [play
 | `future/update-one/PilotCollection.luau` | Starter, achievement and pass ownership, source rectangles, trial selection validation and page boundaries. |
 | `future/update-one/ProfileView.luau` | The [FlightTest flight log](../../future/update-one/README.md#flight-log) compares Season and Lifetime alongside the pilot card. |
 | `future/update-one/PassTitles.luau` | Permanent title lookup and title art for the pass, cards and aircraft. Serve the album folder locally and open the [sheet builder](../../future/update-one/album/Milestones.html) to pack the five PNGs in its titles folder into [trial art](../../future/update-one/album/Milestones.png). Refresh Studio with album_cache.ps1. |
-| `future/update-one/PilotCard.luau` | Compose rank, name, optional title, backing and stamp for each use. |
-| `future/update-one/PilotAlbum.luau` | Profile entry, browsing, preview, remove and equip on the temporary account. |
+| `future/update-one/PilotCard.luau` | Compose rank, name, optional title, backing and stamp. The [integrated ID](../../future/update-one/README.md#pilot-album) uses the card's own illustration and a tinted paper header. |
+| `future/update-one/PilotAlbum.luau` | Profile entry, browsing, preview, remove and equip for cards, stamps and titles on the temporary account. |
+| `future/update-one/FlightProgress.luau` and `future/update-one/FlightEconomy.luau` | Supply the actual owned titles and check requests before the existing server equip operation. |
 | `future/update-one/PilotScenes.luau` | Render the selected aircraft and the player avatar in the two interactive WorldModels. |
 | `future/update-one/flight_album.py` and `future/update-one/album_cache.ps1` | Local place integration and Studio texture cache. |
 | `future/update-one/AlbumRoutes.luau` | Server flight path checks for the pond, vent discoveries and hanging planets in the two local maps. |

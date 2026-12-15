@@ -40,6 +40,8 @@ function E.describe(p)
     local book=require(script.Parent.PilotCollection)
     state.album=book.current(p)
     state.albumOwned=book.owned(p)
+    state.titleOwned=book.ownedTitles(p)
+    state.wornTitle=Achievements.worn(p)
     state.flight=true
     return state
 end

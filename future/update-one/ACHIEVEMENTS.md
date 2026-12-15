@@ -8,6 +8,8 @@ Earn a title automatically, then choose Wear title. It appears under the pilot n
 
 ## Album goals
 
+The [Pilot album](README.md#pilot-album) also lists all wearable achievement titles beside the five Flight Pass titles. Album goals unlock cards or stamps only.
+
 Open My profile > Achievements > Album goals to see six pages of permanent card and stamp goals. Each prize unlocks automatically. Its goal name describes the challenge. The existing wearable titles stay separate. The album also shows progress when trying a locked design. [Pass items](TOYBOX-PROPOSAL.md) have their own sources.
 
 - The server checks the flight path about ten times a second in an active match. A crossing longer than 100 studs is discarded. Practice, the desk and the equipment preview do not generate discovery visits. An individual pond crossing counts once per match even after a new launch. Each planet and vent has a separate permanent mark.

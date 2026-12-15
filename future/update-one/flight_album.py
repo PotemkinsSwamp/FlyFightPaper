@@ -16,31 +16,25 @@ def install(here,folder,client,module,patch,add):
     edit('ProfileRuntime',anchor,anchor+'''
  e.player:SetAttribute("PilotAlbum",require(game.ReplicatedStorage.FlyFightPaper.Trial.PilotCollection).current(e.snapshot))''')
 
-    # Only the combined My Profile uses PracticeID. Keep the menu's existing ID.
-    anchor='nameCut.set(player.DisplayName, P(AREA_R - AREA_L))'
-    edit('PracticeID',anchor,anchor+'''
-    nameCut.holder.Visible=false
-    card.PinTop.Visible=false
-    local photo=Instance.new("Frame")
-    photo.BackgroundTransparency=1
-    photo.Size=UDim2.fromOffset(175,165)
-    photo.Position=UDim2.fromOffset(12,68)
-    photo.Parent=card
-    Instance.new("UIScale",photo).Scale=.55
-    for _,part in {"sky","Face","photoFrame","clipFront","clipBack"} do
-        card:FindFirstChild(part).Parent=photo
-    end
-    rankRow.Position=UDim2.fromOffset(237,116)
-    Instance.new("UIScale",rankRow).Scale=.79''')
-    edit('ProfileView','local id=Card.new(sheet,194,262)','''local id=Card.new(sheet,194,262)
+    # Only the isolated export gets the themed ID. Use the same header in both views.
+    for name in ('PracticeID','ProfileCard'):
+        anchor='nameCut.set(player.DisplayName, P(AREA_R - AREA_L))'
+        edit(name,anchor,anchor+'\n    require(script.Parent.PilotCard).attachID(card,player,cutout)')
+        edit(name,'piece(card, "card", 0, 0, nil, SEAM, true).ImageRectSize = Vector2.new(796, SEAM)','')
+        edit(name,'FULL - (CARD_H + 2 * PAD)','FULL - (CARD_H + 124 + 2 * PAD)')
+        edit(name,'P(144), P(47)','P(144), P(15)')
+    edit('ProfileView','local id=Card.new(sheet,194,262)','''local id=Card.new(sheet,194,246)
     local album=require(script.Parent.PilotAlbum).new(cover,request,change)''')
     anchor='id.frame.Visible=tab<=2'
     edit('ProfileView',anchor,anchor+'''
-        if tab==10 then album.open(pageRoot,state,detail) return end
-        if tab<=2 then album.identity(pageRoot,state) end''')
+        if tab==10 then album.open(pageRoot,state,selected) return end
+        if tab<=2 then album.identity(pageRoot) end''')
     edit('ProfileView','1432,344,184','1454,303,140')
     edit('ProfileView','1312,568,430,74','1312,449,430,74')
-    edit('ProfileView','strip(pageRoot,"Rank badges"', '''if tab==1 then strip(pageRoot,"Pilot album",1314,540,422,96,"green",function() change(10) end) end
+    edit('ProfileView','strip(pageRoot,"Rank badges"', '''if tab==1 then
+                strip(pageRoot,"Pilot album",1314,535,240,100,"green",function() change(10,1) end)
+                strip(pageRoot,"Titles",1560,535,181,100,"yellow",function() change(10,3) end)
+            end
             strip(pageRoot,"Rank badges"''')
     edit('ProfileView','if not cover.Visible then cancel() end','if not cover.Visible then cancel() album.close() end')
     # Keep the normal refold timing and shop row anchored to the real box.
