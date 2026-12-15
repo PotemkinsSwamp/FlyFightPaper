@@ -2454,3 +2454,10 @@ Back to [HOME](../HOME.md)
   let metal mirror, the same part comes out nearly black.
 - **Check the real window, not only pictures the program takes of itself** (2026-12-15): the port's window had been upside down for hours while every test
   picture was right, because the last step onto the screen was never in a picture.
+- **A new object's name counts** (2026-12-15): Roblox names a new SpecialMesh "Mesh", a BoolValue "Value", a WedgePart "Wedge". Our code finds some by that name, so on the port
+  the balloon booster's plane vanished on every boost until new objects got Roblox's own names.
+- **Flying must be measured in Play, not read from the numbers** (2026-12-15): the constraint's `Responsiveness` of 35 closes a turn at about 13 a second, not 35, and the push on a plane is limited
+  by its force. Record a step and a steady turn in Roblox, repeat them on the other engine, compare.
+- **Look for buttons that do nothing** after something is switched off (2026-12-15): with Robux and friends gone, the friends' tag and the shop's Featured tab still lit up and did nothing. A test that presses
+  everything finds errors, not dead buttons; those take a look at every screen.
+- **A picture cut in tiles shows hairlines where they meet** (2026-12-15) when the engine lets a picture carry on from its other edge. Screen pictures must stop at their edge.

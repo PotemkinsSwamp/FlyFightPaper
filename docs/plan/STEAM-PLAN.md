@@ -509,16 +509,16 @@ servers hold", because Roblox runs the ones we use today. Steam's free
 | The game's own files, server and player side | Run. All 957 of our rule tests pass in the built Windows game, with the real place loaded |
 | Models and pictures | 1,231 models and about 3,280 pictures taken out of Roblox and repacked. Other people's models and pictures in the room (clock, globe, plants, bags, pencils, planets, mobiles, the things in the ducts) and in trails (hard hat, burger, can, spring, chain, ticket, smoke ring) are replaced by simple ones of our own, made by a script; they can be made nicer later |
 | The room and the town | The newest town (12 December, built from bricks) with its own cardboard, cloth, wax and paper materials. Light, colours, shine and blur were measured against the real Roblox game in Play; four views side by side differ by about 7 in 255 ([picture](../../.planning/steam-match-roblox-vs-unity.jpg)) |
-| Screens, words, buttons | Drawn and clickable: menu, desk, customize, shop, emotes, missions, treasure map, chests, settings, training, flying, winners, vote, gift chest, gift calendar, pause, standings, report card, level-up backpack, time capsule, skins, the practice range. Typing works (names, codes). The window can be any size from 960 by 540 up, and the loading screen covers the start. Buying with Robux and the Roblox group are switched off here |
+| Screens, words, buttons | Drawn and clickable: menu, desk, customize, shop, emotes, missions, treasure map, chests, settings, training, flying, winners, vote, gift chest, gift calendar, pause, standings, report card, level-up backpack, skins, the practice range. Typing works (names, codes). The window can be any size from 960 by 540 up, and the loading screen covers the start. A test that presses buttons by itself pressed over 250 different ones with nothing breaking. Steam's own additions: Quit on the main menu, Full screen in Settings (and F11), a graphics quality that really changes the picture. Gone here, because they belong to Roblox: everything for Robux, the group, the friends' bonus, the beta letter and the time capsule |
 | A whole match | Played to its own end as an ordinary new player by a test pilot: first fold, level up, fold camera, winners, vote, welcome gift. Team and airspace matches play through too: scores, zone, winners, report card, vote, next round |
-| The lessons | Flight School and Combat School flown from start to finish by a test pilot. Hangar Tour only opened |
+| The lessons | Flight School, Combat School and Hangar Tour flown from start to finish by a test pilot; a crash in a lesson puts you back and the guide line returns |
 | Saving | Level, Paper, wins, gift and tips are still there after closing the game and opening it again (a file on this PC) |
 | Speed | Opens in about 3 seconds and loads in 4. A steady 59 to 60 frames a second through a whole 12-plane match in the new town at 1280 by 720, and 59 in a half-minute check at 1920 by 1080, on this PC (2026-12-15). Each frame takes 14 to 15 thousandths of a second of the 16.7 there are, so an ordinary gaming PC, about half as fast, would not hold 60 yet. About a third of that is the game's own scripts, run by a slow free script runner; a faster one exists but is a download that needs Alan's go. Memory 2 to 3.5 GB |
-| Flying | Launch, fly, shoot, crash, refold. Keys and mouse work through a pretend mouse and keyboard; nobody has flown it by hand yet. No controller yet |
+| Flying | Launch, fly, shoot, crash, refold. A plane turns and changes speed as it does in Roblox: the same moves were recorded in Roblox and repeated here, and the two stay within half a degree and one stud a second. All ten weapons fire, reload and hit; the three boosters work. Keys and mouse work through a pretend mouse and keyboard; nobody has flown it by hand yet. No controller yet |
 | Puffs, streaks, trails, outlines, name tags, signs | In. All 34 trails and 44 skins were looked at once |
 | Sound | Plays at the right moments and fades with distance. Our 23 recordings are real; the other 79 sounds and songs are stand-ins made by a script, because Roblox's library is only licensed for Roblox |
 | Left on Roblox | The Noob Blade skin, its trail and its ten guns are made of Roblox's own old toys, so they can't be sold or shown on Steam. Waiting on Alan: leave the skin out, or make a Steam skin in its place |
-| The students, emotes, the launch throw, the winners' scene | In, with sixteen students of our own (Roblox avatars can't leave Roblox). All sixteen winner emotes play, then the report card, the double offer and the next round. Small faults in the clothes are left. Choosing your own student is not built |
+| The students, emotes, the launch throw, the winners' scene | In, with sixteen students of our own (Roblox avatars can't leave Roblox). All sixteen winner emotes play, then the report card, the double offer and the next round. You pick yours by clicking the photo on the main menu ([picture](../../.planning/steam-pick-your-student.jpg)); it is kept on this PC. Only the two free emotes can be used: the rest were for Robux only |
 | A more realistic outside | After the copy works ([decision](../decisions/2026-12-15-steam-realistic-outside-the-toys.md)) |
 
 ### The first night
@@ -588,6 +588,15 @@ My pick comes first.
 7. **Your name.** Valve needs your legal name privately. European law may require a seller's name and address to be shown;
    I found that only on a [law firm's page](https://blog.promise.legal/eu-digital-services-act-indie-game-studios/), not
    Valve's. You don't want yours public, so **ask before paying.** A company may be the answer.
+
+### Small choices made while porting (Claude, 2026-12-15): say so if you want one different
+- **Emotes** can't be earned on Steam yet. On Roblox they cost Robux and their earning route waits for the beta's numbers; here they say "Not out yet".
+- **The Noob Blade** skin, its trail and guns are hidden: leave them out, or make a Steam skin in their place?
+- **Pick your student** sits behind the photo on the profile card, with a small pencil on it. Clicking one picks it at once.
+- **Quit** is a red X at the top right of the main menu; it asks once.
+- **The shop** shows only chests, without side tabs, until there is something to sell for money.
+- **A faster script runner** would help ordinary PCs most; it is a free download and needs your go.
+- **Windows may block an unsigned game** on some PCs, so the finished one needs signing (cost not looked up yet).
 
 ## Things I could not confirm
 - When Roblox Everywhere opens to everyone, whether it reaches Steam, whether players need a Roblox account, and what a store's
