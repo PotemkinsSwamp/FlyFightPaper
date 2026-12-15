@@ -25,7 +25,9 @@ Web facts were read on 2026-12-14 unless a date says otherwise. Back to [HOME](.
   **5 to 7 months of work days**, spread over as long as you like.
 - **Money to start: $0.** To release: Valve's $100, then servers.
 
-**The yes I need now:** [the first night's work](#the-first-night), which needs no Unreal, no accounts and no money.
+**Nothing starts yet** (Alan, 2026-12-14, later the same day): first more talking and more research. He will pay **$0 a
+month** for servers, and testing needs none: the server program runs on his own PC with bots, and he joins it like any
+player. How a free public game could launch on $0 is [the open problem](#the-0-problem).
 
 ## 1. What the game is made of
 Counted from the code on 2026-12-14: **212 files, 77,408 lines.** Not all of that is hand-written:
@@ -207,6 +209,18 @@ For scale: WEBFISHING, a small hit, had 259 people on at one moment this Monday.
 
 None of this is measured. The first online test tells us how many rooms one computer really holds.
 
+### The $0 problem
+Alan, 2026-12-14: "I wouldn't pay anything."
+- **Building and testing: $0 works.** The real server program runs on his PC, full of bots. A delay can be faked to feel
+  like a far-away player.
+- **A public launch with real servers: $0 does not work by itself.** Somebody pays for the computers. Ways to look at next:
+  starter credits for new studios (Amazon's self-funded path is [$1,000](https://aws.amazon.com/gametech/activate-aws-for-games/);
+  needs a company website or profile), Epic's grants (not checked yet), letting the Roblox game's income pay, or a small limit on
+  rooms with bot matches on the player's own PC for everyone else.
+- **What happens without a plan:** Spectre Divide, a free shooter, had about 400,000 players and a peak near 10,000 at once, and
+  still [closed in March 2025](https://www.gematsu.com/2025/03/spectre-divide-to-end-service-within-30-days-developer-mountaintop-to-close)
+  because income didn't cover its daily costs. It also had a whole studio to pay; we don't.
+
 **Cheating.** Today's server checks carry over and nobody can tamper with the server. Still possible: programs that aim
 for you. The free anti-cheat stops many of those, not all.
 
@@ -237,9 +251,9 @@ This fits Steam. The makers of King of Crabs, a free Steam game, found players t
 ["much more sensitive about pay to win"](https://newsletter.gamediscover.co/p/deep-dive-inside-king-of-crabs-steam)
 than on phones (2021).
 
-**XP boosts: I need your word.** You said no 2x experience, and also that passes or boosts might be fine. My pick: **sell
-none at first.** Parts are unlocked by level, so paid XP is a paid head start, and "only cosmetics" is a promise worth
-keeping whole. A season pass could hold looks only.
+**XP boosts: earned, never sold for real money.** Alan leans this way (2026-12-14, "maybe, possibly"): win them from missions
+and levels, or buy them with Paper you earned. Call of Duty gives its double-XP tokens mostly through play, events and its
+battle pass, and some paid bundles hold them too ([guide](https://lfcarry.com/guides/mw4-double-xp)). Other shooters are still to be checked.
 
 **How buying works on Steam**
 1. The shop shows prices in real money, in the player's own currency.
@@ -258,7 +272,8 @@ over them in February 2026.
 Things bought on Roblox don't move to Steam: different shops, different companies. Say so plainly from day one.
 
 ## 7. Fortnite and other platforms
-You said "Roblox's maps"; I took that to mean **Fortnite's** maps, which Epic calls *islands*. Tell me if I got that wrong.
+Alan confirmed he means **Fortnite's** maps, which Epic calls *islands*. It can work for a Roblox game: Steal a Brainrot's
+licensed Fortnite version peaked at about [400,000 players at once](https://en.wikipedia.org/wiki/Steal_a_Brainrot).
 
 **Today**
 - Islands are made in a separate editor, with the Verse language. Our Unreal game can't be moved in. Our models and
@@ -301,7 +316,7 @@ By lines, the left side is about **30,800 of 77,400, or 40%** of today's code, p
 time we touch a rule we move it to the left side.
 
 **The trick that makes it work.** Our rules are written in Luau, and Luau is free and
-[made to be built into other programs](https://github.com/luau-lang/luau). So the Unreal game can run the **same files**
+[made to be built into other programs](https://github.com/luau-lang/luau): Alan Wake 2 and Warframe already do it. So the Unreal game can run the **same files**
 Roblox runs. Change a weapon rule once and both games have it. I found Lua add-ons for Unreal but no finished Luau one, so
 we would write that bridge ourselves. It is the first thing to prove. If it fails, we translate the rules and use an
 **answer key**: both versions get the same thousands of questions, and every answer must match. Fortnite needs the answer
@@ -371,7 +386,7 @@ added room for that. **These are guesses until step 1 is done.**
 | Step | What you get | Work days | Your gate ★ |
 |---|---|---:|---|
 | **0. Groundwork** | Unreal built on this PC; our Luau rules running inside it; one plane and one building in | 6 to 10 | Go, and your Epic sign-in |
-| **1. Online on a real server** | You and a friend flying and shooting in two homes, on a rented server, with bots | 14 to 20 | ★ **Does it feel like our game? Go on or stop** |
+| **1. Online on a real server program** | You flying and shooting against bots, joined to the server program running on your own PC ($0) | 14 to 20 | ★ **Does it feel like our game? Go on or stop** |
 | **2. The whole match** | Classroom and town, all weapons and parts, 3 modes, full bots, HUD, menus, hangar | 35 to 50 | ★ An evening of real matches |
 | **3. You at the desk, and the shop** | The student, looks, accounts and saving, Steam buying, new sounds and songs, missions, short tutorial | 42 to 65 | ★ The student's concept first; ★ the shop |
 | **4. Ready for strangers** | Controller, weak PCs, anti-cheat, many rooms at once, store page, then a Steam Playtest and its fixes | 28 to 42 | ★ Store page; ★ start the Playtest |
@@ -381,7 +396,7 @@ Steps 0 and 1: **20 to 30 days** (3 to 5 weeks). All of it: **125 to 187 days,**
 than the first version, because real servers, accounts and a shop are extra work.
 
 ### The first night
-Needs no Unreal, no account and no money, and can't touch the Roblox game. It goes in its own new folder.
+**On hold (Alan, 2026-12-14): talk first.** When it does start, it needs no Unreal, no account and no money, and can't touch the Roblox game. It goes in its own new folder.
 1. **Run our rules outside Roblox.** Get the free official Luau program and run the 23 pure rule files and their tests
    with it. **This helps the beta too:** those tests could run without opening Studio.
 2. **Make the other 22 run** with a small stand-in for Roblox's positions and directions, and list what can't.
@@ -418,7 +433,7 @@ Nothing here is approved. Each line is your decision.
 | Cost | When | How much |
 |---|---|---|
 | Unreal, Blender, Luau, Epic's online services | now | $0 |
-| First online test on a rented server | step 1 | A few dollars: by the sums above, 20 hours with one room is about $2.40. Needs a card on the rental account, so it waits for your yes |
+| Testing | steps 0 to 3 | $0: the server runs on your PC with bots |
 | Steam fee | before release | $100, back after $1,000 of sales |
 | Match servers | monthly, once open | $0 empty, about $360 with 25 online, about $1,430 with 100 |
 | The bank (accounts and saves) | monthly | about $25 to $60, my estimate |
@@ -430,11 +445,10 @@ Nothing here is approved. Each line is your decision.
 
 ## Decisions for Alan
 My pick comes first.
-1. **The first night's list: go?** Yes.
-2. **XP boosts for money on Steam?** None, so "only cosmetics" stays true. (Or timed boosts, no forever passes.)
+1. **The first night's list:** on hold until we have talked (Alan, 2026-12-14).
+2. **XP boosts:** earned, or bought with Paper, never real money. Alan leans yes; not final.
 3. **The player at the desk?** Your own student, A. Or wait for the three pictures.
-4. **A monthly limit for servers.** Tell me the most you would pay with no income. My pick: $100 during tests, set again
-   before release.
+4. **Servers: answered, $0 a month** (Alan, 2026-12-14). Open: what pays for them at launch ([the $0 problem](#the-0-problem)).
 5. **A small Fortnite test island?** Yes, after step 1, as a free test of the feel.
 6. **When does step 0 start?** After the beta is out and steady, at night.
 7. **Your name.** Valve needs your legal name privately. European law may require a seller's name and address to be shown;

@@ -11,10 +11,15 @@ After reading the first Steam plan (Godot, matches hosted by players, a cheap pa
 - **Use what Steam allows and Roblox doesn't.** Ideas wanted.
 - **Release "way later, after a few updates"** of the Roblox game. Work may start at night before that.
 
+## Later the same day
+- **XP boosts:** not for real money. Earned, or bought with the currency you earn. "Maybe, possibly": his lean, not final.
+- **Servers: he pays $0 a month.** "I wouldn't pay anything." None during testing: "We have the bots ... as long as I can
+  test what the game would be like for an actual player."
+- **Fortnite's maps** is what he meant by "Roblox's maps".
+- **No building yet:** "we got to talk about" what is needed first, Unreal included. More research first.
+
 ## Still open
-- Whether timed XP boosts are sold on Steam. He said no 2x experience, then that boosts "probably" could be. Claude's
-  pick: none at first.
-- "Port this to Roblox's, you know, maps": Claude took this to mean Fortnite's maps (islands). Not confirmed.
+- What pays for real servers when the game opens to the public ([the $0 problem](../plan/STEAM-PLAN.md#the-0-problem)).
 - The rest of the list is in the plan's [Decisions for Alan](../plan/STEAM-PLAN.md#decisions-for-alan).
 
 ## Affects
