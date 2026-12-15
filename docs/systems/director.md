@@ -418,9 +418,11 @@ landscape (`clips/2026-12-15-directed/team-fight.mp4`, `team-fight-wide.mp4`), w
   be loaded and kept first (`load` a recorded take, `keep`); the front-window helper must be given the Studio
   window's own process id (Studio restarted = a new id, and the helper then raises the wrong window: 15 frames a
   second). A take whose tail is a still picture can stop early: the card is held in the edit.
-- **The sound take needs its own Play, started without `DevMute`, and a warm-up run first.** Turning the mute group's
-  volume up in a muted Play leaves every weapon sound 20 to 30 dB too quiet (the mute moves each sound out of the
-  game's own volume groups); in a fresh Play the first run is nearly silent (the sounds have not loaded).
+- **The sound take:** its own Play, started without `DevMute`, and the filming script holds the game's `Match` sound
+  group (`SoundService.World.Match`) at volume 1 for the take. Since 2026-12-14 the game silences match sounds at
+  the main menu, and the Director films from the menu: without this a take records the pencil bangs and nothing
+  else. Run the take twice and keep the second: in a fresh Play the first shots are 15 dB quiet while their sounds
+  load. Check the cut against an earlier keeper's levels, half second by half second, before sending.
 - **A chase round a corner cannot be held by one still camera in a tall picture:** from any one place the two planes
   sit side by side. Stay on the hunter's tail, on the wing away from the quarry, and keep the stretch short (the
   hunter flies it at 1.5 times its speed with a waypoint's `at`).
