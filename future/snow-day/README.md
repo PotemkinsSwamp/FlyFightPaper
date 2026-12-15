@@ -14,9 +14,11 @@ The [measurement chart](snowman.html) and [Play inspection](../../docs/playtests
 
 GiantPose.luau reads the two yardsticks and mittens. GiantMotion.luau and GiantContact.luau use the same clock and poses for movement and contact. All nine groups stay dangerous between gestures. Contact checks run against copies of the parts in a private WorldModel, with an extra curved surface check for mesh ovals. The plane crumples on contact. Launch protection, lessons and breaks between rounds remain safe.
 
-GiantSwat.luau gives a close pass priority over a snowball. Both arms sweep with a random lead, with no countdown or flash. A hit from a pilot can trigger three different angry gestures. At medium range he scoops, packs and throws. The trial uses a city-facing cone of about 70 degrees from 145 to 405 studs, checks cover and cancels unsafe throws. The ball travels on a fixed arc and stops on solid scenery. It folds a plane on contact. Pilot eligibility, projected flight and the ball path stay clear of the desk launch strips. The base stays on the ice.
+GiantSwat.luau gives a close pass priority over a snowball. Both arms sweep with a random lead, with no countdown or flash. A hit from a pilot can trigger three different angry gestures. The base stays on the ice.
 
-Run GiantSwat.spec.luau through the Studio server connection after joining at the desk. See [the current contact and snowball tests](../../docs/playtests/2026-12-15-pond-patrol.md).
+The trial looks toward the city from 155 to 820 studs within about 50 degrees of the center line on either side. Check the view from the head and both eyes. One mitten winds back. Aim locks 0.58 seconds into the motion and release is at 1.10 seconds. A smaller lead across his field of view and a varying miss distance give crossing pilots room to escape. Aiming uses 158 studs per second and at least 1.05 seconds of travel to the intended point. The ball follows a fixed arc and folds a plane on contact. Solid obstacles can stop it sooner. Turns back into the protected strip cancel the throw.
+
+Run GiantSwat.spec.luau through the Studio server connection after joining at the desk. See the [overarm tests](../../docs/playtests/2026-12-15-overarm.md) and [body contact checks](../../docs/playtests/2026-12-15-pond-patrol.md).
 
 ## Tape roll clearance
 
@@ -84,7 +86,9 @@ Run Blizzard.spec.luau in local Studio for timing and restoration checks. See [t
 
 ## Students
 
-Use the existing seated reactions. Stagger short shoulder shivers, tucked elbows and rubbing hands on Snow Day. At the lab rumble turn toward the crater, then vary flinching, ducking or throwing hands up as the rocks arrive. Let students settle. Never interrupt launch, hangar interaction or winners. Clear the previous room's reaction on transition.
+ColdDesk.luau joins the existing RoomLife fidget slot through warmth.py in the standalone trial. Students alternate shoulder shivers with arms folded and rubbing their hands together. Timing varies by pilot and the blizzard shortens the waits. The hand target adjusts for short arms. Ordinary launch and fold reactions keep priority.
+
+The lab reactions are still planned. At the rumble turn toward the crater, then vary flinching, ducking or throwing hands up as the rocks arrive. Clear the previous room's reaction on transition.
 
 ## Crossing the courtyard
 

@@ -26,7 +26,7 @@ def install(doc,client,add,name):
     center_pickup(patch)
     trial=unique('Folder','Trial')
     heater(trial)
-    for key in ['Frost','FrostBars','WarmAir','Icefall','IceDisplay','Blizzard','BlowingSnow','Powder','GiantPose','GiantContact','GiantSwat','GiantMotion']:
+    for key in ['Frost','FrostBars','WarmAir','Icefall','IceDisplay','Blizzard','BlowingSnow','Powder','GiantPose','GiantContact','GiantSwat','GiantMotion','ColdDesk']:
         node = add(trial,'ModuleScript',key)
         ET.SubElement(node.find('Properties'),'ProtectedString',name='Source').text=(HERE/(key+'.luau')).read_text('utf8')
     server='local Root=RS:WaitForChild("FlyFightPaper")'
@@ -82,6 +82,23 @@ end"""),kind='Script')
           ('if within == inside then return end','fog(within,power)\n\t\tif within == inside then return end'),
           ('\n\t\tfog(inside)\n','\n'),
           ('return Rules.chalkBlocks(eraser,','return Blizzard.obscured(from,to) or Rules.chalkBlocks(eraser,'))
+    # Share the real seated animation layer. Keep all changes in this trial.
+    patch("RoomLife",
+          ('local Life = {}','local Cold = require(Root.Trial.ColdDesk)\nlocal Life = {}'),
+          ('local f = k.fidget','Cold.schedule(k,now,on)\n\tlocal f = k.fidget'),
+          ('local hunch = HUNCH * draw', '''local cold, shake, rub = Cold.pose(k,t,amount)
+	local hunch = HUNCH * draw + rad(10)*cold + rad(1.6)*shake'''),
+          ('local away = math.max(draw * (1 - 0.85 * glance), slump)',
+           'local away = math.max(draw * (1 - 0.85 * glance), slump, cold*.8)'),
+          ('0.03 * pump - 0.03 * slump','0.03 * pump - 0.03 * slump - .04*cold + .018*shake'),
+          ('(1 - away), k.posture.roll)','(1 - away), k.posture.roll + rad(2.8)*shake)'),
+          ('- rad(24) * slump,','- rad(24) * slump - rad(13)*cold + rad(2.2)*shake,'),
+          ('driftRoll - sign * rad(7) * scratch','driftRoll - sign * rad(7) * scratch - rad(2.6)*shake'),
+          ('0.09 * shrug - 0.04 * slump','0.09 * shrug - 0.04 * slump + .105*cold + .03*shake'),
+          ('math.max(scratch, chin, pump, draw)','math.max(scratch, chin, pump, draw, cold)'),
+          ('if scratch > 0 then', '''if cold > 0 then
+		Cold.hands(k,t,torso,place,rub,shake)
+	elseif scratch > 0 then'''))
     warning(trial,add)
     script = add(client,'LocalScript','SnowHeaters')
     ET.SubElement(script.find('Properties'),'ProtectedString',name='Source').text = (

@@ -111,7 +111,7 @@ return function()
 		local camera=workspace.CurrentCamera
 		if not camera then return end
 		local distance=(camera.CFrame.Position-rig.head).Magnitude
-		if now-last<(if distance>720 then .10 elseif active or flight then 0 else .032) then return end
+		if now-last<(if active or flight then 0 elseif distance>720 then .10 else .032) then return end
 		local dt=now-last
 		last=now
 		local turn=Pose.turn(rig,active,now)
@@ -141,8 +141,8 @@ return function()
 		elseif active and active.kind=="throw" and now<active.at+Pose.release then
 			pos,radius=Pose.held(rig,active,now)
 			local age=now-active.at
-			if age>.35 and age<.79 then
-				for _,arm in arms do arm.snow:Emit(math.ceil(math.min(dt,.1)*62)) end
+			if age>.21 and age<.46 then
+				arms[active.side].snow:Emit(math.ceil(math.min(dt,.1)*44))
 			end
 		end
 		if pos and radius>.05 then

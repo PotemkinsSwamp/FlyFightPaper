@@ -112,19 +112,45 @@ pilot:SetAttribute("State","FLYING")
 S.step(f,.02,epoch,epoch)
 assert(dead())
 
-for _,speed in {90,106,120} do
- start()
- local launched=false
- for i=0,180 do
-  local pos=base.Position+P.city*(390-speed*i/60)+Vector3.yAxis*(160-base.Position.Y)
-  move(pos,-P.city*speed,1/60)
-  S.step(f,1/60,epoch+i/60,epoch)
-  if s.ball then launched=true end
-  if dead() then break end
- end
- assert(launched and dead() and p.how.kind=="pondBall")
+-- Same clear approach from the city, first straight, then banking
+-- after release. Both runs use identical variation in the snowman's aim.
+for _,curve in {0,1} do
+	s.random=Random.new(45)
+	local hit=0
+	for i=1,30 do
+		start()
+		local axis=CFrame.Angles(0,math.rad(24),0)*P.city
+		local across=axis:Cross(Vector3.yAxis)
+		local speed,dt=106,1/30
+		local flown=false
+		local locked
+		for j=0,125 do
+			local elapsed=j*dt
+			local bend=curve*math.max(0,elapsed-P.release-.27)
+			local a=math.min(1.2,bend*1.4)
+			local fore=elapsed-bend+math.sin(a)/1.4+math.max(0,bend-1.2/1.4)*math.cos(a)
+			local lateral=(1-math.cos(a))/1.4+math.max(0,bend-1.2/1.4)*math.sin(a)
+			local pos=base.Position+axis*(790-speed*fore)+Vector3.yAxis*(245-base.Position.Y)+across*speed*lateral
+			move(pos,(-axis*math.cos(a)+across*math.sin(a))*speed,dt)
+			S.step(f,dt,epoch+elapsed,epoch)
+			if j==0 then assert(s.plan and s.plan.kind=="throw") end
+			if s.aim and not locked then locked=s.aim.velocity end
+			if s.ball then
+				assert(s.ball.life>2 and s.ball.velocity==locked)
+				assert(math.abs(P.path(s.ball,epoch+elapsed).Z)<491)
+				flown=true
+			end
+			if dead() then
+				assert(p.how.kind=="pondBall")
+				hit+=1
+				break
+			end
+		end
+		assert(flown)
+	end
+	if curve==1 then assert(hit==0,"a banking pass was hit")
+	else assert(hit>0 and hit<30,"straight passes should be risky but not certain") end
 end
-
 local city=P.city
 for _,side in {-1,1} do
 	for n=-1125,1125,450 do
@@ -151,11 +177,12 @@ S.step(f,.02,t+.25,epoch)
 assert(s.plan.kind=="swat" and not s.target)
 start()
 move(lane(250),zero,.02)
-for i=0,90 do
-	S.step(f,1/30,t+i/30,epoch)
-	if dead() then break end
-end
-assert(dead() and p.how.kind=="pondBall")
+S.step(f,.02,t,epoch)
+S.step(f,.02,t+P.lock+.01,epoch)
+assert(s.aim and not s.ball)
+move(lane(250)-Vector3.zAxis*240,zero,.02)
+S.step(f,.02,t+P.release+.01,epoch)
+assert(not s.ball,"desk-side turn should cancel a locked throw")
 start()
 move(lane(390),zero,.02)
 S.step(f,.02,t,epoch)

@@ -150,7 +150,7 @@ function Contact.touch(self,p,plan,dt,now,epoch,ball)
 		local center,radius
 		if ball and t>=ball.at and t<=ball.at+ball.life then
 			center,radius=Pose.path(ball,t),Pose.ballRadius
-		elseif plan and plan.kind=="throw" and t>=plan.at+.4 and t<plan.at+Pose.release then
+		elseif plan and plan.kind=="throw" and t>=plan.at+.20 and t<plan.at+Pose.release then
 			center,radius=Pose.held(self.rig,plan,t)
 		end
 		if center and radius>.05 then

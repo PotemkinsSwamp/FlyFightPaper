@@ -45,9 +45,26 @@ local function begin(s,plan,t)
 	plan.at=t
 	plan.epoch=s.epoch
 	plan.side=if s.random:NextNumber()<.5 then -1 else 1
+	if plan.kind=="throw" then
+		-- Prefer a release point that faces away from the launch strip.
+		local palm=Pose.held(s.rig,plan,t+Pose.release)
+		if palm.Z< -486 then plan.side=-plan.side end
+	end
 	if s.plan then plan.from=s.plan end
 	s.plan=plan
 	s.rig.model:SetAttribute("SwatPlan",Http:JSONEncode(plan))
+end
+
+local function visible(s,pos)
+	local head=s.rig.head
+	if not workspace:Raycast(head,pos-head,s.wall) then return true end
+	local forward=((pos-head)*Vector3.new(1,0,1)).Unit
+	local offset=forward:Cross(Vector3.yAxis)*16
+	local front=head+forward*34+Vector3.yAxis*5
+	for _,eye in {front-offset,front+offset} do
+		if not workspace:Raycast(eye,pos-eye,s.wall) then return true end
+	end
+	return false
 end
 
 local function choose(flight,s,t)
@@ -59,17 +76,16 @@ local function choose(flight,s,t)
 		local v=p.body.AssemblyLinearVelocity
 		local swing,d=Pose.choose(s.rig,pos,v)
 		if swing and d<near then best,near=swing,d end
-		if not s.plan and t>=s.nextThrow and Pose.inLane(s.rig,pos) then
+		if not s.plan and not s.ball and t>=s.nextThrow and Pose.inLane(s.rig,pos) then
 			local dist=(pos-s.rig.base.Position).Magnitude
-			if dist<range and Pose.inLane(s.rig,pos+v*.56)
-				and not workspace:Raycast(s.rig.head,pos-s.rig.head,s.wall) then
+			if dist<range and visible(s,pos) then
 				target,range=p,dist
 			end
 		end
 	end
 	if best and t>=s.nextSwipe then
 		begin(s,best,t)
-		s.target=nil
+		s.target,s.aim=nil,nil
 		s.nextSwipe=t+best.duration+s.random:NextNumber(.03,.22)
 	elseif s.plan then return
 	elseif s.angryUntil and s.angryUntil>t then
@@ -78,34 +94,52 @@ local function choose(flight,s,t)
 	elseif target then
 		local q=s.rig.base:PointToObjectSpace(target.body.Position)
 		begin(s,{kind="throw",turn=math.atan2(q.X,q.Z),duration=1.98},t)
-		s.target=target
+		s.target,s.aim=target,nil
 		s.nextThrow=t+s.random:NextNumber(3.3,5.2)
 	end
 end
 
-local function release(flight,s,t)
-	local p=s.target
-	s.target=nil
-	if not p.model.Parent or not exposed(flight,p,t) or not Pose.inLane(s.rig,p.body.Position) then return end
-	local at=s.plan.at+Pose.release
-	local origin=Pose.held(s.rig,s.plan,at)
+-- Take one imperfect look during the backswing. A pilot can change course
+-- after that without dragging the throw around. Never aim into the desks.
+local function lock(s,p)
+	local plan=s.plan
+	local origin=Pose.held(s.rig,plan,plan.at+Pose.release)
 	local pos=p.body.Position
-	local travel=math.clamp((pos-origin).Magnitude/278,.42,1.25)
-	local goal=pos+p.body.AssemblyLinearVelocity*travel*.96
-	if not Pose.inLane(s.rig,goal) or not Pose.inLane(s.rig,pos+p.body.AssemblyLinearVelocity*travel) then return end
+	if not Pose.inLane(s.rig,pos) then return end
+	local v=p.body.AssemblyLinearVelocity
+	local wait=Pose.release-Pose.lock
+	local line=((pos-s.rig.base.Position)*Vector3.new(1,0,1)).Unit
+	local toward=line*math.clamp(line:Dot(v),-130,100)
+	local across=v-toward
+	local travel=math.clamp(((pos-origin).Magnitude+toward:Dot(line)*wait)
+		/(Pose.speed-math.min(toward:Dot(line),36)),1.05,4.9)
+	local lead=toward*math.min(wait+travel,3.6)+across*(wait+.46*travel)
+	local offset=Vector3.new(s.random:NextNumber(-20,20),s.random:NextNumber(-13,13),s.random:NextNumber(-20,20))
+	local goal=pos+lead+offset
+	if not Pose.inLane(s.rig,goal) then goal=pos+offset end
+	if not Pose.inLane(s.rig,goal) then goal=pos end
 	local dv=goal-origin
 	if dv:Dot(Pose.city)<0 or math.abs(origin.Z)>=491 then return end
-	local ball={at=at,origin=origin,velocity=dv/travel+Vector3.yAxis*(90*travel),life=travel+.19}
+	travel=math.max(1.05,dv.Magnitude/Pose.speed)
+	return {at=plan.at+Pose.release,origin=origin,velocity=dv/travel+Vector3.yAxis*(.5*Pose.gravity*travel),life=travel+.32}
+end
+
+local function release(flight,s,t)
+	local p,ball=s.target,s.aim
+	s.target,s.aim=nil,nil
+	if not ball or not p.model.Parent or not exposed(flight,p,t) or math.abs(p.body.Position.Z)>=484 then return end
+	local at,origin=ball.at,ball.origin
 	-- Clip the complete arc to the room before showing it. A roof or the
 	-- edge of the protected strip also stops a miss.
 	local prev=origin
 	local endAt=ball.life
-	for i=1,24 do
-		local nextPoint=Pose.path(ball,at+endAt*i/24)
+	local samples=math.ceil(endAt*24)
+	for i=1,samples do
+		local nextPoint=Pose.path(ball,at+endAt*i/samples)
 		local delta=nextPoint-prev
 		local wall=workspace:Spherecast(prev,Pose.ballRadius,delta,s.wall)
 		if wall or math.abs(nextPoint.Z)>=491 then
-			ball.life=endAt*(i-1+(if wall then wall.Distance/delta.Magnitude else 0))/24
+			ball.life=endAt*(i-1+(if wall then wall.Distance/delta.Magnitude else 0))/samples
 			break
 		end
 		prev=nextPoint
@@ -124,9 +158,13 @@ function Swat.step(flight,dt,now,epoch)
 	if now>=s.nextClean then Contact.clean(s.contact) s.nextClean=now+3 end
 	if s.plan and now>=s.plan.at+s.plan.duration then
 		s.rig.model:SetAttribute("SwatPlan",nil)
-		s.plan,s.target=nil,nil
+		s.plan,s.target,s.aim=nil,nil,nil
 	end
 	choose(flight,s,now)
+	if s.target and now>=s.plan.at+Pose.lock and not s.plan.locked then
+		s.plan.locked=true
+		if s.target.model.Parent and exposed(flight,s.target,now) then s.aim=lock(s,s.target) end
+	end
 	if s.target and now>=s.plan.at+Pose.release then release(flight,s,now) end
 	for _,p in pairs(flight.pilots) do
 		if not exposed(flight,p,now) then continue end

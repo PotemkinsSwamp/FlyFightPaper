@@ -1,6 +1,9 @@
 -- Shared Snow Day pose. The only networked movement is one committed swing.
 local Pose = {}
-Pose.release=1.38
+Pose.lock=.58
+Pose.release=1.10
+Pose.speed=158
+Pose.gravity=48
 Pose.ballRadius=10
 Pose.reach=119
 Pose.city=Vector3.new(533,0,511).Unit
@@ -27,19 +30,19 @@ function Pose.rig(model)
 		local shoulder=base:PointToObjectSpace(wood.Position-wood.CFrame.RightVector*(wood.Size.X/2-1))
 		local center=base:PointToObjectSpace(cuff.Position+cuff.CFrame.UpVector*cuff.Size.Y*2.4)
 		rig.arms[side]={stick=stick,glove=glove,center=center,shoulder=shoulder,
-			length=(center-shoulder).Magnitude,rest=CF.lookAt(shoulder,center).Rotation}
+			grip=base:PointToObjectSpace(cuff.CFrame*(V.new(-side*10,34,8)*(cuff.Size.Y/9.6))),
+			rest=CF.lookAt(shoulder,center).Rotation}
 	end
 	return rig
 end
 
 local function level(v) return V.new(v.X,0,v.Z) end
 
--- Both the plane and the predicted meeting point must stay in front of
--- the pond. The nearest launch line ends at Z = -520.
+-- Face the rug. The extra strip beyond the cone protects both sets of desks.
 function Pose.inLane(rig,pos)
 	local d=level(pos-rig.base.Position)
-	return d.Magnitude>=145 and d.Magnitude<=405 and d:Dot(Pose.city)>=d.Magnitude*.82
-		and math.abs(pos.Z)<484 and pos.Y>22 and pos.Y<224
+	return d.Magnitude>=155 and d.Magnitude<=820 and d:Dot(Pose.city)>=d.Magnitude*.64
+		and math.abs(pos.Z)<484 and pos.Y>22 and pos.Y<420
 end
 
 function Pose.choose(rig,pos,v)
@@ -86,14 +89,16 @@ local function gesture(plan,side,age)
 		local swing=smooth((age-(lead and .13 or .23))/.32)
 		return side*(1.17-1.59*swing),plan.pitch+(lead and 1 or -1)*(.47-.82*swing)
 	elseif plan.kind=="throw" then
-		local dig=math.sin(age*24)*(1-smooth((age-.72)/.18))
-		local lift=smooth((age-.73)/.49)
-		local fling=smooth((age-Pose.release+.016)/.23)
-		local pitch=if side<0 then -.91 else -1.06
-		local cup=if side<0 then -.049 else -.108
-		local rake=.34-.51*smooth((age-.39)/.42)+dig*.12
-		return side*(rake*(1-lift)+cup*lift+.82*fling),
-			pitch+dig*.05+(.52-pitch)*lift-.32*smooth((age-1.19)/.23)-.55*fling
+		local draw=smooth((age-.28)/.46)
+		local drive=smooth((age-.79)/.43)
+		local finish=smooth((age-1.15)/.31)
+		if lead then
+			-- Lift outside the bucket, wind behind the shoulder, then follow
+			-- through across the chest. The other hand points and retracts.
+			return side*(1.04+1.34*draw-2.30*drive-.65*finish),
+				.17+.48*draw+.60*math.sin(drive*math.pi)-.37*drive-.59*finish
+		end
+		return side*(1.36-.99*draw+1.12*drive),-.22+.44*draw-.50*drive
 	end
 	local pulse=math.sin(age*16+side*.9)
 	if plan.variant==1 then return side*(1.28+pulse*.26),.9+.46*pulse end
@@ -126,7 +131,11 @@ function Pose.head(rig,plan,t)
 	local glance=math.sin(t*1.12)*.18
 	local pitch,shake,tilt=0,0,0
 	if plan then
-		if plan.kind=="throw" then pitch=.46-.64*smooth((age-.71)/.52)
+		if plan.kind=="throw" then
+			local drive=smooth((age-.79)/.43)
+			pitch=-.08+.18*drive
+			tilt=plan.side*(.12-.23*drive)
+			shake=plan.side*(.16-.25*drive)
 		elseif plan.kind=="swat" then pitch=-plan.pitch*.45
 		else
 			shake=math.sin(age*22)*.37
@@ -147,18 +156,14 @@ function Pose.scarf(rig,turn,t,wind)
 end
 
 function Pose.held(rig,plan,t)
-	local function palm(s)
-		return Pose.arm(rig,s,plan,t)*(rig.base*rig.arms[s].center)
-	end
-	local age=t-plan.at
-	local lift=(palm(1)+palm(-1))*.5
-	local push=(rig.base*CFrame.Angles(0,plan.turn,0)).ZVector
-	return lift+V.yAxis*2+push*(7+8*smooth((age-1.24)/.14)),Pose.ballRadius*smooth((age-.37)/.52)
+	local arm=rig.arms[plan.side]
+	local hand=Pose.arm(rig,plan.side,plan,t)
+	return hand*(rig.base*arm.grip),Pose.ballRadius*smooth((t-plan.at-.20)/.22)
 end
 
 function Pose.path(ball,t)
 	local age=math.clamp(t-ball.at,0,ball.life)
-	return ball.origin+ball.velocity*age-V.yAxis*(90*age*age)
+	return ball.origin+ball.velocity*age-V.yAxis*(.5*Pose.gravity*age*age)
 end
 
 return Pose
