@@ -4,7 +4,7 @@
 
 START HERE (marketing): three directed shorts filmed in the main place (not saved) and sent to Alan: chase, one take, squadron, each plain, titled and with music. None passed the outside reviewer yet (fix, fix, redo). Next: Alan's verdict before anything more is filmed. Holds: main-place saves, uploads, posting, money, outside downloads.
 
-★ START HERE (Steam): [plan rewritten for Unreal and real servers; more research and talking before anything starts](handoff-2026-12-14-2359-steam-lane-unreal-plan-more-research.md). Holds: installs, accounts, money, any start.
+★ START HERE (Steam): [the whole game is being ported to Unity; a match runs, the town is drawn, screens next](handoff-2026-12-15-0250-steam-lane-whole-game-port-town-drawn.md). Holds: money, accounts, the Roblox place, publishing.
 
 Previous (marketing): [handoff-2026-12-14-0645-marketing-lane-journal-4-directed-shorts-working.md](handoff-2026-12-14-0645-marketing-lane-journal-4-directed-shorts-working.md)
 

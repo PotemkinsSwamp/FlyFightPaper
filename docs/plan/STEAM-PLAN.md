@@ -1,6 +1,7 @@
 # Steam plan: Fly Fight Paper on PC, with real servers
 
-**Status:** third version, 2026-12-15. Alan's rulings: [servers, money, platforms](../decisions/2026-12-14-steam-real-servers-free-cosmetics-unreal.md)
+**Status:** third version, 2026-12-15, and the port has started: [the whole game, by running the same game](../decisions/2026-12-15-steam-port-the-whole-game.md).
+Alan's rulings: [servers, money, platforms](../decisions/2026-12-14-steam-real-servers-free-cosmetics-unreal.md)
 and [Unity](../decisions/2026-12-15-steam-engine-unity.md). Our rules run inside an empty Unity
 project (2026-12-15); nothing is bought. Web facts were read on 14 and 15 December 2026. Back to [HOME](../HOME.md).
 
@@ -19,7 +20,7 @@ project (2026-12-15); nothing is bought. Web facts were read on 14 and 15 Decemb
   **5 to 7 months of work days**, spread over as long as you like.
 - **Money: $0 until release.** Then Valve's $100, then servers.
 
-**Nothing starts yet** (Alan, 2026-12-14): first more talking and more research.
+**The port is under way** (Alan, 2026-12-15: "just port over the whole game"). Where it stands: [section 11](#where-the-port-stands).
 
 ## 1. What the game is made of
 Counted from the code on 2026-12-14: **212 files, 77,408 lines.** Not all of that is hand-written:
@@ -427,8 +428,10 @@ They run *inside Unity* too, in the editor and in a built Windows game, through 
 4. You try it, then each shop releases it. Roblox and Steam are in our hands; Fortnite and consoles do their own checks
    first, so they may land later.
 
-A new weapon or skin could reach every version this way. A new *screen* still has to be built for each. Same day
-everywhere is a goal, not a promise.
+A new weapon or skin could reach every version this way. Same day everywhere is a goal, not a promise.
+
+**Steam now shares far more than the table says.** The port runs the screens, camera and effects from the same files too
+([why](../decisions/2026-12-15-steam-port-the-whole-game.md)). The table still holds for Fortnite.
 
 ## 9. What Steam lets us do that Roblox doesn't
 Ideas to pick from. Nothing here is planned or tested.
@@ -497,6 +500,18 @@ than the first version, because real servers, accounts and a shop are extra work
 servers hold", because Roblox runs the ones we use today. Steam's free
 [test version](https://partner.steamgames.com/doc/features/playtest) lets strangers in for a weekend.
 [Crystalfall](https://crystalfall.com/news/6a313be76d8bfb8435a54c46) shows why: its servers broke in the first seconds of launch.
+
+### Where the port stands
+2026-12-15, in `D:\FlyFightSteam` (its README says how to run it). It only reads this project.
+
+| Part | State |
+|---|---|
+| The game's own files, server and player side | Run. A whole match with 11 bots was played without a screen: they fly, shoot, hit, fall and refold |
+| Models and pictures | 1,231 models and 3,172 pictures taken out of Roblox and repacked. About 105 models and 70 pictures are other people's and need our own or free ones |
+| The room and the town | Drawn by Unity. The light is still darker and browner than on Roblox |
+| Screens, words, buttons | Being built |
+| Keys, mouse, controller; smoke, trails and glow; sound; the student at the desk and emotes | Not started |
+| A more realistic outside | After the copy works ([decision](../decisions/2026-12-15-steam-realistic-outside-the-toys.md)) |
 
 ### The first night
 **Alan's go for 1 to 3: 2026-12-15. Done the same day**, in its own folder, `D:\FlyFightSteam`, which only reads the Roblox project.
