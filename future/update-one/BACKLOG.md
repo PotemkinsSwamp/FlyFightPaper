@@ -34,3 +34,11 @@ Weather and classroom hazards belong in [achievements](ACHIEVEMENTS.md). There i
 
 - [ ] Follow the [integration checklist](INTEGRATION.md) in the existing isolated FlightTest. Play full rounds through voting and room changes. Verify XP, Prestige, goals, album unlocks and both pass tracks carry over correctly, including repeat map votes, reconnects and season rollover. Check for missing and duplicate rewards.
 - [ ] Check the lab transition under load with multiple players, phone controls and the intended release streaming settings.
+
+### 06 | Revisit the desk vote and countdown design
+
+Start from the illustrated clothesline ballot in ThreeMaps-FlightTest. Use Maps > Test vote for a quick look, then watch one full round ending to judge the timing.
+
+- [ ] Review the rope, wooden clips, paper layers and motion against the rest of the hangar. Check the winning banner and countdown in the same pass.
+- [ ] Compare desktop and physical phone views with a full lobby. Check map and mode names, portraits, totals and the selected vote at playing size.
+- [ ] Try hiding the ballot, changing a vote and returning to loadouts or Customize. Make sure Ready and Cancel stay easy to find. Show Alan the current and revised designs side by side before finalizing.
