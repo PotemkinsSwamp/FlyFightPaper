@@ -271,8 +271,8 @@ return {
 		tiles = { "rbxassetid://101157675449389", "rbxassetid://90711245226641" } },
 	-- The papers round a chest's prize, one sheet of pieces per chest (client/ChestPapersLayout says where each sits;
 	-- .planning/chest-sure/build/pack.py; Alan 2026-12-15: made like the chest that was opened).
-	chestPapers = { paper = "rbxasset://textures/chestpapers/paper.png", sticker = "rbxasset://textures/chestpapers/sticker.png",
-		blue_ribbon = "rbxasset://textures/chestpapers/blue_ribbon.png", golden_star = "rbxasset://textures/chestpapers/golden_star.png" },
+	chestPapers = { paper = "rbxassetid://74908161078705", sticker = "rbxassetid://140215242687466",
+		blue_ribbon = "rbxassetid://119650626899164", golden_star = "rbxassetid://79397875115953" },
 	-- The Treasure Map, cut from Alan's approved concept (.planning/playtime/cut_map.py, pack_map.py): the blue sheet as
 	-- 2x2 tiles and every other piece packed on two sheets (TreasureMapLayout says where each sits).
 	playtime = {

@@ -374,7 +374,7 @@ local function oddsPage(ctx, sheet)
 	-- (Roblox asks that a chance that moves is explained in numbers; the bar itself only shows it, Alan 2026-12-15.)
 	local rounding = "Item chances are rounded to four decimal places."
 	if climbs then rounding = "Each opening without a " .. Looks.chanceName(selected.id) .. " adds " .. selected.climb.step .. "% to its chance, until you get one. Chances are rounded." end
-	center(ui.words(sheet, "Rounding", rounding, 208, 402 + listHeight, 1277, 48, 30))
+	center(ui.words(sheet, "Rounding", rounding, 208, 402 + listHeight, 1277, 48, 36))
 	if pitch then
 		-- What it might give (Alan 2026-12-13), on a pinned notebook slip over Buy with Robux, as the shop card's sticker.
 		local x, w = climbs and 180 or 340, climbs and 670 or 1000 -- (beside the chance's bar, or alone in the middle)

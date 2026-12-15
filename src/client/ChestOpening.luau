@@ -120,8 +120,10 @@ local function showPrize(request)
 	-- 0.8 (the old sheet's room, which the chest's and the plane's movement are measured from).
 	local note = frame(stage,"PrizeSheet",2)
 	note.AnchorPoint, note.Size, note.Visible = Vector2.new(.5,.5), UDim2.fromOffset(1322,590), false
-	local cardScale = .8 -- (the sheet clear of the screen's top, the chest clear of its bottom)
-	local cardCenterY = if chest then 286 else 540 -- (the chest's papers show round the sheet, clear of the screen's top)
+	-- The sheet clear of the screen's top, the chest clear of its bottom. Bigger on a phone, its small words most of all.
+	local phone = PaperUI.isPhone()
+	local cardScale = phone and .96 or .8
+	local cardCenterY = if not chest then 540 elseif phone then 326 else 286 -- (the chest's papers show round the sheet, clear of the screen's top)
 	note.Position = UDim2.fromOffset(960, cardCenterY)
 	local noteScale = Instance.new("UIScale")
 	noteScale.Scale, noteScale.Parent = cardScale, note
@@ -157,15 +159,15 @@ local function showPrize(request)
 	-- The two plates as one label: what it is overlapping the top of the name, both in the card's middle.
 	local kindPlate, namePlate = plate("Rarity",CY-86,250,turn+1.6*lean,4), plate("PrizeName",CY-20,380,turn-1*lean,3)
 	local kind = item.kind:sub(1,1):upper()..item.kind:sub(2)
-	say(kindPlate,"Words",(TIER[item.tier] or item.tier).." "..kind,0,250/PLATE,30)
+	say(kindPlate,"Words",(TIER[item.tier] or item.tier).." "..kind,0,250/PLATE,phone and 40 or 30)
 	say(namePlate,"Words",item.name,0,380/PLATE,52)
 	local notePlate = plate("AwardPlate",CY+CH/2+26,460,0.6*lean,3)
 	local h = 460/PLATE
-	local owners = say(notePlate,"RecordedOwners","Counting owners",h*.16,h*.3,30)
+	local owners = say(notePlate,"RecordedOwners","Counting owners",h*(phone and .12 or .16),h*.34,phone and 40 or 30)
 	if not chest then owners.Text = "Unlocked" end
 	local refund = request.refund
 	local message = if refund > 0 then "Duplicate  +"..PaperUI.commas(refund).." Paper" else "Added to your collection"
-	say(notePlate,"Award",message,h*.44,h*.4,38)
+	say(notePlate,"Award",message,h*(phone and .48 or .44),h*.4,phone and 44 or 38)
 	local function tally()
 		local text = player:GetAttribute("CosmeticOwnerTally")
 		local ok, value = pcall(function() return Http:JSONDecode(text or "") end)
@@ -238,9 +240,8 @@ local function showPrize(request)
 		extras = frame(stage,"Extras",5)
 		extras.Size, extras.Visible = UDim2.fromScale(1,1), false
 		-- Bigger on a phone: the two prices' thumb-sized taps must not reach over each other (Paper's would open Robux).
-		local phone = PaperUI.isPhone()
 		local wide = phone and 600 or 480
-		local card, left, room = Papers.card(extras, chest.base, 1232, 800 - wide * .31, wide)
+		local card, left, room = Papers.card(extras, chest.base, 1232, (phone and 846 or 800) - wide * .31, wide)
 		local w, h = card.Size.X.Offset, card.Size.Y.Offset
 		Papers.words(card, chest.base, "Head", offer.head, left, h*.08, room, h*.24, wide*.12)
 		local taken = false
@@ -257,7 +258,7 @@ local function showPrize(request)
 			end)
 		end
 		for _, sign in signs:GetChildren() do if sign:IsA("ImageButton") then sign.ZIndex = 2; Papers.lift(sign) end end
-		Papers.button(extras, chest.base, "Odds", "Prizes & odds", phone and 170 or 262, 748, phone and 490 or 410, phone and 54 or 46, function()
+		Papers.button(extras, chest.base, "Odds", "Prizes & odds", phone and 170 or 262, phone and 790 or 748, phone and 490 or 410, phone and 54 or 46, function()
 			if clock-revealedAt >= .4 then close(false, { leaves = true, go = offer.odds }) end
 		end)
 	end

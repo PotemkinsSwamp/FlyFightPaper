@@ -1,8 +1,9 @@
 # After a chest: back where you were, Buy another, papers made like the chest
 
 **Decided:** 2026-12-15 (Alan)
-**Status:** built and checked in Studio at PC and phone size. The papers are **stand-in files in Studio's own folder until
-his upload go**: not for publishing yet.
+**Status:** built; the four paper sheets uploaded on his go the same day (`assets/ui/chestpapers/uploads/`); all four chests,
+Buy another, Prizes & odds, Back and Done checked at PC and phone size (iPhone 14). Not yet published. The Robux button
+has not been pressed by Claude.
 
 ## Decision
 - **Done (and Wear) go back to the page you were on** ("if that's the chest menu it should take you there"): the chests, on
@@ -21,6 +22,7 @@ his upload go**: not for publishing yet.
 - Back on a buy page opened from a Shop card returns to the Shop. Closing Roblox's window without buying gives the
   button back instead of "Waiting for the purchase".
 - The buy buttons ignore the first 0.4 s, and on phones the two prices' tap areas meet without overlapping.
+- On a phone the prize sheet is a fifth bigger and its smallest words go from about 9 to 13 points.
 - Only chests opened from a chest page offer it (not the welcome chest, gifts, missions or the Free chest).
 
 ## Code

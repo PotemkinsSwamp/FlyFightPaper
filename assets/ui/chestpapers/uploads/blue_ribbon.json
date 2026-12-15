@@ -1,0 +1,24 @@
+{
+  "path": "operations/a2bec6ff-1315-4463-b467-ede392160664",
+  "operationId": "a2bec6ff-1315-4463-b467-ede392160664",
+  "done": true,
+  "response": {
+    "path": "assets/119650626899164",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-15T21:16:05.399Z",
+    "assetId": "119650626899164",
+    "displayName": "FlyFightPaper chest papers blue ribbon",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

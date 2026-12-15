@@ -1,0 +1,24 @@
+{
+  "path": "operations/324d0033-8dc5-470d-be17-78fd949d1afc",
+  "operationId": "324d0033-8dc5-470d-be17-78fd949d1afc",
+  "done": true,
+  "response": {
+    "path": "assets/74908161078705",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-15T21:15:59.003Z",
+    "assetId": "74908161078705",
+    "displayName": "FlyFightPaper chest papers paper",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}
