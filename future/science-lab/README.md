@@ -26,6 +26,16 @@ The combined Studio trial keeps both rooms loaded. MapRotation moves heavy scene
 
 In the local three-map trial press Play and use Maps beside Dev. MapShortcuts.luau shows the active room and the two destinations. In an active Studio match, a developer's selection goes straight to the same transition as the lobby. It keeps the mode, closes the old round without a final reward and starts a fresh one at the destination. The current room, unknown names and requests during a trip do nothing. Regular round endings still use the winners and vote.
 
+## Desk intermission
+
+Use Maps > Test vote during an active Studio match for the [desk ballot](../../docs/decisions/2026-12-15-desk-ballot.md). It ends the test match without a final reward and opens the ordinary ballot directly. To see the return under the winners and the report card, use the usual Dev end-match control instead. The map shortcuts still bypass both winners and voting.
+
+DeskRounds.luau returns pilots to their assigned desks ten seconds into the ceremony. The server blocks early flight, paid refolds and replacement during voting. The original match service controls eligibility, totals, ties and the winning mode. Each card names the room paired with that mode. Voting lasts 20 seconds. The three-second winning banner precedes any room change. On a repeat map the round starts immediately after the banner.
+
+DeskBallot.luau animates the illustrated line. Click, tap or use 1, 2 or 3. The cards retract after voting. Hide, Vote now and Change vote leave the timer running. The larger phone arrangement temporarily clears the side columns. Ready queues the usual launch once the next round and camera are ready. Cancel or opening another menu clears it. A pilot who does nothing stays at the desk.
+
+The `--three` build of rotation.py applies desk_vote.py only to this local trial. Run `./future/science-lab/ballot_cache.ps1` with Studio open before the first Play and after Studio updates. It copies DeskBallot.png into the existing vault texture folder. The Studio sheet is sampled at 1024 pixels wide. Release would require approved Roblox art and a fresh size check. DeskChecks.luau checks parked planes, the slate, art and label fit on server and client during a full vote. See [play notes](../../docs/playtests/2026-12-15-desk-ballot.md).
+
 Run RoomChecks.luau on the server before joining. After desks load, run the function in RotationChecks.luau on both sides with Lab, Town or Snow as the expected room. These checks assume a full roster. The trial includes both layouts in memory, so measure on a phone before release.
 
 ## Two-room rehearsal

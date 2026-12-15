@@ -12,7 +12,7 @@ return function(gui,corner,list,button)
 	local pane=Instance.new("Frame")
 	pane.Name="Destinations"
 	pane.AnchorPoint=Vector2.one
-	pane.Size=UDim2.fromOffset(244,164)
+	pane.Size=UDim2.fromOffset(244,216)
 	pane.Position=UDim2.new(1,-6,1,-55)
 	pane.BackgroundColor3=Color3.fromRGB(36,28,26)
 	pane.Visible=false
@@ -43,6 +43,15 @@ return function(gui,corner,list,button)
 			root.RoundAction:FireServer("devTravel",id)
 		end)
 	end
+	local ballotTest=button(pane,"Test vote",Color3.fromRGB(36,106,78))
+	ballotTest.Name="TestVote"
+	ballotTest.Position=UDim2.fromOffset(6,162)
+	ballotTest.Size=UDim2.fromOffset(232,48)
+	ballotTest.Activated:Connect(function()
+		if not toggle.Visible then return end
+		pane.Visible=false
+		root.RoundAction:FireServer("devBallot")
+	end)
 	toggle.Activated:Connect(function()
 		list.Visible=false
 		pane.Visible=not pane.Visible

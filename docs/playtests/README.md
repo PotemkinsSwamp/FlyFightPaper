@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-15 Vote from the desk](2026-12-15-desk-ballot.md)
 - [2026-12-15 Vent blizzard, thaw and courtyard continuity](2026-12-15-weather-shift.md)
 - [2026-12-15 Window flights and Maps shortcuts](2026-12-15-window-flight.md)
 - [2026-12-15 Three maps, weather and room changes](2026-12-15-three-maps.md)
