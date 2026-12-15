@@ -2479,3 +2479,6 @@ Back to [HOME](../HOME.md)
   one that "nobody sees".
 - **Never hide a build's own message** (2026-12-15): a failed build left the old program in place, and the next measurement was of that one. Print the last lines of every build.
 - **For a fault that comes and goes, make it happen on demand first** (2026-12-15), then print each step of the hand-over. My first repair was a guess about the graphics card; six runs showed it was wrong.
+- **Never give a second thing in one function the same name** (2026-12-15): in `MenuBoard` a number and, later, a function were both called `waiting`. The menu's refresh then wrote the number over the
+  function: the free chest no longer opened by itself and the chest stopped hopping, for three days, with only a red line in the log. Luau gives no warning. After adding a button's action, tap it in Play
+  a few seconds after the menu appeared, not at once: the fault came only after the first refresh.

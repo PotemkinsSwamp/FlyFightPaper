@@ -140,16 +140,16 @@ function Board.new(playerGui, actions)
 	local asked, paperStock = nil, 0 -- (asked: the Paper chests in stock at the tap)
 	local joinStrip
 	-- While it waits the strip says so (Alan's list 2026-12-12, "greyed buttons say why": taps did nothing, wordlessly).
-	local function waiting(on) joinStrip.Label.Text = on and "Checking..." or "Join our group" end
+	local function checking(on) joinStrip.Label.Text = on and "Checking..." or "Join our group" end
 	local function join()
 		if asked then return end
 		local before = paperStock
 		-- (the dev test skips Roblox's join box: Studio can't join, and its box hides from screenshots while it waits)
 		local dev = isStudio and workspace:GetAttribute("DevFreeChest")
 		if dev or InviteFriends.joinGroup() then
-			asked = before;waiting(true)
+			asked = before;checking(true)
 			if dev then Root.RoundAction:FireServer("groupJoined", true) end -- (what the join box's yes sends; true: Studio's again)
-			task.delay(20, function() if asked == before then asked = nil;waiting(false) end end)
+			task.delay(20, function() if asked == before then asked = nil;checking(false) end end)
 		end
 	end
 	local catch = Instance.new("TextButton") -- (taps on the chest, the rays and the plate)
@@ -328,7 +328,7 @@ function Board.new(playerGui, actions)
 		local stock = profile and profile.chests and profile.chests.stock or {}
 		paperStock = stock.paper or 0
 		if asked and paperStock > asked then -- the group's chest came: open it as a trail (ProfileView shows the prize)
-			asked = nil;waiting(false)
+			asked = nil;checking(false)
 			if isStudio then workspace:SetAttribute("DevFreeChest", nil) end
 			Root.RoundAction:FireServer("openChest", { chest = "trail_paper", opened = profile.chests.opened, source = "earned" })
 		end
