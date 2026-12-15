@@ -1,7 +1,7 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked (2026-12-14)
-- [Snow Day](../future/snow-day/README.md) now has [breakable hanging ice](../docs/playtests/2026-12-14-ice-contact.md), frostbite and a [heater map](../future/snow-day/heater-map.html). Blizzards, transitions and Update 1 inclusion remain open.
+- [Snow Day](../future/snow-day/README.md) now has [two blizzards](../docs/playtests/2026-12-14-snow-blizzard.md), breakable ice, frostbite and a [heater map](../future/snow-day/heater-map.html). Transitions and Update 1 inclusion remain open.
 - The [winners camera](../docs/playtests/2026-12-14-lab-lanes.md#camera-motion) centers first place and follows Magician. The taller stress test kept all three visible.
 - [Flight lanes and winners](../docs/playtests/2026-12-14-lab-lanes.md) are in the local rehearsal. All 20 boosts are in openings. The greenhouse and radio use school supplies. The control rings are above the fog.
 - The [worktop and cover decision](../docs/decisions/2026-12-14-lab-worktop.md) replaces the temporary podium and cart location. The local build includes the latest phone changes.
@@ -10,6 +10,7 @@
 - No beta changes. Both individual room files remain available. Check real multi-client performance and memory before integration.
 
 ## Waiting on Alan
+- Fly through both storms. Can you see the next opening, heater glow and falling ice soon enough to react?
 - Fly the block arch, hoops and bell tower. Check the time to dodge, the amount of ice and the effect of a hit.
 - Try [cold flight](../docs/playtests/2026-12-14-snow-warmth.md). Fly clear of the heaters for a minute, skim the edge of a glowing column, then cross its center. Judge the speed loss and how easy the heaters are to find.
 - Try an overhead run, the four craft bridges and the longer powder cover. Check the three book stacks and the framing of the winners.

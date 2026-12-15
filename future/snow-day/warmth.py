@@ -24,7 +24,7 @@ def install(doc,client,add,name):
             field.text=field.text.replace(a,b)
     trial=unique('Folder','Trial')
     heater(trial)
-    for key in ['Frost','FrostBars','WarmAir','Icefall','IceDisplay']:
+    for key in ['Frost','FrostBars','WarmAir','Icefall','IceDisplay','Blizzard','BlowingSnow']:
         node = add(trial,'ModuleScript',key)
         ET.SubElement(node.find('Properties'),'ProtectedString',name='Source').text=(HERE/(key+'.luau')).read_text('utf8')
     server='local Root=RS:WaitForChild("FlyFightPaper")'
@@ -56,6 +56,38 @@ end"""),kind='Script')
     patch('FlightHUD',
           (bars,bars+'\n\tlocal snowBars = require(Root.Trial.FrostBars)(left, {healthRow, liftRow, boostRow}, PaperUI, UIArt)'),
           (update,update+'\n\t\tsnowBars(plane, Touch.active(), boostMax > 0)'))
+    # The chalk cloud and the storm share one fog writer. Existing ScreenFit
+    # placement keeps the countdown out of the score and objective slots.
+    fog_old="""local function fog(on)
+		if atmosphere then atmosphere.Parent = if on then nil else Lighting end
+		Lighting.FogColor = if on then CHALK else clearFog.color
+		Lighting.FogStart = if on then 40 else clearFog.start
+		Lighting.FogEnd = if on then 380 else clearFog.finish
+	end"""
+    patch('ChalkCloud',
+          ('local ChalkCloud = {}','local Blizzard = require(Root.Trial.Blizzard)\nlocal ChalkCloud = {}'),
+          (fog_old,'local fog = Blizzard.visibility(Lighting,atmosphere,clearFog,CHALK)'),
+          ('if cloudy or tagsHidden then','local power = Blizzard.current()\n\t\tif cloudy or power > 0 or tagsHidden then'),
+          ('not (cloudy and ChalkCloud.blocks(', 'not ((cloudy or power > 0) and ChalkCloud.blocks('),
+          ('tagsHidden = cloudy','tagsHidden = cloudy or power > 0'),
+          ('if within == inside then return end','fog(within,power)\n\t\tif within == inside then return end'),
+          ('\n\t\tfog(inside)\n','\n'),
+          ('return Rules.chalkBlocks(eraser,','return Blizzard.obscured(from,to) or Rules.chalkBlocks(eraser,'))
+    patch('FlightHUD',
+          ('local update, noteAt = 0, 0','local update, noteAt, previousNote = 0, 0, ""\n\tlocal Blizzard = require(Root.Trial.Blizzard)'),
+          ('if not gui.Enabled then return end\n\t\t-- Outline other planes',"""local snowNews = Blizzard.notice()
+		if inHangar and not watching and snowNews then
+			status.Words.Text, status.ImageColor3 = snowNews, Color3.fromRGB(156,222,255)
+			status.Visible = true
+		end
+		if not gui.Enabled then return end
+		-- Outline other planes"""),
+          ('if message ~= status.Words.Text then status.Words.Text, noteAt = message, os.clock() end',"""if message ~= previousNote then previousNote, noteAt = message, os.clock() end
+		local showSnow = snowNews and (message == "" or os.clock()-noteAt > 1.5)
+		status.Words.Text = if showSnow then snowNews else message
+		status.ImageColor3 = if showSnow then Color3.fromRGB(156,222,255) else Color3.fromRGB(255,215,80)"""),
+          ('status.Visible = message ~= "" and (state ~= "FLYING" or os.clock() - noteAt < 4) and not lesson',
+           'status.Visible = (showSnow == true or (message ~= "" and (state ~= "FLYING" or os.clock() - noteAt < 4))) and not lesson'))
     script = add(client,'LocalScript','SnowHeaters')
     ET.SubElement(script.find('Properties'),'ProtectedString',name='Source').text = (
         'if game:GetService("RunService"):IsStudio() and game.PlaceId == 0 then\n'

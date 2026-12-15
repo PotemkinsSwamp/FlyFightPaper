@@ -50,12 +50,20 @@ warmth.py builds a shared heater model and adds the round clock, flight speed an
 - All hanging ice can fall. Natural releases begin after seven seconds, then one every six to ten seconds across the room. The ice shakes, sheds chips and turns amber to red over 2.1 seconds. A confirmed impact on the ice starts a shorter 0.85 second warning. Nearby clusters can react independently during the same cooldown. The normal schedule still spaces out drops per lane.
 - Contact with hanging ice breaks it. The server checks the aircraft's shapes and motion between frames. A falling cluster checks moving plane centers with a margin. Both cost 25% of starting health. A brief shared grace prevents an immediate second charge. No individual fold credit yet. The cluster disappears for twelve seconds and grows over seven. Warm zones melt falling ice.
 
+### Blizzard trial
+
+The two storms begin with 6:20 and 3:00 left in an eight-minute match. A pinned blue countdown starts eight seconds before each. Snow builds for seven seconds, gusts for 34 and fades over nine. The second wind crosses the room the other way. These are trial times.
+
+Blizzard.luau reads SnowRound so a late join sees the current phase. BlowingSnow.luau emits three layers in world space and reduces the particle count at low quality. SnowStudy.luau starts the effect. warmth.py connects it to the local copy's flight news slot and the same visibility calculation used by the chalk cloud. Chalk takes priority while inside, then the storm resumes if still active. Snow hides distant pilot labels and outlines. Objective direction, heaters, icing, steering and health rules stay as before.
+
+Run Blizzard.spec.luau in local Studio for timing and restoration checks. See [Play results](../../docs/playtests/2026-12-14-snow-blizzard.md).
+
 ### Remaining ice and visibility work
 
 - Check coverage beyond the marked routes. Tune the delay and damage after a human flight. Add a stronger crack and positional sound if warnings are easy to miss.
 - Check moving surfaces and real wing contact during turns. The landing surface is measured at setup.
 - Check the short delay on the bell ledge so the lead plane can clear it. Vary following distance and speed. Reward an intentional fold once, respect team rules, and leave natural drops uncredited. No random drops aimed at pilots.
-- Try two 45 to 60 second blizzards in an eight-minute match. Give a warning, keep the closest route legible and suppress long-range tags through heavy snow. Preserve objective direction. Avoid piling a storm, heater blackout and dense drops onto the same route. Restore visibility before podiums.
+- Check fairness with other players and bots in the [blizzard trial](#blizzard-trial). Tune after a manual flight.
 - Try a human pursuing a bot, then reverse roles. Test cold recovery near a heater swap, repeat entry, warm-zone boundaries, slow phones, high latency, joining mid-storm, back-to-back votes and a map change during a drop. Bots use the same cold rules and warnings.
 
 ## Students
