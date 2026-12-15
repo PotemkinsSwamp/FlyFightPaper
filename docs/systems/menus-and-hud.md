@@ -269,8 +269,11 @@ The nose dot turns yellow (and the ring fills faintly) when the shots land only 
 his phone it "doesn't work at all" ([playtest](../playtests/2026-12-14-aim-guide-real-thumb-and-strong-bots.md)). Now,
 while a thumb is on the stick (`Touch.steering`), the guide flies the plane's nose with a weapon's marker and onto it,
 the aim circle turning with it (`AimHelp.guide`, `marker`, `trying`, `pull`; `FlightController`): the orange ring
-(`leadPoint`) by default, the secondary's blue diamond (`leadPoint2`, set by `FlightHUD` when there are two weapon types)
-once the nose is `touch_guide_switch_deg` 2 nearer it, and back the same way. **Follow:** the nose turns with
+(`leadPoint`), or the secondary's blue diamond (`leadPoint2`, set by `FlightHUD` when there are two weapon types) while
+the 2 button is held (`Touch.second`; Studio `DevSecond`). Until 2026-12-14 it took the diamond once the nose was 2
+degrees nearer it: with a slow main gun (thumbtack) the faster gun's diamond sits between the plane and the ring, so
+the nose passed over it on the way and the guide held it there ("stops working altogether", Alan's phone; a hard thumb
+on the ring fell from 93% to about 50% in a chase sim). **Follow:** the nose turns with
 `touch_guide_follow` 1 (all) of the marker's own move across the view each frame (a jump over 5 degrees, a new plane or
 marker, is not followed). **Pull:** `touch_guide_pull_per_s` 16 x the gap a second, at most `touch_guide_pull_max_deg_s`
 100; none past `touch_guide_cone_deg` 25 or 800 studs; eased in over 0.3 s. **Trying:** only a push pointing away
@@ -299,6 +302,10 @@ ring is red or yellow (the shots land), on by default, with an Auto-fire switch 
 Mouse players are unchanged.
 The orange ring follows the enemy whose ring (its lead) is nearest the aim circle, not the nearest plane, and keeps it
 until another's ring is 3 degrees nearer (Alan 2026-10-19, [decision](../decisions/2026-10-19-range-row-picker-and-aim-pick.md)).
+Phones only (Alan 2026-12-14: in a group "it just jumps back and forth"): the plane being chased keeps the ring while
+its ring is within the aim guide's reach (25 degrees of the aim), until the aim circle sits on another plane's ring
+(within the touch shot help's full bend, 3 degrees). PC keeps the nearest-ring pick and no aim guide of any kind
+(Alan, same day), only the 3-degree shot bend.
 The ring guesses a plane's path from its speed and turn; practice targets (the Range, Combat School drills) publish
 their set path (`DrillPath`, `TrainingCourse.pathOf`), so their ring is exact (2026-10-20: the guess hit 0% with a
 pencil on Veteran long range), and their card on screen and the server's hit check use that same path at the same

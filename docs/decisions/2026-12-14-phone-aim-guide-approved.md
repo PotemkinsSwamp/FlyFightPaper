@@ -50,6 +50,13 @@
   second); reach 25 degrees; only pushing away stops it (straight at it or sideways count fully, a thumb at rest too);
   breaking off needs a hard push away held a quarter second, then off half a second; never faster than the plane
   turns; the blue diamond as before.
+- **Which marker, with two weapon types (Alan 2026-12-14, after "two weapons break it"):** the orange ring always,
+  the blue diamond only while the 2 button is held. Choosing by where the nose was grabbed the diamond on the way to the
+  ring when a slow main gun (thumbtack) put the faster gun's diamond in between. Not taken: orange only (the diamond
+  never guided); keeping "steer to it" with a quarter-second wait (fixed good thumbs, not clumsy ones, in the sim).
+- **A group of planes (Alan 2026-12-14, "yes, phones only"):** the chased plane keeps the ring until the aim circle sits
+  on another plane's ring or it leaves the guide's reach. **PC gets no aim guiding** (Alan: "PC players should not have
+  any aim guiding"); it keeps only October's 3-degree shot bend (his pick, same day).
 - Not taken: a separate hidden skill score per device. Alan: real players will soon fill the rooms, so it would rarely
   matter.
 

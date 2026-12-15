@@ -342,7 +342,6 @@
     "touch_guide_follow": 1,
     "touch_guide_pull_per_s": 16,
     "touch_guide_pull_max_deg_s": 100,
-    "touch_guide_switch_deg": 2,
     "touch_guide_hold_push": 0.15,
     "touch_guide_away_cos": -0.5,
     "touch_guide_cone_deg": 25,

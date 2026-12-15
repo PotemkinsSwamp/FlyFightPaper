@@ -748,7 +748,6 @@ return JSONTypes.map({
         ["touch_guide_release_hold_s"] = 0.25,
         ["touch_guide_release_push"] = 0.75,
         ["touch_guide_release_s"] = 0.5,
-        ["touch_guide_switch_deg"] = 2,
         ["touch_gun_assist_deg"] = 6,
         ["touch_slowdown_cone_deg"] = 8,
         ["touch_slowdown_ease_in_s"] = 0.25,

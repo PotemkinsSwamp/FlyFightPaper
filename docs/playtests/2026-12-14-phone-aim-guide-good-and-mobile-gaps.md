@@ -21,6 +21,16 @@ commit `0809d72f3`, [decision](../decisions/2026-12-14-phone-aim-guide-approved.
   cost more than one.
 
 ## What changed
-Nothing yet: notes recorded for the next session ([menus and HUD](../systems/menus-and-hud.md) holds the guide).
+- **Two weapon types (fixed, waiting on his phone):** with the slow thumbtack as the main gun, the pellets' blue diamond
+  sits between the plane and the orange ring; the guide picked the diamond as the nose passed over it and held it there.
+  Now the guide flies to orange always, and to blue only while 2 is held (his pick). A scripted hard thumb in Play
+  (2026-12-14, about 10 minutes) held orange 24% with both weapon types, 25% thumbtack only, 25% pellets only; blue with
+  2 held 35%. (The old build also scored about 24% in that scripted test, so it can't show the fault; a chase sim
+  did: 93% one marker vs about 50% two.)
+- **A group of planes (built, waiting on his phone):** phones keep the chased plane's ring until the aim circle sits on
+  another's ring. PC: no aim guiding at all (his words), the 3-degree shot bend stays.
+- **Stuck plane:** not reproduced in Studio (a dev round end with a flying plane: held for the winners' moment, flying
+  again at the vote lap, still flying after the next round began). Waiting on what he saw.
+- Details: [menus and HUD](../systems/menus-and-hud.md).
 
 Back to [playtests](README.md)

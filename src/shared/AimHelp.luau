@@ -35,14 +35,6 @@ function AimHelp.guide(combat, angle, range, inside)
 	return math.clamp(inside / combat.touch_guide_ease_in_s, 0, 1)
 end
 
--- Which marker the guide pulls onto (1 the primary's orange ring, 2 the secondary's blue diamond), the nose `a1` and
--- `a2` degrees off them (`a2` nil: no secondary): it stays on the one it has until the other is clearly nearer.
-function AimHelp.marker(combat, current, a1, a2)
-	if not a2 then return 1 end
-	if current == 2 then return a1 < a2 - combat.touch_guide_switch_deg and 1 or 2 end
-	return a2 < a1 - combat.touch_guide_switch_deg and 2 or 1
-end
-
 -- Is the thumb trying (1) or not (0): `push` is how far the stick is pushed (0-1), `cos` how well it points at the marker
 -- (1 straight at it, 0 sideways, -1 away). Only pushing away stops the guide; a thumb at rest is holding on: trying.
 function AimHelp.trying(combat, push, cos)

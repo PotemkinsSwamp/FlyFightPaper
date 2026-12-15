@@ -34,9 +34,9 @@ function Controller.start(plane)
 	local wobbleAt, wobbleSide = -math.huge, 0
 	local slowSince = nil -- when the touch aim came within the slowdown cone of an enemy's lead (AimHelp)
 	-- The phone aim guide (AimHelp.guide): when the marker came in reach, until when it stays off after the thumb broke
-	-- off and since when it has been pushing hard away, which marker it flies onto (AimHelp.marker), and that marker's
-	-- direction last frame (for the follow) with the plane and marker it belonged to.
-	local guideSince, guideOffUntil, awaySince, guideMarker, markerWas, markerKey = nil, 0, nil, 1, nil, nil
+	-- off and since when it has been pushing hard away, and the marker's direction last frame (for the follow) with the
+	-- plane and marker it belonged to.
+	local guideSince, guideOffUntil, awaySince, markerWas, markerKey = nil, 0, nil, nil, nil
 	-- Brake and speed matching: the share of cruise speed flown (eased), the brake as last sent, the plane followed.
 	local share, brakeSent, match = 1, false, {}
 	local planes = workspace:WaitForChild("Planes")
@@ -137,12 +137,13 @@ function Controller.start(plane)
 			if delta.Magnitude > 0 then aimFrame = aimFrame * CFrame.Angles(-delta.Y, -delta.X, 0); lastSteer = os.clock() end
 			-- The aim guide: phones, chasing a plane, thumb on the stick. It flies the NOSE (where shots go) with a weapon's
 			-- marker as it moves and pulls it all the way on, unless the thumb pushes away; the aim circle turns with it so
-			-- the two never fight. The orange ring by default; steer to the blue diamond (the secondary's) and it holds you
-			-- there instead (Alan 2026-12-14: "it should feel like it's kind of flying your plane a little bit").
+			-- the two never fight (Alan 2026-12-14: "it should feel like it's kind of flying your plane a little bit"). The
+			-- orange ring, or the blue diamond (the secondary's) while 2 is held: picking by where the nose is grabbed the
+			-- diamond on the way to the ring whenever it sat between them (Alan 2026-12-14, two weapon types).
 			local combat = Gameplay.combat
 			if state.leadPoint and steering and Touch.active() and Root:GetAttribute("AimGuide") ~= false and not plane:GetAttribute("Pinned") then
-				local function off(point) return math.deg(math.acos(math.clamp(heading:Dot((point - body.Position).Unit), -1, 1))) end
-				guideMarker = AimHelp.marker(combat, guideMarker, off(state.leadPoint), state.leadPoint2 and off(state.leadPoint2))
+				local second = Touch.second or RunService:IsStudio() and Root:GetAttribute("DevSecond") == true -- (Studio: Claude's checks)
+				local guideMarker = second and state.leadPoint2 and 2 or 1
 				local point = guideMarker == 2 and state.leadPoint2 or state.leadPoint
 				local range = (point - body.Position).Magnitude
 				local ring = (point - body.Position).Unit

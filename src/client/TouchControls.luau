@@ -17,7 +17,8 @@ local HttpService = game:GetService("HttpService")
 local UI = require(Root.Shared.UIAssets)
 local Art = require(Root.Shared.UIAssets).touch -- peel stickers (Alan 2026-10-28, ui-concepts/touch-buttons-c.png)
 
-local Touch = { stick = Vector2.zero, boost = false, brake = false, onFire = nil } -- onFire(which, down): CombatController's triggers
+-- onFire(which, down): CombatController's triggers; second: the 2 button is held (the aim guide flies onto its diamond)
+local Touch = { stick = Vector2.zero, boost = false, brake = false, second = false, onFire = nil }
 -- The HUD's crayon colours (the weapon rows' cells): each button fills with its own weapon's state.
 local CRAYON = { green = Color3.fromRGB(110, 200, 95), red = Color3.fromRGB(230, 75, 60), orange = Color3.fromRGB(245, 155, 50),
 	blue = Color3.fromRGB(85, 150, 235) }
@@ -114,7 +115,7 @@ function Touch.start(getPlane)
 	end
 	-- onShot(): a FIRE or 2 press (RangeBoard: what the crosshair is on).
 	local fire = holdButton("Fire", "FIRE", CRAYON.green, function(down) if Touch.onFire then Touch.onFire(1, down) end; if down and Touch.onShot then Touch.onShot() end end)
-	local fire2 = holdButton("Fire2", "2", CRAYON.green, function(down) if Touch.onFire then Touch.onFire(2, down) end; if down and Touch.onShot then Touch.onShot() end end)
+	local fire2 = holdButton("Fire2", "2", CRAYON.green, function(down) Touch.second = down; if Touch.onFire then Touch.onFire(2, down) end; if down and Touch.onShot then Touch.onShot() end end)
 	local boost = holdButton("Boost", "BOOST", CRAYON.blue, function(down) Touch.boost = down end)
 	-- The brake (Alan 2026-10-29), always there, Speed match or not (FlightController).
 	local brake = holdButton("Brake", "BRAKE", CRAYON.orange, function(down) Touch.brake = down end)
