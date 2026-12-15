@@ -44,7 +44,7 @@ system. Scott Buckley claims a video that leaves out his credit.
 
 ---
 
-# 1. OUTNUMBERED (47 seconds)
+# 1. OUTNUMBERED (48 seconds)
 
 **In one sentence:** four planes hunt one; it loses them in a cloud of chalk, comes out above them, and takes them
 apart one at a time, each in a different way.
