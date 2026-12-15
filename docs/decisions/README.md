@@ -27,6 +27,7 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - [2026-12-14 Marketing clips: redo all as directed cinematic shorts](2026-12-14-clips-redo-directed-shorts.md)
 - [2026-12-14 Overnight clip run: references, sound, order and skin versions](2026-12-14-overnight-clip-run.md)
 - [2026-12-14 Marketing clips: stay with the main plane, prepared scene changes, two new clips (chase redo, team deathmatch)](2026-12-14-clips-follow-the-plane-two-new-clips.md)
+- [2026-12-15 Clips: a 45-second one, scripts first, a fresh ending every time](2026-12-15-clips-scripts-first-fresh-endings.md)
 - [2026-12-15 Marketing clips: rough drafts first, the plane rears up into a designed end card (school-supply arsenal emblem)](2026-12-15-clip-ending-and-end-card.md)
 - [2026-12-14 Marketing money for the beta launch: small, about $200](2026-12-14-marketing-budget-small.md)
 - [2026-12-14 Phone check two: tiny desk names, overlap, Settings, and two fixes before the beta](2026-12-14-phone-check-two-and-before-beta-fixes.md)

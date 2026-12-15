@@ -432,7 +432,7 @@ Alan (2026-12-15): a finished clip "needs an edit pass ... exciting, cool, actio
 ... that whole cinematic pass". A first quick pass (music laid under the finished clip, the same zoom-shake-flash on
 every kill, a colour split, a speed-up) he refused: "you kind of just threw some things at a wall". What the research
 says works and why: [edit craft research](../research/EDIT-CRAFT-RESEARCH-2026-12-15.md).
-**Status: the whole Team fight clip is built and sent 2026-12-15, tall and landscape, 15.3 s (`clips\keep\team-fight-edit.mp4`, `-wide.mp4`, `-phone.mp4`); Alan: "Yes, keep it", then "now we need to take what we learned and make more".** The refused first draft's script is gone.
+**Status: the whole Team fight clip is built and sent 2026-12-15, tall and landscape, 15.3 s (`clips\keep\team-fight-edit.mp4`, `-wide.mp4`, `-phone.mp4`); Alan: "Yes, keep it".** Next clips: [scripts](../plan/CLIP-SCRIPTS.md), waiting for his edits; the order of work and the rules in short are the `clip-craft` skill. The refused first draft's script is gone.
 
 The rules the pass follows (each from the research page):
 - **The song leads.** Its section is chosen and its beats measured first; every kill lands on a beat, the biggest
