@@ -62,6 +62,10 @@ return function(expected)
         assert(not gui.Enabled and not gui:FindFirstChild("Window flight"))
         assert(not workspace.CurrentCamera:FindFirstChild("ClassroomFlyover"))
         assert(not workspace.CurrentCamera:FindFirstChild("Passing wind"))
+        assert(not workspace.CurrentCamera:FindFirstChild("Weather change"))
+        assert(not workspace.CurrentCamera:FindFirstChild("Winter light"))
+        assert(game.Lighting:FindFirstChildWhichIsA("Sky"))
+        assert(math.abs(game.Lighting.ClockTime-12.7)<.01 and math.abs(game.Lighting.GeographicLatitude-15)<.01)
     end
     return expected.." passed"
 end

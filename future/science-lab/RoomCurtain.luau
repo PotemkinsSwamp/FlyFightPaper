@@ -1,5 +1,4 @@
--- The lobby has already picked a destination. Cover the last part of the
--- countdown and the workspace swap, then reveal the new desk once it exists.
+-- One camera clock per trip. Only the server changes maps.
 local Players=game:GetService("Players")
 local Run=game:GetService("RunService")
 local player=Players.LocalPlayer
@@ -16,29 +15,6 @@ end
 local function active()
     return workspace:GetAttribute("ActiveRoom") or workspace:GetAttribute("ActiveMap")
 end
-local function view(room,t)
-    if room=="Lab" then
-        return CFrame.lookAt(Vector3.new(235-70*t,503-46*t,-1160+437*t),Vector3.new(0,352,0))
-    end
-    return CFrame.lookAt(Vector3.new(-721+218*t,419-40*t,388-81*t),Vector3.new(0,157,0))
-end
-local function frost(parent)
-    local sign=player.PlayerGui:FindFirstChild("Blizzard notice")
-    local original=sign and sign:FindFirstChild("Snowflake",true)
-    local flakes={}
-    if original then
-        for i=1,32 do
-            local flake=original:Clone()
-            flake.Name="Window frost"
-            flake.AnchorPoint=Vector2.new(.5,.5)
-            flake.ZIndex=3
-            flake.Parent=parent
-            flakes[i]=flake
-        end
-    end
-    return flakes
-end
-
 return function()
     local gui=Instance.new("ScreenGui")
     gui.Name="Change classrooms"
@@ -68,9 +44,20 @@ return function()
     local tape=UI.image(note,"Tape",Art.ingame.tapeLabel,234,-14,356,66,3)
     tape.ImageTransparency=.16
     local trip
+    local function winterWeight(w)
+        local tint=game.Lighting:FindFirstChild("SnowDayLight")
+        if not tint then return end
+        tint.TintColor=Color3.new(1,1,1):Lerp(Color3.fromRGB(190,218,255),w)
+        tint.Brightness=.047*w
+        tint.Saturation=-.1*w
+        tint.Enabled=w>0
+    end
     local function clear()
         if trip.restore then trip.restore() end
-        for _,flake in trip.flakes do flake:Destroy() end
+        for effect,on in trip.weather do
+            if effect.Parent then effect.Enabled=on end
+        end
+        winterWeight(if active()=="Snow" then 1 else 0)
         gui.Enabled=false
         root:SetAttribute("RoomTrip",nil)
         trip=nil
@@ -81,16 +68,20 @@ return function()
             local from=active()
             local travel=from=="Lab" or s.nextRoom=="Lab"
             local simple=still.ReducedMotionEnabled or not script.Parent:FindFirstChild("Courtyard")
-            local j={since=os.clock(),to=s.nextRoom,from=from,travel=travel,simple=simple,flakes={}}
+            local j={since=os.clock(),to=s.nextRoom,from=from,travel=travel,simple=simple,clock=0}
             trip=j
+            j.weather={}
+            for _,key in {"Eruption sky","Cold mist","ChalkWash"} do
+                local effect=game.Lighting:FindFirstChild(key)
+                if effect then j.weather[effect]=effect.Enabled effect.Enabled=false end
+            end
             root:SetAttribute("RoomTrip",true)
             title.Text=names[j.to]
             mode.Text=modes[root:GetAttribute("DevMode") or s.nextMode]
             if not simple then
-                if travel then
-                    local ok,step,restore=pcall(require(script.Parent.Courtyard),from=="Lab")
-                    if ok then j.step,j.restore=step,restore else j.simple=true warn(step) end
-                else j.flakes=frost(gui) end
+                local motion=if travel then script.Parent.Courtyard else script.Parent.WeatherTrip
+                local ok,step,restore=pcall(require(motion),if travel then from=="Lab" else j.to=="Snow")
+                if ok then j.step,j.restore=step,restore else j.simple=true warn(step) end
             end
         elseif trip and s.phase=="ACTIVE" and trip.to==active() then
             local pilot=workspace.Planes:FindFirstChild(tostring(player.UserId))
@@ -104,58 +95,52 @@ return function()
             end
         end
     end)
-    -- Override only the final rendered pose. The ordinary camera keeps
-    -- following the pilot underneath and owns the very next frame.
-    Run:BindToRenderStep("ClassroomTrip",Enum.RenderPriority.Last.Value+4,function()
+    Run:BindToRenderStep("ClassroomTrip",Enum.RenderPriority.Last.Value+4,function(dt)
         local j=trip
         if not j then return end
         local now=os.clock()
-        local age=now-j.since
-        local arrival=if j.ready then now-j.ready else 0
-        if age>10 or not player:GetAttribute("InMatch") or arrival>(if j.step then 2.18 else 1.06) or root:GetAttribute("Cutscene") and j.ready then clear() return end
+        local travel=j.travel and not j.simple
+        local dtView=math.min(dt,.085)
+        if travel then
+            local slow=if j.ready then 1 else 1-.91*ease((j.clock-3.15)/.83)
+            j.clock+=dtView*slow
+        else
+            j.clock=math.min(now-j.since,3)
+        end
+        if j.ready then j.after=(j.after or 0)+dtView end
+        local t=j.clock
+        local a=j.after or 0
+        if now-j.since>12 or not player:GetAttribute("InMatch") or
+            (if travel then t>5.54 else a>(if j.simple then .44 else 1.85)) or
+            root:GetAttribute("Cutscene") and j.ready then clear() return end
         gui.Enabled=true
-        local cam=workspace.CurrentCamera
-        local h=shade.AbsoluteSize.Y
-        local w=shade.AbsoluteSize.X
-        local factor=math.min(.75,math.max(.34,h/1750),w/970)
-        local show=ease(age/.24)*(1-ease(arrival/.45))
+        local factor=math.min(.75,math.max(.34,shade.AbsoluteSize.Y/1750),shade.AbsoluteSize.X/970)
+        local show=ease(t/.24)*(1-ease(if j.simple then a/.42 else (t-1.14)/.33))
         scale.Scale=factor*math.max(.001,show)
         note.Position=if j.simple then UDim2.fromScale(.5,.5) else UDim2.new(.5,0,0,191*factor+4)
-        note.Visible=show>.01 and (not j.step or age<1.45)
-        if j.step then scale.Scale*=math.max(.001,1-ease((age-1.20)/.25)) end
+        note.Visible=show>.01 and (j.simple or travel)
         if j.simple then
             shade.BackgroundTransparency=1-show
-            wash.Transparency=NumberSequence.new(0)
             return
         end
-        if j.travel then
-            local ok,problem=pcall(j.step,age,j.ready~=nil,arrival)
-            if not ok then warn(problem) clear() return end
-            -- The matched full-size playground stays in view during the swap.
-            shade.BackgroundTransparency=1
-            wash.Transparency=NumberSequence.new(0)
-        else
-            local cover=ease((age-1.02)/1.65)
-            local reveal=ease(arrival/.63)
-            local amount=cover*(1-reveal)
-            local toward=if j.to=="Snow" then 1 else -1
-            wash.Rotation=if toward==1 then 14 else 194
-            wash.Offset=Vector2.new(toward*(amount-.5)*2,0)
-            wash.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),
-                NumberSequenceKeypoint.new(.35,0),NumberSequenceKeypoint.new(.66,1),NumberSequenceKeypoint.new(1,1)})
-            shade.BackgroundTransparency=if amount>=.99 then 0 else 1-math.min(1,amount*5)
-            for i,p in j.flakes do
-                local x=(i*.618)%1
-                local size=h*(.12+.22*((i*7)%13)/13)*ease((amount-x*.76)*4)
-                p.Size=UDim2.fromOffset(size,size)
-                p.Rotation=i*41+8*age
-                p.Position=UDim2.fromScale(if toward==1 then x else 1-x,(i*.383+i*i*.171)%1)
-                p.ImageTransparency=.67
-            end
-            if cam then
-                local blend=ease(age/.52)*(1-ease((arrival-.52)/.54))
-                cam.CFrame=cam.CFrame:Lerp(view("Town",math.min(.74,age*.26)+arrival*.23),blend)
-            end
+        shade.BackgroundTransparency=1
+        local cold=0
+        if j.from=="Snow" then cold=1-ease((t-.21)/(if travel then 1.02 else 1.78)) end
+        if j.to=="Snow" then cold=if travel then ease((t-4.18)/1.11) else ease(a/1.32) end
+        winterWeight(cold)
+        local cam=workspace.CurrentCamera
+        if not cam then return end
+        local rest,fov=cam.CFrame,cam.FieldOfView
+        local ok,problem=pcall(j.step,t+a*(if travel then 0 else 1),j.ready~=nil,a,dtView)
+        if not ok then warn(problem) clear() return end
+        local blend=if travel then ease((t-5.12)/.42) else ease((a-1.28)/.57)
+        if blend>0 then
+            -- Travel above the roofs on the return to the pilot.
+            local ceiling=if j.to=="Lab" then 850 else 539
+            local height=math.clamp(ceiling-math.max(cam.CFrame.Y,rest.Y),0,
+                math.min(213,(cam.CFrame.Position-rest.Position).Magnitude*.24))
+            cam.CFrame=cam.CFrame:Lerp(rest,blend)+Vector3.yAxis*(height*4*blend*(1-blend))
+            cam.FieldOfView+=blend*(fov-cam.FieldOfView)
         end
     end)
 end

@@ -1,7 +1,7 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked (2026-12-15)
-- [Maps beside Dev](../docs/playtests/2026-12-15-window-flight.md) jumps straight into a full-size flight or frost change in ThreeMaps-FlightTest. It keeps the mode and restarts the round.
+- [Maps beside Dev](../docs/playtests/2026-12-15-weather-shift.md) tests the vent blizzard, city thaw and lab flight in the same ThreeMaps-FlightTest. The bank still has a short Studio hitch.
 - The [combined rehearsal](../future/science-lab/README.md#three-map-rehearsal) is in ThreeMaps-FlightTest. All three maps appear on the vote. Watch the lab students as the volcano rumbles. See the [12-plane checks](../docs/playtests/2026-12-15-three-maps.md).
 - [Snow Day](../docs/playtests/2026-12-15-overarm.md) now has slower one-handed throws across longer sightlines and seated cold reactions. The two-handed close swat stays dangerous. Trial only.
 - [Tape roll clearance](../docs/playtests/2026-12-14-tape-roll.md) is corrected in Snow Day only. Verify the rebuilt tower separately before moving the fix to other maps.
@@ -14,7 +14,7 @@
 - No beta changes. Both individual room files remain available. Check real multi-client performance and memory before integration.
 
 ## Waiting on Alan
-- In ThreeMaps-FlightTest use Maps beside Dev during play. Try the new full-size window flight in both directions, then compare the frost and thaw.
+- In ThreeMaps-FlightTest choose Maps beside Dev. Compare the blizzard and melt over the bell tower, then watch the playground as you turn toward the lab.
 - Fly toward the pond from the city with a clear view above the roofs. Bank after the throw. Check the seated shivers and hand rubbing as you pass the desks.
 - Fly the tape roll from both sides. Check the walls when banking through the boost.
 - Try the faster icing during a blizzard, then cross a glowing heater. Skim one side of a snow-covered desk and compare the clear center.

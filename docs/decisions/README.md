@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-15 Let the city change in place](2026-12-15-weather-shift.md)
 - [2026-12-15 A continuous flight and a direct map test](2026-12-15-flight-shortcuts.md)
 - [2026-12-15 Rehearse three maps together](2026-12-15-three-maps.md)
 - [2026-12-15 Overarm throws and cold gestures](2026-12-15-overarm.md)

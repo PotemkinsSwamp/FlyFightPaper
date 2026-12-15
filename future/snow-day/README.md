@@ -97,6 +97,6 @@ ColdDesk.luau joins the existing RoomLife fidget slot through warmth.py in the s
 1. Lift the sash and follow the paper planes through it. Keep the leader nearly fixed in frame. Nearby edges move faster than the distant school.
 2. Bank left across the yard. A close slide support or window frame briefly covers the view and hides the room swap. Let the next room's sound come in early.
 3. Enter the lab through its open window, head toward the volcano and peel away to the desk view. Reverse the geography going back. For Recess, end or start outside. Never show students moving between rooms.
-4. Between City and Snow Day keep the same landmark in view. Sweep frost across the pane or thaw it to reveal the changed room. Skip travel for a repeat map. Provide a short reduced-motion dissolve and hold only a covered frame if the destination is late. Clear hazards, camera effects and map-specific UI before the reveal.
+4. [City freezes and thaws in place](../../docs/decisions/2026-12-15-weather-shift.md). A repeat destination skips travel. Keep a short reduced-motion dissolve and clear old weather and temporary camera effects.
 
 Test all six three-map pairings and the six valid two-map allocations with all modes present. Verify votes, ties, repeated modes, late joins and safe return to the original classroom without doubled props, frost, timers or old camera ownership.

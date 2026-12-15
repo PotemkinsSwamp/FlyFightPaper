@@ -52,7 +52,8 @@ local function scenery(parent)
 	local yard=Instance.new("Model")
 	local grove=Instance.new("Model")
 	local hidden={}
-	local panes={}
+	local panes,windows,cityGlass={},{},{}
+	local centerPane
 	local function hide(p)
 		hidden[p]=p.LocalTransparencyModifier
 		p.LocalTransparencyModifier=1
@@ -74,7 +75,7 @@ local function scenery(parent)
 	for _,v in city.Schoolyard:GetDescendants() do
 		if not v:IsA("BasePart") then continue end
 		if v.Position.Z<=-2970 and v.Name~="Grass" then
-			if v.Position.X< -3020 then hide(v) end
+			hide(v) -- the full north wing is replaced by the lab
 			continue
 		end
 		if v.Position.Z<4300 and v.Position.X> -9500 then copy(v,yard) end
@@ -83,12 +84,28 @@ local function scenery(parent)
 		if v:IsA("BasePart") and v.Position.X< -1470 then copy(v,yard) end
 	end
 	for _,v in lab["North courtyard"]:GetChildren() do
-		if v:IsA("BasePart") and v.Name~="Distant lawn" then copy(v,grove) end
+		if v:IsA("BasePart") then
+			-- This lawn sits four studs above the playground. Leaving it
+			-- visible changes the mulch and sand to green in one frame.
+			if v.Name=="Distant lawn" then hide(v) else copy(v,grove) end
+		end
+	end
+	-- Continue the upper silhouette of the classroom past its windows.
+	local ducts=city:FindFirstChild("Ducts")
+	if ducts then
+		for _,v in ducts:GetChildren() do
+			if v:IsA("BasePart") and (v.Name=="DuctWall" or v.Name=="DuctRoof") and v.Position.X< -735 then
+				copy(v,yard)
+			end
+		end
 	end
 	for _,p in city:GetChildren() do
 		if p:IsA("BasePart") and p.Name:match("^Window") then
 			local replica=copy(p,yard)
-			if p.Name=="WindowGlass" then replica.Transparency=.24 end
+			if p.Name=="WindowGlass" then
+				replica.Transparency=.035
+				table.insert(cityGlass,{p,p.Transparency})
+			end
 		end
 		if p.Name=="WindowGlass" and p.Position.Z==-250 then
 			hide(p)
@@ -98,24 +115,34 @@ local function scenery(parent)
 			copy.Size=V.new(2,138,350)
 			copy.LocalTransparencyModifier=0
 			copy.Parent=parent
-			table.insert(panes,{copy,CF.new(-1398,431,-250)})
+			table.insert(panes,{copy,CF.new(-1398,431,-250),p})
 		elseif p.Name=="WindowFrame" and p.Position.Z==-250 and p.Position.Y==360 then
 			hide(p)
 			local copy=p:Clone()
 			copy.CanCollide,copy.CanTouch,copy.CanQuery=false,false,false
 			copy.LocalTransparencyModifier=0
 			copy.Parent=parent
-			table.insert(panes,{copy,p.CFrame})
+			table.insert(panes,{copy,p.CFrame,p})
 		end
 	end
 	for _,p in lab["Lab shell"]:GetChildren() do
-		if p:IsA("BasePart") and p.Position.Z< -1270 and math.abs(p.Position.X)<1480 then
+		if p:IsA("BasePart") and p.Position.Z< -1270 and math.abs(p.Position.X)<1605 then
 			local replica=copy(p,grove)
-			if p.Name=="Pane" then replica.Transparency=.26 end
+			if p.Name=="Pane" then
+				replica.Transparency=.035
+				table.insert(windows,{p,p.Transparency})
+			end
 		end
-		if p.Name=="Pane" and p.Position.X==-250 then hide(p) end
+		if p.Name=="Pane" and p.Position.X==-250 then centerPane=p hide(p) end
 	end
-	return function(isLab,lift)
+	return function(isLab,lift,d)
+		if centerPane then centerPane.LocalTransparencyModifier=ease((d-10)/1.9) end
+		for _,pair in cityGlass do
+			pair[1].Transparency=.035+(pair[2]-.035)*ease((7-d)/3.2)
+		end
+		for _,pair in windows do
+			pair[1].Transparency=.035+(pair[2]-.035)*ease((d-9)/3.1)
+		end
 		local snow=workspace:FindFirstChild("SnowDay")
 		if snow and not isLab then
 			for _,key in {"Frost1","Rime1","Veil1"} do
@@ -126,10 +153,13 @@ local function scenery(parent)
 		yard.Parent=if isLab then parent else nil
 		grove.Parent=if isLab then nil else parent
 		for _,v in panes do
-			v[1].Parent=if isLab then nil else parent
+			v[3].LocalTransparencyModifier=if d>4.1 then hidden[v[3]] else 1
+			v[1].Parent=if isLab or d>4.1 then nil else parent
 			v[1].CFrame=v[2]+V.yAxis*(lift*134)
 		end
 	end,function()
+		for _,pair in cityGlass do pair[1].Transparency=pair[2] end
+		for _,pair in windows do pair[1].Transparency=pair[2] end
 		for p,alpha in hidden do if p.Parent then p.LocalTransparencyModifier=alpha end end
 		for _,v in panes do v[1]:Destroy() end
 		yard:Destroy()
@@ -159,10 +189,11 @@ return function(reverse)
 	local cam=workspace.CurrentCamera
 	local oldFov=cam.FieldOfView
 	local lighting=game:GetService("Lighting")
+	local clock,latitude=lighting.ClockTime,lighting.GeographicLatitude
 	local roomSky=lighting:FindFirstChildWhichIsA("Sky")
 	local outside=Instance.new("Sky")
 	outside.CelestialBodiesShown=false
-	if roomSky then roomSky.Parent=nil end
+	if roomSky then roomSky.Parent=script end
 	outside.Parent=lighting
 	local side=if reverse then -1 else 1
 	local function frame(d)
@@ -171,14 +202,20 @@ return function(reverse)
 	local function update(age,arrived,arrival)
 		local isLab=workspace:GetAttribute("ActiveMap")=="Lab"
 		local transform=if isLab then bridge else CF.identity
-		local outbound=math.min(age/2.91,1)
-		local inbound=math.clamp(arrival/2.05,0,1)
-		local d=8+side*7*(if arrived then inbound else outbound-1)
-		local velocity=if arrived then 1-ease((arrival-1.45)/.6) else ease(age/.45)
+		-- One smooth time curve. Do not wait for a new epoch at the bend.
+		local t=math.min(age,5.54)
+		local d=8+side*((t-3)*(2.62+.092*(t-3)))
+		local velocity=ease(t/.45)*(1-ease((t-4.67)/.65))
 		local turn=math.exp(-((d-7.3)^2)/2)
 		local lean=side*(turn*.63-.135*math.sin(d*1.15))
-		local lift=ease((2.05-math.abs(d-3))/.95)
-		setScene(isLab,lift)
+		local lift=ease((1.12-math.abs(d-3))/.72)
+		-- The world axes reverse on the bank. Bring the sun directly
+		-- overhead there so highlights and shadows keep their direction.
+		local noon=ease((d-3.7)/2.35)*ease((12.4-d)/2.35)
+		lighting.ClockTime=clock+(12-clock)*noon
+		lighting.GeographicLatitude=latitude+(23.5-latitude)*noon
+		outside.SkyboxOrientation=V.new(0,if isLab then 180 else 0,0)
+		setScene(isLab,lift,d)
 		local bank=CF.Angles(0,0,lean)
 		local leader=transform*frame(d)
 		local eye=leader*bank*V.new(0,8.5,35+velocity*6)
@@ -187,9 +224,8 @@ return function(reverse)
 		cam.CFrame=cf
 		cam.Focus=CF.new(aim)
 		cam.FieldOfView=58+velocity*10+5*turn
-		local cut=if arrived then 1-ease(arrival/.21) else ease((age-2.65)/.28)
-		blur.Size=math.max(9*cut,13*(1-ease(age/.2)),17*ease((arrival-1.9)/.25))
-		local split=ease((arrival-1.25)/.6)
+		blur.Size=math.max(3*turn,10*(1-ease(age/.18)),14*math.exp(-((t-5.32)^2)/.012))
+		local split=ease((t-4.99)/.42)
 		for i,m in planes do
 			local flank=if i==1 then 0 elseif i==2 then -1 else 1
 			local offset=if flank==0 then 0 else .052
@@ -204,6 +240,7 @@ return function(reverse)
 		layer:Destroy()
 		blur:Destroy()
 		cam.FieldOfView=oldFov
+		lighting.ClockTime,lighting.GeographicLatitude=clock,latitude
 		outside:Destroy()
 		if roomSky then roomSky.Parent=lighting end
 	end

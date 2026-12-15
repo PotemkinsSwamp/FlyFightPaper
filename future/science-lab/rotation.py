@@ -27,6 +27,10 @@ def add(parent,label,body=None):
     ET.SubElement(p,'string',name='Name').text=label
     if body is not None: ET.SubElement(p,'ProtectedString',name='Source').text=body
     return i
+# This local Studio rehearsal keeps both rooms resident anyway. Streaming
+# caused the same interiors to transfer a second time on every flight.
+if three:
+    base.find('Item[@class="Workspace"]/Properties/bool[@name="StreamingEnabled"]').text="false"
 rep=base.find('Item[@class="ReplicatedStorage"]')
 trial=get(rep,'Trial','Folder')
 assert not any(name(i)=='MapShelf' for i in rep.findall('Item')),'Stage a fresh trial first'
@@ -216,7 +220,8 @@ if three:
   return
  end
  self.lastRound=''')
-    replace(runtime,'snapshot.nextRoom=self.ballot[','snapshot.nextRoom=self.quickRoom or self.ballot[')
+    replace(runtime,'snapshot.nextRoom=self.ballot[Root:GetAttribute("DevMode") or snapshot.nextMode]', '''snapshot.nextRoom=self.quickRoom or self.ballot[Root:GetAttribute("DevMode") or snapshot.nextMode]
+   self:prepareRoom(snapshot.nextRoom)''')
     replace(runtime,' if self.engine.round and self.engine.round.result then\n  local result=table.clone(snapshot.result)', ''' if self.quickRoom then
   snapshot.result=nil
   snapshot.nextMode=self.engine.round.mode
@@ -228,7 +233,10 @@ if three:
     replace(hud,'local shown=plane~=nil','local shown=not Root:GetAttribute("RoomTrip") and plane~=nil')
     replace(module('TouchControls'),'local showing = (flying and','local showing = (flying and not Root:GetAttribute("RoomTrip") and')
     replace(ui,'show(banner)','show(if snap.nextRoom==workspace:GetAttribute("ActiveRoom") then banner else nil)')
-    add(client,'Courtyard',(HERE/'Courtyard.luau').read_text('utf8'))
+    replace(module("RoomLook"),'local sky = Lighting:FindFirstChildOfClass("Sky")',
+            'local sky = script.Parent.Courtyard:FindFirstChildOfClass("Sky") or Lighting:FindFirstChildOfClass("Sky")')
+    for name3 in ('Courtyard','WeatherTrip'):
+        add(client,name3,(HERE/(name3+'.luau')).read_text('utf8'))
     arena=get(reserve,'Arena','Model')
     city=get(arena,'CityToys')
     fit_roll(arena,city,name)
