@@ -55,8 +55,10 @@
   ring when a slow main gun (thumbtack) put the faster gun's diamond in between. Not taken: orange only (the diamond
   never guided); keeping "steer to it" with a quarter-second wait (fixed good thumbs, not clumsy ones, in the sim).
 - **A group of planes (Alan 2026-12-14, "yes, phones only"):** the chased plane keeps the ring until the aim circle sits
-  on another plane's ring or it leaves the guide's reach. **PC gets no aim guiding** (Alan: "PC players should not have
-  any aim guiding"); it keeps only October's 3-degree shot bend (his pick, same day).
+  on another plane's ring or it leaves the guide's reach. **Taken out the same day:** on his phone the guide "doesn't
+  work... seems to me like you broke something", even with one weapon type (switching needed aiming at another plane's
+  ring, which isn't drawn). **PC gets no aim guiding** (Alan: "PC players should not have any aim guiding"); it keeps
+  only October's 3-degree shot bend (his pick, same day).
 - Not taken: a separate hidden skill score per device. Alan: real players will soon fill the rooms, so it would rarely
   matter.
 

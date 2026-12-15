@@ -7,7 +7,16 @@ After his phone test ([playtest](../playtests/2026-12-14-phone-aim-guide-good-an
   and Paper on phones, 5) a check of what phones (and the game) lack compared with PC.
 - **Phones get a small "Standings" button** that opens the same report card as Tab on PC (like Roblox games'
   leaderboard button). Its placement is shown to him before it ships.
-- **The hangar's Paper count: show him options first** (2-3 designs to pick from) before building.
+  **Changed later the same day:** no new button. Tapping the score strip already opens the standings on phones
+  (`FlightHUD`, "Standings"). Phones learn it **both** ways (his pick): a one-time match tip ("Tap the score at the top
+  to see the standings.", arrow at the score; `MatchTips`, saved key `tipStandings` in `ProfileSchema.TIPS`) and a
+  small paper that always says "Tap for standings" under the score on phones.
+- **The hangar's Paper count: show him options first** (2-3 designs to pick from) before building. **Picked (same
+  day): A, the top-right corner** of the Customize screen, across from its title, using the main menu profile card's
+  own Paper tile (paper-stack picture and number). Spots he chose from: `.planning/hangar-paper/paper-count-spots.jpg`.
+- **What phones lack against PC (checked 2026-12-14):** only the standings hint above and the hangar's Paper count
+  (missing on PC too). Every other PC key has a phone button (launch, fresh plane, menu, boost, brake, weapon 2,
+  voting, the Range, skipping the tutorial).
 - **Buying each extra gun separately: parked** as an idea for later (each gun already adds weight that slows the
   plane, and the bots are the balance test).
 - The aim guide itself: "good enough now", "just needs a little bit of refining".

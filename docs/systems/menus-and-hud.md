@@ -302,10 +302,11 @@ ring is red or yellow (the shots land), on by default, with an Auto-fire switch 
 Mouse players are unchanged.
 The orange ring follows the enemy whose ring (its lead) is nearest the aim circle, not the nearest plane, and keeps it
 until another's ring is 3 degrees nearer (Alan 2026-10-19, [decision](../decisions/2026-10-19-range-row-picker-and-aim-pick.md)).
-Phones only (Alan 2026-12-14: in a group "it just jumps back and forth"): the plane being chased keeps the ring while
-its ring is within the aim guide's reach (25 degrees of the aim), until the aim circle sits on another plane's ring
-(within the touch shot help's full bend, 3 degrees). PC keeps the nearest-ring pick and no aim guide of any kind
-(Alan, same day), only the 3-degree shot bend.
+PC has no aim guide of any kind (Alan 2026-12-14), only the 3-degree shot bend. In a group the ring still jumps
+between planes on phones (Alan: "it just jumps back and forth"). A sticky pick (keep the chased plane until the aim
+circle sits within 3 degrees of another plane's ring) broke the guide on his phone the same day and was taken out:
+only the chased plane has a ring drawn, so the switch needed aiming at a ring nobody could see, and the guide kept
+pulling toward the old plane against the thumb. A new design is still owed.
 The ring guesses a plane's path from its speed and turn; practice targets (the Range, Combat School drills) publish
 their set path (`DrillPath`, `TrainingCourse.pathOf`), so their ring is exact (2026-10-20: the guess hit 0% with a
 pencil on Veteran long range), and their card on screen and the server's hit check use that same path at the same

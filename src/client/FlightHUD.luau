@@ -501,11 +501,6 @@ function HUD.start(getPlane, action)
 		-- lead curves with it.
 		local now = os.clock()
 		local target, guns, best = nil, flying and gunWeapons(plane) or {}, math.rad(35)
-		-- Phones (Alan 2026-12-14, "it just jumps back and forth" in a group): the plane being chased keeps the ring while
-		-- it is within the aim guide's reach, until the aim circle sits ON another plane's ring (where touch shots land).
-		local combat = Gameplay.combat
-		local ON = math.rad(combat.touch_gun_assist_deg * combat.touch_assist_inner_fraction)
-		local held, onRing, onAngle = nil, nil, ON
 		local look = FlightState.aim or (body and body.CFrame.LookVector)
 		local gun = guns[1] or guns[2]
 		-- The Range's card targets (CombatService:addCard) are picked like planes but get no diamond or arrow
@@ -533,14 +528,11 @@ function HUD.start(getPlane, action)
 					-- The ring reaches 1000 studs; a gun that pays for long shots gets it out to the shot's full reach (Alan 2026-11-06).
 					local reach = gun and gun.damage_by_range and CombatRules.shotRange(gun) or 1000
 					local angle = (root.Position - body.Position).Magnitude < reach and math.acos(math.clamp(look:Dot(offset.Unit), -1, 1)) or math.pi
-					if root == picked then held = angle < math.rad(combat.touch_guide_cone_deg) and angle or nil
-					elseif angle <= onAngle then onRing, onAngle = root, angle end
 					if root == picked then angle -= STICKY end
 					if angle < best then target, best = root, angle end
 				end
 			end
 		end
-		if held and Touch.active() and not plane:GetAttribute("Pinned") then target = onRing and held > ON and onRing or picked end
 		for root in pairs(motion) do if not root.Parent then motion[root] = nil end end
 		picked, FlightState.target = target, target
 		local shown = 0
