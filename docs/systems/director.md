@@ -364,9 +364,33 @@ Ten planes, seven kills, one unbroken camera (`shorts/teamfight.py`, 20 s with t
 - **Measure before recording.** A pass that plays the film and prints where each plane is on screen (inside the
   16:9 cut or not, and its share of the width) at chosen seconds answers framing questions in 25 s, with no
   recording and no sheet. Ten time points a pass; more times out the Studio link.
-- **The ending:** the camera swings round the winner's side 24 studs out (straight over the top it went through
-  the wing) onto a spot on the plane's own path a moment ahead; `finish2.sh` with `FADE=0.22 FADECOLOR=0xF2E8D0`
-  fades to paper colour under the title.
+- **The ending Alan turned down (2026-12-15):** the camera swung round the winner's side 24 studs out onto a spot on
+  the plane's own path and the picture faded to paper colour under the title. Too close, and no real transition.
+
+### The ending and the end card (Alan, 2026-12-15)
+[His rulings](../decisions/2026-12-15-clip-ending-and-end-card.md). Status: emblem built; ending draft written, not
+filmed; pencil fix planned.
+- **Rough drafts first:** a new beat is filmed alone (one or two planes, a simple camera, Studio's own
+  `video_capture`, which works while the PC is in use) and sent for his yes before the full take.
+- **The ending take** (`shorts/ending.py`): a still camera (`pos`, aimed at a fixed `look.pos`) on the winner's path;
+  the plane flies at it, then a hand-written pull (`segs`, roll 90 = lift straight up) carries it over the lens and
+  out of the top. A pull-up at 105 studs a second is a 50-stud arc, so the pull starts 30 to 40 studs from the lens.
+- **The end card comes up in the edit** (`shorts/endcard_draft.sh IN OUT T0`): the emblem rises from under the
+  picture as the plane leaves, goes a little past centre and settles; the game behind blurs and dims over the same
+  half second. No upload and no in-game picture is needed.
+- **The emblem** (`.planning/endcard/`): every piece is drawn alone by Codex on see-through sheets
+  (`sheets/sheet-1..7.png`: the concept plus 3x close-ups as references, "each item alone and complete, transparent
+  background, no shadows"), cut apart by `cut_sheets.py` into `pieces/`, and laid back to front by
+  `build_emblem.py` with a soft shadow that falls only on the pieces under it. Positions are written for the left
+  half in the concept's pixels; every piece gets its mirrored twin, red swapped for blue. The title is the game's
+  own `title.png`; the top planes are the game's own `plane.png`; the bottom planes are the same plane redrawn in red
+  and blue paper and turned half round, so all four fly straight out from the logo. Output: `emblem.png`
+  (1080 x 1920, see-through).
+- **What the picture tool cannot do:** asked for a paper plane seen from straight above, it draws a flat diamond
+  (Alan: "paper lips") every time; a plane is drawn at the real plane's three-quarter angle and only turned. A piece
+  the sheet shows already mirrored (the blue half of a burst) is turned back before it is used as a twin.
+- **The pencil fix (planned):** fire from about 350 studs instead of 90 and slow about 3 times instead of 10, with
+  the target breaking into a turn as the pencil leaves, so it visibly flies for its life.
 
 ## Code
 | File | What it does |

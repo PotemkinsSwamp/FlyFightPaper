@@ -1,0 +1,51 @@
+# Marketing clips: rough drafts first, a new ending, and a designed end card
+
+**Date:** 2026-12-15
+**Status:** End card emblem built from 2D pieces and accepted for the draft ("Yes, draft the ending"). The ending's
+rough draft is written, not filmed yet. Pencil fix: planned, no draft yet.
+
+## What Alan said (on the Team fight clip, tall version)
+
+- "It was good up until the ending." The ending: "the camera was too close", the transition "absolutely horrible".
+- The pencil ride: "you can tell you've just frozen everything ... they still need to be moving away from it ... the
+  idea is that they're trying to get away from this giant projectile that's imminent about to hit them, and then
+  they can't, and then it hits them."
+- "It took you so long to make the one video that I don't even want to have you make another." He asked for "rough
+  drafts of this stuff before you create the final choreography ... like 10 minutes at most".
+- His ending: "the plane flies directly at the camera ... this can't be too long ... once it reaches a point of
+  taking up most of the screen, it rears upwards. And so then you see the belly of the plane, and it flies up,
+  bringing up the Fly Fight Paper sign with it. So then as the plane disappears, you just get the sign. And then the
+  background kind of blurs out." And: "we need actual design ... for the end that it brings up with it."
+- The end card, over six rounds of pictures: no skins in it; themes are "paper airplanes dogfighting", "children's
+  classroom", "things made out of classroom material", "a war, but like a classroom war". One emblem "dead center";
+  the title sign "is the center, it's the eye, and everything is coming off of it"; it "doesn't take up the full
+  screen", with "points in it where you can see the background"; "meant to feel 3D, give depth, like things are
+  exploding outwards from it"; "a purposeful design ... symmetry ... focal points, like the planes ... supporting
+  details"; two planes at the top "coming up", two at the bottom "pointing downwards, so you see their tops"; "red and
+  blue paper airplanes" and "our actual paper airplane with the white one with the star". Not medieval, not a shield.
+- On the pictures: "I like the school supply arsenal idea", then "I like more of the busy look ... do the fully
+  loaded." On building it: "you can't cut it from there ... every piece that's on there needs to be broken apart,
+  except the paper airplanes and the Fly Fight paper logo, because you already have those"; the logo "needs to look
+  exactly like our Fly Fight paper thing"; "the whole thing needs to be a 2D asset".
+
+## What it means
+
+- **Rough drafts first.** Every new beat of a clip (an ending, a new kind of shot) is shown as a quick draft, about
+  ten minutes of work, and gets his yes before the full take is choreographed and filmed. A designed picture is
+  shown as still options first.
+- **The ending, in beats** (about 4 seconds; he confirmed them): the camera is well ahead of the winner, looking
+  back; the plane flies straight at the lens for about a second; when it fills most of the picture it rears up, belly
+  to us, and climbs out of the top; the end card comes up with it; the plane is gone, the card stays, the game behind
+  blurs.
+- **The pencil shot:** the target keeps flying and tries to get away while the pencil closes; nothing in the picture
+  may look frozen.
+- **The end card** is the "Fully loaded" school-supply arsenal emblem: the game's real title sign in the centre, four
+  paper planes flying out from it (the game's own white star plane twice at the top; the same plane in red and in
+  blue paper at the bottom), school supplies and cut-paper bursts in mirrored layers, see-through between the pieces.
+  It is assembled from separately drawn pieces, never cut out of a concept picture.
+
+## Where it lives
+
+- How the emblem is built and how the ending is filmed: [Director](../systems/director.md) ("The ending and the end
+  card").
+- Concept rounds, piece sheets, pieces and the build script: `.planning/endcard/`.
