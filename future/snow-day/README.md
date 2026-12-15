@@ -1,6 +1,6 @@
 # Snow Day | FlightTest vault
 
-[Open the concept book](index.html) or read [Alan's choices](../../docs/decisions/2026-12-14-snow-day.md). The whole classroom now has a standalone winter art trial. The new mechanics, snowman, transitions, reaction animations and release timing remain pending.
+[Open the concept book](index.html) or read [Alan's choices](../../docs/decisions/2026-12-14-snow-day.md). Winter scenery, frostbite and four heaters now run together in a separate local place. [Flight checks](../../docs/playtests/2026-12-14-snow-warmth.md) and [next ice pass](../../docs/decisions/2026-12-14-snow-warmth.md).
 
 ## Full classroom
 
@@ -16,28 +16,30 @@ winter.py fits the wider finish to the current plan and the measured roof height
 
 The height archive is included. No scan is needed for an unchanged city. If roofs move, gather new measurements before rebuilding. survey.py accepts a temporary directory of upward-facing triangles from the room meshes, one .bin per building or prop group. Use the prefix of the part name before the slash. Map object vertices from the actual mesh bounds through the part size and frame before storing the coordinates in the format at the top of survey.py. The survey records the highest surface at each whole stud. Rounded edges, signs and openings still need Play inspection.
 
-SnowStudy.luau is a Studio-only client loader. The packed geometry lives under it as asset data. It compacts one editable mesh at a time before displaying it outside Arena. Its local Only attribute can show a named batch alone for diagnostics. Set to Bare to hide all and clear it for the full layer. Remove the SnowStudy LocalScript from the source assembly to omit the entire winter layer. For a release use reviewed baked assets and the shared map lifecycle, then check memory and performance on phones.
+SnowStudy.luau is a Studio-only client loader. The packed geometry lives under it as asset data. It compacts one editable mesh at a time before displaying it outside Arena. Its local Only attribute can show a named batch alone for diagnostics. Set to Bare to hide all and clear it for the full layer. Removing SnowStudy hides only the scenery. Use the original rehearsal for a clean room without the rules. For a release use reviewed baked assets and the shared map lifecycle, then check memory and performance on phones.
 
 Only the disposable test copy skips unbaked cosmetic swatches under the replicated asset library to avoid automatic Studio texture pack requests. Meshes use the diffuse image where available. This is a map preview, unsuitable for checking skin finishes. The original classroom is untouched.
 
 ## Art direction
 
-Use current Classroom City as the physical layout. The FlightTest references in the gallery came from the local classroom copy. The generated images change some shapes, lettering, distances and object counts. Keep existing signs, the original train, planes, roofs, supported rails, hangars and landmarks when building. Preserve navigable widths. Keep mobile supports anchored. Use one snowman, the pond version with a paper cup, buttons, pencil and craft sticks. Treat the heater positions as alternatives pending measurement. Show clear routes through the snow and one or two changed approaches with banks, never invisible collision.
+Use current Classroom City as the physical layout. The FlightTest references in the gallery came from the local classroom copy. The generated images change some shapes, lettering, distances and object counts. Keep existing signs, the original train, planes, roofs, supported rails, hangars and landmarks when building. Preserve navigable widths. Keep mobile supports anchored. Use one snowman, the pond version with a paper cup, buttons, pencil and craft sticks. Use the measured rug locations in Frost.luau. Show clear routes through the snow and one or two changed approaches with banks, never invisible collision.
 
 The heater's orange glow against blue snow draws attention (design C2 and L11). The grille, bare rug and wet reflections carry the cue when color is lost (C7). The thinner ice edges blend into roof snow at a distance. Reserve saturated cyan tips, a broad darkening crack, chips and positional sound for pieces that can drop. No need to outline every roof.
 
-## First playable experiment
+## Playable cold trial
 
-All numbers below are starting proposals. Build a single circuit past the bell tower and one heater before scaling up. Keep the base city shared. Track the selected variant independently so a same-room switch can reliably add or remove winter dressing, rules and effects.
+Trial values for Alan to judge. Fly for a minute outside warm air. The cold note points toward an active heater. Skim the edge of the warm air or fly through the rising light above the grille. An unlit unit does nothing.
+
+warmth.py builds a shared heater model and adds the round clock, flight speed and status display connections to the disposable XML only. Frost.luau supplies positions, timings and the server's per-life calculations. WarmAir.luau shows the shared cycle. FrostBars.luau draws the local temperature feedback. Run Frost.spec.luau through the Studio project connection in Server mode. It is separate from the game scripts.
 
 ### Frost and warmth
 
 - Measure continuous exposed flight time, independent of score, rank and folds. Start after launch protection. First 30 seconds at full speed, then gradually reach a 12% cruise penalty over the next 90 seconds. Start a new life warm. Keep normal turn rate, boost control and braking. Do not penalize empty Lift twice. Measure actual speeds on the slowest and fastest builds.
 - Frost creeps from the outside corners of the existing health, Lift and boost strip. The backing shifts blue and small icicles grow below the strip. Keep numbers, icons, active fill and low-health warnings readable on phones. Never tint the whole view. Melt from the edges when warming.
-- Try four heaters, two active on opposite approaches. Stagger swaps, warn five seconds ahead with a fading coil and make the next heater light before the old one stops. Use a pass through the core to remove all accumulated chill. A glancing pass removes some. No need to stop or hover. A heater does not heal. Keep Lift refill on the fans initially to avoid replacing both resources with one stop.
-- Snow retreats in the warm footprint. Stop growth above it and break falling ice on entry. Keep hangars, scripted launches and sheltered ducts clear. Check that a pilot can reach warmth without crossing an entire map or camping in the scoring ring.
+- Four heaters alternate diagonal pairs every 40 seconds with two seconds of overlap. The warm region extends 156 studs sideways and 182 vertically from 94 studs up. The inner 59% clears cold. The coils pulse and fade in their last five seconds. Use a pass through the core to remove all accumulated chill. A glancing pass removes some. No need to stop or hover. A heater does not heal. Keep Lift refill on the fans initially to avoid replacing both resources with one stop.
+- The pad has a permanent snow clearance and is passable scenery. Future work includes dynamic melting. Stop growth above it and break falling ice on entry. Keep hangars, scripted launches and sheltered ducts clear. Check that a pilot can reach warmth without crossing an entire map or camping in the scoring ring.
 
-### Ice and visibility
+### Ice and visibility (planned)
 
 - Place sockets on actual lips. Filter out the entire drop column over launch corridors, service approaches and required exits. Use quiet periods between clusters. First test one small cluster every 6 to 10 seconds across the room with long pauses per lane. No routine instant folds in the first test. Set damage and heavy-ice rarity after measuring.
 - Make a chip and crack phase obvious before gravity takes over. Stop at the first solid contact and shatter. Check fast crossings between frames. A falling piece can hit once. No damage through a desk or a roof.

@@ -388,6 +388,8 @@ def main():
     parent=doc.find('Item[@class="StarterPlayer"]/Item[@class="StarterPlayerScripts"]')
     assert not any(name(it)=='SnowStudy' for it in parent)
     parent.append(script)
+    from warmth import install
+    install(doc,parent,add,name)
     stage=OUT.with_suffix('.building')
     doc.write(stage,encoding='utf-8')
     ET.ElementTree(asset).write(OUT.parent/'SnowStudy.rbxmx',encoding='utf-8')

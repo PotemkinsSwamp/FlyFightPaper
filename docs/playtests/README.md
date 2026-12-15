@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-14 Cold flight and recovery](2026-12-14-snow-warmth.md)
 - [2026-12-14 Snow Day across Classroom City](2026-12-14-snow-room.md)
 - [2026-12-14 Snow Day tower and park](2026-12-14-snow-surfaces.md)
 - [2026-12-14 Science fair routes and winners](2026-12-14-lab-lanes.md)

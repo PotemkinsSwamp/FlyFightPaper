@@ -120,7 +120,13 @@ def ground(out,plan):
     park=Point(-215,225).buffer(90)
     avoid=geo.union_all([roads,river,pond,park,box(-105,-105,105,105),*fan,*lots,*buildings])
     lawns=rug.difference(avoid).buffer(-1.3,quad_segs=2).buffer(1.3,quad_segs=3)
-    sheet(out,'Drift',lawns,.6,25)
+    from warmth import sites
+    pads=geo.union_all([Point(x,z).buffer(22,quad_segs=5) for x,z in sites()])
+    for x,z in sites():
+        for f in plan['fans']:
+            assert hypot(x-f['x'],z-f['z'])>f['radius']+170, 'heater overlaps a Lift fan'
+    assert lawns.contains(pads), 'heater pad left the open rug'
+    sheet(out,'Drift',lawns.difference(pads),.6,25)
     sheet(out,'IceWater',frozen,.6,17,True)
     # Fine branching crazing sits just above frozen water, never over a road.
     cracks=Skin()
