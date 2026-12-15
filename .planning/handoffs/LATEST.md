@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [Snow Day frostbite and heaters](handoff-2026-12-14-second-map-lane-warmth.md). Standalone FlightTest only.
+
 START HERE for [the full Snow Day classroom and Play gallery](handoff-2026-12-14-second-map-lane-snow-room.md). Standalone FlightTest only.
 
 START HERE for [Snow Day in the first FlightTest section](handoff-2026-12-14-second-map-lane-snow-surfaces.md). Standalone local preview.
