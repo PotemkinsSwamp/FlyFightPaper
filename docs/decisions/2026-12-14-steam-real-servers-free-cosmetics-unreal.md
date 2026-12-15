@@ -18,11 +18,22 @@ After reading the first Steam plan (Godot, matches hosted by players, a cheap pa
 - **Fortnite's maps** is what he meant by "Roblox's maps".
 - **No building yet:** "we got to talk about" what is needed first, Unreal included. More research first.
 
+## The next day (2026-12-15)
+- **No servers until launch.** Testing runs on his PC with bots. "I don't think we need servers until we're ready to launch it."
+- **No Steam beta.** "We can just launch the game because Roblox is the beta."
+- **XP boosts: changed.** Sold directly and in bundles, and earned "through other things". "Maybe not bought with paper." This
+  replaces the point above, and is the one thing besides looks that real money buys.
+- **Roblox Everywhere and Fortnite are more audience,** not the plan. Steam is the next place. Apply for Roblox Everywhere later.
+- **The engine is open again.** He leans to Unreal, and asked for a better one if there is one: good with AI, a language that
+  carries over, reaches many places.
+- **Epic's grant:** apply when we are ready, if it is still running.
+
 ## Still open
-- What pays for real servers when the game opens to the public ([the $0 problem](../plan/STEAM-PLAN.md#the-0-problem)).
+- Unity or Unreal ([comparison](../plan/STEAM-PLAN.md#3-the-engine-unity-or-unreal)).
+- What pays for servers at launch ([options](../plan/STEAM-PLAN.md#paying-for-servers-at-launch)).
 - The rest of the list is in the plan's [Decisions for Alan](../plan/STEAM-PLAN.md#decisions-for-alan).
 
 ## Affects
-- [Steam plan](../plan/STEAM-PLAN.md), rewritten the same day
+- [Steam plan](../plan/STEAM-PLAN.md), rewritten the same day and again on 2026-12-15
 
 All decisions: [decisions](README.md)

@@ -1,59 +1,27 @@
 # Steam plan: Fly Fight Paper on PC, with real servers
 
-**Status:** second version, 2026-12-14, after Alan's rulings the same day
-([decision](../decisions/2026-12-14-steam-real-servers-free-cosmetics-unreal.md)); more research added 2026-12-15. The
-first version (Godot, matches hosted by players, a paid game) is replaced; git keeps it. Nothing is installed, bought,
-signed up for or built. Web facts were read on 14 and 15 December 2026. Back to [HOME](../HOME.md).
+**Status:** third version, 2026-12-15, after Alan's answers
+([decision](../decisions/2026-12-14-steam-real-servers-free-cosmetics-unreal.md)). Nothing is installed, bought, signed up for
+or built. Web facts were read on 14 and 15 December 2026. Back to [HOME](../HOME.md).
 
 ## The whole plan on one screen
-- **New on 15 December, and it could change everything: Roblox is going to let games leave Roblox.** *Roblox Everywhere*
-  turns a Roblox game into its own app on PC, phone and console, still on Roblox's servers. No rewrite and no server bill.
-  Roblox's own picks come first, in the first half of 2027; everyone else later, with no date, and Steam is not confirmed.
-  **My advice: don't start the long part of the Unreal build until we know** ([section 0](#0-the-shortcut-roblox-everywhere)).
-- **What you ruled:** real servers like shooter games have. Free to play. Only cosmetics for money. Something new in
-  place of the avatar at the desk. Unreal Engine, with Fortnite and other platforms in mind. One update that reaches
-  every version. Release much later, after a few Roblox updates.
-- **Unreal is the right engine for those rules.** It is built for matches run on real servers, and Claude and Codex
-  now plug straight into its editor ([5.9, out 10 December](https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available)).
-- **The catch with Fortnite:** today a game made in Unreal can **not** be dropped into Fortnite. Fortnite has its own
-  editor and its own language, Verse. Epic is joining the two in Unreal Engine 6: early version at the end of 2027, full
-  version 12 to 18 months after ([Epic](https://web.archive.org/web/20260621132509/https:/www.unrealengine.com/news/the-road-to-ue-6)).
-  Your "way later" fits that well.
-- **The catch with free plus real servers:** somebody pays for the computers before anyone buys anything. It is cheaper
-  than I first said: **one rented machine at $90 a month** should hold about 8 rooms, or 50 to 100 people at the same moment.
-  There are also ways to open at **$0**, but small ([the $0 problem](#the-0-problem)). A hard limit means it never runs away.
-- **One update, every version: yes, for about 40% of the code plus the art.** The numbers and the rules are changed once
-  and go everywhere. Screens, controls and the shop are built per version. The trick: run our **same** Luau rule files
-  inside the Unreal game, not a translated copy.
-- **Time at this project's pace:** flying online on a real server **3 to 5 weeks**; a Steam version people can play
+- **The order:** Roblox now. Steam next, as its own game. Then more places for more audience: Epic's store, Fortnite,
+  consoles, phones, and [Roblox Everywhere](#roblox-everywhere) for the Roblox version.
+- **The engine is the one big open choice.** Alan leans to Unreal and asked whether something fits better. **My pick is now
+  Unity, with Unreal a good second** ([section 3](#3-the-engine-unity-or-unreal)). What changed my mind: on 20 November Epic
+  said Unreal 6 drops the foundation that games made in today's Unreal stand on.
+- **No servers until launch.** Building and testing happen on Alan's PC, with bots, for $0. Renting starts when the game opens
+  on Steam ([section 4](#4-real-servers)).
+- **No Steam beta.** The Roblox beta tells us whether people like the game. Before launch we only need one weekend with a crowd,
+  to see that our own servers hold.
+- **Free to play.** Money buys looks and XP boosts. No early weapons and no forever passes.
+- **One update, every version: yes, for about 40% of the code plus the art.** The numbers and the rules are changed once and go
+  everywhere. Screens, controls and the shop are built per version. The trick: the new engine runs our **same** Luau rule files.
+- **Time at this project's pace:** flying and fighting bots in the new engine **3 to 5 weeks**; a Steam version people can play
   **5 to 7 months of work days**, spread over as long as you like.
-- **Money to start: $0.** To release: Valve's $100, then servers.
+- **Money: $0 until release.** Then Valve's $100, then servers.
 
-**Nothing starts yet** (Alan, 2026-12-14, later the same day): first more talking and more research. He will pay **$0 a
-month** for servers, and testing needs none ([what Unreal needs from you](#what-unreal-needs-from-you)).
-
-## 0. The shortcut: Roblox Everywhere
-Announced on 11 September 2026 at Roblox's yearly conference. The same game gets its own name and icon in other stores, and
-Roblox keeps running the servers, accounts and shop behind it. People in the app and people on Roblox play together.
-
-| | Roblox Everywhere | Our own Unreal game |
-|---|---|---|
-| Work for us | Probably little or none | 125 to 187 work days |
-| Servers | Roblox's, $0 | Ours to pay for |
-| One update, every version | By itself | About 40% of the code plus the art |
-| When | Picked top games: [first half of 2027](https://www.investing.com/news/transcripts/earnings-call-transcript-roblox-beats-q3-2026-estimates-but-shares-sink-93CH-4985340). Everyone else: a later phase, **no date** | When we build it |
-| On Steam? | **Not confirmed.** Roblox's goal is every store; asked about Steam, it [declined to comment](https://gamesbeat.com/why-roblox-wants-developers-on-its-platform-to-be-able-to-distribute-everywhere/) | Yes |
-| What you keep when someone spends | [Same cut as on Roblox](https://www.gamedeveloper.com/business/roblox-will-allow-devs-to-release-games-as-standalone-apps-on-other-stores): by outside estimates [about a quarter](https://www.techspot.com/news/113855-roblox-top-creators-making-65-million-year-while.html) | 70% on Steam |
-| Things Roblox doesn't allow ([section 9](#9-what-steam-lets-us-do-that-roblox-doesnt)) | Probably no | Yes |
-| The player at the desk | Probably the Roblox avatar, as today | Our own student |
-| Fortnite and Unreal 6 | No help | A step towards it |
-
-**What I would do**
-1. Finish the Roblox beta and its first updates, as planned. That is also the best way to become a game Roblox would pick.
-2. Watch for the second phase. If it opens and reaches Steam, put today's game there first. It costs almost nothing and shows
-   whether PC players want it.
-3. Use Unreal for what Roblox can't do: our own look, the bigger ideas, Fortnite later. Steps 0 and 1 are a cheap test and can
-   run whenever you like. The long steps after that wait for this answer.
+**Nothing starts yet** (Alan, 2026-12-14): first more talking and more research.
 
 ## 1. What the game is made of
 Counted from the code on 2026-12-14: **212 files, 77,408 lines.** Not all of that is hand-written:
@@ -168,33 +136,51 @@ The newest town lives only in the place saved on Roblox: 46 buildings rebuilt fr
 ([town rebuild](TOWN-REBUILD-PLAN.md)). The copy on this PC is from 18 November, before that rebuild. When we start, I
 need you to use **File > Save to File** once. A small script then turns the pieces into Unreal's format.
 
-## 3. The engine: Unreal
-My first version scored Unreal last. Your rulings change what matters: real servers, Fortnite later, and AI built in.
+## 3. The engine: Unity or Unreal
+Alan's test (2026-12-15): works well with AI, written in a language that carries over, and one engine that can reach many
+places, with Steam first. Godot is out (his ruling).
 
-**Why it fits now**
-- **Real servers are its home ground.** One program runs the match with no screen, and every player connects to it
-  ([Epic](https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-dedicated-servers-in-unreal-engine)).
-- **AI support is real.** Claude Code and Codex can work inside the editor: place things, build menus and effects, look
-  at screenshots, test the game, measure speed
-  ([Epic](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-mcp-in-unreal-editor)). Epic still labels
-  this part *experimental*: it can change or break.
-- **Fees:** free until the game has made $1 million, then [5%](https://www.unrealengine.com/license).
-- **Your PC is strong enough:** RTX 5080, 9800X3D, 32 GB of memory and 1,576 GB free on C.
+| What you asked for | Unity | Unreal |
+|---|---|---|
+| **Claude and Codex can drive it** | Free [official add-on for both](https://docs.unity.com/en-us/ai/unity-plugin/about-unity-plugin) | Built-in link for both, still labelled [experimental](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-mcp-in-unreal-editor) |
+| **Files an AI can read and compare** | Most are text | Many are not |
+| **One project, many places** | [PC, web and phones](https://unity.com/products) on the free plan; consoles on the paid one | PC, phones, consoles, and since 5.9 the web |
+| **Fortnite later** | The [same game inside Fortnite](https://discussions.unity.com/t/unity-x-fortnite-how-unity-runs-inside-unreal-engine/1731630): early access in 2027. Unity calls delay a top risk, which matters in a dogfight | Through Unreal 6: early version at the end of 2027, and our game must be converted first |
+| **Runs our Luau rules** | A free [ready-made add-on](https://github.com/nuskey8/NuLua), still a preview; PC, Mac and Linux so far | We would write that part ourselves |
+| **Server program** | [Comes with the normal install](https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific/dedicated-server/build) | Needs Unreal built from its source code: 400 to 500 GB and one night |
+| **Online play** | Needs an add-on; [Fish-Net](https://ai-game.dev/blog/unity-multiplayer-networking-comparison) is free, its extra for judging shots fairly about $60 once | The basics are built in and proven in big shooters. **Unreal wins this one** |
+| **The next big version** | Unity 7, early 2027: [nothing that forces a rewrite](https://unity.com/releases/unity-7), they say | Unreal 6 [removes today's foundation](https://www.unrealengine.com/news/an-update-on-blueprints-and-the-path-to-ue6) and moves to a new language, Verse. Epic expects AI to convert old games |
+| **Price** | Free until $200,000 in 12 months, then [$2,310 a year](https://unity.com/products/pricing-updates) | Free until $1 million, then [5%](https://www.unrealengine.com/license) |
+| **Epic's grant** | No | Yes. **Unreal wins this one** |
+| **Games on Steam** | [About half](https://newsletter.gamediscover.co/p/hows-pc-game-engine-usage-changing), and about half of those that earned over $500,000. Nuclear Option, the small-team plane fighter, [uses it](https://linkedin.com/company/shockfront-studios) | About 1 in 5; more of the very big ones |
 
-**What is harder than on Roblox**
-- **Many Unreal files are not text,** so two sessions can't compare or merge them the way we do now. Our rule: keep
-  everything we can as text (Luau rules, settings files, C++, scripts that build the menus), and let only one session
-  touch the rest at a time.
-- **A server we can put on a rented computer needs Unreal built from its source code**
-  ([Epic](https://dev.epicgames.com/documentation/en-us/unreal-engine/downloading-source-code-in-unreal-engine)). Free, but
-  big and slow. Not needed for the first tests: the normal Unreal already
-  [runs a real server in the background](https://dev.epicgames.com/documentation/unreal-engine/play-in-editor-multiplayer-options-in-unreal-engine)
-  when you press Play.
-- **Weak PCs.** Unreal's fancy lighting is heavy. A paper-and-crayon game can turn most of it off. Nobody has measured
-  our game in it yet.
+**How well AI builds in each: about a tie, and Unreal costs more.**
+- A [test of 1,050 runs](https://arxiv.org/pdf/2610.26098) (October): Claude Opus 5 scored 60 of 90 in Unity and 25 in Unreal; the
+  best model scored 70 in both. Each engine had its own games, and the models are older than ours.
+- [The same racing game](https://bloomengine.dev/blog/same-prompt-three-more-engines) made by Opus 5.5 (November): 72 minutes in
+  Unity, 71 in Unreal. Unreal read about 1.75 times as much, and that is what uses up a plan.
+- [One try each](https://divert.stream/watch/-cBKScZFTQs?autoplay=1) with Fable 5.2 (November): Unreal finished in 54 minutes, Unity was
+  still testing at 90.
 
-**5.9 or wait for 6?** Start on 5.9. Epic says projects get a path from 5 to 6, with tools to convert them. We keep our
-rules outside the engine's own code, so less has to be converted.
+**No language goes everywhere.** Unity uses C#, Unreal uses C++ now and Verse later, Roblox uses Luau. The engine does the porting
+to other machines. What travels between *engines* is our Luau rules, and Unity can already run Luau.
+
+**Why Unity is my pick.** It fits "one engine that reaches many places" better today: text files, a ready server program, our Luau
+rules, and no known rewrite ahead. **What you give up:** Epic's grant, and Unreal's built-in online play.
+**Pick Unreal instead if** the grant or being closest to Fortnite matters most to you.
+
+**A warning from next door.** The makers of Roblox's BedWars left Roblox with
+[BedWars 2](https://bedwarsguide.wiki/guides/bedwars-2-what-happened/), built in Unity on a platform of their own. It opened on
+25 February 2026 and closed on 4 May; the reason given was trouble keeping that platform going. The Roblox game still had 36,000
+people on in August. Two lessons: don't build a platform, and fans don't follow by themselves.
+
+**Where the rest of this page says Unreal,** it was written before this comparison. The steps and the sizes hold for both. I
+rewrite the details once you pick.
+
+### What Unity would need from you
+All free: a Unity account and its terms, your go for the download (Unity 6.7, the long-support version; I have not checked the
+size), and **File > Save to File** in Studio once, because the rebuilt town only exists on Roblox. No GitHub link and no
+source code.
 
 ### What Unreal needs from you
 **For the first tests (steps 0 and 1).** All free. The clicks are yours; each download still needs your go.
@@ -225,6 +211,13 @@ has 1,576); and leave the PC one night. An older 8-core PC took
 [about 3.5 hours](https://github.com/jpvelasco/ludus/tree/v0.1.15).
 
 ## 4. Real servers
+**Not needed until launch (Alan, 2026-12-15).** He is right: to build and test, you press Play and everything runs on your own PC,
+with bots. Nothing is rented and nobody else is involved.
+
+**One thing starts on day one, and it is free:** we write the game the online way, with a small server program running unseen on
+your PC when you press Play. Adding online play to a finished offline game means building much of it again. Roblox already works
+like this, so our design does too.
+
 **How a match works.** You press Play. The *matchmaker* (a small program that groups players) picks people near you and
 near your skill. A room starts on a rented computer in your part of the world, or you drop into one with bots in the
 empty seats. The server flies the bots, judges every hit and gives the rewards. Nobody's PC is in charge.
@@ -251,7 +244,7 @@ empty seats. The server flies the bots, judges every hit and gives the rewards. 
   as heavy, so 2 rooms a core. This machine has 6 cores: 12 rooms, and I use 8 to leave space. Six real people and six bots a
   room makes about **48 people at the same moment**, or 96 in full rooms. I assume the busiest moment is double the average.
   By the minute I had counted a whole processor for each room, which is probably too much.
-- **Still not measured with our game.** Step 1 does that.
+- **Still not measured with our game.** Step 4 does that.
 - **A fixed limit on rooms** means the bill can't surprise you. When it is full, people wait in a short line or fly against bots.
 - **Launch day is the spike.** Free games on Steam mostly peak on day one and settle at
   [6% to 20% of that](https://newsletter.gamediscover.co/p/how-goose-goose-duck-hit-700k-ccu) (2023). Flat machine for every
@@ -262,25 +255,25 @@ empty seats. The server flies the bots, judges every hit and gives the rewards. 
   [Hathora](https://blog.hathora.dev/hathora-is-joining-fireworks-ai/) and
   [Unity's Multiplay](https://status.unity.com/info_notices/362941). A plain rented machine can be swapped for another.
 
-### The $0 problem
-Alan, 2026-12-14: "I wouldn't pay anything." **Building and testing is $0.** For a public launch, these are the real options:
+### Paying for servers at launch
+For later. Alan, 2026-12-14: "I wouldn't pay anything." When the game opens on Steam, these are the real options:
 
 | Option | Your cost | How far it goes | The catch |
 |---|---|---|---|
-| **1. Roblox Everywhere** ([section 0](#0-the-shortcut-roblox-everywhere)) | $0 | As far as Roblox goes | No date for us, Steam not confirmed |
-| **2. A Fortnite island** | $0, [Epic runs the servers](https://dev.epicgames.com/documentation/en-us/fortnite/engagement-payout-in-fortnite-creative) | Huge | Its own smaller game; controls are the worry ([section 7](#7-fortnite-and-other-platforms)) |
-| **3. Oracle's free machine** | [$0 with no end date](https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm) | 2 or 3 rooms by my guess: 12 to 18 people plus bots, 36 in full rooms | One place in the world, no help if it breaks, and Oracle [halved it](https://tech-insider.org/oracle-cloud-minecraft-server-setup-2026/) lately. Needs a bank card to sign up. Its kind of processor (Arm) is less tested with Unreal |
-| **4. A grant from Epic** | $0, a grant and not a loan; you keep the game | [$5,000 to $75,000 is usual](https://www.unrealengine.com/en-US/faq) | They choose. Needs a working prototype on video, so after step 1 |
-| **5. Free starter credit** | $0 | [Amazon](https://aws.amazon.com/gametech/activate-aws-for-games/) $1,000, up to $5,000. [Microsoft](https://learn.microsoft.com/en-us/startups/microsoft-for-startups/program-faqs) $200, then $4,800. [Google](https://cloud.google.com/startup/benefits) up to $2,000 | Mostly for registered companies, and it runs out: Microsoft's after 180 days. Good for launch month, not for ever |
-| **6. Players rent rooms** | $0, and the host [pays the studio a little](https://www.g-portal.com/business/the-cost-of-success/) | Grows with the fans | Real servers, but only fans rent, and ranked play stays on ours. That page is from 2021, so ask again. Battlefield 6 does its own version: [a server of your own](https://www.ea.com/games/battlefield/battlefield-6/news/battlefield-6-redsec-season-3-battle-pass-everything-you-need-to-know) comes with its $24.99 pass |
-| **7. The game pays** | $0 from your pocket | $90 a month is about 26 skins at $5 after Valve's share | Only once people buy. Income from the Roblox game could cover it too |
+| **1. Oracle's free machine** | [$0 with no end date](https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm) | 2 or 3 rooms by my guess: 12 to 18 people plus bots, 36 in full rooms | One place in the world, no help if it breaks, and Oracle [halved it](https://tech-insider.org/oracle-cloud-minecraft-server-setup-2026/) lately. Needs a bank card to sign up. Its kind of processor (Arm) is less tested with Unreal |
+| **2. A grant from Epic** | $0, a grant and not a loan; you keep the game | [$5,000 to $75,000 is usual](https://www.unrealengine.com/en-US/faq) | Only for games made in Unreal or Fortnite. They choose. Needs a working prototype on video, so after step 1 |
+| **3. Free starter credit** | $0 | [Amazon](https://aws.amazon.com/gametech/activate-aws-for-games/) $1,000, up to $5,000. [Microsoft](https://learn.microsoft.com/en-us/startups/microsoft-for-startups/program-faqs) $200, then $4,800. [Google](https://cloud.google.com/startup/benefits) up to $2,000 | Mostly for registered companies, and it runs out: Microsoft's after 180 days. Good for launch month, not for ever |
+| **4. Players rent rooms** | $0, and the host [pays the studio a little](https://www.g-portal.com/business/the-cost-of-success/) | Grows with the fans | Real servers, but only fans rent, and ranked play stays on ours. That page is from 2021, so ask again. Battlefield 6 does its own version: [a server of your own](https://www.ea.com/games/battlefield/battlefield-6/news/battlefield-6-redsec-season-3-battle-pass-everything-you-need-to-know) comes with its $24.99 pass |
+| **5. The game pays** | $0 from your pocket | $90 a month is about 26 skins at $5 after Valve's share | Only once people buy. Income from the Roblox game could cover it too |
 
 **About the grant.** Epic says one person can apply, and that it keeps
 [part of the money for games moving over from another engine](https://www.unrealengine.com/en-US/megagrants). That is exactly
-us. This year's two windows are closed (the first opened on 12 January); I found no dates for 2027.
+us. **Is it still running?** Yes, but closed right now. This year's two windows were 12 January to 20 March and 29 June to 4 September,
+and on 10 December there were [no dates for 2027](https://aijobsdesk.com/funding/epic-megagrants). Alan wants to apply when we are
+ready (2026-12-15). That only works if we pick Unreal.
 
 **How I would open with $0:** bot matches on the player's own PC for everyone, always; real rooms on the free machine, with a
-hard limit; apply to Epic with the step 1 video; move to the $90 machine when the shop or the Roblox game can pay for it.
+hard limit; move to the $90 machine when the shop or the Roblox game can pay for it.
 
 ### Will enough people buy?
 There is no official figure, but makers of small free games have published theirs:
@@ -332,7 +325,7 @@ skeleton, so every emote fits everyone, which Roblox's odd bodies never allowed.
 **Each platform fills the same seat its own way:** Roblox avatar on Roblox, your student on Steam, and in Fortnite the
 player's own Fortnite outfit.
 
-## 6. Free to play, cosmetics only
+## 6. Free to play: looks and XP boosts
 **What goes from the Roblox shop:** buying parts or weapons early, level skips, forever 2x passes, Paper packs, the
 starter pack with parts in it, and paid chests. **What stays earned:** every part and weapon, through levels and Paper.
 
@@ -343,8 +336,8 @@ This fits Steam. The makers of King of Crabs, a free Steam game, found players t
 ["much more sensitive about pay to win"](https://newsletter.gamediscover.co/p/deep-dive-inside-king-of-crabs-steam)
 than on phones (2021).
 
-**XP boosts: earned, never sold for real money.** Alan leans this way (2026-12-14, "maybe, possibly"): win them from missions
-and levels, or buy them with Paper you earned. He was right that shooters sell them:
+**XP boosts: sold, and also earned** (Alan, 2026-12-15; this replaces the day before). Sold alone and inside bundles, and earned
+from things like missions and levels. Probably not for Paper. That is what other shooters do:
 
 | Shooter | Earned by playing | For real money |
 |---|---|---|
@@ -353,8 +346,8 @@ and levels, or buy them with Paper you earned. He was right that shooters sell t
 | THE FINALS | [Special events](https://theloadout.com/the-finals/xp-boost-update) | $29.99 pass adds [25% all season](https://www.thefinals.wiki/wiki/Battle_Pass) |
 | Call of Duty | [Mostly](https://lfcarry.com/guides/mw4-double-xp): play, events, battle pass | Some paid bundles |
 
-So all of them give some away and all of them also sell some. Ours would be kinder than every one of these, and that is worth
-saying on the store page.
+**Watch one thing:** in our game levels unlock weapons, so a paid boost gets someone a weapon sooner. It never makes a weapon
+stronger. Plenty of free boosts keep that fair. Prices come later, next to what these games charge.
 
 **How buying works on Steam**
 1. The shop shows prices in real money, in the player's own currency.
@@ -378,7 +371,7 @@ licensed Fortnite version peaked at [over a million players at once](https://www
 in December 2025. A different team built it as its own game under licence. It is not one update reaching both.
 
 **Today**
-- Islands are made in a separate editor, with the Verse language. Our Unreal game can't be moved in. Our models and
+- Islands are made in a separate editor, with the Verse language. Our Steam game can't be moved in yet, from either engine. Our models and
   pictures can; code can't.
 - The player is a Fortnite character. Creators have built a
   [flying chair](https://uefncentral.com/library) by reading the player's keys and swinging the camera, and Fortnite has its own
@@ -397,18 +390,36 @@ in December 2025. A different team built it as its own game under licence. It is
   [until 31 January 2027, then half](https://www.fortnite.com/news/fortnite-developers-will-soon-be-able-to-sell-in-game-items).
   Half is about 37 cents of each dollar a player spends.
 
-**Later, with Unreal Engine 6:** Epic's aim is to build a game once and ship it to the normal stores *and* into Fortnite.
-That is exactly what you want, but it is a promise, not a product, until the end of 2027 at the earliest.
+**Later, two roads:**
+- **Unreal 6:** Epic's aim is to build a game once and ship it to the normal stores *and* into Fortnite. Early version at the end of
+  2027, full version 12 to 18 months after
+  ([Epic](https://web.archive.org/web/20260621132509/https:/www.unrealengine.com/news/the-road-to-ue-6)). A game made in today's
+  Unreal must first be converted to the new foundation.
+- **Unity in Fortnite:** Unity and Epic are building a way to run Unity games inside Fortnite. Not working inside Fortnite yet, early
+  access in 2027. The game runs on a server and Fortnite shows it, so the same delay worry applies.
+
+Both are promises, not products.
 
 **So:** try one small island (one plane, one street, no money) once Epic's ready-made vehicles are out, as a cheap test of the
-feel. Decide on the real Fortnite version when Unreal 6 can be tried.
+feel. Decide on the real Fortnite version when one of the two roads can be tried.
 
 | Platform | When | Why |
 |---|---|---|
 | Steam | First | The main PC shop |
 | Epic Games Store | Soon after | Nearly the same PC game; Epic takes [0% of the first $1 million a year](https://store.epicgames.com/news/epic-games-store-updates-revenue-share-keep-100-of-the-first-1m-per-product-per-year), then 12% |
-| Fortnite | Test early, real version after Unreal 6 | Huge audience; must be its own smaller game until then |
-| Xbox, PlayStation | After Steam is steady | Unreal supports them; each company must approve us |
+| Fortnite | Test early, real version when one of the two roads opens | More audience; must be its own smaller game until then |
+| [Roblox Everywhere](#roblox-everywhere) | Apply when it opens to us | More audience for the Roblox version |
+| Xbox, PlayStation | After Steam is steady | Both engines support them; each company must approve us |
+| Phones | After that | Both engines support them; we already have phone controls on Roblox |
+
+### Roblox Everywhere
+**Another door into our Roblox game, not a way to make the Steam game** (Alan, 2026-12-15). The Roblox game gets its own app on PC,
+phone and console, and Roblox runs everything behind it: "[It's still one
+platform](https://allthings.how/roblox-everywhere-offline-play-standalone-apps-and-browser-games-rdc/)." We apply when we can, for more
+audience. Roblox's own picks come first, in the
+[first half of 2027](https://www.investing.com/news/transcripts/earnings-call-transcript-roblox-beats-q3-2026-estimates-but-shares-sink-93CH-4985340);
+everyone else later, with no date. Asked about Steam, Roblox
+[declined to comment](https://gamesbeat.com/why-roblox-wants-developers-on-its-platform-to-be-able-to-distribute-everywhere/).
 
 ## 8. One update, every version
 Today one change goes to one game. With four versions, doing everything four times would bury us. The answer is to split
@@ -426,9 +437,9 @@ By lines, the left side is about **30,800 of 77,400, or 40%** of today's code, p
 time we touch a rule we move it to the left side.
 
 **The trick that makes it work.** Our rules are written in Luau, and Luau is free and
-[made to be built into other programs](https://github.com/luau-lang/luau): Alan Wake 2 and Warframe already do it. So the Unreal game can run the **same files**
-Roblox runs. Change a weapon rule once and both games have it. I found Lua add-ons for Unreal but no finished Luau one, so
-we would write that bridge ourselves. It is the first thing to prove. If it fails, we translate the rules and use an
+[made to be built into other programs](https://github.com/luau-lang/luau): Alan Wake 2 and Warframe already do it. So the new game can run the **same files**
+Roblox runs. Change a weapon rule once and both games have it. Unity has a ready-made add-on for this, still a preview. For Unreal
+I found none, so we would write it. It is the first thing to prove. If it fails, we translate the rules and use an
 **answer key**: both versions get the same thousands of questions, and every answer must match. Fortnite needs the answer
 key anyway, because it only runs Verse.
 
@@ -495,18 +506,23 @@ added room for that. **These are guesses until step 1 is done.**
 
 | Step | What you get | Work days | Your gate ★ |
 |---|---|---:|---|
-| **0. Groundwork** | Normal Unreal on this PC ([needs list](#what-unreal-needs-from-you)); our Luau rules running inside it; one plane and one building in | 6 to 10 | Go, and your Epic sign-in |
-| **1. Online on a real server program** | You flying and shooting against bots, joined to the server program running on your own PC ($0); rooms per computer measured; a video for Epic's grant | 14 to 20 | ★ **Does it feel like our game? Go on, stop, or use Roblox Everywhere** |
+| **0. Groundwork** | The engine on this PC ([Unity's needs](#what-unity-would-need-from-you), [Unreal's needs](#what-unreal-needs-from-you)); our Luau rules running inside it; one plane and one building in | 6 to 10 | The engine, your go, and your sign-in |
+| **1. Flying and fighting** | You flying and shooting against bots on your own PC ($0), written the online way; with Unreal, also the video for Epic's grant | 14 to 20 | ★ **Does it feel like our game?** If not, we can still change engine cheaply here |
 | **2. The whole match** | Classroom and town, all weapons and parts, 3 modes, full bots, HUD, menus, hangar | 35 to 50 | ★ An evening of real matches |
 | **3. You at the desk, and the shop** | The student, looks, accounts and saving, Steam buying, new sounds and songs, missions, short tutorial | 42 to 65 | ★ The student's concept first; ★ the shop |
-| **4. Ready for strangers** | Controller, weak PCs, anti-cheat, many rooms at once, store page, then a Steam Playtest and its fixes | 28 to 42 | ★ Store page; ★ start the Playtest |
+| **4. Ready for strangers** | Controller, weak PCs, anti-cheat, rented servers and many rooms at once, store page, then one crowd weekend and its fixes | 28 to 42 | ★ Store page; ★ the crowd weekend |
 | **5. Release** | Free on Steam, Early Access or full | your day | ★ You press the button |
 
 Steps 0 and 1: **20 to 30 days** (3 to 5 weeks). All of it: **125 to 187 days,** about 5 to 7 months at full pace. Longer
 than the first version, because real servers, accounts and a shop are extra work.
 
+**No Steam beta, one crowd weekend.** The Roblox beta answers "is it fun, do people stay, do they pay". It can't answer "do our own
+servers hold", because Roblox runs the ones we use today. Steam's free
+[test version](https://partner.steamgames.com/doc/features/playtest) lets strangers in for a weekend.
+[Crystalfall](https://crystalfall.com/news/6a313be76d8bfb8435a54c46) shows why: its servers broke in the first seconds of launch.
+
 ### The first night
-**On hold (Alan, 2026-12-14): talk first.** When it does start, it needs no Unreal, no account and no money, and can't touch the Roblox game. It goes in its own new folder.
+**On hold (Alan, 2026-12-14): talk first.** When it does start, it needs no new engine, no account and no money, and can't touch the Roblox game. It goes in its own new folder.
 1. **Run our rules outside Roblox.** Get the free official Luau program and run the 23 pure rule files and their tests
    with it. **This helps the beta too:** those tests could run without opening Studio.
 2. **Make the other 22 run** with a small stand-in for Roblox's positions and directions, and list what can't.
@@ -515,7 +531,7 @@ than the first version, because real servers, accounts and a shop are extra work
 5. **One concept picture of "draw your own plane".**
 6. **The exact replacement list** for sounds, songs and free models, file by file.
 
-Unreal itself starts on a later night, after your sign-in.
+The engine itself starts on a later night, after your pick and your sign-in.
 
 ### Who does what
 | Job | Who |
@@ -530,12 +546,12 @@ Unreal itself starts on a later night, after your sign-in.
 |---|---|---|
 | The server bill is bigger than the shop's income | High at first | Limit on rooms; rent by the minute; looks worth buying before release |
 | Few people online | High for any small online game | Bots; a first audience from Roblox and our clips; wishlists |
-| We spend months on Unreal and Roblox Everywhere does the same for free | Medium | Stop at step 1 until Roblox says who may use it and on which stores |
+| We pick the wrong engine | Low to medium | Steps 0 and 1 are the test. Rules stay in Luau and art stays in Blender, so little is lost by changing there |
 | Flying doesn't feel the same | Medium | Same numbers, films side by side, your gate in step 1 |
 | The Luau bridge doesn't work well | Medium | Proven first; the answer key is the backup |
-| Unreal 6 changes a lot | Sure to happen, unsure how much | Rules kept outside the engine |
+| With Unreal: the move to Unreal 6 | Certain if we want Fortnite that way | Stay on 5.9 for Steam; convert later with Epic's tools; rules kept outside the engine |
 | The beta loses attention | High if both run by day | Beta first; Steam gets nights |
-| AI tools in Unreal are experimental | Medium | Most work stays in text files |
+| AI tools in both engines are new and change | Medium | Most work stays in text files |
 | Bad drawings or names from players | Sure, if we allow drawing | Report button, Steam's text filter, approval first |
 
 ## 12. Every cost
@@ -543,27 +559,27 @@ Nothing here is approved. Each line is your decision.
 
 | Cost | When | How much |
 |---|---|---|
-| Unreal, Blender, Luau, Epic's online services | now | $0 |
+| Unity or Unreal, Blender, Luau, Epic's online services | now | $0 |
 | Visual Studio Community | step 0 | $0 |
 | Testing | steps 0 to 3 | $0: the server runs on your PC with bots |
 | Steam fee | before release | $100, back after $1,000 of sales |
-| Match servers | monthly, once open | $0 on the free machine (2 or 3 rooms), then $90 for about 8 rooms |
+| Match servers | monthly, only once open on Steam | $0 on the free machine (2 or 3 rooms), then $90 for about 8 rooms |
 | The bank (accounts and saves) | monthly | about $25 to $60, my estimate |
 | Valve's share | every sale | 30% |
-| Epic's share | after $1 million | 5% |
+| The engine's share | later | Unity: $2,310 a year once you make over $200,000 in 12 months, or for consoles. Unreal: 5% after $1 million |
 | 14 songs, 65 sounds | step 3 | $0 with free bundles; paid music not priced |
 | A company, tax advice, privacy rules, a trademark | before release | Not priced; ask a professional. We will hold players' accounts, so privacy rules apply to us, not to Roblox |
 | Claude and ChatGPT plans | monthly | As today |
 
 ## Decisions for Alan
 My pick comes first.
-0. **Wait for Roblox Everywhere before the long Unreal steps?** My pick: yes. Steps 0 and 1 may still run as a test. The other
-   way: build the whole Unreal game whatever Roblox does.
+0. **Unity or Unreal?** My pick: Unity. Unreal if Epic's grant or being closest to Fortnite matters most
+   ([section 3](#3-the-engine-unity-or-unreal)).
 1. **The first night's list:** on hold until we have talked (Alan, 2026-12-14).
-2. **XP boosts:** earned, or bought with Paper, never real money. Alan leans yes; not final.
+2. **XP boosts: answered.** Sold alone and in bundles, and earned through other things; probably not for Paper (Alan, 2026-12-15).
 3. **The player at the desk?** Your own student, A. Or wait for the three pictures.
-4. **Servers: answered, $0 a month** (Alan, 2026-12-14). Open: is a small opening on the free machine fine, and may the game's
-   own income pay $90 a month later ([the $0 problem](#the-0-problem))?
+4. **Servers: answered.** None until launch (Alan, 2026-12-15). How to pay for them then is a
+   [later question](#paying-for-servers-at-launch).
 5. **A small Fortnite test island?** Yes, once Epic's ready-made vehicles are out (early 2027).
 6. **When does step 0 start?** After the beta is out and steady, at night.
 7. **Your name.** Valve needs your legal name privately. European law may require a seller's name and address to be shown;
@@ -573,12 +589,13 @@ My pick comes first.
 ## Things I could not confirm
 - When Roblox Everywhere opens to everyone, whether it reaches Steam, whether players need a Roblox account, and what a store's
   own cut does to the split.
-- How the game runs in Unreal, and how many rooms one server computer holds. Step 1 measures both.
+- How the game runs in either engine (step 1), and how many rooms one server computer holds (step 4).
 - How many players would buy in *our* game. The table above is other people's games, some of them old.
 - Whether plane controls can feel right inside Fortnite, and how much of our town fits on an island.
 - Whether GPORTAL's offer from 2021 still stands, and when Epic's 2027 grant windows open.
 - The exact download sizes of Unreal 5.9 and Visual Studio 2026.
-- Whether Epic keeps its dates for Unreal 6.
+- Whether Epic keeps its dates for Unreal 6, and whether Unity's road into Fortnite will be quick enough for a dogfight.
+- Unity's download size, and whether its Luau add-on is fast enough for our rules. Step 0 shows both.
 - Whether Roblox lets us mention the Steam game inside the Roblox game.
 - What Steam shows publicly about a seller in Europe.
 - Mirelo's own terms, and whether Roblox's non-music library sounds may be used elsewhere (treated as no).
