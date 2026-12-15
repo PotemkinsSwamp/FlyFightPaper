@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-14 Steam: real servers, free, cosmetics only, Unreal](2026-12-14-steam-real-servers-free-cosmetics-unreal.md)
 - [2026-12-14 Thumb tip, a held 2 waits for its diamond, and the launch rescue](2026-12-14-thumb-tip-hold-2-launch-rescue.md)
 - [2026-12-14 Phone gaps: bugs first, a Standings button, Paper in the hangar to be designed](2026-12-14-phone-gaps-order-standings-paper.md)
 - [2026-12-14 Marketing clips: no planes in a line, none stuck together, no runs through one point](2026-12-14-clips-no-lines-no-clipping.md)
