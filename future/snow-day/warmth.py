@@ -22,6 +22,8 @@ def install(doc,client,add,name):
         for a,b in pairs:
             assert field.text.count(a)==1,(key,a)
             field.text=field.text.replace(a,b)
+    from tape_roll import center_pickup
+    center_pickup(patch)
     trial=unique('Folder','Trial')
     heater(trial)
     for key in ['Frost','FrostBars','WarmAir','Icefall','IceDisplay','Blizzard','BlowingSnow','Powder']:

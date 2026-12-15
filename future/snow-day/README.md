@@ -8,6 +8,12 @@ Open FlightTest/SnowDay-FlightTest.rbxlx in Studio and enter Play. The original 
 
 The [denser ground pass](../../docs/playtests/2026-12-14-snow-surfaces.md#fresh-snowfall) fits continuous banks around the walks and extends to the nearby trees and benches.
 
+## Tape roll clearance
+
+The isolated trial applies tape_roll.py to the loaded classroom during assembly. The four painted topper meshes stay unchanged visually. Separate invisible walls in Arena follow the oval opening and its flared ends. The boost, detection volume and overhead ice use the same center. Recheck the source dimensions before reusing this correction on another classroom revision. The source classroom and main game still need their own checks.
+
+Run TapeRoll.spec.luau in Studio Edit or on the server with asset access. Run TapeFlight.spec.luau on the server after joining with the starter plane. See the [clearance check](../../docs/playtests/2026-12-14-tape-roll.md).
+
 ## Rebuild the standalone trial
 
 From the science-lab checkout run `python -B future/snow-day/build.py` with NumPy, Shapely 2 and triangle. It reads the independent update-one/Vault/trial-classroom.rbxlx generated in the [two-room rehearsal](../science-lab/README.md). It checks key dimensions, builds the independent city, sky and park batches, checks path clearances and writes the client and packed data to FlightTest/SnowStudy.rbxmx and the separate local place. If the latter is open it stages a .building file. Close the trial and rerun to install. No other place is written. Don't promote the test place to production.

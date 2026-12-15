@@ -1,6 +1,7 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked (2026-12-14)
+- [Tape roll clearance](../docs/playtests/2026-12-14-tape-roll.md) is corrected in Snow Day only. Verify the rebuilt tower separately before moving the fix to other maps.
 - [Snow Day](../future/snow-day/README.md) has [four storms and snow spray](../docs/playtests/2026-12-14-snow-powder.md), breakable ice, frostbite and a [heater map](../future/snow-day/heater-map.html). Transitions and Update 1 inclusion remain open.
 - The [winners camera](../docs/playtests/2026-12-14-lab-lanes.md#camera-motion) centers first place and follows Magician. The taller stress test kept all three visible.
 - [Flight lanes and winners](../docs/playtests/2026-12-14-lab-lanes.md) are in the local rehearsal. All 20 boosts are in openings. The greenhouse and radio use school supplies. The control rings are above the fog.
@@ -10,6 +11,7 @@
 - No beta changes. Both individual room files remain available. Check real multi-client performance and memory before integration.
 
 ## Waiting on Alan
+- Fly the tape roll from both sides. Check the walls when banking through the boost.
 - Try the faster icing during a blizzard, then cross a glowing heater. Skim one side of a snow-covered desk and compare the clear center.
 - Fly the block arch, hoops and bell tower. Check the time to dodge, the amount of ice and the effect of a hit.
 - Try [cold flight](../docs/playtests/2026-12-14-snow-warmth.md). Fly clear of the heaters for a minute, skim the edge of a glowing column, then cross its center. Judge the speed loss and how easy the heaters are to find.

@@ -376,6 +376,9 @@ def main():
         count+=len(s.faces)
         print(n,len(s.points),len(s.faces))
     print(count,'triangles across',len(pieces),'parts')
+    from tape_roll import fit_roll
+    arena=next(it for it in room.findall('Item') if name(it)=='Arena')
+    fit_roll(arena,city,name)
     preview_swatches(doc)
     parent=doc.find('Item[@class="StarterPlayer"]/Item[@class="StarterPlayerScripts"]')
     assert not any(name(it)=='SnowStudy' for it in parent)
