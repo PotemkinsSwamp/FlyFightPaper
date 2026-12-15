@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [full snowman contact, throws and the winter sign](handoff-2026-12-15-second-map-lane-pond-patrol.md) in SnowDay-FlightTest.
+
 START HERE for [the snowman swing](handoff-2026-12-14-second-map-lane-swat.md) in SnowDay-FlightTest.
 
 START HERE for [the pond giant size trial](handoff-2026-12-14-second-map-lane-pond-giant.md) in SnowDay-FlightTest.
