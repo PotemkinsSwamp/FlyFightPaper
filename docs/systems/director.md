@@ -240,14 +240,20 @@ desks), with two more pairs crossing its nose, one chasing the other with its gu
   comes down the next one's lane, so the first one climbs away to the side.
 - The live match keeps running behind a film: after a few minutes of Play its scraps and trails drift into the
   picture. Film soon after starting Play; if a sheet shows stray scraps, restart Play and film again.
-- **Trailer (2026-12-14, first one; Alan's verdict open).** Cut with Alan's fan-edit tool, clipAF (`D:\FanEdit\studio`, run as
+- **Trailer (2026-12-14, version 2; Alan's verdict open).** Cut with Alan's fan-edit tool, clipAF (`D:\FanEdit\studio`, run as
   `node D:/FanEdit/studio/packages/cli/dist/cli.js <command>`; its guides are in its `skills/` folder). The edit is one
   HTML file written by `shorts/trailer.py` in the footage folder (`TALL=1` for the phone cut) into the `trailer` and
-  `trailer-tall` projects there: shots from the keeper clips without their title, cut on the music's beats
-  (`audio --only beats`), each kill's loudest sound on a beat (`audio --only onsets` on the clip), the tool's bundled
-  whoosh, riser and bass hit, the game's title art slammed in on a downbeat. `lint`, `render --quality delivery --fps 60`
-  (about a minute), then `audio` on the render for loudness (-16 to -14 LUFS). Neighbouring shots must not show the same
-  place from the same side (the reviewer caught two such pairs). No direction card was filled in: Alan asked for a try.
+  `trailer-tall` projects there; `lint`, `render --quality delivery --fps 60` (about a minute), then `audio` on the
+  render for loudness. What Alan ruled out on version 1 ("that looks and sounds horrible"):
+  - short pieces of the fights shown out of order ("it feels like you cut parts out and we were jumping time"): a
+    trailer is whole fights, each one unbroken stretch that runs into its kill, played one after another, changing on
+    the music's bar lines;
+  - the game's own music ("not action-packed"), added whooshes, riser and bass hit, and "everything at once": action
+    music under the game's own gun and kill sounds, nothing else added.
+  The four keeper clips were filmed over the same street, bridge, river and desk, so each scene is trimmed to a part
+  the others do not show (my reviewer's finding); a better trailer needs fights filmed in other parts of the room.
+  Music: Kevin MacLeod, "Volatile Reaction" (incompetech.com, CC BY 4.0): the credit line in
+  `clips\trailer\MUSIC-CREDIT.txt` goes wherever the trailer is posted.
 - In a clip the kid at the desk cheers once, not on repeat (Alan, 2026-12-14: the repeated fist pump "looks very weird").
 - The screen recording repeats frames (5-9% of them in the keepers, counted with ffmpeg `mpdecimate`), which shows as a
   jittery plane (Alan, 2026-12-14). Not fixed yet.
