@@ -2407,3 +2407,9 @@ Back to [HOME](../HOME.md)
   after the call; report through an attribute and poll. Take 15-s turns between pilots (interleaved) for 10 minutes:
   match noise is large. A "mouse" made from `DevStick` (faster, steadier hand) scores no better than a skilled thumb,
   because the nose lagging the aim limits every pilot more than hand speed.
+- **Scripted thumbs, fourth round** (2026-12-14): a gentle thumb (stick in proportion to the miss) hid the fault Alan hit
+  on his phone (a real thumb pushes the stick to the edge, so just after a turn it reads as pushing away); always run a
+  hard-push thumb too (`stick.Unit` once past 0.2). Count "on the marker" as the nose dot within 3 degrees of the marker
+  on screen: the ring's red/yellow also needs the target inside the weapon's range. A Play match ends after about 8
+  minutes: a longer scripted run loses its plane at the winners' moment (no plane, camera on its side); keep runs
+  under one match or restart Play, telling the other lane first.

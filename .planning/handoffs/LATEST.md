@@ -12,11 +12,11 @@ Previous (marketing): [handoff-2026-12-14-0645-marketing-lane-journal-4-directed
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-14-1549-beta-lane-aim-guide-nose-numbers-next.md)
+[Current beta handoff](handoff-2026-12-14-2025-beta-lane-aim-guide-good-two-weapon-bug-next.md)
 
-START HERE: Version 1952 saved, not published (no match sounds at the main menu; every skill score starts at 1000, Alan's 1600 resets). Phone aim guide moved only the aim circle; Alan's design: pull the nose while the thumb tries, stop at a close zone. Next: its numbers to Alan, then build and a three-pilot Play check. Rojo plugin disconnected (use tools/studio_push.py). Holds: uploads, place saves, publish, the shop, taking the screen while he is at the PC.
+START HERE: Phone aim guide "good enough now" (flies the nose with the orange circle or blue diamond). Alan's phone test: two weapon types break it, a plane stuck midair at a round's end, the guide jumping between planes, no phone standings, no hangar Paper count. His order: bugs first (two-weapon guide first). Main place holds unsaved files; message the marketing lane before any Play there. Holds: uploads, place saves, publish, the shop, taking the screen while he is at the PC.
 
-Previous: [handoff-2026-12-14-0640-beta-lane-aim-guide-broken-on-phone.md](handoff-2026-12-14-0640-beta-lane-aim-guide-broken-on-phone.md)
+Previous: [handoff-2026-12-14-1549-beta-lane-aim-guide-nose-numbers-next.md](handoff-2026-12-14-1549-beta-lane-aim-guide-nose-numbers-next.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 
