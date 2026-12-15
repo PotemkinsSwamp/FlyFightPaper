@@ -4,7 +4,8 @@ local root=script.Parent.Parent
 local Ice=require(script.Parent.Icefall)
 local Frost=require(script.Parent.Frost)
 local white=Color3.new(1,1,1)
-local cold=Color3.fromRGB(99,218,255)
+local warn=Color3.fromRGB(255,164,31)
+local urgent=Color3.fromRGB(255,54,16)
 
 return function(template,folder)
 	local visuals=Instance.new("Folder")
@@ -26,17 +27,30 @@ return function(template,folder)
 	end
 	local function add(node)
 		if live[node] then return end
-		local part=template:Clone()
-		part.Name=node.Name
-		part.Transparency=1
-		part.Parent=visuals
+		local group=Instance.new("Model")
+		group.Name=node.Name
+		group.Parent=visuals
+		local pieces={}
+		for i=1,5 do
+			local base=node:GetAttribute("Root"..i)
+			if not base then break end
+			local size=node:GetAttribute("Shape"..i)
+			local part=template:Clone()
+			part.Name="Ice"..i
+			part.Transparency=1
+			part.Parent=group
+			table.insert(pieces,{base=base,part=part,diameter=size.X,length=size.Y})
+		end
 		local top=node:GetAttribute("top")
 		local heatSite
 		for i,p in Frost.sites do
 			if ((top-p)/Frost.radii).Magnitude<1 then heatSite=i break end
 		end
-		live[node]={part=part,top=top,height=node:GetAttribute("height"),heat=heatSite,
+		live[node]={group=group,pieces=pieces,top=top,height=node:GetAttribute("height"),heat=heatSite,
 			width=node:GetAttribute("width"),yaw=node:GetAttribute("yaw"),duration=node:GetAttribute("duration")}
+	end
+	local function unmark(r)
+		if r.highlight then r.highlight:Destroy() r.highlight=nil end
 	end
 	local routes,connection
 	connection=Run.RenderStepped:Connect(function()
@@ -60,43 +74,59 @@ return function(template,folder)
 			end
 		end
 		for node,r in live do
-			local part=r.part
 			local release=node:GetAttribute("release")
 			local broken=node:GetAttribute("broken")
 			if broken and broken~=r.seen then
 				r.seen=broken
 				if epoch and t-broken<.5 then scatter(node:GetAttribute("impact") or r.top,r.yaw,10,24) end
 			end
-			local age=if broken and not release then t-broken else math.huge
-			local growing=math.clamp((age-Ice.rest)/Ice.growth,0,1)
-			if not epoch or growing<=0 or (r.heat and Frost.phase(r.heat,t-epoch)) then
-				part.Transparency=1
+			if r.static and not release and epoch==r.epoch and broken==r.seenBroken and not r.heat then continue end
+			r.epoch,r.seenBroken=epoch,broken
+			local scale=if release then (node:GetAttribute("size") or 1) else Ice.growthAt(broken,t)
+			if not epoch or scale<=0 or (r.heat and Frost.phase(r.heat,t-epoch)) then
+				unmark(r)
+				for _,piece in r.pieces do piece.part.Transparency=1 end
 				r.static=false
 				continue
 			end
-			local moving=release~=nil
-			if r.static and not moving and growing==1 then continue end
-			part.Transparency=0
-			part.Size=Vector3.new(r.width*(.5+.5*growing),r.height*growing+.35,r.width*.42)
-			local delta=moving and t-release or 0
-			local center=r.top-Vector3.yAxis*(part.Size.Y*.5-1.1)
-			local tilt=0
-			if moving and delta<0 then
-				local pulse=.5+.5*math.sin(delta*27)
-				part.Color=cold:Lerp(white,pulse)
-				part.Material=if pulse>.65 then Enum.Material.Neon else Enum.Material.Ice
-				tilt=math.sin(delta*34)*.15
+			local delta=release and t-release or 0
+			local tilt,drop=0,Vector3.zero
+			if release and delta<0 then
+				if not r.highlight then
+					local h=Instance.new("Highlight")
+					h.DepthMode=Enum.HighlightDepthMode.Occluded
+					h.Adornee=r.group
+					h.OutlineColor=Color3.fromRGB(255,239,160)
+					h.OutlineTransparency=.06
+					h.Parent=r.group
+					r.highlight=h
+				end
+				local phase=math.clamp(1+delta/(node:GetAttribute("delay") or Ice.warning),0,1)
+				local pulse=.5+.5*math.sin(phase*math.pi*5)
+				r.highlight.FillColor=warn:Lerp(urgent,phase)
+				r.highlight.FillTransparency=.1+.32*pulse
+				tilt=math.sin(delta*26)*(.065+.16*phase)
 				if not r.flakeAt or t>r.flakeAt then
-					scatter(r.top-Vector3.yAxis*2,r.yaw,2,10)
-					r.flakeAt=t+.23
+					scatter(r.top-Vector3.yAxis*2,r.yaw,3,13)
+					r.flakeAt=t+.17
 				end
 			else
-				part.Color=white
-				part.Material=Enum.Material.Ice
-				if moving then center=Ice.center(r,math.min(delta,r.duration)) end
+				unmark(r)
+				if release then drop=Ice.center(r,math.min(delta,r.duration))-Ice.center(r,0) end
 			end
-			part.CFrame=CFrame.new(center)*CFrame.Angles(0,r.yaw,tilt)
-			r.static=not moving and growing==1
+			for j,piece in r.pieces do
+				local part=piece.part
+				local _,length,width=Ice.shape(piece,scale)
+				local inset=math.min(2.4,width*.44)
+				local h=math.max(.05,length+inset)
+				part.Size=Vector3.new(width,h,width)
+				part.CFrame=CFrame.new(piece.base+drop+Vector3.yAxis*inset)
+					*CFrame.Angles(0,r.yaw+j*1.7,tilt)*CFrame.new(0,-h*.5,0)
+				part.Transparency=0
+				part.Material=Enum.Material.Ice
+				part.Color=white
+			end
+			r.static=not release and scale==1
 		end
 	end)
 end

@@ -1,7 +1,7 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked (2026-12-14)
-- [Snow Day](../future/snow-day/README.md) now has [falling ice](../docs/playtests/2026-12-14-snow-ice.md), frostbite and four cycling heaters. Blizzards, transitions and Update 1 inclusion remain open.
+- [Snow Day](../future/snow-day/README.md) now has [breakable hanging ice](../docs/playtests/2026-12-14-ice-contact.md), frostbite and a [heater map](../future/snow-day/heater-map.html). Blizzards, transitions and Update 1 inclusion remain open.
 - The [winners camera](../docs/playtests/2026-12-14-lab-lanes.md#camera-motion) centers first place and follows Magician. The taller stress test kept all three visible.
 - [Flight lanes and winners](../docs/playtests/2026-12-14-lab-lanes.md) are in the local rehearsal. All 20 boosts are in openings. The greenhouse and radio use school supplies. The control rings are above the fog.
 - The [worktop and cover decision](../docs/decisions/2026-12-14-lab-worktop.md) replaces the temporary podium and cart location. The local build includes the latest phone changes.

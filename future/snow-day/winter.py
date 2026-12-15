@@ -8,7 +8,7 @@ from shapely.geometry import box,Point,shape
 import triangle
 
 # The original finish on the bell and at Fountain Park stays a separate bake.
-from build import Skin, color, radial, vein, name, SNOW, ICE, HERE, TAU, spire
+from build import Skin, color, radial, vein, name, SNOW, ICE, HERE, TAU
 
 def frame(i):
     p=i.find('Properties')
@@ -150,7 +150,7 @@ def ground(out,plan):
     for side in (-1,1):
         sheet(out,'Floor',floor.intersection(box(-1400,0 if side>0 else -1100,1400,1100 if side>0 else 0)),0,47)
 
-def roofs(out,plan,marks):
+def roofs(out,plan,marks,lips):
     # A patch needs continuous support at all three vertices and its center.
     # Separate samples across parapets, open shafts and other height jumps.
     maps=np.load(HERE/'surfaces.npz')
@@ -230,7 +230,7 @@ def roofs(out,plan,marks):
                 patch.tri(lookup[b],base[a],base[b])
         if patch.faces:
             if layer=='Roof' and h.max()>65:
-                edge_ice(out,key,grid,x0,z0,marks)
+                edge_ice(lips,key,grid,x0,z0,marks)
             covered.add(key)
             out.add(layer,patch)
     missing={b['name'] for b in plan['buildings']}-covered
@@ -302,9 +302,6 @@ def furniture(out,city):
         elif k=='ceiling-light':
             for side in (-1,1):
                 drift(s,lambda a,b,c:pt(a,sy/2+b,side*(sz*.5-3)+c),sx*.47,3,2.3,z+side,20)
-            for j in range(4):
-                loc=pt((-58 if x<0 else 39)+6*j,-sy/2,sz*.41)
-                spire(s,loc[0],loc[2],loc[1],2.45,12+7*(j%3),j)
         elif k=='ceiling-ring':
             last=None
             for j in range(15):
@@ -391,19 +388,19 @@ def snowfall(out):
                 s.tri(corner[b],corner[4],corner[a])
         out.add('Flakes'+str(layer)+'_',s)
 
-def classroom(room,city):
+def classroom(room,city,lips):
     plan=json.loads((HERE.parents[1]/'assets/rug/replan-v4.json').read_text())
     settings=json.loads((HERE.parents[1]/'config/gameplay.json').read_text())
     out=Batches()
     ground(out,plan)
-    roofs(out,plan,[row['at'] for row in settings['world']['paper_targets']])
+    roofs(out,plan,[row['at'] for row in settings['world']['paper_targets']],lips)
     furniture(out,city)
     windows(out,room)
     snowfall(out)
     return out.items()
 
-def edge_ice(out,key,grid,x0,z0,marks):
-    """Use a short group on an exposed lip. Never create a hazard column."""
+def edge_ice(lips,key,grid,x0,z0,marks):
+    """Keep the surveyed roof line for the server. Reject launch approaches."""
     seed=sum((j+1)*ord(c) for j,c in enumerate(key))
     roof=grid.max()
     for turn in range(4):
@@ -429,9 +426,7 @@ def edge_ice(out,key,grid,x0,z0,marks):
                     (grid.shape[0]-1-b+x0,a+z0))[i]
         x,z=world(k,y)
         if any(hypot(x-a,z-c)<22 and abs(h-b)<28 for a,b,c in marks):continue
-        cluster=Skin()
-        for j in range(3):
-            x,z=world(k-.6,y-4+j*4)
-            spire(cluster,x,z,profile[k,y-4+4*j],1.75,8+(seed+j*7)%10,j)
-        out.add('EaveIce',cluster)
+        if abs(z)>498 or key=='bell-tower':continue
+        u,v=world(k-1,y)
+        lips.append([float(x),float(h),float(z),float(u-x),float(v-z)])
         break

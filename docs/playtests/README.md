@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-14 Hanging ice and warning visibility](2026-12-14-ice-contact.md)
 - [2026-12-14 Falling ice in Snow Day](2026-12-14-snow-ice.md)
 - [2026-12-14 Portable heater in Snow Day](2026-12-14-heater.md)
 - [2026-12-14 Cold flight and recovery](2026-12-14-snow-warmth.md)

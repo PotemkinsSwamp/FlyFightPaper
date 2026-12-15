@@ -104,16 +104,6 @@ def spire(s,x,z,y,r,h,seed):
             bands.append([s.point(v(n,k),shade) for n in [j,j+1]])
         for a,b in zip(bands,bands[1:]): s.strip(a,b)
 
-def icicles(s):
-    for i in range(4):
-        for sign in [-1,1]:
-            for j,x in enumerate([48,56,65]):
-                h=([11,23,15] if sign==1 else [15,10,20])[j]+1.5*sin(i*2+sign*j)
-                a,y,b=side(i,x*sign,415.8,78.2)
-                spire(s,a,b,y,2.1+h*.044,h,i+j)
-                # A shorter folded facet along the lit side of each base.
-                spire(s,a+1.9,b-.7,y,1.24,h*.54,i+j+3)
-
 def soft_strip(s,i,start,end,r,width,base,h,seed):
     # One bank swept along a ledge. A soft roll hangs down over its outer lip.
     rows=[[] for _ in range(8)]
@@ -303,7 +293,7 @@ def add(parent,kind,n,value=None):
     if value is not None: ET.SubElement(p,'string',name='Value').text=value
     return it
 
-layers=[('Crown',roof),('Eaves',icicles),('Shelves',ledges),('Rims',rims),
+layers=[('Crown',roof),('Shelves',ledges),('Rims',rims),
         ('Basin',frozen),('Banks',park),('Glaze',glaze)]
 
 def validate_city(doc):
@@ -346,8 +336,6 @@ def check_clearance(n,skin):
     # Check the actual triangles, including interiors, against the circular
     # walk, the two crossing walks and the three existing bench footprints.
     p=np.array([v for v,c in skin.points])
-    if n=='Eaves':
-        assert np.abs(p[:,[0,2]]).min()>41, 'ice in the flight lane'
     if n not in ('Banks','Glaze'):return
     a,b,c=p[skin.faces].transpose(1,0,2)
     samples=np.vstack([a,b,c,(a+b+c)/3,(a+b)/2,(b+c)/2,(c+a)/2])
@@ -368,10 +356,9 @@ def main():
     room=doc.find('Item[@class="Workspace"]')
     city=next(it for it in room.iter('Item') if name(it)=='CityToys')
     count=0
-    # Reuse the bell tower's ice. The client instances one shared asset.
+    # One vertical point. Each copy will meet its own measured surface.
     def cluster(s):
-        for j,(x,z,h,r) in enumerate([(-7,0,9,2.7),(-4,1,14,2.5),(0,-.4,21,4),(4,0,11,2.5),(7,-1,15,2.4)]):
-            spire(s,x,z,0,r,h,j)
+        spire(s,0,0,0,3,18,1)
     batches=[('IceCluster',cluster)]+layers+[('Dusting',lambda s:dusting(s,city))]
     pieces=[]
     for n,build in batches:
@@ -380,7 +367,8 @@ def main():
         check_clearance(n,s)
         pieces.append((n,s))
     from winter import classroom
-    pieces.extend(classroom(room,city))
+    lips=[]
+    pieces.extend(classroom(room,city,lips))
     for n,s in pieces:
         raw=s.pack()
         folder=add(script,'Folder',n)
@@ -394,6 +382,9 @@ def main():
     parent.append(script)
     from warmth import install
     install(doc,parent,add,name)
+    import json
+    trial=next(i for i in doc.iter('Item') if i.get('class')=='Folder' and name(i)=='Trial')
+    add(trial,'StringValue','RoofLips',json.dumps(lips))
     stage=OUT.with_suffix('.building')
     doc.write(stage,encoding='utf-8')
     ET.ElementTree(asset).write(OUT.parent/'SnowStudy.rbxmx',encoding='utf-8')
