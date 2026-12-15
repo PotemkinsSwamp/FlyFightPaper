@@ -396,13 +396,14 @@ function Effects.start(getPlane)
   if plane and plane.Parent and plane:GetAttribute("State")=="FLYING" and not Root:GetAttribute("OverlayOpen") and plane:FindFirstChild("Root") then return plane end
  end
  local function refresh(plane)
-  local key=tostring(plane:GetAttribute("Mounts")).."|"..tostring(plane:GetAttribute("Life"))
+  local fast=Players.LocalPlayer:GetAttribute("FastFirst")==true -- phones: the faster gun on FIRE (CombatService:fastFirst)
+  local key=tostring(plane:GetAttribute("Mounts")).."|"..tostring(plane:GetAttribute("Life")).."|"..tostring(fast)
   if key==mountKey and plane==mountPlane then return end
   local previous={};local now=workspace:GetServerTimeNow()
   if plane==mountPlane and plane:GetAttribute("Life")==mountLife then for _,mount in ipairs(mounts) do previous[mount.slot]=mount end end
   mountPlane,mountLife=plane,plane:GetAttribute("Life")
   mountKey,mounts=key,{}
-  local ids=string.split(plane:GetAttribute("Mounts") or "",",");local groups=assert(Rules.triggerGroups({weapon_mounts=ids}))
+  local ids=string.split(plane:GetAttribute("Mounts") or "",",");local groups=assert(Rules.triggerGroups({weapon_mounts=ids},fast and Catalog or nil))
   roundRobin={0,0}
   for slot,id in ipairs(ids) do
    local weapon=id~="" and Catalog:get(id)

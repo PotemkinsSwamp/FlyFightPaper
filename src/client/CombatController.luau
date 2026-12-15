@@ -6,6 +6,7 @@ local Root=RS:WaitForChild("FlyFightPaper")
 local Controller={}
 function Controller.start(getPlane,effects)
  local remote=Root:WaitForChild("CombatInput")
+ local flightAction,fastSent=Root:WaitForChild("FlightAction"),nil
  local held={false,false};local seq,life,clock=0,nil,0
  local Touch=require(script.Parent.TouchControls)
  local FlightState=require(script.Parent.FlightController).state
@@ -68,6 +69,10 @@ function Controller.start(getPlane,effects)
   local nowAuto=Touch.active() and Root:GetAttribute("AutoFire")~=false and FlightState.onTarget==true and not Root:GetAttribute("OverlayOpen") and not inLesson()
   if nowAuto~=auto then auto=nowAuto;effects.press(1,down(1));send(1) end
   if finger2 then phone2() end
+  -- Phones, Settings "Fast gun on FIRE" (on by default; Alan 2026-12-14): the server puts the faster gun on the big
+  -- FIRE button and says so in the player attribute FastFirst, which the HUD and these triggers read.
+  local fast=Touch.active() and Root:GetAttribute("FasterOnFire")~=false
+  if fast~=fastSent then fastSent=fast;flightAction:FireServer("fastFirst",fast) end
   for which=1,2 do if burstUntil[which]>0 and os.clock()>=burstUntil[which] then burstUntil[which]=0;effects.press(which,down(which));send(which) end end
   local firing=down(1) or down(2)
   if clock>=(firing and 1/30 or .1) then

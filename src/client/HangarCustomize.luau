@@ -578,7 +578,8 @@ function Customize.draw(content, ctx)
 		ctx.statSheet(stats, nil, STATS_X, STATS_Y, STATS_W, "tall")
 		if state.slot == "weapons" then
 			local body = ctx.catalog:get(draft.body)
-			local groups = assert(CombatRules.triggerGroups(draft))
+			-- (phones with "Faster gun on FIRE": the faster gun is the left click, FIRE; CombatService:fastFirst)
+			local groups = assert(CombatRules.triggerGroups(draft, game:GetService("Players").LocalPlayer:GetAttribute("FastFirst") == true and ctx.catalog or nil))
 			local m = math.min(state.mount, body.mount_count)
 			local part = draft.weapon_mounts[m] and ctx.catalog:get(draft.weapon_mounts[m])
 			-- Key: a coloured dot and the size word for each mount size, top-left of the photo.

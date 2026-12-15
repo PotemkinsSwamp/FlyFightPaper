@@ -1,7 +1,14 @@
 local Rules = {}
 local Config = require(script.Parent.Parent.Generated.Gameplay).combat
--- The first filled mount's type goes on left click; every mount of the other type goes on right click.
-function Rules.triggerGroups(loadout)
+-- How many shots a second a weapon fires (a burst's shots over the burst's whole time).
+function Rules.shotsPerSecond(weapon)
+	if weapon.fire_mode=="burst" then return weapon.burst_count/weapon.burst_period end
+	return 1/weapon.shot_interval
+end
+-- The first filled mount's type goes on left click (group 1); every mount of the other type goes on right click.
+-- `catalog` given (phones, Settings "Faster gun on FIRE", Alan 2026-12-14): the type with more shots a second goes on
+-- group 1, the big FIRE button; equal rates keep the mount order.
+function Rules.triggerGroups(loadout,catalog)
 	local groups,types,count={},{},0
 	for slot,id in ipairs(loadout.weapon_mounts) do
 		groups[slot]=false
@@ -11,6 +18,13 @@ function Rules.triggerGroups(loadout)
 				types[id]=count
 			end
 			groups[slot]=types[id]
+		end
+	end
+	if catalog and count==2 then
+		local first,second
+		for id,group in types do if group==1 then first=id else second=id end end
+		if Rules.shotsPerSecond(catalog:get(second))>Rules.shotsPerSecond(catalog:get(first)) then
+			for slot,group in groups do if group then groups[slot]=3-group end end
 		end
 	end
 	return groups

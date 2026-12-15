@@ -309,7 +309,17 @@ ring is red or yellow (the shots land), on by default, with an Auto-fire switch 
 while it stays on (Alan 2026-12-14, [decision](../decisions/2026-12-14-thumb-tip-hold-2-launch-rescue.md): the first
 shot had gone before the aim guide got the nose there); the same switch turns it off. `FlightHUD` sets `onTarget` and
 `onTarget2`, `CombatController` fires (`phone2`). The guide only pulls with a thumb on the stick, so phones get a thumb
-tip (`tipThumb`, [tutorial](tutorial.md)).
+tip (`tipThumb`, [tutorial](tutorial.md)). **The faster gun on FIRE (phones, Alan 2026-12-14):** the big FIRE button
+fires whichever weapon type has more shots a second (`CombatRules.shotsPerSecond`: one over the time between shots, a
+burst's shots over its period; equal keeps the mount order), and everything tied to FIRE goes with it (orange ring,
+auto-fire, the guide's orange); 2 gets the other. Settings > Controls "Fast gun on FIRE", on by default
+(`settings.fasterOnFire`); off = the front gun on FIRE as on PC. The client sends FlightAction "fastFirst" (touch and
+the switch); the server sets the player attribute `FastFirst` and rebuilds the triggers (`CombatService:fastFirst`,
+`refit`), and every reader of the groups (`CombatEffects`, `FlightHUD`, `HangarCustomize`) passes the catalog to
+`CombatRules.triggerGroups` while it is on. PC and bots keep the mount order. Checked in Play (2026-12-14, thumbtack in
+front + pellets, phone layout; tests 956): FIRE named and fired the pellets, 2 the thumbtack; the switch off, PC, and
+back each swapped them at once, mid-flight too. Controls' five switches sit 78 apart (were 95) to fit the fifth: seen
+on an iPhone 14 size, every word on the page, each tick clear of the box above.
 Mouse players are unchanged.
 The orange ring follows the enemy whose ring (its lead) is nearest the aim circle, not the nearest plane, and keeps it
 until another's ring is 3 degrees nearer (Alan 2026-10-19, [decision](../decisions/2026-10-19-range-row-picker-and-aim-pick.md)).

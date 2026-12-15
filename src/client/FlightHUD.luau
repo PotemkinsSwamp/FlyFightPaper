@@ -151,10 +151,12 @@ function HUD.start(getPlane, action)
 		return arrow
 	end
 	-- The aimed (non-homing) weapon on each trigger: { [1] = left-click weapon, [2] = right-click weapon }.
+	-- Phones with Settings "Faster gun on FIRE": the faster gun is trigger 1 (the server's word, CombatService:fastFirst).
+	local function fastFirst() return Players.LocalPlayer:GetAttribute("FastFirst") == true and Catalog or nil end
 	local function gunWeapons(plane)
 		local found = {}
 		local ids=string.split(plane:GetAttribute("Mounts") or "", ",")
-		local groups=assert(CombatRules.triggerGroups({weapon_mounts=ids}))
+		local groups=assert(CombatRules.triggerGroups({weapon_mounts=ids}, fastFirst()))
 		for slot, id in ipairs(ids) do
 			local weapon = id ~= "" and Catalog:get(id)
 			if weapon and not weapon.homing then found[groups[slot]] = found[groups[slot]] or weapon end
@@ -798,7 +800,7 @@ function HUD.start(getPlane, action)
 		slowTag.Text, slowTag.Visible = slow, slow ~= ""
 		left.Visible = not plane:GetAttribute("Pinned") -- the Range: nothing hurts you and Lift never runs out
 		local ids=string.split(plane:GetAttribute("Mounts") or "",",")
-		local groups=assert(CombatRules.triggerGroups({weapon_mounts=ids}));local eraserButton="right-click"
+		local groups=assert(CombatRules.triggerGroups({weapon_mounts=ids},fastFirst()));local eraserButton="right-click"
 		for slot,id in ipairs(ids) do if id=="eraser" then eraserButton=(groups[slot]==1 and "left" or "right").."-click" end end
 		local progress=plane:GetAttribute("LockProgress") or 0
 		for group, row in triggerRows do

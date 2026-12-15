@@ -198,10 +198,12 @@ function SettingsScreen.new(playerGui, api)
 		end)
 	end, T(48))
 	whiteWords(move)
-	tickRow(touchOnly, "launchThrow", "Launch throw", BY + 545) -- the kid's throw when you press LAUNCH (LaunchThrow)
-	tickRow(touchOnly, "autoFire", "Auto-fire", BY + 640) -- FIRE shoots by itself while the dot is on target
-	tickRow(touchOnly, "speedMatch", "Speed match", BY + 735) -- close behind an enemy, your speed eases to theirs
-	tickRow(touchOnly, "aimGuide", "Aim guide", BY + 830) -- pulls the nose toward the plane you chase (AimHelp.guide)
+	-- (78 apart, was 95, to fit the fifth with each tick clear of the box above: Alan 2026-12-14)
+	tickRow(touchOnly, "launchThrow", "Launch throw", BY + 528) -- the kid's throw when you press LAUNCH (LaunchThrow)
+	tickRow(touchOnly, "autoFire", "Auto-fire", BY + 606) -- FIRE shoots by itself while the dot is on target
+	tickRow(touchOnly, "fasterOnFire", "Fast gun on FIRE", BY + 684) -- the faster gun on the big button (CombatController)
+	tickRow(touchOnly, "speedMatch", "Speed match", BY + 762) -- close behind an enemy, your speed eases to theirs
+	tickRow(touchOnly, "aimGuide", "Aim guide", BY + 840) -- pulls the nose toward the plane you chase (AimHelp.guide)
 	-- A PC's keys (docs/plan/CONTROLS-PLAN.md part 2): click a key's tab, press the new key.
 	tickRow(pcOnly, "launchThrow", "Launch throw", BY + 410, "launchThrowPc")
 	write(pcOnly, "KeysLabel", "Keys", X, BY + 520, 52, 200)
@@ -340,6 +342,7 @@ function SettingsScreen.new(playerGui, api)
 		settings.crosshairSize = settings.crosshairSize or "Medium"
 		settings.matchTips = settings.matchTips ~= false
 		settings.autoFire = settings.autoFire ~= false
+		settings.fasterOnFire = settings.fasterOnFire ~= false
 		settings.speedMatch = settings.speedMatch ~= false
 		settings.aimGuide = settings.aimGuide ~= false
 		settings.launchThrow = settings.launchThrow ~= false

@@ -35,13 +35,18 @@ function Service:attach(p)
  local previous=self.info[p.id]
  local now=workspace:GetServerTimeNow()
  local info={mounts={},held={false,false},roundRobin={0,0},history={},track={},activeErasers=previous and previous.activeErasers or 0,seq=0,window=0,messages={0,0},aim=p.body.CFrame.LookVector,aims={},aimData={}}
- local groups=assert(Rules.triggerGroups(p.loadout))
+ local groups=assert(Rules.triggerGroups(p.loadout,self:fastFirst(p)))
  for index,weaponId in ipairs(p.loadout.weapon_mounts) do
   if weaponId then local weapon=self.flight.catalog.byId[weaponId];table.insert(info.mounts,{slot=index,weapon=weapon,group=groups[index],readyAt=0,burstLeft=0,heat=0,cooling=false,heatAt=now}) end
  end
  self.info[p.id]=info
  self:publishMounts(p)
  self:publishHeat(p,now)
+end
+-- A phone pilot with Settings "Faster gun on FIRE" on (the player attribute FastFirst, set from FlightAction
+-- "fastFirst"): the faster gun is group 1 (Rules.triggerGroups). Bots and PC keep the mount order.
+function Service:fastFirst(p)
+ return p.player and p.player:GetAttribute("FastFirst")==true and self.flight.catalog or nil
 end
 function Service:coolMount(mount,firing,now)
  mount.heat,mount.cooling=Rules.heatStep(mount.heat or 0,mount.cooling==true,firing,now-(mount.heatAt or now),mount.weapon)
@@ -142,7 +147,7 @@ function Service:refit(p)
  for _,mount in ipairs(info.mounts) do self:coolMount(mount,info.held[mount.group] and self:eligible(p) and not p.overlay,now) end
  local previous={};for _,m in ipairs(info.mounts) do previous[m.slot]=m end
  info.mounts={};info.held={false,false};info.aims={};info.aimData={};info.roundRobin={0,0};info.lockPilot=nil;self:publishMounts(p)
- local groups=assert(Rules.triggerGroups(p.loadout))
+ local groups=assert(Rules.triggerGroups(p.loadout,self:fastFirst(p)))
  for slot,id in ipairs(p.loadout.weapon_mounts) do
   if id then
    local weapon=self.flight.catalog:get(id);local old=previous[slot]

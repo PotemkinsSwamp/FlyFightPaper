@@ -14,6 +14,12 @@ After his phone test ([playtest](../playtests/2026-12-14-aim-guide-needs-thumb-d
   0.5 s (`launch_rescue_stuck_seconds`) is put back where its takeoff ends, still flying. Each rescue writes a server
   warning (where it was, how far from the handover, the player's ping) to find the real cause.
 
+- **The faster gun on FIRE (phones; asked and OK'd later the same evening, "yes build it that way"):** the big FIRE
+  button fires the weapon type with more shots a second (pellets 10, thumbtack 3, crayon 0.5); the orange ring,
+  auto-fire and the guide's orange go with it; 2 gets the other with the blue diamond. Settings > Controls switch, on
+  by default; off = the front gun on FIRE. PC and bots unchanged. Claude's calls: the switch reads "Fast gun on FIRE"
+  ("Faster gun on FIRE" ran past the page on a phone); a burst gun counts its shots over the burst's whole time.
+
 ## Why
 The guide worked all along but nobody would guess the thumb; the first shot of a slow weapon was spent before the guide
 could help; the desk fold was unfair and its cause is unknown (the code shows none; a phone still loading may carry on

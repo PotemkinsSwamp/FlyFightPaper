@@ -98,6 +98,15 @@ function Service.new()
  for _,part in ipairs(self.room:GetChildren()) do if part:IsA("BasePart") and part.Name:match("^NeutralDesk%d+$") then table.insert(self.neutralDesks,part) end end
  self.remote=Instance.new("RemoteEvent");self.remote.Name="FlightAction";self.remote.Parent=Root
  self.remote.OnServerEvent:Connect(function(player,action,value)
+  -- Phones, Settings "Faster gun on FIRE" (Alan 2026-12-14; CombatController sends it, in a match or not): the faster
+  -- gun goes on group 1 (CombatService:fastFirst); a flying plane's triggers are rebuilt at once.
+  if action=="fastFirst" then
+   if type(value)=="boolean" and player:GetAttribute("FastFirst")~=value then
+    player:SetAttribute("FastFirst",value)
+    local p=self.pilots[player];if p and self.onRefold then self.onRefold(p) end
+   end
+   return
+  end
   local p=self.pilots[player];if not p then return end
   if action=="boost" or action=="brake" then
    if type(value)=="boolean" then p[action.."Held"]=value end
