@@ -97,7 +97,7 @@ return function(left, rows, paper, art)
 		local warming = mode ~= ""
 		strip.ImageColor3 = warming and Color3.fromRGB(255,218,137) or Color3.fromRGB(191,234,255)
 		label.TextColor3 = warming and heat or ink
-		local penalty = math.round(frost*Frost.loss*100)
+		local penalty = math.round((plane:GetAttribute("SnowLoss") or 0)*100)
 		local powered = (plane:GetAttribute("Lift") or 0)>0 or plane:GetAttribute("Boosting")
 		local status = powered and penalty>0 and ("Frost  -%d%% speed"):format(penalty) or "Frost"
 		label.Text = mode=="Warm" and "Warmed up!" or mode=="Thaw" and "Thawing" or status.."   /   "..direction(plane,now-epoch)

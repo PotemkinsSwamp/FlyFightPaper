@@ -3,22 +3,26 @@ assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())
 local B=require(game.ReplicatedStorage.FlyFightPaper.Trial.Blizzard)
 local wet,warnings,runs=0,0,0
 local before=0
+local expected={45,160,275,390}
 for k=0,4800 do
 	local t=k/10
 	local power,n,sign=B.sample(t)
 	assert(power>=0 and power<=1 and math.abs(power-before)<.055,t)
 	if n>0 then
-		assert(n<=8 and power==0 and (math.ceil(100-t)==n or math.ceil(300-t)==n))
+		assert(n<=8 and power==0 and math.ceil(expected[runs+1]-t)==n)
 		warnings+=1
 	end
 	if power>0 then
 		if before==0 then runs+=1 end
-		assert(sign==(t<200 and 1 or -1))
+		assert(sign==(runs%2==1 and 1 or -1))
 		wet+=1
 	end
 	before=power
 end
-assert(runs==2 and wet==998 and warnings==160)
+assert(runs==4 and wet==1596 and warnings==320)
+for _,at in expected do
+	assert(B.cold(at-1)==0 and B.cold(at+8)==1 and B.cold(at+40)==0)
+end
 assert(B.sample(nil)==0 and B.sample(-10)==0 and B.sample(480)==0)
 assert(B.range(.95)>=280 and B.range(.95)<350 and B.range(0)>=800)
 local sky={}

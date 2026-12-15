@@ -8,7 +8,7 @@ The **bell tower** over Town Square is the centrepiece. Ruler bridges run roof t
 stalls fill the ground. Ten hidden kid-drawn paper targets sit on rooftops, and a chalk eraser lies in the fountain
 park south of the bell tower.
 
-The [Snow Day trial](../../future/snow-day/README.md) adds winter scenery, falling ice, frostbite, four cycling heaters and two blizzards in its own FlightTest copy.
+The [Snow Day trial](../../future/snow-day/README.md) adds falling ice, four cycling heaters, four blizzards, faster icing in storms and powder that kicks up on contact in its own FlightTest copy.
 
 ## Where it stands (2026-10-16, evening)
 In the game: the **new town (layout D)** — `default.project.json` now builds `city-rug-v4.rbxmx` and `city-toys-v4.rbxmx`

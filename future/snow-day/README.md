@@ -24,7 +24,7 @@ Only the disposable test copy skips unbaked cosmetic swatches under the replicat
 
 The approved [portable heater](Heater.png) is in SnowDay-FlightTest. See the [measurement chart](heater.html) and [Play comparison notes](../../docs/playtests/2026-12-14-heater.md). heater.py builds the appliance offline with Roblox parts. WarmAir.luau turns the front of each copy toward its clear approach between the trees and animates its lamp and tubes. Alan wants a concept before each new prop or building, then an assembly from Roblox parts. The fans and heaters represent actual appliances in the classroom.
 
-Desk observation for the next pass: Alan felt a brief catch in a drift and could not repeat it. The snow is visual only. Eight downward checks hit the original DeskSouth3 surface under the drifts. Consider a small powder spray on a skim, kept separate from the desk's usual impact rules.
+Powder.luau adds loose snow on contact. SnowStudy.luau passes it the rendered mesh and transform for each drift, including shared props and train cars. A small spatial index narrows the search before testing the nose, belly and wings against actual snow triangles. The impact burst and wake are local effects. There is no added collision, friction or permanent track. Run Powder.spec.luau on the client to test the geometry.
 
 Use current Classroom City as the physical layout. The FlightTest references in the gallery came from the local classroom copy. The generated images change some shapes, lettering, distances and object counts. Keep existing signs, the original train, planes, roofs, supported rails, hangars and landmarks when building. Preserve navigable widths. Keep mobile supports anchored. Use one snowman, the pond version with a paper cup, buttons, pencil and craft sticks. Use the measured rug locations in Frost.luau. Show clear routes through the snow and one or two changed approaches with banks, never invisible collision.
 
@@ -38,7 +38,7 @@ warmth.py builds a shared heater model and adds the round clock, flight speed an
 
 ### Frost and warmth
 
-- Measure continuous exposed flight time, independent of score, rank and folds. Start after launch protection. First 30 seconds at full speed, then gradually reach a 12% cruise penalty over the next 90 seconds. Start a new life warm. Keep normal turn rate, boost control and braking. Do not penalize empty Lift twice. Measure actual speeds on the slowest and fastest builds.
+- Exposed flight time begins after launch protection, independent of score. In calm air a new life gets 30 seconds at full speed, then a gradual slowdown to 12% after another 90 seconds. At the storm's peak time counts three times as fast and the cap reaches 22%. Both changes ease with the storm. Accumulated frost stays until warmed or on a new life. A heater can clear it during a storm. No damage or additional glide penalty. Test the slowest and fastest builds by hand.
 - Frost creeps from the outside corners of the existing health, Lift and boost strip. The backing shifts blue and small icicles grow below the strip. Keep numbers, icons, active fill and low-health warnings readable on phones. Never tint the whole view. Melt from the edges when warming.
 - [Four heaters](heater-map.html) alternate diagonal pairs every 40 seconds with two seconds of overlap. The warm region extends 156 studs sideways and 182 vertically from 94 studs up. The inner 59% clears cold. The coils pulse and fade in their last five seconds. Use a pass through the core to remove all accumulated chill. A glancing pass removes some. No need to stop or hover. A heater does not heal. Keep Lift refill on the fans initially to avoid replacing both resources with one stop.
 - The pad has a permanent snow clearance and is passable scenery. Future work includes dynamic melting. Stop growth above it and break falling ice on entry. Keep hangars, scripted launches and sheltered ducts clear. Check that a pilot can reach warmth without crossing an entire map or camping in the scoring ring.
@@ -52,11 +52,11 @@ warmth.py builds a shared heater model and adds the round clock, flight speed an
 
 ### Blizzard trial
 
-The two storms begin with 6:20 and 3:00 left in an eight-minute match. A pinned blue countdown starts eight seconds before each. Snow builds for seven seconds, gusts for 34 and fades over nine. The second wind crosses the room the other way. These are trial times.
+Four 40-second storms begin with 7:15, 5:20, 3:25 and 1:30 left in an eight-minute round. Each has an eight-second warning. Snow builds for seven seconds, gusts for 24 and fades over nine. Wind direction alternates. These times and the cold curve are trial choices.
 
-Blizzard.luau reads SnowRound so a late join sees the current phase. BlowingSnow.luau emits three layers in world space and reduces the particle count at low quality. SnowStudy.luau starts the effect. warmth.py connects it to the local copy's flight news slot and the same visibility calculation used by the chalk cloud. Chalk takes priority while inside, then the storm resumes if still active. Snow hides distant pilot labels and outlines. Objective direction, heaters, icing, steering and health rules stay as before.
+Blizzard.luau reads SnowRound so a late join sees the current phase. BlowingSnow.luau emits three layers in world space and reduces the particle count at low quality. SnowStudy.luau starts the effect. warmth.py connects it to the local copy's flight news slot and the same visibility calculation used by the chalk cloud. Chalk takes priority while inside, then the storm resumes if still active. Snow hides distant pilot labels and outlines. Frost.luau samples the same storm clock on the server and sends the actual speed loss to FrostBars.luau. Objective direction, heater placement, steering and health rules stay as before.
 
-Run Blizzard.spec.luau in local Studio for timing and restoration checks. See [Play results](../../docs/playtests/2026-12-14-snow-blizzard.md).
+Run Blizzard.spec.luau in local Studio for timing and restoration checks. See [the first visibility tests](../../docs/playtests/2026-12-14-snow-blizzard.md) and [the four-storm and powder test](../../docs/playtests/2026-12-14-snow-powder.md).
 
 ### Remaining ice and visibility work
 

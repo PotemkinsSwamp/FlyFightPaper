@@ -17,6 +17,9 @@ tint.Brightness=.047
 tint.Saturation=-.10
 tint.Enabled=false
 local motion
+local trial=game.ReplicatedStorage.FlyFightPaper:WaitForChild("Trial")
+local Powder=require(trial:WaitForChild("Powder"))
+local surfaces=Powder.new(folder)
 
 local function decode(source)
     local parts = {}
@@ -91,6 +94,7 @@ local function decode(source)
             for j=1,12 do cf[j]=buffer.readf32(b,i+(j-1)*4) end
             instance.Size=original*scale
             instance.CFrame=CFrame.new(table.unpack(cf))*CFrame.new(vec(0)*scale)
+            surfaces.add(instance,result,scale)
             if instance~=part then table.insert(built,instance) end
         end
     elseif index then
@@ -138,6 +142,7 @@ local function decode(source)
             end)
         end
     end
+    if start==buffer.len(b) and not layer then surfaces.add(part,result,1) end
     part:SetAttribute("Triangles",nf)
     return part
 end
@@ -181,7 +186,7 @@ end)
 script.Destroying:Connect(clear)
 script:GetAttributeChangedSignal("Only"):Connect(show)
 show()
-local trial=game.ReplicatedStorage.FlyFightPaper:WaitForChild("Trial")
+Powder.start(surfaces,folder)
 require(trial.IceDisplay)(folder:WaitForChild("IceCluster"),folder)
 require(trial.BlowingSnow)(folder)
 folder:SetAttribute("Ready",true)

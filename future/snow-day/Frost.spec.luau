@@ -41,5 +41,21 @@ assert(step(.05)==1)
 assert(F.step(p,12,12,nil,false)==1)
 p.body.Position=Vector3.new(-453,640,-379)
 assert(step(120)==1)
+-- A fresh life during peak snow has ten unprotected seconds at full speed.
+for _,at in {45,160,275,390} do
+ p.life+=1
+ p.body.Position=far
+ for i=1,10 do assert(F.step(p,1,at+8+i,0,false)==1) end
+ assert(F.step(p,1,at+19,0,false)<1)
+ assert(F.step(p,29,at+21,0,false)==.78 and m:GetAttribute("SnowLoss")==.22)
+ m:SetAttribute("Lift",0)
+ assert(F.step(p,.1,at+22,0,false)==1 and m:GetAttribute("SnowLoss")==0)
+ m:SetAttribute("Lift",20)
+ assert(F.step(p,.1,at+41,0,false)==.88)
+ local active=F.phase(1,at+42)
+ p.body.Position=F.sites[active and 1 or 2]
+ assert(F.step(p,.1,at+42,0,false)==1 and p.snow.seconds==0)
+ assert(m:GetAttribute("Health")==3 and m:GetAttribute("Lift")==20)
+end
 m:Destroy()
 return "Passed"

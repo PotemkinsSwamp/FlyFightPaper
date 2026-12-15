@@ -2,8 +2,8 @@
 local Blizzard = {}
 local root = script.Parent.Parent
 local player = game:GetService("Players").LocalPlayer
-local starts = {100,300}
-local duration, warning = 50, 8
+local starts = {45,160,275,390}
+local duration, warning = 40, 8
 local function ease(t)
 	t=math.clamp(t,0,1)
 	return t*t*(3-2*t)
@@ -19,11 +19,19 @@ function Blizzard.sample(elapsed)
 				local envelope=ease(age/7)*ease((duration-age)/9)
 				-- Stagger the gusts. The nearby opening stays visible even at the peak.
 				local gust=.90+.065*math.sin(age*.71)+.035*math.sin(age*1.43)
-				return envelope*gust,0,if i==1 then 1 else -1,age
+				return envelope*gust,0,if i%2==1 then 1 else -1,age
 			end
 		end
 	end
 	return 0,0,0,0
+end
+
+-- Cold ramps with the front and eases with the retreat, without pulsing
+-- the plane's speed on every visual gust.
+function Blizzard.cold(elapsed)
+	local power,_,_,age=Blizzard.sample(elapsed)
+	if power==0 then return 0 end
+	return ease(age/7)*ease((duration-age)/9)
 end
 
 function Blizzard.current()

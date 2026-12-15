@@ -1,4 +1,5 @@
 -- Snow Day FlightTest only. The server owns exposure. The display shares the clock and bounds.
+local Blizzard = require(script.Parent.Blizzard)
 local Frost = {}
 Frost.sites = {
 	Vector3.new(-453, 94, -379), Vector3.new(253, 94, -593),
@@ -7,6 +8,7 @@ Frost.sites = {
 Frost.radii = Vector3.new(156, 182, 156)
 Frost.core = .59
 Frost.loss = .12
+Frost.stormLoss = .22
 local swap, overlap, warning = 40, 2, 5
 
 function Frost.phase(i, elapsed)
@@ -44,7 +46,7 @@ function Frost.travel(s, pos, dt, elapsed)
 		s.full = s.seconds < .01
 	else
 		s.entry = nil
-		s.seconds = math.min(120, s.seconds + dt)
+		s.seconds = math.min(120, s.seconds + dt*(1+2*Blizzard.cold(elapsed)))
 	end
 	return math.clamp((s.seconds - 30) / 90, 0, 1)
 end
@@ -67,12 +69,16 @@ function Frost.step(p, dt, now, epoch, boosting)
 	local powered = boosting or (p.model:GetAttribute("Lift") or 0) > 0
 	local mode = elapsed < (s.untilTime or -1) and (s.full and "Warm" or "Thaw") or ""
 	local q = math.round(amount * 200)
-	if q ~= s.q or mode ~= s.mode then
+	local cap = Frost.loss + (Frost.stormLoss-Frost.loss)*Blizzard.cold(elapsed)
+	local penalty = if powered then math.round(cap*q*5) else 0
+	if q ~= s.q or mode ~= s.mode or penalty ~= s.penalty then
+		p.model:SetAttribute("SnowLoss",penalty/1000)
+		s.penalty = penalty
 		p.model:SetAttribute("SnowFrost", q / 200)
 		p.model:SetAttribute("SnowHeat", mode)
 		s.q, s.mode = q, mode
 	end
-	return 1 - Frost.loss * (powered and q / 200 or 0)
+	return 1 - penalty/1000
 end
 
 return Frost
