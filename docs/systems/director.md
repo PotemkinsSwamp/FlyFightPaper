@@ -368,16 +368,35 @@ Ten planes, seven kills, one unbroken camera (`shorts/teamfight.py`, 20 s with t
   the plane's own path and the picture faded to paper colour under the title. Too close, and no real transition.
 
 ### The ending and the end card (Alan, 2026-12-15)
-[His rulings](../decisions/2026-12-15-clip-ending-and-end-card.md). Status: emblem built; ending draft written, not
-filmed; pencil fix planned.
+[His rulings](../decisions/2026-12-15-clip-ending-and-end-card.md). Status: in the Team fight clip, tall and
+landscape (`clips/2026-12-15-directed/team-fight.mp4`, `team-fight-wide.mp4`), waiting for his verdict.
 - **Rough drafts first:** a new beat is filmed alone (one or two planes, a simple camera, Studio's own
-  `video_capture`, which works while the PC is in use) and sent for his yes before the full take.
-- **The ending take** (`shorts/ending.py`): a still camera (`pos`, aimed at a fixed `look.pos`) on the winner's path;
-  the plane flies at it, then a hand-written pull (`segs`, roll 90 = lift straight up) carries it over the lens and
-  out of the top. A pull-up at 105 studs a second is a 50-stud arc, so the pull starts 30 to 40 studs from the lens.
-- **The end card comes up in the edit** (`shorts/endcard_draft.sh IN OUT T0`): the emblem rises from under the
-  picture as the plane leaves, goes a little past centre and settles; the game behind blurs and dims over the same
-  half second. No upload and no in-game picture is needed.
+  `video_capture`, which works while the PC is in use) and sent for his yes before the full take. The drafts' plans
+  are `shorts/ending.py` and `shorts/pencil.py`.
+- **The ending take:** a still camera (`pos`, aimed at a fixed `look.pos`) at the south-west edge of town,
+  (-420, 345, 520), looks back across the streets at the bell tower. The winner comes down the lens's line at 70 studs
+  a second, tips down 112 studs out, is 26 studs under the line 70 studs out (out of the bottom of the picture), then
+  a hand-written pull (`segs`, roll 90 = lift straight up, 0.9 s) and a steep climb bring it back up close to the
+  lens, belly to us, and out of the top. His notes that set this: "more of a dip", the spot must "show off the city",
+  and the plane coming in must not be "a speck".
+- **The lens opens while the plane is out of sight:** a long lens (30) while it comes at us, so it is 28 to 45% of
+  the tall picture's width, easing out to the city lens (48) over 1.1 s from the moment it tips down.
+- **Getting the winner onto the lens's line:** it has to arrive from the bell tower's side. After its kill on the
+  west side it turns east along the tower's south face (z 140) and makes one right-hand turn onto the line. A
+  waypoint inside a plane's turning circle (46 studs at 105 studs a second) is never reached: the plane circles it.
+- **The last kill is off the line and low** (60 studs to the lens's right): a wreck on the line falls through the
+  ending's picture for two seconds, beside the plane.
+- **From the last burst to the ending camera:** the pencil's ride goes on round the burst (the pencil's track stays
+  where it hit: keys after the hit are offsets from that spot) to in front of it, looking back at the winner coming
+  through the scraps, then draws back to the still spot. A pan from the burst to the winner is half a turn of empty
+  classroom.
+- **The end card rides the belly** (`shorts/endcard_belly.py IN OUT START STILL HOLD`, run on the cut clip, tall or
+  landscape): from START the camera is still and from STILL seconds later the lens is too (read both off the
+  picture's frame-to-frame change at the sides). The plane is the largest thing that differs from the still
+  background; the emblem sits on it at 0.8 of its width while it rises, lets go at mid-picture (or when the nose
+  leaves the top of a landscape picture), settles on a damped spring and grows to full size over 0.4 s while the game
+  behind blurs and dims; the last frame is held. In landscape the emblem is as tall as the picture allows. No upload
+  and no in-game picture is needed.
 - **The emblem** (`.planning/endcard/`): every piece is drawn alone by Codex on see-through sheets
   (`sheets/sheet-1..7.png`: the concept plus 3x close-ups as references, "each item alone and complete, transparent
   background, no shadows"), cut apart by `cut_sheets.py` into `pieces/`, and laid back to front by
@@ -389,8 +408,22 @@ filmed; pencil fix planned.
 - **What the picture tool cannot do:** asked for a paper plane seen from straight above, it draws a flat diamond
   (Alan: "paper lips") every time; a plane is drawn at the real plane's three-quarter angle and only turned. A piece
   the sheet shows already mirrored (the blue half of a burst) is turned back before it is used as a twin.
-- **The pencil fix (planned):** fire from about 350 studs instead of 90 and slow about 3 times instead of 10, with
-  the target breaking into a turn as the pencil leaves, so it visibly flies for its life.
+- **The pencil shot** (his "you've just frozen everything"): fired from 160 to 220 studs (it used to be 90), slowed
+  about 3.5 times (it used to be 10), the target breaking into a hard climbing turn as the pencil leaves
+  (`segs`, 2 s, roll 125 to 150). A target its shooter is not following can break 0.3 s early; one being followed
+  cannot (the follower flies on a spot behind it, and that spot swings its nose off the target). The camera rides straight behind and a little above the pencil with its
+  lens on the target (`look` on the shot), so the pencil stays in the bottom of the picture pointing at a plane that
+  is banking away. From 350 studs the target is a speck for half the flight.
+- **Filming facts found on the way:** a plan's file name needs its `.json` (`stageFile("ending.json")`); a cast must
+  be loaded and kept first (`load` a recorded take, `keep`); the front-window helper must be given the Studio
+  window's own process id (Studio restarted = a new id, and the helper then raises the wrong window: 15 frames a
+  second). A take whose tail is a still picture can stop early: the card is held in the edit.
+- **The sound take needs its own Play, started without `DevMute`, and a warm-up run first.** Turning the mute group's
+  volume up in a muted Play leaves every weapon sound 20 to 30 dB too quiet (the mute moves each sound out of the
+  game's own volume groups); in a fresh Play the first run is nearly silent (the sounds have not loaded).
+- **A chase round a corner cannot be held by one still camera in a tall picture:** from any one place the two planes
+  sit side by side. Stay on the hunter's tail, on the wing away from the quarry, and keep the stretch short (the
+  hunter flies it at 1.5 times its speed with a waypoint's `at`).
 
 ## Code
 | File | What it does |

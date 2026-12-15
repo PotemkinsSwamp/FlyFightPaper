@@ -1,8 +1,8 @@
 # Marketing clips: rough drafts first, a new ending, and a designed end card
 
 **Date:** 2026-12-15
-**Status:** End card emblem built from 2D pieces and accepted for the draft ("Yes, draft the ending"). The ending's
-rough draft is written, not filmed yet. Pencil fix: planned, no draft yet.
+**Status:** Ending and pencil drafts passed ("Yes, pencil draft next", "Yes, film the final"). The Team fight clip
+is re-filmed with both, tall and landscape, and waits for his verdict.
 
 ## What Alan said (on the Team fight clip, tall version)
 
@@ -28,15 +28,26 @@ rough draft is written, not filmed yet. Pencil fix: planned, no draft yet.
   except the paper airplanes and the Fly Fight paper logo, because you already have those"; the logo "needs to look
   exactly like our Fly Fight paper thing"; "the whole thing needs to be a 2D asset".
 
+## What he said on the drafts (same day)
+
+- Ending draft 1: "There should be more of a dip ... the plane should come at you ... about where it started, that's
+  where it needs to go down. You see it go down, and then it comes back up, and then it's almost like the emblem /
+  logo is painted on its belly, and like it's bringing it up with the belly of the plane ... it's just an illusion."
+  And the place: "where we want this scene to end is ... a strategic location to show off the city in the
+  background. Where it's at right now, all we see is a background of the wall and a post in a window."
+- Ending draft 2: "the plane is a little too far back ... it's just a speck on the screen, basically. But it coming
+  back up, that part's good. That's what I'm envisioning."
+- Ending draft 3 (a longer lens while it comes in, opening out as it dips) and the pencil draft: yes to both.
+
 ## What it means
 
 - **Rough drafts first.** Every new beat of a clip (an ending, a new kind of shot) is shown as a quick draft, about
   ten minutes of work, and gets his yes before the full take is choreographed and filmed. A designed picture is
   shown as still options first.
-- **The ending, in beats** (about 4 seconds; he confirmed them): the camera is well ahead of the winner, looking
-  back; the plane flies straight at the lens for about a second; when it fills most of the picture it rears up, belly
-  to us, and climbs out of the top; the end card comes up with it; the plane is gone, the card stays, the game behind
-  blurs.
+- **The ending, in beats** (about 4 seconds): a still camera looks back at the bell tower and the town; the plane
+  flies at the lens, large enough to read; it dips down out of the bottom of the picture and comes back up close to
+  the lens, belly to us; the end card rides up on its belly as if painted there; the plane leaves by the top, the
+  card stays and settles in the centre, the game behind blurs.
 - **The pencil shot:** the target keeps flying and tries to get away while the pencil closes; nothing in the picture
   may look frozen.
 - **The end card** is the "Fully loaded" school-supply arsenal emblem: the game's real title sign in the centre, four
