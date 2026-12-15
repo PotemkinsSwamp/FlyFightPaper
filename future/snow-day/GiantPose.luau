@@ -1,17 +1,13 @@
 -- Shared Snow Day pose. The only networked movement is one committed swing.
 local Pose = {}
-Pose.windup = 1
-Pose.stroke = .42
-Pose.returnTime = 1.12
-Pose.cooldown = 2.25
-Pose.finish = Pose.windup + Pose.stroke + Pose.returnTime
+Pose.release=1.38
+Pose.ballRadius=10
+Pose.reach=119
+Pose.city=Vector3.new(533,0,511).Unit
 local CF, V = CFrame, Vector3
 local function smooth(t)
 	t = math.clamp(t,0,1)
 	return t*t*(3-2*t)
-end
-local function wrap(a)
-	return math.atan2(math.sin(a),math.cos(a))
 end
 local function polar(yaw,pitch)
 	local h = math.cos(pitch)
@@ -36,81 +32,133 @@ function Pose.rig(model)
 	return rig
 end
 
-function Pose.choose(rig,position,velocity)
-	local p=rig.base:PointToObjectSpace(position)
-	if p.Magnitude>245 then return nil end
-	local v=rig.base:VectorToObjectSpace(velocity)
-	local lead=v*(Pose.windup+Pose.stroke*.5)
-	if lead.Magnitude>145 then lead=lead.Unit*145 end
-	local goal=p+lead
-	local flat=V.new(goal.X,0,goal.Z)
-	if goal.Y<10 or goal.Y>132 or flat.Magnitude<22 or flat.Magnitude>124 then return nil end
-	if p.X*v.X+p.Z*v.Z>0 and p.X*p.X+p.Z*p.Z>110*110 then return nil end
-	local bearing=math.atan2(flat.X,flat.Z)
-	local side=if bearing<0 then -1 else 1
-	local arm=rig.arms[side]
-	local turn=wrap(bearing-side*math.rad(62))
-	local target=CF.Angles(0,-turn,0)*goal-arm.shoulder
-	local radius=target.Magnitude
-	if radius>arm.length+5 or radius<arm.length-24 then return nil end
-	local pitch=math.asin(math.clamp(target.Y/radius,-1,1))
-	if pitch<-.63 or pitch>1.2 then return nil end
-	return {side=side,turn=turn,aim=math.atan2(target.X,target.Z),
-		pitch=math.clamp(pitch,-.43,1.05)}, math.abs(radius-arm.length)
+local function level(v) return V.new(v.X,0,v.Z) end
+
+-- Both the plane and the predicted meeting point must stay in front of
+-- the pond. The nearest launch line ends at Z = -520.
+function Pose.inLane(rig,pos)
+	local d=level(pos-rig.base.Position)
+	return d.Magnitude>=145 and d.Magnitude<=405 and d:Dot(Pose.city)>=d.Magnitude*.82
+		and math.abs(pos.Z)<484 and pos.Y>22 and pos.Y<224
+end
+
+function Pose.choose(rig,pos,v)
+	local d=pos-rig.base.Position
+	local flat=level(d)
+	if d.Y< -23 or d.Y>140 or flat.Magnitude>168 then return end
+	local ahead=math.clamp((flat.Magnitude-77)/math.max(80,level(v).Magnitude),.08,.38)
+	local q=rig.base:PointToObjectSpace(pos+v*ahead)
+	if math.min(flat.Magnitude,level(q).Magnitude)>Pose.reach then return end
+	local bearing=math.atan2(q.X,q.Z)
+	return {kind="swat",turn=bearing,pitch=math.clamp(math.atan2(q.Y-46,math.max(34,level(q).Magnitude)),-.88,1.12),
+		duration=.86},flat.Magnitude
 end
 
 function Pose.timing(plan,t)
+	if not plan then return 0,0 end
 	local age=t-plan.at
-	local after=age-Pose.windup-Pose.stroke
-	local weight=smooth(age/.82)*(1-smooth((after-.08)/(Pose.returnTime-.08)))
-	local arc=1-2*smooth((age-Pose.windup)/Pose.stroke)
-	return weight,arc,age
+	local wind=if plan.kind=="throw" then .4 elseif plan.kind=="swat" then .235 else .16
+	local recover=if plan.kind=="throw" then .46 else .28
+	return smooth(age/wind)*smooth((plan.duration-age)/recover),age
+end
+
+local function angle(plan,t)
+	if not plan then return 0 end
+	local weight=Pose.timing(plan,t)
+	local turn=plan.turn*weight
+	if plan.from then
+		local f=1-smooth((t-plan.at)/.235)
+		turn+=plan.from.turn*Pose.timing(plan.from,math.min(t,plan.at))*f
+	end
+	return turn
 end
 
 function Pose.turn(rig,plan,t)
 	if not plan then return CF.identity end
-	local weight=Pose.timing(plan,t)
-	return rig.base*CF.Angles(0,plan.turn*weight,0)*rig.base:Inverse()
+	return rig.base*CF.Angles(0,angle(plan,t),0)*rig.base:Inverse()
 end
 
--- A rotation about the buried end of the ruler keeps cuff and palm together.
--- All of stance, windup, contact and recovery are functions of server time.
+-- Keep both yardsticks pivoted at their buried ends. The second hand
+-- trails the first, closing across the escape path from the other side.
+local function gesture(plan,side,age)
+	local lead=side==plan.side
+	if plan.kind=="swat" then
+		local swing=smooth((age-(lead and .13 or .23))/.32)
+		return side*(1.17-1.59*swing),plan.pitch+(lead and 1 or -1)*(.47-.82*swing)
+	elseif plan.kind=="throw" then
+		local dig=math.sin(age*24)*(1-smooth((age-.72)/.18))
+		local lift=smooth((age-.73)/.49)
+		local fling=smooth((age-Pose.release+.016)/.23)
+		local pitch=if side<0 then -.91 else -1.06
+		local cup=if side<0 then -.049 else -.108
+		local rake=.34-.51*smooth((age-.39)/.42)+dig*.12
+		return side*(rake*(1-lift)+cup*lift+.82*fling),
+			pitch+dig*.05+(.52-pitch)*lift-.32*smooth((age-1.19)/.23)-.55*fling
+	end
+	local pulse=math.sin(age*16+side*.9)
+	if plan.variant==1 then return side*(1.28+pulse*.26),.9+.46*pulse end
+	if plan.variant==2 then return side*(.77+.36*pulse),.66+.53*math.cos(age*18) end
+	return side*(1.48+.27*pulse),if lead then .68+.63*pulse else -.29+.21*pulse
+end
+
 function Pose.arm(rig,side,plan,t)
 	local arm=rig.arms[side]
-	local frame=arm.rest
-	local turn,weight,arc=0,0,0
-	if plan then
-		weight,arc=Pose.timing(plan,t)
-		turn=plan.turn*weight
+	local weight,age=Pose.timing(plan,t)
+	local idle=CF.Angles(.045*math.cos(t*1.85),.07*math.sin(t*1.35+side),.08*math.sin(t*1.9+side))
+	local frame=idle*arm.rest
+	if plan and plan.from and age<.235 then
+		local yaw,pitch=gesture(plan.from,side,math.min(t,plan.at)-plan.from.at)
+		local previous=Pose.timing(plan.from,math.min(t,plan.at))
+		frame=frame:Lerp(polar(yaw,pitch),previous)
+		if age<0 then weight=0 end
 	end
-	local idle=CF.Angles(.045*math.cos(t*1.85),.07*math.sin(t*1.35+side),
-		.08*math.sin(t*1.9+side))
-	if plan and side==plan.side then
-		local pitch=math.clamp(plan.pitch+arc*.61,-.47,1.22)
-		local cocked=polar(plan.aim+side*arc*.83,pitch)
-		frame=(idle*arm.rest):Lerp(cocked,weight)
-	else
-		frame=CF.Angles(0,side*weight*.28,-side*weight*.15)*idle*arm.rest
+	if plan and weight>0 then
+		local yaw,pitch=gesture(plan,side,age)
+		local roll=if plan.kind=="throw" then .45*side else .34*side
+		frame=frame:Lerp(polar(yaw,math.clamp(pitch,-1.24,1.39))*CF.Angles(0,0,roll),weight)
 	end
-	local joint=rig.base*CF.Angles(0,turn,0)*CF.new(arm.shoulder)
+	local joint=rig.base*CF.Angles(0,angle(plan,t),0)*CF.new(arm.shoulder)
 	return joint*frame*arm.rest:Inverse()*CF.new(-arm.shoulder)*rig.base:Inverse()
 end
 
-function Pose.palm(rig,plan,t)
-	local arm=rig.arms[plan.side]
-	return Pose.arm(rig,plan.side,plan,t)*(rig.base*arm.center)
-end
-
 function Pose.head(rig,plan,t)
-	local weight,arc=0,0
-	if plan then weight,arc=Pose.timing(plan,t) end
+	local weight,age=Pose.timing(plan,t)
 	local glance=math.sin(t*1.12)*.18
-	local twist=if plan then math.clamp(plan.aim-.42,-1.08,1.08) else 0
-	local pitch=if plan then math.clamp(-plan.pitch*.42+.16,-.3,.36) else 0
+	local pitch,shake,tilt=0,0,0
+	if plan then
+		if plan.kind=="throw" then pitch=.46-.64*smooth((age-.71)/.52)
+		elseif plan.kind=="swat" then pitch=-plan.pitch*.45
+		else
+			shake=math.sin(age*22)*.37
+			tilt=math.sin(age*14)*.19
+			pitch=.12+.18*math.sin(age*16)
+		end
+	end
 	local axis=CF.new(rig.head)*rig.base.Rotation
 	local rotation=CF.Angles(pitch*weight+.055*math.cos(t*2.4),
-		(1-weight)*glance+twist*weight,.07*math.sin(t*1.83)+weight*arc*.11)
+		(1-weight)*glance+(shake-.42)*weight,.07*math.sin(t*1.83)+weight*tilt)
 	return Pose.turn(rig,plan,t)*axis*rotation*axis:Inverse()
+end
+
+function Pose.scarf(rig,turn,t,wind)
+	local knot=rig.base*CF.new(0,54,28)
+	local twitch=math.sin(t*3.6)*.062+wind*math.sin(t*8.4)*.10
+	return turn*knot*CF.Angles(.03*math.cos(t*2.5),twitch*.64,twitch)*knot:Inverse()
+end
+
+function Pose.held(rig,plan,t)
+	local function palm(s)
+		return Pose.arm(rig,s,plan,t)*(rig.base*rig.arms[s].center)
+	end
+	local age=t-plan.at
+	local lift=(palm(1)+palm(-1))*.5
+	local push=(rig.base*CFrame.Angles(0,plan.turn,0)).ZVector
+	return lift+V.yAxis*2+push*(7+8*smooth((age-1.24)/.14)),Pose.ballRadius*smooth((age-.37)/.52)
+end
+
+function Pose.path(ball,t)
+	local age=math.clamp(t-ball.at,0,ball.life)
+	return ball.origin+ball.velocity*age-V.yAxis*(90*age*age)
 end
 
 return Pose

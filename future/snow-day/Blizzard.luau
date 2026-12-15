@@ -42,9 +42,20 @@ function Blizzard.current()
 end
 
 function Blizzard.notice()
-	local _,count=Blizzard.current()
-	if count>0 then return ("Blizzard in %ds"):format(count) end
-	return nil
+	local paper=script.Parent.SnowNotice
+	local setArt=require(paper).start(root,function(now)
+		local _,count,_,age=Blizzard.current()
+		if count>0 then return now-age-warning end
+	end,warning)
+	local ok=pcall(function()
+		local chunks={}
+		for i=1,#paper:GetChildren() do chunks[i]=paper["SnowInk"..i].Value end
+		local raw=game:GetService("EncodingService"):Base64Decode(buffer.fromstring(table.concat(chunks)))
+		local sheet=game:GetService("AssetService"):CreateEditableImage({Size=Vector2.new(612,408)})
+		sheet:WritePixelsBuffer(Vector2.zero,sheet.Size,raw)
+		setArt(Content.fromObject(sheet))
+	end)
+	if not ok then warn("Blizzard uses the plain paper notice") end
 end
 
 function Blizzard.range(power)

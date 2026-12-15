@@ -26,7 +26,7 @@ def install(doc,client,add,name):
     center_pickup(patch)
     trial=unique('Folder','Trial')
     heater(trial)
-    for key in ['Frost','FrostBars','WarmAir','Icefall','IceDisplay','Blizzard','BlowingSnow','Powder','GiantPose','GiantSwat','GiantMotion']:
+    for key in ['Frost','FrostBars','WarmAir','Icefall','IceDisplay','Blizzard','BlowingSnow','Powder','GiantPose','GiantContact','GiantSwat','GiantMotion']:
         node = add(trial,'ModuleScript',key)
         ET.SubElement(node.find('Properties'),'ProtectedString',name='Source').text=(HERE/(key+'.luau')).read_text('utf8')
     server='local Root=RS:WaitForChild("FlyFightPaper")'
@@ -38,8 +38,13 @@ def install(doc,client,add,name):
            ' Icefall.step(self,dt,now,Root:GetAttribute("SnowRound"))\n Swat.step(self,dt,now,Root:GetAttribute("SnowRound"))\n local train=Gameplay.world.monorail.enabled and MonorailRules.cars(now)'),
           (tick,tick+'\n  if state~="FLYING" and p.snow then p.snow.last,p.snow.entry=nil,nil end'),
           (speed,speed[:-1]+'*Frost.step(p,dt,now,Root:GetAttribute("SnowRound"),boosting))'))
+    # The same cosmetic hit notification as the class gerbil. No change to scoring.
+    anchor='   local target,t=self:planeHit(shot,delta,now)'
+    patch('CombatService',
+          ('local Root=RS.FlyFightPaper','local Root=RS.FlyFightPaper\nlocal Pond=require(Root.Trial.GiantSwat)'),
+          (anchor,anchor+'\n   Pond.react(self.flight,shot.position,delta,shot.radius,now,result,target and t or nil)'))
     death="function Lines.plan(how, killer)"
-    patch("Lines",(death,'Lines.ways.pondGiant={"{v} got swatted by the snowman"}\n'+death))
+    patch("Lines",(death,'Lines.ways.pondBall={"{v} got snowballed"}\nLines.ways.pondBump={"{v} flew into the snowman"}\nLines.ways.pondGiant={"{v} got swatted by the snowman"}\n'+death))
     props='local props=require(script.Parent.PropsService).new(flight.room)'
     # Observe existing map impact notifications only in this rehearsal.
     patch('Bootstrap',(props,props+"""
@@ -77,23 +82,35 @@ end"""),kind='Script')
           ('if within == inside then return end','fog(within,power)\n\t\tif within == inside then return end'),
           ('\n\t\tfog(inside)\n','\n'),
           ('return Rules.chalkBlocks(eraser,','return Blizzard.obscured(from,to) or Rules.chalkBlocks(eraser,'))
-    patch('FlightHUD',
-          ('local update, noteAt = 0, 0','local update, noteAt, previousNote = 0, 0, ""\n\tlocal Blizzard = require(Root.Trial.Blizzard)'),
-          ('if not gui.Enabled then return end\n\t\t-- Outline other planes',"""local snowNews = Blizzard.notice()
-		if inHangar and not watching and snowNews then
-			status.Words.Text, status.ImageColor3 = snowNews, Color3.fromRGB(156,222,255)
-			status.Visible = true
-		end
-		if not gui.Enabled then return end
-		-- Outline other planes"""),
-          ('if message ~= status.Words.Text then status.Words.Text, noteAt = message, os.clock() end',"""if message ~= previousNote then previousNote, noteAt = message, os.clock() end
-		local showSnow = snowNews and (message == "" or os.clock()-noteAt > 1.5)
-		local swat = (plane:GetAttribute("PondWarningUntil") or 0)>workspace:GetServerTimeNow() and state=="FLYING"
-		status.Words.Text = if swat then "Dodge the mitten!" elseif showSnow then snowNews else message
-		status.ImageColor3 = if swat then Color3.fromRGB(255,184,73) elseif showSnow then Color3.fromRGB(156,222,255) else Color3.fromRGB(255,215,80)"""),
-          ('status.Visible = message ~= "" and (state ~= "FLYING" or os.clock() - noteAt < 4) and not lesson',
-           'status.Visible = (swat or showSnow == true or (message ~= "" and (state ~= "FLYING" or os.clock() - noteAt < 4))) and not lesson'))
+    warning(trial,add)
     script = add(client,'LocalScript','SnowHeaters')
     ET.SubElement(script.find('Properties'),'ProtectedString',name='Source').text = (
         'if game:GetService("RunService"):IsStudio() and game.PlaceId == 0 then\n'
         ' require(game.ReplicatedStorage:WaitForChild("FlyFightPaper"):WaitForChild("Trial"):WaitForChild("WarmAir"))()\nend')
+
+def warning(trial,add):
+    # Use the lab's unfolding animation, fit logic and low memory fallback.
+    # Swap the local paper and lettering in the disposable copy only.
+    import base64
+    from PIL import Image
+    src=(HERE.parent/'science-lab'/'LabWarning.luau').read_text('utf8')
+    for old,new in [
+        ('A four-second classroom notice','A Snow Day classroom notice'),
+        ('Eruption notice','Blizzard notice'),
+        ('index%5','index%3'),('index/5','index/3'),
+        ('"Paper",20','"Paper",3'),('"Spark",19','"Gust",1'),('"Crater",18','"Snowflake",0'),
+        ('"Volcano",162,44,278,46,"VOLCANO"','"Storm",162,46,278,42,"BLIZZARD"'),
+        ('156,84,290,48,"ERUPTING!"','156,88,290,42,"INCOMING!"'),
+        ('474,42,74,100','479,54,64,78'),
+        ('65,29,22','17,49,97'),('255,228,140','218,246,255'),('186,42,22','17,76,146'),
+        ('arena:GetAttribute("LabStart")','arena:GetAttribute("SnowRound")'),
+    ]:
+        assert src.count(old)==1,old
+        src=src.replace(old,new)
+    node=add(trial,'ModuleScript','SnowNotice')
+    ET.SubElement(node.find('Properties'),'ProtectedString',name='Source').text=src
+    with Image.open(HERE/'StormNotice.png') as sheet:
+        assert sheet.size==(612,408) and sheet.mode=='RGBA'
+        data=base64.b64encode(sheet.tobytes()).decode('ascii')
+    for i in range(0,len(data),48000):
+        add(node,'StringValue','SnowInk'+str(i//48000+1),data[i:i+48000])

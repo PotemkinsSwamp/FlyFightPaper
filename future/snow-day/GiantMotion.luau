@@ -44,67 +44,111 @@ return function()
 	end
 	tails.Parent=model
 	local wave=pivot(tails)
-	local knot=rig.base*CFrame.new(0,54,28)
 	local collar=pivot(scarf)
 	local arms={}
 	for side,part in rig.arms do
 		arms[side]={ruler=pivot(part.stick),mitten=pivot(part.glove),snow=spray(part.glove)}
 	end
-	local flash=Instance.new("Highlight")
-	flash.Name="MittenWarning"
-	flash.DepthMode=Enum.HighlightDepthMode.Occluded
-	flash.OutlineColor=Color3.fromRGB(255,239,164)
-	flash.Enabled=false
-	flash.Parent=model
-	local plan,last,burst,contact=nil,0,nil,nil
+	local brows={}
+	for _,piece in model["02 Expression"]:GetChildren() do
+		if piece.Name=="Paper brow" then
+			local sign=if rig.base:PointToObjectSpace(piece.Position).X<19 then -1 else 1
+			table.insert(brows,{piece,piece.CFrame,sign})
+		end
+	end
+	local ball=Instance.new("Part")
+	ball.Name="Packed snowball"
+	ball.Anchored=true
+	ball.Shape=Enum.PartType.Ball
+	ball.Material=Enum.Material.Snow
+	ball.Color=Color3.fromRGB(243,249,255)
+	ball.CanCollide,ball.CanTouch,ball.CanQuery=false,false,false
+	ball.Transparency=1
+	ball.Parent=model
+	local sprayPart=Instance.new("Part")
+	sprayPart.Name="Powder impact"
+	sprayPart.Transparency=1
+	sprayPart.CanCollide,sprayPart.CanTouch,sprayPart.CanQuery=false,false,false
+	sprayPart.Anchored=true
+	sprayPart.Parent=model
+	local puff=arms[1].snow:Clone()
+	puff.Size=NumberSequence.new(2.7,.32)
+	puff.Parent=sprayPart
+	local function burst(pos)
+		sprayPart.Position=pos
+		puff:Emit(52)
+	end
+	local plan,flight,last=nil,nil,0
 	local function read()
 		local data=model:GetAttribute("SwatPlan")
 		plan=if data then Http:JSONDecode(data) else nil
 	end
-	local changed=model:GetAttributeChangedSignal("SwatPlan"):Connect(read)
+	local function readBall()
+		local data=model:GetAttribute("PondBall")
+		if data then
+			flight=Http:JSONDecode(data)
+			flight.origin=Vector3.new(table.unpack(flight.origin))
+			flight.velocity=Vector3.new(table.unpack(flight.velocity))
+		elseif flight then
+			burst(Pose.path(flight,workspace:GetServerTimeNow()))
+			flight=nil
+		end
+	end
+	model:GetAttributeChangedSignal("PondHit"):Connect(function()
+		local pos=model:GetAttribute("PondHit")
+		if pos then burst(pos) end
+	end)
+	model:GetAttributeChangedSignal("SwatPlan"):Connect(read)
+	model:GetAttributeChangedSignal("PondBall"):Connect(readBall)
 	read()
+	readBall()
 	local motion
 	motion=Run.RenderStepped:Connect(function()
-		if not model.Parent then changed:Disconnect() motion:Disconnect() return end
+		if not model.Parent then motion:Disconnect() return end
 		local now=workspace:GetServerTimeNow()
 		local epoch=root:GetAttribute("SnowRound")
-		local moving=plan and plan.epoch==epoch and now<plan.at+Pose.finish
-		local active=if moving then plan else nil
+		local active=if plan and plan.epoch==epoch and now<plan.at+plan.duration then plan else nil
 		local camera=workspace.CurrentCamera
 		if not camera then return end
 		local distance=(camera.CFrame.Position-rig.head).Magnitude
-		if now-last<(if distance>720 then .12 elseif active then 0 else .032) then return end
+		if now-last<(if distance>720 then .10 elseif active or flight then 0 else .032) then return end
+		local dt=now-last
 		last=now
 		local turn=Pose.turn(rig,active,now)
 		local head=Pose.head(rig,active,now)
 		shift(turn)
 		collar(turn)
 		for _,move in face do move(head) end
-		local wind=Blizzard.current()
-		local twitch=math.sin(now*3.6)*.062+wind*math.sin(now*8.4)*.10
-		wave(turn*knot*CFrame.Angles(.03*math.cos(now*2.5),twitch*.64,twitch)*knot:Inverse())
+		local mood=model:GetAttribute("PondMood")
+		if epoch and mood then
+			local age=now-epoch-mood.X
+			local f=math.clamp((1.48-age)*5,0,1)*math.clamp(age*12,0,1)
+			if f>0 then
+				for _,b in brows do
+					b[1].CFrame=head*b[2]*CFrame.new(0,-1.45*f,0)*CFrame.Angles(0,0,b[3]*.29*f)
+				end
+			end
+		end
+		wave(Pose.scarf(rig,turn,now,Blizzard.current()))
 		for side,arm in arms do
 			local delta=Pose.arm(rig,side,active,now)
 			arm.ruler(delta)
 			arm.mitten(delta)
 		end
-		flash.Enabled=active~=nil and now<active.at+Pose.windup
-		if not active then return end
-		local age=now-active.at
-		local arm=arms[active.side]
-		if flash.Enabled then
-			flash.Adornee=rig.arms[active.side].glove
-			flash.FillColor=Color3.fromRGB(255,161,38)
-			flash.FillTransparency=.57+.18*math.cos(age*12)
-			flash.OutlineTransparency=.08
+		local pos,radius
+		if flight and flight.epoch==epoch and now<=flight.at+flight.life then
+			pos,radius=Pose.path(flight,now),Pose.ballRadius
+		elseif active and active.kind=="throw" and now<active.at+Pose.release then
+			pos,radius=Pose.held(rig,active,now)
+			local age=now-active.at
+			if age>.35 and age<.79 then
+				for _,arm in arms do arm.snow:Emit(math.ceil(math.min(dt,.1)*62)) end
+			end
 		end
-		if age>=Pose.windup and age<Pose.windup+.15 and burst~=active.at then
-			burst=active.at
-			arm.snow:Emit(18)
-		end
-		if active.hit and contact~=active.hit and now-active.hit<.34 then
-			contact=active.hit
-			arm.snow:Emit(44)
-		end
+		if pos and radius>.05 then
+			ball.Size=Vector3.one*radius*2
+			ball.CFrame=CFrame.new(pos)
+			ball.Transparency=0
+		else ball.Transparency=1 end
 	end)
 end

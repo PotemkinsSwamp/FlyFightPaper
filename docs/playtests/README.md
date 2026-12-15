@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-15 Snowman contact, throws and winter countdown](2026-12-15-pond-patrol.md)
 - [2026-12-14 Snowman warning and dodge](2026-12-14-pond-swat.md)
 - [2026-12-14 Snow Day pond giant](2026-12-14-pond-giant.md)
 - [2026-12-14 Tape roll clearance in Snow Day](2026-12-14-tape-roll.md)

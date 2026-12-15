@@ -1,0 +1,9 @@
+# Snow Day | The whole snowman
+
+Alan flew through the body in the first version. [The revised rule](../decisions/2026-12-15-pond-patrol.md) replaces the warning. These were scripted Studio checks in SnowDay-FlightTest with a copy of the equipped plane. The normal game and the lab were unchanged.
+
+- The [server checks](../../future/snow-day/README.md#pond-giant) registered the base, middle, head, bucket, cone, scarf tail, rulers and both moving and resting gloves. The empty corner outside the curved base and a high pass were clear. All 24 straight runs at a 75-stud offset and about 83 studs high folded across eight headings at 10, 30 and 60 updates per second. Takeoff and protected flight stayed safe.
+- Blocked reaction paths did nothing. Repeated impacts did not restart the gesture each frame. The next eligible gesture varied. A normal hit on the body produced a fold. Ending the round removed contact copies and animation messages.
+- Checked both launch strips, a target behind cover, a course change toward the desks and a close approach interrupting a throw. Straight incoming runs at 90, 106 and 120 studs per second were hit. A timed server throw toward a stationary test plane appeared on the client and the plane folded with the snowball message.
+- Inspected the scoop, pack, release, swipe and head shake in Play. Checked the staged eight-second sign in the hangar and in flight at 2177 by 812. Its paper, countdown and lettering fit beneath the score. The four-storm timing test passed. Restarted at the normal menu with bots off. No test plane, staged clock or inspection camera remains.
+- Check the timing by hand. Allow for differences in real network delay, screen sizes, other hulls and cost in a full room. Tiny facial motion and the rounded mesh contacts are approximations.

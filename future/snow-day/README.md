@@ -12,11 +12,11 @@ The [denser ground pass](../../docs/playtests/2026-12-14-snow-surfaces.md#fresh-
 
 The [measurement chart](snowman.html) and [Play inspection](../../docs/playtests/2026-12-14-pond-giant.md) cover the approved size. snowman.py runs from build.py after the snow survey. It groups native parts under Arena/PondGiant and moves only the two pond boats in the local copy. It uses Roblox's built-in sphere mesh for oval forms.
 
-GiantPose.luau reads the two different arms and calculates a fixed swing from the incoming flight path. GiantMotion.luau turns the upper body, tracks the pass with the head, moves the scarf and flashes one mitten amber during a one-second windup. The swing lasts 0.42 seconds. He recovers for 1.12 seconds and waits at least another 2.25 seconds before picking a new pass. These are trial timings.
+GiantPose.luau reads the two yardsticks and mittens. GiantMotion.luau and GiantContact.luau use the same clock and poses for movement and contact. All nine groups stay dangerous between gestures. Contact checks run against copies of the parts in a private WorldModel, with an extra curved surface check for mesh ovals. The plane crumples on contact. Launch protection, lessons and breaks between rounds remain safe.
 
-GiantSwat.luau checks the moving plane hull against the moving palm, heel and thumb in a separate WorldModel. The thumb shape is approximate and inset. Only the first actual contact during the swing counts. The body and resting glove are passable. Protected launches, lessons and breaks between rounds are safe. warmth.py connects the flight update, warning, death line and reset only during assembly of SnowDay-FlightTest. SnowStudy.luau starts the local motion.
+GiantSwat.luau gives a close pass priority over a snowball. Both arms sweep with a random lead, with no countdown or flash. A hit from a pilot can trigger three different angry gestures. At medium range he scoops, packs and throws. The trial uses a city-facing cone of about 70 degrees from 145 to 405 studs, checks cover and cancels unsafe throws. The ball travels on a fixed arc and stops on solid scenery. It folds a plane on contact. Pilot eligibility, projected flight and the ball path stay clear of the desk launch strips. The base stays on the ice.
 
-Run GiantSwat.spec.luau through the Studio server connection after joining at the desk. See [the swat and dodge checks](../../docs/playtests/2026-12-14-pond-swat.md).
+Run GiantSwat.spec.luau through the Studio server connection after joining at the desk. See [the current contact and snowball tests](../../docs/playtests/2026-12-15-pond-patrol.md).
 
 ## Tape roll clearance
 
@@ -70,7 +70,7 @@ warmth.py builds a shared heater model and adds the round clock, flight speed an
 
 Four 40-second storms begin with 7:15, 5:20, 3:25 and 1:30 left in an eight-minute round. Each has an eight-second warning. Snow builds for seven seconds, gusts for 24 and fades over nine. Wind direction alternates. These times and the cold curve are trial choices.
 
-Blizzard.luau reads SnowRound so a late join sees the current phase. BlowingSnow.luau emits three layers in world space and reduces the particle count at low quality. SnowStudy.luau starts the effect. warmth.py connects it to the local copy's flight news slot and the same visibility calculation used by the chalk cloud. Chalk takes priority while inside, then the storm resumes if still active. Snow hides distant pilot labels and outlines. Frost.luau samples the same storm clock on the server and sends the actual speed loss to FrostBars.luau. Objective direction, heater placement, steering and health rules stay as before.
+Blizzard.luau reads SnowRound so a late join sees the current phase. BlowingSnow.luau emits three layers in world space and reduces the particle count at low quality. SnowStudy.luau starts the effect and notice. warmth.py uses the Science Lab warning layout, countdown and reduced motion support with the winter paper in StormNotice.png, rendered at native size from StormNotice.svg using resvg. The assembly embeds the art in the local place. Chalk takes priority over storm visibility while inside its cloud. Snow hides distant pilot labels and outlines. Frost.luau samples the same storm clock on the server and sends speed loss to FrostBars.luau.
 
 Run Blizzard.spec.luau in local Studio for timing and restoration checks. See [the first visibility tests](../../docs/playtests/2026-12-14-snow-blizzard.md) and [the four-storm and powder test](../../docs/playtests/2026-12-14-snow-powder.md).
 
