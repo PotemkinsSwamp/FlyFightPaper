@@ -196,6 +196,7 @@ if three:
     winter=add(shelf,'Winter')
     from courtyard import build as make_yard
     make_yard(trial)
+    replace(hud,'matchInfo.Enabled=shown','matchInfo.Enabled=shown and snapshot.phase~="COUNTDOWN"')
     replace(hud,'local shown=plane~=nil','local shown=not Root:GetAttribute("RoomTrip") and plane~=nil')
     replace(module('TouchControls'),'local showing = (flying and','local showing = (flying and not Root:GetAttribute("RoomTrip") and')
     replace(ui,'show(banner)','show(if snap.nextRoom==workspace:GetAttribute("ActiveRoom") then banner else nil)')

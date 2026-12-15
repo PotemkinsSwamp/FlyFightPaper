@@ -1,9 +1,10 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked (2026-12-15)
+- The [combined rehearsal](../future/science-lab/README.md#three-map-rehearsal) is in ThreeMaps-FlightTest. All three maps appear on the vote. Watch the lab students as the volcano rumbles. See the [12-plane checks](../docs/playtests/2026-12-15-three-maps.md).
 - [Snow Day](../docs/playtests/2026-12-15-overarm.md) now has slower one-handed throws across longer sightlines and seated cold reactions. The two-handed close swat stays dangerous. Trial only.
 - [Tape roll clearance](../docs/playtests/2026-12-14-tape-roll.md) is corrected in Snow Day only. Verify the rebuilt tower separately before moving the fix to other maps.
-- [Snow Day](../future/snow-day/README.md) has [four storms and snow spray](../docs/playtests/2026-12-14-snow-powder.md), breakable ice, frostbite and a [heater map](../future/snow-day/heater-map.html). Transitions and Update 1 inclusion remain open.
+- [Snow Day](../future/snow-day/README.md) has [four storms and snow spray](../docs/playtests/2026-12-14-snow-powder.md), breakable ice, frostbite and a [heater map](../future/snow-day/heater-map.html). The release date is still open.
 - The [winners camera](../docs/playtests/2026-12-14-lab-lanes.md#camera-motion) centers first place and follows Magician. The taller stress test kept all three visible.
 - [Flight lanes and winners](../docs/playtests/2026-12-14-lab-lanes.md) are in the local rehearsal. All 20 boosts are in openings. The greenhouse and radio use school supplies. The control rings are above the fog.
 - The [worktop and cover decision](../docs/decisions/2026-12-14-lab-worktop.md) replaces the temporary podium and cart location. The local build includes the latest phone changes.
@@ -12,6 +13,7 @@
 - No beta changes. Both individual room files remain available. Check real multi-client performance and memory before integration.
 
 ## Waiting on Alan
+- Use ThreeMaps-FlightTest. Vote for the lab from either city. Check the bank through the courtyard and the return to your desk. Between city variants, judge the frost sweep.
 - Fly toward the pond from the city with a clear view above the roofs. Bank after the throw. Check the seated shivers and hand rubbing as you pass the desks.
 - Fly the tape roll from both sides. Check the walls when banking through the boost.
 - Try the faster icing during a blizzard, then cross a glowing heater. Skim one side of a snow-covered desk and compare the clear center.
@@ -24,4 +26,4 @@
 - Fly through a green or blue gush above the glass. Try a low pass near the crater during one of the two eruptions. Check the Star Lab deck while banking.
 
 ## Decisions to review
-- One choice per mode, both rooms on every ballot, the sound mix and bot risk are provisional. The [animated warning](../docs/plan/SECOND-MAP-PLAN.md) and powder cover are in the trial. Keep this branch separate from the working game.
+- The combined test uses both rooms in memory. Check multiple clients and actual phones before choosing the release maps. The sound mix and bot risk are still provisional.
