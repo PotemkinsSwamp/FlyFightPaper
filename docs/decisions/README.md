@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-15 Toybox Takeover title artwork](2026-12-15-toybox-titles.md)
+
 - [2026-12-13 Pilot album and independent stamps](2026-12-13-pilot-album.md)
 
 - [2026-12-13 My Desk placement and launch effects](2026-12-13-desk-layout.md)

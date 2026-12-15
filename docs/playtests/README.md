@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-15 Toybox title picker in ThreeMaps FlightTest](2026-12-15-flight-titles.md)
+
 - [2026-12-13 Pilot album on both test maps](2026-12-13-pilot-album.md)
 
 - [2026-12-13 My Desk full-size fit test](2026-12-13-desk-fit.md)

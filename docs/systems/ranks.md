@@ -50,7 +50,7 @@ then (the badges elsewhere are unaffected). Alan's first look (2026-11-30, [play
 | `src/client/UnlockMoment.luau` | "RANK UP!" level-up note |
 | `tests/unit/Ranks.spec.luau` | Rank per level, next rank, bot spans, stars |
 | `future/update-one/PilotCollection.luau` | Starter, achievement and pass ownership, source rectangles, trial selection validation and page boundaries. |
-| `future/update-one/PassTitles.luau` | Permanent title lookup and title art for the pass, cards and aircraft. [Editable sheet](../../future/update-one/album/Milestones.html) and [trial art](../../future/update-one/album/Milestones.png). |
+| `future/update-one/PassTitles.luau` | Permanent title lookup and title art for the pass, cards and aircraft. Serve the album folder locally and open the [sheet builder](../../future/update-one/album/Milestones.html) to pack the five PNGs in its titles folder into [trial art](../../future/update-one/album/Milestones.png). Refresh Studio with album_cache.ps1. |
 | `future/update-one/PilotCard.luau` | Compose rank, name, optional title, backing and stamp for each use. |
 | `future/update-one/PilotAlbum.luau` | Profile entry, browsing, preview, remove and equip on the temporary account. |
 | `future/update-one/PilotScenes.luau` | Render the selected aircraft and the player avatar in the two interactive WorldModels. |
