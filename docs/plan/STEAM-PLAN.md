@@ -509,9 +509,11 @@ servers hold", because Roblox runs the ones we use today. Steam's free
 | The game's own files, server and player side | Run. All 957 of our rule tests pass in the built Windows game, with the real place loaded |
 | Models and pictures | 1,231 models and 3,172 pictures taken out of Roblox and repacked. Other people's models and pictures in the room (clock, globe, plants, bags, pencils, planets, mobiles, the things in the ducts) are replaced by simple ones of our own, made by a script; they can be made nicer later |
 | The room and the town | Drawn by Unity, with the light measured in Roblox Studio and copied. Four views look nearly the same side by side |
-| Screens, words, buttons | Drawn and clickable: menu, desk, customize, shop, emotes, missions, treasure map, chests, settings, training, flying, winners, vote, gift chest. Buying with Robux and the Roblox group are switched off here. Still to look at: gift calendar, pause, report card, the practice range, the lessons |
-| A whole match | Played to its own end by the bots: winners, vote, next round |
-| Speed | 14 to 20 thousandths of a second of work per frame on this PC (a steady 60 needs under 16), down from 24 to 36. Next: our server side on its own processor core, which an online server needs anyway |
+| Screens, words, buttons | Drawn and clickable: menu, desk, customize, shop, emotes, missions, treasure map, chests, settings, training, flying, winners, vote, gift chest. Buying with Robux and the Roblox group are switched off here. Looked at since: gift calendar, pause, standings, report card, level-up backpack, time capsule, emotes, skins, the practice range. Still to try: small and odd window sizes |
+| A whole match | Played to its own end as an ordinary new player by a test pilot: first fold, level up, fold camera, winners, vote, welcome gift. Team and airspace matches have only been opened, not played through |
+| The lessons | Flight School and Combat School flown from start to finish by a test pilot. Hangar Tour only opened |
+| Saving | Level, Paper, wins, gift and tips are still there after closing the game and opening it again (a file on this PC) |
+| Speed | 9 to 13 thousandths of a second of work per frame on this PC with 12 planes, drawing not counted (a steady 60 needs under 16), down from 24 to 36. Our server side now runs on its own processor core and talks to the player's side only in bytes, as an online server will. An ordinary gaming PC takes about twice as long, so it is tight there |
 | Flying | Launch, fly, shoot, crash, refold. Keys and mouse are written but only tried by a script, not by hand. No controller yet |
 | Puffs, streaks, trails, outlines, name tags, signs | In. All 34 trails and 44 skins were looked at once |
 | Sound | Plays at the right moments and fades with distance. Our 23 recordings are real; the other 79 sounds and songs are stand-ins made by a script, because Roblox's library is only licensed for Roblox |

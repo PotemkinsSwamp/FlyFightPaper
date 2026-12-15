@@ -2438,3 +2438,10 @@ Back to [HOME](../HOME.md)
   built on the last one's rounding. Put the lead part exactly on its target and straighten its turn every time.
 - **How Roblox draws a mesh part with its own picture** (measured in Studio, 2026-12-15): the part's colour is not shown and Neon does not glow;
   clear areas of the picture, and how see-through each point is, count only when the part itself is a little see-through (0.02 is enough).
+- **How Roblox draws signs in the room** (measured in Studio, 2026-12-15): they count for the camera's blur, each as sharp as its own distance;
+  the room's colour settings change them too; a light beam behind one is hidden; signs on the same part are stacked by `ZOffset`.
+- **A server `Destroy()` does not destroy what the player's side hung inside** (tried in Play, 2026-12-15): those pieces lose their parent and can be
+  used again. The lesson's guide line counts on it.
+- **`LocalTransparencyModifier` is not copied by `Clone()`** (tried in Studio, 2026-12-15): a copy of a hidden part is visible. The desk's plane photo counts on it.
+- **The two sides must tell the same time** (2026-12-15): on the port the player's clock ran seconds ahead of the server's, so the server turned down every
+  shot and nothing looked broken except that nobody got hurt. Compare `GetServerTimeNow` on both sides first when shots do nothing.
