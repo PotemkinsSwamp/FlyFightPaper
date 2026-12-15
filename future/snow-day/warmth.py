@@ -26,18 +26,20 @@ def install(doc,client,add,name):
     center_pickup(patch)
     trial=unique('Folder','Trial')
     heater(trial)
-    for key in ['Frost','FrostBars','WarmAir','Icefall','IceDisplay','Blizzard','BlowingSnow','Powder']:
+    for key in ['Frost','FrostBars','WarmAir','Icefall','IceDisplay','Blizzard','BlowingSnow','Powder','GiantPose','GiantSwat','GiantMotion']:
         node = add(trial,'ModuleScript',key)
         ET.SubElement(node.find('Properties'),'ProtectedString',name='Source').text=(HERE/(key+'.luau')).read_text('utf8')
     server='local Root=RS:WaitForChild("FlyFightPaper")'
     tick='  p.model:SetAttribute("Protected",self:protected(p,now))'
     speed='*blown*CombatRules.spitballSpeed(spit))'
     patch('FlightService',
-          (server,server+'\nlocal Frost=require(Root.Trial.Frost)\nlocal Icefall=require(Root.Trial.Icefall)'),
+          (server,server+'\nlocal Frost=require(Root.Trial.Frost)\nlocal Icefall=require(Root.Trial.Icefall)\nlocal Swat=require(Root.Trial.GiantSwat)'),
           (' local train=Gameplay.world.monorail.enabled and MonorailRules.cars(now)',
-           ' Icefall.step(self,dt,now,Root:GetAttribute("SnowRound"))\n local train=Gameplay.world.monorail.enabled and MonorailRules.cars(now)'),
+           ' Icefall.step(self,dt,now,Root:GetAttribute("SnowRound"))\n Swat.step(self,dt,now,Root:GetAttribute("SnowRound"))\n local train=Gameplay.world.monorail.enabled and MonorailRules.cars(now)'),
           (tick,tick+'\n  if state~="FLYING" and p.snow then p.snow.last,p.snow.entry=nil,nil end'),
           (speed,speed[:-1]+'*Frost.step(p,dt,now,Root:GetAttribute("SnowRound"),boosting))'))
+    death="function Lines.plan(how, killer)"
+    patch("Lines",(death,'Lines.ways.pondGiant={"{v} got swatted by the snowman"}\n'+death))
     props='local props=require(script.Parent.PropsService).new(flight.room)'
     # Observe existing map impact notifications only in this rehearsal.
     patch('Bootstrap',(props,props+"""
@@ -52,7 +54,7 @@ end"""),kind='Script')
     start='assert(self.engine:startRound(mode or "FFA"))'
     stop='self.flight:setSafe(true);self.combat.enabled=false;self.bots.enabled=false'
     patch('RoundRuntime',(start,start+'\n Root:SetAttribute("SnowRound",workspace:GetServerTimeNow())'),
-          (stop,stop+'\n Root:SetAttribute("SnowRound",nil)'))
+          (stop,stop+'\n Root:SetAttribute("SnowRound",nil)\n require(Root.Trial.GiantSwat).reset(self.flight)'))
     bars='local boostRow = bar(left, "Boost", 10, 178, 630)'
     update='boostRow.visible(boostMax > 0)'
     patch('FlightHUD',
@@ -86,10 +88,11 @@ end"""),kind='Script')
 		-- Outline other planes"""),
           ('if message ~= status.Words.Text then status.Words.Text, noteAt = message, os.clock() end',"""if message ~= previousNote then previousNote, noteAt = message, os.clock() end
 		local showSnow = snowNews and (message == "" or os.clock()-noteAt > 1.5)
-		status.Words.Text = if showSnow then snowNews else message
-		status.ImageColor3 = if showSnow then Color3.fromRGB(156,222,255) else Color3.fromRGB(255,215,80)"""),
+		local swat = (plane:GetAttribute("PondWarningUntil") or 0)>workspace:GetServerTimeNow() and state=="FLYING"
+		status.Words.Text = if swat then "Dodge the mitten!" elseif showSnow then snowNews else message
+		status.ImageColor3 = if swat then Color3.fromRGB(255,184,73) elseif showSnow then Color3.fromRGB(156,222,255) else Color3.fromRGB(255,215,80)"""),
           ('status.Visible = message ~= "" and (state ~= "FLYING" or os.clock() - noteAt < 4) and not lesson',
-           'status.Visible = (showSnow == true or (message ~= "" and (state ~= "FLYING" or os.clock() - noteAt < 4))) and not lesson'))
+           'status.Visible = (swat or showSnow == true or (message ~= "" and (state ~= "FLYING" or os.clock() - noteAt < 4))) and not lesson'))
     script = add(client,'LocalScript','SnowHeaters')
     ET.SubElement(script.find('Properties'),'ProtectedString',name='Source').text = (
         'if game:GetService("RunService"):IsStudio() and game.PlaceId == 0 then\n'

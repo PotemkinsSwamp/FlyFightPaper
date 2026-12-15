@@ -10,7 +10,13 @@ The [denser ground pass](../../docs/playtests/2026-12-14-snow-surfaces.md#fresh-
 
 ## Pond giant
 
-The [measurement chart](snowman.html) and [Play inspection](../../docs/playtests/2026-12-14-pond-giant.md) cover the first size trial. snowman.py runs from build.py after the snow survey. It groups native parts under Arena/PondGiant and moves only the two pond boats in the local copy. It uses Roblox's built-in sphere mesh for oval forms. Separate arm and mitten groups are available for later movement. The parts do not collide, trigger touches or respond to queries.
+The [measurement chart](snowman.html) and [Play inspection](../../docs/playtests/2026-12-14-pond-giant.md) cover the approved size. snowman.py runs from build.py after the snow survey. It groups native parts under Arena/PondGiant and moves only the two pond boats in the local copy. It uses Roblox's built-in sphere mesh for oval forms.
+
+GiantPose.luau reads the two different arms and calculates a fixed swing from the incoming flight path. GiantMotion.luau turns the upper body, tracks the pass with the head, moves the scarf and flashes one mitten amber during a one-second windup. The swing lasts 0.42 seconds. He recovers for 1.12 seconds and waits at least another 2.25 seconds before picking a new pass. These are trial timings.
+
+GiantSwat.luau checks the moving plane hull against the moving palm, heel and thumb in a separate WorldModel. The thumb shape is approximate and inset. Only the first actual contact during the swing counts. The body and resting glove are passable. Protected launches, lessons and breaks between rounds are safe. warmth.py connects the flight update, warning, death line and reset only during assembly of SnowDay-FlightTest. SnowStudy.luau starts the local motion.
+
+Run GiantSwat.spec.luau through the Studio server connection after joining at the desk. See [the swat and dodge checks](../../docs/playtests/2026-12-14-pond-swat.md).
 
 ## Tape roll clearance
 
