@@ -213,10 +213,15 @@ function Service:setSafe(on)
  if not on then for _,p in pairs(self.pilots) do p.scrapeSince=nil end end
 end
 -- The winners' moment: every flying plane holds still in the air until the vote lap, then flies on from there.
+-- One plane that fails to freeze or fly on must not keep the rest frozen (Alan 2026-12-14, his phone: "frozen all
+-- break", then crushed as the next round began; not reproduced in Studio): the error is logged with whose plane it was.
 function Service:hold(on)
  for _,p in pairs(self.pilots) do
-  if not on then p.model:SetAttribute("Lift",p.stats.lift) end
-  self:freeze(p,on)
+  local ok,err=pcall(function()
+   if not on then p.model:SetAttribute("Lift",p.stats.lift) end
+   self:freeze(p,on)
+  end)
+  if not ok then warn("Winners' hold "..(on and "on" or "off").." failed for "..tostring(p.id)..": "..tostring(err)) end
  end
 end
 -- One flying plane held still in the air (the winners' moment; a lesson's "read, then act" pause), then flown on.

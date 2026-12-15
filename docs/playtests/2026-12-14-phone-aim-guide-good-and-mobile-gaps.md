@@ -30,7 +30,9 @@ commit `0809d72f3`, [decision](../decisions/2026-12-14-phone-aim-guide-approved.
 - **A group of planes (built, waiting on his phone):** phones keep the chased plane's ring until the aim circle sits on
   another's ring. PC: no aim guiding at all (his words), the 3-degree shot bend stays.
 - **Stuck plane:** not reproduced in Studio (a dev round end with a flying plane: held for the winners' moment, flying
-  again at the vote lap, still flying after the next round began). Waiting on what he saw.
+  again at the vote lap, still flying after the next round began). He saw it "frozen all break" (through the vote
+  rings). Guard added: the vote lap frees each plane on its own (`FlightService:hold`), so one plane that fails can't
+  keep the rest frozen, and a failure is logged with whose plane it was. Not a confirmed cause: watch for it.
 - Details: [menus and HUD](../systems/menus-and-hud.md).
 
 Back to [playtests](README.md)
