@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for the [Update 1 desk vote and Ready launch](handoff-2026-12-15-second-map-lane-desk-ballot.md) in ThreeMaps-FlightTest.
+
 START HERE for [the vent blizzard, thaw and lab flight](handoff-2026-12-15-second-map-lane-weather-shift.md) in the same ThreeMaps-FlightTest.
 
 START HERE for [the window flight and direct map switches](handoff-2026-12-15-second-map-lane-window-flight.md) in ThreeMaps-FlightTest.
