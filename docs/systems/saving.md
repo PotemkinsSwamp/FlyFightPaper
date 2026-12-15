@@ -21,7 +21,7 @@ Schema 12 adds `giftIds`, an ordered list of the newest 200 received gift IDs, d
 older saves. IDs are nonempty UTF-8 strings bounded by `max_id_bytes`; duplicate IDs, malformed lists and more than
 200 entries are rejected. Gift delivery has written unit tests and awaits Claude's Studio run.
 Schema 11 adds `doubleLocks` for the [match-double receipt](economy-and-shop.md#products).
-`chests.misses` (2026-12-15) is optional: each chest's openings in a row without its [sure prize](economy-and-shop.md#classroom-treasure-chests); missing means none, so no migration, but an old server refuses a save that has it: shut down old servers when publishing (below).
+`chests.misses` (2026-12-15) is optional: each chest's openings in a row without its good rarity, for the [climbing chance](economy-and-shop.md#classroom-treasure-chests); missing means none, so no migration, but an old server refuses a save that has it: shut down old servers when publishing (below).
 Schema 10 (2026-11-12) adds `paperJarMilli`: integer Paper subunits held in the jar, from 0 to the configured
 cap in milliunits. New and older saves start at 0; malformed or over-cap values are rejected. Jar fill and breaks
 share the reward/receipt transaction and its duplicate protection. [Jar rules](economy-and-shop.md#products).

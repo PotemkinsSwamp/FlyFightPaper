@@ -15,6 +15,7 @@ local Artwork = require(script.Parent.ChestArtwork)
 local AllLooks = require(Root.Generated.Looks)
 local LooksRules = require(Root.Shared.LooksRules)
 local GiftLayout = require(script.Parent.GiftCalendarLayout)
+local ChanceBar = require(script.Parent.ChanceBar)
 local Opening = { picture = Artwork.picture, prepare = Artwork.prepare }
 
 local TIER = { common = "Common", rare = "Rare", legendary = "Legendary", mythical = "Mythical" }
@@ -35,30 +36,8 @@ function Opening.print(id)
 	if not sheet then return nil end
 	return sheet, CELL, Vector2.new(cell % ACROSS * CELL.X, cell % PER // ACROSS * PITCH.Y)
 end
--- The sure prize's countdown ("Rare or better in 4 more!", Alan 2026-12-15) on a whole torn plate in that rarity's
--- colour: the same strip on the Shop's chest cards, the chest pages and under a chest's prize. `ui` draws it (PaperUI or
--- the Hangar's widgets); `misses` is the save's chests.misses. Returns the plate, or nil for a chest without a sure prize.
-local PLATE = GiftLayout.pieces.torn5
+local TORN = GiftLayout.pieces.torn5 -- a whole torn strip from the Gift Calendar's sheet
 local STRIP = { rare = Color3.fromRGB(112, 205, 255), legendary = Color3.fromRGB(255, 184, 64), mythical = Color3.fromRGB(226, 140, 255) } -- (over its cream)
-Opening.SURE_SHAPE = PLATE.w / PLATE.h
-function Opening.sure(ui, parent, chest, misses, x, y, w)
-	local text = LooksRules.sureWords(chest.id, misses)
-	if not text then return nil end
-	local _, tier = LooksRules.chestSure(chest.id, misses)
-	local h = w / Opening.SURE_SHAPE
-	local function layer(name, dx, dy)
-		local paper = ui.image(parent, name, Assets.dailygift.sheets[PLATE.sheet], x + dx, y + dy, w, h)
-		paper.ImageRectOffset, paper.ImageRectSize = Vector2.new(PLATE.rx, PLATE.ry), Vector2.new(PLATE.pw, PLATE.ph)
-		paper.ScaleType = Enum.ScaleType.Stretch
-		return paper
-	end
-	local shade, plate = layer("SureShadow", h * .05, h * .08), layer("Sure", 0, 0)
-	shade.ImageColor3, shade.ImageTransparency, plate.ImageColor3 = Color3.new(0, 0, 0), .75, STRIP[tier]
-	local words = ui.words(plate, "Words", text, w * .05, 0, w * .9, h, math.round(h * .68))
-	words.TextXAlignment = Enum.TextXAlignment.Center
-	if not words:GetAttribute("Loud") then PaperUI.loud(words); PaperUI.fitWords(words, w * .9) end
-	return plate
-end
 local SIZE = 760
 local lastSequence, queue, active = 0, {}, false
 local cover, sheet
@@ -194,11 +173,38 @@ local function showPrize(request)
 	end
 	local tallyConnection=player:GetAttributeChangedSignal("CosmeticOwnerTally"):Connect(tally)
 	tally()
-	-- What the next chests of this kind are sure to bring, as it stands after this one (Alan 2026-12-15).
-	local lift = 0 -- the plane sits higher over the strip
-	if chest then
-		local strip = Opening.sure(PaperUI, note, chest, request.misses, 88, 478, 560)
-		if strip then strip.ZIndex, strip.Words.ZIndex, note.SureShadow.ZIndex, lift = 3, 4, 3, 34 end
+	-- The chest's climbing chance (Alan 2026-12-15), under the plane: a miss colours the bar in from the old chance to the
+	-- new one; getting the good rarity says so, fills the bar to the star, then rubs it back to the start.
+	local lift, moveBar = 0, nil -- (the plane sits higher over it)
+	if chest and chest.climb then
+		local from, to = LooksRules.chestChance(chest.id, request.before), LooksRules.chestChance(chest.id, request.misses)
+		local won, tier = LooksRules.chanceWon(chest.id, item.tier), chest.climb.tier
+		local bw, bx = 540, 98
+		local h = bw * TORN.h / TORN.w
+		for i, shade in { true, false } do
+			local strip = PaperUI.image(note, shade and "ChanceShadow" or "ChanceStrip", Assets.dailygift.sheets[TORN.sheet], bx + (shade and 3 or 0), 416 + (shade and 5 or 0), bw, h)
+			strip.ImageRectOffset, strip.ImageRectSize = Vector2.new(TORN.rx, TORN.ry), Vector2.new(TORN.pw, TORN.ph)
+			strip.ScaleType, strip.ZIndex = Enum.ScaleType.Stretch, 2 + i
+			if shade then strip.ImageColor3, strip.ImageTransparency = Color3.new(0, 0, 0), .75
+			else
+				if won then strip.ImageColor3 = STRIP[item.tier] end
+				local words = centered(PaperUI.loud(PaperUI.words(strip, "Words", won and "You got a " .. TIER[item.tier] .. "!" or "Your chance went up!", 0, 0, bw, h, 44)))
+				words.ZIndex = 5
+				PaperUI.fitWords(words, bw * .88)
+			end
+		end
+		local bar = ChanceBar.draw(PaperUI, note, "Chance", chest, request.before, bx, 490, bw, 60)
+		bar.ZIndex, lift = 5, 76
+		local label, starSize, dinged = ChanceBar.words(chest), bar.Star.Size, false
+		moveBar = function(age)
+			if not won then ChanceBar.set(bar, from + (to - from) * ease((age - .35) / 1.1), tier, label); return end
+			local up, down = ease((age - .35) / .5), ease((age - 2.1) / .9)
+			ChanceBar.set(bar, down > 0 and 100 + (to - 100) * down or from + (100 - from) * up, tier,
+				down > 0 and "Chance starts over" or up > 0 and "You got it!" or label, up > 0 and down == 0)
+			if up >= 1 and not dinged then dinged = true; Audio.play("ding") end
+			local bump = 1 + .45 * math.sin(math.clamp((age - .75) / .5, 0, 1) * math.pi)
+			bar.Star.Size = UDim2.fromOffset(starSize.X.Offset * bump, starSize.Y.Offset * bump)
+		end
 	end
 	local view = Instance.new("ViewportFrame")
 	view.Name, view.AnchorPoint, view.BackgroundTransparency, view.ImageTransparency = "PrizePreview", Vector2.new(.5,.5), 1, 0.995
@@ -214,7 +220,7 @@ local function showPrize(request)
 	waitPlate.ImageColor3, waitPlate.ScaleType, waitPlate.ZIndex, waitPlate.Visible = Color3.fromRGB(58,54,52), Enum.ScaleType.Stretch, 3, false
 	local previewMessage = say(waitPlate,"PreviewStatus","",0,360/PLATE,36)
 	local clock, revealed, dismissed, soundPhase = if chest then 0 else 2.33,false,false,if chest then 0 else 2
-	local render
+	local render, revealedAt
 	local function close(wear)
 		if not revealed or dismissed then return end
 		dismissed=true
@@ -279,10 +285,12 @@ local function showPrize(request)
 		if clock>=2.32 and not revealed then
 			revealed,note.Visible=true,true
 			stage:SetAttribute("Phase","Reward")
+			revealedAt = clock
 		elseif not revealed then
 			local phase=if pop>0 then "Opening" elseif shake>0 then "Shake" else "Rise"
 			if stage:GetAttribute("Phase")~=phase then stage:SetAttribute("Phase",phase) end
 		end
+		if revealed and moveBar then moveBar(clock-revealedAt) end
 		previewMessage.Text=if revealed and not animate then (failed and "Preview unavailable" or "Loading preview") else ""
 		waitPlate.Visible=previewMessage.Text~=""
 		if soundPhase==0 and clock>=.62 then soundPhase=1;Audio.play("rustle") end
@@ -306,10 +314,11 @@ function Opening.unlock(item,onWear)
 	startNext()
 end
 
-function Opening.show(openedSequence,chest,item,refund,misses,onWear,onClose)
+-- `before` and `misses`: the save's chests.misses just before this opening and after it.
+function Opening.show(openedSequence,chest,item,refund,before,misses,onWear,onClose)
 	if type(openedSequence)~="number" or openedSequence<=lastSequence or not chest or not item then return end
 	lastSequence=openedSequence
-	table.insert(queue,{sequence=openedSequence,chest=chest,item=item,refund=refund or 0,misses=misses,onWear=onWear,onClose=onClose})
+	table.insert(queue,{sequence=openedSequence,chest=chest,item=item,refund=refund or 0,before=before,misses=misses,onWear=onWear,onClose=onClose})
 	startNext()
 end
 

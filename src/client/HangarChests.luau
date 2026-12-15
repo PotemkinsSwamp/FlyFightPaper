@@ -8,6 +8,7 @@ local Prices = require(Root.Shared.RobuxPrices) -- Roblox's price for this playe
 local Daily = require(Root.Generated.Economy).daily_gift
 local Opening = require(script.Parent.ChestOpening)
 local PaperUI = require(script.Parent.PaperUI)
+local ChanceBar = require(script.Parent.ChanceBar)
 
 local Chests = {}
 local TIERS = { "common", "rare", "legendary", "mythical" }
@@ -27,11 +28,11 @@ function Chests.purchaseLabel(profile, key, previewPrice)
 end
 
 -- What the chest might give, at Roblox's price for this player (LooksRules.chestPitch; Alan 2026-12-13, short and punchy:
--- "too robotic" as a sentence): the headline "1 in 5 RARE!" / "ALWAYS LEGENDARY!" / "SURE RARE!" and "Worth 199 R$".
+-- "too robotic" as a sentence): the headline "1 in 5 RARE!" / "ALWAYS LEGENDARY!" and "Worth 199 R$".
 function Chests.pitch(chest, misses)
 	local words, item = Looks.chestPitch(chest.id, misses)
 	if not words then return nil end
-	return (words:find("%d") and words or words:upper()) .. " " .. TIER_NAMES[item.tier]:upper() .. "!",
+	return (words == "Always" and "ALWAYS" or words) .. " " .. TIER_NAMES[item.tier]:upper() .. "!",
 		"Worth " .. PaperUI.commas(Prices.robux("look_" .. item.id, item.robux)) .. " R$"
 end
 
@@ -207,8 +208,8 @@ local function chestShelf(ctx, sheet)
 		chance.TextXAlignment = Enum.TextXAlignment.Right
 		row += 1
 	end
-	-- The sure prize under the odds; what is below it sits lower (a chest without one keeps the same places).
-	Opening.sure(ui, sheet, selected, wallet and wallet.misses, 846, 400, 620)
+	-- The climbing chance's bar under the odds (a chest that always gives its best has none).
+	ChanceBar.draw(ui, sheet, "ShelfChance", selected, wallet and wallet.misses, 846, 402, 622, 66)
 	ui.button(sheet, "ChestOdds", Assets.mainmenu.strip.blue, "Prizes & odds", 892, 487, 523, 86, 0, function() go(ctx, "odds") end, 42)
 	local count = wallet and wallet.stock[selected.base] or 0
 	local paid = wallet and wallet.paidStock and wallet.paidStock[selected.id] or 0
@@ -276,8 +277,8 @@ local function oddsPage(ctx, sheet)
 	local list = ui.instance(sheet, "PossibleSkins", "ScrollingFrame")
 	local pitch, worth = nil, nil
 	if robux and not starter then pitch, worth = Chests.pitch(selected, misses) end
-	local sure = Looks.chestSure(selected.id, misses) ~= nil
-	local foot = (pitch or sure) and 90 or 0 -- (the pitch's slip and the sure prize's strip take the list's foot)
+	local climbs = selected.climb ~= nil
+	local foot = (pitch or climbs) and 90 or 0 -- (the pitch's slip and the chance's bar take the list's foot)
 	local listHeight = ((costsPaper or robux) and 371 or 471) - foot
 	list.Position, list.Size = UDim2.fromOffset(listX, 394), UDim2.fromOffset(listWidth, listHeight)
 	list.BackgroundTransparency, list.BorderSizePixel = 1, 0
@@ -305,10 +306,13 @@ local function oddsPage(ctx, sheet)
 		list:SetAttribute("Chest", selected.id)
 		list.CanvasPosition = Vector2.zero
 	end
-	center(ui.words(sheet, "Rounding", "Item chances are rounded to four decimal places.", 208, 402 + listHeight, 1277, 48, 30))
+	-- (Roblox asks that a chance that moves is explained in numbers; the bar itself only shows it, Alan 2026-12-15.)
+	local rounding = "Item chances are rounded to four decimal places."
+	if climbs then rounding = "Each opening without a " .. Looks.chanceName(selected.id) .. " adds " .. selected.climb.step .. "% to its chance, until you get one. Chances are rounded." end
+	center(ui.words(sheet, "Rounding", rounding, 208, 402 + listHeight, 1277, 48, 30))
 	if pitch then
 		-- What it might give (Alan 2026-12-13), on a pinned notebook slip over Buy with Robux, as the shop card's sticker.
-		local x, w = sure and 180 or 340, sure and 670 or 1000 -- (beside the sure prize's strip, or alone in the middle)
+		local x, w = climbs and 180 or 340, climbs and 670 or 1000 -- (beside the chance's bar, or alone in the middle)
 		local shade = ui.image(sheet, "PitchShadow", Assets.hud.slip, x + 4, 746, w, 80)
 		shade.ScaleType, shade.ImageColor3, shade.ImageTransparency = Enum.ScaleType.Stretch, Color3.new(0, 0, 0), 0.8
 		local slip = ui.image(sheet, "Pitch", Assets.hud.slip, x, 740, w, 80)
@@ -317,7 +321,7 @@ local function oddsPage(ctx, sheet)
 		local words = center(PaperUI.loud(ui.words(slip, "Words", pitch .. "  " .. worth, 100, 8, w - 140, 64, 48))) -- right of the holes and red line
 		PaperUI.fitWords(words, w - 140)
 	end
-	if sure then Opening.sure(ui, sheet, selected, misses, pitch and 868 or 526, 455 + listHeight, 640) end
+	if climbs then ChanceBar.draw(ui, sheet, "PageChance", selected, misses, 0, 0, 628, 68).Position = UDim2.fromOffset(pitch and 872 or 532, 460 + listHeight) end
 	if costsPaper then
 		local busy = panel.expected ~= nil
 		local allowed = ctx.profile.chests ~= nil and balance >= selected.cost and (not busy or panel.retry)

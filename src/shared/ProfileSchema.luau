@@ -178,7 +178,7 @@ function Schema.validate(record, catalog)
 		assert(Missions.valid(p.missions), "invalid_mission_state")
 		assert(Capsule.valid(p.capsule), "invalid_capsule")
 		local chests = p.chests
-		exact(chests, {paidStock=1, stock=1, opened=1, lastSkin=1, lastChest=1, lastRefund=1, misses=0}) -- misses: openings in a row without a chest's sure rarity (LooksRules.chestSure); missing = none
+		exact(chests, {paidStock=1, stock=1, opened=1, lastSkin=1, lastChest=1, lastRefund=1, misses=0}) -- misses: openings in a row without a chest's good rarity (LooksRules.chestChance); missing = none
 		exact(chests.stock, {paper=1, sticker=1, blue_ribbon=1, golden_star=1})
 		for _, count in pairs(chests.stock) do assert(integer(count), "invalid_chest_stock") end
 		local paidKeys = emptyPaidStock()

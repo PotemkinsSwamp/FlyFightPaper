@@ -75,7 +75,7 @@ function Spec.run()
   assert(service:attach("user",reopened,{connected=true,mapLoaded=true}).status=="ok")
   assert(reopened.Data.chests.lastSkin==id and reopened.Data.looks.owned[id] and apply(draw).code=="stale_chest")
  end)
- test("a chest's sure prize counts every way of opening it, is saved, and a bad count is refused",function()
+ test("a chest's climbing chance counts every way of opening it, is saved, starts over on a win, and a bad count is refused",function()
   local service,profile,catalog=fixture()
   local opened=0
   local function open(chest,source)
@@ -86,11 +86,12 @@ function Spec.run()
   end
   profile.Data.paperMilli=20000000
   service.random=function()return 1 end -- the worst roll every time
+  assert(Looks.chestChance("paper",{paper=8})==100) -- (20.25 and ten more for each miss)
   service.policyInfo=function()return {ArePaidRandomItemsRestricted=false} end
   assert(service:chestPaperAllowed("user",{}))
   profile.Data.chests.stock.paper=5;profile.Data.chests.paidStock.paper=1
   assert(profile.Data.chests.misses==nil) -- (a save from before it)
-  for i=1,9 do assert(open("paper",i<=5 and "earned" or i==6 and "paidStock" or "paper")=="common" and profile.Data.chests.misses.paper==i) end
+  for i=1,8 do assert(open("paper",i<=5 and "earned" or i==6 and "paidStock" or "paper")=="common" and profile.Data.chests.misses.paper==i) end
   assert(open("trail_paper","paper")=="common" and profile.Data.chests.misses.trail_paper==1)
   assert(profile:EndSession());service:detach("user")
   local again=Fake.new(profile.LastSavedData);profile=again

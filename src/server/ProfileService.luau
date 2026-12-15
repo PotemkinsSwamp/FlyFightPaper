@@ -458,7 +458,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		local opened=safeAdd(p.chests.opened,1)
 		if not opened then return nil,"overflow" end
 		local id=Looks.drawChest(chest,self.random,p.chests.misses)
-		p.chests.misses=Looks.countMiss(chest.id,p.chests.misses,Looks.item(id).tier) -- the sure prize's count (Alan 2026-12-15)
+		p.chests.misses=Looks.countMiss(chest.id,p.chests.misses,Looks.item(id).tier) -- the climbing chance (Alan 2026-12-15)
 		local refund=0
 		if p.looks.owned[id] then
 			refund=Looks.duplicateRefund(id)

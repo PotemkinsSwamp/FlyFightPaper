@@ -73,48 +73,58 @@ function Spec.run()
 		end
 		assert(Looks.chanceWords(28) == "1 in 4" and Looks.chanceWords(66) == "3 in 5" and Looks.chanceWords(19.99) == nil)
 	end)
-	test("a chest's sure prize: the count, the words, the true odds and the draw (Alan 2026-12-15)", function()
-		local want = { paper = { "rare", 10, "Rare or better" }, sticker = { "legendary", 20, "Legendary or better" }, blue_ribbon = { "legendary", 8, "Legendary or better" },
-			golden_star = { "mythical", 10, "Mythical" }, trail_paper = { "rare", 10, "Rare or better" }, trail_sticker = { "legendary", 20, "Legendary" },
-			trail_blue_ribbon = { "legendary", 8, "Legendary" } }
+	test("a chest's climbing chance: up with every miss, back to the start on a win, and drawn by the odds it shows (Alan 2026-12-15)", function()
+		local want = { paper = { "rare", 20.25, 10, "Rare+" }, sticker = { "legendary", 8.1, 3, "Legendary+" }, blue_ribbon = { "legendary", 28, 10, "Legendary+" },
+			golden_star = { "mythical", 20, 10, "Mythical" }, trail_paper = { "rare", 20.25, 10, "Rare+" }, trail_sticker = { "legendary", 8.1, 3, "Legendary" },
+			trail_blue_ribbon = { "legendary", 28, 10, "Legendary" } }
 		local order = { common = 1, rare = 2, legendary = 3, mythical = 4 }
 		for _, chest in Looks.config().chests do
-			local id, sure = chest.id, want[chest.id]
-			if not sure then
-				assert(id == "trail_golden_star" and Looks.chestSure(id, {}) == nil and Looks.sureWords(id) == nil and next(Looks.countMiss(id, nil, "legendary")) == nil)
+			local id, climb = chest.id, want[chest.id]
+			if not climb then
+				assert(id == "trail_golden_star" and Looks.chestChance(id, {}) == nil and next(Looks.countMiss(id, nil, "legendary")) == nil and not Looks.chanceWon(id, "legendary"))
 				continue
 			end
-			local tier, by, words = table.unpack(sure)
-			-- The worst luck there is: every opening misses until the rule steps in, on the `by`th.
-			local misses
-			for opening = 1, by do
-				local left, promised = Looks.chestSure(id, misses)
-				assert(left == by - opening + 1 and promised == tier, id .. " " .. opening)
-				assert(Looks.sureWords(id, misses) == (left == 1 and "Next one: " .. words .. "!" or words .. " in " .. left .. " more!"))
+			local tier, base, step, name = table.unpack(climb)
+			assert(Looks.chanceName(id) == name and Looks.chestChance(id) == base and select(2, Looks.chestChance(id)) == tier)
+			-- The worst luck there is: every opening misses for as long as it can.
+			local misses, opening, last = nil, 0, 0
+			repeat
+				local chance = Looks.chestChance(id, misses)
+				assert(math.abs(chance - math.min(100, base + step * opening)) < 1e-9 and chance > last, id .. " " .. opening)
+				last = chance
 				local odds, counts = Looks.chestOdds(id, misses)
-				local sum = 0
-				for name, chance in odds do sum += chance; assert((chance > 0) == (counts[name] > 0)) end
-				assert(math.abs(sum - 100) < 1e-9)
-				local first = true
-				local prize = Looks.item(Looks.drawChest(chest, function(n) if first then first = false; return 1 end; return n end, misses))
-				if left > 1 then assert(odds[tier] == chest.weights[tier] and order[prize.tier] < order[tier])
-				else
-					assert(order[prize.tier] >= order[tier] and Looks.chestPitch(id, misses) == "Sure")
-					for _, item in Looks.chestItems(id, misses) do assert(order[item.tier] >= order[tier]) end
+				local sum, top = 0, 0
+				for each, share in odds do
+					sum += share; assert((share > 0) == (counts[each] > 0))
+					if order[each] >= order[tier] then top += share end
 				end
+				assert(math.abs(sum - 100) < 1e-9 and math.abs(top - chance) < 1e-9)
+				for _, item in Looks.chestItems(id, misses) do assert(odds[item.tier] > 0) end
+				-- The first roll alone decides it: one ticket either side of the line.
+				if misses then
+					local line = 10000 - math.round(chance * 100)
+					for ticket, won in { [line] = false, [line + 1] = true } do
+						if ticket >= 1 then
+							local first = true
+							local prize = Looks.item(Looks.drawChest(chest, function(n) if first then first = false; assert(n == 10000); return ticket end; return 1 end, misses))
+							assert(Looks.chanceWon(id, prize.tier) == won, id .. " " .. ticket)
+						end
+					end
+				end
+				local prize = Looks.item(Looks.drawChest(chest, function() return 1 end, misses))
+				assert(Looks.chanceWon(id, prize.tier) == (chance >= 100))
 				misses = Looks.countMiss(id, misses, prize.tier)
-			end
-			assert(misses[id] == nil, "the sure prize starts the count again")
-			assert(Looks.countMiss(id, { [id] = 3 }, tier)[id] == nil and Looks.countMiss(id, { [id] = 3, other = 2 }, "common").other == 2)
+				opening += 1
+			until chance >= 100
+			assert(misses[id] == nil and Looks.chestChance(id, misses) == base, "a win goes back to the start")
+			local kept = Looks.countMiss(id, { [id] = 3, other = 2 }, tier)
+			assert(kept[id] == nil and kept.other == 2 and Looks.chestChance(id, { [id] = 999 }) == 100)
 		end
-		-- A sure opening draws by the odds it shows: Paper's 20 / 0.24 / 0.01 share the whole.
-		local odds, seen = Looks.chestOdds("paper", { paper = 9 }), { common = 0, rare = 0, legendary = 0, mythical = 0 }
-		for ticket = 1, 2025 do
-			local first = true
-			seen[Looks.item(Looks.drawChest(Looks.chest("paper"), function(n) if first then first = false; assert(n == 2025); return ticket end; return n end, { paper = 9 })).tier] += 1
-		end
-		for tier, count in seen do assert(math.abs(count / 2025 * 100 - odds[tier]) < 1e-9) end
-		assert(Looks.chestSure("paper", { paper = 99 }) == 1) -- (a save past a number lowered later)
+		-- Real rolls follow the odds shown, rarity by rarity.
+		local rng, seen, N = Random.new(7), { common = 0, rare = 0, legendary = 0, mythical = 0 }, 40000
+		local odds = Looks.chestOdds("blue_ribbon", { blue_ribbon = 3 })
+		for _ = 1, N do seen[Looks.item(Looks.drawChest(Looks.chest("blue_ribbon"), function(n) return rng:NextInteger(1, n) end, { blue_ribbon = 3 })).tier] += 1 end
+		for tier, count in seen do assert(math.abs(count / N * 100 - odds[tier]) < 1, tier .. " " .. count / N * 100 .. " / " .. odds[tier]) end
 	end)
 	test("each skin can occupy its tier slot and copies have the advertised Paper value", function()
 		local chest = Looks.chest("golden_star")

@@ -16,6 +16,7 @@ local Prices = require(game.ReplicatedStorage.FlyFightPaper.Shared.RobuxPrices) 
 local Customize = require(script.Parent.HangarCustomize) -- (a part's Unlock now price)
 local Chests = require(script.Parent.HangarChests)
 local ChestOpening = require(script.Parent.ChestOpening)
+local ChanceBar = require(script.Parent.ChanceBar)
 local Widgets = require(script.Parent.HangarWidgets)
 local Looks = require(Root.Shared.LooksRules)
 local ShopScreen = {}
@@ -515,7 +516,7 @@ function ShopScreen.new(playerGui, api)
 		if lastProfile then Chests.show(chestCtx, nil, chest.family, chest.id, page, page == "starter" and Prices.robux("starter_pack", STARTER.price) or nil) end
 	end
 	local STICK = 70 -- room over each row of chest cards for their value badges
-	local CARD = 335 -- a chest card's height: the sure prize's strip sits between the chest and its buttons
+	local CARD = 335 -- a chest card's height: the climbing chance's bar sits between the chest and its buttons
 	local function chestSection(y)
 		heading(y, "TREASURE CHESTS")
 		y += 60
@@ -544,7 +545,7 @@ function ShopScreen.new(playerGui, api)
 				local stock = {}
 				if owned > 0 then table.insert(stock, owned .. " earned") end
 				if canPay and paid > 0 then table.insert(stock, paid .. " purchased") end
-				ChestOpening.sure(PaperUI, card, chest, wallet and wallet.misses, 38 * K, 164 * K, 498 * K)
+				ChanceBar.draw(PaperUI, card, "Chance", chest, wallet and wallet.misses, 40 * K, 161 * K, 500 * K, 58 * K)
 				say(details, "Stock", #stock > 0 and table.concat(stock, " / ") or "View chest", 174, 73 + low * 0.8, 517, 115 + low * 0.65, 30)
 				if canPay then
 					local right = robuxLabel and 316 or 523
@@ -959,7 +960,7 @@ function ShopScreen.new(playerGui, api)
 		local misses = profile and profile.chests and profile.chests.misses
 		for _, chest in Looks.config().chests do
 			table.insert(purchased, paidStock[chest.id] or 0)
-			table.insert(purchased, (Looks.chestSure(chest.id, misses)) or 0) -- (the countdown on its card)
+			table.insert(purchased, (Looks.chestChance(chest.id, misses)) or 0) -- (the bar on its card)
 		end
 		local key = game:GetService("HttpService"):JSONEncode({ boosts.permanentXP, boosts.permanentPaper, count,
 			me:GetAttribute("Paper"), me:GetAttribute("Level"), me:GetAttribute("FoldGoal"), now() // 86400, profile and profile.chestPaperAllowed == true,
