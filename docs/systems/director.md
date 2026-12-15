@@ -369,7 +369,7 @@ Ten planes, seven kills, one unbroken camera (`shorts/teamfight.py`, 20 s with t
 
 ### The ending and the end card (Alan, 2026-12-15)
 [His rulings](../decisions/2026-12-15-clip-ending-and-end-card.md). Status: in the Team fight clip, tall and
-landscape (`clips/2026-12-15-directed/team-fight.mp4`, `team-fight-wide.mp4`), waiting for his verdict.
+landscape; Alan: "Yes, keep it" (`clips\keep\team-fight*.mp4`).
 - **Rough drafts first:** a new beat is filmed alone (one or two planes, a simple camera, Studio's own
   `video_capture`, which works while the PC is in use) and sent for his yes before the full take. The drafts' plans
   are `shorts/ending.py` and `shorts/pencil.py`.

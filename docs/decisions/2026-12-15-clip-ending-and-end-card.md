@@ -1,8 +1,8 @@
 # Marketing clips: rough drafts first, a new ending, and a designed end card
 
 **Date:** 2026-12-15
-**Status:** Ending and pencil drafts passed ("Yes, pencil draft next", "Yes, film the final"). The Team fight clip
-is re-filmed with both, tall and landscape, and waits for his verdict.
+**Status:** Done. Ending and pencil drafts passed ("Yes, pencil draft next", "Yes, film the final"); the re-filmed
+Team fight clip, tall and landscape with its weapon sounds: "Yes, keep it" (in `clips\keep`).
 
 ## What Alan said (on the Team fight clip, tall version)
 
