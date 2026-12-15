@@ -84,20 +84,6 @@ def install(here,folder,client,module,patch,add):
         edit(name,'P(144), P(47)','P(144), P(31)')
         edit(name,'P((AREA_L + 48 + AREA_R) / 2)','P((AREA_L + 24 + AREA_R) / 2)')
         edit(name,'P(AREA_R - AREA_L - 48)','P(AREA_R - AREA_L - 32)')
-    edit('ProfileView','local id=Card.new(sheet,194,262)','''local id=Card.new(sheet,194,246)
-    local album=require(script.Parent.PilotAlbum).new(cover,request,change)''')
-    anchor='id.frame.Visible=tab<=2'
-    edit('ProfileView',anchor,anchor+'''
-        if tab==10 then album.open(pageRoot,state,selected) return end
-        if tab<=2 then album.identity(pageRoot) end''')
-    edit('ProfileView','1432,344,184','1454,303,140')
-    edit('ProfileView','1312,568,430,74','1312,449,430,74')
-    edit('ProfileView','strip(pageRoot,"Rank badges"', '''if tab==1 then
-                strip(pageRoot,"Pilot album",1314,535,240,100,"green",function() change(10,1) end)
-                strip(pageRoot,"Titles",1560,535,181,100,"yellow",function() change(10,3) end)
-            end
-            strip(pageRoot,"Rank badges"''')
-    edit('ProfileView','if not cover.Visible then cancel() end','if not cover.Visible then cancel() album.close() end')
     # Keep the normal refold timing and shop row anchored to the real box.
     edit('FoldCam','local BOX_W, BOX_H = 700, 166','local BOX_W, BOX_H = 700, 210')
     edit('FoldCam','local WHO, AGAIN = 0, 68','local AGAIN = 112')

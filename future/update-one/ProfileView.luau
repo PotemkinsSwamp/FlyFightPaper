@@ -39,7 +39,7 @@ local function strip(parent,title,x,y,w,h,tint,callback)
 end
 local function note(parent,text,x,y,w,h,color,size)
     local paper=UI.image(parent,"Note",A.mainmenu.cardWhite,x,y,w,h)
-    paper.ScaleType=Enum.ScaleType.Stretch
+    paper.ScaleType=Enum.ScaleType.Crop
     paper.ImageColor3=color or colors.cream
     return word(paper,text,w*.05,h*.08,w*.90,h*.8,size or 45)
 end
@@ -88,24 +88,93 @@ local function logValues(s,more)
         number(s.podiums or 0),flightTime(s.flightMillis or 0),
     }
 end
-local function logPage(sheet,state,more,flip)
+-- The flight journal shares the album's desk and rings. Its pages are
+-- separate from live buttons, badges and counters so the numbers stay sharp.
+local inkBlue=Color3.fromHex("1D355A")
+local deskPath="rbxasset://textures/firstfold_vault_paper/Album"
+local function layer(parent,name,x,y,w,h)
+    local frame=Instance.new("Frame")
+    frame.Name=name
+    frame.BackgroundTransparency=1
+    frame.Position=UDim2.fromOffset(x,y)
+    frame.Size=UDim2.fromOffset(w,h)
+    frame.Parent=parent
+    return frame
+end
+local function art(parent,name,asset,x,y,w,h,tilt)
+    local a=UI.image(parent,name,asset,x,y,w,h,tilt)
+    a.ScaleType=Enum.ScaleType.Stretch
+    return a
+end
+local function line(p,x,y,w,h,color,alpha,tilt)
+    local a=layer(p,"Rule",x,y,w,h)
+    a.BackgroundTransparency=alpha or 0
+    a.BackgroundColor3=color
+    a.BorderSizePixel=0
+    a.Rotation=tilt or 0
+    return a
+end
+local function paperButton(p,name,caption,x,y,w,h,asset,fn,tint)
+    local b=Instance.new("ImageButton")
+    b.Name=name
+    b.Position=UDim2.fromOffset(x,y)
+    b.Size=UDim2.fromOffset(w,h)
+    b.BackgroundTransparency=1
+    b.Image=asset
+    b.Parent=p
+    b.Activated:Connect(fn)
+    if caption~="" then word(b,caption,14,3,w-28,h-9,math.min(54,h*.64),nil,tint or inkBlue) end
+    return b
+end
+local function journalTabs(p,active,hasNew,change,exit)
+    if exit then
+        paperButton(p,"Back to menu","< Back",109,28,274,85,A.hangar.buttonRed,exit,Color3.fromHex("221425"))
+    end
+    for i,row in {{"My profile",1},{"Level rewards",2},{"Prestige",3},{"Achievements",9}} do
+        local title,n=row[1],row[2]
+        local on=active==n
+        local x=392+337*(i-1)
+        local b=paperButton(p,title,"",x,on and 13 or 26,334,115,deskPath..(on and "tab-selected.png" or "tab.png"),
+            function() change(n) end)
+        word(b,title,26,8,282,on and 92 or 75,on and 54 or 48,nil,on and inkBlue or colors.ink)
+        if n==9 and hasNew then art(b,"New",A.results.goldStar,292,0,41,41,-8) end
+    end
+    art(p,"Blue cover",deskPath.."binder-left.png",100,99,860,955)
+    art(p,"Log paper",deskPath.."binder-right.png",960,99,860,955)
+end
+
+local function heading(p,text)
+    art(p,"Highlight",A.results.rowHighlight,1032,226,395,34,-1)
+    word(p,text,1043,159,470,103,81,Enum.TextXAlignment.Left,inkBlue)
+    art(p,"Pencil",A.settings.pencil,1528,177,164,57,-11)
+end
+
+local function logPage(p,state,more,flip)
     local labels=if more then {"Podiums","Best place","Most folds","Damage dealt","Targets hit","Airspace pts",
         "Folds / match","Assists / match","Dmg / match","Pts / match","Time / match"}
         else {"Matches","Wins","Win rate","Planes folded","Times folded","Folds / death","Assists",
             "Best streak","Most in match","Podiums","Flight time"}
     local season=logValues(state.season,more)
     local life=logValues(state.statistics,more)
-    local function row(i,left,a,b)
-        local y=(120+i*58.36)*734/875-43
-        local size=i==0 and 40 or 39
-        word(sheet,left,112,y,204,49,size,Enum.TextXAlignment.Left,i==0 and colors.red or colors.ink)
-        word(sheet,a,320,y,125,49,size,Enum.TextXAlignment.Right,colors.blue)
-        word(sheet,b,458,y,129,49,size,Enum.TextXAlignment.Right,colors.green)
+    heading(p,more and "Details" or "Flight log")
+    line(p,1062,270,2,583,colors.red,.50)
+    line(p,1068,270,1,583,colors.red,.68)
+    for i=0,11 do
+        local y=270+i*49
+        line(p,1012,y+47,706,2,colors.blue,.70)
+        if i>0 then
+            word(p,labels[i],1083,y,265,48,41,Enum.TextXAlignment.Left)
+            if i==2 or i==6 or i==11 then
+                local icon=if i==2 then A.results.goldStar elseif i==6 then A.mainmenu.plane else A.shop.iconClockStar
+                art(p,"Log sticker",icon,1015,y+5,39,37,-8).ScaleType=Enum.ScaleType.Fit
+            end
+        end
+        word(p,i==0 and "Season" or season[i],1356,y,166,48,i==0 and 42 or 40,nil,colors.blue)
+        word(p,i==0 and "Lifetime" or life[i],1537,y,175,48,i==0 and 42 or 40,nil,colors.green)
     end
-    row(0,more and "Details" or "Flight log","Season","Lifetime")
-    for i,label in labels do row(i,label,season[i],life[i]) end
-    word(sheet,"Prestige "..state.prestige,113,647,194,54,37,Enum.TextXAlignment.Left,colors.red)
-    strip(sheet,more and "Flight log" or "More stats",330,642,263,65,"yellow",flip)
+    word(p,"Record",1083,270,242,48,43,Enum.TextXAlignment.Left,colors.red)
+    word(p,"Prestige "..state.prestige,1040,884,279,86,50,Enum.TextXAlignment.Left,inkBlue)
+    paperButton(p,more and "Flight log" or "More stats",more and "< Flight log" or "More stats >",1381,882,329,90,A.settings.tabOn,flip)
 end
 local function badge(parent,level,prestige,x,y,d)
     local b=Ranks.badge(level,prestige)
@@ -119,13 +188,22 @@ local gifts=require(root.Trial.LevelGifts)
 local ceremony=require(script.Parent.Ceremony)
 
 return function(gui,request,practice,exit)
-    local cover,sheet=UI.screen(gui,"MyProfile",A.mainmenu.bg)
     local state=request("read")
+    local combined=state.flight==true
+    local cover,sheet=UI.screen(gui,"MyProfile",combined and {} or A.mainmenu.bg)
+    if combined then
+        local desk=art(cover,"Backdrop",deskPath.."Desk.png",0,0,1,1)
+        desk.Position=UDim2.fromScale(.5,.5)
+        desk.Size=UDim2.fromScale(1,1)
+        desk.ScaleType=Enum.ScaleType.Crop
+        sheet.ZIndex=2
+    end
+    local seenTitles={}
     local tab,busy,message=1,false,nil
     local first=2
     local function earnedPage() first=2+10*math.floor(math.max(0,math.min(48,state.level-1))/10) end
     earnedPage()
-    local pageRoot,hold,holding
+    local pageRoot,binding,hold,holding
     local selected,gearIndex=nil,1
     local function cancel()
         if holding then
@@ -181,11 +259,6 @@ return function(gui,request,practice,exit)
         draw()
     end
     local function flightLog(line,record)
-        if state.season then
-            logPage(record,state,selected=="details",function()
-                change(1,if selected=="details" then nil else "details")
-            end)
-        else
         local stats=state.statistics
         line(1,"Lifetime flight log",nil,colors.red)
         line(2,"Planes folded",number(stats.eliminations))
@@ -199,7 +272,6 @@ return function(gui,request,practice,exit)
         line(10,"Most folds in a match",number(stats.mostFolds))
         line(11,"Win rate",stats.matches>0 and string.format("%.1f%%",stats.wins*100/stats.matches) or "0%")
         line(12,"Prestige",state.prestige,colors.green)
-        end
         local rank,delta=Ranks.next(state.level)
         note(pageRoot,rank and "Next rank" or "Highest rank",1330,230,392,73)
         badge(pageRoot,delta and state.level+delta or state.level,state.prestige,1432,344,184)
@@ -220,8 +292,8 @@ return function(gui,request,practice,exit)
         note(pageRoot,"All sample level gifts",1306,235,448,70)
         note(pageRoot,number(state.levelPaper).." Paper  /  "..chests..(chests==1 and " chest" or " chests"),1306,313,448,80,Color3.fromRGB(255,233,174))
         local last=state.summary
-        local receipt=UI.image(pageRoot,"Last payout",A.shop.itemSquare,1306,400,448,122)
-        receipt.ScaleType=Enum.ScaleType.Stretch
+        local receipt=UI.image(pageRoot,"Last payout",A.mainmenu.cardWhite,1306,400,448,122)
+        receipt.ScaleType=Enum.ScaleType.Crop
         receipt.ImageColor3=Color3.fromRGB(210,239,255)
         local amount=if last then "Match +"..number(last.paperMilli/1000).."   /   Levels +"..number(state.lastGift) else "Play a sample match"
         word(receipt,"Last Paper payout",22,12,404,46,39,nil,colors.blue)
@@ -235,6 +307,89 @@ return function(gui,request,practice,exit)
             draw()
         end)
     end
+    local function leftPage()
+        -- A pinned rank keeps the badge separate from the actual pilot ID.
+        local h=layer(pageRoot,"Pilot heading",193,156,665,111)
+        art(h,"Title paper",A.hangar.card,100,0,471,117,-2)
+        art(h,"Star",A.results.goldStar,133,32,55,52,-10)
+        art(h,"Star",A.results.goldStar,482,22,55,52,10)
+        word(h,"Pilot ID",180,4,307,104,83,nil,inkBlue).Rotation=-2
+        art(h,"Glider",A.mainmenu.plane,0,7,118,102,8)
+        art(h,"Sticker",A.mainmenu.smiley,596,15,81,81,12)
+        local rank,delta=Ranks.next(state.level)
+        local mount=art(pageRoot,"Rank paper",A.shop.itemSquare,608,290,288,325,2)
+        art(mount,"Pin",A.hud.pinRed,123,-6,42,42)
+        word(mount,rank and "Next rank" or "Top rank",24,35,240,49,43,nil,colors.red)
+        local diameter=state.prestige>0 and 103 or 129
+        badge(mount,delta and state.level+delta or state.level,state.prestige,144-diameter/2,155-diameter/2,diameter)
+        word(mount,rank or Ranks.name(state.level),25,227,238,44,42,nil,inkBlue)
+        word(mount,"Level "..(state.level+(delta or 0)),25,268,238,37,33,nil,colors.green)
+        paperButton(pageRoot,"Rank badges","Rank badges",618,634,267,83,A.settings.tabOn,function() change(5) end)
+        paperButton(pageRoot,"My perks","My perks",618,738,267,83,A.settings.tabGreen,function() change(3,0) end)
+        paperButton(pageRoot,"Pilot album","Pilot album",182,874,350,99,A.hangar.buttonGreen,function() change(10,1) end)
+        paperButton(pageRoot,"Titles","Titles",545,874,345,99,A.settings.tabOn,function() change(10,3) end)
+    end
+
+    local function rewardBook()
+        local p=pageRoot
+        heading(p,"Level gifts")
+        local chests=(state.chests.Sticker or 0)+(state.chests["Blue Ribbon"] or 0)
+        local summary=number(state.levelPaper).." Paper   +   "..chests..(chests==1 and " chest" or " chests")
+        art(p,"Paper",A.shop.iconPaperPile,1023,266,69,52)
+        word(p,"Earned",1107,262,188,60,44,Enum.TextXAlignment.Left,colors.green)
+        word(p,summary,1284,262,426,60,43,Enum.TextXAlignment.Right,inkBlue)
+        for offset=0,9 do
+            local at=first+offset
+            if at>P.cap then break end
+            local gift=gifts[at]
+            local y=333+offset*44
+            local done=at<=state.level
+            local upcoming=at==state.level+1
+            if upcoming then art(p,"Next highlight",A.results.rowHighlight,1025,y,688,46,-.5) end
+            line(p,1028,y+43,682,2,colors.blue,.5)
+            word(p,"Level "..at,1042,y,178,44,39,Enum.TextXAlignment.Left,inkBlue)
+            local reward=gift.paper.." Paper"..(gift.chest and " + "..gift.chest.." chest" or "")
+            word(p,reward,1222,y,364,44,38,Enum.TextXAlignment.Left)
+            if done then
+                art(p,"Earned",A.trainingboard.tick,1640,y+1,41,40)
+            else
+                word(p,upcoming and "Next" or "Locked",1592,y,105,44,34,nil,upcoming and colors.green or colors.red)
+            end
+        end
+        local last=state.summary
+        word(p,"Last Paper payout",1026,787,301,55,39,Enum.TextXAlignment.Left,colors.red)
+        local amount=if last then "Match +"..number(last.paperMilli/1000).."   /   Levels +"..number(state.lastGift) else "Play a match for Paper"
+        word(p,amount,1325,787,382,55,38,Enum.TextXAlignment.Right,inkBlue)
+        word(p,"Level gifts repeat each time you Prestige.",1027,839,685,48,37,nil,colors.green)
+        paperButton(p,"Earlier","< Earlier",1028,908,220,74,A.settings.tabOn,function()
+            first=first==2 and 42 or first-10
+            draw()
+        end)
+        word(p,((first-2)//10+1).." / 5",1252,907,225,74,44,nil,inkBlue)
+        paperButton(p,"Later","Later >",1483,908,221,74,A.settings.tabOn,function()
+            first=first==42 and 2 or first+10
+            draw()
+        end)
+    end
+
+    local function testPocket()
+        local pilot=game.Players.LocalPlayer
+        if not practice or pilot:GetAttribute("InMatch") or pilot:GetAttribute("DevAll") then return end
+        local pocket=layer(pageRoot,"Practice tools",184,686,710,274)
+        pocket.ZIndex=12
+        pocket.Visible=false
+        art(pocket,"Tools",A.results.xpCard,0,-38,710,351)
+        strip(pocket,"Test match payout",46,54,298,85,"green",function() action("round") end)
+        if state.prestige<P.max and state.level==P.cap then
+            strip(pocket,"Review Prestige",355,54,302,85,"yellow",function() change(4) end)
+        elseif state.level<P.cap then
+            strip(pocket,"Test level 50",355,54,302,85,"yellow",function() action("cap") end)
+        end
+        strip(pocket,"Close",212,151,285,80,"red",function() pocket.Visible=false end)
+        local toggle=paperButton(pageRoot,"Practice","Test",4,939,106,65,A.settings.tabOff,function() pocket.Visible=not pocket.Visible end)
+        toggle.ZIndex=8
+    end
+
     local function review()
         local n=state.prestige+1
         if n>P.max then return end
@@ -316,6 +471,13 @@ return function(gui,request,practice,exit)
         end
     end
     local id=Card.new(sheet,194,262)
+    local album=combined and require(script.Parent:WaitForChild("PilotAlbum")).new(cover,request,change)
+    if combined then
+        id.frame.AnchorPoint=Vector2.zero
+        id.frame.Position=UDim2.fromOffset(187,298)
+        id.frame.UIScale.Scale=1.045
+        id.frame.ZIndex=2
+    end
     -- Card inserts share a parent with the four paper squares. A late
     -- square must never hide the flag or lifetime match count.
     for _,item in id.frame:GetChildren() do
@@ -323,6 +485,7 @@ return function(gui,request,practice,exit)
     end
     function draw()
         if pageRoot then pageRoot:Destroy() end
+        if binding then binding:Destroy() binding=nil end
         pageRoot=Instance.new("Frame")
         pageRoot.Size=UDim2.fromScale(1,1)
         pageRoot.BackgroundTransparency=1
@@ -331,6 +494,22 @@ return function(gui,request,practice,exit)
         id.update(state)
         Medal.apply(id.frame:FindFirstChild("RankBadge",true),state.level,state.prestige)
         id.frame.Visible=tab<=2
+        if album then
+            if tab==10 then album.open(pageRoot,state,selected) return end
+            album.close()
+            if tab>2 and tab~=6 and tab~=7 then
+                -- Open the wide foldout. Mirror just the blue cover, excluding
+                -- the metal rings from the center of the continuous spread.
+                local index=if tab==9 then "Achievements" elseif tab==5 then "Rank badges" else "Prestige"
+                art(pageRoot,"Index",deskPath.."tab-selected.png",754,1,412,106)
+                for i=0,2 do
+                    local part=art(pageRoot,"Foldout",deskPath.."binder-left.png",78+i*588,48,588,978)
+                    part.ImageRectOffset=Vector2.new(i==2 and 580 or i==1 and 60 or 0,0)
+                    part.ImageRectSize=Vector2.new(i==2 and -580 or i==1 and 520 or 580,954)
+                end
+                word(pageRoot,index,780,3,360,57,41,nil,inkBlue)
+            end
+        end
         if tab==7 then
             ceremony(pageRoot,{prestige=selected,previousLevel=P.cap},change,word,strip,note,true)
             return
@@ -344,6 +523,43 @@ return function(gui,request,practice,exit)
             Board.draw(pageRoot,state,selected,change,word,strip,note,tab==8 and selected or nil)
             return
         elseif tab==4 then review() return end
+        if album then
+            local firstNew
+            local newGroups={}
+            if not game.Players.LocalPlayer:GetAttribute("DevAll") then
+                for i,row in require(root.Trial.Achievements).rows do
+                    if state.awards.earned[row.id] and not seenTitles[row.id] then
+                        local group=math.ceil(i/3)
+                        firstNew=firstNew or group
+                        newGroups[group]=true
+                    end
+                end
+            end
+            if tab==9 then
+                selected=selected or firstNew or 1
+                require(script.Parent.AwardBoard)(pageRoot,state.awards,selected,change,word,strip,note,newGroups,seenTitles,function(id)
+                    if busy then return end
+                    busy=true
+                    local ok,data=pcall(request,"wear",state.rev,id)
+                    busy=false
+                    if ok and data then state=data end
+                    draw()
+                end)
+                return
+            end
+            binding=layer(sheet,"Journal",0,0,1920,1080)
+            pageRoot.ZIndex=3
+            journalTabs(binding,tab,firstNew,change,exit)
+            leftPage()
+            if tab==1 then
+                logPage(pageRoot,state,selected=="details",function()
+                    change(1,if selected=="details" then nil else "details")
+                end)
+            else rewardBook() end
+            album.identity(pageRoot,id.frame)
+            testPocket()
+            return
+        end
         for i,title in {exit and "Sample profile" or "My profile","Level rewards","Prestige"} do
             strip(pageRoot,title,({196,755,1310})[i],113,433,106,tab==i and "yellow" or "blue",function() change(i) end)
         end
@@ -381,7 +597,10 @@ return function(gui,request,practice,exit)
     draw()
     cover.Visible=exit==nil
     cover:GetPropertyChangedSignal("Visible"):Connect(function()
-        if not cover.Visible then cancel() end
+        if not cover.Visible then
+            cancel()
+            if album then album.close() end
+        end
     end)
     if state.flight then
         game.Players.LocalPlayer:GetAttributeChangedSignal("DevAll"):Connect(function()

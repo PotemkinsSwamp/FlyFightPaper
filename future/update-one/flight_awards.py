@@ -106,37 +106,3 @@ def install(module, patch):
   local connection=p.player:GetAttributeChangedSignal("FlightTitle"):Connect(refresh)
   title.Destroying:Once(function() connection:Disconnect() end)
  end''')
-    edit('ProfileView','local tab,busy,message=1,false,nil',
-         'local tab,busy,message=1,false,nil\n    local seenTitles={}')
-    edit('ProfileView','for i,title in {"My profile","Level rewards","Prestige"} do',
-         '''local firstNew
-        local newGroups={}
-        if not game.Players.LocalPlayer:GetAttribute("DevAll") then
-            for i,row in require(root.Trial.Achievements).rows do
-                if state.awards.earned[row.id] and not seenTitles[row.id] then
-                    local group=math.ceil(i/3)
-                    firstNew=firstNew or group
-                    newGroups[group]=true
-                end
-            end
-        end
-        if tab==9 then
-            selected=selected or firstNew or 1
-            require(script.Parent.AwardBoard)(pageRoot,state.awards,selected,change,word,strip,note,newGroups,seenTitles,function(id)
-                if busy then return end
-                busy=true
-                local ok,data=pcall(request,"wear",state.rev,id)
-                busy=false
-                if ok and data then state=data end
-                draw()
-            end)
-            return
-        end
-        -- Layout order is independent of routing. Page 4 is the reset review.
-        local tabs={{"My profile",1},{"Level rewards",2},{"Prestige",3},{"Achievements",9}}
-        for i,entry in tabs do
-            local title,destination=entry[1],entry[2]''')
-    edit('ProfileView','({196,755,1310})[i],113,433,106,tab==i and "yellow" or "blue",function() change(i) end',
-         '''({164,565,966,1367})[i],113,389,106,
-                tab==destination and "yellow" or (destination==9 and firstNew) and "green" or "blue",
-                function() change(destination) end''')

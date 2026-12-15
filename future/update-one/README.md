@@ -8,7 +8,9 @@ For the two-map trial, run the science-lab vault's build.py first. Then run `pyt
 
 ## Flight log
 
-Open My Profile. Blue figures cover the current Flight Pass. Green figures cover the pilot's full record. More stats opens a second sheet of records and averages. Flight log returns to the first sheet. Record changes appear when a match settles. Test match payout simulates currency and XP only.
+The [pilot journal](../../docs/decisions/2026-12-15-profile-journal.md) sits on the album desk. My profile and Level rewards share a left page. The pilot photo opens the album and the illustrated strip opens Titles. Rank badges and My perks stay available on both spreads. The level account's Test tab reveals practice actions in Studio. The unlocked account hides the tab. See the [button checks](../../docs/playtests/2026-12-15-profile-journal.md).
+
+Blue figures cover the current Flight Pass. Green figures cover the pilot's full record. More stats opens a second sheet of records and averages. Flight log returns to the first sheet. Record changes appear when a match settles. Test match payout simulates currency and XP only.
 
 FlightEconomy.luau reads the usual four lifetime totals from the profile and additional records from the trial ledger. FlightPass.luau keeps a separate log in the pass. The week off freezes that column. Replacing the pass clears it. Prestige leaves both intact. FlightTest itself keeps data only for this Play session.
 
@@ -58,7 +60,7 @@ Try [pilot achievements](ACHIEVEMENTS.md) in the combined export. Launch once in
 
 Open `science-lab/FlightTest/UpdateOne-FlightTest.rbxlx` from the worktrees folder and press Play. The menu's Play button takes you to [Room 14](board/Room14.png). My profile works on the menu and the in-match clipboard. The match keeps going while the clipboard is open. My profile > [Rank badges](board/BadgeShelf.png) lets you choose a level symbol and a Prestige frame for your flight ID and plane. Clear preview restores the earned display. Selecting a badge changes its appearance only. Earning Prestige changes the flight account.
 
-The combined test opens one in-memory pilot at level 9 with the first eight gifts paid. Try My profile > Test level 50 and hold the green button for two seconds. Check the new slot in Hangar, then open the earned Sticker and Blue Ribbon chests. Flight, missions, the calendar and the profile all use that same pilot. Test match payout adds practice Paper and XP without inventing match statistics. The blue hold below 50 tests an early reset for free and skips unearned level gifts. Preview ceremony changes nothing. Leave the match and use the level account for resets. Stop Play to discard the pilot.
+The combined test opens one in-memory pilot at level 9 with the first eight gifts paid. Try My profile > Test > Test level 50 and hold the green button for two seconds. Check the new slot in Hangar, then open the earned Sticker and Blue Ribbon chests. Flight, missions, the calendar and the profile all use that same pilot. Test match payout adds practice Paper and XP without inventing match statistics. The blue hold below 50 tests an early reset for free and skips unearned level gifts. Preview ceremony changes nothing. Leave the match and use the level account for resets. Stop Play to discard the pilot.
 
 The independent profile study still uses Play a sample match and Reset sample. In both places My profile > Prestige opens the reward board. Select any prize for details, or choose My perks > See examples. [FlightTest results and controls](../../docs/playtests/2026-12-12-flight-perks.md) cover the connected version.
 

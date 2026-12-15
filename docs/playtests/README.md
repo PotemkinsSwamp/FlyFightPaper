@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-15 Pilot journal in FlightTest](2026-12-15-profile-journal.md)
+
 - [2026-12-15 Whole pilot profiles in ThreeMaps FlightTest](2026-12-15-whole-profile.md)
 
 - [2026-12-15 Full-height pilot cards and unlock switching](2026-12-15-card-sheets.md)

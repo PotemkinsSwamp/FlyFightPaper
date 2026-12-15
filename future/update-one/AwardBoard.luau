@@ -1,4 +1,4 @@
--- The combined FlightTest reuses the menu's corkboard and paper controls.
+-- Achievement sheets sit on the wide foldout in the FlightTest pilot journal.
 local root=game.ReplicatedStorage.FlyFightPaper
 local A=require(root.Shared.UIAssets)
 local UI=require(script.Parent.PaperUI)
@@ -18,7 +18,7 @@ local function careerCard(card,row,awards,word,earned)
     local ink=earned and green or blue
     word(card,row.title,38,42,439,62,53,nil,ink)
     local ribbon=UI.image(card,"Prize",A.mainmenu.cardWhite,37,114,441,62)
-    ribbon.ScaleType=Enum.ScaleType.Stretch
+    ribbon.ScaleType=Enum.ScaleType.Crop
     ribbon.ImageColor3=Color3.fromHex("FFDF8B")
     word(ribbon,row.item.."  /  "..row.place,14,6,413,48,38,nil,Color3.fromHex("563114"))
     if earned then

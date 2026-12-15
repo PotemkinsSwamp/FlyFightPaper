@@ -167,20 +167,11 @@ def connect(module, patch, boot, root, named, source, add, here):
             slot.view.ImageColor3=gate and Color3.fromRGB(70,70,80) or Color3.new(1,1,1)
             slot.tag.Text=gate and ("Prestige "..gate) or build and build.name or ("Loadout "..i)''')
     after('ProfileView','local state=request("read")','    assert(state and state.flight,"FlightTest profile unavailable")')
-    edit('ProfileView','exit and "Sample profile" or "My profile"','"My profile"')
-    edit('ProfileView','"All sample level gifts"','"Level gifts earned"')
-    edit('ProfileView','"Play a sample match"','"Play a match for Paper"')
     edit('ProfileView','gains(1,prize.name,colors.green)','gains(1,prize.name.." (art later)",colors.blue)')
     edit('ProfileView','if game.Players.LocalPlayer:GetAttribute("InMatch") then',
          '''if game.Players.LocalPlayer:GetAttribute("DevAll") then
             note(pageRoot,"Switch to the level account to Prestige.",450,804,1020,100)
         elseif game.Players.LocalPlayer:GetAttribute("InMatch") then''')
-    edit('ProfileView','"Reset sample",1314,853,422,91,"red",function() action("reset") end',
-         '"My perks",1314,853,422,91,"blue",function() change(3,0) end')
-    edit('ProfileView','"Play sample match",1314,651,422,91,"green",function() action("round") end',
-         '"Test match payout",1314,651,422,91,"green",function() action("round") end')
-    edit('ProfileView','strip(pageRoot,"My perks",1314,752,422,91,"yellow",function() change(3,0) end)',
-         'note(pageRoot,"All levels complete!",1314,752,422,91)')
     after('ProfileView','local function change(n,detail)\n        if busy then return end\n        cancel()',
           '''        local fresh=request("read")
         if fresh and fresh.flight then
@@ -191,7 +182,6 @@ def connect(module, patch, boot, root, named, source, add, here):
         end''')
     after('ProfileView','local last=state\n        local ok,new=pcall(request,key,state.rev)',
           '        if key=="hold" and ok and new and new.prestige==last.prestige+1 then require(script.Parent.BadgeShelf).select(nil,nil) end')
-    edit('ProfileView','if practice then\n            strip(pageRoot,"Test match payout"', 'if practice and not game.Players.LocalPlayer:GetAttribute("InMatch") and not game.Players.LocalPlayer:GetAttribute("DevAll") then\n            strip(pageRoot,"Test match payout"')
     edit('PrestigeBoard','Matches pay sample Paper and XP. Other perks are previews.','Flight perks are active. Exclusive art comes later.')
     edit('PrestigeBoard','{"Daily rerolls",tostring(e.rerolls)}','{"Daily free swaps",tostring(1+e.rerolls)}')
     edit('PrestigeBoard','{"Daily rerolls",t.rerolls}','{"Daily free swaps",1+t.rerolls}')

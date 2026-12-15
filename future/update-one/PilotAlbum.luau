@@ -23,6 +23,7 @@ local function button(parent,id,x,y,w,h,fn)
     b.Position=UDim2.fromOffset(x,y)
     b.Size=UDim2.fromOffset(w,h)
     b.Parent=parent
+    if id=="EditPilotCard" or id=="EditPilotTitle" then b.ZIndex=3 end
     b.Activated:Connect(fn)
     return b
 end
@@ -68,17 +69,12 @@ function Album.new(cover,request,change)
     local titles,focused
     local view,content,state,mode,scenes,dispose,tryCard,tryStamp
     local busy,held,suppress,lastWheel=false,nil,0,0
-    local background=image(cover,"AlbumDesk",path.."Desk.png",0,0,1,1)
-    background.Position=UDim2.fromScale(.5,.5)
-    background.Size=UDim2.fromScale(1,1)
-    background.ScaleType=Enum.ScaleType.Crop
-    background.Visible=false
-    cover.Sheet.ZIndex=2
+    local opened=false
     local function active()
-        return view and view.Parent and cover.Visible and background.Visible
+        return view and view.Parent and cover.Visible and opened
     end
     local function close()
-        background.Visible=false
+        opened=false
         if dispose then dispose() dispose=nil end
         tryCard,tryStamp=nil,nil
         focused=nil
@@ -461,14 +457,16 @@ function Album.new(cover,request,change)
         focused=nil
         for i,t in titles do if t.id==state.wornTitle then focused=i first[3]=i end end
         tab=which or 1
-        background.Visible=true
+        opened=true
         parent.Destroying:Once(function() if parent==view then close() end end)
         draw()
     end
-    local function identity(parent)
-        close()
-        button(parent,"EditPilotCard",209,238,400,144,function() change(10,1) end)
-        button(parent,"EditPilotTitle",209,383,400,78,function() change(10,3) end)
+    local function identity(parent,card)
+        local x,y=card.Position.X.Offset,card.Position.Y.Offset
+        local scale=card.UIScale.Scale
+        local width=card.Size.X.Offset*scale
+        button(parent,"EditPilotCard",x,y,width,141*scale,function() change(10,1) end)
+        button(parent,"EditPilotTitle",x,y+141*scale,width,75*scale,function() change(10,3) end)
     end
     return {open=open,close=close,identity=identity}
 end

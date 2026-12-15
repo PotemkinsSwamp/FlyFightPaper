@@ -18,9 +18,16 @@ local function container(parent,name,x,y,w,h)
     return frame
 end
 local function paper(parent,x,y,w,h,c,rotation)
-    local sheet=UI.image(parent,"Paper",A.shop.itemSquare,x,y,w,h,rotation)
+    if math.min(w,h)<35 then
+        local rule=container(parent,"Line",x,y,w,h)
+        rule.BackgroundColor3=c
+        rule.BackgroundTransparency=0
+        rule.BorderSizePixel=0
+        return rule
+    end
+    local sheet=UI.image(parent,"Paper",w/h>4 and A.mainmenu.cardWhite or A.shop.itemSquare,x,y,w,h,rotation)
     sheet.ImageColor3=c or cream
-    sheet.ScaleType=Enum.ScaleType.Stretch
+    sheet.ScaleType=if w/h>4 then Enum.ScaleType.Crop else Enum.ScaleType.Stretch
     return sheet
 end
 local function click(parent,title,x,y,w,h,callback)
@@ -125,11 +132,11 @@ function B.draw(parent,state,selected,go,word,strip,note,exampleRank)
     end
 
     strip(parent,"My profile",160,120,357,92,"blue",function() go(1) end)
-    strip(parent,"Prestige",685,111,552,116,"yellow")
+    strip(parent,"Prestige rewards",685,111,552,116,"yellow")
     note(parent,"Level "..state.level.."   /   Prestige "..rank,1343,132,403,79,color("FFF3D3"),44)
     local middle=506
-    local spacing=157
-    local function center(i) return 247+(i-1)*spacing end
+    local spacing=149
+    local function center(i) return 289+(i-1)*spacing end
     -- Two paper cords, big pins at milestones and a traveling plane at the next goal.
     paper(parent,center(1),middle-14,9*spacing,32,navy)
     paper(parent,center(1),middle-10,9*spacing,20,color("FFF0BA"))
