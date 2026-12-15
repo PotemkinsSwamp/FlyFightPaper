@@ -15,6 +15,9 @@
 | Golden Star (skins) | Mythical | 10th |
 
   The Golden Star trail chest is always Legendary, so it needs none.
+- **It resets** (Alan, same day): getting that rarity or better, early by luck or on the sure chest, starts the count
+  again and the odds go back to the original percentages. Seen in Play both ways: a Rare with 2 to go put Paper back to
+  10, and the sure Legendary put Blue Ribbon back to 8 and its badge back to "1 in 4".
 - **Repeats stay.** Claude proposed no repeats until a rarity is complete; Alan: "The whole point of a repeat ... is
   that there is a risk that you don't get the skin that you want", so players weigh the chest against buying the exact
   skin for Robux. Never propose removing repeats again.
