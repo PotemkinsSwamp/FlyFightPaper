@@ -506,11 +506,14 @@ servers hold", because Roblox runs the ones we use today. Steam's free
 
 | Part | State |
 |---|---|
-| The game's own files, server and player side | Run. A whole match with 11 bots was played without a screen: they fly, shoot, hit, fall and refold |
-| Models and pictures | 1,231 models and 3,172 pictures taken out of Roblox and repacked. About 105 models and 70 pictures are other people's and need our own or free ones |
-| The room and the town | Drawn by Unity. The light is still darker and browner than on Roblox |
-| Screens, words, buttons | Being built |
-| Keys, mouse, controller; smoke, trails and glow; sound; the student at the desk and emotes | Not started |
+| The game's own files, server and player side | Run. All 957 of our rule tests pass in the built Windows game, with the real place loaded |
+| Models and pictures | 1,231 models and 3,172 pictures taken out of Roblox and repacked. About 113 models and 70 pictures are other people's: grey or green boxes until we have our own or free ones |
+| The room and the town | Drawn by Unity, with the light measured in Roblox Studio and copied. Four views look nearly the same side by side |
+| Screens, words, buttons | Drawn and clickable: welcome note, main menu, desk, flying screen, results of a crash. The other screens are not looked at yet |
+| Flying | Launch, fly, shoot, crash, refold. Keys and mouse are written but only tried by a script, not by hand. No controller yet |
+| Puffs, streaks, trails, outlines, name tags, signs | In. All 34 trails and 44 skins were looked at once |
+| Sound | Plays at the right moments and fades with distance. Our 23 recordings are real; the other 79 sounds and songs are stand-ins made by a script, because Roblox's library is only licensed for Roblox |
+| The student at the desk, emotes, the winners' scene, the launch throw | Not started |
 | A more realistic outside | After the copy works ([decision](../decisions/2026-12-15-steam-realistic-outside-the-toys.md)) |
 
 ### The first night

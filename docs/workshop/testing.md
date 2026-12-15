@@ -19,9 +19,9 @@ Run in Play, not Edit (Edit can reuse stale cached modules and report false fail
 | `tests/fixtures/` | Fake clock, fake save store with forced failures, assertion helper |
 
 ### Quick check without Studio
-`python D:\FlyFightSteam\tools\run_rules.py` runs the same test files outside Roblox in about 8 seconds (820 pass,
-2026-12-15); add a word, such as `Economy`, for one file. It only reads this project. A line marked BROKEN is a real problem.
-It can't check collision, 3D models or screens, so the full Studio run still decides.
+`python D:\FlyFightSteam\tools\run_tests.py` runs the same test files in the Steam version (built game needed), with the real
+place loaded, in about 14 seconds: all 957 pass (2026-12-15). Add a word, such as `Economy`, for one file. It only reads this
+project. A line marked FAILED is a real problem, in our code or in the port. The full Studio run still decides.
 What it covers: [the change-once list](../plan/STEAM-CHANGE-ONCE.md).
 
 ## Playing it (by eye)

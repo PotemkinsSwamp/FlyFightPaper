@@ -4,7 +4,8 @@
 
 START HERE (marketing): three directed shorts filmed in the main place (not saved) and sent to Alan: chase, one take, squadron, each plain, titled and with music. None passed the outside reviewer yet (fix, fix, redo). Next: Alan's verdict before anything more is filmed. Holds: main-place saves, uploads, posting, money, outside downloads.
 
-★ START HERE (Steam): [the whole game is being ported to Unity; a match runs, the town is drawn, screens next](handoff-2026-12-15-0250-steam-lane-whole-game-port-town-drawn.md). Holds: money, accounts, the Roblox place, publishing.
+★ START HERE (Steam): [you can fly a match in Unity with sound, skins and trails; people and the other screens next](handoff-2026-12-15-0409-steam-lane-flying-sound-skins-work.md). Holds: money, accounts, the Roblox place, publishing, Windows' protections.
+Previous (Steam): [the town drawn](handoff-2026-12-15-0250-steam-lane-whole-game-port-town-drawn.md)
 
 Previous (marketing): [handoff-2026-12-14-0645-marketing-lane-journal-4-directed-shorts-working.md](handoff-2026-12-14-0645-marketing-lane-journal-4-directed-shorts-working.md)
 

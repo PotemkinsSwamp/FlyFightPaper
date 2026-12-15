@@ -4,7 +4,8 @@ Part of the [Steam plan](STEAM-PLAN.md#8-one-update-every-version). Checked 2026
 not by reading them.
 
 **Since then (same day):** the port runs the whole game from the same files, screens included
-([decision](../decisions/2026-12-15-steam-port-the-whole-game.md)). The lists below still say which files depend on Roblox the least.
+([decision](../decisions/2026-12-15-steam-port-the-whole-game.md)). The small stand-in described below is gone: all 957 checks now run
+in the built game itself, with the real place. The lists below still say which files depend on Roblox the least.
 
 ## What was tested
 A new folder, `D:\FlyFightSteam`, runs this project's real files with the official Luau program and a small stand-in for

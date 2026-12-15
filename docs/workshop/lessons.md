@@ -2425,3 +2425,10 @@ Back to [HOME](../HOME.md)
   the plane while it stands still and let it fly the path itself.
 - **Grep for a feature before designing it** (2026-12-14): a phone "Standings" button was mocked and offered while a tap
   on the score strip already opened the standings (`FlightHUD`, "Phones have no Tab"); Alan found it himself.
+
+## The Steam port's own programs (2026-12-15)
+- **Windows can block a program we build ourselves.** Smart App Control is on on Alan's PC; it stopped our unsigned tester
+  (`flyfight.exe`) after hours of letting it run. Leave the protection on. Unity's built game is not blocked, so tests run in that
+  (`D:\FlyFightSteam\tools\run_tests.py`). Before release: find out whether players' Windows would stop our game, and what signing costs.
+- **Luau swaps in its own `typeof`** even through a local copy (`local typeof = typeof`), and it calls a position "vector". On the port every
+  `typeof(x) == "Vector3"` was false until the rule tests ran there. Run the real tests on a new engine on day one.
