@@ -432,7 +432,7 @@ Alan (2026-12-15): a finished clip "needs an edit pass ... exciting, cool, actio
 ... that whole cinematic pass". A first quick pass (music laid under the finished clip, the same zoom-shake-flash on
 every kill, a colour split, a speed-up) he refused: "you kind of just threw some things at a wall". What the research
 says works and why: [edit craft research](../research/EDIT-CRAFT-RESEARCH-2026-12-15.md).
-**Status: sample 3 sent 2026-12-15 in two lengths of impact frame (the opening to the first pencil hit and the kill after it, tall, 6 s: `.planning/clips-out/team-fight-edit-sample-3-short.mp4` 0.15 s and `-long.mp4` 0.25 s; cut paper, music playing through the ride), waiting for his pick and verdict; the whole clip is not built.** The refused first draft's script is gone.
+**Status: sample 4 sent 2026-12-15 (the opening to the first pencil hit and the kill after it, tall, 6 s: `.planning/clips-out/team-fight-edit-sample-4.mp4`; cut-paper impact frame for 0.1 s as he asked, music playing through the ride), waiting for his verdict; the whole clip is not built.** The refused first draft's script is gone.
 
 The rules the pass follows (each from the research page):
 - **The song leads.** Its section is chosen and its beats measured first; every kill lands on a beat, the biggest
@@ -441,9 +441,9 @@ The rules the pass follows (each from the research page):
 - **The footage's speed follows the beat**: dull flying is rushed (1.5 to 2.5 times, with motion blur), the two
   pencil rides stay slow (filmed slow in the game, real frames), nothing dull plays at normal speed.
 - **Three sizes of hit, never one:** a gun kill gets a small pop (a 3-frame freeze and a small camera turn); a
-  pencil kill lands on the music's drop and gets a longer freeze, the drawn cut-paper impact frame for 0.15 to 0.25 s
-  (9 to 15 frames at 60 a second; 2 frames was "a flash of nothing": the 2 to 3 frame rule is for drawn animation
-  at 24 a second) and a bigger shake (the music is not turned down or muffled before it: see the decision note); the end card gets the chord.
+  pencil kill lands on the music's drop and gets a longer freeze, the drawn cut-paper impact frame for about 0.1 s
+  (6 frames at 60 a second: 2 frames was "a flash of nothing", 9 "lingered a little too long"; the 2 to 3 frame
+  rule is for drawn animation at 24 a second) and a bigger shake (the music is not turned down or muffled before it: see the decision note); the end card gets the chord.
 - **Our own materials, not the dark "phonk" kit:** no full-screen flash, no colour split, no dark corners; one
   bright grade from start to finish. Nothing flashes more than three times a second; no accent longer than 8
   frames; the plane is never hidden.
