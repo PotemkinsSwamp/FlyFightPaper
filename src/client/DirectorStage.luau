@@ -40,7 +40,8 @@ local function flat(v)
 end
 
 -- script = { length, actors = { { name, cast (a recorded plane's attributes), skin, trail, team, start (Vector3),
---   heading (Vector3), speed, turn (1 = the build's own turn rates), path = { step, ... } } }, fire = { ... }, fold = { ... } }
+--   heading (Vector3), speed, turn (1 = the build's own turn rates), leave = seconds (gone from then on: a plane
+--   that belongs to one part of a short only), path = { step, ... } } }, fire = { ... }, fold = { ... } }
 -- A path step: { to = Vector3, near = 30, at = seconds (speed is trimmed to arrive then), speed = factor }
 --   or { ahead = studs, rise = studs } (straight on from where it is)
 --   or { follow = "name", gap = 45, side = 0, up = 0, till = seconds } (sits behind another actor until `till`).
@@ -140,19 +141,37 @@ function Stage.build(script, solid)
 				s.speedNow = speed
 				s.cf = frame + s.pos
 			end
-			table.insert(s.plane.times, t)
-			table.insert(s.plane.frames, s.cf)
+			if not (a.leave and t > a.leave) then -- (the replay takes a plane away where its samples end)
+				table.insert(s.plane.times, t)
+				table.insert(s.plane.frames, s.cf)
+			end
 		end
 	end
-	local function where(name, t) return take.planes[name].frames[math.clamp(math.floor(t / DT) + 1, 1, frames + 1)] end
+	local function where(name, t) local f = take.planes[name].frames return f[math.clamp(math.floor(t / DT) + 1, 1, #f)] end
 	-- Anything an actor flies through (rays between samples a tenth of a second apart).
 	local blocked = {}
 	for _, a in script.actors do
 		local fold = folds[a.name]
-		for t = 0, (fold and fold.t or script.length) - 0.1, 0.1 do
+		for t = 0, (fold and fold.t or a.leave or script.length) - 0.1, 0.1 do
 			local from, to = where(a.name, t).Position, where(a.name, t + 0.1).Position
 			local hit = (to - from).Magnitude > 0.01 and workspace:Raycast(from, to - from, solid)
 			if hit then table.insert(blocked, string.format("%s through %s @%.1f", a.name, hit.Instance.Name, t)); break end
+		end
+	end
+	-- Planes too close to each other (Alan 2026-12-14: planes stuck together or clipping look unnatural): the nearest any
+	-- two come while both fly, for every pair that comes within `apart` studs (40: a plane is 15 wide and 16 long).
+	local close = {}
+	for i, a in script.actors do
+		for j = i + 1, #script.actors do
+			local b = script.actors[j]
+			local fa, fb = take.planes[a.name].frames, take.planes[b.name].frames
+			local fold = math.min(folds[a.name] and folds[a.name].t or math.huge, folds[b.name] and folds[b.name].t or math.huge)
+			local least, when = math.huge, 0
+			for k = 1, math.min(#fa, #fb, math.floor(math.min(fold, script.length) / DT)), 6 do
+				local d = (fa[k].Position - fb[k].Position).Magnitude
+				if d < least then least, when = d, (k - 1) * DT end
+			end
+			if least < (script.apart or 40) then table.insert(close, string.format("%s-%s %d @%.1f", a.name, b.name, least, when)) end
 		end
 	end
 	-- Shots, hits and folds, as the messages a match sends.
@@ -212,6 +231,7 @@ function Stage.build(script, solid)
 		table.insert(report, pair[1] .. "-" .. pair[2] .. " gap each second: " .. table.concat(line, " "))
 	end
 	table.insert(report, #blocked > 0 and "BLOCKED: " .. table.concat(blocked, "; ") or "paths clear")
+	table.insert(report, #close > 0 and "TOO CLOSE: " .. table.concat(close, "; ") or "nobody too close")
 	table.insert(report, string.format("%d shots and hits", #events))
 	return take, table.concat(report, "\n")
 end

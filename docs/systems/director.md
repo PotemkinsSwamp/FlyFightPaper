@@ -216,6 +216,19 @@ desks), with two more pairs crossing its nose, one chasing the other with its gu
 - **Skins not drawn:** a take filmed right after its plan is staged can show no planes at all. Run the whole plan
   once, cut, then film.
 
+### Planes apart, never in a line (Alan's sixth ruling, 2026-12-14)
+[His words and what was measured](../decisions/2026-12-14-clips-no-lines-no-clipping.md). For every staged fight:
+- Never three or more planes one behind another. A chaser sits to one side and at another height and weaves on its
+  own; `follow` with no `side` and `up` copies the leader's path and reads as a train.
+- The stage report's **TOO CLOSE** line must be empty before filming: it lists every pair of planes that comes within
+  40 studs of each other while both fly (`apart` in the plan changes the 40), with the nearest distance and when.
+- Two followers of one leader need different `side` values well apart: near their place a follower aims at the
+  leader itself, so two close ones end on the same spot.
+- No head-on runs of one group through another.
+- A plane that belongs to one part of a short only can leave: `leave` (stage seconds) on the actor; the film takes it
+  away there. A plane that joins later waits from the start, crawling out of the picture (skins need the lead-in).
+- A tall picture is `fov` degrees across (the camera lies on its side): half its width at d studs is tan(fov/2) x d.
+
 ### Tall and landscape (Alan, 2026-12-14: Roblox shows videos in landscape)
 Every short is cut both ways: tall (1080x1920, phones) and landscape (1920x1080). Same flying, same sound recording,
 two picture takes: `filmFile(name, true)` films tall (camera on its side), `filmFile(name, false)` landscape, cut with
