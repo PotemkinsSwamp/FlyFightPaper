@@ -5,6 +5,7 @@
 -- A staged take is not a recorded match: say so wherever a clip made from one is described.
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local FlightRules = require(Root.Shared.FlightRules)
+local CombatRules = require(Root.Shared.CombatRules)
 
 local Stage = {}
 local DT = 1 / 60
@@ -32,7 +33,8 @@ local function segment(step, mt)
 	return nil
 end
 -- How fast each weapon's shot flies (studs a second) and how long it lives (seconds), as a match sends them.
-local SHOT = { pellet = { 1500, 3.66 }, thumbtack = { 900, 3.92 }, crayon = { 600, 3.94 }, rubber = { 1400, 4 }, popper = { 500, 3.26 }, spitball = { 600, 3.88 }, pencil = { 650, 6.2 } }
+local SHOT = { pellet = { 1500, 3.66 }, thumbtack = { 900, 3.92 }, crayon = { 600, 3.94 }, rubber = { 1400, 4 }, popper = { 500, 3.26 }, spitball = { 600, 3.88 }, pencil = { 650, 6.2 },
+	staple = { 1450, 0.705 }, eraser = { 200, 8 } }
 
 local function flat(v)
 	local f = Vector3.new(v.X, 0, v.Z)
@@ -48,6 +50,9 @@ end
 --   or { move = "barrel_roll" (a MOVES name) or segs = { ... }, side = 1 | -1 (mirrored), scale = 1 (slower > 1), speed = factor }
 --   A `to` / `ahead` step may add spin = degrees a second, rolls = turns (an aileron roll on the way).
 -- fire: { who, at (target name), from, to, every = .12, weapon, miss = Vector3 (aim this far off the target), hit = true }
+--   A guided eraser (weapon = "eraser") chases its target by the game's own homing rules, as a track (named by `track`,
+--   or by itself) the Director places every frame. `loses` = the second its target goes out of sight by something the
+--   stage can't see (the chalk cloud). Without `hit` it passes by; its report line says how it ended.
 -- fold: { who, t, by, cause = "weapon" | "collision" }
 -- Returns the take and a report (waypoint arrival times, anything flown through, gaps between named pairs).
 function Stage.build(script, solid)
@@ -204,7 +209,47 @@ function Stage.build(script, solid)
 				speed = speed, time = start + t, expires = start + t + life }) -- (no `fan`: a zero one stops the shot being drawn in flight)
 			local reach = (aimAt - from).Magnitude
 			local wall = workspace:Raycast(from, dir * speed * life, solid)
-			if f.hit and dir:Dot((aimAt - from).Unit) > 0.999 and not (wall and wall.Distance < reach) then
+			if weapon == "eraser" then
+				local tr = { times = { t }, frames = { CFrame.lookAt(from, from + dir) }, id = 90000 + id }
+				local pos, tt, flown, blind, nearest, nearAt, ended, lost = from, t, 0, 0, math.huge, t, "ran out", nil
+				while tt < math.min(t + life, script.length) do
+					tt += DT
+					local gap = where(f.at, tt).Position - pos
+					if not lost then
+						-- (out of sight for 0.4 s, or too far off its nose: it flies straight on, for good)
+						local hidden = (f.loses and tt >= f.loses) or workspace:Raycast(pos, gap * 0.95, solid) ~= nil
+						blind = hidden and blind + DT or 0
+						local steer = blind < 0.4 and CombatRules.eraserSteer(dir, gap.Unit, DT) or nil
+						if steer then dir = steer else lost = tt end
+					end
+					local step = dir * CombatRules.eraserSpeed(speed, flown) * DT
+					local bump = workspace:Raycast(pos, step, solid)
+					pos += step
+					flown += step.Magnitude
+					table.insert(tr.times, tt)
+					table.insert(tr.frames, CFrame.lookAt(pos, pos + dir))
+					if gap.Magnitude < nearest then nearest, nearAt = gap.Magnitude, tt end
+					if bump then ended = "hits " .. bump.Instance.Name; break end
+					if f.hit and gap.Magnitude < 9 then
+						ended = "hits its target"
+						emit(tt, { kind = "hit", owner = f.who, target = f.at, weapon = weapon, position = pos, damage = f.damage or 30 })
+						break
+					end
+				end
+				emit(tt, { kind = "end", id = 90000 + id, position = pos, wall = ended ~= "ran out" })
+				take.tracks[f.track or "eraser" .. id] = tr
+				table.insert(report, string.format("eraser %s: fired %.2f, nearest %d studs at %.2f, %s, %s at %.2f (%d,%d,%d)", f.track or id, t,
+					nearest, nearAt, lost and string.format("loses its target at %.2f", lost) or "never loses its target", ended, tt, pos.X, pos.Y, pos.Z))
+			elseif f.track and not f.hit then -- a miss the camera can watch slowed down: flies on until something stops it
+				local far = wall and wall.Distance or speed * life
+				local tr = { times = {}, frames = {}, id = 90000 + id }
+				for k = 0, math.ceil(far / speed / DT) do
+					table.insert(tr.times, t + k * DT)
+					table.insert(tr.frames, CFrame.lookAt(from, from + dir) + dir * math.min(k * DT * speed, far))
+				end
+				take.tracks[f.track] = tr
+				emit(t + far / speed, { kind = "end", id = 90000 + id, position = from + dir * far, wall = wall ~= nil })
+			elseif f.hit and dir:Dot((aimAt - from).Unit) > 0.999 and not (wall and wall.Distance < reach) then
 				local at = t + reach / speed
 				if f.track then -- a shot the camera can ride (and the Director can slow): where it is, launch to hit
 					local tr = { times = {}, frames = {}, id = 90000 + id }

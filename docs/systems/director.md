@@ -169,6 +169,18 @@ distance, plain paper planes, each short in three looks.
 - Probe for a clear stretch before staging a kill (rays in sixteen directions from the spot): due east along
   z 374 from the pencil-case bridge is clear for 600 studs; south of z 560 the rug ends under the desks.
 
+- **Guided eraser and slowed misses (2026-12-15):** `weapon = "eraser"` chases its target by the game's own homing rules.
+  It loses a target more than 30 degrees off its nose, so fire it from no higher than about 45 studs up at 185 back; it
+  is only faster than a plane for its first 250 studs. `loses` is the second the chalk cloud hides the target. A heavy shot with `track` and no `hit` is
+  a miss that slows with the film: at real speed a crayon is on screen for a tenth of a second.
+- **Mythical skins fire their own shot, whatever the gun:** the Dragon's pencil is a fireball, the UFO's eraser a green
+  ring. A script that needs a visible pencil needs another skin.
+- **The chalk cloud in a film:** stamp `CloudAt` and `CloudUntil` on `workspace.Arena.ChalkEraser` on the client at
+  the take's second; set `CloudUntil` to 0 after. **The train** runs on the server clock: start the film when
+  `MonorailRules.headAt(now + the kill's take second)` reaches the spot (a lap is 74 s).
+- A camera on world offsets (`space = "world"`) stays steady behind a weaving plane; on the plane's own heading it
+  swings with every turn. Hanging paper chains push a camera forward unless the shot says `through = true`.
+
 - **Maneuvers in a staged take:** a path step `{ move = "barrel_roll" }` flies one of the bots' own moves
   (BotService's break turn, snake, barrel roll, split-S, wingover) or `pull_up`, `half_loop`, `loop`; `segs` gives
   the segments by hand (seconds, which way the lift pulls, how hard, spin); `side = -1` mirrors, `scale` stretches.
