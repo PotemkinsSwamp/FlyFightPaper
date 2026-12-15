@@ -1,4 +1,4 @@
-# Clip scripts (draft 3, 2026-12-15: Outnumbered approved, its ending sample with Alan; the other three waiting)
+# Clip scripts (draft 3, 2026-12-15: Outnumbered approved, ending and all; the other three waiting)
 
 Alan, 2026-12-15 ([decision](../decisions/2026-12-15-clips-scripts-first-fresh-endings.md)): a 45-second clip with
 a concept worth 45 seconds, the short clips re-scripted and refilmed, nothing below the Team fight edit, a fresh
@@ -235,7 +235,7 @@ Camera: beside and behind the Dragon on the room side, so the board is the whole
 Picture: the Dragon's second fireball leaves. We ride it: the fireball at the bottom of the picture, the UFO banking
 away ahead, the chalkboard's chalk paper plane behind it (the board in the game reads Paper Flight 101, not FIGHT).
 
-## The ending: it was inside the plane (Alan's pick of three, 2026-12-15; he said yes to the beats the same day)
+## The ending: it was inside the plane (Alan's pick of three, 2026-12-15; he said yes to the beats the same day, and to the filmed sample: "that looks great")
 
 His ruling on the draft before it (a paper explosion drawn over the film, the emblem built up piece by piece): "That
 ending was horrible. The other ending before was better ... we just need the paper plane to burst into its paper pieces.
