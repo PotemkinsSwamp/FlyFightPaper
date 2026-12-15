@@ -13,6 +13,8 @@
 - **The player sees it:** a "visually distinctive, well-designed bar that continuously goes up", with the percentage,
   "preferably going up a lot". How much it goes up is not said on it.
 - **A win says so:** it must read as "you got what you needed, now it's resetting", not as another countdown.
+- **The bar stays the good rarity and better together** ("Legendary+"): a miss raises both in proportion (Blue Ribbon 26% + 2%
+  becomes 30.6% + 2.4%). Claude offered one rarity per bar; Alan: "keep as is i think its good".
 - **Repeats stay.** Claude proposed no repeats until a rarity is complete; Alan: "The whole point of a repeat ... is
   that there is a risk that you don't get the skin that you want", so players weigh the chest against buying the exact
   skin for Robux. Never propose removing repeats again.
