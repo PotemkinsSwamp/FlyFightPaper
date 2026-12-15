@@ -3,8 +3,11 @@ local Run = game:GetService("RunService")
 local root = script.Parent.Parent
 local Frost = require(script.Parent.Frost)
 local ember = Color3.fromRGB(255, 109, 23)
-local amber = Color3.fromRGB(255, 198, 66)
-local cold = Color3.fromRGB(89, 53, 45)
+local amber = Color3.fromRGB(255, 171, 40)
+local hot = Color3.fromRGB(255, 99, 12)
+-- Face the open approach between trees at each pad. The model front is +Z.
+local aim = {0, -45, 65, 27}
+local cold = Color3.fromRGB(88, 78, 76)
 
 local function streamer(base, x, h, width, theta)
 	local a, b = Instance.new("Attachment"), Instance.new("Attachment")
@@ -40,14 +43,15 @@ local function site(folder, i, pos)
 	local m = script.Parent.RoomHeater:Clone()
 	m.Name = "Heater"..i
 	local floor = Vector3.new(pos.X,0,pos.Z)
-	m:PivotTo(CFrame.lookAt(floor, Vector3.zero) * m:GetPivot())
+	local frame = CFrame.lookAt(floor, Vector3.zero) * CFrame.Angles(0, math.rad(180 + aim[i]), 0)
+	m:PivotTo(frame * m:GetPivot())
 	m.Parent = folder
 	local bars, curls = {}, {}
 	for _,part in m:GetChildren() do
 		if part.Name == "Filament" then table.insert(bars, part) end
 	end
 	local light = Instance.new("PointLight")
-	light.Color, light.Range, light.Brightness, light.Parent = ember, 60, 0, m.Grip
+	light.Color, light.Range, light.Brightness, light.Parent = ember, 43, 0, m.Reflector
 	for j = 1,6 do
 		curls[j] = streamer(m.Case, j%2 == 1 and -10 or 10, 119+j%3*24, 6, j*math.pi/3)
 	end
@@ -61,7 +65,7 @@ local function site(folder, i, pos)
 	motes.Transparency = NumberSequence.new(.05,1)
 	motes.Enabled, motes.Parent = false,m.Grip
 
-	local last
+	local last, previousPower
 	return function(elapsed)
 		local on, fade = Frost.phase(i,elapsed)
 		if not on and last == false then return end
@@ -73,8 +77,14 @@ local function site(folder, i, pos)
 			for _,bar in bars do bar.Material = on and Enum.Material.Neon or Enum.Material.SmoothPlastic end
 			last = on
 		end
-		light.Brightness = power * 8
-		for _,bar in bars do bar.Color = cold:Lerp(amber,power) end
+		if previousPower ~= power then
+			previousPower = power
+			light.Brightness = power * 1.65
+			m.Lens.Material = on and Enum.Material.Neon or Enum.Material.SmoothPlastic
+			m.Lens.Color = Color3.fromRGB(145,44,19):Lerp(hot,power)
+			m.Reflector.Color = Color3.fromRGB(54,48,51):Lerp(Color3.fromRGB(208,68,13),power)
+			for _,bar in bars do bar.Color = cold:Lerp(hot,power) end
+		end
 		for _,f in curls do f(on, elapsed, power) end
 	end
 end

@@ -22,7 +22,7 @@ Only the disposable test copy skips unbaked cosmetic swatches under the replicat
 
 ## Art direction
 
-[Portable heater concept](Heater.png) for review. Alan wants each new prop or building drawn first and then assembled from Roblox parts. As with the fans, the heater should look like a manufactured appliance. The current trial unit is a placeholder. Favor the glowing view for the proportions and keep the same grille in both states. Resolve the stored cord before building. The active unit should look connected. Make warmth readable on a rear approach too.
+The approved [portable heater](Heater.png) is in SnowDay-FlightTest. See the [measurement chart](heater.html) and [Play comparison notes](../../docs/playtests/2026-12-14-heater.md). heater.py builds the appliance offline with Roblox parts. WarmAir.luau turns the front of each copy toward its clear approach between the trees and animates its lamp and tubes. Alan wants a concept before each new prop or building, then an assembly from Roblox parts. The fans and heaters represent actual appliances in the classroom.
 
 Desk observation for the next pass: Alan felt a brief catch in a drift and could not repeat it. The snow is visual only. Eight downward checks hit the original DeskSouth3 surface under the drifts. Consider a small powder spray on a skim, kept separate from the desk's usual impact rules.
 
