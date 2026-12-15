@@ -51,6 +51,25 @@ function Spec.run()
         assert((back - ring).Magnitude < 1e-3, tostring(back))               -- the line passes the ring centre
         assert(math.abs(climb.seconds - (climb.cframe.Position - roll.cframe.Position).Magnitude / 100) < 1e-6)
     end)
+    test("the takeoff's path: starts at rest in the hangar, never goes back, ends at the exit and flies straight on", function()
+        local cfg = { approach_out_studs = 145, approach_up_studs = 15, hangar_back_studs = 69,
+            takeoff_liftoff_out_studs = 60, takeoff_exit_studs = 25 }
+        local home = CFrame.new(0, 110, -850) * CFrame.Angles(0, math.pi, 0)
+        local hangar, legs = Rules.hangar(home, cfg), Rules.takeoff(home, cfg, 100)
+        local total, exit = legs[1].seconds + legs[2].seconds, legs[2].cframe
+        local at, over = Rules.takeoffAt(hangar, legs, 0, 100)
+        assert((at.Position - hangar.Position).Magnitude < 1e-3 and not over)
+        local last = at.Position
+        for t = 0, total, 1 / 60 do
+            at = Rules.takeoffAt(hangar, legs, t, 100)
+            assert(at.Position.Z >= last.Z - 1e-3 and (at.Position - last).Magnitude < 100 / 60 + 0.1, "jumped at " .. t)
+            last = at.Position
+        end
+        at, over = Rules.takeoffAt(hangar, legs, total, 100)
+        assert((at.Position - exit.Position).Magnitude < 1e-2 and over)
+        at = Rules.takeoffAt(hangar, legs, total + 1, 100)
+        assert((at.Position - (exit.Position + exit.LookVector * 100)).Magnitude < 1e-2)
+    end)
     test("landing needs the ring box and a runway-aligned heading", function()
         local cfg = { approach_out_studs = 145, approach_up_studs = 15, approach_box_studs = { 90, 90, 70 },
             approach_max_angle_degrees = 35, approach_max_pitch_degrees = 60, hangar_back_studs = 69 }

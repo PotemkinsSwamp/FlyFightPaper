@@ -638,7 +638,6 @@ function HUD.start(getPlane, action)
 			-- The nose dot sits at the left-click lead's range, so dot-on-marker means the guns really point there.
 			local anyHit, anyHelped, b = false, false, bracket.Position
 			FlightState.onTarget = false -- FIRE's ring is red or yellow (its shots land): phone auto-fire (CombatController)
-			FlightState.onTarget2 = false -- the same for 2's diamond: a held 2 waits for it on phones (CombatController)
 			FlightState.leadPoint2 = nil -- the secondary's diamond, when there are two weapons (the phone aim guide)
 			for group, pipper in ipairs(pippers) do
 				local weapon, line = guns[group], leadLines[group]
@@ -658,7 +657,6 @@ function HUD.start(getPlane, action)
 					local onTarget = reaches and lands
 					anyHit, anyHelped = anyHit or onTarget, anyHelped or (reaches and helped)
 					if group == 1 then FlightState.onTarget = onTarget or reaches and helped end
-					if group == 2 then FlightState.onTarget2 = onTarget or reaches and helped end
 					pipper.BackgroundTransparency = onTarget and 0.35 or reaches and helped and 0.65 or 1
 					local a = pipper.Position
 					local dx, dy = a.X.Offset - b.X.Offset, a.Y.Offset - b.Y.Offset
@@ -672,7 +670,7 @@ function HUD.start(getPlane, action)
 			local on = anyHit or anyHelped
 			noseDot.BackgroundColor3, noseDot.Size = anyHit and NOSE_ON or anyHelped and NOSE_HELPED or NOSE, UDim2.fromOffset((on and 11 or 10) * crosshairScale, (on and 11 or 10) * crosshairScale)
 		else
-			FlightState.leadFor, FlightState.leadPoint, FlightState.leadPoint2, FlightState.onTarget, FlightState.onTarget2 = nil, nil, nil, false, false
+			FlightState.leadFor, FlightState.leadPoint, FlightState.leadPoint2, FlightState.onTarget = nil, nil, nil, false
 			noseDot.BackgroundColor3, noseDot.Size = NOSE, UDim2.fromOffset(10 * crosshairScale, 10 * crosshairScale)
 			bracket.Visible = false
 			for group, pipper in ipairs(pippers) do pipper.Visible, leadLines[group].Visible = false, false end

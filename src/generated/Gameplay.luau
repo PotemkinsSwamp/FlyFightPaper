@@ -1030,6 +1030,7 @@ return JSONTypes.map({
         ["refold_seconds"] = 3,
         ["repair_seconds"] = 3,
         ["takeoff_exit_studs"] = 25,
+        ["takeoff_late_seconds"] = 3,
         ["takeoff_liftoff_out_studs"] = 60,
         ["taxi_seconds"] = 1.6,
         ["touchdown_out_studs"] = 92,

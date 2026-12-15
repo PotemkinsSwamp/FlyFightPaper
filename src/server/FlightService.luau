@@ -358,22 +358,34 @@ function Service:launch(p)
  local hangar=p.serviceHome or p.hangar
  p.body.CFrame=hangar
  p.model:SetAttribute("State","TAKEOFF");p.model:SetAttribute("Message",Lines.pick("takeoff"))
- -- Physics (server-owned) carries the plane along the path: an anchored plane moved by the server reaches each
- -- player at half the frame rate and judders; a moving unanchored one is smoothed on every screen.
- p.takeoff={legs=Landing.takeoff(hangar*CFrame.new(0,0,-Desk.hangar_back_studs),Desk,p.stats.speed),leg=1,t=0,from=hangar}
- p.takeoffExit=p.takeoff.legs[#p.takeoff.legs].cframe -- (where a plane stuck in its launch bubble is put back: Service:impact)
- p.body.Anchored=false;p.body:SetNetworkOwner(nil)
+ -- Physics carries the plane along the path: an anchored plane moved by the server reaches each player at half the
+ -- frame rate and judders; a moving unanchored one is smoothed on every screen. A player's own device flies its takeoff
+ -- from the first frame (FlightController, from TakeoffFrom; Alan 2026-12-15: flown by the server it lurched on a phone,
+ -- and a phone still loading got the plane handed over while its copy was back on the runway: the desk dive).
+ local legs=Landing.takeoff(hangar*CFrame.new(0,0,-Desk.hangar_back_studs),Desk,p.stats.speed)
+ p.takeoff={legs=legs,t=0,from=hangar,seconds=legs[1].seconds+legs[2].seconds}
+ p.takeoffExit=legs[#legs].cframe -- (where a plane stuck in its launch bubble is put back: Service:impact)
+ p.model:SetAttribute("TakeoffFrom",hangar)
+ p.body.Anchored=false;p.body:SetNetworkOwner(p.player)
  p.drive.MaxForce=p.body.AssemblyMass*workspace.Gravity*Gameplay.flight.drive_force_g;p.drive.VectorVelocity=Vector3.zero
  p.orientation.CFrame=hangar.Rotation;p.drive.Enabled=true;p.orientation.Enabled=true
 end
--- One frame of the takeoff: steer toward where the path is next frame. The roll eases in from rest; the climb is steady.
+-- One frame of the takeoff. A bot's: steer toward where the path is next frame. A player's is flown on their device:
+-- it is over once their plane is at the path's end (it flies straight on until told), never sooner than the path takes;
+-- one that comes no nearer to it for takeoff_late_seconds (a frozen phone, a tampered one) is put there.
 function Service:takeoffStep(p,dt)
  local k=p.takeoff;k.t+=dt
- while k.legs[k.leg] and k.t>=k.legs[k.leg].seconds do k.t-=k.legs[k.leg].seconds;k.from=k.legs[k.leg].cframe;k.leg+=1 end
- local leg=k.legs[k.leg]
- if not leg then p.takeoff=nil;self:fly(p);return end
- local eased=Tween:GetValue(math.min(1,(k.t+dt)/leg.seconds),k.leg==1 and Enum.EasingStyle.Quad or Enum.EasingStyle.Linear,Enum.EasingDirection.In)
- local goal=k.from:Lerp(leg.cframe,eased)
+ if p.player then
+  local at=p.takeoffExit:PointToObjectSpace(p.body.Position) -- (the end looks along -Z: positive Z is still on the way)
+  local there=at.Z<=2 and at.Z>-200 and math.abs(at.X)<15 and math.abs(at.Y)<15
+  if at.Z<(k.left or math.huge)-1 then k.left,k.nearedAt=at.Z,k.t end
+  local late=k.t>=k.seconds and k.t-k.nearedAt>=Desk.takeoff_late_seconds
+  if not late and not (there and k.t>=k.seconds*.8) then return end
+  if not there then p.body.CFrame=p.takeoffExit end
+  p.takeoff=nil;self:fly(p);return
+ end
+ if k.t>=k.seconds then p.takeoff=nil;self:fly(p);return end
+ local goal=Landing.takeoffAt(k.from,k.legs,k.t+dt,p.stats.speed)
  p.drive.VectorVelocity=(goal.Position-p.body.Position)/dt;p.orientation.CFrame=goal.Rotation
 end
 function Service:fly(p)

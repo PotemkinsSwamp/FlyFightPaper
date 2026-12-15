@@ -269,8 +269,12 @@ The nose dot turns yellow (and the ring fills faintly) when the shots land only 
 his phone it "doesn't work at all" ([playtest](../playtests/2026-12-14-aim-guide-real-thumb-and-strong-bots.md)). Now,
 while a thumb is on the stick (`Touch.steering`), the guide flies the plane's nose with a weapon's marker and onto it,
 the aim circle turning with it (`AimHelp.guide`, `marker`, `trying`, `pull`; `FlightController`): the orange ring
-(`leadPoint`), or the secondary's blue diamond (`leadPoint2`, set by `FlightHUD` when there are two weapon types) while
-the 2 button is held (`Touch.second`; Studio `DevSecond`). Until 2026-12-14 it took the diamond once the nose was 2
+(`leadPoint`), or the secondary's blue diamond (`leadPoint2`, set by `FlightHUD` when there are two weapon types) once
+the 2 button has been pressed, until FIRE is pressed: **a switch** (Alan 2026-12-15,
+[decision](../decisions/2026-12-15-aim-locks-last-weapon-smooth-first-launch.md); `guideGroup`, set by
+`CombatController`; auto-fire is no press; the stick's slowdown follows the same marker). With 2 held to pick it, a
+one-shot weapon could not be timed. Checked in Play (pellets + crayon, phone layout): nose 7 px from the ring; after a
+tap on 2, which fired in 0.12 s, 15 px from the diamond; after a tap on FIRE, 9 px from the ring. Until 2026-12-14 it took the diamond once the nose was 2
 degrees nearer it: with a slow main gun (thumbtack) the faster gun's diamond sits between the plane and the ring, so
 the nose passed over it on the way and the guide held it there ("stops working altogether", Alan's phone; a hard thumb
 on the ring fell from 93% to about 50% in a chase sim). **Follow:** the nose turns with
@@ -296,20 +300,15 @@ the nose within 3 degrees 42% of a chase, within 15 degrees 85%. (The close-zone
 was no better than the skilled thumb without help, because the nose lagging the aim limits everyone more than hand
 speed, so these tests cannot say where a real mouse player sits.)
 Studio's `DevStick` attribute (a Vector2, may pass 1 for a mouse-speed hand) is a thumb on the stick for these checks;
-the player attribute `DevFire2` is a finger on the phone's 2 button (with `DevSecond` for the guide's diamond).
-**Checked in Play (2026-12-14, phone layout, pellets + crayon on the heavy body, ~15 minutes):** held 2 out of the
-ring with no target: no shot; Auto-fire off: shot at once; a scripted chase: all 5 crayon shots went while the diamond
-was red or yellow, none while it was off (73% of the flight). Thumb tip: shown with the ring in reach and no thumb, once
+the player attributes `DevFire1` and `DevFire2` are a finger on the phone's FIRE and 2 buttons.
+**Checked in Play (2026-12-14, phone layout, pellets + crayon on the heavy body, ~15 minutes):** thumb tip: shown with the ring in reach and no thumb, once
 the tip before it ended. Launch rescue: a test wall and roof over the takeoff exit trapped the plane; 0.5 s stuck, it
 was put back on its path with no damage and the server note written.
 **Phone auto-fire (Alan 2026-10-28, built 2026-10-29):** on a touch screen FIRE (weapon 1) shoots by itself while its
 ring is red or yellow (the shots land), on by default, with an Auto-fire switch in Settings (touch screens only;
-`settings.autoFire`, missing = on). The 2 weapon stays hold-to-use, but a held 2 with a one-shot-at-a-time weapon
-(crayon, pencil; not sprays or lock-ons) waits until its blue diamond is red or yellow, then fires as each shot is ready
-while it stays on (Alan 2026-12-14, [decision](../decisions/2026-12-14-thumb-tip-hold-2-launch-rescue.md): the first
-shot had gone before the aim guide got the nose there); the same switch turns it off. `FlightHUD` sets `onTarget` and
-`onTarget2`, `CombatController` fires (`phone2`). The guide only pulls with a thumb on the stick, so phones get a thumb
-tip (`tipThumb`, [tutorial](tutorial.md)). **The faster gun on FIRE (phones, Alan 2026-12-14):** the big FIRE button
+`settings.autoFire`, missing = on). The 2 weapon fires on the press and again as each shot is ready while held.
+`FlightHUD` sets `onTarget`, `CombatController` fires. The guide only pulls with a thumb on the stick, so phones get a
+thumb tip (`tipThumb`) and, with two weapon types, the switch's tip (`tipLock1` to `tipLock3`, [tutorial](tutorial.md)). **The faster gun on FIRE (phones, Alan 2026-12-14):** the big FIRE button
 fires whichever weapon type has more shots a second (`CombatRules.shotsPerSecond`: one over the time between shots, a
 burst's shots over its period; equal keeps the mount order), and everything tied to FIRE goes with it (orange ring,
 auto-fire, the guide's orange); 2 gets the other. Settings > Controls "Fast gun on FIRE", on by default

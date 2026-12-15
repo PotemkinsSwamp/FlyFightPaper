@@ -33,6 +33,11 @@ for _, fan in Gameplay.world.fans do
 	if fan.kind == "upward" then table.insert(FANS, Vector3.new(fan.center[1], fan.center[2] - fan.halfsize[2] + 30, fan.center[3])) end
 end
 
+local function LOCK_TIP(n)
+	return { key = "tipLock" .. n, group = "tipLock", once = true,
+		text = "Tap 2 and your aim locks onto the blue diamond. FIRE switches it back.",
+		when = function(c) return c.flying and FlightState.leadPoint2 ~= nil and c.thumbOn >= 1 end }
+end
 -- In priority order. when(c) = this tip fits right now; skip = a lesson that already taught it; point = what the
 -- arrow points at ("lift" bar or the "zone"), if anything.
 -- A hint (hint = true) is shown again (at most every GAP_SECONDS, not held back by other tips) until the player has
@@ -52,6 +57,9 @@ local TIPS = {
 	{ key = "tipThumb", hint = true, once = true, text = "Rest your thumb on the stick. It pulls your aim onto the orange ring.", point = "stick",
 		when = function(c) return c.thumbOff >= 4 end,
 		done = function(c) return c.thumbOn >= 3 end },
+	-- Phones with two weapon types (Alan 2026-12-15: "it would have to say this in the match tip. Probably a few times"):
+	-- the aim guide's switch, in three matches, while the guide is at work (three saved keys; one a match: `group`).
+	LOCK_TIP(1), LOCK_TIP(2), LOCK_TIP(3),
 	{ key = "tipFolded", skip = "combat", text = "Folded! You'll be back at your desk in a moment.", when = function(c) return c.state == "DESTROYED" end },
 	{ key = "tipFold", text = "Folded one! Every fold is points.", when = function(c) return c.recent(c.foldedAt) end },
 	{ key = "tipWall", text = "Scrapes tear your paper. Turn early.", when = function(c) return c.flying and c.recent(FlightState.scrapedAt) end },
@@ -235,8 +243,9 @@ function Tips.start(getPlane)
 			inReach = to.Magnitude > 1 and to.Magnitude <= Gameplay.combat.touch_assist_max_range_studs
 				and body.CFrame.LookVector:Dot(to.Unit) > math.cos(math.rad(Gameplay.combat.touch_guide_cone_deg))
 		end
-		thumbOff = inReach and not Touch.steering and thumbOff + dt or 0
-		thumbOn = inReach and Touch.steering and thumbOn + dt or 0
+		local steering = Touch.steering or RunService:IsStudio() and typeof(Root:GetAttribute("DevStick")) == "Vector2" -- (DevStick: FlightController)
+		thumbOff = inReach and not steering and thumbOff + dt or 0
+		thumbOn = inReach and steering and thumbOn + dt or 0
 		c.thumbOff, c.thumbOn = thumbOff, thumbOn
 		local known = Root:GetAttribute("DevTipsAgain") and {} or lessons
 		-- A hint whose thing is done is saved, and goes if it's showing.
@@ -253,9 +262,9 @@ function Tips.start(getPlane)
 		if not current then
 			for _, tip in TIPS do
 				local ready = if tip.hint then now - (lastShown[tip.key] or -math.huge) >= GAP_SECONDS else now - lastEnded >= GAP_SECONDS
-				if ready and not seen[tip.key] and known[tip.key] ~= true and not (tip.skip and known[tip.skip] == true) and not (tip.once and shownRound[tip.key]) and tip.when(c) then
+				if ready and not seen[tip.key] and known[tip.key] ~= true and not (tip.skip and known[tip.skip] == true) and not (tip.once and shownRound[tip.group or tip.key]) and tip.when(c) then
 					current, shownFor = tip, 0
-					shownRound[tip.key] = true
+					shownRound[tip.group or tip.key] = true
 					words.Text = type(tip.text) == "function" and tip.text(c) or tip.text
 					if not tip.hint then
 						seen[tip.key] = true

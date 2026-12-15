@@ -5,10 +5,20 @@ Every pilot has a desk. You launch from it and can fly back to land: Lift and Bo
 the preview shows it; **Edit build** opens the full hangar on it; a full refold flies it.
 
 ## Where it stands
-**Launch rescue (built 2026-12-14, [decision](../decisions/2026-12-14-thumb-tip-hold-2-launch-rescue.md)):** three
+**The takeoff is flown on your own device, and the first launch has its throw (built 2026-12-15,
+[decision](../decisions/2026-12-15-aim-locks-last-weapon-smooth-first-launch.md); not yet tried on Alan's phone):** at
+LAUNCH the server gives the player's device the plane (`TakeoffFrom`, network owner) and `FlightController` flies the
+path (`ServiceRules.takeoffAt`), then straight on until the server, seeing the plane at the path's end, says FLYING.
+Nothing is handed over in the air. A plane that comes no nearer to the end for `takeoff_late_seconds` 3 is put there.
+Bots are still flown by the server. LAUNCH pressed before the kid is seated says "Get ready..." (`Readying`) and goes by
+itself (5 s at most); the avatar is made as the player joins (`AvatarService`), and the plain body and the hangar's doors
+are fetched ahead. Checked in Play on a simulated bad connection (about 330 ms round trip, 11 frames a second): steps
+even all the way (were 5 to 14 studs a frame), no jump at the end (was about 13 to 20 studs), the kid seated before the
+desk opened, the throw on the first launch; and through a 2.5 s freeze mid-takeoff the plane carried on from where it was.
+**Launch rescue (a net since then; built 2026-12-14, [decision](../decisions/2026-12-14-thumb-tip-hold-2-launch-rescue.md)):** three
 times on Alan's phone, jumping straight into a match (no throw), the plane went down into its desk after takeoff, stuck
-there and folded as the 3-second launch bubble ended (the bubble stops only enemy fire; the room hurt it). Cause not
-found. Now, in that bubble, the room costs nothing, the pilot's screen never crumples the plane, and 0.5 s stuck against
+there and folded as the 3-second launch bubble ended (the bubble stops only enemy fire; the room hurt it). Cause: the
+handover above. Now, in that bubble, the room costs nothing, the pilot's screen never crumples the plane, and 0.5 s stuck against
 the room puts it back where its takeoff ends, still flying (`FlightService:rescue`). Each rescue warns in the server
 log ("Launch rescue: ...": the part, seconds after launch, spot from the desk, distance from the handover, ping).
 **Fault fixed (2026-12-10; Alan: "the character begins to pick it up, and then I'm back at the hangar"):** LAUNCH
@@ -16,8 +26,7 @@ pressed while the desk was still busy with a repair or a refold (3 s each; "Fly 
 refold) began the throw, but the server refuses a launch during a service, so 1.2 s after asking the throw found no
 takeoff and dropped back to the desk. The throw now does not start while the plane carries `ServiceBusy`: LAUNCH
 does nothing until the service is done, as it did before the throw existed. Reproduced and checked in Play with a
-repair. Not covered: on a PC too busy to keep up (another project's jobs filling every core), the server's answer
-can arrive more than 1.2 s late and the throw gives up the same way while the plane takes off without it.
+repair. On a slow connection the throw waits longer for the server's answer (1.2 s plus four pings; 2026-12-15).
 **Fault fixed (2026-12-03; Alan in Play: "its good"):** during the throw the real plane's moving gun pieces
 went down the runway beside the thrown one (drawn apart from the plane, so the hide missed them; the trail too), and
 after the throw a shape skin's hidden body showed again. While the plane carries `InHand` they now hide with it

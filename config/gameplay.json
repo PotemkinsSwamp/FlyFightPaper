@@ -373,6 +373,7 @@
     "touchdown_out_studs": 92,
     "takeoff_liftoff_out_studs": 60,
     "takeoff_exit_studs": 25,
+    "takeoff_late_seconds": 3,
     "touchdown_seconds": 0.6,
     "taxi_seconds": 1.6,
     "refill_seconds": 2,

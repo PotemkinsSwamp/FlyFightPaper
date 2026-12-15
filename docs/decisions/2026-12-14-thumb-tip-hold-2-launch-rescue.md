@@ -6,7 +6,7 @@ After his phone test ([playtest](../playtests/2026-12-14-aim-guide-needs-thumb-d
   studs) and no thumb on the stick, a match hint with an arrow at the stick's corner: "Rest your thumb on the stick. It
   pulls your aim onto the orange ring." At most once a match; gone for good after 3 s of the same chase with a thumb
   down (`tipThumb`). The guide still needs the thumb (his rule: "if you're actively trying").
-- **A held 2 waits for its diamond (phones):** a one-shot-at-a-time weapon on 2 (crayon, pencil, thumbtack...) fires
+- **A held 2 waits for its diamond (phones; replaced 2026-12-15 by [the switch](2026-12-15-aim-locks-last-weapon-smooth-first-launch.md)):** a one-shot-at-a-time weapon on 2 (crayon, pencil, thumbtack...) fires
   when its blue diamond turns red or yellow (the shots land), FIRE's auto-fire rule, then again as each shot is ready
   while it stays on. Let go first and it doesn't fire. Sprays (pellets, rubber bands) and lock-ons fire at once.
   Settings > Auto-fire off turns it off too (Claude's call: the same switch as FIRE's).

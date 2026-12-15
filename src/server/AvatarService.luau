@@ -3,8 +3,23 @@ local Run=game:GetService("RunService")
 local Config=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).avatar_display
 local AvatarLook=require(game.ReplicatedStorage.FlyFightPaper.Shared.AvatarLook)
 local Service={};Service.__index=Service
+-- A player's avatar, made as they join (it took 0.8 s after their desk opened, longer on a slow link, and a launch before
+-- it sat down had no throw; Alan 2026-12-15). Used for their first desk only: later desks fetch it again, so a changed
+-- avatar shows.
+local function avatar(player)
+ return Players:CreateHumanoidModelFromDescriptionAsync(AvatarLook.trim(Players:GetHumanoidDescriptionFromUserIdAsync(player.UserId)),Enum.HumanoidRigType.R15)
+end
 function Service.new(flight)
- return setmetatable({flight=flight,models={},requests={},wearing={}},Service)
+ local self=setmetatable({flight=flight,models={},requests={},wearing={},early={}},Service)
+ local function ahead(player)
+  local ok,model=pcall(avatar,player)
+  if not ok then return end
+  if player.Parent then self.early[player]=model else model:Destroy() end
+ end
+ Players.PlayerAdded:Connect(ahead)
+ for _,player in Players:GetPlayers() do task.spawn(ahead,player) end
+ Players.PlayerRemoving:Connect(function(player) if self.early[player] then self.early[player]:Destroy();self.early[player]=nil end end)
+ return self
 end
 -- A bot dresses like a player: hair, shirt, pants, skin tone and sometimes a cap, shades or a backpack, all free
 -- Roblox-made catalog items (config avatar_display.bot_outfits). The same name always gets the same outfit.
@@ -76,8 +91,11 @@ function Service:assign(p)
  task.spawn(function()
   local ok,model=pcall(function()
    -- Everyone's 3D body clothing comes off first (AvatarLook; Alan 2026-11-25: a big jacket hides the emotes).
-   local look=p.player and Players:GetHumanoidDescriptionFromUserIdAsync(p.player.UserId) or self:look(p)
-   return Players:CreateHumanoidModelFromDescriptionAsync(AvatarLook.trim(look),Enum.HumanoidRigType.R15)
+   if p.player then
+    local early=self.early[p.player];self.early[p.player]=nil
+    return early or avatar(p.player)
+   end
+   return Players:CreateHumanoidModelFromDescriptionAsync(AvatarLook.trim(self:look(p)),Enum.HumanoidRigType.R15)
   end)
   if self.requests[p.id]~=token or self.flight.byId[p.id]~=p or p.foeOf then if self.requests[p.id]==token then self.requests[p.id]=nil end;if ok then model:Destroy() end;return end
   if not ok then

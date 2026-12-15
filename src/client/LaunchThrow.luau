@@ -213,6 +213,7 @@ function Throw.hangarPieces(hangar)
 	end
 	if not templates then return nil end
 	local out = {}
+	if not hangar then return out end -- (only fetching them ahead)
 	for key, template in templates do
 		local part = template:Clone()
 		part.Name, part.Size, part.CFrame, part.Color, part.Material = "LaunchThrowHangar-" .. key, hangar.Size, hangar.CFrame, hangar.Color, hangar.Material
@@ -413,6 +414,9 @@ end
 -- In the game -------------------------------------------------------------------------------------------------------
 local getPlane, chaseView
 local ready -- { kid = the real kid, stage, double } for the desk the plane waits at
+local noThrow -- the plane whose desk can have no throw (not your own desk, a body the moves can't pose): LAUNCH goes at once
+local READY_WAIT = 5 -- LAUNCH waits this long at most for the kid to be ready (a fresh join: the avatar is still arriving)
+local gaveUp = false -- the kid never came in that time (no avatar from Roblox): no more waiting until it does
 local playing = false
 
 -- Each joint's turn in the chair, read off the real kid (Roblox's sit, held by AvatarService). nil until it sits.
@@ -438,7 +442,24 @@ local function myKid()
 	end
 	return nil
 end
--- Gets the stand-in ready while the plane waits at its desk (the plain body takes a moment to fetch).
+-- Roblox's plain body in your look, fetched once (ahead of the first desk: Throw.start) and copied for each desk.
+local plainBody, fetching
+local function plain()
+	while fetching do task.wait() end
+	if not plainBody then
+		fetching = true
+		local ok, model = pcall(function()
+			return Players:CreateHumanoidModelFromDescriptionAsync(
+				Throw.plainLook(AvatarLook.trim(Players:GetHumanoidDescriptionFromUserIdAsync(Players.LocalPlayer.UserId))), Enum.HumanoidRigType.R15)
+		end)
+		fetching = false
+		if not ok then error(model, 0) end
+		Throw.toDeskHeight(model)
+		plainBody = model
+	end
+	return plainBody:Clone()
+end
+-- Gets the stand-in ready while the plane waits at its desk.
 local function prepare()
 	local plane = getPlane()
 	local body = plane and plane.Parent and plane:FindFirstChild("Root")
@@ -448,37 +469,48 @@ local function prepare()
 	if ready then ready.double.model:Destroy(); ready = nil end
 	local stage = kid and Throw.stage(body.CFrame)
 	local seated = stage and seatedTurns(kid)
+	if not seated then return end
+	if (kid:GetPivot().Position - stage.hips).Magnitude > 80 then noThrow = plane; return end -- (a friend's desk or a spare pad: no kid of yours)
 	local copy, size = Throw.planeCopy(plane)
 	if copy then copy:Destroy() end
-	if not (seated and size) or (kid:GetPivot().Position - stage.hips).Magnitude > 80 then return end -- (a friend's desk or a spare pad: no kid of yours)
+	if not size then return end
 	local own = kid:Clone()
 	local double = Throw.double(own, seated, stage)
 	if not double or Throw.moves(double, stage, size, chaseView).reach > OWN_REACH then
 		own:Destroy()
-		local model = Players:CreateHumanoidModelFromDescriptionAsync(
-			Throw.plainLook(AvatarLook.trim(Players:GetHumanoidDescriptionFromUserIdAsync(Players.LocalPlayer.UserId))), Enum.HumanoidRigType.R15)
-		Throw.toDeskHeight(model)
+		local model = plain()
 		double = Throw.double(model, seated, stage)
-		if not double then model:Destroy(); return end
+		if not double then model:Destroy(); noThrow = plane; return end
 		double.plain = true
 	end
 	for _, piece in Throw.hangarPieces(stage.hangar) or {} do piece:Destroy() end -- (loads the cut once, ahead of the click)
 	if getPlane() ~= plane or not kid.Parent then double.model:Destroy(); return end
-	ready = { kid = kid, stage = stage, double = double }
+	ready, gaveUp = { kid = kid, stage = stage, double = double }, false
 end
 
 -- LAUNCH: `fire` sends the launch to the server. With no throw to play it goes at once, as before. With one, it goes
 -- when the takeoff it starts will end about a second after the plane leaves the hand (at once for a slow plane, up to
 -- a second and a half in for the fastest), so the thrown copy has time to fly onto the real plane's path.
+-- A launch before the kid is in the chair (a fresh join) waits for it, so the first launch has its throw too (Alan
+-- 2026-12-15): LAUNCH is greyed and says so (Root's Readying: DeskHangar).
 function Throw.launch(fire)
-	if playing then return end -- (Enter during the throw: the skip below takes it)
+	if playing or Root:GetAttribute("Readying") then return end -- (Enter during the throw: the skip below takes it)
 	local plane = getPlane and getPlane()
 	local body = plane and plane:FindFirstChild("Root")
+	local function atDesk() return getPlane() == plane and plane.Parent ~= nil and plane:GetAttribute("State") == "DESK" and not plane:GetAttribute("ServiceBusy") end
+	local function here() return ready ~= nil and ready.kid.Parent ~= nil and (ready.stage.spot.Position - body.Position).Magnitude <= 1 end
+	if body and atDesk() and not here() and not gaveUp and noThrow ~= plane and Root:GetAttribute("LaunchThrow") ~= false then
+		local since = os.clock()
+		Root:SetAttribute("Readying", true)
+		while atDesk() and not here() and noThrow ~= plane and os.clock() - since < READY_WAIT do task.wait() end
+		Root:SetAttribute("Readying", nil)
+		if not atDesk() then return end -- (the plane changed or left meanwhile: that press is over)
+		gaveUp = not here() and noThrow ~= plane
+	end
 	local copy, size
 	-- (not while the desk is busy with a repair or refold: the server refuses that launch, and the throw would
 	-- start, find no takeoff and drop back to the desk; Alan 2026-12-10)
-	if ready and body and Root:GetAttribute("LaunchThrow") ~= false and plane:GetAttribute("State") == "DESK"
-		and not plane:GetAttribute("ServiceBusy") and ready.kid.Parent and (ready.stage.spot.Position - body.Position).Magnitude <= 1 then copy, size = Throw.planeCopy(plane) end
+	if body and Root:GetAttribute("LaunchThrow") ~= false and atDesk() and here() then copy, size = Throw.planeCopy(plane) end
 	if not copy then fire(); return end
 	local stage, double = ready.stage, ready.double
 	local Moves = Throw.Moves
@@ -516,8 +548,10 @@ function Throw.launch(fire)
 		if not firedAt and now >= fireAt then firedAt = now; fire() end
 		if state == "TAKEOFF" and not rolling then rolling = now end
 		-- The server can drop a launch sent too soon after another action: ask once more, then give up.
-		if state == "DESK" and firedAt and now - firedAt > 0.45 and not asked then asked = true; fire() end
-		if not state or state == "DESTROYED" or state == "LANDING" or (state == "DESK" and firedAt and now - firedAt > 1.2) then finish(); return end
+		-- (both waits are longer on a slow connection: the answer itself takes a round trip)
+		local ping = Players.LocalPlayer:GetNetworkPing()
+		if state == "DESK" and firedAt and now - firedAt > 0.45 + 2 * ping and not asked then asked = true; fire() end
+		if not state or state == "DESTROYED" or state == "LANDING" or (state == "DESK" and firedAt and now - firedAt > 1.2 + 4 * ping) then finish(); return end
 		show(plane, true)
 		local camera = workspace.CurrentCamera
 		local flying = state == "FLYING"
@@ -532,9 +566,10 @@ end
 -- getPlane() returns your plane model; view = the chase camera's numbers (ChaseCamera.VIEW); play = Audio.play.
 function Throw.start(plane, view, play)
 	getPlane, chaseView, Throw.play = plane, view, play
+	task.spawn(function() pcall(plain); for _, piece in Throw.hangarPieces(nil) or {} do piece:Destroy() end end) -- (fetched before the first desk)
 	task.spawn(function()
 		while true do
-			task.wait(0.5)
+			task.wait(ready and 0.5 or 0.1)
 			local ok, problem = pcall(prepare)
 			if not ok then warn("LaunchThrow: " .. tostring(problem)); task.wait(5) end
 		end

@@ -62,6 +62,19 @@ function Rules.takeoff(home, cfg, speed)
         { cframe = CFrame.lookAt(exit, exit + climb, home.UpVector), seconds = (exit - liftoff.Position).Magnitude / speed },
     }
 end
+-- Where that takeoff is `t` seconds after it leaves `from` (the hangar): the roll eases in from rest, the climb is
+-- steady, and past its end it flies straight on. Returns the CFrame and whether the takeoff is over.
+function Rules.takeoffAt(from, legs, t, speed)
+    for index, leg in ipairs(legs) do
+        if t < leg.seconds then
+            local share = t / leg.seconds
+            return from:Lerp(leg.cframe, index == 1 and share * share or share), false
+        end
+        t -= leg.seconds
+        from = leg.cframe
+    end
+    return from + from.LookVector * speed * t, true
+end
 -- A plane may land from anywhere in the ring's box, which reaches a little past the drawn ring all round (Alan
 -- 2026-11-07: clipping the ring's edge should still bring you in), while heading down the runway toward the wall:
 -- within `approach_max_angle_degrees` of it left or right (never from the side), and diving or climbing at up to

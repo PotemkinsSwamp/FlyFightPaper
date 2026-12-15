@@ -7,6 +7,7 @@ local Deaths = require(script.Parent.PlaneDeaths)
 local Gameplay = require(Root.Generated.Gameplay)
 local Config = Gameplay.flight
 local Course = require(Root.Shared.TrainingCourse)
+local Takeoff = require(Root.Shared.ServiceRules)
 local Touch = require(script.Parent.TouchControls)
 local AimHelp = require(Root.Shared.AimHelp)
 local SpeedMatch = require(Root.Shared.SpeedMatch)
@@ -85,7 +86,21 @@ function Controller.start(plane)
 	end)
 	local focusLost = Input.WindowFocusReleased:Connect(function() focused = false end)
 	local focusGained = Input.WindowFocused:Connect(function() focused = true end)
+	-- Your takeoff, flown here from the first frame so nothing is handed over in the air (server: FlightService:launch
+	-- gives this device the plane at LAUNCH and waits for it at the path's end). It starts once the plane is loose and
+	-- simulated here (ReceiveAge 0), so a slow phone starts late, never from the middle; a freeze counts as 0.15 s at most.
+	local rolling -- { from, legs, t }
+	local function takeoff(dt)
+		local from = plane:GetAttribute("TakeoffFrom")
+		if not from or body.Anchored or body.ReceiveAge > 0 then return end
+		local speed = plane:GetAttribute("Speed")
+		rolling = rolling or { from = from, t = 0, legs = Takeoff.takeoff(from * CFrame.new(0, 0, -Gameplay.service.hangar_back_studs), Gameplay.service, speed) }
+		rolling.t += math.min(dt, 0.15)
+		local goal = Takeoff.takeoffAt(rolling.from, rolling.legs, rolling.t, speed)
+		drive.VectorVelocity, orientation.CFrame = (goal.Position - body.Position) / dt, goal.Rotation
+	end
 	local connection = RunService.PreSimulation:Connect(function(dt)
+		if plane.Parent and plane:GetAttribute("State") == "TAKEOFF" and dt > 0 then takeoff(dt) else rolling = nil end
 		if not plane.Parent or plane:GetAttribute("State") ~= "FLYING" then
 			-- The Range's aim point too (Alan 2026-11-09: left set, the Range note stayed on the main menu and the match
 			-- strip hid at the desk).
@@ -123,8 +138,12 @@ function Controller.start(plane)
 			local thumb, steering = Touch.stick, Touch.steering
 			if RunService:IsStudio() and typeof(Root:GetAttribute("DevStick")) == "Vector2" then thumb, steering = Root:GetAttribute("DevStick"), true end
 			local stick = thumb * math.rad(Config.touch_stick_deg_per_s) * dt * (Root:GetAttribute("Sensitivity") or 1)
-			if stick.Magnitude > 0 and state.leadPoint then
-				local toLead = (state.leadPoint - workspace.CurrentCamera.CFrame.Position).Unit
+			-- The marker of the weapon whose button was pressed last (CombatController: guideGroup): the orange ring, or 2's
+			-- blue diamond. The slowdown and the aim guide both work on it.
+			local guideMarker = state.guideGroup == 2 and state.leadPoint2 and 2 or 1
+			local marker = guideMarker == 2 and state.leadPoint2 or state.leadPoint
+			if stick.Magnitude > 0 and marker then
+				local toLead = (marker - workspace.CurrentCamera.CFrame.Position).Unit
 				local function off(frame) return math.deg(math.acos(math.clamp(frame.LookVector:Dot(toLead), -1, 1))) end
 				local angle = off(aimFrame)
 				slowSince = angle < Gameplay.combat.touch_slowdown_cone_deg and (slowSince or os.clock()) or nil
@@ -138,15 +157,13 @@ function Controller.start(plane)
 			-- The aim guide: phones, chasing a plane, thumb on the stick. It flies the NOSE (where shots go) with a weapon's
 			-- marker as it moves and pulls it all the way on, unless the thumb pushes away; the aim circle turns with it so
 			-- the two never fight (Alan 2026-12-14: "it should feel like it's kind of flying your plane a little bit"). The
-			-- orange ring, or the blue diamond (the secondary's) while 2 is held: picking by where the nose is grabbed the
-			-- diamond on the way to the ring whenever it sat between them (Alan 2026-12-14, two weapon types).
+			-- orange ring, or the blue diamond once 2 has been fired, until FIRE is pressed (Alan 2026-12-15, a switch): picking
+			-- by where the nose is grabbed the diamond on the way to the ring whenever it sat between them, and holding 2 to
+			-- pick it left no way to time a one-shot weapon.
 			local combat = Gameplay.combat
-			if state.leadPoint and steering and Touch.active() and Root:GetAttribute("AimGuide") ~= false and not plane:GetAttribute("Pinned") then
-				local second = Touch.second or RunService:IsStudio() and Root:GetAttribute("DevSecond") == true -- (Studio: Claude's checks)
-				local guideMarker = second and state.leadPoint2 and 2 or 1
-				local point = guideMarker == 2 and state.leadPoint2 or state.leadPoint
-				local range = (point - body.Position).Magnitude
-				local ring = (point - body.Position).Unit
+			if marker and steering and Touch.active() and Root:GetAttribute("AimGuide") ~= false and not plane:GetAttribute("Pinned") then
+				local range = (marker - body.Position).Magnitude
+				local ring = (marker - body.Position).Unit
 				local gap = math.acos(math.clamp(heading:Dot(ring), -1, 1))
 				guideSince = math.deg(gap) < combat.touch_guide_cone_deg and (guideSince or os.clock()) or nil
 				local toward = ring - heading -- the way the nose has to go, on screen (the stick's x is right, y down)

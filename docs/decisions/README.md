@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-15 The aim locks onto the weapon fired last; the first launch is smooth and always thrown](2026-12-15-aim-locks-last-weapon-smooth-first-launch.md)
 - [2026-12-15 Steam: the engine is Unity](2026-12-15-steam-engine-unity.md)
 - [2026-12-14 Steam: real servers, free, cosmetics only, Unreal (engine replaced by Unity)](2026-12-14-steam-real-servers-free-cosmetics-unreal.md)
 - [2026-12-14 Thumb tip, a held 2 waits for its diamond, and the launch rescue](2026-12-14-thumb-tip-hold-2-launch-rescue.md)

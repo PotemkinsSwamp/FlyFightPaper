@@ -28,7 +28,9 @@ turn, kept out of the HUD's corners (the sides' middle band, the bottom's middle
 repair." (`tipRefill`, the arrow at where your plane sat before LAUNCH); no enemy on screen for 10 s, "Enemy planes are
 this way!" (`tipEnemy`, the nearest flying enemy); on phones, 4 s chasing with the orange ring in the aim guide's reach
 and no thumb on the stick, "Rest your thumb on the stick. It pulls your aim onto the orange ring." (`tipThumb`, the
-arrow at the stick's corner; at most once a match, done after 3 s of the same with a thumb down; 2026-12-14). Each goes after 8 s or once done, comes back at most every 20 s (not
+arrow at the stick's corner; at most once a match, done after 3 s of the same with a thumb down; 2026-12-14). A plain tip
+beside them, on phones with two weapon types: "Tap 2 and your aim locks onto the blue diamond. FIRE switches it back.",
+in three matches, once each, while the guide is at work (`tipLock1` to `tipLock3`; 2026-12-15). Each hint goes after 8 s or once done, comes back at most every 20 s (not
 held back by other tips) and is saved only when done: through a fan, landing, a first fold. They replace the low-Lift
 tip (`tipLift`, kept in saves) and are skipped after Flight School (fan and desk). In the first match (no match
 finished; Studio: after the dev button's LAUNCH) a sticky note in the top left (`FirstVisit.goal`, white letters, its tape

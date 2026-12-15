@@ -2417,5 +2417,11 @@ Back to [HOME](../HOME.md)
   the phone sticky pick passed 10 minutes of scripted runs, then broke the guide on Alan's phone with one weapon type,
   because a real pilot steers at the plane he wants, whose ring is not drawn. For pick changes, script a pilot that
   chooses its own plane (nearest on screen) and count how often the ring is on that plane.
+- **Testing a slow phone in Studio** (2026-12-15): `settings().Network` (3G: 150/70 ms in, 180/90 out, 0.5% loss; put it
+  back to 0) plus a busy-wait each RenderStepped in a temporary LocalScript inside `StarterPlayerScripts.FlyFightPaper`
+  (there it shares the game's own modules, unlike `execute_luau`). A long client freeze cuts off `execute_luau`: have
+  the script `print` its log and read the console. Remove the script and zero the network before anything is saved.
+- **Never hand a moving plane from the server to a phone** (2026-12-15): the phone's copy can be a second behind. Give it
+  the plane while it stands still and let it fly the path itself.
 - **Grep for a feature before designing it** (2026-12-14): a phone "Standings" button was mocked and offered while a tap
   on the score strip already opened the standings (`FlightHUD`, "Phones have no Tab"); Alan found it himself.
