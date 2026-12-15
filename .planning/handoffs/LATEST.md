@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [the snowman swing](handoff-2026-12-14-second-map-lane-swat.md) in SnowDay-FlightTest.
+
 START HERE for [the pond giant size trial](handoff-2026-12-14-second-map-lane-pond-giant.md) in SnowDay-FlightTest.
 
 START HERE for [tape roll clearance in Snow Day](handoff-2026-12-14-second-map-lane-roll.md).
