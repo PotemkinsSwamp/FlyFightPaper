@@ -1,8 +1,8 @@
 # Steam plan: Fly Fight Paper on PC, with real servers
 
 **Status:** third version, 2026-12-15. Alan's rulings: [servers, money, platforms](../decisions/2026-12-14-steam-real-servers-free-cosmetics-unreal.md)
-and [Unity](../decisions/2026-12-15-steam-engine-unity.md). Unity is installed and our rules run
-outside Roblox (2026-12-15); nothing is bought and there is no Unity project yet. Web facts were read on 14 and 15 December 2026. Back to [HOME](../HOME.md).
+and [Unity](../decisions/2026-12-15-steam-engine-unity.md). Our rules run inside an empty Unity
+project (2026-12-15); nothing is bought. Web facts were read on 14 and 15 December 2026. Back to [HOME](../HOME.md).
 
 ## The whole plan on one screen
 - **The order:** Roblox now. Steam next, as its own game. Then more places for more audience: Epic's store, Fortnite,
@@ -177,8 +177,9 @@ people on in August. Two lessons: don't build a platform, and fans don't follow 
 |---|---|---|
 | A Unity account, on the free Personal plan | The engine won't run without one | Done (2026-12-15) |
 | Unity 6.7, the long-support version ([out since 4 December](https://discussions.unity.com/t/unity-6-7-lts-is-now-available/1743329), two years of fixes) | The engine, plus the part that makes the server program | The engine is in (2026-12-15, 17 GB on C). The server part (0.5 GB) isn't; add it in Unity Hub when we first build the server program |
-| [Unity's add-on for Claude and Codex](https://docs.unity.com/en-us/ai/unity-plugin/about-unity-plugin) | So I can work inside the editor and follow Unity's own advice | Say go |
-| Two free add-ons inside the project: [NuLua](https://github.com/nuskey8/NuLua) (runs our Luau rules) and [Fish-Net](https://fish-networking.gitbook.io/docs/tutorials/simple/simulating-bad-network-connections) (online play) | Saves us building both | Say go |
+| [Unity's add-on for Claude and Codex](https://docs.unity.com/en-us/ai/unity-plugin/about-unity-plugin) | So I can work inside the editor and follow Unity's own advice | Done for Claude (2026-12-15), in the Steam folder only. Codex's is separate |
+| [NuLua](https://github.com/nuskey8/NuLua), a free add-on that runs our Luau rules | Saves us building it | Done (2026-12-15) |
+| [Fish-Net](https://fish-networking.gitbook.io/docs/tutorials/simple/simulating-bad-network-connections), a free add-on for online play | Saves us building it | Say go, in step 1 |
 | **File > Save to File** in Studio, once | The rebuilt town only exists on Roblox | One click |
 
 **Later, before the Steam version:** Visual Studio 2026 Community (free, 1.7 GB to download, more once installed). It makes the final
@@ -415,7 +416,8 @@ time we touch a rule we move it to the left side. File by file, with what ran ou
 **The trick that makes it work.** Our rules are written in Luau, and Luau is free and
 [made to be built into other programs](https://github.com/luau-lang/luau): Alan Wake 2 and Warframe already do it. So the new game can run the **same files**
 Roblox runs. Change a weapon rule once and both games have it. The files already run outside Roblox (2026-12-15).
-Unity has a ready-made add-on for this, still a preview. Running them *inside Unity* is the next thing to prove. If it fails, we translate the rules and use an
+They run *inside Unity* too, in the editor and in a built Windows game, through a ready-made add-on that is still a preview
+([what was tested](STEAM-CHANGE-ONCE.md)). If that add-on ever lets us down, we translate the rules and use an
 **answer key**: both versions get the same thousands of questions, and every answer must match.
 
 **What an update looks like**
@@ -509,7 +511,8 @@ Still to do, each on its own go:
 5. **One concept picture of "draw your own plane".**
 6. **The exact replacement list** for sounds, songs and free models, file by file.
 
-Unity 6.7 LTS is installed and signed in (Alan, 2026-12-15). No Unity project exists yet; it starts on your go.
+Unity 6.7 LTS is installed and signed in (Alan, 2026-12-15). The project exists since the same day
+(`D:\FlyFightSteam\game`, empty apart from our rules), on this PC only and not linked to Unity's cloud.
 
 ### Who does what
 | Job | Who |
@@ -526,7 +529,7 @@ Unity 6.7 LTS is installed and signed in (Alan, 2026-12-15). No Unity project ex
 | Few people online | High for any small online game | Bots; a first audience from Roblox and our clips; wishlists |
 | Unity turns out wrong for us | Low to medium | Steps 0 and 1 are the test. Rules stay in Luau and art stays in Blender, so little is lost by changing there |
 | Flying doesn't feel the same | Medium | Same numbers, films side by side, your gate in step 1 |
-| The Luau bridge doesn't work well | Medium | Proven first; the answer key is the backup |
+| The Luau bridge doesn't work well | Low to medium | Our rules and tests run through it (2026-12-15). It is young: the first run found a fault, which we go around. The answer key is the backup |
 | Online play rests on somebody else's add-on | Medium | Fish-Net is tested in step 1. Our own code already does the hard part, judging shots fairly, and comes along |
 | The beta loses attention | High if both run by day | Beta first; Steam gets nights |
 | Unity's AI tools are new and change | Medium | Most work stays in text files |
@@ -552,7 +555,7 @@ Nothing here is approved. Each line is your decision.
 ## Decisions for Alan
 My pick comes first.
 0. **The engine: answered.** Unity (Alan, 2026-12-15).
-1. **The first night's list:** 1 to 3 done (Alan's go, 2026-12-15). Next: the three player-at-the-desk pictures, and starting the Unity project.
+1. **The first night's list:** 1 to 3 done (Alan's go, 2026-12-15). The Unity project is started and runs our rules. Next: one plane and one building in Unity, and the three player-at-the-desk pictures.
 2. **XP boosts: answered.** Sold alone and in bundles, and earned through other things; probably not for Paper (Alan, 2026-12-15).
 3. **The player at the desk?** Your own student, A. Or wait for the three pictures.
 4. **Servers: answered.** None until launch (Alan, 2026-12-15). How to pay for them then is a
@@ -570,7 +573,7 @@ My pick comes first.
 - How many players would buy in *our* game. The table above is other people's games, some of them old.
 - Whether GPORTAL's offer from 2021 still stands.
 - Whether Unity's road into Fortnite will be quick enough for a dogfight.
-- Whether the Luau add-on is fast enough for our rules. Step 0 shows it.
+- Whether the Luau add-on is fast enough in a full match. The first numbers are [good](STEAM-CHANGE-ONCE.md#speed).
 - Whether Roblox lets us mention the Steam game inside the Roblox game.
 - What Steam shows publicly about a seller in Europe.
 - Mirelo's own terms, and whether Roblox's non-music library sounds may be used elsewhere (treated as no).

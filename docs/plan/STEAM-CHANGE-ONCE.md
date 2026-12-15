@@ -5,7 +5,13 @@ not by reading them.
 
 ## What was tested
 A new folder, `D:\FlyFightSteam`, runs this project's real files with the official Luau program and a small stand-in for
-Roblox's positions, objects and services. It only reads this project. Unity is not part of it yet.
+Roblox's positions, objects and services. It only reads this project. The same run was then repeated inside Unity.
+
+| Where it ran | Checks that pass | Time |
+|---|---|---|
+| The Luau program alone | 820 | 8 seconds |
+| Unity's editor | 820 | 12 seconds |
+| A built Windows game | 820 | 11 seconds |
 
 | Result | Count |
 |---|---|
@@ -56,10 +62,14 @@ Ranks and TallyMarks: the facts are shared, the drawing is built for each.
 
 ## Speed
 The steering rule runs about 68,000 times a second on Alan's PC. Twelve planes at 60 times a second need 720, so about 1%.
-That is the Luau program alone; inside Unity it has to be measured again.
+That is the Luau program alone. The whole test run takes a third to a half longer inside Unity, so expect 1 to 2%. A full match
+has to be measured when there is one.
 
 ## Not proven yet
-- Nothing has run inside Unity.
+- Our code asking Unity something mid-task ("is something in the way?"). The add-on, NuLua 0.2.0, has a fault there: a Unity function
+  given to Luau the normal way fails when a waiting task calls it. The test run goes around it with NuLua's lower-level calls
+  (`D:\FlyFightSteam\README.md`), and that works for the two functions it needs so far.
+- Mac, Linux and the faster final build (IL2CPP) are not tried.
 - The stand-in's random numbers match Luau's own. Whether Roblox's are exactly the same is not checked. It only matters if both
   games must roll the same "random" result from the same starting number.
 - Looking exactly straight up or down with no sky direction given: Roblox's pick there is not written down, so the stand-in guesses.
