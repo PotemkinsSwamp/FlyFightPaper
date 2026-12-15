@@ -267,24 +267,31 @@ The nose dot turns yellow (and the ring fills faintly) when the shots land only 
 [decision](../decisions/2026-12-14-phone-aim-guide-approved.md); built, not yet tried on a phone).** The first builds
 ([plan](../plan/PHONE-AIM-GUIDE-PLAN.md)) moved only the aim circle; the shots go along the nose, which trails it, so on
 his phone it "doesn't work at all" ([playtest](../playtests/2026-12-14-aim-guide-real-thumb-and-strong-bots.md)). Now,
-while a thumb is on the stick (`Touch.steering`), the guide turns the plane's nose all the way onto a weapon's marker and
-the aim circle with it (`AimHelp.guide`, `marker`, `trying`, `pull`; `FlightController`): the orange ring (`leadPoint`)
-by default, the secondary's blue diamond (`leadPoint2`, set by `FlightHUD` when there are two weapon types) once the
-nose is `touch_guide_switch_deg` 2 nearer it, and back the same way. `touch_guide_pull_per_s` 8 x the gap a second, at
-most `touch_guide_pull_max_deg_s` 50; none past `touch_guide_cone_deg` 15 or 800 studs; eased in over 0.3 s. Times how
-well the thumb points at the marker: straight at it 1, sideways 0.5, away 0; a thumb at rest (under
-`touch_guide_hold_push` 0.15 of the stick) counts as holding, 1. A hard push away (`touch_guide_release_push` 0.75) lets
-go for `touch_guide_release_s` 0.5 s. The pull is the plane's own turning: it comes out of that frame's turn speed,
-never above the plane's `TurnRate`. Settings > Controls "Aim guide" (phones, on by default). The first nose build
-stopped 3 to 6 degrees short (a close zone), which coming from behind left the nose on the plane's body: Alan, on
-version 1958, "not the target". Chase test in `AimHelp.spec` (time the shots land): clumsy thumb 5% to 18%, skilled 13%
-to 66%, mouse 21%. **Play checks against real bots** (scripted pilots taking 15-s turns; `DevTouch` + `DevStick` set
-every frame from the marker seen late, with a slow wobble; the desk's Dev `loadout` "thumbtack" for two weapon types):
-all the way onto the marker, 6 minutes: skilled thumb on the orange ring 2% to 10%, on the blue diamond 6% to 20%,
-clumsy 1% to 3%. (The close-zone build, 10 minutes: clumsy 2% to 4%, skilled 7% to 13%, a scripted mouse 6%: no better
-than the skilled thumb without help, because the nose lagging the aim limits everyone more than hand speed, so these
-tests cannot say where a real mouse player sits.) In the simulation a clumsy thumb spends about a third of the time
-further off than the guide's 15-degree reach.
+while a thumb is on the stick (`Touch.steering`), the guide flies the plane's nose with a weapon's marker and onto it,
+the aim circle turning with it (`AimHelp.guide`, `marker`, `trying`, `pull`; `FlightController`): the orange ring
+(`leadPoint`) by default, the secondary's blue diamond (`leadPoint2`, set by `FlightHUD` when there are two weapon types)
+once the nose is `touch_guide_switch_deg` 2 nearer it, and back the same way. **Follow:** the nose turns with
+`touch_guide_follow` 1 (all) of the marker's own move across the view each frame (a jump over 5 degrees, a new plane or
+marker, is not followed). **Pull:** `touch_guide_pull_per_s` 16 x the gap a second, at most `touch_guide_pull_max_deg_s`
+100; none past `touch_guide_cone_deg` 25 or 800 studs; eased in over 0.3 s. **Trying:** only a push pointing away
+(`touch_guide_away_cos` -0.5: more than 120 degrees off the marker's way) stops it; straight at it, sideways, or a thumb
+at rest (under `touch_guide_hold_push` 0.15) all count. **Breaking off:** a hard push away (`touch_guide_release_push`
+0.75) held `touch_guide_release_hold_s` 0.25 s lets go for `touch_guide_release_s` 0.5 s (a thumb still pushing the old
+way just after the target turns is not leaving: that lost the plane on Alan's phone). The guide's turn is the plane's
+own: it comes out of that frame's turn speed, never above the plane's `TurnRate`. Settings > Controls "Aim guide"
+(phones, on by default). History: the first nose build stopped 3 to 6 degrees short (a close zone), which from behind
+left the nose on the plane's body ("not the target", version 1958); the all-the-way build without the follow "still
+just doesn't do enough". Chase test in `AimHelp.spec` prints the time the shots land. **Play checks against real bots**
+(scripted pilots taking 15-s turns; `DevTouch` + `DevStick` set every frame from the marker seen late, with a slow
+wobble; the desk's Dev `loadout` "thumbtack" for two weapon types; measure the nose within 3 degrees of the marker on
+screen, since the ring's red/yellow also needs the target in the weapon's range). **This build** (follow, 16/100, reach
+25; 2026-12-14, about 10 minutes; nose within 3 degrees / red or yellow): skilled thumb on the orange ring 6% to 35% /
+5% to 24%; a hard-pushing thumb (the stick to the edge once it moves) 6% to 24% / 3% to 17%; clumsy 5% to 21% / 1% to
+14%; skilled on the blue diamond 9% to 57% / 6% to 48%. The build before it, all the way without the follow, 6 minutes:
+skilled thumb on the orange ring 2% to 10% (red/yellow), on the blue diamond 6% to 20%, clumsy 1% to 3%; with the guide,
+the nose within 3 degrees 42% of a chase, within 15 degrees 85%. (The close-zone build, 10 minutes: a scripted mouse
+was no better than the skilled thumb without help, because the nose lagging the aim limits everyone more than hand
+speed, so these tests cannot say where a real mouse player sits.)
 Studio's `DevStick` attribute (a Vector2, may pass 1 for a mouse-speed hand) is a thumb on the stick for these checks.
 **Phone auto-fire (Alan 2026-10-28, built 2026-10-29):** on a touch screen FIRE (weapon 1) shoots by itself while its
 ring is red or yellow (the shots land), on by default, with an Auto-fire switch in Settings (touch screens only;

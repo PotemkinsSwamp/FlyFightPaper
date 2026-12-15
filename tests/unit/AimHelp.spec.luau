@@ -47,9 +47,9 @@ function Spec.run()
   assert(AimHelp.marker(Combat,1,5,5-d/2)==1 and AimHelp.marker(Combat,1,5,5-d*2)==2)
   assert(AimHelp.marker(Combat,2,5-d/2,5)==2 and AimHelp.marker(Combat,2,5-d*2,5)==1)
  end)
- test("trying: a thumb at rest or pointing at the ring is full, sideways half, away none",function()
+ test("trying: a thumb at rest, pointing at the marker or sideways is trying; pushing away is not",function()
   assert(AimHelp.trying(Combat,0,-1)==1)
-  assert(AimHelp.trying(Combat,1,1)==1 and AimHelp.trying(Combat,1,0)==.5 and AimHelp.trying(Combat,1,-1)==0)
+  assert(AimHelp.trying(Combat,1,1)==1 and AimHelp.trying(Combat,1,0)==1 and AimHelp.trying(Combat,1,-1)==0)
  end)
  test("the pull has a top speed and never pulls past the ring",function()
   local dt=1/60
@@ -65,7 +65,7 @@ function Spec.run()
  local TURN=100
  local function chase(pilot,guided,seed,breakAway)
   local rng,dt=Random.new(seed),1/60
-  local aim,nose,wob,seen,on,offUntil,since,breakAt=Vector2.zero,Vector2.zero,Vector2.zero,{},0,-1,nil,nil
+  local aim,nose,wob,seen,on,offUntil,since,breakAt,awaySince,was=Vector2.zero,Vector2.zero,Vector2.zero,{},0,-1,nil,nil,nil,nil
   local function gauss() return math.sqrt(-2*math.log(1-rng:NextNumber()))*math.cos(2*math.pi*rng:NextNumber()) end
   for step=1,3600 do
    local t=step*dt
@@ -88,13 +88,19 @@ function Spec.run()
    if guided and gap.Magnitude>1e-6 then
     local push=wish.Magnitude/pilot.top
     local cos=push>1e-3 and wish.Unit:Dot(gap.Unit) or 1
-    if cos<0 and push>=Combat.touch_guide_release_push then offUntil=t+Combat.touch_guide_release_s end
+    awaySince=push>=Combat.touch_guide_release_push and cos<=Combat.touch_guide_away_cos and (awaySince or t) or nil
+    if awaySince and t-awaySince>=Combat.touch_guide_release_hold_s then offUntil=t+Combat.touch_guide_release_s end
     if t>=offUntil then
      local s=AimHelp.guide(Combat,gap.Magnitude,300,since and t-since or 0)*AimHelp.trying(Combat,push,cos)
-     spent=math.min(math.deg(AimHelp.pull(Combat,math.rad(gap.Magnitude),dt))*s,TURN*dt)
-     nose+=gap.Unit*spent; aim+=gap.Unit*spent
+     local move=(was and (ring-was)*Combat.touch_guide_follow*s or Vector2.zero) -- the follow: the marker's own move
+     local left=ring-(nose+move)
+     if left.Magnitude>1e-6 then move+=left.Unit*math.deg(AimHelp.pull(Combat,math.rad(left.Magnitude),dt))*s end
+     if move.Magnitude>TURN*dt then move=move.Unit*TURN*dt end
+     spent=move.Magnitude
+     nose+=move; aim+=move
     end
    end
+   was=ring
    local d=aim-nose
    if d.Magnitude>1e-9 then nose+=d.Unit*math.min(math.max(0,TURN*dt-spent),d.Magnitude*(1-math.exp(-Flight.autopilot_settle_per_s*dt))) end
    if (ring-nose).Magnitude<=Combat.touch_gun_assist_deg*Combat.touch_assist_inner_fraction then on+=1 end
@@ -102,14 +108,15 @@ function Spec.run()
   return on/3600
  end
  local function average(pilot,guided) local sum=0 for seed=1,5 do sum+=chase(pilot,guided,seed) end return sum/5 end
- -- (Alan 2026-12-14: all the way onto the marker, knowing a good phone pilot then beats a mouse; no cap at the mouse.)
+ -- (Alan 2026-12-14: all the way onto the marker and flying the plane with it, "it needs to help a lot more"; knowing a
+ -- good phone pilot then beats a mouse, no cap at the mouse.)
  test("the guide lifts both thumbs a lot",function()
   local clumsy={delay=.35,gain=4,wobble=45,top=Flight.touch_stick_deg_per_s,touch=true}
   local skilled={delay=.2,gain=8,wobble=15,top=Flight.touch_stick_deg_per_s,touch=true}
   local mouse={delay=.15,gain=10,wobble=10,top=400}
   local c0,c1,s0,s1,m=average(clumsy,false),average(clumsy,true),average(skilled,false),average(skilled,true),average(mouse,false)
   print(string.format("Aim guide chase, shots landing: clumsy thumb %d%% -> %d%%, skilled thumb %d%% -> %d%%, mouse %d%%",c0*100,c1*100,s0*100,s1*100,m*100))
-  assert(c1>=c0*1.5 and s1>=s0*1.5,"the guide should lift both thumbs")
+  assert(c1>=c0*3 and s1>=s0*3,"the guide should lift both thumbs a lot")
  end)
  test("a pilot pushing hard away from the plane gets away about as fast as with no guide: never a lock",function()
   local thumb={delay=.2,gain=8,wobble=15,top=Flight.touch_stick_deg_per_s,touch=true}

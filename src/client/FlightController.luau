@@ -33,9 +33,10 @@ function Controller.start(plane)
 	-- A scrape's wobble: when it started and which way the plane rolls.
 	local wobbleAt, wobbleSide = -math.huge, 0
 	local slowSince = nil -- when the touch aim came within the slowdown cone of an enemy's lead (AimHelp)
-	-- The phone aim guide (AimHelp.guide): when the marker came in reach, until when it stays off after the thumb pushed
-	-- away, and which marker it pulls onto (AimHelp.marker).
-	local guideSince, guideOffUntil, guideMarker = nil, 0, 1
+	-- The phone aim guide (AimHelp.guide): when the marker came in reach, until when it stays off after the thumb broke
+	-- off and since when it has been pushing hard away, which marker it flies onto (AimHelp.marker), and that marker's
+	-- direction last frame (for the follow) with the plane and marker it belonged to.
+	local guideSince, guideOffUntil, awaySince, guideMarker, markerWas, markerKey = nil, 0, nil, 1, nil, nil
 	-- Brake and speed matching: the share of cruise speed flown (eased), the brake as last sent, the plane followed.
 	local share, brakeSent, match = 1, false, {}
 	local planes = workspace:WaitForChild("Planes")
@@ -129,39 +130,52 @@ function Controller.start(plane)
 				slowSince = angle < Gameplay.combat.touch_slowdown_cone_deg and (slowSince or os.clock()) or nil
 				local away = off(aimFrame * CFrame.Angles(-stick.Y, -stick.X, 0)) > angle
 				stick *= AimHelp.slowdown(Gameplay.combat, angle, slowSince and os.clock() - slowSince or 0, away)
-				-- A hard push away is a pilot leaving: the guide lets go. (A thumb a little late on a weaving plane also points
-				-- away for a moment; counting that kept the guide off most of the time in the chase test.)
-				if away and thumb.Magnitude >= Gameplay.combat.touch_guide_release_push then guideOffUntil = os.clock() + Gameplay.combat.touch_guide_release_s end
 			else
 				slowSince = nil
 			end
 			delta += stick
 			if delta.Magnitude > 0 then aimFrame = aimFrame * CFrame.Angles(-delta.Y, -delta.X, 0); lastSteer = os.clock() end
-			-- The aim guide: phones, chasing a plane, thumb on the stick. It pulls the NOSE (where shots go) onto a weapon's
-			-- marker, as hard as the thumb points at it, and the aim circle turns with it so the two never fight. The orange
-			-- ring by default; steer to the blue diamond (the secondary's) and it holds you there instead (Alan 2026-12-14).
+			-- The aim guide: phones, chasing a plane, thumb on the stick. It flies the NOSE (where shots go) with a weapon's
+			-- marker as it moves and pulls it all the way on, unless the thumb pushes away; the aim circle turns with it so
+			-- the two never fight. The orange ring by default; steer to the blue diamond (the secondary's) and it holds you
+			-- there instead (Alan 2026-12-14: "it should feel like it's kind of flying your plane a little bit").
+			local combat = Gameplay.combat
 			if state.leadPoint and steering and Touch.active() and Root:GetAttribute("AimGuide") ~= false and not plane:GetAttribute("Pinned") then
 				local function off(point) return math.deg(math.acos(math.clamp(heading:Dot((point - body.Position).Unit), -1, 1))) end
-				guideMarker = AimHelp.marker(Gameplay.combat, guideMarker, off(state.leadPoint), state.leadPoint2 and off(state.leadPoint2))
+				guideMarker = AimHelp.marker(combat, guideMarker, off(state.leadPoint), state.leadPoint2 and off(state.leadPoint2))
 				local point = guideMarker == 2 and state.leadPoint2 or state.leadPoint
 				local range = (point - body.Position).Magnitude
 				local ring = (point - body.Position).Unit
 				local gap = math.acos(math.clamp(heading:Dot(ring), -1, 1))
-				guideSince = math.deg(gap) < Gameplay.combat.touch_guide_cone_deg and (guideSince or os.clock()) or nil
+				guideSince = math.deg(gap) < combat.touch_guide_cone_deg and (guideSince or os.clock()) or nil
 				local toward = ring - heading -- the way the nose has to go, on screen (the stick's x is right, y down)
 				local want = Vector2.new(toward:Dot(aimFrame.RightVector), -toward:Dot(aimFrame.UpVector))
 				local cos = thumb.Magnitude > 1e-3 and want.Magnitude > 1e-6 and thumb.Unit:Dot(want.Unit) or 1
+				-- Breaking off is on purpose: a hard push away held a moment (a late thumb on a turning plane is not leaving).
+				awaySince = thumb.Magnitude >= combat.touch_guide_release_push and cos <= combat.touch_guide_away_cos and (awaySince or os.clock()) or nil
+				if awaySince and os.clock() - awaySince >= combat.touch_guide_release_hold_s then guideOffUntil = os.clock() + combat.touch_guide_release_s end
 				local strength = os.clock() < guideOffUntil and 0
-					or AimHelp.guide(Gameplay.combat, math.deg(gap), range, guideSince and os.clock() - guideSince or 0) * AimHelp.trying(Gameplay.combat, thumb.Magnitude, cos)
-				local axis = heading:Cross(ring)
-				if strength > 0 and axis.Magnitude > 1e-6 then
-					-- Never faster than the plane can turn: the pull is spent from this frame's turn speed (the autopilot below).
-					nudged = math.min(AimHelp.pull(Gameplay.combat, gap, dt) * strength, math.rad(plane:GetAttribute("TurnRate")) * dt)
-					nudge = CFrame.fromAxisAngle(axis.Unit, nudged)
-					aimFrame = nudge * aimFrame
+					or AimHelp.guide(combat, math.deg(gap), range, guideSince and os.clock() - guideSince or 0) * AimHelp.trying(combat, thumb.Magnitude, cos)
+				-- Follow: the marker's own move across the view since last frame (same plane, same marker; a jump is not a turn).
+				local key = tostring(state.target) .. guideMarker
+				local sweep = markerKey == key and markerWas and math.acos(math.clamp(markerWas:Dot(ring), -1, 1)) or 0
+				if strength > 0 then
+					local goal = heading
+					if sweep > 1e-5 and sweep < math.rad(5) then goal = CFrame.fromAxisAngle(markerWas:Cross(ring).Unit, sweep * combat.touch_guide_follow * strength) * goal end
+					local left = math.acos(math.clamp(goal:Dot(ring), -1, 1))
+					if left > 1e-6 then goal = Rules.turnDirection(goal, ring, AimHelp.pull(combat, left, dt) * strength) end
+					-- Never faster than the plane can turn: the guide's turn is spent from this frame's turn speed (the autopilot).
+					local turn = math.acos(math.clamp(heading:Dot(goal), -1, 1))
+					local axis = heading:Cross(goal)
+					if turn > 1e-6 and axis.Magnitude > 1e-9 then
+						nudged = math.min(turn, math.rad(plane:GetAttribute("TurnRate")) * dt)
+						nudge = CFrame.fromAxisAngle(axis.Unit, nudged)
+						aimFrame = nudge * aimFrame
+					end
 				end
+				markerWas, markerKey = ring, key
 			else
-				guideSince = nil
+				guideSince, markerWas, awaySince = nil, nil, nil
 			end
 		end
 		if state.aimOverride then setAim(state.aimOverride(body)); lastSteer = os.clock() end

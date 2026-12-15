@@ -43,11 +43,11 @@ function AimHelp.marker(combat, current, a1, a2)
 	return a2 < a1 - combat.touch_guide_switch_deg and 2 or 1
 end
 
--- How much the thumb is trying (0-1): `push` is how far the stick is pushed (0-1), `cos` how well it points at the ring
--- (1 straight at it, 0 sideways, -1 away). A thumb resting on the stick is holding on the ring: full.
+-- Is the thumb trying (1) or not (0): `push` is how far the stick is pushed (0-1), `cos` how well it points at the marker
+-- (1 straight at it, 0 sideways, -1 away). Only pushing away stops the guide; a thumb at rest is holding on: trying.
 function AimHelp.trying(combat, push, cos)
-	if push < combat.touch_guide_hold_push then return 1 end
-	return math.clamp((1 + cos) / 2, 0, 1)
+	if push < combat.touch_guide_hold_push or cos > combat.touch_guide_away_cos then return 1 end
+	return 0
 end
 
 -- This frame's pull on the nose (radians) at full strength, `gap` radians off the ring; it has a top speed.

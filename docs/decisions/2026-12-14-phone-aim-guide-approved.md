@@ -41,6 +41,15 @@
   then beats a mouse); the orange ring (primary) by default; steer to the blue diamond (secondary) and it holds you
   there instead, steer back and it returns to the orange ring. The skill is in choosing and switching markers. Built:
   it takes the marker the nose is nearer, switching only once the other is 2 degrees nearer.
+- **Next phone test: "it still just doesn't do enough"** ("it should feel like it's kind of flying your plane a little
+  bit... almost locked onto this cone, that you have to use a little bit of skill to get it on the target fully";
+  "as soon as the plane that you're targeting makes a slight left turn, you've lost it"). Measured with a gentle test
+  thumb, the nose stayed within 3 degrees of the ring 42% of a chase and within reach 85%; a real thumb pushes hard,
+  and the old way just after a turn read as breaking off. **His OK ("yes, build it with those numbers"):** the nose
+  follows all of the marker's own movement; the pull twice as fast (16 x the gap a second, at most 100 degrees a
+  second); reach 25 degrees; only pushing away stops it (straight at it or sideways count fully, a thumb at rest too);
+  breaking off needs a hard push away held a quarter second, then off half a second; never faster than the plane
+  turns; the blue diamond as before.
 - Not taken: a separate hidden skill score per device. Alan: real players will soon fill the rooms, so it would rarely
   matter.
 
