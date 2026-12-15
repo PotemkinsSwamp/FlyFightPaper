@@ -69,6 +69,8 @@ Team fight clip, tall and landscape with its weapon sounds: "Yes, keep it" (in `
 - On sample 1: "C but also why does the music cut out during the pencil launch". The impact frame is C, cut
   paper. I had muffled the music (taken its bright part away) through the slow-motion ride so the hit would land
   harder; to him it read as the music cutting out, so the music now plays through.
+- On sample 2: "I didn't even notice the impact frame ... it just looked like a flash of nothing." It was up for 2
+  frames (a thirtieth of a second). It now stays 0.15 s or 0.25 s; his pick is open.
 
 ## Where it lives
 
