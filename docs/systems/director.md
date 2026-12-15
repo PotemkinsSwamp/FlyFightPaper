@@ -240,6 +240,17 @@ desks), with two more pairs crossing its nose, one chasing the other with its gu
   comes down the next one's lane, so the first one climbs away to the side.
 - The live match keeps running behind a film: after a few minutes of Play its scraps and trails drift into the
   picture. Film soon after starting Play; if a sheet shows stray scraps, restart Play and film again.
+- **Trailer (2026-12-14, first one; Alan's verdict open).** Cut with Alan's fan-edit tool, clipAF (`D:\FanEdit\studio`, run as
+  `node D:/FanEdit/studio/packages/cli/dist/cli.js <command>`; its guides are in its `skills/` folder). The edit is one
+  HTML file written by `shorts/trailer.py` in the footage folder (`TALL=1` for the phone cut) into the `trailer` and
+  `trailer-tall` projects there: shots from the keeper clips without their title, cut on the music's beats
+  (`audio --only beats`), each kill's loudest sound on a beat (`audio --only onsets` on the clip), the tool's bundled
+  whoosh, riser and bass hit, the game's title art slammed in on a downbeat. `lint`, `render --quality delivery --fps 60`
+  (about a minute), then `audio` on the render for loudness (-16 to -14 LUFS). Neighbouring shots must not show the same
+  place from the same side (the reviewer caught two such pairs). No direction card was filled in: Alan asked for a try.
+- In a clip the kid at the desk cheers once, not on repeat (Alan, 2026-12-14: the repeated fist pump "looks very weird").
+- The screen recording repeats frames (5-9% of them in the keepers, counted with ffmpeg `mpdecimate`), which shows as a
+  jittery plane (Alan, 2026-12-14). Not fixed yet.
 - Team rush (`shorts/teamrush.py`) is the worked example of all of this: six planes, lanes of their own, the camera
   at the middle of a half-circle turn, one circle round the plane for a kill behind it, one cut to the kid.
 

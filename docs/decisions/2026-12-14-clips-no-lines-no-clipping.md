@@ -1,7 +1,7 @@
 # Marketing clips: no planes in a line, none stuck together, no runs through one point
 
 **Date:** 2026-12-14
-**Status:** Alan said yes to the new beats; Team rush refilmed with them (tall and landscape, too-close list empty) and sent. His verdict on the clip is open.
+**Status:** Alan said yes to the new beats; Team rush refilmed with them (tall and landscape, too-close list empty) and sent. His verdict: all right; jittery plane and the repeated fist pump noted below.
 
 ## What Alan said (watching the Team rush test takes)
 
@@ -27,6 +27,7 @@ Street Fight and Reversal have none. How the check works: [Director](../systems/
 
 ## Still open
 
-- Alan's verdict on the refilmed Team rush (`clips\keep\team-rush*`).
+- Team rush refilmed: Alan, 2026-12-14: "those are all right", but the plane is "a little jittery" and the dog's repeated fist pump at
+  the end "looks very weird". He asked for a trailer made with his fan-edit tool instead of more takes ([Director](../systems/director.md), "Trailer").
 - Furball: its two close moments (the head-on pass, the second crossing pair) and its three-in-a-line street opening
   break these rules too. Refilm or leave: his call.
