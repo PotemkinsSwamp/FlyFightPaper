@@ -1,4 +1,4 @@
-# Clip scripts (draft 3, 2026-12-15: Outnumbered approved but for the ending's beats, the other three waiting)
+# Clip scripts (draft 3, 2026-12-15: Outnumbered approved, its ending sample with Alan; the other three waiting)
 
 Alan, 2026-12-15 ([decision](../decisions/2026-12-15-clips-scripts-first-fresh-endings.md)): a 45-second clip with
 a concept worth 45 seconds, the short clips re-scripted and refilmed, nothing below the Team fight edit, a fresh
@@ -64,7 +64,7 @@ question changes each time: will it get away, where did it go, can it get all of
 
 **Places, none of them in a clip yet:** the book-stack streets, the bell tower's clock face, the fountain park with
 the chalk eraser, the monorail avenue and its train, the hero's own desk, the hanging planets and rings under the
-ceiling, the chalkboard that reads FOLD / FLY / FIGHT. The exact streets are picked when I probe for clear lanes;
+ceiling, the chalkboard (it reads Paper Flight 101). The exact streets are picked when I probe for clear lanes;
 the landmarks are fixed.
 
 **Music, "Closing in":** 0 to 12.8 s a low pulse; 12.8 to 16.0 s rising; 16.0 s the full beat crashes in; loud to
@@ -233,9 +233,9 @@ Camera: beside and behind the Dragon on the room side, so the board is the whole
 
 **O28 · 42.8 to 44.0 s · beats 107 to 110** (slow motion, 3.5 times)
 Picture: the Dragon's second fireball leaves. We ride it: the fireball at the bottom of the picture, the UFO banking
-away ahead, and the word FIGHT behind the UFO.
+away ahead, the chalkboard's chalk paper plane behind it (the board in the game reads Paper Flight 101, not FIGHT).
 
-## The ending: it was inside the plane (Alan's pick of three, 2026-12-15; these beats wait for his yes)
+## The ending: it was inside the plane (Alan's pick of three, 2026-12-15; he said yes to the beats the same day)
 
 His ruling on the draft before it (a paper explosion drawn over the film, the emblem built up piece by piece): "That
 ending was horrible. The other ending before was better ... we just need the paper plane to burst into its paper pieces.
@@ -244,9 +244,9 @@ doesn't look good." So: nothing drawn over the burst, and the emblem arrives fas
 
 **O29 · 44.0 s · beat 110 · kill 4 · the UFO comes apart** (slow motion, about 4 times)
 Picture: the fireball hits on the second strongest hit of the last bars. No impact picture on this one. The frame
-holds for three frames, then the UFO flies apart into its own pieces, filmed in the game: the glass dome, the rim in
-four curved parts, the two wings, the tail, two hull panels with their green lights. They spin away from the middle in
-every direction, the two biggest toward us, small silver and green scraps between them. FIGHT on the board behind.
+holds for three frames, then the UFO flies apart into its own pieces, filmed in the game: the nose, the glass dome,
+two halves of the back, the wings in four parts, the tail, four green light strips. They spin away from the middle in
+every direction, the two biggest toward us, small silver and green scraps between them. The chalk paper plane on the board behind.
 Camera: still, 45 studs away, the UFO in the middle of the picture.
 Edit: one shake. Sound: the fireball's bang and the game's own paper tear.
 
@@ -261,9 +261,10 @@ dimming.
 Sound: the song's last hit and its held note. Nothing added.
 Hold to 47.4 s, when the song has faded out.
 
-**How it is made:** the game never breaks a shaped skin apart (it is one solid model), so the UFO is cut into these ten
-pieces in Blender from its own build (`.planning/skins/ufo/build/`), for the film only. The burst is filmed in the game. The
-emblem and the hand-over are done in the edit.
+**How it is made:** the game never breaks a shaped skin apart (it is one solid model), so a filming script splits a copy
+of the UFO's own model into these pieces while the game runs, in memory only (`ufo_burst.luau` and `ufo_film.luau` in the
+footage folder's `shorts/`). It is filmed twice, the second time against a plain magenta wall, so `emblem_pop.py` can put
+the emblem in the middle of the pieces: some behind it, some in front.
 
 ---
 
