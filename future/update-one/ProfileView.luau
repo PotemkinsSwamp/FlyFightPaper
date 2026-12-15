@@ -383,6 +383,19 @@ return function(gui,request,practice,exit)
     cover:GetPropertyChangedSignal("Visible"):Connect(function()
         if not cover.Visible then cancel() end
     end)
+    if state.flight then
+        game.Players.LocalPlayer:GetAttributeChangedSignal("DevAll"):Connect(function()
+            if not cover.Visible then return end
+            cancel()
+            task.defer(function()
+                while busy and cover.Visible do task.wait() end
+                if not cover.Visible then return end
+                if tab==10 then change(10,selected)
+                elseif tab==9 then change(9,selected)
+                else change(1) end
+            end)
+        end)
+    end
     return {frame=cover,update=function() end,show=change,action=action,reviewHold=practice and function(seconds)
         assert(hold)
         hold.begin({UserInputType=Enum.UserInputType.Touch})

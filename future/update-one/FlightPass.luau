@@ -55,6 +55,23 @@ end
 local function day(s,now)
     return now//daySeconds-origin+1+s.offset
 end
+-- Studio's separate everything account can try every collectible without
+-- replaying receipts, crediting the wallet or advancing any real missions.
+function Pass.previewAll(p)
+    assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())
+    local s=ensure(p)
+    s.xp,s.stage,s.free,s.paid,s.premium=cap,#Pass.rows,#Pass.rows,#Pass.rows,true
+    for _,row in Pass.rows do
+        for _,item in row do
+            if item.kind=="look" then
+                s.items[item.id]=true
+                if item.bundle then s.items[item.bundle]=true end
+            end
+        end
+    end
+    retain(p,s)
+    s.rev+=1
+end
 -- The season log lives with its pass. Replacing the pass drops only this
 -- column. During the break keep the final numbers readable and frozen.
 function Pass.log(p)

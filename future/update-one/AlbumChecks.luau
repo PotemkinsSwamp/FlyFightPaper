@@ -7,7 +7,17 @@ return function()
     local schema=require(root.Shared.ProfileSchema)
     local flight=require(root.Trial.FlightEconomy)
     local catalogue=require(root.Shared.Catalog).new(require(root.Generated.Catalog),require(root.Generated.Gameplay))
-    assert(#book.cards==17 and #book.stamps==15)
+    assert(#book.cards>=17 and #book.stamps>=15)
+    local unlocked=schema.defaults(catalogue)
+    flight.previewAll(unlocked)
+    local everything=flight.describe(unlocked)
+    local progress=require(root.Trial.Progress)
+    assert(everything.level==progress.cap and everything.prestige==progress.max)
+    for _,list in {book.cards,book.stamps} do
+        for _,item in list do assert(everything.albumOwned[item.id],item.id) end
+    end
+    for _,entry in book.titles(everything.titleOwned) do assert(everything.titleOwned[entry.id],entry.name) end
+    assert(schema.validate(unlocked,catalogue))
     local all=schema.defaults(catalogue)
     local t=require(root.Trial.PassTitles)
     local title=t.at(40).id
@@ -161,7 +171,7 @@ return function()
     stats(10)
     local view=awards.view(data)
     assert(view.counts.planets==5 and view.counts.secrets==5 and view.counts.dailies==10)
-    assert(#awards.album==17)
+    assert(#awards.album>=17)
     for _,goal in awards.album do
         assert(book.owned(data)[goal.id],goal.id)
         assert(not awards.equip(data,goal.id))

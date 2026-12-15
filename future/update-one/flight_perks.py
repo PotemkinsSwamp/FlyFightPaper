@@ -20,14 +20,18 @@ def connect(module, patch, boot, root, named, source, add, here):
     # account's presets and XP over an in-progress Prestige climb.
     after('ProfileRuntime','self:devAccount(e,not (typeof(player)=="Instance" and workspace:GetAttribute("DevAccountLevel")))',
           '   require(Root.Trial.FlightEconomy).seed(profile.Data)')
-    edit('ProfileRuntime','"presets","looks"}','"presets","looks","extensions","chests","earnedPaperMilli","purchasedPaperMilli"}')
-    after('ProfileRuntime','self:devAccount(e,not e.player:GetAttribute("DevAll"))',
-          ''' if e.player:GetAttribute("DevAll") then
-  local data=e.profile.Data
-  data.extensions=assert(Schema.copy(data.extensions))
-  data.chests=assert(Schema.copy(data.chests))
-  require(Root.Trial.FlightEconomy).seed(data)
- end''')
+    edit('ProfileRuntime','"presets","looks"}','"presets","looks","extensions","chests","earnedPaperMilli","purchasedPaperMilli","emotes","statistics","prestige"}')
+    edit('ProfileRuntime','self:devAccount(e,not e.player:GetAttribute("DevAll"))',
+         '''if not self:flush(e) then return end
+ self:devAccount(e,not e.player:GetAttribute("DevAll"))''')
+    edit('ProfileRuntime','e.player:SetAttribute("DevAll",everything)',
+         '''if everything and self.mock and game.PlaceId==0 and typeof(e.player)=="Instance" then
+  for _,key in {"extensions","chests","emotes","statistics"} do
+   data[key]=assert(Schema.copy(data[key] or {}))
+  end
+  require(Root.Trial.FlightEconomy).previewAll(data)
+ end
+ e.player:SetAttribute("DevAll",everything)''')
 
     header('ProfileService',shared+'\nlocal Benefits=require(Trial.FlightEconomy)')
     edit('ProfileService','local allowed={tally=true','local allowed={trialProgress=true,tally=true')

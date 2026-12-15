@@ -136,7 +136,7 @@ function Album.new(cover,request,change)
         if state.album==value then
             draw()
         else
-            draw("Switch to your level account to equip.")
+            draw("Could not change your card. Try again.")
         end
     end
     local function wear()
@@ -151,7 +151,7 @@ function Album.new(cover,request,change)
         if currentView~=view or not active() then return end
         if ok and s and s.awards then state=s end
         if state.wornTitle~=target then
-            draw(player:GetAttribute("DevAll") and "Use the level account to wear titles." or "Could not change title. Try again.")
+            draw("Could not change title. Try again.")
             return
         end
         if target=="" then focused=nil end

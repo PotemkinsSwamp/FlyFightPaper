@@ -15,7 +15,8 @@ return function(profiles,rounds)
         local s=read(player)
         if not s or mode=="read" then return s end
         if type(mode)~="string" or not actions[mode] or busy[player] or revision~=s.rev
-            or player:GetAttribute("DevAll") or player:GetAttribute("InMatch") then return s end
+            or (player:GetAttribute("DevAll") and mode~="wear" and mode~="remove")
+            or player:GetAttribute("InMatch") then return s end
         if mode=="wear" and (type(title)~="string" or not s.unlocked[title]) then return s end
         busy[player]=true
         local done,success=false,false

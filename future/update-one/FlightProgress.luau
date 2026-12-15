@@ -25,7 +25,7 @@ return function(profiles,rounds)
         if not s then return nil end
         if verb=="read" or expected~=s.rev or active[player] then return s end
         if verb=="cancel" then pending[player]=nil return false end
-        if player:GetAttribute("DevAll") then return s end
+        if player:GetAttribute("DevAll") and verb~="album" and verb~="wear" then return s end
         if verb=="album" then
             if not Album.indices(title) then return s end
         elseif verb=="wear" then

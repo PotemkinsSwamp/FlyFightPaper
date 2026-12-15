@@ -5,25 +5,41 @@ local function add(list,key,name,file,x,y,w,h)
     table.insert(list,item)
 end
 local C,T=Collection.cards,Collection.stamps
-add(C,"graph","Blue Grid","Paper",31,61,596,293)
-add(C,"ruled","Mint Lines","Paper",632,61,593,293)
-add(C,"train","All Aboard","Toybox",12,10,1228,312)
-add(C,"blocks","Block Town","Toybox",12,327,1228,305)
-add(C,"plush","Cursed Plush","Toybox",12,636,1228,295)
+-- One row per card. Follow album/CARD-CHECKLIST.md before adding a row.
+-- The third field reserves the space used by the illustration on the ID.
+local function card(key,name,titleInset)
+    add(C,key,name,"World_"..key,0,440,760,190)
+    C[#C].titleInset=titleInset
+end
+card("graph","Blue Grid",18)
+card("ruled","Mint Lines",70)
+card("train","All Aboard",111)
+card("blocks","Block Town",106)
+card("plush","Cursed Plush",110)
+card("dino","Dino Dash",124)
+card("rocket","Blast Off",117)
+card("duck","Splash Zone",113)
+card("race","Last Lap",137)
+card("boat","High Seas",116)
+card("planet","Stargazer",121)
+card("bee","Honeycomb",106)
+card("bloom","Spring Sky",118)
+card("ufo","Area 51",116)
+card("lava","Lava Flow",113)
+card("arcade","High Score",109)
+card("plane","First Flight",107)
 add(T,"brick","Building Brick","Toybox",59,933,325,321)
 add(T,"claw","Golden Claw","Toybox",460,931,332,323)
 add(T,"bear","Teddy Bear","Toybox",857,933,332,321)
-local cards={{15,205},{212,390},{396,576},{581,745},{750,911},{917,1075}}
 local stamps={{18,365},{370,716},{721,1073}}
 for i,pair in {
-    {"dino","Dino Dash","Tiny Rex"},{"rocket","Blast Off","Rocket"},{"duck","Splash Zone","Rubber Duck"},
-    {"race","Last Lap","Finish Flag"},{"boat","High Seas","Anchor"},{"planet","Stargazer","Saturn"},
-    {"bee","Honeycomb","Bumblebee"},{"bloom","Spring Sky","Blossom"},{"ufo","Area 51","Saucer"},
-    {"lava","Lava Flow","Volcano"},{"arcade","High Score","Joystick"},{"plane","First Flight","Paper Plane"},
+    {"dino","Tiny Rex"},{"rocket","Rocket"},{"duck","Rubber Duck"},
+    {"race","Finish Flag"},{"boat","Anchor"},{"planet","Saturn"},
+    {"bee","Bumblebee"},{"bloom","Blossom"},{"ufo","Saucer"},
+    {"lava","Volcano"},{"arcade","Joystick"},{"plane","Paper Plane"},
 } do
-    local cr,sr=cards[math.ceil(i/2)],stamps[math.ceil(i/4)]
-    add(C,pair[1],pair[2],"CardsAtlas",i%2==1 and 15 or 728,cr[1],706,cr[2]-cr[1])
-    add(T,pair[1],pair[3],"StampsAtlas",8+360*((i-1)%4),sr[1],351,sr[2]-sr[1])
+    local sr=stamps[math.ceil(i/4)]
+    add(T,pair[1],pair[2],"StampsAtlas",8+360*((i-1)%4),sr[1],351,sr[2]-sr[1])
 end
 -- Ownership follows permanent earned keys. Equipping a title or opening a page
 -- does not spend it or confer a second entitlement.

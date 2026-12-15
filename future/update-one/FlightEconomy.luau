@@ -70,6 +70,26 @@ function E.seed(p)
         t.rewards.through=P.level(p)
     end
 end
+-- Only called on a detached copy in the local Studio account switch.
+function E.previewAll(p)
+    assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())
+    p.xpMilli=P.threshold(P.cap)
+    p.unlocksSeen=P.cap
+    p.prestige=P.max
+    E.seed(p)
+    local t=ledger(p)
+    t.revision+=1
+    local a=p.extensions.awards or {earned={},counts={},wear=""}
+    p.extensions.awards=a
+    for _,list in {Achievements.rows,Achievements.album} do
+        for _,goal in list do a.earned[goal.id]=true end
+    end
+    Pass.previewAll(p)
+    local emotes=require(root.Shared.EmoteRules)
+    for _,item in emotes.list() do
+        if emotes.price(item.id) then p.emotes.owned[item.id]=true end
+    end
+end
 function E.markPaid(p,id)
     local t=ensure(p)
     t.paid[id]=t.paid[id] or "new"

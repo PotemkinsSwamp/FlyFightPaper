@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-15 Full-height pilot cards and unlock switching](2026-12-15-card-sheets.md)
+
 - [2026-12-15 Integrated ID and all 272 album combinations](2026-12-15-integrated-id.md)
 
 - [2026-12-15 Season and lifetime flight log](2026-12-15-flight-log.md)

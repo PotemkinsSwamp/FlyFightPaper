@@ -16,11 +16,15 @@ In the combined export flight_pass.py adds flight intervals to MatchService. Rou
 
 ## Pilot album
 
+**Every new or revised pilot card starts with the [pilot card checklist](album/CARD-CHECKLIST.md).** The same tall artwork supplies the integrated ID and the cropped, framed banner. Follow the checklist before generating art.
+
 The [integrated ID](../../docs/decisions/2026-12-15-integrated-id.md) in the main menu and My Profile uses the same artwork. The photo and rank stay above the card illustration. The title and stamp are optional. In My Profile the illustration opens Titles and the portrait opens Pilot cards. The two buttons on the right lead to the same places.
 
 Choose Titles to browse achievement and Flight Pass titles together. Mint marks the current preview. The check stays on the title being worn until Wear title succeeds. Select that row and choose Remove title to clear it. A lock shows that a title can only be previewed. The left page gives its requirement. Switching to another tab keeps a preview available for Fold cam and Podium. Show equipped or leaving the book clears previews. See the [combination checks](../../docs/playtests/2026-12-15-integrated-id.md).
 
-In either local combined FlightTest, open My profile > Pilot album or tap the card itself. Use the level account. The left page shows what is equipped or being tried on, and how to earn each item. Tap a card or stamp name to find it. Use the wheel, arrows or a swipe to change pages. Select an owned piece to equip it. Pass and Goal labels mark locked pieces. Try them without changing your equipped design. Show equipped cancels a preview. Remove clears an equipped stamp. Back returns to My Profile.
+In the local combined FlightTest, open My profile > Pilot album or tap the card itself. The left page shows what is equipped or being tried on, and how to earn each item. Tap a card or stamp name to find it. Use the wheel, arrows or a swipe to change pages. Select an owned piece to equip it. Pass and Goal labels mark locked pieces. Try them without changing your equipped design. Show equipped cancels a preview. Remove clears an equipped stamp. Back returns to My Profile.
+
+Use Dev > Account > Everything unlocked to try the entire collection, including achievements, titles and the completed pass on a level 50, Prestige 10 test pilot. Switch back to the level account to test locks, earning, purchases and resets. The collection, title, match record and progress return to the level account's prior values. [Test results](../../docs/playtests/2026-12-15-card-sheets.md).
 
 For lifetime goals, open [Achievements > Album goals](ACHIEVEMENTS.md). The two moving thumbnails open larger views. Drag to rotate. Fold cam uses your selected build, skin and trail. Podium loads your avatar on the winner books. These are small 3D sets, independent of the live camera. Nothing persists after stopping Play.
 

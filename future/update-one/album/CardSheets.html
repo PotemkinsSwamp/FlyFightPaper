@@ -1,0 +1,285 @@
+<!doctype html>
+<meta charset="utf-8"><title>Pilot card paper layouts</title>
+<section style="flex-basis:100%;color:white;font:17px system-ui">
+ <h2>Pack a new pilot card</h2>
+ <p>Read the <a style="color:#f9d175" href="CARD-CHECKLIST.md">card checklist</a> first.
+ Use a full-height scene and a narrow frame with a clear center. Select the result to save it.</p>
+ <label>Scene <input type="file" id="scene" accept="image/png"></label>
+ <label>Frame <input type="file" id="rim" accept="image/png"></label>
+ <button id="pack">Pack card</button>
+ <p id="status"></p><div id="result"></div>
+</section>
+<style>body{background:#42382c;display:flex;flex-wrap:wrap;gap:16px}canvas{display:block;width:380px}</style>
+<script>
+// The pin, photo, pilot, title and stamp are runtime layers.
+// A master is 760x432. Its public window is the lower 760x190. The last
+// 190 rows store the fitted card window and its paper surround.
+const W=760,H=432,slot=440
+function download(tile,key){
+ const a=document.createElement('a')
+ a.download=key+'.png';a.href=tile.toDataURL();a.appendChild(tile)
+ return a
+}
+// New artwork is drawn tall from the start. This is the normal path. The
+// legacy layout definitions below are only for the original narrow designs.
+async function packNew(){
+ const scene=document.querySelector('#scene').files[0],rim=document.querySelector('#rim').files[0]
+ if(!scene||!rim)throw Error('Select both PNGs.')
+ const key=scene.name.replace(/\.png$/i,'')
+ if(!/^[a-z]+$/.test(key))throw Error('Use the lowercase card key as the scene filename.')
+ const [art,border]=await Promise.all([createImageBitmap(scene),createImageBitmap(rim)])
+ if(art.width<W||art.width*H!==art.height*W||border.width<W||border.width!==border.height*4)
+   throw Error('Use 760 x 432 for the scene and 760 x 190 for the frame, or exact multiples.')
+ const t=canvas(W,slot+190)
+ t.drawImage(files.paperEdge,0,0,1024,582,0,0,W,H)
+ t.globalCompositeOperation='source-in'
+ t.drawImage(art,0,0,W,H)
+ t.globalCompositeOperation='source-over'
+ // Map the bottom of the same scene into the frame opening without stretching it.
+ // A small overlap behind the frame prevents a seam on downsampling.
+ const edge=canvas(W,190)
+ edge.drawImage(border,0,0,W,190)
+ if(edge.getImageData(380,95,1,1).data[3]>5)throw Error('The frame center must be transparent.')
+ const height=684*H/W
+ t.save();t.beginPath();t.rect(38,slot+24,684,144);t.clip()
+ t.drawImage(art,38,slot+168-height,684,height)
+ t.restore();t.drawImage(edge.canvas,0,slot)
+ document.querySelector('#result').replaceChildren(download(t.canvas,key))
+ return key+'.png'
+}
+const build=document.querySelector('#pack')
+build.disabled=true
+build.onclick=async()=>{
+ const notice=document.querySelector('#status')
+ document.querySelector('#result').replaceChildren()
+ try{notice.textContent=await packNew()}catch(err){notice.textContent=err.message}
+}
+const themes={
+// source, outer sticker box, internal illustration, clean paper grain sample
+ graph:['Paper',[31,61,596,293],[60,94,533,228],[178,100,14,17]],
+ ruled:['Paper',[632,61,593,293],[666,96,526,229],[864,185,32,20]],
+ train:['Toybox',[12,10,1228,312],[69,66,1109,214],[483,94,118,112]],
+ blocks:['Toybox',[12,327,1228,305],[65,379,1117,204],[560,409,143,94]],
+ plush:['Toybox',[12,636,1228,295],[69,687,1101,193],[559,714,110,114]],
+ dino:['CardsAtlas',[15,15,706,190],[55,53,625,123],[388,68,67,64]],
+ rocket:['CardsAtlas',[728,15,706,190],[769,54,620,122],[1132,100,66,38]],
+ duck:['CardsAtlas',[15,212,706,178],[55,243,625,117],[344,265,91,41]],
+ race:['CardsAtlas',[728,212,706,178],[769,244,624,116],[1066,264,96,52]],
+ boat:['CardsAtlas',[15,396,706,180],[55,428,625,117],[402,451,87,51]],
+ planet:['CardsAtlas',[728,396,706,180],[768,429,622,116],[1074,444,67,40]],
+ bee:['CardsAtlas',[15,581,706,164],[56,611,624,106],[345,669,38,35]],
+ bloom:['CardsAtlas',[728,581,706,164],[768,611,622,106],[1019,668,54,38]],
+ ufo:['CardsAtlas',[15,750,706,161],[56,781,624,102],[447,797,45,24]],
+ lava:['CardsAtlas',[728,750,706,161],[768,782,623,100],[1099,793,57,33]],
+ arcade:['CardsAtlas',[15,917,706,158],[56,946,624,99],[383,956,80,51]],
+ plane:['CardsAtlas',[728,917,706,158],[768,946,622,99],[975,964,35,33]]
+}
+function canvas(w,h){
+ const e=document.createElement('canvas');e.width=w;e.height=h
+ const ctx=e.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingQuality='high';return ctx
+}
+const files={}
+let seed=433
+function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+function compose(key){
+ const [file,box,area,grain]=themes[key],img=files[file]
+ const [x,y,w,h]=area,b=canvas(W,H),[u,v,gw,gh]=grain
+ // Sample the median base colour of the stock. Use the full-resolution
+ // grain once across the sheet so small motifs never get tiled.
+ const sample=canvas(gw,gh)
+ sample.drawImage(img,u,v,gw,gh,0,0,gw,gh)
+ const colors=sample.getImageData(0,0,gw,gh).data
+ const tone=[0,1,2].map(c=>colors.filter((_,i)=>i%4===c).sort()[gw*gh>>1])
+ b.drawImage(files.paperEdge,98,100,W,H,0,0,W,H)
+ const paper=b.getImageData(0,0,W,H)
+ let mean=0
+ for(let i=1;i<paper.data.length;i+=4)mean+=paper.data[i]/(W*H)
+ for(let i=0;i<paper.data.length;i+=4){
+   const grain=(paper.data[i+1]-mean)*.65+(rnd()-.5)*8
+   for(let c=0;c<3;c++)paper.data[i+c]=tone[c]+grain
+ }
+ b.putImageData(paper,0,0)
+ function gradient(top,bottom,lo=0,hi=H){
+   const g=b.createLinearGradient(0,lo,0,hi);g.addColorStop(0,top);g.addColorStop(1,bottom)
+   b.fillStyle=g;b.fillRect(0,lo,W,hi-lo)
+ }
+ function path(d,fill,stroke,size){
+   const shape=new Path2D(d)
+   if(fill){b.fillStyle=fill;b.fill(shape)}
+   if(stroke){b.strokeStyle=stroke;b.lineWidth=size;b.stroke(shape)}
+ }
+ function at(px,py,scale,turn,fn){
+   b.save();b.translate(px,py);b.rotate(turn);b.scale(scale,scale);fn();b.restore()
+ }
+ function star(px,py,r,c){
+   at(px,py,r,.1,()=>path('M0 -1L.19 -.2 1 0 .2 .18 0 1 -.16 .21 -1 0 -.22 -.16Z',c))
+ }
+ function cloud(px,py,s,alpha=1){
+   at(px,py,s,0,()=>{
+     b.globalAlpha=alpha;b.shadowColor='#14304a80';b.shadowOffsetY=4;b.shadowBlur=5
+     const shape=new Path2D('M-51 6Q-53 -7 -38 -8Q-36 -20 -21 -17C-16 -36 11 -32 18 -18Q36 -23 39 -7Q56 -5 50 8Q41 17 28 13Q17 21 4 16Q-14 22 -25 14Q-41 20 -51 6Z')
+     b.fillStyle='white';b.fill(shape);b.shadowColor='transparent'
+     b.clip();b.drawImage(files.Paper,332,820,136,64,-68,-32,136,64)
+   })
+ }
+ // Continuous notebook rulings. One origin for the whole page, even at the short crop.
+ if(key==='graph'||key==='ruled'){
+   const grid=key==='graph',pitch=grid?41:54
+   b.fillStyle=grid?'#3281ca77':'#318ec597'
+   for(let i=11;i<H;i+=pitch)b.fillRect(0,i,W,grid?2:3)
+   if(grid){
+     for(let i=23;i<W;i+=pitch)b.fillRect(i,0,2,H)
+     b.shadowColor='#12427866';b.shadowBlur=7;b.shadowOffsetY=6
+     path('M0 0H82Q61 4 61 36Q58 63 23 60Q8 61 0 79Z','#fff4de')
+     b.shadowColor='transparent'
+   }else{
+     b.fillStyle='#f24662aa';b.fillRect(117,0,4,H)
+   }
+ }else{
+   if(key==='bee'){
+     const cell=56
+     for(let i=-1;i<8;i++)for(let j=-1;j<10;j++)at((j+(i%2)*.5)*Math.sqrt(3)*cell,16+1.5*cell*i,cell,Math.PI/2,()=>{
+       path('M1 0L.5 .866H-.5L-1 0 -.5 -.866H.5Z',null,'#fff382bb',.099)
+     })
+   }
+   if(key==='plane')gradient('#cc326c','#ff7b3e00',0,345)
+   else gradient('#ffffff24','#ffffff00')
+   if(key==='train'||key==='boat'||key==='blocks'||key==='bloom'){
+     cloud(704,63,.79,.95);cloud(297,110,.72);cloud(24,247,1.02)
+     cloud(361,243,.46,.84);cloud(730,217,.52)
+   }
+   if(['planet','rocket','ufo'].includes(key)){
+     for(let i=0;i<64;i++)star(12+rnd()*736,10+rnd()*300,2+rnd()*4,'#fff7d1b0')
+     for(const [a,c] of [[310,44],[689,184],[30,258],[344,246],[727,65]])star(a,c,14,'#ffdc37')
+   }
+   if(key==='race'){
+     for(let i=0;i<24;i++)for(let j=0;j<2;j++){
+       b.fillStyle=(i+j)%2?'#fff4d336':'#12102044';b.fillRect(i*32,j*30,32,30)
+     }
+     for(let i=0;i<3;i++)path('M8 '+(255+i*13)+'L760 '+(255+i*13),null,['#ed4238','#fbe2ca','#ed4238'][i],5)
+   }
+   if(key==='plush'){
+     path('M-7 229Q250 230 350 11',null,'#472557',4)
+     for(let i=1;i<16;i++){
+       const t=i/16,k=1-t
+       at(-7*k*k+500*k*t+350*t*t,229*k*k+460*k*t+11*t*t,1,-t*1.1,()=>path('M0 -12L4 12',null,'#f7abd8',6))
+     }
+
+   }
+   if(key==='dino'){
+     for(let i=0;i<6;i++)at(760-i*3,4+i*5,1,i*.29,()=>path('M0 0Q-158 -8 -165 37Q-105 60 0 0Z',i%2?'#237330':'#34892b'))
+   }
+   if(key==='arcade'){
+     for(let i=0;i<22;i++)for(let j=0;j<10;j++)if(rnd()<.15){
+       b.fillStyle='#62d8ff49';b.fillRect(i*35,29+j*31,31,30)
+     }
+   }
+   if(key==='lava'||key==='plane'||key==='duck'){
+     for(let i=0;i<14;i++)at(12+rnd()*725,30+rnd()*250,.6+rnd(),0,()=>{
+       if(key==='duck'){b.beginPath();b.arc(0,0,7,0,7);b.lineWidth=3;b.strokeStyle='#defbfb94';b.stroke()}
+       else star(0,0,6,key==='lava'?'#ff7d2f':'#fff2ba')
+     })
+   }
+   // Composite the illustrated foreground using its native aspect. Feather
+   // the clear sky only, retaining high-contrast details at the skyline.
+   const sh=Math.round(W*h/w),fg=canvas(W,sh)
+   fg.drawImage(img,x,y,w,h,0,0,W,sh)
+   const pixels=fg.getImageData(0,0,W,sh),base=b.getImageData(0,H-sh,W,sh)
+   const a=pixels.data,ref=base.data
+   for(let k=0;k<W*sh;k++){
+     const i=k*4,depth=(k/W|0)/sh
+     const d=Math.max(Math.abs(a[i]-ref[i]),Math.abs(a[i+1]-ref[i+1]),Math.abs(a[i+2]-ref[i+2]))
+     let mix=Math.min(1,depth/.45+Math.max(0,d-40)/82)
+     if(key==='bee')mix=0
+     if(key==='plane')mix=Math.min(1,depth/.65+Math.max(0,d-80)/100)
+     const px=x+(k%W)*w/W
+     const crest=(key==='plush'&&px<370)||(key==='duck'&&px<234)||(key==='dino'&&px<246)||
+       (key==='ufo'&&px<225)||(key==='bee'&&px<256)||(key==='bloom'&&px<978)||
+       (key==='rocket'&&px<968)||(key==='lava'&&px<982)||(key==='blocks'&&px<280)||
+       (key==='planet'&&px<931)||(key==='boat'&&px<245)||(key==='train'&&px<240)
+     if(!crest)mix*=Math.min(1,depth/.13+Math.max(0,d-118)/30)
+     else if(depth<.09 && d<115)mix*=depth/.09
+     if(depth<.055&&d<145)mix*=depth/.055
+     if(depth<.05 && (key==="plush"||key==="boat"||key==="blocks"||key==="train") && d<177)mix=0
+     if(key==='train'&&px>247&&px<333&&depth>.05)mix=1
+     if(key==='duck'&&depth<.055)mix=0
+     if(key==='plush'&&depth<.13&&px<370)mix=0
+     a[i+3]=Math.round(255*mix)
+   }
+   fg.putImageData(pixels,0,0)
+   b.drawImage(fg.canvas,0,H-sh)
+   // Artwork that breaks the ordinary rim needs its full upper silhouette.
+   function topPiece(cx,cy,rx,ry){
+     b.save()
+     b.translate(0,H-sh)
+     b.scale(W/w,sh/h);b.translate(-x,-y)
+     b.beginPath();b.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);b.clip()
+     b.drawImage(img,0,0);b.restore()
+   }
+   if(key==='bee'){
+     topPiece(119,685,41,34);topPiece(157,684,43,35)
+     topPiece(153,636,20,30);topPiece(129,645,33,24)
+     topPiece(186,626,4,16);topPiece(189,612,6,6);topPiece(216,627,19,11)
+     topPiece(195,675,47,44)
+   }
+   if(key==='arcade')topPiece(135,954,31,30)
+   if(key==='duck')topPiece(158,270,38,34)
+   if(key==='ufo')topPiece(165,813,51,37)
+   if(key==='rocket'){
+     topPiece(923,83,30,32)
+     const mx=(1329-x)*W/w,my=H-sh+(77-y)*sh/h
+     b.save();b.beginPath();b.rect(mx-58,my-59,116,32);b.clip()
+     b.beginPath();b.arc(mx,my,56,0,Math.PI*2);b.fillStyle='#ffdfa7';b.fill();b.restore()
+   }
+   if(key==='bloom')topPiece(849,627,26,23)
+   if(key==='plush'){
+     topPiece(135,720,55,49);topPiece(291,727,51,45);topPiece(197,773,106,78)
+   }
+   if(key==='boat'||key==='blocks'){
+     const ox=key==='boat'?150:218,oy=key==='boat'?408:368
+     b.save();b.translate(0,H-sh);b.scale(W/w,sh/h);b.translate(-x,-y)
+     path('M'+ox+' '+oy+' l44 4 -17 10 14 9 -41 0 Z','#ee3827')
+     path('M'+ox+' '+oy+' l0 33',null,'#eab124',6)
+     b.restore()
+   }
+ }
+ // Stack the full ID and its framed public window. Cut the outer ID edge
+ // at its final pixel density, with the original transparent paper silhouette.
+ const out=canvas(W,slot+190)
+ out.drawImage(files.paperEdge,0,0,1024,582,0,0,W,H)
+ out.globalCompositeOperation='source-in';out.drawImage(b.canvas,0,0)
+ out.globalCompositeOperation='source-over'
+ const [bx,by,bw,bh]=box
+ out.drawImage(img,bx,by,bw,bh,0,slot,W,190)
+ // The frame remains outside the inner window. Keep crossing details
+ // (bear ears, a flag, joystick) on the original paper rim.
+ const tx=(x-bx)*W/bw,ty=(y-by)*190/bh,tw=w*W/bw,th=h*190/bh
+ if(key==='graph'||key==='ruled'){
+   out.save()
+   out.beginPath();out.roundRect(tx-1,slot+ty-1,tw+2,th+2,13);out.clip()
+   out.drawImage(b.canvas,0,0,760,Math.round(th*760/tw),tx,slot+ty,tw,th)
+   out.restore()
+ }else{
+   // Register the wide crop to the original rim. Decorations that pierce
+   // the frame (flag, joystick, etc.) retain their paper outside this cut.
+   out.save()
+   out.beginPath()
+   out.roundRect(tx,slot+ty,tw,th,6)
+   out.clip()
+   const cropHeight=Math.round(W*h/w)
+   out.drawImage(b.canvas,0,H-cropHeight,W,cropHeight,tx,slot+ty,tw,th)
+   out.restore()
+ }
+ return out.canvas
+}
+Promise.all(['Paper','Toybox','CardsAtlas','paperEdge'].map(name=>new Promise((ok,fail)=>{
+ const img=new Image();files[name]=img;img.onload=ok;img.onerror=()=>fail(name)
+ img.src=name==='paperEdge'?'../../../assets/ui/shop/ready/tab-cream.png':name+'.png'
+}))).then(()=>{
+ build.disabled=false
+ for(const key of Object.keys(themes)){
+   const tile=compose(key)
+   document.body.appendChild(download(tile,key))
+ }
+}).catch(e=>document.body.textContent=String(e))
+</script>

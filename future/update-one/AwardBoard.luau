@@ -123,8 +123,8 @@ return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
             word(card,row.title,43,181,429,61,55,nil,earned and green or blue)
             word(card,row.task,40,247,435,51,42)
         end
-        if earned and not dev then
-            if not seen[row.id] then
+        if earned then
+            if not dev and not seen[row.id] then
                 if not career then word(card,"New!",332,68,132,63,48,nil,green) end
                 seen[row.id]=true
             end
@@ -137,7 +137,7 @@ return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
         end
     end
     local title=goals.title(awards.wear)
-    local footer=if dev then "Switch to the level account to wear titles."
+    local footer=if dev then "All titles available on this test account."
         elseif group>=7 then "Meet both goals in matches with opponents. Cosmetic art comes later."
         elseif career then "Match goals need opponents. Earn titles now. Decorations come later."
         elseif title~="" then "Wearing  "..title.."   /   Shown under your pilot name"

@@ -100,7 +100,7 @@ return function(gui,home,chests)
         chests(id or (data.stock.golden_star>0 and "golden_star" or "paper"))
     end
     local function blocked()
-        if player:GetAttribute("DevAll") then return "Switch to the level account first." end
+        if player:GetAttribute("DevAll") and mode~="titles" then return "Switch to the level account first." end
         if player:GetAttribute("InMatch") then return "Return to the main menu first." end
     end
     local function nav(id,title,tint,x,y,w,h,callback)

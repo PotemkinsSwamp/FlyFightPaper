@@ -4,7 +4,7 @@
 
 Find Achievements under My profile in the [combined FlightTest](README.md). Starter titles covers the first twelve goals. Career goals adds another twelve under Desk, Hangar, Trails and Skins. The counter shows all earned titles. Green tabs have new rewards. Opening the board jumps to the first unseen group.
 
-Earn a title automatically, then choose Wear title. It appears under the pilot name on the plane. A new choice replaces the previous one. Remove title clears the display only. No combat, Paper or XP bonus. All titles and counts survive a Prestige. Stopping Play clears the temporary profile. Everything mode is for equipment previews. Use the level account here.
+Earn a title automatically, then choose Wear title. It appears under the pilot name on the plane. A new choice replaces the previous one. Remove title clears the display only. No combat, Paper or XP bonus. All titles and counts survive a Prestige. Stopping Play clears the temporary profile. [Everything unlocked](README.md#pilot-album) grants test ownership without manufacturing achievement counts.
 
 ## Album goals
 

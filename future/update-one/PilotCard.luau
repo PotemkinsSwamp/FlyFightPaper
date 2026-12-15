@@ -24,7 +24,8 @@ end
 function Card.sprite(parent,id,style,x,y,w,h,angle)
     local pic=Card.image(parent,id,Card.path..style.file..".png",x,y,w,h,angle)
     -- Local Studio content is scaled to a 1024-pixel long edge.
-    local ratio=1024/((style.file=="Toybox" or style.file=="Paper") and 1254 or 1448)
+    local ratio=if style.file:sub(1,6)=="World_" then 1
+        else 1024/((style.file=="Toybox" or style.file=="Paper") and 1254 or 1448)
     pic.ImageRectOffset=Vector2.new(style.x,style.y)*ratio
     pic.ImageRectSize=Vector2.new(style.w,style.h)*ratio
     return pic
@@ -65,42 +66,17 @@ function Card.pilot(id,display,level,prestige)
         prestige=prestige or (player and player:GetAttribute("Prestige")) or 0,
         title=player and Awards.title(player:GetAttribute("FlightTitle")) or ""}
 end
--- The ID keeps its existing cutout lettering, headshot, pin and badge.
--- Crop inside each banner's outer border. Leave its illustrated left end
--- and the baseline (rails, waves, road, etc.) intact at their own aspect.
--- Insets are relative to the original catalogue sprite.
-local scenes={
-    graph={50,24,490,238,"B5E6FF",18}, ruled={38,20,519,248,"ACFBD3",70},
-    train={57,47,1115,222,"1AC8FF",111}, blocks={57,47,1115,214,"40D3FF",106},
-    plush={55,40,1116,214,"BD8DE7",110},
-    dino={35,31,636,131,"FFD63C",124},rocket={36,32,633,121,"2847B0",117},
-    duck={34,31,638,121,"27C2FF",113},race={33,30,638,119,"585466",137},
-    boat={35,28,636,118,"17D2D2",116},planet={31,26,640,123,"772ACB",121},
-    bee={34,30,640,113,"FFCA49",106},bloom={32,25,640,117,"75D9FF",118},
-    ufo={36,25,634,110,"33477D",116},lava={35,24,637,116,"5D4565",113},
-    arcade={28,24,647,112,"338EFF",109},plane={32,25,638,110,"FF996D",107},
-}
+-- Each theme has one sheet. Its top is the complete 380 x 216 ID at 2x.
+-- The smaller framed window in the same sheet is used on all public cards.
+-- Only the left artwork safe area depends on the theme.
 function Card.header(parent,choice,title,cutout)
     local a,b=Collection.indices(choice)
     local theme=Collection.cards[a or 1]
     local stamp=Collection.stamps[b]
-    local crop=scenes[theme.key]
     local band=Card.frame(parent,"CardScene",0,0,380,216)
-    -- Crop the natural top of the neutral paper. Tinting the blue ID
-    -- itself makes warm scenes like Dino Dash turn olive.
-    local sky=Card.image(band,"Sky",Card.path.."tab-cream.png",-1,0,382,216)
-    sky.ImageRectSize=Vector2.new(1024,579)
-    sky.ImageColor3=Color3.fromHex(crop[5])
-    local picture={file=theme.file,x=theme.x+crop[1],y=theme.y+crop[2],w=crop[3],h=crop[4]}
-    local h=370*picture.h/picture.w
-    local scene=Card.sprite(band,"Scenery",picture,5,216-h,370,h)
-    local fade=Instance.new("UIGradient")
-    fade.Rotation=90
-    fade.Transparency=NumberSequence.new({
-        NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(a and a>2 and .16 or .69,0),
-        NumberSequenceKeypoint.new(1,0)})
-    fade.Parent=scene
-    local x=crop[6]+6
+    local scene=Card.image(band,"Scenery",Card.path..theme.file..".png",0,0,380,216)
+    scene.ImageRectSize=Vector2.new(760,432)
+    local x=theme.titleInset+6
     local right=stamp and 295 or 366
     local space=right-x
     if title~="" then

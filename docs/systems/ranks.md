@@ -2,7 +2,7 @@
 
 ## Update 1 vault
 
-The [pilot album](../decisions/2026-12-13-pilot-album.md) puts the earned rank on a custom card in the combined local FlightTests. It leaves the pilot's level, Prestige and title ownership alone. The [Studio check](../playtests/2026-12-13-pilot-album.md) covers the local scope.
+The [pilot album](../decisions/2026-12-13-pilot-album.md) puts the earned rank on a custom card in the combined local FlightTests. Changing the design leaves progression alone. For every new card follow the [full-height artwork checklist](../../future/update-one/album/CARD-CHECKLIST.md). See the [Studio checks](../playtests/2026-12-15-card-sheets.md) for account isolation.
 
 ## What the player sees
 A small cut-paper badge before every pilot's name, wherever a name shows (Alan 2026-11-30: "the ranks need to be
@@ -52,11 +52,11 @@ then (the badges elsewhere are unaffected). Alan's first look (2026-11-30, [play
 | `future/update-one/PilotCollection.luau` | Starter, achievement and pass ownership, source rectangles, trial selection validation and page boundaries. |
 | `future/update-one/ProfileView.luau` | The [FlightTest flight log](../../future/update-one/README.md#flight-log) compares Season and Lifetime alongside the pilot card. |
 | `future/update-one/PassTitles.luau` | Permanent title lookup and title art for the pass, cards and aircraft. Serve the album folder locally and open the [sheet builder](../../future/update-one/album/Milestones.html) to pack the five PNGs in its titles folder into [trial art](../../future/update-one/album/Milestones.png). Refresh Studio with album_cache.ps1. |
-| `future/update-one/PilotCard.luau` | Compose rank, name, optional title, backing and stamp. The [integrated ID](../../future/update-one/README.md#pilot-album) uses the card's own illustration and a tinted paper header. |
+| `future/update-one/PilotCard.luau` | Compose rank, name, optional title, backing and stamp. The [integrated ID](../../future/update-one/README.md#pilot-album) and public card sample different regions of the same sheet. |
 | `future/update-one/PilotAlbum.luau` | Profile entry, browsing, preview, remove and equip for cards, stamps and titles on the temporary account. |
 | `future/update-one/FlightProgress.luau` and `future/update-one/FlightEconomy.luau` | Supply the actual owned titles and check requests before the existing server equip operation. |
 | `future/update-one/PilotScenes.luau` | Render the selected aircraft and the player avatar in the two interactive WorldModels. |
-| `future/update-one/flight_album.py` and `future/update-one/album_cache.ps1` | Local place integration and Studio texture cache. |
+| `future/update-one/flight_album.py` and `future/update-one/album_cache.ps1` | Validate the catalogue and both views from the [sheet packer](../../future/update-one/album/CardSheets.html) before local place integration or texture installation. |
 | `future/update-one/AlbumRoutes.luau` | Server flight path checks for the pond, vent discoveries and hanging planets in the two local maps. |
 | `future/update-one/AlbumChecks.luau` | Server checks on disposable memory records, excluded from the export. |
 
