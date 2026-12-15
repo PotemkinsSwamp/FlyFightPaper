@@ -9,6 +9,22 @@ Nothing here is filmed. The rules these follow: the `clip-craft` skill and the [
 **Times** are seconds in the finished clip. **Beat** is the music's count from the clip's start (one beat = 0.39 s).
 **NEW** = never filmed before, so it gets a 10-minute rough draft for your yes before the full take.
 
+## Music (candidates found 2026-12-15, nothing downloaded; Alan picks by ear)
+**Every time and beat below was written to "Volatile Reaction", which Team fight already uses, so they are
+provisional.** Once a clip has its song, its script is re-timed to that song before anything is filmed. The story,
+the order and the endings stay; the seconds move, and a moment moves if the song's big hit is somewhere else.
+
+| Clip | First choice | Second choice |
+|---|---|---|
+| Outnumbered | [Closing in](https://mikaelhellman.com/tracks/closing-in/), Mikael Hellman, 152 beats a minute, 1:05 | [Simulacra](https://www.scottbuckley.com.au/library/simulacra/), Scott Buckley, speed not listed |
+| Street Race | [Hard Sell Hotel](https://www.silvermansound.com/free-music/hard-sell-hotel), Shane Ivers, 155, 3:23 | [Yeah](https://www.free-stock-music.com/shane-ivers-yeah.html), Shane Ivers, 185, 1:21 |
+| Reversal | [Mint Condition](https://www.free-stock-music.com/alexander-nakarada-mint-condition.html), Alexander Nakarada, 150, 3:17 | [Smash It](https://www.silvermansound.com/free-music/smash-it), Shane Ivers, 175, 2:01 |
+| The Long Shot | [Cheese Greater](https://www.silvermansound.com/free-music/cheese-greater), Shane Ivers, 144, 2:41 | [Action and Adventure](https://www.silvermansound.com/free-music/action-and-adventure), Shane Ivers, 138, 2:44 |
+
+All are CC BY 4.0 by their own pages: free, commercial use allowed, credit line needed wherever the clip is posted.
+Chosen from the pages' descriptions, not by ear. Only "Closing in" says it was checked against YouTube's copyright
+system. Scott Buckley claims a video that leaves out his credit.
+
 ## What is the same in all four
 - One camera that never cuts in plain sight. It glides, whips or rides a shot.
 - Kills land on the music's beats; flying between them is sped up; each hit gets a short freeze and shake sized to it.
@@ -26,9 +42,7 @@ Nothing here is filmed. The rules these follow: the `clip-craft` skill and the [
 3. **The 45-second clip is filmed as three takes** joined where you cannot see it (inside the chalk cloud's white
    skin, and inside a fast tilt up to the ceiling). One take that long does not fit the recorder cleanly. Say no and
    I plan it as one.
-4. **Music.** The 45-second clip uses the last 45 seconds of "Volatile Reaction" uncut, which fits it exactly. The
-   three shorts would use other stretches of the same song unless you say yes to downloading three or four more free
-   tracks (same source, credit line needed, no money).
+4. **Music.** One song per clip, never the same one twice (Alan, 2026-12-15): pick from the table below.
 5. **Studio time.** Rough drafts need Play in First Fold (never saved). I only run them when you say the PC is free.
 
 ---

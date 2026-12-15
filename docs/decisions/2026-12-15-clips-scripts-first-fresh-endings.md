@@ -14,6 +14,9 @@ His words:
   make the rough draft, there's less iterations."
 - The editing research becomes a skill: `.claude/skills/clip-craft/`.
 
+- On the music, after liking the Outnumbered script: "I don't want to reuse the same music for every clip"; "fast-paced
+  action music that's exciting ... that fits with this". So: one song per clip, picked before the script is timed.
+
 **What it changes:** the old one-kill shorts are not edited, they are re-scripted and refilmed. No filming starts
 before he has edited the script. Scripts: [clip scripts](../plan/CLIP-SCRIPTS.md).
 

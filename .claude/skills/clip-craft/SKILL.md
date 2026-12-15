@@ -26,6 +26,8 @@ Never skip to a later step because an earlier clip passed it: a new clip is new.
 
 ## 2. What a script must contain
 - One sentence a stranger could repeat (the concept). If it needs two, it is two clips.
+- **Its own song, picked by Alan before any time is written** (2026-12-15: never the same song for two clips). Give
+  links with license, speed and length; download only on his go.
 - The song stretch and its beat grid first; then every event with its beat and second. The song leads (research:
   "The song leads").
 - For every beat: where we are in the room, what each plane does, where the camera is and how far, how big the
