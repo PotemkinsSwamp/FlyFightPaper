@@ -227,7 +227,21 @@ desks), with two more pairs crossing its nose, one chasing the other with its gu
 - No head-on runs of one group through another.
 - A plane that belongs to one part of a short only can leave: `leave` (stage seconds) on the actor; the film takes it
   away there. A plane that joins later waits from the start, crawling out of the picture (skins need the lead-in).
-- A tall picture is `fov` degrees across (the camera lies on its side): half its width at d studs is tan(fov/2) x d.
+- A tall picture is `fov` degrees from top to bottom (the Director narrows the lens for a camera on its side), so it
+  is narrow: half its width at d studs is tan(fov/2) x 9/16 x d, about 18 degrees each side at `fov` 62. Planes that
+  must share a tall picture are stacked in height, not spread sideways. The dry run's numbers are right (100 = edge).
+- A camera never glides from behind a plane to in front of it in a straight line (it passes through the plane): go
+  round the side with a `path`. Through a half-circle turn, a camera that stays behind the plane whips the whole room
+  round, and one that stops where it was leaves the plane tiny: put a still camera (`pos`) at the middle of the
+  turn, a little above, and the plane goes round it close, top side to it; then glide back onto the tail.
+- `look = { pos = point }` aims a still camera at a fixed point in the room (the kid at the desk).
+- A plane is only big near the camera. For a still camera on the kid at the desk the planes come past the camera
+  close (25-30 studs) and along its line of sight, then pull up in front of him; a plane that loops straight back
+  comes down the next one's lane, so the first one climbs away to the side.
+- The live match keeps running behind a film: after a few minutes of Play its scraps and trails drift into the
+  picture. Film soon after starting Play; if a sheet shows stray scraps, restart Play and film again.
+- Team rush (`shorts/teamrush.py`) is the worked example of all of this: six planes, lanes of their own, the camera
+  at the middle of a half-circle turn, one circle round the plane for a kill behind it, one cut to the kid.
 
 ### Tall and landscape (Alan, 2026-12-14: Roblox shows videos in landscape)
 Every short is cut both ways: tall (1080x1920, phones) and landscape (1920x1080). Same flying, same sound recording,

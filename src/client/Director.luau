@@ -190,7 +190,8 @@ local function framing(shot, v, t)
 	end
 	local l = v.look or {}
 	local lp, ll = subject(l.on or v.on or shot.on, t, shot.lag or 0.25)
-	local target = (lp or pos) + (ll or look) * (l.ahead or 0) + (l.off or Vector3.zero)
+	-- (look.pos: a fixed point in the room, for a still camera on something that is not a plane)
+	local target = l.pos or ((lp or pos) + (ll or look) * (l.ahead or 0) + (l.off or Vector3.zero))
 	if l.with then
 		local wp = subject(l.with, t, shot.lag or 0.25)
 		if wp then target = target:Lerp(wp, l.mix or 0.5) end
