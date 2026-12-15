@@ -2432,3 +2432,9 @@ Back to [HOME](../HOME.md)
   (`D:\FlyFightSteam\tools\run_tests.py`). Before release: find out whether players' Windows would stop our game, and what signing costs.
 - **Luau swaps in its own `typeof`** even through a local copy (`local typeof = typeof`), and it calls a position "vector". On the port every
   `typeof(x) == "Vector3"` was false until the rule tests ran there. Run the real tests on a new engine on day one.
+- **Roblox mixes see-through things in screen numbers, not in light** (measured in Studio, 2026-12-15), and a lamp lights nothing more than it
+  does at four studs. An engine that mixes in light (Unity by default) makes curtains, smoke and spotlight beams look wrong until it copies this.
+- **A group that moves every frame drifts by rounding** (2026-12-15): on the port, planes held in a hand vanished after a minute because each move
+  built on the last one's rounding. Put the lead part exactly on its target and straighten its turn every time.
+- **How Roblox draws a mesh part with its own picture** (measured in Studio, 2026-12-15): the part's colour is not shown and Neon does not glow;
+  clear areas of the picture, and how see-through each point is, count only when the part itself is a little see-through (0.02 is enough).
