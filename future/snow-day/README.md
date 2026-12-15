@@ -8,6 +8,10 @@ Open FlightTest/SnowDay-FlightTest.rbxlx in Studio and enter Play. The original 
 
 The [denser ground pass](../../docs/playtests/2026-12-14-snow-surfaces.md#fresh-snowfall) fits continuous banks around the walks and extends to the nearby trees and benches.
 
+## Pond giant
+
+The [measurement chart](snowman.html) and [Play inspection](../../docs/playtests/2026-12-14-pond-giant.md) cover the first size trial. snowman.py runs from build.py after the snow survey. It groups native parts under Arena/PondGiant and moves only the two pond boats in the local copy. It uses Roblox's built-in sphere mesh for oval forms. Separate arm and mitten groups are available for later movement. The parts do not collide, trigger touches or respond to queries.
+
 ## Tape roll clearance
 
 The isolated trial applies tape_roll.py to the loaded classroom during assembly. The four painted topper meshes stay unchanged visually. Separate invisible walls in Arena follow the oval opening and its flared ends. The boost, detection volume and overhead ice use the same center. Recheck the source dimensions before reusing this correction on another classroom revision. The source classroom and main game still need their own checks.
@@ -32,7 +36,7 @@ The approved [portable heater](Heater.png) is in SnowDay-FlightTest. See the [me
 
 Powder.luau adds loose snow on contact. SnowStudy.luau passes it the rendered mesh and transform for each drift, including shared props and train cars. A small spatial index narrows the search before testing the nose, belly and wings against actual snow triangles. The impact burst and wake are local effects. There is no added collision, friction or permanent track. Run Powder.spec.luau on the client to test the geometry.
 
-Use current Classroom City as the physical layout. The FlightTest references in the gallery came from the local classroom copy. The generated images change some shapes, lettering, distances and object counts. Keep existing signs, the original train, planes, roofs, supported rails, hangars and landmarks when building. Preserve navigable widths. Keep mobile supports anchored. Alan wants a [giant pond snowman](index.html#giant) made from larger school objects. The original cup and pencil studies are for comparison only. The suggested 180-stud height and pond position need a fit check after design selection. Use the measured rug locations in Frost.luau. Show clear routes through the snow and one or two changed approaches with banks, never invisible collision.
+Use current Classroom City as the physical layout. The FlightTest references in the gallery came from the local classroom copy. The generated images change some shapes, lettering, distances and object counts. Keep existing signs, the original train, planes, roofs, supported rails, hangars and landmarks when building. Preserve navigable widths. Keep mobile supports anchored. Alan chose [the bucket and mittens](../../docs/decisions/2026-12-14-pond-giant.md). The original smaller studies are for comparison only. Use the measured rug locations in Frost.luau. Show clear routes through the snow and one or two changed approaches with banks, never invisible collision.
 
 The heater's orange glow against blue snow draws attention (design C2 and L11). The grille, bare rug and wet reflections carry the cue when color is lost (C7). The thinner ice edges blend into roof snow at a distance. Reserve saturated cyan tips, a broad darkening crack, chips and positional sound for pieces that can drop. No need to outline every roof.
 

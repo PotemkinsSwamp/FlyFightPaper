@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-14 Snow Day pond giant](2026-12-14-pond-giant.md)
 - [2026-12-14 Tape roll clearance in Snow Day](2026-12-14-tape-roll.md)
 - [2026-12-14 Snow Day powder and stronger storms](2026-12-14-snow-powder.md)
 - [2026-12-14 Snow Day blizzard cycle](2026-12-14-snow-blizzard.md)

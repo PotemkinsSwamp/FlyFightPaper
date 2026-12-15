@@ -1,6 +1,7 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked (2026-12-14)
+- The [pond giant](../docs/playtests/2026-12-14-pond-giant.md) is ready for a size check in SnowDay-FlightTest. Fly past the frozen ducks and compare his height to the monorail. He is stationary and passable.
 - [Tape roll clearance](../docs/playtests/2026-12-14-tape-roll.md) is corrected in Snow Day only. Verify the rebuilt tower separately before moving the fix to other maps.
 - [Snow Day](../future/snow-day/README.md) has [four storms and snow spray](../docs/playtests/2026-12-14-snow-powder.md), breakable ice, frostbite and a [heater map](../future/snow-day/heater-map.html). Transitions and Update 1 inclusion remain open.
 - The [winners camera](../docs/playtests/2026-12-14-lab-lanes.md#camera-motion) centers first place and follows Magician. The taller stress test kept all three visible.
