@@ -12,7 +12,9 @@ Picked to build on 2026-11-29 ("we definitely need the comeback reminders as wel
    nothing open, Roblox's own box asks whether to turn on notifications for the game. Its words are Roblox's and can't
    be changed. Roblox shows it at most once every 30 days, never to players under 13 or to players who already said
    yes. Saying no changes nothing in the game (Roblox's rule).
-2. **About 24 hours after they last joined:** if they haven't come back, a note in their Roblox app and on their phone,
+2. **About 24 hours after they last joined:** if they haven't come back, a note in their Roblox app's notification list
+   (the bell; whether it also pops up on the phone's own screen is not in Roblox's docs: checked 2026-12-15, the first
+   real one will show; text only, the game's name as its title, a Join button, no design of ours),
    with the Gift Calendar's real next day: "Your day 2 gift is waiting: 125 Paper. Join to open it!" On a chest day:
    "Your day 7 gift is waiting: a Paper chest. Join to open it!" (The gift opens on joining.) Tapping Join opens the
    game.
