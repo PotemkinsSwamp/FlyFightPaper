@@ -2490,3 +2490,8 @@ Back to [HOME](../HOME.md)
   the player is in a match and prints the light's name with the pictures.
 - **One surface per material beats one picture per object** (2026-12-15): the town's 8,000 pieces use eight named materials. A close-up picture for each material, laid on by size in studs, plus block edges rounded in the
   shading, made the whole town look real in an evening, without touching a model. Flat, evenly lit "texture photographs" from Codex work for this after the large light and dark patches are taken out (`make_surfaces.py`).
+- **No long `_comment` in `config/looks.json`** (2026-12-15): `LooksRules` refuses any text over 512 characters, so a long note stopped everything that reads looks (26 tests and the menus). Explain the rule in `LooksRules` and the decision page.
+- **`HangarService:message()` also sends the fresh profile** (2026-12-15): I removed a chest's "X is yours!" line and every chest then waited up to 1.4 s for the routine update. A reply that loses its words still needs `self.onAnswer(player)`.
+- **`UISizeConstraint` counts in drawn units, before the sheet's `UIScale`** (2026-12-15): a cap taken from `AbsoluteSize` made a phone's tap area 14 points tall instead of 39. Use `Size.Y.Offset`.
+- **On a simulated phone, ask the game where a button is** (2026-12-15): `user_mouse_input` takes `AbsolutePosition`, which is not the capture's pixels divided by its scale (there is an offset too). Print the button's `AbsolutePosition` and tap that; a missed tap looks like a broken button.
+- **Testing a save partway through** (2026-12-15): push a temporary `ProfileSchema` with the wanted starting values into Studio only, play, then push the repo's file back and search Studio for the marker before leaving.

@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-15 Chests: "8 more" reads as a promise, the climb was fast, Done went to the wrong page; "looks good on phone"](2026-12-15-chests-designed-live.md)
 - [2026-12-15 The aim guide is great on FIRE, not on 2; the first launch stutters with no throw](2026-12-15-aim-switch-and-first-launch.md)
 - [2026-12-14 Phone aim guide works with a thumb down; crayon hard to land; a plane dives into its desk at launch](2026-12-14-aim-guide-needs-thumb-desk-dive.md)
 - [2026-12-14 Phone aim guide "good enough now"; two weapons break it; no phone standings or hangar Paper; stuck plane](2026-12-14-phone-aim-guide-good-and-mobile-gaps.md)
