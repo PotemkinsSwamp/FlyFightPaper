@@ -1,4 +1,4 @@
-# Clip scripts (draft 1, 2026-12-15, waiting for Alan's edits)
+# Clip scripts (draft 2, 2026-12-15, waiting for Alan's edits)
 
 Alan, 2026-12-15 ([decision](../decisions/2026-12-15-clips-scripts-first-fresh-endings.md)): a 45-second clip with
 a concept worth 45 seconds, the short clips re-scripted and refilmed, nothing below the Team fight edit, a fresh
@@ -6,23 +6,20 @@ ending every time, and the scripts first, "detailed ... so I can really see ever
 Nothing here is filmed. The rules these follow: the `clip-craft` skill and the [Director page](../systems/director.md).
 
 **How to edit:** every moment has a code (O7, S3 ...). Say the code and what to change.
-**Times** are seconds in the finished clip. **Beat** is the music's count from the clip's start (one beat = 0.39 s).
+**Times** are seconds in the finished clip. **Beat** is the music's count from the clip's start (one beat is 0.40 s in
+Outnumbered, 0.32 s in Street Race).
 **NEW** = never filmed before, so it gets a 10-minute rough draft for your yes before the full take.
 
-## Music (candidates found 2026-12-15, nothing downloaded; Alan picks by ear)
-**Every time and beat below was written to "Volatile Reaction", which Team fight already uses, so they are
-provisional.** Once a clip has its song, its script is re-timed to that song before anything is filmed. The story,
-the order and the endings stay; the seconds move, and a moment moves if the song's big hit is somewhere else.
-
-| Clip | First choice | Second choice |
+## Music (one song per clip; Alan picks by ear)
+| Clip | Song | State |
 |---|---|---|
-| Outnumbered | [Closing in](https://mikaelhellman.com/tracks/closing-in/), Mikael Hellman, 152 beats a minute, 1:05 | [Simulacra](https://www.scottbuckley.com.au/library/simulacra/), Scott Buckley, speed not listed |
-| Street Race | [Hard Sell Hotel](https://www.silvermansound.com/free-music/hard-sell-hotel), Shane Ivers, 155, 3:23 | [Yeah](https://www.free-stock-music.com/shane-ivers-yeah.html), Shane Ivers, 185, 1:21 |
-| Reversal | [Mint Condition](https://www.free-stock-music.com/alexander-nakarada-mint-condition.html), Alexander Nakarada, 150, 3:17 | [Smash It](https://www.silvermansound.com/free-music/smash-it), Shane Ivers, 175, 2:01 |
-| The Long Shot | [Cheese Greater](https://www.silvermansound.com/free-music/cheese-greater), Shane Ivers, 144, 2:41 | [Action and Adventure](https://www.silvermansound.com/free-music/action-and-adventure), Shane Ivers, 138, 2:44 |
+| Outnumbered | [Closing in](https://mikaelhellman.com/tracks/closing-in/), Mikael Hellman | Picked, measured (150 beats a minute), script timed to it |
+| Street Race | [Yeah](https://www.silvermansound.com/free-music/yeah), Shane Ivers | Picked, measured (185 beats a minute), script timed to it |
+| Reversal | [Mint Condition](https://www.free-stock-music.com/alexander-nakarada-mint-condition.html), Alexander Nakarada, or [Smash It](https://www.silvermansound.com/free-music/smash-it), Shane Ivers | **Open.** Its times below are still the old song's: provisional |
+| The Long Shot | [Cheese Greater](https://www.silvermansound.com/free-music/cheese-greater) or [Action and Adventure](https://www.silvermansound.com/free-music/action-and-adventure), both Shane Ivers | **Open.** Its times below are still the old song's: provisional |
 
 All are CC BY 4.0 by their own pages: free, commercial use allowed, credit line needed wherever the clip is posted.
-Chosen from the pages' descriptions, not by ear. Only "Closing in" says it was checked against YouTube's copyright
+The open ones are chosen from their pages' descriptions, not by ear. Only "Closing in" says it was checked against YouTube's copyright
 system. Scott Buckley claims a video that leaves out his credit.
 
 ## What is the same in all four
@@ -42,19 +39,19 @@ system. Scott Buckley claims a video that leaves out his credit.
 3. **The 45-second clip is filmed as three takes** joined where you cannot see it (inside the chalk cloud's white
    skin, and inside a fast tilt up to the ceiling). One take that long does not fit the recorder cleanly. Say no and
    I plan it as one.
-4. **Music.** One song per clip, never the same one twice (Alan, 2026-12-15): pick from the table below.
+4. **Music** for Reversal and The Long Shot, from the table below.
 5. **Studio time.** Rough drafts need Play in First Fold (never saved). I only run them when you say the PC is free.
 
 ---
 
-# 1. OUTNUMBERED (45 seconds)
+# 1. OUTNUMBERED (47 seconds)
 
 **In one sentence:** four planes hunt one; it loses them in a cloud of chalk, comes out above them, and takes them
 apart one at a time, each in a different way.
 
-**Why it is worth 45 seconds:** it has three parts that feel different, and the music has the same three parts:
-hunted (quiet, tense), the escape (rising), payback (loud). The viewer's question changes each time: will it get
-away, where did it go, can it get all four.
+**Why it holds that long:** it has four parts that feel different, and the song has the same four: hunted (low and
+tense), the escape (rising), payback (loud), the boss (the song drops back, then climbs to its loudest). The viewer's
+question changes each time: will it get away, where did it go, can it get all of them, who is that up there.
 
 **Cast**
 | Plane | Skin | Carries | Part |
@@ -70,10 +67,12 @@ the chalk eraser, the monorail avenue and its train, the hero's own desk, the ha
 ceiling, the chalkboard that reads FOLD / FLY / FIGHT. The exact streets are picked when I probe for clear lanes;
 the landmarks are fixed.
 
-**Music:** 0 to 9.3 s a low pulse; 9.3 to 17.0 s rising; 17.0 s the drop (the full beat crashes in); loud to the
-song's last hit at 44.1 s; the last note rings to about 45.5 s.
+**Music, "Closing in":** 0 to 12.8 s a low pulse; 12.8 to 16.0 s rising; 16.0 s the full beat crashes in; loud to
+27.2 s; then the song itself drops back to a low pulse and climbs again (nobody turns it down); loudest from 41.6 s;
+the last hit at 44.8 s, a big held note that rings to about 47 s. The song is shortened once, by 6.4 s, at 19.2 s,
+under the second kill; the notes either side of the join match closely.
 
-## Part 1: hunted (0.0 to 9.3 s, the low pulse)
+## Part 1: hunted (0.0 to 9.6 s, the low pulse)
 
 **O1 · 0.0 s · beat 0 · NEW (shaped skin)**
 Picture: no fade in. The Dragon fills the middle third of the picture, flying at us and a little to the left, seen
@@ -95,159 +94,162 @@ and high right, the Shark 70 back and low. Far behind and high, small and dark a
 UFO. It does nothing yet. The Shark's rubber bands keep coming: a tan dotted line bending under the Dragon.
 Camera: the slide takes one second and ends 50 studs out. It stays on the Dragon's left for the whole part.
 
-**O4 · 1.5 to 3.1 s · beats 4 to 8** (flying sped up 1.8 times)
+**O4 · 1.6 to 3.2 s · beats 4 to 8** (flying sped up 1.8 times)
 Picture: the Dragon snakes left, right, left down a street between book-stack towers. Fire passes on alternate
 sides: staples on beat 4, bands from beat 5, staples on beat 6 and 8. The hunters weave on their own, never one
 behind the other.
 
-**O5 · 3.1 to 3.9 s · beats 8 to 10 · NEW (crayon)**
+**O5 · 3.2 to 4.0 s · beats 8 to 10 · NEW (crayon)**
 Picture: the Hot Rod swings out of a side street ahead on the right, 50 studs in front of the Dragon, crossing.
 It fires: one fat red crayon, tumbling, slow enough to watch, dropping as it comes. The Dragon breaks right and
 down. On beat 10 the crayon passes over its back, through the top of the picture, and stops dead against a
 book-stack wall behind.
 Sound: the crayon's launch thump. Real speed. No effect: a miss gets none.
 
-**O6 · 3.9 to 6.2 s · beats 10 to 16**
+**O6 · 4.0 to 6.4 s · beats 10 to 16**
 Picture: the Dragon dives to street height and goes under a ruler bridge. The bridge sweeps over the lens. The
 Shark follows under, the Stealth goes over the top, the Hot Rod swings in far behind on the left.
 Camera: low, behind and left of the Dragon, 50 studs, looking a little up, so the bridge and the hunters are
 against the ceiling, not lost in the town's colours.
 
-**O7 · 6.2 to 7.0 s · beats 16 to 18 · NEW (guided eraser)**
+**O7 · 6.4 to 7.2 s · beats 16 to 18 · NEW (guided eraser)**
 Picture: a pink eraser drops into the top of the picture from where the UFO is. It is plainly faster than the
 planes (200 studs a second against 110) and it curves. On beat 18 it passes between the two hunters, after
 the Dragon.
 Sound: the eraser's launch.
 
-**O8 · 7.7 to 9.3 s · beats 20 to 24**
+**O8 · 8.0 to 9.6 s · beats 20 to 24**
 Picture: the Dragon pulls a hard climbing right turn round the bell tower, close to the clock face (the clock
 shows the real time of day). The eraser turns after it but cannot turn as tightly; it swings wide. On beat 22
 staples and rubber bands cross right in front of the Dragon's nose. It is boxed in: fire ahead, eraser behind.
 Camera: stops still at the tower's corner; the Dragon comes round it close, top side to us, about a third of the
 picture's width, then the camera glides back onto its tail.
 
-## Part 2: the escape (9.3 to 17.0 s, the music rising)
+## Part 2: the escape (9.6 to 16.0 s, the music rising)
 
-**O9 · 9.3 s · beat 24**
+**O9 · 9.6 s · beat 24**
 Picture: the Dragon rolls level and noses down at the fountain park. Straight ahead on the grass lies the chalk
 eraser: a big dark felt block, blotched white with chalk.
 Camera: over the Dragon's back on a long lens, so the eraser is about a third of the picture's width.
 
-**O10 · 10.1 to 10.8 s · beats 26 to 28 · NEW (chalk cloud)**
+**O10 · 10.4 to 11.2 s · beats 26 to 28 · NEW (chalk cloud)**
 Picture: the Dragon's pellets walk across the grass onto the felt. On beat 28 it puffs: a white cloud swells up
 and out and covers the park in about a second. This is the game's own escape; any shot sets it off.
 Sound: pellets, then the puff.
 
-**O11 · 11.6 s · beat 30**
+**O11 · 12.0 s · beat 30**
 Picture: the Dragon flies into the white wall. The camera follows two beats behind; the picture goes white as it
 crosses the cloud's skin. (Takes 1 and 2 join here.) Inside is a pale fog: the Dragon is clear 50 studs ahead,
 the park is gone.
 
-**O12 · 12.4 s · beat 32**
+**O12 · 12.4 s · beat 31**
 Picture: behind us, rubber bands and staples stab into the fog, wide of us: the hunters are firing blind. The pink
 eraser comes through too and flies straight on, out of the top of the picture. It has lost its target, which is
 the game's rule: the cloud blocks sight, and an eraser that cannot see flies straight.
 
-**O13 · 13.2 to 15.5 s · beats 34 to 40**
+**O13 · 12.8 to 14.4 s · beats 32 to 36**
 Picture: the Dragon pulls straight up into a half loop, up the picture, belly to us, the fog thinning toward the
 top.
 Camera: still, low in the fog, looking up.
 
-**O14 · 15.5 s · beat 40**
+**O14 · 14.4 s · beat 36**
 Picture: the Dragon rolls upright at the top, in clear air: colour again, the ceiling lamps, and the cloud a white
 dome below it. The camera rises out of the cloud top just behind it.
 
-**O15 · 15.9 to 16.3 s · beats 41 to 42**
+**O15 · 14.8 to 15.2 s · beats 37 to 38**
 Picture: below, on the far side, the three hunters come out of the dome one by one, spread left, middle and right,
-turning, looking for it. The Dragon noses over. On beat 42 its pencil leaves, straight down the picture, at the
+turning, looking for it. The Dragon noses over. On beat 38 its pencil leaves, straight down the picture, at the
 Shark Jet 180 studs below.
 
-**O16 · 16.3 to 17.0 s · beats 42 to 44** (slow motion, 3.5 times)
+**O16 · 15.2 to 16.0 s · beats 38 to 40** (slow motion, 3 times)
 Picture: we ride the pencil. It sits in the bottom of the picture pointing at the Shark, which sees it and starts
 to bank left, too late.
 Camera: behind and a little above the pencil, lens on the Shark.
 
-## Part 3: payback (17.0 to 44.1 s, the loud part)
+## Part 3: payback (16.0 to 27.2 s, the loud part)
 
-**O17 · 17.0 s · beat 44 · THE DROP · kill 1**
+**O17 · 16.0 s · beat 40 · THE BEAT CRASHES IN · kill 1**
 Picture: the pencil hits the Shark on the first crash of the full beat. Your cut-paper impact frame for 0.08 s,
 then the real hit frame frozen for four frames, then the burst of grey-blue scraps.
 Edit: the biggest shake so far. The pencil's bang and the music's crash are one sound.
 
-**O18 · 17.0 to 18.2 s · beats 44 to 47**
+**O18 · 16.0 to 17.2 s · beats 40 to 43**
 Picture: half a second at real speed on the burst. The camera carries on round it and looks back up: the Dragon
 diving through the scraps at us. Then the camera settles behind it.
 
-**O19 · 18.2 to 20.1 s · beats 47 to 52 · kill 2** (sped up 2 times until the last half second)
+**O19 · 17.2 to 19.2 s · beats 43 to 48 · kill 2** (sped up 2 times until the last half second)
 Picture: the Stealth breaks away low between two towers. The Dragon drops onto its tail, 60 studs back, on the
-side away from the camera. Pellet bursts on beats 50 and 51. On beat 52 the Stealth tears apart ahead of us and
+side away from the camera. Pellet bursts on beats 46 and 47. On beat 48 the Stealth tears apart ahead of us and
 the Dragon flies through the black scraps.
 Edit: a three-frame freeze, a small shake.
 
-**O20 · 20.1 to 21.7 s · beats 52 to 56**
-Picture: the Hot Rod comes in from high on the left and fires its second crayon from 120 studs behind. On beat 56
+**O20 · 19.2 to 20.8 s · beats 48 to 52**
+Picture: the Hot Rod comes in from high on the left and fires its second crayon from 120 studs behind. On beat 52
 the Dragon barrel-rolls over it; the crayon goes under its belly and on down the street.
 Real speed, no effect.
 
-**O21 · 21.7 to 24.0 s · beats 56 to 62 · NEW (the train) · kill 3**
+**O21 · 20.8 to 24.0 s · beats 52 to 60 · NEW (the train) · kill 3**
 Picture: the Dragon swings onto the monorail avenue. The cream-and-red toy train is coming the other way along
 its beam, 125 studs up, straight at us. The Dragon flies at it just above the beam, the Hot Rod behind and gaining.
 At the last moment the Dragon drops under the beam between two posts. The Hot Rod is heavy and late: it tries to
-go over. On beat 62 the train's nose takes it. Scraps over the windscreen; the train rushes on through them.
+go over. On beat 60, one of the song's hard hits, the train's nose takes it. Scraps over the windscreen; the train rushes on through them.
 Camera: still, low under the beam, looking back up the track. The Dragon passes close overhead; the Hot Rod and
 the train meet above it.
 Edit: a three-frame freeze, a shake. The train is solid in the game and folds any plane it hits.
 
-**O22 · 24.0 to 26.3 s · beats 62 to 68** (the breath)
+**O22 · 24.0 to 27.2 s · beats 60 to 68** (the cheer)
 Picture: the Dragon climbs out along the edge of the room past its own desk. The giant kid at the desk watches it
-come and pumps a fist once, on beat 66, as it goes by 25 studs from the lens. As it passes, a second pink eraser
+come and pumps a fist once, on beat 64, as it goes by 25 studs from the lens. As it passes, a second pink eraser
 drops into the top of the picture after it.
 Camera: still, beside the desk.
 
-**O23 · 26.3 s · beat 68 · the boss**
+## Part 4: the boss (27.2 to 44.8 s, the song drops back, then climbs to its loudest)
+
+**O23 · 27.2 s · beat 68 · the boss**
 Picture: the camera tilts up fast with the Dragon's climb (a streak; takes 2 and 3 join here). The hanging
 planets, rings and paper chains under the ceiling. Among them the UFO, large for the first time, silver,
-turning toward us.
+turning toward us. The song drops back to its low pulse on this beat, so the room suddenly feels big and empty.
 
-**O24 · 26.3 to 29.4 s · beats 68 to 76**
+**O24 · 27.2 to 31.2 s · beats 68 to 78**
 Picture: the Dragon climbs through a paper-chain ring. The eraser is 80 studs behind and closing, down to 30. On
-beat 74 the Dragon breaks hard right behind the biggest hanging planet. The eraser cannot make the turn, loses
-sight of it behind the planet, and on beat 76 hits the planet's far side and is gone.
+beat 76 the Dragon breaks hard right behind the biggest hanging planet. The eraser cannot make the turn, loses
+sight of it behind the planet, and on beat 78, the hardest single hit in the whole song, smacks into the planet's
+far side and is gone.
 Camera: behind and below the Dragon, so the planets are against the ceiling.
 
-**O25 · 29.4 to 32.5 s · beats 76 to 84**
+**O25 · 31.2 to 35.2 s · beats 78 to 88**
 Picture: the UFO dives in. The two circle the big planet, twice round, each trying to get behind the other, pellet
 streams reaching across the gap and missing.
 Camera: still, beside the planet at the middle of the circle; both planes go round it top side to us.
 
-**O26 · 32.5 to 35.6 s · beats 84 to 92** (sped up 2.2 times)
+**O26 · 35.2 to 38.4 s · beats 88 to 96** (sped up 2.2 times)
 Picture: on the bar line the UFO breaks out of the circle and dives for the chalkboard wall. The Dragon follows.
 The whole room opens up: the town below, the windows and the schoolyard along one side.
 
-**O27 · 35.6 to 42.6 s · beats 92 to 110**
-Picture: the two fly along the chalkboard, left to right, the UFO weaving, the Dragon 200 studs behind. The giant
-chalk words slide past behind them: FOLD ... FLY ... The UFO makes one last hard climbing turn away from the
-board.
+**O27 · 38.4 to 43.6 s · beats 96 to 109**
+Picture: the two fly along the chalkboard, left to right, the UFO weaving, the Dragon 220 studs behind. The giant
+chalk words slide past behind them: FOLD ... FLY ... On beat 104, where the song reaches its loudest, the UFO makes
+one last hard climbing turn away from the board.
 Camera: beside and behind the Dragon on the room side, so the board is the whole background.
 
-**O28 · 43.0 to 44.1 s · beats 111 to 114** (slow motion, 3.5 times)
+**O28 · 43.6 to 44.8 s · beats 109 to 112** (slow motion, 3.5 times)
 Picture: the Dragon's second pencil leaves. We ride it: the pencil at the bottom of the picture, the UFO banking
 away ahead, and the word FIGHT behind the UFO.
 
 ## The ending: the burst becomes the emblem (your idea)
 
-**O29 · 44.1 s · beat 114 · the song's last hit · kill 4**
+**O29 · 44.8 s · beat 112 · the song's last hit · kill 4**
 Picture: the pencil hits on the song's last hit. The cut-paper impact frame, 0.08 s. Then, instead of going back
 to the game, the burst keeps going: the emblem's own pieces (the red and blue paper planes, the burst shapes, the
 title plate) fly out from the point of the hit as if they were the scraps, overshoot a little, and settle into the
 emblem at full size in half a second, with one soft wobble. Behind them the real hit frame (the UFO bursting in
 front of FIGHT) stays frozen, blurred and dimmed.
-Sound: the pencil's bang with the last hit; the last note rings out; nothing else.
-Hold on the emblem to 46.0 s.
+Sound: the pencil's bang with the last hit; the song's held last note rings under the emblem; nothing else.
+Hold on the emblem to 47.0 s.
 
 ---
 
-# 2. STREET RACE (15 seconds, replaces "Street fight")
+# 2. STREET RACE (16 seconds, replaces "Street fight")
 
 **In one sentence:** a Hot Rod hunts a Race Car down the toy town's main road at car height, and the kill comes
 straight through the lens.
@@ -256,57 +258,58 @@ straight through the lens.
 legal build, 5 of 6). Race Car (the one running).
 **Place:** the rug's roads at toy-car height: the dashed centre line, toy cars at the kerbs, crosswalks, the ruler
 bridges, the sweet shop's corner, the long avenue.
-**Music:** loud from the first frame, 36 beats, ending on the song's last hit.
+**Music, "Yeah":** the song's own last stretch, uncut: rough punk guitars at full speed from the first frame, 44
+beats, ending on its last hit at 14.3 s; the guitars ring out under the emblem.
 
 **S1 · 0.0 s · beat 0**
 Picture: no fade in. From behind the Hot Rod's left shoulder: the Hot Rod large in the lower right, the Race Car
 60 studs ahead, 15 studs above the dashed centre line, toy cars streaking past both kerbs.
 Camera: 35 studs behind, to the left and above the Hot Rod.
 
-**S2 · 0.4 to 3.1 s · beats 1 to 8**
-Picture: staple bursts on beats 1, 4 and 7 (the gun's real rate). On beat 4 a burst goes through the Race Car's
+**S2 · 0.3 to 3.9 s · beats 1 to 12**
+Picture: staple bursts on beats 1, 5 and 9 (the gun's real rate). On beat 5 a burst goes through the Race Car's
 left wing: scraps. The Race Car jinks right round a toy bus, then left round a toy taxi; the Hot Rod takes the
 other side of each, so the two are never in a line.
-Edit: a small shake on beat 4.
+Edit: a small shake on beat 5.
 
-**S3 · 3.1 s · beat 8**
+**S3 · 3.9 s · beat 12**
 Picture: both go under a ruler bridge. In its shadow the staples show bright.
 
-**S4 · 3.1 to 6.2 s · beats 8 to 16 · NEW (the gap)**
+**S4 · 3.9 to 6.5 s · beats 12 to 20 · NEW (the gap)**
 Picture: the Race Car pops up over a row of toy houses and dives into the next street. The Hot Rod cuts the corner
 through a gap between two carton towers barely wider than its wings; the walls rush past both edges of the
-picture (beat 12). On beat 15 a burst takes a piece off the Race Car's tail; it trails scraps from here on.
+picture (beat 16). On beat 19 a burst takes a piece off the Race Car's tail; it trails scraps from here on.
 
-**S5 · 6.2 s · beat 16**
+**S5 · 6.5 s · beat 20**
 Picture: the crossroads at the sweet shop. The Race Car banks hard left round the corner, a wing's length from the
 striped awning; the Hot Rod banks after it.
 Camera: stays on the Hot Rod's tail, on the side away from the Race Car, and whips left with it (a streak).
 
-**S6 · 6.2 to 9.3 s · beats 16 to 24 · NEW (the overtake)**
-Picture: the long avenue. Over these eight beats the camera leaves the Hot Rod's shoulder, flies forward up the
+**S6 · 7.1 to 10.4 s · beats 22 to 32 · NEW (the overtake)**
+Picture: the long avenue. Over these ten beats the camera leaves the Hot Rod's shoulder, flies forward up the
 left side of the street, passes the Race Car, and swings round to look back. We end 45 studs ahead of the Race Car
 and 20 above it: the Race Car large and low in the middle, coming at us, torn; the Hot Rod behind it, higher and
 to the right, half its size.
 Edit: sped up 2 times while the camera travels, real speed as it settles.
 
-**S7 · 9.3 to 12.4 s · beats 24 to 32**
+**S7 · 10.4 to 13.9 s · beats 32 to 43**
 Picture: the Race Car from the front, its torn wing fluttering, jinking left and right. The Hot Rod has stopped
-firing (a breath, a second and a half with only engines and the music) and closes from 60 studs to 45. Its nose
+firing (a breath, about two seconds with only engines and the music) and closes from 60 studs to 45. Its nose
 comes down onto the Race Car.
 
 ## The ending: through the puff (your idea)
 
-**S8 · 13.9 s · beat 36 · the song's last hit · the kill**
+**S8 · 14.3 s · beat 44 · the song's last hit · the kill**
 Picture: the Point Popper fires once. The Race Car bursts 40 studs in front of the lens into a round puff of red
 and white scraps that fills the middle of the picture.
 Edit: a three-frame freeze and a shake.
 
-**S9 · 14.1 to 14.3 s**
+**S9 · 14.4 to 14.6 s**
 Picture: the Hot Rod punches out of the middle of the puff, nose first, straight at us, scraps streaming off its
 wings. In eight frames it grows from a quarter of the picture's width to wider than the picture. Its flame-painted
 nose fills the frame.
 
-**S10 · 14.3 to 15.9 s · NEW (the ending)**
+**S10 · 14.6 to 16.5 s · NEW (the ending)**
 Picture: at the frame where its paper fills the picture, the picture is paper: flat, cream, a lick of the Hot Rod's
 flame paint at the edges. The emblem stamps onto it, from big to full size in six frames, with one small shake.
 The puff's scraps are still falling in front of it for half a second. Hold while the last note rings.
@@ -314,6 +317,8 @@ The puff's scraps are still falling in front of it for half a second. Hold while
 ---
 
 # 3. REVERSAL (15 seconds, replaces the old "Reversal")
+
+*Times are provisional: no song picked yet.*
 
 **In one sentence:** chased under a giant kid's desk, a Ninja loops over the desk lamp and comes down on the
 hunter's tail.
@@ -375,6 +380,8 @@ follows. Under it is the emblem on its paper, already there. 0.6 s from the free
 ---
 
 # 4. THE LONG SHOT (12 seconds, replaces "Loop and pencil")
+
+*Times are provisional: no song picked yet.*
 
 **In one sentence:** it is getting away, the guns have run hot, and there is one pencil: fired through a hanging
 ring from across the classroom.
