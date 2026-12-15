@@ -96,8 +96,8 @@ Each file is counted once, under the system it mostly serves.
 | Streaming (sending the world in pieces) | loading | Not needed |
 
 ### The good news hiding in the design
-On Roblox each player's own PC flies their own plane, and a real server checks it and decides every hit. Unreal works
-the same way, so the design moves over as it is. We already know the numbers, too: other planes are drawn 0.18 s
+On Roblox each player's own PC flies their own plane, and a real server checks it and decides every hit. Unreal can be
+set up the same way, so the design can move over. We already know the numbers, too: other planes are drawn 0.18 s
 late, and the server looks back up to 0.33 s to judge a shot fairly.
 
 ## 2. What we own, and what must be replaced
