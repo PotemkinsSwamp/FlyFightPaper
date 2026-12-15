@@ -432,25 +432,25 @@ Alan (2026-12-15): a finished clip "needs an edit pass ... exciting, cool, actio
 ... that whole cinematic pass". A first quick pass (music laid under the finished clip, the same zoom-shake-flash on
 every kill, a colour split, a speed-up) he refused: "you kind of just threw some things at a wall". What the research
 says works and why: [edit craft research](../research/EDIT-CRAFT-RESEARCH-2026-12-15.md).
-**Status: sample 5 sent 2026-12-15 (the opening to the first pencil hit and the kill after it, tall, 6 s: `.planning/clips-out/team-fight-edit-sample-5.mp4`; cut-paper impact frame for 0.08 s as he asked, music playing through the ride), waiting for his verdict; the whole clip is not built.** The refused first draft's script is gone.
+**Status: the whole Team fight clip is built and sent 2026-12-15, tall and landscape, 15.3 s (`.planning/clips-out/team-fight-edit-tall.mp4`, `-wide.mp4`), waiting for his verdict; not filed in `clips\keep` yet.** Alan on sample 5: "Yes, build it all". The refused first draft's script is gone.
 
 The rules the pass follows (each from the research page):
 - **The song leads.** Its section is chosen and its beats measured first; every kill lands on a beat, the biggest
-  on the drop (where the full beat crashes in), the end card on the track's own last chord.
+  on the drop (where the full beat crashes in), the end card on the track's own last hit.
 - **Kills are synced, not cuts**: the clip stays one unbroken camera.
 - **The footage's speed follows the beat**: dull flying is rushed (1.5 to 2.5 times, with motion blur), the two
   pencil rides stay slow (filmed slow in the game, real frames), nothing dull plays at normal speed.
 - **Three sizes of hit, never one:** a gun kill gets a small pop (a 3-frame freeze and a small camera turn); a
   pencil kill lands on the music's drop and gets a longer freeze, the drawn cut-paper impact frame for about 0.08 s
   (5 frames at 60 a second: 2 frames was "a flash of nothing", 9 "lingered a little too long", then 6, then 5; the 2 to 3 frame
-  rule is for drawn animation at 24 a second) and a bigger shake (the music is not turned down or muffled before it: see the decision note); the end card gets the chord.
+  rule is for drawn animation at 24 a second) and a bigger shake (the music is not turned down or muffled before it: see the decision note); the end card gets the song's last hit.
 - **Our own materials, not the dark "phonk" kit:** no full-screen flash, no colour split, no dark corners; one
   bright grade from start to finish. Nothing flashes more than three times a second; no accent longer than 8
   frames; the plane is never hidden.
 - A sample of one stretch goes to Alan before the whole clip is built.
 
 How it is made (`shorts/edit_pass.py` in the footage folder; `python edit_pass.py` alone runs its check that every
-kill lands on its beat, `python edit_pass.py OUT.mp4` renders):
+kill lands on its beat, `python edit_pass.py OUT.mp4` renders the tall clip, `python edit_pass.py OUT.mp4 wide` the landscape one):
 - **The spec is a timeline in frames**: `real` pieces (the footage as filmed), `curve` pieces (a rush through given
   output-frame/raw-frame points, its speed easing to real speed where it meets a `real` piece), `hold` pieces
   (hit-stop). Kills are given as raw frames and put on bar lines counted from the start of the edit.
@@ -468,11 +468,33 @@ kill lands on its beat, `python edit_pass.py OUT.mp4` renders):
   drawn along that movement, and a rush averages enough of them that no step is over 3 pixels. A fixed handful shows
   as stepped copies on a fast pan.
 - **Where the movement cannot be found, draw nothing in between:** the result is a melted or double picture. The
-  tool measures what the movement leaves unexplained (over a quarter of the plain difference = not found). Inside a
-  rush, a whip pan (frames far apart) gets a real frame smeared along the pan, which reads as a whip; anywhere else
-  the real frame is shown again. A scrap burst and the last quarter second of a pencil ride are such places.
-- **A sound ceiling of 0.6** (the limiter) leaves the encoded file peaking at -1.4 dB; 0.95 came out 2.5 dB over
-  and clipped. ffmpeg wants `d=0.12`, not `d=.12`.
+  tool measures what the movement leaves unexplained: over a quarter of the plain difference = not found, and the
+  real frames are shown as they are (a scrap burst is such a place). At real speed the bar is stricter (0.17): the
+  melted frames just before the two pencil hits measured 0.18 and 0.20. A picture that barely changes gets no
+  in-between either: it only made the held end card flicker soft and sharp.
+- **Camera whips are found first, and are not bursts:** a whip is the whole picture sliding at least 7% of its
+  width a frame, with the slide explaining the change (OpenCV's `phaseCorrelate` on small frames); pairs between two
+  whip pairs are whip too, fewer than three in a row is none. Inside a rush every frame of a whip is drawn as a
+  streak along the slide, half the jump to the next picture each way. Judging whips by "movement not found" smeared
+  the wrecks after two kills into streaks (a burst changes the whole picture too) and let single sharp frames pop
+  through a streak, nine to eleven changes a second.
+- **The song is cut, on its own grid:** ten beats of build, the drop, sixteen beats, then its last eight beats, so
+  the second pencil hits on the join and the end card is in place on the last hit (70 beats after the drop,
+  159.87 s; the bright accent 1.5 beats before it is not the end). The loud part repeats every two beats (each
+  two-beat piece is as like one half a bar away as one a bar away), so a join half a bar off is safe. The two pieces
+  overlap 12 thousandths of a second.
+- **Each piece of the clip's own sound is forced to its picture's exact length** (`apad`, `atrim` after `atempo`):
+  `atempo` alone drifted, and after twenty pieces the second pencil's bang came 55 thousandths early.
+- **The clip's own sound is evened out and limited by itself** (`acompressor`, then a limiter at 0.4) before it
+  meets the music: far gunfire sat 10 to 15 dB under the music, and one limiter over the whole mix pushed the MUSIC
+  down 5 to 15 dB under each pencil bang, which is the music cutting out again. The last limiter (0.72) is only a
+  safety; the file peaks at -0.3 dB.
+- **Landscape uses the tall impact picture turned over its diagonal** (`cv2.transpose`): the pencil then lies at the
+  landscape shot's angle, and the burst is not blown up 2.2 times to fill the width.
+- **The source is the recording with the end card in it** (`clips\2026-12-15-directed\team-fight.mp4`, tall and
+  wide have the same moments on the same frames). The kills at 5.4 and 7.7 s make no sound in the recording itself
+  (too far from the camera in the game), and it is silent from its 18.1 s mark on.
+- ffmpeg wants `d=0.12`, not `d=.12`.
 - **The shake is a small turn** (at most 1.6 degrees, by strength squared, fading in under half a second) and keeps
   running through a hold, so a freeze reads as a hit and not as a dropped frame.
 - **Sound follows the picture**; through a hold it keeps running and the next rush takes the difference back. The

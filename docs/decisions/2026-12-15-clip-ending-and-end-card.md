@@ -72,6 +72,9 @@ Team fight clip, tall and landscape with its weapon sounds: "Yes, keep it" (in `
 - On sample 2: "I didn't even notice the impact frame ... it just looked like a flash of nothing." It was up for 2
   frames (a thirtieth of a second). Shown at 0.15 s and 0.25 s: "the short one, but ... slightly shorter. Because
   it's an impact, so it should be like quick ... let's see it at 0.1 seconds." Sample 4 had it at 0.1 s; then "0.08": sample 5.
+- On sample 5: "Yes, build it all". The whole clip went to him the same day, tall and landscape.
+- Where the clip is posted it needs the music's credit: "Volatile Reaction" by Kevin MacLeod
+  (incompetech.com), licensed under Creative Commons Attribution 4.0; the song is shortened.
 
 ## Where it lives
 
