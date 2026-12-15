@@ -9,6 +9,10 @@ local Emotes=require(Root.Shared.EmoteRules)
 local Commerce=require(Root.Generated.Commerce)
 local EconomyConfig=require(Root.Generated.Economy)
 local JAR_LOW=("Your Paper jar breaks at %s Paper. Play a match to fill it."):format((tostring(EconomyConfig.paper_jar.min_break_paper):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")))
+-- Why Roblox's box didn't open (the owner's test account: ProfileRuntime:testAccount).
+local function shopClosed(player)
+ return player:GetAttribute("TestAccount") and "No Robux buys on the test account." or "Shop is closed for now."
+end
 local CommerceRules=require(Root.Shared.CommerceRules)
 local Playtime=require(Root.Shared.PlaytimeRules)
 local Telemetry=require(script.Parent.Telemetry)
@@ -97,7 +101,7 @@ function Service:buyGift(player,value)
   end) then self:message(player,"Gifts are busy. Try again shortly.") end
  elseif self.commerce then
   self.commerce:rememberGift(player,friend,name,key)
-  if not self.commerce:prompt(player,"gift_"..key) then self:message(player,"Shop is closed for now.") end
+  if not self.commerce:prompt(player,"gift_"..key) then self:message(player,shopClosed(player)) end
  else self:message(player,"Shop is closed for now.") end
 end
 -- Player-typed names go through Roblox's text filter (shown only to their owner); a failed filter keeps the fallback.
@@ -125,6 +129,7 @@ function Service:enqueue(player,input,callback)
  if not self.profiles:enqueue(player,input,nil,callback) then self:message(player,"Saving is busy. Try again shortly.") end
 end
 function Service:doubleMatch(player,match)
+ if player:GetAttribute("TestAccount") then self:message(player,shopClosed(player));return end
  if player:GetAttribute("MatchDoubled")==match.matchId then self:message(player,"You already doubled this match.");return end
  local price=CommerceRules.matchDoublePrice(match.paper);if not price then return end
  local key="match_double_"..price
@@ -142,7 +147,7 @@ function Service:doubleMatch(player,match)
  elseif self.commerce then
   local function locked(ok)
    if not ok then self:message(player,"Saving is busy. Try again shortly.");return end
-   if not self.commerce:prompt(player,key) then self:message(player,"Shop is closed for now.") end
+   if not self.commerce:prompt(player,key) then self:message(player,shopClosed(player)) end
   end
   if not self.profiles:enqueue(player,lock,nil,locked) then locked(false) end
  else self:message(player,"Shop is closed for now.") end
@@ -252,7 +257,7 @@ function Service:handle(player,action,value)
     if self.onAnswer then self.onAnswer(player) end -- (the new save at once: the chest waits for it)
     -- Opened the chest a friend's invite brought (Alan 2026-11-30): that friend's thank-you chest (RoundRuntime wires `reward`).
     if value.source=="earned" and self.firstMinutes then self.firstMinutes(player,8) end
-    if result.thank and self.reward then self.reward(result.thank,"invite:thanks:"..player.UserId,{kind="inviteReward",friend=player.UserId}) end
+    if result.thank and self.reward and not player:GetAttribute("TestAccount") then self.reward(result.thank,"invite:thanks:"..player.UserId,{kind="inviteReward",friend=player.UserId}) end
    elseif result=="stale_chest" then
     if self.onAnswer then self.onAnswer(player) end
    else
@@ -389,7 +394,7 @@ function Service:handle(player,action,value)
     self:enqueue(player,{kind="streakSave",days=paid},function(ok)
      self:message(player,ok and "Development simulation complete. No real purchase." or "Development simulation failed.")
     end)
-   elseif not (self.commerce and self.commerce:prompt(player,"streak_save_"..paid)) then self:message(player,"Shop is closed for now.") end
+   elseif not (self.commerce and self.commerce:prompt(player,"streak_save_"..paid)) then self:message(player,shopClosed(player)) end
    return
   end
   self:enqueue(player,{kind="dailyGift",day=math.floor(self.unix()/86400),choice=value~="claim" and value or nil,played=true},function(ok,result)
@@ -452,7 +457,7 @@ function Service:handle(player,action,value)
   if value=="paper_jar" and profile.paperJarMilli<EconomyConfig.paper_jar.min_break_paper*Economy.MILLI then self:message(player,JAR_LOW);return end
   if self.commerce then
    local ok,why=self.commerce:prompt(player,value)
-   if not ok then self:message(player,why=="starter_pack_ended" and "The starter pack has ended." or why=="jar_low" and JAR_LOW or "Shop is closed for now.") end
+   if not ok then self:message(player,why=="starter_pack_ended" and "The starter pack has ended." or why=="jar_low" and JAR_LOW or shopClosed(player)) end
   end
  elseif action=="devSkin" and Run:IsStudio() and player:GetAttribute("Dev")==true then
   -- The Studio "Dev: skin" button: the server wears it too (not saved), so a shape skin's hits and crashes follow it

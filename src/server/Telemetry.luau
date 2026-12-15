@@ -42,7 +42,8 @@ local function keep(record)
 	if #Telemetry.recent > 300 then table.remove(Telemetry.recent, 1) end
 	game:GetService("ServerStorage"):SetAttribute("TelemetryRecent", Http:JSONEncode(Telemetry.recent))
 end
-local function real(player) return typeof(player) == "Instance" and player:IsA("Player") end -- (tests pass stand-ins)
+-- (tests pass stand-ins; the owner's test account, ProfileRuntime:testAccount, is never counted)
+local function real(player) return typeof(player) == "Instance" and player:IsA("Player") and not player:GetAttribute("TestAccount") end
 
 -- One event: a name, a number and up to three labels ("Mode - ffa").
 function Telemetry.event(player, name, value, ...)

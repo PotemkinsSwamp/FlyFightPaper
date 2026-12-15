@@ -244,7 +244,8 @@ render=function()
   state.snapshot=snap
  end)
  ChestOpening.closed=function() task.defer(render) end -- (the page behind catches up, and the notes held back are offered)
- local devAll=player:GetAttribute("DevAll")
+ local function account() return tostring(player:GetAttribute("DevAll"))..tostring(player:GetAttribute("TestAccount")) end
+ local devAll=account()
  Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
   local oldLooks=state.profile and state.profile.looks
   local previous=state.profile and state.profile.chests
@@ -283,9 +284,9 @@ render=function()
   end
   -- A new look (bought, or given) shows its unlock paper, skins as trails (Alan 2026-12-13: "they're both shown the
   -- same way"); a trail that came with a new skin shows only the skin's. Ignore the initial inventory, the prize
-  -- already being shown, and Studio's Dev account button, which owns every look at once (Alan 2026-12-09: it walked
+  -- already being shown, and the Dev menu's account buttons, which owns every look at once (Alan 2026-12-09: it walked
   -- him through every trail's unlock screen).
-  local switched=player:GetAttribute("DevAll")~=devAll;devAll=player:GetAttribute("DevAll")
+  local switched=account()~=devAll;devAll=account()
   if oldLooks and profile.looks and not switched then
    local fresh,withSkin={},{}
    for id,owned in profile.looks.owned do

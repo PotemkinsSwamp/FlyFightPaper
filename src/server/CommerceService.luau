@@ -53,6 +53,10 @@ function Service:rememberGift(player,friend,friendName,key)
  self.gifts[player]={friend=friend,friendName=friendName,key=key,at=self.now()}
 end
 
+-- The owner is on the test account (ProfileRuntime:testAccount), which is never saved: nothing real may reach it.
+function Service:_onTest(player)
+ local entry=self.profiles.entries[player];return entry~=nil and entry.real~=nil
+end
 function Service:_waitProfile(player)
  local deadline=self.now()+self.timeoutSeconds
  while player.Parent do
@@ -72,7 +76,7 @@ function Service:_processReceipt(info)
  end
  -- Disabled offers still deliver payments that were already made.
  local player=self.players:GetPlayerByUserId(info.PlayerId)
- if not player or not self:_waitProfile(player) then return Decisions.NotProcessedYet end
+ if not player or not self:_waitProfile(player) or self:_onTest(player) then return Decisions.NotProcessedYet end -- (Roblox asks again later)
  if type(info.PurchaseId)~="string" or #info.PurchaseId==0 then return Decisions.NotProcessedYet end
  local key=Profile.receiptKey(info.PurchaseId)
  local completed,granted,code=false,false,nil
@@ -166,7 +170,7 @@ end
 
 function Service:checkPasses(player)
  if not self.live then return false,"off" end
- if not player.Parent or not self.profiles:view(player) then return false,"profile_unavailable" end
+ if not player.Parent or not self.profiles:view(player) or self:_onTest(player) then return false,"profile_unavailable" end
  local allChecked=true
  for _,offer in ipairs(self.catalog.offers) do
   if offer.kind=="pass" and offer.productID then
@@ -175,7 +179,7 @@ function Service:checkPasses(player)
     allChecked=false;warn("Pass ownership check failed: "..tostring(offer.key))
    elseif owned==true then
     -- The ownership call yields. Read again in case this session ended or another check granted it.
-    local view=player.Parent and self.profiles:view(player)
+    local view=player.Parent and not self:_onTest(player) and self.profiles:view(player)
     if view and not Rules.owned(offer,view.boosts) then
      if not self.profiles:enqueue(player,{kind="passGrant",resource=Rules.resource(offer)}) then
       allChecked=false;warn("Pass grant could not be queued: "..tostring(offer.key))
@@ -195,6 +199,7 @@ function Service:prompt(player,key)
  if not offer.productID then return false,"unmapped" end
  local view=player.Parent and self.profiles:view(player)
  if not view then return false,"profile_unavailable" end
+ if self:_onTest(player) then return false,"test_account" end
  -- ponytail: a save holds 1,000 receipts; stop selling 10 short so buys already in Roblox's box can still be saved.
  -- Ceiling: a player near 1,000 buys can't buy more (the saving page's upgrade path).
  local receipts=0;for _ in pairs(view.receiptIds) do receipts+=1 end

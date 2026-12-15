@@ -46,7 +46,7 @@ function Runtime.new(catalog)
  Players.PlayerRemoving:Connect(function(player)
   -- Later removal callbacks may still award a valid contribution. Drain them before ending.
   local e=self.entries[player]
-  if e then self:left(player);self:seen(player);self:rememberRewardMultipliers(player,e);e.leaving=true;e.releaseAt=os.clock();self.service:setProducerConnected(e.account,false) end
+  if e then self:endTest(e);self:left(player);self:seen(player);self:rememberRewardMultipliers(player,e);e.leaving=true;e.releaseAt=os.clock();self.service:setProducerConnected(e.account,false) end
  end)
  for _,player in Players:GetPlayers() do self:load(player) end
  game:BindToClose(function()
@@ -67,7 +67,7 @@ function Runtime:seen(player) -- the leaving time, for the 15 minutes away (tall
 end
 function Runtime:release(player)
  local e=self.entries[player]
- if e then self:left(player);self:seen(player);self:rememberRewardMultipliers(player,e);e.leaving=true;e.releaseAt=0;self.service:setProducerConnected(e.account,false) end
+ if e then self:endTest(e);self:left(player);self:seen(player);self:rememberRewardMultipliers(player,e);e.leaving=true;e.releaseAt=0;self.service:setProducerConnected(e.account,false) end
 end
 function Runtime:rememberRewardMultipliers(player,e)
  local capture=self.service:producerCapture(e.account)
@@ -87,7 +87,8 @@ function Runtime:giftSeen(player,n)
  for _=1,math.min(n,#(e.giftInbox or {})) do table.remove(e.giftInbox,1) end
  self:update(e)
 end
-function Runtime:messageReward(userId,input,source)
+function Runtime:messageReward(userId,input,source,test)
+ if test then return true end -- (earned on the test account, which is gone)
  if self:hasPlayer(userId) or (not self.mock and ProfileStore.DataStoreState~="Access") then return false end
  if not input.multipliers and (input.kind=="contribution" or input.kind=="finalBonus") then
   local capture=self.rewardMultipliers and self.rewardMultipliers[userId]
@@ -151,6 +152,8 @@ function Runtime:load(player)
   if self.cosmeticOwners then self.cosmeticOwners:observe(e,attached.value) end
   profile.OnSave:Connect(function()
    self:flush(e)
+   -- On the test account the real save only learns that you are still here: a crash is then not "15 minutes away".
+   if e.real then profile.Data.seenAt=math.max(profile.Data.seenAt,self.service.unix()) end
    local session=self.service.sessions[e.account]
    if session then self.service:_advance(session) end
   end)
@@ -169,6 +172,7 @@ function Runtime:load(player)
   profile.OnSessionEnd:Connect(function()
    if ProfileStore.IsClosing then e.closing=true;return end
    if e.closing or self.stopping then return end
+   self:endTest(e)
    self.service:detach(e.account)
    if self.entries[player]==e then self.entries[player]=nil end
    player:SetAttribute("ProfileStatus","Session moved. Please rejoin.")
@@ -185,7 +189,8 @@ function Runtime:load(player)
     if type(input)~="table" or not rewardKinds[input.kind] or not Schema.id(input.id) or not input.id:match("^reward%w+:%d+$") or type(message.source)~="string" or input.rewardSource~=message.source then return end
    else return end
    while self.entries[player]==e and not e.closing and profile:IsActive() do
-    if self:enqueue(player,input,nil,function(ok)if ok then processed()end end) then return end
+    -- (a gift or a late reward waits for the real profile)
+    if not e.real and self:enqueue(player,input,nil,function(ok)if ok then processed()end end) then return end
     task.wait(Config.worker_seconds)
    end
   end)
@@ -296,25 +301,33 @@ end
 -- A level account (Alan 2026-11-12, to see the buy buttons): workspace DevAccountLevel (default 12) and DevAccountPaper
 -- (default 3,000): that level, only its free gear, that Paper.
 -- Alan's Studio-only dev button (DevTools) switches between them in Play; the level account comes back as he left it.
+local TEST_PAPER=100000*Economy.MILLI
 local KEPT={"xpMilli","paperMilli","unlocksSeen","ownership","presets","looks"}
+local function xpFor(want) -- the least XP that is this level
+ local lo,hi=0,1e12
+ while lo<hi do local mid=(lo+hi)//2; if (Economy.levelForXP(mid) or 1)>=want then hi=mid else lo=mid+1 end end
+ return lo
+end
+function Runtime:unlockEverything(data)
+ data.ownership=table.clone(data.ownership);data.presets=assert(Schema.copy(data.presets))
+ -- every skin and trail too (Alan 2026-11-18), keeping what is worn
+ local owned={};for _,list in ipairs({Looks.config().skins,Looks.config().trails}) do for _,look in ipairs(list) do owned[look.id]=true end end
+ data.looks={owned=owned,skin=data.looks.skin,trail=data.looks.trail}
+ for _,list in ipairs({self.catalog.weapons,self.catalog.utilities}) do for _,part in ipairs(list) do data.ownership[part.id]=true end end
+ for _,list in pairs(self.catalog.structuresBySlot) do for _,part in ipairs(list) do data.ownership[part.id]=true end end
+ data.xpMilli=math.max(data.xpMilli,xpFor(50));data.paperMilli=math.max(data.paperMilli,TEST_PAPER)
+ data.unlocksSeen=math.max(data.unlocksSeen,Economy.levelForXP(data.xpMilli) or 1)
+end
 function Runtime:devAccount(e,everything)
  local data=e.profile.Data
  if everything then
   if e.player:GetAttribute("DevAll")==false then e.devLevel={};for _,key in KEPT do e.devLevel[key]=data[key] end end
-  data.ownership=table.clone(data.ownership);data.presets=assert(Schema.copy(data.presets))
-  -- every skin and trail too (Alan 2026-11-18), keeping what is worn
-  local owned={};for _,list in ipairs({Looks.config().skins,Looks.config().trails}) do for _,look in ipairs(list) do owned[look.id]=true end end
-  data.looks={owned=owned,skin=data.looks.skin,trail=data.looks.trail}
-  for _,list in ipairs({self.catalog.weapons,self.catalog.utilities}) do for _,part in ipairs(list) do data.ownership[part.id]=true end end
-  for _,list in pairs(self.catalog.structuresBySlot) do for _,part in ipairs(list) do data.ownership[part.id]=true end end
-  data.xpMilli=math.max(data.xpMilli,60000000);data.paperMilli=math.max(data.paperMilli,100000000)
-  data.unlocksSeen=math.max(data.unlocksSeen,Economy.levelForXP(data.xpMilli) or 1)
+  self:unlockEverything(data)
  elseif e.devLevel then
   for _,key in KEPT do data[key]=e.devLevel[key] end
  else
   local fresh=Schema.defaults(self.catalog)
-  local want,lo,hi=math.clamp(math.floor(tonumber(workspace:GetAttribute("DevAccountLevel")) or 12),1,50),0,1e12
-  while lo<hi do local mid=(lo+hi)//2; if (Economy.levelForXP(mid) or 1)>=want then hi=mid else lo=mid+1 end end
+  local lo=xpFor(math.clamp(math.floor(tonumber(workspace:GetAttribute("DevAccountLevel")) or 12),1,50))
   data.xpMilli=lo;data.paperMilli=math.floor(tonumber(workspace:GetAttribute("DevAccountPaper")) or 3000)*1000
   data.unlocksSeen=math.max(1,Economy.levelForXP(lo) or 1);data.ownership=fresh.ownership;data.presets=fresh.presets;data.looks=fresh.looks
  end
@@ -324,8 +337,42 @@ end
 function Runtime:devSwitch(player)
  local e=self.entries[player]
  if not (self.mock and e and e.loaded and not e.closing) then return end
+ self:endTest(e)
  self:devAccount(e,not e.player:GetAttribute("DevAll"))
  self:update(e)
+end
+-- The owner's test account, live too (Alan 2026-12-15, docs/decisions/2026-12-15-live-test-account.md): everything
+-- unlocked ("all") or +100,000 Paper ("paper") on a COPY of the profile, held only in this server's memory; "off" goes
+-- back. The real profile is parked in e.real: its session stays open and locked, its 2x time stands still, and no
+-- operation reaches it, so leaving, a server move or a crash can only bring the real one back.
+function Runtime:testAccount(player,kind)
+ local e=self.entries[player]
+ if not e or not e.loaded or e.leaving or e.closing or not self:flush(e) then return false end
+ if kind=="off" then self:endTest(e)
+ else
+  if not e.real then
+   local copy={Data=assert(Schema.copy(e.profile.Data)),IsActive=function()return true end,Save=function()return false end} -- nothing to save to
+   local account="-"..e.account -- (still a number: missions are dealt from it)
+   if self.service:attach(account,copy,{connected=true,mapLoaded=true}).status~="ok" then return false end
+   self.service.sessions[account].chestPaperAllowed=self.service.sessions[e.account].chestPaperAllowed
+   self.service:setProducerConnected(e.account,false)
+   e.real={account=e.account,profile=e.profile,seen=e.seen}
+   e.account,e.profile,e.seen=account,copy,{}
+  end
+  local data=e.profile.Data
+  if kind=="all" then self:unlockEverything(data) else data.paperMilli+=TEST_PAPER end
+  player:SetAttribute("TestAccount",true)
+ end
+ self:update(e)
+ return true
+end
+function Runtime:endTest(e)
+ local real=e.real;if not real then return end
+ self:flush(e);table.clear(e.queue);table.clear(e.callbacks) -- what is still waiting was the copy's
+ self.service:detach(e.account)
+ e.account,e.profile,e.seen,e.real=real.account,real.profile,real.seen,nil
+ self.service:setProducerConnected(e.account,true)
+ e.player:SetAttribute("TestAccount",nil)
 end
 function Runtime:flush(e)
  while e.queue[1] do if not self:process(e) then return false end end
@@ -337,14 +384,14 @@ function Runtime:update(e)
  -- The time capsule's badge (docs/decisions/2026-12-12-time-capsule.md): given once the capsule is earned. An award can
  -- fail, so a refusal is asked again a minute later, and an earned capsule asks again on every visit (Roblox gives a
  -- badge only once). None in Studio.
- if CapsuleBadge~=0 and not self.mock and not e.badged and Capsule.earned(e.snapshot.capsule) then
+ if CapsuleBadge~=0 and not self.mock and not e.real and not e.badged and Capsule.earned(e.snapshot.capsule) then
   e.badged=true
   task.spawn(function()
    local ok,err=pcall(function() return game:GetService("BadgeService"):AwardBadgeAsync(e.player.UserId,CapsuleBadge) end)
    if not ok then warn("Time capsule badge not given: "..tostring(err));task.wait(60);e.badged=nil end
   end)
  end
- if self.mock and self.cosmeticOwners then self.cosmeticOwners:observe(e,e.snapshot) end
+ if self.mock and self.cosmeticOwners and not e.real then self.cosmeticOwners:observe(e,e.snapshot) end
  e.player:SetAttribute("Paper",math.floor(e.snapshot.paperMilli/Economy.MILLI))
  e.player:SetAttribute("XP",math.floor(e.snapshot.xpMilli/Economy.MILLI))
  e.player:SetAttribute("Level",Economy.levelForXP(e.snapshot.xpMilli))
@@ -381,7 +428,7 @@ function Runtime:update(e)
  e.player:SetAttribute("FirstBuysUsed",table.concat(used,","))
  e.player:SetAttribute("BuysToday",e.snapshot.buysToday.day==day and e.snapshot.buysToday.count or 0)
  e.player:SetAttribute("GiftInbox",#(e.giftInbox or {})==0 and "[]" or Http:JSONEncode(e.giftInbox))
- e.player:SetAttribute("ProfileStatus",self.mock and "Studio session only" or (e.saveDelayed and "Saving delayed. Progress is held in this server." or (e.lastSavedVersion>=e.snapshot.version and "Saved" or "Waiting to save")))
+ e.player:SetAttribute("ProfileStatus",e.real and "Test account. Nothing here is saved." or self.mock and "Studio session only" or (e.saveDelayed and "Saving delayed. Progress is held in this server." or (e.lastSavedVersion>=e.snapshot.version and "Saved" or "Waiting to save")))
 end
 function Runtime:view(player,refreshMissions)
  local e=self.entries[player];if not e or not e.loaded or e.leaving or e.closing then return nil end
@@ -395,8 +442,11 @@ function Runtime:playerForUserId(id)
  for player,e in pairs(self.entries) do if player.UserId==id and e.loaded and not e.closing then return player end end
  return nil
 end
-function Runtime:enqueue(player,input,source,callback)
+-- test: a reward earned on the test account (RoundRuntime:reward). It is dropped once the real profile is back, and a
+-- real one waits for the real profile.
+function Runtime:enqueue(player,input,source,callback,test)
  local e=self.entries[player];if not e or not e.loaded or e.closing then return false end
+ if source and (test==true)~=(e.real~=nil) then return test==true end
  if source and e.seen[source] then return true end
  if #e.queue>=Config.queue_limit then return false end
  local copy=Schema.copyOperation(input);if not copy then return false end

@@ -34,6 +34,12 @@ function Spec.run()
   f.fail[1]=nil;f.now+=2;f.queue:step()
   assert(f.awards.first.player==1 and next(f.queue.players)==nil)
  end)
+ test("on the owner's test account a real reward waits without holding up the test account's own",function()
+  local f=fixture();local entry=f.queue.profiles.entries[f.players[1]];entry.real={}
+  f:add(1,"real");f.queue:add(1,"flown",{kind="contribution",points=10},99,nil,nil,true);f.queue:step()
+  assert(f.awards.flown and not f.awards.real and #f.warnings==0)
+  entry.real=nil;f.queue:step();assert(f.awards.real and next(f.queue.players)==nil)
+ end)
  test("thrown profile and multiplier errors stay isolated",function()
   for _,failure in ipairs({"throw","capture"}) do
    local f=fixture();f.fail[1]=failure;f:add(1,"broken");f:add(2,"healthy");f.queue:step()

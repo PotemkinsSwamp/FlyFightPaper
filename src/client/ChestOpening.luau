@@ -164,7 +164,8 @@ local function showPrize(request)
 	local notePlate = plate("AwardPlate",CY+CH/2+26,460,0.6*lean,3)
 	local h = 460/PLATE
 	local owners = say(notePlate,"RecordedOwners","Counting owners",h*(phone and .12 or .16),h*.34,phone and 40 or 30)
-	if not chest then owners.Text = "Unlocked" end
+	if not chest then owners.Text = "Unlocked"
+	elseif player:GetAttribute("TestAccount") then owners.Text = "Test account" end -- (its prizes are never counted)
 	local refund = request.refund
 	local message = if refund > 0 then "Duplicate  +"..PaperUI.commas(refund).." Paper" else "Added to your collection"
 	say(notePlate,"Award",message,h*(phone and .48 or .44),h*.4,phone and 44 or 38)

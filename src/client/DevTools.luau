@@ -105,6 +105,12 @@ function DevTools.menu(initialCategory)
 		return true
 	end
 	local ROOM_MOVES, roomMove = { "look", "tap", "foot", "shrug", "scratch", "chin", "doodle", "draw", "pump", "slump" }, 0
+	local function testRow(label, kind)
+		return { function()
+			if player:GetAttribute("InMatch") then return label .. ": main menu only" end
+			return kind == "off" and not player:GetAttribute("TestAccount") and "You're on your real account" or label
+		end, function() if not player:GetAttribute("InMatch") then round("devTest", kind) end end }
+	end
 	local CATEGORIES = {
 		{ "Match", {
 			{ "Fold cam (a bot folds you)", function() round("devFoldMe") end, close = true },
@@ -169,6 +175,11 @@ function DevTools.menu(initialCategory)
 			{ "Refold show (at your desk)", function() round("devRefold") end, studio = true, close = true },
 		} },
 		{ "Account", {
+			-- The owner's test account (server ProfileRuntime:testAccount): a copy in the server's memory, live too. The real
+			-- profile is never touched; only at the main menu.
+			testRow("Unlock everything (test)", "all"),
+			testRow("+100,000 Paper (test)", "paper"),
+			testRow("Back to my real account", "off"),
 			{ function()
 				return player:GetAttribute("DevAll") == false and "Account: level " .. (player:GetAttribute("Level") or "?")
 					or "Account: everything unlocked"
@@ -315,6 +326,12 @@ function DevTools.menu(initialCategory)
 	local BROWN, BLUE, OPEN = Color3.fromRGB(45, 32, 26), Color3.fromRGB(40, 60, 100), Color3.fromRGB(90, 60, 30)
 	local corner = button(gui, "Dev", BROWN)
 	corner.Name, corner.AnchorPoint, corner.Position, corner.Size = "Dev", Vector2.new(1, 1), UDim2.fromScale(1, 1), UDim2.fromOffset(64, ROW)
+	local function mark() -- the corner says so all the while the test account is on
+		local on = player:GetAttribute("TestAccount") == true
+		corner.Text, corner.BackgroundColor3 = on and "TEST" or "Dev", on and Color3.fromRGB(170, 40, 30) or BROWN
+	end
+	player:GetAttributeChangedSignal("TestAccount"):Connect(mark)
+	mark()
 	local list = Instance.new("ScrollingFrame")
 	list.Name, list.AnchorPoint, list.Position, list.Visible = "List", Vector2.new(1, 1), UDim2.new(1, -4, 1, -ROW - 6), false
 	list.BackgroundColor3, list.BackgroundTransparency, list.BorderSizePixel = Color3.fromRGB(20, 15, 12), 0.2, 0

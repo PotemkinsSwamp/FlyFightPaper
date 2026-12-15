@@ -17,12 +17,12 @@ function Queue.new(profiles,clock,log)
  local self=setmetatable({profiles=profiles,clock=clock or os.clock,log=log or warn,players={},seen={},sequence=0,token="reward"..(game:GetService("HttpService"):GenerateGUID(false):gsub("%W",""))},Queue)
  queues[self]=true;return self
 end
-function Queue:add(userId,source,input,at,accepted,beforeSend)
+function Queue:add(userId,source,input,at,accepted,beforeSend,test) -- test: earned on the owner's test account (ProfileRuntime)
  local seen=self.seen[userId];if not seen then seen={};self.seen[userId]=seen end
  if seen[source] then return end
  local bucket=self.players[userId]
  if not bucket then bucket={items={},order={}};self.players[userId]=bucket end
- local item={source=source,input=assert(Schema.copyOperation(input)),at=at,accepted=accepted,beforeSend=beforeSend,nextTry=0,nextWarning=0}
+ local item={source=source,input=assert(Schema.copyOperation(input)),at=at,accepted=accepted,beforeSend=beforeSend,test=test,nextTry=0,nextWarning=0}
  self.sequence+=1;item.input.id=self.token..":"..self.sequence;item.input.rewardSource=source;seen[source]=true
  bucket.items[source]=item;table.insert(bucket.order,source)
  if #bucket.order==Config.pending_per_player then self.log("Many rewards pending for player "..userId) end
@@ -47,8 +47,11 @@ function Queue:step(offlineOnly,deadline)
   local i=1
   local attempted=0
   while i<=#bucket.order and attempted<Config.attempts_per_player do
-   attempted+=1
    local source=bucket.order[i];local item=bucket.items[source]
+   -- The owner is on the test account: a real reward waits, without holding up the test account's own.
+   local here=not item.test and self.profiles:playerForUserId(userId)
+   if here and (self.profiles.entries[here] or {}).real then i+=1;continue end
+   attempted+=1
    if now<item.nextTry or (deadline and os.clock()>=deadline) then break end
    local ok,accepted=pcall(function()
     if item.beforeSend then
@@ -58,7 +61,7 @@ function Queue:step(offlineOnly,deadline)
     local player=self.profiles:playerForUserId(userId)
     if not player or offlineOnly then
      if self.profiles:hasPlayer(userId) then return false end
-     return self.profiles:messageReward(userId,item.input,item.source)
+     return self.profiles:messageReward(userId,item.input,item.source,item.test)
     end
     if (item.input.kind=="contribution" or item.input.kind=="finalBonus") and not item.input.multipliers then
      local entry=self.profiles.entries[player]
@@ -67,7 +70,7 @@ function Queue:step(offlineOnly,deadline)
      if capture.status~="ok" then return false end
      item.input.multipliers=assert(Schema.copy(capture.value))
     end
-    return self.profiles:enqueue(player,item.input,item.source)
+    return self.profiles:enqueue(player,item.input,item.source,nil,item.test)
    end)
    if ok and accepted then
     bucket.items[source]=nil;table.remove(bucket.order,i)

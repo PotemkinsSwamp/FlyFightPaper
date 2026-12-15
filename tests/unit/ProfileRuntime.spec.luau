@@ -3,6 +3,7 @@ local Server=game.ServerScriptService.FlyFightPaper
 local Runtime=require(Server.ProfileRuntime)
 local Service=require(Server.ProfileService)
 local Schema=require(Root.Shared.ProfileSchema)
+local Economy=require(Root.Shared.EconomyRules)
 local Catalog=require(Root.Shared.Catalog)
 local Fake=require(script.Parent.Parent.fixtures.FakeProfiles)
 local Suite=require(script.Parent.Parent.fixtures.Suite)
@@ -221,7 +222,7 @@ function Spec.run()
   local runtime,player,profile=savingFixture({message,message});local entry=runtime.entries[player]
   waitFor(function()return profile.processed==2 end)
   local view=runtime.service:view(entry.account).value
-  assert(view.paperMilli==100000000+3640 and view.xpMilli==60000000+6800 and view.operationIds.rewardorigin==1)
+  assert(view.paperMilli==100000000+3640 and (Economy.levelForXP(view.xpMilli-6800))==50 and (Economy.levelForXP(view.xpMilli-6801))==49 and view.operationIds.rewardorigin==1)
   local paid=assert(Schema.copy(profile.Data));runtime.service:detach(entry.account)
   local reloaded=Fake.new(paid);assert(runtime.service:attach(entry.account,reloaded,{connected=true,mapLoaded=true}).status=="ok")
   assert(runtime:enqueue(player,input,nil) and runtime:flush(entry))
@@ -229,12 +230,12 @@ function Spec.run()
   runtime.entries[player]=nil;runtime.service:detach(entry.account)
  end)
  test("message acknowledgements wait for the worker and survive duplicate callbacks",function()
-  local runtime,player,profile=savingFixture();local entry=runtime.entries[player];local paid=profile.Data.paperMilli;local processed=0
+  local runtime,player,profile=savingFixture();local entry=runtime.entries[player];local paid,xp=profile.Data.paperMilli,profile.Data.xpMilli;local processed=0
   local message={kind="reward",source="bonus",input={kind="finalBonus",finalPaper=12,finalXP=17,multipliers={paper=1,xp=2},id="rewardbonus:1",rewardSource="bonus"}}
   local function done()assert(profile.Data.paperMilli==paid+12000);processed+=1 end
   profile.handler(message,done);profile.handler(message,done);assert(processed==0 and #entry.queue==2)
   assert(runtime:flush(entry));waitFor(function()return processed==2 end)
-  assert(profile.Data.xpMilli==60000000+34000 and #entry.queue==0)
+  assert(profile.Data.xpMilli==xp+34000 and #entry.queue==0)
   runtime.entries[player]=nil;runtime.service:detach(entry.account)
  end)
  test("a failed reward mutation is not acknowledged and remains queued for retry",function()
@@ -323,6 +324,118 @@ function Spec.run()
    profile.handler({kind="gift",giftId="gift/invalid",from=123,fromName="Alex",key=key},function()processed=true end)
   end
   assert(#entry.queue==0 and not processed and #profile.Data.giftIds==0 and player.attributes.GiftInbox=="[]")
+  runtime.entries[player]=nil;runtime.service:detach(entry.account)
+ end)
+ -- The owner's test account (Runtime:testAccount). savingFixture's fake save stands in for the live one.
+ local function liveAccount()
+  local runtime,player,profile,store=savingFixture();local entry=runtime.entries[player]
+  local fresh=Schema.defaults(runtime.catalog);local data=profile.Data
+  data.xpMilli,data.paperMilli,data.unlocksSeen,data.looks=250000,777000,1,fresh.looks -- a small real account
+  data.ownership={eraser=true};data.presets[2].name="My build";data.tallyMarks=7
+  runtime.service.sessions[entry.account].chestPaperAllowed=true
+  runtime:update(entry)
+  return runtime,player,profile,entry,store
+ end
+ -- Everything in the save but the leaving time.
+ local function kept(data) local copy=assert(Schema.copy(data));copy.seenAt=0;return Schema.canonical(copy) end
+ test("the test account unlocks everything on a copy and off brings back exactly the real profile",function()
+  local runtime,player,profile,entry=liveAccount()
+  local before,writes=kept(profile.Data),profile.writes
+  local level,paper,account=player.attributes.Level,player.attributes.Paper,entry.account
+  assert(paper==777 and level<50)
+  assert(runtime:testAccount(player,"all") and entry.real and player.attributes.TestAccount==true)
+  local view=runtime:view(player)
+  for _,part in runtime.catalog.weapons do assert(view.ownership[part.id]==true,part.id) end
+  for _,skin in require(Root.Shared.LooksRules).config().skins do assert(view.looks.owned[skin.id]==true,skin.id) end
+  assert(player.attributes.Paper==100000 and player.attributes.Level==50 and view.presets[2].name=="My build")
+  -- Spend, earn, rename a build and wear a skin on it; the live save autosaves meanwhile.
+  local skin=require(Root.Shared.LooksRules).config().skins[1].id
+  assert(runtime:enqueue(player,{kind="openChest",chest="sticker",opened=0,source="paper"}))
+  assert(runtime:enqueue(player,{kind="contribution",points=10},"flown",nil,true))
+  assert(runtime:enqueue(player,{kind="preset",slot=2,name="Test build",loadout=assert(Schema.copy(view.presets[2].loadout))}))
+  assert(runtime:enqueue(player,{kind="lookWear",slot="skin",lookID=skin}) and runtime:flush(entry))
+  view=runtime:view(player)
+  assert(view.presets[2].name=="Test build" and view.looks.skin==skin and view.chests.opened==1 and player.attributes.Paper~=100000)
+  profile.OnSave:Fire()
+  assert(kept(profile.Data)==before)
+  assert(runtime:testAccount(player,"off") and not entry.real and player.attributes.TestAccount==nil)
+  assert(kept(profile.Data)==before and entry.profile==profile and entry.account==account and profile.writes==writes)
+  assert(player.attributes.Paper==paper and player.attributes.Level==level)
+  local sessions=0;for _ in runtime.service.sessions do sessions+=1 end;assert(sessions==1)
+  -- ...and the real profile still works.
+  assert(runtime:enqueue(player,{kind="contribution",points=10},"real") and runtime:flush(entry) and profile.Data.paperMilli>777000)
+  runtime.entries[player]=nil;runtime.service:detach(account)
+ end)
+ test("test Paper is +100,000 a press on a copy of your own account, at your own level",function()
+  local runtime,player,profile,entry=liveAccount();local before,level=kept(profile.Data),player.attributes.Level
+  assert(runtime:testAccount(player,"paper") and player.attributes.Paper==100777 and player.attributes.Level==level)
+  assert(runtime:testAccount(player,"paper") and player.attributes.Paper==200777)
+  assert(runtime:view(player).ownership.eraser and not runtime:view(player).ownership.rubber)
+  assert(runtime:testAccount(player,"all") and runtime:view(player).ownership.rubber and player.attributes.Paper==200777)
+  assert(runtime:testAccount(player,"off") and player.attributes.Paper==777 and kept(profile.Data)==before)
+  runtime.entries[player]=nil;runtime.service:detach(entry.account)
+ end)
+ test("2x time stands still on the real profile while the test account is on",function()
+  local runtime,player,profile,entry=liveAccount();local now=100
+  runtime.service.mono=function()return now end
+  profile.Data.boosts.paperSeconds=600
+  runtime.service.sessions[entry.account].clock=require(Root.Shared.BoostClock).new(profile.Data.boosts,now,true)
+  assert(runtime.service:setProducerMapLoaded(entry.account,true).status=="ok")
+  assert(runtime:testAccount(player,"all"));now+=300;runtime:update(entry)
+  assert(runtime:testAccount(player,"off") and runtime:view(player).boosts.paperSeconds==600)
+  now+=60;assert(runtime:view(player).boosts.paperSeconds==540)
+  runtime.entries[player]=nil;runtime.service:detach(entry.account)
+ end)
+ test("leaving with the test account on saves and keeps only the real profile",function()
+  local runtime,player,profile,entry,store=liveAccount();local account=entry.account
+  local real=assert(Schema.copy(profile.Data))
+  assert(runtime:testAccount(player,"all") and runtime:enqueue(player,{kind="contribution",points=10},"flown",nil,true))
+  runtime:release(player);waitFor(function()return entry.closing and not profile:IsActive() end)
+  -- A reward from the match it was flying, and one it earned before: only the second may reach the real save.
+  function store:MessageAsync(_,message)self.sent=self.sent or {};table.insert(self.sent,message);return true end
+  function runtime:hasPlayer()return false end
+  runtime.mock=true -- (the fake store; a live send asks ProfileStore first)
+  local input={kind="contribution",points=10,multipliers={paper=1,xp=1},id="rewardlate:1",rewardSource="late"}
+  assert(runtime:messageReward(player.UserId,input,"late",true) and not store.sent)
+  assert(runtime:messageReward(player.UserId,input,"late") and #store.sent==1);runtime.mock=false
+  local data=assert(Schema.copy(profile.Data));profile.KeyInfo={Version="final"};store.saved.final={Data=data};profile.OnAfterSave:Fire(data)
+  assert(runtime.entries[player]==nil and next(runtime.service.sessions)==nil and player.attributes.TestAccount==nil)
+  for _,key in {"paperMilli","xpMilli","ownership","presets","looks","unlocksSeen","tallyMarks","chests"} do
+   assert(Schema.canonical({data[key]})==Schema.canonical({real[key]}),key)
+  end
+  -- Rejoin from what was saved.
+  local again=Fake.new(data);assert(runtime.service:attach(account,again,{connected=true,mapLoaded=true}).status=="ok")
+  local view=runtime.service:view(account).value
+  assert(view.paperMilli==777000 and view.xpMilli==real.xpMilli and view.tallyMarks==7 and not view.ownership.rubber)
+  runtime.service:detach(account)
+ end)
+ test("a crash with the test account on leaves the last autosave: the real profile, and not away",function()
+  local runtime,player,profile,entry=liveAccount();local before=kept(profile.Data);local now=profile.Data.seenAt+3600
+  assert(runtime:testAccount(player,"all") and runtime:testAccount(player,"paper"))
+  runtime.service.unix=function()return now end
+  profile.OnSave:Fire();local stored=assert(Schema.copy(profile.Data)) -- (what ProfileStore writes; then the server dies)
+  assert(kept(stored)==before and stored.seenAt==now)
+  local runtime2=setmetatable({service=Service.new({catalog=runtime.catalog,monotonic=function()return 1 end,unix=function()return now+60 end})},Runtime)
+  assert(runtime2.service:attach("back",Fake.new(stored),{connected=true,mapLoaded=true}).status=="ok")
+  local view=runtime2.service:view("back").value
+  assert(view.paperMilli==777000 and view.presets[2].name=="My build" and view.tallyMarks==7 and not view.ownership.rubber)
+  runtime:endTest(entry);runtime.entries[player]=nil;runtime.service:detach(entry.account)
+ end)
+ test("a session taken over while the test account is on leaves nothing behind",function()
+  local runtime,player,profile=liveAccount()
+  assert(runtime:testAccount(player,"all"));profile.active=false;profile.OnSessionEnd:Fire()
+  assert(next(runtime.service.sessions)==nil and runtime.entries[player]==nil and player.kicked)
+ end)
+ test("gifts and real rewards wait for the real profile; the test account's own rewards never reach it",function()
+  local runtime,player,profile,entry=liveAccount();local before=profile.Data.paperMilli;local processed=false
+  assert(runtime:testAccount(player,"paper"))
+  local message={kind="gift",giftId="gift/test",from=123,fromName="Alex",key="paper_pack_5000"}
+  task.spawn(profile.handler,message,function()processed=true end);task.wait(.1)
+  assert(not processed and player.attributes.Paper==100777 and not runtime:enqueue(player,{kind="contribution",points=10},"real"))
+  assert(runtime:testAccount(player,"off"));waitFor(function()return processed end)
+  assert(profile.Data.paperMilli==before+5000000)
+  assert(runtime:enqueue(player,{kind="contribution",points=10},"flown",nil,true) and #entry.queue==0)
+  assert(runtime:enqueue(player,{kind="contribution",points=10},"real") and runtime:flush(entry) and profile.Data.paperMilli>before+5000000)
   runtime.entries[player]=nil;runtime.service:detach(entry.account)
  end)
  practiceTest("the practice self gift follows the selected store message handler and receipt path",function()

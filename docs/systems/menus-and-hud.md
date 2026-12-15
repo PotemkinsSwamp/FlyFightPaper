@@ -177,7 +177,7 @@ Dev mode: in Studio, and on the game owner's own account in live servers (server
 [decision](../decisions/2026-10-29-dev-mode-on-alans-account.md)), a small "Dev" button in the bottom-right corner opens
 the **dev menu** (`DevTools.menu`, [decision](../decisions/2026-12-04-one-dev-menu.md); F8 hides or shows it): categories
 Match (fold cam = a real fold by the nearest enemy bot, `devFoldMe`; fold cam, paid gun = the same fold named by the lowest-level paid gun you don't have, so the weapon card is the buy moment; end match now; next mode; next Airspace spot), Bots
-(High-level bots: Regulars, Veterans and Aces), Account (level account or everything unlocked, rank-up note, first
+(High-level bots: Regulars, Veterans and Aces), Account (live too: the [test account](saving.md#the-test-account-the-owner-live); Studio: level account or everything unlocked, rank-up note, first
 visit), Looks (skin, trail), Rewards (tally marks, next day, playtime, treasure map, open chest, a pretend gift),
 Missions, Sound (Booster loudness: each booster's sound on a loop with a slider for how loud it is, `[` and `]` while flying; the three numbers show for Alan to read out) and Old (ace bots). Rows needing Studio's pretend save are left out live. Every other account gets no menu, and
 the server refuses its dev requests (it checks its own `Dev` mark). The desk's old dev panel code in `FlightHUD` never

@@ -162,6 +162,13 @@ function Spec.run()
   assert(f.outcomes[1].value.operationID~=f.outcomes[2].value.operationID and f.outcomes[2].value.type=="ReceiptAlreadyGranted")
   assert(f.sources[1]==false and f.sources[2]==false,"source dedupe would suppress a replay's callback")
  end)
+ test("nothing bought with Robux can reach the owner's test account",function()
+  local f=fixture();local entry=f.profiles.entries[f.player];entry.real={}
+  local ok,why=f.commerce:prompt(f.player,"paper_pack_1500");assert(not ok and why=="test_account" and #f.marketplace.calls==0)
+  assert(f.commerce:processReceipt(f:receipt("paper_pack_1500"))==Decisions.NotProcessedYet)
+  assert(not f.commerce:checkPasses(f.player) and #f.inputs==0)
+  entry.real=nil;assert(f.commerce:processReceipt(f:receipt("paper_pack_1500"))==Decisions.PurchaseGranted)
+ end)
  test("failed save remains pending and redelivery saves without granting Paper twice",function()
   local f=fixture({timeoutSeconds=4.5});f.profile.failSave=true
   local info=f:receipt("paper_pack_5000");local key=Profile.receiptKey(info.PurchaseId)

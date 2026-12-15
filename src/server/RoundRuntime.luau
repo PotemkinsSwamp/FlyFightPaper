@@ -85,6 +85,11 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     if other.kind=="bot" and not other.foeOf then self.flight:remove(other,"vacancy");self.bots.brains[other.id]=nil end
    end
    self.bots:fill()
+  elseif action=="devTest" and player:GetAttribute("Dev")==true and (value=="all" or value=="paper" or value=="off") then
+   -- The owner's test account, live too (ProfileRuntime:testAccount): only at the main menu, so no match is flown half on each.
+   if flight.pilots[player] or self.joined[player] or self.matchmaking.transfers[player] or not player:GetAttribute("ClassroomLoaded") then return end
+   self:flushPlaytime(player)
+   if profiles:testAccount(player,value) then self:sendProfile(player) else player:SetAttribute("MenuMessage","Saving is busy. Try again shortly.") end
   elseif action=="devMode" and player:GetAttribute("Dev")==true and (MatchRules.mode(value) or value=="NEXTSPOT") then
    -- Studio test mode: the next round uses this mode, and a running round ends now so the switch is quick.
    -- "NEXTSPOT" (Alan 2026-10-16): Airspace with the zone held still; each click moves it to the next spot, so every
@@ -364,6 +369,9 @@ function Runtime:bind(p)
   if not ok then warn("Could not join pilot: "..tostring(facts));return end
   p.team=facts.teamId
  end
+ -- A match flown on the owner's test account pays that account only, even after a switch back (Runtime:reward).
+ local entry=p.player and self.profiles.entries and self.profiles.entries[p.player]
+ if entry and entry.real then self.testFlown=self.testFlown or {};self.testFlown[p.player.UserId]=self.engine.round.id end
  p.identity={actorId=p.id,lifeId=tostring(p.life),participationId=p.id,matchId=self.engine.round.id,teamId=p.team}
  assert(self.engine:lifeStarted(p.identity))
  self.engine:setRating(p.id,p.kind=="bot" and Rating.tierRating(p.tier) or prior and self:pilotRating(p.player,prior))
@@ -390,9 +398,12 @@ function Runtime:combatEvent(kind,victim,extra,at)
  end
  self:earnings()
 end
+local NOT_FLOWN={inviteJoin=true,inviteReward=true,groupReward=true} -- given for friends and the group, not for a match
 function Runtime:reward(userId,source,input,at,accepted,beforeSend)
  if not self.rewardQueue then self.rewardQueue=RewardQueue.new(self.profiles) end
- self.rewardQueue:add(userId,source,input,at,accepted,beforeSend)
+ local round=self.engine and self.engine.round
+ local test=round~=nil and self.testFlown~=nil and self.testFlown[userId]==round.id and not NOT_FLOWN[input.kind]
+ self.rewardQueue:add(userId,source,input,at,accepted,beforeSend,test)
 end
 function Runtime:scorePopup(row)
  local player=Players:GetPlayerByUserId(row.userId)

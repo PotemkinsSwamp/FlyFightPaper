@@ -69,6 +69,17 @@ sales before then). The size check counts plain words (ids, records) at their re
 case; 1,000 records with real receipt names fit (`ProfileSchema.spec`). Ceiling: 1,000 receipts a player; the buy box
 stays shut from 990 (`receipt_cap` in `CommerceService:prompt`) so buys already paid still fit; never evict a record.
 
+## The test account (the owner, live)
+[Decision](../decisions/2026-12-15-live-test-account.md). `ProfileRuntime:testAccount(player, "all" | "paper" | "off")`, from the
+Dev menu (`RoundAction` "devTest", server-checked `Dev`, main menu only). On: the player's entry points at a copy of the save
+under its own account key, whose `Save` does nothing; `e.real` keeps the real profile, its session still open. `endTest` puts
+it back, and runs first on leaving, on a server move or shutdown and when the session is lost.
+- Anything that asks whose save this is checks `entry.real` on the server, or the `TestAccount` Player attribute.
+- Rewards carry a `test` flag (`RoundRuntime:reward`: this round was flown on the test account). Such a reward is dropped once the
+  real profile is back; an unflagged one waits for it (`RewardQueue`, `ProfileRuntime:enqueue`).
+- The real save's `seenAt` still moves with each autosave, so a crash is not "15 minutes away" (tally marks, treasure map).
+- `CommerceService` refuses prompts, receipts (Roblox asks again later) and pass grants while it is on.
+
 ## Daily and weekly missions
 
 The save keeps the current UTC day and week, both lists, swap counts, finished-daily total, calendar and fixed-card claim. Card validation checks the saved shape and its progress, so tuning new counts and thresholds preserves existing cards. The server picks cards from the player's ID and the gear their catalog and level say they own. Losing gear replaces an unfinished card for free. A finished card remains claimable.
