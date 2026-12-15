@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [the measured space heater](handoff-2026-12-14-second-map-lane-heater.md) in SnowDay-FlightTest.
+
 START HERE for [Snow Day frostbite and heaters](handoff-2026-12-14-second-map-lane-warmth.md). Standalone FlightTest only.
 
 START HERE for [the full Snow Day classroom and Play gallery](handoff-2026-12-14-second-map-lane-snow-room.md). Standalone FlightTest only.
