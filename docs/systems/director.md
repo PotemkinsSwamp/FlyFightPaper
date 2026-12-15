@@ -240,7 +240,7 @@ desks), with two more pairs crossing its nose, one chasing the other with its gu
   comes down the next one's lane, so the first one climbs away to the side.
 - The live match keeps running behind a film: after a few minutes of Play its scraps and trails drift into the
   picture. Film soon after starting Play; if a sheet shows stray scraps, restart Play and film again.
-- **Trailer (2026-12-14, version 2; Alan's verdict open).** Cut with Alan's fan-edit tool, clipAF (`D:\FanEdit\studio`, run as
+- **Trailer (2026-12-14, version 3; Alan's verdict open).** Cut with Alan's fan-edit tool, clipAF (`D:\FanEdit\studio`, run as
   `node D:/FanEdit/studio/packages/cli/dist/cli.js <command>`; its guides are in its `skills/` folder). The edit is one
   HTML file written by `shorts/trailer.py` in the footage folder (`TALL=1` for the phone cut) into the `trailer` and
   `trailer-tall` projects there; `lint`, `render --quality delivery --fps 60` (about a minute), then `audio` on the
@@ -250,6 +250,11 @@ desks), with two more pairs crossing its nose, one chasing the other with its gu
     the music's bar lines;
   - the game's own music ("not action-packed"), added whooshes, riser and bass hit, and "everything at once": action
     music under the game's own gun and kill sounds, nothing else added.
+  - music "not timed well" (version 2): the track's own final chord carries the last kill's bang and the title pops a
+    moment after, over the ring-out; scenes change where the music changes (its pickup into the loud part, then every
+    four bars); the next scene's sound comes in a quarter second early while the old one fades, and the picture
+    dissolves ([his words](../decisions/2026-12-14-clips-follow-the-plane-two-new-clips.md)). Find the track's hits
+    with a fine loudness scan (ffmpeg to raw samples, 20-50 ms windows); the tool's bar lines were half a second off.
   The four keeper clips were filmed over the same street, bridge, river and desk, so each scene is trimmed to a part
   the others do not show (my reviewer's finding); a better trailer needs fights filmed in other parts of the room.
   Music: Kevin MacLeod, "Volatile Reaction" (incompetech.com, CC BY 4.0): the credit line in
