@@ -74,9 +74,9 @@ function Spec.run()
 		assert(Looks.chanceWords(28) == "1 in 4" and Looks.chanceWords(66) == "3 in 5" and Looks.chanceWords(19.99) == nil)
 	end)
 	test("a chest's climbing chance: up with every miss, back to the start on a win, and drawn by the odds it shows (Alan 2026-12-15)", function()
-		local want = { paper = { "rare", 20.25, 10, "Rare+" }, sticker = { "legendary", 8.1, 3, "Legendary+" }, blue_ribbon = { "legendary", 28, 10, "Legendary+" },
-			golden_star = { "mythical", 20, 10, "Mythical" }, trail_paper = { "rare", 20.25, 10, "Rare+" }, trail_sticker = { "legendary", 8.1, 3, "Legendary" },
-			trail_blue_ribbon = { "legendary", 28, 10, "Legendary" } }
+		local want = { paper = { "rare", 20.25, 3, "Rare+" }, sticker = { "legendary", 8.1, 3, "Legendary+" }, blue_ribbon = { "legendary", 28, 5, "Legendary+" },
+			golden_star = { "mythical", 20, 5, "Mythical" }, trail_paper = { "rare", 20.25, 3, "Rare+" }, trail_sticker = { "legendary", 8.1, 3, "Legendary" },
+			trail_blue_ribbon = { "legendary", 28, 5, "Legendary" } }
 		local order = { common = 1, rare = 2, legendary = 3, mythical = 4 }
 		for _, chest in Looks.config().chests do
 			local id, climb = chest.id, want[chest.id]

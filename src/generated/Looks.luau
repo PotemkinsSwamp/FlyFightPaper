@@ -18,7 +18,7 @@ return JSONTypes.map({
         [1] = JSONTypes.map({
             ["base"] = "paper",
             ["climb"] = JSONTypes.map({
-                ["step"] = 10,
+                ["step"] = 3,
                 ["tier"] = "rare",
             }),
             ["cost"] = 1000,
@@ -54,7 +54,7 @@ return JSONTypes.map({
         [3] = JSONTypes.map({
             ["base"] = "blue_ribbon",
             ["climb"] = JSONTypes.map({
-                ["step"] = 10,
+                ["step"] = 5,
                 ["tier"] = "legendary",
             }),
             ["cost"] = 6500,
@@ -72,7 +72,7 @@ return JSONTypes.map({
         [4] = JSONTypes.map({
             ["base"] = "golden_star",
             ["climb"] = JSONTypes.map({
-                ["step"] = 10,
+                ["step"] = 5,
                 ["tier"] = "mythical",
             }),
             ["cost"] = 12000,
@@ -90,7 +90,7 @@ return JSONTypes.map({
         [5] = JSONTypes.map({
             ["base"] = "paper",
             ["climb"] = JSONTypes.map({
-                ["step"] = 10,
+                ["step"] = 3,
                 ["tier"] = "rare",
             }),
             ["cost"] = 1000,
@@ -126,7 +126,7 @@ return JSONTypes.map({
         [7] = JSONTypes.map({
             ["base"] = "blue_ribbon",
             ["climb"] = JSONTypes.map({
-                ["step"] = 10,
+                ["step"] = 5,
                 ["tier"] = "legendary",
             }),
             ["cost"] = 6500,

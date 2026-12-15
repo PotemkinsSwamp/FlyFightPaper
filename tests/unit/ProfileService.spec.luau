@@ -84,14 +84,14 @@ function Spec.run()
    assert(service:apply("user",op).value.skin==result.value.skin) -- (a retry is not another miss)
    return Looks.item(result.value.skin).tier
   end
-  profile.Data.paperMilli=20000000
+  profile.Data.paperMilli=90000000
   service.random=function()return 1 end -- the worst roll every time
-  assert(Looks.chestChance("paper",{paper=8})==100) -- (20.25 and ten more for each miss)
+  local worst=0;while Looks.chestChance("paper",{paper=worst})<100 do worst+=1 end -- the misses that make it certain
   service.policyInfo=function()return {ArePaidRandomItemsRestricted=false} end
   assert(service:chestPaperAllowed("user",{}))
   profile.Data.chests.stock.paper=5;profile.Data.chests.paidStock.paper=1
   assert(profile.Data.chests.misses==nil) -- (a save from before it)
-  for i=1,8 do assert(open("paper",i<=5 and "earned" or i==6 and "paidStock" or "paper")=="common" and profile.Data.chests.misses.paper==i) end
+  for i=1,worst do assert(open("paper",i<=5 and "earned" or i==6 and "paidStock" or "paper")=="common" and profile.Data.chests.misses.paper==i) end
   assert(open("trail_paper","paper")=="common" and profile.Data.chests.misses.trail_paper==1)
   assert(profile:EndSession());service:detach("user")
   local again=Fake.new(profile.LastSavedData);profile=again
