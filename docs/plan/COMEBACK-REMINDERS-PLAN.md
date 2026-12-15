@@ -66,6 +66,8 @@ every player who turned notifications on, under-13s too. Pairs with "something n
 - The gift note only at first; a "2 matches from finishing a weekly mission" note later if the numbers say so.
 
 ## Alan's one step
+**Done 2026-12-15:** he made the string; its id is in `config/economy.json` (`comeback.message_id`), so the notes go on
+with his next publish (Roblox sends none until the game has had 100 visits). Not yet seen arriving.
 In the Creator Dashboard: the game > Engagement > Notifications > Create a Notification String. Name: `DailyGift`.
 Text: `Your day {day} gift is waiting: {prize}. Join to open it!` (Roblox allows 99 letters. Changed 2026-12-15: it said
 "Play a match to open it", but the gift now opens on joining, so those words were false.) Then copy its id (the row's ... button > Copy Asset ID) to Claude.

@@ -71,9 +71,9 @@ balance aside). Strike items here as they are done.
     cardboard building ([decision](../decisions/2026-12-13-backlog-trim-and-graphics.md)).
 
 **Open now (checked against the code and history 2026-12-15)**
-16. Phones: the one-time standings tip and the small "Tap for standings" paper; the paper is shown to Alan before it
-    ships ([decision](../decisions/2026-12-14-phone-gaps-order-standings-paper.md)).
-17. The Paper count in the top right of Customize (same decision, spot A).
+16. ~~Phones: the one-time standings tip and the small "Tap for standings" paper~~: built 2026-12-15, pictures to Alan
+    the same day, his look next ([decision](../decisions/2026-12-14-phone-gaps-order-standings-paper.md)).
+17. ~~The Paper count in the top right of Customize (same decision, spot A)~~: built 2026-12-15, his look next.
 18. The phone aim guide jumping between planes in a group: the first fix was taken out, a new design needs his OK.
 19. The boxes around the abacus hall's beads (H11).
 20. Frame rate with 12 planes since the shine went in: not measured.

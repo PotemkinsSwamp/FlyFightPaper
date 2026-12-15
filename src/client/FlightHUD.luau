@@ -141,7 +141,7 @@ function HUD.start(getPlane, action)
 	end
 	zoneArrow = makeArrow("ZoneArrow")
 	local zoneMoveArrow, lastZone, zoneMovedUntil = makeArrow("ZoneMoveArrow"), nil, 0
-	local voteArrow, votePhase = makeArrow("VoteArrow"), false
+	local voteArrow, votePhase, playing = makeArrow("VoteArrow"), false, false -- (playing: a round is on)
 	local function arrowFor(index)
 		local arrow = arrows[index]
 		if not arrow then
@@ -221,7 +221,25 @@ function HUD.start(getPlane, action)
 	local standings = Instance.new("TextButton")
 	standings.Name, standings.Text, standings.BackgroundTransparency, standings.Size, standings.Parent = "Standings", "", 1, UDim2.fromScale(1, 1), round
 	standings.ZIndex = 6
-	standings.Activated:Connect(function() Root:SetAttribute("StandingsOpen", not Root:GetAttribute("StandingsOpen") or nil) end)
+	local function toggleStandings() Root:SetAttribute("StandingsOpen", not Root:GetAttribute("StandingsOpen") or nil) end
+	standings.Activated:Connect(toggleStandings)
+	-- ... and a small paper right under the strip always says so (Alan 2026-12-14: he asked for a standings button while
+	-- the tap was already there). It takes the tap too. Its top tucks behind the pencil, so the two read as one; its
+	-- letters are about 14 points on a phone. How long they stay open is counted (telemetry, "standings").
+	local tapPaper = note(top, "TapStandings", UIArt.hud.slip, 310, 68, 80, 38)
+	tapPaper.ZIndex = 0
+	local tapButton = standings:Clone()
+	tapButton.Parent = tapPaper
+	tapButton.Activated:Connect(toggleStandings)
+	local standingsSince
+	local function standingsWords()
+		local open = Root:GetAttribute("StandingsOpen") == true
+		tapPaper.Words.Text = open and "Tap to close" or "Tap for standings"
+		if standingsSince and not open then require(script.Parent.Report).view("standings", os.clock() - standingsSince) end
+		standingsSince = open and (standingsSince or os.clock()) or nil
+	end
+	Root:GetAttributeChangedSignal("StandingsOpen"):Connect(standingsWords)
+	standingsWords()
 	local star = PaperUI.image(round, "Star", UIArt.results.goldStar, 0, 0, 52, 52)
 	star.AnchorPoint, star.Visible, star.ZIndex = Vector2.new(0.5, 0.5), false, 5
 	-- Lays the pencil out round its words (and the gold star's room in 1st place). Runs when the words or the place
@@ -307,6 +325,7 @@ function HUD.start(getPlane, action)
 	local teams = { ["team:1"] = 0, ["team:2"] = 0 }
 	-- The screen map's top middle (ScreenFit): the match strip is in the top row; the notes stack under it.
 	ScreenFit.inRow(round)
+	ScreenFit.inRow(tapPaper) -- (the notes stack under it too)
 	ScreenFit.inColumn(capture, 1); ScreenFit.inColumn(status, 2); ScreenFit.inColumn(threat, 4); ScreenFit.inColumn(lockInfo, 4)
 	for _, piece in { capture, status, threat, lockInfo } do Instance.new("UIScale", piece).Name = "Fit" end -- shrinks it into a small phone's gap
 	-- Top right: the last four knock-downs, oldest on top, one torn notebook slip each (CombatEffects fills and fades them), pinned with a
@@ -337,7 +356,7 @@ function HUD.start(getPlane, action)
 	end
 	Root:GetAttributeChangedSignal("TutorialRoom"):Connect(stripShown.refresh)
 	game.ReplicatedStorage.FlyFightPaper:WaitForChild("RoundView").OnClientEvent:Connect(function(snapshot)
-		votePhase = snapshot.phase == "VOTE"
+		votePhase, playing = snapshot.phase == "VOTE", snapshot.phase == "ACTIVE"
 		local remaining=snapshot.endsAt and math.max(0,math.ceil(snapshot.endsAt-snapshot.serverTime)) or 0
 		local text=crayon(({CONTROL="AIRSPACE"})[snapshot.mode] or snapshot.mode or "","D7282F").."   "..crayon(string.format("%d:%02d",math.floor(remaining/60),remaining%60),"1F5BC8")
 		local apart=PaperUI.isPhone() and "  " or "   " -- (a phone: closer, so the line is shorter and its words bigger)
@@ -731,6 +750,7 @@ function HUD.start(getPlane, action)
 		top.UIScale.Scale = math.clamp((middle - menuRight - ScreenFit.GAP * 2) / (round.Size.X.Offset / 2), 0.2, phone and math.max(normal, 0.6) or normal)
 		top.Position = UDim2.fromOffset(middle, 8)
 		feed.Position = phone and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -16, 0, 10)
+		tapPaper.Visible = touch and round.Visible and playing and not watching -- (the live standings show only while a round is on)
 		for _, piece in { capture, status, threat, lockInfo } do
 			local x, y, fit = ScreenFit.place(piece)
 			piece.Position, piece.Fit.Scale = UDim2.new(0.5, x, 0, y), fit

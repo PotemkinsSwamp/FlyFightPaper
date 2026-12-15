@@ -6,7 +6,7 @@ return JSONTypes.map({
     ["bot_reward_factor"] = 1.0,
     ["comeback"] = JSONTypes.map({
         ["_comment"] = "Come-back notes (Alan 2026-12-07, docs/plan/COMEBACK-REMINDERS-PLAN.md): the Creator Dashboard notification string's id (DailyGift: 'Your day {day} gift is waiting: {prize}. Join to open it!'). Empty = off.",
-        ["message_id"] = "",
+        ["message_id"] = "2e39c8be-5c9a-4b42-ae6c-ce37a224fbd4",
     }),
     ["completion_min_active_seconds"] = 120,
     ["completion_min_qualifying_events"] = 3,

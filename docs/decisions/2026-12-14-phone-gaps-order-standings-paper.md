@@ -14,6 +14,8 @@ After his phone test ([playtest](../playtests/2026-12-14-phone-aim-guide-good-an
 - **The hangar's Paper count: show him options first** (2-3 designs to pick from) before building. **Picked (same
   day): A, the top-right corner** of the Customize screen, across from its title, using the main menu profile card's
   own Paper tile (paper-stack picture and number). Spots he chose from: `.planning/hangar-paper/paper-count-spots.jpg`.
+- **Built 2026-12-15:** the standings paper, its tip and the Paper count ([menus and HUD](../systems/menus-and-hud.md),
+  [planes and hangar](../systems/planes-and-hangar.md)); pictures `.planning/standings-paper/`. Alan's look next.
 - **What phones lack against PC (checked 2026-12-14):** only the standings hint above and the hangar's Paper count
   (missing on PC too). Every other PC key has a phone button (launch, fresh plane, menu, boost, brake, weapon 2,
   voting, the Range, skipping the tutorial).

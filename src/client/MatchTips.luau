@@ -71,6 +71,9 @@ local TIPS = {
 	{ key = "tipEnemy", hint = true, text = "Enemy planes are this way!", target = "enemy",
 		when = function(c) return c.flying and c.enemy ~= nil and c.unseenFor >= ENEMY_WAIT end,
 		done = function(c) return c.foldedAt ~= nil end },
+	-- Phones have no Tab (Alan 2026-12-14): the score strip opens the standings. Not after it has been opened once.
+	{ key = "tipStandings", text = "Tap the score at the top to see the standings.", point = "score",
+		when = function(c) return c.flying and Touch.active() and not Root:GetAttribute("StandingsOpen") end },
 	{ key = "tipDesk", skip = "flight", text = "Your desk: change your loadout here, then LAUNCH.", when = function(c) return c.state == "DESK" end },
 }
 
@@ -159,6 +162,15 @@ function Tips.start(getPlane)
 			-- Where a left thumb rests (the stick appears under it, anywhere on the left half: TouchControls).
 			local at = gui.AbsoluteSize * Vector2.new(0.18, 0.72)
 			return at - Vector2.new(50, 50), at + Vector2.new(50, 50)
+		elseif what == "score" then
+			local info = player.PlayerGui:FindFirstChild("MatchInfo")
+			local strip = info and info.Enabled and info:FindFirstChild("Round", true)
+			if strip and strip.Visible then
+				local low = strip.AbsolutePosition - gui.AbsolutePosition
+				local paper = info:FindFirstChild("TapStandings", true) -- (its "Tap for standings" paper too: the arrow ends under it)
+				local tall = paper and paper.Visible and paper.AbsolutePosition.Y + paper.AbsoluteSize.Y - strip.AbsolutePosition.Y or strip.AbsoluteSize.Y
+				return low, low + Vector2.new(strip.AbsoluteSize.X, tall)
+			end
 		elseif what == "lift" then
 			local hud = player.PlayerGui:FindFirstChild("FlightHUD")
 			local strip = hud and hud.Enabled and hud:FindFirstChild("LiftStrip", true)

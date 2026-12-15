@@ -49,6 +49,38 @@ local function piece(parent, name, x, y, w, h, shadowed)
 	return label
 end
 
+-- One stat square at preview (sx, sy): its torn plate, the picture at the left, the number big over its label in the
+-- room right of it. `alone` (not on the card): the number and label a little smaller and higher, clear of the paper's torn edges.
+-- Returns the number's label.
+local SQ_W, SQ_H = 340, 145
+local PAPER_STAT = { "paper", 27, 540, "stat1", UIAssets.shop.iconPaperSmall, 118, 626 / 476, "Paper" }
+local function statSquare(card, sx, sy, plate, icon, iw, shape, label, phoneLabel, alone)
+	piece(card, plate, sx, sy, 376, SQ_H + 2 * PAD, true)
+	local ih = iw / shape
+	if PIECES[icon] then piece(card, icon, sx + 12, sy + (SQ_H - ih) / 2, iw, ih)
+	else PaperUI.image(card, "Icon", icon, P(sx + 12), P(sy + (SQ_H - ih) / 2), P(iw), P(ih)) end
+	local left, right = sx + 12 + iw + 4, sx + SQ_W - 10
+	local number = PaperUI.loud(PaperUI.words(card, "Number", "", P(left), P(sy + (alone and 9 or 10)), P(right - left), P(76), T(alone and 55 or 72)))
+	number.TextXAlignment = Enum.TextXAlignment.Center
+	PaperUI.fitWords(number, P(right - left))
+	local words = PaperUI.ink(card, "Label", label, P(left), P(sy + (alone and 77 or 84)), P(right - left), P(SQ_H - 92), T(36))
+	PaperUI.fitWords(words, P(right - left))
+	PaperUI.phone(words, { TextSize = alone and 30 or 35, Text = phoneLabel or label })
+	return number
+end
+-- The Paper square on its own, for other screens (Customize's top right, Alan 2026-12-14: spot A), `w` wide with its top
+-- left at (0, 0) of `holder`. Returns set(amount).
+ProfileCard.PAPER_SHAPE = SQ_W / SQ_H
+function ProfileCard.paperSquare(holder, w)
+	local square = Instance.new("Frame")
+	square.Name, square.BackgroundTransparency, square.Size, square.Parent = "PaperSquare", 1, UDim2.fromOffset(P(SQ_W), P(SQ_H)), holder
+	local grow = Instance.new("UIScale")
+	grow.Scale, grow.Parent = w / P(SQ_W), square
+	local plate, icon, iw, shape, label = table.unpack(PAPER_STAT, 4)
+	local number = statSquare(square, 0, 0, plate, icon, iw, shape, label, nil, true)
+	PaperUI.image(square, "Pin", UIAssets.hud.pinBlue, P(6), P(-16), P(44), P(44)) -- (held to the board, as the card is)
+	return function(amount) number.Text = tostring(amount) end
+end
 -- A name cut out of cream paper round its letters (no plate): the letters' thick cream outline, a cream band filling
 -- the dips between them (running on to the left behind a badge by reachLeft), a darker rim, a soft shadow, ink letters
 -- on top. Everything follows the text, so it works for any name. Returns the holder; set(text) fits it into `room`.
@@ -155,27 +187,14 @@ function ProfileCard.new(parent, x, y)
 	-- The four stats: picture at the left, the number big over its label in the room right of it. On a phone the labels
 	-- grow to the skin names' size (Alan 2026-12-14: 10-11 points there), and "Planes downed", too long for its square at
 	-- that size, says "Folds" (the game's own word for downing a plane).
-	local SQ_H = 145
 	local numbers = {}
 	for _, s in {
-		{ "paper", 27, 540, "stat1", UIAssets.shop.iconPaperSmall, 118, 626 / 476, "Paper" },
+		PAPER_STAT,
 		{ "downed", 387, 540, "stat2", "iconDowned", 96, 124 / 111, "Planes downed", "Folds" },
 		{ "wins", 27, 704, "stat3", UIAssets.results.goldStar, 108, 152 / 142, "Wins" },
 		{ "matches", 387, 704, "stat4", "iconFlag", 92, 1, "Matches" },
 	} do
-		local key, sx, sy, plate, icon, iw, shape, label, phoneLabel = table.unpack(s)
-		piece(card, plate, sx, sy, 376, SQ_H + 2 * PAD, true)
-		local ih = iw / shape
-		if PIECES[icon] then piece(card, icon, sx + 12, sy + (SQ_H - ih) / 2, iw, ih)
-		else PaperUI.image(card, "Icon", icon, P(sx + 12), P(sy + (SQ_H - ih) / 2), P(iw), P(ih)) end
-		local left, right = sx + 12 + iw + 4, sx + 340 - 10
-		local number = PaperUI.loud(PaperUI.words(card, "Number", "", P(left), P(sy + 10), P(right - left), P(76), T(72)))
-		number.TextXAlignment = Enum.TextXAlignment.Center
-		PaperUI.fitWords(number, P(right - left))
-		numbers[key] = number
-		local words = PaperUI.ink(card, "Label", label, P(left), P(sy + 84), P(right - left), P(SQ_H - 92), T(36))
-		PaperUI.fitWords(words, P(right - left))
-		PaperUI.phone(words, { TextSize = 35, Text = phoneLabel or label })
+		numbers[s[1]] = statSquare(card, s[2], s[3], table.unpack(s, 4))
 	end
 	-- One pin holds the card to the board.
 	PaperUI.image(card, "PinTop", UIAssets.hud.pinBlue, P(365), P(-22), P(52), P(52))

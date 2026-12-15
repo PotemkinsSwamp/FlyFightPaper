@@ -154,6 +154,9 @@ Mount rules: use ordered compatible attachment positions. Heavy accepts heavy/me
 medium/light; light accepts light. Total capacity AND mount types AND owned/level-eligible selections must
 pass. No free heavy compatibility from other parts. Purchasing a weapon unlocks its type, not consumable
 copies. Each utility costs mass and supplies its own boost meter; one utility slot, starter empty.
+**Your Paper in Customize (Alan 2026-12-14, spot A; built 2026-12-15):** the main menu profile card's Paper square
+(`ProfileCard.paperSquare`), pinned at the top right over the stats paper, on every Customize page but the Range's. It
+follows your Paper as you buy; seen on PC and an iPhone 14 size, up to 1,250,000.
 **Lift by plane type (Alan 2026-12-15, "yes put those lift numbers in"; seconds on a full tank before weapon weight,
 `base_lift`):** small planes least (Swift Fold 100 -> 80, Racing Fold 91 -> 72), balanced ones most (Classic Fold 93 ->
 98, Courier Fold 101 -> 106), the Gunships unchanged (92 and 83: their guns' weight costs them more). Small = holds

@@ -2,6 +2,7 @@
 -- hangar-customize-b.png). Index tabs down its edge pick a category, the left page shows the plane (the Gear page shows
 -- its numbered mounts), the right page holds the cards, and the stat sheet and Save sit beside it.
 -- Categories are a list so it can grow: skins, trails and part skins later are one more TABS row plus their page.
+local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Root = game.ReplicatedStorage.FlyFightPaper
 local Schema = require(Root.Shared.ProfileSchema)
@@ -17,6 +18,7 @@ local Chests = require(script.Parent.HangarChests)
 local Capsule = require(Root.Shared.Capsule)
 local BetaWelcome = require(script.Parent.BetaWelcome)
 local PartBuyNote = require(script.Parent.PartBuyNote)
+local ProfileCard = require(script.Parent.ProfileCard)
 local ScreenFit = require(script.Parent.ScreenFit)
 local Customize = {}
 
@@ -47,6 +49,8 @@ local PHOTO = { 75, 250, 530, 635 } -- the 3D plane on the left page, above its 
 local STATS_W, STATS_Y = 540, 160
 local STATS_X = 1900 - STATS_W
 local MID = STATS_X + STATS_W / 2
+local PAPER_Y, PAPER_H = 18, 112 -- the Paper count's square, clear of the stats paper's tape
+local setPaper = setmetatable({}, { __mode = "k" }) -- its holder -> set(amount)
 
 -- A part's own Robux price, without any skip cost (CommerceRules.partRobux has the rule).
 function Customize.unlockRobux(paperPrice) return CommerceRules.partBaseRobux(paperPrice) end
@@ -322,6 +326,18 @@ function Customize.draw(content, ctx)
 	local title = image(content, "TitleTape", Assets.ingame.tapeLabel, 400, 21, 900, 123) -- the tape's own shape
 	PaperUI.loud(words(title, "Label", ctx.classes and "Skins & trails" or ctx.range and "Range Customize" or "Customize", 0, 0, 900, 123, ctx.range and 72 or 88)).TextXAlignment = Enum.TextXAlignment.Center
 
+	-- Your Paper, at the top right over the stats paper (Alan 2026-12-14: spot A, the main menu profile card's own square).
+	-- Not in the Range: nothing is bought there.
+	if not ctx.range then
+		local holder, new = ctx.ui.instance(ctx.side, "PaperCount", "Frame")
+		if new then
+			holder.BackgroundTransparency = 1
+			local w = PAPER_H * ProfileCard.PAPER_SHAPE
+			holder.Position, holder.Size = UDim2.fromOffset(MID - w / 2, PAPER_Y), UDim2.fromOffset(w, PAPER_H)
+			setPaper[holder] = ProfileCard.paperSquare(holder, w)
+		end
+		setPaper[holder](Players.LocalPlayer:GetAttribute("Paper") or ctx.profile and ctx.profile.paper or 0)
+	end
 	-- Index tabs first so they tuck under the right page; the picked one sticks out further.
 	for i, tab in Customize.TABS do
 		if ctx.classes and tab.slot ~= "skin" and tab.slot ~= "trail" then continue end
