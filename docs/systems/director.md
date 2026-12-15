@@ -427,6 +427,28 @@ landscape; Alan: "Yes, keep it" (`clips\keep\team-fight*.mp4`).
   sit side by side. Stay on the hunter's tail, on the wing away from the quarry, and keep the stretch short (the
   hunter flies it at 1.5 times its speed with a waypoint's `at`).
 
+## The edit pass
+Alan (2026-12-15): a finished clip "needs an edit pass ... exciting, cool, action-packed ... music, visual effects
+... that whole cinematic pass". A first quick pass (music laid under the finished clip, the same zoom-shake-flash on
+every kill, a colour split, a speed-up) he refused: "you kind of just threw some things at a wall". What the research
+says works and why: [edit craft research](../research/EDIT-CRAFT-RESEARCH-2026-12-15.md).
+**Status: plan below waiting for his yes; nothing built.** The refused draft's script is `shorts/cinematic.py` in the
+footage folder; the pass that replaces it replaces that file.
+
+The rules the pass follows (each from the research page):
+- **The song leads.** Its section is chosen and its beats measured first; every kill lands on a beat, the biggest
+  on the drop (where the full beat crashes in), the end card on the track's own last chord.
+- **Kills are synced, not cuts**: the clip stays one unbroken camera.
+- **The footage's speed follows the beat**: dull flying is rushed (1.5 to 2.5 times, with motion blur), the two
+  pencil rides stay slow (filmed slow in the game, real frames), nothing dull plays at normal speed.
+- **Three sizes of hit, never one:** a gun kill gets a small pop (a 3-frame freeze and a small camera turn); a
+  pencil kill gets the music dropping away before it, a longer freeze, a drawn crayon impact frame for 2 or 3
+  frames and a bigger shake; the end card gets the chord.
+- **Our own materials, not the dark "phonk" kit:** no full-screen flash, no colour split, no dark corners; one
+  bright grade from start to finish. Nothing flashes more than three times a second; no accent longer than 8
+  frames; the plane is never hidden.
+- A sample of one stretch goes to Alan before the whole clip is built.
+
 ## Code
 | File | What it does |
 |---|---|

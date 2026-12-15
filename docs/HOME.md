@@ -111,6 +111,7 @@ otherwise.
 - [Touch aim research 2026-10-23](research/TOUCH-AIM-RESEARCH-2026-10-23.md): how games give phone and controller players aim help, tuning numbers to start from, and how we'll measure it.
 - [How the hits climbed 2026-12-01](research/CHARTS-HITS-2026-12-01.md): Steal An Egg, Steal a Brainrot, Grow a Garden and autumn 2026's fastest new games: what held and grew them.
 - [How Roblox picks games 2026-12-01](research/ROBLOX-DISCOVERY-2026-12-01.md): Home's Recommended For You signals (days played, 60-minute playtime cap, bounce, co-play, spend days) and what each chart measures.
+- [Edit craft research 2026-12-15](research/EDIT-CRAFT-RESEARCH-2026-12-15.md): what makes a game "edit" exciting: the song leads, kills on the beat, speed that follows the beat, hits sized to the moment, measured limits on effects, open tools
 - [Marketing research 2026-12-14](research/MARKETING-RESEARCH-2026-12-14.md): the 16+ start, Roblox Moments, Roblox Ads costs, share links, creator prices and a starter list of 30, posting automation, the rules.
 - [Daily and playtime rewards 2026-12-01](research/DAILY-AND-PLAYTIME-REWARDS-2026-12-01.md): our 28-day gift and playtime map next to Wings Fight and Adopt Me; what saving a missed day costs elsewhere.
 - [First minutes research 2026-12-02](research/FIRST-MINUTES-RESEARCH-2026-12-02.md): what keeps a new player past the first one and three minutes; beginners' rooms at the door with Roblox's custom matchmaking.

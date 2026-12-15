@@ -55,6 +55,18 @@ Team fight clip, tall and landscape with its weapon sounds: "Yes, keep it" (in `
   blue paper at the bottom), school supplies and cut-paper bursts in mirrored layers, see-through between the pieces.
   It is assembled from separately drawn pieces, never cut out of a concept picture.
 
+## The edit pass (same day, after "Yes, keep it")
+
+- "It needs an edit pass. Like, it needs to be exciting, cool, action-packed. It needs to be music, visual effects.
+  Like, it needs that whole, like, cinematic pass."
+- On my first quick pass (music under the finished clip, one zoom-shake-flash on every kill, a speed-up): "No, that's
+  not it. You didn't even spend time planning out how you could make it look exciting ... surely there's research you
+  can do about what works and what doesn't work ... A lot of it comes from like edits ... clips from like video games
+  ... edited in a certain way to produce a certain excitement in the viewer. And you didn't plan any of that. You kind
+  of just threw some things at a wall."
+- So: research first ([edit craft research](../research/EDIT-CRAFT-RESEARCH-2026-12-15.md)), then a plan in beats
+  for his yes ([Director, "The edit pass"](../systems/director.md#the-edit-pass)), then a sample, then the clip.
+
 ## Where it lives
 
 - How the emblem is built and how the ending is filmed: [Director](../systems/director.md) ("The ending and the end
