@@ -13,9 +13,9 @@ Picked to build on 2026-11-29 ("we definitely need the comeback reminders as wel
    be changed. Roblox shows it at most once every 30 days, never to players under 13 or to players who already said
    yes. Saying no changes nothing in the game (Roblox's rule).
 2. **About 24 hours after they last joined:** if they haven't come back, a note in their Roblox app and on their phone,
-   with the Gift Calendar's real next day: "Your day 2 gift is waiting: 125 Paper. Play a match to open it." On a
-   chest day: "Your day 7 gift is waiting: a Paper chest! Play a match to open it." (The gift opens with the day's
-   first match, so the note says so.) Tapping Join opens the game.
+   with the Gift Calendar's real next day: "Your day 2 gift is waiting: 125 Paper. Join to open it!" On a chest day:
+   "Your day 7 gift is waiting: a Paper chest. Join to open it!" (The gift opens on joining.) Tapping Join opens the
+   game.
 3. **One note per time away.** If they don't come back, no second note. Playing again sets up the next one.
 
 ## Free rewards panel (Alan 2026-12-07: "that's what this needs to be wrapped around")
@@ -67,7 +67,8 @@ every player who turned notifications on, under-13s too. Pairs with "something n
 
 ## Alan's one step
 In the Creator Dashboard: the game > Engagement > Notifications > Create a Notification String. Name: `DailyGift`.
-Text: `Your day {day} gift is waiting: {prize}. Play a match to open it.` (Roblox allows 99 letters.) Then copy its id (the row's ... button > Copy Asset ID) to Claude.
+Text: `Your day {day} gift is waiting: {prize}. Join to open it!` (Roblox allows 99 letters. Changed 2026-12-15: it said
+"Play a match to open it", but the gift now opens on joining, so those words were false.) Then copy its id (the row's ... button > Copy Asset ID) to Claude.
 
 ## How we'll know
 - Creator Dashboard > the game > Engagement > Notifications > Analytics: players who turned notes on, how many tap them,

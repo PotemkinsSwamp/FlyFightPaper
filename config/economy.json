@@ -60,7 +60,7 @@
     "paper": 100
   },
   "comeback": {
-    "_comment": "Come-back notes (Alan 2026-12-07, docs/plan/COMEBACK-REMINDERS-PLAN.md): the Creator Dashboard notification string's id (DailyGift: 'Your day {day} gift is waiting: {prize}. Play a match to open it.'). Empty = off.",
+    "_comment": "Come-back notes (Alan 2026-12-07, docs/plan/COMEBACK-REMINDERS-PLAN.md): the Creator Dashboard notification string's id (DailyGift: 'Your day {day} gift is waiting: {prize}. Join to open it!'). Empty = off.",
     "message_id": ""
   },
   "welcome_chest": {
