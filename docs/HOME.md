@@ -42,7 +42,7 @@ otherwise.
 - [Bots in the town plan](plan/BOTS-IN-TOWN-PLAN.md): bots fly through the streets and holes, follow and hide, and stop crashing (approved 2026-11-25)
 - [Charts research plan](plan/CHARTS-RESEARCH-PLAN.md): the full pass on how Roblox picks games, then what moves those numbers, then what we change (research done; waiting on Alan's picks)
 - [Daily gift plan](plan/DAILY-GIFT-PLAN.md): the daily gift earned by a played match, bigger, shown on Rewards (how it works, waiting on Alan)
-- [Store page plan](plan/STORE-PAGE-PLAN.md) (parked until right before release): title, icon, pictures, video, description, and Roblox's 16+ launch rule
+- [Store page plan](plan/STORE-PAGE-PLAN.md) (taken up again 2026-12-15, ideas waiting on Alan): title, icon, pictures, video, description, and Roblox's 16+ launch rule
 - [Marketing plan](plan/MARKETING-PLAN.md) (waiting on Alan): players for the beta: 16+ first, Roblox Moments, our own TikTok/Instagram/Shorts, Roblox Ads, small creators
 - [Marketing creative plan](plan/MARKETING-CREATIVE-PLAN.md) (waiting on Alan): what makes the dogfights look exciting: shot list, clip series, scripted bot scenes with a director camera, how clips are cut, the trailer
 - [Clip scripts and the overnight clip run](plan/MARKETING-CLIP-SCRIPTS.md) (waiting on Alan): ten scripts (S1 his chase ... S10 the trailer), the overnight steps, adversarial review
@@ -113,6 +113,7 @@ otherwise.
 - [How the hits climbed 2026-12-01](research/CHARTS-HITS-2026-12-01.md): Steal An Egg, Steal a Brainrot, Grow a Garden and autumn 2026's fastest new games: what held and grew them.
 - [How Roblox picks games 2026-12-01](research/ROBLOX-DISCOVERY-2026-12-01.md): Home's Recommended For You signals (days played, 60-minute playtime cap, bounce, co-play, spend days) and what each chart measures.
 - [Edit craft research 2026-12-15](research/EDIT-CRAFT-RESEARCH-2026-12-15.md): what makes a game "edit" exciting: the song leads, kills on the beat, speed that follows the beat, hits sized to the moment, measured limits on effects, open tools
+- [Store tile research 2026-12-15](research/STORE-TILE-RESEARCH-2026-12-15.md): what gets a Roblox tile clicked: 24 climbing new games against 24 shrinking ones, our nearest lookalikes, Roblox's picture advice.
 - [Marketing research 2026-12-14](research/MARKETING-RESEARCH-2026-12-14.md): the 16+ start, Roblox Moments, Roblox Ads costs, share links, creator prices and a starter list of 30, posting automation, the rules.
 - [Daily and playtime rewards 2026-12-01](research/DAILY-AND-PLAYTIME-REWARDS-2026-12-01.md): our 28-day gift and playtime map next to Wings Fight and Adopt Me; what saving a missed day costs elsewhere.
 - [First minutes research 2026-12-02](research/FIRST-MINUTES-RESEARCH-2026-12-02.md): what keeps a new player past the first one and three minutes; beginners' rooms at the door with Roblox's custom matchmaking.

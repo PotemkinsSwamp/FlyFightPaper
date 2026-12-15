@@ -1,9 +1,9 @@
 # Store page plan
 
-**Status:** written 2026-12-09; **parked by Alan the same day** ("something we do right before we release"). Its
-questions wait until then. Nothing made, nothing uploaded. The store page is the last
-job before going public ([beta direction](../decisions/2026-11-29-beta-release-direction.md), the "Going public" bar
-on the [roadmap](BETA-ROADMAP.md)). Roblox's rules below were re-read on 2026-12-09.
+**Status:** written 2026-12-09, parked the same day, **taken up again by Alan 2026-12-15** ("we can start building the
+actual experience page ... everything I put off till the end", [decision](../decisions/2026-12-15-experience-page-starts-now.md)).
+The icon and pictures were re-planned that day from [what gets a tile clicked](../research/STORE-TILE-RESEARCH-2026-12-15.md);
+waiting on his yes to the ideas below. Nothing made, nothing uploaded. Roblox's rules were re-read on 2026-12-15.
 
 ## What a player sees before they ever join
 1. **On Roblox's Home and the charts:** one tile: a wide picture (or the square icon), the title, players online.
@@ -15,28 +15,35 @@ on the [roadmap](BETA-ROADMAP.md)). Roblox's rules below were re-read on 2026-12
 ## The pieces, and what I propose for each
 ### Title
 Roblox shows games less whose titles lead with giveaways; both rivals put a tag and an emoji in theirs.
-- **A (my pick): `Fly Fight Paper ✈️ Paper Plane Dogfights [BETA]`** (47 characters): the name, then the three words a player would
+- **A: `Fly Fight Paper ✈️ Paper Plane Dogfights [BETA]`** (47 characters): the name, then the three words a player would
   search for. The name alone has no "plane" in it.
-- B: `Fly Fight Paper ✈️ [BETA]`: shortest; relies on the picture to say what the game is.
+- **B (my pick since 2026-12-15): `Fly Fight Paper ✈️ [BETA]`**: shortest; relies on the picture to say what the game is.
 - C: `[BETA] Fly Fight Paper: Paper Plane Dogfights`: the tag first, as your roadmap line says ("title with Beta").
 
 ### Icon (square, 512 x 512, must still read at 150 x 150)
-One thing, big: a paper plane banking toward us with its trail, the classroom soft behind it. No words (the title
-sits beside it everywhere it is shown). Two or three versions for you to pick from: the starter plane, a Mythical
-(the Dragon), and two planes in a chase.
+No words: the title sits beside it. Three to try:
+- **A (my pick): Nose to nose.** A giant kid's face fills the icon, eyes crossed at a tiny paper plane about to bump
+  their nose. It says paper plane, giant room and funny at once, and nobody on the charts has it.
+- **B: The Dragon.** The Dragon skin head-on, wings out, on plain sky blue. The thing to want.
+- **C: The throw.** A hand letting go of a folded plane, the plane coming at us.
 
-### Pictures (16:9, 1920 x 1080)
-Four at launch. With 2 to 5 switched on, Roblox shows each to different players and gives the winners more views
-(+8.5% plays on average in its own test), and it advises leaving them all on. Nothing important along the bottom
-edge: the players-online number covers it.
-1. **The chase:** two or three planes dogfighting over the toy town, the classroom behind. The hook.
-2. **The room:** the whole giant classroom, kids at their desks, planes in the air. "You are tiny."
-3. **Build your plane:** the hangar with parts and skins laid out. The collection.
-4. **A Mythical and its trail,** close up. The thing to want.
+The first idea (a lone plane over a soft classroom) is dropped: it is nearly PAPER PLANES!'s picture.
 
-All four are the real game, shot in Play with the free camera and the flight screen hidden, then cropped and at most
-lightly brightened: the page has to match the game or Roblox shows it less. A short caption in our own lettering on
-each is an option, not a need.
+### Pictures (16:9, 1920 x 1080, under 3 MB)
+Five, each giving a different reason to play, all left on so Roblox finds the winners. Nothing important along the
+bottom edge: the players-online number covers it.
+1. **Tiny dogfight, giant kid.** Two planes, one on the other's tail, rip past a giant kid's startled face. Scale and a fight.
+2. **You throw it.** From just behind your own hand at your desk: the plane leaving, the paper city and the fight ahead.
+3. **Plain sheet to Dragon.** The starter plane on the left, an arrow, the Dragon on the right. What you can become.
+4. **Get off my tail.** From in front of our plane, looking back: a Mythical close behind, through the book stacks.
+5. **The whole room.** Twelve planes over the toy town, giant kids all around. The world.
+
+Concepts come first as drawn pictures, to choose the idea. The final ones use our real models in the real room, so the
+page matches the game. Picture 4 is the likeliest to be refused by Roblox (see the rules below), so no shot is shown
+landing. A caption in our own lettering is an option on picture 3 only.
+
+**The shelf test:** every concept is placed at real size in a row of the tiles it would sit beside on Roblox, before
+Alan sees it. One that doesn't stand out there is redone.
 
 ### Video (optional, shown first on the page)
 20 to 30 seconds of real play: the throw from the desk, a chase, a fold, the winners' moment, the hangar. Roblox's
@@ -102,28 +109,26 @@ Roblox's list of what icons and pictures must not contain includes firearms poin
 violent contact, and "weapons in or near schools". Ours is a classroom with toy planes flicking paper and pencils.
 My reading: we are fine if every picture shows **planes, paper and school supplies as toys**: no gun shapes, no
 crosshair, no flight screen, no plane being hit at the moment of the shot. Moderation is Roblox's call, not mine;
-four pictures means one refusal does not leave the page bare. The description says "launchers", not "weapons".
+five pictures means one refusal does not leave the page bare. The description says "launchers", not "weapons".
 
 ## The order I would work in
-1. Your answers to this note (title, the four pictures, icon direction, video yes or no).
-2. I shoot the pictures in my own muted Play and put them through the design checklist and an independent look.
-3. You see every picture together as the page would show them. Changes until you say yes.
-4. Upload on your go: by you in Creator Hub, or by me through Roblox's Open Cloud.
-5. The words: title and description as a text file ready to paste.
-6. Video, event listing, the questionnaire answer sheet.
+1. Alan's yes or changes to the ideas above.
+2. Concepts of the three icons and five pictures, through the shelf test and the design checklist. He picks.
+3. The words: title, description, event listing, and the questionnaire answer sheet. None of it needs Studio.
+4. The final pictures from the real models and room, when the First Fold window is free.
+5. The page video comes from the clips work ([creative plan](MARKETING-CREATIVE-PLAN.md)), not from here.
+6. Everything shown together as the page would look; upload on his go.
 
 ## Cost
-- Icon and four pictures: about 2 to 3 hours of mine, three or four muted Play runs, one reviewer helper. No money.
-- Video: 1 to 2 hours more, and a recording run on your screen.
+- Concepts: Codex pictures on your ChatGPT plan. No money. The final pictures need a few muted Play runs.
 - Roblox's fees in the section above are separate and yours to decide.
 
 ## What I need from you
-1. Title: A, B or C.
-2. The four pictures as listed, or change the list.
-3. Icon: which of the three directions to try first, or all three.
-4. Video now, later or never.
-5. Whether your account is ID-verified with 2-step on, and whether it has had Plus or Premium for 2 months: that
-   decides which of the under-16 routes are open.
+1. The three icons and five pictures above: yes, or what to change.
+2. Title: A, B or C. My pick is now **B**: climbing games' titles are short (21 characters in the middle), and the
+   picture can say "dogfight". A stays the choice if being found by typing "paper plane" matters more.
+3. Whether your account is ID-verified with 2-step on, and whether it has Plus or Premium and since when. One way to
+   open the game to under-16s needs two months of it, so it is the only item here that takes calendar time.
 
 ## Related
 [Beta roadmap](BETA-ROADMAP.md) · [Release backlog](RELEASE-BACKLOG.md) · [Charts research plan](CHARTS-RESEARCH-PLAN.md) ·

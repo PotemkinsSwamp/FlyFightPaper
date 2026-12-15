@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-15 The experience page starts now, research first](2026-12-15-experience-page-starts-now.md)
 - [2026-12-15 A test account on Alan's own live account: everything unlocked or Paper, and the real profile back after](2026-12-15-live-test-account.md)
 - [2026-12-15 After a chest: back where you were, Buy another, papers made like the chest](2026-12-15-chest-prize-page.md)
 - [2026-12-15 A chest's chance climbs with bad luck, on a bar you can see; repeats stay](2026-12-15-chest-chance-climbs.md)
