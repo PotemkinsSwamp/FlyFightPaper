@@ -2445,3 +2445,12 @@ Back to [HOME](../HOME.md)
 - **`LocalTransparencyModifier` is not copied by `Clone()`** (tried in Studio, 2026-12-15): a copy of a hidden part is visible. The desk's plane photo counts on it.
 - **The two sides must tell the same time** (2026-12-15): on the port the player's clock ran seconds ahead of the server's, so the server turned down every
   shot and nothing looked broken except that nobody got hurt. Compare `GetServerTimeNow` on both sides first when shots do nothing.
+- **How Roblox lays a MaterialVariant's picture** (measured in Studio, 2026-12-15): on each side of a part by itself, from that side's top left
+  corner, one picture every `StudsPerTile` studs, multiplied by the part's colour. Same for wedges, balls and cylinders.
+- **A `ColorGradingEffect` changes the picture even with its own settings untouched** (measured in Studio, 2026-12-15): it bends every colour along a
+  film-like curve, darker darks and softer whites. Two places with the same Lighting numbers look different when only one of them has it.
+- **Studio's Edit view leaves out depth of field** (2026-12-15). Compare a port or a film with a picture taken in Play, never with one taken in Edit.
+- **Pure metal in Roblox still catches the room's soft light** (measured in Studio, 2026-12-15): all of `Ambient`, about half of the sun's. In engines that only
+  let metal mirror, the same part comes out nearly black.
+- **Check the real window, not only pictures the program takes of itself** (2026-12-15): the port's window had been upside down for hours while every test
+  picture was right, because the last step onto the screen was never in a picture.

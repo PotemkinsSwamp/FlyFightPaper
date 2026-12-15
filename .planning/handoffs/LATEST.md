@@ -4,8 +4,8 @@
 
 START HERE (marketing): three directed shorts filmed in the main place (not saved) and sent to Alan: chase, one take, squadron, each plain, titled and with music. None passed the outside reviewer yet (fix, fix, redo). Next: Alan's verdict before anything more is filmed. Holds: main-place saves, uploads, posting, money, outside downloads.
 
-★ START HERE (Steam): [lessons, a whole match and saving work in Unity; team matches and the real window next](handoff-2026-12-15-0750-steam-lane-lessons-and-saving-work.md). Holds: money, accounts, the Roblox place, publishing, downloads, Windows' protections.
-Previous (Steam): [a whole match plays to its end](handoff-2026-12-15-0616-steam-lane-whole-match-plays-speed-next.md)
+★ START HERE (Steam): [the newest town looks like Roblox and a whole match holds 60 in Unity; the last checks next](handoff-2026-12-15-1010-steam-lane-new-town-matches-roblox-60-fps.md). Holds: money, accounts, the Roblox place, publishing, downloads, Windows' protections.
+Previous (Steam): [lessons, a whole match and saving work](handoff-2026-12-15-0750-steam-lane-lessons-and-saving-work.md)
 
 Previous (marketing): [handoff-2026-12-14-0645-marketing-lane-journal-4-directed-shorts-working.md](handoff-2026-12-14-0645-marketing-lane-journal-4-directed-shorts-working.md)
 
