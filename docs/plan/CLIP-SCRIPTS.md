@@ -1,9 +1,9 @@
-# Clip scripts (draft 2, 2026-12-15, waiting for Alan's edits)
+# Clip scripts (draft 3, 2026-12-15: Outnumbered approved but for the ending's beats, the other three waiting)
 
 Alan, 2026-12-15 ([decision](../decisions/2026-12-15-clips-scripts-first-fresh-endings.md)): a 45-second clip with
 a concept worth 45 seconds, the short clips re-scripted and refilmed, nothing below the Team fight edit, a fresh
 ending every time, and the scripts first, "detailed ... so I can really see every little detail".
-Nothing here is filmed. The rules these follow: the `clip-craft` skill and the [Director page](../systems/director.md).
+Only rough drafts are filmed. The rules these follow: the `clip-craft` skill and the [Director page](../systems/director.md).
 
 **How to edit:** every moment has a code (O7, S3 ...). Say the code and what to change.
 **Times** are seconds in the finished clip. **Beat** is the music's count from the clip's start (one beat is 0.40 s in
@@ -44,7 +44,7 @@ system. Scott Buckley claims a video that leaves out his credit.
 
 ---
 
-# 1. OUTNUMBERED (48 seconds)
+# 1. OUTNUMBERED (47 seconds)
 
 **In one sentence:** four planes hunt one; it loses them in a cloud of chalk, comes out above them, and takes them
 apart one at a time, each in a different way.
@@ -56,11 +56,11 @@ question changes each time: will it get away, where did it go, can it get all of
 **Cast**
 | Plane | Skin | Carries | Part |
 |---|---|---|---|
-| Hero | Dragon (Mythical, red) | Pellet Gun + Pencil Launcher (a legal build: 6 of 6) | Ours. Red reads against the chalk and the cream walls |
+| Hero | Dragon (Mythical, red) | Pellet Gun + Pencil Launcher (a legal build: 6 of 6). This skin fires both as fire: its pencil is a **fireball** | Ours. Red reads against the chalk and the cream walls |
 | Hunter 1 | Shark Jet | Rubber Band Repeater (a fast dotted stream) | Low and close |
 | Hunter 2 | Stealth (black) | Staple Burst Gun (three snaps at a time) | High and to the side |
 | Hunter 3 | Hot Rod | Stubby Crayon (one fat slow shot that drops) | Cuts in from side streets |
-| The boss | UFO (Mythical) | Guided Eraser (a slow pink eraser that chases) + Pellet Gun | Stays high, small and dark, until part 3 |
+| The boss | UFO (Mythical) | Guided Eraser + Pellet Gun. This skin's eraser is a **glowing green ring** that chases | Stays high, small and dark, until part 3 |
 
 **Places, none of them in a clip yet:** the book-stack streets, the bell tower's clock face, the fountain park with
 the chalk eraser, the monorail avenue and its train, the hero's own desk, the hanging planets and rings under the
@@ -99,12 +99,11 @@ Picture: the Dragon snakes left, right, left down a street between book-stack to
 sides: staples on beat 4, bands from beat 5, staples on beat 6 and 8. The hunters weave on their own, never one
 behind the other.
 
-**O5 · 3.2 to 4.0 s · beats 8 to 10 · NEW (crayon)**
-Picture: the Hot Rod swings out of a side street ahead on the right, 50 studs in front of the Dragon, crossing.
-It fires: one fat red crayon, tumbling, slow enough to watch, dropping as it comes. The Dragon breaks right and
-down. On beat 10 the crayon passes over its back, through the top of the picture, and stops dead against a
-book-stack wall behind.
-Sound: the crayon's launch thump. Real speed. No effect: a miss gets none.
+**O5 · 3.2 to 4.0 s · beats 8 to 10 · NEW (crayon)** (slow motion while the crayon is in the air)
+Picture: the camera is ahead of the Dragon, looking back. The Hot Rod comes in close over the camera's shoulder, top
+right, and fires away from us at the Dragon: one fat crayon, end over end. The Dragon slips down and left and it goes
+over its back.
+Sound: the crayon's launch thump. No effect: a miss gets none.
 
 **O6 · 4.0 to 6.4 s · beats 10 to 16**
 Picture: the Dragon dives to street height and goes under a ruler bridge. The bridge sweeps over the lens. The
@@ -142,7 +141,7 @@ crosses the cloud's skin. (Takes 1 and 2 join here.) Inside is a pale fog: the D
 the park is gone.
 
 **O12 · 12.4 s · beat 31**
-Picture: behind us, rubber bands and staples stab into the fog, wide of us: the hunters are firing blind. The pink
+Picture: behind us, rubber bands and staples stab into the fog, wide of us: the hunters are firing blind. The green
 eraser comes through too and flies straight on, out of the top of the picture. It has lost its target, which is
 the game's rule: the cloud blocks sight, and an eraser that cannot see flies straight.
 
@@ -157,20 +156,21 @@ dome below it. The camera rises out of the cloud top just behind it.
 
 **O15 · 14.8 to 15.2 s · beats 37 to 38**
 Picture: below, on the far side, the three hunters come out of the dome one by one, spread left, middle and right,
-turning, looking for it. The Dragon noses over. On beat 38 its pencil leaves, straight down the picture, at the
+turning, looking for it. The Dragon noses over. On beat 38 its fireball leaves, straight down the picture, at the
 Shark Jet 180 studs below.
 
 **O16 · 15.2 to 16.0 s · beats 38 to 40** (slow motion, 3 times)
-Picture: we ride the pencil. It sits in the bottom of the picture pointing at the Shark, which sees it and starts
+Picture: we ride the fireball. It sits in the bottom of the picture heading for the Shark, which sees it and starts
 to bank left, too late.
-Camera: behind and a little above the pencil, lens on the Shark.
+Camera: behind and a little above the fireball, lens on the Shark.
 
 ## Part 3: payback (16.0 to 27.2 s, the loud part)
 
 **O17 · 16.0 s · beat 40 · THE BEAT CRASHES IN · kill 1**
-Picture: the pencil hits the Shark on the first crash of the full beat. Your cut-paper impact frame for 0.08 s,
+Picture: the fireball hits the Shark on the first crash of the full beat. Your cut-paper impact frame for 0.08 s
+(redrawn with a fireball in place of the pencil; Alan sees the picture first),
 then the real hit frame frozen for four frames, then the burst of grey-blue scraps.
-Edit: the biggest shake so far. The pencil's bang and the music's crash are one sound.
+Edit: the biggest shake so far. The fireball's bang and the music's crash are one sound.
 
 **O18 · 16.0 to 17.2 s · beats 40 to 43**
 Picture: half a second at real speed on the burst. The camera carries on round it and looks back up: the Dragon
@@ -185,20 +185,20 @@ Edit: a three-frame freeze, a small shake.
 **O20 · 19.2 to 20.8 s · beats 48 to 52**
 Picture: the Hot Rod comes in from high on the left and fires its second crayon from 120 studs behind. On beat 52
 the Dragon barrel-rolls over it; the crayon goes under its belly and on down the street.
-Real speed, no effect.
+Slow motion while the crayon is in the air, no effect.
 
 **O21 · 20.8 to 24.0 s · beats 52 to 60 · NEW (the train) · kill 3**
 Picture: the Dragon swings onto the monorail avenue. The cream-and-red toy train is coming the other way along
 its beam, 125 studs up, straight at us. The Dragon flies at it just above the beam, the Hot Rod behind and gaining.
 At the last moment the Dragon drops under the beam between two posts. The Hot Rod is heavy and late: it tries to
 go over. On beat 60, one of the song's hard hits, the train's nose takes it. Scraps over the windscreen; the train rushes on through them.
-Camera: still, low under the beam, looking back up the track. The Dragon passes close overhead; the Hot Rod and
-the train meet above it.
+Camera: one unbroken shot (Alan's draft 3A): behind the Dragon, facing the train, which grows the whole way; it drops
+under the beam with the Dragon and the Hot Rod and the train meet in front of us.
 Edit: a three-frame freeze, a shake. The train is solid in the game and folds any plane it hits.
 
 **O22 · 24.0 to 27.2 s · beats 60 to 68** (the cheer)
 Picture: the Dragon climbs out along the edge of the room past its own desk. The giant kid at the desk watches it
-come and pumps a fist once, on beat 64, as it goes by 25 studs from the lens. As it passes, a second pink eraser
+come and pumps a fist once, on beat 64, as it goes by 25 studs from the lens. As it passes, a second green eraser
 drops into the top of the picture after it.
 Camera: still, beside the desk.
 
@@ -225,26 +225,45 @@ Camera: still, beside the planet at the middle of the circle; both planes go rou
 Picture: on the bar line the UFO breaks out of the circle and dives for the chalkboard wall. The Dragon follows.
 The whole room opens up: the town below, the windows and the schoolyard along one side.
 
-**O27 · 38.4 to 43.6 s · beats 96 to 109**
+**O27 · 38.4 to 42.8 s · beats 96 to 107**
 Picture: the two fly along the chalkboard, left to right, the UFO weaving, the Dragon 220 studs behind. The giant
 chalk words slide past behind them: FOLD ... FLY ... On beat 104, where the song reaches its loudest, the UFO makes
 one last hard climbing turn away from the board.
 Camera: beside and behind the Dragon on the room side, so the board is the whole background.
 
-**O28 · 43.6 to 44.8 s · beats 109 to 112** (slow motion, 3.5 times)
-Picture: the Dragon's second pencil leaves. We ride it: the pencil at the bottom of the picture, the UFO banking
+**O28 · 42.8 to 44.0 s · beats 107 to 110** (slow motion, 3.5 times)
+Picture: the Dragon's second fireball leaves. We ride it: the fireball at the bottom of the picture, the UFO banking
 away ahead, and the word FIGHT behind the UFO.
 
-## The ending: the burst becomes the emblem (your idea)
+## The ending: it was inside the plane (Alan's pick of three, 2026-12-15; these beats wait for his yes)
 
-**O29 · 44.8 s · beat 112 · the song's last hit · kill 4**
-**Open: being planned with Alan; nothing is filmed before it is agreed.** The rest of the clip is approved ("Everything's
-good except the ending", 2026-12-15).
-His ruling on the second draft (a torn-paper explosion drawn over the film, the emblem built up out of it piece by
-piece): "That ending was horrible. The other ending before was better ... we just need the paper plane to burst into its
-paper pieces. And then, from that point, we need a transition to the emblem popping out of it. Creating the, having
-that, fake paper explosion and stuff doesn't look good." So: the plane's own pieces, no drawn explosion. It is made in
-the edit.
+His ruling on the draft before it (a paper explosion drawn over the film, the emblem built up piece by piece): "That
+ending was horrible. The other ending before was better ... we just need the paper plane to burst into its paper pieces.
+And then, from that point, we need a transition to the emblem popping out of it ... fake paper explosion and stuff
+doesn't look good." So: nothing drawn over the burst, and the emblem arrives fast and whole.
+
+**O29 · 44.0 s · beat 110 · kill 4 · the UFO comes apart** (slow motion, about 4 times)
+Picture: the fireball hits on the second strongest hit of the last bars. No impact picture on this one. The frame
+holds for three frames, then the UFO flies apart into its own pieces, filmed in the game: the glass dome, the rim in
+four curved parts, the two wings, the tail, two hull panels with their green lights. They spin away from the middle in
+every direction, the two biggest toward us, small silver and green scraps between them. FIGHT on the board behind.
+Camera: still, 45 studs away, the UFO in the middle of the picture.
+Edit: one shake. Sound: the fireball's bang and the game's own paper tear.
+
+**O30 · 44.6 to 44.8 s · the hand-over**
+Picture: the two big pieces sweep close past the lens and for a few frames hide the middle of the picture. When they
+clear, the emblem is there where the UFO was, as small as the UFO was, whole.
+
+**O31 · 44.8 s · beat 112 · the song's last and biggest hit · the emblem**
+Picture: the emblem shoots up to full size in a quarter of a second, a touch too big, and settles with one soft wobble.
+Two or three last pieces tumble past in front of it and out of the edges. Behind it the film runs on slowly, blurring and
+dimming.
+Sound: the song's last hit and its held note. Nothing added.
+Hold to 47.4 s, when the song has faded out.
+
+**How it is made:** the game never breaks a shaped skin apart (it is one solid model), so the UFO is cut into these ten
+pieces in Blender from its own build (`.planning/skins/ufo/build/`), for the film only. The burst is filmed in the game. The
+emblem and the hand-over are done in the edit.
 
 ---
 
@@ -440,7 +459,7 @@ edge, the emblem is left on the paper. 0.6 s. The pencil lifts off the right edg
 | S6 | The camera overtaking both planes | It must go round the side, never through a plane |
 | R1, R2 | Flying under a desk | Tight: needs probing; the rug ends under the desks |
 | L6 | A 1,000-stud pencil through the ring | Aiming through the ring and still hitting |
-| S10, R9, L7, O29 | The four endings | Each goes to you as stills first, then a draft |
+| S10, R9, L7, O29 to O31 | The four endings | Each goes to you as stills first, then a draft |
 
 ## Time, honestly
 - 45-second clip: about a day and a half of work after your edits (rough drafts of seven new things, three takes in
