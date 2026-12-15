@@ -14,6 +14,8 @@ Claude from our daily chart files and the games' public pictures. **Opinion** = 
   person, no fight, nothing for scale. About 50 players online. Our parked icon idea was nearly that picture.
 - **Our closest match in idea shows what to do.** Tiny Snipers (toy-size fighters in giant rooms) puts a huge house cat
   beside its tiny fighter. Steady at about 3,000 to 4,900 online for two weeks.
+- **A person or creature belongs in the picture** (87% of the 30 most-played games against 57% of shrinking ones).
+- **Emojis are a habit, not a draw.** **Ours**, counted on 1,041 games.
 - **Five pictures that differ from each other.** Roblox tests up to 5 on its own and gives the winners more views.
 
 ## What was found
@@ -45,6 +47,41 @@ The 24 that grew most (1.8 to 142 times) against the 24 that shrank most, counte
 
 Limits: every game here already reached a chart, so all 48 pictures were good enough to get that far. Shrinkers are
 about a week older, which may explain their update tags. None of this proves cause.
+
+### A blind count of 179 pictures
+Same day, after Alan asked "is this what they respond to?". The first pictures of the 97 most-played games and the 90
+new games above (179 loaded), shuffled with the names hidden, scored for what is in them, then sorted back:
+
+| In the picture | 30 most played | 30 new games that grew most | 30 that shrank most |
+|---|---|---|---|
+| A person or creature is the subject | **87%** | 60% | 57% |
+| No person or creature at all | **3%** | 20% | 30% |
+| Something tiny beside something huge | **27%** | 13% | 10% |
+| Your own hands or eyes | 3% | **27%** | 10% |
+| A big emotion on a face | 17% | 17% | 33% |
+| Caught in the middle of the action | 23% | 27% | 33% |
+| Words beyond the game's name | 33% | 17% | 23% |
+
+- **Put a person or creature in it.** The clearest difference of all, and the one to follow.
+- **Tiny beside huge** is the most-played games' habit, and it is what our game is.
+- **Your own hands** is the growing games' habit.
+- **Screaming faces and captions don't separate the groups**, so neither is worth chasing.
+- Thirty games a column is small and shows habits, not causes. What settles it is Roblox's own test of our five
+  pictures on real players.
+
+### Emojis and words
+All 1,041 games in the 15 December chart file, from their live descriptions:
+
+| | Any emoji | Middle game's count |
+|---|---|---|
+| Most Playing Now (97) | 76% | 6 |
+| Up-and-Coming (96) | 77% | 6 |
+| Top Revisited, the games players come back to (87) | 59% | 2 |
+| New games that grew most / shrank most (30 each) | 77% / 73% | 6.5 / 5.5 |
+
+New games with no emojis grew 1.27 times, those with five or more 1.36 times (middle game of each): no real
+difference. Emojis in titles: 33% of growers, 30% of shrinkers. So they are the custom on Roblox, not a draw. Roblox's
+guide only says to use them "as desired". The description isn't on the Home tile at all.
 
 ### The games nearest to ours
 | Game | What its pictures show | Players online, 1 to 15 December |

@@ -17,7 +17,7 @@ waiting on his yes to the ideas below. Nothing made, nothing uploaded. Roblox's 
 Roblox shows games less whose titles lead with giveaways; both rivals put a tag and an emoji in theirs.
 - **A: `Fly Fight Paper ✈️ Paper Plane Dogfights [BETA]`** (47 characters): the name, then the three words a player would
   search for. The name alone has no "plane" in it.
-- **B (my pick since 2026-12-15): `Fly Fight Paper ✈️ [BETA]`**: shortest; relies on the picture to say what the game is.
+- **B (my pick since 2026-12-15): `Fly Fight Paper [BETA]`**: shortest; relies on the picture to say what the game is.
 - C: `[BETA] Fly Fight Paper: Paper Plane Dogfights`: the tag first, as your roadmap line says ("title with Beta").
 
 ### Icon (square, 512 x 512, must still read at 150 x 150)
@@ -54,26 +54,29 @@ Games application. I would make it after the pictures. Recording it means a Play
 ### Description (1,000 characters; the first 160 are what most players and Google show)
 Rewritten 2026-12-15 to Roblox's [guide](https://create.roblox.com/docs/en-us/production/publishing/descriptions): name,
 kind of game and the unusual thing in the first line, then what you do, then devices; no hashtags, no controls. First
-line 147 characters, all of it 889. Ready to paste:
+line 147 characters, all of it 877. Ready to paste:
 
 ```
 Fly Fight Paper is a paper airplane dogfight game in a giant classroom. Build your plane, launch it from your desk and shoot rivals out of the sky!
 
-✈️ Fight 12-plane battles over a toy town, between book towers and cardboard houses
-🛠️ Fold your own paper plane from 24 bodies, noses, wings and tails
-✏️ Choose from 10 school-supply launchers, from the Spitball Straw to the Pencil Launcher
-🏆 Vote on the next match: Free-for-all, Team Deathmatch or Airspace Control
-🐉 Collect 43 skins and 33 trails, including a Dragon, a UFO and a Shark Jet
-🎁 Claim a free gift every day, plus missions, chests and a treasure map
-🤝 Fly with friends: 10% more Paper for each friend in your match, up to 5
+- Fight 12-plane battles over a toy town, between book towers and cardboard houses
+- Fold your own paper plane from 24 bodies, noses, wings and tails
+- Choose from 10 school-supply launchers, from the Spitball Straw to the Pencil Launcher
+- Vote on the next match: Free-for-all, Team Deathmatch or Airspace Control
+- Collect 43 skins and 33 trails, including a Dragon, a UFO and a Shark Jet
+- Claim a free gift every day, plus missions, chests and a treasure map
+- Fly with friends: 10% more Paper for each friend in your match, up to 5
 
-🧪 BETA: finish the 8 beta goals to earn a time capsule. It opens when the full game launches, with a secret skin inside. Expect changes while we keep building.
+BETA: only beta players can earn the time capsule. Finish the 8 beta goals and it's yours. It opens when the full game launches, and what's inside is a secret.
 
-📱 Play on PC, phone and tablet.
+Play on PC, phone and tablet.
 ```
 
 - Counted from the game's own lists on 2026-12-15: 24 plane parts, 10 weapons, 43 skins and 33 trails. Re-count on the day.
-- The Secret skin and trail are left out of those numbers; the last block only says there is a secret one.
+- The Secret skin and trail are left out of those numbers. The words only hint: a secret inside, for beta players only
+  (Alan, 2026-12-15).
+- No emojis (Alan doesn't like them, and [our count](../research/STORE-TILE-RESEARCH-2026-12-15.md#emojis-and-words)
+  found no sign that they bring players).
 - It says "shoot", because a newcomer doesn't know what "fold" means yet. "Launchers" stays in place of "weapons".
 - Controllers are left out: on Roblox ours only fires the guns so far.
 
@@ -89,21 +92,20 @@ length limits, so check the form cuts nothing off. Ready to paste:
 
 | Field | Text |
 |---|---|
-| Title (31 characters) | Fly Fight Paper: Beta Launch ✈️ |
-| Subtitle (26) | Earn the beta time capsule |
+| Title (28 characters) | Fly Fight Paper: Beta Launch |
+| Subtitle (38) | Only beta players get the time capsule |
 | Category | the closest to "launch" or "new content" on the form |
-| Starts and ends | the Saturday the game opens, for 9 days: two weekends, so "play on 3 different days" fits |
+| Starts and ends | starts when the game opens. The form needs an end time; it ends the listing, not the beta, so pick one on the day. The beta itself has no date: it runs until Alan has the numbers he needs |
 | Picture | its own, not one of the five page pictures (Roblox: a different one gets more players joining in). My pick: the capsule box on a desk |
 
-Description (419 characters):
+Description (392 characters):
 
 ```
 The beta is open! Build a paper plane, launch it from your desk and dogfight over a toy town in a giant classroom.
 
-📦 Finish the 8 beta goals to earn a time capsule. It opens when the full game launches, with a secret skin inside.
-📅 One goal is to play on 3 different days, so start early.
-🎁 Finish your first match to open a free chest.
-🤝 Bring friends: you earn 10% more Paper for each one in your match, up to 5.
+Finish the 8 beta goals and a time capsule is yours. It opens when the full game launches, and what's inside is a secret. Only beta players can earn one.
+
+Finish your first match to open a free chest. Bring friends: you earn 10% more Paper for each one in your match, up to 5.
 ```
 
 - Make it **private** first and switch it to public when the game opens; a public event shows on the page at once.
