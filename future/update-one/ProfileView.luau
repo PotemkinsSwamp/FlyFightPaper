@@ -47,7 +47,7 @@ local function page(parent)
     local sheet=UI.image(parent,"Record",A.mainmenu.card,656,224,635,734)
     sheet.ScaleType=Enum.ScaleType.Stretch
     -- Actual blue rules sit at y=120 through 762 on the 875px source.
-    return function(i,left,right,color)
+    local function line(i,left,right,color)
         local y=(120+(i-1)*58.36)*734/875-43
         if right then
             word(sheet,left,118,y,307,49,42,Enum.TextXAlignment.Left)
@@ -56,6 +56,56 @@ local function page(parent)
             word(sheet,left,118,y,466,49,if i==1 then 53 else 42,Enum.TextXAlignment.Left,color or colors.ink)
         end
     end
+    return line,sheet
+end
+
+local function flightTime(ms)
+    local seconds=ms//1000
+    if seconds<60 then return seconds.."s" end
+    if seconds<3600 then return string.format("%dm %02ds",seconds//60,seconds%60) end
+    return string.format("%sh %02dm",number(seconds//3600),seconds//60%60)
+end
+local function logValues(s,more)
+    local matches,folds,deaths=s.matches or 0,s.eliminations or 0,s.deaths or 0
+    local function average(n)
+        return matches>0 and string.format("%.1f",n/matches) or "-"
+    end
+    if more then
+        return {
+            number(s.podiums or 0), (s.best or 0)>0 and "#"..s.best or "-",
+            number(s.mostFolds or 0), number(s.damage or 0),number(s.targets or 0),
+            number(s.zonePoints or 0),average(folds),average(s.assists or 0),
+            average(s.damage or 0),average(s.zonePoints or 0),
+            matches>0 and flightTime((s.flightMillis or 0)/matches) or "-",
+        }
+    end
+    return {
+        number(matches),number(s.wins or 0),
+        matches>0 and string.format("%.1f%%",(s.wins or 0)*100/matches) or "-",
+        number(folds),number(deaths),
+        deaths>0 and string.format("%.2f",folds/deaths) or (folds>0 and "Undefeated" or "-"),
+        number(s.assists or 0),number(s.bestStreak or 0),number(s.mostFolds or 0),
+        number(s.podiums or 0),flightTime(s.flightMillis or 0),
+    }
+end
+local function logPage(sheet,state,more,flip)
+    local labels=if more then {"Podiums","Best place","Most folds","Damage dealt","Targets hit","Airspace pts",
+        "Folds / match","Assists / match","Dmg / match","Pts / match","Time / match"}
+        else {"Matches","Wins","Win rate","Planes folded","Times folded","Folds / death","Assists",
+            "Best streak","Most in match","Podiums","Flight time"}
+    local season=logValues(state.season,more)
+    local life=logValues(state.statistics,more)
+    local function row(i,left,a,b)
+        local y=(120+i*58.36)*734/875-43
+        local size=i==0 and 40 or 39
+        word(sheet,left,112,y,204,49,size,Enum.TextXAlignment.Left,i==0 and colors.red or colors.ink)
+        word(sheet,a,320,y,125,49,size,Enum.TextXAlignment.Right,colors.blue)
+        word(sheet,b,458,y,129,49,size,Enum.TextXAlignment.Right,colors.green)
+    end
+    row(0,more and "Details" or "Flight log","Season","Lifetime")
+    for i,label in labels do row(i,label,season[i],life[i]) end
+    word(sheet,"Prestige "..state.prestige,113,647,194,54,37,Enum.TextXAlignment.Left,colors.red)
+    strip(sheet,more and "Flight log" or "More stats",330,642,263,65,"yellow",flip)
 end
 local function badge(parent,level,prestige,x,y,d)
     local b=Ranks.badge(level,prestige)
@@ -130,7 +180,12 @@ return function(gui,request,practice,exit)
         message=nil
         draw()
     end
-    local function flightLog(line)
+    local function flightLog(line,record)
+        if state.season then
+            logPage(record,state,selected=="details",function()
+                change(1,if selected=="details" then nil else "details")
+            end)
+        else
         local stats=state.statistics
         line(1,"Lifetime flight log",nil,colors.red)
         line(2,"Planes folded",number(stats.eliminations))
@@ -144,6 +199,7 @@ return function(gui,request,practice,exit)
         line(10,"Most folds in a match",number(stats.mostFolds))
         line(11,"Win rate",stats.matches>0 and string.format("%.1f%%",stats.wins*100/stats.matches) or "0%")
         line(12,"Prestige",state.prestige,colors.green)
+        end
         local rank,delta=Ranks.next(state.level)
         note(pageRoot,rank and "Next rank" or "Highest rank",1330,230,392,73)
         badge(pageRoot,delta and state.level+delta or state.level,state.prestige,1432,344,184)
@@ -260,6 +316,11 @@ return function(gui,request,practice,exit)
         end
     end
     local id=Card.new(sheet,194,262)
+    -- Card inserts share a parent with the four paper squares. A late
+    -- square must never hide the flag or lifetime match count.
+    for _,item in id.frame:GetChildren() do
+        if item.Name=="Number" or item.Name=="iconFlag" then item.ZIndex=2 end
+    end
     function draw()
         if pageRoot then pageRoot:Destroy() end
         pageRoot=Instance.new("Frame")
@@ -286,8 +347,8 @@ return function(gui,request,practice,exit)
         for i,title in {exit and "Sample profile" or "My profile","Level rewards","Prestige"} do
             strip(pageRoot,title,({196,755,1310})[i],113,433,106,tab==i and "yellow" or "blue",function() change(i) end)
         end
-        local line=page(pageRoot)
-        if tab==1 then flightLog(line) else rewardPlan(line) end
+        local line,record=page(pageRoot)
+        if tab==1 then flightLog(line,record) else rewardPlan(line) end
         if exit then
             strip(pageRoot,"Rank badges",192,791,441,87,"green",function() change(5) end)
             strip(pageRoot,"Back to menu",192,886,441,82,"red",exit)

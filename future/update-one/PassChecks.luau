@@ -7,6 +7,29 @@ return function()
     local schema=require(root.Shared.ProfileSchema)
     local catalog=require(root.Shared.Catalog).new(require(root.Generated.Catalog),require(root.Generated.Gameplay))
     local now=os.time()
+    -- A short isolated round with a late cutoff, a service stop and a practice sample.
+    local Match=require(game.ServerScriptService.FlyFightPaper.MatchService)
+    local participant={key="test",present=true,connected=true,qualified=true,kills=0,devFull=true,
+        eligibleIntervals={},activityIntervals={}}
+    local round={id="log",mode="FFA",participants={test=participant},endsAt=60}
+    local engine=setmetatable({now=0,serial=1,seed=1,round=round,context={
+        clock={now=function()return 40 end},config={rounds={results_seconds=5}},
+        economy=require(root.Generated.Economy)}},Match)
+    local function sample(state,t,practice)
+        participant.sample={state=state,eligible=true,practice=practice}
+        engine:_activeInterval(t)
+    end
+    sample("DESK",2)
+    sample("TAKEOFF",3)
+    sample("FLYING",4)
+    sample("FLYING",6.5)
+    sample("LANDING",8)
+    sample("SERVICING",11)
+    sample("FLYING",17,true)
+    sample("FLYING",22)
+    engine:_end(21,"timer")
+    local row=round.result.participants[1]
+    assert(row.flightSeconds==7.5 and not row.flightSpans,"airborne clock")
     assert(Pass.threshold[1]==800 and Pass.threshold[48]==75200 and Pass.threshold[50]==80000)
     assert(Pass.rows[48][1].id=="blue_ribbon" and Pass.rows[48][2].id=="golden_star")
     assert(Pass.premiumPrice==499)
@@ -156,6 +179,7 @@ return function()
         local summary={eligible=eligible,completedAt=now,mode="FFA",folds=30,assists=10,damage=5000,paper=1000,
             seconds=480,wins=1,top3=1,targets=9,boosts=20,zone_points=500,zone_folds=5,deaths=0,best_life=20,byGear={}}
         local op=store:prepare("1010",{kind="statistics",passTime=eligible and now or nil,
+            statTime=now,flightMillis=92345,trialPlace=2,
             deltas={matches=1,eliminations=30,deaths=0,wins=1},missions=summary})
         local r=store:apply("1010",op)
         assert(r.status=="ok",tostring(r.code))
@@ -175,6 +199,39 @@ return function()
         assert(Pass.view(rec.Data,now).xp==xp,"settled XP")
     end
     assert(missions>0,"mission fixture")
+    -- Each result above was applied twice. The second delivery is a replay.
+    local economy=require(root.Trial.FlightEconomy)
+    local data=rec.Data
+    local view=economy.describe(data)
+    for _,s in {view.statistics,view.season} do
+        assert(s.matches==5 and s.wins==5 and s.eliminations==150 and s.deaths==0)
+        assert(s.flightMillis==461725 and s.bestStreak==20 and s.mostFolds==30)
+        assert(s.assists==50 and s.damage==25000 and s.best==2 and s.podiums==5)
+        assert(s.zonePoints==2500 and s.targets==45)
+    end
+    view.season.matches=100
+    assert(Pass.log(data).matches==5,"view changed server stats")
+    local player=game.Players:GetPlayers()[1]
+    assert(economy.apply(data,{mode="hold",user=player.UserId,rank=data.prestige,rev=view.rev,early=true}))
+    assert(economy.describe(data).season.matches==5 and economy.describe(data).statistics.matches==5)
+    local function finish(day)
+        local op=store:prepare("1010",{kind="statistics",statTime=now+(day-1)*86400,
+            flightMillis=7500,trialPlace=1,careerStreak=2,careerAssists=1,missions=false,
+            deltas={matches=1,eliminations=2,deaths=1,wins=0}})
+        assert(store:apply("1010",op).status=="ok")
+    end
+    finish(42)
+    finish(43)
+    view=economy.describe(rec.Data)
+    assert(view.season.matches==6 and view.statistics.matches==7)
+    assert(view.season.flightMillis==469225 and view.statistics.flightMillis==476725)
+    assert(view.season.best==1 and view.season.bestStreak==20 and view.season.deaths==1)
+    rec.Data.extensions.flightPass=nil
+    assert(next(economy.describe(rec.Data).season)==nil)
+    finish(1)
+    view=economy.describe(rec.Data)
+    assert(view.season.matches==1 and view.season.bestStreak==2 and view.season.flightMillis==7500)
+    assert(view.statistics.matches==8 and view.statistics.bestStreak==20 and view.statistics.flightMillis==484225)
     local pilot=schema.defaults(catalog)
     Pass.match(pilot,now,{{tier="easy"},{tier="two_day"},{tier="fixed"}})
     assert(Pass.view(pilot,now).xp==1850)
@@ -182,5 +239,5 @@ return function()
     assert(Pass.view(pilot,now).xp==2450)
     Pass.match(pilot,now+42*86400,{})
     assert(Pass.view(pilot,now).xp==2450)
-    return "50 stages, both upgrade orders, five titles, 4+5 chests, boost clock and "..missions.." mission events"
+    return "Season and lifetime records, airborne time, 50 stages, both upgrade orders, five titles, 4+5 chests, boost clock and "..missions.." mission events"
 end

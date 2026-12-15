@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-15 Season and lifetime flight log](2026-12-15-flight-log.md)
+
 - [2026-12-15 Toybox Takeover title artwork](2026-12-15-toybox-titles.md)
 
 - [2026-12-13 Pilot album and independent stamps](2026-12-13-pilot-album.md)

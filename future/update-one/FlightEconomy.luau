@@ -3,6 +3,7 @@ local root=game.ReplicatedStorage.FlyFightPaper
 local P=require(root.Trial.Progress)
 local Ladder=require(root.Trial.Ladder)
 local Achievements=require(root.Trial.Achievements)
+local Pass=require(root.Trial.FlightPass)
 local gifts=require(root.Trial.LevelGifts)
 local cfg=require(root.Generated.Economy)
 local E={}
@@ -31,6 +32,9 @@ end
 function E.describe(p)
     local t=ledger(p) or ensure({xpMilli=p.xpMilli})
     local state=P.describe(extract(p,t))
+    state.statistics.flightMillis=t.extra.flightMillis or 0
+    state.statistics.bestStreak=t.extra.bestStreak or 0
+    state.season=Pass.log(p)
     state.rev=t.revision
     state.awards=Achievements.view(p)
     local book=require(script.Parent.PilotCollection)
@@ -91,17 +95,31 @@ function E.match(p,op,result)
     t.lastGift,t.lastLevels=0,0
 end
 function E.stats(p,op)
-    local m=op.missions
-    if type(m)~="table" then return end
-    local extra=ensure(p).extra
-    for _,k in {"assists","damage","targets","top3","zone_points"} do
-        local value=m[k]
-        if type(value)=="number" then extra[k]=(extra[k] or 0)+math.max(0,math.floor(value)) end
+    local m=type(op.missions)=="table" and op.missions or {}
+    local function count(v)
+        return type(v)=="number" and v>=0 and v<math.huge and math.floor(v) or 0
     end
-    extra.podiums=extra.top3 or 0
-    extra.zonePoints=extra.zone_points or 0
-    if op.trialPlace then extra.best=math.min(extra.best or op.trialPlace,op.trialPlace) end
-    extra.mostFolds=math.max(extra.mostFolds or 0,op.deltas.eliminations or 0)
+    local function record(s)
+        local function add(k,v) s[k]=(s[k] or 0)+count(v) end
+        add("flightMillis",op.flightMillis)
+        add("assists",op.careerAssists or m.assists)
+        add("damage",op.logDamage or m.damage)
+        add("targets",op.albumTargets or m.targets)
+        add("zonePoints",m.zone_points)
+        add("podiums",if op.logPodium==nil then m.top3 else (op.logPodium and 1 or 0))
+        if op.trialPlace and op.trialPlace>0 then s.best=math.min(s.best or op.trialPlace,op.trialPlace) end
+        s.mostFolds=math.max(s.mostFolds or 0,count(op.deltas.eliminations))
+        s.bestStreak=math.max(s.bestStreak or 0,count(op.careerStreak or m.best_life))
+    end
+    -- ProfileService already applied the four lifetime counters in this transaction.
+    record(ensure(p).extra)
+    local season=Pass.logForMatch(p,op.statTime or op.passTime or os.time())
+    if season then
+        for _,k in {"matches","wins","eliminations","deaths"} do
+            season[k]=(season[k] or 0)+count(op.deltas[k])
+        end
+        record(season)
+    end
 end
 -- Server-generated controls in this disposable place use the real settlement path.
 function E.apply(p,op)

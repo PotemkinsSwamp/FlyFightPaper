@@ -6,6 +6,14 @@
 
 For the two-map trial, run the science-lab vault's build.py first. Then run `python -B future/update-one/flight_test.py --stage --current --classroom`, followed by `python -B future/update-one/flight_test.py --stage --current`. Finish with the science-lab vault's rotation.py. The current option is staging only. It reads the latest local source and uses the private classroom snapshot. It never targets Studio, a live profile, or an online place. Without the current option the original independent builds still use the older source.
 
+## Flight log
+
+Open My Profile. Blue figures cover the current Flight Pass. Green figures cover the pilot's full record. More stats opens a second sheet of records and averages. Flight log returns to the first sheet. Record changes appear when a match settles. Test match payout simulates currency and XP only.
+
+FlightEconomy.luau reads the usual four lifetime totals from the profile and additional records from the trial ledger. FlightPass.luau keeps a separate log in the pass. The week off freezes that column. Replacing the pass clears it. Prestige leaves both intact. FlightTest itself keeps data only for this Play session.
+
+In the combined export flight_pass.py adds flight intervals to MatchService. RoundRuntime includes the clipped duration in the existing statistics operation. ProfileView.luau displays ratios calculated from total folds and deaths, with a dash for no activity and Undefeated for folds with no deaths. Flight time shows seconds, minutes and seconds, then hours and minutes. See the [decision](../../docs/decisions/2026-12-15-flight-log.md) and [checks](../../docs/playtests/2026-12-15-flight-log.md).
+
 ## Pilot album
 
 In either local combined FlightTest, open My profile > Pilot album or tap the card itself. Use the level account. The left page shows what is equipped or being tried on, and how to earn each item. Tap a card or stamp name to find it. Use the wheel, arrows or a swipe to change pages. Select an owned piece to equip it. Pass and Goal labels mark locked pieces. Try them without changing your equipped design. Show equipped cancels a preview. Remove clears an equipped stamp. Back returns to My Profile.

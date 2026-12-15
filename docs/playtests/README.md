@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-15 Season and lifetime flight log](2026-12-15-flight-log.md)
+
 - [2026-12-15 Toybox title picker in ThreeMaps FlightTest](2026-12-15-flight-titles.md)
 
 - [2026-12-13 Pilot album on both test maps](2026-12-13-pilot-album.md)

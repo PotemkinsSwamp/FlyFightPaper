@@ -16,7 +16,8 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 
 ### 02 | Show season and lifetime stats in My Profile
 
-- [ ] Let players compare this season with their lifetime record. Keep lifetime totals and achievement progress through season changes and Prestige. Mark any future season-only goals explicitly.
+- [x] Compare Season and Lifetime in [My Profile](README.md#flight-log). [FlightTest checks](../../docs/playtests/2026-12-15-flight-log.md) cover Prestige and replacing the pass.
+- [ ] At release verify persistence across servers and the real season boundary. Mark any future season-only goals explicitly.
 
 ### 03 | Add a few map achievements
 

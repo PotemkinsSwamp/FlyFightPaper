@@ -55,6 +55,19 @@ end
 local function day(s,now)
     return now//daySeconds-origin+1+s.offset
 end
+-- The season log lives with its pass. Replacing the pass drops only this
+-- column. During the break keep the final numbers readable and frozen.
+function Pass.log(p)
+    local s=record(p)
+    return table.clone(s and s.flightLog or {})
+end
+function Pass.logForMatch(p,stamp)
+    local s=ensure(p)
+    local d=day(s,stamp)
+    if d<1 or d>42 then return end
+    s.flightLog=s.flightLog or {}
+    return s.flightLog
+end
 function Pass.view(p,now)
     local s=record(p) or initial()
     local d=day(s,now)

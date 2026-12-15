@@ -88,8 +88,27 @@ def connect_pass(here,module,patch,add,folder,client,boot):
  if self.mock and op.kind=="statistics" and op.passTime and op.deltas.matches==1 then
   FlightPass.match(data,op.passTime,op.devMission and {} or result.finishedMissions)
  end''')
+    # Only count time flying. Merge adjacent samples and clip at settlement
+    # because a delayed event can move the match cutoff earlier.
+    edit('MatchService','interval(p.eligibleIntervals, self.now, finish)',
+         '''interval(p.eligibleIntervals, self.now, finish)
+            if p.sample.state=="FLYING" and dt>0 then
+                p.flightSpans=p.flightSpans or {}
+                local last=p.flightSpans[#p.flightSpans]
+                if last and last[2]==self.now then last[2]=finish
+                else table.insert(p.flightSpans,{self.now,finish}) end
+            end''')
+    edit('MatchService','local row = MathUtil.copy(p)',
+         '''local row = MathUtil.copy(p)
+        row.flightSeconds=0
+        for _,span in row.flightSpans or {} do
+            row.flightSeconds+=math.max(0,math.min(at,span[2])-span[1])
+        end
+        row.flightSpans=nil''')
     edit('RoundRuntime','kind="statistics",trialPlace=row.place,',
          '''kind="statistics",trialPlace=row.place,
+    flightMillis=math.round((row.flightSeconds or 0)*1000),statTime=r.completedAtUnix,
+    logDamage=math.floor(row.damage or 0),logPodium=row.completion and not r.result.draw and row.place and row.place<=3 or false,
     passTime=row.completion and not row.devFull and r.completedAtUnix or nil,''')
     edit('MenuController','local board=Board.new(gui.Parent,{',
          '''local board=Board.new(gui.Parent,{
