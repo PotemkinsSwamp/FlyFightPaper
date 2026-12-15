@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-★ START HERE for [the integrated ID and album Titles tab](handoff-2026-12-15-update-one-lane-integrated-id.md). Isolated Update 1 work only.
+★ START HERE for [full-height pilot art and the complete test collection](handoff-2026-12-15-update-one-lane-card-sheets.md). Isolated Update 1 work only.
+
+Previous [the integrated ID and album Titles tab](handoff-2026-12-15-update-one-lane-integrated-id.md).
 
 Previous [the FlightTest profile comparison](handoff-2026-12-15-update-one-lane-flight-log.md).
 
