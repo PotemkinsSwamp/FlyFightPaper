@@ -55,6 +55,7 @@ return function(template,folder)
 	local routes,connection
 	connection=Run.RenderStepped:Connect(function()
 		if not folder.Parent then connection:Disconnect() return end
+		if folder.Parent~=workspace then return end
 		if not routes then
 			routes=root:FindFirstChild("IceRoutes")
 			if not routes then return end

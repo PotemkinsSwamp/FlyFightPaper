@@ -105,6 +105,7 @@ return function()
 	local motion
 	motion=Run.RenderStepped:Connect(function()
 		if not model.Parent then motion:Disconnect() return end
+		if not model:IsDescendantOf(workspace) then return end
 		local now=workspace:GetServerTimeNow()
 		local epoch=root:GetAttribute("SnowRound")
 		local active=if plan and plan.epoch==epoch and now<plan.at+plan.duration then plan else nil

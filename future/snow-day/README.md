@@ -88,11 +88,11 @@ Run Blizzard.spec.luau in local Studio for timing and restoration checks. See [t
 
 ColdDesk.luau joins the existing RoomLife fidget slot through warmth.py in the standalone trial. Students alternate shoulder shivers with arms folded and rubbing their hands together. Timing varies by pilot and the blizzard shortens the waits. The hand target adjusts for short arms. Ordinary launch and fold reactions keep priority.
 
-The lab reactions are still planned. At the rumble turn toward the crater, then vary flinching, ducking or throwing hands up as the rocks arrive. Clear the previous room's reaction on transition.
+[The combined trial](../science-lab/README.md#three-map-rehearsal) uses the lab rumble to cue a look toward the crater and staggered flinches, ducks and raised hands. The reactions end with the eruption.
 
 ## Crossing the courtyard
 
-Prototype a three-second travel shot within the existing countdown. The [storyboard](Transition.png) is a static direction study. A simplified exterior can stand in for Recess until the actual playable map is ready.
+[The combined rehearsal](../science-lab/README.md#three-map-rehearsal) uses the existing three-second countdown. The [storyboard](Transition.png) guides the miniature school exterior. The following is the longer-term direction, including Recess.
 
 1. Lift the sash and follow the paper planes through it. Keep the leader nearly fixed in frame. Nearby edges move faster than the distant school.
 2. Bank left across the yard. A close slide support or window frame briefly covers the view and hides the room swap. Let the next room's sound come in early.

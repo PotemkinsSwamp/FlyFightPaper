@@ -6,19 +6,25 @@ return function()
     local room=workspace.Arena
     assert(not room:GetAttribute("LabStart") and room:FindFirstChild("Dry ice"))
     local ballot=require(root.Trial.RoomBallot)
-    local mask,covered=nil,{}
     local rng=Random.new(2041)
-    for _=1,1200 do
-        local slate,draw=ballot.deal(rng,mask)
-        assert(draw~=mask and draw>=1 and draw<=6)
-        covered[draw]=true
-        mask=draw
-        local rooms={}
-        for _,id in ballot.modes do rooms[ballot.resolve(slate,id)]=true end
-        assert(rooms.Lab and rooms.Town)
-        assert(not pcall(ballot.resolve,slate,"Town"))
+    for _,three in {false,true} do
+        local mask,covered,slates=nil,{},{}
+        for _=1,1200 do
+            local slate,draw=ballot.deal(rng,mask,three)
+            assert(draw~=mask and draw>=1 and draw<=6)
+            covered[draw]=true
+            mask=draw
+            local rooms={}
+            for _,id in ballot.modes do rooms[ballot.resolve(slate,id)]=true end
+            assert(rooms.Lab and rooms.Town and (rooms.Snow==true)==three)
+            slates[slate.FFA..slate.TDM..slate.CONTROL]=true
+            assert(not pcall(ballot.resolve,slate,"Town"))
+        end
+        for i=1,6 do assert(covered[i]) end
+        local count=0
+        for _ in slates do count+=1 end
+        assert(count==6)
     end
-    for i=1,6 do assert(covered[i]) end
     local window=require(root.Trial.FlightWindow)
     local rules=require(root.Shared.FlightRules)
     local control=require(root.Shared.MatchRules)
@@ -167,5 +173,5 @@ return function()
         pilot.dip(stub,p,b,V(0,194,0),10)
         assert((b.dip~=nil)==(blocked==4),"blind dive")
     end
-    return "6 lab zones, 40 two-way pickups, 20 misses, flight timing, worktop and two supports, 1200 ballots, all 6 slates, 8 map settings swaps, 5 targets on solid surfaces, 3 clear vote lanes, 3 blocked dives rejected and 1 clear pursuit"
+    return "6 lab zones, 40 two-way pickups, 20 misses, flight timing, worktop and two supports, 2400 ballots, all 12 slates, 8 map settings swaps, 5 targets on solid surfaces, 3 clear vote lanes, 3 blocked dives rejected and 1 clear pursuit"
 end

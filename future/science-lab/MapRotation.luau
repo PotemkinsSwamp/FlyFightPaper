@@ -14,6 +14,7 @@ function Rotation.attach(rounds,refresh)
     assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())
     local flight,bots=rounds.flight,rounds.bots
     workspace:SetAttribute("ActiveMap","Lab")
+    workspace:SetAttribute("ActiveRoom","Lab")
     workspace:SetAttribute("DevNoBots",false)
     local rng=Random.new()
     -- New lobbies draw an opening pair. ServerStorage allows repeatable local QA.
@@ -24,10 +25,12 @@ function Rotation.attach(rounds,refresh)
             mode=ballot.modes[rng:NextInteger(1,3)]
         end
         local first=game.ServerStorage:GetAttribute("TrialFirstRoom")
-        local dest=if choices then ballot.resolve(choices,mode) elseif ballot.names[first] then first else (if rng:NextInteger(1,2)==1 then "Lab" else "Town")
+        local room=if choices then ballot.resolve(choices,mode) elseif ballot.names[first] then first else
+            ({"Lab","Town","Snow"})[rng:NextInteger(1,if ballot.names.Snow then 3 else 2)]
+        local dest=if room=="Snow" then "Town" else room
         self.ballot,self.mask=ballot.deal(rng,self.mask)
         self.rings.ballot=self.ballot
-        if old==dest then return mode end
+        if workspace:GetAttribute("ActiveRoom")==room then return mode end
         self.rings:hide()
         flight:setSafe(true)
         for _,p in table.clone(flight.pilots) do
@@ -42,11 +45,23 @@ function Rotation.attach(rounds,refresh)
         for _,attr in {"LabStart","GerbilMove","GerbilMood","EruptionAt","CloudUntil","CloudAt","CloudReadyAt"} do
             flight.room:SetAttribute(attr,nil)
         end
-        for _,model in flight.town do
-            move(model,shelf[old][model.Name])
-            move(shelf[dest][model.Name],model)
-            assets.mark(model)
+        local winter=shelf:FindFirstChild("Winter")
+        if winter and flight.room:FindFirstChild("PondGiant") then
+            flight.room.PondGiant.Parent=winter
+            if flight.room:FindFirstChild("SnowIce") then flight.room.SnowIce.Parent=winter end
         end
+        if old~=dest then
+            for _,model in flight.town do
+                move(model,shelf[old][model.Name])
+                move(shelf[dest][model.Name],model)
+                assets.mark(model)
+            end
+        end
+        if room=="Snow" then
+            winter.PondGiant.Parent=flight.room
+            if winter:FindFirstChild("SnowIce") then winter.SnowIce.Parent=flight.room end
+        end
+        workspace:SetAttribute("ActiveRoom",room)
         settings.apply(dest)
         workspace:SetAttribute("ActiveMap",dest)
         flight:loadRoom()

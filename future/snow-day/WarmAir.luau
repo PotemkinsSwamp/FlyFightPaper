@@ -91,13 +91,19 @@ end
 
 return function()
 	local folder = Instance.new("Folder")
-	folder.Name, folder.Parent = "SnowHeaters", workspace
+	folder.Name="SnowHeaters"
+	local function show()
+		local room=workspace:GetAttribute("ActiveRoom")
+		folder.Parent=if not room or room=="Snow" then workspace else script
+	end
+	workspace:GetAttributeChangedSignal("ActiveRoom"):Connect(show)
+	show()
 	local heaters = {}
 	for i,pos in Frost.sites do heaters[i] = site(folder, i, pos) end
 	local last = 0
 	Run.Heartbeat:Connect(function()
 		local now = workspace:GetServerTimeNow()
-		if now-last < 1/30 then return end
+		if folder.Parent~=workspace or now-last < 1/30 then return end
 		last = now
 		local epoch = root:GetAttribute("SnowRound")
 		for _,update in heaters do update(epoch and now-epoch or nil) end

@@ -6,7 +6,9 @@ HERE=Path(__file__).resolve().parent
 assert HERE.parents[2].name=='science-lab'
 VAULT=HERE.parents[3]/'update-one'/'Vault'
 OUT=VAULT/'trial-room.rbxlx'
-base=ET.parse(OUT)
+import sys
+three='--three' in sys.argv
+base=ET.parse(VAULT/'lab-only.rbxlx' if three else OUT)
 town=ET.parse(VAULT/'trial-classroom.rbxlx')
 def name(i): return i.findtext('Properties/string[@name="Name"]')
 def get(parent,key,kind=None):
@@ -184,6 +186,41 @@ return {
     return lab.blocks(a,b)
  end
 }"""
+if three:
+    snow=HERE.parent/'snow-day'
+    sys.path.insert(0,str(snow))
+    from build import add as snowitem
+    from warmth import install
+    from tape_roll import fit_roll
+    from snowman import build as giant
+    winter=add(shelf,'Winter')
+    from courtyard import build as make_yard
+    make_yard(trial)
+    replace(hud,'local shown=plane~=nil','local shown=not Root:GetAttribute("RoomTrip") and plane~=nil')
+    replace(module('TouchControls'),'local showing = (flying and','local showing = (flying and not Root:GetAttribute("RoomTrip") and')
+    replace(ui,'show(banner)','show(if snap.nextRoom==workspace:GetAttribute("ActiveRoom") then banner else nil)')
+    add(client,'Courtyard',(HERE/'Courtyard.luau').read_text('utf8'))
+    arena=get(reserve,'Arena','Model')
+    city=get(arena,'CityToys')
+    fit_roll(arena,city,name)
+    giant(arena,city,name)
+    model=get(arena,'PondGiant')
+    arena.remove(model)
+    winter.append(model)
+    start=base.find('Item[@class="StarterPlayer"]/Item[@class="StarterPlayerScripts"]')
+    target=HERE.parents[2]/'FlightTest'
+    snow_script=ET.parse(target/'SnowStudy.rbxmx').find('Item')
+    src(snow_script).text=(snow/'SnowStudy.luau').read_text('utf8')
+    start.append(snow_script)
+    lips=get(ET.parse(target/'SnowDay-FlightTest.rbxlx'),'RoofLips','StringValue')
+    trial.append(lips)
+    install(base,start,snowitem,name,True)
+    OUT=target/'ThreeMaps-FlightTest.rbxlx'
+    tmp=OUT.with_suffix('.building')
+    base.write(tmp,encoding='utf-8')
+    if not OUT.with_suffix('.rbxlx.lock').exists():tmp.replace(OUT)
+    print(OUT,'staged' if tmp.exists() else 'ready')
+    sys.exit(0)
 # Preserve the staged lab as a separate fallback.
 tmp=OUT.with_suffix('.building')
 base.write(tmp,encoding='utf-8')

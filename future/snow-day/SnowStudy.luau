@@ -1,12 +1,16 @@
 -- Client-only stand-alone preview. Geometry comes from the offline asset.
 local Run = game:GetService("RunService")
 if not Run:IsStudio() or game.PlaceId~=0 then return end
-workspace:WaitForChild("Arena"):WaitForChild("CityToys")
+local rotating=game.ReplicatedStorage:FindFirstChild("MapShelf")~=nil
+local function active()
+    return not rotating or workspace:GetAttribute("ActiveRoom")=="Snow"
+end
+if not rotating then workspace:WaitForChild("Arena"):WaitForChild("CityToys") end
 local assets = game:GetService("AssetService")
 local encoding = game:GetService("EncodingService")
 local folder = Instance.new("Folder")
 folder.Name = "SnowDay"
-folder.Parent = workspace
+folder.Parent = if active() then workspace else script
 local built, meshes = {}, {}
 local movers={}
 local railLinks={}
@@ -107,7 +111,7 @@ local function decode(source)
             if car then part.CFrame=car.CFrame*offset end
         end
         table.insert(movers,function()
-            if car and car:IsDescendantOf(workspace) then return end
+            if car and car:IsDescendantOf(workspace) and railLinks[index] then return end
             if railLinks[index] then
                 railLinks[index]:Disconnect()
                 railLinks[index]=nil
@@ -149,7 +153,8 @@ end
 
 local function show()
     local focus=script:GetAttribute("Only")
-    tint.Enabled=not focus
+    tint.Enabled=not focus and active()
+    folder.Parent=if active() then workspace else script
     for _,part in built do
         part.Parent=if not focus or focus==part.Name then folder else nil
     end
@@ -168,6 +173,7 @@ end
 
 local ok,err=pcall(function()
     for _,source in script:GetChildren() do
+        if source==folder then continue end
         local success,piece=pcall(decode,source)
         if not success then error(source.Name..": "..tostring(piece)) end
         table.insert(built,piece)
@@ -180,15 +186,30 @@ if not ok then
 end
 tint.Parent=game:GetService("Lighting")
 motion=Run.RenderStepped:Connect(function()
+    if not active() then return end
     local t=workspace:GetServerTimeNow()
     for _,move in movers do move(t) end
 end)
 script.Destroying:Connect(clear)
 script:GetAttributeChangedSignal("Only"):Connect(show)
+if rotating then
+    workspace:GetAttributeChangedSignal("ActiveRoom"):Connect(function()
+        show()
+        if not active() then
+            for i,l in railLinks do l:Disconnect() railLinks[i]=nil end
+            for _,v in folder:GetDescendants() do if v:IsA("ParticleEmitter") then v:Clear() end end
+        end
+    end)
+end
 show()
 Powder.start(surfaces,folder)
 require(trial.IceDisplay)(folder:WaitForChild("IceCluster"),folder)
 require(trial.BlowingSnow)(folder)
-task.spawn(require(trial.GiantMotion))
+task.spawn(function()
+    if rotating then
+        while not active() do workspace:GetAttributeChangedSignal("ActiveRoom"):Wait() end
+    end
+    require(trial.GiantMotion)()
+end)
 task.spawn(require(trial.Blizzard).notice)
 folder:SetAttribute("Ready",true)

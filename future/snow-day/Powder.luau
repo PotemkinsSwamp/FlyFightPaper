@@ -162,6 +162,7 @@ function Powder.start(index,folder)
 	local connection
 	connection=Run.Heartbeat:Connect(function(dt)
 		if not folder.Parent then connection:Disconnect() return end
+		if folder.Parent~=workspace then table.clear(recent) return end
 		clock+=dt
 		if clock<1/45 then return end
 		clock=0
