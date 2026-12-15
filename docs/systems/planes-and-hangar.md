@@ -147,13 +147,18 @@ visible body scale; it cannot shrink to slim while keeping heavy mounts. Large b
 speed disadvantage after legal part combinations. Use stat enumeration to catch unintended dominant builds.
 
 Starter: classic standard body/parts, two pellet guns, no utility. This yields 120 health, 106 speed,
-167 degrees/second turning, and 90 seconds Lift. A Toilet Roll with a Pencil, two Pellets and default parts yields
+167 degrees/second turning, and 95 seconds Lift. A Toilet Roll with a Pencil, two Pellets and default parts yields
 180 health, 73 speed, 124.5 turning, 81.5 Lift. These are arithmetic fixtures, not measured flight behavior.
 
 Mount rules: use ordered compatible attachment positions. Heavy accepts heavy/medium/light; medium accepts
 medium/light; light accepts light. Total capacity AND mount types AND owned/level-eligible selections must
 pass. No free heavy compatibility from other parts. Purchasing a weapon unlocks its type, not consumable
 copies. Each utility costs mass and supplies its own boost meter; one utility slot, starter empty.
+**Lift by plane type (Alan 2026-12-15, "yes put those lift numbers in"; seconds on a full tank before weapon weight,
+`base_lift`):** small planes least (Swift Fold 100 -> 80, Racing Fold 91 -> 72), balanced ones most (Classic Fold 93 ->
+98, Courier Fold 101 -> 106), the Gunships unchanged (92 and 83: their guns' weight costs them more). Small = holds
+less; heavy = weighed down. The Hangar's Lift bar runs from 45 to 120 s so every build shows. Checked: tests 957; a
+5.5-minute bot match, no plane on any body ran out of Lift (Swift Fold: 20 minutes flown, 5% of it under a quarter).
 The Gunships (Alan 2026-11-08, so health times guns no longer runs away; mounts cut to 3 on 2026-11-12, still too
 strong): both have three mounts, heavy, heavy, medium. The Cardboard Gunship (220 health) carries 10: two Pencils, or two
 Crayons and a light or medium gun. The Toilet Roll sits midway between it and the Courier Fold on every stat (180 health,

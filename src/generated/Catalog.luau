@@ -130,7 +130,7 @@ return JSONTypes.map({
         [1] = JSONTypes.map({
             ["archetype"] = "standard",
             ["base_health"] = 120,
-            ["base_lift"] = 93,
+            ["base_lift"] = 98,
             ["base_speed"] = 110,
             ["base_turn"] = 170,
             ["capacity"] = 6,
@@ -151,7 +151,7 @@ return JSONTypes.map({
         [2] = JSONTypes.map({
             ["archetype"] = "slim",
             ["base_health"] = 85,
-            ["base_lift"] = 100,
+            ["base_lift"] = 80,
             ["base_speed"] = 137,
             ["base_turn"] = 210,
             ["capacity"] = 5,
@@ -194,7 +194,7 @@ return JSONTypes.map({
         [4] = JSONTypes.map({
             ["archetype"] = "standard",
             ["base_health"] = 138,
-            ["base_lift"] = 101,
+            ["base_lift"] = 106,
             ["base_speed"] = 104,
             ["base_turn"] = 160,
             ["capacity"] = 6,
@@ -216,7 +216,7 @@ return JSONTypes.map({
         [5] = JSONTypes.map({
             ["archetype"] = "slim",
             ["base_health"] = 73,
-            ["base_lift"] = 91,
+            ["base_lift"] = 72,
             ["base_speed"] = 146,
             ["base_turn"] = 200,
             ["capacity"] = 5,

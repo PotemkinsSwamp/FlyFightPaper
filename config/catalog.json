@@ -12,7 +12,7 @@
       "base_speed": 110,
       "base_health": 120,
       "base_turn": 170,
-      "base_lift": 93,
+      "base_lift": 98,
       "mount_count": 4,
       "capacity": 6,
       "mount_types": [
@@ -34,7 +34,7 @@
       "base_speed": 137,
       "base_health": 85,
       "base_turn": 210,
-      "base_lift": 100,
+      "base_lift": 80,
       "mount_count": 3,
       "capacity": 5,
       "mount_types": [
@@ -73,7 +73,7 @@
       "base_speed": 104,
       "base_health": 138,
       "base_turn": 160,
-      "base_lift": 101,
+      "base_lift": 106,
       "mount_count": 4,
       "capacity": 6,
       "mount_types": [
@@ -95,7 +95,7 @@
       "base_speed": 146,
       "base_health": 73,
       "base_turn": 200,
-      "base_lift": 91,
+      "base_lift": 72,
       "mount_count": 3,
       "capacity": 5,
       "mount_types": [

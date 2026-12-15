@@ -9,7 +9,8 @@ After trying the last build ([playtest](../playtests/2026-12-15-aim-switch-and-f
   back.", in three matches, once each.
 - **The launch must be smooth every time, with the throw, above all the first one:** "I wish we could just solve the
   problem". The rescue alone "looks very bad and stuttery".
-- **Small planes get less Lift:** "I think we should do that" (backlog B13). The numbers go to him first.
+- **Small planes get less Lift:** "I think we should do that" (backlog B13). Numbers OK'd the same day: Swift Fold 80 s, Racing
+  Fold 72, Classic Fold 98, Courier Fold 106, Gunships unchanged.
 
 ## Claude's calls inside it (Alan can reverse)
 - A tap on 2 fires at once; a held 2 fires again as each shot is ready. The wait for the diamond is taken out with the

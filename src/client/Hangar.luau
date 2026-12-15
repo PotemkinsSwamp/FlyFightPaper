@@ -47,7 +47,7 @@ local STATS = {
 	-- Turning is two stats (Alan): Climb = nose up/down (tail), Swerve = side to side (wings). Kid words, not pitch/yaw.
 	{ "Climb", "green", "green", function(s) return s.pitch end, 70, 200, "%.0f" },
 	{ "Swerve", "green", "green", function(s) return s.yaw end, 70, 175, "%.0f", Color3.fromRGB(150, 230, 255) },
-	{ "Lift", "yellow", "orange", function(s) return s.lift end, 70, 110, "%.0fs" },
+	{ "Lift", "yellow", "orange", function(s) return s.lift end, 45, 120, "%.0fs" }, -- (every body with every part and load: 2026-12-15)
 }
 Hangar.STATS = STATS -- the in-game hangar menu shows the same rows
 local NAME_MAX = 20 -- letters in a build's name (HangarService checks it too)

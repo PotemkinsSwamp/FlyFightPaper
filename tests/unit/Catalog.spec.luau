@@ -191,7 +191,7 @@ function Suite.run()
 		expect(stats ~= nil, err)
 		expect(stats.health == 120, "starter health mismatch")
 		expect(math.abs(stats.speed - 106) < 1e-8, "starter speed mismatch") -- 2 studs/s a weight point
-		expect(math.abs(stats.turn - 116.9) < 1e-6 and stats.lift == 90, "starter turn/lift mismatch")
+		expect(math.abs(stats.turn - 116.9) < 1e-6 and stats.lift == 95, "starter turn/lift mismatch")
 		expect(stats.mass == 2 and stats.capacity == 6 and stats.used_capacity == 2
 			and stats.remaining_capacity == 4, "starter mass/capacity metrics mismatch")
 	end)

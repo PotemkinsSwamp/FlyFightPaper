@@ -11,7 +11,7 @@
 - The lock is a switch, with its tip ([decision](../decisions/2026-12-15-aim-locks-last-weapon-smooth-first-launch.md)).
 - Your own device flies the takeoff, and LAUNCH waits for the kid, so the throw plays on the first launch too
   ([desks and service](../systems/desks-and-service.md)).
-- Lift: numbers sent to him, not changed yet.
+- Lift by plane type, on his OK of the numbers ([planes and hangar](../systems/planes-and-hangar.md)).
 - **Not yet tried on his phone.**
 
 Back to [playtests](README.md)
