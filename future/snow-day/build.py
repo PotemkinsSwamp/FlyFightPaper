@@ -48,6 +48,7 @@ class Skin:
         for i,(p,rgb) in enumerate(self.points):
             raw+=struct.pack('<3f3b3s',*(pos[i]-mid),*map(int,dirs[i]),rgb)
         raw+=faces.astype('<u2').tobytes()
+        for row in getattr(self,'frames',[]):raw+=struct.pack('<13f',*row)
         return base64.b64encode(raw).decode()
 
 def side(i,x,y,r):
@@ -368,16 +369,21 @@ def main():
     city=next(it for it in room.iter('Item') if name(it)=='CityToys')
     count=0
     batches=layers+[('Dusting',lambda s:dusting(s,city))]
+    pieces=[]
     for n,build in batches:
         s=Skin()
         build(s)
         check_clearance(n,s)
+        pieces.append((n,s))
+    from winter import classroom
+    pieces.extend(classroom(room,city))
+    for n,s in pieces:
         raw=s.pack()
         folder=add(script,'Folder',n)
         for i in range(0,len(raw),60000):add(folder,'StringValue',n+str(i//60000+1),raw[i:i+60000])
         count+=len(s.faces)
         print(n,len(s.points),len(s.faces))
-    print(count,'triangles across',len(batches),'parts')
+    print(count,'triangles across',len(pieces),'parts')
     preview_swatches(doc)
     parent=doc.find('Item[@class="StarterPlayer"]/Item[@class="StarterPlayerScripts"]')
     assert not any(name(it)=='SnowStudy' for it in parent)

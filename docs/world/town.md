@@ -8,7 +8,7 @@ The **bell tower** over Town Square is the centrepiece. Ruler bridges run roof t
 stalls fill the ground. Ten hidden kid-drawn paper targets sit on rooftops, and a chalk eraser lies in the fountain
 park south of the bell tower.
 
-The [Snow Day art trial](../../future/snow-day/README.md) adds a local winter finish to this area only in its own FlightTest copy.
+The [Snow Day art trial](../../future/snow-day/README.md) adds a removable winter finish across the classroom in its own FlightTest copy.
 
 ## Where it stands (2026-10-16, evening)
 In the game: the **new town (layout D)** — `default.project.json` now builds `city-rug-v4.rbxmx` and `city-toys-v4.rbxmx`

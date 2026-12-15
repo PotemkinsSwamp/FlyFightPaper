@@ -1,16 +1,20 @@
 # Snow Day | FlightTest vault
 
-[Open the concept book](index.html) or read [Alan's choices](../../docs/decisions/2026-12-14-snow-day.md). The first section has a standalone local art trial. All mechanics, remaining scenery, the transition and release timing are undecided or pending work.
+[Open the concept book](index.html) or read [Alan's choices](../../docs/decisions/2026-12-14-snow-day.md). The whole classroom now has a standalone winter art trial. The new mechanics, snowman, transitions, reaction animations and release timing remain pending.
 
-## First section
+## Full classroom
 
-Open FlightTest/SnowDay-FlightTest.rbxlx in Studio and enter Play. The original room appears in Edit. The client adds a removable winter finish in Play. Look around the roof and open bell chamber, the ledge below the clocks and the three fountain tiers and paths in the park south of the tower. Icicles are static scenery. See [placement rules](../../docs/decisions/2026-12-14-snow-surfaces.md) and [checks](../../docs/playtests/2026-12-14-snow-surfaces.md).
+Open FlightTest/SnowDay-FlightTest.rbxlx in Studio and enter Play. The original room appears in Edit. The client adds a removable winter finish in Play. Fly over the pond, follow the train, check the windows and pass through the high hoops. The desk centers stay open. Icicles are static scenery. See [placement rules](../../docs/decisions/2026-12-14-snow-surfaces.md) and [checks](../../docs/playtests/2026-12-14-snow-room.md).
 
 The [denser ground pass](../../docs/playtests/2026-12-14-snow-surfaces.md#fresh-snowfall) fits continuous banks around the walks and extends to the nearby trees and benches.
 
 ## Rebuild the standalone trial
 
-From the science-lab checkout run `python -B future/snow-day/build.py` with NumPy. It reads the independent update-one/Vault/trial-classroom.rbxlx generated in the [two-room rehearsal](../science-lab/README.md). It checks key dimensions, builds eight surface batches, checks path clearances and writes the client and packed data to FlightTest/SnowStudy.rbxmx and the separate local place. If the latter is open it stages a .building file. Close the trial and rerun to install. No other place is written. Don't promote the test place to production.
+From the science-lab checkout run `python -B future/snow-day/build.py` with NumPy, Shapely 2 and triangle. It reads the independent update-one/Vault/trial-classroom.rbxlx generated in the [two-room rehearsal](../science-lab/README.md). It checks key dimensions, builds the independent city, sky and park batches, checks path clearances and writes the client and packed data to FlightTest/SnowStudy.rbxmx and the separate local place. If the latter is open it stages a .building file. Close the trial and rerun to install. No other place is written. Don't promote the test place to production.
+
+winter.py fits the wider finish to the current plan and the measured roof heights in surfaces.npz. It uses the city plan's polygons for the paved routes and water. The original bell and park remain in build.py. Shared pieces use one shape and a list of placements. The window frosting, light flurries and cooler view are visual only.
+
+The height archive is included. No scan is needed for an unchanged city. If roofs move, gather new measurements before rebuilding. survey.py accepts a temporary directory of upward-facing triangles from the room meshes, one .bin per building or prop group. Use the prefix of the part name before the slash. Map object vertices from the actual mesh bounds through the part size and frame before storing the coordinates in the format at the top of survey.py. The survey records the highest surface at each whole stud. Rounded edges, signs and openings still need Play inspection.
 
 SnowStudy.luau is a Studio-only client loader. The packed geometry lives under it as asset data. It compacts one editable mesh at a time before displaying it outside Arena. Its local Only attribute can show a named batch alone for diagnostics. Set to Bare to hide all and clear it for the full layer. Remove the SnowStudy LocalScript from the source assembly to omit the entire winter layer. For a release use reviewed baked assets and the shared map lifecycle, then check memory and performance on phones.
 
