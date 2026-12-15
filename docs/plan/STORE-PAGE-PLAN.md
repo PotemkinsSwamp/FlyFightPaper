@@ -52,25 +52,30 @@ at most, no claims. Three uploads a month, and a rejected one uses up a try. It 
 Games application. I would make it after the pictures. Recording it means a Play run on your screen: your go.
 
 ### Description (1,000 characters; the first 160 are what most players and Google show)
-Roblox's guide: name, genre and the one unusual thing in the first line; then what you do; then devices. No
-hashtags, no list of controls. Draft (about 660 characters; its first line is 153):
+Rewritten 2026-12-15 to Roblox's [guide](https://create.roblox.com/docs/en-us/production/publishing/descriptions): name,
+kind of game and the unusual thing in the first line, then what you do, then devices; no hashtags, no controls. First
+line 147 characters, all of it 889. Ready to paste:
 
-> Fly Fight Paper is a paper plane dogfight game in a giant classroom. Build your plane, launch it from your desk
-> and fold the other planes out of the sky!
->
-> ✈️ 12-plane dogfights over a toy town
-> 🛠️ Build your own plane from 24 parts
-> 🎯 10 launchers made of school supplies, from rubber bands to the Pencil Launcher
-> 🏆 3 modes: Free-for-all, Team Deathmatch and Airspace Control
-> 🎨 35 skins and 33 trails to collect, up to Mythical
-> 🎁 A free gift every day, missions, chests and a treasure map
-> 🤝 Fly with friends for bonus Paper
->
-> 🖥️📱 Play on PC, phone and tablet.
->
-> 🧪 BETA: the game is still growing. Expect changes and new things often. Thanks for flying with us!
+```
+Fly Fight Paper is a paper airplane dogfight game in a giant classroom. Build your plane, launch it from your desk and shoot rivals out of the sky!
 
-The numbers are today's (counted from the game's own lists on 2026-12-09) and get re-counted on the day.
+✈️ Fight 12-plane battles over a toy town, between book towers and cardboard houses
+🛠️ Fold your own paper plane from 24 bodies, noses, wings and tails
+✏️ Choose from 10 school-supply launchers, from the Spitball Straw to the Pencil Launcher
+🏆 Vote on the next match: Free-for-all, Team Deathmatch or Airspace Control
+🐉 Collect 43 skins and 33 trails, including a Dragon, a UFO and a Shark Jet
+🎁 Claim a free gift every day, plus missions, chests and a treasure map
+🤝 Fly with friends: 10% more Paper for each friend in your match, up to 5
+
+🧪 BETA: finish the 8 beta goals to earn a time capsule. It opens when the full game launches, with a secret skin inside. Expect changes while we keep building.
+
+📱 Play on PC, phone and tablet.
+```
+
+- Counted from the game's own lists on 2026-12-15: 24 plane parts, 10 weapons, 43 skins and 33 trails. Re-count on the day.
+- The Secret skin and trail are left out of those numbers; the last block only says there is a secret one.
+- It says "shoot", because a newcomer doesn't know what "fold" means yet. "Launchers" stays in place of "weapons".
+- Controllers are left out: on Roblox ours only fires the guns so far.
 
 ### Genre
 **Shooter, Deathmatch Shooter** (Roblox's own wording fits: "the primary objective is eliminating the other players
@@ -78,8 +83,34 @@ or team"). Genre does not change ranking, but it puts us on the Shooter chart, a
 Standout Games row is short of shooters.
 
 ### Event listing (backlog E4)
-A "Beta launch" event on the game's page with Notify Me, starting on a Saturday (when Home traffic peaks). Its own
-picture and two lines of words, made in the same pass as the pictures. Exact steps looked up when it is made.
+Roblox's form asks for a picture, a category, a title, a subtitle, a description, start and end times, the place, and
+private or public ([events](https://create.roblox.com/docs/en-us/production/promotion/experience-events)). It publishes no
+length limits, so check the form cuts nothing off. Ready to paste:
+
+| Field | Text |
+|---|---|
+| Title (31 characters) | Fly Fight Paper: Beta Launch ✈️ |
+| Subtitle (26) | Earn the beta time capsule |
+| Category | the closest to "launch" or "new content" on the form |
+| Starts and ends | the Saturday the game opens, for 9 days: two weekends, so "play on 3 different days" fits |
+| Picture | its own, not one of the five page pictures (Roblox: a different one gets more players joining in). My pick: the capsule box on a desk |
+
+Description (419 characters):
+
+```
+The beta is open! Build a paper plane, launch it from your desk and dogfight over a toy town in a giant classroom.
+
+📦 Finish the 8 beta goals to earn a time capsule. It opens when the full game launches, with a secret skin inside.
+📅 One goal is to play on 3 different days, so start early.
+🎁 Finish your first match to open a free chest.
+🤝 Bring friends: you earn 10% more Paper for each one in your match, up to 5.
+```
+
+- Make it **private** first and switch it to public when the game opens; a public event shows on the page at once.
+- **Notify Me only helps for an event that hasn't started.** Nobody can see our page before the game is public, so the
+  launch event will mostly show a Join button (Claude's reading). Notify Me earns its keep on the next one: list the
+  first update as an event about a week ahead.
+- The "Trending Events" chart needs 1,000 people signed up. Not a goal for the beta.
 
 ### Maturity questionnaire (yours, in Creator Hub)
 Roblox will not show a game without it. I can hand you an answer sheet from the game's facts so it takes minutes:
