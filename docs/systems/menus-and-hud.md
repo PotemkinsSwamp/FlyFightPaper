@@ -295,10 +295,21 @@ skilled thumb on the orange ring 2% to 10% (red/yellow), on the blue diamond 6% 
 the nose within 3 degrees 42% of a chase, within 15 degrees 85%. (The close-zone build, 10 minutes: a scripted mouse
 was no better than the skilled thumb without help, because the nose lagging the aim limits everyone more than hand
 speed, so these tests cannot say where a real mouse player sits.)
-Studio's `DevStick` attribute (a Vector2, may pass 1 for a mouse-speed hand) is a thumb on the stick for these checks.
+Studio's `DevStick` attribute (a Vector2, may pass 1 for a mouse-speed hand) is a thumb on the stick for these checks;
+the player attribute `DevFire2` is a finger on the phone's 2 button (with `DevSecond` for the guide's diamond).
+**Checked in Play (2026-12-14, phone layout, pellets + crayon on the heavy body, ~15 minutes):** held 2 out of the
+ring with no target: no shot; Auto-fire off: shot at once; a scripted chase: all 5 crayon shots went while the diamond
+was red or yellow, none while it was off (73% of the flight). Thumb tip: shown with the ring in reach and no thumb, once
+the tip before it ended. Launch rescue: a test wall and roof over the takeoff exit trapped the plane; 0.5 s stuck, it
+was put back on its path with no damage and the server note written.
 **Phone auto-fire (Alan 2026-10-28, built 2026-10-29):** on a touch screen FIRE (weapon 1) shoots by itself while its
 ring is red or yellow (the shots land), on by default, with an Auto-fire switch in Settings (touch screens only;
-`settings.autoFire`, missing = on). The 2 weapon stays hold-to-use. `FlightHUD` sets `onTarget`, `CombatController` fires.
+`settings.autoFire`, missing = on). The 2 weapon stays hold-to-use, but a held 2 with a one-shot-at-a-time weapon
+(crayon, pencil; not sprays or lock-ons) waits until its blue diamond is red or yellow, then fires as each shot is ready
+while it stays on (Alan 2026-12-14, [decision](../decisions/2026-12-14-thumb-tip-hold-2-launch-rescue.md): the first
+shot had gone before the aim guide got the nose there); the same switch turns it off. `FlightHUD` sets `onTarget` and
+`onTarget2`, `CombatController` fires (`phone2`). The guide only pulls with a thumb on the stick, so phones get a thumb
+tip (`tipThumb`, [tutorial](tutorial.md)).
 Mouse players are unchanged.
 The orange ring follows the enemy whose ring (its lead) is nearest the aim circle, not the nearest plane, and keeps it
 until another's ring is 3 degrees nearer (Alan 2026-10-19, [decision](../decisions/2026-10-19-range-row-picker-and-aim-pick.md)).

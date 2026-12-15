@@ -256,7 +256,8 @@ function Controller.start(plane)
 			-- A real crash (the server's own test): crumple now instead of sliding until the server's word arrives.
 			local into = math.max(0, -drive.VectorVelocity:Dot(normal), -heading:Dot(normal) * speed)
 			-- Flight School planes (Gentle) never crash: the server only bounces them off, so the client mustn't crumple.
-			if not plane:GetAttribute("Gentle") and not Root:GetAttribute("WallsSafe") and (Rules.crashes(into, math.max(drive.VectorVelocity.Magnitude, speed)) or part.Name == "Floor" and lift <= 0) then
+			-- Nor in the launch bubble (Protected while flying): the server lifts a stuck plane back onto its takeoff path.
+			if not plane:GetAttribute("Gentle") and not Root:GetAttribute("WallsSafe") and not plane:GetAttribute("Protected") and (Rules.crashes(into, math.max(drive.VectorVelocity.Magnitude, speed)) or part.Name == "Floor" and lift <= 0) then
 				-- Tell the server once: it may have missed a brief touch (a thin rail) and would bring the plane back.
 				if not Deaths.dying(plane) then Root.FlightAction:FireServer("crashed", part) end
 				Deaths.predict(plane)

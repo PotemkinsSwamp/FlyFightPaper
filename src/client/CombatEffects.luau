@@ -519,7 +519,14 @@ function Effects.start(getPlane)
    if mount.group==group and mount.weapon.fire_mode=="burst" then return mount.weapon.burst_count*mount.weapon.burst_spacing end
   end
  end
- return {aim=aimFor,burstSeconds=burstSeconds,setRepeating=function(on) repeating=on end,press=function(which,down)
+ -- Does this trigger fire one shot at a time (not a spray, not a lock-on)? On phones a held 2 then waits for its diamond.
+ local function oneAtATime(group)
+  for _,mount in ipairs(mounts) do
+   if mount.group==group and mount.weapon.fire_mode~="automatic" and not mount.weapon.homing then return true end
+  end
+  return false
+ end
+ return {aim=aimFor,burstSeconds=burstSeconds,oneAtATime=oneAtATime,setRepeating=function(on) repeating=on end,press=function(which,down)
   local plane=flying();local now=workspace:GetServerTimeNow()
   if plane then refresh(plane);for _,mount in ipairs(mounts) do if mount.group==which then coolMount(plane,mount,held[which],now) end end end
   held[which]=down

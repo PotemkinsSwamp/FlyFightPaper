@@ -714,6 +714,7 @@ return JSONTypes.map({
         ["input_aim_slack_deg"] = 12,
         ["input_delay_allowance_seconds"] = 0.4,
         ["input_max_aim_deg"] = 80,
+        ["launch_rescue_stuck_seconds"] = 0.5,
         ["max_rewind_seconds"] = 0.33,
         ["pencil_damage"] = 260,
         ["pencil_reload_seconds"] = 4,

@@ -352,6 +352,7 @@ function Service:launch(p)
  -- Physics (server-owned) carries the plane along the path: an anchored plane moved by the server reaches each
  -- player at half the frame rate and judders; a moving unanchored one is smoothed on every screen.
  p.takeoff={legs=Landing.takeoff(hangar*CFrame.new(0,0,-Desk.hangar_back_studs),Desk,p.stats.speed),leg=1,t=0,from=hangar}
+ p.takeoffExit=p.takeoff.legs[#p.takeoff.legs].cframe -- (where a plane stuck in its launch bubble is put back: Service:impact)
  p.body.Anchored=false;p.body:SetNetworkOwner(nil)
  p.drive.MaxForce=p.body.AssemblyMass*workspace.Gravity*Gameplay.flight.drive_force_g;p.drive.VectorVelocity=Vector3.zero
  p.orientation.CFrame=hangar.Rotation;p.drive.Enabled=true;p.orientation.Enabled=true
@@ -375,6 +376,7 @@ function Service:fly(p)
  p.drive.Enabled=true;p.orientation.Enabled=true;p.body.AssemblyLinearVelocity=p.drive.VectorVelocity
  p.launchAt=workspace:GetServerTimeNow();p.checkAt=p.launchAt;p.checkCFrame=p.body.CFrame;p.emptySince=nil;p.lastPosition=p.body.Position;p.lastCFrame=p.body.CFrame;p.fanInside={}
  if not p.hasLaunched then p.spawnProtectionUntil=p.launchAt+Gameplay.combat.spawn_protection_seconds;p.hasLaunched=true end
+ p.handedAt=p.body.Position -- (for the launch rescue's server note: how far the plane went from where the pilot got it)
  p.model:SetAttribute("State","FLYING");p.model:SetAttribute("Message","")
 end
 function Service:protected(p,now)
@@ -515,6 +517,13 @@ function Service:impact(p,normal,part,now,dt,pushed)
  -- Crash or scrape by angle (Alan 2026-10-18): `into` against the plane's own speed.
  local amount=Rules.collisionDamage(into,math.max(incoming.Magnitude,p.stats.speed),part.Name=="Floor" and p.model:GetAttribute("Lift")<=0,p.stats.health,dt,now-p.scrapeSince)
  if Run:IsStudio() then self.records[p.id].lastImpact={part=part:GetFullName(),speed=into,at=now,position=tostring(p.body.Position)} end
+ -- The launch bubble (Alan 2026-12-14: a plane dived into its desk just after launch, stuck there and folded as the
+ -- bubble ended): the room costs nothing, and stuck against it a moment, the plane is put back where its takeoff ends.
+ if p.takeoffExit and now<(p.spawnProtectionUntil or 0) then
+  if now-p.scrapeSince>=Gameplay.combat.launch_rescue_stuck_seconds then self:rescue(p,part,now);return end
+  p.model:SetAttribute("CollisionNormal",normal);p.model:SetAttribute("DeflectUntil",now+.35)
+  return
+ end
  -- Between rounds, and in Flight School, walls only bounce you off.
  if self.safe or p.gentle then p.model:SetAttribute("CollisionNormal",normal);p.model:SetAttribute("DeflectUntil",now+.35);return end
  local how={kind="crash",part=part.Name,outOfLift=p.model:GetAttribute("Lift")<=0}
@@ -526,12 +535,28 @@ function Service:impact(p,normal,part,now,dt,pushed)
  p.model:SetAttribute("CollisionNormal",normal);p.model:SetAttribute("DeflectUntil",now+.35)
  say(p,"scraping")
 end
+-- A plane stuck against the room in its launch bubble goes back to where its takeoff ends, still flying, nothing lost.
+-- The note says where it was, to find out why it dived (Alan's phone, straight into a match: the plane went down into
+-- the desk; guess: a phone still loading lags, and its plane carries on from where it last saw it when handed over).
+function Service:rescue(p,part,now)
+ local home=p.serviceHome or p.home
+ local ping=p.player and math.floor(p.player:GetNetworkPing()*1000) or -1
+ local spot=home:PointToObjectSpace(p.body.Position)
+ warn(("Launch rescue: %s stuck on %s %.1f s after the handover, at %.0f, %.0f, %.0f from its desk, %d studs from the handover, ping %d ms")
+  :format(p.player and p.player.Name or tostring(p.id),part.Name,now-(p.launchAt or now),spot.X,spot.Y,spot.Z,
+  math.floor((p.body.Position-(p.handedAt or p.body.Position)).Magnitude),ping))
+ local exit=p.takeoffExit
+ p.body.CFrame=exit;p.body.AssemblyLinearVelocity=exit.LookVector*p.stats.speed
+ p.checkCFrame,p.lastPosition,p.lastCFrame,p.seenPos,p.seenAt,p.scrapeSince=exit,exit.Position,exit,exit.Position,now,nil
+ say(p,"wobble")
+end
 -- The pilot's client flies the plane and felt a head-on crash (FlightController): it has already crumpled the plane on
 -- screen, so the server agrees whenever the plane is really beside that solid part of the room (Alan 2026-11-07: a thin
 -- rail folded a plane that then came back, because the server's own 10-a-second check missed the touch). A client can
 -- only ever crash itself this way.
 function Service:crashed(p,part)
  if p.model:GetAttribute("State")~="FLYING" or self.safe or p.gentle then return false end
+ if p.takeoffExit and workspace:GetServerTimeNow()<(p.spawnProtectionUntil or 0) then return false end -- (the launch bubble: Service:impact)
  if typeof(part)~="Instance" or not part:IsA("BasePart") or not part:IsDescendantOf(self.room) or not part.CanCollide then return false end
  if not table.find(workspace:GetPartBoundsInRadius(p.body.Position,40,self.overlap),part) then return false end
  self:destroy(p,{kind="crash",part=part.Name,outOfLift=p.model:GetAttribute("Lift")<=0},"collision")

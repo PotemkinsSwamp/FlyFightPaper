@@ -5,6 +5,12 @@ Every pilot has a desk. You launch from it and can fly back to land: Lift and Bo
 the preview shows it; **Edit build** opens the full hangar on it; a full refold flies it.
 
 ## Where it stands
+**Launch rescue (built 2026-12-14, [decision](../decisions/2026-12-14-thumb-tip-hold-2-launch-rescue.md)):** three
+times on Alan's phone, jumping straight into a match (no throw), the plane went down into its desk after takeoff, stuck
+there and folded as the 3-second launch bubble ended (the bubble stops only enemy fire; the room hurt it). Cause not
+found. Now, in that bubble, the room costs nothing, the pilot's screen never crumples the plane, and 0.5 s stuck against
+the room puts it back where its takeoff ends, still flying (`FlightService:rescue`). Each rescue warns in the server
+log ("Launch rescue: ...": the part, seconds after launch, spot from the desk, distance from the handover, ping).
 **Fault fixed (2026-12-10; Alan: "the character begins to pick it up, and then I'm back at the hangar"):** LAUNCH
 pressed while the desk was still busy with a repair or a refold (3 s each; "Fly this build" from the hangar starts a
 refold) began the throw, but the server refuses a launch during a service, so 1.2 s after asking the throw found no

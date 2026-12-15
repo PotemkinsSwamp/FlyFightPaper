@@ -320,6 +320,7 @@
     "self_weapon_damage": false,
     "ramming_awards_without_recent_weapon_damage": false,
     "spawn_protection_seconds": 3,
+    "launch_rescue_stuck_seconds": 0.5,
     "respawn_seconds": 4,
     "fold_cam_seconds": 10,
     "fold_cam_hold_max_seconds": 60,

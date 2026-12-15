@@ -14,6 +14,7 @@ local PaperUI = require(script.Parent.PaperUI)
 local ScreenFit = require(script.Parent.ScreenFit)
 local Options = require(script.Parent.Options)
 local FlightState = require(script.Parent.FlightController).state
+local Touch = require(script.Parent.TouchControls)
 local Zone = require(script.Parent.ControlZone).state
 local Gameplay = require(Root.Generated.Gameplay)
 local Tips = {}
@@ -46,6 +47,11 @@ local TIPS = {
 	{ key = "tipFan", skip = "flight", hint = true, text = "Fly through the fan for Lift.", target = "fan",
 		when = function(c) return c.flying and c.lowLift and c.fanNearer end,
 		done = function(c) return c.flying and (c.plane:GetAttribute("Updraft") or 0) > 0 end },
+	-- Phones (Alan 2026-12-14): the aim guide only pulls with a thumb on the stick, which nobody guesses. Once a match,
+	-- after 4 s chasing with the ring in the guide's reach and no thumb down; done after 3 s of the same with one.
+	{ key = "tipThumb", hint = true, once = true, text = "Rest your thumb on the stick. It pulls your aim onto the orange ring.", point = "stick",
+		when = function(c) return c.thumbOff >= 4 end,
+		done = function(c) return c.thumbOn >= 3 end },
 	{ key = "tipFolded", skip = "combat", text = "Folded! You'll be back at your desk in a moment.", when = function(c) return c.state == "DESTROYED" end },
 	{ key = "tipFold", text = "Folded one! Every fold is points.", when = function(c) return c.recent(c.foldedAt) end },
 	{ key = "tipWall", text = "Scrapes tear your paper. Turn early.", when = function(c) return c.flying and c.recent(FlightState.scrapedAt) end },
@@ -116,8 +122,11 @@ function Tips.start(getPlane)
 		if type(profile) == "table" and type(profile.lessons) == "table" then profileLoaded, lessons = true, profile.lessons end
 	end)
 	local foldedAt
+	-- A once-a-match hint's showings this round (cleared between rounds), and the thumb tip's two clocks: seconds in a row
+	-- the chased plane's orange ring sat in the aim guide's reach with no thumb on the stick, and with one.
+	local shownRound, thumbOff, thumbOn = {}, 0, 0
 	-- Dev "tips again" button (FlightHUD's dev panel): every tip and hint shows again this session, seen or not.
-	Root:GetAttributeChangedSignal("DevTipsAgain"):Connect(function() seen, foldedAt = {}, nil end)
+	Root:GetAttributeChangedSignal("DevTipsAgain"):Connect(function() seen, foldedAt = {}, nil; table.clear(shownRound) end)
 	local snapshot = {}
 	Root:WaitForChild("RoundView").OnClientEvent:Connect(function(s) if type(s) == "table" then snapshot = s end end)
 	local planes = workspace:WaitForChild("Planes")
@@ -138,6 +147,10 @@ function Tips.start(getPlane)
 			local centre = Zone.zone.center
 			local point, onScreen = workspace.CurrentCamera:WorldToViewportPoint(Vector3.new(centre[1], centre[2], centre[3]))
 			if onScreen then return Vector2.new(point.X, point.Y), Vector2.new(point.X, point.Y) end
+		elseif what == "stick" then
+			-- Where a left thumb rests (the stick appears under it, anywhere on the left half: TouchControls).
+			local at = gui.AbsoluteSize * Vector2.new(0.18, 0.72)
+			return at - Vector2.new(50, 50), at + Vector2.new(50, 50)
 		elseif what == "lift" then
 			local hud = player.PlayerGui:FindFirstChild("FlightHUD")
 			local strip = hud and hud.Enabled and hud:FindFirstChild("LiftStrip", true)
@@ -188,7 +201,8 @@ function Tips.start(getPlane)
 		local foldCam = player.PlayerGui:FindFirstChild("FoldCam") -- (its box says what happens next; no tip over the shot)
 		local hidden = not inMatch or asking or (snapshot.phase ~= "ACTIVE" and snapshot.phase ~= nil) or Root:GetAttribute("OverlayOpen") or Root:GetAttribute("PhotoMode") or Root:GetAttribute("Cutscene")
 			or foldCam ~= nil and foldCam.Enabled
-		if hidden or Root:GetAttribute("MatchTips") == false or not profileLoaded then gui.Enabled, lastSeen = false, os.clock(); return end
+		if snapshot.phase ~= nil and snapshot.phase ~= "ACTIVE" then table.clear(shownRound) end
+		if hidden or Root:GetAttribute("MatchTips") == false or not profileLoaded then gui.Enabled, lastSeen, thumbOff, thumbOn = false, os.clock(), 0, 0; return end
 		local state = plane:GetAttribute("State")
 		local now, body, camera = os.clock(), plane.PrimaryPart, workspace.CurrentCamera
 		local c = { plane = plane, state = state, flying = state == "FLYING", mode = snapshot.mode, phase = snapshot.phase, foldedAt = foldedAt, recent = recent }
@@ -215,6 +229,15 @@ function Tips.start(getPlane)
 			if seenOne or not c.flying then lastSeen = now end -- ponytail: on screen counts as seen, even behind a wall
 		end
 		c.unseenFor = now - lastSeen
+		local inReach = false
+		if c.flying and body and Touch.active() and FlightState.leadPoint and Root:GetAttribute("AimGuide") ~= false then
+			local to = FlightState.leadPoint - body.Position
+			inReach = to.Magnitude > 1 and to.Magnitude <= Gameplay.combat.touch_assist_max_range_studs
+				and body.CFrame.LookVector:Dot(to.Unit) > math.cos(math.rad(Gameplay.combat.touch_guide_cone_deg))
+		end
+		thumbOff = inReach and not Touch.steering and thumbOff + dt or 0
+		thumbOn = inReach and Touch.steering and thumbOn + dt or 0
+		c.thumbOff, c.thumbOn = thumbOff, thumbOn
 		local known = Root:GetAttribute("DevTipsAgain") and {} or lessons
 		-- A hint whose thing is done is saved, and goes if it's showing.
 		for _, tip in TIPS do
@@ -230,8 +253,9 @@ function Tips.start(getPlane)
 		if not current then
 			for _, tip in TIPS do
 				local ready = if tip.hint then now - (lastShown[tip.key] or -math.huge) >= GAP_SECONDS else now - lastEnded >= GAP_SECONDS
-				if ready and not seen[tip.key] and known[tip.key] ~= true and not (tip.skip and known[tip.skip] == true) and tip.when(c) then
+				if ready and not seen[tip.key] and known[tip.key] ~= true and not (tip.skip and known[tip.skip] == true) and not (tip.once and shownRound[tip.key]) and tip.when(c) then
 					current, shownFor = tip, 0
+					shownRound[tip.key] = true
 					words.Text = type(tip.text) == "function" and tip.text(c) or tip.text
 					if not tip.hint then
 						seen[tip.key] = true
