@@ -457,7 +457,8 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		if stock and stock[stockKey]<1 then return nil,op.source=="earned" and "no_earned_chest" or "no_paid_chest" end
 		local opened=safeAdd(p.chests.opened,1)
 		if not opened then return nil,"overflow" end
-		local id=Looks.drawChest(chest,self.random)
+		local id=Looks.drawChest(chest,self.random,p.chests.misses)
+		p.chests.misses=Looks.countMiss(chest.id,p.chests.misses,Looks.item(id).tier) -- the sure prize's count (Alan 2026-12-15)
 		local refund=0
 		if p.looks.owned[id] then
 			refund=Looks.duplicateRefund(id)

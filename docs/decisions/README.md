@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-15 Chests have a sure prize, with a countdown; repeats stay](2026-12-15-chests-have-a-sure-prize.md)
 - [2026-12-15 The aim locks onto the weapon fired last; the first launch is smooth and always thrown](2026-12-15-aim-locks-last-weapon-smooth-first-launch.md)
 - [2026-12-15 Steam: it may look better than Roblox, not the same](2026-12-15-steam-may-look-better-than-roblox.md)
 - [2026-12-15 Steam: the world around the toys may look real](2026-12-15-steam-realistic-outside-the-toys.md)

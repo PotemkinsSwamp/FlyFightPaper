@@ -27,11 +27,11 @@ function Chests.purchaseLabel(profile, key, previewPrice)
 end
 
 -- What the chest might give, at Roblox's price for this player (LooksRules.chestPitch; Alan 2026-12-13, short and punchy:
--- "too robotic" as a sentence): the headline "1 in 5 RARE!" / "ALWAYS LEGENDARY!" and "Worth 199 R$".
-function Chests.pitch(chest)
-	local words, item = Looks.chestPitch(chest.id)
+-- "too robotic" as a sentence): the headline "1 in 5 RARE!" / "ALWAYS LEGENDARY!" / "SURE RARE!" and "Worth 199 R$".
+function Chests.pitch(chest, misses)
+	local words, item = Looks.chestPitch(chest.id, misses)
 	if not words then return nil end
-	return (words == "Always" and "ALWAYS" or words) .. " " .. TIER_NAMES[item.tier]:upper() .. "!",
+	return (words:find("%d") and words or words:upper()) .. " " .. TIER_NAMES[item.tier]:upper() .. "!",
 		"Worth " .. PaperUI.commas(Prices.robux("look_" .. item.id, item.robux)) .. " R$"
 end
 
@@ -198,7 +198,7 @@ local function chestShelf(ctx, sheet)
 
 	center(PaperUI.loud(ui.words(sheet, "ChestTitle", title(selected), 808, 136, 693, 74, 50)))
 	center(ui.words(sheet, "Balance", "Your Paper  " .. PaperUI.commas(balance), 841, 213, 616, 56, 40))
-	local odds, row = Looks.chestOdds(selected.id), 0
+	local odds, row = Looks.chestOdds(selected.id, wallet and wallet.misses), 0
 	for _, tier in TIERS do
 		if not odds[tier] or odds[tier] <= 0 then continue end
 		local x, y = 850 + row % 2 * 324, 287 + math.floor(row / 2) * 54
@@ -207,22 +207,24 @@ local function chestShelf(ctx, sheet)
 		chance.TextXAlignment = Enum.TextXAlignment.Right
 		row += 1
 	end
-	ui.button(sheet, "ChestOdds", Assets.mainmenu.strip.blue, "Prizes & odds", 892, 412, 523, 86, 0, function() go(ctx, "odds") end, 42)
+	-- The sure prize under the odds; what is below it sits lower (a chest without one keeps the same places).
+	Opening.sure(ui, sheet, selected, wallet and wallet.misses, 846, 400, 620)
+	ui.button(sheet, "ChestOdds", Assets.mainmenu.strip.blue, "Prizes & odds", 892, 487, 523, 86, 0, function() go(ctx, "odds") end, 42)
 	local count = wallet and wallet.stock[selected.base] or 0
 	local paid = wallet and wallet.paidStock and wallet.paidStock[selected.id] or 0
 	local canPay = ctx.profile.chestPaperAllowed == true
 	local label = busy and panel.source == "earned" and (panel.retry and "Retry opening" or "Opening") or "Open earned (" .. count .. ")"
-	action(ui, sheet, "OpenEarned", label, 854, 526, 605, 92, count > 0 and (not busy or panel.retry), function() open(ctx, "earned") end)
+	action(ui, sheet, "OpenEarned", label, 854, 581, 605, 92, count > 0 and (not busy or panel.retry), function() open(ctx, "earned") end)
 	if paid > 0 and canPay then
-		action(ui, sheet, "OpenPurchased", "Open purchased (" .. paid .. ")", 854, 619, 605, 88, not busy or panel.retry, function() open(ctx, "paidStock") end)
+		action(ui, sheet, "OpenPurchased", "Open purchased (" .. paid .. ")", 854, 670, 605, 88, not busy or panel.retry, function() open(ctx, "paidStock") end)
 	end
 	local notice = nil
 	if canPay then
-		payment(ui, sheet, "BuyChest", "paper", paperValue(selected.cost), 828, 725, 338, 92, balance >= selected.cost and not busy,
+		payment(ui, sheet, "BuyChest", "paper", paperValue(selected.cost), 828, 765, 338, 92, balance >= selected.cost and not busy,
 			function() go(ctx, "buy") end, 37)
 		local price = Chests.purchaseLabel(ctx.profile, "chest_" .. selected.id, selected.robux)
 		if price then
-			payment(ui, sheet, "BuyRobux", "robux", tostring(Prices.robux("chest_" .. selected.id, selected.robux)), 1182, 738, 264, 66, not busy,
+			payment(ui, sheet, "BuyRobux", "robux", tostring(Prices.robux("chest_" .. selected.id, selected.robux)), 1182, 778, 264, 66, not busy,
 				function() go(ctx, "robux") end, 37)
 		end
 		if balance < selected.cost then notice = "Need " .. paperValue(selected.cost - balance) .. " more for the Paper option." end
@@ -233,7 +235,7 @@ local function chestShelf(ctx, sheet)
 	if not notice and count == 0 and not busy then notice = "Earn chests from missions, gifts and the map." end
 	if panel.retry then notice = game.Players.LocalPlayer:GetAttribute("MenuMessage") or "Still waiting. You can retry." end
 	if notice then
-		local line = center(ui.words(sheet, "Status", notice, 828, 837, 647, 69, 32))
+		local line = center(ui.words(sheet, "Status", notice, 828, 866, 647, 69, 32))
 		line.TextWrapped = true
 	end
 end
@@ -246,7 +248,8 @@ local function oddsPage(ctx, sheet)
 	local robux = (panel.page == "robux" or panel.page == "starter") and paying
 	local starter = panel.page == "starter"
 	local balance = ctx.profile.paper or 0
-	local odds, counts = Looks.chestOdds(selected.id)
+	local misses = ctx.profile.chests and ctx.profile.chests.misses
+	local odds, counts = Looks.chestOdds(selected.id, misses)
 	backButton(ctx, sheet, 1356)
 	chestPicture(ui, sheet, selected, 436, 104, 211, 180)
 	local heading = costsPaper and "Confirm Paper purchase" or robux and "Confirm Robux purchase" or "Prizes & odds"
@@ -272,14 +275,16 @@ local function oddsPage(ctx, sheet)
 	columns(sheet, "Heading", listX, 332, familyName(selected), "Chance", "If duplicate", "Collection", true)
 	local list = ui.instance(sheet, "PossibleSkins", "ScrollingFrame")
 	local pitch, worth = nil, nil
-	if robux and not starter then pitch, worth = Chests.pitch(selected) end
-	local listHeight = pitch and 281 or (costsPaper or robux) and 371 or 471 -- (the pitch's slip takes the list's foot)
+	if robux and not starter then pitch, worth = Chests.pitch(selected, misses) end
+	local sure = Looks.chestSure(selected.id, misses) ~= nil
+	local foot = (pitch or sure) and 90 or 0 -- (the pitch's slip and the sure prize's strip take the list's foot)
+	local listHeight = ((costsPaper or robux) and 371 or 471) - foot
 	list.Position, list.Size = UDim2.fromOffset(listX, 394), UDim2.fromOffset(listWidth, listHeight)
 	list.BackgroundTransparency, list.BorderSizePixel = 1, 0
 	list.ScrollBarImageColor3, list.ScrollBarThickness = PaperUI.INK, 13
 	list.ScrollingDirection, list.ElasticBehavior = Enum.ScrollingDirection.Y, Enum.ElasticBehavior.Never
 	local lastTier, y = nil, 0
-	for _, item in Looks.chestItems(selected.id) do
+	for _, item in Looks.chestItems(selected.id, misses) do
 		local tier = item.tier
 		if tier ~= lastTier then
 			if lastTier then y += 15 end
@@ -303,14 +308,16 @@ local function oddsPage(ctx, sheet)
 	center(ui.words(sheet, "Rounding", "Item chances are rounded to four decimal places.", 208, 402 + listHeight, 1277, 48, 30))
 	if pitch then
 		-- What it might give (Alan 2026-12-13), on a pinned notebook slip over Buy with Robux, as the shop card's sticker.
-		local shade = ui.image(sheet, "PitchShadow", Assets.hud.slip, 344, 746, 1000, 80)
+		local x, w = sure and 180 or 340, sure and 670 or 1000 -- (beside the sure prize's strip, or alone in the middle)
+		local shade = ui.image(sheet, "PitchShadow", Assets.hud.slip, x + 4, 746, w, 80)
 		shade.ScaleType, shade.ImageColor3, shade.ImageTransparency = Enum.ScaleType.Stretch, Color3.new(0, 0, 0), 0.8
-		local slip = ui.image(sheet, "Pitch", Assets.hud.slip, 340, 740, 1000, 80)
+		local slip = ui.image(sheet, "Pitch", Assets.hud.slip, x, 740, w, 80)
 		slip.ScaleType, slip.Rotation = Enum.ScaleType.Stretch, -0.6
 		ui.image(slip, "Pin", Assets.hud.pinRed, 16, -12, 46, 46)
-		local words = center(PaperUI.loud(ui.words(slip, "Words", pitch .. "  " .. worth, 100, 8, 860, 64, 48))) -- right of the holes and red line
-		PaperUI.fitWords(words, 860)
+		local words = center(PaperUI.loud(ui.words(slip, "Words", pitch .. "  " .. worth, 100, 8, w - 140, 64, 48))) -- right of the holes and red line
+		PaperUI.fitWords(words, w - 140)
 	end
+	if sure then Opening.sure(ui, sheet, selected, misses, pitch and 868 or 526, 455 + listHeight, 640) end
 	if costsPaper then
 		local busy = panel.expected ~= nil
 		local allowed = ctx.profile.chests ~= nil and balance >= selected.cost and (not busy or panel.retry)

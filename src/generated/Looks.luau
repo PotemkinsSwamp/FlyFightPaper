@@ -22,6 +22,10 @@ return JSONTypes.map({
             ["id"] = "paper",
             ["name"] = "Paper Treasure Chest",
             ["robux"] = 45,
+            ["sure"] = JSONTypes.map({
+                ["by"] = 10,
+                ["tier"] = "rare",
+            }),
             ["weights"] = JSONTypes.map({
                 ["common"] = 79.75,
                 ["legendary"] = 0.24,
@@ -36,6 +40,10 @@ return JSONTypes.map({
             ["id"] = "sticker",
             ["name"] = "Sticker Treasure Chest",
             ["robux"] = 135,
+            ["sure"] = JSONTypes.map({
+                ["by"] = 20,
+                ["tier"] = "legendary",
+            }),
             ["weights"] = JSONTypes.map({
                 ["common"] = 51.9,
                 ["legendary"] = 8,
@@ -50,6 +58,10 @@ return JSONTypes.map({
             ["id"] = "blue_ribbon",
             ["name"] = "Blue Ribbon Treasure Chest",
             ["robux"] = 295,
+            ["sure"] = JSONTypes.map({
+                ["by"] = 8,
+                ["tier"] = "legendary",
+            }),
             ["weights"] = JSONTypes.map({
                 ["common"] = 18,
                 ["legendary"] = 26,
@@ -64,6 +76,10 @@ return JSONTypes.map({
             ["id"] = "golden_star",
             ["name"] = "Golden Star Treasure Chest",
             ["robux"] = 539,
+            ["sure"] = JSONTypes.map({
+                ["by"] = 10,
+                ["tier"] = "mythical",
+            }),
             ["weights"] = JSONTypes.map({
                 ["common"] = 0,
                 ["legendary"] = 80,
@@ -78,6 +94,10 @@ return JSONTypes.map({
             ["id"] = "trail_paper",
             ["name"] = "Paper Treasure Chest",
             ["robux"] = 45,
+            ["sure"] = JSONTypes.map({
+                ["by"] = 10,
+                ["tier"] = "rare",
+            }),
             ["weights"] = JSONTypes.map({
                 ["common"] = 79.75,
                 ["legendary"] = 0.25,
@@ -92,6 +112,10 @@ return JSONTypes.map({
             ["id"] = "trail_sticker",
             ["name"] = "Sticker Treasure Chest",
             ["robux"] = 99,
+            ["sure"] = JSONTypes.map({
+                ["by"] = 20,
+                ["tier"] = "legendary",
+            }),
             ["weights"] = JSONTypes.map({
                 ["common"] = 51.9,
                 ["legendary"] = 8.1,
@@ -106,6 +130,10 @@ return JSONTypes.map({
             ["id"] = "trail_blue_ribbon",
             ["name"] = "Blue Ribbon Treasure Chest",
             ["robux"] = 179,
+            ["sure"] = JSONTypes.map({
+                ["by"] = 8,
+                ["tier"] = "legendary",
+            }),
             ["weights"] = JSONTypes.map({
                 ["common"] = 18,
                 ["legendary"] = 28,

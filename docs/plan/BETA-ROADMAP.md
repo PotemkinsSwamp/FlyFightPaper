@@ -77,11 +77,6 @@ balance aside). Strike items here as they are done.
 18. The phone aim guide jumping between planes in a group: the first fix was taken out, a new design needs his OK.
 19. The boxes around the abacus hall's beads (H11).
 20. Frame rate with 12 planes since the shine went in: not measured.
-21. Bad-luck protection on chests (Alan 2026-12-15, from a [reel](https://www.instagram.com/reel/Dg9rzPmM0D2/) on "pity"): waiting for his OK on
-    the numbers. Proposed: no repeats until a rarity is complete, and a sure prize shown as a countdown (Paper: Rare or
-    better by the 10th; Sticker: Legendary or better by the 20th; Blue Ribbon: the same by the 8th; Golden Star: Mythical by
-    the 10th). Today about 1 in 10 players open 10 Paper chests with no Rare, and 10 Golden Stars give about 7 new looks.
-    Roblox wants the odds on screen to be the player's true odds, so the prize list must follow the count and what they own.
 - ~~The day-7 chest drawn bigger on the Gift Calendar (E7)~~: dropped by Alan 2026-12-12 ("we don't need to do 9").
 - ~~A better FIRST FOLD! stamp (A9)~~: dropped by Alan 2026-12-12 ("I said it was fine").
 

@@ -75,6 +75,32 @@ function Spec.run()
   assert(service:attach("user",reopened,{connected=true,mapLoaded=true}).status=="ok")
   assert(reopened.Data.chests.lastSkin==id and reopened.Data.looks.owned[id] and apply(draw).code=="stale_chest")
  end)
+ test("a chest's sure prize counts every way of opening it, is saved, and a bad count is refused",function()
+  local service,profile,catalog=fixture()
+  local opened=0
+  local function open(chest,source)
+   local op=assert(service:prepare("user",{kind="openChest",chest=chest,opened=opened,source=source}))
+   local result=service:apply("user",op);assert(result.status=="ok",result.code);opened+=1
+   assert(service:apply("user",op).value.skin==result.value.skin) -- (a retry is not another miss)
+   return Looks.item(result.value.skin).tier
+  end
+  profile.Data.paperMilli=20000000
+  service.random=function()return 1 end -- the worst roll every time
+  service.policyInfo=function()return {ArePaidRandomItemsRestricted=false} end
+  assert(service:chestPaperAllowed("user",{}))
+  profile.Data.chests.stock.paper=5;profile.Data.chests.paidStock.paper=1
+  assert(profile.Data.chests.misses==nil) -- (a save from before it)
+  for i=1,9 do assert(open("paper",i<=5 and "earned" or i==6 and "paidStock" or "paper")=="common" and profile.Data.chests.misses.paper==i) end
+  assert(open("trail_paper","paper")=="common" and profile.Data.chests.misses.trail_paper==1)
+  assert(profile:EndSession());service:detach("user")
+  local again=Fake.new(profile.LastSavedData);profile=again
+  assert(service:attach("user",again,{connected=true,mapLoaded=true}).status=="ok" and service:chestPaperAllowed("user",{}))
+  assert(open("paper","paper")=="rare" and again.Data.chests.misses.paper==nil and again.Data.chests.misses.trail_paper==1)
+  for _,bad in {{paper=-1},{paper=.5},{nothing=1},7} do
+   local data=Schema.defaults(catalog);data.chests.misses=bad
+   assert(Schema.validate(data,catalog)==nil)
+  end
+ end)
  test("mission claims pay earned Paper, XP, and each chest tier once",function()
   local service,profile,apply=missionFixture()
   local data=profile.Data

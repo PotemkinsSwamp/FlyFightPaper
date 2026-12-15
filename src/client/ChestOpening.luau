@@ -13,6 +13,8 @@ local PlaneLooks = require(script.Parent.PlaneLooks)
 local TrailPreview = require(script.Parent.HangarTrailPreview)
 local Artwork = require(script.Parent.ChestArtwork)
 local AllLooks = require(Root.Generated.Looks)
+local LooksRules = require(Root.Shared.LooksRules)
+local GiftLayout = require(script.Parent.GiftCalendarLayout)
 local Opening = { picture = Artwork.picture, prepare = Artwork.prepare }
 
 local TIER = { common = "Common", rare = "Rare", legendary = "Legendary", mythical = "Mythical" }
@@ -32,6 +34,30 @@ function Opening.print(id)
 	local sheet = cell and Assets.foldCards[cell // PER + 1]
 	if not sheet then return nil end
 	return sheet, CELL, Vector2.new(cell % ACROSS * CELL.X, cell % PER // ACROSS * PITCH.Y)
+end
+-- The sure prize's countdown ("Rare or better in 4 more!", Alan 2026-12-15) on a whole torn plate in that rarity's
+-- colour: the same strip on the Shop's chest cards, the chest pages and under a chest's prize. `ui` draws it (PaperUI or
+-- the Hangar's widgets); `misses` is the save's chests.misses. Returns the plate, or nil for a chest without a sure prize.
+local PLATE = GiftLayout.pieces.torn5
+local STRIP = { rare = Color3.fromRGB(112, 205, 255), legendary = Color3.fromRGB(255, 184, 64), mythical = Color3.fromRGB(226, 140, 255) } -- (over its cream)
+Opening.SURE_SHAPE = PLATE.w / PLATE.h
+function Opening.sure(ui, parent, chest, misses, x, y, w)
+	local text = LooksRules.sureWords(chest.id, misses)
+	if not text then return nil end
+	local _, tier = LooksRules.chestSure(chest.id, misses)
+	local h = w / Opening.SURE_SHAPE
+	local function layer(name, dx, dy)
+		local paper = ui.image(parent, name, Assets.dailygift.sheets[PLATE.sheet], x + dx, y + dy, w, h)
+		paper.ImageRectOffset, paper.ImageRectSize = Vector2.new(PLATE.rx, PLATE.ry), Vector2.new(PLATE.pw, PLATE.ph)
+		paper.ScaleType = Enum.ScaleType.Stretch
+		return paper
+	end
+	local shade, plate = layer("SureShadow", h * .05, h * .08), layer("Sure", 0, 0)
+	shade.ImageColor3, shade.ImageTransparency, plate.ImageColor3 = Color3.new(0, 0, 0), .75, STRIP[tier]
+	local words = ui.words(plate, "Words", text, w * .05, 0, w * .9, h, math.round(h * .68))
+	words.TextXAlignment = Enum.TextXAlignment.Center
+	if not words:GetAttribute("Loud") then PaperUI.loud(words); PaperUI.fitWords(words, w * .9) end
+	return plate
 end
 local SIZE = 760
 local lastSequence, queue, active = 0, {}, false
@@ -168,6 +194,12 @@ local function showPrize(request)
 	end
 	local tallyConnection=player:GetAttributeChangedSignal("CosmeticOwnerTally"):Connect(tally)
 	tally()
+	-- What the next chests of this kind are sure to bring, as it stands after this one (Alan 2026-12-15).
+	local lift = 0 -- the plane sits higher over the strip
+	if chest then
+		local strip = Opening.sure(PaperUI, note, chest, request.misses, 88, 478, 560)
+		if strip then strip.ZIndex, strip.Words.ZIndex, note.SureShadow.ZIndex, lift = 3, 4, 3, 34 end
+	end
 	local view = Instance.new("ViewportFrame")
 	view.Name, view.AnchorPoint, view.BackgroundTransparency, view.ImageTransparency = "PrizePreview", Vector2.new(.5,.5), 1, 0.995
 	view.Ambient,view.LightColor,view.LightDirection = Color3.fromRGB(145,144,151),Color3.fromRGB(255,247,232),Vector3.new(-.6,-1,-.4)
@@ -242,7 +274,7 @@ local function showPrize(request)
 			end
 		end
 		local w=math.max(1,600*cardScale*(.12+.88*prize)) -- (on the left of the paper)
-		view.Size,view.Position=UDim2.fromOffset(w,w*.62),UDim2.fromOffset(960-298*cardScale*prize,y+(cardCenterY+12*cardScale-y)*prize)
+		view.Size,view.Position=UDim2.fromOffset(w,w*.62),UDim2.fromOffset(960-298*cardScale*prize,y+(cardCenterY+(12-lift)*cardScale-y)*prize)
 		if animate then animate(dt,clock); view.ImageTransparency=if prize>0 then 0 else .995 end
 		if clock>=2.32 and not revealed then
 			revealed,note.Visible=true,true
@@ -274,10 +306,10 @@ function Opening.unlock(item,onWear)
 	startNext()
 end
 
-function Opening.show(openedSequence,chest,item,refund,onWear,onClose)
+function Opening.show(openedSequence,chest,item,refund,misses,onWear,onClose)
 	if type(openedSequence)~="number" or openedSequence<=lastSequence or not chest or not item then return end
 	lastSequence=openedSequence
-	table.insert(queue,{sequence=openedSequence,chest=chest,item=item,refund=refund or 0,onWear=onWear,onClose=onClose})
+	table.insert(queue,{sequence=openedSequence,chest=chest,item=item,refund=refund or 0,misses=misses,onWear=onWear,onClose=onClose})
 	startNext()
 end
 

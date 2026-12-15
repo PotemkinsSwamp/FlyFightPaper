@@ -116,6 +116,7 @@ function LooksRules.config()
 			total += units
 		end
 		assert(total == 10000, "chest weights must total 100")
+		assert(chest.sure == nil or (table.find(tierOrder, chest.sure.tier) and chest.weights[chest.sure.tier] > 0 and integer(chest.sure.by) and chest.sure.by > 1), "invalid sure prize")
 		chests[chest.id] = chest
 	end
 	for skill, tier in pairs(raw.bot_tiers) do
@@ -139,21 +140,48 @@ function LooksRules.chest(id)
 	LooksRules.config()
 	return chests[id]
 end
--- Duplicate prizes pay Paper, so owned cosmetics stay in the draw.
-function LooksRules.chestOdds(id)
-	local chest = assert(LooksRules.chest(id))
-	local counts = {}
-	for _, tier in ipairs(tierOrder) do
-		counts[tier] = chest.weights[tier] > 0 and #(chest.family == "skin" and skinsByTier or trailPools)[tier] or 0
-	end
-	return chest.weights, counts
+-- The sure prize (Alan 2026-12-15): a save counts each chest's openings in a row without its `sure` rarity or better
+-- (`misses`, the saved chests.misses: chest id -> count, missing = 0), and the `by`th one is certain to give it. Returns
+-- how many openings from now that is at the latest (1 = the very next one) and the rarity, or nil for a chest without one.
+function LooksRules.chestSure(id, misses)
+	local sure = assert(LooksRules.chest(id)).sure
+	if not sure then return nil end
+	return math.max(1, sure.by - (misses and misses[id] or 0)), sure.tier
 end
-function LooksRules.chestItems(id)
+-- The counts after an opening gave `tier`: that rarity or better starts the count again (a duplicate too).
+function LooksRules.countMiss(id, misses, tier)
+	local out, sure = misses and table.clone(misses) or {}, assert(LooksRules.chest(id)).sure
+	if sure then out[id] = if table.find(tierOrder, tier) >= table.find(tierOrder, sure.tier) then nil else (out[id] or 0) + 1 end
+	return out
+end
+-- Each rarity's share of this opening in hundredths of a percent, and their total: on a sure opening the rarities below drop out.
+local function shares(chest, misses)
+	local out, total = {}, 0
+	local from = LooksRules.chestSure(chest.id, misses) == 1 and table.find(tierOrder, chest.sure.tier) or 1
+	for i, tier in ipairs(tierOrder) do
+		out[tier] = i >= from and math.round(chest.weights[tier] * 100) or 0
+		total += out[tier]
+	end
+	return out, total
+end
+-- Duplicate prizes pay Paper, so owned cosmetics stay in the draw. With the player's `misses` these are the true odds of
+-- their next opening, which Roblox asks every screen to show.
+function LooksRules.chestOdds(id, misses)
+	local chest = assert(LooksRules.chest(id))
+	local odds, counts = {}, {}
+	local share, total = shares(chest, misses)
+	for _, tier in ipairs(tierOrder) do
+		odds[tier] = if total == 10000 then chest.weights[tier] else share[tier] / total * 100
+		counts[tier] = share[tier] > 0 and #(chest.family == "skin" and skinsByTier or trailPools)[tier] or 0
+	end
+	return odds, counts
+end
+function LooksRules.chestItems(id, misses)
 	local chest = assert(LooksRules.chest(id))
 	local list = {}
-	local pools = chest.family == "skin" and skinsByTier or trailPools
+	local pools, share = chest.family == "skin" and skinsByTier or trailPools, shares(chest, misses)
 	for _, tier in tierOrder do
-		if chest.weights[tier] > 0 then
+		if share[tier] > 0 then
 			for _, itemID in pools[tier] do table.insert(list, items[itemID]) end
 		end
 	end
@@ -173,22 +201,32 @@ end
 -- What a chest's card says it might give (Alan 2026-12-13: "1 in 5 chance to get a rare ... worth 199 Robux", so a chest
 -- reads as worth it beside the skin bought outright): its most valuable prize with at least a 1-in-5 chance. Returns the
 -- chance's words and one item of that tier (the tier's Robux price is on it), or nil.
-function LooksRules.chestPitch(id)
-	local odds, best = LooksRules.chestOdds(id), nil
-	for _, item in LooksRules.chestItems(id) do
+function LooksRules.chestPitch(id, misses)
+	local odds, best = LooksRules.chestOdds(id, misses), nil
+	for _, item in LooksRules.chestItems(id, misses) do
 		if odds[item.tier] >= 20 and (not best or item.robux > best.robux) then best = item end
 	end
-	return best and LooksRules.chanceWords(odds[best.tier]), best
+	return best and (LooksRules.chestSure(id, misses) == 1 and "Sure" or LooksRules.chanceWords(odds[best.tier])), best
+end
+-- The sure prize as the player reads it: "Rare or better in 4 more!", "Next one: Rare or better!", or nil.
+function LooksRules.sureWords(id, misses)
+	local left, tier = LooksRules.chestSure(id, misses)
+	if not left then return nil end
+	local chest, better = LooksRules.chest(id), false
+	for i = table.find(tierOrder, tier) + 1, #tierOrder do better = better or chest.weights[tierOrder[i]] > 0 end
+	local prize = tier:sub(1, 1):upper() .. tier:sub(2) .. (better and " or better" or "")
+	return if left == 1 then "Next one: " .. prize .. "!" else prize .. " in " .. left .. " more!"
 end
 function LooksRules.duplicateRefund(id)
 	local item = assert(LooksRules.item(id))
 	return math.floor(item.paper * config.duplicate_refund_percent / 100)
 end
-function LooksRules.drawChest(chest, random)
-	local roll = random(10000)
+function LooksRules.drawChest(chest, random, misses)
+	local share, total = shares(chest, misses)
+	local roll = random(total)
 	local pools = chest.family == "skin" and skinsByTier or trailPools
 	for _, tier in ipairs(tierOrder) do
-		roll -= math.round(chest.weights[tier] * 100)
+		roll -= share[tier]
 		if roll <= 0 then
 			local pool = pools[tier]
 			return pool[random(#pool)]

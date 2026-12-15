@@ -515,6 +515,7 @@ function ShopScreen.new(playerGui, api)
 		if lastProfile then Chests.show(chestCtx, nil, chest.family, chest.id, page, page == "starter" and Prices.robux("starter_pack", STARTER.price) or nil) end
 	end
 	local STICK = 70 -- room over each row of chest cards for their value badges
+	local CARD = 335 -- a chest card's height: the sure prize's strip sits between the chest and its buttons
 	local function chestSection(y)
 		heading(y, "TREASURE CHESTS")
 		y += 60
@@ -526,13 +527,13 @@ function ShopScreen.new(playerGui, api)
 			local n = 0
 			for _, chest in Looks.config().chests do
 				if chest.family ~= family then continue end
-				local x, top = 51 + (n % 2) * 597, y + STICK + math.floor(n / 2) * (292 + STICK)
-				local card = pic(content, "Chest_" .. chest.id, Art.itemSquare, x, top, x + 574, top + 271)
+				local x, top = 51 + (n % 2) * 597, y + STICK + math.floor(n / 2) * (CARD + 14 + STICK)
+				local card = pic(content, "Chest_" .. chest.id, Art.itemSquare, x, top, x + 574, top + CARD)
 				local details = press(card, "Details", "", 22, 12, 552, 136, function() selectChest(chest) end)
 				local canPay = lastProfile and lastProfile.chestPaperAllowed == true
 				local robuxLabel = canPay and Chests.purchaseLabel(lastProfile, "chest_" .. chest.id, chest.robux)
 				local pitch, worth = nil, nil
-				if robuxLabel then pitch, worth = Chests.pitch(chest) end
+				if robuxLabel then pitch, worth = Chests.pitch(chest, lastProfile.chests and lastProfile.chests.misses) end
 				-- With the badge on the corner, the name and the stock line sit lower (the badge must not cover the name).
 				local low = pitch and 54 or 0
 				ChestOpening.picture(pic(details, "ChestPicture", Assets.hangarShelf.chestAtlas, 16, 3 + low * 0.45, 178, 119 + low * 0.45), chest)
@@ -543,13 +544,14 @@ function ShopScreen.new(playerGui, api)
 				local stock = {}
 				if owned > 0 then table.insert(stock, owned .. " earned") end
 				if canPay and paid > 0 then table.insert(stock, paid .. " purchased") end
+				ChestOpening.sure(PaperUI, card, chest, wallet and wallet.misses, 38 * K, 164 * K, 498 * K)
 				say(details, "Stock", #stock > 0 and table.concat(stock, " / ") or "View chest", 174, 73 + low * 0.8, 517, 115 + low * 0.65, 30)
 				if canPay then
 					local right = robuxLabel and 316 or 523
-					local paper = press(card, "BuyPaper", Art.labelDark, 44, 165, right, 250, function() selectChest(chest, "buy") end)
+					local paper = press(card, "BuyPaper", Art.labelDark, 44, 232, right, 317, function() selectChest(chest, "buy") end)
 					say(paper, "Cost", commas(chest.cost) .. " Paper", 10, 5, right - 54, 80, 35, {color = WHITE})
 					if robuxLabel then
-						buy(card, "BuyRobux", 335, 165, 529, 250, Prices.robux("chest_" .. chest.id, chest.robux), 38,
+						buy(card, "BuyRobux", 335, 232, 529, 317, Prices.robux("chest_" .. chest.id, chest.robux), 38,
 							function() selectChest(chest, "robux") end, nil, true)
 					end
 					if pitch then
@@ -574,12 +576,12 @@ function ShopScreen.new(playerGui, api)
 						move(tag, "wobble", n)
 					end
 				else
-					local earn = press(card, "HowToEarn", Art.labelDark, 73, 165, 501, 250, function() selectChest(chest, "progress") end)
+					local earn = press(card, "HowToEarn", Art.labelDark, 73, 232, 501, 317, function() selectChest(chest, "progress") end)
 					say(earn, "Words", "How to earn", 15, 5, 413, 80, 36, {color = WHITE})
 				end
 				n += 1
 			end
-			y += STICK + math.ceil(n / 2) * (292 + STICK) + 12
+			y += STICK + math.ceil(n / 2) * (CARD + 14 + STICK) + 12
 		end
 		return y + 16
 	end
@@ -954,7 +956,11 @@ function ShopScreen.new(playerGui, api)
 		local stock = profile and profile.chests and profile.chests.stock or {}
 		local paidStock = profile and profile.chests and profile.chests.paidStock or {}
 		local purchased = {}
-		for _, chest in Looks.config().chests do table.insert(purchased, paidStock[chest.id] or 0) end
+		local misses = profile and profile.chests and profile.chests.misses
+		for _, chest in Looks.config().chests do
+			table.insert(purchased, paidStock[chest.id] or 0)
+			table.insert(purchased, (Looks.chestSure(chest.id, misses)) or 0) -- (the countdown on its card)
+		end
 		local key = game:GetService("HttpService"):JSONEncode({ boosts.permanentXP, boosts.permanentPaper, count,
 			me:GetAttribute("Paper"), me:GetAttribute("Level"), me:GetAttribute("FoldGoal"), now() // 86400, profile and profile.chestPaperAllowed == true,
 			stock.paper or 0, stock.sticker or 0, stock.blue_ribbon or 0, stock.golden_star or 0, purchased,

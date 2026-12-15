@@ -271,7 +271,7 @@ render=function()
    local item,chest=Looks.item(wallet.lastSkin),Looks.chest(wallet.lastChest)
    if item and chest then
     chestPrize=item.id
-    ChestOpening.show(wallet.opened,chest,item,wallet.lastRefund,wearPrize,function() task.defer(render) end) -- (Done: the notes held back are offered now)
+    ChestOpening.show(wallet.opened,chest,item,wallet.lastRefund,wallet.misses,wearPrize,function() task.defer(render) end) -- (Done: the notes held back are offered now)
    end
   end
   -- A new look (bought, or given) shows its unlock paper, skins as trails (Alan 2026-12-13: "they're both shown the

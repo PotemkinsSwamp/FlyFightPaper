@@ -26,6 +26,8 @@ Golden Star holds only Legendaries and Mythicals, and trail chests cost less Rob
 ([decision](../decisions/2026-12-06-shop-live-prices-and-beta-account.md)): each Robux chest sits under its average
 prize at the exact-look prices.
 
+**The sure prize (2026-12-15, [decision](../decisions/2026-12-15-chests-have-a-sure-prize.md)):** each chest counts its openings in a row without its good rarity and the last of the count always gives it (`sure` in `config/looks.json`). The countdown ("Rare or better in 4 more!") shows on the Shop's cards, the chest pages and under the prize; the odds shown follow it. The table above is the odds of every other opening.
+
 Items in a rarity have equal chances. Each list on screen shows only possible outcomes. Trail chests draw from five Common, six Rare and five Legendary trails. Dragon Embers and Folded Petals come exclusively with their Mythical skins. A duplicate returns 5% of the item's reference Paper value (`duplicate_refund_percent`). That pays 140, 280, 1,500 or 3,000 for a skin by rarity, and 45 for a Common trail or 95 for a Rare or Legendary trail.
 
 The old weekly three-match Sticker chest has retired. Three matches can now come up as a daily goal, and weekly cards award Sticker and Blue Ribbon chests. [Daily and weekly mission rules](../decisions/2026-11-18-daily-and-weekly-missions.md). The daily gift gives a Paper chest on consecutive day 7, Sticker on day 14, Blue Ribbon on day 21 and Golden Star on day 28. A missed UTC day restarts the gift row on day one. Earned chests of a given tier can be saved and spent on either family.
