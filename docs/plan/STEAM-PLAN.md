@@ -513,7 +513,7 @@ servers hold", because Roblox runs the ones we use today. Steam's free
 | A whole match | Played to its own end as an ordinary new player by a test pilot: first fold, level up, fold camera, winners, vote, welcome gift. Team and airspace matches play through too: scores, zone, winners, report card, vote, next round |
 | The lessons | Flight School, Combat School and Hangar Tour flown from start to finish by a test pilot; a crash in a lesson puts you back and the guide line returns |
 | Saving | Level, Paper, wins, gift and tips are still there after closing the game and opening it again (a file on this PC) |
-| Speed | Opens in about 3 seconds and loads in 4. A steady 60 frames a second (57 at worst) through a whole 12-plane match in the new town at 1280 by 720, and 59 in a half-minute check at 1920 by 1080, on this PC (2026-12-15). Each frame takes 12 to 15 thousandths of a second of the 16.7 there are, so an ordinary gaming PC, about half as fast, would not hold 60 yet. About a third of that is the game's own scripts, run by a slow free script runner; a faster one exists but is a download that needs Alan's go. Memory 2 to 3.5 GB |
+| Speed | Opens in about 3 seconds and loads in 4. A steady 60 frames a second through a whole 12-plane match in the new town at full HD (1920 by 1080) on this PC; for a moment 56 to 59 when a new round loads. Each frame takes 7 to 9 thousandths of a second of the 16.7 there are (2026-12-15, evening; it was 12 to 13 that morning, and nothing on screen changed), also when the game may use only four of the processor's cores. So a PC half as fast should just hold 60; nobody has tried one yet. Single slower frames are left, about two in half a minute of flying. A faster script runner exists but is a download that needs Alan's go. Memory 2 to 3.5 GB |
 | Flying | Launch, fly, shoot, crash, refold. A plane turns and changes speed as it does in Roblox: the same moves were recorded in Roblox and repeated here, and the two stay within half a degree and one stud a second. All ten weapons fire, reload and hit; the three boosters work. Keys and mouse work through a pretend mouse and keyboard; nobody has flown it by hand yet. No controller yet |
 | Puffs, streaks, trails, outlines, name tags, signs | In. All 34 trails looked at. All 44 skins looked at from the side and from below, and eight moving ones laid beside the Roblox picture: their glow, their moving layers and the two that bend (Shark Jet, Race Car) work |
 | The special moments | Played one by one and looked at: gift from a friend, welcome chest, gift calendar, kept rewards, rank up, first fold, the x2 to x4 combo count, the camera on who folded you, refold, winners, report card, tally note, voting by flying through a hoop, the hidden targets, the train, landing at the desk and repairing |
@@ -597,6 +597,9 @@ My pick comes first.
 - **Quit** is a red X at the top right of the main menu; it asks once.
 - **The shop** shows only chests, without side tabs, until there is something to sell for money.
 - **A faster script runner** would help ordinary PCs most; it is a free download and needs your go.
+- **Found in both versions, not changed:** pressing Enter during the winners' scene, with your plane back at its desk, starts the launch throw on top of the scene (the Enter key in
+  `src/client/FlightHUD.luau` asks nothing first); and the tip "Folded! You'll be back at your desk in a moment" can still be up when you are flying again (its six seconds stop while you are at the desk).
+  Fixing them in the Roblox game fixes them here too.
 - **Windows may block an unsigned game** on some PCs, so the finished one needs signing (cost not looked up yet).
 
 ## Things I could not confirm

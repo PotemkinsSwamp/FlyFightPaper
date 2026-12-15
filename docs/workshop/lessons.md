@@ -2471,4 +2471,11 @@ Back to [HOME](../HOME.md)
   763 surfaces and the moving layers of 12 skins, which had been "looked at" and passed. Looking finds what is wrong; only a list finds what is missing.
 - **One broken thing in a loop must not stop the rest** (2026-12-15): a shape that had been thrown away stopped the list behind it every frame, so Shark Jet and Race Car lost their body about one time in
   five. Take each thing off the list before handling it. The engine had said so in its log, but my test only searched for the word "error".
+- **Measure the build players get** (2026-12-15): Unity's development build checks itself all the time and is 4 to 6 thousandths of a second a frame slower. For hours the port looked too slow for ordinary
+  PCs on the wrong build. And time each part with a clock: a tool that peeks now and then where the program is blamed the wrong functions.
+- **Work that only makes sense on Roblox is dropped on the port, not sped up** (2026-12-15): building every skin out of sight and asking ahead for every sound are there because Roblox has to download
+  them. Where the files are already on the computer they cost time and give nothing.
+- **Tell Unity only what changed** (2026-12-15): setting a lamp's shadows to the same value every frame cost 5 thousandths of a second a frame for 68 lamps. Compare first, then set. Measure after every addition, also
+  one that "nobody sees".
+- **Never hide a build's own message** (2026-12-15): a failed build left the old program in place, and the next measurement was of that one. Print the last lines of every build.
 - **For a fault that comes and goes, make it happen on demand first** (2026-12-15), then print each step of the hand-over. My first repair was a guess about the graphics card; six runs showed it was wrong.
