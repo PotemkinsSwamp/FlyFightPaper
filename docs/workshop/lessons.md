@@ -2484,6 +2484,11 @@ Back to [HOME](../HOME.md)
   a few seconds after the menu appeared, not at once: the fault came only after the first refresh.
 - **Measure an effect's sizes before copying it** (2026-12-15): Roblox's puff "size" is from the middle to the edge, not the whole width, so every puff, spark and scrap in the Steam version was half as big as it
   should be, and nobody had noticed in fifty pictures. One scene with known sizes beside a block of 10 studs (`tests/play/puffs.luau`) showed it at once.
+- **A picture sheet's numbers belong to one size of it** (2026-12-15): Studio shrinks a picture from its own folder to 1024 dots on the long
+  side, and code that cuts a piece out of it counts in those dots. The Steam version read the full-size sheet and cut the Pilot album's
+  papers in the wrong place. Keep the sharp picture, but tell the code the size it counts in.
+- **The first map is drawn at random in Update 1** (2026-12-15): a test that thinks it stands in the Science Lab may be in the town. I
+  worked out the lab's light in the wrong room that way. A test asks for its room first, then checks it is there.
 - **A setting that changes nothing is not being read** (2026-12-15): Unity's soft shading looked switched on, but this version takes its numbers from another place, so it had done nothing all day. After turning
   a setting up, measure the same picture before and after; if the average moves less than 1 of 255, find out who reads it.
 - **Know which light a comparison picture was taken in** (2026-12-15): the port's test joined before the game had loaded, so a whole set of "match" pictures showed the main menu's light. The test now tries until

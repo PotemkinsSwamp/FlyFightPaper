@@ -1,5 +1,11 @@
 # Real recordings to replace the 79 stand-in sounds (Steam version)
 
+**Done 2026-12-15, evening** (Alan: "you may download sound assets"): 63 sounds and all 14 songs in the Steam version are now real
+free recordings, each from its maker's own page, licence CC0, every file scanned clean. Still made by computer: the "oof" and the
+shopping cart's roll. Nobody has listened to them yet, only measured them: Alan's page to compare old and new is
+`D:\FlyFightSteam\build\sounds-listen\index.html`. Where each came from: `sounds/SOURCES.md` in the Steam project.
+The list below is the search from before the download.
+
 - **Covered:** 78 stand-ins listed (64 sounds + 14 songs; the code's 79th is probably a variant I merged, such as ding and softDing). 59 sounds have a good or workable real recording named below (40 good, 19 workable); 5 are weak or missing. All 14 songs have candidates.
 - **Licences:** all candidates are CC0 (public domain, no credit needed) unless a row says otherwise. The only other licence is Sonniss GDC (royalty-free, no credit, backup only). Pixabay's licence was checked but not needed. Nothing needs an author named.
 - **Download first (5, details in section 1):** the Kenney packs, the two OwlishMedia packs, three small CC0 packs (rubberduck, SubspaceAudio, the Swishes pack), the Tallbeard music bundle (or the Tom Feldmann pack), then about 25 single Freesound files.
