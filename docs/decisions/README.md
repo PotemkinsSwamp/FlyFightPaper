@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-15 Full mini profile themes](2026-12-15-whole-profile.md)
+
 - [2026-12-15 Full-height pilot cards and the test collection](2026-12-15-card-sheets.md)
 
 - [2026-12-15 Integrated pilot ID and Titles tab](2026-12-15-integrated-id.md)

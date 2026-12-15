@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-15 Whole pilot profiles in ThreeMaps FlightTest](2026-12-15-whole-profile.md)
+
 - [2026-12-15 Full-height pilot cards and unlock switching](2026-12-15-card-sheets.md)
 
 - [2026-12-15 Integrated ID and all 272 album combinations](2026-12-15-integrated-id.md)

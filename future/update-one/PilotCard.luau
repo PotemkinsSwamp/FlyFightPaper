@@ -24,7 +24,7 @@ end
 function Card.sprite(parent,id,style,x,y,w,h,angle)
     local pic=Card.image(parent,id,Card.path..style.file..".png",x,y,w,h,angle)
     -- Local Studio content is scaled to a 1024-pixel long edge.
-    local ratio=if style.file:sub(1,6)=="World_" then 1
+    local ratio=if style.file:sub(1,6)=="Banner" then 1
         else 1024/((style.file=="Toybox" or style.file=="Paper") and 1254 or 1448)
     pic.ImageRectOffset=Vector2.new(style.x,style.y)*ratio
     pic.ImageRectSize=Vector2.new(style.w,style.h)*ratio
@@ -66,16 +66,13 @@ function Card.pilot(id,display,level,prestige)
         prestige=prestige or (player and player:GetAttribute("Prestige")) or 0,
         title=player and Awards.title(player:GetAttribute("FlightTitle")) or ""}
 end
--- Each theme has one sheet. Its top is the complete 380 x 216 ID at 2x.
--- The smaller framed window in the same sheet is used on all public cards.
--- Only the left artwork safe area depends on the theme.
+-- The tall stock and the public banner are distinct exports of the same design.
 function Card.header(parent,choice,title,cutout)
     local a,b=Collection.indices(choice)
     local theme=Collection.cards[a or 1]
     local stamp=Collection.stamps[b]
-    local band=Card.frame(parent,"CardScene",0,0,380,216)
-    local scene=Card.image(band,"Scenery",Card.path..theme.file..".png",0,0,380,216)
-    scene.ImageRectSize=Vector2.new(760,432)
+    local band=Card.frame(parent,"CardScene",0,0,380,509)
+    Card.image(band,"Scenery",Card.path.."Profile_"..theme.key..".png",0,0,380,509)
     local x=theme.titleInset+6
     local right=stamp and 295 or 366
     local space=right-x
@@ -92,15 +89,51 @@ function Card.header(parent,choice,title,cutout)
         shade.ImageTransparency=.58
         Card.sprite(band,"Stamp",stamp,297,136,74,74,5)
     end
-    return band
+    return band,theme
 end
+
+-- Preserve the physical edges and grain. Color only the neutral stock,
+-- never the portrait, the badge, stat icons, title art or stamp.
+local papers={levelPanel={0,0},stat1={0,389},stat2={382,389},stat3={0,225},stat4={382,225}}
+local function paintID(card,theme,letters)
+    local function paper(pic,x,y,color)
+        pic.Image=Card.path.."Crayons.png"
+        pic.ImageRectOffset=Vector2.new(x,y)
+        pic.ImageColor3=color
+    end
+    local function ink(label)
+        label.TextColor3=theme.ink
+        local stroke=label:FindFirstChildOfClass("UIStroke")
+        if stroke then stroke.Color=theme.ink end
+    end
+    for _,v in card:GetChildren() do
+        local rect=papers[v.Name]
+        if rect then
+            local stock=if v.Name=="levelPanel" then theme.paper:Lerp(theme.accent,.10)
+                else theme.paper:Lerp(Color3.new(1,1,1),.20)
+            paper(v,rect[1],rect[2],stock)
+        elseif v:IsA("TextLabel") then
+            ink(v)
+        end
+    end
+    paper(card.XPFill.barFill,0,552,theme.accent)
+    for _,letter in letters do ink(letter) end
+end
+
 function Card.attachID(card,player,cutout)
     -- The upper 216 units belong to the scene. Keep the original portrait,
     -- name and rank at full size. Move the level and four score slips together.
     card.Size+=UDim2.fromOffset(0,62)
     card.UIScale.Scale=1.02
+    card.card:Destroy()
+    local letters={}
+    for _,cut in {card:FindFirstChild("Name"),card.Rank.RankName} do
+        for _,letter in cut:GetChildren() do
+            if letter:IsA("TextLabel") and letter.TextColor3==UI.INK then table.insert(letters,letter) end
+        end
+    end
     for _,v in card:GetChildren() do
-        if not v:IsA("GuiObject") or v.Name=="card" then continue end
+        if not v:IsA("GuiObject") then continue end
         if v.Position.Y.Offset>=163 and v.Name~="Rank" then
             v.Position+=UDim2.fromOffset(0,62)
         end
@@ -114,14 +147,15 @@ function Card.attachID(card,player,cutout)
     for _,key in {"clipBack","sky","Face","photoFrame","clipFront"} do
         card[key].Parent=portrait
     end
-    local shown,header
+    local shown,header,theme
     local function refresh()
         local choice=player:GetAttribute("PilotAlbum") or "graph:plane"
         local title=Awards.title(player:GetAttribute("FlightTitle"))
         local key=choice.."/"..title
         if key==shown then return end
         if header then header:Destroy() end
-        header=Card.header(card,choice,title,cutout)
+        header,theme=Card.header(card,choice,title,cutout)
+        paintID(card,theme,letters)
         shown=key
     end
     local connections={}

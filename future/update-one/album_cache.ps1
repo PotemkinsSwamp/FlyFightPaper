@@ -17,9 +17,10 @@ function Install-AlbumImage($from,$name) {
     }
 }
 foreach($world in Get-ChildItem -LiteralPath "$PSScriptRoot\album\worlds" -File -Filter '*.png'){
-    Install-AlbumImage $world.FullName ('World_'+$world.Name)
+    Install-AlbumImage $world.FullName ('Profile_'+$world.Name)
+    Install-AlbumImage (Join-Path "$PSScriptRoot\album\banners" $world.Name) ('Banner_'+$world.Name)
 }
-foreach($name in 'Toybox.png','CardsAtlas.png','StampsAtlas.png','Desk.png','Paper.png','Milestones.png'){
+foreach($name in 'Crayons.png','Toybox.png','CardsAtlas.png','StampsAtlas.png','Desk.png','Paper.png','Milestones.png'){
     Install-AlbumImage "$PSScriptRoot\album\$name" $name
 }
 foreach($key in 'hangarshelf/binder-left','hangarshelf/binder-right','hangar/tab','hangar/tab-selected','ingame/tape-label','results/gold-star','shop/tab-cream'){

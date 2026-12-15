@@ -3,7 +3,7 @@
 <section style="flex-basis:100%;color:white;font:17px system-ui">
  <h2>Pack a new pilot card</h2>
  <p>Read the <a style="color:#f9d175" href="CARD-CHECKLIST.md">card checklist</a> first.
- Use a full-height scene and a narrow frame with a clear center. Select the result to save it.</p>
+ Use a full-height scene and a narrow frame with a clear center. Save the profile and banner separately in worlds and banners.</p>
  <label>Scene <input type="file" id="scene" accept="image/png"></label>
  <label>Frame <input type="file" id="rim" accept="image/png"></label>
  <button id="pack">Pack card</button>
@@ -12,9 +12,8 @@
 <style>body{background:#42382c;display:flex;flex-wrap:wrap;gap:16px}canvas{display:block;width:380px}</style>
 <script>
 // The pin, photo, pilot, title and stamp are runtime layers.
-// A master is 760x432. Its public window is the lower 760x190. The last
-// 190 rows store the fitted card window and its paper surround.
-const W=760,H=432,slot=440
+// The public composition ends at row 432. The whole ID continues under the statistics.
+const W=760,H=432,full=1018
 function download(tile,key){
  const a=document.createElement('a')
  a.download=key+'.png';a.href=tile.toDataURL();a.appendChild(tile)
@@ -28,24 +27,20 @@ async function packNew(){
  const key=scene.name.replace(/\.png$/i,'')
  if(!/^[a-z]+$/.test(key))throw Error('Use the lowercase card key as the scene filename.')
  const [art,border]=await Promise.all([createImageBitmap(scene),createImageBitmap(rim)])
- if(art.width<W||art.width*H!==art.height*W||border.width<W||border.width!==border.height*4)
-   throw Error('Use 760 x 432 for the scene and 760 x 190 for the frame, or exact multiples.')
- const t=canvas(W,slot+190)
- t.drawImage(files.paperEdge,0,0,1024,582,0,0,W,H)
- t.globalCompositeOperation='source-in'
- t.drawImage(art,0,0,W,H)
- t.globalCompositeOperation='source-over'
+ if(art.width<W||art.width*full!==art.height*W||border.width<W||border.width!==border.height*4)
+   throw Error('Use 760 x 1018 for the scene and 760 x 190 for the frame, or exact multiples.')
+ const profile=cutPaper(art),t=canvas(W,190)
  // Map the bottom of the same scene into the frame opening without stretching it.
  // A small overlap behind the frame prevents a seam on downsampling.
  const edge=canvas(W,190)
  edge.drawImage(border,0,0,W,190)
  if(edge.getImageData(380,95,1,1).data[3]>5)throw Error('The frame center must be transparent.')
  const height=684*H/W
- t.save();t.beginPath();t.rect(38,slot+24,684,144);t.clip()
- t.drawImage(art,38,slot+168-height,684,height)
- t.restore();t.drawImage(edge.canvas,0,slot)
- document.querySelector('#result').replaceChildren(download(t.canvas,key))
- return key+'.png'
+ t.save();t.beginPath();t.rect(38,24,684,144);t.clip()
+ t.drawImage(art,0,0,art.width,H*art.width/W,38,168-height,684,height)
+ t.restore();t.drawImage(edge.canvas,0,0)
+ document.querySelector('#result').replaceChildren(download(profile,key),download(t.canvas,key))
+ return 'Save the tall image in worlds and the short one in banners as '+key+'.png'
 }
 const build=document.querySelector('#pack')
 build.disabled=true
@@ -243,12 +238,8 @@ function compose(key){
      b.restore()
    }
  }
- // Stack the full ID and its framed public window. Cut the outer ID edge
- // at its final pixel density, with the original transparent paper silhouette.
- const out=canvas(W,slot+190)
- out.drawImage(files.paperEdge,0,0,1024,582,0,0,W,H)
- out.globalCompositeOperation='source-in';out.drawImage(b.canvas,0,0)
- out.globalCompositeOperation='source-over'
+ const profile=fullProfile(key,b.canvas)
+ const out=canvas(W,190),slot=0
  const [bx,by,bw,bh]=box
  out.drawImage(img,bx,by,bw,bh,0,slot,W,190)
  // The frame remains outside the inner window. Keep crossing details
@@ -270,16 +261,209 @@ function compose(key){
    out.drawImage(b.canvas,0,H-cropHeight,W,cropHeight,tx,slot+ty,tw,th)
    out.restore()
  }
- return out.canvas
+ return [profile,out.canvas]
 }
-Promise.all(['Paper','Toybox','CardsAtlas','paperEdge'].map(name=>new Promise((ok,fail)=>{
+
+// The old designs have a foreground at y=432. Continue its material under
+// the live XP and statistics. The public view keeps its original framing.
+function fullProfile(key,upper){
+ const b=canvas(W,full)
+ b.drawImage(upper,0,0)
+ const k=key
+ const material={
+  graph:'#b2dbf7',ruled:'#bdeacd',bee:'#fb8706',blocks:'#4ca717',train:'#845233',race:'#393642',boat:'#078daa',
+  lava:'#762d31',plane:'#ef775c',duck:'#157acb',rocket:'#0d429e',
+  planet:'#592688',ufo:'#21418a',plush:'#a96ac0',bloom:'#64c9eb',
+  arcade:'#0062d5',dino:'#2c8136'
+ }
+ // One continuous sheet of grain for the lower scene. Sample the quiet
+ // part of the original for paper and honey, then extend the printed pattern.
+ const y0=390
+ const bg=canvas(W,full-y0)
+ bg.drawImage(files.stock,18,40,W,full-y0,0,0,W,full-y0)
+ const pix=bg.getImageData(0,0,W,full-y0)
+ const dye=material[k].slice(1).match(/../g).map(v=>parseInt(v,16))
+ for(let i=0;i<pix.data.length;i+=4){
+   const grain=(pix.data[i+1]-184)*.8
+   for(let j=0;j<3;j++)pix.data[i+j]=dye[j]+grain
+   pix.data[i+3]=255
+ }
+ bg.putImageData(pix,0,0)
+ bg.translate(0,-y0)
+ function line(d,color,width=4,fill){
+   const p=new Path2D(d)
+   if(fill){bg.fillStyle=fill;bg.fill(p)}
+   if(color){bg.strokeStyle=color;bg.lineWidth=width;bg.stroke(p)}
+ }
+ function wave(y,width,amp,c){
+   bg.beginPath();bg.moveTo(-width,y)
+   for(let x=-width;x<800;x+=width)bg.quadraticCurveTo(x+width/2,y-amp,x+width,y)
+   bg.lineWidth=7;bg.strokeStyle=c;bg.stroke()
+ }
+ function diamonds(color){
+   for(let i=0;i<47;i++){
+     const x=(i*321+33)%751,y=458+i*97%546,r=3+i%6
+     bg.save();bg.translate(x,y);bg.scale(r,r)
+     line('M0 -1L.2 -.2 1 0 .2 .2 0 1 -.2 .2 -1 0 -.2 -.2Z',null,0,color)
+     bg.restore()
+   }
+ }
+ if(k==='graph'||k==='ruled'){
+   const grid=k==='graph',pitch=grid?41:54
+   bg.fillStyle=grid?'#3281ca77':'#318ec597'
+   for(let i=11;i<full;i+=pitch)bg.fillRect(0,i,W,grid?2:3)
+   if(grid){for(let i=23;i<W;i+=pitch)bg.fillRect(i,0,2,full)}
+   else{bg.fillStyle='#f24662aa';bg.fillRect(117,0,4,full)}
+ }else if(k==='bee'){
+   for(let i=4;i<14;i++)for(let j=-1;j<10;j++){
+     bg.save();bg.translate((j+(i%2)*.5)*Math.sqrt(3)*56,16+84*i);bg.rotate(Math.PI/2);bg.scale(56,56)
+     line('M1 0L.5 .866H-.5L-1 0 -.5 -.866H.5Z','#fff382bb',.099)
+     bg.restore()
+   }
+ }else if(k==='plush'){
+   line('M-10 384 L269 384 Q363 592 106 716 L-20 773Z M669 385 Q445 547 784 674 L784 385 Z M-20 979 C248 926 514 1092 779 875 L779 1051 H-20Z','#48204e',5,'#410c5d9f')
+   bg.save();bg.lineCap='round';bg.shadowColor='#350f42';bg.shadowBlur=4;bg.shadowOffsetY=3
+   for(let i=0;i<=24;i++){
+     const z=(i+1)/26,x=-20+z*799,y=979*(1-z)**3+3*926*z*(1-z)**2+3*1092*(1-z)*z*z+875*z**3
+     line('M'+x+' '+y+'m-5 -10l10 20','#ffadd7',7)
+   }
+   for(const [x,y,s] of [[292,438,-3],[300,459,-2],[602,442,5],[588,461,5]])line('M'+(x-10)+' '+(y-s)+'l20 '+2*s,'#ffadd7',7)
+   bg.restore()
+ }else if(k==='race'){
+   for(let i=0;i<24;i++)for(let j=0;j<2;j++){
+     bg.fillStyle=(i+j)%2?'#fff3d5':'#151525';bg.fillRect(i*32,965+j*28,32,28)
+   }
+   line('M0 958H760M24 428V967M738 428V967','#ef4239',8)
+ }else if(k==='train'){
+   for(let i=0;i<12;i++){
+     line('M0 '+(440+51*i)+'H760','#40212d77',4)
+     bg.fillStyle='#fad38055';bg.fillRect(0,443+51*i,760,4)
+   }
+   for(let i=0;i<15;i++)bg.fillRect(i*54,960,31,55)
+   line('M0 974H760M0 999H760','#442820',8)
+   line('M0 972H760M0 997H760','#ffde98',3)
+ }else if(k==='duck'||k==='boat'){
+   for(let y=465;y<full;y+=97)wave(y,110,42,'#67e4ff88')
+   wave(1006,110,55,'#e1f8ff')
+   for(let i=0;i<32;i++){
+     bg.beginPath();bg.arc(i*97%750,460+i*37%528,4+i%9,0,Math.PI*2);bg.lineWidth=3;bg.strokeStyle='#d2f6ff91';bg.stroke()
+   }
+ }else if(k==='dino'||k==='bloom'){
+   for(let i=0;i<20;i++){
+     bg.save();bg.translate(i*42,1020);bg.rotate(Math.sin(i*9)*.87)
+     line('M0 0Q-38 -67 0 -86 Q38 -67 0 0Z',null,0,i%2?'#84c639':'#3e942f')
+     line('M0 0L0 -74','#256335',3)
+     bg.restore()
+   }
+   if(k==='bloom')for(let i=0;i<27;i++){
+     bg.save();bg.translate(11+i*59%741,456+i*71%540);bg.rotate(i)
+     line('M0 0Q-17 -6 -7 -21 Q12 -16 0 0Z',null,0,'#ffbcdf');bg.restore()
+   }
+ }else if(k==='blocks'||k==='arcade'){
+   const block=k==='blocks'
+   if(!block){const grad=bg.createLinearGradient(0,430,0,840);grad.addColorStop(0,'#16144000');grad.addColorStop(1,'#161440cc');bg.fillStyle=grad;bg.fillRect(0,430,W,590)}
+   for(let i=0;i<20;i++)for(let j=0;j<15;j++){
+     bg.fillStyle=block?'#102b1e25':'#6deaff30'
+     if((i*3+j*7)%11<3)bg.fillRect(i*40,431+j*40,37,37)
+     if(j===14||((i+3)%6<2&&j===13)){
+       bg.fillStyle=block?['#f5bc18','#0566be','#ed3630'][Math.floor(i/2)%3]:'#57deeb'
+       bg.fillRect(i*40,410+j*40,38,38)
+     }
+   }
+ }else if(k==='lava'){
+   for(let i of [0,1]){
+     bg.save();if(i){bg.translate(W,0);bg.scale(-1,1)}
+     line('M0 421L23 567 8 778 78 960 411 1018 0 1018Z','#f13c16',13,'#322734')
+     line('M0 421L23 567 8 778 78 960 411 1018','#ff9d29',5)
+     bg.restore()
+   }
+   diamonds('#ff9728')
+ }else{
+   diamonds('#ffffbfaa')
+   if(k==='plane'){line('M-8 920Q164 1020 379 974 T777 933V1020H-8Z',null,0,'#ffe9ce')}
+   if(k==='planet')line('M-10 768Q34 1123 751 903','#e792ed',9)
+   if(k==='rocket'||k==='ufo'){
+     for(let i=0;i<9;i++){
+       bg.beginPath();bg.arc(i*104,1028,44+i*11%41,0,Math.PI*2);bg.fillStyle='#384e91';bg.fill()
+     }
+   }
+ }
+ // Dissolve only the base material. Keep foreground objects on top.
+ const start=({plush:418,bee:414,graph:405,ruled:405,train:424,race:425,dino:423,rocket:425,arcade:425,boat:423,duck:424,bloom:425,planet:424,ufo:421,plane:424})[k]||404
+ const fade=bg.createLinearGradient(0,start,0,H-1)
+ fade.addColorStop(0,'transparent');fade.addColorStop(1,'black')
+ bg.globalCompositeOperation='destination-in';bg.fillStyle=fade;bg.fillRect(0,y0,W,full-y0)
+ b.drawImage(bg.canvas,0,y0)
+ // The foreground continues past the banner crop. Tuck flat cut bases
+ // behind a wave, low hill, cloud bank or arcade console.
+ function edge(d,fill,stroke){
+   const shape=new Path2D(d)
+   b.save();b.shadowColor='#15214355';b.shadowBlur=4;b.shadowOffsetY=4
+   b.fillStyle=fill;b.fill(shape)
+   if(stroke){b.strokeStyle=stroke;b.lineWidth=4;b.stroke(shape)}
+   b.restore()
+ }
+ if(k==='dino')edge('M-8 422Q99 403 221 425T463 416T770 428V496H-8Z','#287934')
+ if(k==='boat'||k==='duck'){
+   b.beginPath();b.moveTo(-10,421)
+   for(let i=-10;i<760;i+=110)b.bezierCurveTo(i+55,450,i+55,393,i+110,421)
+   b.lineTo(770,487);b.lineTo(-10,487);b.closePath()
+   b.fillStyle=material[k];b.fill();b.lineWidth=5;b.strokeStyle='#88e1fd';b.stroke()
+ }
+ if(k==='planet')edge('M-10 431 Q30 450 53 420 Q106 459 167 413 Q231 388 336 420 T554 395 Q623 380 770 430 V492H-10Z','#61269a')
+ if(k==='plane')edge('M-7 433 Q57 408 134 451 Q231 381 299 424 Q354 379 438 429 Q578 375 629 421 Q705 388 770 411 V497 H-7Z','#f98763')
+ if(k==='ufo'){
+   edge('M41 404L216 405L387 591H-90Z','#23c5a7')
+   edge('M80 404L112 404L70 578H-38Z M143 404L179 404L304 578H189Z','#91f497')
+ }
+ if(k==='arcade')edge('M20 426H208V447Q208 454 202 454H26Q20 454 20 446Z','#f79112')
+ if(k==='rocket')edge('M-8 421Q12 407 35 428Q64 412 102 436 Q154 398 188 432 Q227 403 306 426 Q364 401 437 430Q531 389 594 430Q687 392 766 421V497H-8Z','#1245a1')
+ function overlap(img,sx,sy,sw,sh,shape){
+   b.save();b.translate(-sx*W/sw,H-Math.round(W*sh/sw)-sy*Math.round(W*sh/sw)/sh)
+   b.scale(W/sw,Math.round(W*sh/sw)/sh)
+   b.save();b.shadowColor='#231227af';b.shadowBlur=8;b.shadowOffsetY=5;b.fillStyle='#462046';b.fill(shape);b.restore()
+   b.clip(shape);b.drawImage(img,0,0);b.restore()
+ }
+ if(k==='plush')overlap(files.Toybox,69,687,1101,193,new Path2D('M94 811C96 869 146 890 211 891C302 891 331 866 333 811Z'))
+ if(k==='bee')overlap(files.CardsAtlas,56,611,624,106,new Path2D('M80 692L76 704 95 712C111 729 175 718 188 712Q212 718 226 692Z'))
+ return cutPaper(b.canvas)
+}
+function cutPaper(art){
+ const result=canvas(W,full)
+ result.drawImage(files.stock,0,0,W,full)
+ result.globalCompositeOperation='source-in'
+ result.drawImage(art,0,0,W,full)
+ return result.canvas
+}
+function crayons(){
+ // Retain the original crayon and paper shadows. The client multiplies these
+ // neutral sprites by the selected card's colors, including partial XP fills.
+ const z=canvas(760,620)
+ z.drawImage(files.pieces,0,321,726,219,0,0,726,219)
+ z.drawImage(files.pieces,0,546,758,320,0,225,758,320)
+ z.drawImage(files.bar,0,172,626,59,0,552,626,59)
+ const p=z.getImageData(0,0,760,620)
+ for(let i=0;i<p.data.length;i+=4){
+   let v=Math.max(p.data[i],p.data[i+1],p.data[i+2])
+   if(i>=552*760*4)v=255-Math.max(0,255-v)*.72
+   else if(i<219*760*4){v+=24;p.data[i+3]=Math.min(255,p.data[i+3]*1.1)}
+   else v*=1.039
+   p.data[i]=p.data[i+1]=p.data[i+2]=v
+ }
+ z.putImageData(p,0,0)
+ return z.canvas
+}
+
+Promise.all(['Paper','Toybox','CardsAtlas','paperEdge','stock','pieces','bar'].map(name=>new Promise((ok,fail)=>{
  const img=new Image();files[name]=img;img.onload=ok;img.onerror=()=>fail(name)
- img.src=name==='paperEdge'?'../../../assets/ui/shop/ready/tab-cream.png':name+'.png'
+ const local={stock:'profile-card',pieces:'profile-pieces-1',bar:'profile-pieces-2'}
+ img.src=local[name]?'../../../assets/ui/profile/ready/'+local[name]+'.png':name==='paperEdge'?'../../../assets/ui/shop/ready/tab-cream.png':name+'.png'
 }))).then(()=>{
  build.disabled=false
+ document.body.append(download(crayons(),'Crayons'))
  for(const key of Object.keys(themes)){
-   const tile=compose(key)
-   document.body.appendChild(download(tile,key))
+   const [profile,publicCard]=compose(key)
+   const entry=document.createElement('div');entry.append(download(profile,key),download(publicCard,key));document.body.append(entry)
  }
 }).catch(e=>document.body.textContent=String(e))
 </script>

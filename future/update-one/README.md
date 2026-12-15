@@ -16,7 +16,7 @@ In the combined export flight_pass.py adds flight intervals to MatchService. Rou
 
 ## Pilot album
 
-**Every new or revised pilot card starts with the [pilot card checklist](album/CARD-CHECKLIST.md).** The same tall artwork supplies the integrated ID and the cropped, framed banner. Follow the checklist before generating art.
+**Every new or revised pilot card starts with the [pilot card checklist](album/CARD-CHECKLIST.md).** [Full profile art](../../docs/decisions/2026-12-15-whole-profile.md) covers the entire ID and supplies the cropped, framed banner. Each theme also supplies ink, paper and XP colors. Follow the checklist before generating art.
 
 The [integrated ID](../../docs/decisions/2026-12-15-integrated-id.md) in the main menu and My Profile uses the same artwork. The photo and rank stay above the card illustration. The title and stamp are optional. In My Profile the illustration opens Titles and the portrait opens Pilot cards. The two buttons on the right lead to the same places.
 

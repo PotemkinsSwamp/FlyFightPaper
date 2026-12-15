@@ -4,49 +4,58 @@ import re
 
 
 def check_cards(here):
-    """Catch a missing or incomplete ID before either install path touches Studio."""
+    """Require both views and an accessible palette before touching Studio."""
     from PIL import Image
-    folder=here/'album'/'worlds'
+    album=here/'album'
+    def luminance(hex_color):
+        channels=[int(hex_color[i:i+2],16)/255 for i in (0,2,4)]
+        rgb=[x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in channels]
+        return sum(a*b for a,b in zip(rgb,(.2126,.7152,.0722)))
+    def validate(file,size,regions):
+        if not file.is_file():
+            raise ValueError('Missing pilot art: '+str(file))
+        with Image.open(file) as im:
+            if im.format!='PNG' or im.size!=size or im.mode!='RGBA':
+                raise ValueError(f'Need a {size} RGBA PNG: {file}')
+            alpha=im.getchannel('A')
+            if alpha.getpixel((0,0))>10 or alpha.getpixel((0,size[1]-1))>10:
+                raise ValueError('Missing transparent paper edge: '+str(file))
+            for region in regions:
+                interior=im.crop(region)
+                if interior.getchannel('A').getextrema()[0]<240:
+                    raise ValueError('Incomplete art: '+str(file))
+                if not any(hi-lo>12 for lo,hi in interior.getextrema()[:3]):
+                    raise ValueError('Empty pilot art: '+str(file))
     source=(here/'PilotCollection.luau').read_text(encoding='utf8')
     rows=re.findall(r'^\s*card\s*\(([^\n]+)\)',source,re.M)
     seen=set()
     if not rows:
         raise ValueError('Missing card catalogue')
     for row in rows:
-        match=re.fullmatch(r'\s*"([a-z]+)"\s*,\s*"[^"]+"\s*,\s*(\d+)\s*',row)
+        match=re.fullmatch(r'\s*"([a-z]+)"\s*,\s*"[^"]+"\s*,\s*(\d+)'+r'\s*,\s*"([0-9A-Fa-f]{6})"'*3+r'\s*',row)
         if not match:
-            raise ValueError('Expected a unique card key, name and title inset: '+row)
-        key,inset=match.groups()
+            raise ValueError('Expected key, name, inset, ink, paper and accent: '+row)
+        key,inset,ink,paper,accent=match.groups()
         if key in seen or not 0<=int(inset)<=149:
             raise ValueError('Duplicate key or insufficient title space: '+key)
+        # Check the darker of the two papers, including the XP accent wash.
+        level=''.join(f'{round(int(paper[i:i+2],16)*.9+int(accent[i:i+2],16)*.1):02x}' for i in (0,2,4))
+        light=min(luminance(level),luminance(paper))
+        if len({ink.lower(),paper.lower(),accent.lower()})!=3 or (light+.05)/(luminance(ink)+.05)<4.5:
+            raise ValueError('Check ink contrast and three distinct colors: '+key)
         seen.add(key)
-        file=folder/(key+'.png')
-        if not file.is_file():
-            raise ValueError('Missing full-height pilot art: '+str(file))
-        with Image.open(file) as im:
-            if im.format!='PNG' or im.size!=(760,630) or im.mode!='RGBA':
-                raise ValueError('Need a 760 x 630 RGBA pilot sheet: '+key)
-            alpha=im.getchannel('A')
-            if alpha.crop((0,432,760,440)).getbbox():
-                raise ValueError('Keep the 8 px gutter transparent: '+key)
-            # The torn top and sides are irregular. Exclude the physical
-            # edge and allow the paper's grain in the opaque middle.
-            for region in [(54,48,706,430),(70,480,690,587)]:
-                interior=im.crop(region)
-                if interior.getchannel('A').getextrema()[0]<240:
-                    raise ValueError('Missing header or banner coverage: '+key)
-                if not any(hi-lo>12 for lo,hi in interior.getextrema()[:3]):
-                    raise ValueError('Empty pilot art: '+key)
-            for y in (0,440):
-                if alpha.getpixel((0,y))>10:
-                    raise ValueError('Missing transparent outer edge: '+key)
-    if seen!={file.stem for file in folder.glob('*.png')}:
-        raise ValueError('Card sheets and catalogue must match')
+        validate(album/'worlds'/(key+'.png'),(760,1018),[(54,48,706,430),(54,430,706,970)])
+        validate(album/'banners'/(key+'.png'),(760,190),[(70,40,690,147)])
+    for folder in ('worlds','banners'):
+        if seen!={file.stem for file in (album/folder).glob('*.png')}:
+            raise ValueError(folder+' and catalogue must match')
+    validate(album/'Crayons.png',(760,620),[(49,54,650,158),(40,260,300,320),(410,260,710,320),
+              (40,430,310,491),(420,430,708,494),(32,565,594,598)])
     return len(seen)
 
 
 if __name__=='__main__':
-    print('Complete pilot sheets:',check_cards(Path(__file__).resolve().parent))
+    print('Complete pilot themes:',check_cards(Path(__file__).resolve().parent))
 
 def install(here,folder,client,module,patch,add):
     check_cards(here)
