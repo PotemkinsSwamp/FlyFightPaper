@@ -1,8 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-★ START HERE for [whole mini profile themes](handoff-2026-12-15-update-one-lane-whole-profile.md). Isolated Update 1 work only.
+★ START HERE for the [pilot journal](handoff-2026-12-15-update-one-lane-journal.md). Isolated Update 1 work only.
 
-Previous [full-height pilot art and the complete test collection](handoff-2026-12-15-update-one-lane-card-sheets.md).
+Previous [whole mini profile themes](handoff-2026-12-15-update-one-lane-whole-profile.md).
 
 Previous [the FlightTest profile comparison](handoff-2026-12-15-update-one-lane-flight-log.md).
 
