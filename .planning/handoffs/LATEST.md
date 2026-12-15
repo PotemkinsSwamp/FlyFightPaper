@@ -4,8 +4,8 @@
 
 START HERE (marketing): three directed shorts filmed in the main place (not saved) and sent to Alan: chase, one take, squadron, each plain, titled and with music. None passed the outside reviewer yet (fix, fix, redo). Next: Alan's verdict before anything more is filmed. Holds: main-place saves, uploads, posting, money, outside downloads.
 
-★ START HERE (Steam): [skins glow and move, every special moment seen, a whole match holds 60; small faults and Alan's answers next](handoff-2026-12-15-1235-steam-lane-skins-glow-every-special-moment-seen-60-fps.md). Holds: money, accounts, the Roblox place, publishing, downloads, Windows' protections, new features.
-Previous (Steam): [planes turn as in Roblox, pick your student](handoff-2026-12-15-1112-steam-lane-planes-turn-as-in-roblox-pick-your-student.md)
+★ START HERE (Steam): [it may look better than Roblox; the new look's first part is in the game](handoff-2026-12-15-1608-steam-lane-better-than-roblox-new-look-first-part.md). Next: jagged edges, the classroom's furniture, the outside. Holds: money, accounts, the Roblox place, publishing, downloads, Windows' protections, new features.
+Previous (Steam): [skins glow and move, every special moment seen, a whole match holds 60](handoff-2026-12-15-1235-steam-lane-skins-glow-every-special-moment-seen-60-fps.md)
 
 Previous (marketing): [handoff-2026-12-14-0645-marketing-lane-journal-4-directed-shorts-working.md](handoff-2026-12-14-0645-marketing-lane-journal-4-directed-shorts-working.md)
 

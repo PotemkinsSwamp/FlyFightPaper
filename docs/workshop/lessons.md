@@ -2484,3 +2484,9 @@ Back to [HOME](../HOME.md)
   a few seconds after the menu appeared, not at once: the fault came only after the first refresh.
 - **Measure an effect's sizes before copying it** (2026-12-15): Roblox's puff "size" is from the middle to the edge, not the whole width, so every puff, spark and scrap in the Steam version was half as big as it
   should be, and nobody had noticed in fifty pictures. One scene with known sizes beside a block of 10 studs (`tests/play/puffs.luau`) showed it at once.
+- **A setting that changes nothing is not being read** (2026-12-15): Unity's soft shading looked switched on, but this version takes its numbers from another place, so it had done nothing all day. After turning
+  a setting up, measure the same picture before and after; if the average moves less than 1 of 255, find out who reads it.
+- **Know which light a comparison picture was taken in** (2026-12-15): the port's test joined before the game had loaded, so a whole set of "match" pictures showed the main menu's light. The test now tries until
+  the player is in a match and prints the light's name with the pictures.
+- **One surface per material beats one picture per object** (2026-12-15): the town's 8,000 pieces use eight named materials. A close-up picture for each material, laid on by size in studs, plus block edges rounded in the
+  shading, made the whole town look real in an evening, without touching a model. Flat, evenly lit "texture photographs" from Codex work for this after the large light and dark patches are taken out (`make_surfaces.py`).
