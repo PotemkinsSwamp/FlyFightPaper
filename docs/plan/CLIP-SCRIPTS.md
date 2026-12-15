@@ -112,18 +112,17 @@ Shark follows under, the Stealth goes over the top, the Hot Rod swings in far be
 Camera: low, behind and left of the Dragon, 50 studs, looking a little up, so the bridge and the hunters are
 against the ceiling, not lost in the town's colours.
 
-**O7 · 6.4 to 7.2 s · beats 16 to 18 · NEW (guided eraser)**
-Picture: a pink eraser drops into the top of the picture from where the UFO is. It is plainly faster than the
-planes (200 studs a second against 110) and it curves. On beat 18 it passes between the two hunters, after
-the Dragon.
+**O7 · 6.1 to 7.0 s · beats 15 to 17 · NEW (guided eraser)**
+Picture: the UFO's eraser drops into the top of the picture: on this skin it is a glowing green ring, drawn three
+times its real size so a phone shows it. It is plainly faster than the Dragon and it curves after it.
 Sound: the eraser's launch.
 
-**O8 · 8.0 to 9.6 s · beats 20 to 24**
-Picture: the Dragon pulls a hard climbing right turn round the bell tower, close to the clock face (the clock
-shows the real time of day). The eraser turns after it but cannot turn as tightly; it swings wide. On beat 22
-staples and rubber bands cross right in front of the Dragon's nose. It is boxed in: fire ahead, eraser behind.
-Camera: stops still at the tower's corner; the Dragon comes round it close, top side to us, about a third of the
-picture's width, then the camera glides back onto its tail.
+**O8 · 7.0 to 8.8 s · beats 17 to 22 · the dodge** (slow motion, 2.4 times; Alan, 2026-12-15: "You need to see them
+dodge the missile, and it move past them")
+Picture: the eraser is almost on its tail. The Dragon stands on its tail and pulls straight up; the eraser goes
+through the spot it just left, 14 studs under it, and on past the camera, top left. The Dragon climbs out of the top.
+Camera: in front, looking back, and it keeps straight on when the Dragon breaks, so we see the miss from start to
+finish. No cut until the eraser is gone.
 
 ## Part 2: the escape (9.6 to 16.0 s, the music rising)
 
@@ -239,13 +238,14 @@ away ahead, and the word FIGHT behind the UFO.
 ## The ending: the burst becomes the emblem (your idea)
 
 **O29 · 44.8 s · beat 112 · the song's last hit · kill 4**
-Picture: the pencil hits on the song's last hit. The cut-paper impact frame, 0.08 s. Then, instead of going back
-to the game, the burst keeps going: the emblem's own pieces (the red and blue paper planes, the burst shapes, the
-title plate) fly out from the point of the hit as if they were the scraps, overshoot a little, and settle into the
-emblem at full size in half a second, with one soft wobble. Behind them the real hit frame (the UFO bursting in
-front of FIGHT) stays frozen, blurred and dimmed.
+Picture: the pencil hits on the song's last hit. The cut-paper impact frame, 0.08 s. Then the explosion, alone, for
+0.7 s: a torn-paper blast, white, then yellow, then red, bursting open at the hit and still growing, torn rays and
+scraps flying out, the film running on slowly behind it. Then the emblem rises out of the middle of it, back to front
+(the bursts, the pencils, the planes, the title plate last), and lands 1.8 s after the hit with one soft wobble while
+the film behind blurs and dims. (Alan on the first draft, 2026-12-15: "it needs to come up from the explosion, and it
+was a little too fast. Like, you don't really see the explosion".)
 Sound: the pencil's bang with the last hit; the song's held last note rings under the emblem; nothing else.
-Hold on the emblem to 47.0 s.
+Hold on the emblem to 48.1 s.
 
 ---
 

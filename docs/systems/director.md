@@ -173,6 +173,14 @@ distance, plain paper planes, each short in three looks.
   It loses a target more than 30 degrees off its nose, so fire it from no higher than about 45 studs up at 185 back; it
   is only faster than a plane for its first 250 studs. `loses` is the second the chalk cloud hides the target. A heavy shot with `track` and no `hit` is
   a miss that slows with the film: at real speed a crayon is on screen for a tenth of a second.
+- **A dodge the viewer can follow (Alan, 2026-12-15):** keep the shot until the missile has gone past. Hang the camera on
+  a plane that flies dead straight (the shooter), so it does not turn away with the dodge; pull up 0.65 s after the
+  eraser gets within about 60 studs, and slow that second 2.4 times. The stage report's "nearest N studs" is the check
+  (14 read well).
+- **Studio's own recorder** (the Studio tool's video capture) sees only the game, never the desktop, so it is safe while
+  Alan uses the PC. It stops at 30 s and often draws 15 pictures a second: film at 40% speed and speed it back up.
+- **A plane's guns can hang loose under it** in the first take after Play starts (the skin had not finished loading).
+  Film once, throw it away, film again; enlarge a plane in every take to check.
 - **Mythical skins fire their own shot, whatever the gun:** the Dragon's pencil is a fireball, the UFO's eraser a green
   ring. A script that needs a visible pencil needs another skin.
 - **The chalk cloud in a film:** stamp `CloudAt` and `CloudUntil` on `workspace.Arena.ChalkEraser` on the client at
