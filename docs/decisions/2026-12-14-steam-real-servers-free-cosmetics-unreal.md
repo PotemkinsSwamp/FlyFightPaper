@@ -24,12 +24,11 @@ After reading the first Steam plan (Godot, matches hosted by players, a cheap pa
 - **XP boosts: changed.** Sold directly and in bundles, and earned "through other things". "Maybe not bought with paper." This
   replaces the point above, and is the one thing besides looks that real money buys.
 - **Roblox Everywhere and Fortnite are more audience,** not the plan. Steam is the next place. Apply for Roblox Everywhere later.
-- **The engine is open again.** He leans to Unreal, and asked for a better one if there is one: good with AI, a language that
+- **The engine is open again** (then answered the same day: [Unity](2026-12-15-steam-engine-unity.md)). He leans to Unreal, and asked for a better one if there is one: good with AI, a language that
   carries over, reaches many places.
-- **Epic's grant:** apply when we are ready, if it is still running.
+- **Epic's grant:** apply when we are ready, if it is still running. (Dropped with the choice of Unity: it only covers Unreal and Fortnite.)
 
 ## Still open
-- Unity or Unreal ([comparison](../plan/STEAM-PLAN.md#3-the-engine-unity-or-unreal)).
 - What pays for servers at launch ([options](../plan/STEAM-PLAN.md#paying-for-servers-at-launch)).
 - The rest of the list is in the plan's [Decisions for Alan](../plan/STEAM-PLAN.md#decisions-for-alan).
 
