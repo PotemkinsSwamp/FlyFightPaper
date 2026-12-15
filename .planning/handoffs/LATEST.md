@@ -12,11 +12,11 @@ Previous (marketing): [handoff-2026-12-14-0645-marketing-lane-journal-4-directed
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-14-2025-beta-lane-aim-guide-good-two-weapon-bug-next.md)
+[Current beta handoff](handoff-2026-12-14-2126-beta-lane-aim-guide-broken-sticky-pick-reverted.md)
 
-START HERE: Phone aim guide "good enough now" (flies the nose with the orange circle or blue diamond). Alan's phone test: two weapon types break it, a plane stuck midair at a round's end, the guide jumping between planes, no phone standings, no hangar Paper count. His order: bugs first (two-weapon guide first). Main place holds unsaved files; message the marketing lane before any Play there. Holds: uploads, place saves, publish, the shop, taking the screen while he is at the PC.
+START HERE: the phone aim guide broke on Alan's phone even with one weapon type after the sticky plane pick; that pick is taken out (`97cf03c20`). Next: his retest (one type, then thumbtack + pellets); if still broken, a Dev-only readout (his go). Then the phone standings tip + paper, the hangar Paper tile (top right). Holds: uploads, place saves, publish, the shop, taking the screen while he is at the PC, new mechanics or numbers.
 
-Previous: [handoff-2026-12-14-1549-beta-lane-aim-guide-nose-numbers-next.md](handoff-2026-12-14-1549-beta-lane-aim-guide-nose-numbers-next.md)
+Previous: [handoff-2026-12-14-2025-beta-lane-aim-guide-good-two-weapon-bug-next.md](handoff-2026-12-14-2025-beta-lane-aim-guide-good-two-weapon-bug-next.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 

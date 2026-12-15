@@ -2413,3 +2413,9 @@ Back to [HOME](../HOME.md)
   on screen: the ring's red/yellow also needs the target inside the weapon's range. A Play match ends after about 8
   minutes: a longer scripted run loses its plane at the winners' moment (no plane, camera on its side); keep runs
   under one match or restart Play, telling the other lane first.
+- **A scripted pilot that steers at the drawn ring cannot test a change to WHICH plane gets the ring** (2026-12-14):
+  the phone sticky pick passed 10 minutes of scripted runs, then broke the guide on Alan's phone with one weapon type,
+  because a real pilot steers at the plane he wants, whose ring is not drawn. For pick changes, script a pilot that
+  chooses its own plane (nearest on screen) and count how often the ring is on that plane.
+- **Grep for a feature before designing it** (2026-12-14): a phone "Standings" button was mocked and offered while a tap
+  on the score strip already opened the standings (`FlightHUD`, "Phones have no Tab"); Alan found it himself.
