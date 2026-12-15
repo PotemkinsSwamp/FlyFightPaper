@@ -475,7 +475,7 @@ Allow about two months, done while we build.
 - **Steam Deck badge** (Valve's handheld): everything works on a controller, letters at least 9 pixels tall, 30 frames a
   second ([rules](https://partner.steamgames.com/doc/steamdeck/compat)). Our phone screens give us a head start.
 - **Controller:** today it only fires on Roblox ([backlog J5](RELEASE-BACKLOG.md)). The phone stick and aim help are the
-  starting point.
+  starting point. How it would work, for your OK: [playing with a controller](STEAM-CONTROLLER.md).
 
 ## 11. The steps
 ### Where the time guesses come from
@@ -513,9 +513,10 @@ servers hold", because Roblox runs the ones we use today. Steam's free
 | A whole match | Played to its own end as an ordinary new player by a test pilot: first fold, level up, fold camera, winners, vote, welcome gift. Team and airspace matches play through too: scores, zone, winners, report card, vote, next round |
 | The lessons | Flight School, Combat School and Hangar Tour flown from start to finish by a test pilot; a crash in a lesson puts you back and the guide line returns |
 | Saving | Level, Paper, wins, gift and tips are still there after closing the game and opening it again (a file on this PC) |
-| Speed | Opens in about 3 seconds and loads in 4. A steady 59 to 60 frames a second through a whole 12-plane match in the new town at 1280 by 720, and 59 in a half-minute check at 1920 by 1080, on this PC (2026-12-15). Each frame takes 14 to 15 thousandths of a second of the 16.7 there are, so an ordinary gaming PC, about half as fast, would not hold 60 yet. About a third of that is the game's own scripts, run by a slow free script runner; a faster one exists but is a download that needs Alan's go. Memory 2 to 3.5 GB |
+| Speed | Opens in about 3 seconds and loads in 4. A steady 60 frames a second (57 at worst) through a whole 12-plane match in the new town at 1280 by 720, and 59 in a half-minute check at 1920 by 1080, on this PC (2026-12-15). Each frame takes 12 to 15 thousandths of a second of the 16.7 there are, so an ordinary gaming PC, about half as fast, would not hold 60 yet. About a third of that is the game's own scripts, run by a slow free script runner; a faster one exists but is a download that needs Alan's go. Memory 2 to 3.5 GB |
 | Flying | Launch, fly, shoot, crash, refold. A plane turns and changes speed as it does in Roblox: the same moves were recorded in Roblox and repeated here, and the two stay within half a degree and one stud a second. All ten weapons fire, reload and hit; the three boosters work. Keys and mouse work through a pretend mouse and keyboard; nobody has flown it by hand yet. No controller yet |
-| Puffs, streaks, trails, outlines, name tags, signs | In. All 34 trails and 44 skins were looked at once |
+| Puffs, streaks, trails, outlines, name tags, signs | In. All 34 trails looked at. All 44 skins looked at from the side and from below, and eight moving ones laid beside the Roblox picture: their glow, their moving layers and the two that bend (Shark Jet, Race Car) work |
+| The special moments | Played one by one and looked at: gift from a friend, welcome chest, gift calendar, kept rewards, rank up, first fold, the x2 to x4 combo count, the camera on who folded you, refold, winners, report card, tally note, voting by flying through a hoop, the hidden targets, the train, landing at the desk and repairing |
 | Sound | Plays at the right moments and fades with distance. Our 23 recordings are real; the other 79 sounds and songs are stand-ins made by a script, because Roblox's library is only licensed for Roblox |
 | Left on Roblox | The Noob Blade skin, its trail and its ten guns are made of Roblox's own old toys, so they can't be sold or shown on Steam. Waiting on Alan: leave the skin out, or make a Steam skin in its place |
 | The students, emotes, the launch throw, the winners' scene | In, with sixteen students of our own (Roblox avatars can't leave Roblox). All sixteen winner emotes play, then the report card, the double offer and the next round. You pick yours by clicking the photo on the main menu ([picture](../../.planning/steam-pick-your-student.jpg)); it is kept on this PC. Only the two free emotes can be used: the rest were for Robux only |

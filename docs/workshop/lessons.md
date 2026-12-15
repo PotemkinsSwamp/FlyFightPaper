@@ -2461,3 +2461,14 @@ Back to [HOME](../HOME.md)
 - **Look for buttons that do nothing** after something is switched off (2026-12-15): with Robux and friends gone, the friends' tag and the shop's Featured tab still lit up and did nothing. A test that presses
   everything finds errors, not dead buttons; those take a look at every screen.
 - **A picture cut in tiles shows hairlines where they meet** (2026-12-15) when the engine lets a picture carry on from its other edge. Screen pictures must stop at their edge.
+- **The player's side must hear of changes in the order they were made** (2026-12-15): our chalk cloud reads `CloudAt` when `CloudUntil` changes. On the port the two came in any order, so the cloud
+  was often a few wisps and no test failed. Same for anything that sets a place first and a time after.
+- **A picture kept at 1% to hold it in memory is still drawn** (2026-12-15): 22 of them on top of each other left a faint ghost in a corner of the port's screen. An engine that keeps pictures loaded
+  anyway should skip them.
+- **A test that never moves on can be the test's own pilot** (2026-12-15): Combat School "stuck" at its 13th step was a pilot that flew into walls and never dodged. Print where it is and what the note
+  says twice a second before blaming the game.
+- **Compare what the game sets with what the other engine reads** (2026-12-15): a script listed every property our code changes and struck out the ones the port looks at. What was left was the glow on
+  763 surfaces and the moving layers of 12 skins, which had been "looked at" and passed. Looking finds what is wrong; only a list finds what is missing.
+- **One broken thing in a loop must not stop the rest** (2026-12-15): a shape that had been thrown away stopped the list behind it every frame, so Shark Jet and Race Car lost their body about one time in
+  five. Take each thing off the list before handling it. The engine had said so in its log, but my test only searched for the word "error".
+- **For a fault that comes and goes, make it happen on demand first** (2026-12-15), then print each step of the hand-over. My first repair was a guess about the graphics card; six runs showed it was wrong.
