@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-★ START HERE for [Toybox reward concepts](handoff-2026-12-13-2258-update-one-lane-toybox-concepts.md). Update 1 vault only. Review drawings before any building.
+★ START HERE for [the FlightTest profile comparison](handoff-2026-12-15-update-one-lane-flight-log.md). Isolated Update 1 work only.
+
+Previous [Toybox reward concepts](handoff-2026-12-13-2258-update-one-lane-toybox-concepts.md). Review drawings before any building.
 
 Previous (Update 1) [Toybox titles and chests](handoff-2026-12-13-2206-update-one-lane-toybox-titles.md).
 
