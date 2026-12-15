@@ -66,6 +66,9 @@ Team fight clip, tall and landscape with its weapon sounds: "Yes, keep it" (in `
   of just threw some things at a wall."
 - So: research first ([edit craft research](../research/EDIT-CRAFT-RESEARCH-2026-12-15.md)), then a plan in beats
   for his yes ([Director, "The edit pass"](../systems/director.md#the-edit-pass)), then a sample, then the clip.
+- On sample 1: "C but also why does the music cut out during the pencil launch". The impact frame is C, cut
+  paper. I had muffled the music (taken its bright part away) through the slow-motion ride so the hit would land
+  harder; to him it read as the music cutting out, so the music now plays through.
 
 ## Where it lives
 
