@@ -7,6 +7,7 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 "Decisions to review". Back to [HOME](../HOME.md).
 
 - [2026-12-15 The aim locks onto the weapon fired last; the first launch is smooth and always thrown](2026-12-15-aim-locks-last-weapon-smooth-first-launch.md)
+- [2026-12-15 Steam: it may look better than Roblox, not the same](2026-12-15-steam-may-look-better-than-roblox.md)
 - [2026-12-15 Steam: the world around the toys may look real](2026-12-15-steam-realistic-outside-the-toys.md)
 - [2026-12-15 Steam: port the whole game to Unity now, by running the same game](2026-12-15-steam-port-the-whole-game.md)
 - [2026-12-15 Steam: the engine is Unity](2026-12-15-steam-engine-unity.md)

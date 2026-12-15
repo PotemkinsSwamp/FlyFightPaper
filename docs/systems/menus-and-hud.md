@@ -207,7 +207,7 @@ never ran them in a Play of its own; the used-up Swap is the one state he may no
 - Mission Planner: when the swaps are used up the Swap tab stays, greyed, reading "No swaps left today" (or "this week").
 - Chests: with no earned chest the page's status line says "Earn chests from missions, gifts and the map."
 - Locked preset planes (desk photos and Hangar cubbies): "Unlocks at level N" in place of "Level N".
-- The free chest's "Join our group" strip reads "Checking..." while it waits for the chest (up to 20 s); then a tap works again) and the chest opens by itself when it comes (broken 12-15 December, fixed and played through).
+- The free chest's "Join our group" strip reads "Checking..." while it waits for the chest (up to 20 s, then a tap works again), and the chest opens by itself when it comes (broken 12-15 December, fixed and played through).
 Built 2026-12-12 (second sitting), each seen in a Play of Claude's on a phone-size screen; Alan saw the pictures and tried Refuse next ("it works",
 "ok lets move on"; he did not say he flew with the phone layout):
 - The phone's buttons: FIRE and 2 read "Too hot" while the gun cools and "Reloading" once a reload has lasted 0.6 s

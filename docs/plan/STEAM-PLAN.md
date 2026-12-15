@@ -520,7 +520,7 @@ servers hold", because Roblox runs the ones we use today. Steam's free
 | Sound | Plays at the right moments and fades with distance. Our 23 recordings are real; the other 79 sounds and songs are stand-ins made by a script, because Roblox's library is only licensed for Roblox |
 | Left on Roblox | The Noob Blade skin, its trail and its ten guns are made of Roblox's own old toys, so they can't be sold or shown on Steam. Waiting on Alan: leave the skin out, or make a Steam skin in its place |
 | The students, emotes, the launch throw, the winners' scene | In, with sixteen students of our own (Roblox avatars can't leave Roblox). All sixteen winner emotes play, then the report card, the double offer and the next round. You pick yours by clicking the photo on the main menu ([picture](../../.planning/steam-pick-your-student.jpg)); it is kept on this PC. Only the two free emotes can be used: the rest were for Robux only |
-| A more realistic outside | After the copy works ([decision](../decisions/2026-12-15-steam-realistic-outside-the-toys.md)) |
+| A better-looking game than on Roblox | Started 2026-12-15, evening ([decision](../decisions/2026-12-15-steam-may-look-better-than-roblox.md)). Order: soft shading where things meet and better shadows; real surfaces on the city; light that bounces; then the classroom and [the outside](../decisions/2026-12-15-steam-realistic-outside-the-toys.md) |
 
 ### The first night
 **Alan's go for 1 to 3: 2026-12-15. Done the same day**, in its own folder, `D:\FlyFightSteam`, which only reads the Roblox project.
@@ -600,7 +600,8 @@ My pick comes first.
 - **Found in both versions, not changed:** pressing Enter during the winners' scene, with your plane back at its desk, starts the launch throw on top of the scene (the Enter key in
   `src/client/FlightHUD.luau` asks nothing first); and the tip "Folded! You'll be back at your desk in a moment" can still be up when you are flying again (its six seconds stop while you are at the desk).
   Fixing them in the Roblox game fixes them here too.
-- **Windows may block an unsigned game** on some PCs, so the finished one needs signing (cost not looked up yet).
+- **Windows may block an unsigned game** on some PCs, so the finished one needs signing (cost not looked up yet). On this PC it sometimes blocks one of the game's own files, a library for fast
+  maths; the game then still runs at 60 but uses 12 of the 16.7 thousandths of a second there are for a frame, instead of 7 to 9.
 
 ## Things I could not confirm
 - When Roblox Everywhere opens to everyone, whether it reaches Steam, whether players need a Roblox account, and what a store's
