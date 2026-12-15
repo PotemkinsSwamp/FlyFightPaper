@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [three maps, student reactions and courtyard flights](handoff-2026-12-15-second-map-lane-three-maps.md) in ThreeMaps-FlightTest.
+
 START HERE for [Snow Day overarm throws and cold gestures](handoff-2026-12-15-second-map-lane-overarm.md).
 
 START HERE for [full snowman contact, throws and the winter sign](handoff-2026-12-15-second-map-lane-pond-patrol.md) in SnowDay-FlightTest.
