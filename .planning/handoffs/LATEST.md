@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [Cursed Plush reactions and fin stitching](handoff-2026-12-16-update-one-lane-plush-reaction.md) in ThreeMaps FlightTest.
+
 START HERE for [the revised Cursed Plush body](handoff-2026-12-16-update-one-lane-cursed-plush.md) in ThreeMaps FlightTest.
 
 START HERE for [Snap Attack with Wind-Up Rex](handoff-2026-12-16-update-one-lane-snap-attack.md) in ThreeMaps FlightTest.
