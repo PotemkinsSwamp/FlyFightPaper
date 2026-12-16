@@ -108,7 +108,7 @@ release / Update 1 event** (E4), when the beta numbers are in. **the break spent
 flying** ([decision](../decisions/2026-12-15-players-interact-and-the-break.md)). **Moved before the
 beta (Alan 2026-12-07, [decision](../decisions/2026-12-07-before-the-beta-engagement.md)):** the combo chain with rising
 hit pitch, room liveliness, the starting Paper chest, come-back reminders, bots at the players' skill.
-**Update 2:** weather events and the second map ([backlog](RELEASE-BACKLOG.md) J4); the second map's Tripo
+**Update 2:** weather events and the second map, new game modes (Tag, a power-up mode) and new weapons (sticky hand, support) ([backlog](RELEASE-BACKLOG.md) J4 to J4c); the second map's Tripo
 reference models are being made now, before the subscription ends ([plan](SECOND-MAP-PLAN.md)).
 **Rhythm after the beta opens:** something new every week or two (E5); Update 1 aimed at whatever the numbers say is
 weakest.

@@ -22,62 +22,78 @@ in the moment one folds another.
   "Nice shot" and "Well played" are allowed; "Lucky shot" and "I'm coming for you" most likely are not.
 - **Pictures are not named in those rules.** Claude's reading: a few fixed doodles are fine as long as they can't spell out a message.
 
+## The moment people share
+Alan's test for the whole plan: does it make player-to-player moments worth sharing? What the shared games have in common (Claude's
+reading of Warzone 2's open mics, TTK and the crash games): another real person, something to lose, a reaction you can hear or
+see, and a stranger gets it in two seconds. Most pieces below are good company, not that. These three aim at it; none is approved.
+
+### A. You hear whoever is close (proximity voice)
+Every mic is open in every mode, and a voice comes **from that pilot's plane**: loud on your tail, gone across the room. Your own team
+is also heard everywhere.
+- It keeps Alan's open free-for-all without 12 voices at once.
+- It gives the Call of Duty moment by itself: folds happen up close, so you hear them panic, go down and shout. After a fold the two
+  of you stay connected 5 more seconds, so nobody is cut off mid-word.
+- Enemies hear your team talk when they're close. That is the fun of it: Warzone 2's version filled the internet with clips
+  ([PC Gamer](https://www.pcgamer.com/call-of-duty-warzone-2-proximity-chat)).
+- "Let enemies hear me" is a switch, asked once; a small mic picture shows while an enemy can hear you.
+
+### B. Giant hands (only our game can do this)
+At your desk you are a giant. When an enemy plane flies close, you can reach out and grab it: your own avatar's hand closes round it,
+it's held up to your face, then crumpled or thrown back out. They see a huge face looking at them. Flying near the desks becomes a dare.
+It's the picture already on our store page, as something players do to each other. A new mechanic: its own note, fairness (how
+often, how close, how to slip away) and a rough test before anything else. `ArmBend` already puts a hand on a point.
+
+### C. Most Wanted
+The pilot on the longest streak is marked for the whole room and, if they allow it, heard by the whole room. The longer they last, the
+more they are worth. Eleven planes after one shouting person. (Grows backlog B9.)
+
 ## The pieces
 ### 1. Voice: who hears whom
 | When | Team modes | Free-for-all |
 |---|---|---|
-| Flying, or at your desk in a round | your team | nobody |
-| Last words (piece 2) | plus the pilot folding you | the pilot folding you |
+| In a round | your team everywhere; enemies when they're close (A) | everyone, by distance (A) |
 | Winners' circle and the vote | everyone, both teams | everyone |
 
-Free-for-all was first proposed as everyone hearing everyone. Quiet is Claude's pick now: 12 open mics are noise, and quiet
-makes the last words a surprise. Open for Alan.
+Alan: free-for-all stays open for everyone. The distance part is Claude's proposal.
 
-### 2. Last words (Alan's Call of Duty idea)
-Call of Duty lets you hear the player you just folded for a moment. We can't replay the last 5 seconds, but we can open the mic
-**live**, a little early:
-1. Your plane is badly torn (under 30%, the red edge): the pilot shooting you starts to hear you, live.
-2. They fold you: it stays open 5 more seconds. You hear them too, over your fold cam.
-3. You get away: it closes.
-- **Only if you allow it:** asked once, the first time your mic is on; a switch in Settings after that.
-- A small mic picture shows while someone can hear you, so it is never a secret.
-- Muted players are never heard.
+### 2. Last words
+Alan's Call of Duty idea. The last 5 seconds can't be replayed (see above), so it is live, and A covers it. Without A: the mic opens
+when your plane is under 30% and someone is on you, and closes 5 s after the fold or when you get away.
 
 ### 3. The scoreboard
-Tap a name: a small card with their level, their plane, and **Mute** (voice and notes both). The live standings already open on
-a tap (phones) or Tab (PC). The full profile page stays in Update 1.
+Tap a name: a small card with their level, their plane, **Mute** (voice and notes both) and **Challenge** (piece 6). A **Mute all**
+switch sits on the report card itself. The live standings already open on a tap (phones) or Tab (PC). The full profile page stays in Update 1.
 
 ### 4. Paper balls in the winners' circle
 Today 3 kids perform for 27 s and 9 watch. The 9 get two buttons: throw a paper ball, clap. The balls fly in from the desks and
-bounce off the winners during their emotes; winners can throw back. Bots throw too. With everyone's mic open at the same
-time, this is the moment to clip.
+bounce off the winners during their emotes; winners can throw back. Bots throw too. (Only paper thrown by the seated kids: no
+fighting between avatars.) Alan hasn't said yes or no to it yet.
 
 ### 5. Pass a note (Alan's version)
-1. Someone folds you. In the fold cam you may write one note to them: pick a crayon doodle, or type.
-2. Writing goes on after the fold cam if you had started; LAUNCH closes it.
-3. It reaches them as a paper airplane that glides across the screen and unfolds. They can send one back.
+1. After a fold, either of the two may write one note to the other: type it, or pick a crayon doodle.
+2. Writing goes on after the fold cam if it was started in it; LAUNCH closes it.
+3. **A typed note** arrives as a paper airplane that glides across the screen and unfolds. **A doodle** is drawn stroke by stroke
+   straight on their screen. Both sit away from the aim while they fly; a note unfolds in the middle only at their desk.
 - **Typed:** about 60 letters, through Roblox's chat, so bad words come out as # and it only works between players Roblox lets
   chat. Where typing isn't allowed, only the doodles show.
-- **Doodles instead of ready-made sentences** (Claude's pick): a crying face, a plane on fire, a trophy, a thumbs up. They can be
-  cheeky where Roblox's phrase rules can't, need no reading, and bots can send them.
-- **Where it unfolds:** in the middle when they're at their desk. While flying, smaller and near the top: the one who folded you is
-  usually still fighting, and a paper in the middle hides what they're aiming at.
+- **Doodles** (a crying face, a plane on fire, a trophy, a thumbs up) need no reading, can be cheeky where Roblox's phrase rules
+  can't, and bots can send them.
 - One note a fold, one answer. A typed note to a bot gets no answer (the same accepted cost as voice).
 
-## More ideas, not yet discussed
-- **Class photo:** the round ends with all 12 kids in one posed picture, winner in front. Save or share it with Roblox's own
-  button: every share is free marketing.
-- **Rivals:** the pilot who folds you twice becomes your rival for the match, marked for both of you. Fold them back and it says so.
-- **Dares:** in the break, pick a name: whoever places higher next round wins. The loser's kid wears a paper dunce hat for a round.
-- **Crayon pranks:** fold someone and draw a moustache on their next plane for one life.
-- **Room-wide paper fight (Update 1):** once the break is spent at the desks, the paper balls work for the whole break, desk to desk.
+### 6. Rivals and challenges
+- **Rival (Alan: yes):** the pilot who folds you twice becomes your rival for the match, marked for both of you.
+- **Challenge (Alan's change to dares):** click a name, invite them; a small message pops up on their screen. If they accept, you two
+  are rivals on purpose: a count of who folded whom more, until the round ends. What the winner gets is open.
+
+## Dropped (Alan 2026-12-15)
+Class photo, crayon pranks, recess tag. Tag is now an Update 2 game mode ([backlog](RELEASE-BACKLOG.md) J4b).
 
 ## Order
-Claude's proposal, waiting on Alan:
-1. **Before the beta:** voice, last words, Mute on the scoreboard, paper balls. All happen at moments that exist today.
-2. **First update after the beta opens:** notes (a new screen, Roblox's chat behind it, a set of doodles to draw).
-3. **Update 1:** the room-wide paper fight, full profiles, then the best of the other ideas.
-- **Recess tag: not worth it.** Update 1 ends the flying in the break, so it would be built to be thrown away.
+Waiting on Alan. Claude's proposal:
+1. **Before the beta:** voice with A, mute and mute all, rivals.
+2. **At the same time:** a rough test of B in Claude's test copy, for Alan to try. If it's fun, it's worth holding the beta for; if not, it's gone.
+3. **First update after the beta opens:** notes, challenges, paper balls if he wants them.
+4. **Update 1 or later:** C, and full profiles.
 
 ## What we count
 Players with a working mic; how many allow last words, and how many turn it off again; mutes; balls thrown per player; notes sent and

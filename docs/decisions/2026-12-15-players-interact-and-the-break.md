@@ -11,6 +11,16 @@
 - **Update 1 ends the constant flying during the break:** "everyone's going to be staying in their hangar, so there won't be any more
   flying around." Anything built only for the flying break will be thrown away then.
 
+## Later the same day, on the first version of the plan
+- **Free-for-all voice stays open for everyone,** with muting made easy on the report card and a "mute all" switch.
+- **Notes:** the typed message stays. Doodles are in too, drawn stroke by stroke on the other player's screen after the fold, away
+  from where they are looking.
+- **Rivals: yes. Dares: not as proposed;** instead you click a name and invite them, and a message pops up on their screen.
+- **No** class photo, no crayon pranks, no recess tag. Tag becomes a game mode of its own in Update 2, with other modes and weapons
+  ([backlog](../plan/RELEASE-BACKLOG.md) J4b, J4c).
+- **The real question is still open:** "I feel like it still doesn't solve the problem of player-to-player interaction that creates
+  viral moments."
+
 ## Why
 He sees little to clip or share in the game today. Roblox players expect other people, and here they only meet as planes.
 
