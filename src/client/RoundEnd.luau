@@ -668,6 +668,7 @@ function RoundEnd.start()
 			-- Telemetry: how long the report card was up in the results (from when it showed).
 			if state.phase == "RESULTS" and state.stage == "card" and state.cardAt then Report.view("report card", os.clock() - state.cardAt) end
 			state.phase = snap.phase
+			Root:SetAttribute("CardUp", nil)
 			if snap.phase == "ACTIVE" then -- (the jar line's start; this match hasn't finished a mission yet)
 				state.jarStart, state.missionDone, slip.Visible = player:GetAttribute("PaperJar") or 0, false, false
 			end
@@ -714,7 +715,10 @@ function RoundEnd.start()
 			show(state.stage == "banner" and banner or state.stage == "card" and card or nil)
 			if first then showHelp(true) end
 			-- Your card is up and its help put away: a first visit's held Gift Calendar comes next (MenuController).
-			if state.stage == "card" and not state.helping and inMatch then Root:SetAttribute("CardRead", snap.matchId or true) end
+			if state.stage == "card" and not state.helping and inMatch then
+				Root:SetAttribute("CardRead", snap.matchId or true)
+				Root:SetAttribute("CardUp", true) -- (there is room beside it: MatchNotices)
+			end
 		elseif snap.phase == "VOTE" then
 			local totals, mine = snap.voteTotals or {}, player:GetAttribute("Vote")
 			for i, mode in MODES do

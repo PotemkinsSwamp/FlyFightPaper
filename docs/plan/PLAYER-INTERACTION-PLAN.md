@@ -154,10 +154,10 @@ Everything before the beta (Alan 2026-12-16). Claude's building order:
 2. **What shows in flight:** the outlines and words, the feed's news, the rival's score in the fold cam. **Built 2026-12-16, checked in Claude's Play.**
 3. **Voice** and mute. Needs a test with two accounts and mics.
 4. **Screens, from papers already in the game:** the name card, the bounty notice, the challenge messages, GLOAT and GOOD GAME, the fold cam's Bounty and Challenge buttons.
-   **Written 2026-12-16, compiled, never run:** Studio was taken. The one new picture, the
+   **Bounty notice, name card and the fold cam's Bounty button run 2026-12-16 in the PC version; Studio and phone size still to check. The challenge's screens have not run.** The one new picture, the
    [target mark](../../.planning/interactions/bounty/target-512.png), is uploaded (his go, 2026-12-16; `Assets.ingame.bountyTarget`). The name card shows the
    mini profile at once instead of behind a "See profile" button.
-5. **Bounties' Paper** ([how it is saved](../systems/saving.md#bounty-paper)). **Built 2026-12-16, rule tests pass, not yet played.** Then challenges, with bots. What the screens expect from the server's challenge side is below.
+5. **Bounties' Paper** ([how it is saved](../systems/saving.md#bounty-paper)). **Built 2026-12-16;** set, claimed, left live by a bot's fold and given back at the end were all seen in the PC version, with the same code (a player claiming another player's bounty only in rule tests). Then challenges, with bots. What the screens expect from the server's challenge side is below.
 6. **Still to write:** the audience's clap and paper, notes and doodles, mute on the name card (with voice).
 7. Full profiles stay in Update 1.
 

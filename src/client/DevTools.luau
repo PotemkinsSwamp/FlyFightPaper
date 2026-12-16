@@ -139,6 +139,9 @@ function DevTools.menu(initialCategory)
 			{ "Mark a bot: RIVAL", function() round("devMark", "rival") end, studio = true },
 			{ "Mark a bot: WANTED", function() round("devMark", "wanted") end, studio = true },
 			{ "Mark me: WANTED", function() round("devMark", "me") end, studio = true },
+			-- A bot puts 300 Paper on the nearest bot, or on you: the notice, the BOUNTY mark, and real Paper when you fold it.
+			{ "Bounty: 300 on a bot", function() round("devMark", "bounty") end, close = true, studio = true },
+			{ "Bounty: 300 on me", function() round("devMark", "bountyMe") end, close = true, studio = true },
 			{ function() return "Show a bonus: " .. BONUSES[bonus % #BONUSES + 1]:gsub("_", " ") end, function()
 				bonus = bonus % #BONUSES + 1
 				require(script.Parent.ScorePopups).demo(BONUSES[bonus])

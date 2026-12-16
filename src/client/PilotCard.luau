@@ -67,6 +67,7 @@ local function count(n, one, many) return string.format("%d %s", n, n == 1 and o
 
 -- What the local player may do to this pilot right now. The server decides again (RoundRuntime).
 local function rivalTo(id)
+	if Root:GetAttribute("WinnersMoment") or Root:GetAttribute("VoteOpen") then return nil end -- (the round is over)
 	local planes = workspace:FindFirstChild("Planes")
 	local mine, theirs = planes and planes:FindFirstChild(tostring(player.UserId)), planes and planes:FindFirstChild(id)
 	if not mine or not theirs or mine == theirs then return nil end

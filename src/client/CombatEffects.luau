@@ -203,8 +203,6 @@ function Effects.start(getPlane)
    addSlip({text=raw:gsub("\1",event.name),parts=NameLine.parts(raw,{["\1"]={event.name,event.level,event.prestige}}),paper=FEED_PAPER.death})
   elseif event.kind=="bountyNo" or event.kind=="challengeNo" then
    addSlip({text=event.text,paper=FEED_PAPER.death})
-  elseif event.kind=="bountyBack" then
-   addSlip({text="Your "..PaperUI.commas(event.amount).." Paper bounty came back.",paper=FEED_PAPER.fold})
   elseif event.kind=="death" or event.kind=="prop" then
    if event.kind=="death" then
    if event.killerId==myId then

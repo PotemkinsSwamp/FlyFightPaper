@@ -1,6 +1,7 @@
 -- What players do to each other, told on the screen (Alan 2026-12-16, docs/plan/PLAYER-INTERACTION-PLAN.md), on MatchBoard's
 -- charcoal boards under the match strip, one at a time:
 --   bounty: everyone sees who put how much on whom (his pick: torn black paper on red with a classic target mark);
+--   bountyBack: only who set it: the Paper is theirs again;
 --   challenge: the invitation (Accept / No, Y / N on a keyboard), that it is on, and how it ended; the winner may GLOAT or
 --   say GOOD GAME, and the loser sees the winner's avatar do it.
 -- The server's side: RoundRuntime (the events on CombatEvents).
@@ -34,10 +35,11 @@ local function tween(thing, seconds, goal, style, way)
 	t:Play()
 	return t
 end
--- Something else has the screen: a menu, the fold cam, the winners' scene.
+-- Something else has the screen: a menu, the fold cam, the winners' scene, the vote. Beside the report card there is room.
 local function busy()
 	local fold = player.PlayerGui:FindFirstChild("FoldCam")
-	return Root:GetAttribute("OverlayOpen") == true or Root:GetAttribute("Cutscene") == true or Root:GetAttribute("WinnersMoment") == true
+	return Root:GetAttribute("OverlayOpen") == true or Root:GetAttribute("Cutscene") == true or Root:GetAttribute("VoteOpen") == true
+		or Root:GetAttribute("WinnersMoment") == true and not Root:GetAttribute("CardUp")
 		or fold ~= nil and fold.Enabled
 end
 
@@ -65,7 +67,9 @@ local function slam(name, width, kind, tab, at)
 	local board = MatchBoard.new(gui, name, width)
 	local u = unit()
 	board.paint(kind, tab)
-	board.frame.Position = UDim2.new(at or 0.5, 0, 0, (TOP + (tab and 40 or 0)) * u)
+	local mine = workspace.Planes:FindFirstChild(tostring(player.UserId))
+	local desk = mine and mine:GetAttribute("State") == "DESK" -- a little right of the middle there: clear of the stats sheet
+	board.frame.Position = UDim2.new(at or desk and 0.54 or 0.5, 0, 0, (TOP + (tab and 40 or 0)) * u)
 	board.pop.Scale, board.frame.Visible = 1.6 * u, true
 	tween(board.pop, 0.13, { Scale = u }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 	function board.leave()
@@ -99,7 +103,7 @@ local function bounty(event)
 	local row = Instance.new("UIListLayout")
 	row.FillDirection, row.HorizontalAlignment, row.VerticalAlignment, row.Padding = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center, UDim.new(0, 10)
 	row.SortOrder, row.Parent, middle.Parent = Enum.SortOrder.LayoutOrder, middle, board.frame
-	for i, part in { { "has put a", 34 }, { PaperUI.commas(event.amount), 48, GOLD }, { "Paper bounty on", 34 } } do
+	for i, part in { { event.byId == me and "have put a" or "has put a", 34 }, { PaperUI.commas(event.amount), 48, GOLD }, { "Paper bounty on", 34 } } do
 		local words = PaperUI.words(middle, "Part" .. i, part[1], 0, 0, 0, 48, part[2])
 		words.AutomaticSize, words.TextColor3, words.LayoutOrder = Enum.AutomaticSize.X, part[3] or Color3.new(1, 1, 1), i
 	end
@@ -120,6 +124,17 @@ local function bounty(event)
 	task.wait(0.28)
 	popIn(on, 2.2)
 	Audio.play("chestKnock")
+	task.wait(HOLD)
+	board.leave()
+end
+
+-- Your bounty came back: nobody claimed it, or the pilot left. At the round's end it waits for the winners' scene, then
+-- shows beside the report card (Alan 2026-12-16: an unclaimed bounty goes back to who set it; this is how they know).
+local function back(event)
+	local board = slam("BountyBack", 540, "bounty", nil, Root:GetAttribute("CardUp") and 0.48 or nil) -- (between the stats sheet and the card)
+	Audio.play("plate")
+	board.say("Words", "Your bounty came back!", 20, 26, 500, 54, 44)
+	board.say("Paper", "+" .. PaperUI.commas(event.amount) .. " Paper", 20, 76, 500, 62, 54, GOLD)
 	task.wait(HOLD)
 	board.leave()
 end
@@ -233,14 +248,15 @@ local function said(event)
 end
 
 local SHOW = {
-	bounty = { 8, bounty }, challengeAsk = { ANSWER - 3, asked }, challengeOn = { 6, on },
+	bounty = { 8, bounty }, bountyBack = { 60, back }, challengeAsk = { ANSWER - 3, asked }, challengeOn = { 6, on },
 	challengeEnd = { 60, ended }, challengeSaid = { 30, said }, -- (they wait for the winners' scene to end)
 }
 function MatchNotices.show(event)
 	local how = SHOW[event.kind]
 	if not how then return end
 	event.at = os.clock()
-	queue(how[1], function() how[2](event) end)
+	-- (a bounty given back at the round's end arrives just before the winners' scene takes the screen: let that start first)
+	task.delay(event.kind == "bountyBack" and 1.5 or 0, queue, how[1], function() how[2](event) end)
 end
 
 function MatchNotices.start()
