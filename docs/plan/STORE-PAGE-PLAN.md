@@ -69,7 +69,14 @@ looks as if videos share those five places (Roblox's guide for tools lists them 
 **Roblox's rules for page videos:** authentic play only (highlight cuts, camera work and light editing are fine, artificial
 visuals are not), no voice, no songs with words, music from Roblox's own catalogue, a few words on screen at most, no claims.
 Every video is reviewed. Three uploads a month, free, and a rejected one uses up a try. No length, size or format is given.
-([thumbnails](https://create.roblox.com/docs/production/publishing/thumbnails), read 2026-12-15)
+([thumbnails](https://create.roblox.com/docs/production/publishing/thumbnails), read 2026-12-16)
+Developers report the upload form takes 60 seconds, 1920x1080 and 100 MB at most
+([announcement thread](https://devforum.roblox.com/t/video-previews-for-your-games-page/4068103), November 2025); Roblox's
+[help page](https://en.help.roblox.com/hc/articles/203314060) still says 30. The video starts by itself with its **sound
+off**; the player taps the speaker to hear it (Roblox staff, same thread).
+**Getting a catalogue song into a video:** the song is free to use there, but the
+[APM licence page](https://en.help.roblox.com/hc/articles/360000927163) says it may not be downloaded and is for Roblox only.
+So it is recorded while it plays in Studio, and that cut never goes on YouTube or TikTok.
 
 **The page's videos are our finished clips, landscape, with only the music changed** to a Roblox catalogue song at the same beat
 ([decision](../decisions/2026-12-16-page-videos-are-our-clips.md)); no separate cuts.
