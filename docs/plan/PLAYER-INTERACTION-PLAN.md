@@ -1,7 +1,8 @@
 # Player interaction plan: how players meet each other
 
-**Status:** started 2026-12-15, being talked through with Alan. Nothing is approved for building and nothing is built. Why: "it's not
-a traditional Roblox game ... we need some way for players to interact with each other" ([what he decided so
+**Status:** talked through with Alan 2026-12-15 and 16. **All of it goes in before the beta** (Alan 2026-12-16: "we need these things now, because
+it's about driving engagement"), and all of it works with bots standing in for people. Building started 2026-12-16 with the scoring rules. Why: "it's
+not a traditional Roblox game ... we need some way for players to interact with each other" ([what he decided so
 far](../decisions/2026-12-15-players-interact-and-the-break.md)).
 
 ## The idea in one line
@@ -49,12 +50,14 @@ half of what an ordinary match pays.
 Name: **TEACHER'S PET** (Alan).
 *Suggested:* +50, once a minute has passed and one pilot is alone in first place.
 
-**3. Player bounties: Alan likes it.** "If someone's really annoying you, you could put a bounty on it and someone could claim it."
-- **The claimer gets the whole bounty,** no cut for the game, and **one bounty on a player at a time** (Alan). (Da Hood takes 30%:
-  [guide](https://sportskeeda.com/roblox-news/how-set-bounty-da-hood).)
-- *Suggested:* 100 Paper, set from the fold cam or the scoreboard, one a match, given back if nobody claims it; nobody can claim their own. One a
-  match keeps it from being a way to hand Paper to a friend (Paper is sold for Robux).
-- *Suggested:* in the first update after the beta opens, because it needs real players.
+**3. Player bounties: yes.** "If someone's really annoying you, you could put a bounty on it and someone could claim it."
+- **Steps of 100 Paper, 1,000 at most** (Alan; no typing an amount, so nobody puts down a pile by accident). The claimer gets all of it, no cut. One
+  bounty on a player at a time.
+- **Everyone sees it being set** (Alan): an animated notice, menacing, with a skull: "Mia has put a 300 Paper bounty on Jo". So the target knows, and knows from whom.
+- *Suggested:* set from the fold cam or the scoreboard's name card, one a match per player; nobody can claim their own; given back if nobody claims it by the
+  end of the round, or if either of the two leaves. The save itself notes the Paper put down, so a server that stops gives it back at the next join.
+- *Bots, suggested:* they can be targets and can claim (the Paper is then gone, as with a person). A bot may set one too, at most one bot bounty a match, 100 to
+  300 Paper: that Paper comes from nowhere, so it stays rare.
 - Roblox bans betting with anything of value; a bounty isn't a bet if the one who sets it can never win from it (Claude's reading). Read Roblox's own
   rules page before building.
 
@@ -74,6 +77,16 @@ In the game today, beside the fold: first fold, combo, streak, revenge, finishin
 | 8 | A fold in the last 5 seconds (several pilots can get it) | +100 | **FINAL BELL** |
 | 9 | Folding whoever just folded your teammate | +25 | **AVENGED** |
 | 10 | Folding someone without taking a hit | +25 | **CLEAN FOLD** |
+
+How each is judged (Claude's working rules, for the code):
+- RAMMED: the plane that lives gets the fold; if both go down, nobody does. CLUTCH: judged at the moment of the fold.
+- TURNED THE TABLES: in this fight (no 10 s gap without a hit between the two), the first hit was theirs.
+- BODYGUARD: they hit one of your teammates in the last 3 s, and that teammate is still flying. AVENGED: they folded a teammate in the last 10 s, once per
+  fallen teammate. Team modes only.
+- WALLED OFF: a crash you get the fold for, as today. FINAL BELL: 5 s or less on the round's clock.
+- CLASS DISMISSED: every rival now in the room folded by you at least once this match, once a match.
+- CLEAN FOLD: they were at full health when you started, all the damage was yours, and nothing hurt you meanwhile. Without that, about every second fold
+  would be a clean one.
 
 ## The pieces
 ### 1. Voice: who hears whom
@@ -115,30 +128,35 @@ in crayon. (Only paper thrown by the seated kids: no fighting between avatars.)
 - **Rival (Alan, 2026-12-16):** whoever has folded you the most this match, from 2 folds on. Someone else takes over only by folding you more times (3 when the
   rival has 2). Each time one of you folds the other, the score shows: "You 1, Mia 2" (on the fold cam for the one who was folded).
 - **Challenge (Alan's change to dares):** tap a name, invite them; a small message pops up on their screen. If they accept, you two
-  are rivals on purpose: a count of who folded whom more, until the round ends. *Suggested:* bots accept too. Prize open; suggested: the winner
-  throws a paper ball that splats on the loser's screen (no Paper, so friends can't farm it).
+  are rivals on purpose: a count of who folded whom more, until the round ends. Bots accept, and sometimes invite.
+- **The winner of a challenge gets two buttons (Alan 2026-12-16): GLOAT or GOOD GAME;** the loser then sees the winner's avatar do it. He expects little use
+  ("kind of useless, to be honest"), so it is kept cheap. *Suggested:* GLOAT holds up the loser's crumpled plane, points at them and laughs (Roblox's own
+  point and laugh moves, which work on blocky hands); GOOD GAME plays our Good Game emote.
 
 ### 7. Outline colours
-**Alan (2026-12-16): four planes get their own outline** instead of the enemies' orange, never through walls: Most Wanted red, rival purple, the challenge and the
-bounty each a colour too. *Suggested:* bounty gold, challenge green; one word by the pilot's name with it (WANTED, BOUNTY, RIVAL, CHALLENGE), because four
-colours are hard to remember and some players can't tell them apart. The whole room sees WANTED and BOUNTY; RIVAL and CHALLENGE only the two of you.
+**Alan (2026-12-16): four planes get their own outline** instead of the enemies' orange, never through walls, **with one word above the pilot's name:** WANTED (red),
+BOUNTY (gold), CHALLENGE (green), RIVAL (purple). The whole room sees WANTED and BOUNTY; RIVAL and CHALLENGE only the two of you.
 A plane that is several shows the first of: wanted, bounty, challenge, rival. Look at it in Play: red is also the arrow of a plane locking on to you.
 
 ## Dropped
 **Giant hands** (grabbing a plane that flies past your desk): "I don't like that idea" (Alan 2026-12-16). Class photo, crayon pranks, recess tag. Tag is now an Update 2 game mode ([backlog](RELEASE-BACKLOG.md) J4b).
 
 ## Order
-To settle with Alan. Claude's proposal:
-1. **Before the beta** (all work with bots in the room): Most Wanted, TEACHER'S PET, the ten bonuses, rivals, the outline colours, voice with mute and mute all.
-2. **First update after the beta opens** (need real players, or new screens): bounties, challenges, the name card, clap and paper balls, notes.
-3. **Update 1:** full profiles.
+Everything before the beta (Alan 2026-12-16). Claude's building order:
+1. **Scoring rules:** the ten bonuses, TEACHER'S PET, Most Wanted, who your rival is. Unit tests.
+2. **What shows in flight:** the outlines and words, the room's notices, the score between rivals.
+3. **Voice** and mute. Needs a test with two accounts and mics.
+4. **New screens, pictures to Alan first:** the name card, the bounty notice, the challenge message, the audience's buttons, notes and doodles.
+5. **Bounties' Paper** (saving) and challenges, each with bots.
+6. Full profiles stay in Update 1.
 
 ## What we count
-Players with a working mic; how many allow last words, and how many turn it off again; mutes; balls thrown per player; notes sent and
-answered; and whether players who used any of these stay longer and come back more.
+Alan (2026-12-16): count all of it, how often it happens and how often it gets used. Each bonus by name; Most Wanted marked, claimed and crashed; rivals made;
+bounties set, their size, claimed or given back; challenges sent, accepted, won, GLOAT or GOOD GAME; claps and paper balls; notes sent and answered; players with
+a working mic, yes or no to enemies hearing them, mutes. And whether players who used any of these stay longer and come back more.
 
 ## Watch out for
-- With few real players in a room, voice is silent. Balls and doodles still work, because bots join in.
+- With few real players in a room, voice is silent. Everything else works with bots.
 - Voice needs two real accounts with mics to test. Studio alone can't.
 - Strangers on open mics will sometimes be nasty: Mute must be one tap, and Roblox's own report stays in reach.
 - The [rating answers](CONTENT-RATING-ANSWERS.md) already say players can talk and share; read them again when notes go in.
