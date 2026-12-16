@@ -67,13 +67,11 @@ def install(module, patch):
          '  if self.onRoute then self.onRoute(p,from,to) end\n  for _,marker in ipairs(self.pickups) do')
     edit('FlightService','if self.onPickup then self.onPickup(p) end',
          'if self.onPickup then self.onPickup(p) end\n    if self.onMilestone then self.onMilestone(p,"speed") end')
-    edit('FlightService','if not leg then p.takeoff=nil;self:fly(p);return end',
-         '''if not leg then
-  p.takeoff=nil
-  self:fly(p)
+    # Player-owned flight ends on the server's exit check. Bot takeoffs use a separate path.
+    anchor='  p.takeoff=nil;self:fly(p);return'
+    edit('FlightService',anchor,'''  p.takeoff=nil;self:fly(p)
   if self.onMilestone then self.onMilestone(p,"launches") end
-  return
- end''')
+  return''')
     anchor='if self.onLand then self.onLand(p) end'
     edit('FlightService',anchor,'if self.onMilestone then self.onMilestone(p,"landings") end\n   '+anchor)
     # Attach to the existing label so its hide and visibility rules still apply.

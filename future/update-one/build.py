@@ -15,7 +15,7 @@ assert (REPO.parent.name, REPO.name)==("update-one","FlyFightPaper")
 OUT.mkdir(exist_ok=True)
 parser=argparse.ArgumentParser()
 parser.add_argument("--stage",action="store_true",help="Check the export while the trial is open")
-parser.add_argument("--current", action="store_true",help="Use current workspace UI in the offline rehearsal")
+parser.add_argument("--current", action="store_true",help="Use the pinned First Fold UI in the offline rehearsal")
 current=parser.parse_args().current
 if current: assert parser.parse_args().stage
 place = OUT / ("staged.rbxlx" if parser.parse_args().stage else "UpdateOne-Profile.rbxlx")
@@ -52,7 +52,7 @@ def script(parent,source,kind="ModuleScript"):
 
 def modules(parent,folder,names):
     for name in names.split():
-        script(parent,(Path("D:/FlyFightPaper") if current else REPO)/"src"/folder/(name+".luau"))
+        script(parent,(OUT/"FirstFold-2019" if current else REPO)/"src"/folder/(name+".luau"))
 
 first=node(node(root,"ReplicatedFirst","ReplicatedFirst"),"Folder","FlyFightPaper")
 modules(first,"first","UIAssets UISheets BoardPlate")

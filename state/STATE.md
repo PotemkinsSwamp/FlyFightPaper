@@ -1,6 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
+- [First Fold rehearsal](../docs/playtests/2026-12-15-flight-baseline.md) refreshed in the same ThreeMaps FlightTest. Published code and room art were reconstructed without the later recording setup. Use the local vault only.
 - Flight Pass > Titles previews and equips the [five milestones](../future/update-one/TOYBOX-PROPOSAL.md). Free has four chests and Premium adds five.
 - The [Pilot album](../docs/playtests/2026-12-13-pilot-album.md) is in both local combined FlightTests. 17 cards and 15 stamps have starter, achievement or pass sources. Free 45 includes Tiny Rex and Dino Dash. Drag either 3D preview to rotate it.
 - [Desk customization](../future/update-two/README.md) is paused in Update 2. Both Update 1 copies use the ordinary desk again. Reward tables await review.

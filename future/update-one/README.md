@@ -4,7 +4,7 @@
 
 ## Current workspace rehearsal
 
-For the two-map trial, run the science-lab vault's build.py first. Then run `python -B future/update-one/flight_test.py --stage --current --classroom`, followed by `python -B future/update-one/flight_test.py --stage --current`. Finish with the science-lab vault's rotation.py. The current option is staging only. It reads the latest local source and uses the private classroom snapshot. It never targets Studio, a live profile, or an online place. Without the current option the original independent builds still use the older source.
+Run `python -B future/science-lab/rehearse.py --stage --three` in the sibling science-lab checkout. This stages the existing ThreeMaps trial. The --current switch in flight_test.py uses the pinned FirstFold-2019 source and classroom under Vault. It never follows later recording edits automatically. Update the baseline folder here and in the sibling refresh.py together for the next published build. Both use temporary accounts. The ordinary standalone profile build still uses its own source.
 
 ## Flight log
 

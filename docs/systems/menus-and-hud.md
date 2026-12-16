@@ -3,7 +3,9 @@
 ## What the player sees
 Every screen is made of classroom crafts: a bulletin-board main menu, a kraft-folder hangar, lined-paper results, crayon lettering. In flight the HUD shows the aim circle and nose dot, health, Lift and boost, weapon readiness and heat, lock-on warnings, enemy markers with edge arrows, the kill feed and the round strip.
 
-## Where it stands (2026-12-13)
+## Where it stands (2026-12-15)
+
+[First Fold rehearsal](../playtests/2026-12-15-flight-baseline.md) covers the current journal, album and pass on the published code baseline.
 
 The [Toybox Takeover Flight Pass](../../future/update-one/README.md) is isolated in the Update 1 worktree. Its [Play checks](../playtests/2026-12-13-flight-pass.md) cover the animated scene, notebook margins, scrolling and local checkout. The beta menu below is unchanged.
 

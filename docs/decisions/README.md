@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-15 First Fold in the Update 1 vault](2026-12-15-flight-baseline.md)
+
 - [2026-12-15 Pilot journal in FlightTest](2026-12-15-profile-journal.md)
 
 - [2026-12-15 Full mini profile themes](2026-12-15-whole-profile.md)
