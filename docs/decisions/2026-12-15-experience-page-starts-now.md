@@ -20,6 +20,7 @@ concept images ... We can start building the actual experience page and all that
 ## The same day, on the title
 - **The title describes the game:** he would like just the name with BETA, but "if you don't put what it easily described,
   people can't search it"; so "paper plane dogfights" is in, "because if you type in paper plane, the game will pop up".
+  His pick: `Fly Fight Paper: Paper Plane Dogfights [BETA]`.
 
 ## The same day, on the pictures
 - **Pictures show how the game is played:** "we need images that ... show off like the game, not just that there are paper

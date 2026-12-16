@@ -14,10 +14,8 @@ waiting on his yes to the ideas below. Nothing made, nothing uploaded. Roblox's 
 
 ## The pieces, and what I propose for each
 ### Title
-**The title says what the game is** (Alan, 2026-12-15): he likes plain `Fly Fight Paper [BETA]` better, but "if you type in paper
-plane, the game will pop up". So the words "Paper Plane Dogfights" go in. The exact form waits on him:
-- **`Fly Fight Paper Plane Dogfights [BETA]`** (38 characters, my pick): the name runs into the description, no word twice.
-- `Fly Fight Paper: Paper Plane Dogfights [BETA]` (45): the name stands alone, "Paper" twice.
+**`Fly Fight Paper: Paper Plane Dogfights [BETA]`** (45 characters; Alan's pick, 2026-12-15). It says what the game is, so a
+search for "paper plane" can find it, and the name still stands alone. `[BETA]` comes off at release; nothing else changes.
 
 Roblox says keyword stuffing and repeated words in a name may push a game down, that the name and description both help
 players find it, that renaming often makes it harder to find, and that titles leading with giveaways are shown less
@@ -184,8 +182,7 @@ five pictures means one refusal does not leave the page bare. The description sa
 
 ## What I need from you
 1. Nothing on the pictures: the icon and all five are approved. The final ones come from the real game.
-2. Title: which of the two forms above.
-3. Whether your account is ID-verified with 2-step on, and whether it has Plus or Premium and since when. One way to
+2. Whether your account is ID-verified with 2-step on, and whether it has Plus or Premium and since when. One way to
    open the game to under-16s needs two months of it, so it is the only item here that takes calendar time.
 
 ## Related
