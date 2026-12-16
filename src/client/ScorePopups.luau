@@ -241,9 +241,10 @@ function ScorePopups.start()
 		local edges = {}
 		local words = { { "RIVAL", 40, 0 }, { string.format("You %d - %d %s", me:GetAttribute("RivalMe") or 0, me:GetAttribute("RivalThem") or 0, name), 50, 46 } }
 		for _, row in words do
-			local label, edge = marker(holder, row[2] * scale, Color3.fromRGB(196, 130, 255), 3 * scale)
+			local label, edge = marker(holder, row[2] * scale, Color3.new(1, 1, 1), 4 * scale)
+			edge.Color = Color3.fromRGB(150, 65, 235) -- the rival's purple (FlightHUD MARKS)
 			label.Position, label.Size = UDim2.fromOffset(0, row[3] * scale), UDim2.new(1, 0, 0, row[2] * 1.2 * scale)
-			edges[label] = edge
+			label.Text, edges[label] = row[1], edge
 		end
 		holder.Parent = gui
 		pop(holder)

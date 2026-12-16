@@ -124,13 +124,16 @@ function HUD.start(getPlane, action)
 			tag.ClipsDescendants = false
 			label = Instance.new("TextLabel")
 			label.Name, label.BackgroundTransparency, label.FontFace, label.TextSize = "Mark", 1, Font.fromEnum(Enum.Font.PermanentMarker), 20
-			label.AnchorPoint, label.Position, label.Size = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 0, 3), UDim2.new(1, 0, 0, 22)
+			-- (its box must reach a little into the tag's: Roblox does not draw one that lies wholly outside)
+			label.AnchorPoint, label.Position, label.Size = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 0, 4), UDim2.new(1, 0, 0, 27)
+			label.TextYAlignment = Enum.TextYAlignment.Top
+			label.TextColor3 = Color3.new(1, 1, 1) -- white in the mark's colour: the colour alone was hard to read over the town
 			local edge = Instance.new("UIStroke")
-			edge.Thickness, edge.Color, edge.Parent = 2, Color3.fromRGB(28, 26, 30), label
+			edge.Name, edge.Thickness, edge.Parent = "Edge", 3, label
 			label.Parent = tag
 		end
 		label.Visible = mark ~= nil and shown
-		if mark then label.Text, label.TextColor3 = mark.word, mark.color end
+		if mark then label.Text, label.Edge.Color = mark.word, mark.color end
 	end
 	-- A small diamond over every enemy on screen, at any range, so distant planes can be found.
 	-- Low health: a pulsing red border around the screen.
