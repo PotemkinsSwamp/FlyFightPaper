@@ -19,3 +19,11 @@
 - [What may look real and what stays a toy](2026-12-15-steam-realistic-outside-the-toys.md)
 
 All decisions: [decisions](README.md)
+
+## The volcano stays a child's project (same evening)
+
+Alan, on the first rebuilt volcano: "a little too realistic". It must still look made by a child for a science
+experiment: papier-mache rock, painted-on lava, perhaps a little glow. From three pictures (poster paint, tissue paper
+with fairy lights, modelling clay) he picked poster paint. Astra 6.3 on high builds it in Blender; Claude fits it into
+the game. So for anything in the maps that a pupil made, better means better-made paper, paint and card, never the real
+thing it stands for.
