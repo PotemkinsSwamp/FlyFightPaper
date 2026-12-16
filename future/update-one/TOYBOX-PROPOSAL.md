@@ -15,7 +15,9 @@ Open the [illustrated guide](concepts/Toybox.html) or [portable PDF](concepts/To
 | 45 | | [Loose Threads](concepts/loose-threads.png) |
 | 50 | [Wind-Up Rex](concepts/wind-up-rex.png) with [Snap Attack](concepts/snap-attack.png) | [Cursed Plush](concepts/cursed-plush.png) |
 
-These pictures have no connection to the running game. Review the silhouettes before making measurement sheets. The printed roads, key angle and seam positions vary between views. Resolve them against one approved drawing. The wide middle pose of Yo-Yo Pro needs a narrower stance on the actual podium. The emote actor is a stand-in for the player's avatar. Keep moving parts and camera clearance for a later test.
+[Wind-Up Rex measurement sheet](wind-up-rex/measure.html) and [print copy](wind-up-rex/measure.pdf). Alan wants the key lower and suggested rapid snaps with a winding key for about ten seconds after a combo. The exact clearance, timing and spine layout are proposals. The interactive sheet exports the numbered piece map for the next step.
+
+These pictures are references. Review the silhouettes before making measurement sheets. The printed roads, key angle and seam positions vary between views. Resolve them against one approved drawing. The wide middle pose of Yo-Yo Pro needs a narrower stance on the actual podium. The emote actor is a stand-in for the player's avatar. Keep moving parts and camera clearance for a later test.
 
 ## Approved for FlightTest
 
