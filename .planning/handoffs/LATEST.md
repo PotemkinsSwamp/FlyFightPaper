@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [Wind-Up Rex at Free Stage 50](handoff-2026-12-16-update-one-lane-wind-up-rex.md) in ThreeMaps FlightTest.
+
 START HERE for [Rush Hour with Playmat](handoff-2026-12-15-update-one-lane-rush-hour.md) in ThreeMaps FlightTest.
 
 START HERE for [Playmat on Free Stage 25](handoff-2026-12-15-update-one-lane-playmat.md) in ThreeMaps FlightTest.
