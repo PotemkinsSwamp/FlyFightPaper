@@ -29,6 +29,10 @@ local function sheet(parent,id,x,y,w,h,tint,angle)
     return p
 end
 local function art(parent,row,x,y,w,h)
+    if row.id=="toybox_playmat" then
+        local s=math.min(w,h)
+        return image(parent,"Sticker","rbxasset://textures/firstfold_vault_paper/Playmat/Icon.png",x+(w-s)/2,y+(h-s)/2,s,s)
+    end
     if row.label=="Pilot card" or row.label=="Stamp" or row.label=="Card + stamp" then
         local book=require(root.Trial.PilotCollection)
         local isCard=row.label~="Stamp"

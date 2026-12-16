@@ -41,6 +41,7 @@ local function retain(p,s)
         if s.free>=milestone.stage then s.items[milestone.id]=true end
     end
     for id in s.items do permanent[id]=true end
+    if permanent.toybox_playmat and p.looks then p.looks.owned.toybox_playmat=true end
     if s.free>=45 and s.items.album_card_dino then
         permanent.album_stamp_dino=true
         s.items.album_stamp_dino=true

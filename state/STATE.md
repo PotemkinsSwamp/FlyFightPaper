@@ -1,6 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
+- [Playmat](../docs/playtests/2026-12-15-playmat.md) is in the same ThreeMaps-FlightTest at Free Stage 25. Try it with the unlocked account in Hangar > Customize > Skins. Rush Hour is still pending. Local art tools are in Vault/PlaymatTools.
 - [Album goals](../docs/playtests/2026-12-15-album-scroll.md) now scroll like Titles. Test a phone swipe before release.
 - [One Titles list](../docs/playtests/2026-12-15-title-rewards.md) includes starter titles, six new bonus challenges and career goals. Review the trial payouts and title hints in ThreeMaps only.
 - [First Fold rehearsal](../docs/playtests/2026-12-15-flight-baseline.md) refreshed in the same ThreeMaps FlightTest. Published code and room art were reconstructed without the later recording setup. Use the local vault only.

@@ -5,7 +5,9 @@ A plane is four parts (nose, wings, body, tail) plus weapons on mounts. Slim bod
 The hangar opens on the build you fly; saving makes a build the one you fly next, and at your desk **Save & fly – 120
 Paper** also refolds it. Switching builds with unsaved changes asks first.
 
-## Where it stands (2026-12-09)
+## Where it stands (2026-12-15)
+
+- **FlightTest only.** [Playmat](../../future/update-one/playmat/README.md) prints a toy town on the existing meshes. Two moving ink layers follow the wing roads. The [Free 25 reward](../decisions/2026-12-15-playmat.md) uses the ordinary Wear control.
 
 - **Matching prints.** Common, Rare and Legendary skins lend their base print to selected surfaces on the ten regular accessories. The [art decision](../decisions/2026-12-09-matching-prints.md) and [Studio checks](../playtests/2026-12-09-matching-prints.md) cover the scope. Removing the skin or switching to Mythical removes the print. The flat icons stay unchanged.
 

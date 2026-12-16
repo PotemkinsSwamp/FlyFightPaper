@@ -56,6 +56,27 @@ return function()
         assert(pass.stage==n and pass.items[key] and album.owned(pilot)[key],key)
         for _,t in Pass.titles do assert((pass.items[t.id]==true)==(n>=t.stage)) end
     end
+    -- A free seasonal skin has no premium, store, chest, trail or bot dependency.
+    local Looks=require(root.Shared.LooksRules)
+    local key="toybox_playmat"
+    local skin=assert(Looks.item(key))
+    assert(skin.passStage==25 and skin.tier=="rare" and not skin.robux and not skin.trail)
+    assert(Pass.rows[25][1].id==key)
+    for _,chest in Looks.config().chests do
+        for _,item in Looks.chestItems(chest.id) do assert(item.id~=key) end
+    end
+    local test=schema.defaults(catalog)
+    Pass.match(test,now,{})
+    local season25=test.extensions.flightPass
+    season25.xp=Pass.threshold[25]-400
+    Pass.match(test,now,{})
+    assert(season25.stage==24 and not Looks.owns(test,key) and not Looks.wear(test,key,"","early"))
+    Pass.match(test,now,{})
+    assert(season25.stage==25 and not season25.premium and Looks.owns(test,key))
+    assert(not Looks.owns(test,"toybox_rush_hour"))
+    assert(Looks.wear(test,key,"","stage25").profile.looks.skin==key)
+    test.extensions.flightPass=nil
+    assert(Looks.owns(test,key) and schema.validate(test,catalog))
     local free=schema.defaults(catalog)
     Pass.match(free,now,{})
     local season=free.extensions.flightPass
