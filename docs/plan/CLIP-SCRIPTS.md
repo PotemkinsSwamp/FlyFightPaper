@@ -56,6 +56,9 @@ system. Scott Buckley claims a video that leaves out his credit.
   roof). Alan on the refilmed avenue: "looks really good".
 - O22: the fist is on beat 65. O27: the board reads Paper Flight 101; there is no FOLD, FLY.
 - Six takes and the ending, joined by five whip pans and one streak (8.4, 17.0, 25.0, 27.3, 35.2 and 42.0 s).
+  **Refused by Alan the same day:** the joins read as jump cuts ("it's supposed to be one long, continuous 47-second clip"),
+  the weapons are too loud over the song, and the firing from 35 s looks random. To be refilmed as one unbroken flight; the
+  route waits for his yes.
 
 **In one sentence:** four planes hunt one; it loses them in a cloud of chalk, comes out above them, and takes them
 apart one at a time, each in a different way.
