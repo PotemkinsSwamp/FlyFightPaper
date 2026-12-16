@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [cumulative damage from all classes](handoff-2026-12-15-second-map-lane-weather-damage.md) in ThreeMaps FlightTest.
+
 START HERE for [slower meteor descents](handoff-2026-12-15-second-map-lane-arcs.md) and the prior [hazard shattering setup](handoff-2026-12-15-second-map-lane-shattering.md) in ThreeMaps FlightTest.
 
 START HERE for the [Update 1 desk vote and Ready launch](handoff-2026-12-15-second-map-lane-desk-ballot.md) in ThreeMaps-FlightTest.
