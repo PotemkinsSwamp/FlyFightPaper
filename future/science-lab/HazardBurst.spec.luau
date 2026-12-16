@@ -92,7 +92,7 @@ local function run()
             return Burst.split(c,shot,hit)
         end
         local counts={pellet=20,staple=9,spitball=14,rubber=25,thumbtack=7,popper=8,
-            paperclip=4,eraser=2,crayon=1,pencil=1}
+            eraser=2,crayon=1,pencil=1}
         for id,count in counts do
             local h=fresh()
             for i=1,count do
@@ -103,9 +103,11 @@ local function run()
             table.clear(s.pieces)
         end
         local ranged=fresh()
-        assert(strike(ranged,"paperclip","O",500) and ranged.item.chipDamage==24 and #s.pieces==0)
-        assert(strike(ranged,"paperclip","O",500) and #s.pieces==6)
-        table.clear(s.pieces)
+        local passing={owner="O",position=origin-ds*.5,born=now,radius=.5,weapon=f.catalog:get("pellet")}
+        assert(Burst.find(c,passing,ds,now+.01,1),"fixture must cross the snowball")
+        passing.weapon=f.catalog:get("paperclip")
+        assert(not Burst.find(c,passing,ds,now+.01,1),"paperclip must pass through")
+        assert(not strike(ranged,"paperclip","O",500) and not ranged.item.chipDamage)
         local old=fresh()
         assert(strike(old,"thumbtack","O",500) and old.item.chipDamage==2)
         local h=fresh()
@@ -113,6 +115,7 @@ local function run()
         assert(strike(h,"eraser") and h.item.chipDamage==30)
         assert(strike(h,"thumbtack") and h.item.chipDamage==36)
         assert(strike(h,"spitball","T") and h.item.chipDamage==39 and #s.pieces==0)
+        assert(not strike(h,"paperclip","T") and h.item.chipDamage==39 and #s.pieces==0)
         assert(strike(h,"pellet","T") and #s.pieces==6)
         for _,piece in s.pieces do assert(piece.owner==target and piece.weapon=="pellet") end
         table.clear(s.pieces)
@@ -157,7 +160,7 @@ local function run()
     reset(120)
     f.safe=true
     assert(hit(1)==120,"intermission")
-    return "Passed both paths, cover, spawn, teams, self, damage, assists, round safety and "..(snow and "all 10 damage thresholds" or "lab contact")
+    return "Passed both paths, cover, spawn, teams, self, damage, assists, round safety and "..(snow and "nine damage thresholds plus paperclip pass-through" or "lab contact")
 end
 local ok,result=xpcall(run,debug.traceback)
 trash:Destroy()

@@ -86,8 +86,14 @@ function Burst.trace(shot,delta,now,limit,ball,stones,first,last,vent,gravity)
     end
 end
 
+-- Paperclips keep their normal path and range, including targets behind
+-- the hazard. Exclude them before comparing any weather contact distances.
+local function passesThrough(shot)
+    return shot.weapon.id=="paperclip"
+end
+
 function Burst.find(combat,shot,delta,now,limit)
-    if not combat.enabled or combat.flight.safe then return end
+    if passesThrough(shot) or not combat.enabled or combat.flight.safe then return end
     local flight=combat.flight
     local owner=flight.byId[shot.owner]
     if not owner or owner.practice or owner.life~=shot.life then return end
@@ -129,7 +135,7 @@ function Burst.split(combat,shot,hit)
     local snow=not hit.index
     local round=epoch(snow)
     local item=hit.item
-    if not round or item.hit or flight.safe or not combat.enabled then return false end
+    if passesThrough(shot) or not round or item.hit or flight.safe or not combat.enabled then return false end
     local giant=flight.giant
     if snow and (not giant or giant.ball~=item or giant.epoch~=round) then return false end
     local amount=Rules.shotDamage(shot.weapon,(hit.contact-shot.origin).Magnitude)

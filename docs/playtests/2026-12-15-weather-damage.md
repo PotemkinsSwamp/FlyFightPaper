@@ -1,5 +1,9 @@
 # All classes against airborne hazards
 
+## Precision Paperclip exception
+
+In ThreeMaps Play, placed a temporary test target beyond a snowball and then beyond an airborne meteor. Both hazards already had 39 points of damage. For each shot a control path confirmed intersection, the Precision Paperclip reached the target, the hazard retained 39 points and the server emitted no burst. A separate Stubby Crayon hit broke a fresh meteor into six pieces. The Snow Day suite covered nine cumulative entries plus a pass-through check at zero and 39. The target fixtures were removed.
+
 ## One Stubby Crayon hit
 
 Repeated the Play server checks on Snow Day with the [catalogue threshold](../decisions/2026-12-15-weather-damage.md). All ten entries passed. A two-pilot fixture left a snowball intact at 39 and verified the finishing pilot owned all six fragments. A separate moving snowball broke at 40 from seventeen pellets and one close thumbtack. A live lab meteor took nineteen pellets and broke on the twentieth. A fresh meteor broke on one Stubby Crayon hit. Test shots were positioned for controlled contact.
