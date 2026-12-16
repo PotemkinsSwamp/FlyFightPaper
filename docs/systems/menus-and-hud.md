@@ -329,11 +329,11 @@ on an iPhone 14 size, every word on the page, each tick clear of the box above.
 Mouse players are unchanged.
 The orange ring follows the enemy whose ring (its lead) is nearest the aim circle, not the nearest plane, and keeps it
 until another's ring is 3 degrees nearer (Alan 2026-10-19, [decision](../decisions/2026-10-19-range-row-picker-and-aim-pick.md)).
-PC has no aim guide of any kind (Alan 2026-12-14), only the 3-degree shot bend. **On phones the guide hooks one plane and the ring stays on it in a
-group** (Alan 2026-12-15, [decision](../decisions/2026-12-15-aim-guide-hooks-one-plane.md): what lets go, and the numbers;
+PC has no aim guide of any kind (Alan 2026-12-14), only the 3-degree shot bend. **A hook that keeps one plane in a group is built
+but switched off** (`touch_hook_on`; it would not let go in Play: Alan 2026-12-15, [decision](../decisions/2026-12-15-aim-guide-hooks-one-plane.md): what lets go, and the numbers;
 `AimHelp.pick`, the one place that chooses the marked plane for PC too; `touch_hook_*`). `FlightController` gives it the
 thumb's push (`state.guiding`) and the last hard push away (`state.push`). Behind a wall the hooked plane has no ring but is
-remembered. Not yet tried in Play or on a phone. An earlier sticky pick (2026-12-14) was taken out the same day: it kept
+remembered. An earlier sticky pick (2026-12-14) was taken out the same day: it kept
 pulling toward the old plane against the thumb.
 The ring guesses a plane's path from its speed and turn; practice targets (the Range, Combat School drills) publish
 their set path (`DrillPath`, `TrainingCourse.pathOf`), so their ring is exact (2026-10-20: the guess hit 0% with a

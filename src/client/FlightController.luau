@@ -125,7 +125,7 @@ function Controller.start(plane)
 		end
 		local blocked = not focused or Input:GetFocusedTextBox() ~= nil or Root:GetAttribute("OverlayOpen") == true
 		lockMouse(not blocked)
-		state.guiding = false -- phones, the aim guide on: how far the thumb pushes the stick, false with none (AimHelp.pick)
+		state.guiding = false -- phones, the aim guide on, a thumb on the stick (AimHelp.pick reads guiding, push and shoved)
 		local nudge, nudged = nil, 0 -- the aim guide's pull on the nose this frame (a turn, and its size in radians)
 		if not blocked then
 			-- Mouse moves turn the aim around its own axes, so "up" on screen is always up for the pilot.
@@ -163,10 +163,10 @@ function Controller.start(plane)
 			-- by where the nose is grabbed the diamond on the way to the ring whenever it sat between them, and holding 2 to
 			-- pick it left no way to time a one-shot weapon.
 			local combat = Gameplay.combat
-			state.guiding = steering and Touch.active() and Root:GetAttribute("AimGuide") ~= false and not plane:GetAttribute("Pinned") and thumb.Magnitude
+			state.guiding = steering and Touch.active() and Root:GetAttribute("AimGuide") ~= false and not plane:GetAttribute("Pinned")
 			if marker and state.guiding then
 				local key = tostring(state.target) .. guideMarker
-				if key ~= markerKey then awaySince = nil end -- (a push away from the last plane isn't one from this one)
+				if combat.touch_hook_on and key ~= markerKey then awaySince = nil end -- (a push away from the last plane isn't one from this one)
 				local range = (marker - body.Position).Magnitude
 				local ring = (marker - body.Position).Unit
 				local gap = math.acos(math.clamp(heading:Dot(ring), -1, 1))
@@ -174,6 +174,7 @@ function Controller.start(plane)
 				local toward = ring - heading -- the way the nose has to go, on screen (the stick's x is right, y down)
 				local want = Vector2.new(toward:Dot(aimFrame.RightVector), -toward:Dot(aimFrame.UpVector))
 				local cos = thumb.Magnitude > 1e-3 and want.Magnitude > 1e-6 and thumb.Unit:Dot(want.Unit) or 1
+				if thumb.Magnitude >= combat.touch_hook_swap_push and cos <= combat.touch_hook_swap_away_cos then state.shoved = os.clock() end
 				-- Breaking off is on purpose: a hard push away held a moment (a late thumb on a turning plane is not leaving).
 				awaySince = thumb.Magnitude >= combat.touch_guide_release_push and cos <= combat.touch_guide_away_cos and (awaySince or os.clock()) or nil
 				if awaySince and os.clock() - awaySince >= combat.touch_guide_release_hold_s then

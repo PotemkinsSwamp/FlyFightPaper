@@ -70,25 +70,22 @@ balance aside). Strike items here as they are done.
     first a light-only test (Realistic in place of Soft), then materials on the Dragon, the plain plane, the rug and a
     cardboard building ([decision](../decisions/2026-12-13-backlog-trim-and-graphics.md)).
 
-**PINNED: the moment First Fold is free (Alan 2026-12-15: "make sure that we come back to it").** The marketing session is
-filming in it and says when it's done. Then, in this order: compare every script in it with the repo; load the aim guide
-and thumb tip (18) and the chest digits (21) with `tools/studio_push.py`; the full test suite in a Play; try the guide with four
-planes overlapping and see the tip; look at the chest prize list on PC and phone size; tell Alan it is safe to publish.
-**He does not publish before that.** After: his phone and playtest notes, then the page pictures from the real game.
+**First Fold checked and loaded (2026-12-15, late):** every script matches the repo, tests 977, muted Play. **Safe for Alan to publish.**
+Then: his phone and playtest notes, then the page pictures from the real game. Not looked at: the chest prize list at phone size.
 
 **Open now (checked against the code and history 2026-12-15)**
 16. ~~Phones: the one-time standings tip and the small "Tap for standings" paper~~: built 2026-12-15, pictures to Alan
     the same day, his look next ([decision](../decisions/2026-12-14-phone-gaps-order-standings-paper.md)).
 17. ~~The Paper count in the top right of Customize (same decision, spot A)~~: built 2026-12-15, his look next.
 18. The phone aim guide: stay on one plane when several overlap (Alan's idea), and a thumb tip that shows until it is
-    learned: built 2026-12-15 on his go ([decision](../decisions/2026-12-15-aim-guide-hooks-one-plane.md)); left: a check in
-    Play, then his phone.
+    learned: built 2026-12-15 ([decision](../decisions/2026-12-15-aim-guide-hooks-one-plane.md)). The tip is on. **The hook is off: it
+    would not let go of a plane in Play;** the likely fix is in the decision note.
 22. Players meeting each other (voice, last words, paper balls, notes): [plan](PLAYER-INTERACTION-PLAN.md) being talked through;
     what goes in before the beta is his pick.
 19. The boxes around the abacus hall's beads (H11).
 20. Frame rate with 12 planes since the shine went in: not measured.
-21. Tiny chest chances with more digits ([why](CONTENT-RATING-ANSWERS.md#small-fixes-before-going-public)): written 2026-12-15; load it and
-    look at the prize list.
+21. ~~Tiny chest chances with more digits~~ ([why](CONTENT-RATING-ANSWERS.md#small-fixes-before-going-public)): loaded 2026-12-15 and seen on the
+    prize list on a PC (0.0016667% takes 91 of its 151 pixels).
 - ~~The day-7 chest drawn bigger on the Gift Calendar (E7)~~: dropped by Alan 2026-12-12 ("we don't need to do 9").
 - ~~A better FIRST FOLD! stamp (A9)~~: dropped by Alan 2026-12-12 ("I said it was fine").
 

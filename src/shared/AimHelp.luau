@@ -43,17 +43,21 @@ function AimHelp.trying(combat, push, cos)
 end
 
 -- Which enemy the marker is on this frame, or nil. `planes`: every enemy in the air, { angle = from the aim to where you'd
--- shoot to hit it, nose = the same from the nose (radians), range, reach = how far off it may be picked (studs), seen =
+-- shoot to hit it, body = from the aim to the plane itself, nose = as angle but from the nose (radians), range, reach = how far off it may be picked (studs), seen =
 -- nothing in the way, onScreen }. Plain: the one nearest the aim, not the plane itself (a near plane crossing the sight
 -- mustn't steal it from a far one led well ahead: Alan 2026-10-19), kept until another is STICKY nearer.
--- Phones (`guiding`: how far the thumb pushes the stick, 0-1, or false with no thumb or no aim guide): the guide hooks the plane it starts on and the marker stays
--- there however many others overlap it, until it is folded, out of the guide's range, out of sight or off screen for a
--- moment, the thumb is up for a moment, the pilot pushes hard away, or keeps the aim on one other plane clearly apart from
--- it (a hard push away swings past a neighbour: the pack test in AimHelp.spec never reached one without this) (Alan 2026-12-15,
--- docs/decisions/2026-12-15-aim-guide-hooks-one-plane.md). `push`: the last hard push away, { plane, at } (`at` kept
--- fresh while it is held), or nil. `memory`: a table kept between frames.
+-- Phones (`steer`, from FlightController.state: guiding = a thumb on the stick with the aim guide on; push = the last hard
+-- push away, { plane, at }, `at` kept fresh while it is held; shoved = when the stick was last pushed firmly away from the
+-- marker): the guide hooks the plane it starts on and the marker stays there however many others overlap it, until it is
+-- folded, out of the guide's range, out of sight or off screen for a moment, the thumb is up for a moment, the pilot
+-- pushes hard away, or steers onto one other plane clearly apart from it and stays there (a hard push away swings past a
+-- neighbour). Onto = at that plane or its lead: its ring isn't drawn yet, so nobody can aim at that (Alan 2026-12-15,
+-- docs/decisions/2026-12-15-aim-guide-hooks-one-plane.md). `memory`: a table kept between frames.
 local WIDE, STICKY = math.rad(35), math.rad(3)
-function AimHelp.pick(combat, memory, push, now, guiding, planes)
+function AimHelp.pick(combat, memory, steer, now, planes)
+	-- Off since the Play check of 2026-12-15: it holds, but a full push toward another plane got there only 2 times in 10
+	-- (the decision note says why). Off = no hook, the plain pick, as before it.
+	local push, guiding = combat.touch_hook_on and steer.push or nil, combat.touch_hook_on and steer.guiding
 	local hook = memory.hook
 	local it = hook and planes[hook]
 	if it then
@@ -66,9 +70,11 @@ function AimHelp.pick(combat, memory, push, now, guiding, planes)
 	memory.now = now
 	if it then
 		local claims = {}
+		local leaving = guiding and steer.shoved and now - steer.shoved < combat.touch_hook_swap_after_s
+			and math.min(it.angle, it.body) >= math.rad(combat.touch_hook_swap_off_deg)
 		for key, plane in planes do
-			local on = key ~= hook and guiding and guiding >= combat.touch_hook_swap_push and plane.seen and plane.range <= combat.touch_assist_max_range_studs
-				and it.angle >= math.rad(combat.touch_hook_swap_off_deg) and plane.angle <= math.rad(combat.touch_hook_swap_on_deg)
+			local on = leaving and key ~= hook and plane.seen and plane.range <= combat.touch_assist_max_range_studs
+				and math.min(plane.angle, plane.body) <= math.rad(combat.touch_hook_swap_on_deg)
 			claims[key] = math.max(0, (memory.claims[key] or 0) + (on and dt or -dt / 2)) -- (a shaky thumb slips off for a moment)
 			if claims[key] >= combat.touch_hook_swap_s then
 				memory.hook, memory.hookedAt, memory.seenAt, memory.thumbAt, memory.claims, memory.picked = key, now, now, now, {}, key

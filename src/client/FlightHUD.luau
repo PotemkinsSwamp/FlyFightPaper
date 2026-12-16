@@ -542,17 +542,18 @@ function HUD.start(getPlane, action)
 					m.velocity, m.at = velocity, now
 				end
 				if next(guns) and other:GetAttribute("State") == "FLYING" and enemy(plane, other) and (root == aimMemory.hook or seen(root)) then
-					local way = ((gun and leadOf(root, m, gun, body) or root.Position) - body.Position).Unit
+					local away = root.Position - body.Position
+					local way = gun and (leadOf(root, m, gun, body) - body.Position).Unit or away.Unit
 					-- The ring reaches 1000 studs; a gun that pays for long shots gets it out to the shot's full reach (Alan 2026-11-06).
 					local reach = gun and gun.damage_by_range and CombatRules.shotRange(gun) or 1000
 					local _, onScreen = camera:WorldToViewportPoint(root.Position)
-					inAir[root] = { angle = math.acos(math.clamp(look:Dot(way), -1, 1)), nose = math.acos(math.clamp(body.CFrame.LookVector:Dot(way), -1, 1)),
-						range = (root.Position - body.Position).Magnitude, reach = reach, seen = seen(root), onScreen = onScreen }
+					inAir[root] = { angle = math.acos(math.clamp(look:Dot(way), -1, 1)), body = math.acos(math.clamp(look:Dot(away.Unit), -1, 1)),
+						nose = math.acos(math.clamp(body.CFrame.LookVector:Dot(way), -1, 1)), range = away.Magnitude, reach = reach, seen = seen(root), onScreen = onScreen }
 				end
 			end
 		end
 		for root in pairs(motion) do if not root.Parent then motion[root] = nil end end
-		local target = AimHelp.pick(Gameplay.combat, aimMemory, FlightState.push, now, flying and FlightState.guiding, inAir)
+		local target = AimHelp.pick(Gameplay.combat, aimMemory, FlightState, now, inAir)
 		FlightState.target = target
 		local shown = 0
 		for _, other in ipairs(flying and planes:GetChildren() or {}) do

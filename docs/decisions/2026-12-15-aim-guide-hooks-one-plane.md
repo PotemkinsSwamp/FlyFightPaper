@@ -11,21 +11,34 @@ After his phone match ([playtest](../playtests/2026-12-15-aim-guide-groups-and-t
   player has seen it and then used the guide for 3 s, in 3 matches.
 - **Out:** the thumb's direction picking the plane. It can't tell 3 or 4 overlapping planes apart.
 
-## Claude's call inside it (Alan can reverse)
-**A way to a neighbour.** In the chase test a hard push never reached the plane next to the hooked one: a quarter second at
-full stick swings the aim about 27 degrees, right past it, and the guide then pulled back to the old plane. So the hook
-also moves when the thumb keeps the aim on one other plane (within 4 degrees) for a quarter second while the hooked one is
-6 degrees or more away. Closer than that counts as overlapping and never swaps. All four numbers are `touch_hook_swap_*` in
-`config/gameplay.json`.
+## Where it stands: the tip is on, the hook is switched off
+**Switched off by Claude the same night** (`touch_hook_on` false in `config/gameplay.json`), after the first check in the real
+game. With it off, phones pick the marked plane as before. Built, tested both ways, loaded in First Fold.
+
+**What the Play check showed** (First Fold, phone layout, four copies of a bot's plane weaving 220 studs ahead, a scripted thumb):
+- **Staying works:** 45 s and 30 s on the chosen plane with three others crossing it.
+- **Leaving doesn't:** a full push toward another plane 8 degrees or more away got there 2 times in 10 (8 s each). The chase test
+  outside Studio had said 1.8 s on average, so that test is too kind.
+- **The tip works:** shown after 4 s with the ring in reach and no thumb, marked learned once (not all three) after the thumb
+  rested, not shown again that match.
+
+**The likely reason, to test first next time:** the guide decides "the thumb is pushing away" from where the **nose** is against the ring
+(`FlightController`, `want` and `cos`). With the nose sitting on the ring that direction is nearly random, so on most frames the push counts as
+trying, the guide pulls back, and the quarter-second hard push never adds up. Judging the push from the **aim circle**, which is what
+the thumb moves, should fix it. The chase test needs the jitter of a real ring before it can be trusted.
+
+## Claude's calls inside it (Alan can reverse)
+- **A way to a neighbour.** A quarter second at full stick swings the aim about 27 degrees, right past the plane next door. So the hook
+  also moves when the thumb pushes firmly off the hooked plane and then keeps the aim on one other plane for a quarter second
+  (`touch_hook_swap_*`). On = at that plane or its lead: only the marked plane has a ring drawn, so nobody can aim at another one's.
+  Planes closer than 5 degrees count as overlapping and never swap.
 
 ## Why
-Before, the ring went to the plane nearest the aim on every frame, so a pack swapped it many times a match. In the chase
-test (four planes weaving through each other, a minute): marker changes 53 to 0 for a steady thumb and 84 to under 1 for a
-shaky one; shots landing on the plane chased 64% to 85% and 19% to 42%. The sticky pick of 2026-12-14 remembered the old
-plane after the pilot had pushed away, so it fought the thumb; a push away now forgets it.
+Before, the ring goes to the plane nearest the aim on every frame, so a pack swaps it many times a match. The sticky pick of
+2026-12-14 remembered the old plane after the pilot had pushed away, so it fought the thumb.
 
-The last bit of aiming Alan does by "jiggling": a resting thumb lets the guide put the nose right on the ring; while the
-thumb steers, the two pull against each other and the nose sits about 1.6 degrees off (same test). Nothing changed there.
+The last bit of aiming Alan does by "jiggling": with a resting thumb the nose sat 2.3 degrees off the ring in the real game while the planes weaved hard,
+3.7 while steering. (Told him "right on the ring" first, from the test outside Studio; that was too good.) Shots land within 3 degrees.
 
 ## Affects
 [menus and HUD](../systems/menus-and-hud.md), [tutorial](../systems/tutorial.md); `AimHelp.pick`, `FlightHUD`,
