@@ -1,4 +1,4 @@
-# Clip scripts (draft 3, 2026-12-15: Outnumbered approved, ending and all; the other three waiting)
+# Clip scripts (Outnumbered is finished, 2026-12-16; the other three scripts wait for Alan's edits)
 
 Alan, 2026-12-15 ([decision](../decisions/2026-12-15-clips-scripts-first-fresh-endings.md)): a 45-second clip with
 a concept worth 45 seconds, the short clips re-scripted and refilmed, nothing below the Team fight edit, a fresh
@@ -25,7 +25,8 @@ system. Scott Buckley claims a video that leaves out his credit.
 ## What is the same in all four
 - One camera that never cuts in plain sight. It glides, whips or rides a shot.
 - Kills land on the music's beats; flying between them is sped up; each hit gets a short freeze and shake sized to it.
-- Guns and kills are the game's own sounds, at the game's real firing rates. Nothing else is added to the sound.
+- Guns are the game's own sounds, at the game's real firing rates, well under the song. A fold is a paper puff, no two in a
+  clip alike ([decision](../decisions/2026-12-16-clip-folds-sound-like-paper.md)). Nothing else is added to the sound.
 - On film, shots are drawn bigger than in the game so a phone shows them (pellets 3 times, the pencil 4 times), as
   in every clip so far. The crayon, the eraser, tacks and staples would get the same.
 - Planes fall faster than in a real match, as in Team fight: three tacks would not fold a healthy plane.
@@ -36,9 +37,8 @@ system. Scott Buckley claims a video that leaves out his credit.
 1. **Edits to the scripts**, by code.
 2. **The star skins.** My picks are in each cast list; any skin swaps in with no other change. The shaped skins
    (Dragon, UFO, Ninja ...) have not been in a staged clip yet: NEW, first rough draft.
-3. **The 45-second clip is filmed as three takes** joined where you cannot see it (inside the chalk cloud's white
-   skin, and inside a fast tilt up to the ceiling). One take that long does not fit the recorder cleanly. Say no and
-   I plan it as one.
+3. **Every clip is one unbroken flight** (settled by Outnumbered, 2026-12-16): one plan, filmed in stretches that meet on
+   the same picture.
 4. **Music** for Reversal and The Long Shot, from the table below.
 5. **Studio time.** Rough drafts need Play in First Fold (never saved). I only run them when you say the PC is free.
 
@@ -59,9 +59,8 @@ system. Scott Buckley claims a video that leaves out his credit.
   **Refused by Alan the same day:** the joins read as jump cuts ("it's supposed to be one long, continuous 47-second clip"),
   the weapons are too loud over the song, and the firing from 35 s looks random. He said yes to one take.
 - **Refilmed 2026-12-16 as one unbroken flight, one camera, no joins**. Alan on the rough version: "Yes, polish it"; on the polished tall one: "overall, pretty good", with the
-  [sound changes](../decisions/2026-12-16-clip-folds-sound-like-paper.md) made the same night. **The tall version is final** ("Yes, it's final", 2026-12-16): `clips/outnumbered-final-tall.mp4` in the footage folder.
-  The landscape version (`clips/outnumbered-final-wide.mp4`) has the same flight and sound, two stretches refilmed the same night with the
-  camera aimed nearer the Dragon; sent, waiting for his verdict. The route:
+  [sound changes](../decisions/2026-12-16-clip-folds-sound-like-paper.md) made the same night. **Both versions are final** ("Yes, it's final", said of each, 2026-12-16): `clips/outnumbered-FINAL-tall-approved-2026-12-16.mp4`
+  and `clips/outnumbered-FINAL-wide-approved-2026-12-16.mp4` in the footage folder. Not posted anywhere. The route:
   street, chalk cloud, kill 1 (pencil), kill 2 at the corner, the train, round the planet, along the chalkboard, right then
   left to line up, pencil, the approved ending. Gone from the script: the kid's fist and the rings. How it was made:
   [the Director page](../systems/director.md#a-flight-longer-than-the-recorder-2026-12-16).

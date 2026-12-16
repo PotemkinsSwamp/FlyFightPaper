@@ -5,7 +5,11 @@ Nothing: a Studio-only tool for marketing clips ([creative plan](../plan/MARKETI
 real match, then replays it exactly with the game's own planes, skins, trails, shots, hits, shreds and crumples, and
 films the replay with a scripted camera and no screen writing.
 
-## Where it stands (2026-12-14)
+## Where it stands (2026-12-16)
+**Two clips are finished:** Team fight (the edit pass, 2026-12-15) and [Outnumbered](../plan/CLIP-SCRIPTS.md#1-outnumbered-47-seconds)
+(one unbroken 47-second flight, tall and landscape, both "final", 2026-12-16). The way that worked: plan and check the whole
+flight outside Studio, film it in stretches, lay it on the song, tune the sound by measuring. How it began:
+
 Built 2026-12-14 on Alan's go ("Yes, build it"): recorder, replay and director camera. **First Play test passed
 (2026-12-14, main place, muted, not saved):** an Ace bots match recorded (50 s, 12 planes, 14 folds logged); the
 replay's planes sat **exactly** on the recording (gap 0.000 studs at the second they were placed); skins, trails and
