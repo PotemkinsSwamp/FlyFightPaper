@@ -21,6 +21,8 @@ Previous (marketing): [Outnumbered is finished, tall and landscape](handoff-2026
 
 Previous (beta): [handoff-2026-12-16-0340-beta-lane-studio-check-done-voice-built-notes-next.md](handoff-2026-12-16-0340-beta-lane-studio-check-done-voice-built-notes-next.md)
 
+★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
+
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 
 START HERE (skins). Every Mythical shot sound is picked (Crystal Jet: glass clink with a glass break under it; Phantom: the breath played higher). Tests 932 pass; the open place is ahead of saved version 1701. Next: Alan's look at the rebuilt hangar pictures for Shard Dust and Spirit Wake, and his two pitch numbers for medium and heavy guns. Holds: a place save, any upload, any new Robux product, publishing, each design.
