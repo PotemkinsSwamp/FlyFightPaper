@@ -15,11 +15,11 @@ Previous (marketing): [handoff-2026-12-14-0645-marketing-lane-journal-4-directed
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-15-2106-beta-lane-store-page-approved-event-picture-next.md)
+[Current beta handoff](handoff-2026-12-15-2339-beta-lane-first-fold-ready-hook-off-interaction-plan.md)
 
-★ START HERE (beta): the Roblox page is approved piece by piece (title, icon, five pictures, words, rating answers). Next: explain to Alan what an event picture is and talk ideas; then, when the marketing session frees First Fold, check the window, load the chest digits and tell him it is safe to publish. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers.
+★ START HERE (beta): First Fold is checked, loaded and safe to publish (tests 977). The phone aim guide's one-plane hook is switched off: it held its plane but would not let go. Next: Alan's yes or no on writing up "giant hands" (grab a plane flying past your desk), then the rest of the player interaction plan. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
 
-Previous (beta): [handoff-2026-12-15-1633-beta-lane-chests-done-live-unlock-button-next.md](handoff-2026-12-15-1633-beta-lane-chests-done-live-unlock-button-next.md)
+Previous (beta): [handoff-2026-12-15-2106-beta-lane-store-page-approved-event-picture-next.md](handoff-2026-12-15-2106-beta-lane-store-page-approved-event-picture-next.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 

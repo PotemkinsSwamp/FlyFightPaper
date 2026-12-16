@@ -1949,6 +1949,15 @@ Back to [HOME](../HOME.md)
   same-name siblings first and remove the extra copy.
 - A hint's flight route through a fan counts as "done" and retires the hint for the session: toggle `DevTipsAgain`.
 
+## Testing aim help with a pretend thumb (the one-plane hook, 2026-12-15)
+- **Test letting go as hard as holding on, and in Play.** A chase test outside Studio passed both (switching planes in 1.8 s); in the
+  game the same rules held the plane but let go only 2 times in 10. Its rings move smoothly; real ones jitter from frame to frame, and any rule that
+  reads a direction from the tiny gap between nose and ring gets noise.
+- **The controlled scene:** clone a flying bot's plane four times in the Client, anchor the roots, set `State` FLYING, and place them each frame
+  220 studs ahead along your own plane's path with a weave; hold your plane's Health and Lift from the Server; fly a circle at height 370 (the
+  ceiling fans are above it, towers below). `DevTouch` plus `DevStick` is the thumb.
+- **A late pilot remembers a direction, not a spot on the screen:** the camera turns, so a 0.2 s old screen position is wrong by several degrees.
+
 ## Reading a running module from the MCP (aim watch, 2026-12-07)
 - **`execute_luau` in the Server or Client VM has its own `require` cache:** `require(module)` there gives a fresh copy,
   not the one the game's scripts hold (`CombatService.active` read back nil mid-match). To read live state, have the
