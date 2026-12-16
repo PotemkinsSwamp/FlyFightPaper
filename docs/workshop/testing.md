@@ -57,3 +57,11 @@ Full reviews against the vision: [QA review 2026-10-07](../research/QA-2026-10-0
 - [Studio and Rojo](studio-and-rojo.md) · [Playtests](../playtests/README.md) · [Lessons learned](lessons.md)
 
 Back to [HOME](../HOME.md)
+
+## Screens without Studio (2026-12-16)
+When another session has the Studio window, the PC version runs the same client and server code on a hidden desktop: `python tests/play/live.py start NAME --exe fog --window 1280x720 --option studio=yes,seed=3`
+in `D:\FlyFightSteam`, then `go NAME` with steps (`tap`, `see`, `pic`, `client:`, `server:`; its `README.md` lists them), then `stop NAME`.
+- It packs the **last commit**. For work not committed yet, set `FFP_GAME=D:/FlyFightPaper` for `start` and for `run_tests.py`, or the old code runs and looks like a broken edit.
+- A `client:` step can't wait. Put anything with a wait in `task.spawn`, and poll for the result.
+- "End match now" during a countdown ends the next round the moment it starts. Use it in the vote only.
+- Roblox says no to paid trading there, so bounties need `BountyOk` set on the player by a `server:` step. New pictures and Roblox's own animations don't show. It is a rehearsal: Studio is still the check.

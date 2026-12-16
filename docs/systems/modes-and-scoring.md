@@ -113,11 +113,15 @@ match or being folded ends the chain (`MatchService`).
 Bonuses (streak, revenge, first fold, combo and the 2026-12-16 ones) are never reduced by the Airspace 40% rule. Paper and XP per point are
 rescaled so a reference match pays the same Paper and XP as before (config economy.json).
 
+**Bounties and challenges (built 2026-12-16, run in the PC version, not yet in Studio;** rules: [plan](../plan/PLAYER-INTERACTION-PLAN.md) B.3 and piece 6**).** A bounty is Paper, never
+points ([how it is saved](saving.md#bounty-paper)); numbers in `economy.bounty`. A challenge pays nothing: folds between the two from the yes to the round's end,
+read from the folds the match already counts; numbers in `gameplay.rounds.challenge`. Dev > Marks and bonuses starts each of them.
+
 ## Code
 | File | What it does |
 |---|---|
 | `src/server/MatchService.luau` | Rounds, lives, points, teams |
-| `src/server/RoundRuntime.luau` | Round phases, voting, rewards, score pop-ups; the round end in the room (planes hold, safe vote lap, next round in place) |
+| `src/server/RoundRuntime.luau` | Round phases, voting, rewards, bounties and challenges, score pop-ups; the round end in the room (planes hold, safe vote lap, next round in place) |
 | `src/server/VoteRings.luau` | The vote lap's mode rings: built, counted, and which one a plane flew through |
 | `src/shared/MatchRules.luau` | Mode rules; the winners' top 3; the report card's grade for a place |
 | `src/client/ControlZone.luau` | Drawing the Airspace zone |
