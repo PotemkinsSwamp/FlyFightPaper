@@ -6,7 +6,11 @@ local function person(id)
  return {UserId=id,SetAttribute=function(_,k,v)a[k]=v end,GetAttribute=function(_,k)return a[k] end}
 end
 -- Who hears `who`'s microphone after a step, as "2,3".
-local function heard(voice,who,people,teamRound,now) voice:step(people,teamRound,now);return voice.microphones[who].heard end
+-- (made-up players get a made-up microphone: Roblox's own one takes only a real Player)
+local function heard(voice,who,people,teamRound,now)
+ for one in people do voice.microphones[one]=voice.microphones[one] or {heard=""} end
+ voice:step(people,teamRound,now);return voice.microphones[who].heard
+end
 function Spec.run()
  local result,test=Suite.new()
  test("everyone in the match hears everyone in a free-for-all and the break; the menu hears nobody",function()

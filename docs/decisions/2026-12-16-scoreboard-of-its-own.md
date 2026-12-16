@@ -1,7 +1,7 @@
 # The scoreboard gets its own design, and opening it frees the mouse
 
 **Decided:** 2026-12-16 (Alan, [playtest](../playtests/2026-12-16-bounties-and-the-scoreboard.md))  
-**Status:** decided, look picked; the Paper part is built, the scoreboard is not
+**Status:** built 2026-12-16 ([how it works](../systems/menus-and-hud.md)), his playtest next
 
 ## Decision
 - **In a match the standings are no longer the report card,** but a scoreboard of their own: bigger, names easy to read, only what is useful. The report card stays for
@@ -20,6 +20,13 @@ Challenge, Bounty and Mute opens under their strip. A red X closes it; "Mute all
 - **Not picked:** [one list](../../.planning/scoreboard/a.jpg) and [a list with the pilot's card beside it](../../.planning/scoreboard/b.jpg). Of that card: "it's just
   taking unnecessary space". So no card with a plane picture and level beside the list.
 - **While it is open your plane keeps flying and can be hit** (Alan: "It should keep flying. And it should be hittable").
+
+## What the picture left open (Claude's calls, to correct if wrong)
+- A long name with a tag: the tag goes under the name, so the name stays big. On a PC from 11 letters, on a phone from 7.
+- A button that can't be used now is grey and says why, instead of disappearing.
+- A teammate opens with Mute only; your own strip doesn't open; a muted pilot wears a grey MUTED tag.
+- Every pilot has a place of their own: equal points go by folds, assists, then fewest crashes. The match strip follows the same order (it gave everybody with 0 points "1st").
+- On a phone there is no SCOREBOARD title: the match strip lies there, and the strips are a finger high.
 
 ## Affects
 [Menus and HUD](../systems/menus-and-hud.md) · [interaction plan](../plan/PLAYER-INTERACTION-PLAN.md). Replaces the "same card" part of Tab's live standings (2026-11-06).

@@ -1,6 +1,6 @@
 -- Synced from src/client by default.project.json.
 local Players = game:GetService("Players")
--- Tab is the game's own live standings (RoundEnd), so Roblox's player list stays off.
+-- Tab is the game's own live standings (Scoreboard), so Roblox's player list stays off.
 task.spawn(function()
  for _ = 1, 20 do
   if pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false) end) then return end
@@ -72,6 +72,7 @@ local Camera = require(script.Parent.ChaseCamera)
 local HUD = require(script.Parent.FlightHUD)
 local planes = workspace:WaitForChild("Planes")
 require(script.Parent.RoundEnd).start()
+require(script.Parent.Scoreboard).start()
 local action = Root:WaitForChild("FlightAction")
 local plane, stopFlight
 local function attach(model)

@@ -113,7 +113,7 @@ Alan's Call of Duty idea, now the fold row above. The last 5 seconds can't be re
 ### 3. Tap a name
 **Alan (2026-12-16):** tap a name and a card opens with **Challenge, Bounty, Mute** and **See profile**. No notes here: a note only comes from a fold
 (piece 5). See profile shows the mini profile (today's student ID card is drawn for your own menu only); the full profile comes with Update 1.
-A **Mute all** switch sits on the report card itself. The live standings already open on a tap (phones) or Tab (PC).
+A **Mute all** switch sits on the report card itself. **In flight** the [scoreboard](../systems/menus-and-hud.md) has the three buttons under a clicked name (built 2026-12-16).
 
 ### 4. The audience in the winners' circle
 Today 3 kids perform for 27 s and 9 watch. **Alan (2026-12-16): yes.** The 9 get small buttons: **clap** (the sound plays and little

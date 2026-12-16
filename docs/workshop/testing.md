@@ -52,9 +52,10 @@ Flight feel, combat, visuals and frame rate are checked by playing in Studio:
 
 ## Driving Studio through its tools (2026-12-16)
 - **Connect Rojo without Alan:** start `rojo serve`, set the Rojo widget's `Enabled` in `PluginGuiService` (Edit), read its buttons' places there, and click Connect with the mouse tool and the widget's `plugin_gui_id`. An old "couldn't connect" message needs Okay first.
-- **Mouse places** are a GUI's `AbsolutePosition`, not the screenshot's pixels (58 points higher on a PC). In the phone simulator add about 61 across and 20 down.
+- **Mouse places** are a GUI's `AbsolutePosition`, not the screenshot's pixels (58 points higher on a PC). In the phone simulator a tap lands 59 points left of where you ask (iPhone 16): give x and y yourself, AbsolutePosition + 59 across, 0 down. `instance_path` is not corrected, so it misses there.
 - **Phone size:** in Edit, `SetDeviceAsync` first, then `SetOrientationAsync`; before a device is on, the second one fails and Play runs at PC size. `StopSimulationAsync` when done.
 - **End of a round:** a save's first report card brings the Tally marks note, which holds every notice until "Got it". Fire `lessonDone`, `tipTally` before ending the round.
+- **New pictures before their upload:** copy them into the open Studio's own `content/<folder>/` and name them `rbxasset://<folder>/x.png` in `UIAssets`. A changed picture needs a new folder name. Only this PC shows them, so the upload comes before any publish.
 - A notice with made-up names or scores: fire `CombatEvents` from the server side.
 
 ## Requirement reviews
@@ -66,6 +67,8 @@ Full reviews against the vision: [QA review 2026-10-07](../research/QA-2026-10-0
 Back to [HOME](../HOME.md)
 
 ## Screens without Studio (2026-12-16)
+**Blocked since 2026-12-16, about 15:17:** Windows' Smart App Control switched itself on and refuses the PC version's engine file (`luau.dll`, unsigned), so neither the hidden
+version nor `run_tests.py` starts ("DllNotFoundException: luau"). Alan's decision; never worked around. Until then run the tests in a Studio Play, on the server side: 1,019 passed, 67 files, 2026-12-16.
 When another session has the Studio window, the PC version runs the same client and server code on a hidden desktop: `python tests/play/live.py start NAME --exe fog --window 1280x720 --option studio=yes,seed=3`
 in `D:\FlyFightSteam`, then `go NAME` with steps (`tap`, `see`, `pic`, `client:`, `server:`; its `README.md` lists them), then `stop NAME`.
 - **The plain recipe runs Update 1's own copies of our scripts** (since 2026-12-16), so a change made today is not in it and looks broken. For today's Roblox game

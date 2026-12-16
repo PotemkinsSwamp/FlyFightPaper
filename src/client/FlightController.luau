@@ -124,6 +124,7 @@ function Controller.start(plane)
 			return
 		end
 		local blocked = not focused or Input:GetFocusedTextBox() ~= nil or Root:GetAttribute("OverlayOpen") == true
+			or Root:GetAttribute("StandingsOpen") == true -- (the scoreboard: the mouse is free for it, the plane flies on where it aims)
 		lockMouse(not blocked)
 		state.guiding = false -- phones, the aim guide on, a thumb on the stick (AimHelp.pick reads guiding, push and shoved)
 		local nudge, nudged = nil, 0 -- the aim guide's pull on the nose this frame (a turn, and its size in radians)

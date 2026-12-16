@@ -234,7 +234,7 @@ render=function()
  -- (the Menu strip's own tap calls Menu.pause: on a phone its bigger Hit area takes the tap, and only the strip's
  -- callback hears that, Alan 2026-12-04: "it just gives feedback")
  Input.InputBegan:Connect(function(input,processed)
-  -- Tab shows the live standings over the game (RoundEnd); the Menu button and Esc open the menu (Alan 2026-11-06).
+  -- Tab opens the scoreboard over the game (Scoreboard); the Menu button and Esc open the menu (Alan 2026-11-06).
   if input.KeyCode==Enum.KeyCode.Tab and not Input:GetFocusedTextBox() and player:GetAttribute("InMatch") then
    if not state.overlay then Root:SetAttribute("StandingsOpen",not Root:GetAttribute("StandingsOpen") or nil) end
   elseif input.KeyCode==Enum.KeyCode.Escape and player:GetAttribute("InMatch") then escape() end

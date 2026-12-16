@@ -72,7 +72,7 @@ function FriendsTag.start(playerGui, where)
 			spot = plane and plane:GetAttribute("State") == "DESK" and "desk" or "flying"
 		end
 		gui.Enabled = spot ~= nil and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment")
-			and not Root:GetAttribute("LensCovered")
+			and not Root:GetAttribute("LensCovered") and not Root:GetAttribute("StandingsOpen")
 		if not gui.Enabled then return end
 		if PaperUI.isPhone() then
 			-- Smaller on a phone (Alan: "it doesn't need to be big"), in its corner 8 points in.

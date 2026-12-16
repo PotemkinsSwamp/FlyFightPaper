@@ -200,6 +200,7 @@ function HUD.start(getPlane, action)
 	end
 	-- Words on paper (Alan, 2026-10-13: notebook strips and big crayon-marker words, like the menus). Panels are
 	-- laid out for 1080p and scaled to the screen height, so the HUD keeps the same share of any screen.
+	local ScoreRows = require(Root.Shared.ScoreRows)
 	local ScreenFit = require(script.Parent.ScreenFit)
 	local PaperUI = require(script.Parent.PaperUI)
 	local NameLine = require(script.Parent.NameLine)
@@ -252,7 +253,7 @@ function HUD.start(getPlane, action)
 	-- (a thin dark edge, as the concept: the loud style's second dark stroke made blobs of the coloured letters)
 	local roundWords = PaperUI.blackOutline(PaperUI.words(round, "Words", "", 0, 0, 0, 0, 48))
 	roundWords.TextXAlignment, roundWords.RichText, roundWords.ZIndex = Enum.TextXAlignment.Center, true, 4
-	-- Phones have no Tab: a tap on the score strip opens and closes the live standings (RoundEnd).
+	-- Phones have no Tab: a tap on the score strip opens and closes the scoreboard (Scoreboard).
 	local standings = Instance.new("TextButton")
 	standings.Name, standings.Text, standings.BackgroundTransparency, standings.Size, standings.Parent = "Standings", "", 1, UDim2.fromScale(1, 1), round
 	standings.ZIndex = 6
@@ -266,15 +267,8 @@ function HUD.start(getPlane, action)
 	local tapButton = standings:Clone()
 	tapButton.Parent = tapPaper
 	tapButton.Activated:Connect(toggleStandings)
+	tapPaper.Words.Text = "Tap for standings"
 	local standingsSince
-	local function standingsWords()
-		local open = Root:GetAttribute("StandingsOpen") == true
-		tapPaper.Words.Text = open and "Tap to close" or "Tap for standings"
-		if standingsSince and not open then require(script.Parent.Report).view("standings", os.clock() - standingsSince) end
-		standingsSince = open and (standingsSince or os.clock()) or nil
-	end
-	Root:GetAttributeChangedSignal("StandingsOpen"):Connect(standingsWords)
-	standingsWords()
 	local star = PaperUI.image(round, "Star", UIArt.results.goldStar, 0, 0, 52, 52)
 	star.AnchorPoint, star.Visible, star.ZIndex = Vector2.new(0.5, 0.5), false, 5
 	-- Lays the pencil out round its words (and the gold star's room in 1st place). Runs when the words or the place
@@ -403,8 +397,7 @@ function HUD.start(getPlane, action)
 			local me=Players.LocalPlayer;local mine
 			for _,pilot in snapshot.pilots do if pilot.displayName==me.DisplayName or pilot.displayName==me.Name then mine=pilot end end
 			if mine then
-				local place=1
-				for _,pilot in snapshot.pilots do if (pilot.contribution or 0)>(mine.contribution or 0) then place+=1 end end
+				local place=table.find(ScoreRows.sorted(snapshot.pilots),mine) -- (the scoreboard's own order)
 				local suffix=({"st","nd","rd"})[place] or "th"
 				text..=apart..crayon(string.format("%d pts",mine.contribution or 0),"D7282F").."   "..crayon(place..suffix,"7B3FB8")
 				first=place==1
@@ -424,7 +417,7 @@ function HUD.start(getPlane, action)
 		stripShown.refresh()
 		local control = snapshot.mode == "CONTROL"
 		teams = snapshot.teams or teams
-		capture.Visible = control
+		capture.Visible = control and not Root:GetAttribute("StandingsOpen")
 		starRoom = first -- (the gold star's room at the paper's right end)
 		layPencil()
 	end)
@@ -435,6 +428,13 @@ function HUD.start(getPlane, action)
 	local matchInfo = Instance.new("ScreenGui")
 	matchInfo.Name, matchInfo.ResetOnSpawn, matchInfo.IgnoreGuiInset, matchInfo.Parent = "MatchInfo", false, true, gui.Parent
 	top.Parent, feed.Parent = matchInfo, matchInfo
+	-- The scoreboard (Scoreboard, layer 8) is up: the match strip lies on top of it, the kill feed and the rest step away.
+	Root:GetAttributeChangedSignal("StandingsOpen"):Connect(function()
+		local open = Root:GetAttribute("StandingsOpen") == true
+		matchInfo.DisplayOrder, feed.Visible = open and 9 or 0, not open
+		if standingsSince and not open then require(script.Parent.Report).view("standings", os.clock() - standingsSince) end
+		standingsSince = open and (standingsSince or os.clock()) or nil
+	end)
 	Input.InputBegan:Connect(function(input, processed)
 		if processed then return end
 		if input.KeyCode == Enum.KeyCode.Return then action("launch")
@@ -773,7 +773,7 @@ function HUD.start(getPlane, action)
 		-- weapons or news note; its box says what happens next).
 		local foldCam=Players.LocalPlayer.PlayerGui:FindFirstChild("FoldCam")
 		local watching=foldCam~=nil and foldCam.Enabled
-		gui.Enabled=shown and not inHangar and not Root:GetAttribute("WinnersMoment") and not watching -- (the report card's row sits where the weapon slip is)
+		gui.Enabled=shown and not inHangar and not Root:GetAttribute("WinnersMoment") and not watching and not Root:GetAttribute("StandingsOpen") -- (the report card's row sits where the weapon slip is)
 		matchInfo.Enabled=shown
 		-- The match strip stays in the middle (Alan 2026-12-04); where that would run into the Menu strip (phones) it
 		-- shrinks to clear it, never moving off the middle, so it never meets the kill feed either.
@@ -781,18 +781,19 @@ function HUD.start(getPlane, action)
 		local touch, phone = Touch.active(), ScreenFit.kind() == "phone"
 		local menu = Players.LocalPlayer.PlayerGui:FindFirstChild("GameMenu")
 		local menuButton = menu and menu:FindFirstChild("OpenMenu")
-		local menuRight = menuButton and menuButton.Visible and menuButton.AbsolutePosition.X + menuButton.AbsoluteSize.X or 0
+		local menuRight = menuButton and menuButton.Visible and not Root:GetAttribute("StandingsOpen") and menuButton.AbsolutePosition.X + menuButton.AbsoluteSize.X or 0
 		local middle, normal = workspace.CurrentCamera.ViewportSize.X / 2, ScreenFit.scale(ScreenFit.HUD)
 		top.UIScale.Scale = math.clamp((middle - menuRight - ScreenFit.GAP * 2) / (round.Size.X.Offset / 2), 0.2, phone and math.max(normal, 0.6) or normal)
 		top.Position = UDim2.fromOffset(middle, 8)
 		feed.Position = phone and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -16, 0, 10)
-		tapPaper.Visible = touch and round.Visible and playing and not watching -- (the live standings show only while a round is on)
+		tapPaper.Visible = touch and round.Visible and playing and not watching and not Root:GetAttribute("StandingsOpen") -- (the live standings show only while a round is on)
 		for _, piece in { capture, status, threat, lockInfo } do
 			local x, y, fit = ScreenFit.place(piece)
 			piece.Position, piece.Fit.Scale = UDim2.new(0.5, x, 0, y), fit
 		end
 		-- At the desk only the match strip shows up top: the desk's own note carries the news.
 		if inHangar or watching then status.Visible, threat.Visible, lockInfo.Visible = false, false, false end
+		if Root:GetAttribute("StandingsOpen") then status.Visible, threat.Visible, lockInfo.Visible, capture.Visible = false, false, false, false end -- (they lay on its title)
 		if not gui.Enabled then return end
 		-- Outline other planes so they read at range: orange for enemies (or their mark's colour), blue for teammates.
 		for _, other in ipairs(planes:GetChildren()) do

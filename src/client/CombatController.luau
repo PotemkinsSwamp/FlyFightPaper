@@ -16,6 +16,8 @@ function Controller.start(getPlane,effects)
  -- A burst stays "held" until its last round is out, so a quick click's later rounds still get a fresh aim
  -- (Alan 2026-11-06: tapped staples drifted off the ring; after the release they flew along a stale aim).
  local burstUntil={0,0}
+ -- A menu or the scoreboard is up: a click is for it, not for the guns.
+ local function menu() return Root:GetAttribute("OverlayOpen") or Root:GetAttribute("StandingsOpen") end
  local function down(which) return held[which] or which==1 and auto or os.clock()<burstUntil[which] end
  local function burst(which) local seconds=effects.burstSeconds(which);if seconds then burstUntil[which]=os.clock()+seconds end end
  local function groupFor(input)
@@ -28,10 +30,10 @@ function Controller.start(getPlane,effects)
   local body=p:FindFirstChild("Root");if not body then return end
   seq+=1
   local direction,range,onRing=effects.aim(body,which)
-  remote:FireServer({group=which,down=down(which) and not Root:GetAttribute("OverlayOpen"),repeating=Touch.active() or nil,direction=direction,range=range,onRing=Run:IsStudio() and onRing or nil,at=workspace:GetServerTimeNow(),life=life,seq=seq})
+  remote:FireServer({group=which,down=down(which) and not menu(),repeating=Touch.active() or nil,direction=direction,range=range,onRing=Run:IsStudio() and onRing or nil,at=workspace:GetServerTimeNow(),life=life,seq=seq})
  end
  Input.InputBegan:Connect(function(input,processed)
-  if processed or Input:GetFocusedTextBox() or Root:GetAttribute("OverlayOpen") then return end
+  if processed or Input:GetFocusedTextBox() or menu() then return end
   local which=groupFor(input)
   if which then held[which]=true;burst(which);effects.press(which,true);send(which) end
  end)
@@ -39,14 +41,16 @@ function Controller.start(getPlane,effects)
   local which=groupFor(input)
   if which then held[which]=false;effects.press(which,false);send(which) end
  end)
- Input.WindowFocusReleased:Connect(function()held={false,false};effects.press(1,false);effects.press(2,false);send(1);send(2)end)
+ local function letGo() held={false,false};effects.press(1,false);effects.press(2,false);send(1);send(2) end
+ Input.WindowFocusReleased:Connect(letGo)
+ Root:GetAttributeChangedSignal("StandingsOpen"):Connect(function() if Root:GetAttribute("StandingsOpen") then letGo() end end)
  -- Not in the lessons (Alan 2026-10-29: they teach firing when the dot turns red); the Range keeps it.
  local function inLesson() return Root:GetAttribute("TutorialOpen")==true and Root:GetAttribute("TutorialLesson")~="range" end
  -- Phones: the Fire buttons (TouchControls) hold the triggers like the mouse buttons. The aim guide locks onto the weapon
  -- whose button was pressed last (Alan 2026-12-15: "basically like a switch": with 2 held to aim, a one-shot crayon or
  -- pencil could not be timed). Auto-fire is no press: it never takes the lock back.
  Touch.onFire=function(which,isDown)
-  if Root:GetAttribute("OverlayOpen") then isDown=false end
+  if menu() then isDown=false end
   held[which]=isDown
   if isDown then FlightState.guideGroup=which;burst(which) end
   effects.press(which,down(which));send(which)
@@ -64,7 +68,7 @@ function Controller.start(getPlane,effects)
  Run.Heartbeat:Connect(function(dt)
   clock+=dt
   effects.setRepeating(Touch.active())
-  local nowAuto=Touch.active() and Root:GetAttribute("AutoFire")~=false and FlightState.onTarget==true and not Root:GetAttribute("OverlayOpen") and not inLesson()
+  local nowAuto=Touch.active() and Root:GetAttribute("AutoFire")~=false and FlightState.onTarget==true and not menu() and not inLesson()
   if nowAuto~=auto then auto=nowAuto;effects.press(1,down(1));send(1) end
   -- Phones, Settings "Fast gun on FIRE" (on by default; Alan 2026-12-14): the server puts the faster gun on the big
   -- FIRE button and says so in the player attribute FastFirst, which the HUD and these triggers read.

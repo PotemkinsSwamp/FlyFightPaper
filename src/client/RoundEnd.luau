@@ -329,19 +329,14 @@ function RoundEnd.start()
 	end
 
 	local state = { phase = nil, snap = nil, stage = "banner", profileXP = nil, mine = nil, minePage = 1, cardAt = 0 }
-	-- Mute all (Alan 2026-12-16: on the report card itself), only with voice chat on: a strip on the first card's top edge;
-	-- on Tab's smaller standings a big one, where the results have the pocket money.
-	local function muteStrip(...)
-		return button(pages[1].page, "MuteAll", UIArt.mainmenu.strip.red, "Mute all", ...)
-	end
-	local function pressMuteAll() Root.RoundAction:FireServer("mute", { id = "all", on = not player:GetAttribute("MutedAll") }) end
-	local muteAll = { results = muteStrip(446, -38, 214, 70, 2, pressMuteAll, 45), live = muteStrip(160, 690, 360, 116, -1, pressMuteAll, 64) }
+	-- Mute all (Alan 2026-12-16: on the report card itself), only with voice chat on: a strip on the first card's top edge.
+	local muteAll = button(pages[1].page, "MuteAll", UIArt.mainmenu.strip.red, "Mute all", 446, -38, 214, 70, 2, function()
+		Root.RoundAction:FireServer("mute", { id = "all", on = not player:GetAttribute("MutedAll") })
+	end, 45)
 	local function showMuteAll()
 		local all = player:GetAttribute("MutedAll") == true
-		for where, strip in muteAll do
-			strip.Visible = player:GetAttribute("VoiceOn") == true and (where == "live") == (state.live == true)
-			strip.Image, strip.Label.Text = UIArt.mainmenu.strip[all and "blue" or "red"], all and "Unmute all" or "Mute all"
-		end
+		muteAll.Visible = player:GetAttribute("VoiceOn") == true
+		muteAll.Image, muteAll.Label.Text = UIArt.mainmenu.strip[all and "blue" or "red"], all and "Unmute all" or "Mute all"
 	end
 	for _, name in { "VoiceOn", "MutedAll" } do player:GetAttributeChangedSignal(name):Connect(showMuteAll) end
 	showMuteAll()
@@ -368,11 +363,7 @@ function RoundEnd.start()
 	local TEAM_NAMES = { ["team:1"] = "Red team", ["team:2"] = "Blue team" }
 	-- Where the pages sit (centre x, y, scale, turn): free-for-all one page on the right; team rounds two smaller pages
 	-- side by side, turned a little.
-	-- live: Tab's standings, a small page at each side so the middle of the screen stays clear to fly.
-	local LAYOUT = { solo = { { 1560, 490, 1, 0 } }, teams = { { 1060, 439, 0.8, 1.5 }, { 1636, 439, 0.8, -1.5 } },
-		live = { { 250, 470, 0.7, 1 }, { 1670, 470, 0.7, -1 } },
-		-- A phone's Health, Lift and Boost sit top left, so the left page goes below them (phone check 2026-11-07).
-		livePhone = { { 250, 750, 0.7, 1 }, { 1670, 470, 0.7, -1 } } }
+	local LAYOUT = { solo = { { 1560, 490, 1, 0 } }, teams = { { 1060, 439, 0.8, 1.5 }, { 1636, 439, 0.8, -1.5 } } }
 	local function placeWord(place) return PLACES[place] or place .. "th" end
 	-- A page's rows: the top five of `list` and, if you're not among them, you on the last line. gradeOf: a pilot's
 	-- grade (results only).
@@ -384,10 +375,7 @@ function RoundEnd.start()
 			row.pilot = p
 			local place = p and rank(p, p == state.mine and myLine or i)
 			row.place.Text = place and placeWord(place) or ""
-			local name, cut = p and p.displayName or "", nil
-			-- A phone's Tab page is small: a long name would shrink too far to read, so it's cut short instead.
-			if state.live and PaperUI.isPhone() and utf8.len(name) and utf8.len(name) > 11 then cut = utf8.offset(name, 11) end
-			row.name.Text = cut and name:sub(1, cut - 1) .. ".." or name
+			row.name.Text = p and p.displayName or ""
 			row.badge.Visible = p ~= nil and p.level ~= nil
 			if row.badge.Visible then Ranks.set(row.badge, p.level, p.prestige) end
 			for key, label in row.numbers do label.Text = p and tostring(math.floor(p[key] or 0)) or "" end
@@ -398,21 +386,21 @@ function RoundEnd.start()
 	end
 	-- A card's top: the term (mode, and the team on a team card) and the top right box: the team's score on a team card
 	-- (a team dogfight counts folds, Airspace Control zone points), else your place, circled.
-	local function heading(it, snap, teamId, live, yourPlace)
-		it.term.Text = "Term: " .. modeName(snap.mode) .. (teamId and ", " .. TEAM_NAMES[teamId] or "") .. (live and " (so far)" or "")
+	local function heading(it, snap, teamId, yourPlace)
+		it.term.Text = "Term: " .. modeName(snap.mode) .. (teamId and ", " .. TEAM_NAMES[teamId] or "")
 		-- Your card (free-for-all the first, team rounds your team's) shows your tally marks; the other team's its score.
 		local mine = state.mine ~= nil and (teamId == nil and it == pages[1] or teamId ~= nil and state.mine.teamId == teamId)
 		it.boxLabel.Visible, it.tallyLabel.Visible, it.tallyPaper.Visible = not mine, mine, mine
-		it.tallyAsk.Visible, it.tallyHit.Visible = mine and not live, mine and not live
+		it.tallyAsk.Visible, it.tallyHit.Visible = mine, mine
 		it.boxLabel.Text = teamId and "Team score" or "Your place"
 		it.boxValue.Text = mine and "" or teamId and tostring(math.floor(snap.teams[teamId] or 0)) or yourPlace and placeWord(yourPlace) or ""
 		it.boxRing.Visible = not mine and not teamId and yourPlace ~= nil
 		local held = player:GetAttribute("TallyMarks") or 0
-		local tally = mine and (not live and state.mine.tally or { marks = held, added = 0 }) or nil
+		local tally = mine and (state.mine.tally or { marks = held, added = 0 }) or nil
 		if not tally then it.tallySet(0, 1); return end
-		-- The marks this match paid with, then (results, once a match) the new ones filling in and the percent going up.
+		-- The marks this match paid with, then (once a match) the new ones filling in and the percent going up.
 		local before, after = tally.marks, math.min(TALLY_MAX, tally.marks + (tally.added or 0))
-		local key = not live and snap.matchId
+		local key = snap.matchId
 		if key and state.tallyShown == key then return end -- (drawn, or filling in, for this match already)
 		state.tallyShown = key or state.tallyShown
 		it.tallySet(key and before or after, FAINT)
@@ -436,43 +424,12 @@ function RoundEnd.start()
 		NameLine.draw(it.note, nil, 0)
 	end
 	local function layOut(name, count)
-		for k, spot in LAYOUT[name == "live" and PaperUI.isPhone() and "livePhone" or name] do
+		for k, spot in LAYOUT[name] do
 			local page = pages[k].page
 			page.Position, page.Fit.Scale, page.Rotation = UDim2.fromOffset(spot[1], spot[2]), spot[3], spot[4]
 		end
 		pages[2].page.Visible = count > 1
 		showMuteAll()
-	end
-	-- Tab's live standings (Alan 2026-11-06): every pilot, best first, from the same round news as the score strip, so
-	-- it keeps up by itself. A free-for-all fills page 1 then page 2; a team round has a page per team. No grades yet.
-	local function fillLive(snap)
-		local list = table.clone(snap.pilots)
-		table.sort(list, function(a, b)
-			if (a.contribution or 0) ~= (b.contribution or 0) then return (a.contribution or 0) > (b.contribution or 0) end
-			return a.displayName < b.displayName
-		end)
-		state.mine = nil
-		showJar(nil) -- (not on Tab's live standings)
-		for _, p in list do if p.displayName == player.DisplayName or p.displayName == player.Name then state.mine = p end end
-		local function place(p)
-			local at = 1
-			for _, other in list do if (other.contribution or 0) > (p.contribution or 0) then at += 1 end end
-			return at
-		end
-		local teamRound = snap.mode ~= "FFA" and snap.teams ~= nil
-		layOut("live", (teamRound or #list > ROWS) and 2 or 1)
-		offer.Visible = false
-		for k, it in pages do
-			local teamId = teamRound and "team:" .. k or nil
-			note(it, "", false)
-			it.pocket.Visible, it.earned.Text = false, ""
-			heading(it, snap, teamId, true, state.mine and place(state.mine))
-			local shown = {}
-			for i, p in list do
-				if teamId and p.teamId == teamId or not teamId and (i - 1) // ROWS + 1 == k then table.insert(shown, p) end
-			end
-			fillRows(it, shown, function(p) return place(p) end)
-		end
 	end
 	local function fillResults(snap)
 		local result = snap.result or {}
@@ -510,7 +467,7 @@ function RoundEnd.start()
 			-- Free-for-all: your card is page 1 (page 2 is hidden; the 2x note and level bar hid with it, Alan 2026-11-12).
 			local mine = state.mine ~= nil and (teamRound and state.mine.teamId == teamId or not teamRound and k == 1)
 			if mine then state.minePage = k end
-			heading(it, snap, teamId, false, state.mine and state.mine.place)
+			heading(it, snap, teamId, state.mine and state.mine.place)
 			it.pocket.Visible = mine
 			-- "(2x)" when 2x Paper paid part of it (Alan 2026-11-12 couldn't tell whether his 2x had worked)
 			local doubled = mine and (state.mine.doublePaper or 0) > (state.mine.missedPaper or state.mine.doublePaper or 0)
@@ -571,7 +528,7 @@ function RoundEnd.start()
 		-- seconds since the card came up; Studio's workspace DevCardTime holds it still (frame-by-frame videos)
 		local since = RunService:IsStudio() and workspace:GetAttribute("DevCardTime") or os.clock() - state.cardAt
 		local mine = state.mine
-		local ready = state.phase == "RESULTS" and cover.Visible and mine ~= nil and state.profileXP ~= nil and not state.live
+		local ready = state.phase == "RESULTS" and cover.Visible and mine ~= nil and state.profileXP ~= nil
 		local shown = ready and card.Visible
 		if offer.Visible and worth.Visible then
 			local left = math.max(0, math.ceil(offerEnds - os.clock()))
@@ -639,7 +596,7 @@ function RoundEnd.start()
 	-- The first game's tally help, once per account (saved like a Match Tip; the dev "tips again" button shows it again).
 	local function wantsHelp()
 		local known = Root:GetAttribute("DevTipsAgain") and {} or state.lessons
-		return not state.helpSeen and not state.live and state.mine ~= nil and known ~= nil and known.tipTally ~= true
+		return not state.helpSeen and state.mine ~= nil and known ~= nil and known.tipTally ~= true
 	end
 	Root:GetAttributeChangedSignal("DevTipsAgain"):Connect(function() state.helpSeen = nil end)
 
@@ -690,7 +647,6 @@ function RoundEnd.start()
 			if snap.phase == "ACTIVE" then -- (the jar line's start; this match hasn't finished a mission yet)
 				state.jarStart, state.missionDone, slip.Visible = player:GetAttribute("PaperJar") or 0, false, false
 			end
-			Root:SetAttribute("StandingsOpen", nil) -- each round starts with it closed
 			Cutscene.stop()
 			if state.stopSound then state.stopSound(); state.stopSound = nil end
 			Root:SetAttribute("WinnersMoment", snap.phase == "RESULTS" and inMatch or nil) -- the match music fades out for it (Audio)
@@ -707,14 +663,6 @@ function RoundEnd.start()
 					if state.snap then update(state.snap) end
 				end, snap.matchId) -- (the match's id: the dice for the bots' emotes, the same on every screen)
 			end
-		end
-		state.live = inMatch and snap.phase == "ACTIVE" and snap.pilots ~= nil and Root:GetAttribute("StandingsOpen") == true
-			and not Root:GetAttribute("TutorialOpen")
-		if state.live then
-			fillLive(snap)
-			show(card)
-			cover.Visible = true
-			return
 		end
 		if not inMatch or snap.phase == "ACTIVE" or snap.phase == "READY" or snap.phase == "ENDING" then
 			cover.Visible = false
@@ -764,7 +712,6 @@ function RoundEnd.start()
 	player:GetAttributeChangedSignal("Vote"):Connect(function() if state.snap then update(state.snap) end end)
 	player:GetAttributeChangedSignal("MatchDoubled"):Connect(function() if state.snap then update(state.snap) end end)
 	player:GetAttributeChangedSignal("PaperJar"):Connect(function() if state.snap and state.snap.phase == "RESULTS" then update(state.snap) end end)
-	Root:GetAttributeChangedSignal("StandingsOpen"):Connect(function() if state.snap then update(state.snap) end end)
 	Input.InputBegan:Connect(function(input, processed)
 		local index = KEYS[input.KeyCode]
 		if index and not processed and state.phase == "VOTE" and not Input:GetFocusedTextBox() then

@@ -28,6 +28,6 @@
 ## What was done about it (2026-12-16, after the notes)
 - 1 is built and seen in Studio: Most Wanted is paid at once, and both kinds land in the counting note ([how](../systems/modes-and-scoring.md)).
 - 8 is built: Dev > Marks and bonuses > **Lose a challenge: it gloats** / **good game**. Not tried by Alan yet.
-- 2, 3 and 4: [the look is picked](../decisions/2026-12-16-scoreboard-of-its-own.md), building is next. 6 has not been looked into.
+- 2, 3 and 4: [the look is picked](../decisions/2026-12-16-scoreboard-of-its-own.md), built the same day and checked in Studio (PC and phone size), not tried by Alan yet. 6 has not been looked into.
 
 Back to [playtests](README.md)

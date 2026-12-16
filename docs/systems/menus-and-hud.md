@@ -81,7 +81,6 @@ to read). Checked in Studio Play on the main menu and the Hangar binder's Gear p
 (Alan's phone 2026-11-11: in the touch buttons, a Global-layered screen, the crayon fill covered FIRE's words). Not
 styled: the labels made directly (score pop-ups, dev buttons) and words that add their own outline. The BRAKE /
 SPEED MATCH tag under the view is crayon words since 2026-11-11 (it was white words; Alan didn't want paper behind it).
-Tab's live standings are built (2026-11-06); the live columns are not confirmed in play yet.
 
 Menu-only screens (loading, main menu, settings, hangar, shop, wait, Training, round end) draw their boards and
 pieces as 3D pictures inside little ViewportFrames (`first/BoardPlate`, `first/MenuArt`): same place, clicks and
@@ -167,8 +166,7 @@ quarter A, top half B, the rest C, from the place shown; team rounds by points a
 your place circled (team rounds: the team's score), a teacher's note about the round, your pocket money and level bar.
 The card picture is paper, printing and lines only (`tools/art/report_card.py`); every word is game text. Every cell
 shrinks its words to fit its own column (long names). Team rounds: a card per team side by side (Red left, Blue
-right, spaced so they don't touch); the winners' card has the gold star by its note. Tab's live standings use the same
-card ("so far", no grades or note). After a match: one big green button taped under your own card, up with the card: [Double this match](../decisions/2026-11-12-double-this-match.md) (built 2026-11-12, replaces the 2x Paper button). It reads "Double this match! Ns left" over "+P Paper  +X XP (R$ price)", with a blue "Worth N R$!" sticker propped on its corner that pops in with a bounce as the card comes up and then gently pulses. Pressing it asks the server (`doubleMatch`), which locks the amounts; it says "One moment..." until it pays, then "Doubled! Thanks!" (the server sets `MatchDoubled` to the match). Only at 75+ Paper, while the card is up, once a match, and fewer than 3 buys today (the calm rule P). Price and worth: `CommerceRules.matchDoublePrice`. Alan's first two playtests
+right, spaced so they don't touch); the winners' card has the gold star by its note. After a match: one big green button taped under your own card, up with the card: [Double this match](../decisions/2026-11-12-double-this-match.md) (built 2026-11-12, replaces the 2x Paper button). It reads "Double this match! Ns left" over "+P Paper  +X XP (R$ price)", with a blue "Worth N R$!" sticker propped on its corner that pops in with a bounce as the card comes up and then gently pulses. Pressing it asks the server (`doubleMatch`), which locks the amounts; it says "One moment..." until it pays, then "Doubled! Thanks!" (the server sets `MatchDoubled` to the match). Only at 75+ Paper, while the card is up, once a match, and fewer than 3 buys today (the calm rule P). Price and worth: `CommerceRules.matchDoublePrice`. Alan's first two playtests
 didn't show it: in a free-for-all "your page" was the hidden page 2, so the note (and the level bar) hid with it; fixed
 2026-11-12. Double this match: seen working in Alan's Play 2026-11-12. Seen in Studio Play at phone size 2026-11-11 (Alan: "looks good"); PC size not yet
 seen in Play (only the put-together preview). Match tips: the words fill the sticky note, as big as fits. Seen in Studio
@@ -244,11 +242,16 @@ shapes and paint are in, 3 s at most, then fades in. The load behind the menu th
 [performance](performance.md). Not looked at by Alan yet; the Hangar's big plane photo already swapped in whole and
 was not changed. On hold with the shop (Alan's go needed): "Get Paper" doing nothing, Emotes with a price and no Buy, the
 fold cam's "Buy now", all only while the shop is not selling. Not audited: the Range board, the Training board.
-**Live standings (Alan 2026-11-06; a [scoreboard of its own](../decisions/2026-12-16-scoreboard-of-its-own.md) replaces them, picked 2026-12-16, not built):** during a round, Tab (a tap on the score strip on a phone) opens and closes every
-pilot's Folds, Assists, Crashes and Pts on the Results pages, small at each side so the middle stays clear to fly. Each
-round starts with it closed. It reads the same round news as the score strip. On a phone (checked 2026-11-07, Device
-Simulator) the left page sits lower so Health, Lift and Boost stay in view, and names over 11 characters are cut short so
-they stay readable. Code: `RoundEnd.luau`.
+**Scoreboard ([his pick](../decisions/2026-12-16-scoreboard-of-its-own.md), built 2026-12-16; it replaced the standings on the report card):** during a round, Tab, the
+score strip or "Tap for standings" opens and closes it. One cream board, a torn strip per pilot (place, rank, name, Folds, Crashes, Points) in two columns of six, best first,
+yours yellow. A team round: red left, blue right, each with its score, places inside the team. Equal points: more folds, then more assists, then fewer crashes; the score strip's place goes by the same order (`ScoreRows`).
+- **While it is open** the mouse is free, steering and triggers are off, the plane flies on where it aimed and can be hit. Closing it gives the aim back. Only the score strip
+  stays over it; the rest of the flying screen steps away. A menu, a lesson or the end of the round puts it away, so the mouse is never left free.
+- **Click a pilot:** Challenge, Bounty and Mute open under their strip, and that column closes up to make room. A button that can't be used is grey and says why ("Asked", "It's on!",
+  "1 at a time", "Has one", "1 per match", "Need 100", "All muted"). A teammate has only Mute (without voice chat: "On your team"). Yourself: nothing.
+- **Tags,** one per pilot, the first that fits: WANTED, BOUNTY and its Paper, CHALLENGE, RIVAL, MUTED. Right of the name; under a long one, so the name stays big.
+- **Phone:** no title and no foot, so a strip is 48 points high and a button's finger area 94 x 45.
+- Seen in Studio 2026-12-16 with real clicks and taps, PC and iPhone 16 size, both kinds of round; three bot hits landed while it was open. Not on a real phone yet.
 
 Esc over the Hangar opens the clipboard menu on top of it, with the Hangar still showing underneath; Keep flying (or Esc
 when Roblox's own menu isn't open) goes back to the Hangar, not the room (Alan 2026-10-22). Esc always toggles Roblox's
@@ -305,12 +308,11 @@ the player attributes `DevFire1` and `DevFire2` are a finger on the phone's FIRE
 the tip before it ended. Launch rescue: a test wall and roof over the takeoff exit trapped the plane; 0.5 s stuck, it
 was put back on its path with no damage and the server note written.
 **Standings on phones (Alan 2026-12-14, built 2026-12-15, [decision](../decisions/2026-12-14-phone-gaps-order-standings-paper.md)):**
-a tap on the score strip opens the live standings (Tab on PC). A blue strip (the Menu button's paper, at its own shape: a hair narrower
+a tap on the score strip opens the scoreboard (Tab on PC). A blue strip (the Menu button's paper, at its own shape: a hair narrower
 and its painted pins squash) right under the score always says "Tap for
-standings" ("Tap to close" while they are open) and takes the tap too (real clicks on the paper and on the clock checked 2026-12-15; `FlightHUD`, `TapStandings`; touch screens, while
+standings" (gone while it is open) and takes the tap too (real clicks on the paper and on the clock checked 2026-12-15; `FlightHUD`, `TapStandings`; touch screens, while
 a round is on, not over the fold cam; the notes stack under it; letters about 15 points on a phone). A one-time match tip
-says it once (`tipStandings`). Seconds the standings stay open are counted as the screen "standings". Not changed: while
-open, the right-hand card covers BRAKE on a small phone.
+says it once (`tipStandings`). Seconds it stays open are counted as the screen "standings".
 **Phone auto-fire (Alan 2026-10-28, built 2026-10-29):** on a touch screen FIRE (weapon 1) shoots by itself while its
 ring is red or yellow (the shots land), on by default, with an Auto-fire switch in Settings (touch screens only;
 `settings.autoFire`, missing = on). The 2 weapon fires on the press and again as each shot is ready while held.
@@ -362,7 +364,7 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | File | What it does |
 |---|---|
 | `src/client/ClipGlint.luau` | The paperclip's warning glint (rules on the weapons page) |
-| `src/client/MenuController.luau` | Which screen shows; Esc; Tab opens the live standings |
+| `src/client/MenuController.luau` | Which screen shows; Esc; Tab opens the scoreboard |
 | `src/shared/TouchWords.luau` | Phone wording: "Click" becomes "Tap", "hold left click" "hold FIRE", key hints like [Space] go; TouchControls rewrites every text on screen with it on a touch screen, and puts the PC words back when the mouse takes over again (a touch laptop, Studio's Device Simulator; Settings' Shift plate stayed "BOOST" before, 2026-12-14) (tests: `tests/unit/TouchWords.spec.luau`, which also checks every lesson's text) |
 | `src/shared/AimHelp.luau` | Phone aim help numbers: how far a shot bends to the ring, how much the stick slows over an enemy, which plane the marker is on and the guide is hooked onto (tests: `tests/unit/AimHelp.spec.luau`) |
 | `src/client/MenuBoard.luau` | Bulletin-board main menu |
@@ -379,7 +381,10 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/client/MatchBoard.luau` | The charcoal boards of the [player interaction plan](../plan/PLAYER-INTERACTION-PLAN.md): torn charcoal paper on a sheet in the subject's colour, a tab on top. The fold cam's RIVAL and CHALLENGE scores and every `MatchNotices` board |
 | `src/client/MatchNotices.luau` | The bounty notice, the challenge's invitation, start and end, GLOAT and GOOD GAME, one at a time under the match strip. An unclaimed bounty's "came back" notice waits for the winners' scene and shows beside the report card (`CardUp`, set by RoundEnd). They go when the vote opens and wait for the "Next round" banner (`NextRoundUp`, set by RoundEnd). On a phone the boards are a quarter bigger and sit lower, clear of "Tap for standings" and the report card. All seen in Studio 2026-12-16, PC and phone size, names of 20 letters and GLOAT's point and laugh included |
 | `src/client/PaperNote.luau` | The counting Paper note by the match strip: a claimed bounty or Most Wanted flies in as a slip and it counts up to the save's own total (the first fold uses the same note). It waits up to 20 s for the fold cam or a menu to go |
-| `src/client/PilotCard.luau` | Tap a name on the report card or the standings: their rank, level and match, with Challenge, Bounty and (with voice chat on) Mute; the bounty's amount in steps of 100. The fold cam's two buttons use it too (bigger on a phone; a button goes once used, and none is offered after the round). Seen in Studio 2026-12-16, PC size; on a phone a name's row in the standings is only 14 points high, so it needs a real finger's test |
+| `src/client/Scoreboard.luau` | The match scoreboard: the two columns, the tags, the buttons under a picked pilot; PC and phone sizes in one table each |
+| `src/client/ScoreboardLayout.luau` | Where each scoreboard piece is on its picture (made by `.planning/scoreboard/build/pack.py`) |
+| `src/shared/ScoreRows.luau` | Who stands in which column, and what each button may do or why not (tests: `tests/unit/ScoreRows.spec.luau`) |
+| `src/client/PilotCard.luau` | Tap a name on the report card: their rank, level and match, with Challenge, Bounty and (with voice chat on) Mute; the bounty's amount in steps of 100. The scoreboard's and the fold cam's buttons use it too (bigger on a phone; a button goes once used, and none is offered after the round). Seen in Studio 2026-12-16 |
 | `src/client/VoiceOut.luau` | Plays the other players' microphones, all equally loud ([who hears whom](modes-and-scoring.md#voice)) |
 | `src/client/LevelBar.luau` | Your level, XP bar and next unlock: on the results card, the main menu board and the hangar |
 | `src/client/WinnersCutscene.luau` | Camera glides to the chalkboard-row desks (the two outside ones slide in next to the middle one on this screen only) for a close-up of each winner in turn (3rd, 2nd, 1st) as their local copy stands up, hops on the desk and starts a Roblox emote; then one steady group shot of all three, a little from above, with paper name plates and confetti (falling in from above the top edge of every shot, never seen starting: Alan 2026-10-29), fading on this screen only what would block them and what hangs from the ceiling in front; then it glides back as the results card comes up. Plays the hop animation in `rounds.winner_hop_animation` once uploaded. 1st plays `rounds.winner_plane_emote` (Meshy full-body clip, empty until uploaded) holding a copy of their own plane in the right hand, nose turning the way the hand moves |
