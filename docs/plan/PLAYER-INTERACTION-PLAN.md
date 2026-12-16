@@ -133,7 +133,7 @@ in crayon. (Only paper thrown by the seated kids: no fighting between avatars.)
 
 ### 6. Rivals and challenges
 - **Rival (Alan, 2026-12-16):** whoever has folded you the most this match, from 2 folds on. Someone else takes over only by folding you more times (3 when the
-  rival has 2). Each time one of you folds the other, the score shows: "You 1, Mia 2" (on the fold cam for the one who was folded).
+  rival has 2). When they fold you, the fold cam shows the score, "You 1 - 3 Mia", for as long as it is there (nowhere else: Alan, after his first look).
 - **Challenge (Alan's change to dares):** tap a name, invite them; a small message pops up on their screen. If they accept, you two
   are rivals on purpose: a count of who folded whom more, until the round ends. Bots accept, and sometimes invite.
 - **The winner of a challenge gets two buttons (Alan 2026-12-16): GLOAT or GOOD GAME;** the loser then sees the winner's avatar do it. He expects little use
@@ -151,7 +151,7 @@ A plane that is several shows the first of: wanted, bounty, challenge, rival. Lo
 ## Order
 Everything before the beta (Alan 2026-12-16). Claude's building order:
 1. **Scoring rules:** the ten bonuses, TEACHER'S PET, Most Wanted, who your rival is. **Built 2026-12-16, 993 tests pass, not yet played.**
-2. **What shows in flight:** the outlines and words, the room's notices, the score between rivals.
+2. **What shows in flight:** the outlines and words, the feed's news, the rival's score in the fold cam. **Built 2026-12-16, checked in Claude's Play.**
 3. **Voice** and mute. Needs a test with two accounts and mics.
 4. **New screens, pictures to Alan first:** the name card, the bounty notice, the challenge message, the audience's buttons, notes and doodles.
 5. **Bounties' Paper** (saving) and challenges, each with bots.

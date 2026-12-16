@@ -39,7 +39,8 @@
 - **Voice, "the simplest, best way":** free-for-all and the break are open to everyone, always. In team modes you hear your team, and an enemy only for
   5 s when one folds the other, like Call of Duty. The game asks once. Not by distance and not by first hit: too complicated with planes this fast.
 - **Tap a name:** a card with challenge, bounty, mute and see profile (the mini one until Update 1). Notes only come from a fold.
-- **Rival:** whoever has folded you the most this match, from 2 folds on; someone who folds you more takes over. The score between you shows at each fold.
+- **Rival:** whoever has folded you the most this match, from 2 folds on; someone who folds you more takes over. The score between you shows only in the fold cam,
+  for as long as it is there (after his first look the same night: not over the flight, and better looking).
 - **Four outline colours:** Most Wanted, bounty, rival (maybe purple) and challenge.
 - **The winners' circle audience** can clap (with the sound and little pictures) or throw paper balls.
 - **Everything goes in before the beta,** not split: "we need these things now, because it's about driving engagement." All of it works with bots, who stand in

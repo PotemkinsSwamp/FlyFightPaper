@@ -154,6 +154,46 @@ function FoldCam.start(getPlane)
 	local againPaper = PaperUI.image(box, "RefoldPaper", Assets.hangarShelf.statLabel, (BOX_W - AGAIN_W) / 2, AGAIN, AGAIN_W, AGAIN_W / PLATE)
 	againPaper.ScaleType = Enum.ScaleType.Stretch -- (sized to its own shape)
 	local again = on(againPaper, "Refold", "Tap to refold", AGAIN_W, AGAIN_W / PLATE, 44)
+	-- Folded by your rival (Alan 2026-12-16): the count between you, up top for as long as the fold cam shows: "You 1 - 3
+	-- Mia" on charcoal paper over purple, RIVAL on its top edge. Their number slams up to the new count.
+	local RIVAL, PURPLE, TALLY = 820, Color3.fromRGB(132, 60, 214), 0.4 -- its width, the rival's colour (FlightHUD MARKS), seconds to the slam
+	local rivalBoard = Instance.new("Frame")
+	rivalBoard.Name, rivalBoard.BackgroundTransparency, rivalBoard.AnchorPoint = "Rival", 1, Vector2.new(0.5, 0)
+	rivalBoard.Size, rivalBoard.Visible, rivalBoard.Parent = UDim2.fromOffset(RIVAL, RIVAL / PLATE), false, gui
+	local rivalPop = Instance.new("UIScale")
+	rivalPop.Parent = rivalBoard
+	local function sheet(key, x, y, w, turn, colour)
+		local paper = PaperUI.image(rivalBoard, key, Assets.hangarShelf.statLabel, x, y, w, w / PLATE, turn)
+		paper.ScaleType, paper.ImageColor3 = Enum.ScaleType.Stretch, colour -- (its own shape)
+		return paper
+	end
+	sheet("Under", -22, -6, RIVAL + 44, 1.2, PURPLE)
+	sheet("Paper", 0, 0, RIVAL, -0.8, BROWN)
+	on(sheet("Plate", RIVAL / 2 - 140, -44, 280, -3, PURPLE), "Words", "RIVAL", 280, 280 / PLATE, 58)
+	local function score(key, x, w, size, colour, align)
+		local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(rivalBoard, key, "", x, 46, w, 150, size)))
+		label.TextColor3, label.TextXAlignment = colour, align
+		return label
+	end
+	local MINE, THEIRS = Color3.fromRGB(125, 205, 255), Color3.fromRGB(214, 160, 255)
+	local you = score("You", 0, 75, 76, MINE, Enum.TextXAlignment.Right)
+	local myCount = score("Mine", 0, 100, 142, MINE, Enum.TextXAlignment.Center)
+	local dash = score("Dash", 0, 70, 90, WHITE, Enum.TextXAlignment.Center)
+	you.Text, dash.Text = "You", "-"
+	local theirCount = score("Theirs", 0, 100, 142, THEIRS, Enum.TextXAlignment.Center)
+	local theirPop = Instance.new("UIScale")
+	theirPop.Parent = theirCount
+	local rivalName = score("Name", 0, 390, 76, THEIRS, Enum.TextXAlignment.Left)
+	-- The row stays in the middle of the paper whatever the name's length; a long name gets all the room there is.
+	local function nameRival(text)
+		local room = math.clamp((utf8.len(text) or #text) * 21, 70, 390) -- (about 20 a letter, measured in Play)
+		local x = (RIVAL - 350 - room) / 2
+		for _, piece in { { you, 0 }, { myCount, 85 }, { dash, 180 }, { theirCount, 245 }, { rivalName, 350 } } do
+			piece[1].Position = UDim2.fromOffset(x + piece[2], 46)
+		end
+		rivalName.Size, rivalName.Text = UDim2.fromOffset(room, 150), text
+		NameLine.draw(rivalName, { text }, room) -- (shrinks what still doesn't fit)
+	end
 	-- One rarity card: a line saying what it is, the thing's name under it as big as fits (the binder's cards scale
 	-- their names the same way), its words ending above the Buy strip and centred in the room left (Alan 2026-12-04:
 	-- nothing ever covers the words; they shrink instead). `left`: room kept for a picture. Returns card and name.
@@ -541,6 +581,13 @@ function FoldCam.start(getPlane)
 			end
 			ownTag(false)
 			fill(shot.folder, shot.who, shot.weapon)
+			local me = Players.LocalPlayer
+			shot.rival = me:GetAttribute("RivalId") == shot.folder.Name and (me:GetAttribute("RivalThem") or 0) or nil
+			rivalBoard.Visible = shot.rival ~= nil
+			if shot.rival then
+				myCount.Text, theirCount.Text, theirPop.Scale = tostring(me:GetAttribute("RivalMe") or 0), tostring(math.max(shot.rival - 1, 0)), 1
+				nameRival(shot.who[1] or "")
+			end
 		end
 		local side, long = shot.side, shot.long
 		local ride = t - WAIT - shot.whip -- seconds since the camera arrived
@@ -591,6 +638,15 @@ function FoldCam.start(getPlane)
 		shot.shown = ride > BOX_AT
 		gui.Enabled = shot.shown and not Root:GetAttribute("OverlayOpen") -- (hidden under a menu: Find in Hangar's)
 		if selling and sticker then moment(ride, phone) end
+		if shot.rival then
+			rivalPop.Scale = pop.Scale * 0.68
+			rivalBoard.Position = UDim2.new(0.5, 0, 0, 146 * math.min(view.Y / 1080, view.X / 1400)) -- (under the match strip, over the plane)
+			local since = ride - BOX_AT - POP - TALLY
+			if since >= 0 then
+				if not shot.tallied then shot.tallied = true; theirCount.Text = tostring(shot.rival); Audio.play("chestKnock") end
+				theirPop.Scale = 1 + 0.9 * math.exp(-9 * since) * math.cos(12 * since)
+			end
+		end
 		local from = mine and mine:GetAttribute("RefoldAt")
 		local wait = Gameplay.combat.respawn_seconds
 		local left = if mine then (from and from - workspace:GetServerTimeNow() or wait) else wait - t

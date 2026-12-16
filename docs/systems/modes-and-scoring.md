@@ -94,7 +94,8 @@ Alan 2026-11-08: like other games), TDM at 60 team folds, Airspace at 240 team z
 server keeps who has folded you most (`RivalId`, `RivalThem`, `RivalMe` on the player). Numbers: `economy.points`. On
 the screen (`FlightHUD` `MARKS`): a wanted plane's outline is a red that beats slowly, your rival's is purple (teammates stay blue), with WANTED or RIVAL above the
 name, never through walls. The feed tells the room who is MOST WANTED and who took them down (`CombatEffects`); the folder's list adds "+100 PAPER, MOST WANTED";
-each fold between you and your rival shows "RIVAL, You 1 - 2 Mia" under the match strip (`ScorePopups`).
+the rival's score shows only in the [fold cam](tutorial.md) (Alan 2026-12-16): when your rival folds you, a charcoal board over purple paper, "You 1 - 3 Mia", up top for as long as the fold
+cam is there (`FoldCam`). Studio: Dev > **Marks and bonuses** marks a bot RIVAL or WANTED, marks you WANTED, has your rival fold you, and shows each bonus.
 
 **The fold list** (Alan 2026-12-08, `ScorePopups`): to the right of the aim point (in view, out of the line of sight),
 each fold slams in a short line ("+100 FOLD") with each of its bonuses on its own smaller line under it ("+50 COMBO",

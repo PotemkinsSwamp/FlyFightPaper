@@ -111,6 +111,8 @@ function DevTools.menu(initialCategory)
 			return kind == "off" and not player:GetAttribute("TestAccount") and "You're on your real account" or label
 		end, function() if not player:GetAttribute("InMatch") then round("devTest", kind) end end }
 	end
+	local BONUSES, bonus = { "rammed", "clutch", "turned_tables", "bodyguard", "beyond_bin", "class_dismissed", "walled_off", "final_bell",
+		"avenged", "clean_fold", "teachers_pet", "most_wanted" }, 0
 	local CATEGORIES = {
 		{ "Match", {
 			{ "Fold cam (a bot folds you)", function() round("devFoldMe") end, close = true },
@@ -129,6 +131,18 @@ function DevTools.menu(initialCategory)
 			-- The combo chain in the Hangar Range (which pays no points): its folds act out the chain on screen (ScorePopups).
 			{ function() return "Range combos: " .. (player:GetAttribute("DevRangeCombo") and "on" or "off") end,
 				function() player:SetAttribute("DevRangeCombo", not player:GetAttribute("DevRangeCombo") or nil) end, studio = true },
+		} },
+		{ "Marks and bonuses", {
+			-- The marks and bonuses without earning them (Alan 2026-12-16: "a pain ... to wait for a plane to shoot you down
+			-- that many times"). The marks are real: folding the wanted bot pays, the rival's count goes on from there.
+			{ "Rival folds you (fold cam)", function() round("devFoldMe", "rival") end, close = true, studio = true },
+			{ "Mark a bot: RIVAL", function() round("devMark", "rival") end, studio = true },
+			{ "Mark a bot: WANTED", function() round("devMark", "wanted") end, studio = true },
+			{ "Mark me: WANTED", function() round("devMark", "me") end, studio = true },
+			{ function() return "Show a bonus: " .. BONUSES[bonus % #BONUSES + 1]:gsub("_", " ") end, function()
+				bonus = bonus % #BONUSES + 1
+				require(script.Parent.ScorePopups).demo(BONUSES[bonus])
+			end, studio = true },
 		} },
 		{ "Bots", {
 			-- A small match to try things on one plane (Alan 2026-12-16): all, 1, 2, 3, 5, none, at once.

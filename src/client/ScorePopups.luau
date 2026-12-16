@@ -231,31 +231,6 @@ function ScorePopups.start()
 		end
 		popup(event)
 	end
-	-- You and your rival folded one another (Alan 2026-12-16): the count between you, "You 1 - 2 Mia". Over the fold cam too.
-	local function rivalScore(name)
-		local me = Players.LocalPlayer
-		local scale = ScreenFit.scale(ScreenFit.NOTE)
-		local holder = Instance.new("Frame")
-		holder.Name, holder.BackgroundTransparency, holder.AnchorPoint = "RivalScore", 1, Vector2.new(0.5, 0)
-		holder.Position, holder.Size = UDim2.new(0.5, 0, 0, 130 * scale), UDim2.fromOffset(900 * scale, 120 * scale)
-		local edges = {}
-		local words = { { "RIVAL", 40, 0 }, { string.format("You %d - %d %s", me:GetAttribute("RivalMe") or 0, me:GetAttribute("RivalThem") or 0, name), 50, 46 } }
-		for _, row in words do
-			local label, edge = marker(holder, row[2] * scale, Color3.new(1, 1, 1), 4 * scale)
-			edge.Color = Color3.fromRGB(150, 65, 235) -- the rival's purple (FlightHUD MARKS)
-			label.Position, label.Size = UDim2.fromOffset(0, row[3] * scale), UDim2.new(1, 0, 0, row[2] * 1.2 * scale)
-			label.Text, edges[label] = row[1], edge
-		end
-		holder.Parent = gui
-		pop(holder)
-		task.delay(2.5, function()
-			for label, edge in edges do
-				TweenService:Create(label, TweenInfo.new(0.4), { TextTransparency = 1 }):Play()
-				TweenService:Create(edge, TweenInfo.new(0.4), { Transparency = 1 }):Play()
-			end
-			task.delay(0.4, function() holder:Destroy() end)
-		end)
-	end
 	local myId = tostring(Players.LocalPlayer.UserId)
 	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
 		for _, event in events do
@@ -266,15 +241,17 @@ function ScorePopups.start()
 				local text = string.format("+%d PAPER, MOST WANTED", POINTS.most_wanted_paper)
 				if list then addRow(nil, nil, Color3.fromRGB(110, 225, 120), true, text) else popup({ text = text }) end
 			end
-			-- (the new count is on the player before this event is sent)
-			local rival = Players.LocalPlayer:GetAttribute("RivalId")
-			if rival and event.killerId == myId and event.victimId == rival then rivalScore(event.victim)
-			elseif rival and event.victimId == myId and event.killerId == rival then rivalScore(event.killer) end
 		end
 	end)
 	-- Studio only, Dev > Match > "Range combos" (Alan 2026-12-08): the Range pays no points, so there its folds act out
 	-- what the server would pay (MatchService: fold, combo, streak; the streak counts Range folds since it was turned on).
 	if not RunService:IsStudio() then return end
+	-- Dev > Match > "Show a bonus": a fold with that bonus, on the screen only.
+	function ScorePopups.demo(kind)
+		show({ reason = "fold", points = POINTS.fold, combo = 1 })
+		if kind == "most_wanted" then addRow(nil, nil, Color3.fromRGB(110, 225, 120), true, string.format("+%d PAPER, MOST WANTED", POINTS.most_wanted_paper))
+		else show({ reason = kind, points = POINTS[kind] }) end
+	end
 	local chain, streak, last = 0, 0, -math.huge
 	Players.LocalPlayer:GetAttributeChangedSignal("DevRangeCombo"):Connect(function() streak = 0 end)
 	Root.CombatEvents.OnClientEvent:Connect(function(events)

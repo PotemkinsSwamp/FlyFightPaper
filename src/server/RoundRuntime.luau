@@ -89,6 +89,8 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     if other.kind=="bot" and not other.foeOf then self.flight:remove(other,"vacancy");self.bots.brains[other.id]=nil end
    end
    self.bots:fill()
+  elseif action=="devMark" and Run:IsStudio() and player:GetAttribute("Dev")==true then
+   self:devMark(player,value)
   elseif action=="devBots" and Run:IsStudio() and player:GetAttribute("Dev")==true then
    -- Studio: bots in the match (BotService:fill): all, 1, 2, 3, 5, none, then all again; at once, and in every match after.
    local next={[-1]=1,[1]=2,[2]=3,[3]=5,[5]=0}
@@ -137,6 +139,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
      end
     end
     if not bot then return end
+    if value=="rival" and Run:IsStudio() then self:devMark(player,"rival",bot) end -- "Rival folds you": the one about to
     local weapon;for _,mount in bot.loadout.weapon_mounts or {} do weapon=weapon or mount or nil end
     if value=="paid" then -- "Fold cam, paid gun": the lowest-level paid gun you don't have names the fold (bots rarely carry one)
      local owns=(self.profiles:view(player) or {}).ownership or {};local best
@@ -413,6 +416,33 @@ function Runtime:rivalAttributes(player,key)
  player:SetAttribute("RivalId",other and other.actorId)
  player:SetAttribute("RivalThem",other and theirFolds)
  player:SetAttribute("RivalMe",other and myFolds)
+end
+-- Studio only, the dev menu's marks (Alan 2026-12-16): the nearest flying enemy bot that isn't marked yet (or `bot`)
+-- becomes your rival or wanted, or you become wanted ("me"), in the round's own books.
+function Runtime:devMark(player,kind,bot)
+ local r=self.engine.phase=="ACTIVE" and self.engine.round
+ local me=self.flight.pilots[player]
+ local mine=r and me and r.participants[me.id];if not mine then return end
+ if not bot then
+  local best
+  for _,other in pairs(self.flight.pilots) do
+   if other.kind=="bot" and r.participants[other.id] and other.model:GetAttribute("State")=="FLYING" and self.combat:enemy(other,me)
+    and not other.model:GetAttribute("Wanted") and mine.rivalKey~=other.id then
+    local far=(other.body.Position-me.body.Position).Magnitude
+    if not best or far<best then bot,best=other,far end
+   end
+  end
+ end
+ if kind=="rival" and bot then
+  local most=Economy.points.rival_from
+  for _,folds in pairs(mine.foldsByEnemy) do most=math.max(most,folds+1) end
+  if mine.rivalKey~=bot.id then mine.foldsByEnemy[bot.id]=most end
+  mine.rivalKey=bot.id
+ elseif kind=="wanted" or kind=="me" then
+  local row=kind=="me" and mine or bot and r.participants[bot.id]
+  if row then row.streak,row.wanted=math.max(row.streak,Economy.points.most_wanted_streak),true end
+ end
+ self:scoringAttributes()
 end
 function Runtime:scoringAttributes()
  for _,pilot in pairs(self.flight.byId or {}) do
