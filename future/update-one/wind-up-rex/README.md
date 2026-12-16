@@ -10,10 +10,10 @@ The plan's 110-unit corridor is empty for the turning key. The bearing in the hu
 
 ## Rebuild
 
-Keep this in the Update 1 worktree. Set NODE_PATH to the [Playmat](../playmat/README.md) tools. In this folder run these commands with Python, NumPy, OpenCV and Shapely 2.1 installed.
+Keep this in the Update 1 worktree. Set NODE_PATH to the [Playmat](../playmat/README.md) tools. Use Python with NumPy, OpenCV, SciPy, Shapely 2.1, xatlas and embreex. Start in this folder.
 
-1. `node tin.cjs` draws the enamel, metal, roughness and relief maps.
-2. `python -B review.py` draws six separate groups. Review them beside the concept, then `python -B review.py --whole` writes the assembled views and calls model.py for the three local MeshParts and fit.json. It checks winding, closed edges, section dimensions, contact, overhead coverage and crank clearance. Review files go to the sibling Vault/RexCheck.
+1. Run `python -B review.py` for the six groups. The model.py builder calls finish.py to give each solid its own texture area and trace 64 rays per sample. It calls tin.cjs to paint the enamel and brass, darken recesses, pick out folded metal and give seams and rivets their own relief. The art includes painted reflections as well as live material highlights.
+2. Review each group beside the concept. Run `python -B review.py --whole` to draw the assembled views and check winding, closed edges, section dimensions, contact, overhead coverage and crank clearance. Review files go to the sibling Vault/RexCheck.
 3. `node tin.cjs --cards` draws both reward images with the assembled hero view. `blender --background --factory-startup --python blender.py` writes the editable master in Vault/RexCheck with pivot origins and numbered groups.
 4. Run `./cache.ps1` while Studio is open. Run again after a Studio update. flight_rex.py adds the offline shape, Motion.luau and reward hooks during the existing combined build. Studio shares one surface across the meshes. If editable image memory is unavailable, the ordinary colour print stays on the model.
 

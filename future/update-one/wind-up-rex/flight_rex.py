@@ -1,13 +1,24 @@
 """Local-only model and trial rewards. Never edits the published place or grants a purchase."""
+import hashlib
 import json
+
+
+# Roblox caches local meshes and images independently. A new UV layout must
+# never use an earlier texture, including when Play restarts inside Studio.
+def material_dir(art):
+    key=hashlib.sha256()
+    for filename in ('Body.mesh','Jaw.mesh','Key.mesh','Tin.png','Metal.png','Gloss.png','Relief.png'):
+        key.update((art/filename).read_bytes())
+    return "Tin-"+key.hexdigest()[:12]
 
 
 def install(here,module,patch):
     art=here/'wind-up-rex'
     for file in ['Body.mesh','Jaw.mesh','Key.mesh','Tin.png','Metal.png','Gloss.png','Relief.png','Icon.png','Card.png']:
         assert (art/file).stat().st_size>3000
+    folder=material_dir(art)
     def edit(name,old,new):
-        patch(module(name),old,new)
+        patch(module(name),old,new.replace("WindUpRex/Enamel/","WindUpRex/"+folder+"/"))
     def after(name,old,add):
         edit(name,old,old+'\n'+add)
     after('LooksRules','byID[rush.id]=rush','''    local rex={id="toybox_wind_up_rex",name="Wind-Up Rex",kind="skin",tier="mythical",passStage=50,sold=false}
@@ -15,7 +26,7 @@ def install(here,module,patch):
     table.insert(raw.skins,{id=rex.id,name=rex.name,tier=rex.tier})
     byID[rex.id]=rex''')
     after('ChestOpening','function Opening.print(id)','''    if id=="toybox_wind_up_rex" then
-        return "rbxasset://textures/firstfold_vault_paper/WindUpRex/Card.png",Vector2.new(512,256),Vector2.zero
+        return "rbxasset://textures/firstfold_vault_paper/WindUpRex/Stamped/Card.png",Vector2.new(512,256),Vector2.zero
     end''')
     # This preview only dresses the existing plane. Keep collision and flight server-side unchanged.
     spec=json.loads((art/'fit.json').read_text('utf8'))

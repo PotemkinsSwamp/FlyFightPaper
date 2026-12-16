@@ -180,6 +180,8 @@ mistake would be easy to make twice.
   Run it with `REQUESTS_CA_BUNDLE` pointing at certifi's bundle plus Norton's `wscert.pem` (see Norton above).
 
 ## Making 3D models
+
+- **Keep local meshes and textures together** (2026-12-16, Wind-Up Rex). Studio reused a cached colour sheet after loading a mesh with new UVs at the same path. Cache the entire set under one key computed from the mesh and material bytes. Rebuild the offline place with that same key. Verify the paint on the plane in Play, since a successful surface load alone can still show the wrong artwork.
 - **A one-angle concept picture is a close wide-angle shot: fit a real camera before reading any size** (2026-12-10,
   Noob Blade). Read as a flat (orthographic) view, the picture gave a blade a third too long and wings twice too deep,
   and the first two builds were wrong everywhere. What worked: fit a perspective camera to something in the picture

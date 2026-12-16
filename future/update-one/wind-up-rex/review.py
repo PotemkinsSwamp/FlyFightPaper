@@ -1,9 +1,9 @@
 """Orthographic projections of the actual triangles, with UVs and occlusion.
-Run from wind-up-rex after generating Tin.png. Review six modules, then assemble.
+Run from wind-up-rex with the Node art dependencies available. This rebuilds Tin.png.
 """
 from model import *
 import cv2
-tex=cv2.imread(str(here/'Tin.png'))[:,:,::-1].astype(float)
+tex=None
 def render(name,ang,elev,w,h,zoom=None,pose=(0,0)):
     a,b=np.deg2rad([ang,elev])
     right=np.array([np.cos(a),-np.sin(a),0])
@@ -82,11 +82,19 @@ def validate():
     assert overlap>=.90
 
 if __name__=='__main__':
-    for i in range(1,7):
-        build(i)
+    build(0)
+    tex=cv2.imread(str(here/'Tin.png'))[:,:,::-1].astype(float)
+    complete=objects[:]
+    start=0
+    for i,g in enumerate(groups,1):
+        objects.clear()
+        g()
+        end=start+len(objects)
+        objects[:]=complete[start:end]
         render('module'+str(i),48,31,520,330)
+        start=end
+    objects[:]=complete
     if '--whole' in sys.argv:
-        build(0)
         validate()
         render('hero',48,31,1160,828)
         render('top',-90,90,560,600)

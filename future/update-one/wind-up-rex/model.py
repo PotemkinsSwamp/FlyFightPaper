@@ -284,6 +284,8 @@ def build(only):
         assert sum(len(t) for n,v,t,u in objects)<=6000
         for p in sheet['pieces']:
             if p['kind']!='paint': assert sum(n==p['id'] for n,v,t,u in objects)==p['count']
+        from finish import coat
+        coat(objects,here,out)
         spec={k.lower():export(k,[o for o in objects if part(o[0])==k]) for k in ('Body','Jaw','Key')}
         (here/'fit.json').write_text(json.dumps(spec,indent=2)+'\n')
         (out/'parts.json').write_text(json.dumps([[n,part(n),v.tolist(),t.tolist(),u.tolist()] for n,v,t,u in objects]))
