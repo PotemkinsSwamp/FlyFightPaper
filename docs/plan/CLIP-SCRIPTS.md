@@ -18,7 +18,7 @@ Outnumbered, 0.32 s in Street Race).
 |---|---|---|
 | Outnumbered | [Closing in](https://mikaelhellman.com/tracks/closing-in/), Mikael Hellman | Picked, measured (150 beats a minute), script timed to it |
 | Street Race | [Yeah](https://www.silvermansound.com/free-music/yeah), Shane Ivers | Picked, measured (185 beats a minute), script timed to it |
-| Reversal | [Mint Condition](https://www.free-stock-music.com/alexander-nakarada-mint-condition.html), Alexander Nakarada, or [Smash It](https://www.silvermansound.com/free-music/smash-it), Shane Ivers | **Open.** Its times below are still the old song's: provisional |
+| Reversal | [Smash It](https://www.silvermansound.com/free-music/smash-it), Shane Ivers | Alan's pick for its slow-down, climb and drop; measured (175 beats a minute), shortened in two matching places |
 | The Long Shot | [Cheese Greater](https://www.silvermansound.com/free-music/cheese-greater) or [Action and Adventure](https://www.silvermansound.com/free-music/action-and-adventure), both Shane Ivers | **Open.** Its times below are still the old song's: provisional |
 
 All are CC BY 4.0 by their own pages: free, commercial use allowed, credit line needed wherever the clip is posted.
@@ -372,15 +372,14 @@ The puff's scraps are still falling in front of it for half a second. Hold while
 
 # 3. REVERSAL (15 seconds, replaces the old "Reversal")
 
-*Times are provisional: no song picked yet.*
-
-**Where it stands (2026-12-16):** Alan's pick for the next clip. The room was checked: **no desk has a lamp, and the only
-globe stands on the bookshelf at the far wall.** Waiting for his yes on these swaps, and for his song:
-- **The loop (R3, R4)** goes over the giant cup of pencils on a desk, not a lamp. The Pirate shoots out from under that desk.
-- **The turn (R5)** is round the pencil cup further down the row, after a run low over the desktops and their paper runways;
-  not round a globe.
-- What is there as written: six desks in a row on thick legs, about 80 studs of air under each (a plane is about 15 wide),
-  chair legs, a backpack on the floor, the seated kids. Not flown yet.
+**Where it stands (2026-12-16):** the rough tall version (20 s) is with Alan. The beats below are the old script; the clip differs:
+- **No desk has a lamp or a globe** (the only globe is on a bookshelf), so the loop goes over the giant cup of pencils on a desk
+  and the chase back goes round the next cup down the row.
+- **The song's shape leads:** loud for the chase under two desks (0 to 4.1 s); it drops away as the Ninja pulls up and goes over
+  backwards (to 9.6 s); it climbs, one kick a beat, as the Ninja hunts the Pirate along the desktops; tack, tack, tack on the last
+  beats; **the drop is the kill** (15.1 s), a puff of the Pirate's own brown, gold and cream paper that the Ninja flies through.
+- The ending: the kid's fist goes up as the Ninja passes, the picture becomes a photo (16.5 s), and it rips as the song falls quiet (17.8 s).
+- Files: `reversal_desk.py`, `desk_kit.luau` and `reversal_edit.py` in the footage folder.
 
 **In one sentence:** chased under a giant kid's desk, a Ninja loops over the desk lamp and comes down on the
 hunter's tail.

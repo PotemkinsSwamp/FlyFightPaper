@@ -1,13 +1,13 @@
 # Latest FlyFightPaper handoffs
 
-[Current marketing handoff](handoff-2026-12-16-0312-marketing-lane-street-race-rough-approved-final-next.md)
+[Current marketing handoff](handoff-2026-12-16-0440-marketing-lane-reversal-rough-sent.md)
 
-★ START HERE (marketing): Alan approved the rough tall Street Race (16.5 s): "Yes, finish it". Next: the kill as a round puff, weapon sounds, the real ending card, landscape; done when he calls both final; then another clip, his pick. When the footage project is done, with his yes right before it, erase `_DELETE` in the footage folder (33 GB). Holds: main-place saves, uploads, posting, money, downloads beyond a few public reference clips.
+★ START HERE (marketing): Street Race is final. Alan has the rough tall Reversal (20 s, "Smash It"). Next: his verdict, then his changes and landscape; done when he calls both final. Holds: main-place saves, uploads, posting, money, other downloads, erasing `_DELETE`.
 
 ★ START HERE (Steam): [every map feature is tried, the newest Update 1 is in, next it becomes the ordinary game](handoff-2026-12-16-0319-steam-lane-maps-tried-update-one-ordinary-next.md). Next: the stored light, then Update 1 as the ordinary Steam build, old builds deleted. Holds: money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sound files, new features, a window on his screen.
 Previous (Steam): [the fog is real, whole rounds pass on all three maps](handoff-2026-12-16-0200-steam-lane-real-fog-in-hitches-next.md)
 
-Previous (marketing): [Outnumbered is finished, tall and landscape](handoff-2026-12-16-0220-marketing-lane-outnumbered-final-street-race-next.md)
+Previous (marketing): [Street Race's rough is approved, the final is next](handoff-2026-12-16-0312-marketing-lane-street-race-rough-approved-final-next.md)
 
 ★ START HERE for [matching 3D prints](handoff-2026-12-09-2044-matching-prints.md). Temporary comparison open in Play for Alan. No new place save by Codex.
 
