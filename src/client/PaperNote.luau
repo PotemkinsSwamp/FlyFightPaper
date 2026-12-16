@@ -43,9 +43,17 @@ function PaperNote.tab(gui, total)
 	local round = gui.Parent:FindFirstChild("FlightHUD") and gui.Parent.FlightHUD:FindFirstChild("Round", true)
 	local w = 330 * s
 	local x = round and round.AbsoluteSize.X > 0 and round.AbsolutePosition.X - 12 * s - w / 2 or gui.AbsoluteSize.X * 0.5 - 470 * s
-	local y = round and round.AbsoluteSize.Y > 0 and round.AbsolutePosition.Y + round.AbsoluteSize.Y / 2 or 40 * s
+	local y = round and round.AbsoluteSize.Y > 0 and round.AbsolutePosition.Y - gui.AbsolutePosition.Y + round.AbsoluteSize.Y / 2 or 40 * s
+	-- No room for it between the Menu button and the strip (a phone, a small window): under the Menu button instead.
+	local menu = gui.Parent:FindFirstChild("GameMenu")
+	menu = menu and menu:FindFirstChild("OpenMenu", true)
+	if menu and menu.AbsolutePosition.X + menu.AbsoluteSize.X + ScreenFit.GAP > x - w / 2 then
+		local h = w * 134 / 984
+		local left, top = ScreenFit.topLeft(gui, Vector2.new(w, h))
+		x, y = left + w / 2, top + h / 2
+	end
 	local tab = paper(gui, UIArt.ingame.tapeLabel, 984 / 134, w, "Paper  " .. PaperUI.commas(total), 36 * s)
-	tab.Rotation, tab.Position = -2, UDim2.fromOffset(x, y - 90 * s)
+	tab.Rotation, tab.Position = -2, UDim2.fromOffset(x, -40 * s)
 	local grow = Instance.new("UIScale")
 	grow.Parent = tab
 	task.delay(0.15, function() tween(tab, 0.25, { Position = UDim2.fromOffset(x, y) }) end)
@@ -92,7 +100,7 @@ function PaperNote.count(note, from, to)
 end
 
 function PaperNote.away(note)
-	tween(note.tab, 0.3, { Position = UDim2.fromOffset(note.x, note.y - 90 * note.s) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In).Completed:Wait()
+	tween(note.tab, 0.3, { Position = UDim2.fromOffset(note.x, -40 * note.s) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In).Completed:Wait()
 	note.gui:Destroy()
 end
 
