@@ -137,10 +137,9 @@ Finish your first match to open a free chest. Bring friends: you earn 10% more P
   first update as an event about a week ahead.
 - The "Trending Events" chart needs 1,000 people signed up. Not a goal for the beta.
 
-### Maturity questionnaire (yours, in Creator Hub)
-Roblox will not show a game without it. I can hand you an answer sheet from the game's facts so it takes minutes:
-cartoon planes that crumple, no blood, no characters hurt, often and from far away, bought with Robux: yes
-(including chests with random prizes, which the form asks about).
+### Content rating questionnaire (yours, in Creator Hub)
+Written out, question by question: [content rating answers](CONTENT-RATING-ANSWERS.md). One question is enough to open the beta
+to 16 and over; the whole form is needed for younger players.
 
 ## Two things from Roblox's rules you should know now
 ### 1. A new game opens to age-checked players of 16 and over only
@@ -148,11 +147,12 @@ This is newer than our research and changes the launch. To reach players under 1
 ([Roblox Kids and Select](https://create.roblox.com/docs/production/publishing/kids-and-select)):
 - the owner's account verified with a government ID, and 2-step verification switched on;
 - the full questionnaire, with a rating of Minimal, Mild or Moderate;
-- either a Roblox Plus or Premium subscription held for 2 months in a row, **or** a one-time fee of 1,000 Robux
-  (given back after 60 days with 25 engaged players and no moderation);
+- either a Roblox Plus or Premium subscription, active and at least 2 months old, **or** a one-time fee (it was 1,000 Robux;
+  given back after 90 days unless the game is removed for breaking rules; page read again 2026-12-15). If the subscription
+  ends later, the game stays open to all ages;
 - **and an evaluation: 100 different "highly engaged" players of 16 and over within 60 days.** Highly engaged means
   an older account that has spent time in our game and has bought something, anywhere on Roblox, in the last 60
-  days. Progress shows in Creator Hub under the game's Audience page.
+  days. Progress shows in Creator Hub > the game > Publish Settings > Manage Audience.
 - Or skip the wait with an "expedited review": **50,000 Robux**, given back on request after 90 days in good standing.
 
 What it means: most of our players are under 16, and at first they will not be able to find the beta at all. The
@@ -182,8 +182,9 @@ five pictures means one refusal does not leave the page bare. The description sa
 
 ## What I need from you
 1. Nothing on the pictures: the icon and all five are approved. The final ones come from the real game.
-2. Whether your account is ID-verified with 2-step on, and whether it has Plus or Premium and since when. One way to
-   open the game to under-16s needs two months of it, so it is the only item here that takes calendar time.
+2. Your account: ID-verified, 2-step on and subscribed ("yes im good on all that", 2026-12-15). Only the date the subscription
+   started is missing: it must be 2 months old before players under 16 can get in.
+3. Fill in the [rating questionnaire](CONTENT-RATING-ANSWERS.md) when the beta's game page is set up.
 
 ## Related
 [Beta roadmap](BETA-ROADMAP.md) · [Release backlog](RELEASE-BACKLOG.md) · [Charts research plan](CHARTS-RESEARCH-PLAN.md) ·

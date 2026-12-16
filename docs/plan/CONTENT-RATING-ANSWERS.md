@@ -1,0 +1,94 @@
+# Content rating answers (Roblox's questionnaire)
+
+For Alan to fill in himself, beside the form. Written 2026-12-15 from Roblox's own
+[rating guide](https://create.roblox.com/docs/production/promotion/content-ratings) (updated that day) and from what is in the
+game's code. Every answer is about the most extreme thing **we** made that a player can meet; players' own avatars don't count.
+
+## Two ways to do it
+- **Enough to open the beta: one question.** The form starts with age-restricted content (strong violence, a lot of realistic
+  blood, romance, gambling scenes, alcohol, strong language). Answer **No**. The game is then rated "Content May Vary" and
+  opens to age-checked players of 16 and over.
+- **My pick: the whole form in one sitting.** It is needed before players under 16 can ever get in, and a real rating looks
+  better on the page. Roblox says 15 minutes to an hour; with this sheet it should be the short end.
+
+I expect **Mild** ("repeated mild violence"). That is open to all ages once the [other steps](STORE-PAGE-PLAN.md#1-a-new-game-opens-to-age-checked-players-of-16-and-over-only)
+are done. It is my reading; the form decides.
+
+## Where it is
+[Creator dashboard](https://create.roblox.com/dashboard/creations) > the game > Publish settings > **Content ratings** > Get a rating.
+The game needs its name, description and genre (Shooter, Deathmatch Shooter) filled in first, under Publish settings > Game details.
+
+## The answers
+### App type and violence
+| Question | Answer | Why |
+|---|---|---|
+| What kind of app | **Game** | |
+| Is there violence | **Yes** | Planes shoot each other down |
+| Against whom | **Non-humans only** | Paper planes with nobody inside. The players at the desks can't be hit or hurt. *Judgement call:* the Sneaky Toss emote throws a paper ball past the winner and misses; I read that as a joke, not violence |
+| Where | **Fantastical world** | Tiny paper planes at war over a toy town; nothing real works like that. *Judgement call:* Roblox lists schools under "realistic", but that is about copying a real place and real weapons |
+| Style | **Animated** | Cartoon 3D |
+| How do they react | **Unrealistic** | They tear into paper or crumple into a ball. "Falling apart before respawning" is Roblox's own example |
+| How is it shown | **Often and far away** + **Rarely and close up** | What Roblox tells games with its normal view from behind to pick. Our camera sits farther back than that |
+| How do players know | **Direct violence** + **References to violence** | They are hit on screen, and messages say things like "stapled to the homework pile" |
+| Blood | **No** | None anywhere |
+| Gore | **No** | Only paper tears |
+
+### Other content
+| Question | Answer | Why |
+|---|---|---|
+| Fear, scary or horrifying | **No** | The Phantom and Pirate skins are toys, not frightening |
+| Sexuality, suggestiveness, dating | **No** | |
+| Gambling themes | **No** | No bets, cards, slots or wheels. Roblox says this question is **not** about chests |
+| Bad language, mild or strong | **No** | Searched the text in the code and settings for swear words; none |
+| Alcohol, tobacco, drugs | **No** | The bottle rockets are soda bottles |
+| Crude humor | **No** | One line comes near it: "got sneezed on by the Tissue Box Tower". I'd reword it first (below) |
+
+### Buying things
+| Question | Answer | Why |
+|---|---|---|
+| Can players buy digital goods | **Yes** | Paper, skins, trails, parts, emotes, chests with Robux |
+| Do purchases include random items | **Yes** | Chests, bought with Robux or with Paper, and Paper can be bought |
+| Rewards worth real money, NFTs | **No** | |
+
+### Talking and safety
+| Question | Answer | Why |
+|---|---|---|
+| Can players talk or share with each other | **Yes** | Roblox chat, voice chat ([decided on](../decisions/2026-12-09-no-bot-tag-voice-chat-on.md)) and emotes |
+| Can they block | **Yes** | Built into Roblox |
+| Can they report | **Yes** | Built into Roblox |
+| Is chat moderated | **Yes** | Built into Roblox |
+| Can it be limited to invited friends | **No** | Only "Yes" if private servers are switched on; none are planned for the beta |
+| Shares a player's exact location | **No** | |
+| Nazi symbols; against Korean identity; terrorism; how to commit crimes | **No** to each | |
+
+### Roblox's own questions
+| Question | Answer | Why |
+|---|---|---|
+| Is it mainly a social hangout | **No** | |
+| Free-form user creation (drawing others can see) | **No** | Nobody draws. The Doodler emote's picture is ours, and a typed build name is filtered and shown only to its owner |
+| Is the main theme a sensitive issue | **No** | |
+| Content captured from other games | **No** | |
+| Talking to generative AI | **No** | Using AI to make the game doesn't count |
+| Sharing media from the game, with our own tools | **No** | |
+| Feeds that keep loading or play by themselves | **No** | |
+
+A question that isn't here, or worded so the answer isn't obvious: stop and send it to Claude. A wrong rating can get the game
+pulled, so a guess is worse than a pause.
+
+## Do it again when
+- **The time capsule opens** (release): the Noob Blade carries a human-looking rider who falls apart with it. Then "Against whom"
+  becomes **Humans and non-humans**; the reaction stays Unrealistic. Nobody has him during the beta.
+- Private servers, drawing, sharing clips, or anything else above changes.
+
+## Small fixes before going public
+1. Reword the sneeze line (`src/shared/Lines.luau`), so "No crude humor" has nothing against it. Needs Alan's OK on the words;
+   idea: "{v} got wiped out by the Tissue Box Tower".
+2. The chests already show every prize, its chance, and what a miss adds, and players in places that ban paid random prizes can't
+   buy them. One detail is short: Roblox wants more digits on tiny chances. A Mythical from the Paper chest shows 0.0017%; by
+   [their rule](https://create.roblox.com/docs/production/monetization/paid-random-items) it should read 0.0016667%. One line in
+   `src/client/HangarChests.luau` (`percentage`), then a look that it fits.
+
+## Related
+[Store page plan](STORE-PAGE-PLAN.md) · [Beta roadmap](BETA-ROADMAP.md) · [Chests](../systems/economy-and-shop.md#classroom-treasure-chests)
+
+Back to [HOME](../HOME.md)
