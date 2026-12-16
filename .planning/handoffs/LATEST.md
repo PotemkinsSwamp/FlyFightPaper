@@ -15,11 +15,11 @@ Previous (marketing): [Street Race's rough is approved, the final is next](hando
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-16-0358-beta-lane-alans-notes-scoreboard-and-paper-note-next.md)
+[Current beta handoff](handoff-2026-12-16-0450-beta-lane-paper-note-done-two-column-scoreboard-next.md)
 
-★ START HERE (beta): Alan tried bounties and Most Wanted. Next, in order: their Paper in the counting note, buttons to see a gloat and a good game done to him, pictures of a scoreboard of its own that frees the mouse (his pick), the mouse slipping out at a low frame rate; then notes and doodles, clap and paper balls. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
+★ START HERE (beta): the Paper note and the gloat buttons are in. Next: build the two-column scoreboard Alan picked (mouse free, plane flies on and can be hit), then the mouse slipping out at a low frame rate, then notes and doodles, clap and paper balls. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
 
-Previous (beta): [handoff-2026-12-16-0340-beta-lane-studio-check-done-voice-built-notes-next.md](handoff-2026-12-16-0340-beta-lane-studio-check-done-voice-built-notes-next.md)
+Previous (beta): [his notes on bounties and Most Wanted](handoff-2026-12-16-0358-beta-lane-alans-notes-scoreboard-and-paper-note-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 

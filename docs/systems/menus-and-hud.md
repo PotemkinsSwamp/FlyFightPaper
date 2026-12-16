@@ -244,7 +244,7 @@ shapes and paint are in, 3 s at most, then fades in. The load behind the menu th
 [performance](performance.md). Not looked at by Alan yet; the Hangar's big plane photo already swapped in whole and
 was not changed. On hold with the shop (Alan's go needed): "Get Paper" doing nothing, Emotes with a price and no Buy, the
 fold cam's "Buy now", all only while the shop is not selling. Not audited: the Range board, the Training board.
-**Live standings (Alan 2026-11-06):** during a round, Tab (a tap on the score strip on a phone) opens and closes every
+**Live standings (Alan 2026-11-06; a [scoreboard of its own](../decisions/2026-12-16-scoreboard-of-its-own.md) replaces them, picked 2026-12-16, not built):** during a round, Tab (a tap on the score strip on a phone) opens and closes every
 pilot's Folds, Assists, Crashes and Pts on the Results pages, small at each side so the middle stays clear to fly. Each
 round starts with it closed. It reads the same round news as the score strip. On a phone (checked 2026-11-07, Device
 Simulator) the left page sits lower so Health, Lift and Boost stay in view, and names over 11 characters are cut short so

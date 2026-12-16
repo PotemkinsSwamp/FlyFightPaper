@@ -68,6 +68,8 @@ Back to [HOME](../HOME.md)
 ## Screens without Studio (2026-12-16)
 When another session has the Studio window, the PC version runs the same client and server code on a hidden desktop: `python tests/play/live.py start NAME --exe fog --window 1280x720 --option studio=yes,seed=3`
 in `D:\FlyFightSteam`, then `go NAME` with steps (`tap`, `see`, `pic`, `client:`, `server:`; its `README.md` lists them), then `stop NAME`.
+- **The plain recipe runs Update 1's own copies of our scripts** (since 2026-12-16), so a change made today is not in it and looks broken. For today's Roblox game
+  set `FFP_PACK=build/pack-today` for `start`, `go` and `stop`.
 - It packs the **last commit**. For work not committed yet, set `FFP_GAME=D:/FlyFightPaper` for `start` and for `run_tests.py`, or the old code runs and looks like a broken edit.
 - A `client:` step can't wait. Put anything with a wait in `task.spawn`, and poll for the result.
 - "End match now" during a countdown ends the next round the moment it starts. Use it in the vote only.
