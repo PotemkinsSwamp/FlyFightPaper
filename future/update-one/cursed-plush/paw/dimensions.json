@@ -1,0 +1,261 @@
+{
+ "anchors": [
+  [
+   -3.15,
+   -0.16155,
+   10.23
+  ],
+  [
+   3.15,
+   -0.16155,
+   10.23
+  ],
+  [
+   -5.24,
+   -0.11093,
+   11.95
+  ],
+  [
+   5.24,
+   -0.11093,
+   11.95
+  ]
+ ],
+ "studPerPixel": 0.003287671232876712,
+ "scales": {
+  "light": 0.5,
+  "medium": 0.75,
+  "heavy": 1
+ },
+ "parts": [
+  [
+   "Cuff",
+   189,
+   96,
+   144,
+   "Teal padded oval, sewn into wing. Two black crosses."
+  ],
+  [
+   "Wrist",
+   131,
+   117,
+   101,
+   "Soft purple neck. Fold it forward below the fixed cuff."
+  ],
+  [
+   "Palm",
+   292,
+   246,
+   142,
+   "Broad egg shape with four scallops. Plum fabric."
+  ],
+  [
+   "Outer toes x2",
+   80,
+   114,
+   92,
+   "Short lobes. Tilt outward at the sides."
+  ],
+  [
+   "Middle toes x2",
+   92,
+   132,
+   103,
+   "Longer lobes. Blunt, rounded, separate tips."
+  ],
+  [
+   "Side pads x2",
+   48,
+   53,
+   16,
+   "Rose ovals, sitting low on the outer pair."
+  ],
+  [
+   "Center pads x2",
+   64,
+   70,
+   19,
+   "Larger pink cushions. Leave a purple margin."
+  ],
+  [
+   "Heart",
+   146,
+   116,
+   27,
+   "Two soft peaks. A round point. Only this pad lights."
+  ],
+  [
+   "Back seam",
+   14,
+   210,
+   4,
+   "Curved dark join with short black thread bridges."
+  ]
+ ],
+ "points": [
+  [
+   [
+    260,
+    239
+   ],
+   [
+    789,
+    250
+   ],
+   [
+    1257,
+    237
+   ]
+  ],
+  [
+   [
+    262,
+    310
+   ],
+   [
+    789,
+    302
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  [
+   [
+    213,
+    392
+   ],
+   [
+    775,
+    338
+   ],
+   [
+    1370,
+    415
+   ]
+  ],
+  [
+   [
+    165,
+    457
+   ],
+   [
+    373,
+    440
+   ],
+   [
+    600,
+    408
+   ],
+   [
+    1168,
+    365
+   ],
+   [
+    1375,
+    357
+   ]
+  ],
+  [
+   [
+    221,
+    487
+   ],
+   [
+    309,
+    480
+   ],
+   [
+    673,
+    410
+   ],
+   [
+    773,
+    414
+   ],
+   [
+    1235,
+    307
+   ],
+   [
+    1300,
+    303
+   ]
+  ],
+  [
+   [
+    1182,
+    365
+   ],
+   [
+    1360,
+    357
+   ]
+  ],
+  [
+   [
+    1235,
+    306
+   ],
+   [
+    1303,
+    302
+   ]
+  ],
+  [
+   [
+    1269,
+    423
+   ]
+  ],
+  [
+   [
+    268,
+    391
+   ]
+  ]
+ ],
+ "heart": [
+  [
+   1270,
+   381
+  ],
+  [
+   1231,
+   370
+  ],
+  [
+   1200,
+   389
+  ],
+  [
+   1198,
+   422
+  ],
+  [
+   1219,
+   453
+  ],
+  [
+   1270,
+   489
+  ],
+  [
+   1321,
+   454
+  ],
+  [
+   1342,
+   421
+  ],
+  [
+   1340,
+   388
+  ],
+  [
+   1308,
+   370
+  ]
+ ]
+}

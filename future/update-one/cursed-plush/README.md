@@ -4,7 +4,7 @@ Open [the sheet](measure.pdf) for the numbered layout, part sizes, motion limits
 
 ## Matching set
 
-[The paw and ghostly school supplies](sewing-box/underwing/README.md) are the current concept. The [earlier object studies](sewing-box/README.md) were set aside. Neither set affects FlightTest.
+[The paw and ghostly school supplies](sewing-box/underwing/README.md) are the current concept. The [paw pattern](paw/pattern.pdf) gives all three sizes and the four points on the wing. Run paw/pattern.py to resample body.mesh and write dimensions.json and the sheet. The [earlier object studies](sewing-box/README.md) were set aside. Neither set affects FlightTest.
 
 ## Sources and checks
 
