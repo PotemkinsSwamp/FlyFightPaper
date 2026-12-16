@@ -48,6 +48,8 @@
 - **Bounties in steps of 100, up to 1,000 Paper.** Everyone sees an animated, menacing notice with a skull: who put how much on whom.
 - **A challenge's winner picks GLOAT or GOOD GAME** (not a paper ball splat); keep it small, it may not get much use.
 - **Count how often everything happens and gets used.**
+- **Bounties and bots:** bots can set one (at most one a match, 100 to 300 Paper), but only players can claim. If a bot folds the target, the bounty is still live.
+  Each player can set one a match.
 
 ## Why
 He sees little to clip or share in the game today. Roblox players expect other people, and here they only meet as planes.

@@ -54,10 +54,10 @@ Name: **TEACHER'S PET** (Alan).
 - **Steps of 100 Paper, 1,000 at most** (Alan; no typing an amount, so nobody puts down a pile by accident). The claimer gets all of it, no cut. One
   bounty on a player at a time.
 - **Everyone sees it being set** (Alan): an animated notice, menacing, with a skull: "Mia has put a 300 Paper bounty on Jo". So the target knows, and knows from whom.
-- *Suggested:* set from the fold cam or the scoreboard's name card, one a match per player; nobody can claim their own; given back if nobody claims it by the
+- **One a match per player** (Alan OK'd). Set from the fold cam or the scoreboard's name card, one a match per player; nobody can claim their own; given back if nobody claims it by the
   end of the round, or if either of the two leaves. The save itself notes the Paper put down, so a server that stops gives it back at the next join.
-- *Bots, suggested:* they can be targets and can claim (the Paper is then gone, as with a person). A bot may set one too, at most one bot bounty a match, 100 to
-  300 Paper: that Paper comes from nowhere, so it stays rare.
+- **Only players can claim** (Alan 2026-12-16): when a bot folds the target, the bounty stays live. A crash leaves it live too. Bots can be targets.
+- **Bots can set bounties** (Alan OK'd): at most one bot bounty a match, 100 to 300 Paper. That Paper comes from nowhere, so it stays rare.
 - Roblox bans betting with anything of value; a bounty isn't a bet if the one who sets it can never win from it (Claude's reading). Read Roblox's own
   rules page before building.
 
@@ -130,7 +130,7 @@ in crayon. (Only paper thrown by the seated kids: no fighting between avatars.)
 - **Challenge (Alan's change to dares):** tap a name, invite them; a small message pops up on their screen. If they accept, you two
   are rivals on purpose: a count of who folded whom more, until the round ends. Bots accept, and sometimes invite.
 - **The winner of a challenge gets two buttons (Alan 2026-12-16): GLOAT or GOOD GAME;** the loser then sees the winner's avatar do it. He expects little use
-  ("kind of useless, to be honest"), so it is kept cheap. *Suggested:* GLOAT holds up the loser's crumpled plane, points at them and laughs (Roblox's own
+  ("kind of useless, to be honest"), so it is kept cheap. **(Alan OK'd)** GLOAT holds up the loser's crumpled plane, points at them and laughs (Roblox's own
   point and laugh moves, which work on blocky hands); GOOD GAME plays our Good Game emote.
 
 ### 7. Outline colours
