@@ -33,7 +33,7 @@ is also heard everywhere.
 - It keeps Alan's open free-for-all without 12 voices at once.
 - It gives the Call of Duty moment by itself: folds happen up close, so you hear them panic, go down and shout. After a fold the two
   of you stay connected 5 more seconds, so nobody is cut off mid-word.
-- Enemies hear your team talk when they're close. That is the fun of it: Warzone 2's version filled the internet with clips
+- Enemies hear your team talk when they're close. That is the fun of it: Warzone 2's version made clips people passed around
   ([PC Gamer](https://www.pcgamer.com/call-of-duty-warzone-2-proximity-chat)).
 - "Let enemies hear me" is a switch, asked once; a small mic picture shows while an enemy can hear you.
 
