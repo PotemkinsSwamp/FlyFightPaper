@@ -49,7 +49,7 @@ system. Scott Buckley claims a video that leaves out his credit.
 **As filmed, 2026-12-15** (where this differs from the script below, this is what is in the clip):
 - The eraser, the pencil and the crayon are always the real things, never a skin's fireball or green ring; only the
   pellets wear the skins' shots (Alan: they "need to actually be seen as an eraser, a pencil, or a crayon because
-  they're part of our theme"). The impact picture at kill 1 is his approved cut-paper pencil, turned to the shot's angle.
+  they're part of our theme"). There is no impact picture at kill 1 (Alan 2026-12-16: "completely out of place").
 - The Dragon is the game's green and gold one, not red.
 - O20: the Dragon is already rolling when the crayon arrives, and it passes its belly (the first take rolled too late).
 - O21: the Hot Rod flies into the train's nose, crumples and is thrown off the beam (the first take only skimmed the
@@ -58,7 +58,10 @@ system. Scott Buckley claims a video that leaves out his credit.
 - Six takes and the ending, joined by five whip pans and one streak (8.4, 17.0, 25.0, 27.3, 35.2 and 42.0 s).
   **Refused by Alan the same day:** the joins read as jump cuts ("it's supposed to be one long, continuous 47-second clip"),
   the weapons are too loud over the song, and the firing from 35 s looks random. He said yes to one take.
-- **Refilmed 2026-12-16 as one unbroken flight, one camera, no joins** (rough tall version sent, waiting for his verdict):
+- **Refilmed 2026-12-16 as one unbroken flight, one camera, no joins**. Alan on the rough version: "Yes, polish it"; on the polished tall one: "overall, pretty good", with the
+  [sound changes](../decisions/2026-12-16-clip-folds-sound-like-paper.md) made the same night (waiting for his verdict).
+  Landscape is filmed but not ready: from 13 to 18 s the Dragon is cut off or out of the picture, and it stutters just
+  before kill 1; the aim is corrected in the plan, stretches 2 and 3 need filming again. The route:
   street, chalk cloud, kill 1 (pencil), kill 2 at the corner, the train, round the planet, along the chalkboard, right then
   left to line up, pencil, the approved ending. Gone from the script: the kid's fist and the rings. How it was made:
   [the Director page](../systems/director.md#a-flight-longer-than-the-recorder-2026-12-16).

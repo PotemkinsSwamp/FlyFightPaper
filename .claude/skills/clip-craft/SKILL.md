@@ -69,12 +69,13 @@ polished in both shapes before anyone had watched the whole, and then the whole 
   freeze on it. A fast stretch must not run into a dead one.
 - **Effects are punctuation, sized to the moment** (measured: medium beats extreme): a small shake and 3-frame
   freeze for a gun kill; the drawn cut-paper impact frame (5 frames, 0.08 s, then a 4-frame freeze) only for a heavy
-  shot; the biggest treatment for the ending. The same idea twice needs a twist the second time.
+  shot, and only after asking (Alan took it out of Outnumbered: "completely out of place"); the biggest treatment for the ending. The same idea twice needs a twist the second time.
 - **Accents come from our own materials** (cut paper, crayon, chalk, scraps). No white flashes, colour splits, dark
   grades: those belong to another style and fight a bright crayon game.
 - **Music never dips, ducks or is muffled** (Alan, twice). Limit the game's sound by itself before it meets the music.
   **The weapons stay under the song** (Alan, 2026-12-15: "You can hear the weapons way too much"): measure both, second
   by second, above all in a quiet opening; only kills stand out.
+- **A fold is a paper puff with crinkling, never an explosion** (Alan, 2026-12-16): `puff.py`; explosions and launches low.
 - **Nothing added that is not the game or the song:** no whooshes, risers or bass hits (Alan, trailer ruling).
 - Camera whips are streaks; bursts and wrecks are never smeared; no in-between picture where the movement is not
   found. The tool's checks must pass, and the picture is still looked at frame by frame at every hit.

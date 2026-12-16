@@ -313,6 +313,12 @@ walls, distances, beats, what the camera sees), `one_edit.py` (joins and song). 
 - **Look at a strip of every hit.** The numbers were right while the red plane flew through the train and burst at its tail.
 - **The test mute moves every new sound into its own silent group**; a sound take has to put its sounds back in `World`.
 - **Start the recorder in the same batch as the film**, and check the PC is free: other programs' test runs halve the frame rate.
+### How loud the game is in an edited clip (2026-12-16)
+[Alan's ruling](../decisions/2026-12-16-clip-folds-sound-like-paper.md): weapons well under the song, a fold is a paper puff.
+Measured on Outnumbered with `shorts/mixcheck.py` (it takes the song out of the finished clip again): guns and launches 12 to
+21 dB under the song, the planet's explosion 6 under, a puff level with the song for its first 0.3 s, its crinkle 8 to 9
+under. `puff.py` makes the puff; it is laid on the finished clip's own clock (`over` in `edit_pass.py`), so speeding the
+footage up or down never bends it.
 ### One unbroken take: slow motion and riding a shot (Alan, 2026-12-14)
 [His direction](../decisions/2026-12-14-clips-follow-the-plane-two-new-clips.md): stay with the main plane, no hard
 "click" change, the camera goes with the pencil and comes back. What the Director has for it:
@@ -473,7 +479,7 @@ The rules the pass follows (each from the research page):
 - **Three sizes of hit, never one:** a gun kill gets a small pop (a 3-frame freeze and a small camera turn); a
   pencil kill lands on the music's drop and gets a longer freeze, the drawn cut-paper impact frame for about 0.08 s
   (5 frames at 60 a second: 2 frames was "a flash of nothing", 9 "lingered a little too long", then 6, then 5; the 2 to 3 frame
-  rule is for drawn animation at 24 a second) and a bigger shake (the music is not turned down or muffled before it: see the decision note); the end card gets the song's last hit.
+  rule is for drawn animation at 24 a second; taken out of Outnumbered on 2026-12-16, so ask before using it) and a bigger shake (the music is not turned down or muffled before it: see the decision note); the end card gets the song's last hit.
 - **Our own materials, not the dark "phonk" kit:** no full-screen flash, no colour split, no dark corners; one
   bright grade from start to finish. Nothing flashes more than three times a second; no accent longer than 8
   frames; the plane is never hidden.
