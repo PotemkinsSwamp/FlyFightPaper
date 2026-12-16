@@ -27,24 +27,9 @@ Alan's test for the whole plan: does it make player-to-player moments worth shar
 reading of Warzone 2's open mics, TTK and the crash games): another real person, something to lose, a reaction you can hear or
 see, and a stranger gets it in two seconds. Most pieces below are good company, not that. These aim at it.
 
-### A. You hear whoever is close (proximity voice)
-**Alan likes it (2026-12-16), but it needs more talking:** "it can be kind of difficult because the planes move fast."
-Every mic is open in every mode, and a voice comes **from that pilot's plane**: loud on your tail, gone across the room. Your own team
-is also heard everywhere.
-- It keeps Alan's open free-for-all without 12 voices at once.
-- It gives the Call of Duty moment by itself: folds happen up close, so you hear them panic, go down and shout. After a fold the two
-  of you stay connected 5 more seconds, so nobody is cut off mid-word.
-- Enemies hear your team talk when they're close. That is the fun of it: Warzone 2's version made clips people passed around
-  ([PC Gamer](https://www.pcgamer.com/call-of-duty-warzone-2-proximity-chat)).
-- **The open question, speed:** planes fly 45 to 155 studs a second, so two that cross are near each other for a moment only; by distance alone
-  you would hear half a word. **Claude's answer, brought to Alan 2026-12-16, not yet decided: you hear who you're fighting, not who is near.**
-  1. The first hit, either way, opens both mics to each other. How far apart the planes are no longer matters.
-  2. It stays open until 5 s after the last hit; if one is folded, until the end of their fold cam. (A fold takes about 4.5 s from the first hit.)
-  3. The voice comes from the side their plane is on, and their face and name show while they talk, so a stranger watching a clip knows who it is.
-  4. The rest of the time: team modes, your team only; free-for-all, everyone quietly in the background, and your fight loud over it.
-  5. At most two rivals loud at once.
-  6. Asked once: rivals may hear you in a fight, or team only. Mute is one tap.
-  To test first, with two accounts and mics: the loud-and-quiet part. Roblox's pages say who hears whom can be chosen; they don't say whether it can be done per listener's volume.
+### A. Voice: kept simple
+**Decided by Alan 2026-12-16** (who hears whom: [piece 1](#1-voice-who-hears-whom)). The moment to share is Call of Duty's: fold an enemy and you hear them for 5 s.
+Dropped as too complicated with planes this fast: hearing whoever is near, mics opening on the first hit, a talker's face popping up.
 
 ### B. Three ways someone becomes worth folding
 Alan's split (2026-12-16). His words are marked; every other number is Claude's suggestion until he OKs it.
@@ -92,25 +77,28 @@ In the game today, beside the fold: first fold, combo, streak, revenge, finishin
 
 ## The pieces
 ### 1. Voice: who hears whom
-| When | Team modes | Free-for-all |
-|---|---|---|
-| In a round | your team everywhere; enemies when they're close (A) | everyone, by distance (A) |
-| Winners' circle and the vote | everyone, both teams | everyone |
+**Alan, 2026-12-16: "the simplest, best way."**
 
-Alan: free-for-all stays open for everyone. The distance part is Claude's proposal.
+| When | Team deathmatch, Airspace Control | Free-for-all |
+|---|---|---|
+| In a round | your team; an enemy only when one folds the other, for 5 s | everyone, always |
+| The break | everyone, both teams | everyone |
+
+- The game asks once whether enemies may hear you (Alan: yes to asking). Mute is one tap.
+- *Claude's reading, to correct if wrong:* after a fold the two hear each other, not only the winner hearing the loser.
 
 ### 2. Last words
-Alan's Call of Duty idea. The last 5 seconds can't be replayed (see above), so it is live, and A covers it. Without A: the mic opens
-when your plane is under 30% and someone is on you, and closes 5 s after the fold or when you get away.
+Alan's Call of Duty idea, now the fold row above. The last 5 seconds can't be replayed (see above), so it is live.
 
-### 3. The scoreboard
-Tap a name: a small card with their level, their plane, **Mute** (voice and notes both) and **Challenge** (piece 6). A **Mute all**
-switch sits on the report card itself. The live standings already open on a tap (phones) or Tab (PC). The full profile page stays in Update 1.
+### 3. Tap a name
+**Alan (2026-12-16):** tap a name and a card opens with **Challenge, Bounty, Mute** and **See profile**. No notes here: a note only comes from a fold
+(piece 5). See profile shows the mini profile (today's student ID card is drawn for your own menu only); the full profile comes with Update 1.
+A **Mute all** switch sits on the report card itself. The live standings already open on a tap (phones) or Tab (PC).
 
-### 4. Paper balls in the winners' circle
-Today 3 kids perform for 27 s and 9 watch. The 9 get two buttons: throw a paper ball, clap. The balls fly in from the desks and
-bounce off the winners during their emotes; winners can throw back. Bots throw too. (Only paper thrown by the seated kids: no
-fighting between avatars.) Alan hasn't said yes or no to it yet.
+### 4. The audience in the winners' circle
+Today 3 kids perform for 27 s and 9 watch. **Alan (2026-12-16): yes.** The 9 get small buttons: **clap** (the sound plays and little
+pictures pop up at the side) and **paper** (throws paper balls at the winners). *Suggested:* winners can throw back, bots join in, the pictures are drawn
+in crayon. (Only paper thrown by the seated kids: no fighting between avatars.)
 
 ### 5. Pass a note (Alan's version)
 1. After a fold, either of the two may write one note to the other: type it, or pick a crayon doodle.
@@ -124,18 +112,26 @@ fighting between avatars.) Alan hasn't said yes or no to it yet.
 - One note a fold, one answer. A typed note to a bot gets no answer (the same accepted cost as voice).
 
 ### 6. Rivals and challenges
-- **Rival (Alan: yes):** the pilot who folds you twice becomes your rival for the match, marked for both of you.
-- **Challenge (Alan's change to dares):** click a name, invite them; a small message pops up on their screen. If they accept, you two
-  are rivals on purpose: a count of who folded whom more, until the round ends. What the winner gets is open.
+- **Rival (Alan, 2026-12-16):** whoever has folded you the most this match, from 2 folds on. Someone else takes over only by folding you more times (3 when the
+  rival has 2). Each time one of you folds the other, the score shows: "You 1, Mia 2" (on the fold cam for the one who was folded).
+- **Challenge (Alan's change to dares):** tap a name, invite them; a small message pops up on their screen. If they accept, you two
+  are rivals on purpose: a count of who folded whom more, until the round ends. *Suggested:* bots accept too. Prize open; suggested: the winner
+  throws a paper ball that splats on the loser's screen (no Paper, so friends can't farm it).
+
+### 7. Outline colours
+**Alan (2026-12-16): four planes get their own outline** instead of the enemies' orange, never through walls: Most Wanted red, rival purple, the challenge and the
+bounty each a colour too. *Suggested:* bounty gold, challenge green; one word by the pilot's name with it (WANTED, BOUNTY, RIVAL, CHALLENGE), because four
+colours are hard to remember and some players can't tell them apart. The whole room sees WANTED and BOUNTY; RIVAL and CHALLENGE only the two of you.
+A plane that is several shows the first of: wanted, bounty, challenge, rival. Look at it in Play: red is also the arrow of a plane locking on to you.
 
 ## Dropped
 **Giant hands** (grabbing a plane that flies past your desk): "I don't like that idea" (Alan 2026-12-16). Class photo, crayon pranks, recess tag. Tag is now an Update 2 game mode ([backlog](RELEASE-BACKLOG.md) J4b).
 
 ## Order
 To settle with Alan. Claude's proposal:
-1. **Before the beta:** Most Wanted and the bonus points he picks (they work with bots, so also in a quiet room); voice, with mute and mute all; rivals.
-2. **First update after the beta opens:** notes, challenges, paper balls if he wants them.
-3. **Update 1 or later:** full profiles.
+1. **Before the beta** (all work with bots in the room): Most Wanted, TEACHER'S PET, the ten bonuses, rivals, the outline colours, voice with mute and mute all.
+2. **First update after the beta opens** (need real players, or new screens): bounties, challenges, the name card, clap and paper balls, notes.
+3. **Update 1:** full profiles.
 
 ## What we count
 Players with a working mic; how many allow last words, and how many turn it off again; mutes; balls thrown per player; notes sent and

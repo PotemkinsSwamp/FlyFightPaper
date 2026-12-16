@@ -36,6 +36,13 @@
 - **All ten bonuses on Claude's list go in,** with his names: RAMMED, CLUTCH, TURNED THE TABLES, BODYGUARD, BEYOND THE BIN, CLASS DISMISSED, WALLED OFF,
   FINAL BELL (+100), AVENGED, CLEAN FOLD ([list](../plan/PLAYER-INTERACTION-PLAN.md)).
 
+- **Voice, "the simplest, best way":** free-for-all and the break are open to everyone, always. In team modes you hear your team, and an enemy only for
+  5 s when one folds the other, like Call of Duty. The game asks once. Not by distance and not by first hit: too complicated with planes this fast.
+- **Tap a name:** a card with challenge, bounty, mute and see profile (the mini one until Update 1). Notes only come from a fold.
+- **Rival:** whoever has folded you the most this match, from 2 folds on; someone who folds you more takes over. The score between you shows at each fold.
+- **Four outline colours:** Most Wanted, bounty, rival (maybe purple) and challenge.
+- **The winners' circle audience** can clap (with the sound and little pictures) or throw paper balls.
+
 ## Why
 He sees little to clip or share in the game today. Roblox players expect other people, and here they only meet as planes.
 
