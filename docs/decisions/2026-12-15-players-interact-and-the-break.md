@@ -27,6 +27,13 @@
 - **Most Wanted: "definitely."** It was supposed to come with the combos.
 - **More bonus points:** beside the bounty and the long shot, "there's so many more that I don't think we added."
 
+## Later on 2026-12-16, on how they work
+- **Most Wanted is for someone dangerous,** on a really high streak (not 4 folds). The game marks them, and folding them pays Paper, not points: about 100.
+- **Folding the top of the leaderboard pays extra points,** with no mark on the screen.
+- **Players setting bounties on each other:** he likes the idea; still to talk about.
+- **All ten bonuses on Claude's list go in.** He likes the names RAMMED, TURNED THE TABLES, AVENGED and CLEAN FOLD; the other six need new ones
+  ([list](../plan/PLAYER-INTERACTION-PLAN.md)).
+
 ## Why
 He sees little to clip or share in the game today. Roblox players expect other people, and here they only meet as planes.
 

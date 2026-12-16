@@ -41,15 +41,44 @@ is also heard everywhere.
   opens when one is on the other's tail or hits them, and stays open until the fold or the escape plus 5 seconds.
 - "Let enemies hear me" is a switch, asked once; a small mic picture shows while an enemy can hear you.
 
-### B. Most Wanted
-**Alan: "definitely" (2026-12-16).** It was meant to come with the combos and never did ([backlog](RELEASE-BACKLOG.md) B9). The pilot on the longest
-streak is marked for the whole room; folding them pays a bounty that grows the longer they last, and the room sees who claimed it. Claude's
-extra, not discussed: if they allow it, the whole room hears them. How it starts, what it pays and how bots play it: a how-it-works note first.
+### B. Three ways someone becomes worth folding
+Alan's split (2026-12-16). His words are marked; every other number is Claude's suggestion until he OKs it.
 
-### C. More bonus points for moments
-**Alan (2026-12-16): "there's so many more that I don't think we added."** In the game today, beside the fold: first fold, combo, streak, revenge,
-finishing shot, fold at a distance, paper targets ([points](../systems/modes-and-scoring.md)). Written down and never built: Most Wanted, and folding
-someone by ramming them and living ([ideas](IDEAS.md)). No longer list was ever made, so the next session brings him one to pick from.
+**1. Most Wanted: the game marks them.** Alan: "definitely", and it must be someone dangerous, "on a really high streak", not someone with 4 folds
+(Claude's first version). "This person is doing so good they need to be taken down." It pays **Paper, not points: about 100** (Alan), about
+half of what an ordinary match pays.
+- *Suggested:* 8 folds without going down. Estimated from the veteran bot matches (68 folds a match, 12 pilots): about 1 match in 10 when the
+  room is even, about once in most matches when one pilot is far stronger.
+- *Suggested:* the room reads who it is; their name tag turns into a red WANTED tag, readable across the room, never through buildings or chalk.
+  Everyone sees who claimed it. A crash with nobody to credit pays nobody. In team modes only the other team can claim it.
+- *Suggested:* bots can be wanted and can fold the wanted pilot (no Paper for a bot); at most two hunt them on purpose.
+- Dropped: the whole room hearing their mic.
+
+**2. The leader: not marked.** Alan: folding whoever is top of the leaderboard pays extra points, with no mark on the screen; "you just get it".
+*Suggested:* +50, once a minute has passed and one pilot is alone in first place. Name to pick.
+
+**3. Player bounties: an idea he likes, still to talk about.** "If someone's really annoying you, you could put a bounty on it and someone could claim it."
+Da Hood has it: at least 50,000 Cash, at most 2.5 million, and the claimer gets it minus 30% ([guide](https://sportskeeda.com/roblox-news/how-set-bounty-da-hood)).
+To settle: how much; that a room can't pile onto one player; that it can't be used to hand Paper to a friend (Paper is sold for Robux, so a cap
+and a cut). Roblox bans betting with anything of value; a bounty isn't a bet if the one who sets it can never win from it (Claude's reading).
+Read Roblox's own rules page before building.
+
+### C. Bonus points for moments
+In the game today, beside the fold: first fold, combo, streak, revenge, finishing shot, fold at a distance, paper targets
+([points](../systems/modes-and-scoring.md)). **Alan (2026-12-16) wants all ten of these in.** The points are Claude's suggestion.
+
+| # | For | Points | Name |
+|---|---|---|---|
+| 1 | Ramming someone down and living (a ram then counts as a fold; today it doesn't) | +50 | **RAMMED** (Alan likes it) |
+| 2 | Folding someone with under 20% health left | +50 | to rework |
+| 3 | Folding someone who hit you first | +25 | **TURNED THE TABLES** (likes it) |
+| 4 | Folding an enemy who is shooting your teammate | +50 | to rework |
+| 5 | Your last shot folds the pilot who just folded you | +50 | to rework |
+| 6 | Folding every rival at least once in a match | +200 | to rework |
+| 7 | Someone you just hit flies into a wall | +25 | to rework |
+| 8 | A fold in the last 5 seconds | +50 | to rework |
+| 9 | Folding whoever just folded your teammate | +25 | **AVENGED** (likes it) |
+| 10 | Folding someone without taking a hit | +25 | **CLEAN FOLD** (likes it) |
 
 ## The pieces
 ### 1. Voice: who hears whom
