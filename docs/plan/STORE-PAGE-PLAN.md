@@ -82,6 +82,22 @@ So it is recorded while it plays in Studio, and that cut never goes on YouTube o
 ([decision](../decisions/2026-12-16-page-videos-are-our-clips.md)); no separate cuts.
 A page video is also needed for the Standout Games application. The clips session makes them.
 
+**Song shortlist (2026-12-16, waiting for Alan's ear).** 3,824 catalogue songs measured for speed and the closest few hundred for where
+they build and drop (silently, from Studio's `AudioPlayer:GetWaveformAsync`). Whether a song has words is not checked: a machine
+can't tell, so listen. APM songs are the safest; the rest come through DistroKid.
+
+| Clip (beats a minute) | Song, Roblox id | Speed | Use from | Why |
+|---|---|---|---|---|
+| Outnumbered (150) | Punch (a), APM, 1842364906 | 149 | 0.8 s | "action theme", climbs in steps, loudest at the end |
+| | CHROME, 118169084495202 | 150 | 22.4 s | low, a hush, then everything at 38.4 s |
+| | A real lemon man + Drop-Off, 122290542801239 | 150 | 16.0 s | full beat lands on the clip's 16.0 s |
+| Street Race (185) | On And On, APM, 1847471373 | 183.5 | 0.0 s | 18 s song, last hit at 14.4 s (the clip's is 14.3) |
+| | Rammunition - 30, APM, 9042698738 | 185 | 14.3 s | loud guitars, hard stop at 28.5 s |
+| | Skater Dater, APM, 1842663261 | 184.5 | 14.3 s | loud all through, hard stop at 28.6 s |
+| Reversal (175) | Wicked Jungle, APM, 115746814744798 | 170 | 14.1 s | a real hush, then the drop at 22.6 s; needs 3% more speed |
+| | Schooled (Drum & Bass), 110130231352626 | 175 | 2.7 s | quiet, then the drop at 11.0 s |
+| | Whisper Drum Surge, 77320535216455 | 173.5 | 13.5 s | a deep hush, then the drop at 21.8 s |
+
 ### Description (1,000 characters; the first 160 are what most players and Google show)
 Rewritten 2026-12-15 to Roblox's [guide](https://create.roblox.com/docs/en-us/production/publishing/descriptions): name,
 kind of game and the unusual thing in the first line, then what you do, then devices; no hashtags, no controls. First
