@@ -222,7 +222,7 @@ local function sample(s,u)
 end
 local function hardware(s,t,length,scale,eye)
     for _,q in s.clockwork do
-        local speed=q.spring and 3.9 or 5.15
+        local speed=q.spring and 5.85 or 7.725
         local u=(q.phase+t*speed/30)%1
         local d=1+u*30
         local f,r,alpha=sample(s,d/length)

@@ -4,7 +4,7 @@
 
 ## Effect
 
-The stream starts just inside the tail opening at station 445.8 in Rex's 479-unit plan. The first brighter turn is within five studs of the port. Six curved surfaces rotate through a shared path sampled by distance along the last 39 studs of flight. Gears tumble through the centre at 5.15 studs per second. The five-turn springs move at 3.9 around the outside. Both fade away from the chase camera and can be viewed in the hangar. The effect is decorative and has no collision, touch or query participation.
+The stream starts just inside the tail opening at station 445.8 in Rex's 479-unit plan. The first brighter turn is within five studs of the port. Six curved surfaces rotate through a shared path sampled by distance along the last 39 studs of flight. Gears tumble through the centre at 7.725 studs per second. The five-turn springs move at 5.85 around the outside. Both fade away from the chase camera and can be viewed in the hangar. The effect is decorative and has no collision, touch or query participation.
 
 ## Rebuild
 
