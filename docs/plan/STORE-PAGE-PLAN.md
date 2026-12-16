@@ -21,8 +21,7 @@ Roblox shows games less whose titles lead with giveaways; both rivals put a tag 
 - C: `[BETA] Fly Fight Paper: Paper Plane Dogfights`: the tag first, as your roadmap line says ("title with Beta").
 
 ### Icon (square, 512 x 512, must still read at 150 x 150)
-**[The giant face](../../.planning/store-page/icon-giant-face.jpg)** (Alan's yes to the idea, 2026-12-15; drawn the same day,
-waiting on his look): the approved "giant reaches in" picture redrawn square, the whole arm joined to the body. One big
+**[The giant face](../../.planning/store-page/icon-giant-face.jpg)** (approved, Alan 2026-12-15): the approved "giant reaches in" picture redrawn square, the whole arm joined to the body. One big
 face reads best when small. Roblox has no test for icons that we found, so this one is picked by eye. The three earlier
 ideas (nose to nose, the Dragon head-on, the throw at us) are dropped.
 
@@ -39,9 +38,9 @@ on so Roblox finds the winners. Nothing important along the bottom edge: the pla
 3. **[The giant reaches in](../../.planning/store-page/the-giant-reaches-in.jpg)** (approved, same day): through the paper
    hangar, a huge player's face and the hand about to take the tiny plane. The real start of the launch throw.
 
-4. **[Winners](../../.planning/store-page/winners.jpg)** (drawn, waiting on his look): the end of a round as the game stages
+4. **[Winners](../../.planning/store-page/winners.jpg)** (approved, same day): the end of a round as the game stages
    it, dark room, three spotlights, the top three on their stacks of books. No confetti (his 2026-11-19 ruling).
-5. **[Street chase](../../.planning/store-page/street-chase.jpg)** (drawn, waiting on his look): a plane tipped on its side
+5. **[Street chase](../../.planning/store-page/street-chase.jpg)** (approved, same day): a plane tipped on its side
    between two towers, another behind it hitting it with pellets.
 
 **No fixed main picture: Roblox tests them** (Alan: show different people different ones, see "who clicked on what").
@@ -58,11 +57,18 @@ frames of our own footage. The final ones use our real models in the real room, 
 **The shelf test:** every concept is placed at real size in a row of the tiles it would sit beside on Roblox, before
 Alan sees it. One that doesn't stand out there is redone.
 
-### Video (optional, shown first on the page)
-20 to 30 seconds of real play: the throw from the desk, a chase, a fold, the winners' moment, the hangar. Roblox's
-rules: real gameplay only, no voice, no songs with words, music from Roblox's own catalogue, a few words on screen
-at most, no claims. Three uploads a month, and a rejected one uses up a try. It is also needed for the Standout
-Games application. I would make it after the pictures. Recording it means a Play run on your screen: your go.
+### Videos (Alan, 2026-12-15: "we'll probably include at least 2")
+**Room:** the game's page holds up to 10 pictures and videos together, so five pictures and two videos leave three free.
+Approved videos come first there. On Home at most five things are switched on at once, and a video can be one of them; it
+looks as if videos share those five places (Roblox's guide for tools lists them together; its main page doesn't say).
+
+**Roblox's rules for page videos:** authentic play only (highlight cuts, camera work and light editing are fine, artificial
+visuals are not), no voice, no songs with words, music from Roblox's own catalogue, a few words on screen at most, no claims.
+Every video is reviewed. Three uploads a month, free, and a rejected one uses up a try. No length, size or format is given.
+([thumbnails](https://create.roblox.com/docs/production/publishing/thumbnails), read 2026-12-15)
+
+So a social clip is not automatically a page video: each one needs its own cut, checked against these rules before upload.
+A page video is also needed for the Standout Games application. The clips session makes them.
 
 ### Description (1,000 characters; the first 160 are what most players and Google show)
 Rewritten 2026-12-15 to Roblox's [guide](https://create.roblox.com/docs/en-us/production/publishing/descriptions): name,
@@ -171,7 +177,7 @@ five pictures means one refusal does not leave the page bare. The description sa
 - Roblox's fees in the section above are separate and yours to decide.
 
 ## What I need from you
-1. Winners, street chase and the icon: yes, or what to change.
+1. Nothing on the pictures: the icon and all five are approved. The final ones come from the real game.
 2. Title: A, B or C. My pick is now **B**: climbing games' titles are short (21 characters in the middle), and the
    picture can say "dogfight". A stays the choice if being found by typing "paper plane" matters more.
 3. Whether your account is ID-verified with 2-step on, and whether it has Plus or Premium and since when. One way to
