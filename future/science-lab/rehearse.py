@@ -2,16 +2,16 @@
 import hashlib
 import subprocess
 import sys
-from refresh import WORK, VAULT, MAIN, HERE
+from refresh import WORK, VAULT, MAIN, HERE, published_source
 
 one=WORK.parent/'update-one'/'FlyFightPaper'/'future'/'update-one'
 out=WORK/'FlightTest'/'UpdateOne-FlightTest.rbxlx'
 assert WORK.name=='science-lab' and out.parent==WORK/'FlightTest'
 def inputs():
     h=hashlib.sha256()
-    for root in (MAIN/'src',one,HERE):
+    for root in (MAIN,one,HERE,HERE.parent/"snow-day"):
         for f in sorted(root.rglob('*')):
-            if f.suffix in {'.py','.luau'}:
+            if f.suffix in {'.py','.luau','.rbxmx','.npz','.json'}:
                 h.update(f.relative_to(root).as_posix().encode())
                 h.update(f.read_bytes())
     return h.digest()
@@ -20,11 +20,18 @@ def run(script,*options):
 def main():
     stage_only='--stage' in sys.argv
     if not stage_only: assert not out.with_suffix('.rbxlx.lock').exists(),'Close only the local combined rehearsal or use --stage'
+    published_source()
     initial=inputs()
     run(HERE/'build.py')
     for args in [('--classroom',),()]:
         run(one/'flight_test.py','--current','--stage',*args)
     run(HERE/'rotation.py')
+    if '--three' in sys.argv:
+        assert stage_only, 'Use --three with --stage to keep the open test intact'
+        run(HERE.parent/'snow-day'/'build.py')
+        run(HERE/'rotation.py','--three','--stage')
+        assert inputs()==initial,'Source changed while staging the three rooms'
+        return
     assert inputs()==initial,'Source changed during composition. Rerun before installing.'
     combined=VAULT/'trial-room.rbxlx'
     if stage_only:

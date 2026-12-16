@@ -2,6 +2,8 @@
 
 ## Update 1 rehearsal
 
+The [December 15 refresh](../playtests/2026-12-15-first-fold-refresh.md) preserves the active round timer and winner sequence with the newer First Fold HUD.
+
 The [desk intermission](../../future/science-lab/README.md#desk-intermission) replaces the vote lap in ThreeMaps-FlightTest only. The rules below describe the beta.
 
 ## What the player sees

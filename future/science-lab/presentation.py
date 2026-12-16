@@ -201,20 +201,30 @@ function Cutscene.play(winners, onStage, seed)''')
     # The first classroom can now enter after RoomLook has started. Its floor
     # shadows and duct dressing belong only to that map. Lighting is shared.
     look=module('RoomLook')
-    replace(look,'ceilingAndDucts()\n\tfootShadows(holder)','''local dressed=false
+    # Reuse the actual ceiling wash and diffuser panels on the lab fixtures.
+    replace(look,'local function ceilingAndDucts()', 'local function ceilingAndDucts(fixtures, ceiling)')
+    replace(look,'for _, fixture in workspace.Arena.CityToys:GetChildren() do','for _, fixture in fixtures:GetChildren() do')
+    replace(look,'if fixture.Name == "ceiling-light" then','if fixture.Name == "ceiling-light" or fixture.Name=="Diffuser" then')
+    replace(look,'for _, part in workspace.Arena:FindFirstChild("Ducts") and workspace.Arena.Ducts:GetChildren() or {} do',
+        'for _, part in ceiling:GetChildren() do')
+    replace(look,'ceilingAndDucts()\n\tfootShadows(holder)','''local dressed={}
     local function dress()
-        if dressed or not workspace.Arena:FindFirstChild("Ducts") then return end
-        dressed=true
-        ceilingAndDucts()
-        footShadows(holder)
+        local town=workspace:GetAttribute("ActiveMap")=="Town"
+        local arena=workspace.Arena
+        local ceiling=arena:FindFirstChild(if town then "Ducts" else "Lab shell")
+        local fixtures=arena:FindFirstChild(if town then "CityToys" else "Strip lights")
+        if not ceiling or not fixtures or dressed[ceiling] then return end
+        dressed[ceiling]=true
+        ceilingAndDucts(fixtures,ceiling)
+        if town then footShadows(holder) end
     end
     dress()''')
     replace(look,'player:GetAttributeChangedSignal("InMatch"):Connect(update)','''workspace:GetAttributeChangedSignal("ActiveMap"):Connect(function()
         task.defer(function()
             if workspace:GetAttribute("ActiveMap")=="Town" then
                 workspace.Arena:WaitForChild("Ducts",8)
-                dress()
             end
+            dress()
             update()
         end)
     end)

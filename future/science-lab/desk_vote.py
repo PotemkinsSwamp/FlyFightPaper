@@ -84,7 +84,7 @@ end
         '   waitForDesk()\n   local today,gift=Clock.now()//86400,state.profile and state.profile.dailyGift')
     menu.text=menu.text.replace('while (state.overlay or Root:GetAttribute("WinnersMoment")) and player:GetAttribute("InMatch") do task.wait(0.3) end','waitForDesk()')
     hud=module('FlightHUD')
-    replace(hud,'local voteArrow, votePhase = makeArrow("VoteArrow"), false','local votePhase = false')
+    replace(hud,'local voteArrow, votePhase, playing = makeArrow("VoteArrow"), false, false','local votePhase, playing = false, false')
     cut(hud,'\t\t-- The vote lap: a white arrow','\t\tlocal noseRange =')
     replace(hud,'matchInfo.Enabled=shown and not countingDown','matchInfo.Enabled=shown and not countingDown and not votePhase')
     replace(hud,'desk.update(plane,inHangar)','desk.update(plane,inHangar and not Root:GetAttribute("WinnersMoment"))')

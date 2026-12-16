@@ -12,7 +12,7 @@ base=ET.parse(VAULT/'lab-only.rbxlx' if three else OUT)
 town=ET.parse(VAULT/'trial-classroom.rbxlx')
 def name(i): return i.findtext('Properties/string[@name="Name"]')
 def get(parent,key,kind=None):
-    rows=[i for i in parent.iter('Item') if name(i)==key and (not kind or i.get('class')==kind)]
+    rows=[i for i in parent.iter('Item') if (not kind or i.get('class')==kind) and name(i)==key]
     assert len(rows)==1,(key,len(rows))
     return rows[0]
 def src(node): return node.find('Properties/ProtectedString[@name="Source"]')
@@ -227,8 +227,8 @@ if three:
   snapshot.nextMode=self.engine.round.mode
  elseif self.engine.round and self.engine.round.result then
   local result=table.clone(snapshot.result)''')
-    replace(hud,'local voteArrow, votePhase =','local countingDown=false\n\tlocal voteArrow, votePhase =')
-    replace(hud,'votePhase = snapshot.phase == "VOTE"','votePhase = snapshot.phase == "VOTE"\n\t\tcountingDown = snapshot.phase=="COUNTDOWN"')
+    replace(hud,'local voteArrow, votePhase, playing =','local countingDown=false\n\tlocal voteArrow, votePhase, playing =')
+    replace(hud,'votePhase, playing = snapshot.phase == "VOTE", snapshot.phase == "ACTIVE"','votePhase, playing = snapshot.phase == "VOTE", snapshot.phase == "ACTIVE"\n\t\tcountingDown = snapshot.phase=="COUNTDOWN"')
     replace(hud,'matchInfo.Enabled=shown','matchInfo.Enabled=shown and not countingDown')
     replace(hud,'local shown=plane~=nil','local shown=not Root:GetAttribute("RoomTrip") and plane~=nil')
     replace(module('TouchControls'),'local showing = (flying and','local showing = (flying and not Root:GetAttribute("RoomTrip") and')
@@ -256,10 +256,12 @@ if three:
     weather_burst(trial,module,cb,add,replace)
     from desk_vote import install as desk_vote
     desk_vote(client,trial,module,add,replace)
+    from finishes import apply
+    apply(base,[base.find('Item[@class="Workspace"]'),winter,get(trial,'RoomHeater','Model')],name)
     OUT=target/'ThreeMaps-FlightTest.rbxlx'
     tmp=OUT.with_suffix('.building')
     base.write(tmp,encoding='utf-8')
-    if not OUT.with_suffix('.rbxlx.lock').exists():tmp.replace(OUT)
+    if '--stage' not in sys.argv and not OUT.with_suffix('.rbxlx.lock').exists():tmp.replace(OUT)
     print(OUT,'staged' if tmp.exists() else 'ready')
     sys.exit(0)
 # Preserve the staged lab as a separate fallback.

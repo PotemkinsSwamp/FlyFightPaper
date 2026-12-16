@@ -22,9 +22,9 @@ Run GiantSwat.spec.luau through the Studio server connection after joining at th
 
 ## Tape roll clearance
 
-The isolated trial applies tape_roll.py to the loaded classroom during assembly. The four painted topper meshes stay unchanged visually. Separate invisible walls in Arena follow the oval opening and its flared ends. The boost, detection volume and overhead ice use the same center. Recheck the source dimensions before reusing this correction on another classroom revision. The source classroom and main game still need their own checks.
+The December 15 classroom uses the tape roll's own 40 tape and 24 liner segments. tape_roll.py verifies clearance and centers the boost and overhead ice on the real opening. Do not add the former invisible oval.
 
-Run TapeRoll.spec.luau in Studio Edit or on the server with asset access. Run TapeFlight.spec.luau on the server after joining with the starter plane. See the [clearance check](../../docs/playtests/2026-12-14-tape-roll.md).
+Run TapeRoll.spec.luau and TapeFlight.spec.luau on the Play server after joining a city round with a starter plane. See the [new clearance check](../../docs/playtests/2026-12-15-first-fold-refresh.md).
 
 ## Rebuild the standalone trial
 

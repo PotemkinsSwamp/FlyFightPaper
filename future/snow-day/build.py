@@ -69,7 +69,7 @@ def roof(s):
             for j,(r,depth,tone) in enumerate([(15,-3.5,1),(16,2.6,2),(22,h+.5,4),
                     ((end+20)*.5,h+.3,3),(end-5,h,4),(end-1.4,h*.74,3),
                     (end+.8,h*.39,2),(end-.1,-1.3,0)]):
-                y=488.4-(r-17.1)*70.8/63.86+depth
+                y=488.4-(r-17.5)*69.4/62.5+depth
                 rows[j].append(s.point(side(i,t*r,y,r),color(SNOW,tone+.30*scallop)))
     for a,b in zip(rows,rows[1:]): s.strip(b,a,True)
     # Shallow ridges of snow hug the sloping paper immediately above the ice.
@@ -83,7 +83,7 @@ def roof(s):
                 width=(5.8+1.4*wave)*(.1+sin(pi*t)**.55)
                 for j,(f,dy,c) in enumerate([(1,-.6,0),(.78,1.7,3),(.32,3.1,4),(.02,2.7,3),(-.14,1,1),(.06,-2,0)]):
                     r=80.85-width*f
-                    y=417.65+max(0,80.85-r)*1.11+dy*(.82+.16*wave)
+                    y=419+max(0,80-r)*1.11+dy*(.82+.16*wave)
                     if k in (0,20):y-=3
                     rows[j].append(s.point(side(i,x,y,r),color(SNOW,c)))
             for a,b in zip(rows,rows[1:]):
@@ -299,11 +299,11 @@ layers=[('Crown',roof),('Shelves',ledges),('Rims',rims),
 def validate_city(doc):
     # Do not apply these fitted overlays to a different version of the town.
     world=doc.find('Item[@class="Workspace"]')
-    expected={'bell-tower/39-roof-front-left':(40.48,451.715,40.48,80.96,73.37,80.96),
+    expected={'bell-tower/Roof-RoofCore':(0,453.70,0,35,69.4,35),
               'fountain':(-215,10.609,225,41.283,20.019,40.207),
               'Rug7_9':(-250,.3,250,100,.6,100),
-              'bell-tower/34-posts-front-left':(59.46,375.82,59.46,30.36,78.43,30.36),
-              'bell-tower/25-lower-bricks-front-left':(51.58,194.6,51.58,102.85,12,102.85)}
+              'bell-tower/Roof-Tip':(0,508.64,0,34.155,40.48,34.155),
+              'bell-tower/Roof-Eave':(0,417.5,0,162,3,162)}
     for it in world.iter('Item'):
         n=name(it)
         if n not in expected:continue

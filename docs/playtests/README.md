@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-15 First Fold refresh in ThreeMaps](2026-12-15-first-fold-refresh.md)
+
 - [2026-12-15 Cumulative hazard damage](2026-12-15-weather-damage.md)
 
 - [2026-12-15 Meteor arcs](2026-12-15-meteor-arcs.md)
