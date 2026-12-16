@@ -14,11 +14,17 @@ waiting on his yes to the ideas below. Nothing made, nothing uploaded. Roblox's 
 
 ## The pieces, and what I propose for each
 ### Title
-Roblox shows games less whose titles lead with giveaways; both rivals put a tag and an emoji in theirs.
-- **A: `Fly Fight Paper ✈️ Paper Plane Dogfights [BETA]`** (47 characters): the name, then the three words a player would
-  search for. The name alone has no "plane" in it.
-- **B (my pick since 2026-12-15): `Fly Fight Paper [BETA]`**: shortest; relies on the picture to say what the game is.
-- C: `[BETA] Fly Fight Paper: Paper Plane Dogfights`: the tag first, as your roadmap line says ("title with Beta").
+**The title says what the game is** (Alan, 2026-12-15): he likes plain `Fly Fight Paper [BETA]` better, but "if you type in paper
+plane, the game will pop up". So the words "Paper Plane Dogfights" go in. The exact form waits on him:
+- **`Fly Fight Paper Plane Dogfights [BETA]`** (38 characters, my pick): the name runs into the description, no word twice.
+- `Fly Fight Paper: Paper Plane Dogfights [BETA]` (45): the name stands alone, "Paper" twice.
+
+Roblox says keyword stuffing and repeated words in a name may push a game down, that the name and description both help
+players find it, that renaming often makes it harder to find, and that titles leading with giveaways are shown less
+([publishing](https://create.roblox.com/docs/production/publishing/publish-games-and-places),
+[discovery](https://create.roblox.com/docs/discovery), read 2026-12-15). One repeated word is our worry, not a stated
+limit. A matching title gets us into the results; it doesn't promise the top spot. The tag goes last, as most beta and
+alpha games on our charts do.
 
 ### Icon (square, 512 x 512, must still read at 150 x 150)
 **[The giant face](../../.planning/store-page/icon-giant-face.jpg)** (approved, Alan 2026-12-15): the approved "giant reaches in" picture redrawn square, the whole arm joined to the body. One big
@@ -178,8 +184,7 @@ five pictures means one refusal does not leave the page bare. The description sa
 
 ## What I need from you
 1. Nothing on the pictures: the icon and all five are approved. The final ones come from the real game.
-2. Title: A, B or C. My pick is now **B**: climbing games' titles are short (21 characters in the middle), and the
-   picture can say "dogfight". A stays the choice if being found by typing "paper plane" matters more.
+2. Title: which of the two forms above.
 3. Whether your account is ID-verified with 2-step on, and whether it has Plus or Premium and since when. One way to
    open the game to under-16s needs two months of it, so it is the only item here that takes calendar time.
 

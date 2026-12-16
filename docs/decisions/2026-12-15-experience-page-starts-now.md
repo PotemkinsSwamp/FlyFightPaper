@@ -17,6 +17,10 @@ concept images ... We can start building the actual experience page and all that
 - **The capsule's prize stays vague:** "don't say it's directly a secret skin ... a vague poke at it. Basically, that they
   only get it for playing the beta ... and completing the goals."
 
+## The same day, on the title
+- **The title describes the game:** he would like just the name with BETA, but "if you don't put what it easily described,
+  people can't search it"; so "paper plane dogfights" is in, "because if you type in paper plane, the game will pop up".
+
 ## The same day, on the pictures
 - **Pictures show how the game is played:** "we need images that ... show off like the game, not just that there are paper
   airplanes and some of them have skins ... these images need to imply something about how our game is played."
