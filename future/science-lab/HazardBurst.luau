@@ -7,8 +7,6 @@ local Rules=require(Root.Shared.CombatRules)
 local Lab=require(Root.Shared.LabEvents)
 local Burst={}
 local COUNT,POWER=6,276
--- Resistance to shots is independent of the damage dealt to a plane.
-local BREAK_DAMAGE=24
 local GRAVITY=Vector3.new(0,-106,0)
 local LIFE=1.14
 local function point(p,t)
@@ -136,7 +134,9 @@ function Burst.split(combat,shot,hit)
     if snow and (not giant or giant.ball~=item or giant.epoch~=round) then return false end
     local amount=Rules.shotDamage(shot.weapon,(hit.contact-shot.origin).Magnitude)
     local damage=(item.chipDamage or 0)+amount
-    if damage<BREAK_DAMAGE-1e-6 then
+    -- One Stubby Crayon hit, even if its damage is retuned later.
+    local threshold=flight.catalog:get("crayon").damage
+    if damage<threshold-1e-6 then
         item.chipDamage=damage
         state.remote:FireAllClients(-1,hit.contact,hit.at,snow,nil,round)
         return true

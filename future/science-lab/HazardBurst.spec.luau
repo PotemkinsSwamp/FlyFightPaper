@@ -91,8 +91,8 @@ local function run()
             local shot={weapon=f.catalog:get(id),owner=by or "O",origin=origin-Vector3.xAxis*(distance or 10)}
             return Burst.split(c,shot,hit)
         end
-        local counts={pellet=12,staple=6,spitball=8,rubber=15,thumbtack=4,popper=5,
-            paperclip=2,eraser=1,crayon=1,pencil=1}
+        local counts={pellet=20,staple=9,spitball=14,rubber=25,thumbtack=7,popper=8,
+            paperclip=4,eraser=2,crayon=1,pencil=1}
         for id,count in counts do
             local h=fresh()
             for i=1,count do
@@ -103,17 +103,18 @@ local function run()
             table.clear(s.pieces)
         end
         local ranged=fresh()
+        assert(strike(ranged,"paperclip","O",500) and ranged.item.chipDamage==24 and #s.pieces==0)
         assert(strike(ranged,"paperclip","O",500) and #s.pieces==6)
         table.clear(s.pieces)
         local old=fresh()
         assert(strike(old,"thumbtack","O",500) and old.item.chipDamage==2)
         local h=fresh()
         assert(not strike(old,"pencil") and not h.item.chipDamage)
-        assert(strike(h,"paperclip") and h.item.chipDamage==12)
-        assert(strike(h,"thumbtack") and h.item.chipDamage==18)
-        assert(strike(h,"spitball","T") and h.item.chipDamage==21 and #s.pieces==0)
-        assert(strike(h,"spitball","T") and #s.pieces==6)
-        for _,piece in s.pieces do assert(piece.owner==target and piece.weapon=="spitball") end
+        assert(strike(h,"eraser") and h.item.chipDamage==30)
+        assert(strike(h,"thumbtack") and h.item.chipDamage==36)
+        assert(strike(h,"spitball","T") and h.item.chipDamage==39 and #s.pieces==0)
+        assert(strike(h,"pellet","T") and #s.pieces==6)
+        for _,piece in s.pieces do assert(piece.owner==target and piece.weapon=="pellet") end
         table.clear(s.pieces)
         f.giant=nil
     end
