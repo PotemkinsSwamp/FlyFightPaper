@@ -10,13 +10,13 @@ waiting on his yes to the ideas below. Nothing made, nothing uploaded. Roblox's 
    Roblox counts how many who see the tile go on to play; that is the first thing it ranks a new game on
    ([discovery research](../research/ROBLOX-DISCOVERY-2026-12-01.md)).
 2. **On the game's own page:** the video first (if there is one), then the pictures, the title, the description, and
-   the event listing with its Notify Me button.
+   an event card when there is one (none in the beta).
 
 ## The pieces, and what I propose for each
 ### Title
 **`Fly, Fight, Paper Plane Dogfights [BETA]`** (40 characters; Alan's own wording, 2026-12-15). It says what the game is, so a search for
 "paper plane" can find it, no word comes twice, and the game's name is still in it, in order. The game itself, its logo, the
-description and the event keep the name Fly Fight Paper. `[BETA]` comes off at release; nothing else changes.
+description keep the name Fly Fight Paper. `[BETA]` comes off at release; nothing else changes.
 
 Roblox says keyword stuffing and repeated words in a name may push a game down, that the name and description both help
 players find it, that renaming often makes it harder to find, and that titles leading with giveaways are shown less
@@ -108,34 +108,19 @@ Play on PC, phone and tablet.
 or team"). Genre does not change ranking, but it puts us on the Shooter chart, and Roblox says its hand-picked
 Standout Games row is short of shooters.
 
-### Event listing (backlog E4)
-Roblox's form asks for a picture, a category, a title, a subtitle, a description, start and end times, the place, and
-private or public ([events](https://create.roblox.com/docs/en-us/production/promotion/experience-events)). It publishes no
-length limits, so check the form cuts nothing off. Ready to paste:
-
-| Field | Text |
-|---|---|
-| Title (28 characters) | Fly Fight Paper: Beta Launch |
-| Subtitle (38) | Only beta players get the time capsule |
-| Category | the closest to "launch" or "new content" on the form |
-| Starts and ends | starts when the game opens. The form needs an end time; it ends the listing, not the beta, so pick one on the day. The beta itself has no date: it runs until Alan has the numbers he needs |
-| Picture | its own, not one of the five page pictures (Roblox: a different one gets more players joining in). My pick: the capsule box on a desk |
-
-Description (392 characters):
-
-```
-The beta is open! Build a paper plane, launch it from your desk and dogfight over a toy town in a giant classroom.
-
-Finish the 8 beta goals and a time capsule is yours. It opens when the full game launches, and what's inside is a secret. Only beta players can earn one.
-
-Finish your first match to open a free chest. Bring friends: you earn 10% more Paper for each one in your match, up to 5.
-```
-
-- Make it **private** first and switch it to public when the game opens; a public event shows on the page at once.
-- **Notify Me only helps for an event that hasn't started.** Nobody can see our page before the game is public, so the
-  launch event will mostly show a Join button (Claude's reading). Notify Me earns its keep on the next one: list the
-  first update as an event about a week ahead.
-- The "Trending Events" chart needs 1,000 people signed up. Not a goal for the beta.
+### Event (backlog E4): none for the beta
+**Alan, 2026-12-15:** no event when the beta opens. The first one is the release / Update 1 event, once he has the beta
+numbers he needs ([decision](../decisions/2026-12-15-experience-page-starts-now.md#the-same-day-on-the-event)). Nothing
+to write or draw until then. The dropped "Beta Launch" words are in this file's history. Kept for that day:
+- **What it is:** a card on the game's page with its own picture, a title, a line under it, a date and one button. Before it
+  starts the button is Notify Me, and Roblox messages everyone who tapped it when it starts; after that it is Join Event.
+  Its own page adds a description ([events](https://create.roblox.com/docs/en-us/production/promotion/experience-events)).
+- **The form** wants a start and an end time, and private or public. Put it up about a week ahead, so beta players can sign up.
+- **The picture:** one big thing, few or no words, nothing important top left (the date covers it). With none, Roblox uses
+  our first page picture; it says a separate one does better.
+- **A real one like ours:** Cross Country, already open to play, posted "RELEASE!" days ahead and had 52,000 sign-ups
+  (2026-12-15). Sign-ups mostly follow a game's size, so they don't show which picture works.
+- The "Trending Events" chart needs 1,000 sign-ups.
 
 ### Content rating questionnaire (yours, in Creator Hub)
 Written out, question by question: [content rating answers](CONTENT-RATING-ANSWERS.md). One question is enough to open the beta
@@ -171,7 +156,7 @@ five pictures means one refusal does not leave the page bare. The description sa
 ## The order I would work in
 1. Alan's yes or changes to the ideas above.
 2. Concepts of the three icons and five pictures, through the shelf test and the design checklist. He picks.
-3. The words: title, description, event listing, and the questionnaire answer sheet. None of it needs Studio.
+3. The words: title, description, and the questionnaire answer sheet. None of it needs Studio.
 4. The final pictures from the real models and room, when the First Fold window is free.
 5. The page video comes from the clips work ([creative plan](MARKETING-CREATIVE-PLAN.md)), not from here.
 6. Everything shown together as the page would look; upload on his go.

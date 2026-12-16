@@ -31,7 +31,7 @@ game is a beta must. Roblox's rules on a second copy checked 2026-12-07 ([findin
 | **Enough replayability** | Modes, daily Gift Calendar, Treasure Map, missions, tally marks, ranks, chests, friends' bonus | Built |
 | **Telemetry** | The list below | Built: all four steps (2026-12-05 to 2026-12-06; [plan](TELEMETRY-PLAN.md)) |
 | **Goes well, not just measures** (Alan 2026-12-07) | The combo chain with rising hit pitch; room liveliness; the starting Paper chest; come-back reminders; bots at the players' skill ([decision](../decisions/2026-12-07-before-the-beta-engagement.md)) | Built: the combo chain (2026-12-08), the welcome chest (OK'd 2026-12-07), come-back reminders (2026-12-07; the next-day note stays off until you send the `DailyGift` string's id), bots at the players' skill (2026-12-08), room life (2026-12-09, both passes "looks good") |
-| **Going public** | Store page (icon, pictures, title with "Beta", description: your rule, last) with the Roblox Events listing (E4), videos and pictures in the same pass; Roblox's maturity questionnaire (you, Creator Hub); ~~the aim-cheat recording (I2)~~, dropped 2026-12-13 ([decision](../decisions/2026-12-13-backlog-trim-and-graphics.md)) | [Store page note](STORE-PAGE-PLAN.md) written 2026-12-09, parked, and **taken up again by Alan 2026-12-15** ([decision](../decisions/2026-12-15-experience-page-starts-now.md)); uploading stays last. It found Roblox's rule that a new game opens to age-checked 16+ players only |
+| **Going public** | Store page (icon, pictures, title with "Beta", description: your rule, last), videos and pictures in the same pass; Roblox's maturity questionnaire (you, Creator Hub); ~~the aim-cheat recording (I2)~~, dropped 2026-12-13 ([decision](../decisions/2026-12-13-backlog-trim-and-graphics.md)) | [Store page note](STORE-PAGE-PLAN.md) written 2026-12-09, parked, and **taken up again by Alan 2026-12-15** ([decision](../decisions/2026-12-15-experience-page-starts-now.md)); uploading stays last. It found Roblox's rule that a new game opens to age-checked 16+ players only |
 
 ## 1b. The "what's next" list (Alan, 2026-12-09)
 When Alan asks what's next or what else we can do, the answer comes from this list (store page, publishing and
@@ -93,7 +93,8 @@ beta's numbers, the content is enough for the beta ([decision](../decisions/2026
 Prestige and the "My profile" page; the season pass (F1); weapon mastery (its own plan); level-up rewards;
 Mythicals worth $15-20 (H9); more skins (H10);
 weekly live and surprise events; the fold card selling
-skins and trails (F6) and the winners' "check it out" link (F6b); moving the game to a group (E2, "at the end"). **Moved before the
+skins and trails (F6) and the winners' "check it out" link (F6b); moving the game to a group (E2, "at the end"); **our first Roblox event, the
+release / Update 1 event** (E4), when the beta numbers are in. **Moved before the
 beta (Alan 2026-12-07, [decision](../decisions/2026-12-07-before-the-beta-engagement.md)):** the combo chain with rising
 hit pitch, room liveliness, the starting Paper chest, come-back reminders, bots at the players' skill.
 **Update 2:** weather events and the second map ([backlog](RELEASE-BACKLOG.md) J4); the second map's Tripo

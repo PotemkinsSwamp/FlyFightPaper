@@ -86,7 +86,7 @@ capture can't look backwards, so recording has to start before the moment (for e
 
 **Stage 2 (all ages)**
 - Kid-audience creators; a pay-per-view clipping campaign (from about $500) if the numbers hold; ads on Maximize
-  Plays; the Event listing; the 28-day Up-and-Coming window.
+  Plays; the release / Update 1 event (backlog E4); the 28-day Up-and-Coming window.
 
 ## Money: three choices (Alan's)
 | | First month | What it buys |

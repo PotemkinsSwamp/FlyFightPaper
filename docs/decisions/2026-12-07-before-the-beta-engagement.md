@@ -22,7 +22,8 @@ fold cam; the kill feed's own coloured rows (B5) are close enough. More skins (H
 
 Later, but before Update 1 if at all: **the report card that counts up** (C1-C2), looked at later.
 With the store page, right before the beta launch: **the Roblox Events listing** (E4), in the same pass as the
-pictures, descriptions and videos.
+pictures, descriptions and videos. (Changed 2026-12-15: no event for the beta, the first is the release / Update 1
+[event](2026-12-15-experience-page-starts-now.md#the-same-day-on-the-event).)
 
 Not discussed, so unchanged: level-up rewards (D4), the Mythicals worth $15-20 (H9, already "before launch"), prestige
 and profile, mastery, the season pass, events, the group, the fold card selling looks (F6, F6b).

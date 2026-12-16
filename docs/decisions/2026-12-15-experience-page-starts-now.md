@@ -37,4 +37,12 @@ concept images ... We can start building the actual experience page and all that
 - **Nothing untrue:** the picture of a plain plane turning into the Dragon is out ("implies something about our game that
   is not true"); less on skins, more of what is really in our map.
 
+## The same day, on the event
+- **No event when the beta opens:** "skip the opening event and put the release/UPD 1 on the backlog for when we have the
+  numbers, then we will come back to it."
+- **Why:** an event needs an end date, and the beta has none: "what if we don't get our numbers in that time frame?" It
+  also could not collect sign-ups, because nobody sees our page before that day. The release / Update 1 event can: beta
+  players sign up, and their time capsule opens on the day.
+- So there is no event picture to make now. It waits as [backlog](../plan/RELEASE-BACKLOG.md) E4.
+
 Back to the [decisions list](README.md)
