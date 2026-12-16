@@ -48,16 +48,17 @@ return function()
         local scale=Instance.new("UIScale",face)
         local paper=Card.paper(face,"Award","ticket",0,0,556,156)
         paper.ImageColor3=Color3.fromHex(row.hint and "C1E6FF" or "FFF0BD")
-        local star=UI.image(paper,"Star",Art.results.goldStar,29,32,95,92,-10)
+        local icon=if not row.bonus then Art.results.goldStar elseif row.bonus.chest then Art.hangarShelf.chestPrints[row.bonus.chest].half.image else Art.shop.iconPaperPile
+        local star=UI.image(paper,"Star",icon,29,32,95,92,-10)
         star.ScaleType=Enum.ScaleType.Fit
         UI.image(paper,"Pin",Art.hud.pinRed,48,-7,40,40)
         local blue=Color3.fromHex("183B73")
         local isAlbum=row.id:sub(1,6)=="album_"
-        local label=if row.hint then "Secret discovered!" elseif isAlbum then "Album goal!" else "Achievement!"
+        local label=if small and row.bonus then "+ "..goals.bonusText(row) elseif row.hint then "Secret discovered!" elseif isAlbum then "Album goal!" else "Achievement!"
         Card.ink(paper,"Earned",label,130,small and 15 or 9,388,44,small and 40 or 36,blue)
         Card.ink(paper,"Title",row.title,117,small and 56 or 46,413,small and 78 or 59,small and 60 or 50,UI.INK)
         if not small then
-            local text=row.task
+            local text=row.bonus and ("+ "..goals.bonusText(row)) or row.task
             if row.prize then text=UI.commas(row.goal).." "..string.lower(text) end
             Card.ink(paper,"Detail",text,112,102,417,39,31,blue)
         end

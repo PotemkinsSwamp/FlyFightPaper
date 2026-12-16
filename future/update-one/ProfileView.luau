@@ -537,8 +537,9 @@ return function(gui,request,practice,exit)
             end
             if tab==9 then
                 selected=selected or firstNew or 1
-                require(script.Parent.AwardBoard)(pageRoot,state.awards,selected,change,word,strip,note,newGroups,seenTitles,function(id)
+                require(script.Parent.AwardBoard)(pageRoot,state.awards,selected,change,word,strip,note,newGroups,seenTitles,function(id,group)
                     if busy then return end
+                    selected=group or selected
                     busy=true
                     local ok,data=pcall(request,"wear",state.rev,id)
                     busy=false

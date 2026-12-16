@@ -132,7 +132,7 @@ return function()
     awards.credit(pilot,{mode="hold"},{type="TrialProgress"})
     for _=1,5 do awards.credit(pilot,{}, {type="ChestOpened"}) end
     assert(awards.view(pilot).earned.graduate and awards.view(pilot).total==5)
-    assert(#awards.rows==30 and not awards.rows[24].hint and awards.rows[25].hint)
+    assert(#awards.rows==36 and not awards.rows[24].hint and awards.rows[25].hint)
     for _,row in awards.rows do
         if not row.prize then continue end
         local marks={[row.key]=row.goal-1}
@@ -152,5 +152,65 @@ return function()
         local after=awards.view(full)
         assert(after.wear==row.id and after.counts[row.key]==row.goal and after.earned[row.id])
     end
+    -- Run each pair with either leg missing, both met, then an extra event.
+    local payouts=0
+    for _,row in awards.rows do
+        if not row.bonus then continue end
+        payouts+=1
+        for _,key in {row.key,row.stat} do
+            local data=schema.defaults(catalog)
+            local marks={[row.key]=row.goal,[row.stat]=row.times}
+            marks[key]-=1
+            data.extensions=data.extensions or {}
+            data.extensions.awards={counts=marks,earned={},wear=""}
+            local stock=data.chests.stock
+            local balance,earned,paid=data.paperMilli,data.earnedPaperMilli,data.purchasedPaperMilli
+            local sticker,ribbon=stock.sticker,stock.blue_ribbon
+            awards.credit(data,{event="speedTest"},{type="FlightRecorded"})
+            assert(not awards.flightEvent("speedTest"))
+            awards.credit(data,{},{type="ChestOpened"})
+            assert(not awards.equip(data,row.id) and data.paperMilli==balance and stock.sticker==sticker and stock.blue_ribbon==ribbon)
+            marks[key]+=1
+            awards.credit(data,{},{type="ChestOpened"})
+            assert(awards.equip(data,row.id))
+            awards.credit(data,{mode="hold"},{type="TrialProgress"})
+            assert(data.paperMilli==balance+(row.bonus.paper or 0)*1000)
+            assert(data.earnedPaperMilli==earned+(row.bonus.paper or 0)*1000 and data.purchasedPaperMilli==paid)
+            assert(stock.sticker==sticker+(row.bonus.chest=="sticker" and 1 or 0))
+            assert(stock.blue_ribbon==ribbon+(row.bonus.chest=="blue_ribbon" and 1 or 0))
+            assert(schema.validate(data,catalog))
+        end
+    end
+    assert(payouts==6)
+    local recordOwner={Data=schema.defaults(catalog),IsActive=function()return true end}
+    local store=profiles.new({mock=true,catalog=catalog,unix=function()return now end,random=function()return 1 end})
+    assert(store:attach("810",recordOwner,{connected=true,mapLoaded=true}).status=="ok")
+    flight.seed(recordOwner.Data)
+    local start=recordOwner.Data.paperMilli
+    local initial=recordOwner.Data.chests.stock.sticker
+    local function event(key)
+        local op=assert(store:prepare("810",{kind="trialFlight",event=key}))
+        assert(store:apply("810",op).status=="ok")
+        assert(store:apply("810",op).replayed)
+    end
+    for _=1,25 do event("launches") end
+    for _=1,9 do event("landings") end
+    assert(recordOwner.Data.paperMilli==start)
+    event("landings")
+    event("launches")
+    assert(recordOwner.Data.paperMilli==start+100000 and awards.view(recordOwner.Data).earned.air_mail)
+    for i=1,5 do event("vent"..i) end
+    for _=1,3 do event("pond") end
+    event("vent1")
+    assert(recordOwner.Data.chests.stock.sticker==initial+1 and awards.view(recordOwner.Data).earned.field_trip)
+    local album=require(root.Trial.PilotCollection)
+    local titles=album.titles(album.ownedTitles(recordOwner.Data))
+    for _,item in titles do
+        if item.id=="snack" then assert(item.name=="Gerbil Snack" and item.source=="Mind the little paws") end
+    end
+    assert(awards.equip(recordOwner.Data,"field_trip"))
+    assert(awards.equip(recordOwner.Data,"air_mail"))
+    assert(recordOwner.Data.paperMilli==start+100000 and recordOwner.Data.chests.stock.sticker==initial+1)
+    assert(schema.validate(recordOwner.Data,catalog))
     return true
 end

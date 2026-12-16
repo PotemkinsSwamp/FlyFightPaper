@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-15 One Titles list and earned bonuses](2026-12-15-title-rewards.md)
+
 - [2026-12-15 Hidden titles and achievement notices](2026-12-15-discoveries.md)
 
 - [2026-12-15 First Fold in the Update 1 vault](2026-12-15-flight-baseline.md)

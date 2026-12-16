@@ -42,14 +42,33 @@ A.rows={
         task="Matches won",key="careerWins",goal=300,feat="Free-for-all wins",stat="ffaWins",times=75},
     {id="nova_legend",title="Gravity Breaker",prize="skin_nova",item="Supernova",place="Skin",
         task="Matches finished",key="careerMatches",goal=1000,feat="Matches with an 8-fold streak",stat="streakEight",times=150},
-    -- Hidden titles share the original four tabs. A hint is public until discovered.
+    -- Show each title by name. Keep the exact rule behind its clue.
     {id="snack",title="Gerbil Snack",task="Caught by the gerbil",hint="Mind the little paws",key="gerbilCaught",goal=1,group=1},
     {id="frostfire",title="Frostfire",task="Survive 5 blizzards",hint="Outlast the whiteout",key="snowSurvived",goal=5,group=1},
     {id="survivor",title="Eruption Survivor",task="Survive 5 eruptions",hint="Wait out the ash",key="lavaSurvived",goal=5,group=2},
     {id="thin_ice",title="Thin Ice",task="5 folds from dropped ice",hint="Look up. Time it right.",key="iceFolds",goal=5,group=2},
     {id="snow_break",title="Slush Maker",task="Shatter 5 snowballs",hint="Catch a frozen pitch",key="snowBroken",goal=5,group=3},
     {id="meteor_break",title="Meteor Breaker",task="Shatter 10 meteors",hint="Split a falling star",key="rocksBroken",goal=10,group=4},
+    -- Pair real milestones. Award both the title and its bonus on the same profile transaction.
+    {id="air_mail",title="Air Mail",group=15,task="Launches",key="launches",goal=25,
+        feat="Desk landings",stat="landings",times=10,bonus={paper=100}},
+    {id="field_trip",title="Field Trip",group=15,task="Pond flyby matches",key="pond",goal=3,
+        feat="Different vent finds",stat="secrets",times=5,bonus={chest="sticker"}},
+    {id="orbit",title="In Orbit",group=15,task="Different lab planets",key="labPlanets",goal=5,
+        feat="Speed pickups",stat="speed",times=50,bonus={paper=150}},
+    {id="wingmate",title="Wingmate",group=16,task="Assists",key="careerAssists",goal=30,
+        feat="Matches finished",stat="careerMatches",times=10,bonus={paper=200}},
+    {id="clutch",title="Clutch Pilot",group=16,task="Matches with a final-minute fold",key="late",goal=5,
+        feat="Matches with a 2-fold streak",stat="doubles",times=3,bonus={chest="sticker"}},
+    {id="storm_chaser",title="Storm Chaser",group=16,task="Earn Frostfire",key="snowSurvived",goal=5,
+        feat="Earn Eruption Survivor",stat="lavaSurvived",times=5,bonus={chest="blue_ribbon"},linked=true},
 }
+function A.bonusText(row)
+    local b=row.bonus
+    if not b then return "" end
+    if b.paper then return b.paper.." Paper" end
+    return b.chest=="blue_ribbon" and "Blue Ribbon chest" or "Sticker chest"
+end
 -- Album goals are permanent unlocks, separate from wearable starter titles.
 A.albumGroups={"Takeoff","Explorer","Space","Teamwork","Streaks","Arcade"}
 A.album={}
@@ -87,6 +106,10 @@ for i,row in A.rows do
     if row.hint then
         assert(row.group>=1 and row.group<=4 and not hidden[row.key])
         hidden[row.key]=row
+    elseif row.bonus then
+        local b=row.bonus
+        assert(row.stat and row.times>0 and ((b.paper and b.paper>0 and not b.chest)
+            or (not b.paper and (b.chest=="sticker" or b.chest=="blue_ribbon"))))
     elseif i>A.starters then
         assert(row.prize and not prizes[row.prize] and row.item and row.place)
         prizes[row.prize]=row.id
@@ -207,6 +230,14 @@ function A.credit(p,op,result)
     end
     for _,row in A.rows do
         if not a.earned[row.id] and A.complete(row,a.counts) then
+            local bonus=row.bonus
+            if bonus and bonus.paper then
+                local milli=bonus.paper*1000
+                p.paperMilli+=milli
+                p.earnedPaperMilli+=milli
+            elseif bonus then
+                p.chests.stock[bonus.chest]+=1
+            end
             a.earned[row.id]=true
         end
     end

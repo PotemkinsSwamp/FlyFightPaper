@@ -52,7 +52,7 @@ The [roadmap](../../docs/plan/BETA-ROADMAP.md) sets the timing. The proposed pas
 
 Use the [integration checklist](INTEGRATION.md) for the feature register, dependencies, release tests and rollback steps.
 
-Try [pilot achievements](ACHIEVEMENTS.md) in the combined export. Launch once in a match, then go to My profile > Achievements. Select Wear title on First Flight. Choose Career goals to compare the longer goals for titles, trails and matching skins.
+Try [pilot achievements](ACHIEVEMENTS.md) in the combined export. Launch once in a match, then go to My profile > Achievements. Select Wear title on First Flight. Scroll down through Titles to Career goals to compare the longer goals for titles, trails and matching skins.
 
 **Start with [the Prestige ladder](PRESTIGE-PLAN.md), [saved plane capacity](HANGAR-PLAN.md), and [the future skin list](COSMETICS.md).** The local StartHere.html combines these notes with [the board](board/PrestigeBoard.png) and the [badge frame sheet](board/BadgeShelf.png).
 

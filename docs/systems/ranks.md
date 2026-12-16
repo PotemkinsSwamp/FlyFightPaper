@@ -2,7 +2,7 @@
 
 ## Update 1 vault
 
-[Hidden titles and notices](../playtests/2026-12-15-discoveries.md) use the [lifetime achievement catalogue](../../future/update-one/ACHIEVEMENTS.md#discoveries-in-threemaps). Locked titles stay hidden in the Pilot Album too.
+[Titles and bonus rewards](../playtests/2026-12-15-title-rewards.md) use the [lifetime achievement catalogue](../../future/update-one/ACHIEVEMENTS.md#bonus-rewards). Locked discovery names are visible in both places. Only the requirement stays behind a hint.
 
 The [pilot journal](../decisions/2026-12-15-profile-journal.md) shows the next rank beside the equipped ID. The [pilot album](../decisions/2026-12-13-pilot-album.md) puts the earned rank on a custom card in the combined local FlightTests. The [whole mini profile](../decisions/2026-12-15-whole-profile.md) uses the equipped theme from the pin through the stats, with [Play checks](../playtests/2026-12-15-whole-profile.md). Changing the design leaves progression alone. For every new card follow the [full-height artwork checklist](../../future/update-one/album/CARD-CHECKLIST.md). See the [Studio checks](../playtests/2026-12-15-card-sheets.md) for account isolation.
 

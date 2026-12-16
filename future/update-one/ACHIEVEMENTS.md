@@ -2,7 +2,7 @@
 
 ## Where it stands
 
-Find Achievements under My profile in the [combined FlightTest](README.md). Starter titles mixes six discoveries into the original twelve goals. The blue question marks give a hint and a progress meter. The Pilot Album also hides the name and rule until earned. Career goals adds another twelve under Desk, Hangar, Trails and Skins. The counter shows all earned titles. Green tabs have new rewards. Opening the board jumps to the first unseen group.
+Open My profile > Achievements > Titles in the [combined FlightTest](README.md). Scroll or swipe through one list, move a row with Up and Down, or use the green shortcut to jump to the next section. Starter titles, Bonus rewards and Career goals share that list. Album goals stays separate. Opening the board goes to the first unseen title. The six blue discoveries show their names, a hint and numeric progress. Their exact rules remain hidden until earned, including in the Pilot Album.
 
 Earn a title automatically, then choose Wear title. It appears under the pilot name on the plane. A new choice replaces the previous one. Remove title clears the display only. No combat, Paper or XP bonus. All titles and counts survive a Prestige. Stopping Play clears the temporary profile. [Everything unlocked](README.md#pilot-album) grants test ownership without manufacturing achievement counts.
 
@@ -20,6 +20,21 @@ Earn a title automatically, then choose Wear title. It appears under the pilot n
 The trial uses one mark for the final break. Earlier hits, fragments, ordinary collisions and the Precision Paperclip do not earn it. Thin Ice excludes natural drops, a direct brush with fixed ice, nonfatal hits, teammates and self. It changes no match scoring. Survival requires flight at the start of the hazard after the warning and no fold or departure before it clears. Returning to the desk alive is allowed. A shortened event earns nothing. Progress belongs to the lifetime record.
 
 AwardNotice.luau gets newly earned keys only after the server updates a profile. The flight slip is brief. A second queue keeps full reveals for voting or leaving the match. On phone the larger card waits for the open ballot to close. Restoring a profile or changing to the preview account must not announce historical unlocks. Cosmetic art remains a separate decision.
+
+## Bonus rewards
+
+These six permanent goals give the title and the listed bonus together, once per account. Both requirements are cumulative. Trial amounts await economy review.
+
+| Title | Requirements | Extra reward |
+| --- | --- | --- |
+| Air Mail | 25 launches and 10 landings | 100 Paper |
+| Field Trip | Fly low over the pond in three matches and find all five vent secrets | Sticker chest |
+| In Orbit | Visit all five lab planets and collect 50 speed pickups | 150 Paper |
+| Wingmate | 30 assists and 10 finished matches | 200 Paper |
+| Clutch Pilot | Fold an opponent in the last minute of five matches and get a two-fold streak in three matches | Sticker chest |
+| Storm Chaser | Earn Frostfire and Eruption Survivor | Blue Ribbon chest |
+
+Credit uses the same server counters as the related titles and album goals. The bonus enters earned Paper or unopened chest stock during the same profile operation as the unlock. Equipping, replaying a transaction and switching to the all-unlocked preview do not issue rewards. No pass items or paid chest credits change.
 
 ## Album goals
 
@@ -47,17 +62,17 @@ The banner on each [career card](board/CareerSkins.png) names its future reward 
 - Three desk pieces, one rooftop piece and two interior pieces give four public displays out of six. See [display planning](HANGAR-PLAN.md).
 - Ink Eclipse pairs folding totals with high-scoring matches. Royal Riot pairs total wins with free-for-all wins. Supernova pairs match completions with a run of folds in one life. Each qualifying match can advance both counts. A completed requirement turns green and says Done while the other count stays visible. An eight-fold streak also counts toward the five-fold goal. Each mark counts at most once per match.
 - Set progress runs in parallel from the start. Each skin's higher requirements include its matching trail. Wearing a title or trail is never a prerequisite.
-- Only completed matches with another participant count toward career match goals. Normal bots can count. Studio forced finishes, solo rounds, withdrawals, practice XP and repeated transactions do not qualify. Landings and mission claims use their own confirmed events. This solo copy has bots off. Use PerkChecks.luau to test late thresholds on separate records.
+- Only completed matches with another participant count toward career match goals. Normal bots can count. Studio forced finishes, solo rounds, withdrawals, practice XP and repeated transactions do not qualify. Landings and mission claims use their own confirmed events. The combined test supports bots. Use PerkChecks.luau to test late thresholds on separate records.
 - Before adding art, check the saved achievement IDs against the reward mapping on login and on unlock. Grant each approved item once by its stable key. Keep previously earned IDs if thresholds change. Approve names, models, ownership migration and the actual equip flows separately.
 
 ## Code
 
 Run NavigationChecks.luau through the Studio client connection on a fresh combined main menu. It uses Roblox virtual input to press the buttons and verify their destinations. Start desktop tests in the default window. Leave fixed-resolution simulation off when returning the game to Alan.
 
-Achievements.luau owns the 24 title IDs and 17 album goals, cosmetic keys, targets, names and counters. AwardBoard.luau draws one group at a time. flight_awards.py wires the combined export to the server's flight events and validated profile operations. FlightEconomy.luau exposes a copy for display. FlightProgress.luau accepts equipped IDs and the server checks them again inside the profile operation. PerkChecks.luau exercises the rules against fresh records.
+Achievements.luau owns the 36 title IDs and 17 album goals, cosmetic keys, targets, names and counters. AwardBoard.luau draws the continuous title list and the album pages. flight_awards.py wires the combined export to the server's flight events and validated profile operations. FlightEconomy.luau exposes a copy for display. FlightProgress.luau accepts equipped IDs and the server checks them again inside the profile operation. PerkChecks.luau exercises the rules against fresh records.
 
 ## Next decisions
 
 Review names and thresholds with Alan. Compare hours to unlock across skill bands with the beta data, especially free-for-all availability and long streaks. FlightTest has no permanent grants. For production, separate lifetime counters, permanent earned IDs and the single displayed ID. Backfill only trusted history. Verify visibility with multiple pilots and desk changes. A retired title needs a safe fallback. Keep the earned ID if an item becomes temporarily unavailable.
 
-Social goals need a real party. Keep the original classroom and lab available when planning map rotation. Decide how to hint at secret goals before adding them. Distance flown and daily streaks are candidates for another set of displays. Check [release gates](INTEGRATION.md) before transferring anything.
+Social goals need a real party. Keep the original classroom and lab available when planning map rotation. Distance flown and daily streaks are candidates for another set of displays. Check [release gates](INTEGRATION.md) before transferring anything.
