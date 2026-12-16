@@ -491,7 +491,7 @@ function RoundEnd.start()
 		for _, p in list do if p.displayName == me then state.mine = p end end
 		-- Studio: workspace DevMatchPaper fakes your Paper this match (XP to match), to see the Double button and the jar
 		local fake = RunService:IsStudio() and workspace:GetAttribute("DevMatchPaper")
-		if fake and state.mine then state.mine.paper, state.mine.xp = fake, math.floor(fake * 0.68 / 0.363) end
+		if fake and state.mine then state.mine.paper, state.mine.doublePaper, state.mine.xp = fake, fake, math.floor(fake * 0.68 / 0.363) end
 		local teamRound = snap.mode ~= "FFA" and snap.teams ~= nil
 		-- Grades from each pilot's place in the whole class: free-for-all the place shown; a team round by points across
 		-- both teams (its places only rank the winning team, so the losing team's best got a C; seen in Play 2026-11-11).
@@ -513,7 +513,7 @@ function RoundEnd.start()
 			heading(it, snap, teamId, false, state.mine and state.mine.place)
 			it.pocket.Visible = mine
 			-- "(2x)" when 2x Paper paid part of it (Alan 2026-11-12 couldn't tell whether his 2x had worked)
-			local doubled = mine and (state.mine.paper or 0) > (state.mine.missedPaper or state.mine.paper or 0)
+			local doubled = mine and (state.mine.doublePaper or 0) > (state.mine.missedPaper or state.mine.doublePaper or 0)
 			-- Flying with friends (Alan 2026-11-30): +10% Paper per Roblox friend while they were in the match (counted live),
 			-- beside the Paper: the friends who counted and the Paper they added.
 			local friends = mine and state.mine.friends or 0
@@ -539,7 +539,8 @@ function RoundEnd.start()
 			-- An invited player's match that wasn't a real one (Alan 2026-11-30): their invite gift waits, and the note says why.
 			if mine and state.mine.giftWaiting then note(it, "Fly and fight a whole match for your gift!", false) end
 		end
-		local paper, xp = state.mine and state.mine.paper or 0, state.mine and state.mine.xp or 0
+		-- (the offer says what it pays: Most Wanted Paper is never doubled)
+		local paper, xp = state.mine and state.mine.doublePaper or 0, state.mine and state.mine.xp or 0
 		local price, worthRobux = CommerceRules.matchDoublePrice(paper)
 		price = price and Prices.robux("match_double_" .. price, price)
 		offerMatch = snap.matchId or true

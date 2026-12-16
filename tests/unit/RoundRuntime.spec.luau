@@ -241,7 +241,7 @@ function Spec.run()
    runtime:queueSettlement();runtime:queueSettlement()
    local expected=offline and 100 or 126
    assert(claims==1 and wallet.paperMilli==expected*1000 and runtime:matchTotals(row).paper==expected)
-   assert(runtime:matchTotals(row).missedPaper==0)
+   assert(runtime:matchTotals(row).missedPaper==0 and runtime:matchTotals(row).doublePaper==expected-100)
   end
  end)
  test("a Most Wanted or bounty claim reaches the Paper note once, with the save's own total at that moment",function()

@@ -44,13 +44,16 @@ function PaperNote.tab(gui, total)
 	local w = 330 * s
 	local x = round and round.AbsoluteSize.X > 0 and round.AbsolutePosition.X - 12 * s - w / 2 or gui.AbsoluteSize.X * 0.5 - 470 * s
 	local y = round and round.AbsoluteSize.Y > 0 and round.AbsolutePosition.Y - gui.AbsolutePosition.Y + round.AbsoluteSize.Y / 2 or 40 * s
-	-- No room for it between the Menu button and the strip (a phone, a small window): under the Menu button instead.
-	local menu = gui.Parent:FindFirstChild("GameMenu")
-	menu = menu and menu:FindFirstChild("OpenMenu", true)
-	if menu and menu.AbsolutePosition.X + menu.AbsoluteSize.X + ScreenFit.GAP > x - w / 2 then
-		local h = w * 134 / 984
-		local left, top = ScreenFit.topLeft(gui, Vector2.new(w, h))
-		x, y = left + w / 2, top + h / 2
+	-- It would lie on the Menu button or the friends tag beside it (most windows): one row lower, still left of the strip.
+	for _, name in { "GameMenu", "FriendsTag" } do
+		local other = gui.Parent:FindFirstChild(name)
+		other = other and other.Enabled and other:FindFirstChild(name == "GameMenu" and "OpenMenu" or "FriendsTag", true)
+		if other and other.Visible and other.AbsolutePosition.X + other.AbsoluteSize.X + ScreenFit.GAP > x - w / 2 then
+			local h = w * 134 / 984
+			local left, top = ScreenFit.topLeft(gui, Vector2.new(w, h)) -- (right of a phone's Health and Lift)
+			x, y = math.max(x, left + w / 2), top + h / 2
+			break
+		end
 	end
 	local tab = paper(gui, UIArt.ingame.tapeLabel, 984 / 134, w, "Paper  " .. PaperUI.commas(total), 36 * s)
 	tab.Rotation, tab.Position = -2, UDim2.fromOffset(x, -40 * s)

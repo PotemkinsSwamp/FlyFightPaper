@@ -1477,6 +1477,7 @@ function Runtime:matchTotals(row)
  local earned=self.earnedTotals[row.actorId] or {paper=row.contribution*Economy.paper_per_point,xp=row.contribution*Economy.xp_per_point}
  local final=self.finalRewards[row.key] or {paper=row.finalPaper,xp=row.finalXP,missed=row.finalPaper-(row.wantedPaper or 0)}
  return {paper=math.floor(earned.paper+final.paper),xp=math.floor(earned.xp+final.xp),
+  doublePaper=math.floor(earned.paper+final.paper)-(row.wantedPaper or 0), -- what "Double this match" adds: no Most Wanted Paper
   missedPaper=math.floor((earned.missed or earned.paper)+(final.missed or final.paper))} -- (not paid yet: counted as 1x)
 end
 function Runtime:doubleMatch(player)
@@ -1485,7 +1486,7 @@ function Runtime:doubleMatch(player)
  for _,row in ipairs(r.result.participants) do
   if row.controllerType=="human" and row.userId==player.UserId then
    local totals=self:matchTotals(row)
-   self.hangar:doubleMatch(player,{matchId=r.id,paper=totals.paper-(row.wantedPaper or 0),xp=totals.xp})
+   self.hangar:doubleMatch(player,{matchId=r.id,paper=totals.doublePaper,xp=totals.xp})
    return
   end
  end
@@ -1545,7 +1546,7 @@ function Runtime:step(dt)
    for _,private in ipairs(self.engine.round.result.participants) do
     if public.actorId==private.actorId then
      local totals=self:matchTotals(private)
-     copy.paper=totals.paper;copy.missedPaper=totals.missedPaper;copy.xp=totals.xp;local friends=self.friendCounts and self.friendCounts[private.key]
+     copy.paper=totals.paper;copy.doublePaper=totals.doublePaper;copy.missedPaper=totals.missedPaper;copy.xp=totals.xp;local friends=self.friendCounts and self.friendCounts[private.key]
      copy.friends=friends and friends.count;copy.friendPaper=friends and math.floor(friends.paper);copy.giftWaiting=self.giftWaiting and self.giftWaiting[private.key]
      local tally=self.tallyCounts and self.tallyCounts[private.key];copy.tally=tally and {marks=tally.marks,paper=math.floor(tally.paper),added=tally.added}
     end
