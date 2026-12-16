@@ -15,11 +15,11 @@ Previous (marketing): [Outnumbered is finished, tall and landscape](handoff-2026
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-16-0340-beta-lane-studio-check-done-voice-built-notes-next.md)
+[Current beta handoff](handoff-2026-12-16-0358-beta-lane-alans-notes-scoreboard-and-paper-note-next.md)
 
-★ START HERE (beta): bounties and challenges pass in Studio on PC and phone; voice and mute are written, not heard yet; 1014 rule tests pass. Next: notes and doodles, then clap and paper balls; Alan's own try of bounties and challenges is waiting on him. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
+★ START HERE (beta): Alan tried bounties and Most Wanted. Next, in order: their Paper in the counting note, buttons to see a gloat and a good game done to him, pictures of a scoreboard of its own that frees the mouse (his pick), the mouse slipping out at a low frame rate; then notes and doodles, clap and paper balls. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
 
-Previous (beta): [handoff-2026-12-16-0306-beta-lane-bounties-and-challenges-in-studio-check-next.md](handoff-2026-12-16-0306-beta-lane-bounties-and-challenges-in-studio-check-next.md)
+Previous (beta): [handoff-2026-12-16-0340-beta-lane-studio-check-done-voice-built-notes-next.md](handoff-2026-12-16-0340-beta-lane-studio-check-done-voice-built-notes-next.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 
