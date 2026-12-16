@@ -353,6 +353,7 @@ function Service:hit(attacker,target,amount,now,position,weaponId,far,soak)
  local health=target.model:GetAttribute("Health")
  local actual=math.min(amount,attacker.foeOf==target.id and health-1 or health);if actual<=0 then return end
  if target.card then return self:cardHit(attacker,target,health-actual,actual,position,weaponId) end
+ if self.flight.safe then return end -- FlightService will take no health, so this cannot start a scoring fight.
  local history=self.info[target.id].history
  for i=#history,1,-1 do if now-history[i].at>Config.assist_window_seconds then table.remove(history,i) end end
  table.insert(history,{attacker=attacker.id,at=now,damage=actual,identity=attacker.identity,weapon=weaponId,far=far or nil})
@@ -377,6 +378,14 @@ end
 function Service:death(p,cause)
  local now=workspace:GetServerTimeNow();local info=self.info[p.id]
  local killer,assists,damage,total,finisher=Rules.credit(info and info.history or {},now,p.stats.health,p.id,p.repairedAt,self.flight:spitCredit(p,now))
+ local rammer=cause=="collision" and p.how and p.how.kind=="ram" and p.how.rammer
+ if rammer then
+  killer,finisher,assists=rammer,nil,{}
+  for id,amount in pairs(damage) do
+   if id~=rammer and amount>=p.stats.health*Config.assist_min_fraction_original_health then table.insert(assists,id) end
+  end
+  table.sort(assists)
+ end
  if cause=="vacancy" or cause=="round_end" then killer=nil;assists={} end
  if killer and self.flight.records[killer] then
   local record=self.flight.records[killer];record.kills+=1
@@ -392,7 +401,7 @@ function Service:death(p,cause)
  local how=table.clone(p.how or {kind=cause=="weapon" and "weapon" or "crash"})
  local killerName=killer and self.flight.records[killer] and self.flight.records[killer].name or nil
  -- (a crash the folder gets the fold for too: the fold cam's Weapon card shows what hit you; Alan 2026-12-04, it was missing)
- if killer then
+ if killer and not rammer then
   for _,entry in ipairs(info and info.history or {}) do if entry.attacker==killer then how.weapon=entry.weapon end end
  end
  how.template,how.t=Lines.plan(how,killerName)
@@ -401,9 +410,20 @@ function Service:death(p,cause)
  -- Fold at a distance (Alan 2026-11-07): the folding hit was a shot already falling past its range.
  -- ponytail: paid to the folder only; a falling finishing shot by an assist gets its usual finishing bonus.
  local last=info and info.history[#info.history]
- local far=killer~=nil and last~=nil and last.attacker==killer and last.far==true
- if self.onDeath then self.onDeath(p,cause,killer,assists,info and info.history or {},damage,total,finisher,far) end
- for _,shot in pairs(self.shots) do if shot.owner==p.id then self:finish(shot) end end
+ local far=not rammer and killer~=nil and last~=nil and last.attacker==killer and last.far==true
+ if self.onDeath then
+  local health=folder and folder.model:GetAttribute("Health")
+  local maximum=folder and folder.model:GetAttribute("MaxHealth")
+  local facts={rammed=rammer and true or nil,
+   worldCrash=cause=="fan" or cause=="collision" and how.kind=="crash" and how.part~=nil and not how.outOfLift,
+   folderHealth=health and maximum and maximum>0 and health/maximum or nil,
+   folderDamageCount=folder and (folder.damageCount or 0),victimDamageCount=p.damageCount or 0}
+  self.onDeath(p,cause,killer,assists,info and info.history or {},damage,total,finisher,far,facts)
+ end
+ -- Only live match projectiles can finish a duel after their owner folds.
+ if not (p.identity and killer and not p.practice and cause~="fresh" and how.kind~="left") then
+  for _,shot in pairs(self.shots) do if shot.owner==p.id then self:finish(shot) end end
+ end
  if info then info.held={false,false};info.history={} end
  local victimLevel,victimPrestige=Ranks.pilot(p);local killerRecord=killer and self.flight.records[killer]
  self:emit({kind="death",victim=p.name,victimId=p.id,victimLevel=victimLevel,victimPrestige=victimPrestige,killer=killerRecord and killerRecord.name or nil,killerId=killer,killerLevel=killerRecord and killerRecord.level,killerPrestige=killerRecord and killerRecord.prestige,assists=assists[1] and assists or nil,cause=cause,how=p.deathHow,position=p.body.Position,practice=p.practice or p.foeOf and how.kind=="left" or nil})
@@ -524,7 +544,8 @@ function Service:step(dt)
   end
  end
  for _,shot in pairs(self.shots) do
-  if now>=shot.expires then self:finish(shot);continue end
+  local owner=self.flight.byId[shot.owner]
+  if now>=shot.expires or not owner or owner.life~=shot.life then self:finish(shot);continue end
   if shot.target then
    if not self:targetable(shot.target,now) or shot.target.life~=shot.targetLife then shot.target=nil
    elseif self:visible(shot.position,shot.target.body.Position) then
@@ -555,10 +576,11 @@ function Service:step(dt)
   if delta.Magnitude>.001 then
    local result=workspace:Spherecast(shot.position,shot.radius,delta,self.worldCast)
    local target,t=self:planeHit(shot,delta,now)
-   local attacker=self.flight.byId[shot.owner]
+   local attacker=owner
+   local canHitProps=attacker.model:GetAttribute("State")~="DESTROYED"
    local taken=false
    -- Hidden paper targets: only the shooter's own still-standing signs (each pilot has a private set per round).
-   local signs=not taken and attacker and attacker.player and PaperSigns
+   local signs=canHitProps and attacker.player and PaperSigns
    if signs then
     local down=self.paperDown[attacker.id] or {};self.paperDown[attacker.id]=down
     for index,row in ipairs(signs) do
@@ -577,7 +599,7 @@ function Service:step(dt)
     shot.struck=target;self:hit(attacker,target,Rules.shotDamage(shot.weapon,(at-shot.origin).Magnitude),now,at,shot.weapon.id,falling);self:finish(shot,at)
    elseif result then
     self:chalkHit(result.Instance,now)
-    if attacker and self.onProp then self.onProp(attacker,result.Instance) end
+    if canHitProps and self.onProp then self.onProp(attacker,result.Instance) end
     self:finish(shot,result.Position,true)
    else shot.position+=delta;shot.flown+=delta.Magnitude end
   end

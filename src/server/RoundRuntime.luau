@@ -30,7 +30,11 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  local self=setmetatable({flight=flight,combat=combat,bots=bots,profiles=profiles,joined={},sequence=0,earningCursor=0,clock=0,finished=false,playtimePending=setmetatable({},{__mode="k"}),playtimeTouch=setmetatable({},{__mode="k"}),idleFrom=setmetatable({},{__mode="k"})},Runtime)
  self.matchmaking=require(script.Parent.Matchmaking).new(profiles)
  self.engine=Match.new({clock={now=os.clock},config=Config,economy=Economy,sessionId=Http:GenerateGUID(false):gsub("%-",""):sub(1,12),seed=ServerConfig.round.seed,
-  allowStudioTestUsers=Run:IsStudio(),combatDrainState=function() return {through=os.clock(),blocked=false} end})
+  allowStudioTestUsers=Run:IsStudio(),combatDrainState=function() return {through=os.clock(),blocked=false} end,
+  onScoringMoment=function(userId,kind,detail)
+   local player=Players:GetPlayerByUserId(userId)
+   if player then pcall(Telemetry.event,player,kind,1,"Mode - "..self.engine.round.mode,detail) end
+  end})
  self.bots.match=self.engine
  self.rings=VoteRings.new(flight.room)
  if Run:IsStudio() then
@@ -237,28 +241,32 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     pcall(Telemetry.event,p.player,"MatchLeft",math.floor((self.engine.now-(r.startedAt or self.engine.now))/60),"Mode - "..tostring(r.mode),cause=="departure" and "How - left game" or "How - menu")
    end
    self.engine:withdraw(p.id)
+  elseif self.engine.round then self.engine:clearRival(p.id)
   end
+  self:scoringAttributes()
+  if p.player then self:rivalAttributes(p.player,p.id) end
  end
  flight.onLaunch=function(player) self:firstMinutes(player,4) end
- combat.onDamage=function(attacker,victim,amount,at,weapon)
-  self:combatEvent("weaponDamage",victim,{attacker=attacker.identity,amount=amount},at)
-  -- Time to fold (telemetry): each attacker's first hit on this life of the victim (combatDeath reads and clears it).
-  local key=victim.id..":"..tostring(victim.identity and victim.identity.lifeId)
-  self.firstHits=self.firstHits or {};self.firstHits[key]=self.firstHits[key] or {}
-  self.firstHits[key][attacker.id]=self.firstHits[key][attacker.id] or os.clock()
-  self:gearCount(attacker,weapon,"damage",amount)
-  self:tally(attacker,"hits",weapon,1)
- end
+ combat.onDamage=function(...) self:combatDamage(...) end
  combat.onShot=function(p,weapon) self:tally(p,"shots",weapon,1) end
  flight.onPickup=function(p) local s=self:missionStat(p);if s then s.boosts+=1 end end
- combat.onDeath=function(victim,cause,killer,assists,history,damage,total,finisher,far)
-  self:combatDeath(victim,cause,killer,assists,history,damage,total,finisher,far)
- end
+ combat.onDeath=function(...) self:combatDeath(...) end
  Run.Heartbeat:Connect(function(dt) self:step(dt) end)
  flight.active=false;bots.enabled=false;combat.enabled=false
  return self
 end
-function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,finisher,far)
+function Runtime:combatDamage(attacker,victim,amount,at,weapon)
+ self:combatEvent("weaponDamage",victim,{attacker=attacker.identity,amount=amount,
+  posthumous=attacker.model:GetAttribute("State")=="DESTROYED",attackerDamageCount=attacker.damageCount or 0,
+  victimDamageCount=victim.damageCount or 0,victimFull=victim.model:GetAttribute("Health")==victim.model:GetAttribute("MaxHealth")},at)
+ -- Time to fold: each attacker's first hit on this life of the victim.
+ local key=victim.id..":"..tostring(victim.identity and victim.identity.lifeId)
+ self.firstHits=self.firstHits or {};self.firstHits[key]=self.firstHits[key] or {}
+ self.firstHits[key][attacker.id]=self.firstHits[key][attacker.id] or os.clock()
+ self:gearCount(attacker,weapon,"damage",amount)
+ self:tally(attacker,"hits",weapon,1)
+end
+function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,finisher,far,facts)
  local identities={}
  local function identity(id)
   for i=#history,1,-1 do if history[i].attacker==id and history[i].identity then return history[i].identity end end
@@ -271,7 +279,16 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
    table.insert(identities,value)
   end
  end
- self:combatEvent("lifeEnded",victim,{killer=killer and identity(killer),assists=identities,far=far or nil,reason=cause=="fresh" and "fresh_plane" or cause})
+ facts=facts or {}
+ facts.killer=if facts.rammed then self.flight.byId[killer].identity else killer and identity(killer)
+ facts.assists,facts.far,facts.reason=identities,far or nil,cause=="fresh" and "fresh_plane" or cause
+ if victim.team then
+  facts.flying={}
+  for _,pilot in pairs(self.flight.byId) do
+   if pilot.identity and pilot.model:GetAttribute("State")=="FLYING" then facts.flying[pilot.id]=pilot.identity.lifeId end
+  end
+ end
+ self:combatEvent("lifeEnded",victim,facts)
  -- Time to fold (telemetry, Alan 2026-12-08): a human folder's seconds from their first hit on this life to the fold.
  local key=victim.id..":"..tostring(victim.identity and victim.identity.lifeId)
  local first=self.firstHits and self.firstHits[key];if first then self.firstHits[key]=nil end
@@ -374,6 +391,7 @@ function Runtime:bind(p)
  if entry and entry.real then self.testFlown=self.testFlown or {};self.testFlown[p.player.UserId]=self.engine.round.id end
  p.identity={actorId=p.id,lifeId=tostring(p.life),participationId=p.id,matchId=self.engine.round.id,teamId=p.team}
  assert(self.engine:lifeStarted(p.identity))
+ p.model:SetAttribute("Wanted",self.engine:wanted(p.id))
  self.engine:setRating(p.id,p.kind=="bot" and Rating.tierRating(p.tier) or prior and self:pilotRating(p.player,prior))
  p.model:SetAttribute("Team",p.team or "")
  local text=p.body.PilotName:FindFirstChildOfClass("TextLabel")
@@ -383,6 +401,21 @@ function Runtime:bind(p)
   text.Text=(p.team=="team:1" and "[■] " or "[●] ")..p.name
   text.TextColor3=p.team=="team:1" and Color3.fromRGB(255,120,110) or Color3.fromRGB(110,170,255)
  else text.Text=p.name;text.TextColor3=Color3.fromHSV((p.seat*.133)%1,0.65,0.9) end -- a plane flying on into a free-for-all
+end
+function Runtime:rivalAttributes(player,key)
+ local rival,theirFolds,myFolds=self.engine:rival(key)
+ local other=rival and self.engine.round.participants[rival]
+ player:SetAttribute("RivalId",other and other.actorId)
+ player:SetAttribute("RivalThem",other and theirFolds)
+ player:SetAttribute("RivalMe",other and myFolds)
+end
+function Runtime:scoringAttributes()
+ for _,pilot in pairs(self.flight.byId or {}) do
+  if pilot.identity then
+   pilot.model:SetAttribute("Wanted",self.engine:wanted(pilot.id))
+   if pilot.player then self:rivalAttributes(pilot.player,pilot.id) end
+  end
+ end
 end
 function Runtime:combatEvent(kind,victim,extra,at)
  if not self.engine.round or not victim.identity or (self.engine.phase~="ACTIVE" and self.engine.phase~="ENDING") then return end
@@ -397,6 +430,7 @@ function Runtime:combatEvent(kind,victim,extra,at)
   if not self.rejections[reason] then warn("Match rejected combat: "..tostring(reason));self.rejections[reason]=event end
  end
  self:earnings()
+ if ok and kind=="lifeEnded" then self:scoringAttributes() end
 end
 local NOT_FLOWN={inviteJoin=true,inviteReward=true,groupReward=true} -- given for friends and the group, not for a match
 function Runtime:reward(userId,source,input,at,accepted,beforeSend)
@@ -493,7 +527,7 @@ function Runtime:begin(mode)
  task.delay(WALL_GRACE_SECONDS,function() if self.engine.round and self.engine.round.id==roundId and not self.finished then self.flight:setSafe(false) end end)
  self.flight:hold(false);self.rings:hide()
  for _,p in pairs(self.flight.pilots) do self.flight:newRound(p);p.team=nil end -- teams are dealt again as each joins
- for _,player in ipairs(Players:GetPlayers()) do player:SetAttribute("Vote",nil) end
+ for _,player in ipairs(Players:GetPlayers()) do player:SetAttribute("Vote",nil);self:rivalAttributes(player,tostring(player.UserId)) end
  for player in pairs(self.joined) do
   if not self.matchmaking:admit(player) then self.joined[player]=nil;player:SetAttribute("InMatch",false) end
  end
@@ -851,6 +885,7 @@ function Runtime:finish()
  self.flight:setSafe(true);self.combat.enabled=false;self.bots.enabled=false
  for _,shot in pairs(self.combat.shots) do self.combat:finish(shot) end
  assert(self.engine:sealCombatDrain(self.engine.round.id,self.engine.round.lastSequence))
+ self:scoringAttributes()
  self.finished=true
  self.lastRound={mode=self.engine.round.mode,seconds=self.engine.round.endedAt-self.engine.round.startedAt,records=self.flight.records,shots=self.combat.totalFired-(self.startShots or 0),hits=self.combat.totalHits-(self.startHits or 0)}
  self:earnings()
@@ -934,7 +969,10 @@ function Runtime:queueSettlement()
    -- (friendPaper already counts each friend, so friendBonusPaper takes it as one friend's worth.)
    local seen=self.friendsSeen and self.friendsSeen[row.actorId] or {}
    local atEnd=row.present and self:friendsHere(r.result.participants,row.userId,seen) or 0
-   local bonus=EconomyRules.friendBonusPaper((self.friendPaper and self.friendPaper[row.actorId] or 0)+row.finalPaper*atEnd,1)
+   local wanted=row.wantedPaper or 0
+   -- The claim is in the report total. Settle its own finalBonus at 1x outside every percentage.
+   local ordinaryPaper=row.finalPaper-wanted
+   local bonus=EconomyRules.friendBonusPaper((self.friendPaper and self.friendPaper[row.actorId] or 0)+ordinaryPaper*atEnd,1)
    local counted=0;for _ in pairs(seen) do counted+=1 end
    self.friendCounts=self.friendCounts or {};self.friendCounts[row.key]=counted>0 and {count=counted,paper=bonus} or nil
    local profile=row.present and self:profileOf(row.userId)
@@ -942,11 +980,13 @@ function Runtime:queueSettlement()
    -- of the match's Paper, paid with the final bonus like the friends' (a 2x boost doubles it); then a properly played
    -- match draws one more, two in the top half of the scoreboard (participants come in scoreboard order).
    local marks=profile and profile.tallyMarks or 0
-   local tally=EconomyRules.tallyBonusPaper(row.contribution*Economy.paper_per_point+row.finalPaper,marks)
+   local tally=EconomyRules.tallyBonusPaper(row.contribution*Economy.paper_per_point+ordinaryPaper,marks)
    local add=EconomyRules.tallyAdd(table.find(r.result.participants,row),#r.result.participants,row.completion==true)
    self.tallyCounts=self.tallyCounts or {};self.tallyCounts[row.key]={marks=marks,paper=tally,added=add}
    if add>0 then self:reward(row.userId,r.id..":tally:"..row.key,{kind="tally",add=add}) end
-   local finalPaper=row.finalPaper+bonus+tally
+   local finalPaper=ordinaryPaper+bonus+tally
+   if wanted>0 then self:reward(row.userId,r.id..":wanted:"..row.key,
+    {kind="finalBonus",finalPaper=wanted,finalXP=0,multipliers={paper=1,xp=1}},r.endedAt) end
    -- A match that went well (top 3 on the scoreboard): MenuController may ask about notifications after it (Alan 2026-12-07).
    local here=row.present and Players:GetPlayerByUserId(row.userId)
    if here then here:SetAttribute("GoodMatch",(table.find(r.result.participants,row) or 99)<=3) end
@@ -959,10 +999,10 @@ function Runtime:queueSettlement()
    -- Every new player's first chest (ProfileService welcomeChest), after their first match ever; WelcomeChest flies it in.
    if profile and not profile.lessons.welcomeChest then self:reward(row.userId,"welcome:"..row.userId,{kind="welcomeChest"}) end
    if finalPaper>0 or row.finalXP>0 then self:reward(row.userId,r.id..":bonus:"..row.key,{kind="finalBonus",finalPaper=finalPaper,finalXP=row.finalXP},r.endedAt,function(input)
-    rewards[row.key]={paper=finalPaper*input.multipliers.paper,xp=row.finalXP*input.multipliers.xp,missed=input.multipliers.paper==1 and finalPaper or 0}
+    rewards[row.key]={paper=wanted+finalPaper*input.multipliers.paper,xp=row.finalXP*input.multipliers.xp,missed=input.multipliers.paper==1 and finalPaper or 0}
     if self.friendCounts[row.key] then self.friendCounts[row.key].paper=bonus*input.multipliers.paper end
     if self.tallyCounts[row.key] then self.tallyCounts[row.key].paper=tally*input.multipliers.paper end
-   end) else rewards[row.key]={paper=0,xp=0,missed=0} end
+   end) else rewards[row.key]={paper=wanted,xp=0,missed=0} end
    if row.qualified then self:reward(row.userId,r.id..":qualification:"..row.key,{kind="qualification",matchId=r.id,activeSeconds=row.activeSeconds,events=row.qualifyingEvents}) end
    local ok,summary=pcall(self.missionSummary,self,row,r)
    if not ok then summary=false end
@@ -1036,7 +1076,7 @@ function Runtime:sendProfile(player)
 end
 function Runtime:matchTotals(row)
  local earned=self.earnedTotals[row.actorId] or {paper=row.contribution*Economy.paper_per_point,xp=row.contribution*Economy.xp_per_point}
- local final=self.finalRewards[row.key] or {paper=row.finalPaper,xp=row.finalXP}
+ local final=self.finalRewards[row.key] or {paper=row.finalPaper,xp=row.finalXP,missed=row.finalPaper-(row.wantedPaper or 0)}
  return {paper=math.floor(earned.paper+final.paper),xp=math.floor(earned.xp+final.xp),
   missedPaper=math.floor((earned.missed or earned.paper)+(final.missed or final.paper))} -- (not paid yet: counted as 1x)
 end
@@ -1046,7 +1086,7 @@ function Runtime:doubleMatch(player)
  for _,row in ipairs(r.result.participants) do
   if row.controllerType=="human" and row.userId==player.UserId then
    local totals=self:matchTotals(row)
-   self.hangar:doubleMatch(player,{matchId=r.id,paper=totals.paper,xp=totals.xp})
+   self.hangar:doubleMatch(player,{matchId=r.id,paper=totals.paper-(row.wantedPaper or 0),xp=totals.xp})
    return
   end
  end

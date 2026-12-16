@@ -5,6 +5,71 @@ local Spec = {}
 local function near(a, b) assert(math.abs(a - b) < 1e-7, tostring(a) .. " != " .. tostring(b)) end
 function Spec.run()
     local result, test = Suite.new()
+    test("walled off pays only for a credited world impact", function()
+        local server=game.ServerScriptService.FlyFightPaper
+        local Combat, Runtime=require(server.CombatService), require(server.RoundRuntime)
+        local match=require(script.Parent["Match.spec"])
+        for _,case in {
+            {"collision",{kind="crash",part="Wall"},true},{"collision",{kind="crash",part="Floor"},true},
+            {"collision",{kind="crash",part="car-1"},true},{"fan",{kind="fan"},true},
+            {"collision",{kind="crash",part="Floor",outOfLift=true},false},
+            {"withdrawal",{kind="left"},false},{"departure",{kind="left"},false},{"fresh",{kind="fresh"},false},
+            {"collision",{kind="ram"},false},{"bounds",{kind="bounds"},false},{"collision",{kind="crash"},false,true},
+        } do
+            local f=match.fixture(); local a,b=f:join("a",true),f:join("b",true)
+            local flight={byId={},records={},spitCredit=function() end}
+            local runtime=setmetatable({engine=f.m,flight=flight},Runtime)
+            function runtime:combatEvent(kind,_,extra) f:event(kind,nil,"b",extra) end
+            local history=if case[4] then {} else {{attacker=a.actorId,at=workspace:GetServerTimeNow(),damage=2,identity=a}}
+            local combat=setmetatable({flight=flight,info={[b.actorId]={history=history}},shots={},events={}},Combat)
+            combat.onDeath=function(...) runtime:combatDeath(...) end
+            combat:death({id=b.actorId,identity=b,name="B",how=case[2],stats={health=100},body={Position=Vector3.zero}},case[1])
+            local paid=0
+            for _,r in f.m.round.earnings do if r.kind=="walled_off" then paid+=r.points end end
+            assert(paid==(case[3] and 25 or 0),case[1])
+        end
+    end)
+    test("a shot already in flight can return the fold after its pilot goes down", function()
+        local server=game.ServerScriptService.FlyFightPaper
+        local Combat,Flight,Runtime=require(server.CombatService),require(server.FlightService),require(server.RoundRuntime)
+        local f=require(script.Parent["Match.spec"]).fixture()
+        local weapon={id="pellet",damage=100,lifetime=2,projectile_speed=100}
+        local flight=setmetatable({byId={},pilots={},records={},catalog={get=function()return weapon end},
+            protected=function()return false end,spitCredit=function()end},Flight)
+        local combat=setmetatable({flight=flight,info={},shots={},cards={},events={},cosmeticEvents={},clock=0,trackClock=0,
+            shotCount=1,totalHits=0,worldCast=RaycastParams.new()},Combat)
+        local rt=setmetatable({engine=f.m,flight=flight},Runtime)
+        function rt:combatEvent(kind,p,facts)
+            local attacker=facts.attacker and flight.byId[facts.attacker.actorId]
+            f:event(kind,attacker and attacker.name,p.name,facts)
+        end
+        combat.onDamage=function(...)rt:combatDamage(...)end
+        combat.onDeath=function(...)rt:combatDeath(...)end
+        function flight:destroy(p,how,cause)
+            p.how=how; p.model:SetAttribute("State","DESTROYED"); combat:death(p,cause)
+        end
+        local function pilot(key)
+            local identity=f:join(key,true); local model=Instance.new("Folder")
+            model:SetAttribute("State","FLYING");model:SetAttribute("MaxHealth",100);model:SetAttribute("Health",100)
+            local p={id=identity.actorId,identity=identity,life=identity.lifeId,name=key,model=model,stats={health=100},body={Position=Vector3.zero}}
+            flight.records[p.id]={name=key,kills=0,assists=0,hits=0,damage=0}; flight.byId[p.id]=p
+            combat.info[p.id]={history={}}
+            return p
+        end
+        local a,b=pilot("a"),pilot("b")
+        local now=workspace:GetServerTimeNow()
+        local origin=Vector3.new(0,10000,0)
+        combat.shots[1]={id=1,owner=a.id,life=a.life,weapon=weapon,position=origin,origin=origin,direction0=Vector3.xAxis,
+            born=now-0.1,expires=now+2,radius=0.1}
+        combat:hit(b,a,100,now,nil,"pellet")
+        assert(combat.shots[1] and a.model:GetAttribute("State")=="DESTROYED")
+        function combat:planeHit()return b,0.5 end
+        combat:step(0.01)
+        assert(combat.shotCount==0 and b.model:GetAttribute("State")=="DESTROYED")
+        local paid={};for _,r in f.m.round.earnings do paid[r.participantKey..":"..r.kind]=r.points end
+        assert(paid["a:beyond_bin"]==50 and paid["b:clean_fold"]==25 and not paid["a:clean_fold"])
+        a.model:Destroy();b.model:Destroy()
+    end)
     test("hangar safety runs down inside, refills after 120 s out in a row", function()
         local r, out = Rules.hangarSafety(120, 0, true, 120, 120, 120)
         assert(r == 0 and out == 0)

@@ -53,7 +53,9 @@ Name: **TEACHER'S PET** (Alan).
 **3. Player bounties: yes.** "If someone's really annoying you, you could put a bounty on it and someone could claim it."
 - **Steps of 100 Paper, 1,000 at most** (Alan; no typing an amount, so nobody puts down a pile by accident). The claimer gets all of it, no cut. One
   bounty on a player at a time.
-- **Everyone sees it being set** (Alan): an animated notice, menacing, with a skull: "Mia has put a 300 Paper bounty on Jo". So the target knows, and knows from whom.
+- **Everyone sees it being set** (Alan): an animated, menacing notice, so the target knows, and knows from whom. **Look (his pick of three, 2026-12-16): torn black paper on red,
+  "the only one that looks like our theme", with a classic target mark, a circle with perpendicular lines, instead of the skull.** Words: "[name] has put a 300 Paper
+  bounty on [name]". The names must fit by themselves: each on its own line, measured by the game as the kill feed does (`NameLine`).
 - **One a match per player** (Alan OK'd). Set from the fold cam or the scoreboard's name card, one a match per player; nobody can claim their own; given back if nobody claims it by the
   end of the round, or if either of the two leaves. The save itself notes the Paper put down, so a server that stops gives it back at the next join.
 - **Only players can claim** (Alan 2026-12-16): when a bot folds the target, the bounty stays live. A crash leaves it live too. Bots can be targets.
@@ -147,7 +149,7 @@ A plane that is several shows the first of: wanted, bounty, challenge, rival. Lo
 
 ## Order
 Everything before the beta (Alan 2026-12-16). Claude's building order:
-1. **Scoring rules:** the ten bonuses, TEACHER'S PET, Most Wanted, who your rival is. Unit tests.
+1. **Scoring rules:** the ten bonuses, TEACHER'S PET, Most Wanted, who your rival is. **Built 2026-12-16, 993 tests pass, not yet played.**
 2. **What shows in flight:** the outlines and words, the room's notices, the score between rivals.
 3. **Voice** and mute. Needs a test with two accounts and mics.
 4. **New screens, pictures to Alan first:** the name card, the bounty notice, the challenge message, the audience's buttons, notes and doodles.

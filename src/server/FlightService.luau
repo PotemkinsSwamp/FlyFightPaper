@@ -406,6 +406,7 @@ function Service:protected(p,now)
 end
 function Service:refold(p,loadout)
  p.loadout=loadout;p.stats=assert(self.catalog:deriveStats(loadout))
+ if p.stats.health<p.model:GetAttribute("Health") then p.damageCount=(p.damageCount or 0)+1 end
  if Aircraft.build(p.model,loadout,self.catalog,false) then self:colliders(p) end -- the old crash shapes were the old build's
  -- New parts welded on can hand the plane back to the server, which then flies it straight off (Alan 2026-10-19,
  -- swapping loadouts in the Range): give it back to its pilot.
@@ -427,6 +428,7 @@ function Service:damage(p,amount,cause,walls,how)
  if self.safe then return 0 end -- between rounds nothing hurts
  if p.model:GetAttribute("State")=="DESTROYED" or not walls and self:protected(p,workspace:GetServerTimeNow()) then return 0 end
  local actual=math.min(p.model:GetAttribute("Health"),math.max(0,amount))
+ if actual>0 then p.damageCount=(p.damageCount or 0)+1 end
  p.model:SetAttribute("Health",p.model:GetAttribute("Health")-actual)
  if p.model:GetAttribute("Health")<=0 then self:destroy(p,how or {kind=cause=="weapon" and "weapon" or "crash"},cause) end
  return actual
@@ -614,10 +616,13 @@ function Service:ram(a,b,now)
   return
  end
  local ha,hb=a.model:GetAttribute("Health"),b.model:GetAttribute("Health")
- local hitA,hitB={kind="ram",other=b.name},{kind="ram",other=a.name}
  local extra=Gameplay.combat.ram_extra_health
- self:damage(a,CombatRules.ramLoss(ha,hb,extra),"collision",nil,hitA)
- self:damage(b,CombatRules.ramLoss(hb,ha,extra),"collision",nil,hitB)
+ -- Apply the survivor's loss first so the death callback sees its actual remaining health.
+ if hb>ha or hb==ha and self:protected(b,now) then a,b,ha,hb=b,a,hb,ha end
+ local loss=self:damage(a,CombatRules.ramLoss(ha,hb,extra),"collision",nil,{kind="ram",other=b.name})
+ -- The plane still flying earns the fold, unless it was protected: it risked nothing.
+ local survivor=loss~=nil and loss>0 and loss<ha
+ self:damage(b,CombatRules.ramLoss(hb,ha,extra),"collision",nil,{kind="ram",other=a.name,rammer=survivor and a.id or nil})
 end
 function Service:inServiceZone(p,origin)
  local homes={}

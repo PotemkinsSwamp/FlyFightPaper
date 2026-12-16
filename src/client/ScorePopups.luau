@@ -14,6 +14,17 @@ local WORDS = {
 	first_fold = { "FIRST FOLD", Color3.fromRGB(255, 140, 50) },
 	streak = { "STREAK", Color3.fromRGB(255, 140, 50) },
 	revenge = { "REVENGE", Color3.fromRGB(255, 90, 80) },
+	rammed = { "RAMMED", Color3.fromRGB(255, 140, 50) },
+	clutch = { "CLUTCH", Color3.fromRGB(255, 90, 80) },
+	turned_tables = { "TURNED THE TABLES", Color3.fromRGB(255, 90, 80) },
+	bodyguard = { "BODYGUARD", Color3.fromRGB(120, 200, 255) },
+	beyond_bin = { "BEYOND THE BIN", Color3.fromRGB(255, 90, 80) },
+	class_dismissed = { "CLASS DISMISSED", Color3.fromRGB(255, 205, 40) },
+	walled_off = { "WALLED OFF", Color3.fromRGB(255, 140, 50) },
+	final_bell = { "FINAL BELL", Color3.fromRGB(255, 205, 40) },
+	avenged = { "AVENGED", Color3.fromRGB(255, 90, 80) },
+	clean_fold = { "CLEAN FOLD", Color3.fromRGB(120, 200, 255) },
+	teachers_pet = { "TEACHER'S PET", Color3.fromRGB(255, 205, 40) },
 	finishing_shot = { "FINAL TEAR", Color3.fromRGB(255, 205, 40) }, -- Alan 2026-10-17: themed name for the finishing shot
 	fold_at_distance = { "FOLD AT A DISTANCE", Color3.fromRGB(120, 200, 255) }, -- Alan 2026-11-07: a falling shot's fold
 	zone = { "ZONE", Color3.fromRGB(255, 225, 90) },
@@ -22,7 +33,9 @@ local WORDS = {
 	combo = { "COMBO", Color3.fromRGB(255, 110, 220) }, -- the chain's payout (MatchService:_payCombo)
 }
 -- A fold's extras arrive just after it and join its row.
-local EXTRAS = { streak = true, revenge = true, first_fold = true, fold_at_distance = true, combo = true }
+local EXTRAS = { streak = true, revenge = true, first_fold = true, fold_at_distance = true, combo = true,
+	rammed = true, clutch = true, turned_tables = true, bodyguard = true, beyond_bin = true, class_dismissed = true,
+	walled_off = true, final_bell = true, avenged = true, clean_fold = true, teachers_pet = true }
 local INK = Color3.fromRGB(28, 26, 30)
 local Economy = require(Root.Generated.Economy)
 local POINTS = Economy.points

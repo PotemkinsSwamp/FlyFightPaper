@@ -88,6 +88,145 @@ local function earnings(f, key, kind)
 end
 function Spec.run()
     local result, test = Suite.new()
+    local function check(f, key, kind, count, points)
+        local rows = earnings(f, key, kind)
+        assert(#rows == count, kind .. " expected " .. count .. ", got " .. #rows)
+        for _, reward in rows do assert(reward.points == points and reward.combo == nil, kind) end
+    end
+    test("rammed, clutch and final bell stack at full value outside Airspace", function()
+        local f = Spec.fixture("CONTROL"); f:join("a"); f:join("b")
+        f:advance(f.m.round.endsAt - 5.01)
+        f:event("lifeEnded","a","b",{folderHealth=0.201})
+        for _, kind in {"rammed","clutch","final_bell"} do check(f,"a",kind,0) end
+        f:newLife("b"); f:advance(f.m.round.endsAt - 5 - f.clock:now())
+        f:event("lifeEnded","a","b",{reason="collision",rammed=true,folderHealth=0.2})
+        check(f,"a","rammed",1,50); check(f,"a","clutch",1,50); check(f,"a","final_bell",1,100)
+        assert(earnings(f,"a","fold")[2].points==40 and earnings(f,"a","fold")[2].combo==2)
+        f:newLife("b"); f:event("lifeEnded","b","a")
+        check(f,"b","final_bell",1,100)
+        f:newLife("a"); f:advance(5); f:event("lifeEnded","b","a")
+        check(f,"b","final_bell",1,100)
+    end)
+    test("turned tables remembers the first hit in either direction until a gap or a death", function()
+        for _, case in {{9.99,true},{10,false}} do
+            local f=Spec.fixture(); f:join("a"); f:join("b")
+            f:event("weaponDamage","b","a"); f:advance(9); f:event("weaponDamage","a","b")
+            f:advance(case[1]); f:event("weaponDamage","a","b"); f:event("lifeEnded","a","b")
+            check(f,"a","turned_tables",case[2] and 1 or 0,25)
+            f:newLife("b"); f:event("weaponDamage","a","b"); f:event("weaponDamage","b","a")
+            f:event("lifeEnded","a","b"); check(f,"a","turned_tables",case[2] and 1 or 0,25)
+        end
+    end)
+    test("clean fold requires full starting health, exclusive damage and an untouched folder", function()
+        for _, case in {{true,3,7,1},{false,3,7,0},{true,4,7,0},{true,3,8,0}} do
+            local f=Spec.fixture(); f:join("a"); f:join("b")
+            f:event("weaponDamage","a","b",{victimFull=case[1],attackerDamageCount=3,victimDamageCount=5})
+            f:advance(9); f:event("weaponDamage","a","b")
+            f:event("lifeEnded","a","b",{folderDamageCount=case[2],victimDamageCount=case[3]})
+            check(f,"a","clean_fold",case[4],25)
+        end
+    end)
+    test("bodyguard requires a recent hit on a teammate who is still flying that life", function()
+        for _, case in {{"TDM",3,"FLYING",1},{"CONTROL",3,"FLYING",1},{"TDM",3.01,"FLYING",0},
+            {"TDM",1,"DESK",0},{"TDM",1,"respawn",0},{"FFA",1,"FLYING",0}} do
+            local f=Spec.fixture(case[1]); f:join("a"); f:join("b"); f:join("mate")
+            f:event("weaponDamage","b","mate"); f:advance(case[2])
+            if case[3]=="respawn" then f:event("lifeEnded",nil,"mate"); f:newLife("mate")
+            else f:sample("mate",outsideZone,case[3]) end
+            f:event("lifeEnded","a","b"); check(f,"a","bodyguard",case[4],50)
+        end
+    end)
+    test("avenged pays once per fallen teammate inside ten seconds, excluding self and FFA", function()
+        for _, case in {{"TDM",10,"mate",1},{"CONTROL",10,"mate",1},{"TDM",10.01,"mate",0},{"TDM",1,"a",0},{"FFA",1,"mate",0}} do
+            local f=Spec.fixture(case[1]); f:join("a"); f:join("b"); f:join("mate")
+            f:event("lifeEnded","b",case[3]); f:newLife(case[3]); f:advance(case[2])
+            f:event("lifeEnded","a","b"); f:newLife("b"); f:event("lifeEnded","a","b")
+            check(f,"a","avenged",case[4],25)
+        end
+    end)
+    test("beyond the bin is for the downed life against its own credited folder", function()
+        local f=Spec.fixture(); f:join("a"); f:join("b"); f:join("c")
+        f:event("lifeEnded","b","a")
+        f:event("lifeEnded","a","c",{folderHealth=0.1}); check(f,"a","beyond_bin",0); check(f,"a","clutch",0)
+        f:event("weaponDamage","a","b",{posthumous=true})
+        f:event("lifeEnded","a","b"); check(f,"a","beyond_bin",1,50)
+        f:newLife("a"); f:newLife("b"); f:event("lifeEnded","a","b"); check(f,"a","beyond_bin",1,50)
+        f:newLife("b"); f:event("lifeEnded",nil,"a"); f:event("lifeEnded","a","b"); check(f,"a","beyond_bin",1,50)
+    end)
+    test("each avenged teammate has a separate earning and human telemetry count", function()
+        local f=Spec.fixture("TDM")
+        f:join("a"); f:join("b",true); f:join("mate"); f:join("enemy"); f:join("secondMate")
+        local counts={}
+        f.m.context.onScoringMoment=function(userId,kind,detail)
+            if kind=="FoldBonus" then
+                assert(userId==1)
+                counts[detail]=(counts[detail] or 0)+1
+            end
+        end
+        f:event("lifeEnded","b","mate"); f:event("lifeEnded","b","secondMate")
+        local fold=f:event("lifeEnded","a","b")
+        assert(f.m:consumeCombat(fold))
+        local rows=earnings(f,"a","avenged")
+        check(f,"a","avenged",2,25); assert(rows[1].factId~=rows[2].factId and counts.avenged==2)
+    end)
+    test("class dismissed checks the current enemy roster, once a round and never empty", function()
+        local f=Spec.fixture(); f:join("a"); f:join("b"); f:join("c")
+        f:event("lifeEnded","a","b"); check(f,"a","class_dismissed",0)
+        f:join("late"); f:event("lifeEnded","a","c"); check(f,"a","class_dismissed",0)
+        f.m:withdraw("late"); f:newLife("b"); f:event("lifeEnded","a","b"); check(f,"a","class_dismissed",1,200)
+        f:newLife("c"); f:event("lifeEnded","a","c"); check(f,"a","class_dismissed",1,200)
+        local g=Spec.fixture(); g:join("a"); g:join("departed"); g.m:withdraw("departed")
+        g:event("lifeEnded","a","departed"); check(g,"a","class_dismissed",0)
+    end)
+    test("teacher's pet uses the sole present points leader before payment at sixty seconds", function()
+        for _, mode in {"FFA","TDM","CONTROL"} do
+            for _, case in {{59.99,false,0},{60,true,0},{60,false,1}} do
+                local f=Spec.fixture(mode); f:join("a"); f:join("b")
+                assert(f.m:propContribution("target:leader","b"))
+                if case[2] then assert(f.m:propContribution("target:tie","a")) end
+                f:advance(case[1]); f:event("lifeEnded","a","b")
+                check(f,"a","teachers_pet",case[3],50)
+            end
+        end
+    end)
+    test("wanted starts at eight, survives refold, and ends once on claim, crash or round end", function()
+        for _, ending in {"claim","crash","timer","botClaim","botWanted"} do
+            local f=Spec.fixture(); f:join("a",ending=="botWanted"); f:join("b",ending=="botClaim")
+            local moments={}
+            f.m.context.onScoringMoment=function(userId,kind)
+                assert(userId~=nil); moments[kind]=(moments[kind] or 0)+1
+            end
+            for i=1,8 do
+                f:event("lifeEnded","a","b"); f:newLife("b")
+                assert(f.m:wanted("a")==(i==8))
+            end
+            assert(f.m:lifeStarted(f:identity("a")) and f.m:wanted("a"))
+            if ending=="timer" then f:timer()
+            else
+                local e=f:event("lifeEnded",ending~="crash" and "b" or nil,"a")
+                assert(f.m:consumeCombat(e)); f:newLife("a"); f:event("lifeEnded","b","a")
+                assert(f.m:withdraw("b")); f:timer()
+            end
+            assert(not f.m:wanted("a"))
+            local paid=ending=="claim" or ending=="botWanted"
+            assert(row(f,"b").wantedPaper==(paid and 100 or 0) and row(f,"b").finalPaper==(paid and 100 or 0))
+            assert((moments.WantedStarted or 0)==(ending=="botWanted" and 0 or 1))
+            assert((moments.WantedClaimed or 0)==((paid or ending=="botClaim") and 1 or 0))
+            assert((moments.WantedEndedUnclaimed or 0)==((ending=="crash" or ending=="timer") and 1 or 0))
+        end
+    end)
+    test("rivals start at two, ties keep the rival, three takes over and departure clears it", function()
+        local f=Spec.fixture(); f:join("a"); f:join("b"); f:join("c",true)
+        local made=0
+        f.m.context.onScoringMoment=function(id,kind) if kind=="RivalMade" then assert(id==1); made+=1 end end
+        local function fold(by) f:event("lifeEnded",by,"a"); f:newLife("a") end
+        fold("b"); assert(f.m:rival("a")==nil)
+        fold("b"); fold("c"); fold("c")
+        local who,theirs,mine=f.m:rival("a"); assert(who=="b" and theirs==2 and mine==0)
+        f:event("lifeEnded","a","c"); f:newLife("c"); fold("c")
+        who,theirs,mine=f.m:rival("a"); assert(who=="c" and theirs==3 and mine==1 and made==2)
+        assert(f.m:withdraw("c")); who,theirs,mine=f.m:rival("a"); assert(who==nil and theirs==0 and mine==0)
+    end)
     test("fold assists use rounded damage share with a ten-point floor and eighty-point ceiling", function()
         for _, case in ipairs({{0.5,50}, {0.05,10}, {0.95,80}, {0.375,40}}) do
             local f=Spec.fixture(); f:join("folder"); f:join("victim"); f:join("helper",true)
@@ -125,7 +264,7 @@ function Spec.run()
             f:event("lifeEnded","folder","victim")
             local folds,first=earnings(f,"folder","fold"),earnings(f,"folder","first_fold")
             assert(#folds==1 and folds[1].points==case[3] and #first==1 and first[1].points==100)
-            assert(f.m.round.participants.folder.contribution==case[3]+100)
+            assert(f.m.round.participants.folder.contribution==case[3]+100+200) -- first fold and the only enemy
             assert(f.m.round.participants.victim.sample==nil)
         end
         local f=Spec.fixture("TDM"); f:join("folder"); f:join("victim")
@@ -155,7 +294,7 @@ function Spec.run()
             assert(f.m:lifeStarted(f:identity("a")))
             assert(f.m.round.participants.a.streak==i)
         end
-        assert(f.m.round.participants.a.contribution==550)
+        assert(f.m.round.participants.a.contribution==550+200)
         f:newLife("b"); f:event("lifeEnded","b","a"); f:newLife("a")
         f:event("lifeEnded","a","b")
         assert(f.m.round.participants.a.streak==1 and f.m.round.participants.a.bestStreak==4)
@@ -227,7 +366,7 @@ function Spec.run()
             if i>1 then f:newLife("b"); f:advance(economy.points.combo_window_seconds+1) end -- (no combo chain)
             f:event("lifeEnded","a","b")
         end
-        assert(f.m.round.participants.a.contribution==170)
+        assert(f.m.round.participants.a.contribution==170+200)
         assert(earnings(f,"b","first_fold")[1].points==100)
         assert(earnings(f,"a","revenge")[1].points==25 and earnings(f,"a","streak")[1].points==25)
         assert(f.m.round.participants.a.qualifyingEvents==3)

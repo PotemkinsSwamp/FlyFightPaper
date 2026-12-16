@@ -45,7 +45,8 @@
 - **Everything goes in before the beta,** not split: "we need these things now, because it's about driving engagement." All of it works with bots, who stand in
   for people (they aren't marked as bots).
 - **A word above the name** goes with each outline: WANTED, BOUNTY, RIVAL, CHALLENGE.
-- **Bounties in steps of 100, up to 1,000 Paper.** Everyone sees an animated, menacing notice with a skull: who put how much on whom.
+- **Bounties in steps of 100, up to 1,000 Paper.** Everyone sees an animated, menacing notice: who put how much on whom
+  (first with a skull; then, seeing three looks, black torn paper with a classic target mark instead).
 - **A challenge's winner picks GLOAT or GOOD GAME** (not a paper ball splat); keep it small, it may not get much use.
 - **Count how often everything happens and gets used.**
 - **Bounties and bots:** bots can set one (at most one a match, 100 to 300 Paper), but only players can claim. If a bot folds the target, the bounty is still live.

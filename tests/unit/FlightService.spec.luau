@@ -123,6 +123,47 @@ function Spec.run()
   a,b=run(70,70,100);assert(a==70 and b==70,"equal health: both destroyed")
   a,b=run(50,80,5);assert(a==12 and b==12,"slow brush: both lose a little: "..a..","..b)
  end)
+ test("a single ram survivor takes fold credit after impact and preserves weapon assists",function()
+  local server=game.ServerScriptService.FlyFightPaper
+  local Combat,Runtime=require(server.CombatService),require(server.RoundRuntime)
+  local match=require(script.Parent["Match.spec"])
+  for _,case in {{45,90,100,"b"},{90,45,100,"a"},{60,60,100,false},{10,90,5,false}} do
+   local f=match.fixture();local flight=setmetatable({records={},byId={},protected=function()return false end,spitCredit=function()end},Flight)
+   local combat=setmetatable({flight=flight,info={},shots={},events={}},Combat)
+   local runtime=setmetatable({engine=f.m,flight=flight},Runtime)
+   function runtime:combatEvent(kind,p,extra) f:event(kind,nil,p.name,extra) end
+   combat.onDeath=function(...)runtime:combatDeath(...)end
+   function flight:destroy(p,how,cause)
+    p.how=how;p.model:SetAttribute("State","DESTROYED");combat:death(p,cause)
+   end
+   local function pilot(key,health,speed)
+    local id=f:join(key,true);local model=Instance.new("Folder")
+    model:SetAttribute("Health",health);model:SetAttribute("MaxHealth",150);model:SetAttribute("State","FLYING")
+    local p={id=id.actorId,name=key,identity=id,model=model,stats={health=150},previousVelocity=Vector3.new(0,0,speed),body={Position=Vector3.zero}}
+    flight.byId[p.id]=p;flight.records[p.id]={name=key,kills=0,assists=0};combat.info[p.id]={history={}}
+    return p
+   end
+   local a,b=pilot("a",case[1],case[3]),pilot("b",case[2],-case[3])
+   local helper=pilot("helper",150,0)
+   local victim=case[4]=="a" and b or a
+   combat.info[victim.id].history={{attacker=helper.id,identity=helper.identity,damage=60,at=workspace:GetServerTimeNow()}}
+   flight:ram(a,b,workspace:GetServerTimeNow())
+   local count=0
+   for _,r in f.m.round.earnings do
+    if r.kind=="rammed" then count+=1;assert(r.participantKey==case[4] and r.points==50) end
+   end
+   assert(count==(case[4] and 1 or 0))
+   if case[4] then
+    local survivor=flight.byId[f:identity(case[4]).actorId]
+    assert(survivor.model:GetAttribute("Health")==30 and f.m.round.participants[case[4]].streak==1)
+    local paid={};for _,r in f.m.round.earnings do paid[r.kind]=r.points end
+    assert(paid.fold==100 and paid.clutch==50 and paid.fold_assist==80 and flight.records[helper.id].assists==1)
+   else
+    assert(f.m.round.participants.helper.kills==1 and f.m.round.participants.a.kills==0 and f.m.round.participants.b.kills==0)
+   end
+   for _,p in flight.byId do p.model:Destroy() end
+  end
+ end)
  return result
 end
 return Spec

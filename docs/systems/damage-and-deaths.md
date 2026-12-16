@@ -42,8 +42,9 @@ passed within 2.5 studs between two checks (`FlightRules.closestPass`, so a fast
 2026-11-07). A slow brush costs each 10% of original max health. A real ram (relative speed `combat.ram_closing_speed`
 or more) folds the plane with less health
 and the other loses that much plus `combat.ram_extra_health`, always keeping 1; equal health folds both (Alan
-2026-11-06). Teammates, practice flights and lesson targets never ram. Ramming alone earns no elimination; a recent eligible weapon attacker may still
-get credit if a damaged plane crashes. Friendly aircraft cannot be used as high-damage missiles.
+2026-11-06). Teammates, practice flights and lesson targets never ram. **A real ram is a fold for the plane that lives** (Alan 2026-12-16, RAMMED; before, ramming earned
+nothing), unless it was still protected; when both go down, only an earlier weapon attacker can get the credit, as after any crash of a damaged plane.
+**A folded pilot's shots already in the air fly on** and can still fold someone (same day, BEYOND THE BIN; before, they vanished with the plane). Friendly aircraft cannot be used as high-damage missiles.
 
 An actual health-zero event or lethal out-of-bounds/destruction transition resolves exactly once. Final
 eligible weapon damage gets kill credit. For an environment crash/Lift exhaustion/withdrawal/disconnect,

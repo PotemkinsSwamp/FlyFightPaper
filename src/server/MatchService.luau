@@ -132,6 +132,7 @@ function Match:join(options)
             priorQualifyingMatches = prior, kills = 0, assists = 0, deaths = 0, streak = 0, bestStreak = 0,
             foldRatings = {}, deathRatings = {}, -- the pilot rating's duels (setRating, PilotRating)
             damage = 0, contribution = 0, propPoints = 0, targetPoints = 0,
+            foldsByEnemy = {}, fallen = {}, wantedPaper = 0,
             objectiveSeconds = 0, objectiveEvents = 0, zoneEvents = 0, zoneFolds = 0,
             activeSeconds = 0, qualifyingEvents = 0, qualified = false, forfeited = false,
             eligibleIntervals = {}, activityIntervals = {},
@@ -162,9 +163,10 @@ function Match:lifeStarted(facts)
     if r.bindings[bindingKey] then return true end
     if r.bindingsCount >= Match.MAX_BINDINGS then return false, "bindings_full" end
     r.bindings[bindingKey], r.bindingsCount = p.key, r.bindingsCount + 1
-    r.lifeBounds[bindingKey] = { startedAt = self.now }
+    r.lifeBounds[bindingKey] = { startedAt = self.now, hits = {} }
     if p.lifeId ~= facts.lifeId then
         self:_stopActivity(p)
+        self:_endWanted(p)
         p.streak, p.activityUntil, p.sample = 0, self.now, nil
     end
     p.lifeId, p.participationId = facts.lifeId, facts.participationId
@@ -206,6 +208,7 @@ function Match:lifeEnded(facts)
     if not p then return false, "unknown_identity" end
     if p.lifeId == facts.lifeId then
         self:_stopActivity(p)
+        self:_endWanted(p)
         p.streak, p.sample, p.activityUntil = 0, nil, self.now
     end
     return true
@@ -218,6 +221,8 @@ function Match:_depart(key)
     local p = r and r.participants[key]
     if not p then return false, "unknown_participant" end
     self:_stopActivity(p)
+    self:_endWanted(p)
+    self:clearRival(key)
     p.present, p.connected, p.forfeited, p.streak, p.sample, p.combo = false, false, true, 0, nil, nil
     p.activityUntil = self.now
     r.votes[key] = nil
@@ -225,6 +230,40 @@ function Match:_depart(key)
 end
 function Match:withdraw(key) return self:_depart(key) end
 function Match:disconnect(key) return self:_depart(key) end
+function Match:clearRival(key)
+    for _, p in pairs(self.round.participants) do
+        if p.key == key or p.rivalKey == key then p.rivalKey = nil end
+    end
+end
+function Match:rival(key)
+    local p = self.round and self.round.participants[key]
+    local rival = p and self.round.participants[p.rivalKey]
+    if rival and rival.present then return rival.key, p.foldsByEnemy[rival.key], rival.foldsByEnemy[key] or 0 end
+    return nil, 0, 0
+end
+function Match:wanted(key)
+    local p = self.round and self.round.participants[key]
+    return self.phase == "ACTIVE" and p ~= nil and p.wanted == true
+end
+function Match:_moment(p, kind, detail)
+    if p.controllerType == "human" and self.context.onScoringMoment then
+        self.context.onScoringMoment(p.userId, kind, detail)
+    end
+end
+function Match:_endWanted(p, folder)
+    if not p.wanted then return end
+    p.wanted = false
+    if folder then
+        if folder.controllerType == "human" then
+            folder.wantedPaper += self.context.economy.points.most_wanted_paper
+            self:_moment(folder, "WantedClaimed")
+        else
+            self:_moment(p, "WantedClaimed", "Claimed by bot")
+        end
+    else
+        self:_moment(p, "WantedEndedUnclaimed")
+    end
+end
 -- Parent samples authoritative state at transitions and BEFORE advancing simulation time.
 -- Samples are held piecewise constant; tick never guesses historical positions from a current pose.
 function Match:observe(key, sample)
@@ -324,8 +363,12 @@ function Match:consumeCombat(event)
     if event.kind == "weaponDamage" then
         for _, identity in ipairs({ event.attacker, event.victim }) do
             local bounds = r.lifeBounds[binding(identity)]
-            if not bounds or event.at < bounds.startedAt or bounds.endedAt and event.at > bounds.endedAt
-                or bounds.combatEnded then return false, "outside_damage_life:"..identity.actorId..":"..identity.lifeId end
+            local afterFold = identity == event.attacker and event.posthumous == true and bounds and bounds.combatEnded
+                and attacker.present and attacker.lifeId == identity.lifeId
+            if not bounds or event.at < bounds.startedAt or not afterFold and
+                (bounds.endedAt and event.at > bounds.endedAt or bounds.combatEnded) then
+                return false, "outside_damage_life:"..identity.actorId..":"..identity.lifeId
+            end
         end
     end
     local assists, assistIdentities = {}, {}
@@ -345,8 +388,25 @@ function Match:consumeCombat(event)
         or r.cutoffSequence and event.serverSequence > r.cutoffSequence) then
         self.diagnostics.ignoredEvents += 1; return true, "scoring_closed"
     end
+    local victimKey = binding(event.victim)
+    local victimLife = r.lifeBounds[victimKey]
     if event.kind == "weaponDamage" then
         attacker.damage += event.amount
+        if event.posthumous then return true end -- already fired; this life cannot start another fight or earn activity
+        -- Both directions share the idle gap, but each pilot's first hit has its own health baseline.
+        local attackerKey = binding(event.attacker)
+        local hits = r.lifeBounds[attackerKey].hits
+        local hit, reply = hits[victimKey], victimLife.hits[attackerKey]
+        local last = math.max(hit and hit.at or -math.huge, reply and reply.at or -math.huge)
+        if event.at - last >= self.context.economy.points.fight_gap_seconds then
+            hit, reply, victimLife.hits[attackerKey] = nil, nil, nil
+        end
+        if not hit then
+            hit = { theyHitFirst = reply ~= nil, count = 0, full = event.victimFull,
+                folderDamageCount = event.attackerDamageCount, victimDamageCount = event.victimDamageCount }
+            hits[victimKey] = hit
+        end
+        hit.at, hit.count = event.at, hit.count + 1
         -- Each new pair consumes an accepted event, so MAX_EVENTS bounds this
         -- round-local map. Retained-round cleanup releases it with the history.
         if self:_damageEngagement(event) then attacker.qualifyingEvents += 1 end
@@ -367,10 +427,12 @@ function Match:consumeCombat(event)
             self:_earned(p, amount, kind, sourceId, event.at, identity, combo)
         end
         victim.combo = nil -- folded: the victim's combo chain ends
-        r.lifeBounds[binding(event.victim)].combatEnded = true
+        victimLife.combatEnded = true
+        victimLife.folder = killer and killer.key
         if event.reason ~= "fresh_plane" and event.reason ~= "round_end" then victim.deaths += 1 end
         if victim.lifeId == event.victim.lifeId then
             self:_stopActivity(victim)
+            self:_endWanted(victim, killer)
             victim.streak, victim.sample = 0, nil
         end
         if killer and killer ~= victim then
@@ -383,7 +445,32 @@ function Match:consumeCombat(event)
             -- Missions' "folds in the zone": the folder or the victim was inside it (Airspace only).
             if zone and (victimInZone or Rules.inZone(killer.sample and killer.sample.position, zone)) then killer.zoneFolds += 1 end
             local killerBounds = r.lifeBounds[binding(event.killer)]
-            local alive = killer.present and killer.lifeId == event.killer.lifeId and killerBounds and killerBounds.endedAt == nil
+            local sameLife = killer.present and killer.lifeId == event.killer.lifeId
+            local alive = sameLife and killerBounds.endedAt == nil and not killerBounds.combatEnded
+            local leader = victim.present and event.at - r.startedAt >= points.teachers_pet_after_seconds
+            local allEnemies, enemies, bodyguard = true, 0, false
+            victim.foldsByEnemy[killer.key] = (victim.foldsByEnemy[killer.key] or 0) + 1
+            local rival = victim.rivalKey
+            for _, other in pairs(r.participants) do
+                if not other.present then continue end
+                local folds = victim.foldsByEnemy[other.key] or 0
+                if folds >= points.rival_from and folds > (victim.foldsByEnemy[rival] or 0) then rival = other.key end
+                if other ~= victim and other.contribution >= victim.contribution then leader = false end
+                if other == killer then continue end
+                if not killer.teamId or other.teamId ~= killer.teamId then
+                    enemies += 1
+                    if not other.foldsByEnemy[killer.key] then allEnemies = false end
+                elseif other.lifeId then
+                    local hit = victimLife.hits[binding(other)]
+                    local flying = if event.flying then event.flying[other.actorId] == other.lifeId
+                        else other.sample and other.sample.state == "FLYING"
+                    if flying and hit and event.at - hit.at <= points.bodyguard_seconds then bodyguard = true end
+                end
+            end
+            if victim.present and rival ~= victim.rivalKey then
+                victim.rivalKey = rival
+                self:_moment(victim, "RivalMade")
+            end
             -- The combo chain (Alan 2026-12-08, docs/systems/modes-and-scoring.md): one pilot's folds in one life, each
             -- within combo_window_seconds of the last. Each fold after the first pays combo_bonus more than the one before
             -- (+25, +50, +75 ...), at most combo_bonus_max a fold, paid at once on that fold.
@@ -399,6 +486,10 @@ function Match:consumeCombat(event)
             end
             if alive then
                 killer.streak += 1; killer.bestStreak = math.max(killer.bestStreak, killer.streak)
+                if killer.streak == points.most_wanted_streak then
+                    killer.wanted = true
+                    self:_moment(killer, "WantedStarted")
+                end
                 if killer.streak >= points.streak_from then
                     earn(killer, points.streak_bonus, "streak", event.eventId .. ":streak", event.killer)
                 end
@@ -411,6 +502,36 @@ function Match:consumeCombat(event)
                 killer.lastFolderKey = nil
             end
             victim.lastFolderKey = killer.key
+            local function bonus(kind, suffix)
+                earn(killer, points[kind], kind, event.eventId .. ":" .. kind .. (suffix or ""), event.killer)
+                self:_moment(killer, "FoldBonus", kind)
+            end
+            if event.rammed then bonus("rammed") end
+            if alive and event.folderHealth and event.folderHealth > 0 and event.folderHealth <= points.clutch_health_fraction then bonus("clutch") end
+            local hit, reply = killerBounds.hits[victimKey], victimLife.hits[binding(event.killer)]
+            local last = math.max(hit and hit.at or -math.huge, reply and reply.at or -math.huge)
+            if alive and event.at - last < points.fight_gap_seconds then
+                if reply and (not hit or hit.theyHitFirst) then bonus("turned_tables") end
+                -- Health-loss counts include scrapes and survive repairs, even if both planes look full again.
+                if event.reason == "weapon" and hit and hit.full and hit.folderDamageCount == event.folderDamageCount
+                    and hit.victimDamageCount and event.victimDamageCount == hit.victimDamageCount + hit.count then bonus("clean_fold") end
+            end
+            if bodyguard then bonus("bodyguard") end
+            if sameLife and killerBounds.combatEnded and killerBounds.folder == victim.key then bonus("beyond_bin") end
+            if allEnemies and enemies > 0 and not killer.dismissed then killer.dismissed = true; bonus("class_dismissed") end
+            if event.worldCrash then bonus("walled_off") end
+            if r.endsAt - event.at <= points.final_bell_seconds then bonus("final_bell") end
+            if leader then bonus("teachers_pet") end
+            if killer.teamId then
+                for key, fallen in pairs(victim.fallen) do
+                    if event.at - fallen.at > points.avenged_seconds then victim.fallen[key] = nil
+                    elseif key ~= killer.key then
+                        bonus("avenged", ":" .. fallen.sequence)
+                        victim.fallen[key] = nil
+                    end
+                end
+                killer.fallen[victim.key] = { sequence = event.serverSequence, at = event.at }
+            end
             if not r.firstFoldAwarded then
                 earn(killer, points.first_fold, "first_fold", event.eventId .. ":first_fold", event.killer)
                 r.firstFoldAwarded = true
@@ -588,6 +709,7 @@ end
 function Match:_end(at, reason)
     local r, e = self.round, self.context.economy
     if r.ended then return end
+    for _, p in pairs(r.participants) do self:_endWanted(p) end
     r.ended, r.endedAt, self.phase = true, at, "RESULTS" -- Close scoring BEFORE snapshot or external sink.
     r.completedAtUnix = os.time() -- Missions use the UTC date of completion, including offline deliveries.
     self.phaseEndsAt = self:_clock() + self.context.config.rounds.results_seconds
@@ -617,7 +739,8 @@ function Match:_end(at, reason)
         local win, place = eligible and winners[p.key] == true, places[p.key]
         local podium = eligible and not draw and place and place <= 3
         row.place, row.victory, row.completion = place, winners[p.key] == true, eligible
-        row.finalPaper = (eligible and e.completion_paper or 0) + (win and e.win_paper or 0)
+        row.foldsByEnemy, row.fallen = nil, nil
+        row.finalPaper = p.wantedPaper + (eligible and e.completion_paper or 0) + (win and e.win_paper or 0)
             + (podium and e.podium_paper_by_place[place] or 0)
         row.finalXP = (eligible and e.completion_xp or stayed and e.stayed_xp or 0) + (win and e.win_xp or 0)
             + (podium and e.podium_xp_by_place[place] or 0)

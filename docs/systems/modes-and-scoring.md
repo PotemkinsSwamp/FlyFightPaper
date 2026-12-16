@@ -84,6 +84,14 @@ Alan 2026-11-08: like other games), TDM at 60 team folds, Airspace at 240 team z
 | Airspace: every 5 eligible seconds inside the zone while your team holds it | 20 (personal cap = whole round) |
 | Hidden paper target hit | 50 each (your own 10 = 500 max); other small props stay 2 (max 20) |
 | Combo chain: folds in one life, each within 6 s of the last; paid on each fold after the first | +25 on the 2nd, +50 on the 3rd, +75, +100, +125, then +150 a fold at most (an x11 chain of plain folds totals 2,225, about double) ([decision](../decisions/2026-12-08-combo-chain-6s-doubling.md)) |
+| **Built 2026-12-16, not yet played** (how each is judged: [plan](../plan/PLAYER-INTERACTION-PLAN.md)): RAMMED, CLUTCH, BODYGUARD, BEYOND THE BIN, TEACHER'S PET | +50 each |
+| TURNED THE TABLES, WALLED OFF, AVENGED, CLEAN FOLD | +25 each |
+| FINAL BELL | +100 |
+| CLASS DISMISSED (once a match) | +200 |
+
+**Most Wanted and rivals (rules built 2026-12-16, nothing on the screen yet;** [plan](../plan/PLAYER-INTERACTION-PLAN.md)**).** 8 folds in one life makes a pilot wanted (the plane's
+`Wanted` attribute) until they go down or the round ends; the player who folds them gets 100 Paper with the match's final Paper, never multiplied. The
+server keeps who has folded you most (`RivalId`, `RivalThem`, `RivalMe` on the player). Numbers: `economy.points`.
 
 **The fold list** (Alan 2026-12-08, `ScorePopups`): to the right of the aim point (in view, out of the line of sight),
 each fold slams in a short line ("+100 FOLD") with each of its bonuses on its own smaller line under it ("+50 COMBO",
@@ -98,7 +106,7 @@ publishing). The hit marker ping is deeper and climbs two half steps per chain s
 pay, streak included (counted since it was turned on; the Range pays no points). Only folds are steps; leaving the
 match or being folded ends the chain (`MatchService`).
 
-Bonuses (streak, revenge, first fold, combo) are never reduced by the Airspace 40% rule. Paper and XP per point are
+Bonuses (streak, revenge, first fold, combo and the 2026-12-16 ones) are never reduced by the Airspace 40% rule. Paper and XP per point are
 rescaled so a reference match pays the same Paper and XP as before (config economy.json).
 
 ## Code

@@ -5,6 +5,54 @@ local Suite=require(script.Parent.Parent.fixtures.Suite)
 local Spec={}
 function Spec.run()
  local result,test=Suite.new()
+ test("wanted Paper settles once at 1x with boosts, friends and tally, including an offline leaver",function()
+  local rules=require(game.ReplicatedStorage.FlyFightPaper.Shared.EconomyRules)
+  for _,offline in {false,true} do
+   local player={UserId=1}
+   local row={controllerType="human",actorId="1",key="1",userId=1,contribution=0,present=not offline,
+    finalPaper=offline and 100 or 110,finalXP=0,wantedPaper=100}
+   local friend={controllerType="human",actorId="2",key="2",userId=2,contribution=0,present=true,finalPaper=0,finalXP=0}
+   local profiles={entries={[player]={account=1}},service={producerCapture=function()return {status="ok",value={paper=2,xp=2}}end}}
+   local wallet={ownership={},paperMilli=0,earnedPaperMilli=0,purchasedPaperMilli=0,xpMilli=0}
+   local claims=0
+   local function save(userId,input,source)
+    if input.kind=="finalBonus" then
+     assert(userId==1)
+     if source=="m:wanted:1" then
+      claims+=1;assert(input.finalPaper==100 and input.finalXP==0 and input.multipliers.paper==1)
+     end
+     wallet=assert(rules.applyFinalBonuses(wallet,input,input.multipliers,input.id)).profile
+    end
+    return true
+   end
+   function profiles:playerForUserId(id)return not offline and id==1 and player or nil end
+   function profiles:hasPlayer(id)return self:playerForUserId(id)~=nil end
+   function profiles:enqueue(who,input,source)return save(who.UserId,input,source)end
+   function profiles:messageReward(id,input,source)return save(id,input,source)end
+   local r={id="m",mode="FFA",endedAt=100,result={participants={row,friend}}}
+   local runtime=setmetatable({engine={round=r},profiles=profiles,settledRows={},finalRewards={},earnedTotals={},friendPairs={["1:2"]=true}},Runtime)
+   function runtime:profileOf()return {tallyMarks=20,lessons={welcomeChest=true}}end
+   runtime:queueSettlement();runtime:queueSettlement()
+   local expected=offline and 100 or 126
+   assert(claims==1 and wallet.paperMilli==expected*1000 and runtime:matchTotals(row).paper==expected)
+   assert(runtime:matchTotals(row).missedPaper==0)
+  end
+ end)
+ test("plane and player attributes follow the wanted life and both sides of the rival score",function()
+  local f=MatchSpec.fixture(); f:join("a"); f:join("b",true)
+  local a={id="a",identity=f:identity("a"),model=Instance.new("Folder"),player=Instance.new("Folder")}
+  local b={id="b",identity=f:identity("b"),model=Instance.new("Folder")}
+  local runtime=setmetatable({engine=f.m,flight={byId={a=a,b=b}}},Runtime)
+  for i=1,8 do f:event("lifeEnded","b","a"); f:newLife("a") end
+  runtime:scoringAttributes()
+  assert(b.model:GetAttribute("Wanted")==true and a.player:GetAttribute("RivalId")==b.identity.actorId)
+  assert(a.player:GetAttribute("RivalThem")==8 and a.player:GetAttribute("RivalMe")==0)
+  f:event("lifeEnded","a","b");runtime:scoringAttributes()
+  assert(b.model:GetAttribute("Wanted")==false and a.player:GetAttribute("RivalMe")==1)
+  assert(f.m:withdraw("b"));runtime:scoringAttributes()
+  for _,key in {"RivalId","RivalThem","RivalMe"} do assert(a.player:GetAttribute(key)==nil) end
+  a.model:Destroy();a.player:Destroy();b.model:Destroy()
+ end)
  test("human mission summaries carry completion time, eligibility and captured Paper boosts",function()
   local rows,paid={},{}
   for i,case in {{"human",true},{"human",false},{"bot",true}} do
@@ -223,9 +271,9 @@ function Spec.run()
    if row.kind=="revenge" then assert(row.points==25 and row.userId==2) end
   end
   runtime:earnings();runtime:earnings()
-  assert(total==6 and counts.zone==2 and counts.revenge==1 and counts.first_fold==1 and counts.fold==2)
-  assert(runtime.flight.records[f:identity("a").actorId].points==240)
-  assert(runtime.flight.records[f:identity("b").actorId].points==125)
+  assert(total==8 and counts.class_dismissed==2 and counts.zone==2 and counts.revenge==1 and counts.first_fold==1 and counts.fold==2)
+  assert(runtime.flight.records[f:identity("a").actorId].points==240+200)
+  assert(runtime.flight.records[f:identity("b").actorId].points==125+200)
  end)
  test("only a match flown on the owner's test account marks its rewards as the test account's",function()
   local added={}
