@@ -1601,11 +1601,15 @@ Back to [HOME](../HOME.md)
   output for its fallback warning before calling it done. For live editing use
   `.planning/skins/trails/mythical-review/live/hot.py`: it swaps the game's own code, run with a game script's rights.
 - **A part made from an EditableMesh throws no shadow, whatever `CastShadow` says
-  (2026-12-16, Alan saw it on film).** `src/client/HullMotion.luau` swaps the Race Car's body for one so its spoiler can
-  tilt, and the whole plane loses its shadow; only its guns' shadows are left on the road. Shark Jet uses the same code
-  (not checked). Switching `CastShadow` off and on does nothing, and a stand-in at transparency .98 throws none; a solid
-  copy of the normal mesh does. For the clip the normal mesh goes back on with `ApplyMesh`. **The game itself still has
-  the fault**; it waits for Alan's word (the spoiler's movement or a solid copy hidden inside the body).
+  (2026-12-16, Alan saw it on film; fixed the same day).** Roblox staff call it
+  [by design](https://devforum.roblox.com/t/meshparts-created-from-editablemeshes-suddenly-dont-have-shadows/3849866).
+  It took the shadow off Race Car and Shark Jet (`src/client/HullMotion.luau` swaps their hull for one); only their
+  guns' shadows were left. **The way out: a copy of the normal mesh in the same place, material ForceField, black,
+  transparency .7.** It is all but unseen and throws a full shadow. Measured: .7 casts, .75 and up casts nothing, and
+  `LocalTransparencyModifier` 1 casts nothing (so it hides with the plane). Keep it full size: shrunk to .99 its wings
+  rise above the real ones and shade the paint. Keep it .06 studs away from the sun, set every frame, for the same
+  reason. Hold it with a `Weld` (a `WeldConstraint` made in flight drifted) and beside `Appearance`, not in it: deaths
+  and throws copy every part in there. Not covered (read in the code, not looked at): the loose copy in the launch throw.
 - **The client holds about seven growable editable meshes (measured 2026-12-10 in Studio Play: 7 from
   `CreateEditableMesh()`, about 76 MB of editable memory in all; 3000+ small fixed-size ones fit, 95 fixed copies of one
   Spirit Wake layer).** Spirit Wake takes four, Tie-Dye, the doodle outlines and Rocket Smoke take more, so in a room of

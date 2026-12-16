@@ -8,7 +8,7 @@ local V,C = Vector3.new,CFrame.new
 function Hull.clear(w)
 	w.closed = true
 	w.generation = (w.generation or 0)+1
-	if w.original then w.original:Destroy() w.original=nil end
+	if w.original then w.original:Destroy() w.original,w.weld=nil,nil end
 	if w.mesh then w.mesh:Destroy() w.mesh=nil end
 end
 
@@ -21,6 +21,20 @@ function Hull.sleep(w)
 	end
 	Hull.clear(w)
 	w.points,w.started,w.angle=nil,nil,nil
+end
+
+-- Roblox draws no shadow for an editable mesh (by design), so the plain copy rides inside the body and throws it.
+-- Black ForceField at .7 is all but unseen and still casts; from .75 up the shadow is gone (measured 2026-12-16).
+-- It sits beside Appearance, not in it: deaths and throws copy every part in there.
+local function shade(w)
+	local copy = w.original
+	copy.Name = "SkinShadow"
+	copy.Material,copy.Color,copy.Transparency = Enum.Material.ForceField,Color3.new(),.7
+	copy.CFrame = w.body.CFrame
+	w.weld = Instance.new("Weld")
+	w.weld.Part0,w.weld.Part1 = w.body,copy
+	w.weld.Parent = copy
+	copy.Parent = w.body.Parent.Parent
 end
 
 local function build(w,center,generation)
@@ -48,6 +62,7 @@ local function build(w,center,generation)
 	if generation==w.generation and w.body.Parent then
 		w.original=w.body:Clone()
 		w.original:ClearAllChildren()
+		if not w.preview then shade(w) end
 		local size = w.body.Size
 		w.body:ApplyMesh(part)
 		w.body.Size = size
@@ -79,6 +94,9 @@ end
 
 function Hull.step(w,model,dt)
 	if not w.started then start(w) end
+	if w.weld then -- a hair behind the body as the sun sees it: level with it, it would shade the paint
+		w.weld.C0 = C(w.body.CFrame:VectorToObjectSpace(game.Lighting:GetSunDirection()*-.06))
+	end
 	local s = w.drive
 	local state = model:GetAttribute("State")
 	Flight.sample(s,w.body.CFrame,dt,not w.preview and (state=="FLYING" or state=="TAKEOFF"))
