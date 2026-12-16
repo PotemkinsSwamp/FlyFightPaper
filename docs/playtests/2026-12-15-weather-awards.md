@@ -3,6 +3,9 @@
 ## Setup
 Use the local ThreeMaps Play server. See the [rules](../decisions/2026-12-15-weather-awards.md). WeatherAwards.spec.luau uses short controlled clocks and separate records. HazardBurst.spec.luau needs a player in an active Snow Day room.
 
+## Linked reward check
+The revised WeatherAwards.spec.luau checks that a locked discovery shows its title and hint. Earning the second survival title also grants Storm Chaser and exactly one Blue Ribbon chest. Repeating a milestone leaves the stock unchanged. The Update 1 vault owns the catalogue and payout rules.
+
 ## Results
 - Six hidden goals passed threshold, duplicate, locked title, wear and Prestige tests.
 - Simulated full storms counted once. Late arrival, desk start, interrupted round, changed record and a fold followed by respawn earned nothing.

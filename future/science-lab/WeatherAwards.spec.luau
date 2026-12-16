@@ -77,7 +77,7 @@ lethal=true p.team="Blue" victim.team="Blue" drop(0)
 victim.team="Red" drop(1)
 f.byId.pilot=nil drop(0)
 assert(events[3]=="iceFolds")
-local test={}
+local test={chests={stock={blue_ribbon=0}}}
 local n=0
 local locked=album.titles({})
 for _,row in awards.rows do
@@ -86,7 +86,7 @@ for _,row in awards.rows do
     local found=false
     for _,item in locked do
         if item.id==row.id then
-            assert(item.name=="Hidden title" and item.source==row.hint)
+            assert(item.name==row.title and item.source==row.hint)
             found=true
         end
     end
@@ -96,14 +96,15 @@ for _,row in awards.rows do
         awards.credit(test,{event=row.key},{type="FlightRecorded"})
         local view=awards.view(test)
         local fresh=awards.newlyEarned(before,view.earned)
-        assert(#fresh==(i==row.goal and 1 or 0))
+        assert(#fresh==(i==row.goal and (row.id=="survivor" and 2 or 1) or 0))
         assert((view.earned[row.id]==true)==(i>=row.goal))
         if i==row.goal then assert(fresh[1]==row.id and awards.equip(test,row.id)) end
     end
 end
+assert(test.chests.stock.blue_ribbon==1 and awards.view(test).earned.storm_chaser)
 assert(n==6 and not awards.flightEvent("fakeWeather"))
 awards.credit(test,{mode="hold"},{type="TrialProgress"})
-assert(awards.view(test).total==7)
+assert(awards.view(test).total==8)
 p.model:Destroy()
 p.player:Destroy()
 victim.model:Destroy()
