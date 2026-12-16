@@ -1,7 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
-- [Wind-Up Rex](../future/update-one/wind-up-rex/measure.html) is measured only. Review the shorter key, spine layout and combo motion before modeling.
+- [Wind-Up Rex](../docs/playtests/2026-12-16-wind-up-rex.md) is on Free 50 in ThreeMaps FlightTest. Launch, then try Dev > Match > Preview Rex combo. Check the revised metal and hardware. Snap Attack is separate.
 - [Rush Hour](../docs/playtests/2026-12-15-rush-hour.md) is on Premium Stage 25 with [Playmat](../docs/playtests/2026-12-15-playmat.md) on Free 25. Try both in the same ThreeMaps FlightTest. Local art tools are in Vault/PlaymatTools.
 - [Album goals](../docs/playtests/2026-12-15-album-scroll.md) now scroll like Titles. Test a phone swipe before release.
 - [One Titles list](../docs/playtests/2026-12-15-title-rewards.md) includes starter titles, six new bonus challenges and career goals. Review the trial payouts and title hints in ThreeMaps only.

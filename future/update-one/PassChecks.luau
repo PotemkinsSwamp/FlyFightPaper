@@ -59,6 +59,21 @@ return function()
     -- A free seasonal skin has no premium, store, chest, trail or bot dependency.
     local Looks=require(root.Shared.LooksRules)
     local key="toybox_playmat"
+    local rex="toybox_wind_up_rex"
+    local dinosaur=assert(Looks.item(rex))
+    assert(dinosaur.passStage==50 and dinosaur.tier=="mythical" and not dinosaur.sold)
+    assert(Pass.rows[50][1].id==rex)
+    local collector=schema.defaults(catalog)
+    Pass.match(collector,now,{})
+    local finish=collector.extensions.flightPass
+    finish.xp=Pass.threshold[50]-400
+    Pass.match(collector,now,{})
+    assert(finish.stage==49 and not Looks.owns(collector,rex))
+    Pass.match(collector,now,{})
+    assert(finish.stage==50 and not finish.premium and Looks.owns(collector,rex))
+    collector.extensions.flightPass=nil
+    local worn=assert(Looks.wear(collector,rex,"","rex50")).profile
+    assert(worn.looks.skin==rex and schema.validate(worn,catalog))
     local rush="toybox_rush_hour"
     local road=assert(Looks.item(rush))
     assert(Pass.rows[25][2].id==rush and road.premium and road.passStage==25 and not road.sold)
@@ -66,7 +81,7 @@ return function()
     assert(skin.passStage==25 and skin.tier=="rare" and not skin.robux and not skin.trail)
     assert(Pass.rows[25][1].id==key)
     for _,chest in Looks.config().chests do
-        for _,item in Looks.chestItems(chest.id) do assert(item.id~=key and item.id~=rush) end
+        for _,item in Looks.chestItems(chest.id) do assert(item.id~=key and item.id~=rush and item.id~=rex) end
     end
     local test=schema.defaults(catalog)
     Pass.match(test,now,{})

@@ -28,7 +28,8 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 
 - [x] [Playmat](playmat/README.md) is available for Free Stage 25 in FlightTest. Alan approved the printed plane.
 - [x] [Rush Hour](rush-hour/README.md) is on Premium 25 in the same local trial. Alan approved the pairing after the traffic speed pass.
-- [ ] Review the [Wind-Up Rex dimensions](wind-up-rex/measure.html) or [PDF](wind-up-rex/measure.pdf) before starting geometry. The shortened key and combo study are on page 2.
+- [x] Build [Wind-Up Rex](wind-up-rex/README.md) at Free 50 in FlightTest. Try Dev > Match > Preview Rex combo. Alan is reviewing the revised metal finish, tapered snout and red brackets.
+- [ ] Finish the [release checks](wind-up-rex/README.md#before-release) for Rex. Snap Attack awaits its own pass.
 
 - [ ] Review the [season lineup](TOYBOX-PROPOSAL.md) against the concept art. Build the remaining skins, matching trails and emotes when approved. Check earning, equipping and showing each reward in play. Desk and hangar decorations and launch effects stay in Update 2.
 

@@ -162,12 +162,19 @@ from flight_album import install as attach_album
 attach_album(HERE,folder,client,module,patch,add)
 from flight_playmat import install as attach_playmat
 def skin_module(name):
+    if name=='SkinShapes':
+        return source(named(client,name,'ModuleScript'))
     if name=='SkinMotion':
         return source(named(named(root,'Shared','Folder'),name,'ModuleScript'))
     return module(name)
 attach_playmat(HERE,skin_module,patch)
 from flight_rush import install as attach_rush
 attach_rush(HERE,module,patch)
+from importlib.util import module_from_spec, spec_from_file_location
+rex_spec=spec_from_file_location("flight_rex",HERE/"wind-up-rex"/"flight_rex.py")
+rex=module_from_spec(rex_spec)
+rex_spec.loader.exec_module(rex)
+rex.install(HERE,skin_module,patch)
 # Keep the regular desk, throw and flight controls on both maps.
 assert not any(key(i) in ('DeskFit','DeskFitKit') for i in base.iter('Item'))
 assert all('deskFitReturn' not in (p.text or '') for p in base.iter('ProtectedString'))

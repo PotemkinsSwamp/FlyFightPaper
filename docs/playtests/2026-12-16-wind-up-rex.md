@@ -1,0 +1,7 @@
+# Wind-Up Rex | December 16, 2026
+
+In the existing ThreeMaps FlightTest, the Stage 49 and Free 50 checks passed along with wearing after the season record was removed, chest exclusion, the pass suite and the album suite. The unlocked test pilot wore Rex in the hangar, at the desk and in flight. The client loaded three material instances on the active skin. A broad inspection of every preview also caught an unrelated skin. Checking the Rex meshes separately confirmed their local maps.
+
+The [5,384-triangle build](../../future/update-one/wind-up-rex/README.md) has 78 closed solids, 14 raised screw heads, 95.6% overlap with the traced overhead drawing and 0.124 stud of plan clearance at the key. The live joint check counted 18 snaps, three turns, 10 degrees open and 6 degrees shut, then both returned to rest. A controlled clock checked extension during coast and cancellation on destruction. The Studio server score handler stayed idle on one simulated fold and triggered on a double. The flight preview moved both joints. No player progress or real purchase was needed.
+
+Use Dev > Match > Preview Rex combo for solo inspection. The last timed sample saw 154 frames over 10.25 seconds in Studio. Do a foreground performance check, a real multiplayer combo, phone testing and the full body and wing coverage pass before release. Keep the standard collision shape for this local cosmetic review.

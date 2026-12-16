@@ -5,7 +5,9 @@ A plane is four parts (nose, wings, body, tail) plus weapons on mounts. Slim bod
 The hangar opens on the build you fly; saving makes a build the one you fly next, and at your desk **Save & fly – 120
 Paper** also refolds it. Switching builds with unsaved changes asks first.
 
-## Where it stands (2026-12-15)
+## Where it stands (2026-12-16)
+
+- **FlightTest only.** [Wind-Up Rex](../../future/update-one/wind-up-rex/README.md) is the Free Stage 50 reward. Its key and lower jaw react to combos. [Trial results](../playtests/2026-12-16-wind-up-rex.md).
 
 - **FlightTest only.** [Rush Hour](../../future/update-one/rush-hour/README.md) brings the classroom cars into the [Premium Stage 25 trial](../playtests/2026-12-15-rush-hour.md).
 

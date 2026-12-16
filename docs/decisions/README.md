@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-16 Wind-Up Rex proportions and response](2026-12-16-wind-up-rex.md)
+
 - [2026-12-15 Rush Hour with Playmat](2026-12-15-rush-hour.md)
 
 - [2026-12-15 Playmat in FlightTest](2026-12-15-playmat.md)

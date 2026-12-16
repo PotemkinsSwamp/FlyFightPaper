@@ -1,0 +1,22 @@
+# Wind-Up Rex | Free Stage 50
+
+[Original drawing](../concepts/wind-up-rex.png) and [approved measurements](measure.html). That page is the pre-build record. Its embedded JSON supplies the plan, cameras, dimensions and piece numbers. The [December 16 decisions](../../../docs/decisions/2026-12-16-wind-up-rex.md) cover the art refinements after the first trial.
+
+## What changed from the sheet
+
+The length remains 16.83 studs on the starter and the span is 14.79. The cap and snout taper more toward the tip. The angular returns on the shell now roll into the sides. The front clip folds around the wing edge with a raised inner tab. The aft clip moves forward to show the brass pivot. Two feet sit on the wing under its upright face. IDs 33 to 36 add the screw heads, front returns, raised tabs and feet. Those pieces replace the flat screw artwork on the sheet. The three diagonal swipes per wing narrow and break at the edges.
+
+The plan's 110-unit corridor is empty for the turning key. The bearing in the hull stays still. The two loops turn together. Lower teeth travel with the bottom rail. Real combos use the match's score event. A solo preview sets only the local model's timestamp. Three revolutions over ten seconds, six bursts of three bites, another combo extends the run. Swapping or losing the plane clears the moving pieces.
+
+## Rebuild
+
+Keep this in the Update 1 worktree. Set NODE_PATH to the [Playmat](../playmat/README.md) tools. In this folder run these commands with Python, NumPy, OpenCV and Shapely 2.1 installed.
+
+1. `node tin.cjs` draws the enamel, metal, roughness and relief maps.
+2. `python -B review.py` draws six separate groups. Review them beside the concept, then `python -B review.py --whole` writes the assembled views and calls model.py for the three local MeshParts and fit.json. It checks winding, closed edges, section dimensions, contact, overhead coverage and crank clearance. Review files go to the sibling Vault/RexCheck.
+3. `node tin.cjs --cards` draws both reward images with the assembled hero view. `blender --background --factory-startup --python blender.py` writes the editable master in Vault/RexCheck with pivot origins and numbered groups.
+4. Run `./cache.ps1` while Studio is open. Run again after a Studio update. flight_rex.py adds the offline shape, Motion.luau and reward hooks during the existing combined build. Studio shares one surface across the meshes. If editable image memory is unavailable, the ordinary colour print stays on the model.
+
+## Before release
+
+This is a local cosmetic trial. The server still uses the regular plane's collision shape. Run the full chase-size and clearance checks across builds before shipping. Measure phone memory and frame rate in a busy lobby. Replace the local paths and trial material loader with approved Roblox assets. Snap Attack still has its pass reservation and needs a separate art and motion pass.
