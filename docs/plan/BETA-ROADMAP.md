@@ -77,8 +77,8 @@ balance aside). Strike items here as they are done.
 18. The phone aim guide jumping between planes in a group: the first fix was taken out, a new design needs his OK.
 19. The boxes around the abacus hall's beads (H11).
 20. Frame rate with 12 planes since the shine went in: not measured.
-21. Two small fixes before going public, from [the rating answers](CONTENT-RATING-ANSWERS.md#small-fixes-before-going-public): the
-    sneeze line, and more digits on tiny chest chances.
+21. Tiny chest chances with more digits ([why](CONTENT-RATING-ANSWERS.md#small-fixes-before-going-public)): written 2026-12-15; load it and
+    look at the prize list.
 - ~~The day-7 chest drawn bigger on the Gift Calendar (E7)~~: dropped by Alan 2026-12-12 ("we don't need to do 9").
 - ~~A better FIRST FOLD! stamp (A9)~~: dropped by Alan 2026-12-12 ("I said it was fine").
 

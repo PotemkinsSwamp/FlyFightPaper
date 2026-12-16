@@ -182,8 +182,9 @@ five pictures means one refusal does not leave the page bare. The description sa
 
 ## What I need from you
 1. Nothing on the pictures: the icon and all five are approved. The final ones come from the real game.
-2. Your account: ID-verified, 2-step on and subscribed ("yes im good on all that", 2026-12-15). Only the date the subscription
-   started is missing: it must be 2 months old before players under 16 can get in.
+2. Nothing on your account: ID-verified, 2-step on, and Premium for more than 2 months (2026-12-15). So every account step for
+   players under 16 is met, with no fee to pay. What is left for them: the rating, and 100 engaged players of 16 and over.
+   Keep Premium running until the game is open to all ages.
 3. Fill in the [rating questionnaire](CONTENT-RATING-ANSWERS.md) when the beta's game page is set up.
 
 ## Related

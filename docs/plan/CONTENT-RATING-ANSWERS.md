@@ -41,7 +41,7 @@ The game needs its name, description and genre (Shooter, Deathmatch Shooter) fil
 | Gambling themes | **No** | No bets, cards, slots or wheels. Roblox says this question is **not** about chests |
 | Bad language, mild or strong | **No** | Searched the text in the code and settings for swear words; none |
 | Alcohol, tobacco, drugs | **No** | The bottle rockets are soda bottles |
-| Crude humor | **No** | One line comes near it: "got sneezed on by the Tissue Box Tower". I'd reword it first (below) |
+| Crude humor | **No** | One line comes near it: "got sneezed on by the Tissue Box Tower". Alan keeps it (below) |
 
 ### Buying things
 | Question | Answer | Why |
@@ -81,12 +81,14 @@ pulled, so a guess is worse than a pause.
 - Private servers, drawing, sharing clips, or anything else above changes.
 
 ## Small fixes before going public
-1. Reword the sneeze line (`src/shared/Lines.luau`), so "No crude humor" has nothing against it. Needs Alan's OK on the words;
-   idea: "{v} got wiped out by the Tissue Box Tower".
-2. The chests already show every prize, its chance, and what a miss adds, and players in places that ban paid random prizes can't
-   buy them. One detail is short: Roblox wants more digits on tiny chances. A Mythical from the Paper chest shows 0.0017%; by
-   [their rule](https://create.roblox.com/docs/production/monetization/paid-random-items) it should read 0.0016667%. One line in
-   `src/client/HangarChests.luau` (`percentage`), then a look that it fits.
+1. The sneeze line stays as it is (Alan, 2026-12-15: "i think it will be fine"). If Roblox ever questions "No crude humor", it is
+   the first thing to change (`src/shared/Lines.luau`).
+2. **Chest chances with enough digits: written 2026-12-15, not yet seen on screen.** Roblox wants four places past the first digit
+   that isn't 0 ([rule](https://create.roblox.com/docs/production/monetization/paid-random-items)), so a Mythical from the Paper
+   chest now reads 0.0016667% instead of 0.0017%, and the line under the list says the chances are rounded
+   (`percentage` in `src/client/HangarChests.luau`; the numbers checked outside Studio). Still to do: load it into First Fold
+   and look at the prize list on a PC and a phone size. The chests already show every prize, its chance and what a miss
+   adds, and players in places that ban paid random prizes can't buy them.
 
 ## Related
 [Store page plan](STORE-PAGE-PLAN.md) · [Beta roadmap](BETA-ROADMAP.md) · [Chests](../systems/economy-and-shop.md#classroom-treasure-chests)

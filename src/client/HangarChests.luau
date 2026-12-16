@@ -53,8 +53,10 @@ local function paperValue(value)
 	return PaperUI.commas(value) .. " Paper"
 end
 
-local function percentage(value)
-	return (string.format("%.4f", value):gsub("0+$", ""):gsub("%.$", "")) .. "%"
+-- `exact` (one prize's own chance): Roblox's paid-random-items rule asks for four places past the first digit that isn't 0.
+local function percentage(value, exact)
+	local places = if exact and value > 0 and value < 1 then 4 - math.floor(math.log10(value)) else 4
+	return (string.format("%." .. places .. "f", value):gsub("0+$", ""):gsub("%.$", "")) .. "%"
 end
 
 local function center(label)
@@ -332,6 +334,7 @@ local function oddsPage(ctx, sheet)
 		local size = header and 37 or 36
 		local item = ui.words(parent, prefix .. "Name", name, x + 45, y, 439, 52, size)
 		local oddsText = center(ui.words(parent, prefix .. "Odds", chance, x + 500, y, 202, 52, size))
+		if #chance > 8 then PaperUI.fitWords(oddsText, 202) end -- (0.0016667%)
 		local paper = center(ui.words(parent, prefix .. "Refund", refund, x + 725, y, 259, 52, size))
 		local status = center(ui.words(parent, prefix .. "Collection", collection, x + 1000, y, 278, 52, size))
 		if header then
@@ -361,7 +364,7 @@ local function oddsPage(ctx, sheet)
 			y += 69
 			lastTier = tier
 		end
-		local chance = percentage(odds[tier] / counts[tier])
+		local chance = percentage(odds[tier] / counts[tier], true)
 		local status = ctx.profile.looks.owned[item.id] and "Owned" or "Unowned"
 		columns(list, item.id, 0, y, item.name, chance, paperValue(Looks.duplicateRefund(item.id)), status, false)
 		y += 55
@@ -372,7 +375,7 @@ local function oddsPage(ctx, sheet)
 		list.CanvasPosition = Vector2.zero
 	end
 	-- (Roblox asks that a chance that moves is explained in numbers; the bar itself only shows it, Alan 2026-12-15.)
-	local rounding = "Item chances are rounded to four decimal places."
+	local rounding = "Chances are rounded, so together they may not make exactly 100%."
 	if climbs then rounding = "Each opening without a " .. Looks.chanceName(selected.id) .. " adds " .. selected.climb.step .. "% to its chance, until you get one. Chances are rounded." end
 	center(ui.words(sheet, "Rounding", rounding, 208, 402 + listHeight, 1277, 48, 36))
 	if pitch then
