@@ -329,6 +329,22 @@ function RoundEnd.start()
 	end
 
 	local state = { phase = nil, snap = nil, stage = "banner", profileXP = nil, mine = nil, minePage = 1, cardAt = 0 }
+	-- Mute all (Alan 2026-12-16: on the report card itself), only with voice chat on: a strip on the first card's top edge;
+	-- on Tab's smaller standings a big one, where the results have the pocket money.
+	local function muteStrip(...)
+		return button(pages[1].page, "MuteAll", UIArt.mainmenu.strip.red, "Mute all", ...)
+	end
+	local function pressMuteAll() Root.RoundAction:FireServer("mute", { id = "all", on = not player:GetAttribute("MutedAll") }) end
+	local muteAll = { results = muteStrip(446, -38, 214, 70, 2, pressMuteAll, 45), live = muteStrip(160, 690, 360, 116, -1, pressMuteAll, 64) }
+	local function showMuteAll()
+		local all = player:GetAttribute("MutedAll") == true
+		for where, strip in muteAll do
+			strip.Visible = player:GetAttribute("VoiceOn") == true and (where == "live") == (state.live == true)
+			strip.Image, strip.Label.Text = UIArt.mainmenu.strip[all and "blue" or "red"], all and "Unmute all" or "Mute all"
+		end
+	end
+	for _, name in { "VoiceOn", "MutedAll" } do player:GetAttributeChangedSignal(name):Connect(showMuteAll) end
+	showMuteAll()
 	local function showJar(layout)
 		local inside = player:GetAttribute("PaperJar") or 0
 		local added = math.max(0, inside - (state.jarStart or inside))
@@ -425,6 +441,7 @@ function RoundEnd.start()
 			page.Position, page.Fit.Scale, page.Rotation = UDim2.fromOffset(spot[1], spot[2]), spot[3], spot[4]
 		end
 		pages[2].page.Visible = count > 1
+		showMuteAll()
 	end
 	-- Tab's live standings (Alan 2026-11-06): every pilot, best first, from the same round news as the score strip, so
 	-- it keeps up by itself. A free-for-all fills page 1 then page 2; a team round has a page per team. No grades yet.

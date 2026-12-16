@@ -117,11 +117,26 @@ rescaled so a reference match pays the same Paper and XP as before (config econo
 points ([how it is saved](saving.md#bounty-paper)); numbers in `economy.bounty`. A challenge pays nothing: folds between the two from the yes to the round's end,
 read from the folds the match already counts; numbers in `gameplay.rounds.challenge`. Dev > Marks and bonuses starts each of them.
 
+## Voice
+**Where it stands:** built 2026-12-16, rules tested, screens seen in the PC version. **Nobody has heard it yet:** that takes two accounts with mics, in a
+published game. Who hears whom is Alan's table ([plan, piece 1](../plan/PLAYER-INTERACTION-PLAN.md#1-voice-who-hears-whom)).
+- The server keeps each microphone's list of who may hear it (`VoiceService`), so a muted player's voice never reaches you. Everyone is equally loud:
+  Roblox's own voice fades with distance, and the desks are far apart. At the main menu and in training nobody hears you and you hear nobody.
+- After a fold in a team round the two hear each other for 5 s, each only if the one speaking said yes. The question comes once a visit until it is
+  answered, at the desk in a team round, from the second match on (the first has the match tips). The answer is the `enemyVoice` setting,
+  also in Settings > Sound.
+- **Mute** is on a pilot's card and **Mute all** on the report card and the standings. Both last until you leave the game. Bots' cards have Mute too, or
+  it would show who is a bot. Without voice chat on, none of these buttons show.
+- The place needs `VoiceChatService.UseAudioApi` on and `EnableDefaultVoice` off (both project files set them), and voice chat switched on in the game's
+  own settings (Communication).
+- Counted as "Voice": can talk, enemies yes or no, muted one, muted all.
+
 ## Code
 | File | What it does |
 |---|---|
 | `src/server/MatchService.luau` | Rounds, lives, points, teams |
 | `src/server/RoundRuntime.luau` | Round phases, voting, rewards, bounties and challenges, score pop-ups; the round end in the room (planes hold, safe vote lap, next round in place) |
+| `src/server/VoiceService.luau` | Who hears whose microphone ([voice](#voice)) |
 | `src/server/VoteRings.luau` | The vote lap's mode rings: built, counted, and which one a plane flew through |
 | `src/shared/MatchRules.luau` | Mode rules; the winners' top 3; the report card's grade for a place |
 | `src/client/ControlZone.luau` | Drawing the Airspace zone |

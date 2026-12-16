@@ -123,13 +123,24 @@ function PilotCard.show(who)
 	local plane = not me and workspace.Planes:FindFirstChild(who.id)
 	local on = plane and plane:GetAttribute("Bounty")
 	if on then table.insert(rows, "Bounty on them: " .. PaperUI.commas(on) .. " Paper") end
-	local buttons = (bounty or challenge) and 130 or 0
+	local voice = not me and who.id ~= nil and player:GetAttribute("VoiceOn") == true
+	local buttons = (bounty or challenge or voice) and 130 or 0
 	open(TOP + #rows * (SLIP + GAP) + buttons + 50, { who.level and { level = who.level, prestige = who.prestige } or "", " " .. (who.name or "?") })
 	local y = TOP
 	for i, text in rows do local _; _, y = slip(i, text, text:find("^Bounty") and RED or nil) end
-	local w, both = 360, bounty and challenge
-	if challenge then strip("Challenge", "green", "Challenge", both and W / 2 - w - 20 or (W - w) / 2, y + 10, w, function() PilotCard.challenge(who) end) end
-	if bounty then strip("Bounty", "yellow", "Bounty", both and W / 2 + 20 or (W - w) / 2, y + 10, w, function() PilotCard.bounty(who) end) end
+	local row = {}
+	if challenge then table.insert(row, { "Challenge", "green", "Challenge", function() PilotCard.challenge(who) end }) end
+	if bounty then table.insert(row, { "Bounty", "yellow", "Bounty", function() PilotCard.bounty(who) end }) end
+	-- (the server keeps the list: RoundRuntime, VoiceService. A bot's card has it too, or it would show who is a bot)
+	if voice then
+		local muted = (player:GetAttribute("Muted") or ""):find("," .. who.id .. ",", 1, true) ~= nil
+		table.insert(row, { "Mute", muted and "blue" or "red", muted and "Unmute" or "Mute", function()
+			PilotCard.close()
+			Root.RoundAction:FireServer("mute", { id = who.id, on = not muted })
+		end })
+	end
+	local w, gap = #row == 3 and 300 or 360, #row == 3 and 20 or 40
+	for i, each in row do strip(each[1], each[2], each[3], (W - #row * w - (#row - 1) * gap) / 2 + (i - 1) * (w + gap), y + 10, w, each[4]) end
 	Report.offer("pilot card", "seen")
 end
 

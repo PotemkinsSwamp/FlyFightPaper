@@ -110,6 +110,12 @@
         }
       }
     },
+    "VoiceChatService": {
+      "$properties": {
+        "UseAudioApi": "Enabled",
+        "EnableDefaultVoice": false
+      }
+    },
     "Lighting": {
       "$properties": {
         "ClockTime": 15.5,

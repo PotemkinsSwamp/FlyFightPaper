@@ -1,0 +1,76 @@
+-- Who hears whose microphone (Alan 2026-12-16, docs/plan/PLAYER-INTERACTION-PLAN.md piece 1). Free-for-all and the break:
+-- everyone in the match. A team round: your own team, and an enemy for 5 s after one of you folds the other, if the one
+-- speaking said yes to that (asked once, the enemyVoice setting). Nobody hears a pilot they muted. Roblox carries the sound
+-- and decides who may talk at all; the game only says who may hear each microphone (its access list). The client plays
+-- them (src/client/VoiceOut.luau). The place must have VoiceChatService.UseAudioApi on and EnableDefaultVoice off, or
+-- Roblox's own voice, which fades with distance, plays instead.
+local Players = game:GetService("Players")
+local Voice = {}
+Voice.__index = Voice
+local FOLD_SECONDS = 5
+
+-- One microphone, one pair of ears. speaker and listener: { here (in the match), team, enemies (their yes) }.
+function Voice.hears(speaker, listener, teamRound, folded, muted)
+	if muted or not speaker.here or not listener.here then return false end
+	if not teamRound or speaker.team ~= nil and speaker.team == listener.team then return true end
+	return folded and speaker.enemies == true
+end
+
+function Voice.new()
+	local weak = { __mode = "k" }
+	return setmetatable({ microphones = setmetatable({}, weak), muted = setmetatable({}, weak), folds = {} }, Voice)
+end
+
+-- One of these two folded the other: they hear each other for a moment.
+function Voice:fold(a, b, now)
+	self.folds[a.UserId .. ":" .. b.UserId], self.folds[b.UserId .. ":" .. a.UserId] = now + FOLD_SECONDS, now + FOLD_SECONDS
+end
+-- id: a pilot's id (a bot's too: its card looks like a person's), or "all". The attributes light the buttons.
+function Voice:mute(player, id, on)
+	local mine = self.muted[player] or {}
+	self.muted[player], mine[id] = mine, on or nil
+	if id == "all" then player:SetAttribute("MutedAll", on or nil); return end
+	local list = {}
+	for key in mine do if key ~= "all" then table.insert(list, key) end end
+	player:SetAttribute("Muted", #list > 0 and "," .. table.concat(list, ",") .. "," or nil)
+end
+
+-- people: [player] = { here, team, enemies }, everyone on the server. The lists go out only when one changes.
+function Voice:step(people, teamRound, now)
+	for pair, ends in self.folds do if ends <= now then self.folds[pair] = nil end end
+	for speaker, says in people do
+		local mic = self.microphones[speaker]
+		if mic == nil then
+			local ok, device = pcall(Instance.new, "AudioDeviceInput") -- (the PC version has none)
+			mic = { device = ok and device or nil, heard = "" }
+			self.microphones[speaker] = mic
+			if mic.device then
+				mic.device.Name, mic.device.Player, mic.device.AccessType = "Microphone", speaker, Enum.AccessModifierType.Allow
+				mic.device:SetUserIdAccessList({})
+				mic.device.Parent = speaker
+			end
+		end
+		local ids = {}
+		for listener, ears in people do
+			local muted = self.muted[listener]
+			if listener ~= speaker and Voice.hears(says, ears, teamRound, self.folds[speaker.UserId .. ":" .. listener.UserId] ~= nil,
+				muted and (muted.all or muted[tostring(speaker.UserId)])) then table.insert(ids, listener.UserId) end
+		end
+		table.sort(ids)
+		local heard = table.concat(ids, ",")
+		if heard ~= mic.heard then
+			mic.heard = heard
+			if mic.device then mic.device:SetUserIdAccessList(ids) end
+		end
+	end
+end
+
+-- Has this player a microphone Roblox lets them use? Studio: yes, so the buttons can be seen.
+function Voice.check(player)
+	local ok, on = pcall(function() return game:GetService("VoiceChatService"):IsVoiceEnabledForUserIdAsync(player.UserId) end)
+	on = game:GetService("RunService"):IsStudio() or ok and on == true
+	if player.Parent == Players then player:SetAttribute("VoiceOn", on or nil) end
+	return on
+end
+
+return Voice

@@ -252,9 +252,20 @@ local function said(event)
 	board.leave()
 end
 
+-- Asked once (VoiceService; the same switch is in Settings > Sound): may an enemy hear you after a fold?
+local function voiceAsk(event)
+	local board = slam("Voice", 820, "challenge", "VOICE CHAT")
+	Audio.play("chestKnock")
+	board.say("Who", "Let enemies hear you?", 40, 34, 740, 66, 54)
+	board.say("Rule", "Only for 5 seconds after one of you folds the other.", 40, 96, 740, 40, 30)
+	local answer = choose(board, ANSWER, { { name = "Yes", text = "Yes", strip = "green", key = "Y" }, { name = "No", text = "No", strip = "red", key = "N" } }, true)
+	if answer then action("enemyVoice", answer == 1) end
+	board.leave()
+end
+
 local SHOW = {
 	bounty = { 8, bounty }, bountyBack = { 60, back }, challengeAsk = { ANSWER - 3, asked }, challengeOn = { 6, on },
-	challengeEnd = { 60, ended }, challengeSaid = { 30, said }, -- (they wait for the winners' scene to end)
+	challengeEnd = { 60, ended }, challengeSaid = { 30, said }, voiceAsk = { 60, voiceAsk }, -- (they wait for the winners' scene to end)
 }
 function MatchNotices.show(event)
 	local how = SHOW[event.kind]

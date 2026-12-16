@@ -248,6 +248,9 @@ function SettingsScreen.new(playerGui, api)
 	slider(pages[2], "sound", X, BY + 266, 0, 1, 0.05, percent, "0%", "100%")
 	write(pages[2], "MusicLabel", "Music", X, BY + 500, 52)
 	slider(pages[2], "music", X, BY + 536, 0, 1, 0.05, percent, "0%", "100%")
+	local voiceOnly = Instance.new("Frame") -- (shown with Roblox's voice chat on)
+	voiceOnly.Name, voiceOnly.BackgroundTransparency, voiceOnly.Size, voiceOnly.Parent = "Voice", 1, UDim2.fromScale(1, 1), pages[2]
+	tickRow(voiceOnly, "enemyVoice", "Enemies hear me", BY + 740) -- 5 s after a fold in a team round (VoiceService)
 
 	-- Screen (Graphics quality: Options.luau; Match tips: the notes in your first matches)
 	write(pages[3], "QualityLabel", "Graphics quality", X, BY + 230, 52)
@@ -346,6 +349,7 @@ function SettingsScreen.new(playerGui, api)
 		settings.speedMatch = settings.speedMatch ~= false
 		settings.aimGuide = settings.aimGuide ~= false
 		settings.launchThrow = settings.launchThrow ~= false
+		voiceOnly.Visible = player:GetAttribute("VoiceOn") == true
 		for _, fn in refresh do fn() end
 	end
 	return self

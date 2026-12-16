@@ -232,6 +232,11 @@ function Spec.run()
 			p.settings[key]="on"; assert(not Schema.validate(p,catalog))
 		end
 	end)
+	test("may enemies hear you: not asked yet on a new save, then yes or no only",function()
+		local p=fresh(); assert(p.settings.enemyVoice==nil and Schema.validate(p,catalog))
+		for _,answer in {true,false} do p.settings.enemyVoice=answer; assert(Schema.validate(p,catalog)) end
+		p.settings.enemyVoice="yes"; assert(not Schema.validate(p,catalog))
+	end)
 	test("a moved phone button layout saves; anything else in it rejects",function()
 		local p=fresh(); assert(p.settings.touchLayout==nil and Schema.validate(p,catalog))
 		p.settings.touchLayout={Brake={x=.7,y=.4}}; assert(Schema.validate(p,catalog))

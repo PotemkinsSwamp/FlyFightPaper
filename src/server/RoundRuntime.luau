@@ -30,6 +30,7 @@ local Runtime={};Runtime.__index=Runtime
 function Runtime.new(flight,combat,bots,profiles,commerce)
  local self=setmetatable({flight=flight,combat=combat,bots=bots,profiles=profiles,joined={},sequence=0,earningCursor=0,clock=0,finished=false,playtimePending=setmetatable({},{__mode="k"}),playtimeTouch=setmetatable({},{__mode="k"}),idleFrom=setmetatable({},{__mode="k"})},Runtime)
  self.matchmaking=require(script.Parent.Matchmaking).new(profiles)
+ self.voice=require(script.Parent.VoiceService).new()
  self.engine=Match.new({clock={now=os.clock},config=Config,economy=Economy,sessionId=Http:GenerateGUID(false):gsub("%-",""):sub(1,12),seed=ServerConfig.round.seed,
   allowStudioTestUsers=Run:IsStudio(),combatDrainState=function() return {through=os.clock(),blocked=false} end,
   onScoringMoment=function(userId,kind,detail)
@@ -91,6 +92,18 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    elseif action=="challengeAnswer" then ok,why=self:answerChallenge(key,value==true)
    else ok=true;self:sayChallenge(key,value) end
    if not ok then self:tell(key,{kind="challengeNo",text=why}) end
+  elseif action=="mute" and type(value)=="table" and type(value.id)=="string" then
+   if value.id=="all" or flight.byId[value.id] or not value.on then
+    self.voice:mute(player,value.id,value.on==true)
+    if value.on==true then pcall(Telemetry.event,player,"Voice",1,"Step - "..(value.id=="all" and "muted all" or "muted one")) end
+   end
+  elseif action=="enemyVoice" and type(value)=="boolean" then -- the question's answer, kept with the settings
+   local profile=self.profiles:view(player)
+   if profile then
+    local settings=Schema.copy(profile.settings);settings.enemyVoice=value
+    self.hangar:handle(player,"settings",settings)
+    pcall(Telemetry.event,player,"Voice",1,"Step - enemies "..(value and "yes" or "no"))
+   end
   elseif action=="doubleMatch" then self:doubleMatch(player)
   elseif action=="devPilotLevel" and Run:IsStudio() and player:GetAttribute("Dev")==true then
    -- Studio: play at bot level 1, 2.5 or 4, then the saved one again (pilotRating). The bots are dealt again at once.
@@ -318,6 +331,9 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
  if first and first[killer] and folder and typeof(folder.player)=="Instance" and self.engine.phase=="ACTIVE" and not victim.practice then
   local seconds=os.clock()-first[killer]
   pcall(Telemetry.event,folder.player,"TimeToFold",math.floor(seconds*10)/10,"Mode - "..tostring(self.engine.round.mode),"Seconds "..Telemetry.band(seconds))
+ end
+ if self.voice and folder and typeof(folder.player)=="Instance" and typeof(victim.player)=="Instance" and folder~=victim then
+  self.voice:fold(folder.player,victim.player,os.clock())
  end
  local function lastWeapon(id) for i=#history,1,-1 do if history[i].attacker==id then return history[i].weapon end end end
  if killer then self:gearCount(self.flight.byId[killer],lastWeapon(killer),"folds",1) end
@@ -717,6 +733,29 @@ function Runtime:devMark(player,kind,bot)
   if row then row.streak,row.wanted=math.max(row.streak,Economy.points.most_wanted_streak),true end
  end
  self:scoringAttributes()
+end
+-- Who hears whom right now (VoiceService), and the question, once a visit, to whoever hasn't answered it yet: at the desk in
+-- a team round (the only place the answer matters), after their first match (the first one's desk has the match tips).
+function Runtime:stepVoice()
+ local round=self.engine.phase=="ACTIVE" and self.engine.round
+ local teamRound=round and round.mode~="FFA" or false
+ local people={}
+ for _,player in ipairs(Players:GetPlayers()) do
+  if player:GetAttribute("VoiceOn")==nil and not player:GetAttribute("VoiceChecked") then
+   player:SetAttribute("VoiceChecked",true)
+   task.spawn(function() if require(script.Parent.VoiceService).check(player) then pcall(Telemetry.event,player,"Voice",1,"Step - can talk") end end)
+  end
+  local pilot=self.flight.pilots[player]
+  local profile=self.profiles:view(player)
+  local yes=profile and profile.settings.enemyVoice
+  people[player]={here=self.joined[player]==true and not (pilot and pilot.practice) and not self.flight.tutorialRoom,team=pilot and pilot.team,enemies=yes}
+  if teamRound and profile and yes==nil and profile.qualification.count>0 and pilot and pilot.identity and pilot.model:GetAttribute("State")=="DESK"
+   and player:GetAttribute("VoiceOn") and not player:GetAttribute("VoiceAsked") then
+   player:SetAttribute("VoiceAsked",true)
+   self:tell(pilot.id,{kind="voiceAsk"})
+  end
+ end
+ self.voice:step(people,teamRound,os.clock())
 end
 function Runtime:scoringAttributes()
  for _,pilot in pairs(self.flight.byId or {}) do
@@ -1419,6 +1458,7 @@ function Runtime:step(dt)
  -- Rewards go out with or without a match (2026-12-07: the group's chest, given at the main menu with no round
  -- running, waited unsent; it was only stepped from earnings). Safe to step again there: a busy player is skipped.
  if self.rewardQueue then self.rewardQueue:step() end
+ if self.voice then self:stepVoice() end
  -- The tutorial room has no match: the round engine waits (Studio's stand-in room resumes its paused match after).
  for _,p in pairs(self.flight.pilots) do if p.pin and p.player and p.model:GetAttribute("State")=="FLYING" then self:rangeTargets(p.player,p) end end
  if self.flight.tutorialRoom then return end
