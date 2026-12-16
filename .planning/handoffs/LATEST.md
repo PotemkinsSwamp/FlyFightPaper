@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [Weather discovery events](handoff-2026-12-15-second-map-lane-discoveries.md) in ThreeMaps FlightTest.
+
 START HERE for [First Fold maps and normal rounds](handoff-2026-12-15-second-map-lane-refresh.md) in the existing local ThreeMaps trial.
 
 START HERE for [cumulative damage from all classes](handoff-2026-12-15-second-map-lane-weather-damage.md) in ThreeMaps FlightTest.
