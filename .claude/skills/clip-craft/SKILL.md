@@ -16,13 +16,18 @@ Where each fact lives (read them, do not restate them):
 
 ## 1. The order of work (each arrow is a stop for Alan's yes)
 1. **Script** in words, beat by beat, detailed enough that he sees every moment -> he edits the script.
-2. **Rough draft of every beat that has not been filmed before** (one or two planes, simple camera, about 10 minutes
-   each) -> his yes. A designed picture (impact frame, end card) goes to him as still options first.
-3. **The full take**, tall and landscape, same flying, checked by measurement before recording.
-4. **A sample edit of one stretch** -> his yes. Then the whole edit.
-5. **An independent review** of the whole edit; every fault it names is fixed and re-checked before he sees it.
-   Say what the review cost.
-Never skip to a later step because an earlier clip passed it: a new clip is new.
+2. **The route, before anything is filmed:** the main plane's place at every beat, run through
+   `D:\FlyFightPaper-footage\shorts\route.py`. A leg it cannot fly means a different place, never a cut.
+3. **The whole clip rough:** tall only, one unbroken flight, the song on it, plain camera -> his yes. New beats are
+   tried inside it, not polished one by one. A designed picture goes to him as still options first.
+4. **Polish once, after that yes:** final cameras, effects, sound levels, landscape, then one independent review of
+   the whole; every fault it names is fixed and re-checked. Say what the review cost.
+
+**Agree a time limit before starting (his line is about an hour a clip) and send what exists when it is reached.** The
+clip's length is no excuse for hours (Alan, 2026-12-15): Outnumbered took 5.8 working hours because single pieces were
+polished in both shapes before anyone had watched the whole, and then the whole was refused.
+
+**Any change from the approved script (a cut, a place, how many takes) is asked first, never mentioned afterwards.**
 
 ## 2. What a script must contain
 - One sentence a stranger could repeat (the concept). If it needs two, it is two clips.
@@ -45,8 +50,11 @@ Never skip to a later step because an earlier clip passed it: a new clip is new.
   plays a kill sound only near the camera).
 - A kill every two to four beats in a fight stretch; one kill at a time, a second apart in the same sky.
 - Game sound must cover the whole take, the ending too: check the recording's level per half second before editing.
-- Stay with the main plane; changes of view are glides, whips and rides, not cuts. A join between two takes hides
-  inside a whip, an impact frame or a white-out, never in plain sight.
+- **One unbroken flight** (Alan, 2026-12-15, on blurred joins: "What's up with all these jump cuts? It's horrible").
+  Stay with the main plane and show every turn it makes to get into position. A blur, a whip or an impact frame does
+  NOT hide a join when the plane is somewhere else after it. Two takes may meet only on the same frame of the same
+  flight (same place, heading and camera); `edit_pass.py` refuses anything else.
+- **Every burst of fire has a target the viewer can see** in the same picture.
 - **The eraser, the pencil and the crayon are seen as themselves, never under a skin's shot** (Alan, 2026-12-15);
   pellets may wear the skin. A dodge has started before the shot arrives, and a crash visibly hits the thing.
 - Plane movement is one smooth curve, "not a continuous reset or nudge"; no match screens in the film.
@@ -65,6 +73,8 @@ Never skip to a later step because an earlier clip passed it: a new clip is new.
 - **Accents come from our own materials** (cut paper, crayon, chalk, scraps). No white flashes, colour splits, dark
   grades: those belong to another style and fight a bright crayon game.
 - **Music never dips, ducks or is muffled** (Alan, twice). Limit the game's sound by itself before it meets the music.
+  **The weapons stay under the song** (Alan, 2026-12-15: "You can hear the weapons way too much"): measure both, second
+  by second, above all in a quiet opening; only kills stand out.
 - **Nothing added that is not the game or the song:** no whooshes, risers or bass hits (Alan, trailer ruling).
 - Camera whips are streaks; bursts and wrecks are never smeared; no in-between picture where the movement is not
   found. The tool's checks must pass, and the picture is still looked at frame by frame at every hit.

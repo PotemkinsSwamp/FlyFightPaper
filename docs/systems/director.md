@@ -553,8 +553,9 @@ Scripts in the footage folder's `shorts/`; what is in the clip: [clip scripts](.
   draws itself (crayon, eraser, the bangs). The match sounds are turned up five times for it: the guns sat 25 dB under
   the bangs.
 - **The edit** (`outnumbered_build.sh`, `outnumbered_edit.py`): the pieces and sound takes become one source, then
-  `edit_pass.py` lays it on the song; run without an output name it only checks every hit is on its beat. Joins between
-  takes are whip pans made in the edit (six frames each side). Hits are read off frame numbers (`strip.py`). Songs differ in loudness (this one is 7 dB
+  `edit_pass.py` lays it on the song; run without an output name it only checks every hit is on its beat. Its joins
+  between takes were whip pans made in the edit; Alan refused them as jump cuts, so `edit_pass.py` now refuses to render
+  one, and `route.py` (same folder) checks before filming that the plane can fly from each beat to the next. Hits are read off frame numbers (`strip.py`). Songs differ in loudness (this one is 7 dB
   quieter than the Team fight's): set `music_volume` for each and compare the finished clips.
 
 ## Code
