@@ -21,13 +21,10 @@ Roblox shows games less whose titles lead with giveaways; both rivals put a tag 
 - C: `[BETA] Fly Fight Paper: Paper Plane Dogfights`: the tag first, as your roadmap line says ("title with Beta").
 
 ### Icon (square, 512 x 512, must still read at 150 x 150)
-No words: the title sits beside it. Three to try:
-- **A (my pick): Nose to nose.** A giant kid's face fills the icon, eyes crossed at a tiny paper plane about to bump
-  their nose. It says paper plane, giant room and funny at once, and nobody on the charts has it.
-- **B: The Dragon.** The Dragon skin head-on, wings out, on plain sky blue. The thing to want.
-- **C: The throw.** A hand letting go of a folded plane, the plane coming at us.
-
-The first idea (a lone plane over a soft classroom) is dropped: it is nearly PAPER PLANES!'s picture.
+**[The giant face](../../.planning/store-page/icon-giant-face.jpg)** (Alan's yes to the idea, 2026-12-15; drawn the same day,
+waiting on his look): the approved "giant reaches in" picture redrawn square, the whole arm joined to the body. One big
+face reads best when small. Roblox has no test for icons that we found, so this one is picked by eye. The three earlier
+ideas (nose to nose, the Dragon head-on, the throw at us) are dropped.
 
 ### Pictures (16:9, 1920 x 1080, under 3 MB)
 **Every picture shows how the game is played** (Alan, 2026-12-15,
@@ -42,10 +39,15 @@ on so Roblox finds the winners. Nothing important along the bottom edge: the pla
 3. **[The giant reaches in](../../.planning/store-page/the-giant-reaches-in.jpg)** (approved, same day): through the paper
    hangar, a huge player's face and the hand about to take the tiny plane. The real start of the launch throw.
 
+4. **[Winners](../../.planning/store-page/winners.jpg)** (drawn, waiting on his look): the end of a round as the game stages
+   it, dark room, three spotlights, the top three on their stacks of books. No confetti (his 2026-11-19 ruling).
+5. **[Street chase](../../.planning/store-page/street-chase.jpg)** (drawn, waiting on his look): a plane tipped on its side
+   between two towers, another behind it hitting it with pellets.
+
 **No fixed main picture: Roblox tests them** (Alan: show different people different ones, see "who clicked on what").
 Roblox does this itself with 2 to 5 home pictures switched on; how it works is in the
-[research](../research/STORE-TILE-RESEARCH-2026-12-15.md#robloxs-own-advice). Two places are still free. Any new one must look
-different from these three ("we need variation").
+[research](../research/STORE-TILE-RESEARCH-2026-12-15.md#robloxs-own-advice). Any new one must look
+different from the others ("we need variation").
 
 Refused the same day: launch over the shoulder (the arm was cut off from the body) and the giant pencil (pencil far too
 large, plane looked odd).
@@ -169,7 +171,7 @@ five pictures means one refusal does not leave the page bare. The description sa
 - Roblox's fees in the section above are separate and yours to decide.
 
 ## What I need from you
-1. Two more pictures for the free places, or stay at three. And the icon: the giant face cropped square, or another idea.
+1. Winners, street chase and the icon: yes, or what to change.
 2. Title: A, B or C. My pick is now **B**: climbing games' titles are short (21 characters in the middle), and the
    picture can say "dogfight". A stays the choice if being found by typing "paper plane" matters more.
 3. Whether your account is ID-verified with 2-step on, and whether it has Plus or Premium and since when. One way to
