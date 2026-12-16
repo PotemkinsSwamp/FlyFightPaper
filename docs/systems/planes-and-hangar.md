@@ -7,7 +7,7 @@ Paper** also refolds it. Switching builds with unsaved changes asks first.
 
 ## Where it stands (2026-12-16)
 
-- **FlightTest only.** [Wind-Up Rex](../../future/update-one/wind-up-rex/README.md) and [Snap Attack](../../future/update-one/snap-attack/README.md) are the Legendary Free Stage 50 rewards. Rex's key and lower jaw react to combos. Premium 50 grants the Secret [Cursed Plush](../../future/update-one/cursed-plush/README.md) skin. See [its first trial](../playtests/2026-12-16-cursed-plush.md). [Trial results](../playtests/2026-12-16-wind-up-rex.md).
+- **FlightTest only.** [Wind-Up Rex](../../future/update-one/wind-up-rex/README.md) and [Snap Attack](../../future/update-one/snap-attack/README.md) are the Legendary Free Stage 50 rewards. Rex's key and lower jaw react to combos. Premium 50 grants the Secret [Cursed Plush](../../future/update-one/cursed-plush/README.md) skin. The face turns briefly toward a close pursuer or incoming near miss. See [the trial](../playtests/2026-12-16-cursed-plush.md). [Trial results](../playtests/2026-12-16-wind-up-rex.md).
 
 - **FlightTest only.** [Rush Hour](../../future/update-one/rush-hour/README.md) brings the classroom cars into the [Premium Stage 25 trial](../playtests/2026-12-15-rush-hour.md).
 

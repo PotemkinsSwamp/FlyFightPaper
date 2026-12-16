@@ -33,6 +33,16 @@ def inspect(items):
     for side,q in zip((-1,1),panels):
         assert (q[:,1]*side).min()<1 and (q[:,1]*side).max()>39
         assert q[:,2].min()<-12 and q[:,2].max()>28
+    for k in [25,26]:
+        leaves=[a[2] for a in items if a[0]==k and a[1]!='thread']
+        loops=[a[2] for a in items if a[0]==k and a[1]=='thread']
+        assert len(leaves)==2 and len(loops)==4
+        # Both feet should separate below a narrow folded crest.
+        gap=np.abs(leaves[0].reshape(5,9,3)[:,:,1].mean(1)-leaves[1].reshape(5,9,3)[:,:,1].mean(1))
+        assert gap[0]>15 and gap[-1]<5 and np.all(np.diff(gap)<0)
+        assert all(w[:,0].max()>455 for w in loops)
+    assert all(a[4]=='jaw' for a in items if a[0] in (9,11))
+    assert {r[4] for r in items if r[0]==3}=={'crown','jaw'}
     # Closed corners stay put for both the short lick and the full grin.
     upper=next(a[2] for a in items if a[0]==8 and a[4]=='grin' and a[1]=='gold')
     ends=upper.reshape(-1,5,3)[[0,-1]].mean(axis=1)

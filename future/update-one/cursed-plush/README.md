@@ -1,6 +1,6 @@
 # Cursed Plush | Pattern and material study
 
-Open [the sheet](measure.pdf) for the numbered layout, part sizes, motion limits, drawing conflicts and material comparison. The [first trial and revised body](../../../docs/playtests/2026-12-16-cursed-plush.md) are in the isolated FlightTest. Use Dev > Match > Awaken Plush to inspect the ten-second expression without scoring. The preview is local. The real trigger uses a server combo of two or more. The 16.83-stud length is a working scale based on Rex. Final coverage must be measured with the actual builds. The elevation drawing is supplementary and includes an impossible side view. Use its height information only.
+Open [the sheet](measure.pdf) for the numbered layout, part sizes, motion limits, drawing conflicts and material comparison. The [first trial and revised body](../../../docs/playtests/2026-12-16-cursed-plush.md) are in the isolated FlightTest. Use Dev > Match > Awaken Plush to inspect the ten-second expression without scoring. Plush look back previews the separate chase response. The preview is local. The real trigger uses a server combo of two or more. The 16.83-stud length is a working scale based on Rex. Final coverage must be measured with the actual builds. The elevation drawing is supplementary and includes an impossible side view. Use its height information only.
 
 ## Sources and checks
 
@@ -24,3 +24,11 @@ Use the Rex Python environment including Embreex, xatlas, SciPy and Shapely 2.1.
 3. Run Blender in background mode with `--python-exit-code 1 -P blender.py` for an editable, packed master with each movable part at its pivot. Use `python -B compare.py` for the comparison PDF. Without earlier local review renders this compares the drawing and latest model only.
 4. Run cache.ps1 after a new bake or Studio upgrade. The offline builder calls install.py after Snap Attack. Its cache key covers all meshes and material bytes. Motion.luau runs the breathing, pulse, ear and pull movement, idle tongue and combo. The existing plane collision remains in use.
 5. Keep the trial isolated. The local place also had an independent HullMotion change for shadows when Studio saved. The integration retained that module. Reconcile it before any later full rebuild.
+
+## Chase response
+
+Each tail fin now has a pair of padded leaves and two rows of curved thread wrapping around their rear folds. Pulse.png is a light mask for the heart and lime thread. With limited image memory the light and physical heartbeat still run. A separate jaw carries the lower zipper, slider and mouth lining, so the entire face turns while the wings and nose stay forward.
+
+In FlightTest only, install.py connects Motion.luau to the existing NoobRider.passing proximity check. It also checks for a pilot following the same line inside 44 studs for at least 0.65 seconds, sampled five times a second. The glance takes 3.52 seconds and gets a 4.6-second cooldown. An uninterrupted tail gets one glance. These timings are trial choices. The reaction and both solo previews are cosmetic.
+
+For Checks.luau, equip Plush at the desk in a solo local test. Load Motion.luau in the Studio test scope with a clock variable substituted for the literal workspace:GetServerTimeNow() calls. Supply that table and a setter for the variable to the function returned by Checks.luau. The test uses an unparented clone and restores the callback after the checks. Do not run it during a live match.

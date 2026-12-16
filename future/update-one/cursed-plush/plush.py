@@ -141,7 +141,7 @@ def roof(x,y):
 def inset(x):return np.clip((x-251)/35,0,1)*np.clip((413-x)/40,0,1)
 def shell():
     rows=[]
-    for x,r,b,t in (stations[:5]+stations[7:9]+stations[-1:]):
+    for x,r,b,t in (stations[:5]+stations[7:8]+stations[-1:]):
         pts=[]
         for o in loop(12):
             y=r*signpow(math.cos(o),.68)
@@ -180,7 +180,7 @@ def shell():
                 Y=61*b*scl
                 row.append(V(X,Y,Z))
             rows.append(row)
-        loft(3,'velvet',rows,'crown' if upper else 'body')
+        loft(3,'velvet',rows,'crown' if upper else 'jaw')
 def ears():
     for s in [-1,1]:
         rows=[]
@@ -188,17 +188,31 @@ def ears():
             d=math.radians(theta)
             rows.append([V(x-16+w*math.cos(a),s*(y-h*math.sin(a)*math.sin(d)),z+h*math.sin(a)*math.cos(d)) for a in loop(10)])
         loft(14 if s<0 else 15,'pink' if s<0 else 'aqua',rows,'earL' if s<0 else 'earR')
+def fin_y(z,leaf):
+    return 21+.115*(z-16)+leaf*np.interp(z,[16,28,55,64,69],[9.6,8.05,4.3,3.6,2.25])
 def tail():
+    # Each upright folds back on itself. The two padded leaves share a rolled
+    # crest, then splay to separate feet. Stitch paths follow the rounded ends.
     for s in [-1,1]:
-        fin=[(362,16),(368,28),(394,54),(401,61),(407,64),(439,67),(449,67),(455,65),(458,60),(458,34),(453,18),(439,12),(381,11)]
-        def place(x,z,h):return V(x,s*(21+.165*(z-14)+(h-5)*(2.12-.018*(z-14))),z)
-        patch(25 if s<0 else 26,'pink' if s<0 else 'aqua',fin,place,10,inset=1)
-        for x,z in [(396,49),(404,49)]:
-            tube(25 if s<0 else 26,'thread',[place(x-4,z-5,9),place(x,z,11.8),place(x+4,z+5,9)],1,4)
+        key,mat=(25,'pink') if s<0 else (26,'aqua')
+        for leaf in [-1,1]:
+            rows=[]
+            for z,fx,bx,r in [(16,363,456,4.1),(28,368,459,5.45),(55,390,457,5),(64,397,455,4.4),(69,403,451,2.65)]:
+                cy=fin_y(z,leaf)
+                outline=[(bx,0),(bx-2,.79),(bx-12,1),(fx+6,.9),(fx,.37),(fx,-.47),(fx+6,-.9),(bx-10,-1),(bx-2,-.78)]
+                rows.append([V(x,s*(cy+r*u),z-.047*(bx-x)) for x,u in outline])
+            loft(key,mat,rows)
+            for height in [43,60]:
+                bow=[]
+                for t,dx,dz in [(-1,-4,1),(-.52,.35,-2.1),(.37,.85,-2.2),(1,-4,1.4)]:
+                    z=height+dz
+                    back=np.interp(z,[28,55,64],[459,457,455])
+                    bow.append(V(back+dx,s*(fin_y(z,leaf)+t*4.5),z))
+                tube(key,'thread',bow,1.16,3)
         # Hollow cuffs, one on either side of the cloth spine.
         rows=[]
         for x,w,h in [(456,14,7.1),(463,16,8),(465,14.8,7),(465,11,4.6),(461,11,4.6)]:
-            rows.append([V(x,s*16.6+w*signpow(math.cos(a),.74),-6+h*signpow(math.sin(a),.74)) for a in loop(12)])
+            rows.append([V(x,s*16.6+w*signpow(math.cos(a),.74),-6+h*signpow(math.sin(a),.74)) for a in loop(10)])
         loft(27,'velvet',rows,wrap=True)
 def panel(x,t):
     # One continuous panel from belly to ridge. The fabric is fullest on either
@@ -217,10 +231,10 @@ def spine():
         for x in xs:
             r,b,h=core(x)
             row=[]
-            for t,d in [(.012,-4),(.026,-1.3),(.108,0),(.329,0),(.585,-1),(.828,-4),(.967,-11)]:
+            for t,d in [(.012,-4),(.108,0),(.329,0),(.585,-1),(.828,-4),(.967,-11)]:
                 y,z=panel(x,t)
                 row.append(V(x,s*y,z+d))
-            for t,z in [(1,1),(.96,-11),(.82,-16),(.016,-11)]:
+            for t,z in [(1,1),(.84,-15),(.016,-11)]:
                 row.append(V(x,s*r*t,z))
             rows.append(row)
         loft(22,'velvet',rows,'leftLip' if s<0 else 'rightLip')
@@ -275,7 +289,7 @@ def face():
     a=unit(V(-1,.39,.72))
     e=unit(V(.39,1,0));d=np.cross(e,a)
     def facept(u,v,z):return c+e*u+d*v+a*z
-    loft(5,'button',[[facept(r*math.cos(o),r*math.sin(o),z) for o in loop(18)] for r,z in [(16,-4),(18,1),(17.6,4),(15.5,5.4),(13,3),(10,2.6)]],'button')
+    loft(5,'button',[[facept(r*math.cos(o),r*math.sin(o),z) for o in loop(16)] for r,z in [(16,-4),(18,1),(17.6,4),(15.5,5.4),(13,3),(10,2.6)]],'button')
     for j in [-1,1]:
         tube(6,'pink',[facept(w,j*w,2.6+(.83*j+3.5)*(1-(w/7.6)**2)) for w in [-8,-4,1,5,8]],1.67,6,'button')
     for j in [-1,1]:
@@ -290,13 +304,13 @@ def face():
         return V(208-(66+q)*math.cos(b),(61+q)*math.sin(b),
                  grin(math.sin(b))[0]+(1 if upper else -1)*grin(math.sin(b))[1])
     for upper in [False,True]:
-        tube(8,'gold',[lip(b,upper,.55) for b in np.linspace(-.78,.78,15)],2.16,5,'grin' if upper else 'body')
+        tube(8,'gold',[lip(b,upper,.55) for b in np.linspace(-.78,.78,15)],2.16,5,'grin' if upper else 'jaw')
     # Both rows meet at the ends of a single closed, stationary chain. Only the
     # upper arc and felt teeth hinge at those two stops.
     for sign in [-1,1]:
-        tube(8,'gold',[(lip(sign*b,True,.4)+lip(sign*b,False,.4))/2 for b in np.linspace(.755,1.035,4)],2.54,5)
+        tube(8,'gold',[(lip(sign*b,True,.4)+lip(sign*b,False,.4))/2 for b in np.linspace(.755,1.035,4)],2.54,5,'jaw')
     loft(8,'velvet',[[lip(b,True,q)+[0,0,z] for q,z in [(-2,0),(-.5,1),(-2,10),(-6,6)]] for b in np.linspace(-.815,.815,13)],'grin')
-    loft(11,'lining',[[lip(b,u,-delta)+[0,0,h] for delta,u,h in [(6.2,0,-2),(6.2,1,3),(17,1,2),(17,0,-2)]] for b in np.linspace(-1.09,1.09,12)])
+    loft(11,'lining',[[lip(b,u,-delta)+[0,0,h] for delta,u,h in [(6.2,0,-2),(6.2,1,3),(17,1,2),(17,0,-2)]] for b in np.linspace(-1.09,1.09,10)],'jaw')
     for i,b in enumerate(np.linspace(-.484,.484,6)):
         X=lip(b,True,-3.74)
         rows=[]
@@ -307,7 +321,7 @@ def face():
     origin=lip(b,False,2.95)+[0,0,1.15]
     def metal(u,v,h):
         return origin+V(.70*u-.71*h,-.71*u-.70*h,-v)
-    patch(9,'gold',oval(6.7,6,10),metal,3.6,inset=4)
+    patch(9,'gold',oval(6.7,6,10),metal,3.6,'jaw',inset=4)
     outside=[(-3,0),(3,0),(3.9,8),(6.8,22),(5,27),(0,29),(-5,27),(-6.8,22),(-3.9,8)]
     inside=[(-1,16),(1,16),(3.7,18),(4.9,22),(3.4,25.3),(0,26.6),(-3.4,25.3),(-4.9,22),(-3.7,18)]
     loft(10,'gold',[[metal(u,v,2.4+z+.22*v) for u,v in shape] for shape,z in [(outside,0),(outside,3),(inside,3),(inside,0)]],'pull',True)

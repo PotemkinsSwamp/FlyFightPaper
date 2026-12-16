@@ -36,12 +36,16 @@ def bake(items):
     brass=m[ids]==5
     color[brass]*=(.96+.2*normals[brass,2:3])
     color*=np.where(cloth,1.07,1)[:,None]
+    # Keep the black embroidery dark. Only the pink heart fabric and lime yarn
+    # emit light, with the strongest area in the padded centre of the heart.
+    falloff=np.exp(-((pts[:,1]/32.)**2+((pts[:,0]-239)/33.)**2))
+    emission=np.where((g[ids]==21)&(m[ids]==1),105+150*falloff,np.where(g[ids]==7,210,0))
     metal=np.where(brass,180,0)
     rough=np.where(brass,90,np.where(m[ids]==6,80,np.where(cloth,207+pile*8,135)))
     dy,dx=np.gradient(gaussian_filter(pad(np.where(cloth,pile*.15,0)),.57))
     bump=unit(np.dstack([-dx,dy,np.ones_like(dx)]))
     rgb=np.uint8(np.clip(pad(color),0,255))
-    for name,data in [('Plush',rgb),('Metal',pad(metal)),('Pile',(bump+1)*127.5),('Soft',pad(rough))]:
+    for name,data in [('Plush',rgb),('Metal',pad(metal)),('Pile',(bump+1)*127.5),('Soft',pad(rough)),('Pulse',pad(emission))]:
         Image.fromarray(np.uint8(np.clip(data,0,255))).save(here/(name+'.png'))
     return st,rgb
 def save(items,st):

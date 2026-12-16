@@ -8,7 +8,7 @@ New-Item -ItemType Directory -Force -Path $target | Out-Null
 foreach($file in Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.mesh'){
     Copy-Item -LiteralPath $file.FullName -Destination $target -Force
 }
-foreach($name in 'Plush.png','Soft.png','Metal.png','Pile.png','Icon.png','Card.png'){
+foreach($name in 'Plush.png','Soft.png','Metal.png','Pile.png','Pulse.png','Icon.png','Card.png'){
     $dir=if($name -in 'Icon.png','Card.png'){$cache}else{$target}
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $dir -Force
 }

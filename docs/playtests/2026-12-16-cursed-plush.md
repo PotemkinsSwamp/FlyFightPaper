@@ -10,6 +10,12 @@ All twelve pieces loaded in flight. Eleven used the cloth and hardware texture s
 
 Both Premium orders granted the skin at 50, and the free track granted Rex with Snap Attack. Pass and album checks passed on disposable data at the menu. No main game or external uploads.
 
+## Look-back and awakening pass
+
+The later build adds a separate jaw group, making 13 local meshes and 7,984 triangles. In solo Snow Day, launched and checked the face turn and combo previews at the normal camera. The first look-back put the pilot name over the eyes. Raising only this skin's nameplate and easing the tilt cleared it. All twelve textured parts and the seam lining were present. On the close-up, the heart itself glows and swells while the gap under the laces stays dimmer.
+
+Ran Checks.luau on an isolated clone in Studio with a controlled clock. Verified the Noob Blade near-miss callback, self and team exclusions, distant passes, close following, rapid repeated events, three jaw closures, the lick, return, reset and a combo during a turn. These are simulated opponents. A second live player has not verified the reaction.
+
 ## Open
 
 Alan's art review. The offline comparison renders show the static lining. In play that lining fades in during the awakening. Confirm idle timing, a real scoring combo, other clients, screen coverage across builds and mobile performance. Finish the remaining Secret cosmetics separately.

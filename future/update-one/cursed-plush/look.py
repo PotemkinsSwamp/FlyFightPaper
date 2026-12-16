@@ -71,10 +71,12 @@ def seams(pos,g):
             yield k,x-170-.16*abs(y),abs(y)*1.2-z*.55,2
             if k==15:yield k,z-42+.35*(x-184),x,3.8
         if k in [25,26]:
-            offset=abs(y)-21-.165*(z-14)
-            yield k,offset,x+z,0
-            yield k,x-.96*z-353.5-.75*abs(offset),np.zeros_like(x),1.65
-            yield k,x-.96*z-365.5-.81*abs(offset),np.zeros_like(x),1.1
+            # A single crossed repair sits just behind the forward fold.
+            d=x-np.interp(z,[16,28,55,64,69],[363,368,390,397,403])
+            yield k,d-4.3,z,0
+            yield k,z-63+.047*(455-x),x,0
+            for sign in (1,-1):
+                yield k,np.where((abs(z-50)<8)&(d<15)&(d>1),(d-7+sign*(z-50)*.70)*.8,40),np.zeros_like(d),1.16
         if k==22:
             yield k,abs(y)-2,x,0
             yield k,abs(y)-35.7,x,0

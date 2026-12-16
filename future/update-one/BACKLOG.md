@@ -31,7 +31,7 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 - [x] Build [Wind-Up Rex](wind-up-rex/README.md) at Free 50 in FlightTest. Try Dev > Match > Preview Rex combo. Alan is reviewing the revised metal finish, tapered snout and red brackets.
 - [ ] Finish the [release checks](wind-up-rex/README.md#before-release) for Rex. Check it in a crowded lobby too.
 - [x] Build [Snap Attack](snap-attack/README.md) with the Free Stage 50 set. Alan accepted the faster hardware.
-- [x] First [Cursed Plush model](cursed-plush/README.md) in ThreeMaps FlightTest. Check the body revision in play.
+- [x] First [Cursed Plush model](cursed-plush/README.md) in ThreeMaps FlightTest. Review the folded fins, moving ears, heartbeat and look-back in a live chase.
 - [ ] Finish the Secret set after body feedback. Check idle lick, awakening and damage states. Resolve Loose Threads at 45 versus the bundle before awarding it. Keep matching cosmetics, sound, fold effects, mystery art and mixed-build tests on the list.
 
 - [ ] Review the [season lineup](TOYBOX-PROPOSAL.md) against the concept art. Build the remaining skins, matching trails and emotes when approved. Check earning, equipping and showing each reward in play. Desk and hangar decorations and launch effects stay in Update 2.

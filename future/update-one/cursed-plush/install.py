@@ -4,7 +4,7 @@ import json,hashlib
 
 def material_dir(art):
     key=hashlib.sha256()
-    for f in sorted([*art.glob('*.mesh'),*(art/(n+'.png') for n in ['Plush','Soft','Metal','Pile'])]):
+    for f in sorted([*art.glob('*.mesh'),*(art/(n+'.png') for n in ['Plush','Soft','Metal','Pile','Pulse'])]):
         key.update(f.read_bytes())
     return 'Felt-'+key.hexdigest()[:12]
 
@@ -33,7 +33,8 @@ def install(here,module,patch):
     after('SkinFit','Shapes=table.clone(Shapes)','    Shapes.toybox_cursed_plush=game:GetService("HttpService"):JSONDecode([=['+data+']=])')
     fx='SkinShapes'
     code=(art/'Motion.luau').read_text('utf8')
-    after(fx,'local SkinShapes = {}','local Plush=(function()\n'+code+'\nend)()')
+    after(fx,'local SkinShapes = {}','local Plush=(function()\n'+code+'\nend)()\nNoobRider.plushPassing=Plush.passing')
+    after('NoobRider','function Rider.passing(shooter, a, b)','    if Rider.plushPassing then Rider.plushPassing(shooter,a,b,NEAR_SHOT) end')
     after(fx,'    Rex.clear(model)','    Plush.clear(model)')
     after(fx,'    Rex.step()','    Plush.step()')
     after(fx,'local function meshOf(id)','    local localPlush=type(id)=="string" and id:sub(1,6)=="Plush_"')
@@ -50,7 +51,14 @@ def install(here,module,patch):
    plane:SetAttribute("PlushCombo",workspace:GetServerTimeNow())
   end
  end''')
-    after('DevTools','{ "Match", {','''            { "Awaken Plush", function()
+    after('DevTools','{ "Match", {','''            { "Plush look back", function()
+                local folder=workspace:FindFirstChild("Planes")
+                local m=folder and folder:FindFirstChild(tostring(player.UserId))
+                if m and m:GetAttribute("Skin")=="toybox_cursed_plush" then
+                    m:SetAttribute("PlushLookBack",workspace:GetServerTimeNow())
+                end
+            end, studio=true, close=true },
+            { "Awaken Plush", function()
                 local folder=workspace:FindFirstChild("Planes")
                 local m=folder and folder:FindFirstChild(tostring(player.UserId))
                 if m and m:GetAttribute("Skin")=="toybox_cursed_plush" then

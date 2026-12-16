@@ -24,7 +24,7 @@ for index,(key,file) in enumerate([("Base Color","Plush"),("Metallic","Metal"),(
         tree.links.new(source,norm.inputs["Color"])
         source=norm.outputs[0]
     tree.links.new(source,shader.inputs[key])
-pivots=dict(body=(232.5,0,0),crown=(188,0,19),grin=(160.68,0,19.4),earL=(181,-22,54),earR=(181,22,54),heart=(238,0,53),tongue=(183,0,16),button=(154.9,24.5,39.6),pull=(160,-44,18),leftLip=(325,-8,28),rightLip=(325,8,28),lining=(322,0,24))
+pivots=dict(body=(232.5,0,0),jaw=(208,0,20),crown=(188,0,19),grin=(160.68,0,19.4),earL=(181,-22,54),earR=(181,22,54),heart=(238,0,53),tongue=(183,0,16),button=(154.9,24.5,39.6),pull=(160,-44,18),leftLip=(325,-8,28),rightLip=(325,8,28),lining=(322,0,24))
 s=16.83/465
 for name,pivot in pivots.items():
     mesh=bpy.data.meshes.new(name)
