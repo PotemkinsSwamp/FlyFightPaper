@@ -4,8 +4,8 @@
 
 START HERE (marketing): three directed shorts filmed in the main place (not saved) and sent to Alan: chase, one take, squadron, each plain, titled and with music. None passed the outside reviewer yet (fix, fix, redo). Next: Alan's verdict before anything more is filmed. Holds: main-place saves, uploads, posting, money, outside downloads.
 
-★ START HERE (Steam): [Update 1's three maps and new menus run; the sounds are real recordings](handoff-2026-12-15-1815-steam-lane-update-one-runs-real-sounds-in.md). Next: play Update 1 through, take in the helpers' work, then make it the ordinary game. Holds: money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sounds, Windows' protections, new features.
-Previous (Steam): [it may look better than Roblox; the new look's first part is in the game](handoff-2026-12-15-1608-steam-lane-better-than-roblox-new-look-first-part.md)
+★ START HERE (Steam): [all three maps fly, and their models are being rebuilt as real things](handoff-2026-12-15-2035-steam-lane-maps-and-models-rebuilt.md). Next: take in the last two helpers, fly and play all three maps, measure speed, then make Update 1 the ordinary game. Holds: money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sounds, Windows' protections, new features, test windows on his screen.
+Previous (Steam): [Update 1's three maps and new menus run; the sounds are real recordings](handoff-2026-12-15-1815-steam-lane-update-one-runs-real-sounds-in.md)
 
 Previous (marketing): [handoff-2026-12-14-0645-marketing-lane-journal-4-directed-shorts-working.md](handoff-2026-12-14-0645-marketing-lane-journal-4-directed-shorts-working.md)
 
