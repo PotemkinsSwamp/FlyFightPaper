@@ -14,14 +14,14 @@ waiting on his yes to the ideas below. Nothing made, nothing uploaded. Roblox's 
 
 ## The pieces, and what I propose for each
 ### Title
-**`Fly Fight Paper: Paper Plane Dogfights [BETA]`** (45 characters; Alan's pick, 2026-12-15). It says what the game is, so a
-search for "paper plane" can find it, and the name still stands alone. `[BETA]` comes off at release; nothing else changes.
+**`Fly, Fight, Paper Plane Dogfights [BETA]`** (40 characters; Alan's own wording, 2026-12-15). It says what the game is, so a search for
+"paper plane" can find it, no word comes twice, and the game's name is still in it, in order. The game itself, its logo, the
+description and the event keep the name Fly Fight Paper. `[BETA]` comes off at release; nothing else changes.
 
 Roblox says keyword stuffing and repeated words in a name may push a game down, that the name and description both help
 players find it, that renaming often makes it harder to find, and that titles leading with giveaways are shown less
 ([publishing](https://create.roblox.com/docs/production/publishing/publish-games-and-places),
-[discovery](https://create.roblox.com/docs/discovery), read 2026-12-15). One repeated word is our worry, not a stated
-limit. A matching title gets us into the results; it doesn't promise the top spot. The tag goes last, as most beta and
+[discovery](https://create.roblox.com/docs/discovery), read 2026-12-15). A matching title gets us into the results; it doesn't promise the top spot. The tag goes last, as most beta and
 alpha games on our charts do.
 
 ### Icon (square, 512 x 512, must still read at 150 x 150)
