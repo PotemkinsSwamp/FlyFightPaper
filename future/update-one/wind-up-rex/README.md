@@ -8,6 +8,10 @@ The length remains 16.83 studs on the starter and the span is 14.79. The cap and
 
 The plan's 110-unit corridor is empty for the turning key. The bearing in the hull stays still. The two loops turn together. Lower teeth travel with the bottom rail. Real combos use the match's score event. A solo preview sets only the local model's timestamp. Three revolutions over ten seconds, six bursts of three bites, another combo extends the run. Swapping or losing the plane clears the moving pieces.
 
+## Panel joins
+
+The final shell has 6,808 triangles. The earlier painted seams broke up on diagonals because some narrowed to a fraction of a colour texel. In model.py, press_joints cuts matching boundaries into adjacent faces and sinks their centre. The five body joins follow the shoulder all the way around the hull. The snout, cap, wing roots and fins have their own cuts. Two solid colour samples below the packed artwork give the grooves a dark return and a thin bright lip. Keep the print off those faces. The fine grain, rivets and yellow swipes remain in the paint.
+
 ## Rebuild
 
 Keep this in the Update 1 worktree. Set NODE_PATH to the [Playmat](../playmat/README.md) tools. Use Python with NumPy, OpenCV, SciPy, Shapely 2.1, xatlas and embreex. Start in this folder.

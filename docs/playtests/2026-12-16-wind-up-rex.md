@@ -8,4 +8,8 @@ The [5,384-triangle build](../../future/update-one/wind-up-rex/README.md) has 78
 
 Alan found the earlier finish flat. Compared all three mesh exports to the earlier revision. Vertex positions, normals and triangle indices matched for all 5,384 triangles. The new UV layout passed the same outline check. An initial Play run showed a stale texture. After loading from a shared content-specific directory, all three parts showed the new material correctly. Checked the front quarter and rear at the desk, plus the chase camera and moving key and jaw in a solo lab flight.
 
+## Panel joins
+
+After Alan spotted jagged join lines, replaced the texture strokes with recessed geometry. The new mesh has 6,808 triangles across 78 closed solids. Inspected the UV ranges, groove and lip assignments, outline (95.6% overlap), fit dimensions and crank gap. The animation source and fit bounds are unchanged.
+
 Use Dev > Match > Preview Rex combo for solo inspection. The last timed sample saw 154 frames over 10.25 seconds in Studio. Do a foreground performance check, a real multiplayer combo, phone testing and the full body and wing coverage pass before release. Keep the standard collision shape for this local cosmetic review.

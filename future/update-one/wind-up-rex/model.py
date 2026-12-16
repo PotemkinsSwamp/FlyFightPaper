@@ -13,7 +13,79 @@ out=here.parents[3]/'Vault'/'RexCheck'
 out.mkdir(exist_ok=True)
 S=16.83/479
 objects=[]
+def press_joints(num,verts,faces):
+    # Split the original faces on both lips and the valley. The two adjacent
+    # panels share the new vertices, so a joint can't flicker or float.
+    cuts={
+        1:[(0,74),(1,0)],
+        2:[(1,0)],
+        13:[(0,x) for x in (175,245,320,374,410)],
+        19:[(1,71)],
+        29:[(0,431)],
+    }.get(num)
+    if not cuts:return verts,faces
+    v=list(np.array(verts,dtype=float))
+    side=1 if np.mean(np.array(v)[:,1])>0 else -1
+    planes=[]
+    for axis,value in cuts:
+        if num==29:
+            # The fin join follows the rake of the nose of the fin.
+            direction=np.array([1.,0.,-.54])
+        else:
+            direction=np.eye(3)[axis]
+            if num==19:direction*=side
+        planes.append((direction,value,axis))
+    for direction,value,axis in planes:
+        half=.70 if num in (1,2) else .83
+        limits=(-half,0,half,half+.65)
+        regions=[None,16,16,17,None]
+        signed=[a@direction-value for a in v]
+        for level in limits:
+            cache={}
+            pieces=[]
+            for loop,mat in faces:
+                below,above=[],[]
+                if min(signed[i] for i in loop)>=level-1e-7 or max(signed[i] for i in loop)<=level+1e-7:
+                    pieces.append((loop,mat));continue
+                for i,j in zip(loop,loop[1:]+loop[:1]):
+                    a,b=signed[i]-level,signed[j]-level
+                    if a<=1e-7:below.append(i)
+                    if a>=-1e-7:above.append(i)
+                    if a*b<0 and min(abs(a),abs(b))>1e-7:
+                        key=(min(i,j),max(i,j))
+                        if key not in cache:
+                            cache[key]=len(v)
+                            v.append(v[i]+a/(a-b)*(v[j]-v[i]))
+                            signed.append(level)
+                        below.append(cache[key]);above.append(cache[key])
+                for sub in (below,above):pieces.append((sub,mat))
+            faces=pieces
+        result=[]
+        for loop,material in faces:
+            loc=np.mean([signed[j] for j in loop])
+            mid=np.mean([v[j] for j in loop],axis=0)
+            tag=regions[np.searchsorted(limits,loc)]
+            if (num in (1,2) and axis==1 and mid[2]<1) or (num==19 and mid[2]<-2):
+                tag=None
+            if tag and material!=16:material=tag
+            result.append((loop,material))
+        faces=result
+        for i,x in enumerate(signed):
+            if abs(x)>1e-6:continue
+            q=v[i]
+            if num in (1,2) and axis==1:
+                if q[2]>1:q[2]-=.58
+            elif num==19:
+                if q[2]>-2:q[2]-=.52
+            elif num==29:
+                q[1]-=side*np.sign(abs(q[1])-37.5)*.46
+            else:
+                d=q[1:]-[0,14 if num==1 else 1]
+                q[1:]-=.63*d/max(np.linalg.norm(d),1)
+    return v,faces
+
 def add(num,verts,faces):
+    verts,faces=press_joints(num,verts,faces)
     v=np.array(verts,float)
     triangles=[]; uv=[]
     for idx,tex in faces:
@@ -262,7 +334,7 @@ def check():
         # Several thicknesses are local sections on a sloped part.
         k=p['id']
         if k in [2,3,7,8,14]:
-            got[2]=np.median([np.ptp(section[:,2]) for section in copies[0].reshape(-1,8,3)])
+            got[2]=np.median([np.ptp(section[:,2]) for section in copies[0][:40 if k==2 else None].reshape(-1,8,3)])
         if k in [4,9,10]:
             got[1]=np.median([np.median(abs(half[:len(half)//2,1]-half[len(half)//2:,1])) for half in copies])
         if k==20: # total height includes its folded return around the wing
@@ -281,7 +353,7 @@ def build(only):
         if not only or j==only:g()
     check()
     if not only:
-        assert sum(len(t) for n,v,t,u in objects)<=6000
+        assert sum(len(t) for n,v,t,u in objects)<=8000
         for p in sheet['pieces']:
             if p['kind']!='paint': assert sum(n==p['id'] for n,v,t,u in objects)==p['count']
         from finish import coat

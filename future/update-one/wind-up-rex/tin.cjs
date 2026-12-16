@@ -29,11 +29,6 @@ function screw(x,y,r){
  dot(x+2,y+4,r+4,'#20172555');dot(x+1,y+3,r+2,'#20172599');dot(x,y,r+1,'#372a22');dot(x,y-1,r,'#938575');dot(x,y-2,r*.85,'#e0d9c5');line('M'+(x-r*.82)+' '+y+'q2 '+(-r*.8)+' '+(r*.86)+' '+(-r*.8),'#fffcde',r*.12)
  line('M'+(x-r*.55)+' '+(y-2)+'h'+r*1.1+'M'+x+' '+(y-2-r*.55)+'v'+r*1.1,'#3c2a1a',r*.3)
 }
-function seam(x,y,w,h){
- detail+='<path d="M'+x+' '+y+'l'+w+' '+h+'" stroke="#202020" stroke-width="3"/>'
- line('M'+x+' '+y+'l'+w+' '+h,'#32170140',5);line('M'+(x+1.5)+' '+(y+1.5)+'l'+w+' '+h,'#fff999a8',2)
- line('M'+x+' '+y+'l'+w+' '+h,'#594e26',1.7)
-}
 function trim(x,y,w,h,step){
  for(let i=x+9;i<x+w-6;i+=step)for(let j of [y+6,y+h-7])riv(i,j,2.1)
 }
@@ -55,35 +50,32 @@ for (const [x,y,span,lean] of [[230,130,270,-99],[300,188,227,-86],[365,260,167,
   line('M'+(u-4)+' '+v+'l-1 4','#ffe419',1.2)
  }
 }
-seam(77,35,0,344);seam(10,246,66,0)
-line('M20 31 L424 443M11 379 L416 447','#593300',3)
-line('M20 35 L426 447 M9 376 L431 446','#ffe881',3)
 for(let i=0;i<17;i++){riv(18+22*i,41+22.6*i,2.45);riv(18+22*i,371+3.85*i,2.55)}
 
 // Side and deck of the metal box
 box(471,0,553,164,tin)
 line('M481 104L515 61 549 102 585 57 620 97 652 53 684 100 714 55 737 90','#423610',26)
 line('M481 104L515 61 549 102 585 57 620 97 652 53 684 100 714 55 737 90','#ffcb19',21)
-for(const x of [535,668,812,915,985])seam(x,3,0,157)
+
 trim(476,19,540,122,23)
 box(471,170,553,192,ramp('deck',['80900f','dfed4f','acca1a','b4d614','a2c611','d6de40','798511']))
-for(const x of [536,669,810,915,985]){seam(x,174,0,183);for(let y=181;y<356;y+=28)riv(x+8,y)}
+for(const x of [536,669,810,915,985]){for(let y=181;y<356;y+=28)riv(x+8,y)}
 trim(476,174,540,183,23)
-seam(479,186,535,0);seam(479,346,535,0)
+
 // Upper jaw and jaw rail
 box(0,470,450,166,tin); trim(6,495,435,119,24)
-for(let x of [401])seam(x,474,0,149)
+
 line('M43 571Q44 541 83 545Q76 571 43 571','#d4dc3d',3,'#332812')
 line('M45 565Q49 542 80 546','#584112',4)
 box(0,644,450,100,ramp('jaw',['d98c0c','ffc422','e8a11d','ad6305']))
 trim(6,653,438,79,30)
-box(0,749,450,194,ramp('roof',['889f15','eff16c','b6d622','c4da26','aec818','e3e94e','7c9a14']));seam(230,754,0,184);seam(7,846,435,0)
-for(let y of [788,904])seam(7,y,435,0)
+box(0,749,450,194,ramp('roof',['889f15','eff16c','b6d622','c4da26','aec818','e3e94e','7c9a14']))
+
 trim(7,781,435,128,28)
 for(let x of [236,414])for(let y=772;y<942;y+=21)riv(x,y)
 // Fin inset, red clip plates, gold face and eye
 box(469,371,261,241,tin)
-seam(505,600,118,-214);seam(585,601,123,-192)
+
 screw(516,564,7)
 trim(476,381,245,220,30)
 box(741,370,276,245,gold)
@@ -114,11 +106,11 @@ spill(404,616,59,45,.67)
 spill(408,689,73,42,.76)
 spill(702,265,68,55,.62)
 for(const x of [503,561,828,875,923,970])spill(x,267,53,39,.73)
-for(const y of [194,337])line('M475 '+y+'h540','#fff090',1)
-line('M14 773H434M14 919H434M16 653H425M9 489H408','#fff393',3)
-line('M11 628H437M9 732H433','#5f3612',4)
-line('M474 595L579 379H720L679 567L474 595','#465417',4)
-line('M480 591L581 383H716','#ebf985',3)
+
+
+
+
+
 for(let i=0;i<9;i++){riv(572-i*10,402+i*20,2.7);riv(601+i*12,393,2.1)}
 line('M490 775V633H709V765','#751304',5)
 line('M491 751V635H706','#ffb473',3)
@@ -150,6 +142,11 @@ function finish(){
  const col=new PNG({width:N,height:N}),normal=new PNG({width:N,height:N})
  const metal=new PNG({width:N,height:N}),rough=new PNG({width:N,height:N})
  const h=new Float32Array(N*N)
+ // Integrate the enamel print over a small footprint before resampling.
+ function sample(array,j) {
+   return .25*array[j]+.125*(array[j-4]+array[j+4]+array[j-8192]+array[j+8192])+
+     .0625*(array[j-8196]+array[j-8188]+array[j+8188]+array[j+8196])
+ }
  const clamp=(x,hi=1)=>Math.max(0,Math.min(x,hi))
  const sq=x=>x*x
  const gauss=(x,width)=>Math.exp(-sq(x/width))
@@ -163,9 +160,9 @@ function finish(){
    const p=k*13,m=data[p],x=data[p+1],y=data[p+2],z=data[p+3]
    const nx=data[p+4],ny=data[p+5],nz=data[p+6],a=Math.abs(y)
    const U=data[p+7],V=data[p+8],ao=data[p+9],rim=data[p+10],fold=data[p+11]
-   const u=clamp(Math.round(U*2048-.5),2047),v=clamp(Math.round(V*2048-.5),2047),j=(u+2048*v)*4
+   const u=Math.max(1,clamp(Math.round(U*2048-.5),2046)),v=Math.max(1,clamp(Math.round(V*2048-.5),2046)),j=(u+2048*v)*4
    const grain=noise(x,y,z),stipple=noise(y*5,x*4,z*6)
-   const tool=raised[j]/255-.5
+   const tool=sample(raised,j)/255-.5
    const brass=[11,18,24,25,26,27,31,32].includes(m)
    const steel=m===12||m===33
    const ink=m===4||m===5||m===8
@@ -258,7 +255,7 @@ function finish(){
    spec=clamp(spec*dark*(1-.55*fold),.96)
    const wear=clamp(16*grain+10*stipple-12,7)
    for(let i=0;i<3;i++){
-      const tint=paint[j+i]
+      const tint=sample(paint,j+i)
       const pigment=mix(tint,[238,191,118][i],abrasion*.49)
       const base=pigment*light*(brass?[1.14,1.03,.79][i]:1)+7*grain+4*stipple-wear
       const value=base+(255-clamp(base,255))*spec*(brass?[1,.82,.48]:[1,.97,.83])[i]
@@ -266,7 +263,7 @@ function finish(){
       metal.data[4*k+i]=clamp(Math.round((steel?218:brass?186:ink?18:ivory?21:spine?74:clip?116:104)+abrasion*77-ao*50),255)
       rough.data[4*k+i]=clamp(Math.round((steel?62:brass?53:ink?111:ivory?101:red?68:64)+ao*74+grain*19+stipple*7-abrasion*45),255)
    }
-   h[k]=tool*1.24+grain*.034+stipple*.012-.29*rim-.32*fold
+   h[k]=tool*.88+grain*.016+stipple*.007-.29*rim-.32*fold
    col.data[k*4+3]=metal.data[k*4+3]=rough.data[k*4+3]=255
  }
  for(let k=0;k<N*N;k++){
@@ -274,6 +271,14 @@ function finish(){
    const u=(offset(-1)-offset(1))*.67,v=(offset(N)-offset(-N))*.67
    const a=127/Math.hypot(u,v,1)
    normal.data[4*k]=128+a*u;normal.data[4*k+1]=128+a*v;normal.data[4*k+2]=128+a;normal.data[4*k+3]=255
+ }
+ // Keep the groove and highlight samples clear at coarser mip levels too.
+ for(let k=978*N;k<N*N;k++){
+   const edge=k%N>=512
+   col.data.set(edge?[232,218,119,255]:[72,55,21,255],4*k)
+   normal.data.set([128,128,255,255],4*k)
+   const a=edge?142:46,b=edge?63:170
+   metal.data.set([a,a,a,255],4*k);rough.data.set([b,b,b,255],4*k)
  }
  // Average the scalar material layers. Keep the relief and enamel at full resolution.
  for(let [name,o] of [['Tin',col],['Relief',normal],['Metal',metal],['Gloss',rough]]){

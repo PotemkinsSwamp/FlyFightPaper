@@ -22,13 +22,21 @@ def pack(objects):
         weight.extend([gain]*len(pts))
     v=np.array(v,dtype='f');f=np.vstack(f).astype('i')
     a=xatlas.Atlas()
-    a.add_mesh(v*np.array(weight,dtype='f')[:,None],f.astype('uint32'))
+    # Joint faces use two uniform enamel samples outside the packed print.
+    # Their borders are triangle edges, independent of texel coverage.
+    ids=(np.vstack([o[3] for o in objects])[:,0,0]*16).astype(int)
+    ordinary=ids<16
+    a.add_mesh(v*np.array(weight,dtype='f')[:,None],f[ordinary].astype('uint32'))
     opt=xatlas.PackOptions()
     opt.resolution=N;opt.padding=4
     a.generate(pack_options=opt)
     remap,tri,st=a[0]
-    assert np.array_equal(remap[tri],f)
-    return v,f,st[tri]*N
+    assert np.array_equal(remap[tri],f[ordinary])
+    uv=np.empty((len(f),3,2),'f')
+    uv[ordinary]=st[tri]*[N,970]
+    uv[ids==16]=[[212,991],[216,991],[212,995]]
+    uv[ids==17]=[[788,991],[792,991],[788,995]]
+    return v,f,uv
 
 def surfaces(v,f,st):
     # Barycentric distances to sharp folds only. Do not light internal diagonals.
@@ -42,6 +50,7 @@ def surfaces(v,f,st):
             if k is None:
                 edges[a,b]=(i,j)
             else:
+                if st[i,0,1]>970 or st[k,0,1]>970:continue
                 amount=np.clip((1-normal[i]@normal[k])/.28,0,1)
                 if amount<.05:continue
                 away=v[face[j]]-v[a]
@@ -51,6 +60,7 @@ def surfaces(v,f,st):
     index=np.full((N,N),-1,'i')
     weights=np.zeros((N,N,3),'f')
     for i,(a,b,c) in enumerate(st):
+        if a[1]>970:continue
         x,y=st[i].min(0).astype(int)
         X,Y=np.minimum(N,st[i].max(0).astype(int)+1)
         dy,dx=np.mgrid[y:Y,x:X]
