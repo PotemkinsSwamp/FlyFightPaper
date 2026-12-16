@@ -1,12 +1,18 @@
 # Cursed Plush | Underwing concepts
 
+[The paw study](paw.png) follows Alan's preferred direction. A single soft paw design fits every slot. The wrist hangs limp with the toes down. It flips up to show the heart in the palm. Each school supply keeps its existing shape and appears in translucent violet with wisps inside. Only the crayon and pencil are illustrated here. The stitched mouth is the alternate.
+
+For motion review, try keeping the paw up during a burst, pulsing the heart each time and letting the wrist fall slack after the last pulse. This is a proposal. No model or game changes yet.
+
+## Earlier options
+
 [Compare the two directions on the plane](comparison.png). This is a drawing for comparing visual weight. The mounts and clearance have not been measured in FlightTest.
 
 [Option A](signature.png) shows the resting pose on the left and Awakening on the right. From top to bottom the choices are the possessed head, the laced heart, the living patch and the stuffed paw. One design would repeat across all four spots.
 
 [Option C](faces.png) uses one head and ten expressions. Read across the top row for Spitball Straw, Paper Pellet, Rubber Band, Staple Burst and Thumbtack. The bottom row shows Point Popper, Precision Paperclip, Stubby Crayon, Pencil Launcher and Guided Eraser. The thumbtack covers one eye in the drawing. Move it lower if this goes forward.
 
-These replace the earlier sewing box ideas for review. Neither direction has been selected or built.
+The revised paw pose above replaces the closed fist in the original drawing.
 
 ## Art prompts
 
@@ -52,4 +58,19 @@ THE ONLY DIFFERENCE BETWEEN THE TWO PLANES is the set of four TINY ornaments att
 TOP PLANE: use only row TWO of the second picture. Four plump candy pink plush valentine HEARTS with three chunky black cross stitches opening vertically at their center, violet glow leaking out of the middle. No other ornaments.
 BOTTOM PLANE: same size and pose, now in place of the four hearts place four tiny purple teddy faces with pink and teal ears, button eye and lime X eye from the third detail reference. They have school supplies in their mouths. Use two inner faces with the BLUE CRAYON, two outer faces with the YELLOW PENCIL. Keep decorations secondary in scale, as if seen in the actual game, main plane is the star. No heart ornaments here. Do not alter the central plane's face.
 Two planes with uniform framing. Uninterrupted soft blue backdrop. No inset views, borders, text, trail, bullets or people.
+```
+
+### Paw study
+
+The signature sheet and plane painting supplied the references for the built-in image generator.
+
+```text
+Create a new detailed stylized 3D game animation concept sheet. Use ONLY the purple plush BEAR PAW from the very bottom row of image 1. Keep the four plump grape toes, little watermelon pink pads, large heart shaped pink palm pad, turquoise cloth cuff with black X stitches and thin purple velour wing. Ignore all other designs in image 1. Image 2 supplies the material and the wing of the original Cursed Plush. This is for an enchanted, mischievous paper plane toy. NO heads, no additional characters, no teeth or faces. All new art.
+A clean horizontal 3:2 sheet with FIVE separate studies on a single soft muted cool periwinkle-blue backdrop, NO text or symbols, NO borders. In the upper 60 percent, THREE evenly spaced consecutive key poses in one row. In the lower 40 percent, TWO large ghostly school supplies. Child friendly, tactile, clean game-ready shapes, no extra props.
+TOP ROW: Every pose has one small cropped sliver of the identical embroidered flat violet wing overhead, front three quarter low angle, supporting one small stuffed plush paw sewn by a short soft drooping wrist to the underside. NO human hands, no thumbs, no individual human fingers. Paw is like a very soft round stuffed cat paw with four short round toe lobes on ONE END and the wrist on the other end. Turquoise cuff ALWAYS at the wing. Make the three poses DIFFERENT, telling a story of rotation of the WHOLE paw and a change in expression.
+TOP LEFT: IDLE. See the PURPLE BACK of the relaxed hanging paw with its simple curved baseball seam. The narrow cloth wrist creases limply under gravity, slightly flopped to one side. The paw hangs LONG, rounded toes pointing DOWN towards the floor like a relaxed puppet's hand. The pink palm faces backward, away from us, hidden. NOT a fist. No glow.
+TOP CENTER: LIFT. The same wrist flexes and flips the plush paw outward midway, seen mostly SIDE-ON with the four toes tilted out toward us in a foreshortened angle. A hint of the pink pads visible below. No glow. The movement should be obvious from the shape alone. The short wrist stays attached, no sleeve floating in the air.
+TOP RIGHT: MAGIC. Paw flipped completely UP so toes point UP and pads face ahead towards viewer as in a high five. Palm bright, the four round toe pads are just ordinary pink. A glowing violet-white core of ethereal wispy light shines out of the large pink HEART PAD in the palm with a few tiny violet sparks. Palm BELOW toe pads. Cuff remains sewn under the wing, a bent plush wrist connects to the heel of the paw from behind. Keep the same size.
+BOTTOM ROW: TWO floating magical spectral toys side by side as large clear silhouette studies, separated with plenty of space. LEFT is a short stout unmistakable wax crayon with a short blunt conical wax tip, wrapper and twin wavy bands. RIGHT is a very distinct longer slim six sided classroom pencil with exposed sharpened wood and graphite tip, ridged ferrule and eraser cap. Pointing to the left. Both ENTIRELY composed of luminous translucent ghostly PURPLE spirit energy, internally streaked with twisting flowing lilac wisps inside their exact shapes. Ordinary school supply features still sharply recognizable in transparent shades of violet. Translucent dark violet body with bright lavender filaments, a few little trailing ethereal tendrils curling off to the right from the eraser or back of the crayon. NO gold or graphite or normal solid materials on these two objects. Avoid a simple solid purple recolor, no neon white outline, no long tails, no extra imagery.
+Use soft directional light that reveals the nap of the plush on top, professionally art directed game studio quality. No labels, no writing anywhere.
 ```

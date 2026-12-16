@@ -4,7 +4,7 @@ Open [the sheet](measure.pdf) for the numbered layout, part sizes, motion limits
 
 ## Matching set
 
-[The signature and teddy face concepts](sewing-box/underwing/README.md) are in review. The [earlier object studies](sewing-box/README.md) were set aside. Neither set affects FlightTest.
+[The paw and ghostly school supplies](sewing-box/underwing/README.md) are the current concept. The [earlier object studies](sewing-box/README.md) were set aside. Neither set affects FlightTest.
 
 ## Sources and checks
 
