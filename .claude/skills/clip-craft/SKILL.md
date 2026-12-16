@@ -47,6 +47,9 @@ Never skip to a later step because an earlier clip passed it: a new clip is new.
 - Game sound must cover the whole take, the ending too: check the recording's level per half second before editing.
 - Stay with the main plane; changes of view are glides, whips and rides, not cuts. A join between two takes hides
   inside a whip, an impact frame or a white-out, never in plain sight.
+- **The eraser, the pencil and the crayon are seen as themselves, never under a skin's shot** (Alan, 2026-12-15);
+  pellets may wear the skin. A dodge has started before the shot arrives, and a crash visibly hits the thing.
+- Plane movement is one smooth curve, "not a continuous reset or nudge"; no match screens in the film.
 - New parts of the room each clip: the street, the bridge, the river and the desk are in five clips already.
 - All of Alan's standing rulings on the Director page hold: no lines of planes, none within 40 studs, no head-on
   group runs, real weapons at real rates, rare skins, the desk kid cheers once, tall and landscape.

@@ -46,6 +46,17 @@ system. Scott Buckley claims a video that leaves out his credit.
 
 # 1. OUTNUMBERED (47 seconds)
 
+**As filmed, 2026-12-15** (where this differs from the script below, this is what is in the clip):
+- The eraser, the pencil and the crayon are always the real things, never a skin's fireball or green ring; only the
+  pellets wear the skins' shots (Alan: they "need to actually be seen as an eraser, a pencil, or a crayon because
+  they're part of our theme"). The impact picture at kill 1 is his approved cut-paper pencil, turned to the shot's angle.
+- The Dragon is the game's green and gold one, not red.
+- O20: the Dragon is already rolling when the crayon arrives, and it passes its belly (the first take rolled too late).
+- O21: the Hot Rod flies into the train's nose, crumples and is thrown off the beam (the first take only skimmed the
+  roof). Alan on the refilmed avenue: "looks really good".
+- O22: the fist is on beat 65. O27: the board reads Paper Flight 101; there is no FOLD, FLY.
+- Six takes and the ending, joined by five whip pans and one streak (8.4, 17.0, 25.0, 27.3, 35.2 and 42.0 s).
+
 **In one sentence:** four planes hunt one; it loses them in a cloud of chalk, comes out above them, and takes them
 apart one at a time, each in a different way.
 
@@ -262,7 +273,7 @@ Sound: the song's last hit and its held note. Nothing added.
 Hold to 47.4 s, when the song has faded out.
 
 **How it is made:** the game never breaks a shaped skin apart (it is one solid model), so a filming script splits a copy
-of the UFO's own model into these pieces while the game runs, in memory only (`ufo_burst.luau` and `ufo_film.luau` in the
+of the UFO's own model into these pieces while the game runs, in memory only (`ufo_burst.luau` in the
 footage folder's `shorts/`). It is filmed twice, the second time against a plain magenta wall, so `emblem_pop.py` can put
 the emblem in the middle of the pieces: some behind it, some in front.
 

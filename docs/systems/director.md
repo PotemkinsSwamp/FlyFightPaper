@@ -522,6 +522,37 @@ kill lands on its beat, `python edit_pass.py OUT.mp4` renders the tall clip, `py
 - The drawn impact frames (crayon, chalk, cut paper; made by Codex from the real hit frame) are in
   `.planning/edit-pass/`. Alan picked cut paper (`impact-cutpaper.png`).
 
+### A whole clip in the game's own place (Outnumbered, 2026-12-15)
+Scripts in the footage folder's `shorts/`; what is in the clip: [clip scripts](../plan/CLIP-SCRIPTS.md#1-outnumbered-47-seconds).
+- **First Fold is a Team Create place: an edit in Edit is saved online by itself.** So nothing is changed there; the
+  filming helper (`film_kit.luau`) runs in the Play client and is gone when Play stops.
+- **Before filming:** join a match so the twelve kids sit at their desks, then switch the server's `Bootstrap` script
+  off in that Play: no report card, winners' circle, votes or bots' chalk clouds over the film (Alan: "tired of seeing
+  match things"). `DevMute` must be set BEFORE Play starts; set later, it silences nothing.
+- **Frame rate with Studio behind other windows** is a quarter of Studio's Maximum Frame Rate setting (15 at 60, 60
+  at 240). Only Alan can change it. Takes are flown at half speed (`RATE=.5`, the ending `.4`) and sped up in the cut.
+- **The real eraser, pencil and crayon:** the Studio switch `DevShot="none"` round a shot gives the weapon its own look;
+  erasers and crayons that must curve, miss or hit a planet are drawn by the kit on the take's own clock.
+- **Anything on real time drifts against a slowed take** (the train, the fallen plane's crumple), so a copy of the
+  train and our own crumple run on the take's clock. A dry run shows neither the train nor the drawn shots: tell Alan,
+  who watches, or film the real thing.
+- **The chalk haze switches on and off in one frame** as the camera crosses the cloud's edge; the kit thins it out on
+  the way out and fades the last big puffs, and on the way in the edit spreads the colour jump over half a second (`tints`).
+- **Check the plan really changed before filming** (`plans.sh` lists which plans did): two takes were flown with the
+  old camera because a command had been refused.
+- **A chase needs both planes in the picture.** With the camera on the Dragon alone its fight with the UFO looked like
+  one plane flying about; the camera now aims between the two, and goes close on the hunted plane before the kill.
+- **A dodge or a crash is checked by numbers, then by eye:** where the shot is, seen from the Dragon, and its roll at
+  that moment (`shared.dodge`); the first "crash" passed 4 studs over the roof and I had called it good.
+- **Sound takes** (`sound_plans.sh`, `snd.sh`): the same plans at full speed with the same slow motion, so a sound
+  take's seconds are the film's seconds. The game plays the guns; the kit plays the game's own recordings for what it
+  draws itself (crayon, eraser, the bangs). The match sounds are turned up five times for it: the guns sat 25 dB under
+  the bangs.
+- **The edit** (`outnumbered_build.sh`, `outnumbered_edit.py`): the pieces and sound takes become one source, then
+  `edit_pass.py` lays it on the song; run without an output name it only checks every hit is on its beat. Joins between
+  takes are whip pans made in the edit (six frames each side). Hits are read off frame numbers (`strip.py`). Songs differ in loudness (this one is 7 dB
+  quieter than the Team fight's): set `music_volume` for each and compare the finished clips.
+
 ## Code
 | File | What it does |
 |---|---|
