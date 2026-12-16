@@ -1,13 +1,13 @@
 # Latest FlyFightPaper handoffs
 
-[Current marketing handoff](handoff-2026-12-16-0220-marketing-lane-outnumbered-final-street-race-next.md)
+[Current marketing handoff](handoff-2026-12-16-0312-marketing-lane-street-race-rough-approved-final-next.md)
 
-★ START HERE (marketing): Outnumbered is finished, tall and landscape, both "final" by Alan; not posted. Next: his edits to the Street Race script (16 s, song picked), then one rough version within an agreed time. After that handoff Alan had the footage folder cleared: raw films, pieces, drafts and clips without his approval (Loop and pencil and the older slow shorts too) were moved to `_DELETE` in that folder, to be erased when the footage project is done (his word), not before. He wants only ONE more clip, picked by him from the three scripts. Holds: main-place saves, uploads, posting, money, downloads beyond a few public reference clips.
+★ START HERE (marketing): Alan approved the rough tall Street Race (16.5 s): "Yes, finish it". Next: the kill as a round puff, weapon sounds, the real ending card, landscape; done when he calls both final; then another clip, his pick. When the footage project is done, with his yes right before it, erase `_DELETE` in the footage folder (33 GB). Holds: main-place saves, uploads, posting, money, downloads beyond a few public reference clips.
 
 ★ START HERE (Steam): [the fog is real, whole rounds pass on all three maps, short hitches are next](handoff-2026-12-16-0200-steam-lane-real-fog-in-hitches-next.md). Next: the single slow frames in the lab and on Snow Day, the last things to try by hand, then Update 1 becomes the ordinary Steam game. Holds: money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sound files, new features, a window on his screen.
 Previous (Steam): [the child-made volcano is in, the server keeps pace again, weaker PCs are measured](handoff-2026-12-15-2245-steam-lane-childs-volcano-in-server-fixed.md)
 
-Previous (marketing): [handoff-2026-12-14-0709-marketing-lane-first-three-directed-shorts.md](handoff-2026-12-14-0709-marketing-lane-first-three-directed-shorts.md)
+Previous (marketing): [Outnumbered is finished, tall and landscape](handoff-2026-12-16-0220-marketing-lane-outnumbered-final-street-race-next.md)
 
 ★ START HERE for [matching 3D prints](handoff-2026-12-09-2044-matching-prints.md). Temporary comparison open in Play for Alan. No new place save by Codex.
 

@@ -320,6 +320,8 @@ walls, distances, beats, what the camera sees), `one_edit.py` (joins and song). 
 - **Check the landscape framing of every stretch before filming** (`WIDE=1 python check_one.py cam -v`): a landscape picture is
   short, so a camera aimed between two planes loses the upper one. Aim nearer the hero (`wlook`), keep both inside 80 of 100.
 - **Below about 50 frames a second, wait:** at 47 to 49 the half-speed film stuttered; at 57 and up it did not.
+- The first stretch also has a white moment while Studio loads, so the cut can start too early and a piece of the flight goes missing
+  at the join (2026-12-16, about 0.8 s). Trim that recording first, and compare the pictures on both sides of every join.
 ### How loud the game is in an edited clip (2026-12-16)
 [Alan's ruling](../decisions/2026-12-16-clip-folds-sound-like-paper.md): weapons well under the song, a fold is a paper puff.
 Measured on Outnumbered with `shorts/mixcheck.py` (it takes the song out of the finished clip again): guns and launches 12 to
