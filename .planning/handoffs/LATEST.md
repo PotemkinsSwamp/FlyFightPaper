@@ -2,7 +2,7 @@
 
 [Current marketing handoff](handoff-2026-12-16-0220-marketing-lane-outnumbered-final-street-race-next.md)
 
-★ START HERE (marketing): Outnumbered is finished, tall and landscape, both "final" by Alan; not posted. Next: his edits to the Street Race script (16 s, song picked), then one rough version within an agreed time. Holds: main-place saves, uploads, posting, money, downloads beyond a few public reference clips.
+★ START HERE (marketing): Outnumbered is finished, tall and landscape, both "final" by Alan; not posted. Next: his edits to the Street Race script (16 s, song picked), then one rough version within an agreed time. After that handoff Alan had the footage folder cleared: raw films, pieces, drafts and clips without his approval (Loop and pencil and the older slow shorts too) were taken out, so ignore the handoff's lines about them; the rule is step 5 of the `clip-craft` skill. Holds: main-place saves, uploads, posting, money, downloads beyond a few public reference clips.
 
 ★ START HERE (Steam): [the fog is real, whole rounds pass on all three maps, short hitches are next](handoff-2026-12-16-0200-steam-lane-real-fog-in-hitches-next.md). Next: the single slow frames in the lab and on Snow Day, the last things to try by hand, then Update 1 becomes the ordinary Steam game. Holds: money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sound files, new features, a window on his screen.
 Previous (Steam): [the child-made volcano is in, the server keeps pace again, weaker PCs are measured](handoff-2026-12-15-2245-steam-lane-childs-volcano-in-server-fixed.md)

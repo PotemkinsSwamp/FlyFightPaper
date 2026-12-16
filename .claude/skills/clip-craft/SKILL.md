@@ -22,6 +22,11 @@ Where each fact lives (read them, do not restate them):
    tried inside it, not polished one by one. A designed picture goes to him as still options first.
 4. **Polish once, after that yes:** final cameras, effects, sound levels, landscape, then one independent review of
    the whole; every fault it names is fixed and re-checked. Say what the review cost.
+5. **Empty the folder the day he says "final"** (Alan, 2026-12-16, at 33 GB: "you need to be upkeeping that folder").
+   `D:\FlyFightPaper-footage` keeps only: clips he approved (one tall, one landscape, full quality), the tools in `shorts`,
+   picked songs and their credits, his reference videos, the few `takes` files the tools read. Raw recordings, cut pieces,
+   drafts, phone copies, no-title copies and refused clips go. While a clip is being made, a retake replaces the old take.
+   Before erasing, check the list against what he approved in STATE and the clip scripts, and that every kept clip plays.
 
 **Agree a time limit before starting (his line is about an hour a clip) and send what exists when it is reached.** The
 clip's length is no excuse for hours (Alan, 2026-12-15): Outnumbered took 5.8 working hours because single pieces were
