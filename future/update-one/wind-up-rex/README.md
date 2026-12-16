@@ -23,4 +23,4 @@ Keep this in the Update 1 worktree. Set NODE_PATH to the [Playmat](../playmat/RE
 
 ## Before release
 
-This is a local cosmetic trial. The server still uses the regular plane's collision shape. Run the full chase-size and clearance checks across builds before shipping. Measure phone memory and frame rate in a busy lobby. Replace the local paths and trial material loader with approved Roblox assets. Snap Attack still has its pass reservation and needs a separate art and motion pass.
+This is a local cosmetic trial. The server still uses the regular plane's collision shape. Run the full chase-size and clearance checks across builds before shipping. Measure phone memory and frame rate in a busy lobby. Replace the local paths and trial material loader with approved Roblox assets. [Snap Attack](../snap-attack/README.md) now shares the Stage 50 grant.

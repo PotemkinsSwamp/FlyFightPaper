@@ -175,6 +175,10 @@ rex_spec=spec_from_file_location("flight_rex",HERE/"wind-up-rex"/"flight_rex.py"
 rex=module_from_spec(rex_spec)
 rex_spec.loader.exec_module(rex)
 rex.install(HERE,skin_module,patch)
+snap_spec=spec_from_file_location("snap_attack",HERE/"snap-attack"/"install.py")
+snap=module_from_spec(snap_spec)
+snap_spec.loader.exec_module(snap)
+snap.install(HERE,module,patch)
 # Keep the regular desk, throw and flight controls on both maps.
 assert not any(key(i) in ('DeskFit','DeskFitKit') for i in base.iter('Item'))
 assert all('deskFitReturn' not in (p.text or '') for p in base.iter('ProtectedString'))
