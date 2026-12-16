@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [One Titles list and real trial rewards](handoff-2026-12-15-update-one-lane-title-rewards.md) in ThreeMaps FlightTest.
+
 START HERE for [Hidden titles and unlock notices](handoff-2026-12-15-update-one-lane-discoveries.md) in ThreeMaps FlightTest.
 
 START HERE for [First Fold menus and flight progress](handoff-2026-12-15-update-one-lane-refresh.md) in the existing local ThreeMaps trial.
