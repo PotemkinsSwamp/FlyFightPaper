@@ -63,7 +63,9 @@ function Match:startRound(mode)
     if self.retainedCount >= Match.MAX_RETAINED_ROUNDS then return false, "cleanup_required" end
     self.serial += 1
     local matchId = "match:" .. self.context.sessionId .. ":" .. self.serial
+    local b = self.context.economy.bounty
     local r = { id = matchId, mode = mode, startedAt = self.now, zoneSeed = self.seed + self.serial,
+        bounties = {}, botBountyAt = self.now + math.random(b.bot_from_seconds,b.bot_to_seconds),
         endsAt = self.now + self.context.config.rounds.duration_seconds, participants = {}, bindings = {}, lifeBounds = {},
         actorKeys = {}, participantsCount = 0, bindingsCount = 0, events = {}, eventCount = 0,
         lastSequence = 0, lastEventAt = self.now, teams = { ["team:1"] = 0, ["team:2"] = 0 },
@@ -390,6 +392,7 @@ function Match:consumeCombat(event)
     end
     local victimKey = binding(event.victim)
     local victimLife = r.lifeBounds[victimKey]
+    local folder = event.kind=="lifeEnded" and not victimLife.combatEnded and killer and killer.key
     if event.kind == "weaponDamage" then
         attacker.damage += event.amount
         if event.posthumous then return true end -- already fired; this life cannot start another fight or earn activity
@@ -553,7 +556,7 @@ function Match:consumeCombat(event)
         local score = r.mode == "FFA" and killer and killer.kills or r.mode == "TDM" and killer and r.teams[killer.teamId] or 0
         if score >= target then self:_close(event.at, "target", event.serverSequence) end
     end
-    return true
+    return true,nil,folder
 end
 -- Trusted world prop facts are score only; never qualify activity or rookie participation.
 function Match:propContribution(eventId, key, occurrence)

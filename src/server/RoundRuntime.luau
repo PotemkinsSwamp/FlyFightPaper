@@ -79,6 +79,9 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    player:SetAttribute("MenuTokens",tokens);player:SetAttribute("LastMenuAction",now)
   end
   if action=="join" then self:join(player)
+  elseif action=="bounty" then
+   local ok,why=self:setPlayerBounty(player,value)
+   if not ok then Root.CombatEvents:FireClient(player,{{kind="bountyNo",text=why}}) end
   elseif action=="doubleMatch" then self:doubleMatch(player)
   elseif action=="devPilotLevel" and Run:IsStudio() and player:GetAttribute("Dev")==true then
    -- Studio: play at bot level 1, 2.5 or 4, then the saved one again (pilotRating). The bots are dealt again at once.
@@ -242,6 +245,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  self.hangar.reward=function(...) self:reward(...) end
  self.hangar.firstMinutes=function(...) self:firstMinutes(...) end -- (an earned chest opened: step 8) -- (an opened invite chest thanks the inviter: HangarService)
  flight.onRemoved=function(p,cause)
+  self:returnBounties(p.id)
   if self.engine.phase=="ACTIVE" then
    -- Left a match before its end (telemetry): minutes in, and to the menu or out of the game.
    local r=self.engine.round
@@ -258,7 +262,8 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  combat.onDamage=function(...) self:combatDamage(...) end
  combat.onShot=function(p,weapon) self:tally(p,"shots",weapon,1) end
  flight.onPickup=function(p) local s=self:missionStat(p);if s then s.boosts+=1 end end
- combat.onDeath=function(...) self:combatDeath(...) end
+ profiles.onBountyLeave=function(player) self:returnBounties(tostring(player.UserId)) end
+ combat.onDeath=function(...) return self:combatDeath(...) end
  Run.Heartbeat:Connect(function(dt) self:step(dt) end)
  flight.active=false;bots.enabled=false;combat.enabled=false
  return self
@@ -296,7 +301,7 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
    if pilot.identity and pilot.model:GetAttribute("State")=="FLYING" then facts.flying[pilot.id]=pilot.identity.lifeId end
   end
  end
- self:combatEvent("lifeEnded",victim,facts)
+ local bounty=self:combatEvent("lifeEnded",victim,facts)
  -- Time to fold (telemetry, Alan 2026-12-08): a human folder's seconds from their first hit on this life to the fold.
  local key=victim.id..":"..tostring(victim.identity and victim.identity.lifeId)
  local first=self.firstHits and self.firstHits[key];if first then self.firstHits[key]=nil end
@@ -317,6 +322,7 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
   if profile and not profile.lessons.firstFold then self:reward(folder.player.UserId,"firstfold:"..folder.player.UserId,{kind="firstFoldGift"}) end
  end
  for _,id in ipairs(assists) do self:gearCount(self.flight.byId[id],lastWeapon(id),"assists",1) end
+ return bounty
 end
 -- Mission counters the match engine doesn't keep: speed boosts and what each piece of gear did
 -- (folds, assists and damage by the weapon that did it and the parts flown; seconds flown with each piece).
@@ -400,6 +406,9 @@ function Runtime:bind(p)
  p.identity={actorId=p.id,lifeId=tostring(p.life),participationId=p.id,matchId=self.engine.round.id,teamId=p.team}
  assert(self.engine:lifeStarted(p.identity))
  p.model:SetAttribute("Wanted",self.engine:wanted(p.id))
+ local bounty=self.engine.round.bounties[p.id]
+ p.model:SetAttribute("Bounty",bounty and bounty.amount)
+ if p.player and self.engine.round.participants[p.id].bountySet then p.player:SetAttribute("BountySet",true) end
  self.engine:setRating(p.id,p.kind=="bot" and Rating.tierRating(p.tier) or prior and self:pilotRating(p.player,prior))
  p.model:SetAttribute("Team",p.team or "")
  local text=p.body.PilotName:FindFirstChildOfClass("TextLabel")
@@ -409,6 +418,99 @@ function Runtime:bind(p)
   text.Text=(p.team=="team:1" and "[■] " or "[●] ")..p.name
   text.TextColor3=p.team=="team:1" and Color3.fromRGB(255,120,110) or Color3.fromRGB(110,170,255)
  else text.Text=p.name;text.TextColor3=Color3.fromHSV((p.seat*.133)%1,0.65,0.9) end -- a plane flying on into a free-for-all
+end
+function Runtime:placeBounty(by,target,amount)
+ local r=self.engine.round
+ if not target or not target.present or not target.connected then return false,"That pilot has left." end
+ if by==target then return false,"Pick another pilot." end
+ if by.teamId and by.teamId==target.teamId then return false,"Pick an enemy pilot." end
+ if r.bounties[target.key] then return false,"That pilot already has a bounty." end
+ local mark={id=Http:GenerateGUID(false),by=by.key,amount=amount}
+ if by.controllerType=="human" then
+  if by.bountySet then return false,"You already set one this round." end
+  local pilot=self.flight.byId[by.key]
+  local player=pilot and pilot.player
+  if not player or player:GetAttribute("BountyOk")~=true then return false,"Bounties are unavailable for this account." end
+  if self.profiles.entries[player] and self.profiles.entries[player].real then return false,"Use your real account to set a bounty." end
+  local ok,why=self.profiles:bountyOp(player,{kind="bountySet",bountyId=mark.id,amount=amount})
+  if not ok then return false,why=="insufficient_paper" and "Not enough Paper." or "Your save is busy. Try again." end
+  mark.player=player
+  by.bountySet=true
+  player:SetAttribute("BountySet",true)
+ end
+ r.bounties[target.key]=mark
+ local plane=self.flight.byId[target.key]
+ if plane then plane.model:SetAttribute("Bounty",amount) end
+ self.combat:emit({kind="bounty",by=by.displayName,byId=by.actorId,target=target.displayName,targetId=target.actorId,amount=amount})
+ return true
+end
+function Runtime:setPlayerBounty(player,value)
+ local r=self.engine.round
+ local pilot=self.flight.pilots[player]
+ local by=r and pilot and r.participants[pilot.id]
+ if not by or self.engine:tick()~="ACTIVE" or not by.present or not by.connected or by.userId~=player.UserId
+  or pilot.practice or pilot.foeOf then return false,"Join a running round first." end
+ if type(value)~="table" or not Schema.bountyAmount(value.amount) then return false,"Pick 100 to 1,000 Paper in hundreds." end
+ for field in pairs(value) do if field~="target" and field~="amount" then return false,"Pick a pilot and an amount." end end
+ if not Schema.id(value.target) then return false,"Pick a pilot in this round." end
+ return self:placeBounty(by,r.participants[value.target],value.amount)
+end
+function Runtime:claimBounty(key,folder)
+ local r=self.engine.round
+ local mark=r.bounties and r.bounties[key]
+ if not mark or mark.by==folder then return end
+ local pilot=self.flight.byId[folder]
+ local player=pilot and pilot.player
+ if not player or not r.participants[folder].present or player:GetAttribute("BountyOk")~=true then return end
+ local entry=self.profiles.entries[player]
+ if not entry or entry.leaving or entry.closing then return end
+ if mark.player then
+  if entry.real or not self.profiles:bountyOp(mark.player,{kind="bountyAward",bountyId=mark.id,to=player.UserId}) then return end
+ else
+  if not self.profiles:bountyOp(player,{kind="bountyClaim",amount=mark.amount}) then return end
+ end
+ r.bounties[key]=nil
+ local target=self.flight.byId[key]
+ if target then target.model:SetAttribute("Bounty",nil) end
+ if mark.player then self.profiles:deliverBounty(self.profiles.entries[mark.player]) end
+ return mark.amount
+end
+function Runtime:returnBounties(leaving)
+ local r=self.engine.round
+ if not r or not r.bounties then return end
+ for key,mark in pairs(r.bounties) do
+  if not leaving or key==leaving or mark.by==leaving then
+   local entry=mark.player and self.profiles.entries[mark.player]
+   if entry and not entry.closing then
+    if not self.profiles:bountyOp(mark.player,{kind="bountyBack",bountyId=mark.id}) then
+     -- The live mark expires now. The matching note remains refundable on load.
+     self.profiles:enqueue(mark.player,{kind="bountyBack",bountyId=mark.id})
+    end
+   end
+   r.bounties[key]=nil
+   local pilot=self.flight.byId[key]
+   if pilot then pilot.model:SetAttribute("Bounty",nil) end
+  end
+ end
+end
+function Runtime:botBounty()
+ local r=self.engine.round
+ if self.engine.phase~="ACTIVE" or not r.botBountyAt or self.engine.now<r.botBountyAt then return end
+ r.botBountyAt=nil
+ local b=Economy.bounty
+ if self.engine.now>r.startedAt+b.bot_to_seconds+ServerConfig.round.step_seconds then return end
+ local by,target,most=nil,nil,b.bot_folds-1
+ for _,bot in pairs(r.participants) do
+  if bot.present and bot.controllerType=="bot" then
+   for id,count in pairs(bot.foldsByEnemy) do
+    local other=r.participants[id]
+    if count>most and other and other.present and not r.bounties[id] and (not bot.teamId or bot.teamId~=other.teamId) then
+     by,target,most=bot,other,count
+    end
+   end
+  end
+ end
+ if by then self:placeBounty(by,target,math.random(b.bot_min/b.step,b.bot_max/b.step)*b.step) end
 end
 function Runtime:rivalAttributes(player,key)
  local rival,theirFolds,myFolds=self.engine:rival(key)
@@ -423,6 +525,29 @@ function Runtime:devMark(player,kind,bot)
  local r=self.engine.phase=="ACTIVE" and self.engine.round
  local me=self.flight.pilots[player]
  local mine=r and me and r.participants[me.id];if not mine then return end
+ if kind=="bounty" or kind=="bountyMe" then
+  if not Run:IsStudio() then return end
+  local target=kind=="bountyMe" and me or nil
+  if not target then
+   local distance=math.huge
+   for _,other in pairs(self.flight.pilots) do
+    if other.kind=="bot" and r.participants[other.id] and not r.bounties[other.id]
+     and other.model:GetAttribute("State")=="FLYING" and self.combat:enemy(me,other) then
+     local d=(me.body.Position-other.body.Position).Magnitude
+     if d<distance then distance,target=d,other end
+    end
+   end
+  end
+  if target then
+   for _,other in pairs(self.flight.pilots) do
+    if other.kind=="bot" and other~=target and r.participants[other.id] and self.combat:enemy(other,target) then
+     self:placeBounty(r.participants[other.id],r.participants[target.id],Economy.bounty.bot_max)
+     break
+    end
+   end
+  end
+  return
+ end
  if not bot then
   local best
   for _,other in pairs(self.flight.pilots) do
@@ -463,7 +588,9 @@ function Runtime:combatEvent(kind,victim,extra,at)
  self.sequence+=1
  local event={eventId="combat:"..self.sequence,serverSequence=self.sequence,at=at or os.clock(),kind=kind,victim=victim.identity}
  for key,value in pairs(extra) do event[key]=value end
- local ok,reason=self.engine:consumeCombat(event)
+ local ok,reason,folder=self.engine:consumeCombat(event)
+ local bounty
+ if folder and not (victim.deathHow and victim.deathHow.kind=="left") then bounty=self:claimBounty(victim.id,folder) end
  if not ok then
   workspace:SetAttribute("CombatRejection",reason)
   if not self.rejections then self.rejections={} end
@@ -471,6 +598,7 @@ function Runtime:combatEvent(kind,victim,extra,at)
  end
  self:earnings()
  if ok and kind=="lifeEnded" then self:scoringAttributes() end
+ return bounty
 end
 local NOT_FLOWN={inviteJoin=true,inviteReward=true,groupReward=true} -- given for friends and the group, not for a match
 function Runtime:reward(userId,source,input,at,accepted,beforeSend)
@@ -567,7 +695,7 @@ function Runtime:begin(mode)
  task.delay(WALL_GRACE_SECONDS,function() if self.engine.round and self.engine.round.id==roundId and not self.finished then self.flight:setSafe(false) end end)
  self.flight:hold(false);self.rings:hide()
  for _,p in pairs(self.flight.pilots) do self.flight:newRound(p);p.team=nil end -- teams are dealt again as each joins
- for _,player in ipairs(Players:GetPlayers()) do player:SetAttribute("Vote",nil);self:rivalAttributes(player,tostring(player.UserId)) end
+ for _,player in ipairs(Players:GetPlayers()) do player:SetAttribute("Vote",nil);player:SetAttribute("BountySet",nil);self:rivalAttributes(player,tostring(player.UserId)) end
  for player in pairs(self.joined) do
   if not self.matchmaking:admit(player) then self.joined[player]=nil;player:SetAttribute("InMatch",false) end
  end
@@ -1001,6 +1129,7 @@ end
 function Runtime:profileOf(userId) local player=Players:GetPlayerByUserId(userId);return player and self.profiles:view(player) end
 function Runtime:queueSettlement()
  local r=self.engine.round
+ self:returnBounties()
  for _,row in ipairs(r.result.participants) do
   if row.controllerType=="human" and not self.settledRows[row.key] then
    local rewards=self.finalRewards
@@ -1165,7 +1294,7 @@ function Runtime:step(dt)
    if phase=="RESULTS" or phase=="VOTE" or phase=="COUNTDOWN" then self.engine.phaseEndsAt=self.engine.now
    elseif phase=="ACTIVE" then self.devEnd=nil;self.engine:_close(self.engine:_clock(),"dev_end") end
   end
-  self.engine:tick();self:earnings()
+  self.engine:tick();self:botBounty();self:earnings()
   if self.engine.phase=="ENDING" then self:finish() end
   if self.engine.phase~=self.lastPhase then self.lastPhase=self.engine.phase;self:phaseChanged(self.engine.phase) end
   if self.engine.phase=="VOTE" then self:watchRings() end

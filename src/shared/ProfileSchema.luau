@@ -16,9 +16,13 @@ local Schema = { VERSION = 22,MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES =
 	-- ponytail: the thanked-friends list keeps every id so each friend pays once; 200 (40 rounds of chests, Roblox's
 	-- old friend limit) keeps it ~10 KB and 200 entries of the save's caps. Past it no more inviter chests; a count +
 	-- recent ids if anyone ever gets there.
-	MAX_INVITED_FRIENDS = 200 }
+	MAX_INVITED_FRIENDS = 200, MAX_BOUNTIES_PAID = 50 }
 local function integer(n) return type(n) == "number" and n == n and n >= 0 and n <= Economy.MAX_SAFE_INTEGER and n % 1 == 0 end
 Schema.integer = integer
+function Schema.bountyAmount(n)
+	local b = EconomyConfig.bounty
+	return integer(n) and n >= b.min and n <= b.max and n % b.step == 0
+end
 -- Lessons a save can tick (the Training board). Adding one later only widens this list: no migration.
 -- Match Tips (MatchTips.luau) save the same way, one tick per tip shown; they can be saved from any room.
 Schema.TIPS = table.freeze({ tipFfa = true, tipTeam = true, tipControl = true, tipDesk = true, tipFold = true, tipFolded = true,
@@ -160,8 +164,24 @@ function Schema.validate(record, catalog)
 	local p, err = Schema.copy(record); if not p then return nil, err end
 	local ok, message = pcall(function()
 		exact(p, { schemaVersion=1, version=1, generation=1, lease=0, paperMilli=1, earnedPaperMilli=1, purchasedPaperMilli=1, paperJarMilli=1,
-			xpMilli=1, prestige=1, unlocksSeen=1, ownership=1, looks=1, emotes=1, chests=1, missions=1, presets=1, rangePresets=1, rangeSlot=1, settings=1, qualification=1, boosts=1, dailyGift=1, playtime=1, seenAt=1, tallyMarks=1, starterPack=1, firstBuys=1, buysToday=1, doubleLocks=1, statistics=1, operationIds=1, operationSessions=1, receiptIds=1, giftIds=1, lessons=1, friends=1, extensions=0, refolds=0, capsule=0 }) -- capsule: the beta time capsule's goals (shared/Capsule); missing = none started
+			xpMilli=1, prestige=1, unlocksSeen=1, ownership=1, looks=1, emotes=1, chests=1, missions=1, presets=1, rangePresets=1, rangeSlot=1, settings=1, qualification=1, boosts=1, dailyGift=1, playtime=1, seenAt=1, tallyMarks=1, starterPack=1, firstBuys=1, buysToday=1, doubleLocks=1, statistics=1, operationIds=1, operationSessions=1, receiptIds=1, giftIds=1, lessons=1, friends=1, extensions=0, refolds=0, bounty=0, bountyPayout=0, bountyPaid=0, capsule=0 }) -- capsule: the beta time capsule's goals (shared/Capsule); missing = none started
 		assert(p.schemaVersion == Schema.VERSION, "unsupported_schema")
+		if p.bounty ~= nil then
+			exact(p.bounty, {id=1,amount=1})
+			assert(Schema.id(p.bounty.id) and Schema.bountyAmount(p.bounty.amount), "invalid_bounty")
+		end
+		if p.bountyPayout ~= nil then
+			local pay = p.bountyPayout
+			exact(pay, {id=1,amount=1,to=1})
+			assert(not p.bounty and Schema.id(pay.id) and Schema.bountyAmount(pay.amount)
+				and type(pay.to)=="number" and integer(math.abs(pay.to)), "invalid_bounty_payout")
+		end
+		if p.bountyPaid ~= nil then
+			assert(type(p.bountyPaid)=="table" and #p.bountyPaid<=Schema.MAX_BOUNTIES_PAID,"invalid_bounty_receipts")
+			for i,id in pairs(p.bountyPaid) do
+				assert(integer(i) and i>=1 and i<=#p.bountyPaid and Schema.id(id),"invalid_bounty_receipt")
+			end
+		end
 		assert(integer(p.version) and integer(p.generation), "invalid_version")
 		assert(integer(p.prestige) and p.prestige<=EconomyConfig.prestige_max, "invalid_prestige")
 		assert(integer(p.unlocksSeen) and p.unlocksSeen>=1 and p.unlocksSeen<=EconomyConfig.level_cap, "invalid_unlocks_seen")

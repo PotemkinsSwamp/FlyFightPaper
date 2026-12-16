@@ -59,7 +59,53 @@ function Runtime.new(catalog)
  return self
 end
 function Runtime:left(player) -- the save as it leaves, for whoever asked (ComebackNotes); once, before it can't be read
+ if self.onBountyLeave then self.onBountyLeave(player) end
  if self.onLeave and not (self.entries[player] or {}).leaving then pcall(self.onLeave,player,self:view(player)) end
+end
+function Runtime:bountyNotice(e,result)
+ if result.type=="BountySet" or result.type=="BountyBack" or result.type=="BountyClaimed" then
+  pcall(Telemetry.event,e.player,result.type,result.amount)
+ end
+ if result.type=="BountyBack" then
+  local remote=Root:FindFirstChild("CombatEvents")
+  if remote and e.player.Parent==Players then pcall(remote.FireClient,remote,e.player,{{kind="bountyBack",amount=result.amount}}) end
+ end
+end
+-- Run behind older queued operations. Nothing yields between changing the wallet and returning the decision to combat.
+function Runtime:bountyOp(player,input)
+ local e=self.entries[player]
+ if not e or not e.loaded or e.closing or not self:flush(e) then return false,"profile_unavailable" end
+ if not self:enqueue(player,input) then return false,"profile_unavailable" end
+ local consumed,result=self:process(e)
+ if not consumed then
+  -- A refused round action must never spend later from the worker queue.
+  table.remove(e.queue,1)
+  return false,"profile_unavailable"
+ end
+ return result.status=="ok",result.code
+end
+-- A claimed bounty reaches its winner as a message in their save, as a gift does: here, in another server or gone home.
+-- Sent only once the setter's own save says it is owed (before that, a stopped server simply gives it back). A repeat is
+-- known by its id (bountyPaid), so the setter's note may go as soon as the message is stored.
+function Runtime:deliverBounty(e)
+ local profile=e.profile
+ local pay=not e.real and profile.Data.bountyPayout
+ if not pay or e.bountySending or os.clock()<(e.nextBountyTry or 0) then return end
+ e.nextBountyTry=os.clock()+Config.retry_max_seconds
+ local saved=profile.LastSavedData and profile.LastSavedData.bountyPayout
+ if not saved or saved.id~=pay.id then
+  if profile:IsActive() then profile:Save() end -- (OnAfterSave comes back here)
+  return
+ end
+ e.bountySending=true
+ task.spawn(function()
+  local ok,sent=pcall(function()
+   return self.store:MessageAsync("Player_"..pay.to,{kind="bounty",id=pay.id,amount=pay.amount})
+  end)
+  e.bountySending=false
+  if ok and sent then self:bountyOp(e.player,{kind="bountySent",bountyId=pay.id})
+  elseif not ok then warn("Bounty delivery delayed: "..tostring(sent)) end
+ end)
 end
 function Runtime:seen(player) -- the leaving time, for the 15 minutes away (tally marks, playtime map)
  local now=self.service.unix()
@@ -99,7 +145,7 @@ end
 function Runtime:load(player)
  if self.entries[player] or self.stopping then return end
  local e={player=player,account=tostring(player.UserId),queue={},seen={},callbacks={},loaded=false,leaving=false,failures=0}
- self.entries[player]=e;player:SetAttribute("ProfileStatus","Loading")
+ self.entries[player]=e;player:SetAttribute("ProfileStatus","Loading");player:SetAttribute("BountyOk",false)
  task.spawn(function()
   if not self.mock then
    local deadline=os.clock()+Config.access_wait_seconds
@@ -133,6 +179,14 @@ function Runtime:load(player)
   end
   profile:AddUserId(player.UserId)
   e.profile=profile
+  self.service:chestPaperAllowed(e.account,player)
+  if attached.bountyBack then
+   local n=attached.bountyBack
+   local after=profile.Data
+   local before=table.clone(after);before.paperMilli-=n*Economy.MILLI
+   pcall(Telemetry.saved,player,{kind="bountyBack"},before,after,{type="BountyBack",amount=n})
+   self:bountyNotice(e,{type="BountyBack",amount=n})
+  end
   if self.mock then
    -- Real players only: the unit tests' stand-in players keep the full dev account they were written for.
    self:devAccount(e,not (typeof(player)=="Instance" and workspace:GetAttribute("DevAccountLevel")))
@@ -158,6 +212,7 @@ function Runtime:load(player)
    if session then self.service:_advance(session) end
   end)
   profile.OnAfterSave:Connect(function(data)
+   if data.bountyPayout and e.profile==profile then e.nextBountyTry=nil;self:deliverBounty(e) end
    if self.cosmeticOwners and not self.mock then self.cosmeticOwners:observe(e,data) end
    e.lastSavedVersion=data.version;e.saveDelayed=false
    if e.closing and not profile:IsActive() and not ProfileStore.IsClosing then
@@ -187,6 +242,9 @@ function Runtime:load(player)
    elseif message.kind=="reward" then
     input=Schema.copyOperation(message.input)
     if type(input)~="table" or not rewardKinds[input.kind] or not Schema.id(input.id) or not input.id:match("^reward%w+:%d+$") or type(message.source)~="string" or input.rewardSource~=message.source then return end
+   elseif message.kind=="bounty" then
+    if not Schema.id(message.id) or not Schema.bountyAmount(message.amount) then return end
+    input={kind="bountyClaim",bountyId=message.id,amount=message.amount}
    else return end
    while self.entries[player]==e and not e.closing and profile:IsActive() do
     -- (a gift or a late reward waits for the real profile)
@@ -197,6 +255,7 @@ function Runtime:load(player)
   self:update(e)
   local nextStatus=0;local processed=0
   while self.entries[player]==e and not e.closing do
+   if e.profile.Data.bountyPayout then self:deliverBounty(e) end
    local op=e.queue[1]
    if op then
     processed+=1
@@ -247,6 +306,10 @@ function Runtime:process(e)
  if not success or (result.status~="ok" and result.status~="error") then return false end
  table.remove(e.queue,1);e.failures=0
  if result.status=="ok" and before and e.profile.Data~=before then pcall(Telemetry.saved,e.player,op,before,e.profile.Data,result.value) end
+ if result.status=="ok" and not result.replayed and
+  (op.kind=="bountyClaim" or op.kind=="bountySet" or op.kind=="bountyBack") then
+  self:bountyNotice(e,result.value)
+ end
  if result.status=="ok" and result.value.type=="GiftReceived" then
   e.giftInbox=e.giftInbox or {};table.insert(e.giftInbox,{from=result.value.from,key=result.value.key})
  end
@@ -292,7 +355,7 @@ function Runtime:process(e)
  end
  if result.status=="error" then warn("Profile operation refused for player "..e.player.UserId..": "..tostring(result.code)) end
  self:update(e)
- return true
+ return true,result
 end
 -- Studio test accounts (self.mock is only true in Studio; live saves never get these).
 -- everything (Alan, 2026-10-08; skins and trails 2026-11-18): every part, skin and trail owned at max level with plenty of Paper, so every build can be saved and
@@ -350,6 +413,7 @@ function Runtime:testAccount(player,kind)
  if not e or not e.loaded or e.leaving or e.closing or not self:flush(e) then return false end
  if kind=="off" then self:endTest(e)
  else
+  if e.profile.Data.bounty or e.profile.Data.bountyPayout then return false end
   if not e.real then
    local copy={Data=assert(Schema.copy(e.profile.Data)),IsActive=function()return true end,Save=function()return false end} -- nothing to save to
    local account="-"..e.account -- (still a number: missions are dealt from it)

@@ -2,6 +2,11 @@
   "schema_version": 1,
   "status": "initial tuning, not measured retention or demand",
   "initial_paper": 0,
+  "bounty": {
+    "min": 100, "max": 1000, "step": 100,
+    "bot_min": 100, "bot_max": 300,
+    "bot_from_seconds": 120, "bot_to_seconds": 300, "bot_folds": 2
+  },
   "initial_level": 1,
   "initial_total_xp": 0,
   "level_cap": 50,

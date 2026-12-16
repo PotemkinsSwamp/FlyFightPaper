@@ -4,6 +4,16 @@ return JSONTypes.map({
     ["away_seconds"] = 900,
     ["boost_bonus_affects_score"] = false,
     ["bot_reward_factor"] = 1.0,
+    ["bounty"] = JSONTypes.map({
+        ["bot_folds"] = 2,
+        ["bot_from_seconds"] = 120,
+        ["bot_max"] = 300,
+        ["bot_min"] = 100,
+        ["bot_to_seconds"] = 300,
+        ["max"] = 1000,
+        ["min"] = 100,
+        ["step"] = 100,
+    }),
     ["comeback"] = JSONTypes.map({
         ["_comment"] = "Come-back notes (Alan 2026-12-07, docs/plan/COMEBACK-REMINDERS-PLAN.md): the Creator Dashboard notification string's id (DailyGift: 'Your day {day} gift is waiting: {prize}. Join to open it!'). Empty = off.",
         ["message_id"] = "2e39c8be-5c9a-4b42-ae6c-ce37a224fbd4",

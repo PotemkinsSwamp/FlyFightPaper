@@ -412,6 +412,7 @@ function Service:death(p,cause)
  local last=info and info.history[#info.history]
  local far=not rammer and killer~=nil and last~=nil and last.attacker==killer and last.far==true
  local wanted=p.model and p.model:GetAttribute("Wanted")==true or nil -- (onDeath clears it)
+ local bounty
  if self.onDeath then
   local health=folder and folder.model:GetAttribute("Health")
   local maximum=folder and folder.model:GetAttribute("MaxHealth")
@@ -419,7 +420,7 @@ function Service:death(p,cause)
    worldCrash=cause=="fan" or cause=="collision" and how.kind=="crash" and how.part~=nil and not how.outOfLift,
    folderHealth=health and maximum and maximum>0 and health/maximum or nil,
    folderDamageCount=folder and (folder.damageCount or 0),victimDamageCount=p.damageCount or 0}
-  self.onDeath(p,cause,killer,assists,info and info.history or {},damage,total,finisher,far,facts)
+  bounty=self.onDeath(p,cause,killer,assists,info and info.history or {},damage,total,finisher,far,facts)
  end
  -- Only live match projectiles can finish a duel after their owner folds.
  if not (p.identity and killer and not p.practice and cause~="fresh" and how.kind~="left") then
@@ -427,7 +428,7 @@ function Service:death(p,cause)
  end
  if info then info.held={false,false};info.history={} end
  local victimLevel,victimPrestige=Ranks.pilot(p);local killerRecord=killer and self.flight.records[killer]
- self:emit({kind="death",victim=p.name,victimId=p.id,victimLevel=victimLevel,victimPrestige=victimPrestige,killer=killerRecord and killerRecord.name or nil,killerId=killer,killerLevel=killerRecord and killerRecord.level,killerPrestige=killerRecord and killerRecord.prestige,assists=assists[1] and assists or nil,cause=cause,wanted=wanted,how=p.deathHow,position=p.body.Position,practice=p.practice or p.foeOf and how.kind=="left" or nil})
+ self:emit({kind="death",victim=p.name,victimId=p.id,victimLevel=victimLevel,victimPrestige=victimPrestige,killer=killerRecord and killerRecord.name or nil,killerId=killer,killerLevel=killerRecord and killerRecord.level,killerPrestige=killerRecord and killerRecord.prestige,assists=assists[1] and assists or nil,cause=cause,wanted=wanted,bounty=bounty,how=p.deathHow,position=p.body.Position,practice=p.practice or p.foeOf and how.kind=="left" or nil})
 end
 -- Earliest plane on a shot's path this step, tested where each target was when the shooter saw it.
 function Service:planeHit(shot,delta,now)

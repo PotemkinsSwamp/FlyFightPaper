@@ -326,6 +326,54 @@ function Spec.run()
   assert(#entry.queue==0 and not processed and #profile.Data.giftIds==0 and player.attributes.GiftInbox=="[]")
   runtime.entries[player]=nil;runtime.service:detach(entry.account)
  end)
+ test("a claimed bounty is sent only after the setter's save says so, once, and again after a failed send or a stopped server",function()
+  local runtime,players=fixture();local setter=players[1];local entry=runtime.entries[setter]
+  local profile=runtime.service.sessions[entry.account].profile;entry.profile=profile
+  local start=profile.Data.paperMilli
+  local sent={}
+  runtime.store={MessageAsync=function(_,key,message)
+   assert(profile.LastSavedData.bountyPayout and profile.LastSavedData.bountyPayout.id==message.id,"sent before it was saved")
+   if runtime.store.fail then return false end
+   table.insert(sent,{key=key,message=message});return true
+  end}
+  local function deliver(times) for _=1,times do entry.nextBountyTry=nil;runtime:deliverBounty(entry) end end
+  profile.Data.paperMilli=500000
+  assert(runtime:bountyOp(setter,{kind="bountySet",bountyId="one",amount=300}));profile:Save()
+  assert(runtime:bountyOp(setter,{kind="bountyAward",bountyId="one",to=2}))
+  -- The server stops here: the save still holds the note, so the next visit gives it back and nothing was sent.
+  local catalog=Catalog.new(require(Root.Generated.Catalog))
+  local back=Service.new({catalog=catalog}):attach("1",Fake.new(profile.LastSavedData),{connected=true})
+  assert(back.bountyBack==300 and back.value.paperMilli==500000 and #sent==0)
+  profile.failSave=true;deliver(3);assert(#sent==0)
+  profile.failSave=false;deliver(1);assert(#sent==0 and profile.LastSavedData.bountyPayout)
+  -- Here it is owed and not yet sent: the next visit doesn't give it back, it still has the note to send.
+  local owed=Fake.new(profile.LastSavedData)
+  back=Service.new({catalog=catalog}):attach("1",owed,{connected=true})
+  assert(not back.bountyBack and back.value.paperMilli==200000 and owed.Data.bountyPayout.id=="one")
+  runtime.store.fail=true;deliver(2);assert(#sent==0 and profile.Data.bountyPayout)
+  assert(not runtime:bountyOp(setter,{kind="bountySet",bountyId="two",amount=100}) and profile.Data.paperMilli==200000)
+  runtime.store.fail=nil;deliver(3)
+  assert(#sent==1 and sent[1].key=="Player_2" and sent[1].message.kind=="bounty" and sent[1].message.amount==300)
+  assert(not profile.Data.bountyPayout and runtime:bountyOp(setter,{kind="bountySet",bountyId="two",amount=100}))
+  -- A setter already leaving still sends it; the note stays and its repeat is refused by the winner's save.
+  assert(runtime:bountyOp(setter,{kind="bountyAward",bountyId="two",to=2}));profile:Save()
+  entry.closing=true;deliver(1);assert(#sent==2 and profile.Data.bountyPayout)
+ end)
+ test("a bounty message pays the winner once and is acknowledged only after applying",function()
+  local runtime,player,profile=savingFixture();local entry=runtime.entries[player]
+  local before=profile.Data.paperMilli;local processed=0
+  local function done()processed+=1 end
+  for _,bad in ipairs({{},{id="x"},{id="x",amount=50},{id="x",amount=100000},{id={},amount=100},{id="",amount=100}}) do
+   bad.kind="bounty";profile.handler(bad,done)
+  end
+  assert(#entry.queue==0)
+  local message={kind="bounty",id="stake",amount=300}
+  profile.handler(message,done);assert(processed==0 and profile.Data.paperMilli==before)
+  assert(runtime:flush(entry));waitFor(function()return processed==1 end)
+  profile.handler(message,done);assert(runtime:flush(entry));waitFor(function()return processed==2 end)
+  assert(profile.Data.paperMilli==before+300000 and #profile.Data.bountyPaid==1)
+  runtime.entries[player]=nil;runtime.service:detach(entry.account)
+ end)
  -- The owner's test account (Runtime:testAccount). savingFixture's fake save stands in for the live one.
  local function liveAccount()
   local runtime,player,profile,store=savingFixture();local entry=runtime.entries[player]

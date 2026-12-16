@@ -3,8 +3,144 @@ local Runtime=require(Server.RoundRuntime)
 local MatchSpec=require(script.Parent["Match.spec"])
 local Suite=require(script.Parent.Parent.fixtures.Suite)
 local Spec={}
+local function bountyMatch(mode)
+ local Root=game.ReplicatedStorage.FlyFightPaper
+ local Schema=require(Root.Shared.ProfileSchema)
+ local catalog=require(Root.Shared.Catalog).new(require(Root.Generated.Catalog))
+ local f=MatchSpec.fixture(mode)
+ local profiles=setmetatable({entries={},mock=true,service=require(Server.ProfileService).new({catalog=catalog,mock=true})},require(Server.ProfileRuntime))
+ local runtime=setmetatable({engine=f.m,profiles=profiles,flight={byId={},pilots={}},events={},sequence=0},Runtime)
+ runtime.combat={emit=function(_,event)table.insert(runtime.events,event)end,enemy=function(_,a,b)return a~=b and (not a.team or a.team~=b.team)end}
+ function runtime:earnings() end -- isolate bounty Paper from the ordinary score
+ local function attrs()
+  local a={}
+  return {GetAttribute=function(_,k)return a[k] end,SetAttribute=function(_,k,v)a[k]=v end}
+ end
+ for i=1,5 do
+  local key=tostring(i)
+  local identity=f:join(key,i>=4,nil,key)
+  local p={id=key,kind=i>=4 and "bot" or "human",identity=identity,model=attrs(),body={Position=Vector3.new(i*10,0,0)}}
+  p.model:SetAttribute("State","FLYING")
+  p.team=f.m.round.participants[key].teamId
+  if i<4 then
+   local who=attrs();who.UserId=i;who:SetAttribute("BountyOk",true)
+   local data=Schema.defaults(catalog);data.paperMilli=500000;data.boosts.permanentPaper=true;data.tallyMarks=8
+   local profile=require(script.Parent.Parent.fixtures.FakeProfiles).new(data)
+   assert(profiles.service:attach(key,profile,{connected=true}).status=="ok")
+   profiles.entries[who]={account=key,player=who,profile=profile,queue={},callbacks={},seen={},loaded=true,lastSavedVersion=0}
+   p.player=who
+  end
+  runtime.flight.byId[key]=p
+  runtime.flight.pilots[p.player or key]=p
+ end
+ local function fold(folder,reason)
+  local p=runtime.flight.byId["4"]
+  local claim=runtime:combatEvent("lifeEnded",p,{killer=folder and f:identity(folder),reason=reason,assists={}},f.clock:now())
+  f:newLife(p.id);p.identity=f:identity(p.id)
+  return claim
+ end
+ return runtime,f,runtime.flight.byId,fold
+end
 function Spec.run()
  local result,test=Suite.new()
+ test("every bounty refusal leaves the wallet and the existing mark alone",function()
+  local rt,f,p=bountyMatch("TDM")
+  local setter=p["1"].player;local data=function()return rt.profiles.entries[setter].profile.Data end
+  local function refused(target,amount,extra)
+   local before=data();local ok,why=rt:setPlayerBounty(setter,extra or {target=target,amount=amount})
+   assert(not ok and type(why)=="string" and #why>0)
+   assert(data().paperMilli==before.paperMilli and (data().bounty and data().bounty.id)==(before.bounty and before.bounty.id))
+  end
+  local ally,enemy
+  for key,pilot in pairs(p) do if key~="1" then if pilot.team==p["1"].team then ally=key else enemy=key end end end
+  refused("1",100);refused(ally,100);refused("missing",100);refused({},100);refused(string.rep("x",1024),100)
+  for _,v in {false,"100",0,99,100.5,150,1100,math.huge,0/0} do refused(enemy,v) end
+  refused(nil,nil,"bad");refused(nil,nil,{target=enemy,amount=100,by="4"})
+  setter:SetAttribute("BountyOk",false);refused(enemy,100);setter:SetAttribute("BountyOk",true)
+  refused(enemy,600)
+  local row=f.m.round.participants["1"]
+  row.present=false;refused(enemy,100);row.present=true
+  f.m.round.bounties[enemy]={amount=100};refused(enemy,100);f.m.round.bounties[enemy]=nil
+  assert(rt:setPlayerBounty(setter,{target=enemy,amount=200}))
+  assert(setter:GetAttribute("BountySet") and p[enemy].model:GetAttribute("Bounty")==200)
+  local news=rt.events[1];assert(news.kind=="bounty" and news.byId=="1" and news.targetId==enemy and news.amount==200
+   and news.by==row.displayName and news.target==f.m.round.participants[enemy].displayName)
+  rt:returnBounties(enemy);refused(enemy,100)
+  f.m.phase="READY";refused(enemy,100)
+  assert(data().paperMilli==500000)
+ end)
+ test("a whole match conserves player Paper and only a claimed bot bounty adds Paper",function()
+  local rt,f,p,fold=bountyMatch()
+  local setter,winner,denied=p["1"].player,p["2"].player,p["3"].player
+  local function wallet(who)return rt.profiles.entries[who].profile end
+  local function total()return wallet(setter).Data.paperMilli+wallet(winner).Data.paperMilli+wallet(denied).Data.paperMilli end
+  assert(rt:setPlayerBounty(setter,{target="4",amount=500}))
+  local id=wallet(setter).Data.bounty.id
+  assert(total()+500000==1500000 and wallet(setter):Save())
+  denied:SetAttribute("BountyOk",false)
+  for _,who in {"5","1","3",false} do
+   assert(fold(who,"collision")==nil)
+   assert(f.m.round.bounties["4"].id==id and p["4"].model:GetAttribute("Bounty")==500)
+   assert(wallet(setter).Data.bounty.id==id and total()==1000000)
+  end
+  assert(fold("2","collision")==500)
+  assert(p["4"].model:GetAttribute("Bounty")==nil and not wallet(setter).Data.bounty)
+  rt:returnBounties("1");rt:returnBounties("4")
+  assert(fold("2","weapon")==nil)
+  local entry=rt.profiles.entries[setter]
+  local box={} -- what waits in the winner's save
+  rt.profiles.store={MessageAsync=function(_,key,message)assert(key=="Player_2");table.insert(box,message);return true end}
+  for i=1,3 do entry.nextBountyTry=nil;rt.profiles:deliverBounty(entry) end
+  assert(#box==1 and box[1].id==id and box[1].amount==500 and not wallet(setter).Data.bountyPayout)
+  for i=1,2 do rt.profiles:bountyOp(winner,{kind="bountyClaim",bountyId=box[1].id,amount=box[1].amount}) end
+  assert(total()==1500000 and wallet(winner).Data.paperMilli==1000000)
+  f.m.round.participants["5"].foldsByEnemy["4"]=3
+  f:advance(f.m.round.botBountyAt-f.clock:now());rt:botBounty()
+  local bot=f.m.round.bounties["4"];assert(bot and bot.by=="5")
+  local amount=bot.amount;assert(fold("2","weapon")==amount)
+  assert(rt:setPlayerBounty(winner,{target="5",amount=100}))
+  f:timer();rt:returnBounties();rt:returnBounties()
+  assert(total()==1500000+amount*1000 and not wallet(winner).Data.bounty)
+ end)
+ test("round end, target exit, setter exit and profile release each refund at most once",function()
+  for _,reason in {"end","target","setter","release"} do
+   local rt,f,p=bountyMatch()
+   local who=p["1"].player;local entry=rt.profiles.entries[who]
+   assert(rt:setPlayerBounty(who,{target="4",amount=300}))
+   if reason=="end" then f:timer();rt:returnBounties()
+   elseif reason=="release" then
+    rt.profiles.onBountyLeave=function(player)rt:returnBounties(tostring(player.UserId))end
+    rt.profiles:release(who)
+   else rt:returnBounties(reason=="target" and "4" or "1") end
+   assert(not entry.profile.Data.bounty and entry.profile.Data.paperMilli==500000)
+   rt:returnBounties("1");rt:returnBounties()
+   assert(not f.m.round.bounties["4"] and not rt:claimBounty("4","2"))
+   assert(entry.profile.Data.paperMilli==500000)
+  end
+ end)
+ test("bots try once at the chosen time, at two folds, using the most folded bot and allowed amounts",function()
+  for _,count in {1,2,4} do
+   local rt,f=bountyMatch();local r=f.m.round
+   assert(r.botBountyAt>=120 and r.botBountyAt<=300)
+   r.participants["4"].foldsByEnemy["1"]=count
+   r.participants["5"].foldsByEnemy["1"]=1
+   rt:botBounty();assert(not next(r.bounties))
+   f:advance(r.botBountyAt);rt:botBounty()
+   if count<2 then assert(not next(r.bounties)) else
+    local mark=r.bounties["1"];assert(mark.by=="4" and table.find({100,200,300},mark.amount))
+   end
+   rt:returnBounties();r.participants["4"].foldsByEnemy["1"]=10
+   rt:botBounty();assert(not next(r.bounties))
+  end
+ end)
+ test("Studio bot marks use the nearest enemy or the presser without spending the natural bot turn",function()
+  local rt,f,p=bountyMatch()
+  rt:devMark(p["1"].player,"bounty")
+  rt:devMark(p["1"].player,"bountyMe")
+  local marks=f.m.round.bounties
+  assert(marks["4"].by=="5" and marks["4"].amount==300)
+  assert(marks["1"].amount==300 and p[marks["1"].by].kind=="bot" and f.m.round.botBountyAt)
+ end)
  test("wanted Paper settles once at 1x with boosts, friends and tally, including an offline leaver",function()
   local rules=require(game.ReplicatedStorage.FlyFightPaper.Shared.EconomyRules)
   for _,offline in {false,true} do

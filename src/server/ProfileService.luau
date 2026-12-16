@@ -80,6 +80,14 @@ function Service:attach(account,profile,availability)
  if not profile:IsActive() then return outcome("error","session_lost") end
  local data,why=Schema.migrate(profile.Data,self.catalog)
  if not data then return outcome("error",why) end
+ local returned
+ if data.bounty then
+  returned=data.bounty.amount
+  local refund=returned*Economy.MILLI
+  if data.paperMilli>Economy.MAX_SAFE_INTEGER-refund then return outcome("error","overflow") end
+  data.paperMilli+=refund
+  data.bounty=nil
+ end
  if data.starterPack.offeredAt==0 then
   local now=self.unix()
   if not Schema.integer(now) or now==0 then return outcome("error","invalid_time") end
@@ -110,7 +118,9 @@ function Service:attach(account,profile,availability)
  self.sessions[account]={profile=profile,token=token,sequence=0,connected=connected,mapLoaded=mapLoaded,
   clock=BoostClock.new(data.boosts,self.mono(),connected and mapLoaded,{historyLimit=Config.boost_history_limit}),results={},resultOrder={},away=away}
  profile.Data=data
- return self:view(account)
+ local result=self:view(account)
+ result.bountyBack=returned
+ return result
 end
 -- Rewards a day or week change paid for missions nobody claimed, once each, for the player's notice.
 function Service:_keep(s,seed)
@@ -143,6 +153,10 @@ function Service:chestPaperAllowed(account,player)
    local ok,policy=pcall(self.policyInfo,player)
    if self:_session(account)~=s then return end
    s.checkingPolicy=false
+   if s.bountyOk==nil then
+    s.bountyOk=if ok then type(policy)=="table" and policy.IsPaidItemTradingAllowed==true else self.mock
+    if player.SetAttribute then player:SetAttribute("BountyOk",s.bountyOk) end
+   end
    if ok and type(policy)=="table" and type(policy.ArePaidRandomItemsRestricted)=="boolean" then
     s.chestPaperAllowed=not policy.ArePaidRandomItemsRestricted
    else
@@ -418,7 +432,46 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 	if boostState then p.boosts=assert(Schema.copy(boostState)) end
 	local v=Schema.economicView(p)
 	local applied,err,result
-	if op.kind=="giftSent" then result={type="GiftSent"}
+	if op.kind=="bountySet" then
+		if not Schema.id(op.bountyId) or not Schema.bountyAmount(op.amount) then return nil,"invalid_bounty" end
+		if p.bounty or p.bountyPayout then return nil,"bounty_pending" end
+		local cost=op.amount*Economy.MILLI
+		if p.paperMilli<cost then return nil,"insufficient_paper" end
+		p.paperMilli-=cost
+		p.bounty={id=op.bountyId,amount=op.amount}
+		result={type="BountySet",amount=op.amount}
+	elseif op.kind=="bountyBack" or op.kind=="bountyAward" then
+		local note=p.bounty
+		if not note or note.id~=op.bountyId then return nil,"bounty_closed" end
+		if op.kind=="bountyBack" then
+			local balance=safeAdd(p.paperMilli,note.amount*Economy.MILLI)
+			if not balance then return nil,"overflow" end
+			p.paperMilli=balance
+			result={type="BountyBack",amount=note.amount}
+		else
+			if type(op.to)~="number" or not Schema.integer(math.abs(op.to)) then return nil,"invalid_recipient" end
+			p.bountyPayout={id=note.id,amount=note.amount,to=op.to}
+			result={type="BountyAward"}
+		end
+		p.bounty=nil
+	elseif op.kind=="bountySent" then
+		if not p.bountyPayout or p.bountyPayout.id~=op.bountyId then return nil,"bounty_closed" end
+		p.bountyPayout=nil
+		result={type="BountySent"}
+	elseif op.kind=="bountyClaim" then
+		if not Schema.bountyAmount(op.amount) then return nil,"invalid_bounty" end
+		if op.bountyId~=nil then -- a player's bounty, which can arrive twice (a bot's is paid on the spot, with no id)
+			if not Schema.id(op.bountyId) then return nil,"invalid_bounty" end
+			p.bountyPaid=p.bountyPaid or {}
+			if table.find(p.bountyPaid,op.bountyId) then return {type="AlreadyPaid"} end
+			table.insert(p.bountyPaid,op.bountyId)
+			if #p.bountyPaid>Schema.MAX_BOUNTIES_PAID then table.remove(p.bountyPaid,1) end
+		end
+		local balance=safeAdd(p.paperMilli,op.amount*Economy.MILLI)
+		if not balance then return nil,"overflow" end
+		p.paperMilli=balance
+		result={type="BountyClaimed",amount=op.amount}
+	elseif op.kind=="giftSent" then result={type="GiftSent"}
 	elseif op.kind=="giftReceived" then
 		if table.find(p.giftIds,op.giftId) then return {type="GiftAlreadyReceived"} end
 		local grant=Commerce.giftGrant(op.key);grant.id=op.id
@@ -725,7 +778,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 	if not result then return nil,"unsupported_operation" end
 	return assert(Schema.copy(result))
 end
-local allowed={tally=true,seen=true,paidChest=true,receipt=true,streakSave=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
+local allowed={bountySet=true,bountyBack=true,bountyAward=true,bountyClaim=true,bountySent=true,tally=true,seen=true,paidChest=true,receipt=true,streakSave=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
  qualification=true,purchasedPaper=true,boostIntent=true,statistics=true,missionClaim=true,missionSwap=true,devFinishMissions=true,devCapsule=true,refoldIntent=true,lookPurchase=true,lookWear=true,lookUnlock=true,openChest=true,
  emotePurchase=true,emoteWear=true,emoteUnlock=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true,
  refoldDeliver=true,refoldCancel=true,refoldRetire=true,refoldRefund=true,refoldApplied=true}

@@ -113,6 +113,17 @@ After a new grant, session memory appends `{from=fromName,key=baseKey}` to the r
 `giftSeen` removes the first nonnegative whole count, capped at the inbox length. The inbox is never saved;
 the reward is already granted even if its moment is never seen.
 
+## Bounty Paper
+The rules are in the [plan](../plan/PLAYER-INTERACTION-PLAN.md), part B.3. Built 2026-12-16 (rule tests only, not yet seen in Play). Each step is one change to one save,
+so a server that stops at any point neither loses nor doubles the Paper:
+1. **Set:** the Paper leaves the wallet and `bounty` { id, amount } notes it in the same change. A note still there at the next join is given back.
+2. **Given back** (round over, target or setter gone): the Paper returns and the note goes.
+3. **Claimed:** the note becomes `bountyPayout` { id, amount, to }. From here it can't be given back.
+4. **Paid:** once the setter's own save says so, the winner gets a message in their save, as a gift does, wherever they are by then (a second or two). Then the
+   setter's note goes. `bountyPaid` keeps the winner's newest 50 ids, so a message that arrives twice pays once.
+
+A bot's bounty has no setter's save: it is paid on the spot. After publishing, restart the servers: an old server refuses a save with the new fields.
+
 ## Code
 | File | What it does |
 |---|---|

@@ -157,7 +157,7 @@ Everything before the beta (Alan 2026-12-16). Claude's building order:
    **Written 2026-12-16, compiled, never run:** Studio was taken. The one new picture, the
    [target mark](../../.planning/interactions/bounty/target-512.png), is uploaded (his go, 2026-12-16; `Assets.ingame.bountyTarget`). The name card shows the
    mini profile at once instead of behind a "See profile" button.
-5. **Bounties' Paper** (saving) and challenges, each with bots. What the screens expect from the server's challenge side is below.
+5. **Bounties' Paper** ([how it is saved](../systems/saving.md#bounty-paper)). **Built 2026-12-16, rule tests pass, not yet played.** Then challenges, with bots. What the screens expect from the server's challenge side is below.
 6. **Still to write:** the audience's clap and paper, notes and doodles, mute on the name card (with voice).
 7. Full profiles stay in Update 1.
 

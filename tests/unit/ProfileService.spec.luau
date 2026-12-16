@@ -52,6 +52,67 @@ local function matchSummary(at)
 end
 function Spec.run()
  local result,test=Suite.new()
+ test("bounty escrow is one atomic debit and refunds only a matching open note",function()
+  local service,profile=fixture()
+  local start=profile.Data.paperMilli
+  local function apply(input) return service:apply("user",assert(service:prepare("user",input))) end
+  for _,amount in {0,-100,99,150,100.5,1100,math.huge,"100"} do
+   local op=service:prepare("user",{kind="bountySet",bountyId="a",amount=amount}) -- (no operation at all for an endless number)
+   assert(not op or service:apply("user",op).status=="error")
+   assert(profile.Data.paperMilli==start and profile.Data.bounty==nil)
+  end
+  local op=service:prepare("user",{kind="bountySet",bountyId="a",amount=1000})
+  assert(service:apply("user",op).value.type=="BountySet" and service:apply("user",op).replayed)
+  assert(profile.Data.paperMilli==start-1000000 and profile.Data.bounty.id=="a" and profile.Data.bounty.amount==1000)
+  assert(apply({kind="bountySet",bountyId="b",amount=100}).code=="bounty_pending")
+  assert(apply({kind="bountyBack",bountyId="b"}).status=="error")
+  local refund=service:prepare("user",{kind="bountyBack",bountyId="a"})
+  assert(service:apply("user",refund).value.amount==1000 and service:apply("user",refund).replayed)
+  assert(apply({kind="bountyBack",bountyId="a"}).status=="error")
+  assert(profile.Data.paperMilli==start and profile.Data.bounty==nil)
+ end)
+ test("a bounty that arrives twice pays once, however many others came since, and the list of ids stays short",function()
+  local service,profile=fixture()
+  local start=profile.Data.paperMilli
+  local function claim(id) return service:apply("user",assert(service:prepare("user",{kind="bountyClaim",bountyId=id,amount=100}))).value.type end
+  for i=1,Schema.MAX_BOUNTIES_PAID do assert(claim("b"..i)=="BountyClaimed") end
+  assert(claim("b1")=="AlreadyPaid" and claim("b50")=="AlreadyPaid")
+  for i=51,60 do assert(claim("b"..i)=="BountyClaimed") end
+  assert(claim("b20")=="AlreadyPaid" and #profile.Data.bountyPaid==Schema.MAX_BOUNTIES_PAID)
+  assert(profile.Data.paperMilli==start+60*100000)
+ end)
+ test("restart before or after saving a refund preserves exactly the original Paper",function()
+  local service,profile,catalog=fixture()
+  local start=profile.Data.paperMilli
+  assert(service:apply("user",service:prepare("user",{kind="bountySet",bountyId="stake",amount=300})).status=="ok")
+  assert(profile:Save())
+  local disk=profile.LastSavedData
+  for i=1,3 do
+   local loaded=Fake.new(disk);local nextService=Service.new({catalog=catalog})
+   local attached=nextService:attach("user",loaded,{connected=true})
+   assert(attached.status=="ok" and attached.value.paperMilli==start and not attached.value.bounty)
+   assert(attached.bountyBack==(i<=2 and 300 or nil))
+   if i==2 then loaded:Save();disk=loaded.LastSavedData end
+  end
+ end)
+ test("the first join policy response alone decides bounty eligibility",function()
+  for _,case in {{true,true},{false,false},{"missing",false},{"failed",false},{"studioFailed",true},{"invalid",false}} do
+   local service=fixture(case[1]=="studioFailed")
+   local calls,value=0,nil
+   local player={SetAttribute=function(_,k,v)assert(k=="BountyOk");value=v end}
+   service.policyInfo=function()
+    calls+=1
+    if case[1]=="failed" or case[1]=="studioFailed" then error("no policy response") end
+    return {ArePaidRandomItemsRestricted=false,IsPaidItemTradingAllowed=case[1]=="missing" and nil or case[1]}
+   end
+   service:chestPaperAllowed("user",player)
+   assert(value==case[2] and calls==1)
+   service.mono=function()return 999 end
+   service.policyInfo=function()return {ArePaidRandomItemsRestricted=false,IsPaidItemTradingAllowed=true} end
+   service:chestPaperAllowed("user",player)
+   assert(value==case[2])
+  end
+ end)
  test("earned chest source spends stock once, including retries and rejoining",function()
   local service,profile=fixture()
   local function apply(input)
