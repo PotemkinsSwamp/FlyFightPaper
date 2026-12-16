@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [First Fold menus and flight progress](handoff-2026-12-15-update-one-lane-refresh.md) in the existing local ThreeMaps trial.
+
 ★ START HERE for the [pilot journal](handoff-2026-12-15-update-one-lane-journal.md). Isolated Update 1 work only.
 
 Previous [whole mini profile themes](handoff-2026-12-15-update-one-lane-whole-profile.md).
