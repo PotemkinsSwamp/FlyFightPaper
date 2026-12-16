@@ -582,7 +582,7 @@ function FoldCam.start(getPlane)
 			end
 			-- Getting back at them: a bounty or a challenge, from here (PilotCard).
 			local who = { id = shot.folder.Name, name = shot.who[1], level = shot.who[2], prestige = shot.who[3] }
-			for _, each in { { "Bounty", "yellow", 0, PilotCard.canBounty, PilotCard.bounty, "BountySet" }, { "Challenge", "green", BOX_W - 168, PilotCard.canChallenge, PilotCard.challenge, "ChallengeId" } } do
+			for _, each in { { "Bounty", "yellow", 0, PilotCard.canBounty, PilotCard.bounty, "BountySet" }, { "Challenge", "green", BOX_W - 168, PilotCard.canChallenge, PilotCard.challenge, "ChallengeOk" } } do
 				if mine and each[4](who.id) then
 					local button = PaperUI.button(box, each[1], Assets.mainmenu.strip[each[2]], each[1], each[3], AGAIN + 24, 168, 44, 0, function() each[5](who) end, 34)
 					table.insert(made, watched(button))

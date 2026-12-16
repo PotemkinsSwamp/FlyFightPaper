@@ -80,6 +80,11 @@ local function slam(name, width, kind, tab, at)
 	end
 	return board
 end
+-- A board stays this long, but goes when the vote opens: it would lie on the vote cards.
+local function hold(seconds)
+	local start = os.clock()
+	while os.clock() - start < seconds and not Root:GetAttribute("VoteOpen") do task.wait(0.1) end
+end
 -- A piece on a board pops in from twice its size.
 local function popIn(piece, from)
 	local grow = Instance.new("UIScale")
@@ -135,7 +140,7 @@ local function back(event)
 	Audio.play("plate")
 	board.say("Words", "Your bounty came back!", 20, 26, 500, 54, 44)
 	board.say("Paper", "+" .. PaperUI.commas(event.amount) .. " Paper", 20, 76, 500, 62, 54, GOLD)
-	task.wait(HOLD)
+	hold(HOLD)
 	board.leave()
 end
 
@@ -155,7 +160,7 @@ local function choose(board, seconds, options, keys)
 		for n, option in options do if input.KeyCode == Enum.KeyCode[option.key] then pick(n) end end
 	end)
 	local start = os.clock()
-	while not answer and os.clock() - start < seconds and player:GetAttribute("InMatch") do task.wait() end
+	while not answer and os.clock() - start < seconds and player:GetAttribute("InMatch") and not Root:GetAttribute("VoteOpen") do task.wait() end
 	if heard then heard:Disconnect() end
 	return answer
 end
@@ -177,9 +182,9 @@ local function on(event)
 	task.wait(2.4)
 	board.leave()
 end
--- How it ended, left of the report card; the winner's two buttons.
+-- How it ended, between the plane's photo and the report card; the winner's two buttons.
 local function ended(event)
-	local board = slam("Challenge", 820, "challenge", "CHALLENGE", 0.33)
+	local board = slam("Challenge", 820, "challenge", "CHALLENGE", 0.41)
 	Audio.play("chestKnock")
 	local score = string.format("%d - %d", event.me, event.them)
 	local words = event.won == nil and { "You and ", { text = event.name, colour = GREEN }, " tied " .. score }
@@ -189,7 +194,7 @@ local function ended(event)
 	if event.won then
 		local answer = choose(board, 12, { { name = "Gloat", text = "GLOAT", strip = "red" }, { name = "GoodGame", text = "GOOD GAME", strip = "blue" } })
 		if answer then action("challengeDone", answer == 1 and "gloat" or "goodgame") end
-	else task.wait(4) end
+	else hold(4) end
 	board.leave()
 end
 
@@ -201,7 +206,7 @@ local function said(event)
 		if model:IsA("Model") and model:GetAttribute("SeatedAvatar") and model:GetAttribute("PilotId") == event.from then desk = model break end
 	end
 	local gloat = event.said == "gloat"
-	local board = slam("Said", 820, "challenge", gloat and "GLOAT" or "GOOD GAME", 0.33)
+	local board = slam("Said", 820, "challenge", gloat and "GLOAT" or "GOOD GAME", 0.41)
 	NameLine.draw(board.say("Who", "", 300, 60, 480, 110, 54), { { text = event.name, colour = GREEN }, gloat and " is gloating!" or ": good game!" }, 470)
 	local view = Instance.new("ViewportFrame")
 	view.Name, view.BackgroundTransparency, view.Position, view.Size = "Picture", 1, UDim2.fromOffset(40, -70), UDim2.fromOffset(260, 330)
@@ -243,7 +248,7 @@ local function said(event)
 			task.delay(1.6, function() if copy.Parent then play(LAUGH, true) end end)
 		else play(Clips.GoodGameWave, true) end
 	else view:Destroy() end
-	task.wait(4.5)
+	hold(4.5)
 	board.leave()
 end
 

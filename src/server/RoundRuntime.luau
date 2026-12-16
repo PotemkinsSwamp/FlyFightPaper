@@ -11,6 +11,7 @@ local MatchRules=require(game.ReplicatedStorage.FlyFightPaper.Shared.MatchRules)
 local Config=require(Root.Generated.Gameplay)
 local Economy=require(Root.Generated.Economy)
 local EconomyRules=require(Root.Shared.EconomyRules)
+local CHALLENGE=Config.rounds.challenge
 local ServerConfig=require(Root.Generated.Server)
 local ServiceRules=require(Root.Shared.ServiceRules)
 local RewardQueue=require(script.Parent.RewardQueue)
@@ -82,6 +83,14 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   elseif action=="bounty" then
    local ok,why=self:setPlayerBounty(player,value)
    if not ok then Root.CombatEvents:FireClient(player,{{kind="bountyNo",text=why}}) end
+  elseif action=="challenge" or action=="challengeAnswer" or action=="challengeDone" then
+   local key=flight.pilots[player] and flight.pilots[player].id
+   if not key then return end
+   local ok,why
+   if action=="challenge" then ok,why=self:challenge(key,value)
+   elseif action=="challengeAnswer" then ok,why=self:answerChallenge(key,value==true)
+   else ok=true;self:sayChallenge(key,value) end
+   if not ok then self:tell(key,{kind="challengeNo",text=why}) end
   elseif action=="doubleMatch" then self:doubleMatch(player)
   elseif action=="devPilotLevel" and Run:IsStudio() and player:GetAttribute("Dev")==true then
    -- Studio: play at bot level 1, 2.5 or 4, then the saved one again (pilotRating). The bots are dealt again at once.
@@ -245,7 +254,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  self.hangar.reward=function(...) self:reward(...) end
  self.hangar.firstMinutes=function(...) self:firstMinutes(...) end -- (an earned chest opened: step 8) -- (an opened invite chest thanks the inviter: HangarService)
  flight.onRemoved=function(p,cause)
-  self:returnBounties(p.id)
+  self:returnBounties(p.id);self:endChallenges(p.id)
   if self.engine.phase=="ACTIVE" then
    -- Left a match before its end (telemetry): minutes in, and to the menu or out of the game.
    local r=self.engine.round
@@ -408,6 +417,7 @@ function Runtime:bind(p)
  p.model:SetAttribute("Wanted",self.engine:wanted(p.id))
  local bounty=self.engine.round.bounties[p.id]
  p.model:SetAttribute("Bounty",bounty and bounty.amount)
+ self:challengeAttributes(p.id)
  if p.player and self.engine.round.participants[p.id].bountySet then p.player:SetAttribute("BountySet",true) end
  self.engine:setRating(p.id,p.kind=="bot" and Rating.tierRating(p.tier) or prior and self:pilotRating(p.player,prior))
  p.model:SetAttribute("Team",p.team or "")
@@ -512,7 +522,145 @@ function Runtime:botBounty()
  end
  if by then self:placeBounty(by,target,math.random(b.bot_min/b.step,b.bot_max/b.step)*b.step) end
 end
+-- Challenges (Alan 2026-12-16, docs/plan/PLAYER-INTERACTION-PLAN.md piece 6): two enemies count who folds whom more, from
+-- the yes until the round ends. self.challenges holds the same { a = who asked, b = who was asked, until_ = last moment to
+-- answer, on = accepted, baseA, baseB = their folds on each other when it started } under both pilots' keys: one each at a time.
+function Runtime:tell(key,event)
+ local pilot=self.flight.byId[key]
+ if pilot and pilot.player then Root.CombatEvents:FireClient(pilot.player,{event}) end
+end
+function Runtime:countChallenge(key,step,other)
+ local pilot=self.flight.byId[key]
+ if pilot and pilot.player then pcall(Telemetry.event,pilot.player,"Challenge",1,"Step - "..step,"With - "..(other.controllerType=="bot" and "bot" or "player")) end
+end
+function Runtime:challengeFolds(c) -- a's folds on b, and b's on a, since it started
+ local rows=self.engine.round.participants
+ return (rows[c.b].foldsByEnemy[c.a] or 0)-c.baseA,(rows[c.a].foldsByEnemy[c.b] or 0)-c.baseB
+end
+function Runtime:challengeAttributes(key)
+ if not self.challenges then return end -- (no round yet)
+ local pilot=self.flight.byId[key];local player=pilot and pilot.player
+ if not player then return end
+ local r=self.engine.phase=="ACTIVE" and self.engine.round
+ local row=r and r.participants[key];local c=row and self.challenges[key]
+ local id,me,them
+ if c and c.on then
+  local a,b=self:challengeFolds(c)
+  if key==c.a then id,me,them=r.participants[c.b].actorId,a,b else id,me,them=r.participants[c.a].actorId,b,a end
+ end
+ player:SetAttribute("ChallengeOk",row and row.present and not c and true or nil)
+ player:SetAttribute("ChallengeId",id);player:SetAttribute("ChallengeMe",me);player:SetAttribute("ChallengeThem",them)
+end
+function Runtime:dropChallenge(c)
+ self.challenges[c.a],self.challenges[c.b]=nil,nil
+ self:challengeAttributes(c.a);self:challengeAttributes(c.b)
+end
+function Runtime:challenge(key,target)
+ local r=self.engine.round;local by=r and r.participants[key]
+ if not by or self.engine:tick()~="ACTIVE" or not by.present then return false,"Join a running round first." end
+ local on=Schema.id(target) and r.participants[target]
+ if not on or not on.present or not on.connected then return false,"That pilot has left." end
+ if by==on or by.teamId and by.teamId==on.teamId then return false,"Pick an enemy pilot." end
+ if self.challenges[key] then return false,"One challenge at a time." end
+ if self.challenges[target] then return false,on.displayName.." is busy with another one." end
+ if self.asked[key..">"..target] then return false,"You already asked them this round." end -- (a no is a no: nobody is asked over and over)
+ self.asked[key..">"..target]=true
+ local c={a=key,b=target,until_=self.engine.now+CHALLENGE.answer_seconds}
+ if on.controllerType=="bot" then c.yesAt=self.engine.now+math.random(1,3) end
+ self.challenges[key],self.challenges[target]=c,c
+ self:challengeAttributes(key);self:challengeAttributes(target)
+ self:tell(target,{kind="challengeAsk",name=by.displayName})
+ self:countChallenge(key,"sent",on);self:countChallenge(target,"asked",by)
+ return true
+end
+function Runtime:answerChallenge(key,yes)
+ local c=self.challenges and self.challenges[key]
+ if not c or c.on or c.b~=key or self.engine.phase~="ACTIVE" then return not yes,"That challenge is gone." end
+ local rows=self.engine.round.participants;local a,b=rows[c.a],rows[c.b]
+ if not yes then
+  self:dropChallenge(c)
+  self:tell(c.a,{kind="challengeNo",text=b.displayName.." said no."})
+  self:countChallenge(c.b,"declined",a)
+  return true
+ end
+ c.on=true;c.baseA,c.baseB=b.foldsByEnemy[c.a] or 0,a.foldsByEnemy[c.b] or 0
+ for _,each in {{c.a,b},{c.b,a}} do
+  self:challengeAttributes(each[1]);self:tell(each[1],{kind="challengeOn",name=each[2].displayName})
+  self:countChallenge(each[1],"started",each[2])
+ end
+ return true
+end
+-- leaving: that pilot goes, so theirs is off; nil: the round is over, and each one gets its result.
+function Runtime:endChallenges(leaving)
+ local r=self.engine.round
+ for key,c in pairs(table.clone(self.challenges or {})) do
+  if key~=c.a or leaving and c.a~=leaving and c.b~=leaving then continue end
+  local a,b=r.participants[c.a],r.participants[c.b]
+  if leaving then
+   local gone,stays=a,c.b;if c.b==leaving then gone,stays=b,c.a end
+   self:dropChallenge(c)
+   self:tell(stays,{kind="challengeNo",text=gone.displayName.." left. The challenge is off."})
+  elseif c.on then
+   local mine,theirs=self:challengeFolds(c)
+   self:dropChallenge(c)
+   for _,each in {{c.a,b,mine,theirs},{c.b,a,theirs,mine}} do
+    local won;if mine~=theirs then won=each[3]>each[4] end
+    self:tell(each[1],{kind="challengeEnd",won=won,me=each[3],them=each[4],name=each[2].displayName})
+    self:countChallenge(each[1],won and "won" or won==false and "lost" or "tied",each[2])
+   end
+   if mine~=theirs then
+    local winner,loser=a,c.b;if theirs>mine then winner,loser=b,c.a end
+    local win={loser=loser,name=winner.displayName,id=winner.actorId}
+    self.challengeWins[winner.key]=win
+    if winner.controllerType=="bot" then
+     task.delay(math.random(2,5),function()
+      if self.challengeWins[winner.key]==win then self:sayChallenge(winner.key,math.random()<0.5 and "gloat" or "goodgame") end
+     end)
+    end
+   end
+  else self:dropChallenge(c) end
+ end
+end
+-- The winner's one answer, GLOAT or GOOD GAME: the loser sees the winner's avatar do it.
+function Runtime:sayChallenge(key,said)
+ local win=self.challengeWins and self.challengeWins[key]
+ if not win or said~="gloat" and said~="goodgame" then return end
+ self.challengeWins[key]=nil
+ self:tell(win.loser,{kind="challengeSaid",said=said,from=win.id,name=win.name})
+ local loser=self.engine.round and self.engine.round.participants[win.loser]
+ if loser then self:countChallenge(key,said,loser) end
+end
+-- Bots say yes after a moment, no answer counts as no, and once a round one bot asks a player: the bot that player has had the most folds with.
+function Runtime:stepChallenges()
+ local now=self.engine.now
+ if self.engine.phase~="ACTIVE" or not self.challenges then return end
+ for key,c in pairs(table.clone(self.challenges)) do
+  if key==c.b and not c.on then
+   if c.yesAt and now>=c.yesAt then self:answerChallenge(c.b,true)
+   elseif now>=c.until_ then self:answerChallenge(c.b,false) end
+  end
+ end
+ if not self.botAsksAt or now<self.botAsksAt then return end
+ self.botAsksAt=nil
+ local free={}
+ for key,row in pairs(self.engine.round.participants) do
+  if row.controllerType=="human" and row.present and not self.challenges[key] then table.insert(free,key) end
+ end
+ if free[1] then self:botChallenge(free[math.random(#free)]) end
+end
+function Runtime:botChallenge(key)
+ local rows=self.engine.round.participants;local row=rows[key]
+ local best,most=nil,-1
+ for id,bot in pairs(rows) do
+  if bot.controllerType=="bot" and bot.present and not self.challenges[id] and not (row.teamId and bot.teamId==row.teamId) then
+   local folds=(bot.foldsByEnemy[key] or 0)+(row.foldsByEnemy[id] or 0)
+   if folds>most then best,most=id,folds end
+  end
+ end
+ return best and self:challenge(best,key)
+end
 function Runtime:rivalAttributes(player,key)
+ self:challengeAttributes(key)
  local rival,theirFolds,myFolds=self.engine:rival(key)
  local other=rival and self.engine.round.participants[rival]
  player:SetAttribute("RivalId",other and other.actorId)
@@ -525,6 +673,7 @@ function Runtime:devMark(player,kind,bot)
  local r=self.engine.phase=="ACTIVE" and self.engine.round
  local me=self.flight.pilots[player]
  local mine=r and me and r.participants[me.id];if not mine then return end
+ if kind=="challengeMe" then if Run:IsStudio() then self:botChallenge(me.id) end;return end
  if kind=="bounty" or kind=="bountyMe" then
   if not Run:IsStudio() then return end
   local target=kind=="bountyMe" and me or nil
@@ -687,6 +836,8 @@ function Runtime:begin(mode)
  if self.onBegin then self.onBegin() end
  self.sequence=0;self.earningCursor=0;self.finished=false;self.settled=false;self.earnedTotals={};self.finalRewards={};self.settledRows={};self.missionStats={}
  self.friendPaper={};self.friendsSeen={};self.friendCounts={};self.giftWaiting={};self.tallyCounts={}
+ self.challenges={};self.asked={};self.challengeWins={}
+ self.botAsksAt=self.engine.now+math.random(CHALLENGE.bot_from_seconds,CHALLENGE.bot_to_seconds)
  self.startShots=self.combat.totalFired;self.startHits=self.combat.totalHits
  -- Rounds never stop (Alan 2026-10-17): planes already in the room carry on into this round.
  self.flight.records={};self.flight.active=true;self.bots.enabled=true;self.combat.enabled=true
@@ -1129,7 +1280,7 @@ end
 function Runtime:profileOf(userId) local player=Players:GetPlayerByUserId(userId);return player and self.profiles:view(player) end
 function Runtime:queueSettlement()
  local r=self.engine.round
- self:returnBounties()
+ self:returnBounties();self:endChallenges()
  for _,row in ipairs(r.result.participants) do
   if row.controllerType=="human" and not self.settledRows[row.key] then
    local rewards=self.finalRewards
@@ -1294,7 +1445,7 @@ function Runtime:step(dt)
    if phase=="RESULTS" or phase=="VOTE" or phase=="COUNTDOWN" then self.engine.phaseEndsAt=self.engine.now
    elseif phase=="ACTIVE" then self.devEnd=nil;self.engine:_close(self.engine:_clock(),"dev_end") end
   end
-  self.engine:tick();self:botBounty();self:earnings()
+  self.engine:tick();self:botBounty();self:stepChallenges();self:earnings()
   if self.engine.phase=="ENDING" then self:finish() end
   if self.engine.phase~=self.lastPhase then self.lastPhase=self.engine.phase;self:phaseChanged(self.engine.phase) end
   if self.engine.phase=="VOTE" then self:watchRings() end

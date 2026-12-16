@@ -141,6 +141,74 @@ function Spec.run()
   assert(marks["4"].by=="5" and marks["4"].amount==300)
   assert(marks["1"].amount==300 and p[marks["1"].by].kind=="bot" and f.m.round.botBountyAt)
  end)
+ local function challengeMatch(mode)
+  local rt,f,p=bountyMatch(mode)
+  rt.challenges,rt.asked,rt.challengeWins,rt.told={},{},{},{}
+  function rt:tell(key,event) table.insert(self.told,{to=key,event=event}) end
+  local function folds(folder,victim)
+   rt:combatEvent("lifeEnded",p[victim],{killer=f:identity(folder),reason="weapon",assists={}},f.clock:now())
+   f:newLife(victim);p[victim].identity=f:identity(victim)
+  end
+  local function last(key) for i=#rt.told,1,-1 do if rt.told[i].to==key then return rt.told[i].event end end end
+  return rt,f,p,folds,last
+ end
+ test("a challenge counts only folds between the two since the yes, and both get the result",function()
+  local rt,f,p,folds,last=challengeMatch()
+  local one,two=p["1"].player,p["2"].player
+  folds("1","2");rt:challengeAttributes("1")
+  assert(one:GetAttribute("ChallengeOk")==true and rt:challenge("1","2"))
+  assert(last("2").kind=="challengeAsk" and one:GetAttribute("ChallengeOk")==nil and one:GetAttribute("ChallengeId")==nil)
+  assert(not rt:answerChallenge("1",true) and not rt:answerChallenge("3",true)) -- only the one who was asked answers
+  assert(rt:answerChallenge("2",true) and last("1").kind=="challengeOn" and last("2").kind=="challengeOn")
+  assert(one:GetAttribute("ChallengeId")=="2" and one:GetAttribute("ChallengeMe")==0 and two:GetAttribute("ChallengeId")=="1")
+  folds("2","1");folds("2","1");folds("1","2");folds("3","1");folds("2","3")
+  assert(one:GetAttribute("ChallengeMe")==1 and one:GetAttribute("ChallengeThem")==2 and two:GetAttribute("ChallengeMe")==2)
+  f:timer();rt:endChallenges()
+  local lost,won=last("1"),last("2")
+  assert(lost.kind=="challengeEnd" and lost.won==false and lost.me==1 and lost.them==2)
+  assert(won.won==true and won.me==2 and won.them==1 and one:GetAttribute("ChallengeId")==nil)
+  rt:sayChallenge("1","gloat");rt:sayChallenge("2","something rude");assert(last("1")==lost)
+  rt:sayChallenge("2","gloat");local said=last("1");assert(said.kind=="challengeSaid" and said.said=="gloat" and said.from=="2")
+  rt:sayChallenge("2","goodgame");assert(last("1")==said) -- once
+ end)
+ test("a tie has no winner and nobody gets to gloat",function()
+  local rt,f,_,folds,last=challengeMatch()
+  assert(rt:challenge("1","2") and rt:answerChallenge("2",true));folds("1","2");folds("2","1")
+  f:timer();rt:endChallenges()
+  assert(last("1").won==nil and last("1").me==1 and last("2").won==nil and not next(rt.challengeWins))
+ end)
+ test("challenges refuse bad targets, teammates, a second one and asking again after a no",function()
+  local rt,f,p,_,last=challengeMatch("TDM")
+  local ally,enemy,other
+  for key,pilot in pairs(p) do if key~="1" then if pilot.team==p["1"].team then ally=key elseif enemy then other=key else enemy=key end end end
+  for _,bad in ipairs({"1",ally,"missing",{},5,string.rep("x",2000)}) do local ok,why=rt:challenge("1",bad);assert(not ok and #why>0) end
+  assert(not rt:challenge("1",nil) and not next(rt.challenges))
+  assert(rt:challenge("1",enemy) and not rt:challenge("1",other))
+  assert(rt:answerChallenge(enemy,false) and last("1").kind=="challengeNo" and not next(rt.challenges))
+  assert(not rt:challenge("1",enemy) and not rt:answerChallenge(enemy,true))
+  f.m.phase="READY";assert(not rt:challenge("1",other))
+ end)
+ test("leaving ends a challenge at once and frees the other pilot",function()
+  local rt,_,p,_,last=challengeMatch()
+  for i,leaver in ipairs({"1","2"}) do
+   rt.asked={}
+   assert(rt:challenge("1","2"));if i==2 then assert(rt:answerChallenge("2",true)) end
+   rt:endChallenges("3");assert(rt.challenges["1"])
+   rt:endChallenges(leaver);local stays=leaver=="1" and "2" or "1"
+   assert(last(stays).kind=="challengeNo" and not next(rt.challenges) and p[stays].player:GetAttribute("ChallengeOk")==true)
+   assert(not next(rt.challengeWins))
+  end
+ end)
+ test("bots say yes, one bot asks a round, and no answer counts as no",function()
+  local rt,f,p,folds,last=challengeMatch()
+  assert(rt:challenge("1","4"));f:advance(4);f.m:tick();rt:stepChallenges()
+  assert(last("1").kind=="challengeOn" and p["1"].player:GetAttribute("ChallengeId")=="4")
+  rt:endChallenges("4");folds("5","2");folds("5","2")
+  rt.challenges["1"],rt.challenges["3"]={a="1",b="3",on=true,baseA=0,baseB=0},{a="1",b="3",on=true,baseA=0,baseB=0}
+  rt.botAsksAt=f.m.now;rt:stepChallenges()
+  assert(last("2").kind=="challengeAsk" and rt.challenges["2"].a=="5" and not rt.botAsksAt) -- the bot they met most, the only free player
+  f:advance(20);f.m:tick();rt:stepChallenges();assert(not rt.challenges["2"] and not rt.challenges["5"])
+ end)
  test("wanted Paper settles once at 1x with boosts, friends and tally, including an offline leaver",function()
   local rules=require(game.ReplicatedStorage.FlyFightPaper.Shared.EconomyRules)
   for _,offline in {false,true} do

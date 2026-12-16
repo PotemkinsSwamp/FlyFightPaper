@@ -79,7 +79,7 @@ function PilotCard.canBounty(id)
 	return plane ~= nil and not plane:GetAttribute("Bounty") and player:GetAttribute("BountyOk") == true and not player:GetAttribute("BountySet")
 		and (player:GetAttribute("Paper") or 0) >= Economy.bounty.min
 end
--- (ChallengeOk: the server says you may invite somebody now. ponytail: nothing sets it until the challenge rules are built, so the button stays hidden.)
+-- (ChallengeOk: the server says you may invite somebody now: in a running round, with no challenge of your own.)
 function PilotCard.canChallenge(id) return rivalTo(id) ~= nil and player:GetAttribute("ChallengeOk") == true and player:GetAttribute("ChallengeId") == nil end
 
 function PilotCard.challenge(who)
