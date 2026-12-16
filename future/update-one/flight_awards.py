@@ -34,6 +34,13 @@ def install(module, patch):
          '''Benefits.advance(data)
  Awards.credit(data,op,result)
  valid,validation=Schema.validate(data,self.catalog)''')
+    # Compare confirmed snapshots. Never announce restored or preview entitlements.
+    edit('ProfileRuntime',' e.snapshot=view.value',''' local previous=e.snapshot
+ e.snapshot=view.value
+ if previous and typeof(e.player)=="Instance" and e.player.Parent and not e.player:GetAttribute("DevAll") then
+  local fresh=Awards.newlyEarned(Awards.view(previous).earned,Awards.view(e.snapshot).earned)
+  if #fresh>0 then Root.Trial.AwardEarned:FireClient(e.player,fresh) end
+ end''')
     anchor='e.player:SetAttribute("Prestige",e.snapshot.prestige or 0)'
     edit('ProfileRuntime',anchor,anchor+'\n e.player:SetAttribute("FlightTitle",Awards.worn(e.snapshot))')
 

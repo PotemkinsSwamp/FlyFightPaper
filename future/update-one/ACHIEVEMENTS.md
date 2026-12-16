@@ -2,9 +2,24 @@
 
 ## Where it stands
 
-Find Achievements under My profile in the [combined FlightTest](README.md). Starter titles covers the first twelve goals. Career goals adds another twelve under Desk, Hangar, Trails and Skins. The counter shows all earned titles. Green tabs have new rewards. Opening the board jumps to the first unseen group.
+Find Achievements under My profile in the [combined FlightTest](README.md). Starter titles mixes six discoveries into the original twelve goals. The blue question marks give a hint and a progress meter. The Pilot Album also hides the name and rule until earned. Career goals adds another twelve under Desk, Hangar, Trails and Skins. The counter shows all earned titles. Green tabs have new rewards. Opening the board jumps to the first unseen group.
 
 Earn a title automatically, then choose Wear title. It appears under the pilot name on the plane. A new choice replaces the previous one. Remove title clears the display only. No combat, Paper or XP bonus. All titles and counts survive a Prestige. Stopping Play clears the temporary profile. [Everything unlocked](README.md#pilot-album) grants test ownership without manufacturing achievement counts.
+
+## Discoveries in ThreeMaps
+
+| Tab | Earned title | Server event |
+| --- | --- | --- |
+| Flying | Gerbil Snack | One fatal grab by the lab pet |
+| Flying | Frostfire | Survive five complete Snow Day blizzards |
+| Matches | Eruption Survivor | Survive five complete eruptions including the last falling rocks |
+| Matches | Thin Ice | Five opposing pilots folded by falling ice you knocked loose |
+| Collecting | Slush Maker | Shatter five incoming snowballs |
+| Milestones | Meteor Breaker | Shatter ten meteors |
+
+The trial uses one mark for the final break. Earlier hits, fragments, ordinary collisions and the Precision Paperclip do not earn it. Thin Ice excludes natural drops, a direct brush with fixed ice, nonfatal hits, teammates and self. It changes no match scoring. Survival requires flight at the start of the hazard after the warning and no fold or departure before it clears. Returning to the desk alive is allowed. A shortened event earns nothing. Progress belongs to the lifetime record.
+
+AwardNotice.luau gets newly earned keys only after the server updates a profile. The flight slip is brief. A second queue keeps full reveals for voting or leaving the match. On phone the larger card waits for the open ballot to close. Restoring a profile or changing to the preview account must not announce historical unlocks. Cosmetic art remains a separate decision.
 
 ## Album goals
 

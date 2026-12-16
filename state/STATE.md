@@ -1,6 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
+- [Hidden titles and notices](../docs/playtests/2026-12-15-discoveries.md) are in ThreeMaps only. Launch for an immediate notice. Check the larger reveal during voting. Review the proposed counts before release.
 - [First Fold rehearsal](../docs/playtests/2026-12-15-flight-baseline.md) refreshed in the same ThreeMaps FlightTest. Published code and room art were reconstructed without the later recording setup. Use the local vault only.
 - Flight Pass > Titles previews and equips the [five milestones](../future/update-one/TOYBOX-PROPOSAL.md). Free has four chests and Premium adds five.
 - The [Pilot album](../docs/playtests/2026-12-13-pilot-album.md) is in both local combined FlightTests. 17 cards and 15 stamps have starter, achievement or pass sources. Free 45 includes Tiny Rex and Dino Dash. Drag either 3D preview to rotate it.
@@ -23,4 +24,4 @@
 - Review level amounts, chest choices and the one-hour map payout jump before release. The built-in Studio chat reported a startup issue. No progression errors in the final checks.
 
 ## Decisions to review
-- Trial names and thresholds for 24 titles need review. The 65/35 public/interior target remains the planning default for decorations. No physical trophy or theme designs have been made.
+- Trial names and thresholds for 30 titles need review. The 65/35 public/interior target remains the planning default for decorations. No physical trophy or theme designs have been made.

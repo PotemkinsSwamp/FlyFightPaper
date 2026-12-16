@@ -132,7 +132,7 @@ return function()
     awards.credit(pilot,{mode="hold"},{type="TrialProgress"})
     for _=1,5 do awards.credit(pilot,{}, {type="ChestOpened"}) end
     assert(awards.view(pilot).earned.graduate and awards.view(pilot).total==5)
-    assert(#awards.rows==24)
+    assert(#awards.rows==30 and not awards.rows[24].hint and awards.rows[25].hint)
     for _,row in awards.rows do
         if not row.prize then continue end
         local marks={[row.key]=row.goal-1}

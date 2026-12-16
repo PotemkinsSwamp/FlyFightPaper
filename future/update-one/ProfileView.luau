@@ -529,7 +529,7 @@ return function(gui,request,practice,exit)
             if not game.Players.LocalPlayer:GetAttribute("DevAll") then
                 for i,row in require(root.Trial.Achievements).rows do
                     if state.awards.earned[row.id] and not seenTitles[row.id] then
-                        local group=math.ceil(i/3)
+                        local group=row.group
                         firstNew=firstNew or group
                         newGroups[group]=true
                     end

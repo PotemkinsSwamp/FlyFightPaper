@@ -62,7 +62,11 @@ function Collection.titles(owned)
         local row=Awards.rows[i]
         local source=i>Awards.starters and (row.goal.." "..string.lower(row.task)) or row.task
         if row.feat then source..=" + "..row.times.." "..string.lower(row.feat) end
-        addTitle(row.id,source)
+        if row.hint and not owned[row.id] then
+            table.insert(list,{id=row.id,name="Hidden title",source=row.hint})
+        else
+            addTitle(row.id,row.hint and row.task or source)
+        end
     end
     if owned.pass_ace then addTitle("pass_ace","Toybox Takeover") end
     return list

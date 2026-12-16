@@ -42,6 +42,13 @@ A.rows={
         task="Matches won",key="careerWins",goal=300,feat="Free-for-all wins",stat="ffaWins",times=75},
     {id="nova_legend",title="Gravity Breaker",prize="skin_nova",item="Supernova",place="Skin",
         task="Matches finished",key="careerMatches",goal=1000,feat="Matches with an 8-fold streak",stat="streakEight",times=150},
+    -- Hidden titles share the original four tabs. A hint is public until discovered.
+    {id="snack",title="Gerbil Snack",task="Caught by the gerbil",hint="Mind the little paws",key="gerbilCaught",goal=1,group=1},
+    {id="frostfire",title="Frostfire",task="Survive 5 blizzards",hint="Outlast the whiteout",key="snowSurvived",goal=5,group=1},
+    {id="survivor",title="Eruption Survivor",task="Survive 5 eruptions",hint="Wait out the ash",key="lavaSurvived",goal=5,group=2},
+    {id="thin_ice",title="Thin Ice",task="5 folds from dropped ice",hint="Look up. Time it right.",key="iceFolds",goal=5,group=2},
+    {id="snow_break",title="Slush Maker",task="Shatter 5 snowballs",hint="Catch a frozen pitch",key="snowBroken",goal=5,group=3},
+    {id="meteor_break",title="Meteor Breaker",task="Shatter 10 meteors",hint="Split a falling star",key="rocksBroken",goal=10,group=4},
 }
 -- Album goals are permanent unlocks, separate from wearable starter titles.
 A.albumGroups={"Takeoff","Explorer","Space","Teamwork","Streaks","Arcade"}
@@ -67,22 +74,37 @@ goal("card_race","Photo Finish","Fold in the last minute of 5 matches","late",5)
 goal("stamp_arcade","Player One","Score 500 points in a match","highScores",1)
 goal("card_arcade","Arcade Champion","Score 500 points in 5 matches","highScores",5)
 A.vents={"Flashlight","Spiders","Race car","Rubber duck","Wrench"}
+local hidden={}
 function A.flightEvent(event)
     if type(event)~="string" then return false end
-    return event=="launches" or event=="landings" or event=="speed" or event=="pond"
+    return hidden[event]~=nil or event=="launches" or event=="landings" or event=="speed" or event=="pond"
         or event:match("^vent[1-5]$") or event:match("^lab[1-5]$") or event:match("^town[1-3]$")
 end
 local index={}
 local prizes={}
 for i,row in A.rows do
     assert(not index[row.id] and row.goal>0)
-    if i>A.starters then
+    if row.hint then
+        assert(row.group>=1 and row.group<=4 and not hidden[row.key])
+        hidden[row.key]=row
+    elseif i>A.starters then
         assert(row.prize and not prizes[row.prize] and row.item and row.place)
         prizes[row.prize]=row.id
     end
+    row.group=row.group or math.ceil(i/3)
     index[row.id]=row
 end
-assert(#A.rows==#A.groups*3)
+function A.newlyEarned(before,after)
+    local result={}
+    if before and after then
+        for _,list in {A.rows,A.album} do
+            for _,row in list do
+                if after[row.id] and not before[row.id] then table.insert(result,row.id) end
+            end
+        end
+    end
+    return result
+end
 function A.complete(row,counts)
     return (counts[row.key] or 0)>=row.goal and (not row.stat or (counts[row.stat] or 0)>=row.times)
 end

@@ -107,33 +107,61 @@ return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
         local target=i+(career and 4 or 0)
         strip(page,goals.groups[target],163+(i-1)*401,246,389,100,target==group and "yellow" or newGroups[target] and "green" or "blue",function() go(9,target) end)
     end
-    for pos=1,3 do
-        local index=(group-1)*3+pos
+    local entries={}
+    for i,row in goals.rows do
+        if row.group==group then table.insert(entries,i) end
+    end
+    local pitch=1623/#entries
+    local w=pitch-26
+    for pos,index in entries do
         local row=goals.rows[index]
         local earned=awards.earned[row.id]
         local worn=awards.wear==row.id
-        local card=UI.image(page,"Award_"..row.id,A.shop.itemSquare,161+(pos-1)*541,377,515,450)
+        local card=UI.image(page,"Award_"..row.id,A.shop.itemSquare,161+(pos-1)*pitch,career and 377 or 402,w,career and 450 or 400)
         card.ScaleType=Enum.ScaleType.Stretch
-        card.ImageColor3=earned and mint or cream
-        UI.image(card,"Pin",A.hud.pinRed,239,9,37,37).ZIndex=4
+        local mystery=row.hint and not earned
+        card.ImageColor3=earned and mint or (mystery and Color3.fromHex("BCDFFA") or cream)
+        UI.image(card,"Pin",A.hud.pinRed,w/2-19,9,37,37).ZIndex=4
         if career then
             careerCard(card,row,awards,word,earned)
         else
-            UI.image(card,"Illustration",art[index],194,53,127,124).ScaleType=Enum.ScaleType.Fit
-            word(card,row.title,43,181,429,61,55,nil,earned and green or blue)
-            word(card,row.task,40,247,435,51,42)
+            local symbol=UI.image(card,"Illustration",art[index] or A.results.goldStar,w/2-56,48,112,106,-7)
+            symbol.ScaleType=Enum.ScaleType.Fit
+            if mystery then
+                symbol.ImageColor3=Color3.fromHex("203365")
+                word(card,"?",w/2-32,63,64,76,68,nil,cream)
+            end
+            word(card,mystery and "Hidden title" or row.title,22,158,w-44,54,47,nil,earned and green or blue)
+            word(card,mystery and row.hint or row.task,21,217,w-42,49,38)
+            if mystery then
+                local fraction=math.min(1,(awards.counts[row.key] or 0)/row.goal)
+                local track=Instance.new("Frame")
+                track.Name="Progress"
+                track.Size=UDim2.fromOffset(w-90,11)
+                track.Position=UDim2.fromOffset(45,278)
+                track.BorderSizePixel=0
+                track.BackgroundColor3=Color3.fromHex("789BC0")
+                Instance.new("UICorner",track).CornerRadius=UDim.new(1,0)
+                track.Parent=card
+                local fill=track:Clone()
+                fill.Name="Found"
+                fill.Size=UDim2.fromScale(fraction,1)
+                fill.Position=UDim2.new()
+                fill.BackgroundColor3=blue
+                fill.Parent=track
+            end
         end
         if earned then
             if not dev and not seen[row.id] then
-                if not career then word(card,"New!",332,68,132,63,48,nil,green) end
+                if not career then word(card,"New!",w-97,54,70,48,35,nil,green) end
                 seen[row.id]=true
             end
-            strip(card,worn and "Remove title" or "Wear title",76,318,363,92,worn and "yellow" or "green",function()
+            strip(card,worn and "Remove title" or "Wear title",career and 76 or 26,career and 318 or 285,career and 363 or w-52,career and 92 or 81,worn and "yellow" or "green",function()
                 wear(worn and "" or row.id)
             end)
         elseif not career then
             local n=math.min(awards.counts[row.key] or 0,row.goal)
-            word(card,earned and "Earned" or (n.." / "..row.goal),70,314,375,73,54,nil,earned and green or blue)
+            word(card,earned and "Earned" or (n.." / "..row.goal),32,298,w-64,61,49,nil,earned and green or blue)
         end
     end
     local title=goals.title(awards.wear)
@@ -141,6 +169,6 @@ return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
         elseif group>=7 then "Meet both goals in matches with opponents. Cosmetic art comes later."
         elseif career then "Match goals need opponents. Earn titles now. Decorations come later."
         elseif title~="" then "Wearing  "..title.."   /   Shown under your pilot name"
-        else "Earn a title to wear under your pilot name."
+        else "Blue cards hold secrets. Follow the hints to reveal a title."
     note(page,footer,194,854,1532,104,cream,45)
 end
