@@ -1,4 +1,4 @@
-# Clip scripts (Outnumbered and Street Race are finished, 2026-12-16; Reversal is next)
+# Clip scripts (Outnumbered and Street Race are finished, 2026-12-16; Alan is choosing the next)
 
 **Alan, 2026-12-16:** "I think we're only going to do one more, because it took all day to do one clip"; the next one should be
 quicker and "in one shot". After Street Race, the same day: "Let's do another one."
