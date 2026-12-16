@@ -40,6 +40,7 @@ suggestion: **Take**, **Adapt** (take the idea, change the form), **Skip**, **As
 | B11 | Ships and a boss that pay big | — | **Decided:** boss in the backlog as a maybe |
 | B12 | — | Change your plane in the Hangar mid-match, go to launch, and the LAUNCH button does nothing while the new plane is still being made; only a small line above the button says so | **Backlog (Alan 2026-12-11):** show the plane itself going through the change, so you can see when it is done and know when LAUNCH will work ("because there's no visual indicator, it's hard to know") |
 | B13 | — | Lift by plane type as set in `config/catalog.json` | **Built 2026-12-15 (his OK on the numbers: [planes and hangar](../systems/planes-and-hangar.md)).** The fast, small types get less Lift (smaller, so they "hold less fuel"), the heavy ones less too (their weight brings them down), and the middle, balanced types the most. |
+| B14 | — (Alan's own, 2026-12-16) | Refold has its animation (2026-12-13); repair and refill at the hangar only show "Taping..." and "Refilling..." | **Backlog (Alan 2026-12-16):** an animation for the repair and for the refuelling, beside the refold's |
 
 ## C. End of the round
 | # | Theirs | Ours | My lean |
