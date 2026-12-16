@@ -17,4 +17,12 @@ concept images ... We can start building the actual experience page and all that
 - **The capsule's prize stays vague:** "don't say it's directly a secret skin ... a vague poke at it. Basically, that they
   only get it for playing the beta ... and completing the goals."
 
+## The same day, on the pictures
+- **Pictures show how the game is played:** "we need images that ... show off like the game, not just that there are paper
+  airplanes and some of them have skins ... these images need to imply something about how our game is played."
+- **His own picture:** a plane "obviously destroyed recently ... still like split apart", the winner behind it, and the
+  winning player celebrating in the background.
+- **Nothing untrue:** the picture of a plain plane turning into the Dragon is out ("implies something about our game that
+  is not true"); less on skins, more of what is really in our map.
+
 Back to the [decisions list](README.md)

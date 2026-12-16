@@ -30,17 +30,21 @@ No words: the title sits beside it. Three to try:
 The first idea (a lone plane over a soft classroom) is dropped: it is nearly PAPER PLANES!'s picture.
 
 ### Pictures (16:9, 1920 x 1080, under 3 MB)
-Five, each giving a different reason to play, all left on so Roblox finds the winners. Nothing important along the
-bottom edge: the players-online number covers it.
-1. **Tiny dogfight, giant kid.** Two planes, one on the other's tail, rip past a giant kid's startled face. Scale and a fight.
-2. **You throw it.** From just behind your own hand at your desk: the plane leaving, the paper city and the fight ahead.
-3. **Plain sheet to Dragon.** The starter plane on the left, an arrow, the Dragon on the right. What you can become.
-4. **Get off my tail.** From in front of our plane, looking back: a Mythical close behind, through the book stacks.
-5. **The whole room.** Twelve planes over the toy town, giant kids all around. The world.
+**Every picture shows how the game is played** (Alan, 2026-12-15,
+[decision](../decisions/2026-12-15-experience-page-starts-now.md#the-same-day-on-the-pictures)): planes fighting and
+tearing each other apart, in our real room, with our real planes. Skins appear only as planes in a fight. All are left
+on so Roblox finds the winners. Nothing important along the bottom edge: the players-online number covers it.
+1. **Got one** (Alan's idea, drawn 2026-12-15, waiting on his pick): a blue plane just torn apart, the red plane that did
+   it behind it, its player cheering at the desk. Two versions: [A, at the desk](../../.planning/store-page/got-one-A-desk.jpg),
+   [B, over the town with the loser's face](../../.planning/store-page/got-one-B-town.jpg).
+2. **Pencil shot** (idea): a plane lets go a giant pencil at another, just before it lands.
+3. **On your tail** (idea): a chase down a real town street, pellets flying past the plane in front.
+4. **Everyone at once** (idea): a big fight over the town, one plane coming apart in the middle.
+5. **Your desk** (idea): launching from your own desk into a fight already going.
 
-Concepts come first as drawn pictures, to choose the idea. The final ones use our real models in the real room, so the
-page matches the game. Picture 4 is the likeliest to be refused by Roblox (see the rules below), so no shot is shown
-landing. A caption in our own lettering is an option on picture 3 only.
+Dropped: plain sheet to Dragon (says a plane turns into a Dragon, which is not true), and the first round's pictures,
+which showed paper planes and skins but no fight. Concepts are drawn with Codex from the real planes' own pieces and
+frames of our own footage. The final ones use our real models in the real room, so the page matches the game.
 
 **The shelf test:** every concept is placed at real size in a row of the tiles it would sit beside on Roblox, before
 Alan sees it. One that doesn't stand out there is redone.
@@ -141,7 +145,8 @@ choice here is your money or your account, so nothing is decided in this note.
 Roblox's list of what icons and pictures must not contain includes firearms pointed at a character, crosshairs,
 violent contact, and "weapons in or near schools". Ours is a classroom with toy planes flicking paper and pencils.
 My reading: we are fine if every picture shows **planes, paper and school supplies as toys**: no gun shapes, no
-crosshair, no flight screen, no plane being hit at the moment of the shot. Moderation is Roblox's call, not mine;
+crosshair, no flight screen, only paper tearing (no fire, nobody hurt). Pictures of planes being shot down are what the
+game is (Alan, 2026-12-15) and carry more risk of a refusal than calm ones. Moderation is Roblox's call, not mine;
 five pictures means one refusal does not leave the page bare. The description says "launchers", not "weapons".
 
 ## The order I would work in
@@ -157,7 +162,7 @@ five pictures means one refusal does not leave the page bare. The description sa
 - Roblox's fees in the section above are separate and yours to decide.
 
 ## What I need from you
-1. The three icons and five pictures above: yes, or what to change.
+1. Picture 1: A or B, and whether its look is right. Then the four picture ideas under it. The icons are redone after that.
 2. Title: A, B or C. My pick is now **B**: climbing games' titles are short (21 characters in the middle), and the
    picture can say "dogfight". A stays the choice if being found by typing "paper plane" matters more.
 3. Whether your account is ID-verified with 2-step on, and whether it has Plus or Premium and since when. One way to
