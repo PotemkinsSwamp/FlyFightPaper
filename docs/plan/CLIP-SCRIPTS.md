@@ -1,4 +1,4 @@
-# Clip scripts (Outnumbered and Street Race are finished, 2026-12-16; Alan is choosing the next)
+# Clip scripts (Outnumbered and Street Race are finished, 2026-12-16; Reversal is next)
 
 **Alan, 2026-12-16:** "I think we're only going to do one more, because it took all day to do one clip"; the next one should be
 quicker and "in one shot". After Street Race, the same day: "Let's do another one."
@@ -373,6 +373,14 @@ The puff's scraps are still falling in front of it for half a second. Hold while
 # 3. REVERSAL (15 seconds, replaces the old "Reversal")
 
 *Times are provisional: no song picked yet.*
+
+**Where it stands (2026-12-16):** Alan's pick for the next clip. The room was checked: **no desk has a lamp, and the only
+globe stands on the bookshelf at the far wall.** Waiting for his yes on these swaps, and for his song:
+- **The loop (R3, R4)** goes over the giant cup of pencils on a desk, not a lamp. The Pirate shoots out from under that desk.
+- **The turn (R5)** is round the pencil cup further down the row, after a run low over the desktops and their paper runways;
+  not round a globe.
+- What is there as written: six desks in a row on thick legs, about 80 studs of air under each (a plane is about 15 wide),
+  chair legs, a backpack on the floor, the seated kids. Not flown yet.
 
 **In one sentence:** chased under a giant kid's desk, a Ninja loops over the desk lamp and comes down on the
 hunter's tail.
