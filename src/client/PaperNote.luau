@@ -44,7 +44,7 @@ function PaperNote.tab(gui, total)
 	local w = 330 * s
 	local x = round and round.AbsoluteSize.X > 0 and round.AbsolutePosition.X - 12 * s - w / 2 or gui.AbsoluteSize.X * 0.5 - 470 * s
 	local y = round and round.AbsoluteSize.Y > 0 and round.AbsolutePosition.Y + round.AbsoluteSize.Y / 2 or 40 * s
-	local tab = paper(gui, UIArt.ingame.tapeLabel, 984 / 134, w, "Paper  " .. PaperUI.commas(total), 28 * s)
+	local tab = paper(gui, UIArt.ingame.tapeLabel, 984 / 134, w, "Paper  " .. PaperUI.commas(total), 36 * s)
 	tab.Rotation, tab.Position = -2, UDim2.fromOffset(x, y - 90 * s)
 	local grow = Instance.new("UIScale")
 	grow.Parent = tab
