@@ -307,6 +307,8 @@ mistake would be easy to make twice.
   so all its pieces upload again.
 - **Windows sometimes holds just-written files** (Errno 22 on overwrite, 2026-10-16; probably a scanner): they can be
   moved aside but not overwritten. `hero.py` and `fill_gaps.py` move old files aside before writing.
+- **A word on a name tag must touch the tag's box** (2026-12-16): in a BillboardGui, Roblox does not draw a label that lies wholly outside the billboard's own
+  size, even with ClipsDescendants off; it was "Visible" in code and missing on the screen. Overlap the box by a few pixels (`FlightHUD` `markWord`).
 - **Plane pieces collide as boxes** (2026-11-11): every `AircraftPieces` MeshPart has `CollisionFidelity` Box, so a
   raycast measures its bounding box, not the paper. For an exact fit check (guns against wings), build the planes in
   a scratch folder in Edit, set the copies to `PreciseConvexDecomposition` and `CanQuery`, wait a moment, then cast;

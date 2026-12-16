@@ -1,0 +1,43 @@
+You are working in D:\FlyFightPaper (a Roblox game, Luau in src/, branch main). Do ONE job: player BOUNTIES, server side with saving. No screens, no client files. Do not commit, push,
+run git checkout/restore/stash, open Roblox Studio, start Rojo, use computer/desktop control, or download anything. Other sessions share this folder: touch only the files listed here.
+Another writer is working in src/client at the same time; leave src/client alone.
+
+Read first: AGENTS.md (How to work), docs/plan/PLAYER-INTERACTION-PLAN.md section B.3 (the owner's decisions), docs/systems/saving.md, docs/systems/economy-and-shop.md (Code and
+Measurement parts), src/server/ProfileService.luau, ProfileRuntime.luau, RewardQueue.luau, src/shared/ProfileSchema.luau, src/server/MatchService.luau, and in
+src/server/RoundRuntime.luau: how RoundAction is handled, combatDeath, scoringAttributes, queueSettlement, scorePopup, flight.onRemoved. Use the patterns you find there; invent no new saving path.
+
+FILES YOU MAY CHANGE: config/economy.json; src/generated/* only by running python tools/generate_config.py; src/shared/ProfileSchema.luau; src/server/ProfileService.luau, ProfileRuntime.luau,
+RewardQueue.luau, MatchService.luau, RoundRuntime.luau, CombatService.luau (only the death event's fields); tests/unit/* for those (extend the existing spec files).
+
+THE RULES
+1. A player in a running round puts a bounty of 100 to 1,000 Paper, in steps of 100, on another pilot now in the match (player or bot), through RoundAction "bounty" with
+   { target = pilot id, amount = number }. Refused (nothing taken, the asker told why in short plain words) when: no running round; the amount isn't a whole step in range; the target is missing,
+   themself or a teammate; the target already has a bounty; they already set one this match; not enough Paper; or Roblox says no (4). Treat every field from the client as hostile.
+2. Whoever folds the target gets ALL of it, at once, as Paper (never points, never multiplied by boosts, friends or tally). Only a PLAYER can claim: when a bot folds the target, or the target crashes
+   with no credited player, the bounty stays on them, over their next lives too. The one who set it can't claim it: their fold leaves it live. A crash credited to a player by today's rule counts as that player's fold.
+3. Given back in full to the one who set it: at the round's end if unclaimed, when the target leaves the match, and when the setter leaves the match or the game (before their profile is released).
+4. PolicyService IsPaidItemTradingAllowed (from GetPolicyInfoForPlayerAsync, the way ProfileService already reads policy): a player it is not true for can't set a bounty, and can't claim (their fold leaves it live).
+   Unknown or a failed call counts as no. Read it once when they join, never in the fold path. In Studio treat a failed call as yes.
+5. The Paper is taken when the bounty is set, in one save with a note in the profile of what is out ({ id, amount }), so a server that stops loses nothing: a note still there when the profile next loads is given back and
+   cleared. Paying the claimer and giving back are each done once whatever is repeated or retried; a claim clears the setter's note. Never let one bounty be both claimed and given back while both players are in this server. Old
+   saves without the field must load unchanged. Keep the note bounded (at most one).
+6. Bots: at most one bot bounty a match, at a random time 2 to 5 minutes in: the bot that one pilot has folded most (2 or more times) sets 100, 200 or 300 on that pilot, player or bot, if that pilot has none. That Paper
+   comes from nowhere when a player claims it, and nothing is given back at the end. Bots never need Paper or policy.
+7. What the client reads (build exactly this): the target's plane model has the number attribute Bounty (nil when none), set again on their new plane after a fold; the player attributes BountySet (true after setting one this
+   match, nil at the next round) and BountyOk (boolean, rule 4). Events on the existing CombatEvents remote: to everyone { kind="bounty", by=name, byId=id, target=name, targetId=id, amount=n }; the existing death
+   event gets bounty=amount when a player claimed it; to the one player only, sent the way scorePopup sends: { kind="bountyNo", text=words } and { kind="bountyBack", amount=n }.
+8. Telemetry, in the existing pattern, players only: BountySet (amount), BountyClaimed (amount), BountyBack (amount). Also record the Paper in and out wherever the economy events (AnalyticsService) are already logged for other
+   Paper sources and sinks.
+9. Numbers in config economy under "bounty": min 100, max 1000, step 100, bot_min 100, bot_max 300, bot_from_seconds 120, bot_to_seconds 300, bot_folds 2.
+10. Studio only, for the dev menu: RoundAction "devMark" already exists (Runtime:devMark). Add kinds "bounty" (a bot puts 300 on the nearest flying enemy bot) and "bountyMe" (a bot puts 300 on the presser), through the same
+   code as a bot's bounty but ignoring its once-a-match limit, time and fold conditions.
+
+KEEP IT SMALL: reuse what exists, bounded per-round state, no new modules unless there is truly no home for it, no new abstractions. If something above can't be built safely as written, stop that part, build the rest, and say so.
+
+TESTS, at least: each refusal takes nothing; set takes the Paper once and notes it; claim pays in full once, repeated events and retries pay once; a bot's fold, the setter's own fold, a not-allowed player's fold and a crash leave it
+live over the next life; round end, target leaving, setter leaving give back once; a profile loaded with a leftover note is given back once; an old profile loads; the bot bounty's limits; Paper totals add up over a whole simulated match
+(nothing created or lost except a claimed bot bounty). Never weaken an existing test. Run, from D:\FlyFightSteam:
+  python tools/quiet.py 270 C:/Users/gutie/AppData/Local/Programs/Python/Python310/python.exe tools/run_tests.py
+(no window may appear; it prints "N passed, 0 failed", 993 today). Also run python tools/check_docs.py in D:\FlyFightPaper.
+
+REPORT: files changed and why, each rule and the test that proves it, how the money moves step by step and what happens if the server stops at each step, the test totals as printed, anything not built or uncertain.

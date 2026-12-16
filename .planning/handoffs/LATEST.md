@@ -15,11 +15,11 @@ Previous (marketing): [handoff-2026-12-14-0709-marketing-lane-first-three-direct
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-16-beta-lane-most-wanted-bonus-points-voice-talk-next.md)
+[Current beta handoff](handoff-2026-12-16-0225-beta-lane-interactions-played-bounty-branch-next.md)
 
-★ START HERE (beta): giant hands is out, Most Wanted is in. Next: talk the player interaction plan through with Alan: how Most Wanted works, a list of bonus points to pick from, then voice with planes this fast. First Fold was checked and safe to publish; the marketing session has the window again. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
+★ START HERE (beta): the ten bonuses, Most Wanted and rivals are in and played ("it was good"). Next: review and finish the branch `bounty-server` (the bounty's Paper, unchecked, one test fails), then run the bounty and pilot card screens in Studio (written, never run), then challenge rules, voice, notes, clap and paper balls. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
 
-Previous (beta): [handoff-2026-12-15-2339-beta-lane-first-fold-ready-hook-off-interaction-plan.md](handoff-2026-12-15-2339-beta-lane-first-fold-ready-hook-off-interaction-plan.md)
+Previous (beta): [handoff-2026-12-16-beta-lane-most-wanted-bonus-points-voice-talk-next.md](handoff-2026-12-16-beta-lane-most-wanted-bonus-points-voice-talk-next.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 
