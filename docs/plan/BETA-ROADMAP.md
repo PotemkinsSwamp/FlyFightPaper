@@ -75,7 +75,8 @@ balance aside). Strike items here as they are done.
     the same day, his look next ([decision](../decisions/2026-12-14-phone-gaps-order-standings-paper.md)).
 17. ~~The Paper count in the top right of Customize (same decision, spot A)~~: built 2026-12-15, his look next.
 18. The phone aim guide: stay on one plane when several overlap (Alan's idea), and a thumb tip that shows until it is
-    learned ([playtest](../playtests/2026-12-15-aim-guide-groups-and-tip.md)); the design needs his OK.
+    learned: built 2026-12-15 on his go ([decision](../decisions/2026-12-15-aim-guide-hooks-one-plane.md)); left: a check in
+    Play, then his phone.
 19. The boxes around the abacus hall's beads (H11).
 20. Frame rate with 12 planes since the shine went in: not measured.
 21. Tiny chest chances with more digits ([why](CONTENT-RATING-ANSWERS.md#small-fixes-before-going-public)): written 2026-12-15; load it and

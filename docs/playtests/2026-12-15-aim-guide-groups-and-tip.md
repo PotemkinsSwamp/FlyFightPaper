@@ -19,10 +19,11 @@ Alan played a match on his phone (which published version is not known).
   current one (`FlightHUD`), so planes that overlap swap it. A plane behind a wall for one frame loses it too.
 - **The tip** ("Rest your thumb on the stick...", `tipThumb`) counts as learned after 3 s with a thumb down and the ring
   in reach. Ordinary steering does that, so a player can be ticked off without ever seeing it.
-- The guide is written to work with a still thumb; whether his phone needed the jiggling is open.
+- The jiggling, he says, is him getting the aim "a little bit in" at the end. The guide puts the nose right on the ring
+  with a still thumb; while the thumb steers, it sits a little off.
 
 ## What changed
-Nothing yet: the how-it-works note went to him the same day ([roadmap](../plan/BETA-ROADMAP.md) 18). How the guide works
-today: [menus and HUD](../systems/menus-and-hud.md).
+Both built on his go the same day ([decision](../decisions/2026-12-15-aim-guide-hooks-one-plane.md)), tested outside Studio;
+not yet in Play or on his phone. How the guide works: [menus and HUD](../systems/menus-and-hud.md).
 
 Back to [playtests](README.md)

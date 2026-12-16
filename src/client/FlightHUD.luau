@@ -492,7 +492,7 @@ function HUD.start(getPlane, action)
 		end)
 	end
 	local glint = require(script.Parent.ClipGlint).start()
-	local STICKY, picked = math.rad(3), nil -- how much closer another enemy's lead must be to take the marker
+	local aimMemory = {} -- which plane the marker is on and the phone aim guide is hooked onto (AimHelp.pick)
 	-- Reticles move every frame, after the camera.
 	RunService:BindToRenderStep("FlightReticles", Enum.RenderPriority.Camera.Value + 3, function()
 		local plane = getPlane()
@@ -516,12 +516,9 @@ function HUD.start(getPlane, action)
 			return sightline[root]
 		end
 		glint(plane, body, flying and not Root:GetAttribute("TutorialOpen"), enemy, seen, camera)
-		-- Pick the enemy whose lead (where you'd shoot to hit it) is closest to where the pilot is aiming, not the plane
-		-- itself: a far plane is aimed at well ahead of it, so a near one crossing the sight mustn't steal the marker
-		-- (Alan 2026-10-19). The current pick holds until another is clearly closer. Track each plane's turning so the
-		-- lead curves with it.
+		-- The enemies the marker may go to (AimHelp.pick chooses). Track each plane's turning so the lead curves with it.
 		local now = os.clock()
-		local target, guns, best = nil, flying and gunWeapons(plane) or {}, math.rad(35)
+		local inAir, guns = {}, flying and gunWeapons(plane) or {}
 		local look = FlightState.aim or (body and body.CFrame.LookVector)
 		local gun = guns[1] or guns[2]
 		-- The Range's card targets (CombatService:addCard) are picked like planes but get no diamond or arrow
@@ -544,18 +541,19 @@ function HUD.start(getPlane, action)
 					m.acceleration = m.acceleration:Lerp(raw, 1 - math.exp(-6 * dt))
 					m.velocity, m.at = velocity, now
 				end
-				if next(guns) and other:GetAttribute("State") == "FLYING" and enemy(plane, other) and seen(root) then
-					local offset = (gun and leadOf(root, m, gun, body) or root.Position) - body.Position
+				if next(guns) and other:GetAttribute("State") == "FLYING" and enemy(plane, other) and (root == aimMemory.hook or seen(root)) then
+					local way = ((gun and leadOf(root, m, gun, body) or root.Position) - body.Position).Unit
 					-- The ring reaches 1000 studs; a gun that pays for long shots gets it out to the shot's full reach (Alan 2026-11-06).
 					local reach = gun and gun.damage_by_range and CombatRules.shotRange(gun) or 1000
-					local angle = (root.Position - body.Position).Magnitude < reach and math.acos(math.clamp(look:Dot(offset.Unit), -1, 1)) or math.pi
-					if root == picked then angle -= STICKY end
-					if angle < best then target, best = root, angle end
+					local _, onScreen = camera:WorldToViewportPoint(root.Position)
+					inAir[root] = { angle = math.acos(math.clamp(look:Dot(way), -1, 1)), nose = math.acos(math.clamp(body.CFrame.LookVector:Dot(way), -1, 1)),
+						range = (root.Position - body.Position).Magnitude, reach = reach, seen = seen(root), onScreen = onScreen }
 				end
 			end
 		end
 		for root in pairs(motion) do if not root.Parent then motion[root] = nil end end
-		picked, FlightState.target = target, target
+		local target = AimHelp.pick(Gameplay.combat, aimMemory, FlightState.push, now, flying and FlightState.guiding, inAir)
+		FlightState.target = target
 		local shown = 0
 		for _, other in ipairs(flying and planes:GetChildren() or {}) do
 			local root = other:FindFirstChild("Root")

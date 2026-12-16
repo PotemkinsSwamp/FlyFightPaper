@@ -329,11 +329,12 @@ on an iPhone 14 size, every word on the page, each tick clear of the box above.
 Mouse players are unchanged.
 The orange ring follows the enemy whose ring (its lead) is nearest the aim circle, not the nearest plane, and keeps it
 until another's ring is 3 degrees nearer (Alan 2026-10-19, [decision](../decisions/2026-10-19-range-row-picker-and-aim-pick.md)).
-PC has no aim guide of any kind (Alan 2026-12-14), only the 3-degree shot bend. In a group the ring still jumps
-between planes on phones (Alan: "it just jumps back and forth"). A sticky pick (keep the chased plane until the aim
-circle sits within 3 degrees of another plane's ring) broke the guide on his phone the same day and was taken out:
-only the chased plane has a ring drawn, so the switch needed aiming at a ring nobody could see, and the guide kept
-pulling toward the old plane against the thumb. A new design is still owed.
+PC has no aim guide of any kind (Alan 2026-12-14), only the 3-degree shot bend. **On phones the guide hooks one plane and the ring stays on it in a
+group** (Alan 2026-12-15, [decision](../decisions/2026-12-15-aim-guide-hooks-one-plane.md): what lets go, and the numbers;
+`AimHelp.pick`, the one place that chooses the marked plane for PC too; `touch_hook_*`). `FlightController` gives it the
+thumb's push (`state.guiding`) and the last hard push away (`state.push`). Behind a wall the hooked plane has no ring but is
+remembered. Not yet tried in Play or on a phone. An earlier sticky pick (2026-12-14) was taken out the same day: it kept
+pulling toward the old plane against the thumb.
 The ring guesses a plane's path from its speed and turn; practice targets (the Range, Combat School drills) publish
 their set path (`DrillPath`, `TrainingCourse.pathOf`), so their ring is exact (2026-10-20: the guess hit 0% with a
 pencil on Veteran long range), and their card on screen and the server's hit check use that same path at the same
@@ -363,7 +364,7 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/client/ClipGlint.luau` | The paperclip's warning glint (rules on the weapons page) |
 | `src/client/MenuController.luau` | Which screen shows; Esc; Tab opens the live standings |
 | `src/shared/TouchWords.luau` | Phone wording: "Click" becomes "Tap", "hold left click" "hold FIRE", key hints like [Space] go; TouchControls rewrites every text on screen with it on a touch screen, and puts the PC words back when the mouse takes over again (a touch laptop, Studio's Device Simulator; Settings' Shift plate stayed "BOOST" before, 2026-12-14) (tests: `tests/unit/TouchWords.spec.luau`, which also checks every lesson's text) |
-| `src/shared/AimHelp.luau` | Phone aim help numbers: how far a shot bends to the ring, how much the stick slows over an enemy (tests: `tests/unit/AimHelp.spec.luau`) |
+| `src/shared/AimHelp.luau` | Phone aim help numbers: how far a shot bends to the ring, how much the stick slows over an enemy, which plane the marker is on and the guide is hooked onto (tests: `tests/unit/AimHelp.spec.luau`) |
 | `src/client/MenuBoard.luau` | Bulletin-board main menu |
 | `src/client/ChestsScreen.luau` | The chest shelf (`HangarChests`) over the main menu, opened by the board's chest; skin chests first, Skins/Trails inside; X back to the menu |
 | `src/client/RewardNotice.luau` | The yellow note over the main menu: missions the game paid without a Claim! (the server's `takeKept`, sent once in the profile view), then once a visit any earned chests waiting ([redo decision](../decisions/2026-12-04-missions-redo-and-overlays.md)) |

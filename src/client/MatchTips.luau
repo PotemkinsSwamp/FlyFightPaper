@@ -38,6 +38,16 @@ local function LOCK_TIP(n)
 		text = "Tap 2 and your aim locks onto the blue diamond. FIRE switches it back.",
 		when = function(c) return c.flying and FlightState.leadPoint2 ~= nil and c.thumbOn >= 1 end }
 end
+-- Phones (Alan 2026-12-14, 2026-12-15): the aim guide pulls only with a thumb on the stick and not pushing away, which
+-- nobody guesses. Once a match, after 4 s chasing with the ring in reach and no thumb down, or 3 hard pushes away from
+-- one plane in 10 s; learned once it has been used for 3 s after showing, in three matches.
+local function THUMB_TIP(n)
+	local key = "tipThumb" .. n
+	return { key = key, group = "tipThumb", hint = true, once = true, point = "stick",
+		text = "Rest your thumb on the stick. It pulls your aim onto the orange ring.",
+		when = function(c) return c.thumbOff >= 4 or c.flying and c.fights >= 3 end,
+		done = function(c) return c.shownRound.tipThumb == key and c.thumbOn >= 3 end }
+end
 -- In priority order. when(c) = this tip fits right now; skip = a lesson that already taught it; point = what the
 -- arrow points at ("lift" bar or the "zone"), if anything.
 -- A hint (hint = true) is shown again (at most every GAP_SECONDS, not held back by other tips) until the player has
@@ -52,11 +62,7 @@ local TIPS = {
 	{ key = "tipFan", skip = "flight", hint = true, text = "Fly through the fan for Lift.", target = "fan",
 		when = function(c) return c.flying and c.lowLift and c.fanNearer end,
 		done = function(c) return c.flying and (c.plane:GetAttribute("Updraft") or 0) > 0 end },
-	-- Phones (Alan 2026-12-14): the aim guide only pulls with a thumb on the stick, which nobody guesses. Once a match,
-	-- after 4 s chasing with the ring in the guide's reach and no thumb down; done after 3 s of the same with one.
-	{ key = "tipThumb", hint = true, once = true, text = "Rest your thumb on the stick. It pulls your aim onto the orange ring.", point = "stick",
-		when = function(c) return c.thumbOff >= 4 end,
-		done = function(c) return c.thumbOn >= 3 end },
+	THUMB_TIP(1), THUMB_TIP(2), THUMB_TIP(3),
 	-- Phones with two weapon types (Alan 2026-12-15: "it would have to say this in the match tip. Probably a few times"):
 	-- the aim guide's switch, in three matches, while the guide is at work (three saved keys; one a match: `group`).
 	LOCK_TIP(1), LOCK_TIP(2), LOCK_TIP(3),
@@ -133,9 +139,10 @@ function Tips.start(getPlane)
 		if type(profile) == "table" and type(profile.lessons) == "table" then profileLoaded, lessons = true, profile.lessons end
 	end)
 	local foldedAt
-	-- A once-a-match hint's showings this round (cleared between rounds), and the thumb tip's two clocks: seconds in a row
-	-- the chased plane's orange ring sat in the aim guide's reach with no thumb on the stick, and with one.
-	local shownRound, thumbOff, thumbOn = {}, 0, 0
+	-- Which once-a-match hint showed this round, by group (cleared between rounds), and the thumb tip's two clocks: seconds
+	-- in a row the chased plane's orange ring sat in the aim guide's reach with no thumb on the stick, and with one not
+	-- pushing away. `fights`: the hard pushes away from one plane in the last 10 s (FlightState.push), newest last.
+	local shownRound, thumbOff, thumbOn, fights = {}, 0, 0, {}
 	-- Dev "tips again" button (FlightHUD's dev panel): every tip and hint shows again this session, seen or not.
 	Root:GetAttributeChangedSignal("DevTipsAgain"):Connect(function() seen, foldedAt = {}, nil; table.clear(shownRound) end)
 	local snapshot = {}
@@ -258,7 +265,14 @@ function Tips.start(getPlane)
 		local steering = Touch.steering or RunService:IsStudio() and typeof(Root:GetAttribute("DevStick")) == "Vector2" -- (DevStick: FlightController)
 		thumbOff = inReach and not steering and thumbOff + dt or 0
 		thumbOn = inReach and steering and thumbOn + dt or 0
-		c.thumbOff, c.thumbOn = thumbOff, thumbOn
+		local push = FlightState.push
+		if push and push ~= fights[#fights] and now - push.at < 1 then
+			if #fights > 0 and fights[#fights].plane ~= push.plane then table.clear(fights) end
+			table.insert(fights, push)
+			thumbOn = math.min(thumbOn, 0)
+		end
+		while fights[1] and now - fights[1].at > 10 do table.remove(fights, 1) end
+		c.thumbOff, c.thumbOn, c.fights, c.shownRound = thumbOff, thumbOn, #fights, shownRound
 		local known = Root:GetAttribute("DevTipsAgain") and {} or lessons
 		-- A hint whose thing is done is saved, and goes if it's showing.
 		for _, tip in TIPS do
@@ -276,7 +290,8 @@ function Tips.start(getPlane)
 				local ready = if tip.hint then now - (lastShown[tip.key] or -math.huge) >= GAP_SECONDS else now - lastEnded >= GAP_SECONDS
 				if ready and not seen[tip.key] and known[tip.key] ~= true and not (tip.skip and known[tip.skip] == true) and not (tip.once and shownRound[tip.group or tip.key]) and tip.when(c) then
 					current, shownFor = tip, 0
-					shownRound[tip.group or tip.key] = true
+					shownRound[tip.group or tip.key] = tip.key
+					thumbOn = -2 -- (the thumb tip: time to read it before using the guide counts)
 					words.Text = type(tip.text) == "function" and tip.text(c) or tip.text
 					if not tip.hint then
 						seen[tip.key] = true

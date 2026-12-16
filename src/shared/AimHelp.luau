@@ -42,6 +42,61 @@ function AimHelp.trying(combat, push, cos)
 	return 0
 end
 
+-- Which enemy the marker is on this frame, or nil. `planes`: every enemy in the air, { angle = from the aim to where you'd
+-- shoot to hit it, nose = the same from the nose (radians), range, reach = how far off it may be picked (studs), seen =
+-- nothing in the way, onScreen }. Plain: the one nearest the aim, not the plane itself (a near plane crossing the sight
+-- mustn't steal it from a far one led well ahead: Alan 2026-10-19), kept until another is STICKY nearer.
+-- Phones (`guiding`: how far the thumb pushes the stick, 0-1, or false with no thumb or no aim guide): the guide hooks the plane it starts on and the marker stays
+-- there however many others overlap it, until it is folded, out of the guide's range, out of sight or off screen for a
+-- moment, the thumb is up for a moment, the pilot pushes hard away, or keeps the aim on one other plane clearly apart from
+-- it (a hard push away swings past a neighbour: the pack test in AimHelp.spec never reached one without this) (Alan 2026-12-15,
+-- docs/decisions/2026-12-15-aim-guide-hooks-one-plane.md). `push`: the last hard push away, { plane, at } (`at` kept
+-- fresh while it is held), or nil. `memory`: a table kept between frames.
+local WIDE, STICKY = math.rad(35), math.rad(3)
+function AimHelp.pick(combat, memory, push, now, guiding, planes)
+	local hook = memory.hook
+	local it = hook and planes[hook]
+	if it then
+		if it.seen and it.onScreen then memory.seenAt = now end
+		if guiding then memory.thumbAt = now end
+		if it.range > combat.touch_assist_max_range_studs or push and push.plane == hook and push.at >= memory.hookedAt
+			or now - math.min(memory.seenAt, memory.thumbAt) >= combat.touch_hook_lost_s then it = nil end
+	end
+	local dt = math.min(now - (memory.now or now), 0.1)
+	memory.now = now
+	if it then
+		local claims = {}
+		for key, plane in planes do
+			local on = key ~= hook and guiding and guiding >= combat.touch_hook_swap_push and plane.seen and plane.range <= combat.touch_assist_max_range_studs
+				and it.angle >= math.rad(combat.touch_hook_swap_off_deg) and plane.angle <= math.rad(combat.touch_hook_swap_on_deg)
+			claims[key] = math.max(0, (memory.claims[key] or 0) + (on and dt or -dt / 2)) -- (a shaky thumb slips off for a moment)
+			if claims[key] >= combat.touch_hook_swap_s then
+				memory.hook, memory.hookedAt, memory.seenAt, memory.thumbAt, memory.claims, memory.picked = key, now, now, now, {}, key
+				return key
+			end
+		end
+		memory.claims = claims
+		memory.picked = it.seen and hook or nil -- (behind something: no marker through it, but remembered)
+		return memory.picked
+	end
+	memory.hook = nil
+	local skipped = push and now - push.at < combat.touch_hook_skip_s and push.plane or nil -- just let go of: only if it's alone
+	local target, spare, best = nil, nil, WIDE
+	for key, plane in planes do
+		local angle = plane.angle - (key == memory.picked and STICKY or 0)
+		if plane.seen and plane.range < plane.reach and angle < WIDE then
+			if key == skipped then spare = key elseif angle < best then target, best = key, angle end
+		end
+	end
+	it = target and planes[target]
+	if guiding and it and it.range <= combat.touch_assist_max_range_studs and it.nose < math.rad(combat.touch_guide_cone_deg)
+		and not (push and now - push.at < combat.touch_guide_release_s) then
+		memory.hook, memory.hookedAt, memory.seenAt, memory.thumbAt, memory.claims = target, now, now, now, {}
+	end
+	memory.picked = target or spare
+	return memory.picked
+end
+
 -- This frame's pull on the nose (radians) at full strength, `gap` radians off the ring; it has a top speed.
 function AimHelp.pull(combat, gap, dt)
 	return math.min(gap * combat.touch_guide_pull_per_s * dt, math.rad(combat.touch_guide_pull_max_deg_s) * dt, gap)
