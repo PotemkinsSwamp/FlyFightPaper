@@ -10,6 +10,7 @@ local Config=require(Root.Generated.Gameplay).combat
 local Aircraft=require(Root.Shared.Aircraft)
 local Lines=require(Root.Shared.Lines)
 local NameLine=require(script.Parent.NameLine)
+local PaperUI=require(script.Parent.PaperUI)
 local Audio=require(script.Parent.Audio)
 local ScorePopups=require(script.Parent.ScorePopups)
 local Motion=require(script.Parent.WeaponMotion)
@@ -200,6 +201,10 @@ function Effects.start(getPlane)
    local mine=event.id==myId
    local raw=mine and "You are MOST WANTED!" or "\1 is MOST WANTED!"
    addSlip({text=raw:gsub("\1",event.name),parts=NameLine.parts(raw,{["\1"]={event.name,event.level,event.prestige}}),paper=FEED_PAPER.death})
+  elseif event.kind=="bountyNo" or event.kind=="challengeNo" then
+   addSlip({text=event.text,paper=FEED_PAPER.death})
+  elseif event.kind=="bountyBack" then
+   addSlip({text="Your "..PaperUI.commas(event.amount).." Paper bounty came back.",paper=FEED_PAPER.fold})
   elseif event.kind=="death" or event.kind=="prop" then
    if event.kind=="death" then
    if event.killerId==myId then
@@ -216,7 +221,8 @@ function Effects.start(getPlane)
    local victim=event.victimId==myId and "you" or event.victim and "\1"
    local killer=event.killer and (event.killerId==myId and "you" or "\2")
    -- The wanted pilot went down (Alan 2026-12-16): the feed says that instead of how.
-   local raw=event.wanted and killer and event.victimId~=myId and (killer=="you" and "You" or killer).." took down the MOST WANTED "..victim or Lines.death(event.how or {kind=event.cause=="weapon" and "weapon" or "crash"},victim,killer)
+   local raw=event.bounty and killer and event.victimId~=myId and (killer=="you" and "You" or killer).." claimed the "..PaperUI.commas(event.bounty).." Paper bounty on "..victim
+    or event.wanted and killer and event.victimId~=myId and (killer=="you" and "You" or killer).." took down the MOST WANTED "..victim or Lines.death(event.how or {kind=event.cause=="weapon" and "weapon" or "crash"},victim,killer)
    local parts=NameLine.parts(raw,{["\1"]={event.victim,event.victimLevel,event.victimPrestige},["\2"]={event.killer,event.killerLevel,event.killerPrestige}})
    -- A slip about you wears a colour (Alan 2026-12-13): red when you are folded, gold when you fold, blue for your assist.
    local paper=event.victimId==myId and FEED_PAPER.death or event.killerId==myId and FEED_PAPER.fold or table.find(event.assists or {},myId) and FEED_PAPER.assist

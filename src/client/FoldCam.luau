@@ -25,6 +25,8 @@ local Ranks = require(Root.Shared.Ranks)
 local ScreenFit = require(script.Parent.ScreenFit)
 local Audio = require(script.Parent.Audio)
 local PartBuyNote = require(script.Parent.PartBuyNote)
+local MatchBoard = require(script.Parent.MatchBoard)
+local PilotCard = require(script.Parent.PilotCard)
 
 -- Timing, in seconds.
 local WAIT = 0.9 -- your own plane tearing apart first
@@ -154,36 +156,19 @@ function FoldCam.start(getPlane)
 	local againPaper = PaperUI.image(box, "RefoldPaper", Assets.hangarShelf.statLabel, (BOX_W - AGAIN_W) / 2, AGAIN, AGAIN_W, AGAIN_W / PLATE)
 	againPaper.ScaleType = Enum.ScaleType.Stretch -- (sized to its own shape)
 	local again = on(againPaper, "Refold", "Tap to refold", AGAIN_W, AGAIN_W / PLATE, 44)
-	-- Folded by your rival (Alan 2026-12-16): the count between you, up top for as long as the fold cam shows: "You 1 - 3
-	-- Mia" on charcoal paper over purple, RIVAL on its top edge. Their number slams up to the new count.
-	local RIVAL, PURPLE, TALLY = 820, Color3.fromRGB(132, 60, 214), 0.4 -- its width, the rival's colour (FlightHUD MARKS), seconds to the slam
-	local rivalBoard = Instance.new("Frame")
-	rivalBoard.Name, rivalBoard.BackgroundTransparency, rivalBoard.AnchorPoint = "Rival", 1, Vector2.new(0.5, 0)
-	rivalBoard.Size, rivalBoard.Visible, rivalBoard.Parent = UDim2.fromOffset(RIVAL, RIVAL / PLATE), false, gui
-	local rivalPop = Instance.new("UIScale")
-	rivalPop.Parent = rivalBoard
-	local function sheet(key, x, y, w, turn, colour)
-		local paper = PaperUI.image(rivalBoard, key, Assets.hangarShelf.statLabel, x, y, w, w / PLATE, turn)
-		paper.ScaleType, paper.ImageColor3 = Enum.ScaleType.Stretch, colour -- (its own shape)
-		return paper
-	end
-	sheet("Under", -22, -6, RIVAL + 44, 1.2, PURPLE)
-	sheet("Paper", 0, 0, RIVAL, -0.8, BROWN)
-	on(sheet("Plate", RIVAL / 2 - 140, -44, 280, -3, PURPLE), "Words", "RIVAL", 280, 280 / PLATE, 58)
-	local function score(key, x, w, size, colour, align)
-		local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(rivalBoard, key, "", x, 46, w, 150, size)))
-		label.TextColor3, label.TextXAlignment = colour, align
-		return label
-	end
-	local MINE, THEIRS = Color3.fromRGB(125, 205, 255), Color3.fromRGB(214, 160, 255)
-	local you = score("You", 0, 75, 76, MINE, Enum.TextXAlignment.Right)
-	local myCount = score("Mine", 0, 100, 142, MINE, Enum.TextXAlignment.Center)
-	local dash = score("Dash", 0, 70, 90, WHITE, Enum.TextXAlignment.Center)
-	you.Text, dash.Text = "You", "-"
-	local theirCount = score("Theirs", 0, 100, 142, THEIRS, Enum.TextXAlignment.Center)
+	-- Folded by your rival, or the pilot you are in a challenge with (Alan 2026-12-16): the count between you, up top for as
+	-- long as the fold cam shows: "You 1 - 3 Mia" (MatchBoard). Their number slams up to the new count.
+	local RIVAL, TALLY = 820, 0.4 -- the board's width; seconds to the slam
+	local board = MatchBoard.new(gui, "Rival", RIVAL)
+	local rivalBoard, rivalPop = board.frame, board.pop
+	local MINE, THEIRS = Color3.fromRGB(125, 205, 255), { rival = Color3.fromRGB(214, 160, 255), challenge = Color3.fromRGB(140, 235, 160) }
+	local you = board.say("You", "You", 0, 46, 75, 150, 76, MINE, Enum.TextXAlignment.Right)
+	local myCount = board.say("Mine", "", 0, 46, 100, 150, 142, MINE)
+	local dash = board.say("Dash", "-", 0, 46, 70, 150, 90)
+	local theirCount = board.say("Theirs", "", 0, 46, 100, 150, 142)
 	local theirPop = Instance.new("UIScale")
 	theirPop.Parent = theirCount
-	local rivalName = score("Name", 0, 390, 76, THEIRS, Enum.TextXAlignment.Left)
+	local rivalName = board.say("Name", "", 0, 46, 390, 150, 76, nil, Enum.TextXAlignment.Left)
 	-- The row stays in the middle of the paper whatever the name's length; a long name gets all the room there is.
 	local function nameRival(text)
 		local room = math.clamp((utf8.len(text) or #text) * 21, 70, 390) -- (about 20 a letter, measured in Play)
@@ -294,7 +279,7 @@ function FoldCam.start(getPlane)
 	-- off the buttons still refolds.
 	local hovered, boxAt = nil, nil -- the button under the mouse; when Roblox's box was asked for (nil: closed)
 	local function interested()
-		return hovered ~= nil and hovered.Parent ~= nil or PartBuyNote.isOpen()
+		return hovered ~= nil and hovered.Parent ~= nil or PartBuyNote.isOpen() or PilotCard.isOpen()
 			or Opening.busy() -- (a bought look's unlock paper, up until Done: Alan 2026-12-13)
 			or Root:GetAttribute("OverlayOpen") == true -- (the Hangar from Find in Hangar, or any menu, over it)
 			or boxAt ~= nil and os.clock() - boxAt < Gameplay.combat.fold_cam_hold_max_seconds -- (a box never heard closing)
@@ -581,12 +566,26 @@ function FoldCam.start(getPlane)
 			end
 			ownTag(false)
 			fill(shot.folder, shot.who, shot.weapon)
-			local me = Players.LocalPlayer
-			shot.rival = me:GetAttribute("RivalId") == shot.folder.Name and (me:GetAttribute("RivalThem") or 0) or nil
-			rivalBoard.Visible = shot.rival ~= nil
-			if shot.rival then
-				myCount.Text, theirCount.Text, theirPop.Scale = tostring(me:GetAttribute("RivalMe") or 0), tostring(math.max(shot.rival - 1, 0)), 1
+			local me, kind = Players.LocalPlayer, nil
+			for _, each in { { "challenge", "ChallengeId", "ChallengeMe", "ChallengeThem" }, { "rival", "RivalId", "RivalMe", "RivalThem" } } do
+				if not kind and me:GetAttribute(each[2]) == shot.folder.Name then
+					kind, shot.rival = each[1], me:GetAttribute(each[4]) or 0
+					myCount.Text = tostring(me:GetAttribute(each[3]) or 0)
+				end
+			end
+			rivalBoard.Visible = kind ~= nil
+			if kind then
+				board.paint(kind, kind:upper())
+				theirCount.TextColor3, rivalName.TextColor3 = THEIRS[kind], THEIRS[kind]
+				theirCount.Text, theirPop.Scale = tostring(math.max(shot.rival - 1, 0)), 1
 				nameRival(shot.who[1] or "")
+			end
+			-- Getting back at them: a bounty or a challenge, from here (PilotCard).
+			local who = { id = shot.folder.Name, name = shot.who[1], level = shot.who[2], prestige = shot.who[3] }
+			for _, each in { { "Bounty", "yellow", 0, PilotCard.canBounty, PilotCard.bounty }, { "Challenge", "green", BOX_W - 168, PilotCard.canChallenge, PilotCard.challenge } } do
+				if mine and each[4](who.id) then
+					table.insert(made, watched(PaperUI.button(box, each[1], Assets.mainmenu.strip[each[2]], each[1], each[3], AGAIN + 24, 168, 44, 0, function() each[5](who) end, 34)))
+				end
 			end
 		end
 		local side, long = shot.side, shot.long

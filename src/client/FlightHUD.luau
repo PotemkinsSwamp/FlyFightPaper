@@ -105,10 +105,14 @@ function HUD.start(getPlane, action)
 		return other ~= me and (team == "" or other:GetAttribute("Team") ~= team)
 	end
 	-- Planes that matter more get an outline of their own and a word above the name (Alan 2026-12-16,
-	-- docs/plan/PLAYER-INTERACTION-PLAN.md): the first that fits. Everyone sees WANTED; a rival only the one who has it.
+	-- docs/plan/PLAYER-INTERACTION-PLAN.md): the first that fits. Everyone sees WANTED and
+	-- BOUNTY; CHALLENGE and RIVAL only the one who has them.
+	local MARK = require(script.Parent.MatchBoard).COLOURS
 	local MARKS = {
-		{ word = "WANTED", color = Color3.fromRGB(225, 20, 35), pulse = true, fits = function(other) return other:GetAttribute("Wanted") == true end },
-		{ word = "RIVAL", color = Color3.fromRGB(170, 85, 255), fits = function(other) return Players.LocalPlayer:GetAttribute("RivalId") == other.Name end },
+		{ word = "WANTED", color = MARK.wanted, pulse = true, fits = function(other) return other:GetAttribute("Wanted") == true end },
+		{ word = "BOUNTY", color = MARK.bounty, fits = function(other) return (other:GetAttribute("Bounty") or 0) > 0 end },
+		{ word = "CHALLENGE", color = MARK.challenge, fits = function(other) return Players.LocalPlayer:GetAttribute("ChallengeId") == other.Name end },
+		{ word = "RIVAL", color = MARK.rival, fits = function(other) return Players.LocalPlayer:GetAttribute("RivalId") == other.Name end },
 	}
 	local function markOf(other)
 		for _, mark in MARKS do if mark.fits(other) then return mark end end
@@ -807,7 +811,7 @@ function HUD.start(getPlane, action)
 				outline.Parent = other
 				markWord(other, mark, outline.Enabled)
 			else
-				markWord(other, markOf(other), other:GetAttribute("State") == "FLYING") -- you, when you are the one wanted
+				markWord(other, markOf(other), other:GetAttribute("State") == "FLYING") -- you, when you are the one wanted or hunted
 			end
 		end
 		local state = plane:GetAttribute("State")

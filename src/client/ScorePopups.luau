@@ -237,8 +237,10 @@ function ScorePopups.start()
 			if event.kind == "score" and type(event.points) == "number" then show(event) end
 			if event.kind == "death" and event.victimId == myId then finish(list) end -- folded: the chain is over
 			if event.kind ~= "death" or event.practice then continue end
-			if event.wanted and event.killerId == myId then
-				local text = string.format("+%d PAPER, MOST WANTED", POINTS.most_wanted_paper)
+			local paid = event.killerId == myId and {} or nil -- Paper, not points: lines of their own
+			if paid and event.wanted then table.insert(paid, string.format("+%d PAPER, MOST WANTED", POINTS.most_wanted_paper)) end
+			if paid and event.bounty then table.insert(paid, string.format("+%d PAPER, BOUNTY", event.bounty)) end
+			for _, text in paid or {} do
 				if list then addRow(nil, nil, Color3.fromRGB(110, 225, 120), true, text) else popup({ text = text }) end
 			end
 		end

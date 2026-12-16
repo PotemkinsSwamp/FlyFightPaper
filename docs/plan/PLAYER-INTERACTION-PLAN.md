@@ -153,9 +153,21 @@ Everything before the beta (Alan 2026-12-16). Claude's building order:
 1. **Scoring rules:** the ten bonuses, TEACHER'S PET, Most Wanted, who your rival is. **Built 2026-12-16, 993 tests pass, not yet played.**
 2. **What shows in flight:** the outlines and words, the feed's news, the rival's score in the fold cam. **Built 2026-12-16, checked in Claude's Play.**
 3. **Voice** and mute. Needs a test with two accounts and mics.
-4. **New screens, pictures to Alan first:** the name card, the bounty notice, the challenge message, the audience's buttons, notes and doodles.
-5. **Bounties' Paper** (saving) and challenges, each with bots.
-6. Full profiles stay in Update 1.
+4. **Screens, from papers already in the game:** the name card, the bounty notice, the challenge messages, GLOAT and GOOD GAME, the fold cam's Bounty and Challenge buttons.
+   **Written 2026-12-16, compiled, never run:** Studio was taken. The one new picture, the
+   [target mark](../../.planning/interactions/bounty/target-512.png), waits for Alan's upload go (then `Assets.ingame.bountyTarget`). The name card shows the
+   mini profile at once instead of behind a "See profile" button.
+5. **Bounties' Paper** (saving) and challenges, each with bots. What the screens expect from the server's challenge side is below.
+6. **Still to write:** the audience's clap and paper, notes and doodles, mute on the name card (with voice).
+7. Full profiles stay in Update 1.
+
+**The challenge's server side, as the screens already use it** (`RoundAction` in, `CombatEvents` out to the one player):
+- In: "challenge" with a pilot's id; "challengeAnswer" true or false (15 s on the screen, the server waits a little longer, then no); "challengeDone" "gloat" or
+  "goodgame" from the winner.
+- Out: `challengeAsk` { name }; `challengeOn` { name } to both; `challengeNo` { text }; `challengeEnd` { won = true, false or nil for a tie, me, them, name };
+  `challengeSaid` { said, from = the winner's pilot id, name } to the loser.
+- On the player: `ChallengeOk` (may invite somebody now: the Challenge buttons stay hidden without it), `ChallengeId`, `ChallengeMe`, `ChallengeThem`.
+- One challenge a player at a time, enemies only; the count starts when it is accepted. Bots accept, invite now and then, and pick GLOAT or GOOD GAME at random.
 
 ## What we count
 Alan (2026-12-16): count all of it, how often it happens and how often it gets used. Each bonus by name; Most Wanted marked, claimed and crashed; rivals made;

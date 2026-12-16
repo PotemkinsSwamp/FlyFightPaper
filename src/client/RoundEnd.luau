@@ -16,6 +16,7 @@ local Report = require(script.Parent.Report)
 local Cutscene = require(script.Parent.WinnersCutscene)
 local WinnersSound = require(script.Parent.WinnersSound)
 local LevelBar = require(script.Parent.LevelBar)
+local PilotCard = require(script.Parent.PilotCard)
 local CommerceRules = require(Root.Shared.CommerceRules)
 local Prices = require(Root.Shared.RobuxPrices) -- Roblox's price for this player
 local JarRules = require(Root.Generated.Economy).paper_jar
@@ -139,6 +140,14 @@ function RoundEnd.start()
 			row.name.Position = row.name.Position + UDim2.fromOffset(34, 0)
 			row.name.Size = row.name.Size - UDim2.fromOffset(34, 0)
 			for k, column in NUMBERS do row.numbers[column[2]] = at(k + 2, column[1], 30, 40) end
+			-- A tap on a name opens that pilot's card (PilotCard, Alan 2026-12-16).
+			local tap = Instance.new("TextButton")
+			tap.Name, tap.Text, tap.BackgroundTransparency, tap.ZIndex = "Tap" .. i, "", 1, row.name.ZIndex + 3
+			tap.Position, tap.Size, tap.Parent = UDim2.fromOffset(COLS[1], y), UDim2.fromOffset(COLS[3] - COLS[1], ROW_PITCH), page
+			tap.Activated:Connect(function()
+				local p = row.pilot
+				if p then PilotCard.show({ id = p.actorId, name = p.displayName, level = p.level, prestige = p.prestige, kills = p.kills, assists = p.assists }) end
+			end)
 			row.ring = ring(page, "GradeRing" .. i, COLS[7] + 5, y + 7, COLS[8] - COLS[7] - 10, ROW_PITCH - 14)
 			row.grade = style(at(7, "Grade", 38, 44), nil, RED_PEN)
 			it.rows[i] = row
@@ -356,6 +365,7 @@ function RoundEnd.start()
 		for i, row in it.rows do
 			local p = list[i]
 			if i == ROWS and myLine and myLine >= ROWS then p = state.mine end
+			row.pilot = p
 			local place = p and rank(p, p == state.mine and myLine or i)
 			row.place.Text = place and placeWord(place) or ""
 			local name, cut = p and p.displayName or "", nil

@@ -1,0 +1,256 @@
+-- What players do to each other, told on the screen (Alan 2026-12-16, docs/plan/PLAYER-INTERACTION-PLAN.md), on MatchBoard's
+-- charcoal boards under the match strip, one at a time:
+--   bounty: everyone sees who put how much on whom (his pick: torn black paper on red with a classic target mark);
+--   challenge: the invitation (Accept / No, Y / N on a keyboard), that it is on, and how it ended; the winner may GLOAT or
+--   say GOOD GAME, and the loser sees the winner's avatar do it.
+-- The server's side: RoundRuntime (the events on CombatEvents).
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Input = game:GetService("UserInputService")
+local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
+local Assets = require(Root.Shared.UIAssets)
+local Clips = require(Root.Generated.Gameplay).rounds.emote_clips
+local PaperUI = require(script.Parent.PaperUI)
+local NameLine = require(script.Parent.NameLine)
+local MatchBoard = require(script.Parent.MatchBoard)
+local Audio = require(script.Parent.Audio)
+
+local MatchNotices = {}
+local player = Players.LocalPlayer
+local GOLD, RED, GREEN = Color3.fromRGB(255, 222, 40), Color3.fromRGB(255, 70, 80), Color3.fromRGB(140, 235, 160)
+local TOP = 112 -- px at 1080p: just under the match strip
+local HOLD = 3 -- seconds a bounty notice stays (Alan)
+local ANSWER = 15 -- seconds to answer a challenge (the server waits a little longer)
+-- Roblox's own moves for the gloat; they work on blocky hands.
+local POINT, LAUGH = "rbxassetid://507770453", "rbxassetid://507770818"
+local gui
+
+local function unit()
+	local view = workspace.CurrentCamera.ViewportSize
+	return math.min(view.Y / 1080, view.X / 1400)
+end
+local function tween(thing, seconds, goal, style, way)
+	local t = TweenService:Create(thing, TweenInfo.new(seconds, style or Enum.EasingStyle.Quad, way or Enum.EasingDirection.Out), goal)
+	t:Play()
+	return t
+end
+-- Something else has the screen: a menu, the fold cam, the winners' scene.
+local function busy()
+	local fold = player.PlayerGui:FindFirstChild("FoldCam")
+	return Root:GetAttribute("OverlayOpen") == true or Root:GetAttribute("Cutscene") == true or Root:GetAttribute("WinnersMoment") == true
+		or fold ~= nil and fold.Enabled
+end
+
+-- One at a time: a notice that can't show within `patience` seconds is dropped.
+local line, running = {}, false
+local function queue(patience, show)
+	table.insert(line, { patience = patience, since = os.clock(), show = show })
+	if running then return end
+	running = true
+	task.spawn(function()
+		while line[1] do
+			local next = table.remove(line, 1)
+			while busy() and os.clock() - next.since < next.patience do task.wait(0.2) end
+			if not busy() then
+				local ok, problem = pcall(next.show)
+				if not ok then warn("Match notice: " .. tostring(problem)) end
+			end
+		end
+		running = false
+	end)
+end
+
+-- A board slams down from 1.6 times its size; `at`: how far across the screen. leave(): crumples away.
+local function slam(name, width, kind, tab, at)
+	local board = MatchBoard.new(gui, name, width)
+	local u = unit()
+	board.paint(kind, tab)
+	board.frame.Position = UDim2.new(at or 0.5, 0, 0, (TOP + (tab and 40 or 0)) * u)
+	board.pop.Scale, board.frame.Visible = 1.6 * u, true
+	tween(board.pop, 0.13, { Scale = u }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	function board.leave()
+		Audio.play("chestPaper")
+		tween(board.pop, 0.28, { Scale = 0.1 * u }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		tween(board.frame, 0.28, { Rotation = 40, Position = board.frame.Position + UDim2.fromOffset(0, 90 * u) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In).Completed:Wait()
+		board.frame:Destroy()
+	end
+	return board
+end
+-- A piece on a board pops in from twice its size.
+local function popIn(piece, from)
+	local grow = Instance.new("UIScale")
+	grow.Scale, grow.Parent = from or 1.8, piece
+	piece.Visible = true
+	tween(grow, 0.16, { Scale = 1 }, Enum.EasingStyle.Back)
+end
+
+-- The bounty, in Alan's order: the paper slams on with a low boom, the target spins in and locks with a click, the words
+-- land with the target's name last, it holds, then crumples away.
+local function bounty(event)
+	local me = tostring(player.UserId)
+	local board = slam("Bounty", 780, "bounty")
+	local boom = Audio.play("comboSlam")
+	if boom then boom.PlaybackSpeed *= 0.55 end
+	local X, WIDE, HIGH = 218, 520, board.height
+	local target = PaperUI.image(board.frame, "Target", Assets.ingame.bountyTarget or "", 36, HIGH / 2 - 82, 164, 164)
+	local by = board.say("By", "", X, 16, WIDE, 66, 60)
+	local middle = Instance.new("Frame")
+	middle.Name, middle.BackgroundTransparency, middle.Position, middle.Size = "Middle", 1, UDim2.fromOffset(X, 84), UDim2.fromOffset(WIDE, 48)
+	local row = Instance.new("UIListLayout")
+	row.FillDirection, row.HorizontalAlignment, row.VerticalAlignment, row.Padding = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center, UDim.new(0, 10)
+	row.SortOrder, row.Parent, middle.Parent = Enum.SortOrder.LayoutOrder, middle, board.frame
+	for i, part in { { "has put a", 34 }, { PaperUI.commas(event.amount), 48, GOLD }, { "Paper bounty on", 34 } } do
+		local words = PaperUI.words(middle, "Part" .. i, part[1], 0, 0, 0, 48, part[2])
+		words.AutomaticSize, words.TextColor3, words.LayoutOrder = Enum.AutomaticSize.X, part[3] or Color3.new(1, 1, 1), i
+	end
+	local on = board.say("On", "", X, 136, WIDE, 66, 60, RED)
+	NameLine.draw(by, { event.byId == me and "You" or event.by }, WIDE)
+	NameLine.draw(on, { event.targetId == me and "YOU!" or event.target }, WIDE)
+	by.Visible, middle.Visible, on.Visible, target.Visible = false, false, false, false
+	task.wait(0.2)
+	target.Visible, target.Rotation = true, -200
+	local grow = Instance.new("UIScale")
+	grow.Scale, grow.Parent = 0.2, target
+	tween(grow, 0.32, { Scale = 1 }, Enum.EasingStyle.Back)
+	tween(target, 0.32, { Rotation = 0 }, Enum.EasingStyle.Quad).Completed:Wait()
+	Audio.play("plate")
+	popIn(by)
+	task.wait(0.18)
+	popIn(middle, 1.3)
+	task.wait(0.28)
+	popIn(on, 2.2)
+	Audio.play("chestKnock")
+	task.wait(HOLD)
+	board.leave()
+end
+
+local function action(...) Root.RoundAction:FireServer(...) end
+-- Two paper buttons on a board's lower half; press(n) once, or nil when `seconds` run out. Y and N answer on a keyboard
+-- (the mouse is the aim in flight). ponytail: a player who put Boost on Y or N does both; they are only read while it asks.
+local function choose(board, seconds, options, keys)
+	local answer
+	local function pick(n) answer = answer or n end
+	for n, option in options do
+		local typed = keys and not Input.TouchEnabled and option.key
+		PaperUI.button(board.frame, option.name, Assets.mainmenu.strip[option.strip], option.text .. (typed and " (" .. typed .. ")" or ""),
+			n == 1 and 150 or 430, board.height - 92, 240, 62, 0, function() pick(n) end, 38)
+	end
+	local heard = keys and Input.InputBegan:Connect(function(input, taken)
+		if taken then return end
+		for n, option in options do if input.KeyCode == Enum.KeyCode[option.key] then pick(n) end end
+	end)
+	local start = os.clock()
+	while not answer and os.clock() - start < seconds and player:GetAttribute("InMatch") do task.wait() end
+	if heard then heard:Disconnect() end
+	return answer
+end
+
+local function asked(event)
+	local board = slam("Challenge", 820, "challenge", "CHALLENGE")
+	Audio.play("chestKnock")
+	NameLine.draw(board.say("Who", "", 40, 34, 740, 66, 54), { event.name, { text = " challenges you!", colour = GREEN } }, 720)
+	board.say("Rule", "Most folds by the end of the round wins.", 40, 96, 740, 40, 32)
+	local answer = choose(board, math.max(2, ANSWER - (os.clock() - event.at)), { { name = "Accept", text = "Accept", strip = "green", key = "Y" }, { name = "No", text = "No", strip = "red", key = "N" } }, true)
+	action("challengeAnswer", answer == 1)
+	board.leave()
+end
+local function on(event)
+	local board = slam("Challenge", 720, "challenge", "CHALLENGE")
+	Audio.play("chestKnock")
+	NameLine.draw(board.say("Who", "", 40, 46, 640, 80, 66), { "You vs ", { text = event.name, colour = GREEN } }, 620)
+	board.say("Rule", "Most folds by the end of the round wins.", 40, 126, 640, 40, 30)
+	task.wait(2.4)
+	board.leave()
+end
+-- How it ended, left of the report card; the winner's two buttons.
+local function ended(event)
+	local board = slam("Challenge", 820, "challenge", "CHALLENGE", 0.33)
+	Audio.play("chestKnock")
+	local score = string.format("%d - %d", event.me, event.them)
+	local words = event.won == nil and { "You and ", { text = event.name, colour = GREEN }, " tied " .. score }
+		or event.won and { "You beat ", { text = event.name, colour = GREEN }, " " .. score .. "!" }
+		or { { text = event.name, colour = GREEN }, " beat you " .. score }
+	NameLine.draw(board.say("Who", "", 40, event.won and 40 or 70, 740, 80, 60), words, 720)
+	if event.won then
+		local answer = choose(board, 12, { { name = "Gloat", text = "GLOAT", strip = "red" }, { name = "GoodGame", text = "GOOD GAME", strip = "blue" } })
+		if answer then action("challengeDone", answer == 1 and "gloat" or "goodgame") end
+	else task.wait(4) end
+	board.leave()
+end
+
+-- The winner's own avatar, copied from their desk, doing it in a picture on the loser's screen. A gloat holds up the
+-- loser's plane crumpled into a ball, points and laughs; good game is the Good Game emote's wave.
+local function said(event)
+	local desk
+	for _, model in workspace:GetDescendants() do
+		if model:IsA("Model") and model:GetAttribute("SeatedAvatar") and model:GetAttribute("PilotId") == event.from then desk = model break end
+	end
+	local gloat = event.said == "gloat"
+	local board = slam("Said", 820, "challenge", gloat and "GLOAT" or "GOOD GAME", 0.33)
+	NameLine.draw(board.say("Who", "", 300, 60, 480, 110, 54), { { text = event.name, colour = GREEN }, gloat and " is gloating!" or ": good game!" }, 470)
+	local view = Instance.new("ViewportFrame")
+	view.Name, view.BackgroundTransparency, view.Position, view.Size = "Picture", 1, UDim2.fromOffset(40, -70), UDim2.fromOffset(260, 330)
+	view.Ambient, view.LightColor, view.Parent = Color3.fromRGB(190, 180, 170), Color3.fromRGB(255, 245, 230), board.frame
+	local copy = desk and desk:Clone()
+	local human = copy and copy:FindFirstChildOfClass("Humanoid")
+	local root = copy and copy:FindFirstChild("HumanoidRootPart")
+	if human and root then
+		for _, thing in copy:GetDescendants() do if thing:IsA("LuaSourceContainer") or thing.Name == "Collision" then thing:Destroy() end end
+		local world = Instance.new("WorldModel")
+		world.Parent = view
+		root.Anchored, copy.Parent = true, world
+		copy:PivotTo(CFrame.new())
+		local tall = copy:GetExtentsSize().Y
+		local camera = Instance.new("Camera")
+		camera.FieldOfView, camera.Parent, view.CurrentCamera = 40, view, camera
+		camera.CFrame = CFrame.lookAt(root.Position + root.CFrame.LookVector * tall * 1.7 + Vector3.yAxis * tall * 0.15, root.Position + Vector3.yAxis * tall * 0.08)
+		local animator = human:FindFirstChildOfClass("Animator") or Instance.new("Animator", human)
+		local function play(id, looped)
+			local clip = Instance.new("Animation")
+			clip.AnimationId = id
+			local ok, track = pcall(animator.LoadAnimation, animator, clip)
+			if ok then track.Priority, track.Looped = Enum.AnimationPriority.Action4, looped; track:Play(0.1) end
+			return ok and track or nil
+		end
+		local hand = copy:FindFirstChild("LeftHand") or copy:FindFirstChild("Left Arm")
+		if gloat and hand then -- (PlaneDeaths' paper ball: white blocks turned every which way)
+			for i = 1, 4 do
+				local piece = Instance.new("Part")
+				piece.Size, piece.Color, piece.Material, piece.CanCollide = Vector3.one * tall * 0.11, Color3.fromRGB(240, 238, 232), Enum.Material.SmoothPlastic, false
+				piece.CFrame = hand.CFrame * CFrame.new(0, -tall * 0.07, 0) * CFrame.Angles(i * 1.1, i * 0.7, i * 1.9)
+				local weld = Instance.new("WeldConstraint")
+				weld.Part0, weld.Part1, weld.Parent = hand, piece, piece
+				piece.Parent = copy
+			end
+		end
+		if gloat then
+			play(POINT, false)
+			task.delay(1.6, function() if copy.Parent then play(LAUGH, true) end end)
+		else play(Clips.GoodGameWave, true) end
+	else view:Destroy() end
+	task.wait(4.5)
+	board.leave()
+end
+
+local SHOW = {
+	bounty = { 8, bounty }, challengeAsk = { ANSWER - 3, asked }, challengeOn = { 6, on },
+	challengeEnd = { 60, ended }, challengeSaid = { 30, said }, -- (they wait for the winners' scene to end)
+}
+function MatchNotices.show(event)
+	local how = SHOW[event.kind]
+	if not how then return end
+	event.at = os.clock()
+	queue(how[1], function() how[2](event) end)
+end
+
+function MatchNotices.start()
+	gui = Instance.new("ScreenGui")
+	gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.DisplayOrder = "MatchNotices", false, true, 12
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.Parent = player:WaitForChild("PlayerGui")
+	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
+		for _, event in events do MatchNotices.show(event) end
+	end)
+end
+
+return MatchNotices
