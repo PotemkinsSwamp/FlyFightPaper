@@ -4,6 +4,12 @@ local root = script.Parent.Parent
 local player = game:GetService("Players").LocalPlayer
 local starts = {45,160,275,390}
 local duration, warning = 40, 8
+function Blizzard.window(epoch,now)
+    for _,offset in starts do
+        local first=epoch+offset
+        if now>=first and now<first+duration then return first,first+duration end
+    end
+end
 local function ease(t)
 	t=math.clamp(t,0,1)
 	return t*t*(3-2*t)

@@ -206,6 +206,10 @@ local function stormAt(now,round)
     end
     return nil
 end
+function Events.window(now)
+    local start=stormAt(now,arena:GetAttribute("LabStart"))
+    if start and now>=start+WARN then return start+WARN,start+TAIL end
+end
 local function serverTick(now)
     local start=stormAt(now,arena:GetAttribute("LabStart"))
     if start~=epoch then

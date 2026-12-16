@@ -2,6 +2,10 @@
 
 This is a future map, outside all live projects. The [approved sketch](../../.planning/second-map/layout/index.html) sets the layout and [flight plan](../../.planning/second-map/layout/flight-plan.svg) shows this trial. The planet cradle swings continuously. The [class hamster](../../docs/decisions/2026-12-13-class-pet.md) rests, runs the tunnels and grabs passing planes. Two existing updrafts and twenty speed pickups use the game's systems.
 
+## Discoveries
+
+[WeatherAwards](../../docs/decisions/2026-12-15-weather-awards.md) reads the LabEvents and Blizzard clocks in the combined rehearsal. Icefall keeps a trigger until the cluster breaks. HazardBurst reports the final hit and LabGerbil reports the catch. All four feed the active player's existing milestone queue. Run [the controlled checks](../../docs/playtests/2026-12-15-weather-awards.md) before changing the clocks or room lifecycle.
+
 ## Shattering
 
 In ThreeMaps FlightTest [all classes contribute damage](../../docs/decisions/2026-12-15-weather-damage.md). The Precision Paperclip passes through and cannot contribute or finish a break. Try one Stubby Crayon hit or accumulate the same damage with the Paper Pellet Gun and Thumbtack Shooter. See the [mixed-hit tests](../../docs/playtests/2026-12-15-weather-damage.md). Choose Maps > Science Lab, then Maps > Test eruption. The normal warning still runs. For Snow Day, fly toward the pond within the giant's throwing lane and intercept a snowball after release. The Maps shortcut only affects a local developer in an active lab match.

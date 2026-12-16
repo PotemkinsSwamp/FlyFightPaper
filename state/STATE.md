@@ -1,6 +1,7 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked
+- [Hidden weather goals](../docs/playtests/2026-12-15-weather-awards.md) and notices are in ThreeMaps. Try My Profile > Achievements > Flying, then launch in a normal round.
 - [The First Fold refresh](../docs/playtests/2026-12-15-first-fold-refresh.md) is in the existing local ThreeMaps-FlightTest. The beta and the recording session are untouched.
 - The normal clock, winners, vote and next match work. Both city layouts use the rebuilt tower and carpet. The lab shares the lighting and room materials.
 - [Rebuild](../future/science-lab/README.md#three-map-rehearsal) uses pinned code, the local Lune conversion of Studio art and the Update 1 vault. The published binary could not be downloaded.
@@ -11,4 +12,4 @@
 
 ## Next
 - Check streaming and frame pacing on real devices before integration. The room transfer still has a hitch.
-- Resume hidden achievements and their notices only after reviewing this refresh.
+- Review the six discovery hints and unlock pace with Alan before release.

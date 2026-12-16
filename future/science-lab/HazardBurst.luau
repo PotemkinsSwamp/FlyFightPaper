@@ -151,6 +151,10 @@ function Burst.split(combat,shot,hit)
         giant.ball=nil
         giant.rig.model:SetAttribute("PondBall",nil)
     elseif not Lab.shatter(hit.index,hit.item,hit.at) then return false end
+    local pilot=flight.byId[shot.owner]
+    if pilot and flight.onMilestone and pilot.life==shot.life then
+        flight.onMilestone(pilot,snow and "snowBroken" or "rocksBroken")
+    end
     local rng=state.random
     local drift=hit.speed*.32
     -- Three opposed pairs, tilted afresh for each impact. Nothing homes.

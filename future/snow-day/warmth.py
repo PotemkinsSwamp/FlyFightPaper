@@ -45,17 +45,13 @@ def install(doc,client,add,name,combined=False):
           (anchor,anchor+'\n   Pond.react(self.flight,shot.position,delta,shot.radius,now,result,target and t or nil)'))
     death="function Lines.plan(how, killer)"
     patch("Lines",(death,'Lines.ways.pondBall={"{v} got snowballed"}\nLines.ways.pondBump={"{v} flew into the snowman"}\nLines.ways.pondGiant={"{v} got swatted by the snowman"}\n'+death))
-    props='local props=require(script.Parent.PropsService).new(flight.room)'
-    # Observe existing map impact notifications only in this rehearsal.
-    patch('Bootstrap',(props,props+"""
-local fallingIce=require(root.Trial.Icefall)
-local forward=combat.emit
-function combat:emit(event)
- forward(self,event)
- if event.kind=="end" and event.wall and event.position then
-  fallingIce.disturb(flight,event.position)
+    # Keep the owner on the server. The client impact cue needs no credit fields.
+    end_hit=' self:emit({kind="end",id=shot.id,position=position or shot.position,wall=wall})'
+    patch("CombatService",(end_hit,''' if wall and position then
+  local owner=self.flight.byId[shot.owner]
+  require(Root.Trial.Icefall).disturb(self.flight,position,owner and owner.life==shot.life and owner or nil)
  end
-end"""),kind='Script')
+'''+end_hit))
     start='assert(self.engine:startRound(mode or "FFA"))'
     stop='self.flight:setSafe(true);self.combat.enabled=false;self.bots.enabled=false'
     snow_start='Root:SetAttribute("SnowRound",workspace:GetServerTimeNow())'

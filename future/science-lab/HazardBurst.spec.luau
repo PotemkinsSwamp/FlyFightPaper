@@ -91,15 +91,23 @@ local function run()
             local shot={weapon=f.catalog:get(id),owner=by or "O",origin=origin-Vector3.xAxis*(distance or 10)}
             return Burst.split(c,shot,hit)
         end
+        local breaks={}
+        function f.onMilestone(p,key)
+            assert(key=="snowBroken")
+            table.insert(breaks,p)
+        end
         local counts={pellet=20,staple=9,spitball=14,rubber=25,thumbtack=7,popper=8,
             eraser=2,crayon=1,pencil=1}
         for id,count in counts do
+            local total=#breaks
             local h=fresh()
             for i=1,count do
+                assert(#breaks==total,"credited partial hit")
                 assert(strike(h,id),id)
                 assert(#s.pieces==(if i==count then 6 else 0),id.." hit "..i)
             end
             assert(not f.giant.ball and not strike(h,id) and #s.pieces==6,"duplicate "..id)
+            assert(#breaks==total+1 and breaks[#breaks]==owner,"wrong break credit")
             table.clear(s.pieces)
         end
         local ranged=fresh()
@@ -116,7 +124,10 @@ local function run()
         assert(strike(h,"thumbtack") and h.item.chipDamage==36)
         assert(strike(h,"spitball","T") and h.item.chipDamage==39 and #s.pieces==0)
         assert(not strike(h,"paperclip","T") and h.item.chipDamage==39 and #s.pieces==0)
+        assert(#breaks==9,"extra award")
         assert(strike(h,"pellet","T") and #s.pieces==6)
+        assert(#breaks==10 and breaks[10]==target,"wrong final pilot")
+        f.onMilestone=nil
         for _,piece in s.pieces do assert(piece.owner==target and piece.weapon=="pellet") end
         table.clear(s.pieces)
         f.giant=nil

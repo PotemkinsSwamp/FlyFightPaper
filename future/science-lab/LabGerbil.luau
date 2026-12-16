@@ -87,6 +87,9 @@ function Pet.step(flight,p,dt,state,inTube,now)
         if data.target~=p.model or motion.caught or inTube~=motion.tube then return false end
         if Pet.catch(last,pos,age-dt,age,vec(motion.goal)) and clear(vec(motion.origin),pos) then
             local lost=flight:damage(p,p.model:GetAttribute("Health"),"collision",false,{kind="labGerbil"})
+            if lost>0 and p.model:GetAttribute("State")=="DESTROYED" and flight.onMilestone then
+                flight.onMilestone(p,"gerbilCaught")
+            end
             if lost>0 then
                 motion.caught=values(pos)
                 motion.closed=age

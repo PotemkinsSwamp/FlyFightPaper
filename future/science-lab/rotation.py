@@ -252,6 +252,9 @@ if three:
     lips=get(ET.parse(target/'SnowDay-FlightTest.rbxlx'),'RoofLips','StringValue')
     trial.append(lips)
     install(base,start,snowitem,name,True)
+    add(trial,'WeatherAwards',(HERE/'WeatherAwards.luau').read_text('utf8'))
+    replace(flight,' Icefall.step(self,dt,now,Root:GetAttribute("SnowRound"))',
+        ' require(Root.Trial.WeatherAwards).step(self,now,dt,Root)\n Icefall.step(self,dt,now,Root:GetAttribute("SnowRound"))')
     from weather_burst import install as weather_burst
     weather_burst(trial,module,cb,add,replace)
     from desk_vote import install as desk_vote

@@ -226,6 +226,7 @@ end
 
 local function arm(state,r,now,delay)
 	if r.release or not r.scale or r.scale==0 or thaw(r,now,state.epoch) then return false end
+	r.trigger=nil
 	r.release=now+delay
 	r.size=r.scale/24
 	state.blocked[r.lane]=now+Ice.rest
@@ -237,7 +238,7 @@ end
 
 -- Match a confirmed scenery impact to the exposed ice itself, including its
 -- narrow lower half. Natural scheduling never locks out a second cluster.
-function Ice.disturb(flight,point)
+function Ice.disturb(flight,point,owner)
 	local state=flight.snowRoutes
 	if not state or not state.epoch or flight.safe or not point then return false end
 	local now=workspace:GetServerTimeNow()
@@ -252,7 +253,10 @@ function Ice.disturb(flight,point)
 			end
 		end
 	end
-	if nearest then return arm(state,nearest,now,.85) end
+	if nearest and arm(state,nearest,now,.85) then
+        nearest.trigger=owner
+        return true
+    end
 	return false
 end
 
@@ -261,6 +265,7 @@ local function shatter(r,now,position)
 	r.node:SetAttribute("impact",position)
 	r.node:SetAttribute("broken",now)
 	r.node:SetAttribute("release",nil)
+	r.trigger=nil
 	r.broken=now
 	r.release=nil
 end
@@ -271,11 +276,15 @@ local function vulnerable(flight,p,now)
 end
 
 local function strike(flight,p,r,now,pos)
+	local owner=r.release and now>=r.release and r.trigger
 	shatter(r,now,pos)
 	-- A wing and fuselage can touch adjacent groups in the same frame.
 	if p.lastIce and now-p.lastIce<.65 then return end
 	p.lastIce=now
-	flight:damage(p,p.stats.health*.25,"collision",false,{kind="crash",part="Falling ice"})
+    local lost=flight:damage(p,p.stats.health*.25,"collision",false,{kind="crash",part="Falling ice"})
+    if owner and owner~=p and flight.byId[owner.id]==owner and not (owner.team and owner.team==p.team)
+        and not p.practice and not p.foeOf and lost>0 and p.model:GetAttribute("State")=="DESTROYED"
+        and flight.onMilestone then flight.onMilestone(owner,"iceFolds") end
 end
 
 local function brush(flight,state,p,now,dt)
@@ -343,7 +352,7 @@ function Ice.step(flight,dt,now,epoch)
 	if state.epoch~=epoch then
 		state.epoch,state.blocked,state.nextAt=epoch,{},now+7
 		for _,r in state.routes do
-			r.release,r.broken=nil,nil
+			r.release,r.broken,r.trigger=nil,nil,nil
 			scale(r,0)
 			r.node:SetAttribute("release",nil)
 			r.node:SetAttribute("broken",nil)
