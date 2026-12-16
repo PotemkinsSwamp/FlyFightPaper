@@ -1610,6 +1610,12 @@ Back to [HOME](../HOME.md)
   rise above the real ones and shade the paint. Keep it .06 studs away from the sun, set every frame, for the same
   reason. Hold it with a `Weld` (a `WeldConstraint` made in flight drifted) and beside `Appearance`, not in it: deaths
   and throws copy every part in there. Not covered (read in the code, not looked at): the loose copy in the launch throw.
+- **Ask a flying plane where it is at the moment you attach to it, never before a wait (2026-12-16).** `SkinShapes.wear`
+  noted the plane's place, then waited for the skin's mesh to load; a plane that flew on meanwhile wore its skin that
+  far behind for good (13 studs on a Shark Jet, its guns out in front). A `WeldConstraint` keeps whatever gap it finds.
+  Read `Root.CFrame` in the same breath as the part's `CFrame` and the weld. It only shows when the mesh is not loaded
+  yet, so test with a skin nobody has worn in that Play. Checked in the PC version with the mesh load slowed by a
+  second: seven shape skins on a circling plane, up to 78 studs off before, 0.00 after; not yet looked at in Studio.
 - **The client holds about seven growable editable meshes (measured 2026-12-10 in Studio Play: 7 from
   `CreateEditableMesh()`, about 76 MB of editable memory in all; 3000+ small fixed-size ones fit, 95 fixed copies of one
   Spirit Wake layer).** Spirit Wake takes four, Tie-Dye, the doodle outlines and Rocket Smoke take more, so in a room of

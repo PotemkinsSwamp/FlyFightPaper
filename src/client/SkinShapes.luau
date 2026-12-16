@@ -92,8 +92,10 @@ function SkinShapes.wear(model, id)
 	local shape, appearance = Shapes[id], model:FindFirstChild("Appearance")
 	if not (shape and appearance) then return false end
 	local rootPart = model:FindFirstChild("Root")
-	local frame = rootPart and rootPart.CFrame or CFrame.identity
-	local fitted = SkinFit.plane(id, appearance, frame) -- the same fit the server's hit and crash shapes use
+	-- Where the plane is right now: asked again at each use, as it flies on while the pieces load (2026-12-16: a Shark Jet
+	-- put on in flight stayed 13 studs behind its guns).
+	local function frame() return rootPart and rootPart.CFrame or CFrame.identity end
+	local fitted = SkinFit.plane(id, appearance, frame()) -- the same fit the server's hit and crash shapes use
 	if not fitted then return false end
 	-- Its look is made ahead (tools/art/skin_looks.py writes SkinLooks/<id>/Shape): scripts can't set a look's pictures.
 	local assets = Root:WaitForChild("Assets")
@@ -109,7 +111,7 @@ function SkinShapes.wear(model, id)
 	local paper = id=="origami_crane" and PaperMotion.new(model,shape,fitted.placed,preview)
 	local function attach(part, cf, moving) -- moving: held by a Weld a motion module moves (returned), not fixed
 		moving = moving or paper
-		part.CFrame = frame * cf
+		part.CFrame = frame() * cf
 		part.Anchored, part.Massless, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = preview, true, false, false, false, true
 		part.Parent = appearance
 		if rootPart and not preview then
@@ -199,7 +201,7 @@ function SkinShapes.wear(model, id)
 			copy.LocalTransparencyModifier = 0
 			part.LocalTransparencyModifier = 1
 			part:SetAttribute("SkinHidden", true)
-			attach(copy, move * frame:ToObjectSpace(part.CFrame))
+			attach(copy, move * frame():ToObjectSpace(part.CFrame))
 		end
 	end
 	-- A Mythical's own gun at each spot that holds one (its look is made ahead too: SkinLooks/<id>/Gun).
