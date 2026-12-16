@@ -373,7 +373,8 @@ The puff's scraps are still falling in front of it for half a second. Hold while
 # 3. REVERSAL (15 seconds, replaces the old "Reversal")
 
 **Where it stands (2026-12-16):** Alan on the first rough: "pretty good", but the gun sounds were "way too loud" and the music had
-"no like build up and then quiet and then beat drop". The second rough (21.5 s), same film, is with him. The beats below are the old script; the clip differs:
+"no like build up and then quiet and then beat drop". On the second (21.5 s, same film): "Yes, finish it". The finished tall and landscape
+versions are with him for his "final". The beats below are the old script; the clip differs:
 - **No desk has a lamp or a globe** (the only globe is on a bookshelf), so the loop goes over the giant cup of pencils on a desk
   and the chase back goes round the next cup down the row.
 - **The song's shape leads: build-up, hush, drop.** Quiet, then the kick comes in, for the chase under two desks (0 to 6.9 s); a

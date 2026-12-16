@@ -309,6 +309,9 @@ library when a plan is written with `WIDE=1` (the plan is saved as `name-wide`):
 - Find a song's drop and bar lines in its bass (under 120 Hz, quarter beats), not in its loudness: loudness put Smash It's drop one
   beat late, and the kill landed beside it (Reversal, 2026-12-16). A drop needs quiet right before it; a climb straight into it
   does not read as one (Alan heard it at once). Bright gun sounds (bands, tacks) are judged above 2 kHz: 6 dB under the song there.
+- Look at the last second of a still ending card: the edit tool took a small scrap leaving the picture for a repeated frame and held
+  the one before it, so a torn corner stayed to the end (fixed in `edit_pass.py`, 2026-12-16).
+- The kid's cheer uses a random arm each time: film the stretch again until it is the one the camera sees.
 - A paper puff is real pieces in the game: some 440 scraps in the plane's own colours, moved on the take's clock and pushed
   aside by the plane that flies through (Street Race, 2026-12-16). Hide the folded plane once, not every frame: set again
   every frame, Roblox's drawing falls behind and another plane's body stays standing while its guns fly on.
