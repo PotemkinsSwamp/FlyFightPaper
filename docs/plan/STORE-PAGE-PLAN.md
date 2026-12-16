@@ -37,16 +37,18 @@ on so Roblox finds the winners. Nothing important along the bottom edge: the pla
 1. **Got one** (Alan's idea; he picked [B](../../.planning/store-page/got-one-B-town.jpg), 2026-12-15): a blue plane just
    torn apart over the town, the red plane that did it behind it, its player cheering, the loser with hands on head.
 
-The other four must each look different from it and from each other (Alan, same day: "we need variation, I just wanted
-one at least like this"). Drawn 2026-12-15, waiting on his yes:
+2. **[Look up](../../.planning/store-page/look-up.jpg)** (approved, Alan 2026-12-15: "4 is a good one"): from the town's
+   street up between the towers, three planes fighting.
+3. **[The giant reaches in](../../.planning/store-page/the-giant-reaches-in.jpg)** (approved, same day): through the paper
+   hangar, a huge player's face and the hand about to take the tiny plane. The real start of the launch throw.
 
-2. **[The giant reaches in](../../.planning/store-page/the-giant-reaches-in.jpg):** through the paper hangar, a huge
-   player's face and the hand about to take the tiny plane. The real start of the launch throw.
-3. **[Launch](../../.planning/store-page/launch.jpg):** over the player's shoulder, the plane just thrown toward the town, a
-   fight already going.
-4. **[Pencil away](../../.planning/store-page/pencil-away.jpg):** a giant pencil about to hit a plane, its player alarmed.
-5. **[Look up](../../.planning/store-page/look-up.jpg):** from the town's street up between the towers, three planes fighting.
+**No fixed main picture: Roblox tests them** (Alan: show different people different ones, see "who clicked on what").
+Roblox does this itself with 2 to 5 home pictures switched on; how it works is in the
+[research](../research/STORE-TILE-RESEARCH-2026-12-15.md#robloxs-own-advice). Two places are still free. Any new one must look
+different from these three ("we need variation").
 
+Refused the same day: launch over the shoulder (the arm was cut off from the body) and the giant pencil (pencil far too
+large, plane looked odd).
 Dropped: plain sheet to Dragon (says a plane turns into a Dragon, which is not true), and the first round's pictures,
 which showed paper planes and skins but no fight. Concepts are drawn with Codex from the real planes' own pieces and
 frames of our own footage. The final ones use our real models in the real room, so the page matches the game.
@@ -167,7 +169,7 @@ five pictures means one refusal does not leave the page bare. The description sa
 - Roblox's fees in the section above are separate and yours to decide.
 
 ## What I need from you
-1. Pictures 2 to 5: yes, or what to change. The icons are redone after that.
+1. Two more pictures for the free places, or stay at three. And the icon: the giant face cropped square, or another idea.
 2. Title: A, B or C. My pick is now **B**: climbing games' titles are short (21 characters in the middle), and the
    picture can say "dogfight". A stays the choice if being found by typing "paper plane" matters more.
 3. Whether your account is ID-verified with 2-step on, and whether it has Plus or Premium and since when. One way to

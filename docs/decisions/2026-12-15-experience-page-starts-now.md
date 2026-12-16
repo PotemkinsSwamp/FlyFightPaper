@@ -24,6 +24,9 @@ concept images ... We can start building the actual experience page and all that
   winning player celebrating in the background.
 - **He picked version B** (over the town, with the loser's reaction), and wants variety: "not all pictures need to be drawn
   like this, we need variation, I just wanted one at least like this".
+- **Three are in:** "got one" B, look up, and the giant reaching in. **Two are out:** the launch ("the child is completely
+  separated from their arm") and the pencil ("way too large", "the plane looks odd").
+- **Players decide the main one:** they cycle, and "we can test them based on analytics, who clicked on what".
 - **Nothing untrue:** the picture of a plain plane turning into the Dragon is out ("implies something about our game that
   is not true"); less on skins, more of what is really in our map.
 

@@ -25,6 +25,11 @@ Claude from our daily chart files and the games' public pictures. **Opinion** = 
   or reasons to play. ([staff tips](https://devforum.roblox.com/t/5-tips-from-roblox-staff-to-get-the-most-out-of-thumbnail-personalization/3471689))
 - Average gain: +12% qualified plays in the staff post (best +56%); +8.5% (best +50%) on the docs page. A qualified play
   is one where the player stays a good while, so a misleading picture loses.
+- **How the test works:** with 2 or more switched on, each picture goes to a random set of players, then each group of
+  players mostly gets the one that won with them. So there is no single winner. Per picture we see how often it was shown,
+  qualified plays, average playtime, the rate of qualified plays, and which group it won (Creator Hub, Home Page tab,
+  "Thumbnail Performance"), from a few hours after switching on. Plain clicks are not listed, and no minimum number of
+  players is stated. ([thumbnails](https://create.roblox.com/docs/production/publishing/thumbnails), read 2026-12-15)
 - Home pictures and the game page's pictures are set in two separate tabs. Home pictures: under 3 MB, 1920 x 1080.
 - Pictures must "accurately represent the gameplay experience". The stricter real-footage rules are for **videos**.
   ([thumbnails](https://create.roblox.com/docs/production/publishing/thumbnails), [icons](https://create.roblox.com/docs/production/publishing/experience-icons))
