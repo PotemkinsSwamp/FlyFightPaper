@@ -236,10 +236,16 @@ function Service:redeal(p)
 end
 function Service:fill()
  if self.flight.active==false or self.flight.tutorialRoom then return end
- local count=0;for _ in pairs(self.flight.pilots) do count+=1 end
+ local count,seats=0,12;for _ in pairs(self.flight.pilots) do count+=1 end
+ -- Studio only, the dev menu's "Bots in the match" (Alan 2026-12-16): this many bots beside the players, not a full room.
+ local devBots=Run:IsStudio() and Root:GetAttribute("DevBots")
+ if devBots then
+  seats=devBots;for _,p in pairs(self.flight.pilots) do if p.kind~="bot" then seats+=1 end end
+  seats=math.min(12,seats)
+ end
  -- The dev menu's "High-level bots" skips the roster rules: Regular, Veteran and Ace in turn, with every build.
  if self.flight.mixedBots then
-  while count<12 do
+  while count<seats do
    local k=self.mixedCount;self.mixedCount+=1
    local tier=MIXED_SKILLS[k%3+1];local loadout,build=Builds.pick(tier,k//3+1)
    self.mixed["bot-mix:"..k]=k
@@ -248,7 +254,7 @@ function Service:fill()
   end
   return
  end
- while count>12 do
+ while count>seats do
   local victim;for _,p in pairs(self.flight.pilots) do if p.kind=="bot" then victim=p;break end end
   if not victim then break end
   self.flight:remove(victim,"vacancy");self.brains[victim.id]=nil;count-=1
@@ -258,6 +264,7 @@ function Service:fill()
  local room,beginners=self:room()
  local plan=assert(Roster.plan({eligibility=eligibility,serverClass=eligibility,seed=Config.world.seed,mode=self.mode or "FFA",config=Config,actors=actors,pendingHumanQueue={},botIdentitySerial=self.serial+1,roomLevel=room,beginners=beginners}))
  for _,row in ipairs(plan.botAdds) do
+  if count>=seats then break end
   -- Studio only: workspace DevBotTier sets every bot's skill, for measuring matches (e.g. all veterans as stand-ins
   -- for real players, Alan 2026-11-08).
   -- "ace_mix" gives one Ace per three veterans (Alan 2026-11-08). Each tier works through its own builds in turn,

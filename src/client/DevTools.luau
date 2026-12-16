@@ -131,6 +131,12 @@ function DevTools.menu(initialCategory)
 				function() player:SetAttribute("DevRangeCombo", not player:GetAttribute("DevRangeCombo") or nil) end, studio = true },
 		} },
 		{ "Bots", {
+			-- A small match to try things on one plane (Alan 2026-12-16): all, 1, 2, 3, 5, none, at once.
+			{ function()
+					local bots = Root:GetAttribute("DevBots")
+					return "Bots in the match: " .. (bots == nil and "all" or bots == 0 and "none" or bots)
+				end,
+				function() round("devBots") end, studio = true },
 			-- Regulars, Veterans and Aces only, every build (BotService MIXED_SKILLS).
 			{ "High-level bots", function() Root:WaitForChild("FlightAction"):FireServer("mixedBots") end },
 			-- Your bot level (PilotRating): 1, 2.5, 4, then your saved one; the bots are dealt again from it.

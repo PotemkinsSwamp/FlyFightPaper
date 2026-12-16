@@ -89,6 +89,11 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     if other.kind=="bot" and not other.foeOf then self.flight:remove(other,"vacancy");self.bots.brains[other.id]=nil end
    end
    self.bots:fill()
+  elseif action=="devBots" and Run:IsStudio() and player:GetAttribute("Dev")==true then
+   -- Studio: bots in the match (BotService:fill): all, 1, 2, 3, 5, none, then all again; at once, and in every match after.
+   local next={[-1]=1,[1]=2,[2]=3,[3]=5,[5]=0}
+   Root:SetAttribute("DevBots",next[Root:GetAttribute("DevBots") or -1])
+   self.bots:fill()
   elseif action=="devTest" and player:GetAttribute("Dev")==true and (value=="all" or value=="paper" or value=="off") then
    -- The owner's test account, live too (ProfileRuntime:testAccount): only at the main menu, so no match is flown half on each.
    if flight.pilots[player] or self.joined[player] or self.matchmaking.transfers[player] or not player:GetAttribute("ClassroomLoaded") then return end

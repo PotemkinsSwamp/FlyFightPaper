@@ -19,7 +19,8 @@ target through a hole (`hole_follow_chance`, 90/70/45/20%); cruising picks low p
 (`patrol_low_chance`) and a bot that loses a low target searches low; a scrape or getting nowhere for 2 s climbs it to
 open air to plan again; each bot has its own route habits. Bots are low over the town about a quarter of the time; real
 town crashes about 1.3 a match (most bot-match "crashes" are rams, the rammer quirk). Alan approved it from a
-before/after video (2026-11-25). Dev menu: **High-level bots** fills the lobby with Regulars, Veterans and Aces; **ace bots** (Old, Studio) every bot a veteran or an ace.
+before/after video (2026-11-25). Dev menu > Bots: **Bots in the match** (Studio, 2026-12-16): all, 1, 2, 3, 5 or none, at once and in every match after;
+**High-level bots** fills the lobby with Regulars, Veterans and Aces; **ace bots** (Old, Studio) every bot a veteran or an ace.
 **Skill follows the players** (2026-12-08, [decision](../decisions/2026-12-08-bots-at-players-skill.md),
 `PilotRating`): every player has a hidden pilot rating from every fold, death and finishing place, each scored against
 the other plane's rating. Every account starts at 1000 (since 2026-12-14: old saves' first guess from lifetime folds
