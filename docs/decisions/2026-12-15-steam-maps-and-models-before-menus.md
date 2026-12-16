@@ -27,3 +27,13 @@ experiment: papier-mache rock, painted-on lava, perhaps a little glow. From thre
 with fairy lights, modelling clay) he picked poster paint. Astra 6.3 on high builds it in Blender; Claude fits it into
 the game. So for anything in the maps that a pupil made, better means better-made paper, paint and card, never the real
 thing it stands for.
+
+## Real fog, and no Roblox tricks (2026-12-16)
+
+Alan: "In Roblox, we had to use a bunch of tricks", so on Steam the dry ice must be "an actual like fog down there that doesn't
+clip through the pipes, and then when you're down in the pipes, you can't see out of the pipes because the fog is so dense". It
+still does damage over time. And: look for anything else that was only there because of Roblox, or broke in the move, and mend it.
+
+Built the same night: the fog fills the lab from the floor up, with a rolling top; the pipes are clear inside. The chalk
+eraser's dust, the fire extinguisher's powder and the blizzard are made the same way, instead of heaps of flat puffs and one
+colour over the whole picture. The rules did not change: 8 seconds in the fog, name tags hidden inside a cloud.

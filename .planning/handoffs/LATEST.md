@@ -4,8 +4,8 @@
 
 START HERE (marketing): three directed shorts filmed in the main place (not saved) and sent to Alan: chase, one take, squadron, each plain, titled and with music. None passed the outside reviewer yet (fix, fix, redo). Next: Alan's verdict before anything more is filmed. Holds: main-place saves, uploads, posting, money, outside downloads.
 
-★ START HERE (Steam): [the child-made volcano is in, the server keeps pace again, weaker PCs are measured](handoff-2026-12-15-2245-steam-lane-childs-volcano-in-server-fixed.md). Next: Astra's third round on the volcano and its flying rock, the whole-round tests on all three maps, then make Update 1 the ordinary game. Holds: money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sounds, Windows' protections, new features, test windows on Alan's screen.
-Previous (Steam): [all three maps fly, and their models are being rebuilt as real things](handoff-2026-12-15-2035-steam-lane-maps-and-models-rebuilt.md)
+★ START HERE (Steam): [the fog is real, whole rounds pass on all three maps, short hitches are next](handoff-2026-12-16-0200-steam-lane-real-fog-in-hitches-next.md). Next: the single slow frames in the lab and on Snow Day, the last things to try by hand, then Update 1 becomes the ordinary Steam game. Holds: money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sound files, new features, a window on his screen.
+Previous (Steam): [the child-made volcano is in, the server keeps pace again, weaker PCs are measured](handoff-2026-12-15-2245-steam-lane-childs-volcano-in-server-fixed.md)
 
 Previous (marketing): [handoff-2026-12-14-0645-marketing-lane-journal-4-directed-shorts-working.md](handoff-2026-12-14-0645-marketing-lane-journal-4-directed-shorts-working.md)
 
