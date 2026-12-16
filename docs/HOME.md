@@ -42,7 +42,7 @@ otherwise.
 - [Bots in the town plan](plan/BOTS-IN-TOWN-PLAN.md): bots fly through the streets and holes, follow and hide, and stop crashing (approved 2026-11-25)
 - [Charts research plan](plan/CHARTS-RESEARCH-PLAN.md): the full pass on how Roblox picks games, then what moves those numbers, then what we change (research done; waiting on Alan's picks)
 - [Daily gift plan](plan/DAILY-GIFT-PLAN.md): the daily gift earned by a played match, bigger, shown on Rewards (how it works, waiting on Alan)
-- [Store page plan](plan/STORE-PAGE-PLAN.md) (taken up again 2026-12-15, ideas waiting on Alan): title, icon, pictures, video, description, and Roblox's 16+ launch rule
+- [Store page plan](plan/STORE-PAGE-PLAN.md) (title, icon, five pictures, description and event words approved 2026-12-15): title, icon, pictures, video, description, and Roblox's 16+ launch rule
 - [Content rating answers](plan/CONTENT-RATING-ANSWERS.md): what to answer on Roblox's questionnaire, and when to redo it
 - [Marketing plan](plan/MARKETING-PLAN.md) (waiting on Alan): players for the beta: 16+ first, Roblox Moments, our own TikTok/Instagram/Shorts, Roblox Ads, small creators
 - [Marketing creative plan](plan/MARKETING-CREATIVE-PLAN.md) (waiting on Alan): what makes the dogfights look exciting: shot list, clip series, scripted bot scenes with a director camera, how clips are cut, the trailer

@@ -15,11 +15,11 @@ Previous (marketing): [handoff-2026-12-14-0645-marketing-lane-journal-4-directed
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-15-1633-beta-lane-chests-done-live-unlock-button-next.md)
+[Current beta handoff](handoff-2026-12-15-2106-beta-lane-store-page-approved-event-picture-next.md)
 
-★ START HERE (beta): chests are done with Alan (climbing chance bar, Buy another, papers made like each chest; tests 959; in First Fold, not saved or published). Next: a button on his own live account that unlocks everything or gives Paper, and puts his real profile back when switched off; his real save must stay untouched while it is on. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers.
+★ START HERE (beta): the Roblox page is approved piece by piece (title, icon, five pictures, words, rating answers). Next: explain to Alan what an event picture is and talk ideas; then, when the marketing session frees First Fold, check the window, load the chest digits and tell him it is safe to publish. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers.
 
-Previous (beta): [handoff-2026-12-14-2126-beta-lane-aim-guide-broken-sticky-pick-reverted.md](handoff-2026-12-14-2126-beta-lane-aim-guide-broken-sticky-pick-reverted.md)
+Previous (beta): [handoff-2026-12-15-1633-beta-lane-chests-done-live-unlock-button-next.md](handoff-2026-12-15-1633-beta-lane-chests-done-live-unlock-button-next.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 

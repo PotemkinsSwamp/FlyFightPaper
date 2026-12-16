@@ -1297,6 +1297,23 @@ pm-global`), which was 0.159.2 while his
   `AbsolutePosition` minus its ScreenGui's `AbsolutePosition` (an IgnoreGuiInset gui's corner is the window's).
 - **Studio Play takes Alan's mouse (2026-10-18):** a flying plane locks the mouse to the centre. Run Play only when
   Alan says go or is away, in one short batch, and stop it right after.
+## Store and advert pictures (2026-12-15, the Roblox page's icon and five pictures)
+- **Ask what a picture says about how the game is played before drawing it.** The first eight were paper planes and skins with no
+  fight, and one (a plain plane turning into the Dragon) said something untrue; Alan refused the lot. Sixteen Codex
+  pictures and a review were spent on them.
+- **Start from our own footage.** Frames from `.planning/clips-out/` and `.planning/launch-throw/` showed how a plane really tears,
+  how the launch and the winners' moment really look. My memory was wrong twice (the launch isn't first-person; the
+  winners' confetti was taken out in November).
+- **Codex can't draw our plane from words.** Render it from its real pieces in the exact pose and attach that
+  (`.planning/store-page/make/plane_pose.py`): fins at the nose, swapped colours and extra guns stopped. Check: nose toward the
+  lower left seen from above = blue wing up, red wing down; the circle is on blue, the square on red.
+- **Sizes come from the game, before drawing.** A pencil twice a plane's length was refused at sight. The plane in a winner's
+  hand is 0.3 of their height (`PLANE_LENGTH` in `src/client/WinnersCutscene.luau`).
+- **An arm must be seen joining its shoulder.** A hand at one edge and a head at the other reads as a cut-off arm; so
+  does a square crop of a wide picture. Redraw square instead.
+- **"Keep everything, fix only this" holds well**, but each pass can break a hand or a face: look at every part again.
+- **Test at real size among real tiles** (250 x 141, icon 150 x 150) before the reviewer and before Alan.
+
 Back to [HOME](../HOME.md)
 - **An "on target" sign must use what the shot uses (2026-10-21):** the Range's green dot showed the nose and turned
   red by the nose, but shots went to the crosshair, which the nose trails by 1-2 degrees while tracking. Close targets
