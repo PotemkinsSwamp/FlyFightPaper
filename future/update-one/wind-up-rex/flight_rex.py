@@ -21,7 +21,7 @@ def install(here,module,patch):
         patch(module(name),old,new.replace("WindUpRex/Enamel/","WindUpRex/"+folder+"/"))
     def after(name,old,add):
         edit(name,old,old+'\n'+add)
-    after('LooksRules','byID[rush.id]=rush','''    local rex={id="toybox_wind_up_rex",name="Wind-Up Rex",kind="skin",tier="mythical",passStage=50,sold=false}
+    after('LooksRules','byID[rush.id]=rush','''    local rex={id="toybox_wind_up_rex",name="Wind-Up Rex",kind="skin",tier="legendary",passStage=50,sold=false}
     assert(not byID[rex.id])
     table.insert(raw.skins,{id=rex.id,name=rex.name,tier=rex.tier})
     byID[rex.id]=rex''')

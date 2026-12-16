@@ -1,0 +1,11 @@
+# Cursed Plush and the Toybox finale
+
+December 16, 2026. Alan chose Legendary for Wind-Up Rex and raised the premium Cursed Plush to Secret for the awakening. Keep the stage numbers and preserve earlier trial grants.
+
+## Art direction
+
+Alan approved [the measurements](../../future/update-one/cursed-plush/measure.pdf) for a first model. His first flight review called for two full-width halves held together by the laces, a heart sewn onto the head, more worn cloth, a closed zipper past the slider and teeth tucked inside the mouth. Keep the nose and wing shapes. The lip lick is an occasional idle gesture.
+
+## Still open
+
+Loose Threads is reserved at Premium 45. Settle that slot against the bundled Secret trail rule before adding that reward. The reveal, special matching cosmetics and full set are separate from the body review.

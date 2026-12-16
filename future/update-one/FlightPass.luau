@@ -43,7 +43,7 @@ local function retain(p,s)
     for id in s.items do permanent[id]=true end
     if permanent.toybox_wind_up_rex then permanent.toybox_snap_attack=true end
     if p.looks then
-        for _,id in {"toybox_playmat","toybox_rush_hour","toybox_wind_up_rex","toybox_snap_attack"} do
+        for _,id in {"toybox_playmat","toybox_rush_hour","toybox_wind_up_rex","toybox_snap_attack","toybox_cursed_plush"} do
             if permanent[id] then p.looks.owned[id]=true end
         end
     end

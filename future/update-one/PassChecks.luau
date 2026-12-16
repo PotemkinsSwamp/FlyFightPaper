@@ -66,8 +66,11 @@ return function()
     assert(dinosaur.trail==snap and dinosaur.matchingTrail==snap)
     assert(clockwork.kind=="trail" and not clockwork.sold and clockwork.passStage==50)
     assert(Pass.rows[50][1].bundle==snap)
-    assert(dinosaur.passStage==50 and dinosaur.tier=="mythical" and not dinosaur.sold)
-    assert(Pass.rows[50][1].id==rex)
+    assert(dinosaur.passStage==50 and dinosaur.tier=="legendary" and not dinosaur.sold)
+    local plush="toybox_cursed_plush"
+    local doll=assert(Looks.item(plush))
+    assert(Pass.rows[50][2].id==plush and doll.tier=="secret" and doll.premium and not doll.sold)
+    assert(clockwork.tier=="legendary" and Pass.rows[50][1].id==rex)
     local collector=schema.defaults(catalog)
     Pass.match(collector,now,{})
     local finish=collector.extensions.flightPass
@@ -146,6 +149,7 @@ return function()
             assert(not Pass.apply(pilot,{mode="skip",rev=before.rev},now))
         end
         local final=Pass.view(pilot,now)
+        assert(Looks.owns(pilot,plush)==early)
         chestTotals(final.stock,early)
         if not early then assert(final.paper==4150 and final.bank.xp==100 and final.bank.paper==100) end
         assert((final.items.album_card_plush==true)==early and final.items.album_card_dino)
@@ -154,6 +158,7 @@ return function()
         if not early then advance("premium") end
         local paid=Pass.view(pilot,now)
         assert(album.apply(pilot,"plush:claw") and album.current(pilot)=="plush:claw")
+        assert(Looks.owns(pilot,plush) and Looks.wear(pilot,plush,"","plush50"))
         chestTotals(paid.stock,true)
         assert(paid.premium and paid.stock.golden_star==1 and paid.paper==11350)
     end

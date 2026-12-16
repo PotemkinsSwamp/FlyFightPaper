@@ -29,7 +29,7 @@ local function sheet(parent,id,x,y,w,h,tint,angle)
     return p
 end
 local function art(parent,row,x,y,w,h)
-    local folder=({toybox_playmat="Playmat",toybox_rush_hour="RushHour",toybox_wind_up_rex="WindUpRex/Stamped"})[row.id]
+    local folder=({toybox_playmat="Playmat",toybox_rush_hour="RushHour",toybox_wind_up_rex="WindUpRex/Stamped",toybox_cursed_plush="CursedPlush"})[row.id]
     if folder then
         local s=math.min(w,h)
         return image(parent,"Sticker","rbxasset://textures/firstfold_vault_paper/"..folder.."/Icon.png",x+(w-s)/2,y+(h-s)/2,s,s)

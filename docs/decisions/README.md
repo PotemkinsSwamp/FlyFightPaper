@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-16 Cursed Plush and the Toybox finale](2026-12-16-cursed-plush.md)
+
 - [2026-12-16 Snap Attack on Wind-Up Rex](2026-12-16-snap-attack.md)
 
 - [2026-12-16 Wind-Up Rex proportions and response](2026-12-16-wind-up-rex.md)

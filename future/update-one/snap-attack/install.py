@@ -7,7 +7,7 @@ def install(here,module,patch):
         patch(module(name),anchor,new)
     def after(name,anchor,text):
         edit(name,anchor,anchor+'\n'+text)
-    after('LooksRules','byID[rex.id]=rex','''    local snap={id="toybox_snap_attack",name="Snap Attack",kind="trail",tier="mythical",passStage=50,sold=false}
+    after('LooksRules','byID[rex.id]=rex','''    local snap={id="toybox_snap_attack",name="Snap Attack",kind="trail",tier="legendary",passStage=50,sold=false}
     assert(not byID[snap.id])
     rex.trail,rex.matchingTrail=snap.id,snap.id
     raw.skins[#raw.skins].trail=snap.id

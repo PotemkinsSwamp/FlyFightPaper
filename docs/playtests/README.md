@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-16 Cursed Plush in FlightTest](2026-12-16-cursed-plush.md)
+
 - [2026-12-16 Snap Attack on Wind-Up Rex](2026-12-16-snap-attack.md)
 
 - [2026-12-16 Wind-Up Rex in FlightTest](2026-12-16-wind-up-rex.md)

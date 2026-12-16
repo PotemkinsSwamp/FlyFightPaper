@@ -25,9 +25,9 @@ def reward(text):
     if label=="Card + stamp":
         assert name=="Dino Dash + Tiny Rex"
         item.update(id="album_card_dino",bundle="album_stamp_dino")
-    if label=="Mythical set":
+    if label=="Legendary set":
         skin,trail=name.split(" + ")
-        item.update(id=key(skin),bundle=key(trail),name=skin,label="Mythical + trail")
+        item.update(id=key(skin),bundle=key(trail),name=skin,label="Legendary + trail")
     return item
 
 def catalogue(here):

@@ -119,11 +119,11 @@ td,th{font-size:9.6pt;padding:7px 6px}th{font-size:9.2pt}
 <div class="box"><div class="row"><strong id="lateHeader"></strong><label class="screen">Buy at stage <input id="late" aria-label="Premium purchase stage" type="range" min="0" max="50" value="25"></label></div><p id="catch"></p><p id="lateItems" class="hint"></p></div>
 <h3>Three skins, each with a different role</h3>
 <p><strong>Stage 25.</strong> Playmat is a free Rare skin. Its matching Rush Hour trail sits on the Premium row at the same stage. Both are marked clearly so players can see exactly what comes with each track.</p>
-<p><strong>Stage 50.</strong> Every finisher gets the Wind-Up Rex Mythical and Snap Attack trail. Premium finishers also get the Cursed Plush Secret skin. Its Loose Threads trail arrives on Premium at Stage 45. Keep Cursed Plush distinct from the Secret earned through Prestige.</p>
+<p><strong>Stage 50.</strong> Every finisher gets the Wind-Up Rex Legendary and Snap Attack trail. Premium finishers also get the Cursed Plush Secret skin. Its Loose Threads trail arrives on Premium at Stage 45. Keep Cursed Plush distinct from the Secret earned through Prestige.</p>
 <h3>Production and shop checks</h3>
 <ol>
 <li><strong>Eight album items.</strong> Four pilot cards and four stamps are in the prize rows. Each tenth stage also grants everyone a permanent title. Title art is provisional.</li>
-<li><strong>Keep the prizes exclusive.</strong> A shop Mythical costs 999 Robux. Watch shop purchases when a free seasonal Mythical and a 499 Robux Secret are both available. Use original seasonal designs and preserve career rewards.</li>
+<li><strong>Keep the prizes exclusive.</strong> A shop Mythical costs 999 Robux. Watch shop purchases when a free seasonal Legendary and a 499 Robux Secret are both available. Use original seasonal designs and preserve career rewards.</li>
 <li><strong>Keep progress independent.</strong> Both tracks use one seasonal total. Bank boosts until activated. Grant rewards automatically. After the season, reset only pass XP and stage progress. Earned items stay owned.</li>
 </ol>
 <div class="box warm"><strong>Paper earned by the five-hour example</strong><p>189 matches at 330 Paper each yield 62,370 base Paper. The pass adds 4,150 free or 11,350 with Premium, before boosts or refunds. Review the later Paper amounts if they crowd out regular earnings.</p></div>
@@ -351,7 +351,7 @@ const rows=[
   "Pilot card / Cursed Plush"
  ],
  [
-  "Mythical set / Wind-Up Rex + Snap Attack",
+  "Legendary set / Wind-Up Rex + Snap Attack",
   "Secret skin / Cursed Plush"
  ]
 ]
@@ -396,7 +396,7 @@ function total(rows,col) {
    else if(s.includes('pilot XP'))xp+=n
    else if(s.includes('2x Paper'))boost+=n
    else if(s.endsWith('chest')){chests++;types[s]=(types[s]||0)+1}
-   else items+=(s.includes('Mythical set')||s.includes('Card + stamp'))?2:1
+   else items+=(s.includes('Legendary set')||s.includes('Card + stamp'))?2:1
  }
  return {paper,xp,boost,chests,items,types}
 }
