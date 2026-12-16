@@ -71,6 +71,11 @@ function Runtime:bountyNotice(e,result)
   if remote and e.player.Parent==Players then pcall(remote.FireClient,remote,e.player,{{kind="bountyBack",amount=result.amount}}) end
  end
 end
+-- Paper won off another pilot (a bounty, Most Wanted) is in the save now: the client's counting Paper note plays it.
+function Runtime:paperNote(e,amount)
+ local remote=Root:FindFirstChild("CombatEvents")
+ if remote and e.player.Parent==Players then pcall(remote.FireClient,remote,e.player,{{kind="paper",amount=amount}}) end
+end
 -- Run behind older queued operations. Nothing yields between changing the wallet and returning the decision to combat.
 function Runtime:bountyOp(player,input)
  local e=self.entries[player]
@@ -355,6 +360,10 @@ function Runtime:process(e)
  end
  if result.status=="error" then warn("Profile operation refused for player "..e.player.UserId..": "..tostring(result.code)) end
  self:update(e)
+ if result.status=="ok" and not result.replayed then -- (after update: the note counts up to the Paper attribute it sets)
+  if result.value.type=="BountyClaimed" then self:paperNote(e,result.value.amount)
+  elseif op.kind=="finalBonus" and op.rewardSource and op.rewardSource:find(":wanted:",1,true) then self:paperNote(e,op.finalPaper) end
+ end
  return true,result
 end
 -- Studio test accounts (self.mock is only true in Studio; live saves never get these).

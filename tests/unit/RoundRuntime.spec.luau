@@ -222,7 +222,7 @@ function Spec.run()
    local function save(userId,input,source)
     if input.kind=="finalBonus" then
      assert(userId==1)
-     if source=="m:wanted:1" then
+     if source=="m:wanted:1:100" then
       claims+=1;assert(input.finalPaper==100 and input.finalXP==0 and input.multipliers.paper==1)
      end
      wallet=assert(rules.applyFinalBonuses(wallet,input,input.multipliers,input.id)).profile
@@ -233,14 +233,32 @@ function Spec.run()
    function profiles:hasPlayer(id)return self:playerForUserId(id)~=nil end
    function profiles:enqueue(who,input,source)return save(who.UserId,input,source)end
    function profiles:messageReward(id,input,source)return save(id,input,source)end
-   local r={id="m",mode="FFA",endedAt=100,result={participants={row,friend}}}
-   local runtime=setmetatable({engine={round=r},profiles=profiles,settledRows={},finalRewards={},earnedTotals={},friendPairs={["1:2"]=true}},Runtime)
+   local r={id="m",mode="FFA",endedAt=100,result={participants={row,friend}},participants={["1"]=row},earnings={}}
+   local runtime=setmetatable({engine={round=r},profiles=profiles,settledRows={},finalRewards={},earnedTotals={},earningCursor=0,friendPairs={["1:2"]=true}},Runtime)
    function runtime:profileOf()return {tallyMarks=20,lessons={welcomeChest=true}}end
+   runtime:earnings();runtime:earnings()
+   assert(claims==1 and wallet.paperMilli==100*1000) -- in the save at once, before the match ends
    runtime:queueSettlement();runtime:queueSettlement()
    local expected=offline and 100 or 126
    assert(claims==1 and wallet.paperMilli==expected*1000 and runtime:matchTotals(row).paper==expected)
    assert(runtime:matchTotals(row).missedPaper==0)
   end
+ end)
+ test("a Most Wanted or bounty claim reaches the Paper note once, with the save's own total at that moment",function()
+  local rt,f,p,fold=bountyMatch()
+  rt.earnings,rt.earningCursor,rt.earnedTotals=nil,0,{}
+  local entry=rt.profiles.entries[p["2"].player]
+  local notes={}
+  function rt.profiles:paperNote(e,amount) assert(e==entry);table.insert(notes,{amount,e.player:GetAttribute("Paper")}) end
+  local function drain() while entry.queue[1] do assert(rt.profiles:process(entry)) end end
+  f.m.round.participants["4"].wanted=true
+  for i=1,2 do assert(fold("2","weapon")==nil);drain() end
+  assert(#notes==1 and notes[1][1]==100 and notes[1][2]==600) -- 500 + 100: 1x, though this save has 2x Paper
+  local before=math.floor(entry.profile.Data.paperMilli/1000)
+  assert(rt:placeBounty(f.m.round.participants["5"],f.m.round.participants["4"],300))
+  assert(fold("2","weapon")==300)
+  assert(#notes==2 and notes[2][1]==300 and notes[2][2]==before+300)
+  drain();assert(#notes==2)
  end)
  test("plane and player attributes follow the wanted life and both sides of the rival score",function()
   local f=MatchSpec.fixture(); f:join("a"); f:join("b",true)

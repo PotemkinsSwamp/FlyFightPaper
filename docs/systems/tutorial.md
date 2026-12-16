@@ -254,7 +254,7 @@ air, the gun range sent, and how far and where each passed the nearest enemy's c
 | `tests/unit/RangeAccuracy.spec.luau` | Fires ~3,700 shots dead on the lead ring at every Range target, row, difficulty and steady weapon; all must hit |
 | `src/client/RangeNotes.luau` | The Range's first-visit sticky notes and their arrows |
 | `src/client/MatchTips.luau` | Match Tips: the one-line notes in your first real matches, each shown once; the hints with an arrow to the nearest fan, your desk or an enemy, until done once |
-| `src/client/FirstFold.luau` | A player's first fold ever: slowed bigger shreds, the camera drifts in and knocks, the FIRST FOLD! stamp, the +100 Paper slip into the Paper tab (the gift is the server's `firstFoldGift`) |
+| `src/client/FirstFold.luau` | A player's first fold ever: slowed bigger shreds, the camera drifts in and knocks, the FIRST FOLD! stamp, the +100 Paper slip into the Paper tab (`PaperNote`; the gift is the server's `firstFoldGift`) |
 | `src/client/WhatNext.luau` | "What next?" at the end of a first visit's first match (after the report card and Gift Calendar): Keep playing / Learn more / Main menu; goes when the next round starts |
 | `src/client/BetaWelcome.luau` | The beta's welcome, once on a first visit before the main menu: two notebook sheets (this is a beta; the time capsule, its photo and its goals) and "Got it", saved as `betaWelcome`. A phone scrolls down to the button. Studio: Dev > Time capsule > "Beta welcome". [Plan](../plan/BETA-TESTER-REWARD-PLAN.md#the-time-capsule-in-the-game). |
 | `src/client/FoldCam.luau` | The fold cam: folded by a plane, the camera whips to it, films a fly-by and follows; the bottom box (skin, weapon with its Buy, trail, name, rank) and "Tap to refold" |

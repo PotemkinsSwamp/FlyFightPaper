@@ -118,8 +118,8 @@ function DevTools.menu(initialCategory)
 			{ "Fold cam (a bot folds you)", function() round("devFoldMe") end, close = true },
 			-- The fold cam's weapon card as the buy moment (Alan's pick B, 2026-12-13): folded with a paid gun you don't have.
 			{ "Fold cam, paid gun (Buy now)", function() round("devFoldMe", "paid") end, close = true },
-			-- You fold the bot ahead of you: your first fold of the Play shows the FIRST FOLD! stamp (FirstFold).
-			{ "Fold a bot (first fold)", function() round("devFoldBot") end, close = true },
+			-- You fold the bot ahead of you, or the one with a bounty or WANTED on it: your first fold of the Play shows the FIRST FOLD! stamp (FirstFold).
+			{ "Fold a bot (a marked one first)", function() round("devFoldBot") end, close = true },
 			{ "End match now", function()
 				Root:SetAttribute("DevFirstEmote", nil); Root:SetAttribute("DevRunnerUp", nil)
 				round("endMatch")
@@ -142,6 +142,9 @@ function DevTools.menu(initialCategory)
 			-- A bot puts 300 Paper on the nearest bot, or on you: the notice, the BOUNTY mark, and real Paper when you fold it.
 			{ "Bounty: 300 on a bot", function() round("devMark", "bounty") end, close = true, studio = true },
 			{ "A bot challenges you", function() round("devMark", "challengeMe") end, close = true, studio = true },
+			-- The real steps: a bot asks, you accept, it folds you, the round ends, and after the result it does it (devLose).
+			{ "Lose a challenge: it gloats", function() round("devLose", "gloat") end, close = true, studio = true },
+			{ "Lose a challenge: good game", function() round("devLose", "goodgame") end, close = true, studio = true },
 			{ "Bounty: 300 on me", function() round("devMark", "bountyMe") end, close = true, studio = true },
 			{ function() return "Show a bonus: " .. BONUSES[bonus % #BONUSES + 1]:gsub("_", " ") end, function()
 				bonus = bonus % #BONUSES + 1

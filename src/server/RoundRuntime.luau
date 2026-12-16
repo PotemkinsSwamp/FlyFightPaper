@@ -116,6 +116,8 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    self.bots:fill()
   elseif action=="devMark" and Run:IsStudio() and player:GetAttribute("Dev")==true then
    self:devMark(player,value)
+  elseif action=="devLose" and Run:IsStudio() and player:GetAttribute("Dev")==true then
+   self:devLose(player,value)
   elseif action=="devBots" and Run:IsStudio() and player:GetAttribute("Dev")==true then
    -- Studio: bots in the match (BotService:fill): all, 1, 2, 3, 5, none, then all again; at once, and in every match after.
    local next={[-1]=1,[1]=2,[2]=3,[3]=5,[5]=0}
@@ -165,7 +167,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     end
     if not bot then return end
     if value=="rival" and Run:IsStudio() then self:devMark(player,"rival",bot) end -- "Rival folds you": the one about to
-    local weapon;for _,mount in bot.loadout.weapon_mounts or {} do weapon=weapon or mount or nil end
+    local weapon
     if value=="paid" then -- "Fold cam, paid gun": the lowest-level paid gun you don't have names the fold (bots rarely carry one)
      local owns=(self.profiles:view(player) or {}).ownership or {};local best
      for _,w in flight.catalog.weapons do
@@ -173,13 +175,12 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
      end
      weapon=best and best.id
     end
-    me.spawnProtectionUntil=0 -- dev only: the fresh launch's safety would block the hit
-    combat:hit(bot,me,me.model:GetAttribute("Health"),workspace:GetServerTimeNow(),nil,weapon)
+    self:devHit(bot,me,weapon)
    end)
   elseif action=="devFoldBot" and player:GetAttribute("Dev")==true then
    -- Dev menu "Fold a bot" (2026-12-04): you fold a flying enemy bot through the normal hit, so the first fold
    -- (FirstFold) can be seen without hunting: the nearest one ahead of you (on screen) if one comes within 15 s,
-   -- else the nearest. From the desk the plane launches first.
+   -- else the nearest. From the desk the plane launches first. A bot with a bounty or MOST WANTED on it goes first.
    local me=flight.pilots[player];if not me or me.devFold then return end
    me.devFold=true
    task.spawn(function()
@@ -193,15 +194,14 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
        local to=other.body.Position-me.body.Position
        if to.Magnitude<350 and me.body.CFrame.LookVector:Dot(to.Unit)>0.8 and (not best or to.Magnitude<best) then bot,best=other,to.Magnitude end
        if not closest or to.Magnitude<closest then nearest,closest=other,to.Magnitude end
+       if other.model:GetAttribute("Wanted") or other.model:GetAttribute("Bounty") then bot,best=other,0 end
       end
      end
      if not bot and os.clock()>=deadline then bot=nearest end
     until bot or os.clock()>=deadline+1
     me.devFold=nil
     if not bot then return end
-    local weapon;for _,mount in me.loadout.weapon_mounts or {} do weapon=weapon or mount or nil end
-    bot.spawnProtectionUntil=0
-    combat:hit(me,bot,bot.model:GetAttribute("Health"),workspace:GetServerTimeNow(),nil,weapon)
+    self:devHit(me,bot)
    end)
   elseif action=="practice" then self:practice(player,value)
   elseif action=="lesson" then self:lesson(player,value)
@@ -629,8 +629,9 @@ function Runtime:endChallenges(leaving)
     local win={loser=loser,name=winner.displayName,id=winner.actorId}
     self.challengeWins[winner.key]=win
     if winner.controllerType=="bot" then
+     local said=self.devSaid;self.devSaid=nil -- (Studio: devLose)
      task.delay(math.random(2,5),function()
-      if self.challengeWins[winner.key]==win then self:sayChallenge(winner.key,math.random()<0.5 and "gloat" or "goodgame") end
+      if self.challengeWins[winner.key]==win then self:sayChallenge(winner.key,said or math.random()<0.5 and "gloat" or "goodgame") end
      end)
     end
    end
@@ -734,6 +735,41 @@ function Runtime:devMark(player,kind,bot)
  end
  self:scoringAttributes()
 end
+-- A dev button's fold: the normal hit, for all the health that is left, past a fresh launch's safety.
+function Runtime:devHit(by,on,weapon)
+ for _,mount in by.loadout.weapon_mounts or {} do weapon=weapon or mount or nil end
+ on.spawnProtectionUntil=0
+ self.combat:hit(by,on,on.model:GetAttribute("Health"),workspace:GetServerTimeNow(),nil,weapon)
+end
+-- Studio only: a gloat or a good game done to you, through the real steps (Alan 2026-12-16: "as naturally as possible").
+-- A bot challenges you, you accept, it folds you until it leads, the round ends, and it says `said` after the result.
+function Runtime:devLose(player,said)
+ local me=self.flight.pilots[player];local r=self.engine.phase=="ACTIVE" and self.engine.round
+ if not me or not r or not r.participants[me.id] or me.devLose then return end
+ if not self.challenges[me.id] then self:botChallenge(me.id) end
+ local c=self.challenges[me.id]
+ local bot=c and self.flight.byId[c.a==me.id and c.b or c.a]
+ if not bot or bot.kind~="bot" then return end
+ me.devLose=true
+ task.spawn(function()
+  local function on() return self.challenges[me.id]==c and self.engine.round==r and self.engine.phase=="ACTIVE" end
+  while on() and not c.on do task.wait(.2) end
+  task.wait(4) -- (the board that says it is on)
+  while on() do
+   local a,b=self:challengeFolds(c);if c.b==me.id then a,b=b,a end
+   if b>a then
+    task.wait(6) -- (the fold cam)
+    if on() then self.devSaid=said;self.engine:_close(self.engine:_clock(),"dev_end") end
+    break
+   end
+   local state=me.model:GetAttribute("State")
+   if state=="DESK" then self.flight:launch(me)
+   elseif state=="FLYING" and bot.model:GetAttribute("State")=="FLYING" then self:devHit(bot,me) end
+   task.wait(.5)
+  end
+  me.devLose=nil
+ end)
+end
 -- Who hears whom right now (VoiceService), and the question, once a visit, to whoever hasn't answered it yet: at the desk in
 -- a team round (the only place the answer matters), after their first match (the first one's desk has the match tips).
 function Runtime:stepVoice()
@@ -836,6 +872,12 @@ function Runtime:earnings()
   if p.controllerType=="human" and p.qualified and not p.qualificationQueued then
    self:reward(p.userId,r.id..":qualification:"..p.key,{kind="qualification",matchId=r.id,activeSeconds=p.activeSeconds,events=p.qualifyingEvents})
    p.qualificationQueued=true
+  end
+  -- Most Wanted is paid the moment it is claimed (Alan 2026-12-16), by itself at 1x: no boost, friends or marks on it.
+  local claimed=p.controllerType=="human" and p.wantedPaper-(p.wantedPaid or 0) or 0
+  if claimed>0 then
+   p.wantedPaid=p.wantedPaper
+   self:reward(p.userId,r.id..":wanted:"..p.key..":"..p.wantedPaper,{kind="finalBonus",finalPaper=claimed,finalXP=0,multipliers={paper=1,xp=1}},self.engine.now)
   end
  end
  while self.earningCursor<#r.earnings do
@@ -1329,7 +1371,7 @@ function Runtime:queueSettlement()
    local seen=self.friendsSeen and self.friendsSeen[row.actorId] or {}
    local atEnd=row.present and self:friendsHere(r.result.participants,row.userId,seen) or 0
    local wanted=row.wantedPaper or 0
-   -- The claim is in the report total. Settle its own finalBonus at 1x outside every percentage.
+   -- The claim is in the report total, but already paid when it was made (earnings) and outside every percentage.
    local ordinaryPaper=row.finalPaper-wanted
    local bonus=EconomyRules.friendBonusPaper((self.friendPaper and self.friendPaper[row.actorId] or 0)+ordinaryPaper*atEnd,1)
    local counted=0;for _ in pairs(seen) do counted+=1 end
@@ -1344,8 +1386,6 @@ function Runtime:queueSettlement()
    self.tallyCounts=self.tallyCounts or {};self.tallyCounts[row.key]={marks=marks,paper=tally,added=add}
    if add>0 then self:reward(row.userId,r.id..":tally:"..row.key,{kind="tally",add=add}) end
    local finalPaper=ordinaryPaper+bonus+tally
-   if wanted>0 then self:reward(row.userId,r.id..":wanted:"..row.key,
-    {kind="finalBonus",finalPaper=wanted,finalXP=0,multipliers={paper=1,xp=1}},r.endedAt) end
    -- A match that went well (top 3 on the scoreboard): MenuController may ask about notifications after it (Alan 2026-12-07).
    local here=row.present and Players:GetPlayerByUserId(row.userId)
    if here then here:SetAttribute("GoodMatch",(table.find(r.result.participants,row) or 99)<=3) end

@@ -12,6 +12,7 @@ local PaperUI = require(script.Parent.PaperUI)
 local ScreenFit = require(script.Parent.ScreenFit)
 local Audio = require(script.Parent.Audio)
 local Deaths = require(script.Parent.PlaneDeaths)
+local PaperNote = require(script.Parent.PaperNote)
 local GIFT = require(Root.Generated.Economy).first_fold_gift.paper
 local FirstFold = {}
 
@@ -21,24 +22,11 @@ local function tween(object, seconds, goal, style, direction)
 	return t
 end
 
--- A paper picture with ink words on it, `width` points wide at the picture's own shape (never stretched).
-local function paper(parent, image, aspect, width, text, size)
-	local p = Instance.new("ImageLabel")
-	p.BackgroundTransparency, p.Image, p.AnchorPoint = 1, image, Vector2.new(0.5, 0.5)
-	p.Size = UDim2.fromOffset(width, width / aspect)
-	local words = Instance.new("TextLabel")
-	words.Name, words.BackgroundTransparency, words.Size = "Words", 1, UDim2.fromScale(1, 1)
-	words.FontFace, words.TextSize, words.TextColor3, words.Text = PaperUI.font, size, PaperUI.INK, text
-	words.Parent, p.Parent = p, parent
-	return p
-end
-
 local function show(paperBefore)
 	local player = Players.LocalPlayer
 	local s = ScreenFit.scale(ScreenFit.NOTE)
-	local gui = Instance.new("ScreenGui")
-	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder = "FirstFold", true, false, 7
-	gui.Parent = player:WaitForChild("PlayerGui")
+	PaperNote.playing = true
+	local gui = PaperNote.gui("FirstFold")
 	-- The points pop-ups would sit under the stamp: the stamp says it (they last 1.3 s).
 	local popups = gui.Parent:FindFirstChild("ScorePopups")
 	-- (the fold's points reach the screen a moment before the fold itself: hide those already up too)
@@ -97,61 +85,17 @@ local function show(paperBefore)
 		task.delay(fly * 1.2, bit.Destroy, bit)
 	end
 
-	-- The Paper tab: slides down left of the match strip (its own place when the strip isn't there).
-	local round = gui.Parent:FindFirstChild("FlightHUD") and gui.Parent.FlightHUD:FindFirstChild("Round", true)
-	local tabW = 330 * s
-	local tabX = round and round.AbsoluteSize.X > 0 and round.AbsolutePosition.X - 12 * s - tabW / 2 or gui.AbsoluteSize.X * 0.5 - 470 * s
-	local tabY = round and round.AbsoluteSize.Y > 0 and round.AbsolutePosition.Y + round.AbsoluteSize.Y / 2 or 40 * s
-	local tab = paper(gui, UIArt.ingame.tapeLabel, 984 / 134, tabW, "Paper  " .. paperBefore, 28 * s)
-	tab.Rotation, tab.Position = -2, UDim2.fromOffset(tabX, tabY - 90 * s)
-	local tabGrow = Instance.new("UIScale")
-	tabGrow.Parent = tab
-	task.delay(0.15, function() tween(tab, 0.25, { Position = UDim2.fromOffset(tabX, tabY) }) end)
-
-	-- The slip: peels off the stamp's lower edge, hangs a moment to be read, then flies on a curve into the tab's
-	-- right end and is gone.
+	-- The Paper tab slides down, the slip peels off the stamp's lower edge and flies into it, and it counts up (PaperNote).
+	local note = PaperNote.tab(gui, paperBefore)
 	task.wait(0.35)
-	local from = centre + Vector2.new(w * 0.1, h * 0.75)
-	local slipW = w * 0.42
-	local slip = paper(gui, UIArt.mainmenu.strip.yellow, 761 / 197, slipW, "+" .. GIFT .. " Paper", slipW / 7)
-	slip.Position, slip.Rotation = UDim2.fromOffset(from.X, from.Y), -4
-	local slipGrow = Instance.new("UIScale")
-	slipGrow.Scale, slipGrow.Parent = 0.6, slip
-	tween(slipGrow, 0.3, { Scale = 1 }, Enum.EasingStyle.Back); tween(slip, 0.3, { Rotation = -12, Position = UDim2.fromOffset(from.X, from.Y + 12 * s) })
-	task.wait(0.6)
-	local to = Vector2.new(tabX + tabW / 2 - 30 * s, tabY)
-	local start = os.clock()
-	while true do
-		local k = math.min((os.clock() - start) / 0.5, 1)
-		local e = k * k * (3 - 2 * k)
-		local at = from:Lerp(to, e) - Vector2.new(0, 120 * s * math.sin(math.pi * e))
-		slip.Position, slip.Rotation = UDim2.fromOffset(at.X, at.Y), -12 + 30 * e
-		slipGrow.Scale = 1 - 0.95 * e
-		slip.ImageTransparency = math.clamp((e - 0.7) / 0.3, 0, 1)
-		slip.Words.TextTransparency = slip.ImageTransparency
-		if k >= 1 then break end
-		task.wait()
-	end
-	slip:Destroy()
-
-	-- Into the tab: it bumps and counts up.
-	Audio.play("purchase")
-	tabGrow.Scale = 1.12; tween(tabGrow, 0.25, { Scale = 1 })
-	start = os.clock()
-	task.spawn(function()
-		repeat
-			local k = math.min((os.clock() - start) / 0.4, 1)
-			tab.Words.Text = "Paper  " .. (paperBefore + math.floor(GIFT * k + 0.5))
-			task.wait()
-		until k >= 1
-	end)
+	PaperNote.fly(note, centre + Vector2.new(w * 0.1, h * 0.75), w * 0.42, GIFT)
+	PaperNote.count(note, paperBefore, paperBefore + GIFT)
 
 	-- The stamp pops off; the tab slides back up a little later.
 	task.wait(0.3)
 	tween(grow, 0.25, { Scale = 1.15 }); tween(stamp, 0.25, { ImageTransparency = 1 })
 	task.wait(0.85)
-	tween(tab, 0.3, { Position = UDim2.fromOffset(tabX, tabY - 90 * s) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In).Completed:Wait()
-	gui:Destroy()
+	PaperNote.away(note)
 end
 
 function FirstFold.start()
@@ -166,7 +110,11 @@ function FirstFold.start()
 			if done == false and event.kind == "death" and event.killerId == myId and event.victimId ~= myId and not event.practice
 				and not Root:GetAttribute("TutorialRoom") then
 				done = true
-				task.spawn(show, paper or 0)
+				task.spawn(function()
+					local ok, problem = pcall(show, paper or 0)
+					PaperNote.playing = false
+					if not ok then warn("First fold: " .. tostring(problem)) end
+				end)
 			end
 		end
 	end)

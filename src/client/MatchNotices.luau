@@ -42,6 +42,7 @@ local function busy()
 		or Root:GetAttribute("NextRoundUp") == true or Root:GetAttribute("WinnersMoment") == true and not Root:GetAttribute("CardUp")
 		or fold ~= nil and fold.Enabled
 end
+MatchNotices.busy = busy
 
 -- One at a time: a notice that can't show within `patience` seconds is dropped.
 local line, running = {}, false
