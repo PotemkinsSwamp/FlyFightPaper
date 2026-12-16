@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [Rush Hour with Playmat](handoff-2026-12-15-update-one-lane-rush-hour.md) in ThreeMaps FlightTest.
+
 START HERE for [Playmat on Free Stage 25](handoff-2026-12-15-update-one-lane-playmat.md) in ThreeMaps FlightTest.
 
 START HERE for [continuous Album goals](handoff-2026-12-15-update-one-lane-album-scroll.md) in the Update 1 trial.
