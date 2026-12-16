@@ -6,8 +6,8 @@ real match, then replays it exactly with the game's own planes, skins, trails, s
 films the replay with a scripted camera and no screen writing.
 
 ## Where it stands (2026-12-16)
-**Two clips are finished:** Team fight (the edit pass, 2026-12-15) and [Outnumbered](../plan/CLIP-SCRIPTS.md#1-outnumbered-47-seconds)
-(one unbroken 47-second flight, tall and landscape, both "final", 2026-12-16). The way that worked: plan and check the whole
+**Three clips are finished:** Team fight (the edit pass, 2026-12-15), [Outnumbered](../plan/CLIP-SCRIPTS.md#1-outnumbered-47-seconds)
+(one unbroken 47-second flight) and Street Race (16.5 seconds), both tall and landscape, both final 2026-12-16. The way that worked: plan and check the whole
 flight outside Studio, film it in stretches, lay it on the song, tune the sound by measuring. How it began:
 
 Built 2026-12-14 on Alan's go ("Yes, build it"): recorder, replay and director camera. **First Play test passed

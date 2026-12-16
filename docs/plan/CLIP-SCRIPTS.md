@@ -1,7 +1,7 @@
-# Clip scripts (Outnumbered is finished, 2026-12-16; one more to make: Alan picks it from the other three)
+# Clip scripts (Outnumbered and Street Race are finished, 2026-12-16; Reversal is next)
 
 **Alan, 2026-12-16:** "I think we're only going to do one more, because it took all day to do one clip"; the next one should be
-quicker and "in one shot".
+quicker and "in one shot". After Street Race, the same day: "Let's do another one."
 
 Alan, 2026-12-15 ([decision](../decisions/2026-12-15-clips-scripts-first-fresh-endings.md)): a 45-second clip with
 a concept worth 45 seconds, the short clips re-scripted and refilmed, nothing below the Team fight edit, a fresh
@@ -302,9 +302,10 @@ bridges, the sweet shop's corner, the long avenue.
 **Music, "Yeah":** the song's own last stretch, uncut: rough punk guitars at full speed from the first frame, 44
 beats, ending on its last hit at 14.3 s; the guitars ring out under the emblem.
 
-**Where it stands (2026-12-16):** Alan's pick. The rough tall version was approved
-("Yes, finish it"); the finished tall and landscape versions are with him for his "final". What differs from the beats below:
-- **The puff is blue, orange and white**, the Race Car's own paper, not red and white (asked, not answered yet).
+**Where it stands (2026-12-16): finished.** Alan on the tall and landscape versions: "Those are perfect." Files in the footage
+folder: `clips/street-race-FINAL-tall-approved-2026-12-16.mp4` and `clips/street-race-FINAL-wide-approved-2026-12-16.mp4`. Not
+posted anywhere; needs the song's credit line wherever it goes. What differs from the beats below:
+- **The puff is blue, orange and white**, the Race Car's own paper, not red and white.
 - The ending's flames are the ones painted on the Hot Rod's wing, at the corners (tall) or the sides (landscape).
 - **The bus, taxi and van are twice their size** (his call: "size them up", after a check): at their own size a plane
   simply flies over them. Both planes weave through the same openings; the hunter has no room round the far side (lamps, trees).
