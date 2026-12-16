@@ -1,8 +1,9 @@
 // Original Toybox road print. Coordinates are pixels in First Fold's skin-sheet layout.
 // Run with Node and @resvg/resvg-js + pngjs. The SVG symbols stay independently editable.
+module.exports=function roadArt(dir){
 const fs=require('node:fs'),path=require('node:path')
 const {Resvg}=require('@resvg/resvg-js'),{PNG}=require('pngjs')
-const save=(name,data)=>fs.writeFileSync(path.join(__dirname,name),data)
+const save=(name,data)=>fs.writeFileSync(path.join(dir,name),data)
 const routes=[
  [[366,425],[316,427,268,415,240,458],[212,501,238,543,164,553],[106,563,100,599,70,643]],
  [[366,425],[439,423,437,489,486,492],[545,497,566,522,575,572],[580,601,604,620,691,639]]
@@ -42,6 +43,7 @@ function car(c,light,shade){
   +shape('M-10 -14 Q-9 -18 -6 -19M-10 13L-9 15','none',light,1.4)
 }
 const cars=[car('#098dd5','#70ecfa','#105585'),car('#ee392a','#ff9655','#af211b')]
+if(require.main!==module) return {car,cars,shape,pos,box,oval,png}
 for(let i=0;i<2;i++) png(i?'Red':'Blue',pos(cars[i],512,512,2.25))
 const tree=oval(3,15,14,3.6,'#38562166')+shape('M-3 16L-2 5L-8 -1L-7 -3L0 2L5 -4L7 -2L2 6L3 16Z','#99482a','#5b3721',1.3)+shape('M-4 5C-19 6 -17 -10 -9 -10C-11 -22 7 -24 8 -12C18 -13 18 5 8 5Q3 10 -4 5Z','#107448','#235439',1.6)+shape('M-12 -6Q-11 -11 -6 -10C-7 -21 5 -20 6 -12Q14 -10 11 -4Q7 -1 4 -3Q2 4 -4 1Q-12 2 -12 -6','#30984d')+oval(-3,-14,3,1.9,'#80b637')+oval(-8,-7,2,1.4,'#a7c744')
 const house=oval(1,25,40,6,'#36572a69')+box(-31,-26,8,17,'#913823',1)+shape('M-34 -11 L34 -11 L34 24L-34 24Z','#ffcf4b','#7c4532',1.6)+box(-33,-10,66,7,'#da8831')+box(-32,-5,64,15,'#ffeb98')+shape('M-38 -8L-27 -27L24 -27L38 -8Z','#e73721','#9c3425',1.6)+shape('M-37 -9L-26 -26H23L21 -23H-23Z','#ff6334')+shape('M-25 -11L-20 -20M-13 -17L-11 -24M8 -12L7 -19M28 -11L24 -18','none','#af2d26',1.3)+box(-7,4,14,21,'#bf3022',1)+box(-4,6,8,7,'#3b93b7',.7)+oval(4,16,1.4,1.4,'#fff09f')+[-26,-16,16,26].map(x=>box(x-4,-4,8,9,'#277fb1',.6)+box(x-4,9,8,9,'#1b83b6',.6)+box(x-4,-4,8,2,'#6cd6eb')).join('')+box(-10,24,20,3,'#fff3c3')
@@ -91,3 +93,5 @@ png('Icon',defs+pos(folded,-27,-31,1,26).replace('rotate(26)','rotate(26 365 400
 png('Card',defs+box(0,0,512,256,'#53c1df')+shape('M0 145Q132 73 268 136T512 85V256H0Z','#a8d135')+road('M-15 225 Q363 19 544 226',32)+
  use('tree',45,148,1.8)+use('house',435,164,1.5)+use('tree',352,123,1.05)+pos(cars[1],108,171,1.2,65)+pos(folded,125,8,.32,-4),512,256,undefined,true)
 save('tracks.json',JSON.stringify(routes,null,2)+'\n')
+}
+if(require.main===module) module.exports(__dirname)

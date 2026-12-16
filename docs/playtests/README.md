@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-15 Rush Hour with Playmat](2026-12-15-rush-hour.md)
+
 - [2026-12-15 Playmat in FlightTest](2026-12-15-playmat.md)
 
 - [2026-12-15 Continuous Album goals](2026-12-15-album-scroll.md)

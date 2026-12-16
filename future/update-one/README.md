@@ -1,6 +1,6 @@
 # Update 1 vault | pilot progress
 
-[Playmat](playmat/README.md) is the Free Stage 25 Rare print. Install its local art alongside the other offline caches.
+[Playmat](playmat/README.md) is the Free Stage 25 Rare print. Pair it with [Rush Hour](rush-hour/README.md) on Premium 25. Install both local art caches.
 
 [Update 1 backlog](BACKLOG.md) | [Integration checklist](INTEGRATION.md)
 

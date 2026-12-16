@@ -59,11 +59,14 @@ return function()
     -- A free seasonal skin has no premium, store, chest, trail or bot dependency.
     local Looks=require(root.Shared.LooksRules)
     local key="toybox_playmat"
+    local rush="toybox_rush_hour"
+    local road=assert(Looks.item(rush))
+    assert(Pass.rows[25][2].id==rush and road.premium and road.passStage==25 and not road.sold)
     local skin=assert(Looks.item(key))
     assert(skin.passStage==25 and skin.tier=="rare" and not skin.robux and not skin.trail)
     assert(Pass.rows[25][1].id==key)
     for _,chest in Looks.config().chests do
-        for _,item in Looks.chestItems(chest.id) do assert(item.id~=key) end
+        for _,item in Looks.chestItems(chest.id) do assert(item.id~=key and item.id~=rush) end
     end
     local test=schema.defaults(catalog)
     Pass.match(test,now,{})
@@ -73,7 +76,25 @@ return function()
     assert(season25.stage==24 and not Looks.owns(test,key) and not Looks.wear(test,key,"","early"))
     Pass.match(test,now,{})
     assert(season25.stage==25 and not season25.premium and Looks.owns(test,key))
-    assert(not Looks.owns(test,"toybox_rush_hour"))
+    assert(not Looks.owns(test,rush) and not Looks.wear(test,key,rush,"free"))
+    for _,early in {true,false} do
+        local driver=schema.defaults(catalog)
+        Pass.match(driver,now,{})
+        local run=driver.extensions.flightPass
+        local function premium()
+            assert(Pass.apply(driver,{rev=Pass.view(driver,now).rev,mode="premium"},now))
+        end
+        if early then premium() end
+        run.xp=Pass.threshold[25]-400
+        Pass.match(driver,now,{})
+        assert(run.stage==24 and not Looks.owns(driver,rush))
+        Pass.match(driver,now,{})
+        if not early then premium() end
+        assert(run.stage==25 and Looks.owns(driver,rush))
+        driver.extensions.flightPass=nil
+        local paired=assert(Looks.wear(driver,key,rush,"both")).profile
+        assert(paired.looks.skin==key and paired.looks.trail==rush and schema.validate(paired,catalog))
+    end
     assert(Looks.wear(test,key,"","stage25").profile.looks.skin==key)
     test.extensions.flightPass=nil
     assert(Looks.owns(test,key) and schema.validate(test,catalog))

@@ -166,6 +166,8 @@ def skin_module(name):
         return source(named(named(root,'Shared','Folder'),name,'ModuleScript'))
     return module(name)
 attach_playmat(HERE,skin_module,patch)
+from flight_rush import install as attach_rush
+attach_rush(HERE,module,patch)
 # Keep the regular desk, throw and flight controls on both maps.
 assert not any(key(i) in ('DeskFit','DeskFitKit') for i in base.iter('Item'))
 assert all('deskFitReturn' not in (p.text or '') for p in base.iter('ProtectedString'))

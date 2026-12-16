@@ -26,7 +26,8 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 
 ### 04 | Build the Toybox Takeover rewards
 
-- [x] [Playmat](playmat/README.md) is available for Free Stage 25 in FlightTest. Check the printed folds and moving cars with Alan before starting Rush Hour.
+- [x] [Playmat](playmat/README.md) is available for Free Stage 25 in FlightTest. Alan approved the printed plane.
+- [x] [Rush Hour](rush-hour/README.md) is on Premium 25 in the same local trial. Review both together in flight.
 
 - [ ] Review the [season lineup](TOYBOX-PROPOSAL.md) against the concept art. Build the remaining skins, matching trails and emotes when approved. Check earning, equipping and showing each reward in play. Desk and hangar decorations and launch effects stay in Update 2.
 
