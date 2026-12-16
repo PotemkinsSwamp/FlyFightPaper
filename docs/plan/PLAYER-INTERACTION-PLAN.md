@@ -37,9 +37,14 @@ is also heard everywhere.
 - Enemies hear your team talk when they're close. That is the fun of it: Warzone 2's version made clips people passed around
   ([PC Gamer](https://www.pcgamer.com/call-of-duty-warzone-2-proximity-chat)).
 - **The open question, speed:** planes fly 45 to 155 studs a second, so two that cross are near each other for a moment only; by distance alone
-  you would hear half a word. Claude's idea to bring him, not yet discussed: open the voice on the **chase**, not the distance. It
-  opens when one is on the other's tail or hits them, and stays open until the fold or the escape plus 5 seconds.
-- "Let enemies hear me" is a switch, asked once; a small mic picture shows while an enemy can hear you.
+  you would hear half a word. **Claude's answer, brought to Alan 2026-12-16, not yet decided: you hear who you're fighting, not who is near.**
+  1. The first hit, either way, opens both mics to each other. How far apart the planes are no longer matters.
+  2. It stays open until 5 s after the last hit; if one is folded, until the end of their fold cam. (A fold takes about 4.5 s from the first hit.)
+  3. The voice comes from the side their plane is on, and their face and name show while they talk, so a stranger watching a clip knows who it is.
+  4. The rest of the time: team modes, your team only; free-for-all, everyone quietly in the background, and your fight loud over it.
+  5. At most two rivals loud at once.
+  6. Asked once: rivals may hear you in a fight, or team only. Mute is one tap.
+  To test first, with two accounts and mics: the loud-and-quiet part. Roblox's pages say who hears whom can be chosen; they don't say whether it can be done per listener's volume.
 
 ### B. Three ways someone becomes worth folding
 Alan's split (2026-12-16). His words are marked; every other number is Claude's suggestion until he OKs it.
@@ -47,38 +52,43 @@ Alan's split (2026-12-16). His words are marked; every other number is Claude's 
 **1. Most Wanted: the game marks them.** Alan: "definitely", and it must be someone dangerous, "on a really high streak", not someone with 4 folds
 (Claude's first version). "This person is doing so good they need to be taken down." It pays **Paper, not points: about 100** (Alan), about
 half of what an ordinary match pays.
-- *Suggested:* 8 folds without going down. Estimated from the veteran bot matches (68 folds a match, 12 pilots): about 1 match in 10 when the
+- **8 folds without going down** (Alan). Estimated from the veteran bot matches (68 folds a match, 12 pilots): about 1 match in 10 when the
   room is even, about once in most matches when one pilot is far stronger.
-- *Suggested:* the room reads who it is; their name tag turns into a red WANTED tag, readable across the room, never through buildings or chalk.
-  Everyone sees who claimed it. A crash with nobody to credit pays nobody. In team modes only the other team can claim it.
+- **The mark is only their outline, red instead of the enemies' orange** (Alan: a big tag would be too much). Like every outline it never shows through
+  walls. Today's orange is already reddish (255, 120, 80), so a plain red may not stand out: try a deep red that pulses, and look at it in Play.
+- *Suggested:* the room reads who is wanted, and later who claimed it. A crash with nobody to credit pays nobody. In team modes only the other team can claim it.
 - *Suggested:* bots can be wanted and can fold the wanted pilot (no Paper for a bot); at most two hunt them on purpose.
 - Dropped: the whole room hearing their mic.
 
 **2. The leader: not marked.** Alan: folding whoever is top of the leaderboard pays extra points, with no mark on the screen; "you just get it".
-*Suggested:* +50, once a minute has passed and one pilot is alone in first place. Name to pick.
+Name: **TEACHER'S PET** (Alan).
+*Suggested:* +50, once a minute has passed and one pilot is alone in first place.
 
-**3. Player bounties: an idea he likes, still to talk about.** "If someone's really annoying you, you could put a bounty on it and someone could claim it."
-Da Hood has it: at least 50,000 Cash, at most 2.5 million, and the claimer gets it minus 30% ([guide](https://sportskeeda.com/roblox-news/how-set-bounty-da-hood)).
-To settle: how much; that a room can't pile onto one player; that it can't be used to hand Paper to a friend (Paper is sold for Robux, so a cap
-and a cut). Roblox bans betting with anything of value; a bounty isn't a bet if the one who sets it can never win from it (Claude's reading).
-Read Roblox's own rules page before building.
+**3. Player bounties: Alan likes it.** "If someone's really annoying you, you could put a bounty on it and someone could claim it."
+- **The claimer gets the whole bounty,** no cut for the game, and **one bounty on a player at a time** (Alan). (Da Hood takes 30%:
+  [guide](https://sportskeeda.com/roblox-news/how-set-bounty-da-hood).)
+- *Suggested:* 100 Paper, set from the fold cam or the scoreboard, one a match, given back if nobody claims it; nobody can claim their own. One a
+  match keeps it from being a way to hand Paper to a friend (Paper is sold for Robux).
+- *Suggested:* in the first update after the beta opens, because it needs real players.
+- Roblox bans betting with anything of value; a bounty isn't a bet if the one who sets it can never win from it (Claude's reading). Read Roblox's own
+  rules page before building.
 
 ### C. Bonus points for moments
 In the game today, beside the fold: first fold, combo, streak, revenge, finishing shot, fold at a distance, paper targets
-([points](../systems/modes-and-scoring.md)). **Alan (2026-12-16) wants all ten of these in.** The points are Claude's suggestion.
+([points](../systems/modes-and-scoring.md)). **Alan (2026-12-16) wants all ten of these in,** and picked every name. The points are Claude's suggestion, except FINAL BELL's (his).
 
 | # | For | Points | Name |
 |---|---|---|---|
-| 1 | Ramming someone down and living (a ram then counts as a fold; today it doesn't) | +50 | **RAMMED** (Alan likes it) |
-| 2 | Folding someone with under 20% health left | +50 | to rework |
-| 3 | Folding someone who hit you first | +25 | **TURNED THE TABLES** (likes it) |
-| 4 | Folding an enemy who is shooting your teammate | +50 | to rework |
-| 5 | Your last shot folds the pilot who just folded you | +50 | to rework |
-| 6 | Folding every rival at least once in a match | +200 | to rework |
-| 7 | Someone you just hit flies into a wall | +25 | to rework |
-| 8 | A fold in the last 5 seconds | +50 | to rework |
-| 9 | Folding whoever just folded your teammate | +25 | **AVENGED** (likes it) |
-| 10 | Folding someone without taking a hit | +25 | **CLEAN FOLD** (likes it) |
+| 1 | Ramming someone down and living (a ram then counts as a fold; today it doesn't) | +50 | **RAMMED** |
+| 2 | Folding someone with under 20% health left | +50 | **CLUTCH** |
+| 3 | Folding someone who hit you first | +25 | **TURNED THE TABLES** |
+| 4 | Folding an enemy who is shooting your teammate | +50 | **BODYGUARD** |
+| 5 | Your last shot folds the pilot who just folded you | +50 | **BEYOND THE BIN** |
+| 6 | Folding every rival at least once in a match | +200 | **CLASS DISMISSED** |
+| 7 | Someone you just hit flies into a wall | +25 | **WALLED OFF** |
+| 8 | A fold in the last 5 seconds (several pilots can get it) | +100 | **FINAL BELL** |
+| 9 | Folding whoever just folded your teammate | +25 | **AVENGED** |
+| 10 | Folding someone without taking a hit | +25 | **CLEAN FOLD** |
 
 ## The pieces
 ### 1. Voice: who hears whom
