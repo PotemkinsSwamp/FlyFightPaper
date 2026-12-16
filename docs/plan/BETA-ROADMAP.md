@@ -70,6 +70,12 @@ balance aside). Strike items here as they are done.
     first a light-only test (Realistic in place of Soft), then materials on the Dragon, the plain plane, the rug and a
     cardboard building ([decision](../decisions/2026-12-13-backlog-trim-and-graphics.md)).
 
+**PINNED: the moment First Fold is free (Alan 2026-12-15: "make sure that we come back to it").** The marketing session is
+filming in it and says when it's done. Then, in this order: compare every script in it with the repo; load the aim guide
+and thumb tip (18) and the chest digits (21) with `tools/studio_push.py`; the full test suite in a Play; try the guide with four
+planes overlapping and see the tip; look at the chest prize list on PC and phone size; tell Alan it is safe to publish.
+**He does not publish before that.** After: his phone and playtest notes, then the page pictures from the real game.
+
 **Open now (checked against the code and history 2026-12-15)**
 16. ~~Phones: the one-time standings tip and the small "Tap for standings" paper~~: built 2026-12-15, pictures to Alan
     the same day, his look next ([decision](../decisions/2026-12-14-phone-gaps-order-standings-paper.md)).
