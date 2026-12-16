@@ -250,6 +250,8 @@ yours yellow. A team round: red left, blue right, each with its score, places in
 - **Click a pilot:** Challenge, Bounty and Mute open under their strip, and that column closes up to make room. A button that can't be used is grey and says why ("Asked", "It's on!",
   "1 at a time", "Has one", "1 per match", "Need 100", "All muted"). A teammate has only Mute (without voice chat: "On your team"). Yourself: nothing.
 - **Tags,** one per pilot, the first that fits: WANTED, BOUNTY and its Paper, CHALLENGE, RIVAL, MUTED. Right of the name; under a long one, so the name stays big.
+- **Its papers** are the shop's cream square (the board), the Hangar's white label tinted (name strips, tags, grey buttons) and the desk menu's strips. `dress` pieces one together at its own
+  scale, so any length keeps its tears: cut from the packed sheet (`UISheets`), because the packer undoes a cut made on the picture itself. Pins only on the title.
 - **Phone:** no title and no foot, so a strip is 48 points high and a button's finger area 94 x 45.
 - Seen in Studio 2026-12-16 with real clicks and taps, PC and iPhone 16 size, both kinds of round; three bot hits landed while it was open. Not on a real phone yet.
 
@@ -381,8 +383,7 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/client/MatchBoard.luau` | The charcoal boards of the [player interaction plan](../plan/PLAYER-INTERACTION-PLAN.md): torn charcoal paper on a sheet in the subject's colour, a tab on top. The fold cam's RIVAL and CHALLENGE scores and every `MatchNotices` board |
 | `src/client/MatchNotices.luau` | The bounty notice, the challenge's invitation, start and end, GLOAT and GOOD GAME, one at a time under the match strip. An unclaimed bounty's "came back" notice waits for the winners' scene and shows beside the report card (`CardUp`, set by RoundEnd). They go when the vote opens and wait for the "Next round" banner (`NextRoundUp`, set by RoundEnd). On a phone the boards are a quarter bigger and sit lower, clear of "Tap for standings" and the report card. All seen in Studio 2026-12-16, PC and phone size, names of 20 letters and GLOAT's point and laugh included |
 | `src/client/PaperNote.luau` | The counting Paper note by the match strip: a claimed bounty or Most Wanted flies in as a slip and it counts up to the save's own total (the first fold uses the same note). It waits up to 20 s for the fold cam or a menu to go |
-| `src/client/Scoreboard.luau` | The match scoreboard: the two columns, the tags, the buttons under a picked pilot; PC and phone sizes in one table each |
-| `src/client/ScoreboardLayout.luau` | Where each scoreboard piece is on its picture (made by `.planning/scoreboard/build/pack.py`) |
+| `src/client/Scoreboard.luau` | The match scoreboard: the two columns, the tags, the buttons under a picked pilot; PC and phone sizes in one table each; `PAPERS` and `dress`: its papers, made from ones the game already had |
 | `src/shared/ScoreRows.luau` | Who stands in which column, and what each button may do or why not (tests: `tests/unit/ScoreRows.spec.luau`) |
 | `src/client/PilotCard.luau` | Tap a name on the report card: their rank, level and match, with Challenge, Bounty and (with voice chat on) Mute; the bounty's amount in steps of 100. The scoreboard's and the fold cam's buttons use it too (bigger on a phone; a button goes once used, and none is offered after the round). Seen in Studio 2026-12-16 |
 | `src/client/VoiceOut.luau` | Plays the other players' microphones, all equally loud ([who hears whom](modes-and-scoring.md#voice)) |

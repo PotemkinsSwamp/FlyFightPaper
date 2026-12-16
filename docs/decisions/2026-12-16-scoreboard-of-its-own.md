@@ -28,6 +28,11 @@ Challenge, Bounty and Mute opens under their strip. A red X closes it; "Mute all
 - Every pilot has a place of their own: equal points go by folds, assists, then fewest crashes. The match strip follows the same order (it gave everybody with 0 points "1st").
 - On a phone there is no SCOREBOARD title: the match strip lies there, and the strips are a finger high.
 
+## Built from what we have (Alan, the same day)
+"We pretty much have all of those assets, they just need to be recolored and rearranged." Claude had Codex draw new papers and uploaded four pictures on his yes, without saying they
+were new. They are out of the game again; on Roblox they lie unused (79729733125406, 106983833541872, 119046526638171, 126077025596438).
+- **Pins:** "The under name buttons don't need pins, not every strip of paper needs [them]. That's too many." Only the title keeps its two blue ones.
+
 ## Affects
 [Menus and HUD](../systems/menus-and-hud.md) · [interaction plan](../plan/PLAYER-INTERACTION-PLAN.md). Replaces the "same card" part of Tab's live standings (2026-11-06).
 

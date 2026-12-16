@@ -475,13 +475,17 @@ local function gaveUp(id)
 end
 function PaperUI.fetch(late, same, playerGui, long)
 	local ready, done, began = {}, {}, os.clock()
+	-- (the picture each was waiting for: a rank badge can be given another while it loads, and looking that one up in `same`
+	-- failed, which left the whole screen hidden, 2026-12-16)
+	local ids = {}
+	for i, item in late do ids[i] = item:IsA("ViewportFrame") and "" or item.Image end
 	for i, item in late do
 		if item:IsA("ViewportFrame") then
 			task.spawn(function() pcall(Content.PreloadAsync, Content, { item }); ready[i], done[i] = true, true end)
 		else
-			local twin = PaperUI.warm(item.Image, PaperUI.LATE + 1, playerGui)
+			local twin = PaperUI.warm(ids[i], PaperUI.LATE + 1, playerGui)
 			task.spawn(function()
-				while twin.Parent and not twin.IsLoaded and not gaveUp(item.Image) do task.wait() end
+				while twin.Parent and not twin.IsLoaded and not gaveUp(ids[i]) do task.wait() end
 				ready[i], done[i] = twin.IsLoaded, true
 				twin:Destroy()
 			end)
@@ -493,9 +497,9 @@ function PaperUI.fetch(late, same, playerGui, long)
 	while not all() and os.clock() - began < PaperUI.LATE do task.wait(0.1) end
 	for i, item in late do
 		if item:IsA("ViewportFrame") then continue end
-		PaperUI.arrived[item.Image] = true
+		PaperUI.arrived[ids[i]] = true
 		if ready[i] then continue end
-		for _, label in same[item.Image] do
+		for _, label in same[ids[i]] do
 			if label.ImageTransparency ~= 0 then continue end
 			label.ImageTransparency = 0.99
 			task.spawn(function()

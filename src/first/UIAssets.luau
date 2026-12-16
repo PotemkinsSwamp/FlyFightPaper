@@ -261,9 +261,6 @@ return {
 		tabPaper = "rbxassetid://137070263152385", tabStar = "rbxassetid://132455149895242", tabTicket = "rbxassetid://73862554497521",
 		tabYellow = "rbxassetid://124853096598673", ticks = "rbxassetid://110888203612570",
 	},
-	-- The match scoreboard (client/Scoreboard; .planning/scoreboard/build/pack.py from Alan's pick; places in
-	-- client/ScoreboardLayout): the board as two tiles, the long strips, the small pieces.
-	scoreboard = { board1 = "rbxasset://ffp2/board-1.png", board2 = "rbxasset://ffp2/board-2.png", strips = "rbxasset://ffp2/strips.png", bits = "rbxasset://ffp2/bits.png" },
 	emoteshop = {
 		-- The Emotes page's classroom (Alan's OK 2026-11-25): 1920 x 1280 in 2x2 tiles of 960 x 640, the page's 1080 rows
 		-- in the middle; the TV's glass is see-through.

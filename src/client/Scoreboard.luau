@@ -3,7 +3,8 @@
 -- the match strip or "Tap for standings" opens it (Root's StandingsOpen). While it is open the mouse is free and the
 -- triggers are off (FlightController, CombatController), the plane flies on and can be hit. Click a pilot: Challenge, Bounty
 -- and Mute open under their strip, and the strips close up to make room.
--- ScoreRows says who stands where and what each button may do; ScoreboardLayout where each piece is on its picture.
+-- ScoreRows says who stands where and what each button may do. Every paper is one the game already had, recoloured and
+-- pieced together (Alan 2026-12-16: "they just need to be recolored and rearranged"); pins only on the title.
 local Players = game:GetService("Players")
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
@@ -12,11 +13,9 @@ local ScoreRows = require(Root.Shared.ScoreRows)
 local Economy = require(Root.Generated.Economy)
 local PaperUI = require(script.Parent.PaperUI)
 local PilotCard = require(script.Parent.PilotCard)
-local Layout = require(script.Parent.ScoreboardLayout)
 local Audio = require(script.Parent.Audio)
 local Report = require(script.Parent.Report)
 local Touch = require(script.Parent.TouchControls)
-local MARK = require(script.Parent.MatchBoard).COLOURS
 
 local Scoreboard = {}
 local player = Players.LocalPlayer
@@ -33,23 +32,63 @@ local PC = { board = { 101, 118, 1718, 944 }, x = { 148, 976 }, w = 796, top = 2
 local PHONE = { board = { 48, 10, 1824, 1064 }, x = { 84, 972 }, w = 864, top = 226, bottom = 1040, h = 104, under = { 850, 140 }, button = { 262, 110, 14 },
 	head = 192, headSize = 52, badge = { 128, 74 }, name = { 178, 82 }, folds = 560, crashes = 672, points = 836, number = 72,
 	tag = { 170, 54, 44 }, beside = 6, plate = { 380, 62, 54 }, muteAll = { 92, 36, 262, 110, 76 }, close = { 1732, 34, 104 }, foot = { 1440, 54, 272, 62, 46 } }
--- (a team's plate is the cream sheet in the team papers' colours)
-local TEAMS = { { "Red team", Color3.fromRGB(222, 84, 84), "team:1" }, { "Blue team", Color3.fromRGB(76, 146, 255), "team:2" } }
-local LOOK = { challenge = "buttonGreen", bounty = "buttonYellow", mute = "buttonRed" }
+local TEAMS = { { "Red team", "red", "team:1" }, { "Blue team", "blue", "team:2" } }
+local LOOK = { challenge = "green", bounty = "yellow", mute = "red" }
+-- The papers: a picture, the size of the paper on it, and the colour it is tinted. "label" is the Hangar's white label.
+-- They are cut straight from the packed sheets they were loaded on (first/UISheets): the packer (first/LoadingFirst) would
+-- undo a cut of the picture itself. The small label is taken at its full size (the address in its long form is not packed).
+local Sheets = require(game.ReplicatedFirst:WaitForChild("FlyFightPaper"):WaitForChild("UISheets"))
+local DESK, LABEL = Assets.deskMenu, "http://www.roblox.com/asset/?id=" .. Assets.hangarShelf.statLabel:match("%d+")
+local function label(red, green, blue) return { LABEL, 313, 83, Color3.fromRGB(red, green, blue) } end
+local PAPERS = {
+	board = { Assets.shop.itemSquare, 760, 760, Color3.fromRGB(246, 238, 230) },
+	blue = { DESK.stripBlue, 1000, 236 }, green = { DESK.stripGreen, 1000, 236 }, red = { DESK.stripRed, 1000, 236 }, yellow = { DESK.stripYellow, 999, 236 },
+	row = label(255, 240, 222), cream = label(250, 236, 218), grey = label(170, 170, 174),
+	tagRed = label(232, 52, 52), tagPurple = label(170, 95, 225), tagGold = label(255, 190, 40), tagGreen = label(90, 205, 120), tagGrey = label(205, 205, 210),
+}
 
--- A paper piece laid over the whole of `holder`; its soft shadow is in the picture, so the picture reaches a little past it.
-local function dress(holder, name)
-	local at = Layout[name]
-	local paper = holder:FindFirstChild("Paper")
-	if not paper then
-		paper = Instance.new("ImageLabel")
-		paper.Name, paper.BackgroundTransparency, paper.ZIndex = "Paper", 1, 0
-		paper.AnchorPoint, paper.Position, paper.Parent = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), holder
+-- Lays a paper over the whole of `holder` at the paper's own scale, never stretched. A holder longer than the paper: its two
+-- ends with a mirrored middle between them (a mirrored piece starts with the very column the last one ended on, so no seam
+-- shows). A shorter one: the two ends, one fading into the other. turn (0-3) flips it, so neighbours' tears differ.
+local FADE = 20
+local function dress(holder, name, turn)
+	turn = turn or 0
+	if holder:GetAttribute("Paper") == name .. turn then return end
+	holder:SetAttribute("Paper", name .. turn)
+	local old = holder:FindFirstChild("Paper")
+	if old then old:Destroy() end
+	local id, w, h, tint = table.unpack(PAPERS[name])
+	local origin, sheet = Vector2.zero, Sheets[id]
+	if sheet then id, origin, w, h = sheet[1], Vector2.new(sheet[2], sheet[3]), sheet[4], sheet[5] end
+	local long = holder.Size.X.Offset / holder.Size.Y.Offset * h -- the holder's length in the picture's pixels
+	local flipX, flipY = turn % 2 == 1, turn >= 2
+	local pieces, half = {}, long / 2 -- { first column, last column, where it starts, mirrored, fades out }
+	if long > w * 1.1 then
+		local a, b = w / 2 + (long - w) / 4, w / 2 - (long - w) / 4
+		pieces = { { b, a, a, true }, { 0, a + 1, 0 }, { b - 1, w, 2 * a - b - 1 } }
+	elseif long > w * 0.85 then pieces = { { 0, w, 0 } }; long = w
+	else pieces = { { w - half - FADE, w, half - FADE }, { 0, half + FADE, 0, false, true } } end
+	local paper = Instance.new("Frame")
+	paper.Name, paper.BackgroundTransparency, paper.Size, paper.ZIndex = "Paper", 1, UDim2.fromScale(1, 1), 0
+	for _, shade in { true, false } do
+		for _, piece in pieces do
+			local from, to, at, mirrored, fades = table.unpack(piece)
+			local wide = to - from
+			if flipX then at, mirrored = long - at - wide, not mirrored end
+			local part = Instance.new("ImageLabel")
+			part.Name, part.BackgroundTransparency, part.Image, part.ZIndex = shade and "Shadow" or "Part", 1, id, shade and 0 or 1
+			part.ImageRectOffset, part.ImageRectSize = origin + Vector2.new(mirrored and to or from, flipY and h or 0), Vector2.new(mirrored and -wide or wide, flipY and -h or h)
+			part.Position, part.Size = UDim2.new(at / long, shade and 3 or 0, 0, shade and 5 or 0), UDim2.fromScale(wide / long, 1)
+			if shade then part.ImageColor3, part.ImageTransparency = Color3.new(0, 0, 0), 0.8 elseif tint then part.ImageColor3 = tint end
+			if fades then
+				local gone = Instance.new("UIGradient")
+				gone.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1 - 2 * FADE / wide, 0), NumberSequenceKeypoint.new(1, 1) })
+				gone.Rotation, gone.Parent = flipX and 180 or 0, part
+			end
+			part.Parent = paper
+		end
 	end
-	paper.Image = Assets.scoreboard[at.sheet]
-	paper.ImageRectOffset, paper.ImageRectSize = Vector2.new(at.x, at.y), Vector2.new(at.w, at.h)
-	paper.Size = UDim2.fromScale(at.w / (at.w - 2 * at.pad), at.h / (at.h - 2 * at.pad))
-	return paper
+	paper.Parent = holder
 end
 local function frame(parent, name, x, y, w, h, class)
 	local box = Instance.new(class or "Frame")
@@ -94,20 +133,18 @@ function Scoreboard.start()
 		local bounty = plane and plane:GetAttribute("Bounty") or 0
 		if plane and plane:GetAttribute("Wanted") == true then return "tagRed", "WANTED" end
 		if bounty > 0 then return "tagGold", "BOUNTY " .. PaperUI.commas(bounty) end
-		if player:GetAttribute("ChallengeId") == id then return "tagGrey", "CHALLENGE", MARK.challenge:Lerp(WHITE, 0.25) end
+		if player:GetAttribute("ChallengeId") == id then return "tagGreen", "CHALLENGE" end
 		if player:GetAttribute("RivalId") == id then return "tagPurple", "RIVAL" end
 		if muted(id) then return "tagGrey", "MUTED" end
 		return nil
 	end
 
 	local function makeRow(parent, i)
-		local it = { paper = "row" .. ((i * 2 + i // 7) % 5 + 1) } -- (two strips with the same tear are never neighbours)
+		local it = { turn = (i + (i - 1) // ROWS) % 4 } -- (two strips with the same tear are never neighbours)
 		it.hit = frame(parent, "Row" .. i, 0, 0, M.w, M.h, "TextButton")
 		local strip = frame(it.hit, "Strip", M.w / 2, 0, M.w, M.h)
 		strip.AnchorPoint, strip.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
 		it.strip = strip
-		local pin = M.h * 0.3
-		PaperUI.image(strip, "Pin", Assets.hud.pinRed, 4, -4, pin, pin)
 		it.place = PaperUI.loud(say(strip, "Place", "", 16, 0, M.badge[1] - M.badge[2] / 2 - 20, M.h, M.number))
 		it.badge = Ranks.badge(1, 0)
 		it.badge.AnchorPoint, it.badge.Position, it.badge.Size, it.badge.Parent = Vector2.new(0.5, 0.5), UDim2.new(0, M.badge[1], 0.5, 0), UDim2.fromOffset(M.badge[2], M.badge[2]), strip
@@ -146,20 +183,12 @@ function Scoreboard.start()
 		M = phone and PHONE or PC
 		for _, old in sheet:GetChildren() do if not old:IsA("UIScale") then old:Destroy() end end
 		local board = frame(sheet, "Board", M.board[1], M.board[2], M.board[3], M.board[4])
-		-- The board's picture is two tiles; each reaches past the paper by the shadow's room, like every piece.
-		local left, right = Layout.board1, Layout.board2
-		local wide, tall = left.w + right.w - 2 * left.pad, left.h - 2 * left.pad -- (the paper itself)
-		for k, at in { left, right } do
-			local tile = Instance.new("ImageLabel")
-			tile.Name, tile.BackgroundTransparency, tile.ZIndex, tile.Image = "Tile" .. k, 1, 0, Assets.scoreboard[at.sheet]
-			tile.ImageRectOffset, tile.ImageRectSize = Vector2.new(at.x, at.y), Vector2.new(at.w, at.h)
-			tile.Position = UDim2.fromScale((k == 1 and -left.pad or left.w - left.pad) / wide, -left.pad / tall)
-			tile.Size, tile.Parent = UDim2.fromScale(at.w / wide, at.h / tall), board
-		end
+		dress(board, "board")
 		ui = { rows = {}, plates = {} }
 		if not phone then
 			local title = frame(sheet, "Title", 555, 98, 810, 130)
-			dress(title, "title")
+			dress(title, "blue")
+			for k, x in { 16, 752 } do PaperUI.image(title, "Pin" .. k, Assets.hud.pinBlue, x, 6, 42, 42) end
 			local words = white(say(title, "Words", "SCOREBOARD", 0, 4, 810, 130, 100))
 			words.AnchorPoint, words.Position = Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.5, 4)
 			Instance.new("UIScale", words).Scale = 1.28 -- (letters stop growing at 100)
@@ -169,23 +198,22 @@ function Scoreboard.start()
 				say(sheet, head[1] .. c, head[1], x + head[2] - 70, M.head - 30, 140, 60, M.headSize, nil, 110)
 			end
 			local plate = frame(sheet, TEAMS[c][1], x + 8, M.head - M.plate[2] / 2, M.plate[1], M.plate[2])
-			dress(plate, "under").ImageColor3 = TEAMS[c][2]
+			dress(plate, TEAMS[c][2])
 			ui.plates[c] = { box = plate, words = white(say(plate, "Words", "", 0, 3, M.plate[1], M.plate[2], M.plate[3], nil, M.plate[1] - 50)) }
 		end
 		for i = 1, ROWS * 2 do ui.rows[i] = makeRow(sheet, i) end
 		local foot = frame(sheet, "Foot", M.foot[1], M.foot[2], M.foot[3], M.foot[4])
-		dress(foot, "foot")
+		dress(foot, "cream")
 		say(foot, "Words", Touch.active() and "Tap a pilot" or "Click a pilot", 0, 0, M.foot[3], M.foot[4], M.foot[5], nil, M.foot[3] - 70)
-		ui.muteAll = button(sheet, "MuteAll", "buttonRed", "Mute all", M.muteAll[1], M.muteAll[2], M.muteAll[3], M.muteAll[4], function()
+		ui.muteAll = button(sheet, "MuteAll", "red", "Mute all", M.muteAll[1], M.muteAll[2], M.muteAll[3], M.muteAll[4], function()
 			Root.RoundAction:FireServer("mute", { id = "all", on = not player:GetAttribute("MutedAll") })
 		end, M.muteAll[5])
 		white(ui.muteAll.Label)
-		ui.muteAll.Label.Position = UDim2.fromOffset(M.muteAll[3] * 0.04, 4) -- (clear of its pin)
 		local x = PaperUI.button(sheet, "Close", Assets.mainmenu.boxRed, "X", M.close[1], M.close[2], M.close[3], M.close[3], 2, close, M.close[3] * 0.9)
 		white(x.Label)
 		-- The small sheet under the picked pilot.
 		ui.under = frame(sheet, "Under", 0, 0, M.under[1], M.under[2])
-		dress(ui.under, "under")
+		dress(ui.under, "cream")
 		ui.nothing = say(ui.under, "Nothing", "On your team", 0, 0, M.under[1], M.under[2], M.name[2])
 		ui.buttons = {}
 		for _, kind in { "challenge", "bounty", "mute" } do
@@ -205,11 +233,11 @@ function Scoreboard.start()
 	local function drawRow(it, entry, mine)
 		local p = entry.pilot
 		it.id = p.actorId
-		dress(it.strip, mine and "rowMine" or it.paper)
+		dress(it.strip, mine and "yellow" or "row", it.turn)
 		it.place.Text = tostring(entry.place)
 		it.badge.Visible = p.level ~= nil
 		if p.level then Ranks.set(it.badge, p.level, p.prestige) end
-		local look, words, tint = tagOf(p.actorId)
+		local look, words = tagOf(p.actorId)
 		local name = mine and "You" or p.displayName
 		local where = not look and "Alone" or (utf8.len(name) or #name) <= M.beside and "Beside" or "Over"
 		for _, key in { "Alone", "Beside", "Over" } do
@@ -218,7 +246,7 @@ function Scoreboard.start()
 		end
 		it.tag.Visible = look ~= nil
 		if look then
-			dress(it.tag, look).ImageColor3 = tint or WHITE
+			dress(it.tag, look)
 			it.tagWords.Text = words
 			it.tagScale.Scale = where == "Over" and 0.9 or 1
 			if where == "Over" then it.tag.Position = UDim2.fromOffset(M.name[1], M.h * 0.98 - M.tag[2] * 0.9) else it.besideName() end
@@ -248,7 +276,7 @@ function Scoreboard.start()
 			ui.off[action.kind] = action.off
 			strip.Visible, strip.Label.Text = true, action.words
 			strip.Position = UDim2.new(0, x, 0.5, 0)
-			dress(strip, action.off and "buttonGrey" or action.words == "Unmute" and "buttonBlue" or LOOK[action.kind])
+			dress(strip, action.off and "grey" or action.words == "Unmute" and "blue" or LOOK[action.kind])
 			x += w + gap
 		end
 	end
@@ -288,7 +316,7 @@ function Scoreboard.start()
 		if not ui.under.Visible then state.picked = nil end -- (they left)
 		local all = player:GetAttribute("MutedAll") == true
 		ui.muteAll.Visible, ui.muteAll.Label.Text = player:GetAttribute("VoiceOn") == true, all and "Unmute all" or "Mute all"
-		dress(ui.muteAll, all and "buttonBlue" or "buttonRed")
+		dress(ui.muteAll, all and "blue" or "red")
 	end
 
 	-- Open only in a running round with no menu or lesson up; anything else puts it away, so the mouse is never left free.
