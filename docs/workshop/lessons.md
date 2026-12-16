@@ -1600,6 +1600,12 @@ Back to [HOME](../HOME.md)
   `tools/art/skin_looks.py` does for skins). After porting a previewed effect, fly it in the real game and read the
   output for its fallback warning before calling it done. For live editing use
   `.planning/skins/trails/mythical-review/live/hot.py`: it swaps the game's own code, run with a game script's rights.
+- **A part made from an EditableMesh throws no shadow, whatever `CastShadow` says
+  (2026-12-16, Alan saw it on film).** `src/client/HullMotion.luau` swaps the Race Car's body for one so its spoiler can
+  tilt, and the whole plane loses its shadow; only its guns' shadows are left on the road. Shark Jet uses the same code
+  (not checked). Switching `CastShadow` off and on does nothing, and a stand-in at transparency .98 throws none; a solid
+  copy of the normal mesh does. For the clip the normal mesh goes back on with `ApplyMesh`. **The game itself still has
+  the fault**; it waits for Alan's word (the spoiler's movement or a solid copy hidden inside the body).
 - **The client holds about seven growable editable meshes (measured 2026-12-10 in Studio Play: 7 from
   `CreateEditableMesh()`, about 76 MB of editable memory in all; 3000+ small fixed-size ones fit, 95 fixed copies of one
   Spirit Wake layer).** Spirit Wake takes four, Tie-Dye, the doodle outlines and Rocket Smoke take more, so in a room of
