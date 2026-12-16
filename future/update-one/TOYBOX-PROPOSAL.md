@@ -17,6 +17,14 @@ Open the [illustrated guide](concepts/Toybox.html) or [portable PDF](concepts/To
 
 [Wind-Up Rex measurement sheet](wind-up-rex/measure.html) and [print copy](wind-up-rex/measure.pdf). Alan approved the lower key and combo animation. See [the FlightTest build](wind-up-rex/README.md) for the revisions to the sheet and the remaining release work.
 
+### Cursed Plush | Secret concept review
+
+[Normal and awakened views](concepts/cursed-plush-awakening.png) show the same toy from the front quarter and chase camera. Use the [original](concepts/cursed-plush.png) for proportions. The [lip lick](concepts/cursed-plush-lick.png) is an occasional idle gesture with floppy ears. The tongue sweeps up across the zipper, nudges the pull and retracts. During the proposed ten-second awakening the ears rise and the tongue hangs out. Use the [chase close-up](concepts/cursed-plush-heartbeat.png) for peak brightness only. The padded heart lifts on a double beat and violet light shows under taut black laces. Check the pose and timing with Alan before modeling.
+
+Alan wants Wind-Up Rex at Legendary and Cursed Plush at Secret. The art review does not change the running trial. The full Plush set also needs matching cosmetics for every weapon and projectile, Loose Threads, fold effects, audio and unlock art. Resolve the trail grant before changing Premium 45. The existing Secret rule couples trail ownership to the skin.
+
+### Before building
+
 These pictures are references. Review the silhouettes before making measurement sheets. The printed roads, key angle and seam positions vary between views. Resolve them against one approved drawing. The wide middle pose of Yo-Yo Pro needs a narrower stance on the actual podium. The emote actor is a stand-in for the player's avatar. Keep moving parts and camera clearance for a later test.
 
 ## Approved for FlightTest
