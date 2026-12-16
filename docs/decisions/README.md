@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-15 Cumulative hazard damage](2026-12-15-weather-damage.md)
+
 - [2026-12-15 Meteor arcs](2026-12-15-meteor-arcs.md)
 
 - [2026-12-15 Shattering airborne hazards](2026-12-15-weather-pieces.md)

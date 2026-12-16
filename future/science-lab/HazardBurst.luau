@@ -3,9 +3,12 @@
 local Run=game:GetService("RunService")
 local Root=game.ReplicatedStorage.FlyFightPaper
 local Pose=require(script.Parent.GiantPose)
+local Rules=require(Root.Shared.CombatRules)
 local Lab=require(Root.Shared.LabEvents)
 local Burst={}
 local COUNT,POWER=6,276
+-- Resistance to shots is independent of the damage dealt to a plane.
+local BREAK_DAMAGE=24
 local GRAVITY=Vector3.new(0,-106,0)
 local LIFE=1.14
 local function point(p,t)
@@ -58,18 +61,35 @@ function Burst.trace(shot,delta,now,limit,ball,stones,first,last,vent,gravity)
     if ball then
         consider(ball,nil,ball.at,ball.origin,ball.velocity,-Vector3.yAxis*Pose.gravity,Pose.ballRadius)
     elseif stones then
+        -- Rapid fire can leave many pellets in flight together. Cache each
+        -- rock's endpoint once per server step, then reject distant paths.
+        local middle=shot.position+delta*.5
+        local reach=delta.Magnitude*.5+shot.radius
         for i=first,last do
             local s=stones[i]
-            if s and s.life and not s.hit and now>=s.birth and now-dt<s.birth+s.life then
-                consider(s,i,s.birth,vent,s.speed,gravity,12*s.scale)
+            if not s or not s.life or s.hit or now<s.birth or now-dt>=s.birth+s.life then continue end
+            if s.checkedAt~=now then
+                local q=Lab.arcTime(s,math.min(now-s.birth,s.life))
+                s.endpoint=vent+s.speed*q+gravity*(.5*q*q)
+                -- Upper bound over the entire arc, even during a slow frame.
+                s.maxSpeed=s.maxSpeed or math.max(s.speed.Magnitude,
+                    (s.speed+gravity*Lab.arcTime(s,s.life)).Magnitude)
+                s.checkedAt=now
+            end
+            local radius=12*s.scale
+            if (s.endpoint-middle).Magnitude<=reach+radius+s.maxSpeed*dt then
+                consider(s,i,s.birth,vent,s.speed,gravity,radius)
             end
         end
     end
-    if best then return {item=which,index=index,pos=center,speed=velocity,u=best,at=now-dt*(1-best)} end
+    if best then
+        return {item=which,index=index,pos=center,speed=velocity,u=best,at=now-dt*(1-best),
+            contact=shot.position+delta*best}
+    end
 end
 
 function Burst.find(combat,shot,delta,now,limit)
-    if shot.weapon.class~="heavy" or not combat.enabled or combat.flight.safe then return end
+    if not combat.enabled or combat.flight.safe then return end
     local flight=combat.flight
     local owner=flight.byId[shot.owner]
     if not owner or owner.practice or owner.life~=shot.life then return end
@@ -104,14 +124,24 @@ local function epoch(snow)
     return if snow then Root:GetAttribute("SnowRound") else workspace.Arena:GetAttribute("LabStart")
 end
 
+-- A true return consumes the shot, even when the object is still airborne.
+-- Each new throw and rock has a fresh server table. No client damage reports.
 function Burst.split(combat,shot,hit)
     local state,flight=combat.weather,combat.flight
     local snow=not hit.index
     local round=epoch(snow)
-    if not round then return false end
+    local item=hit.item
+    if not round or item.hit or flight.safe or not combat.enabled then return false end
+    local giant=flight.giant
+    if snow and (not giant or giant.ball~=item or giant.epoch~=round) then return false end
+    local amount=Rules.shotDamage(shot.weapon,(hit.contact-shot.origin).Magnitude)
+    local damage=(item.chipDamage or 0)+amount
+    if damage<BREAK_DAMAGE-1e-6 then
+        item.chipDamage=damage
+        state.remote:FireAllClients(-1,hit.contact,hit.at,snow,nil,round)
+        return true
+    end
     if snow then
-        local giant=flight.giant
-        if not giant or giant.ball~=hit.item then return false end
         giant.ball=nil
         giant.rig.model:SetAttribute("PondBall",nil)
     elseif not Lab.shatter(hit.index,hit.item,hit.at) then return false end
@@ -277,6 +307,30 @@ local function fragment(snow,pos)
     return model
 end
 
+-- A small, brief impact cue. The six dangerous pieces only appear on break.
+local function chip(pos,snow)
+    local camera=workspace.CurrentCamera
+    if not camera or (camera.CFrame.Position-pos).Magnitude>900 then return end
+    local host=Instance.new("Attachment")
+    host.Name="Weather chip"
+    host.Parent=workspace.Terrain
+    host.WorldPosition=pos
+    local p=Instance.new("ParticleEmitter")
+    p.Enabled=false
+    p.Texture=if snow then "rbxasset://textures/particles/SquareParticle.png"
+        else "rbxasset://textures/particles/sparkles_main.dds"
+    p.Color=if snow then ColorSequence.new(Color3.new(1,1,1),Color3.fromRGB(156,221,255))
+        else ColorSequence.new(Color3.fromRGB(255,247,148),Color3.fromRGB(255,124,32))
+    p.LightEmission=snow and .25 or .9
+    p.Size=NumberSequence.new(3.3,0)
+    p.SpreadAngle=Vector2.new(180,180)
+    p.Speed=NumberRange.new(37,80)
+    p.Lifetime=NumberRange.new(.12,.25)
+    p.Parent=host
+    p:Emit(10)
+    game:GetService("Debris"):AddItem(host,.35)
+end
+
 function Burst.watch()
     local live={}
     local function clear(id,i)
@@ -294,6 +348,7 @@ function Burst.watch()
         if id==0 then reset() return end
         if type(origin)=="number" then clear(id,origin) return end
         if epoch(snow)~=round or workspace:GetServerTimeNow()>=at+LIFE then return end
+        if id==-1 then chip(origin,snow) return end
         local group={}
         for i,speed in speeds do
             local model=fragment(snow,origin)

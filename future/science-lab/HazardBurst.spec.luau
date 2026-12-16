@@ -75,6 +75,48 @@ local function run()
     c.onDeath=function(_,_,id,helpers) killer,assists=id,helpers end
     local snow=workspace:GetAttribute("ActiveRoom")=="Snow"
     local epoch=assert(if snow then root:GetAttribute("SnowRound") else workspace.Arena:GetAttribute("LabStart"))
+    -- Drive each real catalogue entry through cumulative damage against
+    -- fresh throws. Progress belongs to the object, even across pilots.
+    if snow then
+        local rig=Instance.new("Model",trash)
+        f.giant={rig={model=rig},epoch=epoch}
+        s.serial=0
+        s.random=Random.new(41)
+        local function fresh()
+            local item={at=now,life=2,origin=origin,velocity=Vector3.zero}
+            f.giant.ball=item
+            return {item=item,at=now,pos=origin,contact=origin,speed=Vector3.zero}
+        end
+        local function strike(hit,id,by,distance)
+            local shot={weapon=f.catalog:get(id),owner=by or "O",origin=origin-Vector3.xAxis*(distance or 10)}
+            return Burst.split(c,shot,hit)
+        end
+        local counts={pellet=12,staple=6,spitball=8,rubber=15,thumbtack=4,popper=5,
+            paperclip=2,eraser=1,crayon=1,pencil=1}
+        for id,count in counts do
+            local h=fresh()
+            for i=1,count do
+                assert(strike(h,id),id)
+                assert(#s.pieces==(if i==count then 6 else 0),id.." hit "..i)
+            end
+            assert(not f.giant.ball and not strike(h,id) and #s.pieces==6,"duplicate "..id)
+            table.clear(s.pieces)
+        end
+        local ranged=fresh()
+        assert(strike(ranged,"paperclip","O",500) and #s.pieces==6)
+        table.clear(s.pieces)
+        local old=fresh()
+        assert(strike(old,"thumbtack","O",500) and old.item.chipDamage==2)
+        local h=fresh()
+        assert(not strike(old,"pencil") and not h.item.chipDamage)
+        assert(strike(h,"paperclip") and h.item.chipDamage==12)
+        assert(strike(h,"thumbtack") and h.item.chipDamage==18)
+        assert(strike(h,"spitball","T") and h.item.chipDamage==21 and #s.pieces==0)
+        assert(strike(h,"spitball","T") and #s.pieces==6)
+        for _,piece in s.pieces do assert(piece.owner==target and piece.weapon=="spitball") end
+        table.clear(s.pieces)
+        f.giant=nil
+    end
     local function hit(n,player)
         for i=1,n do
             table.insert(s.pieces,{owner=player or owner,weapon="crayon",snow=snow,round=epoch,age=0,
@@ -114,7 +156,7 @@ local function run()
     reset(120)
     f.safe=true
     assert(hit(1)==120,"intermission")
-    return "Passed both path types, cover, spawn, teams, self, damage, assists and round safety"
+    return "Passed both paths, cover, spawn, teams, self, damage, assists, round safety and "..(snow and "all 10 damage thresholds" or "lab contact")
 end
 local ok,result=xpcall(run,debug.traceback)
 trash:Destroy()
