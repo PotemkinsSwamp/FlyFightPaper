@@ -313,6 +313,9 @@ walls, distances, beats, what the camera sees), `one_edit.py` (joins and song). 
 - **Look at a strip of every hit.** The numbers were right while the red plane flew through the train and burst at its tail.
 - **The test mute moves every new sound into its own silent group**; a sound take has to put its sounds back in `World`.
 - **Start the recorder in the same batch as the film**, and check the PC is free: other programs' test runs halve the frame rate.
+- **Check the landscape framing of every stretch before filming** (`WIDE=1 python check_one.py cam -v`): a landscape picture is
+  short, so a camera aimed between two planes loses the upper one. Aim nearer the hero (`wlook`), keep both inside 80 of 100.
+- **Below about 50 frames a second, wait:** at 47 to 49 the half-speed film stuttered; at 57 and up it did not.
 ### How loud the game is in an edited clip (2026-12-16)
 [Alan's ruling](../decisions/2026-12-16-clip-folds-sound-like-paper.md): weapons well under the song, a fold is a paper puff.
 Measured on Outnumbered with `shorts/mixcheck.py` (it takes the song out of the finished clip again): guns and launches 12 to
