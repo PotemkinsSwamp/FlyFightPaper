@@ -169,6 +169,8 @@ return {
 		-- The chest prize's cream sheet, 1650 x 760 (.planning/prize-card/make_paper.py: the shop's item square widened
 		-- from its own torn ends; uploaded 2026-12-12).
 		prizePaper = "rbxassetid://119956883376895",
+		-- The bounty notice's torn paper target mark, 512 x 512 (MatchNotices; .planning/interactions/bounty; Alan's go 2026-12-16).
+		bountyTarget = "rbxassetid://81235411628480",
 	},
 	-- The unlock backpack (docs/plan/UNLOCK-PLAN.md; tools/art/unlock_pieces.py, uploaded 2026-11-11). unzip1/2: twelve
 	-- in-between pictures of the zipper's part of the bag, 512x280 each, two across and three down per sheet.

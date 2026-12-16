@@ -155,7 +155,7 @@ Everything before the beta (Alan 2026-12-16). Claude's building order:
 3. **Voice** and mute. Needs a test with two accounts and mics.
 4. **Screens, from papers already in the game:** the name card, the bounty notice, the challenge messages, GLOAT and GOOD GAME, the fold cam's Bounty and Challenge buttons.
    **Written 2026-12-16, compiled, never run:** Studio was taken. The one new picture, the
-   [target mark](../../.planning/interactions/bounty/target-512.png), waits for Alan's upload go (then `Assets.ingame.bountyTarget`). The name card shows the
+   [target mark](../../.planning/interactions/bounty/target-512.png), is uploaded (his go, 2026-12-16; `Assets.ingame.bountyTarget`). The name card shows the
    mini profile at once instead of behind a "See profile" button.
 5. **Bounties' Paper** (saving) and challenges, each with bots. What the screens expect from the server's challenge side is below.
 6. **Still to write:** the audience's clap and paper, notes and doodles, mute on the name card (with voice).
