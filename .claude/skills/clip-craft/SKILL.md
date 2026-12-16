@@ -75,7 +75,8 @@ polished in both shapes before anyone had watched the whole, and then the whole 
 - **Music never dips, ducks or is muffled** (Alan, twice). Limit the game's sound by itself before it meets the music.
   **The weapons stay under the song** (Alan, 2026-12-15: "You can hear the weapons way too much"): measure both, second
   by second, above all in a quiet opening; only kills stand out.
-- **A fold is a paper puff with crinkling, never an explosion** (Alan, 2026-12-16): `puff.py`; explosions and launches low.
+- **A fold is a paper puff with crinkling, never an explosion** (Alan, 2026-12-16): `puff.py`; under the song above 2 kHz too
+  (`mixcheck.py`), and each fold in a clip a different one, not just louder or softer. A missile that hits a thing does explode.
 - **Nothing added that is not the game or the song:** no whooshes, risers or bass hits (Alan, trailer ruling).
 - Camera whips are streaks; bursts and wrecks are never smeared; no in-between picture where the movement is not
   found. The tool's checks must pass, and the picture is still looked at frame by frame at every hit.

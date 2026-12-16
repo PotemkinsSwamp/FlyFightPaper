@@ -316,8 +316,9 @@ walls, distances, beats, what the camera sees), `one_edit.py` (joins and song). 
 ### How loud the game is in an edited clip (2026-12-16)
 [Alan's ruling](../decisions/2026-12-16-clip-folds-sound-like-paper.md): weapons well under the song, a fold is a paper puff.
 Measured on Outnumbered with `shorts/mixcheck.py` (it takes the song out of the finished clip again): guns and launches 12 to
-21 dB under the song, the planet's explosion 6 under, a puff level with the song for its first 0.3 s, its crinkle 8 to 9
-under. `puff.py` makes the puff; it is laid on the finished clip's own clock (`over` in `edit_pass.py`), so speeding the
+21 dB under the song, the planet's explosion 4 under, a fold 2 to 4 under. **Measure above 2 kHz too**, where paper crackles:
+a crinkle 9 dB under the song overall was still 6 to 8 over it there, and Alan heard it "over the music"; now level or under.
+`puff.py` makes the folds, four different ones; it is laid on the finished clip's own clock (`over` in `edit_pass.py`), so speeding the
 footage up or down never bends it.
 ### One unbroken take: slow motion and riding a shot (Alan, 2026-12-14)
 [His direction](../decisions/2026-12-14-clips-follow-the-plane-two-new-clips.md): stay with the main plane, no hard
