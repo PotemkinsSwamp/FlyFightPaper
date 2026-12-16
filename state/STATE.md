@@ -1,6 +1,7 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked (2026-12-15)
+- [Longer meteor arcs](../docs/playtests/2026-12-15-meteor-arcs.md) give more time to dodge or intercept. Check the density in flight.
 - [Weather shattering](../docs/playtests/2026-12-15-weather-pieces.md) is in the isolated three-map test. Heavy shots can break a meteor or thrown snowball.
 - [Desk voting](../docs/playtests/2026-12-15-desk-ballot.md) is in the existing ThreeMaps-FlightTest only. The illustrated ballot pairs the three modes with the three maps. The beta is unchanged.
 - [Maps beside Dev](../docs/playtests/2026-12-15-weather-shift.md) tests the vent blizzard, city thaw and lab flight in the same ThreeMaps-FlightTest. The bank still has a short Studio hitch.

@@ -18,10 +18,25 @@ ball.life=.005
 assert(not Burst.trace(sample,ds,now,1,ball))
 ball.at=now+.1
 assert(not Burst.trace(sample,ds,now,1,ball))
-local stones={{birth=now-.1,life=.6,speed=Vector3.zero,scale=1}}
+local stones={{birth=now-.1,life=.6,climb=1.8,speed=Vector3.zero,scale=1}}
 assert(Burst.trace(sample,ds,now,1,nil,stones,1,1,origin,Vector3.zero).index==1)
 stones[1].hit=true
 assert(not Burst.trace(sample,ds,now,1,nil,stones,1,1,origin,Vector3.zero))
+-- A falling rock much older than the former 4.5-second window.
+local lab=require(root.Shared.LabEvents)
+local stone={birth=now-6,life=8,climb=2,speed=Vector3.new(250,360,0),scale=1}
+local q,rate=lab.arcTime(stone,6)
+local g=Vector3.new(0,-360/lab.arcTime(stone,2),0)
+local pos=origin+stone.speed*q+g*(.5*q*q)
+assert(rate<.5 and rate>.25 and math.abs(select(2,lab.arcTime(stone,0))-1)<.001)
+assert((stone.speed+g*q).Y<0)
+local before,slow=lab.arcTime(stone,1.9999)
+assert(math.abs(slow-rate)<.001 and math.abs(before-lab.arcTime(stone,2))<.001)
+local sh={position=pos-Vector3.zAxis*32,born=now-.035,radius=.7}
+local hit=assert(Burst.trace(sh,Vector3.zAxis*64,now,1,nil,{stone},1,1,origin,g))
+local u=lab.arcTime(stone,hit.at-stone.birth)
+assert((hit.pos-(origin+stone.speed*u+g*(u*u*.5))).Magnitude<.01)
+assert((hit.speed-(stone.speed+g*u)*rate).Magnitude<.01)
 local trash=Instance.new("Folder")
 trash.Name="Burst fixtures"
 trash.Parent=workspace

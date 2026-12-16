@@ -36,15 +36,24 @@ function Burst.trace(shot,delta,now,limit,ball,stones,first,last,vent,gravity)
         if hi<lo then return end
         local t=now-at-(1-lo)*dt
         local span=dt*(hi-lo)
-        local start=origin+speed*t+g*(.5*t*t)
-        local move=(speed+g*(t+.5*span))*span
+        -- Meteors ease through the crest. Convert both endpoints to the
+        -- same clock as the visible rock, never the snowman's throws.
+        local q,step=t,span
+        if i then
+            q=Lab.arcTime(item,t)
+            step=Lab.arcTime(item,t+span)-q
+        end
+        local start=origin+speed*q+g*(.5*q*q)
+        local move=(speed+g*(q+.5*step))*step
         local f=cross(shot.position+delta*lo-start,delta*(hi-lo)-move,shot.radius+r)
         if not f then return end
         local u=lo+f*(hi-lo)
         if u>=limit or (best and u>=best) then return end
         best,which,index=u,item,i
-        center=start+move*f
-        velocity=speed+g*(t+span*f)
+        local phase,rate=t+span*f,1
+        if i then phase,rate=Lab.arcTime(item,phase) end
+        center=origin+speed*phase+g*(.5*phase*phase)
+        velocity=(speed+g*phase)*rate
     end
     if ball then
         consider(ball,nil,ball.at,ball.origin,ball.velocity,-Vector3.yAxis*Pose.gravity,Pose.ballRadius)

@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-15 Meteor arcs](2026-12-15-meteor-arcs.md)
+
 - [2026-12-15 Shattering airborne hazards](2026-12-15-weather-pieces.md)
 
 One note per choice Alan made, newest first. Each says what was decided and why, and links to the pages it

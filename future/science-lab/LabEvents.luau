@@ -54,6 +54,13 @@ local WARN,COUNT,INTERVAL=4,1080,1/18
 local PACE=1.55
 local DURATION=WARN+COUNT*INTERVAL
 local HALF_G=57*PACE^2
+-- The highest throw clears the fog in under nine seconds. Leave room
+-- for the last impact, look-ahead and client cleanup before slot reuse.
+local FALL_RATE=0.34
+local MAX_AIR,PREP,AFTER=9.5,.6,.85
+local KEEP=math.ceil((MAX_AIR+AFTER)/INTERVAL)
+local SLOTS=KEEP+math.ceil(PREP/INTERVAL)+4
+local TAIL=DURATION+MAX_AIR+AFTER
 local arena,vent,rock,params,probe
 local mistLevel
 local sweep=RaycastParams.new()
@@ -63,8 +70,29 @@ overlap.FilterType=Enum.RaycastFilterType.Include
 overlap.MaxParts=1
 local stoneList={}
 local epoch
+-- Ease along the parabola rather than changing gravity abruptly at its
+-- crest. Motion starts at full speed and reaches the fall rate at the top.
+function Events.arcTime(s,t)
+    local climb=s.climb
+    if t>=climb then
+        return climb*(1+FALL_RATE)*.5+(t-climb)*FALL_RATE,FALL_RATE
+    end
+    local ease=(1-FALL_RATE)*t/climb
+    return t*(1-ease*.5),1-ease
+end
+
+-- Inverse clock for scenery contact. Sweep in distance along the original
+-- curve so a longer flight does not multiply the server's cast budget.
+local function flightTime(s,q)
+    local crest=s.climb*(1+FALL_RATE)*.5
+    if q>=crest then return s.climb+(q-crest)/FALL_RATE end
+    return 2*q/(1+math.sqrt(1-2*(1-FALL_RATE)*q/s.climb))
+end
+local function path(s,q)
+    return vent+s.speed*q-Vector3.yAxis*(HALF_G*q*q)
+end
 local function point(s,t)
-    return vent+s.speed*t-Vector3.yAxis*(HALF_G*t*t)
+    return path(s,Events.arcTime(s,t))
 end
 
 local function pattern(start)
@@ -74,11 +102,13 @@ local function pattern(start)
     for i=1,COUNT do
         -- Change direction between throws so successive shots spread over the lab.
         local a=phase+i*2.4+rand:NextNumber(-.42,.42)
-        -- Low, wide arcs cross the bench lanes. High arcs still reach the ceiling route.
+        -- Loft the shallow throws over the benches. Trade some horizontal
+        -- speed for height so the extra time stays over the flight lanes.
         local low=i%3~=0
-        local speed=low and rand:NextNumber(125,304) or rand:NextNumber(90,241)
-        local rise=low and rand:NextNumber(95,192) or rand:NextNumber(204,292)
+        local speed=low and rand:NextNumber(108,260) or rand:NextNumber(89,235)
+        local rise=low and rand:NextNumber(160,218) or rand:NextNumber(226,285)
         list[i]={birth=start+WARN+(i-1)*INTERVAL,
+            climb=rise*PACE/(HALF_G*(1+FALL_RATE)),
             speed=Vector3.new(math.cos(a)*speed,rise,math.sin(a)*speed)*PACE,
             scale=rand:NextNumber(.8,1.38),spin=rand:NextNumber(-4,4)}
     end
@@ -94,13 +124,13 @@ local function stopAt(s,top)
     local prev=vent
     local n=math.ceil(life*PACE/.1)
     for i=1,n do
-        local pos=point(s,life*i/n)
+        local pos=path(s,life*i/n)
         local diff=pos-prev
         local hit=workspace:Spherecast(prev,radius,diff,params)
-        if hit then return life*(i-1+hit.Distance/diff.Magnitude)/n end
+        if hit then return flightTime(s,life*(i-1+hit.Distance/diff.Magnitude)/n) end
         prev=pos
     end
-    return life
+    return flightTime(s,life)
 end
 
 -- Keep the visible top and the damage region on the same clock.
@@ -159,7 +189,7 @@ end
 
 -- Stop times roll through a small buffer. The slot holds the shot index so
 -- a late client cannot display another rock's impact as this one's.
-local function slot(i) return "Stop"..(i%128) end
+local function slot(i) return "Stop"..(i%SLOTS) end
 local function record(i,life)
     rock:SetAttribute(slot(i),Vector2.new(i,life))
 end
@@ -168,10 +198,10 @@ local function stormAt(now,round)
         -- Only the local Maps panel sets this. Do not move the round clock,
         -- which also runs the fountains and the class pet.
         local test=arena:GetAttribute("TestEruptionAt")
-        if test and test>=round and now<test+DURATION+6 then return test end
+        if test and test>=round and now<test+TAIL then return test end
         for _,at in {60,300} do
             local start=round+at-WARN
-            if now>=start and now<start+DURATION+6 then return start end
+            if now>=start and now<start+TAIL then return start end
         end
     end
     return nil
@@ -185,8 +215,8 @@ local function serverTick(now)
     end
     if not epoch then return end
     local elapsed=now-epoch-WARN
-    local last=math.min(COUNT,1+math.floor((elapsed+.6)/INTERVAL))
-    for i=math.max(1,math.floor((elapsed-4.5)/INTERVAL)),last do
+    local last=math.min(COUNT,1+math.floor((elapsed+PREP)/INTERVAL))
+    for i=math.max(1,math.floor((elapsed-MAX_AIR)/INTERVAL)),last do
         local s=stoneList[i]
         if not s.life then
             s.life=stopAt(s,mistLevel)
@@ -200,7 +230,7 @@ end
 function Events.airborne(now,dt)
     if not epoch or not rock or not arena:GetAttribute("LabStart") then return end
     local last=math.min(COUNT,1+math.floor((now-epoch-WARN)/INTERVAL))
-    return stoneList,math.max(1,last-math.ceil((4.5+dt)/INTERVAL)),last,vent,-Vector3.yAxis*(2*HALF_G)
+    return stoneList,math.max(1,last-math.ceil((MAX_AIR+dt)/INTERVAL)),last,vent,-Vector3.yAxis*(2*HALF_G)
 end
 function Events.shatter(index,s,at)
     if stoneList[index]~=s or s.hit or at<s.birth or at>s.birth+s.life then return false end
@@ -250,7 +280,7 @@ function Events.course(pos,velocity,lowLift,healthy)
     local now=workspace:GetServerTimeNow()
     if epoch then
         local last=math.min(COUNT,1+math.floor((now-epoch-WARN)/INTERVAL))
-        for i=math.max(1,last-81),last do
+        for i=math.max(1,last-KEEP),last do
             local s=stoneList[i]
             local age=now-s.birth
             if s.hit or not s.life or age<0 or age>=s.life then continue end
@@ -299,10 +329,10 @@ function Events.step(flight,p,dt,state,top,insideTube)
     local start=arena:GetAttribute("EruptionAt")
     if not start then return false end
     local age=now-start
-    if age<0 or age>DURATION+7 then return false end
+    if age<0 or age>TAIL then return false end
     if age<WARN or epoch~=start or p.body.Position.Y<top or insideTube then return false end
     local last=math.min(COUNT,1+math.floor((age-WARN)/INTERVAL))
-    for i=math.max(1,last-math.ceil((4.5+dt)/INTERVAL)),last do
+    for i=math.max(1,last-math.ceil((MAX_AIR+dt)/INTERVAL)),last do
         local s=stoneList[i]
         local t=now-s.birth
         if s.life and t>=0 and t<=s.life+dt and not s.hit and near(s,t,dt,p) then
@@ -564,10 +594,10 @@ local function visuals(pool)
             prop.PrimaryPart=prop.Core
             local e=emitter(prop.Core,"Fire tail",rgb(255,212,61),rgb(255,49,7),
                 envelope(21,24,13,2),envelope(.15,.05,.28,1),6,.34,180,0,.63)
-            e.Rate=55
+            e.Rate=33
             local smoke=emitter(prop.Core,"Cinders",rgb(62,35,40),rgb(98,76,74),
                 envelope(14,19,27,39),envelope(.86,.42,.65,1),9,.62,180,5,0)
-            smoke.Rate=26
+            smoke.Rate=13
             local burst=emitter(prop.Core,"Impact",rgb(255,187,55),rgb(255,76,5),envelope(15,18,10,0),
                 envelope(0,0,.2,1),110,.53,180,-126,.64)
             burst.Texture="rbxasset://textures/particles/sparkles_main.dds"
@@ -603,7 +633,7 @@ local function visuals(pool)
         local elapsed=start and now-start or -1
         if elapsed>=WARN and elapsed<WARN+.2 then Sound.play("labRumble",nil,1500,2) end
         if sleeping then return end
-        if not start or elapsed>DURATION+8 then
+        if not start or elapsed>TAIL then
             for _,s in shots do release(s) end
             sleeping=true
         end
@@ -619,7 +649,7 @@ local function visuals(pool)
         tint.Contrast=hot*.09
         if elapsed<WARN then return end
         local last=math.min(#shots,1+math.floor((elapsed-WARN)/INTERVAL))
-        while first<last-math.ceil(5.5/INTERVAL) do
+        while first<last-KEEP do
             release(shots[first])
             first+=1
         end
@@ -632,7 +662,8 @@ local function visuals(pool)
             local life=value.Y
             if t<life then
                 if not s.model then spawnStone(s) end
-                s.model:PivotTo(CFrame.new(point(s,t))*CFrame.Angles(t*s.spin,t*3,t*2))
+                local q=Events.arcTime(s,t)
+                s.model:PivotTo(CFrame.new(path(s,q))*CFrame.Angles(q*s.spin,q*3,q*2))
             elseif s.model and not s.burst then
                 s.burst=true
                 Sound.play("labRock",point(s,life),340,.48)

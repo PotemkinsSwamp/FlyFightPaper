@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-15 Meteor arcs](2026-12-15-meteor-arcs.md)
+
 - [2026-12-15 Shattering airborne hazards](2026-12-15-weather-pieces.md)
 
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
