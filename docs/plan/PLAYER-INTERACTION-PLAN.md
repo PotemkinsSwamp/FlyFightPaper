@@ -25,9 +25,10 @@ in the moment one folds another.
 ## The moment people share
 Alan's test for the whole plan: does it make player-to-player moments worth sharing? What the shared games have in common (Claude's
 reading of Warzone 2's open mics, TTK and the crash games): another real person, something to lose, a reaction you can hear or
-see, and a stranger gets it in two seconds. Most pieces below are good company, not that. These three aim at it; none is approved.
+see, and a stranger gets it in two seconds. Most pieces below are good company, not that. These aim at it.
 
 ### A. You hear whoever is close (proximity voice)
+**Alan likes it (2026-12-16), but it needs more talking:** "it can be kind of difficult because the planes move fast."
 Every mic is open in every mode, and a voice comes **from that pilot's plane**: loud on your tail, gone across the room. Your own team
 is also heard everywhere.
 - It keeps Alan's open free-for-all without 12 voices at once.
@@ -35,17 +36,20 @@ is also heard everywhere.
   of you stay connected 5 more seconds, so nobody is cut off mid-word.
 - Enemies hear your team talk when they're close. That is the fun of it: Warzone 2's version made clips people passed around
   ([PC Gamer](https://www.pcgamer.com/call-of-duty-warzone-2-proximity-chat)).
+- **The open question, speed:** planes fly 45 to 155 studs a second, so two that cross are near each other for a moment only; by distance alone
+  you would hear half a word. Claude's idea to bring him, not yet discussed: open the voice on the **chase**, not the distance. It
+  opens when one is on the other's tail or hits them, and stays open until the fold or the escape plus 5 seconds.
 - "Let enemies hear me" is a switch, asked once; a small mic picture shows while an enemy can hear you.
 
-### B. Giant hands (only our game can do this)
-At your desk you are a giant. When an enemy plane flies close, you can reach out and grab it: your own avatar's hand closes round it,
-it's held up to your face, then crumpled or thrown back out. They see a huge face looking at them. Flying near the desks becomes a dare.
-It's the picture already on our store page, as something players do to each other. A new mechanic: its own note, fairness (how
-often, how close, how to slip away) and a rough test before anything else. `ArmBend` already puts a hand on a point.
+### B. Most Wanted
+**Alan: "definitely" (2026-12-16).** It was meant to come with the combos and never did ([backlog](RELEASE-BACKLOG.md) B9). The pilot on the longest
+streak is marked for the whole room; folding them pays a bounty that grows the longer they last, and the room sees who claimed it. Claude's
+extra, not discussed: if they allow it, the whole room hears them. How it starts, what it pays and how bots play it: a how-it-works note first.
 
-### C. Most Wanted
-The pilot on the longest streak is marked for the whole room and, if they allow it, heard by the whole room. The longer they last, the
-more they are worth. Eleven planes after one shouting person. (Grows backlog B9.)
+### C. More bonus points for moments
+**Alan (2026-12-16): "there's so many more that I don't think we added."** In the game today, beside the fold: first fold, combo, streak, revenge,
+finishing shot, fold at a distance, paper targets ([points](../systems/modes-and-scoring.md)). Written down and never built: Most Wanted, and folding
+someone by ramming them and living ([ideas](IDEAS.md)). No longer list was ever made, so the next session brings him one to pick from.
 
 ## The pieces
 ### 1. Voice: who hears whom
@@ -85,15 +89,14 @@ fighting between avatars.) Alan hasn't said yes or no to it yet.
 - **Challenge (Alan's change to dares):** click a name, invite them; a small message pops up on their screen. If they accept, you two
   are rivals on purpose: a count of who folded whom more, until the round ends. What the winner gets is open.
 
-## Dropped (Alan 2026-12-15)
-Class photo, crayon pranks, recess tag. Tag is now an Update 2 game mode ([backlog](RELEASE-BACKLOG.md) J4b).
+## Dropped
+**Giant hands** (grabbing a plane that flies past your desk): "I don't like that idea" (Alan 2026-12-16). Class photo, crayon pranks, recess tag. Tag is now an Update 2 game mode ([backlog](RELEASE-BACKLOG.md) J4b).
 
 ## Order
-Waiting on Alan. Claude's proposal:
-1. **Before the beta:** voice with A, mute and mute all, rivals.
-2. **At the same time:** a rough test of B in Claude's test copy, for Alan to try. If it's fun, it's worth holding the beta for; if not, it's gone.
-3. **First update after the beta opens:** notes, challenges, paper balls if he wants them.
-4. **Update 1 or later:** C, and full profiles.
+To settle with Alan. Claude's proposal:
+1. **Before the beta:** Most Wanted and the bonus points he picks (they work with bots, so also in a quiet room); voice, with mute and mute all; rivals.
+2. **First update after the beta opens:** notes, challenges, paper balls if he wants them.
+3. **Update 1 or later:** full profiles.
 
 ## What we count
 Players with a working mic; how many allow last words, and how many turn it off again; mutes; balls thrown per player; notes sent and

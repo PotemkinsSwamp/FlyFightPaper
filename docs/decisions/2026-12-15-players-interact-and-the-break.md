@@ -21,6 +21,12 @@
 - **The real question is still open:** "I feel like it still doesn't solve the problem of player-to-player interaction that creates
   viral moments."
 
+## 2026-12-16, on the three ideas for shared moments
+- **You hear whoever is close: he likes it,** but "it can be kind of difficult because the planes move fast"; it needs more talking first.
+- **Giant hands: no.** "I don't like that idea."
+- **Most Wanted: "definitely."** It was supposed to come with the combos.
+- **More bonus points:** beside the bounty and the long shot, "there's so many more that I don't think we added."
+
 ## Why
 He sees little to clip or share in the game today. Roblox players expect other people, and here they only meet as planes.
 

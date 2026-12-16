@@ -15,11 +15,11 @@ Previous (marketing): [handoff-2026-12-14-0645-marketing-lane-journal-4-directed
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-15-2339-beta-lane-first-fold-ready-hook-off-interaction-plan.md)
+[Current beta handoff](handoff-2026-12-16-beta-lane-most-wanted-bonus-points-voice-talk-next.md)
 
-★ START HERE (beta): First Fold is checked, loaded and safe to publish (tests 977). The phone aim guide's one-plane hook is switched off: it held its plane but would not let go. Next: Alan's yes or no on writing up "giant hands" (grab a plane flying past your desk), then the rest of the player interaction plan. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
+★ START HERE (beta): giant hands is out, Most Wanted is in. Next: talk the player interaction plan through with Alan: how Most Wanted works, a list of bonus points to pick from, then voice with planes this fast. First Fold was checked and safe to publish; the marketing session has the window again. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
 
-Previous (beta): [handoff-2026-12-15-2106-beta-lane-store-page-approved-event-picture-next.md](handoff-2026-12-15-2106-beta-lane-store-page-approved-event-picture-next.md)
+Previous (beta): [handoff-2026-12-15-2339-beta-lane-first-fold-ready-hook-off-interaction-plan.md](handoff-2026-12-15-2339-beta-lane-first-fold-ready-hook-off-interaction-plan.md)
 
 [Current skins handoff](handoff-2026-12-11-1405-skins-lane-all-mythical-sounds-picked.md)
 
