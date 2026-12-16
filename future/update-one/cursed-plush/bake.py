@@ -58,13 +58,17 @@ def save(items,st):
         start+=len(t)
     (out/'parts.json').write_text(json.dumps(packets))
     fit={}
+    # Reuse a small bundle from the real wing tear with its original colour UVs.
+    # A particle is never a permanent fitted body piece.
+    by["tuft"]=[q for q in by["body"] if q[0]==19][1:4]
+    assert len(by["tuft"])==3
     for name,group in by.items():
         v,t,n,_,_=collect([q[:5] for q in group])
         xyz=v[:,[1,2,0]]*S
         n=n[:,[1,2,0]]
         lo,hi=xyz.min(0),xyz.max(0)
         xyz-=(lo+hi)/2
-        fit[name]=dict(min=lo.tolist(),max=hi.tolist(),mesh='Plush_'+name)
+        if name!="tuft":fit[name]=dict(min=lo.tolist(),max=hi.tolist(),mesh='Plush_'+name)
         st=np.vstack([q[5] for q in group])
         with (here/(name+'.mesh')).open('wb') as fp:
             fp.write(b'version 2.00\n'+struct.pack('<HBBII',12,36,12,len(t)*3,len(t)))

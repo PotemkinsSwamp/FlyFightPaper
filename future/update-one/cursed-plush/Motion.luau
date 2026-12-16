@@ -1,5 +1,6 @@
 -- Local joints only. All offsets use the actual fitted span and centre.
 local Plush={}
+local stuffing=require(script.Parent.PlaneDeaths).Stuffing
 local worn={}
 local cloth,loading,failed,images
 local base="rbxasset://textures/firstfold_vault_paper/CursedPlush/SET/"
@@ -212,6 +213,7 @@ local function pose(s,now,t,power)
         local lift=wild*(1.42+.27*math.sin(t*9+.63*sign)+.23*beat)
             +raise*(.58+.41*bite-.35*impact)
         local sweep=.16*math.sin(q*3.7)+.11*s.bank+.28*wild*math.sin(t*5.7+sign)
+        if sign==-1 then lift-=.48*ease((s.wear-.42)/.58)*(1-wild)*(1-raise) end
         local fold=around(s.at(181,sign*22,54),CFrame.Angles(.10*math.sin(5*q),sweep,sign*(earWave+lift)))
         move(s,name,crown*fold)
     end
@@ -226,7 +228,7 @@ local function pose(s,now,t,power)
     s.j.heart.part.Size=s.size*(1+.012*beat+.125*pulse)
     if s.heart then s.heart.EmissiveStrength=.055*beat+power*(1.05+2.35*beat) end
     if s.eye then s.eye.EmissiveStrength=power*1.6+anger*(1.7+2*impact) end
-    local spread=power*(1.9+.95*beat)
+    local spread=math.min(4.15,power*(1.9+.95*beat)+3.75*s.wear)
     move(s,"leftLip",shift(0,-spread,0))
     move(s,"rightLip",shift(0,spread,0))
     move(s,"lining",shift(0,0,5.1*power))
@@ -279,6 +281,10 @@ function Plush.step()
         s.last=now
         local turn=math.clamp(s.root.CFrame:VectorToObjectSpace(s.root.AssemblyAngularVelocity).Y,-1.5,1.5)
         s.bank+=(turn-s.bank)*(1-math.exp(-dt*7))
+        local hp=math.clamp((model:GetAttribute("Health") or 1)/math.max(1,model:GetAttribute("MaxHealth") or 1),0,1)
+        local damage=if flying then 1-hp else 0
+        s.wear=if not flying or hp>=1 then 0 else (s.wear or 0)+(damage-(s.wear or 0))*(1-math.exp(-dt*9))
+        stuffing.shed(model,s.root,hp,flying,dt)
         pose(s,now,t,power)
     end
 end

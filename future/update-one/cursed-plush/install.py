@@ -65,3 +65,50 @@ def install(here,module,patch):
                     m:SetAttribute("PlushPreview",workspace:GetServerTimeNow())
                 end
             end, studio=true, close=true },''')
+    # Stuffing is shared by hit FX, continuous damage and folding. Keep ordinary
+    # paper and all other skins on their existing paths.
+    stuffing=(art/'Stuffing.luau').read_text('utf8')
+    after('PlaneDeaths','local Deaths = {}','Deaths.Stuffing=(function()\n'+stuffing+'\nend)()')
+    edit('PlaneDeaths','\tshreds.WorldPosition = at.Position','''    if Deaths.Stuffing.burst(model,at.Position,0,true) then
+        lastTear=nil
+        bigUntil=0
+        return
+    end
+\tshreds.WorldPosition = at.Position''')
+    edit('PlaneDeaths','if cause == "weapon" then tear(model, parts) else crumple(model, parts) end',
+         '''if cause == "weapon" then tear(model, parts) else
+        Deaths.Stuffing.burst(model,centreOf(model).Position,0,true)
+        crumple(model, parts)
+    end''')
+    after('CombatEffects','local NoobRider=require(script.Parent.NoobRider)','local PlushFill=require(script.Parent.PlaneDeaths).Stuffing')
+    burst='burst(event.position,math.clamp(math.floor(3+event.damage/2),3,30),event.damage>=20 and 2 or 1,event.damage>=20 and 1.6 or 1)'
+    edit('CombatEffects',burst,'''if not PlushFill.burst(event.target and workspace.Planes:FindFirstChild(tostring(event.target)),event.position,event.damage,false) then
+    '''+burst+'''
+   end''')
+    edit('CombatEffects','tatters.Rate=flying and (ratio<.25 and 14 or ratio<.5 and 5 or 0) or 0','''local plush=PlushFill.isPlush(plane)
+    tatters.Rate=not plush and flying and (ratio<.25 and 14 or ratio<.5 and 5 or 0) or 0''')
+    edit('CombatEffects','root.DamageSmoke.Rate=flying and','root.DamageSmoke.Rate=not plush and flying and')
+    # Dev-only roster controls for the combined local lab, not a saved preference.
+    after('DevTools','{ "Bots", {','''            { "Spawn bots", function() round("devTrialBots","spawn") end, studio=true },
+            { "Clear bots", function() round("devTrialBots","clear") end, studio=true },''')
+    anchor='elseif action=="devPilotLevel" and Run:IsStudio() and player:GetAttribute("Dev")==true then'
+    edit('RoundRuntime',anchor,'''elseif action=="devTrialBots" and Run:IsStudio() and game.PlaceId==0 and player:GetAttribute("Dev")==true then
+   if value~="clear" and value~="spawn" then return end
+   if self.flight.tutorialRoom then return end
+   workspace:SetAttribute("DevNoBots",value=="clear")
+   if value=="clear" then
+    for _,bot in pairs(table.clone(self.flight.pilots)) do
+     if bot.kind=="bot" and not (bot.foeOf or bot.pal or bot.drill) then
+      self.flight:remove(bot,"vacancy")
+      self.bots.brains[bot.id]=nil
+      self.bots.mixed[bot.id]=nil
+     end
+    end
+   else
+    self.bots:fill()
+   end
+   self.bots:showMix()
+  '''+anchor)
+    for option in ('mixedBots','aceBots'):
+        key='elseif action=="'+option+'" and player:GetAttribute("Dev")==true'+(' and Run:IsStudio()' if option=='aceBots' else '')+' then'
+        after('FlightService',key,'   if Run:IsStudio() and game.PlaceId==0 then workspace:SetAttribute("DevNoBots",false) end')

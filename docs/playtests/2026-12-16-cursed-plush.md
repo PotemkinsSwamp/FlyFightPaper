@@ -16,6 +16,12 @@ The later build adds a separate jaw group, making 13 local meshes and 7,984 tria
 
 Ran Checks.luau on an isolated clone in Studio with a controlled clock. Verified the Noob Blade near-miss callback, self and team exclusions, distant passes, close following, rapid repeated events, three jaw closures, the lick, return, reset and a combo during a turn. These are simulated opponents. A second live player has not verified the reaction.
 
+## Bot and stuffing pass
+
+In Studio, the FlightTest Dev > Bots actions removed eleven bots, retained the player and refilled the room. Verified all eleven opponents flew. A client-only 24 / 120 health sample in flight produced 17 active cotton mesh pieces and zero paper and smoke rates. At restored health the loose pieces cleared. Later, while the player flew, the client showed continuous shedding at 103 / 120 health with paper and smoke still off.
+
+An isolated copy of the effect tested the full-health cutoff, increasing rates across four damage bands, hit and fold bursts, the shared limit, cleanup, desk state and the ordinary-skin bypass. A fold released 32 tufts at normal quality. A live player-versus-player fold was not checked. A full bot roster also showed existing editable-memory fallback warnings for a bot accessory and trail. The Plush mesh and its complete surface set loaded.
+
 ## Open
 
 Alan's art review. The offline comparison renders show the static lining. In play that lining fades in during the awakening. Confirm idle timing, a real scoring combo, other clients, screen coverage across builds and mobile performance. Finish the remaining Secret cosmetics separately.

@@ -10,6 +10,10 @@ Alan approved [the measurements](../../future/update-one/cursed-plush/measure.pd
 
 Alan wanted the face pointing forward normally. During a chase the entire head should turn toward the threat, bite angrily, lick its lips and return. He also requested stronger ear motion, light from the heart itself and corrected fin stitching. Use [the rear drawing](../../future/update-one/concepts/cursed-plush.png) for the folded fin ends.
 
+## Testing damage
+
+Alan wants control of opponents in FlightTest so he can watch the toy shed its stuffing. Give him both roster controls and leave bots enabled for this review. Plush sheds cotton in place of paper. Other skins keep their normal effects.
+
 ## Still open
 
 Loose Threads is reserved at Premium 45. Settle that slot against the bundled Secret trail rule before adding that reward. The reveal, special matching cosmetics and full set are separate from the body review.

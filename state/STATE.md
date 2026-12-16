@@ -1,7 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
-- [Cursed Plush](../docs/playtests/2026-12-16-cursed-plush.md) is in ThreeMaps FlightTest at Premium 50. Try Dev > Match > Plush look back and Awaken Plush to see both responses. The rest of its Secret set is pending.
+- [Cursed Plush](../docs/playtests/2026-12-16-cursed-plush.md) is in ThreeMaps FlightTest at Premium 50. Try Dev > Match > Plush look back and Awaken Plush to see both responses. Dev > Bots spawns or clears opponents. The rest of its Secret set is pending.
 - [Wind-Up Rex](../docs/playtests/2026-12-16-wind-up-rex.md) is on Free 50 in ThreeMaps FlightTest. Launch, then try Dev > Match > Preview Rex combo. Alan approved the revised combo. Launch with [Snap Attack](../docs/playtests/2026-12-16-snap-attack.md) equipped to check the set.
 - [Rush Hour](../docs/playtests/2026-12-15-rush-hour.md) is on Premium Stage 25 with [Playmat](../docs/playtests/2026-12-15-playmat.md) on Free 25. Try both in the same ThreeMaps FlightTest. Local art tools are in Vault/PlaymatTools.
 - [Album goals](../docs/playtests/2026-12-15-album-scroll.md) now scroll like Titles. Test a phone swipe before release.
