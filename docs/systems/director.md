@@ -303,6 +303,16 @@ library when a plan is written with `WIDE=1` (the plan is saved as `name-wide`):
 - The dry run (`scout`) measures the tall frame only: judge a landscape take on a filmed sheet.
 - Record the sound in a landscape take (camera upright), so left and right are right.
 
+### A flight longer than the recorder (2026-12-16)
+Studio's recorder stops after 30 seconds, and a 47 s clip filmed at half speed runs 93. The whole flight is planned as one
+take; it is then played once per stretch, at half speed only inside that stretch, and one stretch is recorded each time. The
+stretches meet on the same picture of the same flight (found by comparing pictures), so nothing has to be hidden. Files in the
+footage folder's `shorts/`: `outnumbered_one.py` (plan and stretches), `sim.py` and `check_one.py` (fly it outside Studio:
+walls, distances, beats, what the camera sees), `one_edit.py` (joins and song). Learned on the way:
+- **Film every stretch in the same Play.** The desk kids and the shadows differ from one Play to the next and show at a join.
+- **Look at a strip of every hit.** The numbers were right while the red plane flew through the train and burst at its tail.
+- **The test mute moves every new sound into its own silent group**; a sound take has to put its sounds back in `World`.
+- **Start the recorder in the same batch as the film**, and check the PC is free: other programs' test runs halve the frame rate.
 ### One unbroken take: slow motion and riding a shot (Alan, 2026-12-14)
 [His direction](../decisions/2026-12-14-clips-follow-the-plane-two-new-clips.md): stay with the main plane, no hard
 "click" change, the camera goes with the pencil and comes back. What the Director has for it:

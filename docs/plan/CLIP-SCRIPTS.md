@@ -57,8 +57,11 @@ system. Scott Buckley claims a video that leaves out his credit.
 - O22: the fist is on beat 65. O27: the board reads Paper Flight 101; there is no FOLD, FLY.
 - Six takes and the ending, joined by five whip pans and one streak (8.4, 17.0, 25.0, 27.3, 35.2 and 42.0 s).
   **Refused by Alan the same day:** the joins read as jump cuts ("it's supposed to be one long, continuous 47-second clip"),
-  the weapons are too loud over the song, and the firing from 35 s looks random. To be refilmed as one unbroken flight; the
-  route waits for his yes.
+  the weapons are too loud over the song, and the firing from 35 s looks random. He said yes to one take.
+- **Refilmed 2026-12-16 as one unbroken flight, one camera, no joins** (rough tall version sent, waiting for his verdict):
+  street, chalk cloud, kill 1 (pencil), kill 2 at the corner, the train, round the planet, along the chalkboard, right then
+  left to line up, pencil, the approved ending. Gone from the script: the kid's fist and the rings. How it was made:
+  [the Director page](../systems/director.md#a-flight-longer-than-the-recorder-2026-12-16).
 
 **In one sentence:** four planes hunt one; it loses them in a cloud of chalk, comes out above them, and takes them
 apart one at a time, each in a different way.
