@@ -2,7 +2,7 @@
 
 [Current marketing handoff](handoff-2026-12-16-0440-marketing-lane-reversal-rough-sent.md)
 
-★ START HERE (marketing): Street Race is final. Alan has the rough tall Reversal (20 s, "Smash It"). Next: his verdict, then his changes and landscape; done when he calls both final. Holds: main-place saves, uploads, posting, money, other downloads, erasing `_DELETE`.
+★ START HERE (marketing): Outnumbered, Street Race and Reversal are final, tall and landscape (after the handoff above was written; [STATE](../../state/STATE.md) has the files). The leftovers are erased, on Alan's yes (2026-12-16). Next: two store-page videos with Roblox's own music, from `clips/clean-film`, his go first; The Long Shot only if he wants a fourth. Holds: main-place saves, uploads, posting, money, other downloads.
 
 ★ START HERE (Steam): [every map feature is tried, the newest Update 1 is in, next it becomes the ordinary game](handoff-2026-12-16-0319-steam-lane-maps-tried-update-one-ordinary-next.md). Next: the stored light, then Update 1 as the ordinary Steam build, old builds deleted. Holds: money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sound files, new features, a window on his screen.
 Previous (Steam): [the fog is real, whole rounds pass on all three maps](handoff-2026-12-16-0200-steam-lane-real-fog-in-hitches-next.md)
