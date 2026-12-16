@@ -4,7 +4,7 @@ Open [the sheet](measure.pdf) for the numbered layout, part sizes, motion limits
 
 ## Matching set
 
-[Three enchanted objects and their sound studies](sewing-box/README.md) are in review. They have no effect on FlightTest.
+[Ten enchanted objects and their sound studies](sewing-box/README.md) are in review. They have no effect on FlightTest.
 
 ## Sources and checks
 
