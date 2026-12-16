@@ -34,13 +34,18 @@ The first idea (a lone plane over a soft classroom) is dropped: it is nearly PAP
 [decision](../decisions/2026-12-15-experience-page-starts-now.md#the-same-day-on-the-pictures)): planes fighting and
 tearing each other apart, in our real room, with our real planes. Skins appear only as planes in a fight. All are left
 on so Roblox finds the winners. Nothing important along the bottom edge: the players-online number covers it.
-1. **Got one** (Alan's idea, drawn 2026-12-15, waiting on his pick): a blue plane just torn apart, the red plane that did
-   it behind it, its player cheering at the desk. Two versions: [A, at the desk](../../.planning/store-page/got-one-A-desk.jpg),
-   [B, over the town with the loser's face](../../.planning/store-page/got-one-B-town.jpg).
-2. **Pencil shot** (idea): a plane lets go a giant pencil at another, just before it lands.
-3. **On your tail** (idea): a chase down a real town street, pellets flying past the plane in front.
-4. **Everyone at once** (idea): a big fight over the town, one plane coming apart in the middle.
-5. **Your desk** (idea): launching from your own desk into a fight already going.
+1. **Got one** (Alan's idea; he picked [B](../../.planning/store-page/got-one-B-town.jpg), 2026-12-15): a blue plane just
+   torn apart over the town, the red plane that did it behind it, its player cheering, the loser with hands on head.
+
+The other four must each look different from it and from each other (Alan, same day: "we need variation, I just wanted
+one at least like this"). Drawn 2026-12-15, waiting on his yes:
+
+2. **[The giant reaches in](../../.planning/store-page/the-giant-reaches-in.jpg):** through the paper hangar, a huge
+   player's face and the hand about to take the tiny plane. The real start of the launch throw.
+3. **[Launch](../../.planning/store-page/launch.jpg):** over the player's shoulder, the plane just thrown toward the town, a
+   fight already going.
+4. **[Pencil away](../../.planning/store-page/pencil-away.jpg):** a giant pencil about to hit a plane, its player alarmed.
+5. **[Look up](../../.planning/store-page/look-up.jpg):** from the town's street up between the towers, three planes fighting.
 
 Dropped: plain sheet to Dragon (says a plane turns into a Dragon, which is not true), and the first round's pictures,
 which showed paper planes and skins but no fight. Concepts are drawn with Codex from the real planes' own pieces and
@@ -162,7 +167,7 @@ five pictures means one refusal does not leave the page bare. The description sa
 - Roblox's fees in the section above are separate and yours to decide.
 
 ## What I need from you
-1. Picture 1: A or B, and whether its look is right. Then the four picture ideas under it. The icons are redone after that.
+1. Pictures 2 to 5: yes, or what to change. The icons are redone after that.
 2. Title: A, B or C. My pick is now **B**: climbing games' titles are short (21 characters in the middle), and the
    picture can say "dogfight". A stays the choice if being found by typing "paper plane" matters more.
 3. Whether your account is ID-verified with 2-step on, and whether it has Plus or Premium and since when. One way to

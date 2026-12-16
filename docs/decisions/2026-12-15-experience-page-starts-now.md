@@ -22,6 +22,8 @@ concept images ... We can start building the actual experience page and all that
   airplanes and some of them have skins ... these images need to imply something about how our game is played."
 - **His own picture:** a plane "obviously destroyed recently ... still like split apart", the winner behind it, and the
   winning player celebrating in the background.
+- **He picked version B** (over the town, with the loser's reaction), and wants variety: "not all pictures need to be drawn
+  like this, we need variation, I just wanted one at least like this".
 - **Nothing untrue:** the picture of a plain plane turning into the Dragon is out ("implies something about our game that
   is not true"); less on skins, more of what is really in our map.
 
