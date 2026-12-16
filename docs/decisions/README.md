@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-15 Continuous Album goals](2026-12-15-album-scroll.md)
+
 - [2026-12-15 One Titles list and earned bonuses](2026-12-15-title-rewards.md)
 
 - [2026-12-15 Hidden titles and achievement notices](2026-12-15-discoveries.md)

@@ -172,6 +172,27 @@ return function()
     local view=awards.view(data)
     assert(view.counts.planets==5 and view.counts.secrets==5 and view.counts.dailies==10)
     assert(#awards.album>=17)
+    -- New categories and extra goals can be appended without changing the
+    -- old order. A fourth Explorer card cannot displace a Space card.
+    local testRows={}
+    for i=1,7 do
+        table.insert(testRows,{group="Explorer",id="e"..i})
+        if i==2 then table.insert(testRows,{group="Space",id="s1"}) end
+    end
+    table.insert(testRows,{group="Later",id="m1"})
+    local rows=awards.albumRows(testRows)
+    assert(#rows==5 and #rows[1].items==3 and #rows[2].items==3 and #rows[3].items==1)
+    assert(rows[2].items[1].id=="e4" and rows[3].items[1].id=="e7")
+    assert(rows[4].items[1].id=="s1" and rows[5].items[1].id=="m1")
+    local seen={}
+    for _,section in awards.albumRows(awards.album) do
+        assert(#section.items>0 and #section.items<=3)
+        for _,item in section.items do
+            assert(item.group==section.group and not seen[item.id])
+            seen[item.id]=true
+        end
+    end
+    for _,item in awards.album do assert(seen[item.id],item.id) end
     for _,goal in awards.album do
         assert(book.owned(data)[goal.id],goal.id)
         assert(not awards.equip(data,goal.id))

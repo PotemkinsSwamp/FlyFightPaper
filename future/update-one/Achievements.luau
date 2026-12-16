@@ -70,28 +70,53 @@ function A.bonusText(row)
     return b.chest=="blue_ribbon" and "Blue Ribbon chest" or "Sticker chest"
 end
 -- Album goals are permanent unlocks, separate from wearable starter titles.
-A.albumGroups={"Takeoff","Explorer","Space","Teamwork","Streaks","Arcade"}
 A.album={}
-local function goal(id,title,task,key,n)
-    table.insert(A.album,{id="album_"..id,title=title,task=task,key=key,goal=n})
+local function goal(group,id,title,task,key,n)
+    table.insert(A.album,{group=group,id="album_"..id,title=title,task=task,key=key,goal=n})
 end
-goal("card_plane","Cleared for Takeoff","Complete 3 matches","albumMatches",3)
-goal("stamp_rocket","Ignition","Collect 15 speed pickups","speed",15)
-goal("card_rocket","Full Throttle","Collect 50 speed pickups","speed",50)
-goal("card_duck","Flyby","Fly low over the duck pond in 3 matches","pond",3)
-goal("stamp_ufo","Close Encounter","Find 2 hidden spots in the vents","secrets",2)
-goal("card_ufo","Classified","Find all 5 hidden spots in the vents","secrets",5)
-goal("stamp_planet","Space Cadet","Fly past 3 different planets","planets",3)
-goal("card_planet","Astronomer","Fly past all 5 lab planets","labPlanets",5)
-goal("card_boat","Treasure Hunter","Complete a Treasure Map","treasures",1)
-goal("card_bee","Busy Bee","Earn 25 assists","careerAssists",25)
-goal("stamp_bloom","Fresh Start","Complete 5 daily missions","dailies",5)
-goal("card_bloom","Spring Cleaning","Hit 20 hidden classroom targets","targets",20)
-goal("stamp_lava","First Spark","Fold 2 in one life in 3 matches","doubles",3)
-goal("card_lava","Heating Up","Fold 2 in one life in 10 matches","doubles",10)
-goal("card_race","Photo Finish","Fold in the last minute of 5 matches","late",5)
-goal("stamp_arcade","Player One","Score 500 points in a match","highScores",1)
-goal("card_arcade","Arcade Champion","Score 500 points in 5 matches","highScores",5)
+goal("Takeoff","card_plane","Cleared for Takeoff","Complete 3 matches","albumMatches",3)
+goal("Takeoff","stamp_rocket","Ignition","Collect 15 speed pickups","speed",15)
+goal("Takeoff","card_rocket","Full Throttle","Collect 50 speed pickups","speed",50)
+goal("Explorer","card_duck","Flyby","Fly low over the duck pond in 3 matches","pond",3)
+goal("Explorer","stamp_ufo","Close Encounter","Find 2 hidden spots in the vents","secrets",2)
+goal("Explorer","card_ufo","Classified","Find all 5 hidden spots in the vents","secrets",5)
+goal("Space","stamp_planet","Space Cadet","Fly past 3 different planets","planets",3)
+goal("Space","card_planet","Astronomer","Fly past all 5 lab planets","labPlanets",5)
+goal("Space","card_boat","Treasure Hunter","Complete a Treasure Map","treasures",1)
+goal("Teamwork","card_bee","Busy Bee","Earn 25 assists","careerAssists",25)
+goal("Teamwork","stamp_bloom","Fresh Start","Complete 5 daily missions","dailies",5)
+goal("Teamwork","card_bloom","Spring Cleaning","Hit 20 hidden classroom targets","targets",20)
+goal("Streaks","stamp_lava","First Spark","Fold 2 in one life in 3 matches","doubles",3)
+goal("Streaks","card_lava","Heating Up","Fold 2 in one life in 10 matches","doubles",10)
+goal("Streaks","card_race","Photo Finish","Fold in the last minute of 5 matches","late",5)
+goal("Arcade","stamp_arcade","Player One","Score 500 points in a match","highScores",1)
+goal("Arcade","card_arcade","Arcade Champion","Score 500 points in 5 matches","highScores",5)
+-- A category starts where its first goal appears. Extra cards stay with their
+-- category and spill into another full-size row without renumbering rewards.
+function A.albumRows(catalogue)
+    local order,byGroup={},{}
+    for _,item in catalogue do
+        if not byGroup[item.group] then
+            table.insert(order,item.group)
+            byGroup[item.group]={}
+        end
+        table.insert(byGroup[item.group],item)
+    end
+    local rows={}
+    for _,group in order do
+        local items=byGroup[group]
+        for i=1,#items,3 do
+            local section={group=group,items={}}
+            for j=i,math.min(#items,i+2) do table.insert(section.items,items[j]) end
+            section.label=group
+            if #items>3 then
+                section.label..="   "..math.ceil(i/3).." of "..math.ceil(#items/3)
+            end
+            table.insert(rows,section)
+        end
+    end
+    return rows
+end
 A.vents={"Flashlight","Spiders","Race car","Rubber duck","Wrench"}
 local hidden={}
 function A.flightEvent(event)

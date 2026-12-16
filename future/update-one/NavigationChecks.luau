@@ -64,8 +64,8 @@ for _,shortcut in {"Pilot album","Titles","EditPilotCard","EditPilotTitle"} do
     tap("Back","Rank badges")
 end
 tap("Achievements","Award_wings")
-local function row(n)
-    local list=assert(gui.MyProfile.Cover:FindFirstChild("TitleList",true))
+local function row(n,key)
+    local list=assert(gui.MyProfile.Cover:FindFirstChild(key or "TitleList",true))
     assert(list:GetAttribute("Row")==n,"Expected row "..n.." got "..tostring(list:GetAttribute("Row")))
 end
 row(1)
@@ -77,12 +77,24 @@ for i=8,10 do tap("Down >","Award_globe") row(i) end
 tap("< Up","Award_ink_rush") row(9)
 tap("Jump","Award_wings") row(1)
 tap("Album goals","Album_album_card_plane")
-tap("Explorer","Album_album_card_duck")
-tap("Space","Album_album_card_planet")
-tap("Teamwork","Album_album_card_bee")
-tap("Streaks","Album_album_card_lava")
-tap("Arcade","Album_album_card_arcade")
-tap("Takeoff","Album_album_stamp_rocket")
+local album=gui.MyProfile.Cover:FindFirstChild("AlbumList",true)
+local goals=require(game.ReplicatedStorage.FlyFightPaper.Trial.Achievements)
+local sections=goals.albumRows(goals.album)
+for i,section in sections do
+    if i>1 then tap("Down >","AlbumList") end
+    row(i,"AlbumList")
+    local holder=assert(album:FindFirstChild("Section_"..i))
+    assert(math.abs(holder.AbsolutePosition.Y-album.AbsolutePosition.Y)<3,"row offset "..i)
+    for _,goal in section.items do
+        local card=assert(holder:FindFirstChild("Album_"..goal.id))
+        local inset=card.AbsolutePosition-album.AbsolutePosition
+        local edge=album.AbsoluteWindowSize-inset-card.AbsoluteSize
+        assert(math.min(inset.X,inset.Y,edge.X,edge.Y)>=0,"clipped "..goal.id)
+    end
+end
+tap("Jump","AlbumList") row(1,"AlbumList")
+tap("Jump","AlbumList") row(#sections,"AlbumList")
+tap("< Up","AlbumList") row(#sections-1,"AlbumList")
 tap("Titles","Award_wings") row(1)
 tap("My profile","Rank badges")
 tap("Prestige","How to Prestige")

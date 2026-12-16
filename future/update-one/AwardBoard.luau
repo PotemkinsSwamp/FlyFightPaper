@@ -58,7 +58,7 @@ local function bonusCard(card,row,awards,word,earned)
     end
 end
 
--- All title rows occupy one canvas. Album pages keep their original group IDs.
+-- Both lists share one scrolling layout, with lower controls outside the canvas.
 local chapters={
     {1,"Starter titles","Flying"},{2,"Starter titles","Matches"},
     {3,"Starter titles","Collecting"},{4,"Starter titles","Milestones"},
@@ -127,9 +127,43 @@ local function drawRow(holder,group,awards,word,strip,seen,wear,dev,unseen)
     end
 end
 
+local function drawAlbum(holder,section,awards,entries,Card,word,note)
+    local n=#section.items
+    for i,row in section.items do
+        local item=assert(entries[row.id],row.id)
+        local got=awards.earned[row.id]
+        local x=793+(i-(n+1)/2)*539
+        local card=UI.image(holder,"Album_"..row.id,A.shop.itemSquare,x-239,118,478,387)
+        card.ScaleType=Enum.ScaleType.Stretch
+        card.ImageColor3=got and mint or cream
+        UI.image(card,"Pin",A.hud.pinRed,221,7,36,36).ZIndex=4
+        word(card,row.title,25,42,428,53,47,nil,got and green or blue)
+        local isCard=string.find(row.id,"album_card_",1,true)
+        local w=isCard and 355 or 94
+        Card.sprite(card,"Prize",item,(478-w)/2,99,w,94)
+        word(card,item.name..(isCard and " card" or " stamp"),27,195,424,45,39)
+        word(card,row.task,28,245,422,48,38)
+        local done=math.min(awards.counts[row.key] or 0,row.goal)
+        word(card,got and "Earned" or done.." / "..row.goal,35,295,408,63,52,nil,got and green or blue)
+    end
+    local footer="Your album progress stays through every season and Prestige."
+    if section.group=="Explorer" then
+        local found={}
+        for i,name in goals.vents do if awards.counts["vent"..i] then table.insert(found,name) end end
+        footer=#found>0 and ("Found   /   "..table.concat(found,"   /   ")) or "Look inside the ceiling vents in Classroom City."
+    elseif section.group=="Space" then
+        local found={}
+        for i,name in {"Far left","Left","Middle","Right","Far right"} do
+            if awards.counts["lab"..i] then table.insert(found,name) end
+        end
+        footer=#found>0 and ("Lab planets   /   "..table.concat(found,"   /   ")) or "Fly close to the planets. The two on the ends swing!"
+    end
+    note(holder,footer,93,515,1400,74,cream,38)
+end
+
 return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
     local group=selected or 1
-    local album=group>=9 and group<=14
+    local album=group=="album"
     local dev=game.Players.LocalPlayer:GetAttribute("DevAll")
     strip(page,"My profile",163,114,356,99,"blue",function() go(1) end)
     local fresh
@@ -140,12 +174,12 @@ return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
         go(9,fresh or 1)
     end)
     strip(page,"Album goals",956,114,398,99,album and "yellow" or "blue",function()
-        go(9,9)
+        go(9,"album")
     end)
+    local sections=chapters
+    local entries={}
     if album then
         local book=require(root.Trial.PilotCollection)
-        local Card=require(script.Parent.PilotCard)
-        local entries={}
         local total=0
         for _,list in {book.cards,book.stamps} do
             for _,item in list do
@@ -155,52 +189,18 @@ return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
                 end
             end
         end
+        sections=goals.albumRows(goals.album)
         note(page,total.." / "..#goals.album.." earned",1373,119,380,88,cream,44)
-        for i,name in goals.albumGroups do
-            strip(page,name,163+(i-1)*267,246,258,100,i+8==group and "yellow" or "blue",function() go(9,i+8) end)
-        end
-        local start=(group-9)*3
-        local n=math.min(3,#goals.album-start)
-        for pos=1,n do
-            local row=goals.album[start+pos]
-            local item=entries[row.id]
-            local got=awards.earned[row.id]
-            local card=UI.image(page,"Album_"..row.id,A.shop.itemSquare,161+(3-n)*270+(pos-1)*541,377,515,450)
-            card.ScaleType=Enum.ScaleType.Stretch
-            card.ImageColor3=got and mint or cream
-            UI.image(card,"Pin",A.hud.pinRed,239,9,37,37).ZIndex=4
-            word(card,row.title,35,51,445,58,50,nil,got and green or blue)
-            local isCard=string.find(row.id,"album_card_",1,true)
-            local w=isCard and 395 or 102
-            Card.sprite(card,"Prize",item,(515-w)/2,117,w,102)
-            word(card,item.name..(isCard and " card" or " stamp"),33,225,449,50,42)
-            word(card,row.task,31,282,453,54,41)
-            local done=math.min(awards.counts[row.key] or 0,row.goal)
-            word(card,got and "Earned" or done.." / "..row.goal,45,339,425,71,56,nil,got and green or blue)
-        end
-        local footer="Your album progress stays through every season and Prestige."
-        if group==10 then
-            local found={}
-            for i,name in goals.vents do if awards.counts["vent"..i] then table.insert(found,name) end end
-            footer=#found>0 and ("Found   /   "..table.concat(found,"   /   ")) or "Look inside the ceiling vents in Classroom City."
-        elseif group==11 then
-            local found={}
-            for i,name in {"Far left","Left","Middle","Right","Far right"} do
-                if awards.counts["lab"..i] then table.insert(found,name) end
-            end
-            footer=#found>0 and ("Lab planets   /   "..table.concat(found,"   /   ")) or "Fly close to the planets. The two on the ends swing!"
-        end
-        note(page,footer,194,854,1532,104,cream,45)
-        return
+    else
+        note(page,awards.total.." / "..#goals.rows.." titles",1373,119,380,88,cream,45)
     end
-    note(page,awards.total.." / "..#goals.rows.." titles",1373,119,380,88,cream,45)
     local roll=Instance.new("ScrollingFrame")
-    roll.Name="TitleList"
+    roll.Name=album and "AlbumList" or "TitleList"
     roll.BackgroundTransparency=1
     roll.BorderSizePixel=0
     roll.Position=UDim2.fromOffset(162,233)
     roll.Size=UDim2.fromOffset(1605,600)
-    roll.CanvasSize=UDim2.fromOffset(0,600*#chapters)
+    roll.CanvasSize=UDim2.fromOffset(0,600*#sections)
     roll.ScrollBarThickness=9
     roll.ScrollBarImageColor3=blue
     roll.ScrollingDirection=Enum.ScrollingDirection.Y
@@ -209,41 +209,47 @@ return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
     local Card=require(script.Parent.PilotCard)
     local first=1
     local unread={}
-    for i,chapter in chapters do
-        if chapter[1]==group then first=i end
-        local holder=Card.frame(roll,"Section_"..chapter[1],0,(i-1)*600,1586,600)
+    for i,chapter in sections do
+        if not album and chapter[1]==group then first=i end
+        local holder=Card.frame(roll,"Section_"..(album and i or chapter[1]),0,(i-1)*600,1586,600)
         local banner=Card.paper(holder,"Heading","strip",323,8,940,99)
-        banner.ImageColor3=chapter[1]>14 and Color3.fromHex("FFE498") or cream
-        word(banner,chapter[2].."   /   "..chapter[3],55,9,830,80,50,nil,blue)
+        banner.ImageColor3=not album and chapter[1]>14 and Color3.fromHex("FFE498") or cream
+        local heading=album and ("Album goals   /   "..chapter.label) or chapter[2].."   /   "..chapter[3]
+        word(banner,heading,55,9,830,80,50,nil,blue)
         UI.image(banner,"LeftPin",A.hud.pinRed,10,19,43,43)
         UI.image(banner,"RightPin",A.hud.pinRed,887,19,43,43)
         local list={}
         unread[i]=list
-        drawRow(holder,chapter[1],awards,word,strip,seen,wear,dev,list)
+        if album then
+            drawAlbum(holder,chapter,awards,entries,Card,word,note)
+        else
+            drawRow(holder,chapter[1],awards,word,strip,seen,wear,dev,list)
+        end
     end
     local at=first
     local function jump(n)
         if roll.AbsoluteCanvasSize.Y<=0 then return end
-        local y=roll.AbsoluteCanvasSize.Y/#chapters*(math.clamp(n,1,#chapters)-1)
+        local y=roll.AbsoluteCanvasSize.Y/#sections*(math.clamp(n,1,#sections)-1)
         roll.CanvasPosition=Vector2.new(0,y)
     end
     local prev=strip(page,"< Up",162,852,352,103,"blue",function() jump(at-1) end)
     local pageLabel=note(page,"",530,856,387,94,cream,43)
     local _,caption=strip(page,"Jump",933,852,450,103,"green",function()
+        if album then jump(at<#sections and #sections or 1) return end
         jump(if at<5 then 5 elseif at<7 then 7 else 1)
     end)
     local nextRow=strip(page,"Down >",1399,852,352,103,"blue",function() jump(at+1) end)
     local function update()
         if not roll.Parent or roll.AbsoluteCanvasSize.Y<=0 then return end
-        local pos=roll.CanvasPosition.Y/roll.AbsoluteCanvasSize.Y*#chapters
-        at=math.clamp(math.floor(pos+.5)+1,1,#chapters)
+        local pos=roll.CanvasPosition.Y/roll.AbsoluteCanvasSize.Y*#sections
+        at=math.clamp(math.floor(pos+.5)+1,1,#sections)
         if math.abs(pos-at+1)<.34 then
             for _,id in unread[at] do seen[id]=true end
         end
-        pageLabel.Text="Row "..at.." of "..#chapters
-        caption.Text=if at<5 then "To rewards" elseif at<7 then "To career" else "Back to top"
+        pageLabel.Text="Row "..at.." of "..#sections
+        caption.Text=if album then (if at<#sections then "To bottom" else "Back to top") elseif at<5 then "To rewards" elseif at<7 then "To career" else "Back to top"
         prev.ImageTransparency=at==1 and .58 or 0
-        nextRow.ImageTransparency=at==#chapters and .58 or 0
+        nextRow.ImageTransparency=at==#sections and .58 or 0
         roll:SetAttribute("Row",at)
     end
     task.defer(function()
