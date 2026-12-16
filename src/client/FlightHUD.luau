@@ -104,6 +104,34 @@ function HUD.start(getPlane, action)
 		local team = me:GetAttribute("Team") or ""
 		return other ~= me and (team == "" or other:GetAttribute("Team") ~= team)
 	end
+	-- Planes that matter more get an outline of their own and a word above the name (Alan 2026-12-16,
+	-- docs/plan/PLAYER-INTERACTION-PLAN.md): the first that fits. Everyone sees WANTED; a rival only the one who has it.
+	local MARKS = {
+		{ word = "WANTED", color = Color3.fromRGB(225, 20, 35), pulse = true, fits = function(other) return other:GetAttribute("Wanted") == true end },
+		{ word = "RIVAL", color = Color3.fromRGB(170, 85, 255), fits = function(other) return Players.LocalPlayer:GetAttribute("RivalId") == other.Name end },
+	}
+	local function markOf(other)
+		for _, mark in MARKS do if mark.fits(other) then return mark end end
+		return nil
+	end
+	local function markWord(other, mark, shown)
+		local root = other:FindFirstChild("Root")
+		local tag = root and root:FindFirstChild("PilotName")
+		if not tag then return end
+		local label = tag:FindFirstChild("Mark")
+		if not label then
+			if not (mark and shown) then return end
+			tag.ClipsDescendants = false
+			label = Instance.new("TextLabel")
+			label.Name, label.BackgroundTransparency, label.FontFace, label.TextSize = "Mark", 1, Font.fromEnum(Enum.Font.PermanentMarker), 20
+			label.AnchorPoint, label.Position, label.Size = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 0, 3), UDim2.new(1, 0, 0, 22)
+			local edge = Instance.new("UIStroke")
+			edge.Thickness, edge.Color, edge.Parent = 2, Color3.fromRGB(28, 26, 30), label
+			label.Parent = tag
+		end
+		label.Visible = mark ~= nil and shown
+		if mark then label.Text, label.TextColor3 = mark.word, mark.color end
+	end
 	-- A small diamond over every enemy on screen, at any range, so distant planes can be found.
 	-- Low health: a pulsing red border around the screen.
 	-- Screen-edge warnings are a red crayon scribble around the edges (low health pulses, a lock on you flashes).
@@ -564,6 +592,8 @@ function HUD.start(getPlane, action)
 					shown += 1
 					local marker = markerFor(shown)
 					marker.Position, marker.Visible = UDim2.fromOffset(point.X, point.Y - 14), true
+					local mark = markOf(other)
+					marker.BackgroundColor3 = mark and mark.color or Color3.fromRGB(255, 120, 80)
 				end
 			end
 		end
@@ -757,18 +787,24 @@ function HUD.start(getPlane, action)
 		-- At the desk only the match strip shows up top: the desk's own note carries the news.
 		if inHangar or watching then status.Visible, threat.Visible, lockInfo.Visible = false, false, false end
 		if not gui.Enabled then return end
-		-- Outline other planes so they read at range: orange for enemies, blue for teammates.
+		-- Outline other planes so they read at range: orange for enemies (or their mark's colour), blue for teammates.
 		for _, other in ipairs(planes:GetChildren()) do
 			if other ~= plane then
 				local outline = other:FindFirstChild("Outline") or Instance.new("Highlight")
 				outline.Name, outline.FillTransparency, outline.OutlineTransparency = "Outline", 1, 0.15
 				outline.DepthMode = Enum.HighlightDepthMode.Occluded
-				outline.OutlineColor = enemy(plane, other) and Color3.fromRGB(255, 120, 80) or Color3.fromRGB(110, 190, 255)
+				local mark = markOf(other)
+				outline.OutlineColor = not enemy(plane, other) and Color3.fromRGB(110, 190, 255) or mark and mark.color or Color3.fromRGB(255, 120, 80)
+				-- The red is close to the enemies' orange, so it also beats slowly.
+				if mark and mark.pulse then outline.OutlineTransparency = 0.25 + 0.25 * math.sin(os.clock() * 6) end
 				local root = other:FindFirstChild("Root")
 				-- The chalk cloud hides outlines like a wall (Alan 2026-10-15); outlines only stop at real walls.
 				outline.Enabled = other:GetAttribute("State") == "FLYING"
 					and not (root and ChalkCloud.blocks(workspace.CurrentCamera.CFrame.Position, root.Position))
 				outline.Parent = other
+				markWord(other, mark, outline.Enabled)
+			else
+				markWord(other, markOf(other), other:GetAttribute("State") == "FLYING") -- you, when you are the one wanted
 			end
 		end
 		local state = plane:GetAttribute("State")

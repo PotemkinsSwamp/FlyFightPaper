@@ -40,11 +40,14 @@ function Spec.run()
  end)
  test("plane and player attributes follow the wanted life and both sides of the rival score",function()
   local f=MatchSpec.fixture(); f:join("a"); f:join("b",true)
+  local news={}
   local a={id="a",identity=f:identity("a"),model=Instance.new("Folder"),player=Instance.new("Folder")}
-  local b={id="b",identity=f:identity("b"),model=Instance.new("Folder")}
-  local runtime=setmetatable({engine=f.m,flight={byId={a=a,b=b}}},Runtime)
+  local b={id="b",name="Bo",identity=f:identity("b"),model=Instance.new("Folder")}
+  local runtime=setmetatable({engine=f.m,flight={byId={a=a,b=b}},combat={emit=function(_,event) table.insert(news,event) end}},Runtime)
   for i=1,8 do f:event("lifeEnded","b","a"); f:newLife("a") end
   runtime:scoringAttributes()
+  runtime:scoringAttributes() -- (told once, not again while it lasts)
+  assert(#news==1 and news[1].kind=="wanted" and news[1].id=="b" and news[1].name=="Bo")
   assert(b.model:GetAttribute("Wanted")==true and a.player:GetAttribute("RivalId")==b.identity.actorId)
   assert(a.player:GetAttribute("RivalThem")==8 and a.player:GetAttribute("RivalMe")==0)
   f:event("lifeEnded","a","b");runtime:scoringAttributes()

@@ -412,7 +412,12 @@ end
 function Runtime:scoringAttributes()
  for _,pilot in pairs(self.flight.byId or {}) do
   if pilot.identity then
-   pilot.model:SetAttribute("Wanted",self.engine:wanted(pilot.id))
+   local wanted=self.engine:wanted(pilot.id)
+   if wanted and not pilot.model:GetAttribute("Wanted") then
+    local level,prestige=Ranks.pilot(pilot)
+    self.combat:emit({kind="wanted",id=pilot.id,name=pilot.name,level=level,prestige=prestige})
+   end
+   pilot.model:SetAttribute("Wanted",wanted)
    if pilot.player then self:rivalAttributes(pilot.player,pilot.id) end
   end
  end

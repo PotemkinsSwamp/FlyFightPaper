@@ -411,6 +411,7 @@ function Service:death(p,cause)
  -- ponytail: paid to the folder only; a falling finishing shot by an assist gets its usual finishing bonus.
  local last=info and info.history[#info.history]
  local far=not rammer and killer~=nil and last~=nil and last.attacker==killer and last.far==true
+ local wanted=p.model and p.model:GetAttribute("Wanted")==true or nil -- (onDeath clears it)
  if self.onDeath then
   local health=folder and folder.model:GetAttribute("Health")
   local maximum=folder and folder.model:GetAttribute("MaxHealth")
@@ -426,7 +427,7 @@ function Service:death(p,cause)
  end
  if info then info.held={false,false};info.history={} end
  local victimLevel,victimPrestige=Ranks.pilot(p);local killerRecord=killer and self.flight.records[killer]
- self:emit({kind="death",victim=p.name,victimId=p.id,victimLevel=victimLevel,victimPrestige=victimPrestige,killer=killerRecord and killerRecord.name or nil,killerId=killer,killerLevel=killerRecord and killerRecord.level,killerPrestige=killerRecord and killerRecord.prestige,assists=assists[1] and assists or nil,cause=cause,how=p.deathHow,position=p.body.Position,practice=p.practice or p.foeOf and how.kind=="left" or nil})
+ self:emit({kind="death",victim=p.name,victimId=p.id,victimLevel=victimLevel,victimPrestige=victimPrestige,killer=killerRecord and killerRecord.name or nil,killerId=killer,killerLevel=killerRecord and killerRecord.level,killerPrestige=killerRecord and killerRecord.prestige,assists=assists[1] and assists or nil,cause=cause,wanted=wanted,how=p.deathHow,position=p.body.Position,practice=p.practice or p.foeOf and how.kind=="left" or nil})
 end
 -- Earliest plane on a shot's path this step, tested where each target was when the shooter saw it.
 function Service:planeHit(shot,delta,now)

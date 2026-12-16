@@ -54,7 +54,8 @@ Name: **TEACHER'S PET** (Alan).
 - **Steps of 100 Paper, 1,000 at most** (Alan; no typing an amount, so nobody puts down a pile by accident). The claimer gets all of it, no cut. One
   bounty on a player at a time.
 - **Everyone sees it being set** (Alan): an animated, menacing notice, so the target knows, and knows from whom. **Look (his pick of three, 2026-12-16): torn black paper on red,
-  "the only one that looks like our theme", with a classic target mark, a circle with perpendicular lines, instead of the skull.** Words: "[name] has put a 300 Paper
+  "the only one that looks like our theme", with a classic target mark, a circle with perpendicular lines, instead of the skull**
+  ([picture](../../.planning/interactions/bounty/picked-target-1.png)). Words: "[name] has put a 300 Paper
   bounty on [name]". The names must fit by themselves: each on its own line, measured by the game as the kill feed does (`NameLine`).
 - **One a match per player** (Alan OK'd). Set from the fold cam or the scoreboard's name card, one a match per player; nobody can claim their own; given back if nobody claims it by the
   end of the round, or if either of the two leaves. The save itself notes the Paper put down, so a server that stops gives it back at the next join.

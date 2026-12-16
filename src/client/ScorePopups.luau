@@ -79,7 +79,7 @@ function ScorePopups.start()
 		holder.Position, holder.Size = UDim2.new(0.5, SIDE * scale, 0.5, -60 * scale), UDim2.fromOffset(600 * scale, 56 * scale)
 		local label, stroke = marker(holder, 44 * scale, word[2], 3 * scale)
 		label.Size, label.TextXAlignment = UDim2.fromScale(1, 1), Enum.TextXAlignment.Left
-		label.Text = string.format("+%d %s", event.points, word[1])
+		label.Text = event.text or string.format("+%d %s", event.points, word[1])
 		holder.Parent = gui
 		table.insert(showing, holder)
 		local info = TweenInfo.new(SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
@@ -131,7 +131,8 @@ function ScorePopups.start()
 	end
 
 	local list -- the open fold list: { frame, rows = { {label, points, words} }, total, count, token, ending }
-	local function addRow(points, word, color, small)
+	-- text: a line that isn't points (the total leaves it out).
+	local function addRow(points, word, color, small, text)
 		local scale = ScreenFit.scale(ScreenFit.NOTE)
 		if #list.rows >= MAX_ROWS then
 			local old = table.remove(list.rows, 1).label
@@ -143,10 +144,10 @@ function ScorePopups.start()
 		end
 		local label = marker(list.frame, (small and 32 or 42) * scale, color, 3 * scale)
 		label.Size, label.LayoutOrder = UDim2.new(1, 0, 0, (small and 38 or 50) * scale), list.serial
-		label.TextXAlignment, label.Text = Enum.TextXAlignment.Left, string.format("+%d %s", points, word)
+		label.TextXAlignment, label.Text = Enum.TextXAlignment.Left, text or string.format("+%d %s", points, word)
 		list.serial += 1
 		table.insert(list.rows, { label = label })
-		list.total += points
+		list.total += points or 0
 		pop(label)
 	end
 	local function finish(l)
@@ -230,11 +231,44 @@ function ScorePopups.start()
 		end
 		popup(event)
 	end
+	-- You and your rival folded one another (Alan 2026-12-16): the count between you, "You 1 - 2 Mia". Over the fold cam too.
+	local function rivalScore(name)
+		local me = Players.LocalPlayer
+		local scale = ScreenFit.scale(ScreenFit.NOTE)
+		local holder = Instance.new("Frame")
+		holder.Name, holder.BackgroundTransparency, holder.AnchorPoint = "RivalScore", 1, Vector2.new(0.5, 0)
+		holder.Position, holder.Size = UDim2.new(0.5, 0, 0, 130 * scale), UDim2.fromOffset(900 * scale, 120 * scale)
+		local edges = {}
+		local words = { { "RIVAL", 40, 0 }, { string.format("You %d - %d %s", me:GetAttribute("RivalMe") or 0, me:GetAttribute("RivalThem") or 0, name), 50, 46 } }
+		for _, row in words do
+			local label, edge = marker(holder, row[2] * scale, Color3.fromRGB(196, 130, 255), 3 * scale)
+			label.Position, label.Size = UDim2.fromOffset(0, row[3] * scale), UDim2.new(1, 0, 0, row[2] * 1.2 * scale)
+			edges[label] = edge
+		end
+		holder.Parent = gui
+		pop(holder)
+		task.delay(2.5, function()
+			for label, edge in edges do
+				TweenService:Create(label, TweenInfo.new(0.4), { TextTransparency = 1 }):Play()
+				TweenService:Create(edge, TweenInfo.new(0.4), { Transparency = 1 }):Play()
+			end
+			task.delay(0.4, function() holder:Destroy() end)
+		end)
+	end
 	local myId = tostring(Players.LocalPlayer.UserId)
 	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
 		for _, event in events do
 			if event.kind == "score" and type(event.points) == "number" then show(event) end
 			if event.kind == "death" and event.victimId == myId then finish(list) end -- folded: the chain is over
+			if event.kind ~= "death" or event.practice then continue end
+			if event.wanted and event.killerId == myId then
+				local text = string.format("+%d PAPER, MOST WANTED", POINTS.most_wanted_paper)
+				if list then addRow(nil, nil, Color3.fromRGB(110, 225, 120), true, text) else popup({ text = text }) end
+			end
+			-- (the new count is on the player before this event is sent)
+			local rival = Players.LocalPlayer:GetAttribute("RivalId")
+			if rival and event.killerId == myId and event.victimId == rival then rivalScore(event.victim)
+			elseif rival and event.victimId == myId and event.killerId == rival then rivalScore(event.killer) end
 		end
 	end)
 	-- Studio only, Dev > Match > "Range combos" (Alan 2026-12-08): the Range pays no points, so there its folds act out

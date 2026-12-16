@@ -89,9 +89,12 @@ Alan 2026-11-08: like other games), TDM at 60 team folds, Airspace at 240 team z
 | FINAL BELL | +100 |
 | CLASS DISMISSED (once a match) | +200 |
 
-**Most Wanted and rivals (rules built 2026-12-16, nothing on the screen yet;** [plan](../plan/PLAYER-INTERACTION-PLAN.md)**).** 8 folds in one life makes a pilot wanted (the plane's
+**Most Wanted and rivals (built 2026-12-16, not yet seen in Play;** [plan](../plan/PLAYER-INTERACTION-PLAN.md)**).** 8 folds in one life makes a pilot wanted (the plane's
 `Wanted` attribute) until they go down or the round ends; the player who folds them gets 100 Paper with the match's final Paper, never multiplied. The
-server keeps who has folded you most (`RivalId`, `RivalThem`, `RivalMe` on the player). Numbers: `economy.points`.
+server keeps who has folded you most (`RivalId`, `RivalThem`, `RivalMe` on the player). Numbers: `economy.points`. On
+the screen (`FlightHUD` `MARKS`): a wanted plane's outline is a red that beats slowly, your rival's is purple (teammates stay blue), with WANTED or RIVAL above the
+name, never through walls. The feed tells the room who is MOST WANTED and who took them down (`CombatEffects`); the folder's list adds "+100 PAPER, MOST WANTED";
+each fold between you and your rival shows "RIVAL, You 1 - 2 Mia" under the match strip (`ScorePopups`).
 
 **The fold list** (Alan 2026-12-08, `ScorePopups`): to the right of the aim point (in view, out of the line of sight),
 each fold slams in a short line ("+100 FOLD") with each of its bonuses on its own smaller line under it ("+50 COMBO",

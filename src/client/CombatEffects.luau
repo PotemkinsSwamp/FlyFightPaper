@@ -114,6 +114,41 @@ function Effects.start(getPlane)
   if puffs>0 then a.Puff:Emit(puffs) end
  end
  local feed,feedAt,fading={},0,{}
+ -- One more slip in the feed; `entry` = { text, parts, paper }.
+ local function addSlip(entry)
+  table.insert(feed,entry)
+  while #feed>4 do table.remove(feed,1) end
+  -- One notebook slip per line (FlightHUD makes Slip1..4), on FlightHUD's MatchInfo layer, which stays up at the desk too.
+  local info=Players.LocalPlayer.PlayerGui:FindFirstChild("MatchInfo");local slips=info and info:FindFirstChild("KillFeed")
+  if not slips then return end
+  local function paint(i,clear)
+   local slip=slips:FindFirstChild("Slip"..i);if not slip then return end
+   slip.Visible=feed[i]~=nil;slip.Words.Text=feed[i] and feed[i].text or "" -- (plain, for FlightHUD's pin colour)
+   slip.ImageColor3=feed[i] and feed[i].paper or Color3.new(1,1,1)
+   for _,piece in {slip,slip.Pin} do piece.ImageTransparency=clear end
+   NameLine.draw(slip.Words,feed[i] and feed[i].parts,slip.Size.X.Offset*.82,clear)
+  end
+  for _,tween in fading do tween:Cancel() end;table.clear(fading)
+  for i=1,4 do paint(i,0) end
+  -- After 6 s with nothing new the slips fade, oldest first, and the list starts empty again.
+  feedAt=os.clock();local at=feedAt
+  task.delay(6,function()
+   for i=1,#feed do
+    if feedAt~=at then return end
+    local slip=slips:FindFirstChild("Slip"..i)
+    local line=slip and slip.Words:FindFirstChild("NameLine")
+    for _,piece in slip and {slip,slip.Pin,table.unpack(line and line:GetDescendants() or {})} or {} do
+     local goal=piece:IsA("TextLabel") and {TextTransparency=1} or piece:IsA("ImageLabel") and {ImageTransparency=1}
+     if goal and piece.Parent and not piece.Parent:IsA("TextLabel") then -- (a word's own shadow and edge copies follow it)
+      local tween=Tween:Create(piece,TweenInfo.new(.6),goal);table.insert(fading,tween);tween:Play()
+     end
+    end
+    task.wait(.25)
+   end
+   task.wait(.6);if feedAt~=at then return end
+   table.clear(feed);for i=1,4 do paint(i,0) end
+  end)
+ end
  local FEED_PAPER={fold=Color3.fromRGB(255,205,70),death=Color3.fromRGB(235,110,100),assist=Color3.fromRGB(110,165,240)} -- tints on the white slip
  local myId=tostring(Players.LocalPlayer.UserId)
  -- Damage direction: a red bar on a ring around the screen centre, on the side the shot came from.
@@ -161,6 +196,10 @@ function Effects.start(getPlane)
    marker(gui,false);local ping=Audio.play("hit");if ping then ping.PlaybackSpeed*=2^(math.min(ScorePopups.chain-1,6)*2/12) end
   elseif event.kind=="hit" and event.target==myId then
    incoming(gui,event.owner)
+  elseif event.kind=="wanted" then
+   local mine=event.id==myId
+   local raw=mine and "You are MOST WANTED!" or "\1 is MOST WANTED!"
+   addSlip({text=raw:gsub("\1",event.name),parts=NameLine.parts(raw,{["\1"]={event.name,event.level,event.prestige}}),paper=FEED_PAPER.death})
   elseif event.kind=="death" or event.kind=="prop" then
    if event.kind=="death" then
    if event.killerId==myId then
@@ -176,42 +215,12 @@ function Effects.start(getPlane)
    -- with no badge.
    local victim=event.victimId==myId and "you" or event.victim and "\1"
    local killer=event.killer and (event.killerId==myId and "you" or "\2")
-   local raw=Lines.death(event.how or {kind=event.cause=="weapon" and "weapon" or "crash"},victim,killer)
+   -- The wanted pilot went down (Alan 2026-12-16): the feed says that instead of how.
+   local raw=event.wanted and killer and event.victimId~=myId and (killer=="you" and "You" or killer).." took down the MOST WANTED "..victim or Lines.death(event.how or {kind=event.cause=="weapon" and "weapon" or "crash"},victim,killer)
    local parts=NameLine.parts(raw,{["\1"]={event.victim,event.victimLevel,event.victimPrestige},["\2"]={event.killer,event.killerLevel,event.killerPrestige}})
    -- A slip about you wears a colour (Alan 2026-12-13): red when you are folded, gold when you fold, blue for your assist.
    local paper=event.victimId==myId and FEED_PAPER.death or event.killerId==myId and FEED_PAPER.fold or table.find(event.assists or {},myId) and FEED_PAPER.assist
-   table.insert(feed,{text=raw:gsub("\1",event.victim or ""):gsub("\2",event.killer or ""),parts=parts,paper=paper})
-   while #feed>4 do table.remove(feed,1) end
-   -- One notebook slip per line (FlightHUD makes Slip1..4), on FlightHUD's MatchInfo layer, which stays up at the desk too.
-   local info=Players.LocalPlayer.PlayerGui:FindFirstChild("MatchInfo");local slips=info and info:FindFirstChild("KillFeed")
-   if not slips then return end
-   local function paint(i,clear)
-    local slip=slips:FindFirstChild("Slip"..i);if not slip then return end
-    slip.Visible=feed[i]~=nil;slip.Words.Text=feed[i] and feed[i].text or "" -- (plain, for FlightHUD's pin colour)
-    slip.ImageColor3=feed[i] and feed[i].paper or Color3.new(1,1,1)
-    for _,piece in {slip,slip.Pin} do piece.ImageTransparency=clear end
-    NameLine.draw(slip.Words,feed[i] and feed[i].parts,slip.Size.X.Offset*.82,clear)
-   end
-   for _,tween in fading do tween:Cancel() end;table.clear(fading)
-   for i=1,4 do paint(i,0) end
-   -- After 6 s with nothing new the slips fade, oldest first, and the list starts empty again.
-   feedAt=os.clock();local at=feedAt
-   task.delay(6,function()
-    for i=1,#feed do
-     if feedAt~=at then return end
-     local slip=slips:FindFirstChild("Slip"..i)
-     local line=slip and slip.Words:FindFirstChild("NameLine")
-     for _,piece in slip and {slip,slip.Pin,table.unpack(line and line:GetDescendants() or {})} or {} do
-      local goal=piece:IsA("TextLabel") and {TextTransparency=1} or piece:IsA("ImageLabel") and {ImageTransparency=1}
-      if goal and piece.Parent and not piece.Parent:IsA("TextLabel") then -- (a word's own shadow and edge copies follow it)
-       local tween=Tween:Create(piece,TweenInfo.new(.6),goal);table.insert(fading,tween);tween:Play()
-      end
-     end
-     task.wait(.25)
-    end
-    task.wait(.6);if feedAt~=at then return end
-    table.clear(feed);for i=1,4 do paint(i,0) end
-   end)
+   addSlip({text=raw:gsub("\1",event.victim or ""):gsub("\2",event.killer or ""),parts=parts,paper=paper})
    end
   end
  end
