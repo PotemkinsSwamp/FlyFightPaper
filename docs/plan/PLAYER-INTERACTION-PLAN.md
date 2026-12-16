@@ -58,8 +58,12 @@ Name: **TEACHER'S PET** (Alan).
   end of the round, or if either of the two leaves. The save itself notes the Paper put down, so a server that stops gives it back at the next join.
 - **Only players can claim** (Alan 2026-12-16): when a bot folds the target, the bounty stays live. A crash leaves it live too. Bots can be targets.
 - **Bots can set bounties** (Alan OK'd): at most one bot bounty a match, 100 to 300 Paper. That Paper comes from nowhere, so it stays rare.
-- Roblox bans betting with anything of value; a bounty isn't a bet if the one who sets it can never win from it (Claude's reading). Read Roblox's own
-  rules page before building.
+- **Roblox's rules, read 2026-12-16** ([Community Standards](https://about.roblox.com/community-standards)): nothing names player bounties. Three rules come near:
+  - *Gambling* with anything of value is banned. Claude's reading: this isn't a bet, because the one who pays can never win and the hunter risks nothing.
+  - *Paid item trading:* a game that lets players trade things Robux can buy must shut out players whose local law forbids it
+    (`IsPaidItemTradingAllowed`). The page doesn't say whether a bounty is a trade, so treat it as one: a player Roblox says no for gets no bounty
+    button, and can't claim (the bounty stays live, as when a bot folds the target).
+  - *Singling out a player* for ridicule or abuse is banned. One bounty on a player at a time, and the notice only ever states names and Paper.
 
 ### C. Bonus points for moments
 In the game today, beside the fold: first fold, combo, streak, revenge, finishing shot, fold at a distance, paper targets
