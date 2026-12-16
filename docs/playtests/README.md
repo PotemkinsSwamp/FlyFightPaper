@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-15 Phone aim guide works "really well" if you know about the thumb; loses your plane when 3 or 4 overlap](2026-12-15-aim-guide-groups-and-tip.md)
 - [2026-12-15 Chests: "8 more" reads as a promise, the climb was fast, Done went to the wrong page; "looks good on phone"](2026-12-15-chests-designed-live.md)
 - [2026-12-15 The aim guide is great on FIRE, not on 2; the first launch stutters with no throw](2026-12-15-aim-switch-and-first-launch.md)
 - [2026-12-14 Phone aim guide works with a thumb down; crayon hard to land; a plane dives into its desk at launch](2026-12-14-aim-guide-needs-thumb-desk-dive.md)
