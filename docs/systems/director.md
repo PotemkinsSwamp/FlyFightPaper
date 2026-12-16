@@ -541,7 +541,11 @@ Scripts in the footage folder's `shorts/`; what is in the clip: [clip scripts](.
 - **Check the plan really changed before filming** (`plans.sh` lists which plans did): two takes were flown with the
   old camera because a command had been refused.
 - **A chase needs both planes in the picture.** With the camera on the Dragon alone its fight with the UFO looked like
-  one plane flying about; the camera now aims between the two, and goes close on the hunted plane before the kill.
+  one plane flying about. The camera aims between the two, the hunted plane flies about 100 studs ahead (at 180 it is a
+  speck on a phone), and where they fly side by side a long lens looks across one at the other.
+- **The stage camera's tilt (`roll`) flips in one frame when its plane rolls past upright:** `roll=0` in such a shot.
+- **An independent reviewer, then a second look at only the fixed spots,** found what the sheets did not: an eraser
+  drawn through the Dragon, a camera inside a ring, a scrap over the game's name (Outnumbered, 2026-12-15).
 - **A dodge or a crash is checked by numbers, then by eye:** where the shot is, seen from the Dragon, and its roll at
   that moment (`shared.dodge`); the first "crash" passed 4 studs over the roof and I had called it good.
 - **Sound takes** (`sound_plans.sh`, `snd.sh`): the same plans at full speed with the same slow motion, so a sound
