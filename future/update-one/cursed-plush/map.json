@@ -1,0 +1,1987 @@
+{
+ "sheet": "../concepts/cursed-plush.png",
+ "out": ".",
+ "zoom": 2,
+ "cameras": {
+  "top": {
+   "at": [
+    1258,
+    33
+   ],
+   "px": 465,
+   "right": [
+    0,
+    -1,
+    0
+   ],
+   "up": [
+    -1,
+    0,
+    0
+   ]
+  },
+  "hero": {
+   "at": [
+    34,
+    945
+   ],
+   "px": 1195.02,
+   "right": [
+    0.65857,
+    0.73538,
+    -0.15968
+   ],
+   "up": [
+    0.5707,
+    -0.34977,
+    0.74294
+   ],
+   "tail": [
+    821,
+    263
+   ],
+   "left": [
+    1029,
+    526
+   ],
+   "right_tip": [
+    188,
+    126
+   ]
+  },
+  "rear": {
+   "at": [
+    1184,
+    571
+   ],
+   "px": 657.27,
+   "right": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "up": [
+    -0.60097,
+    0.0,
+    0.79927
+   ],
+   "tail": [
+    1184,
+    966
+   ],
+   "left": [
+    869,
+    879
+   ],
+   "right_tip": [
+    1498,
+    879
+   ]
+  }
+ },
+ "length_px": 465,
+ "scale": {
+  "length": 16.83,
+  "span": 16.106129032258064,
+  "axes": "X aft, Y toward plan left, Z up"
+ },
+ "modules": {
+  "Shell": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "Face": [
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "Soft parts": [
+   14,
+   15
+  ],
+  "Wings": [
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "Spine": [
+   21,
+   22,
+   23,
+   24
+  ],
+  "Tail": [
+   25,
+   26,
+   27
+  ]
+ },
+ "crops": {
+  "top": [
+   1015,
+   20,
+   1495,
+   511
+  ],
+  "hero": [
+   17,
+   57,
+   1036,
+   960
+  ],
+  "rear": [
+   850,
+   551,
+   1512,
+   985
+  ]
+ },
+ "pieces": [
+  {
+   "id": 1,
+   "module": "Shell",
+   "name": "Core cushion",
+   "size": [
+    465,
+    83,
+    58
+   ],
+   "kind": "body",
+   "parent": null,
+   "of_parent": 1.0,
+   "source": "P/S",
+   "marks": {
+    "top": [
+     [
+      1256,
+      461
+     ]
+    ],
+    "hero": [
+     [
+      729,
+      365
+     ]
+    ],
+    "rear": [
+     [
+      1184,
+      945
+     ]
+    ]
+   },
+   "count": 1,
+   "count_in": [
+    "top",
+    "hero",
+    "rear"
+   ],
+   "note": "Point to blunt twin hem. Oval aft section."
+  },
+  {
+   "id": 2,
+   "module": "Shell",
+   "name": "Nose sleeve",
+   "size": [
+    144,
+    63,
+    43
+   ],
+   "kind": "surface",
+   "parent": 1,
+   "of_parent": 0.31,
+   "source": "P/S",
+   "marks": {
+    "top": [
+     [
+      1257,
+      137
+     ]
+    ],
+    "hero": [
+     [
+      143,
+      818
+     ]
+    ],
+    "rear": [
+     [
+      1184,
+      629
+     ]
+    ]
+   },
+   "count": 1,
+   "count_in": [
+    "top",
+    "hero",
+    "rear"
+   ],
+   "note": "Taper to one point. Sleeve shares the core surface."
+  },
+  {
+   "id": 3,
+   "module": "Shell",
+   "name": "Stuffed hood",
+   "size": [
+    134,
+    123,
+    81
+   ],
+   "kind": "loft",
+   "parent": 1,
+   "of_parent": 0.288,
+   "source": "P/S",
+   "marks": {
+    "top": [
+     [
+      1206,
+      242
+     ]
+    ],
+    "hero": [
+     [
+      386,
+      416
+     ]
+    ],
+    "rear": [
+     [
+      1131,
+      688
+     ]
+    ]
+   },
+   "count": 1,
+   "count_in": [
+    "top",
+    "hero",
+    "rear"
+   ],
+   "note": "Squat dome over nose. Compress under ears."
+  },
+  {
+   "id": 4,
+   "module": "Shell",
+   "name": "Nose patch",
+   "size": [
+    36,
+    27,
+    2
+   ],
+   "kind": "plate",
+   "parent": 2,
+   "of_parent": 0.25,
+   "source": "P/T",
+   "marks": {
+    "top": [
+     [
+      1257,
+      114
+     ]
+    ],
+    "hero": [
+     [
+      189,
+      746
+     ]
+    ],
+    "rear": [
+     [
+      1184,
+      611
+     ]
+    ]
+   },
+   "count": 1,
+   "count_in": [
+    "top",
+    "hero",
+    "rear"
+   ],
+   "note": "Turquoise cap wraps the seam. Dark blanket stitch."
+  },
+  {
+   "id": 5,
+   "module": "Face",
+   "name": "Button",
+   "size": [
+    36,
+    36,
+    8
+   ],
+   "kind": "plate",
+   "parent": 3,
+   "of_parent": 0.269,
+   "source": "F/T",
+   "marks": {
+    "top": [],
+    "hero": [
+     [
+      320,
+      456
+     ]
+    ],
+    "rear": []
+   },
+   "count": 1,
+   "count_in": [
+    "hero"
+   ],
+   "note": "Black rolled rim. Sink into front on viewer left."
+  },
+  {
+   "id": 6,
+   "module": "Face",
+   "name": "Pink thread",
+   "size": [
+    21,
+    21,
+    3
+   ],
+   "kind": "cord",
+   "parent": 5,
+   "of_parent": 0.583,
+   "source": "F/T",
+   "marks": {
+    "top": [],
+    "hero": [
+     [
+      352,
+      489
+     ]
+    ],
+    "rear": []
+   },
+   "count": 1,
+   "count_in": [
+    "hero"
+   ],
+   "note": "Two crossed passes through the button."
+  },
+  {
+   "id": 7,
+   "module": "Face",
+   "name": "Lime cross",
+   "size": [
+    26,
+    24,
+    4
+   ],
+   "kind": "cord",
+   "parent": 3,
+   "of_parent": 0.194,
+   "source": "F/T",
+   "marks": {
+    "top": [],
+    "hero": [
+     [
+      470,
+      503
+     ]
+    ],
+    "rear": []
+   },
+   "count": 1,
+   "count_in": [
+    "hero"
+   ],
+   "note": "Two soft cords on viewer right. Keep ends blunt."
+  },
+  {
+   "id": 8,
+   "module": "Face",
+   "name": "Zipper tapes",
+   "size": [
+    100,
+    5,
+    3
+   ],
+   "kind": "cord",
+   "parent": 3,
+   "of_parent": 0.746,
+   "source": "F/T",
+   "marks": {
+    "top": [],
+    "hero": [
+     [
+      309,
+      542
+     ],
+     [
+      335,
+      598
+     ]
+    ],
+    "rear": []
+   },
+   "count": 2,
+   "count_in": [
+    "hero"
+   ],
+   "note": "Two curved brass rows. Teeth repeat in the print."
+  },
+  {
+   "id": 9,
+   "module": "Face",
+   "name": "Slider",
+   "size": [
+    14,
+    10,
+    6
+   ],
+   "kind": "plate",
+   "parent": 8,
+   "of_parent": 0.14,
+   "source": "F/T",
+   "marks": {
+    "top": [],
+    "hero": [
+     [
+      493,
+      577
+     ]
+    ],
+    "rear": []
+   },
+   "count": 1,
+   "count_in": [
+    "hero"
+   ],
+   "note": "Folded brass clasp rides the right corner."
+  },
+  {
+   "id": 10,
+   "module": "Face",
+   "name": "Pull loop",
+   "size": [
+    29,
+    13,
+    3
+   ],
+   "kind": "plate",
+   "parent": 9,
+   "of_parent": 2.071,
+   "source": "F/T",
+   "marks": {
+    "top": [],
+    "hero": [
+     [
+      495,
+      633
+     ]
+    ],
+    "rear": []
+   },
+   "count": 1,
+   "count_in": [
+    "hero"
+   ],
+   "note": "Pear-shaped hole. Swing from clasp, not chin."
+  },
+  {
+   "id": 11,
+   "module": "Face",
+   "name": "Grin lining",
+   "size": [
+    96,
+    22,
+    12
+   ],
+   "kind": "loft",
+   "parent": 3,
+   "of_parent": 0.716,
+   "source": "F/T",
+   "marks": {
+    "top": [],
+    "hero": [
+     [
+      354,
+      567
+     ]
+    ],
+    "rear": []
+   },
+   "count": 1,
+   "count_in": [
+    "hero"
+   ],
+   "note": "Curved plum gusset. Open to 40 px on cue."
+  },
+  {
+   "id": 12,
+   "module": "Face",
+   "name": "Felt tooth row",
+   "size": [
+    83,
+    12,
+    6
+   ],
+   "kind": "loft",
+   "parent": 11,
+   "of_parent": 0.865,
+   "source": "F/T",
+   "marks": {
+    "top": [],
+    "hero": [
+     [
+      411,
+      577
+     ]
+    ],
+    "rear": []
+   },
+   "count": 1,
+   "count_in": [
+    "hero"
+   ],
+   "note": "One scalloped strip with six soft points."
+  },
+  {
+   "id": 13,
+   "module": "Face",
+   "name": "Tongue",
+   "size": [
+    47,
+    31,
+    7
+   ],
+   "kind": "loft",
+   "parent": 11,
+   "of_parent": 0.49,
+   "source": "A/T",
+   "marks": {
+    "top": [],
+    "hero": [],
+    "rear": []
+   },
+   "count": 1,
+   "count_in": [],
+   "note": "Hidden at rest. Round plush tip and sewn groove."
+  },
+  {
+   "id": 14,
+   "module": "Soft parts",
+   "name": "Pink ear",
+   "size": [
+    89,
+    36,
+    14
+   ],
+   "kind": "loft",
+   "parent": 3,
+   "of_parent": 0.664,
+   "source": "P/S",
+   "marks": {
+    "top": [
+     [
+      1193,
+      200
+     ]
+    ],
+    "hero": [
+     [
+      291,
+      432
+     ]
+    ],
+    "rear": [
+     [
+      1105,
+      672
+     ]
+    ]
+   },
+   "count": 1,
+   "count_in": [
+    "top",
+    "hero",
+    "rear"
+   ],
+   "note": "Padded ribbon. Hinge at crown. Fold down and out."
+  },
+  {
+   "id": 15,
+   "module": "Soft parts",
+   "name": "Aqua ear",
+   "size": [
+    89,
+    36,
+    14
+   ],
+   "kind": "loft",
+   "parent": 3,
+   "of_parent": 0.664,
+   "source": "P/S",
+   "marks": {
+    "top": [
+     [
+      1319,
+      201
+     ]
+    ],
+    "hero": [
+     [
+      570,
+      459
+     ]
+    ],
+    "rear": [
+     [
+      1261,
+      675
+     ]
+    ]
+   },
+   "count": 1,
+   "count_in": [
+    "top",
+    "hero",
+    "rear"
+   ],
+   "note": "Mirror pink. Keep the repaired tip and black thread."
+  },
+  {
+   "id": 16,
+   "module": "Wings",
+   "name": "Wing panels",
+   "size": [
+    227,
+    101,
+    13
+   ],
+   "kind": "loft",
+   "parent": 1,
+   "of_parent": 0.488,
+   "source": "P/S",
+   "marks": {
+    "top": [
+     [
+      1158,
+      301
+     ],
+     [
+      1326,
+      276
+     ]
+    ],
+    "hero": [
+     [
+      352,
+      344
+     ],
+     [
+      727,
+      539
+     ]
+    ],
+    "rear": [
+     [
+      1062,
+      781
+     ],
+     [
+      1294,
+      778
+     ]
+    ]
+   },
+   "count": 2,
+   "count_in": [
+    "top",
+    "hero",
+    "rear"
+   ],
+   "note": "Swept and padded. Thin from 13 to 5 px at tips."
+  },
+  {
+   "id": 17,
+   "module": "Wings",
+   "name": "Wing heart",
+   "size": [
+    53,
+    48,
+    4
+   ],
+   "kind": "plate",
+   "parent": 16,
+   "of_parent": 0.233,
+   "source": "P/T",
+   "marks": {
+    "top": [
+     [
+      1144,
+      338
+     ]
+    ],
+    "hero": [
+     [
+      782,
+      526
+     ]
+    ],
+    "rear": [
+     [
+      1035,
+      807
+     ]
+    ]
+   },
+   "count": 1,
+   "count_in": [
+    "top",
+    "hero",
+    "rear"
+   ],
+   "note": "Tilt point outboard. Pink inset stitch inside hem."
+  },
+  {
+   "id": 18,
+   "module": "Wings",
+   "name": "Square patches",
+   "size": [
+    34,
+    30,
+    3
+   ],
+   "kind": "plate",
+   "parent": 16,
+   "of_parent": 0.15,
+   "source": "P/T",
+   "marks": {
+    "top": [
+     [
+      1340,
+      315
+     ],
+     [
+      1365,
+      341
+     ]
+    ],
+    "hero": [
+     [
+      300,
+      288
+     ],
+     [
+      309,
+      356
+     ]
+    ],
+    "rear": [
+     [
+      1304,
+      797
+     ],
+     [
+      1341,
+      823
+     ]
+    ]
+   },
+   "count": 2,
+   "count_in": [
+    "top",
+    "hero",
+    "rear"
+   ],
+   "note": "Two staggered aqua patches on opposite wing."
+  },
+  {
+   "id": 19,
+   "module": "Wings",
+   "name": "Cotton openings",
+   "size": [
+    38,
+    21,
+    14
+   ],
+   "kind": "loft",
+   "parent": 16,
+   "of_parent": 0.167,
+   "source": "P/T",
+   "marks": {
+    "top": [
+     [
+      1080,
+      393
+     ],
+     [
+      1409,
+      333
+     ]
+    ],
+    "hero": [
+     [
+      235,
+      151
+     ],
+     [
+      939,
+      510
+     ]
+    ],
+    "rear": [
+     [
+      954,
+      881
+     ],
+     [
+      1404,
+      791
+     ]
+    ]
+   },
+   "count": 2,
+   "count_in": [
+    "top",
+    "hero",
+    "rear"
+   ],
+   "note": "One cluster per wing. Tufts break the silhouette."
+  },
+  {
+   "id": 20,
+   "module": "Wings",
+   "name": "Crossed hems",
+   "size": [
+    223,
+    11,
+    2
+   ],
+   "kind": "cord",
+   "parent": 16,
+   "of_parent": 0.982,
+   "source": "P/T",
+   "marks": {
+    "top": [
+     [
+      1112,
+      384
+     ],
+     [
+      1383,
+      377
+     ]
+    ],
+    "hero": [
+     [
+      200,
+      253
+     ],
+     [
+      824,
+      597
+     ]
+    ],
+    "rear": [
+     [
+      1004,
+      868
+     ],
+     [
+      1376,
+      851
+     ]
+    ]
+   },
+   "count": 2,
+   "count_in": [
+    "top",
+    "hero",
+    "rear"
+   ],
+   "note": "Dark raised X stitches on a pinched outer welt."
+  },
+  {
+   "id": 21,
+   "module": "Spine",
+   "name": "Heart cushion",
+   "size": [
+    83,
+    74,
+    8
+   ],
+   "kind": "plate",
+   "parent": 3,
+   "of_parent": 0.619,
+   "source": "P/T",
+   "marks": {
+    "top": [
+     [
+      1256,
+      257
+     ]
+    ],
+    "hero": [
+     [
+      685,
+      318
+     ]
+    ],
+    "rear": [
+     [
+      1182,
+      700
+     ]
+    ]
+   },
+   "count": 1,
+   "count_in": [
+    "top",
+    "hero",
+    "rear"
+   ],
+   "note": "Pink over compressed velvet. Dimple beneath X."
+  },
+  {
+   "id": 22,
+   "module": "Spine",
+   "name": "Split lips",
+   "size": [
+    135,
+    13,
+    9
+   ],
+   "kind": "loft",
+   "parent": 1,
+   "of_parent": 0.29,
+   "source": "P/T",
+   "marks": {
+    "top": [
+     [
+      1237,
+      362
+     ],
+     [
+      1273,
+      362
+     ]
+    ],
+    "hero": [
+     [
+      542,
+      334
+     ],
+     [
+      564,
+      371
+     ]
+    ],
+    "rear": [
+     [
+      1161,
+      822
+     ],
+     [
+      1204,
+      822
+     ]
+    ]
+   },
+   "count": 2,
+   "count_in": [
+    "top",
+    "hero",
+    "rear"
+   ],
+   "note": "Roll inward to meet. Pull apart under load."
+  },
+  {
+   "id": 23,
+   "module": "Spine",
+   "name": "Lacing",
+   "size": [
+    124,
+    29,
+    3
+   ],
+   "kind": "cord",
+   "parent": 1,
+   "of_parent": 0.267,
+   "source": "P/T",
+   "marks": {
+    "top": [
+     [
+      1255,
+      339
+     ]
+    ],
+    "hero": [
+     [
+      576,
+      337
+     ]
+    ],
+    "rear": [
+     [
+      1184,
+      805
+     ]
+    ]
+   },
+   "count": 1,
+   "count_in": [
+    "top",
+    "hero",
+    "rear"
+   ],
+   "note": "One run of five X bays. Thread stays anchored."
+  },
+  {
+   "id": 24,
+   "module": "Spine",
+   "name": "Light lining",
+   "size": [
+    114,
+    16,
+    3
+   ],
+   "kind": "plate",
+   "parent": 1,
+   "of_parent": 0.245,
+   "source": "A/T",
+   "marks": {
+    "top": [],
+    "hero": [],
+    "rear": []
+   },
+   "count": 1,
+   "count_in": [],
+   "note": "Hidden beneath 22. Taper to both ends."
+  },
+  {
+   "id": 25,
+   "module": "Tail",
+   "name": "Pink fin",
+   "size": [
+    96,
+    46,
+    10
+   ],
+   "kind": "loft",
+   "parent": 1,
+   "of_parent": 0.206,
+   "source": "P/S",
+   "marks": {
+    "top": [
+     [
+      1230,
+      448
+     ]
+    ],
+    "hero": [
+     [
+      691,
+      170
+     ]
+    ],
+    "rear": [
+     [
+      1156,
+      859
+     ]
+    ]
+   },
+   "count": 1,
+   "count_in": [
+    "top",
+    "hero",
+    "rear"
+   ],
+   "note": "Sewn upright with rounded swept crest. Pink left."
+  },
+  {
+   "id": 26,
+   "module": "Tail",
+   "name": "Aqua fin",
+   "size": [
+    96,
+    46,
+    10
+   ],
+   "kind": "loft",
+   "parent": 1,
+   "of_parent": 0.206,
+   "source": "P/S",
+   "marks": {
+    "top": [
+     [
+      1284,
+      448
+     ]
+    ],
+    "hero": [
+     [
+      797,
+      196
+     ]
+    ],
+    "rear": [
+     [
+      1210,
+      872
+     ]
+    ]
+   },
+   "count": 1,
+   "count_in": [
+    "top",
+    "hero",
+    "rear"
+   ],
+   "note": "Mirror pink. Same height. Narrow hem."
+  },
+  {
+   "id": 27,
+   "module": "Tail",
+   "name": "Tail cuffs",
+   "size": [
+    36,
+    13,
+    6
+   ],
+   "kind": "loft",
+   "parent": 1,
+   "of_parent": 0.077,
+   "source": "P/T",
+   "marks": {
+    "top": [
+     [
+      1235,
+      491
+     ],
+     [
+      1276,
+      491
+     ]
+    ],
+    "hero": [],
+    "rear": [
+     [
+      1158,
+      955
+     ],
+     [
+      1205,
+      955
+     ]
+    ]
+   },
+   "count": 2,
+   "count_in": [
+    "top",
+    "rear"
+   ],
+   "note": "Two shallow stuffed rolls. Clear the trail exit."
+  }
+ ],
+ "traces": {
+  "2": [
+   [
+    1225,
+    180
+   ],
+   [
+    1231,
+    145
+   ],
+   [
+    1240,
+    106
+   ],
+   [
+    1248,
+    67
+   ],
+   [
+    1258,
+    33
+   ],
+   [
+    1265,
+    66
+   ],
+   [
+    1273,
+    115
+   ],
+   [
+    1284,
+    179
+   ]
+  ],
+  "3": [
+   [
+    1190,
+    247
+   ],
+   [
+    1198,
+    210
+   ],
+   [
+    1217,
+    187
+   ],
+   [
+    1248,
+    176
+   ],
+   [
+    1275,
+    177
+   ],
+   [
+    1304,
+    190
+   ],
+   [
+    1321,
+    215
+   ],
+   [
+    1320,
+    252
+   ],
+   [
+    1302,
+    283
+   ],
+   [
+    1256,
+    300
+   ],
+   [
+    1207,
+    287
+   ]
+  ],
+  "4": [
+   [
+    1237,
+    122
+   ],
+   [
+    1241,
+    108
+   ],
+   [
+    1251,
+    100
+   ],
+   [
+    1262,
+    101
+   ],
+   [
+    1273,
+    109
+   ],
+   [
+    1275,
+    123
+   ],
+   [
+    1254,
+    127
+   ]
+  ],
+  "14": [
+   [
+    1239,
+    195
+   ],
+   [
+    1229,
+    180
+   ],
+   [
+    1214,
+    176
+   ],
+   [
+    1197,
+    181
+   ],
+   [
+    1176,
+    194
+   ],
+   [
+    1156,
+    215
+   ],
+   [
+    1158,
+    232
+   ],
+   [
+    1176,
+    238
+   ],
+   [
+    1193,
+    225
+   ],
+   [
+    1210,
+    204
+   ],
+   [
+    1226,
+    207
+   ]
+  ],
+  "15": [
+   [
+    1274,
+    193
+   ],
+   [
+    1287,
+    181
+   ],
+   [
+    1304,
+    179
+   ],
+   [
+    1325,
+    189
+   ],
+   [
+    1343,
+    205
+   ],
+   [
+    1351,
+    231
+   ],
+   [
+    1340,
+    242
+   ],
+   [
+    1325,
+    236
+   ],
+   [
+    1303,
+    210
+   ],
+   [
+    1286,
+    206
+   ]
+  ],
+  "16L": [
+   [
+    1190,
+    248
+   ],
+   [
+    1156,
+    281
+   ],
+   [
+    1110,
+    324
+   ],
+   [
+    1062,
+    372
+   ],
+   [
+    1030,
+    408
+   ],
+   [
+    1032,
+    417
+   ],
+   [
+    1062,
+    410
+   ],
+   [
+    1120,
+    391
+   ],
+   [
+    1178,
+    369
+   ],
+   [
+    1216,
+    355
+   ],
+   [
+    1215,
+    295
+   ]
+  ],
+  "16R": [
+   [
+    1319,
+    248
+   ],
+   [
+    1356,
+    283
+   ],
+   [
+    1412,
+    336
+   ],
+   [
+    1449,
+    374
+   ],
+   [
+    1475,
+    408
+   ],
+   [
+    1473,
+    418
+   ],
+   [
+    1437,
+    406
+   ],
+   [
+    1377,
+    385
+   ],
+   [
+    1331,
+    367
+   ],
+   [
+    1295,
+    355
+   ],
+   [
+    1296,
+    294
+   ]
+  ],
+  "17": [
+   [
+    1130,
+    360
+   ],
+   [
+    1122,
+    332
+   ],
+   [
+    1124,
+    318
+   ],
+   [
+    1136,
+    313
+   ],
+   [
+    1148,
+    327
+   ],
+   [
+    1161,
+    324
+   ],
+   [
+    1173,
+    333
+   ],
+   [
+    1164,
+    346
+   ]
+  ],
+  "18a": [
+   [
+    1325,
+    304
+   ],
+   [
+    1330,
+    300
+   ],
+   [
+    1351,
+    301
+   ],
+   [
+    1357,
+    306
+   ],
+   [
+    1357,
+    327
+   ],
+   [
+    1326,
+    330
+   ]
+  ],
+  "18b": [
+   [
+    1349,
+    329
+   ],
+   [
+    1378,
+    326
+   ],
+   [
+    1383,
+    353
+   ],
+   [
+    1352,
+    357
+   ]
+  ],
+  "21": [
+   [
+    1256,
+    299
+   ],
+   [
+    1223,
+    276
+   ],
+   [
+    1214,
+    251
+   ],
+   [
+    1220,
+    234
+   ],
+   [
+    1238,
+    227
+   ],
+   [
+    1256,
+    239
+   ],
+   [
+    1271,
+    227
+   ],
+   [
+    1291,
+    232
+   ],
+   [
+    1297,
+    252
+   ],
+   [
+    1284,
+    279
+   ]
+  ],
+  "23": [
+   [
+    1242,
+    310
+   ],
+   [
+    1268,
+    334
+   ],
+   [
+    1243,
+    358
+   ],
+   [
+    1268,
+    382
+   ],
+   [
+    1245,
+    404
+   ],
+   [
+    1261,
+    426
+   ]
+  ],
+  "25": [
+   [
+    1215,
+    478
+   ],
+   [
+    1216,
+    432
+   ],
+   [
+    1216,
+    402
+   ],
+   [
+    1226,
+    395
+   ],
+   [
+    1236,
+    400
+   ],
+   [
+    1243,
+    434
+   ],
+   [
+    1244,
+    488
+   ],
+   [
+    1224,
+    491
+   ]
+  ],
+  "26": [
+   [
+    1265,
+    486
+   ],
+   [
+    1270,
+    435
+   ],
+   [
+    1277,
+    397
+   ],
+   [
+    1290,
+    395
+   ],
+   [
+    1298,
+    404
+   ],
+   [
+    1299,
+    455
+   ],
+   [
+    1290,
+    491
+   ]
+  ]
+ },
+ "supplement": {
+  "source": "elevations.png",
+  "side": [
+   [
+    78,
+    360
+   ],
+   [
+    141,
+    342
+   ],
+   [
+    237,
+    324
+   ],
+   [
+    318,
+    308
+   ],
+   [
+    451,
+    284
+   ],
+   [
+    465,
+    254
+   ],
+   [
+    512,
+    215
+   ],
+   [
+    602,
+    184
+   ],
+   [
+    672,
+    178
+   ],
+   [
+    728,
+    187
+   ],
+   [
+    790,
+    215
+   ],
+   [
+    825,
+    245
+   ],
+   [
+    1100,
+    249
+   ],
+   [
+    1408,
+    262
+   ],
+   [
+    1428,
+    286
+   ],
+   [
+    1433,
+    345
+   ],
+   [
+    1425,
+    378
+   ],
+   [
+    1390,
+    396
+   ],
+   [
+    1250,
+    413
+   ],
+   [
+    811,
+    415
+   ],
+   [
+    497,
+    415
+   ],
+   [
+    287,
+    394
+   ],
+   [
+    138,
+    372
+   ]
+  ],
+  "front": {
+   "5": [
+    [
+     644,
+     692
+    ],
+    [
+     650,
+     661
+    ],
+    [
+     680,
+     639
+    ],
+    [
+     714,
+     634
+    ],
+    [
+     744,
+     653
+    ],
+    [
+     747,
+     682
+    ],
+    [
+     726,
+     706
+    ],
+    [
+     697,
+     716
+    ],
+    [
+     660,
+     709
+    ]
+   ],
+   "7": [
+    [
+     798,
+     659
+    ],
+    [
+     860,
+     710
+    ],
+    [
+     830,
+     685
+    ],
+    [
+     853,
+     657
+    ],
+    [
+     805,
+     705
+    ]
+   ],
+   "8u": [
+    [
+     622,
+     727
+    ],
+    [
+     650,
+     735
+    ],
+    [
+     734,
+     742
+    ],
+    [
+     818,
+     742
+    ],
+    [
+     879,
+     737
+    ],
+    [
+     905,
+     730
+    ]
+   ],
+   "8l": [
+    [
+     623,
+     742
+    ],
+    [
+     644,
+     765
+    ],
+    [
+     685,
+     782
+    ],
+    [
+     735,
+     789
+    ],
+    [
+     805,
+     787
+    ],
+    [
+     866,
+     776
+    ],
+    [
+     902,
+     748
+    ]
+   ],
+   "10": [
+    [
+     888,
+     756
+    ],
+    [
+     898,
+     757
+    ],
+    [
+     915,
+     806
+    ],
+    [
+     913,
+     824
+    ],
+    [
+     901,
+     832
+    ],
+    [
+     886,
+     829
+    ],
+    [
+     881,
+     812
+    ],
+    [
+     886,
+     780
+    ]
+   ]
+  }
+ },
+ "exceptions": [
+  {
+   "view": "hero",
+   "box": [
+    194,
+    372,
+    634,
+    543
+   ],
+   "why": "Pink is on the viewer left from both ends. Lock ear and fin colours to the rear. Keep the button on front left.",
+   "governs": "rear"
+  },
+  {
+   "view": "hero",
+   "box": [
+    190,
+    105,
+    351,
+    239
+   ],
+   "why": "The hero doubles one cotton tear. Use two openings total as seen overhead and from behind.",
+   "governs": "top"
+  },
+  {
+   "view": "hero",
+   "box": [
+    632,
+    269,
+    755,
+    369
+   ],
+   "why": "Heart slides onto the flank. Centre it on the back of the hood.",
+   "governs": "rear"
+  },
+  {
+   "view": "rear",
+   "box": [
+    1129,
+    820,
+    1236,
+    968
+   ],
+   "why": "Fins look shorter with foreshortening. Use the plan footprint and side height.",
+   "governs": "top"
+  }
+ ]
+}
