@@ -71,7 +71,8 @@ visuals are not), no voice, no songs with words, music from Roblox's own catalog
 Every video is reviewed. Three uploads a month, free, and a rejected one uses up a try. No length, size or format is given.
 ([thumbnails](https://create.roblox.com/docs/production/publishing/thumbnails), read 2026-12-15)
 
-So a social clip is not automatically a page video: each one needs its own cut, checked against these rules before upload.
+**The page's videos are our finished clips, landscape, with only the music changed** to a Roblox catalogue song at the same beat
+([decision](../decisions/2026-12-16-page-videos-are-our-clips.md)); no separate cuts.
 A page video is also needed for the Standout Games application. The clips session makes them.
 
 ### Description (1,000 characters; the first 160 are what most players and Google show)
