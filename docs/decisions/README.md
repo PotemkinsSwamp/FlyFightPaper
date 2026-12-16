@@ -11,6 +11,7 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - [2026-12-15 After a chest: back where you were, Buy another, papers made like the chest](2026-12-15-chest-prize-page.md)
 - [2026-12-15 A chest's chance climbs with bad luck, on a bar you can see; repeats stay](2026-12-15-chest-chance-climbs.md)
 - [2026-12-15 The aim locks onto the weapon fired last; the first launch is smooth and always thrown](2026-12-15-aim-locks-last-weapon-smooth-first-launch.md)
+- [2026-12-15 Steam: maps, trips and better models now; the menus wait](2026-12-15-steam-maps-and-models-before-menus.md)
 - [2026-12-15 Steam: the port is finished only with Update 1 in it, AAA look after that](2026-12-15-steam-port-done-with-update-one.md)
 - [2026-12-15 Steam: it may look better than Roblox, not the same](2026-12-15-steam-may-look-better-than-roblox.md)
 - [2026-12-15 Steam: the world around the toys may look real](2026-12-15-steam-realistic-outside-the-toys.md)
