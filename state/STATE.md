@@ -1,6 +1,7 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked (2026-12-15)
+- [Weather shattering](../docs/playtests/2026-12-15-weather-pieces.md) is in the isolated three-map test. Heavy shots can break a meteor or thrown snowball.
 - [Desk voting](../docs/playtests/2026-12-15-desk-ballot.md) is in the existing ThreeMaps-FlightTest only. The illustrated ballot pairs the three modes with the three maps. The beta is unchanged.
 - [Maps beside Dev](../docs/playtests/2026-12-15-weather-shift.md) tests the vent blizzard, city thaw and lab flight in the same ThreeMaps-FlightTest. The bank still has a short Studio hitch.
 - The [combined rehearsal](../future/science-lab/README.md#three-map-rehearsal) is in ThreeMaps-FlightTest. All three maps appear on the vote. Watch the lab students as the volcano rumbles. See the [12-plane checks](../docs/playtests/2026-12-15-three-maps.md).
@@ -15,6 +16,7 @@
 - No beta changes. Both individual room files remain available. Check real multi-client performance and memory before integration.
 
 ## Waiting on Alan
+- Try Maps > Test eruption in Science Lab. Switch to Snow Day and try the snowman's throw. Check whether the pieces are clear and dodging feels fair.
 - Try Maps > Test vote. Change your vote, switch builds, then try Ready or leave it off. Check phone sizing, the countdown and the launch after travel.
 - In ThreeMaps-FlightTest choose Maps beside Dev. Compare the blizzard and melt over the bell tower, then watch the playground as you turn toward the lab.
 - Fly toward the pond from the city with a clear view above the roofs. Bank after the throw. Check the seated shivers and hand rubbing as you pass the desks.

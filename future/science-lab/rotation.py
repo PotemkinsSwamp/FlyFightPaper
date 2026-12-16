@@ -252,6 +252,8 @@ if three:
     lips=get(ET.parse(target/'SnowDay-FlightTest.rbxlx'),'RoofLips','StringValue')
     trial.append(lips)
     install(base,start,snowitem,name,True)
+    from weather_burst import install as weather_burst
+    weather_burst(trial,module,cb,add,replace)
     from desk_vote import install as desk_vote
     desk_vote(client,trial,module,add,replace)
     OUT=target/'ThreeMaps-FlightTest.rbxlx'

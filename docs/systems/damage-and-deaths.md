@@ -1,5 +1,9 @@
 # Damage and deaths
 
+## Update 1 FlightTest
+
+The local trial adds [airborne hazard shattering](../decisions/2026-12-15-weather-pieces.md). See [the implementation](../../future/science-lab/README.md#shattering) and [Play checks](../playtests/2026-12-15-weather-pieces.md). Normal hits and the main game retain the rule below.
+
 ## What the player sees
 Shots and crashes take health. Grazing a wall or the train's side at a shallow angle is a scrape: a little damage, and the plane is knocked away and wobbles so you have to steer back; hitting more head-on crashes. A crash crumples your plane into a paper ball; being shot down tears it into paper shreds. The camera follows your remains until you respawn about four seconds later. The pilot who did the final weapon damage gets the **fold** (the game's word for a kill), unless someone else did half the plane's health or more in the last 15 s: then they get it and the finisher gets an assist plus +25 ([decision](../decisions/2026-10-17-fold-credit-big-damage-wins.md)). Others who did enough damage get an assist. A repair wipes earlier damage.
 

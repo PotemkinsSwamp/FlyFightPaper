@@ -172,7 +172,7 @@ function Swat.step(flight,dt,now,epoch)
 		if hit then
 			local snow=hit=="snowball"
 			local kind=if snow or hit=="packed" then "pondBall" elseif hit=="left" or hit=="right" then "pondGiant" else "pondBump"
-			local damage=flight:damage(p,p.model:GetAttribute("Health"),"collision",false,{kind=kind})
+			local damage=flight:damage(p,if snow then 276 else p.model:GetAttribute("Health"),"collision",false,{kind=kind})
 			if damage>0 then
 				if snow then
 					s.rig.model:SetAttribute("PondBall",nil)

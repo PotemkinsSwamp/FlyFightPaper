@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-15 Shattering airborne hazards](2026-12-15-weather-pieces.md)
+
 One note per choice Alan made, newest first. Each says what was decided and why, and links to the pages it
 affects. If a decision is reversed, add a new note and mark the old one "Replaced by ...".
 

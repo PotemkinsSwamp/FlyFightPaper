@@ -165,6 +165,10 @@ local function record(i,life)
 end
 local function stormAt(now,round)
     if round then
+        -- Only the local Maps panel sets this. Do not move the round clock,
+        -- which also runs the fountains and the class pet.
+        local test=arena:GetAttribute("TestEruptionAt")
+        if test and test>=round and now<test+DURATION+6 then return test end
         for _,at in {60,300} do
             local start=round+at-WARN
             if now>=start and now<start+DURATION+6 then return start end
@@ -189,6 +193,24 @@ local function serverTick(now)
             record(i,s.life)
         end
     end
+end
+
+-- Expose only the active arc window. The slot, full-size impact and
+-- shattering all consume the same server record.
+function Events.airborne(now,dt)
+    if not epoch or not rock or not arena:GetAttribute("LabStart") then return end
+    local last=math.min(COUNT,1+math.floor((now-epoch-WARN)/INTERVAL))
+    return stoneList,math.max(1,last-math.ceil((4.5+dt)/INTERVAL)),last,vent,-Vector3.yAxis*(2*HALF_G)
+end
+function Events.shatter(index,s,at)
+    if stoneList[index]~=s or s.hit or at<s.birth or at>s.birth+s.life then return false end
+    s.hit=true
+    s.life=at-s.birth
+    record(index,s.life)
+    return true
+end
+function Events.sheltered(pos)
+    return mistLevel and (pos.Y<mistLevel or require(script.Parent.LabFog).insideTube(pos))
 end
 
 local function near(s,age,dt,p)
@@ -231,7 +253,7 @@ function Events.course(pos,velocity,lowLift,healthy)
         for i=math.max(1,last-81),last do
             local s=stoneList[i]
             local age=now-s.birth
-            if not s.life or age<0 or age>=s.life then continue end
+            if s.hit or not s.life or age<0 or age>=s.life then continue end
             for k=1,4 do
                 local t=k*.15
                 if age+t>s.life then break end
@@ -284,7 +306,7 @@ function Events.step(flight,p,dt,state,top,insideTube)
         local s=stoneList[i]
         local t=now-s.birth
         if s.life and t>=0 and t<=s.life+dt and not s.hit and near(s,t,dt,p) then
-            local lost=flight:damage(p,p.model:GetAttribute("Health"),"collision",false,{kind="labMeteor"})
+            local lost=flight:damage(p,276,"collision",false,{kind="labMeteor"})
             if lost>0 then
                 s.hit=true
                 record(i,math.min(t,s.life))

@@ -20,7 +20,20 @@ return function(gui,corner,list,button)
 	Instance.new("UICorner",pane)
 	local rows={}
 	local phase
+	local eruption=button(pane,"Test eruption",Color3.fromRGB(152,61,28))
+	eruption.Name="TestEruption"
+	eruption.Position=UDim2.fromOffset(6,214)
+	eruption.Size=UDim2.fromOffset(232,48)
+	eruption.Activated:Connect(function()
+		if not toggle.Visible or workspace:GetAttribute("ActiveRoom")~="Lab" then return end
+		pane.Visible=false
+		root.RoundAction:FireServer("devEruption")
+	end)
 	local function update()
+		local lab=workspace:GetAttribute("ActiveRoom")=="Lab"
+		eruption.Visible=lab
+		pane.Size=UDim2.fromOffset(244,lab and 268 or 216)
+		eruption.Text=if workspace.Arena:GetAttribute("EruptionAt") then "Eruption active" else "Test eruption"
 		toggle.Visible=corner.Visible and me:GetAttribute("InMatch")==true and phase=="ACTIVE"
 			and not root:GetAttribute("RoomTrip") and not root:GetAttribute("Cutscene")
 		if not toggle.Visible or list.Visible then pane.Visible=false end
@@ -65,5 +78,6 @@ return function(gui,corner,list,button)
 	corner:GetPropertyChangedSignal("Visible"):Connect(update)
 	list:GetPropertyChangedSignal("Visible"):Connect(update)
 	workspace:GetAttributeChangedSignal("ActiveRoom"):Connect(update)
+	workspace.Arena:GetAttributeChangedSignal("EruptionAt"):Connect(update)
 	update()
 end

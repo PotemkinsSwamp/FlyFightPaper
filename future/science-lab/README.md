@@ -2,6 +2,12 @@
 
 This is a future map, outside all live projects. The [approved sketch](../../.planning/second-map/layout/index.html) sets the layout and [flight plan](../../.planning/second-map/layout/flight-plan.svg) shows this trial. The planet cradle swings continuously. The [class hamster](../../docs/decisions/2026-12-13-class-pet.md) rests, runs the tunnels and grabs passing planes. Two existing updrafts and twenty speed pickups use the game's systems.
 
+## Shattering
+
+In ThreeMaps FlightTest equip Stubby Crayon or Pencil Launcher. Choose Maps > Science Lab, then Maps > Test eruption. The normal warning still runs. For Snow Day, fly toward the pond within the giant's throwing lane and intercept a snowball after release. The Maps shortcut only affects a local developer in an active lab match.
+
+[Fixed damage rules](../../docs/decisions/2026-12-15-weather-pieces.md) and [Play checks](../../docs/playtests/2026-12-15-weather-pieces.md). The three-map build in rotation.py calls weather_burst.py. LabEvents and GiantSwat consume their original airborne object. HazardBurst.luau handles moving intersections, the six shared arcs, server contact and local art. Its companion HazardBurst.spec.luau runs on the Play server at the desk in an active lab or snow round. Keep the same desk and map epoch during a run.
+
 ## Rebuild
 
 Use a directory named science-lab containing the isolated FlyFightPaper checkout and a sibling FlightTest folder. Keep the unedited December 10 FlightTest.rbxlx in FlightTest. Close only the generated test, then run `python -B future/science-lab/build.py` from the checkout with Python, NumPy, Pillow and Node 24 or newer with zlib.zstdCompressSync. The build checks all routes before exporting.
