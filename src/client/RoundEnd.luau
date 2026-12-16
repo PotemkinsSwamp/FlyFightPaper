@@ -694,6 +694,7 @@ function RoundEnd.start()
 			if state.stopSound then state.stopSound(); state.stopSound = nil end
 			Root:SetAttribute("WinnersMoment", snap.phase == "RESULTS" and inMatch or nil) -- the match music fades out for it (Audio)
 			Root:SetAttribute("VoteOpen", snap.phase == "VOTE" and inMatch or nil) -- the desk's stats sheet steps away under the cards (DeskHangar)
+			Root:SetAttribute("NextRoundUp", snap.phase == "COUNTDOWN" and inMatch or nil) -- (the "Next round" banner: MatchNotices waits)
 			if snap.phase == "RESULTS" and inMatch then
 				local song = WinnersSound.TRACKS[Root:GetAttribute("DevWinnersSong")] -- the dev panel's "end: <song>" buttons, once
 				Root:SetAttribute("DevWinnersSong", nil)

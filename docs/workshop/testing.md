@@ -50,6 +50,13 @@ Flight feel, combat, visuals and frame rate are checked by playing in Studio:
   (run it in the background; almost no tokens, where the `match-runner-haiku` helper cost ~120k a run).
 - Alan's playtest is the final sign-off. Nothing is called fun or balanced without him.
 
+## Driving Studio through its tools (2026-12-16)
+- **Connect Rojo without Alan:** start `rojo serve`, set the Rojo widget's `Enabled` in `PluginGuiService` (Edit), read its buttons' places there, and click Connect with the mouse tool and the widget's `plugin_gui_id`. An old "couldn't connect" message needs Okay first.
+- **Mouse places** are a GUI's `AbsolutePosition`, not the screenshot's pixels (58 points higher on a PC). In the phone simulator add about 61 across and 20 down.
+- **Phone size:** in Edit, `SetDeviceAsync` first, then `SetOrientationAsync`; before a device is on, the second one fails and Play runs at PC size. `StopSimulationAsync` when done.
+- **End of a round:** a save's first report card brings the Tally marks note, which holds every notice until "Got it". Fire `lessonDone`, `tipTally` before ending the round.
+- A notice with made-up names or scores: fire `CombatEvents` from the server side.
+
 ## Requirement reviews
 Full reviews against the vision: [QA review 2026-10-07](../research/QA-2026-10-07.md). Stage 11 repeats this.
 
@@ -65,3 +72,4 @@ in `D:\FlyFightSteam`, then `go NAME` with steps (`tap`, `see`, `pic`, `client:`
 - A `client:` step can't wait. Put anything with a wait in `task.spawn`, and poll for the result.
 - "End match now" during a countdown ends the next round the moment it starts. Use it in the vote only.
 - Roblox says no to paid trading there, so bounties need `BountyOk` set on the player by a `server:` step. New pictures and Roblox's own animations don't show. It is a rehearsal: Studio is still the check.
+- It misses what only Roblox does: on 2026-12-16 the gloat's avatar was there, and in Studio it was gone (a giant avatar's copy must be `ScaleTo(1)` before any move plays, and its box read from the original).

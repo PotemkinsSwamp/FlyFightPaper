@@ -582,9 +582,11 @@ function FoldCam.start(getPlane)
 			end
 			-- Getting back at them: a bounty or a challenge, from here (PilotCard).
 			local who = { id = shot.folder.Name, name = shot.who[1], level = shot.who[2], prestige = shot.who[3] }
-			for _, each in { { "Bounty", "yellow", 0, PilotCard.canBounty, PilotCard.bounty, "BountySet" }, { "Challenge", "green", BOX_W - 168, PilotCard.canChallenge, PilotCard.challenge, "ChallengeOk" } } do
+			local w, h, words = 168, 44, 34
+			if PaperUI.isPhone() then w, h, words = 262, 69, 52 end -- (they came out 15 points high; they grow outwards)
+			for _, each in { { "Bounty", "yellow", 168 - w, PilotCard.canBounty, PilotCard.bounty, "BountySet" }, { "Challenge", "green", BOX_W - 168, PilotCard.canChallenge, PilotCard.challenge, "ChallengeOk" } } do
 				if mine and each[4](who.id) then
-					local button = PaperUI.button(box, each[1], Assets.mainmenu.strip[each[2]], each[1], each[3], AGAIN + 24, 168, 44, 0, function() each[5](who) end, 34)
+					local button = PaperUI.button(box, each[1], Assets.mainmenu.strip[each[2]], each[1], each[3], AGAIN + 46 - h / 2, w, h, 0, function() each[5](who) end, words)
 					table.insert(made, watched(button))
 					Players.LocalPlayer:GetAttributeChangedSignal(each[6]):Once(function() button.Visible = false end) -- (used: it goes)
 				end

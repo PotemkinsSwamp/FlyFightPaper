@@ -19,7 +19,7 @@ local Audio = require(script.Parent.Audio)
 local MatchNotices = {}
 local player = Players.LocalPlayer
 local GOLD, RED, GREEN = Color3.fromRGB(255, 222, 40), Color3.fromRGB(255, 70, 80), Color3.fromRGB(140, 235, 160)
-local TOP = 112 -- px at 1080p: just under the match strip
+local TOP, PHONE_TOP = 112, 130 -- px at 1080p: just under the match strip; a phone's has "Tap for standings" under it
 local HOLD = 3 -- seconds a bounty notice stays (Alan)
 local ANSWER = 15 -- seconds to answer a challenge (the server waits a little longer)
 -- Roblox's own moves for the gloat; they work on blocky hands.
@@ -28,18 +28,18 @@ local gui
 
 local function unit()
 	local view = workspace.CurrentCamera.ViewportSize
-	return math.min(view.Y / 1080, view.X / 1400)
+	return math.min(view.Y / 1080, view.X / 1400) * (PaperUI.isPhone() and 1.25 or 1) -- (a phone's smallest words were 11 points)
 end
 local function tween(thing, seconds, goal, style, way)
 	local t = TweenService:Create(thing, TweenInfo.new(seconds, style or Enum.EasingStyle.Quad, way or Enum.EasingDirection.Out), goal)
 	t:Play()
 	return t
 end
--- Something else has the screen: a menu, the fold cam, the winners' scene, the vote. Beside the report card there is room.
+-- Something else has the screen: a menu, the fold cam, the winners' scene, the vote, the "Next round" banner. Beside the report card there is room.
 local function busy()
 	local fold = player.PlayerGui:FindFirstChild("FoldCam")
 	return Root:GetAttribute("OverlayOpen") == true or Root:GetAttribute("Cutscene") == true or Root:GetAttribute("VoteOpen") == true
-		or Root:GetAttribute("WinnersMoment") == true and not Root:GetAttribute("CardUp")
+		or Root:GetAttribute("NextRoundUp") == true or Root:GetAttribute("WinnersMoment") == true and not Root:GetAttribute("CardUp")
 		or fold ~= nil and fold.Enabled
 end
 
@@ -69,7 +69,9 @@ local function slam(name, width, kind, tab, at)
 	board.paint(kind, tab)
 	local mine = workspace.Planes:FindFirstChild(tostring(player.UserId))
 	local desk = mine and mine:GetAttribute("State") == "DESK" -- a little right of the middle there: clear of the stats sheet
-	board.frame.Position = UDim2.new(at or desk and 0.54 or 0.5, 0, 0, (TOP + (tab and 40 or 0)) * u)
+	local phone = PaperUI.isPhone()
+	if at and phone then at -= 0.035 end -- (the bigger board lay on the report card's edge)
+	board.frame.Position = UDim2.new(at or desk and (phone and 0.62 or 0.54) or 0.5, 0, 0, ((phone and PHONE_TOP or TOP) + (tab and 40 or 0)) * u)
 	board.pop.Scale, board.frame.Visible = 1.6 * u, true
 	tween(board.pop, 0.13, { Scale = u }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 	function board.leave()
@@ -134,7 +136,7 @@ local function bounty(event)
 end
 
 -- Your bounty came back: nobody claimed it, or the pilot left. At the round's end it waits for the winners' scene, then
--- shows beside the report card (Alan 2026-12-16: an unclaimed bounty goes back to who set it; this is how they know).
+-- shows beside the report card, or as the next round starts if a help note had the screen (Alan 2026-12-16: an unclaimed bounty goes back to who set it; this is how they know).
 local function back(event)
 	local board = slam("BountyBack", 540, "bounty", nil, Root:GetAttribute("CardUp") and 0.48 or nil) -- (between the stats sheet and the card)
 	Audio.play("plate")
@@ -218,9 +220,14 @@ local function said(event)
 		for _, thing in copy:GetDescendants() do if thing:IsA("LuaSourceContainer") or thing.Name == "Collision" then thing:Destroy() end end
 		local world = Instance.new("WorldModel")
 		world.Parent = view
-		root.Anchored, copy.Parent = true, world
+		root.Anchored = true
+		copy:ScaleTo(1) -- (as EmoteShop: on a scaled-up avatar Roblox scales a move's hip travel twice, and it left the picture)
+		for _, joint in copy:GetDescendants() do
+			if joint:IsA("Motor6D") or joint:IsA("AnimationConstraint") then joint.Transform = CFrame.identity end
+		end
 		copy:PivotTo(CFrame.new())
-		local tall = copy:GetExtentsSize().Y
+		copy.Parent = world
+		local tall = desk:GetExtentsSize().Y / desk:GetScale() -- (the copy's own box is still the giant's just after ScaleTo)
 		local camera = Instance.new("Camera")
 		camera.FieldOfView, camera.Parent, view.CurrentCamera = 40, view, camera
 		camera.CFrame = CFrame.lookAt(root.Position + root.CFrame.LookVector * tall * 1.7 + Vector3.yAxis * tall * 0.15, root.Position + Vector3.yAxis * tall * 0.08)
@@ -264,7 +271,7 @@ local function voiceAsk(event)
 end
 
 local SHOW = {
-	bounty = { 8, bounty }, bountyBack = { 60, back }, challengeAsk = { ANSWER - 3, asked }, challengeOn = { 6, on },
+	bounty = { 8, bounty }, bountyBack = { 150, back }, challengeAsk = { ANSWER - 3, asked }, challengeOn = { 6, on },
 	challengeEnd = { 60, ended }, challengeSaid = { 30, said }, voiceAsk = { 60, voiceAsk }, -- (they wait for the winners' scene to end)
 }
 function MatchNotices.show(event)
