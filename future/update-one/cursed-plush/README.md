@@ -2,6 +2,10 @@
 
 Open [the sheet](measure.pdf) for the numbered layout, part sizes, motion limits, drawing conflicts and material comparison. The [first trial and revised body](../../../docs/playtests/2026-12-16-cursed-plush.md) are in the isolated FlightTest. Use Dev > Match > Awaken Plush to inspect the ten-second expression without scoring. Plush look back previews the separate chase response. The preview is local. The real trigger uses a server combo of two or more. The 16.83-stud length is a working scale based on Rex. Final coverage must be measured with the actual builds. The elevation drawing is supplementary and includes an impossible side view. Use its height information only.
 
+## Matching set
+
+[Three enchanted objects and their sound studies](sewing-box/README.md) are in review. They have no effect on FlightTest.
+
 ## Sources and checks
 
 The [original concept](../concepts/cursed-plush.png) supplies all three main projections. [Awakening](../concepts/cursed-plush-awakening.png), [the lick](../concepts/cursed-plush-lick.png) and [the peak of the heartbeat](../concepts/cursed-plush-heartbeat.png) are poses. The supporting elevation and fabric artwork were generated from the original. Map coordinates use the original sheet pixels. The hero camera is an approximation from the two tips, nose and tail. Do not use it to resize individual parts. Fin, tongue, lining and underside allowances are proposals. The pattern count checks reference marks. The assembled asset has a separate geometric check.
