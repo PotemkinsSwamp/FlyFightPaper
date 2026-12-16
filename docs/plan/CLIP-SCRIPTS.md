@@ -302,8 +302,10 @@ bridges, the sweet shop's corner, the long avenue.
 **Music, "Yeah":** the song's own last stretch, uncut: rough punk guitars at full speed from the first frame, 44
 beats, ending on its last hit at 14.3 s; the guitars ring out under the emblem.
 
-**Where it stands (2026-12-16):** Alan's pick. The rough tall version is approved
-("Yes, finish it"). Left: the kill as a round puff, weapon sounds, the real ending card, landscape. What differs from the beats below:
+**Where it stands (2026-12-16):** Alan's pick. The rough tall version was approved
+("Yes, finish it"); the finished tall and landscape versions are with him for his "final". What differs from the beats below:
+- **The puff is blue, orange and white**, the Race Car's own paper, not red and white (asked, not answered yet).
+- The ending's flames are the ones painted on the Hot Rod's wing, at the corners (tall) or the sides (landscape).
 - **The bus, taxi and van are twice their size** (his call: "size them up", after a check): at their own size a plane
   simply flies over them. Both planes weave through the same openings; the hunter has no room round the far side (lamps, trees).
 - **The corner is the egg-carton market with its striped awning**, not the sweet shop (his pick).
