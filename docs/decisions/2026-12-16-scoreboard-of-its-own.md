@@ -13,6 +13,8 @@
 Half the report card is empty or not needed in flight, which squeezes the names. With the mouse locked to the aim, the pilot cards could not be reached at all in flight.
 
 ## Still open
+How it looks: three pictures made for his pick, [one list](../../.planning/scoreboard/a.jpg), [list and the pilot's card](../../.planning/scoreboard/b.jpg)
+(Claude's suggestion, and an outside reviewer's), [two columns](../../.planning/scoreboard/c.jpg).
 What the plane does while the board is open: Claude's suggestion is that it flies straight on and can still be hit.
 
 ## Affects
