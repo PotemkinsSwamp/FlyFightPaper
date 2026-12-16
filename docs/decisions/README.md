@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-15 Players need ways to meet each other; Update 1 ends the flying break](2026-12-15-players-interact-and-the-break.md)
 - [2026-12-15 The phone aim guide hooks one plane and remembers it; a thumb tip until it is learned](2026-12-15-aim-guide-hooks-one-plane.md)
 - [2026-12-15 The experience page starts now, research first](2026-12-15-experience-page-starts-now.md)
 - [2026-12-15 A test account on Alan's own live account: everything unlocked or Paper, and the real profile back after](2026-12-15-live-test-account.md)

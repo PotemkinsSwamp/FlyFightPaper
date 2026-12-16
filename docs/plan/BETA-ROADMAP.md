@@ -83,6 +83,8 @@ planes overlapping and see the tip; look at the chest prize list on PC and phone
 18. The phone aim guide: stay on one plane when several overlap (Alan's idea), and a thumb tip that shows until it is
     learned: built 2026-12-15 on his go ([decision](../decisions/2026-12-15-aim-guide-hooks-one-plane.md)); left: a check in
     Play, then his phone.
+22. Players meeting each other (voice, last words, paper balls, notes): [plan](PLAYER-INTERACTION-PLAN.md) being talked through;
+    what goes in before the beta is his pick.
 19. The boxes around the abacus hall's beads (H11).
 20. Frame rate with 12 planes since the shine went in: not measured.
 21. Tiny chest chances with more digits ([why](CONTENT-RATING-ANSWERS.md#small-fixes-before-going-public)): written 2026-12-15; load it and
@@ -102,7 +104,8 @@ Prestige and the "My profile" page; the season pass (F1); weapon mastery (its ow
 Mythicals worth $15-20 (H9); more skins (H10);
 weekly live and surprise events; the fold card selling
 skins and trails (F6) and the winners' "check it out" link (F6b); moving the game to a group (E2, "at the end"); **our first Roblox event, the
-release / Update 1 event** (E4), when the beta numbers are in. **Moved before the
+release / Update 1 event** (E4), when the beta numbers are in. **the break spent in your hangar, no more
+flying** ([decision](../decisions/2026-12-15-players-interact-and-the-break.md)). **Moved before the
 beta (Alan 2026-12-07, [decision](../decisions/2026-12-07-before-the-beta-engagement.md)):** the combo chain with rising
 hit pitch, room liveliness, the starting Paper chest, come-back reminders, bots at the players' skill.
 **Update 2:** weather events and the second map ([backlog](RELEASE-BACKLOG.md) J4); the second map's Tripo
