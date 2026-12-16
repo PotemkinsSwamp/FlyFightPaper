@@ -26,6 +26,7 @@ Where each fact lives (read them, do not restate them):
    `D:\FlyFightPaper-footage` keeps only: clips he approved (one tall, one landscape, full quality), the tools in `shorts`,
    picked songs and their credits, his reference videos, the few `takes` files the tools read. Raw recordings, cut pieces,
    drafts, phone copies, no-title copies and refused clips go. While a clip is being made, a retake replaces the old take.
+   This round (his word, 2026-12-16): leftovers wait in the folder's `_DELETE` until the last clip is done, then are erased.
    Before erasing, check the list against what he approved in STATE and the clip scripts, and that every kept clip plays.
 
 **Agree a time limit before starting (his line is about an hour a clip) and send what exists when it is reached.** The

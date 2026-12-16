@@ -1,4 +1,7 @@
-# Clip scripts (Outnumbered is finished, 2026-12-16; the other three scripts wait for Alan's edits)
+# Clip scripts (Outnumbered is finished, 2026-12-16; one more to make: Alan picks it from the other three)
+
+**Alan, 2026-12-16:** "I think we're only going to do one more, because it took all day to do one clip"; the next one should be
+quicker and "in one shot".
 
 Alan, 2026-12-15 ([decision](../decisions/2026-12-15-clips-scripts-first-fresh-endings.md)): a 45-second clip with
 a concept worth 45 seconds, the short clips re-scripted and refilmed, nothing below the Team fight edit, a fresh
