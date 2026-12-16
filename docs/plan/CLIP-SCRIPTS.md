@@ -59,7 +59,7 @@ system. Scott Buckley claims a video that leaves out his credit.
   **Refused by Alan the same day:** the joins read as jump cuts ("it's supposed to be one long, continuous 47-second clip"),
   the weapons are too loud over the song, and the firing from 35 s looks random. He said yes to one take.
 - **Refilmed 2026-12-16 as one unbroken flight, one camera, no joins**. Alan on the rough version: "Yes, polish it"; on the polished tall one: "overall, pretty good", with the
-  [sound changes](../decisions/2026-12-16-clip-folds-sound-like-paper.md) made the same night (waiting for his verdict).
+  [sound changes](../decisions/2026-12-16-clip-folds-sound-like-paper.md) made the same night. **The tall version is final** ("Yes, it's final", 2026-12-16): `clips/outnumbered-final-tall.mp4` in the footage folder.
   Landscape is filmed but not ready: from 13 to 18 s the Dragon is cut off or out of the picture, and it stutters just
   before kill 1; the aim is corrected in the plan, stretches 2 and 3 need filming again. The route:
   street, chalk cloud, kill 1 (pencil), kill 2 at the corner, the train, round the planet, along the chalkboard, right then
