@@ -12,4 +12,8 @@ Alan found the earlier finish flat. Compared all three mesh exports to the earli
 
 After Alan spotted jagged join lines, replaced the texture strokes with recessed geometry. The new mesh has 6,808 triangles across 78 closed solids. Inspected the UV ranges, groove and lip assignments, outline (95.6% overlap), fit dimensions and crank gap. The animation source and fit bounds are unchanged.
 
+## Wind first, bite second
+
+Ran the revised Motion.luau through a controlled clock in Studio at 60 samples per second. The key completed three turns and stopped at 2.25 seconds. The jaw stayed still until 2.50 seconds, then completed 25 bites. Both returned to rest at ten seconds. Checked a follow-up and a cancellation on destruction. The close-up replay uses the sampled joint rotations and actual game meshes against a plain background.
+
 Use Dev > Match > Preview Rex combo for solo inspection. The last timed sample saw 154 frames over 10.25 seconds in Studio. Do a foreground performance check, a real multiplayer combo, phone testing and the full body and wing coverage pass before release. Keep the standard collision shape for this local cosmetic review.

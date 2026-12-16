@@ -6,7 +6,7 @@
 
 The length remains 16.83 studs on the starter and the span is 14.79. The cap and snout taper more toward the tip. The angular returns on the shell now roll into the sides. The front clip folds around the wing edge with a raised inner tab. The aft clip moves forward to show the brass pivot. Two feet sit on the wing under its upright face. IDs 33 to 36 add the screw heads, front returns, raised tabs and feet. Those pieces replace the flat screw artwork on the sheet. The three diagonal swipes per wing narrow and break at the edges.
 
-The plan's 110-unit corridor is empty for the turning key. The bearing in the hull stays still. The two loops turn together. Lower teeth travel with the bottom rail. Real combos use the match's score event. A solo preview sets only the local model's timestamp. Three revolutions over ten seconds, six bursts of three bites, another combo extends the run. Swapping or losing the plane clears the moving pieces.
+The plan's 110-unit corridor is empty for the turning key. The bearing in the hull stays still. The two loops turn together. Lower teeth travel with the bottom rail. Real combos use the match's score event. A solo preview sets only the local model's timestamp. The key makes three accelerating turns and seats against its stop at 2.25 seconds. After a quarter-second pause, the lower jaw gives five bursts of five bites. It opens 18 degrees and closes through 24 degrees in 40 ms. A follow-up extends the ten-second run without rewinding the key during a bite. Swapping or losing the plane clears the moving pieces.
 
 ## Panel joins
 

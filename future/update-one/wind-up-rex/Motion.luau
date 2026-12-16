@@ -55,16 +55,27 @@ function Rex.attach(model,parts,placed)
     end
 end
 
--- Round the finish to a symmetric pose. Preserve phase if another combo
--- arrives while the key is coasting into that pose.
-local function rotation(s,now)
-    local turns=s.base+.30*math.max(0,now-s.epoch)
-    local left=s.untilTime-now
-    if left<1 then
-        local finish=math.round(2*(s.base+.3*(s.untilTime-s.epoch)))/2
-        turns+=(finish-turns)*ease(1-left)
-    end
-    return turns
+-- Take up the spring in three increasingly quick turns. Let the catch
+-- settle against the stop, then leave a quarter second of stillness.
+local WIND, RELEASE = 2.25, 2.50
+local function wind(t)
+    if t<.85 then return ease(t/.85) end
+    if t<1.56 then return 1+ease((t-.85)/.71) end
+    if t<2.16 then return 2+1.027*ease((t-1.56)/.60) end
+    return 3+.027*(1-ease((t-2.16)/.09))
+end
+
+-- Five bites in each 1.5 s burst. Pull down, hold under tension, snap
+-- through 24 degrees in 40 ms, dwell at contact, then release the spring.
+local function snap(t)
+    local beat=t%1.5
+    if beat>=1.25 then return 0 end
+    local x=beat%.25
+    if x<.077 then return 18*ease(x/.077) end
+    if x<.111 then return 18 end
+    if x<.151 then return 18-24*ease((x-.111)/.04) end
+    if x<.211 then return -6 end
+    return -6+6*ease((x-.211)/.039)
 end
 
 local function stop(s)
@@ -93,32 +104,22 @@ function Rex.step()
         if signal>s.seen then
             s.seen=signal
             if now-signal<10 then
-                if not s.started or signal>=s.untilTime then
-                    s.started=signal
-                    s.base=0
-                else
-                    s.base=rotation(s,signal)
-                end
-                s.epoch=signal
+                -- A follow-up extends the current run without winding over a bite.
+                if not s.started or signal>=s.untilTime then s.started=signal end
                 s.untilTime=signal+10
             end
         end
         if not s.started then continue end
         if now>=s.untilTime then stop(s) continue end
         local t=math.max(0,now-s.started)
-        local turns=rotation(s,now)
-        local left=s.untilTime-now
-        s.key.weld.C0=s.key.pivot*CFrame.Angles(0,turns*math.pi*2,0)*s.key.offset
-        -- 0.4 s take-up, then three quick bites every 1.6 s. The last burst
-        -- ends at rest. Only the lower rail and its four pairs of teeth move.
-        local beat=(t-.4)%1.6
-        local bite=0
-        if t>=.4 and beat<1.05 then
-            local x=(beat%.35)/.35
-            -- Hold both extremes long enough to read between slower frames.
-            bite=10*ease(x/.24)-16*ease((x-.41)/.18)+6*ease((x-.87)/.13)
+        if t<WIND then
+            s.jaw.weld.C0=s.jaw.rest
+            s.key.weld.C0=s.key.pivot*CFrame.Angles(0,wind(t)*math.pi*2,0)*s.key.offset
+        else
+            s.key.weld.C0=s.key.rest
+            local bite=if t<RELEASE then 0 else snap(t-RELEASE)
+            s.jaw.weld.C0=s.jaw.pivot*CFrame.Angles(-math.rad(bite*ease((s.untilTime-now)/.08)),0,0)*s.jaw.offset
         end
-        s.jaw.weld.C0=s.jaw.pivot*CFrame.Angles(-math.rad(bite*ease(left/.2)),0,0)*s.jaw.offset
     end
 end
 return Rex
