@@ -236,7 +236,7 @@ function RushHour.step(s,now,frame)
     local opacity=smooth(total/3)
     pave(s,total,opacity)
     for i,c in s.cars do
-        local d=1.35+((i-1)*4.95+3.2-t*3.1)%14.85
+        local d=1.35+((i-1)*4.95+3.2-t*3.7)%14.85
         local u=d/total
         local alpha=smooth((d-1.35)/1.9)*smooth((16.2-d)/1.8)*smooth((.77-u)/.22)
         local f=at(s,u)
