@@ -14,6 +14,14 @@ My suggested split (Alan's to change):
   puts that money into ads).
 - Roblox Plus at $4.99 a month is separate, and only if the account isn't already covered.
 
+## Changed 2026-12-15
+- **Roblox ads first, about $100, and nothing else paid at the start.** "Yeah, probably like $100 of ads, and on Roblox."
+- **After 2 weeks, look at the numbers:** "if we don't have the numbers, then we'll look towards creators ... we'll ramp up
+  marketing." About $2,000 is the most he'd think of spending in all.
+- Claude's advice, not yet answered: creators fix too few players coming, not players who leave; if people come and don't
+  return, the game gets fixed first. No agency: no independent prices or reviews were found, and the "best agency" lists read
+  like adverts.
+
 ## Why
 The game's first weeks are open to 16+ players only, and Roblox's own ads reach them for cents a player, so a small
 budget goes a long way; a bigger push waits until all ages can join and the first numbers show what works.

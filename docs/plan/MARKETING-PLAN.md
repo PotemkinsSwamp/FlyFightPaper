@@ -1,6 +1,6 @@
 # Marketing plan: players for the beta
 
-**Status:** researched 2026-12-14; money picked (B, about $200: [decision](../decisions/2026-12-14-marketing-budget-small.md)); the other picks wait on Alan. Nothing posted, bought, built or sent. Every fact and its
+**Status:** researched 2026-12-14; money picked (about $100 of Roblox ads first, creators after 2 weeks if the numbers are short; changed 2026-12-15: [decision](../decisions/2026-12-14-marketing-budget-small.md)); the other picks wait on Alan. Nothing posted, bought, built or sent. Every fact and its
 source is on the [marketing research](../research/MARKETING-RESEARCH-2026-12-14.md) page; this page is what we do
 with it. Store page (title, pictures, video): its own [plan](STORE-PAGE-PLAN.md). What "going well" means: the
 [beta roadmap](BETA-ROADMAP.md).
