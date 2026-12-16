@@ -1,0 +1,41 @@
+# What Roblox gave us for free, and Steam doesn't
+
+Alan, 2026-12-16: "the thing that's bothering me is things that don't translate ... these are the kind of problems I was
+telling you about that we need to locate." This page says how each one stands in the Steam game today. What each could
+become, with costs and rules, is in the [Steam plan](STEAM-PLAN.md). Found by going through every Roblox service and
+call in the game's code (Update 1 included) on 2026-12-16.
+
+## Needs a design from Alan
+
+| On Roblox | In the Steam game today | What has to be decided |
+|---|---|---|
+| **You.** Your own avatar sits at your desk, throws the plane, reacts, stands on the winners' stand, is in your photo | Sixteen ready-made students, one picked by its photo. They breathe, fidget, draw, cheer and slump as on Roblox, but they are small plastic dolls jointed like Roblox bodies, and nothing on them can be changed | Who sits there, and how you dress them: [three ideas at the real desk](../../.planning/steam-who-sits-at-the-desk.jpg) |
+| **Other people.** Players fill the room, friends join, invites pay a chest, a friend gives +10% Paper | You and eleven bots, always. The friends tag, invites and the invite chest are hidden | Nothing until servers (not before launch, Alan). Then Steam friends do the same jobs |
+| **Talking.** Roblox's chat, and voice chat since 2026-12-16 | Neither | Ready-made phrases, voice, or only emotes |
+| **Things for Robux.** 14 emotes, looks, the pass's Premium row, doubling a match, saving a streak | "Not out yet" | What is sold for real money, and at what price |
+| **Noob Blade**, its ten guns and trail, the time capsule | Left out: they are made of Roblox's own old toys | Leave the gap, or a Steam skin in its place |
+| **Music and library sounds** | Our own stand-ins | Alan's ears on the sounds; real songs |
+| **Reasons to come back.** Phone notes, the group chest, badges | None of the three. Update 1's own awards work | Steam achievements; a reward for following the game |
+
+## Needs building, no design
+
+| On Roblox | In the Steam game today |
+|---|---|
+| Your name, and everyone's | Always "Pilot"; the bots have their names. The Steam name comes with Steam's own kit |
+| Saving on Roblox's servers | A file on this PC: no second PC, and it can be changed by hand. The day of the daily gift is the PC's date |
+| Names checked for bad words | Not checked: harmless alone, needed with other players |
+| Roblox's own menu: report, mute, block | Not there: needed with other players |
+| Who may not buy random chests, by age and country | Everyone counts as allowed: must be right before anything costs money |
+| Rooms for your level, moving between servers | One match on your own PC |
+| Roblox's numbers: who plays, for how long, what sells | Nothing is counted |
+| Players' languages | English only |
+| Controllers | Planned ([controller plan](STEAM-CONTROLLER.md)), not built |
+| Window size and a frame limit | Full screen on or off, three graphics levels |
+
+## Already put right
+Roblox's tricks in the maps: painted fog sheets, snow that changed in one step, dark lines round blocks, lamps and
+shadows painted on ([ruling](../decisions/2026-12-15-steam-maps-and-models-before-menus.md)).
+
+## Related
+- [Steam plan](STEAM-PLAN.md): the player at the desk is its section 5.
+- [Room liveliness](../decisions/2026-12-08-room-liveliness.md): what the seated kids do.

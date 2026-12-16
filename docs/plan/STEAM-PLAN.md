@@ -304,6 +304,9 @@ than before: it is one of the main things people can buy.
 A and B can mix: your student sits at the desk, and a small paper pilot rides the plane. All bots and players share one
 skeleton, so every emote fits everyone, which Roblox's odd bodies never allowed.
 
+Three ideas drawn at the real desk, waiting for Alan (2026-12-16): [picture](../../.planning/steam-who-sits-at-the-desk.jpg).
+Everything else Roblox gave us for free: [the list](STEAM-ROBLOX-GAPS.md).
+
 **Each platform fills the same seat its own way:** Roblox avatar on Roblox, your student on Steam, and in Fortnite the
 player's own Fortnite outfit.
 

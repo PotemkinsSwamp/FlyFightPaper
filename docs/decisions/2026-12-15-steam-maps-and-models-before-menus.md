@@ -37,3 +37,10 @@ still does damage over time. And: look for anything else that was only there bec
 Built the same night: the fog fills the lab from the floor up, with a rolling top; the pipes are clear inside. The chalk
 eraser's dust, the fire extinguisher's powder and the blizzard are made the same way, instead of heaps of flat puffs and one
 colour over the whole picture. The rules did not change: 8 seconds in the fog, name tags hidden inside a cloud.
+
+## The volcano stays; look for what doesn't translate (2026-12-16)
+Shown the volcano beside three more child-made drawings: "I think the volcano's fine. Leave it as is." What bothers him
+is what doesn't carry over from Roblox, the students first: "We'd either have to build our own characters and include some
+form of character customization, or we'd have to figure something, something new out." The list:
+[what Roblox gave us for free](../plan/STEAM-ROBLOX-GAPS.md).
+
