@@ -306,6 +306,9 @@ library when a plan is written with `WIDE=1` (the plan is saved as `name-wide`):
   plane covers his face.
 - The dry run (`scout`) measures the tall frame only: judge a landscape take on a filmed sheet.
 - Record the sound in a landscape take (camera upright), so left and right are right.
+- Find a song's drop and bar lines in its bass (under 120 Hz, quarter beats), not in its loudness: loudness put Smash It's drop one
+  beat late, and the kill landed beside it (Reversal, 2026-12-16). A drop needs quiet right before it; a climb straight into it
+  does not read as one (Alan heard it at once). Bright gun sounds (bands, tacks) are judged above 2 kHz: 6 dB under the song there.
 - A paper puff is real pieces in the game: some 440 scraps in the plane's own colours, moved on the take's clock and pushed
   aside by the plane that flies through (Street Race, 2026-12-16). Hide the folded plane once, not every frame: set again
   every frame, Roblox's drawing falls behind and another plane's body stays standing while its guns fly on.

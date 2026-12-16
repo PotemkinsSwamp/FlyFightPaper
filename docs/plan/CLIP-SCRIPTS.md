@@ -18,7 +18,7 @@ Outnumbered, 0.32 s in Street Race).
 |---|---|---|
 | Outnumbered | [Closing in](https://mikaelhellman.com/tracks/closing-in/), Mikael Hellman | Picked, measured (150 beats a minute), script timed to it |
 | Street Race | [Yeah](https://www.silvermansound.com/free-music/yeah), Shane Ivers | Picked, measured (185 beats a minute), script timed to it |
-| Reversal | [Smash It](https://www.silvermansound.com/free-music/smash-it), Shane Ivers | Alan's pick for its slow-down, climb and drop; measured (175 beats a minute), shortened in two matching places |
+| Reversal | [Smash It](https://www.silvermansound.com/free-music/smash-it), Shane Ivers | Alan's pick for its slow-down, climb and drop; measured (175 beats a minute), re-ordered as build-up, hush, drop |
 | The Long Shot | [Cheese Greater](https://www.silvermansound.com/free-music/cheese-greater) or [Action and Adventure](https://www.silvermansound.com/free-music/action-and-adventure), both Shane Ivers | **Open.** Its times below are still the old song's: provisional |
 
 All are CC BY 4.0 by their own pages: free, commercial use allowed, credit line needed wherever the clip is posted.
@@ -372,13 +372,16 @@ The puff's scraps are still falling in front of it for half a second. Hold while
 
 # 3. REVERSAL (15 seconds, replaces the old "Reversal")
 
-**Where it stands (2026-12-16):** the rough tall version (20 s) is with Alan. The beats below are the old script; the clip differs:
+**Where it stands (2026-12-16):** Alan on the first rough: "pretty good", but the gun sounds were "way too loud" and the music had
+"no like build up and then quiet and then beat drop". The second rough (21.5 s), same film, is with him. The beats below are the old script; the clip differs:
 - **No desk has a lamp or a globe** (the only globe is on a bookshelf), so the loop goes over the giant cup of pencils on a desk
   and the chase back goes round the next cup down the row.
-- **The song's shape leads:** loud for the chase under two desks (0 to 4.1 s); it drops away as the Ninja pulls up and goes over
-  backwards (to 9.6 s); it climbs, one kick a beat, as the Ninja hunts the Pirate along the desktops; tack, tack, tack on the last
-  beats; **the drop is the kill** (15.1 s), a puff of the Pirate's own brown, gold and cream paper that the Ninja flies through.
-- The ending: the kid's fist goes up as the Ninja passes, the picture becomes a photo (16.5 s), and it rips as the song falls quiet (17.8 s).
+- **The song's shape leads: build-up, hush, drop.** Quiet, then the kick comes in, for the chase under two desks (0 to 6.9 s); a
+  hush with no bass as the Ninja climbs up the wall; **the drop (8.2 s) as it comes over the top of the loop** and dives after the
+  Pirate; loud for the hunt along the desktops; tack, tack, and the kill (16.5 s), a puff of the Pirate's own brown, gold and cream
+  paper that the Ninja flies through.
+- The ending: the kid's fist goes up as the Ninja passes, the picture becomes a photo (17.8 s), and it rips as the song falls away (19.2 s).
+- The song is joined in four places, each skipping a multiple of 16 beats. The guns sit 28 to 42 dB under it.
 - Files: `reversal_desk.py`, `desk_kit.luau` and `reversal_edit.py` in the footage folder.
 
 **In one sentence:** chased under a giant kid's desk, a Ninja loops over the desk lamp and comes down on the
