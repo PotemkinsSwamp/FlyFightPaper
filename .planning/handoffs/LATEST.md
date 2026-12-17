@@ -17,7 +17,7 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [Current beta handoff](handoff-2026-12-17-0148-beta-lane-repair-and-refuel-half-built.md)
 
-★ START HERE (beta): goal: the beta is ready to open to strangers. Next: make the repair and refuel animations work (`DeskCare.luau`, written, not working, not hooked in; his yes to the beats is in) and show him a video. All his other asks are in First Fold, 1,029 tests pass, not saved. The frame rate comes at the very end. Holds: uploads, place saves, publish, the live testers' list, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
+★ START HERE (beta): goal: the beta is ready to open to strangers. **First, small, asked after the handoff was written: the backpack's Later closes the whole backpack** ([roadmap 1b, item 24](../../docs/plan/BETA-ROADMAP.md)). Next: make the repair and refuel animations work (`DeskCare.luau`, written, not working, not hooked in; his yes to the beats is in) and show him a video. All his other asks are in First Fold, 1,029 tests pass, not saved. The frame rate comes at the very end. Holds: uploads, place saves, publish, the live testers' list, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
 
 Previous (beta): [backpack, aim guide, React menu](handoff-2026-12-17-0055-beta-lane-backpack-aim-guide-react-menu.md)
 

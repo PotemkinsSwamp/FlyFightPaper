@@ -90,6 +90,9 @@ Then: his phone and playtest notes, then the page pictures from the real game. N
     - Repair (3 s): the plane stays on the desk; a strip of tape slaps onto the left wing, one onto the right, one across the body, the plane dipping at each; a
       little shake at the end. The tape stays on until LAUNCH.
     - Refuel (2 s): crayon wind lines curl up under the wings; the plane floats up off the desk, wobbles, and settles as the lines fade. Nothing stays.
+24. **The backpack's Later closes the whole thing (Alan 2026-12-17: "the later needs to be for the whole thing ... I have to click later for all of them. It's
+    really annoying").** Not started; do it first, it is small: in `UnlockMoment.luau` the Later button takes one card away and shows the next; it should just
+    `close()`. Nothing is lost: everything counts as seen once the bag opens, and the arrows still go through the cards.
 - ~~The five page pictures~~: done (Alan 2026-12-17, "we already done those"): the approved ones are the ones.
 21. ~~Tiny chest chances with more digits~~ ([why](CONTENT-RATING-ANSWERS.md#small-fixes-before-going-public)): loaded 2026-12-15 and seen on the
     prize list on a PC (0.0016667% takes 91 of its 151 pixels).
