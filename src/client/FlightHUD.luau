@@ -428,10 +428,17 @@ function HUD.start(getPlane, action)
 	local matchInfo = Instance.new("ScreenGui")
 	matchInfo.Name, matchInfo.ResetOnSpawn, matchInfo.IgnoreGuiInset, matchInfo.Parent = "MatchInfo", false, true, gui.Parent
 	top.Parent, feed.Parent = matchInfo, matchInfo
+	-- Whether the kill feed shows is decided here and nowhere else (two scripts setting it made it flash on phones, Alan
+	-- 2026-12-17): away in a lesson, under the scoreboard, and while something lies on its corner (FeedAway: Reactions).
+	local function showFeed()
+		feed.Visible = not (Root:GetAttribute("TutorialOpen") or Root:GetAttribute("StandingsOpen") or Root:GetAttribute("FeedAway"))
+	end
+	for _, name in { "TutorialOpen", "StandingsOpen", "FeedAway" } do Root:GetAttributeChangedSignal(name):Connect(showFeed) end
+	showFeed()
 	-- The scoreboard (Scoreboard, layer 8) is up: the match strip lies on top of it, the kill feed and the rest step away.
 	Root:GetAttributeChangedSignal("StandingsOpen"):Connect(function()
 		local open = Root:GetAttribute("StandingsOpen") == true
-		matchInfo.DisplayOrder, feed.Visible = open and 9 or 0, not open
+		matchInfo.DisplayOrder = open and 9 or 0
 		if standingsSince and not open then require(script.Parent.Report).view("standings", os.clock() - standingsSince) end
 		standingsSince = open and (standingsSince or os.clock()) or nil
 	end)
@@ -834,7 +841,6 @@ function HUD.start(getPlane, action)
 		-- During a lesson the news note and the kill feed stay hidden: the lesson's own note is the only text (Alan).
 		local lesson = Root:GetAttribute("TutorialOpen") == true
 		status.Visible = message ~= "" and (state ~= "FLYING" or os.clock() - noteAt < 4) and not lesson
-		feed.Visible = not lesson
 		if capture.Visible then
 			local target, zone = Gameplay.rounds.control_target, Zone.state
 			for side, team in { "team:1", "team:2" } do

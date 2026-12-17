@@ -143,6 +143,12 @@ local function pick(n)
 	if tray and kind and gui.Enabled then task.spawn(send, kind) end
 end
 
+-- The six coming up by themselves; Settings > Screen > React menu turns that off (Alan 2026-12-17). The fold cam's React
+-- button still opens them, and reactions still arrive.
+local function popUp(id, name)
+	if Root:GetAttribute("ReactMenu") ~= false then Reactions.offer(id, name) end
+end
+
 function Reactions.offer(id, name)
 	if not Reactions.can(id) then return end
 	Reactions.close()
@@ -212,7 +218,7 @@ local function arrive(event)
 	tagPop.Scale, tagPop.Parent = 0.2, tag
 	tween(tagPop, 0.18, { Scale = 1 })
 	if event.answer then -- (yours for them is still unused: send it back)
-		if not tray then Reactions.offer(event.from, event.name)
+		if not tray then popUp(event.from, event.name)
 		elseif tray.id == event.from and tray.air then tray.ends = os.clock() + AIR end
 	end
 	task.wait(HOLD)
@@ -270,7 +276,7 @@ function Reactions.start()
 				elseif tostring(event.killerId) == me then
 					local id = tostring(event.victimId)
 					tickets[id] = true
-					task.delay(0.6, function() if not blocked() then Reactions.offer(id, event.victim) end end) -- (the fold's own pictures first)
+					task.delay(0.6, function() if not blocked() then popUp(id, event.victim) end end) -- (the fold's own pictures first)
 				end
 			end
 		end
@@ -287,9 +293,8 @@ function Reactions.start()
 	end)
 	RunService.Heartbeat:Connect(function()
 		gui.Enabled = Root:GetAttribute("OverlayOpen") ~= true and Root:GetAttribute("Cutscene") ~= true
-		local info = player.PlayerGui:FindFirstChild("MatchInfo")
-		local feed = info and info:FindFirstChild("KillFeed")
-		if feed then feed.Visible = not (corner or tray and tray.air and PaperUI.isPhone()) end
+		-- A phone's kill feed lives in the corner the six come up in: it goes while they're there (FlightHUD showFeed).
+		Root:SetAttribute("FeedAway", (corner or tray ~= nil and PaperUI.isPhone() and not atDesk(state())) or nil)
 		if not tray then return end
 		local now = state()
 		if not now then return end -- (your new plane is on its way to the desk: the six wait for it)

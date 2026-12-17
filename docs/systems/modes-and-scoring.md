@@ -140,12 +140,13 @@ A fold gives each of the two one crayon drawing to send the other (Alan 2026-12-
 shocked, smug or respect. The sheet folds into a paper airplane and flies off; on the other screen it flies in, opens at the side with the sender's name on a tag,
 stays 3 s, folds up and leaves.
 - **You folded someone:** the six show at the right for 6 s (keys 1 to 6, or a tap). It opens when they are back at their hangar.
+- **Settings > Screen > React menu** (Alan 2026-12-17, on by default): off, the six never come up by themselves; the fold cam's button still opens them and reactions still arrive.
 - **You were folded:** the fold cam's **React** button opens the six; you may still pick at the desk, until LAUNCH. The one who folded you sees it in flight, at the left.
 - One each a fold, until the round ends. When one arrives and yours for them is unused, the six come up again.
 - A pilot you muted (or Mute all) can't send you one, and isn't told. Bots send one after 1 fold in 4 and answer half of yours, 2 to 5 s later.
 - All numbers are Claude's. The pictures are ours and nothing is typed or drawn, so Roblox's chat and drawing rules are not touched.
 - Phones and tablets (checked 2026-12-16 in Studio's device view: iPhone 7, iPhone 16 Pro Max, Galaxy A06, iPad 9): in flight the six sit in the top right corner, where
-  the kill messages wait for those 6 s; at the desk between the stats sheet and the buttons, where a match tip waits. Every drawing to tap is 46 points or more.
+  the kill feed goes away while they are up (one script decides that, `FlightHUD` `showFeed`, since 2026-12-17; two made it flash); at the desk between the stats sheet and the buttons, where a match tip waits. Every drawing to tap is 46 points or more.
 - Open: a gamepad can't pick one in flight. Not yet seen between two real players.
 - Counted: sent (which, to a bot or a player) and how often the six are shown.
 

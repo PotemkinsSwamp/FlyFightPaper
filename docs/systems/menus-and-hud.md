@@ -144,7 +144,7 @@ a match the live game; opened from the pause menu over the Hangar, the Hangar). 
 settings on the cream page. Controls: a touch screen gets Steering speed, Move buttons (the green strip), Launch throw,
 Auto-fire, Speed match; a PC gets Mouse sensitivity, Launch throw and its keys written on the page (Boost, Brake, Got
 it, Reset; the old sticky-note pop-up is gone). Sound: two pencil sliders. Screen: Graphics quality, Reduced shake,
-Match tips. Crosshair: six stickers on a dark backing sheet (the white one showed poorly on cream), the chosen one
+Match tips, React menu. Crosshair: six stickers on a dark backing sheet (the white one showed poorly on cream), the chosen one
 bigger with the red tick, and the crosshair drawn as the HUD draws it on a dark card. On/off settings are the
 planner's tick boxes; a chosen option is yellow with the red tick (not colour alone). One layout for PC, tablet and
 phone (the old touch-tablet overflow is gone): labels 18 points on an iPhone 17 Pro, 16 on a Galaxy A06; the

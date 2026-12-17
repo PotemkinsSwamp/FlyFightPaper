@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-17 The phone aim guide takes no skill, "just like aimbot"; the React menu made the kill feed flash (fixed)](2026-12-17-phone-aim-guide-no-skill-and-react-menu.md)
 - [2026-12-16 Most Wanted and bounty Paper miss the counting note; the scoreboard is too small and can't be clicked](2026-12-16-bounties-and-the-scoreboard.md)
 - [2026-12-16 The rival board, the outline colours and the bonus names: "it was good"](2026-12-16-rival-board-and-marks.md)
 - [2026-12-15 Phone aim guide works "really well" if you know about the thumb; loses your plane when 3 or 4 overlap](2026-12-15-aim-guide-groups-and-tip.md)

@@ -224,8 +224,8 @@ function Spec.run()
 		assert(p.settings.crosshairColor=="blue" and p.settings.crosshairSize=="Medium")
 		assert(Schema.validate(p,catalog))
 	end)
-	test("auto-fire, speed match, the aim guide and the launch throw are on for new profiles, optional for older saves and only true or false",function()
-		for _,key in ipairs({"autoFire","speedMatch","aimGuide","launchThrow"}) do
+	test("auto-fire, speed match, the aim guide, the launch throw and the react menu are on for new profiles, optional for older saves and only true or false",function()
+		for _,key in ipairs({"autoFire","speedMatch","aimGuide","launchThrow","reactMenu"}) do
 			local p=fresh(); assert(p.settings[key]==true and Schema.validate(p,catalog))
 			p.settings[key]=false; assert(Schema.validate(p,catalog))
 			p.settings[key]=nil; assert(Schema.validate(p,catalog))
