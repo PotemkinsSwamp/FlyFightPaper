@@ -30,7 +30,7 @@ call in the game's code (Update 1 included) on 2026-12-16.
 | Roblox's numbers: who plays, for how long, what sells | Nothing is counted |
 | Players' languages | English only |
 | Controllers | Planned ([controller plan](STEAM-CONTROLLER.md)), not built |
-| Window size and a frame limit | Full screen on or off, three graphics levels |
+| Roblox's frame limit (up to 240) | Done 2026-12-17: Settings, Screen: 30, 60 or as many as the screen shows. Beside it: full screen, three graphics levels; the window can be dragged to any size |
 
 ## Already put right
 Roblox's tricks in the maps: painted fog sheets, snow that changed in one step, dark lines round blocks, lamps and
