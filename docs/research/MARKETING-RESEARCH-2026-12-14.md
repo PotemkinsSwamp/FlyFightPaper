@@ -183,6 +183,8 @@ Found on public pages 2026-12-14 by a helper; three rows re-checked by me the sa
 LordBlox: all real and current). Follower counts come from stat sites or the creator's page; **audience age is a
 guess from the content** (no page shows it); marketplace stats are often the creator's own claim. Nobody was contacted.
 Prices are public asking prices only; everyone else quotes on request.
+**The TikTok rows were checked again on 2026-12-16 by real views: seven are dropped and a better list stands on
+[TikTok and Moments](TIKTOK-AND-MOMENTS-2026-12-16.md#creators-worth-asking).**
 
 **Plane, war and shooter fans** (closest to a dogfight game)
 

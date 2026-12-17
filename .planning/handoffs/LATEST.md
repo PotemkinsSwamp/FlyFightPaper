@@ -2,7 +2,7 @@
 
 [Current marketing handoff](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
 
-★ START HERE (marketing): Outnumbered, Street Race and Reversal are final, tall and landscape. The landscape versions go on the game page unchanged, own songs (Alan, 2026-12-16): his upload, only once the game is public, Street Race first and alone (his pick); no fourth clip for now. Alan hears no words in Street Race's song. Holds: uploads, posting, money, other downloads, main-place saves.
+★ START HERE (marketing): Outnumbered, Street Race and Reversal are final, tall and landscape (after the handoff above was written; [STATE](../../state/STATE.md) has the files). The leftovers are erased, on Alan's yes (2026-12-16). Next: two store-page videos with Roblox's own music, from `clips/clean-film`, his go first; The Long Shot only if he wants a fourth. Holds: main-place saves, uploads, posting, money, other downloads.
 
 ★ START HERE (Steam): [fourteen more pieces for the block characters are picked and to be built](handoff-2026-12-16-2149-steam-lane-fourteen-more-pieces.md). Next: shorts and shoes by numbers, the five short hairstyles and the sunglasses with Astra; the game waits on Unity's licence and Windows' block (Alan). Holds: Windows' protections, money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sound files, a window on his screen.
 Previous (Steam): [the block characters get their loose pieces](handoff-2026-12-16-2143-steam-lane-characters-pieces.md)

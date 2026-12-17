@@ -34,7 +34,8 @@ clock now** if the account doesn't have it (Roblox gave free Plus to many existi
 3. **Roblox Ads (paid, cheap).** About 1 to 2 cents a play by Roblox's own numbers, $10 minimum. Its "Roblox Kids and Select"
    choice (called "Engagement" until lately) aims at the highly engaged 16+ players the all-ages unlock counts. Far cheaper per player than TikTok or
    Instagram ads (TikTok wants $50 a day).
-4. **Small creators (free asks, then small paid tests).** A [starter list of 30](../research/MARKETING-RESEARCH-2026-12-14.md#starter-list-of-creators)
+4. **Small creators (free asks, then small paid tests).** For TikTok, the [seven worth asking](../research/TIKTOK-AND-MOMENTS-2026-12-16.md#creators-worth-asking),
+   picked by recent views and mostly kept for when all ages can join. For YouTube and Twitch, a [starter list of 30](../research/MARKETING-RESEARCH-2026-12-14.md#starter-list-of-creators)
    is ready: plane and war-game channels, new-game reviewers, adult streamers. Small ones ask about $25 to $150 a
    video. Later, a pay-per-view campaign: we set about $1 per 1,000 views, many creators clip the game, we approve
    each clip and pay only for real views.
@@ -45,6 +46,10 @@ clock now** if the account doesn't have it (Roblox gave free Plus to many existi
 players each brought, whether they came back and what they spent. That is how we drop what doesn't work.
 
 ## The clips
+**Found 2026-12-16, not yet decided by Alan:** the clips that send players say what the game is in the first second and
+show its name ([what wins](../research/TIKTOK-AND-MOMENTS-2026-12-16.md#tiktok-what-the-winners-look-like)); ours so far are music edits.
+Suggested: one "In this Roblox game you..." rough, about 20 to 30 s, from film we already have.
+
 What to film, the series we post, how each clip is cut and how editing works: the
 [creative plan](MARKETING-CREATIVE-PLAN.md). In short: Alan records normal matches and a few free-camera shots (no new
 game tools), I cut the clips, he keeps or drops the week's batch, and a scheduler that TikTok, Instagram and YouTube
