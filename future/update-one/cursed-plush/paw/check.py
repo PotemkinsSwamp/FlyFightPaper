@@ -45,6 +45,7 @@ assert np.ptp(hands[-1][:,0])>1.16*np.ptp(hands[0][:,0])
 tips=hands[-1][:,1]>.35
 assert (hands[0]-hands[-1])[tips,2].mean()<-.06
 samples=0
+sweep=[cuff]
 for a in np.linspace(0,1,81):
     hand=hands[round(smooth((a-.08)/.8)*(len(POSES)-1))]
     for sway,roll in [(0,0),(.24,.36),(-.24,.36),(.24,-.36),(-.24,-.36)]:
@@ -52,5 +53,17 @@ for a in np.linspace(0,1,81):
         p=hand@R.T+[0,-.704-.009*a,-.064-.105*a]
         assert p[:,1].max()<-.06,(a,sway,roll)
         assert meets(p,f,cuff,k)>0,(a,sway,roll)
+        sweep.extend([p,light@R.T+[0,-.704-.009*a,-.064-.105*a]])
         samples+=1
 print(samples,'poses connected. Triangles',len(f)+len(t)+len(k))
+
+# Project all sampled hand poses onto the line between neighboring mounts.
+# Using their combined extent also covers two paws firing independently.
+size=D['scales']['heavy']/D['starterOpenWidth']
+right=np.array(D['anchors'])[1::2]
+axis=right[1]-right[0]
+axis[1]=0
+distance=np.linalg.norm(axis)
+width=np.ptp(np.vstack(sweep)@(axis/distance))*size
+print('Heavy pair clearance in the reference frame',round(distance-width,3))
+assert width<distance

@@ -42,6 +42,12 @@ Mean absolute width error on the captured resting outline was 1.9%, maximum 5.2%
 
 The plain R15 hand measured one stud wide. In ThreeMaps FlightTest, open widths were 0.90, 1.00 and 1.10 studs on a starter build. Resting widths were 0.765, 0.851 and 0.936. The earlier percentages are superseded. The four-slot preview confirmed individual motion, correct return, no contact or query and massless parts. The equipped starter showed two light paws. See [size references](../../future/update-one/cursed-plush/README.md#paw-trial).
 
+## Double size
+
+The new [FlightTest fit](../../future/update-one/cursed-plush/README.md#paw-trial) doubles all three sizes. The outer mounts moved from 5.24 out and 11.95 back to 5.82 out and 12.54 back on the source wing. This reduces overlap from straight ahead. The original inner mounts stay in place. The largest cuff still sits on the wing. The 405-pose sweep checks neighboring heavy paws against one another.
+
+Play measured 1.531, 1.701 and 1.871 studs curled and 1.80, 2.00 and 2.20 open on the starter. Checked separate firing, return, disabled collisions, palm lights and the visual origin within 0.001 studs of each open heart. The four-heavy preview was a visual fit test only. The equipped pilot kept the light pair and orbit view.
+
 ## Open
 
 Alan's art review. The offline comparison renders show the static lining. In play that lining fades in during the awakening. Confirm idle timing, a real scoring combo, other clients, screen coverage across builds and mobile performance. Finish the remaining Secret cosmetics separately.
