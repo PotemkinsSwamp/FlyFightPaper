@@ -4,8 +4,8 @@
 
 ★ START HERE (marketing): Outnumbered, Street Race and Reversal are final, tall and landscape. The landscape versions go on the game page unchanged, own songs (Alan, 2026-12-16): his upload, only once the game is public, Street Race first and alone (his pick); no fourth clip for now. Alan hears no words in Street Race's song. Holds: uploads, posting, money, other downloads, main-place saves.
 
-★ START HERE (Steam): [every map feature is tried, the newest Update 1 is in, next it becomes the ordinary game](handoff-2026-12-16-0319-steam-lane-maps-tried-update-one-ordinary-next.md). Next: the stored light, then Update 1 as the ordinary Steam build, old builds deleted. Holds: money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sound files, new features, a window on his screen.
-Previous (Steam): [the fog is real, whole rounds pass on all three maps](handoff-2026-12-16-0200-steam-lane-real-fog-in-hitches-next.md)
+★ START HERE (Steam): [the block characters' body is made, the game can't start on this PC](handoff-2026-12-16-2009-steam-lane-block-characters-body-made.md). Next: Unity's licence and Windows' block (Alan), then the body at the desk in the real game. Holds: Windows' protections, money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sound files, a window on his screen.
+Previous (Steam): [every map feature is tried, the newest Update 1 is in](handoff-2026-12-16-0319-steam-lane-maps-tried-update-one-ordinary-next.md)
 
 Previous (marketing): [Street Race is final, Reversal's rough is sent](handoff-2026-12-16-0440-marketing-lane-reversal-rough-sent.md)
 

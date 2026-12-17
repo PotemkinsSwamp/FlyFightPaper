@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-16 Steam's characters: one block body, dressed by the player](2026-12-16-steam-block-characters.md)
 - [2026-12-16 The scoreboard gets its own design, and opening it frees the mouse](2026-12-16-scoreboard-of-its-own.md)
 - [2026-12-16 The game page's videos are our finished clips, landscape, with their own songs](2026-12-16-page-videos-are-our-clips.md)
 - [2026-12-16 Clips: a fold sounds like paper, not an explosion](2026-12-16-clip-folds-sound-like-paper.md)
