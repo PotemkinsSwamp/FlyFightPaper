@@ -120,6 +120,18 @@ Today 3 kids perform for 27 s and 9 watch. **Alan (2026-12-16): yes.** The 9 get
 pictures pop up at the side) and **paper** (throws paper balls at the winners). *Suggested:* winners can throw back, bots join in, the pictures are drawn
 in crayon. (Only paper thrown by the seated kids: no fighting between avatars.)
 
+**How it would play (Claude's proposal 2026-12-16, waiting for Alan's OK; every number here is Claude's).** The time there is: about 12 s, from the first spotlight until
+the camera leaves; less when 1st's emote ends the shot itself or covers the screen.
+1. The first spotlight comes on: the nine who watch get a **Clap** button, and a slip that says "Tap a winner to throw paper!". They sit at the bottom between the name plates.
+2. **Clap:** one press, one clap; keep pressing and it keeps going. Everyone hears it. A crayon pair of clapping hands with your name pops up at the left side and floats off.
+3. **Paper:** tap a winner and a crumpled ball flies from the bottom of the picture at that kid, the same on every screen. It bounces off and stays on the desk.
+   A small paper ball with your name pops up at the side. One ball a second. It never stops or bends a winner's emote.
+4. **The winners** get one button, **Throw back**: the ball goes to whoever hit them last, and on that player's screen it smacks the glass and slides down.
+5. The camera leaves: buttons and balls go. While an emote covers the screen they wait.
+- **Bots:** about half clap in short bursts, about a third throw one or two balls; a bot winner throws back about half the time.
+- **Ours already:** the paper ball (Sneaky Toss), the clap sound, the strips. **New:** one crayon picture of clapping hands (Codex), shown to him before one upload.
+- Counted: claps, balls, throw-backs, and by how many players.
+
 ### 5. Pass a note (Alan's version)
 1. After a fold, either of the two may write one note to the other: type it, or pick a crayon doodle.
 2. Writing goes on after the fold cam if it was started in it; LAUNCH closes it.
