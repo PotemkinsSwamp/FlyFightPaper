@@ -89,7 +89,7 @@ whether videos get the same check is not written anywhere we found.
    ([Roblox staff](https://devforum.roblox.com/t/video-previews-for-your-games-page/4068103?page=7), January 2026).
 2. **One at a time, Outnumbered first** (no voices in the song, and its maker checked it against YouTube's copyright system).
    Three at once spends the month's three tries before the first answer.
-3. Street Race last: the page for its song, "Yeah", lists vocals. Words are against the rules, so Alan listens first.
+3. Street Race last: the page for its song, "Yeah", lists vocals, though Alan hears no words in our part (2026-12-16).
 4. Staff said in December 2025 that a game's page shows one video at a time; see on the day if that still holds.
 5. The songs are free only with credit (CC BY 4.0). Last line of the description, if it fits that day:
    `Video music: "Closing in" by Mikael Hellman, "Yeah" and "Smash It" by Shane Ivers (CC BY 4.0).`
