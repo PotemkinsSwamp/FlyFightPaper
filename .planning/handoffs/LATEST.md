@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [the approved trail and local sound trial](handoff-2026-12-17-update-one-lane-plush-sound.md).
+START HERE for [the Cursed Plush voice](handoff-2026-12-17-update-one-lane-plush-voice.md).
+
+Previous [trail approval and sound trial](handoff-2026-12-17-update-one-lane-plush-sound.md).
 
 Previous [Plush heartbeat](handoff-2026-12-17-update-one-lane-awakening.md).
 

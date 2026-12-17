@@ -854,5 +854,67 @@
       270,
       1830
     ]
+  },
+  "audio": {
+    "CursedPlush/pellet.wav": {
+      "id": "84669848592358",
+      "sha256": "3fe2df71d04dfa27263bce649bd528087e234cb8853e77aafeef1add5ebedfb2",
+      "version": "1"
+    },
+    "CursedPlush/popper.wav": {
+      "id": "134449042902852",
+      "sha256": "3b1906aa091a2d6c2c6232558c6cf731fb81d0883d2b733e84b3dd007c6b6ab0",
+      "version": "1"
+    },
+    "CursedPlush/staple.wav": {
+      "id": "112104707123304",
+      "sha256": "940c8b9f5135af03441e253cc067964fb1a84762378d070636b60493a052e99a",
+      "version": "1"
+    },
+    "CursedPlush/thumbtack.wav": {
+      "id": "114525342915822",
+      "sha256": "e0d1d6d7d3c036af9368d0c2788679f9af9186cf47558203ce16c02d94203bac",
+      "version": "1"
+    },
+    "CursedPlush/spitball.wav": {
+      "id": "85382363412033",
+      "sha256": "8c98816744951e0105b30584a6187387ec5a77c34a179a67e299267a64e68f4a",
+      "version": "1"
+    },
+    "CursedPlush/rubber.wav": {
+      "id": "107121462989645",
+      "sha256": "38aa1891a549bc85015834a79fd83498100ada4438886ffc0cfe54d2b73c1bdb",
+      "version": "1"
+    },
+    "CursedPlush/paperclip.wav": {
+      "id": "122099805138273",
+      "sha256": "f7d21f65300b93cdf14d9120d47f446fe516e15fcc651334893f3c461125c270",
+      "version": "1"
+    },
+    "CursedPlush/crayon.wav": {
+      "id": "123527484511456",
+      "sha256": "ebe709636249a011fce182b307214f85dcce29460949626a271674d056b65f9a",
+      "version": "1"
+    },
+    "CursedPlush/eraser.wav": {
+      "id": "81460925722536",
+      "sha256": "d73c29d2cb02e5c2a613acee04497b71c1ea7f24b0c0ff0c1b9487e041217124",
+      "version": "1"
+    },
+    "CursedPlush/pencil.wav": {
+      "id": "127705408689030",
+      "sha256": "2858aada2d2d1d91f3163ad0362ef759180066156f19cd8f099ef4f41f6b9366",
+      "version": "1"
+    },
+    "CursedPlush/flight.wav": {
+      "id": "82471455887527",
+      "sha256": "d606e5d327b8747a4386b655c3b7fcbc99717d284b9ef39cc5e94c6fd55b4caf",
+      "version": "1"
+    },
+    "CursedPlush/wake.wav": {
+      "id": "112106131933308",
+      "sha256": "f8e6c710f13631d97264f42602d3f44deda7cbbd75a3dedbaf62e5cf3d58dd00",
+      "version": "1"
+    }
   }
 }

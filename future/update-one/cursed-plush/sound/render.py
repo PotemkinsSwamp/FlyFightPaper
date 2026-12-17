@@ -1,129 +1,184 @@
-"""Original Plush weapon sounds. Render mono game samples and a spaced demo at firing cadence."""
+"""Edit recorded voices and game Foley into the Cursed Plush sound set. See README for credits."""
+from functools import lru_cache
 from pathlib import Path
 import json
+import subprocess
+
 import numpy as np
+from scipy import signal
 from scipy.io import wavfile
-from scipy.signal import butter,sosfilt
 
-out=Path(__file__).resolve().parent
-rate=44100
-rng=np.random.default_rng(466)
-def clock(seconds):
-    return np.arange(round(seconds*rate))/rate
-def tone(f):
-    return np.sin(np.cumsum(f)*(2*np.pi/rate))
-def ring(t,hz,attack,decay,bend=0):
-    env=(1-np.exp(-t/attack))*np.exp(-t/decay)
-    return tone(hz+bend*np.exp(-t/.019))*env
-def hiss(t,l,h):
-    s=sosfilt(butter(2,[l,h],btype="bandpass",fs=rate,output='sos'),rng.normal(size=len(t)))
-    return s/max(s.std(),.001)
-def tap(t,pitch,amount=1):
-    return amount*(ring(t,pitch,.0007,.015,pitch*.49)+.6*ring(t,pitch*2.71,.0004,.009)+
-                   .28*hiss(t,1070,6700)*np.exp(-t/.006))
-def swipe(t,speed):
-    return (.76*hiss(t,490,2250)+.36*hiss(t,1730,6800))*(1-np.exp(-t/.002))*np.exp(-t/speed)
-def spirit(t,f,life,rise=-.29):
-    # An airy, slightly detuned vowel that falls away behind the transient.
-    bend=f*(1+rise*(1-np.exp(-t/(life*.8)))+.012*np.sin(39*t))
-    env=(1-np.exp(-t/(.003+life*.08)))*np.exp(-t/(life*1.14))
-    partials=tone(bend)+.34*tone(2.01*bend)+.29*tone(1.498*bend)+.24*tone(.991*bend)
-    return env*(partials*(.63+.13*hiss(t,80,450))+.43*hiss(t,740,1530)+.19*hiss(t,1600,3150))
-def layer(m,delay,part):
-    i=round(delay*rate)
-    n=min(len(m)-i,len(part))
-    if n>0:m[i:i+n]+=part[:n]
-def zipteeth(m,duration,count):
-    for i in range(count):
-        u=i/count
-        layer(m,.003+duration*(u**.8),tap(clock(.045),920-440*u,.23+.11*rng.random()))
-def snap(t,f):
-    return ring(t,f,.0009,.049,f*2.6)+.46*swipe(t,.026)
-def design(name,len_s):
-    t=clock(len_s)
-    if name=='pellet':
-        m=.81*tap(t,1160)+.94*snap(t,388)+.56*spirit(t,855,.043)
-    elif name=='popper':
-        m=1.28*snap(t,154)+.61*swipe(t,.053)+.64*spirit(t,590,.105,-.56)
-        zipteeth(m,.054,6)
-        layer(m,.038,ring(t,1204,.005,.08))
-    elif name=='staple':
-        m=tap(t,1140)+.60*snap(t,279)+.55*spirit(t,681,.051)
-        layer(m,.017,tap(t,1833,.88))
-    elif name=='thumbtack':
-        m=.93*tap(t,785)+.8*ring(t,1832,.0009,.055)+.48*ring(t,2870,.002,.046)
-        m+=.92*snap(t,233)+.57*spirit(t,825,.072,.32)
-    elif name=='spitball':
-        m=.32*swipe(t,.03)+1.18*ring(t,236,.001,.049,632)+.69*spirit(t,620,.062,-.54)
-        layer(m,.036,ring(t,764,.003,.035,-465))
-    elif name=='rubber':
-        m=.6*tap(t,1210)+ring(t,320,.001,.024,403)+.42*spirit(t,733,.028,-.52)
-    elif name=='paperclip':
-        m=.77*swipe(t,.038)+.86*ring(t,1975,.001,.092,440)+.38*ring(t,3256,.001,.061)
-        m+=.72*spirit(t,1031,.118,-.74)+.94*snap(t,177)
-        layer(m,.026,tap(t,2360,.76))
-    elif name=='crayon':
-        m=1.3*ring(t,91,.002,.111,341)+.74*snap(t,157)+.43*swipe(t,.08)
-        m+=.69*spirit(t,365,.152,-.5)+.24*hiss(t,78,410)*np.exp(-t/.082)
-        layer(m,.044,tap(t,331,.67))
-    elif name=='eraser':
-        m=.89*snap(t,132)+.55*swipe(t,.066)+.59*spirit(t,258,.194,.94)
-        zipteeth(m,.129,15)
-        layer(m,.064,.44*spirit(t,381,.16,.78))
-    elif name=='pencil':
-        m=1.51*ring(t,84,.002,.15,415)+.83*snap(t,170)+.72*swipe(t,.071)
-        m+=.52*spirit(t,554,.166,-.58)
-        layer(m,.058,.61*spirit(t,331,.188,-.58)+.39*swipe(t,.129))
-        zipteeth(m,.08,8)
-    elif name=='flight':
-        m=.64*spirit(t,743,.12,-.47)+.94*swipe(t,.102)
-    elif name=='wake':
-        m=.14*hiss(t,270,1450)*np.exp(-((t-.1)/.085)**2)
-        zipteeth(m,.15,13)
-        for at,pitch in [(.095,86),(.294,77)]:
-            layer(m,at,1.34*ring(t,pitch,.003,.094,193)+.21*swipe(t,.04))
-        for at,pitch in [(.09,247),(.17,370),(.23,494),(.31,740)]:
-            layer(m,at,.24*spirit(t,pitch,.29,-.11)+.22*ring(t,pitch*2,.014,.29))
-    else:raise KeyError(name)
-    # Cloth snap followed by a short reversed breath and the ring of a toy spring.
-    if name not in ("flight","wake"):
-        light=name in ("pellet","rubber","staple")
-        rise=min(len_s*.12,.041)
-        m=.78*m+.35*swipe(t,2*rise)+.27*hiss(t,260,1010)*np.exp(-t/(rise*1.4))
-        m+=.51*hiss(t,950,2400)*np.exp(-((t-.81*rise)/(.59*rise))**2)
-        if not light:
-            layer(m,.018,.19*ring(t,1377,.002,.052)+.23*ring(t,890,.003,.063))
-            layer(m,rise,.18*spirit(t,460,len_s*.29,.26))
-        # Quiet scattered reflections, capped to keep rapid sequences clear.
-        dry=m.copy()
-        for delay in [.028,.044,.067,.094,.116,.153,.19,.224]:
-            layer(m,delay,dry*.155*np.exp(-delay/(.065 if light else .13)))
-    m=sosfilt(butter(2,64,btype='highpass',fs=rate,output='sos'),m)
-    m*=np.minimum(1,np.maximum(0,(len_s-t)/min(.04,len_s*.23)))**2
-    m*=np.clip(t/.0008,0,1)
-    peak=np.percentile(np.abs(m),99.5)
-    return .88*np.tanh(m*(1.25/peak))
+OUT = Path(__file__).resolve().parent
+ROOT = OUT.parents[3]
+RATE = 24000
 
-if __name__=='__main__':
-    durations=dict(pellet=.17,popper=.43,staple=.19,thumbtack=.33,spitball=.29,rubber=.124,
-                   paperclip=.52,crayon=.61,eraser=.78,pencil=.86,flight=.42,wake=1.55)
-    guns=json.loads((out.parents[3]/'config/catalog.json').read_text())['weapons']
-    assert {w['id'] for w in guns}==set(durations)-{'flight','wake'}
-    def save(name,m):
-        assert abs(m).max()<.89 and abs(m[-1])<1.e-4
-        wavfile.write(out/(name+'.wav'),rate,np.int16(np.rint(m*32767)))
-    clips={}
-    for name,seconds in durations.items():
-        clips[name]=design(name,seconds)
-        save(name,clips[name])
-    demo=[]
-    for w in guns:
-        name=w['id']
-        gap=w.get('burst_spacing',w.get('shot_interval'))
-        count=w.get('burst_count',max(1,round(.44/gap)))
-        shot=clips[name]
-        audio=clock((count-1)*gap+durations[name]+.38)*0
-        for i in range(count):layer(audio,i*gap,shot)
-        print(f'{sum(len(s) for s in demo)/rate:.2f}',name)
-        demo.append(audio*.8/max(1,abs(audio).max()))
-    save('listen',np.concatenate(demo+[clips['wake']]))
+
+def frames(seconds):
+    return round(RATE * seconds)
+
+
+@lru_cache(None)
+def take(name):
+    path = OUT / "takes" / (name + (".ogg" if name == "laugh" else ".wav"))
+    if not path.exists():
+        path = ROOT / "assets/audio/emotes" / (name + ".ogg")
+    raw = subprocess.check_output([
+        "ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(RATE),
+        "-f", "f32le", "pipe:1"
+    ])
+    x = np.frombuffer(raw, dtype="<f4")
+    x = x / np.max(abs(x))
+    active = np.flatnonzero(abs(x) > .016)
+    return x[max(active[0] - 450, 0):active[-1] + 600]
+
+
+class Clip:
+    def __init__(self, length):
+        self.mix = np.zeros(frames(length))
+
+    def add(self, at, volume, name, pitch=1, start=0, end=5, *, fi=.005, fo=.018,
+            hi=8700, lo=110, reverse=False, echo=0):
+        x = take(name)[frames(start):frames(end)]
+        if reverse:
+            x = x[::-1]
+        x = signal.resample(x, round(len(x) / pitch))
+        x = signal.sosfilt(signal.butter(2, [lo, hi], btype="bandpass", fs=RATE, output="sos"), x)
+        t = np.arange(len(x)) / RATE
+        x *= np.clip(t / fi, 0, 1) * np.clip(t[::-1] / fo, 0, 1)
+        x *= volume / max(.001, np.max(abs(x)))
+        for lag, level in [(0, 1), (.079, .37*echo), (.134, .43*echo), (.202, .34*echo),
+                           (.274, .24*echo), (.345, .14*echo), (.47, .09*echo)]:
+            i = frames(at + lag)
+            count = min(len(self.mix) - i, len(x))
+            if count > 0:
+                self.mix[i:i+count] += level * x[:count]
+
+    def finish(self, peak=.85):
+        t = np.arange(len(self.mix)) / RATE
+        fade = min(.13, len(t) / RATE * .30)
+        x = np.tanh(1.35 * self.mix) * np.clip(t[::-1] / fade, 0, 1) ** 1.6
+        return x * (peak / np.max(abs(x)))
+
+
+def design(name, length):
+    c = Clip(length)
+    v = c.add
+    if name == "wake":
+        # A breath pulls inward, two heartbeats, then the laugh splits into three voices.
+        v(0, .33, "so-close-sigh", 1.18, .08, .72, fi=.06, fo=.04, reverse=True, echo=.43)
+        v(.02, .28, "magician-whoosh", 1.53, .095, 1.78, fi=.14, fo=.34, lo=51, echo=.25)
+        v(.19, .22, "healed1", .98, .04, .45, fi=.1, fo=.09, reverse=True, echo=.58)
+        for j in (0, .41):
+            v(.47+j, .52, "book-kicker-landing", .57, .015, .16, lo=36, hi=240)
+            v(.615+j, .29, "book-kicker-landing", .71, .015, .16, lo=41, hi=280)
+        v(.485, .39, "laugh", .94, 0, 1.25, hi=7400, echo=.50)
+        v(.529, .24, "laugh", .64, 0, 1.15, hi=3250, echo=.46)
+        v(.851, .25, "healed1", .71, .047, .5, fi=.09, fo=.18, hi=3100, echo=.43)
+        v(.495, .21, "laugh", .46, 0, .965, hi=2450, echo=.38)
+        return c.finish()
+    if name == "flight":
+        v(0, .22, "so-close-sigh", 1.47, .15, .59, lo=1250, fi=.055, fo=.11)
+        v(.01, .12, "healed2", 1.38, .10, .50, fi=.07, fo=.13, hi=3000)
+        v(0, .21, "magician-whoosh", 2.2, .32, 1.31, fi=.06, fo=.12, lo=420)
+        return c.finish(.52)
+
+    # Air leaving the same small paw. Let a different recorded gesture lead on each gun.
+    def paw(r, gain=1):
+        v(0, .29*gain, "fold-it-up-toss", r*1.26, .02, .17, hi=4000, echo=.24)
+        v(.001, .17*gain, "bubblegum-pop", r*.61, 0, .10, fi=.0006, hi=2700)
+        v(.02, .147*gain, "so-close-sigh", r*1.89, .105, .42, fi=.012, fo=.057, lo=800, echo=.24)
+        v(.005, .057*gain, "magician-flutter", r*1.2, 1.22, 1.39, lo=1000, fo=.06)
+        v(.01, .058*gain, "laugh", r*1.03, .18, .30, hi=3600, fo=.04, echo=.34)
+
+    if name == "pellet":
+        paw(1.06)
+        v(.003, .245, "test-flight-whoosh", 2.21, .11, .47, hi=5200, fo=.071, echo=.32)
+        v(.008, .095, "healed2", 1.166, .245, .445, fi=.012, fo=.05, hi=3900, echo=.33)
+    elif name == "popper":
+        paw(.84)
+        v(.005, .28, "bubblegum-pop", .91, 0, .17, fi=.0005)
+        v(.004, .22, "jump2", 1.13, .04, .22, echo=.42)
+        v(.052, .115, "jump2", .75, .04, .22, hi=3100, echo=.36)
+        v(.12, .11, "laugh", 1.05, .17, .32, fo=.045)
+    elif name == "staple":
+        paw(1.29, .74)
+        v(0, .30, "bubblegum-snap", .92, 0, .079, fi=.001)
+        v(.004, .16, "jump3", 1.42, .006, .112, fo=.026, hi=3900)
+        v(.027, .115, "fold-it-up-flap", 1.27, .015, .15)
+    elif name == "thumbtack":
+        paw(1.12, .85)
+        v(.002, .29, "bubblegum-snap", 1.29, 0, .092, fi=.001)
+        v(.007, .24, "laugh", 1.34, .01, .169, fo=.025, echo=.36)
+        v(.035, .11, "healed1", 1.18, .146, .391, fi=.012, fo=.075, echo=.26)
+    elif name == "spitball":
+        paw(.94)
+        v(.004, .26, "fold-it-up-toss", .85, .014, .16, echo=.22)
+        v(.013, .20, "healed2", 1.21, .195, .52, fi=.024, fo=.048, echo=.31)
+        v(.062, .13, "bubblegum-pop", .63, .001, .125, fi=.0006, hi=2450)
+    elif name == "rubber":
+        paw(1.46, .62)
+        v(0, .205, "bubblegum-snap", .71, .003, .076, fi=.001, hi=4600)
+        v(.004, .102, "healed1", 1.44, .105, .216, fi=.006, fo=.034, hi=3250)
+        v(.003, .19, "test-flight-whoosh", 2.66, .134, .43, fo=.08)
+    elif name == "paperclip":
+        paw(1.4, .62)
+        v(0, .24, "bubblegum-snap", 1.75, 0, .074, fi=.0006)
+        v(.006, .27, "test-flight-whoosh", 1.84, .11, .52, echo=.29)
+        v(.016, .213, "healed2", 1.96, .093, .64, fo=.083, echo=.44)
+        v(.034, .13, "healed2", 1.29, .18, .63, fi=.052, fo=.12, hi=2700, echo=.45)
+    elif name == "crayon":
+        paw(.725)
+        v(0, .33, "book-kicker-landing", .73, .016, .17, lo=53)
+        v(.02, .29, "test-flight-whoosh", 1.04, .11, .52, fo=.125, echo=.4)
+        v(0, .25, "magician-whoosh", 1.75, .415, 1.38, fi=.044, fo=.27, lo=65)
+        v(.015, .25, "healed1", 1.53, .092, .5, fi=.013, fo=.09, hi=4200, echo=.56)
+        v(.055, .18, "healed1", .78, .08, .535, fi=.025, fo=.12, hi=1800, echo=.58)
+    elif name == "eraser":
+        paw(.94)
+        v(.005, .21, "jump2", 1.07, .033, .237, echo=.36)
+        v(.04, .112, "jump2", .73, .034, .225, hi=3100, echo=.42)
+        v(.01, .26, "magician-whoosh", 1.76, .23, 1.58, fi=.034, echo=.34)
+        v(.23, .125, "jump3", 1.17, echo=.31)
+        v(.296, .125, "laugh", .91, .17, .42, echo=.30)
+    elif name == "pencil":
+        paw(.64)
+        v(0, .36, "book-kicker-landing", .59, .016, .17, lo=48)
+        v(.005, .27, "magician-whoosh", 1.48, .47, 1.67, fi=.02, lo=55, echo=.36)
+        v(.008, .21, "jump3", 1.02, .014, .18, echo=.34)
+        v(.060, .23, "healed2", .89, .15, .61, fo=.147, echo=.38)
+        v(.085, .14, "healed2", .65, .15, .61, fo=.18, hi=1950, echo=.39)
+        v(.26, .11, "laugh", .84, .08, .34, echo=.49)
+    else:
+        raise ValueError(name)
+    return c.finish()
+
+
+def save(name, x):
+    assert abs(x).max() < .90 and abs(x[-1]) < .0001
+    wavfile.write(OUT / (name + ".wav"), RATE, np.int16(np.rint(x * 32767)))
+
+
+if __name__ == "__main__":
+    durations = dict(pellet=.17, popper=.43, staple=.19, thumbtack=.33, spitball=.29, rubber=.124,
+                     paperclip=.52, crayon=.61, eraser=.78, pencil=.86, flight=.42, wake=2.75)
+    guns = json.loads((ROOT / "config/catalog.json").read_text())["weapons"]
+    assert {w["id"] for w in guns} == set(durations) - {"flight", "wake"}
+    clips = {name: design(name, length) for name, length in durations.items()}
+    for key, clip in clips.items():
+        save(key, clip)
+
+    demo = []
+    for gun in guns:
+        name = gun["id"]
+        gap = gun.get("burst_spacing", gun.get("shot_interval"))
+        count = gun.get("burst_count", max(1, round(.47/gap)))
+        sample = clips[name]
+        audio = np.zeros(frames((count-1)*gap + durations[name] + .43))
+        for i in range(count):
+            pitch = [1, 1.06, .965, 1.02, .95, 1.04][i % 6] if count > 1 else 1
+            shot = signal.resample(sample, round(len(sample)/pitch))
+            index = frames(i*gap)
+            audio[index:index+len(shot)] += shot
+        print(name, round(sum(map(len, demo)) / RATE, 2))
+        demo.append(audio*.83/max(1, abs(audio).max()))
+    save("listen", np.concatenate(demo + [clips["wake"]]))

@@ -1,3 +1,3 @@
-# Loose Threads approved for Update 1
+# Loose Threads and Cursed Plush audio approved for Update 1
 
-Alan approved the awakened version of Loose Threads on December 17. Keep the regular and awakened appearances together in the existing Premium Stage 50 bundle. Use the [approved files](../../future/update-one/assets/registry.json) in ThreeMaps. The [weapon audio trial](../../future/update-one/cursed-plush/sound/README.md) is still local for review. First Fold stays separate.
+Alan approved the awakened version of Loose Threads on December 17. Keep the regular and awakened appearances together in the existing Premium Stage 50 bundle. Use the [approved files](../../future/update-one/assets/registry.json) in ThreeMaps. Alan later approved the [voiced weapon set](../../future/update-one/cursed-plush/sound/README.md) after trying it in flight. His upload covers ten firing sounds, the flyby and the layered Awakening laugh. Keep the source performances and the listening reel out of the Roblox upload. First Fold stays separate.

@@ -1,5 +1,6 @@
-"""Compose the local Plush sound trial with the existing client scripts."""
+"""Connect approved Cursed Plush audio in the Update 1 vault."""
 from pathlib import Path
+import hashlib
 import json
 import wave
 
@@ -11,14 +12,35 @@ def install(module,patch):
     def after(name,anchor,value):
         edit(name,anchor,anchor+'\n'+value)
     rows=json.loads((folder.parents[3]/'config/catalog.json').read_text())['weapons']
-    levels={w['id']:.40 for w in rows}
-    levels.update(rubber=.30,staple=.34,paperclip=.37,eraser=.49,pencil=.48,crayon=.47,flight=.18,wake=.56)
+    # Match the UFO shot in Studio before ownShot applies the class and zap gains.
+    peaks=dict(pellet=324,popper=253,staple=235,thumbtack=265,spitball=350,
+               rubber=313,paperclip=364,crayon=342,eraser=271,pencil=339)
+    levels={w['id']:round(.52*106/peaks[w['id']],3) for w in rows}
+    levels.update(flight=.12,wake=.28)
+    approved=json.loads((folder.parents[1]/'assets/registry.json').read_text())['audio']
     clips=[]
     for k,level in levels.items():
-        with wave.open(str(folder/(k+'.wav'))) as fp:
+        source=folder/(k+'.wav')
+        record=approved['CursedPlush/'+source.name]
+        if (not record['id'].isdigit() or
+                hashlib.sha256(source.read_bytes()).hexdigest()!=record['sha256']):
+            raise ValueError(f'Check approval and audio ID for {source.name}')
+        asset=record['id']
+        with wave.open(str(source)) as fp:
             seconds=fp.getnframes()/fp.getframerate()
-        clips.append(f' plush_{k}={{"ffp_plush/{k}.wav",1,{level},{seconds+.02:.3f},plain=true}},')
+        clips.append(f' plush_{k}={{{asset},1,{level},{seconds+.02:.3f},plain=true}},')
     after('Audio','local definitions={','\n'.join(clips))
+    # Keep each burst moving. The weapon preview and live shots share ownShot.
+    anchor='local function ownShot(own,weapon,position,reach)'
+    edit('Audio',anchor,'''local plushNotes={1,1.06,.965,1.02,.95,1.04}
+local plushTurns={plush_pellet=0,plush_rubber=0,plush_staple=0,plush_thumbtack=0}
+''' + anchor)
+    after('Audio',' local deep=if definitions[own].plain then nil else Audio.deep[Class[weapon]]',''' local step=plushTurns[own]
+ if step then
+  step=step%#plushNotes+1
+  plushTurns[own]=step
+  deep=plushNotes[step]
+ end''')
     after('Audio','function Audio.shot(weapon,plane,position,reach)',''' if plane and plane:GetAttribute("Skin")=="toybox_cursed_plush" and definitions["plush_"..weapon] then
   return ownShot("plush_"..weapon,weapon,position,reach)
  end''')
@@ -42,7 +64,7 @@ def install(module,patch):
                 end)
             end, studio=true },''')
     # The preview and actual combo share this one-shot. Retriggers extend the
-    # existing animation without stacking the opening chord.
+    # existing animation without stacking the opening laugh.
     edit('SkinShapes','if signal>s.seen then s.seen=signal s.lick=nil s.nextLick=now+12 end','''if signal>s.seen then
             if t>=0 and t<.65 and (s.seen<=0 or signal-s.seen>=10) then
                 local player=game.Players.LocalPlayer

@@ -233,6 +233,11 @@ if __name__=='__main__':
     before=hashlib.sha256(PLACE.read_bytes()).digest()
     raw=source.read_bytes()
     result=stage(raw) if args.staged else build(raw)
+    assert b'ffp_plush/' not in result, 'Refresh the local Plush recordings from the registry'
+    for key,record in records['audio'].items():
+        if key.startswith('CursedPlush/'):
+            marker='plush_'+Path(key).stem+'={'+record['id']+','
+            assert marker.encode() in result,key
     print('ThreeMaps, asset check passed',len(result))
     if args.apply and raw!=result:
         assert not lock.exists() and not tmp.exists()
