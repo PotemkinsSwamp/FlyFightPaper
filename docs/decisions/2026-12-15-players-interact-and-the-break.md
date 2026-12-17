@@ -55,6 +55,7 @@
 - **Reactions instead of notes and doodles,** after hearing Roblox's rules on typed text and on drawing: ready-made drawings that show a feeling, sent as a paper
   airplane that opens up at the side of the other player's screen, with the sender's name on a tag ([the plan](../plan/PLAYER-INTERACTION-PLAN.md), piece 5). Little paper planes with faces, not plain faces. Both may send one: the one
   who was folded, and the one who folded them (theirs opens when the folded player is back at the hangar). Typed notes are out of the beta.
+- **Clap and paper balls: yes, with tapping a winner to throw** (no Paper button) **and Throw back for the winners** ([how it plays](../plan/PLAYER-INTERACTION-PLAN.md), piece 4).
 
 ## Why
 He sees little to clip or share in the game today. Roblox players expect other people, and here they only meet as planes.

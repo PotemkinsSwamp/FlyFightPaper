@@ -120,7 +120,7 @@ Today 3 kids perform for 27 s and 9 watch. **Alan (2026-12-16): yes.** The 9 get
 pictures pop up at the side) and **paper** (throws paper balls at the winners). *Suggested:* winners can throw back, bots join in, the pictures are drawn
 in crayon. (Only paper thrown by the seated kids: no fighting between avatars.)
 
-**How it would play (Claude's proposal 2026-12-16, waiting for Alan's OK; every number here is Claude's).** The time there is: about 12 s, from the first spotlight until
+**How it plays (Alan 2026-12-16: "yes build it with tapping a winner and throw back"; every number here is Claude's).** The time there is: about 12 s, from the first spotlight until
 the camera leaves; less when 1st's emote ends the shot itself or covers the screen.
 1. The first spotlight comes on: the nine who watch get a **Clap** button, and a slip that says "Tap a winner to throw paper!". They sit at the bottom between the name plates.
 2. **Clap:** one press, one clap; keep pressing and it keeps going. Everyone hears it. A crayon pair of clapping hands with your name pops up at the left side and floats off.
