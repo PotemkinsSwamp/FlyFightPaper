@@ -1,7 +1,7 @@
 """Only the Update 1 builder adds this pair. No ordinary trail pool or product."""
 def install(here,module,patch,felt):
     folder=here/'loose-threads'
-    for name in ('Button.mesh','Polish1.png','Polish2.png','Polish3.png','Skein.png','Card.png'):
+    for name in ('Button.mesh','Polish1.png','Polish2.png','Polish3.png','Wool.png','Cord.mesh','Roving.mesh','FarCord.mesh','FarRoving.mesh','Card.png'):
         assert (folder/name).stat().st_size>1000
     def edit(name,a,b):
         patch(module(name),a,b)

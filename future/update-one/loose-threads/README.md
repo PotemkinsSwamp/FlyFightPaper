@@ -8,8 +8,8 @@ Use the Studio unlocked account and equip both looks. Launch, brake and bank. Pr
 
 ## Build
 
-Install the Cursed Plush cache first. Run cache.ps1 with ThreeMaps open after a Studio upgrade. The local builder uses install.py after the skin so the trail can share the cotton and its exact fabric cache. Ship only after replacing these local URLs with authorized asset IDs.
+Run thread.py to build the fixed round yarn and fleece meshes and paint Wool.png. The three enamel finishes use the original button model with new UVs. Run card.py to draw the hangar print. Run cache.ps1 with ThreeMaps open for this local review. Follow the [approved art rule](../assets/README.md) after visual acceptance. The bound trial uses the approved cotton and Plush texture IDs.
 
-- thread.py paints Skein.png, the yarn and fleece texture. It copies the existing button mesh with different UVs for three colors of polish. Run it again if the button changes. card.py draws the editable hangar print.
-- LooseThreads.luau shares the trail renderer's recent positions, samples the last 36 studs and feeds a single deforming mesh. Its two ends start 16.6 plan units left and right of center at the cuffs. Cotton and buttons use the same path. All pieces are cosmetic. The backup strokes are for clients that run out of editable mesh memory.
-- The builder inserts the two Secret entries outside ordinary drops and sales. PassChecks.luau covers old trial records, the normal climb, late Premium, the separate album card and carryover.
+- LooseThreads.luau deforms two prebuilt meshes over the previous 36 studs of flight. Three dense bundles and three feathered layers meet at the outlets. Two opaque spun cords and eight fine threads wind around them. The camera affects edge softness and proximity fading. The buttons tumble in the local frame. The owner and hangar get full detail, other planes use fewer sections and two stray fibers. A temporary failure retries using the lighter round mesh.
+- Keep the bind pose when promoting the assets. Recheck the strand and ring decoding, orientation, mesh ID order, color indexing and UVs on the actual Roblox readback. Do not use the visible straight rest mesh as the weapon or trail print.
+- [Checks.luau](Checks.luau) exercises a cancelled load, both resolutions, turning, camera independence, collision flags and cleanup. PassChecks.luau checks the grants. See [play results](../../../docs/playtests/2026-12-17-loose-threads.md).

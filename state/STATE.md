@@ -2,6 +2,7 @@
 
 ## Since Alan last checked
 - [Approved art](../future/update-one/assets/README.md) is bound in ThreeMaps. The [12-plane trial](../docs/playtests/2026-12-17-approved-art.md) kept the woven effect on all pilots. Check Loose Threads after loading. The trail itself still needs visual acceptance.
+- [Round yarn trial](../docs/playtests/2026-12-17-loose-threads.md) ready in ThreeMaps. Inspect the weave with V and right-drag.
 - [Loose Threads](../future/update-one/loose-threads/README.md) is paired with Cursed Plush at Premium 50 in ThreeMaps. Fly and check Dev > Match > Awaken Plush. Premium 45 is reserved.
 - [Orbit camera](../future/update-one/README.md#orbit-camera) is ready in ThreeMaps FlightTest. Press V, then hold right-click and drag.
 - [Cursed Plush](../docs/playtests/2026-12-16-cursed-plush.md) is in ThreeMaps FlightTest at Premium 50. Try Dev > Match > Plush look back and Awaken Plush to see both responses. Dev > Bots spawns or clears opponents. Review the [new finger motion](../future/update-one/cursed-plush/paw/review/poses.pdf) against the concept. The local art tools are in Vault/plush-tools.

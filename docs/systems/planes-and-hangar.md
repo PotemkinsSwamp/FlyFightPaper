@@ -7,7 +7,7 @@ Paper** also refolds it. Switching builds with unsaved changes asks first.
 
 ## Where it stands (2026-12-17)
 
-- **ThreeMaps only.** [Approved art](../../future/update-one/assets/README.md) now uses saved Roblox meshes and materials, including the skin previews. See [memory tests](../playtests/2026-12-17-approved-art.md).
+- **ThreeMaps only.** [Approved art](../../future/update-one/assets/README.md) now uses saved Roblox meshes and materials, including the skin previews. See [memory tests](../playtests/2026-12-17-approved-art.md) and [updated round yarn](../playtests/2026-12-17-loose-threads.md).
 
 - **FlightTest only.** [Wind-Up Rex](../../future/update-one/wind-up-rex/README.md) and [Snap Attack](../../future/update-one/snap-attack/README.md) are the Legendary Free Stage 50 rewards. Rex's key and lower jaw react to combos. Premium 50 grants the Secret [Cursed Plush](../../future/update-one/cursed-plush/README.md) skin with [Loose Threads](../../future/update-one/loose-threads/README.md). The face turns briefly toward a close pursuer or incoming near miss. Lost health opens the seam and releases cotton instead of paper. The [local paw trial](../../future/update-one/cursed-plush/README.md#paw-trial) curls the fingers under at rest and spreads them with the wrist lift. See [the trial](../playtests/2026-12-16-cursed-plush.md). [Trial results](../playtests/2026-12-16-wind-up-rex.md).
 

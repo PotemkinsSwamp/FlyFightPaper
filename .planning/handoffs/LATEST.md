@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [the round Loose Threads trial](handoff-2026-12-17-update-one-lane-wool.md).
+
 START HERE for [approved art and memory checks](handoff-2026-12-17-update-one-lane-approved-art.md).
 
 START HERE for [Loose Threads and the Premium Stage 50 set](handoff-2026-12-16-update-one-lane-loose-threads.md).
