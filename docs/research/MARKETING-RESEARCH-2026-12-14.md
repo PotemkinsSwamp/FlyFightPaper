@@ -74,6 +74,10 @@ Builds on [how Roblox picks games](ROBLOX-DISCOVERY-2026-12-01.md) and the [stor
   $0.011, Acquire New Users $0.0187. Roblox's advice for a new game: Maximize Plays.
 - The **Engagement** objective "reaches age-checked highly engaged players whose sessions count toward your highly
   engaged player threshold for Roblox Kids and Select" (Roblox docs, as quoted by the search; to re-read on the day).
+- **Goals renamed, read again 2026-12-16** ([docs](https://create.roblox.com/docs/production/promotion/ads-manager)): "Engagement" is now
+  **Roblox Kids and Select** (only highly engaged 16+ players who count toward the 100; costs more a play, no price given; stops by
+  itself at the threshold; "If you don't see progress after 3 to 5 days, improve your game's onboarding"). "Plays" is now **All
+  plays**. New: **Only longer plays** (beta; mostly 18+, dearer than All plays, doesn't count toward the 100), meant for testing a new game.
 - Developers on the same thread: some report far worse results than the old system, some profit on Drive
   Retention; one: ads from Maximize Plays brought "horrific retention". **Outside opinions.**
 - Ad players don't count for Home's ranking (Roblox, [discovery research](ROBLOX-DISCOVERY-2026-12-01.md)).

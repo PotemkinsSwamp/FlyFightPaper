@@ -31,8 +31,8 @@ clock now** if the account doesn't have it (Roblox gave free Plus to many existi
    by hand inside Moments, up to 10 a day per account.
 2. **Our own TikTok, Instagram Reels and YouTube Shorts (free).** The same short clips on all three. Most posts get
    a few hundred views; the wins come from posting steadily for weeks. No face needed: plain gameplay works.
-3. **Roblox Ads (paid, cheap).** About 1 to 2 cents a play by Roblox's own numbers, $10 minimum. Its "Engagement"
-   choice aims at the highly engaged 16+ players the all-ages unlock counts. Far cheaper per player than TikTok or
+3. **Roblox Ads (paid, cheap).** About 1 to 2 cents a play by Roblox's own numbers, $10 minimum. Its "Roblox Kids and Select"
+   choice (called "Engagement" until lately) aims at the highly engaged 16+ players the all-ages unlock counts. Far cheaper per player than TikTok or
    Instagram ads (TikTok wants $50 a day).
 4. **Small creators (free asks, then small paid tests).** A [starter list of 30](../research/MARKETING-RESEARCH-2026-12-14.md#starter-list-of-creators)
    is ready: plane and war-game channels, new-game reviewers, adult streamers. Small ones ask about $25 to $150 a
@@ -80,7 +80,7 @@ capture can't look backwards, so recording has to start before the moment (for e
 
 **Launch week (stage 1)**
 - Go public on a Saturday (Home's busiest day). Clips post daily; Moments a few a day; creators post with the date.
-- Roblox Ads, Engagement choice, about $10 to $20 a day for 3 to 5 days, watching Creator Hub's Manage Audience
+- Roblox Ads, Roblox Kids and Select choice, about $10 to $20 a day for 3 to 5 days, watching Creator Hub's Manage Audience
   count toward the 100.
 - Day 3 and day 7: what each door brought (share links), and what players did ([roadmap](BETA-ROADMAP.md) bars).
 
@@ -105,7 +105,7 @@ mine from a shoot of his. Creator emails: 30 minutes. Each week after: one shoot
 3. ~~Go to build a film button and clip cutter.~~ Dropped (Alan 2026-12-14: no game tools needed; he records):
    the [creative plan](MARKETING-CREATIVE-PLAN.md) has its own three questions instead.
 4. The players' "Share this clip" idea: a how-it-works note now, or later.
-5. Your Roblox account: ID-verified? 2-step on? Plus or Premium, and since when?
+5. ~~Your Roblox account.~~ All in order (2026-12-15, [store page plan](STORE-PAGE-PLAN.md#what-i-need-from-you)).
 6. Creators: free asks first (my pick), or small paid tests straight away.
 
 ## Related
