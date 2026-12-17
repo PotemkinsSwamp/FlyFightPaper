@@ -4,6 +4,7 @@ local Memory=game:GetService("MemoryStoreService")
 local Teleport=game:GetService("TeleportService")
 local Config=require(game.ReplicatedStorage.FlyFightPaper.Generated.Server).routing
 local Gameplay=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay)
+local Voice=require(script.Parent.VoiceService)
 local Adapter={};Adapter.__index=Adapter
 function Adapter.new()
  return setmetatable({index=Memory:GetSortedMap("PPD_DEV_room_index"),maps={rookie=Memory:GetSortedMap("PPD_DEV_rookie_rooms"),regular=Memory:GetSortedMap("PPD_DEV_regular_rooms")},
@@ -64,10 +65,11 @@ function Adapter:send(player,destination,canSend,data) -- data: teleport data fo
  local options=Instance.new("TeleportOptions")
  if destination.accessCode then options.ReservedServerAccessCode=destination.accessCode else options.ServerInstanceId=destination.jobId end
  -- Leaving a tutorial room: the next room must not send this still-new player straight back to it.
- if self.row and self.row.class=="tutorial" then options:SetTeleportData({tutorialSeen=true})
+ local note=data and table.clone(data) or {}
+ if self.row and self.row.class=="tutorial" then note={tutorialSeen=true}
  -- Going to one: the lesson the player picked (Flight School or Combat School) opens there.
- elseif row.class=="tutorial" then options:SetTeleportData({lesson=player:GetAttribute("WantLesson")})
- elseif data then options:SetTeleportData(data) end
+ elseif row.class=="tutorial" then note={tutorial=true,lesson=player:GetAttribute("WantLesson")} end
+ options:SetTeleportData(Voice.pack(player,note))
  assert(not canSend or canSend(),"Room transfer cancelled or timed out")
  local teleport=self.teleport or Teleport;teleport:TeleportAsync(game.PlaceId,{player},options)
 end

@@ -36,6 +36,18 @@ function Voice:mute(player, id, on)
 	for key in mine do if key ~= "all" then table.insert(list, key) end end
 	player:SetAttribute("Muted", #list > 0 and "," .. table.concat(list, ",") .. "," or nil)
 end
+-- A move to another room: this player's mutes go along in the move's teleport data (MatchmakingAdapter:send) and are put
+-- back as they arrive. Bots stay behind: another room's bot with the same id is a different pilot.
+function Voice.pack(player, data)
+	data.muted, data.mutedAll = player:GetAttribute("Muted"), player:GetAttribute("MutedAll")
+	return data
+end
+function Voice:unpack(player, data)
+	if type(data) ~= "table" then return end
+	if data.mutedAll == true then self:mute(player, "all", true) end
+	if type(data.muted) ~= "string" then return end
+	for id in data.muted:sub(1, 4000):gmatch("[^,]+") do if tonumber(id) then self:mute(player, id, true) end end
+end
 
 -- people: [player] = { here, team, enemies, buttons }, everyone on the server. The lists go out only when one changes.
 function Voice:step(people, teamRound, now)

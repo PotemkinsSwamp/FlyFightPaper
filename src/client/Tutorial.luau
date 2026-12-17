@@ -25,8 +25,8 @@ local Tutorial={active=false}
 -- (Alan 2026-10-28: the menu and its song showed for 1.5 s first). MenuController keeps the menu shut meanwhile.
 do
  local ok,data=pcall(function() return game:GetService("TeleportService"):GetLocalPlayerTeleportData() end)
- -- (a move from Play carries {play=true} instead: MenuController presses Play for it)
- Tutorial.arriving=ok and type(data)=="table" and not data.tutorialSeen and not data.play
+ -- (every other move carries a note too, with {play=true} or the player's mutes in it: only this one says tutorial)
+ Tutorial.arriving=ok and type(data)=="table" and data.tutorial==true
  Tutorial.arrivingLesson=Tutorial.arriving and data.lesson or nil
 end
 local HINT_SECONDS=10

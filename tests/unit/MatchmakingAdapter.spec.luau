@@ -22,6 +22,7 @@ local function fixture(entries)
  f.adapter=setmetatable({index=map("index"),maps={regular=map("class"),rookie=map("class")},teleport=teleport},Adapter)
  return f
 end
+local function person(a) return {GetAttribute=function(_,k)return a and a[k] end} end
 function Spec.run()
  local result,test=Suite.new()
  test("tutorial destinations always reserve fresh rooms and write only the index",function()
@@ -51,7 +52,7 @@ function Spec.run()
  test("sending to a tutorial refreshes only its index before teleport",function()
   local f=fixture();f.adapter.maps={}
   local row=f.adapter:destination("tutorial");row.updatedAt=1
-  f.writes={};local player={GetAttribute=function()return nil end};local before=os.time();local checked=false
+  f.writes={};local player=person();local before=os.time();local checked=false
   f.adapter:send(player,row,function()checked=true;return true end)
   assert(f.sent==1 and checked and f.players[1]==player and f.options.ReservedServerAccessCode==row.accessCode)
   assert(#f.writes==2 and f.writes[1].name=="index" and f.writes[2].name=="teleport" and next(f.rows.class)==nil)
@@ -63,7 +64,7 @@ function Spec.run()
   for _,discovered in ipairs({false,true}) do
    local f=fixture(discovered and {{key="test-reserved-room",value={class="regular",accessCode="test-code",count=2,updatedAt=os.time()}}} or nil)
    local row=f.adapter:destination("regular");row.updatedAt=1
-   f.rows={index={},class={}};f.writes={};local player={};local before=os.time()
+   f.rows={index={},class={}};f.writes={};local player=person();local before=os.time()
    f.adapter:send(player,row)
    assert(f.sent==1 and f.players[1]==player and f.options.ReservedServerAccessCode=="test-code")
    assert(#f.writes==3 and f.writes[1].name=="index" and f.writes[2].name=="class" and f.writes[3].name=="teleport")
@@ -73,17 +74,28 @@ function Spec.run()
    for i=1,2 do assert(f.writes[i].ttl==Config.entry_ttl_seconds and f.writes[i].sortKey==row.count) end
   end
  end)
+ test("a player's mutes go along on every move, into a tutorial room and out again",function()
+  local player=person({Muted=",7,8,",MutedAll=true,WantLesson="combat"})
+  for _,move in ipairs({{"regular",nil,nil},{"regular",nil,{play=true}},{"tutorial",nil,nil},{"regular","tutorial",{play=true}}}) do
+   local f=fixture();f.adapter.row=move[2] and {class=move[2]} or nil
+   f.adapter:send(player,f.adapter:destination(move[1]),nil,move[3])
+   local note=f.options:GetTeleportData()
+   assert(note.muted==",7,8," and note.mutedAll==true)
+   assert((note.tutorial==true)==(move[1]=="tutorial") and (note.lesson=="combat")==(move[1]=="tutorial")) -- (Tutorial.arriving reads this)
+   assert((note.tutorialSeen==true)==(move[2]=="tutorial") and (note.play==true)==(move[3]~=nil and not move[2]))
+  end
+ end)
  test("a failed class-record refresh raises to the routing pcall without teleporting",function()
   for _,name in ipairs({"index","class"}) do
    local f=fixture();local row=f.adapter:destination("regular");f.fail=name
-   assert(not pcall(function()f.adapter:send({},row)end) and f.sent==0)
+   assert(not pcall(function()f.adapter:send(person(),row)end) and f.sent==0)
   end
  end)
  test("the send deadline is checked after the yielding record refreshes",function()
   for _,class in ipairs({"regular","tutorial"}) do
    local f=fixture();local row=f.adapter:destination(class);local expired=false
    f.onWrite=function(name)if name==(class=="tutorial" and "index" or "class") then expired=true end end
-   assert(not pcall(function()f.adapter:send({},row,function()return not expired end)end))
+   assert(not pcall(function()f.adapter:send(person(),row,function()return not expired end)end))
    assert(expired and f.sent==0)
   end
  end)

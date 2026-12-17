@@ -247,6 +247,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  -- arrive: IsFriendsWith waits on the web, too slow for the moment a match settles. ponytail: pairs kept for the server's life.
  self.friendPairs={}
  local function meet(player)
+  self.voice:unpack(player,player:GetJoinData().TeleportData) -- (moved here from another room: their mutes come along)
   for _,other in Players:GetPlayers() do
    if other~=player then task.spawn(function()
     local ok,yes=pcall(player.IsFriendsWith,player,other.UserId)

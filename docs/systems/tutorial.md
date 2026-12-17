@@ -262,7 +262,7 @@ air, the gun range sent, and how far and where each passed the nearest enemy's c
 | `src/client/RangeBoard.luau` | The Range's controls: the crosshair as cursor, the menu dropping and pulling up, score card, rings, keys 1-5 |
 | `src/server/RoundRuntime.luau` | Tutorial room: no rounds or bots; first-join routing; practice flights |
 | `src/server/Matchmaking.luau` | Rooms by level: moves a non-beginner out of a public (beginners') room on arrival, friends first; tutorial rooms and back |
-| `src/server/MatchmakingAdapter.luau` | Reserves tutorial rooms; never lists them; carries the lesson picked |
+| `src/server/MatchmakingAdapter.luau` | Reserves tutorial rooms; never lists them; carries the lesson picked, and says `tutorial=true`, which is how the arriving screen knows (every move's note carries your mutes) |
 | `src/server/CombatService.luau` | Practice pilots are nobody's enemy except their lesson's; a Pal can't fold you; slow Pal erasers |
 | `src/server/BotService.luau` | The Pals' brain: wandering, when they turn on you and shoot |
 | `src/server/FlightService.luau` | Gentle planes, slow motion, flying the practice targets |

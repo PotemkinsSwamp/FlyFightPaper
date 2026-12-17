@@ -129,7 +129,8 @@ published game. Who hears whom is Alan's table ([plan, piece 1](../plan/PLAYER-I
 - **Mute** is on a pilot's card and under their name on the scoreboard, **Mute all** on the report card and the scoreboard. Both last until you leave the game. Bots' cards have Mute too, or
   it would show who is a bot. Without voice chat on, none of these buttons show, and you hear nobody: never a voice you can't mute. The game asks Roblox
   whether you have voice when you join, then every 30 s until it is a yes (checked in Play 2026-12-16: the buttons came back by themselves with the scoreboard open).
-- **Known gap:** a mute is kept by the server you are on, so being moved to another room forgets it. Next to fix.
+- **Moved to another room:** mutes and Mute all go along in the move's note (`Voice.pack`, `MatchmakingAdapter:send`) and are put back on arrival, before you can hear anyone.
+  A muted bot is left behind: the next room's bot is a different pilot. Checked 2026-12-16 with a played-out move in Studio; Studio can't do a real one, so see it once after a publish.
 - The place needs `VoiceChatService.UseAudioApi` on and `EnableDefaultVoice` off (both project files set them), and voice chat switched on in the game's
   own settings (Communication).
 - Counted as "Voice": can talk, enemies yes or no, muted one, muted all.

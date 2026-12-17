@@ -44,6 +44,18 @@ function Spec.run()
   v:mute(b,"all",true);assert(heard(v,a,people,false,0)=="3" and heard(v,c,people,false,0)=="1" and b:GetAttribute("MutedAll"))
   v:mute(b,"all",false);assert(heard(v,a,people,false,0)=="2,3" and not b:GetAttribute("MutedAll"))
  end)
+ test("a move to another room keeps mutes and Mute all; bots and broken notes are left behind",function()
+  local old,new,a,b,c=Voice.new(),Voice.new(),person(1),person(2),person(3)
+  old:mute(b,"1",true);old:mute(b,"bot-mix:4",true);old:mute(c,"all",true)
+  local b2,c2=person(2),person(3) -- the next room's own copies of the two
+  new:unpack(b2,Voice.pack(b,{play=true}));new:unpack(c2,Voice.pack(c,{}))
+  local people={[a]={here=true},[b2]={here=true},[c2]={here=true}}
+  assert(heard(new,a,people,false,0)=="" and heard(new,b2,people,false,0)=="1")
+  assert(b2:GetAttribute("Muted")==",1," and not b2:GetAttribute("MutedAll") and c2:GetAttribute("MutedAll"))
+  new:mute(b2,"1",false);new:mute(c2,"all",false);assert(heard(new,a,people,false,0)=="2,3")
+  for _,note in ipairs({false,"x",{},{muted=5,mutedAll="yes"}}) do new:unpack(a,note) end
+  assert(a:GetAttribute("Muted")==nil and a:GetAttribute("MutedAll")==nil)
+ end)
  test("nobody is heard by a player who has no Mute button yet, who can still be heard",function()
   local v,a,b=Voice.new(),person(1),person(2)
   local people={[a]={here=true},[b]={here=true,buttons=false}}
